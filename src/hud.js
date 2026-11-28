@@ -1,5 +1,5 @@
 // Reine Darstellungs-Helfer fürs HUD (kein DOM).
-import { START_LIVES, MAX_WAVES, ENEMY_TYPES, BOSS_BAR, AUTO_WAVE_SETTING, isBoss } from './config.js';
+import { START_LIVES, MAX_WAVES, ENEMY_TYPES, BOSS_BAR, AUTO_WAVE_SETTING, isBoss, waveSummary, endlessPreview } from './config.js';
 import { earlyStartPreview } from './game.js';
 
 // Herzreihe als Liste: true = verbleibendes Leben, false = verlorenes (nie negativ, gekappt).
@@ -62,17 +62,36 @@ export function contrastRatio(a, b) {
 // gespawnt sind (bis zur letzten Welle), und zeigt dann den Frühstart-Bonus (B-123: sinkt mit jedem besiegten Gegner).
 export function startButtonView(state) {
   const spawning = state.waveActive && state.spawnQueue.length > 0;
-  const canStart = state.status === 'playing' && state.wave < MAX_WAVES && !spawning;
+  const endless = state.mode === 'endless'; // B-220: keine letzte Welle
+  const canStart = state.status === 'playing' && (endless || state.wave < MAX_WAVES) && !spawning;
   const next = state.wave + 1;
   let label = `Welle ${next} starten`;
   if (state.waveActive) {
-    if (state.wave >= MAX_WAVES) label = 'Letzte Welle läuft…';
+    if (!endless && state.wave >= MAX_WAVES) label = 'Letzte Welle läuft…';
     else label = spawning ? 'Welle läuft…' : `Nächste Welle +${earlyStartPreview(state)}`;
   } else if (canStart && state.autoWaveIn != null) {
     // B-121: Countdown bis zum automatischen Start (ganze Sekunden, aufgerundet); Klick startet sofort
     label = `Welle ${next} in ${Math.max(1, Math.ceil(state.autoWaveIn))}…`;
   }
   return { disabled: !canStart, label, showKey: canStart };
+}
+
+// B-220: Wellenanzeige im HUD: Zahl und kleiner Zusatz („ / 20“, im Endlos-Modus „Rekord N“).
+// record = Rekord vor dem Lauf; überholt die aktuelle Welle ihn, zählt sie als Rekord.
+export function waveHudView(state, record = 0) {
+  if (state.mode !== 'endless') return { wave: state.wave, small: ` / ${MAX_WAVES}` };
+  return { wave: state.wave, small: ` Rekord ${Math.max(record, state.wave)}` };
+}
+
+// B-220: Vorschau der nächsten Welle („Kommt: …“) oder null, solange eine Welle läuft bzw. keine mehr kommt.
+// Endlos-Modus: mit Themenname der Welle (endlessPreview).
+export function wavePreviewText(state) {
+  const endless = state.mode === 'endless';
+  if (state.waveActive || state.status !== 'playing' || (!endless && state.wave >= MAX_WAVES)) return null;
+  const n = state.wave + 1;
+  const p = endless ? endlessPreview(n, state.mapId, state.seed) : null;
+  const parts = Object.entries(p ? p.summary : waveSummary(n, state.mapId)).map(([type, k]) => `${k}× ${ENEMY_TYPES[type].name}`);
+  return p ? `Kommt: ${p.name} – ${parts.join(', ')}` : `Kommt: ${parts.join(', ')}`;
 }
 
 // C-Abnahme 5: Fortschritt der laufenden Welle für die Füllung im Wellenknopf (nur Anzeige).

@@ -1,17 +1,18 @@
 // Verbindet Spiel-Logik, Rendering und Bedienung (DOM, Maus, Tastatur).
-import { BADGE_TIERS, BOSS_BAR, TILE, FRAME_MARGIN, VIEW_WIDTH, VIEW_HEIGHT, PAINTED_STYLE, FIGURE_STYLE, SHOP_CARD, TOWER_TYPES, ENEMY_TYPES, MAX_WAVES, MAPS, SPEED_STEPS, TARGET_MODES, MAX_SUBSTEP, LOW_LIVES, ABILITIES, ICON, VIEW_FIT, COIN_BURST, HUD_BAR, SOUND, waveSummary, meteorText } from './config.js';
+import { BADGE_TIERS, BOSS_BAR, TILE, FRAME_MARGIN, VIEW_WIDTH, VIEW_HEIGHT, PAINTED_STYLE, FIGURE_STYLE, SHOP_CARD, TOWER_TYPES, MAX_WAVES, MAPS, SPEED_STEPS, TARGET_MODES, MAX_SUBSTEP, LOW_LIVES, ABILITIES, ICON, VIEW_FIT, COIN_BURST, HUD_BAR, SOUND, meteorText } from './config.js';
 import {
   createGame, stepGame, togglePause, buildTower, upgradeTower, sellTower, setTargetMode, startWave, setAutoWave,
   useAbility, abilityCooldownLeft, abilityMaxUses, canBuild, towerAt, towerStats, masterInfo, checkGoldCondition, maxLives,
 } from './game.js';
 import { renderView, drawTower, paintedStatus, paintedImage, setPaintedExtent, flagBoxes } from './render.js';
-import { abilityView, overheatNote, startButtonView, waveProgress, loadAutoWave, saveAutoWave, goldGoalView, goldMissedText } from './hud.js';
+import { abilityView, overheatNote, startButtonView, waveHudView, wavePreviewText, waveProgress, loadAutoWave, saveAutoWave, goldGoalView, goldMissedText } from './hud.js';
 import { drawIcon } from './render-icons.js';
 import { buildTapStep, aimStep, fieldPoint, canvasSize, moveFocusTile, rotatePauseStep, fullscreenGate } from './input.js';
 import { createSoundTracker, collectSounds, loadSoundOn, saveSoundOn, loadVolumes, saveVolumes } from './sound-events.js';
 import { unlockAudio, setSoundOn, setVolumes, playSound, updateMusic } from './audio.js';
-import { loadProgress, saveProgress, recordResult, isUnlocked, isNightmareUnlocked, nightmareResultLines, nightmareProgress, mapProgress, starText, resultLines, startMap, mapAfterResult, starsFor, MAP_ORDER } from './progress.js';
-import { mountStartScreen, mountCosmeticsMenu, endView, starsHtml, STAR_COUNT, nightmareWinView, nightmareLoseView, loseRingSvg, mapSelectOptions, mapSelectValue, parseMapSelectValue } from './screens.js';
+import { loadProgress, saveProgress, recordResult, isUnlocked, isNightmareUnlocked, nightmareResultLines, nightmareProgress, mapProgress, starText, resultLines, startMap, mapAfterResult, starsFor, MAP_ORDER, endlessProgress, endlessUnlocked } from './progress.js';
+import { saveRun, loadRun, clearRun, hasRun, markWaveStarted } from './endless-save.js';
+import { mountStartScreen, mountCosmeticsMenu, endView, starsHtml, STAR_COUNT, nightmareWinView, nightmareLoseView, loseRingSvg, mapSelectOptions, mapSelectValue, parseMapSelectValue, endlessResultLines } from './screens.js';
 import { activeCosmetics } from './cosmetics.js';
 import { badgeSvg } from './badge-art.js';
 import { fullscreenControl } from './fullscreen.js';
@@ -120,7 +121,9 @@ landscapeQuery.addEventListener('change', measureExtent);
 const $ = (id) => document.getElementById(id);
 const ui = { hudDim: false, buildType: null, selectedTowerId: null, ring: null, ringPreview: null, upgradeHover: false, upgradePreview: null, hover: null, pending: null, aiming: false, hoverPx: null, speed: SPEED_STEPS[0], message: '', messageKind: 'error', messageTtl: 0 };
 let mapId;
-let mode = 'normal'; // B-182: Spielmodus ('normal' | 'nightmare'), bleibt beim Neustart erhalten
+let mode = 'normal'; // B-182: Spielmodus ('normal' | 'nightmare' | 'endless'), bleibt beim Neustart erhalten
+// B-220: Endlos-Lauf: Rekord vor dem Lauf, Meldung „Neuer Rekord!“ schon gezeigt, zuletzt gesehene Welle (Speichern)
+const run = { record: 0, recordNoted: false, wave: 0, active: false };
 let state = createGame();
 
 // prefers-reduced-motion (B-067): schaltet das Wackeln beim Boss-Auftritt aus (render liest ui.reducedMotion)
@@ -551,7 +554,9 @@ const startScreen = mountStartScreen($('start-screen'), {
   // Rückfrage nur, wenn schon gespielt wurde und das Spiel noch läuft
   confirmLeave: () => state.status !== 'playing' || state.wave === 0 || window.confirm('Das laufende Spiel geht dabei verloren. Neue Karte starten?'),
   currentMode: () => mode, // B-184: nach einem Albtraum-Spiel öffnet die Kartenauswahl in der Albtraum-Ansicht
-  onPick: (id, pickedMode = 'normal') => {
+  // B-220: gespeicherte Endlos-Läufe je Karte (Welle, 0 = keiner)
+  getRuns: () => Object.fromEntries(MAP_ORDER.map((id) => [id, hasRun(getStorage(), id)])),
+  onPick: (id, pickedMode = 'normal', extra = {}) => {
     mapId = id;
     mode = pickedMode;
     progress.lastMap = id;
@@ -559,7 +564,7 @@ const startScreen = mountStartScreen($('start-screen'), {
     // Handy: Vollbild schon bei der Kartenwahl, damit Chromes Vollbild-Hinweis vor Welle 1 wieder verschwindet
     // nicht im automatisierten Browser (e2e prüft Drehen und Vollbild-Knopf ohne Vollbild)
     if (window.matchMedia('(pointer: coarse)').matches && !navigator.webdriver) fullscreen.enter(document.documentElement, true);
-    restart();
+    restart({ resume: pickedMode === 'endless' && !!extra.resume });
   },
 });
 $('to-maps').addEventListener('click', () => startScreen.show(true));
@@ -747,12 +752,28 @@ function doSell() {
   refreshUI();
   keepFocus();
 }
-function restart() {
+// B-220: resume = gespeicherten Endlos-Lauf der Karte fortsetzen (sonst bzw. ohne gültigen Lauf: neuer Lauf)
+function restart({ resume = false } = {}) {
   // Gesperrte Karte: auf die erste Karte zurückfallen.
   if (mapId !== undefined && !mapOpen(mapId)) mapId = MAP_ORDER[0];
   // B-182: Albtraum nur auf Karten mit allen Sternen (Testseite: immer)
   if (mode === 'nightmare' && !TEST_MODE && !isNightmareUnlocked(progress, mapId)) mode = 'normal';
-  state = createGame({ mapId, mode, autoWave: ui.autoWave });
+  // B-220: Endlos nur auf im Normalmodus gewonnenen Karten (Testseite: immer)
+  if (mode === 'endless' && !TEST_MODE && !endlessUnlocked(progress, mapId ?? state.mapId)) mode = 'normal';
+  if (mode === 'endless') {
+    const id = mapId ?? state.mapId;
+    const loaded = resume ? loadRun(getStorage(), id) : null;
+    if (loaded) {
+      state = loaded.state;
+      setAutoWave(state, ui.autoWave);
+    } else {
+      clearRun(getStorage(), id);
+      state = createGame({ mapId: id, mode, autoWave: ui.autoWave, seed: Math.floor(Math.random() * 2 ** 31) });
+    }
+    Object.assign(run, { record: endlessProgress(progress, id).bestWave, recordNoted: false, wave: state.wave, active: false });
+  } else {
+    state = createGame({ mapId, mode, autoWave: ui.autoWave });
+  }
   resultSaved = false;
   resultText = [];
   winView = null;
@@ -880,7 +901,8 @@ function refreshUI() {
   $('gold').textContent = state.gold.toLocaleString('de-DE');
   $('lives').textContent = state.lives;
   $('lives-box').classList.toggle('low', state.status === 'playing' && state.lives <= LOW_LIVES);
-  setHtml($('wave'), `${state.wave}<small> / ${MAX_WAVES}</small>`);
+  const wv = waveHudView(state, run.record); // B-220: im Endlos-Modus „Rekord N“ statt „/ 20“
+  setHtml($('wave'), `${wv.wave}<small>${wv.small}</small>`);
   $('speed-label').textContent = `×${ui.speed}`;
   $('speed').setAttribute('aria-label', `Tempo ×${ui.speed}`);
   $('pause').dataset.paused = String(state.paused);
@@ -915,13 +937,10 @@ function refreshUI() {
   $('start-wave').style.setProperty('--wave-fill', wp.fill.toFixed(3));
 
   // Vorschau der nächsten Welle (nur solange keine Welle läuft)
-  const showPreview = !state.waveActive && state.status === 'playing' && state.wave < MAX_WAVES;
-  $('wave-preview').hidden = !showPreview;
-  if (showPreview) {
-    const parts = Object.entries(waveSummary(state.wave + 1, state.mapId))
-      .map(([type, n]) => `${n}× ${ENEMY_TYPES[type].name}`);
-    $('wave-preview').textContent = `Kommt: ${parts.join(', ')}`;
-  }
+  // B-220: im Endlos-Modus mit Themenname (wavePreviewText)
+  const preview = wavePreviewText(state);
+  $('wave-preview').hidden = preview === null;
+  if (preview !== null) $('wave-preview').textContent = preview;
 
   // B-183: Gold-Bedingung im Albtraum (erfüllt oder verletzt)
   const gg = goldGoalView(state.mode, checkGoldCondition(state, state.mapId));
@@ -1012,6 +1031,7 @@ function refreshUI() {
   if (state.status !== 'playing') {
     const end = endView(state.status, starsFor(state.status, state.lives));
     if (state.mode === 'nightmare') end.showStars = false; // B-182: keine Sterne im Albtraum
+    if (state.mode === 'endless') { end.showStars = false; end.title = 'Lauf beendet'; } // B-220
     $('overlay-title').textContent = end.title;
     $('end-ribbon-band').setAttribute('fill', end.ribbon);
     setHtml($('end-stars'), end.showStars ? starsHtml(end.stars, 52) : '');
@@ -1115,6 +1135,18 @@ function renderResultLines(el, lines) {
 // Genau einmal pro Spielende: Ergebnis eintragen, speichern und Overlay-Text bauen.
 function saveResult() {
   resultSaved = true;
+  if (state.mode === 'endless') { // B-220: Lauf vorbei, Rekord eintragen, gespeicherten Lauf löschen
+    const before = { ...endlessProgress(progress, state.mapId) };
+    recordResult(progress, { mapId: state.mapId, status: state.status, wave: state.wave, lives: state.lives, mode: 'endless', retried: !!state.retried });
+    clearRun(getStorage(), state.mapId);
+    saveProgress(getStorage(), progress);
+    resultText = endlessResultLines(before, endlessProgress(progress, state.mapId));
+    winView = null;
+    loseView = null;
+    $('restart').textContent = 'Neuer Lauf';
+    $('to-maps').textContent = 'Karten';
+    return;
+  }
   const before = { ...mapProgress(progress, state.mapId) };
   const nightmareBefore = { ...nightmareProgress(progress, state.mapId) };
   // B-183: im Albtraum zählt auch das Abzeichen (Gold-Bedingung und kein Leben verloren)
@@ -1143,6 +1175,22 @@ function saveResult() {
   $('restart').textContent = mapId !== state.mapId ? `Weiter: ${MAPS[mapId].name}` : 'Neues Spiel';
 }
 
+// B-220: Endlos-Lauf speichern: Welle beginnt (auch Auto-Start und Frühstart) -> markWaveStarted,
+// Welle zu Ende -> saveRun; dazu einmal „Neuer Rekord!“, sobald die Welle den alten Rekord übertrifft.
+// Testseite: getStorage() ist null, dort wird nichts gespeichert.
+function trackEndlessRun() {
+  if (state.mode !== 'endless') return;
+  if (state.wave > run.wave) markWaveStarted(getStorage(), state.mapId);
+  // Welle war aktiv oder hat erst in diesem Schritt begonnen und ist schon vorbei
+  if ((run.active || state.wave > run.wave) && !state.waveActive && state.status === 'playing') saveRun(getStorage(), state);
+  run.wave = state.wave;
+  run.active = state.waveActive;
+  if (!run.recordNoted && run.record > 0 && state.wave > run.record && state.status === 'playing') {
+    run.recordNoted = true;
+    flash('Neuer Rekord!', 'info');
+  }
+}
+
 // ---------- Game Loop ----------
 let last = performance.now();
 let hudTimer = 0;
@@ -1151,6 +1199,7 @@ function frame(now) {
   last = now;
   // Bei hoher Geschwindigkeit in kleinen Teilschritten simulieren.
   stepGame(state, dt, ui.speed);
+  trackEndlessRun();
   // Töne: Ereignisse immer erkennen (sonst käme nach dem Einschalten ein Schwall), nur bei Ton an abspielen
   for (const ev of collectSounds(soundTracker, state, now / 1000)) if (ui.soundOn) playSound(ev);
   // B-116/B-118: Musik der Karte laden/starten und je nach Spielstatus ein- oder ausblenden

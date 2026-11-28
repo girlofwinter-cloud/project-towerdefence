@@ -325,3 +325,56 @@ test('B-192 nightmareLoseView: Titel mit Welle, Werte, Tipp aus NM_TIPS, Slots; 
   assert.match(ring, /width="160"/);
   assert.match(ring, /class="nm-pulse"/);
 });
+
+// ---------- B-220: Endlos-Ansicht der Kartenauswahl ----------
+import { endlessCards, endlessSlotHtml, endlessCounterText, endlessResultLines, ENDLESS_LOCKED } from '../src/screens.js';
+
+test('B-220 endlessCards: gesperrt ohne Sieg, offen nach Sieg, Rekord mit Wiederholung, Fortsetzen nur mit Lauf', () => {
+  const [A, B, C] = MAP_ORDER;
+  const p = emptyProgress();
+  p.maps[A] = { bestWave: MAX_WAVES, stars: 2 };
+  p.maps[B] = { bestWave: MAX_WAVES, stars: 1 };
+  p.maps[C] = { bestWave: 12, stars: 0 }; // verloren: bleibt gesperrt
+  p.endless = { [B]: { bestWave: 34, retried: true } };
+  const cards = endlessCards(p, { [A]: 7, [C]: 5 });
+  const [a, b, c] = cards;
+  assert.equal(cards.length, MAP_ORDER.length);
+  assert.deepEqual([a.open, a.line, a.resumeWave], [true, 'Noch nicht gespielt', 7]);
+  assert.deepEqual([b.open, b.bestWave, b.retried, b.line, b.resumeWave], [true, 34, true, 'Rekord: Welle 34 (mit Wiederholung)', 0]);
+  assert.deepEqual([c.open, c.line, c.resumeWave], [false, ENDLESS_LOCKED, 0]);
+  assert.equal(ENDLESS_LOCKED, 'Gewinne die Karte erst im Normalmodus');
+  assert.match(c.label, /gesperrt/);
+  // Testseite: alle offen
+  assert.ok(endlessCards(emptyProgress(), {}, { allOpen: true }).every((x) => x.open));
+  // kaputte Lauf-Angaben zählen als kein Lauf
+  assert.equal(endlessCards(p, { [A]: 'x' })[0].resumeWave, 0);
+});
+
+test('B-220 endlessSlotHtml: Fortsetzen neben Neuer Lauf, gesperrt ohne Knöpfe', () => {
+  const p = emptyProgress();
+  p.maps[MAP_ORDER[0]] = { bestWave: MAX_WAVES, stars: 3 };
+  p.endless = { [MAP_ORDER[0]]: { bestWave: 9 } };
+  const [withRun, locked] = endlessCards(p, { [MAP_ORDER[0]]: 4 });
+  const html = endlessSlotHtml(withRun);
+  assert.match(html, /Fortsetzen \(Welle 4\)/);
+  assert.match(html, /data-run="resume"/);
+  assert.match(html, /Neuer Lauf/);
+  assert.match(html, /Rekord: Welle 9/);
+  const fresh = endlessSlotHtml(endlessCards(p, {})[0]);
+  assert.doesNotMatch(fresh, /data-run="resume"/);
+  assert.match(fresh, /data-run="new"/);
+  const lockedHtml = endlessSlotHtml(locked);
+  assert.match(lockedHtml, / disabled>/);
+  assert.match(lockedHtml, /Gewinne die Karte erst im Normalmodus/);
+  assert.doesNotMatch(lockedHtml, /map-run/);
+});
+
+test('B-220 Kopf, Zähler und Endzeilen der Endlos-Ansicht', () => {
+  assert.deepEqual(startHeadView('endless'), { title: 'Endlos', sub: 'Wie weit kommst du?' });
+  const p = emptyProgress();
+  assert.equal(endlessCounterText(p), 'Rekord 0');
+  p.endless = { [MAP_ORDER[0]]: { bestWave: 12 }, [MAP_ORDER[1]]: { bestWave: 30 } };
+  assert.equal(endlessCounterText(p), 'Rekord 30');
+  assert.deepEqual(endlessResultLines({ bestWave: 10 }, { bestWave: 14 }), ['Rekord: Welle 14', 'Neuer Rekord!']);
+  assert.deepEqual(endlessResultLines({ bestWave: 20 }, { bestWave: 20, retried: true }), ['Rekord: Welle 20 (mit Wiederholung)']);
+});

@@ -347,3 +347,42 @@ test('B-218: Friedhof-Trupps prüfen im Endlos-Modus die Stufe', () => {
   assert.ok(count('endless') > 0);
   assert.equal(count('normal'), 0);
 });
+
+// ---------- B-220: HUD im Endlos-Modus ----------
+import { startButtonView, waveHudView, wavePreviewText } from '../src/hud.js';
+
+test('B-220 startButtonView: im Endlos-Modus keine Grenze bei MAX_WAVES', () => {
+  const s = createGame({ mapId: 'meadow', mode: 'endless', seed: 3 });
+  s.wave = MAX_WAVES;
+  assert.deepEqual(startButtonView(s), { disabled: false, label: `Welle ${MAX_WAVES + 1} starten`, showKey: true });
+  s.waveActive = true;
+  assert.notEqual(startButtonView(s).label, 'Letzte Welle läuft…');
+  const n = createGame({ mapId: 'meadow' });
+  n.wave = MAX_WAVES;
+  assert.equal(startButtonView(n).disabled, true);
+});
+
+test('B-220 waveHudView: Endlos ohne „/ 20“, mit Rekord (die laufende Welle überholt ihn)', () => {
+  const s = createGame({ mapId: 'meadow', mode: 'endless', seed: 3 });
+  s.wave = 7;
+  assert.deepEqual(waveHudView(s, 12), { wave: 7, small: ' Rekord 12' });
+  s.wave = 15;
+  assert.deepEqual(waveHudView(s, 12), { wave: 15, small: ' Rekord 15' });
+  const n = createGame({ mapId: 'meadow' });
+  assert.deepEqual(waveHudView(n, 12), { wave: 0, small: ` / ${MAX_WAVES}` });
+});
+
+test('B-220 wavePreviewText: Endlos mit Themenname und Anzahl, Normal wie bisher', () => {
+  const s = createGame({ mapId: 'meadow', mode: 'endless', seed: 5 });
+  s.wave = MAX_WAVES + 3;
+  const p = endlessPreview(MAX_WAVES + 4, 'meadow', 5);
+  const text = wavePreviewText(s);
+  assert.ok(text.startsWith(`Kommt: ${p.name} – `), text);
+  for (const [type, k] of Object.entries(p.summary)) assert.ok(text.includes(`${k}× ${ENEMY_TYPES[type].name}`));
+  s.waveActive = true;
+  assert.equal(wavePreviewText(s), null);
+  const n = createGame({ mapId: 'meadow' });
+  assert.match(wavePreviewText(n), /^Kommt: \d+× /);
+  n.wave = MAX_WAVES;
+  assert.equal(wavePreviewText(n), null);
+});
