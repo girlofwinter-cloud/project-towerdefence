@@ -215,3 +215,8 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 - 2026-11-28 orchestrator: Welle 15 in beiden Modi nur eine Nekromantin (NECRO_WAVE_COUNT, ersetzt die Albtraum-Sonderregel aus PR #156). Entscheidung des Menschen.
 - Perfektes Spiel Wiese: PERFECT_BASE.meadow 99 -> 20 (99 kippte durch kleinste Änderungen; Extra-Gold als Ausgleich verworfen, wirkte chaotisch).
 - Vorläufig (OK des Menschen): Nachtfriedhof aus dem Kanone+Frost-Test ausgenommen, Wiederaufnahme in B-217. Unit, Balancing, e2e grün.
+## 2026-11-28 · B-230 bis B-235 · Endlos-Modus (PR 1)
+- Ergebnis: fertig, Branch agent/endlos-modus (Bündel auf Wunsch des Menschen, ein PR)
+- Tests: npm test 862 grün, Balancing 26 grün, e2e 144 grün; Tester PASS, Reviewer Muss-Punkt (main einmergen, Kartentisch) nachgebessert und selbst geprüft
+- Entscheidungen: eigener Modus (gerafft Stufe 2n, 600 Startgold, Themen per Seed, +1 Leben je Boss, Rekord je Karte, Speichern zwischen Wellen, Neuladen = "mit Wiederholung"); Nummern von B-217ff auf B-230ff wegen Kollision mit Nachtfriedhof
+- Offen: B-236 bis B-239 (Bonus-Wahl, Meilensteine, Zinsen, Balancing inkl. Kopfgeld-Deckel bei sehr hohen Wellen); Kachel-Kurztext "Normal-Sieg nötig" vom Menschen bestätigen

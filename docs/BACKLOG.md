@@ -127,3 +127,44 @@ Zwei developer parallel (je eigene Sitzung, eigener Unter-Branch von `agent/stuf
   - Balancing-Sim: Welle 20 ohne Lebensverlust mit optimalem Spiel möglich; ohne Türme an den Nebenwegen gehen Leben verloren. Kanonen-Mix mitmessen.
   - Zahlen (GRAVEYARD, Gegnerwerte) legt der Orchestrator dem Menschen vor dem Merge vor.
   - Nachtfriedhof wieder in den Test „nur Kanone + Frost schafft Welle 20 auf keiner Karte ohne Lebensverlust“ aufnehmen (`CANNON_FROST_SKIP` in tests/balance/balance-4.test.js leeren; vorläufig ausgenommen seit Welle 15 nur eine Nekromantin hat, 28.11.).
+
+## Endlos-Modus (Bündel, zwei PRs)
+Dritter Modus neben Normal und Albtraum, je Karte, eigener Modus von Welle 1 an (kein Normalspiel plus Verlängerung). Kein Sieg: man spielt, bis die Leben weg sind; Ergebnis ist die erreichte Welle, Rekord je Karte.
+Entscheidungen des Menschen (28.11.2026):
+- Freischaltung: auf einer Karte erst nach einem Sieg im Normalmodus.
+- Neuladen mitten in der Welle: die Welle startet neu, der Lauf wird als "mit Wiederholung" markiert.
+- Endlos + Albtraum: später, nicht im ersten Wurf.
+- Kopfgeld steigt mit. Die Wand entsteht durch die Masse an Bossen und Eliten; Welle 99 fast unmöglich.
+- Eigener Modus: gerafft statt Wellen 1 bis 20 wiederholen, Wellen-Themen und Bonus-Wahl von Anfang an, Meilensteine, ein Leben je Boss-Sieg. Spieltempo 2x/3x gibt es schon (SPEED_STEPS).
+Begriff: "Stufe" = Wellennummer der bisherigen Kurve (`waveFor`/`hpScale`, Stufe > 20 aus B-230). Endlos-Welle n hat Stufe 2n für n <= 10, sonst n + 10.
+PR 1 (Branch agent/endlos-modus): B-230 bis B-235 fertig, archiviert in docs/archiv/BACKLOG-fertig.md.
+PR 2 (eigener Branch danach): B-236 → B-237 → B-238 → B-239.
+
+### B-236: Endlos-Modus: Bonus-Wahl alle 5 Wellen
+- Status: offen
+- Aufwand: M
+- Idee: Nach jeder 5. Endlos-Welle drei Boni zur Auswahl aus `ENDLESS.bonusPool` (z. B. +20 % Schaden eines Turmtyps, +Reichweite, stärkerer Frost, +2 Leben, Kopfgeld +15 %, Fähigkeit lädt schneller). Angebot über den Lauf-Seed, Boni stapeln begrenzt, werden im Spielstand gespeichert. Ersetzt B-040 für den Endlos-Modus.
+- Akzeptanzkriterien:
+  - Test: gleicher Seed -> gleiches Angebot; gewählter Bonus wirkt genau einmal und bleibt nach Laden erhalten; Stapel-Grenze.
+  - UI-Test: Auswahl erscheint, Welle startet erst nach der Wahl (Auto-Start wartet).
+
+### B-237: Endlos-Modus: Meilensteine und Abzeichen
+- Status: offen
+- Aufwand: S
+- Idee: Meilensteine bei Welle 25, 50 und 75 (Bronze, Silber, Gold, wie die Albtraum-Abzeichen B-183) je Karte in `progress.endless[mapId].badge`, kurzer Moment im Spiel und Anzeige in der Kartenwahl.
+- Akzeptanzkriterien:
+  - Test: Abzeichen nur bei Erreichen, nie herabgestuft, bereinigt beim Laden.
+
+### B-238: Endlos-Modus: Zinsen auf gespartes Gold
+- Status: offen
+- Aufwand: S
+- Idee: Am Ende jeder Endlos-Welle ENDLESS.interest (z. B. 5 %) Zinsen auf nicht ausgegebenes Gold, gedeckelt (z. B. höchstens 50 je Welle). Passt zum Startgold-Gedanken "Gold bestmöglich einsetzen": jede Welle die Wahl zwischen jetzt bauen und sparen. Vom Menschen freigegeben 28.11.2026.
+- Akzeptanzkriterien:
+  - Test: Zinsen nur im Endlos-Modus, gedeckelt, nach Wellenende genau einmal; Balancing in B-239 mitmessen.
+
+### B-239: Endlos-Modus: Balancing
+- Status: offen
+- Aufwand: M
+- Idee: Simulation bis zum Verlieren (mit fester Bonus-Wahl), stärkste Strategie (Kanonen-Mix) mitmessen. Zielwerte: einfache Strategien verlieren um Welle 25 bis 35, Kanonen-Mix etwa 50 bis 60, Welle 99 bei gutem Spiel fast unmöglich wegen der Boss-Masse, nicht wegen Gold-Mangel. Laufzeit im Rahmen halten.
+- Akzeptanzkriterien:
+  - Test in `tests/balance/`: erreichte Wellen je Strategie in den Zielbereichen; kein Lauf erreicht Welle 99.
