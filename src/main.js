@@ -1216,7 +1216,10 @@ function trackEndlessRun() {
   if (state.mode !== 'endless') return;
   if (state.wave > run.wave) markWaveStarted(getStorage(), state.mapId);
   // Welle war aktiv oder hat erst in diesem Schritt begonnen und ist schon vorbei
-  if ((run.active || state.wave > run.wave) && !state.waveActive && state.status === 'playing') saveRun(getStorage(), state);
+  if ((run.active || state.wave > run.wave) && !state.waveActive && state.status === 'playing') {
+    saveRun(getStorage(), state);
+    if (state.lastInterest > 0) flash(`Zinsen +${state.lastInterest}`, 'info'); // B-238
+  }
   run.wave = state.wave;
   run.active = state.waveActive;
   if (!run.recordNoted && run.record > 0 && state.wave > run.record && state.status === 'playing') {

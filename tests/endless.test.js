@@ -271,7 +271,9 @@ test('B-233: Gegner-HP Endlos-Welle 5 = Normal-Welle 10, Wellenbonus der Stufe',
   e.wave = 4; e.waveActive = true; e.spawnQueue = []; e.enemies = [];
   const gold = e.gold;
   update(e, 1 / 60);
-  assert.equal(e.gold - gold, waveBonus(8), 'Wellenbonus der Stufe 8');
+  // B-238: dazu Zinsen auf das Gold vor dem Wellenbonus
+  const interest = Math.min(ENDLESS.interest.cap, Math.floor(gold * ENDLESS.interest.rate));
+  assert.equal(e.gold - gold, waveBonus(8) + interest, 'Wellenbonus der Stufe 8 plus Zinsen');
 });
 
 test('B-233: Frühstart-Risiko im Endlos-Modus mit Liste und HP der Stufe', () => {

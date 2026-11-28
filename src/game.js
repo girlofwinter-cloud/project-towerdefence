@@ -113,7 +113,7 @@ export function createGame({ mapId, mode, seed, ...overrides } = {}) {
     modifiers: { ...mapModifiers(id), ...modeModifiers(mode) },
     gold: nightmare ? Math.round(START_GOLD * NIGHTMARE.goldFactor) : endless ? ENDLESS.startGold : START_GOLD,
     // B-233: Seed der Endlos-Themen (Standard 1, main.js setzt einen zufälligen); retried für B-234
-    ...(endless ? { seed: Number.isInteger(seed) ? seed : 1, retried: false, bonuses: {}, bonusOffer: null } : {}), // B-236: Boni
+    ...(endless ? { seed: Number.isInteger(seed) ? seed : 1, retried: false, bonuses: {}, bonusOffer: null, lastInterest: 0 } : {}), // B-236: Boni
     lives: nightmare ? NIGHTMARE.lives : START_LIVES,
     wave: 0,
     waveActive: false,
@@ -1246,10 +1246,21 @@ function effectsStep(state, dt) {
   state.effects = state.effects.filter((fx) => fx.ttl > 0);
 }
 
+// B-238: Zinsen auf nicht ausgegebenes Gold (Endlos-Modus), Betrag in state.lastInterest für die Anzeige
+function addInterest(state) {
+  const amount = Math.min(ENDLESS.interest.cap, Math.floor(state.gold * ENDLESS.interest.rate));
+  state.lastInterest = amount;
+  if (amount <= 0) return;
+  state.gold += amount;
+  const pos = pointAt(state.path, TILE);
+  state.effects.push({ kind: 'coin', x: pos.x, y: pos.y, text: `+${amount} Zinsen`, ttl: 0.8, max: 0.8 });
+}
+
 function waveEndCheck(state) {
   if (!state.waveActive || state.spawnQueue.length || state.enemies.length) return;
   if (state.graveyards && state.graveyards.some((g) => g.queue.length)) return; // B-210: Trupp noch unterwegs
   state.waveActive = false;
+  if (state.mode === 'endless') addInterest(state); // B-238: vor dem Wellenbonus, nur am echten Wellenende
   state.gold += waveBonus(stageOf(state));
   if (state.wave >= MAX_WAVES && state.mode !== 'endless') state.status = 'won'; // B-233: Endlos-Modus nie gewonnen
   else if (offerBonus(state)) state.autoWaveIn = null; // B-236: Countdown erst nach der Bonus-Wahl

@@ -807,6 +807,8 @@ export const ENDLESS = {
   },
   // B-236: Bonus-Wahl nach jeder `every`. Welle: `choices` verschiedene Boni aus bonusPool (nur unter maxStacks).
   bonus: { every: 5, choices: 3 },
+  // B-238: Zinsen am Ende jeder Endlos-Welle: floor(Gold vor dem Wellenbonus * rate), höchstens cap
+  interest: { rate: 0.05, cap: 50 },
   // kind: towerDamage (Schaden eines Turmtyps mal factor), towerRange (Reichweite aller Türme mal factor),
   // slowStrength (Verlangsamung der Frost-Türme mal factor), lives (Höchstleben und Leben +amount),
   // reward (Kopfgeld mal factor), abilityCooldown (Abklingzeit der Fähigkeiten mal factor). Stapel wirken multiplikativ.
