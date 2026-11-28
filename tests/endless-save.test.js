@@ -71,6 +71,30 @@ test('Determinismus: Speichern nach Welle 3, Laden und Weiterspielen ergibt dens
   assert.deepEqual(snapshotRun(b), snapshotRun(a));
 });
 
+test('Determinismus auf der echten Karte Nachtfriedhof: Friedhof-Trupps laufen nach dem Laden gleich weiter', () => {
+  const a = setupGame('graveyard');
+  assert.ok(a.graveyards.length >= 1, 'Karte hat Friedhöfe');
+  playUntilEnd(a, 3);
+  assert.equal(a.status, 'playing');
+  const snap = snapshotRun(a);
+  assert.ok(snap, 'Schnappschuss zwischen den Wellen');
+  const b = restoreRun(roundtrip(snap));
+  assert.ok(b);
+  assert.equal(b.graveyards.length, a.graveyards.length);
+  let squads = 0; // Trupp-Gegner (Lane >= Zahl der Eingänge) während des Weiterspielens
+  for (let i = 0; i < 200000 && !(a.wave >= 6 && !a.waveActive); i++) {
+    update(a, DT); update(b, DT);
+    squads = Math.max(squads, a.enemies.filter((e) => (e.lane ?? 0) >= a.entranceCount).length);
+  }
+  for (let i = 0; i < 30; i++) { update(a, DT); update(b, DT); }
+  assert.equal(a.wave, 6);
+  assert.ok(squads > 0, 'Friedhof-Trupps sind gelaufen');
+  for (const k of ['gold', 'lives', 'wave', 'kills', 'time', 'nextId', 'retried', 'status', 'nextLane']) assert.equal(b[k], a[k], k);
+  assert.deepEqual(b.towers, a.towers);
+  assert.deepEqual(b.graveyards, a.graveyards);
+  assert.deepEqual(snapshotRun(b), snapshotRun(a));
+});
+
 test('restoreRun: nur bekannte Felder von Türmen, Geschossen und Bodenflächen; Leben höchstens maxLives', () => {
   const s = setupGame();
   playUntilEnd(s, 1);

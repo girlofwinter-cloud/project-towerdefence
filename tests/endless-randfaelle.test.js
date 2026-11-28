@@ -58,13 +58,14 @@ function playWithEarlyStart(s, wave) {
   for (let i = 0; i < 200000 && !(s.wave >= wave && !s.waveActive); i++) update(s, DT);
 }
 
-for (const mapId of ['twin', 'fork', 'volcano', GY]) {
+for (const mapId of ['twin', 'fork', 'volcano', 'graveyard', GY]) {
   test(`Determinismus nach Frühstart, Fähigkeiten, Stufe 3: ${mapId}`, () => {
     const a = setup(mapId);
     setAutoWave(a, true);
     playWithEarlyStart(a, 4);
     assert.equal(a.status, 'playing');
     if (mapId === GY) assert.ok(a.graveyards.length === 1 && stageOf(a) >= 3);
+    if (mapId === 'graveyard') assert.ok(a.graveyards.length >= 1 && stageOf(a) >= 3, 'echte Friedhöfe aktiv');
     const b = restoreRun(roundtrip(snapshotRun(a)));
     assert.ok(b, 'Schnappschuss gültig');
     for (let i = 0; i < 200000 && !(a.wave >= 6 && !a.waveActive); i++) { update(a, DT); update(b, DT); }
