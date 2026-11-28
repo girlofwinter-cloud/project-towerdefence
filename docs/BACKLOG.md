@@ -136,51 +136,8 @@ Entscheidungen des Menschen (28.11.2026):
 - Kopfgeld steigt mit. Die Wand entsteht durch die Masse an Bossen und Eliten; Welle 99 fast unmöglich.
 - Eigener Modus: gerafft statt Wellen 1 bis 20 wiederholen, Wellen-Themen und Bonus-Wahl von Anfang an, Meilensteine, ein Leben je Boss-Sieg. Spieltempo 2x/3x gibt es schon (SPEED_STEPS).
 Begriff: "Stufe" = Wellennummer der bisherigen Kurve (`waveFor`/`hpScale`, Stufe > 20 aus B-230). Endlos-Welle n hat Stufe 2n für n <= 10, sonst n + 10.
-PR 1 (Branch agent/endlos-modus): B-230 → B-231 → B-232 → B-233 → B-234 → B-235.
+PR 1 (Branch agent/endlos-modus): B-230 bis B-235 fertig, archiviert in docs/archiv/BACKLOG-fertig.md.
 PR 2 (eigener Branch danach): B-236 → B-237 → B-238 → B-239.
-
-### B-230: Endlos-Modus: Stufen über 20
-- Status: fertig (f879d44, agent/endlos-modus)
-- Aufwand: M
-- Idee: `waveFor`/`hpScale` für Stufe 21+ über `ENDLESS` in `src/config.js`: normale Gegner gedeckelt, Leben +4 % je Stufe, Bosse wachsen (`endlessBossCount`), mehr Eliten. Stufen 1 bis 20 unverändert.
-- Akzeptanzkriterien:
-  - Test `tests/endless.test.js`: Stufen 1 bis 20 unverändert, 21 bis 150 gültig, Bosse monoton.
-
-### B-231: Endlos-Modus: geraffte Wellenkurve
-- Status: offen
-- Aufwand: S
-- Idee: `endlessStage(n)` (Stufe 2n für n <= ENDLESS.rampWaves = 10, danach n + 10) und `endlessWaveFor(n, mapId, mods)` = `waveFor(endlessStage(n), ...)`. Die Gegner-Leben nutzen ebenfalls die Stufe. Startgold im Endlos-Modus ENDLESS.startGold: viel Gold von Anfang an (Richtwert 600, Wunsch des Menschen 28.11.: "das Gold bestmöglich einsetzen"); das laufende Kopfgeld wächst nur mäßig, damit Gold knapp und wertvoll bleibt. Feinwert in B-239.
-- Akzeptanzkriterien:
-  - Test: Stufe(1)=2, Stufe(10)=20, Stufe(11)=21, streng steigend; endlessWaveFor(5) gleicht waveFor(10).
-
-### B-232: Endlos-Modus: Wellen-Themen mit Vorschau
-- Status: offen
-- Aufwand: M
-- Idee: Jede Endlos-Welle bekommt ein Thema aus `ENDLESS.themes` (z. B. "Gemischt", "Fledermausschwarm", "Panzerkolonne", "Glut-Sturm", "Geisterwelle", "Bossparade"), das die Spawn-Liste verändert (Anteile verschieben, Gesamtstärke ungefähr gleich; "Bossparade" erst ab einer Mindeststufe). Auswahl über einen Seed-Zufall je Lauf (`run.seed`), kein Thema zweimal hintereinander. Vorschau: Thema und Zusammenfassung der nächsten Welle sind vor dem Start abrufbar.
-- Akzeptanzkriterien:
-  - Test: gleicher Seed -> gleiche Themenfolge; nie zweimal dasselbe Thema hintereinander; jede Themenwelle gültig; Vorschau entspricht der später gespawnten Welle.
-
-### B-233: Endlos-Modus: Modus in createGame, Rekord
-- Status: offen
-- Aufwand: M
-- Idee: `createGame({ mode: 'endless', seed })`: kein Status `won`, keine MAX_WAVES-Grenze, Verlust beendet den Lauf. Kopfgeld und Wellenbonus wachsen mit der Stufe (Kurve in ENDLESS). Nach jedem Boss-Sieg ein Leben zurück (bis zum Startwert). Rekord getrennt in `progress.endless[mapId] = { bestWave, retried? }` (wie `progress.nightmare`), Freischaltung über einen Sieg der Karte im Normalmodus.
-- Akzeptanzkriterien:
-  - Test: nach Welle 20 läuft das Spiel weiter; Boss-Sieg gibt ein Leben (gedeckelt); bestWave nur bei Verbesserung; kaputte Daten bereinigt (`sanitizeProgress`); ohne Normal-Sieg nicht freigeschaltet.
-
-### B-234: Endlos-Modus: Lauf speichern und fortsetzen
-- Status: offen
-- Aufwand: M
-- Idee: Nach jeder geschafften Welle automatisch speichern (nur zwischen Wellen: Türme mit Stufe/Zielmodus, Gold, Leben, Welle, Seed, Abklingzeiten, später Boni), Schlüssel `td-endless-v1` je Karte. Neuladen mitten in der Welle setzt auf den Stand vor der Welle zurück und markiert den Lauf als "mit Wiederholung". Lauf verloren -> Spielstand gelöscht, Rekord bleibt.
-- Akzeptanzkriterien:
-  - Test: speichern + laden + N Wellen simulieren ergibt dasselbe Ergebnis wie ohne Unterbrechung.
-  - Test: kaputter oder fremder Spielstand wird verworfen, ohne Absturz.
-
-### B-235: Endlos-Modus: Kartenwahl, HUD, Vorschau, Endbildschirm
-- Status: offen
-- Aufwand: M
-- Idee: Modus-Auswahl in der Kartenwahl (gesperrt mit Hinweis bis zum Sieg), Knopf "Fortsetzen (Welle 27)". HUD: "Welle 27" ohne "/20", Rekord, Thema der nächsten Welle als Vorschau, kurzer Moment "Neuer Rekord!". Endbildschirm: erreichte Welle, Rekord, besiegte Gegner und Bosse. Optik nach Design-System, Desktop und Handy.
-- Akzeptanzkriterien:
-  - render/input/screens-Tests und e2e: Fortsetzen-Knopf nur mit Spielstand, HUD ohne Wellenzahl-Obergrenze, Vorschau sichtbar.
 
 ### B-236: Endlos-Modus: Bonus-Wahl alle 5 Wellen
 - Status: offen

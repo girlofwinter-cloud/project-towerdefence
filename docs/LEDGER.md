@@ -211,3 +211,9 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 - 2026-11-28 orchestrator: Albtraum Welle 15 nur eine Nekromantin (NIGHTMARE.bossBuff.bossCount, Entscheidung des Menschen nach Spieltest). Vorschau zeigt Albtraum-Anzahl.
 - Simulation Eis Albtraum: bester Lauf jetzt Welle 17 (vorher 15), erster Verlust Welle 15-17; Silber/Gold weiter nicht in der Simulation.
 - 2026-11-28 B-213 Totengräber (developer, reviewer ohne Tester): ENEMY_TYPES.digger gräbt 2 s an Grabhügeln (MAPS.graveyard.graveMounds) 3 Skelette aus, früh getötet = keine. Ab Welle 7 nur graveyard (Anzahl vorläufig, B-217). Optik render-digger.js, 7 Tokens. Optik-Zähltest Sprites 25->27. Offen: fallender Hut, Schaufel über Eis.
+
+## 2026-11-28 · B-230 bis B-235 · Endlos-Modus (PR 1)
+- Ergebnis: fertig, Branch agent/endlos-modus (Bündel auf Wunsch des Menschen, ein PR)
+- Tests: npm test 862 grün, Balancing 26 grün, e2e 144 grün; Tester PASS, Reviewer Muss-Punkt (main einmergen, Kartentisch) nachgebessert und selbst geprüft
+- Entscheidungen: eigener Modus (gerafft Stufe 2n, 600 Startgold, Themen per Seed, +1 Leben je Boss, Rekord je Karte, Speichern zwischen Wellen, Neuladen = "mit Wiederholung"); Nummern von B-217ff auf B-230ff wegen Kollision mit Nachtfriedhof
+- Offen: B-236 bis B-239 (Bonus-Wahl, Meilensteine, Zinsen, Balancing inkl. Kopfgeld-Deckel bei sehr hohen Wellen); Kachel-Kurztext "Normal-Sieg nötig" vom Menschen bestätigen
