@@ -730,8 +730,9 @@ export const ENEMY_TYPES = {
   // Totengräber (B-213, Werte grob, Balancing in B-217): hält am nächsten zugeschütteten Grabhügel (MAPS.<id>.graveMounds)
   //   auf seinem Weg digTime Sekunden (Spielzeit, Einfrieren hält an) und gräbt digCount Gegner vom Typ digType aus,
   //   jeweils digSpacing Kacheln hinter dem Hügel. Stirbt er vorher, bleibt der Hügel zu.
+//   digSpeed (B-247): Tempo der ausgegrabenen Gegner in Kacheln/s (mal enemySpeed-Modifikator).
   digger: { name: 'Totengräber', hp: 160, speed: 0.9, reward: 10, leak: 2, radius: 13, color: '#4a3c34',
-    digTime: 2, digCount: 3, digType: 'skeleton', digSpacing: 0.3 },
+    digTime: 2, digCount: 3, digType: 'skeleton', digSpacing: 0.3, digSpeed: 0.6 },
 };
 
 // B-127: Boss-Merkmal statt Typname. Nimmt einen Gegner ({ type }) oder einen Typnamen.
@@ -749,8 +750,9 @@ export const EARLY_START_MAX = 3;
 export const LANE_ASYNC = { burst: 5, offset: 6 };
 
 // B-210: Friedhof-Spawns (Karten mit MAPS.<id>.graveyards). interval: Trupp-Takt in s, size: Skelette je Trupp,
-// spacing: Abstand der Skelette eines Trupps in s, fromWave: erste Welle mit Trupps, type: Gegnertyp der Trupps.
-export const GRAVEYARD = { interval: 12, size: 4, spacing: 0.6, fromWave: 3, type: 'skeleton' };
+// spacing: Abstand der Skelette eines Trupps in s, fromWave: erste Welle mit Trupps, type: Gegnertyp der Trupps,
+// speed: Tempo der Trupp-Skelette in Kacheln/s (B-247: langsamer als beschworene Skelette, mal enemySpeed-Modifikator).
+export const GRAVEYARD = { interval: 12, size: 4, spacing: 0.6, fromWave: 3, type: 'skeleton', speed: 0.6 };
 
 // B-121: Nach Wellenende startet die nächste Welle nach so vielen Sekunden Spielzeit automatisch (nicht vor Welle 1).
 export const AUTO_WAVE_DELAY = 5;

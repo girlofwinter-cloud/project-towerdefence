@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { createGame, startWave, planLanes, canBuild, update, spawnEnemy } from '../src/game.js';
 import { MAPS, DEFAULT_MAP_ID, GRAVEYARD, TILE, waveFor } from '../src/config.js';
 import { pointAt } from '../src/path.js';
+import { riseProgress } from '../src/render-digger.js';
 
 const ID = 'graveyardTest';
 let gy;
@@ -205,5 +206,28 @@ describe('Nachtfriedhof ohne Glutling und Fledermaus (B-215)', () => {
     update(s, 1e-3);
     assert.ok(s.enemies.some((e) => e.summoned));
     assert.equal(s.enemies.filter((e) => e.type === 'bat').length, 0);
+  });
+
+  test('B-247: Trupp-Skelette laufen GRAVEYARD.speed (0,6) mal enemySpeed und steigen aus dem Boden', () => {
+    assert.equal(GRAVEYARD.speed, 0.6);
+    for (const mod of [1, 1.15]) {
+      const s = atWave(GRAVEYARD.fromWave);
+      s.modifiers = { ...(s.modifiers || {}), enemySpeed: mod };
+      runFor(s, GRAVEYARD.interval + 0.1);
+      const [sk] = skeletons(s);
+      assert.ok(Math.abs(sk.speed - 0.6 * mod) < 1e-9);
+      assert.ok(sk.riseAt > 0 && sk.riseAt <= s.time);
+      assert.equal(sk.riseIdx, 0);
+      assert.ok(riseProgress(sk, sk.riseAt + 0.1) < 1, 'steigt noch auf');
+      assert.equal(riseProgress(sk, sk.riseAt + 0.1, true), 1, 'reduced motion: sofort ganz da');
+      assert.equal(riseProgress(sk, sk.riseAt + 1), 1);
+    }
+  });
+
+  test('B-247: beschworene Skelette (Nekromantin) bleiben bei 0,9', () => {
+    const s = createGame({ mapId: ID });
+    const sk = spawnEnemy(s, 'skeleton', 5, 0);
+    assert.equal(sk.speed, 0.9);
+    assert.equal(sk.riseAt, undefined);
   });
 });
