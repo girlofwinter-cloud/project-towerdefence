@@ -204,12 +204,16 @@
         <button type="button" class="wbtn start-back" hidden>Zurück zum Spiel</button>
         <button type="button" class="wbtn cos-open" aria-haspopup="dialog" aria-controls="cosmetics"><svg width="26" height="26" viewBox="0 0 28 28" aria-hidden="true"><path d="M12 17 L23 5" stroke="var(--ink)" stroke-width="6" stroke-linecap="round"/><path d="M12 17 L23 5" stroke="var(--path-mid)" stroke-width="3" stroke-linecap="round"/><path d="M6 22 Q4 16 10 15 L14 19 Q13 25 6 22 Z" fill="var(--flag-red)" stroke="var(--ink)" stroke-width="2.4" stroke-linejoin="round"/></svg>Aussehen</button>
       </div>
-      <div class="map-cards" role="list"></div>
+      <!-- B-211: Kartentisch: Kachelraster (Spalten = ceil(n / 2)) und Detailtafel der gewählten Karte -->
+      <div class="map-table">
+        <div class="map-cards" role="list"></div>
+        <section class="map-detail plq" aria-live="polite" aria-label="Gewählte Karte"></section>
+      </div>
       <!-- B-191: Lernzeile (nur Albtraum, nur bei genug Höhe) und Lockplakette (nur Normal, ab einer Karte mit 3 Sternen) -->
       <div class="nm-learn plq" hidden></div>
       <div class="nm-teaser" hidden></div>
       <div class="start-foot">
-        <p class="start-hint"><span class="no-touch">Klicke eine Karte zum Starten</span><span class="touch-hint">Tippe eine Karte zum Starten</span></p>
+        <p class="start-hint"><span class="no-touch">Klick wählt eine Karte, zweiter Klick startet</span><span class="touch-hint">Tipp wählt eine Karte, zweiter Tipp startet</span></p>
         <p class="start-keys key"><kbd>←</kbd> <kbd>→</kbd> Karte wählen · <kbd>Enter</kbd> starten · Im Spiel: <kbd>1</kbd>–<kbd>5</kbd> Türme, <kbd>Leertaste</kbd> Welle, <kbd>P</kbd> Pause · alle Tasten unter ? oben rechts</p>
       </div>
     </section>

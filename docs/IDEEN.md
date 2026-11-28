@@ -596,5 +596,12 @@ Der Mensch hat entschieden, das Zielbild `docs/design/stil1-ziel.png` komplett z
 - Akzeptanzkriterien:
   - Je Karte sichtbar im Screenshot, nicht auf dem Weg (Test), Teilchenbudget eingehalten, Augen nicht mit Glutpunkten/Gegnern verwechselbar.
 
+### B-218: Handy: Gold-Schild verdeckt Eingangsweg (Albtraum Nachtfriedhof)
+- Status: vorschlag
+- Aufwand: S
+- Idee: Bei 844x390 liegt das Schild "Gold: ohne Pfeilturm" über Reihe 1 (Spalten 5-9), genau auf dem Eingangsweg. Schild höher setzen oder nach Wellenstart ausblenden. Nett dazu: Rand-Tannen ragen in Reihe 13 über den unteren Nebenweg.
+- Akzeptanzkriterien:
+  - Bei 844x390 schneidet das Schild keine Wegkachel oder blendet nach Wellenstart aus (Screenshot).
+
 ## Endlos-Modus (Konzept 28.11.2026, ersetzt B-041)
 Freigegeben am 28.11.2026: B-217 bis B-226 stehen in `docs/BACKLOG.md`. B-040 (Bonus-Wahl) für den Endlos-Modus durch B-224 ersetzt.

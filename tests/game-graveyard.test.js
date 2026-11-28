@@ -1,7 +1,7 @@
 // B-210: Friedhof-Spawns (Nebenwege mit Start mitten auf der Karte)
 import { test, describe, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { createGame, startWave, planLanes, canBuild, update } from '../src/game.js';
+import { createGame, startWave, planLanes, canBuild, update, spawnEnemy } from '../src/game.js';
 import { MAPS, DEFAULT_MAP_ID, GRAVEYARD, TILE, waveFor } from '../src/config.js';
 import { pointAt } from '../src/path.js';
 
@@ -126,9 +126,17 @@ describe('Friedhof-Spawns (B-210)', () => {
     }
   });
 
+  test('B-211: Nachtfriedhof hat einen Eingang und zwei Friedhof-Wege, Friedhofkacheln nicht bebaubar', () => {
+    const s = createGame({ mapId: 'graveyard' });
+    assert.equal(s.entranceCount, 1);
+    assert.equal(s.paths.length, 3);
+    assert.equal(s.graveyards.length, 2);
+    for (const g of MAPS.graveyard.graveyards) for (const [c, r] of g.tiles) assert.equal(canBuild(s, c, r).ok, false, `${c},${r}`);
+  });
+
   test('Karten ohne graveyards unverändert', () => {
     for (const id of Object.keys(MAPS)) {
-      if (id === ID) continue;
+      if (id === ID || MAPS[id].graveyards) continue; // B-211: Karten mit Friedhöfen (graveyard) prüfen die Tests oben
       const s = createGame({ mapId: id });
       const extra = (MAPS[id].extraPaths || []).length;
       assert.equal(s.paths.length, 1 + extra);
@@ -138,5 +146,64 @@ describe('Friedhof-Spawns (B-210)', () => {
       const plain = { ...s, entranceCount: undefined };
       assert.deepEqual(planLanes(s, list, 5), planLanes(plain, list, 5));
     }
+  });
+});
+
+// B-211: Mündet ein Friedhof-Weg auf dem Hauptweg, läuft das Skelett bis zum Ausgang weiter und kostet erst dort ein Leben
+test('B-211: Skelett vom mündenden Friedhof läuft bis zum Ausgang, nicht nur bis zur Mündung', async () => {
+  const { joinMainPath, spawnEnemy } = await import('../src/game.js');
+  const { START_LIVES } = await import('../src/config.js');
+  const main = MAPS.graveyard.waypoints;
+  assert.deepEqual(joinMainPath([[12, 3], [9, 3]], main), [[12, 3], [9, 3], [9, 4], [3, 4], [3, 11], [10, 11], [10, 8], [16, 8], [16, 12], [20, 12]]);
+  assert.deepEqual(joinMainPath([[2, 13], [6, 13], [6, 11]], main).slice(2), [[6, 11], [10, 11], [10, 8], [16, 8], [16, 12], [20, 12]]);
+  assert.deepEqual(joinMainPath([[0, 5], [0, 7]], main), [[0, 5], [0, 7]], 'ohne Mündung unverändert');
+  const s = createGame({ mapId: 'graveyard' });
+  const lane = s.graveyards[1].lane;
+  const end = s.paths[0].points.at(-1);
+  assert.deepEqual(s.paths[lane].points.at(-1), end, 'Lauf-Pfad endet am Ausgang');
+  const shortLen = 4 * TILE + 2 * TILE; // [2,13] -> [6,13] -> [6,11]
+  spawnEnemy(s, 'skeleton', 1, lane);
+  const e = s.enemies[0];
+  let passed = false;
+  for (let k = 0; k < 60 * 120 && s.enemies.includes(e); k++) {
+    update(s, 1 / 60);
+    if (s.enemies.includes(e) && e.dist > shortLen + TILE) { passed = true; assert.equal(s.lives, START_LIVES, 'an der Mündung kein Leben verloren'); }
+  }
+  assert.ok(passed, 'Skelett läuft über die Mündung hinaus');
+  assert.equal(s.lives, START_LIVES - 1, 'am Ausgang ein Leben verloren');
+});
+
+// B-215: Auf dem Nachtfriedhof keine Glutlinge und Fledermäuse (normal und Albtraum), andere Karten unverändert
+describe('Nachtfriedhof ohne Glutling und Fledermaus (B-215)', () => {
+  const mods = (mode) => {
+    const m = createGame({ mapId: 'graveyard', mode }).modifiers || {};
+    return m.eliteBonus || m.eliteEarlier ? { eliteBonus: m.eliteBonus, eliteEarlier: m.eliteEarlier } : {};
+  };
+  test('Wellen 1-20 enthalten weder ember noch bat', () => {
+    assert.deepEqual(MAPS.graveyard.excludeEnemies, ['ember', 'bat']);
+    for (const mode of ['normal', 'nightmare']) {
+      for (let w = 1; w <= 20; w++) {
+        const types = waveFor(w, 'graveyard', mods(mode)).map((e) => e.type);
+        assert.ok(!types.includes('ember') && !types.includes('bat'), `${mode} Welle ${w}`);
+      }
+    }
+  });
+  test('Karten ohne Schlüssel behalten ember und bat', () => {
+    for (const id of Object.keys(MAPS).filter((k) => !MAPS[k].excludeEnemies)) {
+      const types = new Set();
+      for (let w = 1; w <= 20; w++) for (const e of waveFor(w, id)) types.add(e.type);
+      if ((MAPS[id].newEnemyScale?.bat ?? 1) > 0) assert.ok(types.has('bat'), id);
+      if ((MAPS[id].newEnemyScale?.ember ?? 1) > 0) assert.ok(types.has('ember'), id);
+    }
+  });
+  test('Albtraum-Nekromantin beschwört auf dem Nachtfriedhof keine Fledermäuse', () => {
+    const s = createGame({ mapId: 'graveyard', mode: 'nightmare' });
+    s.waveActive = true;
+    const n = spawnEnemy(s, 'necro', 10);
+    n.dist = 5 * TILE; n.speed = 0;
+    n.summonAt = s.time;
+    update(s, 1e-3);
+    assert.ok(s.enemies.some((e) => e.summoned));
+    assert.equal(s.enemies.filter((e) => e.type === 'bat').length, 0);
   });
 });
