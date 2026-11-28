@@ -126,3 +126,4 @@ Zwei developer parallel (je eigene Sitzung, eigener Unter-Branch von `agent/stuf
 - Akzeptanzkriterien:
   - Balancing-Sim: Welle 20 ohne Lebensverlust mit optimalem Spiel möglich; ohne Türme an den Nebenwegen gehen Leben verloren. Kanonen-Mix mitmessen.
   - Zahlen (GRAVEYARD, Gegnerwerte) legt der Orchestrator dem Menschen vor dem Merge vor.
+  - Nachtfriedhof wieder in den Test „nur Kanone + Frost schafft Welle 20 auf keiner Karte ohne Lebensverlust“ aufnehmen (`CANNON_FROST_SKIP` in tests/balance/balance-4.test.js leeren; vorläufig ausgenommen seit Welle 15 nur eine Nekromantin hat, 28.11.).

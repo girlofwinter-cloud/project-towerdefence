@@ -181,7 +181,9 @@ export function bestCoolSpot(state, rangeTiles) {
 }
 
 // Anzahl Türme, die das perfekte Spiel baut, bevor es aufrüstet
-export const PERFECT_BASE = { default: 7, twin: 12, meadow: 99 }; // 99: erst alle Plätze bebauen, dann aufrüsten
+// 28.11. (nur eine Nekromantin in Welle 15): Wiese ab 20 Türmen aufrüsten; 99 (erst alle Plätze bebauen) kippte
+// durch kleinste Änderungen in Lebensverlust in Welle 20, 20 gewinnt mit einer und zwei Nekromantinnen ohne Verlust
+export const PERFECT_BASE = { default: 7, twin: 12, meadow: 20 };
 export function perfectRun(mapId, dt, base = PERFECT_BASE[mapId] ?? PERFECT_BASE.default, mode = 'normal') {
   const s = createGame({ mapId, mode });
   const order = mapId === 'volcano' ? PERFECT_ORDER_VOLCANO : mapId === 'twin' ? PERFECT_ORDER_TWIN : PERFECT_ORDER;
