@@ -798,7 +798,7 @@ export const NEW_ENEMY_WAVES = {
   beetle: { from: 11, count: 3, perWave: 0.25, max: 5, gap: 1.0, offset: 0.5 }, // offset: Sekunden nach dem ersten Troll
   wisp: { from: 10, count: 1, perWave: 0.2, max: 3, gap: 1.5 },
   // B-214: Klagegeister nur auf den Karten in maps (Werte grob, Feinabstimmung B-217)
-  wail: { from: 9, count: 1, perWave: 0.2, max: 3, gap: 1.5, maps: ['graveyard'] },
+  wail: { from: 9, count: 1, perWave: 0.4, max: 3, gap: 1.5, maps: ['graveyard'] }, // B-217: perWave 0.2 -> 0.4 (Ersatz für fehlenden Luftdruck)
   digger: { from: 7, count: 1, perWave: 0.2, max: 3, gap: 2.0, maps: ['graveyard'] }, // B-213: nur auf maps
 };
 
