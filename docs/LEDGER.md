@@ -212,6 +212,9 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 - Simulation Eis Albtraum: bester Lauf jetzt Welle 17 (vorher 15), erster Verlust Welle 15-17; Silber/Gold weiter nicht in der Simulation.
 - 2026-11-28 B-213 Totengräber (developer, reviewer ohne Tester): ENEMY_TYPES.digger gräbt 2 s an Grabhügeln (MAPS.graveyard.graveMounds) 3 Skelette aus, früh getötet = keine. Ab Welle 7 nur graveyard (Anzahl vorläufig, B-217). Optik render-digger.js, 7 Tokens. Optik-Zähltest Sprites 25->27. Offen: fallender Hut, Schaufel über Eis.
 
+- 2026-11-28 orchestrator: Welle 15 in beiden Modi nur eine Nekromantin (NECRO_WAVE_COUNT, ersetzt die Albtraum-Sonderregel aus PR #156). Entscheidung des Menschen.
+- Perfektes Spiel Wiese: PERFECT_BASE.meadow 99 -> 20 (99 kippte durch kleinste Änderungen; Extra-Gold als Ausgleich verworfen, wirkte chaotisch).
+- Vorläufig (OK des Menschen): Nachtfriedhof aus dem Kanone+Frost-Test ausgenommen, Wiederaufnahme in B-217. Unit, Balancing, e2e grün.
 ## 2026-11-28 · B-230 bis B-235 · Endlos-Modus (PR 1)
 - Ergebnis: fertig, Branch agent/endlos-modus (Bündel auf Wunsch des Menschen, ein PR)
 - Tests: npm test 862 grün, Balancing 26 grün, e2e 144 grün; Tester PASS, Reviewer Muss-Punkt (main einmergen, Kartentisch) nachgebessert und selbst geprüft

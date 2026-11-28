@@ -42,12 +42,10 @@ function waveList(state, wave) {
   if (state.mode === 'endless') return endlessWaveFor(wave, state.mapId, waveMods(state), state.seed);
   return waveFor(wave, state.mapId, waveMods(state));
 }
-// Elite-Felder und Boss-Anzahl für waveFor (leer im Normalmodus)
+// Elite-Felder für waveFor (leer im Normalmodus)
 function waveMods(state) {
   const m = state.modifiers || {};
-  const mods = m.eliteBonus || m.eliteEarlier ? { eliteBonus: m.eliteBonus, eliteEarlier: m.eliteEarlier } : {};
-  if (m.bossBuff?.bossCount) mods.bossBuff = { bossCount: m.bossBuff.bossCount };
-  return mods;
+  return m.eliteBonus || m.eliteEarlier ? { eliteBonus: m.eliteBonus, eliteEarlier: m.eliteEarlier } : {};
 }
 
 export function createGame({ mapId, mode, seed, ...overrides } = {}) {

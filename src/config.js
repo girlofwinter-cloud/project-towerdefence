@@ -936,8 +936,11 @@ export function hpScale(wave, lateGrowth = HP_GROWTH.late) {
 // pro Welle ein Troll und zwei Flitzer mehr dazu. Die Wellen 1-13 bleiben davon unberührt.
 const LATE_WAVE = 14;
 
-// B-127: In dieser Welle kommt die Nekromantin statt des Oger-Königs (gleiche Anzahl)
+// B-127: In dieser Welle kommt die Nekromantin statt des Oger-Königs (Anzahl NECRO_WAVE_COUNT)
 export const NECRO_WAVE = 15;
+// Anzahl Nekromantinnen in Welle NECRO_WAVE, Normal und Albtraum (Spieltest 28.11.: zwei waren im Albtraum nicht ohne
+// Lebensverlust schaffbar; Entscheidung des Menschen: in beiden Modi nur eine)
+export const NECRO_WAVE_COUNT = 1;
 // Letzte Welle: Oger-König UND Nekromantin (Wunsch des Menschen); Anzahl Nekromantinnen dort (vorläufig)
 export const FINAL_WAVE_NECROS = 1;
 
@@ -1024,9 +1027,6 @@ export const NIGHTMARE = {
     necroPhase2: { summonInterval: 5, summonCount: 4, speedFactor: 1.3 }, // Spieltest 28.11.: Takt 3 -> 5 s (zu oft)
     // Spieltest 28.11. (Welle 10 zu schwer): Bosse dieser Wellen ohne zweite Phase, ohne Heilung und ohne Magier-Schild
     plainBossWaves: [10],
-    // Spieltest 28.11. (Welle 15 mit zwei Nekromantinnen nicht ohne Lebensverlust schaffbar, auch nicht in der Simulation):
-    // Anzahl der Bosse je Welle statt der normalen Anzahl (Entscheidung des Menschen 28.11.)
-    bossCount: { 15: 1 },
   },
 };
 
@@ -1117,8 +1117,7 @@ export function waveFor(wave, mapId, mods = {}) {
     return list;
   }
   const finalNecros = wave === MAX_WAVES ? FINAL_WAVE_NECROS : 0;
-  // Albtraum: bossBuff.bossCount ersetzt die Anzahl in einzelnen Wellen
-  const bosses = mods.bossBuff?.bossCount?.[wave] ?? Math.floor(wave / 10) + 1 - finalNecros;
+  const bosses = wave === NECRO_WAVE ? NECRO_WAVE_COUNT : Math.floor(wave / 10) + 1 - finalNecros;
   if (wave % 5 === 0) add(wave === NECRO_WAVE ? 'necro' : 'boss', bosses, 3);
   add('necro', finalNecros, 3);
   markElites(list, wave, mods);

@@ -75,8 +75,10 @@ test('Feste Seiten: nur oben bauen verliert auf Zangenangriff (vor Welle 18) und
 
 // B-171: Mit Fledermaus, Irrlicht, Panzerkäfer und Glutling reicht „nur Kanone + Frost“ nirgends mehr für ein perfektes
 // Spiel (vorher: Wiese, Eiswelt und Zangenangriff ohne Lebensverlust gewonnen). Pfeil oder Blitz werden gebraucht.
+// VORLÄUFIG (28.11., OK des Menschen): Nachtfriedhof ausgenommen, seit Welle 15 nur eine Nekromantin hat; B-217 nimmt ihn wieder auf.
+const CANNON_FROST_SKIP = ['graveyard'];
 test('B-171: nur Kanone + Frost schafft Welle 20 auf keiner Karte ohne Lebensverlust (dt 1/30, 1/60)', () => {
-  for (const mapId of Object.keys(MAPS)) {
+  for (const mapId of Object.keys(MAPS).filter((id) => !CANNON_FROST_SKIP.includes(id))) {
     for (const dt of [1 / 30, 1 / 60]) {
       const { state } = strategyRun(MIX_CANNON_FROST, dt, mapId, mapId === 'volcano');
       assert.ok(state.status === 'lost' || state.lives < START_LIVES, `${mapId} dt=${dt}: ${state.status} mit ${state.lives} Leben`);

@@ -9,14 +9,16 @@ import { endlessRewardFactor, GRAVEYARD, START_LIVES, waveBonus } from '../src/c
 const hash = (v) => createHash('sha256').update(JSON.stringify(v)).digest('hex').slice(0, 16);
 const NM = modeModifiers('nightmare');
 
-// Fingerabdrücke von main (0dcefc0, ohne Endlos-Code berechnet): waveFor(1..20) je Karte, normal und Albtraum
+// Fingerabdrücke von main (0dcefc0, ohne Endlos-Code berechnet): waveFor(1..20) je Karte, normal und Albtraum.
+// 28.11.: neu berechnet, weil Welle 15 auch im Normalmodus nur eine Nekromantin hat (Entscheidung des Menschen);
+// geprüft: identisch mit main plus genau dieser Änderung.
 const WAVES_BEFORE = {
-  meadow: '8e3134c5c4d9f459',
-  ice: 'cc91bcaaa98c546b',
-  fork: '3ce1b4439908f490',
-  twin: 'bd3440abdc65072f',
-  volcano: 'e5b68c7c34d3d447',
-  graveyard: '7f90ffed8331a946', // B-214/B-217: Klagegeister auf graveyard (gewollt, vom Menschen freigegeben)
+  meadow: '5a876818b1da7999',
+  ice: '735a425976b6e987',
+  fork: 'ddcb9ed1720bd85b',
+  twin: 'fa7bae290b596ecd',
+  volcano: '038a5bc600269593',
+  graveyard: 'a845118ba38d8179', // B-214/B-217: Klagegeister auf graveyard (gewollt, vom Menschen freigegeben)
 };
 // hpScale auf 12 gültige Stellen gerundet: Math.pow weicht zwischen Node-Versionen in der letzten Stelle ab (CI Node 22)
 const HP_BEFORE = '275b052babe7f8a0';
