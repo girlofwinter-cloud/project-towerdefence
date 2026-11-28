@@ -4,10 +4,11 @@ import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { createServer } from '../../scripts/serve.mjs';
-import { PROGRESS_KEY, MAX_WAVES, ENDLESS_SAVE_KEY, MAPS } from '../../src/config.js';
+import { PROGRESS_KEY, MAX_WAVES, ENDLESS_SAVE_KEY, MAPS, ENDLESS } from '../../src/config.js';
 import { createGame } from '../../src/game.js';
 import { snapshotRun } from '../../src/endless-save.js';
 import { MAP_ORDER } from '../../src/progress.js';
+const ENDLESS_MILESTONES = ENDLESS.milestones.length;
 
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
@@ -196,4 +197,50 @@ test('B-236 Bonus-Wahl nach Welle 5: drei Karten, Taste/Klick wählt, Plakette s
     assert.deepEqual(errors, []);
     await ctx.close();
   }
+});
+
+// Tester-Randfall B-237: Handy quer mit Endlos-Abzeichen, nächstem Ziel und gespeichertem Lauf: alles in der Karte,
+// Ziel einzeilig, gesperrte Karte ohne Ziel, kein Scrollen.
+test('B-237 Handy quer 844x390 und 667x375: Endlos-Karte mit Abzeichen, Ziel und Fortsetzen passt, gesperrt ohne Ziel', async () => {
+  const progress = { ...PROGRESS, endless: { [M0]: { bestWave: 52, badge: 2 } } };
+  for (const viewport of [{ width: 844, height: 390 }, { width: 667, height: 375 }]) {
+    const { ctx, page, errors } = await open(viewport, { phone: true, run: savedRun(53), progress });
+    const sel = `.map-card[data-map="${M0}"]`;
+    const card = await box(page, sel);
+    for (const part of ['.map-thumb', '.map-name', '.map-minibadges', '.map-best', '.map-goal']) {
+      const r = await box(page, `${sel} ${part}`);
+      assert.ok(r && r.height > 0 && inside(r, card), `${part} in der Karte (${viewport.width}): ${JSON.stringify({ r, card })}`);
+    }
+    assert.equal(await page.locator(`${sel} .map-best`).textContent(), 'Weiter ab Welle 53');
+    assert.equal(await page.locator(`${sel} .map-goal`).textContent(), 'Nächstes Ziel: Welle 75');
+    assert.ok(await page.locator(`${sel} .map-goal`).evaluate((g) => g.getBoundingClientRect().height <= parseFloat(getComputedStyle(g).lineHeight) + 1), 'Ziel einzeilig');
+    assert.equal(await page.locator(`${sel} .map-minibadges svg`).count(), ENDLESS_MILESTONES);
+    assert.equal(await page.locator(`.map-card[data-map="${M1}"] .map-goal`).count(), 0, 'gesperrt ohne Ziel');
+    assert.equal(await page.locator(`.map-card[data-map="${M1}"]`).getAttribute('aria-disabled'), 'true');
+    assert.ok(await oneLine(page, '.map-page:not([inert]) .map-card'), 'Kartenzeilen einzeilig');
+    assert.ok(await noScroll(page), 'kein Scrollen');
+    await shot(page, `endlos-abzeichen-${viewport.width}`);
+    // Fortsetzen per Karte lädt Welle 53
+    await resumeRun(page);
+    assert.deepEqual(await page.evaluate(() => [window.__game().mode, window.__game().wave]), ['endless', 53]);
+    assert.deepEqual(errors, []);
+    await ctx.close();
+  }
+});
+
+// Tester-Fund: auf dem Handy werden „Weiter ab Welle n“ und „Nächstes Ziel: Welle n“ mit … abgeschnitten,
+// die Wellenzahl (die eigentliche Information) ist dann nicht lesbar.
+test('B-237 Handy quer 844x390 und 667x375: Fortsetzen-Zeile und nächstes Ziel nicht abgeschnitten', async () => {
+  const progress = { ...PROGRESS, endless: { [M0]: { bestWave: 52, badge: 2 } } };
+  const cut = [];
+  for (const viewport of [{ width: 844, height: 390 }, { width: 667, height: 375 }]) {
+    const { ctx, page, errors } = await open(viewport, { phone: true, run: savedRun(53), progress });
+    for (const part of ['.map-best', '.map-goal']) {
+      const el = page.locator(`.map-card[data-map="${M0}"] ${part}`);
+      if (await el.evaluate((e) => e.scrollWidth > e.clientWidth + 1)) cut.push(`${viewport.width} ${part}: ${await el.textContent()}`);
+    }
+    assert.deepEqual(errors, []);
+    await ctx.close();
+  }
+  assert.deepEqual(cut, [], 'abgeschnittene Zeilen');
 });
