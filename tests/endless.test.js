@@ -85,18 +85,18 @@ test('B-230: hpScale wächst streng und endlich bis Welle 150, flacher als vorhe
   assert.ok(Math.abs(hpScale(MAX_WAVES + 1) / hpScale(MAX_WAVES) - ENDLESS.hpGrowth) < 1e-9);
 });
 
-test('B-231: Endlos-Stufe gerafft: 2n bis rampWaves, danach n + 10, streng steigend', () => {
-  assert.equal(endlessStage(1), 2);
-  assert.equal(endlessStage(10), 20);
-  assert.equal(endlessStage(11), 21);
+test('B-231/B-239: Endlos-Stufe gleichmäßig n + stageOffset (2), streng steigend', () => {
+  assert.equal(endlessStage(1), 3);
+  assert.equal(endlessStage(10), 12);
+  assert.equal(endlessStage(11), 13);
   assert.equal(endlessStage(0), endlessStage(1));
   for (let n = 2; n <= 150; n++) assert.ok(endlessStage(n) > endlessStage(n - 1), `Welle ${n}`);
 });
 
 test('B-231: endlessWaveFor(n) entspricht waveFor(Stufe) auf allen Karten', () => {
   for (const id of Object.keys(MAPS)) {
-    assert.deepEqual(endlessWaveFor(5, id), waveFor(10, id), id);
-    assert.deepEqual(endlessWaveFor(5, id, NM), waveFor(10, id, NM), `${id} Albtraum`);
+    assert.deepEqual(endlessWaveFor(5, id), waveFor(7, id), id); // B-239: Stufe 5 + 2
+    assert.deepEqual(endlessWaveFor(5, id, NM), waveFor(7, id, NM), `${id} Albtraum`);
   }
 });
 
@@ -223,7 +223,7 @@ test('B-233: stageOf: Endlos-Modus Stufe, sonst Welle', () => {
     assert.equal(stageOf(createGame({ mode: 'nightmare' }), w), w);
   }
   e.wave = 3;
-  assert.equal(stageOf(e), 6);
+  assert.equal(stageOf(e), 5); // B-239: 3 + 2
 });
 
 test('B-233: Endlos-Welle 21+ startbar, Status nie won, Auto-Countdown läuft weiter', () => {
@@ -259,12 +259,12 @@ test('B-233: Wellenliste aus endlessWaveFor mit Seed', () => {
   assert.ok(s.spawnQueue.every((e) => e.wave === 1), 'Wellenzahl bleibt die Endlos-Welle');
 });
 
-test('B-233: Gegner-HP Endlos-Welle 5 = Normal-Welle 10, Wellenbonus der Stufe', () => {
+test('B-233: Gegner-HP Endlos-Welle 5 = Normal-Welle 7 (B-239), Wellenbonus der Stufe', () => {
   const e = createGame({ mode: 'endless' });
   const n = createGame({});
   for (const type of ['grunt', 'tank', 'boss']) {
     const a = spawnEnemy(e, type, 5);
-    const b = spawnEnemy(n, type, 10);
+    const b = spawnEnemy(n, type, 7);
     assert.equal(a.hp, b.hp, type);
     assert.equal(a.wave, 5, 'Gegner trägt die Endlos-Welle');
   }
@@ -273,14 +273,14 @@ test('B-233: Gegner-HP Endlos-Welle 5 = Normal-Welle 10, Wellenbonus der Stufe',
   update(e, 1 / 60);
   // B-238: dazu Zinsen auf das Gold vor dem Wellenbonus
   const interest = Math.min(ENDLESS.interest.cap, Math.floor(gold * ENDLESS.interest.rate));
-  assert.equal(e.gold - gold, waveBonus(8) + interest, 'Wellenbonus der Stufe 8 plus Zinsen');
+  assert.equal(e.gold - gold, waveBonus(6) + interest, 'Wellenbonus der Stufe 6 plus Zinsen');
 });
 
 test('B-233: Frühstart-Risiko im Endlos-Modus mit Liste und HP der Stufe', () => {
   const s = createGame({ mode: 'endless', seed: 3 });
   startWave(s);
   s.spawnQueue = [];
-  const total = endlessWaveFor(1, s.mapId, {}, 3).reduce((sum, x) => sum + Math.round(ENEMY_TYPES[x.type].hp * hpScale(2)), 0);
+  const total = endlessWaveFor(1, s.mapId, {}, 3).reduce((sum, x) => sum + Math.round(ENEMY_TYPES[x.type].hp * hpScale(3)), 0); // B-239: Stufe 3
   s.enemies = [];
   const hp = spawnEnemy(s, 'tank', 1).hp;
   assert.equal(earlyStartRisk(s), Math.min(1, hp / total));
@@ -395,18 +395,8 @@ test('B-235 wavePreviewText: Endlos mit Themenname und Anzahl, Normal wie bisher
   assert.equal(wavePreviewText(n), null);
 });
 
-test('B-239: sanftere Anfangskurve: Leben-Faktor ab rampHp.factor linear bis 1, Endlos-Gegner entsprechend schwächer', async () => {
-  const { endlessHpFactor } = await import('../src/config.js');
-  const { factor, until } = ENDLESS.rampHp;
-  assert.equal(endlessHpFactor(1), factor);
-  assert.equal(endlessHpFactor(0), factor);
-  assert.equal(endlessHpFactor(until), 1);
-  assert.equal(endlessHpFactor(until + 50), 1);
-  for (let n = 2; n <= until; n++) assert.ok(endlessHpFactor(n) > endlessHpFactor(n - 1), `Welle ${n}`);
-  const e = createGame({ mode: 'endless' });
-  const t = spawnEnemy(e, 'tank', 3);
-  assert.equal(t.hp, Math.round(ENEMY_TYPES.tank.hp * hpScale(endlessStage(3)) * endlessHpFactor(3)));
-  assert.equal(spawnEnemy(e, 'tank', until).hp, Math.round(ENEMY_TYPES.tank.hp * hpScale(endlessStage(until))));
-  // Normalmodus unverändert
-  assert.equal(spawnEnemy(createGame({}), 'tank', 3).hp, Math.round(ENEMY_TYPES.tank.hp * hpScale(3)));
+
+test('B-239: Bosszahl gedeckelt bei ENDLESS.boss.max', () => {
+  assert.equal(endlessBossCount(2000), ENDLESS.boss.max);
+  assert.ok(endlessBossCount(99) < ENDLESS.boss.max);
 });

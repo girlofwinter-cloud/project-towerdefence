@@ -773,21 +773,18 @@ export function waveBonus(wave) {
 // mehr normale Gegner (Leistung) und nicht durch steil wachsende Leben.
 // hpGrowth: Leben aller Gegner mal hpGrowth je Welle über MAX_WAVES (statt HP_GROWTH.late).
 // normal: normale Gruppen wie in Welle MAX_WAVES, dazu je `every` Wellen ein Troll mehr, höchstens `max` mehr (Deckel).
-// boss: Bosse je Welle = floor(base + (Welle - MAX_WAVES) * perWave); bis fromWave - 1 nur in jeder 5. Welle,
+// boss: Bosse je Welle = floor(base + (Welle - MAX_WAVES) * perWave), höchstens max (B-239: Welle bleibt unter 600 s); bis fromWave - 1 nur in jeder 5. Welle,
 // ab everyFrom in jeder Welle. Oger-König und Nekromantin abwechselnd, gap = Sekunden zwischen zwei Bossen.
 // elite: Elite-Gegner wie in Welle MAX_WAVES, dazu je `every` Wellen einer mehr, höchstens max (plus eliteBonus des Modus).
-// B-239 Messung 28.11. (Endlos-Welle beim Verlieren, Seed 1, vorher -> jetzt, je meadow/twin/graveyard):
-// MIX_WEAK 5/5/5 -> 10/9/10, Kanonen-Mix 5/5/7 -> 57/67/57, perfektes Spiel 9/7/8 -> 68/87/70 (Details tests/balance/endless.test.js).
+// B-239 Messung 28.11. (Endlos-Welle beim Verlieren, Seed 1, je meadow/twin/graveyard; Details tests/balance/endless.test.js):
+// MIX_WEAK 59/11/18, Kanonen-Mix 65/12/65, perfektes Spiel 73/91/80.
 export const ENDLESS = {
   hpGrowth: 1.04,
   normal: { every: 10, max: 3 },
-  boss: { base: 2, perWave: 0.3, everyFrom: 30, gap: 4 }, // B-239: perWave 0.13 -> 0.3 (Wand aus Bossmasse, Messung unten)
+  boss: { base: 2, perWave: 0.45, everyFrom: 30, gap: 4, max: 100 }, // B-239: perWave 0.13 -> 0.45 (Wand aus Bossmasse, Messung unten)
   elite: { every: 5, max: 12 },
-  // B-231: geraffte Kurve: Endlos-Welle n hat Stufe 2n bis rampWaves, danach n + rampWaves
-  rampWaves: 10,
-  // B-239: Gegner-Leben der Endlos-Welle n mal endlessHpFactor(n): von rampHp.factor (Welle 1) linear bis 1
-  // (ab Welle rampHp.until), damit 999 Startgold für die geraffte Anfangskurve reichen
-  rampHp: { factor: 0.35, until: 25 }, // Messung 28.11.: 0.6/11 und 0.3/0.45 bis 11 reichen nicht (alle scheitern an Welle 7-9)
+  // B-231/B-239: Endlos-Welle n hat Stufe n + stageOffset (gleichmäßig; vorher geraffte Kurve 2n bis Welle 10)
+  stageOffset: 2,
   // B-231: Startgold im Endlos-Modus (statt START_GOLD; angewendet in B-233)
   startGold: 999, // B-239: 600 -> 999 (Entscheidung des Menschen)
   // B-233: Kopfgeld im Endlos-Modus mal growth^(Stufe - from), höchstens maxFactor (gerundet, mindestens 1); mäßig, damit Startgold zählt
@@ -836,18 +833,10 @@ export function endlessRewardFactor(stage) {
   return Math.min(ENDLESS.reward.maxFactor ?? Infinity, Math.pow(ENDLESS.reward.growth, Math.max(0, stage - ENDLESS.reward.from)));
 }
 
-// B-239: Leben-Faktor der Endlos-Welle n (n < 1 zählt als 1): rampHp.factor in Welle 1, linear bis 1 ab rampHp.until
-export function endlessHpFactor(n) {
-  const { factor, until } = ENDLESS.rampHp;
-  const w = Math.max(1, n);
-  if (w >= until) return 1;
-  return factor + (1 - factor) * (w - 1) / (until - 1);
-}
-
 // B-231: Stufe (Wellennummer der bisherigen Kurve) der Endlos-Welle n; n < 1 zählt als 1.
 export function endlessStage(n) {
   const w = Math.max(1, n);
-  return w <= ENDLESS.rampWaves ? 2 * w : w + ENDLESS.rampWaves;
+  return w + ENDLESS.stageOffset;
 }
 
 // B-231: Gegnerliste der Endlos-Welle n = Welle der Stufe endlessStage(n).
@@ -946,7 +935,7 @@ export function endlessBossCount(wave) {
   if (wave <= MAX_WAVES) return 0;
   const b = ENDLESS.boss;
   if (wave < b.everyFrom && wave % 5 !== 0) return 0;
-  return Math.floor(b.base + (wave - MAX_WAVES) * b.perWave);
+  return Math.min(b.max ?? Infinity, Math.floor(b.base + (wave - MAX_WAVES) * b.perWave)); // B-239: Deckel max
 }
 
 // HP-Multiplikator pro Welle: Gegner werden mit jeder Welle zäher.

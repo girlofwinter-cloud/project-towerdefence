@@ -135,7 +135,7 @@ test('Schnappschuss mitten in der Welle oder außerhalb des Endlos-Modus: null',
   startWave(s);
   update(s, DT);
   assert.equal(snapshotRun(s), null);
-  for (let i = 0; i < 600; i++) update(s, DT);
+  for (let i = 0; i < 150; i++) update(s, DT); // B-239: 600 -> 150 Schritte, Welle 1 (jetzt Stufe 3) ist sonst schon vorbei
   assert.equal(snapshotRun(s), null); // Gegner unterwegs
   const st = fakeStorage();
   assert.equal(saveRun(st, s), false);

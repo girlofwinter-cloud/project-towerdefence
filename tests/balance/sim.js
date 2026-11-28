@@ -89,14 +89,15 @@ export function pickBonus(s) {
 }
 const takeBonus = (s) => { if (s.bonusOffer) chooseBonus(s, pickBonus(s)); };
 
-export function playTracked(mix, dt, mapId = 'meadow', cool = false, mode = 'normal') {
+// maxWave (B-239): Abbruch nach dieser Welle (Standard: MAX_WAVES, im Endlos-Modus ENDLESS_SIM_MAX)
+export function playTracked(mix, dt, mapId = 'meadow', cool = false, mode = 'normal', maxWave = lastWave(mode)) {
   const s = createGame({ mapId, mode, seed: ENDLESS_SIM_SEED });
   const arrowOnly = mix === 'arrowOnly';
   const spots = rankedSpots(s, TOWER_TYPES[arrowOnly ? 'arrow' : 'cannon'].range, cool);
   const progress = [];
   const lost = [];
   let i = 0;
-  while (s.status === 'playing' && s.wave < lastWave(mode)) {
+  while (s.status === 'playing' && s.wave < maxWave) {
     takeBonus(s);
     if (arrowOnly) {
       for (const p of spots) {
@@ -135,9 +136,9 @@ export function playTracked(mix, dt, mapId = 'meadow', cool = false, mode = 'nor
 }
 
 export const strategyCache = new Map();
-export function strategyRun(mix, dt, mapId = 'meadow', cool = false, mode = 'normal') {
-  const key = `${mapId}:${mix === 'arrowOnly' ? mix : mix.join(',')}@${dt}${cool ? ':kühl' : ''}${mode === 'normal' ? '' : `:${mode}`}`;
-  if (!strategyCache.has(key)) strategyCache.set(key, playTracked(mix, dt, mapId, cool, mode));
+export function strategyRun(mix, dt, mapId = 'meadow', cool = false, mode = 'normal', maxWave = lastWave(mode)) {
+  const key = `${mapId}:${mix === 'arrowOnly' ? mix : mix.join(',')}@${dt}${cool ? ':kühl' : ''}${mode === 'normal' ? '' : `:${mode}`}${maxWave === lastWave(mode) ? '' : `<=${maxWave}`}`;
+  if (!strategyCache.has(key)) strategyCache.set(key, playTracked(mix, dt, mapId, cool, mode, maxWave));
   return strategyCache.get(key);
 }
 
