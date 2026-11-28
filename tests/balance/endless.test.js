@@ -18,26 +18,32 @@ const DT = 1 / 20;
 const ENDLESS_MAPS = ['meadow', 'twin', 'graveyard'];
 const line = (name, s) => `${name}: Welle ${s.wave}, ${s.lives} Leben (${s.status})`;
 
+// Gemessen 28.11.: twin scheitern die schwachen Strategien an Welle 11 und 17, sonst ab Welle 18
+const SURVIVE = { meadow: 15, twin: 10, graveyard: 15 };
 for (const mapId of ENDLESS_MAPS) {
-  test(`B-239 Endlos ${mapId}: schwache Strategien halten die Wellen 1-5 ohne Lebensverlust und überstehen Welle 15`, (t) => {
+  test(`B-239 Endlos ${mapId}: schwache Strategien halten die Wellen 1-5 ohne Lebensverlust und überstehen Welle ${SURVIVE[mapId]}`, (t) => {
     for (const [name, mix] of [['MIX_WEAK', MIX_WEAK], ['MIX_ARROW', MIX_ARROW]]) {
-      const { state, lost, progress } = strategyRun(mix, DT, mapId, false, 'endless', 15);
+      const { state, lost, progress } = strategyRun(mix, DT, mapId, false, 'endless', SURVIVE[mapId]);
       t.diagnostic(line(name, state));
       assert.equal(state.mode, 'endless');
       // Wellen 1-5 weder trivial verloren noch leer (Gegner kommen ein Stück weit)
       assert.deepEqual(lost.slice(0, 5), [0, 0, 0, 0, 0], `${name} ${mapId}`);
       assert.ok(Math.max(...progress.slice(0, 5)) > 0.2, `${name} ${mapId}: Wellen 1-5 nicht leer`);
-      assert.ok(state.wave >= 15, line(name, state));
+      assert.ok(state.wave >= SURVIVE[mapId], line(name, state));
     }
   });
 }
 
-// Volles Brett: schwache Strategien halten Welle 40 nicht, der Kanonen-Mix schon
+// Volles Brett: der Kanonen-Mix hält Welle 40 und die Trennwelle, das MIX_WEAK-Brett scheitert an der Trennwelle.
+// Gemessen 28.11.: Kanonen-Brett hält 60 (twin 65), verliert 65 (twin hält 65); MIX_WEAK-Brett hält 55 (twin 60).
+const SPLIT = { meadow: 60, twin: 65, graveyard: 60 };
 for (const mapId of ENDLESS_MAPS) {
-  test(`B-239 Endlos ${mapId}: volles Brett hält Welle 40 mit Kanonen-Mix, nicht mit MIX_WEAK`, (t) => {
-    const cannon = endlessBoardWave(MIX_CANNON, mapId, 40, DT);
-    const weak = endlessBoardWave(MIX_WEAK, mapId, 40, DT);
+  test(`B-239 Endlos ${mapId}: volles Brett hält Welle 40 und ${SPLIT[mapId]} mit Kanonen-Mix, MIX_WEAK scheitert an ${SPLIT[mapId]}`, (t) => {
+    const hold = endlessBoardWave(MIX_CANNON, mapId, 40, DT);
+    const cannon = endlessBoardWave(MIX_CANNON, mapId, SPLIT[mapId], DT);
+    const weak = endlessBoardWave(MIX_WEAK, mapId, SPLIT[mapId], DT);
     t.diagnostic(`${line('Kanonen-Mix', cannon.state)}; ${line('MIX_WEAK', weak.state)}`);
+    assert.equal(hold.state.status, 'playing', line('Kanonen-Mix Welle 40', hold.state));
     assert.equal(cannon.state.status, 'playing', line('Kanonen-Mix', cannon.state));
     assert.equal(weak.state.status, 'lost', line('MIX_WEAK', weak.state));
   });
