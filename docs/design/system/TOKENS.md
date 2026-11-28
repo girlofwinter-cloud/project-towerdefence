@@ -208,9 +208,9 @@ Erzeugt aus `tokens.json` mit `node scripts/design-tokens.mjs`. Nicht von Hand �
 | `enemy-beetle-head` | `#3a2a3a` | Panzerkäfer: Kopf. |
 | `enemy-beetle-soft` | `#e9a98c` | Panzerkäfer: weicher Leib ohne Schale. |
 | `enemy-beetle-soft-line` | `#b8705a` | Panzerkäfer: Linien am weichen Leib. |
-| `enemy-digger-coat` | `#4a3c34` | Totengräber: Mantel (B-213). |
+| `enemy-digger-coat` | `#7d6c58` | Totengräber: Mantel (B-213). |
 | `enemy-digger-coat-dark` | `#2e2420` | Totengräber: Stiefel, Flicken, Hutband-Grund. |
-| `enemy-digger-hat` | `#2a221e` | Totengräber: Hut mit Krempe. |
+| `enemy-digger-hat` | `#4e4038` | Totengräber: Hut mit Krempe. |
 | `enemy-digger-skin` | `#a3ad8f` | Totengräber: Gesicht und Hand. |
 | `enemy-digger-blade` | `#9a9a90` | Totengräber: Schaufelblatt. |
 | `grave-soil` | `#5a4630` | Grabhügel des Totengräbers (B-213): Erde dunkel. |
