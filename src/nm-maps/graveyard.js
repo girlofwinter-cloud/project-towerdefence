@@ -59,10 +59,10 @@ export default {
     { kind: 'pulse', count: [4, 2], color: EMBER, base: 0.55, at: LANTERNS },              // Laternen glimmen
     { kind: 'blink', count: [3, 3], color: EYE },                                           // Augen in hohlen Randbäumen
     { kind: 'pulse', count: [5, 3], color: EYE, base: 0.6, r: [18, 9], on: 'puddle' },     // Blutpfützen glimmen
-    { kind: 'rise', count: [16, 8], color: '#e6f0ff', halo: '#c58aff', haloAlpha: 0.5, r: [2, 3] },  // Irrlichter
+    { kind: 'rise', count: [16, 8], color: '#e6f6ff', halo: '#c58aff', haloAlpha: 0.5, r: [2, 3] },  // Irrlichter
     { kind: 'twinkle', count: [6, 3], color: '#e8ecf8', alpha: [0.1, 0.85], on: 'stone' }, // Mondglanz auf Grabsteinen
     { kind: 'smoke', count: [4, 1], color: '#c58aff', alpha: 0.3, r: 14, period: 5, at: MIST }, // Grabnebel steigt auf
     { kind: 'fog', count: [3, 2], color: '#e6b8ff', alpha: [0.1, 0.16] },
-    { kind: 'fall', count: [12, 4], color: '#c8a8b8', alpha: 0.6, r: [1.4, 2.6], period: 9 }, // welkes Laub, blass
+    { kind: 'fall', count: [12, 4], color: '#9a8a9a', alpha: 0.6, r: [1.4, 2.6], period: 9 }, // welkes Laub, blass
   ],
 };
