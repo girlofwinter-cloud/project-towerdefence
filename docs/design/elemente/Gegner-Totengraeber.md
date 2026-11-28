@@ -16,9 +16,9 @@ Fläche: Skizze https://claude.ai/artifact/5VwK9kA9Eze6fY4KAQmjz9#artboard-Gegne
 |---|---|---|
 | Kontur | `ink`, `stroke-figure` | #2b1a10, 3 |
 | Schatten | `figure-shadow` | rgba(20,30,40,0.4) |
-| Mantel | neu `enemy-digger-coat` | #4a3c34 |
+| Mantel | neu `enemy-digger-coat` | #7d6c58 |
 | Stiefel, Flicken, Hutband-Grund | neu `enemy-digger-coat-dark` | #2e2420 |
-| Hut | neu `enemy-digger-hat` | #2a221e |
+| Hut | neu `enemy-digger-hat` | #4e4038 |
 | Gesicht, Hand | neu `enemy-digger-skin` | #a3ad8f |
 | Augen (glimmen) | `gold-light` | #ffe27a |
 | Strick-Gürtel, Hutband | `wood-fig-a` | #c88a4c |
@@ -28,7 +28,7 @@ Fläche: Skizze https://claude.ai/artifact/5VwK9kA9Eze6fY4KAQmjz9#artboard-Gegne
 | Erdklumpen (Partikel) | `grave-soil-light`, `map-graveyard-path-earth` (Karte-Nachtfriedhof) | #8a7050, #b0a07e |
 | Holzkreuz am Hügel | `wood-fig-b` | #8a5326 |
 | Grab-Uhr (Fortschritt) | `cream` | #fff3d2, α 0,85 |
-- neu: `enemy-digger-coat` = #4a3c34, `enemy-digger-coat-dark` = #2e2420, `enemy-digger-hat` = #2a221e, `enemy-digger-skin` = #a3ad8f, `enemy-digger-blade` = #9a9a90 (Figur Totengräber, B-213)
+- neu: `enemy-digger-coat` = #7d6c58, `enemy-digger-coat-dark` = #2e2420, `enemy-digger-hat` = #4e4038, `enemy-digger-skin` = #a3ad8f, `enemy-digger-blade` = #9a9a90 (Figur Totengräber, B-213)
 - neu: `grave-soil` = #5a4630, `grave-soil-light` = #8a7050 (Grabhügel und Erdklumpen)
 
 ## Formen/SVG
@@ -37,7 +37,7 @@ Fläche: Skizze https://claude.ai/artifact/5VwK9kA9Eze6fY4KAQmjz9#artboard-Gegne
   // Totengräber (B-213): Hut mit Krempe, langer Mantel, Schaufel; Grabhaltung in render-enemies.js
   digger: {
     w: 52, h: 58,
-    svg: `<ellipse cx="26" cy="55" rx="16" ry="4" fill="rgba(20,30,40,.4)"/><path d="M17 46 L15 55 H23 L23 46 M29 46 L29 55 H37 L35 46" fill="#2e2420" stroke="#2b1a10" stroke-width="2.5" stroke-linejoin="round"/><path d="M14 28 Q11 44 13 50 H39 Q41 44 38 28 Q26 23 14 28 Z" fill="#4a3c34" stroke="#2b1a10" stroke-width="3" stroke-linejoin="round"/><path d="M18 32 H24 V38 H18 Z" fill="#2e2420" stroke="#2b1a10" stroke-width="1.5"/><path d="M14 41 Q26 44 38 41" fill="none" stroke="#c88a4c" stroke-width="2.5" stroke-linecap="round"/><circle cx="26" cy="20" r="11" fill="#a3ad8f" stroke="#2b1a10" stroke-width="3"/><circle cx="21.5" cy="18.5" r="2.4" fill="#ffe27a" stroke="#2b1a10" stroke-width="1.5"/><circle cx="30.5" cy="18.5" r="2.4" fill="#ffe27a" stroke="#2b1a10" stroke-width="1.5"/><path d="M26 19 Q31 23 27 25" fill="none" stroke="#2b1a10" stroke-width="2" stroke-linecap="round"/><path d="M22 28 Q26 26 30 28" fill="none" stroke="#2b1a10" stroke-width="2" stroke-linecap="round"/><path d="M15 12 L17 1 Q26 -1 35 1 L37 12 Z" fill="#2a221e" stroke="#2b1a10" stroke-width="2.5" stroke-linejoin="round"/><path d="M17 9 Q26 7 35 9" fill="none" stroke="#c88a4c" stroke-width="2"/><path d="M7 13 Q26 7 45 13 Q26 17 7 13 Z" fill="#2a221e" stroke="#2b1a10" stroke-width="2.5" stroke-linejoin="round"/><g data-part="shovel"><path d="M47 10 L44 44" stroke="#2b1a10" stroke-width="6" stroke-linecap="round"/><path d="M47 10 L44 44" stroke="#8a5326" stroke-width="3" stroke-linecap="round"/><path d="M43.5 10 H50.5" stroke="#2b1a10" stroke-width="5" stroke-linecap="round"/><path d="M38 43 Q44 40 50 43 L49 51 Q44 56 39 51 Z" fill="#9a9a90" stroke="#2b1a10" stroke-width="2.5" stroke-linejoin="round"/><path d="M41 45 V50" stroke="#d7dde0" stroke-width="2" stroke-linecap="round"/><circle cx="45.5" cy="30" r="3.5" fill="#a3ad8f" stroke="#2b1a10" stroke-width="2"/></g>`,
+    svg: `<ellipse cx="26" cy="55" rx="16" ry="4" fill="rgba(20,30,40,.4)"/><path d="M17 46 L15 55 H23 L23 46 M29 46 L29 55 H37 L35 46" fill="#2e2420" stroke="#2b1a10" stroke-width="2.5" stroke-linejoin="round"/><path d="M14 28 Q11 44 13 50 H39 Q41 44 38 28 Q26 23 14 28 Z" fill="#7d6c58" stroke="#2b1a10" stroke-width="3" stroke-linejoin="round"/><path d="M18 32 H24 V38 H18 Z" fill="#2e2420" stroke="#2b1a10" stroke-width="1.5"/><path d="M14 41 Q26 44 38 41" fill="none" stroke="#c88a4c" stroke-width="2.5" stroke-linecap="round"/><circle cx="26" cy="20" r="11" fill="#a3ad8f" stroke="#2b1a10" stroke-width="3"/><circle cx="21.5" cy="18.5" r="2.4" fill="#ffe27a" stroke="#2b1a10" stroke-width="1.5"/><circle cx="30.5" cy="18.5" r="2.4" fill="#ffe27a" stroke="#2b1a10" stroke-width="1.5"/><path d="M26 19 Q31 23 27 25" fill="none" stroke="#2b1a10" stroke-width="2" stroke-linecap="round"/><path d="M22 28 Q26 26 30 28" fill="none" stroke="#2b1a10" stroke-width="2" stroke-linecap="round"/><path d="M15 12 L17 1 Q26 -1 35 1 L37 12 Z" fill="#4e4038" stroke="#2b1a10" stroke-width="2.5" stroke-linejoin="round"/><path d="M17 9 Q26 7 35 9" fill="none" stroke="#c88a4c" stroke-width="2"/><path d="M7 13 Q26 7 45 13 Q26 17 7 13 Z" fill="#4e4038" stroke="#2b1a10" stroke-width="2.5" stroke-linejoin="round"/><g data-part="shovel"><path d="M47 10 L44 44" stroke="#2b1a10" stroke-width="6" stroke-linecap="round"/><path d="M47 10 L44 44" stroke="#8a5326" stroke-width="3" stroke-linecap="round"/><path d="M43.5 10 H50.5" stroke="#2b1a10" stroke-width="5" stroke-linecap="round"/><path d="M38 43 Q44 40 50 43 L49 51 Q44 56 39 51 Z" fill="#9a9a90" stroke="#2b1a10" stroke-width="2.5" stroke-linejoin="round"/><path d="M41 45 V50" stroke="#d7dde0" stroke-width="2" stroke-linecap="round"/><circle cx="45.5" cy="30" r="3.5" fill="#a3ad8f" stroke="#2b1a10" stroke-width="2"/></g>`,
   },
 ~~~
 Albtraum: `NM_EYES.digger = [[21.5, 18.5, 0.75, -1], [30.5, 18.5, 0.75, 1]]`; Körper wird wie Goblin über `nmColor` umgefärbt, `#ffe27a` nicht in `NM_KEEP` (Augen übernimmt `nmEye`).
@@ -79,7 +79,7 @@ Barrierefreiheit: Graben erkennbar über Haltung + Grab-Uhr (Form), Ergebnis üb
 
 ## Tests
 - `tests/fx.test.js` „Stil 1 Gegner: Größe …“: `ALL_ENEMIES` um `digger` ergänzen; bleibt grün.
-- Neu `tests/fx.test.js`: Totengräber breiter als Goblin und kleiner als Troll; SVG enthält `#4a3c34` und `data-part="shovel"`; Grab-Uhr-Bogen proportional zu `digT` (0, 1, 2 s → 0, 180, 360°); reduced motion: Schaufelwinkel konstant.
+- Neu `tests/fx.test.js`: Totengräber breiter als Goblin und kleiner als Troll; SVG enthält `#7d6c58` und `data-part="shovel"`; Grab-Uhr-Bogen proportional zu `digT` (0, 1, 2 s → 0, 180, 360°); reduced motion: Schaufelwinkel konstant.
 - Neu `tests/render.test.js`: `graveMounds` liegen alle auf Wegkacheln und nicht auf Friedhofkacheln; Hügel-Zustand offen nach `digDone`.
 
 ## Messbare Abnahme

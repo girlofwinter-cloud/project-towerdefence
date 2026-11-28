@@ -297,7 +297,7 @@ test('Stil 1 Gegner: dunkle Kontur hebt sich >= 0,25 von jeder Wegfarbe ab, Haup
     const road = { ...PATH_STYLE.colors, ...(MAPS[id].theme?.path || {}) }.mid;
     assert.ok(Math.abs(brightness(S.outline) - brightness(road)) >= 0.25, `${id}: Kontur gegen Weg ${road}`);
   }
-  const main = { grunt: '#6cc03a', runner: '#f4cf3a', tank: '#b5663e', boss: '#f2c14e', healer: '#f4f1e6', shielded: '#8a5326', mage: '#7a4bb0', skeleton: '#f2e9d8', necro: '#5b3d8a', beetle: '#b0703a', bat: '#4a3560', wisp: '#c9fff0', ember: '#ff7a1f', wail: '#d6def5', digger: '#4a3c34' };
+  const main = { grunt: '#6cc03a', runner: '#f4cf3a', tank: '#b5663e', boss: '#f2c14e', healer: '#f4f1e6', shielded: '#8a5326', mage: '#7a4bb0', skeleton: '#f2e9d8', necro: '#5b3d8a', beetle: '#b0703a', bat: '#4a3560', wisp: '#c9fff0', ember: '#ff7a1f', wail: '#d6def5', digger: '#7d6c58' };
   for (const type of ALL_ENEMIES) {
     const r = await recordEnemy({ type });
     assert.ok(r.print.includes('fill:|' + main[type]), `${type}: Hauptfarbe ${main[type]}`);
@@ -2017,9 +2017,23 @@ test('B-213 Totengräber: breiter als der Goblin, kleiner als der Troll; SVG mit
   const d = await figureSize('digger'), g = await figureSize('grunt'), t = await figureSize('tank');
   assert.ok(d.w > g.w && d.h < t.h && d.w < t.w, `Totengräber ${d.w.toFixed(2)} x ${d.h.toFixed(2)}`);
   const f = enemyFigureB213('digger', false);
-  assert.ok(f.els.some((el) => el.fill === '#4a3c34'), 'Mantel enemy-digger-coat');
+  assert.ok(f.els.some((el) => el.fill === '#7d6c58'), 'Mantel enemy-digger-coat');
   assert.ok(f.shovel?.some((el) => el.fill === '#9a9a90'), 'Schaufel als eigener Teil (data-part="shovel")');
   assert.ok(!f.still.some((el) => f.shovel.includes(el)), 'Sprite ohne Schaufel');
+});
+
+test('B-246 Totengräber: Mantel hebt sich >= 0,25 vom Moorweg-Kern ab (normal und Albtraum)', async () => {
+  const { MAPS, NM_ENEMY_STYLE } = await import('../src/config.js');
+  const { brightness } = await import('../src/draw-utils.js');
+  const { nmColor } = await import('../src/figures.js');
+  const { nmEnemyStyle } = await import('../src/render-enemies.js');
+  const nmGraveyard = (await import('../src/nm-maps/graveyard.js')).default;
+  const coat = ENEMY_TYPES.digger.color;
+  const core = MAPS.graveyard.theme.painted.mud.core;
+  assert.ok(Math.abs(brightness(coat) - brightness(core)) >= 0.25, `normal: Mantel ${coat} gegen Weg ${core}`);
+  const nmCoat = nmColor(coat, NM_ENEMY_STYLE[nmEnemyStyle('graveyard', true)].shade);
+  const nmCore = nmGraveyard.painted.mud.core;
+  assert.ok(Math.abs(brightness(nmCoat) - brightness(nmCore)) >= 0.25, `Albtraum: Mantel ${nmCoat} gegen Weg ${nmCore}`);
 });
 
 test('B-213 Totengräber: Grab-Uhr proportional zu digT, Schaufel schwingt beim Graben, reduced motion fest', () => {

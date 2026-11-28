@@ -9,6 +9,7 @@ import { obstacleKind } from './decor.js';
 import { riverLine, lakeOutline } from './render-water.js';
 import { lavaGeometry, poolOutline } from './render-lava.js';
 import { nightmareOf } from './nm-maps/index.js';
+import { graveyardScene, graveyardDefs, yardsSvg, mudSvg, fenceSvg, yardFigSvg, GNARL, CHAPEL } from './painted-graveyard.js';
 
 // Plan G9: Palette einer Karte (Wiese = Basis, andere Karten über theme.painted)
 // B-194: Albtraum-Look (look 'nightmare', auch Nacht-Look B-185): darüber flach nightmareOf(mapId).painted (src/nm-maps/<id>.js)
@@ -51,7 +52,8 @@ const BARE = { w: 72, h: 90, svg: (c) => `<ellipse cx="42" cy="86" rx="24" ry="5
   + `<path d="${BARE_BRANCHES}" stroke="${OL}" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`
   + `<path d="${BARE_BRANCHES}" stroke="${c.trunk[1]}" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`
   + `<path d="M35 70 V60" stroke="${c.pine[3]}" stroke-width="2" stroke-linecap="round" opacity=".7"/>` };
-const TREE_SHAPES = { pine: PINE, round: ROUND, bare: BARE };
+// B-246: kahler Baum und Kapellenruine des Nachtfriedhofs (painted-graveyard.js)
+const TREE_SHAPES = { pine: PINE, round: ROUND, bare: BARE, gnarl: GNARL, chapel: CHAPEL };
 // B-194: Form nach Name, im Albtraum zuerst aus den Formen der Karte (nm-maps/<id>.js shapes)
 const shapeOf = (kind, nm) => nm?.shapes?.[kind] ?? TREE_SHAPES[kind] ?? (kind === 'rock' ? ROCK : PINE);
 const pick = (list, v) => list[Math.min(list.length - 1, Math.floor(v * list.length))];
@@ -163,13 +165,15 @@ export function buildPaintedScene(state, look = 'normal') {
   const rnd = rng(mapId);
   // B-211: Friedhof-Wege laufen im Spiel bis zum Ausgang weiter; gezeichnet wird nur der kurze Weg bis zur Mündung
   const sideWays = (map.graveyards || []).map((g) => buildPath(g.waypoints, TILE));
-  const paths = (state.paths || (state.path ? [state.path] : [])).map((p, i) => sideWays[i - (state.entranceCount ?? Infinity)] ?? p);
+  const pal = paletteFor(mapId, look);
+  const allPaths = (state.paths || (state.path ? [state.path] : [])).map((p, i) => sideWays[i - (state.entranceCount ?? Infinity)] ?? p);
+  // B-246: Moorweg (Nachtfriedhof): nur Hauptwege, die Nebenwege malt die Moos-Allee der Friedhöfe
+  const paths = pal.pathKind === 'mud' ? allPaths.slice(0, state.entranceCount ?? allPaths.length) : allPaths;
   const blocked = state.blocked || new Set();
   const obstacles = state.obstacles || new Set();
   const flagTiles = state.flagTiles || new Set(); // Fahnen-Kacheln: dort keine Tupfen (Fahne steht darüber)
   const water = state.water || new Set();
   const lavaTiles = state.lava || new Set();
-  const pal = paletteFor(mapId, look);
   const scene = { mapId, look, eyes: [], marks: {}, paths: paths.map(pathPoints), trees: [], rocks: [], flowers: [], cliffs: [], castles: [], flags: [], river: null, lakes: [], bridges: [], lava: null };
 
   // Lava (Plan G9): aus den Lavakacheln der Karte (Geometrie wie render-lava.js), Enden bis über den Canvas-Rand
@@ -219,8 +223,13 @@ export function buildPaintedScene(state, look = 'normal') {
     scene.bridges.push({ x, y, horizontal });
   }
 
-  // B-212: Friedhöfe (Nachtfriedhof): Fläche in Entwurfs-px, Grabsteine in den Ecken, Gruft in der Mitte
-  scene.yards = (map.graveyards || []).filter((g) => g.tiles?.length).map((g) => {
+  // B-246: Nachtfriedhof Variante B: Flächen mit Zaun und Tor, Gräber, Gruft, Laternen, Moorweg (eigener Zufall der Karte)
+  if (pal.pathKind === 'mud') {
+    scene.gy = graveyardScene(map, rng(mapId));
+    scene.yards = scene.gy.yards;
+    scene.mud = scene.gy.mud;
+  } else scene.yards = (map.graveyards || []).filter((g) => g.tiles?.length).map((g) => {
+    // B-212: Friedhöfe: Fläche in Entwurfs-px, Grabsteine in den Ecken, Gruft in der Mitte
     const cs = g.tiles.map((t) => t[0]), rs = g.tiles.map((t) => t[1]);
     const c0 = Math.min(...cs), r0 = Math.min(...rs), c1 = Math.max(...cs), r1 = Math.max(...rs);
     const x0 = fromGame(c0 * TILE), y0 = fromGame(r0 * TILE), x1 = fromGame((c1 + 1) * TILE), y1 = fromGame((r1 + 1) * TILE);
@@ -271,14 +280,15 @@ export function buildPaintedScene(state, look = 'normal') {
   keep.push(...scene.flags.map((l) => l.box), ...scene.castles.map((l) => l.box), ...scene.cliffs.map((c) => c.box));
 
   // Rahmenwald nur im Rand (Verteilung wie geo(), Z.219–235): Stamm immer im Rand, Krone höchstens maxOverhang im Feld
-  const over = P.maxOverhang * U;
+  const over = (pal.maxOverhang ?? P.maxOverhang) * U;
+  const chance = pal.treeChance ?? P.treeChance;
   const tree = (x, y, zone) => {
     const v = rnd(), jx = (rnd() - 0.5) * 22, jy = (rnd() - 0.5) * 16;
     const s = P.treeScale[0] + rnd() * (P.treeScale[1] - P.treeScale[0]);
     const pine = rnd() < pal.pineShare;
-    if (v >= P.treeChance) return;
+    if (v >= chance) return;
     const big = nm?.frame?.big;
-    const kind = big?.length ? pick(big, v / P.treeChance) : pine ? 'pine' : pal.leafy;
+    const kind = big?.length ? pick(big, v / chance) : pine ? 'pine' : pal.leafy;
     const shape = shapeOf(kind, nm);
     const hw = (shape.w / 2) * s, h = shape.h * s;
     let px = x + jx, py = y + jy;
@@ -307,7 +317,12 @@ export function buildPaintedScene(state, look = 'normal') {
       const key = `${c},${r}`;
       const v = rnd(), jx = (rnd() - 0.5) * 22, jy = (rnd() - 0.5) * 16;
       if (obstacles.has(key)) {
-        if (obstacleKind(c, r) === 'rock') {
+        // B-246: eigene Form je Hindernis-Kachel (Kapelle steht wie ein Fels, kahler Baum wie ein Baum); Albtraum-Formen gehen vor
+        const own = !nm?.obstacle && pal.obstacleShapes?.[key];
+        if (own) {
+          const [kind, s] = own, rockLike = kind === 'chapel';
+          (rockLike ? scene.rocks : scene.trees).push(figure(kind, shapeOf(kind, nm), cx(c), cy(r) + (rockLike ? 16 : 26), s));
+        } else if (obstacleKind(c, r) === 'rock') {
           const kind = nm?.obstacle?.rock ?? 'rock';
           scene.rocks.push(figure(kind, shapeOf(kind, nm), cx(c), cy(r) + 16, P.obstacleRock));
         } else {
@@ -457,7 +472,8 @@ const DOTS = {
     + `<circle cx="${f(x + 8)}" cy="${f(y + 4)}" r="1.6" fill="${a}" opacity=".8"/><circle cx="${f(x - 7)}" cy="${f(y + 5)}" r="2.2" fill="${c}"/></g>`,
 };
 
-// Filter und Verläufe (Z.33–48, nur was der Hintergrund braucht); Vignette im Feld höchstens fieldVignette
+// Filter und Verläufe (Z.33–48, nur was der Hintergrund braucht); Vignette im Feld höchstens fieldVignette.
+// c.sunAlpha: Deckkraft des Lichts innen/Mitte (B-246 Nachtfriedhof: schwaches Mondlicht), sonst .55/.12
 // box: gemalte Fläche (Canvas plus Seitenzonen) in Entwurfs-px. Verläufe liegen im Nutzerraum auf dem Canvas-Rechteck
 // (wie objectBoundingBox des Canvas), damit Seitenzonen sie nahtlos fortsetzen, ohne das Bild im Canvas zu ändern.
 const ON_CANVAS = `gradientUnits="userSpaceOnUse" gradientTransform="translate(${f(-MU)} ${f(-MU)}) scale(${f(FW + 2 * MU)} ${f(FH + 2 * MU)})"`;
@@ -469,7 +485,7 @@ function defs(c, box, extra = '') {
     + `<filter id="p-lit"><feTurbulence type="fractalNoise" baseFrequency="0.014 0.02" numOctaves="4" seed="21"/><feColorMatrix values="0 0 0 0 ${c.lit[0]}  0 0 0 0 ${c.lit[1]}  0 0 0 0 ${c.lit[2]}  1.8 0 0 0 -0.8"/></filter>`
     + '<filter id="p-grain"><feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="2" seed="2"/><feColorMatrix values="0 0 0 0 0.2  0 0 0 0 0.12  0 0 0 0 0.05  0 0 0 0.6 -0.2"/></filter>'
     + `<linearGradient id="p-gr" ${ON_CANVAS} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c.ground[0]}"/><stop offset=".55" stop-color="${c.ground[1]}"/><stop offset="1" stop-color="${c.ground[2]}"/></linearGradient>`
-    + `<radialGradient id="p-sun" ${ON_CANVAS} cx="0.1" cy="0.05" r="0.85"><stop offset="0" stop-color="${c.sun[0]}" stop-opacity=".55"/><stop offset=".5" stop-color="${c.sun[1]}" stop-opacity=".12"/><stop offset="1" stop-color="${c.sun[1]}" stop-opacity="0"/></radialGradient>`
+    + `<radialGradient id="p-sun" ${ON_CANVAS} cx="0.1" cy="0.05" r="0.85"><stop offset="0" stop-color="${c.sun[0]}" stop-opacity="${c.sunAlpha?.[0] ?? '.55'}"/><stop offset=".5" stop-color="${c.sun[1]}" stop-opacity="${c.sunAlpha?.[1] ?? '.12'}"/><stop offset="1" stop-color="${c.sun[1]}" stop-opacity="0"/></radialGradient>`
     + `<radialGradient id="p-vig" ${ON_CANVAS} cx="0.5" cy="0.5" r="0.75"><stop offset=".55" stop-color="${c.vignette}" stop-opacity="0"/><stop offset="1" stop-color="${c.vignette}" stop-opacity="${P.frameVignette}"/></radialGradient>`
     + `<radialGradient id="p-vig-field" ${ON_CANVAS} cx="0.5" cy="0.5" r="0.72"><stop offset=".5" stop-color="${c.vignette}" stop-opacity="0"/><stop offset="1" stop-color="${c.vignette}" stop-opacity="${P.fieldVignette}"/></radialGradient>`
     // Maske der Rand-Vignette: weiß im Rand, schwarz im Feld, weich über die Feldkante (kein sichtbarer Kasten)
@@ -502,7 +518,7 @@ export function buildPaintedSvg(state, opts = {}) {
     const vw = VIEW_WIDTH + ex.l + ex.r, vh = VIEW_HEIGHT + ex.t + ex.b;
     out.push(`<svg xmlns="http://www.w3.org/2000/svg" width="${f(vw)}" height="${f(vh)}" viewBox="${f(-ex.l)} ${f(-ex.t)} ${f(vw)} ${f(vh)}" preserveAspectRatio="none">`);
   } else out.push(`<svg xmlns="http://www.w3.org/2000/svg" width="${VIEW_WIDTH}" height="${VIEW_HEIGHT}" viewBox="0 0 ${VIEW_WIDTH} ${VIEW_HEIGHT}">`);
-  out.push(defs(c, box, nm?.defs));
+  out.push(defs(c, box, (nm?.defs || '') + (sc.gy ? graveyardDefs(sc.gy, c) : '')));
   out.push(`<g transform="translate(${FRAME_MARGIN} ${FRAME_MARGIN}) scale(${f(K * 10000) / 10000})">`);
   // Boden (Z.50–52)
   out.push(`<rect id="ground" ${all} fill="url(#p-gr)"/>`, `<rect ${all} filter="url(#p-mot)" opacity="${c.mottleOpacity}"/>`, `<rect ${all} filter="url(#p-lit)" opacity="${c.litOpacity}"/>`);
@@ -546,13 +562,19 @@ export function buildPaintedSvg(state, opts = {}) {
       + sc.lava.plates.map((p) => `<ellipse cx="${p.x}" cy="${p.y}" rx="8" ry="4.5" fill="${L.plate}" stroke="${L.crust}" stroke-width="1.5" transform="rotate(${p.rot} ${p.x} ${p.y})"/>`).join('')
       + '</g>');
   }
+  // B-246: Nachtfriedhof: Friedhof-Flächen und Moos-Allee unter dem Moorweg, darüber Zaun, Tore und Nebel
+  if (sc.gy) {
+    out.push(yardsSvg(sc.gy, c, all));
+    if (sc.paths.length) out.push(mudSvg(sc.paths.map((pts) => 'M ' + reach(pts).map((p) => `${f(p[0])} ${f(p[1])}`).join(' L ')).join(' '), sc.gy, c));
+    out.push(fenceSvg(sc.gy, c, all));
+  }
   // B-212: Friedhöfe unter dem Weg (Nebenwege beginnen am Rand der Fläche)
-  for (const y of sc.yards || []) out.push(yardSvg(y, c.yard || {}));
+  if (!sc.gy) for (const y of sc.yards || []) out.push(yardSvg(y, c.yard || {}));
   // Weg, eingesunken (Z.79–87)
   const [groove, rim, edge, main, mid] = c.path;
   // Alle Wege als EIN Pfad mit mehreren Teilstücken: jede Schicht wird für alle Wege gemeinsam gemalt,
   // so fließen Wege an Kreuzungen und Zusammenläufen ineinander, statt dass Rand/Fuge des einen den anderen überdeckt.
-  if (sc.paths.length) {
+  if (sc.paths.length && !sc.gy) {
     const d = sc.paths.map((pts) => 'M ' + reach(pts).map((p) => `${f(p[0])} ${f(p[1])}`).join(' L ')).join(' ');
     out.push(`<g class="path"><g filter="url(#p-wob)">`
       + `<path d="${d}" fill="none" stroke="${groove}" stroke-width="86" stroke-linejoin="round"/>`
@@ -579,15 +601,16 @@ export function buildPaintedSvg(state, opts = {}) {
   // Licht und Vignette (Z.96–98): starke Vignette nur im Rand (Feld ausgespart), im Feld höchstens fieldVignette
   if (nm?.svgOver) out.push(nm.svgOver(sc, c));
   out.push(`<rect ${all} fill="url(#p-sun)"/>`);
-  if (!nm) { // B-194: im Albtraum keine Vignette (Licht p-sun und Korn bleiben)
+  if (!nm && !c.noVignette) { // B-194: im Albtraum keine Vignette (Licht p-sun und Korn bleiben); B-246: Nachtfriedhof ohne
     out.push(`<rect id="vignette-field" ${all} fill="url(#p-vig-field)"/>`); // über den ganzen Canvas: keine Kante an der Feldgrenze
     out.push(`<rect id="vignette-frame" ${all} fill="url(#p-vig)" mask="url(#p-ring)"/>`);
   }
   out.push(`<rect ${all} filter="url(#p-grain)" opacity="${c.grainOpacity}"/>`);
   // Felsen und Bäume (Z.102–104), nach Fußpunkt sortiert
   const zoneTrees = extended ? sideTrees(sc, box, far, reach, nm) : [];
-  const figs = [...sc.rocks.map((r) => [r, shapeOf(r.kind, nm)]), ...sc.trees.map((t) => [t, shapeOf(t.kind, nm)]), ...zoneTrees.map((t) => [t, shapeOf(t.kind, nm)])].sort((a, b) => a[0].y - b[0].y);
-  for (const [t, shape] of figs) out.push(`<g class="${t.kind}">${place(t, shape, c)}</g>`);
+  const figs = [...sc.rocks.map((r) => [r, shapeOf(r.kind, nm)]), ...sc.trees.map((t) => [t, shapeOf(t.kind, nm)]), ...zoneTrees.map((t) => [t, shapeOf(t.kind, nm)]),
+    ...(sc.gy?.figs || []).map((t) => [t, null])].sort((a, b) => a[0].y - b[0].y);
+  for (const [t, shape] of figs) out.push(shape ? `<g class="${t.kind}">${place(t, shape, c)}</g>` : yardFigSvg(t, c));
   // Burgtor mit Rauch (Z.116, Z.120f) und Wellenfahne ohne Zahl (Z.117)
   for (const c of sc.castles) {
     out.push(`<g class="castle" transform="translate(${c.tx} ${c.ty}) scale(${c.s})">${CASTLE.svg}`

@@ -392,3 +392,9 @@ Ersetzt die Skizzen-Optik (Filter) durch das ausgearbeitete Design. Nur Optik, M
 - Aufwand: M
 - Idee: Variante C aus Claude Design (vom Menschen freigegeben, https://claude.ai/artifact/UVZiBkQK3u7KWvzs9zRoc7#artboard-VarianteC). Eine Reihe mit 5 großen Karten je Seite, runde Blätter-Pfeile, Seitenpunkte, ein Klick startet. Detailtafel und Zwei-Klick-Wahl entfallen. Bauvorlage: `docs/design/elemente/Startbildschirm-Kartenreihe.md`.
 - Akzeptanzkriterien: siehe "Messbare Abnahme" in der Bauvorlage; Eingabe-/Layout-Tests des Kartentischs werden ersetzt (Liste im PR, Freigabe durch den Menschen).
+
+### B-246: Nachtfriedhof neu zeichnen (Variante B "Gräberallee, Moorpfad")
+- Status: fertig
+- Aufwand: L
+- Idee: Der Mensch hat den Neuentwurf Variante B freigegeben (https://claude.ai/artifact/UcdkuEe2bRMz4ou8M17vot#artboard-VarianteB, Albtraum: #artboard-VarianteBAlbtraum). Moorweg aus nasser Erde, Friedhöfe mit Eisenzaun und Torbogen, Nebenwege als Moos-Allee ohne Straße, ruhiger Rand. Nur Zeichnen: Weg-Daten, graveyards, graveMounds, obstacles bleiben. Bauvorlage: `docs/design/elemente/Karte-Nachtfriedhof-B.md`.
+- Akzeptanzkriterien: siehe "Messbare Abnahme" in der Bauvorlage; Totengräber auf dem Moorweg gut sichtbar (Screenshot).
