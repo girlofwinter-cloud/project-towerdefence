@@ -622,7 +622,7 @@ Freigegeben am 28.11.2026: B-230 bis B-239 stehen in `docs/BACKLOG.md`. B-040 (B
   - Nachtfriedhof wieder in den Test „nur Kanone + Frost schafft Welle 20 auf keiner Karte ohne Lebensverlust“ aufnehmen (`CANNON_FROST_SKIP` in tests/balance/balance-4.test.js leeren; vorläufig ausgenommen seit Welle 15 nur eine Nekromantin hat, 28.11., OK des Menschen).
 
 ### B-240: Kartentisch: gewählte Kachel ohne Anheben
-- Status: vorschlag
+- Status: überholt (B-245 Kartenreihe ersetzt den Kartentisch)
 - Aufwand: S
 - Idee: Designer-Prüfung Kartentisch (2026-11-28). `.map-card.current { transform: translateY(-6px) }` bricht die Rasterlinie (Desktop neben der Tafel wie ein Layoutfehler) und stößt auf dem Handy an den Kopf. Kennzeichnung nur über Rahmen `hl` und Schatten; Anheben nur bei Hover (-3 px). Entscheidung über die Fläche in Claude Design: https://claude.ai/artifact/UVZiBkQK3u7KWvzs9zRoc7
 - Akzeptanzkriterien:
@@ -630,21 +630,21 @@ Freigegeben am 28.11.2026: B-230 bis B-239 stehen in `docs/BACKLOG.md`. B-040 (B
   - Bauvorlage und MapCard-README angepasst.
 
 ### B-241: Kartentisch: Handy-Tafel ohne leeres Mittelfeld
-- Status: vorschlag
+- Status: überholt (B-245 Kartenreihe ersetzt den Kartentisch)
 - Aufwand: S bis M
 - Idee: Im Normalmodus bleibt die 1fr-Reihe der Tafel leer (~100 px auf 844x390, ~80 px auf 667x375). Füllen mit gedimmter Albtraum-Vorschauzeile (3 Abzeichen-Slots), Vorschau breiter; schmale Tafel (<300) Inhalt senkrecht mittig.
 - Akzeptanzkriterien:
   - 844x390 und 667x375 normal: Abstand letzter Inhalt bis `.map-play` höchstens 24 px; kein Scrollen; "Spielen" mindestens 48 hoch.
 
 ### B-242: Kartentisch: Kopftitel auf 667x375 nicht abschneiden
-- Status: vorschlag
+- Status: überholt (B-245 Kartenreihe ersetzt den Kartentisch)
 - Aufwand: S
 - Idee: "Wähle de…" auf 667x375. Unter 700 px Breite kürzerer Titel oder kleinere Schrift; Sternezähler ohne das Wort "Sterne".
 - Akzeptanzkriterien:
   - 667x375 und 740x360: `.start-title` ohne Abschneiden; Kopf bleibt 56 hoch.
 
 ### B-243: Kartentisch: Tafel einheitlich ausrichten, nächste Bedingung zuerst
-- Status: vorschlag
+- Status: überholt (B-245 Kartenreihe ersetzt den Kartentisch)
 - Aufwand: S
 - Idee: Name/Sterne in der Tafel in Normal und Albtraum gleich ausgerichtet; Handy `.map-need` linksbündig; in `.map-cond` zuerst die nächste Abzeichen-Stufe, Gold danach.
 - Akzeptanzkriterien:
@@ -656,3 +656,11 @@ Freigegeben am 28.11.2026: B-230 bis B-239 stehen in `docs/BACKLOG.md`. B-040 (B
 - Idee: Große Tafelvorschau zeigt 2 bis 3 Punkte in Weltfarbe, die den Weg der Karte entlangziehen (Nachtfriedhof: Irrlichter); Kartenwechsel blendet 150 ms über. Nur Canvas auf `thumbFor` plus Pfaddaten.
 - Akzeptanzkriterien:
   - Läuft nur bei sichtbarem `#start-screen`; bei `prefers-reduced-motion` Standbild; Startbildschirm hält mindestens 55 fps.
+
+### B-248: Kartenreihe: Feinschliff nach Prüfung
+- Status: vorschlag
+- Aufwand: S
+- Idee: Befunde aus Designer- und Reviewer-Prüfung von B-245 (2026-11-28). Endlos-Karte "Noch nicht gespielt" hat ~90 px leere Holzfläche; Handy 667: "Beste Welle 2…" abgeschnitten, kürzer "Welle 20/20"; ohne lastMap bei allem gewonnen öffnet Seite 2 mit nur einer Karte (lieber Seite 1); `swiped` nach Wisch ohne Klick zurücksetzen (Klick ohne Pointer würde verschluckt); Albtraum-Bedingungen auf Touch nicht erreichbar (z. B. langes Drücken); e2e-Hover-Test prüft Text des Abzeichen-Hinweises.
+- Akzeptanzkriterien:
+  - 667x375: Wellenzahl vollständig lesbar; Öffnen ohne lastMap auf Seite 1.
+  - Unit-Test: `swiped` ist nach pointerup ohne Klick wieder false.

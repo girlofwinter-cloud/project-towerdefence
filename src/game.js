@@ -588,7 +588,10 @@ export function graveyardStep(state, dt) {
     g.queue = g.queue.map((t) => t - dt);
     while (g.queue.length && g.queue[0] <= 1e-9) {
       g.queue.shift();
-      spawnEnemy(state, GRAVEYARD.type, state.wave, g.lane);
+      const s = spawnEnemy(state, GRAVEYARD.type, state.wave, g.lane);
+      s.speed = GRAVEYARD.speed * (state.modifiers?.enemySpeed ?? 1); // B-247: Trupp-Skelette langsamer
+      s.riseAt = state.time; // B-247: steigt aus dem Boden (nur Darstellung)
+      s.riseIdx = 0;
     }
   });
 }
@@ -618,6 +621,7 @@ export function digStep(state, dt) {
     for (let k = 0; k < def.digCount; k++) {
       const s = spawnEnemy(state, def.digType, e.wave ?? state.wave, e.lane);
       s.summoned = true; // ausgegraben, nicht aus der Spawn-Liste
+      if (def.digSpeed) s.speed = def.digSpeed * (state.modifiers?.enemySpeed ?? 1); // B-247: langsamer
       s.dist = Math.max(0, base - k * def.digSpacing * TILE);
       const p = pointAt(path, s.dist);
       s.x = p.x;

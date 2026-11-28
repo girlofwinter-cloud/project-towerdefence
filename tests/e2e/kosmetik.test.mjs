@@ -36,7 +36,7 @@ async function openWith(progress, ctxOpts = { viewport: { width: 1280, height: 8
   await page.goto(url);
   await page.evaluate(([k, v]) => localStorage.setItem(k, v), [PROGRESS_KEY, progress]);
   await page.reload();
-  await page.waitForSelector('#start-screen:not([hidden]) .map-card');
+  await page.waitForSelector('#start-screen:not([hidden]) .map-card.current');
   return page;
 }
 const switches = (page) => page.$$eval('#cosmetics .sw', (bs) => bs.map((b) => {
@@ -80,7 +80,7 @@ test('Aussehen: Tastatur (Enter öffnet, Leertaste schaltet, Escape schließt), 
   const saved = JSON.parse(await page.evaluate((k) => localStorage.getItem(k), PROGRESS_KEY));
   assert.equal(saved.cosmetics.night[A], false, 'bewusstes Aus gespeichert');
   await page.reload();
-  await page.waitForSelector('#start-screen:not([hidden]) .map-card');
+  await page.waitForSelector('#start-screen:not([hidden]) .map-card.current');
   await page.click('#start-screen .cos-open');
   const byKey = Object.fromEntries((await switches(page)).map((s) => [s.key, s]));
   assert.equal(byKey[`night:${A}`].on, false, 'Aus bleibt nach Neuladen');

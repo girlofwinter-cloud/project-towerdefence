@@ -2,7 +2,7 @@
 
 Erzeugt aus `tokens.json` mit `node scripts/design-tokens.mjs`. Nicht von Hand ändern.
 
-## Farben (382)
+## Farben (383)
 
 | Token | Wert | Verwendung |
 |---|---|---|
@@ -235,6 +235,7 @@ Erzeugt aus `tokens.json` mit `node scripts/design-tokens.mjs`. Nicht von Hand �
 | `night-b` | `#0e0b1a` | Albtraum-Nachthimmel dunkel: Ende der Nachtverläufe. |
 | `night-card-a` | `#4a3550` | Kartenkarte im Albtraum-Modus oben (Holz bei Nacht), Verlauf nach night-card-b. |
 | `night-card-b` | `#2a1d30` | Kartenkarte im Albtraum-Modus unten. |
+| `nm-btn-a` | `#6a4f78` | Licht des runden Knopfs im Albtraum (Blätter-Pfeil der Kartenreihe, B-245), radial bei 35 % 30 % nach night-card-b. style.css --nm-btn-a. |
 | `nightmare-btn-a` | `#5b3f7a` | Albtraum-Knopf und aktiver Umschalter Albtraum oben (Verlauf nach nightmare-btn-b). Text cream. |
 | `nightmare-btn-b` | `#2a1d40` | Albtraum-Knopf unten. |
 | `night-tint` | `rgba(20,12,40,0.62)` | Nacht-Tönung nur über dem Spielfeld (multiply), Albtraum und Nacht-Look. Nie über Rand oder HUD. |
@@ -433,7 +434,7 @@ CSS-px bei 1280x800. Feldmaße in Spiel-px stehen in size.
 | `space-plaque-x` | `18px` | Innenrand rechts der Holzleiste; Abstand der Fähigkeitsknöpfe. |
 | `space-wave-x` | `22px` | Innenrand links/rechts im Wellenknopf; Abstand Turmknöpfe. |
 | `space-section` | `24px` | Abstand zwischen Zellen und Abschnitten der Styleguide-Seite (B-164). |
-| `space-tile` | `16px` | Lücke im Kachelraster der Kartenauswahl (.map-cards), Desktop; Handy quer 8. |
+| `space-tile` | `16px` | Lücke der Kartenreihe (.map-page), Desktop 16, Handy quer 10 (B-245). |
 | `band-min` | `58px` | Mindesthöhe der Bänder über und unter dem Feld (HUD, Wellenknopf). |
 | `side-min` | `100px` | Mindestbreite der Seitenzonen (Fähigkeiten links, Türme rechts). |
 
@@ -506,6 +507,9 @@ Knopf- und Feldgrößen. Tippziel nie unter 44 px.
 | `size-wave-h-compact` | `56px` | Wellenknopf Handy quer bis B-137 (zweizeilig, 18 px Schrift); seit B-137 rund, siehe size-wave-round. |
 | `size-wave-round` | `104px` | Runder Wellenknopf unten rechts im Handy-Querformat (B-137), Schrift 18 px zweizeilig, Fortschritt 18 px vom Rand; schmaler, wenn die Seite neben dem Feld knapp ist. |
 | `size-round` | `48px` | Runder Knopf (Hilfe, Ton, Tempo, Pause). |
+| `size-round-lg` | `56px` | Runder Blätter-Pfeil der Kartenreihe Desktop (B-245); Handy quer size-touch-min 44. |
+| `size-page-dot` | `14px` | Seitenpunkt der Kartenreihe (Rand 2) in einem Tippziel size-touch-min 44 (B-245). |
+| `size-page-dot-active` | `34px x 14px` | Aktiver Seitenpunkt der Kartenreihe (breiter als inaktiv, nicht nur Farbe; B-245). |
 | `size-hud-h` | `56px` | Holzleiste Höhe. |
 | `size-side-col-mobile` | `104px` | Handy quer: Breite der Bedienspalte je Seite neben dem Feld (Knöpfe 48 + 8 + 48, HUD höchstens so breit); --col in style.css. |
 | `size-ability-mobile` | `56px` | Fähigkeitsknopf auf dem Handy. |
@@ -516,11 +520,17 @@ Knopf- und Feldgrößen. Tippziel nie unter 44 px.
 | `size-ring-btn` | `60px` | Knopf im Ringmenü (Turm im Bau-Ring, Aktion im Turm-Ring); Handy 48 (size-round). |
 | `size-ring-close` | `44px` | Schließen-Knopf im Turm-Ring (ink, ×). |
 | `ring-radius` | `68px` | Mindestradius des Ringmenüs (RING_MENU.minRadius; sonst 1,55 Kacheln, kompakt 62). |
-| `size-map-card` | `196px` | Kartenkachel Breite = Höhe (wie size-map-tile, Kartentisch B-211); 4 Spalten 182, unter 1100 px 196/144, Handy quer Höhe min(121, (100vh - 148) / 2), Breite + 20. |
-| `size-map-thumb` | `184px` | Vorschaubild der Kartenkachel Breite (Höhe 128, Seitenverhältnis 344:240, cover); Handy quer 133 x 93. |
-| `size-map-tile` | `196px` | Kartenkachel Desktop (Breite = Höhe) im Kartentisch, ersetzt im Start die Rolle von 224 x 420 (B-191). |
-| `size-map-detail` | `400px` | Detailtafel der Kartenauswahl (.map-detail) Desktop 400 x 408; unter 1100 px 360 x 384; Handy quer Restbreite, mind. 210. |
+| `size-map-card` | `208px x 300px` | Kartenkarte der Kartenreihe (B-245) Desktop 208 x 300, Breite min(208, (100vw - 240) / 5), Höhe (Breite - 12) * 240 / 344 + 163; Handy quer 136 x 176 (Breite min(136, (100vw - Safe-Area - 144) / 5, (100vh - 301) * 344 / 240 + 8), Höhe (Breite - 8) * 240 / 344 + 87). |
+| `size-map-thumb` | `196px x 136px` | Vorschaubild der Kartenkarte (Seitenverhältnis 344:240, cover), Desktop 196 x 136, Handy quer 128 x 88. |
 | `size-end-card` | `520px` | Spielende-Plakette Breite (höchstens 100vw − 56). |
 | `size-tile` | `40px` | Kachel in Spiel-px (TILE). Feld 20 x 14 Kacheln = 800 x 560. |
 | `size-tile-design` | `57px` | Kachel im Entwurf (FIGURE_STYLE.unit). Formen skalieren mit TILE/57. |
 | `size-frame` | `50px` | Rand um das Feld in Spiel-px (FRAME_MARGIN), Canvas 900 x 660. |
+
+## Bewegung
+
+Dauer und Kurve von Übergängen. prefers-reduced-motion: keine.
+
+| Token | Wert | Verwendung |
+|---|---|---|
+| `motion-page` | `220ms ease-out` | Blätter-Übergang der Kartenreihe (.map-track gleitet, aktiver Seitenpunkt wächst; B-245). |

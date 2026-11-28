@@ -7,14 +7,22 @@ export function tileCenter(box, col, row) {
   return [box.x + (FRAME_MARGIN + (col + 0.5) * TILE) * s, box.y + (FRAME_MARGIN + (row + 0.5) * TILE) * s];
 }
 
-// C5: Startbildschirm erscheint bei jedem Laden (außer ?test). Wählt die Karte mapId (ohne: die vorgewählte)
-// und wartet, bis das Spiel sichtbar ist. B-211: ein Klick auf eine nicht gewählte Kachel wählt nur, daher vorher wählen.
+// C5: Startbildschirm erscheint bei jedem Laden (außer ?test). Startet die Karte mapId (ohne: die vorgewählte)
+// und wartet, bis das Spiel sichtbar ist. B-245: ein Klick startet; liegt die Karte auf einer anderen Seite, erst hinblättern.
 export async function enterGame(page, mapId) {
-  await page.waitForSelector('#start-screen:not([hidden]) .map-card');
+  await page.waitForSelector('#start-screen:not([hidden]) .map-card.current');
   const card = page.locator(mapId ? `.map-card[data-map="${mapId}"]` : '.map-card.current');
-  if (!(await card.evaluate((b) => b.classList.contains('current')))) await card.click();
+  await showCard(page, card);
   await card.click();
   await page.waitForSelector('#start-screen', { state: 'hidden' });
+}
+
+// B-245: Seite der Karte in der Kartenreihe zeigen (Seitenpunkt), damit sie klickbar ist
+export async function showCard(page, card) {
+  const p = await card.evaluate((b) => { const pg = b.closest('.map-page'); return pg.inert ? [...pg.parentElement.children].indexOf(pg) : -1; });
+  if (p < 0) return;
+  await page.locator('.map-dot').nth(p).click();
+  await page.waitForFunction((i) => !document.querySelectorAll('.map-page')[i].inert, p);
 }
 
 // C4 Ringmenü: Klick bzw. Tipp auf die Kachel (Mitte jedes Mal neu gemessen), touch = Tipp statt Mausklick.
