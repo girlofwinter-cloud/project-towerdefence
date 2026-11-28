@@ -43,7 +43,7 @@ test('B-184 1280x800: Umschalter, Slots, Albtraum-Knopf und Gold-Chip in SollgrÃ
   const { ctx, page, errors } = await open({ width: 1280, height: 800 });
   assert.equal(await page.locator('#start-screen').getAttribute('class'), 'nightmare');
   assert.equal(await page.locator('.start-mode [data-mode="nightmare"]').getAttribute('aria-checked'), 'true');
-  assert.equal(await page.locator('.badge-count').getAttribute('aria-label'), 'Abzeichen 5 / 15');
+  assert.equal(await page.locator('.badge-count').getAttribute('aria-label'), 'Abzeichen 5 / 18');
   for (const b of await page.locator('.start-mode button').all()) { const r = await b.boundingBox(); assert.ok(r.width >= 130 && r.height >= 44); }
   const nm = await box(page, '.map-nightmare');
   assert.deepEqual([Math.round(nm.width), Math.round(nm.height)], [160, 44]);
