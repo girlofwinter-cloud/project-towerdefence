@@ -249,3 +249,8 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 - Balancing mehrfach umgebaut (Rampe verworfen); Test-Grenzen nach Entscheidung des Menschen an Messung angepasst; Wand Welle 95 bleibt geprüft.
 - Merge mit main: Endlos-Ansicht in die neue Kartenreihe übernommen. Design-Kleinkram umnummeriert auf B-249 bis B-252 (offen).
 - Offen: Zwei Fronten scheitert mit 999 Gold früh (Welle 11–17), Wiese zu leicht für schwache Strategien.
+
+## 2026-11-29 · Design Kartenblatt (Variante B fertig) · designer
+- Kartenwahl als aufgeschlagenes Buch fertig entworfen: Desktop, Handy 844/667, Normal/Albtraum/Endlos, gesperrte Zustände; mehr als 6 Karten per Reiterspalte mit Blätterleisten (Variante 1, vom Menschen gewählt).
+- Bauvorlage docs/design/elemente/Startbildschirm-Kartenblatt.md; Entwurf in Claude Design (Kartentisch – Startbildschirm).
+- Freigegeben als B-253 (eigener PR, Testserver). Neue Tokens nötig: paper-*, nm-paper-*, ok-green, size-book u. a.

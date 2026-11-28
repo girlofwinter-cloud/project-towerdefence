@@ -152,3 +152,15 @@ PR 2 (Branch agent/endlos-modus-2, vom Menschen für main freigegeben 29.11.2026
 - Akzeptanzkriterien:
   - Auf 667x375 und 844x390 bei Welle 115 und Rekord 128 liegt #wave vollständig in der HUD-Plakette (Bounding-Box-Test).
 
+## Kartenwahl als aufgeschlagenes Kartenblatt (freigegeben 2026-11-29, eigener PR, nicht selbst mergen: Mensch testet auf dem Testserver)
+
+### B-253: Startbildschirm: Kartenblatt (Variante B) ersetzt die Kartenreihe
+- Status: offen
+- Aufwand: L
+- Bauvorlage: `docs/design/elemente/Startbildschirm-Kartenblatt.md` (Maße, Tokens, Zustände, Tests, messbare Abnahme). Entwurf: https://claude.ai/artifact/UVZiBkQK3u7KWvzs9zRoc7 (Boards „Kartenblatt – fertig“ und „Kartenblatt – mehr Karten“).
+- Entscheidungen des Menschen (29.11.2026): zwei Schritte (Reiter wählt, „Spielen“ startet; Doppelklick auf offenen Reiter startet direkt); neue Kurzbeschreibungen der Karten (`MAP_INFO`) wie im Entwurf; „Erst Normal gewinnen“ statt „Normal-Sieg nötig“; Goldknopf bei gesperrter Karte führt zum nächsten Schritt („Zu <Vorgänger>“); ab 7 Karten Variante 1 (Reiterspalte mit Blätterleisten, Marke „neu“).
+- Akzeptanzkriterien:
+  - Desktop 1280x800, Handy 844x390 und 667x375 wie im Entwurf, alle drei Modi (Normal, Albtraum, Endlos) und gesperrte Zustände; Titel nie abgeschnitten, kein Scrollen.
+  - Endlos: Rekord, Meilenstein-Medaillen, „Fortsetzen (Welle N)“/„Neuer Lauf“ (Handy „Weiter (N)“/„Neu“) funktionieren wie heute.
+  - Neue Tokens (Buchseiten `paper-*`, `nm-paper-*`, `ok-green`, Maße `size-book`, `size-map-tab`, `size-play-h`, `size-book-preview`) zuerst im Design-System ergänzen (`node scripts/design-tokens.mjs`); nicht mehr gebrauchte Kartenreihe-Tokens entfernen.
+  - Tests laut Bauvorlage (screens `bookView`, `tabWindow`; e2e Bedienung); bestehende Kartenwahl-Tests auf die neue Struktur umziehen, ohne Prüfungen zu schwächen.
