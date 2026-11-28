@@ -597,11 +597,4 @@ Der Mensch hat entschieden, das Zielbild `docs/design/stil1-ziel.png` komplett z
   - Je Karte sichtbar im Screenshot, nicht auf dem Weg (Test), Teilchenbudget eingehalten, Augen nicht mit Glutpunkten/Gegnern verwechselbar.
 
 ## Endlos-Modus (Konzept 28.11.2026, ersetzt B-041)
-Freigegeben am 28.11.2026: B-217 bis B-225 stehen in `docs/BACKLOG.md`. B-040 (Bonus-Wahl) für den Endlos-Modus durch B-224 ersetzt.
-
-### B-226: Endlos-Modus: Zinsen auf gespartes Gold
-- Status: vorschlag
-- Aufwand: S
-- Idee: Am Ende jeder Endlos-Welle ENDLESS.interest (z. B. 5 %) Zinsen auf nicht ausgegebenes Gold, gedeckelt (z. B. höchstens 50 je Welle). Passt zum Startgold-Gedanken "Gold bestmöglich einsetzen": jede Welle die Wahl zwischen jetzt bauen und sparen. Neue Mechanik, Entscheidung des Menschen.
-- Akzeptanzkriterien:
-  - Test: Zinsen nur im Endlos-Modus, gedeckelt, nach Wellenende genau einmal; Balancing in B-221 mitmessen.
+Freigegeben am 28.11.2026: B-217 bis B-226 stehen in `docs/BACKLOG.md`. B-040 (Bonus-Wahl) für den Endlos-Modus durch B-224 ersetzt.

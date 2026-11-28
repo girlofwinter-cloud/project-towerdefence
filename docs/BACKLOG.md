@@ -167,7 +167,7 @@ Entscheidungen des Menschen (28.11.2026):
 - Eigener Modus: gerafft statt Wellen 1 bis 20 wiederholen, Wellen-Themen und Bonus-Wahl von Anfang an, Meilensteine, ein Leben je Boss-Sieg. Spieltempo 2x/3x gibt es schon (SPEED_STEPS).
 Begriff: "Stufe" = Wellennummer der bisherigen Kurve (`waveFor`/`hpScale`, Stufe > 20 aus B-217). Endlos-Welle n hat Stufe 2n für n <= 10, sonst n + 10.
 PR 1 (Branch agent/endlos-modus): B-217 → B-222 → B-223 → B-218 → B-219 → B-220.
-PR 2 (eigener Branch danach): B-224 → B-225 → B-221.
+PR 2 (eigener Branch danach): B-224 → B-225 → B-226 → B-221.
 
 ### B-217: Endlos-Modus: Stufen über 20
 - Status: fertig (f879d44, agent/endlos-modus)
@@ -226,6 +226,13 @@ PR 2 (eigener Branch danach): B-224 → B-225 → B-221.
 - Idee: Meilensteine bei Welle 25, 50 und 75 (Bronze, Silber, Gold, wie die Albtraum-Abzeichen B-183) je Karte in `progress.endless[mapId].badge`, kurzer Moment im Spiel und Anzeige in der Kartenwahl.
 - Akzeptanzkriterien:
   - Test: Abzeichen nur bei Erreichen, nie herabgestuft, bereinigt beim Laden.
+
+### B-226: Endlos-Modus: Zinsen auf gespartes Gold
+- Status: offen
+- Aufwand: S
+- Idee: Am Ende jeder Endlos-Welle ENDLESS.interest (z. B. 5 %) Zinsen auf nicht ausgegebenes Gold, gedeckelt (z. B. höchstens 50 je Welle). Passt zum Startgold-Gedanken "Gold bestmöglich einsetzen": jede Welle die Wahl zwischen jetzt bauen und sparen. Vom Menschen freigegeben 28.11.2026.
+- Akzeptanzkriterien:
+  - Test: Zinsen nur im Endlos-Modus, gedeckelt, nach Wellenende genau einmal; Balancing in B-221 mitmessen.
 
 ### B-221: Endlos-Modus: Balancing
 - Status: offen
