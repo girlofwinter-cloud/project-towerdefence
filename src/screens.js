@@ -46,6 +46,7 @@ export function mapCards(progress, { allOpen = false } = {}) {
 // B-235: Daten je Kartenkarte in der Endlos-Ansicht. runs = { [mapId]: Welle des gespeicherten Laufs } (hasRun, 0 = keiner).
 // open: Karte im Normalmodus gewonnen (allOpen: Testseite); resumeWave > 0: Knopf „Fortsetzen“.
 export const ENDLESS_LOCKED = 'Gewinne die Karte erst im Normalmodus';
+export const ENDLESS_LOCKED_SHORT = 'Normal-Sieg nötig'; // B-235: kurze Zeile der gesperrten Kachel
 export function endlessCards(progress, runs = {}, { allOpen = false } = {}) {
   return MAP_ORDER.map((id) => {
     const name = MAPS[id].name;
@@ -250,9 +251,10 @@ export function moveFocusRow(cards, currentId, dir, cols) {
   const t = cards[i + dir * cols];
   return i >= 0 && t?.open ? t.id : currentId;
 }
-// Kachel als HTML (rein, testbar). view 'normal' | 'nightmare'. Normal gesperrt: disabled (wie bisher, Tipp geht an die Hülle);
+// Kachel als HTML (rein, testbar). view 'normal' | 'nightmare' | 'endless' (B-235). Normal gesperrt: disabled (wie bisher, Tipp geht an die Hülle);
 // Albtraum gesperrt: aria-disabled (wählbar). Albtraum: statt Sternen drei Mini-Abzeichen 20.
 export function tileHtml(card, view, progress) {
+  if (view === 'endless') return endlessTileHtml(card);
   const nm = view === 'nightmare';
   const usable = nm ? card.nightmare : card.open;
   const label = nm ? `${card.name} im Albtraum${card.nightmare ? '' : `, gesperrt: ${NM_LOCKED}`}` : card.label;
@@ -273,6 +275,7 @@ export function detailHtml(card, view, progress) {
   const nm = view === 'nightmare';
   const thumb = `<canvas class="map-thumb" width="${SCREENS.thumb.width}" height="${SCREENS.thumb.height}"></canvas>`;
   const lockedBtn = (cls, what) => `<button type="button" class="${cls} locked" data-map="${card.id}" aria-disabled="true" aria-label="${card.name}${what}: gesperrt">${SMALL_LOCK}Gesperrt</button>`;
+  if (view === 'endless') return endlessDetailHtml(card, thumb, lockedBtn);
   if (!nm) {
     const nmLine = !card.open ? '' : card.nightmare
       ? `<span class="map-nm-open">${MOON_SVG(16)}Albtraum offen</span>`
@@ -301,19 +304,26 @@ export function detailHtml(card, view, progress) {
     + `<button type="button" class="map-nightmare" data-map="${card.id}" aria-label="${card.name} im Albtraum-Modus spielen">`
     + '<span class="nm-long">Albtraum spielen</span><span class="nm-short">Spielen</span></button>';
 }
-// B-235: Inhalt einer Kartenhülle in der Endlos-Ansicht (rein, testbar). card aus endlessCards.
-// Karte (Klick: Fortsetzen, wenn gespeichert, sonst neuer Lauf), darunter „Fortsetzen (Welle N)“ und „Neuer Lauf“; gesperrt mit Schloss und Hinweis.
-export function endlessSlotHtml(card) {
-  const thumb = `<canvas class="map-thumb" width="${SCREENS.thumb.width}" height="${SCREENS.thumb.height}"></canvas>`;
-  const open = `<button class="map-card plq" data-map="${card.id}" aria-label="${card.label}"${card.open ? '' : ' disabled'}>${thumb}${card.open ? '' : LOCK_SVG}<span class="map-name">${card.name}</span>`;
-  if (!card.open) return `${open}<span class="map-need"><span>${card.line}</span></span></button>`;
+// B-235: Kachel der Endlos-Ansicht (card aus endlessCards): Vorschau, Name, Rekord (kurz, „mit Wiederholung“ nur in der Tafel);
+// gesperrt aria-disabled (wählbar zur Info).
+function endlessTileHtml(card) {
+  return `<button class="map-card plq" data-map="${card.id}" aria-label="${card.label}" aria-pressed="false"${card.open ? '' : ' aria-disabled="true"'}>`
+    + `<span class="map-thumb-wrap"><canvas class="map-thumb" width="${SCREENS.thumb.width}" height="${SCREENS.thumb.height}"></canvas>${card.open ? '' : LOCK_SVG}</span>`
+    + `<span class="map-name">${card.name}</span><span class="map-best">${!card.open ? ENDLESS_LOCKED_SHORT : card.bestWave > 0 ? `Rekord: Welle ${card.bestWave}` : card.line}</span></button>`;
+}
+// B-235: Detailtafel der Endlos-Ansicht: Vorschau, Name, Rekord (ggf. „mit Wiederholung“); offen mit gespeichertem Lauf
+// „Fortsetzen (Welle N)“ und „Neuer Lauf“, sonst nur „Neuer Lauf“; gesperrt „Gewinne die Karte erst im Normalmodus“ und „Gesperrt“.
+function endlessDetailHtml(card, thumb, lockedBtn) {
+  const head = `<span class="map-thumb-wrap">${thumb}${card.open ? '' : LOCK_SVG}</span>`
+    + `<span class="md-info"><span class="map-name">${card.name}</span><span class="map-best">${card.line}</span></span>`;
+  if (!card.open) return head + lockedBtn('map-play', ' endlos');
   const resume = card.resumeWave > 0
-    ? `<button type="button" class="wbtn wbtn-gold map-run resume" data-map="${card.id}" data-run="resume" aria-label="${card.name}: Lauf fortsetzen ab Welle ${card.resumeWave}">`
+    ? `<button type="button" class="map-play map-run resume" data-map="${card.id}" data-run="resume" aria-label="${card.name}: Lauf fortsetzen ab Welle ${card.resumeWave}">`
       + `<span class="nm-long">Fortsetzen (Welle ${card.resumeWave})</span><span class="nm-short">Weiter (${card.resumeWave})</span></button>`
     : '';
-  return `${open}<span class="map-best">${card.line}</span></button>${resume}`
-    + `<button type="button" class="wbtn map-run new${resume ? ' pair' : ''}" data-map="${card.id}" data-run="new" aria-label="${card.name}: neuen Endlos-Lauf starten">`
+  const fresh = `<button type="button" class="map-play map-run new${resume ? ' second' : ''}" data-map="${card.id}" data-run="new" aria-label="${card.name}: neuen Endlos-Lauf starten">`
     + '<span class="nm-long">Neuer Lauf</span><span class="nm-short">Neu</span></button>';
+  return `${head}<span class="map-runs">${resume}${fresh}</span>`;
 }
 // Kachel und Tafel einer Karte zusammen (Übersicht und Prüfung)
 export const mapSlotHtml = (card, view, progress) => tileHtml(card, view, progress) + detailHtml(card, view, progress);
@@ -345,6 +355,7 @@ export function mountStartScreen(root, opts) {
   let ecards = []; // B-235: Karten der Endlos-Ansicht
   let view = 'normal'; // B-184: Ansicht Normal oder Albtraum (B-235: oder Endlos)
   const selectable = () => (view === 'nightmare' ? cards.map((c) => ({ ...c, open: c.nightmare })) : view === 'endless' ? ecards : cards);
+  const viewCards = () => (view === 'endless' ? ecards : cards); // B-235: Kacheln und Tafel der Ansicht
 
   const sym = root.querySelector('.start-sym');
   const title = root.querySelector('.start-title');
@@ -376,25 +387,8 @@ export function mountStartScreen(root, opts) {
       counter.innerHTML = `${nm ? badgeSvg(38, 3) : en ? INF_SVG(36) : starSvg(true, 36)}<span aria-hidden="true"><span class="bc-word">${word} </span><span class="bc-num">${num}</span></span>`;
     }
     hint?.classList.remove('show-badges');
-    if (en) { // B-235: Endlos-Ansicht
-      list.replaceChildren(...ecards.map((card) => {
-        const slot = document.createElement('div');
-        slot.className = 'map-slot';
-        slot.setAttribute('role', 'listitem');
-        slot.innerHTML = endlessSlotHtml(card);
-        const btn = slot.querySelector('.map-card');
-        btn.classList.toggle('current', card.id === selected);
-        paintThumb(btn.querySelector('canvas'), card.id);
-        btn.addEventListener('click', () => pick(card.id, 'endless'));
-        for (const b of slot.querySelectorAll('.map-run')) b.addEventListener('click', () => pick(card.id, 'endless', { resume: b.dataset.run === 'resume' }));
-        return slot;
-      }));
-      if (learn) learn.hidden = true;
-      if (teaser) teaser.hidden = true;
-      return;
-    }
     table?.style.setProperty('--cols', String(tableCols(cards.length)));
-    list.replaceChildren(...cards.map((card) => {
+    list.replaceChildren(...viewCards().map((card) => {
       const slot = document.createElement('div');
       slot.className = 'map-slot';
       slot.setAttribute('role', 'listitem');
@@ -409,7 +403,7 @@ export function mountStartScreen(root, opts) {
     const nmOpen = cards.filter((c) => c.nightmare).length;
     if (learn) { learn.hidden = !nm; if (nm && !learn.firstChild) learn.innerHTML = learnHtml(); }
     if (teaser) {
-      teaser.hidden = nm || nmOpen === 0;
+      teaser.hidden = nm || en || nmOpen === 0; // B-235: nicht in der Endlos-Ansicht
       if (!teaser.hidden) {
         teaser.innerHTML = teaserHtml(nmOpen);
         teaser.querySelector('.nt-switch').addEventListener('click', () => setView('nightmare'));
@@ -418,7 +412,7 @@ export function mountStartScreen(root, opts) {
   }
   // B-211: Karte wählen: Kachel markieren (.current, aria-pressed) und die Tafel mit ihr füllen
   function select(id) {
-    const card = cards.find((c) => c.id === id);
+    const card = viewCards().find((c) => c.id === id);
     if (!card) return;
     const same = selected === id && detail?.dataset.map === id && detail.dataset.view === view;
     selected = id;
@@ -432,9 +426,11 @@ export function mountStartScreen(root, opts) {
     detail.dataset.view = view;
     detail.innerHTML = detailHtml(card, view, progress);
     paintThumb(detail.querySelector('canvas'), card.id, { night: nm });
-    detail.querySelector('.map-play:not(.locked)')?.addEventListener('click', () => pick(card.id, 'normal'));
+    detail.querySelector('.map-play:not(.locked):not(.map-run)')?.addEventListener('click', () => pick(card.id, 'normal'));
     detail.querySelector('.map-nightmare:not(.locked)')?.addEventListener('click', () => pick(card.id, 'nightmare'));
     detail.querySelector('.map-badges')?.addEventListener('click', () => showBadgeHint(progress, card));
+    // B-235: Endlos-Knöpfe „Fortsetzen“ und „Neuer Lauf“
+    for (const b of detail.querySelectorAll('.map-run')) b.addEventListener('click', () => pick(card.id, 'endless', { resume: b.dataset.run === 'resume' }));
   }
   function tap(card) {
     const action = tileTap(card, view, selected);

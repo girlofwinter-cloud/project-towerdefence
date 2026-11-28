@@ -327,7 +327,7 @@ test('B-192 nightmareLoseView: Titel mit Welle, Werte, Tipp aus NM_TIPS, Slots; 
 });
 
 // ---------- B-235: Endlos-Ansicht der Kartenauswahl ----------
-import { endlessCards, endlessSlotHtml, endlessCounterText, endlessResultLines, ENDLESS_LOCKED } from '../src/screens.js';
+import { endlessCards, endlessCounterText, endlessResultLines, ENDLESS_LOCKED, tileHtml as endlessTile, detailHtml as endlessDetail, tileTap as endlessTap } from '../src/screens.js';
 
 test('B-235 endlessCards: gesperrt ohne Sieg, offen nach Sieg, Rekord mit Wiederholung, Fortsetzen nur mit Lauf', () => {
   const [A, B, C] = MAP_ORDER;
@@ -350,23 +350,45 @@ test('B-235 endlessCards: gesperrt ohne Sieg, offen nach Sieg, Rekord mit Wieder
   assert.equal(endlessCards(p, { [A]: 'x' })[0].resumeWave, 0);
 });
 
-test('B-235 endlessSlotHtml: Fortsetzen neben Neuer Lauf, gesperrt ohne Knöpfe', () => {
+test('B-235 Kartentisch Endlos: Kachel mit Rekord, Tafel mit Fortsetzen und Neuer Lauf, gesperrt mit Hinweis', () => {
   const p = emptyProgress();
   p.maps[MAP_ORDER[0]] = { bestWave: MAX_WAVES, stars: 3 };
-  p.endless = { [MAP_ORDER[0]]: { bestWave: 9 } };
+  p.endless = { [MAP_ORDER[0]]: { bestWave: 9, retried: true } };
   const [withRun, locked] = endlessCards(p, { [MAP_ORDER[0]]: 4 });
-  const html = endlessSlotHtml(withRun);
-  assert.match(html, /Fortsetzen \(Welle 4\)/);
-  assert.match(html, /data-run="resume"/);
-  assert.match(html, /Neuer Lauf/);
-  assert.match(html, /Rekord: Welle 9/);
-  const fresh = endlessSlotHtml(endlessCards(p, {})[0]);
+  // Kachel: Rekord, kein Knopf; gesperrt aria-disabled (wählbar zur Info) mit Hinweis
+  const t = endlessTile(withRun, 'endless', p);
+  assert.match(t, /^<button class="map-card plq" data-map="[^"]+"[^>]*aria-pressed="false">/);
+  assert.match(t, /class="map-best">Rekord: Welle 9</, 'Kachel kurz, Zusatz nur in der Tafel');
+  assert.doesNotMatch(t, /map-run|map-play|map-stars/);
+  const tl = endlessTile(locked, 'endless', p);
+  assert.match(tl, /aria-disabled="true"/);
+  assert.doesNotMatch(tl, / disabled[ >]/);
+  assert.match(tl, /class="map-best">Normal-Sieg nötig</);
+  assert.match(tl, /aria-label="[^"]*Gewinne die Karte erst im Normalmodus"/);
+  // Tafel mit gespeichertem Lauf: „Fortsetzen (Welle 4)“ vor „Neuer Lauf“
+  const d = endlessDetail(withRun, 'endless', p);
+  assert.match(d, /Rekord: Welle 9 \(mit Wiederholung\)/);
+  assert.match(d, /data-run="resume"[^>]*>.*Fortsetzen \(Welle 4\).*data-run="new"[^>]*>.*Neuer Lauf/);
+  // ohne Lauf nur „Neuer Lauf“
+  const fresh = endlessDetail(endlessCards(p, {})[0], 'endless', p);
   assert.doesNotMatch(fresh, /data-run="resume"/);
   assert.match(fresh, /data-run="new"/);
-  const lockedHtml = endlessSlotHtml(locked);
-  assert.match(lockedHtml, / disabled>/);
-  assert.match(lockedHtml, /Gewinne die Karte erst im Normalmodus/);
-  assert.doesNotMatch(lockedHtml, /map-run/);
+  // gesperrt: Hinweis und Knopf „Gesperrt“, keine Lauf-Knöpfe
+  const dl = endlessDetail(locked, 'endless', p);
+  assert.match(dl, /Gewinne die Karte erst im Normalmodus/);
+  assert.match(dl, /class="map-play locked"[^>]*aria-disabled="true"[^>]*>.*Gesperrt<\/button>$/);
+  assert.doesNotMatch(dl, /map-run/);
+  // Tipp: gesperrte Karte nur wählen, gewählte offene starten
+  assert.equal(endlessTap(locked, 'endless', withRun.id), 'select');
+  assert.equal(endlessTap(locked, 'endless', locked.id), 'none');
+  assert.equal(endlessTap(withRun, 'endless', withRun.id), 'start');
+});
+
+test('B-235 Endlos-Ansicht hat alle sechs Karten inklusive Nachtfriedhof', () => {
+  const cards = endlessCards(emptyProgress(), {}, { allOpen: true });
+  assert.equal(cards.length, 6);
+  assert.ok(cards.some((c) => c.id === 'graveyard' && c.name === MAPS.graveyard.name));
+  for (const c of cards) assert.match(endlessDetail(c, 'endless', emptyProgress()), new RegExp(`class="map-name">${c.name}<`));
 });
 
 test('B-235 Kopf, Zähler und Endzeilen der Endlos-Ansicht', () => {

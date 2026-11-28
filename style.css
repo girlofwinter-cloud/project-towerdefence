@@ -502,13 +502,12 @@ body.on-start .help-pop { top: auto; bottom: 58px; }
 .start-mode { width: 491px; }
 .start-mode button[aria-checked="true"][data-mode="endless"] { background: linear-gradient(var(--gold-btn-a), var(--gold-btn-b)); color: var(--ink); }
 .start-mode .inf { flex: none; }
-/* B-235: Endlos-Ansicht der Kartenauswahl: Karte 420 hoch wie im Albtraum, Knöpfe „Fortsetzen“ und „Neuer Lauf“ von unten gemessen */
-#start-screen.endless .map-card { height: 420px; }
-.map-run { position: absolute; left: 10px; right: 10px; bottom: 30px; height: 44px; min-height: 44px; padding: 0 8px; font-size: 18px; border-radius: 22px; transition: transform .12s ease-out; }
-.map-run.pair { bottom: 30px; } .map-run.resume { bottom: 84px; }
-.map-run .nm-short { display: none; }
-.map-slot:has(.map-card.current) .map-run, .map-slot:has(.map-card:focus-visible) .map-run { transform: translateY(-8px); }
-.map-run:focus-visible { box-shadow: 0 0 0 4px var(--hl); outline: none; }
+/* B-235: Endlos-Ansicht auf dem Kartentisch: Tafel unten „Fortsetzen“ (Gold) über „Neuer Lauf“ (Holz, wie .wbtn), Lücke space-buttons 8;
+   gesperrte Kachel aria-disabled (wählbar zur Info), Vorschau grau wie im Normalmodus */
+.map-runs { flex: none; margin-top: auto; display: flex; flex-direction: column; gap: 8px; }
+.map-run.second { background: linear-gradient(var(--wood-btn), var(--wood-b)); color: var(--cream); text-shadow: 0 2px 0 var(--ink); }
+.map-run { white-space: nowrap; } .map-run .nm-short { display: none; }
+#start-screen.endless .map-card[aria-disabled="true"] .map-thumb, #start-screen.endless .map-detail:has(.locked) .map-thumb { filter: grayscale(1) brightness(.45); }
 .badge-count { display: inline-flex; align-items: center; gap: 8px; width: 220px; height: 48px; box-sizing: border-box; padding: 0 14px 0 6px; border-radius: 24px;
   background: var(--ink); color: var(--cream); font: 24px/1 var(--display); white-space: nowrap; flex: none; }
 .badge-count > svg { display: block; flex: none; }
@@ -690,7 +689,6 @@ body.on-start .help-pop { top: auto; bottom: 58px; }
 @media (max-width: 1100px) {
   /* B-235: schmal zeigt „Endlos“ nur das Zeichen (50 breit), Normal und Albtraum unverändert */
   .start-mode { width: 382px; } .start-mode [data-mode="endless"] { flex: none; min-width: 0; width: 50px; } .start-mode .mode-text { display: none; }
-  .map-run .nm-long { display: none; } .map-run .nm-short { display: inline; }
 }
 @media (max-width: 1100px) { .map-table { --detail-w: 360px; --detail-h: 384px; } .map-detail .map-thumb-wrap .map-thumb { height: 160px; } .start-foot { right: 300px; } }
 /* B-211 Hochkant (Notfall, sonst Drehhinweis): Raster 3 Spalten volle Breite, Tafel darunter, Scrollen erlaubt */
@@ -951,11 +949,10 @@ body.fs-gate #rotate-hint { position: fixed; inset: 0; z-index: 60; display: fle
   .map-detail > :is(.map-play, .map-nightmare) { grid-area: 3 / 1 / 4 / -1; height: 48px; font-size: 20px; border-radius: 24px; }
   .map-cond, .nm-learn, .nm-teaser, .start-keys { display: none !important; }
   .map-nightmare .nm-long { display: none; } .map-nightmare .nm-short { display: inline; }
-  /* B-235: Endlos-Karte so hoch wie die anderen, „Neu“ unten, mit gespeichertem Lauf „Weiter“ darüber */
-  #start-screen.endless .map-card { height: min(240px, calc(100vh - 136px)); }
-  .map-run, .map-run.pair { left: 6px; right: 6px; bottom: 6px; font-size: 16px; padding: 0 4px; }
-  .map-run.resume { bottom: 54px; } /* „Weiter“ über „Neu“; die Rekordzeile weicht (Rekord steht im HUD und im Kartennamen fürs Vorlesen) */
-  .map-slot:has(.map-run.resume) .map-best { display: none; }
+  /* B-235: Endlos-Knöpfe nebeneinander in der Knopfzeile der Tafel (48 hoch), mit gespeichertem Lauf kurz „Weiter (N)“ und „Neu“ */
+  .map-detail > .map-runs { grid-area: 3 / 1 / 4 / -1; flex-direction: row; }
+  .map-runs .map-run { flex: 1 1 0; min-width: 0; height: 48px; font-size: 20px; border-radius: 24px; }
+  .map-runs:has(.resume) .nm-long { display: none; } .map-runs:has(.resume) .nm-short { display: inline; } .map-runs:has(.resume) .map-run { padding: 0 4px; font-size: 16px; }
   @container (max-width: 299px) { .map-detail > .md-info { grid-column: 1 / -1; } }
   .start-head .start-back { left: max(12px, var(--safe-l)); bottom: 70px; width: 170px; font-size: 18px; }
   .start-head .cos-open { left: max(12px, var(--safe-l)); bottom: 14px; width: 170px; height: 48px; font-size: 18px; border-radius: 24px; }
