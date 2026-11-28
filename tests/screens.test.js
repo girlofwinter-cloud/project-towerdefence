@@ -126,15 +126,15 @@ test('mapSelectValue/parseMapSelectValue: Karte und Modus hin und zurück', () =
 
 
 // ---------- B-184: Abzeichen in Kartenauswahl und Siegbildschirm ----------
-test('B-184: Zähler zählt Abzeichen über alle Karten (0..15), Slot-Labels je Stufe', async () => {
+test('B-184: Zähler zählt Abzeichen über alle Karten (0..18), Slot-Labels je Stufe', async () => {
   const { badgeCounterText, badgeSlots } = await import('../src/screens.js');
   const { BADGE_MAX } = await import('../src/progress.js');
-  assert.equal(BADGE_MAX, 15);
-  assert.equal(badgeCounterText(emptyProgress()), 'Abzeichen 0 / 15');
+  assert.equal(BADGE_MAX, 18);
+  assert.equal(badgeCounterText(emptyProgress()), 'Abzeichen 0 / 18');
   const p = { maps: {}, nightmare: { [M0]: { bestWave: 20, badge: 3 }, [M1]: { bestWave: 20, badge: 1 } } };
-  assert.equal(badgeCounterText(p), 'Abzeichen 4 / 15');
+  assert.equal(badgeCounterText(p), 'Abzeichen 4 / 18');
   const all = { maps: {}, nightmare: Object.fromEntries(MAP_ORDER.map((id) => [id, { bestWave: 20, badge: 3 }])) };
-  assert.equal(badgeCounterText(all), 'Abzeichen 15 / 15');
+  assert.equal(badgeCounterText(all), 'Abzeichen 18 / 18');
   const slots = badgeSlots(p, M1);
   assert.deepEqual(slots.map((x) => [x.tier, x.reached]), [[1, true], [2, false], [3, false]]);
   assert.equal(slots[0].label, `Bronze: Welle ${MAX_WAVES} im Albtraum`);
@@ -187,15 +187,15 @@ test('B-185 cosmeticsView: je Karte ein Nacht-Look, frisch frei = an, gesperrt m
   const r0 = v.night.find((r) => r.mapId === M0);
   assert.deepEqual([r0.unlocked, r0.on, r0.reason], [false, false, COS_LOCKED_NIGHT]);
   assert.match(r0.label, /, gesperrt$/);
-  assert.deepEqual([v.gold.unlocked, v.gold.on, v.gold.reason, v.gold.progressText], [false, false, COS_LOCKED_GOLD, 'Gold auf 1 / 5 Karten']);
+  assert.deepEqual([v.gold.unlocked, v.gold.on, v.gold.reason, v.gold.progressText], [false, false, COS_LOCKED_GOLD, 'Gold auf 1 / 6 Karten']);
 });
 
-test('B-185 cosmeticsHtml: gesperrter Schalter disabled mit „gesperrt“ im Label, Fortschritt nur bis 5 / 5', () => {
+test('B-185 cosmeticsHtml: gesperrter Schalter disabled mit „gesperrt“ im Label, Fortschritt nur bis 6 / 6', () => {
   const html = cosmeticsHtml(cosmeticsView(goldOn([M1])));
   assert.equal((html.match(/role="switch"/g) || []).length, MAP_ORDER.length + 1);
   assert.match(html, new RegExp(`data-key="night:${M0}" aria-checked="false" aria-label="Nacht-Look ${MAPS[M0].name}, gesperrt" disabled`));
   assert.match(html, new RegExp(`data-key="night:${M1}" aria-checked="true" aria-label="Nacht-Look ${MAPS[M1].name}, an">`));
-  assert.match(html, /Gold auf 1 \/ 5 Karten/);
+  assert.match(html, /Gold auf 1 \/ 6 Karten/);
   assert.match(html, /aria-valuenow="1"/);
   const all = cosmeticsHtml(cosmeticsView(goldOn(MAP_ORDER)));
   assert.doesNotMatch(all, /disabled|cos-prog|gesperrt/);
@@ -285,7 +285,7 @@ test('B-191 cosmeticsHtml: Unterzeile mit Stilname (frei) bzw. eigener Stufe (ge
   assert.equal(v0.nightLabel, `Nacht-Look · ${NM_STYLE_NAME[M0]}`);
   const vg = cosPreviewView(view, 'gold');
   assert.deepEqual([vg.kind, vg.state], ['gold', 'Gesperrt']);
-  assert.match(vg.unlockText, /Gold auf 1 \/ 5 Karten/);
+  assert.match(vg.unlockText, /Gold auf 1 \/ 6 Karten/);
   assert.equal(cosPreviewView(view, 'quatsch').key, `night:${M0}`, 'unbekannt: erste Zeile');
 });
 
@@ -324,4 +324,71 @@ test('B-192 nightmareLoseView: Titel mit Welle, Werte, Tipp aus NM_TIPS, Slots; 
   const ring = loseRingSvg(160);
   assert.match(ring, /width="160"/);
   assert.match(ring, /class="nm-pulse"/);
+});
+
+// ---------- B-211: Kartentisch (Kachel, Detailtafel, Auswahl) ----------
+import { tileHtml, detailHtml, tileTap, moveFocusRow, tableCols } from '../src/screens.js';
+test('B-211 tableCols: zwei Reihen, mindestens 3 Spalten', () => {
+  assert.deepEqual([4, 5, 6, 7, 8].map(tableCols), [3, 3, 3, 4, 4]);
+});
+test('B-211 tileTap: Klick auf eine andere Kachel wählt nur (auch gesperrt), auf die gewählte startet nur, wenn spielbar', () => {
+  const cards = mapCards(threeStars());
+  const [a, b] = cards;
+  const last = cards[cards.length - 1]; // 2 Sterne: Normal offen, Albtraum gesperrt
+  assert.equal(tileTap(b, 'normal', a.id), 'select');
+  assert.equal(tileTap(a, 'normal', a.id), 'start');
+  assert.equal(tileTap(last, 'nightmare', a.id), 'select');
+  assert.equal(tileTap(last, 'nightmare', last.id), 'none', 'Albtraum gesperrt: nicht startbar');
+  assert.equal(tileTap(last, 'normal', last.id), 'start');
+  const fresh = mapCards(emptyProgress());
+  assert.equal(tileTap(fresh[1], 'normal', fresh[0].id), 'select', 'gesperrte Karte wählbar zur Info');
+  assert.equal(tileTap(fresh[1], 'normal', fresh[1].id), 'none');
+});
+test('B-211 moveFocusRow: springt um cols, nur auf offene Karten, am Rand bleibt die Wahl', () => {
+  const open = mapCards(emptyProgress(), { allOpen: true });
+  assert.equal(moveFocusRow(open, open[0].id, 1, 3), open[3].id);
+  assert.equal(moveFocusRow(open, open[3].id, -1, 3), open[0].id);
+  assert.equal(moveFocusRow(open, open[0].id, -1, 3), open[0].id);
+  assert.equal(moveFocusRow(open, open[3].id, 1, 3), open[3].id);
+  const fresh = mapCards(emptyProgress());
+  assert.equal(moveFocusRow(fresh, fresh[0].id, 1, 3), fresh[0].id, 'gesperrte Zielkarte');
+});
+test('B-211 tileHtml/detailHtml: Kachel mit Bestwert und Sternen bzw. Mini-Abzeichen, Tafel Normal/Albtraum/gesperrt', () => {
+  const p = threeStars();
+  const cards = mapCards(p);
+  const last = cards[cards.length - 1];
+  // Kachel Normal: Sterne auf der Vorschau, Bestwert, kein Knopf in der Kachel
+  const t = tileHtml(cards[0], 'normal', p);
+  assert.match(t, /^<button class="map-card plq" data-map="[^"]+"[^>]*aria-pressed="false">/);
+  assert.match(t, /class="map-best">Beste Welle 20 \/ 20</);
+  assert.doesNotMatch(t, /map-play|map-nightmare|map-badges/);
+  // Kachel Albtraum: drei Mini-Abzeichen 20, gesperrt aria-disabled (wählbar) statt disabled
+  const tn = tileHtml(cards[0], 'nightmare', p);
+  assert.equal((tn.match(/class="badge /g) ?? []).length, 3);
+  assert.match(tn, /width="20"/);
+  const tl = tileHtml(last, 'nightmare', p);
+  assert.match(tl, /aria-disabled="true"/);
+  assert.doesNotMatch(tl, / disabled[ >]/);
+  assert.match(tl, new RegExp(`class="map-best">${NM_NEED}<`));
+  assert.match(tileHtml(mapCards(emptyProgress())[1], 'normal', emptyProgress()), / disabled>/, 'Normal gesperrt bleibt disabled');
+  // Tafel Normal: Name, Sterne, Bestwert, Albtraum-Zeile und Knopf „Spielen“ am Ende
+  const d = detailHtml(cards[0], 'normal', p);
+  assert.match(d, new RegExp(`class="map-name">${cards[0].name}<`));
+  assert.match(d, /Albtraum offen/);
+  assert.match(d, new RegExp(`<button type="button" class="map-play" data-map="${cards[0].id}"[^>]*>Spielen</button>$`));
+  // Tafel Normal gesperrt: „Gewinne erst …“ und Knopf „Gesperrt“ (aria-disabled)
+  const fresh = mapCards(emptyProgress());
+  const dl = detailHtml(fresh[1], 'normal', emptyProgress());
+  assert.match(dl, /class="map-best">Gewinne erst /);
+  assert.match(dl, /class="map-play locked"[^>]*aria-disabled="true"[^>]*>.*Gesperrt<\/button>$/);
+  // Tafel Albtraum: Slots, Bedingung, Knopf „Albtraum spielen“; gesperrt: „3 Sterne nötig“ und „Gesperrt“
+  const dn = detailHtml(cards[0], 'nightmare', p);
+  assert.match(dn, /class="map-style"/);
+  assert.match(dn, new RegExp(`class="map-badges" data-map="${cards[0].id}"`));
+  assert.match(dn, /class="map-cond"/);
+  assert.match(dn, /Albtraum spielen/);
+  const dnl = detailHtml(last, 'nightmare', p);
+  assert.match(dnl, new RegExp(NM_NEED));
+  assert.match(dnl, /class="map-nightmare locked"[^>]*aria-disabled="true"/);
+  assert.doesNotMatch(dnl, /map-badges|map-cond/);
 });
