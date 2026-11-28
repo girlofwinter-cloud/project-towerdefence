@@ -402,6 +402,7 @@ CSS-px bei 1280x800. Feldmaße in Spiel-px stehen in size.
 | `space-plaque-x` | `18px` | Innenrand rechts der Holzleiste; Abstand der Fähigkeitsknöpfe. |
 | `space-wave-x` | `22px` | Innenrand links/rechts im Wellenknopf; Abstand Turmknöpfe. |
 | `space-section` | `24px` | Abstand zwischen Zellen und Abschnitten der Styleguide-Seite (B-164). |
+| `space-tile` | `16px` | Lücke im Kachelraster der Kartenauswahl (.map-cards), Desktop; Handy quer 8. |
 | `band-min` | `58px` | Mindesthöhe der Bänder über und unter dem Feld (HUD, Wellenknopf). |
 | `side-min` | `100px` | Mindestbreite der Seitenzonen (Fähigkeiten links, Türme rechts). |
 
@@ -484,8 +485,10 @@ Knopf- und Feldgrößen. Tippziel nie unter 44 px.
 | `size-ring-btn` | `60px` | Knopf im Ringmenü (Turm im Bau-Ring, Aktion im Turm-Ring); Handy 48 (size-round). |
 | `size-ring-close` | `44px` | Schließen-Knopf im Turm-Ring (ink, ×). |
 | `ring-radius` | `68px` | Mindestradius des Ringmenüs (RING_MENU.minRadius; sonst 1,55 Kacheln, kompakt 62). |
-| `size-map-card` | `196px` | Kartenkarte Breite (Höhe 290); unter 1100 px 172, Handy 168 × 250. |
-| `size-map-thumb` | `172px` | Vorschaubild der Kartenkarte Breite (Höhe 120, Seitenverhältnis 900:660 gestaucht). |
+| `size-map-card` | `196px` | Kartenkachel Breite = Höhe (wie size-map-tile, Kartentisch B-211); 4 Spalten 182, unter 1100 px 196/144, Handy quer Höhe min(121, (100vh - 148) / 2), Breite + 20. |
+| `size-map-thumb` | `184px` | Vorschaubild der Kartenkachel Breite (Höhe 128, Seitenverhältnis 344:240, cover); Handy quer 133 x 93. |
+| `size-map-tile` | `196px` | Kartenkachel Desktop (Breite = Höhe) im Kartentisch, ersetzt im Start die Rolle von 224 x 420 (B-191). |
+| `size-map-detail` | `400px` | Detailtafel der Kartenauswahl (.map-detail) Desktop 400 x 408; unter 1100 px 360 x 384; Handy quer Restbreite, mind. 210. |
 | `size-end-card` | `520px` | Spielende-Plakette Breite (höchstens 100vw − 56). |
 | `size-tile` | `40px` | Kachel in Spiel-px (TILE). Feld 20 x 14 Kacheln = 800 x 560. |
 | `size-tile-design` | `57px` | Kachel im Entwurf (FIGURE_STYLE.unit). Formen skalieren mit TILE/57. |

@@ -127,14 +127,6 @@ Zwei developer parallel (je eigene Sitzung, eigener Unter-Branch von `agent/stuf
   - Test: gelähmter Turm schießt nicht.
   - Sichtbarer Ring und Lähm-Zeichen am Turm, nicht nur über Farbe.
 
-### B-215: Gegner-Rotation Nachtfriedhof
-- Status: offen
-- Aufwand: S
-- Idee: Auf `graveyard` fallen Glutling (`ember`) und Fledermaus (`bat`) weg: Feuer passt nicht ins Moor, Flieger würden die Nebenwege entwerten. Skelett und Nekromantin bleiben.
-- Akzeptanzkriterien:
-  - `MAPS.graveyard` mit Liste ausgeschlossener Typen; Test: weder `ember` noch `bat` erscheinen.
-  - Balancing: Welle 20 ohne Lebensverlust machbar.
-
 ### B-217: Nachtfriedhof Balancing (ganz am Ende, nach B-213 bis B-215)
 - Status: offen
 - Aufwand: M

@@ -667,7 +667,8 @@ function summonStep(state) {
     }
     // Albtraum (NIGHTMARE.bossBuff): zusätzlich Fledermäuse, etwas weiter hinten als die Skelette
     const buff = state.modifiers?.bossBuff;
-    const bats = s.type === 'necro' && buff ? (s.phase === 2 ? buff.necroBatsP2 : buff.necroBats) || 0 : 0;
+    const noBats = MAPS[state.mapId]?.excludeEnemies?.includes('bat'); // B-215
+    const bats = s.type === 'necro' && buff && !noBats ? (s.phase === 2 ? buff.necroBatsP2 : buff.necroBats) || 0 : 0;
     for (let k = 0; k < bats; k++) {
       const m = spawnEnemy(state, 'bat', s.wave ?? state.wave, s.lane);
       m.summoned = true;
