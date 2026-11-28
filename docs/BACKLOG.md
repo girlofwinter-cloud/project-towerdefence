@@ -137,7 +137,7 @@ Entscheidungen des Menschen (28.11.2026):
 - Eigener Modus: gerafft statt Wellen 1 bis 20 wiederholen, Wellen-Themen und Bonus-Wahl von Anfang an, Meilensteine, ein Leben je Boss-Sieg. Spieltempo 2x/3x gibt es schon (SPEED_STEPS).
 Begriff: "Stufe" = Wellennummer der bisherigen Kurve (`waveFor`/`hpScale`, Stufe > 20 aus B-230). Endlos-Welle n hat Stufe 2n für n <= 10, sonst n + 10.
 PR 1 (Branch agent/endlos-modus): B-230 bis B-235 fertig, archiviert in docs/archiv/BACKLOG-fertig.md.
-PR 2 (eigener Branch danach): B-236 → B-237 → B-238 → B-239.
+PR 2 (Branch agent/endlos-modus-2, nicht selbst mergen, Mensch testet auf dem Testserver): B-236 → B-238 → B-237 → B-245 bis B-248 (Design-Kleinkram) → B-239.
 
 ### B-236: Endlos-Modus: Bonus-Wahl alle 5 Wellen
 - Status: offen
@@ -160,6 +160,35 @@ PR 2 (eigener Branch danach): B-236 → B-237 → B-238 → B-239.
 - Idee: Am Ende jeder Endlos-Welle ENDLESS.interest (z. B. 5 %) Zinsen auf nicht ausgegebenes Gold, gedeckelt (z. B. höchstens 50 je Welle). Passt zum Startgold-Gedanken "Gold bestmöglich einsetzen": jede Welle die Wahl zwischen jetzt bauen und sparen. Vom Menschen freigegeben 28.11.2026.
 - Akzeptanzkriterien:
   - Test: Zinsen nur im Endlos-Modus, gedeckelt, nach Wellenende genau einmal; Balancing in B-239 mitmessen.
+
+### B-245: Endlos-Kopfzähler auf dem Handy ohne Überlauf
+- Status: offen
+- Aufwand: S (style.css, Block für Handy quer)
+- Idee: Auf dem Handy `.bc-word` ausblenden (aria-label bleibt); `.badge-count` mit `width: auto; min-width: 120px`, Symbol 32 px, Schrift `num-small`. Frei werdende Breite an `.start-title` (ergänzt B-242).
+- Akzeptanzkriterien:
+  - Auf 667x375 und 844x390 mit "Rekord 132 · Abzeichen 18" liegt jedes Kind von `.badge-count` mindestens 4 px innerhalb der Pille.
+  - Auf 667 ist `.start-title` mindestens 150 px breit oder zeigt einen Kurztitel ohne Ellipse; e2e endlos.test.mjs erweitert.
+
+### B-246: Bonus-Wahl: Handy-Schriften auf Tokens, "20 %" ohne Umbruch
+- Status: offen
+- Aufwand: S (style.css, Texte in config.js bonusPool)
+- Idee: Handy: `.bc-name` auf `label` 15/20, `.bc-text` auf `body-small` 14/1.3, `.bc-stack` auf `ring-text` 13/1.3. Geschütztes Leerzeichen vor "%" in den Bonus-Texten.
+- Akzeptanzkriterien:
+  - Auf 667x375 alle Schriften in #bonus-pick mit Token-Werten (13, 14, 15); keine Zeile beginnt mit "%"; `.bonus-panel` höchstens 180 px hoch, ohne Scrollen.
+
+### B-247: Endlos-Wellenende: Meilenstein und Zinsen zusammen sichtbar
+- Status: offen
+- Aufwand: S (main.js trackEndlessRun, style.css)
+- Idee: Meilensteine (25/50/75) fallen immer auf eine Bonus-Wahl-Welle: die Plakette (#bonus-pick, z-index 19) verdeckt die Meldung (#message, z-index 14), und der zweite flash überschreibt die Zinsen. Eine gemeinsame Meldung "Bronze-Abzeichen! · Zinsen +12" (ttl 3), bei offener Bonus-Wahl über der Plakette (z-index > 19 oder Kopfzeile in `.bonus-panel`).
+- Akzeptanzkriterien:
+  - e2e: Welle 25 endet mit Zinsen > 0; #message enthält "Meilenstein" und "Zinsen"; elementFromPoint in der Mitte von #message ist #message, auch bei sichtbarem #bonus-pick.
+
+### B-248: Endlos-HUD: Wellenzahl und Rekord bleiben in der Plakette
+- Status: offen
+- Aufwand: S (style.css, ggf. hud.js-Text)
+- Idee: Handy: Rekord kleiner (`badge` 14/17) unter die Wellenzahl statt rechts anhängen ("115 Rekord 128" läuft aus der Plakette).
+- Akzeptanzkriterien:
+  - Auf 667x375 und 844x390 bei Welle 115 und Rekord 128 liegt #wave vollständig in der HUD-Plakette (Bounding-Box-Test).
 
 ### B-239: Endlos-Modus: Balancing
 - Status: offen
