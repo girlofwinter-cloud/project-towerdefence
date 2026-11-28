@@ -225,6 +225,10 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 
 - 2026-11-28 designer: Kartentisch (Startbildschirm, PR #152) auf Desktop 1280/1366 und Handy 844/667 geprüft, 24 Screenshots, kein Muss. Vorschläge B-240 bis B-244 in IDEEN.md. Fläche in Claude Design zur Entscheidung: https://claude.ai/artifact/UVZiBkQK3u7KWvzs9zRoc7 (der Mensch hätte den Kartentisch vor dem Bauen dort sehen wollen). Kein Code geändert.
 
+## 2026-11-28 · B-247 Grab-Skelette langsam · agent/friedhof-skelette
+- developer: Friedhof- und Totengräber-Skelette 0,6 statt 0,9; Friedhof-Skelette steigen aus dem Boden (riseAt, vorhandene Animation)
+- Balancing: npm test 873, test:balance 26 grün; Sim Nachtfriedhof: Kanone+Frost normal 3 -> 1 Leben verloren, sonst Streuung
+- Merge erst nach Entscheidung des Menschen (Balancing)
 ## 2026-11-28 · B-245 Kartenreihe mit Blättern · agent/kartenreihe-blaettern
 - designer: Variante C in Claude Design, vom Menschen freigegeben; Bauvorlage Startbildschirm-Kartenreihe.md
 - developer: Kartentisch durch Kartenreihe ersetzt (5 je Seite, Pfeile, Punkte, Wischen, ein Klick startet); Kartentisch-Tests gleichwertig ersetzt
