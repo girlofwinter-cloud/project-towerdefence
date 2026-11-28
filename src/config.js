@@ -710,7 +710,22 @@ export const ENDLESS = {
   normal: { every: 10, max: 3 },
   boss: { base: 2, perWave: 0.13, everyFrom: 30, gap: 4 },
   elite: { every: 5, max: 12 },
+  // B-222: geraffte Kurve: Endlos-Welle n hat Stufe 2n bis rampWaves, danach n + rampWaves
+  rampWaves: 10,
+  // B-222: Startgold im Endlos-Modus (statt START_GOLD; angewendet in B-218)
+  startGold: 200,
 };
+
+// B-222: Stufe (Wellennummer der bisherigen Kurve) der Endlos-Welle n; n < 1 zählt als 1.
+export function endlessStage(n) {
+  const w = Math.max(1, n);
+  return w <= ENDLESS.rampWaves ? 2 * w : w + ENDLESS.rampWaves;
+}
+
+// B-222: Gegnerliste der Endlos-Welle n = Welle der Stufe endlessStage(n).
+export function endlessWaveFor(n, mapId, mods = {}) {
+  return waveFor(endlessStage(n), mapId, mods);
+}
 
 // B-217: Anzahl der Bosse in Endlos-Welle `wave` (0 bis MAX_WAVES und in Wellen ohne Bosse).
 export function endlessBossCount(wave) {

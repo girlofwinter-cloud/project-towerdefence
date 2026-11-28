@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { MAPS, MAX_WAVES, ENEMY_TYPES, ENDLESS, NIGHTMARE, waveFor, hpScale, eliteCount, endlessBossCount, isBoss } from '../src/config.js';
+import { MAPS, MAX_WAVES, ENEMY_TYPES, ENDLESS, NIGHTMARE, waveFor, hpScale, eliteCount, endlessBossCount, isBoss, endlessStage, endlessWaveFor, START_GOLD } from '../src/config.js';
 import { modeModifiers } from '../src/game.js';
 
 const hash = (v) => createHash('sha256').update(JSON.stringify(v)).digest('hex').slice(0, 16);
@@ -77,4 +77,23 @@ test('B-217: hpScale wächst streng und endlich bis Welle 150, flacher als vorhe
     assert.ok(Number.isFinite(hpScale(w)) && hpScale(w) > hpScale(w - 1), `Welle ${w}`);
   }
   assert.ok(Math.abs(hpScale(MAX_WAVES + 1) / hpScale(MAX_WAVES) - ENDLESS.hpGrowth) < 1e-9);
+});
+
+test('B-222: Endlos-Stufe gerafft: 2n bis rampWaves, danach n + 10, streng steigend', () => {
+  assert.equal(endlessStage(1), 2);
+  assert.equal(endlessStage(10), 20);
+  assert.equal(endlessStage(11), 21);
+  assert.equal(endlessStage(0), endlessStage(1));
+  for (let n = 2; n <= 150; n++) assert.ok(endlessStage(n) > endlessStage(n - 1), `Welle ${n}`);
+});
+
+test('B-222: endlessWaveFor(n) entspricht waveFor(Stufe) auf allen Karten', () => {
+  for (const id of Object.keys(MAPS)) {
+    assert.deepEqual(endlessWaveFor(5, id), waveFor(10, id), id);
+    assert.deepEqual(endlessWaveFor(5, id, NM), waveFor(10, id, NM), `${id} Albtraum`);
+  }
+});
+
+test('B-222: Endlos-Startgold liegt über START_GOLD', () => {
+  assert.ok(ENDLESS.startGold > START_GOLD);
 });
