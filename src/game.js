@@ -3,7 +3,7 @@ import {
   TILE, COLS, ROWS, START_GOLD, START_LIVES, MAX_WAVES, SELL_RATIO, MAX_LEVEL, MAX_SUBSTEP, TARGET_MODES,
   MAPS, DEFAULT_MAP_ID, LANE_ASYNC, TOWER_TYPES, ABILITIES, WIDTH, HEIGHT, ENEMY_TYPES, LAVA, FX_STYLE, AUTO_WAVE_DELAY, earlyStartBonus, waveFor, waveBonus, hpScale, nightmareHpFactor, meteorDamage, isBoss,
 } from './config.js';
-import { buildPath, pointAt, pathTiles } from './path.js';
+import { buildPath, pointAt, pathTiles, distanceAt } from './path.js';
 import { ELITE, UPGRADE_COST_FACTOR, LEVEL_DAMAGE } from './config.js'; // B-179: Elite-Gegner, Aufrüstkosten
 import { MASTER_FX } from './config.js'; // B-173/B-174: Lebensdauer reiner Darstellungs-Ereignisse
 import { GOLD_CONDITIONS } from './config.js'; // B-183: Gold-Bedingungen im Albtraum
@@ -92,9 +92,16 @@ export function createGame({ mapId, mode, ...overrides } = {}) {
       (Math.max(...t.map((p) => p[0])) + 1) * TILE, (Math.max(...t.map((p) => p[1])) + 1) * TILE] : null;
     return { lane: state.paths.length - 1, timer: GRAVEYARD.interval, queue: [], area };
   });
+  // B-213: Grabhügel des Totengräbers (Haltepunkt = Mitte der Wegkachel); state: 'closed' | 'digging' | 'open' | 'stuck'
+  if (!overrides.graveMounds) state.graveMounds = (MAPS[id].graveMounds || []).map(([c, r, side]) => newMound(c, r, side));
   // B-030: Wegkacheln direkt neben Lava, einmal berechnet (lavaStep schlägt pro Gegner nur nach)
   if (!overrides.hotPath) state.hotPath = new Set([...state.blocked].filter((k) => nearLava(state.lava, ...k.split(',').map(Number))));
   return state;
+}
+
+// B-213: Grabhügel auf Kachel (c, r), Seite des Hügels 'up' | 'down' | 'left' | 'right'
+export function newMound(c, r, side = 'up') {
+  return { c, r, side, x: (c + 0.5) * TILE, y: (r + 0.5) * TILE, state: 'closed', by: null, openedAt: null, dist: {} };
 }
 
 // B-030: Liegt die Kachel direkt neben Lava (8er-Nachbarschaft, die Kachel selbst zählt nicht)?
@@ -310,6 +317,7 @@ export function startWave(state) {
     state.waveActive = true;
     state.waveTime = 0;
     for (const g of state.graveyards || []) { g.timer = GRAVEYARD.interval; g.queue = []; } // B-210: Takt je Welle neu
+    for (const m of state.graveMounds || []) Object.assign(m, { state: 'closed', by: null, openedAt: null }); // B-213: Hügel wieder zu
     state.spawnQueue = planLanes(state, waveFor(wave, state.mapId, waveMods(state)), wave).map((e) => ({ ...e, wave }));
     return { ok: true, wave, bonus: 0 };
   }
@@ -496,6 +504,7 @@ export function update(state, dt) {
   autoWaveStep(state, dt);
   spawnStep(state, dt);
   graveyardStep(state, dt);
+  digStep(state, dt);
   moveEnemies(state, dt);
   if (state.status !== 'playing') return;
   lavaStep(state, dt);
@@ -564,14 +573,78 @@ export function graveyardStep(state, dt) {
   });
 }
 
+// B-213: Totengräber graben (Zeit läuft nicht, solange eingefroren). Fertig: digCount Gegner steigen am Hügel auf
+// (riseAt/riseIdx nur für die Darstellung), der Hügel ist offen. Stirbt der Gräber vorher, bleibt der Hügel zu ('stuck').
+export function digStep(state, dt) {
+  const mounds = state.graveMounds;
+  if (!mounds || !mounds.length) return;
+  for (const m of mounds) {
+    if (m.state === 'digging' && !state.enemies.some((e) => e.id === m.by && e.hp > 0)) m.state = 'stuck';
+  }
+  const n = state.enemies.length; // neu ausgegrabene Gegner nicht im selben Durchlauf
+  for (let i = 0; i < n; i++) {
+    const e = state.enemies[i];
+    if (e.digT == null || e.hp <= 0 || state.time < (e.frozenUntil || 0)) continue;
+    const def = ENEMY_TYPES[e.type];
+    e.digT += dt;
+    if (e.digT < def.digTime - 1e-9) continue;
+    const m = mounds[e.digMound];
+    e.digT = null;
+    e.dug = true;
+    m.state = 'open';
+    m.openedAt = state.time;
+    const path = enemyPath(state, e);
+    const base = m.dist[e.lane || 0] ?? e.dist; // am Hügel, auch wenn ein Rückstoß den Gräber verschoben hat
+    for (let k = 0; k < def.digCount; k++) {
+      const s = spawnEnemy(state, def.digType, e.wave ?? state.wave, e.lane);
+      s.summoned = true; // ausgegraben, nicht aus der Spawn-Liste
+      s.dist = Math.max(0, base - k * def.digSpacing * TILE);
+      const p = pointAt(path, s.dist);
+      s.x = p.x;
+      s.y = p.y;
+      s.riseAt = state.time;
+      s.riseIdx = k;
+    }
+  }
+}
+
+// B-213: Erreicht ein Totengräber (noch nicht gegraben) einen zugeschütteten Hügel auf seinem Weg, hält er dort an
+function digArrive(state, e, from) {
+  const mounds = state.graveMounds;
+  if (e.dug || e.digT != null || !mounds || !mounds.length || !ENEMY_TYPES[e.type]?.digTime) return;
+  const path = enemyPath(state, e);
+  const lane = e.lane || 0;
+  let best = -1, bestD = Infinity;
+  mounds.forEach((m, i) => {
+    if (m.state !== 'closed') return;
+    if (!(lane in m.dist)) m.dist[lane] = distanceAt(path, m.x, m.y);
+    const d = m.dist[lane];
+    if (d != null && d >= from - 1e-9 && d <= e.dist + 1e-9 && d < bestD) { best = i; bestD = d; }
+  });
+  if (best < 0) return;
+  const m = mounds[best];
+  m.state = 'digging';
+  m.by = e.id;
+  e.digT = 0;
+  e.digMound = best;
+  e.digSide = m.side;
+  e.dist = bestD;
+  const p = pointAt(path, bestD);
+  e.x = p.x;
+  e.y = p.y;
+}
+
 function moveEnemies(state, dt) {
   for (const e of state.enemies) {
     if (state.time < (e.frozenUntil || 0)) continue; // eingefroren: keine Bewegung
+    if (e.digT != null) continue; // B-213: gräbt, steht still
     const slowed = state.time < e.slowUntil ? e.slowFactor : 1;
+    const from = e.dist;
     e.dist += e.speed * TILE * slowed * dt;
     const p = pointAt(enemyPath(state, e), e.dist);
     e.x = p.x;
     e.y = p.y;
+    digArrive(state, e, from);
   }
   const done = (e) => e.dist >= enemyPath(state, e).length;
   const leaked = state.enemies.filter(done);

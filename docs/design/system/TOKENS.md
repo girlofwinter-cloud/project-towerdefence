@@ -2,7 +2,7 @@
 
 Erzeugt aus `tokens.json` mit `node scripts/design-tokens.mjs`. Nicht von Hand ändern.
 
-## Farben (351)
+## Farben (358)
 
 | Token | Wert | Verwendung |
 |---|---|---|
@@ -184,6 +184,13 @@ Erzeugt aus `tokens.json` mit `node scripts/design-tokens.mjs`. Nicht von Hand �
 | `enemy-beetle-head` | `#3a2a3a` | Panzerkäfer: Kopf. |
 | `enemy-beetle-soft` | `#e9a98c` | Panzerkäfer: weicher Leib ohne Schale. |
 | `enemy-beetle-soft-line` | `#b8705a` | Panzerkäfer: Linien am weichen Leib. |
+| `enemy-digger-coat` | `#4a3c34` | Totengräber: Mantel (B-213). |
+| `enemy-digger-coat-dark` | `#2e2420` | Totengräber: Stiefel, Flicken, Hutband-Grund. |
+| `enemy-digger-hat` | `#2a221e` | Totengräber: Hut mit Krempe. |
+| `enemy-digger-skin` | `#a3ad8f` | Totengräber: Gesicht und Hand. |
+| `enemy-digger-blade` | `#9a9a90` | Totengräber: Schaufelblatt. |
+| `grave-soil` | `#5a4630` | Grabhügel des Totengräbers (B-213): Erde dunkel. |
+| `grave-soil-light` | `#8a7050` | Grabhügel: Erde hell, Aushub, Erdklumpen. |
 | `steam` | `#f4f1ea` | Dampfwölkchen, wenn Kälte den Glutling trifft (B-170). |
 | `necro-cloak` | `#2a1c40` | Umhang der Nekromantin (ENEMY_SVG.necro). |
 | `necro-robe` | `#5b3d8a` | Robe und Ärmel der Nekromantin. |

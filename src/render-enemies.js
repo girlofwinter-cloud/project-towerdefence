@@ -10,6 +10,7 @@ import { drawElements } from './svg-figure.js';
 import { sprite, drawSprite, dprOf } from './sprites.js';
 import { walkPhase, animSpeedFactor, facingFor, facingFlip, facingTilt } from './enemy-fx.js';
 import { wailPulseLift } from './render-wail.js';
+import { diggerShovelAngle, diggerLean, drawDigClock, drawShovel, drawDigClod, digFlip, riseProgress } from './render-digger.js';
 
 const TWO_PI = Math.PI * 2;
 const U = TILE / S.unit; // Entwurfs-px -> Spiel-px
@@ -70,7 +71,7 @@ export function drawWardBubble(ctx, e, time) {
 // Figur zeichnen (Sprite, sonst direkt); eingefroren: Eis-Überzug über der Figur (Z.111)
 function paintFigure(c, f) {
   if (f.glow) iceLayer(c, f, f.glow);
-  drawElements(c, f.cloak ? f.front : f.els); // B-180: Schatten und Umhang zeichnet drawNecroBack live
+  drawElements(c, f.cloak ? f.front : f.still || f.els); // B-213: Schaufel (f.shovel) zeichnet drawEnemy live // B-180: Schatten und Umhang zeichnet drawNecroBack live
   if (f.shell) iceLayer(c, f, f.shell);
 }
 // Eis-Teile im 54 x 56-Rahmen des Entwurfs auf die Figur gestreckt (Fußpunkt unten mittig, Maße in figures.js)
@@ -95,7 +96,7 @@ function drawNmSplit(ctx, f, key, scale, e, time, still) {
     if (f.glow) iceLayer(c, f, f.glow);
     drawElements(c, n.under);
     if (f.cloak) return;
-    drawElements(c, n.els);
+    drawElements(c, n.still || n.els); // B-213: Schaufel live
     if (f.shell) iceLayer(c, f, f.shell);
   });
   if (!sp) return false;
@@ -182,7 +183,9 @@ export function drawEnemy(ctx, e, time, path, reduced = false, bossBar = false, 
   const f = enemyFigure(type, slowed, variant, style);
   const k = U * (f.big ? S[f.big] : 1);
   const angle = facingFor(path, e.dist);
-  const flip = facingFlip(angle);
+  const flip = digFlip(e, facingFlip(angle)); // B-213: Totengräber blickt beim Graben zum Hügel
+  const up = riseProgress(e, time, reduced); // B-213: ausgegrabene Gegner steigen aus der Grube
+  if (!(up > 0)) return;
   const phase = walkPhase(time, e.id, animSpeedFactor(e, time));
   const s = Math.sin(phase);
   const dpr = dprOf(ctx);
@@ -201,19 +204,30 @@ export function drawEnemy(ctx, e, time, path, reduced = false, bossBar = false, 
   if (type === 'bat') drawBatShadow(ctx, e, flip, lift);
   if (type === 'wisp' && !slowed) drawWispGlow(ctx, e, time, reduced, lift);
   if (type === 'necro') drawNecroSkulls(ctx, e, time, reduced, false); // hintere Schädel (Phase 2)
+  if (f.shovel) drawDigClock(ctx, e, enemyFootY(e)); // B-213: Grab-Uhr unter der Figur
 
   ctx.save();
+  if (up < 1) { // nur oberhalb des Fußpunkts sichtbar, Figur schiebt sich nach oben
+    ctx.beginPath();
+    ctx.rect(e.x - f.w * k, enemyFootY(e) - 2 * f.h * k, 2 * f.w * k, 2 * f.h * k);
+    ctx.clip();
+    ctx.translate(0, (1 - up) * f.h * k);
+  }
   ctx.translate(e.x, enemyFootY(e));
   ctx.scale(flip, 1);
-  ctx.rotate(facingTilt(angle) * S.tilt + sway);
+  ctx.rotate(facingTilt(angle) * S.tilt + sway + (f.shovel ? diggerLean(e, slowed, reduced) * Math.PI / 180 : 0));
   ctx.scale(k, k * stretch);
   ctx.translate(-f.w / 2, -f.h - bob - lift);
-  const key = `${type}:${variant}:${slowed ? 1 : 0}:${style || ''}:${dpr}`;
+  const key = `${type}:${variant}:${slowed ? 1 : 0}:${style || ''}:${dpr}`; // B-213: Schaufel nie im Sprite (f.still)
   if (!(f.nm && drawNmSplit(ctx, f, key, k * dpr, e, time, still))) {
     if (f.cloak) drawNecroBack(ctx, f, e, time, still); // B-180: Schatten, Kugelschein und Umhang live, Rest als Sprite
     const sp = sprite(`enemy:${key}`, f.box, k * dpr, (cx) => paintFigure(cx, f));
     if (sp) drawSprite(ctx, sp);
     else paintFigure(ctx, f);
+  }
+  if (f.shovel) { // B-213: Schaufel live, Erdklumpen beim Wurf
+    drawShovel(ctx, f, diggerShovelAngle(e, s, still, reduced));
+    if (!still) drawDigClod(ctx, e);
   }
   ctx.restore();
   if (type === 'necro') drawNecroSkulls(ctx, e, time, reduced, true);

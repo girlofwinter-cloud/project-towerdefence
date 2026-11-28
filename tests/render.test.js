@@ -2688,3 +2688,40 @@ test('B-214: gelähmter Turm trägt die Plakette (Spirale, Restzeit-Bogen) über
   s.towers[0].stunned = 1; s.towers[0].stunMax = 1.5;
   assert.equal(count() - base, STUN_SPIRAL.length - 1, 'eine Plakette');
 });
+
+// ---------- B-213: Grabhügel des Totengräbers ----------
+import { drawGraveMound, drawGraveMounds, moundPlace } from '../src/render-digger.js';
+
+test('B-213 Grabhügel: liegen auf Wegkacheln, nicht auf Friedhofkacheln; zu, offen und mit steckender Schaufel', () => {
+  const s = createGame({ mapId: 'graveyard' });
+  const yard = new Set(MAPS.graveyard.graveyards.flatMap((g) => g.tiles.map(([c, r]) => `${c},${r}`)));
+  assert.equal(s.graveMounds.length, 3);
+  for (const m of s.graveMounds) {
+    assert.ok(s.blocked.has(`${m.c},${m.r}`) && !yard.has(`${m.c},${m.r}`), `${m.c},${m.r}`);
+    const p = moundPlace(m);
+    assert.ok(Math.hypot(p.x - m.x, p.y - m.y) > 0.2 * TILE, 'zur Seite versetzt');
+  }
+  const draw = (state) => {
+    const m = mockCtx();
+    const fills = [];
+    const ctx = new Proxy(m.ctx, { get: (t, k) => t[k], set: (t, k, v) => { if (k === 'fillStyle') fills.push(v); t[k] = v; return true; } });
+    drawGraveMound(ctx, { ...s.graveMounds[0], state }, null);
+    assert.equal(m.depth, 0);
+    return { fills, counts: m.counts };
+  };
+  const closed = draw('closed'), open = draw('open'), stuck = draw('stuck');
+  assert.ok(closed.fills.includes('#5a4630') && !closed.fills.includes('#1a1412'), 'zu: Erde, keine Grube');
+  assert.ok(open.fills.includes('#1a1412') && open.fills.includes('#8a7050'), 'offen nach digDone: Grube und Aushub');
+  assert.ok(stuck.fills.includes('#9a9a90') && !stuck.fills.includes('#1a1412'), 'erwischt: Schaufel steckt, Hügel zu');
+  // ganze Karte: Hügel zeichnen, offene Grube mit Erdklumpen beim Aufsteigen
+  s.graveMounds[0].state = 'open';
+  s.graveMounds[0].openedAt = 0;
+  s.time = 0.2;
+  const m = mockCtx();
+  drawGraveMounds(m.ctx, s, false, 'A');
+  assert.equal(m.depth, 0);
+  assert.ok(m.counts.arc > 0, 'Erdklumpen');
+  const r = mockCtx();
+  drawGraveMounds(r.ctx, s, true, null);
+  assert.ok(!r.counts.arc, 'reduced: keine Klumpen');
+});

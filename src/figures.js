@@ -214,6 +214,11 @@ const ENEMY_SVG = {
   },
   // Panzerkäfer (B-169) mit voller Schale; Stufen in BEETLE_SHELL
   beetle: { w: 56, h: 48, svg: BEETLE_BASE + BEETLE_SHELL_SVG + BEETLE_HEAD },
+  // Totengräber (B-213): Hut mit Krempe, langer Mantel, Schaufel; Grabhaltung in render-enemies.js
+  digger: {
+    w: 52, h: 58,
+    svg: `<ellipse cx="26" cy="55" rx="16" ry="4" fill="rgba(20,30,40,.4)"/><path d="M17 46 L15 55 H23 L23 46 M29 46 L29 55 H37 L35 46" fill="#2e2420" stroke="#2b1a10" stroke-width="2.5" stroke-linejoin="round"/><path d="M14 28 Q11 44 13 50 H39 Q41 44 38 28 Q26 23 14 28 Z" fill="#4a3c34" stroke="#2b1a10" stroke-width="3" stroke-linejoin="round"/><path d="M18 32 H24 V38 H18 Z" fill="#2e2420" stroke="#2b1a10" stroke-width="1.5"/><path d="M14 41 Q26 44 38 41" fill="none" stroke="#c88a4c" stroke-width="2.5" stroke-linecap="round"/><circle cx="26" cy="20" r="11" fill="#a3ad8f" stroke="#2b1a10" stroke-width="3"/><circle cx="21.5" cy="18.5" r="2.4" fill="#ffe27a" stroke="#2b1a10" stroke-width="1.5"/><circle cx="30.5" cy="18.5" r="2.4" fill="#ffe27a" stroke="#2b1a10" stroke-width="1.5"/><path d="M26 19 Q31 23 27 25" fill="none" stroke="#2b1a10" stroke-width="2" stroke-linecap="round"/><path d="M22 28 Q26 26 30 28" fill="none" stroke="#2b1a10" stroke-width="2" stroke-linecap="round"/><path d="M15 12 L17 1 Q26 -1 35 1 L37 12 Z" fill="#2a221e" stroke="#2b1a10" stroke-width="2.5" stroke-linejoin="round"/><path d="M17 9 Q26 7 35 9" fill="none" stroke="#c88a4c" stroke-width="2"/><path d="M7 13 Q26 7 45 13 Q26 17 7 13 Z" fill="#2a221e" stroke="#2b1a10" stroke-width="2.5" stroke-linejoin="round"/><g data-part="shovel"><path d="M47 10 L44 44" stroke="#2b1a10" stroke-width="6" stroke-linecap="round"/><path d="M47 10 L44 44" stroke="#8a5326" stroke-width="3" stroke-linecap="round"/><path d="M43.5 10 H50.5" stroke="#2b1a10" stroke-width="5" stroke-linecap="round"/><path d="M38 43 Q44 40 50 43 L49 51 Q44 56 39 51 Z" fill="#9a9a90" stroke="#2b1a10" stroke-width="2.5" stroke-linejoin="round"/><path d="M41 45 V50" stroke="#d7dde0" stroke-width="2" stroke-linecap="round"/><circle cx="45.5" cy="30" r="3.5" fill="#a3ad8f" stroke="#2b1a10" stroke-width="2"/></g>`,
+  },
 };
 // Eingefrorener Goblin (Z.111) und der Eiskristall daraus als Überzug für alle anderen Typen
 const ICED = { w: 54, h: 56, svg: `<ellipse cx="27" cy="50" rx="17" ry="4" fill="rgba(20,30,40,.4)"/><path d="M14 28 Q14 44 27 44 Q40 44 40 28 Z" fill="#8fd0e8" stroke="#2b1a10" stroke-width="3"/><path d="M8 18 L16 22 L14 28 Z M46 18 L38 22 L40 28 Z" fill="#9fdcf0" stroke="#2b1a10" stroke-width="2.5" stroke-linejoin="round"/><circle cx="27" cy="22" r="13" fill="#a8e2f5" stroke="#2b1a10" stroke-width="3"/><path d="M20 20 H25 M30 20 H35" stroke="#2b1a10" stroke-width="2.5" stroke-linecap="round"/><path d="M5 40 L12 8 L21 36 L28 2 L35 36 L44 10 L50 40 L44 52 H10 Z" fill="#dff7ff" fill-opacity=".55" stroke="#2b1a10" stroke-width="2.5" stroke-linejoin="round"/><path d="M14 12 L18 36" stroke="#fff" stroke-width="3" stroke-linecap="round"/>` };
@@ -269,6 +274,7 @@ export const NM_EYES = {
   runner: [[41, 13, 0.95, 1]], tank: TROLL_EYES, boss: TROLL_EYES,
   bat: [[22.5, 18, 0.72, -1], [29.5, 18, 0.72, 1]], beetle: [[24.5, 38, 0.55, -1], [31.5, 38, 0.55, 1]],
   ember: [[16.5, 30, 0.72, -1], [25.5, 30, 0.72, 1]],
+  digger: [[21.5, 18.5, 0.75, -1], [30.5, 18.5, 0.75, 1]], // B-213
 };
 function nmEye(x, y, s, d, E) {
   const ix = x - 3 * s * d, iy = y + 0.8 * s, ox = x + 3.2 * s * d, oy = y - 1.4 * s;
@@ -326,12 +332,19 @@ function build(def, extra = '', type = '', nm = null) {
     f.cloak = parsed.groups[ci].els;
     f.front = parsed.groups.slice(ci + 1).flatMap((g) => g.els);
   }
+  // B-213: Schaufel (<g data-part="shovel">) dreht live um die Hand; still = alles andere (Sprite)
+  const si = parsed.groups.findIndex((g) => g.name === 'shovel');
+  if (si >= 0) {
+    f.shovel = parsed.groups[si].els;
+    f.still = parsed.groups.filter((_, i) => i !== si).flatMap((g) => g.els);
+  }
   // Bildrate: Aura, Randlicht und Körper getrennt (render-enemies.js zeichnet das Randlicht ungedreht auf ganze Geräte-px,
   // die Nekromantin ohne Randlicht im Live-Teil). Reihenfolge bleibt: Aura, Randlicht, Körper.
   const rim = nm && parsed.all[1];
   if (rim && rim.grad === `nm-rim-${nm.toLowerCase()}` && (!f.back || f.back[1] === rim)) {
     const under = parsed.all.slice(0, 1);
     f.nm = { under, underBox: pad(boxOf(under), 2), rim, els: parsed.all.slice(NM_BEHIND_COUNT) };
+    if (f.still) f.nm.still = f.still.slice(NM_BEHIND_COUNT); // B-213: Körper ohne Schaufel (Sprite)
     if (f.back) f.nm.live = { ...f, back: f.back.slice(NM_BEHIND_COUNT) };
   }
   return f;
