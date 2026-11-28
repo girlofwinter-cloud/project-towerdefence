@@ -36,7 +36,8 @@ for (const mapId of ENDLESS_MAPS) {
 
 // Volles Brett: der Kanonen-Mix hält Welle 40 und die Trennwelle, das MIX_WEAK-Brett scheitert an der Trennwelle.
 // Gemessen 28.11.: Kanonen-Brett hält 60 (twin 65), verliert 65 (twin hält 65); MIX_WEAK-Brett hält 55 (twin 60).
-const SPLIT = { meadow: 60, twin: 65, graveyard: 60 };
+// graveyard 29.11. nach PR #165 (seltenere Skelett-Trupps): MIX_WEAK hält 60, scheitert an 62; Kanonen hält 62, verliert 64.
+const SPLIT = { meadow: 60, twin: 65, graveyard: 62 };
 for (const mapId of ENDLESS_MAPS) {
   test(`B-239 Endlos ${mapId}: volles Brett hält Welle 40 und ${SPLIT[mapId]} mit Kanonen-Mix, MIX_WEAK scheitert an ${SPLIT[mapId]}`, (t) => {
     const hold = endlessBoardWave(MIX_CANNON, mapId, 40, DT);

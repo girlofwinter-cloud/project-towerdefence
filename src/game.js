@@ -158,7 +158,7 @@ export function createGame({ mapId, mode, seed, ...overrides } = {}) {
     const t = g.tiles || [];
     const area = t.length ? [Math.min(...t.map((p) => p[0])) * TILE, Math.min(...t.map((p) => p[1])) * TILE,
       (Math.max(...t.map((p) => p[0])) + 1) * TILE, (Math.max(...t.map((p) => p[1])) + 1) * TILE] : null;
-    return { lane: state.paths.length - 1, timer: GRAVEYARD.interval, queue: [], area };
+    return { lane: state.paths.length - 1, timer: graveyardInterval(state), queue: [], area };
   });
   // B-213: Grabhügel des Totengräbers (Haltepunkt = Mitte der Wegkachel); state: 'closed' | 'digging' | 'open' | 'stuck'
   if (!overrides.graveMounds) state.graveMounds = (MAPS[id].graveMounds || []).map(([c, r, side]) => newMound(c, r, side));
@@ -387,7 +387,7 @@ export function startWave(state) {
   if (!early) {
     state.waveActive = true;
     state.waveTime = 0;
-    for (const g of state.graveyards || []) { g.timer = GRAVEYARD.interval; g.queue = []; } // B-210: Takt je Welle neu
+    for (const g of state.graveyards || []) { g.timer = graveyardInterval(state); g.queue = []; } // B-210: Takt je Welle neu
     for (const m of state.graveMounds || []) Object.assign(m, { state: 'closed', by: null, openedAt: null }); // B-213: Hügel wieder zu
     state.spawnQueue = planLanes(state, waveList(state, wave), wave).map((e) => ({ ...e, wave }));
     return { ok: true, wave, bonus: 0 };
@@ -622,6 +622,11 @@ function spawnStep(state, dt) {
   }
 }
 
+// Takt der Skelett-Trupps: im Albtraum häufiger als in Normal und Endlos
+export function graveyardInterval(state) {
+  return state.mode === 'nightmare' ? GRAVEYARD.intervalNightmare : GRAVEYARD.interval;
+}
+
 // B-210: Friedhöfe schicken während der Welle (ab GRAVEYARD.fromWave, solange Wellengegner ausstehen oder leben) Skelett-Trupps.
 // Trupp-Gegner erkennt man an ihrer Lane (>= entranceCount); sind nur noch sie übrig, kommen keine neuen Trupps.
 // Begonnene Trupps laufen zu Ende.
@@ -634,7 +639,7 @@ export function graveyardStep(state, dt) {
       g.timer -= dt;
       if (g.timer <= 1e-9) {
         for (let i = 0; i < GRAVEYARD.size; i++) g.queue.push(i * GRAVEYARD.spacing);
-        g.timer += GRAVEYARD.interval;
+        g.timer += graveyardInterval(state);
         // B-212: Friedhof leuchtet auf, wenn ein Trupp kommt (nur Optik)
         if (g.area) {
           const [x0, y0, x1, y1] = g.area, life = FX_STYLE.graveyardGlow.life;
