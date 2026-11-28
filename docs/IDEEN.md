@@ -597,4 +597,4 @@ Der Mensch hat entschieden, das Zielbild `docs/design/stil1-ziel.png` komplett z
   - Je Karte sichtbar im Screenshot, nicht auf dem Weg (Test), Teilchenbudget eingehalten, Augen nicht mit Glutpunkten/Gegnern verwechselbar.
 
 ## Endlos-Modus (Konzept 28.11.2026, ersetzt B-041)
-Freigegeben am 28.11.2026: B-217 bis B-221 stehen in `docs/BACKLOG.md`.
+Freigegeben am 28.11.2026: B-217 bis B-225 stehen in `docs/BACKLOG.md`. B-040 (Bonus-Wahl) für den Endlos-Modus durch B-224 ersetzt.
