@@ -23,7 +23,7 @@
   --ice-b: #8fd8f2;
   /* B-184 Albtraum (TOKENS.md) */
   --night-a: #2a1f44; --night-b: #0e0b1a; --night-card-a: #4a3550; --night-card-b: #2a1d30;
-  --nightmare-btn-a: #5b3f7a; --nightmare-btn-b: #2a1d40; --night-ember: #ff5a2a; --night-tint: rgba(20,12,40,0.62);
+  --nightmare-btn-a: #5b3f7a; --nightmare-btn-b: #2a1d40; --nm-btn-a: #6a4f78; /* B-245: runder Knopf im Albtraum, Licht */ --night-ember: #ff5a2a; --night-tint: rgba(20,12,40,0.62);
   --message-info: #4f8a34; --message-bad: #b8432f; --darkwood-a: #6b4a2e; --darkwood-b: #3a2414;
   --gold-btn-a: #ffd45a; --gold-btn-b: #e08a1c; --wood-btn: #b97a3e; --flag-red: #c4452f; --map-locked: #c9b89a;
   --stone-line: #6b5a48; --lock-shackle: #d9dde2; /* B-185: Schalter gesperrt, Schloss-Bügel */
@@ -502,82 +502,73 @@ body.on-start .help-pop { top: auto; bottom: 58px; }
 .start-mode { width: 491px; }
 .start-mode button[aria-checked="true"][data-mode="endless"] { background: linear-gradient(var(--gold-btn-a), var(--gold-btn-b)); color: var(--ink); }
 .start-mode .inf { flex: none; }
-/* B-235: Endlos-Ansicht auf dem Kartentisch: Tafel unten „Fortsetzen“ (Gold) über „Neuer Lauf“ (Holz, wie .wbtn), Lücke space-buttons 8;
-   gesperrte Kachel aria-disabled (wählbar zur Info), Vorschau grau wie im Normalmodus */
-.map-runs { flex: none; margin-top: auto; display: flex; flex-direction: column; gap: 8px; }
-.map-run.second { background: linear-gradient(var(--wood-btn), var(--wood-b)); color: var(--cream); text-shadow: 0 2px 0 var(--ink); }
-.map-run { white-space: nowrap; } .map-run .nm-short { display: none; }
-#start-screen.endless .map-card[aria-disabled="true"] .map-thumb, #start-screen.endless .map-detail:has(.locked) .map-thumb { filter: grayscale(1) brightness(.45); }
+/* B-235/B-245: Endlos-Ansicht in der Kartenreihe: mit gespeichertem Lauf startet die Karte die Fortsetzung, der runde Knopf
+   .map-run.new (size-touch-min 44, btn-a → btn-b) oben rechts auf der Vorschau einen neuen Lauf; gesperrt grau wie im Normalmodus */
+.map-run.new { position: absolute; z-index: 3; top: 10px; right: 10px; width: 44px; height: 44px; box-sizing: border-box; padding: 0; border-radius: 50%; border: 3px solid var(--ink);
+  background: radial-gradient(circle at 35% 30%, var(--btn-a), var(--btn-b)); display: grid; place-items: center; cursor: pointer;
+  box-shadow: inset 0 2px 0 rgba(255,235,190,.6), 0 3px 0 rgba(30,15,5,.5); transition: transform .12s ease-out; }
+.map-run.new svg { display: block; }
+.map-run.new:hover { filter: brightness(1.08); }
+.map-slot:has(.map-card.current) .map-run, .map-slot:has(.map-card:focus-visible) .map-run { transform: translateY(-6px); }
+#start-screen.endless .map-card[aria-disabled="true"] .map-thumb { filter: grayscale(1) brightness(.45); }
 .badge-count { display: inline-flex; align-items: center; gap: 8px; width: 220px; height: 48px; box-sizing: border-box; padding: 0 14px 0 6px; border-radius: 24px;
   background: var(--ink); color: var(--cream); font: 24px/1 var(--display); white-space: nowrap; flex: none; }
 .badge-count > svg { display: block; flex: none; }
 .bc-word { font-size: 14px; color: var(--muted); }
-/* B-211 Kartentisch (Bauvorlage Startbildschirm-Kartenauswahl-6): Raster .map-cards (Spalten --cols = ceil(n / 2), screens.js) und
-   Detailtafel .map-detail rechts, Lücke 24 (space-section). Kachel size-map-tile 196 x 196 (bei 4 Spalten schmaler), Lücke space-tile 16,
-   Tafel size-map-detail 400 x 408 (unter 1100 px 360 x 384). Gruppe höchstens so breit wie der Kopf. */
-.map-table { --cols: 3; --tile-gap: 16px; --detail-w: 400px; --detail-h: 408px;
-  --tile-w: min(196px, calc((min(1200px, 100vw - 16px) - var(--detail-w) - 24px - (var(--cols) - 1) * var(--tile-gap)) / var(--cols))); --tile-h: var(--tile-w);
-  display: flex; align-items: flex-start; justify-content: center; gap: 24px; flex: none; margin-top: 20px; max-width: min(1200px, calc(100vw - 16px)); }
-.map-cards { display: grid; grid-template-columns: repeat(var(--cols), var(--tile-w)); grid-auto-rows: var(--tile-h); gap: var(--tile-gap); flex: none; }
-.map-slot { position: relative; display: flex; min-width: 0; }
-.map-card { position: relative; width: 100%; height: 100%; box-sizing: border-box; padding: 6px; border-radius: 18px; display: flex; flex-direction: column; align-items: center; gap: 0; cursor: pointer; overflow: hidden;
-  transition: transform .12s ease-out, background .45s; }
+/* B-245 Kartenreihe (Bauvorlage Startbildschirm-Kartenreihe): je Seite 5 Karten (SCREENS.pageSize) in einer Reihe, waagerecht mittig;
+   Karte size-map-card 208 x 300 (--card-w, Höhe aus der Breite, Vorschau 344:240), Lücke space-tile 16 (Handy quer 10);
+   Blätter-Pfeile size-round-lg 56 (Handy 44) links/rechts, Seitenpunkte size-page-dot 14 (aktiv 34 x 14) in Tippzielen 44.
+   Übergang motion-page 220ms ease-out. */
+.map-row { --card-w: min(208px, (100vw - 240px) / 5); --card-h: calc((var(--card-w) - 12px) * 240 / 344 + 163px); --gap: 16px; --arrow: 56px;
+  position: relative; width: 100%; flex: none; margin-top: 16px; }
+.map-viewport { margin: 0 auto; width: calc(5 * var(--card-w) + 4 * var(--gap) + 16px); box-sizing: border-box; padding: 16px 0; overflow: clip; touch-action: pan-y; }
+.map-track { display: flex; transform: translateX(calc(var(--page) * -100%)); transition: transform 220ms ease-out; }
+.map-page { flex: 0 0 100%; display: flex; justify-content: center; gap: var(--gap); visibility: visible; transition: visibility 0s; }
+.map-page[inert] { visibility: hidden; transition: visibility 0s 220ms; } /* nach dem Gleiten unsichtbar (kein Tab, kein Treffer) */
+.map-slot { position: relative; flex: none; display: flex; }
+.map-card { position: relative; width: var(--card-w); height: var(--card-h); box-sizing: border-box; padding: 6px 6px 0; border-radius: 18px; /* radius-banner */
+  display: flex; flex-direction: column; align-items: center; gap: 0; cursor: pointer; overflow: hidden; transition: transform .12s ease-out, background .45s; }
 .map-thumb { display: block; width: 100%; height: auto; aspect-ratio: 344 / 240; object-fit: cover; border-radius: 10px; border: 3px solid var(--ink); box-sizing: border-box; flex: none; }
-.map-name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; font: 22px/26px var(--display); color: var(--cream); text-shadow: -2px 0 var(--ink), 2px 0 var(--ink), 0 -2px var(--ink), 0 2px var(--ink); margin-top: 4px; white-space: nowrap; }
-.map-stars { display: flex; gap: 6px; } .map-stars svg { display: block; flex: none; }
-.map-card .map-stars { position: absolute; z-index: 2; left: 50%; bottom: 4px; transform: translateX(-50%); gap: 4px; padding: 3px 7px; border-radius: 12px; background: var(--ink); }
-.map-best { margin-top: 2px; font: 13px/16px var(--font-body); color: var(--muted); text-align: center; }
-.map-nm-open { display: inline-flex; align-items: center; justify-content: center; gap: 6px; margin-top: 8px; width: 164px; height: 24px; border-radius: 12px; background: var(--ink); color: var(--cream); font: 13px/1 var(--display); }
-.map-nm-locked { margin-top: 10px; font: 13px/1.2 var(--font-body); color: var(--muted); }
+.map-name { flex: none; max-width: 100%; overflow: hidden; text-overflow: ellipsis; font: 24px/28px var(--display); color: var(--cream); text-shadow: -2px 0 var(--ink), 2px 0 var(--ink), 0 -2px var(--ink), 0 2px var(--ink); margin-top: 5px; white-space: nowrap; }
+.map-stars { flex: none; display: flex; gap: 6px; margin-top: 6px; } .map-stars svg { display: block; flex: none; width: 28px; height: 28px; }
+.map-best { flex: none; max-width: 100%; margin-top: 14px; font: 15px/18px var(--font-body); color: var(--muted); text-align: center; }
+.map-nm-open { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px; margin-top: 8px; width: 164px; max-width: 100%; height: 24px; border-radius: 12px; background: var(--ink); color: var(--cream); font: 13px/1 var(--display); }
+.map-nm-locked { flex: none; margin-top: 8px; font: 13px/1.2 var(--font-body); color: var(--muted); }
 .map-card:hover:not(:disabled) { filter: brightness(1.08); }
 .map-card:focus-visible, .map-card.current { transform: translateY(-6px); box-shadow: 0 0 0 4px var(--hl), 0 10px 0 rgba(30,15,5,.45); outline: none; }
 #start-screen.nightmare .map-card:focus-visible, #start-screen.nightmare .map-card.current { box-shadow: 0 0 0 4px var(--hl), 0 10px 0 rgba(30,15,5,.45), 0 0 30px rgba(255,90,42,.5); }
-/* gesperrt: Normal disabled (Tipp geht an die Hülle .map-slot und wählt zur Info), Albtraum aria-disabled */
-.map-card:disabled { cursor: default; pointer-events: none; }
+/* gesperrt: Normal disabled, Albtraum und Endlos aria-disabled; Klick tut nichts */
+.map-card:is(:disabled, [aria-disabled="true"]) { cursor: default; }
 .map-card:disabled .map-thumb { filter: grayscale(1) brightness(.45); } .map-card:is(:disabled, [aria-disabled="true"]) .map-name { color: var(--map-locked); }
-.map-slot:has(.map-card:disabled) { cursor: pointer; }
+#start-screen.nightmare .map-card[aria-disabled="true"] .map-best { color: var(--map-locked); }
 .map-lock { position: absolute; left: calc(50% - 22px); top: calc(50% - 22px); z-index: 1; width: 44px; height: 44px; }
 #start-screen.nightmare .map-card { background: linear-gradient(var(--night-card-a), var(--night-card-b)); }
-#start-screen.nightmare .map-card:disabled .map-thumb { filter: none; }
 .map-thumb-wrap { position: relative; display: block; flex: none; width: 100%; line-height: 0; }
 #start-screen.nightmare .map-thumb-wrap::after { content: ''; position: absolute; inset: 0; border-radius: 10px; background: var(--night-tint); opacity: .35; pointer-events: none; }
-#start-screen.nightmare .map-card:is(:disabled, [aria-disabled="true"]) .map-thumb-wrap::after, #start-screen.nightmare .map-detail:has(.locked) .map-thumb-wrap::after { opacity: 1; }
+#start-screen.nightmare .map-card[aria-disabled="true"] .map-thumb-wrap::after { opacity: 1; }
 .map-style { position: absolute; z-index: 2; left: 5px; top: 5px; display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px 3px 4px; border-radius: 10px;
   background: var(--ink); color: var(--cream); font: 12px/1 var(--display); white-space: nowrap; }
 .map-style i { width: 12px; height: 12px; border-radius: 50%; border: 1.5px solid var(--ink); box-sizing: border-box; }
-/* Detailtafel: Innenrand 12 (Rand 3 + 9), Knopf immer unten */
-.map-detail { flex: none; width: var(--detail-w); height: var(--detail-h); box-sizing: border-box; padding: 9px; border-radius: var(--radius-card); display: flex; flex-direction: column; align-items: stretch;
-  container-type: inline-size; transition: background .45s; }
-#start-screen.nightmare .map-detail { background: linear-gradient(var(--night-card-a), var(--night-card-b)); }
-.map-detail .map-thumb-wrap .map-thumb { height: 180px; aspect-ratio: auto; }
-.md-info { display: flex; flex-direction: column; align-items: center; min-width: 0; }
-.map-detail .map-name { margin-top: 12px; font-size: 32px; line-height: 36px; }
-.map-detail .map-stars { margin-top: 6px; }
-.map-detail .map-best { margin-top: 8px; font-size: 15px; line-height: 18px; }
-#start-screen.nightmare .map-detail .map-thumb { height: 150px; }
-#start-screen.nightmare .md-info { flex-direction: row; justify-content: space-between; align-items: center; margin-top: 8px; }
-#start-screen.nightmare .map-detail .map-name { margin-top: 0; font-size: 28px; line-height: 32px; }
-#start-screen.nightmare .map-detail .map-stars { margin-top: 0; gap: 4px; }
-.map-need { display: flex; flex-direction: column; align-items: center; gap: 4px; margin-top: 16px; text-align: center; color: var(--map-locked); }
-.map-need b { font: 16px/1.1 var(--display); font-weight: 400; } .map-need span { font: 13px/1.2 var(--font-body); color: var(--muted); }
-.map-badges { flex: none; width: 100%; height: 52px; margin-top: 10px; display: flex; justify-content: center; align-items: center; gap: 12px; padding: 0;
-  border: 0; border-radius: 12px; background: none; cursor: pointer; }
-.map-badges .badge { flex: none; }
-.map-cond { flex: none; height: 44px; margin-top: 8px; box-sizing: border-box; padding: 3px 8px; border-radius: 12px; background: rgba(14,11,26,.55);
-  display: flex; flex-direction: column; justify-content: center; font: 12px/1.3 var(--font-body); color: var(--cream); text-align: center; pointer-events: none; }
-.map-cond span + span { color: var(--muted); }
-.map-play, .map-nightmare { flex: none; margin-top: auto; width: 100%; height: 56px; box-sizing: border-box; font: 24px/1 var(--display); cursor: pointer;
-  border: 3px solid var(--ink); border-radius: 28px; box-shadow: inset 0 2px 0 rgba(255,235,190,.25), 0 3px 0 rgba(30,15,5,.5);
-  display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
-.map-play { background: linear-gradient(var(--gold-btn-a), var(--gold-btn-b)); color: var(--ink); }
-.map-nightmare { background: linear-gradient(var(--nightmare-btn-a), var(--nightmare-btn-b)); color: var(--cream); text-shadow: 0 2px 0 var(--ink); }
-.map-nightmare .nm-short { display: none; }
-:is(.map-play, .map-nightmare):hover:not(.locked) { filter: brightness(1.08); }
-:is(.map-play, .map-nightmare):active:not(.locked) { transform: translateY(2px); box-shadow: inset 0 2px 0 rgba(255,235,190,.25), 0 1px 0 rgba(30,15,5,.5); }
-:is(.map-play, .map-nightmare).locked { background: var(--darkwood-b); color: var(--map-locked); text-shadow: none; cursor: default; box-shadow: none; }
-:is(.map-play, .map-nightmare).locked svg { width: 22px; height: 22px; flex: none; }
-@container (max-width: 299px) { .map-detail .map-thumb-wrap { display: none; } }
-.map-play:focus-visible, .map-nightmare:focus-visible, .map-badges:focus-visible, .start-mode button:focus-visible, .nt-switch:focus-visible, .cos-open:focus-visible { box-shadow: 0 0 0 4px var(--hl); outline: none; }
+/* Blätter-Pfeile: rund, senkrecht mittig zur Karte; am Ende disabled; nur eine Seite: ausgeblendet */
+.map-arrow { position: absolute; z-index: 1; top: calc(16px + (var(--card-h) - var(--arrow)) / 2); width: var(--arrow); height: var(--arrow); box-sizing: border-box; border-radius: 50%;
+  border: 3px solid var(--ink); background: radial-gradient(circle at 35% 30%, var(--btn-a), var(--btn-b)); display: grid; place-items: center; padding: 0; cursor: pointer;
+  box-shadow: inset 0 2px 0 rgba(255,235,190,.6), 0 3px 0 rgba(30,15,5,.5); }
+.map-arrow svg { display: block; }
+.map-prev { left: max(16px, env(safe-area-inset-left)); } .map-next { right: max(16px, env(safe-area-inset-right)); }
+#start-screen.nightmare .map-arrow { background: radial-gradient(circle at 35% 30%, var(--nm-btn-a), var(--night-card-b)); }
+.map-arrow:hover:not(:disabled) { filter: brightness(1.08); }
+.map-arrow:disabled { opacity: .35; box-shadow: none; cursor: default; }
+.map-row.single .map-arrow, .map-dots.single { display: none; }
+/* Seitenpunkte: Tippziel 44 ohne Lücke, Punkt 14 (aktiv 34 x 14) */
+.map-dots { display: flex; justify-content: center; flex: none; margin-top: 4px; }
+.map-dot { width: 44px; height: 44px; border: 0; padding: 0; background: none; display: grid; place-items: center; cursor: pointer; }
+.map-dot .dot { width: 14px; height: 14px; border-radius: 7px; box-sizing: border-box; border: 2px solid var(--cream); background: var(--ink); opacity: .45; transition: width 220ms ease-out; }
+.map-dot[aria-current="true"] .dot { width: 34px; opacity: 1; border-color: var(--ink); background: linear-gradient(var(--gold-btn-a), var(--gold-btn-b)); }
+#start-screen.nightmare .map-dot .dot { background: var(--night-b); }
+#start-screen.nightmare .map-dot[aria-current="true"] .dot { background: linear-gradient(var(--gold-light), var(--gold-btn-b)); }
+@media (prefers-reduced-motion: reduce) { .map-track, .map-dot .dot, .map-card, .map-run, .map-page[inert] { transition: none; } }
+.map-arrow:focus-visible, .map-run:focus-visible, .start-mode button:focus-visible, .nt-switch:focus-visible, .cos-open:focus-visible { box-shadow: 0 0 0 4px var(--hl); outline: none; }
+.map-dot:focus-visible { outline: none; } .map-dot:focus-visible .dot { box-shadow: 0 0 0 4px var(--hl); }
 .start-hint.show-badges > :not(.badge-hint) { display: none !important; }
 .start-hint:not(.show-badges) .badge-hint { display: none; }
 /* Lernzeile (nur Albtraum, ab 790 Höhe) */
@@ -592,7 +583,7 @@ body.on-start .help-pop { top: auto; bottom: 58px; }
 .nl-tier.t1 b { color: var(--badge-bronze-a); } .nl-tier.t2 b { color: var(--badge-silver-hi); } .nl-tier.t3 b { color: var(--gold-light); }
 .nl-reward { flex: none; width: 176px; margin: 0; }
 /* Lockplakette (Normal, sobald eine Karte 3 Sterne hat): 680 x 84 */
-.nm-teaser { display: flex; align-items: center; gap: 14px; flex: none; width: 680px; max-width: calc(100vw - 16px); height: 84px; margin-top: 46px; box-sizing: border-box; padding: 0 16px 0 10px;
+.nm-teaser { display: flex; align-items: center; gap: 14px; flex: none; width: 680px; max-width: calc(100vw - 16px); height: 84px; margin-top: 16px; box-sizing: border-box; padding: 0 16px 0 10px;
   border: 3px solid var(--ink); border-radius: var(--radius-card); background: linear-gradient(var(--nightmare-btn-a), var(--nightmare-btn-b)); box-shadow: 0 0 22px rgba(255,90,42,.35);
   color: var(--muted); font: 14px/1.3 var(--font-body); }
 .nm-teaser[hidden] { display: none; }
@@ -690,11 +681,16 @@ body.on-start .help-pop { top: auto; bottom: 58px; }
   /* B-235: schmal zeigt „Endlos“ nur das Zeichen (50 breit), Normal und Albtraum unverändert */
   .start-mode { width: 382px; } .start-mode [data-mode="endless"] { flex: none; min-width: 0; width: 50px; } .start-mode .mode-text { display: none; }
 }
-@media (max-width: 1100px) { .map-table { --detail-w: 360px; --detail-h: 384px; } .map-detail .map-thumb-wrap .map-thumb { height: 160px; } .start-foot { right: 300px; } }
-/* B-211 Hochkant (Notfall, sonst Drehhinweis): Raster 3 Spalten volle Breite, Tafel darunter, Scrollen erlaubt */
+/* B-245 unter 1100 px: Karte schmaler (Formel), Name 20/24, Sterne 24, Zeile 13/16, keine Albtraum-Pille */
+@media (max-width: 1100px) { .map-name { font-size: 20px; line-height: 24px; } .map-stars svg { width: 24px; height: 24px; }
+  .map-best { font-size: 13px; line-height: 16px; } .map-card :is(.map-nm-open, .map-nm-locked) { display: none; } .start-foot { right: 300px; } }
+/* B-245 Hochkant (Notfall, sonst Drehhinweis): 3 Karten je Zeile, die Seite bricht um, Pfeile und Punkte bleiben, Scrollen erlaubt */
 @media (max-width: 759.98px) and (orientation: portrait) {
-  .map-table { --cols: 3 !important; --tile-gap: 8px; --tile-w: calc((100vw - 32px) / 3); flex-direction: column; align-items: center; gap: 8px; }
-  .map-detail { width: calc(100vw - 16px); height: auto; min-height: 250px; }
+  .map-row { --card-w: calc((100vw - 40px) / 3); --gap: 8px; }
+  .map-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 16px; }
+  .map-viewport { flex: 0 0 100%; order: -1; width: auto; }
+  .map-page { flex-wrap: wrap; }
+  .map-arrow { position: static; } /* unter den Karten statt daneben */
 }
 
 #overlay { background: rgba(16,28,14,.7); }
@@ -909,8 +905,7 @@ body.fs-gate #rotate-hint { position: fixed; inset: 0; z-index: 60; display: fle
   #message { max-width: calc(var(--fw) - 20px); white-space: normal; text-align: center; }
   #overlay { position: fixed; inset: 0; z-index: 30; background: rgba(16,28,14,.78); overflow: auto; }
   #test-panel { position: fixed; left: var(--side); bottom: 0; width: var(--fw); max-height: 40vh; overflow: auto; z-index: 25; }
-  /* B-191/B-211 Startbildschirm Handy quer: Kopf 828 x 56, Kartentisch ab y 70 (Kacheln 141 x 121, Tafel daneben), Slots 36, Knopf 48 hoch,
-     kein Bedingungskasten, keine Lern- und Lockplakette; „Aussehen“ 170 x 48 unten links, Ton/Vollbild unten rechts */
+  /* B-191/B-245 Startbildschirm Handy quer: Kopf 828 x 56, Kartenreihe darunter (siehe unten), keine Lern- und Lockplakette; „Aussehen“ 170 x 48 unten links, Ton/Vollbild unten rechts */
   #start-screen { padding: 8px 8px 0; }
   body.on-start .top-buttons { position: fixed; top: auto; right: var(--safe-r); bottom: 14px; display: flex; width: auto; }
   body.on-start .sound-pop { top: auto; bottom: 0; }
@@ -922,38 +917,26 @@ body.fs-gate #rotate-hint { position: fixed; inset: 0; z-index: 60; display: fle
   .start-mode { width: 284px; } .start-mode [data-mode="endless"] { flex: none; width: 44px; } /* B-235: 240 + Zeichen-Knopf 44 */
   .badge-count { width: 172px; height: 42px; padding: 0 10px 0 4px; gap: 6px; font-size: 20px; border-radius: 21px; } .badge-count > svg { width: 32px; height: 32px; }
   .bc-word { font-size: 12px; }
-  /* B-211 Kartentisch: Kachelhöhe aus der Fensterhöhe (121 bei 390), Breite + 20, Lücke 8; Tafel füllt den Rest der Kopfbreite (mind. 210) */
-  .map-table { --tile-gap: 8px; --tile-h: min(121px, calc((100vh - 148px) / 2)); --tile-w: calc(var(--tile-h) + 20px);
-    width: min(828px, calc(100vw - 16px)); gap: 8px; margin-top: 6px; }
-  .map-card { padding: 4px; border-radius: 14px; }
-  .map-card .map-stars { bottom: 3px; gap: 3px; padding: 2px 5px; border-radius: 9px; } .map-card .map-stars svg { width: 14px; height: 14px; }
+  /* B-245 Kartenreihe Handy quer: Karte 136 x 176 (Breite aus Fensterbreite und -höhe), Lücke 10, Pfeile 44 an der Safe-Area,
+     Reihe y 64 bis 262 (Innenrand oben 16, unten 6), Punkte darunter; Albtraum-Pille, Lern- und Lockplakette aus */
+  .map-row { --card-w: max(92px, min(136px, (100vw - var(--safe-l) - var(--safe-r) - 144px) / 5, (100vh - 301px) * 344 / 240 + 8px)); /* mind. 92 (Tippziel Karte) */
+    --card-h: calc((var(--card-w) - 8px) * 240 / 344 + 87px); --gap: 10px; --arrow: 44px; margin: 0 -8px; width: calc(100% + 16px); } /* Pfeile ab Fensterrand (#start-screen hat 8 Innenrand) */
+  .map-viewport { padding: 16px 0 6px; }
+  .map-arrow { top: calc(16px + (var(--card-h) - var(--arrow)) / 2); }
+  .map-prev { left: var(--safe-l); } .map-next { right: var(--safe-r); }
+  .map-arrow svg { width: 26px; height: 26px; }
+  .map-dots { margin-top: 0; }
+  .map-card { padding: 4px 4px 0; border-radius: 14px; } /* radius-plaque */
   .map-thumb { border-radius: 8px; }
-  .map-name { font-size: 16px; line-height: 18px; margin-top: 2px; }
-  .map-card .map-best { display: none; }
-  .map-detail { flex: 1 1 auto; width: auto; min-width: 210px; height: calc(2 * var(--tile-h) + var(--tile-gap)); padding: 5px;
-    display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto 1fr auto; column-gap: 8px; border-radius: 16px; }
-  .map-detail > .map-thumb-wrap { grid-area: 1 / 1; width: 170px; }
-  .map-detail .map-thumb-wrap .map-thumb, #start-screen.nightmare .map-detail .map-thumb { height: auto; aspect-ratio: 170 / 118; }
-  #start-screen.nightmare .map-detail > .map-thumb-wrap { width: 150px; }
-  .map-detail > .md-info { grid-area: 1 / 2; align-items: flex-start; }
-  #start-screen.nightmare .map-detail > .md-info { flex-direction: column; align-items: flex-start; justify-content: flex-start; margin-top: 0; gap: 4px; }
-  .map-detail .map-name, #start-screen.nightmare .map-detail .map-name { margin-top: 0; font-size: 22px; line-height: 24px; }
-  .map-detail .map-stars { margin-top: 4px; gap: 3px; } .map-detail .map-stars svg { width: 18px; height: 18px; }
-  .map-detail .map-best { margin-top: 4px; font-size: 12px; line-height: 15px; text-align: left; }
-  .map-nm-open { width: auto; padding: 0 8px; margin-top: 4px; font-size: 12px; } .map-nm-open svg { width: 14px; height: 14px; }
-  .map-nm-locked { margin-top: 4px; font-size: 12px; }
+  #start-screen.nightmare .map-thumb-wrap::after { border-radius: 8px; }
+  .map-name { font-size: clamp(13px, var(--card-w) * .118, 16px); line-height: 18px; margin-top: 4px; text-shadow: -1.5px 0 var(--ink), 1.5px 0 var(--ink), 0 -1.5px var(--ink), 0 1.5px var(--ink); }
+  .map-stars { gap: 3px; margin-top: 4px; } .map-stars svg { width: 16px; height: 16px; }
+  .map-best { margin-top: 6px; font-size: 12px; line-height: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .map-card :is(.map-nm-open, .map-nm-locked) { display: none; }
+  .map-lock { left: calc(50% - 16px); top: calc(50% - 16px); width: 32px; height: 32px; }
   .map-style { left: 3px; top: 3px; font-size: 10px; padding: 2px 6px 2px 3px; } .map-style i { width: 9px; height: 9px; }
-  .map-detail > :is(.map-badges, .map-need) { grid-area: 2 / 1 / 3 / -1; align-self: center; margin-top: 0; }
-  .map-need { gap: 2px; } .map-need b { font-size: 13px; } .map-need span { font-size: 11px; }
-  .map-badges { height: 44px; gap: 6px; } .map-badges .badge { width: 36px; height: 36px; } /* Tippziel 44 (size-touch-min) */
-  .map-detail > :is(.map-play, .map-nightmare) { grid-area: 3 / 1 / 4 / -1; height: 48px; font-size: 20px; border-radius: 24px; }
-  .map-cond, .nm-learn, .nm-teaser, .start-keys { display: none !important; }
-  .map-nightmare .nm-long { display: none; } .map-nightmare .nm-short { display: inline; }
-  /* B-235: Endlos-Knöpfe nebeneinander in der Knopfzeile der Tafel (48 hoch), mit gespeichertem Lauf kurz „Weiter (N)“ und „Neu“ */
-  .map-detail > .map-runs { grid-area: 3 / 1 / 4 / -1; flex-direction: row; }
-  .map-runs .map-run { flex: 1 1 0; min-width: 0; height: 48px; font-size: 20px; border-radius: 24px; }
-  .map-runs:has(.resume) .nm-long { display: none; } .map-runs:has(.resume) .nm-short { display: inline; } .map-runs:has(.resume) .map-run { padding: 0 4px; font-size: 16px; }
-  @container (max-width: 299px) { .map-detail > .md-info { grid-column: 1 / -1; } }
+  .map-run.new { top: 6px; right: 6px; }
+  .nm-learn, .nm-teaser, .start-keys { display: none !important; }
   .start-head .start-back { left: max(12px, var(--safe-l)); bottom: 70px; width: 170px; font-size: 18px; }
   .start-head .cos-open { left: max(12px, var(--safe-l)); bottom: 14px; width: 170px; height: 48px; font-size: 18px; border-radius: 24px; }
   .start-foot { left: calc(max(12px, var(--safe-l)) + 182px); right: calc(var(--safe-r) + 110px); bottom: 14px; min-height: 48px; }

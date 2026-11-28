@@ -378,3 +378,9 @@ Ersetzt die Skizzen-Optik (Filter) durch das ausgearbeitete Design. Nur Optik, M
 - Akzeptanzkriterien:
   - Balancing-Sim: Welle 20 ohne Lebensverlust mit optimalem Spiel möglich; ohne Türme an den Nebenwegen gehen Leben verloren. Kanonen-Mix mitmessen.
   - Zahlen (GRAVEYARD, Gegnerwerte) legt der Orchestrator dem Menschen vor dem Merge vor.
+
+### B-245: Startbildschirm: Kartenreihe mit Blättern (ersetzt Kartentisch)
+- Status: fertig
+- Aufwand: M
+- Idee: Variante C aus Claude Design (vom Menschen freigegeben, https://claude.ai/artifact/UVZiBkQK3u7KWvzs9zRoc7#artboard-VarianteC). Eine Reihe mit 5 großen Karten je Seite, runde Blätter-Pfeile, Seitenpunkte, ein Klick startet. Detailtafel und Zwei-Klick-Wahl entfallen. Bauvorlage: `docs/design/elemente/Startbildschirm-Kartenreihe.md`.
+- Akzeptanzkriterien: siehe "Messbare Abnahme" in der Bauvorlage; Eingabe-/Layout-Tests des Kartentischs werden ersetzt (Liste im PR, Freigabe durch den Menschen).

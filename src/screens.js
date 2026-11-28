@@ -243,23 +243,23 @@ export function startHeadView(view) {
     : { title: 'Wähle deine Karte', sub: 'Hol 3 Sterne, um den Albtraum zu öffnen' };
 }
 
-// B-211 Kartentisch (Bauvorlage Startbildschirm-Kartenauswahl-6): Kachel im Raster und Detailtafel der gewählten Karte.
-// Spalten des Rasters: zwei Reihen, mindestens 3 Spalten.
-export const tableCols = (n) => Math.max(3, Math.ceil(n / 2));
-// Tipp/Klick auf eine Kachel: eine nicht gewählte Karte wird nur gewählt (auch gesperrt, zur Info),
-// die gewählte startet, wenn sie in dieser Ansicht spielbar ist. Rückgabe 'select' | 'start' | 'none'.
-export function tileTap(card, view, selectedId) {
-  if (card.id !== selectedId) return 'select';
+// B-245 Kartenreihe (Bauvorlage Startbildschirm-Kartenreihe): je Seite SCREENS.pageSize Karten, Blättern per Pfeil, Punkt,
+// Wischen oder Tastatur; ein Klick auf eine spielbare Karte startet sie.
+// Seiten für n Karten (mindestens eine)
+export const pageCount = (n) => Math.max(1, Math.ceil(n / SCREENS.pageSize));
+// Seite der Karte mit Index i
+export const pageOf = (i) => Math.floor(Math.max(0, i) / SCREENS.pageSize);
+// Klick/Tipp auf eine Karte: 'start', wenn sie in dieser Ansicht spielbar ist, sonst 'none' (gesperrt)
+export function cardTap(card, view) {
   return (view === 'nightmare' ? card.nightmare : card.open) ? 'start' : 'none';
 }
-// Pfeil hoch/runter: um eine Reihe (cols) springen, nur auf eine spielbare Karte; sonst bleibt die Wahl stehen.
-export function moveFocusRow(cards, currentId, dir, cols) {
-  const i = cards.findIndex((c) => c.id === currentId);
-  const t = cards[i + dir * cols];
-  return i >= 0 && t?.open ? t.id : currentId;
+// Wischen: +1 = nächste Seite (nach links gewischt), -1 = vorige, 0 = kein Blättern (zu kurz oder eher senkrecht)
+export function swipeDir(dx, dy) {
+  if (Math.abs(dx) < SCREENS.swipeMin || Math.abs(dx) <= Math.abs(dy)) return 0;
+  return dx < 0 ? 1 : -1;
 }
-// Kachel als HTML (rein, testbar). view 'normal' | 'nightmare' | 'endless' (B-235). Normal gesperrt: disabled (wie bisher, Tipp geht an die Hülle);
-// Albtraum gesperrt: aria-disabled (wählbar). Albtraum: statt Sternen drei Mini-Abzeichen 20.
+// Karte als HTML (rein, testbar). view 'normal' | 'nightmare' | 'endless' (B-235). Normal gesperrt: disabled;
+// Albtraum gesperrt: aria-disabled. Normal: Sterne 28 und Albtraum-Pille; Albtraum: Stil-Schild und drei Abzeichen 28.
 export function tileHtml(card, view, progress) {
   if (view === 'endless') return endlessTileHtml(card);
   const nm = view === 'nightmare';
@@ -267,77 +267,46 @@ export function tileHtml(card, view, progress) {
   const label = nm ? `${card.name} im Albtraum${card.nightmare ? '' : `, gesperrt: ${NM_LOCKED}`}` : card.label;
   const lockAttr = usable ? '' : (nm ? ' aria-disabled="true"' : ' disabled');
   const marks = nm
-    ? `<span class="map-stars map-minibadges">${badgeSlots(progress, card.id).map((x) => badgeSvg(20, x.reached ? x.tier : 0)).join('')}</span>`
-    : `<span class="map-stars">${starsHtml(card.stars, 18)}</span>`;
+    ? `<span class="map-stars map-minibadges">${badgeSlots(progress, card.id).map((x) => badgeSvg(28, x.reached ? x.tier : 0)).join('')}</span>`
+    : `<span class="map-stars">${starsHtml(card.stars, 28)}</span>`;
   const nmBest = nightmareProgress(progress, card.id).bestWave ?? 0;
   const line = !nm ? card.line : !card.nightmare ? NM_NEED : nmBest > 0 ? `Beste Welle ${nmBest} / ${MAX_WAVES}` : 'Noch nicht gespielt';
-  return `<button class="map-card plq" data-map="${card.id}" aria-label="${label}" aria-pressed="false"${lockAttr}>`
-    + `<span class="map-thumb-wrap"><canvas class="map-thumb" width="${SCREENS.thumb.width}" height="${SCREENS.thumb.height}"></canvas>${usable ? '' : LOCK_SVG}${marks}</span>`
+  let shield = '';
+  if (nm) {
+    const st = nmStyleOf(card.id);
+    shield = `<span class="map-style"><i style="background:${st.eye}"></i>${st.name}</span>`;
+  }
+  const pill = nm || !card.open ? '' : card.nightmare
+    ? `<span class="map-nm-open">${MOON_SVG(16)}Albtraum offen</span>`
+    : '<span class="map-nm-locked">Albtraum ab 3 Sternen</span>';
+  return `<button type="button" class="map-card plq" data-map="${card.id}" aria-label="${label}"${lockAttr}>`
+    + `<span class="map-thumb-wrap"><canvas class="map-thumb" width="${SCREENS.thumb.width}" height="${SCREENS.thumb.height}"></canvas>${usable ? '' : LOCK_SVG}${shield}</span>`
+    + `<span class="map-name">${card.name}</span>${marks}<span class="map-best">${line}</span>${pill}</button>`;
+}
+// B-235: Karte der Endlos-Ansicht (card aus endlessCards): Vorschau, Name, Rekord bzw. „Weiter ab Welle n“ (gespeicherter Lauf);
+// gesperrt aria-disabled mit kurzer Zeile.
+function endlessTileHtml(card) {
+  const line = !card.open ? ENDLESS_LOCKED_SHORT : card.resumeWave > 0 ? `Weiter ab Welle ${card.resumeWave}`
+    : card.bestWave > 0 ? `Rekord: Welle ${card.bestWave}` : card.line;
+  return `<button type="button" class="map-card plq" data-map="${card.id}" aria-label="${card.label}"${card.open ? '' : ' aria-disabled="true"'}>`
+    + `<span class="map-thumb-wrap"><canvas class="map-thumb" width="${SCREENS.thumb.width}" height="${SCREENS.thumb.height}"></canvas>${card.open ? '' : LOCK_SVG}</span>`
     + `<span class="map-name">${card.name}</span><span class="map-best">${line}</span></button>`;
 }
-// Detailtafel der gewählten Karte als HTML (rein, testbar). Normal: Vorschau, Name, Sterne, Bestwert, Albtraum-Zeile, Knopf „Spielen“
-// (gesperrt: „Gesperrt“, aria-disabled). Albtraum: Vorschau mit Stil-Schild, Name und Sterne, Slots, Bedingungskasten und Knopf
-// „Albtraum spielen“; gesperrt mit Schloss, „3 Sterne nötig“ und Knopf „Gesperrt“ (aria-disabled).
-export function detailHtml(card, view, progress) {
-  const nm = view === 'nightmare';
-  const thumb = `<canvas class="map-thumb" width="${SCREENS.thumb.width}" height="${SCREENS.thumb.height}"></canvas>`;
-  const lockedBtn = (cls, what) => `<button type="button" class="${cls} locked" data-map="${card.id}" aria-disabled="true" aria-label="${card.name}${what}: gesperrt">${SMALL_LOCK}Gesperrt</button>`;
-  if (view === 'endless') return endlessDetailHtml(card, thumb, lockedBtn);
-  if (!nm) {
-    const nmLine = !card.open ? '' : card.nightmare
-      ? `<span class="map-nm-open">${MOON_SVG(16)}Albtraum offen</span>`
-      : '<span class="map-nm-locked">Albtraum ab 3 Sternen</span>';
-    const play = card.open
-      ? `<button type="button" class="map-play" data-map="${card.id}" aria-label="${card.name} spielen">Spielen</button>`
-      : lockedBtn('map-play', '');
-    return `<span class="map-thumb-wrap">${thumb}${card.open ? '' : LOCK_SVG}</span>`
-      + `<span class="md-info"><span class="map-name">${card.name}</span><span class="map-stars">${starsHtml(card.stars, 28)}</span>`
-      + `<span class="map-best">${card.line}</span>${nmLine}</span>${play}`;
-  }
-  const st = nmStyleOf(card.id);
-  const shield = `<span class="map-style"><i style="background:${st.eye}"></i>${st.name}</span>`;
-  const wrap = `<span class="map-thumb-wrap">${thumb}${card.nightmare ? '' : LOCK_SVG}${shield}</span>`;
-  const head = `<span class="md-info"><span class="map-name">${card.name}</span><span class="map-stars">${starsHtml(card.stars, 22)}</span></span>`;
-  if (!card.nightmare) {
-    return `${wrap}${head}<span class="map-need"><b>${NM_NEED}</b><span>Hol den 3. Stern im Normalmodus</span></span>`
-      + `<button type="button" class="map-nightmare locked" data-map="${card.id}" aria-disabled="true" aria-label="${card.name} im Albtraum: gesperrt, ${NM_NEED}">${SMALL_LOCK}Gesperrt</button>`;
-  }
-  const slots = badgeSlots(progress, card.id);
-  const info = nightmareCardInfo(progress, card.id);
-  return `${wrap}${head}`
-    + `<button type="button" class="map-badges" data-map="${card.id}" aria-label="Abzeichen ${card.name}: ${slots.map((x) => x.label).join('; ')}">`
-    + `${slots.map((x) => badgeSvg(44, x.reached ? x.tier : 0, x.label)).join('')}</button>`
-    + `<span class="map-cond"><span>${info.cond}</span><span>${info.next}</span></span>`
-    + `<button type="button" class="map-nightmare" data-map="${card.id}" aria-label="${card.name} im Albtraum-Modus spielen">`
-    + '<span class="nm-long">Albtraum spielen</span><span class="nm-short">Spielen</span></button>';
-}
-// B-235: Kachel der Endlos-Ansicht (card aus endlessCards): Vorschau, Name, Rekord (kurz, „mit Wiederholung“ nur in der Tafel);
-// gesperrt aria-disabled (wählbar zur Info).
-function endlessTileHtml(card) {
-  return `<button class="map-card plq" data-map="${card.id}" aria-label="${card.label}" aria-pressed="false"${card.open ? '' : ' aria-disabled="true"'}>`
-    + `<span class="map-thumb-wrap"><canvas class="map-thumb" width="${SCREENS.thumb.width}" height="${SCREENS.thumb.height}"></canvas>${card.open ? '' : LOCK_SVG}</span>`
-    + `<span class="map-name">${card.name}</span><span class="map-best">${!card.open ? ENDLESS_LOCKED_SHORT : card.bestWave > 0 ? `Rekord: Welle ${card.bestWave}` : card.line}</span></button>`;
-}
-// B-235: Detailtafel der Endlos-Ansicht: Vorschau, Name, Rekord (ggf. „mit Wiederholung“); offen mit gespeichertem Lauf
-// „Fortsetzen (Welle N)“ und „Neuer Lauf“, sonst nur „Neuer Lauf“; gesperrt „Gewinne die Karte erst im Normalmodus“ und „Gesperrt“.
-function endlessDetailHtml(card, thumb, lockedBtn) {
-  const head = `<span class="map-thumb-wrap">${thumb}${card.open ? '' : LOCK_SVG}</span>`
-    + `<span class="md-info"><span class="map-name">${card.name}</span><span class="map-best">${card.line}</span></span>`;
-  if (!card.open) return head + lockedBtn('map-play', ' endlos');
-  const resume = card.resumeWave > 0
-    ? `<button type="button" class="map-play map-run resume" data-map="${card.id}" data-run="resume" aria-label="${card.name}: Lauf fortsetzen ab Welle ${card.resumeWave}">`
-      + `<span class="nm-long">Fortsetzen (Welle ${card.resumeWave})</span><span class="nm-short">Weiter (${card.resumeWave})</span></button>`
+// B-245: Kreispfeil (24er Box) des Knopfs „neuer Endlos-Lauf“
+const RESTART_SVG = '<svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke-linecap="round" stroke-linejoin="round">'
+  + '<path d="M18.5 13 A6.5 6.5 0 1 1 15.5 6.5 M15.5 2.5 V6.8 H11.2" stroke="var(--ink)" stroke-width="5"/>'
+  + '<path d="M18.5 13 A6.5 6.5 0 1 1 15.5 6.5 M15.5 2.5 V6.8 H11.2" stroke="var(--cream)" stroke-width="2.2"/></g></svg>';
+// Inhalt einer Kartenhülle (.map-slot): Karte, in der Endlos-Ansicht mit gespeichertem Lauf dazu der runde Knopf „neuer Lauf“
+export function mapSlotHtml(card, view, progress) {
+  const fresh = view === 'endless' && card.open && card.resumeWave > 0
+    ? `<button type="button" class="map-run new" data-map="${card.id}" data-run="new" aria-label="${card.name}: neuen Endlos-Lauf starten">${RESTART_SVG}</button>`
     : '';
-  const fresh = `<button type="button" class="map-play map-run new${resume ? ' second' : ''}" data-map="${card.id}" data-run="new" aria-label="${card.name}: neuen Endlos-Lauf starten">`
-    + '<span class="nm-long">Neuer Lauf</span><span class="nm-short">Neu</span></button>';
-  return `${head}<span class="map-runs">${resume}${fresh}</span>`;
+  return tileHtml(card, view, progress) + fresh;
 }
-// Kachel und Tafel einer Karte zusammen (Übersicht und Prüfung)
-export const mapSlotHtml = (card, view, progress) => tileHtml(card, view, progress) + detailHtml(card, view, progress);
 // B-191: Lernzeile (Albtraum) und Lockplakette (Normal) als HTML
 function learnHtml() {
   const tiers = [['Bronze', `Welle ${MAX_WAVES} im Albtraum schaffen`], ['Silber', 'dazu kein Leben verlieren'], ['Gold', 'dazu die Bedingung der Karte']];
-  return `<div class="nl-intro"><h2>So holst du Abzeichen</h2><p>Jede Karte hat drei Stufen. Tippe auf die Slots einer Karte für ihre Bedingungen.</p></div>`
+  return `<div class="nl-intro"><h2>So holst du Abzeichen</h2><p>Jede Karte hat drei Stufen. Zeige auf eine Karte für ihre Bedingungen.</p></div>`
     + tiers.map(([name, text], i) => `<div class="nl-tier t${i + 1}">${badgeSvg(64, i + 1)}<span><b>${name}</b>${text}</span></div>`).join('')
     + '<p class="nl-reward">Gold schaltet den Nacht-Look der Karte frei, Gold auf allen Karten die goldenen Türme.</p>';
 }
@@ -346,9 +315,13 @@ function teaserHtml(n) {
     + `<button type="button" class="wbtn wbtn-night nt-switch">${MOON_SVG(20)}Umschalten</button>`;
 }
 export function mountStartScreen(root, opts) {
-  const list = root.querySelector('.map-cards');
-  const table = root.querySelector('.map-table');
-  const detail = root.querySelector('.map-detail');
+  // B-245: Kartenreihe: .map-row (Pfeile, .map-viewport > .map-track mit einer .map-page je Seite) und Seitenpunkte .map-dots
+  const row = root.querySelector('.map-row');
+  const viewport = root.querySelector('.map-viewport');
+  const track = root.querySelector('.map-track');
+  const prev = root.querySelector('.map-prev');
+  const next = root.querySelector('.map-next');
+  const dots = root.querySelector('.map-dots');
   const modeBar = root.querySelector('.start-mode');
   const counter = root.querySelector('.badge-count');
   const hint = root.querySelector('.start-hint');
@@ -358,11 +331,14 @@ export function mountStartScreen(root, opts) {
   let closable = false;
   let cards = [];
   let progress = null;
-  let selected = null; // B-211: gewählte Karte (Kachel .current, Inhalt der Tafel)
+  let selected = null; // gewählte Karte (.current): zuletzt gespielte bzw. per Pfeiltaste gewählte
   let ecards = []; // B-235: Karten der Endlos-Ansicht
   let view = 'normal'; // B-184: Ansicht Normal oder Albtraum (B-235: oder Endlos)
+  let page = 0; // B-245: sichtbare Seite
+  let pages = 1;
+  let swiped = false; // B-245: nach einem Wisch kein Start durch den folgenden Klick (bis zum nächsten Druck)
   const selectable = () => (view === 'nightmare' ? cards.map((c) => ({ ...c, open: c.nightmare })) : view === 'endless' ? ecards : cards);
-  const viewCards = () => (view === 'endless' ? ecards : cards); // B-235: Kacheln und Tafel der Ansicht
+  const viewCards = () => (view === 'endless' ? ecards : cards); // B-235: Karten der Ansicht
 
   const sym = root.querySelector('.start-sym');
   const title = root.querySelector('.start-title');
@@ -375,7 +351,7 @@ export function mountStartScreen(root, opts) {
     const nm = view === 'nightmare';
     const en = view === 'endless'; // B-235
     ecards = en ? endlessCards(progress, opts.getRuns?.() ?? {}, { allOpen: opts.allOpen }) : [];
-    // vorgewählte Karte (bisherige Wahl, sonst die des Spiels); in der Albtraum-Ansicht die erste spielbare, wenn sie dort gesperrt ist
+    // vorgewählte Karte (bisherige Wahl, sonst die des Spiels); in Albtraum/Endlos die erste spielbare, wenn sie dort gesperrt ist
     const usableIds = selectable().filter((c) => c.open).map((c) => c.id);
     const want = selected ?? opts.currentMap();
     selected = usableIds.includes(want) ? want : (usableIds[0] ?? want);
@@ -394,18 +370,53 @@ export function mountStartScreen(root, opts) {
       counter.innerHTML = `${nm ? badgeSvg(38, 3) : en ? INF_SVG(36) : starSvg(true, 36)}<span aria-hidden="true"><span class="bc-word">${word} </span><span class="bc-num">${num}</span></span>`;
     }
     hint?.classList.remove('show-badges');
-    table?.style.setProperty('--cols', String(tableCols(cards.length)));
-    list.replaceChildren(...viewCards().map((card) => {
+    // B-245: Seiten mit je SCREENS.pageSize Karten
+    const list = viewCards();
+    pages = pageCount(list.length);
+    const pageEls = Array.from({ length: pages }, (_, p) => {
+      const el = document.createElement('div');
+      el.className = 'map-page';
+      el.setAttribute('role', 'list');
+      el.setAttribute('aria-label', `Seite ${p + 1} von ${pages}`);
+      return el;
+    });
+    list.forEach((card, i) => {
       const slot = document.createElement('div');
       slot.className = 'map-slot';
       slot.setAttribute('role', 'listitem');
-      slot.innerHTML = tileHtml(card, view, progress);
-      paintThumb(slot.querySelector('canvas'), card.id, { night: nm });
-      // B-211: Klick wählt, Klick auf die gewählte Kachel startet. Auf der Hülle, damit auch gesperrte (disabled) Kacheln wählbar sind.
-      slot.addEventListener('click', () => tap(card));
-      return slot;
-    }));
-    select(selected);
+      slot.innerHTML = mapSlotHtml(card, view, progress);
+      const btn = slot.querySelector('.map-card');
+      btn.classList.toggle('current', card.id === selected);
+      paintThumb(btn.querySelector('canvas'), card.id, { night: nm });
+      // ein Klick startet die Karte (gesperrt: nichts)
+      btn.addEventListener('click', () => { if (cardTap(card, view) === 'start') pick(card.id, view); });
+      // B-184: Albtraum am Desktop: Hover/Fokus schreibt die Bedingungen der Karte in den Hinweis
+      if (nm) {
+        btn.addEventListener('mouseenter', () => showBadgeHint(progress, card));
+        btn.addEventListener('focus', () => showBadgeHint(progress, card));
+        btn.addEventListener('mouseleave', hideBadgeHint);
+        btn.addEventListener('blur', hideBadgeHint);
+      }
+      // B-235: runder Knopf „neuer Lauf“ (nur mit gespeichertem Lauf)
+      slot.querySelector('.map-run')?.addEventListener('click', () => pick(card.id, 'endless', { resume: false }));
+      pageEls[pageOf(i)].append(slot);
+    });
+    track?.replaceChildren(...pageEls);
+    if (dots) {
+      dots.replaceChildren(...pageEls.map((_, p) => {
+        const d = document.createElement('button');
+        d.type = 'button';
+        d.className = 'map-dot';
+        d.setAttribute('aria-label', `Seite ${p + 1} von ${pages}`);
+        d.innerHTML = '<span class="dot"></span>';
+        d.addEventListener('click', () => setPage(p, { animate: true }));
+        return d;
+      }));
+    }
+    row?.classList.toggle('single', pages <= 1);
+    dots?.classList.toggle('single', pages <= 1);
+    // Seite der gewählten Karte, ohne Gleiten
+    setPage(pageOf(list.findIndex((c) => c.id === selected)), { animate: false });
     // B-191: Lernzeile nur im Albtraum (Höhe per CSS), Lockplakette nur im Normalmodus mit mindestens einer offenen Karte
     const nmOpen = cards.filter((c) => c.nightmare).length;
     if (learn) { learn.hidden = !nm; if (nm && !learn.firstChild) learn.innerHTML = learnHtml(); }
@@ -417,34 +428,40 @@ export function mountStartScreen(root, opts) {
       }
     }
   }
-  // B-211: Karte wählen: Kachel markieren (.current, aria-pressed) und die Tafel mit ihr füllen
-  function select(id) {
-    const card = viewCards().find((c) => c.id === id);
-    if (!card) return;
-    const same = selected === id && detail?.dataset.map === id && detail.dataset.view === view;
-    selected = id;
-    for (const b of list.querySelectorAll('.map-card')) {
-      b.classList.toggle('current', b.dataset.map === id);
-      b.setAttribute('aria-pressed', String(b.dataset.map === id));
+  // B-245: Seite zeigen. animate false: ohne Gleiten (Öffnen, Moduswechsel). Andere Seiten sind inert (kein Tab, kein Klick).
+  function setPage(p, { animate = true } = {}) {
+    page = Math.max(0, Math.min(pages - 1, p));
+    if (track) {
+      if (!animate) track.style.transition = 'none';
+      track.style.setProperty('--page', String(page));
+      if (!animate) { void track.offsetWidth; track.style.transition = ''; }
+      [...track.children].forEach((el, i) => { el.inert = i !== page; });
     }
-    if (!detail || same) return;
-    const nm = view === 'nightmare';
-    detail.dataset.map = id;
-    detail.dataset.view = view;
-    detail.innerHTML = detailHtml(card, view, progress);
-    paintThumb(detail.querySelector('canvas'), card.id, { night: nm });
-    detail.querySelector('.map-play:not(.locked):not(.map-run)')?.addEventListener('click', () => pick(card.id, 'normal'));
-    detail.querySelector('.map-nightmare:not(.locked)')?.addEventListener('click', () => pick(card.id, 'nightmare'));
-    detail.querySelector('.map-badges')?.addEventListener('click', () => showBadgeHint(progress, card));
-    // B-235: Endlos-Knöpfe „Fortsetzen“ und „Neuer Lauf“
-    for (const b of detail.querySelectorAll('.map-run')) b.addEventListener('click', () => pick(card.id, 'endless', { resume: b.dataset.run === 'resume' }));
+    if (prev) prev.disabled = page === 0;
+    if (next) next.disabled = page >= pages - 1;
+    [...(dots?.children ?? [])].forEach((d, i) => {
+      if (i === page) d.setAttribute('aria-current', 'true');
+      else d.removeAttribute('aria-current');
+    });
   }
-  function tap(card) {
-    const action = tileTap(card, view, selected);
-    if (action === 'select') select(card.id);
-    else if (action === 'start') pick(card.id, view);
-  }
-  // B-184: Tipp auf die Slot-Reihe schreibt die drei Bedingungen in den Hinweis
+  prev?.addEventListener('click', () => setPage(page - 1));
+  next?.addEventListener('click', () => setPage(page + 1));
+  // B-245: Wischen (nur Finger) blättert; der Klick danach startet keine Karte
+  let swipe = null;
+  viewport?.addEventListener('pointerdown', (ev) => { swiped = false; swipe = ev.pointerType === 'touch' ? { x: ev.clientX, y: ev.clientY } : null; });
+  viewport?.addEventListener('pointercancel', () => { swipe = null; });
+  viewport?.addEventListener('pointerup', (ev) => {
+    if (!swipe) return;
+    const dir = swipeDir(ev.clientX - swipe.x, ev.clientY - swipe.y);
+    swipe = null;
+    if (!dir) return;
+    swiped = true;
+    setPage(page + dir);
+  });
+  viewport?.addEventListener('click', (ev) => {
+    if (swiped) { ev.stopPropagation(); ev.preventDefault(); swiped = false; }
+  }, true);
+  // B-184: Bedingungen der drei Stufen einer Karte im Hinweis
   function showBadgeHint(progress, card) {
     if (!hint) return;
     const slots = badgeSlots(progress, card.id);
@@ -453,6 +470,7 @@ export function mountStartScreen(root, opts) {
     text.textContent = `${card.name}: ${slots.map((x) => x.label.replace(', offen', '')).join(' · ')}`;
     hint.classList.add('show-badges');
   }
+  function hideBadgeHint() { hint?.classList.remove('show-badges'); }
   function setView(v) {
     if (v === view) return;
     view = v;
@@ -462,9 +480,16 @@ export function mountStartScreen(root, opts) {
     const b = ev.target instanceof Element ? ev.target.closest('button[data-mode]') : null;
     if (b) setView(['nightmare', 'endless'].includes(b.dataset.mode) ? b.dataset.mode : 'normal');
   });
-  const cardBtn = (id) => list.querySelector(`.map-card[data-map="${id}"]`);
+  const cardBtn = (id) => track?.querySelector(`.map-card[data-map="${id}"]`);
+  // Karte wählen (.current); liegt sie auf einer anderen Seite, blättert die Reihe dorthin
+  function select(id) {
+    selected = id;
+    for (const b of track?.querySelectorAll('.map-card') ?? []) b.classList.toggle('current', b.dataset.map === id);
+  }
   function focusCard(id) {
     select(id);
+    const i = viewCards().findIndex((c) => c.id === id);
+    if (i >= 0 && pageOf(i) !== page) setPage(pageOf(i));
     cardBtn(id)?.focus({ preventScroll: true });
   }
   // B-235: Endlos: extra.resume (Fortsetzen); ohne Angabe setzt die Karte einen gespeicherten Lauf fort
@@ -487,12 +512,11 @@ export function mountStartScreen(root, opts) {
     if (back) back.hidden = !canClose;
     view = ['nightmare', 'endless'].includes(opts.currentMode?.()) ? opts.currentMode() : 'normal';
     selected = null;
-    if (detail) delete detail.dataset.map;
     build();
     root.hidden = false;
     document.body.classList.add('on-start');
     root.scrollTop = 0;
-    list.querySelector('.map-card.current')?.focus({ preventScroll: true });
+    track?.querySelector('.map-card.current')?.focus({ preventScroll: true });
   }
   function hide() {
     root.hidden = true;
@@ -506,25 +530,21 @@ export function mountStartScreen(root, opts) {
     const onTopButton = ev.target instanceof Element && ev.target.closest('.top-buttons');
     if (key.toLowerCase() === 'm') return false;
     if (onTopButton && (key === 'Enter' || key === ' ')) return true; // Knopf löst selbst aus, Spiel bekommt die Taste nicht
-    // B-184: Umschalter und Slot-Reihe sind eigene Knöpfe (B-185: auch „Aussehen“)
-    const ownButton = ev.target instanceof Element && ev.target.closest('.start-mode, .map-badges, .cos-open, .nm-teaser, .start-back, .map-run'); // B-185: Knopf „Aussehen“, B-235: Endlos-Knöpfe
+    // B-184: Umschalter und eigene Knöpfe (B-185: „Aussehen“, B-235: „neuer Lauf“, B-245: Blätter-Pfeile und Seitenpunkte)
+    const ownButton = ev.target instanceof Element && ev.target.closest('.start-mode, .cos-open, .nm-teaser, .start-back, .map-run, .map-arrow, .map-dot');
     if (ownButton && (key === 'Enter' || key === ' ')) return true;
     if (key === 'ArrowLeft' || key === 'ArrowRight') { ev.preventDefault(); focusCard(moveFocus(selectable(), current(), key === 'ArrowLeft' ? -1 : 1)); }
-    else if (key === 'ArrowUp' || key === 'ArrowDown') { ev.preventDefault(); focusCard(moveFocusRow(selectable(), current(), key === 'ArrowUp' ? -1 : 1, tableCols(cards.length))); }
+    else if (key === 'ArrowUp' || key === 'ArrowDown') ev.preventDefault(); // B-245: eine Reihe, ohne Wirkung
     else if (key === 'Enter' || key === ' ') {
       ev.preventDefault();
-      const btn = ev.target instanceof Element ? ev.target.closest('.map-nightmare, .map-play') : null;
-      if (btn?.classList.contains('locked')) return true; // B-191: Knopf „Gesperrt“
-      if (btn) { pick(btn.dataset.map, btn.classList.contains('map-nightmare') ? 'nightmare' : 'normal'); return true; }
       const focused = ev.target instanceof Element ? ev.target.closest('.map-card') : null;
       pick(focused?.dataset.map ?? current(), view);
     } else if (key === 'Escape') close();
     return true; // alle Spieltasten sind gesperrt (Tab bewegt weiter den Fokus, main.js nutzt Tab nicht)
   }
   function close() { if (closable) hide(); }
-  // Fokus per Tab zieht die Wahl mit (auch auf eine im Albtraum gesperrte Kachel, aria-disabled). Nicht bei Maus/Tipp:
-  // dort fokussiert der Druck die Kachel vor dem Klick, und der Klick soll erst wählen, nicht starten.
-  list.addEventListener('focusin', (ev) => {
+  // Fokus per Tab zieht die Wahl mit (auch auf eine im Albtraum gesperrte Karte, aria-disabled). Nicht bei Maus/Tipp.
+  track?.addEventListener('focusin', (ev) => {
     const b = ev.target.closest('.map-card');
     if (b && !b.disabled && b.dataset.map !== selected && b.matches(':focus-visible')) select(b.dataset.map);
   });

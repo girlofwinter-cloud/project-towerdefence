@@ -1,4 +1,5 @@
 # Start-Kartenwahl-6 (C5b): Kartentisch mit Kacheln in zwei Reihen und Detailtafel, für 6 bis 8 Karten (Normal und Albtraum)
+> Ersetzt durch `Startbildschirm-Kartenreihe.md` (B-245).
 Fläche: entfällt (keine Fläche beauftragt; Ist-Screenshots shots-kartenwahl/desk-nm.png, handy-nm.png). Backlog: B-211 (Folge). Stand: agent/karte-friedhof@b6c17f1.
 
 Idee: links ein Raster kleiner Kartenkacheln (`.map-slot > .map-card`, Spalten = ceil(n/2), also 6 → 3x2, 7-8 → 4x2), rechts eine
