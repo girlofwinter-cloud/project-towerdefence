@@ -5,7 +5,7 @@ import { START_LIVES, PROGRESS_KEY, STAR_LIVES_SHARE, MAX_WAVES } from '../src/c
 import {
   emptyProgress, loadProgress, saveProgress, recordResult, starsFor, isUnlocked, mapProgress, starText, resultLines, MAP_ORDER, startMap, sanitizeProgress, mapAfterResult,
 } from '../src/progress.js';
-import { endlessProgress, endlessUnlocked } from '../src/progress.js'; // B-218
+import { endlessProgress, endlessUnlocked } from '../src/progress.js'; // B-233
 
 // Einfacher Fake-Speicher mit getItem/setItem wie localStorage.
 function fakeStorage(initial = {}) {
@@ -606,8 +606,8 @@ test('B-185: frisch freigeschaltete Belohnung ist sofort an, bewusstes Aus bleib
   assert.deepEqual(activeCosmetics(loadProgress(s), 'meadow'), { night: true, goldTowers: false });
 });
 
-// ---- B-218: Endlos-Rekord ----
-test('B-218: Endlos-Rekord nur bei Verbesserung, keine Sterne und keine Freischaltung', () => {
+// ---- B-233: Endlos-Rekord ----
+test('B-233: Endlos-Rekord nur bei Verbesserung, keine Sterne und keine Freischaltung', () => {
   const p = emptyProgress();
   assert.deepEqual(endlessProgress(p, 'meadow'), { bestWave: 0 });
   let r = recordResult(p, { mapId: 'meadow', status: 'lost', wave: 25, lives: 0, mode: 'endless' });
@@ -630,7 +630,7 @@ test('B-218: Endlos-Rekord nur bei Verbesserung, keine Sterne und keine Freischa
   assert.equal(p.endless.nirgendwo, undefined);
 });
 
-test('B-218: sanitize verwirft Endlos-Müll, Rundreise behält Rekord', () => {
+test('B-233: sanitize verwirft Endlos-Müll, Rundreise behält Rekord', () => {
   const p = sanitizeProgress({ maps: {}, endless: { meadow: { bestWave: 33.7, retried: true }, ice: { bestWave: -1 },
     fork: { bestWave: 'x' }, twin: { bestWave: 4, retried: 'ja' }, foo: { bestWave: 9 }, volcano: null } });
   assert.deepEqual(p.endless, { meadow: { bestWave: 33, retried: true }, twin: { bestWave: 4 } });
@@ -641,7 +641,7 @@ test('B-218: sanitize verwirft Endlos-Müll, Rundreise behält Rekord', () => {
   assert.deepEqual(loadProgress(store).endless, p.endless);
 });
 
-test('B-218: endlessUnlocked erst nach Normal-Sieg der Karte', () => {
+test('B-233: endlessUnlocked erst nach Normal-Sieg der Karte', () => {
   const p = emptyProgress();
   assert.equal(endlessUnlocked(p, 'meadow'), false);
   recordResult(p, { mapId: 'meadow', status: 'lost', wave: 15, lives: 0 });

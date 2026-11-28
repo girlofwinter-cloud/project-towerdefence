@@ -1,4 +1,4 @@
-// Tests für B-219: Endlos-Lauf speichern und fortsetzen (src/endless-save.js).
+// Tests für B-234: Endlos-Lauf speichern und fortsetzen (src/endless-save.js).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ENDLESS_SAVE_KEY } from '../src/config.js';

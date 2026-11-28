@@ -1,4 +1,4 @@
-// B-219: Endlos-Lauf speichern und fortsetzen. Reine Logik ohne DOM: der Speicher wird als Objekt mit
+// B-234: Endlos-Lauf speichern und fortsetzen. Reine Logik ohne DOM: der Speicher wird als Objekt mit
 // getItem/setItem/removeItem übergeben. Gespeichert wird nur zwischen zwei Wellen; Wege und Karten-Daten
 // kommen beim Laden wieder aus createGame, der Schnappschuss enthält nur den veränderlichen Zustand.
 import { MAPS, TOWER_TYPES, ABILITIES, MAX_LEVEL, TARGET_MODES, TILE, ENDLESS_SAVE_KEY } from './config.js';

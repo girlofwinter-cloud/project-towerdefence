@@ -9,7 +9,7 @@ import { MASTER_FX } from './config.js'; // B-173/B-174: Lebensdauer reiner Dars
 import { GOLD_CONDITIONS } from './config.js'; // B-183: Gold-Bedingungen im Albtraum
 import { NIGHTMARE } from './config.js'; // B-182: Albtraum-Modus
 import { GRAVEYARD } from './config.js'; // B-210: Friedhof-Spawns
-import { ENDLESS, endlessStage, endlessWaveFor, endlessRewardFactor } from './config.js'; // B-218: Endlos-Modus
+import { ENDLESS, endlessStage, endlessWaveFor, endlessRewardFactor } from './config.js'; // B-233: Endlos-Modus
 
 // Map-Modifikatoren mit Standardwerten (1 = unverändert); unbekannte Karte = Standardkarte.
 export function mapModifiers(mapId) {
@@ -19,7 +19,7 @@ export function mapModifiers(mapId) {
 
 // B-182: Spielmodi. 'nightmare' ergänzt die Karten-Modifikatoren um die NIGHTMARE-Werte (config.js);
 // im Normalmodus bleiben die Modifikatoren unverändert.
-// B-218: 'endless' (Endlos-Modus) hat keine Albtraum-Werte, nur die Kennung endless.
+// B-233: 'endless' (Endlos-Modus) hat keine Albtraum-Werte, nur die Kennung endless.
 export const MODES = ['normal', 'nightmare', 'endless'];
 export function modeModifiers(mode) {
   if (mode === 'endless') return { endless: true };
@@ -31,12 +31,12 @@ export function modeModifiers(mode) {
 export function maxLives(state) {
   return state.modifiers?.maxLives ?? START_LIVES;
 }
-// B-218: Stufe (Wellennummer der bisherigen Kurve), die die Stärke der Welle bestimmt: im Endlos-Modus
+// B-233: Stufe (Wellennummer der bisherigen Kurve), die die Stärke der Welle bestimmt: im Endlos-Modus
 // endlessStage(wave), sonst die Welle selbst. Welle < 1 bleibt unverändert.
 export function stageOf(state, wave = state.wave) {
   return state.mode === 'endless' && wave >= 1 ? endlessStage(wave) : wave;
 }
-// B-218: Gegnerliste einer Welle (Endlos-Modus mit Thema und Seed)
+// B-233: Gegnerliste einer Welle (Endlos-Modus mit Thema und Seed)
 function waveList(state, wave) {
   if (state.mode === 'endless') return endlessWaveFor(wave, state.mapId, waveMods(state), state.seed);
   return waveFor(wave, state.mapId, waveMods(state));
@@ -50,15 +50,15 @@ function waveMods(state) {
 export function createGame({ mapId, mode, seed, ...overrides } = {}) {
   const id = Object.hasOwn(MAPS, mapId) ? mapId : DEFAULT_MAP_ID;
   const nightmare = mode === 'nightmare';
-  const endless = mode === 'endless'; // B-218
+  const endless = mode === 'endless'; // B-233
   const waypoints = MAPS[id].waypoints;
   const extraPaths = MAPS[id].extraPaths || [];
   const state = {
     mapId: id,
-    mode: nightmare ? 'nightmare' : endless ? 'endless' : 'normal', // B-182, B-218
+    mode: nightmare ? 'nightmare' : endless ? 'endless' : 'normal', // B-182, B-233
     modifiers: { ...mapModifiers(id), ...modeModifiers(mode) },
     gold: nightmare ? Math.round(START_GOLD * NIGHTMARE.goldFactor) : endless ? ENDLESS.startGold : START_GOLD,
-    // B-218: Seed der Endlos-Themen (Standard 1, main.js setzt einen zufälligen); retried für B-219
+    // B-233: Seed der Endlos-Themen (Standard 1, main.js setzt einen zufälligen); retried für B-234
     ...(endless ? { seed: Number.isInteger(seed) ? seed : 1, retried: false } : {}),
     lives: nightmare ? NIGHTMARE.lives : START_LIVES,
     wave: 0,
@@ -294,7 +294,7 @@ export function earlyStartRisk(state) {
   if (!state.waveActive || state.wave < 1) return 0;
   // Albtraum: Faktor je Gegner (Elite gedeckelt, specialHpCap), wie in spawnEnemy
   const mods = state.modifiers;
-  const stage = stageOf(state); // B-218: im Endlos-Modus die Stufe
+  const stage = stageOf(state); // B-233: im Endlos-Modus die Stufe
   const list = state.mode === 'endless' ? waveList(state, state.wave) : waveFor(state.wave, state.mapId, mods);
   const total = list.reduce((sum, e) => sum + Math.round(ENEMY_TYPES[e.type].hp
     * hpScale(stage, mods?.hpGrowthLate) * nightmareHpFactor(stage, mods, Boolean(e.elite && ELITE[e.elite]))), 0);
@@ -314,7 +314,7 @@ export function earlyStartPreview(state) {
 // die zuletzt gestartete beim Ende aller Wellen (waveEndCheck), jede frühere beim Frühstart ihrer Nachfolgerin.
 export function startWave(state) {
   if (state.status !== 'playing') return { ok: false, reason: 'Spiel ist vorbei' };
-  if (state.wave >= MAX_WAVES && state.mode !== 'endless') return { ok: false, reason: 'Alle Wellen geschafft' }; // B-218
+  if (state.wave >= MAX_WAVES && state.mode !== 'endless') return { ok: false, reason: 'Alle Wellen geschafft' }; // B-233
   const early = state.waveActive;
   if (early && state.spawnQueue.length) return { ok: false, reason: 'Gegner der laufenden Welle kommen noch' };
   // B-123: Risiko vor dem Start messen (danach zählt state.wave schon die neue Welle)
@@ -377,7 +377,7 @@ export function spawnEnemy(state, type, wave = state.wave, lane = null, elite = 
   // B-189: gestufter Leben-Faktor (Albtraum) nur auf die Gegner-Leben, nicht auf Lava- und Meteor-Schaden
   // Elite höchstens mal specialHpCap (Elite wie bei makeElite unten), Bosse voller Faktor
   const special = Boolean(elite && ELITE[elite]);
-  const stage = stageOf(state, wave); // B-218: im Endlos-Modus die Stufe der Welle
+  const stage = stageOf(state, wave); // B-233: im Endlos-Modus die Stufe der Welle
   const hp = Math.round(def.hp * hpScale(Math.max(1, stage), state.modifiers?.hpGrowthLate) * nightmareHpFactor(stage, state.modifiers, special));
   const paths = state.paths || [state.path];
   // B-124: vorgeplante Seite aus der Spawn-Liste, sonst Wechsel wie bisher
@@ -390,7 +390,7 @@ export function spawnEnemy(state, type, wave = state.wave, lane = null, elite = 
     hp,
     maxHp: hp,
     speed: def.speed * (state.modifiers?.enemySpeed ?? 1),
-    reward: state.mode === 'endless' ? Math.max(1, Math.round(def.reward * endlessRewardFactor(stage))) // B-218
+    reward: state.mode === 'endless' ? Math.max(1, Math.round(def.reward * endlessRewardFactor(stage))) // B-233
       : state.modifiers?.rewardFactor ? Math.max(1, Math.round(def.reward * state.modifiers.rewardFactor)) : def.reward, // B-182
     leak: def.leak,
     radius: def.radius,
@@ -1096,7 +1096,7 @@ function removeDead(state) {
       state.gold += e.reward;
       state.kills += 1;
       state.effects.push({ kind: 'coin', x: e.x, y: e.y, text: `+${e.reward}`, ttl: 0.8, max: 0.8 });
-      // B-218: Boss-Sieg im Endlos-Modus gibt ein Leben zurück (bis maxLives)
+      // B-233: Boss-Sieg im Endlos-Modus gibt ein Leben zurück (bis maxLives)
       if (state.mode === 'endless' && isBoss(e) && state.lives < maxLives(state)) {
         state.lives += 1;
         state.effects.push({ kind: 'coin', x: e.x, y: e.y, text: '+1 ♥', ttl: 0.8, max: 0.8 });
@@ -1118,7 +1118,7 @@ function waveEndCheck(state) {
   if (state.graveyards && state.graveyards.some((g) => g.queue.length)) return; // B-210: Trupp noch unterwegs
   state.waveActive = false;
   state.gold += waveBonus(stageOf(state));
-  if (state.wave >= MAX_WAVES && state.mode !== 'endless') state.status = 'won'; // B-218: Endlos-Modus nie gewonnen
+  if (state.wave >= MAX_WAVES && state.mode !== 'endless') state.status = 'won'; // B-233: Endlos-Modus nie gewonnen
   else if (state.autoWave) state.autoWaveIn = AUTO_WAVE_DELAY; // B-121: nach Welle 20 kein Countdown
 }
 

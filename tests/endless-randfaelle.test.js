@@ -1,4 +1,4 @@
-// Tester: Randfälle Endlos-Modus (B-217 bis B-223): Speichern auf Karten mit zwei Eingängen und Friedhof,
+// Tester: Randfälle Endlos-Modus (B-230 bis B-235): Speichern auf Karten mit zwei Eingängen und Friedhof,
 // Frühstart, sehr hohe Wellen, Boss-Leben, Wiederholung. Ausführen: npm test
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';

@@ -1,4 +1,4 @@
-// Browser-Test B-220: Endlos-Modus in der Kartenauswahl (nach einem Sieg wählbar), HUD ohne „/ 20“, Fortsetzen.
+// Browser-Test B-235: Endlos-Modus in der Kartenauswahl (nach einem Sieg wählbar), HUD ohne „/ 20“, Fortsetzen.
 // Ausführen: npm run test:e2e   (braucht Playwright)
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
@@ -35,7 +35,7 @@ async function open(viewport, phone = false) {
 const box = (page, sel) => page.locator(sel).first().boundingBox();
 const inside = (a, b) => a.x >= b.x - 0.5 && a.y >= b.y - 0.5 && a.x + a.width <= b.x + b.width + 0.5 && a.y + a.height <= b.y + b.height + 0.5;
 
-test('B-220 1280x800: Endlos wählbar nach Sieg, HUD ohne „/ 20“, Lauf gespeichert und fortsetzbar', async () => {
+test('B-235 1280x800: Endlos wählbar nach Sieg, HUD ohne „/ 20“, Lauf gespeichert und fortsetzbar', async () => {
   const { ctx, page, errors } = await open({ width: 1280, height: 800 });
   assert.equal(await page.locator('.start-mode [data-mode="endless"]').getAttribute('aria-checked'), 'true');
   assert.equal(await page.locator('#start-screen .start-title').textContent(), 'Endlos');
@@ -79,7 +79,7 @@ test('B-220 1280x800: Endlos wählbar nach Sieg, HUD ohne „/ 20“, Lauf gespe
   await ctx.close();
 });
 
-test('B-220 Handy quer 844x390 und 667x375: Umschalter mit drei Knöpfen passt, Karten ohne Scrollen', async () => {
+test('B-235 Handy quer 844x390 und 667x375: Umschalter mit drei Knöpfen passt, Karten ohne Scrollen', async () => {
   for (const viewport of [{ width: 844, height: 390 }, { width: 667, height: 375 }]) {
     const { ctx, page, errors } = await open(viewport, true);
     const head = await box(page, '.start-head');

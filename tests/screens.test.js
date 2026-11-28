@@ -326,10 +326,10 @@ test('B-192 nightmareLoseView: Titel mit Welle, Werte, Tipp aus NM_TIPS, Slots; 
   assert.match(ring, /class="nm-pulse"/);
 });
 
-// ---------- B-220: Endlos-Ansicht der Kartenauswahl ----------
+// ---------- B-235: Endlos-Ansicht der Kartenauswahl ----------
 import { endlessCards, endlessSlotHtml, endlessCounterText, endlessResultLines, ENDLESS_LOCKED } from '../src/screens.js';
 
-test('B-220 endlessCards: gesperrt ohne Sieg, offen nach Sieg, Rekord mit Wiederholung, Fortsetzen nur mit Lauf', () => {
+test('B-235 endlessCards: gesperrt ohne Sieg, offen nach Sieg, Rekord mit Wiederholung, Fortsetzen nur mit Lauf', () => {
   const [A, B, C] = MAP_ORDER;
   const p = emptyProgress();
   p.maps[A] = { bestWave: MAX_WAVES, stars: 2 };
@@ -350,7 +350,7 @@ test('B-220 endlessCards: gesperrt ohne Sieg, offen nach Sieg, Rekord mit Wieder
   assert.equal(endlessCards(p, { [A]: 'x' })[0].resumeWave, 0);
 });
 
-test('B-220 endlessSlotHtml: Fortsetzen neben Neuer Lauf, gesperrt ohne Knöpfe', () => {
+test('B-235 endlessSlotHtml: Fortsetzen neben Neuer Lauf, gesperrt ohne Knöpfe', () => {
   const p = emptyProgress();
   p.maps[MAP_ORDER[0]] = { bestWave: MAX_WAVES, stars: 3 };
   p.endless = { [MAP_ORDER[0]]: { bestWave: 9 } };
@@ -369,7 +369,7 @@ test('B-220 endlessSlotHtml: Fortsetzen neben Neuer Lauf, gesperrt ohne Knöpfe'
   assert.doesNotMatch(lockedHtml, /map-run/);
 });
 
-test('B-220 Kopf, Zähler und Endzeilen der Endlos-Ansicht', () => {
+test('B-235 Kopf, Zähler und Endzeilen der Endlos-Ansicht', () => {
   assert.deepEqual(startHeadView('endless'), { title: 'Endlos', sub: 'Wie weit kommst du?' });
   const p = emptyProgress();
   assert.equal(endlessCounterText(p), 'Rekord 0');

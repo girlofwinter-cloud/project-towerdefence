@@ -498,11 +498,11 @@ body.on-start .help-pop { top: auto; bottom: 58px; }
 .start-mode button[aria-checked="true"][data-mode="normal"] { background: linear-gradient(var(--gold-btn-a), var(--gold-btn-b)); color: var(--ink); }
 .start-mode button[aria-checked="true"][data-mode="nightmare"] { background: linear-gradient(var(--nightmare-btn-a), var(--nightmare-btn-b)); color: var(--cream); box-shadow: 0 0 12px rgba(255,90,42,.6); }
 .start-mode .moon { flex: none; }
-/* B-220: dritter Knopf „Endlos“; Normal und Albtraum behalten ihre Breite (je 159, wie im Umschalter 328 x 56) */
+/* B-235: dritter Knopf „Endlos“; Normal und Albtraum behalten ihre Breite (je 159, wie im Umschalter 328 x 56) */
 .start-mode { width: 491px; }
 .start-mode button[aria-checked="true"][data-mode="endless"] { background: linear-gradient(var(--gold-btn-a), var(--gold-btn-b)); color: var(--ink); }
 .start-mode .inf { flex: none; }
-/* B-220: Endlos-Ansicht der Kartenauswahl: Karte 420 hoch wie im Albtraum, Knöpfe „Fortsetzen“ und „Neuer Lauf“ von unten gemessen */
+/* B-235: Endlos-Ansicht der Kartenauswahl: Karte 420 hoch wie im Albtraum, Knöpfe „Fortsetzen“ und „Neuer Lauf“ von unten gemessen */
 #start-screen.endless .map-card { height: 420px; }
 .map-run { position: absolute; left: 10px; right: 10px; bottom: 30px; height: 44px; min-height: 44px; padding: 0 8px; font-size: 18px; border-radius: 22px; transition: transform .12s ease-out; }
 .map-run.pair { bottom: 30px; } .map-run.resume { bottom: 84px; }
@@ -688,7 +688,7 @@ body.on-start .help-pop { top: auto; bottom: 58px; }
   .cos-name { font-size: 18px; }
 }
 @media (max-width: 1100px) {
-  /* B-220: schmal zeigt „Endlos“ nur das Zeichen (50 breit), Normal und Albtraum unverändert */
+  /* B-235: schmal zeigt „Endlos“ nur das Zeichen (50 breit), Normal und Albtraum unverändert */
   .start-mode { width: 382px; } .start-mode [data-mode="endless"] { flex: none; min-width: 0; width: 50px; } .start-mode .mode-text { display: none; }
   .map-run .nm-long { display: none; } .map-run .nm-short { display: inline; }
 }
@@ -921,7 +921,7 @@ body.fs-gate #rotate-hint { position: fixed; inset: 0; z-index: 60; display: fle
   .start-sym { width: 40px; height: 40px; } .start-title { font-size: 22px; } .start-sub { display: none; }
   .start-mode { width: 240px; height: 46px; padding: 1px; gap: 0; border-radius: 23px; }
   .start-mode button { min-width: 0; height: 44px; border-radius: 22px; font-size: 18px; }
-  .start-mode { width: 284px; } .start-mode [data-mode="endless"] { flex: none; width: 44px; } /* B-220: 240 + Zeichen-Knopf 44 */
+  .start-mode { width: 284px; } .start-mode [data-mode="endless"] { flex: none; width: 44px; } /* B-235: 240 + Zeichen-Knopf 44 */
   .badge-count { width: 172px; height: 42px; padding: 0 10px 0 4px; gap: 6px; font-size: 20px; border-radius: 21px; } .badge-count > svg { width: 32px; height: 32px; }
   .bc-word { font-size: 12px; }
   /* B-211 Kartentisch: Kachelhöhe aus der Fensterhöhe (121 bei 390), Breite + 20, Lücke 8; Tafel füllt den Rest der Kopfbreite (mind. 210) */
@@ -951,7 +951,7 @@ body.fs-gate #rotate-hint { position: fixed; inset: 0; z-index: 60; display: fle
   .map-detail > :is(.map-play, .map-nightmare) { grid-area: 3 / 1 / 4 / -1; height: 48px; font-size: 20px; border-radius: 24px; }
   .map-cond, .nm-learn, .nm-teaser, .start-keys { display: none !important; }
   .map-nightmare .nm-long { display: none; } .map-nightmare .nm-short { display: inline; }
-  /* B-220: Endlos-Karte so hoch wie die anderen, „Neu“ unten, mit gespeichertem Lauf „Weiter“ darüber */
+  /* B-235: Endlos-Karte so hoch wie die anderen, „Neu“ unten, mit gespeichertem Lauf „Weiter“ darüber */
   #start-screen.endless .map-card { height: min(240px, calc(100vh - 136px)); }
   .map-run, .map-run.pair { left: 6px; right: 6px; bottom: 6px; font-size: 16px; padding: 0 4px; }
   .map-run.resume { bottom: 54px; } /* „Weiter“ über „Neu“; die Rekordzeile weicht (Rekord steht im HUD und im Kartennamen fürs Vorlesen) */

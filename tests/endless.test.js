@@ -1,4 +1,4 @@
-// B-217: Endlos-Wellen über MAX_WAVES (config.js). Ausführen: npm test
+// B-230: Endlos-Wellen über MAX_WAVES (config.js). Ausführen: npm test
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
@@ -9,7 +9,7 @@ import { endlessRewardFactor, GRAVEYARD, START_LIVES, waveBonus } from '../src/c
 const hash = (v) => createHash('sha256').update(JSON.stringify(v)).digest('hex').slice(0, 16);
 const NM = modeModifiers('nightmare');
 
-// Fingerabdrücke vor B-217: waveFor(1..20) je Karte, normal und Albtraum
+// Fingerabdrücke vor B-230: waveFor(1..20) je Karte, normal und Albtraum
 const WAVES_BEFORE = {
   meadow: '033cee58dc893609',
   ice: '835bfa34bf123dc6',
@@ -19,7 +19,7 @@ const WAVES_BEFORE = {
 };
 const HP_BEFORE = 'fd4871830ac879d6';
 
-test('B-217: Wellen 1 bis 20 unverändert (alle Karten, normal und Albtraum)', () => {
+test('B-230: Wellen 1 bis 20 unverändert (alle Karten, normal und Albtraum)', () => {
   for (const [id, want] of Object.entries(WAVES_BEFORE)) {
     assert.ok(MAPS[id], `Karte ${id}`);
     const w = [];
@@ -28,13 +28,13 @@ test('B-217: Wellen 1 bis 20 unverändert (alle Karten, normal und Albtraum)', (
   }
 });
 
-test('B-217: hpScale 1 bis 20 unverändert (normal und Albtraum)', () => {
+test('B-230: hpScale 1 bis 20 unverändert (normal und Albtraum)', () => {
   const hp = [];
   for (let i = 1; i <= MAX_WAVES; i++) hp.push(hpScale(i), hpScale(i, NIGHTMARE.hpGrowthLate));
   assert.equal(hash(hp), HP_BEFORE);
 });
 
-test('B-217: Endlos-Wellen 21 bis 150 sind gültig, normale Gegner gedeckelt', () => {
+test('B-230: Endlos-Wellen 21 bis 150 sind gültig, normale Gegner gedeckelt', () => {
   for (const id of Object.keys(MAPS)) {
     // Deckel: normale Gegner der Welle 20 dieser Karte plus ENDLESS.normal.max
     const cap = waveFor(MAX_WAVES, id).filter((e) => !isBoss(e)).length + ENDLESS.normal.max;
@@ -55,7 +55,7 @@ test('B-217: Endlos-Wellen 21 bis 150 sind gültig, normale Gegner gedeckelt', (
   }
 });
 
-test('B-217: Bosszahl wächst monoton, Welle 99 mit mindestens 10 Bossen, beide Bosstypen', () => {
+test('B-230: Bosszahl wächst monoton, Welle 99 mit mindestens 10 Bossen, beide Bosstypen', () => {
   for (let w = MAX_WAVES + 5; w <= 150; w += 5) assert.ok(endlessBossCount(w) >= endlessBossCount(w - 5), `Welle ${w}`);
   for (let w = ENDLESS.boss.everyFrom + 1; w <= 150; w++) {
     assert.ok(endlessBossCount(w) >= endlessBossCount(w - 1), `Welle ${w}`);
@@ -67,20 +67,20 @@ test('B-217: Bosszahl wächst monoton, Welle 99 mit mindestens 10 Bossen, beide 
   assert.deepEqual([...types].sort(), ['boss', 'necro']);
 });
 
-test('B-217: Eliten wachsen in Endlos-Wellen über das bisherige Maximum', () => {
+test('B-230: Eliten wachsen in Endlos-Wellen über das bisherige Maximum', () => {
   assert.ok(eliteCount(99) > eliteCount(MAX_WAVES));
   for (let w = MAX_WAVES + 1; w <= 150; w++) assert.ok(eliteCount(w) >= eliteCount(w - 1), `Welle ${w}`);
   assert.ok(eliteCount(150) <= ENDLESS.elite.max);
 });
 
-test('B-217: hpScale wächst streng und endlich bis Welle 150, flacher als vorher', () => {
+test('B-230: hpScale wächst streng und endlich bis Welle 150, flacher als vorher', () => {
   for (let w = 2; w <= 150; w++) {
     assert.ok(Number.isFinite(hpScale(w)) && hpScale(w) > hpScale(w - 1), `Welle ${w}`);
   }
   assert.ok(Math.abs(hpScale(MAX_WAVES + 1) / hpScale(MAX_WAVES) - ENDLESS.hpGrowth) < 1e-9);
 });
 
-test('B-222: Endlos-Stufe gerafft: 2n bis rampWaves, danach n + 10, streng steigend', () => {
+test('B-231: Endlos-Stufe gerafft: 2n bis rampWaves, danach n + 10, streng steigend', () => {
   assert.equal(endlessStage(1), 2);
   assert.equal(endlessStage(10), 20);
   assert.equal(endlessStage(11), 21);
@@ -88,29 +88,29 @@ test('B-222: Endlos-Stufe gerafft: 2n bis rampWaves, danach n + 10, streng steig
   for (let n = 2; n <= 150; n++) assert.ok(endlessStage(n) > endlessStage(n - 1), `Welle ${n}`);
 });
 
-test('B-222: endlessWaveFor(n) entspricht waveFor(Stufe) auf allen Karten', () => {
+test('B-231: endlessWaveFor(n) entspricht waveFor(Stufe) auf allen Karten', () => {
   for (const id of Object.keys(MAPS)) {
     assert.deepEqual(endlessWaveFor(5, id), waveFor(10, id), id);
     assert.deepEqual(endlessWaveFor(5, id, NM), waveFor(10, id, NM), `${id} Albtraum`);
   }
 });
 
-test('B-222: Endlos-Startgold liegt über START_GOLD', () => {
+test('B-231: Endlos-Startgold liegt über START_GOLD', () => {
   assert.ok(ENDLESS.startGold > START_GOLD);
 });
 
-// B-223: Wellen-Themen mit Seed und Vorschau
+// B-232: Wellen-Themen mit Seed und Vorschau
 const THEME_SEEDS = [1, 2, 7, 42, 1234, 99999];
 const totalHp = (list) => list.reduce((s, e) => s + ENEMY_TYPES[e.type].hp, 0);
 
-test('B-223: gleicher Seed ergibt gleiche Themenfolge, verschiedene Seeds meist andere', () => {
+test('B-232: gleicher Seed ergibt gleiche Themenfolge, verschiedene Seeds meist andere', () => {
   const seq = (seed) => Array.from({ length: 100 }, (_, i) => endlessTheme(i + 1, seed));
   for (const seed of THEME_SEEDS) assert.deepEqual(seq(seed), seq(seed), `Seed ${seed}`);
   const distinct = new Set(THEME_SEEDS.map((s) => seq(s).join(',')));
   assert.ok(distinct.size >= THEME_SEEDS.length - 1, `nur ${distinct.size} verschiedene Folgen`);
 });
 
-test('B-223: Welle 1 gemischt, nie zweimal dasselbe Thema, Bossparade erst ab Mindeststufe', () => {
+test('B-232: Welle 1 gemischt, nie zweimal dasselbe Thema, Bossparade erst ab Mindeststufe', () => {
   for (const seed of THEME_SEEDS) {
     assert.equal(endlessTheme(1, seed), 'mixed');
     const seen = new Set();
@@ -127,7 +127,7 @@ test('B-223: Welle 1 gemischt, nie zweimal dasselbe Thema, Bossparade erst ab Mi
   assert.ok(ENDLESS.themes.bossParade.minStage > endlessStage(1));
 });
 
-test('B-223: Themenwellen gültig, HP nahe an Gemischt, Eliten und Bosse erhalten', () => {
+test('B-232: Themenwellen gültig, HP nahe an Gemischt, Eliten und Bosse erhalten', () => {
   for (const id of Object.keys(MAPS)) {
     for (const seed of [3, 42]) {
       for (let n = 1; n <= 120; n++) {
@@ -154,7 +154,7 @@ test('B-223: Themenwellen gültig, HP nahe an Gemischt, Eliten und Bosse erhalte
   }
 });
 
-test('B-223: Themen verändern die Liste in die gewünschte Richtung', () => {
+test('B-232: Themen verändern die Liste in die gewünschte Richtung', () => {
   const count = (list, type) => list.filter((e) => e.type === type).length;
   for (const seed of THEME_SEEDS) {
     for (let n = 2; n <= 60; n++) {
@@ -169,7 +169,7 @@ test('B-223: Themen verändern die Liste in die gewünschte Richtung', () => {
   }
 });
 
-test('B-223: Vorschau nennt Thema, Namen und Anzahl je Typ der Liste', () => {
+test('B-232: Vorschau nennt Thema, Namen und Anzahl je Typ der Liste', () => {
   for (const id of Object.keys(MAPS)) {
     for (let n = 1; n <= 40; n++) {
       const p = endlessPreview(n, id, 42);
@@ -183,7 +183,7 @@ test('B-223: Vorschau nennt Thema, Namen und Anzahl je Typ der Liste', () => {
   assert.equal(endlessPreview(1, 'meadow', 5).name, 'Gemischt');
 });
 
-// ---- B-218: Endlos-Modus in createGame ----
+// ---- B-233: Endlos-Modus in createGame ----
 // Welle sofort beenden: alle Gegner und Spawns entfernen, dann ein Schritt
 function clearWave(s) {
   s.spawnQueue = [];
@@ -191,7 +191,7 @@ function clearWave(s) {
   update(s, 1 / 60);
 }
 
-test('B-218: createGame endless: Modus, Startgold, Leben, Seed, retried', () => {
+test('B-233: createGame endless: Modus, Startgold, Leben, Seed, retried', () => {
   assert.ok(MODES.includes('endless'));
   assert.deepEqual(modeModifiers('endless'), { endless: true });
   const s = createGame({ mode: 'endless', seed: 42 });
@@ -209,7 +209,7 @@ test('B-218: createGame endless: Modus, Startgold, Leben, Seed, retried', () => 
   assert.ok(!('seed' in n) && !('retried' in n), 'Normalmodus ohne Endlos-Felder');
 });
 
-test('B-218: stageOf: Endlos-Modus Stufe, sonst Welle', () => {
+test('B-233: stageOf: Endlos-Modus Stufe, sonst Welle', () => {
   const e = createGame({ mode: 'endless' });
   const n = createGame({});
   for (const w of [1, 5, 10, 11, 30]) {
@@ -221,7 +221,7 @@ test('B-218: stageOf: Endlos-Modus Stufe, sonst Welle', () => {
   assert.equal(stageOf(e), 6);
 });
 
-test('B-218: Endlos-Welle 21+ startbar, Status nie won, Auto-Countdown läuft weiter', () => {
+test('B-233: Endlos-Welle 21+ startbar, Status nie won, Auto-Countdown läuft weiter', () => {
   const s = createGame({ mode: 'endless', seed: 7 });
   s.lives = 1e9;
   for (let w = 1; w <= MAX_WAVES + 3; w++) {
@@ -244,7 +244,7 @@ test('B-218: Endlos-Welle 21+ startbar, Status nie won, Auto-Countdown läuft we
   assert.equal(startWave(n).ok, false);
 });
 
-test('B-218: Wellenliste aus endlessWaveFor mit Seed', () => {
+test('B-233: Wellenliste aus endlessWaveFor mit Seed', () => {
   const s = createGame({ mode: 'endless', seed: 99 });
   startWave(s);
   const want = endlessWaveFor(1, s.mapId, {}, 99);
@@ -253,7 +253,7 @@ test('B-218: Wellenliste aus endlessWaveFor mit Seed', () => {
   assert.ok(s.spawnQueue.every((e) => e.wave === 1), 'Wellenzahl bleibt die Endlos-Welle');
 });
 
-test('B-218: Gegner-HP Endlos-Welle 5 = Normal-Welle 10, Wellenbonus der Stufe', () => {
+test('B-233: Gegner-HP Endlos-Welle 5 = Normal-Welle 10, Wellenbonus der Stufe', () => {
   const e = createGame({ mode: 'endless' });
   const n = createGame({});
   for (const type of ['grunt', 'tank', 'boss']) {
@@ -268,7 +268,7 @@ test('B-218: Gegner-HP Endlos-Welle 5 = Normal-Welle 10, Wellenbonus der Stufe',
   assert.equal(e.gold - gold, waveBonus(8), 'Wellenbonus der Stufe 8');
 });
 
-test('B-218: Frühstart-Risiko im Endlos-Modus mit Liste und HP der Stufe', () => {
+test('B-233: Frühstart-Risiko im Endlos-Modus mit Liste und HP der Stufe', () => {
   const s = createGame({ mode: 'endless', seed: 3 });
   startWave(s);
   s.spawnQueue = [];
@@ -278,7 +278,7 @@ test('B-218: Frühstart-Risiko im Endlos-Modus mit Liste und HP der Stufe', () =
   assert.equal(earlyStartRisk(s), Math.min(1, hp / total));
 });
 
-test('B-218: Kopfgeld wächst mäßig mit der Stufe, Normalmodus unverändert', () => {
+test('B-233: Kopfgeld wächst mäßig mit der Stufe, Normalmodus unverändert', () => {
   const e = createGame({ mode: 'endless' });
   let last = 0;
   for (const w of [1, 5, 10, 20, 40]) {
@@ -299,7 +299,7 @@ test('B-218: Kopfgeld wächst mäßig mit der Stufe, Normalmodus unverändert', 
   }
 });
 
-test('B-218: Boss-Sieg gibt im Endlos-Modus ein Leben zurück, gedeckelt; Skelett nicht', () => {
+test('B-233: Boss-Sieg gibt im Endlos-Modus ein Leben zurück, gedeckelt; Skelett nicht', () => {
   const s = createGame({ mode: 'endless' });
   s.lives = START_LIVES - 2;
   s.waveActive = true;
@@ -331,7 +331,7 @@ test('B-218: Boss-Sieg gibt im Endlos-Modus ein Leben zurück, gedeckelt; Skelet
   assert.equal(n.lives, 5);
 });
 
-test('B-218: Friedhof-Trupps prüfen im Endlos-Modus die Stufe', () => {
+test('B-233: Friedhof-Trupps prüfen im Endlos-Modus die Stufe', () => {
   const wave = 2; // Stufe 4 >= GRAVEYARD.fromWave, Normal-Welle 2 darunter
   assert.ok(wave < GRAVEYARD.fromWave && endlessStage(wave) >= GRAVEYARD.fromWave);
   const count = (mode) => {
@@ -348,10 +348,10 @@ test('B-218: Friedhof-Trupps prüfen im Endlos-Modus die Stufe', () => {
   assert.equal(count('normal'), 0);
 });
 
-// ---------- B-220: HUD im Endlos-Modus ----------
+// ---------- B-235: HUD im Endlos-Modus ----------
 import { startButtonView, waveHudView, wavePreviewText } from '../src/hud.js';
 
-test('B-220 startButtonView: im Endlos-Modus keine Grenze bei MAX_WAVES', () => {
+test('B-235 startButtonView: im Endlos-Modus keine Grenze bei MAX_WAVES', () => {
   const s = createGame({ mapId: 'meadow', mode: 'endless', seed: 3 });
   s.wave = MAX_WAVES;
   assert.deepEqual(startButtonView(s), { disabled: false, label: `Welle ${MAX_WAVES + 1} starten`, showKey: true });
@@ -362,7 +362,7 @@ test('B-220 startButtonView: im Endlos-Modus keine Grenze bei MAX_WAVES', () => 
   assert.equal(startButtonView(n).disabled, true);
 });
 
-test('B-220 waveHudView: Endlos ohne „/ 20“, mit Rekord (die laufende Welle überholt ihn)', () => {
+test('B-235 waveHudView: Endlos ohne „/ 20“, mit Rekord (die laufende Welle überholt ihn)', () => {
   const s = createGame({ mapId: 'meadow', mode: 'endless', seed: 3 });
   s.wave = 7;
   assert.deepEqual(waveHudView(s, 12), { wave: 7, small: ' Rekord 12' });
@@ -372,7 +372,7 @@ test('B-220 waveHudView: Endlos ohne „/ 20“, mit Rekord (die laufende Welle 
   assert.deepEqual(waveHudView(n, 12), { wave: 0, small: ` / ${MAX_WAVES}` });
 });
 
-test('B-220 wavePreviewText: Endlos mit Themenname und Anzahl, Normal wie bisher', () => {
+test('B-235 wavePreviewText: Endlos mit Themenname und Anzahl, Normal wie bisher', () => {
   const s = createGame({ mapId: 'meadow', mode: 'endless', seed: 5 });
   s.wave = MAX_WAVES + 3;
   const p = endlessPreview(MAX_WAVES + 4, 'meadow', 5);

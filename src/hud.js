@@ -62,7 +62,7 @@ export function contrastRatio(a, b) {
 // gespawnt sind (bis zur letzten Welle), und zeigt dann den Frühstart-Bonus (B-123: sinkt mit jedem besiegten Gegner).
 export function startButtonView(state) {
   const spawning = state.waveActive && state.spawnQueue.length > 0;
-  const endless = state.mode === 'endless'; // B-220: keine letzte Welle
+  const endless = state.mode === 'endless'; // B-235: keine letzte Welle
   const canStart = state.status === 'playing' && (endless || state.wave < MAX_WAVES) && !spawning;
   const next = state.wave + 1;
   let label = `Welle ${next} starten`;
@@ -76,14 +76,14 @@ export function startButtonView(state) {
   return { disabled: !canStart, label, showKey: canStart };
 }
 
-// B-220: Wellenanzeige im HUD: Zahl und kleiner Zusatz („ / 20“, im Endlos-Modus „Rekord N“).
+// B-235: Wellenanzeige im HUD: Zahl und kleiner Zusatz („ / 20“, im Endlos-Modus „Rekord N“).
 // record = Rekord vor dem Lauf; überholt die aktuelle Welle ihn, zählt sie als Rekord.
 export function waveHudView(state, record = 0) {
   if (state.mode !== 'endless') return { wave: state.wave, small: ` / ${MAX_WAVES}` };
   return { wave: state.wave, small: ` Rekord ${Math.max(record, state.wave)}` };
 }
 
-// B-220: Vorschau der nächsten Welle („Kommt: …“) oder null, solange eine Welle läuft bzw. keine mehr kommt.
+// B-235: Vorschau der nächsten Welle („Kommt: …“) oder null, solange eine Welle läuft bzw. keine mehr kommt.
 // Endlos-Modus: mit Themenname der Welle (endlessPreview).
 export function wavePreviewText(state) {
   const endless = state.mode === 'endless';

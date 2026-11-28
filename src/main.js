@@ -122,7 +122,7 @@ const $ = (id) => document.getElementById(id);
 const ui = { hudDim: false, buildType: null, selectedTowerId: null, ring: null, ringPreview: null, upgradeHover: false, upgradePreview: null, hover: null, pending: null, aiming: false, hoverPx: null, speed: SPEED_STEPS[0], message: '', messageKind: 'error', messageTtl: 0 };
 let mapId;
 let mode = 'normal'; // B-182: Spielmodus ('normal' | 'nightmare' | 'endless'), bleibt beim Neustart erhalten
-// B-220: Endlos-Lauf: Rekord vor dem Lauf, Meldung „Neuer Rekord!“ schon gezeigt, zuletzt gesehene Welle (Speichern)
+// B-235: Endlos-Lauf: Rekord vor dem Lauf, Meldung „Neuer Rekord!“ schon gezeigt, zuletzt gesehene Welle (Speichern)
 const run = { record: 0, recordNoted: false, wave: 0, active: false };
 let state = createGame();
 
@@ -554,7 +554,7 @@ const startScreen = mountStartScreen($('start-screen'), {
   // Rückfrage nur, wenn schon gespielt wurde und das Spiel noch läuft
   confirmLeave: () => state.status !== 'playing' || state.wave === 0 || window.confirm('Das laufende Spiel geht dabei verloren. Neue Karte starten?'),
   currentMode: () => mode, // B-184: nach einem Albtraum-Spiel öffnet die Kartenauswahl in der Albtraum-Ansicht
-  // B-220: gespeicherte Endlos-Läufe je Karte (Welle, 0 = keiner)
+  // B-235: gespeicherte Endlos-Läufe je Karte (Welle, 0 = keiner)
   getRuns: () => Object.fromEntries(MAP_ORDER.map((id) => [id, hasRun(getStorage(), id)])),
   onPick: (id, pickedMode = 'normal', extra = {}) => {
     mapId = id;
@@ -752,13 +752,13 @@ function doSell() {
   refreshUI();
   keepFocus();
 }
-// B-220: resume = gespeicherten Endlos-Lauf der Karte fortsetzen (sonst bzw. ohne gültigen Lauf: neuer Lauf)
+// B-235: resume = gespeicherten Endlos-Lauf der Karte fortsetzen (sonst bzw. ohne gültigen Lauf: neuer Lauf)
 function restart({ resume = false } = {}) {
   // Gesperrte Karte: auf die erste Karte zurückfallen.
   if (mapId !== undefined && !mapOpen(mapId)) mapId = MAP_ORDER[0];
   // B-182: Albtraum nur auf Karten mit allen Sternen (Testseite: immer)
   if (mode === 'nightmare' && !TEST_MODE && !isNightmareUnlocked(progress, mapId)) mode = 'normal';
-  // B-220: Endlos nur auf im Normalmodus gewonnenen Karten (Testseite: immer)
+  // B-235: Endlos nur auf im Normalmodus gewonnenen Karten (Testseite: immer)
   if (mode === 'endless' && !TEST_MODE && !endlessUnlocked(progress, mapId ?? state.mapId)) mode = 'normal';
   if (mode === 'endless') {
     const id = mapId ?? state.mapId;
@@ -901,7 +901,7 @@ function refreshUI() {
   $('gold').textContent = state.gold.toLocaleString('de-DE');
   $('lives').textContent = state.lives;
   $('lives-box').classList.toggle('low', state.status === 'playing' && state.lives <= LOW_LIVES);
-  const wv = waveHudView(state, run.record); // B-220: im Endlos-Modus „Rekord N“ statt „/ 20“
+  const wv = waveHudView(state, run.record); // B-235: im Endlos-Modus „Rekord N“ statt „/ 20“
   setHtml($('wave'), `${wv.wave}<small>${wv.small}</small>`);
   $('speed-label').textContent = `×${ui.speed}`;
   $('speed').setAttribute('aria-label', `Tempo ×${ui.speed}`);
@@ -937,7 +937,7 @@ function refreshUI() {
   $('start-wave').style.setProperty('--wave-fill', wp.fill.toFixed(3));
 
   // Vorschau der nächsten Welle (nur solange keine Welle läuft)
-  // B-220: im Endlos-Modus mit Themenname (wavePreviewText)
+  // B-235: im Endlos-Modus mit Themenname (wavePreviewText)
   const preview = wavePreviewText(state);
   $('wave-preview').hidden = preview === null;
   if (preview !== null) $('wave-preview').textContent = preview;
@@ -1031,7 +1031,7 @@ function refreshUI() {
   if (state.status !== 'playing') {
     const end = endView(state.status, starsFor(state.status, state.lives));
     if (state.mode === 'nightmare') end.showStars = false; // B-182: keine Sterne im Albtraum
-    if (state.mode === 'endless') { end.showStars = false; end.title = 'Lauf beendet'; } // B-220
+    if (state.mode === 'endless') { end.showStars = false; end.title = 'Lauf beendet'; } // B-235
     $('overlay-title').textContent = end.title;
     $('end-ribbon-band').setAttribute('fill', end.ribbon);
     setHtml($('end-stars'), end.showStars ? starsHtml(end.stars, 52) : '');
@@ -1135,7 +1135,7 @@ function renderResultLines(el, lines) {
 // Genau einmal pro Spielende: Ergebnis eintragen, speichern und Overlay-Text bauen.
 function saveResult() {
   resultSaved = true;
-  if (state.mode === 'endless') { // B-220: Lauf vorbei, Rekord eintragen, gespeicherten Lauf löschen
+  if (state.mode === 'endless') { // B-235: Lauf vorbei, Rekord eintragen, gespeicherten Lauf löschen
     const before = { ...endlessProgress(progress, state.mapId) };
     recordResult(progress, { mapId: state.mapId, status: state.status, wave: state.wave, lives: state.lives, mode: 'endless', retried: !!state.retried });
     clearRun(getStorage(), state.mapId);
@@ -1175,7 +1175,7 @@ function saveResult() {
   $('restart').textContent = mapId !== state.mapId ? `Weiter: ${MAPS[mapId].name}` : 'Neues Spiel';
 }
 
-// B-220: Endlos-Lauf speichern: Welle beginnt (auch Auto-Start und Frühstart) -> markWaveStarted,
+// B-235: Endlos-Lauf speichern: Welle beginnt (auch Auto-Start und Frühstart) -> markWaveStarted,
 // Welle zu Ende -> saveRun; dazu einmal „Neuer Rekord!“, sobald die Welle den alten Rekord übertrifft.
 // Testseite: getStorage() ist null, dort wird nichts gespeichert.
 function trackEndlessRun() {
