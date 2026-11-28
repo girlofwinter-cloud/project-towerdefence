@@ -785,8 +785,11 @@ export const ENDLESS = {
   elite: { every: 5, max: 12 },
   // B-231: geraffte Kurve: Endlos-Welle n hat Stufe 2n bis rampWaves, danach n + rampWaves
   rampWaves: 10,
+  // B-239: Gegner-Leben der Endlos-Welle n mal endlessHpFactor(n): von rampHp.factor (Welle 1) linear bis 1
+  // (ab Welle rampHp.until), damit 999 Startgold für die geraffte Anfangskurve reichen
+  rampHp: { factor: 0.35, until: 25 }, // Messung 28.11.: 0.6/11 und 0.3/0.45 bis 11 reichen nicht (alle scheitern an Welle 7-9)
   // B-231: Startgold im Endlos-Modus (statt START_GOLD; angewendet in B-233)
-  startGold: 6000, // B-239: 600 -> 6000, ersetzt das Kopfgeld der übersprungenen Stufen (Messung unten)
+  startGold: 999, // B-239: 600 -> 999 (Entscheidung des Menschen)
   // B-233: Kopfgeld im Endlos-Modus mal growth^(Stufe - from), höchstens maxFactor (gerundet, mindestens 1); mäßig, damit Startgold zählt
   // B-239: maxFactor deckelt den Faktor (vorher Welle 300: Boss rund 600.000 Gold), erreicht ab Stufe 62 (Endlos-Welle 52)
   reward: { growth: 1.03, from: 1, maxFactor: 6 },
@@ -831,6 +834,14 @@ export const ENDLESS = {
 // B-233: Faktor fürs Kopfgeld eines Gegners der Stufe stage im Endlos-Modus (Stufe <= from: 1, B-239: höchstens maxFactor)
 export function endlessRewardFactor(stage) {
   return Math.min(ENDLESS.reward.maxFactor ?? Infinity, Math.pow(ENDLESS.reward.growth, Math.max(0, stage - ENDLESS.reward.from)));
+}
+
+// B-239: Leben-Faktor der Endlos-Welle n (n < 1 zählt als 1): rampHp.factor in Welle 1, linear bis 1 ab rampHp.until
+export function endlessHpFactor(n) {
+  const { factor, until } = ENDLESS.rampHp;
+  const w = Math.max(1, n);
+  if (w >= until) return 1;
+  return factor + (1 - factor) * (w - 1) / (until - 1);
 }
 
 // B-231: Stufe (Wellennummer der bisherigen Kurve) der Endlos-Welle n; n < 1 zählt als 1.

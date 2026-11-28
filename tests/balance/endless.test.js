@@ -13,6 +13,9 @@
 // Die ganzen Läufe der starken Strategien sind zu teuer für die Testsuite; geprüft wird daher (1) der ganze Lauf der
 // einfachen Strategien und (2) das volle Brett je Strategie in einzelnen Wellen (endlessBoardWave, siehe sim.js), das
 // die Läufe ab etwa Welle 30 haben (Gold reicht dann für alle Plätze auf Höchststufe).
+// Nachtrag B-239 (Entscheidung des Menschen: startGold 999): dazu ENDLESS.rampHp (Gegner-Leben in Welle 1 mal 0.35,
+// linear bis 1 ab Welle 25). Messung 28.11., dt 1/20, meadow/twin/graveyard: MIX_WEAK 9/8/9, MIX_ARROW 9/9/51,
+// Kanonen-Mix 57/67/57. Ohne Rampe scheiterten mit 999 Gold alle Strategien an Welle 5-9.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { strategyRun, endlessBoardWave, MIX_WEAK, MIX_ARROW, MIX_CANNON } from './sim.js';

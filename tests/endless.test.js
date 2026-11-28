@@ -202,7 +202,7 @@ test('B-233: createGame endless: Modus, Startgold, Leben, Seed, retried', () => 
   const s = createGame({ mode: 'endless', seed: 42 });
   assert.equal(s.mode, 'endless');
   assert.equal(s.gold, ENDLESS.startGold);
-  assert.equal(s.gold, 600);
+  assert.equal(s.gold, 999); // B-239: 600 -> 999 (Entscheidung des Menschen)
   assert.equal(s.lives, START_LIVES);
   assert.equal(s.seed, 42);
   assert.equal(s.retried, false);
@@ -393,4 +393,20 @@ test('B-235 wavePreviewText: Endlos mit Themenname und Anzahl, Normal wie bisher
   assert.match(wavePreviewText(n), /^Kommt: \d+× /);
   n.wave = MAX_WAVES;
   assert.equal(wavePreviewText(n), null);
+});
+
+test('B-239: sanftere Anfangskurve: Leben-Faktor ab rampHp.factor linear bis 1, Endlos-Gegner entsprechend schwächer', async () => {
+  const { endlessHpFactor } = await import('../src/config.js');
+  const { factor, until } = ENDLESS.rampHp;
+  assert.equal(endlessHpFactor(1), factor);
+  assert.equal(endlessHpFactor(0), factor);
+  assert.equal(endlessHpFactor(until), 1);
+  assert.equal(endlessHpFactor(until + 50), 1);
+  for (let n = 2; n <= until; n++) assert.ok(endlessHpFactor(n) > endlessHpFactor(n - 1), `Welle ${n}`);
+  const e = createGame({ mode: 'endless' });
+  const t = spawnEnemy(e, 'tank', 3);
+  assert.equal(t.hp, Math.round(ENEMY_TYPES.tank.hp * hpScale(endlessStage(3)) * endlessHpFactor(3)));
+  assert.equal(spawnEnemy(e, 'tank', until).hp, Math.round(ENEMY_TYPES.tank.hp * hpScale(endlessStage(until))));
+  // Normalmodus unverändert
+  assert.equal(spawnEnemy(createGame({}), 'tank', 3).hp, Math.round(ENEMY_TYPES.tank.hp * hpScale(3)));
 });

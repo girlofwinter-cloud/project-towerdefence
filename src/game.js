@@ -9,7 +9,7 @@ import { MASTER_FX } from './config.js'; // B-173/B-174: Lebensdauer reiner Dars
 import { GOLD_CONDITIONS } from './config.js'; // B-183: Gold-Bedingungen im Albtraum
 import { NIGHTMARE } from './config.js'; // B-182: Albtraum-Modus
 import { GRAVEYARD } from './config.js'; // B-210: Friedhof-Spawns
-import { ENDLESS, endlessStage, endlessWaveFor, endlessRewardFactor } from './config.js'; // B-233: Endlos-Modus
+import { ENDLESS, endlessStage, endlessWaveFor, endlessRewardFactor, endlessHpFactor } from './config.js'; // B-233: Endlos-Modus
 import { mulberry32 } from './config.js'; // B-236: Bonus-Angebot
 
 // Map-Modifikatoren mit Standardwerten (1 = unverändert); unbekannte Karte = Standardkarte.
@@ -441,7 +441,8 @@ export function spawnEnemy(state, type, wave = state.wave, lane = null, elite = 
   // Elite höchstens mal specialHpCap (Elite wie bei makeElite unten), Bosse voller Faktor
   const special = Boolean(elite && ELITE[elite]);
   const stage = stageOf(state, wave); // B-233: im Endlos-Modus die Stufe der Welle
-  const hp = Math.round(def.hp * hpScale(Math.max(1, stage), state.modifiers?.hpGrowthLate) * nightmareHpFactor(stage, state.modifiers, special));
+  const hp = Math.round(def.hp * hpScale(Math.max(1, stage), state.modifiers?.hpGrowthLate) * nightmareHpFactor(stage, state.modifiers, special)
+    * (state.mode === 'endless' && wave >= 1 ? endlessHpFactor(wave) : 1)); // B-239: sanftere Anfangskurve
   const paths = state.paths || [state.path];
   // B-124: vorgeplante Seite aus der Spawn-Liste, sonst Wechsel wie bisher
   if (!(Number.isInteger(lane) && lane >= 0 && lane < paths.length)) lane = laneFor(state, type, state.entranceCount ?? paths.length);
