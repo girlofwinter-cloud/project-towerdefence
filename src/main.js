@@ -12,7 +12,7 @@ import { createSoundTracker, collectSounds, loadSoundOn, saveSoundOn, loadVolume
 import { unlockAudio, setSoundOn, setVolumes, playSound, updateMusic } from './audio.js';
 import { loadProgress, saveProgress, recordResult, isUnlocked, isNightmareUnlocked, nightmareResultLines, nightmareProgress, mapProgress, starText, resultLines, startMap, mapAfterResult, starsFor, MAP_ORDER, endlessProgress, endlessUnlocked } from './progress.js';
 import { saveRun, loadRun, clearRun, hasRun, markWaveStarted } from './endless-save.js';
-import { mountStartScreen, mountCosmeticsMenu, endView, starsHtml, STAR_COUNT, nightmareWinView, nightmareLoseView, loseRingSvg, mapSelectOptions, mapSelectValue, parseMapSelectValue, endlessResultLines } from './screens.js';
+import { mountStartScreen, mountCosmeticsMenu, endView, starsHtml, STAR_COUNT, nightmareWinView, nightmareLoseView, loseRingSvg, mapSelectOptions, mapSelectValue, parseMapSelectValue, endlessResultLines, confirmLeaveText } from './screens.js';
 import { activeCosmetics } from './cosmetics.js';
 import { badgeSvg } from './badge-art.js';
 import { fullscreenControl } from './fullscreen.js';
@@ -552,7 +552,7 @@ const startScreen = mountStartScreen($('start-screen'), {
   allOpen: TEST_MODE,
   currentMap: () => (TEST_MODE ? state.mapId : startMap(progress)),
   // Rückfrage nur, wenn schon gespielt wurde und das Spiel noch läuft
-  confirmLeave: () => state.status !== 'playing' || state.wave === 0 || window.confirm('Das laufende Spiel geht dabei verloren. Neue Karte starten?'),
+  confirmLeave: () => state.status !== 'playing' || state.wave === 0 || window.confirm(confirmLeaveText(state.mode)),
   currentMode: () => mode, // B-184: nach einem Albtraum-Spiel öffnet die Kartenauswahl in der Albtraum-Ansicht
   // B-235: gespeicherte Endlos-Läufe je Karte (Welle, 0 = keiner)
   getRuns: () => Object.fromEntries(MAP_ORDER.map((id) => [id, hasRun(getStorage(), id)])),

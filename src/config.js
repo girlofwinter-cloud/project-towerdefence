@@ -851,7 +851,7 @@ const listHp = (counts) => Object.entries(counts).reduce((s, [type, c]) => s + E
 // B-232: wendet ein Thema auf die Spawn-Liste an. Normale Gegner werden je Typ gruppiert (Reihenfolge des ersten
 // Auftretens, neue Typen dahinter) gleichmäßig über die bisherige Dauer verteilt, Bosse danach im Abstand
 // ENDLESS.boss.gap. Eliten werden nach dem Umbau mit markElites neu verteilt (gleiche Anzahl wie vorher).
-function applyTheme(base, themeId, stage, mods) {
+export function applyTheme(base, themeId, stage, mods) {
   const theme = ENDLESS.themes[themeId];
   if (themeId === 'mixed' || !theme) return base;
   const normals = base.filter((e) => !isBoss(e));
@@ -883,7 +883,8 @@ function applyTheme(base, themeId, stage, mods) {
     if (counts[type] > 0) { counts[type]--; misses = 0; } else misses++;
   }
   const total = order.reduce((s, type) => s + counts[type], 0);
-  const duration = Math.max(normals.length ? normals[normals.length - 1].at : 0, (total - 1) * ENDLESS.themeMinGap);
+  // Dauer aus dem spätesten Zeitpunkt (die Liste muss nicht nach at sortiert sein)
+  const duration = Math.max(normals.reduce((m, e) => Math.max(m, e.at), 0), (total - 1) * ENDLESS.themeMinGap);
   const step = total > 1 ? duration / (total - 1) : 0;
   const list = [];
   for (const type of order) for (let i = 0; i < counts[type]; i++) list.push({ type, at: list.length * step });

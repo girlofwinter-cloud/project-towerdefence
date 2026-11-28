@@ -2,7 +2,7 @@
 // getItem/setItem/removeItem übergeben. Gespeichert wird nur zwischen zwei Wellen; Wege und Karten-Daten
 // kommen beim Laden wieder aus createGame, der Schnappschuss enthält nur den veränderlichen Zustand.
 import { MAPS, TOWER_TYPES, ABILITIES, MAX_LEVEL, TARGET_MODES, TILE, ENDLESS_SAVE_KEY } from './config.js';
-import { createGame, canBuild, nearLava } from './game.js';
+import { createGame, canBuild, nearLava, maxLives } from './game.js';
 
 export const SNAPSHOT_VERSION = 1;
 
@@ -16,6 +16,10 @@ const isTowerType = (v) => typeof v === 'string' && Object.hasOwn(TOWER_TYPES, v
 // Turmfelder, die das Verhalten bestimmen (x, y und overheated ergeben sich aus der Kachel)
 const TOWER_KEYS = ['id', 'type', 'col', 'row', 'level', 'invested', 'cooldown', 'angle', 'targetMode', 'focusId', 'focusStacks', 'hitCount', 'stormAt', 'stormWarned', 'aimId'];
 const GROUND_KINDS = ['fire', 'ice'];
+// Felder von Bodenflächen und Geschossen (wie in game.js addGround/shoot); beim Laden wird nur das übernommen
+const GROUND_KEYS = ['kind', 'x', 'y', 'r', 'until', 'dps', 'slow', 'linger', 'towerId', 'born'];
+const PROJECTILE_KEYS = ['id', 'towerType', 'x', 'y', 'targetId', 'tx', 'ty', 'speed', 'damage', 'ignoreArmor', 'towerId', 'knockback',
+  'bossKnockbackFactor', 'knockbackCooldown', 'freezeEvery', 'freezeDuration', 'splash', 'slow', 'slowDuration', 'master', 'side'];
 
 const pick = (obj, keys) => Object.fromEntries(keys.filter((k) => obj[k] !== undefined).map((k) => [k, obj[k]]));
 
@@ -104,7 +108,7 @@ export function restoreRun(snap) {
       if (!canBuild(state, t.col, t.row).ok || ids.has(t.id) || t.id >= snap.nextId) return null;
       ids.add(t.id);
       state.towers.push({
-        ...t,
+        ...pick(t, TOWER_KEYS), // nur bekannte Felder
         focusId: t.focusId ?? null,
         x: (t.col + 0.5) * TILE,
         y: (t.row + 0.5) * TILE,
@@ -114,7 +118,7 @@ export function restoreRun(snap) {
     Object.assign(state, {
       wave: snap.wave,
       gold: snap.gold,
-      lives: snap.lives,
+      lives: Math.min(snap.lives, maxLives(state)), // nie mehr als die vollen Leben
       kills: snap.kills,
       time: snap.time,
       nextId: snap.nextId,
@@ -127,9 +131,9 @@ export function restoreRun(snap) {
       wardAt: snap.wardAt,
       abilities: Object.fromEntries(Object.keys(ABILITIES).map((id) => [id, { readyAt: snap.abilities[id].readyAt, uses: snap.abilities[id].uses }])),
       track: { ...snap.track, towerTypes: [...snap.track.towerTypes] },
-      grounds: snap.grounds.map((g) => ({ ...g })),
+      grounds: snap.grounds.map((g) => pick(g, GROUND_KEYS)),
       // Stufe-3-Fähigkeit des Geschosses ist die Konfiguration seines Turmtyps
-      projectiles: snap.projectiles.map((p) => ({ ...p, master: p.master ? TOWER_TYPES[p.towerType].master || null : null })),
+      projectiles: snap.projectiles.map((p) => ({ ...pick(p, PROJECTILE_KEYS), master: p.master ? TOWER_TYPES[p.towerType].master || null : null })),
     });
     return state;
   } catch {

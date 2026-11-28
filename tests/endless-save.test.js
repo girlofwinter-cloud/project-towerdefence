@@ -1,8 +1,8 @@
 // Tests für B-234: Endlos-Lauf speichern und fortsetzen (src/endless-save.js).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { ENDLESS_SAVE_KEY } from '../src/config.js';
-import { createGame, update, buildTower, upgradeTower, startWave, canBuild } from '../src/game.js';
+import { ENDLESS_SAVE_KEY, ENDLESS, START_LIVES, applyTheme } from '../src/config.js';
+import { createGame, update, buildTower, upgradeTower, startWave, canBuild, maxLives } from '../src/game.js';
 import { snapshotRun, restoreRun, saveRun, loadRun, clearRun, hasRun, markWaveStarted, SNAPSHOT_VERSION } from '../src/endless-save.js';
 
 // Fake-Speicher mit getItem/setItem/removeItem wie localStorage
@@ -69,6 +69,38 @@ test('Determinismus: Speichern nach Welle 3, Laden und Weiterspielen ergibt dens
   assert.ok(a.kills > 0);
   assert.deepEqual(b.towers, a.towers);
   assert.deepEqual(snapshotRun(b), snapshotRun(a));
+});
+
+test('restoreRun: nur bekannte Felder von Türmen, Geschossen und Bodenflächen; Leben höchstens maxLives', () => {
+  const s = setupGame();
+  playUntilEnd(s, 1);
+  const snap = roundtrip(snapshotRun(s));
+  snap.towers[0].evil = 5;
+  snap.towers[0].range = 99; // unbekannter Zahlwert am Turm
+  snap.projectiles = [{ id: 1, towerType: 'arrow', x: 1, y: 2, targetId: null, tx: 3, ty: 4, speed: 100, damage: 5, extra: 7 }];
+  snap.grounds = [{ kind: 'ice', x: 1, y: 2, r: 30, until: 9, slow: 0.3, linger: 0.5, towerId: 1, born: 0, junk: 3 }];
+  snap.nextId = Math.max(snap.nextId, 2);
+  snap.lives = 999;
+  const b = restoreRun(snap);
+  assert.ok(b);
+  assert.equal('evil' in b.towers[0], false);
+  assert.equal('range' in b.towers[0], false);
+  assert.equal('extra' in b.projectiles[0], false);
+  assert.equal(b.projectiles[0].damage, 5);
+  assert.equal('junk' in b.grounds[0], false);
+  assert.equal(b.grounds[0].slow, 0.3);
+  assert.equal(b.lives, maxLives(b));
+  assert.equal(maxLives(b), START_LIVES);
+  // weniger Leben bleiben unverändert
+  assert.equal(restoreRun({ ...snap, lives: 3 }).lives, 3);
+});
+
+test('applyTheme: Dauer aus dem spätesten Zeitpunkt, auch wenn die Liste nicht sortiert ist', () => {
+  const base = [{ type: 'grunt', at: 20 }, { type: 'bat', at: 0 }];
+  const list = applyTheme(base, 'swarm', 1, {});
+  const normals = list.filter((e) => e.type !== 'boss' && e.type !== 'necro');
+  assert.ok(normals.length > 1);
+  assert.ok(Math.abs(Math.max(...normals.map((e) => e.at)) - Math.max(20, (normals.length - 1) * ENDLESS.themeMinGap)) < 1e-9);
 });
 
 test('Schnappschuss mitten in der Welle oder außerhalb des Endlos-Modus: null', () => {

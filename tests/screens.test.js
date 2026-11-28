@@ -327,7 +327,7 @@ test('B-192 nightmareLoseView: Titel mit Welle, Werte, Tipp aus NM_TIPS, Slots; 
 });
 
 // ---------- B-235: Endlos-Ansicht der Kartenauswahl ----------
-import { endlessCards, endlessCounterText, endlessResultLines, ENDLESS_LOCKED, tileHtml as endlessTile, detailHtml as endlessDetail, tileTap as endlessTap } from '../src/screens.js';
+import { endlessCards, endlessCounterText, endlessResultLines, ENDLESS_LOCKED, confirmLeaveText, tileHtml as endlessTile, detailHtml as endlessDetail, tileTap as endlessTap } from '../src/screens.js';
 
 test('B-235 endlessCards: gesperrt ohne Sieg, offen nach Sieg, Rekord mit Wiederholung, Fortsetzen nur mit Lauf', () => {
   const [A, B, C] = MAP_ORDER;
@@ -382,6 +382,13 @@ test('B-235 Kartentisch Endlos: Kachel mit Rekord, Tafel mit Fortsetzen und Neue
   assert.equal(endlessTap(locked, 'endless', withRun.id), 'select');
   assert.equal(endlessTap(locked, 'endless', locked.id), 'none');
   assert.equal(endlessTap(withRun, 'endless', withRun.id), 'start');
+});
+
+test('confirmLeaveText: Endlos-Lauf bleibt bis zum letzten Wellenende gespeichert', () => {
+  assert.match(confirmLeaveText('endless'), /bis zum Ende der letzten Welle gespeichert/);
+  assert.doesNotMatch(confirmLeaveText('endless'), /verloren/);
+  assert.equal(confirmLeaveText('normal'), 'Das laufende Spiel geht dabei verloren. Neue Karte starten?');
+  assert.equal(confirmLeaveText('nightmare'), confirmLeaveText('normal'));
 });
 
 test('B-235 Endlos-Ansicht hat alle sechs Karten inklusive Nachtfriedhof', () => {

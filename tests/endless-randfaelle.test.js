@@ -31,16 +31,16 @@ after(() => { delete MAPS[GY]; });
 // Türme am Weg, die ersten auf Stufe 3 (Meisterfähigkeit)
 function setup(mapId, seed = 11) {
   const s = createGame({ mapId, mode: 'endless', seed });
-  s.gold = 20000;
-  s.lives = 10000; // Strategie ist schwach: der Lauf soll nur weiterlaufen
+  s.gold = 40000;
+  // Leben bleiben beim Standard (restoreRun kappt auf maxLives), darum dichter bauen, damit der Lauf weiterläuft
   const types = ['cannon', 'frost', 'arrow', 'lightning', 'sniper'];
   let n = 0, k = 0;
-  for (let r = 0; r < 14 && n < 16; r++) for (let c = 0; c < 20 && n < 16; c++) {
+  for (let r = 0; r < 14 && n < 24; r++) for (let c = 0; c < 20 && n < 24; c++) {
     k++;
     const nearPath = s.blocked.has(`${c},${r + 1}`) || s.blocked.has(`${c},${r - 1}`);
-    if (!nearPath || !canBuild(s, c, r).ok || k % 3) continue;
+    if (!nearPath || !canBuild(s, c, r).ok || k % 2) continue;
     const { tower } = buildTower(s, types[n % types.length], c, r);
-    if (n < 10) for (let i = 1; i < MAX_LEVEL; i++) upgradeTower(s, tower.id);
+    if (n < 16) for (let i = 1; i < MAX_LEVEL; i++) upgradeTower(s, tower.id);
     n++;
   }
   assert.ok(s.towers.some((t) => t.level === MAX_LEVEL));

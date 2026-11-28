@@ -61,6 +61,13 @@ export function endlessCards(progress, runs = {}, { allOpen = false } = {}) {
     return { id, name, open, bestWave, retried, resumeWave, line, label };
   });
 }
+// Rückfrage beim Verlassen eines laufenden Spiels über die Kartenauswahl; im Endlos-Modus ist der Lauf bis zum
+// letzten Wellenende gespeichert und lässt sich fortsetzen.
+export function confirmLeaveText(mode) {
+  return mode === 'endless'
+    ? 'Dein Endlos-Lauf ist bis zum Ende der letzten Welle gespeichert und lässt sich fortsetzen. Neue Karte starten?'
+    : 'Das laufende Spiel geht dabei verloren. Neue Karte starten?';
+}
 // B-235: Zähler im Kopf der Endlos-Ansicht (höchster Rekord über alle Karten)
 export function endlessCounterText(progress) {
   return `Rekord ${Math.max(0, ...MAP_ORDER.map((id) => endlessProgress(progress, id).bestWave))}`;
