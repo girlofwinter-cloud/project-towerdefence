@@ -311,3 +311,11 @@ Ersetzt die Skizzen-Optik (Filter) durch das ausgearbeitete Design. Nur Optik, M
 - Akzeptanzkriterien:
   - `MAPS.graveyard` mit Liste ausgeschlossener Typen; Test: weder `ember` noch `bat` erscheinen.
   - Balancing: Welle 20 ohne Lebensverlust machbar.
+
+### B-213: Gegner Totengräber (Nachtfriedhof)
+- Status: erledigt
+- Aufwand: M
+- Idee: Hält 2 s an einem Grabhügel am Weg und gräbt 3 Skelette aus, dann läuft er weiter. Früh töten verhindert den Trupp. Grob: HP 160, Tempo 0,9, Belohnung 10, Leck 2, ab Welle 7.
+- Akzeptanzkriterien:
+  - Werte in `ENEMY_TYPES`; Test in `tests/game`: vor dem Graben getötet = 0 Skelette, sonst 3.
+  - Grabhaltung sichtbar; perfektes Spiel auf der Karte bleibt möglich.
