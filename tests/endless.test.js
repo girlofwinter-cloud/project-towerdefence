@@ -18,7 +18,9 @@ const WAVES_BEFORE = {
   volcano: 'e5b68c7c34d3d447',
   graveyard: '9f1c81a308a9ac36',
 };
-const HP_BEFORE = 'fd4871830ac879d6';
+// hpScale auf 12 gültige Stellen gerundet: Math.pow weicht zwischen Node-Versionen in der letzten Stelle ab (CI Node 22)
+const HP_BEFORE = '275b052babe7f8a0';
+const r12 = (x) => Number(x.toPrecision(12));
 
 test('B-230: Wellen 1 bis 20 unverändert (alle Karten, normal und Albtraum)', () => {
   assert.deepEqual(Object.keys(WAVES_BEFORE).sort(), Object.keys(MAPS).sort(), 'Fingerabdruck für jede Karte');
@@ -32,7 +34,7 @@ test('B-230: Wellen 1 bis 20 unverändert (alle Karten, normal und Albtraum)', (
 
 test('B-230: hpScale 1 bis 20 unverändert (normal und Albtraum)', () => {
   const hp = [];
-  for (let i = 1; i <= MAX_WAVES; i++) hp.push(hpScale(i), hpScale(i, NIGHTMARE.hpGrowthLate));
+  for (let i = 1; i <= MAX_WAVES; i++) hp.push(r12(hpScale(i)), r12(hpScale(i, NIGHTMARE.hpGrowthLate)));
   assert.equal(hash(hp), HP_BEFORE);
 });
 
