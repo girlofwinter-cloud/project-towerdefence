@@ -46,3 +46,14 @@ export function pathTiles(waypoints) {
   }
   return tiles;
 }
+
+// B-213: Strecke (px), an der der Pfad zuerst durch den Punkt (x, y) läuft (Abstand höchstens tol); sonst null.
+export function distanceAt(path, x, y, tol = 1) {
+  for (const s of path.segments) {
+    if (!(s.len > 0)) continue;
+    const dx = (s.b.x - s.a.x) / s.len, dy = (s.b.y - s.a.y) / s.len;
+    const t = Math.max(0, Math.min(s.len, (x - s.a.x) * dx + (y - s.a.y) * dy));
+    if (Math.hypot(s.a.x + dx * t - x, s.a.y + dy * t - y) <= tol) return s.start + t;
+  }
+  return null;
+}

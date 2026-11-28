@@ -207,3 +207,7 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 - 2026-11-28 designer: Bauvorlagen Gegner-Totengraeber (digger, Grabhügel) und Gegner-Klagegeist (wail, Lähm-Puls mit Vorwarnung, Plakette am Turm) für B-213/B-214. Logik-Namen und neue Tokens sind Vorschläge. Kein Code.
 
 - 2026-11-28 B-215 Gegner-Rotation Nachtfriedhof (developer, reviewer ohne Tester): MAPS.graveyard.excludeEnemies ['ember','bat'], newEnemyCount gibt 0 für ausgeschlossene Typen, Nekro-Fledermäuse auf graveyard unterdrückt (vom Menschen bestätigt). Unit und Balancing grün.
+
+- 2026-11-28 orchestrator: Albtraum Welle 15 nur eine Nekromantin (NIGHTMARE.bossBuff.bossCount, Entscheidung des Menschen nach Spieltest). Vorschau zeigt Albtraum-Anzahl.
+- Simulation Eis Albtraum: bester Lauf jetzt Welle 17 (vorher 15), erster Verlust Welle 15-17; Silber/Gold weiter nicht in der Simulation.
+- 2026-11-28 B-213 Totengräber (developer, reviewer ohne Tester): ENEMY_TYPES.digger gräbt 2 s an Grabhügeln (MAPS.graveyard.graveMounds) 3 Skelette aus, früh getötet = keine. Ab Welle 7 nur graveyard (Anzahl vorläufig, B-217). Optik render-digger.js, 7 Tokens. Optik-Zähltest Sprites 25->27. Offen: fallender Hut, Schaufel über Eis.

@@ -4091,3 +4091,21 @@ test('Elite: Normalmodus viel leichter (kleiner Schild, schwache Heilung mit Pau
     else assert.ok(e.hp > hp, 'Albtraum: heilt auch direkt nach Treffer');
   }
 });
+
+test('Albtraum: Welle 15 bringt nur eine Nekromantin (bossBuff.bossCount), Normalmodus weiter zwei', () => {
+  const count = (s) => {
+    startWave(s);
+    return s.spawnQueue.filter((e) => e.type === 'necro').length;
+  };
+  const nm = createGame({ mode: 'nightmare' });
+  const normal = createGame();
+  nm.wave = NECRO_WAVE - 1;
+  normal.wave = NECRO_WAVE - 1;
+  assert.equal(count(nm), 1);
+  assert.equal(count(normal), 2);
+  // Vorschau zeigt dieselbe Anzahl wie die Welle
+  assert.equal(waveSummary(NECRO_WAVE, nm.mapId, nm.modifiers).necro, 1);
+  assert.equal(waveSummary(NECRO_WAVE, normal.mapId, normal.modifiers).necro, 2);
+  // andere Boss-Wellen im Albtraum unverändert
+  assert.equal(waveFor(20, nm.mapId, nm.modifiers).filter((e) => isBoss(e)).length, waveFor(20, nm.mapId).filter((e) => isBoss(e)).length);
+});

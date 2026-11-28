@@ -90,7 +90,7 @@ export function wavePreviewText(state) {
   if (state.waveActive || state.status !== 'playing' || (!endless && state.wave >= MAX_WAVES)) return null;
   const n = state.wave + 1;
   const p = endless ? endlessPreview(n, state.mapId, state.seed) : null;
-  const parts = Object.entries(p ? p.summary : waveSummary(n, state.mapId)).map(([type, k]) => `${k}× ${ENEMY_TYPES[type].name}`);
+  const parts = Object.entries(p ? p.summary : waveSummary(n, state.mapId, state.modifiers)).map(([type, k]) => `${k}× ${ENEMY_TYPES[type].name}`);
   return p ? `Kommt: ${p.name} – ${parts.join(', ')}` : `Kommt: ${parts.join(', ')}`;
 }
 

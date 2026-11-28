@@ -223,7 +223,7 @@ test('Gegner-Zeichnung: Hintergrund-Cache bleibt bei Gegnern aller Typen ungesto
 });
 
 // ---------- Stil 1 (G7): Gegner nach dem Entwurf ----------
-const ALL_ENEMIES = ['grunt', 'runner', 'tank', 'boss', 'healer', 'shielded', 'mage', 'skeleton', 'necro', 'beetle', 'bat', 'wisp', 'ember'];
+const ALL_ENEMIES = ['grunt', 'runner', 'tank', 'boss', 'healer', 'shielded', 'mage', 'skeleton', 'necro', 'beetle', 'bat', 'wisp', 'ember', 'digger'];
 
 // Sichtbare Größe einer Figur in Kacheln: umrandete Formen (Kontur #2b1a10) mal Maßstab, ohne Schatten
 async function figureSize(type, frozen = false) {
@@ -297,7 +297,7 @@ test('Stil 1 Gegner: dunkle Kontur hebt sich >= 0,25 von jeder Wegfarbe ab, Haup
     const road = { ...PATH_STYLE.colors, ...(MAPS[id].theme?.path || {}) }.mid;
     assert.ok(Math.abs(brightness(S.outline) - brightness(road)) >= 0.25, `${id}: Kontur gegen Weg ${road}`);
   }
-  const main = { grunt: '#6cc03a', runner: '#f4cf3a', tank: '#b5663e', boss: '#f2c14e', healer: '#f4f1e6', shielded: '#8a5326', mage: '#7a4bb0', skeleton: '#f2e9d8', necro: '#5b3d8a', beetle: '#b0703a', bat: '#4a3560', wisp: '#c9fff0', ember: '#ff7a1f' };
+  const main = { grunt: '#6cc03a', runner: '#f4cf3a', tank: '#b5663e', boss: '#f2c14e', healer: '#f4f1e6', shielded: '#8a5326', mage: '#7a4bb0', skeleton: '#f2e9d8', necro: '#5b3d8a', beetle: '#b0703a', bat: '#4a3560', wisp: '#c9fff0', ember: '#ff7a1f', digger: '#4a3c34' };
   for (const type of ALL_ENEMIES) {
     const r = await recordEnemy({ type });
     assert.ok(r.print.includes('fill:|' + main[type]), `${type}: Hauptfarbe ${main[type]}`);
@@ -372,9 +372,9 @@ test('Stil 1 Sprites: je Typ x Stufe x Pixeldichte genau einmal gebaut, danach n
     const built = spriteStats.builds - before;
     // Türme Stufe 1/2: 5 Typen x 2, Kanone und Scharfschütze mit Teil vor dem drehenden Rohr (+2 x 2);
     // Stufe 3 (B-173/B-174): feste Teile vor und hinter dem bewegten Teil je ein Sprite (Pfeil, Kanone, Scharfschütze 2; Frost, Blitz 1);
-    // Gegner: 13 Typen x 2, Glutling ohne Eis-Fassung nur 1 (B-167 bis B-170)
-    assert.equal(built, 10 + 4 + 8 + 25, 'jede Figur genau ein Sprite');
-    assert.ok(first.drawImage >= 10 + 4 + 8 + 25);
+    // Gegner: 14 Typen x 2 (B-213: Totengräber), Glutling ohne Eis-Fassung nur 1 (B-167 bis B-170)
+    assert.equal(built, 10 + 4 + 8 + 27, 'jede Figur genau ein Sprite');
+    assert.ok(first.drawImage >= 10 + 4 + 8 + 27);
     frame(1);
     frame(1);
     assert.equal(spriteStats.builds - before, built, 'zweiter Frame baut nichts neu');
@@ -1962,3 +1962,55 @@ test('B-212: Trupp-Ereignis leuchtet am richtigen Friedhof auf und endet nach 0,
   drawGraveyardGlow(m.ctx, { ...east, ttl: 0.6 });
   assert.equal(m.depth, 0);
 });
+
+// ---------- B-213: Totengräber (Bauvorlage Gegner-Totengraeber) ----------
+import { diggerShovelAngle, digClockAngle, riseProgress, digFlip } from '../src/render-digger.js';
+import { enemyFigure as enemyFigureB213 } from '../src/figures.js';
+
+test('B-213 Totengräber: breiter als der Goblin, kleiner als der Troll; SVG mit Mantel und Schaufel-Teil', async () => {
+  const d = await figureSize('digger'), g = await figureSize('grunt'), t = await figureSize('tank');
+  assert.ok(d.w > g.w && d.h < t.h && d.w < t.w, `Totengräber ${d.w.toFixed(2)} x ${d.h.toFixed(2)}`);
+  const f = enemyFigureB213('digger', false);
+  assert.ok(f.els.some((el) => el.fill === '#4a3c34'), 'Mantel enemy-digger-coat');
+  assert.ok(f.shovel?.some((el) => el.fill === '#9a9a90'), 'Schaufel als eigener Teil (data-part="shovel")');
+  assert.ok(!f.still.some((el) => f.shovel.includes(el)), 'Sprite ohne Schaufel');
+});
+
+test('B-213 Totengräber: Grab-Uhr proportional zu digT, Schaufel schwingt beim Graben, reduced motion fest', () => {
+  assert.deepEqual([0, 1, 2].map(digClockAngle), [0, 180, 360]);
+  assert.equal(digClockAngle(5), 360);
+  const angles = [0, 0.1, 0.2, 0.3, 0.4, 0.45].map((digT) => diggerShovelAngle({ digT }));
+  assert.ok(Math.max(...angles) > 20 && Math.min(...angles) < -5, `Stich ${angles.join(',')}`);
+  const reduced = [0, 0.1, 0.25, 0.4, 1.3].map((digT) => diggerShovelAngle({ digT }, 0, false, true));
+  assert.ok(reduced.every((a) => a === reduced[0] && a > 0), 'reduced: Grabhaltung konstant');
+  assert.equal(diggerShovelAngle({}, 1, false, true), 0, 'reduced: kein Schwung beim Laufen');
+  assert.equal(diggerShovelAngle({}, 1), ENEMY_STYLE_B213.walkSwing);
+  assert.equal(digFlip({ digT: 1, digSide: 'left' }, 1), -1, 'blickt zum Hügel');
+  assert.equal(digFlip({ digSide: 'left' }, 1), 1, 'beim Laufen Wegrichtung');
+});
+
+test('B-213 Skelette steigen aus der Grube: versetzt, reduced sofort', () => {
+  const sk = (riseIdx) => ({ riseAt: 10, riseIdx });
+  assert.equal(riseProgress(sk(0), 10), 0);
+  assert.equal(riseProgress(sk(0), 10.25), 0.5);
+  assert.ok(riseProgress(sk(2), 10.25) < riseProgress(sk(0), 10.25));
+  assert.equal(riseProgress(sk(0), 11), 1);
+  assert.equal(riseProgress(sk(0), 10, true), 1);
+  assert.equal(riseProgress({}, 10), 1);
+});
+
+test('B-213 Grabhaltung: gräbt = Grab-Uhr (cream) und gedrehte Schaufel, läuft = ohne Uhr', async () => {
+  const dig = await recordEnemy({ type: 'digger', digT: 0.2, digSide: 'up' }, 1);
+  const walk = await recordEnemy({ type: 'digger' }, 1);
+  assert.ok(dig.print.includes('|#fff3d2'), 'Grab-Uhr');
+  assert.ok(!walk.print.includes('|#fff3d2'), 'ohne Graben keine Uhr');
+  assert.equal(dig.depth, 0);
+  const rot = (r) => r.calls.filter((c) => c.startsWith('rotate:')).join(';');
+  assert.notEqual(rot(dig), rot(walk), 'Schaufel und Oberkörper drehen anders');
+  const rising = await recordEnemy({ type: 'skeleton', riseAt: 1, riseIdx: 0 }, 1.1);
+  assert.ok(rising.calls.some((c) => c.startsWith('clip:')), 'steigt: abgeschnitten');
+  const hidden = await recordEnemy({ type: 'skeleton', riseAt: 1, riseIdx: 2 }, 1.1);
+  assert.equal(hidden.calls.length, 0, 'noch in der Grube');
+});
+import { ENEMY_STYLE as ENEMY_STYLE_B213_ALL } from '../src/config.js';
+const ENEMY_STYLE_B213 = ENEMY_STYLE_B213_ALL.digger;

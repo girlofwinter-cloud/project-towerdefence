@@ -9,17 +9,19 @@ import { endlessRewardFactor, GRAVEYARD, START_LIVES, waveBonus } from '../src/c
 const hash = (v) => createHash('sha256').update(JSON.stringify(v)).digest('hex').slice(0, 16);
 const NM = modeModifiers('nightmare');
 
-// Fingerabdrücke vor B-230: waveFor(1..20) je Karte, normal und Albtraum
+// Fingerabdrücke von main (0dcefc0, ohne Endlos-Code berechnet): waveFor(1..20) je Karte, normal und Albtraum
 const WAVES_BEFORE = {
-  meadow: '033cee58dc893609',
-  ice: '835bfa34bf123dc6',
-  fork: 'a79cbb607f87a6b9',
-  twin: '4ca73ea573cc5fe4',
-  volcano: 'e52381fdec733100',
+  meadow: '8e3134c5c4d9f459',
+  ice: 'cc91bcaaa98c546b',
+  fork: '3ce1b4439908f490',
+  twin: 'bd3440abdc65072f',
+  volcano: 'e5b68c7c34d3d447',
+  graveyard: '9f1c81a308a9ac36',
 };
 const HP_BEFORE = 'fd4871830ac879d6';
 
 test('B-230: Wellen 1 bis 20 unverändert (alle Karten, normal und Albtraum)', () => {
+  assert.deepEqual(Object.keys(WAVES_BEFORE).sort(), Object.keys(MAPS).sort(), 'Fingerabdruck für jede Karte');
   for (const [id, want] of Object.entries(WAVES_BEFORE)) {
     assert.ok(MAPS[id], `Karte ${id}`);
     const w = [];

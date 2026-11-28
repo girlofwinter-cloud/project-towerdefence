@@ -111,14 +111,6 @@ Zwei developer parallel (je eigene Sitzung, eigener Unter-Branch von `agent/stuf
 
 ## Nachtfriedhof: neue Gegner (freigegeben 2026-11-28, nach B-210 bis B-212; Designer-Skizze Skizze: https://claude.ai/artifact/5VwK9kA9Eze6fY4KAQmjz9)
 
-### B-213: Gegner Totengräber (Nachtfriedhof)
-- Status: offen
-- Aufwand: M
-- Idee: Hält 2 s an einem Grabhügel am Weg und gräbt 3 Skelette aus, dann läuft er weiter. Früh töten verhindert den Trupp. Grob: HP 160, Tempo 0,9, Belohnung 10, Leck 2, ab Welle 7.
-- Akzeptanzkriterien:
-  - Werte in `ENEMY_TYPES`; Test in `tests/game`: vor dem Graben getötet = 0 Skelette, sonst 3.
-  - Grabhaltung sichtbar; perfektes Spiel auf der Karte bleibt möglich.
-
 ### B-214: Gegner Klagegeist (Nachtfriedhof)
 - Status: offen
 - Aufwand: M
