@@ -656,3 +656,11 @@ Freigegeben am 28.11.2026: B-230 bis B-239 stehen in `docs/BACKLOG.md`. B-040 (B
 - Idee: Große Tafelvorschau zeigt 2 bis 3 Punkte in Weltfarbe, die den Weg der Karte entlangziehen (Nachtfriedhof: Irrlichter); Kartenwechsel blendet 150 ms über. Nur Canvas auf `thumbFor` plus Pfaddaten.
 - Akzeptanzkriterien:
   - Läuft nur bei sichtbarem `#start-screen`; bei `prefers-reduced-motion` Standbild; Startbildschirm hält mindestens 55 fps.
+
+### B-248: Kartenreihe: Feinschliff nach Prüfung
+- Status: vorschlag
+- Aufwand: S
+- Idee: Befunde aus Designer- und Reviewer-Prüfung von B-245 (2026-11-28). Endlos-Karte "Noch nicht gespielt" hat ~90 px leere Holzfläche; Handy 667: "Beste Welle 2…" abgeschnitten, kürzer "Welle 20/20"; ohne lastMap bei allem gewonnen öffnet Seite 2 mit nur einer Karte (lieber Seite 1); `swiped` nach Wisch ohne Klick zurücksetzen (Klick ohne Pointer würde verschluckt); Albtraum-Bedingungen auf Touch nicht erreichbar (z. B. langes Drücken); e2e-Hover-Test prüft Text des Abzeichen-Hinweises.
+- Akzeptanzkriterien:
+  - 667x375: Wellenzahl vollständig lesbar; Öffnen ohne lastMap auf Seite 1.
+  - Unit-Test: `swiped` ist nach pointerup ohne Klick wieder false.
