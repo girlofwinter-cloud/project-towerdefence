@@ -606,6 +606,9 @@ Der Mensch hat entschieden, das Zielbild `docs/design/stil1-ziel.png` komplett z
 ## Endlos-Modus (Konzept 28.11.2026, ersetzt B-041)
 Freigegeben am 28.11.2026: B-230 bis B-239 stehen in `docs/BACKLOG.md`. B-040 (Bonus-Wahl) für den Endlos-Modus durch B-236 ersetzt.
 
+## Endlos-Modus: Design-Kleinkram (designer, 28.11.2026)
+Freigegeben am 28.11.2026: als B-249 bis B-252 in `docs/BACKLOG.md` (umnummeriert, B-245 bis B-248 waren auf main schon vergeben). Desktop-Kurztext "Erst Normal gewinnen" geht in B-249 mit.
+
 ### B-219: Totengräber: Grabhügel bei Wellenstart nicht zuschütten, solange gegraben wird
 - Status: vorschlag
 - Aufwand: S

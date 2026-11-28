@@ -534,6 +534,8 @@ body.on-start .help-pop { top: auto; bottom: 58px; }
 .map-best { flex: none; max-width: 100%; margin-top: 14px; font: 15px/18px var(--font-body); color: var(--muted); text-align: center; }
 .map-nm-open { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px; margin-top: 8px; width: 164px; max-width: 100%; height: 24px; border-radius: 12px; background: var(--ink); color: var(--cream); font: 13px/1 var(--display); }
 .map-nm-locked { flex: none; margin-top: 8px; font: 13px/1.2 var(--font-body); color: var(--muted); }
+/* B-237: Endlos-Karte: nächstes Ziel auf dem Platz der Albtraum-Pille (wie .map-nm-locked) */
+.map-goal { flex: none; max-width: 100%; margin-top: 8px; font: 13px/1.2 var(--font-body); color: var(--muted); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .map-card:hover:not(:disabled) { filter: brightness(1.08); }
 .map-card:focus-visible, .map-card.current { transform: translateY(-6px); box-shadow: 0 0 0 4px var(--hl), 0 10px 0 rgba(30,15,5,.45); outline: none; }
 #start-screen.nightmare .map-card:focus-visible, #start-screen.nightmare .map-card.current { box-shadow: 0 0 0 4px var(--hl), 0 10px 0 rgba(30,15,5,.45), 0 0 30px rgba(255,90,42,.5); }
@@ -931,7 +933,11 @@ body.fs-gate #rotate-hint { position: fixed; inset: 0; z-index: 60; display: fle
   #start-screen.nightmare .map-thumb-wrap::after { border-radius: 8px; }
   .map-name { font-size: clamp(13px, var(--card-w) * .118, 16px); line-height: 18px; margin-top: 4px; text-shadow: -1.5px 0 var(--ink), 1.5px 0 var(--ink), 0 -1.5px var(--ink), 0 1.5px var(--ink); }
   .map-stars { gap: 3px; margin-top: 4px; } .map-stars svg { width: 16px; height: 16px; }
-  .map-best { margin-top: 6px; font-size: 12px; line-height: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .map-best, .map-goal { margin-top: 6px; font-size: 12px; line-height: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .map-goal { margin-top: 2px; }
+  /* Endlos-Karte: Kurztext aus data-short statt des langen Texts, damit die Wellenzahl nie abgeschnitten wird */
+  .map-card :is(.map-best, .map-goal)[data-short] { font-size: 0; }
+  .map-card :is(.map-best, .map-goal)[data-short]::before { content: attr(data-short); font-size: 12px; vertical-align: top; }
   .map-card :is(.map-nm-open, .map-nm-locked) { display: none; }
   .map-lock { left: calc(50% - 16px); top: calc(50% - 16px); width: 32px; height: 32px; }
   .map-style { left: 3px; top: 3px; font-size: 10px; padding: 2px 6px 2px 3px; } .map-style i { width: 9px; height: 9px; }
@@ -981,4 +987,28 @@ body.fs-gate #rotate-hint { position: fixed; inset: 0; z-index: 60; display: fle
   .abilities { gap: 8px; bottom: var(--safe-b); }
   .ab { width: 44px; height: 44px; } .ab > svg { width: 28px; height: 28px; }
   .ab-num { font-size: 19px; }
+}
+
+/* B-236: Bonus-Wahl im Endlos-Modus: Plakette (Overlay-Variante) mit drei Holz-Textknöpfen als Karten */
+#bonus-pick { position: absolute; inset: 0; z-index: 19; display: flex; align-items: center; justify-content: center; background: rgba(16,28,14,.7); }
+#bonus-pick[hidden] { display: none; }
+.bonus-panel { width: min(640px, calc(100% - 16px)); box-sizing: border-box; padding: 10px 18px 18px; border-radius: 18px; text-align: center;
+  box-shadow: inset 0 2px 0 rgba(255,220,160,.55), 0 6px 0 rgba(30,15,5,.45); }
+.bonus-panel h2 { margin: 0 0 12px; font: 34px/1.1 var(--display); color: var(--gold); text-shadow: 0 3px 0 var(--ink); }
+.bonus-cards { display: flex; justify-content: center; gap: 12px; }
+.wbtn.bonus-card { position: relative; flex: 1 1 0; min-width: 0; max-width: 200px; min-height: 44px; padding: 10px 8px; border-radius: 14px;
+  flex-direction: column; justify-content: flex-start; gap: 6px; white-space: normal; text-align: center; }
+.bonus-card .bc-name { font: 20px/22px var(--display); color: var(--gold); }
+.bonus-card .bc-text { font: 15px/1.35 var(--font-body); color: var(--cream); text-shadow: none; }
+.bonus-card .bc-stack { font: 14px/1.3 var(--font-body); color: var(--muted); text-shadow: none; margin-top: auto; }
+.bonus-card kbd.key { position: absolute; left: -8px; top: -8px; font: 13px/18px var(--display); padding: 0 5px; border-radius: 9px; }
+.bonus-card:focus-visible { outline: 3px solid var(--hl); outline-offset: 3px; }
+@media (max-height: 519.98px) and (orientation: landscape), (max-width: 759.98px) {
+  .bonus-panel { padding: 6px 8px 8px; }
+  .bonus-panel h2 { margin: 0 0 6px; font-size: 20px; line-height: 22px; }
+  .bonus-cards { gap: 8px; }
+  .wbtn.bonus-card { padding: 6px; gap: 2px; }
+  .bonus-card .bc-name { font-size: 16px; line-height: 18px; }
+  .bonus-card .bc-text { font-size: 13px; line-height: 1.3; }
+  .bonus-card .bc-stack { font-size: 12px; }
 }

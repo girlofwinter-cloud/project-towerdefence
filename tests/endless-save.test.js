@@ -3,6 +3,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ENDLESS_SAVE_KEY, ENDLESS, START_LIVES, applyTheme } from '../src/config.js';
 import { createGame, update, buildTower, upgradeTower, startWave, canBuild, maxLives } from '../src/game.js';
+import { chooseBonus } from '../src/game.js'; // B-236
+// B-236: offenes Bonus-Angebot (nach Welle 5) mit dem ersten Bonus schließen, damit der Lauf weitergeht
+const pickBonus = (s) => { if (s.bonusOffer) chooseBonus(s, s.bonusOffer[0]); };
 import { snapshotRun, restoreRun, saveRun, loadRun, clearRun, hasRun, markWaveStarted, SNAPSHOT_VERSION } from '../src/endless-save.js';
 
 // Fake-Speicher mit getItem/setItem/removeItem wie localStorage
@@ -61,7 +64,7 @@ test('Determinismus: Speichern nach Welle 3, Laden und Weiterspielen ergibt dens
   const b = restoreRun(roundtrip(snap));
   assert.ok(b);
   // Beide gleich lange weiterlaufen lassen (a ohne Unterbrechung)
-  for (let i = 0; i < 200000 && !(a.wave >= 6 && !a.waveActive); i++) { update(a, DT); update(b, DT); }
+  for (let i = 0; i < 200000 && !(a.wave >= 6 && !a.waveActive); i++) { pickBonus(a); pickBonus(b); update(a, DT); update(b, DT); }
   for (let i = 0; i < 30; i++) { update(a, DT); update(b, DT); } // Nachzügler-Geschosse landen lassen
   assert.equal(a.wave, 6);
   assert.equal(a.status, 'playing');
@@ -83,7 +86,7 @@ test('Determinismus auf der echten Karte Nachtfriedhof: Friedhof-Trupps laufen n
   assert.equal(b.graveyards.length, a.graveyards.length);
   let squads = 0; // Trupp-Gegner (Lane >= Zahl der Eingänge) während des Weiterspielens
   for (let i = 0; i < 200000 && !(a.wave >= 6 && !a.waveActive); i++) {
-    update(a, DT); update(b, DT);
+    pickBonus(a); pickBonus(b); update(a, DT); update(b, DT);
     squads = Math.max(squads, a.enemies.filter((e) => (e.lane ?? 0) >= a.entranceCount).length);
   }
   for (let i = 0; i < 30; i++) { update(a, DT); update(b, DT); }
@@ -132,7 +135,7 @@ test('Schnappschuss mitten in der Welle oder außerhalb des Endlos-Modus: null',
   startWave(s);
   update(s, DT);
   assert.equal(snapshotRun(s), null);
-  for (let i = 0; i < 600; i++) update(s, DT);
+  for (let i = 0; i < 150; i++) update(s, DT); // B-239: 600 -> 150 Schritte, Welle 1 (jetzt Stufe 3) ist sonst schon vorbei
   assert.equal(snapshotRun(s), null); // Gegner unterwegs
   const st = fakeStorage();
   assert.equal(saveRun(st, s), false);

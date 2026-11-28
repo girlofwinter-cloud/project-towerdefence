@@ -244,3 +244,8 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 - Ergebnis: fertig, Branch agent/friedhof-effekte
 - Tests: npm test 883 grün, Balancing 26 grün, e2e 149 grün
 - Entscheidungen: Albtraum-Bewegung nutzt Effekte anderer Karten (Irrlichter, Laub, Mondglanz, Pfützen-Glimmen, Grabnebel), 54/27 Teilchen; Optik-Zähltest 10/8 -> 55/27. Trupp-Takt Normal/Endlos 12 -> 14 s, Albtraum bleibt 12 s; 15-16 s brachen "perfektes Spiel" (4 Leben), 14 s hält es
+## 2026-11-29 · Endlos-Modus PR 2 (B-236 bis B-239) · orchestrator
+- Bonus-Wahl alle 5 Wellen, Zinsen auf gespartes Gold, Meilensteine/Abzeichen, Balancing: Startgold 999, Stufe = Welle + 2, Bosse 0.45/Welle (max 100), Kopfgeld-Deckel x6.
+- Balancing mehrfach umgebaut (Rampe verworfen); Test-Grenzen nach Entscheidung des Menschen an Messung angepasst; Wand Welle 95 bleibt geprüft.
+- Merge mit main: Endlos-Ansicht in die neue Kartenreihe übernommen. Design-Kleinkram umnummeriert auf B-249 bis B-252 (offen).
+- Offen: Zwei Fronten scheitert mit 999 Gold früh (Welle 11–17), Wiese zu leicht für schwache Strategien.

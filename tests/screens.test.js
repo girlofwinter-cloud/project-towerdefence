@@ -484,3 +484,63 @@ test('B-245 tileHtml: Karte mit Sternen 28, Bestwert und Albtraum-Pille bzw. Sti
   assert.match(tf, /class="map-best">Gewinne erst /);
   assert.doesNotMatch(tf, /map-nm-open|map-nm-locked/);
 });
+
+// ---------- B-237: Endlos-Meilensteine in Kachel, Tafel, Zähler und Endzeilen ----------
+import { endlessMilestoneText } from '../src/screens.js';
+test('B-237/B-245 Endlos-Karte zeigt Endlos-Abzeichen und das nächste Ziel', () => {
+  const p = emptyProgress();
+  const [A, B] = MAP_ORDER;
+  p.maps[A] = { bestWave: MAX_WAVES, stars: 3 };
+  p.maps[B] = { bestWave: MAX_WAVES, stars: 1 };
+  p.endless = { [A]: { bestWave: 55, badge: 2 }, [B]: { bestWave: 10 } };
+  const [withBadge, none] = endlessCards(p, {});
+  assert.equal(withBadge.goal, 'Nächstes Ziel: Welle 75');
+  assert.match(withBadge.label, /Abzeichen Silber, Nächstes Ziel: Welle 75/);
+  assert.equal(none.goal, 'Nächstes Ziel: Welle 25');
+  // Karte: Mini-Abzeichen nur mit Abzeichen (zwei erreicht, eines offen), mit Namen
+  const t = endlessTile(withBadge, 'endless', p);
+  assert.match(t, /class="map-stars map-minibadges"/);
+  assert.equal((t.match(/class="badge t\d/g) ?? []).length, 2);
+  assert.equal((t.match(/class="badge open/g) ?? []).length, 1);
+  assert.doesNotMatch(endlessTile(none, 'endless', p), /map-stars/);
+  assert.match(t, /aria-label="Bronze: Welle 25"/);
+  assert.match(t, /aria-label="Gold: Welle 75, offen"/);
+  // Karte: nächstes Ziel, auch ohne Abzeichen
+  assert.match(t, /class="map-goal">Nächstes Ziel: Welle 75</);
+  assert.match(endlessTile(none, 'endless', p), /map-goal">Nächstes Ziel: Welle 25</);
+  p.endless[A].badge = 3;
+  assert.match(endlessTile(endlessCards(p, {})[0], 'endless', p), /map-goal">Alle Meilensteine geschafft</);
+  // gesperrt: keine Abzeichen, kein Ziel
+  const locked = endlessCards(p, {})[2];
+  assert.equal(locked.open, false);
+  assert.doesNotMatch(endlessSlot(locked, 'endless', p), /map-minibadges|map-goal/);
+});
+
+test('B-237 Zähler, Meilenstein-Moment und Endzeilen mit Endlos-Abzeichen', () => {
+  const p = emptyProgress();
+  p.endless = { [MAP_ORDER[0]]: { bestWave: 52, badge: 2 }, [MAP_ORDER[1]]: { bestWave: 30, badge: 1 } };
+  assert.equal(endlessCounterText(p), 'Rekord 52 · Abzeichen 3');
+  assert.equal(endlessMilestoneText(1), 'Meilenstein: Welle 25 – Bronze!');
+  assert.equal(endlessMilestoneText(3), 'Meilenstein: Welle 75 – Gold!');
+  assert.deepEqual(endlessResultLines({ bestWave: 20 }, { bestWave: 52, badge: 2 }),
+    ['Rekord: Welle 52', 'Neuer Rekord!', 'Neues Abzeichen: Bronze (Welle 25)', 'Neues Abzeichen: Silber (Welle 50)']);
+  assert.deepEqual(endlessResultLines({ bestWave: 60, badge: 2 }, { bestWave: 60, badge: 2 }), ['Rekord: Welle 60']);
+});
+
+// Tester-Fund PR #164: Handy quer zeigt Kurztexte (data-short), damit die Wellenzahl nicht mit … abgeschnitten wird
+test('B-237 Endlos-Karte: Kurztexte für Handy quer mit Wellenzahl, langer Text bleibt', () => {
+  const p = emptyProgress();
+  const [A] = MAP_ORDER;
+  p.maps[A] = { bestWave: MAX_WAVES, stars: 3 };
+  p.endless = { [A]: { bestWave: 52, badge: 2 } };
+  const card = endlessCards(p, { [A]: 53 })[0];
+  assert.equal(card.goalShort, 'Ziel: Welle 75');
+  const t = endlessTile(card, 'endless', p);
+  assert.match(t, /data-short="Ab Welle 53" class="map-best">Weiter ab Welle 53</);
+  assert.match(t, /data-short="Ziel: Welle 75" class="map-goal">Nächstes Ziel: Welle 75</);
+  // ohne Lauf: Rekordzeile ohne Kurztext; alle Meilensteine: kurzer Abschluss
+  p.endless[A].badge = 3;
+  const done = endlessCards(p, {})[0];
+  assert.equal(done.goalShort, 'Alle Ziele geschafft');
+  assert.match(endlessTile(done, 'endless', p), /<span class="map-best">Rekord: Welle 52</);
+});

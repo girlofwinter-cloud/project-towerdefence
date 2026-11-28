@@ -1,8 +1,8 @@
 // B-234: Endlos-Lauf speichern und fortsetzen. Reine Logik ohne DOM: der Speicher wird als Objekt mit
 // getItem/setItem/removeItem übergeben. Gespeichert wird nur zwischen zwei Wellen; Wege und Karten-Daten
 // kommen beim Laden wieder aus createGame, der Schnappschuss enthält nur den veränderlichen Zustand.
-import { MAPS, TOWER_TYPES, ABILITIES, MAX_LEVEL, TARGET_MODES, TILE, ENDLESS_SAVE_KEY } from './config.js';
-import { createGame, canBuild, nearLava, maxLives } from './game.js';
+import { MAPS, TOWER_TYPES, ABILITIES, MAX_LEVEL, TARGET_MODES, TILE, ENDLESS_SAVE_KEY, ENDLESS } from './config.js';
+import { createGame, canBuild, nearLava, maxLives, applyBonuses } from './game.js';
 
 export const SNAPSHOT_VERSION = 1;
 
@@ -51,6 +51,9 @@ export function snapshotRun(state) {
     // Nachzügler-Geschosse und Bodenflächen wirken noch in die nächste Welle hinein
     grounds: (state.grounds || []).map((g) => ({ ...g })),
     projectiles: state.projectiles.map((p) => ({ ...p, master: !!p.master })),
+    // B-236: gewählte Boni und das (am Wellenende offene) Angebot
+    bonuses: { ...(state.bonuses || {}) },
+    bonusOffer: state.bonusOffer ? [...state.bonusOffer] : null,
   };
 }
 
@@ -82,6 +85,19 @@ function validAbilities(raw) {
   return Object.keys(ABILITIES).every((id) => Object.hasOwn(raw, id) && isObj(raw[id]) && isCount(raw[id].readyAt) && isInt(raw[id].uses));
 }
 
+// B-236: Boni { id: Stapel } nur mit bekannten ids und Stapeln 1..maxStacks; fehlend (alter Spielstand) = keine Boni
+const isBonusId = (id) => typeof id === 'string' && Object.hasOwn(ENDLESS.bonusPool, id);
+function validBonuses(raw) {
+  if (raw === undefined) return true;
+  return isObj(raw) && Object.entries(raw).every(([id, n]) => isBonusId(id) && Number.isInteger(n) && n >= 1 && n <= ENDLESS.bonusPool[id].maxStacks);
+}
+// Angebot: null/fehlend oder 1..choices verschiedene bekannte ids, die noch nicht voll gestapelt sind
+function validOffer(raw, bonuses = {}) {
+  if (raw === undefined || raw === null) return true;
+  return Array.isArray(raw) && raw.length >= 1 && raw.length <= ENDLESS.bonus.choices && new Set(raw).size === raw.length
+    && raw.every((id) => isBonusId(id) && (bonuses[id] ?? 0) < ENDLESS.bonusPool[id].maxStacks);
+}
+
 function validTrack(raw) {
   return isObj(raw) && Array.isArray(raw.towerTypes) && raw.towerTypes.every(isTowerType) && isInt(raw.sells)
     && (raw.livesLost === undefined || isCount(raw.livesLost));
@@ -98,10 +114,14 @@ export function restoreRun(snap) {
     if (typeof snap.retried !== 'boolean' || typeof snap.autoWave !== 'boolean') return null;
     if (snap.autoWaveIn !== null && !isCount(snap.autoWaveIn)) return null;
     if (!validAbilities(snap.abilities) || !validTrack(snap.track)) return null;
+    if (!validBonuses(snap.bonuses) || !validOffer(snap.bonusOffer, snap.bonuses)) return null;
     for (const key of ['towers', 'grounds', 'projectiles']) if (!Array.isArray(snap[key])) return null;
     if (!snap.towers.every(validTower) || !snap.grounds.every(validGround) || !snap.projectiles.every(validProjectile)) return null;
 
     const state = createGame({ mapId: snap.mapId, mode: 'endless', seed: snap.seed });
+    state.bonuses = { ...(snap.bonuses || {}) };
+    state.bonusOffer = snap.bonusOffer ? [...snap.bonusOffer] : null;
+    applyBonuses(state); // vor den Leben: Bonus „Zähe Mauern“ hebt die Höchstleben
     const ids = new Set();
     for (const t of snap.towers) {
       // Kachel muss baubar sein (kein Weg, kein Hindernis, kein zweiter Turm auf derselben Kachel)
@@ -124,7 +144,7 @@ export function restoreRun(snap) {
       nextId: snap.nextId,
       retried: snap.retried,
       autoWave: snap.autoWave,
-      autoWaveIn: snap.autoWaveIn,
+      autoWaveIn: state.bonusOffer ? null : snap.autoWaveIn, // offenes Angebot: kein Countdown
       nextLane: snap.nextLane,
       healAt: snap.healAt,
       healTick: snap.healTick,
