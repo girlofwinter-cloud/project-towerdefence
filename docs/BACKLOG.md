@@ -151,3 +151,9 @@ PR 2 (eigener Branch danach): B-236 → B-237 → B-238 → B-239.
 - Idee: Simulation bis zum Verlieren (mit fester Bonus-Wahl), stärkste Strategie (Kanonen-Mix) mitmessen. Zielwerte: einfache Strategien verlieren um Welle 25 bis 35, Kanonen-Mix etwa 50 bis 60, Welle 99 bei gutem Spiel fast unmöglich wegen der Boss-Masse, nicht wegen Gold-Mangel. Laufzeit im Rahmen halten.
 - Akzeptanzkriterien:
   - Test in `tests/balance/`: erreichte Wellen je Strategie in den Zielbereichen; kein Lauf erreicht Welle 99.
+
+### B-246: Nachtfriedhof neu zeichnen (Variante B "Gräberallee, Moorpfad")
+- Status: offen
+- Aufwand: L
+- Idee: Der Mensch hat den Neuentwurf Variante B freigegeben (https://claude.ai/artifact/UcdkuEe2bRMz4ou8M17vot#artboard-VarianteB, Albtraum: #artboard-VarianteBAlbtraum). Moorweg aus nasser Erde, Friedhöfe mit Eisenzaun und Torbogen, Nebenwege als Moos-Allee ohne Straße, ruhiger Rand. Nur Zeichnen: Weg-Daten, graveyards, graveMounds, obstacles bleiben. Bauvorlage: `docs/design/elemente/Karte-Nachtfriedhof-B.md`.
+- Akzeptanzkriterien: siehe "Messbare Abnahme" in der Bauvorlage; Totengräber auf dem Moorweg gut sichtbar (Screenshot).
