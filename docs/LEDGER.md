@@ -205,3 +205,5 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 
 - 2026-11-28 Block B-211/B-212/B-216 Nachtfriedhof (developer, reviewer APPROVE, designer Screenshot-Prüfung ohne Muss): Karte graveyard, Optik, Albtraum, Gold "ohne Pfeilturm", Musik vorhandene Titel, Fix joinMainPath (Skelette laufen ab Mündung zum Ausgang). Testlisten auf 6 Karten erweitert (freigegeben). Perfekt W20 10/10, Kanonen-Mix W20 4 Leben. Offen: B-217 Balancing, B-218 Idee.
 - 2026-11-28 designer: Bauvorlagen Gegner-Totengraeber (digger, Grabhügel) und Gegner-Klagegeist (wail, Lähm-Puls mit Vorwarnung, Plakette am Turm) für B-213/B-214. Logik-Namen und neue Tokens sind Vorschläge. Kein Code.
+
+- 2026-11-28 B-215 Gegner-Rotation Nachtfriedhof (developer, reviewer ohne Tester): MAPS.graveyard.excludeEnemies ['ember','bat'], newEnemyCount gibt 0 für ausgeschlossene Typen, Nekro-Fledermäuse auf graveyard unterdrückt (vom Menschen bestätigt). Unit und Balancing grün.
