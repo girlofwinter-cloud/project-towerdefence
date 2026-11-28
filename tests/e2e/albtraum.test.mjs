@@ -205,8 +205,8 @@ test('B-193 1920x1080: Albtraum-Plakette 180 x 56 neben dem HUD, Boss-Leiste mit
 // ---------- B-191/B-211: Kartenauswahl im Albtraum (Kacheln 196 x 196 in 2 Reihen, Tafel 400 x 408, Lernzeile nur bei genug Höhe) ----------
 test('B-191 1280x800: Albtraum-Kacheln 196 x 196 mit Lücke 16 in 2 Reihen, Tafel 400 x 408, Lernzeile im Fenster; 1366x768 ohne Lernzeile, kein Scrollen', async () => {
   const { ctx, page, errors } = await open({ width: 1280, height: 800 });
-  const cards = await page.$$eval('.map-card:not(.current)', (bs) => bs.map((b) => b.getBoundingClientRect().toJSON()));
-  assert.equal(cards.length, MAP_ORDER.length - 1);
+  const cards = await page.$$eval('.map-card', (bs) => bs.map((b) => b.getBoundingClientRect().toJSON()));
+  assert.equal(cards.length, MAP_ORDER.length);
   for (const r of cards) assert.ok(Math.abs(r.width - 196) <= 1 && Math.abs(r.height - 196) <= 1, `Kachel ${r.width} x ${r.height}`);
   const slots = await page.$$eval('.map-slot', (bs) => bs.map((b) => b.getBoundingClientRect().toJSON()));
   assert.ok(Math.abs(slots[1].x - (slots[0].x + 196) - 16) <= 1, 'Lücke 16');
