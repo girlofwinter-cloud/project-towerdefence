@@ -714,6 +714,24 @@ export const ENDLESS = {
   rampWaves: 10,
   // B-222: Startgold im Endlos-Modus (statt START_GOLD; angewendet in B-218)
   startGold: 600,
+  // B-223: Wellen-Themen. factors: Anzahl je Gegnertyp mal Faktor (gerundet, fehlend = 1); atLeast: Mindestanzahl je
+  // Typ (Kennzeichen des Themas, auch wenn die Stufe den Typ noch nicht hat); extraBosses: zusätzliche
+  // Bosse (Oger-König und Nekromantin abwechselnd); minStage: erst ab dieser Stufe (endlessStage) wählbar.
+  // Danach wird die Gesamt-HP (ENEMY_TYPES[type].hp) in das Band hpBand um die HP der unveränderten Welle gebracht:
+  // darunter mit Gegnern aus fill auffüllen, darüber normale Gegner aus trim streichen (jeweils reihum).
+  themeHpBand: [0.9, 1.15],
+  // Mindestabstand der normalen Gegner in Sekunden, wenn ein Thema die Spawn-Zeiten neu verteilt
+  themeMinGap: 0.25,
+  themes: {
+    mixed: { name: 'Gemischt', factors: {} },
+    swarm: { name: 'Fledermausschwarm', factors: { bat: 3, grunt: 0.4 }, atLeast: { bat: 8 }, fill: ['bat'], trim: ['grunt', 'runner'] },
+    armored: { name: 'Panzerkolonne', factors: { tank: 1.5, beetle: 2, shielded: 2, grunt: 0.4, runner: 0.4 }, atLeast: { shielded: 3 },
+      fill: ['shielded', 'beetle'], trim: ['grunt', 'runner', 'tank'] },
+    ember: { name: 'Glut-Sturm', factors: { ember: 3, runner: 1.5, grunt: 0.4 }, atLeast: { ember: 6 }, fill: ['ember', 'runner'], trim: ['grunt', 'tank'] },
+    ghost: { name: 'Geisterwelle', factors: { wisp: 3, mage: 2, grunt: 0.4 }, atLeast: { wisp: 5 }, fill: ['wisp', 'mage'], trim: ['grunt', 'runner'] },
+    bossParade: { name: 'Bossparade', factors: { grunt: 0.4, runner: 0.4, tank: 0.5 }, extraBosses: 2, minStage: 20, fill: ['tank'],
+      trim: ['grunt', 'runner', 'tank', 'shielded'] },
+  },
 };
 
 // B-222: Stufe (Wellennummer der bisherigen Kurve) der Endlos-Welle n; n < 1 zählt als 1.
@@ -723,8 +741,93 @@ export function endlessStage(n) {
 }
 
 // B-222: Gegnerliste der Endlos-Welle n = Welle der Stufe endlessStage(n).
-export function endlessWaveFor(n, mapId, mods = {}) {
-  return waveFor(endlessStage(n), mapId, mods);
+// B-223: mit seed (Zahl je Lauf) verändert das Thema endlessTheme(n, seed) die Liste; ohne seed wie bisher.
+export function endlessWaveFor(n, mapId, mods = {}, seed) {
+  const stage = endlessStage(n);
+  const base = waveFor(stage, mapId, mods);
+  if (seed === undefined) return base;
+  return applyTheme(base, endlessTheme(n, seed), stage, mods);
+}
+
+// B-223: kleiner deterministischer Zufall (mulberry32), liefert Zahlen in [0, 1)
+function mulberry32(seed) {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+// B-223: Thema der Endlos-Welle n bei Lauf-Seed seed. Welle 1 immer 'mixed', nie zweimal dasselbe hintereinander,
+// Themen mit minStage erst ab dieser Stufe. Die Folge wird ab Welle 1 aus einem Zufallsstrom berechnet.
+export function endlessTheme(n, seed) {
+  const rand = mulberry32(Number(seed) || 0);
+  const ids = Object.keys(ENDLESS.themes);
+  let theme = 'mixed';
+  for (let k = 2; k <= n; k++) {
+    const stage = endlessStage(k);
+    const options = ids.filter((id) => id !== theme && (ENDLESS.themes[id].minStage ?? 0) <= stage);
+    theme = options[Math.floor(rand() * options.length)];
+  }
+  return theme;
+}
+
+const listHp = (counts) => Object.entries(counts).reduce((s, [type, c]) => s + ENEMY_TYPES[type].hp * c, 0);
+
+// B-223: wendet ein Thema auf die Spawn-Liste an. Normale Gegner werden je Typ gruppiert (Reihenfolge des ersten
+// Auftretens, neue Typen dahinter) gleichmäßig über die bisherige Dauer verteilt, Bosse danach im Abstand
+// ENDLESS.boss.gap. Eliten werden nach dem Umbau mit markElites neu verteilt (gleiche Anzahl wie vorher).
+function applyTheme(base, themeId, stage, mods) {
+  const theme = ENDLESS.themes[themeId];
+  if (themeId === 'mixed' || !theme) return base;
+  const normals = base.filter((e) => !isBoss(e));
+  const bosses = base.filter((e) => isBoss(e)).map((e) => e.type);
+  const order = [];
+  const counts = {};
+  for (const { type } of normals) {
+    if (!(type in counts)) order.push(type);
+    counts[type] = (counts[type] || 0) + 1;
+  }
+  const target = listHp(counts) + bosses.reduce((s, type) => s + ENEMY_TYPES[type].hp, 0);
+  for (const type of order) counts[type] = Math.round(counts[type] * (theme.factors[type] ?? 1));
+  for (const [type, min] of Object.entries(theme.atLeast || {})) {
+    if (!(type in counts)) order.push(type);
+    counts[type] = Math.max(counts[type] || 0, min);
+  }
+  for (let i = 0; i < (theme.extraBosses || 0); i++) bosses.push((stage + bosses.length) % 2 ? 'necro' : 'boss');
+  const bossHp = bosses.reduce((s, type) => s + ENEMY_TYPES[type].hp, 0);
+  const [low, high] = ENDLESS.themeHpBand;
+  const fill = theme.fill || [];
+  for (let i = 0; fill.length && listHp(counts) + bossHp < target * low; i++) {
+    const type = fill[i % fill.length];
+    if (!(type in counts)) order.push(type);
+    counts[type] = (counts[type] || 0) + 1;
+  }
+  const trim = theme.trim || [];
+  for (let i = 0, misses = 0; misses < trim.length && listHp(counts) + bossHp > target * high; i++) {
+    const type = trim[i % trim.length];
+    if (counts[type] > 0) { counts[type]--; misses = 0; } else misses++;
+  }
+  const total = order.reduce((s, type) => s + counts[type], 0);
+  const duration = Math.max(normals.length ? normals[normals.length - 1].at : 0, (total - 1) * ENDLESS.themeMinGap);
+  const step = total > 1 ? duration / (total - 1) : 0;
+  const list = [];
+  for (const type of order) for (let i = 0; i < counts[type]; i++) list.push({ type, at: list.length * step });
+  const t = list.length ? list[list.length - 1].at + 1 : 0;
+  bosses.forEach((type, i) => list.push({ type, at: t + i * ENDLESS.boss.gap }));
+  markElites(list, stage, mods);
+  return list;
+}
+
+// B-223: Vorschau der Endlos-Welle n: Thema, deutscher Name und Anzahl je Gegnertyp.
+export function endlessPreview(n, mapId, seed) {
+  const theme = seed === undefined ? 'mixed' : endlessTheme(n, seed);
+  const summary = {};
+  for (const { type } of endlessWaveFor(n, mapId, {}, seed)) summary[type] = (summary[type] || 0) + 1;
+  return { theme, name: ENDLESS.themes[theme].name, summary };
 }
 
 // B-217: Anzahl der Bosse in Endlos-Welle `wave` (0 bis MAX_WAVES und in Wellen ohne Bosse).

@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { MAPS, MAX_WAVES, ENEMY_TYPES, ENDLESS, NIGHTMARE, waveFor, hpScale, eliteCount, endlessBossCount, isBoss, endlessStage, endlessWaveFor, START_GOLD } from '../src/config.js';
+import { MAPS, MAX_WAVES, ENEMY_TYPES, ENDLESS, NIGHTMARE, waveFor, hpScale, eliteCount, endlessBossCount, isBoss, endlessStage, endlessWaveFor, endlessTheme, endlessPreview, START_GOLD } from '../src/config.js';
 import { modeModifiers } from '../src/game.js';
 
 const hash = (v) => createHash('sha256').update(JSON.stringify(v)).digest('hex').slice(0, 16);
@@ -96,4 +96,88 @@ test('B-222: endlessWaveFor(n) entspricht waveFor(Stufe) auf allen Karten', () =
 
 test('B-222: Endlos-Startgold liegt über START_GOLD', () => {
   assert.ok(ENDLESS.startGold > START_GOLD);
+});
+
+// B-223: Wellen-Themen mit Seed und Vorschau
+const THEME_SEEDS = [1, 2, 7, 42, 1234, 99999];
+const totalHp = (list) => list.reduce((s, e) => s + ENEMY_TYPES[e.type].hp, 0);
+
+test('B-223: gleicher Seed ergibt gleiche Themenfolge, verschiedene Seeds meist andere', () => {
+  const seq = (seed) => Array.from({ length: 100 }, (_, i) => endlessTheme(i + 1, seed));
+  for (const seed of THEME_SEEDS) assert.deepEqual(seq(seed), seq(seed), `Seed ${seed}`);
+  const distinct = new Set(THEME_SEEDS.map((s) => seq(s).join(',')));
+  assert.ok(distinct.size >= THEME_SEEDS.length - 1, `nur ${distinct.size} verschiedene Folgen`);
+});
+
+test('B-223: Welle 1 gemischt, nie zweimal dasselbe Thema, Bossparade erst ab Mindeststufe', () => {
+  for (const seed of THEME_SEEDS) {
+    assert.equal(endlessTheme(1, seed), 'mixed');
+    const seen = new Set();
+    for (let n = 2; n <= 120; n++) {
+      const th = endlessTheme(n, seed);
+      seen.add(th);
+      assert.ok(Object.hasOwn(ENDLESS.themes, th), th);
+      assert.notEqual(th, endlessTheme(n - 1, seed), `Seed ${seed} Welle ${n}`);
+      const min = ENDLESS.themes[th].minStage ?? 0;
+      assert.ok(endlessStage(n) >= min, `${th} zu früh in Welle ${n}`);
+    }
+    assert.ok(seen.size >= 4, `Seed ${seed}: zu wenige Themen`);
+  }
+  assert.ok(ENDLESS.themes.bossParade.minStage > endlessStage(1));
+});
+
+test('B-223: Themenwellen gültig, HP nahe an Gemischt, Eliten und Bosse erhalten', () => {
+  for (const id of Object.keys(MAPS)) {
+    for (const seed of [3, 42]) {
+      for (let n = 1; n <= 120; n++) {
+        const list = endlessWaveFor(n, id, {}, seed);
+        const base = endlessWaveFor(n, id);
+        const th = endlessTheme(n, seed);
+        const where = `${id} Seed ${seed} Welle ${n} ${th}`;
+        assert.ok(list.length > 0, where);
+        for (let i = 0; i < list.length; i++) {
+          assert.ok(Object.hasOwn(ENEMY_TYPES, list[i].type), `Typ ${list[i].type} ${where}`);
+          assert.ok(Number.isFinite(list[i].at) && list[i].at >= 0, `at ${where}`);
+          if (i) assert.ok(list[i].at >= list[i - 1].at, `sortiert ${where}`);
+        }
+        const ratio = totalHp(list) / totalHp(base);
+        assert.ok(ratio >= 0.7 && ratio <= 1.4, `HP-Verhältnis ${ratio.toFixed(2)} ${where}`);
+        assert.equal(list.filter((e) => e.elite).length, base.filter((e) => e.elite).length, `Eliten ${where}`);
+        const bosses = list.filter((e) => isBoss(e)).length;
+        const baseBosses = base.filter((e) => isBoss(e)).length;
+        if (th === 'bossParade') assert.equal(bosses, baseBosses + ENDLESS.themes.bossParade.extraBosses, where);
+        else assert.equal(bosses, baseBosses, where);
+        if (th === 'mixed') assert.deepEqual(list, base, where);
+      }
+    }
+  }
+});
+
+test('B-223: Themen verändern die Liste in die gewünschte Richtung', () => {
+  const count = (list, type) => list.filter((e) => e.type === type).length;
+  for (const seed of THEME_SEEDS) {
+    for (let n = 2; n <= 60; n++) {
+      const th = endlessTheme(n, seed);
+      const list = endlessWaveFor(n, 'meadow', {}, seed);
+      const base = endlessWaveFor(n, 'meadow');
+      if (th === 'swarm') assert.ok(count(list, 'bat') > count(base, 'bat') && count(list, 'grunt') < count(base, 'grunt'), `Welle ${n}`);
+      if (th === 'ember') assert.ok(count(list, 'ember') > count(base, 'ember'), `Welle ${n}`);
+      if (th === 'ghost') assert.ok(count(list, 'wisp') > count(base, 'wisp'), `Welle ${n}`);
+      if (th === 'armored') assert.ok(count(list, 'grunt') < count(base, 'grunt'), `Welle ${n}`);
+    }
+  }
+});
+
+test('B-223: Vorschau nennt Thema, Namen und Anzahl je Typ der Liste', () => {
+  for (const id of Object.keys(MAPS)) {
+    for (let n = 1; n <= 40; n++) {
+      const p = endlessPreview(n, id, 42);
+      assert.equal(p.theme, endlessTheme(n, 42));
+      assert.equal(p.name, ENDLESS.themes[p.theme].name);
+      const want = {};
+      for (const { type } of endlessWaveFor(n, id, {}, 42)) want[type] = (want[type] || 0) + 1;
+      assert.deepEqual(p.summary, want, `${id} Welle ${n}`);
+    }
+  }
+  assert.equal(endlessPreview(1, 'meadow', 5).name, 'Gemischt');
 });
