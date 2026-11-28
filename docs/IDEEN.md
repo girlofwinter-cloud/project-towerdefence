@@ -605,3 +605,17 @@ Der Mensch hat entschieden, das Zielbild `docs/design/stil1-ziel.png` komplett z
 
 ## Endlos-Modus (Konzept 28.11.2026, ersetzt B-041)
 Freigegeben am 28.11.2026: B-230 bis B-239 stehen in `docs/BACKLOG.md`. B-040 (Bonus-Wahl) für den Endlos-Modus durch B-236 ersetzt.
+
+### B-219: Totengräber: Grabhügel bei Wellenstart nicht zuschütten, solange gegraben wird
+- Status: vorschlag
+- Aufwand: S
+- Idee: Reviewer-Befund zu B-213. `startWave` setzt alle Grabhügel auf zu, auch wenn ein Totengräber aus der Vorwelle dort noch gräbt (Frühstart, Auto-Welle). Ein zweiter Gräber kann denselben Hügel belegen: 2x3 Skelette, `by` zeigt auf den falschen.
+- Akzeptanzkriterien:
+  - Hügel im Zustand `digging` bleiben beim Wellenstart unverändert; Test dazu in `tests/game-digger.test.js`.
+
+### B-220: Nachtfriedhof nach Spielgefühl nachstellen (ohne Luftgegner leicht)
+- Status: vorschlag
+- Aufwand: S
+- Idee: Nach B-217 schafft "nur Kanone + Frost" Welle 20 mit 9 Leben, weil Fledermäuse rotiert sind. Mensch entschied: erst spielen, dann nachstellen. Optionen: Totengräber stärker (hp 240, Werte-Test anpassen), wenige Fledermäuse zurück, oder Trupps (GRAVEYARD) dichter. Dazu: Simulation "ohne Türme an den Nebenwegen" fehlt.
+- Akzeptanzkriterien:
+  - Kanone + Frost verliert auf graveyard klar Leben; perfektes Spiel weiter W20 ohne Lebensverlust.

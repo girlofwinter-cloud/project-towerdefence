@@ -205,6 +205,13 @@ const ENEMY_SVG = {
     w: 52, h: 50,
     svg: `<path d="M22 18 Q12 4 1 9 Q5 14 3 21 Q9 18 12 23 Q15 19 19 25 Z" fill="#4a3560" stroke="#2b1a10" stroke-width="2.5" stroke-linejoin="round"/><path d="M30 18 Q40 4 51 9 Q47 14 49 21 Q43 18 40 23 Q37 19 33 25 Z" fill="#4a3560" stroke="#2b1a10" stroke-width="2.5" stroke-linejoin="round"/><path d="M20 13 L6 11 M20 16 L10 19 M32 13 L46 11 M32 16 L42 19" stroke="#8a6aa8" stroke-width="1.5" stroke-linecap="round"/><path d="M19 13 L18 3 L24 10 Z M33 13 L34 3 L28 10 Z" fill="#6b4a80" stroke="#2b1a10" stroke-width="2.5" stroke-linejoin="round"/><ellipse cx="26" cy="20" rx="9" ry="10" fill="#6b4a80" stroke="#2b1a10" stroke-width="3"/><circle cx="22.5" cy="18" r="2.6" fill="#ffe27a" stroke="#2b1a10" stroke-width="1.5"/><circle cx="29.5" cy="18" r="2.6" fill="#ffe27a" stroke="#2b1a10" stroke-width="1.5"/><path d="M23 25 L24.5 28.5 L26 25 L27.5 28.5 L29 25" fill="#fff3d2" stroke="#2b1a10" stroke-width="1.2" stroke-linejoin="round"/><path d="M23 30 L22 33 M29 30 L30 33" stroke="#2b1a10" stroke-width="2" stroke-linecap="round"/>`,
   },
+  // Klagegeist (B-214): schwebendes Laken, Arme erhoben, O-Mund; Wippen und Lähm-Puls in render-enemies.js/render-fx.js
+  // Farben: Laken enemy-wail-body #d6def5, Schatten enemy-wail-shade #8f9cc8, Augen/Mund enemy-wail-void #1c2030,
+  // Lichthof enemy-wail-glow #b8c8ff
+  wail: {
+    w: 44, h: 56,
+    svg: `<ellipse cx="22" cy="54" rx="9" ry="2.4" fill="rgba(20,30,40,.25)"/><circle cx="22" cy="24" r="20" fill="#b8c8ff" opacity=".2"/><path d="M8 22 Q1 18 3 8 Q9 10 12 17 Z M36 22 Q43 18 41 8 Q35 10 32 17 Z" fill="#d6def5" stroke="#2b1a10" stroke-width="2.5" stroke-linejoin="round"/><path d="M22 4 Q36 4 37 20 Q38 34 40 46 L35 42 L31 49 L26 43 L22 49 L18 43 L13 49 L9 42 L4 46 Q6 34 7 20 Q8 4 22 4 Z" fill="#d6def5" fill-opacity=".9" stroke="#2b1a10" stroke-width="2.5" stroke-linejoin="round"/><path d="M8 32 Q22 38 36 32 L38 42 L35 42 L31 49 L26 43 L22 49 L18 43 L13 49 L9 42 L6 42 Z" fill="#8f9cc8" opacity=".45"/><path d="M10 10 Q6 22 8 32 M34 10 Q38 22 36 32" fill="none" stroke="#8f9cc8" stroke-width="2.5" stroke-linecap="round"/><path d="M14 17 Q17 13 20 17 Q17 20 14 17 Z M24 17 Q27 13 30 17 Q27 20 24 17 Z" fill="#1c2030"/><path d="M13 14 L19 11 M31 14 L25 11" stroke="#2b1a10" stroke-width="2" stroke-linecap="round"/><ellipse data-part="mouth" cx="22" cy="28" rx="4" ry="6" fill="#1c2030"/>`,
+  },
   // Panzerkäfer (B-169) mit voller Schale; Stufen in BEETLE_SHELL
   beetle: { w: 56, h: 48, svg: BEETLE_BASE + BEETLE_SHELL_SVG + BEETLE_HEAD },
   // Totengräber (B-213): Hut mit Krempe, langer Mantel, Schaufel; Grabhaltung in render-enemies.js
@@ -288,6 +295,8 @@ function nmSvg(type, def, nm) {
   const S = NM_ENEMY_STYLE[nm], E = S.eye;
   const body = type === 'wisp'
     ? def.svg.replaceAll('#c9fff0', nmMix('#c9fff0', E, NM_ENEMY_FX.wispMix)).replaceAll('#9effd9', E)
+    : type === 'wail' // B-214: wie das Irrlicht (Laken zur Augenfarbe, Lichthof in Augenfarbe)
+    ? def.svg.replaceAll('#d6def5', nmMix('#d6def5', E, NM_ENEMY_FX.wispMix)).replaceAll('#b8c8ff', E)
     : def.svg.replace(HEX_RE, (c) => (NM_KEEP.has(c.toLowerCase()) ? c : nmColor(c, S.shade)));
   const spikes = type === 'tank' || type === 'boss'
     ? `<path d="${NM_SPIKES}" fill="${NM_ENEMY_FX.bone}" stroke="${K}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>` : '';

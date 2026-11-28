@@ -2,7 +2,7 @@
 
 Erzeugt aus `tokens.json` mit `node scripts/design-tokens.mjs`. Nicht von Hand ändern.
 
-## Farben (354)
+## Farben (358)
 
 | Token | Wert | Verwendung |
 |---|---|---|
@@ -174,6 +174,10 @@ Erzeugt aus `tokens.json` mit `node scripts/design-tokens.mjs`. Nicht von Hand �
 | `enemy-wisp-body` | `#c9fff0` | Irrlicht: Körper (B-168). |
 | `enemy-wisp-core` | `#ffffff` | Irrlicht: heller Kern, Funken. |
 | `enemy-wisp-glow` | `#9effd9` | Irrlicht: flackernder Lichthof. |
+| `enemy-wail-body` | `#d6def5` | Klagegeist: Laken (B-214), α 0,9. |
+| `enemy-wail-shade` | `#8f9cc8` | Klagegeist: Schatten im Laken, Haarsträhnen; Überzug gelähmter Turm α 0,35. |
+| `enemy-wail-void` | `#1c2030` | Klagegeist: Augen und Mund. |
+| `enemy-wail-glow` | `#b8c8ff` | Klagegeist: Lichthof, Lähm-Ring, Plakette-Zeichen. |
 | `enemy-beetle-shell` | `#b0703a` | Panzerkäfer: Schale (B-169). |
 | `enemy-beetle-ridge` | `#7a4a24` | Panzerkäfer: Rillen der Schale, Splitter dunkel. |
 | `enemy-beetle-shine` | `#e8b27a` | Panzerkäfer: Glanz, Splitter hell. |

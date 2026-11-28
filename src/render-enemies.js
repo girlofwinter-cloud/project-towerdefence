@@ -9,6 +9,7 @@ import { drawEliteRing, drawEliteBadge, drawEliteTrait, eliteBadgeSize, eliteGly
 import { drawElements } from './svg-figure.js';
 import { sprite, drawSprite, dprOf } from './sprites.js';
 import { walkPhase, animSpeedFactor, facingFor, facingFlip, facingTilt } from './enemy-fx.js';
+import { wailPulseLift } from './render-wail.js';
 import { diggerShovelAngle, diggerLean, drawDigClock, drawShovel, drawDigClod, digFlip, riseProgress } from './render-digger.js';
 
 const TWO_PI = Math.PI * 2;
@@ -189,9 +190,11 @@ export function drawEnemy(ctx, e, time, path, reduced = false, bossBar = false, 
   const s = Math.sin(phase);
   const dpr = dprOf(ctx);
   const c = ENEMY_STYLE[type];
-  const floats = type === 'bat' || type === 'wisp' || type === 'ember'; // eigenes Wippen/Lodern statt Gehen
+  const floats = type === 'bat' || type === 'wisp' || type === 'ember' || type === 'wail'; // eigenes Wippen/Lodern statt Gehen
   const wave = (hz) => (still || !Number.isFinite(time) ? 0 : Math.sin(TWO_PI * hz * time + (e.id || 0)));
-  const lift = type === 'bat' || type === 'wisp' ? c.hover * wave(c.hoverHz) : 0;
+  // B-214: Klagegeist schwebt hover ± hover Entwurfs-px und hebt sich kurz beim Puls
+  const lift = type === 'bat' || type === 'wisp' ? c.hover * wave(c.hoverHz)
+    : type === 'wail' ? c.hover + c.hover * wave(c.hoverHz) + wailPulseLift(e, time, reduced) : 0;
   const stretch = type === 'ember' && !still ? 1 + c.flameStretch * (0.5 + 0.5 * wave(c.flameHz)) : 1;
   const sway = slowed || floats ? 0 : s * S.sway;
   const bob = slowed || floats ? 0 : Math.abs(s) * S.bob;

@@ -9,6 +9,7 @@ import { MASTER_FX } from './config.js'; // B-173/B-174: Lebensdauer reiner Dars
 import { GOLD_CONDITIONS } from './config.js'; // B-183: Gold-Bedingungen im Albtraum
 import { NIGHTMARE } from './config.js'; // B-182: Albtraum-Modus
 import { GRAVEYARD } from './config.js'; // B-210: Friedhof-Spawns
+import { ENEMY_STYLE } from './config.js'; // B-214: Lebensdauer der Klagegeist-Effekte (nur Darstellung)
 import { ENDLESS, endlessStage, endlessWaveFor, endlessRewardFactor } from './config.js'; // B-233: Endlos-Modus
 
 // Map-Modifikatoren mit Standardwerten (1 = unverändert); unbekannte Karte = Standardkarte.
@@ -418,6 +419,7 @@ export function spawnEnemy(state, type, wave = state.wave, lane = null, elite = 
   };
   if (def.summonInterval) enemy.summonAt = state.time + def.summonInterval; // B-127: nächste Beschwörung
   if (def.shellHits) enemy.shell = def.shellHits; // B-169: Schichten der Schale (Panzerkäfer)
+  if (def.stunInterval) enemy.wailAt = state.time + def.stunInterval; // B-214: nächster Lähm-Puls des Klagegeists
   if (elite && ELITE[elite]) makeElite(state, enemy, elite);
   // Albtraum: schlichter Boss in bossBuff.plainBossWaves (Oger-König ohne zweite Phase, Heilung und Magier-Schild)
   if (type === 'boss' && state.modifiers?.bossBuff?.plainBossWaves?.includes(wave)) enemy.plain = true;
@@ -532,6 +534,7 @@ export function update(state, dt) {
   regenStep(state, dt);
   wardStep(state);
   summonStep(state);
+  wailStep(state);
   groundsStep(state, dt);
   towersStep(state, dt);
   projectilesStep(state, dt);
@@ -773,6 +776,27 @@ function summonStep(state) {
   }
 }
 
+// B-214: Lähm-Puls. Jeder lebende Klagegeist (stunInterval) lähmt alle stunInterval Sekunden Spielzeit (läuft auch,
+// wenn er eingefroren ist) alle Türme im Umkreis stunRadius (Kacheln) für stunDuration Sekunden: tower.stunned =
+// Restzeit (kein Stapeln, höchstens die volle Dauer), tower.stunMax = volle Dauer (für die Anzeige).
+function wailStep(state) {
+  for (const e of state.enemies) {
+    if (!(e.wailAt <= state.time) || e.hp <= 0) continue;
+    const def = ENEMY_TYPES[e.type];
+    e.wailAt += def.stunInterval;
+    if (e.wailAt <= state.time) e.wailAt = state.time + def.stunInterval; // nach großem dt nicht aufholen
+    const reach = def.stunRadius * TILE;
+    for (const t of state.towers) {
+      if (Math.hypot(t.x - e.x, t.y - e.y) > reach) continue;
+      t.stunned = Math.max(t.stunned || 0, def.stunDuration);
+      t.stunMax = def.stunDuration;
+    }
+    // nur Optik: Schallringe (Lebensdauer aus ENEMY_STYLE.wail)
+    const W = ENEMY_STYLE.wail, life = W.ringLife + (W.rings - 1) * W.ringGap;
+    state.effects.push({ kind: 'wailPulse', enemyId: e.id, x: e.x, y: e.y, r: reach, ttl: life, max: life });
+  }
+}
+
 // B-126: Schildzauber. Alle wardInterval Sekunden (state.time) schützt jeder lebende Magier alle ANDEREN lebenden
 // Gegner im Umkreis wardRadius (Kacheln): ward = max(ward, wardShare * maxHp des Ziels), also kein Stapeln.
 function wardStep(state) {
@@ -863,6 +887,12 @@ function findTarget(state, tower, range) {
 function towersStep(state, dt) {
   for (const tower of state.towers) {
     const master = masterOf(tower);
+    // B-214: gelähmt (Klagegeist): kein Schuss, kein Gewitter, kein Drehen; die Abklingzeit läuft bis 0 weiter
+    if (tower.stunned > 0) {
+      tower.stunned = Math.max(0, tower.stunned - dt);
+      tower.cooldown = Math.max(0, tower.cooldown - dt);
+      continue;
+    }
     if (master?.stormEvery) stormStep(state, tower, master);
     tower.cooldown -= dt;
     if (tower.cooldown > 0) continue;
@@ -1177,6 +1207,8 @@ function removeDead(state) {
         state.effects.push({ kind: 'coin', x: e.x, y: e.y, text: '+1 ♥', ttl: 0.8, max: 0.8 });
       }
       // B-179: nur Optik, das Elite-Abzeichen fliegt weg
+      // B-214: nur Optik, das Laken des Klagegeists zerfasert
+      if (e.type === 'wail') state.effects.push({ kind: 'wailFade', x: e.x, y: e.y, ttl: ENEMY_STYLE.wail.fadeLife, max: ENEMY_STYLE.wail.fadeLife });
       if (e.elite) state.effects.push({ kind: 'eliteGone', type: e.type, elite: e.elite, x: e.x, y: e.y, ttl: FX_STYLE.eliteGone.life, max: FX_STYLE.eliteGone.life });
     }
   }

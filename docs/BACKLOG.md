@@ -111,22 +111,6 @@ Zwei developer parallel (je eigene Sitzung, eigener Unter-Branch von `agent/stuf
 
 ## Nachtfriedhof: neue Gegner (freigegeben 2026-11-28, nach B-210 bis B-212; Designer-Skizze Skizze: https://claude.ai/artifact/5VwK9kA9Eze6fY4KAQmjz9)
 
-### B-214: Gegner Klagegeist (Nachtfriedhof)
-- Status: offen
-- Aufwand: M
-- Idee: Lähmt alle 6 s Türme im Radius 1,5 für 1,5 s; belohnt verteiltes Bauen. Grob: HP 70, Tempo 1,3, Belohnung 8, Leck 1, ab Welle 9.
-- Akzeptanzkriterien:
-  - Test: gelähmter Turm schießt nicht.
-  - Sichtbarer Ring und Lähm-Zeichen am Turm, nicht nur über Farbe.
-
-### B-217: Nachtfriedhof Balancing (ganz am Ende, nach B-213 bis B-215)
-- Status: offen
-- Aufwand: M
-- Idee: Balancing der fertigen Karte mit neuen Gegnern und Rotation, normal und Albtraum. Stand ohne neue Gegner (2026-11-28): perfekt Welle 20 mit 10/10 Leben, Kanonen-Mix Welle 20 mit 4 Leben.
-- Akzeptanzkriterien:
-  - Balancing-Sim: Welle 20 ohne Lebensverlust mit optimalem Spiel möglich; ohne Türme an den Nebenwegen gehen Leben verloren. Kanonen-Mix mitmessen.
-  - Zahlen (GRAVEYARD, Gegnerwerte) legt der Orchestrator dem Menschen vor dem Merge vor.
-
 ## Endlos-Modus (Bündel, zwei PRs)
 Dritter Modus neben Normal und Albtraum, je Karte, eigener Modus von Welle 1 an (kein Normalspiel plus Verlängerung). Kein Sieg: man spielt, bis die Leben weg sind; Ergebnis ist die erreichte Welle, Rekord je Karte.
 Entscheidungen des Menschen (28.11.2026):
