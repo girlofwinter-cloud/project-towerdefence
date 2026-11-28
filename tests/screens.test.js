@@ -474,3 +474,46 @@ test('B-211 tileHtml/detailHtml: Kachel mit Bestwert und Sternen bzw. Mini-Abzei
   assert.match(dnl, /class="map-nightmare locked"[^>]*aria-disabled="true"/);
   assert.doesNotMatch(dnl, /map-badges|map-cond/);
 });
+
+// ---------- B-237: Endlos-Meilensteine in Kachel, Tafel, Zähler und Endzeilen ----------
+import { endlessMilestoneText } from '../src/screens.js';
+test('B-237 Kachel und Tafel zeigen Endlos-Abzeichen bzw. das nächste Ziel', () => {
+  const p = emptyProgress();
+  const [A, B] = MAP_ORDER;
+  p.maps[A] = { bestWave: MAX_WAVES, stars: 3 };
+  p.maps[B] = { bestWave: MAX_WAVES, stars: 1 };
+  p.endless = { [A]: { bestWave: 55, badge: 2 }, [B]: { bestWave: 10 } };
+  const [withBadge, none] = endlessCards(p, {});
+  assert.equal(withBadge.goal, 'Nächstes Ziel: Welle 75');
+  assert.match(withBadge.label, /Abzeichen Silber, Nächstes Ziel: Welle 75/);
+  assert.equal(none.goal, 'Nächstes Ziel: Welle 25');
+  // Kachel: Mini-Abzeichen nur mit Abzeichen (zwei erreicht, eines offen)
+  const t = endlessTile(withBadge, 'endless', p);
+  assert.match(t, /class="map-stars map-minibadges"/);
+  assert.equal((t.match(/class="badge t\d/g) ?? []).length, 2);
+  assert.equal((t.match(/class="badge open/g) ?? []).length, 1);
+  assert.doesNotMatch(endlessTile(none, 'endless', p), /map-stars/);
+  // Tafel: Abzeichen mit Namen und nächstes Ziel, auch ohne Abzeichen
+  const d = endlessDetail(withBadge, 'endless', p);
+  assert.match(d, /aria-label="Bronze: Welle 25"/);
+  assert.match(d, /aria-label="Gold: Welle 75, offen"/);
+  assert.match(d, /class="map-goal">Nächstes Ziel: Welle 75</);
+  assert.match(endlessDetail(none, 'endless', p), /map-goal">Nächstes Ziel: Welle 25</);
+  p.endless[A].badge = 3;
+  assert.match(endlessDetail(endlessCards(p, {})[0], 'endless', p), /map-goal">Alle Meilensteine geschafft</);
+  // gesperrt: keine Abzeichen, kein Ziel
+  const locked = endlessCards(p, {})[2];
+  assert.equal(locked.open, false);
+  assert.doesNotMatch(endlessDetail(locked, 'endless', p) + endlessTile(locked, 'endless', p), /map-minibadges|map-goal/);
+});
+
+test('B-237 Zähler, Meilenstein-Moment und Endzeilen mit Endlos-Abzeichen', () => {
+  const p = emptyProgress();
+  p.endless = { [MAP_ORDER[0]]: { bestWave: 52, badge: 2 }, [MAP_ORDER[1]]: { bestWave: 30, badge: 1 } };
+  assert.equal(endlessCounterText(p), 'Rekord 52 · Abzeichen 3');
+  assert.equal(endlessMilestoneText(1), 'Meilenstein: Welle 25 – Bronze!');
+  assert.equal(endlessMilestoneText(3), 'Meilenstein: Welle 75 – Gold!');
+  assert.deepEqual(endlessResultLines({ bestWave: 20 }, { bestWave: 52, badge: 2 }),
+    ['Rekord: Welle 52', 'Neuer Rekord!', 'Neues Abzeichen: Bronze (Welle 25)', 'Neues Abzeichen: Silber (Welle 50)']);
+  assert.deepEqual(endlessResultLines({ bestWave: 60, badge: 2 }, { bestWave: 60, badge: 2 }), ['Rekord: Welle 60']);
+});

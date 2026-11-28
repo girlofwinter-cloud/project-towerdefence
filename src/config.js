@@ -787,6 +787,8 @@ export const ENDLESS = {
   startGold: 600,
   // B-233: Kopfgeld im Endlos-Modus mal growth^(Stufe - from) (gerundet, mindestens 1); mäßig, damit Startgold zählt
   reward: { growth: 1.03, from: 1 },
+  // B-237: Meilensteine (geschaffte Endlos-Welle) für die Abzeichen Bronze, Silber, Gold (Reihenfolge wie BADGE_TIERS)
+  milestones: [25, 50, 75],
   // B-232: Wellen-Themen. factors: Anzahl je Gegnertyp mal Faktor (gerundet, fehlend = 1); atLeast: Mindestanzahl je
   // Typ (Kennzeichen des Themas, auch wenn die Stufe den Typ noch nicht hat); extraBosses: zusätzliche
   // Bosse (Oger-König und Nekromantin abwechselnd); minStage: erst ab dieser Stufe (endlessStage) wählbar.

@@ -651,3 +651,55 @@ test('B-233: endlessUnlocked erst nach Normal-Sieg der Karte', () => {
   assert.equal(endlessUnlocked(p, 'ice'), false);
   assert.equal(endlessUnlocked(p, 'nirgendwo'), false);
 });
+
+// ---- B-237: Endlos-Meilensteine und Abzeichen ----
+import { endlessBadgeFor, recordEndlessBadge, endlessBadgeCount, nextEndlessMilestone } from '../src/progress.js';
+import { ENDLESS } from '../src/config.js';
+test('B-237: endlessBadgeFor zählt geschaffte Meilensteine 25/50/75', () => {
+  assert.deepEqual(ENDLESS.milestones, [25, 50, 75]);
+  assert.deepEqual([0, 24, 25, 49, 50, 74, 75, 200].map(endlessBadgeFor), [0, 0, 1, 1, 2, 2, 3, 3]);
+  assert.equal(endlessBadgeFor(-5), 0);
+  assert.equal(endlessBadgeFor('x'), 0);
+  assert.equal(endlessBadgeFor(NaN), 0);
+});
+
+test('B-237: recordEndlessBadge nur beim Erreichen, nie herabgestuft, Rekord und andere Modi unberührt', () => {
+  const p = emptyProgress();
+  p.maps.meadow = { bestWave: MAX_WAVES, stars: 3 };
+  p.nightmare = { meadow: { bestWave: 7, badge: 1 } };
+  assert.equal(recordEndlessBadge(p, 'meadow', 24), 0);
+  assert.equal(p.endless, undefined, 'unter 25: nichts eingetragen');
+  assert.equal(nextEndlessMilestone(p, 'meadow'), 25);
+  assert.equal(recordEndlessBadge(p, 'meadow', 25), 1);
+  assert.deepEqual(endlessProgress(p, 'meadow'), { bestWave: 0, badge: 1 }, 'bestWave (erreichte Welle) kommt vom Lauf-Ende');
+  assert.equal(recordEndlessBadge(p, 'meadow', 26), 0, 'gleiche Stufe nicht nochmal');
+  assert.equal(recordEndlessBadge(p, 'meadow', 50), 2);
+  assert.equal(nextEndlessMilestone(p, 'meadow'), 75);
+  assert.equal(recordEndlessBadge(p, 'meadow', 30), 0);
+  assert.equal(endlessProgress(p, 'meadow').badge, 2, 'nie herabgestuft');
+  // Rekord am Lauf-Ende behält das Abzeichen, auch mit Wiederholung; schwächerer Lauf ändert nichts
+  recordResult(p, { mapId: 'meadow', status: 'lost', wave: 51, lives: 0, mode: 'endless', retried: true });
+  assert.deepEqual(endlessProgress(p, 'meadow'), { bestWave: 51, retried: true, badge: 2 });
+  recordResult(p, { mapId: 'meadow', status: 'lost', wave: 3, lives: 0, mode: 'endless' });
+  assert.equal(endlessProgress(p, 'meadow').badge, 2);
+  // Lauf mit Wiederholung bekommt das Abzeichen ebenso
+  assert.equal(recordEndlessBadge(p, 'meadow', 80), 3);
+  assert.equal(nextEndlessMilestone(p, 'meadow'), null);
+  assert.equal(endlessBadgeCount(p), 3);
+  assert.equal(badgeCount(p), 1, 'Albtraum-Zähler unberührt');
+  assert.deepEqual(p.nightmare, { meadow: { bestWave: 7, badge: 1 } });
+  assert.deepEqual(p.maps.meadow, { bestWave: MAX_WAVES, stars: 3 });
+  assert.equal(recordEndlessBadge(p, 'nirgendwo', 99), 0);
+  assert.equal(p.endless.nirgendwo, undefined);
+});
+
+test('B-237: sanitize bereinigt Endlos-Abzeichen (Müll fällt weg, zu hoch wird begrenzt), Rundreise behält es', () => {
+  const p = sanitizeProgress({ maps: {}, endless: { meadow: { bestWave: 60, badge: 2.9 }, ice: { bestWave: 5, badge: 9 },
+    fork: { bestWave: 5, badge: -1 }, twin: { bestWave: 5, badge: 'Gold' }, volcano: { bestWave: 5, badge: 0 } } });
+  assert.deepEqual(p.endless, { meadow: { bestWave: 60, badge: 2 }, ice: { bestWave: 5, badge: 3 },
+    fork: { bestWave: 5 }, twin: { bestWave: 5 }, volcano: { bestWave: 5 } });
+  const store = fakeStorage();
+  saveProgress(store, p);
+  assert.deepEqual(loadProgress(store).endless, p.endless);
+  assert.equal(badgeCount(p), 0, 'Endlos-Abzeichen zählen nicht zum Albtraum');
+});

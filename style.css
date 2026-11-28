@@ -526,7 +526,7 @@ body.on-start .help-pop { top: auto; bottom: 58px; }
 .map-name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; font: 22px/26px var(--display); color: var(--cream); text-shadow: -2px 0 var(--ink), 2px 0 var(--ink), 0 -2px var(--ink), 0 2px var(--ink); margin-top: 4px; white-space: nowrap; }
 .map-stars { display: flex; gap: 6px; } .map-stars svg { display: block; flex: none; }
 .map-card .map-stars { position: absolute; z-index: 2; left: 50%; bottom: 4px; transform: translateX(-50%); gap: 4px; padding: 3px 7px; border-radius: 12px; background: var(--ink); }
-.map-best { margin-top: 2px; font: 13px/16px var(--font-body); color: var(--muted); text-align: center; }
+.map-best, .map-goal { margin-top: 2px; font: 13px/16px var(--font-body); color: var(--muted); text-align: center; }
 .map-nm-open { display: inline-flex; align-items: center; justify-content: center; gap: 6px; margin-top: 8px; width: 164px; height: 24px; border-radius: 12px; background: var(--ink); color: var(--cream); font: 13px/1 var(--display); }
 .map-nm-locked { margin-top: 10px; font: 13px/1.2 var(--font-body); color: var(--muted); }
 .map-card:hover:not(:disabled) { filter: brightness(1.08); }
@@ -553,7 +553,7 @@ body.on-start .help-pop { top: auto; bottom: 58px; }
 .md-info { display: flex; flex-direction: column; align-items: center; min-width: 0; }
 .map-detail .map-name { margin-top: 12px; font-size: 32px; line-height: 36px; }
 .map-detail .map-stars { margin-top: 6px; }
-.map-detail .map-best { margin-top: 8px; font-size: 15px; line-height: 18px; }
+.map-detail .map-best, .map-detail .map-goal { margin-top: 8px; font-size: 15px; line-height: 18px; }
 #start-screen.nightmare .map-detail .map-thumb { height: 150px; }
 #start-screen.nightmare .md-info { flex-direction: row; justify-content: space-between; align-items: center; margin-top: 8px; }
 #start-screen.nightmare .map-detail .map-name { margin-top: 0; font-size: 28px; line-height: 32px; }
@@ -939,7 +939,7 @@ body.fs-gate #rotate-hint { position: fixed; inset: 0; z-index: 60; display: fle
   #start-screen.nightmare .map-detail > .md-info { flex-direction: column; align-items: flex-start; justify-content: flex-start; margin-top: 0; gap: 4px; }
   .map-detail .map-name, #start-screen.nightmare .map-detail .map-name { margin-top: 0; font-size: 22px; line-height: 24px; }
   .map-detail .map-stars { margin-top: 4px; gap: 3px; } .map-detail .map-stars svg { width: 18px; height: 18px; }
-  .map-detail .map-best { margin-top: 4px; font-size: 12px; line-height: 15px; text-align: left; }
+  .map-detail .map-best, .map-detail .map-goal { margin-top: 4px; font-size: 12px; line-height: 15px; text-align: left; }
   .map-nm-open { width: auto; padding: 0 8px; margin-top: 4px; font-size: 12px; } .map-nm-open svg { width: 14px; height: 14px; }
   .map-nm-locked { margin-top: 4px; font-size: 12px; }
   .map-style { left: 3px; top: 3px; font-size: 10px; padding: 2px 6px 2px 3px; } .map-style i { width: 9px; height: 9px; }

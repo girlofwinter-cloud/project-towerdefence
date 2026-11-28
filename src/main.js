@@ -12,9 +12,9 @@ import { drawIcon } from './render-icons.js';
 import { buildTapStep, aimStep, fieldPoint, canvasSize, moveFocusTile, rotatePauseStep, fullscreenGate } from './input.js';
 import { createSoundTracker, collectSounds, loadSoundOn, saveSoundOn, loadVolumes, saveVolumes } from './sound-events.js';
 import { unlockAudio, setSoundOn, setVolumes, playSound, updateMusic } from './audio.js';
-import { loadProgress, saveProgress, recordResult, isUnlocked, isNightmareUnlocked, nightmareResultLines, nightmareProgress, mapProgress, starText, resultLines, startMap, mapAfterResult, starsFor, MAP_ORDER, endlessProgress, endlessUnlocked } from './progress.js';
+import { loadProgress, saveProgress, recordResult, isUnlocked, isNightmareUnlocked, nightmareResultLines, nightmareProgress, mapProgress, starText, resultLines, startMap, mapAfterResult, starsFor, MAP_ORDER, endlessProgress, endlessUnlocked, recordEndlessBadge } from './progress.js';
 import { saveRun, loadRun, clearRun, hasRun, markWaveStarted } from './endless-save.js';
-import { mountStartScreen, mountCosmeticsMenu, endView, starsHtml, STAR_COUNT, nightmareWinView, nightmareLoseView, loseRingSvg, mapSelectOptions, mapSelectValue, parseMapSelectValue, endlessResultLines, confirmLeaveText } from './screens.js';
+import { mountStartScreen, mountCosmeticsMenu, endView, starsHtml, STAR_COUNT, nightmareWinView, nightmareLoseView, loseRingSvg, mapSelectOptions, mapSelectValue, parseMapSelectValue, endlessResultLines, endlessMilestoneText, confirmLeaveText } from './screens.js';
 import { activeCosmetics } from './cosmetics.js';
 import { badgeSvg } from './badge-art.js';
 import { fullscreenControl } from './fullscreen.js';
@@ -125,7 +125,7 @@ const ui = { hudDim: false, buildType: null, selectedTowerId: null, ring: null, 
 let mapId;
 let mode = 'normal'; // B-182: Spielmodus ('normal' | 'nightmare' | 'endless'), bleibt beim Neustart erhalten
 // B-235: Endlos-Lauf: Rekord vor dem Lauf, Meldung „Neuer Rekord!“ schon gezeigt, zuletzt gesehene Welle (Speichern)
-const run = { record: 0, recordNoted: false, wave: 0, active: false };
+const run = { record: 0, recordNoted: false, wave: 0, active: false, badge: 0 }; // B-237: badge = Abzeichen zu Laufbeginn
 let state = createGame();
 
 // prefers-reduced-motion (B-067): schaltet das Wackeln beim Boss-Auftritt aus (render liest ui.reducedMotion)
@@ -800,7 +800,7 @@ function restart({ resume = false } = {}) {
       clearRun(getStorage(), id);
       state = createGame({ mapId: id, mode, autoWave: ui.autoWave, seed: Math.floor(Math.random() * 2 ** 31) });
     }
-    Object.assign(run, { record: endlessProgress(progress, id).bestWave, recordNoted: false, wave: state.wave, active: false });
+    Object.assign(run, { record: endlessProgress(progress, id).bestWave, recordNoted: false, wave: state.wave, active: false, badge: endlessProgress(progress, id).badge ?? 0 });
   } else {
     state = createGame({ mapId, mode, autoWave: ui.autoWave });
   }
@@ -1170,7 +1170,7 @@ function renderResultLines(el, lines) {
 function saveResult() {
   resultSaved = true;
   if (state.mode === 'endless') { // B-235: Lauf vorbei, Rekord eintragen, gespeicherten Lauf löschen
-    const before = { ...endlessProgress(progress, state.mapId) };
+    const before = { ...endlessProgress(progress, state.mapId), badge: run.badge }; // B-237: Abzeichen im Lauf schon gespeichert
     recordResult(progress, { mapId: state.mapId, status: state.status, wave: state.wave, lives: state.lives, mode: 'endless', retried: !!state.retried });
     clearRun(getStorage(), state.mapId);
     saveProgress(getStorage(), progress);
@@ -1210,7 +1210,7 @@ function saveResult() {
 }
 
 // B-235: Endlos-Lauf speichern: Welle beginnt (auch Auto-Start und Frühstart) -> markWaveStarted,
-// Welle zu Ende -> saveRun; dazu einmal „Neuer Rekord!“, sobald die Welle den alten Rekord übertrifft.
+// Welle zu Ende -> saveRun (B-237: und Meilenstein prüfen); dazu einmal „Neuer Rekord!“, sobald die Welle den alten Rekord übertrifft.
 // Testseite: getStorage() ist null, dort wird nichts gespeichert.
 function trackEndlessRun() {
   if (state.mode !== 'endless') return;
@@ -1219,6 +1219,12 @@ function trackEndlessRun() {
   if ((run.active || state.wave > run.wave) && !state.waveActive && state.status === 'playing') {
     saveRun(getStorage(), state);
     if (state.lastInterest > 0) flash(`Zinsen +${state.lastInterest}`, 'info'); // B-238
+    // B-237: Meilenstein geschafft -> Abzeichen sofort eintragen und speichern (Testseite: kein Speicher), einmal melden
+    const tier = recordEndlessBadge(progress, state.mapId, state.wave);
+    if (tier > 0) {
+      saveProgress(getStorage(), progress);
+      flash(endlessMilestoneText(tier), 'info');
+    }
   }
   run.wave = state.wave;
   run.active = state.waveActive;
