@@ -453,7 +453,7 @@ export const MAPS = {
     },
   },
   // Nachtfriedhof (B-211): Schlangenweg links oben -> rechts unten, zwei Friedhöfe schicken Skelett-Trupps über
-  // kurze Nebenwege in den Hauptweg (B-210). Optik vorläufig wie Vulkan (dunkel), eigene Optik folgt mit B-212.
+  // kurze Nebenwege in den Hauptweg (B-210). Optik: B-246 (Gräberallee, Moorpfad), gezeichnet in src/painted-graveyard.js.
   graveyard: {
     name: 'Nachtfriedhof',
     waypoints: [[-1, 1], [9, 1], [9, 4], [3, 4], [3, 11], [10, 11], [10, 8], [16, 8], [16, 12], [20, 12]],
@@ -466,8 +466,9 @@ export const MAPS = {
     graveMounds: [[6, 1, 'up'], [3, 7, 'left'], [13, 8, 'up']],
     excludeEnemies: ['ember', 'bat'], // B-215: keine Glutlinge und Fledermäuse (Plätze entfallen; auch keine Albtraum-Fledermäuse der Nekromantin)
     flagTiles: [[0, 2]], // Wellenfahne unter dem Eingang (wie Zwei Fronten oben; Vorlage nannte [0,0]) (Test: flagTilesOf)
-    // B-212: Moor bei Nacht (Bauvorlage Karte-Nachtfriedhof, Tokens map-graveyard-*): Tannen und kahle Bäume ohne
-    // Abdunkeln, kühles Mondlicht, Friedhöfe mit Grabsteinen und Gruft (painted.yard).
+    // B-246: Variante B "Gräberallee, Moorpfad" (Bauvorlage Karte-Nachtfriedhof-B, Tokens map-graveyard-*): nasser Moorweg
+    // mit Pfützen und Wurzeln, Friedhöfe im Eisenzaun mit Torbogen, Laternen, Gräbern und Gruft (painted.mud, painted.yard,
+    // gezeichnet in src/painted-graveyard.js), Rand aus kahlen Bäumen und Tannen ganz im Rand, ohne Abdunkeln.
     theme: {
       treeFrame: {
         kindShare: [0.5, 0, 0.2, 0.3],
@@ -475,7 +476,7 @@ export const MAPS = {
         fir: ['#1a2a24', '#22362c'],
       },
       ground: {
-        base: '#3e4c40',
+        base: '#56664e', // Rückfall bis das Bild gerastert ist (map-graveyard-2)
         light: 'rgba(90,106,82,0.2)',
         dark: 'rgba(38,48,40,0.26)',
         blade: ['#263028', '#2e4636', '#8aa68a'],
@@ -501,16 +502,26 @@ export const MAPS = {
         scatterKinds: [['rockgroup', 0.3], ['stump', 0.25], ['mushroom', 0.25], ['pebbles', 0.2]],
       },
       painted: {
-        ground: ['#5a6a52', '#3e4c40', '#263028'], mottle: [0.1, 0.15, 0.12], mottleOpacity: 0.6, lit: [0.78, 0.84, 1], litOpacity: 0.16,
-        sun: ['#c8d6ff', '#c8d4f0'], vignette: '#263028', grainOpacity: 0.14,
-        path: ['#1c2420', '#2b1a10', '#4a3a28', '#b0a07e', '#c8b890'], pathDots: ['#e8dcb8', '#4a3a28'],
-        dotKind: 'flower', dots: ['#8aa68a', '#c8d4f0', '#e6d27a'], dotChance: 0.12,
-        pineShare: 0.6, leafy: 'bare', pine: ['#1a2a24', '#22362c', '#2e4636', '#5a6a52'], round: ['#2a2a40', '#5e5e7c', '#5a6a52'],
+        pathKind: 'mud', maxOverhang: 0, treeChance: 0.55, pineShare: 0.35, leafy: 'gnarl', noVignette: true,
+        ground: ['#6a7a5c', '#56664e', '#46564a'], mottle: [0.14, 0.18, 0.14], mottleOpacity: 0.6, lit: [0.8, 0.86, 1], litOpacity: 0.18,
+        sun: ['#c8d6ff', '#c8d4f0'], sunAlpha: [0.2, 0.1], vignette: '#263028', grainOpacity: 0.14, // Mondlicht schwach (Entwurf .2 -> 0)
+        dotKind: 'tuft', dots: ['#3e5440', '#2e4636', '#e6d27a'], dotChance: 0.22,
+        pine: ['#1a2a24', '#22362c', '#2e4636', '#5a6a52'], round: ['#2a2a40', '#5e5e7c', '#5a6a52'],
         trunk: ['#2a2a40', '#5e5e7c'], fruit: null,
         rock: ['#6a7090', '#b8c8e6'], cliff: ['#5a6a52', '#3e4c40', '#4a4c66', '#2a2a40', '#2b1a10'],
-        // Friedhöfe: Boden, Rand (gestrichelt), Grabstein hell/dunkel, Gruft hell/dunkel, Gruft-Tür, Laterne
-        yard: { ground: '#2c3a30', edge: '#4a4038', grave: ['#aab0c8', '#5a5f78'], crypt: ['#8a8ea8', '#4a4c66'], door: '#1a1412' /* map-graveyard-door */, lantern: '#ffd27a' },
+        // Moorweg: Rand, Fläche, nasse Spurrinnen, Erdklumpen, Wurzel außen/innen, Pfütze/Glanz, Grasfransen
+        mud: { edge: '#4a3a28', core: '#3a2a1c', wet: '#2b1a10', clod: '#6a5038', root: ['#1c2420', '#5e4a34'], puddle: ['#2a3448', '#c8d6ff'], tuft: ['#3e5440', '#2e4636'] },
+        // Friedhöfe: Boden, Moos-Allee, Eisenzaun/Spitzen, Grabstein, Gruft, Dach, Tür, Laterne, Holzkreuz, Moos, Glanz, Nebel
+        yard: {
+          ground: '#3a4a3a', aisle: '#5e7458', aisleTuft: '#9ab896', aisleFlower: '#e6d27a', fence: ['#1a1412', '#5a5f78'], grave: ['#aab0c8', '#5a5f78'],
+          crypt: ['#8a8ea8', '#4a4c66'], roof: '#3e3a58', door: '#1a1412', doorGlow: null, lantern: '#ffd27a', cross: ['#8a6a48', '#4a3a28'],
+          moss: '#5a7a5a', mossStone: '#5a7a6a', stoneLight: '#e8ecf8', fog: '#c8d6ff', fogAlpha: 0.18, fogBand: 0.16,
+        },
+        // Hindernisse mit eigener Form: [Form, Maßstab] (Kapelle 1,05 k hoch, kahler Baum 1,2 k hoch)
+        obstacleShapes: { '18,4': ['chapel', 0.7], '6,7': ['gnarl', 0.64] },
       },
+      // Rückfall bis das Bild gerastert ist: Weg bleibt hell (Lesbarkeit der Gegner-Kontur und Fuge, Tests fx/render),
+      // die Moorweg-Farben der Bauvorlage würden beide Prüfungen unterschreiten (offene Frage B-246)
       path: { main: '#b0a07e', edge: '#4a3a28', outline: '#2b1a10', mid: '#c8b890', fringe: '#8aa68a', fringeAccent: '#e6d27a', groove: '#1c2420' },
       paint: { dark: [28, 36, 32], darkAlpha: 0.45, light: [138, 166, 138], lightAlpha: 0.22, tint: '200,214,255' },
       pathStyle: { fringeKind: 'blades' },

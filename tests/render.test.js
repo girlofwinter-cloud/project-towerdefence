@@ -2619,26 +2619,20 @@ test('Boss-Leiste: zu schmale Lücke (Albtraum-Plakette) -> volle Breite unter d
   assert.equal(bossBarLayout(NaN, NaN, 0, 0), null);
 });
 
-// B-216: Albtraum Nachtfriedhof: eigene Datei, Glutrisse und Tor-Schein nur auf Friedhofkacheln (nicht bebaubar), rote Augen
-test('B-216: Albtraum Nachtfriedhof: Glutrisse und Tore nicht auf Bauplätzen, rote Augen im Randwald', async () => {
+// B-216: Albtraum Nachtfriedhof: eigene Datei, Tor-Schein nur auf Friedhofkacheln (nicht bebaubar), rote Augen
+// B-246 (Variante B): Glutrisse entfallen, eine Gruft, Laternen glimmen, Augen in hohlen Randbäumen (eyeGnarl)
+test('B-216: Albtraum Nachtfriedhof: Tore und Laternen nicht auf Bauplätzen, rote Augen im Randwald', async () => {
   const { NM_MAPS } = await import('../src/nm-maps/index.js');
-  const { CRACKS, DOORS } = await import('../src/nm-maps/graveyard.js');
+  const { DOORS, LANTERNS } = await import('../src/nm-maps/graveyard.js');
   const { createGame, canBuild } = await import('../src/game.js');
-  const { PAINTED_STYLE } = await import('../src/config.js');
   const nm = NM_MAPS.graveyard;
-  assert.ok(nm && nm.painted.ground[1] === '#2a2232');
+  assert.ok(nm && nm.painted.ground[1] === '#3a3046');
   const s = createGame({ mapId: 'graveyard', mode: 'nightmare' });
-  assert.ok(CRACKS.length >= 6 && CRACKS.length <= 8);
-  const U = PAINTED_STYLE.unit;
-  for (const [x, y] of CRACKS) {
-    for (const [dx, dy] of [[0, 0], [40, 0], [0, 12], [40, 12]]) {
-      const c = Math.floor((x + dx) / U), r = Math.floor((y + dy) / U);
-      assert.equal(canBuild(s, c, r).ok, false, `Glutriss auf Bauplatz ${c},${r}`);
-    }
-  }
-  for (const [x, y] of DOORS) assert.equal(canBuild(s, Math.floor(x / TILE), Math.floor(y / TILE)).ok, false);
-  assert.ok(nm.motion.some((m) => m.kind === 'blink' && m.color === '#ff3a3a' && m.count[0] === 5));
-  assert.ok(nm.shapes.eyeTree.eyes.length === 1 && nm.frame.big.includes('eyeTree'));
+  assert.equal(DOORS.length, 1);
+  assert.equal(LANTERNS.length, 4);
+  for (const [x, y] of [...DOORS, ...LANTERNS]) assert.equal(canBuild(s, Math.floor(x / TILE), Math.floor(y / TILE)).ok, false);
+  assert.ok(nm.motion.some((m) => m.kind === 'blink' && m.color === '#ff3a3a' && m.count[0] === 3));
+  assert.ok(nm.shapes.eyeGnarl.eyes.length === 1 && nm.frame.big.includes('eyeGnarl'));
   // Wege und Bauplätze wie die normale Karte
   const n = createGame({ mapId: 'graveyard' });
   assert.deepEqual([...s.blocked].sort(), [...n.blocked].sort());

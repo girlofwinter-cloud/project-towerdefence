@@ -16,6 +16,10 @@ function depth([x0, y0, x1, y1], c, r) {
 }
 const inField = (x, y) => x >= 0 && y >= 0 && x < WIDTH && y < HEIGHT;
 const MAP_IDS = Object.keys(MAPS);
+// B-246: äußerste Wegschicht (Moorweg des Nachtfriedhofs: Schatten 69, sonst Grasfuge 86)
+const outerPathWidth = (id) => (paletteFor(id).pathKind === 'mud' ? 69 : 86);
+// B-246: Karten ohne Vignette (Nachtfriedhof, Bauvorlage Karte-Nachtfriedhof-B)
+const noVignette = (id) => !!paletteFor(id).noVignette;
 const buildableOf = (s) => {
   const out = [];
   for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) if (canBuild(s, c, r).ok) out.push([c, r]);
@@ -116,7 +120,11 @@ test('Stil 1: Burg und Klippen der Wiese liegen ganz im Rand, Fahne ragt nur üb
 });
 
 test('Stil 1 (alle Karten): Vignette im Feld höchstens 0,15, starke Vignette nur im Rand (Maske spart das Feld aus)', () => {
-  for (const id of MAP_IDS) checkVignette(buildPaintedSvg(createGame({ mapId: id })));
+  for (const id of MAP_IDS) {
+    const a = buildPaintedSvg(createGame({ mapId: id }));
+    if (noVignette(id)) assert.ok(!a.includes('id="vignette-field"') && !a.includes('id="vignette-frame"'), `${id}: ohne Vignette`);
+    else checkVignette(a);
+  }
 });
 
 function checkVignette(a) {
@@ -299,7 +307,7 @@ test('Stil 1: mehrere Wege werden als ein Weg gemalt (jede Schicht genau einmal,
     const svg = buildPaintedSvg(s);
     assert.equal((svg.match(/<g class="path">/g) || []).length, 1, `${id}: eine Weg-Gruppe`);
     const group = svg.slice(svg.indexOf('<g class="path">'));
-    const fuge = group.match(/<path d="([^"]*)"[^>]*stroke-width="86"/);
+    const fuge = group.match(new RegExp(`<path d="([^"]*)"[^>]*stroke-width="${outerPathWidth(id)}"`));
     assert.ok(fuge, `${id}: Fuge vorhanden`);
     assert.equal((fuge[1].match(/M /g) || []).length, n, `${id}: ${n} Wege als Teilstücke derselben Schicht`);
   }
@@ -342,7 +350,7 @@ test('C-Abnahme 1: buildPaintedSvg mit ext malt die Seitenzonen weiter (Wald, We
     assert.match(a, new RegExp(`viewBox="-130 -20 ${VIEW_WIDTH + 260} ${VIEW_HEIGHT + 40}" preserveAspectRatio="none"`));
     // Bäume in den Zonen: ganz außerhalb des Canvas, dicht (Abstand des Rasters <= 60 CSS-px bei 1280x800)
     const k = TILE / PAINTED_STYLE.unit, MU = FRAME_MARGIN / k;
-    const treesOf = (svg) => [...svg.matchAll(/<g class="(?:pine|round|bare)"><g transform="translate\(([-\d.]+) ([-\d.]+)\)/g)].map((m) => m.slice(1).join(' '));
+    const treesOf = (svg) => [...svg.matchAll(/<g class="(?:pine|round|bare|gnarl)"><g transform="translate\(([-\d.]+) ([-\d.]+)\)/g)].map((m) => m.slice(1).join(' '));
     const old = new Set(treesOf(plain));
     const added = treesOf(a).filter((t) => !old.has(t)).map((t) => t.split(' ').map(Number));
     const FWU = COLS * PAINTED_STYLE.unit, FHU = ROWS * PAINTED_STYLE.unit;
@@ -351,12 +359,12 @@ test('C-Abnahme 1: buildPaintedSvg mit ext malt die Seitenzonen weiter (Wald, We
     assert.equal(treesOf(a).length, old.size + added.length, `${id}: Bäume im Canvas bleiben`);
     assert.ok(PAINTED_STYLE.sideZone.step[0] * k * 1.25 <= 60, 'Baumabstand höchstens 60 px');
     // Wege laufen bis über den Bildrand: ein Wegpunkt liegt weiter draußen als die Zone breit ist
-    const path = a.match(/<g class="path">.*?stroke-width="86"/)[0];
+    const path = a.match(new RegExp(`<g class="path">.*?stroke-width="${outerPathWidth(id)}"`))[0];
     const xs = [...path.matchAll(/(-?[\d.]+) (-?[\d.]+)/g)].map((m) => Number(m[1]));
     assert.ok(Math.min(...xs) < -MU - 130 / k || Math.max(...xs) > COLS * PAINTED_STYLE.unit + MU + 130 / k, `${id}: Weg reicht über die Zone hinaus`);
     // Verläufe im Nutzerraum auf dem Canvas-Rechteck: das Bild im Canvas bleibt gleich
     assert.match(a, /<radialGradient id="p-vig-field" gradientUnits="userSpaceOnUse"/);
-    checkVignette(a);
+    if (!noVignette(id)) checkVignette(a);
   }
 });
 
@@ -444,7 +452,8 @@ test('B-194 (alle Karten): Albtraum-SVG deterministisch, ohne Vignette, mit Albt
     assert.ok(a.includes(NM_MAPS[id].painted.ground[0]), `${id}: Albtraum-Boden`);
     assert.equal(paletteFor(id, 'nightmare').ground[0], NM_MAPS[id].painted.ground[0]);
     const n = buildPaintedSvg(createGame({ mapId: id }));
-    assert.ok(n.includes('id="vignette-field"') && n.includes('id="vignette-frame"'), `${id}: normal mit Vignette`);
+    if (noVignette(id)) assert.ok(!n.includes('vignette-field') && !n.includes('vignette-frame'), `${id}: normal ohne Vignette (B-246)`);
+    else assert.ok(n.includes('id="vignette-field"') && n.includes('id="vignette-frame"'), `${id}: normal mit Vignette`);
     assert.deepEqual(paletteFor(id), paletteFor(id, 'normal'));
   }
 });
@@ -520,20 +529,133 @@ test('Tester: schnelles Hin- und Zurückschalten (Albtraum-Raster noch unterwegs
   });
 });
 
-// B-212: Nachtfriedhof: zwei Friedhöfe mit gestricheltem Rand, je vier Grabsteine und eine Gruft; andere Karten ohne
-test('B-212: Friedhöfe im gemalten Hintergrund (Fläche, Grabsteine, Gruft), nur auf dem Nachtfriedhof', () => {
-  const s = createGame({ mapId: 'graveyard' });
-  const sc = buildPaintedScene(s);
-  assert.equal(sc.yards.length, 2);
-  for (const y of sc.yards) assert.equal(y.graves.length, 4);
-  const svg = buildPaintedSvg(s);
-  assert.equal((svg.match(/class="yard"/g) || []).length, 2);
-  assert.equal((svg.match(/class="crypt"/g) || []).length, 2);
-  // Rahmen dauerhaft (nicht nur beim Aufleuchten), mind. 3 px bei 19 px je Kachel (Handy)
-  assert.ok(svg.includes('fill="#2c3a30" stroke="#4a4038" stroke-width="9" stroke-dasharray="18 15"'));
-  assert.ok(9 * (19 / PAINTED_STYLE.unit) >= 3);
-  const nmSvg = buildPaintedSvg(createGame({ mapId: 'graveyard', mode: 'nightmare' }), { look: 'nightmare' });
-  assert.ok(nmSvg.includes('fill="#241c2a" stroke="#5a2030" stroke-width="9"'), 'Albtraum: Rahmen ebenso');
-  assert.ok(!svg.includes('NaN'));
+// ---------- B-246: Nachtfriedhof B "Gräberallee, Moorpfad" (Bauvorlage Karte-Nachtfriedhof-B), beide Looks ----------
+// Ersetzt den B-212-Zähltest (4 Grabsteine je Fläche, 2 Gruften, gestrichelter Rand), Optik absichtlich geändert.
+const GY_LOOKS = [['normal', {}], ['nightmare', { mode: 'nightmare' }]];
+const gyGame = (opts) => createGame({ mapId: 'graveyard', ...opts });
+const KU = TILE / PAINTED_STYLE.unit; // Entwurfs-px -> Spiel-px
+
+test('B-246 Nachtfriedhof B: keine Friedhof-Figur, kein Zaun und kein Pfosten ragt mehr als 0,5 px in eine bebaubare Kachel', () => {
+  for (const [look, opts] of GY_LOOKS) {
+    const s = gyGame(opts);
+    const sc = buildPaintedScene(s, look);
+    const buildable = buildableOf(s);
+    const check = (box, what) => {
+      for (const [c, r] of buildable) assert.ok(depth(toGame(box), c, r) <= 0.5, `${look}: ${what} ragt ${depth(toGame(box), c, r).toFixed(2)} px in ${c},${r}`);
+    };
+    assert.ok(sc.gy.figs.length >= 20, `${look}: Figuren auf den Friedhöfen`);
+    for (const t of sc.gy.figs) check(t.box, `${t.kind} bei ${t.x},${t.y}`);
+    const U = PAINTED_STYLE.unit;
+    for (const y of sc.yards) {
+      for (const run of y.fences) {
+        for (let i = 0; i < run.length; i++) {
+          const [x, yy] = run[i].map((v) => v * U);
+          check([x - 7.45, yy - 7.45, x + 7.45, yy + 7.45], `Zaunpfosten ${run[i]}`);
+          if (i === 0) continue;
+          const [px, py] = run[i - 1].map((v) => v * U);
+          check([Math.min(x, px) - 7.1, Math.min(yy, py) - 7.1, Math.max(x, px) + 7.1, Math.max(yy, py) + 7.1], `Zaunzug ${run[i - 1]} -> ${run[i]}`);
+        }
+      }
+    }
+  }
+});
+
+test('B-246 Nachtfriedhof B: Randbäume ganz im Rand (Stamm und Krone, Überhang 0), Hindernisse Kapelle und kahler Baum', () => {
+  for (const [look, opts] of GY_LOOKS) {
+    const s = gyGame(opts);
+    const sc = buildPaintedScene(s, look);
+    const rim = sc.trees.filter((t) => !inField(t.x * KU, t.y * KU - 1));
+    assert.ok(rim.length > 30, `${look}: Rahmenwald (${rim.length})`);
+    for (const t of rim) for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) assert.equal(depth(toGame(t.box), c, r), 0, `${look}: ${t.kind} ragt in ${c},${r}`);
+    const at = (list, c, r) => list.find((t) => Math.floor(t.x * KU / TILE) === c && Math.floor((t.y * KU - 1) / TILE) === r)?.kind;
+    assert.equal(at(sc.rocks, 18, 4), 'chapel', `${look}: Kapellenruine auf 18,4`);
+    assert.equal(at(sc.trees, 6, 7), 'gnarl', `${look}: kahler Baum auf 6,7`);
+    assert.equal(at(sc.rocks, 13, 11), 'rock', `${look}: Fels auf 13,11`);
+  }
+});
+
+test('B-246 Nachtfriedhof B: Moorweg mit 9 Pfützen und 26 Wurzeln auf Hauptweg-Kacheln, frei an den Grabhügeln', async () => {
+  const { pathTiles } = await import('../src/path.js');
+  const { moundPlace } = await import('../src/render-digger.js');
+  const main = pathTiles(MAPS.graveyard.waypoints);
+  const U = PAINTED_STYLE.unit;
+  const s = gyGame({});
+  const mounds = s.graveMounds.map((m) => moundPlace(m)).map((p) => [p.x / KU, p.y / KU]);
+  assert.equal(mounds.length, 3);
+  for (const [look, opts] of GY_LOOKS) {
+    const sc = buildPaintedScene(gyGame(opts), look);
+    assert.equal(sc.mud.puddles.length, 9, look);
+    assert.equal(sc.mud.roots.length, 26, look);
+    assert.equal(sc.mud.tufts.length, 170, look);
+    const pts = [...sc.mud.puddles.map((p) => [p.x, p.y]), ...sc.mud.roots.flatMap((r) => [[r.x, r.y], r.end])];
+    for (const [x, y] of pts) {
+      const c = Math.floor(x / U), r = Math.floor(y / U);
+      assert.ok(main.has(`${c},${r}`) && c >= 0 && c < COLS && r >= 0 && r < ROWS, `${look}: Punkt ${x},${y} nicht auf dem Hauptweg`);
+    }
+    for (const [x, y] of [...pts, ...sc.mud.tufts.map((t) => [t.x, t.y])]) {
+      for (const [mx, my] of mounds) assert.ok(Math.hypot(mx - x, my - y) >= 0.55 * U - 0.1, `${look}: ${x},${y} zu nah am Grabhügel`);
+    }
+  }
+});
+
+test('B-246 Nachtfriedhof B: SVG mit einem Moorweg, Friedhöfen, Allee, Zaun, Toren, Laternen, Gruft; ohne Vignette und alten Rand', () => {
+  for (const [look, opts] of GY_LOOKS) {
+    const s = gyGame(opts);
+    const sc = buildPaintedScene(s, look);
+    assert.equal(sc.paths.length, 1, `${look}: nur der Hauptweg wird als Weg gemalt`);
+    const svg = buildPaintedSvg(s, { look });
+    assert.equal(svg, buildPaintedSvg(s, { look }), `${look}: deterministisch`);
+    const count = (cls) => (svg.match(new RegExp(`class="${cls}"`, 'g')) || []).length;
+    assert.deepEqual(['path', 'yard', 'aisle', 'fence', 'gate', 'lantern', 'crypt', 'chapel'].map(count), [1, 2, 1, 3, 2, 4, 1, 1], look);
+    const group = svg.slice(svg.indexOf('<g class="path">'));
+    const outer = group.match(/<path d="([^"]*)"[^>]*stroke-width="69"/);
+    assert.equal((outer[1].match(/M /g) || []).length, 1, `${look}: Moorweg ein Teilstück`);
+    assert.ok(!svg.includes('vignette-field') && !svg.includes('vignette-frame'), `${look}: keine Vignette`);
+    assert.ok(!svg.includes('stroke-dasharray="18 15"') && !svg.includes('stroke-width="86"'), `${look}: kein alter Rand, keine alte Wegschicht`);
+    for (const id of ['p-gy-grave', 'p-gy-crypt', 'p-gy-bark', 'p-gy-lamp', 'p-gy-blur', 'p-gy-clip']) assert.ok(svg.includes(`id="${id}"`), `${look}: ${id}`);
+    assert.ok(!/NaN|undefined/.test(svg), `${look}: kein NaN`);
+    assert.ok(svg.length <= (look === 'normal' ? 160 : 280) * 1024, `${look}: SVG ${(svg.length / 1024).toFixed(0)} KB`);
+  }
+  // Albtraum: glühende Gruft-Tür, Blutpfützen mit rotem Glanz, rostrote Zaunspitzen
+  const nm = buildPaintedSvg(gyGame({ mode: 'nightmare' }), { look: 'nightmare' });
+  for (const part of ['fill="#ff3a3a" opacity=".5"', 'fill="#2a0f14" stroke="#2b1a10"', 'stroke="#ff6a5a"', 'stroke="#5a2030"']) assert.ok(nm.includes(part), `Albtraum: ${part}`);
+});
+
+test('B-246 Nachtfriedhof B: andere Karten ohne Friedhof-Teile, Wege wie bisher', () => {
+  for (const id of MAP_IDS.filter((m) => m !== 'graveyard')) {
+    for (const [look, opts] of GY_LOOKS) {
+      const s = createGame({ mapId: id, ...opts });
+      const svg = buildPaintedSvg(s, { look });
+      assert.ok(!svg.includes('p-gy-') && !svg.includes('class="fence"') && !svg.includes('class="mud"'), `${id} ${look}`);
+      assert.ok(svg.includes('stroke-width="86"'), `${id} ${look}: Weg-Schichten wie bisher`);
+      assert.equal(buildPaintedScene(s, look).gy, undefined);
+    }
+  }
   assert.equal(buildPaintedScene(createGame({ mapId: 'meadow' })).yards.length, 0);
 });
+
+test('B-246 Nachtfriedhof B: Kontrast Moorweg und Allee, Albtraum-Bewegung höchstens 10/8, Leuchtpunkte nicht auf Bauplätzen', async () => {
+  const { contrastRatio } = await import('../src/hud.js');
+  const { NM_MAPS } = await import('../src/nm-maps/index.js');
+  const { motionParticles } = await import('../src/render-nightmare.js');
+  for (const look of ['normal', 'nightmare']) {
+    const c = paletteFor('graveyard', look);
+    assert.ok(contrastRatio(c.mud.core, c.ground[1]) >= 1.5, `${look}: Moorweg ${contrastRatio(c.mud.core, c.ground[1]).toFixed(2)}`);
+  }
+  // Allee gegen Friedhof-Boden (Bauvorlage: 1,85 normal; Albtraum-Werte der Vorlage ergeben 1,40, nicht gefordert)
+  assert.ok(contrastRatio(paletteFor('graveyard').yard.aisle, paletteFor('graveyard').yard.ground) >= 1.5, 'Allee');
+  const motion = NM_MAPS.graveyard.motion;
+  assert.ok(motion.reduce((n, m) => n + m.count[0], 0) <= 10 && motion.reduce((n, m) => n + m.count[1], 0) <= 8);
+  const s = gyGame({ mode: 'nightmare' });
+  const sc = buildPaintedScene(s, 'nightmare');
+  assert.ok(sc.eyes.length >= 3, 'Augen in hohlen Randbäumen');
+  for (const compact of [false, true]) {
+    const parts = motionParticles('graveyard', compact, sc.eyes, sc.marks);
+    assert.ok(parts.length <= (compact ? 8 : 10), `Bewegung ${parts.length}`);
+    for (const p of parts.filter((q) => q.kind === 'pulse')) {
+      for (const [x, y] of p.pts) assert.equal(canBuild(s, Math.floor(x / TILE), Math.floor(y / TILE)).ok, false, `Leuchtpunkt ${x},${y} auf Bauplatz`);
+    }
+    for (const p of parts.filter((q) => q.kind === 'blink')) assert.ok(!inField(p.x, p.y), `Auge ${p.x},${p.y} im Feld`);
+  }
+});
+

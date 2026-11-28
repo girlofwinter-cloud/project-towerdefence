@@ -2,7 +2,7 @@
 
 Erzeugt aus `tokens.json` mit `node scripts/design-tokens.mjs`. Nicht von Hand ändern.
 
-## Farben (358)
+## Farben (382)
 
 | Token | Wert | Verwendung |
 |---|---|---|
@@ -136,36 +136,60 @@ Erzeugt aus `tokens.json` mit `node scripts/design-tokens.mjs`. Nicht von Hand �
 | `map-volcano-path-edge` | `#4a3836` | Karte Vulkan: Weg edge (theme.painted.path). |
 | `map-volcano-path-earth` | `#8b7468` | Karte Vulkan: Weg earth (theme.painted.path). |
 | `map-volcano-path-mid` | `#9c857a` | Karte Vulkan: Weg mid (theme.painted.path). |
-| `map-graveyard-1` | `#5a6a52` | Karte Nachtfriedhof (B-212): Bodenverlauf Stufe 1 von 3 (Moorboden Nacht, MAPS.graveyard.theme.painted.ground). |
-| `map-graveyard-2` | `#3e4c40` | Karte Nachtfriedhof (B-212): Bodenverlauf Stufe 2 von 3. |
-| `map-graveyard-3` | `#263028` | Karte Nachtfriedhof (B-212): Bodenverlauf Stufe 3 von 3. |
-| `map-graveyard-path-groove` | `#1c2420` | Karte Nachtfriedhof (B-212): Weg-Rinne. |
-| `map-graveyard-path-edge` | `#4a3a28` | Karte Nachtfriedhof (B-212): Weg-Rand und dunkler Weg-Tupfen. |
-| `map-graveyard-path-earth` | `#b0a07e` | Karte Nachtfriedhof (B-212): Weg-Erde. |
-| `map-graveyard-path-mid` | `#c8b890` | Karte Nachtfriedhof (B-212): Weg-Mitte. |
-| `map-graveyard-path-dot` | `#e8dcb8` | Karte Nachtfriedhof (B-212): heller Weg-Tupfen, Mittelstrich der Nebenwege. |
-| `map-graveyard-dot-1` | `#8aa68a` | Karte Nachtfriedhof (B-212): Boden-Tupfen Moos. |
+| `map-graveyard-1` | `#6a7a5c` | Karte Nachtfriedhof B (B-246): Bodenverlauf Stufe 1 von 3 (heller, Kontrast zum Moorweg; MAPS.graveyard.theme.painted.ground). |
+| `map-graveyard-2` | `#56664e` | Karte Nachtfriedhof B (B-246): Bodenverlauf Stufe 2 von 3, Rückfall-Boden (theme.ground.base). |
+| `map-graveyard-3` | `#46564a` | Karte Nachtfriedhof B (B-246): Bodenverlauf Stufe 3 von 3. |
+| `map-graveyard-mud-root` | `#1c2420` | Karte Nachtfriedhof B (B-246): Wurzel außen auf dem Moorweg (ersetzt path-groove; auch Fuge des Rückfall-Wegs). |
+| `map-graveyard-mud-edge` | `#4a3a28` | Karte Nachtfriedhof B (B-246): Moorweg Rand (ersetzt path-edge; auch Rand des Rückfall-Wegs). |
+| `map-graveyard-path-earth` | `#b0a07e` | Karte Nachtfriedhof B (B-246): nur noch Rückfall-Weg (Canvas bis das Bild gerastert ist). |
+| `map-graveyard-path-mid` | `#c8b890` | Karte Nachtfriedhof B (B-246): nur noch Rückfall-Weg Mitte. |
+| `map-graveyard-dot-1` | `#8aa68a` | Karte Nachtfriedhof B (B-246): nur noch Rückfall-Canvas (Grasfransen, Deko). |
 | `map-graveyard-dot-3` | `#e6d27a` | Karte Nachtfriedhof (B-212): Boden-Tupfen Pilz. |
 | `map-graveyard-pine-1` | `#1a2a24` | Karte Nachtfriedhof (B-212): Tanne Stufe 1 von 4. |
 | `map-graveyard-pine-2` | `#22362c` | Karte Nachtfriedhof (B-212): Tanne Stufe 2 von 4. |
 | `map-graveyard-pine-3` | `#2e4636` | Karte Nachtfriedhof (B-212): Tanne Stufe 3 von 4. |
 | `map-graveyard-pine-4` | `#5a6a52` | Karte Nachtfriedhof (B-212): Tanne Stufe 4 von 4. |
-| `map-graveyard-yard` | `#2c3a30` | Karte Nachtfriedhof (B-212): Friedhof-Boden (Friedhofkacheln). |
-| `map-graveyard-yard-edge` | `#4a4038` | Karte Nachtfriedhof (B-212): Friedhof-Rand, Strich 6/5 gestrichelt. |
+| `map-graveyard-yard` | `#3a4a3a` | Karte Nachtfriedhof B (B-246): Friedhof-Boden (Friedhof- und Nebenweg-Kacheln, painted.yard.ground). |
 | `map-graveyard-door` | `#1a1412` | Karte Nachtfriedhof (B-212): Gruft-Tür im Ruhezustand (dunkel). |
 | `map-graveyard-lantern` | `#ffd27a` | Karte Nachtfriedhof (B-212): Laternenlicht, Aufleuchten beim Skelett-Trupp. |
 | `map-graveyard-light` | `#c8d6ff` | Karte Nachtfriedhof (B-212): kühles Mondlicht (light.tint). |
-| `nm-graveyard-1` | `#3e3446` | Karte Nachtfriedhof im Albtraum (B-216): Bodenverlauf Stufe 1 von 3. |
-| `nm-graveyard-2` | `#2a2232` | Karte Nachtfriedhof im Albtraum (B-216): Bodenverlauf Stufe 2 von 3. |
-| `nm-graveyard-3` | `#1a1420` | Karte Nachtfriedhof im Albtraum (B-216): Bodenverlauf Stufe 3 von 3. |
-| `nm-graveyard-path-groove` | `#120c16` | Karte Nachtfriedhof im Albtraum (B-216): Weg-Rinne. |
-| `nm-graveyard-path-edge` | `#4a3036` | Karte Nachtfriedhof im Albtraum (B-216): Weg-Rand. |
-| `nm-graveyard-path-earth` | `#9a8a9a` | Karte Nachtfriedhof im Albtraum (B-216): Weg-Erde. |
-| `nm-graveyard-path-mid` | `#b8a8b6` | Karte Nachtfriedhof im Albtraum (B-216): Weg-Mitte. |
-| `nm-graveyard-path-dot` | `#e6d8e6` | Karte Nachtfriedhof im Albtraum (B-216): heller Weg-Tupfen. |
+| `nm-graveyard-1` | `#463a50` | Karte Nachtfriedhof B (B-246): Albtraum: Bodenverlauf Stufe 1 von 3. |
+| `nm-graveyard-2` | `#3a3046` | Karte Nachtfriedhof B (B-246): Albtraum: Bodenverlauf Stufe 2 von 3 (Gruft dunkel). |
+| `nm-graveyard-3` | `#2a2232` | Karte Nachtfriedhof B (B-246): Albtraum: Bodenverlauf Stufe 3 von 3, Dach, Tupfen 2. |
+| `nm-graveyard-mud-root` | `#120c16` | Karte Nachtfriedhof B (B-246): Albtraum: Wurzel außen, Zaun (ersetzt path-groove). |
+| `nm-graveyard-mud-edge` | `#4a3036` | Karte Nachtfriedhof B (B-246): Albtraum: Moorweg Rand, Wurzel innen (ersetzt path-edge). |
 | `nm-graveyard-yard` | `#241c2a` | Karte Nachtfriedhof im Albtraum (B-216): Friedhof-Boden. |
-| `nm-graveyard-yard-edge` | `#5a2030` | Karte Nachtfriedhof im Albtraum (B-216): Friedhof-Rand. |
-| `nm-graveyard-pool` | `#2a0f14` | Karte Nachtfriedhof im Albtraum (B-216): Blutpfütze (alpha 0,8). |
+| `nm-graveyard-fence-tip` | `#5a2030` | Karte Nachtfriedhof B (B-246): Albtraum: rostrote Zaunspitzen, Torbogen, Moos (ersetzt yard-edge). |
+| `nm-graveyard-pool` | `#2a0f14` | Karte Nachtfriedhof B (B-246): Albtraum: Blutpfütze auf dem Moorweg, Gruft-Tür. |
+| `map-graveyard-mud-core` | `#3a2a1c` | Karte Nachtfriedhof B (B-246): Moorweg Fläche. |
+| `map-graveyard-mud-wet` | `#2b1a10` | Karte Nachtfriedhof B (B-246): nasse Spurrinnen auf dem Moorweg (Deckkraft 0,55). |
+| `map-graveyard-mud-clod` | `#6a5038` | Karte Nachtfriedhof B (B-246): Erdklumpen-Striche auf dem Moorweg. |
+| `map-graveyard-mud-root-light` | `#5e4a34` | Karte Nachtfriedhof B (B-246): Wurzel innen. |
+| `map-graveyard-mud-puddle` | `#2a3448` | Karte Nachtfriedhof B (B-246): Pfütze auf dem Moorweg (Glanz map-graveyard-light). |
+| `map-graveyard-tuft-2` | `#3e5440` | Karte Nachtfriedhof B (B-246): Grasfransen am Moorweg und Boden-Tupfen 2. |
+| `map-graveyard-aisle` | `#5e7458` | Karte Nachtfriedhof B (B-246): Moos-Allee auf den Nebenwegen. |
+| `map-graveyard-aisle-tuft` | `#9ab896` | Karte Nachtfriedhof B (B-246): helle Halme auf der Allee, helle Grasfransen am Moorweg. |
+| `map-graveyard-fence` | `#1a1412` | Karte Nachtfriedhof B (B-246): Eisenzaun, Pfosten, Torbogen-Kontur. |
+| `map-graveyard-fence-tip` | `#5a5f78` | Karte Nachtfriedhof B (B-246): Zaunspitzen, Pfosten-Glanz, Torbogen. |
+| `map-graveyard-cross` | `#8a6a48` | Karte Nachtfriedhof B (B-246): Holzkreuz. |
+| `map-graveyard-cross-dark` | `#4a3a28` | Karte Nachtfriedhof B (B-246): Holzmaserung, Erdhügel unter Grabsteinen. |
+| `map-graveyard-roof` | `#3e3a58` | Karte Nachtfriedhof B (B-246): Dach von Gruft und Kapelle. |
+| `map-graveyard-moss` | `#5a7a5a` | Karte Nachtfriedhof B (B-246): Moos an Gruft, Kapelle, Fels. |
+| `map-graveyard-moss-stone` | `#5a7a6a` | Karte Nachtfriedhof B (B-246): Moos am Grabstein. |
+| `map-graveyard-stone-light` | `#e8ecf8` | Karte Nachtfriedhof B (B-246): Glanzstrich auf Stein (Deckkraft 0,45-0,5). |
+| `map-graveyard-hollow` | `#0c0814` | Karte Nachtfriedhof B (B-246): Astloch im kahlen Baum. |
+| `map-graveyard-bark-light` | `#8a8ab0` | Karte Nachtfriedhof B (B-246): Glanz am Stamm des kahlen Baums (Deckkraft 0,5). |
+| `nm-graveyard-mud-core` | `#1a0e14` | Karte Nachtfriedhof B (B-246): Albtraum: Moorweg Fläche (Entwurf #2a1a20, dunkler gesetzt: Kontrast zu nm-graveyard-2 1,51:1). |
+| `nm-graveyard-mud-wet` | `#0c060a` | Karte Nachtfriedhof B (B-246): Albtraum: nasse Spurrinnen. |
+| `nm-graveyard-mud-clod` | `#5a3a40` | Karte Nachtfriedhof B (B-246): Albtraum: Erdklumpen-Striche. |
+| `nm-graveyard-puddle-glint` | `#ff6a5a` | Karte Nachtfriedhof B (B-246): Albtraum: roter Glanz der Blutpfütze. |
+| `nm-graveyard-aisle` | `#3e3446` | Karte Nachtfriedhof B (B-246): Albtraum: Moos-Allee. |
+| `nm-graveyard-fence` | `#120c16` | Karte Nachtfriedhof B (B-246): Albtraum: Eisenzaun. |
+| `nm-graveyard-cross` | `#5a4048` | Karte Nachtfriedhof B (B-246): Albtraum: Holzkreuz. |
+| `nm-graveyard-cross-dark` | `#2a1a20` | Karte Nachtfriedhof B (B-246): Albtraum: Holzmaserung, Erdhügel. |
+| `nm-graveyard-grave-a` | `#9a8a9a` | Karte Nachtfriedhof B (B-246): Albtraum: Grabstein hell. |
+| `nm-graveyard-grave-b` | `#4a3e56` | Karte Nachtfriedhof B (B-246): Albtraum: Grabstein dunkel, Rinde hell, Tanne Stufe 4. |
+| `nm-graveyard-crypt-a` | `#7a6e86` | Karte Nachtfriedhof B (B-246): Albtraum: Gruft und Kapelle hell (dunkel = nm-graveyard-2). |
 | `nm-eye-red` | `#ff3a3a` | Karte Nachtfriedhof im Albtraum (B-216): rote Augen im Randwald. |
 | `figure-shadow` | `rgba(20,30,40,0.4)` | Bodenschatten unter Figuren (Gegner, Türme). |
 | `enemy-bat-wing` | `#4a3560` | Fledermaus: Flügel (B-167). |
