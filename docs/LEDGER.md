@@ -234,3 +234,8 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 - developer: Kartentisch durch Kartenreihe ersetzt (5 je Seite, Pfeile, Punkte, Wischen, ein Klick startet); Kartentisch-Tests gleichwertig ersetzt
 - reviewer: APPROVE ohne Muss-Punkte; designer-Screenshots passen; Feinschliff als B-248 in IDEEN
 - Tests: npm test 871, e2e 149 grün
+
+## 2026-11-28 · B-246 Nachtfriedhof Variante B · agent/friedhof-neu
+- designer: Neuentwurf A/B in Claude Design im Stil der Albtraum-Runde 2, Mensch wählt B; Bauvorlage Karte-Nachtfriedhof-B.md
+- developer: Moorweg, Eisenzaun mit Toren, Moos-Allee statt Nebenweg-Straße, Gruft, Kapelle, ruhiger Rand; Albtraum ohne Glutrisse; nur Zeichnen
+- Optik-Zähltests angepasst (painted B-212, Wegbreite 86->69, Vignette graveyard, render B-216 Augen 5->3); npm test 879, e2e 144 grün
