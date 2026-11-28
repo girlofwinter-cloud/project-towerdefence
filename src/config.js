@@ -866,6 +866,9 @@ export const NIGHTMARE = {
     necroPhase2: { summonInterval: 5, summonCount: 4, speedFactor: 1.3 }, // Spieltest 28.11.: Takt 3 -> 5 s (zu oft)
     // Spieltest 28.11. (Welle 10 zu schwer): Bosse dieser Wellen ohne zweite Phase, ohne Heilung und ohne Magier-Schild
     plainBossWaves: [10],
+    // Spieltest 28.11. (Welle 15 mit zwei Nekromantinnen nicht ohne Lebensverlust schaffbar, auch nicht in der Simulation):
+    // Anzahl der Bosse je Welle statt der normalen Anzahl (Entscheidung des Menschen 28.11.)
+    bossCount: { 15: 1 },
   },
 };
 
@@ -939,16 +942,19 @@ export function waveFor(wave, mapId, mods = {}) {
   // B-127: Bosse in jeder 5. Welle; in Welle NECRO_WAVE kommt die Nekromantin statt des Oger-Königs
   // Letzte Welle: die Nekromantinnen ersetzen ebenso viele Oger-Könige
   const finalNecros = wave === MAX_WAVES ? FINAL_WAVE_NECROS : 0;
-  if (wave % 5 === 0) add(wave === NECRO_WAVE ? 'necro' : 'boss', Math.floor(wave / 10) + 1 - finalNecros, 3);
+  // Albtraum: bossBuff.bossCount ersetzt die Anzahl in einzelnen Wellen
+  const bosses = mods.bossBuff?.bossCount?.[wave] ?? Math.floor(wave / 10) + 1 - finalNecros;
+  if (wave % 5 === 0) add(wave === NECRO_WAVE ? 'necro' : 'boss', bosses, 3);
   add('necro', finalNecros, 3);
   markElites(list, wave, mods);
   return list;
 }
 
 // Zusammenfassung einer Welle: Anzahl pro Gegnertyp, z. B. { grunt: 8, runner: 3 }
-export function waveSummary(wave, mapId) {
+// mods: Modifikatoren des Spiels (Albtraum ändert die Boss-Anzahl einzelner Wellen)
+export function waveSummary(wave, mapId, mods = {}) {
   const summary = {};
-  for (const { type } of waveFor(wave, mapId)) summary[type] = (summary[type] || 0) + 1;
+  for (const { type } of waveFor(wave, mapId, mods)) summary[type] = (summary[type] || 0) + 1;
   return summary;
 }
 
