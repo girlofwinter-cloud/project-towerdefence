@@ -326,6 +326,88 @@ test('B-192 nightmareLoseView: Titel mit Welle, Werte, Tipp aus NM_TIPS, Slots; 
   assert.match(ring, /class="nm-pulse"/);
 });
 
+// ---------- B-235: Endlos-Ansicht der Kartenauswahl ----------
+import { endlessCards, endlessCounterText, endlessResultLines, ENDLESS_LOCKED, confirmLeaveText, tileHtml as endlessTile, detailHtml as endlessDetail, tileTap as endlessTap } from '../src/screens.js';
+
+test('B-235 endlessCards: gesperrt ohne Sieg, offen nach Sieg, Rekord mit Wiederholung, Fortsetzen nur mit Lauf', () => {
+  const [A, B, C] = MAP_ORDER;
+  const p = emptyProgress();
+  p.maps[A] = { bestWave: MAX_WAVES, stars: 2 };
+  p.maps[B] = { bestWave: MAX_WAVES, stars: 1 };
+  p.maps[C] = { bestWave: 12, stars: 0 }; // verloren: bleibt gesperrt
+  p.endless = { [B]: { bestWave: 34, retried: true } };
+  const cards = endlessCards(p, { [A]: 7, [C]: 5 });
+  const [a, b, c] = cards;
+  assert.equal(cards.length, MAP_ORDER.length);
+  assert.deepEqual([a.open, a.line, a.resumeWave], [true, 'Noch nicht gespielt', 7]);
+  assert.deepEqual([b.open, b.bestWave, b.retried, b.line, b.resumeWave], [true, 34, true, 'Rekord: Welle 34 (mit Wiederholung)', 0]);
+  assert.deepEqual([c.open, c.line, c.resumeWave], [false, ENDLESS_LOCKED, 0]);
+  assert.equal(ENDLESS_LOCKED, 'Gewinne die Karte erst im Normalmodus');
+  assert.match(c.label, /gesperrt/);
+  // Testseite: alle offen
+  assert.ok(endlessCards(emptyProgress(), {}, { allOpen: true }).every((x) => x.open));
+  // kaputte Lauf-Angaben zählen als kein Lauf
+  assert.equal(endlessCards(p, { [A]: 'x' })[0].resumeWave, 0);
+});
+
+test('B-235 Kartentisch Endlos: Kachel mit Rekord, Tafel mit Fortsetzen und Neuer Lauf, gesperrt mit Hinweis', () => {
+  const p = emptyProgress();
+  p.maps[MAP_ORDER[0]] = { bestWave: MAX_WAVES, stars: 3 };
+  p.endless = { [MAP_ORDER[0]]: { bestWave: 9, retried: true } };
+  const [withRun, locked] = endlessCards(p, { [MAP_ORDER[0]]: 4 });
+  // Kachel: Rekord, kein Knopf; gesperrt aria-disabled (wählbar zur Info) mit Hinweis
+  const t = endlessTile(withRun, 'endless', p);
+  assert.match(t, /^<button class="map-card plq" data-map="[^"]+"[^>]*aria-pressed="false">/);
+  assert.match(t, /class="map-best">Rekord: Welle 9</, 'Kachel kurz, Zusatz nur in der Tafel');
+  assert.doesNotMatch(t, /map-run|map-play|map-stars/);
+  const tl = endlessTile(locked, 'endless', p);
+  assert.match(tl, /aria-disabled="true"/);
+  assert.doesNotMatch(tl, / disabled[ >]/);
+  assert.match(tl, /class="map-best">Normal-Sieg nötig</);
+  assert.match(tl, /aria-label="[^"]*Gewinne die Karte erst im Normalmodus"/);
+  // Tafel mit gespeichertem Lauf: „Fortsetzen (Welle 4)“ vor „Neuer Lauf“
+  const d = endlessDetail(withRun, 'endless', p);
+  assert.match(d, /Rekord: Welle 9 \(mit Wiederholung\)/);
+  assert.match(d, /data-run="resume"[^>]*>.*Fortsetzen \(Welle 4\).*data-run="new"[^>]*>.*Neuer Lauf/);
+  // ohne Lauf nur „Neuer Lauf“
+  const fresh = endlessDetail(endlessCards(p, {})[0], 'endless', p);
+  assert.doesNotMatch(fresh, /data-run="resume"/);
+  assert.match(fresh, /data-run="new"/);
+  // gesperrt: Hinweis und Knopf „Gesperrt“, keine Lauf-Knöpfe
+  const dl = endlessDetail(locked, 'endless', p);
+  assert.match(dl, /Gewinne die Karte erst im Normalmodus/);
+  assert.match(dl, /class="map-play locked"[^>]*aria-disabled="true"[^>]*>.*Gesperrt<\/button>$/);
+  assert.doesNotMatch(dl, /map-run/);
+  // Tipp: gesperrte Karte nur wählen, gewählte offene starten
+  assert.equal(endlessTap(locked, 'endless', withRun.id), 'select');
+  assert.equal(endlessTap(locked, 'endless', locked.id), 'none');
+  assert.equal(endlessTap(withRun, 'endless', withRun.id), 'start');
+});
+
+test('confirmLeaveText: Endlos-Lauf bleibt bis zum letzten Wellenende gespeichert', () => {
+  assert.match(confirmLeaveText('endless'), /bis zum Ende der letzten Welle gespeichert/);
+  assert.doesNotMatch(confirmLeaveText('endless'), /verloren/);
+  assert.equal(confirmLeaveText('normal'), 'Das laufende Spiel geht dabei verloren. Neue Karte starten?');
+  assert.equal(confirmLeaveText('nightmare'), confirmLeaveText('normal'));
+});
+
+test('B-235 Endlos-Ansicht hat alle sechs Karten inklusive Nachtfriedhof', () => {
+  const cards = endlessCards(emptyProgress(), {}, { allOpen: true });
+  assert.equal(cards.length, 6);
+  assert.ok(cards.some((c) => c.id === 'graveyard' && c.name === MAPS.graveyard.name));
+  for (const c of cards) assert.match(endlessDetail(c, 'endless', emptyProgress()), new RegExp(`class="map-name">${c.name}<`));
+});
+
+test('B-235 Kopf, Zähler und Endzeilen der Endlos-Ansicht', () => {
+  assert.deepEqual(startHeadView('endless'), { title: 'Endlos', sub: 'Wie weit kommst du?' });
+  const p = emptyProgress();
+  assert.equal(endlessCounterText(p), 'Rekord 0');
+  p.endless = { [MAP_ORDER[0]]: { bestWave: 12 }, [MAP_ORDER[1]]: { bestWave: 30 } };
+  assert.equal(endlessCounterText(p), 'Rekord 30');
+  assert.deepEqual(endlessResultLines({ bestWave: 10 }, { bestWave: 14 }), ['Rekord: Welle 14', 'Neuer Rekord!']);
+  assert.deepEqual(endlessResultLines({ bestWave: 20 }, { bestWave: 20, retried: true }), ['Rekord: Welle 20 (mit Wiederholung)']);
+});
+
 // ---------- B-211: Kartentisch (Kachel, Detailtafel, Auswahl) ----------
 import { tileHtml, detailHtml, tileTap, moveFocusRow, tableCols } from '../src/screens.js';
 test('B-211 tableCols: zwei Reihen, mindestens 3 Spalten', () => {

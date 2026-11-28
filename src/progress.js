@@ -29,6 +29,7 @@ export function sanitizeProgress(raw) {
     progress.maps[id] = { bestWave, stars };
   }
   sanitizeNightmare(raw.nightmare, progress);
+  sanitizeEndless(raw.endless, progress);
   sanitizeCosmetics(raw.cosmetics, progress);
   return progress;
 }
@@ -58,6 +59,19 @@ function sanitizeNightmare(raw, progress) {
     // B-183: Abzeichen auf 0..3 begrenzen, ungültige Werte zählen als keins
     const badge = isCount(entry.badge) ? Math.min(BADGE_TIERS.length, Math.floor(entry.badge)) : 0;
     if (badge > 0) progress.nightmare[id].badge = badge;
+  }
+}
+
+// B-233: Endlos-Bereich progress.endless[mapId] = { bestWave, retried? } bereinigen (fehlt, solange leer).
+// retried (nur true wird gespeichert): der Rekordlauf hatte eine Wiederholung (B-234).
+function sanitizeEndless(raw, progress) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return;
+  for (const id of MAP_ORDER) {
+    const entry = Object.prototype.hasOwnProperty.call(raw, id) ? raw[id] : null;
+    if (!entry || typeof entry !== 'object' || !isCount(entry.bestWave)) continue;
+    progress.endless ??= {};
+    progress.endless[id] = { bestWave: Math.floor(entry.bestWave) };
+    if (entry.retried === true) progress.endless[id].retried = true;
   }
 }
 
@@ -97,6 +111,16 @@ export function mapProgress(progress, mapId) {
 // B-182: Albtraum-Stand einer Karte
 export function nightmareProgress(progress, mapId) {
   return progress.nightmare?.[mapId] ?? { bestWave: 0 };
+}
+
+// B-233: Endlos-Stand einer Karte
+export function endlessProgress(progress, mapId) {
+  return progress.endless?.[mapId] ?? { bestWave: 0 };
+}
+
+// B-233: Endlos-Modus einer Karte ist offen, sobald sie im Normalmodus gewonnen wurde (mind. 1 Stern).
+export function endlessUnlocked(progress, mapId) {
+  return MAP_ORDER.includes(mapId) && mapProgress(progress, mapId).stars >= 1;
 }
 
 // B-182: Albtraum-Modus einer Karte ist offen, sobald sie im Normalmodus alle Sterne hat.
@@ -150,9 +174,11 @@ export const BADGE_MAX = MAP_ORDER.length * BADGE_TIERS.length;
 // B-183: mit goldOk (true/false, Ergebnis von checkGoldCondition) wird im Albtraum auch das Abzeichen bewertet;
 // maxLives = Höchstleben des Spiels (Standard NIGHTMARE.lives), noLoss = kein Leben im Spiel verloren (optional).
 // Rückgabe dann zusätzlich newBadge (neu erreichte Stufe oder 0).
-export function recordResult(progress, { mapId, status, wave, lives, mode, goldOk, noLoss, maxLives = NIGHTMARE.lives }) {
+// mode 'endless' (B-233): nur der Endlos-Rekord zählt (retried = Lauf mit Wiederholung), keine Sterne, keine Freischaltung.
+export function recordResult(progress, { mapId, status, wave, lives, mode, goldOk, noLoss, maxLives = NIGHTMARE.lives, retried }) {
   const none = { newRecord: false, newStars: false, unlockedMap: null };
   if (!MAP_ORDER.includes(mapId)) return none;
+  if (mode === 'endless') return recordEndless(progress, mapId, wave, retried === true);
   if (mode === 'nightmare') {
     const badge = typeof goldOk === 'boolean' ? nightmareBadgeFor(status, lives, maxLives, goldOk, noLoss) : null;
     return recordNightmare(progress, mapId, wave, badge);
@@ -186,6 +212,18 @@ function recordNightmare(progress, mapId, wave, badge) {
   const res = { newRecord: entry.bestWave > old.bestWave, newStars: false, unlockedMap: null };
   if (badge !== null) res.newBadge = badge > oldBadge ? badge : 0;
   return res;
+}
+
+// B-233: Endlos-Rekord nur bei Verbesserung; retried gehört zum Rekordlauf
+function recordEndless(progress, mapId, wave, retried) {
+  const old = endlessProgress(progress, mapId);
+  const reached = isCount(wave) ? Math.floor(wave) : 0;
+  const newRecord = reached > old.bestWave;
+  if (newRecord) {
+    progress.endless ??= {};
+    progress.endless[mapId] = retried ? { bestWave: reached, retried: true } : { bestWave: reached };
+  }
+  return { newRecord, newStars: false, unlockedMap: null };
 }
 
 // Texte fürs Overlay am Spielende (B-094): erste Zeile Rekord und Sterne, danach Hervorhebungen.
