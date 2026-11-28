@@ -179,7 +179,7 @@ PR 2 (eigener Branch danach): B-224 → B-225 → B-221.
 ### B-222: Endlos-Modus: geraffte Wellenkurve
 - Status: offen
 - Aufwand: S
-- Idee: `endlessStage(n)` (Stufe 2n für n <= ENDLESS.rampWaves = 10, danach n + 10) und `endlessWaveFor(n, mapId, mods)` = `waveFor(endlessStage(n), ...)`. Die Gegner-Leben nutzen ebenfalls die Stufe. Startgold im Endlos-Modus ENDLESS.startGold (etwas mehr als START_GOLD, damit der schnelle Anstieg spielbar bleibt).
+- Idee: `endlessStage(n)` (Stufe 2n für n <= ENDLESS.rampWaves = 10, danach n + 10) und `endlessWaveFor(n, mapId, mods)` = `waveFor(endlessStage(n), ...)`. Die Gegner-Leben nutzen ebenfalls die Stufe. Startgold im Endlos-Modus ENDLESS.startGold: viel Gold von Anfang an (Richtwert 600, Wunsch des Menschen 28.11.: "das Gold bestmöglich einsetzen"); das laufende Kopfgeld wächst nur mäßig, damit Gold knapp und wertvoll bleibt. Feinwert in B-221.
 - Akzeptanzkriterien:
   - Test: Stufe(1)=2, Stufe(10)=20, Stufe(11)=21, streng steigend; endlessWaveFor(5) gleicht waveFor(10).
 
