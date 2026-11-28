@@ -229,7 +229,7 @@ Neue Tests (`tests/painted.test.js`, Block "Nachtfriedhof B", beide Looks):
 - Kontrast Wegmitte zu Boden-Stufe 2 ≥ 1,5:1 normal (#3a2a1c/#56664e = 2,23) und Albtraum (#1a0e14/#3a3046 = 1,51), Test oben.
 - Keine Friedhof-Figur und kein Randbaum über einer bebaubaren Kachel (Tests oben); Hindernis-Figuren höchstens `maxOverhang` 12 Spiel-px (bestehender Test).
 - Kein `stroke-dasharray="18 15"` und keine Nebenweg-Wegschicht mehr im graveyard-SVG.
-- Gegner lesbar auf dem Moorweg: Screenshot `#game` 1280x800, Welle mit Totengräber, Nekromantin, Boss auf dem Weg. Risiko: Mantel Totengräber #4a3c34 vs mud-core #3a2a1c Helligkeitsabstand nur 0,07 (brightness, B-072-Maßstab Konturen 0,25). Ist der Totengräber im Screenshot schlecht zu sehen: mud-core auf #241810 (Abstand 0,14, Kontrast zum Boden 2,81) und Mensch fragen.
+- Gegner lesbar auf dem Moorweg: Screenshot `#game` 1280x800, Welle mit Totengräber, Nekromantin, Boss auf dem Weg. Gelöst: Totengräber-Mantel #4a3c34 -> #7d6c58, Hut -> #4e4038 (Helligkeitsabstand zu mud-core #3a2a1c 0,258, Albtraum ≥ 0,26; Test in tests/fx.test.js).
 - Screenshots `#game` 1280x800 und 844x390, normal und Albtraum (4 Bilder) im PR neben `VarianteB.png`/`VarianteBAlbtraum.png` aus dem Entwurf; Abweichungen nur bei den Korrekturen unten.
 - Leistung: Hintergrund bleibt einmal je Karte und Maßstab gerastert (render.js paintedCache Z.91ff, rasterizePainted Z.697ff), pro Frame nur drawImage; buildPaintedSvg graveyard in Node < 30 ms; SVG normal ≤ 160 KB (heute 63 KB), Albtraum ≤ 280 KB (heute 260 KB); Albtraum-Bewegung ≤ 10/8 Teile.
 - `npm test` und `npm run test:e2e` grün, Konsole ohne Fehler; Kartenvorschau im Kartentisch zeigt das neue Bild (thumbFor, screens.js Z.201, automatisch).
