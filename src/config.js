@@ -776,17 +776,20 @@ export function waveBonus(wave) {
 // boss: Bosse je Welle = floor(base + (Welle - MAX_WAVES) * perWave); bis fromWave - 1 nur in jeder 5. Welle,
 // ab everyFrom in jeder Welle. Oger-König und Nekromantin abwechselnd, gap = Sekunden zwischen zwei Bossen.
 // elite: Elite-Gegner wie in Welle MAX_WAVES, dazu je `every` Wellen einer mehr, höchstens max (plus eliteBonus des Modus).
+// B-239 Messung 28.11. (Endlos-Welle beim Verlieren, Seed 1, vorher -> jetzt, je meadow/twin/graveyard):
+// MIX_WEAK 5/5/5 -> 10/9/10, Kanonen-Mix 5/5/7 -> 57/67/57, perfektes Spiel 9/7/8 -> 68/87/70 (Details tests/balance/endless.test.js).
 export const ENDLESS = {
   hpGrowth: 1.04,
   normal: { every: 10, max: 3 },
-  boss: { base: 2, perWave: 0.13, everyFrom: 30, gap: 4 },
+  boss: { base: 2, perWave: 0.3, everyFrom: 30, gap: 4 }, // B-239: perWave 0.13 -> 0.3 (Wand aus Bossmasse, Messung unten)
   elite: { every: 5, max: 12 },
   // B-231: geraffte Kurve: Endlos-Welle n hat Stufe 2n bis rampWaves, danach n + rampWaves
   rampWaves: 10,
   // B-231: Startgold im Endlos-Modus (statt START_GOLD; angewendet in B-233)
-  startGold: 600,
-  // B-233: Kopfgeld im Endlos-Modus mal growth^(Stufe - from) (gerundet, mindestens 1); mäßig, damit Startgold zählt
-  reward: { growth: 1.03, from: 1 },
+  startGold: 6000, // B-239: 600 -> 6000, ersetzt das Kopfgeld der übersprungenen Stufen (Messung unten)
+  // B-233: Kopfgeld im Endlos-Modus mal growth^(Stufe - from), höchstens maxFactor (gerundet, mindestens 1); mäßig, damit Startgold zählt
+  // B-239: maxFactor deckelt den Faktor (vorher Welle 300: Boss rund 600.000 Gold), erreicht ab Stufe 62 (Endlos-Welle 52)
+  reward: { growth: 1.03, from: 1, maxFactor: 6 },
   // B-237: Meilensteine (geschaffte Endlos-Welle) für die Abzeichen Bronze, Silber, Gold (Reihenfolge wie BADGE_TIERS)
   milestones: [25, 50, 75],
   // B-232: Wellen-Themen. factors: Anzahl je Gegnertyp mal Faktor (gerundet, fehlend = 1); atLeast: Mindestanzahl je
@@ -825,9 +828,9 @@ export const ENDLESS = {
   },
 };
 
-// B-233: Faktor fürs Kopfgeld eines Gegners der Stufe stage im Endlos-Modus (Stufe <= from: 1)
+// B-233: Faktor fürs Kopfgeld eines Gegners der Stufe stage im Endlos-Modus (Stufe <= from: 1, B-239: höchstens maxFactor)
 export function endlessRewardFactor(stage) {
-  return Math.pow(ENDLESS.reward.growth, Math.max(0, stage - ENDLESS.reward.from));
+  return Math.min(ENDLESS.reward.maxFactor ?? Infinity, Math.pow(ENDLESS.reward.growth, Math.max(0, stage - ENDLESS.reward.from)));
 }
 
 // B-231: Stufe (Wellennummer der bisherigen Kurve) der Endlos-Welle n; n < 1 zählt als 1.
