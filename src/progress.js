@@ -1,6 +1,6 @@
 // Fortschritt (B-093): Rekorde, Sterne und freigeschaltete Karten.
 // Reine Logik ohne DOM und ohne window: der Speicher wird als Objekt mit getItem/setItem übergeben.
-import { MAPS, START_LIVES, PROGRESS_KEY, STAR_LIVES_SHARE, BADGE_TIERS, NIGHTMARE } from './config.js';
+import { MAPS, START_LIVES, PROGRESS_KEY, STAR_LIVES_SHARE, BADGE_TIERS, NIGHTMARE, ENDLESS } from './config.js';
 
 // Freischalt-Reihenfolge = Reihenfolge der Karten in MAPS.
 export const MAP_ORDER = Object.keys(MAPS);
@@ -62,8 +62,9 @@ function sanitizeNightmare(raw, progress) {
   }
 }
 
-// B-233: Endlos-Bereich progress.endless[mapId] = { bestWave, retried? } bereinigen (fehlt, solange leer).
+// B-233: Endlos-Bereich progress.endless[mapId] = { bestWave, retried?, badge? } bereinigen (fehlt, solange leer).
 // retried (nur true wird gespeichert): der Rekordlauf hatte eine Wiederholung (B-234).
+// B-237: badge (1..Anzahl Meilensteine) = Endlos-Abzeichen; ungültige Werte zählen als keins, zu hohe werden begrenzt.
 function sanitizeEndless(raw, progress) {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return;
   for (const id of MAP_ORDER) {
@@ -72,6 +73,8 @@ function sanitizeEndless(raw, progress) {
     progress.endless ??= {};
     progress.endless[id] = { bestWave: Math.floor(entry.bestWave) };
     if (entry.retried === true) progress.endless[id].retried = true;
+    const badge = isCount(entry.badge) ? Math.min(ENDLESS.milestones.length, Math.floor(entry.badge)) : 0;
+    if (badge > 0) progress.endless[id].badge = badge;
   }
 }
 
@@ -116,6 +119,35 @@ export function nightmareProgress(progress, mapId) {
 // B-233: Endlos-Stand einer Karte
 export function endlessProgress(progress, mapId) {
   return progress.endless?.[mapId] ?? { bestWave: 0 };
+}
+
+// B-237: Endlos-Abzeichen zur geschafften Welle (Welle zu Ende gespielt, nicht nur erreicht): Zahl der
+// Meilensteine ENDLESS.milestones, die <= wave sind (0 = keins, 1 Bronze, 2 Silber, 3 Gold).
+export function endlessBadgeFor(wave) {
+  return isCount(wave) ? ENDLESS.milestones.filter((m) => wave >= m).length : 0;
+}
+
+// B-237: Nächster offener Meilenstein einer Karte (Wellenzahl) oder null, wenn alle geschafft sind.
+export function nextEndlessMilestone(progress, mapId) {
+  return ENDLESS.milestones[endlessProgress(progress, mapId).badge ?? 0] ?? null;
+}
+
+// B-237: Endlos-Abzeichen über alle Karten (jede Stufe zählt, wie badgeCount im Albtraum)
+export function endlessBadgeCount(progress) {
+  return MAP_ORDER.reduce((sum, id) => sum + (endlessProgress(progress, id).badge ?? 0), 0);
+}
+
+// B-237: Trägt eine geschaffte Endlos-Welle ein (direkt am Wellenende, auch bei Läufen mit Wiederholung).
+// Das Abzeichen wird nie schlechter; bestWave (erreichte Welle, B-233) bleibt unberührt.
+// Rückgabe: neu erreichte Stufe oder 0.
+export function recordEndlessBadge(progress, mapId, clearedWave) {
+  if (!MAP_ORDER.includes(mapId)) return 0;
+  const old = endlessProgress(progress, mapId);
+  const badge = endlessBadgeFor(clearedWave);
+  if (badge <= (old.badge ?? 0)) return 0;
+  progress.endless ??= {};
+  progress.endless[mapId] = { ...old, badge };
+  return badge;
 }
 
 // B-233: Endlos-Modus einer Karte ist offen, sobald sie im Normalmodus gewonnen wurde (mind. 1 Stern).
@@ -214,7 +246,8 @@ function recordNightmare(progress, mapId, wave, badge) {
   return res;
 }
 
-// B-233: Endlos-Rekord nur bei Verbesserung; retried gehört zum Rekordlauf
+// B-233: Endlos-Rekord nur bei Verbesserung; retried gehört zum Rekordlauf. bestWave = erreichte Welle
+// (state.wave, auch wenn der Lauf in ihr endet). B-237: das Abzeichen bleibt erhalten.
 function recordEndless(progress, mapId, wave, retried) {
   const old = endlessProgress(progress, mapId);
   const reached = isCount(wave) ? Math.floor(wave) : 0;
@@ -222,6 +255,7 @@ function recordEndless(progress, mapId, wave, retried) {
   if (newRecord) {
     progress.endless ??= {};
     progress.endless[mapId] = retried ? { bestWave: reached, retried: true } : { bestWave: reached };
+    if (old.badge) progress.endless[mapId].badge = old.badge;
   }
   return { newRecord, newStars: false, unlockedMap: null };
 }

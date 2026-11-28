@@ -1,9 +1,9 @@
 // Startbildschirm mit Kartenkarten und Spielende-Plakette (Stil 1, C5).
 // Reine Funktionen (mapCards, endView, starSvg) sind in Node testbar; mountStartScreen braucht das DOM
 // und wird nur von main.js aufgerufen. Fortschritt wird hier nur gelesen, nie gespeichert.
-import { MAPS, MAX_WAVES, STAR_LIVES_SHARE, VIEW_WIDTH, VIEW_HEIGHT, FRAME_MARGIN, SCREENS, BADGE_TIERS, GOLD_CONDITIONS, COSMETICS, NM_STYLE_OF_MAP, NM_ENEMY_STYLE, TOWER_TYPES } from './config.js';
+import { MAPS, MAX_WAVES, ENDLESS, STAR_LIVES_SHARE, VIEW_WIDTH, VIEW_HEIGHT, FRAME_MARGIN, SCREENS, BADGE_TIERS, GOLD_CONDITIONS, COSMETICS, NM_STYLE_OF_MAP, NM_ENEMY_STYLE, TOWER_TYPES } from './config.js';
 import { NM_STYLE_NAME, NM_WOOD_OF_MAP } from './nm-wood.js';
-import { MAP_ORDER, mapProgress, isUnlocked, isNightmareUnlocked, nightmareProgress, badgeCount, BADGE_MAX, endlessProgress, endlessUnlocked } from './progress.js';
+import { MAP_ORDER, mapProgress, isUnlocked, isNightmareUnlocked, nightmareProgress, badgeCount, BADGE_MAX, endlessProgress, endlessUnlocked, endlessBadgeCount, nextEndlessMilestone } from './progress.js';
 import { isGoldTowersUnlocked, isNightUnlocked, goldMapsProgress, nightLookChosen, goldTowersChosen, setNightLook, setGoldTowers } from './cosmetics.js';
 import { badgeSvg, HORN_L, HORN_R, FACE, EYE_L, EYE_R } from './badge-art.js';
 import { createGame } from './game.js';
@@ -51,14 +51,18 @@ export function endlessCards(progress, runs = {}, { allOpen = false } = {}) {
   return MAP_ORDER.map((id) => {
     const name = MAPS[id].name;
     const open = allOpen || endlessUnlocked(progress, id);
-    const { bestWave, retried = false } = endlessProgress(progress, id);
+    const { bestWave, retried = false, badge = 0 } = endlessProgress(progress, id);
+    const next = nextEndlessMilestone(progress, id); // B-237: nächster Meilenstein (null = alle geschafft)
+    const goal = next ? `Nächstes Ziel: Welle ${next}` : 'Alle Meilensteine geschafft';
+    const goalShort = next ? `Ziel: Welle ${next}` : 'Alle Ziele geschafft'; // Handy quer: Kurztext, Wellenzahl bleibt sichtbar
     const resumeWave = open && Number.isInteger(runs[id]) && runs[id] > 0 ? runs[id] : 0;
     const record = bestWave > 0 ? `Rekord: Welle ${bestWave}${retried ? ' (mit Wiederholung)' : ''}` : 'Noch nicht gespielt';
     const line = open ? record : ENDLESS_LOCKED;
+    const badgeText = badge > 0 ? `, Abzeichen ${BADGE_TIERS[badge - 1]}` : '';
     const label = open
-      ? `${name} endlos, ${record}${resumeWave > 0 ? `, gespeicherter Lauf bei Welle ${resumeWave}` : ''}`
+      ? `${name} endlos, ${record}${badgeText}, ${goal}${resumeWave > 0 ? `, gespeicherter Lauf bei Welle ${resumeWave}` : ''}`
       : `${name} endlos, gesperrt: ${ENDLESS_LOCKED}`;
-    return { id, name, open, bestWave, retried, resumeWave, line, label };
+    return { id, name, open, bestWave, retried, resumeWave, line, label, badge, goal, goalShort };
   });
 }
 // Rückfrage beim Verlassen eines laufenden Spiels über die Kartenauswahl; im Endlos-Modus ist der Lauf bis zum
@@ -68,14 +72,28 @@ export function confirmLeaveText(mode) {
     ? 'Dein Endlos-Lauf ist bis zum Ende der letzten Welle gespeichert und lässt sich fortsetzen. Neue Karte starten?'
     : 'Das laufende Spiel geht dabei verloren. Neue Karte starten?';
 }
-// B-235: Zähler im Kopf der Endlos-Ansicht (höchster Rekord über alle Karten)
+// B-235: Zähler im Kopf der Endlos-Ansicht (höchster Rekord über alle Karten);
+// B-237: mit Endlos-Abzeichen zusätzlich deren Zahl („Rekord 30 · Abzeichen 2“)
 export function endlessCounterText(progress) {
-  return `Rekord ${Math.max(0, ...MAP_ORDER.map((id) => endlessProgress(progress, id).bestWave))}`;
+  const n = endlessBadgeCount(progress);
+  return `Rekord ${Math.max(0, ...MAP_ORDER.map((id) => endlessProgress(progress, id).bestWave))}${n > 0 ? ` · Abzeichen ${n}` : ''}`;
 }
-// B-235: Zeilen am Ende eines Endlos-Laufs; before = Rekord vor dem Lauf, after = Stand danach (endlessProgress)
+// B-237: höchste Endlos-Abzeichen-Stufe über alle Karten (0 = keins)
+export function endlessBestTier(progress) {
+  return Math.max(0, ...MAP_ORDER.map((id) => endlessProgress(progress, id).badge ?? 0));
+}
+// B-237: Kurzer Moment im Spiel beim Erreichen eines Meilensteins (tier 1..3)
+export function endlessMilestoneText(tier) {
+  return `Meilenstein: Welle ${ENDLESS.milestones[tier - 1]} – ${BADGE_TIERS[tier - 1]}!`;
+}
+// B-235: Zeilen am Ende eines Endlos-Laufs; before = Rekord vor dem Lauf, after = Stand danach (endlessProgress).
+// B-237: before.badge = Abzeichen zu Laufbeginn; jede im Lauf neu erreichte Stufe bekommt eine Zeile.
 export function endlessResultLines(before, after) {
   const lines = [`Rekord: Welle ${after.bestWave}${after.retried ? ' (mit Wiederholung)' : ''}`];
   if (after.bestWave > before.bestWave) lines.push('Neuer Rekord!');
+  for (let t = (before.badge ?? 0) + 1; t <= (after.badge ?? 0); t++) {
+    lines.push(`Neues Abzeichen: ${BADGE_TIERS[t - 1]} (Welle ${ENDLESS.milestones[t - 1]})`);
+  }
   return lines;
 }
 
@@ -283,14 +301,22 @@ export function tileHtml(card, view, progress) {
     + `<span class="map-thumb-wrap"><canvas class="map-thumb" width="${SCREENS.thumb.width}" height="${SCREENS.thumb.height}"></canvas>${usable ? '' : LOCK_SVG}${shield}</span>`
     + `<span class="map-name">${card.name}</span>${marks}<span class="map-best">${line}</span>${pill}</button>`;
 }
+// B-237: drei Mini-Abzeichen der Meilensteine (wie die Albtraum-Karte, 28), erreicht farbig, offen gestrichelt, mit Namen
+function endlessMiniBadges(card) {
+  const slots = ENDLESS.milestones.map((wave, i) => badgeSvg(28, card.badge > i ? i + 1 : 0, `${BADGE_TIERS[i]}: Welle ${wave}${card.badge > i ? '' : ', offen'}`));
+  return `<span class="map-stars map-minibadges">${slots.join('')}</span>`;
+}
 // B-235: Karte der Endlos-Ansicht (card aus endlessCards): Vorschau, Name, Rekord bzw. „Weiter ab Welle n“ (gespeicherter Lauf);
-// gesperrt aria-disabled mit kurzer Zeile.
+// gesperrt aria-disabled mit kurzer Zeile. B-237: offen mit Mini-Abzeichen (erst ab dem ersten) und dem nächsten Ziel (.map-goal).
 function endlessTileHtml(card) {
   const line = !card.open ? ENDLESS_LOCKED_SHORT : card.resumeWave > 0 ? `Weiter ab Welle ${card.resumeWave}`
     : card.bestWave > 0 ? `Rekord: Welle ${card.bestWave}` : card.line;
+  // Handy quer: schmale Karte zeigt per CSS den Kurztext aus data-short (Wellenzahl nie abgeschnitten), Text bleibt für Lesehilfen
+  const short = card.open && card.resumeWave > 0 ? ` data-short="Ab Welle ${card.resumeWave}"` : '';
   return `<button type="button" class="map-card plq" data-map="${card.id}" aria-label="${card.label}"${card.open ? '' : ' aria-disabled="true"'}>`
     + `<span class="map-thumb-wrap"><canvas class="map-thumb" width="${SCREENS.thumb.width}" height="${SCREENS.thumb.height}"></canvas>${card.open ? '' : LOCK_SVG}</span>`
-    + `<span class="map-name">${card.name}</span><span class="map-best">${line}</span></button>`;
+    + `<span class="map-name">${card.name}</span>${card.open && card.badge > 0 ? endlessMiniBadges(card) : ''}<span${short} class="map-best">${line}</span>`
+    + `${card.open ? `<span data-short="${card.goalShort}" class="map-goal">${card.goal}</span>` : ''}</button>`;
 }
 // B-245: Kreispfeil (24er Box) des Knopfs „neuer Endlos-Lauf“
 const RESTART_SVG = '<svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke-linecap="round" stroke-linejoin="round">'
@@ -365,9 +391,12 @@ export function mountStartScreen(root, opts) {
     if (sym) sym.innerHTML = nm ? badgeSvg(60, 3) : en ? INF_SVG(60) : FLAG_SVG;
     if (counter) {
       const text = nm ? badgeCounterText(progress) : en ? endlessCounterText(progress) : starCounterText(progress);
-      const [word, num] = [text.slice(0, text.indexOf(' ')), text.slice(text.indexOf(' ') + 1)];
+      const main = text.split(' · ')[0]; // B-237: Endlos-Abzeichen folgen als Mini-Abzeichen mit Zahl
+      const [word, num] = [main.slice(0, main.indexOf(' ')), main.slice(main.indexOf(' ') + 1)];
+      const enBadges = en ? endlessBadgeCount(progress) : 0;
+      const extra = enBadges > 0 ? `${badgeSvg(20, endlessBestTier(progress))}<span class="bc-num" aria-hidden="true">${enBadges}</span>` : '';
       counter.setAttribute('aria-label', text);
-      counter.innerHTML = `${nm ? badgeSvg(38, 3) : en ? INF_SVG(36) : starSvg(true, 36)}<span aria-hidden="true"><span class="bc-word">${word} </span><span class="bc-num">${num}</span></span>`;
+      counter.innerHTML = `${nm ? badgeSvg(38, 3) : en ? INF_SVG(36) : starSvg(true, 36)}<span aria-hidden="true"><span class="bc-word">${word} </span><span class="bc-num">${num}</span></span>${extra}`;
     }
     hint?.classList.remove('show-badges');
     // B-245: Seiten mit je SCREENS.pageSize Karten

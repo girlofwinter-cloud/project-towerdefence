@@ -231,3 +231,24 @@ describe('Nachtfriedhof ohne Glutling und Fledermaus (B-215)', () => {
     assert.equal(sk.riseAt, undefined);
   });
 });
+
+// Spieler-Feedback: Skelett-Trupps im Normalmodus seltener, Albtraum behält den kurzen Takt
+describe('Friedhof-Takt je Modus', () => {
+  test('Normal und Endlos nutzen interval, Albtraum intervalNightmare; Normal seltener', () => {
+    assert.ok(GRAVEYARD.interval > GRAVEYARD.intervalNightmare);
+    assert.equal(createGame({ mapId: ID }).graveyards[0].timer, GRAVEYARD.interval);
+    assert.equal(createGame({ mapId: ID, mode: 'endless' }).graveyards[0].timer, GRAVEYARD.interval);
+    assert.equal(createGame({ mapId: ID, mode: 'nightmare' }).graveyards[0].timer, GRAVEYARD.intervalNightmare);
+  });
+
+  test('Albtraum: Trupp nach intervalNightmare, zweiter Trupp nach weiterem intervalNightmare', () => {
+    const s = createGame({ mapId: ID, mode: 'nightmare' });
+    s.wave = GRAVEYARD.fromWave - 1;
+    startWave(s);
+    s.spawnQueue = s.spawnQueue.map((e) => ({ ...e, at: 1e9 }));
+    assert.equal(s.graveyards[0].timer, GRAVEYARD.intervalNightmare);
+    runFor(s, GRAVEYARD.intervalNightmare + 0.05);
+    assert.equal(s.graveyards[0].queue.length + skeletons(s).length, GRAVEYARD.size);
+    assert.ok(Math.abs(s.graveyards[0].timer - (GRAVEYARD.intervalNightmare - 0.05)) < 0.02);
+  });
+});

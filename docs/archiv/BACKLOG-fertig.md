@@ -398,3 +398,32 @@ Ersetzt die Skizzen-Optik (Filter) durch das ausgearbeitete Design. Nur Optik, M
 - Aufwand: L
 - Idee: Der Mensch hat den Neuentwurf Variante B freigegeben (https://claude.ai/artifact/UcdkuEe2bRMz4ou8M17vot#artboard-VarianteB, Albtraum: #artboard-VarianteBAlbtraum). Moorweg aus nasser Erde, Friedhöfe mit Eisenzaun und Torbogen, Nebenwege als Moos-Allee ohne Straße, ruhiger Rand. Nur Zeichnen: Weg-Daten, graveyards, graveMounds, obstacles bleiben. Bauvorlage: `docs/design/elemente/Karte-Nachtfriedhof-B.md`.
 - Akzeptanzkriterien: siehe "Messbare Abnahme" in der Bauvorlage; Totengräber auf dem Moorweg gut sichtbar (Screenshot).
+
+### B-236: Endlos-Modus: Bonus-Wahl alle 5 Wellen
+- Status: fertig (PR 2 Endlos, 29.11.2026)
+- Aufwand: M
+- Idee: Nach jeder 5. Endlos-Welle drei Boni zur Auswahl aus `ENDLESS.bonusPool` (z. B. +20 % Schaden eines Turmtyps, +Reichweite, stärkerer Frost, +2 Leben, Kopfgeld +15 %, Fähigkeit lädt schneller). Angebot über den Lauf-Seed, Boni stapeln begrenzt, werden im Spielstand gespeichert. Ersetzt B-040 für den Endlos-Modus.
+- Akzeptanzkriterien:
+  - Test: gleicher Seed -> gleiches Angebot; gewählter Bonus wirkt genau einmal und bleibt nach Laden erhalten; Stapel-Grenze.
+  - UI-Test: Auswahl erscheint, Welle startet erst nach der Wahl (Auto-Start wartet).
+
+### B-237: Endlos-Modus: Meilensteine und Abzeichen
+- Status: fertig (PR 2 Endlos, 29.11.2026)
+- Aufwand: S
+- Idee: Meilensteine bei Welle 25, 50 und 75 (Bronze, Silber, Gold, wie die Albtraum-Abzeichen B-183) je Karte in `progress.endless[mapId].badge`, kurzer Moment im Spiel und Anzeige in der Kartenwahl.
+- Akzeptanzkriterien:
+  - Test: Abzeichen nur bei Erreichen, nie herabgestuft, bereinigt beim Laden.
+
+### B-238: Endlos-Modus: Zinsen auf gespartes Gold
+- Status: fertig (PR 2 Endlos, 29.11.2026)
+- Aufwand: S
+- Idee: Am Ende jeder Endlos-Welle ENDLESS.interest (z. B. 5 %) Zinsen auf nicht ausgegebenes Gold, gedeckelt (z. B. höchstens 50 je Welle). Passt zum Startgold-Gedanken "Gold bestmöglich einsetzen": jede Welle die Wahl zwischen jetzt bauen und sparen. Vom Menschen freigegeben 28.11.2026.
+- Akzeptanzkriterien:
+  - Test: Zinsen nur im Endlos-Modus, gedeckelt, nach Wellenende genau einmal; Balancing in B-239 mitmessen.
+
+### B-239: Endlos-Modus: Balancing
+- Status: fertig (PR 2 Endlos, 29.11.2026)
+- Aufwand: M
+- Idee: Simulation bis zum Verlieren (mit fester Bonus-Wahl), stärkste Strategie (Kanonen-Mix) mitmessen. Zielwerte: einfache Strategien verlieren um Welle 25 bis 35, Kanonen-Mix etwa 50 bis 60, Welle 99 bei gutem Spiel fast unmöglich wegen der Boss-Masse, nicht wegen Gold-Mangel. Laufzeit im Rahmen halten.
+- Akzeptanzkriterien:
+  - Test in `tests/balance/`: erreichte Wellen je Strategie in den Zielbereichen; kein Lauf erreicht Welle 99.

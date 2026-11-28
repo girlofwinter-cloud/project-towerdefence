@@ -634,7 +634,7 @@ test('B-246 Nachtfriedhof B: andere Karten ohne Friedhof-Teile, Wege wie bisher'
   assert.equal(buildPaintedScene(createGame({ mapId: 'meadow' })).yards.length, 0);
 });
 
-test('B-246 Nachtfriedhof B: Kontrast Moorweg und Allee, Albtraum-Bewegung höchstens 10/8, Leuchtpunkte nicht auf Bauplätzen', async () => {
+test('B-246 Nachtfriedhof B: Kontrast Moorweg und Allee, Albtraum-Bewegung höchstens 55/27, Leuchtpunkte nicht auf Bauplätzen', async () => {
   const { contrastRatio } = await import('../src/hud.js');
   const { NM_MAPS } = await import('../src/nm-maps/index.js');
   const { motionParticles } = await import('../src/render-nightmare.js');
@@ -645,13 +645,14 @@ test('B-246 Nachtfriedhof B: Kontrast Moorweg und Allee, Albtraum-Bewegung höch
   // Allee gegen Friedhof-Boden (Bauvorlage: 1,85 normal; Albtraum-Werte der Vorlage ergeben 1,40, nicht gefordert)
   assert.ok(contrastRatio(paletteFor('graveyard').yard.aisle, paletteFor('graveyard').yard.ground) >= 1.5, 'Allee');
   const motion = NM_MAPS.graveyard.motion;
-  assert.ok(motion.reduce((n, m) => n + m.count[0], 0) <= 10 && motion.reduce((n, m) => n + m.count[1], 0) <= 8);
+  // Effekte der anderen Albtraum-Karten wiederverwendet (vorher 10/8), Grenze knapp unter NM_MOTION.maxDesktop/maxCompact
+  assert.ok(motion.reduce((n, m) => n + m.count[0], 0) <= 55 && motion.reduce((n, m) => n + m.count[1], 0) <= 27);
   const s = gyGame({ mode: 'nightmare' });
   const sc = buildPaintedScene(s, 'nightmare');
   assert.ok(sc.eyes.length >= 3, 'Augen in hohlen Randbäumen');
   for (const compact of [false, true]) {
     const parts = motionParticles('graveyard', compact, sc.eyes, sc.marks);
-    assert.ok(parts.length <= (compact ? 8 : 10), `Bewegung ${parts.length}`);
+    assert.ok(parts.length <= (compact ? 27 : 55), `Bewegung ${parts.length}`);
     for (const p of parts.filter((q) => q.kind === 'pulse')) {
       for (const [x, y] of p.pts) assert.equal(canBuild(s, Math.floor(x / TILE), Math.floor(y / TILE)).ok, false, `Leuchtpunkt ${x},${y} auf Bauplatz`);
     }

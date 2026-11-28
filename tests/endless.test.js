@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { MAPS, MAX_WAVES, ENEMY_TYPES, ENDLESS, NIGHTMARE, waveFor, hpScale, eliteCount, endlessBossCount, isBoss, endlessStage, endlessWaveFor, endlessTheme, endlessPreview, START_GOLD } from '../src/config.js';
 import { modeModifiers, createGame, startWave, spawnEnemy, stageOf, update, setAutoWave, earlyStartRisk, MODES } from '../src/game.js';
+import { chooseBonus } from '../src/game.js'; // B-236
 import { endlessRewardFactor, GRAVEYARD, START_LIVES, waveBonus } from '../src/config.js';
 
 const hash = (v) => createHash('sha256').update(JSON.stringify(v)).digest('hex').slice(0, 16);
@@ -86,18 +87,18 @@ test('B-230: hpScale wächst streng und endlich bis Welle 150, flacher als vorhe
   assert.ok(Math.abs(hpScale(MAX_WAVES + 1) / hpScale(MAX_WAVES) - ENDLESS.hpGrowth) < 1e-9);
 });
 
-test('B-231: Endlos-Stufe gerafft: 2n bis rampWaves, danach n + 10, streng steigend', () => {
-  assert.equal(endlessStage(1), 2);
-  assert.equal(endlessStage(10), 20);
-  assert.equal(endlessStage(11), 21);
+test('B-231/B-239: Endlos-Stufe gleichmäßig n + stageOffset (2), streng steigend', () => {
+  assert.equal(endlessStage(1), 3);
+  assert.equal(endlessStage(10), 12);
+  assert.equal(endlessStage(11), 13);
   assert.equal(endlessStage(0), endlessStage(1));
   for (let n = 2; n <= 150; n++) assert.ok(endlessStage(n) > endlessStage(n - 1), `Welle ${n}`);
 });
 
 test('B-231: endlessWaveFor(n) entspricht waveFor(Stufe) auf allen Karten', () => {
   for (const id of Object.keys(MAPS)) {
-    assert.deepEqual(endlessWaveFor(5, id), waveFor(10, id), id);
-    assert.deepEqual(endlessWaveFor(5, id, NM), waveFor(10, id, NM), `${id} Albtraum`);
+    assert.deepEqual(endlessWaveFor(5, id), waveFor(7, id), id); // B-239: Stufe 5 + 2
+    assert.deepEqual(endlessWaveFor(5, id, NM), waveFor(7, id, NM), `${id} Albtraum`);
   }
 });
 
@@ -203,7 +204,7 @@ test('B-233: createGame endless: Modus, Startgold, Leben, Seed, retried', () => 
   const s = createGame({ mode: 'endless', seed: 42 });
   assert.equal(s.mode, 'endless');
   assert.equal(s.gold, ENDLESS.startGold);
-  assert.equal(s.gold, 600);
+  assert.equal(s.gold, 999); // B-239: 600 -> 999 (Entscheidung des Menschen)
   assert.equal(s.lives, START_LIVES);
   assert.equal(s.seed, 42);
   assert.equal(s.retried, false);
@@ -224,7 +225,7 @@ test('B-233: stageOf: Endlos-Modus Stufe, sonst Welle', () => {
     assert.equal(stageOf(createGame({ mode: 'nightmare' }), w), w);
   }
   e.wave = 3;
-  assert.equal(stageOf(e), 6);
+  assert.equal(stageOf(e), 5); // B-239: 3 + 2
 });
 
 test('B-233: Endlos-Welle 21+ startbar, Status nie won, Auto-Countdown läuft weiter', () => {
@@ -236,6 +237,7 @@ test('B-233: Endlos-Welle 21+ startbar, Status nie won, Auto-Countdown läuft we
     assert.equal(s.spawnQueue.length, endlessWaveFor(w, s.mapId, {}, 7).length, `Liste Welle ${w}`);
     clearWave(s);
     assert.equal(s.status, 'playing', `Welle ${w}`);
+    if (s.bonusOffer) chooseBonus(s, s.bonusOffer[0]); // B-236: nach jeder 5. Welle erst einen Bonus wählen
     assert.equal(s.autoWaveIn !== null, true, `Countdown nach Welle ${w}`);
   }
   setAutoWave(s, false);
@@ -259,26 +261,28 @@ test('B-233: Wellenliste aus endlessWaveFor mit Seed', () => {
   assert.ok(s.spawnQueue.every((e) => e.wave === 1), 'Wellenzahl bleibt die Endlos-Welle');
 });
 
-test('B-233: Gegner-HP Endlos-Welle 5 = Normal-Welle 10, Wellenbonus der Stufe', () => {
+test('B-233: Gegner-HP Endlos-Welle 5 = Normal-Welle 7 (B-239), Wellenbonus der Stufe', () => {
   const e = createGame({ mode: 'endless' });
   const n = createGame({});
   for (const type of ['grunt', 'tank', 'boss']) {
     const a = spawnEnemy(e, type, 5);
-    const b = spawnEnemy(n, type, 10);
+    const b = spawnEnemy(n, type, 7);
     assert.equal(a.hp, b.hp, type);
     assert.equal(a.wave, 5, 'Gegner trägt die Endlos-Welle');
   }
   e.wave = 4; e.waveActive = true; e.spawnQueue = []; e.enemies = [];
   const gold = e.gold;
   update(e, 1 / 60);
-  assert.equal(e.gold - gold, waveBonus(8), 'Wellenbonus der Stufe 8');
+  // B-238: dazu Zinsen auf das Gold vor dem Wellenbonus
+  const interest = Math.min(ENDLESS.interest.cap, Math.floor(gold * ENDLESS.interest.rate));
+  assert.equal(e.gold - gold, waveBonus(6) + interest, 'Wellenbonus der Stufe 6 plus Zinsen');
 });
 
 test('B-233: Frühstart-Risiko im Endlos-Modus mit Liste und HP der Stufe', () => {
   const s = createGame({ mode: 'endless', seed: 3 });
   startWave(s);
   s.spawnQueue = [];
-  const total = endlessWaveFor(1, s.mapId, {}, 3).reduce((sum, x) => sum + Math.round(ENEMY_TYPES[x.type].hp * hpScale(2)), 0);
+  const total = endlessWaveFor(1, s.mapId, {}, 3).reduce((sum, x) => sum + Math.round(ENEMY_TYPES[x.type].hp * hpScale(3)), 0); // B-239: Stufe 3
   s.enemies = [];
   const hp = spawnEnemy(s, 'tank', 1).hp;
   assert.equal(earlyStartRisk(s), Math.min(1, hp / total));
@@ -391,4 +395,10 @@ test('B-235 wavePreviewText: Endlos mit Themenname und Anzahl, Normal wie bisher
   assert.match(wavePreviewText(n), /^Kommt: \d+× /);
   n.wave = MAX_WAVES;
   assert.equal(wavePreviewText(n), null);
+});
+
+
+test('B-239: Bosszahl gedeckelt bei ENDLESS.boss.max', () => {
+  assert.equal(endlessBossCount(2000), ENDLESS.boss.max);
+  assert.ok(endlessBossCount(99) < ENDLESS.boss.max);
 });

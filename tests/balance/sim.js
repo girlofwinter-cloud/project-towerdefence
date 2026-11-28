@@ -9,7 +9,8 @@ import { TOWER_TYPES, MAX_WAVES, START_GOLD, START_LIVES, LOW_LIVES, WAYPOINTS, 
 
 import { run, freeTileNearPath, mockCtx, recordEnemy, enemyExtent } from '../helpers.js';
 
-import { useAbility, abilityCooldownLeft } from '../../src/game.js';
+import { useAbility, abilityCooldownLeft, chooseBonus, bonusOfferFor } from '../../src/game.js';
+import { ENDLESS } from '../../src/config.js';
 import { ABILITIES, WIDTH, HEIGHT } from '../../src/config.js';
 import { LAVA } from '../../src/config.js';
 import { sellValue } from '../../src/game.js';
@@ -75,14 +76,29 @@ export const MIX_ARROW = ['cannon', 'arrow', 'arrow', 'frost'];
 // Wegfortschritt (dist / Weglänge, 0..1) eines Gegners und die verlorenen Leben.
 // Jeder Lauf (Schlüssel `mapId:mix@dt`) wird nur einmal simuliert, alle Tests lesen aus demselben Cache.
 // mode (B-186): Spielmodus ('normal' | 'nightmare'), Standard normal.
-export function playTracked(mix, dt, mapId = 'meadow', cool = false, mode = 'normal') {
-  const s = createGame({ mapId, mode });
+// B-239: Endlos-Modus in den Simulationen: fester Seed, Abbruch spätestens nach ENDLESS_SIM_MAX Wellen.
+export const ENDLESS_SIM_SEED = 1;
+export const ENDLESS_SIM_MAX = 120;
+const lastWave = (mode) => (mode === 'endless' ? ENDLESS_SIM_MAX : MAX_WAVES);
+// B-239: feste Bonus-Wahl: Schaden für den häufigsten Turmtyp, sonst der erste angebotene Bonus
+export function pickBonus(s) {
+  const count = {};
+  for (const t of s.towers) count[t.type] = (count[t.type] || 0) + 1;
+  const top = Object.keys(count).sort((a, b) => count[b] - count[a] || a.localeCompare(b))[0];
+  return s.bonusOffer.find((id) => ENDLESS.bonusPool[id].kind === 'towerDamage' && ENDLESS.bonusPool[id].tower === top) ?? s.bonusOffer[0];
+}
+const takeBonus = (s) => { if (s.bonusOffer) chooseBonus(s, pickBonus(s)); };
+
+// maxWave (B-239): Abbruch nach dieser Welle (Standard: MAX_WAVES, im Endlos-Modus ENDLESS_SIM_MAX)
+export function playTracked(mix, dt, mapId = 'meadow', cool = false, mode = 'normal', maxWave = lastWave(mode)) {
+  const s = createGame({ mapId, mode, seed: ENDLESS_SIM_SEED });
   const arrowOnly = mix === 'arrowOnly';
   const spots = rankedSpots(s, TOWER_TYPES[arrowOnly ? 'arrow' : 'cannon'].range, cool);
   const progress = [];
   const lost = [];
   let i = 0;
-  while (s.status === 'playing' && s.wave < MAX_WAVES) {
+  while (s.status === 'playing' && s.wave < maxWave) {
+    takeBonus(s);
     if (arrowOnly) {
       for (const p of spots) {
         if (s.gold < TOWER_TYPES.arrow.cost) break;
@@ -120,9 +136,9 @@ export function playTracked(mix, dt, mapId = 'meadow', cool = false, mode = 'nor
 }
 
 export const strategyCache = new Map();
-export function strategyRun(mix, dt, mapId = 'meadow', cool = false, mode = 'normal') {
-  const key = `${mapId}:${mix === 'arrowOnly' ? mix : mix.join(',')}@${dt}${cool ? ':kühl' : ''}${mode === 'normal' ? '' : `:${mode}`}`;
-  if (!strategyCache.has(key)) strategyCache.set(key, playTracked(mix, dt, mapId, cool, mode));
+export function strategyRun(mix, dt, mapId = 'meadow', cool = false, mode = 'normal', maxWave = lastWave(mode)) {
+  const key = `${mapId}:${mix === 'arrowOnly' ? mix : mix.join(',')}@${dt}${cool ? ':kühl' : ''}${mode === 'normal' ? '' : `:${mode}`}${maxWave === lastWave(mode) ? '' : `<=${maxWave}`}`;
+  if (!strategyCache.has(key)) strategyCache.set(key, playTracked(mix, dt, mapId, cool, mode, maxWave));
   return strategyCache.get(key);
 }
 
@@ -185,10 +201,11 @@ export function bestCoolSpot(state, rangeTiles) {
 // durch kleinste Änderungen in Lebensverlust in Welle 20, 20 gewinnt mit einer und zwei Nekromantinnen ohne Verlust
 export const PERFECT_BASE = { default: 7, twin: 12, meadow: 20 };
 export function perfectRun(mapId, dt, base = PERFECT_BASE[mapId] ?? PERFECT_BASE.default, mode = 'normal') {
-  const s = createGame({ mapId, mode });
+  const s = createGame({ mapId, mode, seed: ENDLESS_SIM_SEED });
   const order = mapId === 'volcano' ? PERFECT_ORDER_VOLCANO : mapId === 'twin' ? PERFECT_ORDER_TWIN : PERFECT_ORDER;
   let lost = 0;
-  while (s.status === 'playing' && s.wave < MAX_WAVES) {
+  while (s.status === 'playing' && s.wave < lastWave(mode)) {
+    takeBonus(s);
     for (let again = true; again;) {
       again = false;
       // 27.11.: Aufrüsten zuerst (stärkste Spielweise): nach PERFECT_BASE Türmen erst alle voll aufrüsten, dann weiterbauen
@@ -205,23 +222,60 @@ export function perfectRun(mapId, dt, base = PERFECT_BASE[mapId] ?? PERFECT_BASE
       if (spot) { buildTower(s, type, spot.c, spot.r); again = true; }
     }
     const before = s.lives;
-    startWave(s);
-    for (let k = 0; k < Math.round(600 / dt) && s.waveActive && s.status === 'playing'; k++) {
-      update(s, dt);
-      let front = null;
-      for (const e of s.enemies) {
-        const rest = enemyPath(s, e).length - e.dist;
-        if (!front || rest < front.rest) front = { e, rest };
-      }
-      if (front && front.rest < 12 * TILE) {
-        useAbility(s, 'meteor', front.e.x, front.e.y);
-        if (front.rest < 6 * TILE) useAbility(s, 'freeze');
-      }
-    }
+    perfectWave(s, dt);
     lost += before - s.lives;
   }
   assert.equal(s.abilities.repair.uses, 0, 'keine Reparatur');
   return { state: s, lost };
+}
+
+// Eine Welle des perfekten Spiels: Meteor auf den vordersten Gegner in den letzten 12 Kacheln, Kälteschock in den letzten 6
+function perfectWave(s, dt) {
+  startWave(s);
+  for (let k = 0; k < Math.round(600 / dt) && s.waveActive && s.status === 'playing'; k++) {
+    update(s, dt);
+    let front = null;
+    for (const e of s.enemies) {
+      const rest = enemyPath(s, e).length - e.dist;
+      if (!front || rest < front.rest) front = { e, rest };
+    }
+    if (front && front.rest < 12 * TILE) {
+      useAbility(s, 'meteor', front.e.x, front.e.y);
+      if (front.rest < 6 * TILE) useAbility(s, 'freeze');
+    }
+  }
+}
+
+// B-239: Endlos-Modus, schnelle Schranke statt eines ganzen Laufs: das volle Brett einer Strategie (alle Plätze bebaut,
+// alle Türme auf Höchststufe, Boni wie im Lauf alle 5 Wellen mit pickBonus) spielt nur die Endlos-Welle `wave`, mit
+// vollen Leben. Ab etwa Welle 30 haben die Läufe so viel Gold, dass ihr Brett genau so aussieht; hält es eine Welle nicht,
+// endet der Lauf spätestens dort. kind: 'perfect' (Reihenfolge und Fähigkeiten wie perfectRun) oder eine Bau-Reihenfolge
+// (Plätze wie playTracked). Liefert die verlorenen Leben und den Zustand.
+export function endlessBoardWave(kind, mapId, wave, dt) {
+  const s = createGame({ mapId, mode: 'endless', seed: ENDLESS_SIM_SEED });
+  s.gold = Infinity;
+  if (kind === 'perfect') {
+    for (let spot = bestCoolSpot(s, TOWER_TYPES[PERFECT_ORDER[0]].range); spot;) {
+      buildTower(s, PERFECT_ORDER[s.towers.length % PERFECT_ORDER.length], spot.c, spot.r);
+      spot = bestCoolSpot(s, TOWER_TYPES[PERFECT_ORDER[s.towers.length % PERFECT_ORDER.length]].range);
+    }
+  } else {
+    for (const p of rankedSpots(s, TOWER_TYPES.cannon.range)) buildTower(s, kind[s.towers.length % kind.length], p.c, p.r);
+  }
+  for (const t of s.towers) while (upgradeCost(t) !== null) upgradeTower(s, t.id);
+  for (let w = ENDLESS.bonus.every; w < wave; w += ENDLESS.bonus.every) {
+    s.wave = w;
+    s.bonusOffer = bonusOfferFor(s.seed, w, s.bonuses);
+    takeBonus(s);
+  }
+  s.wave = wave - 1;
+  const before = s.lives;
+  if (kind === 'perfect') perfectWave(s, dt);
+  else {
+    startWave(s);
+    for (let k = 0; k < Math.round(600 / dt) && s.waveActive && s.status === 'playing'; k++) update(s, dt);
+  }
+  return { lost: before - s.lives, state: s };
 }
 
 // 27.11.: Strategie "Aufrüsten zuerst" ohne Fähigkeiten (so spielen gute Spieler): erst `base` Türme bauen,

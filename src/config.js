@@ -763,7 +763,8 @@ export const LANE_ASYNC = { burst: 5, offset: 6 };
 // B-210: Friedhof-Spawns (Karten mit MAPS.<id>.graveyards). interval: Trupp-Takt in s, size: Skelette je Trupp,
 // spacing: Abstand der Skelette eines Trupps in s, fromWave: erste Welle mit Trupps, type: Gegnertyp der Trupps,
 // speed: Tempo der Trupp-Skelette in Kacheln/s (B-247: langsamer als beschworene Skelette, mal enemySpeed-Modifikator).
-export const GRAVEYARD = { interval: 12, size: 4, spacing: 0.6, fromWave: 3, type: 'skeleton', speed: 0.6 };
+// interval: Sekunden zwischen Trupps (Normal und Endlos); intervalNightmare: im Albtraum (Spieler-Feedback: Normal war zu schwer)
+export const GRAVEYARD = { interval: 14, intervalNightmare: 12, size: 4, spacing: 0.6, fromWave: 3, type: 'skeleton', speed: 0.6 };
 
 // B-121: Nach Wellenende startet die nächste Welle nach so vielen Sekunden Spielzeit automatisch (nicht vor Welle 1).
 export const AUTO_WAVE_DELAY = 5;
@@ -789,20 +790,25 @@ export function waveBonus(wave) {
 // mehr normale Gegner (Leistung) und nicht durch steil wachsende Leben.
 // hpGrowth: Leben aller Gegner mal hpGrowth je Welle über MAX_WAVES (statt HP_GROWTH.late).
 // normal: normale Gruppen wie in Welle MAX_WAVES, dazu je `every` Wellen ein Troll mehr, höchstens `max` mehr (Deckel).
-// boss: Bosse je Welle = floor(base + (Welle - MAX_WAVES) * perWave); bis fromWave - 1 nur in jeder 5. Welle,
+// boss: Bosse je Welle = floor(base + (Welle - MAX_WAVES) * perWave), höchstens max (B-239: Welle bleibt unter 600 s); bis fromWave - 1 nur in jeder 5. Welle,
 // ab everyFrom in jeder Welle. Oger-König und Nekromantin abwechselnd, gap = Sekunden zwischen zwei Bossen.
 // elite: Elite-Gegner wie in Welle MAX_WAVES, dazu je `every` Wellen einer mehr, höchstens max (plus eliteBonus des Modus).
+// B-239 Messung 28.11. (Endlos-Welle beim Verlieren, Seed 1, je meadow/twin/graveyard; Details tests/balance/endless.test.js):
+// MIX_WEAK 59/11/18, Kanonen-Mix 65/12/65, perfektes Spiel 73/91/80.
 export const ENDLESS = {
   hpGrowth: 1.04,
   normal: { every: 10, max: 3 },
-  boss: { base: 2, perWave: 0.13, everyFrom: 30, gap: 4 },
+  boss: { base: 2, perWave: 0.45, everyFrom: 30, gap: 4, max: 100 }, // B-239: perWave 0.13 -> 0.45 (Wand aus Bossmasse, Messung unten)
   elite: { every: 5, max: 12 },
-  // B-231: geraffte Kurve: Endlos-Welle n hat Stufe 2n bis rampWaves, danach n + rampWaves
-  rampWaves: 10,
+  // B-231/B-239: Endlos-Welle n hat Stufe n + stageOffset (gleichmäßig; vorher geraffte Kurve 2n bis Welle 10)
+  stageOffset: 2,
   // B-231: Startgold im Endlos-Modus (statt START_GOLD; angewendet in B-233)
-  startGold: 600,
-  // B-233: Kopfgeld im Endlos-Modus mal growth^(Stufe - from) (gerundet, mindestens 1); mäßig, damit Startgold zählt
-  reward: { growth: 1.03, from: 1 },
+  startGold: 999, // B-239: 600 -> 999 (Entscheidung des Menschen)
+  // B-233: Kopfgeld im Endlos-Modus mal growth^(Stufe - from), höchstens maxFactor (gerundet, mindestens 1); mäßig, damit Startgold zählt
+  // B-239: maxFactor deckelt den Faktor (vorher Welle 300: Boss rund 600.000 Gold), erreicht ab Stufe 62 (Endlos-Welle 60)
+  reward: { growth: 1.03, from: 1, maxFactor: 6 },
+  // B-237: Meilensteine (geschaffte Endlos-Welle) für die Abzeichen Bronze, Silber, Gold (Reihenfolge wie BADGE_TIERS)
+  milestones: [25, 50, 75],
   // B-232: Wellen-Themen. factors: Anzahl je Gegnertyp mal Faktor (gerundet, fehlend = 1); atLeast: Mindestanzahl je
   // Typ (Kennzeichen des Themas, auch wenn die Stufe den Typ noch nicht hat); extraBosses: zusätzliche
   // Bosse (Oger-König und Nekromantin abwechselnd); minStage: erst ab dieser Stufe (endlessStage) wählbar.
@@ -821,17 +827,33 @@ export const ENDLESS = {
     bossParade: { name: 'Bossparade', factors: { grunt: 0.4, runner: 0.4, tank: 0.5 }, extraBosses: 2, minStage: 20, fill: ['tank'],
       trim: ['grunt', 'runner', 'tank', 'shielded'] },
   },
+  // B-236: Bonus-Wahl nach jeder `every`. Welle: `choices` verschiedene Boni aus bonusPool (nur unter maxStacks).
+  bonus: { every: 5, choices: 3 },
+  // B-238: Zinsen am Ende jeder Endlos-Welle: floor(Gold vor dem Wellenbonus * rate), höchstens cap
+  interest: { rate: 0.05, cap: 50 },
+  // kind: towerDamage (Schaden eines Turmtyps mal factor), towerRange (Reichweite aller Türme mal factor),
+  // slowStrength (Verlangsamung der Frost-Türme mal factor), lives (Höchstleben und Leben +amount),
+  // reward (Kopfgeld mal factor), abilityCooldown (Abklingzeit der Fähigkeiten mal factor). Stapel wirken multiplikativ.
+  bonusPool: {
+    ...Object.fromEntries(Object.entries(TOWER_TYPES).map(([type, t]) => [`damage-${type}`,
+      { name: `${t.name}: Schaden`, text: `${t.name} macht 20 % mehr Schaden.`, kind: 'towerDamage', tower: type, factor: 1.2, maxStacks: 3 }])),
+    range: { name: 'Weitblick', text: 'Alle Türme 10 % mehr Reichweite.', kind: 'towerRange', factor: 1.1, maxStacks: 3 },
+    frost: { name: 'Eiseskälte', text: 'Frost-Türme verlangsamen 15 % stärker.', kind: 'slowStrength', factor: 1.15, maxStacks: 2 },
+    lives: { name: 'Zähe Mauern', text: '+2 Leben und 2 mehr Höchstleben.', kind: 'lives', amount: 2, maxStacks: 3 },
+    bounty: { name: 'Kopfgeld', text: 'Gegner bringen 15 % mehr Gold.', kind: 'reward', factor: 1.15, maxStacks: 3 },
+    cooldown: { name: 'Schnelle Hände', text: 'Fähigkeiten laden 20 % schneller.', kind: 'abilityCooldown', factor: 0.8, maxStacks: 2 },
+  },
 };
 
-// B-233: Faktor fürs Kopfgeld eines Gegners der Stufe stage im Endlos-Modus (Stufe <= from: 1)
+// B-233: Faktor fürs Kopfgeld eines Gegners der Stufe stage im Endlos-Modus (Stufe <= from: 1, B-239: höchstens maxFactor)
 export function endlessRewardFactor(stage) {
-  return Math.pow(ENDLESS.reward.growth, Math.max(0, stage - ENDLESS.reward.from));
+  return Math.min(ENDLESS.reward.maxFactor ?? Infinity, Math.pow(ENDLESS.reward.growth, Math.max(0, stage - ENDLESS.reward.from)));
 }
 
 // B-231: Stufe (Wellennummer der bisherigen Kurve) der Endlos-Welle n; n < 1 zählt als 1.
 export function endlessStage(n) {
   const w = Math.max(1, n);
-  return w <= ENDLESS.rampWaves ? 2 * w : w + ENDLESS.rampWaves;
+  return w + ENDLESS.stageOffset;
 }
 
 // B-231: Gegnerliste der Endlos-Welle n = Welle der Stufe endlessStage(n).
@@ -844,7 +866,7 @@ export function endlessWaveFor(n, mapId, mods = {}, seed) {
 }
 
 // B-232: kleiner deterministischer Zufall (mulberry32), liefert Zahlen in [0, 1)
-function mulberry32(seed) {
+export function mulberry32(seed) {
   let a = seed >>> 0;
   return () => {
     a = (a + 0x6d2b79f5) >>> 0;
@@ -930,7 +952,7 @@ export function endlessBossCount(wave) {
   if (wave <= MAX_WAVES) return 0;
   const b = ENDLESS.boss;
   if (wave < b.everyFrom && wave % 5 !== 0) return 0;
-  return Math.floor(b.base + (wave - MAX_WAVES) * b.perWave);
+  return Math.min(b.max ?? Infinity, Math.floor(b.base + (wave - MAX_WAVES) * b.perWave)); // B-239: Deckel max
 }
 
 // HP-Multiplikator pro Welle: Gegner werden mit jeder Welle zäher.

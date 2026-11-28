@@ -75,3 +75,13 @@ export function rotatePauseStep({ portrait, paused, playing, byHint }) {
 export function fullscreenGate({ coarse, supported, tapped, fullscreenOn, installed }) {
   return coarse && supported && !tapped && !fullscreenOn && !installed;
 }
+
+// B-236: Taste bei offener Bonus-Wahl im Endlos-Modus. offer = Liste der angebotenen Bonus-IDs oder null.
+// Liefert null (Angebot zu oder Taste frei: Escape, Pause), { pick: id } (Ziffer mit Angebot) oder { block: true }:
+// andere Tasten (Turm-Kürzel, Ziffern ohne Angebot, Wellenstart) wirken nicht hinter dem Dialog.
+export function bonusKeyStep(offer, key) {
+  if (!offer) return null;
+  const k = String(key ?? '');
+  if (/^[1-9]$/.test(k) && offer[Number(k) - 1]) return { pick: offer[Number(k) - 1] };
+  return k === 'Escape' || k.toLowerCase() === 'p' ? null : { block: true };
+}
