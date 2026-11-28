@@ -156,3 +156,50 @@ Zwei developer parallel (je eigene Sitzung, eigener Unter-Branch von `agent/stuf
 - Idee: Albtraum-Optik laut Skizze (Fläche "Albtraum"): dunkler, glühende Gruft-Tore, rote Augen im Wald, Glutrisse, violetter Nebel; gleiche Wege. Nach B-212.
 - Akzeptanzkriterien:
   - Weg-Kontrast zum Boden mindestens 25 % Luminanz; Screenshots Desktop und Handy.
+
+## Endlos-Modus (Bündel B-217 bis B-221, ein Branch, ein PR)
+Dritter Modus neben Normal und Albtraum, je Karte. Kein Sieg: man spielt, bis die Leben weg sind; Ergebnis ist die erreichte Welle, Rekord je Karte.
+Entscheidungen des Menschen (28.11.):
+- Freischaltung: auf einer Karte erst nach einem Sieg im Normalmodus.
+- Neuladen mitten in der Welle: die Welle startet neu, der Lauf wird als "mit Wiederholung" markiert.
+- Endlos + Albtraum: später, nicht im ersten Wurf.
+- Kopfgeld steigt mit, damit es Spaß macht. Die Wand entsteht durch die Masse: immer mehr Bosse und Eliten. Welle 99 soll fast unmöglich sein, weil es zu viele Bosse gibt.
+Reihenfolge: B-217 → B-218 → B-219 → B-220 → B-221 (B-220 kann nach B-218 parallel zu B-219 laufen).
+
+### B-217: Endlos-Modus: Wellen über 20
+- Status: offen
+- Aufwand: M
+- Idee: `waveFor`/`hpScale` für Welle 21+ über einen Block `ENDLESS` in `src/config.js`. Wellen 1 bis 20 genau wie im Normalmodus. Ab 21: normale Gegner (Grunts, Flitzer, Trolle) wachsen kaum noch in der Anzahl (Deckel um den Stand von Welle 20, Leistung!), Leben wachsen weiter mäßig. Der Druck kommt über Bosse und Eliten: Boss jede 5. Welle, Oger-König und Nekromantin abwechselnd, ab Welle 30 auch Bosse zwischen den 5er-Wellen; Anzahl Bosse wächst stetig (Richtwert: Welle 50 etwa 4 bis 5, Welle 99 etwa 12 bis 15 Bosse in einer Welle). Eliten mehr und später mit zwei Eigenschaften.
+- Akzeptanzkriterien:
+  - Test: Spawn-Listen der Wellen 1 bis 20 unverändert (Schnappschuss gegen heutige Werte).
+  - Test: Welle 21 bis 150 erzeugt gültige Listen; Anzahl normaler Gegner bleibt unter einem Deckel aus `ENDLESS`; Anzahl Bosse steigt monoton.
+
+### B-218: Endlos-Modus: Modus in createGame, Rekord
+- Status: offen
+- Aufwand: M
+- Idee: `createGame({ mode: 'endless' })`: kein Status `won`, Verlust beendet den Lauf. Kopfgeld und Wellenbonus wachsen mit den Wellen (Kurve in `ENDLESS`), damit man weiter ausbauen kann. Rekord getrennt in `progress.endless[mapId] = { bestWave, retried? }` (wie `progress.nightmare` aus B-182), Freischaltung über einen Sieg der Karte im Normalmodus.
+- Akzeptanzkriterien:
+  - Test: Welle 20 geschafft -> Spiel läuft weiter; Verlust speichert bestWave nur, wenn besser; kaputte Daten werden bereinigt (`sanitizeProgress`).
+  - Test: Modus ohne Normal-Sieg nicht wählbar.
+
+### B-219: Endlos-Modus: Lauf speichern und fortsetzen
+- Status: offen
+- Aufwand: M
+- Idee: Nach jeder geschafften Welle automatisch speichern (nur zwischen Wellen: Türme mit Stufe/Zielmodus, Gold, Leben, Welle, Abklingzeiten der Fähigkeiten), eigener Schlüssel `td-endless-v1` je Karte. Neuladen mitten in der Welle setzt auf den Stand vor der Welle zurück und markiert den Lauf als "mit Wiederholung". Lauf verloren -> Spielstand gelöscht, Rekord bleibt.
+- Akzeptanzkriterien:
+  - Test: speichern + laden + N Wellen simulieren ergibt dasselbe Ergebnis wie ohne Unterbrechung (`game.js` ist ohne Zufall).
+  - Test: kaputter oder fremder Spielstand wird verworfen, ohne Absturz.
+
+### B-220: Endlos-Modus: Kartenwahl, HUD, Endbildschirm
+- Status: offen
+- Aufwand: M
+- Idee: Modus-Auswahl in der Kartenwahl (gesperrt mit Hinweis bis zum Sieg), Knopf "Fortsetzen (Welle 27)". HUD zeigt "Welle 27" ohne "/20" und den Rekord, kurzer Moment "Neuer Rekord!". Endbildschirm: erreichte Welle, Rekord, besiegte Gegner und Bosse, stärkster Turm. Optik nach Design-System, Desktop und Handy.
+- Akzeptanzkriterien:
+  - render/input/screens-Tests und e2e: Fortsetzen-Knopf nur mit Spielstand, HUD ohne Wellenzahl-Obergrenze.
+
+### B-221: Endlos-Modus: Balancing
+- Status: offen
+- Aufwand: M
+- Idee: Balancing-Simulation bis zum Verlieren auf allen Karten, stärkste Strategie (Kanonen-Mix) mitmessen. Zielwerte: einfache Strategien verlieren um Welle 30 bis 40, Kanonen-Mix kommt deutlich weiter (etwa 60 bis 70), Welle 99 bei gutem Spiel fast unmöglich, und zwar wegen der Boss-Masse, nicht wegen Gold-Mangel. Laufzeit der Simulation im Rahmen halten.
+- Akzeptanzkriterien:
+  - Test in `tests/balance/`: erreichte Wellen je Strategie liegen in den Zielbereichen; kein Lauf erreicht Welle 99 ohne Leben zu verlieren.
