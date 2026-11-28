@@ -239,3 +239,8 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 - designer: Neuentwurf A/B in Claude Design im Stil der Albtraum-Runde 2, Mensch wählt B; Bauvorlage Karte-Nachtfriedhof-B.md
 - developer: Moorweg, Eisenzaun mit Toren, Moos-Allee statt Nebenweg-Straße, Gruft, Kapelle, ruhiger Rand; Albtraum ohne Glutrisse; nur Zeichnen
 - Optik-Zähltests angepasst (painted B-212, Wegbreite 86->69, Vignette graveyard, render B-216 Augen 5->3); npm test 879, e2e 144 grün
+
+## 2026-11-29 · Spieler-Feedback · Nachtfriedhof: Albtraum-Effekte, seltenere Skelett-Trupps in Normal
+- Ergebnis: fertig, Branch agent/friedhof-effekte
+- Tests: npm test 883 grün, Balancing 26 grün, e2e 149 grün
+- Entscheidungen: Albtraum-Bewegung nutzt Effekte anderer Karten (Irrlichter, Laub, Mondglanz, Pfützen-Glimmen, Grabnebel), 54/27 Teilchen; Optik-Zähltest 10/8 -> 55/27. Trupp-Takt Normal/Endlos 12 -> 14 s, Albtraum bleibt 12 s; 15-16 s brachen "perfektes Spiel" (4 Leben), 14 s hält es

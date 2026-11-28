@@ -763,7 +763,8 @@ export const LANE_ASYNC = { burst: 5, offset: 6 };
 // B-210: Friedhof-Spawns (Karten mit MAPS.<id>.graveyards). interval: Trupp-Takt in s, size: Skelette je Trupp,
 // spacing: Abstand der Skelette eines Trupps in s, fromWave: erste Welle mit Trupps, type: Gegnertyp der Trupps,
 // speed: Tempo der Trupp-Skelette in Kacheln/s (B-247: langsamer als beschworene Skelette, mal enemySpeed-Modifikator).
-export const GRAVEYARD = { interval: 12, size: 4, spacing: 0.6, fromWave: 3, type: 'skeleton', speed: 0.6 };
+// interval: Sekunden zwischen Trupps (Normal und Endlos); intervalNightmare: im Albtraum (Spieler-Feedback: Normal war zu schwer)
+export const GRAVEYARD = { interval: 14, intervalNightmare: 12, size: 4, spacing: 0.6, fromWave: 3, type: 'skeleton', speed: 0.6 };
 
 // B-121: Nach Wellenende startet die nächste Welle nach so vielen Sekunden Spielzeit automatisch (nicht vor Welle 1).
 export const AUTO_WAVE_DELAY = 5;

@@ -2638,6 +2638,29 @@ test('B-216: Albtraum Nachtfriedhof: Tore und Laternen nicht auf Bauplätzen, ro
   assert.deepEqual([...s.blocked].sort(), [...n.blocked].sort());
 });
 
+// Albtraum Nachtfriedhof: Effekte der anderen Albtraum-Karten wiederverwendet (Irrlichter, Laub, Mondglanz, Pfützen, Grabnebel)
+test('Albtraum Nachtfriedhof: wiederverwendete Bewegung, Marken auf Pfützen und Grabsteinen, Grenzen eingehalten', async () => {
+  const { NM_MAPS } = await import('../src/nm-maps/index.js');
+  const { MIST } = await import('../src/nm-maps/graveyard.js');
+  const { canBuild } = await import('../src/game.js');
+  const { buildPaintedScene } = await import('../src/render-painted.js');
+  const { motionParticles } = await import('../src/render-nightmare.js');
+  const { NM_MOTION } = await import('../src/config.js');
+  const s = createGame({ mapId: 'graveyard', mode: 'nightmare' });
+  const sc = buildPaintedScene(s, 'nightmare');
+  const kinds = new Set(NM_MAPS.graveyard.motion.map((m) => m.kind));
+  for (const k of ['pulse', 'blink', 'rise', 'twinkle', 'smoke', 'fog', 'fall']) assert.ok(kinds.has(k), k);
+  assert.ok(sc.marks.puddle.length >= 5 && sc.marks.stone.length >= 6);
+  // Pfützen liegen auf dem Hauptweg, Glanzpunkte und Grabnebel auf nicht bebaubaren Kacheln (Friedhöfe)
+  const tile = ([x, y]) => [Math.floor(x / TILE), Math.floor(y / TILE)];
+  for (const p of [...sc.marks.puddle, ...MIST]) assert.equal(canBuild(s, ...tile(p)).ok, false, String(p));
+  for (const compact of [false, true]) {
+    const parts = motionParticles('graveyard', compact, sc.eyes, sc.marks);
+    assert.ok(parts.length <= (compact ? NM_MOTION.maxCompact : NM_MOTION.maxDesktop));
+    for (const k of ['rise', 'twinkle', 'smoke', 'fall']) assert.ok(parts.some((p) => p.kind === k), `${k} (compact ${compact})`);
+  }
+});
+
 // ---------- B-214: Lähm-Plakette am Turm ----------
 test('B-214: gelähmter Turm trägt die Plakette (Spirale, Restzeit-Bogen) über der Turmspitze, sonst nicht', async () => {
   const { drawTowerStun, stunBadgeAt, STUN_SPIRAL } = await import('../src/render-wail.js');
