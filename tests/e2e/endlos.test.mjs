@@ -144,3 +144,47 @@ test('B-235 Handy quer 844x390 und 667x375: Kartentisch Endlos ohne Scrollen, Fo
     await ctx.close();
   }
 });
+
+// B-236: Bonus-Wahl nach Welle 5: gespeicherter Lauf bei Welle 4, Welle 5 im Schnelldurchlauf beenden
+async function finishWave(page) {
+  await page.evaluate(() => document.getElementById('start-wave').click());
+  await page.waitForFunction(() => window.__game().waveActive);
+  await page.evaluate(() => { const s = window.__game(); s.spawnQueue.length = 0; s.enemies.length = 0; for (const g of s.graveyards || []) g.queue.length = 0; });
+  await page.waitForFunction(() => !window.__game().waveActive);
+}
+async function resumeRun(page) {
+  await page.click(`.map-detail .map-run[data-map="${M0}"][data-run="resume"]:visible`);
+  await page.waitForSelector('#start-screen', { state: 'hidden' });
+}
+
+test('B-236 Bonus-Wahl nach Welle 5: drei Karten, Taste/Klick wählt, Plakette schließt, Lauf gespeichert', async () => {
+  for (const [viewport, phone] of [[{ width: 1280, height: 800 }, false], [{ width: 844, height: 390 }, true], [{ width: 667, height: 375 }, true]]) {
+    const { ctx, page, errors } = await open(viewport, { phone, run: savedRun(4) });
+    await resumeRun(page);
+    assert.equal(await page.locator('#bonus-pick').isVisible(), false, 'vor Welle 5 keine Wahl');
+    await finishWave(page);
+    await page.waitForSelector('#bonus-pick:not([hidden])');
+    const cards = page.locator('#bonus-cards .bonus-card');
+    assert.equal(await cards.count(), 3);
+    const view = { x: 0, y: 0, width: viewport.width, height: viewport.height };
+    for (const c of await cards.all()) {
+      const r = await c.boundingBox();
+      assert.ok(inside(r, view) && r.height >= 44 && r.width >= 44, `Karte ${r.width}x${r.height} (${viewport.width})`);
+      assert.ok(await c.evaluate((b) => b.scrollHeight <= b.clientHeight + 1), 'Text passt in die Karte');
+    }
+    assert.ok(await noScroll(page), 'kein Scrollen');
+    assert.match(await cards.first().innerText(), /Stufe 1 \/ \d/);
+    assert.equal(await page.evaluate(() => window.__game().autoWaveIn), null, 'kein Countdown während der Wahl');
+    await shot(page, `endlos-bonus-${viewport.width}`);
+    const offer = await page.evaluate(() => window.__game().bonusOffer);
+    if (phone) await cards.nth(1).click();
+    else await page.keyboard.press('2');
+    await page.waitForSelector('#bonus-pick', { state: 'hidden' });
+    assert.deepEqual(await page.evaluate(() => window.__game().bonuses), { [offer[1]]: 1 });
+    assert.equal(await page.evaluate(() => window.__game().bonusOffer), null);
+    const saved = JSON.parse(await page.evaluate((k) => localStorage.getItem(k), ENDLESS_SAVE_KEY))[M0];
+    assert.deepEqual([saved.bonuses, saved.bonusOffer], [{ [offer[1]]: 1 }, null], 'Wahl gespeichert');
+    assert.deepEqual(errors, []);
+    await ctx.close();
+  }
+});

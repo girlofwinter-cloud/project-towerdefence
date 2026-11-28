@@ -1,5 +1,6 @@
 // Reine Darstellungs-Helfer fürs HUD (kein DOM).
 import { START_LIVES, MAX_WAVES, ENEMY_TYPES, BOSS_BAR, AUTO_WAVE_SETTING, isBoss, waveSummary, endlessPreview } from './config.js';
+import { ENDLESS } from './config.js'; // B-236: Bonus-Wahl
 import { earlyStartPreview } from './game.js';
 
 // Herzreihe als Liste: true = verbleibendes Leben, false = verlorenes (nie negativ, gekappt).
@@ -177,4 +178,15 @@ export function goldGoalView(mode, check) {
 // solange in diesem Spiel kein Leben verloren ging (state.track.livesLost).
 export function goldMissedText(state) {
   return state?.track?.livesLost > 0 ? 'Gold verpasst' : 'Gold verpasst – Silber ist noch möglich';
+}
+
+// B-236: Karten der Bonus-Wahl: je angebotenem Bonus Name, Kurztext, Stapelstand (nach der Wahl) und zugänglicher Name.
+// Unbekannte ids fallen weg; Taste = Position 1, 2, 3.
+export function bonusCardsView(offer, bonuses = {}) {
+  return (offer || []).filter((id) => Object.hasOwn(ENDLESS.bonusPool, id)).map((id, i) => {
+    const b = ENDLESS.bonusPool[id];
+    const have = bonuses?.[id] ?? 0;
+    const stack = `Stufe ${have + 1} / ${b.maxStacks}`;
+    return { id, key: String(i + 1), name: b.name, text: b.text, stack, aria: `${b.name}: ${b.text} ${stack}. Taste ${i + 1}` };
+  });
 }

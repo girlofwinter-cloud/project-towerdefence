@@ -805,6 +805,20 @@ export const ENDLESS = {
     bossParade: { name: 'Bossparade', factors: { grunt: 0.4, runner: 0.4, tank: 0.5 }, extraBosses: 2, minStage: 20, fill: ['tank'],
       trim: ['grunt', 'runner', 'tank', 'shielded'] },
   },
+  // B-236: Bonus-Wahl nach jeder `every`. Welle: `choices` verschiedene Boni aus bonusPool (nur unter maxStacks).
+  bonus: { every: 5, choices: 3 },
+  // kind: towerDamage (Schaden eines Turmtyps mal factor), towerRange (Reichweite aller Türme mal factor),
+  // slowStrength (Verlangsamung der Frost-Türme mal factor), lives (Höchstleben und Leben +amount),
+  // reward (Kopfgeld mal factor), abilityCooldown (Abklingzeit der Fähigkeiten mal factor). Stapel wirken multiplikativ.
+  bonusPool: {
+    ...Object.fromEntries(Object.entries(TOWER_TYPES).map(([type, t]) => [`damage-${type}`,
+      { name: `${t.name}: Schaden`, text: `${t.name} macht 20 % mehr Schaden.`, kind: 'towerDamage', tower: type, factor: 1.2, maxStacks: 3 }])),
+    range: { name: 'Weitblick', text: 'Alle Türme 10 % mehr Reichweite.', kind: 'towerRange', factor: 1.1, maxStacks: 3 },
+    frost: { name: 'Eiseskälte', text: 'Frost-Türme verlangsamen 15 % stärker.', kind: 'slowStrength', factor: 1.15, maxStacks: 2 },
+    lives: { name: 'Zähe Mauern', text: '+2 Leben und 2 mehr Höchstleben.', kind: 'lives', amount: 2, maxStacks: 3 },
+    bounty: { name: 'Kopfgeld', text: 'Gegner bringen 15 % mehr Gold.', kind: 'reward', factor: 1.15, maxStacks: 3 },
+    cooldown: { name: 'Schnelle Hände', text: 'Fähigkeiten laden 20 % schneller.', kind: 'abilityCooldown', factor: 0.8, maxStacks: 2 },
+  },
 };
 
 // B-233: Faktor fürs Kopfgeld eines Gegners der Stufe stage im Endlos-Modus (Stufe <= from: 1)
@@ -828,7 +842,7 @@ export function endlessWaveFor(n, mapId, mods = {}, seed) {
 }
 
 // B-232: kleiner deterministischer Zufall (mulberry32), liefert Zahlen in [0, 1)
-function mulberry32(seed) {
+export function mulberry32(seed) {
   let a = seed >>> 0;
   return () => {
     a = (a + 0x6d2b79f5) >>> 0;

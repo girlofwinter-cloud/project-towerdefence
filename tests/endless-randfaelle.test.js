@@ -4,6 +4,9 @@ import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { MAPS, ENEMY_TYPES, MAX_LEVEL, isBoss, endlessStage, endlessWaveFor, earlyStartBonus, waveBonus, hpScale, START_LIVES } from '../src/config.js';
 import { createGame, update, buildTower, upgradeTower, startWave, canBuild, useAbility, spawnEnemy, stageOf, earlyStartRisk, setAutoWave } from '../src/game.js';
+import { chooseBonus } from '../src/game.js'; // B-236
+// B-236: offenes Bonus-Angebot (nach Welle 5) mit dem ersten Bonus schließen, damit der Lauf weitergeht
+const pickBonus = (s) => { if (s.bonusOffer) chooseBonus(s, s.bonusOffer[0]); };
 import { snapshotRun, restoreRun, saveRun, loadRun, markWaveStarted, hasRun } from '../src/endless-save.js';
 import { pointAt } from '../src/path.js';
 
@@ -68,7 +71,7 @@ for (const mapId of ['twin', 'fork', 'volcano', 'graveyard', GY]) {
     if (mapId === 'graveyard') assert.ok(a.graveyards.length >= 1 && stageOf(a) >= 3, 'echte Friedhöfe aktiv');
     const b = restoreRun(roundtrip(snapshotRun(a)));
     assert.ok(b, 'Schnappschuss gültig');
-    for (let i = 0; i < 200000 && !(a.wave >= 6 && !a.waveActive); i++) { update(a, DT); update(b, DT); }
+    for (let i = 0; i < 200000 && !(a.wave >= 6 && !a.waveActive); i++) { pickBonus(a); pickBonus(b); update(a, DT); update(b, DT); }
     for (let i = 0; i < 30; i++) { update(a, DT); update(b, DT); }
     assert.ok(a.wave >= 6, `Welle ${a.wave}`);
     for (const key of ['gold', 'lives', 'wave', 'kills', 'time', 'nextId', 'status', 'nextLane']) assert.equal(b[key], a[key], key);

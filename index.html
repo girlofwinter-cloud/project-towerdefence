@@ -59,6 +59,13 @@
           </div>
         </div>
       </div>
+      <!-- B-236: Bonus-Wahl im Endlos-Modus nach jeder 5. Welle (main.js baut die Karten) -->
+      <div id="bonus-pick" role="dialog" aria-modal="true" aria-labelledby="bonus-title" hidden>
+        <div class="bonus-panel plq">
+          <h2 id="bonus-title">Wähle einen Bonus</h2>
+          <div class="bonus-cards" id="bonus-cards"></div>
+        </div>
+      </div>
       <!-- C4 Ringmenü: Bau-Ring auf freier Kachel (Knöpfe baut main.js), Turm-Ring auf einem Turm. Lage setzt main.js (--rx/--ry/--R). -->
       <div id="shop" class="ring ring-build" role="menu" aria-label="Turm bauen" hidden>
         <span class="ring-yard" aria-hidden="true"></span><span class="ring-dot" aria-hidden="true"></span>

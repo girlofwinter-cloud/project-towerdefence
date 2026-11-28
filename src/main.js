@@ -4,8 +4,10 @@ import {
   createGame, stepGame, togglePause, buildTower, upgradeTower, sellTower, setTargetMode, startWave, setAutoWave,
   useAbility, abilityCooldownLeft, abilityMaxUses, canBuild, towerAt, towerStats, masterInfo, checkGoldCondition, maxLives,
 } from './game.js';
+import { chooseBonus, abilityCooldown } from './game.js'; // B-236: Bonus-Wahl im Endlos-Modus
 import { renderView, drawTower, paintedStatus, paintedImage, setPaintedExtent, flagBoxes } from './render.js';
 import { abilityView, overheatNote, startButtonView, waveHudView, wavePreviewText, waveProgress, loadAutoWave, saveAutoWave, goldGoalView, goldMissedText } from './hud.js';
+import { bonusCardsView } from './hud.js'; // B-236
 import { drawIcon } from './render-icons.js';
 import { buildTapStep, aimStep, fieldPoint, canvasSize, moveFocusTile, rotatePauseStep, fullscreenGate } from './input.js';
 import { createSoundTracker, collectSounds, loadSoundOn, saveSoundOn, loadVolumes, saveVolumes } from './sound-events.js';
@@ -306,6 +308,34 @@ function doAbility(id) {
   }
   refreshUI();
 }
+
+// B-236: Bonus-Wahl im Endlos-Modus. Die Plakette zeigt das offene Angebot (state.bonusOffer); Klick oder Taste 1-3 wählt.
+// Nach der Wahl wird der Lauf gleich gespeichert, damit Neuladen das Angebot nicht erneut öffnet.
+let bonusKey = '';
+function refreshBonusPick() {
+  const offer = state.status === 'playing' && state.bonusOffer ? state.bonusOffer : null;
+  const key = offer ? `${offer.join()}|${JSON.stringify(state.bonuses)}` : '';
+  if (key === bonusKey) return;
+  const wasOpen = bonusKey !== '';
+  bonusKey = key;
+  $('bonus-pick').hidden = !offer;
+  if (!offer) { if (wasOpen && document.activeElement?.closest?.('#bonus-pick')) canvas.focus(); return; }
+  ui.aiming = false; ui.buildType = null; closeRings();
+  setHtml($('bonus-cards'), bonusCardsView(offer, state.bonuses).map((c) => `<button class="wbtn bonus-card" data-bonus="${c.id}" aria-label="${c.aria}">`
+    + `<kbd class="key">${c.key}</kbd><b class="bc-name">${c.name}</b><span class="bc-text">${c.text}</span><span class="bc-stack">${c.stack}</span></button>`).join(''));
+  $('bonus-cards').querySelector('button')?.focus({ preventScroll: true });
+}
+function doChooseBonus(id) {
+  const res = chooseBonus(state, id);
+  if (!res.ok) { flash(res.reason); return; }
+  flash(`Bonus: ${bonusCardsView([id])[0].name}`, 'info');
+  if (state.mode === 'endless') saveRun(getStorage(), state);
+  refreshUI();
+}
+$('bonus-cards').addEventListener('click', (ev) => {
+  const btn = ev.target.closest?.('[data-bonus]');
+  if (btn) doChooseBonus(btn.dataset.bonus);
+});
 
 function selectBuild(type) {
   ui.aiming = false;
@@ -818,6 +848,9 @@ function keepFocus() {
 window.addEventListener('keydown', (ev) => {
   if (cosMenu.handleKey(ev)) return; // B-185: Menü „Aussehen“ offen
   if (startScreen.handleKey(ev)) return; // C5: Startbildschirm offen (hat Vorrang vor dem Ton-Feld)
+  // B-236: offene Bonus-Wahl: Taste 1-3 wählt (statt Turmwahl)
+  const pick = state.status === 'playing' && state.bonusOffer ? state.bonusOffer[Number(ev.key) - 1] : undefined;
+  if (pick && /^[1-9]$/.test(String(ev.key))) { ev.preventDefault(); doChooseBonus(pick); return; }
   if (ev.key === 'Escape' && !soundPop.hidden) { setSoundPop(false); $('sound').focus(); return; } // B-188
   if (fieldKey(ev)) return;
   const key = String(ev.key ?? '').toLowerCase(); // manche Ereignisse (Autofill) haben kein key
@@ -909,6 +942,7 @@ function refreshUI() {
   $('hud-bar').classList.toggle('dim', ui.hudDim);
   // Deutliches Banner über dem Spielfeld (nur Anzeige, Bauen bleibt möglich)
   $('pause-banner').hidden = !state.paused;
+  refreshBonusPick(); // B-236
   $('pause-label').textContent = state.paused ? 'Weiter' : 'Pause';
   $('sound-label').textContent = ui.soundOn ? 'Ton an' : 'Ton aus';
   $('sound').dataset.on = String(ui.soundOn);
@@ -971,7 +1005,7 @@ function refreshUI() {
 
   for (const [id, def] of Object.entries(ABILITIES)) {
     const btn = abilityBtns[id];
-    const v = abilityView({ ...def, maxUses: abilityMaxUses(state, id) }, state.abilities[id].uses, abilityCooldownLeft(state, id)); // B-182: Albtraum
+    const v = abilityView({ ...def, maxUses: abilityMaxUses(state, id), cooldown: abilityCooldown(state, id) }, state.abilities[id].uses, abilityCooldownLeft(state, id)); // B-182: Albtraum; B-236: Bonus „Schnelle Hände“
     btn.setAttribute('aria-label', v.aria);
     if (btn.dataset.state === 'charging' && v.state === 'ready') { btn.classList.remove('pop'); void btn.offsetWidth; btn.classList.add('pop'); }
     btn.dataset.state = v.state;

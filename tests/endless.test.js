@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { MAPS, MAX_WAVES, ENEMY_TYPES, ENDLESS, NIGHTMARE, waveFor, hpScale, eliteCount, endlessBossCount, isBoss, endlessStage, endlessWaveFor, endlessTheme, endlessPreview, START_GOLD } from '../src/config.js';
 import { modeModifiers, createGame, startWave, spawnEnemy, stageOf, update, setAutoWave, earlyStartRisk, MODES } from '../src/game.js';
+import { chooseBonus } from '../src/game.js'; // B-236
 import { endlessRewardFactor, GRAVEYARD, START_LIVES, waveBonus } from '../src/config.js';
 
 const hash = (v) => createHash('sha256').update(JSON.stringify(v)).digest('hex').slice(0, 16);
@@ -234,6 +235,7 @@ test('B-233: Endlos-Welle 21+ startbar, Status nie won, Auto-Countdown läuft we
     assert.equal(s.spawnQueue.length, endlessWaveFor(w, s.mapId, {}, 7).length, `Liste Welle ${w}`);
     clearWave(s);
     assert.equal(s.status, 'playing', `Welle ${w}`);
+    if (s.bonusOffer) chooseBonus(s, s.bonusOffer[0]); // B-236: nach jeder 5. Welle erst einen Bonus wählen
     assert.equal(s.autoWaveIn !== null, true, `Countdown nach Welle ${w}`);
   }
   setAutoWave(s, false);
