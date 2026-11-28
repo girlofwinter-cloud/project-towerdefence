@@ -37,6 +37,11 @@ async function open(viewport) {
   return { ctx, page, errors };
 }
 const box = (page, sel) => page.locator(sel).first().boundingBox();
+// B-211: Karte in der Kartenauswahl wählen (Tafel zeigt sie); ein Klick auf die schon gewählte Kachel würde starten
+const choose = async (page, id) => {
+  const card = page.locator(`.map-card[data-map="${id}"]`);
+  if (!(await card.evaluate((b) => b.classList.contains('current')))) await card.click();
+};
 const overlap = (a, b) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
 
 test('B-184 1280x800: Umschalter, Slots, Albtraum-Knopf und Gold-Chip in Sollgröße, Sieg mit Medaille', async () => {
@@ -46,14 +51,16 @@ test('B-184 1280x800: Umschalter, Slots, Albtraum-Knopf und Gold-Chip in Sollgr�
   assert.equal(await page.locator('.badge-count').getAttribute('aria-label'), 'Abzeichen 5 / 18');
   for (const b of await page.locator('.start-mode button').all()) { const r = await b.boundingBox(); assert.ok(r.width >= 130 && r.height >= 44); }
   const nm = await box(page, '.map-nightmare');
-  assert.deepEqual([Math.round(nm.width), Math.round(nm.height)], [160, 44]);
+  assert.deepEqual([Math.round(nm.width), Math.round(nm.height)], [376, 56]);
   const slot = await box(page, '.map-badges .badge');
   assert.deepEqual([Math.round(slot.width), Math.round(slot.height)], [44, 44]);
   assert.ok(await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight), 'kein Scrollen');
-  // Slot-Reihe schreibt die Bedingungen in den Hinweis
+  // Slot-Reihe schreibt die Bedingungen in den Hinweis (B-211: Slots stehen in der Tafel der gewählten Karte)
+  await choose(page, M0);
   await page.click(`.map-badges[data-map="${M0}"]`);
   assert.match(await page.locator('.start-hint .badge-hint').textContent(), /Gold: ohne Fähigkeiten/);
   // Albtraum auf der letzten Karte (ohne Abzeichen): Gold-Chip rechts der Leben, ohne Überlappung
+  await choose(page, LAST);
   await page.click(`.map-nightmare[data-map="${LAST}"]`);
   await page.waitForSelector('#start-screen', { state: 'hidden' });
   const gg = await box(page, '#gold-goal');
@@ -81,6 +88,7 @@ test('B-184 844x390: Kartenauswahl ohne Scrollen, Tippziele >= 44, Gold-Zeichen 
   for (const c of await page.locator('.map-slot').all()) { const r = await c.boundingBox(); assert.ok(r.y + r.height <= 390, 'Unterkante <= 390'); }
   const heights = await page.evaluate(() => [...document.querySelectorAll('#start-screen button')].filter((b) => b.offsetParent).map((b) => b.getBoundingClientRect().height));
   assert.ok(heights.length > 0 && heights.every((h) => h >= 44), `Tippziele: ${heights}`);
+  await choose(page, LAST);
   await page.click(`.map-nightmare[data-map="${LAST}"]`);
   await page.waitForSelector('#start-screen', { state: 'hidden' });
   const mark = await box(page, '#gold-goal');
@@ -103,6 +111,7 @@ test('B-184 667x375: Kartenauswahl ohne Scrollen, Sieg-Medaille ganz im Fenster'
   assert.ok(await page.evaluate(() => document.querySelector('#start-screen').scrollHeight <= innerHeight), 'kein Scrollen');
   const heights = await page.evaluate(() => [...document.querySelectorAll('#start-screen button')].filter((b) => b.offsetParent).map((b) => b.getBoundingClientRect().height));
   assert.ok(heights.length > 0 && heights.every((h) => h >= 44), `Tippziele: ${heights}`);
+  await choose(page, LAST);
   await page.click(`.map-nightmare[data-map="${LAST}"]`);
   await page.waitForSelector('#start-screen', { state: 'hidden' });
   await page.evaluate(([w]) => { const s = window.__game(); s.wave = w; s.lives = 5; s.status = 'won'; }, [MAX_WAVES]);
@@ -193,13 +202,17 @@ test('B-193 1920x1080: Albtraum-Plakette 180 x 56 neben dem HUD, Boss-Leiste mit
   await ctx.close();
 });
 
-// ---------- B-191: Kartenauswahl im Albtraum (Karten 224 x 420, Lernzeile nur bei genug Höhe) ----------
-test('B-191 1280x800: Albtraum-Karten 224 x 420 mit Lücke 20, Lernzeile im Fenster; 1366x768 ohne Lernzeile, kein Scrollen', async () => {
+// ---------- B-191/B-211: Kartenauswahl im Albtraum (Kacheln 196 x 196 in 2 Reihen, Tafel 400 x 408, Lernzeile nur bei genug Höhe) ----------
+test('B-191 1280x800: Albtraum-Kacheln 196 x 196 mit Lücke 16 in 2 Reihen, Tafel 400 x 408, Lernzeile im Fenster; 1366x768 ohne Lernzeile, kein Scrollen', async () => {
   const { ctx, page, errors } = await open({ width: 1280, height: 800 });
-  const cards = await page.$$eval('.map-card', (bs) => bs.map((b) => b.getBoundingClientRect().toJSON()));
-  assert.equal(cards.length, MAP_ORDER.length);
-  for (const r of cards) assert.ok(Math.abs(r.width - 224) <= 1 && Math.abs(r.height - 420) <= 1, `Karte ${r.width} x ${r.height}`);
-  assert.ok(Math.abs(cards[2].x - (cards[1].x + 224) - 20) <= 1, 'Lücke 20');
+  const cards = await page.$$eval('.map-card:not(.current)', (bs) => bs.map((b) => b.getBoundingClientRect().toJSON()));
+  assert.equal(cards.length, MAP_ORDER.length - 1);
+  for (const r of cards) assert.ok(Math.abs(r.width - 196) <= 1 && Math.abs(r.height - 196) <= 1, `Kachel ${r.width} x ${r.height}`);
+  const slots = await page.$$eval('.map-slot', (bs) => bs.map((b) => b.getBoundingClientRect().toJSON()));
+  assert.ok(Math.abs(slots[1].x - (slots[0].x + 196) - 16) <= 1, 'Lücke 16');
+  assert.equal(new Set(slots.map((r) => Math.round(r.y))).size, 2, '2 Reihen');
+  const det = await box(page, '.map-detail');
+  assert.deepEqual([Math.round(det.width), Math.round(det.height)], [400, 408]);
   assert.equal(await page.isVisible('.nm-learn'), true, 'Lernzeile sichtbar');
   assert.ok((await box(page, '.nm-learn')).y + (await box(page, '.nm-learn')).height <= 800, 'Lernzeile im Fenster');
   assert.ok(await page.evaluate(() => document.scrollingElement.scrollHeight <= innerHeight && document.getElementById('start-screen').scrollHeight <= innerHeight));
@@ -217,6 +230,7 @@ test('B-191 1280x800: Albtraum-Karten 224 x 420 mit Lücke 20, Lernzeile im Fens
 
 // ---------- B-192: Sieg und Niederlage im Albtraum ----------
 const endIn = async (page, mapId, patch) => {
+  await choose(page, mapId); // B-211: erst wählen, dann zeigt die Tafel den Knopf dieser Karte
   await page.click(`.map-nightmare[data-map="${mapId}"]`);
   await page.waitForSelector('#start-screen', { state: 'hidden' });
   await page.evaluate(([w, p]) => { const s = window.__game(); s.wave = w; Object.assign(s, p.state); if (p.lost) s.track = { towerTypes: [], sells: 0, ...s.track, livesLost: 1 }; s.status = p.status; }, [MAX_WAVES, patch]);
