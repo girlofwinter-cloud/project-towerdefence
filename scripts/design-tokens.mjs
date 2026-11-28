@@ -15,7 +15,7 @@ const resolve = (v, depth = 0) => {
   return m && depth < 16 ? resolve(raw(byName[m[1]]), depth + 1) : v;
 };
 const cell = (s) => String(s ?? '').replace(/\|/g, '\\|');
-const FAMILIES = [['spacing', 'Abstände'], ['radius', 'Rundungen'], ['shadow', 'Schatten'], ['stroke', 'Konturen'], ['size', 'Größen']];
+const FAMILIES = [['spacing', 'Abstände'], ['radius', 'Rundungen'], ['shadow', 'Schatten'], ['stroke', 'Konturen'], ['size', 'Größen'], ['motion', 'Bewegung']];
 
 const md = [
   '# Tokens: Gemalt und warm',

@@ -1171,8 +1171,9 @@ export const ICON = {
 // C2: Holzleiste (HUD) blasst aus, wenn die Maus bis zu dimPad CSS-px um sie herum steht
 export const HUD_BAR = { dimPad: 8 };
 
-// Startbildschirm: Vorschaubild je Kartenkarte (Puffer in px; CSS zeigt es halb so groß, scharf auf HiDPI)
-export const SCREENS = { thumb: { width: 344, height: 240 } };
+// Startbildschirm: Vorschaubild je Kartenkarte (Puffer in px; CSS zeigt es halb so groß, scharf auf HiDPI).
+// B-245 Kartenreihe: pageSize Karten je Seite, swipeMin waagerechter Wischweg in px, ab dem das Wischen blättert.
+export const SCREENS = { thumb: { width: 344, height: 240 }, pageSize: 5, swipeMin: 40 };
 
 // Shop-Karten im Flat-Pop-Stil (B-070): flache Flächen statt Verlauf. main.js setzt die Werte als
 // CSS-Variablen (--card-*) auf #shop, style.css nutzt nur diese Variablen. Schrift auf Karte und
