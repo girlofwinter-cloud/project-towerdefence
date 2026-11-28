@@ -607,3 +607,17 @@ Der Mensch hat entschieden, das Zielbild `docs/design/stil1-ziel.png` komplett z
 - Idee: Bei 844x390 liegt das Schild "Gold: ohne Pfeilturm" über Reihe 1 (Spalten 5-9), genau auf dem Eingangsweg. Schild höher setzen oder nach Wellenstart ausblenden. Nett dazu: Rand-Tannen ragen in Reihe 13 über den unteren Nebenweg.
 - Akzeptanzkriterien:
   - Bei 844x390 schneidet das Schild keine Wegkachel oder blendet nach Wellenstart aus (Screenshot).
+
+### B-219: Totengräber: Grabhügel bei Wellenstart nicht zuschütten, solange gegraben wird
+- Status: vorschlag
+- Aufwand: S
+- Idee: Reviewer-Befund zu B-213. `startWave` setzt alle Grabhügel auf zu, auch wenn ein Totengräber aus der Vorwelle dort noch gräbt (Frühstart, Auto-Welle). Ein zweiter Gräber kann denselben Hügel belegen: 2x3 Skelette, `by` zeigt auf den falschen.
+- Akzeptanzkriterien:
+  - Hügel im Zustand `digging` bleiben beim Wellenstart unverändert; Test dazu in `tests/game-digger.test.js`.
+
+### B-220: Nachtfriedhof nach Spielgefühl nachstellen (ohne Luftgegner leicht)
+- Status: vorschlag
+- Aufwand: S
+- Idee: Nach B-217 schafft "nur Kanone + Frost" Welle 20 mit 9 Leben, weil Fledermäuse rotiert sind. Mensch entschied: erst spielen, dann nachstellen. Optionen: Totengräber stärker (hp 240, Werte-Test anpassen), wenige Fledermäuse zurück, oder Trupps (GRAVEYARD) dichter. Dazu: Simulation "ohne Türme an den Nebenwegen" fehlt.
+- Akzeptanzkriterien:
+  - Kanone + Frost verliert auf graveyard klar Leben; perfektes Spiel weiter W20 ohne Lebensverlust.

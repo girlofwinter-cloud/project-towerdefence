@@ -209,3 +209,5 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 - 2026-11-28 B-215 Gegner-Rotation Nachtfriedhof (developer, reviewer ohne Tester): MAPS.graveyard.excludeEnemies ['ember','bat'], newEnemyCount gibt 0 für ausgeschlossene Typen, Nekro-Fledermäuse auf graveyard unterdrückt (vom Menschen bestätigt). Unit und Balancing grün.
 
 - 2026-11-28 B-213 Totengräber (developer, reviewer ohne Tester): ENEMY_TYPES.digger gräbt 2 s an Grabhügeln (MAPS.graveyard.graveMounds) 3 Skelette aus, früh getötet = keine. Ab Welle 7 nur graveyard (Anzahl vorläufig, B-217). Optik render-digger.js, 7 Tokens. Optik-Zähltest Sprites 25->27. Offen: fallender Hut, Schaufel über Eis.
+
+- 2026-11-28 B-214 Klagegeist + B-217 Balancing Nachtfriedhof (developer, reviewer ohne Tester): wail lähmt alle 6 s Türme im Radius 1,5 für 1,5 s (wailStep), nur graveyard ab Welle 9. Merge mit B-213 (Sprite-Zähltest 29). B-171 (Kanone+Frost) kippte ohne Fledermäuse; Fix wail.perWave 0.2 -> 0.4, knapp (K+F W20 9 Leben). Mensch: so mergen, später nach Spielgefühl (B-220). Testausnahme B-190 wail ohne Augen vom Menschen bestätigt.
