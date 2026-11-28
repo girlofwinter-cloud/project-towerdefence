@@ -713,7 +713,7 @@ export const ENDLESS = {
   // B-222: geraffte Kurve: Endlos-Welle n hat Stufe 2n bis rampWaves, danach n + rampWaves
   rampWaves: 10,
   // B-222: Startgold im Endlos-Modus (statt START_GOLD; angewendet in B-218)
-  startGold: 200,
+  startGold: 600,
 };
 
 // B-222: Stufe (Wellennummer der bisherigen Kurve) der Endlos-Welle n; n < 1 zählt als 1.
