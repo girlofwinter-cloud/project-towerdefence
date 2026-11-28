@@ -357,6 +357,7 @@
   --space-plaque-x: 18px;
   --space-wave-x: 22px;
   --space-section: 24px;
+  --space-tile: 16px;
   --band-min: 58px;
   --side-min: 100px;
   --radius-kbd: 4px;
@@ -414,7 +415,9 @@
   --size-ring-close: 44px;
   --ring-radius: 68px;
   --size-map-card: 196px;
-  --size-map-thumb: 172px;
+  --size-map-thumb: 184px;
+  --size-map-tile: 196px;
+  --size-map-detail: 400px;
   --size-end-card: 520px;
   --size-tile: 40px;
   --size-tile-design: 57px;

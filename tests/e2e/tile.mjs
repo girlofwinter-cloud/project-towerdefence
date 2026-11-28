@@ -8,10 +8,12 @@ export function tileCenter(box, col, row) {
 }
 
 // C5: Startbildschirm erscheint bei jedem Laden (außer ?test). Wählt die Karte mapId (ohne: die vorgewählte)
-// und wartet, bis das Spiel sichtbar ist.
+// und wartet, bis das Spiel sichtbar ist. B-211: ein Klick auf eine nicht gewählte Kachel wählt nur, daher vorher wählen.
 export async function enterGame(page, mapId) {
   await page.waitForSelector('#start-screen:not([hidden]) .map-card');
-  await page.locator(mapId ? `.map-card[data-map="${mapId}"]` : '.map-card.current').click();
+  const card = page.locator(mapId ? `.map-card[data-map="${mapId}"]` : '.map-card.current');
+  if (!(await card.evaluate((b) => b.classList.contains('current')))) await card.click();
+  await card.click();
   await page.waitForSelector('#start-screen', { state: 'hidden' });
 }
 
