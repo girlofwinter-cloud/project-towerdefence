@@ -697,10 +697,35 @@ export function waveBonus(wave) {
   return 10 + wave;
 }
 
+// B-217: Endlos-Wellen über MAX_WAVES (für den Endlos-Modus B-218; vorläufige Werte, Feinabstimmung in B-221).
+// Wellen 1 bis MAX_WAVES bleiben unverändert. Die Wand entsteht durch die Masse an Bossen und Eliten, nicht durch
+// mehr normale Gegner (Leistung) und nicht durch steil wachsende Leben.
+// hpGrowth: Leben aller Gegner mal hpGrowth je Welle über MAX_WAVES (statt HP_GROWTH.late).
+// normal: normale Gruppen wie in Welle MAX_WAVES, dazu je `every` Wellen ein Troll mehr, höchstens `max` mehr (Deckel).
+// boss: Bosse je Welle = floor(base + (Welle - MAX_WAVES) * perWave); bis fromWave - 1 nur in jeder 5. Welle,
+// ab everyFrom in jeder Welle. Oger-König und Nekromantin abwechselnd, gap = Sekunden zwischen zwei Bossen.
+// elite: Elite-Gegner wie in Welle MAX_WAVES, dazu je `every` Wellen einer mehr, höchstens max (plus eliteBonus des Modus).
+export const ENDLESS = {
+  hpGrowth: 1.04,
+  normal: { every: 10, max: 3 },
+  boss: { base: 2, perWave: 0.13, everyFrom: 30, gap: 4 },
+  elite: { every: 5, max: 12 },
+};
+
+// B-217: Anzahl der Bosse in Endlos-Welle `wave` (0 bis MAX_WAVES und in Wellen ohne Bosse).
+export function endlessBossCount(wave) {
+  if (wave <= MAX_WAVES) return 0;
+  const b = ENDLESS.boss;
+  if (wave < b.everyFrom && wave % 5 !== 0) return 0;
+  return Math.floor(b.base + (wave - MAX_WAVES) * b.perWave);
+}
+
 // HP-Multiplikator pro Welle: Gegner werden mit jeder Welle zäher.
 // Welle 1-5 moderat (+15 %), Welle 5-10 steil (+26 %), danach +11 % (B-125: vorher +7 %, Spätphase war zu leicht).
 // B-182: lateGrowth ersetzt HP_GROWTH.late (Albtraum-Modus: NIGHTMARE.hpGrowthLate).
 export function hpScale(wave, lateGrowth = HP_GROWTH.late) {
+  // B-217: Endlos-Wellen wachsen flacher ab dem Stand der letzten Welle
+  if (wave > MAX_WAVES) return hpScale(MAX_WAVES, lateGrowth) * Math.pow(ENDLESS.hpGrowth, wave - MAX_WAVES);
   const early = Math.min(wave, 5) - 1;
   const mid = Math.max(Math.min(wave, 10) - 5, 0);
   const late = Math.max(wave - 10, 0);
@@ -812,6 +837,10 @@ export function eliteCount(wave, mods = {}) {
   const bonus = mods.eliteBonus ?? 0;
   const from = ELITE.from - (mods.eliteEarlier ?? 0);
   if (wave < from) return 0;
+  // B-217: Endlos-Wellen: mehr Eliten ab dem Stand der letzten Welle
+  if (wave > MAX_WAVES) {
+    return Math.min(ENDLESS.elite.max + bonus, eliteCount(MAX_WAVES, mods) + Math.floor((wave - MAX_WAVES) / ENDLESS.elite.every));
+  }
   return Math.min(ELITE.max + bonus, ELITE.count + bonus + Math.floor((wave - from) / ELITE.every));
 }
 
@@ -825,7 +854,12 @@ function markElites(list, wave, mods) {
 
 // Erzeugt die Spawn-Liste einer Welle: [{ type, at, elite? }] (at = Sekunden nach Wellenstart).
 // mapId (B-171) nur für die kartenabhängige Anzahl der neuen Gegner. mods (B-182): Elite-Felder des Albtraum-Modus.
+// B-217: Wellen über MAX_WAVES: normale Gruppen wie in Welle MAX_WAVES (gedeckelt), dazu Bosse nach endlessBossCount.
 export function waveFor(wave, mapId, mods = {}) {
+  const endless = wave > MAX_WAVES;
+  const endlessWave = wave;
+  if (endless) wave = MAX_WAVES; // normale Gruppen auf dem Stand der letzten Welle
+  const endlessTanks = endless ? Math.min(ENDLESS.normal.max, Math.floor((endlessWave - MAX_WAVES) / ENDLESS.normal.every)) : 0;
   const list = [];
   let t = 0;
   const extras = WAVE_EXTRAS[wave] || {};
@@ -849,7 +883,7 @@ export function waveFor(wave, mapId, mods = {}) {
   extra('bat');
   extra('ember');
   const tankStart = t;
-  if (wave >= 5) add('tank', Math.floor(wave / 2) + 1 + lateTanks + (extras.tank || 0), 1.0);
+  if (wave >= 5) add('tank', Math.floor(wave / 2) + 1 + lateTanks + (extras.tank || 0) + endlessTanks, 1.0);
   // B-171: Panzerkäfer laufen zwischen den Trollen mit (verlängern die Welle nicht)
   const beetles = newEnemyCount('beetle', wave, mapId);
   for (let i = 0; i < beetles; i++) list.push({ type: 'beetle', at: tankStart + NEW_ENEMY_WAVES.beetle.offset + i * NEW_ENEMY_WAVES.beetle.gap });
@@ -867,6 +901,13 @@ export function waveFor(wave, mapId, mods = {}) {
   extra('wisp');
   // B-127: Bosse in jeder 5. Welle; in Welle NECRO_WAVE kommt die Nekromantin statt des Oger-Königs
   // Letzte Welle: die Nekromantinnen ersetzen ebenso viele Oger-Könige
+  if (endless) {
+    // B-217: Oger-König und Nekromantin abwechselnd, zeitlich verteilt
+    const bosses = endlessBossCount(endlessWave);
+    for (let i = 0; i < bosses; i++) list.push({ type: (endlessWave + i) % 2 ? 'necro' : 'boss', at: t + i * ENDLESS.boss.gap });
+    markElites(list, endlessWave, mods);
+    return list;
+  }
   const finalNecros = wave === MAX_WAVES ? FINAL_WAVE_NECROS : 0;
   if (wave % 5 === 0) add(wave === NECRO_WAVE ? 'necro' : 'boss', Math.floor(wave / 10) + 1 - finalNecros, 3);
   add('necro', finalNecros, 3);
