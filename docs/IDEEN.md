@@ -312,12 +312,7 @@ Neue Vorschläge unten anhängen (`cat >> docs/IDEEN.md`); Überblick: `grep "^#
   - Test: Gleiche Seeds ergeben gleiche Angebote; gewählter Bonus wirkt genau einmal.
 
 ### B-041: Endlos-Modus nach Welle 20
-- Status: vorschlag
-- Aufwand: M
-- Idee: Nach dem Sieg kann man weiterspielen; Wellen skalieren weiter, Rekord ist die erreichte Welle. Löst nebenbei das Gold-Überschuss-Problem aus B-020 (Belohnungen gedeckelt oder sinkend).
-- Akzeptanzkriterien:
-  - `waveFor` und `hpScale` sind über Welle 20 hinaus definiert, Wellen 1 bis 20 bleiben unverändert.
-  - Test: Welle 21+ erzeugt gültige Spawn-Listen; Status 'won' erst im normalen Modus.
+- Status: ersetzt durch B-230 bis B-239 (Endlos-Modus, Konzept vom 28.11.2026)
 
 ### B-042: Map-Auswahl: Feinschliff
 - Status: vorschlag
@@ -607,6 +602,9 @@ Der Mensch hat entschieden, das Zielbild `docs/design/stil1-ziel.png` komplett z
 - Idee: Bei 844x390 liegt das Schild "Gold: ohne Pfeilturm" über Reihe 1 (Spalten 5-9), genau auf dem Eingangsweg. Schild höher setzen oder nach Wellenstart ausblenden. Nett dazu: Rand-Tannen ragen in Reihe 13 über den unteren Nebenweg.
 - Akzeptanzkriterien:
   - Bei 844x390 schneidet das Schild keine Wegkachel oder blendet nach Wellenstart aus (Screenshot).
+
+## Endlos-Modus (Konzept 28.11.2026, ersetzt B-041)
+Freigegeben am 28.11.2026: B-230 bis B-239 stehen in `docs/BACKLOG.md`. B-040 (Bonus-Wahl) für den Endlos-Modus durch B-236 ersetzt.
 
 ### B-219: Totengräber: Grabhügel bei Wellenstart nicht zuschütten, solange gegraben wird
 - Status: vorschlag

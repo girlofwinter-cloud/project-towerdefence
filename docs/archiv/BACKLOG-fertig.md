@@ -320,6 +320,49 @@ Ersetzt die Skizzen-Optik (Filter) durch das ausgearbeitete Design. Nur Optik, M
   - Werte in `ENEMY_TYPES`; Test in `tests/game`: vor dem Graben getötet = 0 Skelette, sonst 3.
   - Grabhaltung sichtbar; perfektes Spiel auf der Karte bleibt möglich.
 
+### B-230: Endlos-Modus: Stufen über 20
+- Status: fertig (agent/endlos-modus, PR 1 Endlos-Modus)
+- Aufwand: M
+- Idee: `waveFor`/`hpScale` für Stufe 21+ über `ENDLESS` in `src/config.js`: normale Gegner gedeckelt, Leben +4 % je Stufe, Bosse wachsen (`endlessBossCount`), mehr Eliten. Stufen 1 bis 20 unverändert.
+- Akzeptanzkriterien:
+  - Test `tests/endless.test.js`: Stufen 1 bis 20 unverändert, 21 bis 150 gültig, Bosse monoton.
+
+### B-231: Endlos-Modus: geraffte Wellenkurve
+- Status: fertig (agent/endlos-modus, PR 1 Endlos-Modus)
+- Aufwand: S
+- Idee: `endlessStage(n)` (Stufe 2n für n <= ENDLESS.rampWaves = 10, danach n + 10) und `endlessWaveFor(n, mapId, mods)` = `waveFor(endlessStage(n), ...)`. Die Gegner-Leben nutzen ebenfalls die Stufe. Startgold im Endlos-Modus ENDLESS.startGold: viel Gold von Anfang an (Richtwert 600, Wunsch des Menschen 28.11.: "das Gold bestmöglich einsetzen"); das laufende Kopfgeld wächst nur mäßig, damit Gold knapp und wertvoll bleibt. Feinwert in B-239.
+- Akzeptanzkriterien:
+  - Test: Stufe(1)=2, Stufe(10)=20, Stufe(11)=21, streng steigend; endlessWaveFor(5) gleicht waveFor(10).
+
+### B-232: Endlos-Modus: Wellen-Themen mit Vorschau
+- Status: fertig (agent/endlos-modus, PR 1 Endlos-Modus)
+- Aufwand: M
+- Idee: Jede Endlos-Welle bekommt ein Thema aus `ENDLESS.themes` (z. B. "Gemischt", "Fledermausschwarm", "Panzerkolonne", "Glut-Sturm", "Geisterwelle", "Bossparade"), das die Spawn-Liste verändert (Anteile verschieben, Gesamtstärke ungefähr gleich; "Bossparade" erst ab einer Mindeststufe). Auswahl über einen Seed-Zufall je Lauf (`run.seed`), kein Thema zweimal hintereinander. Vorschau: Thema und Zusammenfassung der nächsten Welle sind vor dem Start abrufbar.
+- Akzeptanzkriterien:
+  - Test: gleicher Seed -> gleiche Themenfolge; nie zweimal dasselbe Thema hintereinander; jede Themenwelle gültig; Vorschau entspricht der später gespawnten Welle.
+
+### B-233: Endlos-Modus: Modus in createGame, Rekord
+- Status: fertig (agent/endlos-modus, PR 1 Endlos-Modus)
+- Aufwand: M
+- Idee: `createGame({ mode: 'endless', seed })`: kein Status `won`, keine MAX_WAVES-Grenze, Verlust beendet den Lauf. Kopfgeld und Wellenbonus wachsen mit der Stufe (Kurve in ENDLESS). Nach jedem Boss-Sieg ein Leben zurück (bis zum Startwert). Rekord getrennt in `progress.endless[mapId] = { bestWave, retried? }` (wie `progress.nightmare`), Freischaltung über einen Sieg der Karte im Normalmodus.
+- Akzeptanzkriterien:
+  - Test: nach Welle 20 läuft das Spiel weiter; Boss-Sieg gibt ein Leben (gedeckelt); bestWave nur bei Verbesserung; kaputte Daten bereinigt (`sanitizeProgress`); ohne Normal-Sieg nicht freigeschaltet.
+
+### B-234: Endlos-Modus: Lauf speichern und fortsetzen
+- Status: fertig (agent/endlos-modus, PR 1 Endlos-Modus)
+- Aufwand: M
+- Idee: Nach jeder geschafften Welle automatisch speichern (nur zwischen Wellen: Türme mit Stufe/Zielmodus, Gold, Leben, Welle, Seed, Abklingzeiten, später Boni), Schlüssel `td-endless-v1` je Karte. Neuladen mitten in der Welle setzt auf den Stand vor der Welle zurück und markiert den Lauf als "mit Wiederholung". Lauf verloren -> Spielstand gelöscht, Rekord bleibt.
+- Akzeptanzkriterien:
+  - Test: speichern + laden + N Wellen simulieren ergibt dasselbe Ergebnis wie ohne Unterbrechung.
+  - Test: kaputter oder fremder Spielstand wird verworfen, ohne Absturz.
+
+### B-235: Endlos-Modus: Kartenwahl, HUD, Vorschau, Endbildschirm
+- Status: fertig (agent/endlos-modus, PR 1 Endlos-Modus)
+- Aufwand: M
+- Idee: Modus-Auswahl in der Kartenwahl (gesperrt mit Hinweis bis zum Sieg), Knopf "Fortsetzen (Welle 27)". HUD: "Welle 27" ohne "/20", Rekord, Thema der nächsten Welle als Vorschau, kurzer Moment "Neuer Rekord!". Endbildschirm: erreichte Welle, Rekord, besiegte Gegner und Bosse. Optik nach Design-System, Desktop und Handy.
+- Akzeptanzkriterien:
+  - render/input/screens-Tests und e2e: Fortsetzen-Knopf nur mit Spielstand, HUD ohne Wellenzahl-Obergrenze, Vorschau sichtbar.
+
 ### B-214: Gegner Klagegeist (Nachtfriedhof)
 - Status: erledigt
 - Aufwand: M

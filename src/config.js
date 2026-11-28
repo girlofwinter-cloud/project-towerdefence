@@ -521,6 +521,8 @@ export const DEFAULT_MAP_ID = 'meadow';
 
 // B-093: Fortschritt im localStorage (Schlüssel mit Version, damit spätere Formate sauber neu beginnen).
 export const PROGRESS_KEY = 'td-progress-v1';
+// B-234: laufender Endlos-Lauf je Karte ({ [mapId]: snapshot }), siehe src/endless-save.js
+export const ENDLESS_SAVE_KEY = 'td-endless-v1';
 // Sterne bei Sieg: Stern i gibt es, wenn der Anteil übriger Leben (an START_LIVES) mindestens STAR_LIVES_SHARE[i] ist.
 // 1 Stern: gewonnen; 2 Sterne: mindestens die Hälfte übrig; 3 Sterne: keine Leben verloren. Niederlage: 0 Sterne.
 export const STAR_LIVES_SHARE = [0, 0.5, 1];
@@ -769,10 +771,161 @@ export function waveBonus(wave) {
   return 10 + wave;
 }
 
+// B-230: Endlos-Wellen über MAX_WAVES (für den Endlos-Modus B-233; vorläufige Werte, Feinabstimmung in B-239).
+// Wellen 1 bis MAX_WAVES bleiben unverändert. Die Wand entsteht durch die Masse an Bossen und Eliten, nicht durch
+// mehr normale Gegner (Leistung) und nicht durch steil wachsende Leben.
+// hpGrowth: Leben aller Gegner mal hpGrowth je Welle über MAX_WAVES (statt HP_GROWTH.late).
+// normal: normale Gruppen wie in Welle MAX_WAVES, dazu je `every` Wellen ein Troll mehr, höchstens `max` mehr (Deckel).
+// boss: Bosse je Welle = floor(base + (Welle - MAX_WAVES) * perWave); bis fromWave - 1 nur in jeder 5. Welle,
+// ab everyFrom in jeder Welle. Oger-König und Nekromantin abwechselnd, gap = Sekunden zwischen zwei Bossen.
+// elite: Elite-Gegner wie in Welle MAX_WAVES, dazu je `every` Wellen einer mehr, höchstens max (plus eliteBonus des Modus).
+export const ENDLESS = {
+  hpGrowth: 1.04,
+  normal: { every: 10, max: 3 },
+  boss: { base: 2, perWave: 0.13, everyFrom: 30, gap: 4 },
+  elite: { every: 5, max: 12 },
+  // B-231: geraffte Kurve: Endlos-Welle n hat Stufe 2n bis rampWaves, danach n + rampWaves
+  rampWaves: 10,
+  // B-231: Startgold im Endlos-Modus (statt START_GOLD; angewendet in B-233)
+  startGold: 600,
+  // B-233: Kopfgeld im Endlos-Modus mal growth^(Stufe - from) (gerundet, mindestens 1); mäßig, damit Startgold zählt
+  reward: { growth: 1.03, from: 1 },
+  // B-232: Wellen-Themen. factors: Anzahl je Gegnertyp mal Faktor (gerundet, fehlend = 1); atLeast: Mindestanzahl je
+  // Typ (Kennzeichen des Themas, auch wenn die Stufe den Typ noch nicht hat); extraBosses: zusätzliche
+  // Bosse (Oger-König und Nekromantin abwechselnd); minStage: erst ab dieser Stufe (endlessStage) wählbar.
+  // Danach wird die Gesamt-HP (ENEMY_TYPES[type].hp) in das Band hpBand um die HP der unveränderten Welle gebracht:
+  // darunter mit Gegnern aus fill auffüllen, darüber normale Gegner aus trim streichen (jeweils reihum).
+  themeHpBand: [0.9, 1.15],
+  // Mindestabstand der normalen Gegner in Sekunden, wenn ein Thema die Spawn-Zeiten neu verteilt
+  themeMinGap: 0.25,
+  themes: {
+    mixed: { name: 'Gemischt', factors: {} },
+    swarm: { name: 'Fledermausschwarm', factors: { bat: 3, grunt: 0.4 }, atLeast: { bat: 8 }, fill: ['bat'], trim: ['grunt', 'runner'] },
+    armored: { name: 'Panzerkolonne', factors: { tank: 1.5, beetle: 2, shielded: 2, grunt: 0.4, runner: 0.4 }, atLeast: { shielded: 3 },
+      fill: ['shielded', 'beetle'], trim: ['grunt', 'runner', 'tank'] },
+    ember: { name: 'Glut-Sturm', factors: { ember: 3, runner: 1.5, grunt: 0.4 }, atLeast: { ember: 6 }, fill: ['ember', 'runner'], trim: ['grunt', 'tank'] },
+    ghost: { name: 'Geisterwelle', factors: { wisp: 3, mage: 2, grunt: 0.4 }, atLeast: { wisp: 5 }, fill: ['wisp', 'mage'], trim: ['grunt', 'runner'] },
+    bossParade: { name: 'Bossparade', factors: { grunt: 0.4, runner: 0.4, tank: 0.5 }, extraBosses: 2, minStage: 20, fill: ['tank'],
+      trim: ['grunt', 'runner', 'tank', 'shielded'] },
+  },
+};
+
+// B-233: Faktor fürs Kopfgeld eines Gegners der Stufe stage im Endlos-Modus (Stufe <= from: 1)
+export function endlessRewardFactor(stage) {
+  return Math.pow(ENDLESS.reward.growth, Math.max(0, stage - ENDLESS.reward.from));
+}
+
+// B-231: Stufe (Wellennummer der bisherigen Kurve) der Endlos-Welle n; n < 1 zählt als 1.
+export function endlessStage(n) {
+  const w = Math.max(1, n);
+  return w <= ENDLESS.rampWaves ? 2 * w : w + ENDLESS.rampWaves;
+}
+
+// B-231: Gegnerliste der Endlos-Welle n = Welle der Stufe endlessStage(n).
+// B-232: mit seed (Zahl je Lauf) verändert das Thema endlessTheme(n, seed) die Liste; ohne seed wie bisher.
+export function endlessWaveFor(n, mapId, mods = {}, seed) {
+  const stage = endlessStage(n);
+  const base = waveFor(stage, mapId, mods);
+  if (seed === undefined) return base;
+  return applyTheme(base, endlessTheme(n, seed), stage, mods);
+}
+
+// B-232: kleiner deterministischer Zufall (mulberry32), liefert Zahlen in [0, 1)
+function mulberry32(seed) {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+// B-232: Thema der Endlos-Welle n bei Lauf-Seed seed. Welle 1 immer 'mixed', nie zweimal dasselbe hintereinander,
+// Themen mit minStage erst ab dieser Stufe. Die Folge wird ab Welle 1 aus einem Zufallsstrom berechnet.
+export function endlessTheme(n, seed) {
+  const rand = mulberry32(Number(seed) || 0);
+  const ids = Object.keys(ENDLESS.themes);
+  let theme = 'mixed';
+  for (let k = 2; k <= n; k++) {
+    const stage = endlessStage(k);
+    const options = ids.filter((id) => id !== theme && (ENDLESS.themes[id].minStage ?? 0) <= stage);
+    theme = options[Math.floor(rand() * options.length)];
+  }
+  return theme;
+}
+
+const listHp = (counts) => Object.entries(counts).reduce((s, [type, c]) => s + ENEMY_TYPES[type].hp * c, 0);
+
+// B-232: wendet ein Thema auf die Spawn-Liste an. Normale Gegner werden je Typ gruppiert (Reihenfolge des ersten
+// Auftretens, neue Typen dahinter) gleichmäßig über die bisherige Dauer verteilt, Bosse danach im Abstand
+// ENDLESS.boss.gap. Eliten werden nach dem Umbau mit markElites neu verteilt (gleiche Anzahl wie vorher).
+export function applyTheme(base, themeId, stage, mods) {
+  const theme = ENDLESS.themes[themeId];
+  if (themeId === 'mixed' || !theme) return base;
+  const normals = base.filter((e) => !isBoss(e));
+  const bosses = base.filter((e) => isBoss(e)).map((e) => e.type);
+  const order = [];
+  const counts = {};
+  for (const { type } of normals) {
+    if (!(type in counts)) order.push(type);
+    counts[type] = (counts[type] || 0) + 1;
+  }
+  const target = listHp(counts) + bosses.reduce((s, type) => s + ENEMY_TYPES[type].hp, 0);
+  for (const type of order) counts[type] = Math.round(counts[type] * (theme.factors[type] ?? 1));
+  for (const [type, min] of Object.entries(theme.atLeast || {})) {
+    if (!(type in counts)) order.push(type);
+    counts[type] = Math.max(counts[type] || 0, min);
+  }
+  for (let i = 0; i < (theme.extraBosses || 0); i++) bosses.push((stage + bosses.length) % 2 ? 'necro' : 'boss');
+  const bossHp = bosses.reduce((s, type) => s + ENEMY_TYPES[type].hp, 0);
+  const [low, high] = ENDLESS.themeHpBand;
+  const fill = theme.fill || [];
+  for (let i = 0; fill.length && listHp(counts) + bossHp < target * low; i++) {
+    const type = fill[i % fill.length];
+    if (!(type in counts)) order.push(type);
+    counts[type] = (counts[type] || 0) + 1;
+  }
+  const trim = theme.trim || [];
+  for (let i = 0, misses = 0; misses < trim.length && listHp(counts) + bossHp > target * high; i++) {
+    const type = trim[i % trim.length];
+    if (counts[type] > 0) { counts[type]--; misses = 0; } else misses++;
+  }
+  const total = order.reduce((s, type) => s + counts[type], 0);
+  // Dauer aus dem spätesten Zeitpunkt (die Liste muss nicht nach at sortiert sein)
+  const duration = Math.max(normals.reduce((m, e) => Math.max(m, e.at), 0), (total - 1) * ENDLESS.themeMinGap);
+  const step = total > 1 ? duration / (total - 1) : 0;
+  const list = [];
+  for (const type of order) for (let i = 0; i < counts[type]; i++) list.push({ type, at: list.length * step });
+  const t = list.length ? list[list.length - 1].at + 1 : 0;
+  bosses.forEach((type, i) => list.push({ type, at: t + i * ENDLESS.boss.gap }));
+  markElites(list, stage, mods);
+  return list;
+}
+
+// B-232: Vorschau der Endlos-Welle n: Thema, deutscher Name und Anzahl je Gegnertyp.
+export function endlessPreview(n, mapId, seed) {
+  const theme = seed === undefined ? 'mixed' : endlessTheme(n, seed);
+  const summary = {};
+  for (const { type } of endlessWaveFor(n, mapId, {}, seed)) summary[type] = (summary[type] || 0) + 1;
+  return { theme, name: ENDLESS.themes[theme].name, summary };
+}
+
+// B-230: Anzahl der Bosse in Endlos-Welle `wave` (0 bis MAX_WAVES und in Wellen ohne Bosse).
+export function endlessBossCount(wave) {
+  if (wave <= MAX_WAVES) return 0;
+  const b = ENDLESS.boss;
+  if (wave < b.everyFrom && wave % 5 !== 0) return 0;
+  return Math.floor(b.base + (wave - MAX_WAVES) * b.perWave);
+}
+
 // HP-Multiplikator pro Welle: Gegner werden mit jeder Welle zäher.
 // Welle 1-5 moderat (+15 %), Welle 5-10 steil (+26 %), danach +11 % (B-125: vorher +7 %, Spätphase war zu leicht).
 // B-182: lateGrowth ersetzt HP_GROWTH.late (Albtraum-Modus: NIGHTMARE.hpGrowthLate).
 export function hpScale(wave, lateGrowth = HP_GROWTH.late) {
+  // B-230: Endlos-Wellen wachsen flacher ab dem Stand der letzten Welle
+  if (wave > MAX_WAVES) return hpScale(MAX_WAVES, lateGrowth) * Math.pow(ENDLESS.hpGrowth, wave - MAX_WAVES);
   const early = Math.min(wave, 5) - 1;
   const mid = Math.max(Math.min(wave, 10) - 5, 0);
   const late = Math.max(wave - 10, 0);
@@ -890,6 +1043,10 @@ export function eliteCount(wave, mods = {}) {
   const bonus = mods.eliteBonus ?? 0;
   const from = ELITE.from - (mods.eliteEarlier ?? 0);
   if (wave < from) return 0;
+  // B-230: Endlos-Wellen: mehr Eliten ab dem Stand der letzten Welle
+  if (wave > MAX_WAVES) {
+    return Math.min(ENDLESS.elite.max + bonus, eliteCount(MAX_WAVES, mods) + Math.floor((wave - MAX_WAVES) / ENDLESS.elite.every));
+  }
   return Math.min(ELITE.max + bonus, ELITE.count + bonus + Math.floor((wave - from) / ELITE.every));
 }
 
@@ -903,7 +1060,12 @@ function markElites(list, wave, mods) {
 
 // Erzeugt die Spawn-Liste einer Welle: [{ type, at, elite? }] (at = Sekunden nach Wellenstart).
 // mapId (B-171) nur für die kartenabhängige Anzahl der neuen Gegner. mods (B-182): Elite-Felder des Albtraum-Modus.
+// B-230: Wellen über MAX_WAVES: normale Gruppen wie in Welle MAX_WAVES (gedeckelt), dazu Bosse nach endlessBossCount.
 export function waveFor(wave, mapId, mods = {}) {
+  const endless = wave > MAX_WAVES;
+  const endlessWave = wave;
+  if (endless) wave = MAX_WAVES; // normale Gruppen auf dem Stand der letzten Welle
+  const endlessTanks = endless ? Math.min(ENDLESS.normal.max, Math.floor((endlessWave - MAX_WAVES) / ENDLESS.normal.every)) : 0;
   const list = [];
   let t = 0;
   const extras = WAVE_EXTRAS[wave] || {};
@@ -927,7 +1089,7 @@ export function waveFor(wave, mapId, mods = {}) {
   extra('bat');
   extra('ember');
   const tankStart = t;
-  if (wave >= 5) add('tank', Math.floor(wave / 2) + 1 + lateTanks + (extras.tank || 0), 1.0);
+  if (wave >= 5) add('tank', Math.floor(wave / 2) + 1 + lateTanks + (extras.tank || 0) + endlessTanks, 1.0);
   // B-171: Panzerkäfer laufen zwischen den Trollen mit (verlängern die Welle nicht)
   const beetles = newEnemyCount('beetle', wave, mapId);
   for (let i = 0; i < beetles; i++) list.push({ type: 'beetle', at: tankStart + NEW_ENEMY_WAVES.beetle.offset + i * NEW_ENEMY_WAVES.beetle.gap });
@@ -947,6 +1109,13 @@ export function waveFor(wave, mapId, mods = {}) {
   extra('digger'); // B-213: Totengräber (nur Karten aus NEW_ENEMY_WAVES.digger.maps)
   // B-127: Bosse in jeder 5. Welle; in Welle NECRO_WAVE kommt die Nekromantin statt des Oger-Königs
   // Letzte Welle: die Nekromantinnen ersetzen ebenso viele Oger-Könige
+  if (endless) {
+    // B-230: Oger-König und Nekromantin abwechselnd, zeitlich verteilt
+    const bosses = endlessBossCount(endlessWave);
+    for (let i = 0; i < bosses; i++) list.push({ type: (endlessWave + i) % 2 ? 'necro' : 'boss', at: t + i * ENDLESS.boss.gap });
+    markElites(list, endlessWave, mods);
+    return list;
+  }
   const finalNecros = wave === MAX_WAVES ? FINAL_WAVE_NECROS : 0;
   // Albtraum: bossBuff.bossCount ersetzt die Anzahl in einzelnen Wellen
   const bosses = mods.bossBuff?.bossCount?.[wave] ?? Math.floor(wave / 10) + 1 - finalNecros;
