@@ -1,7 +1,7 @@
 // B-210: Friedhof-Spawns (Nebenwege mit Start mitten auf der Karte)
 import { test, describe, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { createGame, startWave, planLanes, canBuild, update } from '../src/game.js';
+import { createGame, startWave, planLanes, canBuild, update, spawnEnemy } from '../src/game.js';
 import { MAPS, DEFAULT_MAP_ID, GRAVEYARD, TILE, waveFor } from '../src/config.js';
 import { pointAt } from '../src/path.js';
 
@@ -171,4 +171,39 @@ test('B-211: Skelett vom mündenden Friedhof läuft bis zum Ausgang, nicht nur b
   }
   assert.ok(passed, 'Skelett läuft über die Mündung hinaus');
   assert.equal(s.lives, START_LIVES - 1, 'am Ausgang ein Leben verloren');
+});
+
+// B-215: Auf dem Nachtfriedhof keine Glutlinge und Fledermäuse (normal und Albtraum), andere Karten unverändert
+describe('Nachtfriedhof ohne Glutling und Fledermaus (B-215)', () => {
+  const mods = (mode) => {
+    const m = createGame({ mapId: 'graveyard', mode }).modifiers || {};
+    return m.eliteBonus || m.eliteEarlier ? { eliteBonus: m.eliteBonus, eliteEarlier: m.eliteEarlier } : {};
+  };
+  test('Wellen 1-20 enthalten weder ember noch bat', () => {
+    assert.deepEqual(MAPS.graveyard.excludeEnemies, ['ember', 'bat']);
+    for (const mode of ['normal', 'nightmare']) {
+      for (let w = 1; w <= 20; w++) {
+        const types = waveFor(w, 'graveyard', mods(mode)).map((e) => e.type);
+        assert.ok(!types.includes('ember') && !types.includes('bat'), `${mode} Welle ${w}`);
+      }
+    }
+  });
+  test('Karten ohne Schlüssel behalten ember und bat', () => {
+    for (const id of Object.keys(MAPS).filter((k) => !MAPS[k].excludeEnemies)) {
+      const types = new Set();
+      for (let w = 1; w <= 20; w++) for (const e of waveFor(w, id)) types.add(e.type);
+      if ((MAPS[id].newEnemyScale?.bat ?? 1) > 0) assert.ok(types.has('bat'), id);
+      if ((MAPS[id].newEnemyScale?.ember ?? 1) > 0) assert.ok(types.has('ember'), id);
+    }
+  });
+  test('Albtraum-Nekromantin beschwört auf dem Nachtfriedhof keine Fledermäuse', () => {
+    const s = createGame({ mapId: 'graveyard', mode: 'nightmare' });
+    s.waveActive = true;
+    const n = spawnEnemy(s, 'necro', 10);
+    n.dist = 5 * TILE; n.speed = 0;
+    n.summonAt = s.time;
+    update(s, 1e-3);
+    assert.ok(s.enemies.some((e) => e.summoned));
+    assert.equal(s.enemies.filter((e) => e.type === 'bat').length, 0);
+  });
 });
