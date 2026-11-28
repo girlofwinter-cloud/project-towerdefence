@@ -462,6 +462,7 @@ export const MAPS = {
       { tiles: [[0, 12], [1, 12], [2, 12], [0, 13], [1, 13], [2, 13]], waypoints: [[2, 13], [6, 13], [6, 11]] },
     ],
     obstacles: [[6, 7], [13, 11], [18, 4]],
+    excludeEnemies: ['ember', 'bat'], // B-215: keine Glutlinge und Fledermäuse (Plätze entfallen; auch keine Albtraum-Fledermäuse der Nekromantin)
     flagTiles: [[0, 2]], // Wellenfahne unter dem Eingang (wie Zwei Fronten oben; Vorlage nannte [0,0]) (Test: flagTilesOf)
     // B-212: Moor bei Nacht (Bauvorlage Karte-Nachtfriedhof, Tokens map-graveyard-*): Tannen und kahle Bäume ohne
     // Abdunkeln, kühles Mondlicht, Friedhöfe mit Grabsteinen und Gruft (painted.yard).
@@ -792,7 +793,7 @@ export const NEW_ENEMY_WAVES = {
 // MAPS.<id>.newEnemyScale[type] (Faktor, abgerundet, mindestens 1) dämpfen oder verstärken.
 export function newEnemyCount(type, wave, mapId) {
   const w = NEW_ENEMY_WAVES[type];
-  if (!w || wave < w.from) return 0;
+  if (!w || wave < w.from || MAPS[mapId]?.excludeEnemies?.includes(type)) return 0;
   const n = Math.min(w.max, w.count + Math.floor((wave - w.from) * w.perWave));
   const scale = MAPS[mapId]?.newEnemyScale?.[type] ?? 1;
   return scale === 1 ? n : scale <= 0 ? 0 : Math.max(1, Math.floor(n * scale));

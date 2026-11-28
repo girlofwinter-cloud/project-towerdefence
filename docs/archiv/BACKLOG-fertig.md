@@ -303,3 +303,11 @@ Ersetzt die Skizzen-Optik (Filter) durch das ausgearbeitete Design. Nur Optik, M
 - Idee: Albtraum-Optik laut Skizze (Fläche "Albtraum"): dunkler, glühende Gruft-Tore, rote Augen im Wald, Glutrisse, violetter Nebel; gleiche Wege. Nach B-212.
 - Akzeptanzkriterien:
   - Weg-Kontrast zum Boden mindestens 25 % Luminanz; Screenshots Desktop und Handy.
+
+### B-215: Gegner-Rotation Nachtfriedhof
+- Status: erledigt
+- Aufwand: S
+- Idee: Auf `graveyard` fallen Glutling (`ember`) und Fledermaus (`bat`) weg: Feuer passt nicht ins Moor, Flieger würden die Nebenwege entwerten. Skelett und Nekromantin bleiben.
+- Akzeptanzkriterien:
+  - `MAPS.graveyard` mit Liste ausgeschlossener Typen; Test: weder `ember` noch `bat` erscheinen.
+  - Balancing: Welle 20 ohne Lebensverlust machbar.
