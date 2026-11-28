@@ -229,3 +229,8 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 - developer: Friedhof- und Totengräber-Skelette 0,6 statt 0,9; Friedhof-Skelette steigen aus dem Boden (riseAt, vorhandene Animation)
 - Balancing: npm test 873, test:balance 26 grün; Sim Nachtfriedhof: Kanone+Frost normal 3 -> 1 Leben verloren, sonst Streuung
 - Merge erst nach Entscheidung des Menschen (Balancing)
+## 2026-11-28 · B-245 Kartenreihe mit Blättern · agent/kartenreihe-blaettern
+- designer: Variante C in Claude Design, vom Menschen freigegeben; Bauvorlage Startbildschirm-Kartenreihe.md
+- developer: Kartentisch durch Kartenreihe ersetzt (5 je Seite, Pfeile, Punkte, Wischen, ein Klick startet); Kartentisch-Tests gleichwertig ersetzt
+- reviewer: APPROVE ohne Muss-Punkte; designer-Screenshots passen; Feinschliff als B-248 in IDEEN
+- Tests: npm test 871, e2e 149 grün

@@ -387,3 +387,8 @@ Ersetzt die Skizzen-Optik (Filter) durch das ausgearbeitete Design. Nur Optik, M
   - Test: Friedhof- und Totengräber-Skelette haben speed 0,6 (mal enemySpeed-Modifikator), Nekromanten-Skelette 0,9; Zahlen in config.js.
   - Test: Friedhof-Skelette haben riseAt/riseIdx; Aufsteigen nur Optik, reduced motion ohne Animation.
   - Balancing gemessen (`npm run test:balance`), Ergebnis an den Menschen vor dem Merge.
+### B-245: Startbildschirm: Kartenreihe mit Blättern (ersetzt Kartentisch)
+- Status: fertig
+- Aufwand: M
+- Idee: Variante C aus Claude Design (vom Menschen freigegeben, https://claude.ai/artifact/UVZiBkQK3u7KWvzs9zRoc7#artboard-VarianteC). Eine Reihe mit 5 großen Karten je Seite, runde Blätter-Pfeile, Seitenpunkte, ein Klick startet. Detailtafel und Zwei-Klick-Wahl entfallen. Bauvorlage: `docs/design/elemente/Startbildschirm-Kartenreihe.md`.
+- Akzeptanzkriterien: siehe "Messbare Abnahme" in der Bauvorlage; Eingabe-/Layout-Tests des Kartentischs werden ersetzt (Liste im PR, Freigabe durch den Menschen).
