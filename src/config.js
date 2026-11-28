@@ -804,7 +804,7 @@ export const ENDLESS = {
   // B-231: Startgold im Endlos-Modus (statt START_GOLD; angewendet in B-233)
   startGold: 999, // B-239: 600 -> 999 (Entscheidung des Menschen)
   // B-233: Kopfgeld im Endlos-Modus mal growth^(Stufe - from), höchstens maxFactor (gerundet, mindestens 1); mäßig, damit Startgold zählt
-  // B-239: maxFactor deckelt den Faktor (vorher Welle 300: Boss rund 600.000 Gold), erreicht ab Stufe 62 (Endlos-Welle 52)
+  // B-239: maxFactor deckelt den Faktor (vorher Welle 300: Boss rund 600.000 Gold), erreicht ab Stufe 62 (Endlos-Welle 60)
   reward: { growth: 1.03, from: 1, maxFactor: 6 },
   // B-237: Meilensteine (geschaffte Endlos-Welle) für die Abzeichen Bronze, Silber, Gold (Reihenfolge wie BADGE_TIERS)
   milestones: [25, 50, 75],

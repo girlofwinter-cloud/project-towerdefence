@@ -526,3 +526,21 @@ test('B-237 Zähler, Meilenstein-Moment und Endzeilen mit Endlos-Abzeichen', () 
     ['Rekord: Welle 52', 'Neuer Rekord!', 'Neues Abzeichen: Bronze (Welle 25)', 'Neues Abzeichen: Silber (Welle 50)']);
   assert.deepEqual(endlessResultLines({ bestWave: 60, badge: 2 }, { bestWave: 60, badge: 2 }), ['Rekord: Welle 60']);
 });
+
+// Tester-Fund PR #164: Handy quer zeigt Kurztexte (data-short), damit die Wellenzahl nicht mit … abgeschnitten wird
+test('B-237 Endlos-Karte: Kurztexte für Handy quer mit Wellenzahl, langer Text bleibt', () => {
+  const p = emptyProgress();
+  const [A] = MAP_ORDER;
+  p.maps[A] = { bestWave: MAX_WAVES, stars: 3 };
+  p.endless = { [A]: { bestWave: 52, badge: 2 } };
+  const card = endlessCards(p, { [A]: 53 })[0];
+  assert.equal(card.goalShort, 'Ziel: Welle 75');
+  const t = endlessTile(card, 'endless', p);
+  assert.match(t, /data-short="Ab Welle 53" class="map-best">Weiter ab Welle 53</);
+  assert.match(t, /data-short="Ziel: Welle 75" class="map-goal">Nächstes Ziel: Welle 75</);
+  // ohne Lauf: Rekordzeile ohne Kurztext; alle Meilensteine: kurzer Abschluss
+  p.endless[A].badge = 3;
+  const done = endlessCards(p, {})[0];
+  assert.equal(done.goalShort, 'Alle Ziele geschafft');
+  assert.match(endlessTile(done, 'endless', p), /<span class="map-best">Rekord: Welle 52</);
+});

@@ -54,6 +54,7 @@ export function endlessCards(progress, runs = {}, { allOpen = false } = {}) {
     const { bestWave, retried = false, badge = 0 } = endlessProgress(progress, id);
     const next = nextEndlessMilestone(progress, id); // B-237: nächster Meilenstein (null = alle geschafft)
     const goal = next ? `Nächstes Ziel: Welle ${next}` : 'Alle Meilensteine geschafft';
+    const goalShort = next ? `Ziel: Welle ${next}` : 'Alle Ziele geschafft'; // Handy quer: Kurztext, Wellenzahl bleibt sichtbar
     const resumeWave = open && Number.isInteger(runs[id]) && runs[id] > 0 ? runs[id] : 0;
     const record = bestWave > 0 ? `Rekord: Welle ${bestWave}${retried ? ' (mit Wiederholung)' : ''}` : 'Noch nicht gespielt';
     const line = open ? record : ENDLESS_LOCKED;
@@ -61,7 +62,7 @@ export function endlessCards(progress, runs = {}, { allOpen = false } = {}) {
     const label = open
       ? `${name} endlos, ${record}${badgeText}, ${goal}${resumeWave > 0 ? `, gespeicherter Lauf bei Welle ${resumeWave}` : ''}`
       : `${name} endlos, gesperrt: ${ENDLESS_LOCKED}`;
-    return { id, name, open, bestWave, retried, resumeWave, line, label, badge, goal };
+    return { id, name, open, bestWave, retried, resumeWave, line, label, badge, goal, goalShort };
   });
 }
 // Rückfrage beim Verlassen eines laufenden Spiels über die Kartenauswahl; im Endlos-Modus ist der Lauf bis zum
@@ -310,10 +311,12 @@ function endlessMiniBadges(card) {
 function endlessTileHtml(card) {
   const line = !card.open ? ENDLESS_LOCKED_SHORT : card.resumeWave > 0 ? `Weiter ab Welle ${card.resumeWave}`
     : card.bestWave > 0 ? `Rekord: Welle ${card.bestWave}` : card.line;
+  // Handy quer: schmale Karte zeigt per CSS den Kurztext aus data-short (Wellenzahl nie abgeschnitten), Text bleibt für Lesehilfen
+  const short = card.open && card.resumeWave > 0 ? ` data-short="Ab Welle ${card.resumeWave}"` : '';
   return `<button type="button" class="map-card plq" data-map="${card.id}" aria-label="${card.label}"${card.open ? '' : ' aria-disabled="true"'}>`
     + `<span class="map-thumb-wrap"><canvas class="map-thumb" width="${SCREENS.thumb.width}" height="${SCREENS.thumb.height}"></canvas>${card.open ? '' : LOCK_SVG}</span>`
-    + `<span class="map-name">${card.name}</span>${card.open && card.badge > 0 ? endlessMiniBadges(card) : ''}<span class="map-best">${line}</span>`
-    + `${card.open ? `<span class="map-goal">${card.goal}</span>` : ''}</button>`;
+    + `<span class="map-name">${card.name}</span>${card.open && card.badge > 0 ? endlessMiniBadges(card) : ''}<span${short} class="map-best">${line}</span>`
+    + `${card.open ? `<span data-short="${card.goalShort}" class="map-goal">${card.goal}</span>` : ''}</button>`;
 }
 // B-245: Kreispfeil (24er Box) des Knopfs „neuer Endlos-Lauf“
 const RESTART_SVG = '<svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke-linecap="round" stroke-linejoin="round">'

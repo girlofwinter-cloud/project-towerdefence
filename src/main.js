@@ -9,7 +9,7 @@ import { renderView, drawTower, paintedStatus, paintedImage, setPaintedExtent, f
 import { abilityView, overheatNote, startButtonView, waveHudView, wavePreviewText, waveProgress, loadAutoWave, saveAutoWave, goldGoalView, goldMissedText } from './hud.js';
 import { bonusCardsView } from './hud.js'; // B-236
 import { drawIcon } from './render-icons.js';
-import { buildTapStep, aimStep, fieldPoint, canvasSize, moveFocusTile, rotatePauseStep, fullscreenGate } from './input.js';
+import { buildTapStep, aimStep, fieldPoint, canvasSize, moveFocusTile, rotatePauseStep, fullscreenGate, bonusKeyStep } from './input.js';
 import { createSoundTracker, collectSounds, loadSoundOn, saveSoundOn, loadVolumes, saveVolumes } from './sound-events.js';
 import { unlockAudio, setSoundOn, setVolumes, playSound, updateMusic } from './audio.js';
 import { loadProgress, saveProgress, recordResult, isUnlocked, isNightmareUnlocked, nightmareResultLines, nightmareProgress, mapProgress, starText, resultLines, startMap, mapAfterResult, starsFor, MAP_ORDER, endlessProgress, endlessUnlocked, recordEndlessBadge } from './progress.js';
@@ -848,9 +848,10 @@ function keepFocus() {
 window.addEventListener('keydown', (ev) => {
   if (cosMenu.handleKey(ev)) return; // B-185: Menü „Aussehen“ offen
   if (startScreen.handleKey(ev)) return; // C5: Startbildschirm offen (hat Vorrang vor dem Ton-Feld)
-  // B-236: offene Bonus-Wahl: Taste 1-3 wählt (statt Turmwahl)
-  const pick = state.status === 'playing' && state.bonusOffer ? state.bonusOffer[Number(ev.key) - 1] : undefined;
-  if (pick && /^[1-9]$/.test(String(ev.key))) { ev.preventDefault(); doChooseBonus(pick); return; }
+  // B-236: offene Bonus-Wahl: Taste 1-3 wählt (statt Turmwahl), andere Tasten außer Escape/Pause wirken nicht dahinter
+  const bonusKey = bonusKeyStep(state.status === 'playing' ? state.bonusOffer : null, ev.key);
+  if (bonusKey?.pick) { ev.preventDefault(); doChooseBonus(bonusKey.pick); return; }
+  if (bonusKey?.block) return;
   if (ev.key === 'Escape' && !soundPop.hidden) { setSoundPop(false); $('sound').focus(); return; } // B-188
   if (fieldKey(ev)) return;
   const key = String(ev.key ?? '').toLowerCase(); // manche Ereignisse (Autofill) haben kein key

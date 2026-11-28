@@ -326,3 +326,17 @@ test('fullscreenGate: Handy mit Vollbild muss zuerst tippen, sonst kein Pflicht-
   assert.equal(fullscreenGate({ ...base, fullscreenOn: true }), false, 'schon Vollbild');
   assert.equal(fullscreenGate({ ...base, installed: true }), false, 'als App installiert');
 });
+
+import { bonusKeyStep } from '../src/input.js';
+test('B-236 Bonus-Wahl: Ziffer mit Angebot wählt, andere Tasten wirken nicht hinter dem Dialog, Escape/Pause frei', () => {
+  const offer = ['interest', 'reach'];
+  assert.deepEqual(bonusKeyStep(offer, '1'), { pick: 'interest' });
+  assert.deepEqual(bonusKeyStep(offer, '2'), { pick: 'reach' });
+  // Taste 3 bei nur zwei Boni und Turm-Kürzel/Wellenstart werden geschluckt
+  for (const key of ['3', '9', 'q', 'W', ' ', 'u', undefined]) assert.deepEqual(bonusKeyStep(offer, key), { block: true }, String(key));
+  assert.equal(bonusKeyStep(offer, 'Escape'), null);
+  assert.equal(bonusKeyStep(offer, 'p'), null);
+  assert.equal(bonusKeyStep(offer, 'P'), null);
+  // ohne Angebot nichts abfangen
+  assert.equal(bonusKeyStep(null, '1'), null);
+});
