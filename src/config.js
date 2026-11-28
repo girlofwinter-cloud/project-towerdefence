@@ -462,6 +462,8 @@ export const MAPS = {
       { tiles: [[0, 12], [1, 12], [2, 12], [0, 13], [1, 13], [2, 13]], waypoints: [[2, 13], [6, 13], [6, 11]] },
     ],
     obstacles: [[6, 7], [13, 11], [18, 4]],
+    // B-213: Grabhügel des Totengräbers [Spalte, Zeile, Seite]: liegen auf Wegkacheln, Hügel zur Seite 'up'/'down'/'left'/'right'
+    graveMounds: [[6, 1, 'up'], [3, 7, 'left'], [13, 8, 'up']],
     flagTiles: [[0, 2]], // Wellenfahne unter dem Eingang (wie Zwei Fronten oben; Vorlage nannte [0,0]) (Test: flagTilesOf)
     // B-212: Moor bei Nacht (Bauvorlage Karte-Nachtfriedhof, Tokens map-graveyard-*): Tannen und kahle Bäume ohne
     // Abdunkeln, kühles Mondlicht, Friedhöfe mit Grabsteinen und Gruft (painted.yard).
@@ -719,6 +721,11 @@ export const ENEMY_TYPES = {
   bat: { name: 'Fledermaus', hp: 20, speed: 1.8, reward: 3, leak: 1, radius: 9, color: '#5d4a66', flying: true },
   // Panzerkäfer (B-169): shellHits = Schichten der Schale; jeder Treffer (nicht Lava) nimmt eine Schicht und macht 0 Schaden.
   beetle: { name: 'Panzerkäfer', hp: 120, speed: 1.0, reward: 10, leak: 2, radius: 12, color: '#2f7a3d', shellHits: 5 },
+  // Totengräber (B-213, Werte grob, Balancing in B-217): hält am nächsten zugeschütteten Grabhügel (MAPS.<id>.graveMounds)
+  //   auf seinem Weg digTime Sekunden (Spielzeit, Einfrieren hält an) und gräbt digCount Gegner vom Typ digType aus,
+  //   jeweils digSpacing Kacheln hinter dem Hügel. Stirbt er vorher, bleibt der Hügel zu.
+  digger: { name: 'Totengräber', hp: 160, speed: 0.9, reward: 10, leak: 2, radius: 13, color: '#4a3c34',
+    digTime: 2, digCount: 3, digType: 'skeleton', digSpacing: 0.3 },
 };
 
 // B-127: Boss-Merkmal statt Typname. Nimmt einen Gegner ({ type }) oder einen Typnamen.
@@ -786,13 +793,14 @@ export const NEW_ENEMY_WAVES = {
   ember: { from: 8, count: 2, perWave: 0.25, max: 5, gap: 0.6 },
   beetle: { from: 11, count: 3, perWave: 0.25, max: 5, gap: 1.0, offset: 0.5 }, // offset: Sekunden nach dem ersten Troll
   wisp: { from: 10, count: 1, perWave: 0.2, max: 3, gap: 1.5 },
+  digger: { from: 7, count: 1, perWave: 0.2, max: 3, gap: 2.0, maps: ['graveyard'] }, // B-213: nur auf maps
 };
 
 // B-171: Anzahl eines neuen Gegnertyps in Welle `wave` (0 vor seiner ersten Welle). Karten können die Anzahl über
 // MAPS.<id>.newEnemyScale[type] (Faktor, abgerundet, mindestens 1) dämpfen oder verstärken.
 export function newEnemyCount(type, wave, mapId) {
   const w = NEW_ENEMY_WAVES[type];
-  if (!w || wave < w.from) return 0;
+  if (!w || wave < w.from || (w.maps && !w.maps.includes(mapId))) return 0;
   const n = Math.min(w.max, w.count + Math.floor((wave - w.from) * w.perWave));
   const scale = MAPS[mapId]?.newEnemyScale?.[type] ?? 1;
   return scale === 1 ? n : scale <= 0 ? 0 : Math.max(1, Math.floor(n * scale));
@@ -926,6 +934,7 @@ export function waveFor(wave, mapId, mods = {}) {
     list.sort((a, b) => a.at - b.at);
   }
   extra('wisp');
+  extra('digger'); // B-213: Totengräber (nur Karten aus NEW_ENEMY_WAVES.digger.maps)
   // B-127: Bosse in jeder 5. Welle; in Welle NECRO_WAVE kommt die Nekromantin statt des Oger-Königs
   // Letzte Welle: die Nekromantinnen ersetzen ebenso viele Oger-Könige
   const finalNecros = wave === MAX_WAVES ? FINAL_WAVE_NECROS : 0;
@@ -1545,6 +1554,20 @@ export const ENEMY_STYLE = {
     text: 'Zweite Phase!', font: '26px "Lilita One", "Trebuchet MS", sans-serif', textLine: 6, textLife: 1.2, textGap: 10,
     summonRx: 16, summonRy: 6, summonRise: 8, summonAlpha: 0.55, summonSkullR: 4.5, // Beschwörung: Bodenfleck + Schädel steigt
   },
+  // B-213 Totengräber (Bauvorlage Gegner-Totengraeber), Entwurfs-px (mal TILE/57), Winkel in Grad, Zeiten in s.
+  // Graben: strokes Stiche à strokeTime; je Stich Schaufel 0 -> shovelDig (digShare), -> shovelThrow (throwShare), -> 0;
+  // Oberkörper neigt bis lean. Erdklumpen fliegt clodArc nach hinten (Bogenhöhe clodLift). Grab-Uhr um den Fußpunkt
+  // (clockRx/clockRy in Kacheln). Skelette steigen je riseTime, Versatz riseGap. Hügel: Box 40 x 22, Fuß (20, 22),
+  // moundOut Kacheln quer zum Weg nach außen. Farben: grave-soil, grave-soil-light, wood-fig-b, cream, ink, map-graveyard-path-earth.
+  digger: {
+    strokes: 4, strokeTime: 0.5, shovelDig: 30, shovelThrow: -15, lean: 6, digShare: 0.5, throwShare: 0.35,
+    walkSwing: 4, reducedAngle: 20, stuckAngle: 25, pivot: [45.5, 30], blade: [44, 49],
+    clodArc: 14, clodLift: 7, clodR: [2, 3], clodMinPx: 2, clodsPerRise: 3,
+    riseTime: 0.5, riseGap: 0.15,
+    clockRx: 0.45, clockRy: 0.15, clockLine: 2.5, clockInk: 4, clockMinPx: 2, clockAlpha: 0.85,
+    moundOut: 0.32, moundW: 40, moundH: 22, moundLine: 2.5, crossInk: 5, crossLine: 2.5, pitLine: 2, pitGlowAlpha: 0.35,
+    soil: '#5a4630', soilLight: '#8a7050', earth: '#b0a07e', wood: '#8a5326', pit: '#1a1412', cream: '#fff3d2', ink: '#2b1a10',
+  },
   // B-179 Elite-Abzeichen (Bauvorlage Gegner-Elite): Goldstern mit Zeichen, gestrichelter Fußring. Box 20 x 20 Entwurfs-px.
   elite: {
     gold: '#f2c14e', cream: '#fff3d2', ink: '#2b1a10', ring: 'rgba(242,193,78,0.9)', // elite-ring
@@ -1794,7 +1817,7 @@ export const SOUND = {
       'shot:lightning': { files: ['lightning-1', 'lightning-2', 'lightning-3'], gain: 0.18, pitchVar: 0.06 },
       // Tod: kurze Monster-Schreie (OpenGameArt, CC0); enemyRate = Tonhöhe je Gegnertyp (klein/schnell höher)
       death:            { files: ['death-1', 'death-2', 'death-3', 'death-4'], gain: 0.55, pitchVar: 0.08,
-                          enemyRate: { runner: 1.25, grunt: 1.1, healer: 1.05, mage: 1.0, shielded: 0.95, tank: 0.85, skeleton: 1.35, ember: 1.2, wisp: 1.3, bat: 1.4, beetle: 0.9 } },
+                          enemyRate: { runner: 1.25, grunt: 1.1, healer: 1.05, mage: 1.0, shielded: 0.95, tank: 0.85, skeleton: 1.35, ember: 1.2, wisp: 1.3, bat: 1.4, beetle: 0.9, digger: 0.9 } },
       // Boss-Tod: langer, tiefer Schrei, zusätzlich tiefer abgespielt (rate = Grund-Tonhöhe)
       boss:             { files: ['boss-1', 'boss-2'], gain: 0.9, pitchVar: 0.03, rate: 0.85 },
       lifeLost:         { files: ['life-lost-1', 'life-lost-2'], gain: 0.8, pitchVar: 0 },
