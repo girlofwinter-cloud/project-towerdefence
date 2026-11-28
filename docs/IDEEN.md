@@ -619,3 +619,39 @@ Freigegeben am 28.11.2026: B-230 bis B-239 stehen in `docs/BACKLOG.md`. B-040 (B
 - Idee: Nach B-217 schafft "nur Kanone + Frost" Welle 20 mit 9 Leben, weil Fledermäuse rotiert sind. Mensch entschied: erst spielen, dann nachstellen. Optionen: Totengräber stärker (hp 240, Werte-Test anpassen), wenige Fledermäuse zurück, oder Trupps (GRAVEYARD) dichter. Dazu: Simulation "ohne Türme an den Nebenwegen" fehlt.
 - Akzeptanzkriterien:
   - Kanone + Frost verliert auf graveyard klar Leben; perfektes Spiel weiter W20 ohne Lebensverlust.
+
+### B-240: Kartentisch: gewählte Kachel ohne Anheben
+- Status: vorschlag
+- Aufwand: S
+- Idee: Designer-Prüfung Kartentisch (2026-11-28). `.map-card.current { transform: translateY(-6px) }` bricht die Rasterlinie (Desktop neben der Tafel wie ein Layoutfehler) und stößt auf dem Handy an den Kopf. Kennzeichnung nur über Rahmen `hl` und Schatten; Anheben nur bei Hover (-3 px). Entscheidung über die Fläche in Claude Design: https://claude.ai/artifact/UVZiBkQK3u7KWvzs9zRoc7
+- Akzeptanzkriterien:
+  - 1280x800 und 844x390: Oberkante der gewählten Kachel gleich der Reihennachbarn (±0,5); auf dem Handy nicht über `.start-head`.
+  - Bauvorlage und MapCard-README angepasst.
+
+### B-241: Kartentisch: Handy-Tafel ohne leeres Mittelfeld
+- Status: vorschlag
+- Aufwand: S bis M
+- Idee: Im Normalmodus bleibt die 1fr-Reihe der Tafel leer (~100 px auf 844x390, ~80 px auf 667x375). Füllen mit gedimmter Albtraum-Vorschauzeile (3 Abzeichen-Slots), Vorschau breiter; schmale Tafel (<300) Inhalt senkrecht mittig.
+- Akzeptanzkriterien:
+  - 844x390 und 667x375 normal: Abstand letzter Inhalt bis `.map-play` höchstens 24 px; kein Scrollen; "Spielen" mindestens 48 hoch.
+
+### B-242: Kartentisch: Kopftitel auf 667x375 nicht abschneiden
+- Status: vorschlag
+- Aufwand: S
+- Idee: "Wähle de…" auf 667x375. Unter 700 px Breite kürzerer Titel oder kleinere Schrift; Sternezähler ohne das Wort "Sterne".
+- Akzeptanzkriterien:
+  - 667x375 und 740x360: `.start-title` ohne Abschneiden; Kopf bleibt 56 hoch.
+
+### B-243: Kartentisch: Tafel einheitlich ausrichten, nächste Bedingung zuerst
+- Status: vorschlag
+- Aufwand: S
+- Idee: Name/Sterne in der Tafel in Normal und Albtraum gleich ausgerichtet; Handy `.map-need` linksbündig; in `.map-cond` zuerst die nächste Abzeichen-Stufe, Gold danach.
+- Akzeptanzkriterien:
+  - 1280x800: `.map-name` in beiden Modi gleiche x-Lage (±2); 844x390 Albtraum gesperrt: `.map-need` links an `.map-name` (±4).
+
+### B-244: Kartentisch lebt: bewegte Vorschau in der Tafel (mutig)
+- Status: vorschlag
+- Aufwand: M
+- Idee: Große Tafelvorschau zeigt 2 bis 3 Punkte in Weltfarbe, die den Weg der Karte entlangziehen (Nachtfriedhof: Irrlichter); Kartenwechsel blendet 150 ms über. Nur Canvas auf `thumbFor` plus Pfaddaten.
+- Akzeptanzkriterien:
+  - Läuft nur bei sichtbarem `#start-screen`; bei `prefers-reduced-motion` Standbild; Startbildschirm hält mindestens 55 fps.

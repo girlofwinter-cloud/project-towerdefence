@@ -219,3 +219,5 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 - Offen: B-236 bis B-239 (Bonus-Wahl, Meilensteine, Zinsen, Balancing inkl. Kopfgeld-Deckel bei sehr hohen Wellen); Kachel-Kurztext "Normal-Sieg nötig" vom Menschen bestätigen
 
 - 2026-11-28 B-214 Klagegeist + B-217 Balancing Nachtfriedhof (developer, reviewer ohne Tester): wail lähmt alle 6 s Türme im Radius 1,5 für 1,5 s (wailStep), nur graveyard ab Welle 9. Merge mit B-213 (Sprite-Zähltest 29). B-171 (Kanone+Frost) kippte ohne Fledermäuse; Fix wail.perWave 0.2 -> 0.4, knapp (K+F W20 9 Leben). Mensch: so mergen, später nach Spielgefühl (B-220). Testausnahme B-190 wail ohne Augen vom Menschen bestätigt.
+
+- 2026-11-28 designer: Kartentisch (Startbildschirm, PR #152) auf Desktop 1280/1366 und Handy 844/667 geprüft, 24 Screenshots, kein Muss. Vorschläge B-240 bis B-244 in IDEEN.md. Fläche in Claude Design zur Entscheidung: https://claude.ai/artifact/UVZiBkQK3u7KWvzs9zRoc7 (der Mensch hätte den Kartentisch vor dem Bauen dort sehen wollen). Kein Code geändert.
