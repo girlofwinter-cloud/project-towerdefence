@@ -151,3 +151,9 @@ PR 2 (eigener Branch danach): B-236 → B-237 → B-238 → B-239.
 - Idee: Simulation bis zum Verlieren (mit fester Bonus-Wahl), stärkste Strategie (Kanonen-Mix) mitmessen. Zielwerte: einfache Strategien verlieren um Welle 25 bis 35, Kanonen-Mix etwa 50 bis 60, Welle 99 bei gutem Spiel fast unmöglich wegen der Boss-Masse, nicht wegen Gold-Mangel. Laufzeit im Rahmen halten.
 - Akzeptanzkriterien:
   - Test in `tests/balance/`: erreichte Wellen je Strategie in den Zielbereichen; kein Lauf erreicht Welle 99.
+
+### B-245: Startbildschirm: Kartenreihe mit Blättern (ersetzt Kartentisch)
+- Status: offen
+- Aufwand: M
+- Idee: Variante C aus Claude Design (vom Menschen freigegeben, https://claude.ai/artifact/UVZiBkQK3u7KWvzs9zRoc7#artboard-VarianteC). Eine Reihe mit 5 großen Karten je Seite, runde Blätter-Pfeile, Seitenpunkte, ein Klick startet. Detailtafel und Zwei-Klick-Wahl entfallen. Bauvorlage: `docs/design/elemente/Startbildschirm-Kartenreihe.md`.
+- Akzeptanzkriterien: siehe "Messbare Abnahme" in der Bauvorlage; Eingabe-/Layout-Tests des Kartentischs werden ersetzt (Liste im PR, Freigabe durch den Menschen).
