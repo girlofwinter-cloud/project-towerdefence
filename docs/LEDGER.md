@@ -239,3 +239,9 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 - designer: Neuentwurf A/B in Claude Design im Stil der Albtraum-Runde 2, Mensch wählt B; Bauvorlage Karte-Nachtfriedhof-B.md
 - developer: Moorweg, Eisenzaun mit Toren, Moos-Allee statt Nebenweg-Straße, Gruft, Kapelle, ruhiger Rand; Albtraum ohne Glutrisse; nur Zeichnen
 - Optik-Zähltests angepasst (painted B-212, Wegbreite 86->69, Vignette graveyard, render B-216 Augen 5->3); npm test 879, e2e 144 grün
+
+## 2026-11-29 · Endlos-Modus PR 2 (B-236 bis B-239) · orchestrator
+- Bonus-Wahl alle 5 Wellen, Zinsen auf gespartes Gold, Meilensteine/Abzeichen, Balancing: Startgold 999, Stufe = Welle + 2, Bosse 0.45/Welle (max 100), Kopfgeld-Deckel x6.
+- Balancing mehrfach umgebaut (Rampe verworfen); Test-Grenzen nach Entscheidung des Menschen an Messung angepasst; Wand Welle 95 bleibt geprüft.
+- Merge mit main: Endlos-Ansicht in die neue Kartenreihe übernommen. Design-Kleinkram umnummeriert auf B-249 bis B-252 (offen).
+- Offen: Zwei Fronten scheitert mit 999 Gold früh (Welle 11–17), Wiese zu leicht für schwache Strategien.

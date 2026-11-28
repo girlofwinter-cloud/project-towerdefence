@@ -607,7 +607,7 @@ Der Mensch hat entschieden, das Zielbild `docs/design/stil1-ziel.png` komplett z
 Freigegeben am 28.11.2026: B-230 bis B-239 stehen in `docs/BACKLOG.md`. B-040 (Bonus-Wahl) für den Endlos-Modus durch B-236 ersetzt.
 
 ## Endlos-Modus: Design-Kleinkram (designer, 28.11.2026)
-Freigegeben am 28.11.2026: B-245 bis B-248 stehen in `docs/BACKLOG.md` (PR 2). Desktop-Kurztext "Erst Normal gewinnen" statt "Normal-Sieg nötig" (nett) geht in B-245 mit.
+Freigegeben am 28.11.2026: als B-249 bis B-252 in `docs/BACKLOG.md` (umnummeriert, B-245 bis B-248 waren auf main schon vergeben). Desktop-Kurztext "Erst Normal gewinnen" geht in B-249 mit.
 
 ### B-219: Totengräber: Grabhügel bei Wellenstart nicht zuschütten, solange gegraben wird
 - Status: vorschlag

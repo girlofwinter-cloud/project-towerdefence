@@ -119,33 +119,11 @@ Entscheidungen des Menschen (28.11.2026):
 - Endlos + Albtraum: später, nicht im ersten Wurf.
 - Kopfgeld steigt mit. Die Wand entsteht durch die Masse an Bossen und Eliten; Welle 99 fast unmöglich.
 - Eigener Modus: gerafft statt Wellen 1 bis 20 wiederholen, Wellen-Themen und Bonus-Wahl von Anfang an, Meilensteine, ein Leben je Boss-Sieg. Spieltempo 2x/3x gibt es schon (SPEED_STEPS).
-Begriff: "Stufe" = Wellennummer der bisherigen Kurve (`waveFor`/`hpScale`, Stufe > 20 aus B-230). Endlos-Welle n hat Stufe 2n für n <= 10, sonst n + 10.
+Begriff: "Stufe" = Wellennummer der bisherigen Kurve (`waveFor`/`hpScale`, Stufe > 20 aus B-230). Endlos-Welle n hat Stufe n + 2 (B-239, flachere Kurve).
 PR 1 (Branch agent/endlos-modus): B-230 bis B-235 fertig, archiviert in docs/archiv/BACKLOG-fertig.md.
-PR 2 (Branch agent/endlos-modus-2, nicht selbst mergen, Mensch testet auf dem Testserver): B-236 → B-238 → B-237 → B-245 bis B-248 (Design-Kleinkram) → B-239.
+PR 2 (Branch agent/endlos-modus-2, vom Menschen für main freigegeben 29.11.2026): B-236 bis B-239 fertig, archiviert. Ursprünglich: B-236 → B-238 → B-237 → B-249 bis B-252 (Design-Kleinkram, später eigener PR) → B-239.
 
-### B-236: Endlos-Modus: Bonus-Wahl alle 5 Wellen
-- Status: offen
-- Aufwand: M
-- Idee: Nach jeder 5. Endlos-Welle drei Boni zur Auswahl aus `ENDLESS.bonusPool` (z. B. +20 % Schaden eines Turmtyps, +Reichweite, stärkerer Frost, +2 Leben, Kopfgeld +15 %, Fähigkeit lädt schneller). Angebot über den Lauf-Seed, Boni stapeln begrenzt, werden im Spielstand gespeichert. Ersetzt B-040 für den Endlos-Modus.
-- Akzeptanzkriterien:
-  - Test: gleicher Seed -> gleiches Angebot; gewählter Bonus wirkt genau einmal und bleibt nach Laden erhalten; Stapel-Grenze.
-  - UI-Test: Auswahl erscheint, Welle startet erst nach der Wahl (Auto-Start wartet).
-
-### B-237: Endlos-Modus: Meilensteine und Abzeichen
-- Status: offen
-- Aufwand: S
-- Idee: Meilensteine bei Welle 25, 50 und 75 (Bronze, Silber, Gold, wie die Albtraum-Abzeichen B-183) je Karte in `progress.endless[mapId].badge`, kurzer Moment im Spiel und Anzeige in der Kartenwahl.
-- Akzeptanzkriterien:
-  - Test: Abzeichen nur bei Erreichen, nie herabgestuft, bereinigt beim Laden.
-
-### B-238: Endlos-Modus: Zinsen auf gespartes Gold
-- Status: offen
-- Aufwand: S
-- Idee: Am Ende jeder Endlos-Welle ENDLESS.interest (z. B. 5 %) Zinsen auf nicht ausgegebenes Gold, gedeckelt (z. B. höchstens 50 je Welle). Passt zum Startgold-Gedanken "Gold bestmöglich einsetzen": jede Welle die Wahl zwischen jetzt bauen und sparen. Vom Menschen freigegeben 28.11.2026.
-- Akzeptanzkriterien:
-  - Test: Zinsen nur im Endlos-Modus, gedeckelt, nach Wellenende genau einmal; Balancing in B-239 mitmessen.
-
-### B-245: Endlos-Kopfzähler auf dem Handy ohne Überlauf
+### B-249: Endlos-Kopfzähler auf dem Handy ohne Überlauf
 - Status: offen
 - Aufwand: S (style.css, Block für Handy quer)
 - Idee: Auf dem Handy `.bc-word` ausblenden (aria-label bleibt); `.badge-count` mit `width: auto; min-width: 120px`, Symbol 32 px, Schrift `num-small`. Frei werdende Breite an `.start-title` (ergänzt B-242).
@@ -153,30 +131,24 @@ PR 2 (Branch agent/endlos-modus-2, nicht selbst mergen, Mensch testet auf dem Te
   - Auf 667x375 und 844x390 mit "Rekord 132 · Abzeichen 18" liegt jedes Kind von `.badge-count` mindestens 4 px innerhalb der Pille.
   - Auf 667 ist `.start-title` mindestens 150 px breit oder zeigt einen Kurztitel ohne Ellipse; e2e endlos.test.mjs erweitert.
 
-### B-246: Bonus-Wahl: Handy-Schriften auf Tokens, "20 %" ohne Umbruch
+### B-250: Bonus-Wahl: Handy-Schriften auf Tokens, "20 %" ohne Umbruch
 - Status: offen
 - Aufwand: S (style.css, Texte in config.js bonusPool)
 - Idee: Handy: `.bc-name` auf `label` 15/20, `.bc-text` auf `body-small` 14/1.3, `.bc-stack` auf `ring-text` 13/1.3. Geschütztes Leerzeichen vor "%" in den Bonus-Texten.
 - Akzeptanzkriterien:
   - Auf 667x375 alle Schriften in #bonus-pick mit Token-Werten (13, 14, 15); keine Zeile beginnt mit "%"; `.bonus-panel` höchstens 180 px hoch, ohne Scrollen.
 
-### B-247: Endlos-Wellenende: Meilenstein und Zinsen zusammen sichtbar
+### B-251: Endlos-Wellenende: Meilenstein und Zinsen zusammen sichtbar
 - Status: offen
 - Aufwand: S (main.js trackEndlessRun, style.css)
 - Idee: Meilensteine (25/50/75) fallen immer auf eine Bonus-Wahl-Welle: die Plakette (#bonus-pick, z-index 19) verdeckt die Meldung (#message, z-index 14), und der zweite flash überschreibt die Zinsen. Eine gemeinsame Meldung "Bronze-Abzeichen! · Zinsen +12" (ttl 3), bei offener Bonus-Wahl über der Plakette (z-index > 19 oder Kopfzeile in `.bonus-panel`).
 - Akzeptanzkriterien:
   - e2e: Welle 25 endet mit Zinsen > 0; #message enthält "Meilenstein" und "Zinsen"; elementFromPoint in der Mitte von #message ist #message, auch bei sichtbarem #bonus-pick.
 
-### B-248: Endlos-HUD: Wellenzahl und Rekord bleiben in der Plakette
+### B-252: Endlos-HUD: Wellenzahl und Rekord bleiben in der Plakette
 - Status: offen
 - Aufwand: S (style.css, ggf. hud.js-Text)
 - Idee: Handy: Rekord kleiner (`badge` 14/17) unter die Wellenzahl statt rechts anhängen ("115 Rekord 128" läuft aus der Plakette).
 - Akzeptanzkriterien:
   - Auf 667x375 und 844x390 bei Welle 115 und Rekord 128 liegt #wave vollständig in der HUD-Plakette (Bounding-Box-Test).
 
-### B-239: Endlos-Modus: Balancing
-- Status: offen
-- Aufwand: M
-- Idee: Simulation bis zum Verlieren (mit fester Bonus-Wahl), stärkste Strategie (Kanonen-Mix) mitmessen. Zielwerte: einfache Strategien verlieren um Welle 25 bis 35, Kanonen-Mix etwa 50 bis 60, Welle 99 bei gutem Spiel fast unmöglich wegen der Boss-Masse, nicht wegen Gold-Mangel. Laufzeit im Rahmen halten.
-- Akzeptanzkriterien:
-  - Test in `tests/balance/`: erreichte Wellen je Strategie in den Zielbereichen; kein Lauf erreicht Welle 99.
