@@ -3,7 +3,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { MAPS, MAX_WAVES, ENEMY_TYPES, ENDLESS, NIGHTMARE, waveFor, hpScale, eliteCount, endlessBossCount, isBoss, endlessStage, endlessWaveFor, endlessTheme, endlessPreview, START_GOLD } from '../src/config.js';
-import { modeModifiers } from '../src/game.js';
+import { modeModifiers, createGame, startWave, spawnEnemy, stageOf, update, setAutoWave, earlyStartRisk, MODES } from '../src/game.js';
+import { endlessRewardFactor, GRAVEYARD, START_LIVES, waveBonus } from '../src/config.js';
 
 const hash = (v) => createHash('sha256').update(JSON.stringify(v)).digest('hex').slice(0, 16);
 const NM = modeModifiers('nightmare');
@@ -180,4 +181,169 @@ test('B-223: Vorschau nennt Thema, Namen und Anzahl je Typ der Liste', () => {
     }
   }
   assert.equal(endlessPreview(1, 'meadow', 5).name, 'Gemischt');
+});
+
+// ---- B-218: Endlos-Modus in createGame ----
+// Welle sofort beenden: alle Gegner und Spawns entfernen, dann ein Schritt
+function clearWave(s) {
+  s.spawnQueue = [];
+  s.enemies = [];
+  update(s, 1 / 60);
+}
+
+test('B-218: createGame endless: Modus, Startgold, Leben, Seed, retried', () => {
+  assert.ok(MODES.includes('endless'));
+  assert.deepEqual(modeModifiers('endless'), { endless: true });
+  const s = createGame({ mode: 'endless', seed: 42 });
+  assert.equal(s.mode, 'endless');
+  assert.equal(s.gold, ENDLESS.startGold);
+  assert.equal(s.gold, 600);
+  assert.equal(s.lives, START_LIVES);
+  assert.equal(s.seed, 42);
+  assert.equal(s.retried, false);
+  assert.equal(createGame({ mode: 'endless' }).seed, 1, 'Standard-Seed');
+  assert.equal(createGame({ mode: 'endless', seed: 'x' }).seed, 1, 'kein Ganzzahl-Seed');
+  const n = createGame({});
+  assert.equal(n.mode, 'normal');
+  assert.equal(n.gold, START_GOLD);
+  assert.ok(!('seed' in n) && !('retried' in n), 'Normalmodus ohne Endlos-Felder');
+});
+
+test('B-218: stageOf: Endlos-Modus Stufe, sonst Welle', () => {
+  const e = createGame({ mode: 'endless' });
+  const n = createGame({});
+  for (const w of [1, 5, 10, 11, 30]) {
+    assert.equal(stageOf(e, w), endlessStage(w));
+    assert.equal(stageOf(n, w), w);
+    assert.equal(stageOf(createGame({ mode: 'nightmare' }), w), w);
+  }
+  e.wave = 3;
+  assert.equal(stageOf(e), 6);
+});
+
+test('B-218: Endlos-Welle 21+ startbar, Status nie won, Auto-Countdown läuft weiter', () => {
+  const s = createGame({ mode: 'endless', seed: 7 });
+  s.lives = 1e9;
+  for (let w = 1; w <= MAX_WAVES + 3; w++) {
+    const r = startWave(s);
+    assert.equal(r.ok, true, `Welle ${w}`);
+    assert.equal(s.spawnQueue.length, endlessWaveFor(w, s.mapId, {}, 7).length, `Liste Welle ${w}`);
+    clearWave(s);
+    assert.equal(s.status, 'playing', `Welle ${w}`);
+    assert.equal(s.autoWaveIn !== null, true, `Countdown nach Welle ${w}`);
+  }
+  setAutoWave(s, false);
+  setAutoWave(s, true);
+  assert.notEqual(s.autoWaveIn, null, 'setAutoWave nach Welle 20 im Endlos-Modus');
+  // Normalmodus: nach Welle 20 gewonnen, kein weiterer Start
+  const n = createGame({});
+  n.wave = MAX_WAVES - 1;
+  startWave(n);
+  clearWave(n);
+  assert.equal(n.status, 'won');
+  assert.equal(startWave(n).ok, false);
+});
+
+test('B-218: Wellenliste aus endlessWaveFor mit Seed', () => {
+  const s = createGame({ mode: 'endless', seed: 99 });
+  startWave(s);
+  const want = endlessWaveFor(1, s.mapId, {}, 99);
+  assert.equal(s.spawnQueue.length, want.length);
+  assert.deepEqual(s.spawnQueue.map((e) => e.type).sort(), want.map((e) => e.type).sort());
+  assert.ok(s.spawnQueue.every((e) => e.wave === 1), 'Wellenzahl bleibt die Endlos-Welle');
+});
+
+test('B-218: Gegner-HP Endlos-Welle 5 = Normal-Welle 10, Wellenbonus der Stufe', () => {
+  const e = createGame({ mode: 'endless' });
+  const n = createGame({});
+  for (const type of ['grunt', 'tank', 'boss']) {
+    const a = spawnEnemy(e, type, 5);
+    const b = spawnEnemy(n, type, 10);
+    assert.equal(a.hp, b.hp, type);
+    assert.equal(a.wave, 5, 'Gegner trägt die Endlos-Welle');
+  }
+  e.wave = 4; e.waveActive = true; e.spawnQueue = []; e.enemies = [];
+  const gold = e.gold;
+  update(e, 1 / 60);
+  assert.equal(e.gold - gold, waveBonus(8), 'Wellenbonus der Stufe 8');
+});
+
+test('B-218: Frühstart-Risiko im Endlos-Modus mit Liste und HP der Stufe', () => {
+  const s = createGame({ mode: 'endless', seed: 3 });
+  startWave(s);
+  s.spawnQueue = [];
+  const total = endlessWaveFor(1, s.mapId, {}, 3).reduce((sum, x) => sum + Math.round(ENEMY_TYPES[x.type].hp * hpScale(2)), 0);
+  s.enemies = [];
+  const hp = spawnEnemy(s, 'tank', 1).hp;
+  assert.equal(earlyStartRisk(s), Math.min(1, hp / total));
+});
+
+test('B-218: Kopfgeld wächst mäßig mit der Stufe, Normalmodus unverändert', () => {
+  const e = createGame({ mode: 'endless' });
+  let last = 0;
+  for (const w of [1, 5, 10, 20, 40]) {
+    const r = spawnEnemy(e, 'tank', w).reward;
+    assert.equal(r, Math.max(1, Math.round(ENEMY_TYPES.tank.reward * endlessRewardFactor(endlessStage(w)))));
+    assert.ok(r >= last, `Welle ${w}`);
+    last = r;
+  }
+  assert.ok(last > ENEMY_TYPES.tank.reward, 'wächst');
+  assert.equal(endlessRewardFactor(ENDLESS.reward.from), 1);
+  assert.ok(spawnEnemy(e, 'grunt', 1).reward >= 1);
+  // Normalmodus Welle 10: Kopfgeld und HP wie in der Tabelle
+  const n = createGame({});
+  for (const type of ['grunt', 'tank', 'boss']) {
+    const x = spawnEnemy(n, type, 10);
+    assert.equal(x.reward, ENEMY_TYPES[type].reward, type);
+    assert.equal(x.hp, Math.round(ENEMY_TYPES[type].hp * hpScale(10)), type);
+  }
+});
+
+test('B-218: Boss-Sieg gibt im Endlos-Modus ein Leben zurück, gedeckelt; Skelett nicht', () => {
+  const s = createGame({ mode: 'endless' });
+  s.lives = START_LIVES - 2;
+  s.waveActive = true;
+  s.spawnQueue = [{ type: 'grunt', at: 1e9 }]; // Welle läuft weiter
+  for (const type of ['boss', 'necro', 'skeleton', 'tank']) {
+    const before = s.lives;
+    const e = spawnEnemy(s, type, 1);
+    s.enemies = [e];
+    e.hp = 0;
+    update(s, 1 / 60);
+    assert.equal(s.lives, before + (isBoss(type) ? 1 : 0), type);
+  }
+  assert.equal(s.lives, START_LIVES);
+  assert.ok(s.effects.some((fx) => fx.kind === 'coin' && fx.text === '+1 ♥'));
+  const b = spawnEnemy(s, 'boss', 1);
+  s.enemies = [b];
+  b.hp = 0;
+  update(s, 1 / 60);
+  assert.equal(s.lives, START_LIVES, 'nicht über maxLives');
+  // Normalmodus: kein Leben zurück
+  const n = createGame({});
+  n.lives = 5;
+  n.waveActive = true;
+  n.spawnQueue = [{ type: 'grunt', at: 1e9 }];
+  const nb = spawnEnemy(n, 'boss', 1);
+  n.enemies = [nb];
+  nb.hp = 0;
+  update(n, 1 / 60);
+  assert.equal(n.lives, 5);
+});
+
+test('B-218: Friedhof-Trupps prüfen im Endlos-Modus die Stufe', () => {
+  const wave = 2; // Stufe 4 >= GRAVEYARD.fromWave, Normal-Welle 2 darunter
+  assert.ok(wave < GRAVEYARD.fromWave && endlessStage(wave) >= GRAVEYARD.fromWave);
+  const count = (mode) => {
+    const s = createGame({ mode });
+    s.entranceCount = 1;
+    s.graveyards = [{ lane: 0, timer: 0.01, queue: [] }];
+    s.wave = wave;
+    s.waveActive = true;
+    s.spawnQueue = [{ type: 'grunt', at: 1e9 }];
+    update(s, 0.05);
+    return s.graveyards[0].queue.length + s.enemies.length;
+  };
+  assert.ok(count('endless') > 0);
+  assert.equal(count('normal'), 0);
 });

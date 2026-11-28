@@ -714,6 +714,8 @@ export const ENDLESS = {
   rampWaves: 10,
   // B-222: Startgold im Endlos-Modus (statt START_GOLD; angewendet in B-218)
   startGold: 600,
+  // B-218: Kopfgeld im Endlos-Modus mal growth^(Stufe - from) (gerundet, mindestens 1); mäßig, damit Startgold zählt
+  reward: { growth: 1.03, from: 1 },
   // B-223: Wellen-Themen. factors: Anzahl je Gegnertyp mal Faktor (gerundet, fehlend = 1); atLeast: Mindestanzahl je
   // Typ (Kennzeichen des Themas, auch wenn die Stufe den Typ noch nicht hat); extraBosses: zusätzliche
   // Bosse (Oger-König und Nekromantin abwechselnd); minStage: erst ab dieser Stufe (endlessStage) wählbar.
@@ -733,6 +735,11 @@ export const ENDLESS = {
       trim: ['grunt', 'runner', 'tank', 'shielded'] },
   },
 };
+
+// B-218: Faktor fürs Kopfgeld eines Gegners der Stufe stage im Endlos-Modus (Stufe <= from: 1)
+export function endlessRewardFactor(stage) {
+  return Math.pow(ENDLESS.reward.growth, Math.max(0, stage - ENDLESS.reward.from));
+}
 
 // B-222: Stufe (Wellennummer der bisherigen Kurve) der Endlos-Welle n; n < 1 zählt als 1.
 export function endlessStage(n) {

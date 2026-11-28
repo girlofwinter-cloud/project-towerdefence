@@ -5,6 +5,7 @@ import { START_LIVES, PROGRESS_KEY, STAR_LIVES_SHARE, MAX_WAVES } from '../src/c
 import {
   emptyProgress, loadProgress, saveProgress, recordResult, starsFor, isUnlocked, mapProgress, starText, resultLines, MAP_ORDER, startMap, sanitizeProgress, mapAfterResult,
 } from '../src/progress.js';
+import { endlessProgress, endlessUnlocked } from '../src/progress.js'; // B-218
 
 // Einfacher Fake-Speicher mit getItem/setItem wie localStorage.
 function fakeStorage(initial = {}) {
@@ -600,4 +601,50 @@ test('B-185: frisch freigeschaltete Belohnung ist sofort an, bewusstes Aus bleib
   setGoldTowers(g, false);
   saveProgress(s, g);
   assert.deepEqual(activeCosmetics(loadProgress(s), 'meadow'), { night: true, goldTowers: false });
+});
+
+// ---- B-218: Endlos-Rekord ----
+test('B-218: Endlos-Rekord nur bei Verbesserung, keine Sterne und keine Freischaltung', () => {
+  const p = emptyProgress();
+  assert.deepEqual(endlessProgress(p, 'meadow'), { bestWave: 0 });
+  let r = recordResult(p, { mapId: 'meadow', status: 'lost', wave: 25, lives: 0, mode: 'endless' });
+  assert.deepEqual(r, { newRecord: true, newStars: false, unlockedMap: null });
+  assert.deepEqual(endlessProgress(p, 'meadow'), { bestWave: 25 });
+  r = recordResult(p, { mapId: 'meadow', status: 'lost', wave: 25, lives: 0, mode: 'endless', retried: true });
+  assert.equal(r.newRecord, false, 'Gleichstand');
+  assert.deepEqual(endlessProgress(p, 'meadow'), { bestWave: 25 }, 'retried nur mit Rekord');
+  recordResult(p, { mapId: 'meadow', status: 'lost', wave: 12, lives: 0, mode: 'endless' });
+  assert.equal(endlessProgress(p, 'meadow').bestWave, 25, 'nie schlechter');
+  r = recordResult(p, { mapId: 'meadow', status: 'lost', wave: 30, lives: 0, mode: 'endless', retried: true });
+  assert.equal(r.newRecord, true);
+  assert.deepEqual(endlessProgress(p, 'meadow'), { bestWave: 30, retried: true });
+  recordResult(p, { mapId: 'meadow', status: 'lost', wave: 31, lives: 0, mode: 'endless' });
+  assert.deepEqual(endlessProgress(p, 'meadow'), { bestWave: 31 }, 'neuer Rekord ohne Wiederholung');
+  assert.deepEqual(p.maps, {}, 'Normal-Stand unberührt');
+  assert.equal(p.nightmare, undefined);
+  assert.equal(isUnlocked(p, MAP_ORDER[1]), false);
+  recordResult(p, { mapId: 'nirgendwo', status: 'lost', wave: 99, lives: 0, mode: 'endless' });
+  assert.equal(p.endless.nirgendwo, undefined);
+});
+
+test('B-218: sanitize verwirft Endlos-Müll, Rundreise behält Rekord', () => {
+  const p = sanitizeProgress({ maps: {}, endless: { meadow: { bestWave: 33.7, retried: true }, ice: { bestWave: -1 },
+    fork: { bestWave: 'x' }, twin: { bestWave: 4, retried: 'ja' }, foo: { bestWave: 9 }, volcano: null } });
+  assert.deepEqual(p.endless, { meadow: { bestWave: 33, retried: true }, twin: { bestWave: 4 } });
+  assert.equal(sanitizeProgress({ maps: {}, endless: [1, 2] }).endless, undefined);
+  assert.equal(sanitizeProgress({ maps: {}, endless: 'x' }).endless, undefined);
+  const store = fakeStorage();
+  saveProgress(store, p);
+  assert.deepEqual(loadProgress(store).endless, p.endless);
+});
+
+test('B-218: endlessUnlocked erst nach Normal-Sieg der Karte', () => {
+  const p = emptyProgress();
+  assert.equal(endlessUnlocked(p, 'meadow'), false);
+  recordResult(p, { mapId: 'meadow', status: 'lost', wave: 15, lives: 0 });
+  assert.equal(endlessUnlocked(p, 'meadow'), false, 'Niederlage');
+  recordResult(p, { mapId: 'meadow', status: 'won', wave: MAX_WAVES, lives: 1 });
+  assert.equal(endlessUnlocked(p, 'meadow'), true);
+  assert.equal(endlessUnlocked(p, 'ice'), false);
+  assert.equal(endlessUnlocked(p, 'nirgendwo'), false);
 });
