@@ -130,4 +130,16 @@ describe('B-213 Totengräber', () => {
     assert.equal(e.digT ?? null, null);
     assert.ok(e.dist > 0);
   });
+
+  test('B-247: ausgegrabene Skelette laufen digSpeed (0,6) mal enemySpeed', () => {
+    assert.equal(D.digSpeed, 0.6);
+    for (const mod of [1, 1.15]) {
+      const { s } = withDigger();
+      s.modifiers = { ...(s.modifiers || {}), enemySpeed: mod };
+      run(s, D.digTime + 0.5);
+      const sk = skeletons(s);
+      assert.equal(sk.length, D.digCount);
+      for (const x of sk) assert.ok(Math.abs(x.speed - 0.6 * mod) < 1e-9);
+    }
+  });
 });

@@ -2,7 +2,7 @@
 
 Erzeugt aus `tokens.json` mit `node scripts/design-tokens.mjs`. Nicht von Hand ändern.
 
-## Farben (354)
+## Farben (383)
 
 | Token | Wert | Verwendung |
 |---|---|---|
@@ -136,36 +136,60 @@ Erzeugt aus `tokens.json` mit `node scripts/design-tokens.mjs`. Nicht von Hand �
 | `map-volcano-path-edge` | `#4a3836` | Karte Vulkan: Weg edge (theme.painted.path). |
 | `map-volcano-path-earth` | `#8b7468` | Karte Vulkan: Weg earth (theme.painted.path). |
 | `map-volcano-path-mid` | `#9c857a` | Karte Vulkan: Weg mid (theme.painted.path). |
-| `map-graveyard-1` | `#5a6a52` | Karte Nachtfriedhof (B-212): Bodenverlauf Stufe 1 von 3 (Moorboden Nacht, MAPS.graveyard.theme.painted.ground). |
-| `map-graveyard-2` | `#3e4c40` | Karte Nachtfriedhof (B-212): Bodenverlauf Stufe 2 von 3. |
-| `map-graveyard-3` | `#263028` | Karte Nachtfriedhof (B-212): Bodenverlauf Stufe 3 von 3. |
-| `map-graveyard-path-groove` | `#1c2420` | Karte Nachtfriedhof (B-212): Weg-Rinne. |
-| `map-graveyard-path-edge` | `#4a3a28` | Karte Nachtfriedhof (B-212): Weg-Rand und dunkler Weg-Tupfen. |
-| `map-graveyard-path-earth` | `#b0a07e` | Karte Nachtfriedhof (B-212): Weg-Erde. |
-| `map-graveyard-path-mid` | `#c8b890` | Karte Nachtfriedhof (B-212): Weg-Mitte. |
-| `map-graveyard-path-dot` | `#e8dcb8` | Karte Nachtfriedhof (B-212): heller Weg-Tupfen, Mittelstrich der Nebenwege. |
-| `map-graveyard-dot-1` | `#8aa68a` | Karte Nachtfriedhof (B-212): Boden-Tupfen Moos. |
+| `map-graveyard-1` | `#6a7a5c` | Karte Nachtfriedhof B (B-246): Bodenverlauf Stufe 1 von 3 (heller, Kontrast zum Moorweg; MAPS.graveyard.theme.painted.ground). |
+| `map-graveyard-2` | `#56664e` | Karte Nachtfriedhof B (B-246): Bodenverlauf Stufe 2 von 3, Rückfall-Boden (theme.ground.base). |
+| `map-graveyard-3` | `#46564a` | Karte Nachtfriedhof B (B-246): Bodenverlauf Stufe 3 von 3. |
+| `map-graveyard-mud-root` | `#1c2420` | Karte Nachtfriedhof B (B-246): Wurzel außen auf dem Moorweg (ersetzt path-groove; auch Fuge des Rückfall-Wegs). |
+| `map-graveyard-mud-edge` | `#4a3a28` | Karte Nachtfriedhof B (B-246): Moorweg Rand (ersetzt path-edge; auch Rand des Rückfall-Wegs). |
+| `map-graveyard-path-earth` | `#b0a07e` | Karte Nachtfriedhof B (B-246): nur noch Rückfall-Weg (Canvas bis das Bild gerastert ist). |
+| `map-graveyard-path-mid` | `#c8b890` | Karte Nachtfriedhof B (B-246): nur noch Rückfall-Weg Mitte. |
+| `map-graveyard-dot-1` | `#8aa68a` | Karte Nachtfriedhof B (B-246): nur noch Rückfall-Canvas (Grasfransen, Deko). |
 | `map-graveyard-dot-3` | `#e6d27a` | Karte Nachtfriedhof (B-212): Boden-Tupfen Pilz. |
 | `map-graveyard-pine-1` | `#1a2a24` | Karte Nachtfriedhof (B-212): Tanne Stufe 1 von 4. |
 | `map-graveyard-pine-2` | `#22362c` | Karte Nachtfriedhof (B-212): Tanne Stufe 2 von 4. |
 | `map-graveyard-pine-3` | `#2e4636` | Karte Nachtfriedhof (B-212): Tanne Stufe 3 von 4. |
 | `map-graveyard-pine-4` | `#5a6a52` | Karte Nachtfriedhof (B-212): Tanne Stufe 4 von 4. |
-| `map-graveyard-yard` | `#2c3a30` | Karte Nachtfriedhof (B-212): Friedhof-Boden (Friedhofkacheln). |
-| `map-graveyard-yard-edge` | `#4a4038` | Karte Nachtfriedhof (B-212): Friedhof-Rand, Strich 6/5 gestrichelt. |
+| `map-graveyard-yard` | `#3a4a3a` | Karte Nachtfriedhof B (B-246): Friedhof-Boden (Friedhof- und Nebenweg-Kacheln, painted.yard.ground). |
 | `map-graveyard-door` | `#1a1412` | Karte Nachtfriedhof (B-212): Gruft-Tür im Ruhezustand (dunkel). |
 | `map-graveyard-lantern` | `#ffd27a` | Karte Nachtfriedhof (B-212): Laternenlicht, Aufleuchten beim Skelett-Trupp. |
 | `map-graveyard-light` | `#c8d6ff` | Karte Nachtfriedhof (B-212): kühles Mondlicht (light.tint). |
-| `nm-graveyard-1` | `#3e3446` | Karte Nachtfriedhof im Albtraum (B-216): Bodenverlauf Stufe 1 von 3. |
-| `nm-graveyard-2` | `#2a2232` | Karte Nachtfriedhof im Albtraum (B-216): Bodenverlauf Stufe 2 von 3. |
-| `nm-graveyard-3` | `#1a1420` | Karte Nachtfriedhof im Albtraum (B-216): Bodenverlauf Stufe 3 von 3. |
-| `nm-graveyard-path-groove` | `#120c16` | Karte Nachtfriedhof im Albtraum (B-216): Weg-Rinne. |
-| `nm-graveyard-path-edge` | `#4a3036` | Karte Nachtfriedhof im Albtraum (B-216): Weg-Rand. |
-| `nm-graveyard-path-earth` | `#9a8a9a` | Karte Nachtfriedhof im Albtraum (B-216): Weg-Erde. |
-| `nm-graveyard-path-mid` | `#b8a8b6` | Karte Nachtfriedhof im Albtraum (B-216): Weg-Mitte. |
-| `nm-graveyard-path-dot` | `#e6d8e6` | Karte Nachtfriedhof im Albtraum (B-216): heller Weg-Tupfen. |
+| `nm-graveyard-1` | `#463a50` | Karte Nachtfriedhof B (B-246): Albtraum: Bodenverlauf Stufe 1 von 3. |
+| `nm-graveyard-2` | `#3a3046` | Karte Nachtfriedhof B (B-246): Albtraum: Bodenverlauf Stufe 2 von 3 (Gruft dunkel). |
+| `nm-graveyard-3` | `#2a2232` | Karte Nachtfriedhof B (B-246): Albtraum: Bodenverlauf Stufe 3 von 3, Dach, Tupfen 2. |
+| `nm-graveyard-mud-root` | `#120c16` | Karte Nachtfriedhof B (B-246): Albtraum: Wurzel außen, Zaun (ersetzt path-groove). |
+| `nm-graveyard-mud-edge` | `#4a3036` | Karte Nachtfriedhof B (B-246): Albtraum: Moorweg Rand, Wurzel innen (ersetzt path-edge). |
 | `nm-graveyard-yard` | `#241c2a` | Karte Nachtfriedhof im Albtraum (B-216): Friedhof-Boden. |
-| `nm-graveyard-yard-edge` | `#5a2030` | Karte Nachtfriedhof im Albtraum (B-216): Friedhof-Rand. |
-| `nm-graveyard-pool` | `#2a0f14` | Karte Nachtfriedhof im Albtraum (B-216): Blutpfütze (alpha 0,8). |
+| `nm-graveyard-fence-tip` | `#5a2030` | Karte Nachtfriedhof B (B-246): Albtraum: rostrote Zaunspitzen, Torbogen, Moos (ersetzt yard-edge). |
+| `nm-graveyard-pool` | `#2a0f14` | Karte Nachtfriedhof B (B-246): Albtraum: Blutpfütze auf dem Moorweg, Gruft-Tür. |
+| `map-graveyard-mud-core` | `#3a2a1c` | Karte Nachtfriedhof B (B-246): Moorweg Fläche. |
+| `map-graveyard-mud-wet` | `#2b1a10` | Karte Nachtfriedhof B (B-246): nasse Spurrinnen auf dem Moorweg (Deckkraft 0,55). |
+| `map-graveyard-mud-clod` | `#6a5038` | Karte Nachtfriedhof B (B-246): Erdklumpen-Striche auf dem Moorweg. |
+| `map-graveyard-mud-root-light` | `#5e4a34` | Karte Nachtfriedhof B (B-246): Wurzel innen. |
+| `map-graveyard-mud-puddle` | `#2a3448` | Karte Nachtfriedhof B (B-246): Pfütze auf dem Moorweg (Glanz map-graveyard-light). |
+| `map-graveyard-tuft-2` | `#3e5440` | Karte Nachtfriedhof B (B-246): Grasfransen am Moorweg und Boden-Tupfen 2. |
+| `map-graveyard-aisle` | `#5e7458` | Karte Nachtfriedhof B (B-246): Moos-Allee auf den Nebenwegen. |
+| `map-graveyard-aisle-tuft` | `#9ab896` | Karte Nachtfriedhof B (B-246): helle Halme auf der Allee, helle Grasfransen am Moorweg. |
+| `map-graveyard-fence` | `#1a1412` | Karte Nachtfriedhof B (B-246): Eisenzaun, Pfosten, Torbogen-Kontur. |
+| `map-graveyard-fence-tip` | `#5a5f78` | Karte Nachtfriedhof B (B-246): Zaunspitzen, Pfosten-Glanz, Torbogen. |
+| `map-graveyard-cross` | `#8a6a48` | Karte Nachtfriedhof B (B-246): Holzkreuz. |
+| `map-graveyard-cross-dark` | `#4a3a28` | Karte Nachtfriedhof B (B-246): Holzmaserung, Erdhügel unter Grabsteinen. |
+| `map-graveyard-roof` | `#3e3a58` | Karte Nachtfriedhof B (B-246): Dach von Gruft und Kapelle. |
+| `map-graveyard-moss` | `#5a7a5a` | Karte Nachtfriedhof B (B-246): Moos an Gruft, Kapelle, Fels. |
+| `map-graveyard-moss-stone` | `#5a7a6a` | Karte Nachtfriedhof B (B-246): Moos am Grabstein. |
+| `map-graveyard-stone-light` | `#e8ecf8` | Karte Nachtfriedhof B (B-246): Glanzstrich auf Stein (Deckkraft 0,45-0,5). |
+| `map-graveyard-hollow` | `#0c0814` | Karte Nachtfriedhof B (B-246): Astloch im kahlen Baum. |
+| `map-graveyard-bark-light` | `#8a8ab0` | Karte Nachtfriedhof B (B-246): Glanz am Stamm des kahlen Baums (Deckkraft 0,5). |
+| `nm-graveyard-mud-core` | `#1a0e14` | Karte Nachtfriedhof B (B-246): Albtraum: Moorweg Fläche (Entwurf #2a1a20, dunkler gesetzt: Kontrast zu nm-graveyard-2 1,51:1). |
+| `nm-graveyard-mud-wet` | `#0c060a` | Karte Nachtfriedhof B (B-246): Albtraum: nasse Spurrinnen. |
+| `nm-graveyard-mud-clod` | `#5a3a40` | Karte Nachtfriedhof B (B-246): Albtraum: Erdklumpen-Striche. |
+| `nm-graveyard-puddle-glint` | `#ff6a5a` | Karte Nachtfriedhof B (B-246): Albtraum: roter Glanz der Blutpfütze. |
+| `nm-graveyard-aisle` | `#3e3446` | Karte Nachtfriedhof B (B-246): Albtraum: Moos-Allee. |
+| `nm-graveyard-fence` | `#120c16` | Karte Nachtfriedhof B (B-246): Albtraum: Eisenzaun. |
+| `nm-graveyard-cross` | `#5a4048` | Karte Nachtfriedhof B (B-246): Albtraum: Holzkreuz. |
+| `nm-graveyard-cross-dark` | `#2a1a20` | Karte Nachtfriedhof B (B-246): Albtraum: Holzmaserung, Erdhügel. |
+| `nm-graveyard-grave-a` | `#9a8a9a` | Karte Nachtfriedhof B (B-246): Albtraum: Grabstein hell. |
+| `nm-graveyard-grave-b` | `#4a3e56` | Karte Nachtfriedhof B (B-246): Albtraum: Grabstein dunkel, Rinde hell, Tanne Stufe 4. |
+| `nm-graveyard-crypt-a` | `#7a6e86` | Karte Nachtfriedhof B (B-246): Albtraum: Gruft und Kapelle hell (dunkel = nm-graveyard-2). |
 | `nm-eye-red` | `#ff3a3a` | Karte Nachtfriedhof im Albtraum (B-216): rote Augen im Randwald. |
 | `figure-shadow` | `rgba(20,30,40,0.4)` | Bodenschatten unter Figuren (Gegner, Türme). |
 | `enemy-bat-wing` | `#4a3560` | Fledermaus: Flügel (B-167). |
@@ -174,15 +198,19 @@ Erzeugt aus `tokens.json` mit `node scripts/design-tokens.mjs`. Nicht von Hand �
 | `enemy-wisp-body` | `#c9fff0` | Irrlicht: Körper (B-168). |
 | `enemy-wisp-core` | `#ffffff` | Irrlicht: heller Kern, Funken. |
 | `enemy-wisp-glow` | `#9effd9` | Irrlicht: flackernder Lichthof. |
+| `enemy-wail-body` | `#d6def5` | Klagegeist: Laken (B-214), α 0,9. |
+| `enemy-wail-shade` | `#8f9cc8` | Klagegeist: Schatten im Laken, Haarsträhnen; Überzug gelähmter Turm α 0,35. |
+| `enemy-wail-void` | `#1c2030` | Klagegeist: Augen und Mund. |
+| `enemy-wail-glow` | `#b8c8ff` | Klagegeist: Lichthof, Lähm-Ring, Plakette-Zeichen. |
 | `enemy-beetle-shell` | `#b0703a` | Panzerkäfer: Schale (B-169). |
 | `enemy-beetle-ridge` | `#7a4a24` | Panzerkäfer: Rillen der Schale, Splitter dunkel. |
 | `enemy-beetle-shine` | `#e8b27a` | Panzerkäfer: Glanz, Splitter hell. |
 | `enemy-beetle-head` | `#3a2a3a` | Panzerkäfer: Kopf. |
 | `enemy-beetle-soft` | `#e9a98c` | Panzerkäfer: weicher Leib ohne Schale. |
 | `enemy-beetle-soft-line` | `#b8705a` | Panzerkäfer: Linien am weichen Leib. |
-| `enemy-digger-coat` | `#4a3c34` | Totengräber: Mantel (B-213). |
+| `enemy-digger-coat` | `#7d6c58` | Totengräber: Mantel (B-213). |
 | `enemy-digger-coat-dark` | `#2e2420` | Totengräber: Stiefel, Flicken, Hutband-Grund. |
-| `enemy-digger-hat` | `#2a221e` | Totengräber: Hut mit Krempe. |
+| `enemy-digger-hat` | `#4e4038` | Totengräber: Hut mit Krempe. |
 | `enemy-digger-skin` | `#a3ad8f` | Totengräber: Gesicht und Hand. |
 | `enemy-digger-blade` | `#9a9a90` | Totengräber: Schaufelblatt. |
 | `grave-soil` | `#5a4630` | Grabhügel des Totengräbers (B-213): Erde dunkel. |
@@ -207,6 +235,7 @@ Erzeugt aus `tokens.json` mit `node scripts/design-tokens.mjs`. Nicht von Hand �
 | `night-b` | `#0e0b1a` | Albtraum-Nachthimmel dunkel: Ende der Nachtverläufe. |
 | `night-card-a` | `#4a3550` | Kartenkarte im Albtraum-Modus oben (Holz bei Nacht), Verlauf nach night-card-b. |
 | `night-card-b` | `#2a1d30` | Kartenkarte im Albtraum-Modus unten. |
+| `nm-btn-a` | `#6a4f78` | Licht des runden Knopfs im Albtraum (Blätter-Pfeil der Kartenreihe, B-245), radial bei 35 % 30 % nach night-card-b. style.css --nm-btn-a. |
 | `nightmare-btn-a` | `#5b3f7a` | Albtraum-Knopf und aktiver Umschalter Albtraum oben (Verlauf nach nightmare-btn-b). Text cream. |
 | `nightmare-btn-b` | `#2a1d40` | Albtraum-Knopf unten. |
 | `night-tint` | `rgba(20,12,40,0.62)` | Nacht-Tönung nur über dem Spielfeld (multiply), Albtraum und Nacht-Look. Nie über Rand oder HUD. |
@@ -405,7 +434,7 @@ CSS-px bei 1280x800. Feldmaße in Spiel-px stehen in size.
 | `space-plaque-x` | `18px` | Innenrand rechts der Holzleiste; Abstand der Fähigkeitsknöpfe. |
 | `space-wave-x` | `22px` | Innenrand links/rechts im Wellenknopf; Abstand Turmknöpfe. |
 | `space-section` | `24px` | Abstand zwischen Zellen und Abschnitten der Styleguide-Seite (B-164). |
-| `space-tile` | `16px` | Lücke im Kachelraster der Kartenauswahl (.map-cards), Desktop; Handy quer 8. |
+| `space-tile` | `16px` | Lücke der Kartenreihe (.map-page), Desktop 16, Handy quer 10 (B-245). |
 | `band-min` | `58px` | Mindesthöhe der Bänder über und unter dem Feld (HUD, Wellenknopf). |
 | `side-min` | `100px` | Mindestbreite der Seitenzonen (Fähigkeiten links, Türme rechts). |
 
@@ -478,6 +507,9 @@ Knopf- und Feldgrößen. Tippziel nie unter 44 px.
 | `size-wave-h-compact` | `56px` | Wellenknopf Handy quer bis B-137 (zweizeilig, 18 px Schrift); seit B-137 rund, siehe size-wave-round. |
 | `size-wave-round` | `104px` | Runder Wellenknopf unten rechts im Handy-Querformat (B-137), Schrift 18 px zweizeilig, Fortschritt 18 px vom Rand; schmaler, wenn die Seite neben dem Feld knapp ist. |
 | `size-round` | `48px` | Runder Knopf (Hilfe, Ton, Tempo, Pause). |
+| `size-round-lg` | `56px` | Runder Blätter-Pfeil der Kartenreihe Desktop (B-245); Handy quer size-touch-min 44. |
+| `size-page-dot` | `14px` | Seitenpunkt der Kartenreihe (Rand 2) in einem Tippziel size-touch-min 44 (B-245). |
+| `size-page-dot-active` | `34px x 14px` | Aktiver Seitenpunkt der Kartenreihe (breiter als inaktiv, nicht nur Farbe; B-245). |
 | `size-hud-h` | `56px` | Holzleiste Höhe. |
 | `size-side-col-mobile` | `104px` | Handy quer: Breite der Bedienspalte je Seite neben dem Feld (Knöpfe 48 + 8 + 48, HUD höchstens so breit); --col in style.css. |
 | `size-ability-mobile` | `56px` | Fähigkeitsknopf auf dem Handy. |
@@ -488,11 +520,17 @@ Knopf- und Feldgrößen. Tippziel nie unter 44 px.
 | `size-ring-btn` | `60px` | Knopf im Ringmenü (Turm im Bau-Ring, Aktion im Turm-Ring); Handy 48 (size-round). |
 | `size-ring-close` | `44px` | Schließen-Knopf im Turm-Ring (ink, ×). |
 | `ring-radius` | `68px` | Mindestradius des Ringmenüs (RING_MENU.minRadius; sonst 1,55 Kacheln, kompakt 62). |
-| `size-map-card` | `196px` | Kartenkachel Breite = Höhe (wie size-map-tile, Kartentisch B-211); 4 Spalten 182, unter 1100 px 196/144, Handy quer Höhe min(121, (100vh - 148) / 2), Breite + 20. |
-| `size-map-thumb` | `184px` | Vorschaubild der Kartenkachel Breite (Höhe 128, Seitenverhältnis 344:240, cover); Handy quer 133 x 93. |
-| `size-map-tile` | `196px` | Kartenkachel Desktop (Breite = Höhe) im Kartentisch, ersetzt im Start die Rolle von 224 x 420 (B-191). |
-| `size-map-detail` | `400px` | Detailtafel der Kartenauswahl (.map-detail) Desktop 400 x 408; unter 1100 px 360 x 384; Handy quer Restbreite, mind. 210. |
+| `size-map-card` | `208px x 300px` | Kartenkarte der Kartenreihe (B-245) Desktop 208 x 300, Breite min(208, (100vw - 240) / 5), Höhe (Breite - 12) * 240 / 344 + 163; Handy quer 136 x 176 (Breite min(136, (100vw - Safe-Area - 144) / 5, (100vh - 301) * 344 / 240 + 8), Höhe (Breite - 8) * 240 / 344 + 87). |
+| `size-map-thumb` | `196px x 136px` | Vorschaubild der Kartenkarte (Seitenverhältnis 344:240, cover), Desktop 196 x 136, Handy quer 128 x 88. |
 | `size-end-card` | `520px` | Spielende-Plakette Breite (höchstens 100vw − 56). |
 | `size-tile` | `40px` | Kachel in Spiel-px (TILE). Feld 20 x 14 Kacheln = 800 x 560. |
 | `size-tile-design` | `57px` | Kachel im Entwurf (FIGURE_STYLE.unit). Formen skalieren mit TILE/57. |
 | `size-frame` | `50px` | Rand um das Feld in Spiel-px (FRAME_MARGIN), Canvas 900 x 660. |
+
+## Bewegung
+
+Dauer und Kurve von Übergängen. prefers-reduced-motion: keine.
+
+| Token | Wert | Verwendung |
+|---|---|---|
+| `motion-page` | `220ms ease-out` | Blätter-Übergang der Kartenreihe (.map-track gleitet, aktiver Seitenpunkt wächst; B-245). |

@@ -223,7 +223,7 @@ test('Gegner-Zeichnung: Hintergrund-Cache bleibt bei Gegnern aller Typen ungesto
 });
 
 // ---------- Stil 1 (G7): Gegner nach dem Entwurf ----------
-const ALL_ENEMIES = ['grunt', 'runner', 'tank', 'boss', 'healer', 'shielded', 'mage', 'skeleton', 'necro', 'beetle', 'bat', 'wisp', 'ember', 'digger'];
+const ALL_ENEMIES = ['grunt', 'runner', 'tank', 'boss', 'healer', 'shielded', 'mage', 'skeleton', 'necro', 'beetle', 'bat', 'wisp', 'ember', 'wail', 'digger'];
 
 // Sichtbare Größe einer Figur in Kacheln: umrandete Formen (Kontur #2b1a10) mal Maßstab, ohne Schatten
 async function figureSize(type, frozen = false) {
@@ -297,7 +297,7 @@ test('Stil 1 Gegner: dunkle Kontur hebt sich >= 0,25 von jeder Wegfarbe ab, Haup
     const road = { ...PATH_STYLE.colors, ...(MAPS[id].theme?.path || {}) }.mid;
     assert.ok(Math.abs(brightness(S.outline) - brightness(road)) >= 0.25, `${id}: Kontur gegen Weg ${road}`);
   }
-  const main = { grunt: '#6cc03a', runner: '#f4cf3a', tank: '#b5663e', boss: '#f2c14e', healer: '#f4f1e6', shielded: '#8a5326', mage: '#7a4bb0', skeleton: '#f2e9d8', necro: '#5b3d8a', beetle: '#b0703a', bat: '#4a3560', wisp: '#c9fff0', ember: '#ff7a1f', digger: '#4a3c34' };
+  const main = { grunt: '#6cc03a', runner: '#f4cf3a', tank: '#b5663e', boss: '#f2c14e', healer: '#f4f1e6', shielded: '#8a5326', mage: '#7a4bb0', skeleton: '#f2e9d8', necro: '#5b3d8a', beetle: '#b0703a', bat: '#4a3560', wisp: '#c9fff0', ember: '#ff7a1f', wail: '#d6def5', digger: '#7d6c58' };
   for (const type of ALL_ENEMIES) {
     const r = await recordEnemy({ type });
     assert.ok(r.print.includes('fill:|' + main[type]), `${type}: Hauptfarbe ${main[type]}`);
@@ -372,9 +372,9 @@ test('Stil 1 Sprites: je Typ x Stufe x Pixeldichte genau einmal gebaut, danach n
     const built = spriteStats.builds - before;
     // Türme Stufe 1/2: 5 Typen x 2, Kanone und Scharfschütze mit Teil vor dem drehenden Rohr (+2 x 2);
     // Stufe 3 (B-173/B-174): feste Teile vor und hinter dem bewegten Teil je ein Sprite (Pfeil, Kanone, Scharfschütze 2; Frost, Blitz 1);
-    // Gegner: 14 Typen x 2 (B-213: Totengräber), Glutling ohne Eis-Fassung nur 1 (B-167 bis B-170)
-    assert.equal(built, 10 + 4 + 8 + 27, 'jede Figur genau ein Sprite');
-    assert.ok(first.drawImage >= 10 + 4 + 8 + 27);
+    // Gegner: 15 Typen x 2 (B-213: Totengräber, B-214: Klagegeist), Glutling ohne Eis-Fassung nur 1 (B-167 bis B-170)
+    assert.equal(built, 10 + 4 + 8 + 29, 'jede Figur genau ein Sprite');
+    assert.ok(first.drawImage >= 10 + 4 + 8 + 29);
     frame(1);
     frame(1);
     assert.equal(spriteStats.builds - before, built, 'zweiter Frame baut nichts neu');
@@ -1963,6 +1963,52 @@ test('B-212: Trupp-Ereignis leuchtet am richtigen Friedhof auf und endet nach 0,
   assert.equal(m.depth, 0);
 });
 
+// ---------- B-214: Klagegeist ----------
+import { wailRings, drawWailPulse, drawWailCharge, wailCharge, wailPulseLift } from '../src/render-wail.js';
+import { ENEMY_STYLE as ES_B214 } from '../src/config.js';
+
+test('B-214 Klagegeist: schwebt (kein Geh-Wippen), Laken in enemy-wail-body statt Irrlicht-Farbe', async () => {
+  const { enemyFigure } = await import('../src/figures.js');
+  const fills = new Set(enemyFigure('wail', false).els.map((e) => e.fill));
+  assert.ok([...fills].some((f) => String(f).includes('214,222,245') || f === '#d6def5'), 'Laken #d6def5');
+  assert.ok(![...fills].some((f) => String(f).includes('#c9fff0')), 'nicht das Irrlicht');
+  // reduzierte Bewegung: steht still (kein Wippen); sonst schwebt er auf und ab
+  const still = new Set(), moving = new Set();
+  for (const time of [0, 0.2, 0.4]) {
+    still.add((await recordEnemy({ type: 'wail' }, time, undefined, true)).print);
+    moving.add((await recordEnemy({ type: 'wail' }, time)).print);
+  }
+  assert.equal(still.size, 1, 'reduziert ohne Wippen');
+  assert.ok(moving.size > 1, 'schwebt');
+  assert.equal(wailPulseLift({ wailAt: 6 }, 0.1, false), ES_B214.wail.pulseLift * (1 - 0.1 / ES_B214.wail.mouthLife), 'hebt sich nach dem Puls');
+  assert.equal(wailPulseLift({ wailAt: 6 }, 0.1, true), 0);
+});
+
+test('B-214 Klagegeist: Puls mit 3 Ringen (versetzt), reduziert 1 Ring; Vorwarn-Ring nur in den letzten 0,8 s', () => {
+  const W = ES_B214.wail, life = W.ringLife + (W.rings - 1) * W.ringGap;
+  const fx = (age) => ({ kind: 'wailPulse', x: 100, y: 100, r: 60, ttl: life - age, max: life });
+  assert.equal(wailRings(fx(W.ringGap * 2 + 0.01)).length, 3, 'alle drei Ringe');
+  assert.equal(wailRings(fx(0.01)).length, 1, 'am Anfang nur der erste');
+  const rs = wailRings(fx(0.25));
+  assert.ok(rs[0].r > rs[1].r && rs[1].r > rs[2].r, 'äußere Ringe zuerst');
+  assert.ok(rs.every((r) => r.r <= 60 && r.width >= W.ringWidth[1] && r.width <= W.ringWidth[0]));
+  assert.equal(wailRings(fx(0.25), true).length, 1, 'reduziert: ein Ring');
+  assert.equal(wailRings(fx(0.25), true)[0].r, 60, 'reduziert: steht beim vollen Radius');
+  const m = mockCtx();
+  drawWailPulse(m.ctx, fx(0.25));
+  assert.equal(m.counts.arc, 3);
+  assert.equal(m.depth, 0);
+  const e = { type: 'wail', x: 50, y: 50, wailAt: 6 };
+  assert.equal(wailCharge(e, 5), 0, 'vor der Vorwarnung nichts');
+  assert.ok(wailCharge(e, 5.6) > 0 && wailCharge(e, 5.9) > wailCharge(e, 5.6), 'Ring blendet ein');
+  const c = mockCtx();
+  drawWailCharge(c.ctx, e, 5.6);
+  assert.equal(c.counts.arc, 1);
+  assert.equal(c.counts.setLineDash, 2, 'gestrichelt, danach zurückgesetzt');
+  const n = mockCtx();
+  drawWailCharge(n.ctx, e, 4);
+  assert.equal(n.counts.arc || 0, 0);
+});
 // ---------- B-213: Totengräber (Bauvorlage Gegner-Totengraeber) ----------
 import { diggerShovelAngle, digClockAngle, riseProgress, digFlip } from '../src/render-digger.js';
 import { enemyFigure as enemyFigureB213 } from '../src/figures.js';
@@ -1971,9 +2017,23 @@ test('B-213 Totengräber: breiter als der Goblin, kleiner als der Troll; SVG mit
   const d = await figureSize('digger'), g = await figureSize('grunt'), t = await figureSize('tank');
   assert.ok(d.w > g.w && d.h < t.h && d.w < t.w, `Totengräber ${d.w.toFixed(2)} x ${d.h.toFixed(2)}`);
   const f = enemyFigureB213('digger', false);
-  assert.ok(f.els.some((el) => el.fill === '#4a3c34'), 'Mantel enemy-digger-coat');
+  assert.ok(f.els.some((el) => el.fill === '#7d6c58'), 'Mantel enemy-digger-coat');
   assert.ok(f.shovel?.some((el) => el.fill === '#9a9a90'), 'Schaufel als eigener Teil (data-part="shovel")');
   assert.ok(!f.still.some((el) => f.shovel.includes(el)), 'Sprite ohne Schaufel');
+});
+
+test('B-246 Totengräber: Mantel hebt sich >= 0,25 vom Moorweg-Kern ab (normal und Albtraum)', async () => {
+  const { MAPS, NM_ENEMY_STYLE } = await import('../src/config.js');
+  const { brightness } = await import('../src/draw-utils.js');
+  const { nmColor } = await import('../src/figures.js');
+  const { nmEnemyStyle } = await import('../src/render-enemies.js');
+  const nmGraveyard = (await import('../src/nm-maps/graveyard.js')).default;
+  const coat = ENEMY_TYPES.digger.color;
+  const core = MAPS.graveyard.theme.painted.mud.core;
+  assert.ok(Math.abs(brightness(coat) - brightness(core)) >= 0.25, `normal: Mantel ${coat} gegen Weg ${core}`);
+  const nmCoat = nmColor(coat, NM_ENEMY_STYLE[nmEnemyStyle('graveyard', true)].shade);
+  const nmCore = nmGraveyard.painted.mud.core;
+  assert.ok(Math.abs(brightness(nmCoat) - brightness(nmCore)) >= 0.25, `Albtraum: Mantel ${nmCoat} gegen Weg ${nmCore}`);
 });
 
 test('B-213 Totengräber: Grab-Uhr proportional zu digT, Schaufel schwingt beim Graben, reduced motion fest', () => {

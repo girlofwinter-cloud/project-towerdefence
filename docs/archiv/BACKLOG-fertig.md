@@ -363,3 +363,38 @@ Ersetzt die Skizzen-Optik (Filter) durch das ausgearbeitete Design. Nur Optik, M
 - Akzeptanzkriterien:
   - render/input/screens-Tests und e2e: Fortsetzen-Knopf nur mit Spielstand, HUD ohne Wellenzahl-Obergrenze, Vorschau sichtbar.
 
+### B-214: Gegner Klagegeist (Nachtfriedhof)
+- Status: erledigt
+- Aufwand: M
+- Idee: Lähmt alle 6 s Türme im Radius 1,5 für 1,5 s; belohnt verteiltes Bauen. Grob: HP 70, Tempo 1,3, Belohnung 8, Leck 1, ab Welle 9.
+- Akzeptanzkriterien:
+  - Test: gelähmter Turm schießt nicht.
+  - Sichtbarer Ring und Lähm-Zeichen am Turm, nicht nur über Farbe.
+
+### B-217: Nachtfriedhof Balancing (ganz am Ende, nach B-213 bis B-215)
+- Status: erledigt
+- Aufwand: M
+- Idee: Balancing der fertigen Karte mit neuen Gegnern und Rotation, normal und Albtraum. Stand ohne neue Gegner (2026-11-28): perfekt Welle 20 mit 10/10 Leben, Kanonen-Mix Welle 20 mit 4 Leben.
+- Akzeptanzkriterien:
+  - Balancing-Sim: Welle 20 ohne Lebensverlust mit optimalem Spiel möglich; ohne Türme an den Nebenwegen gehen Leben verloren. Kanonen-Mix mitmessen.
+  - Zahlen (GRAVEYARD, Gegnerwerte) legt der Orchestrator dem Menschen vor dem Merge vor.
+
+### B-247: Nachtfriedhof: Grab-Skelette langsam, mit Aufsteigen aus dem Grab
+- Status: fertig
+- Aufwand: S
+- Idee: Vom Menschen gewünscht (2026-11-28). Skelette aus den Friedhof-Trupps (B-210) und aus den Grabhügeln des Totengräbers (B-213) laufen mit 0,6 Kacheln/s statt 0,9 (normale Skelette, z. B. der Nekromantin, bleiben 0,9). Friedhof-Skelette steigen beim Erscheinen sichtbar aus dem Boden, wie die ausgegrabenen Skelette des Totengräbers (riseProgress).
+- Akzeptanzkriterien:
+  - Test: Friedhof- und Totengräber-Skelette haben speed 0,6 (mal enemySpeed-Modifikator), Nekromanten-Skelette 0,9; Zahlen in config.js.
+  - Test: Friedhof-Skelette haben riseAt/riseIdx; Aufsteigen nur Optik, reduced motion ohne Animation.
+  - Balancing gemessen (`npm run test:balance`), Ergebnis an den Menschen vor dem Merge.
+### B-245: Startbildschirm: Kartenreihe mit Blättern (ersetzt Kartentisch)
+- Status: fertig
+- Aufwand: M
+- Idee: Variante C aus Claude Design (vom Menschen freigegeben, https://claude.ai/artifact/UVZiBkQK3u7KWvzs9zRoc7#artboard-VarianteC). Eine Reihe mit 5 großen Karten je Seite, runde Blätter-Pfeile, Seitenpunkte, ein Klick startet. Detailtafel und Zwei-Klick-Wahl entfallen. Bauvorlage: `docs/design/elemente/Startbildschirm-Kartenreihe.md`.
+- Akzeptanzkriterien: siehe "Messbare Abnahme" in der Bauvorlage; Eingabe-/Layout-Tests des Kartentischs werden ersetzt (Liste im PR, Freigabe durch den Menschen).
+
+### B-246: Nachtfriedhof neu zeichnen (Variante B "Gräberallee, Moorpfad")
+- Status: fertig
+- Aufwand: L
+- Idee: Der Mensch hat den Neuentwurf Variante B freigegeben (https://claude.ai/artifact/UcdkuEe2bRMz4ou8M17vot#artboard-VarianteB, Albtraum: #artboard-VarianteBAlbtraum). Moorweg aus nasser Erde, Friedhöfe mit Eisenzaun und Torbogen, Nebenwege als Moos-Allee ohne Straße, ruhiger Rand. Nur Zeichnen: Weg-Daten, graveyards, graveMounds, obstacles bleiben. Bauvorlage: `docs/design/elemente/Karte-Nachtfriedhof-B.md`.
+- Akzeptanzkriterien: siehe "Messbare Abnahme" in der Bauvorlage; Totengräber auf dem Moorweg gut sichtbar (Screenshot).

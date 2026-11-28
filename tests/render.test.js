@@ -2405,8 +2405,9 @@ test('B-190: nmColor nach Formel, NM_KEEP bleibt, Augen in Stilfarbe', async () 
       const f = enemyFigure(t, false, undefined, s);
       assert.ok(f.els.some((e) => e.fill === withAlpha(eye, 0.5)), `${t}/${s}: Fußaura in Augenfarbe`);
       if (t === 'wisp') assert.ok(fills(f).has(withAlpha(eye, 0.22)), `${s}: Irrlicht-Schein in Augenfarbe`);
+      else if (t === 'wail') assert.ok(fills(f).has(withAlpha(eye, 0.2)), `${s}: Klagegeist-Schein in Augenfarbe (B-214, Augen schon leer)`);
       else if (t !== 'necro') assert.ok(fills(f).has(eye), `${t}/${s}: Augenfarbe`);
-      if (t !== 'wisp' && t !== 'necro') assert.ok(enemyFigure(t, false, undefined, s).els.some((e) => e.fill === eye && e.d), `${t}/${s}: Augenschlitz`);
+      if (t !== 'wisp' && t !== 'wail' && t !== 'necro') assert.ok(enemyFigure(t, false, undefined, s).els.some((e) => e.fill === eye && e.d), `${t}/${s}: Augenschlitz`);
     }
   }
   assert.ok(!enemyFigure('necro', false, undefined, 'A').els.some((e) => e.fill === NM_ENEMY_STYLE.A.eye && e.d), 'Nekromantin ohne Augen-Overlay');
@@ -2618,29 +2619,68 @@ test('Boss-Leiste: zu schmale Lücke (Albtraum-Plakette) -> volle Breite unter d
   assert.equal(bossBarLayout(NaN, NaN, 0, 0), null);
 });
 
-// B-216: Albtraum Nachtfriedhof: eigene Datei, Glutrisse und Tor-Schein nur auf Friedhofkacheln (nicht bebaubar), rote Augen
-test('B-216: Albtraum Nachtfriedhof: Glutrisse und Tore nicht auf Bauplätzen, rote Augen im Randwald', async () => {
+// B-216: Albtraum Nachtfriedhof: eigene Datei, Tor-Schein nur auf Friedhofkacheln (nicht bebaubar), rote Augen
+// B-246 (Variante B): Glutrisse entfallen, eine Gruft, Laternen glimmen, Augen in hohlen Randbäumen (eyeGnarl)
+test('B-216: Albtraum Nachtfriedhof: Tore und Laternen nicht auf Bauplätzen, rote Augen im Randwald', async () => {
   const { NM_MAPS } = await import('../src/nm-maps/index.js');
-  const { CRACKS, DOORS } = await import('../src/nm-maps/graveyard.js');
+  const { DOORS, LANTERNS } = await import('../src/nm-maps/graveyard.js');
   const { createGame, canBuild } = await import('../src/game.js');
-  const { PAINTED_STYLE } = await import('../src/config.js');
   const nm = NM_MAPS.graveyard;
-  assert.ok(nm && nm.painted.ground[1] === '#2a2232');
+  assert.ok(nm && nm.painted.ground[1] === '#3a3046');
   const s = createGame({ mapId: 'graveyard', mode: 'nightmare' });
-  assert.ok(CRACKS.length >= 6 && CRACKS.length <= 8);
-  const U = PAINTED_STYLE.unit;
-  for (const [x, y] of CRACKS) {
-    for (const [dx, dy] of [[0, 0], [40, 0], [0, 12], [40, 12]]) {
-      const c = Math.floor((x + dx) / U), r = Math.floor((y + dy) / U);
-      assert.equal(canBuild(s, c, r).ok, false, `Glutriss auf Bauplatz ${c},${r}`);
-    }
-  }
-  for (const [x, y] of DOORS) assert.equal(canBuild(s, Math.floor(x / TILE), Math.floor(y / TILE)).ok, false);
-  assert.ok(nm.motion.some((m) => m.kind === 'blink' && m.color === '#ff3a3a' && m.count[0] === 5));
-  assert.ok(nm.shapes.eyeTree.eyes.length === 1 && nm.frame.big.includes('eyeTree'));
+  assert.equal(DOORS.length, 1);
+  assert.equal(LANTERNS.length, 4);
+  for (const [x, y] of [...DOORS, ...LANTERNS]) assert.equal(canBuild(s, Math.floor(x / TILE), Math.floor(y / TILE)).ok, false);
+  assert.ok(nm.motion.some((m) => m.kind === 'blink' && m.color === '#ff3a3a' && m.count[0] === 3));
+  assert.ok(nm.shapes.eyeGnarl.eyes.length === 1 && nm.frame.big.includes('eyeGnarl'));
   // Wege und Bauplätze wie die normale Karte
   const n = createGame({ mapId: 'graveyard' });
   assert.deepEqual([...s.blocked].sort(), [...n.blocked].sort());
+});
+
+// ---------- B-214: Lähm-Plakette am Turm ----------
+test('B-214: gelähmter Turm trägt die Plakette (Spirale, Restzeit-Bogen) über der Turmspitze, sonst nicht', async () => {
+  const { drawTowerStun, stunBadgeAt, STUN_SPIRAL } = await import('../src/render-wail.js');
+  const { ENEMY_STYLE } = await import('../src/config.js');
+  const W = ENEMY_STYLE.wail;
+  // Aufrufe mitschreiben (arc mit Winkeln, Kurven der Spirale)
+  const rec = () => {
+    const calls = [];
+    const ctx = new Proxy({}, { get: (_, k) => (...a) => { calls.push([k, ...a]); }, set: () => true });
+    return { ctx, calls };
+  };
+  const t = { type: 'arrow', level: 1, x: 100, y: 100, stunned: 0.75, stunMax: 1.5 };
+  const r = rec();
+  drawTowerStun(r.ctx, t, 0.3);
+  assert.equal(r.calls.filter((c) => c[0] === 'quadraticCurveTo').length, STUN_SPIRAL.length - 1, 'Spirale gezeichnet');
+  const arcs = r.calls.filter((c) => c[0] === 'arc');
+  const bogen = arcs.find((c) => c[3] === W.arcR);
+  assert.ok(bogen, 'Restzeit-Bogen');
+  assert.ok(Math.abs(bogen[5] - bogen[4] - Math.PI) < 1e-9, 'halbe Restzeit = halber Kreis');
+  const r2 = rec();
+  drawTowerStun(r2.ctx, { ...t, stunned: 1.5 }, 0.3);
+  const voll = r2.calls.find((c) => c[0] === 'arc' && c[3] === W.arcR);
+  assert.ok(Math.abs(voll[5] - voll[4] - 2 * Math.PI) < 1e-9, 'volle Restzeit = ganzer Kreis');
+  assert.equal(r.calls.filter((c) => c[0] === 'save').length, r.calls.filter((c) => c[0] === 'restore').length);
+  // Lage: über der Turmspitze, waagerecht mittig
+  const at = stunBadgeAt(t);
+  assert.equal(at.x, t.x);
+  assert.ok(at.y < t.y - TILE * 0.3, `über dem Turm (${at.y})`);
+  assert.deepEqual(r.calls.find((c) => c[0] === 'translate').slice(1), [at.x, at.y]);
+  // nicht gelähmt: nichts
+  const n = rec();
+  drawTowerStun(n.ctx, { ...t, stunned: 0 }, 0.3);
+  assert.equal(n.calls.length, 0);
+  // im Spiel: render zeichnet die Plakette nur am gelähmten Turm
+  const { render } = await import('../src/render.js');
+  const s = createGame({ mapId: 'graveyard' });
+  s.gold = 1e5;
+  let built = 0;
+  for (let c = 0; c < 20 && built < 2; c++) for (let row = 0; row < 14 && built < 2; row++) if (buildTower(s, 'arrow', c, row).ok) built++;
+  const count = () => { const m = mockCtx(); render(m.ctx, s, {}); assert.equal(m.depth, 0); return m.counts.quadraticCurveTo || 0; };
+  const base = count();
+  s.towers[0].stunned = 1; s.towers[0].stunMax = 1.5;
+  assert.equal(count() - base, STUN_SPIRAL.length - 1, 'eine Plakette');
 });
 
 // ---------- B-213: Grabhügel des Totengräbers ----------

@@ -228,21 +228,23 @@ const threeStars = () => ({
   nightmare: { [M0]: { bestWave: MAX_WAVES, badge: 1 } },
 });
 
-test('B-191 mapSlotHtml Albtraum: Stil-Schild je Karte, Bedingungskasten mit Gold-Bedingung, gesperrt mit Hinweis und aria-disabled', () => {
+test('B-191/B-245 mapSlotHtml Albtraum: Stil-Schild je Karte, drei Abzeichen, gesperrt mit Hinweis und aria-disabled', () => {
   const p = threeStars();
   const cards = mapCards(p);
   for (const card of cards.filter((c) => c.nightmare)) {
     const html = mapSlotHtml(card, 'nightmare', p);
     assert.match(html, new RegExp(`class="map-style"><i style="background:${NM_ENEMY_STYLE[NM_STYLE_OF_MAP[card.id]].eye}"></i>${NM_STYLE_NAME[card.id]}<`));
-    assert.match(html, new RegExp(`class="map-cond"><span>Gold: ${GOLD_CONDITIONS[card.id].label}</span>`));
-    assert.match(html, new RegExp(`class="map-nightmare" data-map="${card.id}"`));
-    assert.doesNotMatch(html, /aria-disabled/);
+    // B-245: Bedingungen stehen nicht mehr in einem Kasten auf der Karte, sondern im Hinweis (Hover/Fokus); Karte startet direkt
+    assert.equal((html.match(/class="badge /g) ?? []).length, 3, 'drei Abzeichen statt Sternen');
+    assert.match(html, new RegExp(`^<button type="button" class="map-card plq" data-map="${card.id}"`));
+    assert.doesNotMatch(html, /aria-disabled|map-cond|map-nightmare/);
   }
   const locked = cards.find((c) => !c.nightmare);
   const html = mapSlotHtml(locked, 'nightmare', p);
   assert.match(html, new RegExp(NM_NEED));
-  assert.match(html, /class="map-nightmare locked"[^>]*aria-disabled="true"/);
-  assert.match(html, /Gesperrt<\/button>$/);
+  assert.match(html, /^<button type="button" class="map-card plq"[^>]*aria-disabled="true">/);
+  assert.match(html, /class="map-lock"/);
+  assert.match(html, new RegExp(`class="map-best">${NM_NEED}<`));
   assert.doesNotMatch(html, /map-badges|map-cond/);
   // Bedingungskasten: nächste Stufe bzw. alles geholt
   assert.deepEqual(nightmareCardInfo(p, M0), { cond: `Gold: ${GOLD_CONDITIONS[M0].label}`, next: 'nächstes: Silber' });
@@ -327,7 +329,7 @@ test('B-192 nightmareLoseView: Titel mit Welle, Werte, Tipp aus NM_TIPS, Slots; 
 });
 
 // ---------- B-235: Endlos-Ansicht der Kartenauswahl ----------
-import { endlessCards, endlessCounterText, endlessResultLines, ENDLESS_LOCKED, confirmLeaveText, tileHtml as endlessTile, detailHtml as endlessDetail, tileTap as endlessTap } from '../src/screens.js';
+import { endlessCards, endlessCounterText, endlessResultLines, ENDLESS_LOCKED, confirmLeaveText, tileHtml as endlessTile, mapSlotHtml as endlessSlot, cardTap as endlessTap } from '../src/screens.js';
 
 test('B-235 endlessCards: gesperrt ohne Sieg, offen nach Sieg, Rekord mit Wiederholung, Fortsetzen nur mit Lauf', () => {
   const [A, B, C] = MAP_ORDER;
@@ -350,38 +352,35 @@ test('B-235 endlessCards: gesperrt ohne Sieg, offen nach Sieg, Rekord mit Wieder
   assert.equal(endlessCards(p, { [A]: 'x' })[0].resumeWave, 0);
 });
 
-test('B-235 Kartentisch Endlos: Kachel mit Rekord, Tafel mit Fortsetzen und Neuer Lauf, gesperrt mit Hinweis', () => {
+test('B-235/B-245 Kartenreihe Endlos: Karte mit Rekord bzw. „Weiter ab Welle n“, Knopf „neuer Lauf“ nur mit Lauf, gesperrt mit Hinweis', () => {
   const p = emptyProgress();
   p.maps[MAP_ORDER[0]] = { bestWave: MAX_WAVES, stars: 3 };
   p.endless = { [MAP_ORDER[0]]: { bestWave: 9, retried: true } };
   const [withRun, locked] = endlessCards(p, { [MAP_ORDER[0]]: 4 });
-  // Kachel: Rekord, kein Knopf; gesperrt aria-disabled (wählbar zur Info) mit Hinweis
+  // Karte mit gespeichertem Lauf: „Weiter ab Welle 4“, daneben (Geschwister) der runde Knopf „neuer Lauf“
   const t = endlessTile(withRun, 'endless', p);
-  assert.match(t, /^<button class="map-card plq" data-map="[^"]+"[^>]*aria-pressed="false">/);
-  assert.match(t, /class="map-best">Rekord: Welle 9</, 'Kachel kurz, Zusatz nur in der Tafel');
+  assert.match(t, /^<button type="button" class="map-card plq" data-map="[^"]+" aria-label="[^"]*gespeicherter Lauf bei Welle 4">/);
+  assert.match(t, /class="map-best">Weiter ab Welle 4</);
   assert.doesNotMatch(t, /map-run|map-play|map-stars/);
-  const tl = endlessTile(locked, 'endless', p);
+  const slot = endlessSlot(withRun, 'endless', p);
+  assert.match(slot, /<\/button><button type="button" class="map-run new" data-map="[^"]+" data-run="new" aria-label="[^"]+: neuen Endlos-Lauf starten">/);
+  assert.doesNotMatch(slot, /data-run="resume"/, 'Fortsetzen ist die Karte selbst');
+  // ohne Lauf: Rekord kurz, kein Knopf „neuer Lauf“
+  const freshCard = endlessCards(p, {})[0];
+  assert.match(endlessTile(freshCard, 'endless', p), /class="map-best">Rekord: Welle 9</);
+  assert.doesNotMatch(endlessSlot(freshCard, 'endless', p), /map-run/);
+  // gesperrt: aria-disabled, kurze Zeile, Grund im Namen, kein Knopf
+  const tl = endlessSlot(locked, 'endless', p);
   assert.match(tl, /aria-disabled="true"/);
   assert.doesNotMatch(tl, / disabled[ >]/);
   assert.match(tl, /class="map-best">Normal-Sieg nötig</);
   assert.match(tl, /aria-label="[^"]*Gewinne die Karte erst im Normalmodus"/);
-  // Tafel mit gespeichertem Lauf: „Fortsetzen (Welle 4)“ vor „Neuer Lauf“
-  const d = endlessDetail(withRun, 'endless', p);
-  assert.match(d, /Rekord: Welle 9 \(mit Wiederholung\)/);
-  assert.match(d, /data-run="resume"[^>]*>.*Fortsetzen \(Welle 4\).*data-run="new"[^>]*>.*Neuer Lauf/);
-  // ohne Lauf nur „Neuer Lauf“
-  const fresh = endlessDetail(endlessCards(p, {})[0], 'endless', p);
-  assert.doesNotMatch(fresh, /data-run="resume"/);
-  assert.match(fresh, /data-run="new"/);
-  // gesperrt: Hinweis und Knopf „Gesperrt“, keine Lauf-Knöpfe
-  const dl = endlessDetail(locked, 'endless', p);
-  assert.match(dl, /Gewinne die Karte erst im Normalmodus/);
-  assert.match(dl, /class="map-play locked"[^>]*aria-disabled="true"[^>]*>.*Gesperrt<\/button>$/);
-  assert.doesNotMatch(dl, /map-run/);
-  // Tipp: gesperrte Karte nur wählen, gewählte offene starten
-  assert.equal(endlessTap(locked, 'endless', withRun.id), 'select');
-  assert.equal(endlessTap(locked, 'endless', locked.id), 'none');
-  assert.equal(endlessTap(withRun, 'endless', withRun.id), 'start');
+  assert.match(tl, /class="map-lock"/);
+  assert.doesNotMatch(tl, /map-run/);
+  // Tipp: gesperrte Karte tut nichts, offene startet sofort
+  assert.equal(endlessTap(locked, 'endless'), 'none');
+  assert.equal(endlessTap(withRun, 'endless'), 'start');
+  assert.equal(endlessTap(freshCard, 'endless'), 'start');
 });
 
 test('confirmLeaveText: Endlos-Lauf bleibt bis zum letzten Wellenende gespeichert', () => {
@@ -395,7 +394,7 @@ test('B-235 Endlos-Ansicht hat alle sechs Karten inklusive Nachtfriedhof', () =>
   const cards = endlessCards(emptyProgress(), {}, { allOpen: true });
   assert.equal(cards.length, 6);
   assert.ok(cards.some((c) => c.id === 'graveyard' && c.name === MAPS.graveyard.name));
-  for (const c of cards) assert.match(endlessDetail(c, 'endless', emptyProgress()), new RegExp(`class="map-name">${c.name}<`));
+  for (const c of cards) assert.match(endlessSlot(c, 'endless', emptyProgress()), new RegExp(`class="map-name">${c.name}<`));
 });
 
 test('B-235 Kopf, Zähler und Endzeilen der Endlos-Ansicht', () => {
@@ -408,76 +407,87 @@ test('B-235 Kopf, Zähler und Endzeilen der Endlos-Ansicht', () => {
   assert.deepEqual(endlessResultLines({ bestWave: 20 }, { bestWave: 20, retried: true }), ['Rekord: Welle 20 (mit Wiederholung)']);
 });
 
-// ---------- B-211: Kartentisch (Kachel, Detailtafel, Auswahl) ----------
-import { tileHtml, detailHtml, tileTap, moveFocusRow, tableCols } from '../src/screens.js';
-test('B-211 tableCols: zwei Reihen, mindestens 3 Spalten', () => {
-  assert.deepEqual([4, 5, 6, 7, 8].map(tableCols), [3, 3, 3, 4, 4]);
+// ---------- B-245: Kartenreihe (Seiten, Klick startet, Wischen, Karte) ----------
+import { tileHtml, pageCount, pageOf, cardTap, swipeDir, moveFocus as moveFocusPages } from '../src/screens.js';
+import { SCREENS } from '../src/config.js';
+test('B-245 pageCount/pageOf: je Seite SCREENS.pageSize (5) Karten', () => {
+  assert.equal(SCREENS.pageSize, 5);
+  assert.deepEqual([1, 5, 6, 10, 11, 15].map(pageCount), [1, 1, 2, 2, 3, 3]);
+  assert.equal(pageCount(0), 1, 'mindestens eine Seite');
+  assert.deepEqual([0, 1, 2, 3, 4, 5, 9, 10].map(pageOf), [0, 0, 0, 0, 0, 1, 1, 2]);
 });
-test('B-211 tileTap: Klick auf eine andere Kachel wählt nur (auch gesperrt), auf die gewählte startet nur, wenn spielbar', () => {
+test('B-245 cardTap: offene Karte startet sofort, gesperrte (Normal oder Albtraum) tut nichts', () => {
   const cards = mapCards(threeStars());
   const [a, b] = cards;
   const last = cards[cards.length - 1]; // 2 Sterne: Normal offen, Albtraum gesperrt
-  assert.equal(tileTap(b, 'normal', a.id), 'select');
-  assert.equal(tileTap(a, 'normal', a.id), 'start');
-  assert.equal(tileTap(last, 'nightmare', a.id), 'select');
-  assert.equal(tileTap(last, 'nightmare', last.id), 'none', 'Albtraum gesperrt: nicht startbar');
-  assert.equal(tileTap(last, 'normal', last.id), 'start');
+  assert.equal(cardTap(a, 'normal'), 'start');
+  assert.equal(cardTap(b, 'normal'), 'start');
+  assert.equal(cardTap(a, 'nightmare'), 'start');
+  assert.equal(cardTap(last, 'nightmare'), 'none', 'Albtraum gesperrt: nicht startbar');
+  assert.equal(cardTap(last, 'normal'), 'start');
   const fresh = mapCards(emptyProgress());
-  assert.equal(tileTap(fresh[1], 'normal', fresh[0].id), 'select', 'gesperrte Karte wählbar zur Info');
-  assert.equal(tileTap(fresh[1], 'normal', fresh[1].id), 'none');
+  assert.equal(cardTap(fresh[0], 'normal'), 'start');
+  assert.equal(cardTap(fresh[1], 'normal'), 'none', 'gesperrt');
 });
-test('B-211 moveFocusRow: springt um cols, nur auf offene Karten, am Rand bleibt die Wahl', () => {
+test('B-245 swipeDir: nach links wischen = nächste Seite, zu kurz oder eher senkrecht = nichts', () => {
+  assert.equal(SCREENS.swipeMin, 40);
+  assert.equal(swipeDir(-60, 10), 1);
+  assert.equal(swipeDir(60, -10), -1);
+  assert.equal(swipeDir(30, 0), 0, 'zu kurz');
+  assert.equal(swipeDir(-39, 0), 0);
+  assert.equal(swipeDir(-40, 0), 1, 'genau swipeMin');
+  assert.equal(swipeDir(50, 80), 0, 'eher senkrecht');
+  assert.equal(swipeDir(-50, 50), 0, 'gleich: kein Blättern');
+});
+test('B-245 Pfeil rechts springt über die Seitengrenze zur nächsten spielbaren Karte, gesperrte werden übersprungen', () => {
   const open = mapCards(emptyProgress(), { allOpen: true });
-  assert.equal(moveFocusRow(open, open[0].id, 1, 3), open[3].id);
-  assert.equal(moveFocusRow(open, open[3].id, -1, 3), open[0].id);
-  assert.equal(moveFocusRow(open, open[0].id, -1, 3), open[0].id);
-  assert.equal(moveFocusRow(open, open[3].id, 1, 3), open[3].id);
-  const fresh = mapCards(emptyProgress());
-  assert.equal(moveFocusRow(fresh, fresh[0].id, 1, 3), fresh[0].id, 'gesperrte Zielkarte');
+  const ids = open.map((c) => c.id);
+  const n = SCREENS.pageSize;
+  const to = moveFocusPages(open, ids[n - 1], 1);
+  assert.equal(to, ids[n], 'erste Karte der nächsten Seite');
+  assert.equal(pageOf(ids.indexOf(to)), 1);
+  assert.equal(moveFocusPages(open, ids[n], -1), ids[n - 1]);
+  // Albtraum: gesperrte letzte Karte wird übersprungen, am Rand bleibt die Wahl
+  const nmCards = mapCards(threeStars()).map((c) => ({ ...c, open: c.nightmare }));
+  const lastOpen = nmCards.filter((c) => c.open).at(-1).id;
+  assert.equal(moveFocusPages(nmCards, lastOpen, 1), lastOpen);
 });
-test('B-211 tileHtml/detailHtml: Kachel mit Bestwert und Sternen bzw. Mini-Abzeichen, Tafel Normal/Albtraum/gesperrt', () => {
+test('B-245 tileHtml: Karte mit Sternen 28, Bestwert und Albtraum-Pille bzw. Stil-Schild und Abzeichen 28; gesperrt Normal disabled, Albtraum aria-disabled', () => {
   const p = threeStars();
   const cards = mapCards(p);
   const last = cards[cards.length - 1];
-  // Kachel Normal: Sterne auf der Vorschau, Bestwert, kein Knopf in der Kachel
+  // Normal: Sterne 28 unter dem Namen, Bestwert, Pille „Albtraum offen“, kein Knopf in der Karte, kein aria-pressed (Klick startet)
   const t = tileHtml(cards[0], 'normal', p);
-  assert.match(t, /^<button class="map-card plq" data-map="[^"]+"[^>]*aria-pressed="false">/);
+  assert.match(t, /^<button type="button" class="map-card plq" data-map="[^"]+" aria-label="[^"]+">/);
+  assert.match(t, /class="map-name">[^<]+<\/span><span class="map-stars"><svg width="28"/);
+  assert.equal((t.match(/<svg width="28"/g) ?? []).length, STAR_COUNT);
   assert.match(t, /class="map-best">Beste Welle 20 \/ 20</);
-  assert.doesNotMatch(t, /map-play|map-nightmare|map-badges/);
-  // Kachel Albtraum: drei Mini-Abzeichen 20, gesperrt aria-disabled (wählbar) statt disabled
+  assert.match(t, /class="map-nm-open"/);
+  assert.doesNotMatch(t, /map-play|map-nightmare|map-badges|aria-pressed|map-style/);
+  assert.match(tileHtml(last, 'normal', p), /class="map-nm-locked">Albtraum ab 3 Sternen/);
+  // Albtraum: Stil-Schild, drei Abzeichen 28, Zeile; gesperrt aria-disabled statt disabled, Schloss, „3 Sterne nötig“
   const tn = tileHtml(cards[0], 'nightmare', p);
   assert.equal((tn.match(/class="badge /g) ?? []).length, 3);
-  assert.match(tn, /width="20"/);
+  assert.match(tn, /width="28"/);
+  assert.match(tn, /class="map-style"/);
+  assert.doesNotMatch(tn, /map-nm-open|map-nm-locked/);
   const tl = tileHtml(last, 'nightmare', p);
   assert.match(tl, /aria-disabled="true"/);
   assert.doesNotMatch(tl, / disabled[ >]/);
+  assert.match(tl, /class="map-lock"/);
   assert.match(tl, new RegExp(`class="map-best">${NM_NEED}<`));
-  assert.match(tileHtml(mapCards(emptyProgress())[1], 'normal', emptyProgress()), / disabled>/, 'Normal gesperrt bleibt disabled');
-  // Tafel Normal: Name, Sterne, Bestwert, Albtraum-Zeile und Knopf „Spielen“ am Ende
-  const d = detailHtml(cards[0], 'normal', p);
-  assert.match(d, new RegExp(`class="map-name">${cards[0].name}<`));
-  assert.match(d, /Albtraum offen/);
-  assert.match(d, new RegExp(`<button type="button" class="map-play" data-map="${cards[0].id}"[^>]*>Spielen</button>$`));
-  // Tafel Normal gesperrt: „Gewinne erst …“ und Knopf „Gesperrt“ (aria-disabled)
+  // Normal gesperrt: disabled, Schloss, „Gewinne erst …“, keine Pille
   const fresh = mapCards(emptyProgress());
-  const dl = detailHtml(fresh[1], 'normal', emptyProgress());
-  assert.match(dl, /class="map-best">Gewinne erst /);
-  assert.match(dl, /class="map-play locked"[^>]*aria-disabled="true"[^>]*>.*Gesperrt<\/button>$/);
-  // Tafel Albtraum: Slots, Bedingung, Knopf „Albtraum spielen“; gesperrt: „3 Sterne nötig“ und „Gesperrt“
-  const dn = detailHtml(cards[0], 'nightmare', p);
-  assert.match(dn, /class="map-style"/);
-  assert.match(dn, new RegExp(`class="map-badges" data-map="${cards[0].id}"`));
-  assert.match(dn, /class="map-cond"/);
-  assert.match(dn, /Albtraum spielen/);
-  const dnl = detailHtml(last, 'nightmare', p);
-  assert.match(dnl, new RegExp(NM_NEED));
-  assert.match(dnl, /class="map-nightmare locked"[^>]*aria-disabled="true"/);
-  assert.doesNotMatch(dnl, /map-badges|map-cond/);
+  const tf = tileHtml(fresh[1], 'normal', emptyProgress());
+  assert.match(tf, / disabled>/, 'Normal gesperrt bleibt disabled');
+  assert.match(tf, /class="map-lock"/);
+  assert.match(tf, /class="map-best">Gewinne erst /);
+  assert.doesNotMatch(tf, /map-nm-open|map-nm-locked/);
 });
 
 // ---------- B-237: Endlos-Meilensteine in Kachel, Tafel, Zähler und Endzeilen ----------
 import { endlessMilestoneText } from '../src/screens.js';
-test('B-237 Kachel und Tafel zeigen Endlos-Abzeichen bzw. das nächste Ziel', () => {
+test('B-237/B-245 Endlos-Karte zeigt Endlos-Abzeichen und das nächste Ziel', () => {
   const p = emptyProgress();
   const [A, B] = MAP_ORDER;
   p.maps[A] = { bestWave: MAX_WAVES, stars: 3 };
@@ -487,24 +497,23 @@ test('B-237 Kachel und Tafel zeigen Endlos-Abzeichen bzw. das nächste Ziel', ()
   assert.equal(withBadge.goal, 'Nächstes Ziel: Welle 75');
   assert.match(withBadge.label, /Abzeichen Silber, Nächstes Ziel: Welle 75/);
   assert.equal(none.goal, 'Nächstes Ziel: Welle 25');
-  // Kachel: Mini-Abzeichen nur mit Abzeichen (zwei erreicht, eines offen)
+  // Karte: Mini-Abzeichen nur mit Abzeichen (zwei erreicht, eines offen), mit Namen
   const t = endlessTile(withBadge, 'endless', p);
   assert.match(t, /class="map-stars map-minibadges"/);
   assert.equal((t.match(/class="badge t\d/g) ?? []).length, 2);
   assert.equal((t.match(/class="badge open/g) ?? []).length, 1);
   assert.doesNotMatch(endlessTile(none, 'endless', p), /map-stars/);
-  // Tafel: Abzeichen mit Namen und nächstes Ziel, auch ohne Abzeichen
-  const d = endlessDetail(withBadge, 'endless', p);
-  assert.match(d, /aria-label="Bronze: Welle 25"/);
-  assert.match(d, /aria-label="Gold: Welle 75, offen"/);
-  assert.match(d, /class="map-goal">Nächstes Ziel: Welle 75</);
-  assert.match(endlessDetail(none, 'endless', p), /map-goal">Nächstes Ziel: Welle 25</);
+  assert.match(t, /aria-label="Bronze: Welle 25"/);
+  assert.match(t, /aria-label="Gold: Welle 75, offen"/);
+  // Karte: nächstes Ziel, auch ohne Abzeichen
+  assert.match(t, /class="map-goal">Nächstes Ziel: Welle 75</);
+  assert.match(endlessTile(none, 'endless', p), /map-goal">Nächstes Ziel: Welle 25</);
   p.endless[A].badge = 3;
-  assert.match(endlessDetail(endlessCards(p, {})[0], 'endless', p), /map-goal">Alle Meilensteine geschafft</);
+  assert.match(endlessTile(endlessCards(p, {})[0], 'endless', p), /map-goal">Alle Meilensteine geschafft</);
   // gesperrt: keine Abzeichen, kein Ziel
   const locked = endlessCards(p, {})[2];
   assert.equal(locked.open, false);
-  assert.doesNotMatch(endlessDetail(locked, 'endless', p) + endlessTile(locked, 'endless', p), /map-minibadges|map-goal/);
+  assert.doesNotMatch(endlessSlot(locked, 'endless', p), /map-minibadges|map-goal/);
 });
 
 test('B-237 Zähler, Meilenstein-Moment und Endzeilen mit Endlos-Abzeichen', () => {

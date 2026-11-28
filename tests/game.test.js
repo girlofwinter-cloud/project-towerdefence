@@ -6,7 +6,7 @@ import { createGame, mapModifiers, update, buildTower, upgradeTower, sellTower, 
 import { livesText, startButtonView } from '../src/hud.js';
 
 import { buildPath, pointAt, pathTiles } from '../src/path.js';
-import { TOWER_TYPES, MAX_WAVES, START_GOLD, START_LIVES, LOW_LIVES, WAYPOINTS, MAPS, DEFAULT_MAP_ID, TILE, COLS, ROWS, TARGET_MODES, EARLY_START_MAX, LANE_ASYNC, waveFor, waveBonus, waveSummary, hpScale, ENEMY_TYPES, SPEED_STEPS, MAX_SUBSTEP, isBoss, NECRO_WAVE } from '../src/config.js';
+import { TOWER_TYPES, MAX_WAVES, START_GOLD, START_LIVES, LOW_LIVES, WAYPOINTS, MAPS, DEFAULT_MAP_ID, TILE, COLS, ROWS, TARGET_MODES, EARLY_START_MAX, LANE_ASYNC, waveFor, waveBonus, waveSummary, hpScale, ENEMY_TYPES, SPEED_STEPS, MAX_SUBSTEP, isBoss, NECRO_WAVE, NECRO_WAVE_COUNT } from '../src/config.js';
 
 import { run, freeTileNearPath, mockCtx, recordEnemy, enemyExtent } from './helpers.js';
 
@@ -213,7 +213,7 @@ test('waveSummary: Anzahl pro Gegnertyp für Welle 1, 5 und 10', () => {
   assert.deepEqual(waveSummary(5), { grunt: 21, runner: 13, tank: 3, boss: 1 });
   assert.deepEqual(waveSummary(10), { grunt: 36, runner: 23, tank: 6, shielded: 1, mage: 1, healer: 1, boss: 2, bat: 4, ember: 2, wisp: 1 }); // 27.11.: mehr Fledermäuse (Entscheidung des Menschen)
   assert.equal(NECRO_WAVE, 15);
-  assert.equal(waveSummary(15).necro, 2, 'B-127: Nekromantin in Welle 15 (gleiche Anzahl wie der Oger-König)');
+  assert.equal(waveSummary(15).necro, 1, 'B-127: Nekromantin in Welle 15 (28.11.: nur eine, Entscheidung des Menschen)');
   assert.equal(waveSummary(15).boss, undefined);
   for (const w of [1, 5, 10]) {
     const total = Object.values(waveSummary(w)).reduce((a, b) => a + b, 0);
@@ -4092,20 +4092,15 @@ test('Elite: Normalmodus viel leichter (kleiner Schild, schwache Heilung mit Pau
   }
 });
 
-test('Albtraum: Welle 15 bringt nur eine Nekromantin (bossBuff.bossCount), Normalmodus weiter zwei', () => {
-  const count = (s) => {
+test('Welle 15 bringt in beiden Modi nur eine Nekromantin (NECRO_WAVE_COUNT)', () => {
+  for (const mode of ['normal', 'nightmare']) {
+    const s = createGame({ mode });
+    s.wave = NECRO_WAVE - 1;
     startWave(s);
-    return s.spawnQueue.filter((e) => e.type === 'necro').length;
-  };
-  const nm = createGame({ mode: 'nightmare' });
-  const normal = createGame();
-  nm.wave = NECRO_WAVE - 1;
-  normal.wave = NECRO_WAVE - 1;
-  assert.equal(count(nm), 1);
-  assert.equal(count(normal), 2);
-  // Vorschau zeigt dieselbe Anzahl wie die Welle
-  assert.equal(waveSummary(NECRO_WAVE, nm.mapId, nm.modifiers).necro, 1);
-  assert.equal(waveSummary(NECRO_WAVE, normal.mapId, normal.modifiers).necro, 2);
-  // andere Boss-Wellen im Albtraum unverändert
-  assert.equal(waveFor(20, nm.mapId, nm.modifiers).filter((e) => isBoss(e)).length, waveFor(20, nm.mapId).filter((e) => isBoss(e)).length);
+    assert.equal(s.spawnQueue.filter((e) => e.type === 'necro').length, NECRO_WAVE_COUNT, mode);
+    // Vorschau zeigt dieselbe Anzahl wie die Welle
+    assert.equal(waveSummary(NECRO_WAVE, s.mapId, s.modifiers).necro, NECRO_WAVE_COUNT, mode);
+  }
+  assert.equal(NECRO_WAVE_COUNT, 1);
 });
+

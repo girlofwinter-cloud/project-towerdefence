@@ -1,4 +1,4 @@
-// Browser-Test B-235: Endlos-Modus auf dem Kartentisch (nach einem Sieg wählbar), HUD ohne „/ 20“, Fortsetzen.
+// Browser-Test B-235: Endlos-Modus in der Kartenreihe (B-245) (nach einem Sieg wählbar), HUD ohne „/ 20“, Fortsetzen.
 // Ausführen: npm run test:e2e   (braucht Playwright)
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
@@ -37,9 +37,9 @@ async function open(viewport, { phone = false, run = null, progress = PROGRESS }
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto(url);
-  await page.waitForSelector('#start-screen:not([hidden]) .map-card');
+  await page.waitForSelector('#start-screen:not([hidden]) .map-card.current');
   await page.click('.start-mode [data-mode="endless"]');
-  await page.waitForSelector('#start-screen.endless .map-detail .map-name');
+  await page.waitForSelector('#start-screen.endless .map-card .map-name');
   return { ctx, page, errors };
 }
 const box = (page, sel) => page.locator(sel).first().boundingBox();
@@ -47,7 +47,14 @@ const inside = (a, b) => a.x >= b.x - 0.5 && a.y >= b.y - 0.5 && a.x + a.width <
 const noScroll = (page) => page.evaluate(() => document.documentElement.scrollHeight <= innerHeight && document.documentElement.scrollWidth <= innerWidth);
 const shot = (page, name) => page.screenshot({ path: `${process.env.SHOT_DIR || '/tmp'}/${name}.png` }).catch(() => {});
 
-test('B-235 1280x800: Endlos auf dem Kartentisch, alle Karten, Tafel mit Rekord, Lauf gespeichert und fortsetzbar', async () => {
+// Zeile .map-best einzeilig (Höhe höchstens eine Zeilenhöhe)
+const oneLine = (page, sel) => page.$$eval(sel, (cs) => cs.every((c) => {
+  const n = c.querySelector('.map-name');
+  const b = c.querySelector('.map-best');
+  return n.scrollHeight <= n.clientHeight + 1 && b.getBoundingClientRect().height <= parseFloat(getComputedStyle(b).lineHeight) + 1;
+}));
+
+test('B-235/B-245 1280x800: Endlos in der Kartenreihe, alle Karten, Rekord auf der Karte, Lauf gespeichert und per Klick fortsetzbar', async () => {
   const { ctx, page, errors } = await open({ width: 1280, height: 800 });
   assert.equal(await page.locator('.start-mode [data-mode="endless"]').getAttribute('aria-checked'), 'true');
   assert.equal(await page.locator('#start-screen .start-title').textContent(), 'Endlos');
@@ -55,40 +62,37 @@ test('B-235 1280x800: Endlos auf dem Kartentisch, alle Karten, Tafel mit Rekord,
   // drei Knöpfe passen in die Kopf-Plakette
   const head = await box(page, '.start-head');
   for (const b of await page.locator('.start-mode button').all()) assert.ok(inside(await b.boundingBox(), head));
-  // alle Karten (mit Nachtfriedhof) als Kacheln, Tafel daneben
-  assert.equal(await page.locator('.map-cards .map-card').count(), MAP_ORDER.length);
+  // alle Karten (mit Nachtfriedhof) in der Reihe, Seite 1 ohne Überlappung
+  assert.equal(await page.locator('.map-track .map-card').count(), MAP_ORDER.length);
   assert.equal(await page.locator('.map-card[data-map="graveyard"] .map-name').textContent(), MAPS.graveyard.name);
-  const det = await box(page, '.map-detail');
-  for (const c of await page.locator('.map-cards .map-card').all()) { const r = await c.boundingBox(); assert.ok(r.x + r.width <= det.x + 0.5, 'Kachel links der Tafel'); }
+  const row = await page.$$eval('.map-page:not([inert]) .map-card', (cs) => cs.map((c) => c.getBoundingClientRect().toJSON()));
+  for (let i = 1; i < row.length; i++) assert.ok(row[i].left >= row[i - 1].right, 'Karten nebeneinander ohne Überlappung');
   assert.ok(await noScroll(page), 'kein Scrollen');
-  // erste Karte gewählt: Rekord, nur „Neuer Lauf“; zweite gesperrt mit Hinweis
-  assert.match(await page.locator(`.map-card[data-map="${M0}"] .map-best`).textContent(), /Rekord: Welle 9/);
-  assert.equal(await page.locator('.map-detail').getAttribute('data-map'), M0);
-  assert.equal(await page.locator('.map-detail .map-best').textContent(), 'Rekord: Welle 9 (mit Wiederholung)');
-  assert.equal(await page.locator('.map-detail .map-run[data-run="resume"]').count(), 0);
-  assert.equal(await page.locator(`.map-card[data-map="${M1}"]`).getAttribute('aria-disabled'), 'true');
-  await page.click(`.map-slot:has(.map-card[data-map="${M1}"])`);
-  assert.equal(await page.locator('.map-detail').getAttribute('data-map'), M1);
-  assert.match(await page.locator('.map-detail').textContent(), /Gewinne die Karte erst im Normalmodus/);
-  assert.equal(await page.locator('.map-detail .map-play.locked').count(), 1);
-  await page.click(`.map-slot:has(.map-card[data-map="${M1}"])`); // gesperrt: startet nicht
+  // erste Karte gewählt: Rekord kurz auf der Karte, voll im Namen; ohne gespeicherten Lauf kein Knopf „neuer Lauf“
+  assert.equal(await page.locator('.map-card.current').getAttribute('data-map'), M0);
+  assert.equal(await page.locator(`.map-card[data-map="${M0}"] .map-best`).textContent(), 'Rekord: Welle 9');
+  assert.match(await page.locator(`.map-card[data-map="${M0}"]`).getAttribute('aria-label'), /Rekord: Welle 9 \(mit Wiederholung\)/);
+  assert.equal(await page.locator('.map-run').count(), 0);
+  // zweite gesperrt mit Hinweis; Klick startet nicht
+  const m1 = page.locator(`.map-card[data-map="${M1}"]`);
+  assert.equal(await m1.getAttribute('aria-disabled'), 'true');
+  assert.match(await m1.getAttribute('aria-label'), /Gewinne die Karte erst im Normalmodus/);
+  assert.equal(await page.locator(`.map-card[data-map="${M1}"] .map-best`).textContent(), 'Normal-Sieg nötig');
+  const b1 = await m1.boundingBox();
+  await page.mouse.click(b1.x + b1.width / 2, b1.y + b1.height / 2); // aria-disabled: Playwright klickt sonst nicht
   assert.equal(await page.locator('#start-screen').isVisible(), true);
-  // Kachel: Name nicht gestaucht, Zeile darunter einzeilig (line-height 16)
-  assert.ok(await page.$$eval('.map-cards .map-card', (cs) => cs.every((c) => {
-    const n = c.querySelector('.map-name');
-    return n.scrollHeight <= n.clientHeight + 1 && c.querySelector('.map-best').getBoundingClientRect().height <= 17;
-  })), 'Kachelzeilen passen');
+  // Karte: Name nicht gestaucht, Zeile darunter einzeilig
+  assert.ok(await oneLine(page, '.map-page:not([inert]) .map-card'), 'Kartenzeilen passen');
   await shot(page, 'endlos-1280-gesperrt');
-  // neuer Lauf: HUD zeigt die Welle ohne „/ 20“, dafür den Rekord
+  // neuer Lauf per Klick auf die Karte: HUD zeigt die Welle ohne „/ 20“, dafür den Rekord
   await page.click(`.map-card[data-map="${M0}"]`);
-  await page.click(`.map-detail .map-run[data-map="${M0}"][data-run="new"]`);
   await page.waitForSelector('#start-screen', { state: 'hidden' });
   assert.equal(await page.evaluate(() => window.__game().mode), 'endless');
   const wave = await page.locator('#wave').textContent();
   assert.doesNotMatch(wave, new RegExp(`/ ${MAX_WAVES}`));
   assert.match(wave, /Rekord 9/);
   assert.match(await page.locator('#wave-preview').textContent(), /^Kommt: .+ – \d+× /);
-  // eine Welle im Schnelldurchlauf beenden -> Lauf gespeichert, Tafel zeigt „Fortsetzen (Welle 1)“
+  // eine Welle im Schnelldurchlauf beenden -> Lauf gespeichert, Karte zeigt „Weiter ab Welle 1“ und den Knopf „neuer Lauf“
   await page.evaluate(() => {
     const s = window.__game();
     s.gold = 0;
@@ -99,10 +103,12 @@ test('B-235 1280x800: Endlos auf dem Kartentisch, alle Karten, Tafel mit Rekord,
   await page.waitForFunction(() => !window.__game().waveActive);
   await page.waitForFunction(() => (localStorage.getItem('td-endless-v1') || '').includes('"wave":1'));
   await page.click('#menu-maps');
-  await page.waitForSelector('#start-screen:not([hidden]).endless .map-detail .map-run');
-  const resume = page.locator(`.map-detail .map-run[data-map="${M0}"][data-run="resume"]`);
-  assert.match(await resume.textContent(), /Fortsetzen \(Welle 1\)/);
-  assert.equal(await page.locator('.map-detail .map-run[data-run="new"]').count(), 1);
+  await page.waitForSelector('#start-screen:not([hidden]).endless .map-slot .map-run');
+  const resume = page.locator(`.map-card[data-map="${M0}"]`);
+  assert.equal(await page.locator(`.map-card[data-map="${M0}"] .map-best`).textContent(), 'Weiter ab Welle 1');
+  assert.equal(await page.locator(`.map-slot .map-run[data-map="${M0}"][data-run="new"]`).count(), 1);
+  const fresh = await box(page, '.map-run[data-run="new"]');
+  assert.deepEqual([Math.round(fresh.width), Math.round(fresh.height)], [44, 44]);
   await shot(page, 'endlos-1280-fortsetzen');
   page.once('dialog', (d) => d.accept());
   await resume.click();
@@ -112,7 +118,7 @@ test('B-235 1280x800: Endlos auf dem Kartentisch, alle Karten, Tafel mit Rekord,
   await ctx.close();
 });
 
-test('B-235 Handy quer 844x390 und 667x375: Kartentisch Endlos ohne Scrollen, Fortsetzen und Neu in der Tafel', async () => {
+test('B-235/B-245 Handy quer 844x390 und 667x375: Kartenreihe Endlos ohne Scrollen, Karte „Weiter ab Welle 12“, runder Knopf „neuer Lauf“ startet neu', async () => {
   for (const viewport of [{ width: 844, height: 390 }, { width: 667, height: 375 }]) {
     const { ctx, page, errors } = await open(viewport, { phone: true, run: savedRun(12) });
     const head = await box(page, '.start-head');
@@ -124,22 +130,25 @@ test('B-235 Handy quer 844x390 und 667x375: Kartentisch Endlos ohne Scrollen, Fo
     }
     const counter = await box(page, '.badge-count');
     assert.ok(modes.x + modes.width <= counter.x + 0.5, 'Umschalter überlappt den Zähler nicht');
-    // alle Kacheln und die Tafel im Fenster
+    // Karten der Seite im Fenster
     const view = { x: 0, y: 0, width: viewport.width, height: viewport.height };
-    assert.equal(await page.locator('.map-cards .map-card').count(), MAP_ORDER.length);
-    for (const c of await page.locator('.map-cards .map-card').all()) assert.ok(inside(await c.boundingBox(), view), `Kachel im Fenster (${viewport.width})`);
-    const det = await box(page, '.map-detail');
-    assert.ok(inside(det, view), 'Tafel im Fenster');
-    // „Weiter (12)“ und „Neu“ nebeneinander in der Tafel, Tippziel mindestens 44
-    const resume = await box(page, '.map-detail .map-run[data-run="resume"]');
-    const fresh = await box(page, '.map-detail .map-run[data-run="new"]');
-    for (const r of [resume, fresh]) assert.ok(inside(r, det) && r.height >= 44 && r.width >= 44, `Endlos-Knopf ${r.width}x${r.height}`);
-    assert.ok(resume.x + resume.width <= fresh.x + 0.5, 'nebeneinander');
-    assert.match(await page.locator('.map-detail .map-run[data-run="resume"]').innerText(), /Weiter \(12\)/);
-    // Text passt in den Knopf
-    assert.ok(await page.$$eval('.map-detail .map-run', (bs) => bs.every((b) => b.scrollWidth <= b.clientWidth + 1 && b.querySelector('.nm-short').getClientRects().length === 1)), 'Knopftext einzeilig und ganz sichtbar');
+    assert.equal(await page.locator('.map-track .map-card').count(), MAP_ORDER.length);
+    for (const c of await page.locator('.map-page:not([inert]) .map-card').all()) assert.ok(inside(await c.boundingBox(), view), `Karte im Fenster (${viewport.width})`);
+    // „Weiter ab Welle 12“ auf der Karte, runder Knopf „neuer Lauf“ 44 auf der Vorschau der Karte
+    const card = await box(page, `.map-card[data-map="${M0}"]`);
+    const thumb = await box(page, `.map-card[data-map="${M0}"] .map-thumb`);
+    const fresh = await box(page, '.map-slot .map-run[data-run="new"]');
+    const mid = { x: fresh.x + fresh.width / 2, y: fresh.y + fresh.height / 2, width: 0, height: 0 };
+    assert.ok(inside(fresh, card) && inside(mid, thumb) && fresh.height >= 44 && fresh.width >= 44, `Endlos-Knopf ${JSON.stringify({ fresh, card, thumb })}`);
+    assert.ok(Math.abs(card.x + card.width - (fresh.x + fresh.width) - 6) <= 1 && Math.abs(fresh.y - card.y - 6) <= 1, 'oben rechts, Abstand 6 zum Kartenrand');
+    assert.equal(await page.locator(`.map-card[data-map="${M0}"] .map-best`).textContent(), 'Weiter ab Welle 12');
+    assert.ok(await oneLine(page, '.map-page:not([inert]) .map-card'), 'Kartenzeilen einzeilig');
     assert.ok(await noScroll(page), 'kein Scrollen');
     await shot(page, `endlos-handy-${viewport.width}`);
+    // Knopf „neuer Lauf“ startet von vorn (Welle 0) statt fortzusetzen
+    await page.locator('.map-run[data-run="new"]').tap();
+    await page.waitForSelector('#start-screen', { state: 'hidden' });
+    assert.deepEqual(await page.evaluate(() => [window.__game().mode, window.__game().wave]), ['endless', 0]);
     assert.deepEqual(errors, []);
     await ctx.close();
   }
@@ -153,7 +162,7 @@ async function finishWave(page) {
   await page.waitForFunction(() => !window.__game().waveActive);
 }
 async function resumeRun(page) {
-  await page.click(`.map-detail .map-run[data-map="${M0}"][data-run="resume"]:visible`);
+  await page.click(`.map-card[data-map="${M0}"]`); // B-245: die Karte setzt den gespeicherten Lauf fort
   await page.waitForSelector('#start-screen', { state: 'hidden' });
 }
 

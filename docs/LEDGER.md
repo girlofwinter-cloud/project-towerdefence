@@ -212,8 +212,30 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 - Simulation Eis Albtraum: bester Lauf jetzt Welle 17 (vorher 15), erster Verlust Welle 15-17; Silber/Gold weiter nicht in der Simulation.
 - 2026-11-28 B-213 Totengräber (developer, reviewer ohne Tester): ENEMY_TYPES.digger gräbt 2 s an Grabhügeln (MAPS.graveyard.graveMounds) 3 Skelette aus, früh getötet = keine. Ab Welle 7 nur graveyard (Anzahl vorläufig, B-217). Optik render-digger.js, 7 Tokens. Optik-Zähltest Sprites 25->27. Offen: fallender Hut, Schaufel über Eis.
 
+- 2026-11-28 orchestrator: Welle 15 in beiden Modi nur eine Nekromantin (NECRO_WAVE_COUNT, ersetzt die Albtraum-Sonderregel aus PR #156). Entscheidung des Menschen.
+- Perfektes Spiel Wiese: PERFECT_BASE.meadow 99 -> 20 (99 kippte durch kleinste Änderungen; Extra-Gold als Ausgleich verworfen, wirkte chaotisch).
+- Vorläufig (OK des Menschen): Nachtfriedhof aus dem Kanone+Frost-Test ausgenommen, Wiederaufnahme in B-217. Unit, Balancing, e2e grün.
 ## 2026-11-28 · B-230 bis B-235 · Endlos-Modus (PR 1)
 - Ergebnis: fertig, Branch agent/endlos-modus (Bündel auf Wunsch des Menschen, ein PR)
 - Tests: npm test 862 grün, Balancing 26 grün, e2e 144 grün; Tester PASS, Reviewer Muss-Punkt (main einmergen, Kartentisch) nachgebessert und selbst geprüft
 - Entscheidungen: eigener Modus (gerafft Stufe 2n, 600 Startgold, Themen per Seed, +1 Leben je Boss, Rekord je Karte, Speichern zwischen Wellen, Neuladen = "mit Wiederholung"); Nummern von B-217ff auf B-230ff wegen Kollision mit Nachtfriedhof
 - Offen: B-236 bis B-239 (Bonus-Wahl, Meilensteine, Zinsen, Balancing inkl. Kopfgeld-Deckel bei sehr hohen Wellen); Kachel-Kurztext "Normal-Sieg nötig" vom Menschen bestätigen
+
+- 2026-11-28 B-214 Klagegeist + B-217 Balancing Nachtfriedhof (developer, reviewer ohne Tester): wail lähmt alle 6 s Türme im Radius 1,5 für 1,5 s (wailStep), nur graveyard ab Welle 9. Merge mit B-213 (Sprite-Zähltest 29). B-171 (Kanone+Frost) kippte ohne Fledermäuse; Fix wail.perWave 0.2 -> 0.4, knapp (K+F W20 9 Leben). Mensch: so mergen, später nach Spielgefühl (B-220). Testausnahme B-190 wail ohne Augen vom Menschen bestätigt.
+
+- 2026-11-28 designer: Kartentisch (Startbildschirm, PR #152) auf Desktop 1280/1366 und Handy 844/667 geprüft, 24 Screenshots, kein Muss. Vorschläge B-240 bis B-244 in IDEEN.md. Fläche in Claude Design zur Entscheidung: https://claude.ai/artifact/UVZiBkQK3u7KWvzs9zRoc7 (der Mensch hätte den Kartentisch vor dem Bauen dort sehen wollen). Kein Code geändert.
+
+## 2026-11-28 · B-247 Grab-Skelette langsam · agent/friedhof-skelette
+- developer: Friedhof- und Totengräber-Skelette 0,6 statt 0,9; Friedhof-Skelette steigen aus dem Boden (riseAt, vorhandene Animation)
+- Balancing: npm test 873, test:balance 26 grün; Sim Nachtfriedhof: Kanone+Frost normal 3 -> 1 Leben verloren, sonst Streuung
+- Merge erst nach Entscheidung des Menschen (Balancing)
+## 2026-11-28 · B-245 Kartenreihe mit Blättern · agent/kartenreihe-blaettern
+- designer: Variante C in Claude Design, vom Menschen freigegeben; Bauvorlage Startbildschirm-Kartenreihe.md
+- developer: Kartentisch durch Kartenreihe ersetzt (5 je Seite, Pfeile, Punkte, Wischen, ein Klick startet); Kartentisch-Tests gleichwertig ersetzt
+- reviewer: APPROVE ohne Muss-Punkte; designer-Screenshots passen; Feinschliff als B-248 in IDEEN
+- Tests: npm test 871, e2e 149 grün
+
+## 2026-11-28 · B-246 Nachtfriedhof Variante B · agent/friedhof-neu
+- designer: Neuentwurf A/B in Claude Design im Stil der Albtraum-Runde 2, Mensch wählt B; Bauvorlage Karte-Nachtfriedhof-B.md
+- developer: Moorweg, Eisenzaun mit Toren, Moos-Allee statt Nebenweg-Straße, Gruft, Kapelle, ruhiger Rand; Albtraum ohne Glutrisse; nur Zeichnen
+- Optik-Zähltests angepasst (painted B-212, Wegbreite 86->69, Vignette graveyard, render B-216 Augen 5->3); npm test 879, e2e 144 grün

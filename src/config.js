@@ -453,7 +453,7 @@ export const MAPS = {
     },
   },
   // Nachtfriedhof (B-211): Schlangenweg links oben -> rechts unten, zwei Friedhöfe schicken Skelett-Trupps über
-  // kurze Nebenwege in den Hauptweg (B-210). Optik vorläufig wie Vulkan (dunkel), eigene Optik folgt mit B-212.
+  // kurze Nebenwege in den Hauptweg (B-210). Optik: B-246 (Gräberallee, Moorpfad), gezeichnet in src/painted-graveyard.js.
   graveyard: {
     name: 'Nachtfriedhof',
     waypoints: [[-1, 1], [9, 1], [9, 4], [3, 4], [3, 11], [10, 11], [10, 8], [16, 8], [16, 12], [20, 12]],
@@ -466,8 +466,9 @@ export const MAPS = {
     graveMounds: [[6, 1, 'up'], [3, 7, 'left'], [13, 8, 'up']],
     excludeEnemies: ['ember', 'bat'], // B-215: keine Glutlinge und Fledermäuse (Plätze entfallen; auch keine Albtraum-Fledermäuse der Nekromantin)
     flagTiles: [[0, 2]], // Wellenfahne unter dem Eingang (wie Zwei Fronten oben; Vorlage nannte [0,0]) (Test: flagTilesOf)
-    // B-212: Moor bei Nacht (Bauvorlage Karte-Nachtfriedhof, Tokens map-graveyard-*): Tannen und kahle Bäume ohne
-    // Abdunkeln, kühles Mondlicht, Friedhöfe mit Grabsteinen und Gruft (painted.yard).
+    // B-246: Variante B "Gräberallee, Moorpfad" (Bauvorlage Karte-Nachtfriedhof-B, Tokens map-graveyard-*): nasser Moorweg
+    // mit Pfützen und Wurzeln, Friedhöfe im Eisenzaun mit Torbogen, Laternen, Gräbern und Gruft (painted.mud, painted.yard,
+    // gezeichnet in src/painted-graveyard.js), Rand aus kahlen Bäumen und Tannen ganz im Rand, ohne Abdunkeln.
     theme: {
       treeFrame: {
         kindShare: [0.5, 0, 0.2, 0.3],
@@ -475,7 +476,7 @@ export const MAPS = {
         fir: ['#1a2a24', '#22362c'],
       },
       ground: {
-        base: '#3e4c40',
+        base: '#56664e', // Rückfall bis das Bild gerastert ist (map-graveyard-2)
         light: 'rgba(90,106,82,0.2)',
         dark: 'rgba(38,48,40,0.26)',
         blade: ['#263028', '#2e4636', '#8aa68a'],
@@ -501,16 +502,26 @@ export const MAPS = {
         scatterKinds: [['rockgroup', 0.3], ['stump', 0.25], ['mushroom', 0.25], ['pebbles', 0.2]],
       },
       painted: {
-        ground: ['#5a6a52', '#3e4c40', '#263028'], mottle: [0.1, 0.15, 0.12], mottleOpacity: 0.6, lit: [0.78, 0.84, 1], litOpacity: 0.16,
-        sun: ['#c8d6ff', '#c8d4f0'], vignette: '#263028', grainOpacity: 0.14,
-        path: ['#1c2420', '#2b1a10', '#4a3a28', '#b0a07e', '#c8b890'], pathDots: ['#e8dcb8', '#4a3a28'],
-        dotKind: 'flower', dots: ['#8aa68a', '#c8d4f0', '#e6d27a'], dotChance: 0.12,
-        pineShare: 0.6, leafy: 'bare', pine: ['#1a2a24', '#22362c', '#2e4636', '#5a6a52'], round: ['#2a2a40', '#5e5e7c', '#5a6a52'],
+        pathKind: 'mud', maxOverhang: 0, treeChance: 0.55, pineShare: 0.35, leafy: 'gnarl', noVignette: true,
+        ground: ['#6a7a5c', '#56664e', '#46564a'], mottle: [0.14, 0.18, 0.14], mottleOpacity: 0.6, lit: [0.8, 0.86, 1], litOpacity: 0.18,
+        sun: ['#c8d6ff', '#c8d4f0'], sunAlpha: [0.2, 0.1], vignette: '#263028', grainOpacity: 0.14, // Mondlicht schwach (Entwurf .2 -> 0)
+        dotKind: 'tuft', dots: ['#3e5440', '#2e4636', '#e6d27a'], dotChance: 0.22,
+        pine: ['#1a2a24', '#22362c', '#2e4636', '#5a6a52'], round: ['#2a2a40', '#5e5e7c', '#5a6a52'],
         trunk: ['#2a2a40', '#5e5e7c'], fruit: null,
         rock: ['#6a7090', '#b8c8e6'], cliff: ['#5a6a52', '#3e4c40', '#4a4c66', '#2a2a40', '#2b1a10'],
-        // Friedhöfe: Boden, Rand (gestrichelt), Grabstein hell/dunkel, Gruft hell/dunkel, Gruft-Tür, Laterne
-        yard: { ground: '#2c3a30', edge: '#4a4038', grave: ['#aab0c8', '#5a5f78'], crypt: ['#8a8ea8', '#4a4c66'], door: '#1a1412' /* map-graveyard-door */, lantern: '#ffd27a' },
+        // Moorweg: Rand, Fläche, nasse Spurrinnen, Erdklumpen, Wurzel außen/innen, Pfütze/Glanz, Grasfransen
+        mud: { edge: '#4a3a28', core: '#3a2a1c', wet: '#2b1a10', clod: '#6a5038', root: ['#1c2420', '#5e4a34'], puddle: ['#2a3448', '#c8d6ff'], tuft: ['#3e5440', '#2e4636'] },
+        // Friedhöfe: Boden, Moos-Allee, Eisenzaun/Spitzen, Grabstein, Gruft, Dach, Tür, Laterne, Holzkreuz, Moos, Glanz, Nebel
+        yard: {
+          ground: '#3a4a3a', aisle: '#5e7458', aisleTuft: '#9ab896', aisleFlower: '#e6d27a', fence: ['#1a1412', '#5a5f78'], grave: ['#aab0c8', '#5a5f78'],
+          crypt: ['#8a8ea8', '#4a4c66'], roof: '#3e3a58', door: '#1a1412', doorGlow: null, lantern: '#ffd27a', cross: ['#8a6a48', '#4a3a28'],
+          moss: '#5a7a5a', mossStone: '#5a7a6a', stoneLight: '#e8ecf8', fog: '#c8d6ff', fogAlpha: 0.18, fogBand: 0.16,
+        },
+        // Hindernisse mit eigener Form: [Form, Maßstab] (Kapelle 1,05 k hoch, kahler Baum 1,2 k hoch)
+        obstacleShapes: { '18,4': ['chapel', 0.7], '6,7': ['gnarl', 0.64] },
       },
+      // Rückfall bis das Bild gerastert ist: Weg bleibt hell (Lesbarkeit der Gegner-Kontur und Fuge, Tests fx/render),
+      // die Moorweg-Farben der Bauvorlage würden beide Prüfungen unterschreiten (offene Frage B-246)
       path: { main: '#b0a07e', edge: '#4a3a28', outline: '#2b1a10', mid: '#c8b890', fringe: '#8aa68a', fringeAccent: '#e6d27a', groove: '#1c2420' },
       paint: { dark: [28, 36, 32], darkAlpha: 0.45, light: [138, 166, 138], lightAlpha: 0.22, tint: '200,214,255' },
       pathStyle: { fringeKind: 'blades' },
@@ -724,11 +735,15 @@ export const ENEMY_TYPES = {
   bat: { name: 'Fledermaus', hp: 20, speed: 1.8, reward: 3, leak: 1, radius: 9, color: '#5d4a66', flying: true },
   // Panzerkäfer (B-169): shellHits = Schichten der Schale; jeder Treffer (nicht Lava) nimmt eine Schicht und macht 0 Schaden.
   beetle: { name: 'Panzerkäfer', hp: 120, speed: 1.0, reward: 10, leak: 2, radius: 12, color: '#2f7a3d', shellHits: 5 },
+  // Klagegeist (B-214): schwebt (zählt nicht als Flieger). Alle stunInterval s lähmt er alle Türme im Umkreis
+  //   stunRadius (Kacheln) für stunDuration s (gelähmte Türme schießen nicht).
+  wail: { name: 'Klagegeist', hp: 70, speed: 1.3, reward: 8, leak: 1, radius: 10, color: '#d6def5', stunInterval: 6, stunRadius: 1.5, stunDuration: 1.5 },
   // Totengräber (B-213, Werte grob, Balancing in B-217): hält am nächsten zugeschütteten Grabhügel (MAPS.<id>.graveMounds)
   //   auf seinem Weg digTime Sekunden (Spielzeit, Einfrieren hält an) und gräbt digCount Gegner vom Typ digType aus,
   //   jeweils digSpacing Kacheln hinter dem Hügel. Stirbt er vorher, bleibt der Hügel zu.
-  digger: { name: 'Totengräber', hp: 160, speed: 0.9, reward: 10, leak: 2, radius: 13, color: '#4a3c34',
-    digTime: 2, digCount: 3, digType: 'skeleton', digSpacing: 0.3 },
+//   digSpeed (B-247): Tempo der ausgegrabenen Gegner in Kacheln/s (mal enemySpeed-Modifikator).
+  digger: { name: 'Totengräber', hp: 160, speed: 0.9, reward: 10, leak: 2, radius: 13, color: '#7d6c58',
+    digTime: 2, digCount: 3, digType: 'skeleton', digSpacing: 0.3, digSpeed: 0.6 },
 };
 
 // B-127: Boss-Merkmal statt Typname. Nimmt einen Gegner ({ type }) oder einen Typnamen.
@@ -746,8 +761,9 @@ export const EARLY_START_MAX = 3;
 export const LANE_ASYNC = { burst: 5, offset: 6 };
 
 // B-210: Friedhof-Spawns (Karten mit MAPS.<id>.graveyards). interval: Trupp-Takt in s, size: Skelette je Trupp,
-// spacing: Abstand der Skelette eines Trupps in s, fromWave: erste Welle mit Trupps, type: Gegnertyp der Trupps.
-export const GRAVEYARD = { interval: 12, size: 4, spacing: 0.6, fromWave: 3, type: 'skeleton' };
+// spacing: Abstand der Skelette eines Trupps in s, fromWave: erste Welle mit Trupps, type: Gegnertyp der Trupps,
+// speed: Tempo der Trupp-Skelette in Kacheln/s (B-247: langsamer als beschworene Skelette, mal enemySpeed-Modifikator).
+export const GRAVEYARD = { interval: 12, size: 4, spacing: 0.6, fromWave: 3, type: 'skeleton', speed: 0.6 };
 
 // B-121: Nach Wellenende startet die nächste Welle nach so vielen Sekunden Spielzeit automatisch (nicht vor Welle 1).
 export const AUTO_WAVE_DELAY = 5;
@@ -954,8 +970,11 @@ export function hpScale(wave, lateGrowth = HP_GROWTH.late) {
 // pro Welle ein Troll und zwei Flitzer mehr dazu. Die Wellen 1-13 bleiben davon unberührt.
 const LATE_WAVE = 14;
 
-// B-127: In dieser Welle kommt die Nekromantin statt des Oger-Königs (gleiche Anzahl)
+// B-127: In dieser Welle kommt die Nekromantin statt des Oger-Königs (Anzahl NECRO_WAVE_COUNT)
 export const NECRO_WAVE = 15;
+// Anzahl Nekromantinnen in Welle NECRO_WAVE, Normal und Albtraum (Spieltest 28.11.: zwei waren im Albtraum nicht ohne
+// Lebensverlust schaffbar; Entscheidung des Menschen: in beiden Modi nur eine)
+export const NECRO_WAVE_COUNT = 1;
 // Letzte Welle: Oger-König UND Nekromantin (Wunsch des Menschen); Anzahl Nekromantinnen dort (vorläufig)
 export const FINAL_WAVE_NECROS = 1;
 
@@ -968,6 +987,8 @@ export const NEW_ENEMY_WAVES = {
   ember: { from: 8, count: 2, perWave: 0.25, max: 5, gap: 0.6 },
   beetle: { from: 11, count: 3, perWave: 0.25, max: 5, gap: 1.0, offset: 0.5 }, // offset: Sekunden nach dem ersten Troll
   wisp: { from: 10, count: 1, perWave: 0.2, max: 3, gap: 1.5 },
+  // B-214: Klagegeister nur auf den Karten in maps (Werte grob, Feinabstimmung B-217)
+  wail: { from: 9, count: 1, perWave: 0.4, max: 3, gap: 1.5, maps: ['graveyard'] }, // B-217: perWave 0.2 -> 0.4 (Ersatz für fehlenden Luftdruck)
   digger: { from: 7, count: 1, perWave: 0.2, max: 3, gap: 2.0, maps: ['graveyard'] }, // B-213: nur auf maps
 };
 
@@ -1040,9 +1061,6 @@ export const NIGHTMARE = {
     necroPhase2: { summonInterval: 5, summonCount: 4, speedFactor: 1.3 }, // Spieltest 28.11.: Takt 3 -> 5 s (zu oft)
     // Spieltest 28.11. (Welle 10 zu schwer): Bosse dieser Wellen ohne zweite Phase, ohne Heilung und ohne Magier-Schild
     plainBossWaves: [10],
-    // Spieltest 28.11. (Welle 15 mit zwei Nekromantinnen nicht ohne Lebensverlust schaffbar, auch nicht in der Simulation):
-    // Anzahl der Bosse je Welle statt der normalen Anzahl (Entscheidung des Menschen 28.11.)
-    bossCount: { 15: 1 },
   },
 };
 
@@ -1121,6 +1139,7 @@ export function waveFor(wave, mapId, mods = {}) {
     list.sort((a, b) => a.at - b.at);
   }
   extra('wisp');
+  extra('wail'); // B-214: Klagegeister am Ende (nur Karten in NEW_ENEMY_WAVES.wail.maps)
   extra('digger'); // B-213: Totengräber (nur Karten aus NEW_ENEMY_WAVES.digger.maps)
   // B-127: Bosse in jeder 5. Welle; in Welle NECRO_WAVE kommt die Nekromantin statt des Oger-Königs
   // Letzte Welle: die Nekromantinnen ersetzen ebenso viele Oger-Könige
@@ -1132,8 +1151,7 @@ export function waveFor(wave, mapId, mods = {}) {
     return list;
   }
   const finalNecros = wave === MAX_WAVES ? FINAL_WAVE_NECROS : 0;
-  // Albtraum: bossBuff.bossCount ersetzt die Anzahl in einzelnen Wellen
-  const bosses = mods.bossBuff?.bossCount?.[wave] ?? Math.floor(wave / 10) + 1 - finalNecros;
+  const bosses = wave === NECRO_WAVE ? NECRO_WAVE_COUNT : Math.floor(wave / 10) + 1 - finalNecros;
   if (wave % 5 === 0) add(wave === NECRO_WAVE ? 'necro' : 'boss', bosses, 3);
   add('necro', finalNecros, 3);
   markElites(list, wave, mods);
@@ -1187,8 +1205,9 @@ export const ICON = {
 // C2: Holzleiste (HUD) blasst aus, wenn die Maus bis zu dimPad CSS-px um sie herum steht
 export const HUD_BAR = { dimPad: 8 };
 
-// Startbildschirm: Vorschaubild je Kartenkarte (Puffer in px; CSS zeigt es halb so groß, scharf auf HiDPI)
-export const SCREENS = { thumb: { width: 344, height: 240 } };
+// Startbildschirm: Vorschaubild je Kartenkarte (Puffer in px; CSS zeigt es halb so groß, scharf auf HiDPI).
+// B-245 Kartenreihe: pageSize Karten je Seite, swipeMin waagerechter Wischweg in px, ab dem das Wischen blättert.
+export const SCREENS = { thumb: { width: 344, height: 240 }, pageSize: 5, swipeMin: 40 };
 
 // Shop-Karten im Flat-Pop-Stil (B-070): flache Flächen statt Verlauf. main.js setzt die Werte als
 // CSS-Variablen (--card-*) auf #shop, style.css nutzt nur diese Variablen. Schrift auf Karte und
@@ -1728,6 +1747,18 @@ export const ENEMY_STYLE = {
   },
   // B-168 Irrlicht: Lichthof flackert (Alpha-Bereich), schwebt. glow = enemy-wisp-glow #9effd9 als RGB
   wisp: { flicker: [0.72, 1], flickerHz: 9, reducedFlicker: 0.9, glowRgb: '158,255,217', glowAlpha: 0.3, glowR: 18, glowY: 30, hover: 2, hoverHz: 1.6 },
+  // B-214 Klagegeist (Bauvorlage Gegner-Klagegeist): Schweben (Entwurfs-px, Hz), Vorwarn-Ring chargeTime s vor dem Puls,
+  // Puls als rings Schallringe (Versatz ringGap s, je ringLife s, Strich ringWidth Spiel-px), Mundbögen mouthLife s,
+  // Figur hebt sich pulseLift Entwurfs-px. Plakette am gelähmten Turm (Spiel-px; Handy mindestens badgeRMin CSS-px).
+  // glow = enemy-wail-glow, shade = enemy-wail-shade, body = enemy-wail-body, ink/cream wie Stufenmarke.
+  wail: {
+    hover: 3, hoverHz: 1.2, chargeTime: 0.8, chargeAlpha: 0.45, chargeWidth: 2, chargeDash: [6, 6],
+    rings: 3, ringGap: 0.1, ringLife: 0.45, ringWidth: [4, 1.5], ringMinWidth: 2, ringStart: 0.2, ringBackAlpha: 0.5, ringBackPad: 2,
+    mouthLife: 0.3, mouthY: 28, pulseLift: 4,
+    badgeR: 8, badgeRMin: 7, badgeLift: 6, badgeLine: 1.5, spinHz: 1, spiralWidth: 2, arcR: 10, arcWidth: 2.5, arcBack: 4.5,
+    tint: 0.35, fadeLife: 0.5, fadePuffs: 4, fadeRise: 12, fadeSink: 8, fadeAlpha: 0.6, fadeR: 3,
+    glow: '#b8c8ff', shade: '#8f9cc8', body: '#d6def5', ink: '#2b1a10', cream: '#fff3d2',
+  },
   // B-170 Glutling: Lodern (scaleY), Funken aus der Spitze (Spiel-px, höchstens sparkMax je Glutling),
   // Dampf beim Kälteschock (steam #f4f1ea, Versatz in Entwurfs-px zum Fußpunkt)
   ember: {
@@ -2014,7 +2045,7 @@ export const SOUND = {
       'shot:lightning': { files: ['lightning-1', 'lightning-2', 'lightning-3'], gain: 0.18, pitchVar: 0.06 },
       // Tod: kurze Monster-Schreie (OpenGameArt, CC0); enemyRate = Tonhöhe je Gegnertyp (klein/schnell höher)
       death:            { files: ['death-1', 'death-2', 'death-3', 'death-4'], gain: 0.55, pitchVar: 0.08,
-                          enemyRate: { runner: 1.25, grunt: 1.1, healer: 1.05, mage: 1.0, shielded: 0.95, tank: 0.85, skeleton: 1.35, ember: 1.2, wisp: 1.3, bat: 1.4, beetle: 0.9, digger: 0.9 } },
+                          enemyRate: { runner: 1.25, grunt: 1.1, healer: 1.05, mage: 1.0, shielded: 0.95, tank: 0.85, skeleton: 1.35, ember: 1.2, wisp: 1.3, bat: 1.4, beetle: 0.9, wail: 1.15, digger: 0.9 } }, // B-214: wail = Klagegeist
       // Boss-Tod: langer, tiefer Schrei, zusätzlich tiefer abgespielt (rate = Grund-Tonhöhe)
       boss:             { files: ['boss-1', 'boss-2'], gain: 0.9, pitchVar: 0.03, rate: 0.85 },
       lifeLost:         { files: ['life-lost-1', 'life-lost-2'], gain: 0.8, pitchVar: 0 },
