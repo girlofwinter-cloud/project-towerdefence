@@ -29,10 +29,12 @@ export function modeModifiers(mode) {
 export function maxLives(state) {
   return state.modifiers?.maxLives ?? START_LIVES;
 }
-// Elite-Felder für waveFor (leer im Normalmodus)
+// Elite-Felder und Boss-Anzahl für waveFor (leer im Normalmodus)
 function waveMods(state) {
   const m = state.modifiers || {};
-  return m.eliteBonus || m.eliteEarlier ? { eliteBonus: m.eliteBonus, eliteEarlier: m.eliteEarlier } : {};
+  const mods = m.eliteBonus || m.eliteEarlier ? { eliteBonus: m.eliteBonus, eliteEarlier: m.eliteEarlier } : {};
+  if (m.bossBuff?.bossCount) mods.bossBuff = { bossCount: m.bossBuff.bossCount };
+  return mods;
 }
 
 export function createGame({ mapId, mode, ...overrides } = {}) {
