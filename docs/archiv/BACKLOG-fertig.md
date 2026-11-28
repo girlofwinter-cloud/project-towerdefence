@@ -363,3 +363,18 @@ Ersetzt die Skizzen-Optik (Filter) durch das ausgearbeitete Design. Nur Optik, M
 - Akzeptanzkriterien:
   - render/input/screens-Tests und e2e: Fortsetzen-Knopf nur mit Spielstand, HUD ohne Wellenzahl-Obergrenze, Vorschau sichtbar.
 
+### B-214: Gegner Klagegeist (Nachtfriedhof)
+- Status: erledigt
+- Aufwand: M
+- Idee: Lähmt alle 6 s Türme im Radius 1,5 für 1,5 s; belohnt verteiltes Bauen. Grob: HP 70, Tempo 1,3, Belohnung 8, Leck 1, ab Welle 9.
+- Akzeptanzkriterien:
+  - Test: gelähmter Turm schießt nicht.
+  - Sichtbarer Ring und Lähm-Zeichen am Turm, nicht nur über Farbe.
+
+### B-217: Nachtfriedhof Balancing (ganz am Ende, nach B-213 bis B-215)
+- Status: erledigt
+- Aufwand: M
+- Idee: Balancing der fertigen Karte mit neuen Gegnern und Rotation, normal und Albtraum. Stand ohne neue Gegner (2026-11-28): perfekt Welle 20 mit 10/10 Leben, Kanonen-Mix Welle 20 mit 4 Leben.
+- Akzeptanzkriterien:
+  - Balancing-Sim: Welle 20 ohne Lebensverlust mit optimalem Spiel möglich; ohne Türme an den Nebenwegen gehen Leben verloren. Kanonen-Mix mitmessen.
+  - Zahlen (GRAVEYARD, Gegnerwerte) legt der Orchestrator dem Menschen vor dem Merge vor.

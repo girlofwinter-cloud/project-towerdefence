@@ -18,7 +18,7 @@ const WAVES_BEFORE = {
   fork: 'ddcb9ed1720bd85b',
   twin: 'fa7bae290b596ecd',
   volcano: '038a5bc600269593',
-  graveyard: '4c5a82d315d11ec4',
+  graveyard: 'a845118ba38d8179', // B-214/B-217: Klagegeister auf graveyard (gewollt, vom Menschen freigegeben)
 };
 // hpScale auf 12 gültige Stellen gerundet: Math.pow weicht zwischen Node-Versionen in der letzten Stelle ab (CI Node 22)
 const HP_BEFORE = '275b052babe7f8a0';

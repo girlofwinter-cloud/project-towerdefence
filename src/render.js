@@ -1,5 +1,5 @@
 // Zeichnet den Spielzustand auf ein Canvas. Keine Spiel-Logik hier!
-import { TILE, COLS, ROWS, WIDTH, HEIGHT, FRAME_MARGIN, VIEW_WIDTH, VIEW_HEIGHT, TOWER_TYPES, MAPS, MAX_WAVES, PAINTED_STYLE, ABILITIES, RANGE_STYLE, RING_MENU, TREE_FRAME, GROUND_STYLE, LIGHT_STYLE, DECOR_STYLE, PAINT_STYLE, SELECT_RING, themed } from './config.js';
+import { TILE, COLS, ROWS, WIDTH, HEIGHT, FRAME_MARGIN, VIEW_WIDTH, VIEW_HEIGHT, TOWER_TYPES, MAPS, MAX_WAVES, PAINTED_STYLE, ABILITIES, RANGE_STYLE, RING_MENU, TREE_FRAME, GROUND_STYLE, LIGHT_STYLE, DECOR_STYLE, PAINT_STYLE, SELECT_RING, themed, ENEMY_STYLE, NM_ENEMY_STYLE } from './config.js';
 import { towerStats, enemyPath } from './game.js';
 import { disc, shd } from './draw-utils.js';
 import { buildPaintedSvg, buildPaintedScene, rasterizePainted, canRasterize, extentOf } from './render-painted.js';
@@ -9,6 +9,7 @@ import { recoilOffset } from './tower-fx.js';
 import { drawEnemy, drawHealAura, enemyFootY, nmEnemyStyle } from './render-enemies.js';
 import { drawGraveMounds } from './render-digger.js';
 import { drawNecroAura } from './render-necro.js';
+import { drawWailCharge, drawTowerStun } from './render-wail.js';
 import { updateFx, shakeX, shakeY, drawProjectileFx, drawParticles, drawBossEntry, drawEffectUnder, drawEffectOver } from './render-fx.js';
 import { drawTreeFrame } from './render-trees.js';
 import { beginMasterFx, drawMasterUnder, drawMasterOver, drawMasterTrails, displayLevel } from './render-master.js';
@@ -200,20 +201,25 @@ export function render(ctx, state, ui) {
   drawHover(ctx, state, ui);
   for (const e of state.enemies) drawHealAura(ctx, e, state.time);
   for (const e of state.enemies) drawNecroAura(ctx, e, state.time, reduced); // B-180: Boden-Aura unter allen Figuren
+  // B-214: Klagegeist-Farbe (Albtraum: Augenfarbe des Gegner-Stils), Vorwarn-Ring unter den Figuren
+  const nmStyle = nmEnemyStyle(state.mapId, nightOn(state, ui));
+  const wailGlow = nmStyle && Object.hasOwn(NM_ENEMY_STYLE, nmStyle) ? NM_ENEMY_STYLE[nmStyle].eye : ENEMY_STYLE.wail.glow;
+  for (const e of state.enemies) if (e.type === 'wail') drawWailCharge(ctx, e, state.time, wailGlow);
   drawGraveMounds(ctx, state, reduced, nmEnemyStyle(state.mapId, nightOn(state, ui))); // B-213: Grabhügel über dem Weg
   drawBossEntry(ctx);
   // Explosionen und Rauch unter den Figuren, damit sie keine Figur verdecken (B-068)
   beginMasterFx(state);
   drawMasterUnder(ctx, state, reduced); // B-173/B-174: Eis- und Brandflächen, Gewitter-Ankündigung, Reif
-  for (const fx of state.effects) drawEffectUnder(ctx, fx, reduced);
+  for (const fx of state.effects) drawEffectUnder(ctx, fx, reduced, wailGlow);
   drawParticles(ctx, true);
   // Stil 1: Türme und Gegner nach Fußpunkt sortiert (weiter unten = davor), Stufenmarken danach
   drawFigures(ctx, state, ui);
   for (const t of state.towers) drawTowerBadge(ctx, t, displayLevel(state, t));
+  for (const t of state.towers) if (t.stunned > 0) drawTowerStun(ctx, t, state.time, reduced, displayLevel(state, t), wailGlow); // B-214
   drawMasterTrails(ctx, state, reduced);
   for (const p of state.projectiles) drawProjectile(ctx, p);
   drawParticles(ctx);
-  for (const fx of state.effects) drawEffectOver(ctx, fx, reduced);
+  for (const fx of state.effects) drawEffectOver(ctx, fx, reduced, wailGlow);
   drawMasterOver(ctx, state, reduced); // Gewitter, Aufstieg, Treffer-Sterne, Zielstrahl, Marken
   if (shaking) ctx.restore();
 }
