@@ -40,13 +40,13 @@ Aufbau: Kopf · Buch (links) + Reiterspalte (rechts) · Fuß (nur Desktop).
 - Reiterspalte x 543, y 72, 116 x 295: Reiter 116 x 44, Lücke 6.
 - 740x360: wie 667, Reiter 44, Lücke 4.
 
-### Mehr als 6 Karten (Regel, Variante 1 empfohlen)
+### Mehr als 6 Karten (Regel: Variante 1, vom Menschen gewählt 29.11.2026)
 - Bis 6 Karten: alle Reiter, keine Leisten (Maße oben).
 - Ab 7 Karten: oben und unten je eine Blätterleiste `.tabs-up` / `.tabs-down` (Desktop 356 x 44, `radius-pill-l`; Handy 116 x 44, `radius-plaque`), dazwischen ein Fenster mit `overflow-y: auto; scroll-snap-type: y mandatory`. Je Fenster: Desktop 5 Reiter (80, Lücke 16), Handy 4 Reiter (46/44, Lücke 6).
 - Leiste blättert um eine Fensterlänge, Ende geklemmt (`off = clamp(k * per, 0, n - per)`); Text Desktop „Karten 1–5“ / „Karten 6–10“, am Ende „Anfang“/„Ende“ und `disabled`; Handy nur „1–4“, „9–10“. Mausrad und Wischen scrollen nativ (snap).
 - Öffnen und Wahl per ↑/↓: gewählter Reiter wird per `scrollIntoView({block:'nearest'})` ins Fenster geholt.
 - Liegt eine neu freigeschaltete, ungespielte Karte unterhalb des Fensters: Marke „neu“ (gold, 13 px) an `.tabs-down`.
-- Variante 2 (ab etwa 12 Karten, Entscheidung später): erster Reiter „Alle n Karten“ schlägt im Buch ein Inhaltsverzeichnis auf (2 Seiten à 5 Zeilen: Nummer, Miniatur 84 x 56, Name, Punktlinie, Sterne bzw. „nach …“); die Spalte zeigt die Fünfergruppe der gewählten Karte.
+- Verworfen (29.11.2026), nur zur Info – Variante 2: erster Reiter „Alle n Karten“ schlägt im Buch ein Inhaltsverzeichnis auf (2 Seiten à 5 Zeilen: Nummer, Miniatur 84 x 56, Name, Punktlinie, Sterne bzw. „nach …“); die Spalte zeigt die Fünfergruppe der gewählten Karte.
 
 ## Tokens
 | Teil | Token | Wert |
