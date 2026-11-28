@@ -719,6 +719,9 @@ export const ENEMY_TYPES = {
   bat: { name: 'Fledermaus', hp: 20, speed: 1.8, reward: 3, leak: 1, radius: 9, color: '#5d4a66', flying: true },
   // Panzerkäfer (B-169): shellHits = Schichten der Schale; jeder Treffer (nicht Lava) nimmt eine Schicht und macht 0 Schaden.
   beetle: { name: 'Panzerkäfer', hp: 120, speed: 1.0, reward: 10, leak: 2, radius: 12, color: '#2f7a3d', shellHits: 5 },
+  // Klagegeist (B-214): schwebt (zählt nicht als Flieger). Alle stunInterval s lähmt er alle Türme im Umkreis
+  //   stunRadius (Kacheln) für stunDuration s (gelähmte Türme schießen nicht).
+  wail: { name: 'Klagegeist', hp: 70, speed: 1.3, reward: 8, leak: 1, radius: 10, color: '#d6def5', stunInterval: 6, stunRadius: 1.5, stunDuration: 1.5 },
 };
 
 // B-127: Boss-Merkmal statt Typname. Nimmt einen Gegner ({ type }) oder einen Typnamen.
@@ -786,6 +789,8 @@ export const NEW_ENEMY_WAVES = {
   ember: { from: 8, count: 2, perWave: 0.25, max: 5, gap: 0.6 },
   beetle: { from: 11, count: 3, perWave: 0.25, max: 5, gap: 1.0, offset: 0.5 }, // offset: Sekunden nach dem ersten Troll
   wisp: { from: 10, count: 1, perWave: 0.2, max: 3, gap: 1.5 },
+  // B-214: Klagegeister nur auf den Karten in maps (Werte grob, Feinabstimmung B-217)
+  wail: { from: 9, count: 1, perWave: 0.2, max: 3, gap: 1.5, maps: ['graveyard'] },
 };
 
 // B-171: Anzahl eines neuen Gegnertyps in Welle `wave` (0 vor seiner ersten Welle). Karten können die Anzahl über
@@ -793,6 +798,7 @@ export const NEW_ENEMY_WAVES = {
 export function newEnemyCount(type, wave, mapId) {
   const w = NEW_ENEMY_WAVES[type];
   if (!w || wave < w.from) return 0;
+  if (w.maps && !w.maps.includes(mapId)) return 0; // B-214: nur auf bestimmten Karten
   const n = Math.min(w.max, w.count + Math.floor((wave - w.from) * w.perWave));
   const scale = MAPS[mapId]?.newEnemyScale?.[type] ?? 1;
   return scale === 1 ? n : scale <= 0 ? 0 : Math.max(1, Math.floor(n * scale));
@@ -926,6 +932,7 @@ export function waveFor(wave, mapId, mods = {}) {
     list.sort((a, b) => a.at - b.at);
   }
   extra('wisp');
+  extra('wail'); // B-214: Klagegeister am Ende (nur Karten in NEW_ENEMY_WAVES.wail.maps)
   // B-127: Bosse in jeder 5. Welle; in Welle NECRO_WAVE kommt die Nekromantin statt des Oger-Königs
   // Letzte Welle: die Nekromantinnen ersetzen ebenso viele Oger-Könige
   const finalNecros = wave === MAX_WAVES ? FINAL_WAVE_NECROS : 0;
@@ -1522,6 +1529,18 @@ export const ENEMY_STYLE = {
   },
   // B-168 Irrlicht: Lichthof flackert (Alpha-Bereich), schwebt. glow = enemy-wisp-glow #9effd9 als RGB
   wisp: { flicker: [0.72, 1], flickerHz: 9, reducedFlicker: 0.9, glowRgb: '158,255,217', glowAlpha: 0.3, glowR: 18, glowY: 30, hover: 2, hoverHz: 1.6 },
+  // B-214 Klagegeist (Bauvorlage Gegner-Klagegeist): Schweben (Entwurfs-px, Hz), Vorwarn-Ring chargeTime s vor dem Puls,
+  // Puls als rings Schallringe (Versatz ringGap s, je ringLife s, Strich ringWidth Spiel-px), Mundbögen mouthLife s,
+  // Figur hebt sich pulseLift Entwurfs-px. Plakette am gelähmten Turm (Spiel-px; Handy mindestens badgeRMin CSS-px).
+  // glow = enemy-wail-glow, shade = enemy-wail-shade, body = enemy-wail-body, ink/cream wie Stufenmarke.
+  wail: {
+    hover: 3, hoverHz: 1.2, chargeTime: 0.8, chargeAlpha: 0.45, chargeWidth: 2, chargeDash: [6, 6],
+    rings: 3, ringGap: 0.1, ringLife: 0.45, ringWidth: [4, 1.5], ringMinWidth: 2, ringStart: 0.2, ringBackAlpha: 0.5, ringBackPad: 2,
+    mouthLife: 0.3, mouthY: 28, pulseLift: 4,
+    badgeR: 8, badgeRMin: 7, badgeLift: 6, badgeLine: 1.5, spinHz: 1, spiralWidth: 2, arcR: 10, arcWidth: 2.5, arcBack: 4.5,
+    tint: 0.35, fadeLife: 0.5, fadePuffs: 4, fadeRise: 12, fadeSink: 8, fadeAlpha: 0.6, fadeR: 3,
+    glow: '#b8c8ff', shade: '#8f9cc8', body: '#d6def5', ink: '#2b1a10', cream: '#fff3d2',
+  },
   // B-170 Glutling: Lodern (scaleY), Funken aus der Spitze (Spiel-px, höchstens sparkMax je Glutling),
   // Dampf beim Kälteschock (steam #f4f1ea, Versatz in Entwurfs-px zum Fußpunkt)
   ember: {
@@ -1794,7 +1813,7 @@ export const SOUND = {
       'shot:lightning': { files: ['lightning-1', 'lightning-2', 'lightning-3'], gain: 0.18, pitchVar: 0.06 },
       // Tod: kurze Monster-Schreie (OpenGameArt, CC0); enemyRate = Tonhöhe je Gegnertyp (klein/schnell höher)
       death:            { files: ['death-1', 'death-2', 'death-3', 'death-4'], gain: 0.55, pitchVar: 0.08,
-                          enemyRate: { runner: 1.25, grunt: 1.1, healer: 1.05, mage: 1.0, shielded: 0.95, tank: 0.85, skeleton: 1.35, ember: 1.2, wisp: 1.3, bat: 1.4, beetle: 0.9 } },
+                          enemyRate: { runner: 1.25, grunt: 1.1, healer: 1.05, mage: 1.0, shielded: 0.95, tank: 0.85, skeleton: 1.35, ember: 1.2, wisp: 1.3, bat: 1.4, beetle: 0.9, wail: 1.15 } }, // B-214: wail = Klagegeist
       // Boss-Tod: langer, tiefer Schrei, zusätzlich tiefer abgespielt (rate = Grund-Tonhöhe)
       boss:             { files: ['boss-1', 'boss-2'], gain: 0.9, pitchVar: 0.03, rate: 0.85 },
       lifeLost:         { files: ['life-lost-1', 'life-lost-2'], gain: 0.8, pitchVar: 0 },

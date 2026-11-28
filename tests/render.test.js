@@ -2405,8 +2405,9 @@ test('B-190: nmColor nach Formel, NM_KEEP bleibt, Augen in Stilfarbe', async () 
       const f = enemyFigure(t, false, undefined, s);
       assert.ok(f.els.some((e) => e.fill === withAlpha(eye, 0.5)), `${t}/${s}: Fußaura in Augenfarbe`);
       if (t === 'wisp') assert.ok(fills(f).has(withAlpha(eye, 0.22)), `${s}: Irrlicht-Schein in Augenfarbe`);
+      else if (t === 'wail') assert.ok(fills(f).has(withAlpha(eye, 0.2)), `${s}: Klagegeist-Schein in Augenfarbe (B-214, Augen schon leer)`);
       else if (t !== 'necro') assert.ok(fills(f).has(eye), `${t}/${s}: Augenfarbe`);
-      if (t !== 'wisp' && t !== 'necro') assert.ok(enemyFigure(t, false, undefined, s).els.some((e) => e.fill === eye && e.d), `${t}/${s}: Augenschlitz`);
+      if (t !== 'wisp' && t !== 'wail' && t !== 'necro') assert.ok(enemyFigure(t, false, undefined, s).els.some((e) => e.fill === eye && e.d), `${t}/${s}: Augenschlitz`);
     }
   }
   assert.ok(!enemyFigure('necro', false, undefined, 'A').els.some((e) => e.fill === NM_ENEMY_STYLE.A.eye && e.d), 'Nekromantin ohne Augen-Overlay');
@@ -2641,4 +2642,49 @@ test('B-216: Albtraum Nachtfriedhof: Glutrisse und Tore nicht auf Bauplätzen, r
   // Wege und Bauplätze wie die normale Karte
   const n = createGame({ mapId: 'graveyard' });
   assert.deepEqual([...s.blocked].sort(), [...n.blocked].sort());
+});
+
+// ---------- B-214: Lähm-Plakette am Turm ----------
+test('B-214: gelähmter Turm trägt die Plakette (Spirale, Restzeit-Bogen) über der Turmspitze, sonst nicht', async () => {
+  const { drawTowerStun, stunBadgeAt, STUN_SPIRAL } = await import('../src/render-wail.js');
+  const { ENEMY_STYLE } = await import('../src/config.js');
+  const W = ENEMY_STYLE.wail;
+  // Aufrufe mitschreiben (arc mit Winkeln, Kurven der Spirale)
+  const rec = () => {
+    const calls = [];
+    const ctx = new Proxy({}, { get: (_, k) => (...a) => { calls.push([k, ...a]); }, set: () => true });
+    return { ctx, calls };
+  };
+  const t = { type: 'arrow', level: 1, x: 100, y: 100, stunned: 0.75, stunMax: 1.5 };
+  const r = rec();
+  drawTowerStun(r.ctx, t, 0.3);
+  assert.equal(r.calls.filter((c) => c[0] === 'quadraticCurveTo').length, STUN_SPIRAL.length - 1, 'Spirale gezeichnet');
+  const arcs = r.calls.filter((c) => c[0] === 'arc');
+  const bogen = arcs.find((c) => c[3] === W.arcR);
+  assert.ok(bogen, 'Restzeit-Bogen');
+  assert.ok(Math.abs(bogen[5] - bogen[4] - Math.PI) < 1e-9, 'halbe Restzeit = halber Kreis');
+  const r2 = rec();
+  drawTowerStun(r2.ctx, { ...t, stunned: 1.5 }, 0.3);
+  const voll = r2.calls.find((c) => c[0] === 'arc' && c[3] === W.arcR);
+  assert.ok(Math.abs(voll[5] - voll[4] - 2 * Math.PI) < 1e-9, 'volle Restzeit = ganzer Kreis');
+  assert.equal(r.calls.filter((c) => c[0] === 'save').length, r.calls.filter((c) => c[0] === 'restore').length);
+  // Lage: über der Turmspitze, waagerecht mittig
+  const at = stunBadgeAt(t);
+  assert.equal(at.x, t.x);
+  assert.ok(at.y < t.y - TILE * 0.3, `über dem Turm (${at.y})`);
+  assert.deepEqual(r.calls.find((c) => c[0] === 'translate').slice(1), [at.x, at.y]);
+  // nicht gelähmt: nichts
+  const n = rec();
+  drawTowerStun(n.ctx, { ...t, stunned: 0 }, 0.3);
+  assert.equal(n.calls.length, 0);
+  // im Spiel: render zeichnet die Plakette nur am gelähmten Turm
+  const { render } = await import('../src/render.js');
+  const s = createGame({ mapId: 'graveyard' });
+  s.gold = 1e5;
+  let built = 0;
+  for (let c = 0; c < 20 && built < 2; c++) for (let row = 0; row < 14 && built < 2; row++) if (buildTower(s, 'arrow', c, row).ok) built++;
+  const count = () => { const m = mockCtx(); render(m.ctx, s, {}); assert.equal(m.depth, 0); return m.counts.quadraticCurveTo || 0; };
+  const base = count();
+  s.towers[0].stunned = 1; s.towers[0].stunMax = 1.5;
+  assert.equal(count() - base, STUN_SPIRAL.length - 1, 'eine Plakette');
 });

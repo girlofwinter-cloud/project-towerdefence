@@ -1,7 +1,7 @@
 // Stil 1 (G6): Türme nach dem Entwurf (Z.105–109). Feste Teile als Sprite je Typ x Stufe x Pixeldichte,
 // drehende Teile (Kanonenrohr um (36,40), Gewehr um (30,22)) live. Fußpunkt 0,39 Kachel unter der Kachelmitte.
 // Stufenmarke (.bd1) zeichnet render.js in einem eigenen Durchgang nach allen Figuren. Nur Darstellung.
-import { TILE, FIGURE_STYLE as S, GOLD_TOWER_STYLE as GOLD } from './config.js';
+import { TILE, FIGURE_STYLE as S, GOLD_TOWER_STYLE as GOLD, ENEMY_STYLE } from './config.js';
 import { towerFigure } from './figures.js';
 import { drawElements, parseFigure, withAlpha } from './svg-figure.js';
 import { sprite, drawSprite, dprOf } from './sprites.js';
@@ -210,7 +210,8 @@ export function drawTowerFigure(ctx, t, shot, time, reduced = false, level = t.l
   if (!base) return;
   const f = gold ? goldFigure(base) : base;
   const k = towerScaleOf(t.type, lv);
-  const s = Number.isFinite(shot) ? Math.max(0, Math.min(1, shot)) : 0;
+  const stunned = t.stunned > 0; // B-214: gelähmt (Klagegeist): kein Rückstoß, kein Mündungsfeuer
+  const s = !stunned && Number.isFinite(shot) ? Math.max(0, Math.min(1, shot)) : 0;
   const dpr = dprOf(ctx);
   // Scharfschütze blickt nach links: ganze Figur spiegeln (Gewehr bleibt über dem Turm)
   const a = Number.isFinite(t.angle) ? t.angle : 0;
@@ -247,7 +248,23 @@ export function drawTowerFigure(ctx, t, shot, time, reduced = false, level = t.l
   }
   if (!glowDone) drawShotGlow(ctx, f, t.type, s);
   if (gold) drawSparkles(ctx, f, k, time, reduced);
+  if (stunned) drawStunTint(ctx, f, k, dpr);
   ctx.restore();
+}
+
+// B-214: gelähmter Turm mit enemy-wail-shade α tint überzogen (source-atop auf einem eigenen Sprite der festen Teile,
+// damit nur die Figur getönt wird). Ohne Sprite-Canvas (Node) kein Überzug; die Plakette zeigt die Lähmung trotzdem.
+function drawStunTint(ctx, f, k, dpr) {
+  const W = ENEMY_STYLE.wail;
+  const sp = sprite(`tower-stun:${f.type}:${f.level}${f.gold ? ':gold' : ''}:${dpr}`, f.box, k * dpr, (c) => {
+    for (const layer of f.layers) if (layer.name !== 'turn') drawElements(c, layer.els);
+    c.globalCompositeOperation = 'source-atop';
+    c.fillStyle = withAlpha(W.shade, W.tint);
+    const [x0, y0, x1, y1] = f.box;
+    c.fillRect(x0, y0, x1 - x0, y1 - y0);
+    c.globalCompositeOperation = 'source-over';
+  });
+  if (sp) drawSprite(ctx, sp);
 }
 
 // Stufenmarke (.bd1, Z.15): Kreis mit Ziffer rechts unten am Turm

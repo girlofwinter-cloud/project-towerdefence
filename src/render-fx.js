@@ -11,6 +11,7 @@ import { enemyFigure } from './figures.js';
 import { drawElements } from './svg-figure.js';
 import { drawNecroPhase, drawSummonSpot, drawSummonSkull } from './render-necro.js';
 import { drawEliteGone } from './render-elite.js';
+import { drawWailPulse, drawWailMouth, drawWailFade } from './render-wail.js';
 
 // Ein gemeinsamer Partikelzustand fuer das Spiel (wird bei Neustart/Zeitsprung von syncFx geleert).
 const fx = createFx();
@@ -355,7 +356,9 @@ export function drawGraveyardGlow(ctx, e, reduced = false) {
   ctx.restore();
 }
 
-export function drawEffectUnder(ctx, e, reduced = false) {
+// wailGlow (B-214): Farbe der Klagegeist-Ringe (Albtraum: Augenfarbe des Stils), sonst enemy-wail-glow
+export function drawEffectUnder(ctx, e, reduced = false, wailGlow = ENEMY_STYLE.wail.glow) {
+  if (e && e.kind === 'wailPulse') { drawWailPulse(ctx, e, reduced, wailGlow); return; } // B-214: Schallringe
   if (e && e.kind === 'summon') { drawSummonSpot(ctx, e); return; } // B-180: Bodenfleck der Beschwörung
   if (e && e.kind === 'graveyardGlow') { drawGraveyardGlow(ctx, e, reduced); return; }
   if (!e || e.kind !== 'explosion') return;
@@ -409,8 +412,10 @@ function drawExplosionStars(ctx, e, a) {
 }
 
 // Effekte ueber den Gegnern: Frost-Schimmer, Blitz, Muenz-Text. reducedMotion: Text steigt nicht.
-export function drawEffectOver(ctx, e, reducedMotion = false) {
+export function drawEffectOver(ctx, e, reducedMotion = false, wailGlow = ENEMY_STYLE.wail.glow) {
   if (!e) return;
+  if (e.kind === 'wailPulse') { drawWailMouth(ctx, e, wailGlow); return; } // B-214: Mundbögen
+  if (e.kind === 'wailFade') { drawWailFade(ctx, e, reducedMotion); return; } // B-214: Laken zerfasert
   const a = e.ttl / e.max;
   if (e.kind === 'chill') {
     ctx.fillStyle = `rgba(${CHILL.rgb},${CHILL.alpha * a})`;
