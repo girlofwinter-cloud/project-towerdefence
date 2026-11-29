@@ -164,3 +164,8 @@ PR 2 (Branch agent/endlos-modus-2, vom Menschen für main freigegeben 29.11.2026
   - Endlos: Rekord, Meilenstein-Medaillen, „Fortsetzen (Welle N)“/„Neuer Lauf“ (Handy „Weiter (N)“/„Neu“) funktionieren wie heute.
   - Neue Tokens (Buchseiten `paper-*`, `nm-paper-*`, `ok-green`, Maße `size-book`, `size-map-tab`, `size-play-h`, `size-book-preview`) zuerst im Design-System ergänzen (`node scripts/design-tokens.mjs`); nicht mehr gebrauchte Kartenreihe-Tokens entfernen.
   - Tests laut Bauvorlage (screens `bookView`, `tabWindow`; e2e Bedienung); bestehende Kartenwahl-Tests auf die neue Struktur umziehen, ohne Prüfungen zu schwächen.
+- Aufteilung (29.11.2026, kleiner geschnitten; ein Branch `agent/kartenblatt`, ein Commit je Schritt, e2e und Review einmal am Ende):
+  - B-253a: Tokens im Design-System + reine Logik in `src/screens.js` (`bookView`, `tabView`, `MAP_INFO`) mit Unit-Tests. Kein DOM.
+  - B-253b: Desktop: Buch + Reiter in `index.html`/`style.css`, `mountStartScreen` (Reiter wählt, Goldknopf, Doppelklick, ↑/↓, Enter, ←/→), alte Kartenreihe raus, bestehende e2e-Tests umziehen.
+  - B-253c: Handy 844x390 und 667x375 (Buch einseitig) plus e2e-Maße.
+  - Zurückgestellt: Blätterleisten ab 7 Karten (`tabWindow`, `.tabs-up`/`.tabs-down`, Marke „neu“). Heute gibt es 6 Karten, also baut man das erst mit der 7. Karte. Status dafür: offen, nicht in diesem PR.
