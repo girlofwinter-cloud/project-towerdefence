@@ -308,6 +308,11 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 - Ergebnis: Laser-Ton gain 0.45 -> 0.35 (Mensch auf Testserver: zu laut)
 - Tests: npm test 924 grün
 
+## 2026-11-29 · Wackliger Unit-Test · Aufbau-Zeitmessungen robust
+- Ergebnis: fertig, Branch agent/timing-tests-robust
+- Tests: npm test 927 grün; Belastung 18 Läufe (je 6 parallel) ohne Fehlschlag (vorher 1 von 24)
+- Ursache: 8 Zeittests in render.test.js (Aufbau < 60 ms) liefen unter CPU-Last bis 117 ms. Mensch gab frei: Minimum aus 3 echten Neuaufbauten (frischer Import), Grenze 60 ms unverändert. Review fand Abdeckungsverlust in B-072 (Kartenwechsel twin->fork), behoben: Messung getrennt, Prüfungen wie vorher.
+
 ## 2026-11-29 · B-253 Kartenblatt (a/b/c) · orchestrator
 - Ergebnis: Startbild als Buch + Reiter statt Kartenreihe, Desktop/Handy, alle Modi; Branch agent/kartenblatt, PR offen, Testserver (Mensch entscheidet Live)
 - Tests: npm test 928 grün, e2e 152 grün; Reviewer APPROVE ohne Muss-Punkte

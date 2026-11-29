@@ -99,3 +99,18 @@ export function enemyExtent(r) {
   }
   return { w: (x1 - x0) / TILE, h: (y1 - y0) / TILE, top: (y0 - r.e.y) / TILE, bottom: (y1 - r.e.y) / TILE, left: (x0 - r.e.x) / TILE, right: (x1 - r.e.x) / TILE };
 }
+
+// Aufbau-Zeitmessung: n echte Neuaufbauten messen und die schnellste Zeit liefern.
+// Last auf dem Rechner (parallele Testläufe, e2e) verfälscht einzelne Messungen nach oben,
+// das Minimum misst die echte Aufbauzeit. prepare(i) bereitet außerhalb der Uhr einen frischen
+// Aufbau vor (z. B. neuer Modul-Import, damit der Cache leer ist) und liefert die zu messende Funktion.
+export async function minBuildMs(prepare, n = 3) {
+  let best = Infinity;
+  for (let i = 0; i < n; i++) {
+    const build = await prepare(i);
+    const t0 = performance.now();
+    build();
+    best = Math.min(best, performance.now() - t0);
+  }
+  return best;
+}
