@@ -8,21 +8,18 @@ export function tileCenter(box, col, row) {
 }
 
 // C5: Startbildschirm erscheint bei jedem Laden (außer ?test). Startet die Karte mapId (ohne: die vorgewählte)
-// und wartet, bis das Spiel sichtbar ist. B-245: ein Klick startet; liegt die Karte auf einer anderen Seite, erst hinblättern.
+// und wartet, bis das Spiel sichtbar ist. B-253: Reiter wählt die Karte, der Goldknopf im Buch startet.
 export async function enterGame(page, mapId) {
-  await page.waitForSelector('#start-screen:not([hidden]) .map-card.current');
-  const card = page.locator(mapId ? `.map-card[data-map="${mapId}"]` : '.map-card.current');
-  await showCard(page, card);
-  await card.click();
+  await page.waitForSelector('#start-screen:not([hidden]) .map-tab.current');
+  if (mapId) await selectMap(page, mapId);
+  await page.click('.book-play');
   await page.waitForSelector('#start-screen', { state: 'hidden' });
 }
 
-// B-245: Seite der Karte in der Kartenreihe zeigen (Seitenpunkt), damit sie klickbar ist
-export async function showCard(page, card) {
-  const p = await card.evaluate((b) => { const pg = b.closest('.map-page'); return pg.inert ? [...pg.parentElement.children].indexOf(pg) : -1; });
-  if (p < 0) return;
-  await page.locator('.map-dot').nth(p).click();
-  await page.waitForFunction((i) => !document.querySelectorAll('.map-page')[i].inert, p);
+// B-253: Karte per Reiter wählen (startet nicht) und warten, bis das Buch sie zeigt
+export async function selectMap(page, mapId) {
+  await page.click(`.map-tab[data-map="${mapId}"]`);
+  await page.waitForSelector(`.map-tab.current[data-map="${mapId}"]`);
 }
 
 // C4 Ringmenü: Klick bzw. Tipp auf die Kachel (Mitte jedes Mal neu gemessen), touch = Tipp statt Mausklick.
