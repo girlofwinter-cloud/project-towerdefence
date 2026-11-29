@@ -1868,6 +1868,45 @@ test('B-259 Zielbild: Zielstrahl durchgehend in drei Lagen, Fadenkreuz am Ziel, 
   assert.equal(none.lens, false, 'Stufe 2: keine Linse');
 });
 
+test('B-259 Zielbild: Schuss-Spur breiter mit cremefarbenem Kern, Einschlag-Blitz am Ziel 0,15 s', async () => {
+  const { MASTER_FX } = await import('../src/config.js');
+  const { K_LASER, K_FLASH } = await import('../src/fx-system.js');
+  const { getFx, drawParticles } = await import('../src/render-fx.js');
+  const MK = MASTER_FX.mark;
+  assert.equal(MK.trace, '#fff3d2', 'Kern cremefarben (Token cream)');
+  assert.equal(MK.traceGlowW, 12);
+  assert.equal(MK.traceRedW, 5);
+  assert.equal(MK.traceLife, 0.15);
+  // Spur über die ganze Länge: von der Mündung bis zum Geschoss
+  const calls = await colorCalls(masterScene(), false, 'drawMasterTrails');
+  const i = calls.findIndex(([k, , st]) => k === 'stroke' && st === MK.trace);
+  const to = calls.slice(0, i).filter(([k]) => k === 'lineTo').pop();
+  assert.deepEqual([to[3], to[4]], [180, 240], 'Kern endet am Geschoss');
+  for (const reduced of [false, true]) {
+    const fx = getFx();
+    const path = { points: [] };
+    const shot = { x: 100, y: 100, tx: 150, ty: 120, towerType: 'sniper', master: { markDuration: 2 } };
+    const plain = { x: 300, y: 100, tx: 350, ty: 120, towerType: 'sniper' };
+    syncFx(fx, { time: 1, path, projectiles: [shot, plain] }, reduced);
+    syncFx(fx, { time: 1.01, path, projectiles: [] }, reduced);
+    const lasers = [...fx.pkind.keys()].filter((j) => fx.pkind[j] === K_LASER);
+    assert.equal(lasers.length, 1, 'genau ein Blitz, nur beim Falkenauge');
+    assert.deepEqual([fx.px[lasers[0]], fx.py[lasers[0]]], [150, 120], 'Blitz am Ziel');
+    assert.ok(Math.abs(fx.plife[lasers[0]] - 0.15) < 1e-6);
+    assert.ok(fx.pkind.includes(K_FLASH), 'Stufe 1-2 behält den kleinen Treffer-Stern');
+    const { ctx, st } = logCtx();
+    drawParticles(ctx);
+    const fills = st.ops.filter(([k]) => k === 'fill').map(([, c]) => c);
+    assert.ok(fills.includes(MK.trace), 'heller Kern');
+    assert.equal(fills.includes(MK.traceGlow), !reduced, 'roter Schein nur ohne reduzierte Bewegung');
+    assert.equal(st.depth, 0);
+    updateParticles(fx, 0.14);
+    assert.ok(fx.pkind.includes(K_LASER), 'nach 0,14 s noch sichtbar');
+    updateParticles(fx, 0.02);
+    assert.ok(!fx.pkind.includes(K_LASER), 'nach 0,16 s verschwunden');
+  }
+});
+
 test('Stufe 3 Effekte: Teilchen-Obergrenze hält auch bei vielen Aufstiegen', async () => {
   const { MASTER_FX } = await import('../src/config.js');
   const { masterBudgetLeft } = await import('../src/render-master.js');
