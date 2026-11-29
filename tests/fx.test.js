@@ -1815,12 +1815,31 @@ test('B-259: Falkenauge zeichnet Schuss-Spur, Zielstrahl und Geschoss rot; Stufe
   const lvl1 = { x: 100, y: 120, tx: 200, ty: 120, towerType: 'sniper' };
   syncFx(fx, { time: 1, path: { points: [] }, projectiles: [lvl3, lvl1] });
   const colors = (p) => { const { ctx, st } = logCtx(); assert.ok(drawProjectileFx(ctx, p)); return st.ops.map(([, c]) => c); };
+  // gestrichelte Linien zählen: setLineDash mit nicht-leerem Muster, danach stroke
+  const dashed = (p) => {
+    const ops = []; const props = {}; let dash = false;
+    const ctx = new Proxy({}, {
+      get(_, k) {
+        if (k in props) return props[k];
+        return (...a) => {
+          if (k === 'setLineDash') dash = Array.isArray(a[0]) && a[0].length > 0;
+          if (k === 'stroke') ops.push([dash, props.strokeStyle]);
+        };
+      },
+      set(_, k, v) { props[k] = v; return true; },
+    });
+    assert.ok(drawProjectileFx(ctx, p));
+    return ops.filter(([d]) => d).map(([, c]) => c);
+  };
   const red = colors(lvl3);
-  assert.ok(red.includes(MK.shotBeam) && red.includes(MK.shotBullet));
+  assert.ok(red.includes(MK.shotBullet), 'Stufe 3: helle Kugel bleibt');
   assert.ok(!red.includes(FX_STYLE.sniper.beam) && !red.includes(FX_STYLE.sniper.bullet));
+  assert.ok(!red.includes(MK.traceRed), 'Stufe 3: keine rote Spur am Geschoss');
+  assert.deepEqual(dashed(lvl3), [], 'Stufe 3: keine Strichelspur');
   const yellow = colors(lvl1);
   assert.ok(yellow.includes(FX_STYLE.sniper.beam) && yellow.includes(FX_STYLE.sniper.bullet));
-  assert.ok(!yellow.includes(MK.shotBeam));
+  assert.ok(!yellow.includes(MK.shotBullet));
+  assert.deepEqual(dashed(lvl1), [FX_STYLE.sniper.beam], 'Stufe 1-2: gelbe Strichelspur bleibt');
 });
 
 test('B-259 Zielbild: Zielstrahl durchgehend in drei Lagen, Fadenkreuz am Ziel, Linse leuchtet; nur Stufe 3', async () => {

@@ -1304,7 +1304,7 @@ export const MASTER_FX = {
     // B-259 Zielbild: Zielstrahl glimmt ruhig (Alpha zwischen aimGlimmer[0] und 1, aimGlimmerHz pro Sekunde),
     // Fadenkreuz am Ziel (Radius, Strichlänge, Breite), leuchtende Linse an der Mündung (Kern, Schein)
     aimGlimmer: [0.8, 1], aimGlimmerHz: 1.5, crossR: 9, crossTick: 5, crossW: 2, lensR: 2.5, lensGlowR: 6,
-    shotBeam: '#ff2a3a', shotBullet: '#ffd6dc', // B-259: roter Laser statt weißer/gelber Spur (nur Stufe 3)
+    shotBullet: '#ffd6dc', // B-259: helle Geschoss-Kugel ohne Strichelspur (nur Stufe 3)
     tagSize: [46, 20], tagR: 9, tagText: '#ff9e8f', tagFont: '14px "Lilita One", "Trebuchet MS", sans-serif', tagLife: 1, tagTypes: ['tank', 'boss'],
   },
   bolt3: { width: 1.5, branch: 0.4 }, // Kettenblitz der Sturmspule: Breite x 1,5, je Segment ein Ast (Anteil der Segmentlänge)

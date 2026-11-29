@@ -282,6 +282,11 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 - Entscheidungen: Mensch wollte Zielstrahl durchgehend wie Prototyp "Turm-Rollen" Fläche 4 und Schuss ebenso angeglichen: Zielstrahl 3 Lagen, Glimmen, Fadenkreuz, Linse; Schuss-Spur 12/5 px mit cream-Kern, Einschlag-Blitz 0,15 s. Zähltest "Marke nur solange markiert" um den Fadenkreuz-Strich erhöht (Regel 2). Review APPROVE ohne Tester.
 - Offen: einmaliger nicht reproduzierbarer Unit-Test-Fehlschlag (zweimal beim Reviewer beobachtet), Ursache unbekannt.
 
+## 2026-11-29 · B-259 (Nachbesserung 2) · Falkenauge ohne Strichelspur
+- Ergebnis: fertig, Branch agent/falkenauge-ohne-strichel
+- Tests: npm test 921 grün, e2e 152 grün
+- Entscheidungen: Mensch will auf Stufe 3 nur den durchgehenden Laser; rote Strichelspur am Geschoss entfernt, Kugel bleibt, shotBeam gelöscht. B-259-Test strenger umgestellt (Regel 2). Markierung bleibt bewusst nicht stapelbar (Mensch). Review APPROVE ohne Tester.
+
 ## 2026-11-29 · B-250/B-251/B-252 Endlos-UI · orchestrator
 - Ergebnis: Bonus-Wahl Handy-Schriften auf Tokens + "20 %" ohne Umbruch; Meilenstein · Zinsen · Rekord als eine Meldung über der Bonus-Wahl; Handy-HUD Rekord unter der Wellenzahl
 - Tests: npm test 924, e2e 155 + 5 Randfälle grün; Tester PASS, Reviewer APPROVE ohne Muss-Punkte

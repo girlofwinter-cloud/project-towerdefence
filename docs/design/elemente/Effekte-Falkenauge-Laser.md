@@ -8,7 +8,7 @@ Spiel-px (Kachel 40). Nur Stufe 3 (`displayLevel >= 3`); Stufe 1–2 bleiben gel
   - Glimmen α 0,75 ↔ 1, 2 Hz (heute `0,65 + 0,35·sin(40 t)` ≈ 6 Hz Flackern; zu schnell, Anfallsrisiko → ändern).
   - Fadenkreuz am Ziel: bestehende Markierung (Effekte-Markierung.md), unverändert.
 - Schuss-Spur (0,2 s, `traceLife`), ganze Strecke: Schein `laser-glow` 10 px, Rot `laser` 4,5 px, Kern `laser-core` 2 px (= heute, entspricht „mittel“ 12/5/2 Prototyp-px × 0,625 ≈ 8/3/1,3, gerundet auf die gebauten, gut lesbaren Werte).
-- Geschoss: Kugel `laser-core` r 3,5 mit ink 1,5 und rote gestrichelte Kurzspur (= heute `shotBeam`/`shotBullet`).
+- Geschoss: Kugel `laser-core` r 3,5 mit ink 1,5 ohne Strichelspur (`shotBullet`); die Bahn zeigt der durchgehende Laser.
 
 ## Tokens
 | Teil | Token | Wert |
