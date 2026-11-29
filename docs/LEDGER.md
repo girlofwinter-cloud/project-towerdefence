@@ -292,3 +292,9 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 - Entscheidungen: Mensch will auf Stufe 3 nur den durchgehenden Laser; rote Strichelspur am Geschoss entfernt, Kugel bleibt, shotBeam gelöscht. B-259-Test strenger umgestellt (Regel 2). Markierung bleibt bewusst nicht stapelbar (Mensch). Review APPROVE ohne Tester.
 
 - 2026-11-29 · Scharfschütze Stufe 3 lauter · Laser-Ton gain 0.22 -> 0.45 (Spieler-Feedback: zu leise) · in PR #174 · Unit-Tests grün
+
+## 2026-11-29 · B-259 (Nachbesserung 3) · Zielstrahl wieder gestrichelt
+- Ergebnis: fertig, Branch agent/falkenauge-strichel-zurueck
+- Tests: npm test 924 grün, e2e 152 grün
+- Entscheidungen: Mensch fand gestrichelten Zielstrahl besser: zurück auf gestrichelt mit ink-Umriss, Rot 3 px, Kern, schnelles Blinken (reduced: kein Blinken); Fadenkreuz und Linse entfallen. Zähltest zurück auf >=3/1 (Regel 2). Markierungs-Ring unverändert, sichtbar nur bei überlebenden Gegnern. Review APPROVE ohne Tester.
+- Offen: seltener nicht reproduzierbarer Unit-Test-Fehlschlag (dreimal von Reviewern gesehen), Ursache suchen.
