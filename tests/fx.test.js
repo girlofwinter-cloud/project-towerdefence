@@ -2343,3 +2343,24 @@ test('B-257: Heilsperre über dem Gegner (0,6 s, ausgewogen), zerrissenes Netz a
   assert.ok(netTornAlpha(MASTER_FX.net.torn.life + MASTER_FX.net.torn.fade) < 1e-9);
   assert.equal(netTornAlpha(NaN), 0);
 });
+
+test('B-257: gefangene Fledermaus zeigt Reif auf dem Eis und Flamme im Brand wie ein Bodengegner', async () => {
+  const { MASTER_FX } = await import('../src/config.js');
+  const fills = (calls, c) => calls.filter(([k, fill]) => k === 'fill' && fill === c).length;
+  const scene = (netted) => {
+    const s = masterScene();
+    s.effects = [];
+    s.projectiles = [];
+    s.enemies = [{ id: 13, type: 'bat', x: 400, y: 200, dist: 0, hp: 5, maxHp: 10, slowUntil: 0, netted, netUntil: s.time + 2, netTotal: 3 }];
+    s.grounds = [
+      { kind: 'ice', x: 400, y: 200, r: 32, born: s.time - 0.1, until: s.time + 2.9, towerId: 9 },
+      { kind: 'fire', x: 400, y: 200, r: 30, born: s.time - 0.2, until: s.time + 1.8 },
+    ];
+    return s;
+  };
+  assert.equal(fills(await colorCalls(scene(false), false, 'drawMasterUnder'), MASTER_FX.iceFloor.rime), 0, 'frei: kein Reif');
+  assert.equal(fills(await colorCalls(scene(true), false, 'drawMasterUnder'), MASTER_FX.iceFloor.rime), 1, 'gefangen: Reif');
+  const flame = (calls) => fills(calls, MASTER_FX.burn.flame);
+  const free = flame(await colorCalls(scene(false), false, 'drawMasterOver'));
+  assert.ok(flame(await colorCalls(scene(true), false, 'drawMasterOver')) > free, 'gefangen: Flamme am Gegner');
+});
