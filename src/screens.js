@@ -364,7 +364,9 @@ export function tabView(card, view, progress = null) {
   const { id, name } = card;
   if (view === 'endless') {
     const sub = !card.open ? ENDLESS_NEED : card.bestWave > 0 ? `Rekord Welle ${card.bestWave}` : 'Noch nicht gespielt';
-    return { id, name, sub, locked: !card.open };
+    // Vorleser: Rekord voll, mit Hinweis auf Wiederholung (die Nebenzeile bleibt kurz)
+    const aria = card.open && card.bestWave > 0 && card.retried ? `${sub} (mit Wiederholung)` : sub;
+    return { id, name, sub, aria, locked: !card.open };
   }
   if (view === 'nightmare') {
     const best = progress ? (nightmareProgress(progress, id).bestWave ?? 0) : 0;
@@ -395,7 +397,7 @@ export function ratingHtml(card, view, progress, size) {
 // bleibt wählbar. Gewählt (.current, aria-selected) setzt mountStartScreen.
 export function tabHtml(card, view, progress) {
   const t = tabView(card, view, progress);
-  return `<button type="button" class="map-tab${t.locked ? ' locked' : ''}" role="tab" aria-selected="false" data-map="${t.id}" aria-label="${t.name}, ${t.sub}${t.locked ? ', gesperrt' : ''}">`
+  return `<button type="button" class="map-tab${t.locked ? ' locked' : ''}" role="tab" aria-selected="false" data-map="${t.id}" aria-label="${t.name}, ${t.aria ?? t.sub}${t.locked ? ', gesperrt' : ''}">`
     + `<span class="tab-thumb"><canvas class="tab-preview" width="104" height="70"></canvas>${t.locked ? LOCK_SVG : ''}</span>`
     + `<span class="tab-text"><span class="tab-name">${t.name}</span><span class="tab-sub">${t.sub}</span></span>`
     + `<span class="tab-rating">${t.locked ? '' : ratingHtml(card, view, progress, 19)}</span></button>`;
@@ -564,17 +566,17 @@ export function mountStartScreen(root, opts) {
       }
     }
   }
-  // Wechsel der gewählten Karte: Inhalt blendet 120 ms aus, wird neu gefüllt und blendet ein; reduced motion sofort
+  // Wechsel der gewählten Karte: Inhalt wird sofort neu gefüllt (Zustand, Goldknopf und Vorleser stimmen gleich)
+  // und blendet 120 ms ein (Übergang in style.css); reduced motion ohne Blende
   function fadeFill() {
     clearTimeout(fadeTimer);
+    fillBook();
     const kids = [...(pagesEl?.querySelectorAll(':scope > * > *') ?? [])];
     const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    if (reduce || root.hidden || !kids.length) { kids.forEach((k) => { k.style.opacity = ''; }); fillBook(); return; }
-    kids.forEach((k) => { k.style.opacity = '0'; });
-    fadeTimer = setTimeout(() => {
-      fillBook();
-      for (const k of pagesEl.querySelectorAll(':scope > * > *')) k.style.opacity = '';
-    }, 120);
+    if (reduce || root.hidden || !kids.length) return;
+    kids.forEach((k) => { k.style.transition = 'none'; k.style.opacity = '0'; });
+    void pagesEl.offsetWidth; // Startwert 0 festschreiben, damit der Übergang läuft
+    kids.forEach((k) => { k.style.transition = ''; k.style.opacity = ''; });
   }
   function select(id) {
     if (!id || id === selected) return;

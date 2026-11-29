@@ -368,6 +368,9 @@ test('B-235/B-253 Kartenblatt Endlos: Fortsetzen mit Welle n und „Neuer Lauf�
   assert.deepEqual([v.primary.kind, v.primary.text, v.primary.short], ['play', 'Fortsetzen (Welle 4)', 'Weiter (4)']);
   assert.deepEqual([v.second.kind, v.second.target], ['new', withRun.id]);
   assert.match(endlessTab(withRun, 'endless', p), /class="tab-sub">Rekord Welle 9</);
+  // B-253c: Vorleser hören den Rekord mit Wiederholung, die sichtbare Nebenzeile bleibt kurz
+  assert.match(endlessTab(withRun, 'endless', p), /aria-label="[^"]*Rekord Welle 9 \(mit Wiederholung\)"/);
+  assert.doesNotMatch(endlessTab(endlessCards({ ...p, endless: { [MAP_ORDER[0]]: { bestWave: 9 } } }, {})[0], 'endless', p), /Wiederholung/);
   // ohne Lauf: Rekord, nur „Endlos starten“, kein „Neuer Lauf“
   const freshCard = endlessCards(p, {})[0];
   const vf = endlessBook(freshCard, 'endless', p);

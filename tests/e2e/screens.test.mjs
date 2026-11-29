@@ -29,7 +29,8 @@ after(async () => {
 // Frischer Kontext (leerer Speicher), optional mit vorgegebenem Fortschritt; sammelt Seiten- und Konsolenfehler
 async function open(viewport = { width: 1280, height: 800 }, progress = null, opts = {}) {
   const ctx = await browser.newContext({ viewport, ...opts });
-  if (progress) await ctx.addInitScript(([k, v]) => localStorage.setItem(k, v), [PROGRESS_KEY, JSON.stringify(progress)]);
+  // Fortschritt nur beim ersten Laden setzen, damit ein Neuladen den gespeicherten Stand (z. B. lastMap) behält
+  if (progress) await ctx.addInitScript(([k, v]) => { if (!sessionStorage.getItem('e2e-seeded')) { localStorage.setItem(k, v); sessionStorage.setItem('e2e-seeded', '1'); } }, [PROGRESS_KEY, JSON.stringify(progress)]);
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
@@ -112,9 +113,9 @@ test('B-253 Start 1280x800 und 1366x768: Buch 820 x 570, Reiter 356 x 80 mit Lü
   assert.match(await text(page, '.book-play'), /Spielen/);
   assert.equal(await page.locator('#hud-bar').isVisible(), false, 'HUD hinter dem Startbild verborgen');
   assert.equal(await page.locator('#sound').isVisible(), true, 'Ton bleibt erreichbar');
-  // 1366x768: dasselbe Bild 32 px höher, Buch 538, Reiter 76, ohne Scrollen
+  // 1366x768: Kopf bleibt bei y 24 (80 hoch), Buch also weiter bei y 124, aber 32 px kürzer (538), Reiter 76, ohne Scrollen
   await page.setViewportSize({ width: 1366, height: 768 });
-  await desktopCheck(page, 1366, 768, { x: 83, y: 92, bookH: 538, tabH: 76 });
+  await desktopCheck(page, 1366, 768, { x: 83, y: 124, bookH: 538, tabH: 76 });
   // Esc schließt das Startbild beim ersten Laden nicht (es läuft noch kein Spiel)
   await page.keyboard.press('Escape');
   assert.equal(await shown(page), true, 'Startbild bleibt');

@@ -42,6 +42,8 @@ async function open(viewport, { phone = false, run = null, progress = PROGRESS }
   await page.waitForSelector('#start-screen:not([hidden]) .map-tab.current');
   await page.click('.start-mode [data-mode="endless"]');
   await page.waitForSelector('#start-screen.endless .book-play');
+  // B-253: der Moduswechsel behält die gewählte Karte (vorgewählt ist die neueste offene Normal-Karte M1), daher M0 per Reiter wählen
+  await selectMap(page, M0);
   return { ctx, page, errors };
 }
 const box = (page, sel) => page.locator(sel).first().boundingBox();
