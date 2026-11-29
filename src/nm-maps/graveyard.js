@@ -65,4 +65,12 @@ export default {
     { kind: 'fog', count: [3, 2], color: '#e6b8ff', alpha: [0.1, 0.16] },
     { kind: 'fall', count: [12, 4], color: '#9a8a9a', alpha: 0.6, r: [1.4, 2.6], period: 9 }, // welkes Laub, blass
   ],
+  // B-261: Normal-Look, freundlich: Laternen glimmen warm (map-graveyard-lantern), Mondglanz auf Grabsteinen,
+  // Glühwürmchen (gold-light) statt Irrlichtern. Kein Fluss auf der Karte. Summe Desktop 18, Handy 10
+  dayMarks: graveyardMarks,
+  day: [
+    { kind: 'pulse', count: [4, 2], color: '#ffd27a', base: 0.5, at: LANTERNS },
+    { kind: 'twinkle', count: [6, 3], color: '#ffffff', alpha: [0.1, 0.85], on: 'stone' },
+    { kind: 'rise', count: [8, 5], color: '#ffe27a', halo: '#ffd27a', haloAlpha: 0.4, r: [2, 2.8] },
+  ],
 };

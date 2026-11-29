@@ -147,4 +147,10 @@ export default {
     { kind: 'fog', count: [3, 2], color: '#a8c0ff', alpha: [0.08, 0.12] },
     { kind: 'twinkle', count: [14, 6], color: '#e6f6ff', alpha: [0.45, 1] },
   ],
+  // B-261: Normal-Look (grüne Wiese, ohne Tore und Runen): Sonnenglitzer, helle Pollen steigen (cream).
+  // Kein Fluss auf der Karte. Summe Desktop 14, Handy 7
+  day: [
+    { kind: 'twinkle', count: [7, 3], color: '#ffffff', alpha: [0.1, 0.85] },
+    { kind: 'rise', count: [7, 4], color: '#fff3d2' },
+  ],
 };

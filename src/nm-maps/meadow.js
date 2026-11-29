@@ -1,6 +1,7 @@
 // B-195: Wiese im Albtraum (Stil A, verfluchter Wald), Bauvorlage docs/design/elemente/Karte-Wiese-Albtraum.md.
 // Nur Optik: Weg, Wasser, Hindernisse und Bauplätze bleiben wie MAPS.meadow.
 import { MAPS, TILE, PAINTED_STYLE } from '../config.js';
+import { flowLines } from './flow.js';
 
 // Formen der Vorlage in Fläche-px (Kachel 48); Entwurfs-px = Fläche-px · 57/48
 const DRAFT = PAINTED_STYLE.unit / 48;
@@ -109,5 +110,14 @@ export default {
     { kind: 'blink', count: [10, 4], color: '#d8ff5a' },
     { kind: 'rise', count: [24, 10], color: '#efffc8', halo: '#d8ff9a' },
     { kind: 'pulse', count: [4, 0], color: '#9effd9', base: 0.22, on: 'shroom' }, // nm-shroom
+  ],
+  // B-261: Normal-Look, freundlich: Fluss strömt (Quelle oben -> linker Rand), Ringe im See, Glitzer, helle Pollen.
+  // Farben: water-glint, cream. Summe Desktop 18, Handy 10
+  day: [
+    ...flowLines('water', [riverLine(-9), riverLine(1), riverLine(10)], '#e8fbff'), // water-glint
+    { kind: 'ripple', count: [1, 1], color: '#e8fbff', alpha: 0.5, at: lakeRing(0.55) },
+    { kind: 'ripple', count: [1, 0], color: '#e8fbff', alpha: 0.4, at: lakeRing(0.8) },
+    { kind: 'twinkle', count: [6, 3], color: '#ffffff', at: SPARKLE },
+    { kind: 'rise', count: [7, 4], color: '#fff3d2' }, // cream: Löwenzahnflocken
   ],
 };

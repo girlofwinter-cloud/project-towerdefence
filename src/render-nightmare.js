@@ -1,7 +1,9 @@
-// B-194: Bewegungsschicht der Albtraum-Karten (auch Nacht-Look B-185). Nur Zeichnen, keine Spiel-Logik.
+// B-194: Bewegungsschicht der Albtraum-Karten (auch Nacht-Look B-185), B-261: auch im Normal-Look (Tagesliste day).
+// Nur Zeichnen, keine Spiel-Logik.
 // Lage aller Teilchen einmal je Karte (WeakMap je Weg, deterministisch aus mapId), je Frame nur Zeitversätze:
 // keine Zufallszahlen, keine Gradienten. Weiche Flecken (Nebel, Hof) kommen aus einem kleinen Sprite je Farbe.
-// Arten und Grundwerte: NM_MOTION (config.js); Anzahl und Farben je Karte: motion in src/nm-maps/<id>.js.
+// Arten und Grundwerte: NM_MOTION (config.js); Anzahl und Farben je Karte: motion (Albtraum) bzw. day (Normal-Look)
+// in src/nm-maps/<id>.js.
 import { WIDTH, HEIGHT, TILE, NM_MOTION, NIGHT_STYLE, NM_WARM_LIGHT } from './config.js';
 import { nightmareOf } from './nm-maps/index.js';
 import { emberPoints, drawEmbers } from './render-light.js';
@@ -29,8 +31,9 @@ function pointsOf(m, marks) {
 // Teilchen einer Karte (nach Wichtigkeit, compact: Handy-Anzahl), höchstens NM_MOTION.maxDesktop bzw. maxCompact.
 // Nebelbänder zählen je 1, Augen je Paar 1, Glanzlinien und Wellenringe je 1, Puls-Gruppen je 1.
 // eyes: Augenpaare der Szene [{ x, y }] in Spiel-px (Feld ab 0,0); marks: Marken der Szene { name: [[x, y], …] } (Spiel-px)
-export function motionParticles(mapId, compact = false, eyes = [], marks = {}) {
-  const list = nightmareOf(mapId).motion || [];
+// look: 'nightmare' (Liste motion) oder 'normal' (B-261: Liste day)
+export function motionParticles(mapId, compact = false, eyes = [], marks = {}, look = 'nightmare') {
+  const list = nightmareOf(mapId)[look === 'normal' ? 'day' : 'motion'] || [];
   const max = compact ? NM_MOTION.maxCompact : NM_MOTION.maxDesktop;
   const out = [];
   list.forEach((m, k) => {
@@ -49,7 +52,7 @@ export function motionParticles(mapId, compact = false, eyes = [], marks = {}) {
       else if (m.kind === 'fall' || m.kind === 'rise') {
         Object.assign(p, { x: rnd() * WIDTH, y: rnd() * HEIGHT, r: range(rnd(), m.r ?? def.r ?? def.core), alpha: m.alpha ?? 1, period: m.period ?? def.period, halo: m.halo, haloAlpha: m.haloAlpha ?? def.haloAlpha });
       } else if (m.kind === 'blink') Object.assign(p, m.at ? { x: at[0], y: at[1] } : eyes[i], m.rx ? { rx: m.rx, ry: m.ry, gap: m.gap } : {});
-      else if (m.kind === 'glint') Object.assign(p, { points: m.points || [], alpha: m.alpha ?? 1 });
+      else if (m.kind === 'glint') Object.assign(p, { points: m.points || [], alpha: m.alpha ?? 1, speed: m.speed ?? def.speed, dash: m.dash ?? def.dash, width: m.width ?? def.width, shift: m.shift ?? 0 });
       else if (m.kind === 'ripple') Object.assign(p, { at: m.at || [0, 0, 0, 0], alpha: m.alpha ?? def.alpha });
       else if (m.kind === 'twinkle') Object.assign(p, { x, y, alpha: m.alpha ?? def.alpha, size: m.size ?? def.size, period: m.period ?? def.period });
       else if (m.kind === 'pulse') {
@@ -131,20 +134,21 @@ function marksKey(marks) {
   if (k === undefined) { k = Object.entries(marks).map(([n, l]) => `${n}${l.length}`).join(); marksKeys.set(marks, k); }
   return k;
 }
-function layoutFor(state, compact, eyes, marks) {
-  const key = `${state.mapId}|${compact ? 1 : 0}|${eyes.length}|${marksKey(marks)}`;
+function layoutFor(state, compact, eyes, marks, look) {
+  const key = `${look}|${state.mapId}|${compact ? 1 : 0}|${eyes.length}|${marksKey(marks)}`;
   const host = state.path || state;
   if (!layoutCache.has(host)) layoutCache.set(host, new Map());
   const m = layoutCache.get(host);
-  if (!m.has(key)) m.set(key, motionParticles(state.mapId, compact, eyes, marks));
+  if (!m.has(key)) m.set(key, motionParticles(state.mapId, compact, eyes, marks, look));
   return m.get(key);
 }
 
 // Bewegung zeichnen (über dem Boden, unter den Figuren). t in Sekunden; reduced: alles steht an der Startlage (t = 0),
 // Augen offen. compact: Handy-Anzahl. eyes/marks: Augenpaare und Marken aus der gemalten Szene (scene.eyes, scene.marks).
-export function drawNightmareMotion(ctx, state, t, reduced = false, compact = false, eyes = [], marks = {}) {
+// look: 'nightmare' oder 'normal' (B-261: Tagesliste day, ohne Glut am Weg)
+export function drawNightmareMotion(ctx, state, t, reduced = false, compact = false, eyes = [], marks = {}, look = 'nightmare') {
   const T = reduced ? 0 : t;
-  const parts = layoutFor(state, compact, eyes, marks);
+  const parts = layoutFor(state, compact, eyes, marks, look);
   const m = typeof ctx.getTransform === 'function' ? ctx.getTransform() : null;
   let clipped = false;
   ctx.save();
@@ -197,12 +201,12 @@ export function drawNightmareMotion(ctx, state, t, reduced = false, compact = fa
         ctx.fill();
       }
     } else if (p.kind === 'glint' && p.points.length > 1) {
-      const G = NM_MOTION.glint;
       ctx.globalAlpha = p.alpha;
       ctx.strokeStyle = p.color;
-      ctx.lineWidth = G.width;
-      ctx.setLineDash(G.dash);
-      ctx.lineDashOffset = -T * G.speed;
+      ctx.lineWidth = p.width;
+      ctx.setLineDash(p.dash);
+      // shift (Anteil eines Strich-Takts) versetzt parallele Linien (B-261: Strömung); Fließrichtung = Punktreihenfolge
+      ctx.lineDashOffset = -T * p.speed - p.shift * (p.dash[0] + p.dash[1]);
       ctx.beginPath();
       // null im Punktzug = Lücke (z. B. Brücke über dem Fluss): neu ansetzen statt durchziehen
       p.points.forEach((q, i, a) => { if (q) (i && a[i - 1] ? ctx.lineTo(...q) : ctx.moveTo(...q)); });
@@ -250,7 +254,7 @@ export function drawNightmareMotion(ctx, state, t, reduced = false, compact = fa
   }
   ctx.restore();
   // Glut am Weg (B-184) nur auf Karten mit embers (Vulkan, Zangenangriff)
-  if (nightmareOf(state.mapId).embers && state.path) {
+  if (look !== 'normal' && nightmareOf(state.mapId).embers && state.path) {
     if (!emberCache.has(state.path)) emberCache.set(state.path, emberPoints(state.path, NIGHT_STYLE, TILE));
     drawEmbers(ctx, emberCache.get(state.path), t, NIGHT_STYLE, reduced);
   }
