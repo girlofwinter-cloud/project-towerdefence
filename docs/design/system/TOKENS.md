@@ -444,7 +444,7 @@ CSS-px bei 1280x800. Feldmaße in Spiel-px stehen in size.
 | `space-plaque-x` | `18px` | Innenrand rechts der Holzleiste; Abstand der Fähigkeitsknöpfe. |
 | `space-wave-x` | `22px` | Innenrand links/rechts im Wellenknopf; Abstand Turmknöpfe. |
 | `space-section` | `24px` | Abstand zwischen Zellen und Abschnitten der Styleguide-Seite (B-164). |
-| `space-tile` | `16px` | Lücke der Kartenreihe (.map-page), Desktop 16, Handy quer 10 (B-245). |
+| `space-tile` | `16px` | Lücke der Reiter (18 / Handy 6). |
 | `band-min` | `58px` | Mindesthöhe der Bänder über und unter dem Feld (HUD, Wellenknopf). |
 | `side-min` | `100px` | Mindestbreite der Seitenzonen (Fähigkeiten links, Türme rechts). |
 
@@ -517,9 +517,6 @@ Knopf- und Feldgrößen. Tippziel nie unter 44 px.
 | `size-wave-h-compact` | `56px` | Wellenknopf Handy quer bis B-137 (zweizeilig, 18 px Schrift); seit B-137 rund, siehe size-wave-round. |
 | `size-wave-round` | `104px` | Runder Wellenknopf unten rechts im Handy-Querformat (B-137), Schrift 18 px zweizeilig, Fortschritt 18 px vom Rand; schmaler, wenn die Seite neben dem Feld knapp ist. |
 | `size-round` | `48px` | Runder Knopf (Hilfe, Ton, Tempo, Pause). |
-| `size-round-lg` | `56px` | Runder Blätter-Pfeil der Kartenreihe Desktop (B-245); Handy quer size-touch-min 44. |
-| `size-page-dot` | `14px` | Seitenpunkt der Kartenreihe (Rand 2) in einem Tippziel size-touch-min 44 (B-245). |
-| `size-page-dot-active` | `34px x 14px` | Aktiver Seitenpunkt der Kartenreihe (breiter als inaktiv, nicht nur Farbe; B-245). |
 | `size-hud-h` | `56px` | Holzleiste Höhe. |
 | `size-side-col-mobile` | `104px` | Handy quer: Breite der Bedienspalte je Seite neben dem Feld (Knöpfe 48 + 8 + 48, HUD höchstens so breit); --col in style.css. |
 | `size-ability-mobile` | `56px` | Fähigkeitsknopf auf dem Handy. |
@@ -540,11 +537,3 @@ Knopf- und Feldgrößen. Tippziel nie unter 44 px.
 | `size-tile` | `40px` | Kachel in Spiel-px (TILE). Feld 20 x 14 Kacheln = 800 x 560. |
 | `size-tile-design` | `57px` | Kachel im Entwurf (FIGURE_STYLE.unit). Formen skalieren mit TILE/57. |
 | `size-frame` | `50px` | Rand um das Feld in Spiel-px (FRAME_MARGIN), Canvas 900 x 660. |
-
-## Bewegung
-
-Dauer und Kurve von Übergängen. prefers-reduced-motion: keine.
-
-| Token | Wert | Verwendung |
-|---|---|---|
-| `motion-page` | `220ms ease-out` | Blätter-Übergang der Kartenreihe (.map-track gleitet, aktiver Seitenpunkt wächst; B-245). |

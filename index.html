@@ -211,18 +211,8 @@
         <button type="button" class="wbtn start-back" hidden>Zurück zum Spiel</button>
         <button type="button" class="wbtn cos-open" aria-haspopup="dialog" aria-controls="cosmetics"><svg width="26" height="26" viewBox="0 0 28 28" aria-hidden="true"><path d="M12 17 L23 5" stroke="var(--ink)" stroke-width="6" stroke-linecap="round"/><path d="M12 17 L23 5" stroke="var(--path-mid)" stroke-width="3" stroke-linecap="round"/><path d="M6 22 Q4 16 10 15 L14 19 Q13 25 6 22 Z" fill="var(--flag-red)" stroke="var(--ink)" stroke-width="2.4" stroke-linejoin="round"/></svg>Aussehen</button>
       </div>
-      <!-- B-245: Kartenreihe: je Seite 5 Karten (screens.js baut die Seiten .map-page), Blätter-Pfeile und Seitenpunkte -->
-      <div class="map-row">
-        <button type="button" class="map-arrow map-prev" aria-label="Vorherige Seite"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><path d="M20 6 L10 16 L20 26" fill="none" stroke="var(--ink)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 6 L10 16 L20 26" fill="none" stroke="var(--cream)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-        <div class="map-viewport">
-          <div class="map-track" style="--page:0"></div>
-        </div>
-        <button type="button" class="map-arrow map-next" aria-label="Nächste Seite"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><path d="M12 6 L22 16 L12 26" fill="none" stroke="var(--ink)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 6 L22 16 L12 26" fill="none" stroke="var(--cream)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-      </div>
-      <div class="map-dots"></div>
-      <!-- B-253: Kartenblatt (Bauvorlage Startbildschirm-Kartenblatt): Buch links, Reiterspalte rechts. Noch ausgeblendet,
-           screens.js schaltet im nächsten Schritt um (dann fallen .map-row, .map-dots, .nm-learn, .nm-teaser weg) -->
-      <div class="map-book-wrap" hidden>
+      <!-- B-253: Kartenblatt (Bauvorlage Startbildschirm-Kartenblatt): Buch links, Reiterspalte rechts (screens.js füllt beides) -->
+      <div class="map-book-wrap">
         <div class="map-book">
           <div class="book-pages">
             <section class="page-l">
@@ -261,12 +251,9 @@
           -->
         </div>
       </div>
-      <!-- B-191: Lernzeile (nur Albtraum, nur bei genug Höhe) und Lockplakette (nur Normal, ab einer Karte mit 3 Sternen) -->
-      <div class="nm-learn plq" hidden></div>
-      <div class="nm-teaser" hidden></div>
       <div class="start-foot">
-        <p class="start-hint"><span class="no-touch">Klick auf eine Karte startet sie</span><span class="touch-hint">Tipp auf eine Karte startet sie · Wischen blättert</span></p>
-        <p class="start-keys key"><kbd>←</kbd> <kbd>→</kbd> Karte wählen und blättern · <kbd>Enter</kbd> starten · Im Spiel: <kbd>1</kbd>–<kbd>5</kbd> Türme, <kbd>Leertaste</kbd> Welle, <kbd>P</kbd> Pause · alle Tasten unter ? oben rechts</p>
+        <p class="start-hint">Reiter wählt die Karte, „Spielen“ startet</p>
+        <p class="start-keys key"><kbd>↑</kbd> <kbd>↓</kbd> Karte · <kbd>←</kbd> <kbd>→</kbd> Modus · <kbd>Enter</kbd> spielen · Im Spiel: <kbd>1</kbd>–<kbd>5</kbd> Türme, <kbd>Leertaste</kbd> Welle, <kbd>P</kbd> Pause · alle Tasten unter ? oben rechts</p>
       </div>
     </section>
     <!-- B-185: Menü „Aussehen“ (screens.js baut die Zeilen aus cosmetics.js) -->
