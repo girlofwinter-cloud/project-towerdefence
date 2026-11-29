@@ -265,3 +265,8 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 - Tests: npm test 919 grün, e2e 152 grün
 - Entscheidungen: nur Stufe 3 rot (Spur 3 Schichten, Zielstrahl dicker mit Kern, Geschoss rot), Tokens laser/laser-core/laser-glow über tokens.json; Zähltest "Marke nur solange markiert" zählt jetzt auch aimColor (Regel 2). Review APPROVE ohne Tester.
 - Offen: Zielstrahl weiter gestrichelt (Designfrage); Claude-Design-System um Laser-Tokens nachziehen.
+
+## 2026-11-29 – Design Turm-Rollen: Bauvorlagen (designer)
+- Prototyp überarbeitet (Variante D Prunk, Name Königsjäger), 7 Bauvorlagen in docs/design/elemente/ (Königsjäger, Gift, Netz, Mehrfachschuss, Schutzbruch, Gewitter, Falkenauge-Laser).
+- Netz-Regel (Mensch): lädt nach 4 Salven, fliegt nur bei Flieger/Irrlicht/Glutling/Boss; Mehrfachschuss bleibt mit Gift.
+- Offen: neue Tokens (poison*, heal, net-*, ward-*, shell-plate) ins Design-System, Kosten Königsjäger.
