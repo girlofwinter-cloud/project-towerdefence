@@ -1332,7 +1332,7 @@ export const MASTER_FX = {
   shieldBreak: { ring: 14, ringFrom: 0.3, ringTo: 1.25, life: 0.45, ringW: 2, inkW: 3.5, inkAlpha: 0.5, fadeFrom: 0.7, color: '#fff6a8', shards: 6, shardAngle: 15, shardSize: [4, 8], shardFrom: 6, shardTo: 20, shardInkW: 1,
     glyph: [12, 14], glyphLift: 10, glyphLife: 0.6, glyphFade: 0.15, pop: [1.3, 0.12], glyphFill: '#bff6ff', glyphInkW: 1.8, crackW: 1.6,
     piece: { life: 0.35, ward: 8, elite: 6, shell: 10 }, maxActive: 12, minGap: 0.3, reducedRing: 0.2,
-    arcs: 4, arcLen: 50, eliteGap: 20, eliteW: 3, eliteInkW: 5, splinters: 3, splinterSize: [3, 4], slotLife: 0.6, slotDash: [2, 2] },
+    arcs: 4, arcLen: 50, arcW: 2, eliteGap: 20, eliteW: 3, eliteInkW: 5, splinters: 3, splinterSize: [3, 4], slotLife: 0.6, slotDash: [2, 2] },
   bolt3: { width: 1.5, branch: 0.4 }, // Kettenblitz der Sturmspule: Breite x 1,5, je Segment ein Ast (Anteil der Segmentlänge)
 };
 
