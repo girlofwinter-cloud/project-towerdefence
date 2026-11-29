@@ -6,7 +6,7 @@ import { createRequire } from 'node:module';
 import { createServer } from '../../scripts/serve.mjs';
 import { PROGRESS_KEY, MAX_WAVES } from '../../src/config.js';
 import { MAP_ORDER } from '../../src/progress.js';
-import { showCard } from './tile.mjs';
+import { selectMap } from './tile.mjs';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
@@ -33,16 +33,15 @@ async function open(viewport) {
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto(url);
-  await page.waitForSelector('#start-screen:not([hidden]) .map-card.current');
+  await page.waitForSelector('#start-screen:not([hidden]) .map-tab.current');
   await page.click('.start-mode [data-mode="nightmare"]');
   return { ctx, page, errors };
 }
 const box = (page, sel) => page.locator(sel).first().boundingBox();
-// B-245: Karte im Albtraum starten: Seite zeigen (Pfeil/Punkt), dann ein Klick auf die Karte
+// B-253: Karte im Albtraum starten: Reiter wählen, dann Goldknopf im Buch
 const startNm = async (page, id) => {
-  const card = page.locator(`.map-card[data-map="${id}"]`);
-  await showCard(page, card);
-  await card.click();
+  await selectMap(page, id);
+  await page.click('.book-play');
 };
 const overlap = (a, b) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
 
@@ -52,20 +51,19 @@ test('B-184 1280x800: Umschalter, Slots, Albtraum-Knopf und Gold-Chip in Sollgr�
   assert.equal(await page.locator('.start-mode [data-mode="nightmare"]').getAttribute('aria-checked'), 'true');
   assert.equal(await page.locator('.badge-count').getAttribute('aria-label'), 'Abzeichen 5 / 18');
   for (const b of await page.locator('.start-mode button').all()) { const r = await b.boundingBox(); assert.ok(r.width >= 130 && r.height >= 44); }
-  // B-245: Albtraum-Karte 208 x 300, drei Abzeichen 28 statt Sternen
-  const nm = await box(page, '.map-page:not([inert]) .map-card');
-  assert.deepEqual([Math.round(nm.width), Math.round(nm.height)], [208, 300]);
-  const slot = await box(page, '.map-page:not([inert]) .map-card .map-stars .badge');
-  assert.deepEqual([Math.round(slot.width), Math.round(slot.height)], [28, 28]);
+  // B-253: Albtraum-Buch 820 x 570, drei Abzeichen 40 statt Sternen
+  const nm = await box(page, '.map-book');
+  assert.deepEqual([Math.round(nm.width), Math.round(nm.height)], [820, 570]);
+  assert.equal(await page.locator('.book-rating svg').count(), 3, 'drei Abzeichen');
+  const slot = await box(page, '.book-rating svg');
+  assert.deepEqual([Math.round(slot.width), Math.round(slot.height)], [40, 40]);
   assert.ok(await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight), 'kein Scrollen');
-  // Hover auf eine Karte schreibt ihre Bedingungen in den Hinweis
-  const m0 = page.locator(`.map-card[data-map="${M0}"]`);
-  await showCard(page, m0);
-  await m0.hover();
-  assert.match(await page.locator('.start-hint .badge-hint').textContent(), /Gold: ohne Fähigkeiten/);
-  assert.equal(await page.locator('.start-hint .badge-hint').isVisible(), true);
+  // B-253: die Bedingungen der Abzeichen stehen als Ziele im Buch (ersetzt den Hover-Hinweis, auch auf Touch lesbar)
+  await selectMap(page, M0);
+  assert.equal(await page.locator('.book-goals li').count(), 3, 'drei Abzeichen-Ziele');
+  assert.match(await page.locator('.book-goals').innerText(), /ohne Fähigkeiten/);
+  assert.equal(await page.locator('.book-goals').isVisible(), true);
   // Albtraum auf der letzten Karte (ohne Abzeichen): Gold-Chip rechts der Leben, ohne Überlappung
-  await page.click('.map-next');
   await startNm(page, LAST);
   await page.waitForSelector('#start-screen', { state: 'hidden' });
   const gg = await box(page, '#gold-goal');
@@ -90,7 +88,7 @@ test('B-184 1280x800: Umschalter, Slots, Albtraum-Knopf und Gold-Chip in Sollgr�
 test('B-184 844x390: Kartenauswahl ohne Scrollen, Tippziele >= 44, Gold-Zeichen 24, Sieg ohne Überlappung', async () => {
   const { ctx, page, errors } = await open({ width: 844, height: 390 });
   assert.ok(await page.evaluate(() => document.querySelector('#start-screen').scrollHeight <= innerHeight), 'kein Scrollen');
-  for (const c of await page.locator('.map-slot').all()) { const r = await c.boundingBox(); assert.ok(r.y + r.height <= 390, 'Unterkante <= 390'); }
+  for (const c of await page.locator('.map-tab, .map-book').all()) { const r = await c.boundingBox(); assert.ok(r.y + r.height <= 390, 'Unterkante <= 390'); }
   const heights = await page.evaluate(() => [...document.querySelectorAll('#start-screen button')].filter((b) => b.offsetParent).map((b) => b.getBoundingClientRect().height));
   assert.ok(heights.length > 0 && heights.every((h) => h >= 44), `Tippziele: ${heights}`);
   await startNm(page, LAST);
@@ -205,28 +203,30 @@ test('B-193 1920x1080: Albtraum-Plakette 180 x 56 neben dem HUD, Boss-Leiste mit
   await ctx.close();
 });
 
-// ---------- B-191/B-245: Kartenauswahl im Albtraum (Kartenreihe 208 x 300, Lernzeile nur bei genug Höhe) ----------
-test('B-191/B-245 1280x800: Albtraum-Karten 208 x 300 mit Lücke 16 in einer Reihe, Lernzeile im Fenster ohne Überlappung; 1366x768 ohne Lernzeile, kein Scrollen', async () => {
+// ---------- B-191/B-253: Kartenauswahl im Albtraum (Kartenblatt; Lernzeile/Lockplakette wandern ins Band links im Buch) ----------
+test('B-191/B-253 1280x800: Albtraum-Buch 820 x 570 mit 6 Reitern 356 x 80 und Lücke 18, Band im Buch ohne Überlappung; 1366x768 kein Scrollen', async () => {
   const { ctx, page, errors } = await open({ width: 1280, height: 800 });
-  await page.click('.map-dot >> nth=0');
-  const cards = await page.$$eval('.map-page:not([inert]) .map-card', (bs) => bs.map((b) => b.getBoundingClientRect().toJSON()));
-  assert.equal(cards.length, 5);
-  for (const r of cards) assert.ok(Math.abs(r.width - 208) <= 1 && Math.abs(r.height - 300) <= 1, `Karte ${r.width} x ${r.height}`);
-  const slots = await page.$$eval('.map-page:not([inert]) .map-slot', (bs) => bs.map((b) => b.getBoundingClientRect().toJSON()));
-  assert.ok(Math.abs(slots[1].x - (slots[0].x + 208) - 16) <= 1, 'Lücke 16');
-  assert.equal(new Set(slots.map((r) => Math.round(r.y))).size, 1, 'eine Reihe');
-  assert.equal(await page.isVisible('.nm-learn'), true, 'Lernzeile sichtbar');
-  const learn = await box(page, '.nm-learn');
-  assert.ok(learn.y + learn.height <= 700, `Lernzeile Unterkante ${learn.y + learn.height} <= 700`);
-  for (const sel of ['.map-dots', '.start-foot', '.cos-open']) assert.equal(overlap(learn, await box(page, sel)), false, `Lernzeile überlappt ${sel}`);
+  const book = await box(page, '.map-book');
+  assert.ok(Math.abs(book.width - 820) <= 1 && Math.abs(book.height - 570) <= 1, `Buch ${book.width} x ${book.height}`);
+  const tabs = await page.$$eval('.map-tab', (bs) => bs.map((b) => ({ cur: b.classList.contains('current'), ...b.getBoundingClientRect().toJSON() })));
+  assert.equal(tabs.length, MAP_ORDER.length);
+  for (const r of tabs) assert.ok(Math.abs(r.width - (r.cur ? 380 : 356)) <= 1 && Math.abs(r.height - 80) <= 1, `Reiter ${r.width} x ${r.height}`);
+  for (let i = 1; i < tabs.length; i++) assert.ok(Math.abs(tabs[i].top - tabs[i - 1].bottom - 18) <= 1, 'Lücke 18');
+  assert.equal(new Set(tabs.filter((r) => !r.cur).map((r) => Math.round(r.x))).size, 1, 'eine Spalte');
+  // Band links (ersetzt die Lernzeile): „Endlos offen auf n Karten“, im Buch, ohne Überlappung mit Goldknopf und Fuß
+  assert.equal(await page.isVisible('.book-ribbon'), true, 'Band sichtbar');
+  const ribbon = await box(page, '.book-ribbon');
+  assert.match(await page.locator('.book-ribbon').innerText(), /Endlos offen auf \d+ Karten/);
+  const pages = await box(page, '.book-pages');
+  assert.ok(ribbon.y >= pages.y && ribbon.y + ribbon.height <= pages.y + pages.height, `Band im Buch (${ribbon.y + ribbon.height})`);
+  for (const sel of ['.book-play', '.start-foot', '.cos-open']) assert.equal(overlap(ribbon, await box(page, sel)), false, `Band überlappt ${sel}`);
   assert.ok(await page.evaluate(() => document.scrollingElement.scrollHeight <= innerHeight && document.getElementById('start-screen').scrollHeight <= innerHeight));
   await page.setViewportSize({ width: 1366, height: 768 });
-  assert.equal(await page.isVisible('.nm-learn'), false, 'Lernzeile versteckt');
   assert.ok(await page.evaluate(() => document.scrollingElement.scrollHeight <= innerHeight && document.getElementById('start-screen').scrollHeight <= innerHeight), 'kein Scrollen');
-  // Normal: Lockplakette mit „Umschalten“ führt in den Albtraum
+  // Normal: Band „Albtraum offen auf n Karten · Umschalten“ führt in den Albtraum
   await page.click('.start-mode [data-mode="normal"]');
-  assert.equal(await page.isVisible('.nm-learn'), false);
-  await page.click('.nm-teaser .nt-switch');
+  assert.match(await page.locator('.book-ribbon').innerText(), /Albtraum offen auf \d+ Karten/);
+  await page.click('.book-ribbon [data-mode-to="nightmare"]');
   assert.equal(await page.locator('#start-screen').getAttribute('class'), 'nightmare');
   assert.deepEqual(errors, []);
   await ctx.close();
@@ -234,7 +234,7 @@ test('B-191/B-245 1280x800: Albtraum-Karten 208 x 300 mit Lücke 16 in einer Rei
 
 // ---------- B-192: Sieg und Niederlage im Albtraum ----------
 const endIn = async (page, mapId, patch) => {
-  await startNm(page, mapId); // B-245: ein Klick auf die Karte startet den Albtraum
+  await startNm(page, mapId); // B-253: Reiter wählen, Goldknopf startet den Albtraum
   await page.waitForSelector('#start-screen', { state: 'hidden' });
   await page.evaluate(([w, p]) => { const s = window.__game(); s.wave = w; Object.assign(s, p.state); if (p.lost) s.track = { towerTypes: [], sells: 0, ...s.track, livesLost: 1 }; s.status = p.status; }, [MAX_WAVES, patch]);
 };
@@ -290,28 +290,24 @@ test('B-192 844x390: Niederlage im Albtraum ohne Überlappung, Knöpfe >= 44', a
   await ctx.close();
 });
 
-// Tester: Handy quer 844x390, sichtbare Knöpfe/Karten überlappen sich nicht und liegen im Fenster, Tippziele >= 44.
-// Ausnahme: Knöpfe auf einer Kartenfläche (Abzeichen, Albtraum spielen) liegen absichtlich über ihr; dann muss der Tipp
-// in der Mitte des Knopfs aber ihn selbst treffen (hit).
+// Tester: Handy quer 844x390, sichtbare Knöpfe/Reiter überlappen sich nicht und liegen im Fenster, Tippziele >= 44.
+// B-253: Knöpfe liegen im Buch (keine Knöpfe mehr auf Kartenflächen), daher gilt für alle: der Tipp in der Mitte
+// des Knopfs trifft ihn selbst (hit).
 async function visibleBoxes(page, sel) {
-  return page.evaluate((s) => {
-    const slots = [...document.querySelectorAll('.map-slot')];
-    return [...document.querySelectorAll(s)].filter((b) => b.offsetParent && getComputedStyle(b).visibility !== 'hidden' && !b.parentElement.closest(s))
-      .map((b) => {
-        const r = b.getBoundingClientRect();
-        const top = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
-        return { id: b.id || b.className || b.textContent.trim().slice(0, 20), card: b.classList.contains('map-card'), slot: slots.indexOf(b.closest('.map-slot')), hit: !!top && (top === b || b.contains(top)), x: r.x, y: r.y, width: r.width, height: r.height };
-      });
-  }, sel);
+  return page.evaluate((s) => [...document.querySelectorAll(s)].filter((b) => b.offsetParent && getComputedStyle(b).visibility !== 'hidden' && !b.parentElement.closest(s))
+    .map((b) => {
+      const r = b.getBoundingClientRect();
+      const top = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+      return { id: b.id || b.className || b.textContent.trim().slice(0, 20), hit: !!top && (top === b || b.contains(top)), x: r.x, y: r.y, width: r.width, height: r.height };
+    }), sel);
 }
 function noOverlap(list, what) {
   for (let i = 0; i < list.length; i++) for (let k = i + 1; k < list.length; k++) {
     const a = list[i], b = list[k];
-    if (a.slot >= 0 && a.slot === b.slot && (a.card || b.card)) continue; // Knopf auf seiner Karte
     const ov = Math.min(a.x + a.width, b.x + b.width) - Math.max(a.x, b.x) > 1 && Math.min(a.y + a.height, b.y + b.height) - Math.max(a.y, b.y) > 1;
     assert.equal(ov, false, `${what}: ${a.id} überlappt ${b.id}`);
   }
-  for (const b of list) if (!b.card) assert.ok(b.hit, `${what}: Tipp auf ${b.id} trifft etwas anderes`);
+  for (const b of list) assert.ok(b.hit, `${what}: Tipp auf ${b.id} trifft etwas anderes`);
 }
 test('Tester 844x390: Albtraum-Kartenauswahl und Gold-Sieg mit „Aussehen“ ohne Überlappung, alle Knöpfe >= 44 und im Fenster', async () => {
   const { ctx, page, errors } = await open({ width: 844, height: 390 });
@@ -319,7 +315,7 @@ test('Tester 844x390: Albtraum-Kartenauswahl und Gold-Sieg mit „Aussehen“ oh
   assert.ok(sel.length > 0);
   for (const b of sel) assert.ok(b.height >= 44 && b.width >= 44 && b.x >= 0 && b.y >= 0 && b.x + b.width <= 844 && b.y + b.height <= 390, `Knopf ${b.id}: ${JSON.stringify(b)}`);
   noOverlap(sel, 'Kartenauswahl');
-  noOverlap(await visibleBoxes(page, '.map-slot'), 'Karten');
+  noOverlap(await visibleBoxes(page, '.map-book, .map-tab'), 'Buch und Reiter');
   await endIn(page, LAST, { state: { lives: 5 }, status: 'won' });
   await page.waitForSelector('#overlay.nightmare-win');
   assert.equal(await page.isVisible('#end-look'), true, 'Gold: Knopf „Aussehen“');
