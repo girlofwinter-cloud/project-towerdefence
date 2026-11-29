@@ -2,7 +2,7 @@
 
 Erzeugt aus `tokens.json` mit `node scripts/design-tokens.mjs`. Nicht von Hand ändern.
 
-## Farben (383)
+## Farben (386)
 
 | Token | Wert | Verwendung |
 |---|---|---|
