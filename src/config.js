@@ -641,12 +641,13 @@ export const TOWER_TYPES = {
     chainFalloff: 0.9,
     boltDuration: 0.25, // Sekunden, die die Blitzlinie sichtbar bleibt
     color: '#e8c93a',
-    description: 'Kettenblitz trifft sofort und verfehlt nie. Ideal gegen schnelle Flitzer und Schwärme.',
+    description: 'Schutzbrecher: Der Kettenblitz trifft sofort, verfehlt nie und bricht Magier-Schilde, Käferschalen und Elite-Schilde.',
     hitsAir: true,
     special: {},
-    // B-175 Stufe 3 "Sturmspule", Gewitter: alle stormEvery Sekunden ein Einschlag in den dichtesten Pulk in Reichweite;
+    // B-175 Stufe 3 "Sturmspule", Gewitter: alle stormEvery Sekunden ein Einschlag in Reichweite;
     // Flächenschaden stormDamage (Anteil des Turmschadens) im Umkreis stormRadius (Kacheln), trifft auch Flieger.
-    master: { name: 'Sturmspule', stormEvery: 3, stormRadius: 1.2, stormDamage: 2 },
+    // B-258: Zielwahl zählt je Gegner im Umkreis 1, dazu protectWeight je geschütztem Gegner (Schild, Schale) oder Zauberer.
+    master: { name: 'Sturmspule', stormEvery: 3, stormRadius: 1.2, stormDamage: 2, protectWeight: 3 },
   },
 };
 
@@ -657,7 +658,7 @@ const SPECIAL_TEXTS = {
   arrow: (s) => `Giftpfeile: Jeder Treffer vergiftet (bis ${s.poison.maxStacks} Dosen, je Dosis ${s.poison.dps.join('/')} Schaden/s nach Stufe, ${num(s.poison.duration)} s), auch außerhalb der Reichweite. Vergiftete Gegner heilen nicht.`,
   cannon: (s) => `Rückstoß: Treffer wirft das Ziel ${num(s.knockback)} Kacheln auf dem Weg zurück (Bosse nur ${pct(s.bossKnockbackFactor)}).`,
   frost: (s) => `Einfrieren: Jeder ${s.freezeEvery}. Treffer stoppt das Ziel für ${num(s.freezeDuration)} s (Bosse sind immun). Glutlinge sind immun gegen Verlangsamung und Einfrieren.`,
-  lightning: (s, d) => `Kettenblitz: Springt auf bis zu ${d.chainCount} weitere Gegner im Umkreis von ${num(d.chainRange)} Kacheln, jeder Sprung mit ${pct(d.chainFalloff)} des vorigen Schadens.`,
+  lightning: (s, d) => `Schutzbrecher: Jeder Kettentreffer löscht Magier-Schilde, knackt eine Käferschale und bricht Elite-Schilde. Springt auf bis zu ${d.chainCount} weitere Gegner im Umkreis von ${num(d.chainRange)} Kacheln, jeder Sprung mit ${pct(d.chainFalloff)} des vorigen Schadens.`,
   sniper: (s) => `Rüstungsbrecher: Gegen zähe Gegner (ab ${s.bonusMinHp} Basis-HP) ${pct(s.bonusDamage - 1)} mehr Schaden, Rüstung wird ignoriert.`,
 };
 // B-175: Stufe-3-Fähigkeiten (master.text), ebenfalls aus den Werten gebaut.
@@ -666,7 +667,7 @@ const MASTER_TEXTS = {
   cannon: (m) => `${m.name}, Brandfläche: Die Explosion lässt den Boden ${num(m.burnDuration)} s brennen (${pct(m.burnShare)} des Treffers je Sekunde).`,
   frost: (m) => `${m.name}, Eisboden: Am Treffpunkt bleibt ${num(m.iceDuration)} s eine Eisfläche, die Gegner darauf verlangsamt (nicht Glutlinge und Flieger).`,
   sniper: (m) => `${m.name}, Markieren: Das Ziel nimmt ${num(m.markDuration)} s lang ${pct(m.markBonus)} mehr Schaden von allen Türmen.`,
-  lightning: (m) => `${m.name}, Gewitter: Alle ${num(m.stormEvery)} s schlägt ein Blitz in den dichtesten Gegnerpulk ein (${pct(m.stormDamage)} des Turmschadens im Umkreis von ${num(m.stormRadius)} Kacheln, auch Flieger).`,
+  lightning: (m) => `${m.name}, Gewitter: Alle ${num(m.stormEvery)} s schlägt ein Blitz bevorzugt bei geschützten Gegnern und Zauberern ein und bricht Schutz im Umkreis (${pct(m.stormDamage)} des Turmschadens im Umkreis von ${num(m.stormRadius)} Kacheln, auch Flieger).`,
 };
 for (const [type, build] of Object.entries(MASTER_TEXTS)) TOWER_TYPES[type].master.text = build(TOWER_TYPES[type].master);
 // B-167: dazu je Turm ein Satz, ob er Flieger trifft (Tooltip und Turm-Info).
@@ -1302,6 +1303,8 @@ export const MASTER_FX = {
     bolt: '#fff6a8', boltW: [8, 5, 1.6], kinks: 6, kinkAmp: 12, branches: 2, branchLen: [20, 30], flicker: [0.1, 0.05, 0.1], reducedFlash: 0.15,
     light: 1.2, ring: 0.65, ringFrom: 0.3, ringTo: 1.35, ringW: 3, soot: 0.3, sootR: 0.8, sootLife: 1.0, cloudLife: 1.8, life: 1.8, maxStrikes: 6,
     link: 0.15, linkDash: [4, 4], linkW: 2, electric: '#8fb8ff',
+    // B-258: fester Ring genau um den Wirkradius; Schutzbruch-Zeichen im Umkreis kleiner und von innen nach außen versetzt
+    area: { w: 3, inkW: 5, inkAlpha: 0.5, fillAlpha: 0.14, life: 0.4, fade: 0.2 }, breakScale: 0.8, breakStagger: 0.03,
   },
   burn: {
     soot: 'rgba(43,26,16,0.45)', flames: 5, flameH: 18, flicker: [0.27, 0.35, 0.42], embers: 3, emberRise: 26, emberR: 2, fadeIn: 0.1, fadeOut: 0.35, maxPatches: 4,
@@ -1324,6 +1327,12 @@ export const MASTER_FX = {
     shotBullet: '#ffd6dc', // B-259: helle Geschoss-Kugel ohne Strichelspur (nur Stufe 3)
     tagSize: [46, 20], tagR: 9, tagText: '#ff9e8f', tagFont: '14px "Lilita One", "Trebuchet MS", sans-serif', tagLife: 1, tagTypes: ['tank', 'boss'],
   },
+  // B-258 Schutzbruch (Effekte-Schutzbruch.md): Zeichen am Gegner, dessen Schutz der Blitz bricht (Blitz Stufe 1–3 und Gewitter).
+  // minGap: je Gegner höchstens ein Zeichen (Ring, Glyphe) je minGap Sekunden; reduced: Ring statisch reducedRing Sekunden.
+  shieldBreak: { ring: 14, ringFrom: 0.3, ringTo: 1.25, life: 0.45, ringW: 2, inkW: 3.5, inkAlpha: 0.5, fadeFrom: 0.7, color: '#fff6a8', shards: 6, shardAngle: 15, shardSize: [4, 8], shardFrom: 6, shardTo: 20, shardInkW: 1,
+    glyph: [12, 14], glyphLift: 10, glyphLife: 0.6, glyphFade: 0.15, pop: [1.3, 0.12], glyphFill: '#bff6ff', glyphInkW: 1.8, crackW: 1.6,
+    piece: { life: 0.35, ward: 8, elite: 6, shell: 10 }, maxActive: 12, minGap: 0.3, reducedRing: 0.2,
+    arcs: 4, arcLen: 50, eliteGap: 20, eliteW: 3, eliteInkW: 5, splinters: 3, splinterSize: [3, 4], slotLife: 0.6, slotDash: [2, 2] },
   bolt3: { width: 1.5, branch: 0.4 }, // Kettenblitz der Sturmspule: Breite x 1,5, je Segment ein Ast (Anteil der Segmentlänge)
 };
 

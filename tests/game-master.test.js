@@ -1,7 +1,7 @@
 // B-175/B-176: Stufe-3-Fähigkeiten der Türme (TOWER_TYPES[typ].master). Eigene Datei neben game.test.js.
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { createGame, update, buildTower, spawnEnemy, enemyPath, towerStats, masterOf, masterInfo, densestCluster, upgradeTower, useAbility, pickTarget } from '../src/game.js';
+import { createGame, update, buildTower, spawnEnemy, enemyPath, towerStats, masterOf, masterInfo, densestCluster, stormCenter, upgradeTower, useAbility, pickTarget } from '../src/game.js';
 import { buildPath, pointAt } from '../src/path.js';
 import { TOWER_TYPES, ENEMY_TYPES, TILE, MAX_LEVEL, MASTER_FX } from '../src/config.js';
 import { freeTileNearPath } from './helpers.js';
@@ -667,5 +667,121 @@ describe('B-257 Randfälle Gift und Fangnetz', () => {
     const hp = e.hp;
     for (let i = 0; i < 100; i++) update(s, 0.05);
     assert.ok(Math.abs(hp - e.hp - 18 * P.duration) < 1e-6, `Gift ${hp - e.hp}`);
+  });
+});
+
+// B-258: Blitz als Schutzbrecher, Gewitter zielt auf Geschützte und Zauberer
+describe('B-258 Blitz: Schutzbrecher', () => {
+  const M = TOWER_TYPES.lightning.master;
+  const breaks = (s) => s.effects.filter((f) => f.kind === 'shieldBreak');
+  function chainShot(s, tower) { tower.cooldown = 0; tower.stormAt = 1e9; update(s, 0.001); }
+
+  test('Kette löscht den Magier-Schild bei allen Kettengliedern und macht Schaden', () => {
+    const { s, tower } = lineSetup('lightning', 1);
+    const es = [put(s, 'grunt', 4), put(s, 'grunt', 4.4), put(s, 'tank', 4.8)];
+    for (const e of es) e.ward = 500;
+    chainShot(s, tower);
+    for (const e of es) {
+      assert.equal(e.ward, 0, e.type);
+      assert.ok(e.hp < e.maxHp, `${e.type}: Schaden geht durch`);
+    }
+    const fx = breaks(s);
+    assert.equal(fx.length, 3);
+    assert.ok(fx.every((f) => f.type === 'ward' && Number.isFinite(f.enemyId) && f.ttl > 0 && f.ttl <= f.max));
+    assert.deepEqual(fx.map((f) => f.enemyId).sort(), es.map((e) => e.id).sort());
+  });
+
+  test('Kette knackt je Treffer genau eine Schalenschicht, Schaden trotzdem', () => {
+    const { s, tower } = lineSetup('lightning', 1);
+    const b = put(s, 'beetle', 4.5);
+    const shell = b.shell;
+    chainShot(s, tower);
+    assert.equal(b.shell, shell - 1);
+    assert.ok(Math.abs(b.maxHp - b.hp - towerStats(tower, s.modifiers).damage) < 1e-6);
+    assert.deepEqual(breaks(s).map((f) => f.type), ['shell']);
+    chainShot(s, tower);
+    assert.equal(b.shell, shell - 2, 'zweiter Treffer: noch eine Schicht');
+  });
+
+  test('Kette bricht den Elite-Schild (eliteBreak + shieldBreak elite)', () => {
+    const { s, tower } = lineSetup('lightning', 1);
+    const e = spawnEnemy(s, 'tank', 10, null, 'shield');
+    e.dist = 4.5 * TILE; Object.assign(e, pointAt(enemyPath(s, e), e.dist)); e.speed = 0;
+    assert.ok(e.ward > 0);
+    chainShot(s, tower);
+    assert.equal(e.ward, 0);
+    assert.equal(e.eliteShieldBroken, true);
+    assert.ok(e.hp < e.maxHp);
+    assert.equal(s.effects.filter((f) => f.kind === 'eliteBreak').length, 1);
+    assert.deepEqual(breaks(s).map((f) => f.type), ['elite']);
+  });
+
+  test('Boss-Phasenschild (shieldUntil) bleibt unberührt, ohne Schutz kein Ereignis', () => {
+    const { s, tower } = lineSetup('lightning', 1);
+    const boss = put(s, 'necro', 4.5);
+    boss.shieldUntil = 1e9; boss.ward = 100;
+    const g = put(s, 'grunt', 4.8);
+    chainShot(s, tower);
+    assert.equal(boss.ward, 100);
+    assert.equal(boss.hp, boss.maxHp);
+    assert.ok(g.hp < g.maxHp);
+    assert.equal(breaks(s).length, 0);
+  });
+
+  test('höchstens maxActive Schutzbruch-Zeichen gleichzeitig', () => {
+    const { s, tower } = lineSetup('lightning', 1);
+    for (let i = 0; i < 3; i++) put(s, 'beetle', 4 + i * 0.3);
+    for (let i = 0; i < 6; i++) chainShot(s, tower);
+    assert.equal(breaks(s).length, MASTER_FX.shieldBreak.maxActive);
+  });
+
+  test('stormCenter bevorzugt Geschützte und Zauberer, ohne sie wie densestCluster', () => {
+    const t = { x: 0, y: 0 };
+    const pack = [{ x: 100, y: 0, hp: 1 }, { x: 110, y: 0, hp: 1 }, { x: 120, y: 0, hp: 1 }];
+    const lone = { x: 300, y: 0, hp: 1 };
+    const plain = [lone, ...pack];
+    assert.deepEqual(stormCenter(plain, t, 500, 25, M.protectWeight), densestCluster(plain, t, 500, 25));
+    for (const prot of [{ ward: 5 }, { shell: 2 }, { type: 'mage' }, { type: 'necro' }]) {
+      const es = [{ ...lone, ...prot }, ...pack];
+      const snap = JSON.stringify(es);
+      assert.deepEqual(stormCenter(es, t, 500, 25, M.protectWeight), { x: 300, y: 0 }, JSON.stringify(prot));
+      assert.equal(JSON.stringify(es), snap, 'rein');
+    }
+    assert.equal(stormCenter([], t, 500, 25, M.protectWeight), null);
+    assert.deepEqual(stormCenter([{ ...lone, ward: 5 }, ...pack], t, 200, 25, M.protectWeight), { x: 100, y: 0 }, 'nur in Reichweite');
+  });
+
+  test('Gewitter schlägt beim geschützten Gegner ein und bricht Schutz im Umkreis', () => {
+    const { s, tower } = lineSetup('lightning');
+    const pack = [put(s, 'grunt', 3), put(s, 'grunt', 3.2), put(s, 'grunt', 3.4)];
+    const mage = put(s, 'mage', 6.5);
+    const beetle = put(s, 'beetle', 6.8);
+    mage.ward = 50;
+    const shell = beetle.shell;
+    tower.cooldown = 99;
+    update(s, 0.001);
+    const fx = s.effects.find((f) => f.kind === 'storm');
+    assert.deepEqual([fx.x, fx.y], [mage.x, mage.y], 'Einschlag beim Zauberer');
+    assert.equal(mage.ward, 0);
+    assert.equal(beetle.shell, shell - 1);
+    const dmg = towerStats(tower, s.modifiers).damage * M.stormDamage;
+    assert.ok(Math.abs(beetle.maxHp - beetle.hp - dmg) < 1e-6, 'Schaden geht durch die Schale');
+    assert.ok(Math.abs(mage.maxHp - mage.hp - dmg) < 1e-6, 'Schaden ohne Schild-Abzug');
+    assert.ok(pack.every((e) => e.hp === e.maxHp));
+    const b = breaks(s);
+    assert.equal(b.length, 2);
+    assert.ok(b.every((f) => f.scale === MASTER_FX.storm.breakScale));
+    assert.deepEqual(b.map((f) => f.delay), [0, MASTER_FX.storm.breakStagger], 'von innen nach außen versetzt');
+  });
+
+  test('Gewitter-Ankündigung nutzt dieselbe Wahl', () => {
+    const { s, tower } = lineSetup('lightning');
+    put(s, 'grunt', 3); put(s, 'grunt', 3.2); put(s, 'grunt', 3.4);
+    const mage = put(s, 'mage', 6.5);
+    tower.cooldown = 99;
+    tower.stormAt = s.time + MASTER_FX.storm.tele / 2;
+    update(s, 0.001);
+    const w = s.effects.find((f) => f.kind === 'stormWarn');
+    assert.deepEqual([w.x, w.y], [mage.x, mage.y]);
   });
 });

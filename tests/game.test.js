@@ -3361,7 +3361,8 @@ describe('B-169 Panzerkäfer: Schale fängt die ersten Treffer ab', () => {
     assert.equal(e.maxHp - e.hp, TOWER_TYPES.arrow.damage, 'Treffer nach der Schale normal');
   });
 
-  test('Kettenblitz: jeder Sprung zählt als Treffer', () => {
+  // B-258: Blitz ist Schutzbrecher, jeder Sprung knackt eine Schicht und sein Schaden geht trotzdem durch
+  test('Kettenblitz: jeder Sprung knackt eine Schicht und macht trotzdem Schaden', () => {
     const { s, tower, e } = specialSetup('lightning', 'beetle');
     const b2 = spawnEnemy(s, 'beetle', 1);
     b2.dist = e.dist; b2.x = e.x + 10; b2.y = e.y; b2.speed = 0; b2.hp = b2.maxHp = 1e9;
@@ -3369,8 +3370,8 @@ describe('B-169 Panzerkäfer: Schale fängt die ersten Treffer ab', () => {
     update(s, 0.001);
     assert.equal(e.shell, SHELL - 1);
     assert.equal(b2.shell, SHELL - 1);
-    assert.equal(e.hp, e.maxHp);
-    assert.equal(b2.hp, b2.maxHp);
+    assert.ok(e.hp < e.maxHp);
+    assert.ok(b2.hp < b2.maxHp);
   });
 
   test('Kanonen-Splash zählt einmal je Käfer und Explosion', () => {
