@@ -164,3 +164,61 @@ PR 2 (Branch agent/endlos-modus-2, vom Menschen für main freigegeben 29.11.2026
   - Endlos: Rekord, Meilenstein-Medaillen, „Fortsetzen (Welle N)“/„Neuer Lauf“ (Handy „Weiter (N)“/„Neu“) funktionieren wie heute.
   - Neue Tokens (Buchseiten `paper-*`, `nm-paper-*`, `ok-green`, Maße `size-book`, `size-map-tab`, `size-play-h`, `size-book-preview`) zuerst im Design-System ergänzen (`node scripts/design-tokens.mjs`); nicht mehr gebrauchte Kartenreihe-Tokens entfernen.
   - Tests laut Bauvorlage (screens `bookView`, `tabWindow`; e2e Bedienung); bestehende Kartenwahl-Tests auf die neue Struktur umziehen, ohne Prüfungen zu schwächen.
+
+
+## Turm-Rollen und Endlos-Tiefe (freigegeben 2026-11-29, Spieler-Feedback Wiese Endlos Welle 88; neue Mechaniken: nicht selbst mergen, Mensch testet auf dem Testserver)
+Reihenfolge (Mensch 29.11.): zuerst was alle Modi betrifft: B-259, dann B-257/B-258 (erst nach dem Design-Prototyp "Turm-Rollen" (https://claude.ai/artifact/4xqpggtFS2Cp3CoQ6DKZom) und Bauvorlage; Normal und Albtraum zuerst gut balancieren). Endlos-Einträge B-255, B-256, B-260 zurückgestellt: erst nach den Turm-Rollen anfassen.
+
+### B-259: Falkenauge: roter Laser statt weißer Schuss-Spur
+- Status: offen
+- Aufwand: S
+- Idee: Spieler-Feedback 29.11.: Der Laser des Scharfschützen mit Auge (Höchststufe Falkenauge) soll rot sein, nicht weiß. Heute: Schuss-Spur hellgelb (config.js sniper.beam), Zielstrahl dünn #ff4f6e. Neu nur auf der Höchststufe: Schuss-Spur und Zielstrahl kräftig rot, Zielstrahl dicker mit hellem Kern; Stufe 1-2 bleiben gelb. Farben als Token im Design-System; Optik im Prototyp "Turm-Rollen" (Claude Design).
+- Akzeptanzkriterien:
+  - Render-Test: Höchststufe zeichnet rote Spur, Stufe 1-2 gelbe.
+  - e2e grün.
+
+### B-257: Pfeilturm wird "Jäger": Giftpfeile, Höchststufe Fangnetz (alle Modi)
+- Status: offen
+- Aufwand: L
+- Idee: Spieler-Feedback 29.11.: Pfeil ist nutzlos, andere Türme sind trotz Preis besser. Jeder Turm soll eine klare Rolle haben (Kanone Massen, Frost Bremsen, Scharfschütze Bosse/Panzer, Pfeil Jäger, Blitz Schutzbrecher). Grundturm: Giftpfeile, feste Giftwerte je Stufe (kein Prozent-Schaden, sonst Bosskiller), stapelt bis 3 Dosen, wirkt außerhalb der Reichweite weiter, sperrt solange Heilung (Schamane) und Selbstheilung (Elite regen). Ersetzt "Aufwärmen". Höchststufe "Fangnetz" (ersetzt Adlerhorst-Mehrfachschuss): jeder 4. Schuss holt Flieger 3 s zu Boden (dann treffen Kanone und Frost), hält Glutlinge 1 s fest (gegen Frost immun), Bosse nur kurz gebremst. Alle Zahlen in config.js. Optik: Prototyp in Claude Design (B-259 Design-Auftrag).
+- Akzeptanzkriterien:
+  - Unit-Tests (tests/game.test.js): Gift-Schaden über Zeit, Stapel bis 3, Heilsperre für Schamane und regen-Elite, Netz: Flieger am Boden treffbar von hitsAir=false-Türmen, Dauer, Boss-Ausnahme.
+  - Balancing: perfektes Spiel Welle 20 ohne Lebensverlust auf allen Karten (Normal und Albtraum), schwache Strategien scheitern weiter, Albtraum-Regenerations-Eliten bleiben spürbar. Messung vorher/nachher als Tabelle für den Menschen.
+
+### B-258: Blitzturm wird "Schutzbrecher", Gewitter verbessert (alle Modi)
+- Status: offen
+- Aufwand: M
+- Idee: Spieler-Feedback 29.11.: Blitz ist gut, aber man weiß nicht wogegen. Grundturm: Jeder Kettensprung löscht Magier-Schild (ward), knackt eine Käferschale (shell) und durchschlägt Elite-Schild. Höchststufe Gewitter: Einschlag bevorzugt geschützte Gegner und Zauberer (Magier, Nekromantin) statt dichtestem Pulk und bricht Schutz im ganzen Umkreis. Kein Kurzschluss (vom Menschen als zu stark verworfen).
+- Akzeptanzkriterien:
+  - Unit-Tests: Kette entfernt ward/Schalenschicht/Elite-Schild, Gewitter-Zielwahl bevorzugt Geschützte, Schutzbruch im Umkreis.
+  - Balancing wie B-257 (Normal, Albtraum, Endlos), Tabelle vorher/nachher.
+
+### B-255: Endlos: Wetter je Welle (Platzierung und Turmwahl statt einer Turmsorte)
+- Status: offen (zurückgestellt, erst nach B-257/B-258)
+- Aufwand: L
+- Idee: Spieler-Feedback 29.11. (Wiese bis Welle 88): Ab Welle 30 gibt es nichts mehr zu entscheiden, das Brett voller Scharfschützen auf Höchststufe (plus Frost) gewinnt. Messung (volles Brett, Höchststufe, Wiese): nur Scharfschützen halten Welle 70 ohne Lebensverlust wie das perfekte Spiel, der Kanonen-Mix nicht. Lösung: Im Endlos-Modus bringt ab Welle 10 jede Welle ein Wetter (per Lauf-Seed, nie zweimal dasselbe hintereinander, eine Welle vorher in der Vorschau angekündigt). Jedes Wetter stärkt eine Turmsorte und schwächt eine andere, so dass kein reines Brett alle Wetter übersteht:
+  - Nebel: Reichweite aller Türme mal 0,6 (trifft den Scharfschützen mit Reichweite 6 am stärksten), Türme nah am Weg zählen.
+  - Sturm: Geschosse langsamer (mal 0,6), Blitzturm +25 % Schaden und +2 Kettensprünge.
+  - Frostnacht: Frost verlangsamt und friert länger, Kanonen-Brand aus.
+  - Hitzewelle: Frost-Verlangsamung halbiert, Kanone +25 % Schaden.
+  - Klar: kein Effekt (Pause zwischen den Wettern).
+  Alle Zahlen in `ENDLESS.weather` (src/config.js), Wirkung in game.js, Anzeige im HUD und in der Wellen-Vorschau. Zusammen mit B-256 wird Umbauen zwischen den Wellen zur Strategie. Offen für den Menschen: Ab welcher Welle, jede Welle oder jede zweite, und ob Verkaufen im Endlos-Modus mehr erstattet.
+- Akzeptanzkriterien:
+  - Unit-Tests: Wetter deterministisch je Seed und Welle, nie zweimal hintereinander, Effekte wirken (Reichweite, Schaden, Verlangsamung) nur in der Welle.
+  - Balancing (tests/balance/endless.test.js): Das volle Brett nur aus Scharfschützen (und eins nur aus Blitztürmen) verliert mindestens 10 Wellen früher als das perfekte Spiel; das perfekte Spiel erreicht weiter etwa Welle 70 bis 90.
+
+### B-256: Endlos: Überstufen über die Höchststufe (Gold sinnvoll ausgeben)
+- Status: offen (zurückgestellt, erst nach B-257/B-258)
+- Aufwand: M
+- Idee: Messung 29.11.: Ab etwa Welle 30 ist das Brett voll und alles auf Höchststufe, danach stapelt sich das Gold (Lauf-Ende Wiese: Kanonen-Mix rund 370.000, nur Blitz rund 130.000). Im Endlos-Modus lassen sich Türme über die Höchststufe hinaus aufrüsten (Überstufe 1, 2, ...), jede Stufe +15 % Schaden, Kosten verdoppeln sich je Stufe. Dann bleibt bis zum Schluss die Frage „welchen Turm verstärke ich“ (passend zum Wetter aus B-255). Zahlen in `ENDLESS.overLevel` (src/config.js).
+- Akzeptanzkriterien:
+  - Unit-Tests: Überstufe nur im Endlos-Modus, Kosten und Schaden wie in config, Speichern/Fortsetzen (src/endless-save.js) behält die Stufe.
+  - Balancing: in den Endlos-Läufen bleibt das Gold bis Welle 60 unter einem festen Deckel (z. B. 20.000), die Wand (Welle 99 unerreichbar) bleibt.
+
+### B-260: Endlos: Nebelhexe (Gegner im Nebel nur aus der Nähe treffbar)
+- Status: offen (zurückgestellt, erst nach B-257/B-258)
+- Aufwand: M
+- Idee: Neuer Gegner nur im Endlos-Modus (zuerst in einer Themen-Welle ab etwa Welle 30). Nebel-Aura 1,5 Kacheln: Gegner darin können nur von Türmen getroffen werden, die höchstens 2,5 Kacheln entfernt sind, egal welche Reichweite der Turm hat. Bremst das volle Scharfschützen-Brett (Reichweite 6), belohnt Türme dicht am Weg und Frost an der Stelle. Ersetzt die Idee "Schattenläufer" (gleiche Wirkung, aber ein klares Ziel). Neuer Gegnertyp: Entscheidung des Menschen, Optik per /design.
+- Akzeptanzkriterien:
+  - Unit-Tests: Ziele im Nebel nur für nahe Türme wählbar, Aura endet mit dem Tod der Hexe.
+  - Balancing: Scharfschützen-Brett (endlessBoardWave) verliert mit Nebelhexen-Wellen früher; Wand Welle 99 bleibt.
