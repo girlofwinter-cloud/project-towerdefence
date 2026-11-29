@@ -2,7 +2,7 @@
 
 Erzeugt aus `tokens.json` mit `node scripts/design-tokens.mjs`. Nicht von Hand ändern.
 
-## Farben (396)
+## Farben (405)
 
 | Token | Wert | Verwendung |
 |---|---|---|
@@ -392,6 +392,15 @@ Erzeugt aus `tokens.json` mit `node scripts/design-tokens.mjs`. Nicht von Hand �
 | `nm-rune-core` | `#f0dcff` | - neu: `nm-rune-violet` = #c58aff, `nm-rune-core` = #f0dcff, `nm-soulflame` = #9fe8ff, `nm-soulflame-core` = #e6f6ff, `nm-eye-rune` = #e6b8ff, `nm-rim-crypt` = #c8d8ff (Karte-ZweiFronten-Albtraum, B-194–B-199). |
 | `nm-soulflame-core` | `#e6f6ff` | - neu: `nm-rune-violet` = #c58aff, `nm-rune-core` = #f0dcff, `nm-soulflame` = #9fe8ff, `nm-soulflame-core` = #e6f6ff, `nm-eye-rune` = #e6b8ff, `nm-rim-crypt` = #c8d8ff (Karte-ZweiFronten-Albtraum, B-194–B-199). |
 | `nm-rim-crypt` | `#c8d8ff` | - neu: `nm-rune-violet` = #c58aff, `nm-rune-core` = #f0dcff, `nm-soulflame` = #9fe8ff, `nm-soulflame-core` = #e6f6ff, `nm-eye-rune` = #e6b8ff, `nm-rim-crypt` = #c8d8ff (Karte-ZweiFronten-Albtraum, B-194–B-199). |
+| `poison` | `#a6e22e` | Gift: Pfeilspitzen, Giftfläschchen, Dosen-Ring, Tropfen (Pfeilturm Giftpfeile, B-257). Auf hellem Boden immer mit ink-Umriss. |
+| `poison-dark` | `#4e7d12` | Gift: Schatten und Kontrastlinie (B-257). |
+| `poison-light` | `#c8f27a` | Gift-Text auf ink, z. B. Turm-Info (Kontrast 13,1:1, B-257). |
+| `heal` | `#78f0aa` | Heilung: Schamanen-Aura und Plus der Heilsperre (B-257). |
+| `net-rope` | `{path-mid} = #e8c185` | Fangnetz: Seil (Königsjäger, B-257). |
+| `net-weight` | `{stone-c} = #8a7560` | Fangnetz: Gewichte am Netzrand (B-257). |
+| `ward-ring` | `rgba(190,235,255,0.9)` | Magier-Schildblase: Ring (Schutzbruch, B-258). |
+| `ward-fill` | `rgba(120,200,255,0.28)` | Magier-Schildblase: Fläche (B-258). |
+| `shell-plate` | `#9aa6b2` | Käferschale: Platte, splittert beim Schutzbruch (B-258). |
 | `paper-a` | `#f6e7c3` | Kartenblatt (B-253): Buchseite hell (Verlauf 0 %). |
 | `paper-b` | `#efdcae` | Kartenblatt (B-253): Buchseite dunkler (Verlauf 46/54 %). |
 | `paper-fold` | `#c9a86c` | Kartenblatt (B-253): Falz in der Buchmitte (50 %) und Seitenstapel. |
