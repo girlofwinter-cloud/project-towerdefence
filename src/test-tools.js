@@ -1,7 +1,7 @@
 // Werkzeuge der Testseite: reine Logik ohne DOM, verändern nur den Spielzustand.
 // Nicht für das normale Spiel gedacht; die Testseite (src/test-page.js) ruft sie auf.
-import { MAX_WAVES, TEST_TOOLS } from './config.js';
-import { maxLives } from './game.js';
+import { MAX_WAVES, TEST_TOOLS, waveFor, waveBonus } from './config.js';
+import { maxLives, createGame, spawnEnemy } from './game.js';
 
 // Gewünschte Welle auf 1..MAX_WAVES begrenzen (ungültige Eingaben ergeben Welle 1).
 export function clampWave(n) {
@@ -29,6 +29,21 @@ export function prepareWave(state, n) {
   if (state.status !== 'playing') state.lives = maxLives(state);
   state.status = 'playing';
   return wave;
+}
+
+// Gold, das man bis zum Start von Welle n insgesamt eingenommen hätte: Startgold, Kopfgeld aller geplanten Gegner der
+// Wellen davor (mit Modus-, Karten- und Elite-Faktoren wie im Spiel) und die Wellenboni. Beschworene Gegner
+// (Nekromantin, Friedhof, Totengräber) und Frühstart-Boni zählen nicht mit, der Wert ist also eher etwas knapp.
+export function waveGold(state, n) {
+  const wave = clampWave(n);
+  const scratch = createGame({ mapId: state.mapId, mode: state.mode, seed: state.seed });
+  let gold = scratch.gold;
+  for (let w = 1; w < wave; w++) {
+    for (const e of waveFor(w, scratch.mapId, scratch.modifiers)) gold += spawnEnemy(scratch, e.type, w, null, e.elite ?? null).reward;
+    scratch.enemies = [];
+    gold += waveBonus(w);
+  }
+  return gold;
 }
 
 // Wird pro Frame aufgerufen: hält Gold bzw. Leben oben.

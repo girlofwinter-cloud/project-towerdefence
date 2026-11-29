@@ -1053,6 +1053,11 @@ export const ELITE = {
 export const NIGHTMARE = {
   goldFactor: 1, rewardFactor: 1, lives: 5, repairUses: 1, hpGrowthLate: 1.16, eliteBonus: 1, eliteEarlier: 2,
   hpSteps: [{ from: 8, factor: 1.2 }, { from: 12, factor: 1.3 }],
+  // Spieltest 29.11. (kleine Gegner verpuffen sofort, Bosse sind eine plötzliche Wand): Leben je Gegnertyp mal Faktor
+  // (ab Welle 1, zusätzlich zu hpSteps). Trolle schwächer (Spieler-Feedback; in den Simulationen brachen fast nur sie durch).
+  // Aufrüst-Skript 20 Türme ohne/mit Fähigkeiten vorher -> jetzt: Wiese 14/19 -> 15/gewonnen, Eiswelt 17/20 -> 20/gewonnen,
+  // Zangenangriff 18/gewonnen -> 20/gewonnen, Zwei Fronten 10/10 -> 13/18, Vulkan 13/20 -> 18/20; Kanonen-Mix scheitert weiter.
+  typeHp: { grunt: 1.2, runner: 1.2, tank: 0.85, boss: 0.75, necro: 0.75 },
   // Spieltest 28.11. (Welle 15 zu schwer): Elite höchstens mal specialHpCap; Bosse behalten den vollen Faktor
   specialHpCap: 1.2,
   // Elite im Albtraum (ersetzt ELITE.shield/regen): Heilung immer, auch unter Beschuss (Entscheidung des Menschen 28.11.)
@@ -1074,10 +1079,12 @@ export const NIGHTMARE = {
 
 // B-189: Leben-Faktor der Gegner in Welle `wave`: factor der letzten Stufe aus mods.hpSteps mit from <= wave, sonst 1
 // (Normalmodus ohne hpSteps immer 1). special = Elite: höchstens mods.specialHpCap.
-export function nightmareHpFactor(wave, mods = {}, special = false) {
+// type: Gegnertyp, zusätzlich mal mods.typeHp[type] (Spieltest 29.11.: kleine Gegner verpuffen, Bosse als plötzliche Wand).
+export function nightmareHpFactor(wave, mods = {}, special = false, type = null) {
   let f = 1;
   for (const step of mods?.hpSteps || []) if (wave >= step.from) f = step.factor;
-  return special && mods?.specialHpCap ? Math.min(f, mods.specialHpCap) : f;
+  if (special && mods?.specialHpCap) f = Math.min(f, mods.specialHpCap);
+  return f * (mods?.typeHp?.[type] ?? 1); // Typ-Faktor nach der Elite-Grenze (Elite-Grunzer nicht schwächer als normale)
 }
 
 // B-179: Anzahl der Elite-Gegner in Welle `wave` (0 vor ELITE.from). mods (B-182): { eliteBonus, eliteEarlier }.

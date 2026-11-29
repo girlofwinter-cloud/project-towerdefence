@@ -10,6 +10,8 @@
 //   fork     16/0 -> 3/0 -> 13/0    20/5 (gewonnen) -> 3/0 -> 15/0
 //   twin     16/0 -> 5/0 -> 11/0    20/0 -> 3/0 -> 15/0
 //   volcano  10/0 -> 5/0 -> 10/0    20/0 -> 5/0 -> 10/0
+// 29.11. (Spieltest: kleine Gegner verpuffen, Bosse und Trolle zu stark): NIGHTMARE.typeHp (Grunzer/Flitzer x1.2, Trolle x0.85,
+// Bosse x0.75). Jetzt Kanonen-Mix 16/15/17/12/16, perfektes Spiel 20 gewonnen/18/20 gewonnen/12/20 (meadow, ice, fork, twin, volcano).
 // Grenzen: Kanonen-Mix scheitert, perfektes Spiel übersteht mindestens die Wellen 1-7 (dort wie bisher).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

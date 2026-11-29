@@ -2,8 +2,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createGame, startWave, stepGame, buildTower } from '../src/game.js';
-import { MAX_WAVES, START_LIVES, TEST_TOOLS, MAPS } from '../src/config.js';
-import { clampWave, prepareWave, clearEnemies, applyCheats, resetCooldowns, forceEnd } from '../src/test-tools.js';
+import { MAX_WAVES, START_LIVES, TEST_TOOLS, MAPS, waveFor, waveBonus, ENEMY_TYPES } from '../src/config.js';
+import { clampWave, prepareWave, clearEnemies, applyCheats, resetCooldowns, forceEnd, waveGold } from '../src/test-tools.js';
 
 test('Testseite: clampWave begrenzt auf 1..MAX_WAVES, ungültig ergibt 1', () => {
   assert.equal(clampWave(5), 5);
@@ -146,4 +146,23 @@ test('B-189: applyCheats Gold-Schalter aus/an/aus', () => {
   s.gold = 5;
   applyCheats(s, { infiniteGold: false });
   assert.equal(s.gold, 5, 'Ausschalten lässt Gold unverändert');
+});
+
+// Testseite: Gold bis Welle n (Startgold + Kopfgeld der geplanten Gegner + Wellenboni), ohne den Spielzustand zu ändern
+test('Testseite: waveGold = eingenommenes Gold bis zum Start von Welle n', () => {
+  const s = createGame({ mapId: 'meadow' });
+  assert.equal(waveGold(s, 1), s.gold, 'Welle 1: Startgold');
+  // Welle 3 im Normalmodus von Hand: Kopfgeld der Wellen 1 und 2 plus Boni
+  let want = s.gold;
+  for (const w of [1, 2]) want += waveFor(w, 'meadow').reduce((sum, e) => sum + ENEMY_TYPES[e.type].reward, 0) + waveBonus(w);
+  assert.equal(waveGold(s, 3), want);
+  for (let w = 2; w <= MAX_WAVES; w++) assert.ok(waveGold(s, w) > waveGold(s, w - 1), `Welle ${w} mehr als davor`);
+  assert.equal(waveGold(s, MAX_WAVES + 5), waveGold(s, MAX_WAVES), 'Welle begrenzt');
+  // Albtraum: Elite-Gegner bringen mehr Gold
+  const nm = createGame({ mapId: 'meadow', mode: 'nightmare' });
+  assert.ok(waveGold(nm, 15) > waveGold(s, 15));
+  // Zustand unverändert
+  const before = JSON.stringify([s.gold, s.enemies.length, s.nextId, s.wave]);
+  waveGold(s, 12);
+  assert.equal(JSON.stringify([s.gold, s.enemies.length, s.nextId, s.wave]), before);
 });
