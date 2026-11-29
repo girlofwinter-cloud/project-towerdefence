@@ -1128,18 +1128,29 @@ test('B-072: Wegmitte hebt sich vom Boden ab (>= 10 % Helligkeit), Gegner-Kontur
 });
 
 test('B-072: Zwei Fronten und Fork nur im Hintergrund-Cache, kein Neuzeichnen, Gradienten nur im Cache, Aufbau unter 60 ms, Kartenwechsel baut neu', async () => {
-  let render; // je Messversuch frisch importiert, damit der Cache leer ist
+  const { render } = await import('../src/render.js?welten-cache');
+  // Zeitmessung getrennt: je Karte Minimum aus 3 echten Neuaufbauten in frisch importierten Modulen
+  // (Rechnerlast verfälscht Einzelmessungen); eigene Canvas-Liste, damit die Prüfungen unten unberührt bleiben
+  const fresh = [];
+  const buildMs = {};
+  globalThis.document = { createElement() { const m = mockCtx(); const c = { width: 0, height: 0, getContext: () => m.ctx, m }; fresh.push(c); return c; } };
+  try {
+    for (const id of ['twin', 'fork']) {
+      const s = createGame({ mapId: id });
+      const made = fresh.length;
+      buildMs[id] = await minBuildMs(async (i) => { const { render: r } = await import(`../src/render.js?welten-cache-${id}-${i}`); return () => r(mockCtx().ctx, s, {}); });
+      assert.equal(fresh.length, made + 3, `${id}: jeder Versuch baut einen neuen Cache`);
+    }
+  } finally { delete globalThis.document; }
   const offscreen = [];
   globalThis.document = { createElement() { const m = mockCtx(); const c = { width: 0, height: 0, getContext: () => m.ctx, m }; offscreen.push(c); return c; } };
   try {
     const main = mockCtx();
     for (const id of ['twin', 'fork']) {
       const s = createGame({ mapId: id });
-      const made = offscreen.length;
-      // Minimum aus 3 echten Neuaufbauten (Rechnerlast verfälscht Einzelmessungen)
-      const ms = await minBuildMs(async (i) => { ({ render } = await import(`../src/render.js?welten-cache-${id}-${i}`)); return () => render(main.ctx, s, {}); });
-      assert.equal(offscreen.length, made + 3, `${id}: jeder Versuch baut einen neuen Cache`);
-      const before = {}; // der zuletzt gemessene Cache-Canvas ist frisch
+      const before = { ...(offscreen[offscreen.length - 1]?.m.counts || {}) }; // der Cache-Canvas wird pro Karte neu bemalt
+      render(main.ctx, s, {});
+      const ms = buildMs[id];
       console.log(`B-072 Aufbau bgCanvas ${id}: ${ms.toFixed(1)} ms`);
       const off = offscreen[offscreen.length - 1];
       const d = (k) => (off.m.counts[k] || 0) - (before[k] || 0);
