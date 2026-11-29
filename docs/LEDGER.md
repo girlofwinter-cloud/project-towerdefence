@@ -323,3 +323,14 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 - Tests: npm test 928 grün, e2e 152 grün; Reviewer APPROVE ohne Muss-Punkte
 - Ablauf: kleiner geschnitten, je zwei developer parallel (Logik/CSS, Code/e2e), e2e + Review einmal am Ende
 - Offen: Blätterleisten ab 7 Karten zurückgestellt; 1024–1100x700 eng (Bauvorlage ohne Maße); Endlos-Test wählt M0 per Reiter (Mensch bestätigen)
+
+## 2026-11-29 · Albtraum Leben je Gegnertyp · orchestrator
+- Ergebnis: NIGHTMARE.typeHp (Grunzer/Flitzer x1.2, Trolle x0.85, Oger-König/Nekromantin x0.75), Spieltest Wiese: Bosse und Trolle als Wand, kleine Gegner verpuffen; Branch agent/albtraum-wachstum-12, PR offen, Testserver
+- Tests: npm test 965 grün, Balancing 35 grün, e2e grün; 9 Albtraum-Formeltests an Typ-Faktor angepasst (vom Menschen freigegeben), neuer Test typeHp
+- Ablauf: erst hpGrowthLate 1.12 erwogen (verworfen: unter Normalmodus 1.14), Messung zeigte Trolle als Durchbrecher
+- Offen: Feinabstimmung nach Spieltest; Zwei Fronten Skript weiter früh verloren (W12/13)
+
+## 2026-11-29 · Testseite: Gold bis zur Welle · orchestrator
+- Ergebnis: „Neues Spiel ab Welle“ ohne unbegrenztes Gold setzt das bis dahin eingenommene Gold (waveGold: Startgold, Kopfgeld, Wellenboni); im selben PR #182 für den Albtraum-Spieltest
+- Tests: npm test 966 grün, e2e 160 grün; neuer Test waveGold
+- Offen: Beschworene Gegner und Frühstart-Boni nicht mitgezählt (Wert eher knapp)
