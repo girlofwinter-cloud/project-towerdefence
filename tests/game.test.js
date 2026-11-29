@@ -1442,15 +1442,15 @@ test('Spezial Pfeil: Turm ohne Spezialfelder (alte Testobjekte) funktioniert wei
   assert.equal(s.projectiles.length, 1);
 });
 
-test('Spezial Pfeil: Giftdosis wächst je Stufe, Spezialzahlen skalieren nicht, Preis 60', () => {
+test('Spezial Pfeil: Giftdosis wächst je Stufe, Spezialzahlen skalieren nicht, Preis 55', () => {
   const { s, tower } = specialSetup('arrow');
   const P = poisonCfg();
   assert.ok(upgradeTower(s, tower.id).ok);
   assert.equal(towerStats(tower, s.modifiers).special.poison, P);
   assert.ok(P.dps[0] > 0 && P.dps[1] > P.dps[0] && P.dps[2] > P.dps[1]);
-  assert.equal(TOWER_TYPES.arrow.cost, 60);
-  assert.equal(upgradeCost({ type: 'arrow', level: 1 }), 45);
-  assert.equal(upgradeCost({ type: 'arrow', level: 2 }), 180);
+  assert.equal(TOWER_TYPES.arrow.cost, 55); // Mensch 29.11., B-257
+  assert.equal(upgradeCost({ type: 'arrow', level: 1 }), 41);
+  assert.equal(upgradeCost({ type: 'arrow', level: 2 }), 165);
 });
 
 test('Spezial Kanone: Rückstoß wirft das Ziel zurück, Boss nur halb, nie unter Weganfang', () => {

@@ -552,7 +552,7 @@ export const TOWER_TYPES = {
   arrow: {
     name: 'Pfeilturm',
     key: '1',
-    cost: 60,
+    cost: 55,
     range: 3,
     damage: 12,
     rate: 0.6,
@@ -562,7 +562,7 @@ export const TOWER_TYPES = {
     hitsAir: true, // B-167: trifft Flieger
     // B-257 Giftpfeile: jeder Treffer gibt eine Dosis (dps Schaden/s je Dosis, Index = Stufe - 1; höchste Stufe zählt),
     // bis maxStacks Dosen; jeder Treffer erneuert die Dauer (duration s). Vergiftete Gegner werden nicht geheilt.
-    special: { poison: { dps: [4, 6, 8], duration: 3, maxStacks: 3 } },
+    special: { poison: { dps: [3, 4, 6], duration: 3, maxStacks: 3 } },
     // B-175/B-257 Stufe 3 "Königsjäger", Mehrfachschuss: bis zu multiTargets Ziele zugleich, Nebenziele mit extraDamage (Anteil).
     // Fangnetz: nach every Salven fliegt zusätzlich ein Netz (projectileSpeed Kacheln/s) auf Flieger, Irrlicht, Glutling oder Boss:
     // Flieger flyerGround s am Boden, Irrlicht wispNoDodge s ohne Ausweichen, Glutling emberHold s Stillstand,
