@@ -1842,22 +1842,32 @@ test('B-259: Falkenauge zeichnet Schuss-Spur, Zielstrahl und Geschoss rot; Stufe
   assert.deepEqual(dashed(lvl1), [FX_STYLE.sniper.beam], 'Stufe 1-2: gelbe Strichelspur bleibt');
 });
 
-test('B-259 Zielbild: Zielstrahl durchgehend in drei Lagen, Fadenkreuz am Ziel, Linse leuchtet; nur Stufe 3', async () => {
+test('B-259: Zielstrahl gestrichelt in drei Lagen (ink, Rot, Kern), blinkt schnell; kein Fadenkreuz, keine Linse; nur Stufe 3', async () => {
   const { MASTER_FX } = await import('../src/config.js');
   const MK = MASTER_FX.mark;
-  assert.equal(MK.aimDash, undefined, 'keine Strichelung mehr');
-  const aim = (calls) => {
-    const strokes = calls.filter(([k]) => k === 'stroke');
-    const dashed = calls.some(([k, , , d]) => k === 'setLineDash' && Array.isArray(d) && d.length > 0);
-    const arcsAt = (x, y) => calls.some(([k, , , ax, ay]) => k === 'arc' && ax === x && ay === y);
-    return {
-      dashed,
-      glow: strokes.filter(([, , c]) => c === MK.traceGlow).length,
-      red: strokes.filter(([, , c]) => c === MK.aimColor).length,
-      core: strokes.filter(([, , c]) => c === MK.aimCore).length,
-      cross: arcsAt(150, 200),
-      lens: calls.some(([k, f]) => k === 'fill' && f === MK.aimCore) && calls.some(([k, f]) => k === 'fill' && f === MK.traceGlow),
-    };
+  assert.deepEqual(MK.aimDash, [4, 4]);
+  assert.deepEqual(MK.aimBlink, [0.65, 0.35, 40]);
+  assert.equal(MK.aimW, 3);
+  for (const k of ['aimGlowW', 'aimGlimmer', 'aimGlimmerHz', 'crossR', 'crossTick', 'crossW', 'lensR', 'lensGlowR']) assert.equal(MK[k], undefined, `${k} entfällt`);
+  // Eigenes Protokoll: Farbe, Breite, Strichelung und Alpha je Strich
+  const record = async (s, reduced) => {
+    const mod = await import('../src/render-master.js');
+    const m = mockCtx();
+    const ops = [];
+    let dash = [];
+    const ctx = new Proxy(m.ctx, {
+      get: (t, k) => (typeof t[k] === 'function' ? (...a) => {
+        if (k === 'setLineDash') dash = a[0];
+        ops.push({ k, fill: m.props.fillStyle, stroke: m.props.strokeStyle, w: m.props.lineWidth, alpha: m.props.globalAlpha, dash, a });
+        return t[k](...a);
+      } : t[k]),
+      set: (t, k, v) => { t[k] = v; return true; },
+    });
+    mod.beginMasterFx(s);
+    mod.drawMasterOver(ctx, s, reduced);
+    assert.equal(m.depth, 0);
+    assert.deepEqual(dash, [], 'Strichelung danach zurückgesetzt');
+    return ops;
   };
   // Nur der zielende Scharfschütze, ohne Marken und andere Effekte (Gewitter nutzt Strichelung)
   const aimScene = () => {
@@ -1868,23 +1878,27 @@ test('B-259 Zielbild: Zielstrahl durchgehend in drei Lagen, Fadenkreuz am Ziel, 
     for (const e of s.enemies) e.markedUntil = 0;
     return s;
   };
-  const full = aim(await colorCalls(aimScene(), false, 'drawMasterOver'));
-  assert.equal(full.dashed, false, 'durchgehend');
-  assert.equal(full.glow, 1, 'Schein');
-  assert.equal(full.red, 2, 'Rot und Fadenkreuz');
-  assert.equal(full.core, 1, 'heller Kern');
-  assert.ok(full.cross, 'Fadenkreuz auf Gegner-Mitte');
-  assert.ok(full.lens, 'Linse mit Schein und hellem Punkt');
-  const calm = aim(await colorCalls(aimScene(), true, 'drawMasterOver'));
-  assert.equal(calm.glow, 0, 'reduziert: kein Schein');
-  assert.equal(calm.red, 2);
-  assert.equal(calm.core, 1);
+  const ink = MASTER_FX.ink;
+  for (const reduced of [false, true]) {
+    const s = aimScene();
+    const ops = await record(s, reduced);
+    const beam = ops.filter((o) => o.k === 'stroke' && o.dash.length > 0);
+    assert.deepEqual(beam.map((o) => o.stroke), [ink, MK.aimColor, MK.aimCore], 'Lagen: ink-Umriss, Rot, heller Kern');
+    assert.deepEqual(beam.map((o) => o.w), [MK.aimW + 2, MK.aimW, MK.aimCoreW]);
+    for (const o of beam) assert.deepEqual(o.dash, MK.aimDash, 'gestrichelt');
+    const [base, amp, hz] = MK.aimBlink;
+    const alpha = reduced ? 1 : base + amp * Math.sin(s.time * hz);
+    for (const o of beam) assert.ok(Math.abs(o.alpha - alpha) < 1e-9, `Alpha ${o.alpha}`);
+    const red = ops.filter((o) => o.k === 'stroke' && o.stroke === MK.aimColor);
+    assert.equal(red.length, 1, 'kein Fadenkreuz');
+    assert.ok(!ops.some((o) => o.k === 'arc' && o.a[0] === 150 && o.a[1] === 200), 'kein Kreis am Ziel');
+    assert.ok(!ops.some((o) => o.k === 'fill' && (o.fill === MK.aimCore || o.fill === MK.traceGlow)), 'keine Linse');
+    assert.ok(!ops.some((o) => o.k === 'stroke' && o.stroke === MK.traceGlow), 'kein Schein');
+  }
   const low = aimScene();
   low.towers[0].level = 2;
-  const none = aim(await colorCalls(low, false, 'drawMasterOver'));
-  assert.equal(none.glow + none.red + none.core, 0, 'Stufe 2: kein Zielstrahl');
-  assert.equal(none.cross, false, 'Stufe 2: kein Fadenkreuz');
-  assert.equal(none.lens, false, 'Stufe 2: keine Linse');
+  const none = await record(low, false);
+  assert.ok(!none.some((o) => o.k === 'stroke' && (o.stroke === MK.aimColor || o.stroke === MK.aimCore || o.dash.length > 0)), 'Stufe 2: kein Zielstrahl');
 });
 
 test('B-259 Zielbild: Schuss-Spur breiter mit cremefarbenem Kern, Einschlag-Blitz am Ziel 0,15 s', async () => {
@@ -1972,12 +1986,11 @@ test('Stufe 3 Effekte: Reif nur an Bodengegnern (nicht Fledermaus, Glutling, ein
   s.enemies[4].frozenUntil = s.time + 1;
   assert.equal(rimeAt(await colorCalls(s, false, 'drawMasterUnder')), 0, 'eingefroren: Eisblock statt Reif');
   // Zielstrahl ist seit B-259 roter Laser (aimColor), die Marken bleiben in mark.color.
-  // Seit dem Zielbild zeichnet das Zielen zwei Striche in aimColor: Zielstrahl und Fadenkreuz.
   const marks = (calls) => calls.filter(([k, , stroke]) => k === 'stroke' && (stroke === MASTER_FX.mark.color || stroke === MASTER_FX.mark.aimColor)).length;
   const s2 = masterScene();
-  assert.ok(marks(await colorCalls(s2, false, 'drawMasterOver')) >= 4, 'zwei Marken, Zielstrahl und Fadenkreuz');
+  assert.ok(marks(await colorCalls(s2, false, 'drawMasterOver')) >= 3, 'zwei Marken und Zielstrahl');
   for (const e of s2.enemies) e.markedUntil = 0;
-  assert.equal(marks(await colorCalls(s2, false, 'drawMasterOver')), 2, 'nur noch Zielstrahl und Fadenkreuz');
+  assert.equal(marks(await colorCalls(s2, false, 'drawMasterOver')), 1, 'nur noch der Zielstrahl');
   s2.towers[1].level = 2;
   assert.equal(marks(await colorCalls(s2, false, 'drawMasterOver')), 0, 'Zielstrahl nur auf Stufe 3');
 });

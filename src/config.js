@@ -1297,13 +1297,13 @@ export const MASTER_FX = {
     rime: 'rgba(143,216,242,0.8)', rimeLine: '#e8fbff', rimeShare: 0.6, rimeRy: 4, rimeTicks: 3, rimeTick: 4,
   },
   mark: {
-    color: '#ff4f6e', aim: 0.6, aimW: 3.5, aimColor: '#ff2a3a', aimCore: '#ffd6dc', aimCoreW: 1.2, aimGlowW: 9, traceLife: 0.15, ring: 18, tick: 9, spin: 3, popFrom: 1.6, pop: 0.2, fadeOut: 0.2, tag: true,
+    color: '#ff4f6e', aim: 0.6, aimW: 3, aimColor: '#ff2a3a', aimCore: '#ffd6dc', aimCoreW: 1.2, traceLife: 0.15, ring: 18, tick: 9, spin: 3, popFrom: 1.6, pop: 0.2, fadeOut: 0.2, tag: true,
     inkW: 6, lineW: 3, arrow: [18, 11], arrowGap: 6, trace: '#fff3d2', traceW: 2, traceRed: '#ff2a3a', traceRedW: 5, traceGlow: 'rgba(255,42,58,0.4)', traceGlowW: 12,
     // B-259 Zielbild: Einschlag-Blitz am Ziel (traceLife s), Stern mit Kern in trace (cream) und rotem Schein
     flashR: 9, flashWaist: 0.3, flashGlowR: 14, flashGrow: 0.4,
-    // B-259 Zielbild: Zielstrahl glimmt ruhig (Alpha zwischen aimGlimmer[0] und 1, aimGlimmerHz pro Sekunde),
-    // Fadenkreuz am Ziel (Radius, Strichlänge, Breite), leuchtende Linse an der Mündung (Kern, Schein)
-    aimGlimmer: [0.8, 1], aimGlimmerHz: 1.5, crossR: 9, crossTick: 5, crossW: 2, lensR: 2.5, lensGlowR: 6,
+    // B-259: Zielstrahl gestrichelt (aimDash) über ink-Umriss, Alpha blinkt schnell:
+    // aimBlink = [Grundwert, Ausschlag, Frequenz in rad/s] (Entscheidung Mensch)
+    aimDash: [4, 4], aimBlink: [0.65, 0.35, 40],
     shotBullet: '#ffd6dc', // B-259: helle Geschoss-Kugel ohne Strichelspur (nur Stufe 3)
     tagSize: [46, 20], tagR: 9, tagText: '#ff9e8f', tagFont: '14px "Lilita One", "Trebuchet MS", sans-serif', tagLife: 1, tagTypes: ['tank', 'boss'],
   },
@@ -2048,7 +2048,7 @@ export const SOUND = {
       'shot:frost':     { files: ['frost-1', 'frost-2', 'frost-3'], gain: 0.2, pitchVar: 0.06 },
       // Scharfschütze: einzelner Gewehrknall (Free Firearm Sound Library, CC0); Stufe 3 "Falkenauge": schwerer Laser
       'shot:sniper':    { files: ['sniper-1', 'sniper-2', 'sniper-3'], gain: 0.33, pitchVar: 0.05 },
-      'shot:sniper:master': { files: ['sniper-master-1', 'sniper-master-2', 'sniper-master-3'], gain: 0.45, pitchVar: 0.05 },
+      'shot:sniper:master': { files: ['sniper-master-1', 'sniper-master-2', 'sniper-master-3'], gain: 0.35, pitchVar: 0.05 },
       // Blitzturm: elektrischer Zap (Kenney laserLarge, andere Aufnahmen als der Scharfschütze Stufe 3)
       'shot:lightning': { files: ['lightning-1', 'lightning-2', 'lightning-3'], gain: 0.33, pitchVar: 0.06 },
       // Gewitter der Sturmspule (Blitzturm Stufe 3): Donnerknall mit kurzem Grollen, alle paar Sekunden je Turm
