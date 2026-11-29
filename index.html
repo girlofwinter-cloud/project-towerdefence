@@ -220,6 +220,47 @@
         <button type="button" class="map-arrow map-next" aria-label="Nächste Seite"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><path d="M12 6 L22 16 L12 26" fill="none" stroke="var(--ink)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 6 L22 16 L12 26" fill="none" stroke="var(--cream)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       </div>
       <div class="map-dots"></div>
+      <!-- B-253: Kartenblatt (Bauvorlage Startbildschirm-Kartenblatt): Buch links, Reiterspalte rechts. Noch ausgeblendet,
+           screens.js schaltet im nächsten Schritt um (dann fallen .map-row, .map-dots, .nm-learn, .nm-teaser weg) -->
+      <div class="map-book-wrap" hidden>
+        <div class="map-book">
+          <div class="book-pages">
+            <section class="page-l">
+              <div class="book-thumb"><canvas class="book-preview" width="356" height="240"></canvas><span class="tape a"></span><span class="tape b"></span><!-- LOCK_SVG wenn gesperrt --></div>
+              <p class="book-desc"></p>
+              <ul class="book-facts"></ul>
+              <!-- Band: Text (span) und Umschalt-Knopf (button.wbtn[data-mode-to]) bzw. Medaillen im Endlos-Modus -->
+              <div class="book-ribbon"></div>
+            </section>
+            <section class="page-r">
+              <span class="book-mark" aria-hidden="true"></span>
+              <p class="book-no"></p>
+              <h2 class="book-name"></h2>
+              <div class="book-rs"><span class="book-rating"></span><span class="book-status"></span></div>
+              <div class="book-next"><b>Als Nächstes:</b> <span class="book-next-text"></span><span class="book-next-sub"></span></div>
+              <h3 class="book-goals-head">Ziele</h3>
+              <!-- Ziel-Zeile: <li class="off"><svg class="goal-ico">…</svg><span class="goal-long">Welle 20 schaffen</span><span class="goal-short">Sieg</span><svg class="goal-ok">…</svg></li> -->
+              <ul class="book-goals"></ul>
+              <!-- Endlos statt Zielen: Leiste 0–75, Marken <span class="track-mark" style="left: n%">Medaille<span class="track-label">25</span></span> -->
+              <div class="book-track" hidden><div class="track-bar"><div class="track-fill"></div></div><span class="track-rec"></span></div>
+              <p class="book-hint" hidden></p>
+              <div class="book-act">
+                <button type="button" class="book-play"><svg width="24" height="26" viewBox="0 0 20 22" aria-hidden="true"><path d="M3 2 L18 11 L3 20Z" fill="currentColor" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round"/></svg><span class="long">Spielen</span><span class="short">Spielen</span></button>
+                <button type="button" class="book-new" data-run="new" hidden><span class="long">Neuer Lauf</span><span class="short">Neu</span></button>
+              </div>
+            </section>
+          </div>
+        </div>
+        <div class="map-tabs" role="tablist" aria-label="Karten" aria-orientation="vertical">
+          <!-- Beispiel-Reiter (screens.js erzeugt je Karte einen):
+          <button type="button" class="map-tab current" role="tab" aria-selected="true" data-map="meadow" aria-label="Wiese, Beste Welle 20 / 20, 3 Sterne">
+            <span class="tab-thumb"><canvas class="tab-preview" width="104" height="70"></canvas>(LOCK_SVG nur wenn gesperrt, dann Klasse .locked am Reiter)</span>
+            <span class="tab-text"><span class="tab-name">Wiese</span><span class="tab-sub">Beste Welle 20 / 20</span></span>
+            <span class="tab-rating">(starSvg bzw. Medaille, je 3 Stück)</span>
+          </button>
+          -->
+        </div>
+      </div>
       <!-- B-191: Lernzeile (nur Albtraum, nur bei genug Höhe) und Lockplakette (nur Normal, ab einer Karte mit 3 Sternen) -->
       <div class="nm-learn plq" hidden></div>
       <div class="nm-teaser" hidden></div>
