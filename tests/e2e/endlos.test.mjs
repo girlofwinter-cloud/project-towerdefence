@@ -299,3 +299,24 @@ test('B-237 Handy quer 844x390 und 667x375: Fortsetzen-Zeile und nächstes Ziel 
   }
   assert.deepEqual(cut, [], 'abgeschnittene Zeilen');
 });
+
+// B-252: Auf dem Handy lief „115 Rekord 128“ aus der HUD-Plakette; der Rekord steht dort jetzt kleiner unter der Wellenzahl.
+test('B-252 Handy quer 844x390 und 667x375: Welle 115 mit Rekord 128 bleibt in der HUD-Plakette', async () => {
+  const progress = { ...PROGRESS, endless: { [M0]: { bestWave: 128, badge: 3 } } };
+  for (const viewport of [{ width: 844, height: 390 }, { width: 667, height: 375 }]) {
+    const { ctx, page, errors } = await open(viewport, { phone: true, run: savedRun(115), progress });
+    await resumeRun(page);
+    assert.deepEqual(await page.evaluate(() => [window.__game().mode, window.__game().wave]), ['endless', 115]);
+    assert.match(await page.locator('#wave').textContent(), /^115\s*Rekord 128$/);
+    const hud = await box(page, '#hud-bar');
+    for (const sel of ['#wave', '#wave small', '#gold', '#lives']) {
+      const r = await box(page, sel);
+      assert.ok(r && r.height > 0 && inside(r, hud), `${sel} in der Plakette (${viewport.width}): ${JSON.stringify({ r, hud })}`);
+    }
+    const [w, s] = [await box(page, "#wave"), await box(page, "#wave small")];
+    assert.ok(s.y >= w.y + 10, `Rekord unter der Zahl (${viewport.width})`);
+    await shot(page, `endlos-hud-rekord-${viewport.width}`);
+    assert.deepEqual(errors, []);
+    await ctx.close();
+  }
+});

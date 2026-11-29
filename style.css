@@ -876,6 +876,9 @@ body.fs-gate #rotate-hint { position: fixed; inset: 0; z-index: 60; display: fle
   .gold-goal .gg-mark { width: 24px; height: 24px; }
   .hud .num { font-size: 22px; line-height: 24px; white-space: nowrap; } .hud .num small { font-size: 15px; }
   .hud-ico { width: 22px; height: 22px; } #gold, #wave, #lives { min-width: 0; }
+  /* B-252: Endlos-Rekord kleiner unter der Wellenzahl statt daneben (Token badge: display 14/17), sonst läuft er aus der Plakette */
+  #wave-box.endless { align-items: flex-start; }
+  #wave-box.endless .num small { display: block; font-size: 14px; line-height: 17px; margin-left: -28px; } /* bündig unter dem Zeichen (22 + Abstand 6) */
   /* Oben rechts: Tempo und Pause (48), Ton kompakt darunter (44) */
   .top-buttons { right: var(--safe-r); top: var(--safe-t); display: grid; grid-template-columns: 48px 48px; gap: 8px; justify-items: end; }
   /* B-180: Boss-Leiste oben mittig über dem Feld (freigegebene Ausnahme), 240 x 32, nicht anklickbar */

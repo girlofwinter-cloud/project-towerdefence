@@ -938,6 +938,7 @@ function refreshUI() {
   $('lives-box').classList.toggle('low', state.status === 'playing' && state.lives <= LOW_LIVES);
   const wv = waveHudView(state, run.record); // B-235: im Endlos-Modus „Rekord N“ statt „/ 20“
   setHtml($('wave'), `${wv.wave}<small>${wv.small}</small>`);
+  $('wave-box').classList.toggle('endless', state.mode === 'endless'); // B-252: Handy-Rekord unter der Zahl
   $('speed-label').textContent = `×${ui.speed}`;
   $('speed').setAttribute('aria-label', `Tempo ×${ui.speed}`);
   $('pause').dataset.paused = String(state.paused);
