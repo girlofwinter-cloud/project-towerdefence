@@ -167,7 +167,7 @@ PR 2 (Branch agent/endlos-modus-2, vom Menschen für main freigegeben 29.11.2026
 
 
 ## Turm-Rollen und Endlos-Tiefe (freigegeben 2026-11-29, Spieler-Feedback Wiese Endlos Welle 88; neue Mechaniken: nicht selbst mergen, Mensch testet auf dem Testserver)
-Reihenfolge: B-259 klein vorweg; B-257/B-258 erst nach dem Design-Prototyp "Turm-Rollen" (Claude Design) und Bauvorlage; dann Endlos B-255 (Priorität), B-256, B-260. Turm-Rollen gelten für alle Modi: Normal und Albtraum zuerst gut balancieren.
+Reihenfolge (Mensch 29.11.): zuerst was alle Modi betrifft: B-259, dann B-257/B-258 (erst nach dem Design-Prototyp "Turm-Rollen" und Bauvorlage; Normal und Albtraum zuerst gut balancieren). Endlos-Einträge B-255, B-256, B-260 zurückgestellt: erst nach den Turm-Rollen anfassen.
 
 ### B-259: Falkenauge: roter Laser statt weißer Schuss-Spur
 - Status: offen
@@ -194,7 +194,7 @@ Reihenfolge: B-259 klein vorweg; B-257/B-258 erst nach dem Design-Prototyp "Turm
   - Balancing wie B-257 (Normal, Albtraum, Endlos), Tabelle vorher/nachher.
 
 ### B-255: Endlos: Wetter je Welle (Platzierung und Turmwahl statt einer Turmsorte)
-- Status: offen
+- Status: offen (zurückgestellt, erst nach B-257/B-258)
 - Aufwand: L
 - Idee: Spieler-Feedback 29.11. (Wiese bis Welle 88): Ab Welle 30 gibt es nichts mehr zu entscheiden, das Brett voller Scharfschützen auf Höchststufe (plus Frost) gewinnt. Messung (volles Brett, Höchststufe, Wiese): nur Scharfschützen halten Welle 70 ohne Lebensverlust wie das perfekte Spiel, der Kanonen-Mix nicht. Lösung: Im Endlos-Modus bringt ab Welle 10 jede Welle ein Wetter (per Lauf-Seed, nie zweimal dasselbe hintereinander, eine Welle vorher in der Vorschau angekündigt). Jedes Wetter stärkt eine Turmsorte und schwächt eine andere, so dass kein reines Brett alle Wetter übersteht:
   - Nebel: Reichweite aller Türme mal 0,6 (trifft den Scharfschützen mit Reichweite 6 am stärksten), Türme nah am Weg zählen.
@@ -208,7 +208,7 @@ Reihenfolge: B-259 klein vorweg; B-257/B-258 erst nach dem Design-Prototyp "Turm
   - Balancing (tests/balance/endless.test.js): Das volle Brett nur aus Scharfschützen (und eins nur aus Blitztürmen) verliert mindestens 10 Wellen früher als das perfekte Spiel; das perfekte Spiel erreicht weiter etwa Welle 70 bis 90.
 
 ### B-256: Endlos: Überstufen über die Höchststufe (Gold sinnvoll ausgeben)
-- Status: offen
+- Status: offen (zurückgestellt, erst nach B-257/B-258)
 - Aufwand: M
 - Idee: Messung 29.11.: Ab etwa Welle 30 ist das Brett voll und alles auf Höchststufe, danach stapelt sich das Gold (Lauf-Ende Wiese: Kanonen-Mix rund 370.000, nur Blitz rund 130.000). Im Endlos-Modus lassen sich Türme über die Höchststufe hinaus aufrüsten (Überstufe 1, 2, ...), jede Stufe +15 % Schaden, Kosten verdoppeln sich je Stufe. Dann bleibt bis zum Schluss die Frage „welchen Turm verstärke ich“ (passend zum Wetter aus B-255). Zahlen in `ENDLESS.overLevel` (src/config.js).
 - Akzeptanzkriterien:
@@ -216,7 +216,7 @@ Reihenfolge: B-259 klein vorweg; B-257/B-258 erst nach dem Design-Prototyp "Turm
   - Balancing: in den Endlos-Läufen bleibt das Gold bis Welle 60 unter einem festen Deckel (z. B. 20.000), die Wand (Welle 99 unerreichbar) bleibt.
 
 ### B-260: Endlos: Nebelhexe (Gegner im Nebel nur aus der Nähe treffbar)
-- Status: offen
+- Status: offen (zurückgestellt, erst nach B-257/B-258)
 - Aufwand: M
 - Idee: Neuer Gegner nur im Endlos-Modus (zuerst in einer Themen-Welle ab etwa Welle 30). Nebel-Aura 1,5 Kacheln: Gegner darin können nur von Türmen getroffen werden, die höchstens 2,5 Kacheln entfernt sind, egal welche Reichweite der Turm hat. Bremst das volle Scharfschützen-Brett (Reichweite 6), belohnt Türme dicht am Weg und Frost an der Stelle. Ersetzt die Idee "Schattenläufer" (gleiche Wirkung, aber ein klares Ziel). Neuer Gegnertyp: Entscheidung des Menschen, Optik per /design.
 - Akzeptanzkriterien:
