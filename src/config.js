@@ -2048,7 +2048,7 @@ export const SOUND = {
       'shot:frost':     { files: ['frost-1', 'frost-2', 'frost-3'], gain: 0.2, pitchVar: 0.06 },
       // Scharfschütze: einzelner Gewehrknall (Free Firearm Sound Library, CC0); Stufe 3 "Falkenauge": schwerer Laser
       'shot:sniper':    { files: ['sniper-1', 'sniper-2', 'sniper-3'], gain: 0.33, pitchVar: 0.05 },
-      'shot:sniper:master': { files: ['sniper-master-1', 'sniper-master-2', 'sniper-master-3'], gain: 0.45, pitchVar: 0.05 },
+      'shot:sniper:master': { files: ['sniper-master-1', 'sniper-master-2', 'sniper-master-3'], gain: 0.35, pitchVar: 0.05 },
       // Blitzturm: elektrischer Zap (Kenney laserLarge, andere Aufnahmen als der Scharfschütze Stufe 3)
       'shot:lightning': { files: ['lightning-1', 'lightning-2', 'lightning-3'], gain: 0.33, pitchVar: 0.06 },
       // Gewitter der Sturmspule (Blitzturm Stufe 3): Donnerknall mit kurzem Grollen, alle paar Sekunden je Turm
