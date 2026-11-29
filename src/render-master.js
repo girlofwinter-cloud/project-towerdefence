@@ -471,12 +471,32 @@ function drawAimBeams(ctx, state, reduced) {
     if (!target || !ok(target.x, target.y)) continue;
     towerMuzzle(t, 3, pt);
     ctx.save();
-    ctx.globalAlpha = reduced ? 1 : 0.65 + 0.35 * Math.sin(time * 40);
-    ctx.setLineDash(MK.aimDash);
-    line(ctx, pt[0], pt[1], target.x, target.y, M.ink, MK.aimW + 2);
+    // B-259 Zielbild: durchgehender Laser, glimmt ruhig statt zu blinken
+    const [lo, hi] = MK.aimGlimmer;
+    ctx.globalAlpha = reduced ? 1 : lo + (hi - lo) * (0.5 + 0.5 * Math.sin(time * MK.aimGlimmerHz * TWO_PI));
+    if (!reduced) line(ctx, pt[0], pt[1], target.x, target.y, MK.traceGlow, MK.aimGlowW);
     line(ctx, pt[0], pt[1], target.x, target.y, MK.aimColor, MK.aimW);
     line(ctx, pt[0], pt[1], target.x, target.y, MK.aimCore, MK.aimCoreW);
-    ctx.setLineDash([]);
+    // Fadenkreuz auf der Gegner-Mitte: Kreis mit vier kurzen Strichen
+    const r = MK.crossR;
+    ctx.strokeStyle = MK.aimColor;
+    ctx.lineWidth = MK.crossW;
+    ctx.beginPath();
+    ctx.arc(target.x, target.y, r, 0, TWO_PI);
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      ctx.moveTo(target.x + dx * (r - MK.crossTick / 2), target.y + dy * (r - MK.crossTick / 2));
+      ctx.lineTo(target.x + dx * (r + MK.crossTick / 2), target.y + dy * (r + MK.crossTick / 2));
+    }
+    ctx.stroke();
+    // Linse leuchtet: roter Schein, heller Punkt
+    ctx.fillStyle = MK.traceGlow;
+    ctx.beginPath();
+    ctx.arc(pt[0], pt[1], MK.lensGlowR, 0, TWO_PI);
+    ctx.fill();
+    ctx.fillStyle = MK.aimCore;
+    ctx.beginPath();
+    ctx.arc(pt[0], pt[1], MK.lensR, 0, TWO_PI);
+    ctx.fill();
     ctx.restore();
   }
 }

@@ -7,7 +7,7 @@ Erzeugt aus `tokens.json` mit `node scripts/design-tokens.mjs`. Nicht von Hand �
 | Token | Wert | Verwendung |
 |---|---|---|
 | `ink` | `#2b1a10` | Kontur überall: Ränder von Knöpfen, Plaketten, Figuren, Textumriss. Grund der Preisschilder und Tasten-Badges. style.css --ink, FIGURE_STYLE.outline. |
-| `cream` | `#fff3d2` | Helle Schrift und Zahlen auf Holz und auf ink (15:1 auf ink). Icons auf Holzknöpfen. style.css --cream. |
+| `cream` | `#fff3d2` | Helle Schrift und Zahlen auf Holz und auf ink (15:1 auf ink). Icons auf Holzknöpfen. Kern der Falkenauge-Schuss-Spur und Einschlag-Blitz. style.css --cream. |
 | `muted` | `#e8d3a8` | Nebentext auf Holz (Turm-Panel p). style.css --muted. |
 | `hl` | `#ffe266` | Auswahl und Fokus: Fokusrahmen 3 px, Ring um gewählten Turm, zielende Fähigkeit, Pause aktiv. style.css --hl. |
 | `bad` | `#ff6b5a` | Warnung im Text: wenig Leben (pulsiert). Nur auf ink oder Holz dunkel. style.css --bad. |
@@ -64,9 +64,9 @@ Erzeugt aus `tokens.json` mit `node scripts/design-tokens.mjs`. Nicht von Hand �
 | `darkwood-a` | `#6b4a2e` | Falkenauge: dunkles Holz hell (Galerie, Kappe). |
 | `darkwood-b` | `#3a2414` | Falkenauge: dunkles Holz dunkel, Tür. |
 | `mark` | `#ff4f6e` | Markierung des Falkenauges, Linse (nur mit ink-Umriss auf dem Feld). |
-| `laser` | `#ff2a3a` | Falkenauge: roter Laser (Zielstrahl über ink-Umriss, Schuss-Spur, Geschoss-Spur) (B-259). |
-| `laser-core` | `#ffd6dc` | Falkenauge: heller Kern des Lasers, Geschoss-Kugel. |
-| `laser-glow` | `rgba(255,42,58,0.4)` | Falkenauge: Schein um die Schuss-Spur (entfällt bei reduzierter Bewegung). |
+| `laser` | `#ff2a3a` | Falkenauge: roter Laser (Zielstrahl durchgehend mit Schein, kein ink-Umriss; Schuss-Spur, Fadenkreuz) (B-259). |
+| `laser-core` | `#ffd6dc` | Falkenauge: heller Kern des Zielstrahls, Linsen-Punkt, Geschoss-Kugel. |
+| `laser-glow` | `rgba(255,42,58,0.4)` | Falkenauge: Schein um Zielstrahl, Schuss-Spur, Linse und Einschlag-Blitz (entfällt bei reduzierter Bewegung, außer an der Linse). |
 | `iron-a` | `#5d5470` | Sturmspule (Blitz Stufe 3): Eisen hell (B-174). |
 | `iron-b` | `#3a3346` | Sturmspule: Eisen dunkel, Füße. |
 | `copper-a` | `#e8a070` | Sturmspule: Kupfer Licht. |
