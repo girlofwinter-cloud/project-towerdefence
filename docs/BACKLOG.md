@@ -124,33 +124,12 @@ PR 1 (Branch agent/endlos-modus): B-230 bis B-235 fertig, archiviert in docs/arc
 PR 2 (Branch agent/endlos-modus-2, vom Menschen für main freigegeben 29.11.2026): B-236 bis B-239 fertig, archiviert. Ursprünglich: B-236 → B-238 → B-237 → B-249 bis B-252 (Design-Kleinkram, später eigener PR) → B-239.
 
 ### B-249: Endlos-Kopfzähler auf dem Handy ohne Überlauf
-- Status: offen
+- Status: offen (wartet auf B-253: Startkopf wird dort umgebaut, danach auf dessen Stand bauen)
 - Aufwand: S (style.css, Block für Handy quer)
 - Idee: Auf dem Handy `.bc-word` ausblenden (aria-label bleibt); `.badge-count` mit `width: auto; min-width: 120px`, Symbol 32 px, Schrift `num-small`. Frei werdende Breite an `.start-title` (ergänzt B-242).
 - Akzeptanzkriterien:
   - Auf 667x375 und 844x390 mit "Rekord 132 · Abzeichen 18" liegt jedes Kind von `.badge-count` mindestens 4 px innerhalb der Pille.
   - Auf 667 ist `.start-title` mindestens 150 px breit oder zeigt einen Kurztitel ohne Ellipse; e2e endlos.test.mjs erweitert.
-
-### B-250: Bonus-Wahl: Handy-Schriften auf Tokens, "20 %" ohne Umbruch
-- Status: offen
-- Aufwand: S (style.css, Texte in config.js bonusPool)
-- Idee: Handy: `.bc-name` auf `label` 15/20, `.bc-text` auf `body-small` 14/1.3, `.bc-stack` auf `ring-text` 13/1.3. Geschütztes Leerzeichen vor "%" in den Bonus-Texten.
-- Akzeptanzkriterien:
-  - Auf 667x375 alle Schriften in #bonus-pick mit Token-Werten (13, 14, 15); keine Zeile beginnt mit "%"; `.bonus-panel` höchstens 180 px hoch, ohne Scrollen.
-
-### B-251: Endlos-Wellenende: Meilenstein und Zinsen zusammen sichtbar
-- Status: offen
-- Aufwand: S (main.js trackEndlessRun, style.css)
-- Idee: Meilensteine (25/50/75) fallen immer auf eine Bonus-Wahl-Welle: die Plakette (#bonus-pick, z-index 19) verdeckt die Meldung (#message, z-index 14), und der zweite flash überschreibt die Zinsen. Eine gemeinsame Meldung "Bronze-Abzeichen! · Zinsen +12" (ttl 3), bei offener Bonus-Wahl über der Plakette (z-index > 19 oder Kopfzeile in `.bonus-panel`).
-- Akzeptanzkriterien:
-  - e2e: Welle 25 endet mit Zinsen > 0; #message enthält "Meilenstein" und "Zinsen"; elementFromPoint in der Mitte von #message ist #message, auch bei sichtbarem #bonus-pick.
-
-### B-252: Endlos-HUD: Wellenzahl und Rekord bleiben in der Plakette
-- Status: offen
-- Aufwand: S (style.css, ggf. hud.js-Text)
-- Idee: Handy: Rekord kleiner (`badge` 14/17) unter die Wellenzahl statt rechts anhängen ("115 Rekord 128" läuft aus der Plakette).
-- Akzeptanzkriterien:
-  - Auf 667x375 und 844x390 bei Welle 115 und Rekord 128 liegt #wave vollständig in der HUD-Plakette (Bounding-Box-Test).
 
 ## Kartenwahl als aufgeschlagenes Kartenblatt (freigegeben 2026-11-29, eigener PR, nicht selbst mergen: Mensch testet auf dem Testserver)
 
