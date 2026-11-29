@@ -274,8 +274,7 @@ export function buildTower(state, type, col, row) {
     cooldown: 0,
     angle: 0,
     targetMode: TARGET_MODES[0],
-    focusId: null, // Pfeilturm: aktuelles Ziel für Aufwärmen
-    focusStacks: 0, // Pfeilturm: Folgeschüsse auf dasselbe Ziel
+    netCharge: 0, // B-257 Königsjäger: geladene Salven bis zum Fangnetz
     hitCount: 0, // Frostturm: Treffer-Zähler
     overheated: nearLava(state.lava, col, row), // B-030: neben Lava, Feuerintervall mal LAVA.overheat
   };
@@ -577,6 +576,7 @@ export function stepGame(state, dt, speed = 1) {
 export function update(state, dt) {
   if (state.status !== 'playing' || state.paused) return;
   state.time += dt;
+  netStep(state);
 
   abilityPauseStep(state, dt);
   autoWaveStep(state, dt);
@@ -586,6 +586,7 @@ export function update(state, dt) {
   moveEnemies(state, dt);
   if (state.status !== 'playing') return;
   lavaStep(state, dt);
+  poisonStep(state, dt);
   healStep(state);
   regenStep(state, dt);
   wardStep(state);
@@ -725,6 +726,7 @@ function moveEnemies(state, dt) {
   for (const e of state.enemies) {
     if (state.time < (e.frozenUntil || 0)) continue; // eingefroren: keine Bewegung
     if (e.digT != null) continue; // B-213: gräbt, steht still
+    if (e.netted && isSlowImmune(e)) continue; // B-257: Glutling im Fangnetz steht still
     const slowed = state.time < e.slowUntil ? e.slowFactor : 1;
     const from = e.dist;
     e.dist += e.speed * TILE * slowed * dt;
@@ -765,6 +767,30 @@ function lavaStep(state, dt) {
   if (hit) removeDead(state);
 }
 
+// B-257: Gift der Pfeile. Schaden poisonDps * poisonStacks pro Sekunde bis poisonUntil, auch außerhalb der
+// Turmreichweite. Gezählt wird nur der Teil des Schritts vor poisonUntil (Summe unabhängig vom Zeitschritt).
+// Wie Brand (dot): knackt keine Schale, ignoriert Rüstung, der Schild schluckt ihn. Danach fallen die Dosen auf 0.
+// Wer am Gift stirbt, bringt die normale Belohnung (wie Lava).
+function poisonStep(state, dt) {
+  let hit = false;
+  for (const e of state.enemies) {
+    if (!(e.poisonStacks > 0)) continue;
+    const span = Math.min(state.time, e.poisonUntil) - (state.time - dt);
+    if (span > 0 && e.hp > 0) {
+      damage(state, e, { damage: e.poisonDps * e.poisonStacks * span, dot: true });
+      hit = true;
+    }
+    if (state.time >= e.poisonUntil) e.poisonStacks = 0;
+  }
+  if (hit) removeDead(state);
+}
+const isPoisoned = (state, e) => state.time < (e.poisonUntil || 0);
+
+// B-257: Fangnetz. e.netted gilt bis netUntil; ein Flieger im Netz zählt so lange nicht als fliegend.
+function netStep(state) {
+  for (const e of state.enemies) if (e.netted) e.netted = state.time < (e.netUntil || 0);
+}
+
 // Heilimpuls: Nur alle healInterval Sekunden (state.time), nicht jedes Frame.
 // Jeder lebende Healer heilt alle verletzten Gegner im Umkreis healRadius (Kacheln),
 // aber nie sich selbst und nie über maxHp. Pro Impuls und Ziel gibt es höchstens EINE
@@ -784,8 +810,12 @@ function healStep(state) {
     for (const e of list) {
       if (e === h || e.plain || e.hp <= 0 || e.hp >= e.maxHp || e.healTick === tick) continue;
       if (Math.hypot(e.x - h.x, e.y - h.y) > reach) continue;
-      e.hp = Math.min(e.maxHp, e.hp + e.maxHp * def.healPerSec * def.healInterval);
       e.healTick = tick;
+      if (isPoisoned(state, e)) { // B-257: vergiftet, keine Heilung (Ereignis höchstens einmal je Impuls)
+        state.effects.push({ kind: 'healBlocked', x: e.x, y: e.y, enemyId: e.id, ttl: 0.6, max: 0.6 });
+        continue;
+      }
+      e.hp = Math.min(e.maxHp, e.hp + e.maxHp * def.healPerSec * def.healInterval);
     }
   }
 }
@@ -797,6 +827,13 @@ function regenStep(state, dt) {
   const rate = healPerSec * dt;
   for (const e of state.enemies) {
     if (e.elite !== 'regen' || e.hp <= 0 || e.hp >= e.maxHp) continue;
+    if (isPoisoned(state, e)) { // B-257: vergiftet, Selbstheilung setzt aus (Ereignis höchstens 1x pro Sekunde)
+      if (!(state.time - (e.healBlockedAt ?? -Infinity) < 1)) {
+        e.healBlockedAt = state.time;
+        state.effects.push({ kind: 'healBlocked', x: e.x, y: e.y, enemyId: e.id, ttl: 0.6, max: 0.6 });
+      }
+      continue;
+    }
     if (pauseAfterHit > 0 && state.time - (e.hurtAt ?? -Infinity) < pauseAfterHit) continue;
     e.hp = Math.min(e.maxHp, e.hp + e.maxHp * rate);
   }
@@ -884,8 +921,9 @@ function wardStep(state) {
 
 // B-167: Flieger (ENEMY_TYPES[type].flying) und Türme, die sie treffen (TOWER_TYPES[type].hitsAir).
 // Ein Turm ohne bekannten Typ trifft Flieger (z. B. Testobjekte nur mit x/y).
+// B-257: ein Flieger im Fangnetz (e.netted) gilt als Bodengegner.
 function isFlying(e) {
-  return ENEMY_TYPES[e?.type]?.flying === true;
+  return ENEMY_TYPES[e?.type]?.flying === true && !e.netted;
 }
 function hitsAir(tower) {
   return TOWER_TYPES[tower?.type]?.hitsAir !== false;
@@ -963,21 +1001,13 @@ function towersStep(state, dt) {
     if (tower.cooldown > 0) continue;
     const stats = towerStats(tower, state.modifiers);
     const target = findTarget(state, tower, stats.range * TILE);
-    const sp = stats.special || {};
     if (!target) {
       tower.cooldown = 0;
-      tower.focusId = null;
-      tower.focusStacks = 0;
       continue;
     }
     tower.angle = Math.atan2(target.y - tower.y, target.x - tower.x);
     tower.aimId = target.id; // B-174: Zielstrahl des Falkenauges (nur Darstellung)
     tower.cooldown = stats.rate;
-    if (sp.warmupStep) {
-      if (tower.focusId === target.id) tower.focusStacks = (tower.focusStacks || 0) + 1;
-      else { tower.focusId = target.id; tower.focusStacks = 0; }
-      tower.cooldown = stats.rate * (1 - Math.min(tower.focusStacks * sp.warmupStep, sp.warmupMax));
-    }
     if (stats.chainCount) {
       lightningStrike(state, tower, stats, target);
       continue;
@@ -993,7 +1023,63 @@ function towersStep(state, dt) {
         shoot(state, tower, stats, extra, master.extraDamage);
       }
     }
+    if (master?.net) netShot(state, tower, stats, master.net);
   }
+}
+
+// B-257: Ziele fürs Fangnetz: Flieger, Irrlicht, Glutling oder Boss, nicht schon im Netz. Normale Gegner nie.
+function isNetTarget(state, e) {
+  if (state.time < (e.netUntil || 0)) return false;
+  return isFlying(e) || isDodger(e) || isSlowImmune(e) || isBoss(e);
+}
+
+// B-257 Fangnetz: jede Salve lädt (bis every); ist es geladen und ein Netz-Ziel in Reichweite, fliegt zusätzlich
+// zur Salve ein Netz (kein Schaden, kein Gift, kein Ausweichen) auf das nach der Zielregel beste Netz-Ziel.
+function netShot(state, tower, stats, net) {
+  tower.netCharge = Math.min(net.every, (tower.netCharge || 0) + 1);
+  if (tower.netCharge < net.every) return;
+  const target = pickTarget(state.enemies.filter((e) => isNetTarget(state, e)), tower, stats.range * TILE, tower.targetMode);
+  if (!target) return; // ohne Netz-Ziel bleibt das Netz geladen
+  tower.netCharge = 0;
+  state.projectiles.push({
+    id: state.nextId++,
+    towerType: tower.type,
+    x: tower.x,
+    y: tower.y,
+    targetId: target.id,
+    tx: target.x,
+    ty: target.y,
+    speed: net.projectileSpeed * TILE,
+    damage: 0,
+    towerId: tower.id,
+    net: true,
+  });
+}
+
+// B-257: Netz trifft. Flieger: am Boden; Irrlicht: weicht nicht aus; Glutling: steht still; Boss zerreißt es (gebremst).
+function netHit(state, e, net) {
+  const t = state.time;
+  if (isBoss(e)) {
+    const f = net.bossSlow;
+    e.slowFactor = t < e.slowUntil ? Math.min(e.slowFactor, f) : f;
+    e.slowUntil = Math.max(e.slowUntil || 0, t + net.bossSlowDuration);
+    state.effects.push({ kind: 'netTorn', enemyId: e.id, x: e.x, y: e.y, ttl: 0.5, max: 0.5 });
+    return;
+  }
+  const hold = isFlying(e) ? net.flyerGround : isDodger(e) ? net.wispNoDodge : isSlowImmune(e) ? net.emberHold : 0;
+  if (!hold) return;
+  e.netUntil = t + hold;
+  e.netTotal = hold;
+  e.netted = true;
+  state.effects.push({ kind: 'netCatch', enemyId: e.id, x: e.x, y: e.y, ttl: 0.4, max: 0.4 });
+}
+
+// B-257: Gift-Dosis eines Pfeiltreffers. Bis maxStacks Dosen; die Dauer beginnt neu; die stärkste Dosis (Stufe) zählt.
+function addPoison(state, e, poison) {
+  const active = isPoisoned(state, e) && e.poisonStacks > 0;
+  e.poisonStacks = Math.min(poison.maxStacks, (active ? e.poisonStacks : 0) + 1);
+  e.poisonDps = active ? Math.max(e.poisonDps || 0, poison.dps) : poison.dps;
+  e.poisonUntil = state.time + poison.duration;
 }
 
 // Geschoss eines Turms auf target; factor skaliert den Schaden (Nebenziele beim Mehrfachschuss).
@@ -1022,6 +1108,12 @@ function shoot(state, tower, stats, target, factor) {
     slowDuration: stats.slowDuration || 0,
     master: masterOf(tower), // B-176: Stufe-3-Fähigkeit beim Treffer (Brandfläche, Eisboden, Markieren)
     side: factor !== 1, // B-173: Nebenziel des Mehrfachschusses (nur Darstellung)
+    // B-257: Gift-Dosis je Treffer (feste Werte je Stufe, mit dem Schadens-Modifikator des Turmtyps)
+    ...(sp.poison ? { poison: {
+      dps: sp.poison.dps[tower.level - 1] * (state.modifiers?.towerDamage?.[tower.type] ?? 1),
+      duration: sp.poison.duration,
+      maxStacks: sp.poison.maxStacks,
+    } } : {}),
   });
 }
 
@@ -1096,6 +1188,7 @@ function projectilesStep(state, dt) {
 function dodges(state, target, p) {
   const def = ENEMY_TYPES[target.type];
   if (!def?.dodgeEvery || p.speed >= def.dodgeBelow * TILE) return false;
+  if (state.time < (target.netUntil || 0)) return false; // B-257: im Fangnetz kein Ausweichen
   target.dodgeCount = (target.dodgeCount || 0) + 1;
   if (target.dodgeCount % def.dodgeEvery === 0) return false;
   const life = FX_STYLE.dodge.life;
@@ -1110,6 +1203,11 @@ function dodges(state, target, p) {
 const isDodger = (e) => !!ENEMY_TYPES[e.type]?.dodgeEvery;
 
 function hit(state, p, target) {
+  if (p.net) { // B-257: Fangnetz, kein Schaden, kann nicht ausgewichen werden
+    const net = TOWER_TYPES[p.towerType]?.master?.net;
+    if (target && net) netHit(state, target, net);
+    return;
+  }
   const dodged = !!target && dodges(state, target, p);
   if (p.splash) {
     // B-167: der Splash trifft keine Flieger und wirft sie nicht zurück.
@@ -1126,7 +1224,9 @@ function hit(state, p, target) {
     const m = p.master;
     if (m?.burnDuration) addGround(state, { kind: 'fire', x: p.tx, y: p.ty, r: p.splash, until: state.time + m.burnDuration, dps: p.damage * m.burnShare });
   } else if (target && !dodged) {
+    const shelled = target.shell > 0; // B-257: die Schale fängt auch das Gift ab
     damage(state, target, p, true);
+    if (p.poison && !shelled) addPoison(state, target, p.poison);
     if (p.master?.multiTargets) {
       // B-173: Treffer-Stern des Mehrfachschusses (nur Darstellung)
       const life = MASTER_FX.multishot.starLife;

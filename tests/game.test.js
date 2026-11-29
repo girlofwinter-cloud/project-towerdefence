@@ -1299,58 +1299,158 @@ test('Spezial: jeder Turmtyp hat special.text (deutscher Satz) und Zahlen nur in
   assert.equal(towerStats({ type: 'arrow', level: 3 }, {}).special, cfg('arrow'));
 });
 
-test('Spezial Pfeil: Aufwärmen verkürzt den Schussabstand pro Folgeschuss bis zur Obergrenze', () => {
+// B-257: Giftpfeile (ersetzen das Aufwärmen). Hilfe: ein Schuss, Geschoss fliegt ins Ziel, ohne weitere Schüsse.
+function arrowHit(s, tower) {
+  tower.cooldown = 0;
+  update(s, 0.001);
+  for (let i = 0; i < 200 && s.projectiles.length; i++) { tower.cooldown = 99; update(s, 0.001); }
+}
+const poisonCfg = () => cfg('arrow').poison;
+
+test('Spezial Pfeil: Giftpfeil vergiftet, Schaden über Zeit genau dps * duration, danach Dosen 0', () => {
   const { s, tower, e } = specialSetup('arrow');
-  const rate = TOWER_TYPES.arrow.rate;
-  const gaps = [];
-  for (let i = 0; i < 12; i++) {
-    tower.cooldown = 0;
-    update(s, 0.001);
-    gaps.push(tower.cooldown);
-    s.projectiles = [];
-  }
-  assert.ok(Math.abs(gaps[0] - rate) < 1e-9, 'erster Schuss ohne Bonus');
-  assert.ok(Math.abs(gaps[1] - rate * (1 - cfg('arrow').warmupStep)) < 1e-3);
-  assert.ok(gaps[2] < gaps[1]);
-  const floor = rate * (1 - cfg('arrow').warmupMax);
-  assert.ok(Math.abs(gaps[11] - floor) < 1e-3, 'Obergrenze erreicht');
-  assert.ok(gaps.every((g) => g >= floor - 1e-3));
-  assert.equal(tower.focusId, e.id);
+  arrowHit(s, tower);
+  const P = poisonCfg();
+  assert.equal(e.poisonStacks, 1);
+  assert.equal(e.poisonDps, P.dps[0]);
+  const afterHit = e.hp;
+  assert.equal(e.maxHp - afterHit, TOWER_TYPES.arrow.damage, 'Treffer selbst normal');
+  tower.cooldown = 1e9;
+  for (let i = 0; i < 100; i++) update(s, 0.05); // 5 s, länger als duration
+  assert.ok(Math.abs(afterHit - e.hp - P.dps[0] * P.duration) < 1e-3, `Giftschaden ${afterHit - e.hp}`);
+  assert.equal(e.poisonStacks, 0, 'nach Ablauf keine Dosen');
+  const hp = e.hp;
+  update(s, 0.5);
+  assert.equal(e.hp, hp, 'kein Schaden mehr');
 });
 
-test('Spezial Pfeil: Zielwechsel und fehlendes Ziel setzen Aufwärmen zurück', () => {
+test('Spezial Pfeil: Gift stapelt bis maxStacks (weiterer Treffer bleibt dabei), jeder Treffer erneuert die Dauer', () => {
   const { s, tower, e } = specialSetup('arrow');
-  for (let i = 0; i < 4; i++) { tower.cooldown = 0; update(s, 0.001); s.projectiles = []; }
-  assert.ok(tower.focusStacks >= 3);
-  const e2 = spawnEnemy(s, 'grunt', 1);
-  e2.dist = e.dist + 5; e2.speed = 0; e2.hp = e2.maxHp = 1e9;
-  Object.assign(e2, pointAt(enemyPath(s, e2), e2.dist));
-  e.hp = 0; s.enemies = [e2];
-  tower.cooldown = 0; update(s, 0.001);
-  assert.equal(tower.focusId, e2.id);
-  assert.equal(tower.focusStacks, 0);
-  assert.ok(Math.abs(tower.cooldown - TOWER_TYPES.arrow.rate) < 1e-3);
+  const P = poisonCfg();
+  for (let i = 0; i < P.maxStacks + 1; i++) {
+    arrowHit(s, tower);
+    assert.equal(e.poisonStacks, Math.min(i + 1, P.maxStacks), `Treffer ${i + 1}`);
+    assert.ok(Math.abs(e.poisonUntil - (s.time + P.duration)) < 0.01, 'Dauer neu');
+  }
+  // volle Dosen: Schaden pro Sekunde = dps * maxStacks
+  tower.cooldown = 1e9;
+  const hp = e.hp;
+  update(s, 0.5);
+  assert.ok(Math.abs(hp - e.hp - P.dps[0] * P.maxStacks * 0.5) < 1e-3);
+});
+
+test('Spezial Pfeil: Gift wirkt außerhalb der Reichweite weiter und ignoriert Rüstung, Schale fängt es ab', () => {
+  const { s, tower, e } = specialSetup('arrow', 'shielded');
+  arrowHit(s, tower);
+  e.speed = 2;
+  tower.cooldown = 1e9;
+  const hp = e.hp;
+  for (let i = 0; i < 40; i++) update(s, 0.05); // 2 s, Gegner läuft weiter
+  assert.ok(Math.hypot(e.x - tower.x, e.y - tower.y) > towerStats(tower, s.modifiers).range * TILE, 'außer Reichweite');
+  assert.ok(Math.abs(hp - e.hp - poisonCfg().dps[0] * 2) < 1e-3, 'voller Giftschaden trotz Rüstung');
+  // Panzerkäfer: ein Treffer auf die Schale vergiftet nicht
+  const b = specialSetup('arrow', 'beetle');
+  arrowHit(b.s, b.tower);
+  assert.ok(!(b.e.poisonStacks > 0));
+});
+
+test('Spezial Pfeil: höchste Stufe der Dosen zählt, Albtraum-Schadensmodifikator gilt auch fürs Gift', () => {
+  const { s, tower, e } = specialSetup('arrow');
+  const P = poisonCfg();
+  tower.level = 3;
+  arrowHit(s, tower);
+  tower.level = 1;
+  arrowHit(s, tower);
+  assert.equal(e.poisonDps, P.dps[2]);
+  assert.equal(e.poisonStacks, 2);
+  const m = specialSetup('arrow');
+  m.s.modifiers = { ...m.s.modifiers, towerDamage: { arrow: 0.5 } };
+  arrowHit(m.s, m.tower);
+  assert.equal(m.e.poisonDps, P.dps[0] * 0.5);
+});
+
+test('Spezial Pfeil: Gift tötet mit normaler Belohnung', () => {
+  const { s, tower, e } = specialSetup('arrow');
+  arrowHit(s, tower);
+  tower.cooldown = 1e9;
+  e.hp = 1;
+  const gold = s.gold, kills = s.kills;
+  update(s, 0.5);
+  assert.equal(s.enemies.includes(e), false);
+  assert.equal(s.kills, kills + 1);
+  assert.equal(s.gold, gold + e.reward);
+});
+
+test('Spezial Pfeil: vergiftete Gegner heilt der Schamane nicht (Ereignis healBlocked einmal je Impuls)', () => {
+  const { s, tower, e } = specialSetup('arrow');
+  const h = spawnEnemy(s, 'healer', 1);
+  Object.assign(h, { dist: e.dist, x: e.x, y: e.y + 5, speed: 0 });
+  const other = spawnEnemy(s, 'grunt', 1);
+  Object.assign(other, { dist: e.dist, x: e.x, y: e.y - 5, speed: 0, hp: 1e9, maxHp: 1e9 });
+  arrowHit(s, tower);
+  tower.cooldown = 1e9;
+  e.hp = e.maxHp / 2; other.hp = other.maxHp / 2;
+  s.effects = [];
+  s.healAt = s.time; // Heilimpuls jetzt
+  update(s, 0.001);
+  assert.ok(e.hp < e.maxHp / 2, 'vergiftet: keine Heilung, nur Gift');
+  assert.ok(other.hp > other.maxHp / 2, 'unvergiftet: geheilt');
+  const blocked = s.effects.filter((f) => f.kind === 'healBlocked');
+  assert.equal(blocked.length, 1);
+  assert.equal(blocked[0].enemyId, e.id);
+  // nach Ablauf des Gifts heilt er wieder
+  for (let i = 0; i < 80; i++) update(s, 0.05);
+  const hp = e.hp;
+  s.healAt = s.time;
+  update(s, 0.001);
+  assert.ok(e.hp > hp);
+});
+
+test('Spezial Pfeil: Elite-Selbstheilung setzt aus, solange vergiftet (Ereignis höchstens 1x pro Sekunde)', () => {
+  const { s, tower } = specialSetup('arrow');
   s.enemies = [];
-  tower.cooldown = 0; update(s, 0.001);
-  assert.equal(tower.focusId, null);
-  assert.equal(tower.focusStacks, 0);
+  const e = spawnEnemy(s, 'tank', 1, null, 'regen');
+  e.dist = 200;
+  Object.assign(e, pointAt(enemyPath(s, e), e.dist));
+  e.speed = 0; e.maxHp = 1e9; e.hp = 5e8;
+  tower.x = e.x + 20; tower.y = e.y;
+  arrowHit(s, tower);
+  tower.cooldown = 1e9;
+  s.modifiers = { ...s.modifiers, elite: { regen: { healPerSec: 0.1, pauseAfterHit: 0 } } }; // Heilung ohne Pause, nur das Gift sperrt
+  s.effects = [];
+  const hp = e.hp;
+  let n = 0;
+  for (let i = 0; i < 40; i++) { // 2 s
+    const before = new Set(s.effects);
+    update(s, 0.05);
+    n += s.effects.filter((f) => !before.has(f) && f.kind === 'healBlocked' && f.enemyId === e.id).length;
+  }
+  assert.ok(e.hp < hp, 'keine Selbstheilung');
+  assert.ok(n >= 1 && n <= 2, `Ereignisse ${n}`);
+  // nach Ablauf des Gifts heilt sie wieder
+  for (let i = 0; i < 60; i++) update(s, 0.05);
+  const low = e.hp;
+  update(s, 0.05);
+  assert.ok(e.hp > low);
 });
 
 test('Spezial Pfeil: Turm ohne Spezialfelder (alte Testobjekte) funktioniert weiter', () => {
   const { s, tower } = specialSetup('arrow');
-  delete tower.focusId; delete tower.focusStacks; delete tower.hitCount;
+  delete tower.netCharge; delete tower.hitCount;
   tower.cooldown = 0;
   update(s, 0.001);
   assert.equal(s.projectiles.length, 1);
 });
 
-test('Spezial Pfeil: Upgrade behält den Aufwärm-Zustand, Spezialzahlen skalieren nicht', () => {
+test('Spezial Pfeil: Giftdosis wächst je Stufe, Spezialzahlen skalieren nicht, Preis 60', () => {
   const { s, tower } = specialSetup('arrow');
-  for (let i = 0; i < 3; i++) { tower.cooldown = 0; update(s, 0.001); s.projectiles = []; }
-  const stacks = tower.focusStacks;
+  const P = poisonCfg();
   assert.ok(upgradeTower(s, tower.id).ok);
-  assert.equal(tower.focusStacks, stacks);
-  assert.equal(towerStats(tower, s.modifiers).special.warmupStep, cfg('arrow').warmupStep);
+  assert.equal(towerStats(tower, s.modifiers).special.poison, P);
+  assert.ok(P.dps[0] > 0 && P.dps[1] > P.dps[0] && P.dps[2] > P.dps[1]);
+  assert.equal(TOWER_TYPES.arrow.cost, 60);
+  assert.equal(upgradeCost({ type: 'arrow', level: 1 }), 45);
+  assert.equal(upgradeCost({ type: 'arrow', level: 2 }), 180);
 });
 
 test('Spezial Kanone: Rückstoß wirft das Ziel zurück, Boss nur halb, nie unter Weganfang', () => {
@@ -1459,10 +1559,10 @@ test('Spezial Sniper: Bonus nach Basis-HP des Gegnertyps (nicht nach skalierter 
   assert.ok(ENEMY_TYPES.shielded.hp < sp.bonusMinHp && ENEMY_TYPES.shielded.hp * hpScale(20) >= sp.bonusMinHp);
 });
 
-test('Spezial: Fähigkeiten sind spürbar (Rückstoß >= 0,5 Kacheln, Aufwärmen >= 25 %, Einfrieren höchstens jeder 5. Treffer, Dauer >= 0,5 s)', () => {
+test('Spezial: Fähigkeiten sind spürbar (Rückstoß >= 0,5 Kacheln, Gift bis 3 Dosen über >= 2 s, Einfrieren höchstens jeder 5. Treffer, Dauer >= 0,5 s)', () => {
   assert.ok(cfg('cannon').knockback >= 0.5);
-  assert.ok(cfg('arrow').warmupMax >= 0.25);
-  assert.ok(cfg('arrow').warmupStep * 10 >= cfg('arrow').warmupMax, 'Obergrenze nach höchstens 10 Folgeschüssen erreicht');
+  assert.ok(cfg('arrow').poison.maxStacks >= 3);
+  assert.ok(cfg('arrow').poison.duration >= 2);
   assert.ok(cfg('frost').freezeEvery <= 5);
   assert.ok(cfg('frost').freezeDuration >= 0.5);
   assert.ok(cfg('sniper').bonusDamage >= 1.5);
@@ -1470,7 +1570,9 @@ test('Spezial: Fähigkeiten sind spürbar (Rückstoß >= 0,5 Kacheln, Aufwärmen
 
 test('Spezial: special.text wird aus den Config-Werten gebaut (Zahlen im Text stimmen mit den Werten überein)', () => {
   const pct = (x) => `${Math.round(x * 100)} %`;
-  assert.ok(cfg('arrow').text.includes(pct(cfg('arrow').warmupMax)));
+  assert.ok(cfg('arrow').text.includes(`bis ${cfg('arrow').poison.maxStacks} Dosen`));
+  assert.ok(cfg('arrow').text.includes(cfg('arrow').poison.dps.join('/')));
+  assert.ok(cfg('arrow').text.includes(`${String(cfg('arrow').poison.duration).replace('.', ',')} s`));
   assert.ok(cfg('cannon').text.includes(String(cfg('cannon').knockback).replace('.', ',')));
   assert.ok(cfg('frost').text.includes(`${cfg('frost').freezeEvery}.`));
   assert.ok(cfg('frost').text.includes(String(cfg('frost').freezeDuration).replace('.', ',')));

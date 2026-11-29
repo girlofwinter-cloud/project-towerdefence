@@ -552,18 +552,25 @@ export const TOWER_TYPES = {
   arrow: {
     name: 'Pfeilturm',
     key: '1',
-    cost: 50,
+    cost: 60,
     range: 3,
     damage: 12,
     rate: 0.6,
     projectileSpeed: 12,
     color: '#c8a165',
-    description: 'Günstig und schnell. Guter Allrounder.',
+    description: 'Giftpfeile: Schaden über Zeit, stoppt Heilung.',
     hitsAir: true, // B-167: trifft Flieger
-    // Aufwärmen: Schussabstand sinkt je Folgeschuss auf dasselbe Ziel um warmupStep (Anteil), höchstens um warmupMax.
-    special: { warmupStep: 0.05, warmupMax: 0.25 },
-    // B-175 Stufe 3 "Adlerhorst", Mehrfachschuss: bis zu multiTargets Ziele zugleich, Nebenziele mit extraDamage (Anteil).
-    master: { name: 'Adlerhorst', multiTargets: 3, extraDamage: 0.6 },
+    // B-257 Giftpfeile: jeder Treffer gibt eine Dosis (dps Schaden/s je Dosis, Index = Stufe - 1; höchste Stufe zählt),
+    // bis maxStacks Dosen; jeder Treffer erneuert die Dauer (duration s). Vergiftete Gegner werden nicht geheilt.
+    special: { poison: { dps: [4, 6, 8], duration: 3, maxStacks: 3 } },
+    // B-175/B-257 Stufe 3 "Königsjäger", Mehrfachschuss: bis zu multiTargets Ziele zugleich, Nebenziele mit extraDamage (Anteil).
+    // Fangnetz: nach every Salven fliegt zusätzlich ein Netz (projectileSpeed Kacheln/s) auf Flieger, Irrlicht, Glutling oder Boss:
+    // Flieger flyerGround s am Boden, Irrlicht wispNoDodge s ohne Ausweichen, Glutling emberHold s Stillstand,
+    // Boss reißt es: slowFactor bossSlow für bossSlowDuration s.
+    master: {
+      name: 'Königsjäger', multiTargets: 3, extraDamage: 0.6,
+      net: { every: 4, flyerGround: 3, wispNoDodge: 3, emberHold: 1, bossSlow: 0.5, bossSlowDuration: 1, projectileSpeed: 16 },
+    },
   },
   cannon: {
     name: 'Kanone',
@@ -647,7 +654,7 @@ export const TOWER_TYPES = {
 const pct = (x) => `${Math.round(x * 100)} %`;
 const num = (x) => String(x).replace('.', ',');
 const SPECIAL_TEXTS = {
-  arrow: (s) => `Aufwärmen: Schießt er dasselbe Ziel weiter an, feuert er bis zu ${pct(s.warmupMax)} schneller.`,
+  arrow: (s) => `Giftpfeile: Jeder Treffer vergiftet (bis ${s.poison.maxStacks} Dosen, je Dosis ${s.poison.dps.join('/')} Schaden/s nach Stufe, ${num(s.poison.duration)} s), auch außerhalb der Reichweite. Vergiftete Gegner heilen nicht.`,
   cannon: (s) => `Rückstoß: Treffer wirft das Ziel ${num(s.knockback)} Kacheln auf dem Weg zurück (Bosse nur ${pct(s.bossKnockbackFactor)}).`,
   frost: (s) => `Einfrieren: Jeder ${s.freezeEvery}. Treffer stoppt das Ziel für ${num(s.freezeDuration)} s (Bosse sind immun). Glutlinge sind immun gegen Verlangsamung und Einfrieren.`,
   lightning: (s, d) => `Kettenblitz: Springt auf bis zu ${d.chainCount} weitere Gegner im Umkreis von ${num(d.chainRange)} Kacheln, jeder Sprung mit ${pct(d.chainFalloff)} des vorigen Schadens.`,
@@ -655,7 +662,7 @@ const SPECIAL_TEXTS = {
 };
 // B-175: Stufe-3-Fähigkeiten (master.text), ebenfalls aus den Werten gebaut.
 const MASTER_TEXTS = {
-  arrow: (m) => `${m.name}, Mehrfachschuss: Schießt zugleich auf bis zu ${m.multiTargets} Ziele, die Nebenziele mit ${pct(m.extraDamage)} Schaden.`,
+  arrow: (m) => `${m.name}, Mehrfachschuss und Fangnetz: bis zu ${m.multiTargets} Giftpfeile auf verschiedene Ziele (Nebenziele ${pct(m.extraDamage)}); nach ${m.net.every} Salven fliegt ein Netz auf Flieger, Irrlicht, Glutling oder Boss: Flieger ${num(m.net.flyerGround)} s am Boden, Irrlicht ${num(m.net.wispNoDodge)} s ohne Ausweichen, Glutling ${num(m.net.emberHold)} s festgehalten, Boss ${num(m.net.bossSlowDuration)} s um ${pct(1 - m.net.bossSlow)} gebremst.`,
   cannon: (m) => `${m.name}, Brandfläche: Die Explosion lässt den Boden ${num(m.burnDuration)} s brennen (${pct(m.burnShare)} des Treffers je Sekunde).`,
   frost: (m) => `${m.name}, Eisboden: Am Treffpunkt bleibt ${num(m.iceDuration)} s eine Eisfläche, die Gegner darauf verlangsamt (nicht Glutlinge und Flieger).`,
   sniper: (m) => `${m.name}, Markieren: Das Ziel nimmt ${num(m.markDuration)} s lang ${pct(m.markBonus)} mehr Schaden von allen Türmen.`,

@@ -241,3 +241,31 @@ test('Müll, fremde Version, unbekannter Turm, Turm auf dem Weg, kaputtes JSON: 
   assert.equal(markWaveStarted(throwingStorage, 'meadow'), false);
   assert.equal(saveRun(null, s), false);
 });
+
+test('B-257: netCharge wird gespeichert, alte Spielstände mit focusId/focusStacks laden weiter, Gift-/Netz-Geschosse gültig', () => {
+  const s = setupGame();
+  playUntilEnd(s, 1);
+  const arrow = s.towers.find((t) => t.type === 'arrow');
+  arrow.netCharge = 3;
+  const snap = roundtrip(snapshotRun(s));
+  const a = snap.towers.find((t) => t.id === arrow.id);
+  assert.equal(a.netCharge, 3);
+  assert.equal(restoreRun(snap).towers.find((t) => t.id === arrow.id).netCharge, 3);
+  // alter Stand: focusId/focusStacks statt netCharge
+  delete a.netCharge; a.focusId = null; a.focusStacks = 2;
+  const old = restoreRun(snap).towers.find((t) => t.id === arrow.id);
+  assert.equal(old.netCharge, 0);
+  assert.equal(old.focusStacks, undefined);
+  a.netCharge = -1;
+  assert.equal(restoreRun(snap), null, 'ungültiger netCharge');
+  delete a.netCharge;
+  snap.projectiles = [
+    { id: 1, towerType: 'arrow', x: 1, y: 1, targetId: null, tx: 2, ty: 2, speed: 100, damage: 5, poison: { dps: 4, duration: 3, maxStacks: 3 } },
+    { id: 2, towerType: 'arrow', x: 1, y: 1, targetId: null, tx: 2, ty: 2, speed: 100, damage: 0, net: true },
+  ];
+  const r = restoreRun(snap);
+  assert.deepEqual(r.projectiles[0].poison, { dps: 4, duration: 3, maxStacks: 3 });
+  assert.equal(r.projectiles[1].net, true);
+  snap.projectiles[0].poison = { dps: 'x' };
+  assert.equal(restoreRun(snap), null, 'kaputtes Gift');
+});
