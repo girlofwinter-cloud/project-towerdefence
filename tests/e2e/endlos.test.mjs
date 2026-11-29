@@ -201,6 +201,33 @@ test('B-236 Bonus-Wahl nach Welle 5: drei Karten, Taste/Klick wählt, Plakette s
 
 // Tester-Randfall B-237: Handy quer mit Endlos-Abzeichen, nächstem Ziel und gespeichertem Lauf: alles in der Karte,
 // Ziel einzeilig, gesperrte Karte ohne Ziel, kein Scrollen.
+// B-251: Welle 25 (Meilenstein) ist zugleich Bonus-Wahl: Meilenstein und Zinsen in einer Meldung, die über der Plakette liegt
+test('B-251 Welle 25: Meldung mit Meilenstein und Zinsen über der Bonus-Wahl', async () => {
+  for (const [viewport, phone] of [[{ width: 1280, height: 800 }, false], [{ width: 667, height: 375 }, true]]) {
+    const { ctx, page, errors } = await open(viewport, { phone, run: savedRun(24) });
+    await resumeRun(page);
+    await finishWave(page);
+    await page.waitForSelector('#bonus-pick:not([hidden])');
+    assert.equal(await page.evaluate(() => window.__game().wave), 25);
+    const interest = await page.evaluate(() => window.__game().lastInterest);
+    assert.ok(interest > 0, `Zinsen ${interest}`);
+    await page.waitForFunction(() => /Meilenstein/.test(document.getElementById('message').textContent));
+    const text = await page.locator('#message').textContent();
+    assert.ok(text.includes('Meilenstein: Welle 25') && text.includes(`Zinsen +${interest}`), text);
+    const hit = await page.evaluate(() => {
+      const m = document.getElementById('message'), r = m.getBoundingClientRect();
+      m.style.pointerEvents = 'auto'; // nur für die Trefferprüfung, sonst klickt die Meldung nicht mit
+      const el = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+      m.style.pointerEvents = '';
+      return m.contains(el);
+    });
+    assert.ok(hit, 'Meldung liegt über der Bonus-Wahl');
+    await shot(page, `endlos-b251-${viewport.width}`);
+    assert.deepEqual(errors, []);
+    await ctx.close();
+  }
+});
+
 test('B-250 Handy 667x375: Bonus-Karten mit Token-Schriften (15/14/13 px), "%" nie am Zeilenanfang, Plakette höchstens 180 px ohne Scrollen', async () => {
   const { ctx, page, errors } = await open({ width: 667, height: 375 }, { phone: true, run: savedRun(4) });
   await resumeRun(page);

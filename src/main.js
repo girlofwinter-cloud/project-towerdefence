@@ -8,6 +8,7 @@ import { chooseBonus, abilityCooldown } from './game.js'; // B-236: Bonus-Wahl i
 import { renderView, drawTower, paintedStatus, paintedImage, setPaintedExtent, flagBoxes } from './render.js';
 import { abilityView, overheatNote, startButtonView, waveHudView, wavePreviewText, waveProgress, loadAutoWave, saveAutoWave, goldGoalView, goldMissedText } from './hud.js';
 import { bonusCardsView } from './hud.js'; // B-236
+import { endlessWaveEndText } from './hud.js'; // B-251
 import { drawIcon } from './render-icons.js';
 import { buildTapStep, aimStep, fieldPoint, canvasSize, moveFocusTile, rotatePauseStep, fullscreenGate, bonusKeyStep } from './input.js';
 import { createSoundTracker, collectSounds, loadSoundOn, saveSoundOn, loadVolumes, saveVolumes } from './sound-events.js';
@@ -1217,22 +1218,28 @@ function trackEndlessRun() {
   if (state.mode !== 'endless') return;
   if (state.wave > run.wave) markWaveStarted(getStorage(), state.mapId);
   // Welle war aktiv oder hat erst in diesem Schritt begonnen und ist schon vorbei
+  // B-251: Meilenstein, Zinsen und Rekord in einer Meldung sammeln, damit keine die andere überschreibt
+  let interest = 0;
+  let milestone = '';
   if ((run.active || state.wave > run.wave) && !state.waveActive && state.status === 'playing') {
     saveRun(getStorage(), state);
-    if (state.lastInterest > 0) flash(`Zinsen +${state.lastInterest}`, 'info'); // B-238
+    interest = state.lastInterest; // B-238
     // B-237: Meilenstein geschafft -> Abzeichen sofort eintragen und speichern (Testseite: kein Speicher), einmal melden
     const tier = recordEndlessBadge(progress, state.mapId, state.wave);
     if (tier > 0) {
       saveProgress(getStorage(), progress);
-      flash(endlessMilestoneText(tier), 'info');
+      milestone = endlessMilestoneText(tier);
     }
   }
   run.wave = state.wave;
   run.active = state.waveActive;
+  let record = false;
   if (!run.recordNoted && run.record > 0 && state.wave > run.record && state.status === 'playing') {
     run.recordNoted = true;
-    flash('Neuer Rekord!', 'info');
+    record = true;
   }
+  const note = endlessWaveEndText({ milestone, interest, record });
+  if (note) flash(note.text, 'info', note.ttl);
 }
 
 // ---------- Game Loop ----------
