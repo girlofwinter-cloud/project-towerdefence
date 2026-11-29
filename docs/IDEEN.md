@@ -695,3 +695,35 @@ Freigegeben am 28.11.2026: als B-249 bis B-252 in `docs/BACKLOG.md` (umnummerier
 - Akzeptanzkriterien:
   - Unit-Tests: Überstufe nur im Endlos-Modus, Kosten und Schaden wie in config, Speichern/Fortsetzen (src/endless-save.js) behält die Stufe.
   - Balancing: in den Endlos-Läufen bleibt das Gold bis Welle 60 unter einem festen Deckel (z. B. 20.000), die Wand (Welle 99 unerreichbar) bleibt.
+
+### B-257: Pfeilturm wird "Jäger": Giftpfeile, Höchststufe Fangnetz (alle Modi)
+- Status: vorschlag
+- Aufwand: L
+- Idee: Spieler-Feedback 29.11.: Pfeil ist nutzlos, andere Türme sind trotz Preis besser. Jeder Turm soll eine klare Rolle haben (Kanone Massen, Frost Bremsen, Scharfschütze Bosse/Panzer, Pfeil Jäger, Blitz Schutzbrecher). Grundturm: Giftpfeile, feste Giftwerte je Stufe (kein Prozent-Schaden, sonst Bosskiller), stapelt bis 3 Dosen, wirkt außerhalb der Reichweite weiter, sperrt solange Heilung (Schamane) und Selbstheilung (Elite regen). Ersetzt "Aufwärmen". Höchststufe "Fangnetz" (ersetzt Adlerhorst-Mehrfachschuss): jeder 4. Schuss holt Flieger 3 s zu Boden (dann treffen Kanone und Frost), hält Glutlinge 1 s fest (gegen Frost immun), Bosse nur kurz gebremst. Alle Zahlen in config.js. Optik: Prototyp in Claude Design (B-259 Design-Auftrag).
+- Akzeptanzkriterien:
+  - Unit-Tests (tests/game.test.js): Gift-Schaden über Zeit, Stapel bis 3, Heilsperre für Schamane und regen-Elite, Netz: Flieger am Boden treffbar von hitsAir=false-Türmen, Dauer, Boss-Ausnahme.
+  - Balancing: perfektes Spiel Welle 20 ohne Lebensverlust auf allen Karten (Normal und Albtraum), schwache Strategien scheitern weiter, Albtraum-Regenerations-Eliten bleiben spürbar. Messung vorher/nachher als Tabelle für den Menschen.
+
+### B-258: Blitzturm wird "Schutzbrecher", Gewitter verbessert (alle Modi)
+- Status: vorschlag
+- Aufwand: M
+- Idee: Spieler-Feedback 29.11.: Blitz ist gut, aber man weiß nicht wogegen. Grundturm: Jeder Kettensprung löscht Magier-Schild (ward), knackt eine Käferschale (shell) und durchschlägt Elite-Schild. Höchststufe Gewitter: Einschlag bevorzugt geschützte Gegner und Zauberer (Magier, Nekromantin) statt dichtestem Pulk und bricht Schutz im ganzen Umkreis. Kein Kurzschluss (vom Menschen als zu stark verworfen).
+- Akzeptanzkriterien:
+  - Unit-Tests: Kette entfernt ward/Schalenschicht/Elite-Schild, Gewitter-Zielwahl bevorzugt Geschützte, Schutzbruch im Umkreis.
+  - Balancing wie B-257 (Normal, Albtraum, Endlos), Tabelle vorher/nachher.
+
+### B-259: Falkenauge: roter Laser statt weißer Schuss-Spur
+- Status: vorschlag
+- Aufwand: S
+- Idee: Spieler-Feedback 29.11.: Der Laser des Scharfschützen mit Auge (Höchststufe Falkenauge) soll rot sein, nicht weiß. Heute: Schuss-Spur hellgelb (config.js sniper.beam), Zielstrahl dünn #ff4f6e. Neu nur auf der Höchststufe: Schuss-Spur und Zielstrahl kräftig rot, Zielstrahl dicker mit hellem Kern; Stufe 1-2 bleiben gelb. Farben als Token im Design-System; Optik im Prototyp "Turm-Rollen" (Claude Design).
+- Akzeptanzkriterien:
+  - Render-Test: Höchststufe zeichnet rote Spur, Stufe 1-2 gelbe.
+  - e2e grün.
+
+### B-260: Endlos: Nebelhexe (Gegner im Nebel nur aus der Nähe treffbar)
+- Status: vorschlag
+- Aufwand: M
+- Idee: Neuer Gegner nur im Endlos-Modus (zuerst in einer Themen-Welle ab etwa Welle 30). Nebel-Aura 1,5 Kacheln: Gegner darin können nur von Türmen getroffen werden, die höchstens 2,5 Kacheln entfernt sind, egal welche Reichweite der Turm hat. Bremst das volle Scharfschützen-Brett (Reichweite 6), belohnt Türme dicht am Weg und Frost an der Stelle. Ersetzt die Idee "Schattenläufer" (gleiche Wirkung, aber ein klares Ziel). Neuer Gegnertyp: Entscheidung des Menschen, Optik per /design.
+- Akzeptanzkriterien:
+  - Unit-Tests: Ziele im Nebel nur für nahe Türme wählbar, Aura endet mit dem Tod der Hexe.
+  - Balancing: Scharfschützen-Brett (endlessBoardWave) verliert mit Nebelhexen-Wellen früher; Wand Welle 99 bleibt.
