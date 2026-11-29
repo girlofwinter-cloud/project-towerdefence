@@ -1297,8 +1297,9 @@ export const MASTER_FX = {
     rime: 'rgba(143,216,242,0.8)', rimeLine: '#e8fbff', rimeShare: 0.6, rimeRy: 4, rimeTicks: 3, rimeTick: 4,
   },
   mark: {
-    color: '#ff4f6e', aim: 0.6, aimDash: [4, 4], aimW: 1.6, traceLife: 0.2, ring: 18, tick: 9, spin: 3, popFrom: 1.6, pop: 0.2, fadeOut: 0.2, tag: true,
-    inkW: 6, lineW: 3, arrow: [18, 11], arrowGap: 6, trace: '#ffffff', traceW: 2.5, traceGlow: 'rgba(255,243,210,0.4)', traceGlowW: 7,
+    color: '#ff4f6e', aim: 0.6, aimDash: [4, 4], aimW: 3, aimColor: '#ff2a3a', aimCore: '#ffd6dc', aimCoreW: 1.2, traceLife: 0.2, ring: 18, tick: 9, spin: 3, popFrom: 1.6, pop: 0.2, fadeOut: 0.2, tag: true,
+    inkW: 6, lineW: 3, arrow: [18, 11], arrowGap: 6, trace: '#ffd6dc', traceW: 2, traceRed: '#ff2a3a', traceRedW: 4.5, traceGlow: 'rgba(255,42,58,0.4)', traceGlowW: 10,
+    shotBeam: '#ff2a3a', shotBullet: '#ffd6dc', // B-259: roter Laser statt weißer/gelber Spur (nur Stufe 3)
     tagSize: [46, 20], tagR: 9, tagText: '#ff9e8f', tagFont: '14px "Lilita One", "Trebuchet MS", sans-serif', tagLife: 1, tagTypes: ['tank', 'boss'],
   },
   bolt3: { width: 1.5, branch: 0.4 }, // Kettenblitz der Sturmspule: Breite x 1,5, je Segment ein Ast (Anteil der Segmentlänge)

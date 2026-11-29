@@ -427,3 +427,11 @@ Ersetzt die Skizzen-Optik (Filter) durch das ausgearbeitete Design. Nur Optik, M
 - Idee: Simulation bis zum Verlieren (mit fester Bonus-Wahl), stärkste Strategie (Kanonen-Mix) mitmessen. Zielwerte: einfache Strategien verlieren um Welle 25 bis 35, Kanonen-Mix etwa 50 bis 60, Welle 99 bei gutem Spiel fast unmöglich wegen der Boss-Masse, nicht wegen Gold-Mangel. Laufzeit im Rahmen halten.
 - Akzeptanzkriterien:
   - Test in `tests/balance/`: erreichte Wellen je Strategie in den Zielbereichen; kein Lauf erreicht Welle 99.
+
+### B-259: Falkenauge: roter Laser statt weißer Schuss-Spur
+- Status: fertig (29.11.2026)
+- Aufwand: S
+- Idee: Spieler-Feedback 29.11.: Der Laser des Scharfschützen mit Auge (Höchststufe Falkenauge) soll rot sein, nicht weiß. Heute: Schuss-Spur hellgelb (config.js sniper.beam), Zielstrahl dünn #ff4f6e. Neu nur auf der Höchststufe: Schuss-Spur und Zielstrahl kräftig rot, Zielstrahl dicker mit hellem Kern; Stufe 1-2 bleiben gelb. Farben als Token im Design-System; Optik im Prototyp "Turm-Rollen" (Claude Design).
+- Akzeptanzkriterien:
+  - Render-Test: Höchststufe zeichnet rote Spur, Stufe 1-2 gelbe.
+  - e2e grün.
