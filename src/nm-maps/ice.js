@@ -1,6 +1,7 @@
 // B-196: Eiswelt im Albtraum (Stil C kalt), Bauvorlage docs/design/elemente/Karte-Eiswelt-Albtraum.md. Nur Optik.
 // Formen in Fläche-px der Bauvorlage, hier mit SC auf Entwurfs-px gebracht. Weg, Hindernisse und Bauplätze aus MAPS.ice.
 import { MAPS, TILE, PAINTED_STYLE } from '../config.js';
+import { flowLines, offsetLine } from './flow.js';
 
 const SC = 1.1875;                  // Fläche-px -> Entwurfs-px
 const U = PAINTED_STYLE.unit;       // Kachel in Entwurfs-px
@@ -137,22 +138,32 @@ function svgUnder(sc, c = {}) {
     }
   }
   out.push(`<g id="nm-prints">${prints.join('')}</g>`);
-  // Gefrorener See mit Bach (linker Rand)
-  out.push(`<g id="nm-frozen-lake"><path d="${BROOK}" fill="none" stroke="#eef4ff" stroke-width="${r1(32 * SC + 20)}" stroke-linecap="round"/>`
-    + `<path d="${BROOK}" fill="none" stroke="${OL}" stroke-width="${r1(32 * SC + 8)}" stroke-linecap="round"/>`
-    + `<path d="${BROOK}" fill="none" stroke="#9cc8ea" stroke-width="${r1(32 * SC)}" stroke-linecap="round"/>`
-    + `<path d="${LAKE}" fill="#eef4ff" stroke="#eef4ff" stroke-width="16" stroke-linejoin="round"/>`
-    + `<path d="${LAKE}" fill="url(#nm-froz)" stroke="${OL}" stroke-width="4" stroke-linejoin="round"/>`
-    + '<path d="M-250 170 L-200 210 L-150 196 M-200 210 L-190 260 M-110 150 L-90 200 L-60 214" stroke="#ffffff" stroke-width="2" fill="none" stroke-linecap="round"/>'
-    + '<path d="M-240 260 l30 -30 M-222 270 l30 -30 M-204 280 l30 -30" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity=".55"/></g>');
-  // Offenes Wasser mit Schollen (rechts unten): Schneeufer, Kontur, Eisrand, Wasser
-  const wd = dOf(WATER.slice(0, 4)) + ' ' + `C${WATER.slice(4).map((p) => p.map(r1).join(' ')).join(' ')}`;
-  // Eisrand nm-froz-b, Wasser nm-ice-water (Palette water); Schollen wippen in der Bewegungsschicht
+  // Eisrand nm-froz-b, Wasser nm-ice-water (Palette water)
   const [rim, wat] = c.water || ['#9cc8ea', '#1e3a6a'];
-  const layers = [[70, '#eef4ff'], [54, OL], [48, rim], [30, wat]];
-  out.push(`<g id="nm-open-water">${layers.map(([w, col]) => `<path d="${wd}" fill="none" stroke="${col}" stroke-width="${r1(w * SC)}" stroke-linecap="round"/>`).join('')}</g>`);
+  out.push(iceWater({ id: 'nm', bank: '#eef4ff', brook: '#9cc8ea', lake: 'url(#nm-froz)', rim, water: wat }));
   return out.join('');
 }
+
+// Gefrorener See mit Bach (linker Rand) und offenes Wasser (rechts unten), Entwurfs-px. Albtraum und Normal-Look (B-262)
+// k: id = Präfix der Gruppen, bank = Schneeufer, brook = Bach, lake = Seefläche, rim = Eisrand, water = offenes Wasser
+function iceWater(k) {
+  const out = [];
+  out.push(`<g id="${k.id}-frozen-lake"><path d="${BROOK}" fill="none" stroke="${k.bank}" stroke-width="${r1(32 * SC + 20)}" stroke-linecap="round"/>`
+    + `<path d="${BROOK}" fill="none" stroke="${OL}" stroke-width="${r1(32 * SC + 8)}" stroke-linecap="round"/>`
+    + `<path d="${BROOK}" fill="none" stroke="${k.brook}" stroke-width="${r1(32 * SC)}" stroke-linecap="round"/>`
+    + `<path d="${LAKE}" fill="${k.bank}" stroke="${k.bank}" stroke-width="16" stroke-linejoin="round"/>`
+    + `<path d="${LAKE}" fill="${k.lake}" stroke="${OL}" stroke-width="4" stroke-linejoin="round"/>`
+    + '<path d="M-250 170 L-200 210 L-150 196 M-200 210 L-190 260 M-110 150 L-90 200 L-60 214" stroke="#ffffff" stroke-width="2" fill="none" stroke-linecap="round"/>'
+    + '<path d="M-240 260 l30 -30 M-222 270 l30 -30 M-204 280 l30 -30" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity=".55"/></g>');
+  // Offenes Wasser mit Schollen: Schneeufer, Kontur, Eisrand, Wasser; Schollen wippen in der Bewegungsschicht
+  const wd = dOf(WATER.slice(0, 4)) + ' ' + `C${WATER.slice(4).map((p) => p.map(r1).join(' ')).join(' ')}`;
+  const layers = [[70, k.bank], [54, OL], [48, k.rim], [30, k.water]];
+  out.push(`<g id="${k.id}-open-water">${layers.map(([w, col]) => `<path d="${wd}" fill="none" stroke="${col}" stroke-width="${r1(w * SC)}" stroke-linecap="round"/>`).join('')}</g>`);
+  return out.join('');
+}
+// B-262: Normal-Look: gleiche Formen und Lagen, Farben der normalen Eiswelt (Ufer snow, Eis ice-a/-b/-c, Wasser water-b)
+const DAY_FROZ = '<defs><linearGradient id="day-froz" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e8fbff"/><stop offset=".5" stop-color="#8fd8f2"/><stop offset="1" stop-color="#3b8fcb"/></linearGradient></defs>';
+export const daySvgUnder = () => DAY_FROZ + iceWater({ id: 'day', bank: '#ffffff', brook: '#8fd8f2', lake: 'url(#day-froz)', rim: '#8fd8f2', water: '#2e86a8' });
 
 // Runen am Weg (14 Lagen an der Wegkante, auf der Wegkachel) und Landmarken im Rand
 export const pathRunes = () => {
@@ -177,9 +188,11 @@ const DEFS = '<linearGradient id="nm-fir" x1="0" y1="0" x2="1" y2="0"><stop offs
 const toGame = ([x, y]) => [r1(x * K), r1(y * K)];
 const FLOES = waterSamples(10).filter((_, i) => i % 2 === 1).slice(0, 4).map(toGame);
 // Glitzern: über Relikten und Obelisk, auf dem gefrorenen See (sichtbarer Teil im Rand)
-const SPARKLE = [...LANDMARKS.map((m) => toGame([(m.box[0] + m.box[2]) / 2, m.box[1] + (m.box[3] - m.box[1]) * 0.3])),
-  ...[[-60, 180], [-40, 260], [-90, 300], [-30, 140]].map(toGame)];
+const LAKE_SPARKLE = [[-60, 180], [-40, 260], [-90, 300], [-30, 140]].map(toGame);
+const SPARKLE = [...LANDMARKS.map((m) => toGame([(m.box[0] + m.box[2]) / 2, m.box[1] + (m.box[3] - m.box[1]) * 0.3])), ...LAKE_SPARKLE];
 const lakeBox = (d, pad) => { const n = d.match(/-?\d+(\.\d+)?/g).map(Number), xs = n.filter((_, i) => !(i % 2)), ys = n.filter((_, i) => i % 2); return [Math.min(...xs) - pad, Math.min(...ys) - pad, Math.max(...xs) + pad, Math.max(...ys) + pad]; };
+// Gefrorener See, Bach und offenes Wasser ohne Rand-Deko (Seitenzonen)
+const RESERVE = [lakeBox(LAKE, 30), lakeBox(BROOK, 30), lakeBox(dOf(WATER), 45)];
 
 export default {
   painted: {
@@ -206,8 +219,10 @@ export default {
   defs: DEFS,
   svgUnder,
   svgOver,
-  // Gefrorener See, Bach und offenes Wasser ohne Rand-Deko (Seitenzonen)
-  reserve: [lakeBox(LAKE, 30), lakeBox(BROOK, 30), lakeBox(dOf(WATER), 45)],
+  reserve: RESERVE,
+  // B-262: See, Bach und offenes Wasser auch im Normal-Look (gleiche Lage, Normal-Palette, Rand dort frei)
+  daySvgUnder,
+  dayReserve: RESERVE,
   // Bewegung (Spiel-px, Feld ab 0,0), Reihenfolge = Wichtigkeit; Summe Desktop 59, Handy 28
   motion: [
     { kind: 'fall', count: [10, 6], color: '#ffffff', alpha: 0.95, r: [2.4, 4], period: 5 },
@@ -220,5 +235,14 @@ export default {
     { kind: 'ripple', count: [1, 1], color: '#7fe0ff', at: [-25, 260, 16, 6] },
     { kind: 'ripple', count: [1, 0], color: '#7fe0ff', at: [825, 420, 16, 6] },
     { kind: 'blink', count: [2, 0], color: '#9fe8ff' },
+  ],
+  // B-261/B-262: Normal-Look, freundlich: offenes Wasser strömt (rechter Rand -> unten), Schollen wippen, Glitzer auf
+  // dem gefrorenen See und im Schnee, leichter Schneefall. Farben: water-glint, ice-a. Summe Desktop 21, Handy 12
+  day: [
+    ...flowLines('water', [-6, 0, 6].map((d) => offsetLine(waterSamples(12).map(toGame), d)), '#e8fbff'), // water-glint
+    { kind: 'bob', count: [4, 2], color: '#e8fbff', shape: 'floe', scale: r1(SC * K * 100) / 100, at: FLOES }, // ice-a
+    { kind: 'twinkle', count: [4, 2], color: '#ffffff', at: LAKE_SPARKLE },
+    { kind: 'twinkle', count: [4, 2], color: '#ffffff', alpha: [0.1, 0.9] },
+    { kind: 'fall', count: [6, 4], color: '#ffffff', alpha: 0.85, r: [1.2, 2.4], period: 9 },
   ],
 };

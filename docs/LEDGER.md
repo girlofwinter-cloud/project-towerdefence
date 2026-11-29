@@ -323,3 +323,8 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 - Tests: npm test 928 grün, e2e 152 grün; Reviewer APPROVE ohne Muss-Punkte
 - Ablauf: kleiner geschnitten, je zwei developer parallel (Logik/CSS, Code/e2e), e2e + Review einmal am Ende
 - Offen: Blätterleisten ab 7 Karten zurückgestellt; 1024–1100x700 eng (Bauvorlage ohne Maße); Endlos-Test wählt M0 per Reiter (Mensch bestätigen)
+
+### 2026-11-29 B-261 + B-262 Tages-Effekte und Eis-See
+- Ergebnis: Normal-Look aller Karten mit freundlichen Bewegungseffekten (Tagesliste `day` je nm-maps-Datei, gleiche Bewegungsschicht), Flüsse fließen (Wasser zügig, Lava träge), Eiswelt-See wie im Albtraum (iceWater wiederverwendet)
+- Unit 967, e2e 160 grün; Albtraum zeichengleich. Zangenangriff/Zwei Fronten ohne Lava/Portale (gibt es im Normalbild nicht)
+- Branch agent/tageseffekte, PR offen, nicht selbst gemergt: Testserver, Mensch entscheidet Live

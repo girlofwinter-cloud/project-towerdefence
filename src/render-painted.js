@@ -161,6 +161,7 @@ export function flagTilesOf(scene) {
 export function buildPaintedScene(state, look = 'normal') {
   const mapId = state.mapId;
   const nm = look === 'nightmare' ? nightmareOf(mapId) : null;
+  const day = nm ? null : nightmareOf(mapId); // B-261/B-262: Teile des Normal-Looks aus src/nm-maps/<id>.js (day*)
   const map = MAPS[mapId] || {};
   const rnd = rng(mapId);
   // B-211: Friedhof-Wege laufen im Spiel bis zum Ausgang weiter; gezeichnet wird nur der kurze Weg bis zur Mündung
@@ -240,7 +241,7 @@ export function buildPaintedScene(state, look = 'normal') {
   });
 
   // Burg am Ausgang, Fahne am Eingang, Klippen oben und unten im Rand
-  const keep = [...(nm?.reserve || [])]; // freie Bahnen im Rand: dort keine Randbäume (B-199: reserve = Rand-Lava der Karte)
+  const keep = [...(nm?.reserve || day?.dayReserve || [])]; // freie Bahnen im Rand: dort keine Randbäume (B-199: reserve = Rand-Lava der Karte)
   // B-211: nur Eingänge bekommen Fahne und Burg (Friedhof-Wege starten mitten im Feld)
   for (const path of paths.slice(0, state.entranceCount ?? paths.length)) {
     const pts = path.points;
@@ -355,7 +356,7 @@ export function buildPaintedScene(state, look = 'normal') {
     }
     // Marken aus der Szene (z. B. Runen am Weg), Spiel-px
     Object.assign(scene.marks, nm.marks?.(scene) || {});
-  }
+  } else Object.assign(scene.marks, day.dayMarks?.(scene) || {}); // B-261: Marken der Tagesliste (z. B. Grabsteine)
   return scene;
 }
 
@@ -523,6 +524,7 @@ export function buildPaintedSvg(state, opts = {}) {
   // Boden (Z.50–52)
   out.push(`<rect id="ground" ${all} fill="url(#p-gr)"/>`, `<rect ${all} filter="url(#p-mot)" opacity="${c.mottleOpacity}"/>`, `<rect ${all} filter="url(#p-lit)" opacity="${c.litOpacity}"/>`);
   if (nm?.svgUnder) out.push(nm.svgUnder(sc, c));
+  else if (!nm) out.push(nightmareOf(sc.mapId).daySvgUnder?.(sc, c) || ''); // B-262: z. B. See der Eiswelt
   // Klippen-Plateaus im Rand (Z.54–64)
   for (const cl of sc.cliffs) out.push(`<g class="cliff" filter="url(#p-wob)"><g transform="translate(${f(cl.dx)} ${f(cl.dy)})">${cl.shape.svg(c)}</g></g>`);
   // Fluss (Z.66–70)
@@ -679,7 +681,7 @@ function hash01(mapId, i, j) {
 function sideTrees(sc, box, far, reach, nm = null) {
   const pal = paletteFor(sc.mapId, sc.look);
   const zone = nm?.frame ? [...(nm.frame.big || []), ...(nm.frame.mid || [])] : []; // B-194: Reihe 3 und 4 im Albtraum
-  const keep = [...sc.flags.map((l) => l.box), ...sc.castles.map((l) => l.box), ...(nm?.reserve || [])];
+  const keep = [...sc.flags.map((l) => l.box), ...sc.castles.map((l) => l.box), ...(nm ? nm.reserve || [] : nightmareOf(sc.mapId).dayReserve || [])];
   const corridor = (pts, half) => { for (const [x, y] of riverSamplesOf(pts)) if (outsideCanvas([x, y])) keep.push([x - half, y - half, x + half, y + half]); };
   for (const pts of sc.paths) corridor(reach(pts), P.keepOut);
   if (sc.river) corridor(reach(sc.river), 50);

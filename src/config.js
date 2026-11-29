@@ -2288,6 +2288,13 @@ export const NM_MOTION = {
   maxDesktop: 60,
   maxCompact: 28,
 };
+// B-261: Strömung im Normal-Look (Art glint, mehrere parallele Linien): Wasser zügig, Lava träge.
+// speed px/s, dash [Strich, Lücke] px, width px, alpha; shift = Versatz je Linie (Anteil eines Strich-Takts)
+export const NM_FLOW = {
+  water: { speed: 46, dash: [12, 30], width: 1.8, alpha: 0.75 },
+  lava: { speed: 12, dash: [16, 38], width: 2.4, alpha: 0.8 },
+  shift: [0, 0.41, 0.73],
+};
 // B-194: warme Lichtinsel unter jedem Turm im Albtraum (nm-warm-light #ffe2a0, radial α 0,42 -> 0), Halbachsen in Kacheln
 export const NM_WARM_LIGHT = { color: 'rgba(255,226,160,0.42)', rx: 0.9, ry: 0.6, dy: 0.2 };
 // Zusätze: Randlicht-Verlauf [Anteil, Deckkraft], Fußaura-Deckkraft, Dornen (bone), Elite-Innenring (Abstand

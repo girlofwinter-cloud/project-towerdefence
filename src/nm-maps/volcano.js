@@ -1,6 +1,8 @@
 // B-199: Vulkan im Albtraum (Stil B Lava), Bauvorlage docs/design/elemente/Karte-Vulkan-Albtraum.md.
 // Nur Optik: Weg, Lava der Karte, Hindernisse und Bauplätze bleiben wie MAPS.volcano.
 import { MAPS, TILE, COLS, ROWS } from '../config.js';
+import { flowLines, offsetLine, smoothLine } from './flow.js';
+import { lavaGeometry } from '../render-lava.js';
 import { pathTiles } from '../path.js';
 
 const OL = '#2b1a10'; // ink
@@ -155,6 +157,11 @@ const CRACK_GROUPS = [0, 3].map((k) => crackEdges().filter((_, i) => i % 6 === k
 
 // Lavafluss der Karte in Spiel-px (Kachelmitten) für den Glanz
 const riverLine = (dx) => (MAPS.volcano.lavaRiver || []).map(([c, r]) => [(c + 0.5) * TILE + dx, (r + 0.5) * TILE]);
+// B-261: Strömung entlang der gemalten Lava (gleiche Geometrie und Glättung), quer um d versetzt;
+// Lücke (null) an der Brücke, damit nichts über die Brücke läuft
+const LAVA_LINE = smoothLine(lavaGeometry('volcano', new Set())?.river || []);
+const onBridge = ([x, y]) => (MAPS.volcano.bridges || []).some(([c, r]) => x > c * TILE - 10 && x < (c + 1) * TILE + 10 && y > r * TILE - 10 && y < (r + 1) * TILE + 10);
+const dayRiver = (d) => offsetLine(LAVA_LINE, d).map((q) => (q && onBridge(q) ? null : q)).filter((q, i, a) => q || a[i - 1]);
 
 export default {
   painted: {
@@ -186,5 +193,13 @@ export default {
     { kind: 'smoke', count: [4, 2], color: '#8a7c78', alpha: 0.55, at: SMOKE },
     { kind: 'smoke', count: [1, 1], color: '#8a7c78', alpha: 0.55, on: 'smoke' }, // Schlote, falls im Bild
     { kind: 'pulse', count: [2, 2], color: '#ff5a1a', r: 10, at: CRACK_GROUPS }, // nm-lava-glow
+  ],
+  // B-261: Normal-Look: Lavafluss strömt träge (oben -> unten, Lücke an der Brücke), Tümpel pulsieren, heller Rauch
+  // über den Tümpeln, wenige Funken. Farben: lava-hot, lava. Summe Desktop 16, Handy 10
+  day: [
+    ...flowLines('lava', [-7, 0, 7].map(dayRiver), '#ffe58a'), // lava-hot
+    { kind: 'pulse', count: [3, 3], color: '#ffe58a', base: 0.55, r: 14, at: POOLS },
+    { kind: 'smoke', count: [3, 1], color: '#e8dccc', alpha: 0.3, at: POOLS.map((g) => g[0]) },
+    { kind: 'rise', count: [6, 3], color: '#ffe58a', halo: '#ff7a1f', haloAlpha: 0.25 },
   ],
 };

@@ -198,3 +198,21 @@ Reihenfolge (Mensch 29.11.): zuerst was alle Modi betrifft: B-259 (fertig, PR #1
 - Akzeptanzkriterien:
   - Unit-Tests: Ziele im Nebel nur für nahe Türme wählbar, Aura endet mit dem Tod der Hexe.
   - Balancing: Scharfschützen-Brett (endlessBoardWave) verliert mit Nebelhexen-Wellen früher; Wand Welle 99 bleibt.
+
+## Tages-Effekte (freigegeben 2026-11-29, eigener PR, nicht selbst mergen: Mensch testet auf dem Testserver)
+
+### B-261: Kleine Bewegungseffekte auf allen normalen Karten (freundlich, glänzend)
+- Status: in Prüfung (Testserver, PR offen)
+- Aufwand: M
+- Idee: Mensch 29.11.: wie im Albtraum kleine Effekte, damit es netter aussieht; im Normal-Look freundlich und glänzend. Jeder Fluss fließt sichtbar (Wasser zügig, Lava träge; glint mit mehreren Linien). Bausteine wiederverwenden: Bewegungsschicht aus render-nightmare.js (NM_MOTION-Arten), Positionen aus den nm-maps-Dateien. Je Kartendatei neben `motion` eine Liste `day` (helle, warme Farben, viel Glitzer/Glanz, weniger Teilchen, Nebel nur ganz leicht, nichts Gruseliges: keine Augen, kein Blut, keine Irrlichter). Kein warmes Turmlicht im Normal-Look. Vorschlag: Wiese Wasserglanz, Seeringe, Glitzer, Pollen; Eiswelt leichter Schnee, Eisglitzer, Schollen, Wasserglanz; Zangenangriff Rauch, Lava-Puls, wenige Funken; Zwei Fronten Portale pulsieren sanft, Ringe, Glitzer; Vulkan Lavaglanz, Becken, Rauch, Funken; Nachtfriedhof Laternen warm, Mondglanz, Glühwürmchen.
+- Akzeptanzkriterien:
+  - Tests (tests/render.test.js): jede normale Karte liefert Tages-Teilchen, Handy höchstens maxCompact, reduzierte Bewegung steht still, Albtraum-Listen unverändert.
+  - e2e grün, Screenshots Desktop und Handy im PR.
+
+### B-262: Eiswelt: gefrorener See im Rand (nur Normal-Look, nur Optik)
+- Status: in Prüfung (Testserver, PR offen, mit B-261)
+- Aufwand: S
+- Idee: Mensch 29.11.: der Eiswelt fehlt ein See, Normal soll sich an Albtraum halten: gefrorener See mit Bach (links) und offenes Wasser (rechts) aus src/nm-maps/ice.js wiederverwenden, gleiche Formen und Lagen, Normal-Palette, reserve-Zonen auch im Normal-Look, alle Bauplätze bleiben, keine Wasserkacheln. Nur im Normal-Look, Albtraum-Eiswelt unverändert. Glanz/Glitzer über die Tagesliste aus B-261 (ripple/twinkle).
+- Akzeptanzkriterien:
+  - Test (tests/render.test.js oder decor): See liegt komplett außerhalb des Spielfelds, Bauplätze der Eiswelt unverändert, Albtraum zeichnet ihn nicht.
+  - e2e grün, Screenshot Desktop und Handy im PR.
