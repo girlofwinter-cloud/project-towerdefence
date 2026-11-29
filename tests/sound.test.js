@@ -410,7 +410,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 
 test('B-114: jedes B-113-Ereignis hat 2–4 Aufnahmen, Dateien vorhanden, zusammen höchstens 400 KB, Lizenz je Datei', () => {
-  const keys = [...Object.keys(TOWER_TYPES).map((t) => `shot:${t}`), 'shot:sniper:master', 'death', 'boss', 'lifeLost', 'meteorFlight', 'meteorImpact'];
+  const keys = [...Object.keys(TOWER_TYPES).map((t) => `shot:${t}`), 'shot:sniper:master', 'death', 'boss', 'lifeLost', 'meteorFlight', 'meteorImpact', 'storm'];
   assert.deepEqual(Object.keys(SOUND.samples.sounds).sort(), keys.sort());
   const lic = fs.readFileSync(`${ROOT}assets/sounds/LIZENZ.md`, 'utf8');
   assert.match(lic, /CC0/);
@@ -1595,4 +1595,49 @@ test('Scharfschütze: Geschosse tragen master (Ton-Schlüssel) erst auf Stufe 3'
   };
   assert.ok(shotsOf(1).length > 0 && shotsOf(1).every((p) => !p.master));
   assert.ok(shotsOf(3).length > 0 && shotsOf(3).every((p) => !!p.master));
+});
+
+// ---------- Blitzturm: Zap beim Schuss, Donner beim Gewitter der Sturmspule ----------
+test('Gewitter: jeder storm-Effekt löst genau einen Donner aus, nicht bei Pause, nicht nachgeholt', () => {
+  const state = gameWithTower('arrow');
+  const tr = createSoundTracker();
+  detectSoundEvents(tr, state);
+  state.effects.push({ kind: 'storm', x: 0, y: 0, r: 1, ttl: 1, max: 1 });
+  assert.deepEqual(kinds(detectSoundEvents(tr, state)), ['storm']);
+  assert.deepEqual(detectSoundEvents(tr, state), [], 'nur einmal je Einschlag');
+  togglePause(state);
+  state.effects.push({ kind: 'storm', x: 0, y: 0, r: 1, ttl: 1, max: 1 });
+  assert.deepEqual(detectSoundEvents(tr, state), []);
+  togglePause(state);
+  assert.deepEqual(detectSoundEvents(tr, state), [], 'nicht nachgeholt');
+  // Neues Spiel mit Einschlag schon im Zustand: still
+  const b = gameWithTower('arrow');
+  b.effects = [{ kind: 'storm', x: 0, y: 0, r: 1, ttl: 1, max: 1 }];
+  assert.deepEqual(detectSoundEvents(tr, b), []);
+});
+
+test('Gewitter: Blitzturm auf Stufe 3 donnert im echten Spiel, Stufe 1 nie', () => {
+  const state = gameWithTower('lightning');
+  const tower = state.towers[0];
+  while (upgradeTower(state, tower.id).ok);
+  assert.equal(tower.level, 3);
+  startWave(state);
+  const tr = createSoundTracker();
+  detectSoundEvents(tr, state);
+  assert.ok(runUntil(tr, state, (e) => e.kind === 'storm', 60), 'Donner kam nicht');
+  const low = gameWithTower('lightning');
+  startWave(low);
+  const tr2 = createSoundTracker();
+  detectSoundEvents(tr2, low);
+  assert.equal(runUntil(tr2, low, (e) => e.kind === 'storm', 30), null);
+});
+
+test('Gewitter: Donner ist eine eigene Aufnahme, lauter als Schüsse; Blitz-Zap nicht dieselbe Datei wie andere Töne', () => {
+  const s = SOUND.samples.sounds;
+  assert.equal(soundKey({ kind: 'storm' }), 'storm');
+  const shotMax = Math.max(...Object.keys(TOWER_TYPES).map((t) => s[`shot:${t}`].gain));
+  assert.ok(s.storm.gain > shotMax);
+  assert.ok(s.storm.gain < s.meteorImpact.gain, 'Gewitter kommt oft: leiser als der Meteor');
+  const zap = s['shot:lightning'].files;
+  for (const [k, def] of Object.entries(s)) if (k !== 'shot:lightning') for (const f of def.files) assert.ok(!zap.includes(f), `${k}: ${f}`);
 });

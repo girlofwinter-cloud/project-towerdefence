@@ -26,9 +26,11 @@ Bearbeitung: von Ogg Vorbis bzw. WAV nach AAC (.m4a, mono, 48 kbit/s) umgewandel
 | sniper-master-1.m4a | Sci-Fi Sounds (kenney_sci-fi-sounds) | laserLarge_000.ogg | CC0 | auf 0,6 s gekürzt, Ausblenden 0,15 s, normalisiert |
 | sniper-master-2.m4a | Sci-Fi Sounds (kenney_sci-fi-sounds) | laserLarge_001.ogg | CC0 | auf 0,6 s gekürzt, Ausblenden 0,15 s, normalisiert |
 | sniper-master-3.m4a | Sci-Fi Sounds (kenney_sci-fi-sounds) | laserLarge_002.ogg | CC0 | auf 0,6 s gekürzt, Ausblenden 0,15 s, normalisiert |
-| lightning-1.m4a | Sci-Fi Sounds (kenney_sci-fi-sounds) | forceField_000.ogg | CC0 | auf 0,3 s gekürzt, ausgeblendet |
-| lightning-2.m4a | Sci-Fi Sounds (kenney_sci-fi-sounds) | forceField_001.ogg | CC0 | auf 0,3 s gekürzt, ausgeblendet |
-| lightning-3.m4a | Sci-Fi Sounds (kenney_sci-fi-sounds) | forceField_002.ogg | CC0 | auf 0,3 s gekürzt, ausgeblendet |
+| lightning-1.m4a | Sci-Fi Sounds (kenney_sci-fi-sounds) | laserLarge_003.ogg | CC0 | auf 0,4 s gekürzt, Ausblenden 0,15 s, normalisiert |
+| lightning-2.m4a | Sci-Fi Sounds (kenney_sci-fi-sounds) | laserLarge_004.ogg | CC0 | auf 0,4 s gekürzt, Ausblenden 0,15 s, normalisiert |
+| lightning-3.m4a | Sci-Fi Sounds (kenney_sci-fi-sounds) | laserLarge_003.ogg | CC0 | um Faktor 1,12 höher, auf 0,36 s gekürzt, Ausblenden 0,13 s, normalisiert |
+| storm-1.m4a | sfx_100_v2.zip (CC0-Paket, Lizenz vom Menschen am 29.11.2026 bestätigt) | sfx100v2_thunder_01.ogg | CC0 | Ausschnitt 0,70–2,0 s (Knall und Grollen), Ausblenden 0,5 s, normalisiert |
+| storm-2.m4a | sfx_100_v2.zip (CC0-Paket, Lizenz vom Menschen am 29.11.2026 bestätigt) | sfx100v2_thunder_01.ogg | CC0 | Ausschnitt 1,25–2,3 s, Ausblenden 0,45 s, normalisiert |
 | death-1.m4a | „Monster Sound Effects Pack“ von Ogrebane (OpenGameArt, veröffentlicht am 16.12.2010, monster_sfx_pack.zip, https://opengameart.org/content/monster-sound-effects-pack) | monster-2.wav | CC0 (Public Domain) | Stereo zu Mono, normalisiert |
 | death-2.m4a | „Monster Sound Effects Pack“ von Ogrebane (OpenGameArt, veröffentlicht am 16.12.2010, monster_sfx_pack.zip, https://opengameart.org/content/monster-sound-effects-pack) | monster-3.wav | CC0 (Public Domain) | Stereo zu Mono, normalisiert |
 | death-3.m4a | „Monster Sound Effects Pack“ von Ogrebane (OpenGameArt, veröffentlicht am 16.12.2010, monster_sfx_pack.zip, https://opengameart.org/content/monster-sound-effects-pack) | monster-4.wav | CC0 (Public Domain) | Stereo zu Mono, normalisiert |
