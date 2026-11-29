@@ -155,7 +155,7 @@ PR 2 (Branch agent/endlos-modus-2, vom Menschen für main freigegeben 29.11.2026
 ## Kartenwahl als aufgeschlagenes Kartenblatt (freigegeben 2026-11-29, eigener PR, nicht selbst mergen: Mensch testet auf dem Testserver)
 
 ### B-253: Startbildschirm: Kartenblatt (Variante B) ersetzt die Kartenreihe
-- Status: offen
+- Status: in Prüfung (Branch agent/kartenblatt, Testserver; Blätterleisten ab 7 Karten weiter offen)
 - Aufwand: L
 - Bauvorlage: `docs/design/elemente/Startbildschirm-Kartenblatt.md` (Maße, Tokens, Zustände, Tests, messbare Abnahme). Entwurf: https://claude.ai/artifact/UVZiBkQK3u7KWvzs9zRoc7 (Boards „Kartenblatt – fertig“ und „Kartenblatt – mehr Karten“).
 - Entscheidungen des Menschen (29.11.2026): zwei Schritte (Reiter wählt, „Spielen“ startet; Doppelklick auf offenen Reiter startet direkt); neue Kurzbeschreibungen der Karten (`MAP_INFO`) wie im Entwurf; „Erst Normal gewinnen“ statt „Normal-Sieg nötig“; Goldknopf bei gesperrter Karte führt zum nächsten Schritt („Zu <Vorgänger>“); ab 7 Karten Variante 1 (Reiterspalte mit Blätterleisten, Marke „neu“).

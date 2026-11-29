@@ -265,3 +265,9 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 - Tests: npm test 919 grün, e2e 152 grün
 - Entscheidungen: nur Stufe 3 rot (Spur 3 Schichten, Zielstrahl dicker mit Kern, Geschoss rot), Tokens laser/laser-core/laser-glow über tokens.json; Zähltest "Marke nur solange markiert" zählt jetzt auch aimColor (Regel 2). Review APPROVE ohne Tester.
 - Offen: Zielstrahl weiter gestrichelt (Designfrage); Claude-Design-System um Laser-Tokens nachziehen.
+
+## 2026-11-29 · B-253 Kartenblatt (a/b/c) · orchestrator
+- Ergebnis: Startbild als Buch + Reiter statt Kartenreihe, Desktop/Handy, alle Modi; Branch agent/kartenblatt, PR offen, Testserver (Mensch entscheidet Live)
+- Tests: npm test 928 grün, e2e 152 grün; Reviewer APPROVE ohne Muss-Punkte
+- Ablauf: kleiner geschnitten, je zwei developer parallel (Logik/CSS, Code/e2e), e2e + Review einmal am Ende
+- Offen: Blätterleisten ab 7 Karten zurückgestellt; 1024–1100x700 eng (Bauvorlage ohne Maße); Endlos-Test wählt M0 per Reiter (Mensch bestätigen)
