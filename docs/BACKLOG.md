@@ -167,7 +167,7 @@ PR 2 (Branch agent/endlos-modus-2, vom Menschen für main freigegeben 29.11.2026
 
 
 ## Turm-Rollen und Endlos-Tiefe (freigegeben 2026-11-29, Spieler-Feedback Wiese Endlos Welle 88; neue Mechaniken: nicht selbst mergen, Mensch testet auf dem Testserver)
-Reihenfolge (Mensch 29.11.): zuerst was alle Modi betrifft: B-259, dann B-257/B-258 (erst nach dem Design-Prototyp "Turm-Rollen" und Bauvorlage; Normal und Albtraum zuerst gut balancieren). Endlos-Einträge B-255, B-256, B-260 zurückgestellt: erst nach den Turm-Rollen anfassen.
+Reihenfolge (Mensch 29.11.): zuerst was alle Modi betrifft: B-259, dann B-257/B-258 (erst nach dem Design-Prototyp "Turm-Rollen" (https://claude.ai/artifact/4xqpggtFS2Cp3CoQ6DKZom) und Bauvorlage; Normal und Albtraum zuerst gut balancieren). Endlos-Einträge B-255, B-256, B-260 zurückgestellt: erst nach den Turm-Rollen anfassen.
 
 ### B-259: Falkenauge: roter Laser statt weißer Schuss-Spur
 - Status: offen
