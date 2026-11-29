@@ -255,3 +255,11 @@ test('B-236: bonusCardsView: Name, Kurztext, Stapelstand, Taste; unbekannte ids 
   assert.match(v[1].aria, /Taste 2/);
   assert.deepEqual(bonusCardsView(null), []);
 });
+
+// B-250: vor "%" steht ein geschütztes Leerzeichen, damit "%" auf dem Handy nicht allein umbricht
+test('B-250: Bonus-Texte ohne normales Leerzeichen vor %', () => {
+  for (const [id, b] of Object.entries(POOL)) {
+    assert.ok(!/ %/.test(b.text), `${id}: ${b.text}`);
+    if (b.text.includes('%')) assert.match(b.text, / %/, id);
+  }
+});

@@ -402,3 +402,16 @@ test('B-239: Bosszahl gedeckelt bei ENDLESS.boss.max', () => {
   assert.equal(endlessBossCount(2000), ENDLESS.boss.max);
   assert.ok(endlessBossCount(99) < ENDLESS.boss.max);
 });
+
+// ---------- B-251: Endlos-Wellenende in einer Meldung ----------
+import { endlessWaveEndText } from '../src/hud.js';
+
+test('B-251 endlessWaveEndText: Meilenstein und Zinsen zusammen, Rekord bleibt erhalten, sonst wie bisher', () => {
+  assert.deepEqual(endlessWaveEndText({ milestone: 'Meilenstein: Welle 25 – Bronze!', interest: 12 }), { text: 'Meilenstein: Welle 25 – Bronze! · Zinsen +12', ttl: 3 });
+  assert.deepEqual(endlessWaveEndText({ milestone: 'Meilenstein: Welle 25 – Bronze!', interest: 0 }), { text: 'Meilenstein: Welle 25 – Bronze!', ttl: 3 });
+  assert.deepEqual(endlessWaveEndText({ interest: 7 }), { text: 'Zinsen +7', ttl: 2 });
+  assert.deepEqual(endlessWaveEndText({ record: true }), { text: 'Neuer Rekord!', ttl: 2 });
+  assert.deepEqual(endlessWaveEndText({ milestone: 'M', interest: 5, record: true }), { text: 'M · Neuer Rekord! · Zinsen +5', ttl: 3 });
+  assert.equal(endlessWaveEndText({}), null);
+  assert.equal(endlessWaveEndText({ interest: 0, record: false, milestone: '' }), null);
+});
