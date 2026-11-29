@@ -383,6 +383,16 @@
   --nm-rune-core: #f0dcff;
   --nm-soulflame-core: #e6f6ff;
   --nm-rim-crypt: #c8d8ff;
+  --paper-a: #f6e7c3;
+  --paper-b: #efdcae;
+  --paper-fold: #c9a86c;
+  --paper-text: #5a3a22;
+  --paper-shade: rgba(43,26,16,.08);
+  --nm-paper-a: #3b2f4a;
+  --nm-paper-b: #33283f;
+  --nm-paper-fold: #1a1420;
+  --nm-paper-shade: rgba(255,243,210,.08);
+  --ok-green: var(--map-meadow-3);
   --font-display: 'Lilita One', 'Trebuchet MS', sans-serif;
   --font-body: 'Trebuchet MS', 'Segoe UI', system-ui, sans-serif;
   --space-hairline: 2px;
@@ -455,6 +465,10 @@
   --ring-radius: 68px;
   --size-map-card: 208px x 300px;
   --size-map-thumb: 196px x 136px;
+  --size-book: 820px x 570px;
+  --size-map-tab: 356px x 80px;
+  --size-play-h: 74px;
+  --size-book-preview: 356px x 240px;
   --size-end-card: 520px;
   --size-tile: 40px;
   --size-tile-design: 57px;

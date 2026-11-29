@@ -544,3 +544,108 @@ test('B-237 Endlos-Karte: Kurztexte für Handy quer mit Wellenzahl, langer Text 
   assert.equal(done.goalShort, 'Alle Ziele geschafft');
   assert.match(endlessTile(done, 'endless', p), /<span class="map-best">Rekord: Welle 52</);
 });
+
+// ---------- B-253a Kartenblatt: bookView, tabView, MAP_INFO ----------
+import { bookView, tabView, MAP_INFO, ENDLESS_NEED, badgeConditions, endlessCards as eCards, mapCards as mCards } from '../src/screens.js';
+
+test('B-253 MAP_INFO: jede Karte aus MAP_ORDER hat Beschreibung und zwei Merkmale', () => {
+  for (const id of MAP_ORDER) {
+    assert.ok(MAP_INFO[id]?.desc.length > 20, id);
+    assert.equal(MAP_INFO[id].facts.length, 2, id);
+  }
+});
+
+test('B-253 bookView Normal offen: Status, Kasten je Sternzahl, drei Ziele, Spielen', () => {
+  const [A, B] = MAP_ORDER;
+  const p = emptyProgress();
+  let v = bookView(mCards(p)[0], 'normal', p);
+  assert.equal(v.status, 'Noch nicht gespielt');
+  assert.deepEqual([v.next, v.nextSub], [`Welle ${MAX_WAVES} schaffen`, `Ein Sieg öffnet ${MAPS[B].name}`]);
+  assert.deepEqual(v.goals.map((g) => g.text), [`Welle ${MAX_WAVES} schaffen`, 'mit mindestens 5 von 10 Leben', 'ohne ein Leben zu verlieren']);
+  assert.ok(v.goals.every((g) => !g.done));
+  assert.deepEqual(v.primary, { kind: 'play', text: 'Spielen', short: 'Spielen', target: A });
+  assert.deepEqual(v.ribbon, { text: 'Albtraum öffnet mit 3 Sternen', switchTo: null });
+  p.maps[A] = { bestWave: MAX_WAVES, stars: 1 };
+  v = bookView(mCards(p)[0], 'normal', p);
+  assert.equal(v.status, `Beste Welle ${MAX_WAVES} / ${MAX_WAVES} · 1 von 3 Sternen`);
+  assert.equal(v.next, '2. Stern: mit 5 Leben gewinnen');
+  assert.deepEqual(v.goals.map((g) => g.done), [true, false, false]);
+  p.maps[A].stars = 2;
+  assert.deepEqual([bookView(mCards(p)[0], 'normal', p).next, bookView(mCards(p)[0], 'normal', p).nextSub], ['3. Stern: ohne Lebensverlust', 'Öffnet den Albtraum']);
+  p.maps[A].stars = 3;
+  v = bookView(mCards(p)[0], 'normal', p);
+  assert.equal(v.status, `Beste Welle ${MAX_WAVES} / ${MAX_WAVES} · alle 3 Sterne`);
+  assert.equal(v.next, 'Albtraum-Bronze holen');
+  assert.deepEqual(v.ribbon, { text: 'Albtraum offen auf 1 Karte', switchTo: 'nightmare' });
+});
+
+test('B-253 bookView Normal gesperrt: Goldknopf wählt den Vorgänger', () => {
+  const [A, B] = MAP_ORDER;
+  const p = { maps: { [A]: { bestWave: 12, stars: 0 } } };
+  const v = bookView(mCards(p)[1], 'normal', p);
+  assert.equal(v.status, 'Noch gesperrt');
+  assert.deepEqual([v.next, v.nextSub], [`Gewinne ${MAPS[A].name}`, `Dort ist deine beste Welle 12 / ${MAX_WAVES}.`]);
+  assert.equal(v.hint, `Spielen geht nach dem Sieg auf ${MAPS[A].name}.`);
+  assert.deepEqual(v.primary, { kind: 'goto', text: `Zu ${MAPS[A].name}`, short: `Zu ${MAPS[A].name}`, target: A });
+  assert.equal(v.name, MAPS[B].name);
+  assert.ok(v.goals.every((g) => !g.done));
+});
+
+test('B-253 bookView Albtraum: offen mit Abzeichen-Zielen, gesperrt wechselt zu Normal', () => {
+  const [A] = MAP_ORDER;
+  const p = emptyProgress();
+  p.maps[A] = { bestWave: MAX_WAVES, stars: 2 };
+  let v = bookView(mCards(p)[0], 'nightmare', p);
+  assert.equal(v.status, 'Albtraum gesperrt');
+  assert.deepEqual([v.next, v.nextSub], ['3 Sterne im Normalmodus', `Du hast 2 von 3 Sternen auf ${MAPS[A].name}.`]);
+  assert.deepEqual(v.primary, { kind: 'mode', text: 'Zu Normal wechseln', short: 'Zu Normal wechseln', target: 'normal' });
+  p.maps[A].stars = 3;
+  p.nightmare = { [A]: { bestWave: MAX_WAVES, badge: 2 } };
+  v = bookView(mCards(p)[0], 'nightmare', p);
+  assert.equal(v.status, `Beste Welle ${MAX_WAVES} / ${MAX_WAVES} · Silber erreicht`);
+  assert.equal(v.next, 'Gold-Abzeichen');
+  assert.equal(v.nextSub, `Ohne Lebensverlust und ${badgeConditions(A)[2]}.`);
+  assert.deepEqual(v.goals.map((g) => g.done), [true, true, false]);
+  assert.equal(v.goals[2].text, `Gold: ${badgeConditions(A)[2]}`);
+  assert.deepEqual([v.primary.kind, v.primary.text, v.primary.target], ['play', 'Albtraum spielen', A]);
+  assert.equal(v.ribbon.text, 'Endlos offen auf 1 Karte');
+});
+
+test('B-253 bookView Endlos: mit Lauf Fortsetzen + Neuer Lauf, ohne Lauf starten, gesperrt zu Normal', () => {
+  const [A, B] = MAP_ORDER;
+  const p = emptyProgress();
+  p.maps[A] = { bestWave: MAX_WAVES, stars: 1 };
+  p.endless = { [A]: { bestWave: 30, badge: 1 } };
+  let v = bookView(eCards(p, { [A]: 31 })[0], 'endless', p);
+  assert.deepEqual(v.primary, { kind: 'play', text: 'Fortsetzen (Welle 31)', short: 'Weiter (31)', target: A });
+  assert.deepEqual([v.second.text, v.second.short], ['Neuer Lauf', 'Neu']);
+  assert.equal(v.status, 'Rekord Welle 30 · Bronze');
+  assert.deepEqual([v.next, v.nextSub], ['Silber-Abzeichen bei Welle 50', 'Noch 20 Wellen über deinem Rekord.']);
+  assert.deepEqual(v.goals.map((g) => g.done), [true, false, false]);
+  assert.equal(v.ribbon.text, 'Meilensteine 25 · 50 · 75');
+  // Karte ohne resumeWave: Lauf aus runs
+  assert.equal(bookView({ id: A, name: MAPS[A].name, open: true }, 'endless', p, { [A]: 31 }).primary.short, 'Weiter (31)');
+  v = bookView(eCards(p)[0], 'endless', p);
+  assert.equal(v.primary.text, 'Endlos starten');
+  assert.equal(v.second, undefined);
+  v = bookView(eCards(p)[1], 'endless', p);
+  assert.equal(v.name, MAPS[B].name);
+  assert.deepEqual([v.status, v.next], [ENDLESS_NEED, 'Erst Normal gewinnen']);
+  assert.deepEqual([v.primary.kind, v.primary.text, v.primary.target], ['mode', 'Zu Normal wechseln', 'normal']);
+});
+
+test('B-253 tabView: Nebenzeile und gesperrt je Modus', () => {
+  const [A, B] = MAP_ORDER;
+  const p = emptyProgress();
+  assert.deepEqual(tabView(mCards(p)[0], 'normal'), { id: A, name: MAPS[A].name, sub: 'Noch nicht gespielt', locked: false });
+  assert.equal(tabView(mCards(p)[1], 'normal').locked, true);
+  p.maps[A] = { bestWave: MAX_WAVES, stars: 2 };
+  assert.equal(tabView(mCards(p)[0], 'normal').sub, '2 von 3 Sternen');
+  assert.deepEqual([tabView(mCards(p)[0], 'nightmare', p).sub, tabView(mCards(p)[0], 'nightmare', p).locked], [NM_NEED, true]);
+  p.maps[A].stars = 3;
+  p.nightmare = { [A]: { bestWave: 9 } };
+  assert.deepEqual([tabView(mCards(p)[0], 'nightmare', p).sub, tabView(mCards(p)[0], 'nightmare', p).locked], [`Beste Welle 9 / ${MAX_WAVES}`, false]);
+  p.endless = { [A]: { bestWave: 44 } };
+  assert.equal(tabView(eCards(p)[0], 'endless').sub, 'Rekord Welle 44');
+  assert.deepEqual([tabView(eCards(p)[1], 'endless').sub, tabView(eCards(p)[1], 'endless').locked, tabView(eCards(p)[1], 'endless').id], ['Erst Normal gewinnen', true, B]);
+});

@@ -2,7 +2,7 @@
 
 Erzeugt aus `tokens.json` mit `node scripts/design-tokens.mjs`. Nicht von Hand ändern.
 
-## Farben (383)
+## Farben (393)
 
 | Token | Wert | Verwendung |
 |---|---|---|
@@ -389,6 +389,16 @@ Erzeugt aus `tokens.json` mit `node scripts/design-tokens.mjs`. Nicht von Hand �
 | `nm-rune-core` | `#f0dcff` | - neu: `nm-rune-violet` = #c58aff, `nm-rune-core` = #f0dcff, `nm-soulflame` = #9fe8ff, `nm-soulflame-core` = #e6f6ff, `nm-eye-rune` = #e6b8ff, `nm-rim-crypt` = #c8d8ff (Karte-ZweiFronten-Albtraum, B-194–B-199). |
 | `nm-soulflame-core` | `#e6f6ff` | - neu: `nm-rune-violet` = #c58aff, `nm-rune-core` = #f0dcff, `nm-soulflame` = #9fe8ff, `nm-soulflame-core` = #e6f6ff, `nm-eye-rune` = #e6b8ff, `nm-rim-crypt` = #c8d8ff (Karte-ZweiFronten-Albtraum, B-194–B-199). |
 | `nm-rim-crypt` | `#c8d8ff` | - neu: `nm-rune-violet` = #c58aff, `nm-rune-core` = #f0dcff, `nm-soulflame` = #9fe8ff, `nm-soulflame-core` = #e6f6ff, `nm-eye-rune` = #e6b8ff, `nm-rim-crypt` = #c8d8ff (Karte-ZweiFronten-Albtraum, B-194–B-199). |
+| `paper-a` | `#f6e7c3` | Kartenblatt (B-253): Buchseite hell (Verlauf 0 %). |
+| `paper-b` | `#efdcae` | Kartenblatt (B-253): Buchseite dunkler (Verlauf 46/54 %). |
+| `paper-fold` | `#c9a86c` | Kartenblatt (B-253): Falz in der Buchmitte (50 %) und Seitenstapel. |
+| `paper-text` | `#5a3a22` | Kartenblatt (B-253): Fließtext auf Papier (7,5:1 auf paper-b). |
+| `paper-shade` | `rgba(43,26,16,.08)` | Kartenblatt (B-253): Kasten „Als Nächstes“, Chips und Endlos-Leiste auf Papier. |
+| `nm-paper-a` | `#3b2f4a` | Kartenblatt (B-253) im Albtraum: Buchseite hell. |
+| `nm-paper-b` | `#33283f` | Kartenblatt (B-253) im Albtraum: Buchseite dunkler. |
+| `nm-paper-fold` | `#1a1420` | Kartenblatt (B-253) im Albtraum: Falz. |
+| `nm-paper-shade` | `rgba(255,243,210,.08)` | Kartenblatt (B-253) im Albtraum: Kasten „Als Nächstes“. |
+| `ok-green` | `{map-meadow-3} = #3f7a35` | Kartenblatt (B-253): Haken „Ziel erreicht“ (3,8:1, Grafik); Albtraum gold-light. |
 
 ## Schrift
 
@@ -522,6 +532,10 @@ Knopf- und Feldgrößen. Tippziel nie unter 44 px.
 | `ring-radius` | `68px` | Mindestradius des Ringmenüs (RING_MENU.minRadius; sonst 1,55 Kacheln, kompakt 62). |
 | `size-map-card` | `208px x 300px` | Kartenkarte der Kartenreihe (B-245) Desktop 208 x 300, Breite min(208, (100vw - 240) / 5), Höhe (Breite - 12) * 240 / 344 + 163; Handy quer 136 x 176 (Breite min(136, (100vw - Safe-Area - 144) / 5, (100vh - 301) * 344 / 240 + 8), Höhe (Breite - 8) * 240 / 344 + 87). |
 | `size-map-thumb` | `196px x 136px` | Vorschaubild der Kartenkarte (Seitenverhältnis 344:240, cover), Desktop 196 x 136, Handy quer 128 x 88. |
+| `size-book` | `820px x 570px` | Kartenblatt (B-253): aufgeschlagenes Buch Desktop 820 x 570; Handy quer 844: 700 x 310, 667: 523 x 295. |
+| `size-map-tab` | `356px x 80px` | Kartenblatt (B-253): Reiter rechts neben dem Buch Desktop 356 x 80; Handy quer 116 x 46 (667: 116 x 44). |
+| `size-play-h` | `74px` | Kartenblatt (B-253): Höhe des Goldknopfs im Buch Desktop 74; Handy quer 52. |
+| `size-book-preview` | `356px x 240px` | Kartenblatt (B-253): Kartenvorschau auf der linken Buchseite Desktop 356 x 240; Handy quer 844: 322 x 150, 667: 196 x 118. |
 | `size-end-card` | `520px` | Spielende-Plakette Breite (höchstens 100vw − 56). |
 | `size-tile` | `40px` | Kachel in Spiel-px (TILE). Feld 20 x 14 Kacheln = 800 x 560. |
 | `size-tile-design` | `57px` | Kachel im Entwurf (FIGURE_STYLE.unit). Formen skalieren mit TILE/57. |

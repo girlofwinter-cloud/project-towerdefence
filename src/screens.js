@@ -1,7 +1,7 @@
 // Startbildschirm mit Kartenkarten und Spielende-Plakette (Stil 1, C5).
 // Reine Funktionen (mapCards, endView, starSvg) sind in Node testbar; mountStartScreen braucht das DOM
 // und wird nur von main.js aufgerufen. Fortschritt wird hier nur gelesen, nie gespeichert.
-import { MAPS, MAX_WAVES, ENDLESS, STAR_LIVES_SHARE, VIEW_WIDTH, VIEW_HEIGHT, FRAME_MARGIN, SCREENS, BADGE_TIERS, GOLD_CONDITIONS, COSMETICS, NM_STYLE_OF_MAP, NM_ENEMY_STYLE, TOWER_TYPES } from './config.js';
+import { MAPS, MAX_WAVES, ENDLESS, STAR_LIVES_SHARE, START_LIVES, VIEW_WIDTH, VIEW_HEIGHT, FRAME_MARGIN, SCREENS, BADGE_TIERS, GOLD_CONDITIONS, COSMETICS, NM_STYLE_OF_MAP, NM_ENEMY_STYLE, TOWER_TYPES } from './config.js';
 import { NM_STYLE_NAME, NM_WOOD_OF_MAP } from './nm-wood.js';
 import { MAP_ORDER, mapProgress, isUnlocked, isNightmareUnlocked, nightmareProgress, badgeCount, BADGE_MAX, endlessProgress, endlessUnlocked, endlessBadgeCount, nextEndlessMilestone } from './progress.js';
 import { isGoldTowersUnlocked, isNightUnlocked, goldMapsProgress, nightLookChosen, goldTowersChosen, setNightLook, setGoldTowers } from './cosmetics.js';
@@ -259,6 +259,122 @@ export function startHeadView(view) {
   return view === 'nightmare'
     ? { title: 'Albtraum', sub: 'Für Profis: jede Karte mit 3 Sternen' }
     : { title: 'Wähle deine Karte', sub: 'Hol 3 Sterne, um den Albtraum zu öffnen' };
+}
+
+// ---------- B-253 Kartenblatt (Bauvorlage Startbildschirm-Kartenblatt): Buch mit Reitern ----------
+// Beschreibung und zwei Merkmale je Karte (linke Buchseite); UI-Text, kein Balancing.
+export const MAP_INFO = {
+  meadow: { desc: 'Ein langer Weg in Kurven bis zur Burg. Hier lernst du alle Türme in Ruhe kennen.', facts: ['1 Eingang, langer Weg', 'Gut zum Lernen'] },
+  ice: { desc: 'Auf Glatteis rutschen Gegner schneller. Kanone und Frostturm wirken schwächer, Fledermäuse kommen doppelt.', facts: ['Gegner rutschen schneller', 'Kanone und Frost schwächer'] },
+  fork: { desc: 'Zwei Eingänge, die Wege treffen sich in der Mitte. Oben kommt der schnelle Schwarm, unten die schwere Kolonne.', facts: ['2 Eingänge', 'Schwarm oben, Kolonne unten'] },
+  twin: { desc: 'Zwei getrennte Wege laufen erst kurz vor der Burg zusammen. Ein Turm am Zusammenfluss reicht nicht.', facts: ['2 getrennte Wege', 'Erst vor der Burg vereint'] },
+  volcano: { desc: 'Ein Lavafluss quert die Karte. Lava verbrennt Gegner am Weg, Türme direkt daneben überhitzen.', facts: ['Lava schadet Gegnern', 'Türme an Lava langsamer'] },
+  graveyard: { desc: 'Ein Schlangenweg zur Burg. Aus zwei Friedhöfen kriechen Skelett-Trupps über Nebenwege dazu.', facts: ['2 Friedhöfe, Skelett-Trupps', 'Gräber nicht bebaubar'] },
+};
+export const ENDLESS_NEED = 'Erst Normal gewinnen'; // B-253: ersetzt ENDLESS_LOCKED_SHORT in Reiter und Kasten
+
+// Text eines Stern-Ziels aus dem Lebensanteil (0 = nur gewinnen, 1 = ohne Lebensverlust)
+function starGoalText(share) {
+  if (share <= 0) return `Welle ${MAX_WAVES} schaffen`;
+  if (share >= 1) return 'ohne ein Leben zu verlieren';
+  return `mit mindestens ${Math.ceil(share * START_LIVES)} von ${START_LIVES} Leben`;
+}
+const wavesWord = (k) => (k === 1 ? '1 Welle' : `${k} Wellen`);
+const cardsWord = (n) => `${n} ${n === 1 ? 'Karte' : 'Karten'}`;
+// Band links je Modus: text und switchTo (Modus des Knopfs „Umschalten“, null = kein Knopf)
+function ribbonView(view, progress) {
+  if (view === 'endless') return { text: `Meilensteine ${ENDLESS.milestones.join(' · ')}`, switchTo: null };
+  if (view === 'nightmare') {
+    const n = MAP_ORDER.filter((id) => endlessUnlocked(progress, id)).length;
+    return { text: `Endlos offen auf ${cardsWord(n)}`, switchTo: n > 0 ? 'endless' : null };
+  }
+  const n = MAP_ORDER.filter((id) => isNightmareUnlocked(progress, id)).length;
+  return n > 0 ? { text: `Albtraum offen auf ${cardsWord(n)}`, switchTo: 'nightmare' } : { text: 'Albtraum öffnet mit 3 Sternen', switchTo: null };
+}
+const toNormal = () => ({ kind: 'mode', text: 'Zu Normal wechseln', short: 'Zu Normal wechseln', target: 'normal' });
+
+// Inhalt des Buchs zur gewählten Karte. card aus mapCards (view 'normal'/'nightmare') bzw. endlessCards (view 'endless');
+// runs = { [mapId]: Welle des gespeicherten Laufs }, nur nötig, wenn card.resumeWave fehlt.
+// primary.kind: 'play' startet card.id, 'goto' wählt die Karte target, 'mode' wechselt in den Modus target.
+// nextHead = Überschrift des Kastens, next/nextSub = seine zwei Zeilen; hint nur bei gesperrter Normal-Karte.
+export function bookView(card, view, progress, runs = {}) {
+  const { id, name } = card;
+  const ribbon = ribbonView(view, progress);
+  const i = MAP_ORDER.indexOf(id);
+  if (view === 'endless') {
+    const { bestWave, badge = 0 } = endlessProgress(progress, id);
+    const goals = ENDLESS.milestones.map((w, k) => ({ text: `${BADGE_TIERS[k]}: Welle ${w}`, done: badge > k }));
+    if (!card.open) {
+      return { name, status: ENDLESS_NEED, nextHead: 'So öffnest du ihn', next: ENDLESS_NEED,
+        nextSub: `Ein Sieg auf ${name} öffnet den Endlos-Modus.`, goals, primary: toNormal(), ribbon };
+    }
+    const m = nextEndlessMilestone(progress, id);
+    const status = bestWave > 0 ? `Rekord Welle ${bestWave}${badge > 0 ? ` · ${BADGE_TIERS[badge - 1]}` : ''}` : 'Noch nicht gespielt';
+    const next = m ? `${BADGE_TIERS[badge]}-Abzeichen bei Welle ${m}` : 'Alle Meilensteine geschafft';
+    const nextSub = m ? `Noch ${wavesWord(m - bestWave)} über deinem Rekord.` : 'Spiel weiter für einen neuen Rekord.';
+    const runWave = card.resumeWave ?? (Number.isInteger(runs[id]) && runs[id] > 0 ? runs[id] : 0);
+    const base = { name, status, nextHead: 'Als Nächstes', next, nextSub, goals, ribbon };
+    if (runWave > 0) {
+      return { ...base, primary: { kind: 'play', text: `Fortsetzen (Welle ${runWave})`, short: `Weiter (${runWave})`, target: id },
+        second: { kind: 'new', text: 'Neuer Lauf', short: 'Neu', target: id } };
+    }
+    return { ...base, primary: { kind: 'play', text: 'Endlos starten', short: 'Endlos starten', target: id } };
+  }
+  if (view === 'nightmare') {
+    const cond = badgeConditions(id);
+    const goals = badgeSlots(progress, id).map((s, k) => ({ text: `${BADGE_TIERS[k]}: ${cond[k]}`, done: s.reached }));
+    if (!card.nightmare) {
+      const { stars } = mapProgress(progress, id);
+      return { name, status: 'Albtraum gesperrt', nextHead: 'So öffnest du ihn', next: `${STAR_COUNT} Sterne im Normalmodus`,
+        nextSub: `Du hast ${stars} von ${STAR_COUNT} Sternen auf ${name}.`, goals, primary: toNormal(), ribbon };
+    }
+    const { bestWave = 0, badge = 0 } = nightmareProgress(progress, id);
+    const status = bestWave > 0 ? `Beste Welle ${bestWave} / ${MAX_WAVES}${badge > 0 ? ` · ${BADGE_TIERS[badge - 1]} erreicht` : ''}` : 'Noch nicht gespielt';
+    const subs = [`Welle ${MAX_WAVES} im Albtraum schaffen.`, `Welle ${MAX_WAVES} ohne Lebensverlust.`, `Ohne Lebensverlust und ${cond[2]}.`];
+    const next = badge < BADGE_TIERS.length ? `${BADGE_TIERS[badge]}-Abzeichen` : 'Alle Abzeichen geholt';
+    const nextSub = badge < BADGE_TIERS.length ? subs[badge] : 'Der Nacht-Look dieser Karte ist frei.';
+    return { name, status, nextHead: 'Als Nächstes', next, nextSub, goals,
+      primary: { kind: 'play', text: 'Albtraum spielen', short: 'Albtraum spielen', target: id }, ribbon };
+  }
+  const { bestWave, stars } = mapProgress(progress, id);
+  const goals = STAR_LIVES_SHARE.map((share, k) => ({ text: starGoalText(share), done: card.open && stars > k }));
+  if (!card.open) {
+    const prevId = MAP_ORDER[i - 1];
+    const prev = MAPS[prevId].name;
+    const prevBest = mapProgress(progress, prevId).bestWave;
+    return { name, status: 'Noch gesperrt', nextHead: 'So öffnest du sie', next: `Gewinne ${prev}`,
+      nextSub: `Dort ist deine beste Welle ${prevBest} / ${MAX_WAVES}.`, hint: `Spielen geht nach dem Sieg auf ${prev}.`,
+      goals, primary: { kind: 'goto', text: `Zu ${prev}`, short: `Zu ${prev}`, target: prevId }, ribbon };
+  }
+  const starText = stars >= STAR_COUNT ? `alle ${STAR_COUNT} Sterne` : `${stars} von ${STAR_COUNT} Sternen`;
+  const status = bestWave > 0 ? `Beste Welle ${bestWave} / ${MAX_WAVES} · ${starText}` : 'Noch nicht gespielt';
+  const nextId = MAP_ORDER[i + 1];
+  const boxes = [
+    [`Welle ${MAX_WAVES} schaffen`, nextId ? `Ein Sieg öffnet ${MAPS[nextId].name}` : 'Ein Sieg öffnet den Endlos-Modus'],
+    [`2. Stern: mit ${Math.ceil(STAR_LIVES_SHARE[1] * START_LIVES)} Leben gewinnen`, 'Ein Sieg öffnet auch den Endlos-Modus'],
+    ['3. Stern: ohne Lebensverlust', 'Öffnet den Albtraum'],
+    ['Albtraum-Bronze holen', `Welle ${MAX_WAVES} im Albtraum schaffen`],
+  ];
+  const [next, nextSub] = boxes[Math.min(stars, STAR_COUNT)];
+  return { name, status, nextHead: 'Als Nächstes', next, nextSub, goals,
+    primary: { kind: 'play', text: 'Spielen', short: 'Spielen', target: id }, ribbon };
+}
+
+// Reiter einer Karte: Name, Nebenzeile, gesperrt (in diesem Modus nicht spielbar; der Reiter bleibt wählbar).
+// card wie bei bookView; progress nur für die Nebenzeile im Albtraum (beste Welle).
+export function tabView(card, view, progress = null) {
+  const { id, name } = card;
+  if (view === 'endless') {
+    const sub = !card.open ? ENDLESS_NEED : card.bestWave > 0 ? `Rekord Welle ${card.bestWave}` : 'Noch nicht gespielt';
+    return { id, name, sub, locked: !card.open };
+  }
+  if (view === 'nightmare') {
+    const best = progress ? (nightmareProgress(progress, id).bestWave ?? 0) : 0;
+    const sub = !card.nightmare ? NM_NEED : best > 0 ? `Beste Welle ${best} / ${MAX_WAVES}` : 'Noch nicht gespielt';
+    return { id, name, sub, locked: !card.nightmare };
+  }
+  const sub = !card.open ? 'Noch gesperrt' : card.bestWave > 0 ? `${card.stars} von ${STAR_COUNT} Sternen` : 'Noch nicht gespielt';
+  return { id, name, sub, locked: !card.open };
 }
 
 // B-245 Kartenreihe (Bauvorlage Startbildschirm-Kartenreihe): je Seite SCREENS.pageSize Karten, Blättern per Pfeil, Punkt,
