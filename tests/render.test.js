@@ -352,8 +352,8 @@ const SIDE = { arrow: 0.15, cannon: 0.5, frost: 0.15, sniper: 0.5, lightning: 0.
 // B-173/B-174: Stufe 3 ist ein eigenes Gebäude (Box 80 x 140 Entwurfs-px, docs/design/elemente/Tuerme-*.md);
 // Schatten, Flügelspitzen und Lichthof reichen bis 80 Entwurfs-px (0,2 Kachel je Seite); der Mörser neigt sich nur bis cannonTilt3
 // B-257: Königsjäger belegt nur y 35–135 der Box (Bauvorlage Tuerme-Koenigsjaeger.md), daher niedriger als der Adlerhorst
-const TOWER_PLAN3 = { arrow: [1.4, 1.8], cannon: [1.4, 2.1], frost: [1.15, 2.3], sniper: [1.4, 2.5], lightning: [1.4, 2.5] };
-const SIDE3 = { arrow: 0.25, cannon: 0.35, frost: 0.25, sniper: 0.5, lightning: 0.25 };
+const TOWER_PLAN3 = { arrow: [1.4, 2.3], cannon: [1.4, 2.1], frost: [1.15, 2.3], sniper: [1.4, 2.5], lightning: [1.4, 2.5] };
+const SIDE3 = { arrow: 0.35, cannon: 0.35, frost: 0.25, sniper: 0.5, lightning: 0.25 };
 
 test('Stil 1 Türme: Größe wie im Plan, Fußpunkt 0,39 Kachel unter der Mitte, seitlich begrenzt, alle Stufen/Winkel/Rückstoß', async () => {
   const { FIGURE_STYLE } = await import('../src/config.js');

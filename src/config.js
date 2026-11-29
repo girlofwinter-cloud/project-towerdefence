@@ -1251,7 +1251,7 @@ export const FIGURE_STYLE = {
   recoil: { arrow: 0, cannon: 4, frost: 0, sniper: 3, lightning: 0 }, // Rückstoß drehender Teile in Entwurfs-px
   shotGlow: { frost: 'rgba(216,247,255,0.85)', lightning: 'rgba(255,246,168,0.9)', edge: 'rgba(255,255,255,0)', r: 26 }, // Aufleuchten beim Schuss
   // B-173/B-174: Stufe 3 ist ein eigenes Gebäude (Box 80 x 140, docs/design/elemente/Tuerme-*.md)
-  towerScale3: { arrow: 1, cannon: 1, frost: 1, sniper: 1, lightning: 1 },
+  towerScale3: { arrow: 1.3, cannon: 1, frost: 1, sniper: 1, lightning: 1 },
   // Ruhe-Animation des benannten Teils der Stufe-3-Figur (Entwurfs-px, Sekunden); bei reduced motion aus
   idle: {
     arrow: { part: 'banners', period: 2, skew: 3, top: 39 },              // Banner: skewX 0 <-> 3 Grad um die Aufhängung am Mast (B-257)
