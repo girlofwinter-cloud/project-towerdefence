@@ -275,3 +275,9 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 - 9 neue Farb-Tokens für B-257/B-258: poison, poison-dark, poison-light, heal, net-rope, net-weight, ward-ring, ward-fill, shell-plate.
 - TOKENS.md/tokens.css neu erzeugt; Claude Design (Design-System) auf Repo-Stand gebracht (war 168, jetzt 395 Farben).
 - Nächster Schritt: Pipeline B-257 + B-258 auf Testserver.
+
+## 2026-11-29 · B-259 (Nachbesserung) · Falkenauge-Laser nach Zielbild
+- Ergebnis: fertig, Branch agent/falkenauge-zielstrahl
+- Tests: npm test 921 grün, e2e 152 grün, Balancing 35 grün (fx-system.js berührt)
+- Entscheidungen: Mensch wollte Zielstrahl durchgehend wie Prototyp "Turm-Rollen" Fläche 4 und Schuss ebenso angeglichen: Zielstrahl 3 Lagen, Glimmen, Fadenkreuz, Linse; Schuss-Spur 12/5 px mit cream-Kern, Einschlag-Blitz 0,15 s. Zähltest "Marke nur solange markiert" um den Fadenkreuz-Strich erhöht (Regel 2). Review APPROVE ohne Tester.
+- Offen: einmaliger nicht reproduzierbarer Unit-Test-Fehlschlag (zweimal beim Reviewer beobachtet), Ursache unbekannt.
