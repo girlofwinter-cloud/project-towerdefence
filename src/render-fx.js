@@ -113,7 +113,7 @@ export function drawProjectileFx(ctx, p) {
   if (type === T_ARROW) drawArrow(ctx, x, y, dx, dy);
   else if (type === T_CANNON) drawCannonball(ctx, x, y, dx, dy);
   else if (type === T_FROST) drawFrostShard(ctx, x, y, dx, dy, fx.lastTime);
-  else drawSniperShot(ctx, x, y, dx, dy);
+  else drawSniperShot(ctx, x, y, dx, dy, !!(p.master && p.master.markDuration));
   ctx.globalAlpha = 1;
   ctx.restore();
   return true;
@@ -194,19 +194,19 @@ function drawFrostShard(ctx, x, y, dx, dy, time) {
   ctx.stroke();
 }
 
-// Scharfschuss (Z.125): gelbe gestrichelte Spur hinter einer kleinen Kugel
-function drawSniperShot(ctx, x, y, dx, dy) {
+// Scharfschuss (Z.125): gelbe gestrichelte Spur hinter einer kleinen Kugel; Falkenauge (Stufe 3) rot (B-259)
+function drawSniperShot(ctx, x, y, dx, dy, laser) {
   ctx.beginPath();
   ctx.moveTo(x, y);
   ctx.lineTo(x - dx * SN.beamLen * U, y - dy * SN.beamLen * U);
-  ctx.strokeStyle = SN.beam;
+  ctx.strokeStyle = laser ? MASTER_FX.mark.shotBeam : SN.beam;
   ctx.lineWidth = SN.beamWidth * U;
   ctx.setLineDash(SN.dash);
   ctx.stroke();
   ctx.setLineDash([]);
   ctx.beginPath();
   ctx.arc(x, y, SN.bulletR * U, 0, TWO_PI);
-  ctx.fillStyle = SN.bullet;
+  ctx.fillStyle = laser ? MASTER_FX.mark.shotBullet : SN.bullet;
   ctx.fill();
   ctx.strokeStyle = SN.ink;
   ctx.lineWidth = SN.line * U;
