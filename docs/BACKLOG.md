@@ -169,14 +169,6 @@ PR 2 (Branch agent/endlos-modus-2, vom Menschen für main freigegeben 29.11.2026
 ## Turm-Rollen und Endlos-Tiefe (freigegeben 2026-11-29, Spieler-Feedback Wiese Endlos Welle 88; neue Mechaniken: nicht selbst mergen, Mensch testet auf dem Testserver)
 Reihenfolge (Mensch 29.11.): zuerst was alle Modi betrifft: B-259, dann B-257/B-258 (erst nach dem Design-Prototyp "Turm-Rollen" (https://claude.ai/artifact/4xqpggtFS2Cp3CoQ6DKZom) und Bauvorlage; Normal und Albtraum zuerst gut balancieren). Endlos-Einträge B-255, B-256, B-260 zurückgestellt: erst nach den Turm-Rollen anfassen.
 
-### B-259: Falkenauge: roter Laser statt weißer Schuss-Spur
-- Status: offen
-- Aufwand: S
-- Idee: Spieler-Feedback 29.11.: Der Laser des Scharfschützen mit Auge (Höchststufe Falkenauge) soll rot sein, nicht weiß. Heute: Schuss-Spur hellgelb (config.js sniper.beam), Zielstrahl dünn #ff4f6e. Neu nur auf der Höchststufe: Schuss-Spur und Zielstrahl kräftig rot, Zielstrahl dicker mit hellem Kern; Stufe 1-2 bleiben gelb. Farben als Token im Design-System; Optik im Prototyp "Turm-Rollen" (Claude Design).
-- Akzeptanzkriterien:
-  - Render-Test: Höchststufe zeichnet rote Spur, Stufe 1-2 gelbe.
-  - e2e grün.
-
 ### B-257: Pfeilturm wird "Jäger": Giftpfeile, Höchststufe Fangnetz (alle Modi)
 - Status: offen
 - Aufwand: L
