@@ -2926,3 +2926,31 @@ test('B-262 Eiswelt: See, Bach und offenes Wasser nur im Normal-Look und ganz au
   assert.equal(MAPS.ice.water, undefined, 'keine Wasserkacheln');
   assert.equal(s.water?.size ?? 0, 0);
 });
+
+test('Eiswelt-See (Nachfolger B-262): See und Wasser als Fläche in beiden Looks, kein Bach, Lichtung im Rand', async () => {
+  const { buildPaintedSvg } = await import('../src/render-painted.js');
+  const { motionParticles } = await import('../src/render-nightmare.js');
+  const ice = await import('../src/nm-maps/ice.js');
+  const normal = buildPaintedSvg(createGame({ mapId: 'ice' }), { look: 'normal' });
+  const nm = buildPaintedSvg(createGame({ mapId: 'ice', mode: 'nightmare' }), { look: 'nightmare' });
+  for (const [look, svg] of [['normal', normal], ['nightmare', nm]]) {
+    assert.ok(svg.includes(`d="${ice.LAKE}"`) && svg.includes(`d="${ice.WATER_SHAPE}"`), `${look}: See und Wasser als Fläche`);
+    assert.ok(!svg.includes('M-106.9 133 C-90.2 66.5'), `${look}: kein Bach`);
+    const p = look === 'normal' ? 'day' : 'nm';
+    assert.ok(svg.includes(`id="${p}-lake-deco"`), `${look}: Lichtung gezeichnet`);
+    // Lichtung in der Figuren-Ebene: nach Licht und Korn (wie die Randbäume)
+    assert.ok(svg.indexOf(`id="${p}-lake-deco"`) > svg.indexOf('filter="url(#p-grain)"'), `${look}: Lichtung über dem Licht`);
+  }
+  // Fußpunkte (Fläche-px, Feld 160..1120 x 64..736) im Rand, nicht auf einer Feldkachel
+  for (const [x, y] of ice.LAKE_DECO) assert.ok(x < 160 || x > 1120 || y < 64 || y > 736, `Deko (${x}, ${y}) im Feld`);
+  for (const [x] of ice.LAKE_DECO) assert.ok(x < 160 || x > 1120, `Deko (${x}) links oder rechts im Rand`);
+  // Bäume auf allen vier Seiten des Sees (Fläche-px x 14..140, y 266..504) und mindestens 4 Teile am Wasser
+  const left = ice.LAKE_DECO.filter(([x]) => x < 160);
+  assert.ok(left.some(([, y]) => y < 266) && left.some(([, y]) => y > 504), 'Deko über und unter dem See');
+  assert.ok(left.some(([x, y]) => x < 14 && y > 266 && y < 504) && left.some(([x, y]) => x > 128 && y > 266 && y < 504), 'Deko links und rechts am See');
+  assert.ok(ice.LAKE_DECO.filter(([x]) => x > 1120).length >= 4, 'Deko am Wasser');
+  // Albtraum: Schwert-Relikt über dem See, Helm bleibt
+  assert.ok(ice.LANDMARKS.some((m) => m.x === 128 && m.y === 244) && ice.LANDMARKS.some((m) => m.x === 1212 && m.y === 484));
+  // Bewegung Normal-Look: Wellenringe und Scholle in den Eislöchern dazu (Desktop 24, Handy 14)
+  assert.deepEqual([motionParticles('ice', false, [], {}, 'normal').length, motionParticles('ice', true, [], {}, 'normal').length], [24, 14]);
+});

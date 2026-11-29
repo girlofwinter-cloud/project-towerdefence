@@ -54,6 +54,8 @@ const BARE = { w: 72, h: 90, svg: (c) => `<ellipse cx="42" cy="86" rx="24" ry="5
   + `<path d="M35 70 V60" stroke="${c.pine[3]}" stroke-width="2" stroke-linecap="round" opacity=".7"/>` };
 // B-246: kahler Baum und Kapellenruine des Nachtfriedhofs (painted-graveyard.js)
 const TREE_SHAPES = { pine: PINE, round: ROUND, bare: BARE, gnarl: GNARL, chapel: CHAPEL };
+// Formen für die Kartendateien (src/nm-maps, z. B. Lichtung am Eis-See): als Argument von svgDeco/daySvgDeco statt Import (kein Kreis)
+const MAP_SHAPES = { pine: PINE, bare: BARE, rock: ROCK };
 // B-194: Form nach Name, im Albtraum zuerst aus den Formen der Karte (nm-maps/<id>.js shapes)
 const shapeOf = (kind, nm) => nm?.shapes?.[kind] ?? TREE_SHAPES[kind] ?? (kind === 'rock' ? ROCK : PINE);
 const pick = (list, v) => list[Math.min(list.length - 1, Math.floor(v * list.length))];
@@ -608,6 +610,8 @@ export function buildPaintedSvg(state, opts = {}) {
     out.push(`<rect id="vignette-frame" ${all} fill="url(#p-vig)" mask="url(#p-ring)"/>`);
   }
   out.push(`<rect ${all} filter="url(#p-grain)" opacity="${c.grainOpacity}"/>`);
+  // Feste Deko der Karte in der Figuren-Ebene (z. B. Lichtung am Eis-See), unter den Randbäumen
+  out.push((nm ? nm.svgDeco : nightmareOf(sc.mapId).daySvgDeco)?.(sc, c, MAP_SHAPES) || '');
   // Felsen und Bäume (Z.102–104), nach Fußpunkt sortiert
   const zoneTrees = extended ? sideTrees(sc, box, far, reach, nm) : [];
   const figs = [...sc.rocks.map((r) => [r, shapeOf(r.kind, nm)]), ...sc.trees.map((t) => [t, shapeOf(t.kind, nm)]), ...zoneTrees.map((t) => [t, shapeOf(t.kind, nm)]),

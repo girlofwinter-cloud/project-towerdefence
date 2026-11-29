@@ -328,3 +328,8 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 - Ergebnis: Normal-Look aller Karten mit freundlichen Bewegungseffekten (Tagesliste `day` je nm-maps-Datei, gleiche Bewegungsschicht), Flüsse fließen (Wasser zügig, Lava träge), Eiswelt-See wie im Albtraum (iceWater wiederverwendet)
 - Unit 967, e2e 160 grün; Albtraum zeichengleich. Zangenangriff/Zwei Fronten ohne Lava/Portale (gibt es im Normalbild nicht)
 - Branch agent/tageseffekte, PR offen, nicht selbst gemergt: Testserver, Mensch entscheidet Live
+
+### 2026-11-29 B-262 Nachtrag: Eiswelt-See Overhaul (designer + developer)
+- Ergebnis: Zielbild in Claude Design (https://claude.ai/artifact/RjufwS7F3toWL6SwVNCgtK), Mensch wählt Runde 2: See im Rand ohne Zufluss, Lichtung aus Kartenformen, offenes Wasser rechts unten als Fläche; Normal und Albtraum gleiche Form; Variante C (See im Baufeld) verworfen
+- Bauvorlage docs/design/elemente/Karten-Eiswelt-See.md; Unit 968, e2e 160 grün; keine Tests geändert
+- Offen: Normal-See wirkt blass (Sonnenlicht oben links), Randbäume über dem See bleiben
