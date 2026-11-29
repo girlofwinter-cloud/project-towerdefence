@@ -313,6 +313,10 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 - Mensch nach Messung: Pfeil 55, Startgold 150, Abklingzeit ohne Rundungsverlust, balance-1 perfect<=2, balance-2 Vulkan darf gewinnen.
 - Optik nach Bauvorlagen (render-poison.js neu); Königsjäger kleiner als Vorlage-Abnahme (≈90 statt 110–125 px), Mensch prüft.
 - Unit 955, e2e 160, Balance 35 grün; Review APPROVE. Nicht selbst gemergt: Testserver.
+## 2026-11-29 · Wackliger Unit-Test · Aufbau-Zeitmessungen robust
+- Ergebnis: fertig, Branch agent/timing-tests-robust
+- Tests: npm test 927 grün; Belastung 18 Läufe (je 6 parallel) ohne Fehlschlag (vorher 1 von 24)
+- Ursache: 8 Zeittests in render.test.js (Aufbau < 60 ms) liefen unter CPU-Last bis 117 ms. Mensch gab frei: Minimum aus 3 echten Neuaufbauten (frischer Import), Grenze 60 ms unverändert. Review fand Abdeckungsverlust in B-072 (Kartenwechsel twin->fork), behoben: Messung getrennt, Prüfungen wie vorher.
 
 ## 2026-11-29 · B-253 Kartenblatt (a/b/c) · orchestrator
 - Ergebnis: Startbild als Buch + Reiter statt Kartenreihe, Desktop/Handy, alle Modi; Branch agent/kartenblatt, PR offen, Testserver (Mensch entscheidet Live)
