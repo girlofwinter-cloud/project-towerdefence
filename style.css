@@ -1004,11 +1004,11 @@ body.fs-gate #rotate-hint { position: fixed; inset: 0; z-index: 60; display: fle
 .bonus-card kbd.key { position: absolute; left: -8px; top: -8px; font: 13px/18px var(--display); padding: 0 5px; border-radius: 9px; }
 .bonus-card:focus-visible { outline: 3px solid var(--hl); outline-offset: 3px; }
 @media (max-height: 519.98px) and (orientation: landscape), (max-width: 759.98px) {
-  .bonus-panel { padding: 6px 8px 8px; }
+  .bonus-panel { padding: 4px 8px 6px; }
   .bonus-panel h2 { margin: 0 0 6px; font-size: 20px; line-height: 22px; }
   .bonus-cards { gap: 8px; }
   .wbtn.bonus-card { padding: 6px; gap: 2px; }
-  .bonus-card .bc-name { font-size: 16px; line-height: 18px; }
-  .bonus-card .bc-text { font-size: 13px; line-height: 1.3; }
-  .bonus-card .bc-stack { font-size: 12px; }
+  .bonus-card .bc-name { font-size: 15px; line-height: 20px; } /* Token label */
+  .bonus-card .bc-text { font-size: 14px; line-height: 1.3; } /* Token body-small */
+  .bonus-card .bc-stack { font-size: 13px; line-height: 1.3; } /* Token ring-text */
 }

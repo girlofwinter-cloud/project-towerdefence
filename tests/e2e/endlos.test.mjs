@@ -201,6 +201,34 @@ test('B-236 Bonus-Wahl nach Welle 5: drei Karten, Taste/Klick wählt, Plakette s
 
 // Tester-Randfall B-237: Handy quer mit Endlos-Abzeichen, nächstem Ziel und gespeichertem Lauf: alles in der Karte,
 // Ziel einzeilig, gesperrte Karte ohne Ziel, kein Scrollen.
+test('B-250 Handy 667x375: Bonus-Karten mit Token-Schriften (15/14/13 px), "%" nie am Zeilenanfang, Plakette höchstens 180 px ohne Scrollen', async () => {
+  const { ctx, page, errors } = await open({ width: 667, height: 375 }, { phone: true, run: savedRun(4) });
+  await resumeRun(page);
+  await finishWave(page);
+  await page.waitForSelector('#bonus-pick:not([hidden])');
+  const sizes = await page.$$eval('#bonus-cards .bonus-card', (cs) => cs.map((c) => ['.bc-name', '.bc-text', '.bc-stack']
+    .map((sel) => getComputedStyle(c.querySelector(sel)).fontSize)));
+  for (const s of sizes) assert.deepEqual(s, ['15px', '14px', '13px']);
+  // "%" in derselben Zeile wie die Zahl davor
+  const broken = await page.$$eval('#bonus-cards .bc-text', (ts) => ts.flatMap((t) => {
+    const n = t.firstChild, txt = n?.textContent || '', out = [];
+    for (let i = txt.indexOf('%'); i > 1; i = txt.indexOf('%', i + 1)) {
+      const top = (a) => { const r = document.createRange(); r.setStart(n, a); r.setEnd(n, a + 1); return r.getClientRects()[0].top; };
+      if (Math.abs(top(i) - top(i - 2)) > 1) out.push(txt);
+    }
+    return out;
+  }));
+  assert.deepEqual(broken, []);
+  const panel = page.locator('.bonus-panel');
+  assert.ok((await panel.boundingBox()).height <= 180, `Plakette ${(await panel.boundingBox()).height} px`);
+  assert.ok(await panel.evaluate((p) => p.scrollHeight <= p.clientHeight + 1), 'Plakette ohne Scrollen');
+  for (const c of await page.locator('#bonus-cards .bonus-card').all()) assert.ok(await c.evaluate((b) => b.scrollHeight <= b.clientHeight + 1), 'Text passt in die Karte');
+  assert.ok(await noScroll(page), 'kein Scrollen');
+  await shot(page, 'endlos-bonus-b250-667');
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
 test('B-237 Handy quer 844x390 und 667x375: Endlos-Karte mit Abzeichen, Ziel und Fortsetzen passt, gesperrt ohne Ziel', async () => {
   const progress = { ...PROGRESS, endless: { [M0]: { bestWave: 52, badge: 2 } } };
   for (const viewport of [{ width: 844, height: 390 }, { width: 667, height: 375 }]) {
