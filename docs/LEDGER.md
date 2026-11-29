@@ -281,3 +281,8 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 - Tests: npm test 921 grün, e2e 152 grün, Balancing 35 grün (fx-system.js berührt)
 - Entscheidungen: Mensch wollte Zielstrahl durchgehend wie Prototyp "Turm-Rollen" Fläche 4 und Schuss ebenso angeglichen: Zielstrahl 3 Lagen, Glimmen, Fadenkreuz, Linse; Schuss-Spur 12/5 px mit cream-Kern, Einschlag-Blitz 0,15 s. Zähltest "Marke nur solange markiert" um den Fadenkreuz-Strich erhöht (Regel 2). Review APPROVE ohne Tester.
 - Offen: einmaliger nicht reproduzierbarer Unit-Test-Fehlschlag (zweimal beim Reviewer beobachtet), Ursache unbekannt.
+
+## 2026-11-29 · B-259 (Nachbesserung 2) · Falkenauge ohne Strichelspur
+- Ergebnis: fertig, Branch agent/falkenauge-ohne-strichel
+- Tests: npm test 921 grün, e2e 152 grün
+- Entscheidungen: Mensch will auf Stufe 3 nur den durchgehenden Laser; rote Strichelspur am Geschoss entfernt, Kugel bleibt, shotBeam gelöscht. B-259-Test strenger umgestellt (Regel 2). Markierung bleibt bewusst nicht stapelbar (Mensch). Review APPROVE ohne Tester.
