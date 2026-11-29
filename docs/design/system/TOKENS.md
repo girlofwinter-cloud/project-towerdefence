@@ -64,7 +64,7 @@ Erzeugt aus `tokens.json` mit `node scripts/design-tokens.mjs`. Nicht von Hand �
 | `darkwood-a` | `#6b4a2e` | Falkenauge: dunkles Holz hell (Galerie, Kappe). |
 | `darkwood-b` | `#3a2414` | Falkenauge: dunkles Holz dunkel, Tür. |
 | `mark` | `#ff4f6e` | Markierung des Falkenauges, Linse (nur mit ink-Umriss auf dem Feld). |
-| `laser` | `#ff2a3a` | Falkenauge: roter Laser (Zielstrahl durchgehend mit Schein, kein ink-Umriss; Schuss-Spur, Geschoss, Fadenkreuz) (B-259). |
+| `laser` | `#ff2a3a` | Falkenauge: roter Laser (Zielstrahl durchgehend mit Schein, kein ink-Umriss; Schuss-Spur, Fadenkreuz) (B-259). |
 | `laser-core` | `#ffd6dc` | Falkenauge: heller Kern des Zielstrahls, Linsen-Punkt, Geschoss-Kugel. |
 | `laser-glow` | `rgba(255,42,58,0.4)` | Falkenauge: Schein um Zielstrahl, Schuss-Spur, Linse und Einschlag-Blitz (entfällt bei reduzierter Bewegung, außer an der Linse). |
 | `iron-a` | `#5d5470` | Sturmspule (Blitz Stufe 3): Eisen hell (B-174). |
