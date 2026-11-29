@@ -9,6 +9,7 @@ import { PROGRESS_KEY, MAX_WAVES, ENDLESS_SAVE_KEY } from '../../src/config.js';
 import { createGame } from '../../src/game.js';
 import { snapshotRun } from '../../src/endless-save.js';
 import { MAP_ORDER } from '../../src/progress.js';
+import { selectMap } from './tile.mjs';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
@@ -36,15 +37,17 @@ async function open(viewport, { phone = false, run = null, progress = PROGRESS, 
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto(url);
-  await page.waitForSelector('#start-screen:not([hidden]) .map-card.current');
+  await page.waitForSelector('#start-screen:not([hidden]) .map-tab.current');
   if (mode === 'endless') {
     await page.click('.start-mode [data-mode="endless"]');
-    await page.waitForSelector('#start-screen.endless .map-card .map-name');
+    await page.waitForSelector('#start-screen.endless .book-play');
   }
   return { ctx, page, errors };
 }
+// B-253: Karte per Reiter wählen, der Goldknopf startet (bzw. setzt den gespeicherten Lauf fort)
 async function startMap(page) {
-  await page.click(`.map-card[data-map="${M0}"]`);
+  await selectMap(page, M0);
+  await page.click('.book-play');
   await page.waitForSelector('#start-screen', { state: 'hidden' });
 }
 async function finishWave(page) {
@@ -88,7 +91,7 @@ test('B-252 Randfall: Wechsel Endlos -> Normal entfernt die Klasse endless, „/
   await page.click('#menu-maps');
   await page.waitForSelector('#start-screen:not([hidden])');
   await page.click('.start-mode [data-mode="normal"]');
-  await page.waitForSelector('#start-screen:not(.endless) .map-card.current');
+  await page.waitForSelector('#start-screen:not(.endless) .map-tab.current');
   page.once('dialog', (d) => d.accept());
   await startMap(page);
   assert.equal(await page.evaluate(() => window.__game().mode), 'normal');
