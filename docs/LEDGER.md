@@ -270,3 +270,8 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 - Prototyp überarbeitet (Variante D Prunk, Name Königsjäger), 7 Bauvorlagen in docs/design/elemente/ (Königsjäger, Gift, Netz, Mehrfachschuss, Schutzbruch, Gewitter, Falkenauge-Laser).
 - Netz-Regel (Mensch): lädt nach 4 Salven, fliegt nur bei Flieger/Irrlicht/Glutling/Boss; Mehrfachschuss bleibt mit Gift.
 - Offen: neue Tokens (poison*, heal, net-*, ward-*, shell-plate) ins Design-System, Kosten Königsjäger.
+
+## 2026-11-29 Tokens Turm-Rollen (orchestrator)
+- 9 neue Farb-Tokens für B-257/B-258: poison, poison-dark, poison-light, heal, net-rope, net-weight, ward-ring, ward-fill, shell-plate.
+- TOKENS.md/tokens.css neu erzeugt; Claude Design (Design-System) auf Repo-Stand gebracht (war 168, jetzt 395 Farben).
+- Nächster Schritt: Pipeline B-257 + B-258 auf Testserver.

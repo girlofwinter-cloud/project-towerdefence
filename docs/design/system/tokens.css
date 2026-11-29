@@ -386,6 +386,15 @@
   --nm-rune-core: #f0dcff;
   --nm-soulflame-core: #e6f6ff;
   --nm-rim-crypt: #c8d8ff;
+  --poison: #a6e22e;
+  --poison-dark: #4e7d12;
+  --poison-light: #c8f27a;
+  --heal: #78f0aa;
+  --net-rope: var(--path-mid);
+  --net-weight: var(--stone-c);
+  --ward-ring: rgba(190,235,255,0.9);
+  --ward-fill: rgba(120,200,255,0.28);
+  --shell-plate: #9aa6b2;
   --font-display: 'Lilita One', 'Trebuchet MS', sans-serif;
   --font-body: 'Trebuchet MS', 'Segoe UI', system-ui, sans-serif;
   --space-hairline: 2px;
