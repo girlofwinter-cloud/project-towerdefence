@@ -139,7 +139,9 @@ export function drawMasterTrails(ctx, state, reduced = false) {
       for (const [c, w] of layers) line(ctx, tail[0], tail[1], p.x, p.y, c, w);
     } else if (p.master.markDuration) {
       towerMuzzle(t, 3, pt);
+      // B-259: roter Laser (Schein, kräftig rot, heller Kern)
       if (!reduced) line(ctx, pt[0], pt[1], p.x, p.y, MK.traceGlow, MK.traceGlowW);
+      line(ctx, pt[0], pt[1], p.x, p.y, MK.traceRed, MK.traceRedW);
       line(ctx, pt[0], pt[1], p.x, p.y, MK.trace, MK.traceW);
     }
   }
@@ -472,7 +474,8 @@ function drawAimBeams(ctx, state, reduced) {
     ctx.globalAlpha = reduced ? 1 : 0.65 + 0.35 * Math.sin(time * 40);
     ctx.setLineDash(MK.aimDash);
     line(ctx, pt[0], pt[1], target.x, target.y, M.ink, MK.aimW + 2);
-    line(ctx, pt[0], pt[1], target.x, target.y, MK.color, MK.aimW);
+    line(ctx, pt[0], pt[1], target.x, target.y, MK.aimColor, MK.aimW);
+    line(ctx, pt[0], pt[1], target.x, target.y, MK.aimCore, MK.aimCoreW);
     ctx.setLineDash([]);
     ctx.restore();
   }

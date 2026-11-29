@@ -254,3 +254,14 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 - Kartenwahl als aufgeschlagenes Buch fertig entworfen: Desktop, Handy 844/667, Normal/Albtraum/Endlos, gesperrte Zustände; mehr als 6 Karten per Reiterspalte mit Blätterleisten (Variante 1, vom Menschen gewählt).
 - Bauvorlage docs/design/elemente/Startbildschirm-Kartenblatt.md; Entwurf in Claude Design (Kartentisch – Startbildschirm).
 - Freigegeben als B-253 (eigener PR, Testserver). Neue Tokens nötig: paper-*, nm-paper-*, ok-green, size-book u. a.
+
+## 2026-11-29 – Turm-Rollen und Endlos-Tiefe (Brainstorm, designer)
+- Spieler-Feedback Endlos Wiese Welle 88: Messung zeigt volles Scharfschützen-Brett so stark wie perfektes Spiel, Gold stapelt sich ab Welle 30.
+- Backlog B-255 bis B-260 (Turm-Rollen zuerst, Endlos zurückgestellt); designer-Prototyp "Turm-Rollen" in Claude Design, 5 Flächen, ungeprüft gerendert.
+- Offen: Designfragen (Giftfarbe, Name Höchststufe, Laser-Stärke), Bauvorlagen vor B-257/B-259.
+
+## 2026-11-29 · B-259 · Falkenauge roter Laser
+- Ergebnis: fertig, Branch agent/falkenauge-rot, PR folgt
+- Tests: npm test 919 grün, e2e 152 grün
+- Entscheidungen: nur Stufe 3 rot (Spur 3 Schichten, Zielstrahl dicker mit Kern, Geschoss rot), Tokens laser/laser-core/laser-glow über tokens.json; Zähltest "Marke nur solange markiert" zählt jetzt auch aimColor (Regel 2). Review APPROVE ohne Tester.
+- Offen: Zielstrahl weiter gestrichelt (Designfrage); Claude-Design-System um Laser-Tokens nachziehen.

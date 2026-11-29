@@ -2,7 +2,7 @@
 
 Erzeugt aus `tokens.json` mit `node scripts/design-tokens.mjs`. Nicht von Hand ändern.
 
-## Farben (393)
+## Farben (396)
 
 | Token | Wert | Verwendung |
 |---|---|---|
@@ -63,7 +63,10 @@ Erzeugt aus `tokens.json` mit `node scripts/design-tokens.mjs`. Nicht von Hand �
 | `brick-line` | `#5a2016` | Falkenauge: Fugen. |
 | `darkwood-a` | `#6b4a2e` | Falkenauge: dunkles Holz hell (Galerie, Kappe). |
 | `darkwood-b` | `#3a2414` | Falkenauge: dunkles Holz dunkel, Tür. |
-| `mark` | `#ff4f6e` | Markierung und Zielstrahl des Falkenauges, Linse (nur mit ink-Umriss auf dem Feld). |
+| `mark` | `#ff4f6e` | Markierung des Falkenauges, Linse (nur mit ink-Umriss auf dem Feld). |
+| `laser` | `#ff2a3a` | Falkenauge: roter Laser (Zielstrahl über ink-Umriss, Schuss-Spur, Geschoss-Spur) (B-259). |
+| `laser-core` | `#ffd6dc` | Falkenauge: heller Kern des Lasers, Geschoss-Kugel. |
+| `laser-glow` | `rgba(255,42,58,0.4)` | Falkenauge: Schein um die Schuss-Spur (entfällt bei reduzierter Bewegung). |
 | `iron-a` | `#5d5470` | Sturmspule (Blitz Stufe 3): Eisen hell (B-174). |
 | `iron-b` | `#3a3346` | Sturmspule: Eisen dunkel, Füße. |
 | `copper-a` | `#e8a070` | Sturmspule: Kupfer Licht. |

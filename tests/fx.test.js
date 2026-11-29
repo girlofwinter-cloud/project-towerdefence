@@ -1795,6 +1795,34 @@ async function colorCalls(s, reduced, pass) {
   return calls;
 }
 
+test('B-259: Falkenauge zeichnet Schuss-Spur, Zielstrahl und Geschoss rot; Stufe 1-2 bleibt gelb', async () => {
+  const { MASTER_FX, FX_STYLE } = await import('../src/config.js');
+  const { getFx, drawProjectileFx } = await import('../src/render-fx.js');
+  const MK = MASTER_FX.mark;
+  const strokes = (calls) => calls.filter(([k]) => k === 'stroke').map(([, , stroke]) => stroke);
+  for (const reduced of [false, true]) {
+    const trail = strokes(await colorCalls(masterScene(), reduced, 'drawMasterTrails'));
+    assert.ok(trail.includes(MK.traceRed) && trail.includes(MK.trace), 'Spur rot mit hellem Kern');
+    assert.equal(trail.includes(MK.traceGlow), !reduced, 'Schein nur ohne reduzierte Bewegung');
+    assert.ok(!trail.includes('#ffffff'), 'keine weiße Spur mehr');
+    const over = strokes(await colorCalls(masterScene(), reduced, 'drawMasterOver'));
+    assert.ok(over.includes(MK.aimColor) && over.includes(MK.aimCore), 'Zielstrahl rot mit hellem Kern');
+  }
+  assert.ok(MK.aimW > 1.6, 'Zielstrahl dicker als vorher');
+  // Geschoss: Stufe 3 rot, Stufe 1-2 gelb
+  const fx = getFx();
+  const lvl3 = { x: 100, y: 100, tx: 200, ty: 100, towerType: 'sniper', master: { markDuration: 2 } };
+  const lvl1 = { x: 100, y: 120, tx: 200, ty: 120, towerType: 'sniper' };
+  syncFx(fx, { time: 1, path: { points: [] }, projectiles: [lvl3, lvl1] });
+  const colors = (p) => { const { ctx, st } = logCtx(); assert.ok(drawProjectileFx(ctx, p)); return st.ops.map(([, c]) => c); };
+  const red = colors(lvl3);
+  assert.ok(red.includes(MK.shotBeam) && red.includes(MK.shotBullet));
+  assert.ok(!red.includes(FX_STYLE.sniper.beam) && !red.includes(FX_STYLE.sniper.bullet));
+  const yellow = colors(lvl1);
+  assert.ok(yellow.includes(FX_STYLE.sniper.beam) && yellow.includes(FX_STYLE.sniper.bullet));
+  assert.ok(!yellow.includes(MK.shotBeam));
+});
+
 test('Stufe 3 Effekte: Teilchen-Obergrenze hält auch bei vielen Aufstiegen', async () => {
   const { MASTER_FX } = await import('../src/config.js');
   const { masterBudgetLeft } = await import('../src/render-master.js');
@@ -1840,7 +1868,8 @@ test('Stufe 3 Effekte: Reif nur an Bodengegnern (nicht Fledermaus, Glutling, ein
   assert.equal(rimeAt(await colorCalls(s, false, 'drawMasterUnder')), 1, 'nur der Goblin auf dem Eis');
   s.enemies[4].frozenUntil = s.time + 1;
   assert.equal(rimeAt(await colorCalls(s, false, 'drawMasterUnder')), 0, 'eingefroren: Eisblock statt Reif');
-  const marks = (calls) => calls.filter(([k, , stroke]) => k === 'stroke' && stroke === MASTER_FX.mark.color).length;
+  // Zielstrahl ist seit B-259 roter Laser (aimColor), die Marken bleiben in mark.color
+  const marks = (calls) => calls.filter(([k, , stroke]) => k === 'stroke' && (stroke === MASTER_FX.mark.color || stroke === MASTER_FX.mark.aimColor)).length;
   const s2 = masterScene();
   assert.ok(marks(await colorCalls(s2, false, 'drawMasterOver')) >= 3, 'zwei Marken und der Zielstrahl');
   for (const e of s2.enemies) e.markedUntil = 0;
