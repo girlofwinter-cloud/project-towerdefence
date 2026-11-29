@@ -673,3 +673,25 @@ Freigegeben am 28.11.2026: als B-249 bis B-252 in `docs/BACKLOG.md` (umnummerier
 - Aufwand: S
 - Idee: (1) Speicherstand-Prüfung: Summe der Bonus-Stapel höchstens floor(Welle / 5) (src/endless-save.js, manipulierte Stände). (2) Zinsen nur einmal anzeigen (Münz-Effekt am Weg oder Meldung, nicht beides; src/game.js / src/main.js). (3) Bonus-Karte als Bauteil ins Design-System. (4) Lauf ab Welle 25 mit „neuer Lauf“ verworfen: Karte zeigt Abzeichen zusammen mit „Noch nicht gespielt“ (Rekord erst am Laufende).
 - Akzeptanzkriterien: je Punkt ein Unit-Test bzw. Bauteil-Eintrag.
+
+### B-255: Endlos: Wetter je Welle (Platzierung und Turmwahl statt einer Turmsorte)
+- Status: vorschlag
+- Aufwand: L
+- Idee: Spieler-Feedback 29.11. (Wiese bis Welle 88): Ab Welle 30 gibt es nichts mehr zu entscheiden, das Brett voller Scharfschützen auf Höchststufe (plus Frost) gewinnt. Messung (volles Brett, Höchststufe, Wiese): nur Scharfschützen halten Welle 70 ohne Lebensverlust wie das perfekte Spiel, der Kanonen-Mix nicht. Lösung: Im Endlos-Modus bringt ab Welle 10 jede Welle ein Wetter (per Lauf-Seed, nie zweimal dasselbe hintereinander, eine Welle vorher in der Vorschau angekündigt). Jedes Wetter stärkt eine Turmsorte und schwächt eine andere, so dass kein reines Brett alle Wetter übersteht:
+  - Nebel: Reichweite aller Türme mal 0,6 (trifft den Scharfschützen mit Reichweite 6 am stärksten), Türme nah am Weg zählen.
+  - Sturm: Geschosse langsamer (mal 0,6), Blitzturm +25 % Schaden und +2 Kettensprünge.
+  - Frostnacht: Frost verlangsamt und friert länger, Kanonen-Brand aus.
+  - Hitzewelle: Frost-Verlangsamung halbiert, Kanone +25 % Schaden.
+  - Klar: kein Effekt (Pause zwischen den Wettern).
+  Alle Zahlen in `ENDLESS.weather` (src/config.js), Wirkung in game.js, Anzeige im HUD und in der Wellen-Vorschau. Zusammen mit B-256 wird Umbauen zwischen den Wellen zur Strategie. Offen für den Menschen: Ab welcher Welle, jede Welle oder jede zweite, und ob Verkaufen im Endlos-Modus mehr erstattet.
+- Akzeptanzkriterien:
+  - Unit-Tests: Wetter deterministisch je Seed und Welle, nie zweimal hintereinander, Effekte wirken (Reichweite, Schaden, Verlangsamung) nur in der Welle.
+  - Balancing (tests/balance/endless.test.js): Das volle Brett nur aus Scharfschützen (und eins nur aus Blitztürmen) verliert mindestens 10 Wellen früher als das perfekte Spiel; das perfekte Spiel erreicht weiter etwa Welle 70 bis 90.
+
+### B-256: Endlos: Überstufen über die Höchststufe (Gold sinnvoll ausgeben)
+- Status: vorschlag
+- Aufwand: M
+- Idee: Messung 29.11.: Ab etwa Welle 30 ist das Brett voll und alles auf Höchststufe, danach stapelt sich das Gold (Lauf-Ende Wiese: Kanonen-Mix rund 370.000, nur Blitz rund 130.000). Im Endlos-Modus lassen sich Türme über die Höchststufe hinaus aufrüsten (Überstufe 1, 2, ...), jede Stufe +15 % Schaden, Kosten verdoppeln sich je Stufe. Dann bleibt bis zum Schluss die Frage „welchen Turm verstärke ich“ (passend zum Wetter aus B-255). Zahlen in `ENDLESS.overLevel` (src/config.js).
+- Akzeptanzkriterien:
+  - Unit-Tests: Überstufe nur im Endlos-Modus, Kosten und Schaden wie in config, Speichern/Fortsetzen (src/endless-save.js) behält die Stufe.
+  - Balancing: in den Endlos-Läufen bleibt das Gold bis Welle 60 unter einem festen Deckel (z. B. 20.000), die Wand (Welle 99 unerreichbar) bleibt.
