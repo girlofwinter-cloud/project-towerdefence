@@ -547,7 +547,9 @@ function drawAimBeams(ctx, state, reduced) {
     if (!target || !ok(target.x, target.y)) continue;
     towerMuzzle(t, 3, pt);
     ctx.save();
-    ctx.globalAlpha = reduced ? 1 : 0.65 + 0.35 * Math.sin(time * 40);
+    // B-259: gestrichelter Zielstrahl über ink-Umriss, blinkt schnell (Entscheidung Mensch)
+    const [base, amp, hz] = MK.aimBlink;
+    ctx.globalAlpha = reduced ? 1 : base + amp * Math.sin(time * hz);
     ctx.setLineDash(MK.aimDash);
     line(ctx, pt[0], pt[1], target.x, target.y, M.ink, MK.aimW + 2);
     line(ctx, pt[0], pt[1], target.x, target.y, MK.aimColor, MK.aimW);

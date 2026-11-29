@@ -45,7 +45,7 @@ test('Turm bauen per Klick (Bau-Ring)', async () => {
   assert.ok(await page.locator('#shop').isHidden(), 'Ring nach dem Bauen zu');
   const s = await page.evaluate(() => ({ gold: window.__game().gold, towers: window.__game().towers.length }));
   assert.equal(s.towers, 1);
-  assert.equal(s.gold, goldBefore - 50);
+  assert.equal(s.gold, goldBefore - 55); // B-257: Pfeil kostet 55
 });
 
 test('Fähigkeit Meteor: Q drücken, aufs Feld klicken löst aus', async () => {

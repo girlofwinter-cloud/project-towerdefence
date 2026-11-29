@@ -435,3 +435,24 @@ Ersetzt die Skizzen-Optik (Filter) durch das ausgearbeitete Design. Nur Optik, M
 - Akzeptanzkriterien:
   - Render-Test: Höchststufe zeichnet rote Spur, Stufe 1-2 gelbe.
   - e2e grün.
+
+### B-250: Bonus-Wahl: Handy-Schriften auf Tokens, "20 %" ohne Umbruch
+- Status: fertig (2026-11-29, Branch agent/endlos-ui)
+- Aufwand: S (style.css, Texte in config.js bonusPool)
+- Idee: Handy: `.bc-name` auf `label` 15/20, `.bc-text` auf `body-small` 14/1.3, `.bc-stack` auf `ring-text` 13/1.3. Geschütztes Leerzeichen vor "%" in den Bonus-Texten.
+- Akzeptanzkriterien:
+  - Auf 667x375 alle Schriften in #bonus-pick mit Token-Werten (13, 14, 15); keine Zeile beginnt mit "%"; `.bonus-panel` höchstens 180 px hoch, ohne Scrollen.
+
+### B-251: Endlos-Wellenende: Meilenstein und Zinsen zusammen sichtbar
+- Status: fertig (2026-11-29, Branch agent/endlos-ui)
+- Aufwand: S (main.js trackEndlessRun, style.css)
+- Idee: Meilensteine (25/50/75) fallen immer auf eine Bonus-Wahl-Welle: die Plakette (#bonus-pick, z-index 19) verdeckt die Meldung (#message, z-index 14), und der zweite flash überschreibt die Zinsen. Eine gemeinsame Meldung "Bronze-Abzeichen! · Zinsen +12" (ttl 3), bei offener Bonus-Wahl über der Plakette (z-index > 19 oder Kopfzeile in `.bonus-panel`).
+- Akzeptanzkriterien:
+  - e2e: Welle 25 endet mit Zinsen > 0; #message enthält "Meilenstein" und "Zinsen"; elementFromPoint in der Mitte von #message ist #message, auch bei sichtbarem #bonus-pick.
+
+### B-252: Endlos-HUD: Wellenzahl und Rekord bleiben in der Plakette
+- Status: fertig (2026-11-29, Branch agent/endlos-ui)
+- Aufwand: S (style.css, ggf. hud.js-Text)
+- Idee: Handy: Rekord kleiner (`badge` 14/17) unter die Wellenzahl statt rechts anhängen ("115 Rekord 128" läuft aus der Plakette).
+- Akzeptanzkriterien:
+  - Auf 667x375 und 844x390 bei Welle 115 und Rekord 128 liegt #wave vollständig in der HUD-Plakette (Bounding-Box-Test).

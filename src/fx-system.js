@@ -4,7 +4,7 @@
 // Alles ist vorab allokiert (feste Pools, Typed Arrays); im Hotpath entstehen keine Objekte.
 // Zufall ist deterministisch (tileRand mit Zaehler), niemals Math.random.
 import { tileRand } from './decor.js';
-import { BOSS_ENTRY, FX_STYLE, isBoss, TILE } from './config.js';
+import { BOSS_ENTRY, FX_STYLE, MASTER_FX, isBoss, TILE } from './config.js';
 
 export const MAX_PARTICLES = 256; // feste Obergrenze, ist der Pool voll wird das Aelteste ueberschrieben
 export const MAX_TRACKED = 256; // gleichzeitig verfolgte Projektile (Schweif-Richtung, Treffer-Erkennung)
@@ -20,6 +20,7 @@ export const K_COIN = 5;
 export const K_DUST = 6; // Staub beim Boss-Auftritt (B-095), liegt unter den Gegnern
 export const K_ROCK = 7; // Gesteinsbrocken beim Meteor-Einschlag (B-112), fliegen im Bogen
 export const K_SUMMON = 8; // B-127: grüne Lichtfunken bei der Beschwörung der Nekromantin, steigen auf
+export const K_LASER = 9; // B-259: Einschlag-Blitz des Falkenauges (Scharfschütze Stufe 3)
 
 // Projektil-Typcodes (0 = unbekannt)
 const TYPE_CODE = { arrow: 1, cannon: 2, frost: 3, sniper: 4 };
@@ -30,8 +31,8 @@ export const T_SNIPER = 4;
 
 // Physik je Partikelart (Index = Art): Schwerkraft in px/s^2 (negativ = steigt), Daempfung pro Sekunde.
 // Muenzen haben keine Schwerkraft: ihr Hopser kommt aus coinHop (B-068), die Physik treibt sie nur seitlich.
-const GRAVITY = new Float32Array([0, -14, 40, 160, 0, 0, -10, 520, -30]);
-const DRAG = new Float32Array([0, 1.5, 2, 3, 0, 4, 3, 1, 2]);
+const GRAVITY = new Float32Array([0, -14, 40, 160, 0, 0, -10, 520, -30, 0]);
+const DRAG = new Float32Array([0, 1.5, 2, 3, 0, 4, 3, 1, 2, 0]);
 
 // Screen-Shake
 export const SHAKE_MAX = 3; // Pixel, harte Obergrenze
@@ -62,6 +63,7 @@ export function createFx() {
     slotOf: new WeakMap(),
     sActive: new Uint8Array(MAX_TRACKED),
     sType: new Uint8Array(MAX_TRACKED),
+    sLaser: new Uint8Array(MAX_TRACKED), // 1 = Falkenauge-Geschoss (Einschlag-Blitz statt Treffer-Stern)
     sStamp: new Int32Array(MAX_TRACKED),
     sX: new Float32Array(MAX_TRACKED),
     sY: new Float32Array(MAX_TRACKED),
@@ -202,6 +204,7 @@ export function trackProjectile(fx, p) {
     fx.sType[s] = Object.hasOwn(TYPE_CODE, p.towerType) ? TYPE_CODE[p.towerType] : 0;
     fx.sOx[s] = x;
     fx.sOy[s] = y;
+    fx.sLaser[s] = p.master && p.master.markDuration ? 1 : 0;
     // Startrichtung: zum Ziel
     const dx = tx - x;
     const dy = ty - y;
@@ -243,14 +246,16 @@ export function sweepProjectiles(fx) {
   for (let s = 0; s < MAX_TRACKED; s++) {
     if (!fx.sActive[s] || fx.sStamp[s] === fx.frame) continue;
     fx.sActive[s] = 0;
-    spawnHit(fx, fx.sType[s], fx.sTx[s], fx.sTy[s]);
+    spawnHit(fx, fx.sType[s], fx.sTx[s], fx.sTy[s], fx.sLaser[s] === 1);
   }
 }
 
 // Treffer-Blitz plus Funken bzw. Eis. Kanonentreffer zeigt die Explosion (kind 'explosion').
-export function spawnHit(fx, type, x, y) {
+// laser: Falkenauge (Stufe 3) zeigt statt des kleinen Sterns den Einschlag-Blitz (B-259).
+export function spawnHit(fx, type, x, y, laser = false) {
   if (type === T_CANNON) return;
-  spawnParticle(fx, K_FLASH, x, y, 0, 0, FX_STYLE.hit.flashLife, 6); // Dauer rein optisch (STIL.md: 0,08 s)
+  if (laser) spawnParticle(fx, K_LASER, x, y, 0, 0, MASTER_FX.mark.traceLife, MASTER_FX.mark.flashR);
+  else spawnParticle(fx, K_FLASH, x, y, 0, 0, FX_STYLE.hit.flashLife, 6); // Dauer rein optisch (STIL.md: 0,08 s)
   const n = type === T_FROST ? 5 : 3;
   const kind = type === T_FROST ? K_ICE : K_SPARK;
   for (let i = 0; i < n; i++) {

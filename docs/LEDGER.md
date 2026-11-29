@@ -270,3 +270,40 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 - Prototyp überarbeitet (Variante D Prunk, Name Königsjäger), 7 Bauvorlagen in docs/design/elemente/ (Königsjäger, Gift, Netz, Mehrfachschuss, Schutzbruch, Gewitter, Falkenauge-Laser).
 - Netz-Regel (Mensch): lädt nach 4 Salven, fliegt nur bei Flieger/Irrlicht/Glutling/Boss; Mehrfachschuss bleibt mit Gift.
 - Offen: neue Tokens (poison*, heal, net-*, ward-*, shell-plate) ins Design-System, Kosten Königsjäger.
+
+## 2026-11-29 Tokens Turm-Rollen (orchestrator)
+- 9 neue Farb-Tokens für B-257/B-258: poison, poison-dark, poison-light, heal, net-rope, net-weight, ward-ring, ward-fill, shell-plate.
+- TOKENS.md/tokens.css neu erzeugt; Claude Design (Design-System) auf Repo-Stand gebracht (war 168, jetzt 395 Farben).
+- Nächster Schritt: Pipeline B-257 + B-258 auf Testserver.
+
+### 2026-11-29 – Blitzturm-Sound (agent/blitz-sound)
+- Schuss: elektrischer Zap (Kenney laserLarge_003/004), Gewitter Stufe 3: neuer Donner-Ton (sfx_100_v2, CC0 bestätigt).
+- Neues Ton-Ereignis 'storm' in sound-events.js; 3 neue Tests, Schlüsselliste B-114 um 'storm' erweitert.
+- Unit 922/922, e2e 152/152 grün. Wunsch des Menschen, kein Backlog-Eintrag.
+## 2026-11-29 · B-259 (Nachbesserung) · Falkenauge-Laser nach Zielbild
+- Ergebnis: fertig, Branch agent/falkenauge-zielstrahl
+- Tests: npm test 921 grün, e2e 152 grün, Balancing 35 grün (fx-system.js berührt)
+- Entscheidungen: Mensch wollte Zielstrahl durchgehend wie Prototyp "Turm-Rollen" Fläche 4 und Schuss ebenso angeglichen: Zielstrahl 3 Lagen, Glimmen, Fadenkreuz, Linse; Schuss-Spur 12/5 px mit cream-Kern, Einschlag-Blitz 0,15 s. Zähltest "Marke nur solange markiert" um den Fadenkreuz-Strich erhöht (Regel 2). Review APPROVE ohne Tester.
+- Offen: einmaliger nicht reproduzierbarer Unit-Test-Fehlschlag (zweimal beim Reviewer beobachtet), Ursache unbekannt.
+
+## 2026-11-29 · B-259 (Nachbesserung 2) · Falkenauge ohne Strichelspur
+- Ergebnis: fertig, Branch agent/falkenauge-ohne-strichel
+- Tests: npm test 921 grün, e2e 152 grün
+- Entscheidungen: Mensch will auf Stufe 3 nur den durchgehenden Laser; rote Strichelspur am Geschoss entfernt, Kugel bleibt, shotBeam gelöscht. B-259-Test strenger umgestellt (Regel 2). Markierung bleibt bewusst nicht stapelbar (Mensch). Review APPROVE ohne Tester.
+
+- 2026-11-29 · Scharfschütze Stufe 3 lauter · Laser-Ton gain 0.22 -> 0.45 (Spieler-Feedback: zu leise) · in PR #174 · Unit-Tests grün
+
+## 2026-11-29 · B-259 (Nachbesserung 3) · Zielstrahl wieder gestrichelt
+- Ergebnis: fertig, Branch agent/falkenauge-strichel-zurueck
+- Tests: npm test 924 grün, e2e 152 grün
+- Entscheidungen: Mensch fand gestrichelten Zielstrahl besser: zurück auf gestrichelt mit ink-Umriss, Rot 3 px, Kern, schnelles Blinken (reduced: kein Blinken); Fadenkreuz und Linse entfallen. Zähltest zurück auf >=3/1 (Regel 2). Markierungs-Ring unverändert, sichtbar nur bei überlebenden Gegnern. Review APPROVE ohne Tester.
+- Offen: seltener nicht reproduzierbarer Unit-Test-Fehlschlag (dreimal von Reviewern gesehen), Ursache suchen.
+
+## 2026-11-29 · B-250/B-251/B-252 Endlos-UI · orchestrator
+- Ergebnis: Bonus-Wahl Handy-Schriften auf Tokens + "20 %" ohne Umbruch; Meilenstein · Zinsen · Rekord als eine Meldung über der Bonus-Wahl; Handy-HUD Rekord unter der Wellenzahl
+- Tests: npm test 924, e2e 155 + 5 Randfälle grün; Tester PASS, Reviewer APPROVE ohne Muss-Punkte
+- Offen: B-249 wartet auf B-253 (Startkopf wird dort umgebaut); neue Maße (Bonus-Padding 4/8/6, Rekord-Versatz -28px) ins Design-System
+
+## 2026-11-29 · Scharfschütze Stufe 3 leiser · orchestrator
+- Ergebnis: Laser-Ton gain 0.45 -> 0.35 (Mensch auf Testserver: zu laut)
+- Tests: npm test 924 grün

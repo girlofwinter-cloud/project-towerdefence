@@ -843,12 +843,12 @@ export const ENDLESS = {
   // reward (Kopfgeld mal factor), abilityCooldown (Abklingzeit der Fähigkeiten mal factor). Stapel wirken multiplikativ.
   bonusPool: {
     ...Object.fromEntries(Object.entries(TOWER_TYPES).map(([type, t]) => [`damage-${type}`,
-      { name: `${t.name}: Schaden`, text: `${t.name} macht 20 % mehr Schaden.`, kind: 'towerDamage', tower: type, factor: 1.2, maxStacks: 3 }])),
-    range: { name: 'Weitblick', text: 'Alle Türme 10 % mehr Reichweite.', kind: 'towerRange', factor: 1.1, maxStacks: 3 },
-    frost: { name: 'Eiseskälte', text: 'Frost-Türme verlangsamen 15 % stärker.', kind: 'slowStrength', factor: 1.15, maxStacks: 2 },
+      { name: `${t.name}: Schaden`, text: `${t.name} macht 20 % mehr Schaden.`, kind: 'towerDamage', tower: type, factor: 1.2, maxStacks: 3 }])),
+    range: { name: 'Weitblick', text: 'Alle Türme 10 % mehr Reichweite.', kind: 'towerRange', factor: 1.1, maxStacks: 3 },
+    frost: { name: 'Eiseskälte', text: 'Frost-Türme verlangsamen 15 % stärker.', kind: 'slowStrength', factor: 1.15, maxStacks: 2 },
     lives: { name: 'Zähe Mauern', text: '+2 Leben und 2 mehr Höchstleben.', kind: 'lives', amount: 2, maxStacks: 3 },
-    bounty: { name: 'Kopfgeld', text: 'Gegner bringen 15 % mehr Gold.', kind: 'reward', factor: 1.15, maxStacks: 3 },
-    cooldown: { name: 'Schnelle Hände', text: 'Fähigkeiten laden 20 % schneller.', kind: 'abilityCooldown', factor: 0.8, maxStacks: 2 },
+    bounty: { name: 'Kopfgeld', text: 'Gegner bringen 15 % mehr Gold.', kind: 'reward', factor: 1.15, maxStacks: 3 },
+    cooldown: { name: 'Schnelle Hände', text: 'Fähigkeiten laden 20 % schneller.', kind: 'abilityCooldown', factor: 0.8, maxStacks: 2 },
   },
 };
 
@@ -1314,9 +1314,14 @@ export const MASTER_FX = {
     rime: 'rgba(143,216,242,0.8)', rimeLine: '#e8fbff', rimeShare: 0.6, rimeRy: 4, rimeTicks: 3, rimeTick: 4,
   },
   mark: {
-    color: '#ff4f6e', aim: 0.6, aimDash: [4, 4], aimW: 3, aimColor: '#ff2a3a', aimCore: '#ffd6dc', aimCoreW: 1.2, traceLife: 0.2, ring: 18, tick: 9, spin: 3, popFrom: 1.6, pop: 0.2, fadeOut: 0.2, tag: true,
-    inkW: 6, lineW: 3, arrow: [18, 11], arrowGap: 6, trace: '#ffd6dc', traceW: 2, traceRed: '#ff2a3a', traceRedW: 4.5, traceGlow: 'rgba(255,42,58,0.4)', traceGlowW: 10,
-    shotBeam: '#ff2a3a', shotBullet: '#ffd6dc', // B-259: roter Laser statt weißer/gelber Spur (nur Stufe 3)
+    color: '#ff4f6e', aim: 0.6, aimW: 3, aimColor: '#ff2a3a', aimCore: '#ffd6dc', aimCoreW: 1.2, traceLife: 0.15, ring: 18, tick: 9, spin: 3, popFrom: 1.6, pop: 0.2, fadeOut: 0.2, tag: true,
+    inkW: 6, lineW: 3, arrow: [18, 11], arrowGap: 6, trace: '#fff3d2', traceW: 2, traceRed: '#ff2a3a', traceRedW: 5, traceGlow: 'rgba(255,42,58,0.4)', traceGlowW: 12,
+    // B-259 Zielbild: Einschlag-Blitz am Ziel (traceLife s), Stern mit Kern in trace (cream) und rotem Schein
+    flashR: 9, flashWaist: 0.3, flashGlowR: 14, flashGrow: 0.4,
+    // B-259: Zielstrahl gestrichelt (aimDash) über ink-Umriss, Alpha blinkt schnell:
+    // aimBlink = [Grundwert, Ausschlag, Frequenz in rad/s] (Entscheidung Mensch)
+    aimDash: [4, 4], aimBlink: [0.65, 0.35, 40],
+    shotBullet: '#ffd6dc', // B-259: helle Geschoss-Kugel ohne Strichelspur (nur Stufe 3)
     tagSize: [46, 20], tagR: 9, tagText: '#ff9e8f', tagFont: '14px "Lilita One", "Trebuchet MS", sans-serif', tagLife: 1, tagTypes: ['tank', 'boss'],
   },
   bolt3: { width: 1.5, branch: 0.4 }, // Kettenblitz der Sturmspule: Breite x 1,5, je Segment ein Ast (Anteil der Segmentlänge)
@@ -2071,8 +2076,11 @@ export const SOUND = {
       'shot:frost':     { files: ['frost-1', 'frost-2', 'frost-3'], gain: 0.2, pitchVar: 0.06 },
       // Scharfschütze: einzelner Gewehrknall (Free Firearm Sound Library, CC0); Stufe 3 "Falkenauge": schwerer Laser
       'shot:sniper':    { files: ['sniper-1', 'sniper-2', 'sniper-3'], gain: 0.33, pitchVar: 0.05 },
-      'shot:sniper:master': { files: ['sniper-master-1', 'sniper-master-2', 'sniper-master-3'], gain: 0.22, pitchVar: 0.05 },
-      'shot:lightning': { files: ['lightning-1', 'lightning-2', 'lightning-3'], gain: 0.18, pitchVar: 0.06 },
+      'shot:sniper:master': { files: ['sniper-master-1', 'sniper-master-2', 'sniper-master-3'], gain: 0.35, pitchVar: 0.05 },
+      // Blitzturm: elektrischer Zap (Kenney laserLarge, andere Aufnahmen als der Scharfschütze Stufe 3)
+      'shot:lightning': { files: ['lightning-1', 'lightning-2', 'lightning-3'], gain: 0.33, pitchVar: 0.06 },
+      // Gewitter der Sturmspule (Blitzturm Stufe 3): Donnerknall mit kurzem Grollen, alle paar Sekunden je Turm
+      storm:            { files: ['storm-1', 'storm-2'], gain: 0.8, pitchVar: 0.06 },
       // Tod: kurze Monster-Schreie (OpenGameArt, CC0); enemyRate = Tonhöhe je Gegnertyp (klein/schnell höher)
       death:            { files: ['death-1', 'death-2', 'death-3', 'death-4'], gain: 0.55, pitchVar: 0.08,
                           enemyRate: { runner: 1.25, grunt: 1.1, healer: 1.05, mage: 1.0, shielded: 0.95, tank: 0.85, skeleton: 1.35, ember: 1.2, wisp: 1.3, bat: 1.4, beetle: 0.9, wail: 1.15, digger: 0.9 } }, // B-214: wail = Klagegeist

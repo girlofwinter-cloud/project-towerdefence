@@ -2,12 +2,12 @@
 
 Erzeugt aus `tokens.json` mit `node scripts/design-tokens.mjs`. Nicht von Hand ändern.
 
-## Farben (386)
+## Farben (395)
 
 | Token | Wert | Verwendung |
 |---|---|---|
 | `ink` | `#2b1a10` | Kontur überall: Ränder von Knöpfen, Plaketten, Figuren, Textumriss. Grund der Preisschilder und Tasten-Badges. style.css --ink, FIGURE_STYLE.outline. |
-| `cream` | `#fff3d2` | Helle Schrift und Zahlen auf Holz und auf ink (15:1 auf ink). Icons auf Holzknöpfen. style.css --cream. |
+| `cream` | `#fff3d2` | Helle Schrift und Zahlen auf Holz und auf ink (15:1 auf ink). Icons auf Holzknöpfen. Kern der Falkenauge-Schuss-Spur und Einschlag-Blitz. style.css --cream. |
 | `muted` | `#e8d3a8` | Nebentext auf Holz (Turm-Panel p). style.css --muted. |
 | `hl` | `#ffe266` | Auswahl und Fokus: Fokusrahmen 3 px, Ring um gewählten Turm, zielende Fähigkeit, Pause aktiv. style.css --hl. |
 | `bad` | `#ff6b5a` | Warnung im Text: wenig Leben (pulsiert). Nur auf ink oder Holz dunkel. style.css --bad. |
@@ -64,9 +64,9 @@ Erzeugt aus `tokens.json` mit `node scripts/design-tokens.mjs`. Nicht von Hand �
 | `darkwood-a` | `#6b4a2e` | Falkenauge: dunkles Holz hell (Galerie, Kappe). |
 | `darkwood-b` | `#3a2414` | Falkenauge: dunkles Holz dunkel, Tür. |
 | `mark` | `#ff4f6e` | Markierung des Falkenauges, Linse (nur mit ink-Umriss auf dem Feld). |
-| `laser` | `#ff2a3a` | Falkenauge: roter Laser (Zielstrahl über ink-Umriss, Schuss-Spur, Geschoss-Spur) (B-259). |
-| `laser-core` | `#ffd6dc` | Falkenauge: heller Kern des Lasers, Geschoss-Kugel. |
-| `laser-glow` | `rgba(255,42,58,0.4)` | Falkenauge: Schein um die Schuss-Spur (entfällt bei reduzierter Bewegung). |
+| `laser` | `#ff2a3a` | Falkenauge: roter Laser (Zielstrahl gestrichelt über ink-Umriss; Schuss-Spur) (B-259). |
+| `laser-core` | `#ffd6dc` | Falkenauge: heller Kern des Zielstrahls, Geschoss-Kugel. |
+| `laser-glow` | `rgba(255,42,58,0.4)` | Falkenauge: Schein um Schuss-Spur und Einschlag-Blitz (entfällt bei reduzierter Bewegung). |
 | `iron-a` | `#5d5470` | Sturmspule (Blitz Stufe 3): Eisen hell (B-174). |
 | `iron-b` | `#3a3346` | Sturmspule: Eisen dunkel, Füße. |
 | `copper-a` | `#e8a070` | Sturmspule: Kupfer Licht. |
@@ -392,6 +392,15 @@ Erzeugt aus `tokens.json` mit `node scripts/design-tokens.mjs`. Nicht von Hand �
 | `nm-rune-core` | `#f0dcff` | - neu: `nm-rune-violet` = #c58aff, `nm-rune-core` = #f0dcff, `nm-soulflame` = #9fe8ff, `nm-soulflame-core` = #e6f6ff, `nm-eye-rune` = #e6b8ff, `nm-rim-crypt` = #c8d8ff (Karte-ZweiFronten-Albtraum, B-194–B-199). |
 | `nm-soulflame-core` | `#e6f6ff` | - neu: `nm-rune-violet` = #c58aff, `nm-rune-core` = #f0dcff, `nm-soulflame` = #9fe8ff, `nm-soulflame-core` = #e6f6ff, `nm-eye-rune` = #e6b8ff, `nm-rim-crypt` = #c8d8ff (Karte-ZweiFronten-Albtraum, B-194–B-199). |
 | `nm-rim-crypt` | `#c8d8ff` | - neu: `nm-rune-violet` = #c58aff, `nm-rune-core` = #f0dcff, `nm-soulflame` = #9fe8ff, `nm-soulflame-core` = #e6f6ff, `nm-eye-rune` = #e6b8ff, `nm-rim-crypt` = #c8d8ff (Karte-ZweiFronten-Albtraum, B-194–B-199). |
+| `poison` | `#a6e22e` | Gift: Pfeilspitzen, Giftfläschchen, Dosen-Ring, Tropfen (Pfeilturm Giftpfeile, B-257). Auf hellem Boden immer mit ink-Umriss. |
+| `poison-dark` | `#4e7d12` | Gift: Schatten und Kontrastlinie (B-257). |
+| `poison-light` | `#c8f27a` | Gift-Text auf ink, z. B. Turm-Info (Kontrast 13,1:1, B-257). |
+| `heal` | `#78f0aa` | Heilung: Schamanen-Aura und Plus der Heilsperre (B-257). |
+| `net-rope` | `{path-mid} = #e8c185` | Fangnetz: Seil (Königsjäger, B-257). |
+| `net-weight` | `{stone-c} = #8a7560` | Fangnetz: Gewichte am Netzrand (B-257). |
+| `ward-ring` | `rgba(190,235,255,0.9)` | Magier-Schildblase: Ring (Schutzbruch, B-258). |
+| `ward-fill` | `rgba(120,200,255,0.28)` | Magier-Schildblase: Fläche (B-258). |
+| `shell-plate` | `#9aa6b2` | Käferschale: Platte, splittert beim Schutzbruch (B-258). |
 
 ## Schrift
 

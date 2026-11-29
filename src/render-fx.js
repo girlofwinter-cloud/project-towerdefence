@@ -2,7 +2,7 @@
 // Transparenz nur ueber globalAlpha innerhalb von save/restore. Keine Allokation pro Frame.
 import {
   createFx, syncFx, shakeOffset, bossEntryProgress, MAX_PARTICLES,
-  K_NONE, K_SMOKE, K_ICE, K_SPARK, K_FLASH, K_COIN, K_DUST, K_ROCK, K_SUMMON, coinHop, coinSpin, meteorPhase,
+  K_NONE, K_SMOKE, K_ICE, K_SPARK, K_FLASH, K_COIN, K_DUST, K_ROCK, K_SUMMON, K_LASER, coinHop, coinSpin, meteorPhase,
   T_ARROW, T_CANNON, T_FROST, T_SNIPER,
 } from './fx-system.js';
 import { BOSS_ENTRY, ENEMY_STYLE, FX_STYLE, STYLE, WIDTH, HEIGHT, TILE, FIGURE_STYLE, MASTER_FX, POISON_FX } from './config.js';
@@ -223,16 +223,19 @@ function drawFrostShard(ctx, x, y, dx, dy, time) {
   ctx.stroke();
 }
 
-// Scharfschuss (Z.125): gelbe gestrichelte Spur hinter einer kleinen Kugel; Falkenauge (Stufe 3) rot (B-259)
+// Scharfschuss (Z.125): gelbe gestrichelte Spur hinter einer kleinen Kugel; Falkenauge (Stufe 3) nur die
+// helle Kugel ohne Strichelspur, dort zeigt der durchgehende Laser (drawMasterTrails) die Bahn (B-259)
 function drawSniperShot(ctx, x, y, dx, dy, laser) {
-  ctx.beginPath();
-  ctx.moveTo(x, y);
-  ctx.lineTo(x - dx * SN.beamLen * U, y - dy * SN.beamLen * U);
-  ctx.strokeStyle = laser ? MASTER_FX.mark.shotBeam : SN.beam;
-  ctx.lineWidth = SN.beamWidth * U;
-  ctx.setLineDash(SN.dash);
-  ctx.stroke();
-  ctx.setLineDash([]);
+  if (!laser) {
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(x - dx * SN.beamLen * U, y - dy * SN.beamLen * U);
+    ctx.strokeStyle = SN.beam;
+    ctx.lineWidth = SN.beamWidth * U;
+    ctx.setLineDash(SN.dash);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
   ctx.beginPath();
   ctx.arc(x, y, SN.bulletR * U, 0, TWO_PI);
   ctx.fillStyle = laser ? MASTER_FX.mark.shotBullet : SN.bullet;
@@ -292,6 +295,31 @@ export function drawParticles(ctx, under = false) {
       const q = r * HI.flashWaist;
       ctx.globalAlpha = HI.flashAlpha * (1 - u);
       ctx.fillStyle = HI.flash;
+      ctx.beginPath();
+      ctx.moveTo(x, y - r);
+      ctx.lineTo(x + q, y - q);
+      ctx.lineTo(x + r, y);
+      ctx.lineTo(x + q, y + q);
+      ctx.lineTo(x, y + r);
+      ctx.lineTo(x - q, y + q);
+      ctx.lineTo(x - r, y);
+      ctx.lineTo(x - q, y - q);
+      ctx.closePath();
+      ctx.fill();
+    } else if (k === K_LASER) {
+      // B-259: Einschlag-Blitz des Falkenauges, roter Schein (nicht bei reduzierter Bewegung) und heller Stern, klingt ab
+      const MK = MASTER_FX.mark;
+      const grow = fx.reduced ? 1 : 1 + u * MK.flashGrow;
+      ctx.globalAlpha = 1 - u;
+      if (!fx.reduced) {
+        ctx.fillStyle = MK.traceGlow;
+        ctx.beginPath();
+        ctx.arc(x, y, MK.flashGlowR * grow, 0, TWO_PI);
+        ctx.fill();
+      }
+      const r = size * grow;
+      const q = r * MK.flashWaist;
+      ctx.fillStyle = MK.trace;
       ctx.beginPath();
       ctx.moveTo(x, y - r);
       ctx.lineTo(x + q, y - q);

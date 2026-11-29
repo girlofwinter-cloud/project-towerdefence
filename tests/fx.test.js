@@ -1815,12 +1815,129 @@ test('B-259: Falkenauge zeichnet Schuss-Spur, Zielstrahl und Geschoss rot; Stufe
   const lvl1 = { x: 100, y: 120, tx: 200, ty: 120, towerType: 'sniper' };
   syncFx(fx, { time: 1, path: { points: [] }, projectiles: [lvl3, lvl1] });
   const colors = (p) => { const { ctx, st } = logCtx(); assert.ok(drawProjectileFx(ctx, p)); return st.ops.map(([, c]) => c); };
+  // gestrichelte Linien zählen: setLineDash mit nicht-leerem Muster, danach stroke
+  const dashed = (p) => {
+    const ops = []; const props = {}; let dash = false;
+    const ctx = new Proxy({}, {
+      get(_, k) {
+        if (k in props) return props[k];
+        return (...a) => {
+          if (k === 'setLineDash') dash = Array.isArray(a[0]) && a[0].length > 0;
+          if (k === 'stroke') ops.push([dash, props.strokeStyle]);
+        };
+      },
+      set(_, k, v) { props[k] = v; return true; },
+    });
+    assert.ok(drawProjectileFx(ctx, p));
+    return ops.filter(([d]) => d).map(([, c]) => c);
+  };
   const red = colors(lvl3);
-  assert.ok(red.includes(MK.shotBeam) && red.includes(MK.shotBullet));
+  assert.ok(red.includes(MK.shotBullet), 'Stufe 3: helle Kugel bleibt');
   assert.ok(!red.includes(FX_STYLE.sniper.beam) && !red.includes(FX_STYLE.sniper.bullet));
+  assert.ok(!red.includes(MK.traceRed), 'Stufe 3: keine rote Spur am Geschoss');
+  assert.deepEqual(dashed(lvl3), [], 'Stufe 3: keine Strichelspur');
   const yellow = colors(lvl1);
   assert.ok(yellow.includes(FX_STYLE.sniper.beam) && yellow.includes(FX_STYLE.sniper.bullet));
-  assert.ok(!yellow.includes(MK.shotBeam));
+  assert.ok(!yellow.includes(MK.shotBullet));
+  assert.deepEqual(dashed(lvl1), [FX_STYLE.sniper.beam], 'Stufe 1-2: gelbe Strichelspur bleibt');
+});
+
+test('B-259: Zielstrahl gestrichelt in drei Lagen (ink, Rot, Kern), blinkt schnell; kein Fadenkreuz, keine Linse; nur Stufe 3', async () => {
+  const { MASTER_FX } = await import('../src/config.js');
+  const MK = MASTER_FX.mark;
+  assert.deepEqual(MK.aimDash, [4, 4]);
+  assert.deepEqual(MK.aimBlink, [0.65, 0.35, 40]);
+  assert.equal(MK.aimW, 3);
+  for (const k of ['aimGlowW', 'aimGlimmer', 'aimGlimmerHz', 'crossR', 'crossTick', 'crossW', 'lensR', 'lensGlowR']) assert.equal(MK[k], undefined, `${k} entfällt`);
+  // Eigenes Protokoll: Farbe, Breite, Strichelung und Alpha je Strich
+  const record = async (s, reduced) => {
+    const mod = await import('../src/render-master.js');
+    const m = mockCtx();
+    const ops = [];
+    let dash = [];
+    const ctx = new Proxy(m.ctx, {
+      get: (t, k) => (typeof t[k] === 'function' ? (...a) => {
+        if (k === 'setLineDash') dash = a[0];
+        ops.push({ k, fill: m.props.fillStyle, stroke: m.props.strokeStyle, w: m.props.lineWidth, alpha: m.props.globalAlpha, dash, a });
+        return t[k](...a);
+      } : t[k]),
+      set: (t, k, v) => { t[k] = v; return true; },
+    });
+    mod.beginMasterFx(s);
+    mod.drawMasterOver(ctx, s, reduced);
+    assert.equal(m.depth, 0);
+    assert.deepEqual(dash, [], 'Strichelung danach zurückgesetzt');
+    return ops;
+  };
+  // Nur der zielende Scharfschütze, ohne Marken und andere Effekte (Gewitter nutzt Strichelung)
+  const aimScene = () => {
+    const s = masterScene();
+    s.towers = [s.towers[1]];
+    s.effects = [];
+    s.projectiles = [];
+    for (const e of s.enemies) e.markedUntil = 0;
+    return s;
+  };
+  const ink = MASTER_FX.ink;
+  for (const reduced of [false, true]) {
+    const s = aimScene();
+    const ops = await record(s, reduced);
+    const beam = ops.filter((o) => o.k === 'stroke' && o.dash.length > 0);
+    assert.deepEqual(beam.map((o) => o.stroke), [ink, MK.aimColor, MK.aimCore], 'Lagen: ink-Umriss, Rot, heller Kern');
+    assert.deepEqual(beam.map((o) => o.w), [MK.aimW + 2, MK.aimW, MK.aimCoreW]);
+    for (const o of beam) assert.deepEqual(o.dash, MK.aimDash, 'gestrichelt');
+    const [base, amp, hz] = MK.aimBlink;
+    const alpha = reduced ? 1 : base + amp * Math.sin(s.time * hz);
+    for (const o of beam) assert.ok(Math.abs(o.alpha - alpha) < 1e-9, `Alpha ${o.alpha}`);
+    const red = ops.filter((o) => o.k === 'stroke' && o.stroke === MK.aimColor);
+    assert.equal(red.length, 1, 'kein Fadenkreuz');
+    assert.ok(!ops.some((o) => o.k === 'arc' && o.a[0] === 150 && o.a[1] === 200), 'kein Kreis am Ziel');
+    assert.ok(!ops.some((o) => o.k === 'fill' && (o.fill === MK.aimCore || o.fill === MK.traceGlow)), 'keine Linse');
+    assert.ok(!ops.some((o) => o.k === 'stroke' && o.stroke === MK.traceGlow), 'kein Schein');
+  }
+  const low = aimScene();
+  low.towers[0].level = 2;
+  const none = await record(low, false);
+  assert.ok(!none.some((o) => o.k === 'stroke' && (o.stroke === MK.aimColor || o.stroke === MK.aimCore || o.dash.length > 0)), 'Stufe 2: kein Zielstrahl');
+});
+
+test('B-259 Zielbild: Schuss-Spur breiter mit cremefarbenem Kern, Einschlag-Blitz am Ziel 0,15 s', async () => {
+  const { MASTER_FX } = await import('../src/config.js');
+  const { K_LASER, K_FLASH } = await import('../src/fx-system.js');
+  const { getFx, drawParticles } = await import('../src/render-fx.js');
+  const MK = MASTER_FX.mark;
+  assert.equal(MK.trace, '#fff3d2', 'Kern cremefarben (Token cream)');
+  assert.equal(MK.traceGlowW, 12);
+  assert.equal(MK.traceRedW, 5);
+  assert.equal(MK.traceLife, 0.15);
+  // Spur über die ganze Länge: von der Mündung bis zum Geschoss
+  const calls = await colorCalls(masterScene(), false, 'drawMasterTrails');
+  const i = calls.findIndex(([k, , st]) => k === 'stroke' && st === MK.trace);
+  const to = calls.slice(0, i).filter(([k]) => k === 'lineTo').pop();
+  assert.deepEqual([to[3], to[4]], [180, 240], 'Kern endet am Geschoss');
+  for (const reduced of [false, true]) {
+    const fx = getFx();
+    const path = { points: [] };
+    const shot = { x: 100, y: 100, tx: 150, ty: 120, towerType: 'sniper', master: { markDuration: 2 } };
+    const plain = { x: 300, y: 100, tx: 350, ty: 120, towerType: 'sniper' };
+    syncFx(fx, { time: 1, path, projectiles: [shot, plain] }, reduced);
+    syncFx(fx, { time: 1.01, path, projectiles: [] }, reduced);
+    const lasers = [...fx.pkind.keys()].filter((j) => fx.pkind[j] === K_LASER);
+    assert.equal(lasers.length, 1, 'genau ein Blitz, nur beim Falkenauge');
+    assert.deepEqual([fx.px[lasers[0]], fx.py[lasers[0]]], [150, 120], 'Blitz am Ziel');
+    assert.ok(Math.abs(fx.plife[lasers[0]] - 0.15) < 1e-6);
+    assert.ok(fx.pkind.includes(K_FLASH), 'Stufe 1-2 behält den kleinen Treffer-Stern');
+    const { ctx, st } = logCtx();
+    drawParticles(ctx);
+    const fills = st.ops.filter(([k]) => k === 'fill').map(([, c]) => c);
+    assert.ok(fills.includes(MK.trace), 'heller Kern');
+    assert.equal(fills.includes(MK.traceGlow), !reduced, 'roter Schein nur ohne reduzierte Bewegung');
+    assert.equal(st.depth, 0);
+    updateParticles(fx, 0.14);
+    assert.ok(fx.pkind.includes(K_LASER), 'nach 0,14 s noch sichtbar');
+    updateParticles(fx, 0.02);
+    assert.ok(!fx.pkind.includes(K_LASER), 'nach 0,16 s verschwunden');
+  }
 });
 
 test('Stufe 3 Effekte: Teilchen-Obergrenze hält auch bei vielen Aufstiegen', async () => {
@@ -1868,10 +1985,10 @@ test('Stufe 3 Effekte: Reif nur an Bodengegnern (nicht Fledermaus, Glutling, ein
   assert.equal(rimeAt(await colorCalls(s, false, 'drawMasterUnder')), 1, 'nur der Goblin auf dem Eis');
   s.enemies[4].frozenUntil = s.time + 1;
   assert.equal(rimeAt(await colorCalls(s, false, 'drawMasterUnder')), 0, 'eingefroren: Eisblock statt Reif');
-  // Zielstrahl ist seit B-259 roter Laser (aimColor), die Marken bleiben in mark.color
+  // Zielstrahl ist seit B-259 roter Laser (aimColor), die Marken bleiben in mark.color.
   const marks = (calls) => calls.filter(([k, , stroke]) => k === 'stroke' && (stroke === MASTER_FX.mark.color || stroke === MASTER_FX.mark.aimColor)).length;
   const s2 = masterScene();
-  assert.ok(marks(await colorCalls(s2, false, 'drawMasterOver')) >= 3, 'zwei Marken und der Zielstrahl');
+  assert.ok(marks(await colorCalls(s2, false, 'drawMasterOver')) >= 3, 'zwei Marken und Zielstrahl');
   for (const e of s2.enemies) e.markedUntil = 0;
   assert.equal(marks(await colorCalls(s2, false, 'drawMasterOver')), 1, 'nur noch der Zielstrahl');
   s2.towers[1].level = 2;
