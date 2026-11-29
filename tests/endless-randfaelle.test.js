@@ -179,3 +179,15 @@ test('restoreRun: Turm auf Friedhofkachel oder unbekannter Karte wird abgelehnt'
   assert.equal(restoreRun({ ...snap, mapId: 'gibtsnicht' }), null);
   assert.equal(restoreRun({ ...snap, mapId: '__proto__' }), null);
 });
+
+// ---------- Tester-Randfälle B-251: endlessWaveEndText ----------
+import { endlessWaveEndText as waveEndText } from '../src/hud.js';
+
+test('B-251 Randfall: fehlende oder negative Zinsen (alter Spielstand) erzeugen keine Meldung und kein „Zinsen“', () => {
+  assert.equal(waveEndText({ interest: undefined }), null);
+  assert.equal(waveEndText({ interest: -3 }), null);
+  assert.equal(waveEndText(), null);
+  assert.deepEqual(waveEndText({ milestone: 'M', interest: undefined }), { text: 'M', ttl: 3 });
+  // Rekord ohne Meilenstein: kurze Anzeige
+  assert.deepEqual(waveEndText({ record: true, interest: 4 }), { text: 'Neuer Rekord! · Zinsen +4', ttl: 2 });
+});

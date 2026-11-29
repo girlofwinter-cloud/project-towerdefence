@@ -201,6 +201,61 @@ test('B-236 Bonus-Wahl nach Welle 5: drei Karten, Taste/Klick wählt, Plakette s
 
 // Tester-Randfall B-237: Handy quer mit Endlos-Abzeichen, nächstem Ziel und gespeichertem Lauf: alles in der Karte,
 // Ziel einzeilig, gesperrte Karte ohne Ziel, kein Scrollen.
+// B-251: Welle 25 (Meilenstein) ist zugleich Bonus-Wahl: Meilenstein und Zinsen in einer Meldung, die über der Plakette liegt
+test('B-251 Welle 25: Meldung mit Meilenstein und Zinsen über der Bonus-Wahl', async () => {
+  for (const [viewport, phone] of [[{ width: 1280, height: 800 }, false], [{ width: 667, height: 375 }, true]]) {
+    const { ctx, page, errors } = await open(viewport, { phone, run: savedRun(24) });
+    await resumeRun(page);
+    await finishWave(page);
+    await page.waitForSelector('#bonus-pick:not([hidden])');
+    assert.equal(await page.evaluate(() => window.__game().wave), 25);
+    const interest = await page.evaluate(() => window.__game().lastInterest);
+    assert.ok(interest > 0, `Zinsen ${interest}`);
+    await page.waitForFunction(() => /Meilenstein/.test(document.getElementById('message').textContent));
+    const text = await page.locator('#message').textContent();
+    assert.ok(text.includes('Meilenstein: Welle 25') && text.includes(`Zinsen +${interest}`), text);
+    const hit = await page.evaluate(() => {
+      const m = document.getElementById('message'), r = m.getBoundingClientRect();
+      m.style.pointerEvents = 'auto'; // nur für die Trefferprüfung, sonst klickt die Meldung nicht mit
+      const el = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+      m.style.pointerEvents = '';
+      return m.contains(el);
+    });
+    assert.ok(hit, 'Meldung liegt über der Bonus-Wahl');
+    await shot(page, `endlos-b251-${viewport.width}`);
+    assert.deepEqual(errors, []);
+    await ctx.close();
+  }
+});
+
+test('B-250 Handy 667x375: Bonus-Karten mit Token-Schriften (15/14/13 px), "%" nie am Zeilenanfang, Plakette höchstens 180 px ohne Scrollen', async () => {
+  const { ctx, page, errors } = await open({ width: 667, height: 375 }, { phone: true, run: savedRun(4) });
+  await resumeRun(page);
+  await finishWave(page);
+  await page.waitForSelector('#bonus-pick:not([hidden])');
+  const sizes = await page.$$eval('#bonus-cards .bonus-card', (cs) => cs.map((c) => ['.bc-name', '.bc-text', '.bc-stack']
+    .map((sel) => getComputedStyle(c.querySelector(sel)).fontSize)));
+  for (const s of sizes) assert.deepEqual(s, ['15px', '14px', '13px']);
+  // "%" in derselben Zeile wie die Zahl davor
+  const broken = await page.$$eval('#bonus-cards .bc-text', (ts) => ts.flatMap((t) => {
+    const n = t.firstChild, txt = n?.textContent || '', out = [];
+    for (let i = txt.indexOf('%'); i > 1; i = txt.indexOf('%', i + 1)) {
+      const top = (a) => { const r = document.createRange(); r.setStart(n, a); r.setEnd(n, a + 1); return r.getClientRects()[0].top; };
+      if (Math.abs(top(i) - top(i - 2)) > 1) out.push(txt);
+    }
+    return out;
+  }));
+  assert.deepEqual(broken, []);
+  const panel = page.locator('.bonus-panel');
+  assert.ok((await panel.boundingBox()).height <= 180, `Plakette ${(await panel.boundingBox()).height} px`);
+  assert.ok(await panel.evaluate((p) => p.scrollHeight <= p.clientHeight + 1), 'Plakette ohne Scrollen');
+  for (const c of await page.locator('#bonus-cards .bonus-card').all()) assert.ok(await c.evaluate((b) => b.scrollHeight <= b.clientHeight + 1), 'Text passt in die Karte');
+  assert.ok(await noScroll(page), 'kein Scrollen');
+  await shot(page, 'endlos-bonus-b250-667');
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
 test('B-237 Handy quer 844x390 und 667x375: Endlos-Karte mit Abzeichen, Ziel und Fortsetzen passt, gesperrt ohne Ziel', async () => {
   const progress = { ...PROGRESS, endless: { [M0]: { bestWave: 52, badge: 2 } } };
   for (const viewport of [{ width: 844, height: 390 }, { width: 667, height: 375 }]) {
@@ -243,4 +298,25 @@ test('B-237 Handy quer 844x390 und 667x375: Fortsetzen-Zeile und nächstes Ziel 
     await ctx.close();
   }
   assert.deepEqual(cut, [], 'abgeschnittene Zeilen');
+});
+
+// B-252: Auf dem Handy lief „115 Rekord 128“ aus der HUD-Plakette; der Rekord steht dort jetzt kleiner unter der Wellenzahl.
+test('B-252 Handy quer 844x390 und 667x375: Welle 115 mit Rekord 128 bleibt in der HUD-Plakette', async () => {
+  const progress = { ...PROGRESS, endless: { [M0]: { bestWave: 128, badge: 3 } } };
+  for (const viewport of [{ width: 844, height: 390 }, { width: 667, height: 375 }]) {
+    const { ctx, page, errors } = await open(viewport, { phone: true, run: savedRun(115), progress });
+    await resumeRun(page);
+    assert.deepEqual(await page.evaluate(() => [window.__game().mode, window.__game().wave]), ['endless', 115]);
+    assert.match(await page.locator('#wave').textContent(), /^115\s*Rekord 128$/);
+    const hud = await box(page, '#hud-bar');
+    for (const sel of ['#wave', '#wave small', '#gold', '#lives']) {
+      const r = await box(page, sel);
+      assert.ok(r && r.height > 0 && inside(r, hud), `${sel} in der Plakette (${viewport.width}): ${JSON.stringify({ r, hud })}`);
+    }
+    const [w, s] = [await box(page, "#wave"), await box(page, "#wave small")];
+    assert.ok(s.y >= w.y + 10, `Rekord unter der Zahl (${viewport.width})`);
+    await shot(page, `endlos-hud-rekord-${viewport.width}`);
+    assert.deepEqual(errors, []);
+    await ctx.close();
+  }
 });
