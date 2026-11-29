@@ -554,3 +554,118 @@ describe('Review: Gewitter, Aufstieg, Elite-Schild', () => {
     assert.equal(breaks(), 1, 'kein zweiter Splitter-Effekt');
   });
 });
+
+// B-257 Randfälle (tester): Gift-Tod, Schild, Netz auf sterbende/leakende Ziele, Verkauf/Aufrüsten, große Zeitschritte
+describe('B-257 Randfälle Gift und Fangnetz', () => {
+  const N = TOWER_TYPES.arrow.master.net;
+  const P = TOWER_TYPES.arrow.special.poison;
+  function chargeNet(s, tower) {
+    for (let i = 0; i < N.every; i++) {
+      tower.cooldown = 0;
+      update(s, 0.001);
+      s.projectiles = s.projectiles.filter((p) => p.net);
+    }
+    return s.projectiles.find((p) => p.net) || null;
+  }
+
+  test('Gift tötet mehrere Gegner zugleich: Belohnung je Gegner genau einmal, auch bei weiteren Schritten', () => {
+    const { s, tower } = lineSetup('arrow');
+    tower.cooldown = 1e9;
+    const list = [put(s, 'grunt', 9), put(s, 'grunt', 9.5)];
+    for (const e of list) Object.assign(e, { hp: 1, maxHp: 100, poisonStacks: 3, poisonDps: 6, poisonUntil: s.time + 3 });
+    const gold = s.gold, kills = s.kills;
+    for (let i = 0; i < 40; i++) update(s, 0.05);
+    assert.equal(s.kills, kills + 2);
+    assert.equal(s.gold, gold + list.reduce((a, e) => a + e.reward, 0));
+    assert.equal(s.enemies.length, 0);
+  });
+
+  test('Gift während des Boss-Schilds (shieldUntil) macht keinen Schaden, danach wieder', () => {
+    const { s, tower } = lineSetup('arrow');
+    tower.cooldown = 1e9;
+    const e = put(s, 'grunt', 9);
+    Object.assign(e, { poisonStacks: 1, poisonDps: 4, poisonUntil: s.time + 2, shieldUntil: s.time + 1 });
+    const hp = e.hp;
+    for (let i = 0; i < 18; i++) update(s, 0.05); // 0,9 s im Schild
+    assert.equal(e.hp, hp, 'Schild schluckt das Gift');
+    for (let i = 0; i < 30; i++) update(s, 0.05);
+    assert.ok(hp - e.hp > 3 && hp - e.hp < 4.5, `Gift nach dem Schild ${hp - e.hp}`);
+    assert.equal(e.poisonStacks, 0);
+  });
+
+  test('Netz-Geschoss, dessen Ziel vorher stirbt: kein Absturz, kein Netz, Ladung verbraucht', () => {
+    const { s, tower } = lineSetup('arrow');
+    const bat = put(s, 'bat', 4);
+    const net = chargeNet(s, tower);
+    assert.ok(net);
+    bat.hp = 0;
+    tower.cooldown = 1e9;
+    for (let i = 0; i < 300 && s.projectiles.length; i++) update(s, 0.001);
+    assert.equal(s.projectiles.length, 0);
+    assert.equal(tower.netCharge, 0);
+    assert.ok(!s.effects.some((f) => f.kind === 'netCatch'));
+  });
+
+  test('Flieger im Netz stirbt oder leakt: kein Absturz, Belohnung bzw. Lebensverlust normal', () => {
+    const { s, tower } = lineSetup('arrow');
+    const bat = put(s, 'bat', 4);
+    chargeNet(s, tower);
+    tower.cooldown = 1e9;
+    for (let i = 0; i < 300 && s.projectiles.length; i++) update(s, 0.001);
+    assert.ok(bat.netted);
+    const gold = s.gold;
+    bat.hp = 1;
+    Object.assign(bat, { poisonStacks: 1, poisonDps: 6, poisonUntil: s.time + 3 });
+    update(s, 0.5);
+    assert.equal(s.enemies.includes(bat), false);
+    assert.equal(s.gold, gold + bat.reward);
+    // zweiter Flieger im Netz läuft ins Ziel
+    const bat2 = put(s, 'bat', 4);
+    bat2.netted = true; bat2.netUntil = s.time + 3;
+    bat2.speed = 1000;
+    const lives = s.lives;
+    update(s, 0.05);
+    assert.equal(s.enemies.includes(bat2), false);
+    assert.equal(s.lives, lives - bat2.leak);
+  });
+
+  test('Aufrüsten behält das geladene Netz; Verkauf mit Netz im Flug: Netz landet trotzdem', () => {
+    const { s, tower } = lineSetup('arrow', 2);
+    tower.netCharge = 3; // Stufe 2 hat kein Netz, Wert bleibt aber
+    tower.level = MAX_LEVEL;
+    const bat = put(s, 'bat', 4);
+    tower.cooldown = 0;
+    update(s, 0.001);
+    assert.ok(s.projectiles.some((p) => p.net), 'vierte Salve wirft das Netz');
+    s.projectiles = s.projectiles.filter((p) => p.net);
+    s.towers = s.towers.filter((t) => t !== tower); // verkauft
+    for (let i = 0; i < 300 && s.projectiles.length; i++) update(s, 0.001);
+    assert.ok(bat.netted);
+  });
+
+  test('Zeitraffer: Gift-Summe und Schusszahl unabhängig vom Zeitschritt (0,001 s gegen 0,05 s)', () => {
+    function runWith(dt) {
+      const { s, tower } = lineSetup('arrow', 1);
+      const e = put(s, 'grunt', 5);
+      const id0 = s.nextId;
+      let shots = 0;
+      const total = Math.round(6 / dt);
+      for (let i = 0; i < total; i++) {
+        const before = s.nextId;
+        update(s, dt);
+        shots += s.nextId - before;
+      }
+      return { shots, id0, poisonUntil: e.poisonUntil - s.time };
+    }
+    const a = runWith(0.001), b = runWith(0.05);
+    assert.equal(b.shots, a.shots, `Schüsse ${a.shots} gegen ${b.shots}`);
+    // reines Gift mit großem Schritt: genau dps * duration
+    const { s, tower } = lineSetup('arrow');
+    tower.cooldown = 1e9;
+    const e = put(s, 'grunt', 9);
+    Object.assign(e, { poisonStacks: 3, poisonDps: 6, poisonUntil: s.time + P.duration });
+    const hp = e.hp;
+    for (let i = 0; i < 100; i++) update(s, 0.05);
+    assert.ok(Math.abs(hp - e.hp - 18 * P.duration) < 1e-6, `Gift ${hp - e.hp}`);
+  });
+});
