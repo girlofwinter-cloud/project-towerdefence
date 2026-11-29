@@ -465,7 +465,6 @@ export function mountStartScreen(root, opts) {
   let progress = null;
   let selected = null; // gewählte Karte (.current); bleibt beim Moduswechsel
   let view = 'normal'; // B-184: Ansicht Normal oder Albtraum (B-235: oder Endlos)
-  let fadeTimer = 0;
   const viewCards = () => (view === 'endless' ? ecards : cards);
   const cardOf = (id) => viewCards().find((c) => c.id === id) ?? viewCards()[0];
   const currentView = () => bookView(cardOf(selected), view, progress);
@@ -569,7 +568,6 @@ export function mountStartScreen(root, opts) {
   // Wechsel der gewählten Karte: Inhalt wird sofort neu gefüllt (Zustand, Goldknopf und Vorleser stimmen gleich)
   // und blendet 120 ms ein (Übergang in style.css); reduced motion ohne Blende
   function fadeFill() {
-    clearTimeout(fadeTimer);
     fillBook();
     const kids = [...(pagesEl?.querySelectorAll(':scope > * > *') ?? [])];
     const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -588,7 +586,6 @@ export function mountStartScreen(root, opts) {
     if (v === view) return;
     const tabFocus = !!tabs?.contains(document.activeElement);
     view = v;
-    clearTimeout(fadeTimer);
     build(); // gewählte Karte bleibt
     if (tabFocus) tabBtn(selected)?.focus({ preventScroll: true });
   }
@@ -647,7 +644,6 @@ export function mountStartScreen(root, opts) {
     if (back) back.hidden = !canClose;
     view = ['nightmare', 'endless'].includes(opts.currentMode?.()) ? opts.currentMode() : 'normal';
     selected = opts.currentMap();
-    clearTimeout(fadeTimer);
     build();
     root.hidden = false;
     document.body.classList.add('on-start');
@@ -655,7 +651,6 @@ export function mountStartScreen(root, opts) {
     tabBtn(selected)?.focus({ preventScroll: true });
   }
   function hide() {
-    clearTimeout(fadeTimer);
     root.hidden = true;
     document.body.classList.remove('on-start');
   }

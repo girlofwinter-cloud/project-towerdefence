@@ -116,6 +116,23 @@ test('B-253 Start 1280x800 und 1366x768: Buch 820 x 570, Reiter 356 x 80 mit Lü
   // 1366x768: Kopf bleibt bei y 24 (80 hoch), Buch also weiter bei y 124, aber 32 px kürzer (538), Reiter 76, ohne Scrollen
   await page.setViewportSize({ width: 1366, height: 768 });
   await desktopCheck(page, 1366, 768, { x: 83, y: 124, bookH: 538, tabH: 76 });
+  // 1024x768 (kleinster Desktop laut Bauvorlage): kein Scrollen, nichts ragt über die Seiten,
+  // Goldknopf ganz im Fenster, Reiter überlappen weder einander noch Kopf- und Fußknöpfe
+  await page.setViewportSize({ width: 1024, height: 768 });
+  assert.ok(await noScroll(page), '1024: kein Scrollen');
+  assert.deepEqual(await outsidePages(page), [], '1024: nichts ragt über die Seiten');
+  assert.ok(inView(await rect(page, '.book-play'), 1024, 768), '1024: Goldknopf im Fenster');
+  const smallTabs = await rects(page, '.map-tab');
+  for (let i = 1; i < smallTabs.length; i++) assert.ok(smallTabs[i].top >= smallTabs[i - 1].bottom - 0.5, `1024: Reiter ${i} überlappt nicht`);
+  for (const t of smallTabs) assert.ok(inView(t, 1024, 768), '1024: Reiter im Fenster');
+  // Kopf- und Fußknöpfe: alle sichtbaren Knöpfe im Startbild außerhalb von Buch und Reitern, dazu der Ton-Knopf
+  const chrome = await page.evaluate(() => [...document.querySelectorAll('#start-screen button, #sound')]
+    .filter((b) => !b.closest('.map-tabs, .map-book') && b.offsetParent && getComputedStyle(b).visibility !== 'hidden')
+    .map((b) => ({ c: b.id || b.className, ...b.getBoundingClientRect().toJSON() })));
+  assert.ok(chrome.length > 0, '1024: Kopf- und Fußknöpfe gefunden');
+  const hit = (a, b) => a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5;
+  for (const t of smallTabs) for (const b of chrome) assert.ok(!hit(t, b), `1024: Reiter überlappt ${b.c}`);
+  await page.setViewportSize({ width: 1366, height: 768 });
   // Esc schließt das Startbild beim ersten Laden nicht (es läuft noch kein Spiel)
   await page.keyboard.press('Escape');
   assert.equal(await shown(page), true, 'Startbild bleibt');

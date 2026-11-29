@@ -726,7 +726,6 @@ body.on-start .help-pop { top: auto; bottom: 58px; }
 .start-keys { margin: 0; font: 13px var(--font-body); color: var(--ink); }
 #start-screen.nightmare .start-hint, #start-screen.nightmare .start-keys { color: var(--muted); text-shadow: 0 2px 0 var(--ink); }
 .start-keys kbd { font: 13px/18px var(--display); padding: 0 5px; border-radius: 6px; background: var(--ink); color: var(--cream); }
-@media (hover: none), (pointer: coarse), (max-width: 700px) { .start-hint .no-touch { display: none; } }
 .badge-shadow { filter: drop-shadow(0 4px 0 rgba(30,15,5,.5)); }
 .badge-glow { filter: drop-shadow(0 4px 0 rgba(30,15,5,.5)) drop-shadow(0 0 24px rgba(255,212,90,.55)); }
 /* B-185/B-191: Menü „Aussehen“ (Bauvorlage Kosmetik-Aussehen): Plakette 560 x 728 und Vorschau 612 x 728 (ab 1200 px), Zeilen 56, Schalter 64 x 44 */

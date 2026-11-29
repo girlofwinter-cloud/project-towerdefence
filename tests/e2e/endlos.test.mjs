@@ -81,7 +81,7 @@ test('B-235/B-253 1280x800: Endlos im Kartenblatt, alle Karten als Reiter, Rekor
   // zweite gesperrt mit Hinweis: Reiter wählbar, Goldknopf führt zu Normal und startet nicht
   const m1 = page.locator(tab(M1));
   assert.equal(await page.locator(`${tab(M1)}.locked`).count(), 1);
-  assert.match(await m1.getAttribute('aria-label'), /Erst Normal gewinnen|Gewinne die Karte erst im Normalmodus/);
+  assert.match(await m1.getAttribute('aria-label'), /Erst Normal gewinnen, gesperrt$/);
   assert.equal(await text(page, `${tab(M1)} .tab-sub`), 'Erst Normal gewinnen');
   await m1.click();
   assert.equal(await page.locator('.map-tab.current').getAttribute('data-map'), M1);
