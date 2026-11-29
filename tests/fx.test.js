@@ -1823,6 +1823,51 @@ test('B-259: Falkenauge zeichnet Schuss-Spur, Zielstrahl und Geschoss rot; Stufe
   assert.ok(!yellow.includes(MK.shotBeam));
 });
 
+test('B-259 Zielbild: Zielstrahl durchgehend in drei Lagen, Fadenkreuz am Ziel, Linse leuchtet; nur Stufe 3', async () => {
+  const { MASTER_FX } = await import('../src/config.js');
+  const MK = MASTER_FX.mark;
+  assert.equal(MK.aimDash, undefined, 'keine Strichelung mehr');
+  const aim = (calls) => {
+    const strokes = calls.filter(([k]) => k === 'stroke');
+    const dashed = calls.some(([k, , , d]) => k === 'setLineDash' && Array.isArray(d) && d.length > 0);
+    const arcsAt = (x, y) => calls.some(([k, , , ax, ay]) => k === 'arc' && ax === x && ay === y);
+    return {
+      dashed,
+      glow: strokes.filter(([, , c]) => c === MK.traceGlow).length,
+      red: strokes.filter(([, , c]) => c === MK.aimColor).length,
+      core: strokes.filter(([, , c]) => c === MK.aimCore).length,
+      cross: arcsAt(150, 200),
+      lens: calls.some(([k, f]) => k === 'fill' && f === MK.aimCore) && calls.some(([k, f]) => k === 'fill' && f === MK.traceGlow),
+    };
+  };
+  // Nur der zielende Scharfschütze, ohne Marken und andere Effekte (Gewitter nutzt Strichelung)
+  const aimScene = () => {
+    const s = masterScene();
+    s.towers = [s.towers[1]];
+    s.effects = [];
+    s.projectiles = [];
+    for (const e of s.enemies) e.markedUntil = 0;
+    return s;
+  };
+  const full = aim(await colorCalls(aimScene(), false, 'drawMasterOver'));
+  assert.equal(full.dashed, false, 'durchgehend');
+  assert.equal(full.glow, 1, 'Schein');
+  assert.equal(full.red, 2, 'Rot und Fadenkreuz');
+  assert.equal(full.core, 1, 'heller Kern');
+  assert.ok(full.cross, 'Fadenkreuz auf Gegner-Mitte');
+  assert.ok(full.lens, 'Linse mit Schein und hellem Punkt');
+  const calm = aim(await colorCalls(aimScene(), true, 'drawMasterOver'));
+  assert.equal(calm.glow, 0, 'reduziert: kein Schein');
+  assert.equal(calm.red, 2);
+  assert.equal(calm.core, 1);
+  const low = aimScene();
+  low.towers[0].level = 2;
+  const none = aim(await colorCalls(low, false, 'drawMasterOver'));
+  assert.equal(none.glow + none.red + none.core, 0, 'Stufe 2: kein Zielstrahl');
+  assert.equal(none.cross, false, 'Stufe 2: kein Fadenkreuz');
+  assert.equal(none.lens, false, 'Stufe 2: keine Linse');
+});
+
 test('Stufe 3 Effekte: Teilchen-Obergrenze hält auch bei vielen Aufstiegen', async () => {
   const { MASTER_FX } = await import('../src/config.js');
   const { masterBudgetLeft } = await import('../src/render-master.js');
@@ -1868,12 +1913,13 @@ test('Stufe 3 Effekte: Reif nur an Bodengegnern (nicht Fledermaus, Glutling, ein
   assert.equal(rimeAt(await colorCalls(s, false, 'drawMasterUnder')), 1, 'nur der Goblin auf dem Eis');
   s.enemies[4].frozenUntil = s.time + 1;
   assert.equal(rimeAt(await colorCalls(s, false, 'drawMasterUnder')), 0, 'eingefroren: Eisblock statt Reif');
-  // Zielstrahl ist seit B-259 roter Laser (aimColor), die Marken bleiben in mark.color
+  // Zielstrahl ist seit B-259 roter Laser (aimColor), die Marken bleiben in mark.color.
+  // Seit dem Zielbild zeichnet das Zielen zwei Striche in aimColor: Zielstrahl und Fadenkreuz.
   const marks = (calls) => calls.filter(([k, , stroke]) => k === 'stroke' && (stroke === MASTER_FX.mark.color || stroke === MASTER_FX.mark.aimColor)).length;
   const s2 = masterScene();
-  assert.ok(marks(await colorCalls(s2, false, 'drawMasterOver')) >= 3, 'zwei Marken und der Zielstrahl');
+  assert.ok(marks(await colorCalls(s2, false, 'drawMasterOver')) >= 4, 'zwei Marken, Zielstrahl und Fadenkreuz');
   for (const e of s2.enemies) e.markedUntil = 0;
-  assert.equal(marks(await colorCalls(s2, false, 'drawMasterOver')), 1, 'nur noch der Zielstrahl');
+  assert.equal(marks(await colorCalls(s2, false, 'drawMasterOver')), 2, 'nur noch Zielstrahl und Fadenkreuz');
   s2.towers[1].level = 2;
   assert.equal(marks(await colorCalls(s2, false, 'drawMasterOver')), 0, 'Zielstrahl nur auf Stufe 3');
 });
