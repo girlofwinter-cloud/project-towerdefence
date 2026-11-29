@@ -10,7 +10,7 @@ export function createSoundTracker() {
     lastTime: 0,
     lives: 0,                     // Leben im letzten Frame (Warnton, wenn sie sinken)
     seenProjectiles: new WeakSet(),
-    seenEffects: new WeakSet(),   // Blitz-Effekte ('bolt')
+    seenEffects: new WeakSet(),   // Blitz-Effekte ('bolt', 'storm')
     meteorFlights: new WeakSet(), // Meteore, deren Anflug schon zu hören war (oder verpasst ist)
     meteorImpacts: new WeakSet(), // Meteore, deren Einschlag schon ausgewertet ist
     enemies: [],                  // Gegner im letzten Frame (für Tode)
@@ -51,7 +51,7 @@ function towerLevels(state) {
 
 // Ereignisse seit dem letzten Aufruf (ohne Begrenzung):
 // { kind: 'shot', tower }, { kind: 'death', enemy }, { kind: 'boss' }, { kind: 'meteorFlight' }, { kind: 'meteorImpact' },
-// { kind: 'lifeLost' } (einmal je Frame, auch wenn mehrere Leben verloren gehen; Reparatur = mehr Leben = still)
+// { kind: 'storm' } (Gewitter-Einschlag), { kind: 'lifeLost' } (einmal je Frame, auch wenn mehrere Leben verloren gehen; Reparatur = mehr Leben = still)
 export function detectSoundEvents(tr, state) {
   const out = [];
   if (!state) return out;
@@ -75,6 +75,11 @@ export function detectSoundEvents(tr, state) {
     if (e.kind === 'bolt' && !tr.seenEffects.has(e)) {
       tr.seenEffects.add(e);
       if (shots) out.push({ kind: 'shot', tower: 'lightning' });
+    }
+    // Gewitter der Sturmspule (Blitzturm Stufe 3): Donner je Einschlag
+    if (e.kind === 'storm' && !tr.seenEffects.has(e)) {
+      tr.seenEffects.add(e);
+      if (shots) out.push({ kind: 'storm' });
     }
     if (e.kind === 'explosion' && e.meteor) meteorEvents(tr, e, !state.paused, out);
   }

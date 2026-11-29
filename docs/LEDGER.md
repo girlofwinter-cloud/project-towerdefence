@@ -276,6 +276,10 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 - TOKENS.md/tokens.css neu erzeugt; Claude Design (Design-System) auf Repo-Stand gebracht (war 168, jetzt 395 Farben).
 - Nächster Schritt: Pipeline B-257 + B-258 auf Testserver.
 
+### 2026-11-29 – Blitzturm-Sound (agent/blitz-sound)
+- Schuss: elektrischer Zap (Kenney laserLarge_003/004), Gewitter Stufe 3: neuer Donner-Ton (sfx_100_v2, CC0 bestätigt).
+- Neues Ton-Ereignis 'storm' in sound-events.js; 3 neue Tests, Schlüsselliste B-114 um 'storm' erweitert.
+- Unit 922/922, e2e 152/152 grün. Wunsch des Menschen, kein Backlog-Eintrag.
 ## 2026-11-29 · B-259 (Nachbesserung) · Falkenauge-Laser nach Zielbild
 - Ergebnis: fertig, Branch agent/falkenauge-zielstrahl
 - Tests: npm test 921 grün, e2e 152 grün, Balancing 35 grün (fx-system.js berührt)
@@ -286,3 +290,5 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 - Ergebnis: fertig, Branch agent/falkenauge-ohne-strichel
 - Tests: npm test 921 grün, e2e 152 grün
 - Entscheidungen: Mensch will auf Stufe 3 nur den durchgehenden Laser; rote Strichelspur am Geschoss entfernt, Kugel bleibt, shotBeam gelöscht. B-259-Test strenger umgestellt (Regel 2). Markierung bleibt bewusst nicht stapelbar (Mensch). Review APPROVE ohne Tester.
+
+- 2026-11-29 · Scharfschütze Stufe 3 lauter · Laser-Ton gain 0.22 -> 0.45 (Spieler-Feedback: zu leise) · in PR #174 · Unit-Tests grün
