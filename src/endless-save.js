@@ -14,12 +14,12 @@ const isId = (v) => v === null || v === undefined || isInt(v);
 const isTowerType = (v) => typeof v === 'string' && Object.hasOwn(TOWER_TYPES, v);
 
 // Turmfelder, die das Verhalten bestimmen (x, y und overheated ergeben sich aus der Kachel)
-const TOWER_KEYS = ['id', 'type', 'col', 'row', 'level', 'invested', 'cooldown', 'angle', 'targetMode', 'focusId', 'focusStacks', 'hitCount', 'stormAt', 'stormWarned', 'aimId'];
+const TOWER_KEYS = ['id', 'type', 'col', 'row', 'level', 'invested', 'cooldown', 'angle', 'targetMode', 'netCharge', 'hitCount', 'stormAt', 'stormWarned', 'aimId'];
 const GROUND_KINDS = ['fire', 'ice'];
 // Felder von Bodenflächen und Geschossen (wie in game.js addGround/shoot); beim Laden wird nur das übernommen
 const GROUND_KEYS = ['kind', 'x', 'y', 'r', 'until', 'dps', 'slow', 'linger', 'towerId', 'born'];
 const PROJECTILE_KEYS = ['id', 'towerType', 'x', 'y', 'targetId', 'tx', 'ty', 'speed', 'damage', 'ignoreArmor', 'towerId', 'knockback',
-  'bossKnockbackFactor', 'knockbackCooldown', 'freezeEvery', 'freezeDuration', 'splash', 'slow', 'slowDuration', 'master', 'side'];
+  'bossKnockbackFactor', 'knockbackCooldown', 'freezeEvery', 'freezeDuration', 'splash', 'slow', 'slowDuration', 'master', 'side', 'poison', 'net'];
 
 const pick = (obj, keys) => Object.fromEntries(keys.filter((k) => obj[k] !== undefined).map((k) => [k, obj[k]]));
 
@@ -61,7 +61,9 @@ function validTower(t) {
   return isObj(t) && isInt(t.id) && t.id >= 1 && isTowerType(t.type) && isInt(t.col) && isInt(t.row)
     && Number.isInteger(t.level) && t.level >= 1 && t.level <= MAX_LEVEL
     && isCount(t.invested) && isCount(t.cooldown) && isNum(t.angle) && TARGET_MODES.includes(t.targetMode)
-    && isId(t.focusId) && isInt(t.focusStacks) && isInt(t.hitCount) && isId(t.aimId)
+    // B-257: focusId/focusStacks (altes Aufwärmen) nur noch toleriert, netCharge optional
+    && isId(t.focusId) && (t.focusStacks === undefined || isInt(t.focusStacks)) && (t.netCharge === undefined || isInt(t.netCharge))
+    && isInt(t.hitCount) && isId(t.aimId)
     && (t.stormAt === undefined || isCount(t.stormAt)) && (t.stormWarned === undefined || typeof t.stormWarned === 'boolean');
 }
 
@@ -75,6 +77,9 @@ function validProjectile(p) {
   return Object.entries(p).every(([k, v]) => {
     if (k === 'towerType') return true;
     if (k === 'ignoreArmor' || k === 'side' || k === 'master') return typeof v === 'boolean';
+    // B-257: Gift-Dosis { dps, duration, maxStacks } und Fangnetz
+    if (k === 'net') return typeof v === 'boolean';
+    if (k === 'poison') return isObj(v) && isCount(v.dps) && isCount(v.duration) && isInt(v.maxStacks);
     if (k === 'id' || k === 'targetId' || k === 'towerId') return isId(v);
     return isNum(v);
   });
@@ -129,7 +134,7 @@ export function restoreRun(snap) {
       ids.add(t.id);
       state.towers.push({
         ...pick(t, TOWER_KEYS), // nur bekannte Felder
-        focusId: t.focusId ?? null,
+        netCharge: t.netCharge ?? 0,
         x: (t.col + 0.5) * TILE,
         y: (t.row + 0.5) * TILE,
         overheated: nearLava(state.lava, t.col, t.row),

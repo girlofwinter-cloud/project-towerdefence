@@ -2,7 +2,7 @@
 // Stil 1 (G7): Figuren aus dem Entwurf (Goblin Z.110, Flitzer Z.112, Troll Z.113, eingefroren Z.111), übrige
 // Typen auf Goblin-Basis (src/figures.js). Je Typ x Frost x Pixeldichte ein Sprite, pro Frame nur drawImage
 // mit Wippen, Schwanken und Spiegelung. Fußpunkt FIGURE_STYLE.enemyFoot unter der Wegmitte. Lebensbalken nur bei Schaden.
-import { ENEMY_TYPES, ENEMY_STYLE, FIGURE_STYLE as S, TILE, ABILITIES, isBoss, NM_ENEMY_STYLE, NM_STYLE_OF_MAP } from './config.js';
+import { ENEMY_TYPES, ENEMY_STYLE, FIGURE_STYLE as S, TILE, ABILITIES, isBoss, NM_ENEMY_STYLE, NM_STYLE_OF_MAP, MASTER_FX, POISON_FX } from './config.js';
 import { enemyFigure, shellStage, NECRO_VARIANT_P2 } from './figures.js';
 import { drawNecroBack, drawNecroSkulls, drawNecroShield, necroGlowOverflow } from './render-necro.js';
 import { drawEliteRing, drawEliteBadge, drawEliteTrait, eliteBadgeSize, eliteGlyph } from './render-elite.js';
@@ -10,6 +10,7 @@ import { drawElements } from './svg-figure.js';
 import { sprite, drawSprite, dprOf } from './sprites.js';
 import { walkPhase, animSpeedFactor, facingFor, facingFlip, facingTilt } from './enemy-fx.js';
 import { wailPulseLift } from './render-wail.js';
+import { poisonDoses, drawPoisonRing, drawPoisonDrops, drawPoisonBubbles, netRest, netAlpha, drawNetRing, drawNetDome } from './render-poison.js';
 import { diggerShovelAngle, diggerLean, drawDigClock, drawShovel, drawDigClod, digFlip, riseProgress } from './render-digger.js';
 
 const TWO_PI = Math.PI * 2;
@@ -138,14 +139,20 @@ function capsule(ctx, x, y, w, h) {
   ctx.arc(x + w - r, y + r, r, -Math.PI / 2, Math.PI / 2);
   ctx.closePath();
 }
+// Lage des Lebensbalkens: [x, y, w] (y = Oberkante); auch für die Gifttropfen daneben (B-257)
+const bar = [0, 0, 0];
+function hpBarAt(e, f, k, rise) {
+  bar[2] = Math.max(HP.minW, HP.share * f.w) * k;
+  const top = enemyFootY(e) + ((f.body || f.box)[1] - f.h) * k - rise; // B-190: ohne Randlicht (f.body) // oberster Punkt der Figur (rise: Wippen, Lodern)
+  bar[1] = top - (HP.gap + HP.h) * U;
+  bar[0] = e.x - bar[2] / 2;
+  return bar;
+}
 function drawHpBar(ctx, e, f, k, rise = 0) {
   if (!(e.hp < e.maxHp)) return; // nur bei Schaden
   const frac = Math.max(0, Math.min(1, e.hp / e.maxHp));
   if (!Number.isFinite(frac)) return;
-  const w = Math.max(HP.minW, HP.share * f.w) * k;
-  const top = enemyFootY(e) + ((f.body || f.box)[1] - f.h) * k - rise; // B-190: ohne Randlicht (f.body) // oberster Punkt der Figur (rise: Wippen, Lodern)
-  const y = top - (HP.gap + HP.h) * U;
-  const x = e.x - w / 2;
+  const [x, y, w] = hpBarAt(e, f, k, rise);
   ctx.fillStyle = HP.back;
   capsule(ctx, x, y, w, HP.h * U);
   ctx.fill();
@@ -193,7 +200,10 @@ export function drawEnemy(ctx, e, time, path, reduced = false, bossBar = false, 
   const floats = type === 'bat' || type === 'wisp' || type === 'ember' || type === 'wail'; // eigenes Wippen/Lodern statt Gehen
   const wave = (hz) => (still || !Number.isFinite(time) ? 0 : Math.sin(TWO_PI * hz * time + (e.id || 0)));
   // B-214: Klagegeist schwebt hover ± hover Entwurfs-px und hebt sich kurz beim Puls
-  const lift = type === 'bat' || type === 'wisp' ? c.hover * wave(c.hoverHz)
+  // B-257: im Fangnetz (nie Boss) am Boden: Fledermaus und Irrlicht schweben nicht
+  const rest = isBoss(e) ? 0 : netRest(e, time);
+  const lift = rest > 0 && (type === 'bat' || type === 'wisp') ? 0
+    : type === 'bat' || type === 'wisp' ? c.hover * wave(c.hoverHz)
     : type === 'wail' ? c.hover + c.hover * wave(c.hoverHz) + wailPulseLift(e, time, reduced) : 0;
   const stretch = type === 'ember' && !still ? 1 + c.flameStretch * (0.5 + 0.5 * wave(c.flameHz)) : 1;
   const sway = slowed || floats ? 0 : s * S.sway;
@@ -202,7 +212,11 @@ export function drawEnemy(ctx, e, time, path, reduced = false, bossBar = false, 
   const elite = e.elite && !isBoss(e) ? e.elite : null; // B-179: Bosse tragen nie ein Abzeichen
   if (elite) drawEliteRing(ctx, e, enemyFootY(e), f.w * k, time, still, style ? NM_ENEMY_STYLE[style].eye : null);
   if (type === 'bat') drawBatShadow(ctx, e, flip, lift);
-  if (type === 'wisp' && !slowed) drawWispGlow(ctx, e, time, reduced, lift);
+  if (type === 'wisp' && !slowed) drawWispGlow(ctx, e, time, reduced, lift, rest > 0 ? MASTER_FX.net.wispDim : 1);
+  const big = f.big ? S[f.big] : 1;
+  const doses = poisonDoses(e, time);
+  drawPoisonRing(ctx, e.x, enemyFootY(e), doses, big); // B-257: Giftdosen als Drittel am Boden
+  if (rest > 0) drawNetRing(ctx, e.x, enemyFootY(e), rest, big, type === 'ember');
   if (type === 'necro') drawNecroSkulls(ctx, e, time, reduced, false); // hintere Schädel (Phase 2)
   if (f.shovel) drawDigClock(ctx, e, enemyFootY(e)); // B-213: Grab-Uhr unter der Figur
 
@@ -230,6 +244,7 @@ export function drawEnemy(ctx, e, time, path, reduced = false, bossBar = false, 
     if (!still) drawDigClod(ctx, e);
   }
   ctx.restore();
+  if (rest > 0) drawNetDome(ctx, e.x, enemyFootY(e), f.w * k, netAlpha(e, time), type === 'ember', time, reduced); // B-257
   if (type === 'necro') drawNecroSkulls(ctx, e, time, reduced, true);
   if (type === 'necro' || type === 'boss') drawNecroShield(ctx, e, time); // Albtraum: auch Oger-König Phase 2
 
@@ -240,6 +255,11 @@ export function drawEnemy(ctx, e, time, path, reduced = false, bossBar = false, 
   drawWardBubble(ctx, e, time);
   const rise = Math.max(0, lift) * k + (stretch - 1) * (f.h - f.box[1]) * k + (f.cloak ? necroGlowOverflow(f) * k : 0);
   if (!(bossBar && isBoss(e))) drawHpBar(ctx, e, f, k, rise);
+  if (doses > 0) { // B-257: Tropfen rechts neben dem Lebensbalken, Blasen steigen vom Bauch
+    const [bx, by, bw] = hpBarAt(e, f, k, rise);
+    drawPoisonDrops(ctx, bx + bw + POISON_FX.dropGap, by + HP.h * U, doses);
+    drawPoisonBubbles(ctx, e.x, enemyFootY(e), f.h * k, doses, time, e.id || 0, reduced);
+  }
   if (elite) {
     const top = enemyFootY(e) - (f.h + lift) * k;
     const kind = eliteGlyph(elite);
@@ -261,12 +281,13 @@ export function drawBatShadow(ctx, e, flip = 1, lift = 0) {
 }
 
 // B-168: flackernder Lichthof hinter dem Irrlicht (Alpha springt je Bild im Bereich flicker; reduziert: fest)
-export function drawWispGlow(ctx, e, time, reduced = false, lift = 0) {
+// dim (B-257): Lichthof gedämpft, solange das Irrlicht im Fangnetz steckt
+export function drawWispGlow(ctx, e, time, reduced = false, lift = 0, dim = 1) {
   const c = ENEMY_STYLE.wisp;
   const step = Number.isFinite(time) ? Math.floor(time * c.flickerHz) : 0;
   const f = reduced ? c.reducedFlicker : c.flicker[0] + (c.flicker[1] - c.flicker[0]) * hash01(e.id || 0, step);
   const y = enemyFootY(e) - (c.glowY + (Number.isFinite(lift) ? lift : 0)) * U;
-  ctx.fillStyle = `rgba(${c.glowRgb},${(c.glowAlpha * f).toFixed(3)})`;
+  ctx.fillStyle = `rgba(${c.glowRgb},${(c.glowAlpha * f * (dim >= 0 && dim <= 1 ? dim : 1)).toFixed(3)})`;
   ctx.beginPath();
   ctx.arc(e.x, y, c.glowR * U, 0, TWO_PI);
   ctx.fill();

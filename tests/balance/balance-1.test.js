@@ -52,10 +52,11 @@ test('Schwierigkeit: nur Pfeiltürme ohne Aufrüstung verlieren vor Welle 12 (dt
 
 // 27.11.: Stufe 3 darf nicht übermächtig sein. Die Aufrüst-Strategie ohne Fähigkeiten gewinnt nicht auf allen Karten
 // mit vollen Leben (vorher: auf 4 von 5 Karten mit 10 Leben, schon in Welle 10 sechs Endstufen).
-test('Stufe 3 nicht übermächtig: Aufrüsten ohne Fähigkeiten gewinnt nicht überall mit vollen Leben (dt 1/30)', async () => {
+// Mensch 29.11., B-257: Giftpfeile machen den Pfeil stärker (Grenze 1 -> 2 Karten).
+test('Stufe 3 nicht übermächtig: Aufrüsten ohne Fähigkeiten gewinnt höchstens auf 2 Karten mit vollen Leben (dt 1/30)', async () => {
   const { maxFirstRun, MIX_MAX } = await import('./sim.js');
   const { MAP_ORDER } = await import('../../src/progress.js');
   const results = MAP_ORDER.map((m) => maxFirstRun(MIX_MAX, 1 / 30, m));
   const perfect = results.filter((s) => s.status === 'won' && s.lives === START_LIVES).length;
-  assert.ok(perfect <= 1, `${perfect} Karten mit vollen Leben: ${results.map((s) => `${s.mapId}:${s.status}${s.lives}`).join(' ')}`);
+  assert.ok(perfect <= 2, `${perfect} Karten mit vollen Leben: ${results.map((s) => `${s.mapId}:${s.status}${s.lives}`).join(' ')}`);
 });

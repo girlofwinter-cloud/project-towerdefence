@@ -3,23 +3,25 @@
 // state.effects ('ascend', 'storm', 'stormWarn', 'multiHit'), Geschosse mit p.master, Markierung am Gegner.
 // Alle Teilchen (Funken, Flämmchen, Glanz, Spuren) teilen sich je Bild MASTER_FX.maxParticles.
 // Transparenz nur über globalAlpha innerhalb von save/restore.
-import { MASTER_FX as M, TILE, ENEMY_TYPES, FIGURE_STYLE as S, isBoss } from './config.js';
+import { MASTER_FX as M, TILE, ENEMY_TYPES, FIGURE_STYLE as S, isBoss, POISON_FX } from './config.js';
 import { enemyFigure } from './figures.js';
-import { towerMuzzle, figurePoint, towerFootY } from './render-towers.js';
+import { towerMuzzle, figurePoint, towerFootY, towerScaleOf } from './render-towers.js';
 import { enemyFootY } from './render-enemies.js';
-import { createBudget, resetBudget, takeBudget, trailTail, hash01, shownLevel } from './tower-fx.js';
+import { takeBudget, trailTail, hash01, shownLevel } from './tower-fx.js';
+import { fxBudget as budget, beginPoisonFx, drawHealBlocked, drawNetTorn, netTornAlpha } from './render-poison.js';
 import { starPath } from './draw-utils.js';
 
 const TWO_PI = Math.PI * 2;
 const U = TILE / S.unit;
-const A = M.ascend, MS = M.multishot, ST = M.storm, BU = M.burn, IC = M.iceFloor, MK = M.mark;
-const budget = createBudget(M.maxParticles);
+const A = M.ascend, MS = M.multishot, ST = M.storm, BU = M.burn, IC = M.iceFloor, MK = M.mark, NT = M.net;
 const pt = [0, 0];
 const towerById = new Map();
+const enemyById = new Map();
 const iceCount = new Map();
 const clamp01 = (v) => (v > 0 ? (v < 1 ? v : 1) : 0);
 const ageOf = (e) => (Number.isFinite(e.max - e.ttl) ? Math.max(0, e.max - e.ttl) : 0);
 const ok = (...v) => v.every(Number.isFinite);
+const P_BLOCK_ABOVE = POISON_FX.block.above;
 // 4-Spitzen-Stern der Bauvorlage: Spitzen r, Innenpunkte 0,25 r auf den Diagonalen
 const star4 = (ctx, x, y, r) => starPath(ctx, x, y, r, r * 0.354, 4, -Math.PI / 2);
 
@@ -30,9 +32,11 @@ export function masterBudgetLeft() {
 
 // Einmal je Bild vor den Stufe-3-Effekten aufrufen
 export function beginMasterFx(state) {
-  resetBudget(budget);
+  beginPoisonFx(); // gemeinsame Teilchen-Obergrenze (auch Giftblasen) und Netz-Zähler
   towerById.clear();
   for (const t of state.towers || []) towerById.set(t.id, t);
+  enemyById.clear();
+  for (const e of state.enemies || []) if (e) enemyById.set(e.id, e);
 }
 
 // Angezeigte Stufe eines Turms (beim Aufstieg bis zum Figurwechsel noch Stufe 2)
@@ -57,7 +61,8 @@ function enemyMetrics(e) {
   return em;
 }
 const inside = (e, g) => Math.hypot(e.x - g.x, e.y - g.y) <= g.r;
-const flying = (e) => ENEMY_TYPES[e.type]?.flying === true;
+// B-257: ein Flieger im Fangnetz gilt als Bodengegner (wie isFlying in game.js): Brand und Reif sichtbar
+const flying = (e) => ENEMY_TYPES[e.type]?.flying === true && !e.netted;
 const slowImmune = (e) => ENEMY_TYPES[e.type]?.slowImmune === true;
 
 // ---------- Unter den Figuren ----------
@@ -101,7 +106,9 @@ export function drawMasterOver(ctx, state, reduced = false) {
     if (e.kind === 'storm' && strikes < ST.maxStrikes) { strikes++; drawStormSky(ctx, e, reduced); }
     else if (e.kind === 'multiHit' && !reduced) drawMultiHit(ctx, e);
     else if (e.kind === 'ascend') drawAscend(ctx, e, reduced);
+    else if (e.kind === 'healBlocked' || e.kind === 'netTorn') drawEnemyMark(ctx, e, reduced); // B-257
   }
+  for (const t of state.towers || []) if (t && t.type === 'arrow' && displayLevel(state, t) >= 3) drawNetCharge(ctx, t, time, reduced);
   drawAimBeams(ctx, state, reduced);
   const grounds = state.grounds || [];
   for (const e of state.enemies || []) {
@@ -121,22 +128,32 @@ export function drawMasterOver(ctx, state, reduced = false) {
 export function drawMasterTrails(ctx, state, reduced = false) {
   let trails = 0;
   const ps = state.projectiles || [];
-  if (!ps.some((p) => p && p.master)) return;
+  if (!ps.some((p) => p && (p.master || p.net))) return;
   ctx.save();
   ctx.lineCap = 'round';
   for (let i = ps.length - 1; i >= 0; i--) {
     const p = ps[i];
-    if (!p || !p.master || !ok(p.x, p.y)) continue;
+    if (!p || !(p.master || p.net) || !ok(p.x, p.y)) continue;
     const t = towerById.get(p.towerId);
     if (!t) continue;
-    if (p.master.multiTargets) {
+    if (p.net) { // B-257: gepunktete Spur des Netzbündels von der Ballista-Spitze
+      figurePoint(t, 3, NT.muzzle[0], NT.muzzle[1], pt);
+      const tail = trailTail(pt[0], pt[1], p.x, p.y, p.tx, p.ty, NT.trailShare, NT.trailMin);
+      if (!tail) continue;
+      ctx.setLineDash(NT.trailDash);
+      line(ctx, tail[0], tail[1], p.x, p.y, NT.rope, NT.trailW);
+      ctx.setLineDash([]);
+    } else if (p.master.multiTargets) {
       if (trails >= MS.maxTrails || !takeBudget(budget, 1)) continue;
       trails++;
       figurePoint(t, 3, MS.muzzle[0], MS.muzzle[1], pt);
       const tail = trailTail(pt[0], pt[1], p.x, p.y, p.tx, p.ty, MS.trailShare, MS.trailMin);
       if (!tail) continue;
-      const layers = p.side ? [[MS.side, MS.w[2]]] : reduced ? [[MS.main, MS.w[0]]] : [[MS.glow, MS.w[1]], [MS.main, MS.w[0]]];
-      for (const [c, w] of layers) line(ctx, tail[0], tail[1], p.x, p.y, c, w);
+      // B-257: ink-Unterlage (1 px breiter), Schein nur am Hauptziel, dann die Spur
+      const w = p.side ? MS.w[2] : MS.w[0];
+      line(ctx, tail[0], tail[1], p.x, p.y, MS.ink, w + 1);
+      if (!p.side && !reduced) line(ctx, tail[0], tail[1], p.x, p.y, MS.glow, MS.w[1]);
+      line(ctx, tail[0], tail[1], p.x, p.y, p.side ? MS.side : MS.main, w);
     } else if (p.master.markDuration) {
       towerMuzzle(t, 3, pt);
       // B-259: roter Laser (Schein, kräftig rot, heller Kern)
@@ -453,12 +470,72 @@ function drawMultiHit(ctx, e) {
   ctx.globalAlpha = u < 0.5 ? 1 : 1 - (u - 0.5) / 0.5;
   ctx.beginPath();
   star4(ctx, e.x, e.y, r);
-  ctx.fillStyle = e.main ? MS.main : MS.side;
+  ctx.fillStyle = e.main ? MS.starMain : MS.starSide;
   ctx.fill();
   ctx.strokeStyle = M.ink;
   ctx.lineWidth = 2;
   ctx.lineJoin = 'round';
   ctx.stroke();
+  ctx.restore();
+}
+
+// ---------- Königsjäger (B-257) ----------
+// Heilsperre über dem Lebensbalken, zerrissenes Netz auf dem Boss; folgt dem Gegner, ohne Gegner nichts
+function drawEnemyMark(ctx, fx, reduced) {
+  const e = enemyById.get(fx.enemyId);
+  if (!e || !ok(e.x, e.y)) return;
+  const m = enemyMetrics(e);
+  if (!m) return;
+  if (fx.kind === 'healBlocked') drawHealBlocked(ctx, e.x, m.bar - P_BLOCK_ABOVE, ageOf(fx), reduced);
+  else drawNetTorn(ctx, e.x, m.foot, m.w, netTornAlpha(ageOf(fx)));
+}
+
+// Netz lädt (Punkte auf der Plattformfront) / bereit (Bündel an der Ballista-Spitze, Schimmer um die Netzrolle)
+function drawNetCharge(ctx, t, time, reduced) {
+  const C = NT.charge;
+  const raw = Math.floor(t.netCharge);
+  const n = raw > 0 ? Math.min(C.dots, raw) : 0;
+  const ready = n >= C.dots;
+  const k = towerScaleOf(t.type, 3);
+  ctx.save();
+  if (ready) {
+    figurePoint(t, 3, C.glowAt[0], C.glowAt[1], pt);
+    const [lo, hi] = C.glowAlpha;
+    ctx.globalAlpha = reduced || !Number.isFinite(time) ? C.reducedAlpha : lo + (hi - lo) * (0.5 - 0.5 * Math.cos((TWO_PI * time) / C.period));
+    ctx.fillStyle = C.glow;
+    ctx.beginPath();
+    ctx.arc(pt[0], pt[1], C.glowR * k, 0, TWO_PI);
+    ctx.fill();
+    ctx.globalAlpha = 1;
+    figurePoint(t, 3, NT.muzzle[0], NT.muzzle[1], pt);
+    const r = C.bundleR * k;
+    ctx.beginPath();
+    ctx.arc(pt[0], pt[1], r, 0, TWO_PI);
+    ctx.fillStyle = NT.rope;
+    ctx.fill();
+    ctx.strokeStyle = NT.ink;
+    ctx.lineWidth = C.bundleInkW * k;
+    ctx.stroke();
+    const c = r * Math.SQRT1_2;
+    ctx.beginPath();
+    ctx.moveTo(pt[0] - c, pt[1] - c); ctx.lineTo(pt[0] + c, pt[1] + c);
+    ctx.moveTo(pt[0] + c, pt[1] - c); ctx.lineTo(pt[0] - c, pt[1] + c);
+    ctx.strokeStyle = NT.cross;
+    ctx.lineWidth = C.crossW * k;
+    ctx.stroke();
+  }
+  ctx.strokeStyle = NT.ink;
+  ctx.lineWidth = C.line * k;
+  for (let i = 0; i < C.dots; i++) {
+    figurePoint(t, 3, C.at[0] + (i - (C.dots - 1) / 2) * C.gap, C.at[1], pt);
+    ctx.beginPath();
+    ctx.arc(pt[0], pt[1], C.r * k, 0, TWO_PI);
+    ctx.globalAlpha = ready || i < n ? 1 : C.openAlpha;
+    ctx.fillStyle = ready ? C.ready : i < n ? C.done : C.open;
+    ctx.fill();
+    ctx.globalAlpha = 1;
+    ctx.stroke();
+  }
   ctx.restore();
 }
 

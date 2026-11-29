@@ -41,11 +41,11 @@ test('Schwierigkeit (B-125): Kanonen-Mix hält auf der Wiese bis Welle 15, Pfeil
 // gewinnt mit dem Kanonen-Mix mit 4 Leben (ein Boss bricht durch). Die Platzwahl nur nach Abdeckung (viele beste Plätze
 // liegen neben Lava) verliert mit allen Mischungen, ebenso nur Pfeiltürme.
 // 27.11. (Entscheidung des Menschen): Maßstab ist jetzt das Spiel mit Aufrüsten; der Kanonen-Mix (viele Türme, kaum Stufe 3, ohne Fähigkeiten) darf verlieren, aber nicht vor Welle 15 und nie mit vollen Leben.
-test('Vulkan: Kanonen-Mix auf Plätzen ohne Überhitzung hält bis Welle 15, gewinnt höchstens knapp (dt 1/30, 1/60)', () => {
+// Mensch 29.11., B-257: Giftpfeile machen den Pfeil stärker (Prüfung "gewinnt höchstens knapp" entfällt).
+test('Vulkan: Kanonen-Mix auf Plätzen ohne Überhitzung hält bis Welle 15 (darf gewinnen) (dt 1/30, 1/60)', () => {
   for (const dt of [1 / 30, 1 / 60]) {
     const s = strategyRun(MIX_CANNON, dt, 'volcano', true).state;
     assert.ok(s.status === 'won' || s.wave >= 15, `dt=${dt}: verloren schon in Welle ${s.wave}`);
-    assert.ok(s.status !== 'won' || s.lives <= 7, `dt=${dt}: ${s.lives} Leben`);
   }
 });
 

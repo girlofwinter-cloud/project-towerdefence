@@ -71,6 +71,8 @@ export function createFx() {
     sTy: new Float32Array(MAX_TRACKED),
     sDx: new Float32Array(MAX_TRACKED),
     sDy: new Float32Array(MAX_TRACKED),
+    sOx: new Float32Array(MAX_TRACKED), // B-257: Abschussort (Spur des Giftpfeils)
+    sOy: new Float32Array(MAX_TRACKED),
     frame: 0,
     // bereits gesehene Effekte
     seenEffects: new WeakSet(),
@@ -200,6 +202,8 @@ export function trackProjectile(fx, p) {
     fx.slotOf.set(p, s);
     fx.sActive[s] = 1;
     fx.sType[s] = Object.hasOwn(TYPE_CODE, p.towerType) ? TYPE_CODE[p.towerType] : 0;
+    fx.sOx[s] = x;
+    fx.sOy[s] = y;
     fx.sLaser[s] = p.master && p.master.markDuration ? 1 : 0;
     // Startrichtung: zum Ziel
     const dx = tx - x;

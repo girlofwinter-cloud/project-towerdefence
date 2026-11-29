@@ -5,7 +5,9 @@ import {
   K_NONE, K_SMOKE, K_ICE, K_SPARK, K_FLASH, K_COIN, K_DUST, K_ROCK, K_SUMMON, K_LASER, coinHop, coinSpin, meteorPhase,
   T_ARROW, T_CANNON, T_FROST, T_SNIPER,
 } from './fx-system.js';
-import { BOSS_ENTRY, ENEMY_STYLE, FX_STYLE, STYLE, WIDTH, HEIGHT, TILE, FIGURE_STYLE, MASTER_FX } from './config.js';
+import { BOSS_ENTRY, ENEMY_STYLE, FX_STYLE, STYLE, WIDTH, HEIGHT, TILE, FIGURE_STYLE, MASTER_FX, POISON_FX } from './config.js';
+import { trailTail } from './tower-fx.js';
+import { drawNetBundle } from './render-poison.js';
 import { outlineOf, starPath, zigPath } from './draw-utils.js';
 import { enemyFigure } from './figures.js';
 import { drawElements } from './svg-figure.js';
@@ -110,7 +112,11 @@ export function drawProjectileFx(ctx, p) {
   ctx.save();
   ctx.lineJoin = 'round';
   ctx.lineCap = 'round';
-  if (type === T_ARROW) drawArrow(ctx, x, y, dx, dy);
+  if (type === T_ARROW && p.net) drawNetBundle(ctx, x, y, fx.reduced ? 0 : fx.lastTime * MASTER_FX.net.spin * TWO_PI); // B-257
+  else if (type === T_ARROW) {
+    if (p.poison) drawPoisonTrail(ctx, s, x, y, fx.reduced); // B-257: Giftspur hinter dem Pfeil
+    drawArrow(ctx, x, y, dx, dy, p.poison ? POISON_FX.head : A.head);
+  }
   else if (type === T_CANNON) drawCannonball(ctx, x, y, dx, dy);
   else if (type === T_FROST) drawFrostShard(ctx, x, y, dx, dy, fx.lastTime);
   else drawSniperShot(ctx, x, y, dx, dy, !!(p.master && p.master.markDuration));
@@ -119,8 +125,31 @@ export function drawProjectileFx(ctx, p) {
   return true;
 }
 
+// B-257: gestrichelte Giftspur vom Abschussort (Anteil der Flugstrecke), Deckkraft steigt zur Spitze; reduced: fest
+function drawPoisonTrail(ctx, s, x, y, reduced) {
+  const P = POISON_FX;
+  const tail = trailTail(fx.sOx[s], fx.sOy[s], x, y, fx.sTx[s], fx.sTy[s], P.trailShare, P.trailMin);
+  if (!tail) return;
+  ctx.save();
+  ctx.strokeStyle = P.trail;
+  ctx.lineWidth = P.trailW;
+  ctx.lineCap = 'butt';
+  ctx.setLineDash(P.trailDash);
+  const n = reduced ? 1 : P.trailSteps;
+  for (let i = 0; i < n; i++) {
+    ctx.globalAlpha = reduced ? P.trailReduced : (P.trailAlpha * (i + 1)) / n;
+    ctx.beginPath();
+    ctx.moveTo(tail[0] + ((x - tail[0]) * i) / n, tail[1] + ((y - tail[1]) * i) / n);
+    ctx.lineTo(tail[0] + ((x - tail[0]) * (i + 1)) / n, tail[1] + ((y - tail[1]) * (i + 1)) / n);
+    ctx.stroke();
+  }
+  ctx.setLineDash([]);
+  ctx.restore();
+}
+
 // Pfeil (Z.123): Schaft mit dunkler Kontur, Steinspitze, rote Federn. Spitze zeigt in Flugrichtung.
-function drawArrow(ctx, x, y, dx, dy) {
+// head: Farbe der Spitze (B-257: Giftpfeil in POISON_FX.head)
+function drawArrow(ctx, x, y, dx, dy, head = A.head) {
   ctx.translate(x, y);
   ctx.transform(dx, dy, -dy, dx, 0, 0); // lokale x-Achse = Flugrichtung
   ctx.scale(U, U);
@@ -138,7 +167,7 @@ function drawArrow(ctx, x, y, dx, dy) {
   ctx.lineTo(A.tip - A.headLen, -A.headHalf);
   ctx.lineTo(A.tip - A.headLen, A.headHalf);
   ctx.closePath();
-  ctx.fillStyle = A.head;
+  ctx.fillStyle = head;
   ctx.fill();
   ctx.strokeStyle = A.ink;
   ctx.lineWidth = A.headLine;
