@@ -218,7 +218,7 @@ test('B-185 toggleCosmetic: schaltet um, gesperrt/unbekannt bleibt unverändert'
 });
 
 // ---------- B-191: Kartenauswahl und Menü „Aussehen“ im Albtraum ----------
-import { mapSlotHtml, starCounterText, nightmareCardInfo, nmStyleOf, startHeadView, cosPreviewView, NM_NEED } from '../src/screens.js';
+import { tabHtml, ratingHtml, bookThumbExtraHtml, bookView as bView, starCounterText, nightmareCardInfo, nmStyleOf, startHeadView, cosPreviewView, NM_NEED } from '../src/screens.js';
 import { GOLD_CONDITIONS, NM_STYLE_OF_MAP, NM_ENEMY_STYLE } from '../src/config.js';
 import { nightmareWinView } from '../src/screens.js';
 import { NM_STYLE_NAME } from '../src/nm-wood.js';
@@ -228,24 +228,28 @@ const threeStars = () => ({
   nightmare: { [M0]: { bestWave: MAX_WAVES, badge: 1 } },
 });
 
-test('B-191/B-245 mapSlotHtml Albtraum: Stil-Schild je Karte, drei Abzeichen, gesperrt mit Hinweis und aria-disabled', () => {
+test('B-191/B-253 Albtraum im Kartenblatt: Stil-Schild je Karte, drei Abzeichen, gesperrter Reiter mit Hinweis, wählbar', () => {
   const p = threeStars();
   const cards = mapCards(p);
   for (const card of cards.filter((c) => c.nightmare)) {
-    const html = mapSlotHtml(card, 'nightmare', p);
-    assert.match(html, new RegExp(`class="map-style"><i style="background:${NM_ENEMY_STYLE[NM_STYLE_OF_MAP[card.id]].eye}"></i>${NM_STYLE_NAME[card.id]}<`));
-    // B-245: Bedingungen stehen nicht mehr in einem Kasten auf der Karte, sondern im Hinweis (Hover/Fokus); Karte startet direkt
-    assert.equal((html.match(/class="badge /g) ?? []).length, 3, 'drei Abzeichen statt Sternen');
-    assert.match(html, new RegExp(`^<button type="button" class="map-card plq" data-map="${card.id}"`));
-    assert.doesNotMatch(html, /aria-disabled|map-cond|map-nightmare/);
+    // Stil-Schild auf der Buch-Vorschau, drei Abzeichen statt Sternen am Reiter und im Buch
+    assert.match(bookThumbExtraHtml(card.id, 'nightmare', false), new RegExp(`class="map-style"><i style="background:${NM_ENEMY_STYLE[NM_STYLE_OF_MAP[card.id]].eye}"></i>${NM_STYLE_NAME[card.id]}<`));
+    assert.equal((ratingHtml(card, 'nightmare', p, 40).match(/class="badge /g) ?? []).length, 3, 'drei Abzeichen statt Sternen');
+    const html = tabHtml(card, 'nightmare', p);
+    assert.match(html, new RegExp(`^<button type="button" class="map-tab" role="tab" aria-selected="false" data-map="${card.id}"`));
+    assert.doesNotMatch(html, /disabled|map-lock/);
+    assert.equal(bView(card, 'nightmare', p).primary.kind, 'play', 'offen: Goldknopf startet');
   }
   const locked = cards.find((c) => !c.nightmare);
-  const html = mapSlotHtml(locked, 'nightmare', p);
+  const html = tabHtml(locked, 'nightmare', p);
   assert.match(html, new RegExp(NM_NEED));
-  assert.match(html, /^<button type="button" class="map-card plq"[^>]*aria-disabled="true">/);
+  assert.match(html, /^<button type="button" class="map-tab locked"/);
+  assert.doesNotMatch(html, /disabled/, 'gesperrter Reiter bleibt wählbar');
   assert.match(html, /class="map-lock"/);
-  assert.match(html, new RegExp(`class="map-best">${NM_NEED}<`));
-  assert.doesNotMatch(html, /map-badges|map-cond/);
+  assert.match(html, new RegExp(`class="tab-sub">${NM_NEED}<`));
+  assert.match(html, /class="tab-rating"><\/span>/, 'gesperrt: keine Abzeichen am Reiter');
+  assert.notEqual(bView(locked, 'nightmare', p).primary.kind, 'play', 'gesperrt: Goldknopf startet nicht');
+  assert.match(bookThumbExtraHtml(locked.id, 'nightmare', true), /class="map-lock"/);
   // Bedingungskasten: nächste Stufe bzw. alles geholt
   assert.deepEqual(nightmareCardInfo(p, M0), { cond: `Gold: ${GOLD_CONDITIONS[M0].label}`, next: 'nächstes: Silber' });
   assert.equal(nightmareCardInfo(p, M1).next, 'nächstes: Bronze');
@@ -254,14 +258,15 @@ test('B-191/B-245 mapSlotHtml Albtraum: Stil-Schild je Karte, drei Abzeichen, ge
   assert.equal(nmStyleOf('unbekannt').name, NM_STYLE_NAME.meadow);
 });
 
-test('B-191 mapSlotHtml Normal: Bestwert, „Albtraum offen“ bzw. „ab 3 Sternen“, kein Albtraum-Knopf; Kopf und Zähler je Ansicht', () => {
+test('B-191/B-253 Normal im Kartenblatt: Bestwert, Band „Albtraum offen“ bzw. Kasten „Öffnet den Albtraum“, kein Stil-Schild; Kopf und Zähler je Ansicht', () => {
   const p = threeStars();
   const cards = mapCards(p);
-  const open = mapSlotHtml(cards[0], 'normal', p);
-  assert.match(open, /class="map-best">Beste Welle 20 \/ 20</);
-  assert.match(open, /Albtraum offen/);
-  assert.doesNotMatch(open, /map-nightmare|map-style/);
-  assert.match(mapSlotHtml(cards[cards.length - 1], 'normal', p), /Albtraum ab 3 Sternen/);
+  const open = bView(cards[0], 'normal', p);
+  assert.match(open.status, /^Beste Welle 20 \/ 20/);
+  assert.match(open.ribbon.text, /^Albtraum offen/);
+  assert.equal(open.ribbon.switchTo, 'nightmare');
+  assert.equal(bookThumbExtraHtml(cards[0].id, 'normal', false), '', 'Normal: kein Stil-Schild');
+  assert.deepEqual([bView(cards[cards.length - 1], 'normal', p).next, bView(cards[cards.length - 1], 'normal', p).nextSub], ['3. Stern: ohne Lebensverlust', 'Öffnet den Albtraum']);
   assert.equal(starCounterText(p), `Sterne ${3 * (MAP_ORDER.length - 1) + 2} / ${MAP_ORDER.length * STAR_COUNT}`);
   assert.equal(starCounterText(emptyProgress()), `Sterne 0 / ${MAP_ORDER.length * STAR_COUNT}`);
   assert.equal(startHeadView('nightmare').title, 'Albtraum');
@@ -329,7 +334,7 @@ test('B-192 nightmareLoseView: Titel mit Welle, Werte, Tipp aus NM_TIPS, Slots; 
 });
 
 // ---------- B-235: Endlos-Ansicht der Kartenauswahl ----------
-import { endlessCards, endlessCounterText, endlessResultLines, ENDLESS_LOCKED, confirmLeaveText, tileHtml as endlessTile, mapSlotHtml as endlessSlot, cardTap as endlessTap } from '../src/screens.js';
+import { endlessCards, endlessCounterText, endlessResultLines, ENDLESS_LOCKED, confirmLeaveText, tabHtml as endlessTab, ratingHtml as endlessRating, bookView as endlessBook, ENDLESS_NEED as EN_NEED } from '../src/screens.js';
 
 test('B-235 endlessCards: gesperrt ohne Sieg, offen nach Sieg, Rekord mit Wiederholung, Fortsetzen nur mit Lauf', () => {
   const [A, B, C] = MAP_ORDER;
@@ -352,35 +357,38 @@ test('B-235 endlessCards: gesperrt ohne Sieg, offen nach Sieg, Rekord mit Wieder
   assert.equal(endlessCards(p, { [A]: 'x' })[0].resumeWave, 0);
 });
 
-test('B-235/B-245 Kartenreihe Endlos: Karte mit Rekord bzw. „Weiter ab Welle n“, Knopf „neuer Lauf“ nur mit Lauf, gesperrt mit Hinweis', () => {
+test('B-235/B-253 Kartenblatt Endlos: Fortsetzen mit Welle n und „Neuer Lauf“ nur mit Lauf, sonst starten, gesperrt mit Hinweis', () => {
   const p = emptyProgress();
   p.maps[MAP_ORDER[0]] = { bestWave: MAX_WAVES, stars: 3 };
   p.endless = { [MAP_ORDER[0]]: { bestWave: 9, retried: true } };
   const [withRun, locked] = endlessCards(p, { [MAP_ORDER[0]]: 4 });
-  // Karte mit gespeichertem Lauf: „Weiter ab Welle 4“, daneben (Geschwister) der runde Knopf „neuer Lauf“
-  const t = endlessTile(withRun, 'endless', p);
-  assert.match(t, /^<button type="button" class="map-card plq" data-map="[^"]+" aria-label="[^"]*gespeicherter Lauf bei Welle 4">/);
-  assert.match(t, /class="map-best">Weiter ab Welle 4</);
-  assert.doesNotMatch(t, /map-run|map-play|map-stars/);
-  const slot = endlessSlot(withRun, 'endless', p);
-  assert.match(slot, /<\/button><button type="button" class="map-run new" data-map="[^"]+" data-run="new" aria-label="[^"]+: neuen Endlos-Lauf starten">/);
-  assert.doesNotMatch(slot, /data-run="resume"/, 'Fortsetzen ist die Karte selbst');
-  // ohne Lauf: Rekord kurz, kein Knopf „neuer Lauf“
+  // Karte mit gespeichertem Lauf: Goldknopf „Fortsetzen (Welle 4)“, dazu „Neuer Lauf“
+  assert.match(withRun.label, /gespeicherter Lauf bei Welle 4$/);
+  const v = endlessBook(withRun, 'endless', p);
+  assert.deepEqual([v.primary.kind, v.primary.text, v.primary.short], ['play', 'Fortsetzen (Welle 4)', 'Weiter (4)']);
+  assert.deepEqual([v.second.kind, v.second.target], ['new', withRun.id]);
+  assert.match(endlessTab(withRun, 'endless', p), /class="tab-sub">Rekord Welle 9</);
+  // B-253c: Vorleser hören den Rekord mit Wiederholung, die sichtbare Nebenzeile bleibt kurz
+  assert.match(endlessTab(withRun, 'endless', p), /aria-label="[^"]*Rekord Welle 9 \(mit Wiederholung\)"/);
+  assert.doesNotMatch(endlessTab(endlessCards({ ...p, endless: { [MAP_ORDER[0]]: { bestWave: 9 } } }, {})[0], 'endless', p), /Wiederholung/);
+  // ohne Lauf: Rekord, nur „Endlos starten“, kein „Neuer Lauf“
   const freshCard = endlessCards(p, {})[0];
-  assert.match(endlessTile(freshCard, 'endless', p), /class="map-best">Rekord: Welle 9</);
-  assert.doesNotMatch(endlessSlot(freshCard, 'endless', p), /map-run/);
-  // gesperrt: aria-disabled, kurze Zeile, Grund im Namen, kein Knopf
-  const tl = endlessSlot(locked, 'endless', p);
-  assert.match(tl, /aria-disabled="true"/);
-  assert.doesNotMatch(tl, / disabled[ >]/);
-  assert.match(tl, /class="map-best">Normal-Sieg nötig</);
-  assert.match(tl, /aria-label="[^"]*Gewinne die Karte erst im Normalmodus"/);
+  const vf = endlessBook(freshCard, 'endless', p);
+  assert.equal(vf.status, 'Rekord Welle 9');
+  assert.equal(vf.primary.text, 'Endlos starten');
+  assert.equal(vf.second, undefined);
+  // gesperrt: Reiter .locked (wählbar, nicht disabled), kurze Zeile, Grund im Namen, Schloss, kein „Neuer Lauf“
+  const tl = endlessTab(locked, 'endless', p);
+  assert.match(tl, /class="map-tab locked"/);
+  assert.doesNotMatch(tl, /disabled/);
+  assert.match(tl, new RegExp(`class="tab-sub">${EN_NEED}<`));
+  assert.match(tl, new RegExp(`aria-label="[^"]*${EN_NEED}, gesperrt"`));
   assert.match(tl, /class="map-lock"/);
-  assert.doesNotMatch(tl, /map-run/);
-  // Tipp: gesperrte Karte tut nichts, offene startet sofort
-  assert.equal(endlessTap(locked, 'endless'), 'none');
-  assert.equal(endlessTap(withRun, 'endless'), 'start');
-  assert.equal(endlessTap(freshCard, 'endless'), 'start');
+  assert.equal(endlessBook(locked, 'endless', p).second, undefined);
+  // Goldknopf: gesperrte Karte startet nicht, offene startet (mit und ohne Lauf)
+  assert.notEqual(endlessBook(locked, 'endless', p).primary.kind, 'play');
+  assert.equal(v.primary.kind, 'play');
+  assert.equal(vf.primary.kind, 'play');
 });
 
 test('confirmLeaveText: Endlos-Lauf bleibt bis zum letzten Wellenende gespeichert', () => {
@@ -394,7 +402,7 @@ test('B-235 Endlos-Ansicht hat alle sechs Karten inklusive Nachtfriedhof', () =>
   const cards = endlessCards(emptyProgress(), {}, { allOpen: true });
   assert.equal(cards.length, 6);
   assert.ok(cards.some((c) => c.id === 'graveyard' && c.name === MAPS.graveyard.name));
-  for (const c of cards) assert.match(endlessSlot(c, 'endless', emptyProgress()), new RegExp(`class="map-name">${c.name}<`));
+  for (const c of cards) assert.match(endlessTab(c, 'endless', emptyProgress()), new RegExp(`class="tab-name">${c.name}<`));
 });
 
 test('B-235 Kopf, Zähler und Endzeilen der Endlos-Ansicht', () => {
@@ -407,8 +415,8 @@ test('B-235 Kopf, Zähler und Endzeilen der Endlos-Ansicht', () => {
   assert.deepEqual(endlessResultLines({ bestWave: 20 }, { bestWave: 20, retried: true }), ['Rekord: Welle 20 (mit Wiederholung)']);
 });
 
-// ---------- B-245: Kartenreihe (Seiten, Klick startet, Wischen, Karte) ----------
-import { tileHtml, pageCount, pageOf, cardTap, swipeDir, moveFocus as moveFocusPages } from '../src/screens.js';
+// ---------- B-245/B-253: Seiten, Goldknopf statt Klick, Reiter ----------
+import { tabHtml as tabHtmlB, ratingHtml as ratingB, bookView as bookB, pageCount, pageOf, moveFocus as moveFocusPages } from '../src/screens.js';
 import { SCREENS } from '../src/config.js';
 test('B-245 pageCount/pageOf: je Seite SCREENS.pageSize (5) Karten', () => {
   assert.equal(SCREENS.pageSize, 5);
@@ -416,28 +424,29 @@ test('B-245 pageCount/pageOf: je Seite SCREENS.pageSize (5) Karten', () => {
   assert.equal(pageCount(0), 1, 'mindestens eine Seite');
   assert.deepEqual([0, 1, 2, 3, 4, 5, 9, 10].map(pageOf), [0, 0, 0, 0, 0, 1, 1, 2]);
 });
-test('B-245 cardTap: offene Karte startet sofort, gesperrte (Normal oder Albtraum) tut nichts', () => {
-  const cards = mapCards(threeStars());
+test('B-253 Goldknopf statt Klick: offene Karte spielt, gesperrte (Normal oder Albtraum) nicht', () => {
+  const p = threeStars();
+  const cards = mapCards(p);
   const [a, b] = cards;
   const last = cards[cards.length - 1]; // 2 Sterne: Normal offen, Albtraum gesperrt
-  assert.equal(cardTap(a, 'normal'), 'start');
-  assert.equal(cardTap(b, 'normal'), 'start');
-  assert.equal(cardTap(a, 'nightmare'), 'start');
-  assert.equal(cardTap(last, 'nightmare'), 'none', 'Albtraum gesperrt: nicht startbar');
-  assert.equal(cardTap(last, 'normal'), 'start');
+  const kind = (c, view, pr = p) => bookB(c, view, pr).primary.kind;
+  assert.equal(kind(a, 'normal'), 'play');
+  assert.equal(kind(b, 'normal'), 'play');
+  assert.equal(kind(a, 'nightmare'), 'play');
+  assert.equal(kind(last, 'nightmare'), 'mode', 'Albtraum gesperrt: nicht startbar, wechselt zu Normal');
+  assert.equal(kind(last, 'normal'), 'play');
   const fresh = mapCards(emptyProgress());
-  assert.equal(cardTap(fresh[0], 'normal'), 'start');
-  assert.equal(cardTap(fresh[1], 'normal'), 'none', 'gesperrt');
+  assert.equal(kind(fresh[0], 'normal', emptyProgress()), 'play');
+  assert.equal(kind(fresh[1], 'normal', emptyProgress()), 'goto', 'gesperrt: wählt den Vorgänger');
 });
-test('B-245 swipeDir: nach links wischen = nächste Seite, zu kurz oder eher senkrecht = nichts', () => {
-  assert.equal(SCREENS.swipeMin, 40);
-  assert.equal(swipeDir(-60, 10), 1);
-  assert.equal(swipeDir(60, -10), -1);
-  assert.equal(swipeDir(30, 0), 0, 'zu kurz');
-  assert.equal(swipeDir(-39, 0), 0);
-  assert.equal(swipeDir(-40, 0), 1, 'genau swipeMin');
-  assert.equal(swipeDir(50, 80), 0, 'eher senkrecht');
-  assert.equal(swipeDir(-50, 50), 0, 'gleich: kein Blättern');
+test('B-253 ↑/↓ statt Wischen: Reiter-Wahl läuft über alle Karten (auch gesperrte), am Rand bleibt sie stehen', () => {
+  assert.equal(SCREENS.swipeMin, undefined, 'Wischen entfällt');
+  const all = mapCards(emptyProgress()).map((c) => ({ ...c, open: true })); // wie mountStartScreen bei ↑/↓
+  const ids = all.map((c) => c.id);
+  assert.equal(moveFocusPages(all, ids[0], 1), ids[1], 'nächster Reiter ist gesperrt, aber wählbar');
+  assert.equal(moveFocusPages(all, ids[1], -1), ids[0]);
+  assert.equal(moveFocusPages(all, ids[0], -1), ids[0], 'oben bleibt stehen');
+  assert.equal(moveFocusPages(all, ids.at(-1), 1), ids.at(-1), 'unten bleibt stehen');
 });
 test('B-245 Pfeil rechts springt über die Seitengrenze zur nächsten spielbaren Karte, gesperrte werden übersprungen', () => {
   const open = mapCards(emptyProgress(), { allOpen: true });
@@ -452,42 +461,41 @@ test('B-245 Pfeil rechts springt über die Seitengrenze zur nächsten spielbaren
   const lastOpen = nmCards.filter((c) => c.open).at(-1).id;
   assert.equal(moveFocusPages(nmCards, lastOpen, 1), lastOpen);
 });
-test('B-245 tileHtml: Karte mit Sternen 28, Bestwert und Albtraum-Pille bzw. Stil-Schild und Abzeichen 28; gesperrt Normal disabled, Albtraum aria-disabled', () => {
+test('B-253 tabHtml: Reiter mit Sternen 19 bzw. Abzeichen 19, Nebenzeile; gesperrt .locked mit Schloss, nie disabled', () => {
   const p = threeStars();
   const cards = mapCards(p);
   const last = cards[cards.length - 1];
-  // Normal: Sterne 28 unter dem Namen, Bestwert, Pille „Albtraum offen“, kein Knopf in der Karte, kein aria-pressed (Klick startet)
-  const t = tileHtml(cards[0], 'normal', p);
-  assert.match(t, /^<button type="button" class="map-card plq" data-map="[^"]+" aria-label="[^"]+">/);
-  assert.match(t, /class="map-name">[^<]+<\/span><span class="map-stars"><svg width="28"/);
-  assert.equal((t.match(/<svg width="28"/g) ?? []).length, STAR_COUNT);
-  assert.match(t, /class="map-best">Beste Welle 20 \/ 20</);
-  assert.match(t, /class="map-nm-open"/);
-  assert.doesNotMatch(t, /map-play|map-nightmare|map-badges|aria-pressed|map-style/);
-  assert.match(tileHtml(last, 'normal', p), /class="map-nm-locked">Albtraum ab 3 Sternen/);
-  // Albtraum: Stil-Schild, drei Abzeichen 28, Zeile; gesperrt aria-disabled statt disabled, Schloss, „3 Sterne nötig“
-  const tn = tileHtml(cards[0], 'nightmare', p);
+  // Normal: drei Sterne 19 in der Bewertung, Nebenzeile mit Sternen, Bestwert im Buch
+  const t = tabHtmlB(cards[0], 'normal', p);
+  assert.match(t, /^<button type="button" class="map-tab" role="tab" aria-selected="false" data-map="[^"]+" aria-label="[^"]+">/);
+  assert.match(t, /class="tab-name">[^<]+<\/span><span class="tab-sub">3 von 3 Sternen<\/span>/);
+  assert.equal((t.match(/<svg width="19"/g) ?? []).length, STAR_COUNT);
+  assert.match(bookB(cards[0], 'normal', p).status, /^Beste Welle 20 \/ 20/);
+  assert.doesNotMatch(t, /map-lock|map-style|disabled/);
+  assert.equal(bookB(last, 'normal', p).nextSub, 'Öffnet den Albtraum');
+  // Albtraum: drei Abzeichen 19; gesperrt .locked statt disabled, Schloss, „3 Sterne nötig“
+  const tn = tabHtmlB(cards[0], 'nightmare', p);
   assert.equal((tn.match(/class="badge /g) ?? []).length, 3);
-  assert.match(tn, /width="28"/);
-  assert.match(tn, /class="map-style"/);
-  assert.doesNotMatch(tn, /map-nm-open|map-nm-locked/);
-  const tl = tileHtml(last, 'nightmare', p);
-  assert.match(tl, /aria-disabled="true"/);
-  assert.doesNotMatch(tl, / disabled[ >]/);
+  assert.match(tn, /width="19"/);
+  assert.equal((ratingB(cards[0], 'nightmare', p, 40).match(/width="40"/g) ?? []).length, 3);
+  const tl = tabHtmlB(last, 'nightmare', p);
+  assert.match(tl, /class="map-tab locked"/);
+  assert.doesNotMatch(tl, /disabled/);
   assert.match(tl, /class="map-lock"/);
-  assert.match(tl, new RegExp(`class="map-best">${NM_NEED}<`));
-  // Normal gesperrt: disabled, Schloss, „Gewinne erst …“, keine Pille
+  assert.match(tl, new RegExp(`class="tab-sub">${NM_NEED}<`));
+  // Normal gesperrt: .locked, Schloss, „Noch gesperrt“, Hinweis auf den Vorgänger im Buch
   const fresh = mapCards(emptyProgress());
-  const tf = tileHtml(fresh[1], 'normal', emptyProgress());
-  assert.match(tf, / disabled>/, 'Normal gesperrt bleibt disabled');
+  const tf = tabHtmlB(fresh[1], 'normal', emptyProgress());
+  assert.match(tf, /class="map-tab locked"/, 'Normal gesperrt: wählbar, nicht disabled');
+  assert.doesNotMatch(tf, /disabled/);
   assert.match(tf, /class="map-lock"/);
-  assert.match(tf, /class="map-best">Gewinne erst /);
-  assert.doesNotMatch(tf, /map-nm-open|map-nm-locked/);
+  assert.match(tf, /class="tab-sub">Noch gesperrt</);
+  assert.match(bookB(fresh[1], 'normal', emptyProgress()).next, /^Gewinne /);
 });
 
 // ---------- B-237: Endlos-Meilensteine in Kachel, Tafel, Zähler und Endzeilen ----------
 import { endlessMilestoneText } from '../src/screens.js';
-test('B-237/B-245 Endlos-Karte zeigt Endlos-Abzeichen und das nächste Ziel', () => {
+test('B-237/B-253 Endlos im Kartenblatt zeigt Endlos-Abzeichen und das nächste Ziel', () => {
   const p = emptyProgress();
   const [A, B] = MAP_ORDER;
   p.maps[A] = { bestWave: MAX_WAVES, stars: 3 };
@@ -497,23 +505,23 @@ test('B-237/B-245 Endlos-Karte zeigt Endlos-Abzeichen und das nächste Ziel', ()
   assert.equal(withBadge.goal, 'Nächstes Ziel: Welle 75');
   assert.match(withBadge.label, /Abzeichen Silber, Nächstes Ziel: Welle 75/);
   assert.equal(none.goal, 'Nächstes Ziel: Welle 25');
-  // Karte: Mini-Abzeichen nur mit Abzeichen (zwei erreicht, eines offen), mit Namen
-  const t = endlessTile(withBadge, 'endless', p);
-  assert.match(t, /class="map-stars map-minibadges"/);
-  assert.equal((t.match(/class="badge t\d/g) ?? []).length, 2);
-  assert.equal((t.match(/class="badge open/g) ?? []).length, 1);
-  assert.doesNotMatch(endlessTile(none, 'endless', p), /map-stars/);
-  assert.match(t, /aria-label="Bronze: Welle 25"/);
-  assert.match(t, /aria-label="Gold: Welle 75, offen"/);
-  // Karte: nächstes Ziel, auch ohne Abzeichen
-  assert.match(t, /class="map-goal">Nächstes Ziel: Welle 75</);
-  assert.match(endlessTile(none, 'endless', p), /map-goal">Nächstes Ziel: Welle 25</);
+  // Bewertung: drei Meilenstein-Abzeichen (zwei erreicht, eines offen), mit Namen
+  const r = endlessRating(withBadge, 'endless', p, 40);
+  assert.equal((r.match(/class="badge t\d/g) ?? []).length, 2);
+  assert.equal((r.match(/class="badge open/g) ?? []).length, 1);
+  assert.equal((endlessRating(none, 'endless', p, 40).match(/class="badge t\d/g) ?? []).length, 0);
+  assert.match(r, /aria-label="Bronze: Welle 25"/);
+  assert.match(r, /aria-label="Gold: Welle 75, offen"/);
+  // Buch: nächstes Ziel, auch ohne Abzeichen
+  assert.equal(endlessBook(withBadge, 'endless', p).next, 'Gold-Abzeichen bei Welle 75');
+  assert.equal(endlessBook(none, 'endless', p).next, 'Bronze-Abzeichen bei Welle 25');
   p.endless[A].badge = 3;
-  assert.match(endlessTile(endlessCards(p, {})[0], 'endless', p), /map-goal">Alle Meilensteine geschafft</);
-  // gesperrt: keine Abzeichen, kein Ziel
+  assert.equal(endlessBook(endlessCards(p, {})[0], 'endless', p).next, 'Alle Meilensteine geschafft');
+  // gesperrt: keine Abzeichen am Reiter, Kasten nennt den Grund
   const locked = endlessCards(p, {})[2];
   assert.equal(locked.open, false);
-  assert.doesNotMatch(endlessSlot(locked, 'endless', p), /map-minibadges|map-goal/);
+  assert.match(endlessTab(locked, 'endless', p), /class="tab-rating"><\/span>/);
+  assert.equal(endlessBook(locked, 'endless', p).next, EN_NEED);
 });
 
 test('B-237 Zähler, Meilenstein-Moment und Endzeilen mit Endlos-Abzeichen', () => {
@@ -527,20 +535,155 @@ test('B-237 Zähler, Meilenstein-Moment und Endzeilen mit Endlos-Abzeichen', () 
   assert.deepEqual(endlessResultLines({ bestWave: 60, badge: 2 }, { bestWave: 60, badge: 2 }), ['Rekord: Welle 60']);
 });
 
-// Tester-Fund PR #164: Handy quer zeigt Kurztexte (data-short), damit die Wellenzahl nicht mit … abgeschnitten wird
-test('B-237 Endlos-Karte: Kurztexte für Handy quer mit Wellenzahl, langer Text bleibt', () => {
+// Tester-Fund PR #164: Handy quer zeigt Kurztexte, damit die Wellenzahl nicht mit … abgeschnitten wird (B-253: .short im Buch)
+test('B-237/B-253 Endlos: Kurztexte für Handy quer mit Wellenzahl, langer Text bleibt', () => {
   const p = emptyProgress();
   const [A] = MAP_ORDER;
   p.maps[A] = { bestWave: MAX_WAVES, stars: 3 };
   p.endless = { [A]: { bestWave: 52, badge: 2 } };
   const card = endlessCards(p, { [A]: 53 })[0];
   assert.equal(card.goalShort, 'Ziel: Welle 75');
-  const t = endlessTile(card, 'endless', p);
-  assert.match(t, /data-short="Ab Welle 53" class="map-best">Weiter ab Welle 53</);
-  assert.match(t, /data-short="Ziel: Welle 75" class="map-goal">Nächstes Ziel: Welle 75</);
-  // ohne Lauf: Rekordzeile ohne Kurztext; alle Meilensteine: kurzer Abschluss
+  const v = endlessBook(card, 'endless', p);
+  assert.deepEqual([v.primary.text, v.primary.short], ['Fortsetzen (Welle 53)', 'Weiter (53)']);
+  assert.deepEqual([v.second.text, v.second.short], ['Neuer Lauf', 'Neu']);
+  // ohne Lauf: kein Kurztext mit Welle; alle Meilensteine: kurzer Abschluss
   p.endless[A].badge = 3;
   const done = endlessCards(p, {})[0];
   assert.equal(done.goalShort, 'Alle Ziele geschafft');
-  assert.match(endlessTile(done, 'endless', p), /<span class="map-best">Rekord: Welle 52</);
+  assert.equal(endlessBook(done, 'endless', p).primary.short, 'Endlos starten');
+});
+
+// ---------- B-253a Kartenblatt: bookView, tabView, MAP_INFO ----------
+import { bookView, tabView, MAP_INFO, ENDLESS_NEED, badgeConditions, endlessCards as eCards, mapCards as mCards } from '../src/screens.js';
+
+test('B-253 MAP_INFO: jede Karte aus MAP_ORDER hat Beschreibung und zwei Merkmale', () => {
+  for (const id of MAP_ORDER) {
+    assert.ok(MAP_INFO[id]?.desc.length > 20, id);
+    assert.equal(MAP_INFO[id].facts.length, 2, id);
+  }
+});
+
+test('B-253 bookView Normal offen: Status, Kasten je Sternzahl, drei Ziele, Spielen', () => {
+  const [A, B] = MAP_ORDER;
+  const p = emptyProgress();
+  let v = bookView(mCards(p)[0], 'normal', p);
+  assert.equal(v.status, 'Noch nicht gespielt');
+  assert.deepEqual([v.next, v.nextSub], [`Welle ${MAX_WAVES} schaffen`, `Ein Sieg öffnet ${MAPS[B].name}`]);
+  assert.deepEqual(v.goals.map((g) => g.text), [`Welle ${MAX_WAVES} schaffen`, 'mit mindestens 5 von 10 Leben', 'ohne ein Leben zu verlieren']);
+  assert.ok(v.goals.every((g) => !g.done));
+  assert.deepEqual(v.primary, { kind: 'play', text: 'Spielen', short: 'Spielen', target: A });
+  assert.deepEqual(v.ribbon, { text: 'Albtraum öffnet mit 3 Sternen', switchTo: null });
+  p.maps[A] = { bestWave: MAX_WAVES, stars: 1 };
+  v = bookView(mCards(p)[0], 'normal', p);
+  assert.equal(v.status, `Beste Welle ${MAX_WAVES} / ${MAX_WAVES} · 1 von 3 Sternen`);
+  assert.equal(v.next, '2. Stern: mit 5 Leben gewinnen');
+  assert.deepEqual(v.goals.map((g) => g.done), [true, false, false]);
+  p.maps[A].stars = 2;
+  assert.deepEqual([bookView(mCards(p)[0], 'normal', p).next, bookView(mCards(p)[0], 'normal', p).nextSub], ['3. Stern: ohne Lebensverlust', 'Öffnet den Albtraum']);
+  p.maps[A].stars = 3;
+  v = bookView(mCards(p)[0], 'normal', p);
+  assert.equal(v.status, `Beste Welle ${MAX_WAVES} / ${MAX_WAVES} · alle 3 Sterne`);
+  assert.equal(v.next, 'Albtraum-Bronze holen');
+  assert.deepEqual(v.ribbon, { text: 'Albtraum offen auf 1 Karte', switchTo: 'nightmare' });
+});
+
+test('B-253 bookView Normal gesperrt: Goldknopf wählt den Vorgänger', () => {
+  const [A, B] = MAP_ORDER;
+  const p = { maps: { [A]: { bestWave: 12, stars: 0 } } };
+  const v = bookView(mCards(p)[1], 'normal', p);
+  assert.equal(v.status, 'Noch gesperrt');
+  assert.deepEqual([v.next, v.nextSub], [`Gewinne ${MAPS[A].name}`, `Dort ist deine beste Welle 12 / ${MAX_WAVES}.`]);
+  assert.equal(v.hint, `Spielen geht nach dem Sieg auf ${MAPS[A].name}.`);
+  assert.deepEqual(v.primary, { kind: 'goto', text: `Zu ${MAPS[A].name}`, short: `Zu ${MAPS[A].name}`, target: A });
+  assert.equal(v.name, MAPS[B].name);
+  assert.ok(v.goals.every((g) => !g.done));
+});
+
+test('B-253 bookView Albtraum: offen mit Abzeichen-Zielen, gesperrt wechselt zu Normal', () => {
+  const [A] = MAP_ORDER;
+  const p = emptyProgress();
+  p.maps[A] = { bestWave: MAX_WAVES, stars: 2 };
+  let v = bookView(mCards(p)[0], 'nightmare', p);
+  assert.equal(v.status, 'Albtraum gesperrt');
+  assert.deepEqual([v.next, v.nextSub], ['3 Sterne im Normalmodus', `Du hast 2 von 3 Sternen auf ${MAPS[A].name}.`]);
+  assert.deepEqual(v.primary, { kind: 'mode', text: 'Zu Normal wechseln', short: 'Zu Normal wechseln', target: 'normal' });
+  p.maps[A].stars = 3;
+  p.nightmare = { [A]: { bestWave: MAX_WAVES, badge: 2 } };
+  v = bookView(mCards(p)[0], 'nightmare', p);
+  assert.equal(v.status, `Beste Welle ${MAX_WAVES} / ${MAX_WAVES} · Silber erreicht`);
+  assert.equal(v.next, 'Gold-Abzeichen');
+  assert.equal(v.nextSub, `Ohne Lebensverlust und ${badgeConditions(A)[2]}.`);
+  assert.deepEqual(v.goals.map((g) => g.done), [true, true, false]);
+  assert.equal(v.goals[2].text, `Gold: ${badgeConditions(A)[2]}`);
+  assert.deepEqual([v.primary.kind, v.primary.text, v.primary.target], ['play', 'Albtraum spielen', A]);
+  assert.equal(v.ribbon.text, 'Endlos offen auf 1 Karte');
+});
+
+test('B-253 bookView Endlos: mit Lauf Fortsetzen + Neuer Lauf, ohne Lauf starten, gesperrt zu Normal', () => {
+  const [A, B] = MAP_ORDER;
+  const p = emptyProgress();
+  p.maps[A] = { bestWave: MAX_WAVES, stars: 1 };
+  p.endless = { [A]: { bestWave: 30, badge: 1 } };
+  let v = bookView(eCards(p, { [A]: 31 })[0], 'endless', p);
+  assert.deepEqual(v.primary, { kind: 'play', text: 'Fortsetzen (Welle 31)', short: 'Weiter (31)', target: A });
+  assert.deepEqual([v.second.text, v.second.short], ['Neuer Lauf', 'Neu']);
+  assert.equal(v.status, 'Rekord Welle 30 · Bronze');
+  assert.deepEqual([v.next, v.nextSub], ['Silber-Abzeichen bei Welle 50', 'Noch 20 Wellen über deinem Rekord.']);
+  assert.deepEqual(v.goals.map((g) => g.done), [true, false, false]);
+  assert.equal(v.ribbon.text, 'Meilensteine 25 · 50 · 75');
+  // Karte ohne resumeWave: Lauf aus runs
+  assert.equal(bookView({ id: A, name: MAPS[A].name, open: true }, 'endless', p, { [A]: 31 }).primary.short, 'Weiter (31)');
+  v = bookView(eCards(p)[0], 'endless', p);
+  assert.equal(v.primary.text, 'Endlos starten');
+  assert.equal(v.second, undefined);
+  v = bookView(eCards(p)[1], 'endless', p);
+  assert.equal(v.name, MAPS[B].name);
+  assert.deepEqual([v.status, v.next], [ENDLESS_NEED, 'Erst Normal gewinnen']);
+  assert.deepEqual([v.primary.kind, v.primary.text, v.primary.target], ['mode', 'Zu Normal wechseln', 'normal']);
+});
+
+test('B-253 tabView: Nebenzeile und gesperrt je Modus', () => {
+  const [A, B] = MAP_ORDER;
+  const p = emptyProgress();
+  assert.deepEqual(tabView(mCards(p)[0], 'normal'), { id: A, name: MAPS[A].name, sub: 'Noch nicht gespielt', locked: false });
+  assert.equal(tabView(mCards(p)[1], 'normal').locked, true);
+  p.maps[A] = { bestWave: MAX_WAVES, stars: 2 };
+  assert.equal(tabView(mCards(p)[0], 'normal').sub, '2 von 3 Sternen');
+  assert.deepEqual([tabView(mCards(p)[0], 'nightmare', p).sub, tabView(mCards(p)[0], 'nightmare', p).locked], [NM_NEED, true]);
+  p.maps[A].stars = 3;
+  p.nightmare = { [A]: { bestWave: 9 } };
+  assert.deepEqual([tabView(mCards(p)[0], 'nightmare', p).sub, tabView(mCards(p)[0], 'nightmare', p).locked], [`Beste Welle 9 / ${MAX_WAVES}`, false]);
+  p.endless = { [A]: { bestWave: 44 } };
+  assert.equal(tabView(eCards(p)[0], 'endless').sub, 'Rekord Welle 44');
+  assert.deepEqual([tabView(eCards(p)[1], 'endless').sub, tabView(eCards(p)[1], 'endless').locked, tabView(eCards(p)[1], 'endless').id], ['Erst Normal gewinnen', true, B]);
+});
+
+// ---------- B-253b: Bausteine des Buchs (Ziele, Band, Endlos-Leiste) ----------
+import { goalShort, goalsHtml, ribbonHtml, endlessTrackView } from '../src/screens.js';
+
+test('B-253 goalsHtml: Kurztexte je Modus, erreicht mit Haken, offen .off', () => {
+  assert.deepEqual([0, 1, 2].map((k) => goalShort('normal', k)), ['Sieg', '5 Leben', '0 verloren']);
+  assert.deepEqual([0, 1, 2].map((k) => goalShort('nightmare', k)), ['Bronze', 'Silber', 'Gold']);
+  const html = goalsHtml('normal', [{ text: 'A', done: true }, { text: 'B', done: false }]);
+  assert.equal((html.match(/<li/g) ?? []).length, 2);
+  assert.match(html, /^<li><svg class="goal-ico" /);
+  assert.match(html, /<li class="off">/);
+  assert.match(html, /class="goal-long">A<\/span><span class="goal-short">Sieg<\/span><svg class="goal-ok"/);
+  assert.equal((goalsHtml('endless', [{ text: 'x', done: true }]).match(/<svg class="goal-ico badge t1/g) ?? []).length, 1);
+});
+
+test('B-253 ribbonHtml: Umschalten nur mit Ziel-Modus, Endlos mit drei Medaillen', () => {
+  assert.equal(ribbonHtml({ text: 'Albtraum öffnet mit 3 Sternen', switchTo: null }, 'normal'), '<span>Albtraum öffnet mit 3 Sternen</span>');
+  assert.match(ribbonHtml({ text: 'x', switchTo: 'nightmare' }, 'normal'), /<button type="button" class="wbtn wbtn-night" data-mode-to="nightmare">.*Umschalten<\/button>$/);
+  assert.match(ribbonHtml({ text: 'x', switchTo: 'endless' }, 'nightmare'), /data-mode-to="endless"/);
+  const en = ribbonHtml({ text: 'Meilensteine 25 · 50 · 75', switchTo: null }, 'endless');
+  assert.equal((en.match(/class="badge t\d/g) ?? []).length, 3);
+  assert.doesNotMatch(en, /button/);
+});
+
+test('B-253 endlessTrackView: Füllung bis zum letzten Meilenstein, Marken bei 30/60/90 %', () => {
+  assert.deepEqual(endlessTrackView(0), { fill: 0, marks: [{ wave: 25, left: 30, tier: 0 }, { wave: 50, left: 60, tier: 0 }, { wave: 75, left: 90, tier: 0 }] });
+  assert.equal(endlessTrackView(30, 1).fill, 40);
+  assert.deepEqual(endlessTrackView(30, 1).marks.map((m) => m.tier), [1, 0, 0]);
+  assert.equal(endlessTrackView(200, 3).fill, 100, 'über dem letzten Meilenstein voll');
 });

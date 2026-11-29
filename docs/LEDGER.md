@@ -313,3 +313,9 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 - Mensch nach Messung: Pfeil 55, Startgold 150, Abklingzeit ohne Rundungsverlust, balance-1 perfect<=2, balance-2 Vulkan darf gewinnen.
 - Optik nach Bauvorlagen (render-poison.js neu); Königsjäger kleiner als Vorlage-Abnahme (≈90 statt 110–125 px), Mensch prüft.
 - Unit 955, e2e 160, Balance 35 grün; Review APPROVE. Nicht selbst gemergt: Testserver.
+
+## 2026-11-29 · B-253 Kartenblatt (a/b/c) · orchestrator
+- Ergebnis: Startbild als Buch + Reiter statt Kartenreihe, Desktop/Handy, alle Modi; Branch agent/kartenblatt, PR offen, Testserver (Mensch entscheidet Live)
+- Tests: npm test 928 grün, e2e 152 grün; Reviewer APPROVE ohne Muss-Punkte
+- Ablauf: kleiner geschnitten, je zwei developer parallel (Logik/CSS, Code/e2e), e2e + Review einmal am Ende
+- Offen: Blätterleisten ab 7 Karten zurückgestellt; 1024–1100x700 eng (Bauvorlage ohne Maße); Endlos-Test wählt M0 per Reiter (Mensch bestätigen)

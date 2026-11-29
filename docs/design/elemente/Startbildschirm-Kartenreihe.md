@@ -1,4 +1,7 @@
 # Startbildschirm-Kartenreihe (C5c): eine Reihe mit 5 großen Kartenkarten je Seite, Blätter-Pfeile und Seitenpunkte; ein Klick startet
+
+> **Ersetzt** durch `Startbildschirm-Kartenblatt.md` (B-253). Nur noch zur Info.
+
 Fläche: Entwurf `canvas-kartentisch/project/VarianteC.dc.html` (Variante C, vom Menschen freigegeben; keine Fläche in der Bauteil-Bibliothek beauftragt). Backlog: B-neu (vergibt der Orchestrator). Stand: main@f164735.
 
 Ersetzt den Kartentisch aus PR #152 (B-211, Bauvorlage `Startbildschirm-Kartenauswahl-6.md`): Raster in zwei Reihen, Detailtafel `.map-detail`

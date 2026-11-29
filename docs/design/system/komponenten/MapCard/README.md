@@ -1,5 +1,17 @@
 # Kartenkarte
 
+## Kartenblatt (B-253)
+
+Aktueller Startbildschirm. Aufbau: Kopf `.start-head` · aufgeschlagenes Buch `.map-book` (links, in `.map-book-wrap`) + Reiterspalte `.map-tabs` (rechts, `role="tablist"`) · Fuß (nur Desktop). Bedienung in zwei Schritten: Reiter `.map-tab` (Klick, Tipp, ↑/↓) wählt eine Karte, auch gesperrte (`.locked`); der gewählte Reiter (`.current`) steckt 24 px im Buchrand. Der Goldknopf `.book-play` im Buch startet bzw. führt zum nächsten Schritt; Doppelklick auf einen offenen Reiter startet direkt.
+
+**Klassen:** Seiten `.book-pages` (links Vorschau `.book-preview`/`.book-thumb`, `.book-desc`, `.book-facts`, Band `.book-ribbon`; rechts `.book-no`, `.book-name`, `.book-rating`, `.book-status`, Kasten `.book-next`, Ziele `.book-goals` bzw. Endlos-Leiste `.book-track`, `.book-act` mit `.book-play` und `.book-new`), Lesezeichen `.book-mark`.
+
+**Tokens:** Papier `paper-a`, `paper-b`, `paper-fold`, `paper-text`, `paper-shade`; im Albtraum `nm-paper-a`, `nm-paper-b`, `nm-paper-fold`, `nm-paper-shade`; Haken `ok-green`; Maße `size-book` (820 x 570), `size-map-tab` (356 x 80), `size-play-h` (74), `size-book-preview` (356 x 240), Handy-Werte jeweils im Token.
+
+Bauvorlage: `docs/design/elemente/Startbildschirm-Kartenblatt.md` (Desktop ab 1024 x 700, Handy quer).
+
+## Kartenreihe (B-245, durch das Kartenblatt ersetzt)
+
 Die Kartenkarte zeigt eine Karte auf dem Startbildschirm in der Kartenreihe: Vorschaubild, Name, Sterne (Albtraum: Abzeichen) und beste Welle. Ein Klick oder Tipp auf eine spielbare Karte startet sie.
 
 **Wann:** nur auf dem Startbildschirm (`#start-screen`). `.map-row` mit Blätter-Pfeilen `.map-prev`/`.map-next` und `.map-viewport > .map-track`, darin je Seite eine `.map-page` mit höchstens 5 Karten (`SCREENS.pageSize`), waagerecht mittig, Lücke `space-tile` 16 (Handy quer 10); darunter Seitenpunkte `.map-dots`. Eine Karte je Eintrag in `MAPS`, Reihenfolge `MAP_ORDER`; heute 6 Karten = 2 Seiten. Nicht sichtbare Seiten sind `inert`. Nur eine Seite: Pfeile und Punkte ausgeblendet. Der Startbildschirm erscheint bei jedem Laden.

@@ -124,7 +124,7 @@ PR 1 (Branch agent/endlos-modus): B-230 bis B-235 fertig, archiviert in docs/arc
 PR 2 (Branch agent/endlos-modus-2, vom Menschen für main freigegeben 29.11.2026): B-236 bis B-239 fertig, archiviert. Ursprünglich: B-236 → B-238 → B-237 → B-249 bis B-252 (Design-Kleinkram, später eigener PR) → B-239.
 
 ### B-249: Endlos-Kopfzähler auf dem Handy ohne Überlauf
-- Status: offen (wartet auf B-253: Startkopf wird dort umgebaut, danach auf dessen Stand bauen)
+- Status: offen (auf dem Kartenblatt-Stand bauen, B-253 ist auf main)
 - Aufwand: S (style.css, Block für Handy quer)
 - Idee: Auf dem Handy `.bc-word` ausblenden (aria-label bleibt); `.badge-count` mit `width: auto; min-width: 120px`, Symbol 32 px, Schrift `num-small`. Frei werdende Breite an `.start-title` (ergänzt B-242).
 - Akzeptanzkriterien:
@@ -134,7 +134,7 @@ PR 2 (Branch agent/endlos-modus-2, vom Menschen für main freigegeben 29.11.2026
 ## Kartenwahl als aufgeschlagenes Kartenblatt (freigegeben 2026-11-29, eigener PR, nicht selbst mergen: Mensch testet auf dem Testserver)
 
 ### B-253: Startbildschirm: Kartenblatt (Variante B) ersetzt die Kartenreihe
-- Status: offen
+- Status: fertig bis auf Blätterleisten (PR #171, vom Menschen am 29.11.2026 für live freigegeben); offen: Blätterleisten ab 7 Karten, erst mit der 7. Karte bauen
 - Aufwand: L
 - Bauvorlage: `docs/design/elemente/Startbildschirm-Kartenblatt.md` (Maße, Tokens, Zustände, Tests, messbare Abnahme). Entwurf: https://claude.ai/artifact/UVZiBkQK3u7KWvzs9zRoc7 (Boards „Kartenblatt – fertig“ und „Kartenblatt – mehr Karten“).
 - Entscheidungen des Menschen (29.11.2026): zwei Schritte (Reiter wählt, „Spielen“ startet; Doppelklick auf offenen Reiter startet direkt); neue Kurzbeschreibungen der Karten (`MAP_INFO`) wie im Entwurf; „Erst Normal gewinnen“ statt „Normal-Sieg nötig“; Goldknopf bei gesperrter Karte führt zum nächsten Schritt („Zu <Vorgänger>“); ab 7 Karten Variante 1 (Reiterspalte mit Blätterleisten, Marke „neu“).
@@ -143,6 +143,11 @@ PR 2 (Branch agent/endlos-modus-2, vom Menschen für main freigegeben 29.11.2026
   - Endlos: Rekord, Meilenstein-Medaillen, „Fortsetzen (Welle N)“/„Neuer Lauf“ (Handy „Weiter (N)“/„Neu“) funktionieren wie heute.
   - Neue Tokens (Buchseiten `paper-*`, `nm-paper-*`, `ok-green`, Maße `size-book`, `size-map-tab`, `size-play-h`, `size-book-preview`) zuerst im Design-System ergänzen (`node scripts/design-tokens.mjs`); nicht mehr gebrauchte Kartenreihe-Tokens entfernen.
   - Tests laut Bauvorlage (screens `bookView`, `tabWindow`; e2e Bedienung); bestehende Kartenwahl-Tests auf die neue Struktur umziehen, ohne Prüfungen zu schwächen.
+- Aufteilung (29.11.2026, kleiner geschnitten; ein Branch `agent/kartenblatt`, ein Commit je Schritt, e2e und Review einmal am Ende):
+  - B-253a: Tokens im Design-System + reine Logik in `src/screens.js` (`bookView`, `tabView`, `MAP_INFO`) mit Unit-Tests. Kein DOM.
+  - B-253b: Desktop: Buch + Reiter in `index.html`/`style.css`, `mountStartScreen` (Reiter wählt, Goldknopf, Doppelklick, ↑/↓, Enter, ←/→), alte Kartenreihe raus, bestehende e2e-Tests umziehen.
+  - B-253c: Handy 844x390 und 667x375 (Buch einseitig) plus e2e-Maße.
+  - Zurückgestellt: Blätterleisten ab 7 Karten (`tabWindow`, `.tabs-up`/`.tabs-down`, Marke „neu“). Heute gibt es 6 Karten, also baut man das erst mit der 7. Karte. Status dafür: offen, nicht in diesem PR.
 
 
 ## Turm-Rollen und Endlos-Tiefe (freigegeben 2026-11-29, Spieler-Feedback Wiese Endlos Welle 88; neue Mechaniken: nicht selbst mergen, Mensch testet auf dem Testserver)
