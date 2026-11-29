@@ -2044,7 +2044,10 @@ export const SOUND = {
       // Scharfschütze: einzelner Gewehrknall (Free Firearm Sound Library, CC0); Stufe 3 "Falkenauge": schwerer Laser
       'shot:sniper':    { files: ['sniper-1', 'sniper-2', 'sniper-3'], gain: 0.33, pitchVar: 0.05 },
       'shot:sniper:master': { files: ['sniper-master-1', 'sniper-master-2', 'sniper-master-3'], gain: 0.22, pitchVar: 0.05 },
-      'shot:lightning': { files: ['lightning-1', 'lightning-2', 'lightning-3'], gain: 0.18, pitchVar: 0.06 },
+      // Blitzturm: elektrischer Zap (Kenney laserLarge, andere Aufnahmen als der Scharfschütze Stufe 3)
+      'shot:lightning': { files: ['lightning-1', 'lightning-2', 'lightning-3'], gain: 0.33, pitchVar: 0.06 },
+      // Gewitter der Sturmspule (Blitzturm Stufe 3): Donnerknall mit kurzem Grollen, alle paar Sekunden je Turm
+      storm:            { files: ['storm-1', 'storm-2'], gain: 0.8, pitchVar: 0.06 },
       // Tod: kurze Monster-Schreie (OpenGameArt, CC0); enemyRate = Tonhöhe je Gegnertyp (klein/schnell höher)
       death:            { files: ['death-1', 'death-2', 'death-3', 'death-4'], gain: 0.55, pitchVar: 0.08,
                           enemyRate: { runner: 1.25, grunt: 1.1, healer: 1.05, mage: 1.0, shielded: 0.95, tank: 0.85, skeleton: 1.35, ember: 1.2, wisp: 1.3, bat: 1.4, beetle: 0.9, wail: 1.15, digger: 0.9 } }, // B-214: wail = Klagegeist
