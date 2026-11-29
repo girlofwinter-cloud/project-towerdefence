@@ -351,7 +351,8 @@ const POSE = { cannon: -Math.PI / 2 + 0.56, sniper: 0 };
 const SIDE = { arrow: 0.15, cannon: 0.5, frost: 0.15, sniper: 0.5, lightning: 0.15 }; // Überhang je Seite (drehende Teile samt Mündungsfeuer mehr)
 // B-173/B-174: Stufe 3 ist ein eigenes Gebäude (Box 80 x 140 Entwurfs-px, docs/design/elemente/Tuerme-*.md);
 // Schatten, Flügelspitzen und Lichthof reichen bis 80 Entwurfs-px (0,2 Kachel je Seite); der Mörser neigt sich nur bis cannonTilt3
-const TOWER_PLAN3 = { arrow: [1.4, 2.5], cannon: [1.4, 2.1], frost: [1.15, 2.3], sniper: [1.4, 2.5], lightning: [1.4, 2.5] };
+// B-257: Königsjäger belegt nur y 35–135 der Box (Bauvorlage Tuerme-Koenigsjaeger.md), daher niedriger als der Adlerhorst
+const TOWER_PLAN3 = { arrow: [1.4, 1.8], cannon: [1.4, 2.1], frost: [1.15, 2.3], sniper: [1.4, 2.5], lightning: [1.4, 2.5] };
 const SIDE3 = { arrow: 0.25, cannon: 0.35, frost: 0.25, sniper: 0.5, lightning: 0.25 };
 
 test('Stil 1 Türme: Größe wie im Plan, Fußpunkt 0,39 Kachel unter der Mitte, seitlich begrenzt, alle Stufen/Winkel/Rückstoß', async () => {
@@ -2034,7 +2035,8 @@ test('Stufe 3: eigene Figur je Turm (Box 80 x 140, s3-Verläufe, Teil mit Ruhe-A
   const { towerFigure } = await import('../src/figures.js');
   const { FIGURE_STYLE } = await import('../src/config.js');
   const { GRADIENTS } = await import('../src/svg-figure.js');
-  const GRAD = { arrow: ['s3-marble', 's3-gold'], cannon: ['s3-basalt', 's3-lava'], frost: ['s3-ice'], sniper: ['s3-brick', 's3-darkwood', 's3-brass'], lightning: ['s3-copper'] };
+  // B-257: Königsjäger mit flachen Marmor-Tönen (Bauvorlage), ohne Verläufe
+  const GRAD = { arrow: [], cannon: ['s3-basalt', 's3-lava'], frost: ['s3-ice'], sniper: ['s3-brick', 's3-darkwood', 's3-brass'], lightning: ['s3-copper'] };
   for (const type of Object.keys(TOWER_TYPES)) {
     const f2 = towerFigure(type, 2, FIGURE_STYLE.trim), f3 = towerFigure(type, 3, FIGURE_STYLE.trim);
     assert.deepEqual([f3.w, f3.h], [80, 140], type);
@@ -2741,4 +2743,87 @@ test('B-213 Grabhügel: liegen auf Wegkacheln, nicht auf Friedhofkacheln; zu, of
   const r = mockCtx();
   drawGraveMounds(r.ctx, s, true, null);
   assert.ok(!r.counts.arc, 'reduced: keine Klumpen');
+});
+
+// ---------- B-257: Königsjäger, Gift und Fangnetz ----------
+test('B-257: Königsjäger-Figur mit Banner in der Box 80 x 140; Stufe 1/2 mit Köcher und Giftfläschchen', async () => {
+  const { towerFigure } = await import('../src/figures.js');
+  const { boxOf } = await import('../src/svg-figure.js');
+  const { FIGURE_STYLE, POISON_FX } = await import('../src/config.js');
+  const f3 = towerFigure('arrow', 3, FIGURE_STYLE.trim);
+  assert.ok(f3.layers.some((l) => l.name === 'banners'), 'data-part="banners"');
+  const [x0, y0, x1, y1] = boxOf(f3.layers.flatMap((l) => l.els));
+  assert.ok(x0 >= 0 && y0 >= 0 && x1 <= 80 && y1 <= 140, `Box ${[x0, y0, x1, y1].map((v) => v.toFixed(1))}`);
+  const poison = (lv) => towerFigure('arrow', lv, FIGURE_STYLE.trim).layers.flatMap((l) => l.els).filter((e) => e.fill === POISON_FX.head).length;
+  assert.ok(poison(1) >= 2, 'Köcher-Spitzen und Fläschchen giftgrün');
+  assert.ok(poison(2) > poison(1), 'Stufe 2: zweites Fläschchen');
+  assert.ok(poison(3) > 0, 'Fläschchen-Regal');
+  assert.equal(FIGURE_STYLE.idle.arrow.top, 39);
+});
+
+const callsOf = (r, name, color, slot = 2) => r.calls.filter((c) => c.startsWith(name + ':') && c.split('|')[slot] === color);
+// Bodenringe: Ellipsen mit rx 15-25 Spiel-px (die Mock-Farbe bleibt nach restore stehen, daher über die Größe filtern)
+const ringsOf = (r, color) => callsOf(r, 'ellipse', color).filter((c) => { const rx = parseFloat(c.split(':')[1].split(',')[2]); return rx > 15 && rx < 25; });
+
+test('B-257: Giftdosen 1-3 als Tropfen und Ringdrittel, 0 nichts, kaputte Werte auf 0-3 begrenzt', async () => {
+  const { recordEnemy } = await import('./helpers.js');
+  const { POISON_FX } = await import('../src/config.js');
+  for (const [stacks, n] of [[0, 0], [1, 1], [2, 2], [3, 3], [7, 3], [NaN, 0], [-1, 0]]) {
+    const r = await recordEnemy({ type: 'grunt', hp: 5, poisonStacks: stacks, poisonUntil: 5 }, 1, undefined, true);
+    assert.equal(r.depth, 0);
+    assert.equal(callsOf(r, 'fill', POISON_FX.head, 1).length, n, `Tropfen bei ${stacks}`);
+    assert.equal(ringsOf(r, POISON_FX.head).length, n, `Ringdrittel bei ${stacks}`);
+    assert.equal(ringsOf(r, POISON_FX.ink).length, n ? 3 : 0, 'Unterlage: alle drei Drittel');
+    if (n) {
+      const rx = parseFloat(ringsOf(r, POISON_FX.head)[0].split(':')[1].split(',')[2]);
+      assert.ok(rx >= 17 && rx <= 21, `Ring rx ${rx}`);
+    }
+  }
+  assert.ok(POISON_FX.drop[0] >= 6 && POISON_FX.drop[0] <= 8 && POISON_FX.drop[1] >= 9 && POISON_FX.drop[1] <= 11);
+  // abgelaufen: nichts; mit Bewegung zusätzlich Blasen
+  const gone = await recordEnemy({ type: 'grunt', hp: 5, poisonStacks: 2, poisonUntil: 0.5 }, 1, undefined, true);
+  assert.equal(callsOf(gone, 'fill', POISON_FX.head, 1).length, 0);
+  const { beginPoisonFx } = await import('../src/render-poison.js');
+  beginPoisonFx();
+  const moving = await recordEnemy({ type: 'grunt', hp: 5, poisonStacks: 2, poisonUntil: 5 }, 1, undefined, false);
+  assert.equal(callsOf(moving, 'fill', POISON_FX.head, 1).length, 4, '2 Tropfen + 2 Blasen');
+});
+
+test('B-257: Fangnetz: Gefangene am Boden, Ring = Restzeit, Glutling in lava-core, Boss ohne Netz, kaputte Zeiten nichts', async () => {
+  const { recordEnemy, enemyExtent } = await import('./helpers.js');
+  const { MASTER_FX } = await import('../src/config.js');
+  const { beginPoisonFx } = await import('../src/render-poison.js');
+  const N = MASTER_FX.net;
+  const caught = (type, t, over = {}) => { beginPoisonFx(); return recordEnemy({ type, netted: true, netUntil: t + 1.5, netTotal: 3, ...over }, t); };
+  for (const type of ['bat', 'wisp']) {
+    // gefangen: keine Schwebe-Bewegung mehr (gleiche Lage zu zwei Zeiten), frei: schwebt
+    const a = enemyExtent(await caught(type, 1)), b = enemyExtent(await caught(type, 1.37));
+    assert.ok(Math.abs(a.bottom - b.bottom) < 1e-6, `${type}: am Boden`);
+    const fa = enemyExtent(await recordEnemy({ type }, 1)), fb = enemyExtent(await recordEnemy({ type }, 1.37));
+    assert.ok(Math.abs(fa.top - fb.top) > 1e-3, `${type}: frei schwebt`);
+    const r = await caught(type, 1);
+    const arc = ringsOf(r, N.ring.color);
+    assert.equal(arc.length, 1, 'Ringbogen');
+    const args = arc[0].split(':')[1].split('|')[0].split(',').map(Number);
+    assert.ok(Math.abs(Math.abs(args[6] - args[5]) - Math.PI) < 0.01, 'Restzeit 0,5 -> halber Bogen');
+    assert.ok(args[2] >= 18 && args[2] <= 22, `Ring rx ${args[2]}`);
+    assert.ok(callsOf(r, 'stroke', N.rope).length >= 1, 'Kuppel');
+  }
+  const ember = await caught('ember', 1);
+  assert.ok(callsOf(ember, 'stroke', N.ember.rope).length >= 1 && callsOf(ember, 'stroke', N.rope).length === 0, 'Glutling-Netz lava-core');
+  assert.equal(ringsOf(ember, N.ember.ring).length, 1, 'Ring lava');
+  const boss = await caught('boss', 1);
+  assert.equal(callsOf(boss, 'stroke', N.rope).length + ringsOf(boss, N.ring.color).length, 0, 'Boss: kein Netz');
+  for (const over of [{ netUntil: NaN }, { netTotal: -1 }, { netUntil: 0.5 }, { netted: false }]) {
+    const r = await caught('bat', 1, over);
+    assert.equal(callsOf(r, 'stroke', N.rope).length + ringsOf(r, N.ring.color).length, 0, JSON.stringify(over));
+  }
+  // Obergrenze maxNets je Bild
+  beginPoisonFx();
+  let domes = 0;
+  for (let i = 0; i < N.maxNets + 5; i++) {
+    const r = await recordEnemy({ type: 'bat', id: i, netted: true, netUntil: 3, netTotal: 3 }, 1);
+    if (callsOf(r, 'stroke', N.rope).length) domes++;
+  }
+  assert.equal(domes, N.maxNets);
 });

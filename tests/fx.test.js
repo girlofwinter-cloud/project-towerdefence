@@ -1848,7 +1848,7 @@ test('Stufe 3 Effekte: reduced motion ohne Säule, ohne Stern, ohne Funken; Bran
   assert.ok(rects(full) >= 2, 'Säule und Kern');
   assert.equal(rects(calm), 0, 'reduziert: keine Säule');
   assert.ok(calm.some(([k, , , t]) => k === 'fillText' && t === MASTER_FX.ascend.text), 'Text bleibt');
-  const star = (c) => c.filter(([k, fill]) => k === 'fill' && fill === MASTER_FX.multishot.main).length;
+  const star = (c) => c.filter(([k, fill]) => k === 'fill' && fill === MASTER_FX.multishot.starMain).length; // B-257: Sternfarbe starMain
   assert.ok(star(full) >= 1);
   assert.equal(star(calm), 0);
   const embers = (c) => c.filter(([k, fill]) => k === 'fill' && fill === MASTER_FX.burn.ember).length;
@@ -2103,3 +2103,126 @@ test('B-213 Grabhaltung: gräbt = Grab-Uhr (cream) und gedrehte Schaufel, läuft
 });
 import { ENEMY_STYLE as ENEMY_STYLE_B213_ALL } from '../src/config.js';
 const ENEMY_STYLE_B213 = ENEMY_STYLE_B213_ALL.digger;
+
+// ---------- B-257: Giftpfeile, Fangnetz, Königsjäger ----------
+test('B-257: Giftpfeil mit giftgrüner Spitze und gestrichelter Spur, Netz als Bündel (reduziert ohne Drehung)', async () => {
+  const { getFx, drawProjectileFx } = await import('../src/render-fx.js');
+  const { POISON_FX, FX_STYLE, MASTER_FX } = await import('../src/config.js');
+  const fx = getFx();
+  const poison = { x: 100, y: 100, tx: 300, ty: 100, towerType: 'arrow', poison: { dps: 3, duration: 3, maxStacks: 3 } };
+  const plain = { x: 100, y: 140, tx: 300, ty: 140, towerType: 'arrow' };
+  const net = { x: 100, y: 180, tx: 300, ty: 180, towerType: 'arrow', net: true, damage: 0 };
+  const path = { points: [] }; // gleicher Weg: Abschussort bleibt gemerkt
+  syncFx(fx, { time: 1, path, projectiles: [poison, plain, net] });
+  poison.x = 160; // geflogen: Spur hinter dem Pfeil
+  syncFx(fx, { time: 1.1, path, projectiles: [poison, plain, net] });
+  const draw = (p) => { const r = logCtx(); assert.ok(drawProjectileFx(r.ctx, p)); assert.equal(r.st.depth, 0); assert.equal(r.props.globalAlpha, 1); return r.st.ops.map(([, c]) => c); };
+  const pc = draw(poison);
+  assert.ok(pc.includes(POISON_FX.head) && !pc.includes(FX_STYLE.arrow.head), 'Spitze giftgrün');
+  assert.ok(pc.filter((c) => c === POISON_FX.trail).length >= POISON_FX.trailSteps, 'Spur in Stufen');
+  assert.ok(draw(plain).includes(FX_STYLE.arrow.head), 'ohne Gift: Steinspitze');
+  const nc = draw(net);
+  assert.ok(nc.includes(MASTER_FX.net.rope) && nc.includes(MASTER_FX.net.weight), 'Bündel mit Gewichten');
+  assert.ok(!nc.includes(FX_STYLE.arrow.head) && !nc.includes(POISON_FX.head), 'kein Pfeil');
+  // Drehung: mit Bewegung abhängig von der Zeit, reduziert 0
+  const rot = (reduced) => {
+    syncFx(fx, { time: 1.3, path, projectiles: [net] }, reduced);
+    let angle = null;
+    const r = logCtx();
+    const ctx = new Proxy(r.ctx, { get: (t, k) => (k === 'rotate' ? (a) => { angle = a; } : t[k]), set: (t, k, v) => { t[k] = v; return true; } });
+    drawProjectileFx(ctx, net);
+    return angle;
+  };
+  assert.ok(Math.abs(rot(false)) > 0.01, 'dreht');
+  assert.equal(rot(true), 0, 'reduziert: keine Drehung');
+});
+
+function hunterScene(over = {}) {
+  const s = createGame();
+  s.time = 10;
+  s.towers = [{ id: 1, type: 'arrow', x: 100, y: 300, level: 3, cooldown: 0.3, angle: 0, col: 0, row: 0, netCharge: 0, ...over }];
+  s.enemies = [{ id: 21, type: 'grunt', x: 200, y: 200, dist: 0, hp: 5, maxHp: 10, slowUntil: 0 }];
+  s.projectiles = [];
+  s.effects = [];
+  return s;
+}
+
+test('B-257: Netz lädt (4 Punkte, offen/abgegeben) und ist bereit (Schimmer + Bündel), kaputte Werte begrenzt', async () => {
+  const { MASTER_FX } = await import('../src/config.js');
+  const C = MASTER_FX.net.charge;
+  const fills = (calls, c) => calls.filter(([k, fill]) => k === 'fill' && fill === c).length;
+  for (const [charge, done] of [[0, 0], [1, 1], [3, 3], [NaN, 0], [-2, 0]]) {
+    const calls = await colorCalls(hunterScene({ netCharge: charge }), false, 'drawMasterOver');
+    assert.equal(fills(calls, C.done), done, `lädt ${charge}`);
+    assert.equal(fills(calls, C.open), C.dots - done, `offen ${charge}`);
+    assert.equal(fills(calls, C.glow), 0, 'kein Schimmer');
+    assert.equal(fills(calls, MASTER_FX.net.rope), 0, 'kein Bündel');
+  }
+  for (const charge of [4, 9]) {
+    for (const reduced of [false, true]) {
+      const calls = await colorCalls(hunterScene({ netCharge: charge }), reduced, 'drawMasterOver');
+      assert.equal(fills(calls, C.ready), C.dots, `bereit ${charge}: alle Punkte gold`);
+      assert.equal(fills(calls, C.glow), 1, 'Schimmer');
+      assert.equal(fills(calls, MASTER_FX.net.rope), 1, 'Bündel an der Spitze');
+    }
+  }
+  // nur Stufe 3
+  const low = await colorCalls(hunterScene({ netCharge: 4, level: 2 }), false, 'drawMasterOver');
+  assert.equal(fills(low, C.ready) + fills(low, C.open), 0);
+});
+
+test('B-257: Salve mit ink-Unterlage und Farben aus MASTER_FX.multishot, Netz-Spur gepunktet; reduziert ohne Schein', async () => {
+  const { MASTER_FX, TOWER_TYPES } = await import('../src/config.js');
+  const MS = MASTER_FX.multishot;
+  const master = TOWER_TYPES.arrow.master;
+  const strokes = (calls, c) => calls.filter(([k, , stroke]) => k === 'stroke' && stroke === c).length;
+  const s = hunterScene();
+  s.projectiles = [
+    { x: 150, y: 250, tx: 200, ty: 200, towerId: 1, towerType: 'arrow', master, side: false },
+    { x: 150, y: 260, tx: 260, ty: 200, towerId: 1, towerType: 'arrow', master, side: true },
+    { x: 150, y: 270, tx: 240, ty: 220, towerId: 1, towerType: 'arrow', master, side: true },
+    { x: 150, y: 240, tx: 200, ty: 200, towerId: 1, towerType: 'arrow', net: true, damage: 0 },
+  ];
+  for (const reduced of [false, true]) {
+    const calls = await colorCalls(s, reduced, 'drawMasterTrails');
+    assert.equal(strokes(calls, MS.ink), 3, 'ink-Unterlage je Spur');
+    assert.equal(strokes(calls, MS.main), 1);
+    assert.equal(strokes(calls, MS.side), 2);
+    assert.equal(strokes(calls, MS.glow), reduced ? 0 : 1, 'Schein nur am Hauptziel, nicht reduziert');
+    assert.equal(strokes(calls, MASTER_FX.net.rope), 1, 'Netz-Spur');
+    assert.ok(calls.some(([k, , , a]) => k === 'setLineDash' && a && a[0] === MASTER_FX.net.trailDash[0]), 'gepunktet');
+  }
+  // Obergrenze
+  const many = hunterScene();
+  for (let i = 0; i < 40; i++) many.projectiles.push({ x: 150 + i, y: 250, tx: 300, ty: 200, towerId: 1, towerType: 'arrow', master, side: true });
+  assert.equal(strokes(await colorCalls(many, false, 'drawMasterTrails'), MS.ink), MS.maxTrails);
+  assert.deepEqual(MS.muzzle, [72, 68]);
+});
+
+test('B-257: Heilsperre über dem Gegner (0,6 s, ausgewogen), zerrissenes Netz am Boss, ohne Gegner nichts', async () => {
+  const { POISON_FX, MASTER_FX } = await import('../src/config.js');
+  const B = POISON_FX.block;
+  assert.equal(B.life, 0.6);
+  const strokes = (calls, c) => calls.filter(([k, , stroke]) => k === 'stroke' && stroke === c).length;
+  for (const reduced of [false, true]) {
+    for (const ttl of [0.6, 0.5, 0.05, NaN]) {
+      const s = hunterScene();
+      s.effects = [{ kind: 'healBlocked', enemyId: 21, x: 200, y: 200, ttl, max: 0.6 }];
+      const calls = await colorCalls(s, reduced, 'drawMasterOver');
+      assert.equal(strokes(calls, B.plus), 1, `Plus ttl ${ttl}`);
+      assert.equal(strokes(calls, B.slash), 1, 'Strich');
+    }
+  }
+  const gone = hunterScene();
+  gone.effects = [{ kind: 'healBlocked', enemyId: 99, x: 200, y: 200, ttl: 0.5, max: 0.6 }];
+  assert.equal(strokes(await colorCalls(gone, false, 'drawMasterOver'), B.plus), 0);
+  // Boss reißt das Netz: Seilstücke, nach life + fade unsichtbar
+  const { netTornAlpha } = await import('../src/render-poison.js');
+  const boss = hunterScene();
+  boss.enemies[0].type = 'boss';
+  boss.effects = [{ kind: 'netTorn', enemyId: 21, x: 200, y: 200, ttl: 0.4, max: 0.5 }];
+  assert.equal(strokes(await colorCalls(boss, false, 'drawMasterOver'), MASTER_FX.net.rope), 1);
+  assert.equal(netTornAlpha(0.2), 1);
+  assert.ok(netTornAlpha(MASTER_FX.net.torn.life + MASTER_FX.net.torn.fade) < 1e-9);
+  assert.equal(netTornAlpha(NaN), 0);
+});

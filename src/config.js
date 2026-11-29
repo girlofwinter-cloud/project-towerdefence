@@ -1254,7 +1254,7 @@ export const FIGURE_STYLE = {
   towerScale3: { arrow: 1, cannon: 1, frost: 1, sniper: 1, lightning: 1 },
   // Ruhe-Animation des benannten Teils der Stufe-3-Figur (Entwurfs-px, Sekunden); bei reduced motion aus
   idle: {
-    arrow: { part: 'banners', period: 2, skew: 3, top: 62 },              // Wimpel: skewX 0 <-> 3 Grad um die Oberkante
+    arrow: { part: 'banners', period: 2, skew: 3, top: 39 },              // Banner: skewX 0 <-> 3 Grad um die Aufhängung am Mast (B-257)
     cannon: { part: 'smoke', period: 1.6, rise: 8 },                      // Rauch steigt und verblasst
     frost: { part: 'crystal', period: 3, squeeze: 0.25, bobPeriod: 2.4, bob: 3, at: [40, 9] }, // Kristall dreht und schwebt
     sniper: { part: 'glow', period: 1.4, grow: 0.3, fade: 0.4, at: [40, 30] }, // Linsenschein pulsiert
@@ -1286,7 +1286,17 @@ export const MASTER_FX = {
     colors: ['#ffe27a', '#fff3d2', 'rgba(255,243,210,0)'], coreColor: 'rgba(255,255,255,0.55)', ringColor: '#ffe27a', ringW: 4, ringFlat: 0.33,
     font: '30px "Lilita One", "Trebuchet MS", sans-serif', textInk: 6,
   },
-  multishot: { main: '#ffe27a', glow: 'rgba(255,243,210,0.35)', side: '#fff3d2', w: [4, 9, 2.5], trailShare: 0.14, trailMin: 18, star: [11, 8], starLife: 0.25, maxTrails: 24, muzzle: [40, 48] },
+  // B-257: Giftpfeil-Salve des Königsjägers (Effekte-Mehrfachschuss.md): Spuren in Giftgrün mit ink-Unterlage, Mündung Ballista-Spitze
+  multishot: { main: '#a6e22e', glow: 'rgba(200,242,122,0.35)', side: '#c8f27a', ink: 'rgba(43,26,16,0.5)', w: [4, 9, 2.5], trailShare: 0.14, trailMin: 18, star: [11, 8], starMain: '#c8f27a', starSide: '#fff3d2', starLife: 0.25, maxTrails: 24, muzzle: [72, 68] },
+  // B-257 Fangnetz (Effekte-Netz.md): Bündel im Flug, Kuppel über Gefangenen, Bodenring = Restzeit, Boss reißt das Netz.
+  // charge: Anzeige "Netz lädt/bereit" am Königsjäger (Tuerme-Koenigsjaeger.md), Lagen in Box-px der Stufe-3-Figur
+  net: { rope: '#e8c185', ink: '#2b1a10', ropeW: 1.5, inkW: 3, cross: '#8a5326', weight: '#8a7560', weightInkW: 1.2, bundleR: 5.5, weightR: 1.8, weightOff: 7.5, spin: 1,
+    trailShare: 0.14, trailMin: 14, trailDash: [2, 4], trailW: 1, dome: [0.9, 0.8], knotR: 1.5, footWeightR: 3, fade: 0.15,
+    ring: { rx: 0.5, flat: 0.32, w: 2.5, inkW: 4, inkAlpha: 0.55, color: '#ffe266' },
+    ember: { rope: '#ffc23a', ring: '#ff7a1f', flicker: [0.65, 1], period: 0.35 },
+    wispDim: 0.4, torn: { life: 0.45, fade: 0.15 }, muzzle: [72, 68], maxNets: 16,
+    charge: { dots: 4, at: [54, 89], gap: 5, r: 1.6, line: 1, done: '#fff3d2', open: '#2b1a10', openAlpha: 0.35, ready: '#f2c14e',
+      bundleR: 4.8, bundleInkW: 1.8, crossW: 1, glowAt: [54, 78], glowR: 9, glow: '#ffe27a', glowAlpha: [0.55, 0.85], period: 1.2, reducedAlpha: 0.7 } },
   storm: {
     tele: 0.35, teleColor: '#ffe266', teleW: 2.5, teleDash: [7, 5], flat: 0.36, cloud: '#4a4458', cloudLift: 40, puffs: [[-16, 0, 14], [0, -6, 18], [16, 0, 12]], cloudInk: 2.5,
     bolt: '#fff6a8', boltW: [8, 5, 1.6], kinks: 6, kinkAmp: 12, branches: 2, branchLen: [20, 30], flicker: [0.1, 0.05, 0.1], reducedFlash: 0.15,
@@ -1845,6 +1855,17 @@ export const BOSS_ENTRY = {
   dustSize: 4,         // Grundgröße in px (plus bis zu dustSizeVar)
   dustSizeVar: 2,
   dustGrow: 0.8,       // Aufblähen über die Lebensdauer (Anteil der Größe), schrumpft zum Ende auf 0
+};
+
+// B-257: Gift der Pfeile (nur Darstellung, Effekte-Gift.md). Maße in Spiel-px (Kachel 40), Zeiten in Sekunden.
+// Spitze und Spur des Giftpfeils, Tropfen neben dem Lebensbalken, Bodenring in Dritteln, Blasen, Heilsperre-Zeichen.
+export const POISON_FX = {
+  head: '#a6e22e', trail: '#a6e22e', trailShare: 0.14, trailMin: 16, trailW: 2, trailDash: [4, 3], trailAlpha: 0.9, trailSteps: 4, trailReduced: 0.7,
+  drop: [7, 10], dropGap: 2, dropInkW: 1.5, gloss: 'rgba(255,243,210,0.8)',
+  ring: { rx: 0.48, flat: 0.3, w: 2.5, inkW: 4, inkAlpha: 0.55, seg: 0.9 },
+  bubbles: { r: [2.2, 1.9, 1.6], rise: 14, life: 1.6, stagger: 0.5, belly: 0.35, inkW: 1 }, // belly: Start über dem Fuß (Anteil der Figurhöhe)
+  block: { r: 9, box: 30, above: 10, plus: '#78f0aa', plusW: 3, slash: '#ff6b5a', slashW: 2.2, slashInkW: 4, life: 0.6, pop: [1.3, 0.12] },
+  ink: '#2b1a10',
 };
 
 // Projektile und Effekte im Flat-Pop-Stil (B-068, nur Darstellung). Maße in px bei 1x, Zeiten in Sekunden Spielzeit.
