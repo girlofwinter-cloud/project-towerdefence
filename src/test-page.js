@@ -1,7 +1,7 @@
 // Testseite: Werkzeug-Panel für manuelles Testen (Karte, Welle, Gold, Tempo, Spielende).
 // Wird von main.js nur im Testmodus geladen (test.html bzw. index.html?test).
 import { MAPS, MAX_WAVES, TEST_TOOLS } from './config.js';
-import { prepareWave, clearEnemies, applyCheats, resetCooldowns, forceEnd, clampWave } from './test-tools.js';
+import { prepareWave, clearEnemies, applyCheats, resetCooldowns, forceEnd, clampWave, waveGold } from './test-tools.js';
 
 // api: { getState, ui, restartOn(mapId), resume(), refresh }
 export function mountTestPanel(api) {
@@ -16,7 +16,7 @@ export function mountTestPanel(api) {
       <h3 title="Alle Karten offen · Fortschritt wird nicht gespeichert">🧪 Test</h3>
       <label>Karte <select id="tp-map"></select></label>
       <label>Welle <input id="tp-wave" type="number" min="1" max="${MAX_WAVES}" value="1" /></label>
-      <button id="tp-new" title="Neues Spiel auf der Karte, direkt vor der gewählten Welle">Neues Spiel ab Welle</button>
+      <button id="tp-new" title="Neues Spiel auf der Karte, direkt vor der gewählten Welle; ohne unbegrenztes Gold mit dem Gold, das man bis dahin eingenommen hätte">Neues Spiel ab Welle</button>
       <button id="tp-jump" title="Türme bleiben stehen, Gegner werden entfernt">Zu Welle springen</button>
     </div>
     <div class="tp-row">
@@ -58,6 +58,8 @@ export function mountTestPanel(api) {
     const w = wave();
     api.restartOn(mapSel.value);
     prepareWave(api.getState(), w);
+    // Ohne unbegrenztes Gold: so viel Gold, wie man bis zu dieser Welle eingenommen hätte (zum Bauen wie im echten Spiel)
+    if (!opts.infiniteGold) api.getState().gold = waveGold(api.getState(), w);
     api.refresh();
   });
   $('tp-jump').addEventListener('click', act((s) => { prepareWave(s, wave()); api.resume(); }));
