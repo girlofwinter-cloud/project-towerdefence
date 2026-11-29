@@ -275,3 +275,8 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 - 9 neue Farb-Tokens für B-257/B-258: poison, poison-dark, poison-light, heal, net-rope, net-weight, ward-ring, ward-fill, shell-plate.
 - TOKENS.md/tokens.css neu erzeugt; Claude Design (Design-System) auf Repo-Stand gebracht (war 168, jetzt 395 Farben).
 - Nächster Schritt: Pipeline B-257 + B-258 auf Testserver.
+
+### 2026-11-29 – Blitzturm-Sound (agent/blitz-sound)
+- Schuss: elektrischer Zap (Kenney laserLarge_003/004), Gewitter Stufe 3: neuer Donner-Ton (sfx_100_v2, CC0 bestätigt).
+- Neues Ton-Ereignis 'storm' in sound-events.js; 3 neue Tests, Schlüsselliste B-114 um 'storm' erweitert.
+- Unit 922/922, e2e 152/152 grün. Wunsch des Menschen, kein Backlog-Eintrag.
