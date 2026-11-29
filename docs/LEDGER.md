@@ -307,3 +307,9 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 ## 2026-11-29 · Scharfschütze Stufe 3 leiser · orchestrator
 - Ergebnis: Laser-Ton gain 0.45 -> 0.35 (Mensch auf Testserver: zu laut)
 - Tests: npm test 924 grün
+
+## 2026-11-29 · B-253 Kartenblatt (a/b/c) · orchestrator
+- Ergebnis: Startbild als Buch + Reiter statt Kartenreihe, Desktop/Handy, alle Modi; Branch agent/kartenblatt, PR offen, Testserver (Mensch entscheidet Live)
+- Tests: npm test 928 grün, e2e 152 grün; Reviewer APPROVE ohne Muss-Punkte
+- Ablauf: kleiner geschnitten, je zwei developer parallel (Logik/CSS, Code/e2e), e2e + Review einmal am Ende
+- Offen: Blätterleisten ab 7 Karten zurückgestellt; 1024–1100x700 eng (Bauvorlage ohne Maße); Endlos-Test wählt M0 per Reiter (Mensch bestätigen)

@@ -7,6 +7,7 @@ import { createRequire } from 'node:module';
 import { createServer } from '../../scripts/serve.mjs';
 import { tileCenter, enterGame, openRing, ringSettled } from './tile.mjs';
 import { TILE, FRAME_MARGIN, VIEW_WIDTH, COLS, ROWS } from '../../src/config.js';
+import { MAP_ORDER } from '../../src/progress.js';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
@@ -174,7 +175,7 @@ test('B-137 Hochformat 390x844: Hinweis "Bitte Handy drehen" schon auf dem Start
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
   const page = await ctx.newPage();
   await page.goto(url);
-  await page.waitForSelector('#start-screen:not([hidden]) .map-card.current');
+  await page.waitForSelector('#start-screen:not([hidden]) .map-tab.current');
   const hint = page.locator('#rotate-hint');
   assert.ok(await hint.isVisible(), 'Hinweis sichtbar');
   assert.match(await hint.innerText(), /Bitte Handy drehen/);
@@ -213,18 +214,18 @@ test('B-137 Drehen 844x390 -> 390x844 -> zurück: Spiel pausiert mit Hinweis und
 });
 
 for (const [width, height] of [[844, 390], [932, 430], [740, 360]]) {
-  test(`Startbildschirm ${width}x${height}: Seite ohne Scrollen, 5 Karten der Seite im Fenster`, async () => {
+  test(`Startbildschirm ${width}x${height}: ohne Scrollen, Buch, alle Reiter und Goldknopf im Fenster`, async () => {
     const ctx = await browser.newContext({ viewport: { width, height }, hasTouch: true, isMobile: true });
     const page = await ctx.newPage();
     await page.goto(url);
-    await page.waitForSelector('#start-screen:not([hidden]) .map-card.current');
+    await page.waitForSelector('#start-screen:not([hidden]) .map-tab.current');
     const r = await page.evaluate(() => {
       const s = document.getElementById('start-screen');
-      return { sh: s.scrollHeight, ch: s.clientHeight, n: document.querySelectorAll('.map-page:not([inert]) .map-card').length,
-        cards: [...document.querySelectorAll('.map-page:not([inert]) .map-card, .start-title, #sound')].map((e) => e.getBoundingClientRect().toJSON()) };
+      return { sh: s.scrollHeight, ch: s.clientHeight, n: document.querySelectorAll('.map-tab').length,
+        cards: [...document.querySelectorAll('.map-tab, .map-book, .book-play, .start-title, #sound')].map((e) => e.getBoundingClientRect().toJSON()) };
     });
     assert.ok(r.sh <= r.ch, `Startbild scrollt: ${r.sh} > ${r.ch}`);
-    assert.equal(r.n, 5, 'B-245: 5 Karten je Seite');
+    assert.equal(r.n, MAP_ORDER.length, 'B-253: ein Reiter je Karte');
     for (const b of r.cards) assert.ok(b.left >= 0 && b.top >= 0 && b.right <= width && b.bottom <= height, JSON.stringify(b));
     await ctx.close();
   });
@@ -307,7 +308,7 @@ test('Ohne ?vollbild im automatisierten Browser und auf dem Desktop: kein Pflich
   const ctx = await browser.newContext({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true });
   const page = await ctx.newPage();
   await page.goto(url);
-  await page.waitForSelector('#start-screen:not([hidden]) .map-card.current');
+  await page.waitForSelector('#start-screen:not([hidden]) .map-tab.current');
   assert.ok(await page.locator('#rotate-hint').isHidden());
   await ctx.close();
 });
