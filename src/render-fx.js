@@ -194,16 +194,19 @@ function drawFrostShard(ctx, x, y, dx, dy, time) {
   ctx.stroke();
 }
 
-// Scharfschuss (Z.125): gelbe gestrichelte Spur hinter einer kleinen Kugel; Falkenauge (Stufe 3) rot (B-259)
+// Scharfschuss (Z.125): gelbe gestrichelte Spur hinter einer kleinen Kugel; Falkenauge (Stufe 3) nur die
+// helle Kugel ohne Strichelspur, dort zeigt der durchgehende Laser (drawMasterTrails) die Bahn (B-259)
 function drawSniperShot(ctx, x, y, dx, dy, laser) {
-  ctx.beginPath();
-  ctx.moveTo(x, y);
-  ctx.lineTo(x - dx * SN.beamLen * U, y - dy * SN.beamLen * U);
-  ctx.strokeStyle = laser ? MASTER_FX.mark.shotBeam : SN.beam;
-  ctx.lineWidth = SN.beamWidth * U;
-  ctx.setLineDash(SN.dash);
-  ctx.stroke();
-  ctx.setLineDash([]);
+  if (!laser) {
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(x - dx * SN.beamLen * U, y - dy * SN.beamLen * U);
+    ctx.strokeStyle = SN.beam;
+    ctx.lineWidth = SN.beamWidth * U;
+    ctx.setLineDash(SN.dash);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
   ctx.beginPath();
   ctx.arc(x, y, SN.bulletR * U, 0, TWO_PI);
   ctx.fillStyle = laser ? MASTER_FX.mark.shotBullet : SN.bullet;
