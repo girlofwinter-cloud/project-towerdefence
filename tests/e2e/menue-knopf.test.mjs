@@ -23,7 +23,7 @@ test('Kartenauswahl mitten im Spiel: zurück behält das Spiel, neue Karte fragt
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
   await page.goto(url);
-  await page.click('.map-card.current');
+  await page.click('.book-play');
   await page.waitForSelector('#start-screen', { state: 'hidden' });
   await page.click('#start-wave');
   await page.keyboard.press('p');
@@ -37,12 +37,12 @@ test('Kartenauswahl mitten im Spiel: zurück behält das Spiel, neue Karte fragt
   // Neue Karte: Rückfrage abgelehnt -> Spiel bleibt, Auswahl bleibt offen
   await page.click('#menu-maps');
   page.once('dialog', (d) => d.dismiss());
-  await page.click('.map-card.current');
+  await page.click('.book-play');
   assert.equal(await page.isVisible('#start-screen'), true);
   assert.equal(await page.evaluate(() => window.__game().wave), 1);
   // Rückfrage bestätigt -> neues Spiel
   page.once('dialog', (d) => d.accept());
-  await page.click('.map-card.current');
+  await page.click('.book-play');
   await page.waitForSelector('#start-screen', { state: 'hidden' });
   assert.equal(await page.evaluate(() => window.__game().wave), 0);
   assert.deepEqual(errors, []);
@@ -55,7 +55,7 @@ test('Home-Knopf im HUD: im laufenden Spiel sichtbar, Klick pausiert und öffnet
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
   await page.goto(url);
-  await page.click('.map-card.current');
+  await page.click('.book-play');
   await page.waitForSelector('#start-screen', { state: 'hidden' });
   await page.click('#start-wave');
   assert.equal(await page.evaluate(() => window.__game().paused), false);
@@ -75,7 +75,7 @@ test('Home-Knopf im Kompakt-Layout 390x844: sichtbar, im Fenster, öffnet die Ka
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
   await page.goto(url);
-  await page.click('.map-card.current');
+  await page.click('.book-play');
   await page.waitForSelector('#start-screen', { state: 'hidden' });
   assert.equal(await page.isVisible('#menu-maps'), true);
   const b = await page.locator('#menu-maps').boundingBox();

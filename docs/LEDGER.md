@@ -312,3 +312,9 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 - Ergebnis: fertig, Branch agent/timing-tests-robust
 - Tests: npm test 927 grün; Belastung 18 Läufe (je 6 parallel) ohne Fehlschlag (vorher 1 von 24)
 - Ursache: 8 Zeittests in render.test.js (Aufbau < 60 ms) liefen unter CPU-Last bis 117 ms. Mensch gab frei: Minimum aus 3 echten Neuaufbauten (frischer Import), Grenze 60 ms unverändert. Review fand Abdeckungsverlust in B-072 (Kartenwechsel twin->fork), behoben: Messung getrennt, Prüfungen wie vorher.
+
+## 2026-11-29 · B-253 Kartenblatt (a/b/c) · orchestrator
+- Ergebnis: Startbild als Buch + Reiter statt Kartenreihe, Desktop/Handy, alle Modi; Branch agent/kartenblatt, PR offen, Testserver (Mensch entscheidet Live)
+- Tests: npm test 928 grün, e2e 152 grün; Reviewer APPROVE ohne Muss-Punkte
+- Ablauf: kleiner geschnitten, je zwei developer parallel (Logik/CSS, Code/e2e), e2e + Review einmal am Ende
+- Offen: Blätterleisten ab 7 Karten zurückgestellt; 1024–1100x700 eng (Bauvorlage ohne Maße); Endlos-Test wählt M0 per Reiter (Mensch bestätigen)
