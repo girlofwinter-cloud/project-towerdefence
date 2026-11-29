@@ -190,3 +190,15 @@ export function bonusCardsView(offer, bonuses = {}) {
     return { id, key: String(i + 1), name: b.name, text: b.text, stack, aria: `${b.name}: ${b.text} ${stack}. Taste ${i + 1}` };
   });
 }
+
+// B-251: Endlos-Wellenende: Meilenstein, Zinsen und „Neuer Rekord!“ in einer Meldung (sonst überschreibt eine die andere).
+// milestone = fertiger Meilenstein-Text oder leer, interest = Zinsbetrag, record = true bei neuem Rekord.
+// Meilenstein dabei -> längere Anzeige (ttl 3); nichts zu melden -> null.
+export function endlessWaveEndText({ milestone = '', interest = 0, record = false } = {}) {
+  const parts = [];
+  if (milestone) parts.push(milestone);
+  if (record) parts.push('Neuer Rekord!');
+  if (interest > 0) parts.push(`Zinsen +${interest}`);
+  if (!parts.length) return null;
+  return { text: parts.join(' · '), ttl: milestone ? 3 : 2 };
+}

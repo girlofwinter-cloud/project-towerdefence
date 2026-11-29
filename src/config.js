@@ -836,12 +836,12 @@ export const ENDLESS = {
   // reward (Kopfgeld mal factor), abilityCooldown (Abklingzeit der Fähigkeiten mal factor). Stapel wirken multiplikativ.
   bonusPool: {
     ...Object.fromEntries(Object.entries(TOWER_TYPES).map(([type, t]) => [`damage-${type}`,
-      { name: `${t.name}: Schaden`, text: `${t.name} macht 20 % mehr Schaden.`, kind: 'towerDamage', tower: type, factor: 1.2, maxStacks: 3 }])),
-    range: { name: 'Weitblick', text: 'Alle Türme 10 % mehr Reichweite.', kind: 'towerRange', factor: 1.1, maxStacks: 3 },
-    frost: { name: 'Eiseskälte', text: 'Frost-Türme verlangsamen 15 % stärker.', kind: 'slowStrength', factor: 1.15, maxStacks: 2 },
+      { name: `${t.name}: Schaden`, text: `${t.name} macht 20 % mehr Schaden.`, kind: 'towerDamage', tower: type, factor: 1.2, maxStacks: 3 }])),
+    range: { name: 'Weitblick', text: 'Alle Türme 10 % mehr Reichweite.', kind: 'towerRange', factor: 1.1, maxStacks: 3 },
+    frost: { name: 'Eiseskälte', text: 'Frost-Türme verlangsamen 15 % stärker.', kind: 'slowStrength', factor: 1.15, maxStacks: 2 },
     lives: { name: 'Zähe Mauern', text: '+2 Leben und 2 mehr Höchstleben.', kind: 'lives', amount: 2, maxStacks: 3 },
-    bounty: { name: 'Kopfgeld', text: 'Gegner bringen 15 % mehr Gold.', kind: 'reward', factor: 1.15, maxStacks: 3 },
-    cooldown: { name: 'Schnelle Hände', text: 'Fähigkeiten laden 20 % schneller.', kind: 'abilityCooldown', factor: 0.8, maxStacks: 2 },
+    bounty: { name: 'Kopfgeld', text: 'Gegner bringen 15 % mehr Gold.', kind: 'reward', factor: 1.15, maxStacks: 3 },
+    cooldown: { name: 'Schnelle Hände', text: 'Fähigkeiten laden 20 % schneller.', kind: 'abilityCooldown', factor: 0.8, maxStacks: 2 },
   },
 };
 
