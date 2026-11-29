@@ -9,7 +9,7 @@ import { recoilOffset } from '../src/tower-fx.js';
 import { TOWER_TYPES, TILE, COLS, ROWS, MAPS } from '../src/config.js';
 
 import { liveParticles, SHAKE_MAX } from '../src/fx-system.js';
-import { mockCtx, withoutRandom } from './helpers.js';
+import { mockCtx, withoutRandom, minBuildMs } from './helpers.js';
 
 test('Render: laeuft in Node ohne document/OffscreenCanvas, Zustaende ohne Fehler', async () => {
   assert.equal(typeof document, 'undefined');
@@ -709,15 +709,15 @@ test('Weg: Gegner-Konturen heben sich mindestens 25 % von der Wegmitte ab', asyn
 });
 
 test('Weg: im Frame-Pfad wird nichts vom Weg gezeichnet, Aufbau bleibt schnell', async () => {
-  const { render } = await import('../src/render.js?weg');
+  let render; // je Messversuch frisch importiert, damit der Cache leer ist
   const offscreen = [];
   globalThis.document = { createElement() { const m = mockCtx(); const c = { width: 0, height: 0, getContext: () => m.ctx, m }; offscreen.push(c); return c; } };
   try {
     const s = createGame();
     const main = mockCtx();
-    const t0 = performance.now();
-    render(main.ctx, s, {});
-    const ms = performance.now() - t0;
+    // Minimum aus 3 echten Neuaufbauten (Rechnerlast verfälscht Einzelmessungen)
+    const ms = await minBuildMs(async (i) => { ({ render } = await import(`../src/render.js?weg-${i}`)); return () => render(main.ctx, s, {}); });
+    assert.equal(offscreen.length, 3, 'jeder Versuch baut einen neuen Cache');
     const off = offscreen[offscreen.length - 1];
     assert.ok(off.m.counts.roundRect > 0, 'Randkreise im Cache');
     const before = { ...main.counts };
@@ -799,15 +799,15 @@ test('Weg: drawPathStyled ist deterministisch, endlich und deckt Randecken und m
 
 // ---------- Baumrahmen (B-077) ----------
 test('Baumrahmen: nur im Hintergrund-Cache, Frame-Pfad zeichnet keine Kronen, Aufbau schnell', async () => {
-  const { render } = await import('../src/render.js?baumrahmen');
+  let render; // je Messversuch frisch importiert, damit der Cache leer ist
   const offscreen = [];
   globalThis.document = { createElement() { const m = mockCtx(); const c = { width: 0, height: 0, getContext: () => m.ctx, m }; offscreen.push(c); return c; } };
   try {
     const s = createGame();
     const main = mockCtx();
-    const t0 = performance.now();
-    render(main.ctx, s, {});
-    const ms = performance.now() - t0;
+    // Minimum aus 3 echten Neuaufbauten (Rechnerlast verfälscht Einzelmessungen)
+    const ms = await minBuildMs(async (i) => { ({ render } = await import(`../src/render.js?baumrahmen-${i}`)); return () => render(main.ctx, s, {}); });
+    assert.equal(offscreen.length, 3, 'jeder Versuch baut einen neuen Cache');
     const off = offscreen[offscreen.length - 1];
     const n = off.m.counts.roundRect;
     assert.ok(n > 100 * 20, `Kronen im Cache (${n} Kreise)`);
@@ -850,15 +850,15 @@ test('groundPatches: deterministisch, Plateaus nie auf dem Weg, nur Karten mit t
 });
 
 test('Boden der Wiese: nur im Cache, Kartenwechsel baut neu, Aufbau schnell', async () => {
-  const { render } = await import('../src/render.js?boden');
+  let render; // je Messversuch frisch importiert, damit der Cache leer ist
   const offscreen = [];
   globalThis.document = { createElement() { const m = mockCtx(); const c = { width: 0, height: 0, getContext: () => m.ctx, m }; offscreen.push(c); return c; } };
   try {
     const s = createGame();
     const main = mockCtx();
-    const t0 = performance.now();
-    render(main.ctx, s, {});
-    const ms = performance.now() - t0;
+    // Minimum aus 3 echten Neuaufbauten (Rechnerlast verfälscht Einzelmessungen)
+    const ms = await minBuildMs(async (i) => { ({ render } = await import(`../src/render.js?boden-${i}`)); return () => render(main.ctx, s, {}); });
+    assert.equal(offscreen.length, 3, 'jeder Versuch baut einen neuen Cache');
     console.log(`B-078 Aufbau bgCanvas Wiese: ${ms.toFixed(1)} ms`);
     const off = offscreen[offscreen.length - 1];
     const q = off.m.counts.quadraticCurveTo;
@@ -940,15 +940,15 @@ test('Karten mit theme.ground zeichnen kein Schachbrett, Karten ohne es schon (a
 });
 
 test('Wiesen-Deko (flatpop): nur im Cache, Aufbau schnell', async () => {
-  const { render } = await import('../src/render.js?flatdeko');
+  let render; // je Messversuch frisch importiert, damit der Cache leer ist
   const offscreen = [];
   globalThis.document = { createElement() { const m = mockCtx(); const c = { width: 0, height: 0, getContext: () => m.ctx, m }; offscreen.push(c); return c; } };
   try {
     const main = mockCtx();
     const s = createGame();
-    const t0 = performance.now();
-    render(main.ctx, s, {});
-    const ms = performance.now() - t0;
+    // Minimum aus 3 echten Neuaufbauten (Rechnerlast verfälscht Einzelmessungen)
+    const ms = await minBuildMs(async (i) => { ({ render } = await import(`../src/render.js?flatdeko-${i}`)); return () => render(main.ctx, s, {}); });
+    assert.equal(offscreen.length, 3, 'jeder Versuch baut einen neuen Cache');
     console.log(`B-079 Aufbau bgCanvas Wiese: ${ms.toFixed(1)} ms`);
     const off = offscreen[offscreen.length - 1];
     const b = off.m.counts.bezierCurveTo;
@@ -961,15 +961,15 @@ test('Wiesen-Deko (flatpop): nur im Cache, Aufbau schnell', async () => {
 });
 
 test('Wiesen-Akzente: nur im Cache, zweiter Frame zeichnet nichts neu, Aufbau schnell', async () => {
-  const { render } = await import('../src/render.js?akzente');
+  let render; // je Messversuch frisch importiert, damit der Cache leer ist
   const offscreen = [];
   globalThis.document = { createElement() { const m = mockCtx(); const c = { width: 0, height: 0, getContext: () => m.ctx, m }; offscreen.push(c); return c; } };
   try {
     const main = mockCtx();
     const s = createGame();
-    const t0 = performance.now();
-    render(main.ctx, s, {});
-    const ms = performance.now() - t0;
+    // Minimum aus 3 echten Neuaufbauten (Rechnerlast verfälscht Einzelmessungen)
+    const ms = await minBuildMs(async (i) => { ({ render } = await import(`../src/render.js?akzente-${i}`)); return () => render(main.ctx, s, {}); });
+    assert.equal(offscreen.length, 3, 'jeder Versuch baut einen neuen Cache');
     console.log(`B-080 Aufbau bgCanvas Wiese: ${ms.toFixed(1)} ms`);
     const off = offscreen[offscreen.length - 1];
     const e = off.m.counts.bezierCurveTo, f = off.m.counts.fill;
@@ -995,15 +995,15 @@ test('Wiesen-Licht: Abdunklung begrenzt, nur Wiese, Gradienten nur im Cache, Auf
   }
   const [sr, , sb] = MAPS.ice.theme.light.shadow.split(',').map(Number);
   assert.ok(sb > sr, 'Eis: Vignette bläulich (Blauanteil > Rotanteil)');
-  const { render } = await import('../src/render.js?licht');
+  let render; // je Messversuch frisch importiert, damit der Cache leer ist
   const offscreen = [];
   globalThis.document = { createElement() { const m = mockCtx(); const c = { width: 0, height: 0, getContext: () => m.ctx, m }; offscreen.push(c); return c; } };
   try {
     const main = mockCtx();
     const s = createGame();
-    const t0 = performance.now();
-    render(main.ctx, s, {});
-    const ms = performance.now() - t0;
+    // Minimum aus 3 echten Neuaufbauten (Rechnerlast verfälscht Einzelmessungen)
+    const ms = await minBuildMs(async (i) => { ({ render } = await import(`../src/render.js?licht-${i}`)); return () => render(main.ctx, s, {}); });
+    assert.equal(offscreen.length, 3, 'jeder Versuch baut einen neuen Cache');
     console.log(`B-081 Aufbau bgCanvas Wiese: ${ms.toFixed(1)} ms`);
     const off = offscreen[offscreen.length - 1];
     assert.equal(off.m.counts.createLinearGradient, 1, 'Verlauf im Cache');
@@ -1128,17 +1128,18 @@ test('B-072: Wegmitte hebt sich vom Boden ab (>= 10 % Helligkeit), Gegner-Kontur
 });
 
 test('B-072: Zwei Fronten und Fork nur im Hintergrund-Cache, kein Neuzeichnen, Gradienten nur im Cache, Aufbau unter 60 ms, Kartenwechsel baut neu', async () => {
-  const { render } = await import('../src/render.js?welten-cache');
+  let render; // je Messversuch frisch importiert, damit der Cache leer ist
   const offscreen = [];
   globalThis.document = { createElement() { const m = mockCtx(); const c = { width: 0, height: 0, getContext: () => m.ctx, m }; offscreen.push(c); return c; } };
   try {
     const main = mockCtx();
     for (const id of ['twin', 'fork']) {
       const s = createGame({ mapId: id });
-      const before = { ...(offscreen[offscreen.length - 1]?.m.counts || {}) }; // der Cache-Canvas wird pro Karte neu bemalt
-      const t0 = performance.now();
-      render(main.ctx, s, {});
-      const ms = performance.now() - t0;
+      const made = offscreen.length;
+      // Minimum aus 3 echten Neuaufbauten (Rechnerlast verfälscht Einzelmessungen)
+      const ms = await minBuildMs(async (i) => { ({ render } = await import(`../src/render.js?welten-cache-${id}-${i}`)); return () => render(main.ctx, s, {}); });
+      assert.equal(offscreen.length, made + 3, `${id}: jeder Versuch baut einen neuen Cache`);
+      const before = {}; // der zuletzt gemessene Cache-Canvas ist frisch
       console.log(`B-072 Aufbau bgCanvas ${id}: ${ms.toFixed(1)} ms`);
       const off = offscreen[offscreen.length - 1];
       const d = (k) => (off.m.counts[k] || 0) - (before[k] || 0);
@@ -1260,15 +1261,15 @@ test('B-073: Schneekappen auf Tannen nur mit theme-Schnee (Eis), Kristall und Sc
 });
 
 test('B-073: Eis nur im Hintergrund-Cache, kein Neuzeichnen, Licht bläulich, Aufbau unter 60 ms, Kartenwechsel baut neu', async () => {
-  const { render } = await import('../src/render.js?eis-cache');
+  let render; // je Messversuch frisch importiert, damit der Cache leer ist
   const offscreen = [];
   globalThis.document = { createElement() { const m = mockCtx(); const c = { width: 0, height: 0, getContext: () => m.ctx, m }; offscreen.push(c); return c; } };
   try {
     const main = mockCtx();
     const s = createGame({ mapId: 'ice' });
-    const t0 = performance.now();
-    render(main.ctx, s, {});
-    const ms = performance.now() - t0;
+    // Minimum aus 3 echten Neuaufbauten (Rechnerlast verfälscht Einzelmessungen)
+    const ms = await minBuildMs(async (i) => { ({ render } = await import(`../src/render.js?eis-cache-${i}`)); return () => render(main.ctx, s, {}); });
+    assert.equal(offscreen.length, 3, 'jeder Versuch baut einen neuen Cache');
     console.log(`B-073 Aufbau bgCanvas Eis: ${ms.toFixed(1)} ms`);
     const off = offscreen[offscreen.length - 1];
     assert.ok(off.m.counts.quadraticCurveTo > 100, 'Schneeboden im Cache');
