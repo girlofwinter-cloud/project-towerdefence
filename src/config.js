@@ -12,7 +12,7 @@ export const VIEW_HEIGHT = HEIGHT + 2 * FRAME_MARGIN;
 // HiDPI (nur Optik): Backing-Store des Canvas = Anzeigegröße (style.css, Vollbild) x Pixeldichte, diese höchstens maxDpr
 export const VIEW_FIT = { maxDpr: 2, maxSide: 4096 }; // maxSide: Obergrenze des Backing-Store je Seite in Geräte-px (Handy-Nahansicht)
 
-export const START_GOLD = 140;
+export const START_GOLD = 150;
 export const START_LIVES = 10;
 // Ab dieser Lebensanzahl (oder weniger) warnt das HUD in Rot.
 export const LOW_LIVES = 3;

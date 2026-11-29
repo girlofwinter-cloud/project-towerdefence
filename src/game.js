@@ -997,6 +997,7 @@ function towersStep(state, dt) {
       continue;
     }
     if (master?.stormEvery) stormStep(state, tower, master);
+    const wasCooling = tower.cooldown > 0; // war bereit (0) seit vorher: kein Rest mitzunehmen
     tower.cooldown -= dt;
     if (tower.cooldown > 0) continue;
     const stats = towerStats(tower, state.modifiers);
@@ -1007,7 +1008,9 @@ function towersStep(state, dt) {
     }
     tower.angle = Math.atan2(target.y - tower.y, target.x - tower.x);
     tower.aimId = target.id; // B-174: Zielstrahl des Falkenauges (nur Darstellung)
-    tower.cooldown = stats.rate;
+    // Abklingzeit lief in diesem Teilschritt ab: Rest mitnehmen (kein Rundungsverlust), höchstens ein Teilschritt,
+    // also nie Schüsse nachholen. Ein schon bereiter Turm (Abklingzeit 0) startet mit der vollen Abklingzeit.
+    tower.cooldown = (wasCooling ? Math.max(tower.cooldown, -dt) : 0) + stats.rate;
     if (stats.chainCount) {
       lightningStrike(state, tower, stats, target);
       continue;

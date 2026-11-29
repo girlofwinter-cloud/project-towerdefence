@@ -4206,3 +4206,21 @@ test('Welle 15 bringt in beiden Modi nur eine Nekromantin (NECRO_WAVE_COUNT)', (
   assert.equal(NECRO_WAVE_COUNT, 1);
 });
 
+
+test('B-257: Abklingzeit nimmt den Rest des Teilschritts mit, ohne Schüsse nachzuholen; bereiter Turm startet voll', () => {
+  const s = createGame({ gold: 1e6 });
+  const tower = buildTower(s, 'arrow', ...freeTileNearPath(s)).tower;
+  const e = spawnEnemy(s, 'tank', 1);
+  e.speed = 0; e.hp = e.maxHp = 1e9; e.x = tower.x + 20; e.y = tower.y;
+  const rate = towerStats(tower, s.modifiers).rate;
+  update(s, 0.001); // bereit (0): volle Abklingzeit
+  assert.ok(Math.abs(tower.cooldown - rate) < 1e-9);
+  tower.cooldown = 0.01;
+  update(s, 0.05); // lief nach 0,01 s ab: 0,04 s Rest zählen schon
+  assert.ok(Math.abs(tower.cooldown - (rate - 0.04)) < 1e-9, `Abklingzeit ${tower.cooldown}`);
+  tower.cooldown = -5; // kaputter Rest: höchstens ein Teilschritt zählt
+  const n = s.projectiles.length;
+  update(s, 0.05);
+  assert.equal(s.projectiles.length, n + 1);
+  assert.ok(tower.cooldown >= rate - 0.05 - 1e-9);
+});
