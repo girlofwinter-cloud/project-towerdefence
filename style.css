@@ -806,6 +806,11 @@ body.on-start .help-pop { top: auto; bottom: 58px; }
   .start-mode { width: 382px; } .start-mode [data-mode="endless"] { flex: none; min-width: 0; width: 50px; } .start-mode .mode-text { display: none; }
 }
 @media (max-width: 1100px) { .start-foot { right: 300px; } }
+/* B-253: schmales Buch (Bauvorlage ohne Maße) – rechte Seite enger, damit der Goldknopf auch mit breiterer Ersatzschrift (ohne Trebuchet MS) im Buch bleibt */
+@media (max-width: 1100px) and (min-height: 520px) {
+  .book-next, .book-goals-head { margin-top: 12px; }
+  .book-goals li { line-height: 28px; }
+}
 
 #overlay { background: rgba(16,28,14,.7); }
 .end-card { position: relative; width: 520px; max-width: calc(100vw - 56px); padding: 64px 24px 22px; border-radius: 22px; text-align: center; }
