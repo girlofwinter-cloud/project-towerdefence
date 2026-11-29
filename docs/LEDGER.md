@@ -307,3 +307,9 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 ## 2026-11-29 · Scharfschütze Stufe 3 leiser · orchestrator
 - Ergebnis: Laser-Ton gain 0.45 -> 0.35 (Mensch auf Testserver: zu laut)
 - Tests: npm test 924 grün
+
+## 2026-11-29 B-257 Königsjäger (developer, tester, reviewer)
+- Pfeil = Giftpfeile (bis 3 Dosen, 3/4/6 dps, sperrt Heilung), Stufe 3 Königsjäger mit Fangnetz (Flieger/Irrlicht/Glutling/Boss); Aufwärmen ersetzt.
+- Mensch nach Messung: Pfeil 55, Startgold 150, Abklingzeit ohne Rundungsverlust, balance-1 perfect<=2, balance-2 Vulkan darf gewinnen.
+- Optik nach Bauvorlagen (render-poison.js neu); Königsjäger kleiner als Vorlage-Abnahme (≈90 statt 110–125 px), Mensch prüft.
+- Unit 955, e2e 160, Balance 35 grün; Review APPROVE. Nicht selbst gemergt: Testserver.
