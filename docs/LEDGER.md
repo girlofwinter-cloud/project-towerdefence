@@ -441,3 +441,8 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 ### 2026-11-30 · Endlos-Tests abgeschaltet (agent/endlos-tests-aus)
 - Endlos-Unit-Tests nach `tests/endless/`, Endlos-e2e nach `tests/e2e/endlos/` verschoben (nur Importpfade angepasst, nichts gelöscht); laufen nicht mehr in npm test, test:e2e und CI.
 - `npm run test:endless` führt alle Endlos-Tests weiter separat aus (lokal 91/91 Unit+e2e grün); CLAUDE.md-Befehlszeile angepasst.
+
+### 2026-11-30 – Seitenzonen ohne Mindestzahl Bäume
+- Test C-Abnahme 1 (tests/painted.test.js): Prüfung „mindestens 40 Bäume in den Seitenzonen“ entfernt, auf Wunsch des Menschen.
+- Weiter geprüft: Zonenbäume außerhalb des Canvas, Rasterabstand <= 60 px, Bäume im Canvas bleiben.
+- npm test grün (860).

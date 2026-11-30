@@ -348,14 +348,13 @@ test('C-Abnahme 1: buildPaintedSvg mit ext malt die Seitenzonen weiter (Wald, We
     const a = buildPaintedSvg(s, { ext });
     assert.equal(a, buildPaintedSvg(s, { ext }), `${id}: deterministisch`);
     assert.match(a, new RegExp(`viewBox="-130 -20 ${VIEW_WIDTH + 260} ${VIEW_HEIGHT + 40}" preserveAspectRatio="none"`));
-    // Bäume in den Zonen: ganz außerhalb des Canvas, dicht (Abstand des Rasters <= 60 CSS-px bei 1280x800)
+    // Bäume in den Zonen: ganz außerhalb des Canvas, Rasterabstand <= 60 CSS-px bei 1280x800 (keine Mindestzahl)
     const k = TILE / PAINTED_STYLE.unit, MU = FRAME_MARGIN / k;
     const treesOf = (svg) => [...svg.matchAll(/<g class="(?:pine|round|bare|gnarl)"><g transform="translate\(([-\d.]+) ([-\d.]+)\)/g)].map((m) => m.slice(1).join(' '));
     const old = new Set(treesOf(plain));
     const added = treesOf(a).filter((t) => !old.has(t)).map((t) => t.split(' ').map(Number));
     const FWU = COLS * PAINTED_STYLE.unit, FHU = ROWS * PAINTED_STYLE.unit;
     for (const [x, y] of added) assert.ok(x <= -MU - 40 || x >= FWU + MU || y >= FHU + MU || y <= -MU - 60, `${id}: Zonenbaum ${x},${y} außerhalb des Canvas`);
-    assert.ok(added.length >= 40, `${id}: dichter Wald in den Zonen (${added.length})`);
     assert.equal(treesOf(a).length, old.size + added.length, `${id}: Bäume im Canvas bleiben`);
     assert.ok(PAINTED_STYLE.sideZone.step[0] * k * 1.25 <= 60, 'Baumabstand höchstens 60 px');
     // Wege laufen bis über den Bildrand: ein Wegpunkt liegt weiter draußen als die Zone breit ist
