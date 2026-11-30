@@ -349,3 +349,9 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 - Tests: npm test 1000 grün, Balancing 26 grün (ohne Endlos), E2E 160 grün
 - Entscheidungen: Mensch 30.11.: Stufe 3 mehr Schaden (Gewitter 2,5 s, Abfall 0,93, Faktor 2,0, Überladung 0,2 % aktuelle HP; mehr kippt "Stufe 3 nicht übermächtig"), Rüstung brechen 3 s + Riss-Schild, Endlos aus test:balance (test:endless). Geänderte Logik-Tests vom Menschen freigegeben.
 - Review: APPROVE; Tester fand Überladung durch Rüstung halbiert, behoben (eigener Treffer mit ignoreArmor), 10 Randfall-Tests neu. Offen: B-263 (Gewitter und Irrlichter).
+
+## 2026-11-30 · Tests aufräumen · Alter Canvas-Hintergrund raus, Testdateien zusammengelegt
+- Ergebnis: fertig, Branch agent/tests-aufraeumen
+- Tests: npm test 930 grün (vorher 970), test:balance 26 grün, test:e2e 160 grün
+- Entscheidungen: Mensch hat das Löschen der ~70 Tests zum alten Hintergrund freigegeben; Rückfall jetzt schlichte Kacheln (Weg bleibt sichtbar, auch bei Rasterfehler). Kontrast- und Lava-Tümpel-Test prüfen jetzt gegen den gemalten Weg/Tümpel. e2e- und nm-maps-Dateien nicht zusammengelegt (Parallelität bzw. kollidierende Helfer).
+- Offen: alte Bauvorlagen in docs/design/elemente nennen noch gelöschte Dateien (historisch, nicht angepasst)
