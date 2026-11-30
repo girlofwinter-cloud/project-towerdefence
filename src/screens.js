@@ -3,7 +3,7 @@
 // und wird nur von main.js aufgerufen. Fortschritt wird hier nur gelesen, nie gespeichert.
 import { MAPS, MAX_WAVES, ENDLESS, STAR_LIVES_SHARE, START_LIVES, VIEW_WIDTH, VIEW_HEIGHT, FRAME_MARGIN, SCREENS, BADGE_TIERS, GOLD_CONDITIONS, COSMETICS, NM_STYLE_OF_MAP, NM_ENEMY_STYLE, TOWER_TYPES } from './config.js';
 import { NM_STYLE_NAME, NM_WOOD_OF_MAP } from './nm-wood.js';
-import { MAP_ORDER, mapProgress, isUnlocked, isNightmareUnlocked, nightmareProgress, badgeCount, BADGE_MAX, endlessProgress, endlessUnlocked, endlessBadgeCount, nextEndlessMilestone } from './progress.js';
+import { MAP_ORDER, NIGHTMARE_MAP_ORDER, ENDLESS_MAP_ORDER, mapProgress, isUnlocked, isNightmareUnlocked, nightmareProgress, badgeCount, BADGE_MAX, endlessProgress, endlessUnlocked, endlessBadgeCount, nextEndlessMilestone } from './progress.js';
 import { isGoldTowersUnlocked, isNightUnlocked, goldMapsProgress, nightLookChosen, goldTowersChosen, setNightLook, setGoldTowers } from './cosmetics.js';
 import { badgeSvg, HORN_L, HORN_R, FACE, EYE_L, EYE_R } from './badge-art.js';
 import { createGame } from './game.js';
@@ -22,7 +22,7 @@ export function parseMapSelectValue(value) {
 export function mapSelectOptions({ testMode = false } = {}) {
   const ids = Object.keys(MAPS);
   const opts = ids.map((mapId) => ({ value: mapId, mapId, mode: 'normal' }));
-  if (testMode) for (const mapId of ids) opts.push({ value: mapSelectValue(mapId, 'nightmare'), mapId, mode: 'nightmare' });
+  if (testMode) for (const mapId of NIGHTMARE_MAP_ORDER) opts.push({ value: mapSelectValue(mapId, 'nightmare'), mapId, mode: 'nightmare' });
   return opts;
 }
 
@@ -38,7 +38,7 @@ export function mapCards(progress, { allOpen = false } = {}) {
     const label = open
       ? `${name}, ${stars} von ${STAR_COUNT} Sternen, ${bestWave > 0 ? `beste Welle ${bestWave}` : 'noch nicht gespielt'}`
       : `${name}, gesperrt: gewinne erst ${lockedBy}`;
-    const nightmare = open && (allOpen || isNightmareUnlocked(progress, id)); // B-182: Knopf „Albtraum“
+    const nightmare = open && NIGHTMARE_MAP_ORDER.includes(id) && (allOpen || isNightmareUnlocked(progress, id)); // B-182: Knopf „Albtraum“ (B-266: nicht auf Karten ohne Albtraum)
     return { id, name, open, stars, bestWave, line, label, nightmare };
   });
 }
@@ -47,7 +47,7 @@ export function mapCards(progress, { allOpen = false } = {}) {
 // open: Karte im Normalmodus gewonnen (allOpen: Testseite); resumeWave > 0: Knopf „Fortsetzen“.
 export const ENDLESS_LOCKED = 'Gewinne die Karte erst im Normalmodus';
 export function endlessCards(progress, runs = {}, { allOpen = false } = {}) {
-  return MAP_ORDER.map((id) => {
+  return ENDLESS_MAP_ORDER.map((id) => { // B-266: ohne Karten, die (noch) nicht im Endlos-Modus laufen
     const name = MAPS[id].name;
     const open = allOpen || endlessUnlocked(progress, id);
     const { bestWave, retried = false, badge = 0 } = endlessProgress(progress, id);
@@ -75,11 +75,11 @@ export function confirmLeaveText(mode) {
 // B-237: mit Endlos-Abzeichen zusätzlich deren Zahl („Rekord 30 · Abzeichen 2“)
 export function endlessCounterText(progress) {
   const n = endlessBadgeCount(progress);
-  return `Rekord ${Math.max(0, ...MAP_ORDER.map((id) => endlessProgress(progress, id).bestWave))}${n > 0 ? ` · Abzeichen ${n}` : ''}`;
+  return `Rekord ${Math.max(0, ...ENDLESS_MAP_ORDER.map((id) => endlessProgress(progress, id).bestWave))}${n > 0 ? ` · Abzeichen ${n}` : ''}`;
 }
 // B-237: höchste Endlos-Abzeichen-Stufe über alle Karten (0 = keins)
 export function endlessBestTier(progress) {
-  return Math.max(0, ...MAP_ORDER.map((id) => endlessProgress(progress, id).badge ?? 0));
+  return Math.max(0, ...ENDLESS_MAP_ORDER.map((id) => endlessProgress(progress, id).badge ?? 0));
 }
 // B-237: Kurzer Moment im Spiel beim Erreichen eines Meilensteins (tier 1..3)
 export function endlessMilestoneText(tier) {
@@ -256,6 +256,11 @@ export function startHeadView(view) {
 
 // ---------- B-253 Kartenblatt (Bauvorlage Startbildschirm-Kartenblatt): Buch mit Reitern ----------
 // Beschreibung und zwei Merkmale je Karte (linke Buchseite); UI-Text, kein Balancing.
+// B-266: Tempo-Aufschlag einer Karte aus MAPS.<id>.modifiers.enemySpeed als Text („+25 %“), ohne Aufschlag leer
+export function speedText(mapId) {
+  const f = MAPS[mapId]?.modifiers?.enemySpeed ?? 1;
+  return f > 1 ? `+${Math.round((f - 1) * 100)} %` : '';
+}
 export const MAP_INFO = {
   meadow: { desc: 'Ein langer Weg in Kurven bis zur Burg. Hier lernst du alle Türme in Ruhe kennen.', facts: ['1 Eingang, langer Weg', 'Gut zum Lernen'] },
   ice: { desc: 'Auf Glatteis rutschen Gegner schneller. Kanone und Frostturm wirken schwächer, Fledermäuse kommen doppelt.', facts: ['Gegner rutschen schneller', 'Kanone und Frost schwächer'] },
@@ -263,6 +268,7 @@ export const MAP_INFO = {
   twin: { desc: 'Zwei getrennte Wege laufen erst kurz vor der Burg zusammen. Ein Turm am Zusammenfluss reicht nicht.', facts: ['2 getrennte Wege', 'Erst vor der Burg vereint'] },
   volcano: { desc: 'Ein Lavafluss quert die Karte. Lava verbrennt Gegner am Weg, Türme direkt daneben überhitzen.', facts: ['Lava schadet Gegnern', 'Türme an Lava langsamer'] },
   graveyard: { desc: 'Ein Schlangenweg zur Burg. Aus zwei Friedhöfen kriechen Skelett-Trupps über Nebenwege dazu.', facts: ['2 Friedhöfe, Skelett-Trupps', 'Gräber nicht bebaubar'] },
+  race: { desc: `Ein langer Rundkurs mit Haarnadel und Serpentine. Gegner sind hier schneller (Rennstrecke): ${speedText('race')}.`, facts: ['1 Eingang, sehr langer Weg', `Gegner ${speedText('race')} schneller`] },
 };
 export const ENDLESS_SOON = 'Endlos kommt bald'; // Knopf ausgegraut, solange Endlos nicht fertig ist (ENDLESS_RELEASED)
 export const ENDLESS_NEED = 'Erst Normal gewinnen'; // B-253: Nebenzeile des Reiters und Kasten, Endlos gesperrt
@@ -281,7 +287,7 @@ function ribbonView(view, progress, endlessReady = true) {
   if (view === 'endless') return { text: `Meilensteine ${ENDLESS.milestones.join(' · ')}`, switchTo: null };
   if (view === 'nightmare') {
     if (!endlessReady) return { text: ENDLESS_SOON, switchTo: null };
-    const n = MAP_ORDER.filter((id) => endlessUnlocked(progress, id)).length;
+    const n = ENDLESS_MAP_ORDER.filter((id) => endlessUnlocked(progress, id)).length;
     return { text: `Endlos offen auf ${cardsWord(n)}`, switchTo: n > 0 ? 'endless' : null };
   }
   const n = MAP_ORDER.filter((id) => isNightmareUnlocked(progress, id)).length;
@@ -345,11 +351,13 @@ export function bookView(card, view, progress, runs = {}, { endlessReady = true 
   const starText = stars >= STAR_COUNT ? `alle ${STAR_COUNT} Sterne` : `${stars} von ${STAR_COUNT} Sternen`;
   const status = bestWave > 0 ? `Beste Welle ${bestWave} / ${MAX_WAVES} · ${starText}` : 'Noch nicht gespielt';
   const nextId = MAP_ORDER[i + 1];
+  const nm = NIGHTMARE_MAP_ORDER.includes(id); // B-266: Karte ohne Albtraum bzw. ohne Endlos: kein Hinweis darauf
+  const en = endlessReady && ENDLESS_MAP_ORDER.includes(id);
   const boxes = [
-    [`Welle ${MAX_WAVES} schaffen`, nextId ? `Ein Sieg öffnet ${MAPS[nextId].name}` : endlessReady ? 'Ein Sieg öffnet den Endlos-Modus' : 'Der letzte Sieg fehlt noch'],
-    [`2. Stern: mit ${Math.ceil(STAR_LIVES_SHARE[1] * START_LIVES)} Leben gewinnen`, endlessReady ? 'Ein Sieg öffnet auch den Endlos-Modus' : 'Ein Schritt zum Albtraum'],
-    ['3. Stern: ohne Lebensverlust', 'Öffnet den Albtraum'],
-    ['Albtraum-Bronze holen', `Welle ${MAX_WAVES} im Albtraum schaffen`],
+    [`Welle ${MAX_WAVES} schaffen`, nextId ? `Ein Sieg öffnet ${MAPS[nextId].name}` : en ? 'Ein Sieg öffnet den Endlos-Modus' : 'Der letzte Sieg fehlt noch'],
+    [`2. Stern: mit ${Math.ceil(STAR_LIVES_SHARE[1] * START_LIVES)} Leben gewinnen`, en ? 'Ein Sieg öffnet auch den Endlos-Modus' : nm ? 'Ein Schritt zum Albtraum' : 'Fast perfekt'],
+    ['3. Stern: ohne Lebensverlust', nm ? 'Öffnet den Albtraum' : 'Das perfekte Spiel'],
+    nm ? ['Albtraum-Bronze holen', `Welle ${MAX_WAVES} im Albtraum schaffen`] : ['Alle Sterne geholt', 'Kein Albtraum auf dieser Karte'],
   ];
   const [next, nextSub] = boxes[Math.min(stars, STAR_COUNT)];
   return { name, status, nextHead: 'Als Nächstes', next, nextSub, goals,
@@ -380,6 +388,29 @@ export function tabView(card, view, progress = null) {
 export const pageCount = (n) => Math.max(1, Math.ceil(n / SCREENS.pageSize));
 // Seite der Karte mit Index i
 export const pageOf = (i) => Math.floor(Math.max(0, i) / SCREENS.pageSize);
+
+// B-266: Blätterleiste der Reiter (Bauvorlage Kartenblatt „Mehr als 6 Karten“, Variante 1). n Karten, per Reiter im
+// Fenster, off = erster sichtbarer Reiter (geklemmt auf 0..n-per). Bis SCREENS.tabsMax Karten: keine Leisten.
+// up/down: Ziel-off der Leiste, Text (Desktop „Karten 6–7“, kurz „6–7“; am Ende „Anfang“/„Ende“), disabled.
+export function tabPager(n, per, off = 0, { short = false } = {}) {
+  if (n <= SCREENS.tabsMax) return { paged: false, off: 0, per: n };
+  per = Math.max(1, Math.min(per, n));
+  const max = n - per;
+  off = Math.max(0, Math.min(max, Math.round(off)));
+  const range = (a, b) => (short ? `${a}–${b}` : `Karten ${a}–${b}`);
+  const upOff = Math.max(0, off - per), downOff = Math.min(max, off + per);
+  const up = off === 0 ? { off, text: 'Anfang', disabled: true } : { off: upOff, text: range(upOff + 1, off), disabled: false };
+  const down = off === max ? { off, text: 'Ende', disabled: true } : { off: downOff, text: range(off + per + 1, downOff + per), disabled: false };
+  return { paged: true, off, per, up, down };
+}
+// Erster sichtbarer Reiter, damit Reiter i im Fenster liegt (gewählte bzw. neu freigeschaltete Karte)
+export function tabOffFor(i, off, per) {
+  if (i < off) return i;
+  if (i >= off + per) return i - per + 1;
+  return off;
+}
+// Marke „neu“ an der unteren Leiste: offene, noch nie gespielte Karte unterhalb des Fensters
+export const newBelow = (cards, off, per) => cards.some((c, i) => i >= off + per && c.open && !(c.bestWave > 0));
 
 // ---------- B-253: Bausteine von Buch und Reitern (rein, testbar) ----------
 // Bewertung einer Karte je Modus: 3 Sterne (Normal), 3 Albtraum-Abzeichen bzw. 3 Endlos-Meilensteine, je mit Namen
@@ -470,13 +501,79 @@ export function mountStartScreen(root, opts) {
   let progress = null;
   let selected = null; // gewählte Karte (.current); bleibt beim Moduswechsel
   let view = 'normal'; // B-184: Ansicht Normal oder Albtraum (B-235: oder Endlos)
-  const viewCards = () => (view === 'endless' ? ecards : cards);
+  // B-266: in der Albtraum-Ansicht nur Karten mit Albtraum
+  const viewCards = () => (view === 'endless' ? ecards : view === 'nightmare' ? cards.filter((c) => NIGHTMARE_MAP_ORDER.includes(c.id)) : cards);
   const cardOf = (id) => viewCards().find((c) => c.id === id) ?? viewCards()[0];
   // Endlos noch nicht fertig: Knopf bleibt sichtbar, aber ausgegraut und ohne Wirkung (Testseite: offen)
   const endlessReady = opts.endlessReady ?? true;
   const bookOpts = { endlessReady };
   const currentView = () => bookView(cardOf(selected), view, progress, {}, bookOpts);
   const tabBtn = (id) => tabs?.querySelector(`.map-tab[data-map="${id}"]`);
+  // B-266: Blätterleisten ab 7 Karten (tabPager); tabOff = erster sichtbarer Reiter im Fenster .map-tabs
+  const col = root.querySelector('.tabs-col');
+  const upBtn = root.querySelector('.tabs-up');
+  const downBtn = root.querySelector('.tabs-down');
+  let tabOff = 0;
+  const phone = () => !!window.matchMedia?.('(orientation: landscape) and (max-height: 519.98px)').matches;
+  // Abstand zweier Reiter im Fenster (0 = nicht messbar, z. B. verborgen)
+  function tabStep() {
+    const list = tabs?.querySelectorAll('.map-tab') ?? [];
+    return list.length > 1 ? list[1].offsetTop - list[0].offsetTop : 0;
+  }
+  // Reiter, die ganz ins Fenster passen; ohne Messung der Richtwert SCREENS.tabsPerPage
+  function tabsPer() {
+    const step = tabStep(), first = tabs?.querySelector('.map-tab');
+    if (!step || !tabs.clientHeight) return SCREENS.tabsPerPage[phone() ? 'phone' : 'desktop'];
+    const cs = getComputedStyle(tabs);
+    const inner = tabs.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+    return Math.max(1, Math.floor((inner + step - first.offsetHeight + 1) / step));
+  }
+  function scrollTabsTo(off) {
+    const step = tabStep();
+    if (!tabs || !step) return;
+    const n = viewCards().length;
+    tabs.scrollTop = off >= n - tabsPer() ? tabs.scrollHeight : off * step; // letztes Fenster: ganz nach unten
+  }
+  // Leisten beschriften; ensure: gewählte Karte ins Fenster holen; scroll: Fenster auf tabOff stellen
+  function updatePager({ ensure = false, scroll = true } = {}) {
+    const list = viewCards();
+    const paged = list.length > SCREENS.tabsMax;
+    col?.classList.toggle('paged', paged);
+    if (upBtn) upBtn.hidden = !paged;
+    if (downBtn) downBtn.hidden = !paged;
+    if (!paged) { tabOff = 0; if (tabs) tabs.scrollTop = 0; return; }
+    const short = phone();
+    let pg = tabPager(list.length, tabsPer(), tabOff, { short });
+    const i = list.findIndex((c) => c.id === selected);
+    if (ensure && i >= 0) pg = tabPager(list.length, pg.per, tabOffFor(i, pg.off, pg.per), { short });
+    tabOff = pg.off;
+    if (scroll) scrollTabsTo(tabOff);
+    for (const [btn, bar, dir] of [[upBtn, pg.up, 'oben'], [downBtn, pg.down, 'unten']]) {
+      if (!btn) continue;
+      btn.querySelector('.tabs-label').textContent = bar.text;
+      btn.disabled = bar.disabled;
+      btn.dataset.off = String(bar.off);
+      btn.setAttribute('aria-label', `Karten nach ${dir} blättern, ${short && !bar.disabled ? `Karten ${bar.text}` : bar.text}`);
+    }
+    const mark = downBtn?.querySelector('.tabs-new');
+    if (mark) mark.hidden = !newBelow(list, pg.off, pg.per);
+  }
+  for (const btn of [upBtn, downBtn]) {
+    btn?.addEventListener('click', () => {
+      if (btn.disabled) return;
+      tabOff = Number(btn.dataset.off) || 0;
+      updatePager();
+    });
+  }
+  // Mausrad und Wischen scrollen nativ (Einrasten); die Leisten folgen
+  tabs?.addEventListener('scroll', () => {
+    const step = tabStep();
+    if (!step || !col?.classList.contains('paged')) return;
+    const atEnd = tabs.scrollTop >= tabs.scrollHeight - tabs.clientHeight - 1;
+    tabOff = atEnd ? viewCards().length : Math.round(tabs.scrollTop / step); // am Ende: tabPager klemmt auf n - per
+    updatePager({ scroll: false });
+  }, { passive: true });
+  window.addEventListener?.('resize', () => { if (!root.hidden) updatePager({ ensure: true }); });
 
   const sym = root.querySelector('.start-sym');
   const title = root.querySelector('.start-title');
@@ -510,6 +607,7 @@ export function mountStartScreen(root, opts) {
       for (const b of tabs.querySelectorAll('.map-tab')) paintThumb(b.querySelector('canvas'), b.dataset.map, { night: nm });
     }
     markTabs();
+    updatePager({ ensure: true }); // B-266
     fillBook();
   }
   function markTabs() {
@@ -588,6 +686,7 @@ export function mountStartScreen(root, opts) {
     if (!id || id === selected) return;
     selected = id;
     markTabs();
+    updatePager({ ensure: true }); // B-266: gewählte Karte im Fenster
     fadeFill();
   }
   function setView(v) {
@@ -657,6 +756,7 @@ export function mountStartScreen(root, opts) {
     build();
     root.hidden = false;
     document.body.classList.add('on-start');
+    updatePager({ ensure: true }); // B-266: erst jetzt messbar
     root.scrollTop = 0;
     tabBtn(selected)?.focus({ preventScroll: true });
   }
@@ -710,7 +810,7 @@ export function cosmeticsView(progress) {
       state: unlocked ? (on ? 'An' : 'Aus') : 'Gesperrt',
       label: `${title}, ${unlocked ? (on ? 'an' : 'aus') : 'gesperrt'}` };
   };
-  const night = MAP_ORDER.map((id) => {
+  const night = NIGHTMARE_MAP_ORDER.map((id) => { // B-266: nur Karten mit Albtraum
     const r = row(`night:${id}`, id, `${COSMETICS.night.name} ${MAPS[id].name}`, isNightUnlocked(progress, id), nightLookChosen(progress, id), COS_LOCKED_NIGHT);
     const tier = nightmareProgress(progress, id).badge ?? 0;
     const style = nmStyleOf(id).name;

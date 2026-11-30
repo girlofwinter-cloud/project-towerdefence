@@ -241,6 +241,9 @@
             </section>
           </div>
         </div>
+        <div class="tabs-col">
+        <!-- B-266: Blätterleisten erst ab 7 Karten (screens.js tabPager), sonst verborgen -->
+        <button type="button" class="tabs-up" hidden><svg width="18" height="12" viewBox="0 0 18 12" aria-hidden="true"><path d="M2 10 L9 3 L16 10" fill="none" stroke="var(--ink)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M2 10 L9 3 L16 10" fill="none" stroke="var(--cream)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="tabs-label"></span></button>
         <div class="map-tabs" role="tablist" aria-label="Karten" aria-orientation="vertical">
           <!-- Beispiel-Reiter (screens.js erzeugt je Karte einen):
           <button type="button" class="map-tab current" role="tab" aria-selected="true" data-map="meadow" aria-label="Wiese, Beste Welle 20 / 20, 3 Sterne">
@@ -249,6 +252,8 @@
             <span class="tab-rating">(starSvg bzw. Medaille, je 3 Stück)</span>
           </button>
           -->
+        </div>
+        <button type="button" class="tabs-down" hidden><svg width="18" height="12" viewBox="0 0 18 12" aria-hidden="true"><path d="M2 2 L9 9 L16 2" fill="none" stroke="var(--ink)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M2 2 L9 9 L16 2" fill="none" stroke="var(--cream)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="tabs-label"></span><span class="tabs-new" hidden>neu</span></button>
         </div>
       </div>
       <div class="start-foot">

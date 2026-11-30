@@ -222,7 +222,9 @@ for (const [width, height] of [[844, 390], [932, 430], [740, 360]]) {
     const r = await page.evaluate(() => {
       const s = document.getElementById('start-screen');
       return { sh: s.scrollHeight, ch: s.clientHeight, n: document.querySelectorAll('.map-tab').length,
-        cards: [...document.querySelectorAll('.map-tab, .map-book, .book-play, .start-title, #sound')].map((e) => e.getBoundingClientRect().toJSON()) };
+        cards: [...document.querySelectorAll('.map-tab, .map-book, .book-play, .start-title, #sound, .tabs-up:not([hidden]), .tabs-down:not([hidden])')]
+          .filter((e) => { const w = document.querySelector('.tabs-col.paged .map-tabs')?.getBoundingClientRect(), r = e.getBoundingClientRect(); return !w || !e.classList.contains('map-tab') || (r.bottom > w.top + 1 && r.top < w.bottom - 1); }) // B-266: nur Reiter im Blätterfenster
+          .map((e) => e.getBoundingClientRect().toJSON()) };
     });
     assert.ok(r.sh <= r.ch, `Startbild scrollt: ${r.sh} > ${r.ch}`);
     assert.equal(r.n, MAP_ORDER.length, 'B-253: ein Reiter je Karte');

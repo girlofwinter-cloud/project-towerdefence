@@ -216,3 +216,37 @@ Reihenfolge (Mensch 29.11.): zuerst was alle Modi betrifft: B-259 (fertig, PR #1
 - Akzeptanzkriterien:
   - Abnahme aus dem Abschnitt „Fassung A“ der Bauvorlage.
   - Bestehender e2e-Test endlos-hintergrund bleibt grün (Zahl der Hintergrundebenen darf angepasst werden, Optik absichtlich geändert).
+
+### B-266: Grand-Prix-Ring spielbar (schlichte Optik) + Balancing
+- Status: offen
+- Aufwand: M
+- Idee: Neue Karte `race` „Grand-Prix-Ring“ nach Bauvorlage `docs/design/elemente/Karte-Rennstrecke.md` (Schritt 1). Weg [[-1,2],[5,2],[5,5],[11,5],[11,2],[17,2],[17,10],[12,10],[12,8],[6,8],[6,11],[-1,11]] (Länge 55, Ein- und Ausgang links), Hindernisse (18,1) und (11,11), Wellenfahne (0,3), Boden und Erdweg wie die Wiese (ohne Fluss/See). Freischalten nach dem Nachtfriedhof, kein Albtraum-Knopf. Neue Karte: nicht selbst mergen, Testserver, Mensch entscheidet.
+- Akzeptanzkriterien:
+  - Tests in tests/game: kein Hindernis und keine Fahnenkachel auf dem Weg, 223 Bauplätze.
+  - tests/progress.test.js um `race` in MAP_ORDER erweitert (vom Menschen freigegeben 30.11.), sonst keine Teständerung.
+  - test:balance mit starker Strategie (goldSearch, Kanonen-Mix mitmessen): Welle 20 ohne Lebensverlust möglich, Schwierigkeit „recht schwer“ gemessen; Zahlen und ggf. Ausgleich entscheidet der Mensch.
+
+### B-267: Grand-Prix-Ring: Asphaltweg mit Curbs, Markierungen und Reifenstapeln
+- Status: offen
+- Aufwand: M
+- Idee: Bauvorlage Karte-Rennstrecke Schritt 2. Neue Tokens zuerst ins Design-System.
+- Akzeptanzkriterien:
+  - Beide Wegkanten gleich (Kontur + weiße Randlinie), Test und Screenshot-Ausschnitte waagrecht/senkrecht.
+  - Weg ohne Endkappe bis an den Bildrand; Curbs nur an Kurven; Markierungen ganz auf dem Asphalt (Test); Kontrast-Tests grün.
+  - Wiederverwendung (Wunsch Mensch 30.11.): vorhandene Rendering-Effekte und Zeichenhelfer der bisherigen Karten nutzen (z. B. gemalter Weg, Landmarken, Fahnen, Rauch, Lichter, Bewegungsschicht `drawNightmareMotion`/`NM_MOTION`, Partikel aus `fx-system`), statt neu zu bauen; neu nur, was es noch nicht gibt, und im PR begründen.
+
+### B-268: Grand-Prix-Ring: Rand-Deko
+- Status: offen
+- Aufwand: L
+- Idee: Bauvorlage Karte-Rennstrecke Schritt 3: Tribünen mit Banden, Startampel, Zielbogen, Rennleitung, Garagen, Boxengasse, Fankurve, Landeplatz mit Hubschrauber, Streckenposten.
+- Akzeptanzkriterien:
+  - Überhang höchstens 0,3 Kacheln (Test), keine Deko auf Bauplätzen; Screenshots 1280x800 und 844x390.
+  - Wiederverwendung (Wunsch Mensch 30.11.): vorhandene Rendering-Effekte und Zeichenhelfer der bisherigen Karten nutzen (z. B. gemalter Weg, Landmarken, Fahnen, Rauch, Lichter, Bewegungsschicht `drawNightmareMotion`/`NM_MOTION`, Partikel aus `fx-system`), statt neu zu bauen; neu nur, was es noch nicht gibt, und im PR begründen.
+
+### B-269: Grand-Prix-Ring: Animationen
+- Status: offen
+- Aufwand: M
+- Idee: Bauvorlage Karte-Rennstrecke Schritt 4: Rotor dreht, Fahnen wehen, Startampel, Blinklicht, jubelndes Publikum, Grillrauch; Weg wie B-261.
+- Akzeptanzkriterien:
+  - 42/20 Teilchen (Desktop/Handy), reduced motion steht still (Test + Screenshot-Vergleich), Bildrate wie Wiese.
+  - Wiederverwendung (Wunsch Mensch 30.11.): vorhandene Rendering-Effekte und Zeichenhelfer der bisherigen Karten nutzen (z. B. gemalter Weg, Landmarken, Fahnen, Rauch, Lichter, Bewegungsschicht `drawNightmareMotion`/`NM_MOTION`, Partikel aus `fx-system`), statt neu zu bauen; neu nur, was es noch nicht gibt, und im PR begründen.
