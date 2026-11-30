@@ -458,3 +458,9 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 - Tests: npm test 869 grün, e2e 151 grün; Screenshot 1280x800 geprüft
 - Entscheidungen/Abweichungen: Tokens size-tabs-bar/-window/-new und 7 race-Farben; Bremsspuren enden laut Vorlage 32 Spiel-px vor der Ecke (Widerspruch zu ≥ 40), im Test ausgenommen; Start-/Ziellinie 0,5 px gekürzt; B-266 aus dem Backlog archiviert
 - Offen: tokens.json nach Claude Design veröffentlichen (Freigabe fehlte); Burg steht am Ausgang auf dem Asphalt (B-268 Zielbogen)
+
+## 2026-11-30 · B-268 + B-269 · Grand-Prix-Ring Rand-Deko und Animationen
+- Ergebnis: fertig, Branch agent/rennstrecke-weg, PR #197 (mit B-267), Mensch entscheidet Merge
+- Tests: npm test 874 grün, e2e 151 grün; Screenshots 1280x800 und 844x390
+- Entscheidungen/Abweichungen: Burg auf race weg (Mensch); Test Rahmenwald für race > 5 (Mensch); untere Klippe nach links versetzt, treeChance 0,55; Ampel quer über der Startlinie (Platz der Fahne); Handy 8 Dreiergruppen Köpfe
+- Offen: Haupttribüne/Fankurve/Hubschrauber teils hinter HUD; tokens.json nach Claude Design; Farben Rotor/Postenfahne/Rauch ohne eigenes Token

@@ -491,3 +491,19 @@ Ersetzt die Skizzen-Optik (Filter) durch das ausgearbeitete Design. Nur Optik, M
   - Beide Wegkanten gleich (Kontur + weiße Randlinie), Test und Screenshot-Ausschnitte waagrecht/senkrecht.
   - Weg ohne Endkappe bis an den Bildrand; Curbs nur an Kurven; Markierungen ganz auf dem Asphalt (Test); Kontrast-Tests grün.
   - Wiederverwendung (Wunsch Mensch 30.11.): vorhandene Rendering-Effekte und Zeichenhelfer der bisherigen Karten nutzen (z. B. gemalter Weg, Landmarken, Fahnen, Rauch, Lichter, Bewegungsschicht `drawNightmareMotion`/`NM_MOTION`, Partikel aus `fx-system`), statt neu zu bauen; neu nur, was es noch nicht gibt, und im PR begründen.
+
+### B-268: Grand-Prix-Ring: Rand-Deko
+- Status: fertig (agent/rennstrecke-weg, PR #197, Testserver)
+- Aufwand: L
+- Idee: Bauvorlage Karte-Rennstrecke Schritt 3: Tribünen mit Banden, Startampel, Zielbogen, Rennleitung, Garagen, Boxengasse, Fankurve, Landeplatz mit Hubschrauber, Streckenposten.
+- Akzeptanzkriterien:
+  - Überhang höchstens 0,3 Kacheln (Test), keine Deko auf Bauplätzen; Screenshots 1280x800 und 844x390.
+  - Wiederverwendung (Wunsch Mensch 30.11.): vorhandene Rendering-Effekte und Zeichenhelfer der bisherigen Karten nutzen (z. B. gemalter Weg, Landmarken, Fahnen, Rauch, Lichter, Bewegungsschicht `drawNightmareMotion`/`NM_MOTION`, Partikel aus `fx-system`), statt neu zu bauen; neu nur, was es noch nicht gibt, und im PR begründen.
+
+### B-269: Grand-Prix-Ring: Animationen
+- Status: fertig (agent/rennstrecke-weg, PR #197, Testserver)
+- Aufwand: M
+- Idee: Bauvorlage Karte-Rennstrecke Schritt 4: Rotor dreht, Fahnen wehen, Startampel, Blinklicht, jubelndes Publikum, Grillrauch; Weg wie B-261.
+- Akzeptanzkriterien:
+  - 42/20 Teilchen (Desktop/Handy), reduced motion steht still (Test + Screenshot-Vergleich), Bildrate wie Wiese.
+  - Wiederverwendung (Wunsch Mensch 30.11.): vorhandene Rendering-Effekte und Zeichenhelfer der bisherigen Karten nutzen (z. B. gemalter Weg, Landmarken, Fahnen, Rauch, Lichter, Bewegungsschicht `drawNightmareMotion`/`NM_MOTION`, Partikel aus `fx-system`), statt neu zu bauen; neu nur, was es noch nicht gibt, und im PR begründen.
