@@ -151,3 +151,19 @@ test('nightmareHpFactor: normalHp nur für normale Gegner', async () => {
   assert.equal(nightmareHpFactor(1, {}, false, 'grunt'), 1, 'Normalmodus unverändert');
   assert.equal(nightmareHpFactor(1, mods, false, null), 1, 'ohne Typ kein Faktor');
 });
+
+// Spieltest 30.11.: NIGHTMARE.weakCount vervielfacht Goblins und Flitzer je Welle (gerundet), nur im Albtraum
+test('weakCount: mehr Goblins und Flitzer im Albtraum, andere Gegner unverändert', async () => {
+  const { waveFor } = await import('../src/config.js');
+  const count = (list, type) => list.filter((e) => e.type === type).length;
+  for (const wave of [1, 3, 10, 20]) {
+    const plain = waveFor(wave, 'meadow');
+    const more = waveFor(wave, 'meadow', { weakCount: 1.5 });
+    for (const type of ['grunt', 'runner']) assert.equal(count(more, type), Math.round(count(plain, type) * 1.5), `${type} Welle ${wave}`);
+    for (const type of ['tank', 'boss', 'healer', 'shielded', 'mage']) assert.equal(count(more, type), count(plain, type), `${type} Welle ${wave}`);
+  }
+  // Albtraum-Spiel: die Welle hat mehr Gegner als im Normalmodus
+  const nm = createGame({ mapId: 'meadow', mode: 'nightmare' });
+  assert.equal(nm.modifiers.weakCount, NIGHTMARE.weakCount);
+  assert.equal(createGame({ mapId: 'meadow' }).modifiers.weakCount, undefined);
+});

@@ -30,7 +30,9 @@ test('B-230: Wellen 1 bis 20 unverändert (alle Karten, normal und Albtraum)', (
   for (const [id, want] of Object.entries(WAVES_BEFORE)) {
     assert.ok(MAPS[id], `Karte ${id}`);
     const w = [];
-    for (let i = 1; i <= MAX_WAVES; i++) w.push([waveFor(i, id), waveFor(i, id, NM)]);
+    // 30.11.: Albtraum-Wellen ohne weakCount (mehr Goblins/Flitzer, gewollt, Entscheidung des Menschen) müssen exakt
+    // gleich bleiben; die Wirkung von weakCount prüft tests/albtraum-randfaelle.test.js
+    for (let i = 1; i <= MAX_WAVES; i++) w.push([waveFor(i, id), waveFor(i, id, { ...NM, weakCount: 1 })]);
     assert.equal(hash(w), want, `Karte ${id}`);
   }
 });

@@ -38,10 +38,10 @@ for (const mapId of MAPS_NIGHTMARE) {
 
 // Gold-Maßstab (Entscheidung des Menschen 30.11.): das beste Skript-Spiel MIT der Gold-Bedingung (überall „ohne
 // Fähigkeiten“) gewinnt Welle 20 ohne Lebensverlust. Strategie je Karte: GOLD_STRATEGY aus goldSearch (sim.js).
-// Stand 30.11. (Albtraum ohne Segen): nur Zangenangriff erreicht das Ziel; die anderen Karten stehen in GOLD_OPEN und
-// laufen als todo (gemeldet, CI bleibt grün), bis die Schaffbarkeit geklärt ist (Spieltest des Menschen oder Werte).
+// Stand 30.11. (Albtraum ohne Segen, weakCount 1.5): alle Karten außer Zwei Fronten (Welle 19) erreichen das Ziel;
+// Karten in GOLD_OPEN laufen als todo (gemeldet, CI bleibt grün), bis die Schaffbarkeit geklärt ist.
 // Erreicht eine Karte das Ziel, wird sie aus GOLD_OPEN gestrichen; danach darf sie nicht mehr zurück.
-const GOLD_OPEN = ['meadow', 'ice', 'twin', 'volcano', 'graveyard'];
+const GOLD_OPEN = ['twin'];
 for (const mapId of [...MAPS_NIGHTMARE, 'graveyard']) {
   test(`Albtraum ${mapId}: bestes Spiel mit Gold-Bedingung gewinnt ohne Lebensverlust (dt 1/30)`,
     { todo: GOLD_OPEN.includes(mapId) && 'Gold-Maßstab noch nicht erreicht' }, (t) => {

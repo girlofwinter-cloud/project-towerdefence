@@ -404,3 +404,9 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 - Tests: npm test 934 grün, test:balance 27 grün + 5 todo, e2e 160 grün
 - Entscheidungen/Abweichungen: Mensch: kein Segen im Albtraum (soll nur schwerer sein); Gold überall ohne Fähigkeiten bleibt; goldSearch (sim.js) sucht die beste Strategie, Test nutzt GOLD_STRATEGY; normalHp-Hebel eingebaut, Wert 1
 - Offen: Gold ohne Fähigkeiten nur auf Zangenangriff nachweisbar (andere Welle 15-20), Schaffbarkeit klären (Spieltest ohne Unverwundbar)
+
+## 2026-11-30 · (ohne Backlog-ID) · Albtraum: mehr Goblins und Flitzer (weakCount 1.5)
+- Ergebnis: fertig, Branch agent/albtraum-kartensegen (PR #190, wartet auf Spieltest)
+- Tests: npm test 935 grün, test:balance 31 grün + 1 todo (Zwei Fronten Welle 19), e2e 160 grün
+- Entscheidungen/Abweichungen: Vorschlag des Menschen; goldSearch: 1.5 Gold auf 5 Karten, 2 überall Lebensverlust; Wellen-Fingerabdruck prüft Albtraum jetzt ohne weakCount (sonst unverändert streng)
+- Offen: Zwei Fronten (Spieltest des Menschen)

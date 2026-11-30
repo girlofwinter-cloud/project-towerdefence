@@ -875,6 +875,10 @@ export const NIGHTMARE = {
   typeHp: { grunt: 1.2, runner: 1.2 },
   // Spieltest 30.11. (Wunsch: normale Gegner stärker): normale Gegner (nicht Bosse, nicht HEAVY_TYPES) mal normalHp
   normalHp: 1,
+  // Spieltest 30.11. (Vorschlag des Menschen): Anzahl Goblins und Flitzer je Welle mal weakCount (gerundet), mehr Gold
+  // für Trolle und Bosse. 1.5: bestes Gold-Skript (goldSearch) gewinnt ohne Fähigkeiten auf 5 von 6 Karten
+  // (Zwei Fronten Welle 19); 2: alle Karten verlieren Leben; 1: nur Zangenangriff.
+  weakCount: 1.5,
   // Spieltest 28.11. (Welle 15 zu schwer): Elite höchstens mal specialHpCap; Bosse behalten den vollen Faktor
   specialHpCap: 1.2,
   // Elite im Albtraum (ersetzt ELITE.shield/regen): Heilung immer, auch unter Beschuss (Entscheidung des Menschen 28.11.)
@@ -949,8 +953,10 @@ export function waveFor(wave, mapId, mods = {}) {
 
   const lateTanks = Math.max(wave - LATE_WAVE, 0);
   const lateRunners = 2 * lateTanks;
-  add('grunt', 6 + wave * 3, Math.max(0.3, 0.9 - wave * 0.04));
-  if (wave >= 3) add('runner', 3 + wave * 2 + lateRunners, 0.35);
+  // weakCount (Albtraum, Spieltest 30.11.): mehr Goblins und Flitzer, mehr Gold für die starken Gegner
+  const weak = (n) => (endless ? n : Math.round(n * (mods?.weakCount ?? 1))); // nur Wellen 1 bis MAX_WAVES (Albtraum)
+  add('grunt', weak(6 + wave * 3), Math.max(0.3, 0.9 - wave * 0.04));
+  if (wave >= 3) add('runner', weak(3 + wave * 2 + lateRunners), 0.35);
   const extra = (type) => {
     const n = newEnemyCount(type, wave, mapId);
     if (n) add(type, n, NEW_ENEMY_WAVES[type].gap);

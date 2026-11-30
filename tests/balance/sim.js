@@ -272,14 +272,14 @@ export function goldSearch(mapId, dt, mode = 'nightmare') {
   }
   return { strategy: best.strategy, wave: best.run.state.wave, status: best.run.state.status, lost: best.run.lost };
 }
-// Beste Strategie je Karte aus goldSearch (30.11., Albtraum ohne Segen, normalHp 1; Ergebnis Welle/verloren dahinter)
+// Beste Strategie je Karte aus goldSearch (30.11., Albtraum ohne Segen, weakCount 1.5; Ergebnis dahinter)
 export const GOLD_STRATEGY = {
-  meadow: { order: 'kanone', base: 12, early: 3 }, // Welle 20 verloren
-  ice: { order: 'std', base: 20, early: 0 }, // Welle 18 verloren
-  fork: { order: 'kanone', base: 20, early: 0 }, // gewonnen ohne Verlust
-  twin: { order: 'kanone', base: 12, early: 0 }, // Welle 15 verloren
-  volcano: { order: 'std', base: 20, early: 1 }, // Welle 20 verloren
-  graveyard: { order: 'kanone', base: 12, early: 0 }, // Welle 20 verloren
+  meadow: { order: 'blitz', base: 20, early: 0 }, // gewonnen ohne Verlust
+  ice: { order: 'blitz', base: 12, early: 0 }, // gewonnen ohne Verlust
+  fork: { order: 'std', base: 7, early: 0 }, // gewonnen ohne Verlust
+  twin: { order: 'std', base: 12, early: 0 }, // Welle 19 verloren
+  volcano: { order: 'std', base: 12, early: 1 }, // gewonnen ohne Verlust
+  graveyard: { order: 'blitz', base: 7, early: 0 }, // gewonnen ohne Verlust
 };
 
 // Eine Welle des perfekten Spiels: Meteor auf den vordersten Gegner in den letzten 12 Kacheln, Kälteschock in den letzten 6
