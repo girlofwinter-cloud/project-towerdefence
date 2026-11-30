@@ -420,3 +420,9 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 - Ergebnis: fertig, Branch agent/albtraum-kartensegen (PR #190, wartet auf Spieltest)
 - Tests: npm test 936 grün, test:balance 31 grün + 1 todo (Zwei Fronten Welle 20), e2e 160 grün
 - Entscheidungen/Abweichungen: heavyHpCap 1.15 (Trollhorde Welle 20); Troll 0.78/500, Oger 0.57 (minimal, alle Normal-Wächter halten); Tests zu Albtraum-Leben erwarten für Trolle den Deckel
+
+## 2026-11-30 · B-264 Endlos-Hintergrund (Block: designer, developer)
+- designer: 3 Varianten in Claude Design (KdsE2eFUsZ6ypxBohGYa2m), Mensch wählt V1 Abenddämmerung zum Horizont.
+- Tokens endless-* (9) in docs/design/system und Claude Design; Bauvorlage Start-EndlosHintergrund.md.
+- developer: #start-screen::after nur CSS, e2e-Test; Orchestrator: Meilenstein 25 aus der Tastenzeile gerückt (54vw).
+- Tests: unit 936, e2e 161 grün.
