@@ -441,3 +441,8 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 ### 2026-11-30 · Endlos-Tests abgeschaltet (agent/endlos-tests-aus)
 - Endlos-Unit-Tests nach `tests/endless/`, Endlos-e2e nach `tests/e2e/endlos/` verschoben (nur Importpfade angepasst, nichts gelöscht); laufen nicht mehr in npm test, test:e2e und CI.
 - `npm run test:endless` führt alle Endlos-Tests weiter separat aus (lokal 91/91 Unit+e2e grün); CLAUDE.md-Befehlszeile angepasst.
+
+## 2026-11-30 · orchestrator · sprites.mjs repariert
+- Sprite-Export für Claude Design lief nicht mehr: wartete auf sichtbares #game (verborgen hinter Kartenauswahl) und importierte das gelöschte render-enemies-flat.js.
+- Fix: Warten auf attached, Gegner über drawEnemy, Maßstab für die größeren Stil-1-Figuren angepasst; 25 PNGs geprüft.
+- Nur .claude/skills/design/sprites.mjs (Freigabe durch den Menschen).
