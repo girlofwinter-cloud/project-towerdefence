@@ -2328,7 +2328,7 @@ test('B-112 Meteor: Effekt lebt Anflug + Einschlag + Krater, altert nur mit Spie
 });
 
 test('B-112 Meteor: Beschreibung nennt den aktuellen Schaden der Welle', () => {
-  assert.match(ABILITIES.meteor.text, /250/);
+  assert.match(ABILITIES.meteor.text, /265/); // 30.11.: 250 -> 265 (Troll 525 Leben)
   assert.match(meteorText(10), new RegExp(String(Math.round(meteorDamage(10)))));
   assert.match(meteorText(0), new RegExp(`Mitte.*wächst mit der Welle.*2,5 Kacheln.*${ABILITIES.meteor.cooldown} s`));
   for (const w of [0, 1, 20]) assert.ok(!/undefined|NaN/.test(meteorText(w)));
@@ -3750,7 +3750,7 @@ describe('B-178: Effekt-Ereignisse der neuen Gegner', () => {
 });
 
 // ---------- B-182: Albtraum-Modus ----------
-import { NIGHTMARE, HP_GROWTH, nightmareHpFactor, PLAIN_BOSS_WAVES } from '../src/config.js';
+import { NIGHTMARE, HP_GROWTH, nightmareHpFactor, PLAIN_BOSS_WAVES, HEAVY_TYPES } from '../src/config.js';
 import { modeModifiers, abilityMaxUses, maxLives } from '../src/game.js';
 
 describe('B-182: Albtraum-Modus', () => {
@@ -3917,6 +3917,19 @@ describe('B-183: checkGoldCondition', () => {
     return { s, towers };
   };
 
+  // 30.11.: alle Karten haben „ohne Fähigkeiten“. Die Arten noTower/noSell bleiben in checkGoldCondition und werden hier
+  // mit vorübergehend gesetzten Bedingungen geprüft (danach wiederhergestellt).
+  const withCondition = (mapId, cond, fn) => {
+    const old = GOLD_CONDITIONS[mapId];
+    GOLD_CONDITIONS[mapId] = cond;
+    try { fn(); } finally { GOLD_CONDITIONS[mapId] = old; }
+  };
+  const NO_FROST = { kind: 'noTower', tower: 'frost', label: 'ohne Frostturm' };
+
+  test('30.11.: Gold überall ohne Fähigkeiten', () => {
+    for (const id of Object.keys(MAPS)) assert.deepEqual(GOLD_CONDITIONS[id], { kind: 'noAbilities', label: 'ohne Fähigkeiten' }, id);
+  });
+
   test('jede Karte hat eine Bedingung mit deutschem Label', () => {
     for (const id of Object.keys(MAPS)) {
       assert.ok(GOLD_CONDITIONS[id], id);
@@ -3931,7 +3944,7 @@ describe('B-183: checkGoldCondition', () => {
     assert.equal(checkGoldCondition(s, 'meadow').ok, false);
   });
 
-  test('Eis: ohne Frostturm erfüllt; Frostturm gebaut und verkauft bleibt verletzt', () => {
+  test('Eis: ohne Frostturm erfüllt; Frostturm gebaut und verkauft bleibt verletzt', () => withCondition('ice', NO_FROST, () => {
     const { s } = goldGame('ice', ['arrow', 'cannon', 'sniper', 'lightning']);
     assert.deepEqual(checkGoldCondition(s, 'ice'), { ok: true, label: 'ohne Frostturm' });
     const tile = [...Array(COLS * ROWS).keys()].map((i) => [i % COLS, Math.floor(i / COLS)]).find(([c, r]) => canBuild(s, c, r).ok);
@@ -3939,10 +3952,10 @@ describe('B-183: checkGoldCondition', () => {
     assert.equal(checkGoldCondition(s, 'ice').ok, false);
     assert.ok(sellTower(s, tower.id).ok);
     assert.equal(checkGoldCondition(s, 'ice').ok, false, 'verkaufter Frostturm zählt trotzdem');
-  });
+  }));
 
   test('Gabelung ohne Kanone, Vulkan ohne Blitzturm: erfüllt; gebaut und verkauft bleibt verletzt', () => {
-    for (const [mapId, banned, label] of [['fork', 'cannon', 'ohne Kanone'], ['volcano', 'lightning', 'ohne Blitzturm']]) {
+    for (const [mapId, banned, label] of [['fork', 'cannon', 'ohne Kanone'], ['volcano', 'lightning', 'ohne Blitzturm']]) withCondition(mapId, { kind: 'noTower', tower: banned, label }, () => {
       const others = ['arrow', 'cannon', 'frost', 'sniper', 'lightning'].filter((t) => t !== banned);
       const { s } = goldGame(mapId, others);
       assert.deepEqual(checkGoldCondition(s, mapId), { ok: true, label });
@@ -3951,15 +3964,15 @@ describe('B-183: checkGoldCondition', () => {
       assert.equal(checkGoldCondition(s, mapId).ok, false, mapId);
       sellTower(s, tower.id);
       assert.equal(checkGoldCondition(s, mapId).ok, false, `${mapId}: verkaufter ${banned} zählt weiter`);
-    }
+    });
   });
 
-  test('Zwillingspfad: ohne Verkaufen erfüllt, einmal verkauft verletzt', () => {
+  test('Zwillingspfad: ohne Verkaufen erfüllt, einmal verkauft verletzt', () => withCondition('twin', { kind: 'noSell', label: 'ohne Verkaufen' }, () => {
     const { s, towers } = goldGame('twin', ['arrow', 'cannon']);
     assert.deepEqual(checkGoldCondition(s, 'twin'), { ok: true, label: 'ohne Verkaufen' });
     assert.ok(sellTower(s, towers[0].id).ok);
     assert.equal(checkGoldCondition(s, 'twin').ok, false);
-  });
+  }));
 
   test('frisches Spiel ohne Zähler: Bedingungen erfüllt; unbekannte Karte: ok false, leeres Label', () => {
     const s = createGame({ mapId: 'twin' });
@@ -4029,7 +4042,9 @@ describe('B-189: gestufte Albtraum-Leben im echten Spawn-Ablauf', () => {
         assert.equal(e.maxHp, Math.round(ENEMY_TYPES[e.type].hp * hpScale(wave)), `normal ${e.type}`);
       }
       for (const e of a.enemies) {
-        const fe = (e.elite ? Math.min(f, NIGHTMARE.specialHpCap) : f) * (NIGHTMARE.typeHp[e.type] ?? 1); // Elite gedeckelt, Bosse nicht; mal Typ-Faktor
+        // Elite gedeckelt, Bosse nicht; 30.11.: Trolle (HEAVY_TYPES) höchstens heavyHpCap; mal Typ-Faktor
+        const capped = HEAVY_TYPES.includes(e.type) ? Math.min(f, NIGHTMARE.heavyHpCap) : f;
+        const fe = (e.elite ? Math.min(capped, NIGHTMARE.specialHpCap) : capped) * (NIGHTMARE.typeHp[e.type] ?? 1);
         assert.equal(e.maxHp, Math.round(ENEMY_TYPES[e.type].hp * hpScale(wave, NIGHTMARE.hpGrowthLate) * fe), `Albtraum ${e.type}`);
       }
       if (wave === 5) {
@@ -4073,8 +4088,10 @@ test('Albtraum: Elite höchstens specialHpCap mehr Leben, Bosse und normale Gegn
   const g = (type, elite) => spawnEnemy(nm, type, 15, null, elite).maxHp;
   const base = (type) => ENEMY_TYPES[type].hp * hpScale(15, NIGHTMARE.hpGrowthLate);
   assert.equal(g('boss'), Math.round(base('boss') * 1.3));
-  assert.equal(g('tank', 'regen'), Math.round(base('tank') * NIGHTMARE.specialHpCap));
-  assert.equal(g('tank'), Math.round(base('tank') * 1.3));
+  // 30.11.: Trolle höchstens heavyHpCap (Entscheidung des Menschen), Elite-Troll das Kleinere beider Deckel
+  assert.equal(g('tank', 'regen'), Math.round(base('tank') * Math.min(NIGHTMARE.specialHpCap, NIGHTMARE.heavyHpCap)));
+  assert.equal(g('tank'), Math.round(base('tank') * NIGHTMARE.heavyHpCap));
+  assert.equal(g('shielded'), Math.round(base('shielded') * 1.3), 'normale Gegner voller Faktor');
   assert.equal(nightmareHpFactor(15, createGame().modifiers, true), 1, 'Normalmodus');
 });
 

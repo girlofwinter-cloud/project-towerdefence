@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createGame, buildTower, sellTower, useAbility, checkGoldCondition, maxLives } from '../src/game.js';
-import { NIGHTMARE, PROGRESS_KEY, MAX_WAVES, SOUND } from '../src/config.js';
+import { NIGHTMARE, GOLD_CONDITIONS, PROGRESS_KEY, MAX_WAVES, SOUND } from '../src/config.js';
 import {
   loadProgress, sanitizeProgress, recordResult, isNightmareUnlocked, nightmareProgress, mapProgress, badgeCount, BADGE_MAX, MAP_ORDER,
 } from '../src/progress.js';
@@ -69,6 +69,11 @@ test('Randfall: Albtraum-Ergebnis lässt Normal-Stand unberührt, Abzeichen wird
 });
 
 test('Randfall: Gold-Bedingung bleibt verletzt, auch wenn der Turm wieder verkauft wird', () => {
+  // 30.11.: alle Karten „ohne Fähigkeiten“; die Art noTower wird mit vorübergehend gesetzten Bedingungen geprüft
+  const old = { ice: GOLD_CONDITIONS.ice, fork: GOLD_CONDITIONS.fork };
+  GOLD_CONDITIONS.ice = { kind: 'noTower', tower: 'frost', label: 'ohne Frostturm' };
+  GOLD_CONDITIONS.fork = { kind: 'noTower', tower: 'cannon', label: 'ohne Kanone' };
+  try {
   const s = createGame({ mapId: 'ice', mode: 'nightmare' });
   s.gold = 100000;
   const [c, r] = freeTileNearPath(s);
@@ -87,6 +92,7 @@ test('Randfall: Gold-Bedingung bleibt verletzt, auch wenn der Turm wieder verkau
     if (type === 'cannon') sellTower(f, b.tower.id);
   }
   assert.equal(checkGoldCondition(f, 'fork').ok, false);
+  } finally { Object.assign(GOLD_CONDITIONS, old); }
 });
 
 test('Randfall: abgelehnte Fähigkeit (Leben voll) verletzt "ohne Fähigkeiten" nicht', () => {
@@ -133,4 +139,47 @@ test('Randfall: Albtraum-Musik, Eiswelt nutzt Kartentitel, Ladefehler fällt zur
     assert.equal(pickMusicUrl(id, [], SOUND.music, 'normal'), musicUrl(SOUND.music, id), `${id}: normal unverändert`);
   }
   assert.equal(pickMusicUrl('mars', [], SOUND.music, 'nightmare'), musicUrl(SOUND.music, 'mars'));
+});
+
+// Spieltest 30.11.: NIGHTMARE.normalHp gilt für normale Gegner, nicht für Bosse und HEAVY_TYPES (Trolle)
+test('nightmareHpFactor: normalHp nur für normale Gegner', async () => {
+  const { nightmareHpFactor, HEAVY_TYPES } = await import('../src/config.js');
+  const mods = { normalHp: 1.5, typeHp: { grunt: 1.2 } };
+  assert.ok(Math.abs(nightmareHpFactor(1, mods, false, 'grunt') - 1.2 * 1.5) < 1e-12);
+  assert.ok(Math.abs(nightmareHpFactor(1, mods, false, 'mage') - 1.5) < 1e-12);
+  for (const type of [...HEAVY_TYPES, 'boss', 'necro']) assert.equal(nightmareHpFactor(1, mods, false, type), 1, type);
+  assert.equal(nightmareHpFactor(1, {}, false, 'grunt'), 1, 'Normalmodus unverändert');
+  assert.equal(nightmareHpFactor(1, mods, false, null), 1, 'ohne Typ kein Faktor');
+});
+
+// Spieltest 30.11.: NIGHTMARE.weakCount vervielfacht Goblins und Flitzer je Welle (gerundet), nur im Albtraum
+test('weakCount: mehr Goblins und Flitzer im Albtraum, andere Gegner unverändert', async () => {
+  const { waveFor } = await import('../src/config.js');
+  const count = (list, type) => list.filter((e) => e.type === type).length;
+  for (const wave of [1, 3, 10, 20]) {
+    const plain = waveFor(wave, 'meadow');
+    const more = waveFor(wave, 'meadow', { weakCount: 1.5 });
+    for (const type of ['grunt', 'runner']) assert.equal(count(more, type), Math.round(count(plain, type) * 1.5), `${type} Welle ${wave}`);
+    for (const type of ['tank', 'boss', 'healer', 'shielded', 'mage']) assert.equal(count(more, type), count(plain, type), `${type} Welle ${wave}`);
+  }
+  // Albtraum-Spiel: die Welle hat mehr Gegner als im Normalmodus
+  const nm = createGame({ mapId: 'meadow', mode: 'nightmare' });
+  assert.equal(nm.modifiers.weakCount, NIGHTMARE.weakCount);
+  assert.equal(createGame({ mapId: 'meadow' }).modifiers.weakCount, undefined);
+});
+
+// Spieltest 30.11.: NIGHTMARE.heavyHpCap deckelt den Stufen-Faktor der Trolle; Bosse und normale Gegner behalten ihn
+test('heavyHpCap: Troll-Leben im Albtraum gedeckelt, Bosse und Goblins nicht', async () => {
+  const { nightmareHpFactor, HEAVY_TYPES } = await import('../src/config.js');
+  const mods = { hpSteps: [{ from: 8, factor: 1.2 }, { from: 12, factor: 1.3 }], heavyHpCap: 1.15 };
+  for (const type of HEAVY_TYPES) {
+    assert.equal(nightmareHpFactor(5, mods, false, type), 1, `${type} vor den Stufen`);
+    assert.equal(nightmareHpFactor(9, mods, false, type), 1.15, `${type} Welle 9`);
+    assert.equal(nightmareHpFactor(20, mods, false, type), 1.15, `${type} Welle 20`);
+  }
+  assert.equal(nightmareHpFactor(20, mods, false, 'boss'), 1.3);
+  assert.equal(nightmareHpFactor(20, mods, false, 'grunt'), 1.3);
+  assert.equal(nightmareHpFactor(20, { hpSteps: mods.hpSteps }, false, 'tank'), 1.3, 'ohne Deckel voller Faktor');
+  // Albtraum-Spiel: Troll in Welle 20 mit gedeckeltem Faktor
+  assert.equal(createGame({ mapId: 'meadow', mode: 'nightmare' }).modifiers.heavyHpCap, NIGHTMARE.heavyHpCap);
 });

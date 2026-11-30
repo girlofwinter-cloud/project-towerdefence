@@ -13,13 +13,15 @@ const NM = modeModifiers('nightmare');
 // Fingerabdrücke von main (0dcefc0, ohne Endlos-Code berechnet): waveFor(1..20) je Karte, normal und Albtraum.
 // 28.11.: neu berechnet, weil Welle 15 auch im Normalmodus nur eine Nekromantin hat (Entscheidung des Menschen);
 // geprüft: identisch mit main plus genau dieser Änderung.
+// 30.11.: neu berechnet für FINAL_NECRO_DELAY (Nekromantin in Welle 20 hinter den Oger-Königen, Wunsch des Menschen);
+// geprüft: mit FINAL_NECRO_DELAY 0 exakt die alten Werte.
 const WAVES_BEFORE = {
-  meadow: '5a876818b1da7999',
-  ice: '735a425976b6e987',
-  fork: 'ddcb9ed1720bd85b',
-  twin: 'fa7bae290b596ecd',
-  volcano: '038a5bc600269593',
-  graveyard: 'a845118ba38d8179', // B-214/B-217: Klagegeister auf graveyard (gewollt, vom Menschen freigegeben)
+  meadow: '5feefd9b996efe45',
+  ice: 'dfbb8dc68ff745b8',
+  fork: 'f299033c42f979ed',
+  twin: 'fb05978a0d41d49f',
+  volcano: '6748b96d2e291221',
+  graveyard: 'dd642765001b5be6', // B-214/B-217: Klagegeister auf graveyard (gewollt, vom Menschen freigegeben)
 };
 // hpScale auf 12 gültige Stellen gerundet: Math.pow weicht zwischen Node-Versionen in der letzten Stelle ab (CI Node 22)
 const HP_BEFORE = '275b052babe7f8a0';
@@ -30,7 +32,9 @@ test('B-230: Wellen 1 bis 20 unverändert (alle Karten, normal und Albtraum)', (
   for (const [id, want] of Object.entries(WAVES_BEFORE)) {
     assert.ok(MAPS[id], `Karte ${id}`);
     const w = [];
-    for (let i = 1; i <= MAX_WAVES; i++) w.push([waveFor(i, id), waveFor(i, id, NM)]);
+    // 30.11.: Albtraum-Wellen ohne weakCount (mehr Goblins/Flitzer, gewollt, Entscheidung des Menschen) müssen exakt
+    // gleich bleiben; die Wirkung von weakCount prüft tests/albtraum-randfaelle.test.js
+    for (let i = 1; i <= MAX_WAVES; i++) w.push([waveFor(i, id), waveFor(i, id, { ...NM, weakCount: 1 })]);
     assert.equal(hash(w), want, `Karte ${id}`);
   }
 });

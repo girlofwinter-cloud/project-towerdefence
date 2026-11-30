@@ -490,7 +490,7 @@ for (const [type, build] of Object.entries(SPECIAL_TEXTS)) {
 export const ABILITIES = {
   // Meteor (B-112): damage = Schaden in der Mitte in Welle 1, wächst mit hpScale(Welle) wie die Gegner-HP;
   // edge = Anteil des Schadens am Rand des Radius (linear abfallend). Rüstung zählt nicht (Flächenschaden).
-  meteor: { name: 'Meteor', short: 'Meteor', key: 'q', cooldown: 60, radius: 2.5, damage: 250, edge: 0.6 },
+  meteor: { name: 'Meteor', short: 'Meteor', key: 'q', cooldown: 60, radius: 2.5, damage: 265, edge: 0.6 }, // 30.11.: 250 -> 265 (Troll 500 Leben: weiter mind. 50 %)
   freeze: { name: 'Kälteschock', short: 'Kälte', key: 'w', cooldown: 60, slow: 0.7, duration: 4 },
   repair: { name: 'Notfall-Reparatur', short: 'Reparatur', key: 'e', cooldown: 120, maxUses: 2, heal: 1 },
 };
@@ -532,8 +532,11 @@ export const LAVA = { dps: 7.5, overheat: 1.5 };
 export const ENEMY_TYPES = {
   grunt: { name: 'Goblin', hp: 40, speed: 1.4, reward: 4, leak: 1, radius: 11, color: '#6fbf4a' },
   runner: { name: 'Flitzer', hp: 25, speed: 2.6, reward: 3, leak: 1, radius: 9, color: '#f2c14e' },
-  tank: { name: 'Panzer-Troll', hp: 450, speed: 0.8, reward: 12, leak: 2, radius: 14, color: '#b5523b' },
-  boss: { name: 'Oger-König', hp: 1100, speed: 0.6, reward: 65, leak: 6, radius: 18, color: '#7a2e8e', boss: true },
+  // 30.11. (Entscheidung des Menschen: Trolle und Oger-König nur minimal langsamer): Troll 0.8 -> 0.78, dafür 450 -> 500
+  // Leben (sonst Wächter „Stufe 3 nicht übermächtig“ verletzt); Oger-König 0.6 -> 0.57 (holt die Trolle sonst ein).
+  // Gemessen mit allen Normal-Wächtern: 0.78/480 und 0.75/525 (Oger 0.55) zu leicht beim Aufrüsten, 0.7 hielt mit keinem Leben-Wert.
+  tank: { name: 'Panzer-Troll', hp: 500, speed: 0.78, reward: 12, leak: 2, radius: 14, color: '#b5523b' },
+  boss: { name: 'Oger-König', hp: 1100, speed: 0.57, reward: 65, leak: 6, radius: 18, color: '#7a2e8e', boss: true },
   healer: { name: 'Schamane', hp: 40, speed: 1.1, reward: 9, leak: 1, radius: 11, color: '#3fbf8f', healRadius: 1.5, healPerSec: 0.02, healInterval: 1 },
   shielded: { name: 'Schildträger', hp: 90, speed: 1.0, reward: 12, leak: 2, radius: 13, color: '#6f86a8', armor: 0.5 },
   mage: { name: 'Magier', hp: 55, speed: 1.1, reward: 6, leak: 1, radius: 11, color: '#d9c3a0', wardRadius: 1.5, wardInterval: 5, wardShare: 0.05 },
@@ -794,6 +797,9 @@ export const NECRO_WAVE = 15;
 export const NECRO_WAVE_COUNT = 1;
 // Letzte Welle: Oger-König UND Nekromantin (Wunsch des Menschen); Anzahl Nekromantinnen dort (vorläufig)
 export const FINAL_WAVE_NECROS = 1;
+// 30.11. (Wunsch des Menschen): in der letzten Welle kommen die Nekromantinnen so viele Sekunden nach den Oger-Königen
+// (die Nekromantin ist schneller und lief sonst mit ihnen zusammen)
+export const FINAL_NECRO_DELAY = 6;
 
 // B-171: Die neuen Gegner in den Wellen. from = erste Welle, count = Anzahl in Welle from, perWave = Zuwachs je Welle
 // danach (abgerundet), max = Obergrenze, gap = Sekunden zwischen zwei Gegnern der Gruppe.
@@ -873,8 +879,17 @@ export const NIGHTMARE = {
   // 30.11. (Entscheidung des Menschen: Albtraum darf nirgends leichter sein als Normal): Abschläge für Trolle (0.85) und
   // Bosse (0.75) gestrichen, Normal bleibt unverändert (gesenkte Grundwerte machten Normal zu leicht, test:balance).
   typeHp: { grunt: 1.2, runner: 1.2 },
+  // Spieltest 30.11. (Wunsch: normale Gegner stärker): normale Gegner (nicht Bosse, nicht HEAVY_TYPES) mal normalHp
+  normalHp: 1,
+  // Spieltest 30.11. (Vorschlag des Menschen): Anzahl Goblins und Flitzer je Welle mal weakCount (gerundet), mehr Gold
+  // für Trolle und Bosse. 1.5: bestes Gold-Skript (goldSearch) gewinnt ohne Fähigkeiten auf 5 von 6 Karten
+  // (Zwei Fronten Welle 19); 2: alle Karten verlieren Leben; 1: nur Zangenangriff.
+  weakCount: 1.5,
   // Spieltest 28.11. (Welle 15 zu schwer): Elite höchstens mal specialHpCap; Bosse behalten den vollen Faktor
   specialHpCap: 1.2,
+  // Spieltest 30.11. (Entscheidung des Menschen: Trollhorde in Welle 20 kaum schaffbar): Trolle (HEAVY_TYPES) höchstens
+  // mal heavyHpCap aus hpSteps (statt 1.3 ab Welle 12)
+  heavyHpCap: 1.15,
   // Elite im Albtraum (ersetzt ELITE.shield/regen): Heilung immer, auch unter Beschuss (Entscheidung des Menschen 28.11.)
   // Spieltest 28.11. (Welle 15 kaum schaffbar, Eliten zu stark): Schild 0.3 -> 0.18, Heilung 0.025 -> 0.012 (knapp über Normalmodus), eliteBonus 2 -> 1,
   // specialHpCap 1.3 -> 1.2, Leben ab Welle 12 mal 1.3 statt 1.4
@@ -890,6 +905,9 @@ export const NIGHTMARE = {
   },
 };
 
+// Spieltest 30.11.: Typen, die für NIGHTMARE.normalHp nicht als „normale Gegner“ zählen (neben den Bossen)
+export const HEAVY_TYPES = ['tank'];
+
 // B-189: Leben-Faktor der Gegner in Welle `wave`: factor der letzten Stufe aus mods.hpSteps mit from <= wave, sonst 1
 // (Normalmodus ohne hpSteps immer 1). special = Elite: höchstens mods.specialHpCap.
 // type: Gegnertyp, zusätzlich mal mods.typeHp[type] (Spieltest 29.11.: kleine Gegner verpuffen, Bosse als plötzliche Wand).
@@ -897,7 +915,11 @@ export function nightmareHpFactor(wave, mods = {}, special = false, type = null)
   let f = 1;
   for (const step of mods?.hpSteps || []) if (wave >= step.from) f = step.factor;
   if (special && mods?.specialHpCap) f = Math.min(f, mods.specialHpCap);
-  return f * (mods?.typeHp?.[type] ?? 1); // Typ-Faktor nach der Elite-Grenze (Elite-Grunzer nicht schwächer als normale)
+  // heavyHpCap (Spieltest 30.11.: Trollhorde in Welle 20 kaum schaffbar): Stufen-Faktor der HEAVY_TYPES höchstens so hoch
+  if (HEAVY_TYPES.includes(type) && mods?.heavyHpCap) f = Math.min(f, mods.heavyHpCap);
+  // normalHp (Spieltest 30.11.): alle Gegner außer Bossen und HEAVY_TYPES zusätzlich mal normalHp
+  const normal = type && !isBoss(type) && !HEAVY_TYPES.includes(type) ? mods?.normalHp ?? 1 : 1;
+  return f * (mods?.typeHp?.[type] ?? 1) * normal; // Typ-Faktor nach der Elite-Grenze (Elite-Grunzer nicht schwächer als normale)
 }
 
 // B-179: Anzahl der Elite-Gegner in Welle `wave` (0 vor ELITE.from). mods (B-182): { eliteBonus, eliteEarlier }.
@@ -942,8 +964,10 @@ export function waveFor(wave, mapId, mods = {}) {
 
   const lateTanks = Math.max(wave - LATE_WAVE, 0);
   const lateRunners = 2 * lateTanks;
-  add('grunt', 6 + wave * 3, Math.max(0.3, 0.9 - wave * 0.04));
-  if (wave >= 3) add('runner', 3 + wave * 2 + lateRunners, 0.35);
+  // weakCount (Albtraum, Spieltest 30.11.): mehr Goblins und Flitzer, mehr Gold für die starken Gegner
+  const weak = (n) => (endless ? n : Math.round(n * (mods?.weakCount ?? 1))); // nur Wellen 1 bis MAX_WAVES (Albtraum)
+  add('grunt', weak(6 + wave * 3), Math.max(0.3, 0.9 - wave * 0.04));
+  if (wave >= 3) add('runner', weak(3 + wave * 2 + lateRunners), 0.35);
   const extra = (type) => {
     const n = newEnemyCount(type, wave, mapId);
     if (n) add(type, n, NEW_ENEMY_WAVES[type].gap);
@@ -981,6 +1005,7 @@ export function waveFor(wave, mapId, mods = {}) {
   const finalNecros = wave === MAX_WAVES ? FINAL_WAVE_NECROS : 0;
   const bosses = wave === NECRO_WAVE ? NECRO_WAVE_COUNT : Math.floor(wave / 10) + 1 - finalNecros;
   if (wave % 5 === 0) add(wave === NECRO_WAVE ? 'necro' : 'boss', bosses, 3);
+  if (finalNecros) t += FINAL_NECRO_DELAY;
   add('necro', finalNecros, 3);
   markElites(list, wave, mods);
   return list;
@@ -1739,12 +1764,13 @@ export const SOUND = {
 // kind: 'noAbilities' (keine Fähigkeit benutzt), 'noTower' (Turmtyp tower nie gebaut),
 // 'maxTowerTypes' (höchstens max verschiedene Turmtypen im ganzen Spiel), 'noSell' (nie verkauft).
 export const GOLD_CONDITIONS = {
+  // 30.11. (Entscheidung des Menschen): Gold überall ohne Fähigkeiten („das ist ja Albtraum“), kein Segen je Karte
   meadow:  { kind: 'noAbilities', label: 'ohne Fähigkeiten' },
-  ice:     { kind: 'noTower', tower: 'frost', label: 'ohne Frostturm' },
-  fork:    { kind: 'noTower', tower: 'cannon', label: 'ohne Kanone' },
-  twin:    { kind: 'noSell', label: 'ohne Verkaufen' },
-  volcano: { kind: 'noTower', tower: 'lightning', label: 'ohne Blitzturm' },
-  graveyard: { kind: 'noTower', tower: 'arrow', label: 'ohne Pfeilturm' }, // B-211: Vorschlag, Mensch entscheidet
+  ice:     { kind: 'noAbilities', label: 'ohne Fähigkeiten' },
+  fork:    { kind: 'noAbilities', label: 'ohne Fähigkeiten' },
+  twin:    { kind: 'noAbilities', label: 'ohne Fähigkeiten' },
+  volcano: { kind: 'noAbilities', label: 'ohne Fähigkeiten' },
+  graveyard: { kind: 'noAbilities', label: 'ohne Fähigkeiten' },
 };
 
 // B-183: Albtraum-Abzeichen je Karte, Index + 1 = Stufe (1 Bronze: Welle 20 geschafft, 2 Silber: ohne Lebensverlust,

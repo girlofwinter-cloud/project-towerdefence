@@ -15,7 +15,7 @@
 // Grenzen: Kanonen-Mix scheitert, perfektes Spiel übersteht mindestens die Wellen 1-7 (dort wie bisher).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { strategyRun, perfectRun, MIX_CANNON } from './sim.js';
+import { strategyRun, perfectRun, MIX_CANNON, goldRun, GOLD_STRATEGY } from './sim.js';
 import { checkGoldCondition } from '../../src/game.js';
 
 const MAPS_NIGHTMARE = ['meadow', 'ice', 'fork', 'twin', 'volcano'];
@@ -36,18 +36,18 @@ for (const mapId of MAPS_NIGHTMARE) {
   });
 }
 
-// Gold-Maßstab (Entscheidung des Menschen 30.11., Vorschlag A2): das perfekte Spiel MIT der Gold-Bedingung der Karte
-// (GOLD_CONDITIONS, perfectRun mit gold = true) gewinnt Welle 20 ohne Lebensverlust. Ziel für die Feinabstimmung je Karte.
-// Gemessen 30.11. (dt 1/30, Welle beim Verlieren): meadow 15, ice 12, fork 18, twin 12, volcano 10, graveyard 10.
-// Karten in GOLD_OPEN erreichen den Maßstab noch nicht: Test läuft als todo (wird gemeldet, CI bleibt grün).
+// Gold-Maßstab (Entscheidung des Menschen 30.11.): das beste Skript-Spiel MIT der Gold-Bedingung (überall „ohne
+// Fähigkeiten“) gewinnt Welle 20 ohne Lebensverlust. Strategie je Karte: GOLD_STRATEGY aus goldSearch (sim.js).
+// Stand 30.11. (Albtraum ohne Segen, weakCount 1.5, heavyHpCap 1.15): alle Karten außer Zwei Fronten (Welle 20) erreichen das Ziel;
+// Karten in GOLD_OPEN laufen als todo (gemeldet, CI bleibt grün), bis die Schaffbarkeit geklärt ist.
 // Erreicht eine Karte das Ziel, wird sie aus GOLD_OPEN gestrichen; danach darf sie nicht mehr zurück.
-const GOLD_OPEN = ['meadow', 'ice', 'fork', 'twin', 'volcano', 'graveyard'];
+const GOLD_OPEN = ['twin'];
 for (const mapId of [...MAPS_NIGHTMARE, 'graveyard']) {
-  test(`Albtraum ${mapId}: perfektes Spiel mit Gold-Bedingung gewinnt ohne Lebensverlust (dt 1/30)`,
+  test(`Albtraum ${mapId}: bestes Spiel mit Gold-Bedingung gewinnt ohne Lebensverlust (dt 1/30)`,
     { todo: GOLD_OPEN.includes(mapId) && 'Gold-Maßstab noch nicht erreicht' }, (t) => {
-      const { state, lost } = perfectRun(mapId, DT, undefined, 'nightmare', true);
+      const { state, lost } = goldRun(mapId, DT, GOLD_STRATEGY[mapId]);
       const cond = checkGoldCondition(state, mapId);
-      t.diagnostic(`${line('Gold-Spiel', state)}, ${lost} verloren, Bedingung ${cond.label}: ${cond.ok ? 'ja' : 'nein'}`);
+      t.diagnostic(`${line('Gold-Spiel', state)}, ${lost} verloren, Bedingung ${cond.label}: ${cond.ok ? 'ja' : 'nein'}, Strategie ${JSON.stringify(GOLD_STRATEGY[mapId])}`);
       assert.ok(cond.ok, `Gold-Bedingung verletzt: ${cond.label}`);
       assert.equal(state.status, 'won', line('Gold-Spiel', state));
       assert.equal(lost, 0, `${lost} Leben verloren`);

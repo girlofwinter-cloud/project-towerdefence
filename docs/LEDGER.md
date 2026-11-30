@@ -381,3 +381,42 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 - Tests: npm test 932 grün, test:balance 26 grün + 6 todo
 - Entscheidungen/Abweichungen: perfectRun(gold) hält die Gold-Bedingung ein; Ziel Welle 20 ohne Lebensverlust je Karte als todo (GOLD_OPEN), heute keine Karte am Ziel (Welle 10-18)
 - Offen: Feinabstimmung je Karte (Mensch), dann Karte aus GOLD_OPEN streichen
+
+## 2026-11-30 · (ohne Backlog-ID) · Albtraum-Segen je Karte, Gold überall ohne Fähigkeiten
+- Ergebnis: fertig, Branch agent/albtraum-kartensegen, wartet auf Spieltest des Menschen (nicht gemergt)
+- Tests: npm test 939 grün, test:balance 32 grün (Gold-Maßstab alle 6 Karten erreicht, Kanonen-Mix scheitert weiter), e2e 160 grün
+- Entscheidungen/Abweichungen: Messung zeigte Panzer-Trolle als Hauptursache ohne Fähigkeiten, Segen hilft gegen Trolle und Bosse (heavyDamage/heavySpeed); Gold-Tests der alten Turmverbote prüfen die Arten jetzt mit vorübergehend gesetzten Bedingungen
+- Offen: Spieltest, Werte je Karte feinstimmen
+
+## 2026-11-30 · (ohne Backlog-ID) · Albtraum-Segen sichtbar machen
+- Ergebnis: fertig, Branch agent/albtraum-kartensegen (gleicher PR #190, wartet auf Spieltest)
+- Tests: npm test 942 grün, e2e 160 grün; Screenshots Desktop 1280x800 und Handy 844x390 geprüft
+- Entscheidungen/Abweichungen: Kartenbuch Segen-Chip statt zweitem Fakt; Baumenü Schild „+50 %“; Startmeldung (Handy Kurzform), Segen im Tooltip des Gold-Chips
+
+## 2026-11-30 · (ohne Backlog-ID) · Eiswelt-Segen schwächer (Spieltest: zu einfach)
+- Ergebnis: fertig, Branch agent/albtraum-kartensegen (PR #190, wartet auf Spieltest)
+- Tests: npm test 942 grün, albtraum.test.js 11 grün (Gold-Spiel Eiswelt gewinnt weiter ohne Verlust)
+- Entscheidungen/Abweichungen: Frost 1.5 -> 1.25, schwere Gegner 1.5 -> 1.25; schwächster Wert, den das Gold-Skript noch schafft
+- Offen: Skript ist deutlich schwächer als der Mensch; weiter schwächen nur mit besserem Skript oder ohne Gold-Nachweis
+
+## 2026-11-30 · (ohne Backlog-ID) · Segen wieder raus, stärkeres Gold-Skript
+- Ergebnis: fertig, Branch agent/albtraum-kartensegen (PR #190, wartet auf Spieltest)
+- Tests: npm test 934 grün, test:balance 27 grün + 5 todo, e2e 160 grün
+- Entscheidungen/Abweichungen: Mensch: kein Segen im Albtraum (soll nur schwerer sein); Gold überall ohne Fähigkeiten bleibt; goldSearch (sim.js) sucht die beste Strategie, Test nutzt GOLD_STRATEGY; normalHp-Hebel eingebaut, Wert 1
+- Offen: Gold ohne Fähigkeiten nur auf Zangenangriff nachweisbar (andere Welle 15-20), Schaffbarkeit klären (Spieltest ohne Unverwundbar)
+
+## 2026-11-30 · (ohne Backlog-ID) · Albtraum: mehr Goblins und Flitzer (weakCount 1.5)
+- Ergebnis: fertig, Branch agent/albtraum-kartensegen (PR #190, wartet auf Spieltest)
+- Tests: npm test 935 grün, test:balance 31 grün + 1 todo (Zwei Fronten Welle 19), e2e 160 grün
+- Entscheidungen/Abweichungen: Vorschlag des Menschen; goldSearch: 1.5 Gold auf 5 Karten, 2 überall Lebensverlust; Wellen-Fingerabdruck prüft Albtraum jetzt ohne weakCount (sonst unverändert streng)
+- Offen: Zwei Fronten (Spieltest des Menschen)
+
+## 2026-11-30 · (ohne Backlog-ID) · Trolle und Oger-König langsamer, Nekromantin in Welle 20 später
+- Ergebnis: fertig, Branch agent/albtraum-kartensegen (PR #190, wartet auf Spieltest)
+- Tests: npm test 935 grün, test:balance 31 grün + 1 todo (Zwei Fronten), e2e 160 grün
+- Entscheidungen/Abweichungen: Troll 0.8/450 -> 0.75/525 (0.7 hielt die Normal-Wächter mit keinem Leben-Wert), Oger 0.6 -> 0.5 (sonst holt er die Trolle ein), Meteor 250 -> 265 (Troll weiter mind. 50 %); FINAL_NECRO_DELAY 6 s; Tests angepasst: Meteor-Text 265, Wellen-Fingerabdruck neu (mit Abstand 0 exakt alt)
+
+## 2026-11-30 · (ohne Backlog-ID) · Troll-Leben im Albtraum gedeckelt, Tempo nur minimal
+- Ergebnis: fertig, Branch agent/albtraum-kartensegen (PR #190, wartet auf Spieltest)
+- Tests: npm test 936 grün, test:balance 31 grün + 1 todo (Zwei Fronten Welle 20), e2e 160 grün
+- Entscheidungen/Abweichungen: heavyHpCap 1.15 (Trollhorde Welle 20); Troll 0.78/500, Oger 0.57 (minimal, alle Normal-Wächter halten); Tests zu Albtraum-Leben erwarten für Trolle den Deckel
