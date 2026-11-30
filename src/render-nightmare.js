@@ -6,7 +6,6 @@
 // in src/nm-maps/<id>.js.
 import { WIDTH, HEIGHT, TILE, NM_MOTION, NIGHT_STYLE, NM_WARM_LIGHT } from './config.js';
 import { nightmareOf } from './nm-maps/index.js';
-import { emberPoints, drawEmbers } from './render-light.js';
 
 const TAU = Math.PI * 2;
 const INK = '#2b1a10'; // Kontur (ink)
@@ -297,4 +296,38 @@ function drawFlame(ctx, p, x, y) {
 export function drawWarmLights(ctx, towers) {
   const W = NM_WARM_LIGHT;
   for (const t of towers) spot(ctx, W.color, t.x, t.y + W.dy * TILE, W.rx * TILE, W.ry * TILE);
+}
+
+// ---------- B-184: Glut am Weg (Albtraum) ----------
+// Glutpunkte am Weg: N.glowCount Punkte gleichmäßig über die Weglänge, abwechselnd links/rechts der Wegmitte.
+// path = { segments, length } aus buildPath; deterministisch (gleicher Weg = gleiche Punkte).
+export function emberPoints(path, N = NIGHT_STYLE, tile = TILE) {
+  const segs = path?.segments ?? [];
+  if (!segs.length || !(path.length > 0)) return [];
+  const pts = [];
+  for (let i = 0; i < N.glowCount; i++) {
+    const d = ((i + 0.5) / N.glowCount) * path.length;
+    const s = segs.find((g) => d <= g.start + g.len) ?? segs[segs.length - 1];
+    const t = s.len > 0 ? (d - s.start) / s.len : 0;
+    const nx = s.len > 0 ? -(s.b.y - s.a.y) / s.len : 0, ny = s.len > 0 ? (s.b.x - s.a.x) / s.len : 0;
+    const side = (i % 2 === 0 ? 1 : -1) * N.glowSide * tile;
+    pts.push({ x: s.a.x + (s.b.x - s.a.x) * t + nx * side, y: s.a.y + (s.b.y - s.a.y) * t + ny * side });
+  }
+  return pts;
+}
+
+// Glut pro Frame (ohne Gradient): Hof lava, Kern lava-hot, pulsierend; reduced = statisch (s = 0,5).
+export function drawEmbers(ctx, pts, t, N = NIGHT_STYLE, reduced = false) {
+  pts.forEach((p, i) => {
+    const ph = (((t / N.glowPeriod + i * N.glowPhaseStep) % 1) + 1) % 1;
+    const s = reduced ? 0.5 : 0.5 - 0.5 * Math.cos(2 * Math.PI * ph);
+    ctx.fillStyle = `rgba(${N.glowLava},${(0.2 + 0.3 * s).toFixed(3)})`;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, N.glowHalo * (0.8 + 0.5 * s), 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = `rgba(${N.glowHot},${(0.4 + 0.6 * s).toFixed(3)})`;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, N.glowCore, 0, Math.PI * 2);
+    ctx.fill();
+  });
 }

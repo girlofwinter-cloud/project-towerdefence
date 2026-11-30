@@ -97,7 +97,6 @@ export function towerFigure(type, level, trim) {
   towerCache.set(key, f);
   return f;
 }
-export const TOWER_KINDS = Object.keys(TOWER_SVG);
 
 function pad(b, p) {
   return [Math.floor(b[0] - p), Math.floor(b[1] - p), Math.ceil(b[2] + p), Math.ceil(b[3] + p)];
@@ -308,7 +307,6 @@ function nmSvg(type, def, nm) {
   const crown = type === 'boss' ? `<circle cx="48" cy="5" r="3" fill="${E}" stroke="${K}" stroke-width="1.5"/>` : '';
   return nmBehind(def.w, def.h, E, nm) + spikes + body + eyes + crown;
 }
-export const NM_STYLES = Object.keys(NM_ENEMY_STYLE);
 
 const enemyCache = new Map();
 // Eis-Teile (Rahmen 54 x 56 des Entwurfs) auf die Figur gestreckt; Box der Figur wächst mit

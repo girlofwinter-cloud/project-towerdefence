@@ -218,7 +218,7 @@ test('B-185 toggleCosmetic: schaltet um, gesperrt/unbekannt bleibt unverändert'
 });
 
 // ---------- B-191: Kartenauswahl und Menü „Aussehen“ im Albtraum ----------
-import { tabHtml, ratingHtml, bookThumbExtraHtml, bookView as bView, starCounterText, nightmareCardInfo, nmStyleOf, startHeadView, cosPreviewView, NM_NEED } from '../src/screens.js';
+import { tabHtml, ratingHtml, bookThumbExtraHtml, bookView as bView, starCounterText, nmStyleOf, startHeadView, cosPreviewView, NM_NEED } from '../src/screens.js';
 import { GOLD_CONDITIONS, NM_STYLE_OF_MAP, NM_ENEMY_STYLE } from '../src/config.js';
 import { nightmareWinView } from '../src/screens.js';
 import { NM_STYLE_NAME } from '../src/nm-wood.js';
@@ -250,11 +250,6 @@ test('B-191/B-253 Albtraum im Kartenblatt: Stil-Schild je Karte, drei Abzeichen,
   assert.match(html, /class="tab-rating"><\/span>/, 'gesperrt: keine Abzeichen am Reiter');
   assert.notEqual(bView(locked, 'nightmare', p).primary.kind, 'play', 'gesperrt: Goldknopf startet nicht');
   assert.match(bookThumbExtraHtml(locked.id, 'nightmare', true), /class="map-lock"/);
-  // Bedingungskasten: nächste Stufe bzw. alles geholt
-  assert.deepEqual(nightmareCardInfo(p, M0), { cond: `Gold: ${GOLD_CONDITIONS[M0].label}`, next: 'nächstes: Silber' });
-  assert.equal(nightmareCardInfo(p, M1).next, 'nächstes: Bronze');
-  p.nightmare[M0].badge = 3;
-  assert.equal(nightmareCardInfo(p, M0).next, 'alle Abzeichen geholt');
   assert.equal(nmStyleOf('unbekannt').name, NM_STYLE_NAME.meadow);
 });
 

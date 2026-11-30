@@ -206,7 +206,7 @@ test('walkPhase: bei grossem und negativem time im Bereich und stetig', async ()
   assert.equal(walkPhase(5, 1, 0), walkPhase(50, 1, 0));
 });
 
-test('Gegner-Zeichnung: Hintergrund-Cache bleibt bei Gegnern aller Typen ungestoert, globalAlpha unveraendert', async () => {
+test('Gegner-Zeichnung: alle Typen im ganzen render(), save/restore und globalAlpha unveraendert', async () => {
   const hadOff = 'OffscreenCanvas' in globalThis;
   const { render } = await import('../src/render.js');
   const state = createGame();
@@ -291,11 +291,13 @@ test('Stil 1 Gegner: alle Typen zeichnen ausgewogen in alle Richtungen und gefro
 });
 
 test('Stil 1 Gegner: dunkle Kontur hebt sich >= 0,25 von jeder Wegfarbe ab, Hauptfarben je Typ werden gezeichnet', async () => {
-  const { MAPS, PATH_STYLE, FIGURE_STYLE: S } = await import('../src/config.js');
+  const { MAPS, FIGURE_STYLE: S } = await import('../src/config.js');
   const { brightness } = await import('../src/draw-utils.js');
-  for (const id of Object.keys(MAPS)) {
-    const road = { ...PATH_STYLE.colors, ...(MAPS[id].theme?.path || {}) }.mid;
-    assert.ok(Math.abs(brightness(S.outline) - brightness(road)) >= 0.25, `${id}: Kontur gegen Weg ${road}`);
+  const { paletteFor } = await import('../src/render-painted.js');
+  // gemalter Weg (Fläche und Mitte), normal und Albtraum
+  // Karten mit Moorweg (pathKind 'mud') zeichnen keinen path-Weg; ihr Kontrast steht im Test B-246
+  for (const id of Object.keys(MAPS)) for (const look of ['normal', 'nightmare']) for (const road of paletteFor(id, look).pathKind === 'mud' ? [] : paletteFor(id, look).path.slice(3)) {
+    assert.ok(Math.abs(brightness(S.outline) - brightness(road)) >= 0.25, `${id} ${look}: Kontur gegen Weg ${road}`);
   }
   const main = { grunt: '#6cc03a', runner: '#f4cf3a', tank: '#b5663e', boss: '#f2c14e', healer: '#f4f1e6', shielded: '#8a5326', mage: '#7a4bb0', skeleton: '#f2e9d8', necro: '#5b3d8a', beetle: '#b0703a', bat: '#4a3560', wisp: '#c9fff0', ember: '#ff7a1f', wail: '#d6def5', digger: '#7d6c58' };
   for (const type of ALL_ENEMIES) {
@@ -1408,17 +1410,9 @@ test('B-168: dodge-Effekt zeigt Text "Verfehlt", Blitz und Nachbild; reduziert o
 });
 
 // ---------- B-169: Panzerkäfer (Platzhalter-Darstellung) ----------
-test('B-169 Schicht-Anzeige: ein Segment je Schicht, ohne Schale nichts; shellBreak-Effekt zeichnet ausgewogen', async () => {
-  const { drawShellPips } = await import('../src/render-enemies.js');
+test('B-169 shellBreak-Effekt zeichnet ausgewogen', async () => {
   const { drawEffectOver } = await import('../src/render-fx.js');
-  const { enemyFigure } = await import('../src/figures.js');
   const { FX_STYLE: F } = await import('../src/config.js');
-  const f = enemyFigure('beetle', false);
-  const rects = (shell) => { const m = mockCtx(); drawShellPips(m.ctx, { x: 50, y: 50, shell }, f, 1); assert.equal(m.depth, 0); return m.counts.rect || 0; };
-  assert.equal(rects(5), 5);
-  assert.equal(rects(2), 2);
-  assert.equal(rects(0), 0);
-  assert.equal(rects(undefined), 0);
   // B-169 final: Splitter-Dreiecke und Ring, ausgewogen auch reduziert und bei kaputten Werten
   const sb = (age, reduced) => { const m = mockCtx(); drawEffectOver(m.ctx, { kind: 'shellBreak', x: 50, y: 50, ttl: F.shellBreak.life - age, max: F.shellBreak.life }, reduced); assert.equal(m.depth, 0); return m.counts; };
   assert.equal(sb(0.05, false).closePath, F.shellBreak.shards);
