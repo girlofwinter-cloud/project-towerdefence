@@ -122,7 +122,7 @@ export const MAPS = {
       // Stil 1 (G9): Schnee #eef6fb -> #a9c6dc, Flecken #5d7e9c, Tannen und Felsen mit Schneekappe, Eiskristalle als Tupfen
       painted: {
         ground: ['#eef6fb', '#cfe1ee', '#a9c6dc'], mottle: [0.36, 0.49, 0.61], mottleOpacity: 0.75, lit: [1, 1, 1], litOpacity: 0.6,
-        sun: ['#ffffff', '#e4f3ff'], vignette: '#1c2c44', grainOpacity: 0.1,
+        sun: ['#ffffff', '#e4f3ff'], grainOpacity: 0.1,
         path: ['#8fb0c8', '#2f4560', '#4f6682', '#9db3c9', '#b4c7d9'], pathDots: ['#ffffff', '#4f6682'],
         dotKind: 'crystal', dots: ['#ffffff', '#bff0ff', '#7fe0ff'], dotChance: 0.16,
         pineShare: 1, pine: ['#285f52', '#2f6f5f', '#3d8270', '#9fd0c0'], snow: '#ffffff',
@@ -167,7 +167,7 @@ export const MAPS = {
       // grüne Reste in der Mitte des Verlaufs und im Wegschatten; Laub #e0803a/#c9562f an Bäumen und als Tupfen
       painted: {
         ground: ['#d9a94e', '#c08a3c', '#8a5a2b'], mottle: [0.69, 0.28, 0.16], mottleOpacity: 0.42, lit: [0.92, 0.55, 0.24], litOpacity: 0.5,
-        sun: ['#ffe2a8', '#ffc870'], vignette: '#2a1c0c',
+        sun: ['#ffe2a8', '#ffc870'],
         path: ['#666529', '#2b1a10', '#7d5632', '#d6ab70', '#e8c88e'], pathDots: ['#fff2c8', '#7d5632'],
         dotKind: 'leaf', dots: ['#e0803a', '#c9562f', '#e8a93a'], dotChance: 0.22,
         pineShare: 0.2, pine: ['#4e6a30', '#5f7a3a', '#71904a', '#b5c97a'], round: ['#c9562f', '#e0803a', '#f6c27a'], fruit: '#f2c14e',
@@ -279,7 +279,7 @@ export const MAPS = {
       // Stil 1 (G9): Kruste #6b5a55 -> #2d1f20, schwache Glutflecken #ffb04a, kahle Bäume, Lava statt Wasser, Steinbrücke
       painted: {
         ground: ['#6b5a55', '#4a3a38', '#2d1f20'], mottle: [0.07, 0.04, 0.04], mottleOpacity: 0.6, lit: [1, 0.69, 0.29], litOpacity: 0.16,
-        sun: ['#ffb070', '#ff8a40'], vignette: '#140808', grainOpacity: 0.14,
+        sun: ['#ffb070', '#ff8a40'], grainOpacity: 0.14,
         path: ['#211718', '#1f1415', '#4a3836', '#8b7468', '#9c857a'], pathDots: ['#c8b0a0', '#2d1f20'],
         dotKind: 'ember', dots: ['#ffb04a', '#ff7a1f', '#8a7c78'], dotChance: 0.2,
         pineShare: 0.3, leafy: 'bare', pine: ['#2e2422', '#3a2d2a', '#4a3b38', '#6a5450'], trunk: ['#241a18', '#3a2a26'], fruit: null,
@@ -308,9 +308,9 @@ export const MAPS = {
     // gezeichnet in src/painted-graveyard.js), Rand aus kahlen Bäumen und Tannen ganz im Rand, ohne Abdunkeln.
     theme: {
       painted: {
-        pathKind: 'mud', maxOverhang: 0, treeChance: 0.55, pineShare: 0.35, leafy: 'gnarl', noVignette: true,
+        pathKind: 'mud', maxOverhang: 0, treeChance: 0.55, pineShare: 0.35, leafy: 'gnarl',
         ground: ['#6a7a5c', '#56664e', '#46564a'], mottle: [0.14, 0.18, 0.14], mottleOpacity: 0.6, lit: [0.8, 0.86, 1], litOpacity: 0.18,
-        sun: ['#c8d6ff', '#c8d4f0'], sunAlpha: [0.2, 0.1], vignette: '#263028', grainOpacity: 0.14, // Mondlicht schwach (Entwurf .2 -> 0)
+        sun: ['#c8d6ff', '#c8d4f0'], sunAlpha: [0.2, 0.1], grainOpacity: 0.14, // Mondlicht schwach (Entwurf .2 -> 0)
         dotKind: 'tuft', dots: ['#3e5440', '#2e4636', '#e6d27a'], dotChance: 0.22,
         pine: ['#1a2a24', '#22362c', '#2e4636', '#5a6a52'], round: ['#2a2a40', '#5e5e7c', '#5a6a52'],
         trunk: ['#2a2a40', '#5e5e7c'], fruit: null,
@@ -1208,8 +1208,6 @@ export const SELECT_RING = { width: 0.9, height: 0.35, line: 3, outline: 2, colo
 export const PAINTED_STYLE = {
   unit: 57,                // Kachelgröße des Entwurfs in px; Formen werden mit TILE / unit skaliert
   seed: 42,                // feste Saat (je Karte kommt ein Hash der Karten-ID dazu)
-  fieldVignette: 0.15,     // Vignette im Feld höchstens so dunkel (Test)
-  frameVignette: 0.72,     // starke Vignette nur im Rand (Entwurf Z.39)
   maxOverhang: 0.3,        // Randbäume dürfen höchstens so viele Kacheln ins Feld ragen (Stamm immer im Rand)
   // B-194: Reihe 1 der Albtraum-Rand-Deko: Fuß 8–20 Spiel-px vor der Feldkante, höchstens 34 Spiel-px hoch; chance je Platz
   nmSmall: { foot: [8, 20], maxH: 34, chance: 0.6 },
@@ -1243,7 +1241,6 @@ export const PAINTED_PALETTE = {
   lit: [1, 0.93, 0.45], litOpacity: 0.55,      // helle Flecken
   grainOpacity: 0.18,
   sun: ['#fff0b0', '#ffd980'],                 // Licht oben links (innen, außen)
-  vignette: '#0c1a1c',
   // Weg von außen nach innen: Grasschatten 86, Kontur 72, Kante 64, Fläche 54, Mitte 30; dann helle und dunkle Punkte
   path: ['#3a6a2c', '#2b1a10', '#8f5f34', '#d5a566', '#e8c185'], pathDots: ['#fff2c8', '#8f5f34'],
   dotKind: 'flower',                           // Tupfen im Feld: flower, crystal, leaf, ember
@@ -1811,7 +1808,6 @@ export const NIGHT_STYLE = {
   tint: '20,12,40', tintAlpha: 0.47,          // night-tint, Mischmodus multiply
   ember: '255,90,42', emberAlpha: 0.26,       // night-ember: rotes Licht von unten
   emberX: 0.7, emberY: 1.0, emberRadius: 0.6, // Mitte in Feldbreite/-höhe, Radius in Felddiagonalen
-  vignette: '8,4,16', vignetteAlpha: 0.64, vignetteInner: 0.45, // night-vignette, innen durchsichtig (Anteil des Radius)
   // Glut am Weg (pro Frame): Anzahl, seitlicher Abstand zur Wegmitte in Kacheln, Kern/Hof in Spiel-px, Takt in s
   glowCount: 10, glowSide: 0.6, glowCore: 3, glowHalo: 7, glowPeriod: 1.8, glowPhaseStep: 0.2,
   glowHot: '255,229,138', glowLava: '255,122,31', // lava-hot / lava
