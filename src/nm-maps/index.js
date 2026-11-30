@@ -10,11 +10,19 @@
 //   obstacle: { rock: name, tree: name } Form der Hindernisse (Fels 'rock', Baum 'tree')
 //   defs:     zusätzliche <defs>-Inhalte (Verläufe mit Präfix nm-)
 //   svgUnder: (scene, palette) => SVG über dem Boden, unter Fluss und Weg (Entwurfs-px, Feld ab 0,0)
+//   svgDeco:  (scene, palette, shapes) => feste Deko in der Figuren-Ebene (über Licht und Korn, unter den Randbäumen);
+//             shapes = Formen pine, bare, rock aus render-painted.js
 //   svgOver:  (scene, palette) => SVG über Weg und Tupfen, unter Licht und Figuren
 //   motion:   Bewegung, nach Wichtigkeit sortiert (Arten und Grundwerte: NM_MOTION in config.js, Zeichnen: render-nightmare.js)
 //             [{ kind: 'fog'|'fall'|'rise'|'blink'|'glint'|'ripple', count: [desktop, handy], color, … }]
 //   reserve:  Rechtecke [x0, y0, x1, y1] in Entwurfs-px ohne Rand-Deko (z. B. Rand-Lava)
-//   embers:   true = Glut am Weg (B-184) als Teil der Bewegung
+//   embers:   true = Glut am Weg (B-184) als Teil der Bewegung (nur Albtraum)
+// Normal-Look (B-261/B-262), gleiche Datei, nur Optik:
+//   day:         Bewegung im Normal-Look, freundlich (Arten wie motion, ohne blink und Nebel); Strömung über flow.js
+//   dayMarks:    (scene) => Marken der normalen Szene für on: in day (z. B. Grabsteine)
+//   daySvgUnder: (scene, palette) => SVG über dem Boden im Normal-Look (z. B. See der Eiswelt)
+//   daySvgDeco:  wie svgDeco, im Normal-Look
+//   dayReserve:  wie reserve, im Normal-Look
 import meadow from './meadow.js';
 import ice from './ice.js';
 import fork from './fork.js';

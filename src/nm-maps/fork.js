@@ -123,4 +123,11 @@ export default {
     { kind: 'pulse', count: [9, 4], color: '#ff7a1f', r: 14, on: 'crack' }, // lava
     { kind: 'fog', count: [2, 1], color: '#d8cfc4', alpha: [0.10, 0.12] },
   ],
+  // B-261: Normal-Look (Herbstwald, ohne Lava und Schlote): Laub segelt (gold-btn-b, gold), Sonnenglitzer (cream).
+  // Kein Fluss auf der Karte. Summe Desktop 16, Handy 8
+  day: [
+    { kind: 'fall', count: [6, 3], color: '#e08a1c', alpha: 0.85, r: [1.6, 2.8], period: 10 },
+    { kind: 'fall', count: [5, 2], color: '#f2c14e', alpha: 0.85, r: [1.4, 2.4], period: 12 },
+    { kind: 'twinkle', count: [5, 3], color: '#fff3d2', alpha: [0.1, 0.85] },
+  ],
 };

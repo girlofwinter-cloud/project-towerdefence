@@ -192,11 +192,14 @@ export function render(ctx, state, ui) {
     ctx.translate(sx, sy);
     drawGround(ctx, state, reduced);
   }
-  // B-194: Albtraum-Bewegung statt Tönung und Vignette, über dem Boden, unter allen Figuren
-  if (nightOn(state, ui)) {
-    const scene = paintedCache.get(state.mapId)?.scene;
-    drawNightmareMotion(ctx, state, now() / 1000, reduced, !!ui?.compactMotion, scene?.eyes ?? NO_EYES, scene?.marks ?? NO_MARKS);
-    drawWarmLights(ctx, state.towers);
+  // B-194: Albtraum-Bewegung statt Tönung und Vignette, über dem Boden, unter allen Figuren.
+  // B-261: im Normal-Look die Tagesliste (freundlich, glänzend), ohne warmes Turmlicht, nur über dem gemalten Bild
+  // (die Lagen passen zu dessen See, Fluss und Lava; die flache Ersatzzeichnung bleibt ruhig)
+  const painted = paintedCache.get(state.mapId);
+  if (paintLook === 'nightmare' || painted?.status === 'ready') {
+    const scene = painted?.scene;
+    drawNightmareMotion(ctx, state, now() / 1000, reduced, !!ui?.compactMotion, scene?.eyes ?? NO_EYES, scene?.marks ?? NO_MARKS, paintLook);
+    if (paintLook === 'nightmare') drawWarmLights(ctx, state.towers);
   }
   drawHover(ctx, state, ui);
   for (const e of state.enemies) drawHealAura(ctx, e, state.time);

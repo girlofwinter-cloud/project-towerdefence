@@ -9,7 +9,7 @@ import { recoilOffset } from '../src/tower-fx.js';
 import { TOWER_TYPES, TILE, COLS, ROWS, MAPS } from '../src/config.js';
 
 import { liveParticles, SHAKE_MAX } from '../src/fx-system.js';
-import { mockCtx, withoutRandom } from './helpers.js';
+import { mockCtx, withoutRandom, minBuildMs } from './helpers.js';
 
 test('Render: laeuft in Node ohne document/OffscreenCanvas, Zustaende ohne Fehler', async () => {
   assert.equal(typeof document, 'undefined');
@@ -710,15 +710,15 @@ test('Weg: Gegner-Konturen heben sich mindestens 25 % von der Wegmitte ab', asyn
 });
 
 test('Weg: im Frame-Pfad wird nichts vom Weg gezeichnet, Aufbau bleibt schnell', async () => {
-  const { render } = await import('../src/render.js?weg');
+  let render; // je Messversuch frisch importiert, damit der Cache leer ist
   const offscreen = [];
   globalThis.document = { createElement() { const m = mockCtx(); const c = { width: 0, height: 0, getContext: () => m.ctx, m }; offscreen.push(c); return c; } };
   try {
     const s = createGame();
     const main = mockCtx();
-    const t0 = performance.now();
-    render(main.ctx, s, {});
-    const ms = performance.now() - t0;
+    // Minimum aus 3 echten Neuaufbauten (Rechnerlast verfälscht Einzelmessungen)
+    const ms = await minBuildMs(async (i) => { ({ render } = await import(`../src/render.js?weg-${i}`)); return () => render(main.ctx, s, {}); });
+    assert.equal(offscreen.length, 3, 'jeder Versuch baut einen neuen Cache');
     const off = offscreen[offscreen.length - 1];
     assert.ok(off.m.counts.roundRect > 0, 'Randkreise im Cache');
     const before = { ...main.counts };
@@ -800,15 +800,15 @@ test('Weg: drawPathStyled ist deterministisch, endlich und deckt Randecken und m
 
 // ---------- Baumrahmen (B-077) ----------
 test('Baumrahmen: nur im Hintergrund-Cache, Frame-Pfad zeichnet keine Kronen, Aufbau schnell', async () => {
-  const { render } = await import('../src/render.js?baumrahmen');
+  let render; // je Messversuch frisch importiert, damit der Cache leer ist
   const offscreen = [];
   globalThis.document = { createElement() { const m = mockCtx(); const c = { width: 0, height: 0, getContext: () => m.ctx, m }; offscreen.push(c); return c; } };
   try {
     const s = createGame();
     const main = mockCtx();
-    const t0 = performance.now();
-    render(main.ctx, s, {});
-    const ms = performance.now() - t0;
+    // Minimum aus 3 echten Neuaufbauten (Rechnerlast verfälscht Einzelmessungen)
+    const ms = await minBuildMs(async (i) => { ({ render } = await import(`../src/render.js?baumrahmen-${i}`)); return () => render(main.ctx, s, {}); });
+    assert.equal(offscreen.length, 3, 'jeder Versuch baut einen neuen Cache');
     const off = offscreen[offscreen.length - 1];
     const n = off.m.counts.roundRect;
     assert.ok(n > 100 * 20, `Kronen im Cache (${n} Kreise)`);
@@ -851,15 +851,15 @@ test('groundPatches: deterministisch, Plateaus nie auf dem Weg, nur Karten mit t
 });
 
 test('Boden der Wiese: nur im Cache, Kartenwechsel baut neu, Aufbau schnell', async () => {
-  const { render } = await import('../src/render.js?boden');
+  let render; // je Messversuch frisch importiert, damit der Cache leer ist
   const offscreen = [];
   globalThis.document = { createElement() { const m = mockCtx(); const c = { width: 0, height: 0, getContext: () => m.ctx, m }; offscreen.push(c); return c; } };
   try {
     const s = createGame();
     const main = mockCtx();
-    const t0 = performance.now();
-    render(main.ctx, s, {});
-    const ms = performance.now() - t0;
+    // Minimum aus 3 echten Neuaufbauten (Rechnerlast verfälscht Einzelmessungen)
+    const ms = await minBuildMs(async (i) => { ({ render } = await import(`../src/render.js?boden-${i}`)); return () => render(main.ctx, s, {}); });
+    assert.equal(offscreen.length, 3, 'jeder Versuch baut einen neuen Cache');
     console.log(`B-078 Aufbau bgCanvas Wiese: ${ms.toFixed(1)} ms`);
     const off = offscreen[offscreen.length - 1];
     const q = off.m.counts.quadraticCurveTo;
@@ -941,15 +941,15 @@ test('Karten mit theme.ground zeichnen kein Schachbrett, Karten ohne es schon (a
 });
 
 test('Wiesen-Deko (flatpop): nur im Cache, Aufbau schnell', async () => {
-  const { render } = await import('../src/render.js?flatdeko');
+  let render; // je Messversuch frisch importiert, damit der Cache leer ist
   const offscreen = [];
   globalThis.document = { createElement() { const m = mockCtx(); const c = { width: 0, height: 0, getContext: () => m.ctx, m }; offscreen.push(c); return c; } };
   try {
     const main = mockCtx();
     const s = createGame();
-    const t0 = performance.now();
-    render(main.ctx, s, {});
-    const ms = performance.now() - t0;
+    // Minimum aus 3 echten Neuaufbauten (Rechnerlast verfälscht Einzelmessungen)
+    const ms = await minBuildMs(async (i) => { ({ render } = await import(`../src/render.js?flatdeko-${i}`)); return () => render(main.ctx, s, {}); });
+    assert.equal(offscreen.length, 3, 'jeder Versuch baut einen neuen Cache');
     console.log(`B-079 Aufbau bgCanvas Wiese: ${ms.toFixed(1)} ms`);
     const off = offscreen[offscreen.length - 1];
     const b = off.m.counts.bezierCurveTo;
@@ -962,15 +962,15 @@ test('Wiesen-Deko (flatpop): nur im Cache, Aufbau schnell', async () => {
 });
 
 test('Wiesen-Akzente: nur im Cache, zweiter Frame zeichnet nichts neu, Aufbau schnell', async () => {
-  const { render } = await import('../src/render.js?akzente');
+  let render; // je Messversuch frisch importiert, damit der Cache leer ist
   const offscreen = [];
   globalThis.document = { createElement() { const m = mockCtx(); const c = { width: 0, height: 0, getContext: () => m.ctx, m }; offscreen.push(c); return c; } };
   try {
     const main = mockCtx();
     const s = createGame();
-    const t0 = performance.now();
-    render(main.ctx, s, {});
-    const ms = performance.now() - t0;
+    // Minimum aus 3 echten Neuaufbauten (Rechnerlast verfälscht Einzelmessungen)
+    const ms = await minBuildMs(async (i) => { ({ render } = await import(`../src/render.js?akzente-${i}`)); return () => render(main.ctx, s, {}); });
+    assert.equal(offscreen.length, 3, 'jeder Versuch baut einen neuen Cache');
     console.log(`B-080 Aufbau bgCanvas Wiese: ${ms.toFixed(1)} ms`);
     const off = offscreen[offscreen.length - 1];
     const e = off.m.counts.bezierCurveTo, f = off.m.counts.fill;
@@ -996,15 +996,15 @@ test('Wiesen-Licht: Abdunklung begrenzt, nur Wiese, Gradienten nur im Cache, Auf
   }
   const [sr, , sb] = MAPS.ice.theme.light.shadow.split(',').map(Number);
   assert.ok(sb > sr, 'Eis: Vignette bläulich (Blauanteil > Rotanteil)');
-  const { render } = await import('../src/render.js?licht');
+  let render; // je Messversuch frisch importiert, damit der Cache leer ist
   const offscreen = [];
   globalThis.document = { createElement() { const m = mockCtx(); const c = { width: 0, height: 0, getContext: () => m.ctx, m }; offscreen.push(c); return c; } };
   try {
     const main = mockCtx();
     const s = createGame();
-    const t0 = performance.now();
-    render(main.ctx, s, {});
-    const ms = performance.now() - t0;
+    // Minimum aus 3 echten Neuaufbauten (Rechnerlast verfälscht Einzelmessungen)
+    const ms = await minBuildMs(async (i) => { ({ render } = await import(`../src/render.js?licht-${i}`)); return () => render(main.ctx, s, {}); });
+    assert.equal(offscreen.length, 3, 'jeder Versuch baut einen neuen Cache');
     console.log(`B-081 Aufbau bgCanvas Wiese: ${ms.toFixed(1)} ms`);
     const off = offscreen[offscreen.length - 1];
     assert.equal(off.m.counts.createLinearGradient, 1, 'Verlauf im Cache');
@@ -1130,6 +1130,19 @@ test('B-072: Wegmitte hebt sich vom Boden ab (>= 10 % Helligkeit), Gegner-Kontur
 
 test('B-072: Zwei Fronten und Fork nur im Hintergrund-Cache, kein Neuzeichnen, Gradienten nur im Cache, Aufbau unter 60 ms, Kartenwechsel baut neu', async () => {
   const { render } = await import('../src/render.js?welten-cache');
+  // Zeitmessung getrennt: je Karte Minimum aus 3 echten Neuaufbauten in frisch importierten Modulen
+  // (Rechnerlast verfälscht Einzelmessungen); eigene Canvas-Liste, damit die Prüfungen unten unberührt bleiben
+  const fresh = [];
+  const buildMs = {};
+  globalThis.document = { createElement() { const m = mockCtx(); const c = { width: 0, height: 0, getContext: () => m.ctx, m }; fresh.push(c); return c; } };
+  try {
+    for (const id of ['twin', 'fork']) {
+      const s = createGame({ mapId: id });
+      const made = fresh.length;
+      buildMs[id] = await minBuildMs(async (i) => { const { render: r } = await import(`../src/render.js?welten-cache-${id}-${i}`); return () => r(mockCtx().ctx, s, {}); });
+      assert.equal(fresh.length, made + 3, `${id}: jeder Versuch baut einen neuen Cache`);
+    }
+  } finally { delete globalThis.document; }
   const offscreen = [];
   globalThis.document = { createElement() { const m = mockCtx(); const c = { width: 0, height: 0, getContext: () => m.ctx, m }; offscreen.push(c); return c; } };
   try {
@@ -1137,9 +1150,8 @@ test('B-072: Zwei Fronten und Fork nur im Hintergrund-Cache, kein Neuzeichnen, G
     for (const id of ['twin', 'fork']) {
       const s = createGame({ mapId: id });
       const before = { ...(offscreen[offscreen.length - 1]?.m.counts || {}) }; // der Cache-Canvas wird pro Karte neu bemalt
-      const t0 = performance.now();
       render(main.ctx, s, {});
-      const ms = performance.now() - t0;
+      const ms = buildMs[id];
       console.log(`B-072 Aufbau bgCanvas ${id}: ${ms.toFixed(1)} ms`);
       const off = offscreen[offscreen.length - 1];
       const d = (k) => (off.m.counts[k] || 0) - (before[k] || 0);
@@ -1261,15 +1273,15 @@ test('B-073: Schneekappen auf Tannen nur mit theme-Schnee (Eis), Kristall und Sc
 });
 
 test('B-073: Eis nur im Hintergrund-Cache, kein Neuzeichnen, Licht bläulich, Aufbau unter 60 ms, Kartenwechsel baut neu', async () => {
-  const { render } = await import('../src/render.js?eis-cache');
+  let render; // je Messversuch frisch importiert, damit der Cache leer ist
   const offscreen = [];
   globalThis.document = { createElement() { const m = mockCtx(); const c = { width: 0, height: 0, getContext: () => m.ctx, m }; offscreen.push(c); return c; } };
   try {
     const main = mockCtx();
     const s = createGame({ mapId: 'ice' });
-    const t0 = performance.now();
-    render(main.ctx, s, {});
-    const ms = performance.now() - t0;
+    // Minimum aus 3 echten Neuaufbauten (Rechnerlast verfälscht Einzelmessungen)
+    const ms = await minBuildMs(async (i) => { ({ render } = await import(`../src/render.js?eis-cache-${i}`)); return () => render(main.ctx, s, {}); });
+    assert.equal(offscreen.length, 3, 'jeder Versuch baut einen neuen Cache');
     console.log(`B-073 Aufbau bgCanvas Eis: ${ms.toFixed(1)} ms`);
     const off = offscreen[offscreen.length - 1];
     assert.ok(off.m.counts.quadraticCurveTo > 100, 'Schneeboden im Cache');
@@ -2826,4 +2838,119 @@ test('B-257: Fangnetz: Gefangene am Boden, Ring = Restzeit, Glutling in lava-cor
     if (callsOf(r, 'stroke', N.rope).length) domes++;
   }
   assert.equal(domes, N.maxNets);
+});
+
+// ---------- B-261: Tageseffekte im Normal-Look, B-262: Eis-See im Rand ----------
+test('B-261 Tageseffekte: jede Karte hat Teilchen, Handy höchstens maxCompact, keine Augen, ruhig bei reduced motion', async () => {
+  const { motionParticles, drawNightmareMotion } = await import('../src/render-nightmare.js');
+  const { NM_MOTION, NM_FLOW } = await import('../src/config.js');
+  const { NM_MAPS } = await import('../src/nm-maps/index.js');
+  const marks = { stone: [[100, 100], [200, 120]] };
+  for (const id of ['meadow', 'ice', 'fork', 'twin', 'volcano', 'graveyard']) {
+    const day = NM_MAPS[id].day;
+    assert.ok(Array.isArray(day) && day.length > 0, `${id}: Tagesliste`);
+    assert.ok(day.every((m) => m.kind !== 'blink' && NM_MOTION[m.kind]), `${id}: nur bekannte Arten, keine Augen`);
+    assert.ok(day.every((m) => m.kind !== 'fog'), `${id}: kein Nebel`);
+    const d = motionParticles(id, false, [], marks, 'normal'), h = motionParticles(id, true, [], marks, 'normal');
+    assert.ok(d.length > 0 && d.length <= NM_MOTION.maxDesktop, `${id}: ${d.length} Tages-Teilchen`);
+    assert.ok(h.length > 0 && h.length <= NM_MOTION.maxCompact && h.length <= d.length, `${id}: Handy ${h.length}`);
+    assert.ok(d.length < motionParticles(id, false, [], marks).length, `${id}: weniger als im Albtraum`);
+    assert.deepEqual(motionParticles(id, false, [], marks, 'normal'), d, `${id}: deterministisch`);
+    const s = createGame({ mapId: id });
+    const rec = (t, reduced) => {
+      const calls = [];
+      const ctx = new Proxy({}, { get: (_, k) => (...a) => { calls.push([k, ...a]); return { addColorStop() {} }; }, set: (_, k, v) => { calls.push(['=' + String(k), v]); return true; } });
+      drawNightmareMotion(ctx, s, t, reduced, false, [], marks, 'normal');
+      return calls;
+    };
+    assert.deepEqual(rec(0, true), rec(3, true), `${id}: reduced motion steht still`);
+    assert.notDeepEqual(rec(0, false), rec(0.7, false), `${id}: bewegt sich`);
+  }
+  // Strömung: Flüsse mit 2 bis 3 parallelen, versetzten Linien; Wasser zügig, Lava träge
+  for (const [id, style] of [['meadow', 'water'], ['ice', 'water'], ['volcano', 'lava']]) {
+    const flow = NM_MAPS[id].day.filter((m) => m.kind === 'glint');
+    assert.ok(flow.length >= 2 && flow.length <= 3, `${id}: ${flow.length} Linien`);
+    assert.ok(flow.every((m) => m.speed === NM_FLOW[style].speed), `${id}: Tempo ${style}`);
+    assert.equal(new Set(flow.map((m) => m.shift)).size, flow.length, `${id}: Striche versetzt`);
+  }
+  assert.ok(NM_FLOW.lava.speed < NM_FLOW.water.speed, 'Lava träger als Wasser');
+  // Lava-Strömung läuft nicht über die Brücke
+  const [bc, br] = MAPS.volcano.bridges[0];
+  for (const m of NM_MAPS.volcano.day.filter((e) => e.kind === 'glint')) {
+    assert.ok(m.points.every((q) => !q || !(q[0] > bc * TILE && q[0] < (bc + 1) * TILE && q[1] > br * TILE && q[1] < (br + 1) * TILE)), 'Lücke an der Brücke');
+  }
+});
+
+test('B-261 Albtraum-Teilchen unverändert, Glut und warmes Licht nur im Albtraum', async () => {
+  const { motionParticles, drawNightmareMotion } = await import('../src/render-nightmare.js');
+  // Anzahl vor B-261 (ohne Augen und Marken): Desktop, Handy
+  const before = { meadow: [40, 19], ice: [57, 28], fork: [40, 18], twin: [31, 16], volcano: [49, 23], graveyard: [40, 18] };
+  for (const [id, [d, h]] of Object.entries(before)) {
+    assert.deepEqual([motionParticles(id, false).length, motionParticles(id, true).length], [d, h], `${id}: Albtraum unverändert`);
+  }
+  // Glanzlinien im Albtraum ohne Versatz (gleiches Bild wie vorher)
+  assert.ok(motionParticles('meadow', false).filter((p) => p.kind === 'glint').every((p) => p.shift === 0));
+  // Vulkan Normal-Look: keine Glut am Weg (Albtraum zeichnet mehr Bögen)
+  const s = createGame({ mapId: 'volcano' });
+  const count = (look) => { const m = mockCtx(); drawNightmareMotion(m.ctx, s, 0, true, false, [], {}, look); return m.counts.arc || 0; };
+  const nm = createGame({ mapId: 'volcano', mode: 'nightmare' });
+  const m2 = mockCtx(); drawNightmareMotion(m2.ctx, nm, 0, true, false, [], {}, 'nightmare');
+  assert.ok(count('normal') < (m2.counts.arc || 0), 'keine Glut im Normal-Look');
+});
+
+test('B-262 Eiswelt: See, Bach und offenes Wasser nur im Normal-Look und ganz außerhalb des Feldes', async () => {
+  const { buildPaintedSvg, buildPaintedScene } = await import('../src/render-painted.js');
+  const { PAINTED_STYLE } = await import('../src/config.js');
+  const { NM_MAPS } = await import('../src/nm-maps/index.js');
+  const s = createGame({ mapId: 'ice' });
+  const normal = buildPaintedSvg(s, { look: 'normal' }), nm = buildPaintedSvg(s, { look: 'nightmare' });
+  assert.ok(normal.includes('id="day-frozen-lake"') && normal.includes('id="day-open-water"'), 'Normal-Look zeichnet See und Wasser');
+  assert.ok(!nm.includes('day-frozen-lake') && !nm.includes('day-open-water'), 'Albtraum zeichnet die Normal-Fassung nicht');
+  assert.ok(nm.includes('id="nm-frozen-lake"'), 'Albtraum behält seinen See');
+  // Alle Formen (absolute Pfade, plus halbe Strichbreite) links oder rechts außerhalb des Feldes (Entwurfs-px)
+  const FW = COLS * PAINTED_STYLE.unit;
+  const group = (id) => normal.slice(normal.indexOf(`id="${id}"`), normal.indexOf('</g>', normal.indexOf(`id="${id}"`)));
+  for (const id of ['day-frozen-lake', 'day-open-water']) {
+    for (const [, d, rest] of group(id).matchAll(/d="([^"]+)"([^>]*)/g)) {
+      if (/[a-z]/.test(d)) continue; // relative Risslinien liegen im See
+      const xs = d.match(/-?\d+(\.\d+)?/g).map(Number).filter((_, i) => i % 2 === 0);
+      const w = Number(rest.match(/stroke-width="([\d.]+)"/)?.[1] || 0) / 2;
+      assert.ok(Math.max(...xs) + w < 0 || Math.min(...xs) - w > FW, `${id}: außerhalb des Feldes`);
+    }
+  }
+  // Rand-Deko hält Abstand (reserve auch im Normal-Look), Bauplätze bleiben (kein Wasser in der Spiel-Logik)
+  assert.deepEqual(NM_MAPS.ice.dayReserve, NM_MAPS.ice.reserve);
+  const sc = buildPaintedScene(s, 'normal');
+  const hit = (b) => NM_MAPS.ice.dayReserve.some((k) => b[0] < k[2] && k[0] < b[2] && b[1] < k[3] && k[1] < b[3]);
+  assert.ok(![...sc.trees, ...sc.cliffs].some((t) => hit(t.box)), 'keine Bäume oder Klippen auf dem See');
+  assert.equal(MAPS.ice.water, undefined, 'keine Wasserkacheln');
+  assert.equal(s.water?.size ?? 0, 0);
+});
+
+test('Eiswelt-See (Nachfolger B-262): See und Wasser als Fläche in beiden Looks, kein Bach, Lichtung im Rand', async () => {
+  const { buildPaintedSvg } = await import('../src/render-painted.js');
+  const { motionParticles } = await import('../src/render-nightmare.js');
+  const ice = await import('../src/nm-maps/ice.js');
+  const normal = buildPaintedSvg(createGame({ mapId: 'ice' }), { look: 'normal' });
+  const nm = buildPaintedSvg(createGame({ mapId: 'ice', mode: 'nightmare' }), { look: 'nightmare' });
+  for (const [look, svg] of [['normal', normal], ['nightmare', nm]]) {
+    assert.ok(svg.includes(`d="${ice.LAKE}"`) && svg.includes(`d="${ice.WATER_SHAPE}"`), `${look}: See und Wasser als Fläche`);
+    assert.ok(!svg.includes('M-106.9 133 C-90.2 66.5'), `${look}: kein Bach`);
+    const p = look === 'normal' ? 'day' : 'nm';
+    assert.ok(svg.includes(`id="${p}-lake-deco"`), `${look}: Lichtung gezeichnet`);
+    // Lichtung in der Figuren-Ebene: nach Licht und Korn (wie die Randbäume)
+    assert.ok(svg.indexOf(`id="${p}-lake-deco"`) > svg.indexOf('filter="url(#p-grain)"'), `${look}: Lichtung über dem Licht`);
+  }
+  // Fußpunkte (Fläche-px, Feld 160..1120 x 64..736) im Rand, nicht auf einer Feldkachel
+  for (const [x, y] of ice.LAKE_DECO) assert.ok(x < 160 || x > 1120 || y < 64 || y > 736, `Deko (${x}, ${y}) im Feld`);
+  for (const [x] of ice.LAKE_DECO) assert.ok(x < 160 || x > 1120, `Deko (${x}) links oder rechts im Rand`);
+  // Bäume auf allen vier Seiten des Sees (Fläche-px x 14..140, y 266..504) und mindestens 4 Teile am Wasser
+  const left = ice.LAKE_DECO.filter(([x]) => x < 160);
+  assert.ok(left.some(([, y]) => y < 266) && left.some(([, y]) => y > 504), 'Deko über und unter dem See');
+  assert.ok(left.some(([x, y]) => x < 14 && y > 266 && y < 504) && left.some(([x, y]) => x > 128 && y > 266 && y < 504), 'Deko links und rechts am See');
+  assert.ok(ice.LAKE_DECO.filter(([x]) => x > 1120).length >= 4, 'Deko am Wasser');
+  // Albtraum: Schwert-Relikt über dem See, Helm bleibt
+  assert.ok(ice.LANDMARKS.some((m) => m.x === 128 && m.y === 244) && ice.LANDMARKS.some((m) => m.x === 1212 && m.y === 484));
+  // Bewegung Normal-Look: Wellenringe und Scholle in den Eislöchern dazu (Desktop 24, Handy 14)
+  assert.deepEqual([motionParticles('ice', false, [], {}, 'normal').length, motionParticles('ice', true, [], {}, 'normal').length], [24, 14]);
 });

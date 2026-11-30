@@ -313,3 +313,33 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 - Mensch nach Messung: Pfeil 55, Startgold 150, Abklingzeit ohne Rundungsverlust, balance-1 perfect<=2, balance-2 Vulkan darf gewinnen.
 - Optik nach Bauvorlagen (render-poison.js neu); Königsjäger kleiner als Vorlage-Abnahme (≈90 statt 110–125 px), Mensch prüft.
 - Unit 955, e2e 160, Balance 35 grün; Review APPROVE. Nicht selbst gemergt: Testserver.
+## 2026-11-29 · Wackliger Unit-Test · Aufbau-Zeitmessungen robust
+- Ergebnis: fertig, Branch agent/timing-tests-robust
+- Tests: npm test 927 grün; Belastung 18 Läufe (je 6 parallel) ohne Fehlschlag (vorher 1 von 24)
+- Ursache: 8 Zeittests in render.test.js (Aufbau < 60 ms) liefen unter CPU-Last bis 117 ms. Mensch gab frei: Minimum aus 3 echten Neuaufbauten (frischer Import), Grenze 60 ms unverändert. Review fand Abdeckungsverlust in B-072 (Kartenwechsel twin->fork), behoben: Messung getrennt, Prüfungen wie vorher.
+
+## 2026-11-29 · B-253 Kartenblatt (a/b/c) · orchestrator
+- Ergebnis: Startbild als Buch + Reiter statt Kartenreihe, Desktop/Handy, alle Modi; Branch agent/kartenblatt, PR offen, Testserver (Mensch entscheidet Live)
+- Tests: npm test 928 grün, e2e 152 grün; Reviewer APPROVE ohne Muss-Punkte
+- Ablauf: kleiner geschnitten, je zwei developer parallel (Logik/CSS, Code/e2e), e2e + Review einmal am Ende
+- Offen: Blätterleisten ab 7 Karten zurückgestellt; 1024–1100x700 eng (Bauvorlage ohne Maße); Endlos-Test wählt M0 per Reiter (Mensch bestätigen)
+
+### 2026-11-29 B-261 + B-262 Tages-Effekte und Eis-See
+- Ergebnis: Normal-Look aller Karten mit freundlichen Bewegungseffekten (Tagesliste `day` je nm-maps-Datei, gleiche Bewegungsschicht), Flüsse fließen (Wasser zügig, Lava träge), Eiswelt-See wie im Albtraum (iceWater wiederverwendet)
+- Unit 967, e2e 160 grün; Albtraum zeichengleich. Zangenangriff/Zwei Fronten ohne Lava/Portale (gibt es im Normalbild nicht)
+- Branch agent/tageseffekte, PR offen, nicht selbst gemergt: Testserver, Mensch entscheidet Live
+
+### 2026-11-29 B-262 Nachtrag: Eiswelt-See Overhaul (designer + developer)
+- Ergebnis: Zielbild in Claude Design (https://claude.ai/artifact/RjufwS7F3toWL6SwVNCgtK), Mensch wählt Runde 2: See im Rand ohne Zufluss, Lichtung aus Kartenformen, offenes Wasser rechts unten als Fläche; Normal und Albtraum gleiche Form; Variante C (See im Baufeld) verworfen
+- Bauvorlage docs/design/elemente/Karten-Eiswelt-See.md; Unit 968, e2e 160 grün; keine Tests geändert
+- Offen: Normal-See wirkt blass (Sonnenlicht oben links), Randbäume über dem See bleiben
+## 2026-11-29 · Albtraum Leben je Gegnertyp · orchestrator
+- Ergebnis: NIGHTMARE.typeHp (Grunzer/Flitzer x1.2, Trolle x0.85, Oger-König/Nekromantin x0.75), Spieltest Wiese: Bosse und Trolle als Wand, kleine Gegner verpuffen; Branch agent/albtraum-wachstum-12, PR offen, Testserver
+- Tests: npm test 965 grün, Balancing 35 grün, e2e grün; 9 Albtraum-Formeltests an Typ-Faktor angepasst (vom Menschen freigegeben), neuer Test typeHp
+- Ablauf: erst hpGrowthLate 1.12 erwogen (verworfen: unter Normalmodus 1.14), Messung zeigte Trolle als Durchbrecher
+- Offen: Feinabstimmung nach Spieltest; Zwei Fronten Skript weiter früh verloren (W12/13)
+
+## 2026-11-29 · Testseite: Gold bis zur Welle · orchestrator
+- Ergebnis: „Neues Spiel ab Welle“ ohne unbegrenztes Gold setzt das bis dahin eingenommene Gold (waveGold: Startgold, Kopfgeld, Wellenboni); im selben PR #182 für den Albtraum-Spieltest
+- Tests: npm test 966 grün, e2e 160 grün; neuer Test waveGold
+- Offen: Beschworene Gegner und Frühstart-Boni nicht mitgezählt (Wert eher knapp)

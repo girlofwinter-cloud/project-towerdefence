@@ -34,6 +34,9 @@
   --nm-moss: #8aa890; --nm-moss-dark: #6a8a6a; --nm-icicle: #dff4ff; --nm-snow: #f2f8ff; --nm-char-edge: #1a0c06;
   --nm-rust: #a0582e; --nm-iron: #8a92a8; --nm-iron-hi: #c8d0e0; --nm-rune: #c58aff;
   --nm-eye-moss: #d8ff5a; --nm-eye-ember: #ffb02a; --nm-eye-rune: #e6b8ff; --lava: #ff7a1f; --lava-core: #ffc23a;
+  /* B-253 Kartenblatt: Buchseiten (Tag und Albtraum), Haken „erreicht“ (= map-meadow-3) */
+  --paper-a: #f6e7c3; --paper-b: #efdcae; --paper-fold: #c9a86c; --paper-text: #5a3a22; --paper-shade: rgba(43,26,16,.08);
+  --nm-paper-a: #3b2f4a; --nm-paper-b: #33283f; --nm-paper-fold: #1a1420; --nm-paper-shade: rgba(255,243,210,.08); --ok-green: #3f7a35;
   --bad-soft: #ff9a8a; --font-body: 'Trebuchet MS', 'Segoe UI', system-ui, sans-serif;
   --radius-card: 22px; --radius-pill-m: 20px; --radius-pill-l: 23px;
   --display: 'Lilita One', 'Trebuchet MS', sans-serif;
@@ -482,7 +485,7 @@ body.on-start .help-pop { top: auto; bottom: 58px; }
     linear-gradient(to top, rgba(255,90,42,.42), rgba(255,90,42,0) 300px),
     radial-gradient(circle at 50% 10%, var(--night-a), var(--night-b)); }
 #start-screen.nightmare::before { opacity: 1; }
-@media (prefers-reduced-motion: reduce) { #start-screen::before, #start-screen .map-card { transition: none; } }
+@media (prefers-reduced-motion: reduce) { #start-screen::before { transition: none; } }
 /* Kopf-Plakette: Symbol 60, Titel 32 mit Untertitel 13, Umschalter 328 x 56, Zähler 220 x 48 */
 .start-head { position: relative; display: flex; align-items: center; gap: 16px; flex: none; width: 1200px; max-width: calc(100vw - 16px); height: 80px;
   box-sizing: border-box; padding: 0 16px 0 12px; border-width: 4px; border-radius: var(--radius-card); transition: background .45s; }
@@ -502,108 +505,227 @@ body.on-start .help-pop { top: auto; bottom: 58px; }
 .start-mode { width: 491px; }
 .start-mode button[aria-checked="true"][data-mode="endless"] { background: linear-gradient(var(--gold-btn-a), var(--gold-btn-b)); color: var(--ink); }
 .start-mode .inf { flex: none; }
-/* B-235/B-245: Endlos-Ansicht in der Kartenreihe: mit gespeichertem Lauf startet die Karte die Fortsetzung, der runde Knopf
-   .map-run.new (size-touch-min 44, btn-a → btn-b) oben rechts auf der Vorschau einen neuen Lauf; gesperrt grau wie im Normalmodus */
-.map-run.new { position: absolute; z-index: 3; top: 10px; right: 10px; width: 44px; height: 44px; box-sizing: border-box; padding: 0; border-radius: 50%; border: 3px solid var(--ink);
-  background: radial-gradient(circle at 35% 30%, var(--btn-a), var(--btn-b)); display: grid; place-items: center; cursor: pointer;
-  box-shadow: inset 0 2px 0 rgba(255,235,190,.6), 0 3px 0 rgba(30,15,5,.5); transition: transform .12s ease-out; }
-.map-run.new svg { display: block; }
-.map-run.new:hover { filter: brightness(1.08); }
-.map-slot:has(.map-card.current) .map-run, .map-slot:has(.map-card:focus-visible) .map-run { transform: translateY(-6px); }
-#start-screen.endless .map-card[aria-disabled="true"] .map-thumb { filter: grayscale(1) brightness(.45); }
 .badge-count { display: inline-flex; align-items: center; gap: 8px; width: 220px; height: 48px; box-sizing: border-box; padding: 0 14px 0 6px; border-radius: 24px;
   background: var(--ink); color: var(--cream); font: 24px/1 var(--display); white-space: nowrap; flex: none; }
 .badge-count > svg { display: block; flex: none; }
 .bc-word { font-size: 14px; color: var(--muted); }
-/* B-245 Kartenreihe (Bauvorlage Startbildschirm-Kartenreihe): je Seite 5 Karten (SCREENS.pageSize) in einer Reihe, waagerecht mittig;
-   Karte size-map-card 208 x 300 (--card-w, Höhe aus der Breite, Vorschau 344:240), Lücke space-tile 16 (Handy quer 10);
-   Blätter-Pfeile size-round-lg 56 (Handy 44) links/rechts, Seitenpunkte size-page-dot 14 (aktiv 34 x 14) in Tippzielen 44.
-   Übergang motion-page 220ms ease-out. */
-.map-row { --card-w: min(208px, (100vw - 240px) / 5); --card-h: calc((var(--card-w) - 12px) * 240 / 344 + 163px); --gap: 16px; --arrow: 56px;
-  position: relative; width: 100%; flex: none; margin-top: 16px; }
-.map-viewport { margin: 0 auto; width: calc(5 * var(--card-w) + 4 * var(--gap) + 16px); box-sizing: border-box; padding: 16px 0; overflow: clip; touch-action: pan-y; }
-.map-track { display: flex; transform: translateX(calc(var(--page) * -100%)); transition: transform 220ms ease-out; }
-.map-page { flex: 0 0 100%; display: flex; justify-content: center; gap: var(--gap); visibility: visible; transition: visibility 0s; }
-.map-page[inert] { visibility: hidden; transition: visibility 0s 220ms; } /* nach dem Gleiten unsichtbar (kein Tab, kein Treffer) */
-.map-slot { position: relative; flex: none; display: flex; }
-.map-card { position: relative; width: var(--card-w); height: var(--card-h); box-sizing: border-box; padding: 6px 6px 0; border-radius: 18px; /* radius-banner */
-  display: flex; flex-direction: column; align-items: center; gap: 0; cursor: pointer; overflow: hidden; transition: transform .12s ease-out, background .45s; }
-.map-thumb { display: block; width: 100%; height: auto; aspect-ratio: 344 / 240; object-fit: cover; border-radius: 10px; border: 3px solid var(--ink); box-sizing: border-box; flex: none; }
-.map-name { flex: none; max-width: 100%; overflow: hidden; text-overflow: ellipsis; font: 24px/28px var(--display); color: var(--cream); text-shadow: -2px 0 var(--ink), 2px 0 var(--ink), 0 -2px var(--ink), 0 2px var(--ink); margin-top: 5px; white-space: nowrap; }
-.map-stars { flex: none; display: flex; gap: 6px; margin-top: 6px; } .map-stars svg { display: block; flex: none; width: 28px; height: 28px; }
-.map-best { flex: none; max-width: 100%; margin-top: 14px; font: 15px/18px var(--font-body); color: var(--muted); text-align: center; }
-.map-nm-open { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px; margin-top: 8px; width: 164px; max-width: 100%; height: 24px; border-radius: 12px; background: var(--ink); color: var(--cream); font: 13px/1 var(--display); }
-.map-nm-locked { flex: none; margin-top: 8px; font: 13px/1.2 var(--font-body); color: var(--muted); }
-/* B-237: Endlos-Karte: nächstes Ziel auf dem Platz der Albtraum-Pille (wie .map-nm-locked) */
-.map-goal { flex: none; max-width: 100%; margin-top: 8px; font: 13px/1.2 var(--font-body); color: var(--muted); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.map-card:hover:not(:disabled) { filter: brightness(1.08); }
-.map-card:focus-visible, .map-card.current { transform: translateY(-6px); box-shadow: 0 0 0 4px var(--hl), 0 10px 0 rgba(30,15,5,.45); outline: none; }
-#start-screen.nightmare .map-card:focus-visible, #start-screen.nightmare .map-card.current { box-shadow: 0 0 0 4px var(--hl), 0 10px 0 rgba(30,15,5,.45), 0 0 30px rgba(255,90,42,.5); }
-/* gesperrt: Normal disabled, Albtraum und Endlos aria-disabled; Klick tut nichts */
-.map-card:is(:disabled, [aria-disabled="true"]) { cursor: default; }
-.map-card:disabled .map-thumb { filter: grayscale(1) brightness(.45); } .map-card:is(:disabled, [aria-disabled="true"]) .map-name { color: var(--map-locked); }
-#start-screen.nightmare .map-card[aria-disabled="true"] .map-best { color: var(--map-locked); }
 .map-lock { position: absolute; left: calc(50% - 22px); top: calc(50% - 22px); z-index: 1; width: 44px; height: 44px; }
-#start-screen.nightmare .map-card { background: linear-gradient(var(--night-card-a), var(--night-card-b)); }
-.map-thumb-wrap { position: relative; display: block; flex: none; width: 100%; line-height: 0; }
-#start-screen.nightmare .map-thumb-wrap::after { content: ''; position: absolute; inset: 0; border-radius: 10px; background: var(--night-tint); opacity: .35; pointer-events: none; }
-#start-screen.nightmare .map-card[aria-disabled="true"] .map-thumb-wrap::after { opacity: 1; }
 .map-style { position: absolute; z-index: 2; left: 5px; top: 5px; display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px 3px 4px; border-radius: 10px;
   background: var(--ink); color: var(--cream); font: 12px/1 var(--display); white-space: nowrap; }
 .map-style i { width: 12px; height: 12px; border-radius: 50%; border: 1.5px solid var(--ink); box-sizing: border-box; }
-/* Blätter-Pfeile: rund, senkrecht mittig zur Karte; am Ende disabled; nur eine Seite: ausgeblendet */
-.map-arrow { position: absolute; z-index: 1; top: calc(16px + (var(--card-h) - var(--arrow)) / 2); width: var(--arrow); height: var(--arrow); box-sizing: border-box; border-radius: 50%;
-  border: 3px solid var(--ink); background: radial-gradient(circle at 35% 30%, var(--btn-a), var(--btn-b)); display: grid; place-items: center; padding: 0; cursor: pointer;
-  box-shadow: inset 0 2px 0 rgba(255,235,190,.6), 0 3px 0 rgba(30,15,5,.5); }
-.map-arrow svg { display: block; }
-.map-prev { left: max(16px, env(safe-area-inset-left)); } .map-next { right: max(16px, env(safe-area-inset-right)); }
-#start-screen.nightmare .map-arrow { background: radial-gradient(circle at 35% 30%, var(--nm-btn-a), var(--night-card-b)); }
-.map-arrow:hover:not(:disabled) { filter: brightness(1.08); }
-.map-arrow:disabled { opacity: .35; box-shadow: none; cursor: default; }
-.map-row.single .map-arrow, .map-dots.single { display: none; }
-/* Seitenpunkte: Tippziel 44 ohne Lücke, Punkt 14 (aktiv 34 x 14) */
-.map-dots { display: flex; justify-content: center; flex: none; margin-top: 4px; }
-.map-dot { width: 44px; height: 44px; border: 0; padding: 0; background: none; display: grid; place-items: center; cursor: pointer; }
-.map-dot .dot { width: 14px; height: 14px; border-radius: 7px; box-sizing: border-box; border: 2px solid var(--cream); background: var(--ink); opacity: .45; transition: width 220ms ease-out; }
-.map-dot[aria-current="true"] .dot { width: 34px; opacity: 1; border-color: var(--ink); background: linear-gradient(var(--gold-btn-a), var(--gold-btn-b)); }
-#start-screen.nightmare .map-dot .dot { background: var(--night-b); }
-#start-screen.nightmare .map-dot[aria-current="true"] .dot { background: linear-gradient(var(--gold-light), var(--gold-btn-b)); }
-@media (prefers-reduced-motion: reduce) { .map-track, .map-dot .dot, .map-card, .map-run, .map-page[inert] { transition: none; } }
-.map-arrow:focus-visible, .map-run:focus-visible, .start-mode button:focus-visible, .nt-switch:focus-visible, .cos-open:focus-visible { box-shadow: 0 0 0 4px var(--hl); outline: none; }
-.map-dot:focus-visible { outline: none; } .map-dot:focus-visible .dot { box-shadow: 0 0 0 4px var(--hl); }
-.start-hint.show-badges > :not(.badge-hint) { display: none !important; }
-.start-hint:not(.show-badges) .badge-hint { display: none; }
-/* Lernzeile (nur Albtraum, ab 790 Höhe) */
-.nm-learn { display: flex; align-items: center; gap: 18px; flex: none; width: 1200px; max-width: calc(100vw - 16px); height: 132px; margin-top: 16px; box-sizing: border-box; padding: 0 20px;
-  background: linear-gradient(var(--night-card-a), var(--night-card-b)); border-width: 3px; border-radius: var(--radius-card); }
-.nm-learn[hidden] { display: none; }
-@media (max-height: 789.98px) { .nm-learn { display: none; } }
-.nl-intro { flex: 1.2; min-width: 0; } .nl-intro h2 { margin: 0; font: 20px/1.1 var(--display); font-weight: 400; }
-.nl-intro p, .nl-tier span, .nl-reward { margin: 4px 0 0; font: 13px/1.3 var(--font-body); color: var(--muted); }
-.nl-tier { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; } .nl-tier > svg { flex: none; }
-.nl-tier span { margin: 0; } .nl-tier b { display: block; font: 19px/1.1 var(--display); font-weight: 400; }
-.nl-tier.t1 b { color: var(--badge-bronze-a); } .nl-tier.t2 b { color: var(--badge-silver-hi); } .nl-tier.t3 b { color: var(--gold-light); }
-.nl-reward { flex: none; width: 176px; margin: 0; }
-/* Lockplakette (Normal, sobald eine Karte 3 Sterne hat): 680 x 84 */
-.nm-teaser { display: flex; align-items: center; gap: 14px; flex: none; width: 680px; max-width: calc(100vw - 16px); height: 84px; margin-top: 16px; box-sizing: border-box; padding: 0 16px 0 10px;
-  border: 3px solid var(--ink); border-radius: var(--radius-card); background: linear-gradient(var(--nightmare-btn-a), var(--nightmare-btn-b)); box-shadow: 0 0 22px rgba(255,90,42,.35);
-  color: var(--muted); font: 14px/1.3 var(--font-body); }
-.nm-teaser[hidden] { display: none; }
-.nm-teaser > svg { flex: none; }
-.nt-text { flex: 1; min-width: 0; } .nt-text b { display: block; font: 22px/1.1 var(--display); font-weight: 400; color: var(--cream); text-shadow: 0 2px 0 var(--ink); }
+.start-mode button:focus-visible, .cos-open:focus-visible { box-shadow: 0 0 0 4px var(--hl); outline: none; }
 .wbtn-night { background: linear-gradient(var(--nightmare-btn-a), var(--nightmare-btn-b)); }
-.nt-switch { flex: none; width: 172px; min-height: 46px; font-size: 20px; border-radius: var(--radius-pill-l); }
+/* ---------- B-253 Kartenblatt (Bauvorlage Startbildschirm-Kartenblatt): Buch 820 x 570 bei (40, 124), Reiterspalte 356 x 570 bei (884, 124).
+   Rahmen .map-book-wrap = .start-body der Bauvorlage (1200 breit wie .start-head, Lücke 24). 1366x768: Buch 538 hoch, Reiter 76 (Lücke 16). ---------- */
+.map-book-wrap { --book-h: min(570px, calc(100vh - 230px)); --tab-h: 80px; --tab-gap: 18px;
+  display: flex; gap: 24px; flex: none; width: 1200px; max-width: calc(100vw - 16px); height: var(--book-h); margin-top: 20px; }
+.map-book-wrap [hidden] { display: none !important; }
+.map-book-wrap[hidden] { display: none; }
+@media (min-height: 520px) and (max-height: 799.98px) { .map-book-wrap { --tab-h: 76px; --tab-gap: 16px; } }
+/* Buchdeckel (Holz, Albtraum Nachtkarte) und Seiten (Papier mit Falz in der Mitte) */
+.map-book { position: relative; flex: 0 1 820px; min-width: 0; height: 100%; padding: 10px; box-sizing: border-box; border: 3px solid var(--ink); border-radius: var(--radius-plaque, 14px);
+  background: linear-gradient(var(--wood-a), var(--wood-b)); box-shadow: inset 0 2px 0 rgba(255,220,160,.45), 0 8px 0 rgba(30,15,5,.4); transition: background .45s; }
+#start-screen.nightmare .map-book { background: linear-gradient(var(--night-card-a), var(--night-card-b)); box-shadow: inset 0 2px 0 rgba(255,220,160,.45), 0 8px 0 rgba(30,15,5,.4), 0 0 30px rgba(255,90,42,.25); }
+.book-pages { position: relative; height: 100%; box-sizing: border-box; border: 3px solid var(--ink); border-radius: 8px; color: var(--paper-text); font-family: var(--font-body);
+  background: linear-gradient(90deg, var(--paper-a) 0%, var(--paper-b) 46%, var(--paper-fold) 50%, var(--paper-b) 54%, var(--paper-a) 100%);
+  box-shadow: 4px 4px 0 -1px var(--paper-fold), inset 0 0 0 4px rgba(164,103,47,.18); }
+#start-screen.nightmare .book-pages { color: var(--muted);
+  background: linear-gradient(90deg, var(--nm-paper-a) 0%, var(--nm-paper-b) 46%, var(--nm-paper-fold) 50%, var(--nm-paper-b) 54%, var(--nm-paper-a) 100%);
+  box-shadow: 4px 4px 0 -1px var(--nm-paper-fold), inset 0 0 0 4px rgba(182,154,214,.18); }
+.book-pages > * > * { transition: opacity 120ms; } /* Wechsel der gewählten Karte: Inhalt blendet */
+.page-l, .page-r { position: absolute; top: 0; bottom: 0; width: 50%; box-sizing: border-box; display: flex; flex-direction: column; }
+.page-l { left: 0; padding: 18px 20px 18px 18px; }
+.page-r { left: 50%; padding: 16px 20px 18px 24px; }
+/* linke Seite: Vorschau 356 x 240 schräg mit 2 Klebestreifen, Beschreibung, Merkmale, Band unten */
+.book-thumb { position: relative; flex: none; width: 356px; max-width: 100%; height: 240px; box-sizing: border-box; border: 3px solid var(--ink); border-radius: var(--radius-thumb, 10px);
+  transform: rotate(-1deg); background: var(--ink); }
+.book-preview { display: block; width: 100%; height: 100%; border-radius: 7px; object-fit: cover; }
+.map-book.locked .book-preview { filter: grayscale(1) brightness(.45); }
+.book-thumb .tape { position: absolute; top: -6px; width: 46px; height: 16px; background: rgba(255,243,210,.75); border: 1px solid rgba(43,26,16,.25); }
+.book-thumb .tape.a { left: -12px; transform: rotate(-35deg); } .book-thumb .tape.b { right: -12px; transform: rotate(35deg); }
+.book-thumb .map-lock { left: calc(50% - 36px); top: calc(50% - 36px); width: 72px; height: 72px; }
+.book-desc { margin: 20px 0 0; font-size: 15px; line-height: 21px; }
+.book-facts { display: flex; flex-direction: column; gap: 10px; margin: 16px 0 0; padding: 0; list-style: none; }
+.book-facts li { display: flex; align-items: center; gap: 8px; font-weight: bold; font-size: 14px; line-height: 22px; }
+.book-facts li svg { flex: none; width: 22px; height: 22px; }
+/* Band: Normal lockt in den Albtraum (Nachtfarben), Albtraum und Endlos Holz */
+.book-ribbon { margin-top: auto; display: flex; align-items: center; gap: 10px; height: 58px; box-sizing: border-box; padding: 0 6px 0 12px; border: 3px solid var(--ink); border-radius: 12px;
+  color: var(--cream); font-size: 15px; background: linear-gradient(var(--nm-btn-a), var(--night-card-b)); }
+#start-screen:is(.nightmare, .endless) .book-ribbon { background: linear-gradient(var(--wood-a), var(--wood-b)); }
+.book-ribbon > span:first-child { flex: 1; min-width: 0; font-weight: bold; line-height: 1.2; }
+.book-ribbon .wbtn { flex: none; min-height: 44px; height: 44px; padding: 0 16px; font-size: 17px; }
+.book-ribbon svg { flex: none; width: 22px; height: 22px; }
+/* rechte Seite: Lesezeichen, „Karte n von m“, Name, Bewertung + Status, Kasten „Als Nächstes“, Ziele, Goldknopf unten */
+.book-mark { position: absolute; right: 26px; top: -3px; width: 30px; height: 74px; background: var(--flag-red); box-shadow: inset 3px 0 0 rgba(0,0,0,.25);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%); }
+#start-screen.nightmare .book-mark { background: var(--nm-btn-a); }
+#start-screen.endless .book-mark { background: var(--gold-btn-b); }
+.book-no { margin: 0; font-size: 13px; font-weight: bold; letter-spacing: .5px; text-transform: uppercase; }
+.book-name { margin: 2px 0 0; display: flex; align-items: center; gap: 10px; font: 400 42px/46px var(--display); color: var(--ink); white-space: nowrap; }
+#start-screen.nightmare .book-name { color: var(--cream); }
+.book-name svg, .book-name .map-lock { position: static; flex: none; width: 34px; height: 34px; }
+.book-rs { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+.book-rating { display: flex; gap: 6px; } .book-rating svg { display: block; flex: none; width: 40px; height: 40px; }
+.book-status { font-weight: bold; font-size: 16px; line-height: 20px; }
+.book-next { margin-top: 20px; padding: 10px 14px; border-left: 6px solid var(--hl); border-radius: var(--radius-thumb, 10px); background: var(--paper-shade);
+  color: var(--ink); font-size: 17px; line-height: 22px; }
+.book-next b { font: 400 18px var(--display); color: var(--wood-b); }
+.book-next-sub { display: block; margin-top: 2px; font-size: 14px; line-height: 19px; color: var(--paper-text); }
+#start-screen.nightmare .book-next { background: var(--nm-paper-shade); color: var(--cream); }
+#start-screen.nightmare .book-next b { color: var(--gold-light); }
+#start-screen.nightmare .book-next-sub { color: var(--muted); }
+.book-goals-head { margin: 20px 0 2px; font: 400 18px var(--display); color: var(--wood-b); }
+#start-screen.nightmare .book-goals-head { color: var(--gold-light); }
+.book-goals { display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.book-goals li { display: flex; align-items: center; gap: 10px; font-size: 15px; line-height: 32px; }
+.book-goals .goal-ico { flex: none; width: 24px; height: 24px; }
+.book-goals .goal-long { flex: 1; min-width: 0; } .book-goals .goal-short { display: none; }
+.book-goals li.off :is(.goal-long, .goal-short) { opacity: .75; }
+.book-goals .goal-ok { flex: none; display: block; width: 20px; height: 20px; color: var(--ok-green); }
+#start-screen.nightmare .book-goals .goal-ok { color: var(--gold-light); }
+.book-goals li.off .goal-ok { display: none; }
+/* Endlos-Leiste 0–75 mit Marken bei 25/50/75 (Medaille 26) */
+.book-track { position: relative; flex: none; height: 74px; margin-top: 22px; }
+.track-bar { position: absolute; left: 0; right: 10%; top: 26px; height: 20px; box-sizing: border-box; border: 3px solid var(--ink); border-radius: 10px; background: var(--paper-shade); overflow: hidden; }
+#start-screen.nightmare .track-bar { background: var(--nm-paper-shade); }
+.track-fill { position: absolute; left: 0; top: 0; bottom: 0; background: linear-gradient(var(--gold-btn-a), var(--gold-btn-b)); }
+.track-mark { position: absolute; top: 0; transform: translateX(-50%); text-align: center; font-size: 13px; font-weight: bold; }
+.track-mark svg { display: block; width: 26px; height: 26px; margin: 0 auto; }
+.track-label { display: block; margin-top: 22px; white-space: nowrap; }
+.track-rec { display: none; position: absolute; right: 0; top: 6px; font-size: 12px; font-weight: bold; color: var(--ink); white-space: nowrap; }
+#start-screen.nightmare .track-rec { color: var(--cream); }
+.book-hint { margin: auto 0 0; font-size: 13px; line-height: 17px; font-style: italic; }
+.book-act { margin-top: auto; display: flex; flex-direction: column; gap: 10px; }
+.book-hint:not([hidden]) + .book-act { margin-top: 8px; }
+/* Goldknopf 356 x 74 (einziger Goldverlauf außerhalb des Umschalters), Bereit-Puls 2,4 s; Zweitknopf „Neuer Lauf“ 356 x 48 in Holz */
+.book-play, .book-new { display: flex; align-items: center; justify-content: center; box-sizing: border-box; border: 3px solid var(--ink); font-family: var(--display); white-space: nowrap; cursor: pointer; padding: 0 12px; }
+.book-play { --play-glow: 0 0 0 transparent; width: min(356px, calc(100% + 6px)); height: 74px; gap: 12px; border-radius: var(--radius-banner, 18px); font-size: 30px; color: var(--ink);
+  background: linear-gradient(var(--gold-btn-a), var(--gold-btn-b)); box-shadow: inset 0 2px 0 rgba(255,255,255,.6), 0 4px 0 rgba(30,15,5,.5), var(--play-glow);
+  animation: book-ready 2.4s ease-in-out infinite; }
+#start-screen.nightmare .book-play { --play-glow: 0 0 26px rgba(255,90,42,.55); }
+@keyframes book-ready { 50% { box-shadow: inset 0 2px 0 rgba(255,255,255,.6), 0 4px 0 rgba(30,15,5,.5), 0 0 0 6px rgba(255,212,90,.45), var(--play-glow); } }
+.book-play svg { flex: none; width: 24px; height: 26px; }
+.book-new { width: min(356px, calc(100% + 6px)); height: 48px; border-radius: var(--radius-pill-m); font-size: 20px; color: var(--cream); text-shadow: 0 2px 0 var(--ink);
+  background: linear-gradient(var(--wood-btn), var(--wood-b)); box-shadow: inset 0 2px 0 rgba(255,235,190,.6), 0 3px 0 rgba(30,15,5,.5); }
+.book-act .short { display: none; }
+.book-play:hover, .book-new:hover { filter: brightness(1.08); }
+.book-play:focus-visible, .book-new:focus-visible, .book-ribbon .wbtn:focus-visible { outline: 3px solid var(--hl); outline-offset: 2px; }
+/* Reiterspalte: Reiter 356 x 80, Lücke 18; gewählt 380 breit, steckt am Buchdeckel (x 860) */
+.map-tabs { display: flex; flex-direction: column; gap: var(--tab-gap); flex: none; width: 356px; }
+.map-tab { position: relative; display: flex; align-items: center; gap: 12px; flex: none; width: 356px; height: var(--tab-h); box-sizing: border-box; padding: 0 12px 0 8px;
+  border: 3px solid var(--ink); border-radius: 0 16px 16px 0; background: linear-gradient(90deg, var(--wood-a), var(--wood-b)); box-shadow: 0 5px 0 rgba(30,15,5,.45);
+  color: var(--cream); font-family: var(--font-body); text-align: left; cursor: pointer; transition: background .45s; }
+#start-screen.nightmare .map-tab { background: linear-gradient(90deg, var(--night-card-a), var(--night-card-b)); }
+.map-tab:hover { filter: brightness(1.08); }
+.map-tab.current, .map-tab:focus-visible { box-shadow: 0 0 0 4px var(--hl), 0 10px 0 rgba(30,15,5,.45); outline: none; } /* shadow-card-current */
+.map-tab.current { margin-left: -24px; width: 380px; padding-left: 32px; background: linear-gradient(90deg, var(--wood-btn), var(--wood-b)); }
+#start-screen.nightmare .map-tab.current { background: linear-gradient(90deg, var(--nm-btn-a), var(--night-card-b)); }
+#start-screen.nightmare :is(.map-tab.current, .map-tab:focus-visible) { box-shadow: 0 0 0 4px var(--hl), 0 10px 0 rgba(30,15,5,.45), 0 0 30px rgba(255,90,42,.5); }
+.tab-thumb { position: relative; flex: none; width: 104px; height: 70px; box-sizing: border-box; border: 3px solid var(--ink); border-radius: 8px; background: var(--ink); overflow: hidden; }
+.tab-preview { display: block; width: 100%; height: 100%; object-fit: cover; }
+.tab-thumb .map-lock { left: calc(50% - 14px); top: calc(50% - 14px); width: 28px; height: 28px; }
+.tab-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.tab-name { font: 400 21px/24px var(--display); color: var(--cream); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  text-shadow: -2px 0 var(--ink), 2px 0 var(--ink), 0 -2px var(--ink), 0 2px var(--ink); }
+.tab-sub { margin-top: 3px; font-size: 13px; line-height: 16px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tab-rating { flex: none; display: flex; align-items: center; gap: 2.5px; width: 62px; height: 19px; }
+.tab-rating svg { display: block; flex: none; width: 19px; height: 19px; }
+/* gesperrt: wählbar, Miniatur grau mit Schloss, Name blass, keine Bewertung */
+.map-tab.locked .tab-preview { filter: grayscale(1) brightness(.45); }
+.map-tab.locked .tab-name { color: var(--map-locked); }
+.map-tab.locked .tab-rating { display: none; }
+@media (prefers-reduced-motion: reduce) { .book-play { animation: none; } .map-tab, .map-book, .book-pages > * > * { transition: none; } }
+/* B-253 Handy quer ab 740 Breite (844x390): Buch 700 x 310 bei (8, 72), Reiter 116 x 46 (Lücke 6) bei x 720; nur Miniatur und Bewertung senkrecht */
+@media (orientation: landscape) and (max-height: 519.98px) {
+  .map-book-wrap { --book-h: calc(100vh - 80px); --tab-h: 46px; --tab-gap: 6px; width: 828px; gap: 12px; margin-top: 8px; }
+  .map-book { flex: 1 1 auto; padding: 6px; }
+  .page-l { padding: 8px 10px 8px 9px; } .page-r { padding: 8px 10px 8px 14px; }
+  .book-thumb { width: 322px; height: 150px; }
+  .book-thumb .map-lock { left: calc(50% - 24px); top: calc(50% - 24px); width: 48px; height: 48px; }
+  .book-desc { margin-top: 7px; font-size: 12px; line-height: 15px; display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .book-facts { flex-direction: row; gap: 6px; margin-top: 6px; }
+  .book-facts li { white-space: nowrap; font-size: 11px; line-height: 15px; gap: 4px; padding: 2px 8px 2px 4px; border-radius: 9px; background: var(--paper-shade); }
+  #start-screen.nightmare .book-facts li { background: var(--nm-paper-shade); }
+  .book-facts li svg { width: 14px; height: 14px; }
+  .book-ribbon { height: 46px; gap: 6px; padding: 0 3px 0 8px; border-radius: 10px; font-size: 12px; }
+  .book-ribbon .wbtn { min-height: 44px; height: 44px; margin: -2px 0; padding: 0 10px; font-size: 14px; } /* Tippziel 44: ragt je 2 px über den Bandrand */
+  .book-mark { right: 14px; width: 18px; height: 44px; }
+  .book-no, .book-goals-head { display: none; }
+  .book-name { margin-top: 0; gap: 6px; font-size: 24px; line-height: 28px; }
+  .book-name svg, .book-name .map-lock { width: 22px; height: 22px; }
+  .book-rs { flex-direction: row; align-items: center; gap: 8px; margin-top: 2px; }
+  .book-rating { gap: 3px; } .book-rating svg { width: 22px; height: 22px; }
+  .book-status { font-size: 12px; line-height: 15px; }
+  .book-next { margin-top: 8px; padding: 5px 8px; font-size: 13px; line-height: 16px; }
+  .book-next b { font-size: 13px; }
+  .book-next-sub { margin-top: 0; font-size: 11px; line-height: 14px; }
+  .book-goals { gap: 2px; margin-top: 8px; }
+  .book-goals li { gap: 6px; font-size: 12px; line-height: 17px; }
+  .book-goals .goal-ico { width: 16px; height: 16px; } .book-goals .goal-ok { width: 13px; height: 13px; }
+  .book-track { height: 52px; margin-top: 8px; }
+  .track-bar { top: 18px; height: 14px; }
+  .track-mark { font-size: 10px; } .track-mark svg { width: 18px; height: 18px; } .track-label { margin-top: 16px; }
+  .book-hint { display: none; }
+  .book-act { flex-direction: row; gap: 8px; }
+  .book-play, .book-new { height: 52px; border-radius: var(--radius-plaque, 14px); font-size: 21px; gap: 8px; }
+  .book-play { flex: 1; width: auto; } .book-new { flex: none; width: 84px; }
+  .book-play svg { width: 16px; height: 18px; }
+  .book-act .long { display: none; } .book-act .short { display: inline; }
+  .map-tabs { width: 116px; }
+  .map-tab { width: 116px; justify-content: center; gap: 6px; padding: 0 6px; border-radius: 0 12px 12px 0; }
+  .map-tab.current { margin-left: -12px; width: 128px; padding-left: 18px; }
+  .tab-thumb { width: 68px; height: 38px; }
+  .tab-thumb .map-lock { left: calc(50% - 10px); top: calc(50% - 10px); width: 20px; height: 20px; }
+  .tab-text { display: none; } /* Name steht im aria-label */
+  .tab-rating { flex-direction: column; gap: 1.5px; width: 13px; height: 42px; }
+  .tab-rating svg { width: 13px; height: 13px; }
+}
+/* B-253 Handy quer unter 740 Breite (667x375) und flache Fenster (740x360): Buch einseitig als Raster, Reiter 116 x 44 bei x 543 */
+@media (orientation: landscape) and (max-height: 519.98px) and (max-width: 739.98px), (orientation: landscape) and (max-height: 369.98px) {
+  .start-head .badge-count { display: none; } /* Zähler aus: passt nicht neben Titel, Umschalter und drei runde Knöpfe */
+  #start-screen:has(.start-back:not([hidden])) .start-sym { display: none; } /* Platz für den vierten runden Knopf, Titel bleibt ganz */
+  .map-book-wrap { --tab-h: 44px; width: calc(100vw - 16px); }
+  .book-pages { display: grid; grid-template-columns: 196px 1fr; grid-template-rows: auto auto 1fr auto auto auto; column-gap: 14px;
+    grid-template-areas: "pv name" "pv rs" "pv desc" "next next" "goals goals" "act act"; padding: 10px 12px 10px 20px;
+    background: linear-gradient(90deg, var(--paper-fold) 0, var(--paper-b) 14px, var(--paper-a) 100%); }
+  #start-screen.nightmare .book-pages { background: linear-gradient(90deg, var(--nm-paper-fold) 0, var(--nm-paper-b) 14px, var(--nm-paper-a) 100%); }
+  .page-l, .page-r { display: contents; }
+  .book-thumb { grid-area: pv; align-self: start; width: 196px; height: 118px; }
+  .book-thumb .tape { display: none; }
+  .book-thumb .map-lock { left: calc(50% - 20px); top: calc(50% - 20px); width: 40px; height: 40px; }
+  .book-name { grid-area: name; } .book-rs { grid-area: rs; }
+  .book-desc { grid-area: desc; align-self: start; margin-top: 4px; display: block; overflow: visible; }
+  .book-facts, .book-ribbon { display: none; }
+  .book-mark { right: 16px; height: 40px; }
+  .book-next { grid-area: next; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .book-next-sub { display: none; }
+  .book-goals { grid-area: goals; flex-direction: row; gap: 6px; margin-top: 6px; }
+  .book-goals li { gap: 4px; line-height: 22px; padding: 0 8px 0 4px; border-radius: 11px; background: var(--paper-shade); }
+  #start-screen.nightmare .book-goals li { background: var(--nm-paper-shade); }
+  .book-goals .goal-long { display: none; } .book-goals .goal-short { display: inline; }
+  .book-track { grid-area: goals; height: 30px; margin-top: 6px; }
+  .track-bar { top: 8px; right: 150px; }
+  .track-mark { display: none; } .track-rec { display: block; }
+  .book-act { grid-area: act; margin-top: 8px; }
+}
+/* 740x360: Reiter 44 mit Lücke 4, Abstände im Buch knapper */
+@media (orientation: landscape) and (max-height: 369.98px) {
+  .map-book-wrap { --tab-gap: 4px; }
+  .book-next, .book-goals, .book-track { margin-top: 4px; }
+}
 /* Unten: „Aussehen“ 196 x 52 bei (40, 718), Hinweis daneben */
 .start-head .cos-open { position: fixed; left: 40px; bottom: 30px; width: 196px; height: 52px; font-size: 20px; border-radius: 26px; gap: 8px; flex: none; }
 .start-head .cos-open svg { flex: none; }
-.start-head .start-back { position: fixed; left: 40px; bottom: 94px; width: 196px; min-height: 44px; font-size: 20px; border-radius: 22px; flex: none; } /* über „Aussehen“ */
+.start-head .start-back { position: fixed; left: 252px; bottom: 30px; width: 196px; height: 52px; font-size: 20px; border-radius: 26px; flex: none; } /* neben „Aussehen“, nicht über dem Buch */
 .start-head .start-back[hidden] { display: none; }
+.start-back .back-ico { display: none; } /* Zeichen nur am Handy (runder Knopf) */
+#start-screen:has(.start-back:not([hidden])) .start-foot { left: 464px; } /* Hinweis rückt neben „Zurück zum Spiel“ */
+@media (max-width: 1279.98px) { #start-screen:has(.start-back:not([hidden])) .start-keys { display: none; } } /* schmal: Tastenzeile passt nicht mehr, Fuß bliebe sonst nicht unter dem Buch */
 .start-foot { position: fixed; left: 252px; right: 340px; bottom: 30px; min-height: 52px; display: flex; flex-direction: column; justify-content: center; gap: 4px; }
 .start-hint { margin: 0; font: 15px var(--font-body); color: var(--ink); }
 .start-keys { margin: 0; font: 13px var(--font-body); color: var(--ink); }
 #start-screen.nightmare .start-hint, #start-screen.nightmare .start-keys { color: var(--muted); text-shadow: 0 2px 0 var(--ink); }
 .start-keys kbd { font: 13px/18px var(--display); padding: 0 5px; border-radius: 6px; background: var(--ink); color: var(--cream); }
-@media (hover: none), (pointer: coarse), (max-width: 700px) { .start-hint .no-touch { display: none; } }
 .badge-shadow { filter: drop-shadow(0 4px 0 rgba(30,15,5,.5)); }
 .badge-glow { filter: drop-shadow(0 4px 0 rgba(30,15,5,.5)) drop-shadow(0 0 24px rgba(255,212,90,.55)); }
 /* B-185/B-191: Menü „Aussehen“ (Bauvorlage Kosmetik-Aussehen): Plakette 560 x 728 und Vorschau 612 x 728 (ab 1200 px), Zeilen 56, Schalter 64 x 44 */
@@ -683,16 +805,11 @@ body.on-start .help-pop { top: auto; bottom: 58px; }
   /* B-235: schmal zeigt „Endlos“ nur das Zeichen (50 breit), Normal und Albtraum unverändert */
   .start-mode { width: 382px; } .start-mode [data-mode="endless"] { flex: none; min-width: 0; width: 50px; } .start-mode .mode-text { display: none; }
 }
-/* B-245 unter 1100 px: Karte schmaler (Formel), Name 20/24, Sterne 24, Zeile 13/16, keine Albtraum-Pille */
-@media (max-width: 1100px) { .map-name { font-size: 20px; line-height: 24px; } .map-stars svg { width: 24px; height: 24px; }
-  .map-best { font-size: 13px; line-height: 16px; } .map-card :is(.map-nm-open, .map-nm-locked) { display: none; } .start-foot { right: 300px; } }
-/* B-245 Hochkant (Notfall, sonst Drehhinweis): 3 Karten je Zeile, die Seite bricht um, Pfeile und Punkte bleiben, Scrollen erlaubt */
-@media (max-width: 759.98px) and (orientation: portrait) {
-  .map-row { --card-w: calc((100vw - 40px) / 3); --gap: 8px; }
-  .map-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 16px; }
-  .map-viewport { flex: 0 0 100%; order: -1; width: auto; }
-  .map-page { flex-wrap: wrap; }
-  .map-arrow { position: static; } /* unter den Karten statt daneben */
+@media (max-width: 1100px) { .start-foot { right: 300px; } }
+/* B-253: schmales Buch (Bauvorlage ohne Maße) – rechte Seite enger, damit der Goldknopf auch mit breiterer Ersatzschrift (ohne Trebuchet MS) im Buch bleibt */
+@media (max-width: 1100px) and (min-height: 520px) {
+  .book-next, .book-goals-head { margin-top: 12px; }
+  .book-goals li { line-height: 28px; }
 }
 
 #overlay { background: rgba(16,28,14,.7); }
@@ -707,7 +824,7 @@ body.on-start .help-pop { top: auto; bottom: 58px; }
 .end-card #overlay-progress { margin: 0; }
 .end-actions { display: flex; justify-content: center; gap: 12px; margin-top: 14px; }
 .end-actions .wbtn { min-height: 46px; font-size: 22px; padding: 0 22px; border-radius: 23px; }
-@media (prefers-reduced-motion: reduce) { .end-stars svg { animation: none; } .map-card { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .end-stars svg { animation: none; } }
 /* B-184/B-192: Albtraum-Sieg und -Niederlage (Bauvorlage Albtraum-Sieg), Lage in Fenster-px wie 1280x800 (--y0 verschiebt bei anderer Höhe):
    Medaille 200 bei (540, 28), Band 620 x 60 mit Zipfeln bei (330, 220), Plakette 560 breit bei (360, 268) im Holz der Karte */
 .end-rays, .end-badge, .end-sparks, .end-band-text, .end-tail, .end-keep { display: none; }
@@ -910,46 +1027,32 @@ body.fs-gate #rotate-hint { position: fixed; inset: 0; z-index: 60; display: fle
   #message { max-width: calc(var(--fw) - 20px); white-space: normal; text-align: center; }
   #overlay { position: fixed; inset: 0; z-index: 30; background: rgba(16,28,14,.78); overflow: auto; }
   #test-panel { position: fixed; left: var(--side); bottom: 0; width: var(--fw); max-height: 40vh; overflow: auto; z-index: 25; }
-  /* B-191/B-245 Startbildschirm Handy quer: Kopf 828 x 56, Kartenreihe darunter (siehe unten), keine Lern- und Lockplakette; „Aussehen“ 170 x 48 unten links, Ton/Vollbild unten rechts */
+  /* B-253 Startbildschirm Handy quer: Kopf 828 x 56 (höchstens 100vw - 16), Buch darunter (siehe oben), kein Fuß;
+     „Aussehen“, Ton und Vollbild als runde 44er-Knöpfe rechts im Kopf. Ton/Vollbild liegen fest über dem rechten Kopfende
+     (Kopfrand 3 + Innenrand 6), der Kopf hält dafür 44 + 8 + 44 + 8 frei. */
   #start-screen { padding: 8px 8px 0; }
-  body.on-start .top-buttons { position: fixed; top: auto; right: var(--safe-r); bottom: 14px; display: flex; width: auto; }
-  body.on-start .sound-pop { top: auto; bottom: 0; }
+  body.on-start .top-buttons { position: fixed; top: 14px; bottom: auto; right: calc(50vw - min(414px, 50vw - 8px) + 9px); display: flex; width: auto; gap: 8px; }
+  body.on-start .sound-pop { top: calc(100% + 8px); bottom: auto; right: 0; }
   body.on-start #speed, body.on-start #pause { display: none; }
-  .start-head { width: 828px; height: 56px; gap: 8px; padding: 0 6px 0 8px; border-width: 3px; border-radius: 16px; }
+  .start-head { width: 828px; max-width: calc(100vw - 16px); height: 56px; gap: 8px; padding: 0 110px 0 8px; border-width: 3px; border-radius: 16px; }
   .start-sym { width: 40px; height: 40px; } .start-title { font-size: 22px; } .start-sub { display: none; }
-  .start-mode { width: 240px; height: 46px; padding: 1px; gap: 0; border-radius: 23px; }
-  .start-mode button { min-width: 0; height: 44px; border-radius: 22px; font-size: 18px; }
-  .start-mode { width: 284px; } .start-mode [data-mode="endless"] { flex: none; width: 44px; } /* B-235: 240 + Zeichen-Knopf 44 */
+  .start-titles { min-width: max-content; } /* Titel nie abschneiden */
+  #start-screen:has(.start-back:not([hidden])) .badge-count { display: none; } /* Platz für „Zurück zum Spiel“ */
+  /* B-253: Umschalter Normal 84 / Albtraum 98 / Endlos 48 („∞“) x 44, Rand 3 */
+  .start-mode { width: 236px; height: 50px; padding: 3px; gap: 0; border-radius: 25px; }
+  .start-mode button { flex: none; min-width: 0; height: 44px; padding: 0; border-radius: 22px; font-size: 18px; gap: 4px; }
+  .start-mode [data-mode="normal"] { width: 84px; } .start-mode [data-mode="nightmare"] { width: 98px; } .start-mode [data-mode="endless"] { width: 48px; }
+  .start-mode .mode-text { display: none; }
   .badge-count { width: 172px; height: 42px; padding: 0 10px 0 4px; gap: 6px; font-size: 20px; border-radius: 21px; } .badge-count > svg { width: 32px; height: 32px; }
   .bc-word { font-size: 12px; }
-  /* B-245 Kartenreihe Handy quer: Karte 136 x 176 (Breite aus Fensterbreite und -höhe), Lücke 10, Pfeile 44 an der Safe-Area,
-     Reihe y 64 bis 262 (Innenrand oben 16, unten 6), Punkte darunter; Albtraum-Pille, Lern- und Lockplakette aus */
-  .map-row { --card-w: max(92px, min(136px, (100vw - var(--safe-l) - var(--safe-r) - 144px) / 5, (100vh - 301px) * 344 / 240 + 8px)); /* mind. 92 (Tippziel Karte) */
-    --card-h: calc((var(--card-w) - 8px) * 240 / 344 + 87px); --gap: 10px; --arrow: 44px; margin: 0 -8px; width: calc(100% + 16px); } /* Pfeile ab Fensterrand (#start-screen hat 8 Innenrand) */
-  .map-viewport { padding: 16px 0 6px; }
-  .map-arrow { top: calc(16px + (var(--card-h) - var(--arrow)) / 2); }
-  .map-prev { left: var(--safe-l); } .map-next { right: var(--safe-r); }
-  .map-arrow svg { width: 26px; height: 26px; }
-  .map-dots { margin-top: 0; }
-  .map-card { padding: 4px 4px 0; border-radius: 14px; } /* radius-plaque */
-  .map-thumb { border-radius: 8px; }
-  #start-screen.nightmare .map-thumb-wrap::after { border-radius: 8px; }
-  .map-name { font-size: clamp(13px, var(--card-w) * .118, 16px); line-height: 18px; margin-top: 4px; text-shadow: -1.5px 0 var(--ink), 1.5px 0 var(--ink), 0 -1.5px var(--ink), 0 1.5px var(--ink); }
-  .map-stars { gap: 3px; margin-top: 4px; } .map-stars svg { width: 16px; height: 16px; }
-  .map-best, .map-goal { margin-top: 6px; font-size: 12px; line-height: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .map-goal { margin-top: 2px; }
-  /* Endlos-Karte: Kurztext aus data-short statt des langen Texts, damit die Wellenzahl nie abgeschnitten wird */
-  .map-card :is(.map-best, .map-goal)[data-short] { font-size: 0; }
-  .map-card :is(.map-best, .map-goal)[data-short]::before { content: attr(data-short); font-size: 12px; vertical-align: top; }
-  .map-card :is(.map-nm-open, .map-nm-locked) { display: none; }
   .map-lock { left: calc(50% - 16px); top: calc(50% - 16px); width: 32px; height: 32px; }
   .map-style { left: 3px; top: 3px; font-size: 10px; padding: 2px 6px 2px 3px; } .map-style i { width: 9px; height: 9px; }
-  .map-run.new { top: 6px; right: 6px; }
-  .nm-learn, .nm-teaser, .start-keys { display: none !important; }
-  .start-head .start-back { left: max(12px, var(--safe-l)); bottom: 70px; width: 170px; font-size: 18px; }
-  .start-head .cos-open { left: max(12px, var(--safe-l)); bottom: 14px; width: 170px; height: 48px; font-size: 18px; border-radius: 24px; }
-  .start-foot { left: calc(max(12px, var(--safe-l)) + 182px); right: calc(var(--safe-r) + 110px); bottom: 14px; min-height: 48px; }
-  .start-hint { font-size: 13px; line-height: 1.2; }
+  .start-keys { display: none !important; }
+  /* „Aussehen“ und „Zurück zum Spiel“ rund 44 im Kopf, nur Zeichen (Name bleibt als Text für Vorleser) */
+  .start-head :is(.cos-open, .start-back) { position: static; flex: none; width: 44px; height: 44px; min-height: 44px; padding: 0; border-radius: 50%; font-size: 0; gap: 0; justify-content: center; }
+  .start-head :is(.cos-open, .start-back) svg { width: 28px; height: 28px; }
+  .start-back .back-ico { display: block; }
+  .start-foot { display: none; }
   /* B-192 Handy quer: Medaille 132 links bei (44, 56), darunter der Band-Text; Plakette rechts ab x 224, 600 breit (höchstens 100vw - 244) */
   #overlay:is(.nightmare-win, .nightmare-lose) .end-card { left: 224px; top: max(8px, calc(50% - 173px)); width: min(600px, calc(100vw - 244px)); padding: 12px 14px; }
   #overlay:is(.nightmare-win, .nightmare-lose) .end-ribbon { display: none; }
