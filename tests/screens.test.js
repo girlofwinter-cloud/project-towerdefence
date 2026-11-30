@@ -1,9 +1,11 @@
 // Tests für Startbildschirm und Spielende-Plakette (C5): reine Funktionen aus screens.js.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { MAPS, MAX_WAVES } from '../src/config.js';
+import { MAPS, MAX_WAVES, BADGE_TIERS, GOLD_CONDITIONS, NM_STYLE_OF_MAP, NM_ENEMY_STYLE, SCREENS } from '../src/config.js';
 import { emptyProgress, MAP_ORDER } from '../src/progress.js';
-import { mapCards, moveFocus, endView, starsHtml, STAR_COUNT, mapSelectOptions, mapSelectValue, parseMapSelectValue } from '../src/screens.js';
+import { mapCards, moveFocus, endView, starsHtml, STAR_COUNT, mapSelectOptions, mapSelectValue, parseMapSelectValue, cosmeticsView, cosmeticsHtml, toggleCosmetic, COS_LOCKED_NIGHT, COS_LOCKED_GOLD, tabHtml, ratingHtml, bookThumbExtraHtml, bookView as bView, starCounterText, nmStyleOf, startHeadView, cosPreviewView, NM_NEED, nightmareWinView, nightmareLoseView, NM_TIPS, loseRingSvg, endlessCards, endlessCounterText, endlessResultLines, ENDLESS_LOCKED, confirmLeaveText, tabHtml as endlessTab, ratingHtml as endlessRating, bookView as endlessBook, ENDLESS_NEED as EN_NEED, tabHtml as tabHtmlB, ratingHtml as ratingB, bookView as bookB, pageCount, pageOf, moveFocus as moveFocusPages, endlessMilestoneText, bookView, tabView, MAP_INFO, ENDLESS_NEED, badgeConditions, endlessCards as eCards, mapCards as mCards, goalShort, goalsHtml, ribbonHtml, endlessTrackView } from '../src/screens.js';
+import { activeCosmetics } from '../src/cosmetics.js';
+import { NM_STYLE_NAME } from '../src/nm-wood.js';
 
 const [M0, M1, M2] = MAP_ORDER;
 
@@ -173,9 +175,6 @@ test('B-184: Siegbildschirm zeigt das höchste neue Abzeichen, Einflug nur bei n
 });
 
 // ---------- B-185: Menü „Aussehen“ ----------
-import { cosmeticsView, cosmeticsHtml, toggleCosmetic, COS_LOCKED_NIGHT, COS_LOCKED_GOLD } from '../src/screens.js';
-import { BADGE_TIERS } from '../src/config.js';
-import { activeCosmetics } from '../src/cosmetics.js';
 const goldOn = (ids) => ({ maps: {}, nightmare: Object.fromEntries(ids.map((id) => [id, { bestWave: MAX_WAVES, badge: BADGE_TIERS.length }])) });
 
 test('B-185 cosmeticsView: je Karte ein Nacht-Look, frisch frei = an, gesperrt mit Grund und Fortschritt', () => {
@@ -218,10 +217,6 @@ test('B-185 toggleCosmetic: schaltet um, gesperrt/unbekannt bleibt unverändert'
 });
 
 // ---------- B-191: Kartenauswahl und Menü „Aussehen“ im Albtraum ----------
-import { tabHtml, ratingHtml, bookThumbExtraHtml, bookView as bView, starCounterText, nightmareCardInfo, nmStyleOf, startHeadView, cosPreviewView, NM_NEED } from '../src/screens.js';
-import { GOLD_CONDITIONS, NM_STYLE_OF_MAP, NM_ENEMY_STYLE } from '../src/config.js';
-import { nightmareWinView } from '../src/screens.js';
-import { NM_STYLE_NAME } from '../src/nm-wood.js';
 // alle Karten mit drei Sternen außer der letzten; erste Karte Bronze
 const threeStars = () => ({
   maps: Object.fromEntries(MAP_ORDER.map((id, i) => [id, { bestWave: MAX_WAVES, stars: i < MAP_ORDER.length - 1 ? 3 : 2 }])),
@@ -250,11 +245,6 @@ test('B-191/B-253 Albtraum im Kartenblatt: Stil-Schild je Karte, drei Abzeichen,
   assert.match(html, /class="tab-rating"><\/span>/, 'gesperrt: keine Abzeichen am Reiter');
   assert.notEqual(bView(locked, 'nightmare', p).primary.kind, 'play', 'gesperrt: Goldknopf startet nicht');
   assert.match(bookThumbExtraHtml(locked.id, 'nightmare', true), /class="map-lock"/);
-  // Bedingungskasten: nächste Stufe bzw. alles geholt
-  assert.deepEqual(nightmareCardInfo(p, M0), { cond: `Gold: ${GOLD_CONDITIONS[M0].label}`, next: 'nächstes: Silber' });
-  assert.equal(nightmareCardInfo(p, M1).next, 'nächstes: Bronze');
-  p.nightmare[M0].badge = 3;
-  assert.equal(nightmareCardInfo(p, M0).next, 'alle Abzeichen geholt');
   assert.equal(nmStyleOf('unbekannt').name, NM_STYLE_NAME.meadow);
 });
 
@@ -297,7 +287,6 @@ test('B-191 cosmeticsHtml: Unterzeile mit Stilname (frei) bzw. eigener Stufe (ge
 });
 
 // ---------- B-192: Sieg und Niederlage im Albtraum ----------
-import { nightmareLoseView, NM_TIPS, loseRingSvg } from '../src/screens.js';
 test('B-192 nightmareWinView: Bedingungsliste passend zur Stufe, nächstes Ziel bis Gold, Holz der Karte', async () => {
   const { recordResult } = await import('../src/progress.js');
   const p = emptyProgress();
@@ -334,7 +323,6 @@ test('B-192 nightmareLoseView: Titel mit Welle, Werte, Tipp aus NM_TIPS, Slots; 
 });
 
 // ---------- B-235: Endlos-Ansicht der Kartenauswahl ----------
-import { endlessCards, endlessCounterText, endlessResultLines, ENDLESS_LOCKED, confirmLeaveText, tabHtml as endlessTab, ratingHtml as endlessRating, bookView as endlessBook, ENDLESS_NEED as EN_NEED } from '../src/screens.js';
 
 test('B-235 endlessCards: gesperrt ohne Sieg, offen nach Sieg, Rekord mit Wiederholung, Fortsetzen nur mit Lauf', () => {
   const [A, B, C] = MAP_ORDER;
@@ -416,8 +404,6 @@ test('B-235 Kopf, Zähler und Endzeilen der Endlos-Ansicht', () => {
 });
 
 // ---------- B-245/B-253: Seiten, Goldknopf statt Klick, Reiter ----------
-import { tabHtml as tabHtmlB, ratingHtml as ratingB, bookView as bookB, pageCount, pageOf, moveFocus as moveFocusPages } from '../src/screens.js';
-import { SCREENS } from '../src/config.js';
 test('B-245 pageCount/pageOf: je Seite SCREENS.pageSize (5) Karten', () => {
   assert.equal(SCREENS.pageSize, 5);
   assert.deepEqual([1, 5, 6, 10, 11, 15].map(pageCount), [1, 1, 2, 2, 3, 3]);
@@ -494,7 +480,6 @@ test('B-253 tabHtml: Reiter mit Sternen 19 bzw. Abzeichen 19, Nebenzeile; gesper
 });
 
 // ---------- B-237: Endlos-Meilensteine in Kachel, Tafel, Zähler und Endzeilen ----------
-import { endlessMilestoneText } from '../src/screens.js';
 test('B-237/B-253 Endlos im Kartenblatt zeigt Endlos-Abzeichen und das nächste Ziel', () => {
   const p = emptyProgress();
   const [A, B] = MAP_ORDER;
@@ -554,7 +539,6 @@ test('B-237/B-253 Endlos: Kurztexte für Handy quer mit Wellenzahl, langer Text 
 });
 
 // ---------- B-253a Kartenblatt: bookView, tabView, MAP_INFO ----------
-import { bookView, tabView, MAP_INFO, ENDLESS_NEED, badgeConditions, endlessCards as eCards, mapCards as mCards } from '../src/screens.js';
 
 test('B-253 MAP_INFO: jede Karte aus MAP_ORDER hat Beschreibung und zwei Merkmale', () => {
   for (const id of MAP_ORDER) {
@@ -659,7 +643,6 @@ test('B-253 tabView: Nebenzeile und gesperrt je Modus', () => {
 });
 
 // ---------- B-253b: Bausteine des Buchs (Ziele, Band, Endlos-Leiste) ----------
-import { goalShort, goalsHtml, ribbonHtml, endlessTrackView } from '../src/screens.js';
 
 test('B-253 goalsHtml: Kurztexte je Modus, erreicht mit Haken, offen .off', () => {
   assert.deepEqual([0, 1, 2].map((k) => goalShort('normal', k)), ['Sieg', '5 Leben', '0 verloren']);
@@ -686,4 +669,57 @@ test('B-253 endlessTrackView: Füllung bis zum letzten Meilenstein, Marken bei 3
   assert.equal(endlessTrackView(30, 1).fill, 40);
   assert.deepEqual(endlessTrackView(30, 1).marks.map((m) => m.tier), [1, 0, 0]);
   assert.equal(endlessTrackView(200, 3).fill, 100, 'über dem letzten Meilenstein voll');
+});
+
+// ---------- Tester-Randfälle B-180 Boss-Leiste (src/boss-bar.js) mit Schein-DOM: neues Spiel nach Niederlage mit lebendem Boss. ----------
+function fakeDoc() {
+  const el = () => {
+    const cls = new Set();
+    const vars = {};
+    const attrs = {};
+    return { hidden: true, textContent: '', classList: { toggle: (c, on) => (on ? cls.add(c) : cls.delete(c)), has: (c) => cls.has(c) }, style: { setProperty: (k, v) => { vars[k] = v; } }, vars, attrs, setAttribute: (k, v) => { attrs[k] = v; } };
+  };
+  const mkBar = () => { const b = el(); b.parts = { '.bb-name': el(), '.bb-phase': el(), '.bb-track': el() }; b.querySelector = (q) => b.parts[q]; return b; };
+  const bars = [mkBar(), mkBar()];
+  const box = { ...el(), querySelectorAll: () => bars };
+  const rect = (left, right) => ({ getBoundingClientRect: () => ({ left, right }) });
+  const doc = { getElementById: (id) => (id === 'boss-bars' ? box : id === 'hud-bar' ? rect(0, 548) : null), querySelector: () => rect(853, 900) };
+  return { doc, box, bars };
+}
+
+test('B-180 Boss-Leiste: nach Niederlage mit lebendem Boss zeigt ein neues Spiel keine alte (leere) Leiste', async () => {
+  const { createBossBars } = await import('../src/boss-bar.js');
+  const { doc, box } = fakeDoc();
+  const update = createBossBars(doc);
+  const ui = {};
+  // Spiel verloren, die Nekromantin lebt noch (Endbildschirm)
+  const lostGame = { time: 300, status: 'lost', enemies: [{ type: 'necro', hp: 600, maxHp: 1000 }] };
+  update(lostGame, ui, 10);
+  update(lostGame, ui, 20);
+  assert.equal(box.hidden, false);
+  // "Nochmal": neues Spielobjekt ohne Gegner
+  const fresh = { time: 0, status: 'playing', enemies: [] };
+  update(fresh, ui, 20.1);
+  assert.equal(box.hidden, true, 'im neuen Spiel keine Boss-Leiste vom alten Spiel');
+  assert.equal(ui.bossBarShown, false);
+});
+
+test('B-193 Boss-Leiste: Prozentzahl gerundet 0–100, Krone nur beim Oger-König', async () => {
+  const { bossBarExtras } = await import('../src/boss-bar.js');
+  const { ENEMY_TYPES: T } = await import('../src/config.js');
+  assert.deepEqual(bossBarExtras({ name: T.boss.name, frac: 0.624 }), { pct: 62, crown: true });
+  assert.deepEqual(bossBarExtras({ name: `${T.boss.name} ×2`, frac: 1.4 }), { pct: 100, crown: true });
+  assert.deepEqual(bossBarExtras({ name: T.necro.name, frac: -1 }), { pct: 0, crown: false });
+  assert.deepEqual(bossBarExtras({ name: 'Bosse ×3', frac: NaN }), { pct: 0, crown: false });
+  // Schein-DOM: .bb-pct bekommt den Text
+  const pct = { textContent: '' };
+  const el = () => ({ hidden: true, textContent: '', classList: { toggle() {} }, style: { setProperty() {} }, setAttribute() {} });
+  const bar = el();
+  const parts = { '.bb-name': el(), '.bb-phase': el(), '.bb-track': el(), '.bb-pct': pct };
+  bar.querySelector = (q) => parts[q];
+  const box = { ...el(), querySelectorAll: () => [bar], style: { setProperty() {} } };
+  const doc = { getElementById: (id) => (id === 'boss-bars' ? box : null), querySelector: () => null };
+  const { createBossBars } = await import('../src/boss-bar.js');
+  createBossBars(doc)({ time: 0, enemies: [{ type: 'boss', hp: 682, maxHp: 1100 }] }, {}, 0);
+  assert.equal(pct.textContent, '62%');
 });

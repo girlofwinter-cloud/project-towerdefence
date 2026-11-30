@@ -170,12 +170,12 @@ const NM_LAKE = {
   halo: '#e6f6ff', crack: '#1c2244', glare: '#bff0ff', hole: ['#1e3a6a', '#1c2244'], glow: '#7fe0ff', ring: '#7fe0ff',
   deco: { snow: '#eef4ff', shadow: 'rgba(6,8,24,.3)', mound: '#b8c8e6', reed: '#a8c2e2', reedHead: '#6a7494', bare: { trunk: ['#3a3046', '#3a3046'], pine: [0, 0, 0, '#bfe8ff'] } },
 };
-// Normal: Eiswelt-Palette (map-ice-1..3, Weg-Fuge/-Kante, Tupfen), Schilf theme.decor.woodDark und trunk[1]
+// Normal: Eiswelt-Palette (map-ice-1..3, Weg-Fuge/-Kante, Tupfen), Schilf dunkles Holz und trunk[1]
 const DAY_PAL = { ...PAINTED_PALETTE, ...MAP.theme.painted };
 const dayLake = (c) => ({
   id: 'day', look: 'normal', bank: c.snow, shade: c.ground[1], rim: c.ground[0], ice: [c.ground[0], c.ground[1], c.ground[2], c.path[0]], dash: c.ground[1],
   halo: '#ffffff', crack: c.path[2], glare: '#ffffff', hole: [c.path[2], c.path[1]], glow: c.dots[2], ring: null,
-  deco: { snow: c.snow, shadow: 'rgba(38,64,108,.18)', mound: c.ground[1], reed: MAP.theme.decor.woodDark, reedHead: c.trunk[1], pal: c },
+  deco: { snow: c.snow, shadow: 'rgba(38,64,108,.18)', mound: c.ground[1], reed: '#6a7f96', reedHead: c.trunk[1], pal: c },
 });
 const circles = (l, add, fill) => l.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r1(r + add)}" fill="${fill}"/>`).join('');
 

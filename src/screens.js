@@ -122,11 +122,6 @@ export function nmStyleOf(mapId) {
   return { name: NM_STYLE_NAME[mapId] ?? NM_STYLE_NAME.meadow, eye: NM_ENEMY_STYLE[style].eye };
 }
 // B-191: Bedingungskasten einer Albtraum-Karte (Gold-Bedingung und nächste offene Stufe)
-export function nightmareCardInfo(progress, mapId) {
-  const have = nightmareProgress(progress, mapId).badge ?? 0;
-  return { cond: `Gold: ${GOLD_CONDITIONS[mapId]?.label ?? ''}`,
-    next: have >= BADGE_TIERS.length ? 'alle Abzeichen geholt' : `nächstes: ${BADGE_TIERS[have]}` };
-}
 // Siegbildschirm im Albtraum. res = Rückgabe von recordResult (mit newBadge), progress = Stand danach.
 // tier = höchstes neue Abzeichen dieses Spiels, sonst die vorhandene höchste Stufe; fly nur bei neuem Abzeichen;
 // reward nur, wenn Gold neu erreicht wurde (Nacht-Look der Karte, beim letzten Gold die goldenen Türme). null = kein Albtraum-Sieg.

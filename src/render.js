@@ -1,9 +1,8 @@
 // Zeichnet den Spielzustand auf ein Canvas. Keine Spiel-Logik hier!
-import { TILE, COLS, ROWS, WIDTH, HEIGHT, FRAME_MARGIN, VIEW_WIDTH, VIEW_HEIGHT, TOWER_TYPES, MAPS, MAX_WAVES, PAINTED_STYLE, ABILITIES, RANGE_STYLE, RING_MENU, TREE_FRAME, GROUND_STYLE, LIGHT_STYLE, DECOR_STYLE, PAINT_STYLE, SELECT_RING, themed, ENEMY_STYLE, NM_ENEMY_STYLE } from './config.js';
+import { TILE, WIDTH, HEIGHT, FRAME_MARGIN, VIEW_WIDTH, VIEW_HEIGHT, TOWER_TYPES, MAPS, MAX_WAVES, PAINTED_STYLE, ABILITIES, RANGE_STYLE, RING_MENU, SELECT_RING, WATER_STYLE, LAVA_STYLE, ENEMY_STYLE, NM_ENEMY_STYLE } from './config.js';
 import { towerStats, enemyPath } from './game.js';
-import { disc, shd } from './draw-utils.js';
-import { buildPaintedSvg, buildPaintedScene, rasterizePainted, canRasterize, extentOf } from './render-painted.js';
-import { drawPathStyled } from './render-path.js';
+import { shd } from './draw-utils.js';
+import { buildPaintedSvg, buildPaintedScene, rasterizePainted, canRasterize, extentOf, paletteFor } from './render-painted.js';
 import { drawTowerFigure, drawTowerBadge, towerFootY } from './render-towers.js';
 import { recoilOffset } from './tower-fx.js';
 import { drawEnemy, drawHealAura, enemyFootY, nmEnemyStyle } from './render-enemies.js';
@@ -11,16 +10,9 @@ import { drawGraveMounds } from './render-digger.js';
 import { drawNecroAura } from './render-necro.js';
 import { drawWailCharge, drawTowerStun } from './render-wail.js';
 import { updateFx, shakeX, shakeY, drawProjectileFx, drawParticles, drawBossEntry, drawEffectUnder, drawEffectOver } from './render-fx.js';
-import { drawTreeFrame } from './render-trees.js';
 import { beginMasterFx, drawMasterUnder, drawMasterOver, drawMasterTrails, displayLevel } from './render-master.js';
-import * as flat from './render-decor.js';
-import { drawAccents } from './render-accents.js';
-import { drawTreeShadows, drawLight } from './render-light.js';
 import { drawNightmareMotion, drawWarmLights } from './render-nightmare.js';
-import { drawGround as drawGroundFill, drawGroundTufts, drawMottle } from './render-ground.js';
-import { waterGeometry, drawWater, drawBridges } from './render-water.js';
-import { lavaGeometry, drawLava, drawLavaBridges, lavaGlowSpots, drawLavaGlow } from './render-lava.js';
-import { tileHash, tileRand, decorFor, obstacleKind, treeFrame, groundPatches, accentsFor, coveredByCrown, scatterFor, LARGE_DECOR_RADIUS, mottleField, groupedDecor } from './decor.js';
+import { lavaGeometry, lavaGlowSpots, drawLavaGlow } from './render-lava.js';
 
 // Stil 1: ganzer Canvas (Feld + Rand). Zeichnet den Rand und verschiebt das Feld um FRAME_MARGIN;
 // render() selbst rechnet weiter in Feldkoordinaten (Eingabe: main.js zieht den Rand ab).
@@ -63,9 +55,9 @@ function drawFlagNumbers(ctx, state) {
   }
 }
 
-// Einfacher dunkler Rahmen in Kartenfarbe (Karten ohne theme.painted und Rückfall, solange das Bild lädt)
+// Einfacher dunkler Rahmen in Kartenfarbe (Rückfall, solange das Bild lädt)
 function drawFramePlain(ctx, state) {
-  ctx.fillStyle = shd(themed(state.mapId, 'ground', GROUND_STYLE).base, 0.7);
+  ctx.fillStyle = shd(paletteFor(state.mapId).ground[2], 0.4);
   ctx.fillRect(0, 0, VIEW_WIDTH, VIEW_HEIGHT);
 }
 
@@ -84,7 +76,7 @@ export function bgCacheKey(id, scale) {
 
 // ---------- Gemalter Hintergrund (Stil 1, theme.painted) ----------
 // Je Karte die Szene einmal bauen und im Browser genau in Geräte-px des Canvas rastern (plus Seitenzonen, C-Abnahme 1);
-// bis dahin (und in Node) gilt das alte Zeichnen als Rückfall. Ändert sich die Größe (Fenster, Monitor), wird erst nach
+// bis dahin (und in Node) zeichnet drawGroundPlain schlichte Kacheln. Ändert sich die Größe (Fenster, Monitor), wird erst nach
 // PAINTED_STYLE.rasterDelay ms Ruhe neu gerastert; bis das neue Bild fertig ist, bleibt das alte (skaliert) sichtbar.
 // Nur die aktuelle Karte wird behalten (neuestes Bild); beim Kartenwechsel werden die Raster der anderen freigegeben.
 // Gleiche Größe: Ausschnitt 1:1 ohne Skalierung (schnell, scharf).
@@ -227,44 +219,9 @@ export function render(ctx, state, ui) {
   if (shaking) ctx.restore();
 }
 
-// ---------- Hintergrund (Gelaende, Weg, Dekoration) ----------
-// Nur Rückfall (Node, während des Ladens, bei Rasterfehler): im Browser zeichnet der gemalte Hintergrund (paintedFor).
-// Rein visuelle Konstanten (Balancing-Zahlen stehen in config.js).
-const GRASS_COLORS = ['#4d9c41', '#51a145']; // Schachbrett-Grundton
-const GRASS_SHIFT = 0.07; // max. Helligkeitsversatz pro Kachel (Deckkraft)
-const GRASS_BLADE = '#37802f';
-const GATE_WOOD = '#5b3a1e';
-const GATE_WOOD_LIGHT = '#7a5230';
-const EXIT_STONE = '#6b6f78';
-const EXIT_DARK = '#1c1a20';
-
-// Cache: ein Offscreen-Canvas, wird nur bei geaendertem Weg neu gezeichnet.
-let bgCanvas = null;
-let bgKey = null;
-let bgScale = 1;
-
-// B-142: Rausch-Felder des gemalten Bodens, je Karte genau einmal berechnet (neues Spiel auf derselben Karte nutzt sie weiter)
-const mottleCache = new Map();
-export const paintStats = { builds: 0 }; // Zähler für Tests
-
-function mottleFor(mapId, P) {
-  if (!mottleCache.has(mapId)) {
-    mottleCache.set(mapId, mottleField(mapId, P));
-    paintStats.builds++;
-  }
-  return mottleCache.get(mapId);
-}
-
-function makeCanvas(w, h) {
-  if (typeof document !== 'undefined') {
-    const c = document.createElement('canvas');
-    c.width = w;
-    c.height = h;
-    return c;
-  }
-  if (typeof OffscreenCanvas !== 'undefined') return new OffscreenCanvas(w, h);
-  return null;
-}
+// ---------- Hintergrund-Rückfall ----------
+// Nur solange das gemalte Bild lädt, bei Rasterfehler und in Node: schlichte Kacheln in den Farben der Kartenpalette
+// (Boden, Weg, Wasser, Lava, Hindernisse), damit Weg und Bauplätze immer erkennbar sind.
 
 // Glühen der Lava über dem gemalten Bild: Flecken je Karte einmal berechnet
 const glowCache = new Map();
@@ -274,266 +231,37 @@ function glowSpotsFor(state) {
 }
 
 function drawGround(ctx, state, reduced = false) {
-  const scale = bgScaleOf(ctx);
   const painted = paintedFor(state, ctx);
   if (painted) {
     drawPainted(ctx, painted); // Bild enthält Feld und Rand (HiDPI: in Geräte-px gerastert)
     if (!reduced && state.lava?.size) drawLavaGlow(ctx, glowSpotsFor(state), (typeof performance !== 'undefined' ? performance.now() : 0) / 1000);
     return;
   }
-  // Schluessel = Referenz auf den Weg (neuer Weg -> neue Punkte-Liste) und Maßstab (HiDPI)
-  if (!bgCanvas || bgKey !== state.path.points || bgScale !== scale) {
-    const w = Math.round(WIDTH * scale), h = Math.round(HEIGHT * scale);
-    if (bgCanvas && (bgCanvas.width !== w || bgCanvas.height !== h)) { bgCanvas.width = w; bgCanvas.height = h; }
-    bgCanvas = bgCanvas || makeCanvas(w, h);
-    if (!bgCanvas) return paintBackground(ctx, state);
-    const c = bgCanvas.getContext('2d');
-    if (typeof c.setTransform === 'function') c.setTransform(scale, 0, 0, scale, 0, 0);
-    paintBackground(c, state);
-    bgKey = state.path.points;
-    bgScale = scale;
-  }
-  ctx.drawImage(bgCanvas, 0, 0, WIDTH, HEIGHT);
+  drawGroundPlain(ctx, state);
+}
+
+function drawGroundPlain(ctx, state) {
+  const pal = paletteFor(state.mapId);
+  ctx.fillStyle = pal.ground[1];
+  ctx.fillRect(0, 0, WIDTH, HEIGHT);
+  const tiles = (set, color) => {
+    if (!set?.size) return;
+    ctx.fillStyle = color;
+    for (const k of set) {
+      const [c, r] = k.split(',').map(Number);
+      ctx.fillRect(c * TILE, r * TILE, TILE, TILE);
+    }
+  };
+  tiles(state.water, WATER_STYLE.water);
+  tiles(state.lava, LAVA_STYLE.lava);
+  tiles(state.blocked, pal.path[3]);
+  tiles(state.obstacles, pal.rock[0]);
 }
 
 // ---------- B-184/B-194: Albtraum-Stimmung (eigene Palette je Karte, Bewegung in render-nightmare.js) ----------
 // An im Albtraum oder mit ui.night (Nacht-Look, B-185 schaltet ihn im Normalmodus als Belohnung ein).
 export function nightOn(state, ui) {
   return state?.mode === 'nightmare' || !!ui?.night;
-}
-function paintBackground(ctx, state) {
-  ctx.save();
-  // Wiese (theme.ground): Flecken und Plateaus statt Schachbrett; Büschel nach dem Weg (nie auf Wegkacheln)
-  // Eiswelt, Zangenangriff und Zwei Fronten (B-072, B-073, B-099) überschreiben Paletten über themed(); die Wiese nutzt die Basisblöcke
-  const id = state.mapId;
-  const groundStyle = themed(id, 'ground', GROUND_STYLE);
-  const lightStyle = themed(id, 'light', LIGHT_STYLE);
-  const ground = MAPS[id]?.theme?.ground ? groundPatches(id) : null;
-  flat.useDecorStyle(themed(id, 'decor', DECOR_STYLE));
-  if (ground) drawGroundFill(ctx, ground, groundStyle);
-  else drawGrass(ctx, MAPS[id]?.theme);
-  // B-142: gemalte Flecken unter Wasser und Weg, damit der Weg lesbar bleibt
-  const paint = MAPS[id]?.theme?.paint ? themed(id, 'paint', PAINT_STYLE) : null;
-  if (paint) drawMottle(ctx, mottleFor(id, paint), paint);
-  const water = waterGeometry(id, state.blocked); // B-104: Ebenen Boden, Wasser, Weg, Brücke
-  drawWater(ctx, water);
-  const lava = lavaGeometry(id, state.blocked); // B-030: Lava wie Wasser zwischen Boden und Weg, Steinbrücke darüber
-  drawLava(ctx, lava);
-  drawPath(ctx, state);
-  drawBridges(ctx, water);
-  drawLavaBridges(ctx, lava);
-  if (ground) drawGroundTufts(ctx, ground, groundStyle);
-  const crowns = MAPS[id]?.theme?.treeFrame ? treeFrame(id) : null;
-  drawDecor(ctx, state, crowns);
-  const light = MAPS[id]?.theme?.light;
-  if (crowns && light) drawTreeShadows(ctx, crowns, lightStyle); // vor den Kronen
-  if (crowns) drawTreeFrame(ctx, crowns, themed(id, 'treeFrame', TREE_FRAME));
-  if (MAPS[state.mapId]?.theme?.accents) drawAccents(ctx, accentsFor(state.mapId));
-  // Licht und Vignette vor den Toren, damit Start/Ziel lesbar bleiben; B-142: mit theme.paint kräftiger (Licht oben links, Schatten rechts unten)
-  if (light) drawLight(ctx, lightStyle, paint);
-  for (const path of state.paths || [state.path]) {
-    const pts = path.points;
-    drawGate(ctx, pts[0], pts[1]);
-    drawExit(ctx, pts[pts.length - 1], pts[pts.length - 2]);
-  }
-  ctx.restore();
-}
-
-function drawGrass(ctx, theme) {
-  const colors = theme?.grass || GRASS_COLORS;
-  const blade = theme?.blade || GRASS_BLADE;
-  for (let r = 0; r < ROWS; r++) {
-    for (let c = 0; c < COLS; c++) {
-      ctx.fillStyle = colors[(r + c) % 2];
-      ctx.fillRect(c * TILE, r * TILE, TILE, TILE);
-      // kleiner Helligkeitsversatz je Kachel, das Schachbrett bleibt erkennbar
-      const shift = (tileHash(c, r, 10) / 4294967296 - 0.5) * 2 * GRASS_SHIFT;
-      ctx.fillStyle = shift >= 0 ? `rgba(255,255,255,${shift})` : `rgba(0,0,0,${-shift})`;
-      ctx.fillRect(c * TILE, r * TILE, TILE, TILE);
-      // ein paar dunkle Halme
-      ctx.strokeStyle = blade;
-      ctx.lineWidth = 1;
-      for (let i = 0; i < 3; i++) {
-        const x = c * TILE + 4 + tileRand(c, r, 20 + i) * (TILE - 8);
-        const y = r * TILE + 6 + tileRand(c, r, 30 + i) * (TILE - 10);
-        ctx.beginPath();
-        ctx.moveTo(x, y);
-        ctx.lineTo(x + 1.5, y - 4);
-        ctx.stroke();
-      }
-    }
-  }
-}
-
-function drawPath(ctx, state) {
-  drawPathStyled(ctx, state.paths || [state.path], MAPS[state.mapId]?.theme);
-}
-
-// Dekoration: Regeln stehen in decor.js (gross nur am Rand, innen nur klein, nie auf dem Weg).
-// crowns: Der Baumrahmen ersetzt die einzelnen Rand-Baeume, soweit eine Krone sie verdeckt (kein Doppel).
-function drawDecor(ctx, state, crowns) {
-  const flatpop = MAPS[state.mapId]?.theme?.decorStyle === 'flatpop'; // B-079: neue Deko (alle Karten)
-  const style = themed(state.mapId, 'decor', DECOR_STYLE);
-  const flatTrees = flatpop && style.flatTrees; // B-072: Bäume und Hindernisse im neuen Stil
-  const firShare = style.firShare;
-  const terrain = new Set([...(state.water || []), ...(state.lava || [])]); // B-030: nie Deko auf Wasser oder Lava
-  // B-142 Nacharbeit (theme.paint): Büschel und Kiesel nur an Weg/Wasser/Hindernis, Blumen nur in kleinen Inseln
-  const grouped = flatpop ? groupedDecor(state.mapId, state.blocked, state.obstacles) : null;
-  for (let r = 0; r < ROWS; r++) {
-    for (let c = 0; c < COLS; c++) {
-      if (state.obstacles && state.obstacles.has(`${c},${r}`)) {
-        if (flatTrees) flat.drawObstacleFlat(ctx, c, r, obstacleKind(c, r), tileRand(c, r, 8) < firShare, Math.floor(tileRand(c, r, 3) * 3));
-        else drawObstacle(ctx, c, r);
-        continue;
-      }
-      const d = decorFor(c, r, state.blocked, state.obstacles, terrain);
-      if (!d) {
-        const sc = flatpop && scatterFor(c, r, state.blocked, state.obstacles, state.mapId);
-        if (sc && !(grouped && sc.kind === 'pebbles' && !grouped.near(c, r))) flat.drawScatter(ctx, sc, c * TILE + sc.ox * TILE, r * TILE + sc.oy * TILE);
-        continue;
-      }
-      if (grouped && d.kind === 'flower' && !grouped.flowers.has(`${c},${r}`)) continue;
-      if (grouped && (d.kind === 'tuft' || d.kind === 'pebble') && !grouped.small.has(`${c},${r}`)) continue;
-      const x = c * TILE + d.ox * TILE;
-      const y = r * TILE + d.oy * TILE;
-      if (crowns && d.kind === 'tree' && coveredByCrown(crowns, x, y)) continue;
-      if (flatTrees && d.kind === 'tree') {
-        flat.drawTree(ctx, x, y, d.variant, tileRand(c, r, 8) < firShare, 0.9);
-        continue;
-      }
-      if (flatpop && d.kind !== 'tree') {
-        if (d.kind === 'bush') flat.drawBush(ctx, x, y, d.variant);
-        else if (d.kind === 'rock') flat.drawRock(ctx, x, y, d.variant);
-        else if (d.kind === 'flower') flat.drawFlower(ctx, x, y, d.variant);
-        else if (d.kind === 'tuft') flat.drawTuft(ctx, x, y);
-        else flat.drawPebble(ctx, x, y);
-        continue;
-      }
-      if (d.kind === 'tree') drawTree(ctx, x, y, d.variant);
-      else if (d.kind === 'bush') drawBush(ctx, x, y, d.variant);
-      else if (d.kind === 'rock') drawRock(ctx, x, y, d.variant);
-      else if (d.kind === 'flower') drawFlower(ctx, x, y, d.variant);
-      else if (d.kind === 'tuft') drawTuft(ctx, x, y);
-      else drawPebble(ctx, x, y);
-    }
-  }
-  if (grouped) for (const b of grouped.blossoms) flat.drawBlossom(ctx, b.x, b.y, b.v); // Zusatzblüten der Wiesen-Inseln
-}
-
-const OBSTACLE_SHADE = 'rgba(10,40,15,0.35)';
-
-// Hindernis-Kachel: dunkler Grund, darauf Baum (dichter, zwei Kronen) oder Fels.
-function drawObstacle(ctx, c, r) {
-  const x0 = c * TILE;
-  const y0 = r * TILE;
-  ctx.fillStyle = OBSTACLE_SHADE;
-  ctx.fillRect(x0, y0, TILE, TILE);
-  const v = Math.floor(tileRand(c, r, 3) * 3);
-  if (obstacleKind(c, r) === 'rock') {
-    drawRock(ctx, x0 + TILE / 2, y0 + TILE / 2, v);
-  } else {
-    drawTree(ctx, x0 + TILE * 0.35, y0 + TILE * 0.6, v);
-    drawTree(ctx, x0 + TILE * 0.65, y0 + TILE * 0.4, 2 - v);
-  }
-}
-
-function drawTree(ctx, x, y, v) {
-  const size = LARGE_DECOR_RADIUS.tree - 3 - (2 - v); // 6..8, plus Schatten (+1,+2) <= Radius
-  disc(ctx, 'rgba(0,0,0,0.2)', x + 1, y + 2, size); // Schatten
-  disc(ctx, '#245a2a', x, y, size);
-  disc(ctx, '#2f7a36', x - 2, y - 2, size * 0.7);
-  disc(ctx, '#4a9c4e', x - 4, y - 4, size * 0.3);
-}
-
-function drawBush(ctx, x, y, v) {
-  // Breite 4+6 = 10 (= Radius), Oberkante 3+6+1 = 10
-  disc(ctx, '#2c6e33', x - 4, y + 1, 6);
-  disc(ctx, '#2c6e33', x + 4, y + 1, 6);
-  disc(ctx, '#38853e', x, y - 3, 6 + v * 0.5);
-}
-
-function drawRock(ctx, x, y, v) {
-  ctx.fillStyle = '#7d8088';
-  ctx.beginPath();
-  ctx.ellipse(x, y, 8 + v, 6 + v * 0.5, 0, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = '#a3a6ad';
-  ctx.beginPath();
-  ctx.ellipse(x - 2, y - 2, 4, 2.5, 0, 0, Math.PI * 2);
-  ctx.fill();
-}
-
-function drawFlower(ctx, x, y, v) {
-  const petals = ['#f4f1e6', '#f2c14e', '#e88aa8'][v];
-  for (let i = 0; i < 4; i++) {
-    const a = (i * Math.PI) / 2;
-    disc(ctx, petals, x + Math.cos(a) * 2.5, y + Math.sin(a) * 2.5, 1.8);
-  }
-  disc(ctx, '#d98a1f', x, y, 1.5);
-}
-
-function drawTuft(ctx, x, y) {
-  ctx.strokeStyle = '#5da654';
-  ctx.lineWidth = 1.5;
-  for (let i = -1; i <= 1; i++) {
-    ctx.beginPath();
-    ctx.moveTo(x + i * 2, y + 3);
-    ctx.lineTo(x + i * 4, y - 4);
-    ctx.stroke();
-  }
-}
-
-function drawPebble(ctx, x, y) {
-  ctx.fillStyle = '#9a9ca2';
-  ctx.beginPath();
-  ctx.ellipse(x, y, 3.5, 2.5, 0, 0, Math.PI * 2);
-  ctx.fill();
-}
-
-// Zeichnet in lokalen Koordinaten: Ursprung an der Feldkante, +x zeigt ins Feld.
-function atEdge(ctx, outer, inner, fn) {
-  const dx = inner.x - outer.x;
-  const dy = inner.y - outer.y;
-  // Kantenpunkt: Wegpunkt auf die Spielfeldgrenze geklemmt
-  const ex = Math.min(Math.max(outer.x, 0), WIDTH);
-  const ey = Math.min(Math.max(outer.y, 0), HEIGHT);
-  ctx.save();
-  ctx.translate(ex, ey);
-  ctx.rotate(Math.atan2(dy, dx));
-  fn();
-  ctx.restore();
-}
-
-// Eingang: Holztor mit zwei Pfosten und Balken.
-function drawGate(ctx, start, next) {
-  atEdge(ctx, start, next, () => {
-    const h = TILE / 2;
-    for (const s of [-1, 1]) {
-      ctx.fillStyle = GATE_WOOD;
-      ctx.fillRect(-4, s * (h + 1) - 5, 14, 10);
-      ctx.fillStyle = GATE_WOOD_LIGHT;
-      ctx.fillRect(-4, s * (h + 1) - 5, 14, 3);
-    }
-    // Querbalken ueber dem Weg
-    ctx.fillStyle = GATE_WOOD;
-    ctx.fillRect(2, -h, 5, TILE);
-    ctx.fillStyle = GATE_WOOD_LIGHT;
-    ctx.fillRect(2, -h, 2, TILE);
-  });
-}
-
-// Ausgang: kleine Burg (Steintor mit dunklem Eingang und Zinnen).
-function drawExit(ctx, end, prev) {
-  atEdge(ctx, end, prev, () => {
-    // +x zeigt hier ins Feld hinein (von der Kante weg)
-    const h = TILE / 2;
-    ctx.fillStyle = EXIT_STONE;
-    ctx.fillRect(-2, -h - 6, 16, TILE + 12);
-    ctx.fillStyle = EXIT_DARK;
-    ctx.fillRect(4, -10, 10, 20);
-    ctx.fillStyle = EXIT_STONE;
-    for (let i = -2; i <= 2; i++) ctx.fillRect(14, i * 9 - 3, 4, 6); // Zinnen
-  });
 }
 
 function drawHover(ctx, state, ui) {

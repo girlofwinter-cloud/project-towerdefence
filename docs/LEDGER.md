@@ -354,3 +354,9 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 - Ergebnis: fertig, Branch agent/aufraeumen-turmrollen, nur Docs
 - Tests: keine Code-Änderung
 - Entscheidungen: B-257 (#179) und B-258 (#183) ins Archiv verschoben; Worktrees td-koenigsjaeger und td-schutzbrecher entfernt (Mensch 30.11.: "räum auf").
+
+## 2026-11-30 · Tests aufräumen · Alter Canvas-Hintergrund raus, Testdateien zusammengelegt
+- Ergebnis: fertig, Branch agent/tests-aufraeumen
+- Tests: npm test 930 grün (vorher 970), test:balance 26 grün, test:e2e 160 grün
+- Entscheidungen: Mensch hat das Löschen der ~70 Tests zum alten Hintergrund freigegeben; Rückfall jetzt schlichte Kacheln (Weg bleibt sichtbar, auch bei Rasterfehler). Kontrast- und Lava-Tümpel-Test prüfen jetzt gegen den gemalten Weg/Tümpel. e2e- und nm-maps-Dateien nicht zusammengelegt (Parallelität bzw. kollidierende Helfer).
+- Offen: alte Bauvorlagen in docs/design/elemente nennen noch gelöschte Dateien (historisch, nicht angepasst)

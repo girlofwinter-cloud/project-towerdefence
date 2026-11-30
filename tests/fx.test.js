@@ -206,7 +206,7 @@ test('walkPhase: bei grossem und negativem time im Bereich und stetig', async ()
   assert.equal(walkPhase(5, 1, 0), walkPhase(50, 1, 0));
 });
 
-test('Gegner-Zeichnung: Hintergrund-Cache bleibt bei Gegnern aller Typen ungestoert, globalAlpha unveraendert', async () => {
+test('Gegner-Zeichnung: alle Typen im ganzen render(), save/restore und globalAlpha unveraendert', async () => {
   const hadOff = 'OffscreenCanvas' in globalThis;
   const { render } = await import('../src/render.js');
   const state = createGame();
@@ -291,11 +291,13 @@ test('Stil 1 Gegner: alle Typen zeichnen ausgewogen in alle Richtungen und gefro
 });
 
 test('Stil 1 Gegner: dunkle Kontur hebt sich >= 0,25 von jeder Wegfarbe ab, Hauptfarben je Typ werden gezeichnet', async () => {
-  const { MAPS, PATH_STYLE, FIGURE_STYLE: S } = await import('../src/config.js');
+  const { MAPS, FIGURE_STYLE: S } = await import('../src/config.js');
   const { brightness } = await import('../src/draw-utils.js');
-  for (const id of Object.keys(MAPS)) {
-    const road = { ...PATH_STYLE.colors, ...(MAPS[id].theme?.path || {}) }.mid;
-    assert.ok(Math.abs(brightness(S.outline) - brightness(road)) >= 0.25, `${id}: Kontur gegen Weg ${road}`);
+  const { paletteFor } = await import('../src/render-painted.js');
+  // gemalter Weg (Fläche und Mitte), normal und Albtraum
+  // Karten mit Moorweg (pathKind 'mud') zeichnen keinen path-Weg; ihr Kontrast steht im Test B-246
+  for (const id of Object.keys(MAPS)) for (const look of ['normal', 'nightmare']) for (const road of paletteFor(id, look).pathKind === 'mud' ? [] : paletteFor(id, look).path.slice(3)) {
+    assert.ok(Math.abs(brightness(S.outline) - brightness(road)) >= 0.25, `${id} ${look}: Kontur gegen Weg ${road}`);
   }
   const main = { grunt: '#6cc03a', runner: '#f4cf3a', tank: '#b5663e', boss: '#f2c14e', healer: '#f4f1e6', shielded: '#8a5326', mage: '#7a4bb0', skeleton: '#f2e9d8', necro: '#5b3d8a', beetle: '#b0703a', bat: '#4a3560', wisp: '#c9fff0', ember: '#ff7a1f', wail: '#d6def5', digger: '#7d6c58' };
   for (const type of ALL_ENEMIES) {
@@ -1408,17 +1410,9 @@ test('B-168: dodge-Effekt zeigt Text "Verfehlt", Blitz und Nachbild; reduziert o
 });
 
 // ---------- B-169: Panzerkäfer (Platzhalter-Darstellung) ----------
-test('B-169 Schicht-Anzeige: ein Segment je Schicht, ohne Schale nichts; shellBreak-Effekt zeichnet ausgewogen', async () => {
-  const { drawShellPips } = await import('../src/render-enemies.js');
+test('B-169 shellBreak-Effekt zeichnet ausgewogen', async () => {
   const { drawEffectOver } = await import('../src/render-fx.js');
-  const { enemyFigure } = await import('../src/figures.js');
   const { FX_STYLE: F } = await import('../src/config.js');
-  const f = enemyFigure('beetle', false);
-  const rects = (shell) => { const m = mockCtx(); drawShellPips(m.ctx, { x: 50, y: 50, shell }, f, 1); assert.equal(m.depth, 0); return m.counts.rect || 0; };
-  assert.equal(rects(5), 5);
-  assert.equal(rects(2), 2);
-  assert.equal(rects(0), 0);
-  assert.equal(rects(undefined), 0);
   // B-169 final: Splitter-Dreiecke und Ring, ausgewogen auch reduziert und bei kaputten Werten
   const sb = (age, reduced) => { const m = mockCtx(); drawEffectOver(m.ctx, { kind: 'shellBreak', x: 50, y: 50, ttl: F.shellBreak.life - age, max: F.shellBreak.life }, reduced); assert.equal(m.depth, 0); return m.counts; };
   assert.equal(sb(0.05, false).closePath, F.shellBreak.shards);
@@ -2480,4 +2474,58 @@ test('B-258 Rüstung gebrochen: Riss-Schild solange armorBrokenUntil läuft, ble
   const withMark = strokes(s);
   a.armorBrokenUntil = s.time - 1;
   assert.ok(withMark > strokes(s), 'Zeichen nur während des Bruchs');
+});
+
+// ---------- B-006: Heiler und Schildträger (aus game.test.js hierher verschoben) ----------
+test('B-006 Render: Healer/Schildträger zeichnen ausgewogen, innerhalb des Radius, Aura mit richtigem Radius', async () => {
+  const { drawEnemy, drawHealAura } = await import('../src/render-enemies.js?b006');
+  const HEAL = ENEMY_TYPES.healer;
+  for (const type of ['healer', 'shielded']) {
+    for (const time of [0, 0.7, 2.1]) {
+      const r = await recordEnemy({ type, id: 5 }, time);
+      assert.equal(r.depth, 0, `${type}: save/restore`);
+      assert.equal(r.props.globalAlpha, undefined);
+      // Stil 1: Figur in Goblin-Größe (Entwurf 46 x 50 px bei Kachel 57), Schatten-Ellipse großzügig mitgezählt
+      const x = enemyExtent(r);
+      assert.ok(x.w <= 1.1 && x.h <= 1.2, `${type}: Figur zu gross (${x.w.toFixed(2)} x ${x.h.toFixed(2)} Kacheln)`);
+    }
+  }
+  const radiiOf = (type, time) => {
+    const arcs = [];
+    let alphaDepth = 0;
+    const props = {};
+    const ctx = new Proxy({}, {
+      get(_, k) {
+        if (k in props) return props[k];
+        return (...a) => {
+          if (k === 'arc') arcs.push(a[2]);
+          if (k === 'save') alphaDepth++;
+          if (k === 'restore') alphaDepth--;
+        };
+      },
+      set(_, k, v) { props[k] = v; return true; },
+    });
+    drawHealAura(ctx, { type, x: 50, y: 50 }, time);
+    assert.equal(alphaDepth, 0);
+    assert.equal(props.globalAlpha, undefined);
+    return arcs;
+  };
+  const arcs = radiiOf('healer', 1);
+  assert.equal(arcs.length, 1);
+  assert.ok(Math.abs(arcs[0] - HEAL.healRadius * TILE) <= HEAL.healRadius * TILE * 0.1, `Aura-Radius ${arcs[0]}`);
+  assert.notEqual(radiiOf('healer', 0.3)[0], radiiOf('healer', 1.1)[0], 'pulsiert über time');
+  assert.equal(radiiOf('grunt', 1).length, 0, 'nur Healer haben eine Aura');
+  assert.equal(radiiOf('shielded', 1).length, 0);
+  assert.equal(typeof drawEnemy, 'function');
+});
+
+test('B-006 Render: render() zeichnet Healer samt Aura, ausgewogen, Alpha unverändert', async () => {
+  const { render } = await import('../src/render.js?b006');
+  const s = createGame();
+  s.enemies.push({ id: 1, type: 'healer', x: 100, y: 100, radius: 11, hp: 5, maxHp: 10, slowUntil: 0, slowFactor: 1, dist: 10, speed: 1 });
+  s.enemies.push({ id: 2, type: 'shielded', x: 140, y: 100, radius: 13, hp: 5, maxHp: 10, slowUntil: 99, slowFactor: 0.5, dist: 20, speed: 1 });
+  const m = mockCtx();
+  render(m.ctx, s, {});
+  assert.equal(m.depth, 0);
+  assert.equal(m.props.globalAlpha, undefined);
 });
