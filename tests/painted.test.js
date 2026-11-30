@@ -49,7 +49,8 @@ test('Stil 1 (alle Karten): kein Baum, Fels oder Klippenstück auf einer bebauba
 function checkNothingOnBuildable(id) {
   const s = createGame({ mapId: id });
   const sc = buildPaintedScene(s);
-  assert.ok(sc.trees.length > 30, `${id}: Rahmenwald vorhanden`);
+  // race: Rand voller Deko, Grenze vom Menschen am 30.11. freigegeben
+  assert.ok(sc.trees.length > (id === 'race' ? 5 : 30), `${id}: Rahmenwald vorhanden`);
   const buildable = buildableOf(s);
   for (const t of [...sc.trees, ...sc.rocks]) {
     const box = toGame(t.box);
@@ -76,7 +77,8 @@ test('Stil 1 (alle Karten): Burg am Ausgang, Fahne an jedem Eingang; Burg und Kl
     const sc = buildPaintedScene(s);
     const paths = (s.paths || [s.path]).slice(0, s.entranceCount); // B-211: Friedhof-Wege sind keine Eingänge
     assert.equal(sc.flags.length, paths.length, `${id}: eine Fahne je Eingang`);
-    assert.equal(sc.castles.length, 1, `${id}: eine Burg am gemeinsamen Ausgang`);
+    // B-268: Grand-Prix-Ring ohne Burg (Mensch, 30.11.), den Ausgang markiert der Zielbogen
+    assert.equal(sc.castles.length, MAPS[id].theme?.painted?.noCastle ? 0 : 1, `${id}: eine Burg am gemeinsamen Ausgang`);
     for (const el of [...sc.castles, ...sc.cliffs]) {
       const [x0, y0, x1, y1] = toGame(el.box);
       assert.ok(x1 <= 0 || x0 >= WIDTH || y1 <= 0 || y0 >= HEIGHT, `${id}: ${el.kind} ragt ins Feld (${x0},${y0},${x1},${y1})`);
@@ -95,6 +97,7 @@ test('Stil 1 (alle Karten): Burg am Ausgang, Fahne an jedem Eingang; Burg und Kl
       const y = p.points[0].y, fl = toGame(sc.flags[i].box);
       assert.ok(fl[0] < 0 && fl[1] < y + 2 * TILE && fl[3] > y - 2 * TILE, `${id}: Fahne ${i} am Eingang`);
     });
+    if (!sc.castles.length) continue;
     const end = paths[0].points.at(-1), castle = toGame(sc.castles[0].box);
     // Burg auf der Seite, auf der der Weg das Feld verlässt (race: links), ganz im Rand
     const side = end.x <= 0 ? castle[2] <= 0 : castle[0] >= WIDTH;

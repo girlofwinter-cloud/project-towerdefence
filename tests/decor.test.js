@@ -52,3 +52,67 @@ test('B-212 Nachtfriedhof: keine Hindernisse auf Friedhöfen und Nebenwegen', ()
   assert.ok(yard.length > 15);
   for (const [c, r] of yard) assert.ok(!s.obstacles.has(`${c},${r}`), `Hindernis auf ${c},${r}`);
 });
+
+// ---------- B-268: Grand-Prix-Ring, Rand-Deko (nur Optik) ----------
+test('B-268 Rennstrecke: Rand-Deko nicht auf Wegkacheln, höchstens maxOverhang im Feld, Hindernisse neben dem Weg', async () => {
+  const { raceDecoParts } = await import('../src/painted-race.js');
+  const { PAINTED_STYLE, PAINTED_PALETTE } = await import('../src/config.js');
+  const U = PAINTED_STYLE.unit, FW = COLS * U, FH = ROWS * U;
+  const over = (MAPS.race.theme.painted.maxOverhang ?? PAINTED_PALETTE.maxOverhang ?? 0.3) * U;
+  const path = pathTiles(MAPS.race.waypoints);
+  const parts = raceDecoParts();
+  assert.ok(parts.length >= 15, 'alle Teile der Vorlage');
+  for (const { kind, box: [x0, y0, x1, y1] } of parts) {
+    // Eindringtiefe ins Feld (0 = ganz im Rand)
+    const depth = x1 <= 0 || x0 >= FW || y1 <= 0 || y0 >= FH ? 0 : Math.min(x1, FW - x0, y1, FH - y0);
+    assert.ok(depth <= over, `${kind}: ${depth.toFixed(1)} px im Feld (höchstens ${over.toFixed(1)})`);
+    for (const key of path) {
+      const [c, r] = key.split(',').map(Number);
+      const hit = Math.min(x1, (c + 1) * U) - Math.max(x0, c * U) > 0 && Math.min(y1, (r + 1) * U) - Math.max(y0, r * U) > 0;
+      // Zielbogen überspannt die Ausfahrt (Vorlage: 6 px Überhang), sonst keine Deko auf dem Weg
+      if (kind === 'arch') assert.ok(!hit || x1 <= 7, 'Zielbogen höchstens 7 px im Feld');
+      else assert.ok(!hit, `${kind} auf Wegkachel ${key}`);
+    }
+  }
+  const s = createGame({ mapId: 'race' });
+  for (const k of s.obstacles) assert.ok(!path.has(k), `Hindernis ${k} auf dem Weg`);
+});
+
+test('B-268 Rennstrecke: dayReserve deckt alle Deko-Boxen, keine Randbäume darin, keine Burg, Zielbogen über der Ziellinie', async () => {
+  const { raceDecoParts } = await import('../src/painted-race.js');
+  const { NM_MAPS } = await import('../src/nm-maps/index.js');
+  const { buildPaintedScene } = await import('../src/render-painted.js');
+  const { RACE_DECO, RACE_TRACK } = await import('../src/config.js');
+  const reserve = NM_MAPS.race.dayReserve;
+  const inside = (a, b) => a[0] >= b[0] && a[1] >= b[1] && a[2] <= b[2] && a[3] <= b[3];
+  const hit = (a, b) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
+  for (const p of raceDecoParts()) assert.ok(reserve.some((r) => inside(p.box, r)), `${p.kind} nicht in dayReserve`);
+  const sc = buildPaintedScene(createGame({ mapId: 'race' }));
+  for (const t of sc.trees) assert.ok(!reserve.some((r) => hit(t.box, r)), `Randbaum in der Deko (${t.x}, ${t.y})`);
+  assert.equal(sc.castles.length, 0, 'keine Burg auf der Rennstrecke');
+  // Ziel: Banner endet über der Wegmitte, Pfosten stehen ober- und unterhalb der Ziellinie
+  const [, fy0, , fy1] = RACE_TRACK.finishLine, mid = (fy0 + fy1) / 2;
+  assert.ok(RACE_DECO.arch.banner[3] < mid && RACE_DECO.arch.feet[0] < fy0 && RACE_DECO.arch.feet[1] > fy1);
+});
+
+test('B-268 Rennstrecke: Marken crowd (24 springende Köpfe) fehlen im Rasterbild, Wellenfahne kariert', async () => {
+  const { raceCrowd } = await import('../src/painted-race.js');
+  const { buildPaintedScene, buildPaintedSvg } = await import('../src/render-painted.js');
+  const { RACE_DECO, TILE, PAINTED_STYLE } = await import('../src/config.js');
+  const K = TILE / PAINTED_STYLE.unit;
+  const s = createGame({ mapId: 'race' });
+  const sc = buildPaintedScene(s);
+  const { heads, cheer } = raceCrowd();
+  assert.equal(sc.marks.crowd.length, RACE_DECO.cheer);
+  assert.equal(new Set(cheer).size, cheer.length, 'keine Doppelten');
+  const svg = buildPaintedSvg(s);
+  const headAt = (h) => `<circle cx="${h.x}" cy="${h.y}" r="${RACE_DECO.head.r}"`;
+  cheer.forEach((i, n) => {
+    assert.ok(!svg.includes(headAt(heads[i])), `springender Kopf ${i} im Rasterbild`);
+    assert.deepEqual(sc.marks.crowd[n], [Math.round(heads[i].x * K * 10) / 10, Math.round(heads[i].y * K * 10) / 10]);
+  });
+  const still = heads.filter((_, i) => !cheer.includes(i));
+  assert.ok(still.every((h) => svg.includes(headAt(h))), 'ruhige Köpfe im Rasterbild');
+  assert.match(svg, /<g class="flag"[^>]*>.*?fill="url\(#p-karo\)"/, 'Fahnentuch kariert');
+  assert.ok(!buildPaintedSvg(createGame({ mapId: 'meadow' })).includes('race-deco'), 'Wiese ohne Renn-Deko');
+});

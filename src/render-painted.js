@@ -255,7 +255,8 @@ export function buildPaintedScene(state, look = 'normal') {
     scene.flags.push(flagAt(start, (c, r) => ![blocked, obstacles, water, lavaTiles].some((set) => set.has(`${c},${r}`))));
     // Mehrere Wege mit gemeinsamem Ausgang (Zangenangriff, Zwei Fronten): eine Burg
     const castle = landmark('castle', CASTLE, P.castleScale, end);
-    if (!scene.castles.some((c) => c.tx === castle.tx && c.ty === castle.ty)) scene.castles.push(castle);
+    // B-268: Grand-Prix-Ring ohne Burg (Mensch): den Ausgang markiert der Zielbogen
+    if (!pal.noCastle && !scene.castles.some((c) => c.tx === castle.tx && c.ty === castle.ty)) scene.castles.push(castle);
     for (const e of [start, end]) {
       const k = P.keepOut;
       if (e.side === 'left') keep.push([-MU - 50, e.y - k, 0, e.y + k]);
@@ -627,7 +628,9 @@ export function buildPaintedSvg(state, opts = {}) {
     out.push(`<g class="castle" transform="translate(${c.tx} ${c.ty}) scale(${c.s})">${CASTLE.svg}`
       + '<circle cx="40" cy="20" r="9" fill="#d9d3c8" stroke="#2b1a10" stroke-width="2" opacity=".7"/><circle cx="46" cy="4" r="7" fill="#e6e0d4" opacity=".5"/></g>');
   }
-  for (const fl of sc.flags) out.push(`<g class="flag" transform="translate(${fl.tx} ${fl.ty}) scale(${fl.s})">${FLAG.svg}</g>`);
+  // B-268: Grand-Prix-Ring: Tuch der Wellenfahne kariert (p-karo aus raceSvg) statt rot, ohne Glanzstrich
+  const flagSvg = sc.race ? FLAG.svg.replace('fill="#c4452f"', 'fill="url(#p-karo)"').replace(/<path d="M22 18 H86"[^>]*\/>/, '') : FLAG.svg;
+  for (const fl of sc.flags) out.push(`<g class="flag" transform="translate(${fl.tx} ${fl.ty}) scale(${fl.s})">${flagSvg}</g>`);
   out.push('</g></svg>');
   return out.join('');
 }

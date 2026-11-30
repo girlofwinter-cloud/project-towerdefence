@@ -2,7 +2,7 @@
 
 Erzeugt aus `tokens.json` mit `node scripts/design-tokens.mjs`. Nicht von Hand 채ndern.
 
-## Farben (423)
+## Farben (438)
 
 | Token | Wert | Verwendung |
 |---|---|---|
@@ -189,6 +189,21 @@ Erzeugt aus `tokens.json` mit `node scripts/design-tokens.mjs`. Nicht von Hand �
 | `race-karo-dark` | `#1e1c20` | Karte Grand-Prix-Ring (B-267): Karo dunkel (Start-/Ziellinie, Muster p-karo). |
 | `race-tire` | `#2a2626` | Karte Grand-Prix-Ring (B-267): Reifen des Reifenstapels. |
 | `race-tire-hi` | `#5a5454` | Karte Grand-Prix-Ring (B-267): Reifen oben (Lauffl채che des obersten Reifens). |
+| `race-concrete` | `#ddd5c4` | Karte Grand-Prix-Ring (B-268): Beton der Garagen und der Rennleitung. |
+| `race-steel` | `#9aa3ad` | Karte Grand-Prix-Ring (B-268): Stahl: Leitplanken, Masten, Pfosten. |
+| `race-stand` | `#4a4a52` | Karte Grand-Prix-Ring (B-268): Trib체nen-Grund. |
+| `race-stand-line` | `#6a6a74` | Karte Grand-Prix-Ring (B-268): Sitzreihen der Trib체nen. |
+| `race-pit-dark` | `#2e2b2b` | Karte Grand-Prix-Ring (B-268): Garagentor innen (offen). |
+| `race-pad` | `#6a6c72` | Karte Grand-Prix-Ring (B-268): Hubschrauber-Landeplatz. |
+| `race-lamp-off` | `#5a2a26` | Karte Grand-Prix-Ring (B-268): Startampel, Lampe aus. |
+| `race-lamp-red` | `#ff4a3a` | Karte Grand-Prix-Ring (B-268): Startampel, Lampe an (Bewegung, B-269). |
+| `race-team-violet` | `#a98ae0` | Karte Grand-Prix-Ring (B-268): Teamfarbe violett (Garage 5), Publikum-Hemd. |
+| `race-ad-green` | `#2e7a3a` | Karte Grand-Prix-Ring (B-268): Werbebande GOBLIN-GRIP REIFEN, Fankurven-Banner. |
+| `race-ad-violet` | `#6a4a9a` | Karte Grand-Prix-Ring (B-268): Werbebande KOBOLD-KOLBEN. |
+| `race-skin-1` | `#f0c9a0` | Karte Grand-Prix-Ring (B-268): Publikum Kopf hell. |
+| `race-skin-2` | `#d9a477` | Karte Grand-Prix-Ring (B-268): Publikum Kopf mittel. |
+| `race-skin-3` | `#a86f48` | Karte Grand-Prix-Ring (B-268): Publikum Kopf dunkel. |
+| `race-skin-4` | `#7fbf6a` | Karte Grand-Prix-Ring (B-268): Publikum Kopf Goblin. |
 | `nm-graveyard-mud-core` | `#1a0e14` | Karte Nachtfriedhof B (B-246): Albtraum: Moorweg Fl채che (Entwurf #2a1a20, dunkler gesetzt: Kontrast zu nm-graveyard-2 1,51:1). |
 | `nm-graveyard-mud-wet` | `#0c060a` | Karte Nachtfriedhof B (B-246): Albtraum: nasse Spurrinnen. |
 | `nm-graveyard-mud-clod` | `#5a3a40` | Karte Nachtfriedhof B (B-246): Albtraum: Erdklumpen-Striche. |

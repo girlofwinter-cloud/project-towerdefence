@@ -345,10 +345,22 @@ export const MAPS = {
     theme: {
       painted: {
         pathKind: 'asphalt', noVignette: true,
+        // B-268: keine Burg am Ausgang (Mensch, 30.11.): das Ziel markiert der Karo-Zielbogen; Randbäume lichter (Tribünen, Boxen)
+        noCastle: true, treeChance: 0.5,
         // Weg: Grasschatten (path-groove), Kontur (ink), Randlinie (race-line), Asphalt, Fahrbahnmitte
         path: ['#3a6a2c', '#2b1a10', '#f6f1e4', '#6a6c73', '#80828a'],
         // Rennstrecke: Linie/Markierung, Curb rot (flag-red), Bremsspur, Karo dunkel, Reifen, Reifen oben
-        race: { line: '#f6f1e4', red: '#c4452f', rubber: 'rgba(24,22,26,0.32)', karoDark: '#1e1c20', tire: '#2a2626', tireHi: '#5a5454' },
+        race: { line: '#f6f1e4', red: '#c4452f', rubber: 'rgba(24,22,26,0.32)', karoDark: '#1e1c20', tire: '#2a2626', tireHi: '#5a5454',
+          // B-268 Rand-Deko: Beton, Stahl, Tribüne/Sitzreihen, Garagentor innen, Landeplatz, Ampel aus, Glas (sky-a, hell), ink, cream
+          concrete: '#ddd5c4', steel: '#9aa3ad', stand: '#4a4a52', standLine: '#6a6a74', pitDark: '#2e2b2b', pad: '#6a6c72',
+          lampOff: '#5a2a26', glass: ['#cdeefa', '#8fd0e8'], ink: '#2b1a10', cream: '#fff3d2',
+          // Teamfarben der Garagen (level-3, hp-good, gold, ab-freeze-a, race-team-violet), Weste der Streckenposten (level-3)
+          teams: ['#ff8a3d', '#74d048', '#f2c14e', '#8fd8f2', '#a98ae0'], vest: '#ff8a3d', heart: '#e0393e',
+          // Werbebanden: race-ad-green, sell-b, gold-dark, ice-deep, race-ad-violet
+          ads: ['#2e7a3a', '#a8412c', '#b9851d', '#1f5d96', '#6a4a9a'],
+          // Publikum: Hemden (heart, gold, hp-good, ab-freeze-a, level-3, race-team-violet, cream, ice-deep), Köpfe race-skin-1..4
+          shirts: ['#e0393e', '#f2c14e', '#74d048', '#8fd8f2', '#ff8a3d', '#a98ae0', '#fff3d2', '#1f5d96'],
+          skins: ['#f0c9a0', '#d9a477', '#a86f48', '#7fbf6a'], shadow: 'rgba(20,30,10,0.35)' },
         // Reifenstapel außen an den Kurven (17,2) und (12,10): [Form, Maßstab] (Entwurf 48 -> 57)
         obstacleShapes: { '18,1': ['tires', 1.19], '11,11': ['tires', 1.19] },
       },
@@ -1262,6 +1274,41 @@ export const RACE_TRACK = {
   // Schriftzüge: [Text, Mitte x, Mitte y, Drehung]; 14 px, Sperrung 1,5, Kontur ink 3; Breite je Zeichen (textLength)
   labels: [['START', 185, 147, 0], ['BOGEN', 484, 318, 0], ['HAARNADEL', 997, 370, -90], ['SERPENTINE', 541, 489, 0], ['ZIEL', 200, 660, 0]],
   font: 14, spacing: 1.5, charW: 11, textH: 14, outline: 3,
+};
+
+// B-268: Rand-Deko des Grand-Prix-Rings (Bauvorlage Karte-Rennstrecke, „Rand-Deko“), Entwurfs-px, Feld ab 0,0, Fuß = unten Mitte.
+// Boxen [x0, y0, x1, y1]. Nur Optik. Bewegte Teile (Fahnentücher, Rotor, Ampel-Lampen an, Rotlicht, springende Köpfe) malt B-269.
+export const RACE_DECO = {
+  seed: 7,                                       // Zufall des Publikums (Hemd, Kopf, springende Köpfe)
+  head: { r: 3.2, body: [4.5, 3], bodyDy: 5 },   // Kopf r, Schultern rx/ry und Abstand unter dem Kopf
+  cheer: 24,                                     // springende Köpfe (Marke crowd, fehlen im Rasterbild)
+  // Haupttribüne oben: Dachkante 7 (ink) + 3 (flag-red, Strich 14/14); Köpfe: Abstand 12 waagrecht, Reihen 13, versetzt 6
+  stand: { box: [300, -54, 1000, -14], roof: [7, 3, 14], rows: [-42, -29, -16], step: 12, shift: 6 },
+  ads: { y: [-13, -1], w: 140, font: 9, maxText: 130, charW: 6.4, texts: ['GOBLIN-GRIP REIFEN', 'OGERKRAFT ÖL', 'FUNKENBRÄU', 'TROLLHAMMER BREMSEN', 'KOBOLD-KOLBEN'] },
+  // Startampel: als Brücke quer über der Startlinie im oberen Rand (links neben dem Eingang steht schon die Wellenfahne);
+  // Kasten 64 x 28, 5 Lampen r 6 im Abstand 12, zwei Masten bis zum Fuß
+  lights: { box: [82, -50, 146, -22], lamps: [90, 102, 114, 126, 138], lampY: -36, r: 6, masts: [86, 142], foot: -4 },
+  // Kurventribüne links: 3 Spalten Köpfe, Reihen 13 versetzt 6, Aufschrift senkrecht 9 px auf der Feldseite
+  curve: { box: [-66, 250, -24, 600], cols: [-59, -49, -39], row0: 262, step: 13, shift: 6, strip: 9, font: 9, text: 'KURVENTRIBÜNE' },
+  // Zielbogen an der Ausfahrt: Pfosten x -7 (Füße y 618 und 698), Banner Karo, Schild ink 14 x 36, „ZIEL“ 11 px, 3 Herzwimpel r 5
+  arch: { x: -7, feet: [618, 698], banner: [-20, 560, 6, 640], sign: [14, 36], font: 11, pennants: [-16, -7, 2], pennantY: 552, pennantR: 5 },
+  // Rennleitung rechts: Körper 130 hoch (Karo-Streifen 14 bei y 300), Glaskanzel 50, Dach 8, Fahnenmast bis y 96, Rotlicht (1177, 112)
+  control: { x: [1150, 1204], foot: 330, body: 130, karoY: 300, karoH: 14, glass: 50, roof: 8, mastX: 1190, mastTop: 96, beacon: [1177, 112] },
+  // 5 Garagen ab y 380, je 60 x 64, Abstand 8: Dachstreifen 10, offenes Tor 26 x 44, Nummernschild r 13 (Nummer 15 px)
+  garages: { x: [1146, 1206], y: 380, h: 64, gap: 8, roof: 10, door: [26, 44], plate: 13, font: 15, nums: [7, 13, 3, 22, 9] },
+  // Boxengasse in der Seitenzone rechts (nur bei breitem Fenster sichtbar): Breite 38, Asphalt 30, Pfeile 12 alle 120
+  pit: { x: 1240, y: [160, 760], w: 38, asphalt: 30, arrow: 12, every: 120, font: 9, text: 'BOXENGASSE' },
+  // Fankurve unten: 2 Reihen Köpfe, Banner y 800..812
+  fans: { box: [420, 806, 820, 852], rows: [826, 839], step: 12, shift: 6, banner: [800, 812], font: 9, text: 'FANKURVE · HOPP HOPP GOBLINS' },
+  grill: { at: [850, 846], size: [16, 10] },
+  // Landeplatz: Platz r 30, Ring r 25 (Strich 8/6), „H“; Hubschrauber Maßstab 0,55, Mitte Rumpf (Nabe des Rotors darüber)
+  pad: { at: [1176, 834], r: 30, ring: 25, dash: [8, 6], font: 22, heli: [1176, 823], scale: 0.55 },
+  // Streckenposten (Fuß), Box 18 x 44; Fahnentuch in der Bewegungsschicht
+  marshals: [[180, -6], [1100, -6], [1176, 350], [360, 846]], marshalBox: [18, 44],
+  // Reifenstapel im Rand (Fuß, Form wie Hindernis, Maßstab 1,19)
+  tires: [[1176, -30], [-40, 840]], tireScale: 1.19,
+  // Leitplanken: [x0, y0, x1, y1] als Mittellinie, Strich 6 ink + 3 race-steel; rechts Lücke an den Garagen
+  rails: [[300, -2, 1000, -2], [1143, 0, 1143, 380], [1143, 732, 1143, 798], [420, 800, 820, 800]], railW: [6, 3],
 };
 
 // Stil 1, Plan G9: Palette und Elemente des gemalten Hintergrunds. Basis = Wiese (Farben aus dem Entwurf);
