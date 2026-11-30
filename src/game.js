@@ -208,10 +208,14 @@ export function towerStats(tower, modifiers) {
   const lvl = tower.level - 1;
   const dmgMod = modifiers?.towerDamage?.[tower.type] ?? 1;
   const slowMod = modifiers?.slowStrength ?? 1;
+  // B-258: Höchststufe kann eigenen Schadensfaktor und Kettenabfall haben (Blitzturm)
+  const master = tower.level === MAX_LEVEL ? base.master : null;
+  const levelFactor = master?.levelDamage ?? LEVEL_DAMAGE[tower.level] ?? Math.pow(1.5, lvl);
   return {
     ...base,
     ...(base.slow ? { slow: base.slow * slowMod } : {}),
-    damage: base.damage * (LEVEL_DAMAGE[tower.level] ?? Math.pow(1.5, lvl)) * dmgMod,
+    ...(master?.chainFalloff ? { chainFalloff: master.chainFalloff } : {}),
+    damage: base.damage * levelFactor * dmgMod,
     range: base.range * Math.pow(1.1, lvl) * (modifiers?.towerRange ?? 1), // B-236: Bonus Reichweite
     // B-030: überhitzter Turm (neben Lava) schießt langsamer
     rate: base.rate * Math.pow(0.92, lvl) * (tower.overheated ? LAVA.overheat : 1),

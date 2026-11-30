@@ -635,7 +635,7 @@ export const TOWER_TYPES = {
     rate: 0.8,
     projectileSpeed: 0, // Blitz trifft sofort, kein Projektil
     // Kettenblitz: springt auf bis zu chainCount weitere Gegner im Umkreis chainRange (Kacheln);
-    // jeder Sprung macht nur chainFalloff (Anteil) des Schadens des vorigen Treffers. Skaliert nicht mit der Stufe.
+    // jeder Sprung macht nur chainFalloff (Anteil) des Schadens des vorigen Treffers. Skaliert nicht mit der Stufe (Ausnahme Stufe 3: master.chainFalloff).
     chainCount: 6,
     chainRange: 2.2,
     chainFalloff: 0.9,
@@ -647,7 +647,9 @@ export const TOWER_TYPES = {
     // B-175 Stufe 3 "Sturmspule", Gewitter: alle stormEvery Sekunden ein Einschlag in Reichweite;
     // Flächenschaden stormDamage (Anteil des Turmschadens) im Umkreis stormRadius (Kacheln), trifft auch Flieger.
     // B-258: Zielwahl zählt je Gegner im Umkreis 1, dazu protectWeight je geschütztem Gegner (Schild, Schale) oder Zauberer.
-    master: { name: 'Sturmspule', stormEvery: 3, stormRadius: 1.2, stormDamage: 2, protectWeight: 3 },
+    // B-258 (Mensch 30.11.: mehr Schaden auf Höchststufe): levelDamage ersetzt LEVEL_DAMAGE[3], chainFalloff ersetzt
+    // den Kettenabfall des Grundturms (Kette verliert je Sprung weniger).
+    master: { name: 'Sturmspule', stormEvery: 2.5, stormRadius: 1.2, stormDamage: 2, protectWeight: 3, levelDamage: 2, chainFalloff: 0.93 },
   },
 };
 
@@ -667,7 +669,7 @@ const MASTER_TEXTS = {
   cannon: (m) => `${m.name}, Brandfläche: Die Explosion lässt den Boden ${num(m.burnDuration)} s brennen (${pct(m.burnShare)} des Treffers je Sekunde).`,
   frost: (m) => `${m.name}, Eisboden: Am Treffpunkt bleibt ${num(m.iceDuration)} s eine Eisfläche, die Gegner darauf verlangsamt (nicht Glutlinge und Flieger).`,
   sniper: (m) => `${m.name}, Markieren: Das Ziel nimmt ${num(m.markDuration)} s lang ${pct(m.markBonus)} mehr Schaden von allen Türmen.`,
-  lightning: (m) => `${m.name}, Gewitter: Alle ${num(m.stormEvery)} s schlägt ein Blitz bevorzugt bei geschützten Gegnern und Zauberern ein und bricht Schutz im Umkreis (${pct(m.stormDamage)} des Turmschadens im Umkreis von ${num(m.stormRadius)} Kacheln, auch Flieger).`,
+  lightning: (m) => `${m.name}, Gewitter: Alle ${num(m.stormEvery)} s schlägt ein Blitz bevorzugt bei geschützten Gegnern und Zauberern ein und bricht Schutz im Umkreis (${pct(m.stormDamage)} des Turmschadens im Umkreis von ${num(m.stormRadius)} Kacheln, auch Flieger). Die Kette verliert je Sprung nur ${pct(1 - m.chainFalloff)}.`,
 };
 for (const [type, build] of Object.entries(MASTER_TEXTS)) TOWER_TYPES[type].master.text = build(TOWER_TYPES[type].master);
 // B-167: dazu je Turm ein Satz, ob er Flieger trifft (Tooltip und Turm-Info).
