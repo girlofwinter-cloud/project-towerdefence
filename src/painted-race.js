@@ -55,7 +55,7 @@ export function raceScene(map) {
     }
   }
   const g = RT.grid;
-  g.slots.forEach(([x, y], i) => marks.push({ kind: 'slot', n: i + 1, rect: toGame([x, y, x + g.size, y + g.size]) }));
+  g.slots.forEach(([x, y], i) => marks.push({ kind: 'slot', n: i + 1, rect: toGame([x, y, x + g.size[0], y + g.size[1]]) }));
   marks.push({ kind: 'start', rect: toGame(RT.startLine) }, { kind: 'finish', rect: toGame(RT.finishLine) });
   for (const [text, x, y, rot] of RT.labels) {
     const w = text.length * RT.charW;
@@ -105,10 +105,10 @@ export function raceSvg(rs, paths, c) {
   out.push(`<path class="race-mid" d="${d}" fill="none" stroke="${C.line}" stroke-width="${RT.line.w}" stroke-dasharray="${RT.line.dash.join(' ')}" stroke-linecap="butt" opacity="${RT.line.alpha}" mask="url(#p-race-mid)"/>`);
   // Bremsspuren
   out.push(`<path class="race-brake" d="${rs.draw.brakes.map(([a, b]) => `M${pt(a)} L${pt(b)}`).join(' ')}" stroke="${C.rubber}" stroke-width="${RT.brake[3]}" stroke-linecap="round" fill="none"/>`);
-  // Startaufstellung: Winkel mit Öffnung nach links, Ziffer mittig
-  const g = RT.grid;
-  out.push(...g.slots.map(([x, y], i) => `<path d="M${x} ${y} H${x + g.size} V${y + g.size} H${x}" fill="none" stroke="${C.line}" stroke-width="${g.w}" stroke-linejoin="round"/>`
-    + `<text x="${x + g.size / 2}" y="${f(y + g.size / 2 + g.digit * 0.36)}" text-anchor="middle" font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="${g.digit}" fill="${C.line}">${i + 1}</text>`));
+  // Startaufstellung: geschlossene Kästen, Ziffer mittig
+  const g = RT.grid, [sw, sh] = g.size;
+  out.push(...g.slots.map(([x, y], i) => rect([x, y, x + sw, y + sh], `rx="2" fill="none" stroke="${C.line}" stroke-width="${g.w}"`)
+    + `<text x="${f(x + sw / 2)}" y="${f(y + sh / 2 + g.digit * 0.36)}" text-anchor="middle" font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="${g.digit}" fill="${C.line}">${i + 1}</text>`));
   // Start- und Ziellinie (Karo)
   for (const [x0, y0, x1, y1] of [RT.startLine, RT.finishLine]) out.push(`<g transform="translate(${x0} ${y0})">${rect([0, 0, x1 - x0, y1 - y0], 'fill="url(#p-karo)"')}</g>`);
   // Schriftzüge
@@ -140,45 +140,38 @@ export const TIRES = {
 const FONT = 'font-family="Arial Black, Arial, sans-serif" font-weight="900"';
 const box = (x0, y0, x1, y1) => [x0, y0, x1, y1];
 
-// Publikum: alle Köpfe (Entwurfs-px) mit Hemd und Haut aus einem festen Zufall; cheer = Index der springenden Köpfe
+
+// Publikum: alle Köpfe der Haupttribüne (Entwurfs-px) mit Hemd und Haut aus einem festen Zufall; cheer = Index der springenden Köpfe
 export function raceCrowd() {
   let s = RD.seed;
   const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
   const heads = [];
-  const add = (x, y) => heads.push({ x, y, shirt: Math.floor(rnd() * 8), skin: Math.floor(rnd() * 4) });
-  const { box: [sx0, , sx1], rows, step, shift } = RD.stand;
-  rows.forEach((y, i) => { for (let x = sx0 + 6 + (i % 2) * shift; x <= sx1 - 6; x += step) add(x, y); });
-  const C = RD.curve, cy1 = C.box[3] - 6;
-  C.cols.forEach((x, i) => { for (let y = C.row0 + (i % 2) * C.shift; y <= cy1; y += C.step) add(x, y); });
-  const F = RD.fans;
-  F.rows.forEach((y, i) => { for (let x = F.box[0] + 6 + (i % 2) * F.shift; x <= F.box[2] - 6; x += F.step) add(x, y); });
-  // springende Köpfe: ohne Wiederholung, Reihenfolge = Zufall; nicht aus der vordersten Reihe der Haupttribüne
-  // (deren Schultern liegen hinter den Werbebanden, die Bewegungsschicht malt darüber)
-  const cheer = [], front = rows.at(-1);
-  const free = heads.filter((h) => h.y !== front).length;
-  while (cheer.length < Math.min(RD.cheer, free)) {
+  const S = RD.stand, y1 = S.box[3] - 6;
+  S.cols.forEach((x, i) => { for (let y = S.row0 + (i % 2) * S.shift; y <= y1; y += S.step) heads.push({ x, y, shirt: Math.floor(rnd() * 8), skin: Math.floor(rnd() * 4) }); });
+  // springende Köpfe: ohne Wiederholung, Reihenfolge = Zufall
+  const cheer = [];
+  while (cheer.length < Math.min(RD.cheer, heads.length)) {
     const i = Math.floor(rnd() * heads.length);
-    if (heads[i].y !== front && !cheer.includes(i)) cheer.push(i);
+    if (!cheer.includes(i)) cheer.push(i);
   }
   return { heads, cheer };
 }
 
 // Rand-Deko als Rechtecke (Entwurfs-px): Tests (Überhang, Wegkacheln) und dayReserve (dort keine Randbäume)
 export function raceDecoParts() {
-  const H = RD.head.r + RD.head.body[1] + RD.head.bodyDy;
   const out = [];
   const add = (kind, b) => out.push({ kind, box: b });
-  add('stand', box(RD.stand.box[0], RD.stand.box[1], RD.stand.box[2], RD.ads.y[1]));
-  add('lights', box(RD.lights.box[0], RD.lights.box[1], RD.lights.box[2], RD.lights.foot));
-  add('curve', [...RD.curve.box]);
+  const hw = RD.railW[0] / 2;
+  add('stand', box(RD.stand.box[0], RD.stand.box[1] - 4, RD.rails[0][0] + hw, RD.stand.box[3] + 5));
+  const L = RD.lights;
+  add('lights', box(L.box[0], L.box[1], L.box[2], L.foot + 2));
   const A = RD.arch;
   add('arch', box(A.banner[0], A.pennantY - A.pennantR, A.banner[2] + 1, A.feet[1] + 2));
-  const K2 = RD.control;
-  add('control', box(K2.x[0], K2.mastTop, K2.x[1], K2.foot + 3));
+  const T = RD.control;
+  add('control', box(T.x - T.roof[0] / 2 - 2, T.mastTop - 2, T.x + T.base[0] / 2 + 4, T.textY + 3));
   const G = RD.garages;
-  add('garages', box(G.x[0], G.y, G.x[1], G.y + 5 * G.h + 4 * G.gap + 3));
+  add('garages', box(G.x[0], G.y, G.x[1], G.y + G.nums.length * (G.h + G.gap) - G.gap + 3));
   add('pit', box(RD.pit.x - RD.pit.w / 2, RD.pit.y[0], RD.pit.x + RD.pit.w / 2, RD.pit.y[1]));
-  add('fans', box(RD.fans.box[0], RD.fans.banner[0] - 3, RD.fans.box[2], Math.max(RD.fans.box[3], RD.fans.rows[1] + H)));
   const [gx, gy] = RD.grill.at, [gw, gh] = RD.grill.size;
   add('grill', box(gx - gw / 2 - 2, gy - gh - 2, gx + gw / 2 + 2, gy + 6));
   const P2 = RD.pad;
@@ -187,34 +180,35 @@ export function raceDecoParts() {
   for (const [x, y] of RD.marshals) add('marshal', box(x - mw / 2, y - mh, x + mw / 2, y + 3));
   const ts = RD.tireScale;
   for (const [x, y] of RD.tires) add('tires', box(x - (TIRES.w / 2) * ts, y - TIRES.h * ts, x + (TIRES.w / 2) * ts, y + 2 * ts));
-  const hw = RD.railW[0] / 2;
   for (const [x0, y0, x1, y1] of RD.rails) add('rail', box(x0 - hw, y0 - hw, x1 + hw, y1 + hw));
   return out;
 }
 
-// Marken für die Bewegungsschicht (Spiel-px, Feld ab 0,0): springende Köpfe, Ampel-Lampen
+// Marken für die Bewegungsschicht (Spiel-px, Feld ab 0,0): springende Köpfe, Ampel-Lampen (von oben nach unten)
 export function raceMarks() {
   const { heads, cheer } = raceCrowd();
   return {
     crowd: cheer.map((i) => [f(heads[i].x * K), f(heads[i].y * K)]),
-    lamp: RD.lights.lamps.map((x) => [f(x * K), f(RD.lights.lampY * K)]),
+    lamp: RD.lights.lamps.map((y) => [f(RD.lights.lampX * K), f(y * K)]),
   };
 }
 
 const shadow = (cx, cy, rx, ry, C) => `<ellipse cx="${f(cx)}" cy="${f(cy)}" rx="${rx}" ry="${ry}" fill="${C.shadow}"/>`;
 const rail = ([x0, y0, x1, y1], C) => `<path d="M${x0} ${y0} L${x1} ${y1}" stroke="${OL}" stroke-width="${RD.railW[0]}" stroke-linecap="round"/>`
   + `<path d="M${x0} ${y0} L${x1} ${y1}" stroke="${C.steel}" stroke-width="${RD.railW[1]}" stroke-linecap="round"/>`;
-const label = (x, y, text, size, fill, rot = 0, maxW = 0) => {
+const label = (x, y, text, size, fill, rot = 0, maxW = 0, outline = 0) => {
   const w = maxW && text.length * size * 0.72 > maxW ? ` textLength="${maxW}" lengthAdjust="spacingAndGlyphs"` : '';
-  return `<text x="${f(x)}" y="${f(y)}"${rot ? ` transform="rotate(${rot} ${f(x)} ${f(y)})"` : ''} text-anchor="middle" ${FONT} font-size="${size}" fill="${fill}"${w}>${text}</text>`;
+  const o = outline ? ` stroke="${OL}" stroke-width="${outline}" stroke-linejoin="round" paint-order="stroke"` : '';
+  return `<text x="${f(x)}" y="${f(y)}"${rot ? ` transform="rotate(${rot} ${f(x)} ${f(y)})"` : ''} text-anchor="middle" ${FONT} font-size="${size}" fill="${fill}"${w}${o}>${text}</text>`;
 };
+const vline = (x, y0, y1, w, color, cap = 'round') => `<path d="M${f(x)} ${f(y0)} V${f(y1)}" stroke="${color}" stroke-width="${w}" stroke-linecap="${cap}"/>`;
 
 // Streckenposten (Box 18 x 44, Fuß (0,0)): Schatten, Beine, Weste, Kopf, Fahnenstock (Tuch in der Bewegungsschicht)
 const marshal = ([x, y], C) => `<g class="race-marshal" transform="translate(${x} ${y})"><ellipse cx="0" cy="0" rx="7" ry="2.5" fill="${C.shadow}"/>`
   + `<path d="M-4 0 V-10 M4 0 V-10" stroke="${OL}" stroke-width="3" stroke-linecap="round"/><rect x="-6" y="-22" width="12" height="13" rx="4" fill="${C.vest}" stroke="${OL}" stroke-width="2"/>`
   + `<circle cx="0" cy="-27" r="5" fill="${C.skins[0]}" stroke="${OL}" stroke-width="2"/><path d="M5 -18 L12 -38" stroke="${OL}" stroke-width="2.5" stroke-linecap="round"/></g>`;
 
-// Hubschrauber (Maßstab 0,55, Mitte Rumpf): Heck, Kufen, Rumpf, Kanzel, Rotormast mit Nabe; Rotorblätter in der Bewegungsschicht
+// Hubschrauber (Mitte Rumpf): Heck, Kufen, Rumpf, Kanzel, Rotormast mit Nabe; Rotorblätter in der Bewegungsschicht
 const heli = ([x, y], s, C) => `<g class="race-heli" transform="translate(${x} ${y}) scale(${s})">`
   + `<path d="M-22 -6 H-48 M-48 -6 L-54 -18" stroke="${OL}" stroke-width="7" stroke-linecap="round"/><path d="M-22 -6 H-48 M-48 -6 L-54 -18" stroke="${C.red}" stroke-width="3" stroke-linecap="round"/>`
   + `<path d="M-16 6 V14 M10 6 V14 M-24 14 H18" stroke="${OL}" stroke-width="3.5" stroke-linecap="round"/>`
@@ -222,87 +216,86 @@ const heli = ([x, y], s, C) => `<g class="race-heli" transform="translate(${x} $
   + `<path d="M4 -19 q12 3 13 15 h-13 z" fill="url(#p-race-glass)" stroke="${OL}" stroke-width="2"/>`
   + `<path d="M0 -22 V-30" stroke="${OL}" stroke-width="4" stroke-linecap="round"/><circle cx="0" cy="-30" r="3" fill="${C.steel}" stroke="${OL}" stroke-width="2"/></g>`;
 
+// Rennwagen von vorn im Garagentor (Tor ab x, Boden yb, Breite w): Haube in Teamfarbe, Scheibe, Räder
+const car = (x, yb, w, team, C) => {
+  const m = x + w / 2, r = w / 2 - 4;
+  return `<path d="M${f(x + 2)} ${yb - 5} H${f(x + 8)} M${f(x + w - 8)} ${yb - 5} H${f(x + w - 2)}" stroke="${C.tire}" stroke-width="7"/>`
+    + `<path d="M${f(m - r)} ${yb - 4} V${yb - 13} Q${f(m - r)} ${yb - 27} ${f(m)} ${yb - 27} Q${f(m + r)} ${yb - 27} ${f(m + r)} ${yb - 13} V${yb - 4} Z" fill="${team}" stroke="${OL}" stroke-width="1.5"/>`
+    + `<path d="M${f(m - r + 5)} ${yb - 15} Q${f(m - r + 5)} ${yb - 23} ${f(m)} ${yb - 23} Q${f(m + r - 5)} ${yb - 23} ${f(m + r - 5)} ${yb - 15} Z" fill="url(#p-race-glass)" stroke="${OL}" stroke-width="1.2"/>`;
+};
+
 // Rand-Deko als SVG (Entwurfs-px), Normal-Look; c = Palette der Karte
 export function raceDecoSvg(c) {
   const C = c.race;
   const out = ['<g class="race-deco">', `<defs><linearGradient id="p-race-glass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${C.glass[0]}"/><stop offset="1" stop-color="${C.glass[1]}"/></linearGradient></defs>`];
   const { heads, cheer } = raceCrowd();
   const jump = new Set(cheer);
-  const crowd = (pick) => heads.map((h, i) => (jump.has(i) || !pick(h) ? '' : `<ellipse cx="${h.x}" cy="${h.y + RD.head.bodyDy}" rx="${RD.head.body[0]}" ry="${RD.head.body[1]}" fill="${C.shirts[h.shirt]}" stroke="${OL}" stroke-width="1.2"/>`
+  const crowd = heads.map((h, i) => (jump.has(i) ? '' : `<ellipse cx="${h.x}" cy="${h.y + RD.head.bodyDy}" rx="${RD.head.body[0]}" ry="${RD.head.body[1]}" fill="${C.shirts[h.shirt]}" stroke="${OL}" stroke-width="1.2"/>`
     + `<circle cx="${h.x}" cy="${h.y}" r="${RD.head.r}" fill="${C.skins[h.skin]}" stroke="${OL}" stroke-width="1.2"/>`)).join('');
-  // Boxengasse (Seitenzone rechts): Band ink, Asphalt, Pfeile nach unten, Aufschrift senkrecht
+  // Boxengasse vor den Garagen: Band ink, Asphalt, Pfeile nach unten, Aufschrift senkrecht
   const PT = RD.pit;
-  out.push(`<g class="race-pit"><path d="M${PT.x} ${PT.y[0]} V${PT.y[1]}" stroke="${OL}" stroke-width="${PT.w}"/><path d="M${PT.x} ${PT.y[0]} V${PT.y[1]}" stroke="${c.path[3]}" stroke-width="${PT.asphalt}"/>`);
+  out.push(`<g class="race-pit">${vline(PT.x, PT.y[0], PT.y[1], PT.w, OL, 'butt')}${vline(PT.x, PT.y[0] + 4, PT.y[1] - 4, PT.asphalt, c.path[3], 'butt')}`);
   for (let y = PT.y[0] + PT.every / 2; y < PT.y[1]; y += PT.every) {
     if (Math.abs(y - (PT.y[0] + PT.y[1]) / 2) < PT.every / 2) continue; // Platz für die Aufschrift
     out.push(`<path d="M${PT.x - PT.arrow / 2} ${y - PT.arrow / 2} L${PT.x} ${y + PT.arrow / 2} L${PT.x + PT.arrow / 2} ${y - PT.arrow / 2}" fill="none" stroke="${C.line}" stroke-width="2.5" stroke-linejoin="round"/>`);
   }
-  out.push(label(PT.x - PT.font * 0.36, (PT.y[0] + PT.y[1]) / 2, PT.text, PT.font, C.line, 90) + '</g>');
-  // Haupttribüne: Grund, Sitzreihen, Köpfe, Dachkante; davor Werbebanden und Leitplanke
+  out.push(label(PT.x + PT.font * 0.36, (PT.y[0] + PT.y[1]) / 2, PT.text, PT.font, C.line, -90) + '</g>');
+  // Haupttribüne links (senkrecht): Grund, Sitzreihen, Köpfe, Dachkante außen; davor Werbebanden und Leitplanke
   const S = RD.stand, [x0, y0, x1, y1] = S.box;
-  out.push(`<g class="race-stand">${shadow((x0 + x1) / 2, RD.ads.y[1], (x1 - x0) / 2, 4, C)}${rect(S.box, `fill="${C.stand}" stroke="${OL}" stroke-width="3"`)}`
-    + S.rows.map((y) => `<path d="M${x0} ${y + 6} H${x1}" stroke="${C.standLine}" stroke-width="3"/>`).join('')
-    + crowd((h) => h.y < 0)
-    + `<path d="M${x0} ${y0 + S.roof[0] / 2} H${x1}" stroke="${OL}" stroke-width="${S.roof[0]}"/><path d="M${x0} ${y0 + S.roof[0] / 2} H${x1}" stroke="${C.red}" stroke-width="${S.roof[1]}" stroke-dasharray="${S.roof[2]} ${S.roof[2]}"/>`);
-  const AD = RD.ads;
-  // Schrift oben im Feld: unten liegt die Leitplanke davor
+  out.push(`<g class="race-stand">${shadow(x1 + 2, (y0 + y1) / 2, 4, (y1 - y0) / 2, C)}${rect(S.box, `fill="${C.stand}" stroke="${OL}" stroke-width="3"`)}`
+    + S.cols.map((x) => vline(x + 6, y0 + 2, y1 - 2, 3, C.standLine, 'butt')).join('') + crowd
+    + vline(x0 + S.roof[0] / 2, y0, y1, S.roof[0], OL, 'butt')
+    + `<path d="M${x0 + S.roof[0] / 2} ${y0} V${y1}" stroke="${C.red}" stroke-width="${S.roof[1]}" stroke-dasharray="${S.roof[2]} ${S.roof[2]}"/>`);
+  const AD = RD.ads, [ax0, ax1] = AD.x;
   AD.texts.forEach((t, i) => {
-    const ax = x0 + i * AD.w;
-    out.push(rect([ax, AD.y[0], ax + AD.w, AD.y[1]], `fill="${C.ads[i]}" stroke="${OL}" stroke-width="1.5"`)
-      + label(ax + AD.w / 2, AD.y[0] + AD.font * 0.8, t, AD.font, C.cream, 0, AD.maxText));
+    const ay = y0 + i * AD.h;
+    out.push(rect([ax0, ay, ax1, ay + AD.h], `fill="${C.ads[i]}" stroke="${OL}" stroke-width="1.5"`)
+      + label((ax0 + ax1) / 2 + AD.font * 0.36, ay + AD.h / 2, t, AD.font, C.cream, -90, AD.maxText));
   });
   out.push(rail(RD.rails[0], C) + '</g>');
-  // Startampel (Lampen aus) als Brücke über der Startlinie
+  // Startampel neben der Wellenfahne: Mast, Kasten, 5 Lampen (aus) senkrecht
   const L = RD.lights, [lx0, ly0, lx1, ly1] = L.box;
-  out.push(`<g class="race-lights">${L.masts.map((x) => shadow(x, L.foot, 5, 2, C) + `<path d="M${x} ${ly1} V${L.foot}" stroke="${OL}" stroke-width="6" stroke-linecap="round"/><path d="M${x} ${ly1} V${L.foot}" stroke="${C.steel}" stroke-width="3" stroke-linecap="round"/>`).join('')}`
-    + rect([lx0, ly0, lx1, ly1], `rx="4" fill="${C.karoDark}" stroke="${OL}" stroke-width="3"`)
-    + L.lamps.map((x) => `<circle cx="${x}" cy="${L.lampY}" r="${L.r}" fill="${C.lampOff}" stroke="${OL}" stroke-width="1.5"/>`).join('') + '</g>');
-  // Kurventribüne links: Grund, Köpfe, Streifen mit Aufschrift auf der Feldseite
-  const CU = RD.curve, [cx0, cy0, cx1, cy1] = CU.box;
-  out.push(`<g class="race-curve">${shadow(cx1, (cy0 + cy1) / 2, 4, (cy1 - cy0) / 2, C)}${rect(CU.box, `fill="${C.stand}" stroke="${OL}" stroke-width="3"`)}`
-    + CU.cols.map((x) => `<path d="M${x + 5} ${cy0} V${cy1}" stroke="${C.standLine}" stroke-width="2"/>`).join('')
-    + crowd((h) => h.x < 0 && h.y > 0)
-    + rect([cx1 - CU.strip, cy0, cx1, cy1], `fill="${C.ads[0]}" stroke="${OL}" stroke-width="1.5"`)
-    + label(cx1 - CU.strip / 2 + CU.font * 0.36, (cy0 + cy1) / 2, CU.text, CU.font, C.cream, -90) + '</g>');
-  // Rennleitung rechts: Körper (level-3) mit Karo-Streifen, Glaskanzel, Dach (flag-red), Fahnenmast, Rotlicht-Sockel
-  const K2 = RD.control, [kx0, kx1] = K2.x, kb = K2.foot - K2.body, kg = kb - K2.glass, kr = kg - K2.roof;
-  out.push(`<g class="race-control">${shadow((kx0 + kx1) / 2, K2.foot, (kx1 - kx0) / 2 + 4, 5, C)}`
-    + `<path d="M${K2.mastX} ${kr} V${K2.mastTop}" stroke="${OL}" stroke-width="5" stroke-linecap="round"/><path d="M${K2.mastX} ${kr} V${K2.mastTop}" stroke="${C.steel}" stroke-width="2" stroke-linecap="round"/>`
-    + `<path d="M${K2.beacon[0]} ${kr} V${K2.beacon[1] + 3}" stroke="${OL}" stroke-width="3"/>`
-    + rect([kx0, kb, kx1, K2.foot], `fill="${C.teams[0]}" stroke="${OL}" stroke-width="3"`)
-    + rect([kx0, K2.karoY, kx1, K2.karoY + K2.karoH], `fill="url(#p-karo)" stroke="${OL}" stroke-width="2"`)
-    + `<path d="M${(kx0 + kx1) / 2 - 8} ${K2.foot} V${K2.karoY + K2.karoH + 4} H${(kx0 + kx1) / 2 + 8} V${K2.foot}" fill="${C.pitDark}" stroke="${OL}" stroke-width="2"/>`
-    + rect([kx0, kg, kx1, kb], `fill="url(#p-race-glass)" stroke="${OL}" stroke-width="3"`)
-    + `<path d="M${kx0 + 18} ${kg} V${kb} M${kx1 - 18} ${kg} V${kb}" stroke="${OL}" stroke-width="2"/>`
-    + rect([kx0 - 4, kr, kx1 + 4, kg], `rx="2" fill="${C.red}" stroke="${OL}" stroke-width="3"`) + '</g>');
-  // Garagen: Beton, Dachstreifen Teamfarbe, offenes Tor, Nummernschild
+  out.push(`<g class="race-lights">${shadow(L.lampX, L.foot, 6, 2.5, C)}${vline(L.lampX, ly1, L.foot, 7, OL)}${vline(L.lampX, ly1, L.foot, 3, C.steel)}`
+    + rect([lx0, ly0, lx1, ly1], `rx="5" fill="${C.karoDark}" stroke="${OL}" stroke-width="3"`)
+    + L.lamps.map((y) => `<circle cx="${L.lampX}" cy="${y}" r="${L.r}" fill="${C.lampOff}" stroke="${OL}" stroke-width="1.5"/>`).join('') + '</g>');
+  // Rennleitung rechts als Turm: Sockel (Beton, Fenster, Tür), Schaft (level-3, Fenster, Karo-Band), Glaskanzel, Dach, Mast, Aufschrift
+  const T = RD.control, X = T.x, [bw, bh] = T.base, [sw, sh] = T.shaft, [gw, gh] = T.glass, [rw0, rw1, rh] = T.roof;
+  const by = T.foot - bh, sy = by - sh, gy = sy - gh, ry = gy - rh;
+  out.push(`<g class="race-control">${shadow(X, T.foot, bw / 2 + 4, 5, C)}`
+    + vline(X, ry, T.mastTop, 5, OL) + vline(X, ry, T.mastTop, 2, C.steel)
+    + vline(T.beacon[0], ry + 4, T.beacon[1] + 3, 3, OL)
+    + rect([X - sw / 2, sy, X + sw / 2, by], `fill="${C.teams[0]}" stroke="${OL}" stroke-width="3"`)
+    + [0.22, 0.52].map((k) => rect([X - 7, sy + sh * k, X + 7, sy + sh * k + 20], `rx="2" fill="url(#p-race-glass)" stroke="${OL}" stroke-width="2"`)).join('')
+    + rect([X - sw / 2, by - T.karoH, X + sw / 2, by], `fill="url(#p-karo)" stroke="${OL}" stroke-width="2"`)
+    + rect([X - bw / 2, by, X + bw / 2, T.foot], `fill="${C.concrete}" stroke="${OL}" stroke-width="3"`)
+    + rect([X - bw / 2, by, X + bw / 2, by + 7], `fill="${C.teams[0]}" stroke="${OL}" stroke-width="2"`)
+    + [-1, 1].map((k) => rect([X + k * 24 - 11, by + 15, X + k * 24 + 11, by + 31], `fill="url(#p-race-glass)" stroke="${OL}" stroke-width="2"`) + vline(X + k * 24, by + 15, by + 31, 1.5, OL, 'butt')).join('')
+    + `<path d="M${X - 8} ${T.foot} V${by + 18} H${X + 8} V${T.foot}" fill="${C.ads[1]}" stroke="${OL}" stroke-width="2"/>`
+    + rect([X - gw / 2, gy, X + gw / 2, sy], `fill="url(#p-race-glass)" stroke="${OL}" stroke-width="3"`)
+    + `<path d="M${X - gw / 6} ${gy} V${sy} M${X + gw / 6} ${gy} V${sy}" stroke="${OL}" stroke-width="2"/>`
+    + `<path d="M${X - rw0 / 2} ${gy} L${X - rw1 / 2} ${ry} H${X + rw1 / 2} L${X + rw0 / 2} ${gy} Z" fill="${C.red}" stroke="${OL}" stroke-width="3" stroke-linejoin="round"/>`
+    + label(X, T.textY, T.text, T.font, C.cream, 0, bw + 8, 3) + '</g>');
+  // Garagen: Beton, Dachstreifen Teamfarbe, offenes Tor mit Rennwagen, Nummernschild
   const G = RD.garages, [gx0, gx1] = G.x, [dw, dh] = G.door;
   out.push('<g class="race-garages">' + G.nums.map((n, i) => {
-    const y = G.y + i * (G.h + G.gap), dx = gx0 + 6;
-    return rect([gx0, y, gx1, y + G.h], `fill="${C.concrete}" stroke="${OL}" stroke-width="3"`)
+    const y = G.y + i * (G.h + G.gap), dx = gx0 + 4, yb = y + G.h;
+    return rect([gx0, y, gx1, yb], `fill="${C.concrete}" stroke="${OL}" stroke-width="3"`)
       + rect([gx0, y, gx1, y + G.roof], `fill="${C.teams[i]}" stroke="${OL}" stroke-width="2"`)
-      + rect([dx, y + G.h - dh, dx + dw, y + G.h], `fill="${C.pitDark}" stroke="${OL}" stroke-width="2"`)
+      + rect([dx, yb - dh, dx + dw, yb], `fill="${C.pitDark}" stroke="${OL}" stroke-width="2"`) + car(dx, yb, dw, C.teams[i], C)
       + `<circle cx="${gx1 - G.plate - 3}" cy="${y + G.roof + (G.h - G.roof) / 2}" r="${G.plate}" fill="${C.cream}" stroke="${OL}" stroke-width="2"/>`
       + label(gx1 - G.plate - 3, y + G.roof + (G.h - G.roof) / 2 + G.font * 0.36, n, G.font, OL);
   }).join('') + '</g>');
-  out.push(...RD.rails.slice(1, 3).map((r) => rail(r, C)));
-  // Fankurve unten: Grund, 2 Reihen Köpfe, Leitplanke, Banner
-  const F = RD.fans, [fx0, , fx1, fy1] = F.box;
-  out.push(`<g class="race-fans">${rect([fx0, F.banner[0], fx1, fy1], `fill="${C.stand}" stroke="${OL}" stroke-width="3"`)}`
-    + F.rows.map((y) => `<path d="M${fx0} ${y + 6} H${fx1}" stroke="${C.standLine}" stroke-width="3"/>`).join('')
-    + crowd((h) => h.y > F.banner[1]) + rail(RD.rails[3], C)
-    + rect([fx0 + 40, F.banner[0], fx1 - 40, F.banner[1]], `fill="${C.ads[0]}" stroke="${OL}" stroke-width="1.5"`)
-    + label((fx0 + fx1) / 2, F.banner[1] - (F.banner[1] - F.banner[0] - F.font * 0.72) / 2, F.text, F.font, C.cream, 0, fx1 - fx0 - 100) + '</g>');
+  out.push(...RD.rails.slice(1).map((r) => rail(r, C)));
   // Grill (Rauch in der Bewegungsschicht)
-  const [gx, gy] = RD.grill.at, [gw, gh] = RD.grill.size;
-  out.push(`<g class="race-grill">${shadow(gx, gy, gw / 2 + 2, 2.5, C)}<path d="M${gx - gw / 2 + 3} ${gy} L${gx - gw / 2 + 5} ${gy - gh / 2} M${gx + gw / 2 - 3} ${gy} L${gx + gw / 2 - 5} ${gy - gh / 2}" stroke="${OL}" stroke-width="2"/>`
-    + `<path d="M${gx - gw / 2} ${gy - gh} H${gx + gw / 2} Q${gx + gw / 2} ${gy - gh / 2} ${gx} ${gy - gh / 2} Q${gx - gw / 2} ${gy - gh / 2} ${gx - gw / 2} ${gy - gh} Z" fill="${C.karoDark}" stroke="${OL}" stroke-width="2"/>`
-    + `<path d="M${gx - gw / 2 + 2} ${gy - gh - 1} H${gx + gw / 2 - 2}" stroke="${C.red}" stroke-width="2" stroke-dasharray="3 2"/></g>`);
+  const [qx, qy] = RD.grill.at, [qw, qh] = RD.grill.size;
+  out.push(`<g class="race-grill">${shadow(qx, qy, qw / 2 + 2, 2.5, C)}<path d="M${qx - qw / 2 + 3} ${qy} L${qx - qw / 2 + 5} ${qy - qh / 2} M${qx + qw / 2 - 3} ${qy} L${qx + qw / 2 - 5} ${qy - qh / 2}" stroke="${OL}" stroke-width="2"/>`
+    + `<path d="M${qx - qw / 2} ${qy - qh} H${qx + qw / 2} Q${qx + qw / 2} ${qy - qh / 2} ${qx} ${qy - qh / 2} Q${qx - qw / 2} ${qy - qh / 2} ${qx - qw / 2} ${qy - qh} Z" fill="${C.karoDark}" stroke="${OL}" stroke-width="2"/>`
+    + `<path d="M${qx - qw / 2 + 2} ${qy - qh - 1} H${qx + qw / 2 - 2}" stroke="${C.red}" stroke-width="2" stroke-dasharray="3 2"/></g>`);
   // Landeplatz mit Hubschrauber (ohne Rotorblätter)
   const P2 = RD.pad, [px, py] = P2.at;
   out.push(`<g class="race-pad"><circle cx="${px}" cy="${py}" r="${P2.r}" fill="${C.pad}" stroke="${OL}" stroke-width="3"/>`
     + `<circle cx="${px}" cy="${py}" r="${P2.ring}" fill="none" stroke="${C.line}" stroke-width="2.5" stroke-dasharray="${P2.dash.join(' ')}"/>`
-    + label(px, py + P2.font * 0.36, 'H', P2.font, C.line) + shadow(px, py + 4, 18, 4, C) + heli(P2.heli, P2.scale, C) + '</g>');
+    + shadow(P2.heli[0], P2.heli[1] + 16 * P2.scale, 24 * P2.scale, 5, C) + heli(P2.heli, P2.scale, C) + '</g>');
   // Reifenstapel im Rand (Form des Hindernisses)
   const ts = RD.tireScale;
   for (const [x, y] of RD.tires) out.push(`<g class="race-tires" transform="translate(${f(x - (TIRES.w / 2) * ts)} ${f(y - TIRES.h * ts)}) scale(${ts})">${TIRES.svg(c)}</g>`);

@@ -346,18 +346,18 @@ export const MAPS = {
       painted: {
         pathKind: 'asphalt', noVignette: true,
         // B-268: keine Burg am Ausgang (Mensch, 30.11.): das Ziel markiert der Karo-Zielbogen; Randbäume lichter (Tribünen, Boxen)
-        noCastle: true, treeChance: 0.55, // Vorlage 0,5; 0,55 hält mit der Klippe mehr als 5 Randbäume (Test Rahmenwald)
-        // Klippe unten nach links versetzt (Entwurfs-px): unten Mitte steht die Fankurve, die Klippe käme sonst ganz weg
-        cliffLowDx: -490,
+        noCastle: true, treeChance: 0, sideChance: 0, // keine Randbäume (Mensch, 30.11.: wie der Entwurf)
+        mow: [0.07, 0.05], // Mähmuster: Kachel-Schachfelder cream/ink mit Deckkraft hell/dunkel, Feld und Rand
+        noCliffs: true, // keine Klippen-Plateaus im Rand (Entwurf: freier Rasen)
         // Weg: Grasschatten (path-groove), Kontur (ink), Randlinie (race-line), Asphalt, Fahrbahnmitte
-        path: ['#3a6a2c', '#2b1a10', '#f6f1e4', '#6a6c73', '#80828a'],
+        path: ['#3a6a2c', '#2b1a10', '#f6f1e4', '#5a5e68', '#6c707a'],
         // Rennstrecke: Linie/Markierung, Curb rot (flag-red), Bremsspur, Karo dunkel, Reifen, Reifen oben
         race: { line: '#f6f1e4', red: '#c4452f', rubber: 'rgba(24,22,26,0.32)', karoDark: '#1e1c20', tire: '#2a2626', tireHi: '#5a5454',
           // B-268 Rand-Deko: Beton, Stahl, Tribüne/Sitzreihen, Garagentor innen, Landeplatz, Ampel aus, Glas (sky-a, hell), ink, cream
           concrete: '#ddd5c4', steel: '#9aa3ad', stand: '#4a4a52', standLine: '#6a6a74', pitDark: '#2e2b2b', pad: '#6a6c72',
           lampOff: '#5a2a26', glass: ['#cdeefa', '#8fd0e8'], ink: '#2b1a10', cream: '#fff3d2',
-          // Teamfarben der Garagen (level-3, hp-good, gold, ab-freeze-a, race-team-violet), Weste der Streckenposten (level-3)
-          teams: ['#ff8a3d', '#74d048', '#f2c14e', '#8fd8f2', '#a98ae0'], vest: '#ff8a3d', heart: '#e0393e',
+          // Teamfarben der Garagen (level-3, hp-good, gold, ab-freeze-a, race-team-violet, heart), Weste der Streckenposten (level-3)
+          teams: ['#ff8a3d', '#74d048', '#f2c14e', '#8fd8f2', '#a98ae0', '#e0393e'], vest: '#ff8a3d', heart: '#e0393e',
           // Werbebanden: race-ad-green, sell-b, gold-dark, ice-deep, race-ad-violet
           ads: ['#2e7a3a', '#a8412c', '#b9851d', '#1f5d96', '#6a4a9a'],
           // Publikum: Hemden (heart, gold, hp-good, ab-freeze-a, level-3, race-team-violet, cream, ice-deep), Köpfe race-skin-1..4
@@ -1266,55 +1266,55 @@ export const PAINTED_STYLE = {
 // Entwurfs-px (Kachel = PAINTED_STYLE.unit). Nur Optik.
 export const RACE_TRACK = {
   radius: 38,                         // Eckenradius der gerundeten Mittellinie
-  widths: [86, 72, 64, 70, 54, 22],   // Strichbreiten: Grasschatten, Kontur, Randlinie, Curbs, Asphalt, Fahrbahnmitte
+  // Strichbreiten: Grasschatten, Kontur, Randlinie, Curbs, Asphalt, Fahrbahnmitte (Kontur-Ring 9 = 6 Spiel-px, Curb-Band 10)
+  widths: [86, 82, 64, 74, 54, 22],
   midAlpha: 0.3, grainAlpha: 0.35,    // Deckkraft Fahrbahnmitte und Körnung
   curb: [52, 71], curbDash: [12, 12], // Curb je Ecke von P - d1*52 bis P + d2*71, rote Striche 12/12
   line: { w: 3, dash: [14, 14], alpha: 0.8, gap: 60, start: [-71, 260] }, // Mittellinie; ausgespart: Startgerade x -71..260 und je 60 vor/nach Schrift
   brake: [100, 46, 8, 3],             // Bremsspur: von P - d1*100 bis P - d1*46, seitlich ±8, Strich 3
-  // Startaufstellung: Winkel [x0, y0] (16 x 16, Öffnung links, Strich 2,5, Ziffer 10 px), Start-/Ziellinie [x0, y0, x1, y1] (Karo 6)
-  grid: { slots: [[80, 124], [52, 145], [24, 124]], size: 16, w: 2.5, digit: 10 },
+  // Startaufstellung: geschlossene Kästen [x0, y0] 37 x 26 (26 x 18 Spiel-px), Strich 4, Ziffer 17 (12 Spiel-px); vor der
+  // Startlinie (links davon), 1 und 3 oben, 2 unten; Start-/Ziellinie [x0, y0, x1, y1] (Karo 6)
+  grid: { slots: [[67, 122], [25, 137], [-17, 122]], size: [37, 26], w: 4, digit: 17 },
   startLine: [108, 121.5, 120, 163.5], finishLine: [-14, 634.5, -2, 676.5], karo: 6,
-  // Schriftzüge: [Text, Mitte x, Mitte y, Drehung]; 14 px, Sperrung 1,5, Kontur ink 3; Breite je Zeichen (textLength)
-  labels: [['START', 185, 147, 0], ['BOGEN', 484, 318, 0], ['HAARNADEL', 997, 370, -90], ['SERPENTINE', 541, 489, 0], ['ZIEL', 200, 660, 0]],
-  font: 14, spacing: 1.5, charW: 11, textH: 14, outline: 3,
+  // Schriftzüge: [Text, x, Grundlinie y, Drehung]; 28 px (20 Spiel-px), Sperrung 1,5, Kontur ink 5; Breite je Zeichen (textLength)
+  labels: [['START', 185, 151, 0], ['BOGEN', 484, 322, 0], ['HAARNADEL', 1006, 370, -90], ['SERPENTINE', 541, 493, 0], ['ZIEL', 200, 664, 0]],
+  font: 28, spacing: 1.5, charW: 21, textH: 28, outline: 5,
 };
 
 // B-268: Rand-Deko des Grand-Prix-Rings (Bauvorlage Karte-Rennstrecke, „Rand-Deko“), Entwurfs-px, Feld ab 0,0, Fuß = unten Mitte.
-// Boxen [x0, y0, x1, y1]. Nur Optik. Bewegte Teile (Fahnentücher, Rotor, Ampel-Lampen an, Rotlicht, springende Köpfe) malt B-269.
+// Boxen [x0, y0, x1, y1]. Nur Optik. Angleichung an den Entwurf (30.11.): Tribüne, Ampel und Landeplatz im linken Rand,
+// Rennleitung (Turm), Boxengasse und 6 Garagen rechts; oben und unten nur Kleinteile.
 export const RACE_DECO = {
   seed: 7,                                       // Zufall des Publikums (Hemd, Kopf, springende Köpfe)
   head: { r: 3.2, body: [4.5, 3], bodyDy: 5 },   // Kopf r, Schultern rx/ry und Abstand unter dem Kopf
   cheer: 24,                                     // springende Köpfe (Marke crowd, fehlen im Rasterbild)
-  // Haupttribüne oben: Dachkante 7 (ink) + 3 (flag-red, Strich 14/14); Köpfe: Abstand 12 waagrecht, Reihen 13, versetzt 6
-  stand: { box: [300, -54, 1000, -14], roof: [7, 3, 14], rows: [-42, -29, -16], step: 12, shift: 6 },
-  ads: { y: [-13, -1], w: 140, font: 9, maxText: 130, charW: 6.4, texts: ['GOBLIN-GRIP REIFEN', 'OGERKRAFT ÖL', 'FUNKENBRÄU', 'TROLLHAMMER BREMSEN', 'KOBOLD-KOLBEN'] },
-  // Startampel: als Brücke quer über der Startlinie im oberen Rand (links neben dem Eingang steht schon die Wellenfahne);
-  // Kasten 64 x 28, 5 Lampen r 6 im Abstand 12, zwei Masten bis zum Fuß
-  lights: { box: [82, -50, 146, -22], lamps: [90, 102, 114, 126, 138], lampY: -36, r: 6, masts: [86, 142], foot: -4 },
-  // Kurventribüne links: 3 Spalten Köpfe, Reihen 13 versetzt 6, Aufschrift senkrecht 9 px auf der Feldseite
-  curve: { box: [-66, 250, -24, 600], cols: [-59, -49, -39], row0: 262, step: 13, shift: 6, strip: 9, font: 9, text: 'KURVENTRIBÜNE' },
+  // Haupttribüne links, senkrecht: 5 Spalten Köpfe (Abstand 12, Reihen 13, Spalten versetzt 6), Dachkante außen links
+  // 7 (ink) + 3 (flag-red, Strich 14/14); davor zum Feld hin die Werbebanden (senkrecht) und eine Leitplanke
+  stand: { box: [-114, 196, -40, 536], cols: [-102, -90, -78, -66, -54], row0: 206, step: 13, shift: 6, roof: [7, 3, 14] },
+  ads: { x: [-38, -26], h: 68, font: 9, maxText: 62, texts: ['GOBLIN-GRIP REIFEN', 'OGERKRAFT ÖL', 'FUNKENBRÄU', 'TROLLHAMMER BREMSEN', 'KOBOLD-KOLBEN'] },
+  // Startampel links neben der Wellenfahne: Kasten 36 x 86, 5 Lampen r 7 senkrecht im Abstand 15, Mast bis zum Fuß
+  lights: { box: [-146, 2, -110, 88], lampX: -128, lamps: [15, 30, 45, 60, 75], r: 7, foot: 97 },
   // Zielbogen an der Ausfahrt: Pfosten x -7 (Füße y 618 und 698), Banner Karo, Schild ink 14 x 36, „ZIEL“ 11 px, 3 Herzwimpel r 5
   arch: { x: -7, feet: [618, 698], banner: [-20, 560, 6, 640], sign: [14, 36], font: 11, pennants: [-16, -7, 2], pennantY: 552, pennantR: 5 },
-  // Rennleitung rechts: Körper 130 hoch (Karo-Streifen 14 bei y 300), Glaskanzel 50, Dach 8, Fahnenmast bis y 96, Rotlicht (1177, 112)
-  control: { x: [1150, 1204], foot: 330, body: 130, karoY: 300, karoH: 14, glass: 50, roof: 8, mastX: 1190, mastTop: 96, beacon: [1177, 112] },
-  // 5 Garagen ab y 380, je 60 x 64, Abstand 8: Dachstreifen 10, offenes Tor 26 x 44, Nummernschild r 13 (Nummer 15 px)
-  garages: { x: [1146, 1206], y: 380, h: 64, gap: 8, roof: 10, door: [26, 44], plate: 13, font: 15, nums: [7, 13, 3, 22, 9] },
-  // Boxengasse in der Seitenzone rechts (nur bei breitem Fenster sichtbar): Breite 38, Asphalt 30, Pfeile 12 alle 120
-  pit: { x: 1240, y: [160, 760], w: 38, asphalt: 30, arrow: 12, every: 120, font: 9, text: 'BOXENGASSE' },
-  // Fankurve unten: 2 Reihen Köpfe, Banner y 800..812
-  fans: { box: [420, 806, 820, 852], rows: [826, 839], step: 12, shift: 6, banner: [800, 812], font: 9, text: 'FANKURVE · HOPP HOPP GOBLINS' },
-  grill: { at: [850, 846], size: [16, 10] },
-  // Landeplatz: Platz r 30, Ring r 25 (Strich 8/6), „H“; Hubschrauber Maßstab 0,55, Mitte Rumpf (Nabe des Rotors darüber)
-  pad: { at: [1176, 834], r: 30, ring: 25, dash: [8, 6], font: 22, heli: [1176, 823], scale: 0.55 },
+  // Rennleitung rechts als Turm (Mitte x 1220): Sockel 84 x 58 (Beton, 2 Fenster, Tür), Schaft 34 breit (level-3, 2 Fenster,
+  // Karo-Band 14), Glaskanzel 68 x 40, Dach (flag-red) 88 -> 48 breit, 18 hoch; Fahnenmast bis y 22, Rotlicht am Dach; Aufschrift 11 px
+  control: { x: 1220, foot: 330, base: [84, 58], shaft: [34, 136], karoH: 14, glass: [68, 40], roof: [88, 48, 18], mastTop: 22, beacon: [1238, 72], font: 11, textY: 348, text: 'RENNLEITUNG' },
+  // 6 Garagen ab y 362, je 60 x 60, Abstand 6: Dachstreifen 9, offenes Tor 30 x 40 mit Auto in Teamfarbe, Nummernschild r 12 (Nummer 14 px)
+  garages: { x: [1196, 1256], y: 362, h: 60, gap: 6, roof: 9, door: [30, 40], plate: 12, font: 14, nums: [7, 13, 3, 22, 9, 1] },
+  // Boxengasse vor den Garagen (Seitenzone rechts): Breite 32, Asphalt 24, Pfeile 10 alle 110, Aufschrift senkrecht
+  pit: { x: 1168, y: [356, 790], w: 32, asphalt: 24, arrow: 10, every: 110, font: 9, text: 'BOXENGASSE' },
+  grill: { at: [-150, 590], size: [16, 10] },
+  // Landeplatz links unten: Platz r 40, Ring r 34 (Strich 9/7); Hubschrauber Maßstab 0,85, Mitte Rumpf (Nabe des Rotors darüber)
+  pad: { at: [-98, 768], r: 40, ring: 34, dash: [9, 7], heli: [-86, 764], scale: 0.85 },
   // Streckenposten (Fuß), Box 18 x 44; Fahnentuch in der Bewegungsschicht
-  marshals: [[180, -6], [1100, -6], [1176, 350], [360, 846]], marshalBox: [18, 44],
+  marshals: [[-152, 300], [-152, 470], [1158, 250], [300, 846]], marshalBox: [18, 44],
   // Reifenstapel im Rand (Fuß, Form wie Hindernis, Maßstab 1,19)
-  tires: [[1176, -30], [-40, 840]], tireScale: 1.19,
-  // Leitplanken: [x0, y0, x1, y1] als Mittellinie, Strich 6 ink + 3 race-steel; rechts Lücke an den Garagen
-  rails: [[300, -2, 1000, -2], [1143, 0, 1143, 380], [1143, 732, 1143, 798], [420, 800, 820, 800]], railW: [6, 3],
-  // B-269 Bewegung: Fähnchen im Publikum (Mast oben, Entwurfs-px; oben 5, links 2, unten 1), Mast 6 Spiel-px, Tuch 6 x 4;
-  // Karo-Fahne der Rennleitung 20 x 13 Spiel-px (nach links, rechts endet der Canvas); Fahnen der Posten (Drehpunkt Fuß + (12, -36))
-  fanFlags: [[380, -62], [520, -62], [660, -62], [800, -62], [940, -62], [-45, 330], [-45, 520], [640, 818]],
+  tires: [[-24, 852], [930, 852], [1300, 852], [1300, 300]], tireScale: 1.19,
+  // Leitplanken: [x0, y0, x1, y1] als Mittellinie, Strich 6 ink + 3 race-steel: vor der Tribüne, oben, rechts, unten
+  rails: [[-21, 196, -21, 536], [300, -2, 1000, -2], [1143, 0, 1143, 340], [380, 802, 860, 802]], railW: [6, 3],
+  // B-269 Bewegung: Fähnchen im Publikum (Mast oben, Entwurfs-px), Mast 6 Spiel-px, Tuch 6 x 4;
+  // Karo-Fahne der Rennleitung 20 x 13 Spiel-px (nach links); Fahnen der Posten (Drehpunkt Fuß + (12, -36))
+  fanFlags: [[-96, 228], [-72, 270], [-96, 314], [-60, 356], [-84, 398], [-72, 440], [-96, 482], [-60, 520]],
   fanFlag: { w: 6, h: 4, pole: 6 }, controlFlag: { w: -20, h: 13, tip: 1.6 }, marshalPivot: [12, -36],
   marshalFlags: ['#74d048', '#f2c14e', '#3a7bd5', '#f2c14e'], // grün (hp-good), gelb (gold), blau (castle-flag), gelb
   smoke: { color: '#f6f1e4', alpha: 0.6, r: 3, lift: 13, period: 3 }, // Grillrauch (race-line)
@@ -1932,7 +1932,7 @@ export const NM_MOTION = {
   // Rotlicht (an für den Anteil on, sonst Deckkraft off), Publikum springt (Kopf r, Schultern body, Sprung jump)
   flutter: { period: 1.6, tip: 1.2 },
   spin: { period: 0.5, blade: 34, width: [3, 1.4] },
-  lamp: { period: 4.8, step: 0.6, hold: 0.6, n: 5, still: 3, r: 4.2 },
+  lamp: { period: 4.8, step: 0.6, hold: 0.6, n: 5, still: 3, r: 4.9 },
   beacon: { period: 1.2, on: 0.6, off: 0.2, r: 2.5 },
   cheer: { period: 0.9, jump: 2, r: 2.2, body: [3.2, 2.1], bodyDy: 3.5 },
   sprite: 32,

@@ -116,3 +116,32 @@ test('B-268 Rennstrecke: Marken crowd (24 springende Köpfe) fehlen im Rasterbil
   assert.match(svg, /<g class="flag"[^>]*>.*?fill="url\(#p-karo\)"/, 'Fahnentuch kariert');
   assert.ok(!buildPaintedSvg(createGame({ mapId: 'meadow' })).includes('race-deco'), 'Wiese ohne Renn-Deko');
 });
+
+// Grand-Prix-Ring nach dem Entwurf (30.11.): Tribüne, Ampel und Landeplatz links, Rennleitung und 6 Garagen rechts, Mähmuster
+test('Rennstrecke Entwurf: Tribüne/Ampel/Landeplatz im linken Rand, Ampel nicht unter der Wellenfahne, 6 Garagen, Startkästen, Mähmuster', async () => {
+  const { raceDecoParts, raceScene } = await import('../src/painted-race.js');
+  const { buildPaintedScene, buildPaintedSvg } = await import('../src/render-painted.js');
+  const { RACE_DECO, RACE_TRACK, PAINTED_STYLE, TILE } = await import('../src/config.js');
+  const U = PAINTED_STYLE.unit, FW = COLS * U;
+  const parts = Object.fromEntries(raceDecoParts().map((p) => [p.kind, p.box]));
+  for (const k of ['stand', 'lights', 'pad']) assert.ok(parts[k][2] <= 0, `${k} im linken Rand`);
+  for (const k of ['control', 'garages', 'pit']) assert.ok(parts[k][0] >= FW, `${k} im rechten Rand`);
+  assert.ok(RACE_DECO.stand.cols.length >= 4 && RACE_DECO.stand.cols.length <= 5, '4–5 Spalten Köpfe');
+  assert.ok(RACE_DECO.ads.x[0] > RACE_DECO.stand.box[2], 'Banden zwischen Tribüne und Feld');
+  const [lx0, ly0, lx1, ly1] = RACE_DECO.lights.box;
+  assert.ok(lx1 - lx0 >= 30 && ly1 - ly0 >= 70 && RACE_DECO.lights.r === 7 && RACE_DECO.lights.lamps.length === 5, 'Ampel ≥ 30 x 70, Lampen r 7');
+  const s = createGame({ mapId: 'race' });
+  const sc = buildPaintedScene(s);
+  const hit = (a, b) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
+  assert.ok(sc.flags.length && sc.flags.every((fl) => !hit(fl.box, parts.lights)), 'Ampel nicht unter der Wellenfahne');
+  assert.equal(RACE_DECO.garages.nums.length, 6);
+  assert.equal(sc.trees.length, 0, 'keine Randbäume');
+  // Startplätze: geschlossene Kästen links der Startlinie, 1 und 3 oben, 2 unten
+  const slots = raceScene(MAPS.race).marks.filter((m) => m.kind === 'slot');
+  const line = RACE_TRACK.startLine[0] * TILE / U;
+  assert.ok(slots.every((m) => m.rect[2] <= line), 'vor der Startlinie');
+  assert.ok(slots[0].rect[1] < slots[1].rect[1] && slots[2].rect[1] < slots[1].rect[1], 'versetzt');
+  const svg = buildPaintedSvg(s);
+  assert.ok(svg.includes('id="p-mow"') && !buildPaintedSvg(createGame({ mapId: 'meadow' })).includes('p-mow'), 'Mähmuster nur auf race');
+  assert.ok(svg.includes('RENNLEITUNG'));
+});

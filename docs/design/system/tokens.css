@@ -177,8 +177,10 @@
   --map-graveyard-hollow: #0c0814;
   --map-graveyard-bark-light: #8a8ab0;
   --race-line: #f6f1e4;
-  --race-asphalt: #6a6c73;
-  --race-asphalt-light: #80828a;
+  --race-asphalt: #5a5e68;
+  --race-asphalt-light: #6c707a;
+  --race-mow-light: rgba(255,243,210,0.07);
+  --race-mow-dark: rgba(43,26,16,0.05);
   --race-rubber: rgba(24,22,26,0.32);
   --race-karo-dark: #1e1c20;
   --race-tire: #2a2626;

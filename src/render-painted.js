@@ -281,7 +281,7 @@ export function buildPaintedScene(state, look = 'normal') {
   for (const c of [cliffTop, cliffLow]) {
     const [x0, y0, x1, y1] = c.shape.box;
     c.box = [x0 + c.dx - WOB, y0 + c.dy - WOB, x1 + c.dx + WOB, y1 + c.dy + WOB];
-    if (!nm?.noCliffs && !keep.some((k) => overlap(k, c.box))) scene.cliffs.push(c);
+    if (!nm?.noCliffs && !(!nm && pal.noCliffs) && !keep.some((k) => overlap(k, c.box))) scene.cliffs.push(c);
   }
   keep.push(...scene.flags.map((l) => l.box), ...scene.castles.map((l) => l.box), ...scene.cliffs.map((c) => c.box));
 
@@ -529,6 +529,13 @@ export function buildPaintedSvg(state, opts = {}) {
   out.push(`<g transform="translate(${FRAME_MARGIN} ${FRAME_MARGIN}) scale(${f(K * 10000) / 10000})">`);
   // Boden (Z.50–52)
   out.push(`<rect id="ground" ${all} fill="url(#p-gr)"/>`, `<rect ${all} filter="url(#p-mot)" opacity="${c.mottleOpacity}"/>`, `<rect ${all} filter="url(#p-lit)" opacity="${c.litOpacity}"/>`);
+  // Mähmuster (Option mow = [Deckkraft hell, dunkel]): Kachel-Schachfelder cream/ink, an den Kacheln ausgerichtet, Feld und Rand
+  if (!nm && c.mow) {
+    out.push(`<defs><pattern id="p-mow" width="${2 * U}" height="${2 * U}" patternUnits="userSpaceOnUse">`
+      + `<rect width="${U}" height="${U}" fill="#fff3d2" opacity="${c.mow[0]}"/><rect x="${U}" y="${U}" width="${U}" height="${U}" fill="#fff3d2" opacity="${c.mow[0]}"/>`
+      + `<rect x="${U}" width="${U}" height="${U}" fill="#2b1a10" opacity="${c.mow[1]}"/><rect y="${U}" width="${U}" height="${U}" fill="#2b1a10" opacity="${c.mow[1]}"/></pattern></defs>`
+      + `<rect class="mow" ${all} fill="url(#p-mow)"/>`);
+  }
   if (nm?.svgUnder) out.push(nm.svgUnder(sc, c));
   else if (!nm) out.push(nightmareOf(sc.mapId).daySvgUnder?.(sc, c) || ''); // B-262: z. B. See der Eiswelt
   // Klippen-Plateaus im Rand (Z.54–64)
@@ -704,7 +711,7 @@ function sideTrees(sc, box, far, reach, nm = null) {
   for (let j = Math.floor(box.y / sy); j * sy <= box.y + box.h + 100; j++) {
     for (let i = Math.floor(box.x / sx) - 1; i * sx <= box.x + box.w + sx; i++) {
       const r = (k) => hash01(sc.mapId, i * 5 + k, j);
-      if (r(0) >= ZONE.chance) continue;
+      if (r(0) >= (nm ? ZONE.chance : pal.sideChance ?? ZONE.chance)) continue;
       const s = P.treeScale[0] + r(1) * (P.treeScale[1] - P.treeScale[0]);
       const kind = zone.length ? pick(zone, r(2)) : r(2) < pal.pineShare ? 'pine' : pal.leafy;
       const x = i * sx + (j % 2 ? sx / 2 : 0) + (r(3) - 0.5) * ZONE.jitter[0], y = j * sy + (r(4) - 0.5) * ZONE.jitter[1];

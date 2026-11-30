@@ -13,7 +13,7 @@ const C = MAPS.race.theme.painted.race;
 const { heads, cheer } = raceCrowd();
 const CHEER = cheer.map((i) => [...g([heads[i].x, heads[i].y]), C.shirts[heads[i].shirt], C.skins[heads[i].skin]]);
 const MARSHALS = RD.marshals.map(([x, y]) => g([x + RD.marshalPivot[0], y + RD.marshalPivot[1]]));
-const CONTROL_FLAG = [g([RD.control.mastX, RD.control.mastTop])];
+const CONTROL_FLAG = [g([RD.control.x, RD.control.mastTop])];
 const ROTOR = [g([RD.pad.heli[0], RD.pad.heli[1] - 30 * RD.pad.scale])]; // Nabe: Rumpfmitte + (0, -30) im Hubschrauber-Maßstab
 const BEACON = [g(RD.control.beacon)];
 const GRILL = [g([RD.grill.at[0], RD.grill.at[1] - RD.grill.size[1]])];

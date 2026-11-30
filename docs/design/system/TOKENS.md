@@ -2,7 +2,7 @@
 
 Erzeugt aus `tokens.json` mit `node scripts/design-tokens.mjs`. Nicht von Hand ändern.
 
-## Farben (438)
+## Farben (440)
 
 | Token | Wert | Verwendung |
 |---|---|---|
@@ -183,8 +183,10 @@ Erzeugt aus `tokens.json` mit `node scripts/design-tokens.mjs`. Nicht von Hand �
 | `map-graveyard-hollow` | `#0c0814` | Karte Nachtfriedhof B (B-246): Astloch im kahlen Baum. |
 | `map-graveyard-bark-light` | `#8a8ab0` | Karte Nachtfriedhof B (B-246): Glanz am Stamm des kahlen Baums (Deckkraft 0,5). |
 | `race-line` | `#f6f1e4` | Karte Grand-Prix-Ring (B-267): Randlinie des Asphaltwegs, Markierungen, Curb-Weiß, Karo hell. |
-| `race-asphalt` | `#6a6c73` | Karte Grand-Prix-Ring (B-267): Asphaltfläche (Weg earth); Kontrast zu map-meadow-2 1,83:1, Helligkeit gegen ink Abstand 0,30. |
-| `race-asphalt-light` | `#80828a` | Karte Grand-Prix-Ring (B-267): Fahrbahnmitte (Deckkraft 0,3). |
+| `race-asphalt` | `#5a5e68` | Karte Grand-Prix-Ring (B-267): Asphaltfläche (Weg earth), Schiefer; so dunkel wie der Test Kontur gegen Weg erlaubt (Helligkeit gegen ink Abstand 0,255). |
+| `race-asphalt-light` | `#6c707a` | Karte Grand-Prix-Ring (B-267): Fahrbahnmitte (Deckkraft 0,3). |
+| `race-mow-light` | `rgba(255,243,210,0.07)` | Karte Grand-Prix-Ring: Mähmuster, helle Kachel-Schachfelder (cream, Deckkraft 0,07) über Feld und Rand (Palette mow). |
+| `race-mow-dark` | `rgba(43,26,16,0.05)` | Karte Grand-Prix-Ring: Mähmuster, dunkle Kachel-Schachfelder (ink, Deckkraft 0,05). |
 | `race-rubber` | `rgba(24,22,26,0.32)` | Karte Grand-Prix-Ring (B-267): Bremsspuren vor den Kurven. |
 | `race-karo-dark` | `#1e1c20` | Karte Grand-Prix-Ring (B-267): Karo dunkel (Start-/Ziellinie, Muster p-karo). |
 | `race-tire` | `#2a2626` | Karte Grand-Prix-Ring (B-267): Reifen des Reifenstapels. |
