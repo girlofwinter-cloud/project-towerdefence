@@ -32,6 +32,9 @@ Für jedes Design-Element, das ins Spiel soll (Turm, Gegner, Effekt, Karte, HUD-
 2. **Als Bauvorlage für den developer (immer):** `vorlagen/<Bereich>-<Element>.md` im Scratchpad, gegliedert nach `.claude/skills/design/bauvorlage-format.md` (Maße, Tokens, Formen/SVG, Zustände, betroffene Dateien, Tests, messbare Abnahme), Farben und Maße als Token-Namen aus dem Design-System "Gemalt und warm". Inhalt: alles, was zum Einbauen nötig ist: Maße in Kacheln/px, Farben, SVG-Pfade zum direkten Übernehmen (`new Path2D('…')`), Fußpunkt/Ausrichtung, Zustände, betroffene IDs, Dateien und Tests, Verweis auf die Zeichenfläche. Keine Wunschprosa, nur Werte.
 Der Orchestrator übernimmt die Bauvorlagen nach `docs/design/elemente/` ins Repo und nennt sie im developer-Auftrag.
 
+### Neue Karten: Referenz ist Pflicht
+Jede neue Karte (und jede Kartenoptik) richtet sich nach den Kartenentwürfen in `docs/design/karten-referenz/` (README dort lesen, die `.dc.html` nur gezielt per `grep`): gleicher Detailgrad, gemalter Stil, Konturen auf allen Kanten, Wege laufen aus dem Bild, kein dunkler Rand, Großes nur im Rand. Liefere jede neue Karte als Zeichenfläche `Karte-<Name>.dc.html`; der Orchestrator stellt sie in die Reihe der Referenzfläche und kopiert sie in den Ordner.
+
 ### Freie Exploration (ausdrücklich erwünscht)
 In Claude Design bist du **nicht** an die heutige Technik des Spiels gebunden. Nutze die Fläche, um Neues auszuprobieren, das mit PNG-Skizzen schwer ging:
 - **Ganz neue Stile:** z. B. gemalte Texturen, weiche Beleuchtung, Papier- oder Holzschnitt-Look, andere Perspektive, neue Farbwelten; per HTML, CSS, Inline-SVG, SVG-Filter, Verläufe, Google-Schriften.
