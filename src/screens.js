@@ -264,6 +264,7 @@ export const MAP_INFO = {
   volcano: { desc: 'Ein Lavafluss quert die Karte. Lava verbrennt Gegner am Weg, Türme direkt daneben überhitzen.', facts: ['Lava schadet Gegnern', 'Türme an Lava langsamer'] },
   graveyard: { desc: 'Ein Schlangenweg zur Burg. Aus zwei Friedhöfen kriechen Skelett-Trupps über Nebenwege dazu.', facts: ['2 Friedhöfe, Skelett-Trupps', 'Gräber nicht bebaubar'] },
 };
+export const ENDLESS_SOON = 'Endlos kommt bald'; // Knopf ausgegraut, solange Endlos nicht fertig ist (ENDLESS_RELEASED)
 export const ENDLESS_NEED = 'Erst Normal gewinnen'; // B-253: Nebenzeile des Reiters und Kasten, Endlos gesperrt
 
 // Text eines Stern-Ziels aus dem Lebensanteil (0 = nur gewinnen, 1 = ohne Lebensverlust)
@@ -275,9 +276,11 @@ function starGoalText(share) {
 const wavesWord = (k) => (k === 1 ? '1 Welle' : `${k} Wellen`);
 const cardsWord = (n) => `${n} ${n === 1 ? 'Karte' : 'Karten'}`;
 // Band links je Modus: text und switchTo (Modus des Knopfs „Umschalten“, null = kein Knopf)
-function ribbonView(view, progress) {
+// endlessReady = false: Endlos noch nicht fertig, kein Umschalten dorthin
+function ribbonView(view, progress, endlessReady = true) {
   if (view === 'endless') return { text: `Meilensteine ${ENDLESS.milestones.join(' · ')}`, switchTo: null };
   if (view === 'nightmare') {
+    if (!endlessReady) return { text: ENDLESS_SOON, switchTo: null };
     const n = MAP_ORDER.filter((id) => endlessUnlocked(progress, id)).length;
     return { text: `Endlos offen auf ${cardsWord(n)}`, switchTo: n > 0 ? 'endless' : null };
   }
@@ -290,9 +293,9 @@ const toNormal = () => ({ kind: 'mode', text: 'Zu Normal wechseln', short: 'Zu N
 // runs = { [mapId]: Welle des gespeicherten Laufs }, nur nötig, wenn card.resumeWave fehlt.
 // primary.kind: 'play' startet card.id, 'goto' wählt die Karte target, 'mode' wechselt in den Modus target.
 // nextHead = Überschrift des Kastens, next/nextSub = seine zwei Zeilen; hint nur bei gesperrter Normal-Karte.
-export function bookView(card, view, progress, runs = {}) {
+export function bookView(card, view, progress, runs = {}, { endlessReady = true } = {}) {
   const { id, name } = card;
-  const ribbon = ribbonView(view, progress);
+  const ribbon = ribbonView(view, progress, endlessReady);
   const i = MAP_ORDER.indexOf(id);
   if (view === 'endless') {
     const { bestWave, badge = 0 } = endlessProgress(progress, id);
@@ -343,8 +346,8 @@ export function bookView(card, view, progress, runs = {}) {
   const status = bestWave > 0 ? `Beste Welle ${bestWave} / ${MAX_WAVES} · ${starText}` : 'Noch nicht gespielt';
   const nextId = MAP_ORDER[i + 1];
   const boxes = [
-    [`Welle ${MAX_WAVES} schaffen`, nextId ? `Ein Sieg öffnet ${MAPS[nextId].name}` : 'Ein Sieg öffnet den Endlos-Modus'],
-    [`2. Stern: mit ${Math.ceil(STAR_LIVES_SHARE[1] * START_LIVES)} Leben gewinnen`, 'Ein Sieg öffnet auch den Endlos-Modus'],
+    [`Welle ${MAX_WAVES} schaffen`, nextId ? `Ein Sieg öffnet ${MAPS[nextId].name}` : endlessReady ? 'Ein Sieg öffnet den Endlos-Modus' : 'Der letzte Sieg fehlt noch'],
+    [`2. Stern: mit ${Math.ceil(STAR_LIVES_SHARE[1] * START_LIVES)} Leben gewinnen`, endlessReady ? 'Ein Sieg öffnet auch den Endlos-Modus' : 'Ein Schritt zum Albtraum'],
     ['3. Stern: ohne Lebensverlust', 'Öffnet den Albtraum'],
     ['Albtraum-Bronze holen', `Welle ${MAX_WAVES} im Albtraum schaffen`],
   ];
@@ -451,6 +454,13 @@ export function mountStartScreen(root, opts) {
   const ribbonEl = q('.book-ribbon');
   const modeBar = root.querySelector('.start-mode');
   const counter = root.querySelector('.badge-count');
+  const endlessBtn = modeBar?.querySelector('button[data-mode="endless"]');
+  if (endlessBtn && !(opts.endlessReady ?? true)) {
+    endlessBtn.setAttribute('aria-disabled', 'true');
+    endlessBtn.setAttribute('aria-label', 'Endlos, kommt bald');
+    endlessBtn.title = ENDLESS_SOON;
+    endlessBtn.classList.add('soon');
+  }
   // Knopf „Zurück zum Spiel“: nur sichtbar, wenn die Auswahl aus einem Spiel heraus geöffnet wurde
   const back = root.querySelector('.start-back');
   back?.addEventListener('click', () => close());
@@ -462,7 +472,10 @@ export function mountStartScreen(root, opts) {
   let view = 'normal'; // B-184: Ansicht Normal oder Albtraum (B-235: oder Endlos)
   const viewCards = () => (view === 'endless' ? ecards : cards);
   const cardOf = (id) => viewCards().find((c) => c.id === id) ?? viewCards()[0];
-  const currentView = () => bookView(cardOf(selected), view, progress);
+  // Endlos noch nicht fertig: Knopf bleibt sichtbar, aber ausgegraut und ohne Wirkung (Testseite: offen)
+  const endlessReady = opts.endlessReady ?? true;
+  const bookOpts = { endlessReady };
+  const currentView = () => bookView(cardOf(selected), view, progress, {}, bookOpts);
   const tabBtn = (id) => tabs?.querySelector(`.map-tab[data-map="${id}"]`);
 
   const sym = root.querySelector('.start-sym');
@@ -511,7 +524,7 @@ export function mountStartScreen(root, opts) {
     if (!book) return;
     const card = cardOf(selected);
     if (!card) return;
-    const v = bookView(card, view, progress);
+    const v = bookView(card, view, progress, {}, bookOpts);
     for (const k of pagesEl?.querySelectorAll(':scope > * > *') ?? []) k.style.opacity = '';
     const locked = v.primary.kind !== 'play';
     const en = view === 'endless';
@@ -578,7 +591,7 @@ export function mountStartScreen(root, opts) {
     fadeFill();
   }
   function setView(v) {
-    if (v === view) return;
+    if (v === view || (v === 'endless' && !endlessReady)) return;
     const tabFocus = !!tabs?.contains(document.activeElement);
     view = v;
     build(); // gewählte Karte bleibt
@@ -622,6 +635,7 @@ export function mountStartScreen(root, opts) {
   // B-235: Endlos: extra.resume (Fortsetzen); ohne Angabe setzt die Karte einen gespeicherten Lauf fort
   function pick(id, mode = 'normal', extra) {
     if (mode === 'endless') {
+      if (!endlessReady) return;
       const ec = ecards.find((c) => c.id === id);
       if (!ec?.open) return;
       extra = { resume: extra?.resume ?? ec.resumeWave > 0 };
@@ -638,6 +652,7 @@ export function mountStartScreen(root, opts) {
     closable = canClose;
     if (back) back.hidden = !canClose;
     view = ['nightmare', 'endless'].includes(opts.currentMode?.()) ? opts.currentMode() : 'normal';
+    if (view === 'endless' && !endlessReady) view = 'normal';
     selected = opts.currentMap();
     build();
     root.hidden = false;

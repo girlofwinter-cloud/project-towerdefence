@@ -432,3 +432,8 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 - Tokens endless-hill-haze, endless-path-far (Repo + Claude Design); Bauvorlage-Abschnitt „Fassung A“.
 - developer: ein SVG-Streifen mit 4 Ketten und clipPaths; unter 1920 px nahes Wegstück nach rechts (Tastenzeile frei).
 - Tests: unit und e2e grün; e2e-Ebenenzahl 14 → 9 (Optik absichtlich geändert).
+
+### 2026-11-30 · Endlos für Spieler ausgegraut (agent/endlos-bald)
+- `ENDLESS_RELEASED = false` in config.js: Endlos-Knopf bleibt sichtbar, ausgegraut („Endlos kommt bald“), ohne Wirkung; Band im Albtraum ohne Umschalten, Normal-Texte ohne Endlos-Versprechen.
+- Testseite (`?test`) und `?endlos` öffnen Endlos weiter; die drei Endlos-e2e laufen mit `?endlos`, albtraum-e2e prüft den neuen Bandtext.
+- Tests: npm test grün, e2e 161/161. Keine neuen Endlos-Tests/Simulationen (Wunsch des Menschen).
