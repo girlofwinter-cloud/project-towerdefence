@@ -2475,3 +2475,57 @@ test('B-258 Rüstung gebrochen: Riss-Schild solange armorBrokenUntil läuft, ble
   a.armorBrokenUntil = s.time - 1;
   assert.ok(withMark > strokes(s), 'Zeichen nur während des Bruchs');
 });
+
+// ---------- B-006: Heiler und Schildträger (aus game.test.js hierher verschoben) ----------
+test('B-006 Render: Healer/Schildträger zeichnen ausgewogen, innerhalb des Radius, Aura mit richtigem Radius', async () => {
+  const { drawEnemy, drawHealAura } = await import('../src/render-enemies.js?b006');
+  const HEAL = ENEMY_TYPES.healer;
+  for (const type of ['healer', 'shielded']) {
+    for (const time of [0, 0.7, 2.1]) {
+      const r = await recordEnemy({ type, id: 5 }, time);
+      assert.equal(r.depth, 0, `${type}: save/restore`);
+      assert.equal(r.props.globalAlpha, undefined);
+      // Stil 1: Figur in Goblin-Größe (Entwurf 46 x 50 px bei Kachel 57), Schatten-Ellipse großzügig mitgezählt
+      const x = enemyExtent(r);
+      assert.ok(x.w <= 1.1 && x.h <= 1.2, `${type}: Figur zu gross (${x.w.toFixed(2)} x ${x.h.toFixed(2)} Kacheln)`);
+    }
+  }
+  const radiiOf = (type, time) => {
+    const arcs = [];
+    let alphaDepth = 0;
+    const props = {};
+    const ctx = new Proxy({}, {
+      get(_, k) {
+        if (k in props) return props[k];
+        return (...a) => {
+          if (k === 'arc') arcs.push(a[2]);
+          if (k === 'save') alphaDepth++;
+          if (k === 'restore') alphaDepth--;
+        };
+      },
+      set(_, k, v) { props[k] = v; return true; },
+    });
+    drawHealAura(ctx, { type, x: 50, y: 50 }, time);
+    assert.equal(alphaDepth, 0);
+    assert.equal(props.globalAlpha, undefined);
+    return arcs;
+  };
+  const arcs = radiiOf('healer', 1);
+  assert.equal(arcs.length, 1);
+  assert.ok(Math.abs(arcs[0] - HEAL.healRadius * TILE) <= HEAL.healRadius * TILE * 0.1, `Aura-Radius ${arcs[0]}`);
+  assert.notEqual(radiiOf('healer', 0.3)[0], radiiOf('healer', 1.1)[0], 'pulsiert über time');
+  assert.equal(radiiOf('grunt', 1).length, 0, 'nur Healer haben eine Aura');
+  assert.equal(radiiOf('shielded', 1).length, 0);
+  assert.equal(typeof drawEnemy, 'function');
+});
+
+test('B-006 Render: render() zeichnet Healer samt Aura, ausgewogen, Alpha unverändert', async () => {
+  const { render } = await import('../src/render.js?b006');
+  const s = createGame();
+  s.enemies.push({ id: 1, type: 'healer', x: 100, y: 100, radius: 11, hp: 5, maxHp: 10, slowUntil: 0, slowFactor: 1, dist: 10, speed: 1 });
+  s.enemies.push({ id: 2, type: 'shielded', x: 140, y: 100, radius: 13, hp: 5, maxHp: 10, slowUntil: 99, slowFactor: 0.5, dist: 20, speed: 1 });
+  const m = mockCtx();
+  render(m.ctx, s, {});
+  assert.equal(m.depth, 0);
+  assert.equal(m.props.globalAlpha, undefined);
+});
