@@ -1,5 +1,5 @@
 # Karte-Rennstrecke: neue Karte `race`, Grand-Prix-Ring: Asphaltstrecke mit Curbs, Startaufstellung und Zielbogen auf dem Wiesenboden, Tribünen, Boxen und Rennleitung im Rand
-Fläche: Entwurf `docs/design/rennstrecke-entwurf.dc.html` (Fassung „Grand-Prix-Ring“, nur Tag), keine eigene Bibliotheksfläche. Backlog: B-266 bis B-269. Stand: agent/rennstrecke@a1087f8.
+Fläche: Entwurf in Claude Design: https://claude.ai/artifact/MsrukN6qYghLUk4TcZ2Kqj (Fassung „Grand-Prix-Ring“, nur Tag; nicht im Repo, nicht lesen), keine eigene Bibliotheksfläche. Backlog: B-266 bis B-269. Stand: agent/rennstrecke@a1087f8.
 
 Der Entwurf liegt NICHT auf dem Kachelraster. Verbindlich sind die Werte dieser Vorlage, nicht die Lage im Entwurf. Aus dem Entwurf entfallen: Service-Straße und Hubschrauber im Feld (wandern in den Rand), Bäume und Streckenposten im Feld, Ideallinie, Abendrennen (Tweak, nicht Teil der Umsetzung).
 
@@ -147,7 +147,7 @@ function roundedPath(pts, R) {
 <path d="M-24 -4 q0 -18 22 -18 h6 q14 2 14 18 q0 10 -14 10 h-14 q-14 0 -14 -10 z" fill="#c4452f" stroke="#2b1a10" stroke-width="3"/>
 <!-- Rotor (Bewegungsschicht): M-40 -32 L40 -28, Strich 5 ink + 2 #8a8c92 -->
 ```
-- Rennleitung, Garagen, Tribünen, Zielbogen, Startampel: Formen wie im Entwurf (Zeilen 67–68, 75–79, 81–87, 91–132, 159–185 von `rennstrecke-entwurf.dc.html`), auf die Maße der Tabelle oben skaliert.
+- Rennleitung, Garagen, Tribünen, Zielbogen, Startampel: Formen nach der Tabelle oben und STILREGELN.md (Entwurfs-HTML nicht lesen).
 - Code-Ort: neue Datei `src/painted-race.js` (wie `painted-graveyard.js`): `raceScene(map)` liefert Markierungs-Rechtecke und Deko-Lagen, `raceSvg(scene, c)` das SVG. In `render-painted.js` Zweig `pal.pathKind === 'asphalt'` statt der Erdweg-Schichten.
 
 ## Zustände
