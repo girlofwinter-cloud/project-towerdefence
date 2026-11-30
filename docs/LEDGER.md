@@ -464,3 +464,9 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 - Tests: npm test 874 grün, e2e 151 grün; Screenshots 1280x800 und 844x390
 - Entscheidungen/Abweichungen: Burg auf race weg (Mensch); Test Rahmenwald für race > 5 (Mensch); untere Klippe nach links versetzt, treeChance 0,55; Ampel quer über der Startlinie (Platz der Fahne); Handy 8 Dreiergruppen Köpfe
 - Offen: Haupttribüne/Fankurve/Hubschrauber teils hinter HUD; tokens.json nach Claude Design; Farben Rotor/Postenfahne/Rauch ohne eigenes Token
+
+## 2026-11-30 · B-267–B-269 Nachtrag · Grand-Prix-Ring an Entwurf angeglichen
+- Ergebnis: PR #197 ergänzt (Review APPROVE ohne Muss-Punkte, designer-Vergleich mit Entwurf)
+- Tests: npm test 876 grün, e2e 151 grün
+- Entscheidungen (Mensch): Tribüne/Ampel/Landeplatz in den linken Rand, keine Service-Straße, keine Randbäume und keine Klippe auf race (Tests painted dafür race ausgenommen), Mähmuster; Asphalt so dunkel wie der Kontrast-Test erlaubt
+- Offen: Merge entscheidet der Mensch; Hubschrauber und Posten bei 1280 klein; tokens.json in Claude Design v16
