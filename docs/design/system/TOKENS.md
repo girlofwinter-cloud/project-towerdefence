@@ -2,7 +2,7 @@
 
 Erzeugt aus `tokens.json` mit `node scripts/design-tokens.mjs`. Nicht von Hand ändern.
 
-## Farben (405)
+## Farben (414)
 
 | Token | Wert | Verwendung |
 |---|---|---|
@@ -277,6 +277,15 @@ Erzeugt aus `tokens.json` mit `node scripts/design-tokens.mjs`. Nicht von Hand �
 | `sky-a` | `#8fd0e8` | Himmel Kartenvorschau normal oben (Albtraum-Design Runde 2, B-190–B-193). |
 | `sky-b` | `#d8f0e8` | Himmel Kartenvorschau normal unten (Albtraum-Design Runde 2, B-190–B-193). |
 | `night-a-2` | `#3a2a5c` | Zwischenton Nachthimmel Albtraum-Menüs (Albtraum-Design Runde 2, B-190–B-193). |
+| `endless-sky-a` | `#3f2f6b` | Himmel oben (Endlos-Hintergrund Kartenauswahl (Abenddämmerung, V1)). |
+| `endless-sky-b` | `#7e4486` | Himmel 34 % (Endlos-Hintergrund Kartenauswahl (Abenddämmerung, V1)). |
+| `endless-sky-c` | `#d9707e` | Himmel 62 % (Endlos-Hintergrund Kartenauswahl (Abenddämmerung, V1)). |
+| `endless-sky-d` | `#f6a65e` | Himmel 82 %, Lichtkante an Baumkronen (Endlos-Hintergrund Kartenauswahl (Abenddämmerung, V1)). |
+| `endless-hill-far` | `#c9707a` | Hügel fern (Endlos-Hintergrund Kartenauswahl (Abenddämmerung, V1)). |
+| `endless-hill-mid` | `#8a4f6e` | Hügel mitte (Endlos-Hintergrund Kartenauswahl (Abenddämmerung, V1)). |
+| `endless-hill-near` | `#4e3656` | Hügel nah, Grund der Fußzeile (muted 7:1) (Endlos-Hintergrund Kartenauswahl (Abenddämmerung, V1)). |
+| `endless-leaf-a` | `#7a6a3a` | Baumkrone groß (Endlos-Hintergrund Kartenauswahl (Abenddämmerung, V1)). |
+| `endless-leaf-b` | `#4e4a2c` | Busch (Endlos-Hintergrund Kartenauswahl (Abenddämmerung, V1)). |
 | `flag-red-dark` | `#8f2e20` | Fahne Schatten (Albtraum-Design Runde 2, B-190–B-193). |
 | `bad-soft` | `#ff9a8a` | Weiche Warnung: Gold verpasst auf dunklem Holz (Albtraum-Design Runde 2, B-190–B-193). |
 | `badge-silver-hi` | `#e6ecf2` | Glanzlicht Silber-Medaille (Albtraum-Design Runde 2, B-190–B-193). |

@@ -44,6 +44,9 @@
   --sky-a: #8fd0e8; --sky-b: #d8f0e8; --map-meadow-2: #6aa83f; --map-meadow-3: #3f7a35; --path-mid: #e8c185;
   --night-a-2: #3a2a5c; --nm-soulflame: #9fe8ff; --flag-red-dark: #8f2e20; --gold-light: #ffe27a; --star-empty: #5a3a22;
   --wood-fig-a: #c88a4c; --wood-fig-b: #8a5326; --badge-bronze-a: #f0b47a; --badge-silver-hi: #e6ecf2; --stone-b: #b9a283; --bolt: #fff6a8;
+  /* B-264: Kartenauswahl im Modus Endlos (Abenddämmerung) */
+  --endless-sky-a: #3f2f6b; --endless-sky-b: #7e4486; --endless-sky-c: #d9707e; --endless-sky-d: #f6a65e;
+  --endless-hill-far: #c9707a; --endless-hill-mid: #8a4f6e; --endless-hill-near: #4e3656; --endless-leaf-a: #7a6a3a; --endless-leaf-b: #4e4a2c;
   /* C1 Lage, nur CSS (kein Warten auf resize): --u = CSS-px je Spiel-px. --view-w/-h, --field-w/-h, --frame setzt main.js einmal aus config.js.
      Seitenzonen mindestens --side-min breit (Fähigkeiten, Türme), Bänder oben/unten mindestens --band-min hoch (HUD, Wellenknopf). */
   --view-w: 900; --view-h: 660; --field-w: 800; --field-h: 560; --frame: 50;
@@ -485,7 +488,26 @@ body.on-start .help-pop { top: auto; bottom: 58px; }
     linear-gradient(to top, rgba(255,90,42,.42), rgba(255,90,42,0) 300px),
     radial-gradient(circle at 50% 10%, var(--night-a), var(--night-b)); }
 #start-screen.nightmare::before { opacity: 1; }
-@media (prefers-reduced-motion: reduce) { #start-screen::before { transition: none; } }
+/* B-264: Endlos: Abenddämmerung zum Horizont (Bauvorlage Start-EndlosHintergrund): Bäume, Meilensteine 25/50/75, Fahne, Hügel mit Weg,
+   Sonne, Sterne, Himmel; gebaut wie das Albtraum-::before, Wechsel blendet 0,45 s */
+#start-screen::after { content: ''; position: fixed; inset: 0; z-index: -1; opacity: 0; transition: opacity .45s; pointer-events: none;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 170 230'%3E%3Crect x='76' y='130' width='18' height='100' rx='4' fill='%238a5326' stroke='%232b1a10' stroke-width='4'/%3E%3Ccircle cx='85' cy='98' r='58' fill='%237a6a3a' stroke='%232b1a10' stroke-width='4'/%3E%3Ccircle cx='36' cy='170' r='32' fill='%234e4a2c' stroke='%232b1a10' stroke-width='4'/%3E%3Cpath d='M58 70 Q70 52 92 50' fill='none' stroke='%23f6a65e' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 170 230'%3E%3Crect x='76' y='130' width='18' height='100' rx='4' fill='%238a5326' stroke='%232b1a10' stroke-width='4'/%3E%3Ccircle cx='85' cy='98' r='58' fill='%237a6a3a' stroke='%232b1a10' stroke-width='4'/%3E%3Ccircle cx='134' cy='170' r='32' fill='%234e4a2c' stroke='%232b1a10' stroke-width='4'/%3E%3Cpath d='M58 70 Q70 52 92 50' fill='none' stroke='%23f6a65e' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 100'%3E%3Cdefs%3E%3CradialGradient id='m' cx='35%25' cy='30%25' r='70%25'%3E%3Cstop offset='0' stop-color='%23f0b47a'/%3E%3Cstop offset='1' stop-color='%238a4f24'/%3E%3C/radialGradient%3E%3C/defs%3E%3Cpath d='M8 96 V34 Q8 12 32 12 Q56 12 56 34 V96 Z' fill='%23e3d2b0' stroke='%232b1a10' stroke-width='4'/%3E%3Cpath d='M14 92 V40' stroke='%23b9a283' stroke-width='5' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='30' r='15' fill='url(%23m)' stroke='%232b1a10' stroke-width='3.5'/%3E%3Ctext x='32' y='72' text-anchor='middle' font-family='Lilita One,Trebuchet MS,sans-serif' font-size='22' fill='%232b1a10'%3E25%3C/text%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 100'%3E%3Cdefs%3E%3CradialGradient id='m' cx='35%25' cy='30%25' r='70%25'%3E%3Cstop offset='0' stop-color='%23ffffff'/%3E%3Cstop offset='1' stop-color='%238f9aa6'/%3E%3C/radialGradient%3E%3C/defs%3E%3Cpath d='M8 96 V34 Q8 12 32 12 Q56 12 56 34 V96 Z' fill='%23e3d2b0' stroke='%232b1a10' stroke-width='4'/%3E%3Cpath d='M14 92 V40' stroke='%23b9a283' stroke-width='5' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='30' r='15' fill='url(%23m)' stroke='%232b1a10' stroke-width='3.5'/%3E%3Ctext x='32' y='72' text-anchor='middle' font-family='Lilita One,Trebuchet MS,sans-serif' font-size='22' fill='%232b1a10'%3E50%3C/text%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 100'%3E%3Cdefs%3E%3CradialGradient id='m' cx='35%25' cy='30%25' r='70%25'%3E%3Cstop offset='0' stop-color='%23ffe27a'/%3E%3Cstop offset='1' stop-color='%23e08a1c'/%3E%3C/radialGradient%3E%3C/defs%3E%3Cpath d='M8 96 V34 Q8 12 32 12 Q56 12 56 34 V96 Z' fill='%23e3d2b0' stroke='%232b1a10' stroke-width='4'/%3E%3Cpath d='M14 92 V40' stroke='%23b9a283' stroke-width='5' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='30' r='15' fill='url(%23m)' stroke='%232b1a10' stroke-width='3.5'/%3E%3Ctext x='32' y='72' text-anchor='middle' font-family='Lilita One,Trebuchet MS,sans-serif' font-size='22' fill='%232b1a10'%3E75%3C/text%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 80'%3E%3Cpath d='M14 78 V6' stroke='%232b1a10' stroke-width='5' stroke-linecap='round'/%3E%3Cpath d='M16 8 H56 L48 22 L56 36 H16 Z' fill='%23ffd45a' stroke='%232b1a10' stroke-width='3.5'/%3E%3Cpath d='M27 22 C27 15 35 15 36 22 C37 29 45 29 45 22 C45 15 37 15 36 22 C35 29 27 29 27 22 Z' fill='none' stroke='%232b1a10' stroke-width='3'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1280 300' preserveAspectRatio='none'%3E%3Cpath d='M-10 118 Q180 70 400 104 T860 92 T1290 100 V310 H-10 Z' fill='%23c9707a' stroke='%232b1a10' stroke-width='4' vector-effect='non-scaling-stroke'/%3E%3Cpath d='M-10 172 Q300 112 640 160 T1290 140 V310 H-10 Z' fill='%238a4f6e' stroke='%232b1a10' stroke-width='4' vector-effect='non-scaling-stroke'/%3E%3Cpath d='M-10 196 Q260 160 520 192 T1290 182 V310 H-10 Z' fill='%234e3656' stroke='%232b1a10' stroke-width='4' vector-effect='non-scaling-stroke'/%3E%3Cpath d='M430 310 C470 252 560 232 640 202 S822 140 906 102 L918 102 C866 150 770 192 724 214 S630 268 660 310 Z' fill='%23d5a566' stroke='%232b1a10' stroke-width='4' vector-effect='non-scaling-stroke'/%3E%3Cpath d='M545 310 C566 262 624 236 684 208 S834 148 912 104' fill='none' stroke='%23e8c185' stroke-width='5' stroke-dasharray='14 12' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 240'%3E%3Ccircle cx='120' cy='120' r='118' fill='%23ffe27a' fill-opacity='.35'/%3E%3Ccircle cx='120' cy='120' r='88' fill='%23ffe27a' stroke='%232b1a10' stroke-width='4'/%3E%3Cpath d='M60 140 Q120 150 180 140 M74 166 Q120 174 166 166' fill='none' stroke='%23e08a1c' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E"),
+    radial-gradient(circle at 6% 8%, var(--bolt) 0 1.5px, transparent 2.5px), radial-gradient(circle at 15% 22%, var(--bolt) 0 1.5px, transparent 2.5px), radial-gradient(circle at 91% 6%, var(--bolt) 0 1.5px, transparent 2.5px), radial-gradient(circle at 96% 24%, var(--bolt) 0 1.5px, transparent 2.5px), radial-gradient(circle at 3% 34%, var(--bolt) 0 1.5px, transparent 2.5px),
+    linear-gradient(var(--endless-sky-a) 0%, var(--endless-sky-b) 34%, var(--endless-sky-c) 62%, var(--endless-sky-d) 82%, var(--gold-btn-a) 100%);
+  background-position: left -40px bottom 90px, right -40px bottom 90px, left 54vw bottom 70px, left 58.5vw bottom 108px, left 63.5vw bottom 165px,
+    left 71.2vw bottom 192px, left bottom, right 140px bottom 60px, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0;
+  background-size: 170px 230px, 170px 230px, 51px 80px, 40px 62px, 26px 40px, 36px 48px, 100% 300px, 240px 240px, auto, auto, auto, auto, auto, auto;
+  background-repeat: no-repeat; }
+#start-screen.endless::after { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { #start-screen::before, #start-screen::after { transition: none; } }
 /* Kopf-Plakette: Symbol 60, Titel 32 mit Untertitel 13, Umschalter 328 x 56, Zähler 220 x 48 */
 .start-head { position: relative; display: flex; align-items: center; gap: 16px; flex: none; width: 1200px; max-width: calc(100vw - 16px); height: 80px;
   box-sizing: border-box; padding: 0 16px 0 12px; border-width: 4px; border-radius: var(--radius-card); transition: background .45s; }
@@ -724,7 +746,7 @@ body.on-start .help-pop { top: auto; bottom: 58px; }
 .start-foot { position: fixed; left: 252px; right: 340px; bottom: 30px; min-height: 52px; display: flex; flex-direction: column; justify-content: center; gap: 4px; }
 .start-hint { margin: 0; font: 15px var(--font-body); color: var(--ink); }
 .start-keys { margin: 0; font: 13px var(--font-body); color: var(--ink); }
-#start-screen.nightmare .start-hint, #start-screen.nightmare .start-keys { color: var(--muted); text-shadow: 0 2px 0 var(--ink); }
+#start-screen:is(.nightmare, .endless) .start-hint, #start-screen:is(.nightmare, .endless) .start-keys { color: var(--muted); text-shadow: 0 2px 0 var(--ink); }
 .start-keys kbd { font: 13px/18px var(--display); padding: 0 5px; border-radius: 6px; background: var(--ink); color: var(--cream); }
 .badge-shadow { filter: drop-shadow(0 4px 0 rgba(30,15,5,.5)); }
 .badge-glow { filter: drop-shadow(0 4px 0 rgba(30,15,5,.5)) drop-shadow(0 0 24px rgba(255,212,90,.55)); }
@@ -1031,6 +1053,10 @@ body.fs-gate #rotate-hint { position: fixed; inset: 0; z-index: 60; display: fle
      „Aussehen“, Ton und Vollbild als runde 44er-Knöpfe rechts im Kopf. Ton/Vollbild liegen fest über dem rechten Kopfende
      (Kopfrand 3 + Innenrand 6), der Kopf hält dafür 44 + 8 + 44 + 8 frei. */
   #start-screen { padding: 8px 8px 0; }
+  /* B-264: Endlos-Hintergrund: Hügel 120 hoch, Bäume/Steine/Fahne x0,45 (Bodenabstände x0,4), Sonne 92 */
+  #start-screen::after { background-position: left -18px bottom 36px, right -18px bottom 36px, left 27vw bottom 5px, left 58.5vw bottom 43px, left 63.5vw bottom 66px,
+      left 71.2vw bottom 77px, left bottom, right 30px bottom 26px, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0;
+    background-size: 76.5px 103.5px, 76.5px 103.5px, 29px 45px, 18px 28px, 12px 18px, 16px 22px, 100% 120px, 92px 92px, auto, auto, auto, auto, auto, auto; }
   body.on-start .top-buttons { position: fixed; top: 14px; bottom: auto; right: calc(50vw - min(414px, 50vw - 8px) + 9px); display: flex; width: auto; gap: 8px; }
   body.on-start .sound-pop { top: calc(100% + 8px); bottom: auto; right: 0; }
   body.on-start #speed, body.on-start #pause { display: none; }

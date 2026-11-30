@@ -200,3 +200,11 @@ Reihenfolge (Mensch 29.11.): zuerst was alle Modi betrifft: B-259 (fertig, PR #1
 - Akzeptanzkriterien:
   - Test (tests/render.test.js oder decor): See liegt komplett außerhalb des Spielfelds, Bauplätze der Eiswelt unverändert, Albtraum zeichnet ihn nicht.
   - e2e grün, Screenshot Desktop und Handy im PR.
+
+### B-264: Endlos: eigener Hintergrund der Kartenauswahl (Abenddämmerung)
+- Status: erledigt (PR, Branch agent/endlos-hintergrund)
+- Aufwand: S
+- Idee: Mensch 30.11.: Endlos braucht im Menü einen eigenen Hintergrund. Gewählt: Variante V1 „Abenddämmerung zum Horizont“ (Sonnenuntergang, Weg zum Horizont, Meilensteine 25/50/75, ∞-Fahne). Bauvorlage: docs/design/elemente/Start-EndlosHintergrund.md. Nur CSS (`#start-screen::after`), keine Spiel-Logik.
+- Akzeptanzkriterien:
+  - Abschnitt „Messbare Abnahme“ der Bauvorlage.
+  - e2e-Test: `::after` im Modus Endlos sichtbar, bei Normal/Albtraum nicht.
