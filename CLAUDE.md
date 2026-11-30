@@ -7,6 +7,7 @@ Zweck des Repos: Lernprojekt für agentische Entwicklung mit Claude Code. Siehe 
 - `npm start` – lokaler Server auf http://localhost:8080
 - `npm test` – Unit-Tests (ca. 2 s, immer vor Abschluss ausführen)
 - `npm run test:balance` – Balancing-Simulationen (ca. 10 s, bei Balancing- oder `game.js`-Änderungen; die CI nur bei Änderungen an `src/game.js`, `path.js`, `config.js`, `hud.js`, `sound-events.js`, `fx-system.js`, `tests/balance/`, `tests/helpers.js`, `package.json` oder `ci.yml`)
+- `npm run test:endless` – Endlos-Messungen, seit 30.11. nicht mehr Teil des Balancings (Endlos ist noch unausgewogen, nicht darauf balancieren)
 - `npm run test:e2e` – Browser-Test mit Playwright (CI nur bei Änderungen an `src/`, `index.html`, `style.css`, `assets/`, `tests/e2e/`, `package.json` oder `ci.yml`)
 - CI: Unit-Tests immer, Balancing und e2e als eigene Jobs nur bei passenden Änderungen; übersprungene Jobs zählen als grün
 

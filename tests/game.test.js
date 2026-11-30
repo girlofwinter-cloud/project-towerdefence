@@ -1709,7 +1709,28 @@ test('B-258: Kette einer Sturmspule fällt je Sprung um master.chainFalloff ab',
   const st = towerStats(tower, s.modifiers);
   update(s, 0.001);
   const hits = list.map((e) => e.maxHp - e.hp).sort((a, b) => b - a);
-  for (let i = 0; i < hits.length; i++) assert.ok(Math.abs(hits[i] - st.damage * Math.pow(LT.master.chainFalloff, i)) < 1e-6, `Treffer ${i}: ${hits[i]}`);
+  // Hauptziel bekommt zusätzlich die Überladung (Anteil der aktuellen HP), die Sprünge nicht
+  const expected = (i) => st.damage * Math.pow(LT.master.chainFalloff, i) + (i === 0 ? 1000 * LT.master.overload : 0);
+  for (let i = 0; i < hits.length; i++) assert.ok(Math.abs(hits[i] - expected(i)) < 1e-6, `Treffer ${i}: ${hits[i]}`);
+});
+
+test('B-258 Überladung: Anteil der aktuellen HP, nur Stufe 3, wird mit sinkenden HP kleiner', () => {
+  const hitOn = (level, hp) => {
+    const { s, tower, list } = lightningSetup(['tank']);
+    tower.level = level;
+    tower.stormAt = 1e9;
+    list[0].hp = list[0].maxHp = 1e5;
+    list[0].hp = hp;
+    update(s, 0.001);
+    return { lost: hp - list[0].hp, base: towerStats(tower, s.modifiers).damage };
+  };
+  const full = hitOn(3, 1e5);
+  assert.ok(Math.abs(full.lost - full.base - 1e5 * LT.master.overload) < 1e-6);
+  const half = hitOn(3, 5e4);
+  assert.ok(Math.abs(half.lost - half.base - 5e4 * LT.master.overload) < 1e-6);
+  const l2 = hitOn(2, 1e5);
+  assert.ok(Math.abs(l2.lost - l2.base) < 1e-6, 'Stufe 2 ohne Überladung');
+  assert.ok(LT.master.text.includes('aktuellen HP'));
 });
 
 // B-053: eigene Rolle des Blitzturms. Gleiche Anzahl Türme am selben Wegstück (2 Blitztürme kosten mehr als 2 Kanonen: Vorteil für die Kanone).

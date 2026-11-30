@@ -1183,10 +1183,13 @@ function stormStep(state, tower, master) {
 function lightningStrike(state, tower, stats, target) {
   const chain = chainTargets(state.enemies, target, stats.chainCount, stats.chainRange * TILE);
   const points = [{ x: tower.x, y: tower.y }];
+  const overload = masterOf(tower)?.overload || 0;
   chain.forEach((e, i) => {
     points.push({ x: e.x, y: e.y });
     breakProtection(state, e); // B-258 Schutzbrecher: vor dem Schaden
-    damage(state, e, { damage: stats.damage * Math.pow(stats.chainFalloff, i), breaker: true }, true);
+    // B-258 Überladung: nur das Hauptziel, Anteil der aktuellen HP
+    const extra = i === 0 ? Math.max(0, e.hp) * overload : 0;
+    damage(state, e, { damage: stats.damage * Math.pow(stats.chainFalloff, i) + extra, breaker: true }, true);
   });
   state.effects.push({ kind: 'bolt', points, master: !!masterOf(tower), ttl: stats.boltDuration, max: stats.boltDuration });
 }
