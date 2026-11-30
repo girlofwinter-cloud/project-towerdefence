@@ -70,6 +70,7 @@ Angleichung an den Entwurf des Menschen (30.11.): Großes links und rechts, oben
 | Haupttribüne | links, senkrecht, x −114…−40, y 196…536 | 5 Spalten Köpfe (x −102…−54, Abstand 12, Reihen 13, Spalten versetzt 6) | Dachkante außen links 7 px `ink` + 3 px `flag-red` Strich 14/14; auf dem Handy rechts der Fähigkeiten-Knöpfe sichtbar |
 | Werbebanden | senkrecht vor der Tribüne, x −38…−26 | 5 Felder je 12 × 68, Schrift senkrecht 9 px `cream` | Texte und Farben s. Tokens |
 | Leitplanke Tribüne | x −21, y 196…536 | 6 px `ink`, 3 px `race-steel` | |
+| Haupttribüne oben | y −54…−14, Banden y −13…−1, x −2000…3140 (ganze Breite inkl. Seitenzonen) | Publikum als Muster, 5 Banden je 140 fortlaufend | teils hinter der HUD-Leiste, sichtbar in den Lücken (Mensch 30.11.); 10 der 24 springenden Köpfe und 3 Fähnchen oben |
 | Startampel | links neben der Wellenfahne, Kasten x −146…−110, y 2…88; Mast bis y 97 | 36 × 86, 5 Lampen r 7 senkrecht bei y 15, 30, 45, 60, 75 (x −128) | Lampe aus `race-lamp-off`, an `race-lamp-red` (Bewegung, r 4,9 Spiel-px) |
 | Wellenfahne | wie heute (`flagAt`), Tuch Karo statt Rot | Form `FLAG`, Tuch-Fläche `url(#p-karo)` | Wellenzahl bleibt (Kreis `ink`, Zahl `cream`) |
 | Zielbogen | links an der Ausfahrt: Pfosten x −7, Fuß y 618 und 698; Banner x −20…6, y 560…640 | Banner Karo mit Schild `ink` 14 × 36, „ZIEL“ senkrecht 11 px `cream`; 3 Herzwimpel `heart` r 5 auf y 552 | 6 px Überhang in Kachel (0,10) |
