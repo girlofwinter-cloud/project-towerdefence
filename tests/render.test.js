@@ -1975,3 +1975,70 @@ test('Eiswelt-See (Nachfolger B-262): See und Wasser als Fläche in beiden Looks
   // Bewegung Normal-Look: Wellenringe und Scholle in den Eislöchern dazu (Desktop 24, Handy 14)
   assert.deepEqual([motionParticles('ice', false, [], {}, 'normal').length, motionParticles('ice', true, [], {}, 'normal').length], [24, 14]);
 });
+
+// B-267: Grand-Prix-Ring, Asphaltweg (Bauvorlage Karte-Rennstrecke, Abschnitt Tests)
+test('Rennstrecke: beide Wegkanten gleich (Asphalt-Schichten 2–7 ohne transform, gleiche d)', async () => {
+  const { buildPaintedSvg } = await import('../src/render-painted.js');
+  const svg = buildPaintedSvg(createGame({ mapId: 'race' }));
+  const layers = svg.match(/<path class="race-layer"[^>]*>/g) || [];
+  assert.equal(layers.length, 5, 'Kontur, Randlinie, Asphalt, Mitte, Körnung (Curbs eigene Schicht)');
+  const ds = new Set(layers.map((p) => p.match(/ d="([^"]+)"/)[1]));
+  assert.equal(ds.size, 1, 'alle Schichten mit derselben d');
+  for (const p of layers) {
+    assert.ok(!/transform=/.test(p), 'kein transform');
+    assert.ok(p.includes('stroke-linecap="butt"') && p.includes('stroke-linejoin="round"'), 'butt und round');
+  }
+  assert.ok(/<path class="curb"[^>]*>/.test(svg) && !/<path class="curb"[^>]*transform=/.test(svg), 'Curbs ohne Versatz');
+  assert.ok(!svg.includes('stroke-dasharray="2 22"'), 'keine Erdweg-Punkte');
+});
+
+test('Rennstrecke: Markierungen auf dem Asphalt, Curbs nur an den 10 Ecken', async () => {
+  const { raceScene } = await import('../src/painted-race.js');
+  const wp = MAPS.race.waypoints.map(([c, r]) => [(c + 0.5) * TILE, (r + 0.5) * TILE]);
+  // Mittellinie mit über den Rand verlängerten Enden
+  const ext = (a, b) => [a[0] + Math.sign(a[0] - b[0]) * 400, a[1] + Math.sign(a[1] - b[1]) * 400];
+  const line = [ext(wp[0], wp[1]), ...wp, ext(wp.at(-1), wp.at(-2))];
+  const segDist = ([px, py], [ax, ay], [bx, by]) => {
+    const dx = bx - ax, dy = by - ay, t = Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy)));
+    return Math.hypot(px - ax - t * dx, py - ay - t * dy);
+  };
+  const toLine = (p) => Math.min(...line.slice(1).map((b, i) => segDist(p, line[i], b)));
+  const rectDist = ([x0, y0, x1, y1], [px, py]) => Math.hypot(Math.max(x0 - px, 0, px - x1), Math.max(y0 - py, 0, py - y1));
+  const corners = wp.slice(1, -1);
+  const sc = raceScene(MAPS.race);
+  const kinds = sc.marks.map((m) => m.kind);
+  assert.equal(kinds.filter((k) => k === 'slot').length, 3);
+  assert.equal(kinds.filter((k) => k === 'label').length, 5);
+  assert.equal(kinds.filter((k) => k === 'brake').length, 20, 'je Ecke 2 Bremsspuren');
+  assert.ok(kinds.includes('start') && kinds.includes('finish'));
+  for (const m of sc.marks) {
+    const [x0, y0, x1, y1] = m.rect;
+    for (const p of [[x0, y0], [x1, y0], [x0, y1], [x1, y1]]) assert.ok(toLine(p) <= 15, `${m.kind} ${m.text || ''}: Ecke ${p} ${toLine(p).toFixed(1)} px von der Mitte`);
+    // Bremsspuren liegen am Einlauf ihrer Ecke (enden vor der Rundung), alle anderen halten 40 px Abstand zu jeder Ecke
+    if (m.kind === 'brake') assert.ok(rectDist(m.rect, m.corner) >= 38 * TILE / 57 - 1.5, 'Bremsspur endet vor der Rundung');
+    else for (const c of corners) assert.ok(rectDist(m.rect, c) >= 40, `${m.kind} ${m.text || ''}: Abstand zur Ecke ${c}`);
+  }
+  assert.equal(sc.curbs.length, 10, 'genau 10 Curbs');
+  sc.curbs.forEach((cb, i) => {
+    assert.deepEqual(cb.corner.map(Math.round), corners[i].map(Math.round));
+    assert.ok(Math.hypot(cb.start[0] - cb.corner[0], cb.start[1] - cb.corner[1]) <= 37, 'Curb beginnt nah an der Ecke');
+    assert.ok(Math.hypot(cb.end[0] - cb.corner[0], cb.end[1] - cb.corner[1]) <= 50, 'Curb endet nah an der Ecke');
+  });
+});
+
+test('Rennstrecke: Asphalt reicht ohne Seitenzonen und mit über den Bildrand, Reifenstapel, keine Vignette', async () => {
+  const { buildPaintedSvg } = await import('../src/render-painted.js');
+  const { FRAME_MARGIN, PAINTED_STYLE } = await import('../src/config.js');
+  const MU = FRAME_MARGIN / (TILE / PAINTED_STYLE.unit);
+  for (const ext of [undefined, { l: 120, t: 0, r: 120, b: 0 }]) {
+    const svg = buildPaintedSvg(createGame({ mapId: 'race' }), { ext });
+    const d = svg.match(/<path class="race-layer" d="([^"]+)"/)[1];
+    const nums = [...d.matchAll(/[MLQ] ?(-?[\d.]+) (-?[\d.]+)/g)].map((m) => [Number(m[1]), Number(m[2])]);
+    const far = -MU - (ext ? ext.l * PAINTED_STYLE.unit / TILE : 0) - 60;
+    assert.ok(nums[0][0] <= far, `Eingang reicht bis ${nums[0][0]} (Bildrand ${far + 60})`);
+    assert.ok(nums.at(-1)[0] <= far, `Ausgang reicht bis ${nums.at(-1)[0]}`);
+  }
+  const svg = buildPaintedSvg(createGame({ mapId: 'race' }));
+  assert.equal((svg.match(/<g class="tires">/g) || []).length, 2, 'zwei Reifenstapel');
+  assert.ok(!svg.includes('id="vignette-frame"'), 'Rand ohne Abdunkeln');
+});

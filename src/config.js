@@ -340,7 +340,19 @@ export const MAPS = {
     noEndless: true, // vorerst nicht im Endlos-Modus (Mensch, 30.11.)
     // Rennstrecke: Gegner rasen. 1.3 kostet goldSearch Leben (4 bzw. 2), 1.25 gewinnt ohne Verlust (Messung 30.11., Mensch)
     modifiers: { enemySpeed: 1.25 },
-    theme: { painted: true },
+    // B-267: Asphaltweg mit Curbs und Markierungen (Bauvorlage Karte-Rennstrecke, Tokens race-*), gezeichnet in
+    // src/painted-race.js (Maße RACE_TRACK). Boden wie die Wiese (flacher Merge: nur Weg, Farben und Hindernisse neu).
+    theme: {
+      painted: {
+        pathKind: 'asphalt', noVignette: true,
+        // Weg: Grasschatten (path-groove), Kontur (ink), Randlinie (race-line), Asphalt, Fahrbahnmitte
+        path: ['#3a6a2c', '#2b1a10', '#f6f1e4', '#6a6c73', '#80828a'],
+        // Rennstrecke: Linie/Markierung, Curb rot (flag-red), Bremsspur, Karo dunkel, Reifen, Reifen oben
+        race: { line: '#f6f1e4', red: '#c4452f', rubber: 'rgba(24,22,26,0.32)', karoDark: '#1e1c20', tire: '#2a2626', tireHi: '#5a5454' },
+        // Reifenstapel außen an den Kurven (17,2) und (12,10): [Form, Maßstab] (Entwurf 48 -> 57)
+        obstacleShapes: { '18,1': ['tires', 1.19], '11,11': ['tires', 1.19] },
+      },
+    },
   },
 };
 export const DEFAULT_MAP_ID = 'meadow';
@@ -1233,6 +1245,23 @@ export const PAINTED_STYLE = {
   // compactWidth: Breite des verwischten Hintergrundbilds (#backdrop) im Handy-Layout (px); shade: RGB der Abdunklung
   sideZone: { step: [48, 38], chance: 0.85, jitter: [16, 12], darken: 0.35, quantum: 32, compactWidth: 320, shade: '20,30,10' },
   rasterDelay: 150,        // ms: nach einer Größenänderung erst so lange warten, dann neu rastern (bis dahin altes Bild skaliert)
+};
+
+// B-267: Asphaltweg des Grand-Prix-Rings (Bauvorlage Karte-Rennstrecke, Weg-Geometrie und Markierungen), alles in
+// Entwurfs-px (Kachel = PAINTED_STYLE.unit). Nur Optik.
+export const RACE_TRACK = {
+  radius: 38,                         // Eckenradius der gerundeten Mittellinie
+  widths: [86, 72, 64, 70, 54, 22],   // Strichbreiten: Grasschatten, Kontur, Randlinie, Curbs, Asphalt, Fahrbahnmitte
+  midAlpha: 0.3, grainAlpha: 0.35,    // Deckkraft Fahrbahnmitte und Körnung
+  curb: [52, 71], curbDash: [12, 12], // Curb je Ecke von P - d1*52 bis P + d2*71, rote Striche 12/12
+  line: { w: 3, dash: [14, 14], alpha: 0.8, gap: 60, start: [-71, 260] }, // Mittellinie; ausgespart: Startgerade x -71..260 und je 60 vor/nach Schrift
+  brake: [100, 46, 8, 3],             // Bremsspur: von P - d1*100 bis P - d1*46, seitlich ±8, Strich 3
+  // Startaufstellung: Winkel [x0, y0] (16 x 16, Öffnung links, Strich 2,5, Ziffer 10 px), Start-/Ziellinie [x0, y0, x1, y1] (Karo 6)
+  grid: { slots: [[80, 124], [52, 145], [24, 124]], size: 16, w: 2.5, digit: 10 },
+  startLine: [108, 121.5, 120, 163.5], finishLine: [-14, 634.5, -2, 676.5], karo: 6,
+  // Schriftzüge: [Text, Mitte x, Mitte y, Drehung]; 14 px, Sperrung 1,5, Kontur ink 3; Breite je Zeichen (textLength)
+  labels: [['START', 185, 147, 0], ['BOGEN', 484, 318, 0], ['HAARNADEL', 997, 370, -90], ['SERPENTINE', 541, 489, 0], ['ZIEL', 200, 660, 0]],
+  font: 14, spacing: 1.5, charW: 11, textH: 14, outline: 3,
 };
 
 // Stil 1, Plan G9: Palette und Elemente des gemalten Hintergrunds. Basis = Wiese (Farben aus dem Entwurf);

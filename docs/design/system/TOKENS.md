@@ -2,7 +2,7 @@
 
 Erzeugt aus `tokens.json` mit `node scripts/design-tokens.mjs`. Nicht von Hand ändern.
 
-## Farben (416)
+## Farben (423)
 
 | Token | Wert | Verwendung |
 |---|---|---|
@@ -182,6 +182,13 @@ Erzeugt aus `tokens.json` mit `node scripts/design-tokens.mjs`. Nicht von Hand �
 | `map-graveyard-stone-light` | `#e8ecf8` | Karte Nachtfriedhof B (B-246): Glanzstrich auf Stein (Deckkraft 0,45-0,5). |
 | `map-graveyard-hollow` | `#0c0814` | Karte Nachtfriedhof B (B-246): Astloch im kahlen Baum. |
 | `map-graveyard-bark-light` | `#8a8ab0` | Karte Nachtfriedhof B (B-246): Glanz am Stamm des kahlen Baums (Deckkraft 0,5). |
+| `race-line` | `#f6f1e4` | Karte Grand-Prix-Ring (B-267): Randlinie des Asphaltwegs, Markierungen, Curb-Weiß, Karo hell. |
+| `race-asphalt` | `#6a6c73` | Karte Grand-Prix-Ring (B-267): Asphaltfläche (Weg earth); Kontrast zu map-meadow-2 1,83:1, Helligkeit gegen ink Abstand 0,30. |
+| `race-asphalt-light` | `#80828a` | Karte Grand-Prix-Ring (B-267): Fahrbahnmitte (Deckkraft 0,3). |
+| `race-rubber` | `rgba(24,22,26,0.32)` | Karte Grand-Prix-Ring (B-267): Bremsspuren vor den Kurven. |
+| `race-karo-dark` | `#1e1c20` | Karte Grand-Prix-Ring (B-267): Karo dunkel (Start-/Ziellinie, Muster p-karo). |
+| `race-tire` | `#2a2626` | Karte Grand-Prix-Ring (B-267): Reifen des Reifenstapels. |
+| `race-tire-hi` | `#5a5454` | Karte Grand-Prix-Ring (B-267): Reifen oben (Lauffläche des obersten Reifens). |
 | `nm-graveyard-mud-core` | `#1a0e14` | Karte Nachtfriedhof B (B-246): Albtraum: Moorweg Fläche (Entwurf #2a1a20, dunkler gesetzt: Kontrast zu nm-graveyard-2 1,51:1). |
 | `nm-graveyard-mud-wet` | `#0c060a` | Karte Nachtfriedhof B (B-246): Albtraum: nasse Spurrinnen. |
 | `nm-graveyard-mud-clod` | `#5a3a40` | Karte Nachtfriedhof B (B-246): Albtraum: Erdklumpen-Striche. |
