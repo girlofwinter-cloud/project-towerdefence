@@ -1,12 +1,12 @@
 // Tests für B-234: Endlos-Lauf speichern und fortsetzen (src/endless-save.js).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { ENDLESS_SAVE_KEY, ENDLESS, START_LIVES, applyTheme } from '../src/config.js';
-import { createGame, update, buildTower, upgradeTower, startWave, canBuild, maxLives } from '../src/game.js';
-import { chooseBonus } from '../src/game.js'; // B-236
+import { ENDLESS_SAVE_KEY, ENDLESS, START_LIVES, applyTheme } from '../../src/config.js';
+import { createGame, update, buildTower, upgradeTower, startWave, canBuild, maxLives } from '../../src/game.js';
+import { chooseBonus } from '../../src/game.js'; // B-236
 // B-236: offenes Bonus-Angebot (nach Welle 5) mit dem ersten Bonus schließen, damit der Lauf weitergeht
 const pickBonus = (s) => { if (s.bonusOffer) chooseBonus(s, s.bonusOffer[0]); };
-import { snapshotRun, restoreRun, saveRun, loadRun, clearRun, hasRun, markWaveStarted, SNAPSHOT_VERSION } from '../src/endless-save.js';
+import { snapshotRun, restoreRun, saveRun, loadRun, clearRun, hasRun, markWaveStarted, SNAPSHOT_VERSION } from '../../src/endless-save.js';
 
 // Fake-Speicher mit getItem/setItem/removeItem wie localStorage
 function fakeStorage(initial = {}) {

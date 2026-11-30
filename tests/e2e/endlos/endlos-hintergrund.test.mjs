@@ -3,9 +3,9 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
-import { createServer } from '../../scripts/serve.mjs';
-import { PROGRESS_KEY, MAX_WAVES } from '../../src/config.js';
-import { MAP_ORDER } from '../../src/progress.js';
+import { createServer } from '../../../scripts/serve.mjs';
+import { PROGRESS_KEY, MAX_WAVES } from '../../../src/config.js';
+import { MAP_ORDER } from '../../../src/progress.js';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');

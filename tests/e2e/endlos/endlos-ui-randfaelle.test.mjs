@@ -4,12 +4,12 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
-import { createServer } from '../../scripts/serve.mjs';
-import { PROGRESS_KEY, MAX_WAVES, ENDLESS_SAVE_KEY } from '../../src/config.js';
-import { createGame } from '../../src/game.js';
-import { snapshotRun } from '../../src/endless-save.js';
-import { MAP_ORDER } from '../../src/progress.js';
-import { selectMap } from './tile.mjs';
+import { createServer } from '../../../scripts/serve.mjs';
+import { PROGRESS_KEY, MAX_WAVES, ENDLESS_SAVE_KEY } from '../../../src/config.js';
+import { createGame } from '../../../src/game.js';
+import { snapshotRun } from '../../../src/endless-save.js';
+import { MAP_ORDER } from '../../../src/progress.js';
+import { selectMap } from '../tile.mjs';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');

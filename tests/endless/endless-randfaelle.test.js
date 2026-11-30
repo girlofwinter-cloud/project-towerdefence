@@ -3,13 +3,13 @@
 // B-236: offenes Bonus-Angebot (nach Welle 5) mit dem ersten Bonus schließen, damit der Lauf weitergeht
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { MAPS, ENEMY_TYPES, MAX_LEVEL, isBoss, endlessStage, endlessWaveFor, earlyStartBonus, waveBonus, hpScale, START_LIVES, ENDLESS, MAX_WAVES, endlessRewardFactor, endlessBossCount } from '../src/config.js';
-import { createGame, update, buildTower, upgradeTower, startWave, canBuild, useAbility, spawnEnemy, stageOf, earlyStartRisk, setAutoWave, chooseBonus, maxLives } from '../src/game.js';
-import { snapshotRun, restoreRun, saveRun, loadRun, markWaveStarted, hasRun } from '../src/endless-save.js';
-import { pointAt } from '../src/path.js';
-import { endlessWaveEndText as waveEndText } from '../src/hud.js';
-import { recordEndlessBadge, endlessProgress, nextEndlessMilestone, loadProgress, saveProgress, recordResult } from '../src/progress.js';
-import { endlessCards, endlessResultLines } from '../src/screens.js';
+import { MAPS, ENEMY_TYPES, MAX_LEVEL, isBoss, endlessStage, endlessWaveFor, earlyStartBonus, waveBonus, hpScale, START_LIVES, ENDLESS, MAX_WAVES, endlessRewardFactor, endlessBossCount } from '../../src/config.js';
+import { createGame, update, buildTower, upgradeTower, startWave, canBuild, useAbility, spawnEnemy, stageOf, earlyStartRisk, setAutoWave, chooseBonus, maxLives } from '../../src/game.js';
+import { snapshotRun, restoreRun, saveRun, loadRun, markWaveStarted, hasRun } from '../../src/endless-save.js';
+import { pointAt } from '../../src/path.js';
+import { endlessWaveEndText as waveEndText } from '../../src/hud.js';
+import { recordEndlessBadge, endlessProgress, nextEndlessMilestone, loadProgress, saveProgress, recordResult } from '../../src/progress.js';
+import { endlessCards, endlessResultLines } from '../../src/screens.js';
 const pickBonus = (s) => { if (s.bonusOffer) chooseBonus(s, s.bonusOffer[0]); };
 
 const DT = 1 / 30;

@@ -437,3 +437,7 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 - `ENDLESS_RELEASED = false` in config.js: Endlos-Knopf bleibt sichtbar, ausgegraut („Endlos kommt bald“), ohne Wirkung; Band im Albtraum ohne Umschalten, Normal-Texte ohne Endlos-Versprechen.
 - Testseite (`?test`) und `?endlos` öffnen Endlos weiter; die drei Endlos-e2e laufen mit `?endlos`, albtraum-e2e prüft den neuen Bandtext.
 - Tests: npm test grün, e2e 161/161. Keine neuen Endlos-Tests/Simulationen (Wunsch des Menschen).
+
+### 2026-11-30 · Endlos-Tests abgeschaltet (agent/endlos-tests-aus)
+- Endlos-Unit-Tests nach `tests/endless/`, Endlos-e2e nach `tests/e2e/endlos/` verschoben (nur Importpfade angepasst, nichts gelöscht); laufen nicht mehr in npm test, test:e2e und CI.
+- `npm run test:endless` führt alle Endlos-Tests weiter separat aus (lokal 91/91 Unit+e2e grün); CLAUDE.md-Befehlszeile angepasst.
