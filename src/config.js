@@ -490,7 +490,7 @@ for (const [type, build] of Object.entries(SPECIAL_TEXTS)) {
 export const ABILITIES = {
   // Meteor (B-112): damage = Schaden in der Mitte in Welle 1, wächst mit hpScale(Welle) wie die Gegner-HP;
   // edge = Anteil des Schadens am Rand des Radius (linear abfallend). Rüstung zählt nicht (Flächenschaden).
-  meteor: { name: 'Meteor', short: 'Meteor', key: 'q', cooldown: 60, radius: 2.5, damage: 250, edge: 0.6 },
+  meteor: { name: 'Meteor', short: 'Meteor', key: 'q', cooldown: 60, radius: 2.5, damage: 265, edge: 0.6 }, // 30.11.: 250 -> 265 (Troll 525 Leben: weiter mind. 50 %)
   freeze: { name: 'Kälteschock', short: 'Kälte', key: 'w', cooldown: 60, slow: 0.7, duration: 4 },
   repair: { name: 'Notfall-Reparatur', short: 'Reparatur', key: 'e', cooldown: 120, maxUses: 2, heal: 1 },
 };
@@ -532,8 +532,12 @@ export const LAVA = { dps: 7.5, overheat: 1.5 };
 export const ENEMY_TYPES = {
   grunt: { name: 'Goblin', hp: 40, speed: 1.4, reward: 4, leak: 1, radius: 11, color: '#6fbf4a' },
   runner: { name: 'Flitzer', hp: 25, speed: 2.6, reward: 3, leak: 1, radius: 9, color: '#f2c14e' },
-  tank: { name: 'Panzer-Troll', hp: 450, speed: 0.8, reward: 12, leak: 2, radius: 14, color: '#b5523b' },
-  boss: { name: 'Oger-König', hp: 1100, speed: 0.6, reward: 65, leak: 6, radius: 18, color: '#7a2e8e', boss: true },
+  // 30.11. (Entscheidung des Menschen): Trolle überall langsamer (0.8 -> 0.75), dafür zäher (450 -> 525); Oger-König
+  // langsamer (0.6 -> 0.5), sonst holt er die langsamen Trolle ein und bricht durch (Vulkan Welle 5/10). Gemessen: einziger
+  // geprüfter Wert, bei dem alle Normal-Wächter halten (0.7 mit 525/550: Stufe 3 zu stark; mit 575/600: einfache
+  // Strategien verlieren vor Welle 15)
+  tank: { name: 'Panzer-Troll', hp: 525, speed: 0.75, reward: 12, leak: 2, radius: 14, color: '#b5523b' },
+  boss: { name: 'Oger-König', hp: 1100, speed: 0.5, reward: 65, leak: 6, radius: 18, color: '#7a2e8e', boss: true },
   healer: { name: 'Schamane', hp: 40, speed: 1.1, reward: 9, leak: 1, radius: 11, color: '#3fbf8f', healRadius: 1.5, healPerSec: 0.02, healInterval: 1 },
   shielded: { name: 'Schildträger', hp: 90, speed: 1.0, reward: 12, leak: 2, radius: 13, color: '#6f86a8', armor: 0.5 },
   mage: { name: 'Magier', hp: 55, speed: 1.1, reward: 6, leak: 1, radius: 11, color: '#d9c3a0', wardRadius: 1.5, wardInterval: 5, wardShare: 0.05 },
@@ -794,6 +798,9 @@ export const NECRO_WAVE = 15;
 export const NECRO_WAVE_COUNT = 1;
 // Letzte Welle: Oger-König UND Nekromantin (Wunsch des Menschen); Anzahl Nekromantinnen dort (vorläufig)
 export const FINAL_WAVE_NECROS = 1;
+// 30.11. (Wunsch des Menschen): in der letzten Welle kommen die Nekromantinnen so viele Sekunden nach den Oger-Königen
+// (die Nekromantin ist schneller und lief sonst mit ihnen zusammen)
+export const FINAL_NECRO_DELAY = 6;
 
 // B-171: Die neuen Gegner in den Wellen. from = erste Welle, count = Anzahl in Welle from, perWave = Zuwachs je Welle
 // danach (abgerundet), max = Obergrenze, gap = Sekunden zwischen zwei Gegnern der Gruppe.
@@ -994,6 +1001,7 @@ export function waveFor(wave, mapId, mods = {}) {
   const finalNecros = wave === MAX_WAVES ? FINAL_WAVE_NECROS : 0;
   const bosses = wave === NECRO_WAVE ? NECRO_WAVE_COUNT : Math.floor(wave / 10) + 1 - finalNecros;
   if (wave % 5 === 0) add(wave === NECRO_WAVE ? 'necro' : 'boss', bosses, 3);
+  if (finalNecros) t += FINAL_NECRO_DELAY;
   add('necro', finalNecros, 3);
   markElites(list, wave, mods);
   return list;

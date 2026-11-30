@@ -410,3 +410,8 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 - Tests: npm test 935 grün, test:balance 31 grün + 1 todo (Zwei Fronten Welle 19), e2e 160 grün
 - Entscheidungen/Abweichungen: Vorschlag des Menschen; goldSearch: 1.5 Gold auf 5 Karten, 2 überall Lebensverlust; Wellen-Fingerabdruck prüft Albtraum jetzt ohne weakCount (sonst unverändert streng)
 - Offen: Zwei Fronten (Spieltest des Menschen)
+
+## 2026-11-30 · (ohne Backlog-ID) · Trolle und Oger-König langsamer, Nekromantin in Welle 20 später
+- Ergebnis: fertig, Branch agent/albtraum-kartensegen (PR #190, wartet auf Spieltest)
+- Tests: npm test 935 grün, test:balance 31 grün + 1 todo (Zwei Fronten), e2e 160 grün
+- Entscheidungen/Abweichungen: Troll 0.8/450 -> 0.75/525 (0.7 hielt die Normal-Wächter mit keinem Leben-Wert), Oger 0.6 -> 0.5 (sonst holt er die Trolle ein), Meteor 250 -> 265 (Troll weiter mind. 50 %); FINAL_NECRO_DELAY 6 s; Tests angepasst: Meteor-Text 265, Wellen-Fingerabdruck neu (mit Abstand 0 exakt alt)

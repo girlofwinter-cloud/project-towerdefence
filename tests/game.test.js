@@ -2328,7 +2328,7 @@ test('B-112 Meteor: Effekt lebt Anflug + Einschlag + Krater, altert nur mit Spie
 });
 
 test('B-112 Meteor: Beschreibung nennt den aktuellen Schaden der Welle', () => {
-  assert.match(ABILITIES.meteor.text, /250/);
+  assert.match(ABILITIES.meteor.text, /265/); // 30.11.: 250 -> 265 (Troll 525 Leben)
   assert.match(meteorText(10), new RegExp(String(Math.round(meteorDamage(10)))));
   assert.match(meteorText(0), new RegExp(`Mitte.*wächst mit der Welle.*2,5 Kacheln.*${ABILITIES.meteor.cooldown} s`));
   for (const w of [0, 1, 20]) assert.ok(!/undefined|NaN/.test(meteorText(w)));
