@@ -42,7 +42,7 @@ Aufbau: Kopf · Buch (links) + Reiterspalte (rechts) · Fuß (nur Desktop).
 
 ### Mehr als 6 Karten (Regel: Variante 1, vom Menschen gewählt 29.11.2026)
 - Bis 6 Karten: alle Reiter, keine Leisten (Maße oben).
-- Ab 7 Karten: oben und unten je eine Blätterleiste `.tabs-up` / `.tabs-down` (Desktop 356 x 44, `radius-pill-l`; Handy 116 x 44, `radius-plaque`), dazwischen ein Fenster mit `overflow-y: auto; scroll-snap-type: y mandatory`. Je Fenster: Desktop 5 Reiter (80, Lücke 16), Handy 4 Reiter (46/44, Lücke 6).
+- Ab 7 Karten: oben und unten je eine Blätterleiste `.tabs-up` / `.tabs-down` (Desktop 356 x 44, `radius-pill-l`; Handy 116 x 44, `radius-plaque`), dazwischen ein Fenster mit `overflow-y: auto; scroll-snap-type: y mandatory`. Je Fenster: Desktop 5 Reiter (80, Lücke 18), Handy 4 Reiter (46/44, Lücke 6). Tokens: `size-tabs-bar`, `size-tabs-window`, `size-tabs-new`.
 - Leiste blättert um eine Fensterlänge, Ende geklemmt (`off = clamp(k * per, 0, n - per)`); Text Desktop „Karten 1–5“ / „Karten 6–10“, am Ende „Anfang“/„Ende“ und `disabled`; Handy nur „1–4“, „9–10“. Mausrad und Wischen scrollen nativ (snap).
 - Öffnen und Wahl per ↑/↓: gewählter Reiter wird per `scrollIntoView({block:'nearest'})` ins Fenster geholt.
 - Liegt eine neu freigeschaltete, ungespielte Karte unterhalb des Fensters: Marke „neu“ (gold, 13 px) an `.tabs-down`.

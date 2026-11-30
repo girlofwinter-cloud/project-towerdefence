@@ -487,6 +487,9 @@
   --size-map-thumb: 196px x 136px;
   --size-book: 820px x 570px;
   --size-map-tab: 356px x 80px;
+  --size-tabs-bar: 356px x 44px;
+  --size-tabs-window: 5 Reiter;
+  --size-tabs-new: 13px;
   --size-play-h: 74px;
   --size-book-preview: 356px x 240px;
   --size-end-card: 520px;

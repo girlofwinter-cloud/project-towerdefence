@@ -554,6 +554,9 @@ Knopf- und Feldgrößen. Tippziel nie unter 44 px.
 | `size-map-thumb` | `196px x 136px` | Vorschaubild der Kartenkarte (Seitenverhältnis 344:240, cover), Desktop 196 x 136, Handy quer 128 x 88. |
 | `size-book` | `820px x 570px` | Kartenblatt (B-253): aufgeschlagenes Buch Desktop 820 x 570; Handy quer 844: 700 x 310, 667: 523 x 295. |
 | `size-map-tab` | `356px x 80px` | Kartenblatt (B-253): Reiter rechts neben dem Buch Desktop 356 x 80; Handy quer 116 x 46 (667: 116 x 44). |
+| `size-tabs-bar` | `356px x 44px` | Blätterleiste oben/unten ab 7 Karten (B-266), radius-pill-l, wie runder Knopf, Schrift 18 px; Handy quer 116 x 44, radius-plaque, Schrift 15 px. |
+| `size-tabs-window` | `5 Reiter` | Fenster zwischen den Blätterleisten (B-266), Einrast-Scrollen; Desktop 5 Reiter (80, Lücke 18; bei 520–799 px Höhe 76, Lücke 16), Handy quer 4 Reiter (46/44, Lücke 6); Polster links 28/16 px für den gewählten Reiter. |
+| `size-tabs-new` | `13px` | Marke „neu“ an der unteren Blätterleiste (B-266): gold, Kontur 2 ink, Radius 9, Schrift 13 px. |
 | `size-play-h` | `74px` | Kartenblatt (B-253): Höhe des Goldknopfs im Buch Desktop 74; Handy quer 52. |
 | `size-book-preview` | `356px x 240px` | Kartenblatt (B-253): Kartenvorschau auf der linken Buchseite Desktop 356 x 240; Handy quer 844: 322 x 150, 667: 196 x 118. |
 | `size-end-card` | `520px` | Spielende-Plakette Breite (höchstens 100vw − 56). |
