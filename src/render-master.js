@@ -1,19 +1,20 @@
 // B-173/B-174: Optik der Stufe-3-Fähigkeiten und des Aufstiegs (nur Zeichnen, keine Spiel-Logik).
 // Bauvorlagen: docs/design/elemente/Effekte-*.md. Werte in MASTER_FX (config.js). Liest state.grounds (Brand, Eis),
-// state.effects ('ascend', 'storm', 'stormWarn', 'multiHit'), Geschosse mit p.master, Markierung am Gegner.
+// state.effects ('ascend', 'storm', 'stormWarn', 'multiHit', 'shieldBreak'), Geschosse mit p.master, Markierung am Gegner.
 // Alle Teilchen (Funken, Flämmchen, Glanz, Spuren) teilen sich je Bild MASTER_FX.maxParticles.
 // Transparenz nur über globalAlpha innerhalb von save/restore.
-import { MASTER_FX as M, TILE, ENEMY_TYPES, FIGURE_STYLE as S, isBoss, POISON_FX } from './config.js';
+import { MASTER_FX as M, TILE, ENEMY_TYPES, ENEMY_STYLE, FIGURE_STYLE as S, isBoss, POISON_FX } from './config.js';
 import { enemyFigure } from './figures.js';
 import { towerMuzzle, figurePoint, towerFootY, towerScaleOf } from './render-towers.js';
 import { enemyFootY } from './render-enemies.js';
 import { takeBudget, trailTail, hash01, shownLevel } from './tower-fx.js';
 import { fxBudget as budget, beginPoisonFx, drawHealBlocked, drawNetTorn, netTornAlpha } from './render-poison.js';
 import { starPath } from './draw-utils.js';
+import { drawShieldBreak, shieldBreakAge, drawArmorBroken } from './render-shieldbreak.js';
 
 const TWO_PI = Math.PI * 2;
 const U = TILE / S.unit;
-const A = M.ascend, MS = M.multishot, ST = M.storm, BU = M.burn, IC = M.iceFloor, MK = M.mark, NT = M.net;
+const A = M.ascend, MS = M.multishot, ST = M.storm, SB = M.shieldBreak, BU = M.burn, IC = M.iceFloor, MK = M.mark, NT = M.net;
 const pt = [0, 0];
 const towerById = new Map();
 const enemyById = new Map();
@@ -46,7 +47,7 @@ export function displayLevel(state, t) {
 }
 
 // Lage eines Gegners für Marken: Kopfmitte, Oberkante Lebensbalken, Breite, Größenfaktor
-const em = { head: 0, bar: 0, w: 0, big: 1, foot: 0 };
+const em = { head: 0, bar: 0, w: 0, big: 1, foot: 0, top: 0 };
 function enemyMetrics(e) {
   const f = enemyFigure(Object.hasOwn(ENEMY_TYPES, e.type) ? e.type : 'grunt', false);
   if (!f) return null;
@@ -54,6 +55,7 @@ function enemyMetrics(e) {
   const k = U * big;
   em.foot = enemyFootY(e);
   const top = em.foot + (f.box[1] - f.h) * k;
+  em.top = top;
   em.head = top + (em.foot - top) * 0.3;
   em.bar = top - (S.hp.gap + S.hp.h) * U;
   em.w = f.w * k;
@@ -101,9 +103,11 @@ export function drawMasterUnder(ctx, state, reduced = false) {
 export function drawMasterOver(ctx, state, reduced = false) {
   const time = state.time || 0;
   let strikes = 0;
+  breakMarks.clear();
   for (const e of state.effects || []) {
     if (!e) continue;
-    if (e.kind === 'storm' && strikes < ST.maxStrikes) { strikes++; drawStormSky(ctx, e, reduced); }
+    if (e.kind === 'shieldBreak') drawBreak(ctx, e, reduced); // B-258
+    else if (e.kind === 'storm' && strikes < ST.maxStrikes) { strikes++; drawStormSky(ctx, e, reduced); }
     else if (e.kind === 'multiHit' && !reduced) drawMultiHit(ctx, e);
     else if (e.kind === 'ascend') drawAscend(ctx, e, reduced);
     else if (e.kind === 'healBlocked' || e.kind === 'netTorn') drawEnemyMark(ctx, e, reduced); // B-257
@@ -116,11 +120,14 @@ export function drawMasterOver(ctx, state, reduced = false) {
     let burning = false;
     if (!flying(e)) for (const g of grounds) if (g && g.kind === 'fire' && inside(e, g)) { burning = true; break; }
     const marked = time < (e.markedUntil || 0);
-    if (!burning && !marked) continue;
+    const broken = time < (e.armorBrokenUntil || 0); // B-258 Rüstung gebrochen
+    if (!burning && !marked && !broken) continue;
     const m = enemyMetrics(e);
     if (!m) continue;
+    const above = marked ? MK.arrow[1] + MK.arrowGap : 0;
     if (marked) drawMark(ctx, e, m, time, reduced);
-    if (burning && takeBudget(budget, 1)) drawEnemyFlame(ctx, e.x, m.bar - BU.enemyFlame - (marked ? MK.arrow[1] + MK.arrowGap : 0), time, reduced, e.id || 0);
+    if (burning && takeBudget(budget, 1)) drawEnemyFlame(ctx, e.x, m.bar - BU.enemyFlame - above, time, reduced, e.id || 0);
+    if (broken) drawArmorBroken(ctx, e.x + (burning ? SB.armorMark.size[0] : 0), m.bar - SB.armorMark.lift - above, e.armorBrokenUntil - time, reduced);
   }
 }
 
@@ -343,6 +350,29 @@ function drawEnemyFlame(ctx, x, y, time, reduced, id) {
   drawFlame(ctx, x, y, BU.enemyFlameH, reduced ? 1 : flick(time, id), 1);
 }
 
+// ---------- Schutzbruch (B-258) ----------
+// Folgt dem Gegner (ohne Gegner am Ereignisort, nur Zeichen). Je Gegner höchstens ein Zeichen je SB.minGap Sekunden:
+// Effekte liegen nach Alter (älteste zuerst), jüngere im Abstand < minGap zeigen nur ihr Bruchstück.
+const breakMarks = new Map();
+const at = { x: 0, y: 0, head: 0, bar: 0, top: NaN, foot: NaN, wardR: NaN, plates: NaN };
+function drawBreak(ctx, fx, reduced) {
+  const age = shieldBreakAge(fx);
+  if (!(age >= 0)) return;
+  const e = enemyById.get(fx.enemyId);
+  const m = e && ok(e.x, e.y) ? enemyMetrics(e) : null;
+  if (m) {
+    Object.assign(at, { x: e.x, y: e.y, head: m.head, bar: m.bar, top: m.top, foot: m.foot,
+      wardR: (e.radius || 0) + ENEMY_STYLE.mage.wardPad, plates: (e.shell > 0 ? e.shell : 0) + 1 });
+  } else {
+    if (!ok(fx.x, fx.y)) return;
+    Object.assign(at, { x: fx.x, y: fx.y, head: fx.y, bar: fx.y - SB.ring, top: NaN, foot: NaN, wardR: NaN, plates: NaN });
+  }
+  const last = breakMarks.get(fx.enemyId);
+  const mark = last === undefined || last - age >= SB.minGap;
+  if (mark) breakMarks.set(fx.enemyId, age);
+  drawShieldBreak(ctx, fx, at, reduced, mark);
+}
+
 // ---------- Gewitter ----------
 function drawStormWarn(ctx, e) {
   if (!ok(e.x, e.y, e.r) || !(e.r > 0)) return;
@@ -366,6 +396,14 @@ function boltOn(age, reduced) {
   const [a, b, c] = ST.flicker;
   return age < a || (age >= a + b && age < a + b + c);
 }
+// B-258: Deckkraft des Umkreis-Rings: life Sekunden voll, dann in fade aus; reduced: nur life, ohne Ausblenden
+export function stormAreaAlpha(age, reduced = false) {
+  const AR = ST.area;
+  if (!(age >= 0)) return 0;
+  if (age < AR.life) return 1;
+  if (reduced) return 0;
+  return age < AR.life + AR.fade ? 1 - (age - AR.life) / AR.fade : 0;
+}
 function drawStormGround(ctx, e, reduced) {
   if (!ok(e.x, e.y, e.r) || !(e.r > 0)) return;
   const age = ageOf(e), R = e.r;
@@ -387,6 +425,23 @@ function drawStormGround(ctx, e, reduced) {
     ctx.beginPath();
     ctx.ellipse(e.x, e.y, R * ST.light, R * ST.light * ST.flat, 0, 0, TWO_PI);
     ctx.fill();
+  }
+  const area = stormAreaAlpha(age, reduced);
+  if (area > 0) { // B-258: fester Ring genau um den Wirkradius (Kreis, nicht abgeflacht)
+    const AR = ST.area;
+    ctx.beginPath();
+    ctx.arc(e.x, e.y, R, 0, TWO_PI);
+    ctx.globalAlpha = area * AR.fillAlpha;
+    ctx.fillStyle = ST.bolt;
+    ctx.fill();
+    ctx.globalAlpha = area * AR.inkAlpha;
+    ctx.strokeStyle = M.ink;
+    ctx.lineWidth = AR.inkW;
+    ctx.stroke();
+    ctx.globalAlpha = area;
+    ctx.strokeStyle = ST.bolt;
+    ctx.lineWidth = AR.w;
+    ctx.stroke();
   }
   if (age < ST.ring) {
     const u = age / ST.ring;

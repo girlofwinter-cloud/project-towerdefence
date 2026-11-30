@@ -8,7 +8,8 @@
     "start": "node scripts/serve.mjs",
     "testserver": "node scripts/testserver.mjs",
     "test": "node --test tests/*.test.js",
-    "test:balance": "node --test tests/balance/*.test.js",
+    "test:balance": "node --test tests/balance/balance-*.test.js tests/balance/albtraum.test.js",
+    "test:endless": "node --test tests/balance/endless*.test.js",
     "test:e2e": "node --test tests/e2e/*.test.mjs",
     "test:all": "npm test && npm run test:balance && npm run test:e2e"
   },

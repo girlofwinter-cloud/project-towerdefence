@@ -2364,3 +2364,120 @@ test('B-257: gefangene Fledermaus zeigt Reif auf dem Eis und Flamme im Brand wie
   const free = flame(await colorCalls(scene(false), false, 'drawMasterOver'));
   assert.ok(flame(await colorCalls(scene(true), false, 'drawMasterOver')) > free, 'gefangen: Flamme am Gegner');
 });
+
+// ---------- B-258: Schutzbruch und Gewitter-Umkreis ----------
+function breakScene(effects, enemies) {
+  const s = createGame({ gold: 1e9 });
+  s.enemies = enemies ?? [
+    { id: 1, type: 'mage', x: 200, y: 200, hp: 10, maxHp: 10, radius: 11, ward: 0 },
+    { id: 2, type: 'beetle', x: 260, y: 200, hp: 10, maxHp: 10, radius: 12, shell: 3 },
+    { id: 3, type: 'tank', x: 320, y: 200, hp: 10, maxHp: 10, radius: 14, elite: 'shield' },
+  ];
+  s.effects = effects;
+  return s;
+}
+const sbFx = (type, enemyId, age = 0.1, extra = {}) => ({ kind: 'shieldBreak', type, enemyId, x: 200, y: 200, ttl: 0.75 - age, max: 0.75, ...extra });
+
+test('B-258 Schutzbruch: je Art ausgewogen, mit passendem Bruchstück und Glyphe', async () => {
+  const { MASTER_FX, ENEMY_STYLE } = await import('../src/config.js');
+  const SB = MASTER_FX.shieldBreak;
+  const want = { ward: ['stroke', ENEMY_STYLE.mage.wardRing], shell: ['fill', ENEMY_STYLE.beetle.fill], elite: ['stroke', ENEMY_STYLE.elite.shield] };
+  for (const [type, id] of [['ward', 1], ['shell', 2], ['elite', 3]]) {
+    const calls = await colorCalls(breakScene([sbFx(type, id)]), false, 'drawMasterOver');
+    const [k, color] = want[type];
+    assert.ok(calls.some((c) => c[0] === k && c[k === 'fill' ? 1 : 2] === color), `${type}: Bruchstück`);
+    assert.equal(calls.filter((c) => c[0] === 'fill' && c[1] === SB.glyphFill).length, 1, `${type}: eine Glyphe`);
+    assert.ok(calls.some((c) => c[0] === 'stroke' && c[2] === SB.color), `${type}: Ring`);
+  }
+});
+
+test('B-258 Schutzbruch: Maße und Lebensdauer (Ring bis r 17–18, Glyphe 12 x 14, 0,6 s + 0,15 s)', async () => {
+  const { shieldBreakRing, shieldGlyph } = await import('../src/render-shieldbreak.js');
+  const { MASTER_FX } = await import('../src/config.js');
+  const SB = MASTER_FX.shieldBreak;
+  let maxR = 0;
+  for (let a = 0; a < SB.life; a += 0.01) maxR = Math.max(maxR, shieldBreakRing(a).r);
+  assert.ok(maxR >= 17 && maxR <= 18, `Ring max ${maxR}`);
+  assert.equal(shieldBreakRing(SB.life), null);
+  const g = shieldGlyph(0.3);
+  assert.ok(g.w >= 11 && g.w <= 13 && g.h >= 13 && g.h <= 15);
+  assert.ok(shieldGlyph(0).w > g.w, 'Pop');
+  assert.ok(shieldGlyph(SB.glyphLife + SB.glyphFade - 0.01).alpha > 0);
+  assert.equal(shieldGlyph(SB.glyphLife + SB.glyphFade), null);
+  // die Logik gibt dem Ereignis genau so viel Lebenszeit
+  const { createGame: cg, update: up, buildTower: bt, spawnEnemy: se } = await import('../src/game.js');
+  const s = cg({ gold: 1e9 });
+  const t = bt(s, 'lightning', ...freeTileNearPath(s)).tower;
+  const b = se(s, 'beetle', 1);
+  Object.assign(b, { x: t.x + 20, y: t.y, speed: 0, dist: 0 });
+  b.hp = b.maxHp = 1e6;
+  t.cooldown = 0;
+  up(s, 0.001);
+  const fx = s.effects.find((f) => f.kind === 'shieldBreak');
+  assert.ok(fx, 'Ereignis'); assert.ok(Math.abs(fx.max - (SB.glyphLife + SB.glyphFade)) < 1e-9);
+});
+
+test('B-258 Schutzbruch: reduced motion ohne fliegende Teile, Ring statisch kurz', async () => {
+  const { MASTER_FX, ENEMY_STYLE } = await import('../src/config.js');
+  const { shieldBreakRing } = await import('../src/render-shieldbreak.js');
+  const SB = MASTER_FX.shieldBreak;
+  const calls = await colorCalls(breakScene([sbFx('shell', 2, 0.1), sbFx('ward', 1, 0.1)]), true, 'drawMasterOver');
+  assert.ok(!calls.some((c) => c[0] === 'fill' && c[1] === ENEMY_STYLE.beetle.fill), 'keine Splitter');
+  assert.ok(!calls.some((c) => c[0] === 'stroke' && c[2] === ENEMY_STYLE.mage.wardRing), 'keine Bögen');
+  assert.equal(shieldBreakRing(0.1, true).r, SB.ring);
+  assert.equal(shieldBreakRing(SB.reducedRing, true), null);
+});
+
+test('B-258 Schutzbruch: je Gegner ein Zeichen je minGap, kaputte Werte zeichnen nichts', async () => {
+  const { MASTER_FX } = await import('../src/config.js');
+  const SB = MASTER_FX.shieldBreak;
+  const glyphs = (calls) => calls.filter((c) => c[0] === 'fill' && c[1] === SB.glyphFill).length;
+  // Schild und Schale im selben Treffer: ein Zeichen
+  assert.equal(glyphs(await colorCalls(breakScene([sbFx('ward', 2, 0.1), sbFx('shell', 2, 0.1)]), false, 'drawMasterOver')), 1);
+  assert.equal(glyphs(await colorCalls(breakScene([sbFx('shell', 2, 0.5), sbFx('shell', 2, 0.1)]), false, 'drawMasterOver')), 2);
+  const bad = [sbFx('unbekannt', 1), sbFx('ward', 999, 0.1, { x: NaN }), sbFx('shell', 2, NaN), sbFx('elite', 3, 0.1, { delay: 1 })];
+  const calls = await colorCalls(breakScene(bad), false, 'drawMasterOver');
+  assert.equal(calls.filter((c) => ['fill', 'stroke'].includes(c[0])).length, 0);
+  // Gegner schon tot: Zeichen am Ereignisort
+  assert.equal(glyphs(await colorCalls(breakScene([sbFx('elite', 77)], []), false, 'drawMasterOver')), 1);
+});
+
+test('B-258 Gewitter: Umkreis-Ring mit Radius stormRadius x TILE, 0,6 s; ohne Schutzbruch keine Zeichen', async () => {
+  const { MASTER_FX } = await import('../src/config.js');
+  const { stormAreaAlpha } = await import('../src/render-master.js');
+  const AR = MASTER_FX.storm.area;
+  const R = TOWER_TYPES.lightning.master.stormRadius * TILE;
+  const s = breakScene([{ kind: 'storm', towerId: 9, x: 300, y: 200, r: R, ttl: 1.7, max: 1.8 }]);
+  const under = await colorCalls(s, false, 'drawMasterUnder');
+  assert.ok(under.some((c) => c[0] === 'arc' && Math.abs(c[5] - R) <= 1 && c[3] === 300), 'Kreis mit Wirkradius');
+  assert.equal(stormAreaAlpha(0.1), 1);
+  assert.ok(stormAreaAlpha(AR.life + AR.fade / 2) > 0);
+  assert.equal(stormAreaAlpha(AR.life + AR.fade), 0);
+  assert.equal(stormAreaAlpha(AR.life + 0.01, true), 0, 'reduced: ohne Ausblenden');
+  assert.equal(stormAreaAlpha(NaN), 0);
+  const over = await colorCalls(s, false, 'drawMasterOver');
+  assert.ok(!over.some((c) => c[0] === 'fill' && c[1] === MASTER_FX.shieldBreak.glyphFill));
+});
+
+test('B-258 Rüstung gebrochen: Riss-Schild solange armorBrokenUntil läuft, blendet aus, nichts bei kaputten Werten', async () => {
+  const { drawArmorBroken } = await import('../src/render-shieldbreak.js');
+  const { drawMasterOver } = await import('../src/render-master.js');
+  const { MASTER_FX } = await import('../src/config.js');
+  const AM = MASTER_FX.shieldBreak.armorMark;
+  const draw = (rest, reduced = false) => { const m = mockCtx(); drawArmorBroken(m.ctx, 50, 50, rest, reduced); assert.equal(m.depth, 0); return m; };
+  assert.ok((draw(2).counts.stroke || 0) >= 2, 'Umriss und Riss');
+  assert.equal(draw(2).props.globalAlpha, 1);
+  assert.ok(Math.abs(draw(AM.fadeOut / 2).props.globalAlpha - 0.5) < 1e-9, 'blendet aus');
+  assert.equal(draw(AM.fadeOut / 2, true).props.globalAlpha, 1, 'reduced: ohne Ausblenden');
+  for (const rest of [0, -1, NaN]) assert.equal(draw(rest).counts.stroke, undefined);
+  // im Spiel: nur Gegner mit laufendem Bruch bekommen das Zeichen
+  const { createGame: cg, spawnEnemy: se } = await import('../src/game.js');
+  const s = cg();
+  const a = se(s, 'shielded', 1), b = se(s, 'shielded', 1);
+  Object.assign(a, { x: 100, y: 100, armorBrokenUntil: s.time + 2 });
+  Object.assign(b, { x: 200, y: 100 });
+  const strokes = (st) => { const m = mockCtx(); drawMasterOver(m.ctx, st); assert.equal(m.depth, 0); return m.counts.stroke || 0; };
+  const withMark = strokes(s);
+  a.armorBrokenUntil = s.time - 1;
+  assert.ok(withMark > strokes(s), 'Zeichen nur während des Bruchs');
+});

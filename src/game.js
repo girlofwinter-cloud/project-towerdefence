@@ -208,10 +208,14 @@ export function towerStats(tower, modifiers) {
   const lvl = tower.level - 1;
   const dmgMod = modifiers?.towerDamage?.[tower.type] ?? 1;
   const slowMod = modifiers?.slowStrength ?? 1;
+  // B-258: Höchststufe kann eigenen Schadensfaktor und Kettenabfall haben (Blitzturm)
+  const master = tower.level === MAX_LEVEL ? base.master : null;
+  const levelFactor = master?.levelDamage ?? LEVEL_DAMAGE[tower.level] ?? Math.pow(1.5, lvl);
   return {
     ...base,
     ...(base.slow ? { slow: base.slow * slowMod } : {}),
-    damage: base.damage * (LEVEL_DAMAGE[tower.level] ?? Math.pow(1.5, lvl)) * dmgMod,
+    ...(master?.chainFalloff ? { chainFalloff: master.chainFalloff } : {}),
+    damage: base.damage * levelFactor * dmgMod,
     range: base.range * Math.pow(1.1, lvl) * (modifiers?.towerRange ?? 1), // B-236: Bonus Reichweite
     // B-030: überhitzter Turm (neben Lava) schießt langsamer
     rate: base.rate * Math.pow(0.92, lvl) * (tower.overheated ? LAVA.overheat : 1),
@@ -983,6 +987,24 @@ export function densestCluster(enemies, tower, range, radius) {
   return best ? { x: best.x, y: best.y } : null;
 }
 
+// B-258 Gewitter-Ziel: wie densestCluster, aber jeder geschützte Gegner (Schild ward > 0, Schale shell > 0) oder
+// Zauberer (Magier, Nekromantin) im Umkreis zählt protectWeight zusätzlich. Gleichstand: erster. Ohne Gegner null. Rein.
+const isCaster = (e) => e.type === 'mage' || e.type === 'necro';
+export function stormCenter(enemies, tower, range, radius, protectWeight = 0) {
+  const inRange = enemies.filter((e) => e.hp > 0 && Math.hypot(e.x - tower.x, e.y - tower.y) <= range);
+  let best = null;
+  let bestScore = 0;
+  for (const e of inRange) {
+    let score = 0;
+    for (const o of inRange) {
+      if (Math.hypot(o.x - e.x, o.y - e.y) > radius) continue;
+      score += 1 + (o.ward > 0 || o.shell > 0 || isCaster(o) ? protectWeight : 0);
+    }
+    if (score > bestScore) { best = e; bestScore = score; }
+  }
+  return best ? { x: best.x, y: best.y } : null;
+}
+
 function findTarget(state, tower, range) {
   return pickTarget(state.enemies, tower, range, tower.targetMode);
 }
@@ -1128,7 +1150,7 @@ function stormStep(state, tower, master) {
     const tele = MASTER_FX.storm.tele;
     if (!tower.stormWarned && state.time >= tower.stormAt - tele) {
       const s = towerStats(tower, state.modifiers);
-      const c = densestCluster(state.enemies, tower, s.range * TILE, master.stormRadius * TILE);
+      const c = stormCenter(state.enemies, tower, s.range * TILE, master.stormRadius * TILE, master.protectWeight);
       if (c) {
         tower.stormWarned = true;
         state.effects.push({ kind: 'stormWarn', x: c.x, y: c.y, r: master.stormRadius * TILE, ttl: tele, max: tele });
@@ -1138,15 +1160,22 @@ function stormStep(state, tower, master) {
   }
   const stats = towerStats(tower, state.modifiers);
   const radius = master.stormRadius * TILE;
-  const center = densestCluster(state.enemies, tower, stats.range * TILE, radius);
+  const center = stormCenter(state.enemies, tower, stats.range * TILE, radius, master.protectWeight);
   if (!center) return;
   tower.stormAt = state.time + master.stormEvery;
   tower.stormWarned = false;
   const dmg = stats.damage * master.stormDamage;
-  for (const e of state.enemies) {
-    // Irrlichter weichen Flächenschaden aus (wie bei Splash und Brandfläche)
-    if (e.hp > 0 && !isDodger(e) && Math.hypot(e.x - center.x, e.y - center.y) <= radius) damage(state, e, { damage: dmg });
+  // Irrlichter weichen Flächenschaden aus (wie bei Splash und Brandfläche).
+  // B-258: zuerst Schutz brechen (von innen nach außen, für das versetzte Zeichen), dann Schaden durch die Schale.
+  const hits = state.enemies
+    .filter((e) => e.hp > 0 && !isDodger(e) && Math.hypot(e.x - center.x, e.y - center.y) <= radius)
+    .sort((a, b) => Math.hypot(a.x - center.x, a.y - center.y) - Math.hypot(b.x - center.x, b.y - center.y));
+  let n = 0;
+  for (const e of hits) {
+    if (breakProtection(state, e, { scale: MASTER_FX.storm.breakScale, delay: n * MASTER_FX.storm.breakStagger })) n++;
   }
+  for (const e of hits) damage(state, e, { damage: dmg, breaker: true });
+  for (const e of hits) breakArmor(state, e, { scale: MASTER_FX.storm.breakScale });
   const life = MASTER_FX.storm.life; // Wolke, Druckring und Rußfleck bleiben länger als der Blitz
   state.effects.push({ kind: 'storm', x: center.x, y: center.y, r: radius, towerId: tower.id, fromX: tower.x, fromY: tower.y, ttl: life, max: life });
 }
@@ -1155,9 +1184,15 @@ function stormStep(state, tower, master) {
 function lightningStrike(state, tower, stats, target) {
   const chain = chainTargets(state.enemies, target, stats.chainCount, stats.chainRange * TILE);
   const points = [{ x: tower.x, y: tower.y }];
+  const overload = masterOf(tower)?.overload || 0;
   chain.forEach((e, i) => {
     points.push({ x: e.x, y: e.y });
-    damage(state, e, { damage: stats.damage * Math.pow(stats.chainFalloff, i) }, true);
+    breakProtection(state, e); // B-258 Schutzbrecher: vor dem Schaden
+    // B-258 Überladung: nur das Hauptziel, Anteil der aktuellen HP
+    const extra = i === 0 ? Math.max(0, e.hp) * overload : 0;
+    damage(state, e, { damage: stats.damage * Math.pow(stats.chainFalloff, i), breaker: true }, true);
+    if (extra > 0 && e.hp > 0) damage(state, e, { damage: extra, breaker: true, ignoreArmor: true }, true); // Überladung ohne Rüstung
+    breakArmor(state, e);
   });
   state.effects.push({ kind: 'bolt', points, master: !!masterOf(tower), ttl: stats.boltDuration, max: stats.boltDuration });
 }
@@ -1286,14 +1321,65 @@ function knockBack(state, e, p) {
   e.y = pt.y;
 }
 
+// B-258 Schutzbrecher (Blitz und Gewitter): löscht den Magier-Schild (ward), bricht den Elite-Schild (Ereignis
+// 'eliteBreak' wie in damage) und knackt genau eine Schicht der Käferschale. Der Phasenschild der Bosse (shieldUntil)
+// bleibt unberührt. Je gebrochenem Schutz ein Ereignis 'shieldBreak' (type 'ward' | 'elite' | 'shell') für die Optik;
+// opts.scale/opts.delay nur Darstellung (Gewitter). Gibt die Zahl der gebrochenen Schutzarten zurück.
+function breakProtection(state, enemy, opts = {}) {
+  if (enemy.shieldUntil > state.time) return 0;
+  const types = [];
+  if (enemy.ward > 0) {
+    enemy.ward = 0;
+    if (enemy.elite === 'shield' && !enemy.eliteShieldBroken) {
+      enemy.eliteShieldBroken = true;
+      state.effects.push({ kind: 'eliteBreak', x: enemy.x, y: enemy.y, ttl: FX_STYLE.eliteBreak.life, max: FX_STYLE.eliteBreak.life });
+      types.push('elite');
+    } else types.push('ward');
+  }
+  if (enemy.shell > 0) {
+    crackShell(state, enemy);
+    types.push('shell');
+  }
+  if (!types.length) return 0;
+  pushBreakFx(state, enemy, types, opts);
+  return types.length;
+}
+
+// Zeichen 'shieldBreak' je gebrochener Schutzart (nur Darstellung)
+function pushBreakFx(state, enemy, types, opts) {
+  const SB = MASTER_FX.shieldBreak;
+  const delay = opts.delay || 0;
+  const life = Math.max(SB.life, SB.glyphLife + SB.glyphFade) + delay;
+  for (const type of types) {
+    state.effects.push({ kind: 'shieldBreak', type, enemyId: enemy.id, x: enemy.x, y: enemy.y, scale: opts.scale ?? 1, delay, ttl: life, max: life });
+  }
+  // höchstens maxActive Zeichen gleichzeitig: die ältesten fallen weg
+  const all = state.effects.filter((f) => f.kind === 'shieldBreak');
+  if (all.length > SB.maxActive) {
+    const drop = new Set(all.slice(0, all.length - SB.maxActive));
+    state.effects = state.effects.filter((f) => !drop.has(f));
+  }
+}
+
+// B-258 Rüstung brechen: nach dem Blitztreffer (der Treffer selbst zählt noch mit Rüstung) verlieren Schildträger
+// armorBreak Sekunden lang die Rüstung, dann treffen alle Türme voll. Zeichen nur beim Brechen, nicht beim Verlängern.
+function breakArmor(state, enemy, opts = {}) {
+  if (!(enemy.armor > 0) || !(enemy.hp > 0) || enemy.shieldUntil > state.time) return;
+  const fresh = !(enemy.armorBrokenUntil > state.time);
+  enemy.armorBrokenUntil = state.time + TOWER_TYPES.lightning.special.armorBreak;
+  if (fresh) pushBreakFx(state, enemy, ['armor'], opts);
+}
+
 // Rüstung (Schildträger) und Schild (Magier): Rüstung gilt nur für Direkttreffer (direct = true), also Pfeil, Frost
 // und Scharfschütze. Kanonen-Splash trifft immer mit vollem Schaden. Der Frost-Slow
 // wirkt unabhängig von der Rüstung unverändert.
 function damage(state, enemy, p, direct = false) {
   if (enemy.shieldUntil > state.time) return; // B-180: Schild beim Phasenwechsel, unverwundbar
   // B-169: Solange die Schale hält, nimmt jeder Treffer (nicht Lava) eine Schicht und macht 0 Schaden (vor Rüstung und Schild).
-  const shelled = enemy.shell > 0 && !p.lava && !p.dot && crackShell(state, enemy);
-  let dmg = shelled ? 0 : direct ? p.damage * (p.ignoreArmor ? 1 : 1 - (enemy.armor || 0)) : p.damage;
+  // B-258: Blitz (p.breaker) hat die Schicht schon in breakProtection geknackt, sein Schaden geht durch.
+  const shelled = enemy.shell > 0 && !p.lava && !p.dot && !p.breaker && crackShell(state, enemy);
+  const armor = state.time < (enemy.armorBrokenUntil || 0) ? 0 : enemy.armor || 0; // B-258: vom Blitz gebrochen
+  let dmg = shelled ? 0 : direct ? p.damage * (p.ignoreArmor ? 1 : 1 - armor) : p.damage;
   if (!p.lava && state.time < (enemy.markedUntil || 0)) dmg *= 1 + enemy.markBonus; // B-176: markiert (Falkenauge)
   // B-126: Der Schild des Magiers schluckt den Schaden (nach der Rüstung) zuerst, der Rest geht auf die HP.
   if (enemy.ward > 0) {

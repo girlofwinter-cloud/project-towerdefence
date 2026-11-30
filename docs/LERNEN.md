@@ -164,7 +164,8 @@ Was hinter den Befehlen steckt, die in diesem Leitfaden ständig vorkommen.
 |---|---|---|
 | `npm start` | `node scripts/serve.mjs` | Startet einen kleinen Webserver auf http://localhost:8080 |
 | `npm test` | `node --test tests/*.test.js` | Unit-Tests der Spiel-Logik, ohne Browser (ca. 2 s) |
-| `npm run test:balance` | `node --test tests/balance/*.test.js` | Balancing-Simulationen über alle Wellen (ca. 10 s) |
+| `npm run test:balance` | `node --test tests/balance/balance-*.test.js tests/balance/albtraum.test.js` | Balancing-Simulationen über alle Wellen, Normal und Albtraum (ca. 10 s) |
+| `npm run test:endless` | `node --test tests/balance/endless*.test.js` | Endlos-Messungen, nicht Teil des Balancings (Mensch 30.11.: Endlos wird neu balanciert) |
 | `npm run test:e2e` | `node --test tests/e2e/*.test.mjs` | Unsichtbarer Chrome klickt das Spiel durch (Playwright) |
 
 **Warum überhaupt ein Server?** Das Spiel besteht aus JavaScript-Modulen, die sich gegenseitig laden (`import …`). Öffnest du `index.html` per Doppelklick (`file://…`), blockiert der Browser solche Importe aus Sicherheitsgründen. Über `http://localhost:8080` klappt es.

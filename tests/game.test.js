@@ -1684,7 +1684,53 @@ test('Blitzturm: Kette funktioniert auf der Karte fork; Stufen skalieren Schaden
   assert.ok(st3.damage > st1.damage && st3.range > st1.range && st3.rate < st1.rate);
   assert.equal(st3.chainCount, st1.chainCount);
   assert.equal(st3.chainRange, st1.chainRange);
-  assert.equal(st3.chainFalloff, st1.chainFalloff);
+  // B-258 (Mensch 30.11.): nur Stufe 3 hat einen eigenen, schwächeren Kettenabfall; Stufe 2 wie Stufe 1
+  const st2 = towerStats({ type: 'lightning', level: 2 }, {});
+  assert.equal(st2.chainFalloff, st1.chainFalloff);
+  assert.equal(st3.chainFalloff, LT.master.chainFalloff);
+});
+
+test('B-258: Sturmspule hat eigenen Schadensfaktor und schwächeren Kettenabfall, andere Türme nicht', () => {
+  const M = LT.master;
+  assert.ok(M.levelDamage > LEVEL_DAMAGE[3], 'Blitz-Stufe-3-Faktor über dem allgemeinen');
+  assert.ok(M.chainFalloff > LT.chainFalloff && M.chainFalloff < 1);
+  const st3 = towerStats({ type: 'lightning', level: 3 }, {});
+  assert.ok(Math.abs(st3.damage - LT.damage * M.levelDamage) < 1e-9);
+  const c3 = towerStats({ type: 'cannon', level: 3 }, {});
+  assert.ok(Math.abs(c3.damage - TOWER_TYPES.cannon.damage * LEVEL_DAMAGE[3]) < 1e-9);
+  assert.equal(c3.chainFalloff, undefined);
+  assert.ok(M.text.includes(`${Math.round((1 - M.chainFalloff) * 100)} %`));
+});
+
+test('B-258: Kette einer Sturmspule fällt je Sprung um master.chainFalloff ab', () => {
+  const { s, tower, list } = lightningSetup(['grunt', 'grunt', 'grunt']);
+  tower.level = 3;
+  tower.stormAt = 1e9; // kein Gewitter-Einschlag in diesem Test
+  const st = towerStats(tower, s.modifiers);
+  update(s, 0.001);
+  const hits = list.map((e) => e.maxHp - e.hp).sort((a, b) => b - a);
+  // Hauptziel bekommt zusätzlich die Überladung (Anteil der aktuellen HP), die Sprünge nicht
+  const expected = (i) => st.damage * Math.pow(LT.master.chainFalloff, i) + (i === 0 ? 1000 * LT.master.overload : 0);
+  for (let i = 0; i < hits.length; i++) assert.ok(Math.abs(hits[i] - expected(i)) < 1e-6, `Treffer ${i}: ${hits[i]}`);
+});
+
+test('B-258 Überladung: Anteil der aktuellen HP, nur Stufe 3, wird mit sinkenden HP kleiner', () => {
+  const hitOn = (level, hp) => {
+    const { s, tower, list } = lightningSetup(['tank']);
+    tower.level = level;
+    tower.stormAt = 1e9;
+    list[0].hp = list[0].maxHp = 1e5;
+    list[0].hp = hp;
+    update(s, 0.001);
+    return { lost: hp - list[0].hp, base: towerStats(tower, s.modifiers).damage };
+  };
+  const full = hitOn(3, 1e5);
+  assert.ok(Math.abs(full.lost - full.base - 1e5 * LT.master.overload) < 1e-6);
+  const half = hitOn(3, 5e4);
+  assert.ok(Math.abs(half.lost - half.base - 5e4 * LT.master.overload) < 1e-6);
+  const l2 = hitOn(2, 1e5);
+  assert.ok(Math.abs(l2.lost - l2.base) < 1e-6, 'Stufe 2 ohne Überladung');
+  assert.ok(LT.master.text.includes('aktuellen HP'));
 });
 
 // B-053: eigene Rolle des Blitzturms. Gleiche Anzahl Türme am selben Wegstück (2 Blitztürme kosten mehr als 2 Kanonen: Vorteil für die Kanone).
@@ -3361,7 +3407,8 @@ describe('B-169 Panzerkäfer: Schale fängt die ersten Treffer ab', () => {
     assert.equal(e.maxHp - e.hp, TOWER_TYPES.arrow.damage, 'Treffer nach der Schale normal');
   });
 
-  test('Kettenblitz: jeder Sprung zählt als Treffer', () => {
+  // B-258: Blitz ist Schutzbrecher, jeder Sprung knackt eine Schicht und sein Schaden geht trotzdem durch
+  test('Kettenblitz: jeder Sprung knackt eine Schicht und macht trotzdem Schaden', () => {
     const { s, tower, e } = specialSetup('lightning', 'beetle');
     const b2 = spawnEnemy(s, 'beetle', 1);
     b2.dist = e.dist; b2.x = e.x + 10; b2.y = e.y; b2.speed = 0; b2.hp = b2.maxHp = 1e9;
@@ -3369,8 +3416,8 @@ describe('B-169 Panzerkäfer: Schale fängt die ersten Treffer ab', () => {
     update(s, 0.001);
     assert.equal(e.shell, SHELL - 1);
     assert.equal(b2.shell, SHELL - 1);
-    assert.equal(e.hp, e.maxHp);
-    assert.equal(b2.hp, b2.maxHp);
+    assert.ok(e.hp < e.maxHp);
+    assert.ok(b2.hp < b2.maxHp);
   });
 
   test('Kanonen-Splash zählt einmal je Käfer und Explosion', () => {
