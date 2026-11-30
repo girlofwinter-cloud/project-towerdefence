@@ -1247,6 +1247,7 @@ export const PAINTED_STYLE = {
   flagScale: 0.9125,       // Wellenfahne am Eingang (1,25 x 0,73): das Tuch ragt ins Feld, dort ist nicht bebaubar (MAPS.<id>.flagTiles)
   flagLift: 30,            // Fahne: Fuß so weit über (bzw. Spitze so weit unter) der Wegmitte (Entwurfs-px); Tuch liegt so in einer Kachelzeile
   flagNumber: 35,          // C-Abnahme 10: Zahl auf der Wellenfahne (Entwurfs-px vor Fahnen-Maßstab; ca. 22 CSS-px bei 1280x800)
+  flagNumberDisc: [50, 33, 22], // Grand-Prix-Ring: ink-Kreis hinter der Wellenzahl (Mitte x, y, Radius; Fahnen-Entwurfs-px, Zahl "20" ganz drin)
   flagHitPad: 8,           // Klickfläche der Fahne: Spielraum um die Box (Spiel-px)
   flagTopGap: 64,          // Fahne: Mindestabstand der Spitze zur Canvas-Oberkante (Entwurfs-px); sonst kleiner (Zwei Fronten, Zeile 1)
   obstacleTree: 0.62,      // Baum auf Hindernis-Kachel

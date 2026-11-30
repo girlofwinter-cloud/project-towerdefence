@@ -2100,3 +2100,26 @@ test('B-269 Rennstrecke: reduced motion steht (Ampel 3 Lampen, Rotlicht an, Fahn
   assert.ok(calls.slice(0, bi).some((c) => c[0] === '=fillStyle' && c[1] === red));
   assert.equal(calls.filter((c) => c[0] === 'drawImage' || (c[0] === 'ellipse' && c[3] === c[4])).length, 0, 'kein Rauch');
 });
+
+// Grand-Prix-Ring: Wellenzahl auf dem Karo-Tuch liegt auf einem vollen ink-Kreis (Bauvorlage Karte-Rennstrecke), andere Karten ohne
+test('Wellenfahne: auf race liegt hinter der Wellenzahl ein voller ink-Kreis, sonst nicht', async () => {
+  const { drawFlagNumber } = await import('../src/render.js');
+  const { PAINTED_STYLE } = await import('../src/config.js');
+  const record = (disc) => {
+    const calls = [], m = mockCtx();
+    m.props.arc = (...a) => calls.push(['arc', ...a]);
+    m.props.fill = () => calls.push(['fill', m.props.fillStyle]);
+    m.props.fillText = (t) => calls.push(['fillText', t, m.props.fillStyle]);
+    drawFlagNumber(m.ctx, '20', disc);
+    return calls;
+  };
+  assert.equal(MAPS.race.theme.painted.pathKind, 'asphalt', 'race erkennt den Kreis am Asphaltweg');
+  const race = record(true);
+  const arc = race.findIndex((c) => c[0] === 'arc'), txt = race.findIndex((c) => c[0] === 'fillText');
+  assert.ok(arc >= 0 && arc < txt, 'Kreis vor der Zahl');
+  assert.deepEqual(race[arc + 1], ['fill', '#2b1a10'], 'Kreis voll in ink');
+  assert.equal(race[txt][2], '#fff3d2', 'Zahl in cream');
+  const [cx, cy, r] = PAINTED_STYLE.flagNumberDisc;
+  assert.ok(cx === 50 && r >= PAINTED_STYLE.flagNumber * 0.6 && cy - r <= 45 - PAINTED_STYLE.flagNumber * 0.7 && cy + r >= 45, 'Zahl ganz im Kreis');
+  assert.equal(record(false).filter((c) => c[0] === 'arc').length, 0, 'andere Karten ohne Kreis');
+});
