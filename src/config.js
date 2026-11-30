@@ -337,6 +337,9 @@ export const MAPS = {
     obstacles: [[18, 1], [11, 11]], // außen an den Kurven (17,2) und (12,10)
     flagTiles: [[0, 0]], // Wellenfahne über dem Eingang (flagAt: oben und unten je 1 Kachel, Gleichstand -> oben; Vorlage nannte [0,3]) (Test: flagTilesOf)
     noNightmare: true,
+    noEndless: true, // vorerst nicht im Endlos-Modus (Mensch, 30.11.)
+    // Rennstrecke: Gegner rasen. 1.3 kostet goldSearch Leben (4 bzw. 2), 1.25 gewinnt ohne Verlust (Messung 30.11., Mensch)
+    modifiers: { enemySpeed: 1.25 },
     theme: { painted: true },
   },
 };
@@ -1074,7 +1077,9 @@ export const HUD_BAR = { dimPad: 8 };
 
 // Startbildschirm: Vorschaubild je Kartenkarte (Puffer in px; CSS zeigt es halb so groß, scharf auf HiDPI).
 // Startbildschirm: pageSize Karten je Seite (für die spätere Blätterleiste des Kartenblatts, B-253).
-export const SCREENS = { thumb: { width: 344, height: 240 }, pageSize: 5 };
+// B-266: Blätterleiste der Reiter (Bauvorlage Kartenblatt „Mehr als 6 Karten“, Variante 1): bis tabsMax Karten alle Reiter,
+// darüber ein Fenster mit tabsPerPage Reitern (Richtwert; im Browser zählt, was ins Fenster passt).
+export const SCREENS = { thumb: { width: 344, height: 240 }, pageSize: 5, tabsMax: 6, tabsPerPage: { desktop: 5, phone: 4 } };
 
 // Shop-Karten im Flat-Pop-Stil (B-070): flache Flächen statt Verlauf. main.js setzt die Werte als
 // CSS-Variablen (--card-*) auf #shop, style.css nutzt nur diese Variablen. Schrift auf Karte und

@@ -3927,11 +3927,11 @@ describe('B-183: checkGoldCondition', () => {
   const NO_FROST = { kind: 'noTower', tower: 'frost', label: 'ohne Frostturm' };
 
   test('30.11.: Gold überall ohne Fähigkeiten', () => {
-    for (const id of Object.keys(MAPS)) assert.deepEqual(GOLD_CONDITIONS[id], { kind: 'noAbilities', label: 'ohne Fähigkeiten' }, id);
+    for (const id of Object.keys(MAPS).filter((m) => !MAPS[m].noNightmare)) assert.deepEqual(GOLD_CONDITIONS[id], { kind: 'noAbilities', label: 'ohne Fähigkeiten' }, id); // B-266: jede Karte mit Albtraum
   });
 
   test('jede Karte hat eine Bedingung mit deutschem Label', () => {
-    for (const id of Object.keys(MAPS)) {
+    for (const id of Object.keys(MAPS).filter((m) => !MAPS[m].noNightmare)) { // B-266: jede Karte mit Albtraum
       assert.ok(GOLD_CONDITIONS[id], id);
       assert.ok(GOLD_CONDITIONS[id].label.length > 0, id);
     }

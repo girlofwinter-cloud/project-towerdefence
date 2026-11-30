@@ -443,7 +443,7 @@ test('Reviewer A2: gescheitertes Neu-Rastern bei vorhandenem Bild wird nicht jed
 // ---------- B-194: Albtraum-Karten (Palette und Rand-Deko je Karte aus src/nm-maps/<id>.js) ----------
 test('B-194 (alle Karten): Albtraum-SVG deterministisch, ohne Vignette, mit Albtraum-Palette; normal behält die Vignette', async () => {
   const { NM_MAPS } = await import('../src/nm-maps/index.js');
-  for (const id of MAP_IDS) {
+  for (const id of MAP_IDS.filter((m) => !MAPS[m].noNightmare)) { // B-266: jede Karte mit Albtraum
     const s = createGame({ mapId: id, mode: 'nightmare' });
     const a = buildPaintedSvg(s, { look: 'nightmare' });
     assert.equal(a, buildPaintedSvg(s, { look: 'nightmare' }), `${id}: deterministisch`);
@@ -462,7 +462,7 @@ test('B-194 (alle Karten): keine Albtraum-Rand-Deko auf einer bebaubaren Kachel 
   const { NM_MAPS } = await import('../src/nm-maps/index.js');
   const bush = { w: 80, h: 50, svg: () => '<path d="M2 48 H78"/>', eyes: [[34, 30]] };
   const tall = { w: 120, h: 180, svg: () => '<path d="M60 180 V0"/>', eyes: [[59, 136]] };
-  for (const id of MAP_IDS) {
+  for (const id of MAP_IDS.filter((m) => !MAPS[m].noNightmare)) { // B-266: jede Karte mit Albtraum
     const nm = NM_MAPS[id];
     const saved = { shapes: nm.shapes, frame: nm.frame, obstacle: nm.obstacle };
     // Probe-Formen wie in den Kartenvorlagen (Busch, Spukbaum), damit Reihe 1, Rahmen und Hindernisse geprüft werden

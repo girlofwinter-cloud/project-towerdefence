@@ -6,6 +6,8 @@ import { MAPS, START_LIVES, PROGRESS_KEY, STAR_LIVES_SHARE, BADGE_TIERS, NIGHTMA
 export const MAP_ORDER = Object.keys(MAPS);
 // B-266: Karten mit Albtraum (MAPS.<id>.noNightmare = kein Albtraum; zählt nicht für Abzeichen und Kosmetik)
 export const NIGHTMARE_MAP_ORDER = MAP_ORDER.filter((id) => !MAPS[id].noNightmare);
+// B-266: Karten im Endlos-Modus (MAPS.<id>.noEndless = vorerst nicht)
+export const ENDLESS_MAP_ORDER = MAP_ORDER.filter((id) => !MAPS[id].noEndless);
 
 // B-182: Albtraum-Ergebnisse liegen getrennt in progress.nightmare[mapId] = { bestWave } (fehlt, solange leer);
 // B-183: dazu badge (1..3, fehlt solange kein Abzeichen). Normal-Rekorde und -Sterne bleiben davon unberührt.
@@ -136,14 +138,14 @@ export function nextEndlessMilestone(progress, mapId) {
 
 // B-237: Endlos-Abzeichen über alle Karten (jede Stufe zählt, wie badgeCount im Albtraum)
 export function endlessBadgeCount(progress) {
-  return MAP_ORDER.reduce((sum, id) => sum + (endlessProgress(progress, id).badge ?? 0), 0);
+  return ENDLESS_MAP_ORDER.reduce((sum, id) => sum + (endlessProgress(progress, id).badge ?? 0), 0);
 }
 
 // B-237: Trägt eine geschaffte Endlos-Welle ein (direkt am Wellenende, auch bei Läufen mit Wiederholung).
 // Das Abzeichen wird nie schlechter; bestWave (erreichte Welle, B-233) bleibt unberührt.
 // Rückgabe: neu erreichte Stufe oder 0.
 export function recordEndlessBadge(progress, mapId, clearedWave) {
-  if (!MAP_ORDER.includes(mapId)) return 0;
+  if (!ENDLESS_MAP_ORDER.includes(mapId)) return 0;
   const old = endlessProgress(progress, mapId);
   const badge = endlessBadgeFor(clearedWave);
   if (badge <= (old.badge ?? 0)) return 0;
@@ -154,7 +156,7 @@ export function recordEndlessBadge(progress, mapId, clearedWave) {
 
 // B-233: Endlos-Modus einer Karte ist offen, sobald sie im Normalmodus gewonnen wurde (mind. 1 Stern).
 export function endlessUnlocked(progress, mapId) {
-  return MAP_ORDER.includes(mapId) && mapProgress(progress, mapId).stars >= 1;
+  return ENDLESS_MAP_ORDER.includes(mapId) && mapProgress(progress, mapId).stars >= 1;
 }
 
 // B-182: Albtraum-Modus einer Karte ist offen, sobald sie im Normalmodus alle Sterne hat.
