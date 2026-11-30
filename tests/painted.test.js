@@ -96,7 +96,9 @@ test('Stil 1 (alle Karten): Burg am Ausgang, Fahne an jedem Eingang; Burg und Kl
       assert.ok(fl[0] < 0 && fl[1] < y + 2 * TILE && fl[3] > y - 2 * TILE, `${id}: Fahne ${i} am Eingang`);
     });
     const end = paths[0].points.at(-1), castle = toGame(sc.castles[0].box);
-    assert.ok(castle[0] >= WIDTH && castle[1] < end.y && castle[3] > end.y, `${id}: Burg rechts am Ausgang`);
+    // Burg auf der Seite, auf der der Weg das Feld verlässt (race: links), ganz im Rand
+    const side = end.x <= 0 ? castle[2] <= 0 : castle[0] >= WIDTH;
+    assert.ok(side && castle[1] < end.y && castle[3] > end.y, `${id}: Burg am Ausgang (${end.x <= 0 ? 'links' : 'rechts'})`);
   }
 });
 
