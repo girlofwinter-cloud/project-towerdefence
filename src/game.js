@@ -26,8 +26,8 @@ export const MODES = ['normal', 'nightmare', 'endless'];
 export function modeModifiers(mode) {
   if (mode === 'endless') return { endless: true };
   if (mode !== 'nightmare') return {};
-  const { rewardFactor, lives: maxLives, repairUses, hpGrowthLate, eliteBonus, eliteEarlier, hpSteps, specialHpCap, typeHp, normalHp, weakCount, bossBuff, elite } = NIGHTMARE;
-  return { rewardFactor, maxLives, repairUses, hpGrowthLate, eliteBonus, eliteEarlier, hpSteps, specialHpCap, typeHp, normalHp, weakCount, bossBuff, elite };
+  const { rewardFactor, lives: maxLives, repairUses, hpGrowthLate, eliteBonus, eliteEarlier, hpSteps, specialHpCap, heavyHpCap, typeHp, normalHp, weakCount, bossBuff, elite } = NIGHTMARE;
+  return { rewardFactor, maxLives, repairUses, hpGrowthLate, eliteBonus, eliteEarlier, hpSteps, specialHpCap, heavyHpCap, typeHp, normalHp, weakCount, bossBuff, elite };
 }
 // B-236: Modifikatoren aus Karte und Modus neu berechnen und die gewählten Boni (state.bonuses) daraufrechnen.
 // Einzige Stelle, an der Boni wirken; Laden eines Spielstands ruft sie nach dem Setzen von state.bonuses auf.

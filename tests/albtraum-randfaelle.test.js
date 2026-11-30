@@ -167,3 +167,19 @@ test('weakCount: mehr Goblins und Flitzer im Albtraum, andere Gegner unveränder
   assert.equal(nm.modifiers.weakCount, NIGHTMARE.weakCount);
   assert.equal(createGame({ mapId: 'meadow' }).modifiers.weakCount, undefined);
 });
+
+// Spieltest 30.11.: NIGHTMARE.heavyHpCap deckelt den Stufen-Faktor der Trolle; Bosse und normale Gegner behalten ihn
+test('heavyHpCap: Troll-Leben im Albtraum gedeckelt, Bosse und Goblins nicht', async () => {
+  const { nightmareHpFactor, HEAVY_TYPES } = await import('../src/config.js');
+  const mods = { hpSteps: [{ from: 8, factor: 1.2 }, { from: 12, factor: 1.3 }], heavyHpCap: 1.15 };
+  for (const type of HEAVY_TYPES) {
+    assert.equal(nightmareHpFactor(5, mods, false, type), 1, `${type} vor den Stufen`);
+    assert.equal(nightmareHpFactor(9, mods, false, type), 1.15, `${type} Welle 9`);
+    assert.equal(nightmareHpFactor(20, mods, false, type), 1.15, `${type} Welle 20`);
+  }
+  assert.equal(nightmareHpFactor(20, mods, false, 'boss'), 1.3);
+  assert.equal(nightmareHpFactor(20, mods, false, 'grunt'), 1.3);
+  assert.equal(nightmareHpFactor(20, { hpSteps: mods.hpSteps }, false, 'tank'), 1.3, 'ohne Deckel voller Faktor');
+  // Albtraum-Spiel: Troll in Welle 20 mit gedeckeltem Faktor
+  assert.equal(createGame({ mapId: 'meadow', mode: 'nightmare' }).modifiers.heavyHpCap, NIGHTMARE.heavyHpCap);
+});

@@ -415,3 +415,8 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 - Ergebnis: fertig, Branch agent/albtraum-kartensegen (PR #190, wartet auf Spieltest)
 - Tests: npm test 935 grün, test:balance 31 grün + 1 todo (Zwei Fronten), e2e 160 grün
 - Entscheidungen/Abweichungen: Troll 0.8/450 -> 0.75/525 (0.7 hielt die Normal-Wächter mit keinem Leben-Wert), Oger 0.6 -> 0.5 (sonst holt er die Trolle ein), Meteor 250 -> 265 (Troll weiter mind. 50 %); FINAL_NECRO_DELAY 6 s; Tests angepasst: Meteor-Text 265, Wellen-Fingerabdruck neu (mit Abstand 0 exakt alt)
+
+## 2026-11-30 · (ohne Backlog-ID) · Troll-Leben im Albtraum gedeckelt, Tempo nur minimal
+- Ergebnis: fertig, Branch agent/albtraum-kartensegen (PR #190, wartet auf Spieltest)
+- Tests: npm test 936 grün, test:balance 31 grün + 1 todo (Zwei Fronten Welle 20), e2e 160 grün
+- Entscheidungen/Abweichungen: heavyHpCap 1.15 (Trollhorde Welle 20); Troll 0.78/500, Oger 0.57 (minimal, alle Normal-Wächter halten); Tests zu Albtraum-Leben erwarten für Trolle den Deckel

@@ -38,7 +38,7 @@ for (const mapId of MAPS_NIGHTMARE) {
 
 // Gold-Maßstab (Entscheidung des Menschen 30.11.): das beste Skript-Spiel MIT der Gold-Bedingung (überall „ohne
 // Fähigkeiten“) gewinnt Welle 20 ohne Lebensverlust. Strategie je Karte: GOLD_STRATEGY aus goldSearch (sim.js).
-// Stand 30.11. (Albtraum ohne Segen, weakCount 1.5): alle Karten außer Zwei Fronten (Welle 19) erreichen das Ziel;
+// Stand 30.11. (Albtraum ohne Segen, weakCount 1.5, heavyHpCap 1.15): alle Karten außer Zwei Fronten (Welle 20) erreichen das Ziel;
 // Karten in GOLD_OPEN laufen als todo (gemeldet, CI bleibt grün), bis die Schaffbarkeit geklärt ist.
 // Erreicht eine Karte das Ziel, wird sie aus GOLD_OPEN gestrichen; danach darf sie nicht mehr zurück.
 const GOLD_OPEN = ['twin'];

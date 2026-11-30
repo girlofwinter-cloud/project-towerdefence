@@ -3750,7 +3750,7 @@ describe('B-178: Effekt-Ereignisse der neuen Gegner', () => {
 });
 
 // ---------- B-182: Albtraum-Modus ----------
-import { NIGHTMARE, HP_GROWTH, nightmareHpFactor, PLAIN_BOSS_WAVES } from '../src/config.js';
+import { NIGHTMARE, HP_GROWTH, nightmareHpFactor, PLAIN_BOSS_WAVES, HEAVY_TYPES } from '../src/config.js';
 import { modeModifiers, abilityMaxUses, maxLives } from '../src/game.js';
 
 describe('B-182: Albtraum-Modus', () => {
@@ -4042,7 +4042,9 @@ describe('B-189: gestufte Albtraum-Leben im echten Spawn-Ablauf', () => {
         assert.equal(e.maxHp, Math.round(ENEMY_TYPES[e.type].hp * hpScale(wave)), `normal ${e.type}`);
       }
       for (const e of a.enemies) {
-        const fe = (e.elite ? Math.min(f, NIGHTMARE.specialHpCap) : f) * (NIGHTMARE.typeHp[e.type] ?? 1); // Elite gedeckelt, Bosse nicht; mal Typ-Faktor
+        // Elite gedeckelt, Bosse nicht; 30.11.: Trolle (HEAVY_TYPES) höchstens heavyHpCap; mal Typ-Faktor
+        const capped = HEAVY_TYPES.includes(e.type) ? Math.min(f, NIGHTMARE.heavyHpCap) : f;
+        const fe = (e.elite ? Math.min(capped, NIGHTMARE.specialHpCap) : capped) * (NIGHTMARE.typeHp[e.type] ?? 1);
         assert.equal(e.maxHp, Math.round(ENEMY_TYPES[e.type].hp * hpScale(wave, NIGHTMARE.hpGrowthLate) * fe), `Albtraum ${e.type}`);
       }
       if (wave === 5) {
@@ -4086,8 +4088,10 @@ test('Albtraum: Elite höchstens specialHpCap mehr Leben, Bosse und normale Gegn
   const g = (type, elite) => spawnEnemy(nm, type, 15, null, elite).maxHp;
   const base = (type) => ENEMY_TYPES[type].hp * hpScale(15, NIGHTMARE.hpGrowthLate);
   assert.equal(g('boss'), Math.round(base('boss') * 1.3));
-  assert.equal(g('tank', 'regen'), Math.round(base('tank') * NIGHTMARE.specialHpCap));
-  assert.equal(g('tank'), Math.round(base('tank') * 1.3));
+  // 30.11.: Trolle höchstens heavyHpCap (Entscheidung des Menschen), Elite-Troll das Kleinere beider Deckel
+  assert.equal(g('tank', 'regen'), Math.round(base('tank') * Math.min(NIGHTMARE.specialHpCap, NIGHTMARE.heavyHpCap)));
+  assert.equal(g('tank'), Math.round(base('tank') * NIGHTMARE.heavyHpCap));
+  assert.equal(g('shielded'), Math.round(base('shielded') * 1.3), 'normale Gegner voller Faktor');
   assert.equal(nightmareHpFactor(15, createGame().modifiers, true), 1, 'Normalmodus');
 });
 

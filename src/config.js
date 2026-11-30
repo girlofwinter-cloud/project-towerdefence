@@ -490,7 +490,7 @@ for (const [type, build] of Object.entries(SPECIAL_TEXTS)) {
 export const ABILITIES = {
   // Meteor (B-112): damage = Schaden in der Mitte in Welle 1, wächst mit hpScale(Welle) wie die Gegner-HP;
   // edge = Anteil des Schadens am Rand des Radius (linear abfallend). Rüstung zählt nicht (Flächenschaden).
-  meteor: { name: 'Meteor', short: 'Meteor', key: 'q', cooldown: 60, radius: 2.5, damage: 265, edge: 0.6 }, // 30.11.: 250 -> 265 (Troll 525 Leben: weiter mind. 50 %)
+  meteor: { name: 'Meteor', short: 'Meteor', key: 'q', cooldown: 60, radius: 2.5, damage: 265, edge: 0.6 }, // 30.11.: 250 -> 265 (Troll 500 Leben: weiter mind. 50 %)
   freeze: { name: 'Kälteschock', short: 'Kälte', key: 'w', cooldown: 60, slow: 0.7, duration: 4 },
   repair: { name: 'Notfall-Reparatur', short: 'Reparatur', key: 'e', cooldown: 120, maxUses: 2, heal: 1 },
 };
@@ -532,12 +532,11 @@ export const LAVA = { dps: 7.5, overheat: 1.5 };
 export const ENEMY_TYPES = {
   grunt: { name: 'Goblin', hp: 40, speed: 1.4, reward: 4, leak: 1, radius: 11, color: '#6fbf4a' },
   runner: { name: 'Flitzer', hp: 25, speed: 2.6, reward: 3, leak: 1, radius: 9, color: '#f2c14e' },
-  // 30.11. (Entscheidung des Menschen): Trolle überall langsamer (0.8 -> 0.75), dafür zäher (450 -> 525); Oger-König
-  // langsamer (0.6 -> 0.5), sonst holt er die langsamen Trolle ein und bricht durch (Vulkan Welle 5/10). Gemessen: einziger
-  // geprüfter Wert, bei dem alle Normal-Wächter halten (0.7 mit 525/550: Stufe 3 zu stark; mit 575/600: einfache
-  // Strategien verlieren vor Welle 15)
-  tank: { name: 'Panzer-Troll', hp: 525, speed: 0.75, reward: 12, leak: 2, radius: 14, color: '#b5523b' },
-  boss: { name: 'Oger-König', hp: 1100, speed: 0.5, reward: 65, leak: 6, radius: 18, color: '#7a2e8e', boss: true },
+  // 30.11. (Entscheidung des Menschen: Trolle und Oger-König nur minimal langsamer): Troll 0.8 -> 0.78, dafür 450 -> 500
+  // Leben (sonst Wächter „Stufe 3 nicht übermächtig“ verletzt); Oger-König 0.6 -> 0.57 (holt die Trolle sonst ein).
+  // Gemessen mit allen Normal-Wächtern: 0.78/480 und 0.75/525 (Oger 0.55) zu leicht beim Aufrüsten, 0.7 hielt mit keinem Leben-Wert.
+  tank: { name: 'Panzer-Troll', hp: 500, speed: 0.78, reward: 12, leak: 2, radius: 14, color: '#b5523b' },
+  boss: { name: 'Oger-König', hp: 1100, speed: 0.57, reward: 65, leak: 6, radius: 18, color: '#7a2e8e', boss: true },
   healer: { name: 'Schamane', hp: 40, speed: 1.1, reward: 9, leak: 1, radius: 11, color: '#3fbf8f', healRadius: 1.5, healPerSec: 0.02, healInterval: 1 },
   shielded: { name: 'Schildträger', hp: 90, speed: 1.0, reward: 12, leak: 2, radius: 13, color: '#6f86a8', armor: 0.5 },
   mage: { name: 'Magier', hp: 55, speed: 1.1, reward: 6, leak: 1, radius: 11, color: '#d9c3a0', wardRadius: 1.5, wardInterval: 5, wardShare: 0.05 },
@@ -888,6 +887,9 @@ export const NIGHTMARE = {
   weakCount: 1.5,
   // Spieltest 28.11. (Welle 15 zu schwer): Elite höchstens mal specialHpCap; Bosse behalten den vollen Faktor
   specialHpCap: 1.2,
+  // Spieltest 30.11. (Entscheidung des Menschen: Trollhorde in Welle 20 kaum schaffbar): Trolle (HEAVY_TYPES) höchstens
+  // mal heavyHpCap aus hpSteps (statt 1.3 ab Welle 12)
+  heavyHpCap: 1.15,
   // Elite im Albtraum (ersetzt ELITE.shield/regen): Heilung immer, auch unter Beschuss (Entscheidung des Menschen 28.11.)
   // Spieltest 28.11. (Welle 15 kaum schaffbar, Eliten zu stark): Schild 0.3 -> 0.18, Heilung 0.025 -> 0.012 (knapp über Normalmodus), eliteBonus 2 -> 1,
   // specialHpCap 1.3 -> 1.2, Leben ab Welle 12 mal 1.3 statt 1.4
@@ -913,6 +915,8 @@ export function nightmareHpFactor(wave, mods = {}, special = false, type = null)
   let f = 1;
   for (const step of mods?.hpSteps || []) if (wave >= step.from) f = step.factor;
   if (special && mods?.specialHpCap) f = Math.min(f, mods.specialHpCap);
+  // heavyHpCap (Spieltest 30.11.: Trollhorde in Welle 20 kaum schaffbar): Stufen-Faktor der HEAVY_TYPES höchstens so hoch
+  if (HEAVY_TYPES.includes(type) && mods?.heavyHpCap) f = Math.min(f, mods.heavyHpCap);
   // normalHp (Spieltest 30.11.): alle Gegner außer Bossen und HEAVY_TYPES zusätzlich mal normalHp
   const normal = type && !isBoss(type) && !HEAVY_TYPES.includes(type) ? mods?.normalHp ?? 1 : 1;
   return f * (mods?.typeHp?.[type] ?? 1) * normal; // Typ-Faktor nach der Elite-Grenze (Elite-Grunzer nicht schwächer als normale)

@@ -272,14 +272,14 @@ export function goldSearch(mapId, dt, mode = 'nightmare') {
   }
   return { strategy: best.strategy, wave: best.run.state.wave, status: best.run.state.status, lost: best.run.lost };
 }
-// Beste Strategie je Karte aus goldSearch (30.11., Albtraum ohne Segen, weakCount 1.5, Trolle 0.75/525, Oger 0.5,
-// Nekromantin in Welle 20 später; Ergebnis dahinter)
+// Beste Strategie je Karte aus goldSearch (30.11., Albtraum ohne Segen, weakCount 1.5, heavyHpCap 1.15, Troll 0.78/500,
+// Oger 0.57, Nekromantin in Welle 20 später; Ergebnis dahinter)
 export const GOLD_STRATEGY = {
-  meadow: { order: 'blitz', base: 20, early: 0 }, // gewonnen ohne Verlust
-  ice: { order: 'blitz', base: 12, early: 0 }, // gewonnen ohne Verlust
+  meadow: { order: 'kanone', base: 7, early: 0 }, // gewonnen ohne Verlust
+  ice: { order: 'blitz', base: 7, early: 0 }, // gewonnen ohne Verlust
   fork: { order: 'std', base: 7, early: 0 }, // gewonnen ohne Verlust
-  twin: { order: 'blitz', base: 20, early: 0 }, // Welle 19 verloren
-  volcano: { order: 'kanone', base: 7, early: 1 }, // gewonnen ohne Verlust
+  twin: { order: 'blitz', base: 20, early: 0 }, // Welle 20 verloren
+  volcano: { order: 'std', base: 7, early: 1 }, // gewonnen ohne Verlust
   graveyard: { order: 'blitz', base: 7, early: 0 }, // gewonnen ohne Verlust
 };
 
