@@ -49,8 +49,8 @@ test('Stil 1 (alle Karten): kein Baum, Fels oder Klippenstück auf einer bebauba
 function checkNothingOnBuildable(id) {
   const s = createGame({ mapId: id });
   const sc = buildPaintedScene(s);
-  // race: Rand voller Deko, Grenze vom Menschen am 30.11. freigegeben
-  assert.ok(sc.trees.length > (id === 'race' ? 5 : 30), `${id}: Rahmenwald vorhanden`);
+  // race: keine Randbäume, Rand wie der Entwurf (Mensch, 30.11.)
+  if (id !== 'race') assert.ok(sc.trees.length > 30, `${id}: Rahmenwald vorhanden`);
   const buildable = buildableOf(s);
   for (const t of [...sc.trees, ...sc.rocks]) {
     const box = toGame(t.box);
@@ -59,7 +59,8 @@ function checkNothingOnBuildable(id) {
     if (inField(fx, fy - 1)) assert.ok(s.obstacles.has(`${Math.floor(fx / TILE)},${Math.floor((fy - 1) / TILE)}`), `${id}: ${t.kind} steht im Feld bei ${fx},${fy}`);
     for (const [c, r] of buildable) assert.ok(depth(box, c, r) <= OVER + 1e-9, `${id}: ${t.kind} ragt ${depth(box, c, r).toFixed(1)} px in ${c},${r}`);
   }
-  assert.ok(sc.cliffs.length >= 1, `${id}: Klippe`);
+  // race: keine Klippe, Rand wie der Entwurf (Mensch, 30.11.)
+  if (id !== 'race') assert.ok(sc.cliffs.length >= 1, `${id}: Klippe`);
   for (const cl of sc.cliffs) for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) assert.equal(depth(toGame(cl.box), c, r), 0, `${id}: Klippe in ${c},${r}`);
   // Hindernisse bekommen genau ihre Figur
   assert.equal(sc.rocks.length + sc.trees.filter((t) => inField(t.x * TILE / PAINTED_STYLE.unit, t.y * TILE / PAINTED_STYLE.unit - 1)).length, s.obstacles.size, id);
@@ -360,7 +361,8 @@ test('C-Abnahme 1: buildPaintedSvg mit ext malt die Seitenzonen weiter (Wald, We
     const added = treesOf(a).filter((t) => !old.has(t)).map((t) => t.split(' ').map(Number));
     const FWU = COLS * PAINTED_STYLE.unit, FHU = ROWS * PAINTED_STYLE.unit;
     for (const [x, y] of added) assert.ok(x <= -MU - 40 || x >= FWU + MU || y >= FHU + MU || y <= -MU - 60, `${id}: Zonenbaum ${x},${y} außerhalb des Canvas`);
-    assert.ok(added.length >= 40, `${id}: dichter Wald in den Zonen (${added.length})`);
+    // race: keine Randbäume, auch nicht in den Zonen (Mensch, 30.11.)
+    if (id !== 'race') assert.ok(added.length >= 40, `${id}: dichter Wald in den Zonen (${added.length})`);
     assert.equal(treesOf(a).length, old.size + added.length, `${id}: Bäume im Canvas bleiben`);
     assert.ok(PAINTED_STYLE.sideZone.step[0] * k * 1.25 <= 60, 'Baumabstand höchstens 60 px');
     // Wege laufen bis über den Bildrand: ein Wegpunkt liegt weiter draußen als die Zone breit ist
