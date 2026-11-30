@@ -10,6 +10,7 @@ Spiel-px (Kachel 40); Prototyp-px × 0,625.
 - Magier-Blase (`ward`): zerfällt in 4 Bögen (je 50°, Lücken 40°) auf dem Blasenradius, fliegen 8 px nach außen, 0,35 s, α → 0.
 - Käferschale (`shell`): die entfernte Platte (rechte, 4 × 3 wie `drawShellPips`) fliegt als 3 Splitter (Dreiecke 3–4 px) nach rechts oben 10 px, 0,35 s; leerer Platz wird 0,6 s als gestrichelter Rahmen gezeigt.
 - Elite-Schild (`ward` der Elite, Bogen aus render-elite.js): Bogen bricht in 2 Stücke (obere/untere Hälfte, Lücke 20°), fliegen 6 px nach außen, 0,35 s.
+- Schildträger-Rüstung (`armor`, Nachtrag 30.11.): beim frischen Bruch nur Ring + Schild-Glyphe (kein Bruchstück). Danach Dauerzeichen, solange die Rüstung gebrochen ist (3 s): derselbe Riss-Schild klein 9 × 10,5, Mitte 9 px über dem Lebensbalken; über einer Falkenauge-Markierung um deren Pfeilhöhe nach oben, bei Brandflämmchen um 9 px nach rechts versetzt; letzte 0,4 s α → 0 (reduced motion: ohne Ausblenden). Verlängern zeigt kein neues Zeichen.
 - Ohne Schutz: kein Zeichen, nur der normale Treffer.
 
 ## Tokens
@@ -29,7 +30,8 @@ Spiel-px (Kachel 40); Prototyp-px × 0,625.
 ~~~js
   shieldBreak: { ring: 14, ringFrom: 0.3, ringTo: 1.25, life: 0.45, ringW: 2, inkW: 3.5, color: '#fff6a8', shards: 6, shardSize: [4, 8], shardFrom: 6, shardTo: 20,
     glyph: [12, 14], glyphLift: 10, glyphLife: 0.6, glyphFade: 0.15, pop: [1.3, 0.12], glyphFill: '#bff6ff',
-    piece: { life: 0.35, ward: 8, elite: 6, shell: 10 }, maxActive: 12 },
+    piece: { life: 0.35, ward: 8, elite: 6, shell: 10 }, maxActive: 12,
+    armorMark: { lift: 9, size: [9, 10.5], fadeOut: 0.4 } }, // Dauerzeichen Rüstung gebrochen (Farben wie Glyphe)
 ~~~
 Schild-Glyphe (Bezugsbox 24 × 28, Mitte (12, 14); auf 12 × 14 skalieren):
 ~~~js

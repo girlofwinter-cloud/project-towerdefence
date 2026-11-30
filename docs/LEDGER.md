@@ -343,3 +343,9 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 - Ergebnis: „Neues Spiel ab Welle“ ohne unbegrenztes Gold setzt das bis dahin eingenommene Gold (waveGold: Startgold, Kopfgeld, Wellenboni); im selben PR #182 für den Albtraum-Spieltest
 - Tests: npm test 966 grün, e2e 160 grün; neuer Test waveGold
 - Offen: Beschworene Gegner und Frühstart-Boni nicht mitgezählt (Wert eher knapp)
+
+## 2026-11-30 · B-258 · Blitzturm Schutzbrecher, Sturmspule stärker, Rüstung brechen
+- Ergebnis: fertig, Branch agent/schutzbrecher, PR folgt (Merge entscheidet der Mensch)
+- Tests: npm test 1000 grün, Balancing 26 grün (ohne Endlos), E2E 160 grün
+- Entscheidungen: Mensch 30.11.: Stufe 3 mehr Schaden (Gewitter 2,5 s, Abfall 0,93, Faktor 2,0, Überladung 0,2 % aktuelle HP; mehr kippt "Stufe 3 nicht übermächtig"), Rüstung brechen 3 s + Riss-Schild, Endlos aus test:balance (test:endless). Geänderte Logik-Tests vom Menschen freigegeben.
+- Review: APPROVE; Tester fand Überladung durch Rüstung halbiert, behoben (eigener Treffer mit ignoreArmor), 10 Randfall-Tests neu. Offen: B-263 (Gewitter und Irrlichter).

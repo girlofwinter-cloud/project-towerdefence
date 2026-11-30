@@ -1190,7 +1190,8 @@ function lightningStrike(state, tower, stats, target) {
     breakProtection(state, e); // B-258 Schutzbrecher: vor dem Schaden
     // B-258 Überladung: nur das Hauptziel, Anteil der aktuellen HP
     const extra = i === 0 ? Math.max(0, e.hp) * overload : 0;
-    damage(state, e, { damage: stats.damage * Math.pow(stats.chainFalloff, i) + extra, breaker: true }, true);
+    damage(state, e, { damage: stats.damage * Math.pow(stats.chainFalloff, i), breaker: true }, true);
+    if (extra > 0 && e.hp > 0) damage(state, e, { damage: extra, breaker: true, ignoreArmor: true }, true); // Überladung ohne Rüstung
     breakArmor(state, e);
   });
   state.effects.push({ kind: 'bolt', points, master: !!masterOf(tower), ttl: stats.boltDuration, max: stats.boltDuration });
@@ -1358,7 +1359,6 @@ function pushBreakFx(state, enemy, types, opts) {
     const drop = new Set(all.slice(0, all.length - SB.maxActive));
     state.effects = state.effects.filter((f) => !drop.has(f));
   }
-  return types.length;
 }
 
 // B-258 Rüstung brechen: nach dem Blitztreffer (der Treffer selbst zählt noch mit Rüstung) verlieren Schildträger

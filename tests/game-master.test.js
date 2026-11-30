@@ -826,3 +826,138 @@ describe('B-258 Blitz: Schutzbrecher', () => {
     assert.deepEqual([w.x, w.y], [mage.x, mage.y]);
   });
 });
+
+// B-258 Randfälle (Tester)
+describe('B-258 Schutzbrecher: Randfälle', () => {
+  const M = TOWER_TYPES.lightning.master;
+  const LT = TOWER_TYPES.lightning;
+  const breaks = (s) => s.effects.filter((f) => f.kind === 'shieldBreak');
+  function chainShot(s, tower) { tower.cooldown = 0; tower.stormAt = 1e9; update(s, 0.001); }
+  function placeAt(s, e, distTiles) {
+    e.dist = distTiles * TILE; Object.assign(e, pointAt(enemyPath(s, e), e.dist)); e.speed = 0;
+    return e;
+  }
+
+  test('Gegner stirbt durch den Blitz: keine Rüstungs-Markierung, kein armor-Zeichen, Gold einmal', () => {
+    const { s, tower } = lineSetup('lightning', 1);
+    const sh = put(s, 'shielded', 4.5);
+    sh.hp = 1;
+    const gold = s.gold;
+    chainShot(s, tower);
+    assert.ok(!s.enemies.includes(sh), 'tot und entfernt');
+    assert.equal(sh.armorBrokenUntil, undefined);
+    assert.equal(breaks(s).filter((f) => f.type === 'armor').length, 0);
+    assert.equal(s.gold, gold + sh.reward);
+  });
+
+  test('Elite-Schildträger (Schild + Rüstung): Schild weg, Treffer mit Rüstung, danach Rüstung gebrochen', () => {
+    const { s, tower } = lineSetup('lightning', 1);
+    const e = placeAt(s, spawnEnemy(s, 'shielded', 10, null, 'shield'), 4.5);
+    assert.ok(e.ward > 0 && e.armor > 0);
+    const hp = e.hp;
+    const dmg = towerStats(tower, s.modifiers).damage;
+    chainShot(s, tower);
+    assert.equal(e.ward, 0);
+    assert.equal(e.eliteShieldBroken, true);
+    assert.ok(Math.abs(hp - e.hp - dmg * (1 - e.armor)) < 1e-6, 'Schaden voll durch (kein Schild-Abzug), mit Rüstung');
+    assert.ok(e.armorBrokenUntil > s.time);
+    assert.deepEqual(breaks(s).map((f) => f.type).sort(), ['armor', 'elite']);
+    assert.equal(s.effects.filter((f) => f.kind === 'eliteBreak').length, 1);
+  });
+
+  test('Elite-Schild nachgefüllt (Magier): zweiter Blitz bricht als ward, kein zweites eliteBreak', () => {
+    const { s, tower } = lineSetup('lightning', 1);
+    const e = placeAt(s, spawnEnemy(s, 'tank', 10, null, 'shield'), 4.5);
+    chainShot(s, tower);
+    e.ward = 30;
+    chainShot(s, tower);
+    assert.equal(e.ward, 0);
+    assert.equal(s.effects.filter((f) => f.kind === 'eliteBreak').length, 1);
+    assert.deepEqual(breaks(s).map((f) => f.type), ['elite', 'ward']);
+  });
+
+  test('Käfer mit Magier-Schild: beides bricht in einem Treffer, Schaden geht ganz durch', () => {
+    const { s, tower } = lineSetup('lightning', 1);
+    const b = put(s, 'beetle', 4.5);
+    const shell = b.shell;
+    b.ward = 1e4;
+    chainShot(s, tower);
+    assert.equal(b.ward, 0);
+    assert.equal(b.shell, shell - 1);
+    assert.ok(Math.abs(b.maxHp - b.hp - towerStats(tower, s.modifiers).damage) < 1e-6);
+    assert.deepEqual(breaks(s).map((f) => f.type).sort(), ['shell', 'ward']);
+  });
+
+  test('Gewitter trifft Flieger-Elite mit Schild: Schild bricht, Schaden geht durch', () => {
+    const { s, tower } = lineSetup('lightning', MAX_LEVEL);
+    const bat = placeAt(s, spawnEnemy(s, 'bat', 10, null, 'shield'), 4.5);
+    bat.hp = bat.maxHp = 1e6;
+    assert.ok(bat.ward > 0, 'Elite-Fledermaus hat Schild');
+    bat.ward = 1e5;
+    tower.cooldown = 1e9;
+    tower.stormAt = s.time;
+    update(s, 0.001);
+    assert.ok(s.effects.some((f) => f.kind === 'storm'));
+    assert.equal(bat.ward, 0);
+    assert.ok(Math.abs(bat.maxHp - bat.hp - towerStats(tower, s.modifiers).damage * M.stormDamage) < 1e-6);
+  });
+
+  test('Gewitter bricht keinen Schutz beim Irrlicht (weicht Flächenschaden aus)', () => {
+    const dodgerType = 'wisp';
+    assert.ok(ENEMY_TYPES.wisp.dodgeBelow > 0);
+    const { s, tower } = lineSetup('lightning', MAX_LEVEL);
+    const w = put(s, dodgerType, 4.5);
+    w.ward = 50;
+    tower.cooldown = 1e9;
+    tower.stormAt = s.time;
+    update(s, 0.001);
+    assert.ok(s.effects.some((f) => f.kind === 'storm'), 'Gewitter schlug ein');
+    assert.equal(w.ward, 50);
+    assert.equal(w.hp, w.maxHp);
+  });
+
+  test('Überladung: Hauptziel mit Schild/Schale bekommt Überladung, ohne NaN bei hp 0', () => {
+    const { s, tower } = lineSetup('lightning', MAX_LEVEL);
+    const b = put(s, 'beetle', 4.5);
+    b.ward = 1e4;
+    chainShot(s, tower);
+    const base = towerStats(tower, s.modifiers).damage;
+    const lost = b.maxHp - b.hp;
+    assert.ok(Math.abs(lost - base - 1e6 * M.overload) < 1e-6, `verloren ${lost}`);
+    assert.ok(Number.isFinite(b.hp));
+  });
+
+  test('Überladung auf Schildträger: zusätzlich overload der aktuellen HP (nicht durch Rüstung halbiert)', () => {
+    const { s, tower } = lineSetup('lightning', MAX_LEVEL);
+    const sh = put(s, 'shielded', 4.5);
+    chainShot(s, tower);
+    const base = towerStats(tower, s.modifiers).damage;
+    const lost = sh.maxHp - sh.hp;
+    // Spezifikation: Hauptziel verliert zusätzlich overload seiner aktuellen HP
+    const expected = base * (1 - sh.armor) + 1e6 * M.overload;
+    assert.ok(Math.abs(lost - expected) < 1e-6, `verloren ${lost}, erwartet ${expected}`);
+  });
+
+  test('Albtraum/Bonus towerDamage multipliziert den Stufe-3-Faktor levelDamage', () => {
+    const t = { type: 'lightning', level: MAX_LEVEL };
+    const st = towerStats(t, { towerDamage: { lightning: 1.2 } });
+    assert.ok(Math.abs(st.damage - LT.damage * M.levelDamage * 1.2) < 1e-9);
+    assert.equal(st.chainFalloff, M.chainFalloff);
+    const st2 = towerStats({ type: 'lightning', level: 2 }, { towerDamage: { lightning: 1.2 } });
+    assert.equal(st2.chainFalloff, LT.chainFalloff, 'Stufe 2 mit Grundabfall');
+  });
+
+  test('Rüstungsbruch unabhängig vom Zeitschritt (Tempo x3): endet nach armorBreak s', () => {
+    for (const dt of [0.001, 0.05, 0.15]) {
+      const { s, tower } = lineSetup('lightning', 1);
+      const sh = put(s, 'shielded', 4.5);
+      chainShot(s, tower);
+      tower.cooldown = 1e9;
+      const until = sh.armorBrokenUntil;
+      assert.ok(Math.abs(until - s.time - LT.special.armorBreak) < 1e-9);
+      while (s.time + dt < until) { update(s, dt); assert.ok(sh.armorBrokenUntil > s.time, `dt ${dt}: noch gebrochen`); }
+      update(s, dt); update(s, dt);
+      assert.ok(!(sh.armorBrokenUntil > s.time), `dt ${dt}`);
+    }
+  });
+});

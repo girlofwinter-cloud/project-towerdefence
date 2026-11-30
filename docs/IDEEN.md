@@ -673,3 +673,8 @@ Freigegeben am 28.11.2026: als B-249 bis B-252 in `docs/BACKLOG.md` (umnummerier
 - Aufwand: S
 - Idee: (1) Speicherstand-Prüfung: Summe der Bonus-Stapel höchstens floor(Welle / 5) (src/endless-save.js, manipulierte Stände). (2) Zinsen nur einmal anzeigen (Münz-Effekt am Weg oder Meldung, nicht beides; src/game.js / src/main.js). (3) Bonus-Karte als Bauteil ins Design-System. (4) Lauf ab Welle 25 mit „neuer Lauf“ verworfen: Karte zeigt Abzeichen zusammen mit „Noch nicht gespielt“ (Rekord erst am Laufende).
 - Akzeptanzkriterien: je Punkt ein Unit-Test bzw. Bauteil-Eintrag.
+
+### B-263: Gewitter: Irrlichter nicht als Einschlagziel zählen
+- Status: vorschlag
+- Aufwand: S
+- Idee: Aus dem Test von B-258: `stormCenter` zählt Irrlichter mit (mit Schild sogar mit protectWeight), `stormStep` filtert sie aber heraus (sie weichen Flächenschaden aus). Steht ein Irrlicht allein, ist der Einschlag verschenkt. Irrlichter in der Zielwahl auslassen.
