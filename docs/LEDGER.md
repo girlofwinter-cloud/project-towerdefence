@@ -426,3 +426,9 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 - Tokens endless-* (9) in docs/design/system und Claude Design; Bauvorlage Start-EndlosHintergrund.md.
 - developer: #start-screen::after nur CSS, e2e-Test; Orchestrator: Meilenstein 25 aus der Tastenzeile gerückt (54vw).
 - Tests: unit 936, e2e 161 grün.
+
+## 2026-11-30 · B-265 Endlos-Weg über Hügelketten (Block: designer, developer)
+- Mensch: Kritik an B-264 („Straße geht nicht ins Unendliche“); designer: Richtung A in 2 Fassungen, Mensch wählt A.
+- Tokens endless-hill-haze, endless-path-far (Repo + Claude Design); Bauvorlage-Abschnitt „Fassung A“.
+- developer: ein SVG-Streifen mit 4 Ketten und clipPaths; unter 1920 px nahes Wegstück nach rechts (Tastenzeile frei).
+- Tests: unit und e2e grün; e2e-Ebenenzahl 14 → 9 (Optik absichtlich geändert).

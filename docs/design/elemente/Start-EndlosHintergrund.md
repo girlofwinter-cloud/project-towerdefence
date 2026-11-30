@@ -1,6 +1,28 @@
 # Start-EndlosHintergrund (B-264): eigener Hintergrund der Kartenauswahl im Modus Endlos (Abenddämmerung zum Horizont)
 Fläche: https://claude.ai/artifact/KdsE2eFUsZ6ypxBohGYa2m#artboard-Main (Variante V1, vom Menschen gewählt 30.11.). Backlog: B-264. Stand: main@5ecdcb7.
 
+## Fassung A: Weg über Hügelketten (B-265, ersetzt Hügel, Weg, Steine, Fahne, Sonne von unten)
+Fläche: https://claude.ai/artifact/KdsE2eFUsZ6ypxBohGYa2m#artboard-Weg-A (vom Menschen gewählt 30.11.). Kritik am ersten Stand: Weg endete auf dem Hügel, ging nicht ins Unendliche.
+- Ein SVG-Streifen, viewBox `0 0 1920 380`, unverzerrt (`preserveAspectRatio='xMidYMax meet'` bzw. Hintergrundgröße `100% auto`), unten bündig. Darin liegen Sonne, alle Hügelketten, Wegstücke, Steine und Fahne, damit sie beim Skalieren am Weg bleiben. Bäume bleiben eigene Ebenen wie unten.
+- Koordinaten unten sind in der 1920 × 1080-Fläche; im Streifen y − 700, Flächen mit `V390 H-10 Z` schließen.
+- Reihenfolge (hinten → vorn): Sonne, dann je Kette: Fläche, Wegstück (per `clipPath` auf die eigene Kette beschnitten), Kuppenlinie der Kette nochmals in `ink` darüber. Die nächstnähere Kette verdeckt so den Fuß jedes Wegstücks: der Weg verschwindet hinter jeder Kuppe und taucht schmaler wieder auf.
+- Sonne: wie unten (Hof, Scheibe, 2 Streifen), 240er-Kasten oben links bei (1540, 712).
+1. Kette 1 `endless-hill-haze` (#e49a80), Umriss `ink` 2: `M-10 856 Q260 826 560 850 Q980 876 1360 848 Q1560 834 1660 854 Q1800 866 1930 846`
+   Weg `endless-path-far` (#f3d6a0), Umriss 1,5: `M1530 880 C1570 870 1618 860 1650 846 L1668 846 C1640 862 1594 874 1556 884 Z`
+   Glanz: Ellipse (1660, 853) rx 44 ry 6, `cream`, Deckkraft 0,85.
+2. Kette 2 `endless-hill-far` (#c9707a), Umriss 2,5: `M-10 890 Q320 852 700 880 Q1100 906 1500 874 Q1720 858 1930 882`
+   Weg `path-mid` (#e8c185), Umriss 2: `M1350 928 C1392 906 1442 888 1490 866 L1516 864 C1480 886 1432 910 1404 930 Z`; Mittelstreifen `cream` 1,6, Strich 5 5.
+3. Kette 3 `endless-hill-mid` (#8a4f6e), Umriss 3: `M-10 942 Q360 902 760 932 Q1040 952 1300 918 Q1560 886 1930 926`
+   Weg `path-earth` (#d5a566), Umriss 3: `M1060 978 C1120 956 1196 932 1262 906 L1324 902 C1270 932 1204 960 1162 982 Z`; Mittelstreifen `path-mid` 3,5, Strich 10 8.
+4. Kette 4 `endless-hill-near` (#4e3656), Umriss 4: `M-10 1002 Q260 972 560 990 Q820 1004 1060 970 Q1240 946 1500 962 Q1720 976 1930 960`
+   Weg `path-earth`, Umriss 4: `M1230 1090 C1190 1040 1100 1000 1040 952 L1180 942 C1260 990 1480 1030 1660 1090 Z`; Mittelstreifen `M1445 1090 C1350 1040 1190 992 1110 948`, `path-mid` 7, Strich 26 18.
+- Lagen (Fläche, oben links, B × H): Stein 25 (1420, 915) 64 × 100; Stein 50 (1262, 895) 35 × 55; Stein 75 (1470, 862) 22 × 34; Fahne (1196, 885) 30 × 40 (steht an Kuppe 3, Weg läuft weiter: kein „Ende“). Formen von Stein/Fahne wie unten.
+- Bäume wie bisher (170 × 230, links/rechts −40 px, bottom 90 px).
+- Fußzeile: unter `.start-hint`/`.start-keys` darf nur `endless-hill-near` liegen (Tastenzeile endet bei jeder Breite um x 1055). Unter 1920 px Breite (`max-width: 1919.98px`, gilt auch am Handy) das nahe Wegstück (Kette 4) per Media Query nach rechts verschieben, sodass es hinter/neben den runden Knöpfen unten rechts ausläuft (Kette-4-Wegstück +400 nach rechts, Stein 25 +50; Streifen als Variable `--endless-strip`, die Media Query tauscht nur die Variable).
+- Handy quer: derselbe Streifen unverzerrt, Höhe `calc(100vw * 380 / 1920)` (ca. 167 px bei 844); Abweichung von der früheren 120-px-Regel ist gewollt.
+- Abnahme zusätzlich: Weg in 4 Stücken sichtbar, jedes schmaler als das davor; Fahne nicht am Wegende; unter der Fußzeile bei 1280, 1366, 1920 kein heller Weg; Handy-Hügel unverzerrt.
+- Die Abschnitte unten beschreiben den ersten Stand (B-264); wo sie widersprechen, gilt dieser Abschnitt.
+
 ## Maße
 - Ebene `#start-screen::after`, gebaut wie das Albtraum-`::before` (style.css ab Zeile 476): `content:''; position:fixed; inset:0; z-index:-1; opacity:0; transition:opacity .45s; pointer-events:none`; sichtbar mit `#start-screen.endless::after { opacity:1 }`.
 - CSS-Hintergrundebenen, oben zuerst:

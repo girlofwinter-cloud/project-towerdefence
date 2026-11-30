@@ -2,7 +2,7 @@
 
 Erzeugt aus `tokens.json` mit `node scripts/design-tokens.mjs`. Nicht von Hand ändern.
 
-## Farben (414)
+## Farben (416)
 
 | Token | Wert | Verwendung |
 |---|---|---|
@@ -281,9 +281,11 @@ Erzeugt aus `tokens.json` mit `node scripts/design-tokens.mjs`. Nicht von Hand �
 | `endless-sky-b` | `#7e4486` | Himmel 34 % (Endlos-Hintergrund Kartenauswahl (Abenddämmerung, V1)). |
 | `endless-sky-c` | `#d9707e` | Himmel 62 % (Endlos-Hintergrund Kartenauswahl (Abenddämmerung, V1)). |
 | `endless-sky-d` | `#f6a65e` | Himmel 82 %, Lichtkante an Baumkronen (Endlos-Hintergrund Kartenauswahl (Abenddämmerung, V1)). |
+| `endless-hill-haze` | `#e49a80` | Hinterste Hügelkette im Dunst (Endlos-Hintergrund Kartenauswahl, Weg über Hügelketten (Fassung A)). |
 | `endless-hill-far` | `#c9707a` | Hügel fern (Endlos-Hintergrund Kartenauswahl (Abenddämmerung, V1)). |
 | `endless-hill-mid` | `#8a4f6e` | Hügel mitte (Endlos-Hintergrund Kartenauswahl (Abenddämmerung, V1)). |
 | `endless-hill-near` | `#4e3656` | Hügel nah, Grund der Fußzeile (muted 7:1) (Endlos-Hintergrund Kartenauswahl (Abenddämmerung, V1)). |
+| `endless-path-far` | `#f3d6a0` | Fernstes Wegstück an der Horizontkuppe (Endlos-Hintergrund Kartenauswahl, Weg über Hügelketten (Fassung A)). |
 | `endless-leaf-a` | `#7a6a3a` | Baumkrone groß (Endlos-Hintergrund Kartenauswahl (Abenddämmerung, V1)). |
 | `endless-leaf-b` | `#4e4a2c` | Busch (Endlos-Hintergrund Kartenauswahl (Abenddämmerung, V1)). |
 | `flag-red-dark` | `#8f2e20` | Fahne Schatten (Albtraum-Design Runde 2, B-190–B-193). |
