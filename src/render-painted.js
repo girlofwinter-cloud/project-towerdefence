@@ -65,8 +65,7 @@ const FLAG = { w: 110, h: 120, top: 0, left: 0, right: 94, base: 117, parts: [[1
 // Klippen-Plateaus (Z.54–58 oben, Z.60–64 Mitte unten): Umriss im Entwurf, ohne Verschiebung; Farben: Plateau, Wand (p-cliff), Rillen
 const CLIFF_TOP = { box: [395, -20, 730, 108], svg: (c) => `<path d="M395 -20 H730 V52 Q700 70 640 62 Q560 74 500 60 Q430 70 395 52 Z" fill="${c.cliff[0]}" stroke="${OL}" stroke-width="4" stroke-linejoin="round"/><path d="M395 52 Q430 70 500 60 Q560 74 640 62 Q700 70 730 52 V92 Q690 108 640 98 Q560 110 500 98 Q430 108 395 92 Z" fill="url(#p-cliff)" stroke="${OL}" stroke-width="4" stroke-linejoin="round"/><path d="M430 66 V92 M480 64 V98 M560 70 V104 M620 66 V96 M690 62 V94" stroke="${c.cliff[4]}" stroke-width="3" stroke-linecap="round" opacity=".7"/>` };
 const CLIFF_LOW = { box: [568, 610, 770, 730], svg: (c) => `<path d="M575 628 Q640 610 740 622 Q770 640 760 668 Q720 692 650 688 Q590 692 568 664 Z" fill="${c.cliff[1]}" stroke="${OL}" stroke-width="4" stroke-linejoin="round"/><path d="M568 664 Q590 692 650 688 Q720 692 760 668 V706 Q720 730 650 724 Q590 730 568 700 Z" fill="url(#p-cliff)" stroke="${OL}" stroke-width="4" stroke-linejoin="round"/><path d="M600 692 V716 M650 690 V722 M705 688 V716" stroke="${c.cliff[4]}" stroke-width="3" stroke-linecap="round" opacity=".7"/>` };
-const WOB = 8;
-const RING_INSET = 30; // Maske der Rand-Vignette: Feld-Schwarz reicht so weit (Entwurfs-px) in den Rand, Weichzeichnung ~3 sigma // Versatz durch den Wackel-Filter höchstens (scale 14 / 2 + Rand)
+const WOB = 8; // Versatz durch den Wackel-Filter höchstens (scale 14 / 2 + Rand)
 
 // Deterministischer Zufall je Karte (wie geo() im Entwurf, Z.219f)
 function rng(mapId) {
@@ -475,7 +474,7 @@ const DOTS = {
     + `<circle cx="${f(x + 8)}" cy="${f(y + 4)}" r="1.6" fill="${a}" opacity=".8"/><circle cx="${f(x - 7)}" cy="${f(y + 5)}" r="2.2" fill="${c}"/></g>`,
 };
 
-// Filter und Verläufe (Z.33–48, nur was der Hintergrund braucht); Vignette im Feld höchstens fieldVignette.
+// Filter und Verläufe (Z.33–48, nur was der Hintergrund braucht); keine Vignette (Regel: kein dunkler Rand).
 // c.sunAlpha: Deckkraft des Lichts innen/Mitte (B-246 Nachtfriedhof: schwaches Mondlicht), sonst .55/.12
 // box: gemalte Fläche (Canvas plus Seitenzonen) in Entwurfs-px. Verläufe liegen im Nutzerraum auf dem Canvas-Rechteck
 // (wie objectBoundingBox des Canvas), damit Seitenzonen sie nahtlos fortsetzen, ohne das Bild im Canvas zu ändern.
@@ -489,11 +488,6 @@ function defs(c, box, extra = '') {
     + '<filter id="p-grain"><feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="2" seed="2"/><feColorMatrix values="0 0 0 0 0.2  0 0 0 0 0.12  0 0 0 0 0.05  0 0 0 0.6 -0.2"/></filter>'
     + `<linearGradient id="p-gr" ${ON_CANVAS} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c.ground[0]}"/><stop offset=".55" stop-color="${c.ground[1]}"/><stop offset="1" stop-color="${c.ground[2]}"/></linearGradient>`
     + `<radialGradient id="p-sun" ${ON_CANVAS} cx="0.1" cy="0.05" r="0.85"><stop offset="0" stop-color="${c.sun[0]}" stop-opacity="${c.sunAlpha?.[0] ?? '.55'}"/><stop offset=".5" stop-color="${c.sun[1]}" stop-opacity="${c.sunAlpha?.[1] ?? '.12'}"/><stop offset="1" stop-color="${c.sun[1]}" stop-opacity="0"/></radialGradient>`
-    + `<radialGradient id="p-vig" ${ON_CANVAS} cx="0.5" cy="0.5" r="0.75"><stop offset=".55" stop-color="${c.vignette}" stop-opacity="0"/><stop offset="1" stop-color="${c.vignette}" stop-opacity="${P.frameVignette}"/></radialGradient>`
-    + `<radialGradient id="p-vig-field" ${ON_CANVAS} cx="0.5" cy="0.5" r="0.72"><stop offset=".5" stop-color="${c.vignette}" stop-opacity="0"/><stop offset="1" stop-color="${c.vignette}" stop-opacity="${P.fieldVignette}"/></radialGradient>`
-    // Maske der Rand-Vignette: weiß im Rand, schwarz im Feld, weich über die Feldkante (kein sichtbarer Kasten)
-    + `<filter id="p-soft" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="10"/></filter>`
-    + `<mask id="p-ring" maskUnits="userSpaceOnUse" x="${f(box.x)}" y="${f(box.y)}" width="${f(box.w)}" height="${f(box.h)}"><rect x="${f(box.x)}" y="${f(box.y)}" width="${f(box.w)}" height="${f(box.h)}" fill="#fff"/><rect x="${-RING_INSET}" y="${-RING_INSET}" width="${FW + 2 * RING_INSET}" height="${FH + 2 * RING_INSET}" fill="#000" filter="url(#p-soft)"/></mask>`
     + `<linearGradient id="p-wat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c.water?.[0] ?? '#6fcbe0'}"/><stop offset="1" stop-color="${c.water?.[1] ?? '#2e86a8'}"/></linearGradient>`
     + `<linearGradient id="p-cliff" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${c.cliff[2]}"/><stop offset="1" stop-color="${c.cliff[3]}"/></linearGradient>`
     + `<linearGradient id="p-stone" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${c.stone[0]}"/><stop offset=".6" stop-color="${c.stone[1]}"/><stop offset="1" stop-color="${c.stone[2]}"/></linearGradient>`
@@ -602,13 +596,9 @@ export function buildPaintedSvg(state, opts = {}) {
   }
   // Blumen-Tupfen (Z.232): vier Punkte je Tupfen
   for (const fl of sc.flowers) out.push(DOTS[fl.kind || 'flower'](fl));
-  // Licht und Vignette (Z.96–98): starke Vignette nur im Rand (Feld ausgespart), im Feld höchstens fieldVignette
+  // Licht (Z.96–98); keine Vignette auf keiner Karte (Regel: kein dunkler Rand)
   if (nm?.svgOver) out.push(nm.svgOver(sc, c));
   out.push(`<rect ${all} fill="url(#p-sun)"/>`);
-  if (!nm && !c.noVignette) { // B-194: im Albtraum keine Vignette (Licht p-sun und Korn bleiben); B-246: Nachtfriedhof ohne
-    out.push(`<rect id="vignette-field" ${all} fill="url(#p-vig-field)"/>`); // über den ganzen Canvas: keine Kante an der Feldgrenze
-    out.push(`<rect id="vignette-frame" ${all} fill="url(#p-vig)" mask="url(#p-ring)"/>`);
-  }
   out.push(`<rect ${all} filter="url(#p-grain)" opacity="${c.grainOpacity}"/>`);
   // Feste Deko der Karte in der Figuren-Ebene (z. B. Lichtung am Eis-See), unter den Randbäumen
   out.push((nm ? nm.svgDeco : nightmareOf(sc.mapId).daySvgDeco)?.(sc, c, MAP_SHAPES) || '');
