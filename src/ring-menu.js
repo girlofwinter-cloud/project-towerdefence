@@ -79,12 +79,15 @@ export function pickTower(towers, x, y, canBuildAt = () => false) {
 }
 
 // Knöpfe des Bau-Rings: Reihenfolge und Winkel wie Tasten 1–5; poor = zu teuer (bleibt klickbar, aria-disabled).
-export function buildRingView(gold) {
+// boon: Albtraum-Segen der Karte (NIGHTMARE_BOONS) oder null; boost = Schild „+50 %“ am gestärkten Turm, sonst null.
+export function buildRingView(gold, boon = null) {
   return Object.entries(TOWER_TYPES).map(([type, def], i) => {
     const poor = !(gold >= def.cost);
+    const f = boon?.towerDamage?.[type] ?? 1;
+    const boost = f > 1 ? `+${Math.round((f - 1) * 100)} %` : null;
     return {
-      type, cost: def.cost, poor, angle: RING_MENU.buildAngles[i],
-      label: `${def.name} bauen, ${def.cost} Gold${poor ? ', zu wenig Gold' : ''} (${def.key})`,
+      type, cost: def.cost, poor, angle: RING_MENU.buildAngles[i], boost,
+      label: `${def.name} bauen, ${def.cost} Gold${poor ? ', zu wenig Gold' : ''}${boost ? `, Albtraum-Segen ${boost} Schaden` : ''} (${def.key})`,
     };
   });
 }

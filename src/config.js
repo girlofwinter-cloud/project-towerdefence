@@ -895,20 +895,20 @@ export const NIGHTMARE = {
 // towerDamage: Schaden je Turmtyp mal Faktor; slowStrength: Verlangsamung mal Faktor; enemySpeed: Tempo aller Gegner mal Faktor;
 // heavyDamage: Schaden gegen schwere Gegner (Bosse und HEAVY_TYPES) mal Faktor (nicht Lava); heavySpeed: ihr Tempo mal Faktor.
 // Messung 30.11.: ohne Fähigkeiten brechen fast nur Panzer-Trolle durch, deshalb zählen sie mit.
-// name/text: Anzeige für den Spieler. Werte gemessen mit tests/balance/albtraum.test.js (Gold-Maßstab).
+// name/text: Anzeige für den Spieler; short: Kurztext für den Fakten-Chip im Kartenbuch. Werte gemessen mit tests/balance/albtraum.test.js (Gold-Maßstab).
 export const HEAVY_TYPES = ['tank'];
 export const NIGHTMARE_BOONS = {
-  meadow: { name: 'Rückenwind', text: 'Pfeiltürme +50 % Schaden. Trolle und Bosse nehmen 25 % mehr Schaden und sind 15 % langsamer.',
+  meadow: { name: 'Rückenwind', short: 'Pfeil +50 %', text: 'Pfeiltürme +50 % Schaden. Trolle und Bosse nehmen 25 % mehr Schaden und sind 15 % langsamer.',
     towerDamage: { arrow: 1.5 }, heavyDamage: 1.25, heavySpeed: 0.85 },
-  ice: { name: 'Ewiger Frost', text: 'Frosttürme +50 % Schaden und frieren stärker. Trolle und Bosse nehmen 50 % mehr Schaden und sind 15 % langsamer.',
+  ice: { name: 'Ewiger Frost', short: 'Frost +50 %', text: 'Frosttürme +50 % Schaden und frieren stärker. Trolle und Bosse nehmen 50 % mehr Schaden und sind 15 % langsamer.',
     towerDamage: { frost: 1.5 }, slowStrength: 1.25, heavyDamage: 1.5, heavySpeed: 0.85 },
-  fork: { name: 'Gewitter', text: 'Blitztürme +50 % Schaden. Trolle und Bosse nehmen 25 % mehr Schaden.',
+  fork: { name: 'Gewitter', short: 'Blitz +50 %', text: 'Blitztürme +50 % Schaden. Trolle und Bosse nehmen 25 % mehr Schaden.',
     towerDamage: { lightning: 1.5 }, heavyDamage: 1.25 },
-  twin: { name: 'Weitsicht', text: 'Scharfschützen +50 % Schaden. Trolle und Bosse nehmen 25 % mehr Schaden und sind 15 % langsamer.',
+  twin: { name: 'Weitsicht', short: 'Scharfschütze +50 %', text: 'Scharfschützen +50 % Schaden. Trolle und Bosse nehmen 25 % mehr Schaden und sind 15 % langsamer.',
     towerDamage: { sniper: 1.5 }, heavyDamage: 1.25, heavySpeed: 0.85 },
-  volcano: { name: 'Glutkanonen', text: 'Kanonen +50 % Schaden. Trolle und Bosse nehmen 50 % mehr Schaden und sind 15 % langsamer.',
+  volcano: { name: 'Glutkanonen', short: 'Kanone +50 %', text: 'Kanonen +50 % Schaden. Trolle und Bosse nehmen 50 % mehr Schaden und sind 15 % langsamer.',
     towerDamage: { cannon: 1.5 }, heavyDamage: 1.5, heavySpeed: 0.85 },
-  graveyard: { name: 'Silberpfeile', text: 'Pfeiltürme +50 % Schaden. Trolle und Bosse nehmen 25 % mehr Schaden und sind 15 % langsamer.',
+  graveyard: { name: 'Silberpfeile', short: 'Pfeil +50 %', text: 'Pfeiltürme +50 % Schaden. Trolle und Bosse nehmen 25 % mehr Schaden und sind 15 % langsamer.',
     towerDamage: { arrow: 1.5 }, heavyDamage: 1.25, heavySpeed: 0.85 },
 };
 

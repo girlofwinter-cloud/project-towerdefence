@@ -724,15 +724,23 @@ test('B-193 Boss-Leiste: Prozentzahl gerundet 0–100, Krone nur beim Oger-Köni
   assert.equal(pct.textContent, '62%');
 });
 
-// Albtraum-Segen (30.11.): im Albtraum-Kartenbuch steht der Segen statt der Kartenbeschreibung, Fakten bleiben
+// Albtraum-Segen (30.11.): im Albtraum-Kartenbuch steht der Segen statt der Kartenbeschreibung
 test('bookInfo: Albtraum zeigt den Segen der Karte, Normal und Endlos die Beschreibung', async () => {
   const { bookInfo } = await import('../src/screens.js');
   const { NIGHTMARE_BOONS, MAPS } = await import('../src/config.js');
   for (const id of Object.keys(MAPS)) {
     const nm = bookInfo(id, 'nightmare');
     assert.ok(nm.desc.includes(NIGHTMARE_BOONS[id].name) && nm.desc.includes(NIGHTMARE_BOONS[id].text), id);
-    assert.deepEqual(nm.facts, bookInfo(id, 'normal').facts, id);
     assert.ok(!bookInfo(id, 'normal').desc.includes('Segen'), id);
     assert.equal(bookInfo(id, 'endless').desc, bookInfo(id, 'normal').desc, id);
+  }
+});
+
+test('bookInfo: Albtraum-Fakten = Segen-Chip und erster Kartenfakt', async () => {
+  const { bookInfo, MAP_INFO } = await import('../src/screens.js');
+  const { NIGHTMARE_BOONS, MAPS } = await import('../src/config.js');
+  for (const id of Object.keys(MAPS)) {
+    assert.deepEqual(bookInfo(id, 'nightmare').facts, [`Segen: ${NIGHTMARE_BOONS[id].short}`, MAP_INFO[id].facts[0]], id);
+    assert.deepEqual(bookInfo(id, 'normal').facts, MAP_INFO[id].facts, id);
   }
 });

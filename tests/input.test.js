@@ -340,3 +340,15 @@ test('B-236 Bonus-Wahl: Ziffer mit Angebot wählt, andere Tasten wirken nicht hi
   // ohne Angebot nichts abfangen
   assert.equal(bonusKeyStep(null, '1'), null);
 });
+
+// Albtraum-Segen: Schild „+50 %“ am gestärkten Turm des Bau-Rings, auch im Vorlesetext; ohne Segen kein Schild
+test('buildRingView: Albtraum-Segen markiert den gestärkten Turm', async () => {
+  const { NIGHTMARE_BOONS } = await import('../src/config.js');
+  assert.ok(buildRingView(1e9).every((b) => b.boost === null));
+  const v = buildRingView(1e9, NIGHTMARE_BOONS.ice);
+  for (const b of v) {
+    const boosted = b.type === 'frost';
+    assert.equal(b.boost, boosted ? '+50 %' : null, b.type);
+    assert.equal(/Albtraum-Segen \+50 % Schaden/.test(b.label), boosted, b.type);
+  }
+});

@@ -82,3 +82,16 @@ test('heavyDamage: Trolle nehmen mal Faktor Schaden, Goblins nicht', () => {
   assert.ok(Math.abs(arrowHitOn('grunt', 1.5) - arrowHitOn('grunt')) < 1e-9);
   assert.ok(ENEMY_TYPES.tank);
 });
+
+test('boonView: Startmeldung und Tooltip nur im Albtraum mit Segen', async () => {
+  const { boonView } = await import('../src/hud.js');
+  const b = NIGHTMARE_BOONS.volcano;
+  const v = boonView('nightmare', b);
+  assert.equal(v.hidden, false);
+  assert.ok(v.message.includes(b.name) && v.message.includes(b.text));
+  assert.ok(v.title.includes(b.name));
+  assert.equal(v.short, `Segen „${b.name}“: ${b.short}`);
+  assert.equal(boonView('normal', b).hidden, true);
+  assert.equal(boonView('endless', b).hidden, true);
+  assert.equal(boonView('nightmare', null).hidden, true);
+});

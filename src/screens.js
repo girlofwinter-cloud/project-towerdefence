@@ -397,11 +397,13 @@ export function tabHtml(card, view, progress) {
     + `<span class="tab-text"><span class="tab-name">${t.name}</span><span class="tab-sub">${t.sub}</span></span>`
     + `<span class="tab-rating">${t.locked ? '' : ratingHtml(card, view, progress, 19)}</span></button>`;
 }
-// Beschreibung und Fakten im Kartenbuch; im Albtraum statt der Beschreibung der Segen der Karte (NIGHTMARE_BOONS)
+// Beschreibung und Fakten im Kartenbuch; im Albtraum statt der Beschreibung der Segen der Karte (NIGHTMARE_BOONS) und ein Segen-Chip
 export function bookInfo(id, view) {
   const info = MAP_INFO[id];
   const boon = view === 'nightmare' && Object.hasOwn(NIGHTMARE_BOONS, id) ? NIGHTMARE_BOONS[id] : null;
-  return { desc: boon ? `Albtraum-Segen „${boon.name}“: ${boon.text}` : info?.desc ?? '', facts: info?.facts ?? [] };
+  const facts = info?.facts ?? [];
+  // Albtraum: Segen-Chip statt des zweiten Fakts (Handy: höchstens zwei Chips in einer Zeile)
+  return { desc: boon ? `Albtraum-Segen „${boon.name}“: ${boon.text}` : info?.desc ?? '', facts: boon ? [`Segen: ${boon.short}`, ...facts.slice(0, 1)] : facts };
 }
 // Überlage der Buch-Vorschau: Schloss (gesperrt) und im Albtraum das Stil-Schild der Karte
 export function bookThumbExtraHtml(id, view, locked) {

@@ -387,3 +387,8 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 - Tests: npm test 939 grün, test:balance 32 grün (Gold-Maßstab alle 6 Karten erreicht, Kanonen-Mix scheitert weiter), e2e 160 grün
 - Entscheidungen/Abweichungen: Messung zeigte Panzer-Trolle als Hauptursache ohne Fähigkeiten, Segen hilft gegen Trolle und Bosse (heavyDamage/heavySpeed); Gold-Tests der alten Turmverbote prüfen die Arten jetzt mit vorübergehend gesetzten Bedingungen
 - Offen: Spieltest, Werte je Karte feinstimmen
+
+## 2026-11-30 · (ohne Backlog-ID) · Albtraum-Segen sichtbar machen
+- Ergebnis: fertig, Branch agent/albtraum-kartensegen (gleicher PR #190, wartet auf Spieltest)
+- Tests: npm test 942 grün, e2e 160 grün; Screenshots Desktop 1280x800 und Handy 844x390 geprüft
+- Entscheidungen/Abweichungen: Kartenbuch Segen-Chip statt zweitem Fakt; Baumenü Schild „+50 %“; Startmeldung (Handy Kurzform), Segen im Tooltip des Gold-Chips

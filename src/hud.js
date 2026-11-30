@@ -174,6 +174,14 @@ export function goldGoalView(mode, check) {
   };
 }
 
+// Albtraum-Segen der Karte im Spiel: Meldung beim Start (short: Handy quer, Kurztext) und Zusatz für den Tooltip des
+// Gold-Chips. boon = NIGHTMARE_BOONS[mapId].
+export function boonView(mode, boon) {
+  if (mode !== 'nightmare' || !boon) return { hidden: true, message: '', short: '', title: '' };
+  return { hidden: false, message: `Albtraum-Segen „${boon.name}“: ${boon.text}`, short: `Segen „${boon.name}“: ${boon.short}`,
+    title: `Segen „${boon.name}“: ${boon.text}` };
+}
+
 // B-193: Meldung beim Verpassen der Gold-Bedingung (Bauvorlage Albtraum-Gold-Anzeige). Silber ist noch möglich,
 // solange in diesem Spiel kein Leben verloren ging (state.track.livesLost).
 export function goldMissedText(state) {
