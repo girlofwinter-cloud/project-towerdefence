@@ -16,3 +16,5 @@ https://claude.ai/artifact/VqZn7kT4pfFTkE1mmTScE4 (Reihe „Runde 2 – die Kart
 | `Karte-ZweiFronten.dc.html` | Zwei Fronten (Albtraum C, Gruft) |
 | `Karte-Vulkan.dc.html` | Vulkan (Albtraum B, Lava) |
 | `Karte-GrandPrixRing.dc.html` | Grand-Prix-Ring (normal, Tag) |
+| `Karte-Nachtfriedhof.dc.html` | Nachtfriedhof, Variante B (normal, gebaut; aus https://claude.ai/artifact/UcdkuEe2bRMz4ou8M17vot) |
+| `Karte-Nachtfriedhof-Albtraum.dc.html` | Nachtfriedhof, Variante B Albtraum |
