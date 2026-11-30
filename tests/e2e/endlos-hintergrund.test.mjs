@@ -40,9 +40,9 @@ test('B-264: Endlos-Hintergrund (::after) nur im Modus Endlos sichtbar', async (
   await page.click('.start-mode [data-mode="endless"]');
   await page.waitForSelector('#start-screen.endless');
   assert.equal(await afterOpacity(page), '1', 'Endlos: Endlos-Ebene sichtbar');
-  // Bilder der Ebene laden fehlerfrei (data-URI gültig): 8 SVGs, 5 Sterne, Himmel
+  // Bilder der Ebene laden fehlerfrei (data-URI gültig): 2 Bäume, Streifen (B-265), 5 Sterne, Himmel
   const layers = await page.evaluate(() => getComputedStyle(document.querySelector('#start-screen'), '::after').backgroundImage.split(/,\s*(?=url\(|radial-gradient|linear-gradient)/).length);
-  assert.equal(layers, 14);
+  assert.equal(layers, 9);
   assert.deepEqual(errors, []);
   await ctx.close();
 });

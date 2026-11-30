@@ -208,3 +208,11 @@ Reihenfolge (Mensch 29.11.): zuerst was alle Modi betrifft: B-259 (fertig, PR #1
 - Akzeptanzkriterien:
   - Abschnitt „Messbare Abnahme“ der Bauvorlage.
   - e2e-Test: `::after` im Modus Endlos sichtbar, bei Normal/Albtraum nicht.
+
+### B-265: Endlos-Hintergrund: Weg über Hügelketten ins Unendliche (Fassung A)
+- Status: erledigt (Branch agent/endlos-weg-horizont)
+- Aufwand: S–M
+- Idee: Mensch 30.11.: Kritik an B-264, „die Straße geht nicht ins Unendliche“, einfaches Nach-hinten-Ziehen abgelehnt. Designer-Fassung A gewählt: vier Hügelketten, Weg verschwindet hinter Kuppen und taucht schmaler wieder auf bis unter die Sonne. Bauvorlage: docs/design/elemente/Start-EndlosHintergrund.md, Abschnitt „Fassung A“. Nur CSS.
+- Akzeptanzkriterien:
+  - Abnahme aus dem Abschnitt „Fassung A“ der Bauvorlage.
+  - Bestehender e2e-Test endlos-hintergrund bleibt grün (Zahl der Hintergrundebenen darf angepasst werden, Optik absichtlich geändert).
