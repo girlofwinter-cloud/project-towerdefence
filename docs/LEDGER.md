@@ -453,6 +453,23 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 - Tests auf "Karten mit Albtraum" eingegrenzt (vom Menschen freigegeben); offen: "Burg rechts am Ausgang" (Ausgang von race liegt links), Entscheidung Mensch.
 - Nicht gemergt: Testserver, Mensch entscheidet.
 
+## 2026-11-30 · B-267 + Blätterleisten-Tokens · Grand-Prix-Ring Asphaltweg
+- Ergebnis: fertig, Branch agent/rennstrecke-weg, PR folgt; neue Karte, Mensch entscheidet Merge (Testserver)
+- Tests: npm test 869 grün, e2e 151 grün; Screenshot 1280x800 geprüft
+- Entscheidungen/Abweichungen: Tokens size-tabs-bar/-window/-new und 7 race-Farben; Bremsspuren enden laut Vorlage 32 Spiel-px vor der Ecke (Widerspruch zu ≥ 40), im Test ausgenommen; Start-/Ziellinie 0,5 px gekürzt; B-266 aus dem Backlog archiviert
+- Offen: tokens.json nach Claude Design veröffentlichen (Freigabe fehlte); Burg steht am Ausgang auf dem Asphalt (B-268 Zielbogen)
+
+## 2026-11-30 · B-268 + B-269 · Grand-Prix-Ring Rand-Deko und Animationen
+- Ergebnis: fertig, Branch agent/rennstrecke-weg, PR #197 (mit B-267), Mensch entscheidet Merge
+- Tests: npm test 874 grün, e2e 151 grün; Screenshots 1280x800 und 844x390
+- Entscheidungen/Abweichungen: Burg auf race weg (Mensch); Test Rahmenwald für race > 5 (Mensch); untere Klippe nach links versetzt, treeChance 0,55; Ampel quer über der Startlinie (Platz der Fahne); Handy 8 Dreiergruppen Köpfe
+- Offen: Haupttribüne/Fankurve/Hubschrauber teils hinter HUD; tokens.json nach Claude Design; Farben Rotor/Postenfahne/Rauch ohne eigenes Token
+
+## 2026-11-30 · B-267–B-269 Nachtrag · Grand-Prix-Ring an Entwurf angeglichen
+- Ergebnis: PR #197 ergänzt (Review APPROVE ohne Muss-Punkte, designer-Vergleich mit Entwurf)
+- Tests: npm test 876 grün, e2e 151 grün
+- Entscheidungen (Mensch): Tribüne/Ampel/Landeplatz in den linken Rand, keine Service-Straße, keine Randbäume und keine Klippe auf race (Tests painted dafür race ausgenommen), Mähmuster; Asphalt so dunkel wie der Kontrast-Test erlaubt
+- Offen: Merge entscheidet der Mensch; Hubschrauber und Posten bei 1280 klein; tokens.json in Claude Design v16
 ### 2026-11-30 – Seitenzonen ohne Mindestzahl Bäume
 - Test C-Abnahme 1 (tests/painted.test.js): Prüfung „mindestens 40 Bäume in den Seitenzonen“ entfernt, auf Wunsch des Menschen.
 - Weiter geprüft: Zonenbäume außerhalb des Canvas, Rasterabstand <= 60 px, Bäume im Canvas bleiben.

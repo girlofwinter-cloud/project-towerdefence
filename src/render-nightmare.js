@@ -21,6 +21,9 @@ function seeded(mapId, salt) {
   return () => (s = (s * 16807) % 2147483647) / 2147483647;
 }
 
+// Arten, die feste Punkte (at oder on) brauchen
+const FIXED_KINDS = new Set(['pulse', 'smoke', 'bob', 'flutter', 'spin', 'lamp', 'beacon', 'cheer']);
+
 // Feste Punkte eines Eintrags: at (Spiel-px) oder on = Name der Szenen-Marken (marks); n gleichmäßig verteilt gewählt
 function pointsOf(m, marks) {
   const list = m.on ? marks[m.on] || [] : m.at || [];
@@ -43,7 +46,16 @@ export function motionParticles(mapId, compact = false, eyes = [], marks = {}, l
     const fixed = m.at || m.on ? pointsOf(m, marks)(m.kind === 'ripple' ? 0 : n) : null;
     if (m.kind === 'blink') n = Math.min(n, (m.at ? fixed : eyes).length);
     else if (fixed && m.kind !== 'ripple') n = fixed.length;
-    else if (!fixed && (m.kind === 'pulse' || m.kind === 'smoke' || m.kind === 'bob')) n = 0; // brauchen feste Punkte
+    else if (!fixed && FIXED_KINDS.has(m.kind)) n = 0; // brauchen feste Punkte
+    // B-269: Publikum in Gruppen (Handy: weniger Gruppen, je Gruppe springt nur der erste Kopf, die anderen stehen),
+    // so bleibt jeder Kopf genau einmal sichtbar
+    let groups = null;
+    if (m.kind === 'cheer') {
+      const all = m.at || marks[m.on] || [], g = Math.ceil(all.length / Math.max(1, n));
+      groups = [];
+      for (let j = 0; j < all.length; j += g) groups.push(all.slice(j, j + g));
+      n = groups.length;
+    }
     for (let i = 0; i < n && out.length < max; i++) {
       const p = { kind: m.kind, color: m.color, phase: rnd() };
       const at = fixed?.[i], x = at ? at[0] : rnd() * WIDTH, y = at ? at[1] : rnd() * HEIGHT;
@@ -58,7 +70,12 @@ export function motionParticles(mapId, compact = false, eyes = [], marks = {}, l
         // Gruppe (Liste von Punkten) oder ein Punkt; r: Halbachsen [rx, ry] oder Radius
         const pts = Array.isArray(at[0]) ? at : [at], r = m.r ?? def.r;
         Object.assign(p, { pts, rx: Array.isArray(r) ? r[0] : r, ry: Array.isArray(r) ? r[1] : r, base: m.base ?? 1, alpha: m.alpha ?? def.alpha, period: m.period ?? def.period });
-      } else if (m.kind === 'smoke') Object.assign(p, { x, y, r: m.r ?? def.r, alpha: m.alpha ?? 1, period: m.period ?? def.period });
+      } else if (m.kind === 'smoke') Object.assign(p, { x, y, r: m.r ?? def.r, alpha: m.alpha ?? 1, period: m.period ?? def.period, lift: m.lift ?? def.lift, hide: !!m.hideStill });
+      else if (m.kind === 'flutter') Object.assign(p, { x, y, w: m.w, h: m.h, shape: m.shape || 'rect', tip: m.tip ?? def.tip, pole: m.pole ?? 0, color: m.colors?.[i] ?? m.color, period: m.period ?? def.period });
+      else if (m.kind === 'spin') Object.assign(p, { x, y, blade: m.blade ?? def.blade, period: m.period ?? def.period });
+      else if (m.kind === 'lamp') Object.assign(p, { pts: Array.isArray(at[0]) ? at : [at] });
+      else if (m.kind === 'beacon') Object.assign(p, { x, y, r: m.r ?? def.r });
+      else if (m.kind === 'cheer') Object.assign(p, { heads: groups[i], period: m.period ?? def.period });
       else if (m.kind === 'bob') Object.assign(p, { x, y, shape: m.shape || 'floe', scale: m.scale ?? 1, core: m.core, halo: m.halo, rot: (i * 37 * Math.PI) / 180, amp: m.amp ?? def.amp, period: m.period ?? def.period });
       out.push(p);
     }
@@ -242,8 +259,69 @@ export function drawNightmareMotion(ctx, state, t, reduced = false, compact = fa
     } else if (p.kind === 'smoke') {
       // Wölkchen steigt, wächst und verblasst, dann von vorn
       const S = NM_MOTION.smoke, v = frac(T / p.period + p.phase), r = p.r * lerp(S.grow[0], S.grow[1], v);
+      if (reduced && p.hide) continue; // B-269: z. B. Grillrauch, bei reduced motion kein Rauch
       ctx.globalAlpha = p.alpha * Math.min(1, v / S.fade, (1 - v) / S.fade);
-      spot(ctx, p.color, p.x, p.y - S.lift * v, r, r);
+      spot(ctx, p.color, p.x, p.y - (p.lift ?? S.lift) * v, r, r);
+    } else if (p.kind === 'flutter') {
+      // Scherung skewY 0 -> -tip/|w| -> 0 (Sinus), Drehpunkt am Mast; reduced: gerade
+      const v = reduced ? 0 : 0.5 - 0.5 * Math.cos(TAU * (T / p.period + p.phase));
+      ctx.globalAlpha = 1;
+      drawFlag(ctx, p, (-p.tip / Math.abs(p.w)) * v);
+    } else if (p.kind === 'spin') {
+      // Rotor: scaleX linear 1 -> -1 -> 1 (Dreieck), reduced: quer (1)
+      const v = frac(T / p.period), k = 1 - 4 * Math.min(v, 1 - v);
+      const S = NM_MOTION.spin, L = p.blade * k;
+      ctx.globalAlpha = 1;
+      ctx.lineCap = 'round';
+      for (const [w, c] of [[S.width[0], INK], [S.width[1], p.color]]) {
+        ctx.strokeStyle = c;
+        ctx.lineWidth = w;
+        ctx.beginPath();
+        ctx.moveTo(p.x - L, p.y - 1);
+        ctx.lineTo(p.x + L, p.y + 1);
+        ctx.stroke();
+      }
+    } else if (p.kind === 'lamp') {
+      // Startampel: alle step s eine Lampe mehr, hold s alle an, dann aus; reduced: still Lampen an
+      const L = NM_MOTION.lamp, u = T % L.period, lit = L.step * L.n + L.hold;
+      const on = reduced ? L.still : u < lit ? Math.min(L.n, Math.floor(u / L.step)) : 0;
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = p.color;
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 1;
+      for (let j = 0; j < Math.min(on, p.pts.length); j++) {
+        ctx.beginPath();
+        ctx.arc(p.pts[j][0], p.pts[j][1], L.r, 0, TAU);
+        ctx.fill();
+        ctx.stroke();
+      }
+    } else if (p.kind === 'beacon') {
+      // Rotlicht: an für den Anteil on, sonst schwach (Stufen); reduced: an
+      const B = NM_MOTION.beacon;
+      ctx.globalAlpha = reduced || frac(T / B.period + p.phase) < B.on ? 1 : B.off;
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, TAU);
+      ctx.fill();
+    } else if (p.kind === 'cheer') {
+      // Köpfe [x, y, Hemd, Haut]: der erste der Gruppe springt (dy = -jump * max(0, sin)), reduced: Ruhelage
+      const C = NM_MOTION.cheer;
+      ctx.globalAlpha = 1;
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 0.9;
+      p.heads.forEach(([x, y, shirt, skin], j) => {
+        const dy = reduced || j ? 0 : -C.jump * Math.max(0, Math.sin(TAU * (T / p.period + p.phase)));
+        ctx.fillStyle = shirt;
+        ctx.beginPath();
+        ctx.ellipse(x, y + C.bodyDy + dy * 0.5, C.body[0], C.body[1], 0, 0, TAU);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = skin;
+        ctx.beginPath();
+        ctx.arc(x, y + dy, C.r, 0, TAU);
+        ctx.fill();
+        ctx.stroke();
+      });
     } else if (p.kind === 'bob') {
       const dy = p.amp * Math.sin(TAU * (T / p.period + p.phase));
       ctx.globalAlpha = 1;
@@ -257,6 +335,34 @@ export function drawNightmareMotion(ctx, state, t, reduced = false, compact = fa
     if (!emberCache.has(state.path)) emberCache.set(state.path, emberPoints(state.path, NIGHT_STYLE, TILE));
     drawEmbers(ctx, emberCache.get(state.path), t, NIGHT_STYLE, reduced);
   }
+}
+
+// B-269: Fahnentuch am Drehpunkt (x, y): shape 'pennant' (Posten, Vorlage M12 -38 L26 -34 L23 -27 L11 -30 um den Drehpunkt),
+// 'rect' (Fähnchen, Mast pole nach unten) oder 'karo' (Rennleitung, 4 x 3 Karos); w < 0: Tuch nach links. sk = Scherung
+const PENNANT = [[0, -0.18], [1, 0.18], [0.79, 0.82], [-0.07, 0.55]];
+function drawFlag(ctx, p, sk) {
+  const at = (u, v) => [p.x + u * p.w, p.y + v * p.h + u * Math.abs(p.w) * sk];
+  const poly = (pts) => { ctx.beginPath(); pts.forEach(([u, v], j) => (j ? ctx.lineTo(...at(u, v)) : ctx.moveTo(...at(u, v)))); ctx.closePath(); };
+  if (p.pole) {
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(p.x, p.y);
+    ctx.lineTo(p.x, p.y + p.pole);
+    ctx.stroke();
+  }
+  ctx.lineJoin = 'round';
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = p.shape === 'rect' ? 0.8 : 1.4;
+  poly(p.shape === 'pennant' ? PENNANT : [[0, 0], [1, 0], [1, 1], [0, 1]]);
+  ctx.fillStyle = p.shape === 'karo' ? p.color[0] : p.color;
+  ctx.fill();
+  if (p.shape === 'karo') {
+    ctx.fillStyle = p.color[1];
+    for (let a = 0; a < 4; a++) for (let b = 0; b < 3; b++) if ((a + b) % 2 === 0) poly([[a / 4, b / 3], [(a + 1) / 4, b / 3], [(a + 1) / 4, (b + 1) / 3], [a / 4, (b + 1) / 3]]), ctx.fill();
+    poly([[0, 0], [1, 0], [1, 1], [0, 1]]);
+  }
+  ctx.stroke();
 }
 
 // Vierzack-Stern: Ecken als Anteile [x von r, x von Taille, y von r, y von Taille] (einmal statt je Frame)

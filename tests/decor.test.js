@@ -52,3 +52,114 @@ test('B-212 Nachtfriedhof: keine Hindernisse auf Friedhöfen und Nebenwegen', ()
   assert.ok(yard.length > 15);
   for (const [c, r] of yard) assert.ok(!s.obstacles.has(`${c},${r}`), `Hindernis auf ${c},${r}`);
 });
+
+// ---------- B-268: Grand-Prix-Ring, Rand-Deko (nur Optik) ----------
+test('B-268 Rennstrecke: Rand-Deko nicht auf Wegkacheln, höchstens maxOverhang im Feld, Hindernisse neben dem Weg', async () => {
+  const { raceDecoParts } = await import('../src/painted-race.js');
+  const { PAINTED_STYLE, PAINTED_PALETTE } = await import('../src/config.js');
+  const U = PAINTED_STYLE.unit, FW = COLS * U, FH = ROWS * U;
+  const over = (MAPS.race.theme.painted.maxOverhang ?? PAINTED_PALETTE.maxOverhang ?? 0.3) * U;
+  const path = pathTiles(MAPS.race.waypoints);
+  const parts = raceDecoParts();
+  assert.ok(parts.length >= 15, 'alle Teile der Vorlage');
+  for (const { kind, box: [x0, y0, x1, y1] } of parts) {
+    // Eindringtiefe ins Feld (0 = ganz im Rand)
+    const depth = x1 <= 0 || x0 >= FW || y1 <= 0 || y0 >= FH ? 0 : Math.min(x1, FW - x0, y1, FH - y0);
+    assert.ok(depth <= over, `${kind}: ${depth.toFixed(1)} px im Feld (höchstens ${over.toFixed(1)})`);
+    for (const key of path) {
+      const [c, r] = key.split(',').map(Number);
+      const hit = Math.min(x1, (c + 1) * U) - Math.max(x0, c * U) > 0 && Math.min(y1, (r + 1) * U) - Math.max(y0, r * U) > 0;
+      // Zielbogen überspannt die Ausfahrt (Vorlage: 6 px Überhang), sonst keine Deko auf dem Weg
+      if (kind === 'arch') assert.ok(!hit || x1 <= 7, 'Zielbogen höchstens 7 px im Feld');
+      else assert.ok(!hit, `${kind} auf Wegkachel ${key}`);
+    }
+  }
+  const s = createGame({ mapId: 'race' });
+  for (const k of s.obstacles) assert.ok(!path.has(k), `Hindernis ${k} auf dem Weg`);
+});
+
+test('B-268 Rennstrecke: dayReserve deckt alle Deko-Boxen, keine Randbäume darin, keine Burg, Zielbogen über der Ziellinie', async () => {
+  const { raceDecoParts } = await import('../src/painted-race.js');
+  const { NM_MAPS } = await import('../src/nm-maps/index.js');
+  const { buildPaintedScene } = await import('../src/render-painted.js');
+  const { RACE_DECO, RACE_TRACK } = await import('../src/config.js');
+  const reserve = NM_MAPS.race.dayReserve;
+  const inside = (a, b) => a[0] >= b[0] && a[1] >= b[1] && a[2] <= b[2] && a[3] <= b[3];
+  const hit = (a, b) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
+  for (const p of raceDecoParts()) assert.ok(reserve.some((r) => inside(p.box, r)), `${p.kind} nicht in dayReserve`);
+  const sc = buildPaintedScene(createGame({ mapId: 'race' }));
+  for (const t of sc.trees) assert.ok(!reserve.some((r) => hit(t.box, r)), `Randbaum in der Deko (${t.x}, ${t.y})`);
+  assert.equal(sc.castles.length, 0, 'keine Burg auf der Rennstrecke');
+  // Ziel: Banner endet über der Wegmitte, Pfosten stehen ober- und unterhalb der Ziellinie
+  const [, fy0, , fy1] = RACE_TRACK.finishLine, mid = (fy0 + fy1) / 2;
+  assert.ok(RACE_DECO.arch.banner[3] < mid && RACE_DECO.arch.feet[0] < fy0 && RACE_DECO.arch.feet[1] > fy1);
+});
+
+test('B-268 Rennstrecke: Marken crowd (24 springende Köpfe) fehlen im Rasterbild, Wellenfahne kariert', async () => {
+  const { raceCrowd } = await import('../src/painted-race.js');
+  const { buildPaintedScene, buildPaintedSvg } = await import('../src/render-painted.js');
+  const { RACE_DECO, TILE, PAINTED_STYLE } = await import('../src/config.js');
+  const K = TILE / PAINTED_STYLE.unit;
+  const s = createGame({ mapId: 'race' });
+  const sc = buildPaintedScene(s);
+  const { heads, cheer } = raceCrowd();
+  assert.equal(sc.marks.crowd.length, RACE_DECO.cheer);
+  assert.equal(new Set(cheer).size, cheer.length, 'keine Doppelten');
+  const svg = buildPaintedSvg(s);
+  const headAt = (h) => `<circle cx="${h.x}" cy="${h.y}" r="${RACE_DECO.head.r}"`;
+  cheer.forEach((i, n) => {
+    assert.ok(!svg.includes(headAt(heads[i])), `springender Kopf ${i} im Rasterbild`);
+    assert.deepEqual(sc.marks.crowd[n], [Math.round(heads[i].x * K * 10) / 10, Math.round(heads[i].y * K * 10) / 10]);
+  });
+  const still = heads.filter((_, i) => !cheer.includes(i));
+  assert.ok(still.every((h) => svg.includes(headAt(h))), 'ruhige Köpfe im Rasterbild');
+  assert.match(svg, /<g class="flag"[^>]*>.*?fill="url\(#p-karo\)"/, 'Fahnentuch kariert');
+  assert.ok(!buildPaintedSvg(createGame({ mapId: 'meadow' })).includes('race-deco'), 'Wiese ohne Renn-Deko');
+});
+
+// Grand-Prix-Ring nach dem Entwurf (30.11.): Tribüne, Ampel und Landeplatz links, Rennleitung und 6 Garagen rechts, Mähmuster
+test('Rennstrecke Entwurf: Tribüne/Ampel/Landeplatz im linken Rand, Ampel nicht unter der Wellenfahne, 6 Garagen, Startkästen, Mähmuster', async () => {
+  const { raceDecoParts, raceScene } = await import('../src/painted-race.js');
+  const { buildPaintedScene, buildPaintedSvg } = await import('../src/render-painted.js');
+  const { RACE_DECO, RACE_TRACK, PAINTED_STYLE, TILE } = await import('../src/config.js');
+  const U = PAINTED_STYLE.unit, FW = COLS * U;
+  const parts = Object.fromEntries(raceDecoParts().map((p) => [p.kind, p.box]));
+  for (const k of ['stand', 'lights', 'pad']) assert.ok(parts[k][2] <= 0, `${k} im linken Rand`);
+  for (const k of ['control', 'garages', 'pit']) assert.ok(parts[k][0] >= FW, `${k} im rechten Rand`);
+  assert.ok(RACE_DECO.stand.cols.length >= 4 && RACE_DECO.stand.cols.length <= 5, '4–5 Spalten Köpfe');
+  assert.ok(RACE_DECO.ads.x[0] > RACE_DECO.stand.box[2], 'Banden zwischen Tribüne und Feld');
+  const [lx0, ly0, lx1, ly1] = RACE_DECO.lights.box;
+  assert.ok(lx1 - lx0 >= 30 && ly1 - ly0 >= 70 && RACE_DECO.lights.r === 7 && RACE_DECO.lights.lamps.length === 5, 'Ampel ≥ 30 x 70, Lampen r 7');
+  const s = createGame({ mapId: 'race' });
+  const sc = buildPaintedScene(s);
+  const hit = (a, b) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
+  assert.ok(sc.flags.length && sc.flags.every((fl) => !hit(fl.box, parts.lights)), 'Ampel nicht unter der Wellenfahne');
+  assert.equal(RACE_DECO.garages.nums.length, 6);
+  assert.equal(sc.trees.length, 0, 'keine Randbäume');
+  // Startplätze: geschlossene Kästen links der Startlinie, 1 und 3 oben, 2 unten
+  const slots = raceScene(MAPS.race).marks.filter((m) => m.kind === 'slot');
+  const line = RACE_TRACK.startLine[0] * TILE / U;
+  assert.ok(slots.every((m) => m.rect[2] <= line), 'vor der Startlinie');
+  assert.ok(slots[0].rect[1] < slots[1].rect[1] && slots[2].rect[1] < slots[1].rect[1], 'versetzt');
+  const svg = buildPaintedSvg(s);
+  assert.ok(svg.includes('id="p-mow"') && !buildPaintedSvg(createGame({ mapId: 'meadow' })).includes('p-mow'), 'Mähmuster nur auf race');
+  assert.ok(svg.includes('RENNLEITUNG'));
+});
+
+// Grand-Prix-Ring (30.11.): Haupttribüne oben wieder da (zusätzlich zur linken), über die ganze Breite samt Seitenzonen
+test('Rennstrecke: Tribüne mit Werbebanden im oberen Rand über die ganze Breite, springende Köpfe auch oben', async () => {
+  const { raceDecoParts, raceCrowd } = await import('../src/painted-race.js');
+  const { buildPaintedSvg } = await import('../src/render-painted.js');
+  const { RACE_DECO, PAINTED_STYLE } = await import('../src/config.js');
+  const FW = COLS * PAINTED_STYLE.unit;
+  const top = raceDecoParts().find((p) => p.kind === 'topStand');
+  assert.ok(top, 'Tribüne oben');
+  assert.ok(top.box[1] < 0 && RACE_DECO.top.box[3] < 0, 'im oberen Rand');
+  assert.ok(top.box[0] < -500 && top.box[2] > FW + 500, 'über die ganze Breite und in die Seitenzonen');
+  const { heads, cheer } = raceCrowd();
+  const up = cheer.filter((i) => heads[i].y < 0).length;
+  assert.ok(up > 0 && up < RACE_DECO.cheer, 'springende Köpfe oben und links');
+  const svg = buildPaintedSvg(createGame({ mapId: 'race' }));
+  assert.ok(svg.includes('class="race-stand-top"') && svg.includes('class="race-stand"'), 'beide Tribünen');
+  for (const t of RACE_DECO.ads.texts) assert.ok(svg.split(`>${t}<`).length - 1 >= 2, `Bande ${t} oben und links`);
+});

@@ -1975,3 +1975,151 @@ test('Eiswelt-See (Nachfolger B-262): See und Wasser als Fläche in beiden Looks
   // Bewegung Normal-Look: Wellenringe und Scholle in den Eislöchern dazu (Desktop 24, Handy 14)
   assert.deepEqual([motionParticles('ice', false, [], {}, 'normal').length, motionParticles('ice', true, [], {}, 'normal').length], [24, 14]);
 });
+
+// B-267: Grand-Prix-Ring, Asphaltweg (Bauvorlage Karte-Rennstrecke, Abschnitt Tests)
+test('Rennstrecke: beide Wegkanten gleich (Asphalt-Schichten 2–7 ohne transform, gleiche d)', async () => {
+  const { buildPaintedSvg } = await import('../src/render-painted.js');
+  const svg = buildPaintedSvg(createGame({ mapId: 'race' }));
+  const layers = svg.match(/<path class="race-layer"[^>]*>/g) || [];
+  assert.equal(layers.length, 5, 'Kontur, Randlinie, Asphalt, Mitte, Körnung (Curbs eigene Schicht)');
+  const ds = new Set(layers.map((p) => p.match(/ d="([^"]+)"/)[1]));
+  assert.equal(ds.size, 1, 'alle Schichten mit derselben d');
+  for (const p of layers) {
+    assert.ok(!/transform=/.test(p), 'kein transform');
+    assert.ok(p.includes('stroke-linecap="butt"') && p.includes('stroke-linejoin="round"'), 'butt und round');
+  }
+  assert.ok(/<path class="curb"[^>]*>/.test(svg) && !/<path class="curb"[^>]*transform=/.test(svg), 'Curbs ohne Versatz');
+  assert.ok(!svg.includes('stroke-dasharray="2 22"'), 'keine Erdweg-Punkte');
+});
+
+test('Rennstrecke: Markierungen auf dem Asphalt, Curbs nur an den 10 Ecken', async () => {
+  const { raceScene } = await import('../src/painted-race.js');
+  const wp = MAPS.race.waypoints.map(([c, r]) => [(c + 0.5) * TILE, (r + 0.5) * TILE]);
+  // Mittellinie mit über den Rand verlängerten Enden
+  const ext = (a, b) => [a[0] + Math.sign(a[0] - b[0]) * 400, a[1] + Math.sign(a[1] - b[1]) * 400];
+  const line = [ext(wp[0], wp[1]), ...wp, ext(wp.at(-1), wp.at(-2))];
+  const segDist = ([px, py], [ax, ay], [bx, by]) => {
+    const dx = bx - ax, dy = by - ay, t = Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy)));
+    return Math.hypot(px - ax - t * dx, py - ay - t * dy);
+  };
+  const toLine = (p) => Math.min(...line.slice(1).map((b, i) => segDist(p, line[i], b)));
+  const rectDist = ([x0, y0, x1, y1], [px, py]) => Math.hypot(Math.max(x0 - px, 0, px - x1), Math.max(y0 - py, 0, py - y1));
+  const corners = wp.slice(1, -1);
+  const sc = raceScene(MAPS.race);
+  const kinds = sc.marks.map((m) => m.kind);
+  assert.equal(kinds.filter((k) => k === 'slot').length, 3);
+  assert.equal(kinds.filter((k) => k === 'label').length, 5);
+  assert.equal(kinds.filter((k) => k === 'brake').length, 20, 'je Ecke 2 Bremsspuren');
+  assert.ok(kinds.includes('start') && kinds.includes('finish'));
+  for (const m of sc.marks) {
+    const [x0, y0, x1, y1] = m.rect;
+    for (const p of [[x0, y0], [x1, y0], [x0, y1], [x1, y1]]) assert.ok(toLine(p) <= 15, `${m.kind} ${m.text || ''}: Ecke ${p} ${toLine(p).toFixed(1)} px von der Mitte`);
+    // Bremsspuren liegen am Einlauf ihrer Ecke (enden vor der Rundung), alle anderen halten 40 px Abstand zu jeder Ecke
+    if (m.kind === 'brake') assert.ok(rectDist(m.rect, m.corner) >= 38 * TILE / 57 - 1.5, 'Bremsspur endet vor der Rundung');
+    else for (const c of corners) assert.ok(rectDist(m.rect, c) >= 40, `${m.kind} ${m.text || ''}: Abstand zur Ecke ${c}`);
+  }
+  assert.equal(sc.curbs.length, 10, 'genau 10 Curbs');
+  sc.curbs.forEach((cb, i) => {
+    assert.deepEqual(cb.corner.map(Math.round), corners[i].map(Math.round));
+    assert.ok(Math.hypot(cb.start[0] - cb.corner[0], cb.start[1] - cb.corner[1]) <= 37, 'Curb beginnt nah an der Ecke');
+    assert.ok(Math.hypot(cb.end[0] - cb.corner[0], cb.end[1] - cb.corner[1]) <= 50, 'Curb endet nah an der Ecke');
+  });
+});
+
+test('Rennstrecke: Asphalt reicht ohne Seitenzonen und mit über den Bildrand, Reifenstapel, keine Vignette', async () => {
+  const { buildPaintedSvg } = await import('../src/render-painted.js');
+  const { FRAME_MARGIN, PAINTED_STYLE } = await import('../src/config.js');
+  const MU = FRAME_MARGIN / (TILE / PAINTED_STYLE.unit);
+  for (const ext of [undefined, { l: 120, t: 0, r: 120, b: 0 }]) {
+    const svg = buildPaintedSvg(createGame({ mapId: 'race' }), { ext });
+    const d = svg.match(/<path class="race-layer" d="([^"]+)"/)[1];
+    const nums = [...d.matchAll(/[MLQ] ?(-?[\d.]+) (-?[\d.]+)/g)].map((m) => [Number(m[1]), Number(m[2])]);
+    const far = -MU - (ext ? ext.l * PAINTED_STYLE.unit / TILE : 0) - 60;
+    assert.ok(nums[0][0] <= far, `Eingang reicht bis ${nums[0][0]} (Bildrand ${far + 60})`);
+    assert.ok(nums.at(-1)[0] <= far, `Ausgang reicht bis ${nums.at(-1)[0]}`);
+  }
+  const svg = buildPaintedSvg(createGame({ mapId: 'race' }));
+  assert.equal((svg.match(/<g class="tires">/g) || []).length, 2, 'zwei Reifenstapel');
+  assert.ok(!svg.includes('id="vignette-frame"'), 'Rand ohne Abdunkeln');
+});
+
+// ---------- B-269: Grand-Prix-Ring, Bewegung im Normal-Look ----------
+test('B-269 Rennstrecke: 42/20 Teilchen, alle Köpfe genau einmal, Bewegungsteile nicht auf Bauplätzen', async () => {
+  const { motionParticles } = await import('../src/render-nightmare.js');
+  const { canBuild } = await import('../src/game.js');
+  const { NM_MOTION, RACE_DECO } = await import('../src/config.js');
+  const { buildPaintedScene } = await import('../src/render-painted.js');
+  const s = createGame({ mapId: 'race' });
+  const marks = buildPaintedScene(s).marks;
+  const d = motionParticles('race', false, [], marks, 'normal'), h = motionParticles('race', true, [], marks, 'normal');
+  assert.equal(d.length, 42);
+  assert.equal(h.length, 20);
+  assert.ok(d.length <= NM_MOTION.maxDesktop && h.length <= NM_MOTION.maxCompact);
+  const count = (l, k) => l.filter((p) => p.kind === k).length;
+  for (const [k, n] of [['flutter', [13, 8]], ['spin', [1, 1]], ['lamp', [1, 1]], ['beacon', [1, 1]], ['cheer', [24, 8]], ['smoke', [2, 1]]]) {
+    assert.deepEqual([count(d, k), count(h, k)], n, k);
+  }
+  // Handy: weniger springen, aber jeder Kopf der Rasterlücken bleibt sichtbar (genau einmal)
+  const heads = (l) => l.filter((p) => p.kind === 'cheer').flatMap((p) => p.heads.map((q) => `${q[0]},${q[1]}`));
+  assert.equal(heads(d).length, RACE_DECO.cheer);
+  assert.deepEqual([...heads(h)].sort(), [...heads(d)].sort());
+  assert.deepEqual(new Set(heads(d)), new Set(marks.crowd.map(([x, y]) => `${x},${y}`)), 'Köpfe = Marken crowd');
+  // Ankerpunkte: im Rand oder auf nicht bebaubaren Kacheln
+  const pts = d.flatMap((p) => p.heads || p.pts || [[p.x, p.y]]);
+  for (const [x, y] of pts) {
+    const inField = x >= 0 && x < COLS * TILE && y >= 0 && y < ROWS * TILE;
+    assert.ok(!inField || !canBuild(s, Math.floor(x / TILE), Math.floor(y / TILE)).ok, `Teilchen auf Bauplatz bei ${x},${y}`);
+  }
+});
+
+test('B-269 Rennstrecke: reduced motion steht (Ampel 3 Lampen, Rotlicht an, Fahnen gerade, kein Rauch), sonst Bewegung', async () => {
+  const { drawNightmareMotion } = await import('../src/render-nightmare.js');
+  const { NM_MOTION, MAPS: M } = await import('../src/config.js');
+  const s = createGame({ mapId: 'race' });
+  const rec = (t, reduced, compact = false) => {
+    const calls = [];
+    const ctx = new Proxy({}, { get: (_, k) => (...a) => { calls.push([k, ...a]); return { addColorStop() {} }; }, set: (_, k, v) => { calls.push(['=' + String(k), v]); return true; } });
+    drawNightmareMotion(ctx, s, t, reduced, compact, [], {}, 'normal');
+    return calls;
+  };
+  for (const compact of [false, true]) assert.deepEqual(rec(0, true, compact), rec(2.3, true, compact), 'reduced motion steht still');
+  assert.notDeepEqual(rec(0.2, false), rec(0.7, false), 'bewegt sich');
+  // Ampel: genau still Lampen rot (Kreise r = lamp.r)
+  const lamps = (calls) => calls.filter((c) => c[0] === 'arc' && c[3] === NM_MOTION.lamp.r).length;
+  assert.equal(lamps(rec(0, true)), NM_MOTION.lamp.still);
+  assert.equal(lamps(rec(0.1, false)), 0, 'Startfolge beginnt dunkel');
+  assert.equal(lamps(rec(3.2, false)), NM_MOTION.lamp.n, 'alle an vor dem Start');
+  assert.equal(lamps(rec(4.0, false)), 0, 'dann aus');
+  // Rotlicht an (volle Deckkraft vor dem Kreis r = beacon.r), kein Rauch (kein Sprite/Ellipse nach smoke)
+  const red = M.race.theme.painted.race.lampRed;
+  const calls = rec(0, true);
+  const bi = calls.findIndex((c) => c[0] === 'arc' && c[3] === NM_MOTION.beacon.r);
+  assert.ok(bi > 0);
+  const alpha = calls.slice(0, bi).filter((c) => c[0] === '=globalAlpha').at(-1)[1];
+  assert.equal(alpha, 1, 'Rotlicht an');
+  assert.ok(calls.slice(0, bi).some((c) => c[0] === '=fillStyle' && c[1] === red));
+  assert.equal(calls.filter((c) => c[0] === 'drawImage' || (c[0] === 'ellipse' && c[3] === c[4])).length, 0, 'kein Rauch');
+});
+
+// Grand-Prix-Ring: Wellenzahl auf dem Karo-Tuch liegt auf einem vollen ink-Kreis (Bauvorlage Karte-Rennstrecke), andere Karten ohne
+test('Wellenfahne: auf race liegt hinter der Wellenzahl ein voller ink-Kreis, sonst nicht', async () => {
+  const { drawFlagNumber } = await import('../src/render.js');
+  const { PAINTED_STYLE } = await import('../src/config.js');
+  const record = (disc) => {
+    const calls = [], m = mockCtx();
+    m.props.arc = (...a) => calls.push(['arc', ...a]);
+    m.props.fill = () => calls.push(['fill', m.props.fillStyle]);
+    m.props.fillText = (t) => calls.push(['fillText', t, m.props.fillStyle]);
+    drawFlagNumber(m.ctx, '20', disc);
+    return calls;
+  };
+  assert.equal(MAPS.race.theme.painted.pathKind, 'asphalt', 'race erkennt den Kreis am Asphaltweg');
+  const race = record(true);
+  const arc = race.findIndex((c) => c[0] === 'arc'), txt = race.findIndex((c) => c[0] === 'fillText');
+  assert.ok(arc >= 0 && arc < txt, 'Kreis vor der Zahl');
+  assert.deepEqual(race[arc + 1], ['fill', '#2b1a10'], 'Kreis voll in ink');
+  assert.equal(race[txt][2], '#fff3d2', 'Zahl in cream');
+  const [cx, cy, r] = PAINTED_STYLE.flagNumberDisc;
+  assert.ok(cx === 50 && r >= PAINTED_STYLE.flagNumber * 0.6 && cy - r <= 45 - PAINTED_STYLE.flagNumber * 0.7 && cy + r >= 45, 'Zahl ganz im Kreis');
+  assert.equal(record(false).filter((c) => c[0] === 'arc').length, 0, 'andere Karten ohne Kreis');
+});

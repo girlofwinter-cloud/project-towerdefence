@@ -10,6 +10,7 @@ import { riverLine, lakeOutline } from './render-water.js';
 import { lavaGeometry, poolOutline } from './render-lava.js';
 import { nightmareOf } from './nm-maps/index.js';
 import { graveyardScene, graveyardDefs, yardsSvg, mudSvg, fenceSvg, yardFigSvg, GNARL, CHAPEL } from './painted-graveyard.js';
+import { raceScene, raceSvg, TIRES } from './painted-race.js';
 
 // Plan G9: Palette einer Karte (Wiese = Basis, andere Karten über theme.painted)
 // B-194: Albtraum-Look (look 'nightmare', auch Nacht-Look B-185): darüber flach nightmareOf(mapId).painted (src/nm-maps/<id>.js)
@@ -53,7 +54,7 @@ const BARE = { w: 72, h: 90, svg: (c) => `<ellipse cx="42" cy="86" rx="24" ry="5
   + `<path d="${BARE_BRANCHES}" stroke="${c.trunk[1]}" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`
   + `<path d="M35 70 V60" stroke="${c.pine[3]}" stroke-width="2" stroke-linecap="round" opacity=".7"/>` };
 // B-246: kahler Baum und Kapellenruine des Nachtfriedhofs (painted-graveyard.js)
-const TREE_SHAPES = { pine: PINE, round: ROUND, bare: BARE, gnarl: GNARL, chapel: CHAPEL };
+const TREE_SHAPES = { pine: PINE, round: ROUND, bare: BARE, gnarl: GNARL, chapel: CHAPEL, tires: TIRES };
 // Formen für die Kartendateien (src/nm-maps, z. B. Lichtung am Eis-See): als Argument von svgDeco/daySvgDeco statt Import (kein Kreis)
 const MAP_SHAPES = { pine: PINE, bare: BARE, rock: ROCK };
 // B-194: Form nach Name, im Albtraum zuerst aus den Formen der Karte (nm-maps/<id>.js shapes)
@@ -230,7 +231,8 @@ export function buildPaintedScene(state, look = 'normal') {
     scene.gy = graveyardScene(map, rng(mapId));
     scene.yards = scene.gy.yards;
     scene.mud = scene.gy.mud;
-  } else scene.yards = (map.graveyards || []).filter((g) => g.tiles?.length).map((g) => {
+  } else if (pal.pathKind === 'asphalt') scene.race = raceScene(map); // B-267: Curbs und Markierungen des Grand-Prix-Rings
+  if (pal.pathKind !== 'mud') scene.yards = (map.graveyards || []).filter((g) => g.tiles?.length).map((g) => {
     // B-212: Friedhöfe: Fläche in Entwurfs-px, Grabsteine in den Ecken, Gruft in der Mitte
     const cs = g.tiles.map((t) => t[0]), rs = g.tiles.map((t) => t[1]);
     const c0 = Math.min(...cs), r0 = Math.min(...rs), c1 = Math.max(...cs), r1 = Math.max(...rs);
@@ -252,7 +254,8 @@ export function buildPaintedScene(state, look = 'normal') {
     scene.flags.push(flagAt(start, (c, r) => ![blocked, obstacles, water, lavaTiles].some((set) => set.has(`${c},${r}`))));
     // Mehrere Wege mit gemeinsamem Ausgang (Zangenangriff, Zwei Fronten): eine Burg
     const castle = landmark('castle', CASTLE, P.castleScale, end);
-    if (!scene.castles.some((c) => c.tx === castle.tx && c.ty === castle.ty)) scene.castles.push(castle);
+    // B-268: Grand-Prix-Ring ohne Burg (Mensch): den Ausgang markiert der Zielbogen
+    if (!pal.noCastle && !scene.castles.some((c) => c.tx === castle.tx && c.ty === castle.ty)) scene.castles.push(castle);
     for (const e of [start, end]) {
       const k = P.keepOut;
       if (e.side === 'left') keep.push([-MU - 50, e.y - k, 0, e.y + k]);
@@ -273,11 +276,11 @@ export function buildPaintedScene(state, look = 'normal') {
     keep.push([lx - rx - 22, ly - ry - 18, lx + rx + 22, ly + ry + 18]);
   }
   const cliffTop = { kind: 'cliffTop', shape: CLIFF_TOP, dx: -71, dy: -CLIFF_TOP.box[3] - WOB };
-  const cliffLow = { kind: 'cliffLow', shape: CLIFF_LOW, dx: -71, dy: FH + WOB - CLIFF_LOW.box[1] };
+  const cliffLow = { kind: 'cliffLow', shape: CLIFF_LOW, dx: pal.cliffLowDx ?? -71, dy: FH + WOB - CLIFF_LOW.box[1] };
   for (const c of [cliffTop, cliffLow]) {
     const [x0, y0, x1, y1] = c.shape.box;
     c.box = [x0 + c.dx - WOB, y0 + c.dy - WOB, x1 + c.dx + WOB, y1 + c.dy + WOB];
-    if (!nm?.noCliffs && !keep.some((k) => overlap(k, c.box))) scene.cliffs.push(c);
+    if (!nm?.noCliffs && !(!nm && pal.noCliffs) && !keep.some((k) => overlap(k, c.box))) scene.cliffs.push(c);
   }
   keep.push(...scene.flags.map((l) => l.box), ...scene.castles.map((l) => l.box), ...scene.cliffs.map((c) => c.box));
 
@@ -322,8 +325,9 @@ export function buildPaintedScene(state, look = 'normal') {
         // B-246: eigene Form je Hindernis-Kachel (Kapelle steht wie ein Fels, kahler Baum wie ein Baum); Albtraum-Formen gehen vor
         const own = !nm?.obstacle && pal.obstacleShapes?.[key];
         if (own) {
-          const [kind, s] = own, rockLike = kind === 'chapel';
-          (rockLike ? scene.rocks : scene.trees).push(figure(kind, shapeOf(kind, nm), cx(c), cy(r) + (rockLike ? 16 : 26), s));
+          // B-267: Reifenstapel steht wie ein Fels, Fuß wie ein Baum (Stapel füllt die ganze Kachel)
+          const [kind, s] = own, rockLike = kind === 'chapel' || kind === 'tires';
+          (rockLike ? scene.rocks : scene.trees).push(figure(kind, shapeOf(kind, nm), cx(c), cy(r) + (kind === 'chapel' ? 16 : 26), s));
         } else if (obstacleKind(c, r) === 'rock') {
           const kind = nm?.obstacle?.rock ?? 'rock';
           scene.rocks.push(figure(kind, shapeOf(kind, nm), cx(c), cy(r) + 16, P.obstacleRock));
@@ -519,6 +523,13 @@ export function buildPaintedSvg(state, opts = {}) {
   out.push(`<g transform="translate(${FRAME_MARGIN} ${FRAME_MARGIN}) scale(${f(K * 10000) / 10000})">`);
   // Boden (Z.50–52)
   out.push(`<rect id="ground" ${all} fill="url(#p-gr)"/>`, `<rect ${all} filter="url(#p-mot)" opacity="${c.mottleOpacity}"/>`, `<rect ${all} filter="url(#p-lit)" opacity="${c.litOpacity}"/>`);
+  // Mähmuster (Option mow = [Deckkraft hell, dunkel]): Kachel-Schachfelder cream/ink, an den Kacheln ausgerichtet, Feld und Rand
+  if (!nm && c.mow) {
+    out.push(`<defs><pattern id="p-mow" width="${2 * U}" height="${2 * U}" patternUnits="userSpaceOnUse">`
+      + `<rect width="${U}" height="${U}" fill="#fff3d2" opacity="${c.mow[0]}"/><rect x="${U}" y="${U}" width="${U}" height="${U}" fill="#fff3d2" opacity="${c.mow[0]}"/>`
+      + `<rect x="${U}" width="${U}" height="${U}" fill="#2b1a10" opacity="${c.mow[1]}"/><rect y="${U}" width="${U}" height="${U}" fill="#2b1a10" opacity="${c.mow[1]}"/></pattern></defs>`
+      + `<rect class="mow" ${all} fill="url(#p-mow)"/>`);
+  }
   if (nm?.svgUnder) out.push(nm.svgUnder(sc, c));
   else if (!nm) out.push(nightmareOf(sc.mapId).daySvgUnder?.(sc, c) || ''); // B-262: z. B. See der Eiswelt
   // Klippen-Plateaus im Rand (Z.54–64)
@@ -572,7 +583,9 @@ export function buildPaintedSvg(state, opts = {}) {
   const [groove, rim, edge, main, mid] = c.path;
   // Alle Wege als EIN Pfad mit mehreren Teilstücken: jede Schicht wird für alle Wege gemeinsam gemalt,
   // so fließen Wege an Kreuzungen und Zusammenläufen ineinander, statt dass Rand/Fuge des einen den anderen überdeckt.
-  if (sc.paths.length && !sc.gy) {
+  // B-267: Asphalt (Grand-Prix-Ring): Enden immer bis über den Bildrand (auch ohne Seitenzonen), keine Erdweg-Punkte
+  if (sc.paths.length && sc.race) out.push(raceSvg(sc.race, sc.paths.map((pts) => extendEnds(pts, far)), c));
+  else if (sc.paths.length && !sc.gy) {
     const d = sc.paths.map((pts) => 'M ' + reach(pts).map((p) => `${f(p[0])} ${f(p[1])}`).join(' L ')).join(' ');
     out.push(`<g class="path"><g filter="url(#p-wob)">`
       + `<path d="${d}" fill="none" stroke="${groove}" stroke-width="86" stroke-linejoin="round"/>`
@@ -612,7 +625,9 @@ export function buildPaintedSvg(state, opts = {}) {
     out.push(`<g class="castle" transform="translate(${c.tx} ${c.ty}) scale(${c.s})">${CASTLE.svg}`
       + '<circle cx="40" cy="20" r="9" fill="#d9d3c8" stroke="#2b1a10" stroke-width="2" opacity=".7"/><circle cx="46" cy="4" r="7" fill="#e6e0d4" opacity=".5"/></g>');
   }
-  for (const fl of sc.flags) out.push(`<g class="flag" transform="translate(${fl.tx} ${fl.ty}) scale(${fl.s})">${FLAG.svg}</g>`);
+  // B-268: Grand-Prix-Ring: Tuch der Wellenfahne kariert (p-karo aus raceSvg) statt rot, ohne Glanzstrich
+  const flagSvg = sc.race ? FLAG.svg.replace('fill="#c4452f"', 'fill="url(#p-karo)"').replace(/<path d="M22 18 H86"[^>]*\/>/, '') : FLAG.svg;
+  for (const fl of sc.flags) out.push(`<g class="flag" transform="translate(${fl.tx} ${fl.ty}) scale(${fl.s})">${flagSvg}</g>`);
   out.push('</g></svg>');
   return out.join('');
 }
@@ -686,7 +701,7 @@ function sideTrees(sc, box, far, reach, nm = null) {
   for (let j = Math.floor(box.y / sy); j * sy <= box.y + box.h + 100; j++) {
     for (let i = Math.floor(box.x / sx) - 1; i * sx <= box.x + box.w + sx; i++) {
       const r = (k) => hash01(sc.mapId, i * 5 + k, j);
-      if (r(0) >= ZONE.chance) continue;
+      if (r(0) >= (nm ? ZONE.chance : pal.sideChance ?? ZONE.chance)) continue;
       const s = P.treeScale[0] + r(1) * (P.treeScale[1] - P.treeScale[0]);
       const kind = zone.length ? pick(zone, r(2)) : r(2) < pal.pineShare ? 'pine' : pal.leafy;
       const x = i * sx + (j % 2 ? sx / 2 : 0) + (r(3) - 0.5) * ZONE.jitter[0], y = j * sy + (r(4) - 0.5) * ZONE.jitter[1];

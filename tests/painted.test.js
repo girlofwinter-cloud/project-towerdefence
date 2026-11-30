@@ -47,7 +47,8 @@ test('Stil 1 (alle Karten): kein Baum, Fels oder Klippenstück auf einer bebauba
 function checkNothingOnBuildable(id) {
   const s = createGame({ mapId: id });
   const sc = buildPaintedScene(s);
-  assert.ok(sc.trees.length > 30, `${id}: Rahmenwald vorhanden`);
+  // race: keine Randbäume, Rand wie der Entwurf (Mensch, 30.11.)
+  if (id !== 'race') assert.ok(sc.trees.length > 30, `${id}: Rahmenwald vorhanden`);
   const buildable = buildableOf(s);
   for (const t of [...sc.trees, ...sc.rocks]) {
     const box = toGame(t.box);
@@ -56,7 +57,8 @@ function checkNothingOnBuildable(id) {
     if (inField(fx, fy - 1)) assert.ok(s.obstacles.has(`${Math.floor(fx / TILE)},${Math.floor((fy - 1) / TILE)}`), `${id}: ${t.kind} steht im Feld bei ${fx},${fy}`);
     for (const [c, r] of buildable) assert.ok(depth(box, c, r) <= OVER + 1e-9, `${id}: ${t.kind} ragt ${depth(box, c, r).toFixed(1)} px in ${c},${r}`);
   }
-  assert.ok(sc.cliffs.length >= 1, `${id}: Klippe`);
+  // race: keine Klippe, Rand wie der Entwurf (Mensch, 30.11.)
+  if (id !== 'race') assert.ok(sc.cliffs.length >= 1, `${id}: Klippe`);
   for (const cl of sc.cliffs) for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) assert.equal(depth(toGame(cl.box), c, r), 0, `${id}: Klippe in ${c},${r}`);
   // Hindernisse bekommen genau ihre Figur
   assert.equal(sc.rocks.length + sc.trees.filter((t) => inField(t.x * TILE / PAINTED_STYLE.unit, t.y * TILE / PAINTED_STYLE.unit - 1)).length, s.obstacles.size, id);
@@ -74,7 +76,8 @@ test('Stil 1 (alle Karten): Burg am Ausgang, Fahne an jedem Eingang; Burg und Kl
     const sc = buildPaintedScene(s);
     const paths = (s.paths || [s.path]).slice(0, s.entranceCount); // B-211: Friedhof-Wege sind keine Eingänge
     assert.equal(sc.flags.length, paths.length, `${id}: eine Fahne je Eingang`);
-    assert.equal(sc.castles.length, 1, `${id}: eine Burg am gemeinsamen Ausgang`);
+    // B-268: Grand-Prix-Ring ohne Burg (Mensch, 30.11.), den Ausgang markiert der Zielbogen
+    assert.equal(sc.castles.length, MAPS[id].theme?.painted?.noCastle ? 0 : 1, `${id}: eine Burg am gemeinsamen Ausgang`);
     for (const el of [...sc.castles, ...sc.cliffs]) {
       const [x0, y0, x1, y1] = toGame(el.box);
       assert.ok(x1 <= 0 || x0 >= WIDTH || y1 <= 0 || y0 >= HEIGHT, `${id}: ${el.kind} ragt ins Feld (${x0},${y0},${x1},${y1})`);
@@ -93,6 +96,7 @@ test('Stil 1 (alle Karten): Burg am Ausgang, Fahne an jedem Eingang; Burg und Kl
       const y = p.points[0].y, fl = toGame(sc.flags[i].box);
       assert.ok(fl[0] < 0 && fl[1] < y + 2 * TILE && fl[3] > y - 2 * TILE, `${id}: Fahne ${i} am Eingang`);
     });
+    if (!sc.castles.length) continue;
     const end = paths[0].points.at(-1), castle = toGame(sc.castles[0].box);
     // Burg auf der Seite, auf der der Weg das Feld verlässt (race: links), ganz im Rand
     const side = end.x <= 0 ? castle[2] <= 0 : castle[0] >= WIDTH;

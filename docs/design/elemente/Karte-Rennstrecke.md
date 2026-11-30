@@ -34,54 +34,55 @@ Der Entwurf liegt NICHT auf dem Kachelraster. Verbindlich sind die Werte dieser 
 - Ecken abgerundet: Mittellinie des Wegs als Polylinie, an jeder Ecke P mit Einlaufrichtung d1 und Auslaufrichtung d2: `L P−d1·R  Q P  P+d2·R`, **R = 38** Entwurfs-px (0,67 Kachel). Kürzester Abschnitt (12,10)–(12,8) = 114 px ≥ 2R. Enden: Ein- und Ausgang laufen gerade über den Feldrand durch den Rand bis an den Bildrand und weiter (`extendEnds`, auch in den Seitenzonen), **keine runde Endkappe, kein Abschluss im Bild**, kein Abdunkeln. Startampel, Startaufstellung, Startlinie, Ziellinie und Zielbogen sitzen auf diesem durchlaufenden Stück.
 - Schichten (Strichbreite Entwurfs-px, alle mit derselben gerundeten Linie, `stroke-linejoin="round"`, kein Versatz wie beim Erdweg):
   1. Grasschatten 86, `path-groove`
-  2. Kontur 72, `ink`
+  2. Kontur 82, `ink` (Ring 9 Entwurfs-px ≈ 6 Spiel-px; Angleichung an den Entwurf 30.11.)
   3. Randlinie 64, `race-line` (ergibt 5 px weiße Kante auf den Geraden)
-  4. Curbs 70, nur Kurvenstücke (s. u.): Grund `race-line`, darüber `flag-red` mit `stroke-dasharray="12 12"`, `stroke-linecap="butt"`
+  4. Curbs 74, nur Kurvenstücke (s. u.): Grund `race-line`, darüber `flag-red` mit `stroke-dasharray="12 12"`, `stroke-linecap="butt"`
   5. Asphalt 54, `race-asphalt`
   6. Fahrbahnmitte 22, `race-asphalt-light`, Deckkraft 0,3
   7. Körnung: wie `p-grain` (Deckkraft 0,35), nur auf der Asphaltfläche (Filter mit `feComposite operator="in"`)
-- **Beide Kanten gleich**: Alle Schichten 1–7 liegen exakt auf derselben Mittellinie, ohne `transform`/Versatz (der Erdweg der Wiese versetzt Fläche und Mitte um (0,−3) bzw. (−2,−4); das darf der Asphalt NICHT übernehmen, sonst fehlt an einer Kante Kontur und Randlinie). Ergebnis an jeder Kante, oben wie unten, links wie rechts, auf Geraden und in Kurven: 4 px `ink`, 5 px `race-line`, dann Asphalt. Ein Schatten (Schicht 1) liegt darunter und verdeckt die Kontur nie.
+- **Beide Kanten gleich**: Alle Schichten 1–7 liegen exakt auf derselben Mittellinie, ohne `transform`/Versatz (der Erdweg der Wiese versetzt Fläche und Mitte um (0,−3) bzw. (−2,−4); das darf der Asphalt NICHT übernehmen, sonst fehlt an einer Kante Kontur und Randlinie). Ergebnis an jeder Kante, oben wie unten, links wie rechts: auf Geraden 9 px `ink`, 5 px `race-line`, dann Asphalt; in Kurven 4 px `ink`, 10 px Curb. Ein Schatten (Schicht 1) liegt darunter und verdeckt die Kontur nie.
 - Asphaltfläche = Mittellinie ± 27 Entwurfs-px (± 19 Spiel-px). **Markierungszone** = ± 21 Entwurfs-px (± 15 Spiel-px, also ≥ 4 Spiel-px Abstand zur Asphaltkante).
-- Curbs (nur Kurven und Kurvenausgänge, nie auf Geraden): je Ecke ein Teilpfad von `P − d1·52` (Kurveneingang) über die gerundete Ecke bis `P + d2·71` (Kurvenausgang). Sichtbar 8 px Band auf beiden Seiten. 10 Ecken → 10 Curb-Stücke. Am Ein- und Ausgang (Rand) keine Curbs.
+- Curbs (nur Kurven und Kurvenausgänge, nie auf Geraden): je Ecke ein Teilpfad von `P − d1·52` (Kurveneingang) über die gerundete Ecke bis `P + d2·71` (Kurvenausgang). Sichtbar 10 px Band auf beiden Seiten. 10 Ecken → 10 Curb-Stücke. Am Ein- und Ausgang (Rand) keine Curbs.
 - Mittellinie: `race-line`, 3 px, `stroke-dasharray="14 14"`, Deckkraft 0,8, genau auf der gerundeten Mittellinie. Ausgespart: Startgerade von x −71 bis x 260 (Startaufstellung, Startlinie, START) und je 60 px vor und nach jedem Schriftzug.
 - Bremsspuren: je Ecke 2 gerade Streifen auf dem Einlauf, von `P − d1·100` bis `P − d1·46`, seitlich versetzt um −8 und +8 px, `race-rubber`, 3 px, `stroke-linecap="round"`. Sie liegen damit vollständig in der Markierungszone und enden vor der Rundung.
-- Rasen: gleicher Boden wie die Wiese (`PAINTED_PALETTE` unverändert: Bodenverlauf, Flecken, Licht, Tupfen `flower`). Kein Schachbrett-Mähmuster im Standard; dezente Option `mow` (weiße Kachel-Schachfelder α 0,06, nur Feld) bleibt aus (`mow: 0`).
+- Rasen: Boden der Wiese mit Mähmuster `mow: [0.07, 0.05]` (Kachel-Schachfelder `race-mow-light`/`race-mow-dark`, Feld und Rand). Keine Randbäume (`treeChance` 0, `sideChance` 0) und keine Klippen (`noCliffs`), Mensch 30.11.
 
 ### Markierungen (alle in der Markierungszone, ≥ 40 Spiel-px Abstand zu jeder Ecke P)
 | Teil | Lage (Entwurfs-px) | Maß | Farbe |
 |---|---|---|---|
 | Startlinie (Karo) | x 108–120, y 121–164 (Kachelkante 1/2, Zeile 2) | Karo 6×6 | `race-line` / `race-karo-dark` |
-| Startplatz 1 | Winkel x 80–96, y 124–140, Öffnung nach links, Ziffer „1“ mittig | Strich 2,5, Ziffer 10 px | `race-line` |
-| Startplatz 2 | x 52–68, y 145–161 | wie 1 | `race-line` |
-| Startplatz 3 | x 24–40, y 124–140 | wie 1 | `race-line` |
-| „START“ | Mitte (185, 147), Breite ≤ 90 | 14 px, Sperrung 1,5, Kontur `ink` 3 (paint-order stroke) | `race-line` |
-| „BOGEN“ | Mitte (484, 318) auf Zeile 5 | wie START | `race-line` |
-| „HAARNADEL“ | Mitte (997, 370), um −90° gedreht, Spalte 17 | wie START | `race-line` |
-| „SERPENTINE“ | Mitte (541, 489) auf Zeile 8 | wie START | `race-line` |
-| „ZIEL“ | Mitte (200, 660) auf Zeile 11 | wie START | `race-line` |
+| Startplatz 1 | geschlossener Kasten x 67–104, y 122–148 (vor der Startlinie), Ziffer „1“ mittig | 37 × 26 (26 × 18 Spiel-px), Strich 4, Ziffer 17 px | `race-line` |
+| Startplatz 2 | x 25–62, y 137–163 (unten) | wie 1 | `race-line` |
+| Startplatz 3 | x −17–20, y 122–148 (oben) | wie 1 | `race-line` |
+| „START“ | Mitte x 185, Grundlinie 151, Breite 21 je Zeichen | 28 px (20 Spiel-px), Sperrung 1,5, Kontur `ink` 5 (paint-order stroke) | `race-line` |
+| „BOGEN“ | (484, 322) auf Zeile 5 | wie START | `race-line` |
+| „HAARNADEL“ | (1006, 370), um −90° gedreht, Spalte 17 | wie START | `race-line` |
+| „SERPENTINE“ | (541, 493) auf Zeile 8 | wie START | `race-line` |
+| „ZIEL“ | (200, 664) auf Zeile 11 | wie START | `race-line` |
 | Ziellinie (Karo) | x −14 bis −2 (Rand), y 634–677 | Karo 6×6 | `race-line` / `race-karo-dark` |
 - Schrift im gerasterten SVG: `font-family="Arial Black, Arial, sans-serif"`, `font-weight="900"` (Webfonts stehen im SVG-Bild nicht zur Verfügung; gleiche Wahl wie die Zahl auf der Wellenfahne prüfen).
 - Regeln: keine Ideallinie, keine Linie läuft über die Kontur (Schicht 2) hinaus; Bremsspuren nur auf dem Einlauf; Reifenstapel nur als Hindernis auf ganzer Kachel oder im Rand an einer Leitplanke.
 
 ### Rand-Deko (Entwurfs-px, Fuß = unten Mitte, Überhang ins Feld ≤ `maxOverhang` 0,3 Kachel = 17 px)
+Angleichung an den Entwurf des Menschen (30.11.): Großes links und rechts, oben und unten nur Kleinteile; Fankurve und Service-Straße entfallen.
 | Teil | Lage | Maß | Hinweis |
 |---|---|---|---|
-| Haupttribüne | oben, x 300–1000, y −54…−14 | 700 × 40, 3 Reihen Köpfe (Abstand 12 waagrecht, 13 senkrecht, Reihen versetzt um 6) | Dachkante 7 px `ink` + 3 px `flag-red` Strich 14/14 |
-| Werbebanden | oben, x 300–1000, y −13…−1 | 5 Felder je 140 × 12 | Texte und Farben s. Tokens; Schrift 9 px `cream` |
-| Startampel | links, Kasten x −50…−22, y 20…84; Mast x −36, y 84…100 | 28 × 64, 5 Lampen r 6 bei y 30, 42, 54, 66, 78 | Lampe aus `race-lamp-off`, an `race-lamp-red` (Bewegung) |
+| Haupttribüne | links, senkrecht, x −114…−40, y 196…536 | 5 Spalten Köpfe (x −102…−54, Abstand 12, Reihen 13, Spalten versetzt 6) | Dachkante außen links 7 px `ink` + 3 px `flag-red` Strich 14/14; auf dem Handy rechts der Fähigkeiten-Knöpfe sichtbar |
+| Werbebanden | senkrecht vor der Tribüne, x −38…−26 | 5 Felder je 12 × 68, Schrift senkrecht 9 px `cream` | Texte und Farben s. Tokens |
+| Leitplanke Tribüne | x −21, y 196…536 | 6 px `ink`, 3 px `race-steel` | |
+| Haupttribüne oben | y −54…−14, Banden y −13…−1, x −2000…3140 (ganze Breite inkl. Seitenzonen) | Publikum als Muster, 5 Banden je 140 fortlaufend | teils hinter der HUD-Leiste, sichtbar in den Lücken (Mensch 30.11.); 10 der 24 springenden Köpfe und 3 Fähnchen oben |
+| Startampel | links neben der Wellenfahne, Kasten x −146…−110, y 2…88; Mast bis y 97 | 36 × 86, 5 Lampen r 7 senkrecht bei y 15, 30, 45, 60, 75 (x −128) | Lampe aus `race-lamp-off`, an `race-lamp-red` (Bewegung, r 4,9 Spiel-px) |
 | Wellenfahne | wie heute (`flagAt`), Tuch Karo statt Rot | Form `FLAG`, Tuch-Fläche `url(#p-karo)` | Wellenzahl bleibt (Kreis `ink`, Zahl `cream`) |
-| Kurventribüne | links, x −66…−24, y 250…600 | 42 × 350, 3 Spalten Köpfe | Aufschrift „KURVENTRIBÜNE“ senkrecht, 9 px |
-| Zielbogen | links an der Ausfahrt: Pfosten x −7, Fuß y 618 und 698; Banner x −20…6, y 560…640 | Banner Karo mit Schild `ink` 14 × 36, „ZIEL“ senkrecht 11 px `cream`; 3 Herzwimpel `heart` r 5 auf y 552 | vor der Burg gezeichnet; 6 px Überhang in Kachel (0,10) |
-| Rennleitung | rechts, x 1150…1204, Fuß y 330 | Körper 54 × 130 (`level-3`, Karo-Streifen 54 × 14 bei y 300), Glaskanzel 54 × 50 (`race-glass`), Dach `flag-red`, Mast mit Karo-Fahne bis y 96 | Rotlicht oben (1177, 112) |
-| Garagen | rechts, x 1146…1206, 5 Stück ab y 380, je 60 × 64, Abstand 8 | Dachstreifen Teamfarbe 10 px, offenes Tor `race-pit-dark` 26 × 44, Nummernschild r 13 `cream` mit Nummer 15 px `ink` | Nummern 7, 13, 3, 22, 9; Farben `level-3`, `hp-good`, `gold`, `ab-freeze-a`, `race-team-violet` |
-| Boxengasse | Seitenzone rechts (`ext`), x 1240, y 160…760 | Breite 38 (`ink`), Asphalt 30, Pfeile 12 px alle 120 px nach unten, „BOXENGASSE“ senkrecht | nur bei breitem Fenster sichtbar |
-| Fankurve | unten, x 420…820, y 806…852, Banner y 800…812 | 2 Reihen Köpfe | Banner „FANKURVE · HOPP HOPP GOBLINS“ `race-ad-green` |
-| Grill | unten, (850, 846) | 16 × 10 | Rauch (Bewegung) |
-| Hubschrauber-Landeplatz | Ecke rechts unten, Mitte (1176, 834) | Platz r 30 `race-pad`, Ring r 25 `race-line` Strich 8/6, „H“ | Hubschrauber Maßstab 0,55 der Entwurfsform: Rumpf `flag-red`, Kanzel `race-glass`, Heck 26 px; Rotor 2 Blätter, je 48 lang (Bewegung) |
-| Streckenposten (4) | oben (180, −6) grün; oben (1100, −6) gelb; rechts (1176, 350) blau; unten (360, 846) gelb | 18 × 44, Fahne 14 × 10 | Weste `level-3`; Fahne in der Bewegungsschicht |
-| Reifenstapel im Rand | oben rechts (1176, −30) 3 Stapel; unten links (−40, 840) 3 Stapel | an Leitplanke | wie Hindernis-Form |
-| Leitplanken | oben y −2 (x 300–1000 vor den Banden), rechts x 1143 (y 0–798, Lücken an Garagen), unten y 800 (x 420–820) | 6 px `ink`, 3 px `race-steel` | |
-- Randbäume (`treeFrame`) bleiben wie auf der Wiese, aber nicht in den Rechtecken der Deko: alle Rechtecke oben als `dayReserve` in `src/nm-maps/race.js`. `treeChance` 0,5.
+| Zielbogen | links an der Ausfahrt: Pfosten x −7, Fuß y 618 und 698; Banner x −20…6, y 560…640 | Banner Karo mit Schild `ink` 14 × 36, „ZIEL“ senkrecht 11 px `cream`; 3 Herzwimpel `heart` r 5 auf y 552 | 6 px Überhang in Kachel (0,10) |
+| Hubschrauber-Landeplatz | links unten, Mitte (−98, 768) | Platz r 40 `race-pad`, Ring r 34 `race-line` Strich 9/7 | Hubschrauber Maßstab 0,85 bei (−86, 764); Rotor (Bewegung) |
+| Grill | links, (−150, 590) | 16 × 10 | Rauch (Bewegung) |
+| Rennleitung (Turm) | rechts, Mitte x 1220, Fuß y 330 | Sockel 84 × 58 (`race-concrete`, Streifen `level-3`, 2 Fenster `race-glass`, Tür `sell-b`), Schaft 34 × 136 (`level-3`, 2 Fenster, Karo-Band 14 unten), Glaskanzel 68 × 40, Dach `flag-red` 88 → 48 breit, 18 hoch, Mast mit Karo-Fahne bis y 22 | Rotlicht (1238, 72); Aufschrift „RENNLEITUNG“ 11 px `cream`, Kontur `ink` 3, bei y 348 |
+| Garagen | rechts, x 1196…1256, 6 Stück ab y 362, je 60 × 60, Abstand 6 | Dachstreifen Teamfarbe 9 px, offenes Tor `race-pit-dark` 28 × 40 mit Rennwagen von vorn in Teamfarbe (Scheibe `race-glass`, Räder `race-tire`), Nummernschild r 12 `cream`, Nummer 14 px `ink` | Nummern 7, 13, 3, 22, 9, 1; Farben `level-3`, `hp-good`, `gold`, `ab-freeze-a`, `race-team-violet`, `heart` |
+| Boxengasse | vor den Garagen, x 1168, y 356…790 | Breite 32 (`ink`), Asphalt 24, Pfeile 10 px alle 110 nach unten, „BOXENGASSE“ senkrecht 9 px | |
+| Streckenposten (4) | links (−152, 300) grün, (−152, 470) gelb; rechts (1158, 250) blau; unten (300, 846) gelb | 18 × 44, Fahne 14 × 10 | Weste `level-3`; Fahne in der Bewegungsschicht |
+| Reifenstapel im Rand | (−24, 852), (930, 852), (1300, 852), (1300, 300) | wie Hindernis-Form, Maßstab 1,19 | |
+| Leitplanken | Tribüne x −21; oben y −2 (x 300–1000); rechts x 1143 (y 0–340); unten y 802 (x 380–860) | 6 px `ink`, 3 px `race-steel` | |
+- Alle Rechtecke oben als `dayReserve` in `src/nm-maps/race.js`. Bewegung: 8 Fähnchen im Publikum der Tribüne, Köpfe springen (24/8), Summe weiter 42/20.
 
 ## Tokens
 Boden, Rand, Bäume, Fels, Tupfen, Licht: unverändert von der Wiese.
@@ -91,8 +92,8 @@ Boden, Rand, Bäume, Fels, Tupfen, Licht: unverändert von der Wiese.
 | Weg groove (Grasschatten) | `path-groove` | #3a6a2c |
 | Weg Kontur | `ink` | #2b1a10 |
 | Weg edge (Randlinie, Markierungen, Curb-Weiß) | neu `race-line` | #f6f1e4 |
-| Weg earth (Asphalt) | neu `race-asphalt` | #6a6c73 |
-| Weg mid (Fahrbahnmitte, α 0,3) | neu `race-asphalt-light` | #80828a |
+| Weg earth (Asphalt) | neu `race-asphalt` | #5a5e68 (Schiefer) |
+| Weg mid (Fahrbahnmitte, α 0,3) | neu `race-asphalt-light` | #6c707a |
 | Curb rot | `flag-red` | #c4452f |
 | Bremsspur | neu `race-rubber` | rgba(24,22,26,0.32) |
 | Karo dunkel | neu `race-karo-dark` | #1e1c20 |
