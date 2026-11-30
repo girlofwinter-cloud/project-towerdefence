@@ -33,7 +33,7 @@ Für jedes Design-Element, das ins Spiel soll (Turm, Gegner, Effekt, Karte, HUD-
 Der Orchestrator übernimmt die Bauvorlagen nach `docs/design/elemente/` ins Repo und nennt sie im developer-Auftrag.
 
 ### Neue Karten: Referenz ist Pflicht
-Jede neue Karte (und jede Kartenoptik) richtet sich nach `docs/design/karten-referenz/STILREGELN.md` und den drei Bildern dort (immer ansehen; die `.dc.html` nur im Ausnahmefall gezielt per `grep`): gleicher Detailgrad, gemalter Stil, Konturen auf allen Kanten, Wege laufen aus dem Bild, kein dunkler Rand, Großes nur im Rand. Liefere jede neue Karte als Zeichenfläche `Karte-<Name>.dc.html`; der Orchestrator stellt sie in die Reihe der Referenzfläche und kopiert sie in den Ordner.
+Jede neue Karte (und jede Kartenoptik) richtet sich nach `docs/design/karten-referenz/STILREGELN.md` und den drei Bildern dort (immer ansehen; die Originalentwürfe in Claude Design werden nie gelesen): gleicher Detailgrad, gemalter Stil, Konturen auf allen Kanten, Wege laufen aus dem Bild, kein dunkler Rand, Großes nur im Rand. Liefere jede neue Karte als Zeichenfläche `Karte-<Name>.dc.html`; der Orchestrator stellt sie in die Reihe der Referenzfläche und kopiert sie in den Ordner.
 
 ### Freie Exploration (ausdrücklich erwünscht)
 In Claude Design bist du **nicht** an die heutige Technik des Spiels gebunden. Nutze die Fläche, um Neues auszuprobieren, das mit PNG-Skizzen schwer ging:

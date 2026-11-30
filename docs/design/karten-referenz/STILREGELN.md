@@ -1,6 +1,6 @@
 # Karten-Stilregeln (Pflicht für jede neue Karte und jeden Kartenlook)
 
-Kurzfassung der Referenzkarten. Zuerst diese Datei und die drei Bilder ansehen (je ca. 1.500 Tokens), die `.dc.html` nur im Ausnahmefall gezielt per `grep`.
+Kurzfassung der Referenzkarten. Diese Datei und die drei Bilder (je ca. 1.500 Tokens) reichen. Originalentwürfe nie lesen.
 
 Bilder (vom Menschen am 30.11.2026 als Maßstab gewählt):
 - `nachtfriedhof.jpg`: Nachtfriedhof Variante B (normal), Entwurf
