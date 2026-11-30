@@ -446,3 +446,9 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 - Sprite-Export für Claude Design lief nicht mehr: wartete auf sichtbares #game (verborgen hinter Kartenauswahl) und importierte das gelöschte render-enemies-flat.js.
 - Fix: Warten auf attached, Gegner über drawEnemy, Maßstab für die größeren Stil-1-Figuren angepasst; 25 PNGs geprüft.
 - Nur .claude/skills/design/sprites.mjs (Freigabe durch den Menschen).
+
+## 2026-11-30 · developer · B-266 Grand-Prix-Ring spielbar
+- Neue Karte `race` (schlichte Optik), nach Nachtfriedhof freigeschaltet, ohne Albtraum, nicht in Endlos; Gegnertempo 1.25 (+25 % im Kartenmenü angezeigt).
+- Blätterleiste für die Kartenreiter ab 7 Karten (Desktop 5, Handy 4 im Fenster).
+- Tests auf "Karten mit Albtraum" eingegrenzt (vom Menschen freigegeben); offen: "Burg rechts am Ausgang" (Ausgang von race liegt links), Entscheidung Mensch.
+- Nicht gemergt: Testserver, Mensch entscheidet.
