@@ -360,3 +360,8 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 - Tests: npm test 930 grün (vorher 970), test:balance 26 grün, test:e2e 160 grün
 - Entscheidungen: Mensch hat das Löschen der ~70 Tests zum alten Hintergrund freigegeben; Rückfall jetzt schlichte Kacheln (Weg bleibt sichtbar, auch bei Rasterfehler). Kontrast- und Lava-Tümpel-Test prüfen jetzt gegen den gemalten Weg/Tümpel. e2e- und nm-maps-Dateien nicht zusammengelegt (Parallelität bzw. kollidierende Helfer).
 - Offen: alte Bauvorlagen in docs/design/elemente nennen noch gelöschte Dateien (historisch, nicht angepasst)
+
+## 2026-11-30 · CI · CI schneller (Parallel-Jobs, Playwright-Image)
+- Ergebnis: Branch agent/ci-schneller, ci.yml vom Menschen eingespielt, Merge durch den Menschen
+- Tests: keine Code-Änderung; Messung vorher knapp 3 min (e2e 2:38, balance 55 s)
+- Entscheidungen: e2e in 3, Balancing in 2 Shards (node --test-shard), e2e im Image playwright v1.65.1 (npm-Version gleich), alte Läufe auf Branches abbrechen; main hat keine Pflicht-Checks
