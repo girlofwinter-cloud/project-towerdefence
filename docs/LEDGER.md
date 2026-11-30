@@ -452,3 +452,9 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 - Blätterleiste für die Kartenreiter ab 7 Karten (Desktop 5, Handy 4 im Fenster).
 - Tests auf "Karten mit Albtraum" eingegrenzt (vom Menschen freigegeben); offen: "Burg rechts am Ausgang" (Ausgang von race liegt links), Entscheidung Mensch.
 - Nicht gemergt: Testserver, Mensch entscheidet.
+
+## 2026-11-30 · B-267 + Blätterleisten-Tokens · Grand-Prix-Ring Asphaltweg
+- Ergebnis: fertig, Branch agent/rennstrecke-weg, PR folgt; neue Karte, Mensch entscheidet Merge (Testserver)
+- Tests: npm test 869 grün, e2e 151 grün; Screenshot 1280x800 geprüft
+- Entscheidungen/Abweichungen: Tokens size-tabs-bar/-window/-new und 7 race-Farben; Bremsspuren enden laut Vorlage 32 Spiel-px vor der Ecke (Widerspruch zu ≥ 40), im Test ausgenommen; Start-/Ziellinie 0,5 px gekürzt; B-266 aus dem Backlog archiviert
+- Offen: tokens.json nach Claude Design veröffentlichen (Freigabe fehlte); Burg steht am Ausgang auf dem Asphalt (B-268 Zielbogen)

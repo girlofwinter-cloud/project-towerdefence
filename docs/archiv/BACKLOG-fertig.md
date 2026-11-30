@@ -472,3 +472,22 @@ Ersetzt die Skizzen-Optik (Filter) durch das ausgearbeitete Design. Nur Optik, M
 - Akzeptanzkriterien:
   - Unit-Tests: Kette entfernt ward/Schalenschicht/Elite-Schild, Gewitter-Zielwahl bevorzugt Geschützte, Schutzbruch im Umkreis.
   - Balancing wie B-257 (Normal, Albtraum, Endlos), Tabelle vorher/nachher.
+
+
+### B-266: Grand-Prix-Ring spielbar (schlichte Optik) + Balancing
+- Status: fertig (B-266: PR #196; B-267: agent/rennstrecke-weg, Testserver)
+- Aufwand: M
+- Idee: Neue Karte `race` „Grand-Prix-Ring“ nach Bauvorlage `docs/design/elemente/Karte-Rennstrecke.md` (Schritt 1). Weg [[-1,2],[5,2],[5,5],[11,5],[11,2],[17,2],[17,10],[12,10],[12,8],[6,8],[6,11],[-1,11]] (Länge 55, Ein- und Ausgang links), Hindernisse (18,1) und (11,11), Wellenfahne (0,3), Boden und Erdweg wie die Wiese (ohne Fluss/See). Freischalten nach dem Nachtfriedhof, kein Albtraum-Knopf. Neue Karte: nicht selbst mergen, Testserver, Mensch entscheidet.
+- Akzeptanzkriterien:
+  - Tests in tests/game: kein Hindernis und keine Fahnenkachel auf dem Weg, 223 Bauplätze.
+  - tests/progress.test.js um `race` in MAP_ORDER erweitert (vom Menschen freigegeben 30.11.), sonst keine Teständerung.
+  - test:balance mit starker Strategie (goldSearch, Kanonen-Mix mitmessen): Welle 20 ohne Lebensverlust möglich, Schwierigkeit „recht schwer“ gemessen; Zahlen und ggf. Ausgleich entscheidet der Mensch.
+
+### B-267: Grand-Prix-Ring: Asphaltweg mit Curbs, Markierungen und Reifenstapeln
+- Status: fertig (B-266: PR #196; B-267: agent/rennstrecke-weg, Testserver)
+- Aufwand: M
+- Idee: Bauvorlage Karte-Rennstrecke Schritt 2. Neue Tokens zuerst ins Design-System.
+- Akzeptanzkriterien:
+  - Beide Wegkanten gleich (Kontur + weiße Randlinie), Test und Screenshot-Ausschnitte waagrecht/senkrecht.
+  - Weg ohne Endkappe bis an den Bildrand; Curbs nur an Kurven; Markierungen ganz auf dem Asphalt (Test); Kontrast-Tests grün.
+  - Wiederverwendung (Wunsch Mensch 30.11.): vorhandene Rendering-Effekte und Zeichenhelfer der bisherigen Karten nutzen (z. B. gemalter Weg, Landmarken, Fahnen, Rauch, Lichter, Bewegungsschicht `drawNightmareMotion`/`NM_MOTION`, Partikel aus `fx-system`), statt neu zu bauen; neu nur, was es noch nicht gibt, und im PR begründen.
