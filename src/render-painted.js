@@ -277,7 +277,7 @@ export function buildPaintedScene(state, look = 'normal') {
     keep.push([lx - rx - 22, ly - ry - 18, lx + rx + 22, ly + ry + 18]);
   }
   const cliffTop = { kind: 'cliffTop', shape: CLIFF_TOP, dx: -71, dy: -CLIFF_TOP.box[3] - WOB };
-  const cliffLow = { kind: 'cliffLow', shape: CLIFF_LOW, dx: -71, dy: FH + WOB - CLIFF_LOW.box[1] };
+  const cliffLow = { kind: 'cliffLow', shape: CLIFF_LOW, dx: pal.cliffLowDx ?? -71, dy: FH + WOB - CLIFF_LOW.box[1] };
   for (const c of [cliffTop, cliffLow]) {
     const [x0, y0, x1, y1] = c.shape.box;
     c.box = [x0 + c.dx - WOB, y0 + c.dy - WOB, x1 + c.dx + WOB, y1 + c.dy + WOB];

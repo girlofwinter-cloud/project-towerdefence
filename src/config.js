@@ -346,7 +346,9 @@ export const MAPS = {
       painted: {
         pathKind: 'asphalt', noVignette: true,
         // B-268: keine Burg am Ausgang (Mensch, 30.11.): das Ziel markiert der Karo-Zielbogen; Randbäume lichter (Tribünen, Boxen)
-        noCastle: true, treeChance: 0.5,
+        noCastle: true, treeChance: 0.55, // Vorlage 0,5; 0,55 hält mit der Klippe mehr als 5 Randbäume (Test Rahmenwald)
+        // Klippe unten nach links versetzt (Entwurfs-px): unten Mitte steht die Fankurve, die Klippe käme sonst ganz weg
+        cliffLowDx: -490,
         // Weg: Grasschatten (path-groove), Kontur (ink), Randlinie (race-line), Asphalt, Fahrbahnmitte
         path: ['#3a6a2c', '#2b1a10', '#f6f1e4', '#6a6c73', '#80828a'],
         // Rennstrecke: Linie/Markierung, Curb rot (flag-red), Bremsspur, Karo dunkel, Reifen, Reifen oben
