@@ -375,3 +375,9 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 - NIGHTMARE.typeHp: Abschläge für Trolle (0.85) und Bosse (0.75) gestrichen; Normal unverändert (Versuch mit gesenkten Grundwerten machte Normal zu leicht, 3 Balancing-Tests rot).
 - Welle 10: Oger-König ohne Phase 2, Heilung und Magier-Schild jetzt in allen Modi (PLAIN_BOSS_WAVES statt bossBuff.plainBossWaves).
 - Tests: Albtraum-Typ-Faktor-Tests umgeschrieben (Freigabe Mensch), neuer Test „Albtraum je Typ und Welle mindestens so viele Leben wie normal“. Unit, Balancing, e2e grün.
+
+## 2026-11-30 · A2 (ohne Backlog-ID) · Albtraum-Gold-Maßstab als Test
+- Ergebnis: fertig, Branch agent/albtraum-gold-mass
+- Tests: npm test 932 grün, test:balance 26 grün + 6 todo
+- Entscheidungen/Abweichungen: perfectRun(gold) hält die Gold-Bedingung ein; Ziel Welle 20 ohne Lebensverlust je Karte als todo (GOLD_OPEN), heute keine Karte am Ziel (Welle 10-18)
+- Offen: Feinabstimmung je Karte (Mensch), dann Karte aus GOLD_OPEN streichen

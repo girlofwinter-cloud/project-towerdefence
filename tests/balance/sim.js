@@ -12,7 +12,7 @@ import { run, freeTileNearPath, mockCtx, recordEnemy, enemyExtent } from '../hel
 import { useAbility, abilityCooldownLeft, chooseBonus, bonusOfferFor } from '../../src/game.js';
 import { ENDLESS } from '../../src/config.js';
 import { ABILITIES, WIDTH, HEIGHT } from '../../src/config.js';
-import { LAVA } from '../../src/config.js';
+import { LAVA, GOLD_CONDITIONS } from '../../src/config.js';
 import { sellValue } from '../../src/game.js';
 import { meteorLife } from '../../src/game.js';
 import { meteorDamage, meteorText, FX_STYLE } from '../../src/config.js';
@@ -200,9 +200,13 @@ export function bestCoolSpot(state, rangeTiles) {
 // 28.11. (nur eine Nekromantin in Welle 15): Wiese ab 20 Türmen aufrüsten; 99 (erst alle Plätze bebauen) kippte
 // durch kleinste Änderungen in Lebensverlust in Welle 20, 20 gewinnt mit einer und zwei Nekromantinnen ohne Verlust
 export const PERFECT_BASE = { default: 7, twin: 12, meadow: 20 };
-export function perfectRun(mapId, dt, base = PERFECT_BASE[mapId] ?? PERFECT_BASE.default, mode = 'normal') {
+// gold (Albtraum-Gold-Maßstab): hält die Gold-Bedingung der Karte ein (GOLD_CONDITIONS): verbotener Turm fällt aus der
+// Reihenfolge, 'noAbilities' ohne Meteor und Kälteschock; verkauft wird ohnehin nie.
+export function perfectRun(mapId, dt, base = PERFECT_BASE[mapId] ?? PERFECT_BASE.default, mode = 'normal', gold = false) {
   const s = createGame({ mapId, mode, seed: ENDLESS_SIM_SEED });
-  const order = mapId === 'volcano' ? PERFECT_ORDER_VOLCANO : mapId === 'twin' ? PERFECT_ORDER_TWIN : PERFECT_ORDER;
+  const cond = gold ? GOLD_CONDITIONS[mapId] : null;
+  let order = mapId === 'volcano' ? PERFECT_ORDER_VOLCANO : mapId === 'twin' ? PERFECT_ORDER_TWIN : PERFECT_ORDER;
+  if (cond?.kind === 'noTower') order = order.filter((type) => type !== cond.tower);
   let lost = 0;
   while (s.status === 'playing' && s.wave < lastWave(mode)) {
     takeBonus(s);
@@ -222,7 +226,7 @@ export function perfectRun(mapId, dt, base = PERFECT_BASE[mapId] ?? PERFECT_BASE
       if (spot) { buildTower(s, type, spot.c, spot.r); again = true; }
     }
     const before = s.lives;
-    perfectWave(s, dt);
+    perfectWave(s, dt, cond?.kind !== 'noAbilities');
     lost += before - s.lives;
   }
   assert.equal(s.abilities.repair.uses, 0, 'keine Reparatur');
@@ -230,7 +234,7 @@ export function perfectRun(mapId, dt, base = PERFECT_BASE[mapId] ?? PERFECT_BASE
 }
 
 // Eine Welle des perfekten Spiels: Meteor auf den vordersten Gegner in den letzten 12 Kacheln, Kälteschock in den letzten 6
-function perfectWave(s, dt) {
+function perfectWave(s, dt, abilities = true) {
   startWave(s);
   for (let k = 0; k < Math.round(600 / dt) && s.waveActive && s.status === 'playing'; k++) {
     update(s, dt);
@@ -239,7 +243,7 @@ function perfectWave(s, dt) {
       const rest = enemyPath(s, e).length - e.dist;
       if (!front || rest < front.rest) front = { e, rest };
     }
-    if (front && front.rest < 12 * TILE) {
+    if (abilities && front && front.rest < 12 * TILE) {
       useAbility(s, 'meteor', front.e.x, front.e.y);
       if (front.rest < 6 * TILE) useAbility(s, 'freeze');
     }
