@@ -2042,3 +2042,61 @@ test('Rennstrecke: Asphalt reicht ohne Seitenzonen und mit über den Bildrand, R
   assert.equal((svg.match(/<g class="tires">/g) || []).length, 2, 'zwei Reifenstapel');
   assert.ok(!svg.includes('id="vignette-frame"'), 'Rand ohne Abdunkeln');
 });
+
+// ---------- B-269: Grand-Prix-Ring, Bewegung im Normal-Look ----------
+test('B-269 Rennstrecke: 42/20 Teilchen, alle Köpfe genau einmal, Bewegungsteile nicht auf Bauplätzen', async () => {
+  const { motionParticles } = await import('../src/render-nightmare.js');
+  const { canBuild } = await import('../src/game.js');
+  const { NM_MOTION, RACE_DECO } = await import('../src/config.js');
+  const { buildPaintedScene } = await import('../src/render-painted.js');
+  const s = createGame({ mapId: 'race' });
+  const marks = buildPaintedScene(s).marks;
+  const d = motionParticles('race', false, [], marks, 'normal'), h = motionParticles('race', true, [], marks, 'normal');
+  assert.equal(d.length, 42);
+  assert.equal(h.length, 20);
+  assert.ok(d.length <= NM_MOTION.maxDesktop && h.length <= NM_MOTION.maxCompact);
+  const count = (l, k) => l.filter((p) => p.kind === k).length;
+  for (const [k, n] of [['flutter', [13, 8]], ['spin', [1, 1]], ['lamp', [1, 1]], ['beacon', [1, 1]], ['cheer', [24, 8]], ['smoke', [2, 1]]]) {
+    assert.deepEqual([count(d, k), count(h, k)], n, k);
+  }
+  // Handy: weniger springen, aber jeder Kopf der Rasterlücken bleibt sichtbar (genau einmal)
+  const heads = (l) => l.filter((p) => p.kind === 'cheer').flatMap((p) => p.heads.map((q) => `${q[0]},${q[1]}`));
+  assert.equal(heads(d).length, RACE_DECO.cheer);
+  assert.deepEqual([...heads(h)].sort(), [...heads(d)].sort());
+  assert.deepEqual(new Set(heads(d)), new Set(marks.crowd.map(([x, y]) => `${x},${y}`)), 'Köpfe = Marken crowd');
+  // Ankerpunkte: im Rand oder auf nicht bebaubaren Kacheln
+  const pts = d.flatMap((p) => p.heads || p.pts || [[p.x, p.y]]);
+  for (const [x, y] of pts) {
+    const inField = x >= 0 && x < COLS * TILE && y >= 0 && y < ROWS * TILE;
+    assert.ok(!inField || !canBuild(s, Math.floor(x / TILE), Math.floor(y / TILE)).ok, `Teilchen auf Bauplatz bei ${x},${y}`);
+  }
+});
+
+test('B-269 Rennstrecke: reduced motion steht (Ampel 3 Lampen, Rotlicht an, Fahnen gerade, kein Rauch), sonst Bewegung', async () => {
+  const { drawNightmareMotion } = await import('../src/render-nightmare.js');
+  const { NM_MOTION, MAPS: M } = await import('../src/config.js');
+  const s = createGame({ mapId: 'race' });
+  const rec = (t, reduced, compact = false) => {
+    const calls = [];
+    const ctx = new Proxy({}, { get: (_, k) => (...a) => { calls.push([k, ...a]); return { addColorStop() {} }; }, set: (_, k, v) => { calls.push(['=' + String(k), v]); return true; } });
+    drawNightmareMotion(ctx, s, t, reduced, compact, [], {}, 'normal');
+    return calls;
+  };
+  for (const compact of [false, true]) assert.deepEqual(rec(0, true, compact), rec(2.3, true, compact), 'reduced motion steht still');
+  assert.notDeepEqual(rec(0.2, false), rec(0.7, false), 'bewegt sich');
+  // Ampel: genau still Lampen rot (Kreise r = lamp.r)
+  const lamps = (calls) => calls.filter((c) => c[0] === 'arc' && c[3] === NM_MOTION.lamp.r).length;
+  assert.equal(lamps(rec(0, true)), NM_MOTION.lamp.still);
+  assert.equal(lamps(rec(0.1, false)), 0, 'Startfolge beginnt dunkel');
+  assert.equal(lamps(rec(3.2, false)), NM_MOTION.lamp.n, 'alle an vor dem Start');
+  assert.equal(lamps(rec(4.0, false)), 0, 'dann aus');
+  // Rotlicht an (volle Deckkraft vor dem Kreis r = beacon.r), kein Rauch (kein Sprite/Ellipse nach smoke)
+  const red = M.race.theme.painted.race.lampRed;
+  const calls = rec(0, true);
+  const bi = calls.findIndex((c) => c[0] === 'arc' && c[3] === NM_MOTION.beacon.r);
+  assert.ok(bi > 0);
+  const alpha = calls.slice(0, bi).filter((c) => c[0] === '=globalAlpha').at(-1)[1];
+  assert.equal(alpha, 1, 'Rotlicht an');
+  assert.ok(calls.slice(0, bi).some((c) => c[0] === '=fillStyle' && c[1] === red));
+  assert.equal(calls.filter((c) => c[0] === 'drawImage' || (c[0] === 'ellipse' && c[3] === c[4])).length, 0, 'kein Rauch');
+});

@@ -362,7 +362,7 @@ export const MAPS = {
           ads: ['#2e7a3a', '#a8412c', '#b9851d', '#1f5d96', '#6a4a9a'],
           // Publikum: Hemden (heart, gold, hp-good, ab-freeze-a, level-3, race-team-violet, cream, ice-deep), Köpfe race-skin-1..4
           shirts: ['#e0393e', '#f2c14e', '#74d048', '#8fd8f2', '#ff8a3d', '#a98ae0', '#fff3d2', '#1f5d96'],
-          skins: ['#f0c9a0', '#d9a477', '#a86f48', '#7fbf6a'], shadow: 'rgba(20,30,10,0.35)' },
+          skins: ['#f0c9a0', '#d9a477', '#a86f48', '#7fbf6a'], shadow: 'rgba(20,30,10,0.35)', lampRed: '#ff4a3a' },
         // Reifenstapel außen an den Kurven (17,2) und (12,10): [Form, Maßstab] (Entwurf 48 -> 57)
         obstacleShapes: { '18,1': ['tires', 1.19], '11,11': ['tires', 1.19] },
       },
@@ -1311,6 +1311,12 @@ export const RACE_DECO = {
   tires: [[1176, -30], [-40, 840]], tireScale: 1.19,
   // Leitplanken: [x0, y0, x1, y1] als Mittellinie, Strich 6 ink + 3 race-steel; rechts Lücke an den Garagen
   rails: [[300, -2, 1000, -2], [1143, 0, 1143, 380], [1143, 732, 1143, 798], [420, 800, 820, 800]], railW: [6, 3],
+  // B-269 Bewegung: Fähnchen im Publikum (Mast oben, Entwurfs-px; oben 5, links 2, unten 1), Mast 6 Spiel-px, Tuch 6 x 4;
+  // Karo-Fahne der Rennleitung 20 x 13 Spiel-px (nach links, rechts endet der Canvas); Fahnen der Posten (Drehpunkt Fuß + (12, -36))
+  fanFlags: [[380, -62], [520, -62], [660, -62], [800, -62], [940, -62], [-45, 330], [-45, 520], [640, 818]],
+  fanFlag: { w: 6, h: 4, pole: 6 }, controlFlag: { w: -20, h: 13, tip: 1.6 }, marshalPivot: [12, -36],
+  marshalFlags: ['#74d048', '#f2c14e', '#3a7bd5', '#f2c14e'], // grün (hp-good), gelb (gold), blau (castle-flag), gelb
+  smoke: { color: '#f6f1e4', alpha: 0.6, r: 3, lift: 13, period: 3 }, // Grillrauch (race-line)
 };
 
 // Stil 1, Plan G9: Palette und Elemente des gemalten Hintergrunds. Basis = Wiese (Farben aus dem Entwurf);
@@ -1920,6 +1926,14 @@ export const NM_MOTION = {
   pulse: { period: 2.6, alpha: [0.45, 1], r: 14 },
   smoke: { period: 3.6, lift: 60, grow: [0.6, 1.6], r: 10, fade: 0.15 },
   bob: { period: 3.2, amp: 9 },
+  // B-269 Grand-Prix-Ring (Spiel-px, Sekunden): Fahne flattert (Scherung, Tuchspitze hebt sich um tip), Rotor dreht
+  // (scaleX 1 -> -1 -> 1), Startampel (alle step s eine Lampe mehr, hold s alle an, dann aus; reduced: still Lampen an),
+  // Rotlicht (an für den Anteil on, sonst Deckkraft off), Publikum springt (Kopf r, Schultern body, Sprung jump)
+  flutter: { period: 1.6, tip: 1.2 },
+  spin: { period: 0.5, blade: 34, width: [3, 1.4] },
+  lamp: { period: 4.8, step: 0.6, hold: 0.6, n: 5, still: 3, r: 4.2 },
+  beacon: { period: 1.2, on: 0.6, off: 0.2, r: 2.5 },
+  cheer: { period: 0.9, jump: 2, r: 2.2, body: [3.2, 2.1], bodyDy: 3.5 },
   sprite: 32,
   maxDesktop: 60,
   maxCompact: 28,

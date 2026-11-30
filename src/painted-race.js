@@ -152,11 +152,13 @@ export function raceCrowd() {
   C.cols.forEach((x, i) => { for (let y = C.row0 + (i % 2) * C.shift; y <= cy1; y += C.step) add(x, y); });
   const F = RD.fans;
   F.rows.forEach((y, i) => { for (let x = F.box[0] + 6 + (i % 2) * F.shift; x <= F.box[2] - 6; x += F.step) add(x, y); });
-  // springende Köpfe: ohne Wiederholung, Reihenfolge = Zufall (das Handy nimmt jeden dritten)
-  const cheer = [];
-  while (cheer.length < Math.min(RD.cheer, heads.length)) {
+  // springende Köpfe: ohne Wiederholung, Reihenfolge = Zufall; nicht aus der vordersten Reihe der Haupttribüne
+  // (deren Schultern liegen hinter den Werbebanden, die Bewegungsschicht malt darüber)
+  const cheer = [], front = rows.at(-1);
+  const free = heads.filter((h) => h.y !== front).length;
+  while (cheer.length < Math.min(RD.cheer, free)) {
     const i = Math.floor(rnd() * heads.length);
-    if (!cheer.includes(i)) cheer.push(i);
+    if (heads[i].y !== front && !cheer.includes(i)) cheer.push(i);
   }
   return { heads, cheer };
 }
