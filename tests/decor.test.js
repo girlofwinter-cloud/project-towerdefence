@@ -145,3 +145,21 @@ test('Rennstrecke Entwurf: Tribüne/Ampel/Landeplatz im linken Rand, Ampel nicht
   assert.ok(svg.includes('id="p-mow"') && !buildPaintedSvg(createGame({ mapId: 'meadow' })).includes('p-mow'), 'Mähmuster nur auf race');
   assert.ok(svg.includes('RENNLEITUNG'));
 });
+
+// Grand-Prix-Ring (30.11.): Haupttribüne oben wieder da (zusätzlich zur linken), über die ganze Breite samt Seitenzonen
+test('Rennstrecke: Tribüne mit Werbebanden im oberen Rand über die ganze Breite, springende Köpfe auch oben', async () => {
+  const { raceDecoParts, raceCrowd } = await import('../src/painted-race.js');
+  const { buildPaintedSvg } = await import('../src/render-painted.js');
+  const { RACE_DECO, PAINTED_STYLE } = await import('../src/config.js');
+  const FW = COLS * PAINTED_STYLE.unit;
+  const top = raceDecoParts().find((p) => p.kind === 'topStand');
+  assert.ok(top, 'Tribüne oben');
+  assert.ok(top.box[1] < 0 && RACE_DECO.top.box[3] < 0, 'im oberen Rand');
+  assert.ok(top.box[0] < -500 && top.box[2] > FW + 500, 'über die ganze Breite und in die Seitenzonen');
+  const { heads, cheer } = raceCrowd();
+  const up = cheer.filter((i) => heads[i].y < 0).length;
+  assert.ok(up > 0 && up < RACE_DECO.cheer, 'springende Köpfe oben und links');
+  const svg = buildPaintedSvg(createGame({ mapId: 'race' }));
+  assert.ok(svg.includes('class="race-stand-top"') && svg.includes('class="race-stand"'), 'beide Tribünen');
+  for (const t of RACE_DECO.ads.texts) assert.ok(svg.split(`>${t}<`).length - 1 >= 2, `Bande ${t} oben und links`);
+});

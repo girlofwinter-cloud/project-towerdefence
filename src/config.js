@@ -1292,6 +1292,13 @@ export const RACE_DECO = {
   // 7 (ink) + 3 (flag-red, Strich 14/14); davor zum Feld hin die Werbebanden (senkrecht) und eine Leitplanke
   stand: { box: [-114, 196, -40, 536], cols: [-102, -90, -78, -66, -54], row0: 206, step: 13, shift: 6, roof: [7, 3, 14] },
   ads: { x: [-38, -26], h: 68, font: 9, maxText: 62, texts: ['GOBLIN-GRIP REIFEN', 'OGERKRAFT ÖL', 'FUNKENBRÄU', 'TROLLHAMMER BREMSEN', 'KOBOLD-KOLBEN'] },
+  // Haupttribüne oben (wieder da, 30.11.): über die ganze Breite samt Seitenzonen, liegt teils hinter der HUD-Leiste.
+  // Köpfe als Muster (tile Köpfe breit), Abstand 12, Reihen 13, versetzt 6; Dachkante wie links. cheer = springende Köpfe
+  // oben (auf dem Raster des Musters, in den Lücken der HUD-Leiste), die übrigen springen auf der linken Tribüne.
+  // Werbebanden davor y -13..-1, Felder 140 breit, Texte und Farben wie links (Reihenfolge ab x 0 fortlaufend)
+  top: { box: [-2000, -54, 3140, -14], rows: [-42, -29, -16], step: 12, shift: 6, tile: 10,
+    cheer: [[-156, -42], [-114, -29], [-84, -42], [486, -29], [504, -42], [810, -29], [1164, -42], [1206, -29], [1248, -42], [1290, -29]],
+    ads: { y: [-13, -1], w: 140, maxText: 130 } },
   // Startampel links neben der Wellenfahne: Kasten 36 x 86, 5 Lampen r 7 senkrecht im Abstand 15, Mast bis zum Fuß
   lights: { box: [-146, 2, -110, 88], lampX: -128, lamps: [15, 30, 45, 60, 75], r: 7, foot: 97 },
   // Zielbogen an der Ausfahrt: Pfosten x -7 (Füße y 618 und 698), Banner Karo, Schild ink 14 x 36, „ZIEL“ 11 px, 3 Herzwimpel r 5
@@ -1314,7 +1321,7 @@ export const RACE_DECO = {
   rails: [[-21, 196, -21, 536], [300, -2, 1000, -2], [1143, 0, 1143, 340], [380, 802, 860, 802]], railW: [6, 3],
   // B-269 Bewegung: Fähnchen im Publikum (Mast oben, Entwurfs-px), Mast 6 Spiel-px, Tuch 6 x 4;
   // Karo-Fahne der Rennleitung 20 x 13 Spiel-px (nach links); Fahnen der Posten (Drehpunkt Fuß + (12, -36))
-  fanFlags: [[-96, 228], [-72, 270], [-96, 314], [-60, 356], [-84, 398], [-72, 440], [-96, 482], [-60, 520]],
+  fanFlags: [[-96, 228], [-96, 314], [-84, 398], [-96, 482], [-60, 520], [-120, -62], [492, -62], [1260, -62]], // 5 links, 3 oben
   fanFlag: { w: 6, h: 4, pole: 6 }, controlFlag: { w: -20, h: 13, tip: 1.6 }, marshalPivot: [12, -36],
   marshalFlags: ['#74d048', '#f2c14e', '#3a7bd5', '#f2c14e'], // grün (hp-good), gelb (gold), blau (castle-flag), gelb
   smoke: { color: '#f6f1e4', alpha: 0.6, r: 3, lift: 13, period: 3 }, // Grillrauch (race-line)

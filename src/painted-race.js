@@ -148,10 +148,11 @@ export function raceCrowd() {
   const heads = [];
   const S = RD.stand, y1 = S.box[3] - 6;
   S.cols.forEach((x, i) => { for (let y = S.row0 + (i % 2) * S.shift; y <= y1; y += S.step) heads.push({ x, y, shirt: Math.floor(rnd() * 8), skin: Math.floor(rnd() * 4) }); });
-  // springende Köpfe: ohne Wiederholung, Reihenfolge = Zufall
-  const cheer = [];
+  // springende Köpfe: zuerst die der oberen Tribüne (feste Lücken im Muster), dann links ohne Wiederholung, Reihenfolge = Zufall
+  const left = heads.length, cheer = [];
+  for (const [x, y] of RD.top.cheer) { cheer.push(heads.length); heads.push({ x, y, shirt: Math.floor(rnd() * 8), skin: Math.floor(rnd() * 4) }); }
   while (cheer.length < Math.min(RD.cheer, heads.length)) {
-    const i = Math.floor(rnd() * heads.length);
+    const i = Math.floor(rnd() * left);
     if (!cheer.includes(i)) cheer.push(i);
   }
   return { heads, cheer };
@@ -163,6 +164,7 @@ export function raceDecoParts() {
   const add = (kind, b) => out.push({ kind, box: b });
   const hw = RD.railW[0] / 2;
   add('stand', box(RD.stand.box[0], RD.stand.box[1] - 4, RD.rails[0][0] + hw, RD.stand.box[3] + 5));
+  add('topStand', box(RD.top.box[0], RD.top.box[1] - 4, RD.top.box[2], RD.top.ads.y[1] + 4));
   const L = RD.lights;
   add('lights', box(L.box[0], L.box[1], L.box[2], L.foot + 2));
   const A = RD.arch;
@@ -224,6 +226,40 @@ const car = (x, yb, w, team, C) => {
     + `<path d="M${f(m - r + 5)} ${yb - 15} Q${f(m - r + 5)} ${yb - 23} ${f(m)} ${yb - 23} Q${f(m + r - 5)} ${yb - 23} ${f(m + r - 5)} ${yb - 15} Z" fill="url(#p-race-glass)" stroke="${OL}" stroke-width="1.2"/>`;
 };
 
+// Haupttribüne oben: Grund, Publikum als Muster (Sitzreihen und Köpfe), Lücken für die springenden Köpfe, Dachkante, Werbebanden
+function topStandSvg(C) {
+  const T = RD.top, [x0, y0, x1, y1] = T.box, H = RD.head, n = T.tile, w = n * T.step, py = T.rows[0] - 8, h = T.rows.length * 13;
+  let s = RD.seed + 1;
+  const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  const person = (x, y, shirt, skin) => `<ellipse cx="${x}" cy="${y + H.bodyDy}" rx="${H.body[0]}" ry="${H.body[1]}" fill="${C.shirts[shirt]}" stroke="${OL}" stroke-width="1.2"/>`
+    + `<circle cx="${x}" cy="${y}" r="${H.r}" fill="${C.skins[skin]}" stroke="${OL}" stroke-width="1.2"/>`;
+  let tile = T.rows.map((y) => `<path d="M0 ${y - py + 6} H${w}" stroke="${C.standLine}" stroke-width="3"/>`).join('');
+  T.rows.forEach((y, r) => {
+    const first = [];
+    for (let k = 0; k < n; k++) {
+      const x = k * T.step + (r % 2) * T.shift, sh = Math.floor(rnd() * 8), sk = Math.floor(rnd() * 4);
+      if (k === 0) first.push(sh, sk);
+      tile += person(x, y - py, sh, sk);
+    }
+    if (r % 2 === 0) tile += person(w, y - py, ...first); // Kopf an der Kachelkante (Muster nahtlos)
+  });
+  // Lücke je springendem Kopf: Tribünengrund und Sitzreihe übermalen (Nachbarn bleiben frei)
+  const gaps = T.cheer.map(([x, y]) => rect([x - 5.5, y - 4.4, x + 5.5, y + 8.6], `fill="${C.stand}"`) + `<path d="M${x - 5.5} ${y + 6} H${x + 5.5}" stroke="${C.standLine}" stroke-width="3"/>`).join('');
+  const A = T.ads, AD = RD.ads, k0 = Math.floor(x0 / A.w);
+  let ads = '';
+  for (let k = k0; k * A.w < x1; k++) {
+    const i = ((k % 5) + 5) % 5, ax = k * A.w;
+    ads += rect([ax, A.y[0], ax + A.w, A.y[1]], `fill="${C.ads[i]}" stroke="${OL}" stroke-width="1.5"`)
+      + label(ax + A.w / 2, A.y[0] + AD.font * 0.8, AD.texts[i], AD.font, C.cream, 0, A.maxText);
+  }
+  return `<g class="race-stand-top"><defs><pattern id="p-race-crowd" x="0" y="${py}" width="${w}" height="${h}" patternUnits="userSpaceOnUse">${tile}</pattern></defs>`
+    + `<rect x="${x0}" y="${A.y[1]}" width="${x1 - x0}" height="4" fill="${C.shadow}"/>`
+    + rect(T.box, `fill="${C.stand}" stroke="${OL}" stroke-width="3"`) + rect(T.box, 'fill="url(#p-race-crowd)"') + gaps
+    + `<path d="M${x0} ${y0 + 3.5} H${x1}" stroke="${OL}" stroke-width="${RD.stand.roof[0]}"/>`
+    + `<path d="M${x0} ${y0 + 3.5} H${x1}" stroke="${C.red}" stroke-width="${RD.stand.roof[1]}" stroke-dasharray="${RD.stand.roof[2]} ${RD.stand.roof[2]}"/>`
+    + ads + '</g>';
+}
+
 // Rand-Deko als SVG (Entwurfs-px), Normal-Look; c = Palette der Karte
 export function raceDecoSvg(c) {
   const C = c.race;
@@ -253,6 +289,7 @@ export function raceDecoSvg(c) {
       + label((ax0 + ax1) / 2 + AD.font * 0.36, ay + AD.h / 2, t, AD.font, C.cream, -90, AD.maxText));
   });
   out.push(rail(RD.rails[0], C) + '</g>');
+  out.push(topStandSvg(C));
   // Startampel neben der Wellenfahne: Mast, Kasten, 5 Lampen (aus) senkrecht
   const L = RD.lights, [lx0, ly0, lx1, ly1] = L.box;
   out.push(`<g class="race-lights">${shadow(L.lampX, L.foot, 6, 2.5, C)}${vline(L.lampX, ly1, L.foot, 7, OL)}${vline(L.lampX, ly1, L.foot, 3, C.steel)}`
