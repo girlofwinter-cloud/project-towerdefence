@@ -17,7 +17,7 @@ const throwingStorage = { getItem() { throw new Error('verboten'); }, setItem() 
 test('Konfiguration: Schlüssel und Sterne-Grenzen', () => {
   assert.equal(PROGRESS_KEY, 'td-progress-v1');
   assert.deepEqual(STAR_LIVES_SHARE, [0, 0.5, 1]);
-  assert.deepEqual(MAP_ORDER, ['meadow', 'ice', 'fork', 'twin', 'volcano', 'graveyard']); // B-098: Wald entfernt, B-099: Zwei Fronten neu, B-030: Vulkan, B-211: Nachtfriedhof
+  assert.deepEqual(MAP_ORDER, ['meadow', 'ice', 'fork', 'twin', 'volcano', 'graveyard', 'race']); // B-098: Wald entfernt, B-099: Zwei Fronten neu, B-030: Vulkan, B-211: Nachtfriedhof, B-266: Grand-Prix-Ring
 });
 
 test('starsFor: Niederlage 0, Sieg 1 bis 3 nach übrigen Leben', () => {

@@ -328,6 +328,17 @@ export const MAPS = {
       },
     },
   },
+  // Grand-Prix-Ring (B-266, Bauvorlage Karte-Rennstrecke Schritt 1): langer Rundkurs, Ein- und Ausgang beide links
+  // (Zeile 2 rein, Zeile 11 raus). Schlichte Optik wie die Wiese ohne Fluss/See; Asphalt, Rand-Deko und Bewegung folgen
+  // (B-267 bis B-269). noNightmare: kein Albtraum auf dieser Karte (Entscheidung des Menschen 30.11.).
+  race: {
+    name: 'Grand-Prix-Ring',
+    waypoints: [[-1, 2], [5, 2], [5, 5], [11, 5], [11, 2], [17, 2], [17, 10], [12, 10], [12, 8], [6, 8], [6, 11], [-1, 11]],
+    obstacles: [[18, 1], [11, 11]], // außen an den Kurven (17,2) und (12,10)
+    flagTiles: [[0, 0]], // Wellenfahne über dem Eingang (flagAt: oben und unten je 1 Kachel, Gleichstand -> oben; Vorlage nannte [0,3]) (Test: flagTilesOf)
+    noNightmare: true,
+    theme: { painted: true },
+  },
 };
 export const DEFAULT_MAP_ID = 'meadow';
 
@@ -1740,6 +1751,7 @@ export const SOUND = {
       twin:    { file: 'music-twin', gain: 0.55 },
       volcano: { file: 'music-volcano', gain: 0.6 },
       graveyard: { file: 'music-volcano', gain: 0.6 }, // B-211: Vorschlag, eigener Titel offen
+      race:    { file: 'music-old-tower-inn', gain: 1 }, // B-266: wie die Wiese (Entscheidung des Menschen)
     },
     // B-187: eigener Titel je Karte im Albtraum-Modus (Vorrang vor dem Kartentitel). Format wie byMap;
     // file: null = kein eigener Albtraum-Titel -> Kartentitel, dann Rückfall file. gain wie bei byMap.

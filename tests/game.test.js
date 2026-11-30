@@ -4271,3 +4271,42 @@ test('B-257: Abklingzeit nimmt den Rest des Teilschritts mit, ohne Schüsse nach
   assert.equal(s.projectiles.length, n + 1);
   assert.ok(tower.cooldown >= rate - 0.05 - 1e-9);
 });
+
+// B-266: Grand-Prix-Ring (Bauvorlage Karte-Rennstrecke Schritt 1)
+test('B-266 Grand-Prix-Ring: Weg rechtwinklig, Länge 55, 54 Feldkacheln ohne Doppel, Ein- und Ausgang links', () => {
+  const wps = MAPS.race.waypoints;
+  for (let i = 1; i < wps.length; i++) {
+    const [a, b] = [wps[i - 1], wps[i]];
+    assert.ok(a[0] === b[0] || a[1] === b[1], `Abschnitt ${i} rechtwinklig`);
+  }
+  let len = 0;
+  const seen = new Set();
+  for (let i = 1; i < wps.length; i++) {
+    const [[c0, r0], [c1, r1]] = [wps[i - 1], wps[i]];
+    const n = Math.abs(c1 - c0) + Math.abs(r1 - r0);
+    len += n;
+    for (let k = i === 1 ? 0 : 1; k <= n; k++) {
+      const key = `${c0 + Math.sign(c1 - c0) * k},${r0 + Math.sign(r1 - r0) * k}`;
+      assert.ok(!seen.has(key), `Kachel ${key} doppelt`);
+      seen.add(key);
+    }
+  }
+  assert.equal(len, 55);
+  const inField = [...pathTiles(wps)].filter((k) => { const [c, r] = k.split(',').map(Number); return c >= 0 && c < COLS && r >= 0 && r < ROWS; });
+  assert.equal(inField.length, 54);
+  assert.equal(wps[0][0], -1);
+  assert.equal(wps.at(-1)[0], -1);
+});
+
+test('B-266 Grand-Prix-Ring: Hindernisse und Fahnenkachel nicht auf dem Weg, 223 Bauplätze, kein Albtraum', () => {
+  const tiles = pathTiles(MAPS.race.waypoints);
+  for (const [c, r] of [...MAPS.race.obstacles, ...MAPS.race.flagTiles]) assert.ok(!tiles.has(`${c},${r}`), `${c},${r} liegt auf dem Weg`);
+  assert.equal(MAPS.race.obstacles.length, 2);
+  assert.equal(MAPS.race.flagTiles.length, 1);
+  const s = createGame({ mapId: 'race' });
+  let free = 0;
+  for (let c = 0; c < COLS; c++) for (let r = 0; r < ROWS; r++) if (canBuild(s, c, r).ok) free++;
+  assert.equal(free, 223); // 280 - 54 Weg - 2 Hindernisse - 1 Fahne
+  assert.equal(MAPS.race.noNightmare, true);
+  assert.equal(MAPS.race.water, undefined);
+});

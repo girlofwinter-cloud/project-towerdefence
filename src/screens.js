@@ -3,7 +3,7 @@
 // und wird nur von main.js aufgerufen. Fortschritt wird hier nur gelesen, nie gespeichert.
 import { MAPS, MAX_WAVES, ENDLESS, STAR_LIVES_SHARE, START_LIVES, VIEW_WIDTH, VIEW_HEIGHT, FRAME_MARGIN, SCREENS, BADGE_TIERS, GOLD_CONDITIONS, COSMETICS, NM_STYLE_OF_MAP, NM_ENEMY_STYLE, TOWER_TYPES } from './config.js';
 import { NM_STYLE_NAME, NM_WOOD_OF_MAP } from './nm-wood.js';
-import { MAP_ORDER, mapProgress, isUnlocked, isNightmareUnlocked, nightmareProgress, badgeCount, BADGE_MAX, endlessProgress, endlessUnlocked, endlessBadgeCount, nextEndlessMilestone } from './progress.js';
+import { MAP_ORDER, NIGHTMARE_MAP_ORDER, mapProgress, isUnlocked, isNightmareUnlocked, nightmareProgress, badgeCount, BADGE_MAX, endlessProgress, endlessUnlocked, endlessBadgeCount, nextEndlessMilestone } from './progress.js';
 import { isGoldTowersUnlocked, isNightUnlocked, goldMapsProgress, nightLookChosen, goldTowersChosen, setNightLook, setGoldTowers } from './cosmetics.js';
 import { badgeSvg, HORN_L, HORN_R, FACE, EYE_L, EYE_R } from './badge-art.js';
 import { createGame } from './game.js';
@@ -22,7 +22,7 @@ export function parseMapSelectValue(value) {
 export function mapSelectOptions({ testMode = false } = {}) {
   const ids = Object.keys(MAPS);
   const opts = ids.map((mapId) => ({ value: mapId, mapId, mode: 'normal' }));
-  if (testMode) for (const mapId of ids) opts.push({ value: mapSelectValue(mapId, 'nightmare'), mapId, mode: 'nightmare' });
+  if (testMode) for (const mapId of NIGHTMARE_MAP_ORDER) opts.push({ value: mapSelectValue(mapId, 'nightmare'), mapId, mode: 'nightmare' });
   return opts;
 }
 
@@ -38,7 +38,7 @@ export function mapCards(progress, { allOpen = false } = {}) {
     const label = open
       ? `${name}, ${stars} von ${STAR_COUNT} Sternen, ${bestWave > 0 ? `beste Welle ${bestWave}` : 'noch nicht gespielt'}`
       : `${name}, gesperrt: gewinne erst ${lockedBy}`;
-    const nightmare = open && (allOpen || isNightmareUnlocked(progress, id)); // B-182: Knopf „Albtraum“
+    const nightmare = open && NIGHTMARE_MAP_ORDER.includes(id) && (allOpen || isNightmareUnlocked(progress, id)); // B-182: Knopf „Albtraum“ (B-266: nicht auf Karten ohne Albtraum)
     return { id, name, open, stars, bestWave, line, label, nightmare };
   });
 }
@@ -263,6 +263,7 @@ export const MAP_INFO = {
   twin: { desc: 'Zwei getrennte Wege laufen erst kurz vor der Burg zusammen. Ein Turm am Zusammenfluss reicht nicht.', facts: ['2 getrennte Wege', 'Erst vor der Burg vereint'] },
   volcano: { desc: 'Ein Lavafluss quert die Karte. Lava verbrennt Gegner am Weg, Türme direkt daneben überhitzen.', facts: ['Lava schadet Gegnern', 'Türme an Lava langsamer'] },
   graveyard: { desc: 'Ein Schlangenweg zur Burg. Aus zwei Friedhöfen kriechen Skelett-Trupps über Nebenwege dazu.', facts: ['2 Friedhöfe, Skelett-Trupps', 'Gräber nicht bebaubar'] },
+  race: { desc: 'Ein langer Rundkurs mit Haarnadel und Serpentine. Start und Ziel liegen beide links.', facts: ['1 Eingang, sehr langer Weg', 'Start und Ziel links'] },
 };
 export const ENDLESS_SOON = 'Endlos kommt bald'; // Knopf ausgegraut, solange Endlos nicht fertig ist (ENDLESS_RELEASED)
 export const ENDLESS_NEED = 'Erst Normal gewinnen'; // B-253: Nebenzeile des Reiters und Kasten, Endlos gesperrt
@@ -345,11 +346,12 @@ export function bookView(card, view, progress, runs = {}, { endlessReady = true 
   const starText = stars >= STAR_COUNT ? `alle ${STAR_COUNT} Sterne` : `${stars} von ${STAR_COUNT} Sternen`;
   const status = bestWave > 0 ? `Beste Welle ${bestWave} / ${MAX_WAVES} · ${starText}` : 'Noch nicht gespielt';
   const nextId = MAP_ORDER[i + 1];
+  const nm = NIGHTMARE_MAP_ORDER.includes(id); // B-266: Karte ohne Albtraum: kein Hinweis darauf
   const boxes = [
     [`Welle ${MAX_WAVES} schaffen`, nextId ? `Ein Sieg öffnet ${MAPS[nextId].name}` : endlessReady ? 'Ein Sieg öffnet den Endlos-Modus' : 'Der letzte Sieg fehlt noch'],
-    [`2. Stern: mit ${Math.ceil(STAR_LIVES_SHARE[1] * START_LIVES)} Leben gewinnen`, endlessReady ? 'Ein Sieg öffnet auch den Endlos-Modus' : 'Ein Schritt zum Albtraum'],
-    ['3. Stern: ohne Lebensverlust', 'Öffnet den Albtraum'],
-    ['Albtraum-Bronze holen', `Welle ${MAX_WAVES} im Albtraum schaffen`],
+    [`2. Stern: mit ${Math.ceil(STAR_LIVES_SHARE[1] * START_LIVES)} Leben gewinnen`, endlessReady ? 'Ein Sieg öffnet auch den Endlos-Modus' : nm ? 'Ein Schritt zum Albtraum' : 'Fast perfekt'],
+    ['3. Stern: ohne Lebensverlust', nm ? 'Öffnet den Albtraum' : 'Das perfekte Spiel'],
+    nm ? ['Albtraum-Bronze holen', `Welle ${MAX_WAVES} im Albtraum schaffen`] : ['Alle Sterne geholt', 'Kein Albtraum auf dieser Karte'],
   ];
   const [next, nextSub] = boxes[Math.min(stars, STAR_COUNT)];
   return { name, status, nextHead: 'Als Nächstes', next, nextSub, goals,
@@ -470,7 +472,8 @@ export function mountStartScreen(root, opts) {
   let progress = null;
   let selected = null; // gewählte Karte (.current); bleibt beim Moduswechsel
   let view = 'normal'; // B-184: Ansicht Normal oder Albtraum (B-235: oder Endlos)
-  const viewCards = () => (view === 'endless' ? ecards : cards);
+  // B-266: in der Albtraum-Ansicht nur Karten mit Albtraum
+  const viewCards = () => (view === 'endless' ? ecards : view === 'nightmare' ? cards.filter((c) => NIGHTMARE_MAP_ORDER.includes(c.id)) : cards);
   const cardOf = (id) => viewCards().find((c) => c.id === id) ?? viewCards()[0];
   // Endlos noch nicht fertig: Knopf bleibt sichtbar, aber ausgegraut und ohne Wirkung (Testseite: offen)
   const endlessReady = opts.endlessReady ?? true;
@@ -710,7 +713,7 @@ export function cosmeticsView(progress) {
       state: unlocked ? (on ? 'An' : 'Aus') : 'Gesperrt',
       label: `${title}, ${unlocked ? (on ? 'an' : 'aus') : 'gesperrt'}` };
   };
-  const night = MAP_ORDER.map((id) => {
+  const night = NIGHTMARE_MAP_ORDER.map((id) => { // B-266: nur Karten mit Albtraum
     const r = row(`night:${id}`, id, `${COSMETICS.night.name} ${MAPS[id].name}`, isNightUnlocked(progress, id), nightLookChosen(progress, id), COS_LOCKED_NIGHT);
     const tier = nightmareProgress(progress, id).badge ?? 0;
     const style = nmStyleOf(id).name;

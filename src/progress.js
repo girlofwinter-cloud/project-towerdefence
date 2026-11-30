@@ -4,6 +4,8 @@ import { MAPS, START_LIVES, PROGRESS_KEY, STAR_LIVES_SHARE, BADGE_TIERS, NIGHTMA
 
 // Freischalt-Reihenfolge = Reihenfolge der Karten in MAPS.
 export const MAP_ORDER = Object.keys(MAPS);
+// B-266: Karten mit Albtraum (MAPS.<id>.noNightmare = kein Albtraum; zählt nicht für Abzeichen und Kosmetik)
+export const NIGHTMARE_MAP_ORDER = MAP_ORDER.filter((id) => !MAPS[id].noNightmare);
 
 // B-182: Albtraum-Ergebnisse liegen getrennt in progress.nightmare[mapId] = { bestWave } (fehlt, solange leer);
 // B-183: dazu badge (1..3, fehlt solange kein Abzeichen). Normal-Rekorde und -Sterne bleiben davon unberührt.
@@ -157,7 +159,7 @@ export function endlessUnlocked(progress, mapId) {
 
 // B-182: Albtraum-Modus einer Karte ist offen, sobald sie im Normalmodus alle Sterne hat.
 export function isNightmareUnlocked(progress, mapId) {
-  return MAP_ORDER.includes(mapId) && mapProgress(progress, mapId).stars >= STAR_LIVES_SHARE.length;
+  return NIGHTMARE_MAP_ORDER.includes(mapId) && mapProgress(progress, mapId).stars >= STAR_LIVES_SHARE.length;
 }
 
 // Erste Karte ist immer offen, jede weitere nach einem Sieg (mind. 1 Stern) auf der vorherigen.
@@ -196,9 +198,9 @@ export function nightmareBadgeFor(status, lives, maxLives, goldOk, noLoss) {
 
 // B-183: erreichte Abzeichen über alle Karten (jede Stufe zählt, Gold auf einer Karte = 3); Maximum = Kartenzahl × 3
 export function badgeCount(progress) {
-  return MAP_ORDER.reduce((sum, id) => sum + (nightmareProgress(progress, id).badge ?? 0), 0);
+  return NIGHTMARE_MAP_ORDER.reduce((sum, id) => sum + (nightmareProgress(progress, id).badge ?? 0), 0);
 }
-export const BADGE_MAX = MAP_ORDER.length * BADGE_TIERS.length;
+export const BADGE_MAX = NIGHTMARE_MAP_ORDER.length * BADGE_TIERS.length;
 
 // Trägt ein Spielende ein (verändert progress). Rekord und Sterne werden nie schlechter.
 // Rückgabe: newRecord (Wellenrekord verbessert), newStars (Sterne verbessert), unlockedMap (neu freigeschaltete Karten-ID oder null).
