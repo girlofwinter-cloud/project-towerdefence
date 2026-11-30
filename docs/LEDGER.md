@@ -470,3 +470,12 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 - Tests: npm test 876 grün, e2e 151 grün
 - Entscheidungen (Mensch): Tribüne/Ampel/Landeplatz in den linken Rand, keine Service-Straße, keine Randbäume und keine Klippe auf race (Tests painted dafür race ausgenommen), Mähmuster; Asphalt so dunkel wie der Kontrast-Test erlaubt
 - Offen: Merge entscheidet der Mensch; Hubschrauber und Posten bei 1280 klein; tokens.json in Claude Design v16
+### 2026-11-30 – Seitenzonen ohne Mindestzahl Bäume
+- Test C-Abnahme 1 (tests/painted.test.js): Prüfung „mindestens 40 Bäume in den Seitenzonen“ entfernt, auf Wunsch des Menschen.
+- Weiter geprüft: Zonenbäume außerhalb des Canvas, Rasterabstand <= 60 px, Bäume im Canvas bleiben.
+- npm test grün (860).
+
+### 2026-11-30 – Vignette komplett entfernt (agent/ohne-vignette)
+- Entscheidung des Menschen: kein dunkler Rand mehr, auf keiner Karte und in keinem Modus.
+- `render-painted.js`: Verläufe p-vig/p-vig-field, Maske p-ring, Filter p-soft und die Vignette-Rechtecke raus; `config.js`: fieldVignette/frameVignette, Paletten-`vignette`, `noVignette` und die tote NIGHT_STYLE-Vignette raus.
+- Tests umgedreht (painted, nm-maps-k3): statt "normal mit Vignette" jetzt "keine Vignette"; npm test 866/866, e2e grün.

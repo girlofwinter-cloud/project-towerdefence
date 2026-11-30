@@ -18,8 +18,6 @@ const inField = (x, y) => x >= 0 && y >= 0 && x < WIDTH && y < HEIGHT;
 const MAP_IDS = Object.keys(MAPS);
 // B-246: äußerste Wegschicht (Moorweg des Nachtfriedhofs: Schatten 69, sonst Grasfuge 86)
 const outerPathWidth = (id) => (paletteFor(id).pathKind === 'mud' ? 69 : 86);
-// B-246: Karten ohne Vignette (Nachtfriedhof, Bauvorlage Karte-Nachtfriedhof-B)
-const noVignette = (id) => !!paletteFor(id).noVignette;
 const buildableOf = (s) => {
   const out = [];
   for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) if (canBuild(s, c, r).ok) out.push([c, r]);
@@ -125,26 +123,13 @@ test('Stil 1: Burg und Klippen der Wiese liegen ganz im Rand, Fahne ragt nur üb
   assert.ok(castle[2] <= WIDTH + FRAME_MARGIN && flag[0] >= -FRAME_MARGIN, 'im Canvas');
 });
 
-test('Stil 1 (alle Karten): Vignette im Feld höchstens 0,15, starke Vignette nur im Rand (Maske spart das Feld aus)', () => {
-  for (const id of MAP_IDS) {
-    const a = buildPaintedSvg(createGame({ mapId: id }));
-    if (noVignette(id)) assert.ok(!a.includes('id="vignette-field"') && !a.includes('id="vignette-frame"'), `${id}: ohne Vignette`);
-    else checkVignette(a);
-  }
+// Entscheidung des Menschen (30.11.): Vignette komplett weg, auf keiner Karte ein dunkler Rand (ersetzt die Prüfung "Vignette im Feld höchstens 0,15, starke nur im Rand")
+test('Alle Karten: keine Vignette, kein abgedunkelter Rand', () => {
+  for (const id of MAP_IDS) checkNoVignette(buildPaintedSvg(createGame({ mapId: id })), id);
 });
 
-function checkVignette(a) {
-  const field = a.match(/<radialGradient id="p-vig-field".*?<\/radialGradient>/)[0];
-  const alphas = [...field.matchAll(/stop-opacity="([\d.]+)"/g)].map((m) => Number(m[1]));
-  assert.ok(alphas.length >= 2 && Math.max(...alphas) <= 0.15, `Feld-Vignette ${alphas}`);
-  assert.ok(PAINTED_STYLE.fieldVignette <= 0.15);
-  assert.match(a, /id="vignette-frame"[^>]*mask="url\(#p-ring\)"/, 'Rand-Vignette maskiert');
-  const mask = a.match(/<mask id="p-ring".*?<\/mask>/)[0];
-  const black = mask.match(/<rect x="(-?[\d.]+)" y="(-?[\d.]+)" width="([\d.]+)" height="([\d.]+)" fill="#000"/);
-  assert.ok(black, 'Feld in der Maske schwarz');
-  const [x, y, w, h] = black.slice(1).map(Number);
-  const U = PAINTED_STYLE.unit;
-  assert.ok(x <= 0 && y <= 0 && x + w >= COLS * U && y + h >= ROWS * U, 'Maske deckt das ganze Feld');
+function checkNoVignette(a, id) {
+  assert.ok(!/vignette|p-vig|p-ring/.test(a), `${id}: ohne Vignette`);
 }
 
 test('Stil 1: Wasserkacheln der Wiese folgen der gemalten Form (Kachelmitte im Wasser), Malerei ragt höchstens wenig in Bauplätze', () => {
@@ -354,15 +339,13 @@ test('C-Abnahme 1: buildPaintedSvg mit ext malt die Seitenzonen weiter (Wald, We
     const a = buildPaintedSvg(s, { ext });
     assert.equal(a, buildPaintedSvg(s, { ext }), `${id}: deterministisch`);
     assert.match(a, new RegExp(`viewBox="-130 -20 ${VIEW_WIDTH + 260} ${VIEW_HEIGHT + 40}" preserveAspectRatio="none"`));
-    // Bäume in den Zonen: ganz außerhalb des Canvas, dicht (Abstand des Rasters <= 60 CSS-px bei 1280x800)
+    // Bäume in den Zonen: ganz außerhalb des Canvas, Rasterabstand <= 60 CSS-px bei 1280x800 (keine Mindestzahl)
     const k = TILE / PAINTED_STYLE.unit, MU = FRAME_MARGIN / k;
     const treesOf = (svg) => [...svg.matchAll(/<g class="(?:pine|round|bare|gnarl)"><g transform="translate\(([-\d.]+) ([-\d.]+)\)/g)].map((m) => m.slice(1).join(' '));
     const old = new Set(treesOf(plain));
     const added = treesOf(a).filter((t) => !old.has(t)).map((t) => t.split(' ').map(Number));
     const FWU = COLS * PAINTED_STYLE.unit, FHU = ROWS * PAINTED_STYLE.unit;
     for (const [x, y] of added) assert.ok(x <= -MU - 40 || x >= FWU + MU || y >= FHU + MU || y <= -MU - 60, `${id}: Zonenbaum ${x},${y} außerhalb des Canvas`);
-    // race: keine Randbäume, auch nicht in den Zonen (Mensch, 30.11.)
-    if (id !== 'race') assert.ok(added.length >= 40, `${id}: dichter Wald in den Zonen (${added.length})`);
     assert.equal(treesOf(a).length, old.size + added.length, `${id}: Bäume im Canvas bleiben`);
     assert.ok(PAINTED_STYLE.sideZone.step[0] * k * 1.25 <= 60, 'Baumabstand höchstens 60 px');
     // Wege laufen bis über den Bildrand: ein Wegpunkt liegt weiter draußen als die Zone breit ist
@@ -370,8 +353,8 @@ test('C-Abnahme 1: buildPaintedSvg mit ext malt die Seitenzonen weiter (Wald, We
     const xs = [...path.matchAll(/(-?[\d.]+) (-?[\d.]+)/g)].map((m) => Number(m[1]));
     assert.ok(Math.min(...xs) < -MU - 130 / k || Math.max(...xs) > COLS * PAINTED_STYLE.unit + MU + 130 / k, `${id}: Weg reicht über die Zone hinaus`);
     // Verläufe im Nutzerraum auf dem Canvas-Rechteck: das Bild im Canvas bleibt gleich
-    assert.match(a, /<radialGradient id="p-vig-field" gradientUnits="userSpaceOnUse"/);
-    if (!noVignette(id)) checkVignette(a);
+    assert.match(a, /<radialGradient id="p-sun" gradientUnits="userSpaceOnUse"/);
+    checkNoVignette(a, id);
   }
 });
 
@@ -448,7 +431,7 @@ test('Reviewer A2: gescheitertes Neu-Rastern bei vorhandenem Bild wird nicht jed
 });
 
 // ---------- B-194: Albtraum-Karten (Palette und Rand-Deko je Karte aus src/nm-maps/<id>.js) ----------
-test('B-194 (alle Karten): Albtraum-SVG deterministisch, ohne Vignette, mit Albtraum-Palette; normal behält die Vignette', async () => {
+test('B-194 (alle Karten): Albtraum-SVG deterministisch, ohne Vignette, mit Albtraum-Palette; normal ebenfalls ohne Vignette', async () => {
   const { NM_MAPS } = await import('../src/nm-maps/index.js');
   for (const id of MAP_IDS.filter((m) => !MAPS[m].noNightmare)) { // B-266: jede Karte mit Albtraum
     const s = createGame({ mapId: id, mode: 'nightmare' });
@@ -459,8 +442,7 @@ test('B-194 (alle Karten): Albtraum-SVG deterministisch, ohne Vignette, mit Albt
     assert.ok(a.includes(NM_MAPS[id].painted.ground[0]), `${id}: Albtraum-Boden`);
     assert.equal(paletteFor(id, 'nightmare').ground[0], NM_MAPS[id].painted.ground[0]);
     const n = buildPaintedSvg(createGame({ mapId: id }));
-    if (noVignette(id)) assert.ok(!n.includes('vignette-field') && !n.includes('vignette-frame'), `${id}: normal ohne Vignette (B-246)`);
-    else assert.ok(n.includes('id="vignette-field"') && n.includes('id="vignette-frame"'), `${id}: normal mit Vignette`);
+    checkNoVignette(n, id); // normal seit 30.11. ebenfalls ohne Vignette
     assert.deepEqual(paletteFor(id), paletteFor(id, 'normal'));
   }
 });

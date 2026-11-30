@@ -18,7 +18,7 @@ test('B-199: Vulkan-Albtraum-SVG mit nm-char, Rand-Lava und Rissen, ohne Vignett
   for (const part of ['nm-char', 'nm-rand-lava', 'nm-cracks', 'class="charTree"']) assert.ok(a.includes(part), part);
   assert.ok(!a.includes('id="vignette'), 'keine Vignette');
   const normal = buildPaintedSvg(st);
-  assert.ok(!normal.includes('nm-rand-lava') && normal.includes('id="vignette'), 'Normalmodus unverändert');
+  assert.ok(!normal.includes('nm-rand-lava') && !normal.includes('id="vignette'), 'Normalmodus ohne Lava und (seit 30.11.) ohne Vignette');
 });
 
 test('B-199: Risse nur auf Kanten zwischen zwei freien Bauplätzen, Hindernisse als verkohlter Baum', () => {
