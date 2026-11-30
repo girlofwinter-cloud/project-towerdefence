@@ -365,3 +365,8 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 - Ergebnis: Branch agent/ci-schneller, ci.yml vom Menschen eingespielt, Merge durch den Menschen
 - Tests: keine Code-Änderung; Messung vorher knapp 3 min (e2e 2:38, balance 55 s)
 - Entscheidungen: e2e in 3, Balancing in 2 Shards (node --test-shard), e2e im Image playwright v1.65.1 (npm-Version gleich), alte Läufe auf Branches abbrechen; main hat keine Pflicht-Checks
+
+## 2026-11-30 · CI · e2e in 5 statt 3 Teilen
+- Ergebnis: Branch agent/ci-e2e-5, ci.yml vom Menschen eingespielt
+- Tests: keine Code-Änderung; lokal 5 Teile = 160 Tests grün, je Teil 8,5–13 s
+- Entscheidungen: 3 Teile waren ungleich (CI 28 s bis 60 s Testzeit, Node verteilt Dateien reihum); 5 Teile gleichen das ohne Teständerung aus, 6 bringen nichts mehr
