@@ -900,8 +900,10 @@ export const HEAVY_TYPES = ['tank'];
 export const NIGHTMARE_BOONS = {
   meadow: { name: 'Rückenwind', short: 'Pfeil +50 %', text: 'Pfeiltürme +50 % Schaden. Trolle und Bosse nehmen 25 % mehr Schaden und sind 15 % langsamer.',
     towerDamage: { arrow: 1.5 }, heavyDamage: 1.25, heavySpeed: 0.85 },
-  ice: { name: 'Ewiger Frost', short: 'Frost +50 %', text: 'Frosttürme +50 % Schaden und frieren stärker. Trolle und Bosse nehmen 50 % mehr Schaden und sind 15 % langsamer.',
-    towerDamage: { frost: 1.5 }, slowStrength: 1.25, heavyDamage: 1.5, heavySpeed: 0.85 },
+  // Spieltest 30.11. (Mensch: zu einfach): Frost 1.5 -> 1.25, schwere Gegner 1.5 -> 1.25; schwächster Segen, mit dem das
+  // Gold-Spiel noch gewinnt (Frost 1.25/heavy 1.25 ohne Verlangsamung der Schweren verliert dort Leben)
+  ice: { name: 'Ewiger Frost', short: 'Frost +25 %', text: 'Frosttürme +25 % Schaden und frieren stärker. Trolle und Bosse nehmen 25 % mehr Schaden und sind 15 % langsamer.',
+    towerDamage: { frost: 1.25 }, slowStrength: 1.25, heavyDamage: 1.25, heavySpeed: 0.85 },
   fork: { name: 'Gewitter', short: 'Blitz +50 %', text: 'Blitztürme +50 % Schaden. Trolle und Bosse nehmen 25 % mehr Schaden.',
     towerDamage: { lightning: 1.5 }, heavyDamage: 1.25 },
   twin: { name: 'Weitsicht', short: 'Scharfschütze +50 %', text: 'Scharfschützen +50 % Schaden. Trolle und Bosse nehmen 25 % mehr Schaden und sind 15 % langsamer.',

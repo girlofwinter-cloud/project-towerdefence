@@ -392,3 +392,9 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 - Ergebnis: fertig, Branch agent/albtraum-kartensegen (gleicher PR #190, wartet auf Spieltest)
 - Tests: npm test 942 grün, e2e 160 grün; Screenshots Desktop 1280x800 und Handy 844x390 geprüft
 - Entscheidungen/Abweichungen: Kartenbuch Segen-Chip statt zweitem Fakt; Baumenü Schild „+50 %“; Startmeldung (Handy Kurzform), Segen im Tooltip des Gold-Chips
+
+## 2026-11-30 · (ohne Backlog-ID) · Eiswelt-Segen schwächer (Spieltest: zu einfach)
+- Ergebnis: fertig, Branch agent/albtraum-kartensegen (PR #190, wartet auf Spieltest)
+- Tests: npm test 942 grün, albtraum.test.js 11 grün (Gold-Spiel Eiswelt gewinnt weiter ohne Verlust)
+- Entscheidungen/Abweichungen: Frost 1.5 -> 1.25, schwere Gegner 1.5 -> 1.25; schwächster Wert, den das Gold-Skript noch schafft
+- Offen: Skript ist deutlich schwächer als der Mensch; weiter schwächen nur mit besserem Skript oder ohne Gold-Nachweis
