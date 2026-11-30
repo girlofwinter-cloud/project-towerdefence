@@ -213,10 +213,10 @@ test('B-191/B-253 1280x800: Albtraum-Buch 820 x 570 mit 6 Reitern 356 x 80 und L
   for (const r of tabs) assert.ok(Math.abs(r.width - (r.cur ? 380 : 356)) <= 1 && Math.abs(r.height - 80) <= 1, `Reiter ${r.width} x ${r.height}`);
   for (let i = 1; i < tabs.length; i++) assert.ok(Math.abs(tabs[i].top - tabs[i - 1].bottom - 18) <= 1, 'Lücke 18');
   assert.equal(new Set(tabs.filter((r) => !r.cur).map((r) => Math.round(r.x))).size, 1, 'eine Spalte');
-  // Band links (ersetzt die Lernzeile): „Endlos offen auf n Karten“, im Buch, ohne Überlappung mit Goldknopf und Fuß
+  // Band links (ersetzt die Lernzeile): „Endlos kommt bald“ (Endlos für Spieler noch gesperrt), im Buch, ohne Überlappung mit Goldknopf und Fuß
   assert.equal(await page.isVisible('.book-ribbon'), true, 'Band sichtbar');
   const ribbon = await box(page, '.book-ribbon');
-  assert.match(await page.locator('.book-ribbon').innerText(), /Endlos offen auf \d+ Karten/);
+  assert.match(await page.locator('.book-ribbon').innerText(), /Endlos kommt bald/);
   const pages = await box(page, '.book-pages');
   assert.ok(ribbon.y >= pages.y && ribbon.y + ribbon.height <= pages.y + pages.height, `Band im Buch (${ribbon.y + ribbon.height})`);
   for (const sel of ['.book-play', '.start-foot', '.cos-open']) assert.equal(overlap(ribbon, await box(page, sel)), false, `Band überlappt ${sel}`);

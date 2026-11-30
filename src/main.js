@@ -1,5 +1,5 @@
 // Verbindet Spiel-Logik, Rendering und Bedienung (DOM, Maus, Tastatur).
-import { BADGE_TIERS, BOSS_BAR, TILE, FRAME_MARGIN, VIEW_WIDTH, VIEW_HEIGHT, PAINTED_STYLE, FIGURE_STYLE, SHOP_CARD, TOWER_TYPES, MAX_WAVES, MAPS, SPEED_STEPS, TARGET_MODES, MAX_SUBSTEP, LOW_LIVES, ABILITIES, ICON, VIEW_FIT, COIN_BURST, HUD_BAR, SOUND, meteorText } from './config.js';
+import { BADGE_TIERS, BOSS_BAR, TILE, FRAME_MARGIN, VIEW_WIDTH, VIEW_HEIGHT, PAINTED_STYLE, FIGURE_STYLE, SHOP_CARD, TOWER_TYPES, MAX_WAVES, MAPS, SPEED_STEPS, TARGET_MODES, MAX_SUBSTEP, LOW_LIVES, ABILITIES, ICON, VIEW_FIT, COIN_BURST, HUD_BAR, SOUND, meteorText, ENDLESS_RELEASED } from './config.js';
 import {
   createGame, stepGame, togglePause, buildTower, upgradeTower, sellTower, setTargetMode, startWave, setAutoWave,
   useAbility, abilityCooldownLeft, abilityMaxUses, canBuild, towerAt, towerStats, masterInfo, checkGoldCondition, maxLives,
@@ -138,6 +138,8 @@ if (motionQuery && motionQuery.addEventListener) motionQuery.addEventListener('c
 
 // Testseite (test.html bzw. index.html?test): alle Karten offen, nichts speichern, Werkzeug-Panel.
 const TEST_MODE = new URLSearchParams(location.search).has('test');
+// Endlos noch nicht fertig: für Spieler gesperrt; Testseite und ?endlos öffnen ihn (e2e, Entwicklung)
+const ENDLESS_READY = ENDLESS_RELEASED || TEST_MODE || new URLSearchParams(location.search).has('endlos');
 
 // ---------- Fortschritt (B-093) ----------
 // Schon der Zugriff auf window.localStorage kann werfen (privater Modus): dann ohne Speicher weiter.
@@ -581,6 +583,7 @@ $('restart').addEventListener('click', restart);
 const startScreen = mountStartScreen($('start-screen'), {
   getProgress: () => progress,
   allOpen: TEST_MODE,
+  endlessReady: ENDLESS_READY,
   currentMap: () => (TEST_MODE ? state.mapId : startMap(progress)),
   // Rückfrage nur, wenn schon gespielt wurde und das Spiel noch läuft
   confirmLeave: () => state.status !== 'playing' || state.wave === 0 || window.confirm(confirmLeaveText(state.mode)),
@@ -791,6 +794,7 @@ function restart({ resume = false } = {}) {
   if (mode === 'nightmare' && !TEST_MODE && !isNightmareUnlocked(progress, mapId)) mode = 'normal';
   // B-235: Endlos nur auf im Normalmodus gewonnenen Karten (Testseite: immer)
   if (mode === 'endless' && !TEST_MODE && !endlessUnlocked(progress, mapId ?? state.mapId)) mode = 'normal';
+  if (mode === 'endless' && !ENDLESS_READY) mode = 'normal';
   if (mode === 'endless') {
     const id = mapId ?? state.mapId;
     const loaded = resume ? loadRun(getStorage(), id) : null;

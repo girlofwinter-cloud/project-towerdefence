@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { MAPS, MAX_WAVES, BADGE_TIERS, GOLD_CONDITIONS, NM_STYLE_OF_MAP, NM_ENEMY_STYLE, SCREENS } from '../src/config.js';
 import { emptyProgress, MAP_ORDER } from '../src/progress.js';
-import { mapCards, moveFocus, endView, starsHtml, STAR_COUNT, mapSelectOptions, mapSelectValue, parseMapSelectValue, cosmeticsView, cosmeticsHtml, toggleCosmetic, COS_LOCKED_NIGHT, COS_LOCKED_GOLD, tabHtml, ratingHtml, bookThumbExtraHtml, bookView as bView, starCounterText, nmStyleOf, startHeadView, cosPreviewView, NM_NEED, nightmareWinView, nightmareLoseView, NM_TIPS, loseRingSvg, endlessCards, endlessCounterText, endlessResultLines, ENDLESS_LOCKED, confirmLeaveText, tabHtml as endlessTab, ratingHtml as endlessRating, bookView as endlessBook, ENDLESS_NEED as EN_NEED, tabHtml as tabHtmlB, ratingHtml as ratingB, bookView as bookB, pageCount, pageOf, moveFocus as moveFocusPages, endlessMilestoneText, bookView, tabView, MAP_INFO, ENDLESS_NEED, badgeConditions, endlessCards as eCards, mapCards as mCards, goalShort, goalsHtml, ribbonHtml, endlessTrackView } from '../src/screens.js';
+import { mapCards, moveFocus, endView, starsHtml, STAR_COUNT, mapSelectOptions, mapSelectValue, parseMapSelectValue, cosmeticsView, cosmeticsHtml, toggleCosmetic, COS_LOCKED_NIGHT, COS_LOCKED_GOLD, tabHtml, ratingHtml, bookThumbExtraHtml, bookView as bView, starCounterText, nmStyleOf, startHeadView, cosPreviewView, NM_NEED, nightmareWinView, nightmareLoseView, NM_TIPS, loseRingSvg, endlessCards, endlessCounterText, endlessResultLines, ENDLESS_LOCKED, confirmLeaveText, tabHtml as endlessTab, ratingHtml as endlessRating, bookView as endlessBook, ENDLESS_NEED as EN_NEED, tabHtml as tabHtmlB, ratingHtml as ratingB, bookView as bookB, pageCount, pageOf, moveFocus as moveFocusPages, endlessMilestoneText, bookView, tabView, MAP_INFO, ENDLESS_NEED, badgeConditions, endlessCards as eCards, mapCards as mCards, goalShort, goalsHtml, ribbonHtml, endlessTrackView, ENDLESS_SOON } from '../src/screens.js';
 import { activeCosmetics } from '../src/cosmetics.js';
 import { NM_STYLE_NAME } from '../src/nm-wood.js';
 
@@ -722,4 +722,21 @@ test('B-193 Boss-Leiste: Prozentzahl gerundet 0–100, Krone nur beim Oger-Köni
   const { createBossBars } = await import('../src/boss-bar.js');
   createBossBars(doc)({ time: 0, enemies: [{ type: 'boss', hp: 682, maxHp: 1100 }] }, {}, 0);
   assert.equal(pct.textContent, '62%');
+});
+
+// Endlos noch nicht fertig (ENDLESS_RELEASED): kein Umschalten aus dem Albtraum, keine Endlos-Versprechen im Normalmodus
+test('Endlos kommt bald: bookView ohne endlessReady', () => {
+  const [A] = MAP_ORDER;
+  const last = MAP_ORDER.at(-1);
+  const p = emptyProgress();
+  for (const id of MAP_ORDER) p.maps[id] = { bestWave: MAX_WAVES, stars: 3 };
+  const off = { endlessReady: false };
+  assert.deepEqual(bookView(mCards(p)[0], 'nightmare', p, {}, off).ribbon, { text: ENDLESS_SOON, switchTo: null });
+  assert.equal(bookView(mCards(p)[0], 'nightmare', p).ribbon.switchTo, 'endless');
+  p.maps[last] = { bestWave: 5, stars: 0 };
+  const lastCard = mCards(p).find((c) => c.id === last);
+  assert.doesNotMatch(bookView(lastCard, 'normal', p, {}, off).nextSub, /Endlos/);
+  p.maps[A] = { bestWave: MAX_WAVES, stars: 1 };
+  assert.doesNotMatch(bookView(mCards(p)[0], 'normal', p, {}, off).nextSub, /Endlos/);
+  assert.match(bookView(mCards(p)[0], 'normal', p).nextSub, /Endlos/);
 });

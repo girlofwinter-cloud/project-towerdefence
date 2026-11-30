@@ -614,6 +614,9 @@ export function waveBonus(wave) {
 // elite: Elite-Gegner wie in Welle MAX_WAVES, dazu je `every` Wellen einer mehr, höchstens max (plus eliteBonus des Modus).
 // B-239 Messung 28.11. (Endlos-Welle beim Verlieren, Seed 1, je meadow/twin/graveyard; Details tests/balance/endless.test.js):
 // MIX_WEAK 59/11/18, Kanonen-Mix 65/12/65, perfektes Spiel 73/91/80.
+// Endlos für Spieler noch nicht fertig: Knopf in der Kartenauswahl ausgegraut („kommt bald“).
+// Testseite (?test) und ?endlos öffnen ihn trotzdem. true = für alle frei.
+export const ENDLESS_RELEASED = false;
 export const ENDLESS = {
   hpGrowth: 1.04,
   normal: { every: 10, max: 3 },

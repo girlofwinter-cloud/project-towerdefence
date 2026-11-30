@@ -13,7 +13,7 @@ let server, browser, url;
 before(async () => {
   server = createServer();
   await new Promise((r) => server.listen(0, r));
-  url = `http://localhost:${server.address().port}/`;
+  url = `http://localhost:${server.address().port}/?endlos`; // Endlos für Spieler noch gesperrt (ENDLESS_RELEASED)
   browser = await chromium.launch();
 });
 after(async () => { await browser?.close(); server?.close(); });
