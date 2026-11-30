@@ -452,3 +452,8 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 - Blätterleiste für die Kartenreiter ab 7 Karten (Desktop 5, Handy 4 im Fenster).
 - Tests auf "Karten mit Albtraum" eingegrenzt (vom Menschen freigegeben); offen: "Burg rechts am Ausgang" (Ausgang von race liegt links), Entscheidung Mensch.
 - Nicht gemergt: Testserver, Mensch entscheidet.
+
+### 2026-11-30 – Seitenzonen ohne Mindestzahl Bäume
+- Test C-Abnahme 1 (tests/painted.test.js): Prüfung „mindestens 40 Bäume in den Seitenzonen“ entfernt, auf Wunsch des Menschen.
+- Weiter geprüft: Zonenbäume außerhalb des Canvas, Rasterabstand <= 60 px, Bäume im Canvas bleiben.
+- npm test grün (860).
