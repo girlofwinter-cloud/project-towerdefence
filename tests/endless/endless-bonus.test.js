@@ -1,9 +1,9 @@
 // B-236: Endlos-Modus, Bonus-Wahl alle 5 Wellen (Angebot, Wirkung, Stapelgrenze, Warten, Speichern/Laden).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { ENDLESS, ABILITIES, START_LIVES, ENEMY_TYPES, AUTO_WAVE_DELAY, waveBonus, endlessStage } from '../src/config.js';
-import { createGame, startWave, update, chooseBonus, bonusOfferFor, applyBonuses, towerStats, spawnEnemy, useAbility, abilityCooldownLeft, maxLives, setAutoWave, buildTower, canBuild } from '../src/game.js';
-import { snapshotRun, restoreRun } from '../src/endless-save.js';
+import { ENDLESS, ABILITIES, START_LIVES, ENEMY_TYPES, AUTO_WAVE_DELAY, waveBonus, endlessStage } from '../../src/config.js';
+import { createGame, startWave, update, chooseBonus, bonusOfferFor, applyBonuses, towerStats, spawnEnemy, useAbility, abilityCooldownLeft, maxLives, setAutoWave, buildTower, canBuild } from '../../src/game.js';
+import { snapshotRun, restoreRun } from '../../src/endless-save.js';
 
 const POOL = ENDLESS.bonusPool;
 const EVERY = ENDLESS.bonus.every;
@@ -244,7 +244,7 @@ test('B-236: Laden mit Boni: Türme nutzen die Wirkung (Reichweite) sofort', () 
 });
 
 test('B-236: bonusCardsView: Name, Kurztext, Stapelstand, Taste; unbekannte ids fallen weg', async () => {
-  const { bonusCardsView } = await import('../src/hud.js');
+  const { bonusCardsView } = await import('../../src/hud.js');
   const v = bonusCardsView(['range', 'gibtsnicht', 'lives'], { range: 1 });
   assert.deepEqual(v.map((c) => [c.id, c.key, c.stack]), [['range', '1', `Stufe 2 / ${POOL.range.maxStacks}`], ['lives', '2', `Stufe 1 / ${POOL.lives.maxStacks}`]]);
   assert.equal(v[0].name, POOL.range.name);

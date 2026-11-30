@@ -2,10 +2,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { MAPS, MAX_WAVES, ENEMY_TYPES, ENDLESS, NIGHTMARE, waveFor, hpScale, eliteCount, endlessBossCount, isBoss, endlessStage, endlessWaveFor, endlessTheme, endlessPreview, START_GOLD } from '../src/config.js';
-import { modeModifiers, createGame, startWave, spawnEnemy, stageOf, update, setAutoWave, earlyStartRisk, MODES } from '../src/game.js';
-import { chooseBonus } from '../src/game.js'; // B-236
-import { endlessRewardFactor, GRAVEYARD, START_LIVES, waveBonus } from '../src/config.js';
+import { MAPS, MAX_WAVES, ENEMY_TYPES, ENDLESS, NIGHTMARE, waveFor, hpScale, eliteCount, endlessBossCount, isBoss, endlessStage, endlessWaveFor, endlessTheme, endlessPreview, START_GOLD } from '../../src/config.js';
+import { modeModifiers, createGame, startWave, spawnEnemy, stageOf, update, setAutoWave, earlyStartRisk, MODES } from '../../src/game.js';
+import { chooseBonus } from '../../src/game.js'; // B-236
+import { endlessRewardFactor, GRAVEYARD, START_LIVES, waveBonus } from '../../src/config.js';
 
 const hash = (v) => createHash('sha256').update(JSON.stringify(v)).digest('hex').slice(0, 16);
 const NM = modeModifiers('nightmare');
@@ -363,7 +363,7 @@ test('B-233: Friedhof-Trupps prüfen im Endlos-Modus die Stufe', () => {
 });
 
 // ---------- B-235: HUD im Endlos-Modus ----------
-import { startButtonView, waveHudView, wavePreviewText } from '../src/hud.js';
+import { startButtonView, waveHudView, wavePreviewText } from '../../src/hud.js';
 
 test('B-235 startButtonView: im Endlos-Modus keine Grenze bei MAX_WAVES', () => {
   const s = createGame({ mapId: 'meadow', mode: 'endless', seed: 3 });
@@ -408,7 +408,7 @@ test('B-239: Bosszahl gedeckelt bei ENDLESS.boss.max', () => {
 });
 
 // ---------- B-251: Endlos-Wellenende in einer Meldung ----------
-import { endlessWaveEndText } from '../src/hud.js';
+import { endlessWaveEndText } from '../../src/hud.js';
 
 test('B-251 endlessWaveEndText: Meilenstein und Zinsen zusammen, Rekord bleibt erhalten, sonst wie bisher', () => {
   assert.deepEqual(endlessWaveEndText({ milestone: 'Meilenstein: Welle 25 – Bronze!', interest: 12 }), { text: 'Meilenstein: Welle 25 – Bronze! · Zinsen +12', ttl: 3 });
