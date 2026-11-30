@@ -7,7 +7,7 @@ import { buildPath, pointAt, pathTiles, distanceAt } from './path.js';
 import { ELITE, UPGRADE_COST_FACTOR, LEVEL_DAMAGE } from './config.js'; // B-179: Elite-Gegner, Aufrüstkosten
 import { MASTER_FX } from './config.js'; // B-173/B-174: Lebensdauer reiner Darstellungs-Ereignisse
 import { GOLD_CONDITIONS } from './config.js'; // B-183: Gold-Bedingungen im Albtraum
-import { NIGHTMARE } from './config.js'; // B-182: Albtraum-Modus
+import { NIGHTMARE, NIGHTMARE_BOONS, HEAVY_TYPES } from './config.js'; // B-182: Albtraum-Modus, Segen je Karte
 import { GRAVEYARD } from './config.js'; // B-210: Friedhof-Spawns
 import { ENEMY_STYLE } from './config.js'; // B-214: Lebensdauer der Klagegeist-Effekte (nur Darstellung)
 import { ENDLESS, endlessStage, endlessWaveFor, endlessRewardFactor } from './config.js'; // B-233: Endlos-Modus
@@ -29,10 +29,16 @@ export function modeModifiers(mode) {
   const { rewardFactor, lives: maxLives, repairUses, hpGrowthLate, eliteBonus, eliteEarlier, hpSteps, specialHpCap, typeHp, bossBuff, elite } = NIGHTMARE;
   return { rewardFactor, maxLives, repairUses, hpGrowthLate, eliteBonus, eliteEarlier, hpSteps, specialHpCap, typeHp, bossBuff, elite };
 }
+// Modifikatoren aus Karte und Modus, im Albtraum mit dem Segen der Karte (NIGHTMARE_BOONS)
+export function baseModifiers(mapId, mode) {
+  const m = { ...mapModifiers(mapId), ...modeModifiers(mode) };
+  if (mode === 'nightmare') applyBoon(m, nightmareBoon(mapId));
+  return m;
+}
 // B-236: Modifikatoren aus Karte und Modus neu berechnen und die gewählten Boni (state.bonuses) daraufrechnen.
 // Einzige Stelle, an der Boni wirken; Laden eines Spielstands ruft sie nach dem Setzen von state.bonuses auf.
 export function applyBonuses(state) {
-  const m = { ...mapModifiers(state.mapId), ...modeModifiers(state.mode) };
+  const m = baseModifiers(state.mapId, state.mode);
   for (const [id, stacks] of Object.entries(state.bonuses || {})) {
     const b = Object.hasOwn(ENDLESS.bonusPool, id) ? ENDLESS.bonusPool[id] : null;
     if (!b || !(stacks > 0)) continue;
@@ -46,6 +52,26 @@ export function applyBonuses(state) {
   }
   state.modifiers = m;
   return m;
+}
+
+// Albtraum-Segen der Karte (NIGHTMARE_BOONS) oder null.
+export function nightmareBoon(mapId) {
+  return Object.hasOwn(NIGHTMARE_BOONS, mapId) ? NIGHTMARE_BOONS[mapId] : null;
+}
+
+// Rechnet einen Albtraum-Segen auf die Modifikatoren m (Faktoren multiplikativ, heavyDamage/heavySpeed neu).
+// Schwere Gegner (Segen): Bosse und die Typen aus HEAVY_TYPES.
+export function isHeavy(e) {
+  return isBoss(e) || HEAVY_TYPES.includes(typeof e === 'string' ? e : e?.type);
+}
+
+function applyBoon(m, boon) {
+  if (!boon) return;
+  for (const [type, f] of Object.entries(boon.towerDamage || {})) m.towerDamage = { ...m.towerDamage, [type]: (m.towerDamage?.[type] ?? 1) * f };
+  if (boon.slowStrength) m.slowStrength = (m.slowStrength ?? 1) * boon.slowStrength;
+  if (boon.enemySpeed) m.enemySpeed = (m.enemySpeed ?? 1) * boon.enemySpeed;
+  if (boon.heavyDamage) m.heavyDamage = boon.heavyDamage;
+  if (boon.heavySpeed) m.heavySpeed = boon.heavySpeed;
 }
 
 // B-236: bis zu ENDLESS.bonus.choices verschiedene Boni unter maxStacks, deterministisch aus seed und Welle; keiner frei: null
@@ -109,7 +135,7 @@ export function createGame({ mapId, mode, seed, ...overrides } = {}) {
   const state = {
     mapId: id,
     mode: nightmare ? 'nightmare' : endless ? 'endless' : 'normal', // B-182, B-233
-    modifiers: { ...mapModifiers(id), ...modeModifiers(mode) },
+    modifiers: baseModifiers(id, mode),
     gold: nightmare ? Math.round(START_GOLD * NIGHTMARE.goldFactor) : endless ? ENDLESS.startGold : START_GOLD,
     // B-233: Seed der Endlos-Themen (Standard 1, main.js setzt einen zufälligen); retried für B-234
     ...(endless ? { seed: Number.isInteger(seed) ? seed : 1, retried: false, bonuses: {}, bonusOffer: null, lastInterest: 0 } : {}), // B-236: Boni
@@ -454,7 +480,7 @@ export function spawnEnemy(state, type, wave = state.wave, lane = null, elite = 
     type,
     hp,
     maxHp: hp,
-    speed: def.speed * (state.modifiers?.enemySpeed ?? 1),
+    speed: def.speed * (state.modifiers?.enemySpeed ?? 1) * (isHeavy(type) ? state.modifiers?.heavySpeed ?? 1 : 1), // Albtraum-Segen: schwere Gegner langsamer
     reward: state.mode === 'endless' ? Math.max(1, Math.round(def.reward * endlessRewardFactor(stage) * (state.modifiers?.rewardBonus ?? 1))) // B-233, B-236
       : state.modifiers?.rewardFactor ? Math.max(1, Math.round(def.reward * state.modifiers.rewardFactor)) : def.reward, // B-182
     leak: def.leak,
@@ -1381,6 +1407,7 @@ function damage(state, enemy, p, direct = false) {
   const armor = state.time < (enemy.armorBrokenUntil || 0) ? 0 : enemy.armor || 0; // B-258: vom Blitz gebrochen
   let dmg = shelled ? 0 : direct ? p.damage * (p.ignoreArmor ? 1 : 1 - armor) : p.damage;
   if (!p.lava && state.time < (enemy.markedUntil || 0)) dmg *= 1 + enemy.markBonus; // B-176: markiert (Falkenauge)
+  if (!p.lava && isHeavy(enemy)) dmg *= state.modifiers?.heavyDamage ?? 1; // Albtraum-Segen: schwere Gegner nehmen mehr Schaden
   // B-126: Der Schild des Magiers schluckt den Schaden (nach der Rüstung) zuerst, der Rest geht auf die HP.
   if (enemy.ward > 0) {
     const absorbed = Math.min(enemy.ward, dmg);

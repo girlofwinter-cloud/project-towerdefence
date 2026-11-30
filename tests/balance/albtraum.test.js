@@ -41,11 +41,13 @@ for (const mapId of MAPS_NIGHTMARE) {
 // Gemessen 30.11. (dt 1/30, Welle beim Verlieren): meadow 15, ice 12, fork 18, twin 12, volcano 10, graveyard 10.
 // Karten in GOLD_OPEN erreichen den Maßstab noch nicht: Test läuft als todo (wird gemeldet, CI bleibt grün).
 // Erreicht eine Karte das Ziel, wird sie aus GOLD_OPEN gestrichen; danach darf sie nicht mehr zurück.
-const GOLD_OPEN = ['meadow', 'ice', 'fork', 'twin', 'volcano', 'graveyard'];
+const GOLD_OPEN = [];
+// Aufbau des Gold-Spiels: Türme vor dem Aufrüsten (PERFECT_BASE, hier je Karte abweichend, wo das Skript sonst schlechter baut)
+const GOLD_BASE = { twin: 15 };
 for (const mapId of [...MAPS_NIGHTMARE, 'graveyard']) {
   test(`Albtraum ${mapId}: perfektes Spiel mit Gold-Bedingung gewinnt ohne Lebensverlust (dt 1/30)`,
     { todo: GOLD_OPEN.includes(mapId) && 'Gold-Maßstab noch nicht erreicht' }, (t) => {
-      const { state, lost } = perfectRun(mapId, DT, undefined, 'nightmare', true);
+      const { state, lost } = perfectRun(mapId, DT, GOLD_BASE[mapId], 'nightmare', true);
       const cond = checkGoldCondition(state, mapId);
       t.diagnostic(`${line('Gold-Spiel', state)}, ${lost} verloren, Bedingung ${cond.label}: ${cond.ok ? 'ja' : 'nein'}`);
       assert.ok(cond.ok, `Gold-Bedingung verletzt: ${cond.label}`);

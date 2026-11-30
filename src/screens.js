@@ -1,7 +1,7 @@
 // Startbildschirm mit Kartenkarten und Spielende-Plakette (Stil 1, C5).
 // Reine Funktionen (mapCards, endView, starSvg) sind in Node testbar; mountStartScreen braucht das DOM
 // und wird nur von main.js aufgerufen. Fortschritt wird hier nur gelesen, nie gespeichert.
-import { MAPS, MAX_WAVES, ENDLESS, STAR_LIVES_SHARE, START_LIVES, VIEW_WIDTH, VIEW_HEIGHT, FRAME_MARGIN, SCREENS, BADGE_TIERS, GOLD_CONDITIONS, COSMETICS, NM_STYLE_OF_MAP, NM_ENEMY_STYLE, TOWER_TYPES } from './config.js';
+import { MAPS, MAX_WAVES, ENDLESS, STAR_LIVES_SHARE, START_LIVES, VIEW_WIDTH, VIEW_HEIGHT, FRAME_MARGIN, SCREENS, BADGE_TIERS, GOLD_CONDITIONS, NIGHTMARE_BOONS, COSMETICS, NM_STYLE_OF_MAP, NM_ENEMY_STYLE, TOWER_TYPES } from './config.js';
 import { NM_STYLE_NAME, NM_WOOD_OF_MAP } from './nm-wood.js';
 import { MAP_ORDER, mapProgress, isUnlocked, isNightmareUnlocked, nightmareProgress, badgeCount, BADGE_MAX, endlessProgress, endlessUnlocked, endlessBadgeCount, nextEndlessMilestone } from './progress.js';
 import { isGoldTowersUnlocked, isNightUnlocked, goldMapsProgress, nightLookChosen, goldTowersChosen, setNightLook, setGoldTowers } from './cosmetics.js';
@@ -397,6 +397,12 @@ export function tabHtml(card, view, progress) {
     + `<span class="tab-text"><span class="tab-name">${t.name}</span><span class="tab-sub">${t.sub}</span></span>`
     + `<span class="tab-rating">${t.locked ? '' : ratingHtml(card, view, progress, 19)}</span></button>`;
 }
+// Beschreibung und Fakten im Kartenbuch; im Albtraum statt der Beschreibung der Segen der Karte (NIGHTMARE_BOONS)
+export function bookInfo(id, view) {
+  const info = MAP_INFO[id];
+  const boon = view === 'nightmare' && Object.hasOwn(NIGHTMARE_BOONS, id) ? NIGHTMARE_BOONS[id] : null;
+  return { desc: boon ? `Albtraum-Segen „${boon.name}“: ${boon.text}` : info?.desc ?? '', facts: info?.facts ?? [] };
+}
 // Überlage der Buch-Vorschau: Schloss (gesperrt) und im Albtraum das Stil-Schild der Karte
 export function bookThumbExtraHtml(id, view, locked) {
   let shield = '';
@@ -523,9 +529,9 @@ export function mountStartScreen(root, opts) {
       const cv = thumb.querySelector('canvas');
       if (cv) paintThumb(cv, card.id, { night: view === 'nightmare' });
     }
-    const info = MAP_INFO[card.id];
-    q('.book-desc').textContent = info?.desc ?? '';
-    q('.book-facts').innerHTML = (info?.facts ?? []).map((f) => `<li>${FACT_SVG}${f}</li>`).join('');
+    const info = bookInfo(card.id, view);
+    q('.book-desc').textContent = info.desc;
+    q('.book-facts').innerHTML = info.facts.map((f) => `<li>${FACT_SVG}${f}</li>`).join('');
     if (ribbonEl) ribbonEl.innerHTML = ribbonHtml(v.ribbon, view);
     q('.book-no').textContent = `Karte ${viewCards().indexOf(card) + 1} von ${viewCards().length}`;
     q('.book-name').innerHTML = `${locked ? LOCK_SVG : ''}${v.name}`;

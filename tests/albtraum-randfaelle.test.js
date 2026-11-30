@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createGame, buildTower, sellTower, useAbility, checkGoldCondition, maxLives } from '../src/game.js';
-import { NIGHTMARE, PROGRESS_KEY, MAX_WAVES, SOUND } from '../src/config.js';
+import { NIGHTMARE, GOLD_CONDITIONS, PROGRESS_KEY, MAX_WAVES, SOUND } from '../src/config.js';
 import {
   loadProgress, sanitizeProgress, recordResult, isNightmareUnlocked, nightmareProgress, mapProgress, badgeCount, BADGE_MAX, MAP_ORDER,
 } from '../src/progress.js';
@@ -69,6 +69,11 @@ test('Randfall: Albtraum-Ergebnis lässt Normal-Stand unberührt, Abzeichen wird
 });
 
 test('Randfall: Gold-Bedingung bleibt verletzt, auch wenn der Turm wieder verkauft wird', () => {
+  // 30.11.: alle Karten „ohne Fähigkeiten“; die Art noTower wird mit vorübergehend gesetzten Bedingungen geprüft
+  const old = { ice: GOLD_CONDITIONS.ice, fork: GOLD_CONDITIONS.fork };
+  GOLD_CONDITIONS.ice = { kind: 'noTower', tower: 'frost', label: 'ohne Frostturm' };
+  GOLD_CONDITIONS.fork = { kind: 'noTower', tower: 'cannon', label: 'ohne Kanone' };
+  try {
   const s = createGame({ mapId: 'ice', mode: 'nightmare' });
   s.gold = 100000;
   const [c, r] = freeTileNearPath(s);
@@ -87,6 +92,7 @@ test('Randfall: Gold-Bedingung bleibt verletzt, auch wenn der Turm wieder verkau
     if (type === 'cannon') sellTower(f, b.tower.id);
   }
   assert.equal(checkGoldCondition(f, 'fork').ok, false);
+  } finally { Object.assign(GOLD_CONDITIONS, old); }
 });
 
 test('Randfall: abgelehnte Fähigkeit (Leben voll) verletzt "ohne Fähigkeiten" nicht', () => {

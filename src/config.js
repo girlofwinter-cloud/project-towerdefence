@@ -890,6 +890,28 @@ export const NIGHTMARE = {
   },
 };
 
+// Albtraum-Segen je Karte (Entscheidung des Menschen 30.11.): hilft dem Spieler im Albtraum, damit Gold „ohne Fähigkeiten“
+// schaffbar ist, ohne die Albtraum-Härte (NIGHTMARE) zu senken. Wirkt nur im Albtraum, zusätzlich zu den Karten-Modifikatoren.
+// towerDamage: Schaden je Turmtyp mal Faktor; slowStrength: Verlangsamung mal Faktor; enemySpeed: Tempo aller Gegner mal Faktor;
+// heavyDamage: Schaden gegen schwere Gegner (Bosse und HEAVY_TYPES) mal Faktor (nicht Lava); heavySpeed: ihr Tempo mal Faktor.
+// Messung 30.11.: ohne Fähigkeiten brechen fast nur Panzer-Trolle durch, deshalb zählen sie mit.
+// name/text: Anzeige für den Spieler. Werte gemessen mit tests/balance/albtraum.test.js (Gold-Maßstab).
+export const HEAVY_TYPES = ['tank'];
+export const NIGHTMARE_BOONS = {
+  meadow: { name: 'Rückenwind', text: 'Pfeiltürme +50 % Schaden. Trolle und Bosse nehmen 25 % mehr Schaden und sind 15 % langsamer.',
+    towerDamage: { arrow: 1.5 }, heavyDamage: 1.25, heavySpeed: 0.85 },
+  ice: { name: 'Ewiger Frost', text: 'Frosttürme +50 % Schaden und frieren stärker. Trolle und Bosse nehmen 50 % mehr Schaden und sind 15 % langsamer.',
+    towerDamage: { frost: 1.5 }, slowStrength: 1.25, heavyDamage: 1.5, heavySpeed: 0.85 },
+  fork: { name: 'Gewitter', text: 'Blitztürme +50 % Schaden. Trolle und Bosse nehmen 25 % mehr Schaden.',
+    towerDamage: { lightning: 1.5 }, heavyDamage: 1.25 },
+  twin: { name: 'Weitsicht', text: 'Scharfschützen +50 % Schaden. Trolle und Bosse nehmen 25 % mehr Schaden und sind 15 % langsamer.',
+    towerDamage: { sniper: 1.5 }, heavyDamage: 1.25, heavySpeed: 0.85 },
+  volcano: { name: 'Glutkanonen', text: 'Kanonen +50 % Schaden. Trolle und Bosse nehmen 50 % mehr Schaden und sind 15 % langsamer.',
+    towerDamage: { cannon: 1.5 }, heavyDamage: 1.5, heavySpeed: 0.85 },
+  graveyard: { name: 'Silberpfeile', text: 'Pfeiltürme +50 % Schaden. Trolle und Bosse nehmen 25 % mehr Schaden und sind 15 % langsamer.',
+    towerDamage: { arrow: 1.5 }, heavyDamage: 1.25, heavySpeed: 0.85 },
+};
+
 // B-189: Leben-Faktor der Gegner in Welle `wave`: factor der letzten Stufe aus mods.hpSteps mit from <= wave, sonst 1
 // (Normalmodus ohne hpSteps immer 1). special = Elite: höchstens mods.specialHpCap.
 // type: Gegnertyp, zusätzlich mal mods.typeHp[type] (Spieltest 29.11.: kleine Gegner verpuffen, Bosse als plötzliche Wand).
@@ -1739,12 +1761,13 @@ export const SOUND = {
 // kind: 'noAbilities' (keine Fähigkeit benutzt), 'noTower' (Turmtyp tower nie gebaut),
 // 'maxTowerTypes' (höchstens max verschiedene Turmtypen im ganzen Spiel), 'noSell' (nie verkauft).
 export const GOLD_CONDITIONS = {
+  // 30.11. (Entscheidung des Menschen): Gold überall ohne Fähigkeiten („das ist ja Albtraum“); Hilfe kommt vom Segen der Karte
   meadow:  { kind: 'noAbilities', label: 'ohne Fähigkeiten' },
-  ice:     { kind: 'noTower', tower: 'frost', label: 'ohne Frostturm' },
-  fork:    { kind: 'noTower', tower: 'cannon', label: 'ohne Kanone' },
-  twin:    { kind: 'noSell', label: 'ohne Verkaufen' },
-  volcano: { kind: 'noTower', tower: 'lightning', label: 'ohne Blitzturm' },
-  graveyard: { kind: 'noTower', tower: 'arrow', label: 'ohne Pfeilturm' }, // B-211: Vorschlag, Mensch entscheidet
+  ice:     { kind: 'noAbilities', label: 'ohne Fähigkeiten' },
+  fork:    { kind: 'noAbilities', label: 'ohne Fähigkeiten' },
+  twin:    { kind: 'noAbilities', label: 'ohne Fähigkeiten' },
+  volcano: { kind: 'noAbilities', label: 'ohne Fähigkeiten' },
+  graveyard: { kind: 'noAbilities', label: 'ohne Fähigkeiten' },
 };
 
 // B-183: Albtraum-Abzeichen je Karte, Index + 1 = Stufe (1 Bronze: Welle 20 geschafft, 2 Silber: ohne Lebensverlust,

@@ -723,3 +723,16 @@ test('B-193 Boss-Leiste: Prozentzahl gerundet 0–100, Krone nur beim Oger-Köni
   createBossBars(doc)({ time: 0, enemies: [{ type: 'boss', hp: 682, maxHp: 1100 }] }, {}, 0);
   assert.equal(pct.textContent, '62%');
 });
+
+// Albtraum-Segen (30.11.): im Albtraum-Kartenbuch steht der Segen statt der Kartenbeschreibung, Fakten bleiben
+test('bookInfo: Albtraum zeigt den Segen der Karte, Normal und Endlos die Beschreibung', async () => {
+  const { bookInfo } = await import('../src/screens.js');
+  const { NIGHTMARE_BOONS, MAPS } = await import('../src/config.js');
+  for (const id of Object.keys(MAPS)) {
+    const nm = bookInfo(id, 'nightmare');
+    assert.ok(nm.desc.includes(NIGHTMARE_BOONS[id].name) && nm.desc.includes(NIGHTMARE_BOONS[id].text), id);
+    assert.deepEqual(nm.facts, bookInfo(id, 'normal').facts, id);
+    assert.ok(!bookInfo(id, 'normal').desc.includes('Segen'), id);
+    assert.equal(bookInfo(id, 'endless').desc, bookInfo(id, 'normal').desc, id);
+  }
+});

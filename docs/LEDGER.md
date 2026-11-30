@@ -381,3 +381,9 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 - Tests: npm test 932 grün, test:balance 26 grün + 6 todo
 - Entscheidungen/Abweichungen: perfectRun(gold) hält die Gold-Bedingung ein; Ziel Welle 20 ohne Lebensverlust je Karte als todo (GOLD_OPEN), heute keine Karte am Ziel (Welle 10-18)
 - Offen: Feinabstimmung je Karte (Mensch), dann Karte aus GOLD_OPEN streichen
+
+## 2026-11-30 · (ohne Backlog-ID) · Albtraum-Segen je Karte, Gold überall ohne Fähigkeiten
+- Ergebnis: fertig, Branch agent/albtraum-kartensegen, wartet auf Spieltest des Menschen (nicht gemergt)
+- Tests: npm test 939 grün, test:balance 32 grün (Gold-Maßstab alle 6 Karten erreicht, Kanonen-Mix scheitert weiter), e2e 160 grün
+- Entscheidungen/Abweichungen: Messung zeigte Panzer-Trolle als Hauptursache ohne Fähigkeiten, Segen hilft gegen Trolle und Bosse (heavyDamage/heavySpeed); Gold-Tests der alten Turmverbote prüfen die Arten jetzt mit vorübergehend gesetzten Bedingungen
+- Offen: Spieltest, Werte je Karte feinstimmen

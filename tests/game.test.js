@@ -3917,6 +3917,19 @@ describe('B-183: checkGoldCondition', () => {
     return { s, towers };
   };
 
+  // 30.11.: alle Karten haben „ohne Fähigkeiten“. Die Arten noTower/noSell bleiben in checkGoldCondition und werden hier
+  // mit vorübergehend gesetzten Bedingungen geprüft (danach wiederhergestellt).
+  const withCondition = (mapId, cond, fn) => {
+    const old = GOLD_CONDITIONS[mapId];
+    GOLD_CONDITIONS[mapId] = cond;
+    try { fn(); } finally { GOLD_CONDITIONS[mapId] = old; }
+  };
+  const NO_FROST = { kind: 'noTower', tower: 'frost', label: 'ohne Frostturm' };
+
+  test('30.11.: Gold überall ohne Fähigkeiten', () => {
+    for (const id of Object.keys(MAPS)) assert.deepEqual(GOLD_CONDITIONS[id], { kind: 'noAbilities', label: 'ohne Fähigkeiten' }, id);
+  });
+
   test('jede Karte hat eine Bedingung mit deutschem Label', () => {
     for (const id of Object.keys(MAPS)) {
       assert.ok(GOLD_CONDITIONS[id], id);
@@ -3931,7 +3944,7 @@ describe('B-183: checkGoldCondition', () => {
     assert.equal(checkGoldCondition(s, 'meadow').ok, false);
   });
 
-  test('Eis: ohne Frostturm erfüllt; Frostturm gebaut und verkauft bleibt verletzt', () => {
+  test('Eis: ohne Frostturm erfüllt; Frostturm gebaut und verkauft bleibt verletzt', () => withCondition('ice', NO_FROST, () => {
     const { s } = goldGame('ice', ['arrow', 'cannon', 'sniper', 'lightning']);
     assert.deepEqual(checkGoldCondition(s, 'ice'), { ok: true, label: 'ohne Frostturm' });
     const tile = [...Array(COLS * ROWS).keys()].map((i) => [i % COLS, Math.floor(i / COLS)]).find(([c, r]) => canBuild(s, c, r).ok);
@@ -3939,10 +3952,10 @@ describe('B-183: checkGoldCondition', () => {
     assert.equal(checkGoldCondition(s, 'ice').ok, false);
     assert.ok(sellTower(s, tower.id).ok);
     assert.equal(checkGoldCondition(s, 'ice').ok, false, 'verkaufter Frostturm zählt trotzdem');
-  });
+  }));
 
   test('Gabelung ohne Kanone, Vulkan ohne Blitzturm: erfüllt; gebaut und verkauft bleibt verletzt', () => {
-    for (const [mapId, banned, label] of [['fork', 'cannon', 'ohne Kanone'], ['volcano', 'lightning', 'ohne Blitzturm']]) {
+    for (const [mapId, banned, label] of [['fork', 'cannon', 'ohne Kanone'], ['volcano', 'lightning', 'ohne Blitzturm']]) withCondition(mapId, { kind: 'noTower', tower: banned, label }, () => {
       const others = ['arrow', 'cannon', 'frost', 'sniper', 'lightning'].filter((t) => t !== banned);
       const { s } = goldGame(mapId, others);
       assert.deepEqual(checkGoldCondition(s, mapId), { ok: true, label });
@@ -3951,15 +3964,15 @@ describe('B-183: checkGoldCondition', () => {
       assert.equal(checkGoldCondition(s, mapId).ok, false, mapId);
       sellTower(s, tower.id);
       assert.equal(checkGoldCondition(s, mapId).ok, false, `${mapId}: verkaufter ${banned} zählt weiter`);
-    }
+    });
   });
 
-  test('Zwillingspfad: ohne Verkaufen erfüllt, einmal verkauft verletzt', () => {
+  test('Zwillingspfad: ohne Verkaufen erfüllt, einmal verkauft verletzt', () => withCondition('twin', { kind: 'noSell', label: 'ohne Verkaufen' }, () => {
     const { s, towers } = goldGame('twin', ['arrow', 'cannon']);
     assert.deepEqual(checkGoldCondition(s, 'twin'), { ok: true, label: 'ohne Verkaufen' });
     assert.ok(sellTower(s, towers[0].id).ok);
     assert.equal(checkGoldCondition(s, 'twin').ok, false);
-  });
+  }));
 
   test('frisches Spiel ohne Zähler: Bedingungen erfüllt; unbekannte Karte: ok false, leeres Label', () => {
     const s = createGame({ mapId: 'twin' });
