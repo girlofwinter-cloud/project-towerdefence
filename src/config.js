@@ -844,6 +844,10 @@ export const ELITE = {
   rewardFactor: 1.5,
 };
 
+// Spieltest 28.11. (Welle 10 im Albtraum zu schwer): Oger-König dieser Wellen ohne zweite Phase, ohne Heilung und ohne
+// Magier-Schild. 30.11.: gilt in allen Modi (Albtraum darf nicht leichter sein als Normal).
+export const PLAIN_BOSS_WAVES = [10];
+
 // B-182: Albtraum-Modus. Gilt zusätzlich zu den Karten-Modifikatoren.
 // goldFactor: mal START_GOLD (gerundet); rewardFactor: mal Kopfgeld (gerundet, mindestens 1); lives: Start- und Höchstleben
 // (auch Grenze der Reparatur); repairUses: Einsätze der Reparatur; hpGrowthLate: ersetzt HP_GROWTH.late;
@@ -866,7 +870,9 @@ export const NIGHTMARE = {
   // (ab Welle 1, zusätzlich zu hpSteps). Trolle schwächer (Spieler-Feedback; in den Simulationen brachen fast nur sie durch).
   // Aufrüst-Skript 20 Türme ohne/mit Fähigkeiten vorher -> jetzt: Wiese 14/19 -> 15/gewonnen, Eiswelt 17/20 -> 20/gewonnen,
   // Zangenangriff 18/gewonnen -> 20/gewonnen, Zwei Fronten 10/10 -> 13/18, Vulkan 13/20 -> 18/20; Kanonen-Mix scheitert weiter.
-  typeHp: { grunt: 1.2, runner: 1.2, tank: 0.85, boss: 0.75, necro: 0.75 },
+  // 30.11. (Entscheidung des Menschen: Albtraum darf nirgends leichter sein als Normal): Abschläge für Trolle (0.85) und
+  // Bosse (0.75) gestrichen, Normal bleibt unverändert (gesenkte Grundwerte machten Normal zu leicht, test:balance).
+  typeHp: { grunt: 1.2, runner: 1.2 },
   // Spieltest 28.11. (Welle 15 zu schwer): Elite höchstens mal specialHpCap; Bosse behalten den vollen Faktor
   specialHpCap: 1.2,
   // Elite im Albtraum (ersetzt ELITE.shield/regen): Heilung immer, auch unter Beschuss (Entscheidung des Menschen 28.11.)
@@ -881,8 +887,6 @@ export const NIGHTMARE = {
     necroBats: 1, necroBatsP2: 2,
     ogrePhase2: { at: 0.5, shieldDuration: 1.5, speedFactor: 1.2 }, // Spieltest 28.11.: Schild 2 -> 1.5 s, Wut 1.35 -> 1.2
     necroPhase2: { summonInterval: 5, summonCount: 4, speedFactor: 1.3 }, // Spieltest 28.11.: Takt 3 -> 5 s (zu oft)
-    // Spieltest 28.11. (Welle 10 zu schwer): Bosse dieser Wellen ohne zweite Phase, ohne Heilung und ohne Magier-Schild
-    plainBossWaves: [10],
   },
 };
 

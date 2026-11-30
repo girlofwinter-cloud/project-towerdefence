@@ -370,3 +370,8 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 - Ergebnis: Branch agent/ci-e2e-5, ci.yml vom Menschen eingespielt
 - Tests: keine Code-Änderung; lokal 5 Teile = 160 Tests grün, je Teil 8,5–13 s
 - Entscheidungen: 3 Teile waren ungleich (CI 28 s bis 60 s Testzeit, Node verteilt Dateien reihum); 5 Teile gleichen das ohne Teständerung aus, 6 bringen nichts mehr
+
+## 30.11. – Albtraum nie leichter als Normal (agent/albtraum-nie-leichter)
+- NIGHTMARE.typeHp: Abschläge für Trolle (0.85) und Bosse (0.75) gestrichen; Normal unverändert (Versuch mit gesenkten Grundwerten machte Normal zu leicht, 3 Balancing-Tests rot).
+- Welle 10: Oger-König ohne Phase 2, Heilung und Magier-Schild jetzt in allen Modi (PLAIN_BOSS_WAVES statt bossBuff.plainBossWaves).
+- Tests: Albtraum-Typ-Faktor-Tests umgeschrieben (Freigabe Mensch), neuer Test „Albtraum je Typ und Welle mindestens so viele Leben wie normal“. Unit, Balancing, e2e grün.

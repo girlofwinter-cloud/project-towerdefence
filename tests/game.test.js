@@ -3750,7 +3750,7 @@ describe('B-178: Effekt-Ereignisse der neuen Gegner', () => {
 });
 
 // ---------- B-182: Albtraum-Modus ----------
-import { NIGHTMARE, HP_GROWTH, nightmareHpFactor } from '../src/config.js';
+import { NIGHTMARE, HP_GROWTH, nightmareHpFactor, PLAIN_BOSS_WAVES } from '../src/config.js';
 import { modeModifiers, abilityMaxUses, maxLives } from '../src/game.js';
 
 describe('B-182: Albtraum-Modus', () => {
@@ -3828,8 +3828,8 @@ describe('B-182: Albtraum-Modus', () => {
       assert.equal(a.maxHp, Math.round(ENEMY_TYPES[type].hp * hpScale(wave, NIGHTMARE.hpGrowthLate) * nightmareHpFactor(wave, mods, false, type)), `${type} ${wave} Albtraum`);
       assert.equal(a.hp, a.maxHp);
     }
-    assert.equal(spawnEnemy(nm, 'tank', 5).maxHp, Math.round(spawnEnemy(normal, 'tank', 5).maxHp * NIGHTMARE.typeHp.tank), 'vor Welle 8 nur Typ-Faktor');
-    // Spieltest 29.11.: Bosse im Albtraum schwächer gewichtet (typeHp), aber mindestens so zäh wie normal
+    // 30.11.: Trolle ohne Typ-Faktor, vor Welle 8 wie normal
+    assert.equal(spawnEnemy(nm, 'tank', 5).maxHp, spawnEnemy(normal, 'tank', 5).maxHp, 'vor Welle 8 wie normal');
     assert.ok(spawnEnemy(nm, 'boss', 15).maxHp >= spawnEnemy(normal, 'boss', 15).maxHp, 'Boss ab Welle 12 mindestens so zäh wie normal');
   });
 
@@ -4036,7 +4036,7 @@ describe('B-189: gestufte Albtraum-Leben im echten Spawn-Ablauf', () => {
         const nb = n.enemies.find((e) => isBoss(e));
         const ab = a.enemies.find((e) => isBoss(e));
         assert.ok(nb && ab, 'Boss in Welle 5');
-        assert.equal(ab.maxHp, Math.round(nb.maxHp * NIGHTMARE.typeHp.boss), 'Boss in Welle 5 wie normal mal Typ-Faktor');
+        assert.equal(ab.maxHp, nb.maxHp, 'Boss in Welle 5 wie normal (30.11.: ohne Typ-Faktor)');
       }
       // Kopfgeld im Albtraum wie normal (rewardFactor 1)
       for (const e of a.enemies.filter((x) => !x.elite)) assert.equal(e.reward, ENEMY_TYPES[e.type].reward, `Kopfgeld ${e.type}`);
@@ -4072,20 +4072,21 @@ test('Albtraum: Elite höchstens specialHpCap mehr Leben, Bosse und normale Gegn
   assert.equal(nightmareHpFactor(15, mods), 1.3);
   const g = (type, elite) => spawnEnemy(nm, type, 15, null, elite).maxHp;
   const base = (type) => ENEMY_TYPES[type].hp * hpScale(15, NIGHTMARE.hpGrowthLate);
-  assert.equal(g('boss'), Math.round(base('boss') * 1.3 * NIGHTMARE.typeHp.boss));
-  assert.equal(g('tank', 'regen'), Math.round(base('tank') * NIGHTMARE.specialHpCap * NIGHTMARE.typeHp.tank));
-  assert.equal(g('tank'), Math.round(base('tank') * 1.3 * NIGHTMARE.typeHp.tank));
+  assert.equal(g('boss'), Math.round(base('boss') * 1.3));
+  assert.equal(g('tank', 'regen'), Math.round(base('tank') * NIGHTMARE.specialHpCap));
+  assert.equal(g('tank'), Math.round(base('tank') * 1.3));
   assert.equal(nightmareHpFactor(15, createGame().modifiers, true), 1, 'Normalmodus');
 });
 
-// Spieltest 29.11.: Leben je Gegnertyp im Albtraum (typeHp): kleine Gegner zäher, Trolle und Bosse schwächer;
+// Spieltest 29.11.: Leben je Gegnertyp im Albtraum (typeHp): kleine Gegner zäher; 30.11.: Abschläge für Trolle und
+// Bosse gestrichen, darum kein Typ-Faktor unter 1 mehr (Albtraum nie leichter als Normal);
 // Typ-Faktor nach der Elite-Grenze, Normalmodus und Typen ohne Eintrag Faktor 1
 test('Albtraum: Leben-Faktor je Gegnertyp (typeHp)', () => {
   const mods = createGame({ mapId: 'meadow', mode: 'nightmare' }).modifiers;
   assert.ok(NIGHTMARE.typeHp.grunt > 1 && NIGHTMARE.typeHp.runner > 1, 'kleine Gegner zäher');
-  assert.ok(NIGHTMARE.typeHp.tank < 1 && NIGHTMARE.typeHp.boss < 1 && NIGHTMARE.typeHp.necro < 1, 'Trolle und Bosse schwächer');
+  assert.ok(Object.values(NIGHTMARE.typeHp).every((f) => f >= 1), 'kein Typ-Faktor unter 1');
   assert.equal(nightmareHpFactor(5, mods, false, 'grunt'), NIGHTMARE.typeHp.grunt);
-  assert.equal(nightmareHpFactor(15, mods, false, 'necro'), 1.3 * NIGHTMARE.typeHp.necro);
+  assert.equal(nightmareHpFactor(15, mods, false, 'necro'), 1.3);
   assert.equal(nightmareHpFactor(15, mods, false, 'mage'), 1.3, 'ohne Eintrag Faktor 1');
   assert.equal(nightmareHpFactor(15, mods, true, 'grunt'), NIGHTMARE.specialHpCap * NIGHTMARE.typeHp.grunt, 'Elite: Grenze, dann Typ-Faktor');
   assert.ok(nightmareHpFactor(15, mods, true, 'grunt') >= nightmareHpFactor(15, mods, true), 'Elite-Grunzer nicht schwächer');
@@ -4093,6 +4094,21 @@ test('Albtraum: Leben-Faktor je Gegnertyp (typeHp)', () => {
   const nm = createGame({ mapId: 'meadow', mode: 'nightmare' });
   const n = createGame({ mapId: 'meadow' });
   assert.equal(spawnEnemy(nm, 'runner', 3).maxHp, Math.round(spawnEnemy(n, 'runner', 3).maxHp * NIGHTMARE.typeHp.runner));
+});
+
+// 30.11. (Entscheidung des Menschen): Albtraum nie leichter als Normal, je Gegnertyp und Welle (auch Elite)
+test('Albtraum: jeder Gegnertyp in jeder Welle mindestens so viele Leben wie normal', () => {
+  const nm = createGame({ mapId: 'meadow', mode: 'nightmare' });
+  const n = createGame({ mapId: 'meadow' });
+  for (let w = 1; w <= MAX_WAVES; w++) {
+    for (const type of Object.keys(ENEMY_TYPES)) {
+      for (const elite of [null, ...ELITE.traits]) {
+        const a = spawnEnemy(nm, type, w, null, elite).maxHp;
+        const b = spawnEnemy(n, type, w, null, elite).maxHp;
+        assert.ok(a >= b, `Welle ${w} ${type} ${elite ?? ''}: Albtraum ${a} < normal ${b}`);
+      }
+    }
+  }
 });
 
 test('Fähigkeiten: Abklingzeit läuft zwischen den Wellen nicht weiter', () => {
@@ -4151,9 +4167,9 @@ test('Albtraum: Oger-König bekommt Phase 2 (Schild, dann schneller), Normalmodu
   }
 });
 
-test('Albtraum: Boss in plainBossWaves ohne Phase 2, Heilung und Magier-Schild', () => {
-  const wave = NIGHTMARE.bossBuff.plainBossWaves[0];
-  const s = createGame({ mode: 'nightmare' });
+for (const mode of ['nightmare', 'normal']) test(`${mode}: Boss in PLAIN_BOSS_WAVES ohne Phase 2, Heilung und Magier-Schild`, () => {
+  const wave = PLAIN_BOSS_WAVES[0];
+  const s = createGame({ mode });
   const b = spawnEnemy(s, 'boss', wave);
   b.dist = 5 * TILE; b.speed = 0;
   const speed = b.speed;
