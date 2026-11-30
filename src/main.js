@@ -4,9 +4,9 @@ import {
   createGame, stepGame, togglePause, buildTower, upgradeTower, sellTower, setTargetMode, startWave, setAutoWave,
   useAbility, abilityCooldownLeft, abilityMaxUses, canBuild, towerAt, towerStats, masterInfo, checkGoldCondition, maxLives,
 } from './game.js';
-import { chooseBonus, abilityCooldown, nightmareBoon } from './game.js'; // B-236: Bonus-Wahl im Endlos-Modus
+import { chooseBonus, abilityCooldown } from './game.js'; // B-236: Bonus-Wahl im Endlos-Modus
 import { renderView, drawTower, paintedStatus, paintedImage, setPaintedExtent, flagBoxes } from './render.js';
-import { abilityView, overheatNote, startButtonView, waveHudView, wavePreviewText, waveProgress, loadAutoWave, saveAutoWave, goldGoalView, goldMissedText, boonView } from './hud.js';
+import { abilityView, overheatNote, startButtonView, waveHudView, wavePreviewText, waveProgress, loadAutoWave, saveAutoWave, goldGoalView, goldMissedText } from './hud.js';
 import { bonusCardsView } from './hud.js'; // B-236
 import { endlessWaveEndText } from './hud.js'; // B-251
 import { drawIcon } from './render-icons.js';
@@ -261,7 +261,7 @@ for (const v of buildRingView(0)) {
   btn.style.setProperty('--a', `${v.angle}deg`);
   btn.innerHTML = `<canvas class="t-icon" width="${ICON_SIZE}" height="${ICON_SIZE}"></canvas>
     <span class="t-name">${def.name}</span>
-    <span class="t-cost">${def.cost} ${COIN()}</span><kbd class="key">${def.key}</kbd><span class="t-boost" aria-hidden="true" hidden></span>
+    <span class="t-cost">${def.cost} ${COIN()}</span><kbd class="key">${def.key}</kbd>
     <span class="t-desc">${def.description}</span>`;
   // Tooltip mit Name, Preis und Fähigkeit (die runden Knöpfe zeigen nur Bild und Preis)
   btn.title = `${def.name} (${def.cost} Gold): ${def.description}${def.special ? ` ${def.special.text}` : ''}`;
@@ -993,15 +993,13 @@ function refreshUI() {
     ggEl.classList.toggle('broken', !gg.ok);
     ggEl.classList.remove('flash');
     if (wasOk && !gg.ok && !ui.reducedMotion) { void ggEl.offsetWidth; ggEl.classList.add('flash'); }
-    const bv = boonView(state.mode, nightmareBoon(state.mapId)); // Albtraum-Segen im Tooltip und als Startmeldung
-    ggEl.title = bv.hidden ? gg.title : `${gg.title}\n${bv.title}`;
-    ggEl.setAttribute('aria-label', bv.hidden ? gg.title : `${gg.title}. ${bv.title}`);
+    ggEl.title = gg.title;
+    ggEl.setAttribute('aria-label', gg.title);
     setHtml(ggEl.querySelector('.gg-mark'), GG_MARK[gg.ok ? 'ok' : 'broken']);
     // B-193: verpasst = „Gold verpasst“ (.gg-state) + nur die Bedingung, kein Durchstreichen
     ggEl.querySelector('.gg-text').textContent = gg.ok ? gg.text : gg.text.replace(/^Gold: /, '');
     if (state.status === 'playing') {
-      if (first && !bv.hidden) flash(landscapeQuery.matches ? `${gg.text} · ${bv.short}` : bv.message, 'info', 5);
-      else if (first && landscapeQuery.matches) flash(gg.text, 'info');
+      if (first && landscapeQuery.matches) flash(gg.text, 'info');
       else if (wasOk && !gg.ok) flash(goldMissedText(state), 'error', 2.5); // B-193: Meldung auf allen Geräten, 2,5 s
     }
   }
@@ -1029,11 +1027,8 @@ function refreshUI() {
   // C4 Bau-Ring: nur im laufenden Spiel und solange die Kachel frei ist (z. B. nach Neustart zu)
   if (ui.ring && (state.status !== 'playing' || !canBuild(state, ui.ring.col, ui.ring.row).ok)) { ui.ring = null; ui.ringPreview = null; }
   shop.hidden = !ui.ring;
-  for (const v of buildRingView(state.gold, state.mode === 'nightmare' ? nightmareBoon(state.mapId) : null)) {
+  for (const v of buildRingView(state.gold)) {
     const btn = shop.querySelector(`.tower-btn[data-type="${v.type}"]`);
-    const boostEl = btn.querySelector('.t-boost'); // Albtraum-Segen: Schild am gestärkten Turm
-    boostEl.hidden = !v.boost;
-    if (v.boost && boostEl.textContent !== v.boost) boostEl.textContent = v.boost;
     btn.classList.toggle('active', ui.buildType === v.type);
     btn.classList.toggle('poor', v.poor);
     btn.setAttribute('aria-disabled', String(v.poor));

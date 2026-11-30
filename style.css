@@ -357,8 +357,6 @@ body.mode-nightmare .map-pick { display: none; } /* B-184: im Albtraum steht dor
 .tower-btn .t-cost { position: absolute; left: 50%; bottom: -15px; transform: translateX(-50%); display: inline-flex; align-items: center; gap: 2px; padding: 0 6px; border-radius: 9px; background: var(--ink); color: var(--card-cost); font: 15px/20px var(--display); white-space: nowrap; }
 .tower-btn .t-cost .ico { width: 16px; height: 16px; } /* C-Abnahme 12 */
 .tower-btn kbd.key { position: absolute; left: -8px; top: -8px; font: 13px/18px var(--display); padding: 0 5px; background: var(--card-key-bg); color: var(--card-key-text); border-radius: 9px; border: 0; }
-.tower-btn .t-boost { position: absolute; right: -10px; top: -8px; font: 13px/18px var(--display); padding: 0 5px; border-radius: 9px; background: var(--hl); color: var(--ink); border: 2px solid var(--ink); white-space: nowrap; } /* Albtraum-Segen */
-.tower-btn .t-boost[hidden] { display: none; }
 .tower-btn.active { background-color: var(--card-bg-active); box-shadow: 0 0 0 4px var(--hl), 0 0 16px 4px rgba(255,226,102,.6), 0 4px 0 rgba(30,15,5,.55); }
 .tower-btn.poor .t-icon { filter: grayscale(1) brightness(.8); }
 .tower-btn.poor { border-color: var(--card-poor-edge); }

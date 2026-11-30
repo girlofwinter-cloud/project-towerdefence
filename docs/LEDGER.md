@@ -398,3 +398,9 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 - Tests: npm test 942 grün, albtraum.test.js 11 grün (Gold-Spiel Eiswelt gewinnt weiter ohne Verlust)
 - Entscheidungen/Abweichungen: Frost 1.5 -> 1.25, schwere Gegner 1.5 -> 1.25; schwächster Wert, den das Gold-Skript noch schafft
 - Offen: Skript ist deutlich schwächer als der Mensch; weiter schwächen nur mit besserem Skript oder ohne Gold-Nachweis
+
+## 2026-11-30 · (ohne Backlog-ID) · Segen wieder raus, stärkeres Gold-Skript
+- Ergebnis: fertig, Branch agent/albtraum-kartensegen (PR #190, wartet auf Spieltest)
+- Tests: npm test 934 grün, test:balance 27 grün + 5 todo, e2e 160 grün
+- Entscheidungen/Abweichungen: Mensch: kein Segen im Albtraum (soll nur schwerer sein); Gold überall ohne Fähigkeiten bleibt; goldSearch (sim.js) sucht die beste Strategie, Test nutzt GOLD_STRATEGY; normalHp-Hebel eingebaut, Wert 1
+- Offen: Gold ohne Fähigkeiten nur auf Zangenangriff nachweisbar (andere Welle 15-20), Schaffbarkeit klären (Spieltest ohne Unverwundbar)

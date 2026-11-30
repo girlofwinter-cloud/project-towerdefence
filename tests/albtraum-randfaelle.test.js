@@ -140,3 +140,14 @@ test('Randfall: Albtraum-Musik, Eiswelt nutzt Kartentitel, Ladefehler fällt zur
   }
   assert.equal(pickMusicUrl('mars', [], SOUND.music, 'nightmare'), musicUrl(SOUND.music, 'mars'));
 });
+
+// Spieltest 30.11.: NIGHTMARE.normalHp gilt für normale Gegner, nicht für Bosse und HEAVY_TYPES (Trolle)
+test('nightmareHpFactor: normalHp nur für normale Gegner', async () => {
+  const { nightmareHpFactor, HEAVY_TYPES } = await import('../src/config.js');
+  const mods = { normalHp: 1.5, typeHp: { grunt: 1.2 } };
+  assert.ok(Math.abs(nightmareHpFactor(1, mods, false, 'grunt') - 1.2 * 1.5) < 1e-12);
+  assert.ok(Math.abs(nightmareHpFactor(1, mods, false, 'mage') - 1.5) < 1e-12);
+  for (const type of [...HEAVY_TYPES, 'boss', 'necro']) assert.equal(nightmareHpFactor(1, mods, false, type), 1, type);
+  assert.equal(nightmareHpFactor(1, {}, false, 'grunt'), 1, 'Normalmodus unverändert');
+  assert.equal(nightmareHpFactor(1, mods, false, null), 1, 'ohne Typ kein Faktor');
+});

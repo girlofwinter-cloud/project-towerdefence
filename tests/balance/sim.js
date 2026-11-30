@@ -22,7 +22,9 @@ import { createSoundTracker, detectStateEvents } from '../../src/sound-events.js
 // Freie Felder neben dem Weg, sortiert nach Anzahl Wegpunkte in Reichweite (deterministisch).
 // Zählt über alle Wege (B-099); bei Karten mit einem Weg ist das genau der Hauptweg.
 // cool (B-030): nur Plätze, die nicht neben Lava liegen (Türme dort überhitzen nicht)
-export function rankedSpots(state, rangeTiles, cool = false) {
+// early (Gold-Suche): Wegpunkte nahe am Eingang zählen stärker (Gewicht 1 + early * (1 - Anteil des Wegs)), wie ein
+// Spieler, der Türme an der ersten Kurve ballt. early 0 = bisheriges Zählen.
+export function rankedSpots(state, rangeTiles, cool = false, early = 0) {
   const spots = [];
   for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
     if (!canBuild(state, c, r).ok) continue;
@@ -33,7 +35,7 @@ export function rankedSpots(state, rangeTiles, cool = false) {
     for (const path of state.paths || [state.path]) {
       for (let d = 0; d < path.length; d += 8) {
         const p = pointAt(path, d);
-        if (Math.hypot(p.x - x, p.y - y) <= rangeTiles * TILE) n++;
+        if (Math.hypot(p.x - x, p.y - y) <= rangeTiles * TILE) n += early ? 1 + early * (1 - d / path.length) : 1;
       }
     }
     if (n) spots.push({ c, r, n });
@@ -192,8 +194,8 @@ export const PERFECT_ORDER_VOLCANO = PERFECT_ORDER;
 // die Scharfschützen-Reihenfolge verliert dort Leben.
 export const PERFECT_ORDER_TWIN = PERFECT_ORDER;
 
-export function bestCoolSpot(state, rangeTiles) {
-  return rankedSpots(state, rangeTiles, true)[0] || null;
+export function bestCoolSpot(state, rangeTiles, early = 0) {
+  return rankedSpots(state, rangeTiles, true, early)[0] || null;
 }
 
 // Anzahl Türme, die das perfekte Spiel baut, bevor es aufrüstet
@@ -202,10 +204,12 @@ export function bestCoolSpot(state, rangeTiles) {
 export const PERFECT_BASE = { default: 7, twin: 12, meadow: 20 };
 // gold (Albtraum-Gold-Maßstab): hält die Gold-Bedingung der Karte ein (GOLD_CONDITIONS): verbotener Turm fällt aus der
 // Reihenfolge, 'noAbilities' ohne Meteor und Kälteschock; verkauft wird ohnehin nie.
-export function perfectRun(mapId, dt, base = PERFECT_BASE[mapId] ?? PERFECT_BASE.default, mode = 'normal', gold = false) {
+// opts (Gold-Suche): order = eigene Bau-Reihenfolge, early = Platzwahl nahe am Eingang (rankedSpots),
+// target = Zielwahl aller Türme (TARGET_MODES, Standard des Spiels wenn leer).
+export function perfectRun(mapId, dt, base = PERFECT_BASE[mapId] ?? PERFECT_BASE.default, mode = 'normal', gold = false, opts = {}) {
   const s = createGame({ mapId, mode, seed: ENDLESS_SIM_SEED });
   const cond = gold ? GOLD_CONDITIONS[mapId] : null;
-  let order = mapId === 'volcano' ? PERFECT_ORDER_VOLCANO : mapId === 'twin' ? PERFECT_ORDER_TWIN : PERFECT_ORDER;
+  let order = opts.order ?? (mapId === 'volcano' ? PERFECT_ORDER_VOLCANO : mapId === 'twin' ? PERFECT_ORDER_TWIN : PERFECT_ORDER);
   if (cond?.kind === 'noTower') order = order.filter((type) => type !== cond.tower);
   let lost = 0;
   while (s.status === 'playing' && s.wave < lastWave(mode)) {
@@ -222,8 +226,12 @@ export function perfectRun(mapId, dt, base = PERFECT_BASE[mapId] ?? PERFECT_BASE
         if (best) { if (s.gold >= best.c) { upgradeTower(s, best.id); again = true; } continue; }
       }
       const type = order[s.towers.length % order.length];
-      const spot = s.gold >= TOWER_TYPES[type].cost ? bestCoolSpot(s, TOWER_TYPES[type].range) : null;
-      if (spot) { buildTower(s, type, spot.c, spot.r); again = true; }
+      const spot = s.gold >= TOWER_TYPES[type].cost ? bestCoolSpot(s, TOWER_TYPES[type].range, opts.early ?? 0) : null;
+      if (spot) {
+        const res = buildTower(s, type, spot.c, spot.r);
+        if (opts.target && res.ok) setTargetMode(s, res.tower.id, opts.target);
+        again = true;
+      }
     }
     const before = s.lives;
     perfectWave(s, dt, cond?.kind !== 'noAbilities');
@@ -232,6 +240,47 @@ export function perfectRun(mapId, dt, base = PERFECT_BASE[mapId] ?? PERFECT_BASE
   assert.equal(s.abilities.repair.uses, 0, 'keine Reparatur');
   return { state: s, lost };
 }
+
+// Gold-Maßstab im Albtraum (30.11., Wunsch des Menschen: „Skript soll immer stark sein und die beste Strategie spielen“):
+// goldSearch probiert alle Kombinationen aus Bau-Reihenfolge (GOLD_ORDERS), Türmen vor dem Aufrüsten (base) und Platzwahl
+// (early, siehe rankedSpots) mit der Gold-Bedingung und liefert die beste (gewonnen ohne Verlust vor gewonnen vor Welle,
+// weniger Verlust besser). Dauert rund eine Minute je Karte, deshalb nutzt der Test die gespeicherte beste Strategie
+// GOLD_STRATEGY. Nach Änderungen an Albtraum-Werten neu suchen:
+//   node -e "import('./tests/balance/sim.js').then(m => console.log(m.goldSearch('ice', 1/30)))"
+export const GOLD_ORDERS = {
+  std: PERFECT_ORDER,
+  kanone: ['cannon', 'arrow', 'cannon', 'sniper', 'frost', 'lightning', 'cannon'],
+  pfeil: ['arrow', 'cannon', 'sniper', 'arrow', 'lightning', 'frost', 'sniper'],
+  sniper: ['cannon', 'sniper', 'arrow', 'sniper', 'frost', 'lightning', 'sniper'],
+  frostfrueh: ['cannon', 'frost', 'arrow', 'sniper', 'cannon', 'frost', 'lightning'],
+  kanonenfrost: ['cannon', 'cannon', 'frost', 'sniper', 'cannon', 'lightning', 'frost'],
+  blitz: ['cannon', 'arrow', 'lightning', 'lightning', 'sniper', 'frost', 'cannon'],
+};
+export const GOLD_BASES = [7, 12, 15, 20];
+export const GOLD_EARLY = [0, 1, 3];
+const goldScore = (r) => (r.state.status === 'won' ? 1000 : r.state.wave * 10) - r.lost;
+export function goldRun(mapId, dt, { order = 'std', base = 7, early = 0 } = {}, mode = 'nightmare') {
+  return perfectRun(mapId, dt, base, mode, true, { order: GOLD_ORDERS[order], early });
+}
+export function goldSearch(mapId, dt, mode = 'nightmare') {
+  let best = null;
+  for (const order of Object.keys(GOLD_ORDERS)) for (const base of GOLD_BASES) for (const early of GOLD_EARLY) {
+    const strategy = { order, base, early };
+    const r = goldRun(mapId, dt, strategy, mode);
+    if (!best || goldScore(r) > goldScore(best.run)) best = { strategy, run: r };
+    if (r.state.status === 'won' && r.lost === 0) return { strategy, wave: r.state.wave, status: 'won', lost: 0 };
+  }
+  return { strategy: best.strategy, wave: best.run.state.wave, status: best.run.state.status, lost: best.run.lost };
+}
+// Beste Strategie je Karte aus goldSearch (30.11., Albtraum ohne Segen, normalHp 1; Ergebnis Welle/verloren dahinter)
+export const GOLD_STRATEGY = {
+  meadow: { order: 'kanone', base: 12, early: 3 }, // Welle 20 verloren
+  ice: { order: 'std', base: 20, early: 0 }, // Welle 18 verloren
+  fork: { order: 'kanone', base: 20, early: 0 }, // gewonnen ohne Verlust
+  twin: { order: 'kanone', base: 12, early: 0 }, // Welle 15 verloren
+  volcano: { order: 'std', base: 20, early: 1 }, // Welle 20 verloren
+  graveyard: { order: 'kanone', base: 12, early: 0 }, // Welle 20 verloren
+};
 
 // Eine Welle des perfekten Spiels: Meteor auf den vordersten Gegner in den letzten 12 Kacheln, Kälteschock in den letzten 6
 function perfectWave(s, dt, abilities = true) {

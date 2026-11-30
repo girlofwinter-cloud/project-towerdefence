@@ -873,6 +873,8 @@ export const NIGHTMARE = {
   // 30.11. (Entscheidung des Menschen: Albtraum darf nirgends leichter sein als Normal): Abschläge für Trolle (0.85) und
   // Bosse (0.75) gestrichen, Normal bleibt unverändert (gesenkte Grundwerte machten Normal zu leicht, test:balance).
   typeHp: { grunt: 1.2, runner: 1.2 },
+  // Spieltest 30.11. (Wunsch: normale Gegner stärker): normale Gegner (nicht Bosse, nicht HEAVY_TYPES) mal normalHp
+  normalHp: 1,
   // Spieltest 28.11. (Welle 15 zu schwer): Elite höchstens mal specialHpCap; Bosse behalten den vollen Faktor
   specialHpCap: 1.2,
   // Elite im Albtraum (ersetzt ELITE.shield/regen): Heilung immer, auch unter Beschuss (Entscheidung des Menschen 28.11.)
@@ -890,29 +892,8 @@ export const NIGHTMARE = {
   },
 };
 
-// Albtraum-Segen je Karte (Entscheidung des Menschen 30.11.): hilft dem Spieler im Albtraum, damit Gold „ohne Fähigkeiten“
-// schaffbar ist, ohne die Albtraum-Härte (NIGHTMARE) zu senken. Wirkt nur im Albtraum, zusätzlich zu den Karten-Modifikatoren.
-// towerDamage: Schaden je Turmtyp mal Faktor; slowStrength: Verlangsamung mal Faktor; enemySpeed: Tempo aller Gegner mal Faktor;
-// heavyDamage: Schaden gegen schwere Gegner (Bosse und HEAVY_TYPES) mal Faktor (nicht Lava); heavySpeed: ihr Tempo mal Faktor.
-// Messung 30.11.: ohne Fähigkeiten brechen fast nur Panzer-Trolle durch, deshalb zählen sie mit.
-// name/text: Anzeige für den Spieler; short: Kurztext für den Fakten-Chip im Kartenbuch. Werte gemessen mit tests/balance/albtraum.test.js (Gold-Maßstab).
+// Spieltest 30.11.: Typen, die für NIGHTMARE.normalHp nicht als „normale Gegner“ zählen (neben den Bossen)
 export const HEAVY_TYPES = ['tank'];
-export const NIGHTMARE_BOONS = {
-  meadow: { name: 'Rückenwind', short: 'Pfeil +50 %', text: 'Pfeiltürme +50 % Schaden. Trolle und Bosse nehmen 25 % mehr Schaden und sind 15 % langsamer.',
-    towerDamage: { arrow: 1.5 }, heavyDamage: 1.25, heavySpeed: 0.85 },
-  // Spieltest 30.11. (Mensch: zu einfach): Frost 1.5 -> 1.25, schwere Gegner 1.5 -> 1.25; schwächster Segen, mit dem das
-  // Gold-Spiel noch gewinnt (Frost 1.25/heavy 1.25 ohne Verlangsamung der Schweren verliert dort Leben)
-  ice: { name: 'Ewiger Frost', short: 'Frost +25 %', text: 'Frosttürme +25 % Schaden und frieren stärker. Trolle und Bosse nehmen 25 % mehr Schaden und sind 15 % langsamer.',
-    towerDamage: { frost: 1.25 }, slowStrength: 1.25, heavyDamage: 1.25, heavySpeed: 0.85 },
-  fork: { name: 'Gewitter', short: 'Blitz +50 %', text: 'Blitztürme +50 % Schaden. Trolle und Bosse nehmen 25 % mehr Schaden.',
-    towerDamage: { lightning: 1.5 }, heavyDamage: 1.25 },
-  twin: { name: 'Weitsicht', short: 'Scharfschütze +50 %', text: 'Scharfschützen +50 % Schaden. Trolle und Bosse nehmen 25 % mehr Schaden und sind 15 % langsamer.',
-    towerDamage: { sniper: 1.5 }, heavyDamage: 1.25, heavySpeed: 0.85 },
-  volcano: { name: 'Glutkanonen', short: 'Kanone +50 %', text: 'Kanonen +50 % Schaden. Trolle und Bosse nehmen 50 % mehr Schaden und sind 15 % langsamer.',
-    towerDamage: { cannon: 1.5 }, heavyDamage: 1.5, heavySpeed: 0.85 },
-  graveyard: { name: 'Silberpfeile', short: 'Pfeil +50 %', text: 'Pfeiltürme +50 % Schaden. Trolle und Bosse nehmen 25 % mehr Schaden und sind 15 % langsamer.',
-    towerDamage: { arrow: 1.5 }, heavyDamage: 1.25, heavySpeed: 0.85 },
-};
 
 // B-189: Leben-Faktor der Gegner in Welle `wave`: factor der letzten Stufe aus mods.hpSteps mit from <= wave, sonst 1
 // (Normalmodus ohne hpSteps immer 1). special = Elite: höchstens mods.specialHpCap.
@@ -921,7 +902,9 @@ export function nightmareHpFactor(wave, mods = {}, special = false, type = null)
   let f = 1;
   for (const step of mods?.hpSteps || []) if (wave >= step.from) f = step.factor;
   if (special && mods?.specialHpCap) f = Math.min(f, mods.specialHpCap);
-  return f * (mods?.typeHp?.[type] ?? 1); // Typ-Faktor nach der Elite-Grenze (Elite-Grunzer nicht schwächer als normale)
+  // normalHp (Spieltest 30.11.): alle Gegner außer Bossen und HEAVY_TYPES zusätzlich mal normalHp
+  const normal = type && !isBoss(type) && !HEAVY_TYPES.includes(type) ? mods?.normalHp ?? 1 : 1;
+  return f * (mods?.typeHp?.[type] ?? 1) * normal; // Typ-Faktor nach der Elite-Grenze (Elite-Grunzer nicht schwächer als normale)
 }
 
 // B-179: Anzahl der Elite-Gegner in Welle `wave` (0 vor ELITE.from). mods (B-182): { eliteBonus, eliteEarlier }.
@@ -1763,7 +1746,7 @@ export const SOUND = {
 // kind: 'noAbilities' (keine Fähigkeit benutzt), 'noTower' (Turmtyp tower nie gebaut),
 // 'maxTowerTypes' (höchstens max verschiedene Turmtypen im ganzen Spiel), 'noSell' (nie verkauft).
 export const GOLD_CONDITIONS = {
-  // 30.11. (Entscheidung des Menschen): Gold überall ohne Fähigkeiten („das ist ja Albtraum“); Hilfe kommt vom Segen der Karte
+  // 30.11. (Entscheidung des Menschen): Gold überall ohne Fähigkeiten („das ist ja Albtraum“), kein Segen je Karte
   meadow:  { kind: 'noAbilities', label: 'ohne Fähigkeiten' },
   ice:     { kind: 'noAbilities', label: 'ohne Fähigkeiten' },
   fork:    { kind: 'noAbilities', label: 'ohne Fähigkeiten' },
