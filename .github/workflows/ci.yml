@@ -4,6 +4,11 @@ on:
   push:
     branches: [main]
 
+# Neuer Push auf denselben Branch bricht den alten Lauf ab (main läuft immer zu Ende)
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
 jobs:
   changes:
     runs-on: ubuntu-latest
@@ -17,7 +22,7 @@ jobs:
         run: |
           BASE=${{ github.event.pull_request.base.sha || github.event.before }}
           FILES=$(git diff --name-only "$BASE" HEAD)
-                    echo "$FILES" | grep -qE '^(src/(game|path|config|hud|sound-events|fx-system)\.js|tests/(balance/|helpers\.js)|package\.json|\.github/workflows/ci\.yml)' && echo balance=true >> $GITHUB_OUTPUT || echo balance=false >> $GITHUB_OUTPUT
+          echo "$FILES" | grep -qE '^(src/(game|path|config|hud|sound-events|fx-system)\.js|tests/(balance/|helpers\.js)|package\.json|\.github/workflows/ci\.yml)' && echo balance=true >> $GITHUB_OUTPUT || echo balance=false >> $GITHUB_OUTPUT
           echo "$FILES" | grep -qE '^(src/|index\.html|style\.css|assets/|tests/e2e/|package\.json|\.github/workflows/ci\.yml)' && echo e2e=true >> $GITHUB_OUTPUT || echo e2e=false >> $GITHUB_OUTPUT
 
   unit:
@@ -28,25 +33,31 @@ jobs:
         with: { node-version: 22 }
       - run: npm test
 
+  # Balancing in 2 Teilen parallel (Node verteilt die Dateien, jede Prüfung läuft genau einmal)
   balance:
     needs: changes
     if: needs.changes.outputs.balance == 'true'
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix: { shard: [1, 2] }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
-      - run: npm run test:balance
+      - run: node --test --test-shard=${{ matrix.shard }}/2 tests/balance/balance-*.test.js tests/balance/albtraum.test.js
 
+  # Browser-Tests in 3 Teilen parallel, im fertigen Playwright-Image (Chromium und Systempakete schon drin).
+  # Image-Version und npm-Version von playwright müssen gleich sein.
   e2e:
     needs: changes
     if: needs.changes.outputs.e2e == 'true'
     runs-on: ubuntu-latest
+    container: mcr.microsoft.com/playwright:v1.65.1-noble
+    strategy:
+      fail-fast: false
+      matrix: { shard: [1, 2, 3] }
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: { node-version: 22 }
-      - run: |
-          npm install --no-save playwright
-          npx playwright install --with-deps chromium
-          npm run test:e2e
+      - run: npm install --no-save playwright@1.65.1
+      - run: node --test --test-shard=${{ matrix.shard }}/3 tests/e2e/*.test.mjs
