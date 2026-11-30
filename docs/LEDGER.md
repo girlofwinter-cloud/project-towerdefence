@@ -350,6 +350,11 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 - Entscheidungen: Mensch 30.11.: Stufe 3 mehr Schaden (Gewitter 2,5 s, Abfall 0,93, Faktor 2,0, Überladung 0,2 % aktuelle HP; mehr kippt "Stufe 3 nicht übermächtig"), Rüstung brechen 3 s + Riss-Schild, Endlos aus test:balance (test:endless). Geänderte Logik-Tests vom Menschen freigegeben.
 - Review: APPROVE; Tester fand Überladung durch Rüstung halbiert, behoben (eigener Treffer mit ignoreArmor), 10 Randfall-Tests neu. Offen: B-263 (Gewitter und Irrlichter).
 
+## 2026-11-30 · B-257, B-258 · Aufräumen Turm-Rollen
+- Ergebnis: fertig, Branch agent/aufraeumen-turmrollen, nur Docs
+- Tests: keine Code-Änderung
+- Entscheidungen: B-257 (#179) und B-258 (#183) ins Archiv verschoben; Worktrees td-koenigsjaeger und td-schutzbrecher entfernt (Mensch 30.11.: "räum auf").
+
 ## 2026-11-30 · Tests aufräumen · Alter Canvas-Hintergrund raus, Testdateien zusammengelegt
 - Ergebnis: fertig, Branch agent/tests-aufraeumen
 - Tests: npm test 930 grün (vorher 970), test:balance 26 grün, test:e2e 160 grün
