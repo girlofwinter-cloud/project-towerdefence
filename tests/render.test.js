@@ -1174,7 +1174,7 @@ test('B-194 Bewegung: Teilchen je Karte höchstens 60 (Handy 28), reduced motion
   const { NM_MOTION } = await import('../src/config.js');
   const { NM_MAPS } = await import('../src/nm-maps/index.js');
   const eyes = Array.from({ length: 40 }, (_, i) => ({ x: -20, y: i * 10 }));
-  for (const id of Object.keys(MAPS)) {
+  for (const id of Object.keys(MAPS).filter((m) => !MAPS[m].noNightmare)) { // B-266: jede Karte mit Albtraum
     assert.ok(NM_MAPS[id], `${id}: eigene Albtraum-Datei`);
     const d = motionParticles(id, false, eyes), h = motionParticles(id, true, eyes);
     assert.ok(d.length > 0 && d.length <= NM_MOTION.maxDesktop, `${id}: ${d.length} Teilchen`);
@@ -1489,7 +1489,7 @@ test('B-193 nmWoodDeco: SVG ohne NaN für alle 5 Holzarten, Eisenband je Trenner
   const { nmWoodDeco, nmWoodKind, NM_WOOD_OF_MAP, NM_WOOD_KINDS, NM_WOOD_OVERHANG, NM_STYLE_NAME } = await import('../src/nm-wood.js');
   const { MAP_ORDER } = await import('../src/progress.js');
   assert.deepEqual(NM_WOOD_OF_MAP, { meadow: 'moss', ice: 'ice', fork: 'rust', twin: 'iron', volcano: 'ember', graveyard: 'iron' });
-  for (const id of MAP_ORDER) {
+  for (const id of MAP_ORDER.filter((m) => !MAPS[m].noNightmare)) { // B-266: jede Karte mit Albtraum
     assert.ok(NM_WOOD_KINDS.includes(nmWoodKind(id, true)), `Holz für ${id}`);
     assert.ok(NM_STYLE_NAME[id], `Stilname für ${id}`);
     assert.equal(nmWoodKind(id, false), null, 'ohne Albtraum/Nacht-Look heutiges Holz');

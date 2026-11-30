@@ -96,7 +96,9 @@ test('Stil 1 (alle Karten): Burg am Ausgang, Fahne an jedem Eingang; Burg und Kl
       assert.ok(fl[0] < 0 && fl[1] < y + 2 * TILE && fl[3] > y - 2 * TILE, `${id}: Fahne ${i} am Eingang`);
     });
     const end = paths[0].points.at(-1), castle = toGame(sc.castles[0].box);
-    assert.ok(castle[0] >= WIDTH && castle[1] < end.y && castle[3] > end.y, `${id}: Burg rechts am Ausgang`);
+    // Burg auf der Seite, auf der der Weg das Feld verlässt (race: links), ganz im Rand
+    const side = end.x <= 0 ? castle[2] <= 0 : castle[0] >= WIDTH;
+    assert.ok(side && castle[1] < end.y && castle[3] > end.y, `${id}: Burg am Ausgang (${end.x <= 0 ? 'links' : 'rechts'})`);
   }
 });
 
@@ -281,7 +283,7 @@ test('Stil 1 (G9): Lava des Vulkans folgt den Lavakacheln, Kruste ragt höchsten
 
 // Seit der großen Fahne (2026-11-27) je Eingang eine Fahnen-Kachel weniger, außer Wiese (Fahne über Wasser); vorher 226/233/221/196/212
 test('Stil 1 (G9): Bauplatzzahl je Karte (gemalter Hintergrund ändert keine Kacheln, nur die Fahnen-Kacheln fallen weg)', () => {
-  const expected = { meadow: 226, ice: 232, fork: 219, twin: 194, volcano: 211, graveyard: 205 };
+  const expected = { meadow: 226, ice: 232, fork: 219, twin: 194, volcano: 211, graveyard: 205, race: 223 }; // B-266: race 280 - 54 Weg - 2 Hindernisse - 1 Fahne
   for (const id of MAP_IDS) assert.equal(buildableOf(createGame({ mapId: id })).length, expected[id], id);
 });
 
@@ -442,7 +444,7 @@ test('Reviewer A2: gescheitertes Neu-Rastern bei vorhandenem Bild wird nicht jed
 // ---------- B-194: Albtraum-Karten (Palette und Rand-Deko je Karte aus src/nm-maps/<id>.js) ----------
 test('B-194 (alle Karten): Albtraum-SVG deterministisch, ohne Vignette, mit Albtraum-Palette; normal behält die Vignette', async () => {
   const { NM_MAPS } = await import('../src/nm-maps/index.js');
-  for (const id of MAP_IDS) {
+  for (const id of MAP_IDS.filter((m) => !MAPS[m].noNightmare)) { // B-266: jede Karte mit Albtraum
     const s = createGame({ mapId: id, mode: 'nightmare' });
     const a = buildPaintedSvg(s, { look: 'nightmare' });
     assert.equal(a, buildPaintedSvg(s, { look: 'nightmare' }), `${id}: deterministisch`);
@@ -461,7 +463,7 @@ test('B-194 (alle Karten): keine Albtraum-Rand-Deko auf einer bebaubaren Kachel 
   const { NM_MAPS } = await import('../src/nm-maps/index.js');
   const bush = { w: 80, h: 50, svg: () => '<path d="M2 48 H78"/>', eyes: [[34, 30]] };
   const tall = { w: 120, h: 180, svg: () => '<path d="M60 180 V0"/>', eyes: [[59, 136]] };
-  for (const id of MAP_IDS) {
+  for (const id of MAP_IDS.filter((m) => !MAPS[m].noNightmare)) { // B-266: jede Karte mit Albtraum
     const nm = NM_MAPS[id];
     const saved = { shapes: nm.shapes, frame: nm.frame, obstacle: nm.obstacle };
     // Probe-Formen wie in den Kartenvorlagen (Busch, Spukbaum), damit Reihe 1, Rahmen und Hindernisse geprüft werden

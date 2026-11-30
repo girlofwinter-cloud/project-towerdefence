@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { createServer } from '../../scripts/serve.mjs';
 import { PROGRESS_KEY, MAX_WAVES } from '../../src/config.js';
-import { MAP_ORDER } from '../../src/progress.js';
+import { MAP_ORDER, NIGHTMARE_MAP_ORDER } from '../../src/progress.js';
 import { selectMap } from './tile.mjs';
 
 const require = createRequire(import.meta.url);
@@ -21,7 +21,7 @@ after(async () => { await browser?.close(); server?.close(); });
 
 // Alle Karten mit drei Sternen, erste Karte Gold, zweite Silber, Rest ohne Abzeichen
 const [M0, M1] = MAP_ORDER;
-const LAST = MAP_ORDER[MAP_ORDER.length - 1];
+const LAST = NIGHTMARE_MAP_ORDER.at(-1); // B-266: letzte Karte mit Albtraum (race hat keinen)
 const PROGRESS = {
   maps: Object.fromEntries(MAP_ORDER.map((id) => [id, { bestWave: MAX_WAVES, stars: 3 }])),
   nightmare: { [M0]: { bestWave: MAX_WAVES, badge: 3 }, [M1]: { bestWave: MAX_WAVES, badge: 2 } },
@@ -209,7 +209,7 @@ test('B-191/B-253 1280x800: Albtraum-Buch 820 x 570 mit 6 Reitern 356 x 80 und L
   const book = await box(page, '.map-book');
   assert.ok(Math.abs(book.width - 820) <= 1 && Math.abs(book.height - 570) <= 1, `Buch ${book.width} x ${book.height}`);
   const tabs = await page.$$eval('.map-tab', (bs) => bs.map((b) => ({ cur: b.classList.contains('current'), ...b.getBoundingClientRect().toJSON() })));
-  assert.equal(tabs.length, MAP_ORDER.length);
+  assert.equal(tabs.length, NIGHTMARE_MAP_ORDER.length); // B-266: Reiter je Karte mit Albtraum
   for (const r of tabs) assert.ok(Math.abs(r.width - (r.cur ? 380 : 356)) <= 1 && Math.abs(r.height - 80) <= 1, `Reiter ${r.width} x ${r.height}`);
   for (let i = 1; i < tabs.length; i++) assert.ok(Math.abs(tabs[i].top - tabs[i - 1].bottom - 18) <= 1, 'Lücke 18');
   assert.equal(new Set(tabs.filter((r) => !r.cur).map((r) => Math.round(r.x))).size, 1, 'eine Spalte');

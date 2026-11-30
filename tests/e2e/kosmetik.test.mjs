@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { createServer } from '../../scripts/serve.mjs';
 import { PROGRESS_KEY, MAX_WAVES, BADGE_TIERS, MAPS } from '../../src/config.js';
-import { MAP_ORDER } from '../../src/progress.js';
+import { MAP_ORDER, NIGHTMARE_MAP_ORDER } from '../../src/progress.js';
 import { enterGame } from './tile.mjs';
 
 const require = createRequire(import.meta.url);
@@ -50,12 +50,12 @@ test('Aussehen: frisch freigeschaltet = an, gesperrte Einträge mit Grund und Fo
   await page.click('#start-screen .cos-open');
   await page.waitForSelector('#cosmetics:not([hidden])');
   const sw = await switches(page);
-  assert.equal(sw.length, MAP_ORDER.length + 1);
+  assert.equal(sw.length, NIGHTMARE_MAP_ORDER.length + 1); // B-266: Nacht-Look je Karte mit Albtraum
   for (const s of sw) assert.deepEqual([s.w, s.h, s.row], [64, 44, 56], `${s.key}: Schalter 64 x 44, Zeile 56`);
   const byKey = Object.fromEntries(sw.map((s) => [s.key, s]));
   assert.equal(byKey[`night:${A}`].on, true, 'frisch freigeschaltet = an');
   assert.equal(byKey[`night:${B}`].on, true);
-  for (const id of MAP_ORDER.slice(2)) {
+  for (const id of NIGHTMARE_MAP_ORDER.slice(2)) { // B-266
     assert.equal(byKey[`night:${id}`].disabled, true);
     assert.match(byKey[`night:${id}`].label, /, gesperrt$/);
   }
@@ -120,6 +120,7 @@ test('Aussehen Handy quer 844x390: Tippziele ≥ 44, Seite scrollt nicht, Plaket
     const b = document.querySelector('.cos-open').getBoundingClientRect();
     return [...document.querySelectorAll('#start-screen button, #start-screen .start-hint span, .top-buttons button')]
       .filter((e) => !e.classList.contains('cos-open') && e.offsetParent)
+      .filter((e) => { const w = document.querySelector('.tabs-col.paged .map-tabs')?.getBoundingClientRect(), r = e.getBoundingClientRect(); return !w || !e.classList.contains('map-tab') || (r.bottom > w.top + 1 && r.top < w.bottom - 1); }) // B-266: Reiter außerhalb des Blätterfensters
       .filter((e) => { const r = e.getBoundingClientRect(); return r.width && r.left < b.right && r.right > b.left && r.top < b.bottom && r.bottom > b.top; })
       .map((e) => e.className);
   });
