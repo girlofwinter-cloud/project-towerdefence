@@ -5,7 +5,7 @@ https://claude.ai/artifact/VqZn7kT4pfFTkE1mmTScE4 (Reihe „Runde 2 – die Kart
 
 - Jede neue Karte richtet sich nach diesen Entwürfen: Detailgrad, gemalter Stil, Konturen, Rand-Deko, Wege, die aus dem Bild laufen, kein dunkler Rand.
 - Jede neue Karte kommt als eigene Zeichenfläche `Karte-<Name>.dc.html` in dieselbe Reihe der Fläche (der Orchestrator veröffentlicht sie dort) und als Kopie in diesen Ordner. Alle Karten sollen dort zu sehen sein.
-- Die Dateien sind groß: nur gezielt per `grep` lesen (z. B. Weg-Schichten, Konturbreiten, Rand-Deko), nicht ganz.
+- **Zuerst `STILREGELN.md` und die drei Bilder** (`nachtfriedhof.jpg`, `wiese-albtraum.jpg`, `zweifronten-albtraum.jpg`), das ist günstig. Die `.dc.html` sind groß (zusammen ca. 1,5 MB): nur im Ausnahmefall gezielt per `grep` lesen (z. B. Weg-Schichten, Konturbreiten, Rand-Deko), nicht ganz.
 
 | Datei | Karte |
 |---|---|
