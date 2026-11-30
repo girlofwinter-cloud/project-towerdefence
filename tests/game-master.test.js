@@ -703,6 +703,47 @@ describe('B-258 Blitz: Schutzbrecher', () => {
     assert.equal(b.shell, shell - 2, 'zweiter Treffer: noch eine Schicht');
   });
 
+  test('Rüstung brechen: Blitztreffer selbst mit Rüstung, danach armorBreak s lang treffen alle Türme voll', () => {
+    const { s, tower } = lineSetup('lightning', 1);
+    const sh = put(s, 'shielded', 4.5);
+    const armor = ENEMY_TYPES.shielded.armor;
+    const dmg = towerStats(tower, s.modifiers).damage;
+    chainShot(s, tower);
+    assert.ok(Math.abs(sh.maxHp - sh.hp - dmg * (1 - armor)) < 1e-6, 'erster Treffer noch mit Rüstung');
+    const dur = TOWER_TYPES.lightning.special.armorBreak;
+    assert.ok(Math.abs(sh.armorBrokenUntil - (s.time + dur)) < 0.01);
+    assert.deepEqual(breaks(s).map((f) => f.type), ['armor']);
+    // zweiter Blitz im Fenster: voller Schaden, Bruch verlängert, kein neues Zeichen
+    const hp = sh.hp;
+    chainShot(s, tower);
+    assert.ok(Math.abs(hp - sh.hp - dmg) < 1e-6, 'gebrochen: voller Schaden');
+    assert.equal(breaks(s).filter((f) => f.type === 'armor').length, 1);
+  });
+
+  test('Rüstung brechen hilft anderen Türmen, endet nach armorBreak Sekunden; Gegner ohne Rüstung unberührt', () => {
+    const { s, tower } = lineSetup('lightning', 1);
+    const sh = put(s, 'shielded', 4.5);
+    const g = put(s, 'grunt', 4.8);
+    chainShot(s, tower);
+    assert.ok(sh.armorBrokenUntil > s.time);
+    assert.equal(g.armorBrokenUntil, undefined);
+    assert.equal(breaks(s).filter((f) => f.enemyId === g.id).length, 0);
+    tower.cooldown = 1e9;
+    const until = sh.armorBrokenUntil;
+    while (s.time < until + 0.1) update(s, 0.05);
+    assert.ok(!(sh.armorBrokenUntil > s.time), 'Bruch vorbei');
+  });
+
+  test('Gewitter bricht die Rüstung im Umkreis (nach dem Einschlag)', () => {
+    const { s, tower } = lineSetup('lightning', MAX_LEVEL);
+    const sh = put(s, 'shielded', 4.5);
+    tower.cooldown = 1e9;
+    tower.stormAt = s.time;
+    update(s, 0.001);
+    assert.ok(sh.armorBrokenUntil > s.time);
+    assert.ok(breaks(s).some((f) => f.type === 'armor' && f.enemyId === sh.id));
+  });
+
   test('Kette bricht den Elite-Schild (eliteBreak + shieldBreak elite)', () => {
     const { s, tower } = lineSetup('lightning', 1);
     const e = spawnEnemy(s, 'tank', 10, null, 'shield');

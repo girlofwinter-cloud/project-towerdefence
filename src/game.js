@@ -1175,6 +1175,7 @@ function stormStep(state, tower, master) {
     if (breakProtection(state, e, { scale: MASTER_FX.storm.breakScale, delay: n * MASTER_FX.storm.breakStagger })) n++;
   }
   for (const e of hits) damage(state, e, { damage: dmg, breaker: true });
+  for (const e of hits) breakArmor(state, e, { scale: MASTER_FX.storm.breakScale });
   const life = MASTER_FX.storm.life; // Wolke, Druckring und Rußfleck bleiben länger als der Blitz
   state.effects.push({ kind: 'storm', x: center.x, y: center.y, r: radius, towerId: tower.id, fromX: tower.x, fromY: tower.y, ttl: life, max: life });
 }
@@ -1190,6 +1191,7 @@ function lightningStrike(state, tower, stats, target) {
     // B-258 Überladung: nur das Hauptziel, Anteil der aktuellen HP
     const extra = i === 0 ? Math.max(0, e.hp) * overload : 0;
     damage(state, e, { damage: stats.damage * Math.pow(stats.chainFalloff, i) + extra, breaker: true }, true);
+    breakArmor(state, e);
   });
   state.effects.push({ kind: 'bolt', points, master: !!masterOf(tower), ttl: stats.boltDuration, max: stats.boltDuration });
 }
@@ -1338,6 +1340,12 @@ function breakProtection(state, enemy, opts = {}) {
     types.push('shell');
   }
   if (!types.length) return 0;
+  pushBreakFx(state, enemy, types, opts);
+  return types.length;
+}
+
+// Zeichen 'shieldBreak' je gebrochener Schutzart (nur Darstellung)
+function pushBreakFx(state, enemy, types, opts) {
   const SB = MASTER_FX.shieldBreak;
   const delay = opts.delay || 0;
   const life = Math.max(SB.life, SB.glyphLife + SB.glyphFade) + delay;
@@ -1353,6 +1361,15 @@ function breakProtection(state, enemy, opts = {}) {
   return types.length;
 }
 
+// B-258 Rüstung brechen: nach dem Blitztreffer (der Treffer selbst zählt noch mit Rüstung) verlieren Schildträger
+// armorBreak Sekunden lang die Rüstung, dann treffen alle Türme voll. Zeichen nur beim Brechen, nicht beim Verlängern.
+function breakArmor(state, enemy, opts = {}) {
+  if (!(enemy.armor > 0) || !(enemy.hp > 0) || enemy.shieldUntil > state.time) return;
+  const fresh = !(enemy.armorBrokenUntil > state.time);
+  enemy.armorBrokenUntil = state.time + TOWER_TYPES.lightning.special.armorBreak;
+  if (fresh) pushBreakFx(state, enemy, ['armor'], opts);
+}
+
 // Rüstung (Schildträger) und Schild (Magier): Rüstung gilt nur für Direkttreffer (direct = true), also Pfeil, Frost
 // und Scharfschütze. Kanonen-Splash trifft immer mit vollem Schaden. Der Frost-Slow
 // wirkt unabhängig von der Rüstung unverändert.
@@ -1361,7 +1378,8 @@ function damage(state, enemy, p, direct = false) {
   // B-169: Solange die Schale hält, nimmt jeder Treffer (nicht Lava) eine Schicht und macht 0 Schaden (vor Rüstung und Schild).
   // B-258: Blitz (p.breaker) hat die Schicht schon in breakProtection geknackt, sein Schaden geht durch.
   const shelled = enemy.shell > 0 && !p.lava && !p.dot && !p.breaker && crackShell(state, enemy);
-  let dmg = shelled ? 0 : direct ? p.damage * (p.ignoreArmor ? 1 : 1 - (enemy.armor || 0)) : p.damage;
+  const armor = state.time < (enemy.armorBrokenUntil || 0) ? 0 : enemy.armor || 0; // B-258: vom Blitz gebrochen
+  let dmg = shelled ? 0 : direct ? p.damage * (p.ignoreArmor ? 1 : 1 - armor) : p.damage;
   if (!p.lava && state.time < (enemy.markedUntil || 0)) dmg *= 1 + enemy.markBonus; // B-176: markiert (Falkenauge)
   // B-126: Der Schild des Magiers schluckt den Schaden (nach der Rüstung) zuerst, der Rest geht auf die HP.
   if (enemy.ward > 0) {

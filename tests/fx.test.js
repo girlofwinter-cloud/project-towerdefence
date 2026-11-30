@@ -2458,3 +2458,26 @@ test('B-258 Gewitter: Umkreis-Ring mit Radius stormRadius x TILE, 0,6 s; ohne Sc
   const over = await colorCalls(s, false, 'drawMasterOver');
   assert.ok(!over.some((c) => c[0] === 'fill' && c[1] === MASTER_FX.shieldBreak.glyphFill));
 });
+
+test('B-258 Rüstung gebrochen: Riss-Schild solange armorBrokenUntil läuft, blendet aus, nichts bei kaputten Werten', async () => {
+  const { drawArmorBroken } = await import('../src/render-shieldbreak.js');
+  const { drawMasterOver } = await import('../src/render-master.js');
+  const { MASTER_FX } = await import('../src/config.js');
+  const AM = MASTER_FX.shieldBreak.armorMark;
+  const draw = (rest, reduced = false) => { const m = mockCtx(); drawArmorBroken(m.ctx, 50, 50, rest, reduced); assert.equal(m.depth, 0); return m; };
+  assert.ok((draw(2).counts.stroke || 0) >= 2, 'Umriss und Riss');
+  assert.equal(draw(2).props.globalAlpha, 1);
+  assert.ok(Math.abs(draw(AM.fadeOut / 2).props.globalAlpha - 0.5) < 1e-9, 'blendet aus');
+  assert.equal(draw(AM.fadeOut / 2, true).props.globalAlpha, 1, 'reduced: ohne Ausblenden');
+  for (const rest of [0, -1, NaN]) assert.equal(draw(rest).counts.stroke, undefined);
+  // im Spiel: nur Gegner mit laufendem Bruch bekommen das Zeichen
+  const { createGame: cg, spawnEnemy: se } = await import('../src/game.js');
+  const s = cg();
+  const a = se(s, 'shielded', 1), b = se(s, 'shielded', 1);
+  Object.assign(a, { x: 100, y: 100, armorBrokenUntil: s.time + 2 });
+  Object.assign(b, { x: 200, y: 100 });
+  const strokes = (st) => { const m = mockCtx(); drawMasterOver(m.ctx, st); assert.equal(m.depth, 0); return m.counts.stroke || 0; };
+  const withMark = strokes(s);
+  a.armorBrokenUntil = s.time - 1;
+  assert.ok(withMark > strokes(s), 'Zeichen nur während des Bruchs');
+});

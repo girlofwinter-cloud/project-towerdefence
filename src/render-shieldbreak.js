@@ -1,5 +1,5 @@
 // B-258 Schutzbruch (Bauvorlage docs/design/elemente/Effekte-Schutzbruch.md), nur Zeichnen.
-// Effekt 'shieldBreak' (type 'ward' | 'shell' | 'elite') aus der Logik: Ring mit Scherben um den Kopf, Schild-Glyphe mit
+// Effekt 'shieldBreak' (type 'ward' | 'shell' | 'elite' | 'armor') aus der Logik: Ring mit Scherben um den Kopf, Schild-Glyphe mit
 // Riss über dem Lebensbalken, dazu das passende Bruchstück (Blasen-Bögen, Käfer-Splitter, Elite-Bogen in 2 Stücken).
 // Werte in MASTER_FX.shieldBreak, Farben aus ENEMY_STYLE (Blase, Platte, Elite-Bogen). Transparenz über globalAlpha in save/restore.
 import { MASTER_FX, ENEMY_STYLE } from './config.js';
@@ -8,7 +8,7 @@ const SB = MASTER_FX.shieldBreak;
 const INK = MASTER_FX.ink;
 const MAGE = ENEMY_STYLE.mage, BEETLE = ENEMY_STYLE.beetle, ELITE = ENEMY_STYLE.elite;
 const DEG = Math.PI / 180;
-const TYPES = new Set(['ward', 'shell', 'elite']);
+const TYPES = new Set(['ward', 'shell', 'elite', 'armor']); // armor: nur Ring und Glyphe, kein Bruchstück
 const ok = (...v) => v.every(Number.isFinite);
 const clamp01 = (v) => (v > 0 ? (v < 1 ? v : 1) : 0);
 
@@ -113,6 +113,16 @@ function drawGlyph(ctx, x, y, g) {
   ctx.lineTo(...P(15, 14));
   ctx.lineTo(...P(10, 27));
   ctx.stroke();
+}
+
+// B-258 Rüstung gebrochen: kleiner Riss-Schild mit Mitte (x, y), solange die Rüstung fehlt; rest = verbleibende Sekunden
+export function drawArmorBroken(ctx, x, y, rest, reduced = false) {
+  if (!ok(x, y, rest) || !(rest > 0)) return;
+  const AM = SB.armorMark;
+  const alpha = reduced || rest >= AM.fadeOut ? 1 : rest / AM.fadeOut;
+  ctx.save();
+  drawGlyph(ctx, x, y, { w: AM.size[0], h: AM.size[1], alpha });
+  ctx.restore();
 }
 
 // Lage der entfernten (rechten) Käferplatte über dem Lebensbalken

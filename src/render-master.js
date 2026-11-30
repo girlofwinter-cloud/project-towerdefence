@@ -10,7 +10,7 @@ import { enemyFootY } from './render-enemies.js';
 import { takeBudget, trailTail, hash01, shownLevel } from './tower-fx.js';
 import { fxBudget as budget, beginPoisonFx, drawHealBlocked, drawNetTorn, netTornAlpha } from './render-poison.js';
 import { starPath } from './draw-utils.js';
-import { drawShieldBreak, shieldBreakAge } from './render-shieldbreak.js';
+import { drawShieldBreak, shieldBreakAge, drawArmorBroken } from './render-shieldbreak.js';
 
 const TWO_PI = Math.PI * 2;
 const U = TILE / S.unit;
@@ -120,11 +120,14 @@ export function drawMasterOver(ctx, state, reduced = false) {
     let burning = false;
     if (!flying(e)) for (const g of grounds) if (g && g.kind === 'fire' && inside(e, g)) { burning = true; break; }
     const marked = time < (e.markedUntil || 0);
-    if (!burning && !marked) continue;
+    const broken = time < (e.armorBrokenUntil || 0); // B-258 Rüstung gebrochen
+    if (!burning && !marked && !broken) continue;
     const m = enemyMetrics(e);
     if (!m) continue;
+    const above = marked ? MK.arrow[1] + MK.arrowGap : 0;
     if (marked) drawMark(ctx, e, m, time, reduced);
-    if (burning && takeBudget(budget, 1)) drawEnemyFlame(ctx, e.x, m.bar - BU.enemyFlame - (marked ? MK.arrow[1] + MK.arrowGap : 0), time, reduced, e.id || 0);
+    if (burning && takeBudget(budget, 1)) drawEnemyFlame(ctx, e.x, m.bar - BU.enemyFlame - above, time, reduced, e.id || 0);
+    if (broken) drawArmorBroken(ctx, e.x + (burning ? SB.armorMark.size[0] : 0), m.bar - SB.armorMark.lift - above, e.armorBrokenUntil - time, reduced);
   }
 }
 
