@@ -74,7 +74,9 @@ test('Stil 1 (alle Karten): Burg am Ausgang, Fahne an jedem Eingang; Burg und Kl
   for (const id of MAP_IDS) {
     const s = createGame({ mapId: id });
     const sc = buildPaintedScene(s);
-    const paths = (s.paths || [s.path]).slice(0, s.entranceCount); // B-211: Friedhof-Wege sind keine Eingänge
+    // B-211: Friedhof-Wege sind keine Eingänge; B-282: Wege mit gemeinsamem Eingang (Bergwerk) zählen als ein Eingang
+    const sameStart = (p, q) => p.points[0].x === q.points[0].x && p.points[0].y === q.points[0].y;
+    const paths = (s.paths || [s.path]).slice(0, s.entranceCount).filter((p, i, all) => all.findIndex((q) => sameStart(p, q)) === i);
     assert.equal(sc.flags.length, paths.length, `${id}: eine Fahne je Eingang`);
     // B-268: Grand-Prix-Ring ohne Burg (Mensch, 30.11.), den Ausgang markiert der Zielbogen
     assert.equal(sc.castles.length, MAPS[id].theme?.painted?.noCastle ? 0 : 1, `${id}: eine Burg am gemeinsamen Ausgang`);
@@ -272,7 +274,7 @@ test('Stil 1 (G9): Lava des Vulkans folgt den Lavakacheln, Kruste ragt höchsten
 
 // Seit der großen Fahne (2026-11-27) je Eingang eine Fahnen-Kachel weniger, außer Wiese (Fahne über Wasser); vorher 226/233/221/196/212
 test('Stil 1 (G9): Bauplatzzahl je Karte (gemalter Hintergrund ändert keine Kacheln, nur die Fahnen-Kacheln fallen weg)', () => {
-  const expected = { meadow: 226, ice: 232, fork: 219, twin: 194, volcano: 211, graveyard: 205, race: 206, mine: 231 }; // B-266: race 280 - 54 Weg - 2 Hindernisse - 1 Fahne - 17 Kiesbett; B-282: mine 280 - 46 sichtbarer Weg (9 Tunnelkacheln bebaubar) - 2 - 1
+  const expected = { meadow: 226, ice: 232, fork: 219, twin: 194, volcano: 211, graveyard: 205, race: 206, mine: 240 }; // B-266: race 280 - 54 Weg - 2 Hindernisse - 1 Fahne - 17 Kiesbett; B-282: mine 280 - 37 sichtbarer Weg (16 Stollenkacheln bebaubar) - 2 - 1
   for (const id of MAP_IDS) assert.equal(buildableOf(createGame({ mapId: id })).length, expected[id], id);
 });
 

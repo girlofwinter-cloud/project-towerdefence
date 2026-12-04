@@ -287,8 +287,8 @@ function drawGroundPlain(ctx, state) {
 // ---------- B-282: Tunnel (grauer Bau, schöne Optik folgt) ----------
 // Öffnungen als dunkle Kachel, Verbindung dezent gestrichelt, Staub am Ausgang kurz vor dem Austritt eines Gegners.
 function drawTunnels(ctx, state) {
-  const spans = state.tunnels?.[0];
-  if (!spans?.length) return;
+  const spans = (state.tunnels || []).flat();
+  if (!spans.length) return;
   const s = TUNNEL_STYLE;
   ctx.save();
   ctx.globalAlpha = s.lineAlpha;

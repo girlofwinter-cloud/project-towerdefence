@@ -5,16 +5,7 @@ import { createGame, mapModifiers, update, buildTower, upgradeTower, sellTower, 
 
 import { livesText, startButtonView } from '../src/hud.js';
 
-import { buildPath, pointAt, pathTiles, visiblePathTiles } from '../src/path.js';
-// B-282: Kacheln unter der Erde (Tunnelstrecken ohne Ein- und Ausgang)
-const tunnelInterior = (w, tunnels) => {
-  const out = new Set();
-  for (const [a, b] of tunnels) {
-    const ends = new Set([w[a], w[b]].map(([c, r]) => `${c},${r}`));
-    for (const k of pathTiles(w.slice(a, b + 1))) if (!ends.has(k)) out.add(k);
-  }
-  return out;
-};
+import { buildPath, pointAt, pathTiles } from '../src/path.js';
 import { TOWER_TYPES, MAX_WAVES, START_GOLD, START_LIVES, LOW_LIVES, WAYPOINTS, MAPS, DEFAULT_MAP_ID, TILE, COLS, ROWS, TARGET_MODES, EARLY_START_MAX, LANE_ASYNC, waveFor, waveBonus, waveSummary, hpScale, ENEMY_TYPES, SPEED_STEPS, MAX_SUBSTEP, isBoss, NECRO_WAVE, NECRO_WAVE_COUNT } from '../src/config.js';
 
 import { run, freeTileNearPath, mockCtx } from './helpers.js';
@@ -813,10 +804,7 @@ test('Jede Karte hat einen gültigen, überschneidungsfreien Weg', () => {
     }
     for (let i = 1; i < w.length - 1; i++) assert.ok(!out(w[i]), `${id}: innerer Punkt im Feld`);
     const tiles = pathTiles(w);
-    // B-282: ein Tunnel darf unter einem sichtbaren Wegstück durchlaufen; die Kreuzungskacheln zählen dann doppelt,
-    // sichtbare Wegstücke untereinander bleiben überschneidungsfrei
-    const crossings = map.tunnels ? [...tunnelInterior(w, map.tunnels)].filter((k) => visiblePathTiles(w, map.tunnels).has(k)).length : 0;
-    assert.equal(tiles.size + crossings, steps + 1, `${id}: keine Kachel doppelt`);
+    assert.equal(tiles.size, steps + 1, `${id}: keine Kachel doppelt`);
   }
   assert.equal(WAYPOINTS, MAPS[DEFAULT_MAP_ID].waypoints);
 });

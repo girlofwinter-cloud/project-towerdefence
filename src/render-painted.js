@@ -193,7 +193,10 @@ export function buildPaintedScene(state, look = 'normal') {
   const gravel = state.gravel || new Set(); // Kiesbett der Rennstrecke: dort keine Tupfen
   // B-282: Tunnel (Bergwerk): der Hauptweg wird nur außerhalb der Stollen gemalt (Teilstücke bis zu den Öffnungen)
   const drawn = paths.map(pathPoints);
-  if (map.tunnels?.length && drawn.length && state.path && paths[0] === state.path) drawn.splice(0, 1, ...visiblePieces(drawn[0], map.tunnels));
+  // (Index i: 0 = Hauptweg mit tunnels, sonst extraTunnels[i - 1]; nur Wege aus dem Spiel, nicht per override)
+  const tunnelsOf = (i) => (i === 0 ? map.tunnels : map.extraTunnels?.[i - 1]);
+  const pieces = state.tunnels?.length ? drawn.flatMap((pts, i) => (tunnelsOf(i)?.length ? visiblePieces(pts, tunnelsOf(i)) : [pts])) : drawn;
+  drawn.splice(0, drawn.length, ...pieces);
   const scene = { mapId, look, eyes: [], marks: {}, paths: drawn, trees: [],rocks: [], flowers: [], cliffs: [], castles: [], flags: [], river: null, lakes: [], bridges: [], lava: null };
 
   // Lava (Plan G9): aus den Lavakacheln der Karte (Geometrie wie render-lava.js), Enden bis über den Canvas-Rand
@@ -263,11 +266,16 @@ export function buildPaintedScene(state, look = 'normal') {
   // Burg am Ausgang, Fahne am Eingang, Klippen oben und unten im Rand
   const keep = [...(nm?.reserve || day?.dayReserve || [])]; // freie Bahnen im Rand: dort keine Randbäume (B-199: reserve = Rand-Lava der Karte)
   // B-211: nur Eingänge bekommen Fahne und Burg (Friedhof-Wege starten mitten im Feld)
+  const starts = new Set();
   for (const path of paths.slice(0, state.entranceCount ?? paths.length)) {
     const pts = path.points;
     if (pts.length < 2) continue;
     const start = edgeOf(pts[0]);
     const end = edgeOf(pts[pts.length - 1]);
+    // B-282: Wege mit gemeinsamem Eingang (Bergwerk): eine Fahne (Burg und Rand wie beim ersten Weg mit diesem Eingang)
+    const startKey = `${start.side},${start.x},${start.y}`;
+    if (starts.has(startKey)) continue;
+    starts.add(startKey);
     scene.flags.push(flagAt(start, (c, r) => ![blocked, obstacles, water, lavaTiles].some((set) => set.has(`${c},${r}`))));
     // Mehrere Wege mit gemeinsamem Ausgang (Zangenangriff, Zwei Fronten): eine Burg
     const castle = landmark('castle', CASTLE, P.castleScale, end);

@@ -145,7 +145,7 @@ export function createGame({ mapId, mode, seed, ...overrides } = {}) {
     wardAt: ENEMY_TYPES.mage.wardInterval, // B-126: Zeitpunkt (state.time) des nächsten Schildzaubers der Magier
     path: buildPath(waypoints, TILE),
     // alle Wege; B-282: Tunnelkacheln des Hauptwegs (zwischen Ein- und Ausgang) bleiben bebaubar
-    blocked: new Set([...visiblePathTiles(waypoints, MAPS[id].tunnels), ...extraPaths.flatMap((w) => [...pathTiles(w)])]),
+    blocked: new Set([...visiblePathTiles(waypoints, MAPS[id].tunnels), ...extraPaths.flatMap((w, i) => [...visiblePathTiles(w, MAPS[id].extraTunnels?.[i])])]),
     nextLane: 0, // Zähler für die abwechselnde Wegwahl neuer Gegner
     obstacles: new Set((MAPS[id].obstacles || []).map(([c, r]) => `${c},${r}`)), // Bäume/Felsen (kein Weg)
     water: new Set((MAPS[id].water || []).map(([c, r]) => `${c},${r}`)), // B-104: Fluss und See (nicht bebaubar)
@@ -156,8 +156,11 @@ export function createGame({ mapId, mode, seed, ...overrides } = {}) {
   };
   // Alle Wege: Hauptweg (state.path, auch per override) plus extraPaths; ohne extraPaths genau ein Weg.
   if (!overrides.paths) state.paths = [state.path, ...(overrides.path ? [] : extraPaths.map((w) => buildPath(w, TILE)))];
-  // B-282: Tunnelstrecken je Weg (Index = lane); nur der Hauptweg der Karte hat Tunnel
-  if (!overrides.tunnels) state.tunnels = overrides.path || overrides.paths ? [] : [tunnelSpans(state.path, MAPS[id].tunnels || [])];
+  // B-282: Tunnelstrecken je Weg (Index = lane): Hauptweg tunnels, extraPaths extraTunnels
+  if (!overrides.tunnels) {
+    state.tunnels = overrides.path || overrides.paths ? []
+      : [tunnelSpans(state.path, MAPS[id].tunnels || []), ...extraPaths.map((_, i) => tunnelSpans(state.paths[i + 1], MAPS[id].extraTunnels?.[i] || []))];
+  }
   // B-210: Friedhof-Wege hinter den Eingängen anhängen; nur Eingänge bekommen Wellengegner
   if (state.entranceCount == null) state.entranceCount = state.paths.length;
   const graveyards = overrides.graveyards ? [] : MAPS[id].graveyards || [];
@@ -469,11 +472,13 @@ export function planLanes(state, list, wave) {
   if (count < 2) return list;
   const fixedLanes = MAPS[state.mapId]?.lanes || {};
   const late = wave % count; // diese Seite startet später
+  const alternate = !!MAPS[state.mapId]?.alternateLanes;
   let n = 0;
   const out = list.map((e) => {
     const fixed = fixedLanes[e.type];
     let lane;
     if (Number.isInteger(fixed) && fixed >= 0 && fixed < count) lane = fixed;
+    else if (alternate) return { ...e, lane: n++ % count }; // B-282: gemeinsamer Eingang, strikt abwechselnd, Zeit unverändert
     else lane = (Math.floor(n++ / LANE_ASYNC.burst) + late + 1) % count; // erster Schub auf der frühen Seite
     return { ...e, lane, at: e.at + (lane === late ? LANE_ASYNC.offset : 0) };
   });
