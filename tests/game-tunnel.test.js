@@ -53,13 +53,32 @@ test('B-282 Tunnel: Öffnung und Ausgang sichtbar, beide Äste dazwischen verste
   }
 });
 
-test('B-282 Tunnel: Bauen über Stollenkacheln erlaubt, Öffnung, Ausgänge und sichtbarer Weg gesperrt', () => {
+// Mensch 04.12. (B-282 Bauvorlage): die Stollen laufen im Berg, ihre Kacheln sind Bergkacheln und damit gesperrt
+test('B-282 Tunnel: Stollenkacheln im Berg gesperrt, Öffnung, Ausgänge und sichtbarer Weg gesperrt', () => {
   const s = mine();
-  for (const [c, r] of [[10, 7], [15, 7], [9, 8], [9, 10], [6, 10], [5, 10]]) assert.equal(canBuild(s, c, r).ok, true, `${c},${r} Stollen`);
+  for (const [c, r] of [[10, 7], [15, 7], [9, 8], [9, 10], [6, 10], [5, 10]]) {
+    assert.deepEqual(canBuild(s, c, r), { ok: false, reason: 'Hier steht der Berg' }, `${c},${r} Stollen im Berg`);
+  }
   for (const [c, r] of [[9, 7], [16, 7], [4, 10]]) assert.equal(canBuild(s, c, r).ok, false, `${c},${r} Öffnung/Ausgang`);
   for (const [c, r] of [[9, 0], [6, 3], [16, 9], [18, 11], [4, 11], [2, 12]]) assert.equal(canBuild(s, c, r).ok, false, `${c},${r} sichtbarer Weg`);
   // Hilfsfunktion: ohne Tunnel gleich pathTiles
   assert.equal(visiblePathTiles([[0, 0], [3, 0]]).size, 4);
+});
+
+test('B-282 Berg: 57 Bergkacheln gesperrt, keine auf Weg oder Tor, Nachbarn und alte Fahnen-Kacheln frei', () => {
+  const s = mine();
+  assert.equal(s.obstacles.size, 57);
+  for (const k of s.obstacles) {
+    const [c, r] = k.split(',').map(Number);
+    assert.ok(!s.blocked.has(k), `${k} liegt auf dem sichtbaren Weg oder einem Tor`);
+    assert.deepEqual(canBuild(s, c, r), { ok: false, reason: 'Hier steht der Berg' }, k);
+  }
+  // Kacheln direkt neben dem Berg (nicht Weg) bleiben Bauplätze
+  for (const [c, r] of [[11, 5], [14, 5], [8, 6], [17, 6], [17, 8], [15, 10], [15, 9], [11, 10], [3, 9], [11, 12], [6, 13]]) {
+    assert.equal(canBuild(s, c, r).ok, true, `${c},${r} neben dem Berg`);
+  }
+  // Wellenanzeige als Gong im Rand: die alten Fahnen-Kacheln rechts neben dem Eingang sind wieder bebaubar
+  for (const [c, r] of [[10, 0], [11, 0], [10, 1]]) assert.equal(canBuild(s, c, r).ok, true, `${c},${r} alte Fahne`);
 });
 
 test('B-282 Tunnel: Wege strikt abwechselnd, Spawnzeiten wie bei einem Weg', () => {

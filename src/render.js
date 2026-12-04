@@ -30,10 +30,26 @@ export function renderView(ctx, state, ui) {
 
 // G5: Fahnen am Eingang je Karte (Box in Entwurfs-px, Feld ab 0,0); main.js macht sie klickbar (Wellenstart)
 const flagCache = new Map();
+// B-282: Handy-Layout (main.js): der obere Rand liegt außerhalb des Bildschirms, der Gong des Bergwerks wandert in den
+// linken Rand (theme.painted.gong.compact, Rahmen-px) und wird dort über dem Bild gezeichnet
+let flagCompact = false;
+export function setFlagCompact(on) {
+  flagCompact = !!on;
+}
 export function flagBoxes(state) {
   if (!MAPS[state.mapId]?.theme?.painted) return [];
   if (!flagCache.has(state.mapId)) flagCache.set(state.mapId, buildPaintedScene(state).flags);
-  return flagCache.get(state.mapId);
+  const flags = flagCache.get(state.mapId);
+  return flagCompact ? flags.map((fl) => (fl.kind === 'gong' ? compactGong(fl, MAPS[state.mapId].theme.painted.gong) : fl)) : flags;
+}
+// Gong-Box im Handy-Layout (Entwurfs-px wie die Fahnen-Boxen, Feld ab 0,0), cache je Karte
+const gongCache = new Map();
+function compactGong(fl, G) {
+  if (!gongCache.has(G)) {
+    const k = TILE / PAINTED_STYLE.unit, [x0, y0, x1, y1] = G.compact.box;
+    gongCache.set(G, { ...fl, compact: true, box: [x0, y0, x1, y1].map((v) => (v - FRAME_MARGIN) / k) });
+  }
+  return gongCache.get(G);
 }
 // Zahl der kommenden bzw. laufenden Welle auf der Fahne (Entwurf Z.117: x 50, y 45, 30 px, Kontur 5)
 function drawFlagNumbers(ctx, state) {
@@ -42,6 +58,7 @@ function drawFlagNumbers(ctx, state) {
   const k = TILE / PAINTED_STYLE.unit;
   const disc = MAPS[state.mapId]?.theme?.painted?.pathKind === 'asphalt';
   for (const fl of flagBoxes(state)) {
+    if (fl.kind === 'gong') { drawGong(ctx, n, MAPS[state.mapId].theme.painted, fl.compact); continue; }
     ctx.save();
     ctx.scale(k, k);
     ctx.translate(fl.tx, fl.ty);
@@ -68,6 +85,53 @@ export function drawFlagNumber(ctx, n, disc = false) {
   ctx.fillStyle = '#fff3d2';
   ctx.strokeText(n, 50, 45);
   ctx.fillText(n, 50, 45);
+}
+
+// B-282: Wellenzahl auf dem Bronzegong (Bergwerk), Lage in Rahmen-px (theme.painted.gong); ctx steht im Feld (ab Rand).
+// Im Handy-Layout (compact) steht der Gong im linken Rand: dann zeichnet ihn diese Funktion ganz (gleiche Form wie im Bild,
+// Farben aus der Palette der Karte), sonst nur die Zahl auf dem gemalten Gong
+function drawGong(ctx, n, pal, compact) {
+  const G = pal.gong, C = pal.mine;
+  ctx.save();
+  ctx.translate(-FRAME_MARGIN, -FRAME_MARGIN);
+  if (compact) ctx.translate(G.compact.box[0] - G.box[0], G.compact.box[1] - G.box[1]);
+  const [x0, y0, x1, y1] = G.box, [cx, cy, r] = G.disc;
+  if (compact) {
+    ctx.lineCap = 'round';
+    const line = (pts, w, color) => {
+      ctx.lineWidth = w;
+      ctx.strokeStyle = color;
+      ctx.beginPath();
+      for (const [ax, ay, bx, by] of pts) { ctx.moveTo(ax, ay); ctx.lineTo(bx, by); }
+      ctx.stroke();
+    };
+    const posts = [[x0 + 4, y0 + 2, x0 + 4, y1 - 2], [x1 - 4, y0 + 2, x1 - 4, y1 - 2]], beam = [[x0, y0 + 4, x1, y0 + 4]];
+    line(posts, 4, C.ink);
+    line(posts, 2, C.wood[1]);
+    line(beam, 4.5, C.ink);
+    line(beam, 2.5, C.wood[2]);
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.fillStyle = C.gong;
+    ctx.fill();
+    ctx.lineWidth = 2.4;
+    ctx.strokeStyle = C.ink;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(cx, cy, r - 5, 0, Math.PI * 2);
+    ctx.lineWidth = 1.6;
+    ctx.strokeStyle = C.gold;
+    ctx.stroke();
+  }
+  ctx.font = `${G.number}px "Lilita One", sans-serif`;
+  ctx.textAlign = 'center';
+  ctx.lineJoin = 'round';
+  ctx.lineWidth = G.outline;
+  ctx.strokeStyle = C.ink;
+  ctx.fillStyle = C.cream;
+  ctx.strokeText(n, cx, G.numberY);
+  ctx.fillText(n, cx, G.numberY);
+  ctx.restore();
 }
 
 // Einfacher dunkler Rahmen in Kartenfarbe (Rückfall, solange das Bild lädt)
@@ -209,7 +273,7 @@ export function render(ctx, state, ui) {
     ctx.translate(sx, sy);
     drawGround(ctx, state, reduced);
   }
-  drawTunnels(ctx, state); // B-282: Stollen-Öffnungen, Verbindung und Staub am Ausgang (grauer Bau)
+  drawTunnels(ctx, state, reduced); // B-282: Stollen-Öffnungen und Verbindung (grauer Bau), Hinweis am Ausgang
   // B-194: Albtraum-Bewegung statt Tönung und Vignette, über dem Boden, unter allen Figuren.
   // B-261: im Normal-Look die Tagesliste (freundlich, glänzend), ohne warmes Turmlicht, nur über dem gemalten Bild
   // (die Lagen passen zu dessen See, Fluss und Lava; die flache Ersatzzeichnung bleibt ruhig)
@@ -284,11 +348,53 @@ function drawGroundPlain(ctx, state) {
   tiles(state.obstacles, pal.rock[0]);
 }
 
-// ---------- B-282: Tunnel (grauer Bau, schöne Optik folgt) ----------
-// Öffnungen als dunkle Kachel, Verbindung dezent gestrichelt, Staub am Ausgang kurz vor dem Austritt eines Gegners.
-function drawTunnels(ctx, state) {
+// ---------- B-282: Tunnel ----------
+// Grauer Bau: Öffnungen als dunkle Kachel, Verbindung dezent gestrichelt, Staub am Ausgang kurz vor dem Austritt eines Gegners.
+// Karten mit Stollentoren (theme.painted.tunnelGates, Bergwerk): Tore und Berg malt das Bild, Öffnungen und Verbindung nur
+// solange es lädt; statt Staub glühen die Augen des Tors am Ausgang (größer, gold-light, Glow, Flackern in 2 Stufen).
+function drawTunnels(ctx, state, reduced = false) {
   const spans = (state.tunnels || []).flat();
   if (!spans.length) return;
+  const s = TUNNEL_STYLE;
+  if (MAPS[state.mapId]?.theme?.painted?.tunnelGates) {
+    if (paintedCache.get(state.mapId)?.status !== 'ready') drawTunnelPlain(ctx, spans);
+    drawGateEyes(ctx, tunnelExitWarnings(state), reduced);
+    return;
+  }
+  drawTunnelPlain(ctx, spans);
+  ctx.save();
+  ctx.globalAlpha = s.dustAlpha;
+  ctx.fillStyle = s.dust;
+  for (const w of tunnelExitWarnings(state)) {
+    ctx.beginPath();
+    ctx.arc(w.x, w.y, s.dustR * TILE, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+// Leuchtende Augen am Ausgang (Spiel-px relativ zur Kachelmitte, TUNNEL_STYLE.eyes*); reduced motion: dauerhaft hell
+function drawGateEyes(ctx, warnings, reduced) {
+  if (!warnings.length) return;
+  const s = TUNNEL_STYLE, [on, off] = s.eyeFlicker;
+  const lit = reduced || (now() / 1000) % s.eyePeriod < s.eyePeriod / 2 ? on : off;
+  ctx.save();
+  for (const w of warnings) {
+    const gx = w.x, gy = w.y + s.eyeGlowY;
+    const g = ctx.createRadialGradient(gx, gy, 0, gx, gy, s.eyeGlowR);
+    g.addColorStop(0, s.eyeColor);
+    g.addColorStop(1, 'rgba(255,226,122,0)');
+    ctx.globalAlpha = lit * s.eyeGlowAlpha;
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(gx, gy, s.eyeGlowR, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalAlpha = lit;
+    ctx.fillStyle = s.eyeColor;
+    for (const [ex, ey] of s.eyes) ctx.fillRect(w.x + ex, w.y + ey, s.eyeSize[0], s.eyeSize[1]);
+  }
+  ctx.restore();
+}
+function drawTunnelPlain(ctx, spans) {
   const s = TUNNEL_STYLE;
   ctx.save();
   ctx.globalAlpha = s.lineAlpha;
@@ -305,13 +411,6 @@ function drawTunnels(ctx, state) {
   ctx.fillStyle = s.opening;
   const half = TILE * (0.5 - s.inset);
   for (const t of spans) for (const p of [t.entry, t.exit]) ctx.fillRect(p.x - half, p.y - half, half * 2, half * 2);
-  ctx.globalAlpha = s.dustAlpha;
-  ctx.fillStyle = s.dust;
-  for (const w of tunnelExitWarnings(state)) {
-    ctx.beginPath();
-    ctx.arc(w.x, w.y, s.dustR * TILE, 0, Math.PI * 2);
-    ctx.fill();
-  }
   ctx.restore();
 }
 

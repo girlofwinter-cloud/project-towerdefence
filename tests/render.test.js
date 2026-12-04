@@ -2360,8 +2360,9 @@ test('B-280 Randfall: Turm-Stufen 1-3 und goldene Türme bekommen je eigenen Hal
   } finally { h.done(); }
 });
 
-// B-282: Gegner im Stollen werden nicht gezeichnet (auch keine Lebensleiste); Staub am Ausgang kurz vor dem Austritt
-test('Render: versteckter Gegner (Tunnel) wird nicht gezeichnet, Staub am Ausgang', async () => {
+// B-282: Gegner im Stollen werden nicht gezeichnet (auch keine Lebensleiste); kurz vor dem Austritt glühen die Augen des
+// Ausgangstors (Bauvorlage Karte-Bergwerk: ersetzt den Staub des grauen Baus; Optik-Zähltest umgestellt: Glow-Kreis + 2 Augen)
+test('Render: versteckter Gegner (Tunnel) wird nicht gezeichnet, Augen am Ausgang glühen', async () => {
   const { render } = await import('../src/render.js?tunnel');
   const { TUNNEL } = await import('../src/config.js');
   const s = createGame({ mapId: 'mine' });
@@ -2378,7 +2379,34 @@ test('Render: versteckter Gegner (Tunnel) wird nicht gezeichnet, Staub am Ausgan
   e.dist = a.from + 2 * TILE; // mitten im Stollen, weit vom Ausgang
   e.hidden = true;
   assert.deepEqual(drawCount(), empty, 'im Stollen: nichts gezeichnet');
-  e.dist = a.to - e.speed * TILE * TUNNEL.warnTime * 0.5; // kurz vor dem Austritt: Staub (ein Kreis mehr)
-  const dust = drawCount();
-  assert.equal(dust.arc, (empty.arc || 0) + 1, 'Staubkreis am Ausgang');
+  e.dist = a.to - e.speed * TILE * TUNNEL.warnTime * 0.5; // kurz vor dem Austritt: Augen glühen (ein Glow-Kreis, zwei Augen)
+  const eyes = drawCount();
+  assert.equal(eyes.arc, (empty.arc || 0) + 1, 'Glow um die Augen am Ausgang');
+  assert.equal(eyes.fillRect, (empty.fillRect || 0) + 2, 'zwei leuchtende Augen');
+  e.dist = a.to - e.speed * TILE * TUNNEL.warnTime * 2; // noch weit vor dem Austritt: keine Augen
+  assert.deepEqual(drawCount(), empty, 'ohne Warnung leuchtet nichts');
+});
+
+// B-282: Augen leuchten am richtigen Ausgang (Lage aus TUNNEL_STYLE.eyes relativ zur Kachelmitte), flackern in 2 Stufen,
+// bei reduced motion dauerhaft hell
+test('Render: Bergwerk-Augen am richtigen Ausgang, Flackern 2 Stufen, reduced motion hell', async () => {
+  const { render } = await import('../src/render.js?tunnel-eyes');
+  const { TUNNEL, TUNNEL_STYLE: S } = await import('../src/config.js');
+  const s = createGame({ mapId: 'mine' });
+  const e = spawnEnemy(s, 'grunt', 1, 1); // Weg 1: Ausgang (4,10)
+  const t = s.tunnels[1][0];
+  e.dist = t.to - e.speed * TILE * TUNNEL.warnTime * 0.5;
+  e.hidden = true;
+  const rects = (ui) => {
+    const out = [];
+    const m = mockCtx({});
+    const ctx = new Proxy(m.ctx, { get: (o, k) => (k === 'fillRect' ? (...a) => { out.push([...a, o.globalAlpha]); return o.fillRect(...a); } : o[k]) });
+    render(ctx, s, ui);
+    return out.filter(([, , w, h]) => w === S.eyeSize[0] && h === S.eyeSize[1]);
+  };
+  const r = rects({ reducedMotion: true });
+  assert.deepEqual(r.map(([x, y]) => [x, y]), S.eyes.map(([dx, dy]) => [t.exit.x + dx, t.exit.y + dy]), 'Augen am Ausgang (4,10)');
+  assert.ok(r.every((x) => x[4] === S.eyeFlicker[0]), 'reduced motion: dauerhaft hell');
+  assert.deepEqual(S.eyeFlicker, [1, 0.25]);
+  assert.equal(S.eyePeriod, TUNNEL.warnTime);
 });

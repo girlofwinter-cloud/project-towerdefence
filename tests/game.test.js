@@ -877,7 +877,9 @@ test('Hindernisse: canBuild lehnt ab, daneben normal; Karten ohne Hindernisse un
 // B-103: jede Karte hat wenige Hindernisse (2 bis 4), nie auf einem Weg, nicht direkt an Tor oder Ziel, nicht bebaubar.
 test('B-103: jede Karte hat 2 bis 4 Hindernisse, nie auf Weg/Tor/Ziel, canBuild lehnt sie ab', () => {
   for (const [id, m] of Object.entries(MAPS)) {
-    assert.ok(m.obstacles.length >= 2 && m.obstacles.length <= 4, `${id}: ${m.obstacles.length} Hindernisse`);
+    // B-282 (Mensch, 04.12.): Bergwerk sperrt den ganzen gemalten Berg (57 Bergkacheln) statt weniger Einzelhindernisse
+    if (m.theme?.painted?.mountain) assert.equal(m.obstacles.length, 57, `${id}: Bergkacheln`);
+    else assert.ok(m.obstacles.length >= 2 && m.obstacles.length <= 4, `${id}: ${m.obstacles.length} Hindernisse`);
     const s = createGame({ mapId: id });
     assert.equal(s.obstacles.size, m.obstacles.length);
     // Tor und Ziel: erste und letzte Kachel jedes Wegs, auf das Feld geklemmt
@@ -888,7 +890,7 @@ test('B-103: jede Karte hat 2 bis 4 Hindernisse, nie auf Weg/Tor/Ziel, canBuild 
       for (const [ec, er] of ends) assert.ok(Math.max(Math.abs(ec - c), Math.abs(er - r)) > 1, `${id} ${c},${r} an Tor/Ziel ${ec},${er}`);
       const res = canBuild(s, c, r);
       assert.equal(res.ok, false, `${id} ${c},${r} bebaubar`);
-      assert.match(res.reason, /Baum|Fels|Reifenstapel/); // race: Reifenstapel (Mensch, 04.12.)
+      assert.match(res.reason, /Baum|Fels|Reifenstapel|Berg/); // race: Reifenstapel (Mensch, 04.12.); mine: Berg (B-282)
     }
   }
 });
@@ -3106,6 +3108,8 @@ test('Fahnen-Kacheln: canBuild lehnt ab ("Hier steht die Fahne"), Nachbarkacheln
   for (const id of Object.keys(MAPS)) {
     const s = createGame({ mapId: id });
     const tiles = MAPS[id].flagTiles;
+    // B-282: Bergwerk zeigt die Welle auf einem Gong im oberen Rand (Box im Rand: painted.test.js), keine Fahnen-Kachel
+    if (MAPS[id].theme?.painted?.gong) { assert.deepEqual(tiles, [], `${id}: Gong statt Fahne`); assert.equal(s.flagTiles.size, 0); continue; }
     assert.ok(tiles.length >= 1, `${id}: Fahnen-Kachel vorhanden`);
     assert.equal(s.flagTiles.size, tiles.length);
     for (const [c, r] of tiles) {
