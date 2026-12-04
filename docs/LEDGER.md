@@ -504,3 +504,7 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 - Rennleitung nach links (x 1220 -> 1186), Rotlicht und Mastfahne liegen jetzt im Canvas-Rand und bewegen sich
 - Sockel 84 -> 76 breit, rechte Leitplanke beginnt unter dem Dach (y 130), damit sie den Turm nicht schneidet
 - Test decor: Rotlicht und Mastfahne im rechten Canvas-Rand
+
+## 04.12. designer: Auslaufzonen und Ideen Grand-Prix-Ring
+- Entwurf in Claude Design „Grand-Prix-Ring: Auslaufzonen“: 3 Varianten (Kiesbett, Asphalt, Kiesrand), Handy, Ideen-Artboard
+- Empfehlung Kiesbett an K1, K5, K6, K7; Vorschläge B-270 bis B-275 in docs/IDEEN.md
