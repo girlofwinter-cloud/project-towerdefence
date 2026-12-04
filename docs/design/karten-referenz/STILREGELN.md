@@ -1,11 +1,12 @@
 # Karten-Stilregeln (Pflicht für jede neue Karte und jeden Kartenlook)
 
-Kurzfassung der Referenzkarten. Diese Datei und die drei Bilder (je ca. 1.500 Tokens) reichen. Originalentwürfe nie lesen.
+Kurzfassung der Referenzkarten. Diese Datei und die vier Bilder (je ca. 1.500 Tokens) reichen. Originalentwürfe nie lesen.
 
 Bilder (vom Menschen am 30.11.2026 als Maßstab gewählt):
 - `nachtfriedhof.jpg`: Nachtfriedhof Variante B (normal), Entwurf
+- `wiese.jpg`: Wiese normal, im Spiel (vom Menschen am 04.12.2026 ergänzt)
 - `wiese-albtraum.jpg`: Wiese im Albtraum, im Spiel
-- `zweifronten-albtraum.jpg`: Zwei Fronten im Albtraum, im Spiel
+- `grandprix-albtraum.jpg`: Grand-Prix-Ring im Albtraum (Neon-Nachtrennen), im Spiel (vom Menschen am 04.12.2026 statt Zwei Fronten gewählt)
 
 ## Weg
 - Ein Band in Kachelbreite mit **dicker dunkler Kontur (`ink`) auf BEIDEN Kanten**, gleich stark auf jeder Seite, in jeder Geraden und Kurve. Nie eine Kante ohne Kontur, nie ein Schatten statt Kontur.
