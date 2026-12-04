@@ -8,12 +8,12 @@ Gegner verschwinden in Stollen und tauchen auf der anderen Seite eines Wegs wied
 - Lernen, wo Gegner wieder auftauchen, und dort Feuerkraft bündeln. Reichweite über einem Tunnel ist verschenkt.
 
 ## Umfang
-- Dazu: ein Stollen mit zwei Ausgängen (Weiche im Berg), Unsichtbarkeit, Hinweis am Ausgang, Bergwerk-Thema.
+- Dazu: ein Eingang oben, ein Stollen teilt sich zu zwei Burgen (Zwei Burgen), Unsichtbarkeit, Hinweis am Ausgang, Bergwerk-Thema.
 - Nicht dazu: Albtraum-Fassung (später eigener Brief), Sofort-Teleport, sichtbare Schatten unter der Erde.
 - Bleibt: Spielfeld 20x14, freies Raster, Handy quer, keine Vignette.
 
 ## Details
-- Grundriss „Weiche im Berg“ (Mensch 04.12., Auswahl aus 7 Skizzen: https://claude.ai/artifact/Fi48dyjVbRTsfhwEKkVUNq): ein Stollen-Eingang in der Mitte, der Gang teilt sich, die Gegner kommen abwechselnd oben oder unten heraus und treffen sich vor der Burg wieder. Etwa 30 % des Wegs verdeckt. (Erster grauer Bau mit zwei getrennten Tunneln war zu nah an der Wiese.)
+- Grundriss „Zwei Burgen“ (Mensch 04.12., Nr. 6 aus 7 Skizzen: https://claude.ai/artifact/Fi48dyjVbRTsfhwEKkVUNq): Eingang oben, sichtbarer Bogen nach links, dann Stollen; er teilt sich, die Gegner kommen abwechselnd rechts (zur Burg rechts unten) oder links (zur Burg links unten) heraus. Beide Burgen teilen die Leben. Fahne am Eingang oben steht neben dem Weg im Feld (Rand oben zu niedrig). (Erster grauer Bau war zu nah an der Wiese, „Weiche im Berg“ verworfen.)
 - Gegner im Tunnel: unsichtbar, von Türmen und Fähigkeiten (Meteor, Kälteschock) nicht treffbar. Dauer = Tunnellänge / Tempo des Gegners.
 - Effekte (Verlangsamung, Brand, Markierung) laufen im Tunnel weiter.
 - Auch Flieger nehmen den Tunnel (alle Gegner gleich).
