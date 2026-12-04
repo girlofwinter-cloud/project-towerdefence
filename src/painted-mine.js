@@ -318,8 +318,6 @@ function fortress(side, y, C) {
   g += `<path d="M${X(26)} ${y - 20} l${3 * sgn} 5 l${3 * sgn} -5 M${X(36)} ${y - 20} v6 m-3 -3 h6" fill="none" stroke="${C.rune}" stroke-width="1.4" stroke-linecap="round"/>`;
   g += `<rect x="${f(Math.min(+X(8), +X(16)))}" y="${y - 64}" width="8" height="10" rx="1" fill="${C.eye}" stroke="${INK}" stroke-width="1.6"/>`;
   g += `<rect x="${f(Math.min(+X(28), +X(36)))}" y="${y - 64}" width="8" height="10" rx="1" fill="${C.eye}" stroke="${INK}" stroke-width="1.6"/>`;
-  g += `<line x1="${X(20)}" y1="${y - 82}" x2="${X(20)}" y2="${y - 112}" stroke="${INK}" stroke-width="2.2"/>`;
-  g += `<path d="M${X(20)} ${y - 111} L${X(36)} ${y - 107} L${X(30)} ${y - 102} L${X(36)} ${y - 97} L${X(20)} ${y - 97} Z" fill="${C.flag}" stroke="${INK}" stroke-width="1.6" stroke-linejoin="round"/>`;
   return g + '</g>';
 }
 // Bronzegong (Box gong.box): Pfosten, Querbalken, Scheibe mit Ring und Glanz; die Wellenzahl zeichnet render.js
@@ -371,7 +369,9 @@ export function mineGroundSvg(sc, obstacles, C) {
     const x = 56 + rnd() * 788, y = 56 + rnd() * 548, t = rnd();
     if (!free(x, y)) continue;
     const pick = (list) => list[Math.floor(rnd() * list.length)];
-    if (t < 0.32) s.push(`<ellipse cx="${f(x)}" cy="${f(y)}" rx="${f(2.2 + rnd() * 2)}" ry="${f(1.6 + rnd() * 1.2)}" fill="${pick(C.pebble)}" stroke="${INK}" stroke-width="1"/>`);
+    if (t < 0.32 && t >= 0.14) continue; // Spieltest Mensch 04.12.: weniger Kiesel und Büschel (Feld zu voll)
+    if (t < 0.14) s.push(`<ellipse cx="${f(x)}" cy="${f(y)}" rx="${f(2.2 + rnd() * 2)}" ry="${f(1.6 + rnd() * 1.2)}" fill="${pick(C.pebble)}" stroke="${INK}" stroke-width="1"/>`);
+    else if (t < 0.55 && t >= 0.44) continue;
     else if (t < 0.55) s.push(tuft(x, y, C.tuft, 0.7 + rnd() * 0.3));
     else if (t < 0.7) s.push(`<g><circle cx="${f(x)}" cy="${f(y)}" r="${f(4 + rnd() * 3)}" fill="${C.moss}" opacity="0.55"/><circle cx="${f(x + 3)}" cy="${f(y - 2)}" r="${f(2 + rnd() * 2)}" fill="${C.moss}" opacity="0.6"/></g>`);
     else if (t < 0.82) { const a = rnd() * 6; s.push(`<path d="M${f(x)} ${f(y)} l${f(Math.cos(a) * 7)} ${f(Math.sin(a) * 7)} l${f(rnd() * 8 - 4)} ${f(3 + rnd() * 3)} l${f(3 + rnd() * 4)} ${f(rnd() * 4 - 2)}" fill="none" stroke="${C.crack}" stroke-width="1.2" stroke-opacity="0.55" stroke-linecap="round"/>`); }
@@ -410,7 +410,7 @@ export function railPathSvg(pieces, c) {
         gravel.push(`<circle cx="${f(ax + ux * t - uy * o)}" cy="${f(ay + uy * t + ux * o)}" r="${f((0.8 + rnd() * 1.3) * q)}" fill="${C.gravel[Math.floor(rnd() * 3)]}"/>`);
       }
       // Büschel an den Kanten: je 26 px einer, Versatz ±17,5 px, Größe 0,8
-      for (let k = 0; k < L / (26 * q); k++) {
+      for (let k = 0; k < L / (70 * q); k++) { // Büschel an den Gleisen (Spieltest Mensch 04.12.: weniger)
         const t = 4 * q + rnd() * Math.max(0, L - 8 * q), o = (rnd() < 0.5 ? -17.5 : 17.5) * q;
         tufts.push(tuft(ax + ux * t - uy * o, ay + uy * t + ux * o, C.tuft, 0.8 * q));
       }
@@ -437,7 +437,7 @@ export function railPathSvg(pieces, c) {
 }
 
 // Berg: Schlagschatten, Fuß, Schichtlinien, Gipfel (hinten zuerst) mit Schattenflanke, Lichtkante und Kappe, Geröll,
-// Erzadern (ohne Glow), Kristalle, Gipfelbanner, Erzrutsche. Rahmen-px.
+// Erzadern (ohne Glow), Kristalle, Erzrutsche (ohne Gipfelbanner). Rahmen-px.
 function mountainSvg(pieces, rnd, C) {
   const body = smoothPath(MINE_BODY), INK = C.ink, [rl, r, rd] = C.rock;
   let g = `<g class="m-mountain"><path d="${body}" transform="translate(6 8)" fill="${INK}" opacity="0.22"/>`
@@ -468,7 +468,6 @@ function mountainSvg(pieces, rnd, C) {
     g += `<path class="m-vein" d="M${x0} ${y0} l-5 8 l4 5 l-6 9 l3 6" fill="none" stroke="${C.vein}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${f(x0 - 4)}" cy="${f(y0 + 19)}" r="1.8" fill="${C.vein}"/>`;
   }
   for (const [x, y, k] of MOUNT_CRYSTALS) g += crystal(x, y, k, C);
-  g += `<line x1="560" y1="224" x2="560" y2="196" stroke="${INK}" stroke-width="2.4"/><path d="M561 197 L580 201 L573 206 L580 211 L561 211 Z" fill="${C.flag}" stroke="${INK}" stroke-width="1.6" stroke-linejoin="round"/>`;
   g += `<path d="M500 404 L520 440 L540 432" fill="none" stroke="${INK}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M500 404 L520 440 L540 432" fill="none" stroke="${C.wood[2]}" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>`;
   return g + '</g>';
 }

@@ -419,7 +419,7 @@ export const MAPS = {
         sun: ['#ffcf7a', '#5a2a4a'], // Licht-Farbstich (map-mine-sun, map-mine-dusk), diagonal in painted-mine.js
         // Weg: Schatten außen (map-mine-path-groove), Kontur (ink), Rand (map-volcano-path-edge), Gleisbett, Mitte
         path: ['#7a3a26', '#2b1a10', '#4a3836', '#6a5a56', '#74645e'], pathDots: ['#8c7c74', '#3a2e2c'],
-        dotKind: 'stone', dots: ['#e0a878', '#8a4a32', '#c8865a'], dotChance: 0.19, // Kiesel (map-mine-pebble-a/b/c)
+        dotKind: 'stone', dots: ['#e0a878', '#8a4a32', '#c8865a'], dotChance: 0.08, // Kiesel (map-mine-pebble-a/b/c); Spieltest Mensch 04.12.: weniger (war 0.19)
         pineShare: 0,
         rock: ['#b86a48', '#e8a878'], cliff: ['#e8a878', '#b86a48', '#e8a878', '#844032', '#844032'],
         stone: ['#e0b08a', '#c08060', '#8a5040'],
