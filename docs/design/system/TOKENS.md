@@ -408,14 +408,14 @@ Erzeugt aus `tokens.json` mit `node scripts/design-tokens.mjs`. Nicht von Hand �
 | `nm-fork-rock` | `#6a5446` | - neu: `nm-char-a` = #4a3430, `nm-char-b` = #1a1210, `nm-hay` = #6a4a26, `nm-hay-light` = #a07a40, `nm-ash-steppe` = #6a5040, `nm-ash-steppe-light` = #a08870, `nm-fork-rock` = #6a5446, `nm-fork-rock-light` = #9a826e (Karte-Zangenangriff-Albtraum, B-194–B-199). |
 | `nm-fork-rock-light` | `#9a826e` | - neu: `nm-char-a` = #4a3430, `nm-char-b` = #1a1210, `nm-hay` = #6a4a26, `nm-hay-light` = #a07a40, `nm-ash-steppe` = #6a5040, `nm-ash-steppe-light` = #a08870, `nm-fork-rock` = #6a5446, `nm-fork-rock-light` = #9a826e (Karte-Zangenangriff-Albtraum, B-194–B-199). |
 | `nm-rim-ember` | `#ffd0a0` | - neu: `nm-rim-ember` = #ffd0a0, `nm-eye-ember` = #ffb02a (auch Vulkan) (Karte-Zangenangriff-Albtraum, B-194–B-199). |
-| `nm-twin-1` | `#66807c` | Friedhofsgras (Karte-ZweiFronten-Albtraum, B-194–B-199). |
-| `nm-twin-2` | `#4a6468` | Friedhofsgras (Karte-ZweiFronten-Albtraum, B-194–B-199). |
-| `nm-twin-3` | `#3a4a62` | Friedhofsgras (Karte-ZweiFronten-Albtraum, B-194–B-199). |
-| `nm-twin-path-groove` | `#161a32` | - neu: `nm-twin-path-groove` = #161a32, `-edge` = #3c3a5a, `-earth` = #a6acc6, `-mid` = #c8cde2, `-dot` = #f0f0ff (Karte-ZweiFronten-Albtraum, B-194–B-199). |
-| `nm-twin-path-edge` | `#3c3a5a` | - neu: `nm-twin-path-groove` = #161a32, `-edge` = #3c3a5a, `-earth` = #a6acc6, `-mid` = #c8cde2, `-dot` = #f0f0ff (Karte-ZweiFronten-Albtraum, B-194–B-199). |
-| `nm-twin-path-earth` | `#a6acc6` | - neu: `nm-twin-path-groove` = #161a32, `-edge` = #3c3a5a, `-earth` = #a6acc6, `-mid` = #c8cde2, `-dot` = #f0f0ff (Karte-ZweiFronten-Albtraum, B-194–B-199). |
-| `nm-twin-path-mid` | `#c8cde2` | - neu: `nm-twin-path-groove` = #161a32, `-edge` = #3c3a5a, `-earth` = #a6acc6, `-mid` = #c8cde2, `-dot` = #f0f0ff (Karte-ZweiFronten-Albtraum, B-194–B-199). |
-| `nm-twin-path-dot` | `#f0f0ff` | - neu: `nm-twin-path-groove` = #161a32, `-edge` = #3c3a5a, `-earth` = #a6acc6, `-mid` = #c8cde2, `-dot` = #f0f0ff (Karte-ZweiFronten-Albtraum, B-194–B-199). |
+| `nm-twin-1` | `#5c7370` | Friedhofsgras, B-202 ca. 10 % dunkler (Karte-ZweiFronten-Albtraum, B-194–B-199). |
+| `nm-twin-2` | `#435a5e` | Friedhofsgras, B-202 ca. 10 % dunkler (Karte-ZweiFronten-Albtraum, B-194–B-199). |
+| `nm-twin-3` | `#344358` | Friedhofsgras, B-202 ca. 10 % dunkler (Karte-ZweiFronten-Albtraum, B-194–B-199). |
+| `nm-twin-path-groove` | `#161a32` | - neu: `nm-twin-path-groove` = #161a32, `-edge` = #3c3a5a, `-earth` = #c4b8d8, `-mid` = #ddd2ea (B-202 heller, cremig-lila), `-dot` = #f0f0ff (Karte-ZweiFronten-Albtraum, B-194–B-199). |
+| `nm-twin-path-edge` | `#3c3a5a` | - neu: `nm-twin-path-groove` = #161a32, `-edge` = #3c3a5a, `-earth` = #c4b8d8, `-mid` = #ddd2ea (B-202 heller, cremig-lila), `-dot` = #f0f0ff (Karte-ZweiFronten-Albtraum, B-194–B-199). |
+| `nm-twin-path-earth` | `#c4b8d8` | - neu: `nm-twin-path-groove` = #161a32, `-edge` = #3c3a5a, `-earth` = #c4b8d8, `-mid` = #ddd2ea (B-202 heller, cremig-lila), `-dot` = #f0f0ff (Karte-ZweiFronten-Albtraum, B-194–B-199). |
+| `nm-twin-path-mid` | `#ddd2ea` | - neu: `nm-twin-path-groove` = #161a32, `-edge` = #3c3a5a, `-earth` = #c4b8d8, `-mid` = #ddd2ea (B-202 heller, cremig-lila), `-dot` = #f0f0ff (Karte-ZweiFronten-Albtraum, B-194–B-199). |
+| `nm-twin-path-dot` | `#f0f0ff` | - neu: `nm-twin-path-groove` = #161a32, `-edge` = #3c3a5a, `-earth` = #c4b8d8, `-mid` = #ddd2ea (B-202 heller, cremig-lila), `-dot` = #f0f0ff (Karte-ZweiFronten-Albtraum, B-194–B-199). |
 | `nm-crypt-grass` | `#2e4448` | - neu: `nm-crypt-grass` = #2e4448, `nm-crypt-grass-light` = #8aa6a0 (Karte-ZweiFronten-Albtraum, B-194–B-199). |
 | `nm-crypt-grass-light` | `#8aa6a0` | - neu: `nm-crypt-grass` = #2e4448, `nm-crypt-grass-light` = #8aa6a0 (Karte-ZweiFronten-Albtraum, B-194–B-199). |
 | `nm-bark-grey-a` | `#5e5e7c` | - neu: `nm-bark-grey-a` = #5e5e7c, `nm-bark-grey-b` = #2a2a40, `nm-grave-a` = #aab0c8, `nm-grave-b` = #5a5f78, `nm-crypt-a` = #8a8ea8, `nm-crypt-b` = #4a4c66, `nm-iron-dark` = #4a4660, `nm-twin-rock` = #6a7090 (Karte-ZweiFronten-Albtraum, B-194–B-199). |

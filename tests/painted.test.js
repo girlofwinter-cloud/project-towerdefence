@@ -654,7 +654,7 @@ test('B-246 Nachtfriedhof B: Kontrast Moorweg und Allee, Albtraum-Bewegung höch
 test('B-201/B-202: Albtraum-Weg-Mitte mindestens 25 Prozentpunkte heller als der mittlere Boden', async () => {
   const { NM_MAPS } = await import('../src/nm-maps/index.js');
   const { relativeLuminance } = await import('../src/hud.js');
-  for (const id of ['fork']) {
+  for (const id of ['fork', 'twin']) {
     const { ground, path } = NM_MAPS[id].painted;
     const g = ground.reduce((s, c) => s + relativeLuminance(c), 0) / ground.length;
     const p = relativeLuminance(path[3]);
