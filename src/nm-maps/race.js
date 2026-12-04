@@ -1,5 +1,5 @@
 // B-268/B-269: Grand-Prix-Ring, nur Normal-Look (kein Albtraum, MAPS.race.noNightmare). Bauvorlage docs/design/elemente/Karte-Rennstrecke.md.
-// Rand-Deko (Tribünen, Ampel, Zielbogen, Rennleitung, Garagen, Boxengasse, Landeplatz, Posten) aus src/painted-race.js;
+// Rand-Deko (Tribünen, Ampel, Zielbogen, Rennleitung, Landeplatz, Posten) aus src/painted-race.js;
 // die bewegten Teile (Fahnentücher, Rotor, Ampel-Lampen, Rotlicht, springende Köpfe, Grillrauch) fehlen dort und kommen hier.
 import { MAPS, TILE, PAINTED_STYLE, RACE_DECO as RD } from '../config.js';
 import { raceCrowd, raceDecoParts, raceDecoSvg, raceMarks } from '../painted-race.js';
@@ -26,7 +26,7 @@ export default {
     { kind: 'lamp', count: [1, 1], color: C.lampRed, at: [raceMarks().lamp] },                     // Startampel
     { kind: 'flutter', count: [4, 4], shape: 'pennant', w: r1(PENNANT[0]), h: r1(PENNANT[1]), colors: RD.marshalFlags, at: MARSHALS },
     { kind: 'flutter', count: [1, 1], shape: 'karo', w: CF.w, h: CF.h, tip: CF.tip, color: [C.line, C.karoDark], at: CONTROL_FLAG },
-    { kind: 'spin', count: [1, 1], color: C.steel, at: ROTOR },                                     // Rotor (Blätter quer)
+    { kind: 'spin', count: [1, 1], color: C.steel, blade: RD.pad.blade, at: ROTOR },                                     // Rotor (Blätter quer)
     { kind: 'beacon', count: [1, 1], color: C.lampRed, at: BEACON },                               // Rotlicht Rennleitung
     { kind: 'cheer', count: [24, 8], at: CHEER },                                                   // Publikum springt
     { kind: 'flutter', count: [8, 3], w: FF.w, h: FF.h, pole: FF.pole, colors: C.teams.concat(C.heart, C.ads[0], C.shirts[7]), at: RD.fanFlags.map(g) },

@@ -117,15 +117,23 @@ test('B-268 Rennstrecke: Marken crowd (24 springende Köpfe) fehlen im Rasterbil
   assert.ok(!buildPaintedSvg(createGame({ mapId: 'meadow' })).includes('race-deco'), 'Wiese ohne Renn-Deko');
 });
 
-// Grand-Prix-Ring nach dem Entwurf (30.11.): Tribüne, Ampel und Landeplatz links, Rennleitung und 6 Garagen rechts, Mähmuster
-test('Rennstrecke Entwurf: Tribüne/Ampel/Landeplatz im linken Rand, Ampel nicht unter der Wellenfahne, 6 Garagen, Startkästen, Mähmuster', async () => {
+// Grand-Prix-Ring nach dem Entwurf (30.11.): Tribüne und Ampel links, Rennleitung und Landeplatz rechts (ohne Boxengasse/Garagen, 04.12.), Mähmuster
+test('Rennstrecke Entwurf: Tribüne/Ampel im linken Rand, Landeplatz rechts, Ampel nicht unter der Wellenfahne, keine Boxengasse, Startkästen, Mähmuster', async () => {
   const { raceDecoParts, raceScene } = await import('../src/painted-race.js');
   const { buildPaintedScene, buildPaintedSvg } = await import('../src/render-painted.js');
   const { RACE_DECO, RACE_TRACK, PAINTED_STYLE, TILE } = await import('../src/config.js');
   const U = PAINTED_STYLE.unit, FW = COLS * U;
   const parts = Object.fromEntries(raceDecoParts().map((p) => [p.kind, p.box]));
-  for (const k of ['stand', 'lights', 'pad']) assert.ok(parts[k][2] <= 0, `${k} im linken Rand`);
-  for (const k of ['control', 'garages', 'pit']) assert.ok(parts[k][0] >= FW, `${k} im rechten Rand`);
+  for (const k of ['stand', 'lights']) assert.ok(parts[k][2] <= 0, `${k} im linken Rand`);
+  // Landeplatz rechts im Canvas-Rand (Feld x >= FW, Canvas bis FW + FRAME_MARGIN), Rotor dreht ganz im Canvas
+  const { FRAME_MARGIN } = await import('../src/config.js');
+  const CW = FW + FRAME_MARGIN * U / TILE;
+  assert.ok(parts.pad[0] >= FW - 2 && parts.pad[2] <= CW, `Landeplatz im rechten Canvas-Rand ${parts.pad}`);
+  const { motionParticles } = await import('../src/render-nightmare.js');
+  const rotor = motionParticles('race', false, [], buildPaintedScene(createGame({ mapId: 'race' })).marks, 'normal').find((p) => p.kind === 'spin');
+  assert.ok(rotor.x - rotor.blade >= COLS * TILE && rotor.x + rotor.blade <= COLS * TILE + FRAME_MARGIN, `Rotor ganz im Canvas-Rand: ${rotor.x} ± ${rotor.blade}`);
+  assert.ok(parts.control[0] >= FW, 'Rennleitung im rechten Rand');
+  for (const k of ['garages', 'pit']) assert.ok(!(k in parts), `${k} entfernt`);
   assert.ok(RACE_DECO.stand.cols.length >= 4 && RACE_DECO.stand.cols.length <= 5, '4–5 Spalten Köpfe');
   assert.ok(RACE_DECO.ads.x[0] > RACE_DECO.stand.box[2], 'Banden zwischen Tribüne und Feld');
   const [lx0, ly0, lx1, ly1] = RACE_DECO.lights.box;
@@ -134,7 +142,7 @@ test('Rennstrecke Entwurf: Tribüne/Ampel/Landeplatz im linken Rand, Ampel nicht
   const sc = buildPaintedScene(s);
   const hit = (a, b) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
   assert.ok(sc.flags.length && sc.flags.every((fl) => !hit(fl.box, parts.lights)), 'Ampel nicht unter der Wellenfahne');
-  assert.equal(RACE_DECO.garages.nums.length, 6);
+  assert.ok(!buildPaintedSvg(s).includes('race-garages') && !buildPaintedSvg(s).includes('BOXENGASSE'), 'keine Garagen, keine Boxengasse');
   assert.equal(sc.trees.length, 0, 'keine Randbäume');
   // Startplätze: geschlossene Kästen links der Startlinie, 1 und 3 oben, 2 unten
   const slots = raceScene(MAPS.race).marks.filter((m) => m.kind === 'slot');

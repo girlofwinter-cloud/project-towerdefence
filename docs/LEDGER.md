@@ -494,3 +494,8 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 - Schriften BOGEN, HAARNADEL, SERPENTINE entfernt (passten nicht zur Streckenform, alle Ecken 90°)
 - Neu: SCHIKANE folgt per textPath der Rechts-Links-Kombination (12,8)/(12,10) (RACE_TRACK.curveLabels)
 - Test Markierungen: 3 statt 5 Schriften; Kurvenschrift statt 40-px-Eckabstand auf Mittellinie und um beide Ecken geprüft
+
+## 04.12. Grand-Prix-Ring: Boxengasse raus, Hubschrauber rechts
+- Boxengasse (Straße, Schrift) und 6 Garagen entfernt (RACE_DECO.pit/garages, car(), pitDark)
+- Landeplatz nach rechts in den Canvas-Rand (wo die Boxengasse war), kleiner; Rotor lag links außerhalb des Canvas und drehte nur als Stummel
+- Test decor: Garagen/Boxengasse fehlen, Landeplatz und Rotor ganz im rechten Canvas-Rand
