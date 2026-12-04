@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { START_LIVES, PROGRESS_KEY, STAR_LIVES_SHARE, MAX_WAVES } from '../src/config.js';
 import {
-  emptyProgress, loadProgress, saveProgress, recordResult, starsFor, isUnlocked, mapProgress, starText, resultLines, MAP_ORDER, startMap, sanitizeProgress, mapAfterResult,
+  emptyProgress, loadProgress, saveProgress, recordResult, starsFor, isUnlocked, isMapOpen, mapProgress, starText, resultLines, MAP_ORDER, startMap, sanitizeProgress, mapAfterResult,
 } from '../src/progress.js';
 import { endlessProgress, endlessUnlocked } from '../src/progress.js'; // B-233
 
@@ -707,4 +707,19 @@ test('B-237: sanitize bereinigt Endlos-Abzeichen (Müll fällt weg, zu hoch wird
   saveProgress(store, p);
   assert.deepEqual(loadProgress(store).endless, p.endless);
   assert.equal(badgeCount(p), 0, 'Endlos-Abzeichen zählen nicht zum Albtraum');
+});
+
+test('isMapOpen: alle normalen Karten von Anfang an wählbar, Kette weiter abschaltbar', () => {
+  const p = emptyProgress();
+  for (const id of MAP_ORDER) assert.equal(isMapOpen(p, id), true);
+  assert.equal(isMapOpen(p, 'gibtsnicht'), false);
+  assert.equal(isMapOpen(p, MAP_ORDER[1], false), false); // alte Kette
+  assert.equal(isMapOpen(p, MAP_ORDER[0], false), true);
+  assert.equal(startMap(p), MAP_ORDER[0]); // Neuling startet weiter auf der ersten Karte
+});
+
+test('resultLines mapsOpen: keine Freischalt-Meldung, wenn alle Karten offen sind', () => {
+  const p = emptyProgress();
+  const res = recordResult(p, { mapId: 'meadow', status: 'won', wave: MAX_WAVES, lives: 1 });
+  assert.deepEqual(resultLines(p, 'meadow', res, undefined, { mapsOpen: true }), [`Rekord: Welle ${MAX_WAVES} · ★☆☆`, 'Neue Sterne!']);
 });

@@ -100,7 +100,7 @@ async function desktopCheck(page, w, h, { x, y, bookH, tabH }) {
   return { book, tabs, play };
 }
 
-test('B-253 Start 1280x800 und 1366x768: Buch 820 x 570, Reiter 356 x 80 mit Lücke 18, Goldknopf 356 x 74, nur erste Karte offen, HUD verborgen', async () => {
+test('B-253 Start 1280x800 und 1366x768: Buch 820 x 570, Reiter 356 x 80 mit Lücke 18, Goldknopf 356 x 74, alle Karten offen, HUD verborgen', async () => {
   const { ctx, page, errors } = await open();
   const { tabs, play } = await desktopCheck(page, 1280, 800, { x: 40, y: 124, bookH: 570, tabH: 80 });
   // B-266: ab 7 Karten steht oben die Blätterleiste (44 hoch) bei y 124, der erste Reiter direkt im Fenster darunter (Polster 3)
@@ -110,14 +110,13 @@ test('B-253 Start 1280x800 und 1366x768: Buch 820 x 570, Reiter 356 x 80 mit Lü
   for (let i = 1; i < tabs.length; i++) assert.ok(near(tabs[i].top - tabs[i - 1].bottom, 18), `Lücke ${tabs[i].top - tabs[i - 1].bottom}`);
   assert.ok(play.bottom <= 680, `Goldknopf Unterkante ${play.bottom}`);
   assert.ok(await page.evaluate(() => document.getElementById('start-screen').scrollHeight <= 800), 'scrollHeight <= 800');
-  // ohne Fortschritt: nur die erste Karte offen und gewählt
+  // ohne Fortschritt: alle normalen Karten offen (ALL_MAPS_OPEN), die erste gewählt
   assert.equal(await current(page), M0);
   assert.equal(await page.locator('.map-tab.current').getAttribute('aria-selected'), 'true');
-  assert.equal(await page.locator(`${tab(M0)}.locked`).count(), 0);
-  for (const id of MAP_ORDER.slice(1)) assert.equal(await page.locator(`${tab(id)}.locked`).count(), 1, `${id} gesperrt`);
-  assert.match(await page.locator(tab(M1)).getAttribute('aria-label'), /gesperrt/);
+  for (const id of MAP_ORDER) assert.equal(await page.locator(`${tab(id)}.locked`).count(), 0, `${id} offen`);
+  assert.doesNotMatch(await page.locator(tab(M1)).getAttribute('aria-label'), /gesperrt/);
   assert.equal(await text(page, '.book-name'), MAPS[M0].name);
-  assert.match(await text(page, '.book-next'), new RegExp(`Ein Sieg öffnet ${MAPS[M1].name}`));
+  assert.doesNotMatch(await text(page, '.book-next'), /Ein Sieg öffnet/);
   assert.match(await text(page, '.book-play'), /Spielen/);
   assert.equal(await page.locator('#hud-bar').isVisible(), false, 'HUD hinter dem Startbild verborgen');
   assert.equal(await page.locator('#sound').isVisible(), true, 'Ton bleibt erreichbar');
@@ -162,23 +161,19 @@ test('B-253 Goldverlauf nur am Goldknopf (Modus Normal, außerhalb des Umschalte
   await ctx.close();
 });
 
-test('B-253 Bedienung: Reiter wählt nur, Goldknopf startet; gesperrte Karte führt zum Vorgänger', async () => {
+test('B-253 Bedienung: Reiter wählt nur, Goldknopf startet; noch nicht gespielte Karte ist offen', async () => {
   const { ctx, page, errors } = await open(undefined, TWO_STARS);
-  assert.equal(await current(page), 'ice', 'neueste offene Karte vorgewählt');
-  // gesperrte Karte ist wählbar: Buch zeigt den Weg dorthin, Goldknopf „Zu Eiswelt“
+  assert.equal(await current(page), 'ice', 'neueste freigeschaltete Karte vorgewählt');
+  // ALL_MAPS_OPEN: auch die Karte hinter dem letzten Sieg ist offen und spielbar
   await page.click(tab('fork'));
   assert.equal(await current(page), 'fork');
   assert.equal(await page.locator(tab('fork')).getAttribute('aria-selected'), 'true');
-  assert.equal(await page.locator(`${tab('fork')}.locked`).count(), 1);
-  assert.equal(await page.locator('.map-book.locked').count(), 1);
-  assert.equal(await text(page, '.book-name'), MAPS.fork.name);
-  assert.equal(await text(page, '.book-status'), 'Noch gesperrt');
-  assert.match(await text(page, '.book-next'), new RegExp(`Gewinne ${MAPS.ice.name}`));
-  assert.match(await text(page, '.book-play'), new RegExp(`Zu ${MAPS.ice.name}`));
-  await page.click('.book-play');
-  assert.equal(await current(page), 'ice', 'Goldknopf wählt den Vorgänger');
-  assert.equal(await shown(page), true, 'gesperrte Karte startet nicht');
+  assert.equal(await page.locator(`${tab('fork')}.locked`).count(), 0);
   assert.equal(await page.locator('.map-book.locked').count(), 0);
+  assert.equal(await text(page, '.book-name'), MAPS.fork.name);
+  assert.equal(await text(page, '.book-status'), 'Noch nicht gespielt');
+  assert.match(await text(page, '.book-play'), /Spielen/);
+  assert.equal(await shown(page), true, 'Klick auf den Reiter startet nicht');
   // offener Reiter: Klick wählt nur
   await page.click(tab('meadow'));
   assert.equal(await current(page), 'meadow');
@@ -197,14 +192,11 @@ test('B-253 Bedienung: Reiter wählt nur, Goldknopf startet; gesperrte Karte fü
   await ctx.close();
 });
 
-test('B-253 Doppelklick: offener Reiter startet, gesperrter nicht', async () => {
+test('B-253 Doppelklick: offener Reiter startet, auch ohne Sieg auf der Vorgängerkarte', async () => {
   const { ctx, page, errors } = await open(undefined, TWO_STARS);
   await page.dblclick(tab('fork'));
-  assert.equal(await shown(page), true, 'gesperrter Reiter startet nicht');
-  assert.equal(await current(page), 'fork');
-  await page.dblclick(tab('meadow'));
   await page.waitForSelector('#start-screen', { state: 'hidden' });
-  assert.equal((await game(page)).mapId, 'meadow');
+  assert.equal((await game(page)).mapId, 'fork');
   assert.deepEqual(errors, []);
   await ctx.close();
 });

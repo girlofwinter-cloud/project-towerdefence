@@ -657,6 +657,9 @@ export function waveBonus(wave) {
 // Endlos für Spieler noch nicht fertig: Knopf in der Kartenauswahl ausgegraut („kommt bald“).
 // Testseite (?test) und ?endlos öffnen ihn trotzdem. true = für alle frei.
 export const ENDLESS_RELEASED = false;
+// Alle normalen Karten sind von Anfang an spielbar (Albtraum bleibt an alle Sterne gebunden).
+// false = alte Kette: jede Karte erst nach einem Sieg auf der vorherigen.
+export const ALL_MAPS_OPEN = true;
 export const ENDLESS = {
   hpGrowth: 1.04,
   normal: { every: 10, max: 3 },

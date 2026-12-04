@@ -790,3 +790,15 @@ test('B-266 Kartenblatt: race nennt den Tempo-Aufschlag aus MAPS.race.modifiers'
   assert.ok(MAP_INFO.race.facts.includes(`Gegner ${pct} schneller`));
   assert.match(MAP_INFO.race.desc, new RegExp(`Gegner sind hier schneller \\(Rennstrecke\\): \\${pct}`));
 });
+
+test('mapCards mapsOpen: frisch alle normalen Karten offen, Albtraum weiter gesperrt', () => {
+  const cards = mapCards(emptyProgress(), { mapsOpen: true });
+  assert.deepEqual(cards.map((c) => c.open), MAP_ORDER.map(() => true));
+  assert.ok(cards.every((c) => !c.nightmare));
+});
+
+test('bookView mapsOpen: kein „Ein Sieg öffnet …“ im Kasten', () => {
+  const p = emptyProgress();
+  const v = bookView(mCards(p, { mapsOpen: true })[0], 'normal', p, {}, { mapsOpen: true, endlessReady: false });
+  assert.deepEqual([v.next, v.nextSub], [`Welle ${MAX_WAVES} schaffen`, 'Der erste Stern']);
+});

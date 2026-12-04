@@ -3,7 +3,7 @@
 // und wird nur von main.js aufgerufen. Fortschritt wird hier nur gelesen, nie gespeichert.
 import { MAPS, MAX_WAVES, ENDLESS, STAR_LIVES_SHARE, START_LIVES, VIEW_WIDTH, VIEW_HEIGHT, FRAME_MARGIN, SCREENS, BADGE_TIERS, GOLD_CONDITIONS, COSMETICS, NM_STYLE_OF_MAP, NM_ENEMY_STYLE, TOWER_TYPES } from './config.js';
 import { NM_STYLE_NAME, NM_WOOD_OF_MAP } from './nm-wood.js';
-import { MAP_ORDER, NIGHTMARE_MAP_ORDER, ENDLESS_MAP_ORDER, mapProgress, isUnlocked, isNightmareUnlocked, nightmareProgress, badgeCount, BADGE_MAX, endlessProgress, endlessUnlocked, endlessBadgeCount, nextEndlessMilestone } from './progress.js';
+import { MAP_ORDER, NIGHTMARE_MAP_ORDER, ENDLESS_MAP_ORDER, mapProgress, isUnlocked, isMapOpen, isNightmareUnlocked, nightmareProgress, badgeCount, BADGE_MAX, endlessProgress, endlessUnlocked, endlessBadgeCount, nextEndlessMilestone } from './progress.js';
 import { isGoldTowersUnlocked, isNightUnlocked, goldMapsProgress, nightLookChosen, goldTowersChosen, setNightLook, setGoldTowers } from './cosmetics.js';
 import { badgeSvg, HORN_L, HORN_R, FACE, EYE_L, EYE_R } from './badge-art.js';
 import { createGame } from './game.js';
@@ -26,11 +26,12 @@ export function mapSelectOptions({ testMode = false } = {}) {
   return opts;
 }
 
-// Daten je Kartenkarte in MAP_ORDER. allOpen: Testseite (alle Karten offen).
-export function mapCards(progress, { allOpen = false } = {}) {
+// Daten je Kartenkarte in MAP_ORDER. allOpen: Testseite (alle Karten offen, auch Albtraum).
+// mapsOpen: alle normalen Karten wählbar (ALL_MAPS_OPEN), Albtraum bleibt an die Sterne gebunden.
+export function mapCards(progress, { allOpen = false, mapsOpen = false } = {}) {
   return MAP_ORDER.map((id, i) => {
     const name = MAPS[id].name;
-    const open = allOpen || isUnlocked(progress, id);
+    const open = allOpen || isMapOpen(progress, id, mapsOpen);
     const { bestWave, stars } = mapProgress(progress, id);
     const lockedBy = open ? null : MAPS[MAP_ORDER[i - 1]].name;
     const best = bestWave > 0 ? `Beste Welle ${bestWave} / ${MAX_WAVES}` : 'Noch nicht gespielt';
@@ -231,7 +232,7 @@ function paintThumb(cv, mapId, { night = false } = {}) {
 }
 
 // ---------- Startbildschirm (DOM) ----------
-// opts: getProgress(), allOpen, currentMap() (vorgewählte Karte), currentMode() (Ansicht beim Öffnen, B-184),
+// opts: getProgress(), allOpen, mapsOpen (alle normalen Karten offen), currentMap() (vorgewählte Karte), currentMode() (Ansicht beim Öffnen, B-184),
 // onPick(id, mode) (mode 'normal' | 'nightmare').
 // Rückgabe: show(closable), hide(), isOpen(), handleKey(ev) (true = Taste verbraucht).
 // B-184: kleines Schloss (Albtraum gesperrt) und Hinweistext
@@ -299,7 +300,7 @@ const toNormal = () => ({ kind: 'mode', text: 'Zu Normal wechseln', short: 'Zu N
 // runs = { [mapId]: Welle des gespeicherten Laufs }, nur nötig, wenn card.resumeWave fehlt.
 // primary.kind: 'play' startet card.id, 'goto' wählt die Karte target, 'mode' wechselt in den Modus target.
 // nextHead = Überschrift des Kastens, next/nextSub = seine zwei Zeilen; hint nur bei gesperrter Normal-Karte.
-export function bookView(card, view, progress, runs = {}, { endlessReady = true } = {}) {
+export function bookView(card, view, progress, runs = {}, { endlessReady = true, mapsOpen = false } = {}) {
   const { id, name } = card;
   const ribbon = ribbonView(view, progress, endlessReady);
   const i = MAP_ORDER.indexOf(id);
@@ -354,7 +355,7 @@ export function bookView(card, view, progress, runs = {}, { endlessReady = true 
   const nm = NIGHTMARE_MAP_ORDER.includes(id); // B-266: Karte ohne Albtraum bzw. ohne Endlos: kein Hinweis darauf
   const en = endlessReady && ENDLESS_MAP_ORDER.includes(id);
   const boxes = [
-    [`Welle ${MAX_WAVES} schaffen`, nextId ? `Ein Sieg öffnet ${MAPS[nextId].name}` : en ? 'Ein Sieg öffnet den Endlos-Modus' : 'Der letzte Sieg fehlt noch'],
+    [`Welle ${MAX_WAVES} schaffen`, nextId && !mapsOpen ? `Ein Sieg öffnet ${MAPS[nextId].name}` : en ? 'Ein Sieg öffnet den Endlos-Modus' : mapsOpen ? 'Der erste Stern' : 'Der letzte Sieg fehlt noch'],
     [`2. Stern: mit ${Math.ceil(STAR_LIVES_SHARE[1] * START_LIVES)} Leben gewinnen`, en ? 'Ein Sieg öffnet auch den Endlos-Modus' : nm ? 'Ein Schritt zum Albtraum' : 'Fast perfekt'],
     ['3. Stern: ohne Lebensverlust', nm ? 'Öffnet den Albtraum' : 'Das perfekte Spiel'],
     nm ? ['Albtraum-Bronze holen', `Welle ${MAX_WAVES} im Albtraum schaffen`] : ['Alle Sterne geholt', 'Kein Albtraum auf dieser Karte'],
@@ -506,7 +507,7 @@ export function mountStartScreen(root, opts) {
   const cardOf = (id) => viewCards().find((c) => c.id === id) ?? viewCards()[0];
   // Endlos noch nicht fertig: Knopf bleibt sichtbar, aber ausgegraut und ohne Wirkung (Testseite: offen)
   const endlessReady = opts.endlessReady ?? true;
-  const bookOpts = { endlessReady };
+  const bookOpts = { endlessReady, mapsOpen: !!opts.mapsOpen };
   const currentView = () => bookView(cardOf(selected), view, progress, {}, bookOpts);
   const tabBtn = (id) => tabs?.querySelector(`.map-tab[data-map="${id}"]`);
   // B-266: Blätterleisten ab 7 Karten (tabPager); tabOff = erster sichtbarer Reiter im Fenster .map-tabs
@@ -580,7 +581,7 @@ export function mountStartScreen(root, opts) {
   const sub = root.querySelector('.start-sub');
   function build() {
     progress = opts.getProgress();
-    cards = mapCards(progress, { allOpen: opts.allOpen });
+    cards = mapCards(progress, { allOpen: opts.allOpen, mapsOpen: opts.mapsOpen });
     ecards = endlessCards(progress, opts.getRuns?.() ?? {}, { allOpen: opts.allOpen });
     if (!cards.some((c) => c.id === selected)) selected = cards[0]?.id ?? null;
     const nm = view === 'nightmare';
