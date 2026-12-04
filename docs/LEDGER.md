@@ -564,3 +564,8 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 - Ergebnis: fertig, Branch agent/b281-ring-flitzer; neue Karten-Option nightmareEarlyHp (until, factor, types), Ring: Flitzer, Fledermaus, Irrlicht in Welle 1–18 ×1,2 Leben
 - Tests: npm test 898 grün, test:balance 32 grün, neuer Test in game.test.js
 - Entscheidungen: Mensch verwirft HP-Faktor für alle Gegner und Computer-Messtabelle („viel Aufwand, wenig Output“); Spieltest auf dem Testserver ist Maßstab, Sims nur Leitplanke. Goldlicht und Regen für den Ring-Normal-Look verworfen.
+
+## 2026-12-04 · B-282 · Brief Bergwerk (orchestrator)
+- Ergebnis: /grillme fertig, Brief docs/design/briefs/bergwerk.md, Eintrag B-282 in IDEEN.md, Branch agent/brief-bergwerk
+- Tests: keine (nur Doku)
+- Entscheidungen: Tunnel = unsichtbar und nicht treffbar, Effekte laufen weiter, auch Flieger, Bauen darüber erlaubt, Staub-Hinweis am Ausgang, mittlere Schwere, Albtraum später. Reihenfolge: erst grauer Weg, dann Design.
