@@ -25,6 +25,29 @@ export function roundedPath(pts, R) {
   return d + ` L${pt(pts.at(-1))}`;
 }
 
+// Punkt im Abstand s entlang des gerundeten Wegs (gleiche Form wie roundedPath); liefert auch die Gesamtlänge
+export function roundedSampler(pts, R) {
+  const parts = []; // [Länge, t -> Punkt]
+  const line = (a, b) => parts.push([Math.hypot(b[0] - a[0], b[1] - a[1]), (t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]]);
+  let cur = pts[0];
+  for (let i = 1; i < pts.length - 1; i++) {
+    const p = pts[i], d1 = unit(pts[i - 1], p), d2 = unit(p, pts[i + 1]), a = along(p, d1, -R), b = along(p, d2, R);
+    line(cur, a);
+    const q = (t) => [0, 1].map((k) => (1 - t) ** 2 * a[k] + 2 * (1 - t) * t * p[k] + t * t * b[k]);
+    let len = 0;
+    for (let j = 1; j <= 20; j++) { const u = q((j - 1) / 20), v = q(j / 20); len += Math.hypot(v[0] - u[0], v[1] - u[1]); }
+    parts.push([len, q]);
+    cur = b;
+  }
+  line(cur, pts.at(-1));
+  const total = parts.reduce((n, [l]) => n + l, 0);
+  const at = (s) => {
+    for (const [l, fn] of parts) { if (s <= l) return fn(l ? s / l : 0); s -= l; }
+    return pts.at(-1);
+  };
+  return { total, at };
+}
+
 // Achsenparalleles Rechteck um ein lokales Rechteck [x0, y0, x1, y1], gedreht um (cx, cy) in 90-Grad-Schritten
 function rotRect([x0, y0, x1, y1], cx, cy, deg) {
   const a = (deg * Math.PI) / 180, cs = Math.round(Math.cos(a)), sn = Math.round(Math.sin(a));
@@ -64,6 +87,16 @@ export function raceScene(map) {
     labels.push({ text, x, y, rot, w, rect });
     marks.push({ kind: 'label', text, rect: toGame(rect) });
   }
+  // Kurvenschrift: mittig auf dem Stück, Lage der Zeichen als Punkte auf der Mittellinie (Test: liegt auf dem Weg)
+  for (const [text, tiles] of RT.curveLabels) {
+    const cp = tiles.map(([c, r]) => [(c + 0.5) * U, (r + 0.5) * U]);
+    const sm = roundedSampler(cp, R), w = text.length * RT.charW, s0 = (sm.total - w) / 2;
+    const pts = Array.from({ length: text.length + 1 }, (_, i) => sm.at(s0 + (i * w) / text.length));
+    const xs = pts.map((q) => q[0]), ys = pts.map((q) => q[1]);
+    const rect = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
+    labels.push({ text, curve: roundedPath(cp, R), offset: sm.total / 2, w, rect });
+    marks.push({ kind: 'label', text, curve: true, pts: pts.map(toGame), rect: toGame(rect) });
+  }
   return { corners, curbs, marks, draw: { brakes, labels } };
 }
 
@@ -73,7 +106,8 @@ function lineGaps(rs, pts) {
   const out = [[s0, y - half, s1, y + half]];
   for (const l of rs.draw.labels) {
     const [x0, y0, x1, y1] = l.rect, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
-    out.push(l.rot ? [cx - half, y0 - gap, cx + half, y1 + gap] : [x0 - gap, cy - half, x1 + gap, cy + half]);
+    if (l.curve) out.push([x0 - gap, y0 - gap, x1 + gap, y1 + gap]); // Kurvenschrift: Hülle der Zeichen, gap > halbe Breite
+    else out.push(l.rot ? [cx - half, y0 - gap, cx + half, y1 + gap] : [x0 - gap, cy - half, x1 + gap, cy + half]);
   }
   return out;
 }
@@ -112,7 +146,15 @@ export function raceSvg(rs, paths, c) {
   // Start- und Ziellinie (Karo)
   for (const [x0, y0, x1, y1] of [RT.startLine, RT.finishLine]) out.push(`<g transform="translate(${x0} ${y0})">${rect([0, 0, x1 - x0, y1 - y0], 'fill="url(#p-karo)"')}</g>`);
   // Schriftzüge
+  const lstyle = `font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="${RT.font}" letter-spacing="${RT.spacing}" fill="${C.line}" stroke="${OL}" stroke-width="${RT.outline}" stroke-linejoin="round" paint-order="stroke"`;
+  rs.draw.labels.forEach((l, i) => {
+    if (!l.curve) return;
+    // Kurvenschrift: senkrecht mittig auf der Mittellinie (dy = halbe Versalhöhe)
+    out.push(`<path id="race-curve-${i}" d="${l.curve}" fill="none"/>`
+      + `<text class="race-label" dy="${f(RT.font * 0.36)}" text-anchor="middle" ${lstyle}><textPath href="#race-curve-${i}" startOffset="${f(l.offset)}">${l.text}</textPath></text>`);
+  });
   for (const l of rs.draw.labels) {
+    if (l.curve) continue;
     out.push(`<text class="race-label" x="${l.x}" y="${l.y}"${l.rot ? ` transform="rotate(${l.rot} ${l.x} ${l.y})"` : ''} text-anchor="middle" font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="${RT.font}" letter-spacing="${RT.spacing}" textLength="${l.w}" lengthAdjust="spacingAndGlyphs" fill="${C.line}" stroke="${OL}" stroke-width="${RT.outline}" stroke-linejoin="round" paint-order="stroke">${l.text}</text>`);
   }
   out.push('</g>');
