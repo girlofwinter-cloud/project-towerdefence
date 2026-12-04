@@ -177,7 +177,7 @@ export const TIRES = {
 
 
 // ---------- B-268: Rand-Deko (Bauvorlage „Rand-Deko“, Maße RACE_DECO) ----------
-// Neu gegenüber den anderen Karten (begründet): Tribünen, Ampel, Zielbogen, Rennleitung, Garagen, Boxengasse, Landeplatz und
+// Neu gegenüber den anderen Karten (begründet): Tribünen, Ampel, Zielbogen, Rennleitung, Landeplatz und
 // Streckenposten gibt es auf keiner Karte; wiederverwendet: Reifenstapel (TIRES), Karo-Muster (p-karo), Schatten wie Wiese.
 const FONT = 'font-family="Arial Black, Arial, sans-serif" font-weight="900"';
 const box = (x0, y0, x1, y1) => [x0, y0, x1, y1];
@@ -213,9 +213,6 @@ export function raceDecoParts() {
   add('arch', box(A.banner[0], A.pennantY - A.pennantR, A.banner[2] + 1, A.feet[1] + 2));
   const T = RD.control;
   add('control', box(T.x - T.roof[0] / 2 - 2, T.mastTop - 2, T.x + T.base[0] / 2 + 4, T.textY + 3));
-  const G = RD.garages;
-  add('garages', box(G.x[0], G.y, G.x[1], G.y + G.nums.length * (G.h + G.gap) - G.gap + 3));
-  add('pit', box(RD.pit.x - RD.pit.w / 2, RD.pit.y[0], RD.pit.x + RD.pit.w / 2, RD.pit.y[1]));
   const [gx, gy] = RD.grill.at, [gw, gh] = RD.grill.size;
   add('grill', box(gx - gw / 2 - 2, gy - gh - 2, gx + gw / 2 + 2, gy + 6));
   const P2 = RD.pad;
@@ -260,14 +257,6 @@ const heli = ([x, y], s, C) => `<g class="race-heli" transform="translate(${x} $
   + `<path d="M4 -19 q12 3 13 15 h-13 z" fill="url(#p-race-glass)" stroke="${OL}" stroke-width="2"/>`
   + `<path d="M0 -22 V-30" stroke="${OL}" stroke-width="4" stroke-linecap="round"/><circle cx="0" cy="-30" r="3" fill="${C.steel}" stroke="${OL}" stroke-width="2"/></g>`;
 
-// Rennwagen von vorn im Garagentor (Tor ab x, Boden yb, Breite w): Haube in Teamfarbe, Scheibe, Räder
-const car = (x, yb, w, team, C) => {
-  const m = x + w / 2, r = w / 2 - 4;
-  return `<path d="M${f(x + 2)} ${yb - 5} H${f(x + 8)} M${f(x + w - 8)} ${yb - 5} H${f(x + w - 2)}" stroke="${C.tire}" stroke-width="7"/>`
-    + `<path d="M${f(m - r)} ${yb - 4} V${yb - 13} Q${f(m - r)} ${yb - 27} ${f(m)} ${yb - 27} Q${f(m + r)} ${yb - 27} ${f(m + r)} ${yb - 13} V${yb - 4} Z" fill="${team}" stroke="${OL}" stroke-width="1.5"/>`
-    + `<path d="M${f(m - r + 5)} ${yb - 15} Q${f(m - r + 5)} ${yb - 23} ${f(m)} ${yb - 23} Q${f(m + r - 5)} ${yb - 23} ${f(m + r - 5)} ${yb - 15} Z" fill="url(#p-race-glass)" stroke="${OL}" stroke-width="1.2"/>`;
-};
-
 // Haupttribüne oben: Grund, Publikum als Muster (Sitzreihen und Köpfe), Lücken für die springenden Köpfe, Dachkante, Werbebanden
 function topStandSvg(C) {
   const T = RD.top, [x0, y0, x1, y1] = T.box, H = RD.head, n = T.tile, w = n * T.step, py = T.rows[0] - 8, h = T.rows.length * 13;
@@ -310,14 +299,6 @@ export function raceDecoSvg(c) {
   const jump = new Set(cheer);
   const crowd = heads.map((h, i) => (jump.has(i) ? '' : `<ellipse cx="${h.x}" cy="${h.y + RD.head.bodyDy}" rx="${RD.head.body[0]}" ry="${RD.head.body[1]}" fill="${C.shirts[h.shirt]}" stroke="${OL}" stroke-width="1.2"/>`
     + `<circle cx="${h.x}" cy="${h.y}" r="${RD.head.r}" fill="${C.skins[h.skin]}" stroke="${OL}" stroke-width="1.2"/>`)).join('');
-  // Boxengasse vor den Garagen: Band ink, Asphalt, Pfeile nach unten, Aufschrift senkrecht
-  const PT = RD.pit;
-  out.push(`<g class="race-pit">${vline(PT.x, PT.y[0], PT.y[1], PT.w, OL, 'butt')}${vline(PT.x, PT.y[0] + 4, PT.y[1] - 4, PT.asphalt, c.path[3], 'butt')}`);
-  for (let y = PT.y[0] + PT.every / 2; y < PT.y[1]; y += PT.every) {
-    if (Math.abs(y - (PT.y[0] + PT.y[1]) / 2) < PT.every / 2) continue; // Platz für die Aufschrift
-    out.push(`<path d="M${PT.x - PT.arrow / 2} ${y - PT.arrow / 2} L${PT.x} ${y + PT.arrow / 2} L${PT.x + PT.arrow / 2} ${y - PT.arrow / 2}" fill="none" stroke="${C.line}" stroke-width="2.5" stroke-linejoin="round"/>`);
-  }
-  out.push(label(PT.x + PT.font * 0.36, (PT.y[0] + PT.y[1]) / 2, PT.text, PT.font, C.line, -90) + '</g>');
   // Haupttribüne links (senkrecht): Grund, Sitzreihen, Köpfe, Dachkante außen; davor Werbebanden und Leitplanke
   const S = RD.stand, [x0, y0, x1, y1] = S.box;
   out.push(`<g class="race-stand">${shadow(x1 + 2, (y0 + y1) / 2, 4, (y1 - y0) / 2, C)}${rect(S.box, `fill="${C.stand}" stroke="${OL}" stroke-width="3"`)}`
@@ -354,16 +335,6 @@ export function raceDecoSvg(c) {
     + `<path d="M${X - gw / 6} ${gy} V${sy} M${X + gw / 6} ${gy} V${sy}" stroke="${OL}" stroke-width="2"/>`
     + `<path d="M${X - rw0 / 2} ${gy} L${X - rw1 / 2} ${ry} H${X + rw1 / 2} L${X + rw0 / 2} ${gy} Z" fill="${C.red}" stroke="${OL}" stroke-width="3" stroke-linejoin="round"/>`
     + label(X, T.textY, T.text, T.font, C.cream, 0, bw + 8, 3) + '</g>');
-  // Garagen: Beton, Dachstreifen Teamfarbe, offenes Tor mit Rennwagen, Nummernschild
-  const G = RD.garages, [gx0, gx1] = G.x, [dw, dh] = G.door;
-  out.push('<g class="race-garages">' + G.nums.map((n, i) => {
-    const y = G.y + i * (G.h + G.gap), dx = gx0 + 4, yb = y + G.h;
-    return rect([gx0, y, gx1, yb], `fill="${C.concrete}" stroke="${OL}" stroke-width="3"`)
-      + rect([gx0, y, gx1, y + G.roof], `fill="${C.teams[i]}" stroke="${OL}" stroke-width="2"`)
-      + rect([dx, yb - dh, dx + dw, yb], `fill="${C.pitDark}" stroke="${OL}" stroke-width="2"`) + car(dx, yb, dw, C.teams[i], C)
-      + `<circle cx="${gx1 - G.plate - 3}" cy="${y + G.roof + (G.h - G.roof) / 2}" r="${G.plate}" fill="${C.cream}" stroke="${OL}" stroke-width="2"/>`
-      + label(gx1 - G.plate - 3, y + G.roof + (G.h - G.roof) / 2 + G.font * 0.36, n, G.font, OL);
-  }).join('') + '</g>');
   out.push(...RD.rails.slice(1).map((r) => rail(r, C)));
   // Grill (Rauch in der Bewegungsschicht)
   const [qx, qy] = RD.grill.at, [qw, qh] = RD.grill.size;

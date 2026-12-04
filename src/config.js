@@ -353,10 +353,10 @@ export const MAPS = {
         path: ['#3a6a2c', '#2b1a10', '#f6f1e4', '#5a5e68', '#6c707a'],
         // Rennstrecke: Linie/Markierung, Curb rot (flag-red), Bremsspur, Karo dunkel, Reifen, Reifen oben
         race: { line: '#f6f1e4', red: '#c4452f', rubber: 'rgba(24,22,26,0.32)', karoDark: '#1e1c20', tire: '#2a2626', tireHi: '#5a5454',
-          // B-268 Rand-Deko: Beton, Stahl, Tribüne/Sitzreihen, Garagentor innen, Landeplatz, Ampel aus, Glas (sky-a, hell), ink, cream
-          concrete: '#ddd5c4', steel: '#9aa3ad', stand: '#4a4a52', standLine: '#6a6a74', pitDark: '#2e2b2b', pad: '#6a6c72',
+          // B-268 Rand-Deko: Beton, Stahl, Tribüne/Sitzreihen, Landeplatz, Ampel aus, Glas (sky-a, hell), ink, cream
+          concrete: '#ddd5c4', steel: '#9aa3ad', stand: '#4a4a52', standLine: '#6a6a74', pad: '#6a6c72',
           lampOff: '#5a2a26', glass: ['#cdeefa', '#8fd0e8'], ink: '#2b1a10', cream: '#fff3d2',
-          // Teamfarben der Garagen (level-3, hp-good, gold, ab-freeze-a, race-team-violet, heart), Weste der Streckenposten (level-3)
+          // Teamfarben (Rennleitung, Fan-Fahnen) (level-3, hp-good, gold, ab-freeze-a, race-team-violet, heart), Weste der Streckenposten (level-3)
           teams: ['#ff8a3d', '#74d048', '#f2c14e', '#8fd8f2', '#a98ae0', '#e0393e'], vest: '#ff8a3d', heart: '#e0393e',
           // Werbebanden: race-ad-green, sell-b, gold-dark, ice-deep, race-ad-violet
           ads: ['#2e7a3a', '#a8412c', '#b9851d', '#1f5d96', '#6a4a9a'],
@@ -1286,8 +1286,8 @@ export const RACE_TRACK = {
 };
 
 // B-268: Rand-Deko des Grand-Prix-Rings (Bauvorlage Karte-Rennstrecke, „Rand-Deko“), Entwurfs-px, Feld ab 0,0, Fuß = unten Mitte.
-// Boxen [x0, y0, x1, y1]. Nur Optik. Angleichung an den Entwurf (30.11.): Tribüne, Ampel und Landeplatz im linken Rand,
-// Rennleitung (Turm), Boxengasse und 6 Garagen rechts; oben und unten nur Kleinteile.
+// Boxen [x0, y0, x1, y1]. Nur Optik. Angleichung an den Entwurf (30.11.): Tribüne und Ampel im linken Rand, Landeplatz rechts,
+// Rennleitung (Turm) rechts; oben und unten nur Kleinteile. Boxengasse und Garagen entfernt (Mensch, 04.12.).
 export const RACE_DECO = {
   seed: 7,                                       // Zufall des Publikums (Hemd, Kopf, springende Köpfe)
   head: { r: 3.2, body: [4.5, 3], bodyDy: 5 },   // Kopf r, Schultern rx/ry und Abstand unter dem Kopf
@@ -1310,13 +1310,11 @@ export const RACE_DECO = {
   // Rennleitung rechts als Turm (Mitte x 1220): Sockel 84 x 58 (Beton, 2 Fenster, Tür), Schaft 34 breit (level-3, 2 Fenster,
   // Karo-Band 14), Glaskanzel 68 x 40, Dach (flag-red) 88 -> 48 breit, 18 hoch; Fahnenmast bis y 22, Rotlicht am Dach; Aufschrift 11 px
   control: { x: 1220, foot: 330, base: [84, 58], shaft: [34, 136], karoH: 14, glass: [68, 40], roof: [88, 48, 18], mastTop: 22, beacon: [1238, 72], font: 11, textY: 348, text: 'RENNLEITUNG' },
-  // 6 Garagen ab y 362, je 60 x 60, Abstand 6: Dachstreifen 9, offenes Tor 30 x 40 mit Auto in Teamfarbe, Nummernschild r 12 (Nummer 14 px)
-  garages: { x: [1196, 1256], y: 362, h: 60, gap: 6, roof: 9, door: [30, 40], plate: 12, font: 14, nums: [7, 13, 3, 22, 9, 1] },
-  // Boxengasse vor den Garagen (Seitenzone rechts): Breite 32, Asphalt 24, Pfeile 10 alle 110, Aufschrift senkrecht
-  pit: { x: 1168, y: [356, 790], w: 32, asphalt: 24, arrow: 10, every: 110, font: 9, text: 'BOXENGASSE' },
   grill: { at: [-150, 590], size: [16, 10] },
-  // Landeplatz links unten: Platz r 40, Ring r 34 (Strich 9/7); Hubschrauber Maßstab 0,85, Mitte Rumpf (Nabe des Rotors darüber)
-  pad: { at: [-98, 768], r: 40, ring: 34, dash: [9, 7], heli: [-86, 764], scale: 0.85 },
+  // Landeplatz rechts, wo die Boxengasse war (Mensch, 04.12.): Platz r 32, Ring r 27 (Strich 7/6); Hubschrauber Maßstab 0,68,
+  // Mitte Rumpf (Nabe des Rotors darüber), Rotorblatt halb 22 Spiel-px. Alles im Canvas-Rand rechts (x 1140..1211), sonst
+  // schneidet die Canvas-Kante den Rotor ab (der lag links außerhalb und drehte nur als Stummel)
+  pad: { at: [1176, 600], r: 32, ring: 27, dash: [7, 6], heli: [1178, 597], scale: 0.68, blade: 22 },
   // Streckenposten (Fuß), Box 18 x 44; Fahnentuch in der Bewegungsschicht
   marshals: [[-152, 300], [-152, 470], [1158, 250], [300, 846]], marshalBox: [18, 44],
   // Reifenstapel im Rand (Fuß, Form wie Hindernis, Maßstab 1,19)
