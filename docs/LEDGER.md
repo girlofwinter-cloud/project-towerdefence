@@ -489,3 +489,8 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 - Ergebnis: designer.md, design/SKILL.md und bauvorlage-format.md um den Ablauf "Neue Karte" ergänzt (Branch agent/karten-design-ablauf)
 - Inhalt: Weg zuerst im 20x14-Raster und freigegeben, Entwurf auf Raster-Screenshot, Positionen in Kacheln, Schriften an Weg-Abschnitte mit Test, Selbstprüfung gegen Runde 2, höchstens zwei Runden; Modell bleibt Sonnet
 - Anlass: Grand-Prix-Ring (Entwurf passte nicht zum Raster, Kurvenschriften falsch, viele Runden)
+
+## 04.12. Grand-Prix-Ring: Kurvenschrift SCHIKANE
+- Schriften BOGEN, HAARNADEL, SERPENTINE entfernt (passten nicht zur Streckenform, alle Ecken 90°)
+- Neu: SCHIKANE folgt per textPath der Rechts-Links-Kombination (12,8)/(12,10) (RACE_TRACK.curveLabels)
+- Test Markierungen: 3 statt 5 Schriften; Kurvenschrift statt 40-px-Eckabstand auf Mittellinie und um beide Ecken geprüft

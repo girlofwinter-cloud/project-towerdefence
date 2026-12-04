@@ -1278,7 +1278,10 @@ export const RACE_TRACK = {
   grid: { slots: [[67, 122], [25, 137], [-17, 122]], size: [37, 26], w: 4, digit: 17 },
   startLine: [108, 121.5, 120, 163.5], finishLine: [-14, 634.5, -2, 676.5], karo: 6,
   // Schriftzüge: [Text, x, Grundlinie y, Drehung]; 28 px (20 Spiel-px), Sperrung 1,5, Kontur ink 5; Breite je Zeichen (textLength)
-  labels: [['START', 185, 151, 0], ['BOGEN', 484, 322, 0], ['HAARNADEL', 1006, 370, -90], ['SERPENTINE', 541, 493, 0], ['ZIEL', 200, 664, 0]],
+  labels: [['START', 185, 151, 0], ['ZIEL', 200, 664, 0]],
+  // Kurvenschrift: [Text, Kacheln in Leserichtung]; folgt der gerundeten Mittellinie, mittig auf dem Stück. Nur wo der Name
+  // wirklich passt (Mensch, 04.12.): SCHIKANE = Rechts-Links-Kombination (12,10)-(12,8) mit 2 Kacheln dazwischen
+  curveLabels: [['SCHIKANE', [[8, 8], [12, 8], [12, 10], [16, 10]]]],
   font: 28, spacing: 1.5, charW: 21, textH: 28, outline: 5,
 };
 

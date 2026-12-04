@@ -2008,10 +2008,18 @@ test('Rennstrecke: Markierungen auf dem Asphalt, Curbs nur an den 10 Ecken', asy
   const sc = raceScene(MAPS.race);
   const kinds = sc.marks.map((m) => m.kind);
   assert.equal(kinds.filter((k) => k === 'slot').length, 3);
-  assert.equal(kinds.filter((k) => k === 'label').length, 5);
+  assert.equal(kinds.filter((k) => k === 'label').length, 3, 'START, ZIEL und Kurvenschrift SCHIKANE');
+  // Kurvenschrift: jedes Zeichen auf der Mittellinie, die Schrift läuft durch beide Ecken der Schikane (12,8) und (12,10)
+  const curved = sc.marks.filter((m) => m.curve);
+  assert.deepEqual(curved.map((m) => m.text), ['SCHIKANE']);
+  for (const m of curved) {
+    for (const p of m.pts) assert.ok(toLine(p) <= 15, `${m.text}: Zeichen ${p} liegt auf der (gerundeten) Mittellinie`);
+    const [x0, y0, x1, y1] = m.rect, cx = 12.5 * TILE;
+    assert.ok(y0 <= 8.5 * TILE + 1 && y1 >= 10.5 * TILE - 1 && x0 < cx - 10 && x1 > cx + 10, `${m.text} läuft um beide Ecken`);
+  }
   assert.equal(kinds.filter((k) => k === 'brake').length, 20, 'je Ecke 2 Bremsspuren');
   assert.ok(kinds.includes('start') && kinds.includes('finish'));
-  for (const m of sc.marks) {
+  for (const m of sc.marks.filter((k) => !k.curve)) {
     const [x0, y0, x1, y1] = m.rect;
     for (const p of [[x0, y0], [x1, y0], [x0, y1], [x1, y1]]) assert.ok(toLine(p) <= 15, `${m.kind} ${m.text || ''}: Ecke ${p} ${toLine(p).toFixed(1)} px von der Mitte`);
     // Bremsspuren liegen am Einlauf ihrer Ecke (enden vor der Rundung), alle anderen halten 40 px Abstand zu jeder Ecke
