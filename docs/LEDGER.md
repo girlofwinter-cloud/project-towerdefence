@@ -523,3 +523,7 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 - 17 Kies-Kacheln als MAPS.race.gravel gesperrt (Mittelpunkt im Umriss), Meldung "Im Kiesbett kann nicht gebaut werden".
 - Hindernis-Text je Karte (obstacleReason): race Reifenstapel, graveyard Kapelle/Baum/Fels, sonst Standard.
 - Bauplätze race 223 → 206; perfektes Spiel Welle 20 race weiter grün, test:balance grün.
+
+## 2026-12-04 · orchestrator · Doku: GitHub Pages abgeschaltet
+- Mensch hat pages.yml gelöscht und die GitHub-Pages-Seite unveröffentlicht; live nur noch Cloudflare Pages.
+- README und docs/LERNEN.md auf Cloudflare Pages umgestellt.
