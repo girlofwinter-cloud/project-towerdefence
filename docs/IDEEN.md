@@ -713,3 +713,14 @@ Freigegeben am 28.11.2026: als B-249 bis B-252 in `docs/BACKLOG.md` (umnummerier
 - Idee: Boss auf der Strecke → Streckenposten zeigen gelbe Flaggen; geschaffte Welle → Karo-Flagge schwenken, Tribüne macht La-Ola. Liest nur den Spielzustand, keine Änderung der Spiel-Logik. Hinweis: Tribüne und linke Posten liegen außerhalb des Canvas und bewegen sich heute gar nicht (siehe Befund Bewegung außerhalb des Canvas) – vorher lösen.
 - Akzeptanzkriterien:
   - Zustand nur gelesen (kein Eingriff in `game.js`); Test render für Flaggenfarbe je Zustand; reduced motion: still.
+
+## Brief Bergwerk (grillme, 2026-12-04)
+
+### B-282: Neue Karte „Bergwerk“ mit Tunneln (neue Mechanik, nur Testserver)
+- Status: vorschlag
+- Aufwand: L
+- Idee: Gegner verschwinden in zwei kurzen Stollen (unsichtbar, nicht treffbar, Effekte laufen weiter) und tauchen auf der anderen Seite eines Wegs wieder auf; Staub am Ausgang kündigt sie an. Brief: `docs/design/briefs/bergwerk.md`. Zuerst grauer Weg (Ablauf „Neue Karte“), dann `/design`.
+- Akzeptanzkriterien:
+  - Gegner im Tunnel werden von Türmen und Fähigkeiten nicht getroffen; Unit-Test in `tests/game`.
+  - Perfektes Spiel bis Welle 20 möglich; Spieltest des Menschen auf dem Testserver.
+  - Ein- und Ausgänge auf einen Blick lesbar.
