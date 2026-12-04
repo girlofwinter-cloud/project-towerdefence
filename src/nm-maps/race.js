@@ -3,8 +3,8 @@
 // mit Lichterkette (Bauvorlage Karte-GrandPrixRing-Albtraum, Maße RACE_NIGHT, Zeichnen in src/painted-race.js).
 // Rand-Deko (Tribünen, Ampel, Zielbogen, Rennleitung, Landeplatz, Posten) aus src/painted-race.js;
 // die bewegten Teile (Fahnentücher, Rotor, Ampel-Lampen, Rotlicht, springende Köpfe, Grillrauch) fehlen dort und kommen hier.
-import { MAPS, TILE, PAINTED_STYLE, RACE_DECO as RD } from '../config.js';
-import { raceCrowd, raceDecoParts, raceDecoSvg, raceMarks, raceNightOverSvg, raceNightDecoSvg, raceReflectors } from '../painted-race.js';
+import { MAPS, TILE, PAINTED_STYLE, RACE_DECO as RD, RACE_NIGHT } from '../config.js';
+import { raceCrowd, raceDecoParts, raceDecoSvg, raceMarks, raceNightOverSvg, raceNightDecoSvg, raceReflectors, raceNightParts, raceNightMarks } from '../painted-race.js';
 
 const K = TILE / PAINTED_STYLE.unit; // Entwurfs-px -> Spiel-px
 const r1 = (n) => Math.round(n * 10) / 10;
@@ -31,12 +31,17 @@ const NIGHT = {
   litOpacity: 0, sunAlpha: [0, 0],
   dotKind: 'tuft', dots: ['rgba(143,181,154,0.7)'], // race-night-tuft α 0,7
   path: ['#1f302c', '#2b1a10', '#f6f1e4', '#5a5e68', '#6c707a'],
-  race: { ...C, night: { shade: '#0c1330', lamp: '#fffbe0', glow: '#fff1c0', bank: '#2e2c38', bulb: '#fff6c8', neon: '#ff5fd0', gold: '#f2c14e' } },
+  race: { ...C, night: { shade: '#0c1330', lamp: '#fffbe0', glow: '#fff1c0', bank: '#2e2c38', bulb: '#fff6c8', neon: '#ff5fd0', gold: '#f2c14e',
+    // B-279 Rand: race-night-stand, -stand-line, -roof, -led, -screen, -crowd-shade, -figure, -pad-light, -lamp-hi;
+    // nm-rim-a (Handy-Schein), nm-warm-light (Fenster), cream, race-line, race-lamp-red, ice-b, hp-good (Banden, Landeplatz)
+    stand: '#2a2840', standLine: '#3a3858', roof: '#1c1b2a', led: '#14122a', screen: '#241a44', crowdShade: '#120f24', figure: '#3a3044',
+    padLight: '#c8ffb0', lampHi: '#ffd0c8', rimA: '#e8f4ff', warm: '#ffe2a0', cream: '#fff3d2', line: '#f6f1e4', red: '#ff4a3a',
+    iceB: '#8fd8f2', good: '#74d048' } },
 };
 const REFLECTORS = raceReflectors(MAPS.race.waypoints);
 
 export default {
-  // B-278: Nacht-Boden; Tag-Deko liegt unter der Dunkelheit (svgOver), Masten und Zielbogen darüber (svgDeco),
+  // B-278: Nacht-Boden; Tag-Deko liegt unter der Dunkelheit (svgOver), Rand nachts (B-279), Masten und Zielbogen darüber (svgDeco),
   // Hindernisse (Reifenstapel) stehen als Figuren ohnehin über beiden
   painted: NIGHT,
   mow: true,
@@ -44,7 +49,11 @@ export default {
   noCliffs: true,
   svgOver: (sc, c) => (sc.race ? raceNightOverSvg(c, REFLECTORS) : ''),
   svgDeco: (sc, c) => (sc.race ? raceNightDecoSvg(c) : ''),
-  reserve: raceDecoParts().map((p) => p.box),
+  // B-279: Rand-Reserve ohne Tag-Tribüne, Posten und Grill, dazu Nacht-Tribüne, Videowand und Masten
+  reserve: raceDecoParts().filter((p) => !['stand', 'marshal', 'grill'].includes(p.kind)).map((p) => p.box)
+    .concat(RACE_NIGHT.reserve, raceNightParts().filter((p) => p.kind === 'mast').map((p) => p.box)),
+  // Marken (Spiel-px) für die Bewegung (B-280): phone = Handys, lamp = Ampel, beacon = Rotlicht, masts = Mastköpfe
+  marks: () => raceNightMarks(),
   // Bewegung: nur Startampel, Rotlicht der Rennleitung (wie normal) und kühler Nebel (wie die Wiese im Albtraum)
   motion: [
     { kind: 'lamp', count: [1, 1], color: C.lampRed, at: [raceMarks().lamp] },

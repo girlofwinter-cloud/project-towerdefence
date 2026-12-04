@@ -698,3 +698,48 @@ test('B-278 Ring-Albtraum: Boden nm-meadow mit Mähmuster, kein Palettenlicht, G
   // andere Albtraum-Karten weiter ohne Mähmuster
   assert.ok(!buildPaintedSvg(createGame({ mapId: 'meadow', mode: 'nightmare' }), { look: 'nightmare' }).includes('class="mow"'));
 });
+
+// ---------- B-279: Grand-Prix-Ring im Albtraum, Rand mit Nacht-Tribüne (nur Optik, im Rasterbild) ----------
+test('B-279 Ring-Albtraum: Rand-Deko nachts überdeckt das Feld nicht mehr als der Tag-Zielbogen; Marken phone > 50', async () => {
+  const { raceNightParts, raceDecoParts } = await import('../src/painted-race.js');
+  const FW = COLS * PAINTED_STYLE.unit, FH = ROWS * PAINTED_STYLE.unit;
+  const boxArea = ([x0, y0, x1, y1]) => Math.max(0, Math.min(x1, FW) - Math.max(x0, 0)) * Math.max(0, Math.min(y1, FH) - Math.max(y0, 0));
+  // Gedrehte Lampenbank: Fläche im Feld durch Abtasten (Raster 0,5 px)
+  const polyArea = (pts) => {
+    const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
+    const inside = (x, y) => pts.every((p, i) => { const q = pts[(i + 1) % pts.length]; return (q[0] - p[0]) * (y - p[1]) - (q[1] - p[1]) * (x - p[0]) >= 0; })
+      || pts.every((p, i) => { const q = pts[(i + 1) % pts.length]; return (q[0] - p[0]) * (y - p[1]) - (q[1] - p[1]) * (x - p[0]) <= 0; });
+    let n = 0;
+    for (let x = Math.max(0, Math.min(...xs)); x <= Math.min(FW, Math.max(...xs)); x += 0.5) for (let y = Math.max(0, Math.min(...ys)); y <= Math.min(FH, Math.max(...ys)); y += 0.5) if (inside(x, y)) n++;
+    return n / 4;
+  };
+  const arch = boxArea(raceDecoParts().find((p) => p.kind === 'arch').box);
+  assert.ok(arch > 0);
+  const parts = raceNightParts();
+  assert.deepEqual([...new Set(parts.map((p) => p.kind))], ['nightStand', 'screen', 'topStand', 'lights', 'control', 'pad', 'mast']);
+  for (const p of parts) {
+    const a = p.pts ? polyArea(p.pts) : boxArea(p.box);
+    assert.ok(a <= arch, `${p.kind}: ${a} > Zielbogen ${arch}`);
+  }
+  const s = createGame({ mapId: 'race', mode: 'nightmare' });
+  const sc = buildPaintedScene(s, 'nightmare');
+  assert.ok(sc.marks.phone.length > 50, `Handys ${sc.marks.phone.length}`);
+  assert.equal(sc.marks.masts.length, 5);
+  assert.equal(sc.marks.lamp.length, 5);
+});
+
+test('B-279 Ring-Albtraum: Nacht-Tribünen, Videowand, LED-Banden, Rennleitung hell, Ampel und Landeplatz über der Dunkelheit; Tag-Teile weg', () => {
+  const s = createGame({ mapId: 'race', mode: 'nightmare' });
+  const svg = buildPaintedSvg(s, { look: 'nightmare', ext: { l: 140, r: 140, t: 40, b: 40 } });
+  const count = (re) => (svg.match(re) || []).length;
+  const shade = svg.indexOf('class="race-night-shade"');
+  for (const cls of ['race-night-stand', 'race-leds', 'race-screen', 'race-night-top', 'race-control-lit', 'race-lights', 'race-pad-lights']) {
+    assert.equal(count(new RegExp(`class="${cls}"`, 'g')), 1, cls);
+    assert.ok(svg.indexOf(`class="${cls}"`) > shade, `${cls} über der Dunkelheit`);
+  }
+  assert.equal(count(/class="race-pad-light"/g), 10, 'Randlichter Landeplatz');
+  assert.ok(count(/class="race-phone"/g) > 50, 'Handys im Rasterbild');
+  for (const cls of ['race-stand', 'race-stand-top', 'race-marshal', 'race-grill', 'race-heli']) assert.ok(!svg.includes(`class="${cls}"`), `${cls} entfällt nachts`);
+  assert.ok(svg.indexOf('class="race-control"') < shade && svg.indexOf('class="race-pad"') < shade, 'Tag-Form Rennleitung und Landeplatz unter der Dunkelheit');
+  assert.ok(!/<g class="(pine|round|bare)"/.test(svg), 'keine Randbäume in den Seitenzonen (wie Tag)');
+});

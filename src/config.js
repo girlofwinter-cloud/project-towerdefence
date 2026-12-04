@@ -1375,6 +1375,33 @@ export const RACE_NIGHT = {
   reflect: { from: 20, step: 57, side: 30, extend: 200, r: 2.1, glow: 4, blur: 3, glowAlpha: 0.7, box: [-190, -80, 1330, 880] },
   // Lichterkette am Zielbogen: je Bannerseite x, Birnen von y0 bis y1 alle step px
   bulbs: { x: [-23, 9], y: [564, 638], step: 9, r: 1.9, outline: 0.8, glow: 5, glowAlpha: 0.45, blur: 3 },
+  // B-279: Rand nachts (Entwurfs-px), über der Dunkelheit. Neon: [Strich, Schein-Breite, Schein-Deckkraft, Weichzeichnung]
+  // Nacht-Tribüne links: Köpfe in 7 Spalten, Reihen alle step ab row0 (jede zweite Spalte +shift), Sitzreihen senkrecht alle
+  // lines px, Schleier shade, Anteil Handys phones; Dach außen roof [x0, x1] mit 9 Lampen (Gehäuse lampBox, r lampR)
+  stand: { box: [-158, 198, -60, 512], rx: 5, lines: 14, cols: [-150, -136, -122, -108, -94, -80, -67], row0: 208, step: 13, shift: 6,
+    shade: 0.12, phones: 0.26, roof: [-184, -158], lamps: [210, 34, 9], lampBox: [14, 12], lampR: 3.6, neon: [2.5, 8, 0.4, 7],
+    band: { x: -56, neon: [3, 10, 0.45, 7] } },
+  // Handy: Rechteck size (rx 1) neben dem Kopf (dx, dy), Schein r glow (nm-rim-a)
+  phone: { size: [3, 4], dx: 4, dy: -4, glow: 6.5, glowAlpha: 0.6, blur: 3 },
+  // LED-Banden vor der Tribüne: 5 Felder je h hoch, Schrift senkrecht (font, Breite w), Schein-Kopie; Leitplanke davor
+  leds: { x: [-52, -38], h: 62.8, font: 9, w: 54, glowAlpha: 0.9, blur: 3,
+    texts: [['GOBLIN-GRIP', 'gold'], ['OGERKRAFT ÖL', 'neon'], ['FUNKENBRÄU', 'iceB'], ['TROLLHAMMER', 'good'], ['KOBOLD-KOLBEN', 'neon']] },
+  rail: [-28, 196, -28, 514],
+  // Videowand: Rahmen (rx 5), Schein +glow[0] (Deckkraft, Weichzeichnung), Bild mit Einzug inset; Karofahne [dx, dy, w, h, Stab];
+  // Schriften [Text, Größe, Breite, Mitte dx, dy]; Füße bei dx, Länge foot[0], Strich foot[1]
+  screen: { box: [-170, 524, -60, 588], rx: 5, glow: [6, 0.35, 7], inset: 5, flag: [14, 12, 18, 12, 22],
+    title: ['NACHT', 15, 0, 70, 26], sub: ['GRAND PRIX', 13, 88, 55, 48], feet: [22, 88], foot: [10, 5] },
+  // Obere Tribüne: Kopfreihen als Muster (Breite tile, Abstand step, versetzt shift), Schleier shade, phones Handys in x phoneX;
+  // LED-Band y, Wörter alle step ab x0 (Breite = Zeichen · charW), Neonkante neonY
+  top: { box: [-2000, -74, 3140, -16], rows: [-62, -49, -36, -23], tile: 84, step: 12, shift: 6, shade: 0.2, phones: 70, phoneX: [-190, 1330],
+    led: { y: [-15, -2], x0: -130, step: 140, charW: 7, font: 9, glowAlpha: 0.8, words: ['NACHTRENNEN', 'FUNKENBRÄU', 'GOBLIN-GRIP', 'NACHTRENNEN', 'OGERKRAFT ÖL'] },
+    neonY: -16 },
+  // Rennleitung hell: Fensterschein um die Kanzel (+rx, +ry, Deckkraft), Kanzel (Einzug, Deckkraft), Köpfe [dx, dy ab Schaft oben]
+  control: { glow: [30, 24, 0.7], inset: 3, glass: 0.9, heads: [[-10, -12], [14, -11]], headR: 3.4, beaconR: 3.5 },
+  lampHi: [2, -2, -2], // Glanzpunkt der Ampel-Lampen: r, dx, dy
+  pad: { n: 10, r: 32, core: 2.6, glow: 7, glowAlpha: 0.35, blur: 3 }, // Randlichter Landeplatz (alle 36° ab 0°)
+  // Rand-Reserve: Nacht-Tribüne, Videowand; Masten ±mastReserve um den Kopf
+  reserve: [[-186, 190, -26, 516], [-176, 518, -54, 600]], mastReserve: 36,
 };
 
 // Stil 1, Plan G9: Palette und Elemente des gemalten Hintergrunds. Basis = Wiese (Farben aus dem Entwurf);

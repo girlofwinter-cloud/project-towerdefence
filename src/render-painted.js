@@ -703,7 +703,8 @@ function sideTrees(sc, box, far, reach, nm = null) {
   for (let j = Math.floor(box.y / sy); j * sy <= box.y + box.h + 100; j++) {
     for (let i = Math.floor(box.x / sx) - 1; i * sx <= box.x + box.w + sx; i++) {
       const r = (k) => hash01(sc.mapId, i * 5 + k, j);
-      if (r(0) >= (nm ? ZONE.chance : pal.sideChance ?? ZONE.chance)) continue;
+      // B-279: sideChance 0 (Grand-Prix-Ring, Rand wie der Entwurf) gilt auch im Albtraum
+      if (r(0) >= (nm && pal.sideChance !== 0 ? ZONE.chance : pal.sideChance ?? ZONE.chance)) continue;
       const s = P.treeScale[0] + r(1) * (P.treeScale[1] - P.treeScale[0]);
       const kind = zone.length ? pick(zone, r(2)) : r(2) < pal.pineShare ? 'pine' : pal.leafy;
       const x = i * sx + (j % 2 ? sx / 2 : 0) + (r(3) - 0.5) * ZONE.jitter[0], y = j * sy + (r(4) - 0.5) * ZONE.jitter[1];
