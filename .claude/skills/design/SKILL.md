@@ -11,6 +11,7 @@ description: Lässt den designer Aussehen und Bedienung des Spiels auf Desktop u
 5. Hänge einen Ledger-Eintrag an `docs/LEDGER.md` an (Rolle `designer`, per `cat >>`), auf einem Branch `agent/design-<kurzname>` mit Pull Request (nie direkt auf `main`).
 
 ## Entwurf als Prototyp in Claude Design
+Vor jedem Entwurf zu einer größeren neuen Idee (neue Karte, neuer Modus, großer Umbau) muss ein Brief aus `/grillme` in `docs/design/briefs/` vorliegen; fehlt er, zuerst `/grillme` vorschlagen. Der Auftrag an den designer verweist auf den Brief.
 Wenn der Mensch ein Zielbild, einen Entwurf oder Prototyp möchte, entsteht er als klickbarer Prototyp in Claude Design (Artefakt vom Typ "Design"), nicht nur als PNG. Der `designer` hat kein Artifact-Tool, darum veröffentlicht der Orchestrator:
 1. **Fläche anlegen:** `Artifact` mit `action: "quickstart"`, `intent: "design"`, dann mit der genannten `type_url`, einem `title` und `auto_open: "after_first_write"` anlegen. Die Anweisungen des Typs im Ergebnis gelten; Weitergabe an andere entscheidet der Mensch.
 2. **Grafiken hochladen:** `node .claude/skills/design/sprites.mjs <scratchpad>/assets` (im Hauptordner mit `node_modules`) exportiert Türme, Gegner und Icons als PNG; Spielfeld-Bilder per Playwright-Screenshot von `#game`. Dann `Artifact` mit `url`, `asset: true`, `file_paths` (höchstens 25 je Aufruf) und die zurückgegebenen `/_blob/…`-URLs notieren.

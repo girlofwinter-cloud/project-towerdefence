@@ -531,3 +531,7 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 ## 2026-12-04 · orchestrator · Karten-Referenz nachgeholt
 - 5 Commits von agent/sprites-fix kamen nach dem Merge von #195 und fehlten auf main: docs/design/karten-referenz/ (Stilregeln, 3 Bilder), Link in docs/design/README.md.
 - designer.md: Referenz als Schritt 0 in den Ablauf "Neue Karte" eingefügt (Konflikt per Merge gelöst). Mensch hat die Änderung an .claude/ freigegeben.
+
+## 2026-12-04 · orchestrator · Skill /grillme für größere Design-Ideen
+- Neuer Skill .claude/skills/grillme: fragt den Menschen schrittweise aus, bis klar ist, was designt wird; Ergebnis als Brief in docs/design/briefs/ + IDEEN-Eintrag, setzt nichts um.
+- CLAUDE.md und design-Skill: größere Ideen (Karte, Modus, Mechanik, Umbau) erst /grillme, dann /design oder Backlog. Mensch hat die Änderung an .claude/ angefragt.
