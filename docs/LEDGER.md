@@ -569,3 +569,8 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 - Ergebnis: /grillme fertig, Brief docs/design/briefs/bergwerk.md, Eintrag B-282 in IDEEN.md, Branch agent/brief-bergwerk
 - Tests: keine (nur Doku)
 - Entscheidungen: Tunnel = unsichtbar und nicht treffbar, Effekte laufen weiter, auch Flieger, Bauen darüber erlaubt, Staub-Hinweis am Ausgang, mittlere Schwere, Albtraum später. Reihenfolge: erst grauer Weg, dann Design.
+
+## 2026-12-04 · B-282 · Bergwerk: grauer Weg mit Tunnel-Mechanik
+- Ergebnis: Branch agent/b282-bergwerk, nur Testserver (nicht gemergt); Karte mine (7. Karte, ohne Albtraum/Endlos), 2 Tunnel (einer kreuzt unter Zeile 7), Gegner im Tunnel unsichtbar und unberührbar, Staub-Hinweis 0,6 s vor Austritt
+- Tests: npm test 911 grün; test:balance 31 grün, 1 rot („höchstens 2 Karten mit vollen Leben“: mine 3. Karte), nicht angefasst; e2e screens grün
+- Entscheidungen: Mensch: kein Tester/Reviewer, kaum Balancing, Spieltest ist Maßstab; roter Balancing-Test entscheidet der Mensch
