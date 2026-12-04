@@ -7,7 +7,7 @@ import { enemyFigure, shellStage, NECRO_VARIANT_P2 } from './figures.js';
 import { drawNecroBack, drawNecroSkulls, drawNecroShield, necroGlowOverflow } from './render-necro.js';
 import { drawEliteRing, drawEliteBadge, drawEliteTrait, eliteBadgeSize, eliteGlyph } from './render-elite.js';
 import { drawElements } from './svg-figure.js';
-import { sprite, drawSprite, dprOf } from './sprites.js';
+import { sprite, drawSprite, dprOf, drawHalo } from './sprites.js';
 import { walkPhase, animSpeedFactor, facingFor, facingFlip, facingTilt } from './enemy-fx.js';
 import { wailPulseLift } from './render-wail.js';
 import { poisonDoses, drawPoisonRing, drawPoisonDrops, drawPoisonBubbles, netRest, netAlpha, drawNetRing, drawNetDome } from './render-poison.js';
@@ -90,7 +90,7 @@ function iceLayer(c, f, els) {
 // Eis-Hülle). Das Randlicht liegt damit unter der Fußaura statt darüber (am Fuß Deckkraft ~0,1, kaum sichtbar).
 // Nekromantin: Randlicht, Fußaura, Live-Teil ohne Randlicht, Rest. false = ohne Sprites, Aufrufer zeichnet wie bisher.
 const unionBox = (a, b) => [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[2], b[2]), Math.max(a[3], b[3])];
-function drawNmSplit(ctx, f, key, scale, e, time, still) {
+function drawNmSplit(ctx, f, key, scale, e, time, still, dpr = 1) {
   const n = f.nm;
   const box = f.cloak ? n.underBox : unionBox(n.underBox, f.body);
   const sp = sprite(`enemy-nm:${key}`, box, scale, (c) => {
@@ -102,6 +102,7 @@ function drawNmSplit(ctx, f, key, scale, e, time, still) {
   });
   if (!sp) return false;
   drawRim(ctx, n.rim, key, scale);
+  drawHalo(ctx, sp, `enemy-nm:${key}`, dpr); // B-280: Randschein (nur wenn gesetzt)
   drawSprite(ctx, sp);
   if (!f.cloak) return true;
   drawNecroBack(ctx, n.live, e, time, still);
@@ -233,9 +234,10 @@ export function drawEnemy(ctx, e, time, path, reduced = false, bossBar = false, 
   ctx.scale(k, k * stretch);
   ctx.translate(-f.w / 2, -f.h - bob - lift);
   const key = `${type}:${variant}:${slowed ? 1 : 0}:${style || ''}:${dpr}`; // B-213: Schaufel nie im Sprite (f.still)
-  if (!(f.nm && drawNmSplit(ctx, f, key, k * dpr, e, time, still))) {
+  if (!(f.nm && drawNmSplit(ctx, f, key, k * dpr, e, time, still, dpr))) {
     if (f.cloak) drawNecroBack(ctx, f, e, time, still); // B-180: Schatten, Kugelschein und Umhang live, Rest als Sprite
     const sp = sprite(`enemy:${key}`, f.box, k * dpr, (cx) => paintFigure(cx, f));
+    drawHalo(ctx, sp, `enemy:${key}`, dpr); // B-280: Randschein (nur wenn gesetzt)
     if (sp) drawSprite(ctx, sp);
     else paintFigure(ctx, f);
   }

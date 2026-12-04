@@ -18,6 +18,8 @@
 //             [{ kind: 'fog'|'fall'|'rise'|'blink'|'glint'|'ripple', count: [desktop, handy], color, … }]
 //   reserve:  Rechtecke [x0, y0, x1, y1] in Entwurfs-px ohne Rand-Deko (z. B. Rand-Lava)
 //   embers:   true = Glut am Weg (B-184) als Teil der Bewegung (nur Albtraum)
+//   B-280: motion-Arten flicker (Flackermast mit Kegel-Sprite und Funken) und car (Neon-Rennwagen, Sprite); fog mit at/rx/ry
+//   halo:     { color, r, blur } Randschein um Türme und Gegner im Albtraum-Look (Sprite je Schlüssel, sprites.js)
 // Normal-Look (B-261/B-262), gleiche Datei, nur Optik:
 //   day:         Bewegung im Normal-Look, freundlich (Arten wie motion, ohne blink und Nebel); Strömung über flow.js
 //   dayMarks:    (scene) => Marken der normalen Szene für on: in day (z. B. Grabsteine)

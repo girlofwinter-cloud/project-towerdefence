@@ -55,3 +55,38 @@ export function sprite(key, box, scale, paint) {
 export function drawSprite(ctx, s) {
   ctx.drawImage(s.canvas, s.box[0], s.box[1], s.w, s.h);
 }
+
+// B-280: Randschein (Halo) um Figuren, nur wenn gesetzt (render.js setzt ihn je Bild für Karten mit nightmareOf(id).halo
+// im Albtraum-Look). Je Sprite-Schlüssel einmal gebaut: Figur-Alpha 8-mal um ±r Spiel-px versetzt, beim Bauen weich
+// (blur px), mit color gefüllt (source-in). Je Bild nur ein drawImage vor der Figur, kein shadowBlur, kein ctx.filter.
+let halo = null;
+export function setHalo(h) { halo = h || null; }
+const HALO_DIRS = [[-1, -1], [0, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [0, 1], [1, 1]];
+export function haloSprite(key, src, h, dpr) {
+  const hit = cache.get(key);
+  if (hit) return hit;
+  if (!factory || !src?.canvas) return null;
+  const d = h.r * dpr, pad = Math.ceil(d + 2 * h.blur * dpr);
+  const W = src.canvas.width + 2 * pad, H = src.canvas.height + 2 * pad;
+  const canvas = factory(W, H);
+  const c = canvas?.getContext('2d');
+  if (!c) return null;
+  if ('filter' in c) c.filter = `blur(${h.blur * dpr}px)`;
+  for (const [dx, dy] of HALO_DIRS) c.drawImage(src.canvas, pad + dx * d, pad + dy * d);
+  if ('filter' in c) c.filter = 'none';
+  c.globalCompositeOperation = 'source-in';
+  c.fillStyle = h.color;
+  c.fillRect(0, 0, W, H);
+  c.globalCompositeOperation = 'source-over';
+  const sc = src.canvas.width / src.w; // Pixel je Figur-Einheit
+  const s = { canvas, box: [src.box[0] - pad / sc, src.box[1] - pad / sc, src.box[2] + pad / sc, src.box[3] + pad / sc], w: W / sc, h: H / sc };
+  cache.set(key, s);
+  spriteStats.builds++;
+  return s;
+}
+// Halo vor einem Figur-Sprite zeichnen (nichts, wenn kein Halo gesetzt ist oder kein Sprite da ist)
+export function drawHalo(ctx, src, key, dpr) {
+  if (!halo || !src) return;
+  const hs = haloSprite(`halo:${key}`, src, halo, dpr);
+  if (hs) drawSprite(ctx, hs);
+}

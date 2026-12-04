@@ -2209,3 +2209,82 @@ test('drawSideMotion: zeichnet im Albtraum (auch ohne fertiges Bild), sonst erst
   assert.ok(Object.keys(on.counts).length > 0, 'Albtraum-Bewegung gezeichnet');
   assert.equal(on.depth, 0, 'save/restore ausgeglichen');
 });
+
+// ---------- B-280: Grand-Prix-Ring im Albtraum, Bewegung und Randschein ----------
+test('B-280 Ring-Albtraum: Bewegung 23 Teile (Handy 14) in Tabellen-Reihenfolge, Dunst an Inseln 1, 3, 4', async () => {
+  const { motionParticles } = await import('../src/render-nightmare.js');
+  const { raceNightMarks } = await import('../src/painted-race.js');
+  const marks = raceNightMarks();
+  const d = motionParticles('race', false, [], marks), h = motionParticles('race', true, [], marks);
+  assert.equal(d.length, 23);
+  assert.equal(h.length, 14);
+  const order = (ps) => ps.map((p) => p.kind).filter((k, i, a) => k !== a[i - 1]);
+  assert.deepEqual(order(d), ['lamp', 'beacon', 'flicker', 'car', 'pulse', 'twinkle', 'fog']);
+  assert.equal(d.filter((p) => p.kind === 'pulse').length, 2, 'Puls: Masten 0-3 und Dachlampen');
+  assert.equal(d.filter((p) => p.kind === 'twinkle').length, 14);
+  assert.equal(h.filter((p) => p.kind === 'twinkle').length, 6);
+  assert.deepEqual(d.filter((p) => p.kind === 'fog').map((p) => [p.x, p.y]), [[460, 144], [584, 408], [144, 456]]);
+  assert.deepEqual(h.filter((p) => p.kind === 'fog').map((p) => [p.x, p.y]), [[460, 144], [584, 408]], 'Handy: Inseln 1 und 3');
+  const phones = new Set(marks.phone.map(String));
+  assert.ok(d.filter((p) => p.kind === 'twinkle').every((p) => phones.has(String([p.x, p.y]))), 'Funkeln auf Handy-Marken');
+});
+
+test('B-280 Ring-Albtraum: Flackermast, Rennwagen, reduced motion steht still (Mast hell, keine Funken, kein Wagen)', async () => {
+  const { flickerAlpha, carState, drawNightmareMotion } = await import('../src/render-nightmare.js');
+  const { raceNightMarks } = await import('../src/painted-race.js');
+  assert.ok(flickerAlpha(0.045) < 1);
+  assert.equal(flickerAlpha(0.5), 1);
+  assert.equal(flickerAlpha(0), 1);
+  assert.ok(Math.abs(carState(0).x + 180) < 1e-9 && Math.abs(carState(4.2).x - 980) < 1e-9);
+  assert.equal(carState(2).y, 584);
+  assert.equal(carState(6), null, 'zwischen zwei Fahrten unsichtbar');
+  assert.ok(carState(11 + 2).x > -180, 'alle 11 s eine Fahrt');
+  const s = createGame({ mapId: 'race', mode: 'nightmare' }), marks = raceNightMarks();
+  const rec = (t, reduced) => {
+    const calls = [];
+    const ctx = new Proxy({}, { get: (_, k) => (...a) => { calls.push([k, ...a]); return { addColorStop() {} }; }, set: (_, k, v) => { calls.push(['=' + String(k), v]); return true; } });
+    drawNightmareMotion(ctx, s, t, reduced, false, [], marks);
+    return calls;
+  };
+  assert.deepEqual(rec(0.4, true), rec(2.4, true), 'reduced motion: pixelgleich zu jeder Zeit');
+  const arcs = (calls) => calls.filter((c) => c[0] === 'arc').length;
+  // Einbruch bei 0,04 · 9 s = 0,36 s: Funken (3) nur ohne reduced motion; Wagen fährt (t 0,36 < 4,2) nur ohne reduced motion
+  assert.ok(arcs(rec(0.4, false)) > arcs(rec(0.4, true)), 'Funken und Rad-Kreise nur in Bewegung');
+  const fills = (calls) => calls.filter((c) => c[0] === '=fillStyle' && c[1] === '#fff6a8').length;
+  assert.equal(fills(rec(0.4, true)), 0, 'reduced: keine Funken');
+  assert.ok(fills(rec(0.4, false)) > 0, 'Funken beim Einbruch');
+});
+
+test('B-280 Ring-Albtraum: Randschein je Sprite-Schlüssel einmal gebaut, kein shadowBlur/filter beim Zeichnen, nur Albtraum auf dem Ring', async () => {
+  const { setSpriteFactory, spriteStats } = await import('../src/sprites.js');
+  const { render } = await import('../src/render.js');
+  let halos = 0;
+  setSpriteFactory((w, h) => {
+    const props = {};
+    const c = new Proxy({}, { get: (_, k) => (k in props ? props[k] : () => ({ addColorStop() {} })), set: (_, k, v) => { if (k === 'globalCompositeOperation' && v === 'source-in') halos++; props[k] = v; return true; } });
+    return { width: w, height: h, getContext: () => c };
+  });
+  const frame = (mapId, mode) => {
+    const s = createGame({ mapId, mode });
+    buildTower(s, 'cannon', 8, 4);
+    spawnEnemy(s, 'grunt');
+    const sets = [];
+    const ctx = new Proxy({}, { get: (_, k) => (k === 'getTransform' ? () => ({ a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 }) : () => ({ addColorStop() {} })), set: (_, k, v) => { sets.push(k); return true; } });
+    render(ctx, s, {});
+    return sets;
+  };
+  try {
+    halos = 0;
+    let sets = frame('race', 'nightmare');
+    const first = halos, builds = spriteStats.builds;
+    assert.ok(first >= 2, `Halo für Turm und Gegner gebaut (${first})`);
+    assert.ok(!sets.includes('shadowBlur') && !sets.includes('filter'), 'kein shadowBlur/filter je Bild');
+    sets = frame('race', 'nightmare');
+    assert.equal(halos, first, 'zweites Bild baut keinen Halo');
+    assert.equal(spriteStats.builds, builds, 'zweites Bild baut nichts');
+    halos = 0;
+    frame('race', 'normal');
+    frame('meadow', 'nightmare');
+    assert.equal(halos, 0, 'kein Halo im Normal-Look und auf anderen Karten');
+  } finally { setSpriteFactory(); }
+});

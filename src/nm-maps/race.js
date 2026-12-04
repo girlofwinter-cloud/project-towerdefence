@@ -4,7 +4,7 @@
 // Rand-Deko (Tribünen, Ampel, Zielbogen, Rennleitung, Landeplatz, Posten) aus src/painted-race.js;
 // die bewegten Teile (Fahnentücher, Rotor, Ampel-Lampen, Rotlicht, springende Köpfe, Grillrauch) fehlen dort und kommen hier.
 import { MAPS, TILE, PAINTED_STYLE, RACE_DECO as RD, RACE_NIGHT } from '../config.js';
-import { raceCrowd, raceDecoParts, raceDecoSvg, raceMarks, raceNightOverSvg, raceNightDecoSvg, raceReflectors, raceNightParts, raceNightMarks } from '../painted-race.js';
+import { raceCrowd, raceDecoParts, raceDecoSvg, raceMarks, raceNightOverSvg, raceNightDecoSvg, raceReflectors, raceNightParts, raceNightMarks, raceIsland, raceCone, raceMastAngle } from '../painted-race.js';
 
 const K = TILE / PAINTED_STYLE.unit; // Entwurfs-px -> Spiel-px
 const r1 = (n) => Math.round(n * 10) / 10;
@@ -40,6 +40,16 @@ const NIGHT = {
 };
 const REFLECTORS = raceReflectors(MAPS.race.waypoints);
 
+// B-280 Bewegung (Spiel-px): Mastköpfe, Flackermast 4 (Kegel als Sprite), Dachlampen links, Dunst über Inseln 1, 3, 4
+const RN = RACE_NIGHT, N = NIGHT.race.night;
+const HEADS = RN.masts.map((m) => g(m.head));
+const M4 = RN.masts[4], I4 = raceIsland(M4.island);
+const FLICKER_CONE = { pts: raceCone(M4).map(g), from: g(M4.head), to: g([I4.x, I4.y]), stops: RN.cone.stops, color: N.glow, blur: r1(RN.cone.blur * K) };
+const ROOF = Array.from({ length: RN.stand.lamps[2] }, (_, i) => g([(RN.stand.roof[0] + RN.stand.roof[1]) / 2, RN.stand.lamps[0] + i * RN.stand.lamps[1]]));
+const HAZE = RN.fog.islands.map((i) => { const t = raceIsland(i); return g([t.x, t.y]); });
+// Farben des Rennwagens: necro-glow-2, race-night-bank, race-night-screen, cream, race-line, race-tire, race-lamp-red, race-night-lamp
+const CAR = { neon: N.neon, bank: N.bank, screen: N.screen, cream: N.cream, line: N.line, tire: C.tire, red: C.lampRed, lamp: N.lamp };
+
 export default {
   // B-278: Nacht-Boden; Tag-Deko liegt unter der Dunkelheit (svgOver), Rand nachts (B-279), Masten und Zielbogen darüber (svgDeco),
   // Hindernisse (Reifenstapel) stehen als Figuren ohnehin über beiden
@@ -54,12 +64,20 @@ export default {
     .concat(RACE_NIGHT.reserve, raceNightParts().filter((p) => p.kind === 'mast').map((p) => p.box)),
   // Marken (Spiel-px) für die Bewegung (B-280): phone = Handys, lamp = Ampel, beacon = Rotlicht, masts = Mastköpfe
   marks: () => raceNightMarks(),
-  // Bewegung: nur Startampel, Rotlicht der Rennleitung (wie normal) und kühler Nebel (wie die Wiese im Albtraum)
+  // B-280: Bewegung nach Wichtigkeit, Summe Desktop 23, Handy 14 (Vorlage Teil B-280). Wiederverwendet: lamp, beacon
+  // (jetzt mit Schein), pulse, twinkle, fog (feste Mitten); neu: flicker, car (render-nightmare.js)
   motion: [
-    { kind: 'lamp', count: [1, 1], color: C.lampRed, at: [raceMarks().lamp] },
-    { kind: 'beacon', count: [1, 1], color: C.lampRed, at: BEACON },
-    { kind: 'fog', count: [3, 2], color: '#d8f0ff', alpha: [0.08, 0.12] },
+    { kind: 'lamp', count: [1, 1], color: C.lampRed, glow: RN.lampGlow, at: [raceMarks().lamp] },                       // Startampel
+    { kind: 'beacon', count: [1, 1], color: C.lampRed, r: RN.beacon.r, glow: RN.beacon.glow, glowAlpha: RN.beacon.glowAlpha, at: BEACON }, // Rotlicht
+    { kind: 'flicker', count: [1, 1], color: N.glow, bank: N.bank, spark: '#fff6a8', angle: r1(raceMastAngle(M4)), scale: r1(K * 1000) / 1000, cone: FLICKER_CONE, at: [HEADS[4]] }, // Mast 4, Funken bolt
+    { kind: 'car', count: [1, 1], colors: CAR },                                                                                 // Neon-Rennwagen
+    { kind: 'pulse', count: [1, 1], color: N.glow, r: RN.glow.r, base: RN.glow.base, alpha: RN.glow.alpha, period: RN.glow.period, at: [HEADS.slice(0, 4)] }, // Lampenschein Masten 0-3
+    { kind: 'pulse', count: [1, 1], color: N.glow, r: RN.roofGlow.r, base: RN.roofGlow.base, alpha: RN.glow.alpha, period: RN.glow.period, at: [ROOF] },    // Dachlampen links
+    { kind: 'twinkle', count: [14, 6], color: N.rimA, alpha: RN.phones.alpha, period: RN.phones.period, on: 'phone' },        // Handys, Blitzlicht
+    { kind: 'fog', count: [3, 2], color: '#d8e0e8', rx: RN.fog.rx, ry: RN.fog.ry, alpha: RN.fog.alpha, at: HAZE },           // Dunst (race-night-haze)
   ],
+  // B-280: Randschein um Türme und Gegner (race-night-halo), nur Albtraum-Look dieser Karte
+  halo: RN.halo,
   // Bewegung im Normal-Look, Reihenfolge = Wichtigkeit; Summe Desktop 42, Handy 20 (Vorlage „Zustände“)
   day: [
     { kind: 'lamp', count: [1, 1], color: C.lampRed, at: [raceMarks().lamp] },                     // Startampel

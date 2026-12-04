@@ -1402,6 +1402,13 @@ export const RACE_NIGHT = {
   pad: { n: 10, r: 32, core: 2.6, glow: 7, glowAlpha: 0.35, blur: 3 }, // Randlichter Landeplatz (alle 36° ab 0°)
   // Rand-Reserve: Nacht-Tribüne, Videowand; Masten ±mastReserve um den Kopf
   reserve: [[-186, 190, -26, 516], [-176, 518, -54, 600]], mastReserve: 36,
+  // B-280: Randschein um Türme und Gegner (race-night-halo): Figur 8-mal um ±r Spiel-px versetzt, beim Bauen blur px weich
+  halo: { color: 'rgba(255,243,210,0.55)', r: 1.5, blur: 1 },
+  // Bewegung: Lampenschein der Masten 0-3 (Puls, Spiel-px), Dachlampen links (r), Dunst über Inseln 1, 3, 4 (rx, ry)
+  glow: { r: 42, base: 0.6, alpha: [0.8, 1], period: 3.2 }, roofGlow: { r: 9, base: 0.5 },
+  fog: { islands: [1, 3, 4], rx: 130, ry: 20, alpha: [0.1, 0.16] },
+  phones: { alpha: [0.1, 0.9], period: 2.6 },
+  lampGlow: 16, beacon: { r: 3.5, glow: 14, glowAlpha: 0.9 }, // Schein der Ampel-Lampen und des Rotlichts (an)
 };
 
 // Stil 1, Plan G9: Palette und Elemente des gemalten Hintergrunds. Basis = Wiese (Farben aus dem Entwurf);
@@ -2019,6 +2026,13 @@ export const NM_MOTION = {
   lamp: { period: 4.8, step: 0.6, hold: 0.6, n: 5, still: 3, r: 4.9 },
   beacon: { period: 1.2, on: 0.6, off: 0.2, r: 2.5 },
   cheer: { period: 0.9, jump: 2, r: 2.2, body: [3.2, 2.1], bodyDy: 3.5 },
+  // B-280 Grand-Prix-Ring im Albtraum (Spiel-px, Sekunden). Flackermast: Helligkeit a linear zwischen Stützstellen
+  // [Anteil der Periode, a]; bei jedem Einbruch (dips) sparks Funken ab Bank-Unterkante (Leben sparkLife, fallen sparkFall,
+  // seitlich ±sparkDrift, r sparkR); Lampenschein r glow (α glowAlpha·a), Kegel α coneAlpha·a (screen), Lampen-Abdeckung
+  // α cover·(1 - a). Rennwagen: alle period s eine Fahrt von from nach to in drive s, Spur y, Ein-/Ausblenden fade
+  flicker: { period: 9, curve: [[0, 1], [0.04, 0.25], [0.05, 1], [0.08, 0.1], [0.09, 0.9], [0.10, 0.2], [0.12, 1], [1, 1]],
+    dips: [0.04, 0.08], sparks: 3, sparkLife: 0.6, sparkFall: 18, sparkDrift: 8, sparkR: 1.6, glow: 42, glowAlpha: 0.8, coneAlpha: 0.58, cover: 0.85 },
+  car: { period: 11, drive: 4.2, from: -180, to: 980, y: 584, fade: 0.25 },
   sprite: 32,
   maxDesktop: 60,
   maxCompact: 28,
