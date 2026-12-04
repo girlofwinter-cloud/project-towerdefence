@@ -484,3 +484,8 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 - `ALL_MAPS_OPEN` in config.js (true): jede normale Karte wählbar, Albtraum weiter erst nach 3 Sternen.
 - Freischalt-Kette bleibt intern (Startkarte, „Weiter“ nach Sieg); Meldung „Neue Karte freigeschaltet“ und „Ein Sieg öffnet …“ entfallen.
 - Tests: Unit neu (isMapOpen, mapCards/bookView/resultLines mit mapsOpen); 6 e2e auf Wunsch des Menschen aufs neue Verhalten umgeschrieben.
+
+### 2026-12-04 · Ablauf neue Karte (Design)
+- Ergebnis: designer.md, design/SKILL.md und bauvorlage-format.md um den Ablauf "Neue Karte" ergänzt (Branch agent/karten-design-ablauf)
+- Inhalt: Weg zuerst im 20x14-Raster und freigegeben, Entwurf auf Raster-Screenshot, Positionen in Kacheln, Schriften an Weg-Abschnitte mit Test, Selbstprüfung gegen Runde 2, höchstens zwei Runden; Modell bleibt Sonnet
+- Anlass: Grand-Prix-Ring (Entwurf passte nicht zum Raster, Kurvenschriften falsch, viele Runden)
