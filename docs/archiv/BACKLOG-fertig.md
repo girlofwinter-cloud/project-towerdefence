@@ -544,3 +544,35 @@ Ersetzt die Skizzen-Optik (Filter) durch das ausgearbeitete Design. Nur Optik, M
 - Idee: Orange Glut-Schnörkel und Glimmpunkte liegen auf dem Weg und sind mit Effekten verwechselbar. Nur neben den Weg legen.
 - Akzeptanzkriterien:
   - Kein Deko-Element überlappt Wegkacheln, Test in `tests/decor`.
+
+### B-276: Grand-Prix-Ring im Albtraum (Neon-Nachtrennen) – Paket
+- Status: fertig (Branch agent/grandprix-optik, Testserver; Live entscheidet der Mensch)
+- Aufwand: L (Summe von B-277 bis B-280)
+- Idee: Brief `docs/design/briefs/grandprix-albtraum.md`, Bauvorlage `docs/design/elemente/Karte-GrandPrixRing-Albtraum.md`, Zielbild https://claude.ai/artifact/VqZn7kT4pfFTkE1mmTScE4#artboard-Karte-GrandPrixRing-Albtraum. Reihenfolge und Spuren: B-277 zuerst (eigene Sitzung, Spur Logik); danach B-278, B-279, B-280 als ein Block (eine Sitzung, Spur Optik). Optik darf parallel zu B-277 starten, sobald `noNightmare` auf dem Branch weg ist.
+- Akzeptanzkriterien: alle Einträge B-277 bis B-280 fertig; Screenshot `#game` bei 1280x800 und 844x390 neben dem Zielbild im PR.
+
+### B-277: Albtraum auf dem Grand-Prix-Ring spielbar + Balancing
+- Status: fertig (Branch agent/grandprix-optik, Testserver; Live entscheidet der Mensch)
+- Aufwand: M
+- Idee: `noNightmare` bei `MAPS.race` entfernen, Albtraum mit den normalen Regeln (NIGHTMARE) und `enemySpeed` 1.25 der Karte; schlichte Nachtfärbung, bis B-278 da ist. Ring in die Albtraum-Messungen aufnehmen (tests/balance/albtraum.test.js), goldSearch und Kanonen-Mix. Werte vor jeder Zahlenänderung dem Menschen zeigen.
+- Akzeptanzkriterien:
+  - Albtraum auf dem Ring in der Kartenauswahl wählbar (Freischaltung wie die anderen Karten), e2e-Test.
+  - Perfektes Spiel bis Welle 20 ohne Lebensverlust möglich; Ring im Albtraum nicht leichter als normal; Messwerte im PR.
+
+### B-278: Grand-Prix-Albtraum: Nacht-Boden mit Lichtinseln
+- Status: fertig (Branch agent/grandprix-optik, Testserver; Live entscheidet der Mensch)
+- Aufwand: M
+- Idee: Nach Bauvorlage Teil B-278: Dunkelschicht (Dunkelgrad 0,55) mit ausgesparten Lichtinseln von 5 Flutlichtmasten, Kegel; Weg, Curbs, Neon-Reflektoren, Kiesbetten (Halbdunkel, sichtbar), Reifenstapel, Zielbogen mit Lichterkette nachts. Alles vorgerendert, keine Kosten je Bild.
+- Akzeptanzkriterien: Messbare Abnahme der Bauvorlage, Teil B-278 (u. a. Insel mind. 1,8x heller als Lücke; Türme/Gegner in Licht und Dunkel gleich hell).
+
+### B-279: Grand-Prix-Albtraum: Rand mit Nacht-Tribüne
+- Status: fertig (Branch agent/grandprix-optik, Testserver; Live entscheidet der Mensch)
+- Aufwand: M
+- Idee: Nach Bauvorlage Teil B-279: neue Nacht-Tribüne links, obere Tribüne, Videowand, LED-Banden, Rennleitung, Startampel, Landeplatz; alles im Rand.
+- Akzeptanzkriterien: Messbare Abnahme der Bauvorlage, Teil B-279 (u. a. kein Teil auf einer Feldkachel, Test).
+
+### B-280: Grand-Prix-Albtraum: Bewegung und nette Effekte
+- Status: fertig (Branch agent/grandprix-optik, Testserver; Live entscheidet der Mensch)
+- Aufwand: M
+- Idee: Nach Bauvorlage Teil B-280: Funkeln, Pulsen, Rotlicht aus Variante A; dazu angelehnt an Variante B, aber freundlich: ein Mast flackert kurz mit Funken, Neon-Rennwagen mit Rücklichtspur im unteren Rand (ca. alle 11 s), leichter Dunst im Flutlicht, heller Randschein (vorberechneter Halo) um Türme und Gegner auf dieser Karte.
+- Akzeptanzkriterien: Messbare Abnahme der Bauvorlage, Teil B-280 (Budget bewegter Teile Desktop/Handy, bei reduzierter Bewegung steht alles still).
