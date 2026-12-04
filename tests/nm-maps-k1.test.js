@@ -95,11 +95,12 @@ test('B-195/B-197: reduced motion zeichnet zwei Frames gleich, ohne Verläufe je
   }
 });
 
-test('B-197: Wegrisse alle 3,5 Kacheln auf dem Weg, jeder dritte glüht, geteilte Wegstücke nur einmal', () => {
+test('B-197: Wegrisse alle 3,5 Kacheln auf dem Weg, keiner glüht (B-204), geteilte Wegstücke nur einmal', () => {
   const sc = buildPaintedScene(createGame({ mapId: 'fork' }), 'nightmare');
   const cracks = pathCracks(sc.paths);
   assert.ok(cracks.length >= 10);
-  assert.equal(cracks.filter((c) => c.glow).length, Math.floor(cracks.length / 3));
+  // B-204: vorher glühte jeder dritte Wegriss, jetzt keiner (Glut nur neben dem Weg)
+  assert.equal(cracks.filter((c) => c.glow).length, 0);
   for (const a of cracks) for (const b of cracks) if (a !== b) assert.ok(Math.hypot(a.x - b.x, a.y - b.y) >= 1.75 * PAINTED_STYLE.unit);
   const svg = buildPaintedSvg(createGame({ mapId: 'fork' }), { look: 'nightmare' });
   assert.ok(svg.includes('id="nm-path-cracks"') && svg.includes('id="nm-rim-cracks"'));

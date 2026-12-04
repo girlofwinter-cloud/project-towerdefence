@@ -62,51 +62,6 @@ Zwei developer parallel (je eigene Sitzung, eigener Unter-Branch von `agent/stuf
   - Je Turm ein eigener `l2`-Eintrag in `src/figures.js`; Stufe 2 auf 1280x800 sichtbar höher als Stufe 1, Fuß bleibt auf der Kachel.
   - Werte aus dem Design-System, Screenshot Desktop und Handy.
 
-## Albtraum-Feinschliff, nur S (freigegeben 2026-11-28, nur Optik)
-
-### B-201: Albtraum Zangenangriff: Weg-Kontrast anheben
-- Status: offen
-- Aufwand: S
-- Idee: Weg (`path.main #d6ab70`) hebt sich kaum vom hellbraunen Boden ab (Muss-Befund). Weg heller/kühler (Richtung `#ecdcb8`) oder Boden ca. 15 % dunkler, nur Theme-Farben in `src/config.js`.
-- Akzeptanzkriterien:
-  - Luminanzabstand Weg-Mitte zu Boden mindestens 25 % (Pixelprobe im Screenshot).
-
-### B-202: Albtraum Zwei Fronten: Weg aufhellen
-- Status: offen
-- Aufwand: S
-- Idee: Weg und Boden beide lila-grau, nur die Kanten tragen die Lesbarkeit. Weg heller (cremig-lila), Boden etwas dunkler.
-- Akzeptanzkriterien:
-  - Luminanzabstand Weg-Mitte zu Boden mindestens 25 %.
-
-### B-203: Albtraum Vulkan: Bodenrisse beruhigen, Weg wärmer
-- Status: offen
-- Aufwand: S
-- Idee: Leuchtende Bodenrisse sind so laut wie die Lava, Feld wirkt unruhig. Risse ca. 50 % weniger Dichte/Deckkraft, volles Leuchten nur für Lavaflüsse. Weg-Mitte `#8b7468` wärmer setzen.
-- Akzeptanzkriterien:
-  - Höchstens halb so viele Rissstriche pro Fläche, Lavaflüsse unverändert.
-
-### B-204: Albtraum Zangenangriff: Glut-Deko vom Weg nehmen
-- Status: offen
-- Aufwand: S
-- Idee: Orange Glut-Schnörkel und Glimmpunkte liegen auf dem Weg und sind mit Effekten verwechselbar. Nur neben den Weg legen.
-- Akzeptanzkriterien:
-  - Kein Deko-Element überlappt Wegkacheln, Test in `tests/decor`.
-
-### B-206: Albtraum-Wiese: mehr Baum- und Buschaugen
-- Status: offen
-- Aufwand: S
-- Idee: Jeder 2.-3. Randbaum (oben/rechts) bekommt ein Augenpaar im Astloch (`twistedTreeEyes` öfter), dazu 2-3 Büsche unten mit selten blinzelnden Augen (period ~8 s). Teilchen-Budget: `blink` 10 -> 14, `rise` 24 -> 18. Nur Rand, mind. 1 Kachel Abstand zum Weg, Handy höchstens halb so viele, Augen höchstens 6 px.
-- Akzeptanzkriterien:
-  - Mindestens 8 sichtbare Augenpaare im Rand (Desktop 1280x800).
-  - Test: kein neues Element auf Weg-Kacheln; Teilchensumme unter `maxDesktop`/`maxCompact`.
-
-### B-209: Kleine Gruselelemente auf den übrigen Albtraum-Karten (nur S-Teile)
-- Status: offen
-- Aufwand: S je Karte
-- Idee: Je Karte zuerst ein S-Element: Eis – schwache Augen hinter Eisblöcken (alpha 0,5) oder Atemwölkchen aus dem Tannendickicht; Zangenangriff – Glutaugen in verkohlten Baumstümpfen; Zwei Fronten – Augen in den Gruftfenstern blinzeln echt, Geisterschleier zwischen Grabsteinen; Vulkan – Augenpaare mit Lid in Basaltspalten.
-- Akzeptanzkriterien:
-  - Je Karte sichtbar im Screenshot, nicht auf dem Weg (Test), Teilchenbudget eingehalten, Augen nicht mit Glutpunkten/Gegnern verwechselbar.
-
 ## Neue Karte "Nachtfriedhof" (freigegeben 2026-11-28, neue Mechanik, eine Sitzung je Eintrag, in dieser Reihenfolge)
 
 ## Nachtfriedhof: neue Gegner (freigegeben 2026-11-28, nach B-210 bis B-212; Designer-Skizze Skizze: https://claude.ai/artifact/5VwK9kA9Eze6fY4KAQmjz9)
@@ -218,15 +173,6 @@ Reihenfolge (Mensch 29.11.): zuerst was alle Modi betrifft: B-259 (fertig, PR #1
   - Bestehender e2e-Test endlos-hintergrund bleibt grün (Zahl der Hintergrundebenen darf angepasst werden, Optik absichtlich geändert).
 
 ## Grand-Prix-Ring (freigegeben 2026-12-04)
-
-### B-270: Grand-Prix-Ring: Kiesbett-Auslaufzonen an den schnellen Kurven
-- Status: offen
-- Aufwand: M
-- Idee: Entwurf in Claude Design „Grand-Prix-Ring: Auslaufzonen“ (https://claude.ai/artifact/3iWRvSSWQAqNHX1oc8ThBX), Empfehlung Variante A. Kiesbett-Fächer außen an K1 (5,2), K5 (17,2), K6 (17,10), K7 (12,10) (Kurven nach Geraden ≥ 5 Kacheln), optional K3 (11,5) und K9 (6,8). Form je Ecke: Fächer um den Bogenmittelpunkt der Wegecke, Innenradius 74, Außenradius 120 (K6 128), Einlauf 34 + 34 schräg, Auslauf K1 51 / K5 63 / K6 74 / K7 0 mit Abschrägung 28 (Entwurfs-px, Kachel 57). Neue Tokens `race-gravel` #dcc9a0, `race-gravel-dot` #a48d68, `race-gravel-light` #f3e8cc; Kornmuster 9 px, 4 Punkte r 0,7–1,1; Kontur ink 0,55, 2 px (Handy mind. 2 Spiel-px); Ebene Deckkraft 0,85, unter Curbs, über Gras/Mähmuster. Werte als `RACE_TRACK.runoff`, gezeichnet in `src/painted-race.js`. Nur Optik, alle Kacheln bleiben bebaubar. Mensch 04.12.: nur die Empfehlung (K1, K5, K6, K7), keine optionalen Kurven, K6 und K7 getrennt.
-- Akzeptanzkriterien:
-  - Test render: jede Zone ≥ 18 Spiel-px von der Wegmitte, bebaubare Kacheln unverändert, Reifenstapel bleiben auf (18,1) und (11,11).
-  - Screenshot 1280x800: Kies-Kontur trennt Weg und Zone sichtbar; Türme auf (18,11) und (11,10) klar erkennbar; Handy 844x390 lesbar.
-  - Tokens zuerst in `docs/design/system/` ergänzen (Abgleich-Regel README).
 
 ### B-276: Grand-Prix-Ring im Albtraum (Neon-Nachtrennen) – Paket
 - Status: offen (Mensch 04.12.: Variante A komplett, dazu nette Effekte; nur Testserver, Live entscheidet der Mensch)

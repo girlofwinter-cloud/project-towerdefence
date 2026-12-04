@@ -54,8 +54,9 @@ const RIM_CRACKS = [[[-72, 307], [-38, 395]], [[947, 88], [950, 155]], [[875, 34
 // Glutflecken im Rand (Vorlage Fläche (1210,560) und (70,300), hier Spiel-px ab Feld 0,0)
 const RIM_GLOW = [[875, 413], [-75, 197]];
 const toDraft = ([x, y]) => [x / K, y / K];
-// Risse im Weg: alle 3,5 Kacheln ein Zickzack (±13 Fläche-px längs, ±4 quer), jeder dritte glüht; geteilte Wegstücke nur einmal
-const PATH_CRACK = { every: 3.5, along: 13 * DRAFT, across: 4 * DRAFT, glowEvery: 3 };
+// Risse im Weg: alle 3,5 Kacheln ein dunkler Zickzack (±13 Fläche-px längs, ±4 quer); geteilte Wegstücke nur einmal.
+// B-204: kein Glühen auf dem Weg, Glut nur neben dem Weg (Rand)
+const PATH_CRACK = { every: 3.5, along: 13 * DRAFT, across: 4 * DRAFT };
 export function pathCracks(paths) {
   const step = PATH_CRACK.every * PAINTED_STYLE.unit, out = [];
   for (const pts of paths) {
@@ -74,12 +75,12 @@ export function pathCracks(paths) {
       walked += len;
     }
   }
-  return out.map((c, i) => ({ ...c, glow: i % PATH_CRACK.glowEvery === 2 }));
+  return out;
 }
 
 export default {
   painted: {
-    ground: ['#b48e56', '#86603a', '#664630'],
+    ground: ['#997949', '#725231', '#573c29'],
     mottle: [0.28, 0.16, 0.07], mottleOpacity: 0.6,
     lit: [1.00, 0.74, 0.38], litOpacity: 0.3,
     sun: ['#ffd890', '#ffb060'],
@@ -108,19 +109,18 @@ export default {
     + RIM_GLOW.map(toDraft).map(([x, y]) => `<ellipse cx="${r2(x)}" cy="${r2(y)}" rx="140" ry="90" fill="url(#nm-ember-spot)"/>`).join('')
     + RIM_CRACKS.map(([a, b]) => crack(zig(toDraft(a), toDraft(b), 10))).join('') + '</g>',
   // Risse im Weg, über dem Weg
-  svgOver: (sc) => `<g id="nm-path-cracks">${pathCracks(sc.paths).map((c) => crack(c.pts, c.glow)).join('')}</g>`,
+  svgOver: (sc) => `<g id="nm-path-cracks">${pathCracks(sc.paths).map((c) => crack(c.pts, false)).join('')}</g>`,
   embers: true,
-  // Marken der Szene: Glutrisse (4 im Rand, dann jeder dritte Wegriss), Spiel-px
-  marks: (sc) => ({
-    crack: [...RIM_CRACKS.map(([[ax, ay], [bx, by]]) => [r2((ax + bx) / 2), r2((ay + by) / 2)]),
-      ...pathCracks(sc.paths).filter((c) => c.glow).map((c) => [r2(c.x * K), r2(c.y * K)])],
+  // Marken der Szene: Glutrisse nur im Rand (B-204: keine Glut auf dem Weg), Spiel-px
+  marks: () => ({
+    crack: RIM_CRACKS.map(([[ax, ay], [bx, by]]) => [r2((ax + bx) / 2), r2((ay + by) / 2)]),
   }),
-  // Reihenfolge = Wichtigkeit (Handy schneidet ab); Summe Desktop 55, Handy 25
+  // Reihenfolge = Wichtigkeit (Handy schneidet ab); Summe Desktop 50, Handy 25
   motion: [
     { kind: 'fall', count: [28, 12], color: '#e8dccc', alpha: 0.75, r: [1.4, 3] },
     { kind: 'rise', count: [10, 5], color: '#ffe58a', halo: '#ff7a1f', haloAlpha: 0.35 },
     { kind: 'smoke', count: [6, 3], color: '#6e6460', alpha: 0.75, on: 'smoke' },
-    { kind: 'pulse', count: [9, 4], color: '#ff7a1f', r: 14, on: 'crack' }, // lava
+    { kind: 'pulse', count: [4, 4], color: '#ff7a1f', r: 14, on: 'crack' }, // lava, je Randriss einer (B-204)
     { kind: 'fog', count: [2, 1], color: '#d8cfc4', alpha: [0.10, 0.12] },
   ],
   // B-261: Normal-Look (Herbstwald, ohne Lava und Schlote): Laub segelt (gold-btn-b, gold), Sonnenglitzer (cream).

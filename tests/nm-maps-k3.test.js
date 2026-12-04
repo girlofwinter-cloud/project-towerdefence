@@ -80,3 +80,17 @@ test('B-194: Lichtinsel unter jedem Turm, nur im Albtraum', async () => {
   const withNight = count(normal, { night: true, reducedMotion: true });
   assert.ok(withNight >= without + 1, 'Nacht-Look zeichnet die Lichtinsel');
 });
+
+// B-203: Bodenrisse halbiert und gedämpft, Rand-Lava unverändert
+const CRACKS_BEFORE_B203 = 68; // Rissstriche vor B-203 (Chance 0,2)
+test('B-203: höchstens halb so viele Bodenrisse wie vorher, Glühen gedämpft, Rand-Lava unverändert', () => {
+  assert.ok(crackEdges('volcano').length <= CRACKS_BEFORE_B203 / 2, `${crackEdges('volcano').length} Risse`);
+  const a = buildPaintedSvg(nmGame(), { look: 'nightmare' });
+  const cracks = a.match(/<g id="nm-cracks".*?<\/g>/)[0];
+  assert.ok(!cracks.includes('opacity=".55"'), 'Riss-Glühen gedämpft');
+  const lava = a.match(/<g id="nm-rand-lava">.*?<\/g>/)[0];
+  // Stand vor B-203: 38 Pfade, 5 Ellipsen, 7 Glühflächen .38
+  assert.equal((lava.match(/<path/g) || []).length, 38);
+  assert.equal((lava.match(/<ellipse/g) || []).length, 5);
+  assert.equal((lava.match(/opacity="\.38"/g) || []).length, 7);
+});
