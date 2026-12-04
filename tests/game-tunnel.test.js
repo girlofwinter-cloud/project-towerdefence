@@ -1,5 +1,6 @@
-// B-282: Tunnel (Karte Bergwerk, "Weiche im Berg"): ein Stollen ab (8,7) mit zwei Ausgängen, oben (13,2) für Weg 0 und
-// unten (12,11) für Weg 1. Gegner im Stollen sind unsichtbar und von nichts treffbar, Effekte laufen weiter.
+// B-282: Tunnel (Karte Bergwerk, "Zwei Burgen"): Eingang oben, ein Stollen ab (9,7) teilt sich; Weg 0 kommt bei (16,7)
+// heraus (Burg rechts unten), Weg 1 bei (4,10) (Burg links unten). Gegner im Stollen sind unsichtbar und von nichts
+// treffbar, Effekte laufen weiter.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createGame, spawnEnemy, buildTower, canBuild, update, useAbility, inTunnel, tunnelExitWarnings, startWave } from '../src/game.js';
@@ -12,7 +13,7 @@ const mine = () => {
   s.gold = 1e6;
   return s;
 };
-const OPEN = 17 * TILE; // Stollen-Öffnung (8,7) auf beiden Wegen
+const OPEN = 18 * TILE; // Stollen-Öffnung (9,7) auf beiden Wegen
 // Gegner auf Weg lane an Wegstrecke d festhalten (Tempo 0, viele HP)
 function place(s, type, d, lane = 0) {
   const e = spawnEnemy(s, type, 1, lane);
@@ -28,12 +29,12 @@ test('B-282 Tunnel: Strecken je Weg aus tunnels/extraTunnels, gemeinsame Öffnun
   const s = mine();
   assert.equal(s.paths.length, 2);
   const [up, down] = [s.tunnels[0][0], s.tunnels[1][0]];
-  assert.deepEqual([up.from, up.to], [OPEN, 27 * TILE]);
-  assert.deepEqual([down.from, down.to], [OPEN, 25 * TILE]);
-  assert.deepEqual(up.entry, tileCenter(8, 7));
-  assert.deepEqual(down.entry, tileCenter(8, 7));
-  assert.deepEqual(up.exit, tileCenter(13, 2));
-  assert.deepEqual(down.exit, tileCenter(12, 11));
+  assert.deepEqual([up.from, up.to], [OPEN, 25 * TILE]);
+  assert.deepEqual([down.from, down.to], [OPEN, 26 * TILE]);
+  assert.deepEqual(up.entry, tileCenter(9, 7));
+  assert.deepEqual(down.entry, tileCenter(9, 7));
+  assert.deepEqual(up.exit, tileCenter(16, 7));
+  assert.deepEqual(down.exit, tileCenter(4, 10));
   // Karten ohne Tunnel: niemand ist je im Tunnel
   const m = createGame({ mapId: 'meadow' });
   const e = spawnEnemy(m, 'grunt', 1, 0);
@@ -54,9 +55,9 @@ test('B-282 Tunnel: Öffnung und Ausgang sichtbar, beide Äste dazwischen verste
 
 test('B-282 Tunnel: Bauen über Stollenkacheln erlaubt, Öffnung, Ausgänge und sichtbarer Weg gesperrt', () => {
   const s = mine();
-  for (const [c, r] of [[10, 7], [13, 7], [13, 4], [8, 9], [8, 11], [10, 11]]) assert.equal(canBuild(s, c, r).ok, true, `${c},${r} Stollen`);
-  for (const [c, r] of [[8, 7], [13, 2], [12, 11]]) assert.equal(canBuild(s, c, r).ok, false, `${c},${r} Öffnung/Ausgang`);
-  for (const [c, r] of [[5, 3], [15, 2], [14, 11], [18, 7]]) assert.equal(canBuild(s, c, r).ok, false, `${c},${r} sichtbarer Weg`);
+  for (const [c, r] of [[10, 7], [15, 7], [9, 8], [9, 10], [6, 10], [5, 10]]) assert.equal(canBuild(s, c, r).ok, true, `${c},${r} Stollen`);
+  for (const [c, r] of [[9, 7], [16, 7], [4, 10]]) assert.equal(canBuild(s, c, r).ok, false, `${c},${r} Öffnung/Ausgang`);
+  for (const [c, r] of [[9, 0], [6, 3], [16, 9], [18, 11], [4, 11], [2, 12]]) assert.equal(canBuild(s, c, r).ok, false, `${c},${r} sichtbarer Weg`);
   // Hilfsfunktion: ohne Tunnel gleich pathTiles
   assert.equal(visiblePathTiles([[0, 0], [3, 0]]).size, 4);
 });
@@ -74,13 +75,13 @@ test('B-282 Tunnel: Wege strikt abwechselnd, Spawnzeiten wie bei einem Weg', () 
 
 test('B-282 Tunnel: Turm visiert Gegner im Stollen nicht an, sichtbaren daneben schon', () => {
   const s = mine();
-  const hidden = place(s, 'grunt', OPEN + 1 * TILE, 0); // (9,7) im oberen Ast
+  const hidden = place(s, 'grunt', OPEN + 1 * TILE, 0); // (10,7) im rechten Ast
   assert.ok(hidden.hidden);
   buildTower(s, 'arrow', 9, 5);
   for (let i = 0; i < 40; i++) update(s, 0.05);
   assert.equal(hidden.hp, hidden.maxHp, 'nicht getroffen');
   assert.equal(s.projectiles.length, 0, 'kein Schuss');
-  const visible = place(s, 'grunt', 15 * TILE, 0); // (8,5), sichtbar
+  const visible = place(s, 'grunt', 16 * TILE, 0); // (7,7), sichtbar
   assert.equal(visible.hidden, false);
   for (let i = 0; i < 40; i++) update(s, 0.05);
   assert.ok(visible.hp < visible.maxHp, 'sichtbarer getroffen');
@@ -90,7 +91,7 @@ test('B-282 Tunnel: Turm visiert Gegner im Stollen nicht an, sichtbaren daneben 
 test('B-282 Tunnel: Splash der Kanone trifft den Gegner im Stollen nicht', () => {
   const s = mine();
   const visible = place(s, 'grunt', OPEN, 0); // an der Öffnung, sichtbar
-  const hidden = place(s, 'grunt', OPEN + 0.3 * TILE, 1); // knapp im unteren Ast
+  const hidden = place(s, 'grunt', OPEN + 0.3 * TILE, 1); // knapp im linken Ast
   assert.ok(hidden.hidden && !visible.hidden);
   buildTower(s, 'cannon', 9, 5);
   for (let i = 0; i < 80; i++) update(s, 0.05);
@@ -154,7 +155,7 @@ test('B-282 Tunnel: Flieger nehmen den Stollen auch und sind dort nicht treffbar
 });
 
 test('B-282 Tunnel: Austritt je Weg am eigenen Ausgang nach Astlänge / Tempo', () => {
-  for (const [lane, exit] of [[0, tileCenter(13, 2)], [1, tileCenter(12, 11)]]) {
+  for (const [lane, exit] of [[0, tileCenter(16, 7)], [1, tileCenter(4, 10)]]) {
     const s = mine();
     const t = s.tunnels[lane][0];
     const e = spawnEnemy(s, 'grunt', 1, lane);
@@ -179,22 +180,38 @@ test('B-282 Tunnel: Ausgangs-Warnung kurz vor dem Austritt, am Ausgang des jewei
   update(s, 1e-6);
   assert.deepEqual(tunnelExitWarnings(s), [], 'noch zu früh');
   e.dist = up.to - v * (TUNNEL.warnTime - 0.1);
-  assert.deepEqual(tunnelExitWarnings(s), [{ x: up.exit.x, y: up.exit.y }], 'oben');
+  assert.deepEqual(tunnelExitWarnings(s), [{ x: up.exit.x, y: up.exit.y }], 'rechts');
   const e2 = spawnEnemy(s, 'grunt', 1, 0);
   e2.dist = up.to - v * 0.1;
   assert.equal(tunnelExitWarnings(s).length, 1, 'je Ausgang einmal');
   const f = spawnEnemy(s, 'grunt', 1, 1);
   f.dist = down.to - v * 0.2;
-  assert.deepEqual(tunnelExitWarnings(s), [{ x: up.exit.x, y: up.exit.y }, { x: down.exit.x, y: down.exit.y }], 'oben und unten');
-  e.dist = e2.dist = up.to; // oben ausgetreten
-  assert.deepEqual(tunnelExitWarnings(s), [{ x: down.exit.x, y: down.exit.y }], 'nur noch unten');
+  assert.deepEqual(tunnelExitWarnings(s), [{ x: up.exit.x, y: up.exit.y }, { x: down.exit.x, y: down.exit.y }], 'rechts und links');
+  e.dist = e2.dist = up.to; // rechts ausgetreten
+  assert.deepEqual(tunnelExitWarnings(s), [{ x: down.exit.x, y: down.exit.y }], 'nur noch links');
 });
 
 test('B-282 Tunnel: gemalter Weg spart die Stollen aus (Teilstücke bis zur Öffnung bzw. ab dem Ausgang)', () => {
   const w = MAPS.mine.waypoints;
-  assert.deepEqual(visiblePieces(w, MAPS.mine.tunnels), [w.slice(0, 5), w.slice(6)]);
+  assert.deepEqual(visiblePieces(w, MAPS.mine.tunnels), [w.slice(0, 5), w.slice(5)]);
   const w1 = MAPS.mine.extraPaths[0];
   assert.deepEqual(visiblePieces(w1, MAPS.mine.extraTunnels[0]), [w1.slice(0, 5), w1.slice(6)]);
-  const spans = tunnelSpans(buildPath(w, TILE), MAPS.mine.tunnels);
-  assert.equal(spans[0].points.length, 3, 'Verbindung mit Knick (8,7) -> (13,7) -> (13,2)');
+  assert.equal(tunnelSpans(buildPath(w, TILE), MAPS.mine.tunnels)[0].points.length, 2, 'rechter Ast gerade (9,7) -> (16,7)');
+  assert.equal(tunnelSpans(buildPath(w1, TILE), MAPS.mine.extraTunnels[0])[0].points.length, 3, 'linker Ast mit Knick (9,7) -> (9,10) -> (4,10)');
+});
+
+test('B-282 Zwei Burgen: Durchbruch an beiden Ausgängen kostet dieselben Leben', () => {
+  const s = mine();
+  const lives = s.lives;
+  const ends = s.paths.map((p) => p.points.at(-1));
+  assert.ok(ends[0].x > 0 && ends[1].x < 0, 'Ausgang rechts und links');
+  const a = spawnEnemy(s, 'grunt', 1, 0);
+  a.dist = s.paths[0].length - 1;
+  update(s, 0.05);
+  assert.equal(s.lives, lives - a.leak, 'Burg rechts');
+  const b = spawnEnemy(s, 'grunt', 1, 1);
+  b.dist = s.paths[1].length - 1;
+  update(s, 0.05);
+  assert.equal(s.lives, lives - a.leak - b.leak, 'Burg links');
+  assert.equal(s.enemies.length, 0);
 });

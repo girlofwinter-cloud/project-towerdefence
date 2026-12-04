@@ -123,7 +123,10 @@ function landmark(kind, shape, s, edge, below = false) {
   const side = edge.side === 'left' || edge.side === 'right';
   let base; // Fußlinie
   if (kind === 'castle') base = side ? edge.y + 30 : edge.side === 'top' ? -4 : FH + MU;
-  else base = side ? edge.y - P.flagLift : edge.side === 'top' ? -4 : FH + MU;
+  // B-282: Fahne an einem Eingang oben (Bergwerk) steht neben dem Weg im Feld, Spitze flagTopGap unter der Canvas-Oberkante
+  // (der Rand oben ist niedriger als die Fahne)
+  else if (edge.side === 'top') base = -MU + P.flagTopGap + (shape.base - shape.top) * s;
+  else base = side ? edge.y - P.flagLift : FH + MU;
   // Unter dem Weg: Spitze flagLift unter der Wegmitte
   if (kind === 'flag' && side && below) base = edge.y + P.flagLift + (shape.base - shape.top) * s;
   const w = (shape.right - shape.left) * s;
@@ -272,11 +275,10 @@ export function buildPaintedScene(state, look = 'normal') {
     if (pts.length < 2) continue;
     const start = edgeOf(pts[0]);
     const end = edgeOf(pts[pts.length - 1]);
-    // B-282: Wege mit gemeinsamem Eingang (Bergwerk): eine Fahne (Burg und Rand wie beim ersten Weg mit diesem Eingang)
+    // B-282: Wege mit gemeinsamem Eingang (Bergwerk): eine Fahne; Burgen je Ausgang wie bisher (gleicher Ausgang: eine)
     const startKey = `${start.side},${start.x},${start.y}`;
-    if (starts.has(startKey)) continue;
+    if (!starts.has(startKey)) scene.flags.push(flagAt(start, (c, r) => ![blocked, obstacles, water, lavaTiles].some((set) => set.has(`${c},${r}`))));
     starts.add(startKey);
-    scene.flags.push(flagAt(start, (c, r) => ![blocked, obstacles, water, lavaTiles].some((set) => set.has(`${c},${r}`))));
     // Mehrere Wege mit gemeinsamem Ausgang (Zangenangriff, Zwei Fronten): eine Burg
     const castle = landmark('castle', CASTLE, P.castleScale, end);
     // B-268: Grand-Prix-Ring ohne Burg (Mensch): den Ausgang markiert der Zielbogen

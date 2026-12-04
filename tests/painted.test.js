@@ -79,7 +79,11 @@ test('Stil 1 (alle Karten): Burg am Ausgang, Fahne an jedem Eingang; Burg und Kl
     const paths = (s.paths || [s.path]).slice(0, s.entranceCount).filter((p, i, all) => all.findIndex((q) => sameStart(p, q)) === i);
     assert.equal(sc.flags.length, paths.length, `${id}: eine Fahne je Eingang`);
     // B-268: Grand-Prix-Ring ohne Burg (Mensch, 30.11.), den Ausgang markiert der Zielbogen
-    assert.equal(sc.castles.length, MAPS[id].theme?.painted?.noCastle ? 0 : 1, `${id}: eine Burg am gemeinsamen Ausgang`);
+    // B-282: Bergwerk mit zwei Ausgängen (zwei Burgen): eine Burg je Ausgang; alle anderen Karten genau eine
+    const allPaths = (s.paths || [s.path]).slice(0, s.entranceCount);
+    const exits = id === 'mine' ? new Set(allPaths.map((p) => `${p.points.at(-1).x},${p.points.at(-1).y}`)).size : 1;
+    if (id === 'mine') assert.equal(exits, 2);
+    assert.equal(sc.castles.length, MAPS[id].theme?.painted?.noCastle ? 0 : exits, `${id}: eine Burg am gemeinsamen Ausgang (mine: je Ausgang)`);
     for (const el of [...sc.castles, ...sc.cliffs]) {
       const [x0, y0, x1, y1] = toGame(el.box);
       assert.ok(x1 <= 0 || x0 >= WIDTH || y1 <= 0 || y0 >= HEIGHT, `${id}: ${el.kind} ragt ins Feld (${x0},${y0},${x1},${y1})`);
@@ -87,22 +91,32 @@ test('Stil 1 (alle Karten): Burg am Ausgang, Fahne an jedem Eingang; Burg und Kl
     }
     // Fahnen-Kacheln der Karte = genau die Feldkacheln unter Tuch und Mast; höchstens eine Kachel je Eingang
     assert.deepEqual(flagTilesOf(sc), MAPS[id].flagTiles, `${id}: MAPS.flagTiles passt zur Fahne`);
-    assert.ok(MAPS[id].flagTiles.length <= paths.length, `${id}: höchstens eine Fahnen-Kachel je Eingang`);
-    for (const fl of sc.flags) {
-      assert.equal(flagOk(s, fl), null, `${id}: Fahne ragt über eine bebaubare Kachel`);
-      const [x0, , x1] = toGame(fl.box);
-      assert.ok(x0 >= -FRAME_MARGIN - 1 && x1 <= TILE, `${id}: Fahne im Canvas, höchstens eine Spalte im Feld`);
-    }
-    // Fahne neben ihrem Eingang (alle Eingänge liegen links, Mast im Rand)
+    // B-282: Eingang oben (Bergwerk): der Rand oben ist niedriger als die Fahne, sie steht neben dem Weg im Feld (höchstens 3 Kacheln)
+    const isTop = (p) => p.points[0].y < 0;
+    const maxTiles = paths.reduce((n, p) => n + (isTop(p) ? 3 : 1), 0);
+    assert.ok(MAPS[id].flagTiles.length <= maxTiles, `${id}: höchstens eine Fahnen-Kachel je Eingang (oben: 3)`);
     paths.forEach((p, i) => {
-      const y = p.points[0].y, fl = toGame(sc.flags[i].box);
-      assert.ok(fl[0] < 0 && fl[1] < y + 2 * TILE && fl[3] > y - 2 * TILE, `${id}: Fahne ${i} am Eingang`);
+      const fl = sc.flags[i];
+      assert.equal(flagOk(s, fl), null, `${id}: Fahne ragt über eine bebaubare Kachel`);
+      const [x0, y0, x1, y1] = toGame(fl.box);
+      if (isTop(p)) {
+        // Eingang oben: Fahne direkt rechts neben dem Weg, in den obersten zwei Zeilen, höchstens zwei Spalten breit
+        const x = p.points[0].x;
+        assert.ok(x0 >= x && x0 <= x + TILE && x1 <= x0 + 2 * TILE && y0 >= -FRAME_MARGIN - 1 && y1 <= 2 * TILE, `${id}: Fahne ${i} am Eingang oben`);
+        return;
+      }
+      assert.ok(x0 >= -FRAME_MARGIN - 1 && x1 <= TILE, `${id}: Fahne im Canvas, höchstens eine Spalte im Feld`);
+      // Fahne neben ihrem Eingang (Eingänge links, Mast im Rand)
+      const y = p.points[0].y;
+      assert.ok(x0 < 0 && y0 < y + 2 * TILE && y1 > y - 2 * TILE, `${id}: Fahne ${i} am Eingang`);
     });
     if (!sc.castles.length) continue;
-    const end = paths[0].points.at(-1), castle = toGame(sc.castles[0].box);
-    // Burg auf der Seite, auf der der Weg das Feld verlässt (race: links), ganz im Rand
-    const side = end.x <= 0 ? castle[2] <= 0 : castle[0] >= WIDTH;
-    assert.ok(side && castle[1] < end.y && castle[3] > end.y, `${id}: Burg am Ausgang (${end.x <= 0 ? 'links' : 'rechts'})`);
+    // Burg auf der Seite, auf der der Weg das Feld verlässt (race: links), ganz im Rand; B-282 mine: jede Burg an ihrem Ausgang
+    allPaths.slice(0, exits === 1 ? 1 : allPaths.length).forEach((p, i) => {
+      const end = p.points.at(-1), castle = toGame(sc.castles[i].box);
+      const side = end.x <= 0 ? castle[2] <= 0 : castle[0] >= WIDTH;
+      assert.ok(side && castle[1] < end.y && castle[3] > end.y, `${id}: Burg am Ausgang (${end.x <= 0 ? 'links' : 'rechts'})`);
+    });
   }
 });
 
@@ -274,7 +288,7 @@ test('Stil 1 (G9): Lava des Vulkans folgt den Lavakacheln, Kruste ragt höchsten
 
 // Seit der großen Fahne (2026-11-27) je Eingang eine Fahnen-Kachel weniger, außer Wiese (Fahne über Wasser); vorher 226/233/221/196/212
 test('Stil 1 (G9): Bauplatzzahl je Karte (gemalter Hintergrund ändert keine Kacheln, nur die Fahnen-Kacheln fallen weg)', () => {
-  const expected = { meadow: 226, ice: 232, fork: 219, twin: 194, volcano: 211, graveyard: 205, race: 206, mine: 240 }; // B-266: race 280 - 54 Weg - 2 Hindernisse - 1 Fahne - 17 Kiesbett; B-282: mine 280 - 37 sichtbarer Weg (16 Stollenkacheln bebaubar) - 2 - 1
+  const expected = { meadow: 226, ice: 232, fork: 219, twin: 194, volcano: 211, graveyard: 205, race: 206, mine: 242 }; // B-266: race 280 - 54 Weg - 2 Hindernisse - 1 Fahne - 17 Kiesbett; B-282: mine 280 - 33 sichtbarer Weg (13 Stollenkacheln bebaubar) - 2 Felsen - 3 Fahne (Eingang oben)
   for (const id of MAP_IDS) assert.equal(buildableOf(createGame({ mapId: id })).length, expected[id], id);
 });
 

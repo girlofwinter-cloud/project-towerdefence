@@ -380,22 +380,22 @@ export const MAPS = {
       },
     },
   },
-  // Bergwerk (B-282, grauer Bau, nur Testserver), Grundriss "Weiche im Berg": ein Stollen mit zwei Ausgängen. Beide Wege
-  // teilen Eingang und Anfang bis zur Öffnung (8,7); Weg 0 kommt oben bei (13,2) heraus, Weg 1 unten bei (12,11); beide
-  // treffen sich bei (16,7) vor der Burg. Gegner wählen die Wege abwechselnd (alternateLanes). Optik folgt (designer).
+  // Bergwerk (B-282, grauer Bau, nur Testserver), Grundriss "Zwei Burgen": ein Eingang oben, ein Stollen ab (9,7) teilt
+  // sich; Weg 0 kommt bei (16,7) heraus und läuft zur Burg rechts unten, Weg 1 kommt bei (4,10) heraus und läuft zur Burg
+  // links unten. Beide Ausgänge kosten dieselben Leben. Gegner wählen die Wege abwechselnd (alternateLanes). Optik folgt.
   // tunnels: [[i, j], ...] = Wegpunkt-Indizes des Hauptwegs; die Strecke von waypoints[i] bis waypoints[j] liegt unter der
   // Erde. extraTunnels: dasselbe je extraPath (gleicher Index). Die Kacheln von waypoints[i] (Öffnung) und waypoints[j]
   // (Ausgang) sind Weg (gesperrt), die Kacheln dazwischen bebaubar, außer ein sichtbares Wegstück liegt darüber.
   // Gegner dort sind unsichtbar und nicht treffbar (game.js inTunnel).
   mine: {
     name: 'Bergwerk',
-    waypoints: [[-1, 7], [3, 7], [3, 3], [8, 3], [8, 7], [13, 7], [13, 2], [16, 2], [16, 7], [20, 7]],
-    tunnels: [[4, 6]], // oberer Ast: (8,7) -> (13,7) -> (13,2)
-    extraPaths: [[[-1, 7], [3, 7], [3, 3], [8, 3], [8, 7], [8, 11], [12, 11], [16, 11], [16, 7], [20, 7]]],
-    extraTunnels: [[[4, 6]]], // unterer Ast: (8,7) -> (8,11) -> (12,11)
+    waypoints: [[9, -1], [9, 3], [4, 3], [4, 7], [9, 7], [16, 7], [16, 11], [20, 11]],
+    tunnels: [[4, 5]], // Ast zur Burg rechts: (9,7) -> (16,7)
+    extraPaths: [[[9, -1], [9, 3], [4, 3], [4, 7], [9, 7], [9, 10], [4, 10], [4, 12], [-1, 12]]],
+    extraTunnels: [[[4, 6]]], // Ast zur Burg links: (9,7) -> (9,10) -> (4,10)
     alternateLanes: true, // gemeinsamer Eingang: Wege strikt abwechselnd, ohne Schübe und Versatz (planLanes)
-    obstacles: [[10, 9], [11, 6]], // zwei Felsen im Berg
-    flagTiles: [[0, 5]], // Wellenfahne über dem Eingang (-1,7) (Test: flagTilesOf)
+    obstacles: [[8, 8], [11, 8]], // zwei Felsen im Berg
+    flagTiles: [[10, 0], [11, 0], [10, 1]], // Wellenfahne rechts neben dem Eingang oben, steht im Feld (Test: flagTilesOf)
     noNightmare: true, // Albtraum kommt später (eigener Brief)
     noEndless: true,
     // grauer Bau: Wiesen-Palette ohne eigenes Theme; der gemalte Weg spart die Stollen aus (render-painted.js visiblePieces),
