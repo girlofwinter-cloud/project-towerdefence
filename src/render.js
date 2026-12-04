@@ -119,6 +119,16 @@ export function setPaintedExtent(ext) {
   const e = extentOf(ext);
   paintedExt = { l: Math.round(e.l), t: Math.round(e.t), r: Math.round(e.r), b: Math.round(e.b) };
 }
+// Bewegung der Karte in den Seitenzonen (außerhalb des Canvas): gleiche Teilchen wie im Canvas, auf einer eigenen Ebene.
+// ctx ist schon so transformiert, dass Canvas-Einheiten (ohne FRAME_MARGIN-Versatz, Feld ab 0,0) passen. Nur Zeichnen.
+export function drawSideMotion(ctx, state, ui) {
+  const painted = paintedCache.get(state.mapId);
+  const look = nightOn(state, ui) ? 'nightmare' : 'normal';
+  if (look !== 'nightmare' && painted?.status !== 'ready') return false;
+  const scene = painted?.scene;
+  drawNightmareMotion(ctx, state, now() / 1000, !!(ui && ui.reducedMotion), !!ui?.compactMotion, scene?.eyes ?? NO_EYES, scene?.marks ?? NO_MARKS, look);
+  return true;
+}
 // Fertiges Bild einer Karte samt Lage des Canvas darin (Geräte-px), für #backdrop in main.js; null solange keins da ist
 export function paintedImage(mapId) {
   const e = paintedCache.get(mapId);

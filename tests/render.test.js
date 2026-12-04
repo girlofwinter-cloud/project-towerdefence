@@ -2131,3 +2131,15 @@ test('Wellenfahne: auf race liegt hinter der Wellenzahl ein voller ink-Kreis, so
   assert.ok(cx === 50 && r >= PAINTED_STYLE.flagNumber * 0.6 && cy - r <= 45 - PAINTED_STYLE.flagNumber * 0.7 && cy + r >= 45, 'Zahl ganz im Kreis');
   assert.equal(record(false).filter((c) => c[0] === 'arc').length, 0, 'andere Karten ohne Kreis');
 });
+
+// Bewegung in den Seitenzonen (#backdrop-motion): gleiche Teilchen wie im Canvas, nur wenn die Karte bewegt ist
+test('drawSideMotion: zeichnet im Albtraum (auch ohne fertiges Bild), sonst erst mit gemaltem Bild; save/restore ausgeglichen', async () => {
+  const { drawSideMotion } = await import('../src/render.js');
+  const off = mockCtx();
+  assert.equal(drawSideMotion(off.ctx, createGame({ mapId: 'race' }), {}), false, 'Normal-Look ohne fertiges Bild: nichts');
+  assert.equal(Object.keys(off.counts).length, 0, 'keine Zeichenaufrufe');
+  const on = mockCtx();
+  assert.equal(drawSideMotion(on.ctx, createGame({ mapId: 'meadow', mode: 'nightmare' }), { reducedMotion: true }), true);
+  assert.ok(Object.keys(on.counts).length > 0, 'Albtraum-Bewegung gezeichnet');
+  assert.equal(on.depth, 0, 'save/restore ausgeglichen');
+});
