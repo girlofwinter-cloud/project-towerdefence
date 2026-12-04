@@ -37,7 +37,7 @@ export const MINE_PEAKS = [[560, 222, 488, 640, 360], [470, 262, 414, 530, 345],
   [300, 392, 256, 360, 470], [360, 384, 300, 420, 482], [440, 384, 396, 500, 472], [480, 352, 450, 540, 445], [290, 452, 258, 350, 548],
   [350, 432, 292, 420, 572], [420, 440, 360, 482, 578], [468, 470, 420, 502, 550]];
 const VEINS = [0, 2, 4, 6, 10, 11, 14, 15];
-const MOUNT_CRYSTALS = [[600, 404, 0.8], [330, 540, 0.8], [520, 372, 0.6], [430, 520, 0.7], [270, 470, 0.5], [660, 380, 0.55]];
+const MOUNT_CRYSTALS = [[600, 404, 0.8], [330, 540, 0.8], [430, 520, 0.7]]; // Spieltest Mensch 04.12.: höchstens 3 am Berg
 // Flanken mit festem Versatz j_k = sin(i * 7.3 + k * 2.1) (fertige Polygone wie PEAK_POLYS der Bauvorlage)
 function peakPoly([ax, ay, bl, br, by], i) {
   const j = [0, 1, 2, 3, 4, 5].map((k) => Math.sin(i * 7.3 + k * 2.1));
@@ -356,7 +356,7 @@ const distPath = (pieces, x, y) => Math.min(...pieces.flatMap((pl) => pl.slice(1
 
 // Boden: 40 weiche Flecken, 9 Gesteinsschichten, Kleindeko (Kiesel, Büschel, Moos, Risse, Lichtpunkte, höchstens 8 kleine
 // Kristalle ohne Glow). Kleindeko nicht auf dem Weg (>= 26 px zur Mitte), nicht auf Berg- und Torkacheln. Rahmen-px.
-export const FIELD_CRYSTALS_MAX = 8;
+export const FIELD_CRYSTALS_MAX = 3; // Spieltest Mensch 04.12.: Feld ruhig (war 8)
 export function mineGroundSvg(sc, obstacles, C) {
   const rnd = rng(23), pieces = framePieces(sc.paths), INK = C.ink;
   const gates = sc.mine.gates.map((g) => tileMid(g.c, g.r));
@@ -365,19 +365,19 @@ export function mineGroundSvg(sc, obstacles, C) {
   const s = [`<g class="m-ground"><g filter="url(#m-soft)">`];
   for (let i = 0; i < 40; i++) s.push(`<ellipse cx="${f(rnd() * 900)}" cy="${f(rnd() * 660)}" rx="${f(60 + rnd() * 90)}" ry="${f(40 + rnd() * 60)}" fill="${C.blot[Math.floor(rnd() * 5)]}" opacity="${f(0.35 + rnd() * 0.35)}"/>`);
   s.push('</g>');
-  for (let i = 0; i < 9; i++) {
+  for (let i = 0; i < 3; i++) { // Gesteinsschichten (Spieltest Mensch 04.12.: ein Drittel)
     const y = 60 + rnd() * 540, x = 60 + rnd() * 640, w = 80 + rnd() * 100;
     s.push(`<path d="M${f(x)} ${f(y)} q${f(w / 3)} ${f(rnd() * 12 - 6)} ${f(w / 2)} ${f(rnd() * 6 - 3)} t${f(w / 2)} ${f(rnd() * 8 - 4)}" fill="none" stroke="${C.strata}" stroke-width="2" stroke-opacity="0.35" stroke-linecap="round"/>`);
   }
   let crystals = 0;
-  for (let i = 0; i < 190; i++) {
+  for (let i = 0; i < 64; i++) { // Kleindeko (Spieltest Mensch 04.12.: ein Drittel, Boden ruhig)
     const x = 56 + rnd() * 788, y = 56 + rnd() * 548, t = rnd();
     if (!free(x, y)) continue;
     const pick = (list) => list[Math.floor(rnd() * list.length)];
     if (t < 0.32 && t >= 0.14) continue; // Spieltest Mensch 04.12.: weniger Kiesel und Büschel (Feld zu voll)
     if (t < 0.14) s.push(`<ellipse cx="${f(x)}" cy="${f(y)}" rx="${f(2.2 + rnd() * 2)}" ry="${f(1.6 + rnd() * 1.2)}" fill="${pick(C.pebble)}" stroke="${INK}" stroke-width="1"/>`);
     else if (t < 0.55 && t >= 0.44) continue;
-    else if (t < 0.55) s.push(tuft(x, y, C.tuft, 0.7 + rnd() * 0.3));
+    else if (t < 0.55) { const k = 0.7 + rnd() * 0.3; if (distPath(pieces, x, y) > 44) s.push(tuft(x, y, C.tuft, k)); } // kein Gras direkt am Gleis
     else if (t < 0.7) s.push(`<g><circle cx="${f(x)}" cy="${f(y)}" r="${f(4 + rnd() * 3)}" fill="${C.moss}" opacity="0.55"/><circle cx="${f(x + 3)}" cy="${f(y - 2)}" r="${f(2 + rnd() * 2)}" fill="${C.moss}" opacity="0.6"/></g>`);
     else if (t < 0.82) { const a = rnd() * 6; s.push(`<path d="M${f(x)} ${f(y)} l${f(Math.cos(a) * 7)} ${f(Math.sin(a) * 7)} l${f(rnd() * 8 - 4)} ${f(3 + rnd() * 3)} l${f(3 + rnd() * 4)} ${f(rnd() * 4 - 2)}" fill="none" stroke="${C.crack}" stroke-width="1.2" stroke-opacity="0.55" stroke-linecap="round"/>`); }
     else if (t < 0.9) s.push(`<circle cx="${f(x)}" cy="${f(y)}" r="1.4" fill="${C.goldLight}" opacity="0.9"/>`);
@@ -399,7 +399,7 @@ export function railPathSvg(pieces, c) {
     `<path d="${d}" fill="none" stroke="${edge}" stroke-width="${w[2]}" stroke-linejoin="round"/>`,
     `<path d="${d}" fill="none" stroke="${earth}" stroke-width="${w[3]}" stroke-linejoin="round"/>`,
     `<path d="${d}" fill="none" stroke="${mid}" stroke-width="${w[4]}" stroke-linejoin="round" stroke-opacity="0.8"/>`];
-  const sleepers = [], railsOut = [], gravel = [], tufts = [];
+  const sleepers = [], railsOut = [], gravel = [];
   for (const pts of pieces) {
     for (let i = 1; i < pts.length; i++) {
       const [ax, ay] = pts[i - 1], [bx, by] = pts[i], L = Math.hypot(bx - ax, by - ay) || 1, ux = (bx - ax) / L, uy = (by - ay) / L;
@@ -414,11 +414,9 @@ export function railPathSvg(pieces, c) {
         if (Math.abs(o) < 9 * q) continue;
         gravel.push(`<circle cx="${f(ax + ux * t - uy * o)}" cy="${f(ay + uy * t + ux * o)}" r="${f((0.8 + rnd() * 1.3) * q)}" fill="${C.gravel[Math.floor(rnd() * 3)]}"/>`);
       }
-      // Büschel an den Kanten: je 26 px einer, Versatz ±17,5 px, Größe 0,8
-      for (let k = 0; k < L / (70 * q); k++) { // Büschel an den Gleisen (Spieltest Mensch 04.12.: weniger)
-        const t = 4 * q + rnd() * Math.max(0, L - 8 * q), o = (rnd() < 0.5 ? -17.5 : 17.5) * q;
-        tufts.push(tuft(ax + ux * t - uy * o, ay + uy * t + ux * o, C.tuft, 0.8 * q));
-      }
+      // Spieltest Mensch 04.12.: kein Gras an den Gleisen mehr; Zufallszahlen der früheren Büschel weiter ziehen,
+      // damit Schotter und Schwellen der folgenden Teilstücke unverändert bleiben
+      for (let k = 0; k < L / (70 * q); k++) { rnd(); rnd(); }
     }
     // Schienen ±6 px, Ecken auf Gehrung (Versatz = 6 * (n1 + n2))
     const nrm = (i) => { const [ax, ay] = pts[i], [bx, by] = pts[i + 1], L = Math.hypot(bx - ax, by - ay) || 1; return [-(by - ay) / L, (bx - ax) / L]; };
@@ -437,7 +435,7 @@ export function railPathSvg(pieces, c) {
     `<path d="${sd}" stroke="${C.wood[2]}" stroke-width="${f(2.2 * q)}" stroke-linecap="round"/>`,
     `<path class="m-rails" d="${rd}" fill="none" stroke="${C.rail}" stroke-width="${f(2.8 * q)}" stroke-linejoin="miter"/>`,
     `<path d="${rd}" fill="none" stroke="${C.railShine}" stroke-width="${f(1 * q)}" stroke-opacity="0.8"/>`,
-    ...gravel, ...tufts, '</g>');
+    ...gravel, '</g>');
   return out.join('');
 }
 

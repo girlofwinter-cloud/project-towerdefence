@@ -178,7 +178,8 @@ test('Stil 1 (alle Karten): Tupfen nur auf freien Feldkacheln, Szene ohne Sets w
   for (const id of MAP_IDS) {
     const s = createGame({ mapId: id });
     const sc = buildPaintedScene(s);
-    assert.ok(sc.flowers.length > 10, id);
+    // mine: Boden ruhig (Spieltest Mensch 04.12.), nur noch wenige Steingrüppchen
+    assert.ok(sc.flowers.length > (id === 'mine' ? 4 : 10), id);
     for (const f of sc.flowers) assert.ok(canBuild(s, f.c, f.r).ok, `${id}: Tupfen auf ${f.c},${f.r}`);
     assert.ok(sc.flowers.every((f) => f.kind === paletteFor(id).dotKind), id);
   }
@@ -847,7 +848,7 @@ test('B-282 Bergwerk: Gong im oberen Rand, nicht im Feld; Klickbox wie die Fahne
   assert.deepEqual(flagBoxes(s), sc.flags);
 });
 
-test('B-282 Bergwerk: alle Farben des Bilds stammen aus den Tokens, keine Kristalle mit Glow, höchstens 8 im Feld', async () => {
+test('B-282 Bergwerk: alle Farben des Bilds stammen aus den Tokens, keine Kristalle mit Glow, höchstens 3 im Feld', async () => {
   const fs = await import('node:fs');
   const tokens = JSON.parse(fs.readFileSync(new URL('../docs/design/system/tokens.json', import.meta.url), 'utf8'));
   const values = new Set(tokens.color.tokens.map((t) => String(typeof t.value === 'string' ? t.value : Object.values(t.value)[0]).toLowerCase()));
@@ -860,9 +861,9 @@ test('B-282 Bergwerk: alle Farben des Bilds stammen aus den Tokens, keine Krista
   const hex = new Set((own.match(/#[0-9a-fA-F]{6}\b/g) || []).map((h) => h.toLowerCase()));
   assert.ok(hex.size > 30, `viele Farben (${hex.size})`);
   for (const h of hex) assert.ok(values.has(h), `Farbe ${h} ist kein Token`);
-  // Kein Glow im Feld: Kleindeko-Kristalle ohne Verlauf, höchstens 8
+  // Kein Glow im Feld: Kleindeko-Kristalle ohne Verlauf, höchstens 3 (Spieltest Mensch 04.12., war 8)
   const ground = mineGroundSvg(sc, s.obstacles, c.mine);
-  assert.ok((ground.match(/class="m-crystal"/g) || []).length <= 8, 'höchstens 8 Kristalle im Feld');
+  assert.ok((ground.match(/class="m-crystal"/g) || []).length <= 3, 'höchstens 3 Kristalle im Feld');
   assert.ok(!/url\(#m-glow/.test(ground), 'kein Glow im Feld');
 });
 
