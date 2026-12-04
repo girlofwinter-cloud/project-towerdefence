@@ -527,3 +527,7 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 ## 2026-12-04 · orchestrator · Doku: GitHub Pages abgeschaltet
 - Mensch hat pages.yml gelöscht und die GitHub-Pages-Seite unveröffentlicht; live nur noch Cloudflare Pages.
 - README und docs/LERNEN.md auf Cloudflare Pages umgestellt.
+
+## 2026-12-04 · orchestrator · Karten-Referenz nachgeholt
+- 5 Commits von agent/sprites-fix kamen nach dem Merge von #195 und fehlten auf main: docs/design/karten-referenz/ (Stilregeln, 3 Bilder), Link in docs/design/README.md.
+- designer.md: Referenz als Schritt 0 in den Ablauf "Neue Karte" eingefügt (Konflikt per Merge gelöst). Mensch hat die Änderung an .claude/ freigegeben.
