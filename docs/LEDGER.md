@@ -559,3 +559,8 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 - Ergebnis: fertig, Branch agent/grandprix-optik, PR offen (neuer Modus: nur Testserver, Mensch entscheidet Live)
 - Tests: npm test 897 grün, test:balance grün (race und twin als todo in GOLD_OPEN), e2e 152 nach Anpassung grün (screens/albtraum gezielt nachgeprüft)
 - Entscheidungen: keine Balancing-Zahl geändert; Skript-Gold verliert W20 5 Leben, Mensch gewinnt Gold beim ersten Versuch („Map leicht, nur Runde 20 schwer“), nicht entschärfen. Mensch: Eisen-Holz, Musik Heavy Concept (Ring-Albtraum) + evil_awaits (Nachtfriedhof), CC0. e2e an 7 Albtraum-Karten angepasst (Freigabe Mensch). Review APPROVE; offen: Stilname „Geisterrennen“, Kies-Kontrast in Insel 2, Mast 4 ragt in Zeile 13, Halo ohne Drehteile.
+
+## 2026-12-04 · B-281 · Ring-Albtraum: frühe Wellen fordernder
+- Ergebnis: fertig, Branch agent/b281-ring-flitzer; neue Karten-Option nightmareEarlyHp (until, factor, types), Ring: Flitzer, Fledermaus, Irrlicht in Welle 1–18 ×1,2 Leben
+- Tests: npm test 898 grün, test:balance 32 grün, neuer Test in game.test.js
+- Entscheidungen: Mensch verwirft HP-Faktor für alle Gegner und Computer-Messtabelle („viel Aufwand, wenig Output“); Spieltest auf dem Testserver ist Maßstab, Sims nur Leitplanke. Goldlicht und Regen für den Ring-Normal-Look verworfen.

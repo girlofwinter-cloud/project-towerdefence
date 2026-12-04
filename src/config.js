@@ -347,6 +347,9 @@ export const MAPS = {
     noEndless: true, // vorerst nicht im Endlos-Modus (Mensch, 30.11.)
     // Rennstrecke: Gegner rasen. 1.3 kostet goldSearch Leben (4 bzw. 2), 1.25 gewinnt ohne Verlust (Messung 30.11., Mensch)
     modifiers: { enemySpeed: 1.25 },
+    // B-281 (Spieltest Mensch 04.12.: Albtraum leicht, nur Welle 20 schwer): im Albtraum Flitzer, Fledermäuse und Irrlichter in Welle 1–18 mal factor
+    // (nicht mehr Flitzer, sondern etwas stärkere, Mensch 04.12.); Welle 19 und 20 und alle anderen Typen unverändert
+    nightmareEarlyHp: { until: 18, factor: 1.2, types: ['runner', 'bat', 'wisp'] },
     // B-267: Asphaltweg mit Curbs und Markierungen (Bauvorlage Karte-Rennstrecke, Tokens race-*), gezeichnet in
     // src/painted-race.js (Maße RACE_TRACK). Boden wie die Wiese (flacher Merge: nur Weg, Farben und Hindernisse neu).
     theme: {
@@ -974,7 +977,9 @@ export function nightmareHpFactor(wave, mods = {}, special = false, type = null)
   if (HEAVY_TYPES.includes(type) && mods?.heavyHpCap) f = Math.min(f, mods.heavyHpCap);
   // normalHp (Spieltest 30.11.): alle Gegner außer Bossen und HEAVY_TYPES zusätzlich mal normalHp
   const normal = type && !isBoss(type) && !HEAVY_TYPES.includes(type) ? mods?.normalHp ?? 1 : 1;
-  return f * (mods?.typeHp?.[type] ?? 1) * normal; // Typ-Faktor nach der Elite-Grenze (Elite-Grunzer nicht schwächer als normale)
+  // B-281: Karten-Faktor für einzelne Typen in frühen Wellen (earlyHp = { until, factor, types }), danach unverändert
+  const E = mods?.earlyHp, early = E && wave <= E.until && E.types.includes(type) ? E.factor : 1;
+  return f * (mods?.typeHp?.[type] ?? 1) * normal * early; // Typ-Faktor nach der Elite-Grenze (Elite-Grunzer nicht schwächer als normale)
 }
 
 // B-179: Anzahl der Elite-Gegner in Welle `wave` (0 vor ELITE.from). mods (B-182): { eliteBonus, eliteEarlier }.
