@@ -1309,7 +1309,8 @@ export const RACE_DECO = {
   arch: { x: -7, feet: [618, 698], banner: [-20, 560, 6, 640], sign: [14, 36], font: 11, pennants: [-16, -7, 2], pennantY: 552, pennantR: 5 },
   // Rennleitung rechts als Turm (Mitte x 1220): Sockel 84 x 58 (Beton, 2 Fenster, Tür), Schaft 34 breit (level-3, 2 Fenster,
   // Karo-Band 14), Glaskanzel 68 x 40, Dach (flag-red) 88 -> 48 breit, 18 hoch; Fahnenmast bis y 22, Rotlicht am Dach; Aufschrift 11 px
-  control: { x: 1220, foot: 330, base: [84, 58], shaft: [34, 136], karoH: 14, glass: [68, 40], roof: [88, 48, 18], mastTop: 22, beacon: [1238, 72], font: 11, textY: 348, text: 'RENNLEITUNG' },
+  // Rennleitung so weit links, dass Rotlicht und Mastfahne (Bewegungsschicht) im Canvas-Rand liegen (bis x 1211), Mensch 04.12.
+  control: { x: 1186, foot: 330, base: [76, 58], shaft: [34, 136], karoH: 14, glass: [68, 40], roof: [88, 48, 18], mastTop: 22, beacon: [1204, 72], font: 11, textY: 348, text: 'RENNLEITUNG' },
   grill: { at: [-150, 590], size: [16, 10] },
   // Landeplatz rechts, wo die Boxengasse war (Mensch, 04.12.): Platz r 32, Ring r 27 (Strich 7/6); Hubschrauber Maßstab 0,68,
   // Mitte Rumpf (Nabe des Rotors darüber), Rotorblatt halb 22 Spiel-px. Alles im Canvas-Rand rechts (x 1140..1211), sonst
@@ -1320,7 +1321,7 @@ export const RACE_DECO = {
   // Reifenstapel im Rand (Fuß, Form wie Hindernis, Maßstab 1,19)
   tires: [[-24, 852], [930, 852], [1300, 852], [1300, 300]], tireScale: 1.19,
   // Leitplanken: [x0, y0, x1, y1] als Mittellinie, Strich 6 ink + 3 race-steel: vor der Tribüne, oben, rechts, unten
-  rails: [[-21, 196, -21, 536], [300, -2, 1000, -2], [1143, 0, 1143, 340], [380, 802, 860, 802]], railW: [6, 3],
+  rails: [[-21, 196, -21, 536], [300, -2, 1000, -2], [1143, 130, 1143, 340], [380, 802, 860, 802]], railW: [6, 3],
   // B-269 Bewegung: Fähnchen im Publikum (Mast oben, Entwurfs-px), Mast 6 Spiel-px, Tuch 6 x 4;
   // Karo-Fahne der Rennleitung 20 x 13 Spiel-px (nach links); Fahnen der Posten (Drehpunkt Fuß + (12, -36))
   fanFlags: [[-96, 228], [-96, 314], [-84, 398], [-96, 482], [-60, 520], [-120, -62], [492, -62], [1260, -62]], // 5 links, 3 oben

@@ -499,3 +499,8 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 - Boxengasse (Straße, Schrift) und 6 Garagen entfernt (RACE_DECO.pit/garages, car(), pitDark)
 - Landeplatz nach rechts in den Canvas-Rand (wo die Boxengasse war), kleiner; Rotor lag links außerhalb des Canvas und drehte nur als Stummel
 - Test decor: Garagen/Boxengasse fehlen, Landeplatz und Rotor ganz im rechten Canvas-Rand
+
+## 04.12. Grand-Prix-Ring: Rotlicht der Rennleitung blinkt wieder
+- Rennleitung nach links (x 1220 -> 1186), Rotlicht und Mastfahne liegen jetzt im Canvas-Rand und bewegen sich
+- Sockel 84 -> 76 breit, rechte Leitplanke beginnt unter dem Dach (y 130), damit sie den Turm nicht schneidet
+- Test decor: Rotlicht und Mastfahne im rechten Canvas-Rand

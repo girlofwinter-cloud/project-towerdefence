@@ -131,6 +131,10 @@ test('Rennstrecke Entwurf: Tribüne/Ampel im linken Rand, Landeplatz rechts, Amp
   assert.ok(parts.pad[0] >= FW - 2 && parts.pad[2] <= CW, `Landeplatz im rechten Canvas-Rand ${parts.pad}`);
   const { motionParticles } = await import('../src/render-nightmare.js');
   const rotor = motionParticles('race', false, [], buildPaintedScene(createGame({ mapId: 'race' })).marks, 'normal').find((p) => p.kind === 'spin');
+  // Rotlicht und Mastfahne der Rennleitung bewegen sich nur im Canvas: beide im rechten Rand
+  const mp = motionParticles('race', false, [], buildPaintedScene(createGame({ mapId: 'race' })).marks, 'normal');
+  const beacon = mp.find((p) => p.kind === 'beacon'), flag = mp.find((p) => p.kind === 'flutter' && p.shape === 'karo');
+  for (const [n, x] of [['Rotlicht', beacon.x + beacon.r], ['Mastfahne', flag.x]]) assert.ok(x >= COLS * TILE && x <= COLS * TILE + FRAME_MARGIN, `${n} im Canvas: ${x}`);
   assert.ok(rotor.x - rotor.blade >= COLS * TILE && rotor.x + rotor.blade <= COLS * TILE + FRAME_MARGIN, `Rotor ganz im Canvas-Rand: ${rotor.x} ± ${rotor.blade}`);
   assert.ok(parts.control[0] >= FW, 'Rennleitung im rechten Rand');
   for (const k of ['garages', 'pit']) assert.ok(!(k in parts), `${k} entfernt`);
