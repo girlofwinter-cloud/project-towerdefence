@@ -8,8 +8,8 @@ Der Grand-Prix-Ring bekommt einen Albtraum als Neon-Nachtrennen unter Flutlicht.
 - Gleiches Spiel wie auf dem Ring, mit den normalen Albtraum-Regeln (NIGHTMARE). Neu ist nur die Nacht-Optik.
 
 ## Umfang
-- Dazu: `noNightmare` entfällt; Nacht-Optik; neue Nacht-Tribüne; Flutlicht-Lichtinseln; Curbs, Markierungen und Reifenstapel in Nachtfassung.
-- Nicht dazu: eigener Weg, eigene Karten-Regel, Grusel-Elemente, Tag-Tribüne und Posten, Tribünen-Reaktionen (B-275), Kiesbetten, vorhandene Ring-Animationen (B-269).
+- Dazu: `noNightmare` entfällt; Nacht-Optik; neue Nacht-Tribüne; Flutlicht-Lichtinseln; Curbs, Markierungen und Reifenstapel in Nachtfassung; Kiesbetten nachts sichtbar (nicht bebaubar, Korrektur des Menschen 04.12.).
+- Nicht dazu: eigener Weg, eigene Karten-Regel, Grusel-Elemente, Tag-Tribüne und Posten, Tribünen-Reaktionen (B-275), vorhandene Ring-Animationen (B-269).
 - Bleibt: Ring-Weg, Spielfeld 20x14, freies Raster, Handy quer, keine Vignette.
 
 ## Details
@@ -29,3 +29,6 @@ Der Grand-Prix-Ring bekommt einen Albtraum als Neon-Nachtrennen unter Flutlicht.
 
 ## Nächster Schritt
 `/design`: Zielbild „Karte-Grand-Prix-Albtraum“ in Claude Design (Reihe Runde 2), höchstens zwei Runden. Balancing parallel. Danach Backlog; Karte nur auf Testserver, Live entscheidet der Mensch.
+
+## Entwürfe (Runde 1, 04.12.)
+Fläche „Albtraum-Modus – Design“, Reihe Runde 2: `Karte-GrandPrixRing-Albtraum` (A, Neon-Nachtrennen nach Brief) und `Karte-GrandPrixRing-Albtraum-B` (B, düster und frei, auf Wunsch des Menschen). Beide auf dem echten Weg aus `MAPS.race` (die Tag-Fläche zeigt einen veralteten Weg).

@@ -539,3 +539,8 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 ## 2026-12-04 · orchestrator · Brief Grand-Prix-Albtraum (/grillme)
 - Erster /grillme-Durchlauf: Albtraum für den Grand-Prix-Ring als Neon-Nachtrennen geklärt (gleicher Weg, Flutlicht-Lichtinseln, neue Nacht-Tribüne).
 - Brief docs/design/briefs/grandprix-albtraum.md, Eintrag B-276 in IDEEN.md (vorschlag). Nächster Schritt: /design Zielbild.
+
+## 2026-12-04 · designer · Zielbilder Grand-Prix-Albtraum (Runde 1)
+- Zwei Varianten in der Fläche "Albtraum-Modus – Design": A Neon-Nachtrennen (nach Brief), B düster und frei (Wunsch des Menschen).
+- Beide auf dem echten Weg aus MAPS.race; die Tag-Fläche Karte-GrandPrixRing zeigt einen veralteten Weg.
+- Brief korrigiert: Kiesbetten bleiben nachts sichtbar. Offen: Wahl der Variante, Fragen der designer.
