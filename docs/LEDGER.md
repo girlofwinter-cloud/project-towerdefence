@@ -479,3 +479,8 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 - Entscheidung des Menschen: kein dunkler Rand mehr, auf keiner Karte und in keinem Modus.
 - `render-painted.js`: Verläufe p-vig/p-vig-field, Maske p-ring, Filter p-soft und die Vignette-Rechtecke raus; `config.js`: fieldVignette/frameVignette, Paletten-`vignette`, `noVignette` und die tote NIGHT_STYLE-Vignette raus.
 - Tests umgedreht (painted, nm-maps-k3): statt "normal mit Vignette" jetzt "keine Vignette"; npm test 866/866, e2e grün.
+
+### 2026-12-04 · Alle normalen Karten von Anfang an offen
+- `ALL_MAPS_OPEN` in config.js (true): jede normale Karte wählbar, Albtraum weiter erst nach 3 Sternen.
+- Freischalt-Kette bleibt intern (Startkarte, „Weiter“ nach Sieg); Meldung „Neue Karte freigeschaltet“ und „Ein Sieg öffnet …“ entfallen.
+- Tests: Unit neu (isMapOpen, mapCards/bookView/resultLines mit mapsOpen); 6 e2e auf Wunsch des Menschen aufs neue Verhalten umgeschrieben.

@@ -38,17 +38,17 @@ after(async () => {
 
 const optionDisabled = (id) => page.locator(`#map-select option[value="${id}"]`).evaluate((o) => o.disabled);
 
-test('Fortschritt: frisch ist nur die erste Karte offen', async () => {
-  assert.equal(await optionDisabled('meadow'), false);
-  assert.equal(await optionDisabled('ice'), true);
+test('Fortschritt: frisch sind alle normalen Karten offen (ALL_MAPS_OPEN)', async () => {
+  for (const id of MAP_ORDER) assert.equal(await optionDisabled(id), false, id);
 });
 
-test('Fortschritt: Sieg schaltet die nächste Karte frei, Overlay meldet es, bleibt nach Neuladen', async () => {
+test('Fortschritt: Sieg führt zur nächsten Karte, ohne Freischalt-Meldung, bleibt nach Neuladen', async () => {
   // Sieg direkt im Spielzustand setzen (das normale Spiel speichert das Ergebnis beim nächsten HUD-Update)
   await page.evaluate(([lives, wave]) => { const s = window.__game(); s.lives = lives; s.wave = wave; s.status = 'won'; }, [START_LIVES, MAX_WAVES]);
   await page.waitForSelector('#overlay:not([hidden]) .result-highlight');
   const lines = await page.locator('#overlay-progress .result-line').allTextContents();
-  assert.ok(lines.includes('Neue Karte freigeschaltet: Eiswelt'), lines.join(' | '));
+  assert.ok(lines.includes('Neue Sterne!'), lines.join(' | '));
+  assert.ok(!lines.some((l) => l.startsWith('Neue Karte freigeschaltet')), 'alle Karten offen: keine Freischalt-Meldung');
   assert.ok(!lines.includes('Neuer Rekord!'), 'Erstes Ergebnis: keine Rekordmeldung');
   assert.equal(await optionDisabled('ice'), false);
   assert.ok(await page.evaluate((k) => localStorage.getItem(k), PROGRESS_KEY));
@@ -61,7 +61,7 @@ test('Fortschritt: Sieg schaltet die nächste Karte frei, Overlay meldet es, ble
   await enterGame(page);
   await page.waitForSelector('#shop .tower-btn', { state: 'attached' });
   assert.equal(await optionDisabled('ice'), false);
-  assert.equal(await optionDisabled('fork'), true);
+  assert.equal(await optionDisabled('fork'), false);
   assert.deepEqual(errors, []);
 });
 

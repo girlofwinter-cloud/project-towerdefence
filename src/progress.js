@@ -1,6 +1,6 @@
 // Fortschritt (B-093): Rekorde, Sterne und freigeschaltete Karten.
 // Reine Logik ohne DOM und ohne window: der Speicher wird als Objekt mit getItem/setItem übergeben.
-import { MAPS, START_LIVES, PROGRESS_KEY, STAR_LIVES_SHARE, BADGE_TIERS, NIGHTMARE, ENDLESS } from './config.js';
+import { MAPS, START_LIVES, PROGRESS_KEY, STAR_LIVES_SHARE, BADGE_TIERS, NIGHTMARE, ENDLESS, ALL_MAPS_OPEN } from './config.js';
 
 // Freischalt-Reihenfolge = Reihenfolge der Karten in MAPS.
 export const MAP_ORDER = Object.keys(MAPS);
@@ -172,6 +172,12 @@ export function isUnlocked(progress, mapId) {
   return mapProgress(progress, MAP_ORDER[i - 1]).stars > 0;
 }
 
+// Ob der Spieler die Karte im Normalmodus wählen darf: mit ALL_MAPS_OPEN jede bekannte Karte,
+// sonst nur freigeschaltete. Freischalt-Kette (isUnlocked) zählt weiter für Startkarte und nächste Karte.
+export function isMapOpen(progress, mapId, allOpen = ALL_MAPS_OPEN) {
+  return MAP_ORDER.includes(mapId) && (allOpen || isUnlocked(progress, mapId));
+}
+
 // Karte beim Öffnen des Spiels (B-101): zuletzt gewählte, falls freigeschaltet;
 // sonst die neueste freigeschaltete Karte in MAP_ORDER (die erste ist immer offen).
 export function startMap(progress) {
@@ -266,12 +272,13 @@ function recordEndless(progress, mapId, wave, retried) {
 
 // Texte fürs Overlay am Spielende (B-094): erste Zeile Rekord und Sterne, danach Hervorhebungen.
 // before = Stand der Karte vor recordResult. Beim ersten Ergebnis ist jeder Rekord „neu“: keine Meldung.
-export function resultLines(progress, mapId, res, before = { bestWave: 0, stars: 0 }) {
+// mapsOpen (ALL_MAPS_OPEN): alle Karten sind ohnehin offen, also keine Freischalt-Meldung.
+export function resultLines(progress, mapId, res, before = { bestWave: 0, stars: 0 }, { mapsOpen = false } = {}) {
   const p = mapProgress(progress, mapId);
   const lines = [`Rekord: Welle ${p.bestWave} · ${starText(p.stars)}`];
   if (res.newRecord && before.bestWave > 0) lines.push('Neuer Rekord!');
   if (res.newStars) lines.push('Neue Sterne!');
-  if (res.unlockedMap) lines.push(`Neue Karte freigeschaltet: ${MAPS[res.unlockedMap].name}`);
+  if (res.unlockedMap && !mapsOpen) lines.push(`Neue Karte freigeschaltet: ${MAPS[res.unlockedMap].name}`);
   return lines;
 }
 
