@@ -347,9 +347,9 @@ export const MAPS = {
     noEndless: true, // vorerst nicht im Endlos-Modus (Mensch, 30.11.)
     // Rennstrecke: Gegner rasen. 1.3 kostet goldSearch Leben (4 bzw. 2), 1.25 gewinnt ohne Verlust (Messung 30.11., Mensch)
     modifiers: { enemySpeed: 1.25 },
-    // B-281 (Spieltest Mensch 04.12.: Albtraum leicht, nur Welle 20 schwer): im Albtraum Flitzer in Welle 1–18 mal factor
+    // B-281 (Spieltest Mensch 04.12.: Albtraum leicht, nur Welle 20 schwer): im Albtraum Flitzer, Fledermäuse und Irrlichter in Welle 1–18 mal factor
     // (nicht mehr Flitzer, sondern etwas stärkere, Mensch 04.12.); Welle 19 und 20 und alle anderen Typen unverändert
-    nightmareEarlyHp: { until: 18, factor: 1.2, types: ['runner'] },
+    nightmareEarlyHp: { until: 18, factor: 1.2, types: ['runner', 'bat', 'wisp'] },
     // B-267: Asphaltweg mit Curbs und Markierungen (Bauvorlage Karte-Rennstrecke, Tokens race-*), gezeichnet in
     // src/painted-race.js (Maße RACE_TRACK). Boden wie die Wiese (flacher Merge: nur Weg, Farben und Hindernisse neu).
     theme: {

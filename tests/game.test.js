@@ -4325,12 +4325,12 @@ test('Bau-Meldung je Karte: Reifenstapel und Kiesbett auf race, Kapelle auf dem 
   }
 });
 
-test('B-281: Ring-Albtraum Flitzer in frühen Wellen stärker, sonst alles unverändert', async () => {
+test('B-281: Ring-Albtraum Flitzer, Fledermaus, Irrlicht in frühen Wellen stärker, sonst alles unverändert', async () => {
   const { MAPS, nightmareHpFactor } = await import('../src/config.js');
   const { modeModifiers } = await import('../src/game.js');
   const E = MAPS.race.nightmareEarlyHp;
   const race = modeModifiers('nightmare', 'race'), base = modeModifiers('nightmare');
-  assert.deepEqual(E.types, ['runner']);
+  assert.deepEqual(E.types, ['runner', 'bat', 'wisp']);
   for (const w of [1, 8, E.until]) {
     assert.equal(nightmareHpFactor(w, race, false, 'runner'), nightmareHpFactor(w, base, false, 'runner') * E.factor, `Flitzer Welle ${w}`);
     assert.equal(nightmareHpFactor(w, race, false, 'goblin'), nightmareHpFactor(w, base, false, 'goblin'), `Goblin Welle ${w} unverändert`);
