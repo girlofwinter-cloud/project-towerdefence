@@ -2288,3 +2288,74 @@ test('B-280 Ring-Albtraum: Randschein je Sprite-Schlüssel einmal gebaut, kein s
     assert.equal(halos, 0, 'kein Halo im Normal-Look und auf anderen Karten');
   } finally { setSpriteFactory(); }
 });
+
+// ---------- B-280 Randfälle (Tester): Nacht-Kosmetik, Zustand nach dem Bild, Stufen und goldene Türme ----------
+async function haloProbe() {
+  const { setSpriteFactory } = await import('../src/sprites.js');
+  const { render, drawTower } = await import('../src/render.js');
+  const probe = { keys: 0 };
+  setSpriteFactory((w, h) => {
+    const props = {};
+    const c = new Proxy({}, { get: (_, k) => (k in props ? props[k] : () => ({ addColorStop() {} })), set: (_, k, v) => { if (k === 'globalCompositeOperation' && v === 'source-in') probe.keys++; props[k] = v; return true; } });
+    return { width: w, height: h, getContext: () => c };
+  });
+  const ctx = () => new Proxy({}, { get: (_, k) => (k === 'getTransform' ? () => ({ a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 }) : () => ({ addColorStop() {} })), set: () => true });
+  return { probe, render, drawTower, ctx, done: () => setSpriteFactory() };
+}
+
+test('B-280 Randfall: Nacht-Look-Kosmetik (ui.night) im Normalmodus auf dem Ring zeigt den Randschein, auf anderen Karten nicht', async () => {
+  const h = await haloProbe();
+  try {
+    for (const [mapId, want] of [['race', true], ['meadow', false], ['graveyard', false]]) {
+      h.probe.keys = 0;
+      const s = createGame({ mapId, mode: 'normal' });
+      buildTower(s, 'cannon', 8, 4);
+      h.render(h.ctx(), s, { night: true });
+      assert.equal(h.probe.keys > 0, want, `${mapId} mit Nacht-Look: Halo ${want ? 'erwartet' : 'verboten'}`);
+    }
+  } finally { h.done(); }
+});
+
+test('B-280 Randfall: Halo-Zustand endet mit dem Bild (Turm-Symbol im HUD, danach andere Karte ohne Halo)', async () => {
+  const h = await haloProbe();
+  try {
+    const s = createGame({ mapId: 'race', mode: 'nightmare' });
+    buildTower(s, 'arrow', 8, 4);
+    h.render(h.ctx(), s, {});
+    assert.ok(h.probe.keys > 0, 'Halo im Ring-Albtraum');
+    h.probe.keys = 0;
+    h.drawTower(h.ctx(), { type: 'cannon', x: 20, y: 20, level: 1, cooldown: 0, angle: 0 }, false); // wie main.js Bau-Symbol
+    assert.equal(h.probe.keys, 0, 'HUD-Turmsymbol nach dem Bild ohne Halo');
+    const m = createGame({ mapId: 'meadow', mode: 'nightmare' });
+    buildTower(m, 'cannon', 8, 4);
+    spawnEnemy(m, 'grunt');
+    h.render(h.ctx(), m, {});
+    assert.equal(h.probe.keys, 0, 'Kartenwechsel Ring -> Wiese: kein Halo');
+  } finally { h.done(); }
+});
+
+test('B-280 Randfall: Turm-Stufen 1-3 und goldene Türme bekommen je eigenen Halo, je Schlüssel einmal gebaut', async () => {
+  const { upgradeTower } = await import('../src/game.js');
+  const h = await haloProbe();
+  try {
+    const s = createGame({ mapId: 'race', mode: 'nightmare' });
+    s.gold = 1e6;
+    const t = buildTower(s, 'cannon', 8, 4);
+    const id = (t && t.id) ?? s.towers.at(-1).id;
+    const counts = [];
+    for (let lvl = 1; lvl <= 3; lvl++) {
+      h.probe.keys = 0;
+      h.render(h.ctx(), s, {});
+      counts.push(h.probe.keys);
+      h.probe.keys = 0;
+      h.render(h.ctx(), s, {});
+      assert.equal(h.probe.keys, 0, `Stufe ${lvl}: zweites Bild baut keinen Halo`);
+      if (lvl < 3) { upgradeTower(s, id); s.effects = []; } // ohne Aufstiegs-Effekt sofort neue Figur
+    }
+    assert.equal(s.towers.find((x) => x.id === id).level, 3, 'Stufe 3 erreicht');
+    assert.ok(counts.every((n) => n > 0), `jede Stufe baut neuen Halo (${counts})`);
+    h.probe.keys = 0;
+    h.render(h.ctx(), s, { goldTowers: true });
+    assert.ok(h.probe.keys > 0, 'goldener Turm: eigener Halo');
+  } finally { h.done(); }
+});
