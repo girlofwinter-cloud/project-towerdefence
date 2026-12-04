@@ -544,3 +544,8 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 - Zwei Varianten in der Fläche "Albtraum-Modus – Design": A Neon-Nachtrennen (nach Brief), B düster und frei (Wunsch des Menschen).
 - Beide auf dem echten Weg aus MAPS.race; die Tag-Fläche Karte-GrandPrixRing zeigt einen veralteten Weg.
 - Brief korrigiert: Kiesbetten bleiben nachts sichtbar. Offen: Wahl der Variante, Fragen der designer.
+
+## 2026-12-04 · designer · Bauvorlage Grand-Prix-Albtraum, Backlog B-276 bis B-280
+- Mensch wählt Variante A komplett plus nette Effekte (Flackermast, Neon-Rennwagen, Dunst, Randschein um Einheiten).
+- Bauvorlage docs/design/elemente/Karte-GrandPrixRing-Albtraum.md (17 neue Tokens race-night-*, vor dem Bau ins Design-System); B-276 von IDEEN ins Backlog, Teile B-277 bis B-280 offen.
+- Offen für den Menschen: HUD-Holz, Musik, Teständerungen für B-277 (game.test.js:4310, screens.test.js:772-775).
