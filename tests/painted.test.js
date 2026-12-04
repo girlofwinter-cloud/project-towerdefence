@@ -272,7 +272,7 @@ test('Stil 1 (G9): Lava des Vulkans folgt den Lavakacheln, Kruste ragt höchsten
 
 // Seit der großen Fahne (2026-11-27) je Eingang eine Fahnen-Kachel weniger, außer Wiese (Fahne über Wasser); vorher 226/233/221/196/212
 test('Stil 1 (G9): Bauplatzzahl je Karte (gemalter Hintergrund ändert keine Kacheln, nur die Fahnen-Kacheln fallen weg)', () => {
-  const expected = { meadow: 226, ice: 232, fork: 219, twin: 194, volcano: 211, graveyard: 205, race: 206 }; // B-266: race 280 - 54 Weg - 2 Hindernisse - 1 Fahne - 17 Kiesbett
+  const expected = { meadow: 226, ice: 232, fork: 219, twin: 194, volcano: 211, graveyard: 205, race: 206, mine: 231 }; // B-266: race 280 - 54 Weg - 2 Hindernisse - 1 Fahne - 17 Kiesbett; B-282: mine 280 - 46 sichtbarer Weg (9 Tunnelkacheln bebaubar) - 2 - 1
   for (const id of MAP_IDS) assert.equal(buildableOf(createGame({ mapId: id })).length, expected[id], id);
 });
 

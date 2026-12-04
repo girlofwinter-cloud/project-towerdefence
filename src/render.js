@@ -1,6 +1,6 @@
 // Zeichnet den Spielzustand auf ein Canvas. Keine Spiel-Logik hier!
-import { TILE, WIDTH, HEIGHT, FRAME_MARGIN, VIEW_WIDTH, VIEW_HEIGHT, TOWER_TYPES, MAPS, MAX_WAVES, PAINTED_STYLE, ABILITIES, RANGE_STYLE, RING_MENU, SELECT_RING, WATER_STYLE, LAVA_STYLE, ENEMY_STYLE, NM_ENEMY_STYLE } from './config.js';
-import { towerStats, enemyPath } from './game.js';
+import { TILE, WIDTH, HEIGHT, FRAME_MARGIN, VIEW_WIDTH, VIEW_HEIGHT, TOWER_TYPES, MAPS, MAX_WAVES, PAINTED_STYLE, ABILITIES, RANGE_STYLE, RING_MENU, SELECT_RING, WATER_STYLE, LAVA_STYLE, ENEMY_STYLE, NM_ENEMY_STYLE, TUNNEL_STYLE } from './config.js';
+import { towerStats, enemyPath, tunnelExitWarnings } from './game.js';
 import { shd } from './draw-utils.js';
 import { buildPaintedSvg, buildPaintedScene, rasterizePainted, canRasterize, extentOf, paletteFor } from './render-painted.js';
 import { drawTowerFigure, drawTowerBadge, towerFootY } from './render-towers.js';
@@ -209,6 +209,7 @@ export function render(ctx, state, ui) {
     ctx.translate(sx, sy);
     drawGround(ctx, state, reduced);
   }
+  drawTunnels(ctx, state); // B-282: Stollen-Öffnungen, Verbindung und Staub am Ausgang (grauer Bau)
   // B-194: Albtraum-Bewegung statt Tönung und Vignette, über dem Boden, unter allen Figuren.
   // B-261: im Normal-Look die Tagesliste (freundlich, glänzend), ohne warmes Turmlicht, nur über dem gemalten Bild
   // (die Lagen passen zu dessen See, Fluss und Lava; die flache Ersatzzeichnung bleibt ruhig)
@@ -219,12 +220,12 @@ export function render(ctx, state, ui) {
     if (paintLook === 'nightmare') drawWarmLights(ctx, state.towers);
   }
   drawHover(ctx, state, ui);
-  for (const e of state.enemies) drawHealAura(ctx, e, state.time);
-  for (const e of state.enemies) drawNecroAura(ctx, e, state.time, reduced); // B-180: Boden-Aura unter allen Figuren
+  for (const e of state.enemies) if (!e.hidden) drawHealAura(ctx, e, state.time);
+  for (const e of state.enemies) if (!e.hidden) drawNecroAura(ctx, e, state.time, reduced); // B-180: Boden-Aura unter allen Figuren
   // B-214: Klagegeist-Farbe (Albtraum: Augenfarbe des Gegner-Stils), Vorwarn-Ring unter den Figuren
   const nmStyle = nmEnemyStyle(state.mapId, nightOn(state, ui));
   const wailGlow = nmStyle && Object.hasOwn(NM_ENEMY_STYLE, nmStyle) ? NM_ENEMY_STYLE[nmStyle].eye : ENEMY_STYLE.wail.glow;
-  for (const e of state.enemies) if (e.type === 'wail') drawWailCharge(ctx, e, state.time, wailGlow);
+  for (const e of state.enemies) if (e.type === 'wail' && !e.hidden) drawWailCharge(ctx, e, state.time, wailGlow);
   drawGraveMounds(ctx, state, reduced, nmEnemyStyle(state.mapId, nightOn(state, ui))); // B-213: Grabhügel über dem Weg
   drawBossEntry(ctx);
   // Explosionen und Rauch unter den Figuren, damit sie keine Figur verdecken (B-068)
@@ -281,6 +282,37 @@ function drawGroundPlain(ctx, state) {
   tiles(state.lava, LAVA_STYLE.lava);
   tiles(state.blocked, pal.path[3]);
   tiles(state.obstacles, pal.rock[0]);
+}
+
+// ---------- B-282: Tunnel (grauer Bau, schöne Optik folgt) ----------
+// Öffnungen als dunkle Kachel, Verbindung dezent gestrichelt, Staub am Ausgang kurz vor dem Austritt eines Gegners.
+function drawTunnels(ctx, state) {
+  const spans = state.tunnels?.[0];
+  if (!spans?.length) return;
+  const s = TUNNEL_STYLE;
+  ctx.save();
+  ctx.globalAlpha = s.lineAlpha;
+  ctx.strokeStyle = s.line;
+  ctx.lineWidth = s.lineWidth;
+  ctx.setLineDash(s.dash.map((d) => d * TILE));
+  for (const t of spans) {
+    ctx.beginPath();
+    t.points.forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)));
+    ctx.stroke();
+  }
+  ctx.setLineDash([]);
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = s.opening;
+  const half = TILE * (0.5 - s.inset);
+  for (const t of spans) for (const p of [t.entry, t.exit]) ctx.fillRect(p.x - half, p.y - half, half * 2, half * 2);
+  ctx.globalAlpha = s.dustAlpha;
+  ctx.fillStyle = s.dust;
+  for (const w of tunnelExitWarnings(state)) {
+    ctx.beginPath();
+    ctx.arc(w.x, w.y, s.dustR * TILE, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
 }
 
 // ---------- B-184/B-194: Albtraum-Stimmung (eigene Palette je Karte, Bewegung in render-nightmare.js) ----------
@@ -349,7 +381,7 @@ const byFoot = (a, b) => footOf(a) - footOf(b);
 function drawFigures(ctx, state, ui) {
   figures.length = 0;
   for (const t of state.towers) figures.push(t);
-  for (const e of state.enemies) figures.push(e);
+  for (const e of state.enemies) if (!e.hidden) figures.push(e); // B-282: im Tunnel unsichtbar (auch ohne Lebensleiste)
   figures.sort(byFoot);
   const nm = nmEnemyStyle(state.mapId, nightOn(state, ui)); // B-190: Gegner im Albtraum-Look
   // B-280: Randschein um Türme und Gegner nur im Albtraum-Look von Karten mit halo (Grand-Prix-Ring); nur Zeichnen

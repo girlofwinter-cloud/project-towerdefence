@@ -97,6 +97,19 @@ function pathPoints(path) {
   return pts;
 }
 
+// B-282: Teilstücke eines Wegs (Punkte wie pathPoints, Index = Wegpunkt) ohne die Tunnelstrecken [[i, j], ...];
+// jedes Stück endet bzw. beginnt in der Mitte der Tunnel-Öffnung.
+export function visiblePieces(pts, tunnels) {
+  const out = [];
+  let from = 0;
+  for (const [a, b] of [...tunnels].sort((x, y) => x[0] - y[0])) {
+    if (a > from) out.push(pts.slice(from, a + 1));
+    from = b;
+  }
+  if (from < pts.length - 1) out.push(pts.slice(from));
+  return out;
+}
+
 // Seite, an der ein Wegende das Feld verlässt, und der Kantenpunkt (in Entwurfs-px)
 function edgeOf(p) {
   const x = fromGame(p.x), y = fromGame(p.y);
@@ -178,7 +191,10 @@ export function buildPaintedScene(state, look = 'normal') {
   const water = state.water || new Set();
   const lavaTiles = state.lava || new Set();
   const gravel = state.gravel || new Set(); // Kiesbett der Rennstrecke: dort keine Tupfen
-  const scene = { mapId, look, eyes: [], marks: {}, paths: paths.map(pathPoints), trees: [], rocks: [], flowers: [], cliffs: [], castles: [], flags: [], river: null, lakes: [], bridges: [], lava: null };
+  // B-282: Tunnel (Bergwerk): der Hauptweg wird nur außerhalb der Stollen gemalt (Teilstücke bis zu den Öffnungen)
+  const drawn = paths.map(pathPoints);
+  if (map.tunnels?.length && drawn.length && state.path && paths[0] === state.path) drawn.splice(0, 1, ...visiblePieces(drawn[0], map.tunnels));
+  const scene = { mapId, look, eyes: [], marks: {}, paths: drawn, trees: [],rocks: [], flowers: [], cliffs: [], castles: [], flags: [], river: null, lakes: [], bridges: [], lava: null };
 
   // Lava (Plan G9): aus den Lavakacheln der Karte (Geometrie wie render-lava.js), Enden bis über den Canvas-Rand
   const lg = pal.lava ? lavaGeometry(mapId, blocked) : null;

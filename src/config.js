@@ -380,6 +380,32 @@ export const MAPS = {
       },
     },
   },
+  // Bergwerk (B-282, grauer Bau, nur Testserver): Gegner verschwinden in zwei Stollen. Tunnel A läuft unter dem
+  // sichtbaren Wegstück in Zeile 7 durch (Kreuzung bei 9,7), Tunnel B kurz nach unten. Optik folgt (designer).
+  // tunnels: [[i, j], ...] = Wegpunkt-Indizes; die Strecke von waypoints[i] bis waypoints[j] liegt unter der Erde.
+  // Die Kacheln von waypoints[i] (Eingang) und waypoints[j] (Ausgang) sind Weg (gesperrt), die Kacheln dazwischen
+  // bebaubar, außer ein sichtbares Wegstück liegt darüber. Gegner dort sind unsichtbar und nicht treffbar (game.js inTunnel).
+  mine: {
+    name: 'Bergwerk',
+    waypoints: [[-1, 2], [9, 2], [9, 4], [9, 11], [4, 11], [4, 7], [14, 7], [14, 12], [18, 12], [18, 4], [20, 4]],
+    tunnels: [[2, 3], [6, 7]], // A: (9,4) -> (9,11) unter Zeile 7, B: (14,7) -> (14,12)
+    obstacles: [[6, 5], [16, 10]], // zwei Felsen
+    flagTiles: [[0, 0]], // Wellenfahne über dem Eingang (Test: flagTilesOf)
+    noNightmare: true, // Albtraum kommt später (eigener Brief)
+    noEndless: true,
+    // grauer Bau: Wiesen-Palette ohne eigenes Theme; der gemalte Weg spart die Stollen aus (render-painted.js visiblePieces),
+    // Öffnungen, Verbindung und Staub zeichnet render.js (TUNNEL_STYLE)
+    theme: { painted: true },
+  },
+};
+// B-282: Tunnel. warnTime = Sekunden vor dem Austritt, ab denen der Ausgang den Gegner ankündigt (tunnelExitWarnings).
+export const TUNNEL = { warnTime: 0.6 };
+// B-282: grauer Bau der Tunnel (nur Optik): Öffnung (ink) mit Rand inset (Anteil Kachel), Verbindung gestrichelt
+// (stone-line, Strichmuster in Anteilen der Kachel, Deckkraft), Staub am Ausgang (stone-b, Radius Anteil Kachel)
+export const TUNNEL_STYLE = {
+  opening: '#2b1a10', inset: 0.15,
+  line: '#6b5a48', lineWidth: 2, dash: [0.2, 0.2], lineAlpha: 0.5,
+  dust: '#b9a283', dustR: 0.45, dustAlpha: 0.6,
 };
 export const DEFAULT_MAP_ID = 'meadow';
 
@@ -1937,6 +1963,7 @@ export const SOUND = {
       volcano: { file: 'music-volcano', gain: 0.6 },
       graveyard: { file: 'music-graveyard', gain: 0.6 }, // eigener Titel (Mensch 04.12.), RMS 0,201
       race:    { file: 'music-old-tower-inn', gain: 1 }, // B-266: wie die Wiese (Entscheidung des Menschen)
+      mine:    { file: 'music-old-tower-inn', gain: 1 }, // B-282: vorerst wie die Wiese (eigener Titel entscheidet der Mensch)
     },
     // B-187: eigener Titel je Karte im Albtraum-Modus (Vorrang vor dem Kartentitel). Format wie byMap;
     // file: null = kein eigener Albtraum-Titel -> Kartentitel, dann Rückfall file. gain wie bei byMap.
