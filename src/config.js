@@ -70,6 +70,9 @@ const VOLCANO_BRIDGES = [[13, 11]];
 
 // Karten: Wegpunkte in Kachel-Koordinaten [spalte, zeile].
 // Erster und letzter Punkt liegen außerhalb des Spielfelds (Ein-/Ausgang).
+// Meldung beim Bauen auf einem Hindernis; Karten mit anderen Hindernissen setzen MAPS.<id>.obstacleReason
+export const OBSTACLE_REASON = 'Hier wächst ein Baum oder liegt ein Fels';
+
 export const MAPS = {
   meadow: {
     name: 'Wiese',
@@ -122,7 +125,7 @@ export const MAPS = {
       // Stil 1 (G9): Schnee #eef6fb -> #a9c6dc, Flecken #5d7e9c, Tannen und Felsen mit Schneekappe, Eiskristalle als Tupfen
       painted: {
         ground: ['#eef6fb', '#cfe1ee', '#a9c6dc'], mottle: [0.36, 0.49, 0.61], mottleOpacity: 0.75, lit: [1, 1, 1], litOpacity: 0.6,
-        sun: ['#ffffff', '#e4f3ff'], vignette: '#1c2c44', grainOpacity: 0.1,
+        sun: ['#ffffff', '#e4f3ff'], grainOpacity: 0.1,
         path: ['#8fb0c8', '#2f4560', '#4f6682', '#9db3c9', '#b4c7d9'], pathDots: ['#ffffff', '#4f6682'],
         dotKind: 'crystal', dots: ['#ffffff', '#bff0ff', '#7fe0ff'], dotChance: 0.16,
         pineShare: 1, pine: ['#285f52', '#2f6f5f', '#3d8270', '#9fd0c0'], snow: '#ffffff',
@@ -167,7 +170,7 @@ export const MAPS = {
       // grüne Reste in der Mitte des Verlaufs und im Wegschatten; Laub #e0803a/#c9562f an Bäumen und als Tupfen
       painted: {
         ground: ['#d9a94e', '#c08a3c', '#8a5a2b'], mottle: [0.69, 0.28, 0.16], mottleOpacity: 0.42, lit: [0.92, 0.55, 0.24], litOpacity: 0.5,
-        sun: ['#ffe2a8', '#ffc870'], vignette: '#2a1c0c',
+        sun: ['#ffe2a8', '#ffc870'],
         path: ['#666529', '#2b1a10', '#7d5632', '#d6ab70', '#e8c88e'], pathDots: ['#fff2c8', '#7d5632'],
         dotKind: 'leaf', dots: ['#e0803a', '#c9562f', '#e8a93a'], dotChance: 0.22,
         pineShare: 0.2, pine: ['#4e6a30', '#5f7a3a', '#71904a', '#b5c97a'], round: ['#c9562f', '#e0803a', '#f6c27a'], fruit: '#f2c14e',
@@ -279,7 +282,7 @@ export const MAPS = {
       // Stil 1 (G9): Kruste #6b5a55 -> #2d1f20, schwache Glutflecken #ffb04a, kahle Bäume, Lava statt Wasser, Steinbrücke
       painted: {
         ground: ['#6b5a55', '#4a3a38', '#2d1f20'], mottle: [0.07, 0.04, 0.04], mottleOpacity: 0.6, lit: [1, 0.69, 0.29], litOpacity: 0.16,
-        sun: ['#ffb070', '#ff8a40'], vignette: '#140808', grainOpacity: 0.14,
+        sun: ['#ffb070', '#ff8a40'], grainOpacity: 0.14,
         path: ['#211718', '#1f1415', '#4a3836', '#8b7468', '#9c857a'], pathDots: ['#c8b0a0', '#2d1f20'],
         dotKind: 'ember', dots: ['#ffb04a', '#ff7a1f', '#8a7c78'], dotChance: 0.2,
         pineShare: 0.3, leafy: 'bare', pine: ['#2e2422', '#3a2d2a', '#4a3b38', '#6a5450'], trunk: ['#241a18', '#3a2a26'], fruit: null,
@@ -299,6 +302,7 @@ export const MAPS = {
       { tiles: [[0, 12], [1, 12], [2, 12], [0, 13], [1, 13], [2, 13]], waypoints: [[2, 13], [6, 13], [6, 11]] },
     ],
     obstacles: [[6, 7], [13, 11], [18, 4]],
+    obstacleReason: 'Hier steht eine Kapelle, ein Baum oder ein Fels', // (18,4) Kapelle, (6,7) kahler Baum, (13,11) Fels
     // B-213: Grabhügel des Totengräbers [Spalte, Zeile, Seite]: liegen auf Wegkacheln, Hügel zur Seite 'up'/'down'/'left'/'right'
     graveMounds: [[6, 1, 'up'], [3, 7, 'left'], [13, 8, 'up']],
     excludeEnemies: ['ember', 'bat'], // B-215: keine Glutlinge und Fledermäuse (Plätze entfallen; auch keine Albtraum-Fledermäuse der Nekromantin)
@@ -308,9 +312,9 @@ export const MAPS = {
     // gezeichnet in src/painted-graveyard.js), Rand aus kahlen Bäumen und Tannen ganz im Rand, ohne Abdunkeln.
     theme: {
       painted: {
-        pathKind: 'mud', maxOverhang: 0, treeChance: 0.55, pineShare: 0.35, leafy: 'gnarl', noVignette: true,
+        pathKind: 'mud', maxOverhang: 0, treeChance: 0.55, pineShare: 0.35, leafy: 'gnarl',
         ground: ['#6a7a5c', '#56664e', '#46564a'], mottle: [0.14, 0.18, 0.14], mottleOpacity: 0.6, lit: [0.8, 0.86, 1], litOpacity: 0.18,
-        sun: ['#c8d6ff', '#c8d4f0'], sunAlpha: [0.2, 0.1], vignette: '#263028', grainOpacity: 0.14, // Mondlicht schwach (Entwurf .2 -> 0)
+        sun: ['#c8d6ff', '#c8d4f0'], sunAlpha: [0.2, 0.1], grainOpacity: 0.14, // Mondlicht schwach (Entwurf .2 -> 0)
         dotKind: 'tuft', dots: ['#3e5440', '#2e4636', '#e6d27a'], dotChance: 0.22,
         pine: ['#1a2a24', '#22362c', '#2e4636', '#5a6a52'], round: ['#2a2a40', '#5e5e7c', '#5a6a52'],
         trunk: ['#2a2a40', '#5e5e7c'], fruit: null,
@@ -325,6 +329,52 @@ export const MAPS = {
         },
         // Hindernisse mit eigener Form: [Form, Maßstab] (Kapelle 1,05 k hoch, kahler Baum 1,2 k hoch)
         obstacleShapes: { '18,4': ['chapel', 0.7], '6,7': ['gnarl', 0.64] },
+      },
+    },
+  },
+  // Grand-Prix-Ring (B-266, Bauvorlage Karte-Rennstrecke Schritt 1): langer Rundkurs, Ein- und Ausgang beide links
+  // (Zeile 2 rein, Zeile 11 raus). Schlichte Optik wie die Wiese ohne Fluss/See; Asphalt, Rand-Deko und Bewegung folgen
+  // (B-267 bis B-269). noNightmare: kein Albtraum auf dieser Karte (Entscheidung des Menschen 30.11.).
+  race: {
+    name: 'Grand-Prix-Ring',
+    waypoints: [[-1, 2], [5, 2], [5, 5], [11, 5], [11, 2], [17, 2], [17, 10], [12, 10], [12, 8], [6, 8], [6, 11], [-1, 11]],
+    obstacles: [[18, 1], [11, 11]], // außen an den Kurven (17,2) und (12,10)
+    obstacleReason: 'Hier liegen Reifenstapel', // Meldung beim Bauen auf einem Hindernis (Standard OBSTACLE_REASON)
+    // Kiesbett (B-270, Mensch 04.12.: nicht bebaubar): Kacheln, deren Mittelpunkt im Umriss RACE_TRACK.runoff liegt (Test)
+    gravel: [[4, 1], [5, 1], [16, 1], [17, 1], [6, 2], [18, 2], [6, 3], [18, 3], [18, 4], [18, 9], [11, 10], [18, 10],
+      [12, 11], [13, 11], [15, 11], [16, 11], [17, 11]],
+    flagTiles: [[0, 0]], // Wellenfahne über dem Eingang (flagAt: oben und unten je 1 Kachel, Gleichstand -> oben; Vorlage nannte [0,3]) (Test: flagTilesOf)
+    noNightmare: true,
+    noEndless: true, // vorerst nicht im Endlos-Modus (Mensch, 30.11.)
+    // Rennstrecke: Gegner rasen. 1.3 kostet goldSearch Leben (4 bzw. 2), 1.25 gewinnt ohne Verlust (Messung 30.11., Mensch)
+    modifiers: { enemySpeed: 1.25 },
+    // B-267: Asphaltweg mit Curbs und Markierungen (Bauvorlage Karte-Rennstrecke, Tokens race-*), gezeichnet in
+    // src/painted-race.js (Maße RACE_TRACK). Boden wie die Wiese (flacher Merge: nur Weg, Farben und Hindernisse neu).
+    theme: {
+      painted: {
+        pathKind: 'asphalt', noVignette: true,
+        // B-268: keine Burg am Ausgang (Mensch, 30.11.): das Ziel markiert der Karo-Zielbogen; Randbäume lichter (Tribünen, Boxen)
+        noCastle: true, treeChance: 0, sideChance: 0, // keine Randbäume (Mensch, 30.11.: wie der Entwurf)
+        mow: [0.07, 0.05], // Mähmuster: Kachel-Schachfelder cream/ink mit Deckkraft hell/dunkel, Feld und Rand
+        noCliffs: true, // keine Klippen-Plateaus im Rand (Entwurf: freier Rasen)
+        // Weg: Grasschatten (path-groove), Kontur (ink), Randlinie (race-line), Asphalt, Fahrbahnmitte
+        path: ['#3a6a2c', '#2b1a10', '#f6f1e4', '#5a5e68', '#6c707a'],
+        // Rennstrecke: Linie/Markierung, Curb rot (flag-red), Bremsspur, Karo dunkel, Reifen, Reifen oben
+        race: { line: '#f6f1e4', red: '#c4452f', rubber: 'rgba(24,22,26,0.32)', karoDark: '#1e1c20', tire: '#2a2626', tireHi: '#5a5454',
+          // B-268 Rand-Deko: Beton, Stahl, Tribüne/Sitzreihen, Landeplatz, Ampel aus, Glas (sky-a, hell), ink, cream
+          concrete: '#ddd5c4', steel: '#9aa3ad', stand: '#4a4a52', standLine: '#6a6a74', pad: '#6a6c72',
+          lampOff: '#5a2a26', glass: ['#cdeefa', '#8fd0e8'], ink: '#2b1a10', cream: '#fff3d2',
+          // Teamfarben (Rennleitung, Fan-Fahnen) (level-3, hp-good, gold, ab-freeze-a, race-team-violet, heart), Weste der Streckenposten (level-3)
+          teams: ['#ff8a3d', '#74d048', '#f2c14e', '#8fd8f2', '#a98ae0', '#e0393e'], vest: '#ff8a3d', heart: '#e0393e',
+          // Werbebanden: race-ad-green, sell-b, gold-dark, ice-deep, race-ad-violet
+          ads: ['#2e7a3a', '#a8412c', '#b9851d', '#1f5d96', '#6a4a9a'],
+          // Publikum: Hemden (heart, gold, hp-good, ab-freeze-a, level-3, race-team-violet, cream, ice-deep), Köpfe race-skin-1..4
+          shirts: ['#e0393e', '#f2c14e', '#74d048', '#8fd8f2', '#ff8a3d', '#a98ae0', '#fff3d2', '#1f5d96'],
+          skins: ['#f0c9a0', '#d9a477', '#a86f48', '#7fbf6a'], shadow: 'rgba(20,30,10,0.35)', lampRed: '#ff4a3a',
+          // B-270 Kiesbett: Fläche, Körner dunkel, Körner hell (race-gravel, race-gravel-dot, race-gravel-light)
+          gravel: ['#dcc9a0', '#a48d68', '#f3e8cc'] },
+        // Reifenstapel außen an den Kurven (17,2) und (12,10): [Form, Maßstab] (Entwurf 48 -> 57)
+        obstacleShapes: { '18,1': ['tires', 1.19], '11,11': ['tires', 1.19] },
       },
     },
   },
@@ -617,6 +667,9 @@ export function waveBonus(wave) {
 // Endlos für Spieler noch nicht fertig: Knopf in der Kartenauswahl ausgegraut („kommt bald“).
 // Testseite (?test) und ?endlos öffnen ihn trotzdem. true = für alle frei.
 export const ENDLESS_RELEASED = false;
+// Alle normalen Karten sind von Anfang an spielbar (Albtraum bleibt an alle Sterne gebunden).
+// false = alte Kette: jede Karte erst nach einem Sieg auf der vorherigen.
+export const ALL_MAPS_OPEN = true;
 export const ENDLESS = {
   hpGrowth: 1.04,
   normal: { every: 10, max: 3 },
@@ -1063,7 +1116,9 @@ export const HUD_BAR = { dimPad: 8 };
 
 // Startbildschirm: Vorschaubild je Kartenkarte (Puffer in px; CSS zeigt es halb so groß, scharf auf HiDPI).
 // Startbildschirm: pageSize Karten je Seite (für die spätere Blätterleiste des Kartenblatts, B-253).
-export const SCREENS = { thumb: { width: 344, height: 240 }, pageSize: 5 };
+// B-266: Blätterleiste der Reiter (Bauvorlage Kartenblatt „Mehr als 6 Karten“, Variante 1): bis tabsMax Karten alle Reiter,
+// darüber ein Fenster mit tabsPerPage Reitern (Richtwert; im Browser zählt, was ins Fenster passt).
+export const SCREENS = { thumb: { width: 344, height: 240 }, pageSize: 5, tabsMax: 6, tabsPerPage: { desktop: 5, phone: 4 } };
 
 // Shop-Karten im Flat-Pop-Stil (B-070): flache Flächen statt Verlauf. main.js setzt die Werte als
 // CSS-Variablen (--card-*) auf #shop, style.css nutzt nur diese Variablen. Schrift auf Karte und
@@ -1192,8 +1247,6 @@ export const SELECT_RING = { width: 0.9, height: 0.35, line: 3, outline: 2, colo
 export const PAINTED_STYLE = {
   unit: 57,                // Kachelgröße des Entwurfs in px; Formen werden mit TILE / unit skaliert
   seed: 42,                // feste Saat (je Karte kommt ein Hash der Karten-ID dazu)
-  fieldVignette: 0.15,     // Vignette im Feld höchstens so dunkel (Test)
-  frameVignette: 0.72,     // starke Vignette nur im Rand (Entwurf Z.39)
   maxOverhang: 0.3,        // Randbäume dürfen höchstens so viele Kacheln ins Feld ragen (Stamm immer im Rand)
   // B-194: Reihe 1 der Albtraum-Rand-Deko: Fuß 8–20 Spiel-px vor der Feldkante, höchstens 34 Spiel-px hoch; chance je Platz
   nmSmall: { foot: [8, 20], maxH: 34, chance: 0.6 },
@@ -1205,6 +1258,7 @@ export const PAINTED_STYLE = {
   flagScale: 0.9125,       // Wellenfahne am Eingang (1,25 x 0,73): das Tuch ragt ins Feld, dort ist nicht bebaubar (MAPS.<id>.flagTiles)
   flagLift: 30,            // Fahne: Fuß so weit über (bzw. Spitze so weit unter) der Wegmitte (Entwurfs-px); Tuch liegt so in einer Kachelzeile
   flagNumber: 35,          // C-Abnahme 10: Zahl auf der Wellenfahne (Entwurfs-px vor Fahnen-Maßstab; ca. 22 CSS-px bei 1280x800)
+  flagNumberDisc: [50, 33, 22], // Grand-Prix-Ring: ink-Kreis hinter der Wellenzahl (Mitte x, y, Radius; Fahnen-Entwurfs-px, Zahl "20" ganz drin)
   flagHitPad: 8,           // Klickfläche der Fahne: Spielraum um die Box (Spiel-px)
   flagTopGap: 64,          // Fahne: Mindestabstand der Spitze zur Canvas-Oberkante (Entwurfs-px); sonst kleiner (Zwei Fronten, Zeile 1)
   obstacleTree: 0.62,      // Baum auf Hindernis-Kachel
@@ -1219,6 +1273,84 @@ export const PAINTED_STYLE = {
   rasterDelay: 150,        // ms: nach einer Größenänderung erst so lange warten, dann neu rastern (bis dahin altes Bild skaliert)
 };
 
+// B-267: Asphaltweg des Grand-Prix-Rings (Bauvorlage Karte-Rennstrecke, Weg-Geometrie und Markierungen), alles in
+// Entwurfs-px (Kachel = PAINTED_STYLE.unit). Nur Optik.
+export const RACE_TRACK = {
+  radius: 38,                         // Eckenradius der gerundeten Mittellinie
+  // Strichbreiten: Grasschatten, Kontur, Randlinie, Curbs, Asphalt, Fahrbahnmitte (Kontur-Ring 9 = 6 Spiel-px, Curb-Band 10)
+  widths: [86, 82, 64, 74, 54, 22],
+  midAlpha: 0.3, grainAlpha: 0.35,    // Deckkraft Fahrbahnmitte und Körnung
+  curb: [52, 71], curbDash: [12, 12], // Curb je Ecke von P - d1*52 bis P + d2*71, rote Striche 12/12
+  line: { w: 3, dash: [14, 14], alpha: 0.8, gap: 60, start: [-71, 260] }, // Mittellinie; ausgespart: Startgerade x -71..260 und je 60 vor/nach Schrift
+  brake: [100, 46, 8, 3],             // Bremsspur: von P - d1*100 bis P - d1*46, seitlich ±8, Strich 3
+  // Startaufstellung: geschlossene Kästen [x0, y0] 37 x 26 (26 x 18 Spiel-px), Strich 4, Ziffer 17 (12 Spiel-px); vor der
+  // Startlinie (links davon), 1 und 3 oben, 2 unten; Start-/Ziellinie [x0, y0, x1, y1] (Karo 6)
+  grid: { slots: [[67, 122], [25, 137], [-17, 122]], size: [37, 26], w: 4, digit: 17 },
+  startLine: [108, 121.5, 120, 163.5], finishLine: [-14, 634.5, -2, 676.5], karo: 6,
+  // Schriftzüge: [Text, x, Grundlinie y, Drehung]; 28 px (20 Spiel-px), Sperrung 1,5, Kontur ink 5; Breite je Zeichen (textLength)
+  labels: [['START', 185, 151, 0], ['ZIEL', 200, 664, 0]],
+  // Kurvenschrift: [Text, Kacheln in Leserichtung]; folgt der gerundeten Mittellinie, mittig auf dem Stück. Nur wo der Name
+  // wirklich passt (Mensch, 04.12.): SCHIKANE = Rechts-Links-Kombination (12,10)-(12,8) mit 2 Kacheln dazwischen
+  curveLabels: [['SCHIKANE', [[8, 8], [12, 8], [12, 10], [16, 10]]]],
+  font: 28, spacing: 1.5, charW: 21, textH: 28, outline: 5,
+  // B-270: Kiesbett-Auslaufzonen außen an den schnellen Kurven (Entwurf „Grand-Prix-Ring: Auslaufzonen“, Variante A).
+  // corners: [Spalte, Zeile, Außenradius, Auslauf]; Fächer um den Bogenmittelpunkt der Wegecke (Innenradius inner),
+  // Einlauf entry[0] gerade + entry[1] schräg, Auslauf gerade + Abschrägung chamfer. K6 und K7 getrennt (Mensch, 04.12.).
+  // Kontur ink (Deckkraft, Breite 3 = 2,1 Spiel-px, Handy mind. 2 Spiel-px), Ebene Deckkraft alpha; Kornmuster grain px,
+  // dots [x, y, r, 0 = race-gravel-dot | 1 = race-gravel-light]. Kacheln mit Mittelpunkt im Umriss sind gesperrt (MAPS.race.gravel).
+  runoff: {
+    corners: [[5, 2, 120, 51], [17, 2, 120, 63], [17, 10, 128, 74], [12, 10, 120, 0]],
+    inner: 74, entry: [34, 34], chamfer: 28, arcStep: 6,
+    outline: [0.55, 3], alpha: 0.85,
+    grain: 9, dots: [[2, 2, 1.1, 0], [6.5, 3, 0.8, 1], [4, 6.5, 0.9, 0], [8, 7.5, 0.7, 1]],
+  },
+};
+
+// B-268: Rand-Deko des Grand-Prix-Rings (Bauvorlage Karte-Rennstrecke, „Rand-Deko“), Entwurfs-px, Feld ab 0,0, Fuß = unten Mitte.
+// Boxen [x0, y0, x1, y1]. Nur Optik. Angleichung an den Entwurf (30.11.): Tribüne und Ampel im linken Rand, Landeplatz rechts,
+// Rennleitung (Turm) rechts; oben und unten nur Kleinteile. Boxengasse und Garagen entfernt (Mensch, 04.12.).
+export const RACE_DECO = {
+  seed: 7,                                       // Zufall des Publikums (Hemd, Kopf, springende Köpfe)
+  head: { r: 3.2, body: [4.5, 3], bodyDy: 5 },   // Kopf r, Schultern rx/ry und Abstand unter dem Kopf
+  cheer: 24,                                     // springende Köpfe (Marke crowd, fehlen im Rasterbild)
+  // Haupttribüne links, senkrecht: 5 Spalten Köpfe (Abstand 12, Reihen 13, Spalten versetzt 6), Dachkante außen links
+  // 7 (ink) + 3 (flag-red, Strich 14/14); davor zum Feld hin die Werbebanden (senkrecht) und eine Leitplanke
+  stand: { box: [-114, 196, -40, 536], cols: [-102, -90, -78, -66, -54], row0: 206, step: 13, shift: 6, roof: [7, 3, 14] },
+  ads: { x: [-38, -26], h: 68, font: 9, maxText: 62, texts: ['GOBLIN-GRIP REIFEN', 'OGERKRAFT ÖL', 'FUNKENBRÄU', 'TROLLHAMMER BREMSEN', 'KOBOLD-KOLBEN'] },
+  // Haupttribüne oben (wieder da, 30.11.): über die ganze Breite samt Seitenzonen, liegt teils hinter der HUD-Leiste.
+  // Köpfe als Muster (tile Köpfe breit), Abstand 12, Reihen 13, versetzt 6; Dachkante wie links. cheer = springende Köpfe
+  // oben (auf dem Raster des Musters, in den Lücken der HUD-Leiste), die übrigen springen auf der linken Tribüne.
+  // Werbebanden davor y -13..-1, Felder 140 breit, Texte und Farben wie links (Reihenfolge ab x 0 fortlaufend)
+  top: { box: [-2000, -54, 3140, -14], rows: [-42, -29, -16], step: 12, shift: 6, tile: 10,
+    cheer: [[-156, -42], [-114, -29], [-84, -42], [486, -29], [504, -42], [810, -29], [1164, -42], [1206, -29], [1248, -42], [1290, -29]],
+    ads: { y: [-13, -1], w: 140, maxText: 130 } },
+  // Startampel links neben der Wellenfahne: Kasten 36 x 86, 5 Lampen r 7 senkrecht im Abstand 15, Mast bis zum Fuß
+  lights: { box: [-146, 2, -110, 88], lampX: -128, lamps: [15, 30, 45, 60, 75], r: 7, foot: 97 },
+  // Zielbogen an der Ausfahrt: Pfosten x -7 (Füße y 618 und 698), Banner Karo, Schild ink 14 x 36, „ZIEL“ 11 px, 3 Herzwimpel r 5
+  arch: { x: -7, feet: [618, 698], banner: [-20, 560, 6, 640], sign: [14, 36], font: 11, pennants: [-16, -7, 2], pennantY: 552, pennantR: 5 },
+  // Rennleitung rechts als Turm (Mitte x 1220): Sockel 84 x 58 (Beton, 2 Fenster, Tür), Schaft 34 breit (level-3, 2 Fenster,
+  // Karo-Band 14), Glaskanzel 68 x 40, Dach (flag-red) 88 -> 48 breit, 18 hoch; Fahnenmast bis y 22, Rotlicht am Dach; Aufschrift 11 px
+  // Rennleitung so weit links, dass Rotlicht und Mastfahne (Bewegungsschicht) im Canvas-Rand liegen (bis x 1211), Mensch 04.12.
+  control: { x: 1186, foot: 330, base: [76, 58], shaft: [34, 136], karoH: 14, glass: [68, 40], roof: [88, 48, 18], mastTop: 22, beacon: [1204, 72], font: 11, textY: 348, text: 'RENNLEITUNG' },
+  grill: { at: [-150, 590], size: [16, 10] },
+  // Landeplatz rechts, wo die Boxengasse war (Mensch, 04.12.): Platz r 32, Ring r 27 (Strich 7/6); Hubschrauber Maßstab 0,68,
+  // Mitte Rumpf (Nabe des Rotors darüber), Rotorblatt halb 22 Spiel-px. Alles im Canvas-Rand rechts (x 1140..1211), sonst
+  // schneidet die Canvas-Kante den Rotor ab (der lag links außerhalb und drehte nur als Stummel)
+  pad: { at: [1176, 600], r: 32, ring: 27, dash: [7, 6], heli: [1178, 597], scale: 0.68, blade: 22 },
+  // Streckenposten (Fuß), Box 18 x 44; Fahnentuch in der Bewegungsschicht
+  marshals: [[-152, 300], [-152, 470], [1158, 250], [300, 846]], marshalBox: [18, 44],
+  // Reifenstapel im Rand (Fuß, Form wie Hindernis, Maßstab 1,19)
+  tires: [[-24, 852], [930, 852], [1300, 852], [1300, 300]], tireScale: 1.19,
+  // Leitplanken: [x0, y0, x1, y1] als Mittellinie, Strich 6 ink + 3 race-steel: vor der Tribüne, oben, rechts, unten
+  rails: [[-21, 196, -21, 536], [300, -2, 1000, -2], [1143, 130, 1143, 340], [380, 802, 860, 802]], railW: [6, 3],
+  // B-269 Bewegung: Fähnchen im Publikum (Mast oben, Entwurfs-px), Mast 6 Spiel-px, Tuch 6 x 4;
+  // Karo-Fahne der Rennleitung 20 x 13 Spiel-px (nach links); Fahnen der Posten (Drehpunkt Fuß + (12, -36))
+  fanFlags: [[-96, 228], [-96, 314], [-84, 398], [-96, 482], [-60, 520], [-120, -62], [492, -62], [1260, -62]], // 5 links, 3 oben
+  fanFlag: { w: 6, h: 4, pole: 6 }, controlFlag: { w: -20, h: 13, tip: 1.6 }, marshalPivot: [12, -36],
+  marshalFlags: ['#74d048', '#f2c14e', '#3a7bd5', '#f2c14e'], // grün (hp-good), gelb (gold), blau (castle-flag), gelb
+  smoke: { color: '#f6f1e4', alpha: 0.6, r: 3, lift: 13, period: 3 }, // Grillrauch (race-line)
+};
+
 // Stil 1, Plan G9: Palette und Elemente des gemalten Hintergrunds. Basis = Wiese (Farben aus dem Entwurf);
 // andere Karten überschreiben einzelne Schlüssel über MAPS.<id>.theme.painted (themed(), flacher Merge). Nur Optik.
 export const PAINTED_PALETTE = {
@@ -1227,7 +1359,6 @@ export const PAINTED_PALETTE = {
   lit: [1, 0.93, 0.45], litOpacity: 0.55,      // helle Flecken
   grainOpacity: 0.18,
   sun: ['#fff0b0', '#ffd980'],                 // Licht oben links (innen, außen)
-  vignette: '#0c1a1c',
   // Weg von außen nach innen: Grasschatten 86, Kontur 72, Kante 64, Fläche 54, Mitte 30; dann helle und dunkle Punkte
   path: ['#3a6a2c', '#2b1a10', '#8f5f34', '#d5a566', '#e8c185'], pathDots: ['#fff2c8', '#8f5f34'],
   dotKind: 'flower',                           // Tupfen im Feld: flower, crystal, leaf, ember
@@ -1740,6 +1871,7 @@ export const SOUND = {
       twin:    { file: 'music-twin', gain: 0.55 },
       volcano: { file: 'music-volcano', gain: 0.6 },
       graveyard: { file: 'music-volcano', gain: 0.6 }, // B-211: Vorschlag, eigener Titel offen
+      race:    { file: 'music-old-tower-inn', gain: 1 }, // B-266: wie die Wiese (Entscheidung des Menschen)
     },
     // B-187: eigener Titel je Karte im Albtraum-Modus (Vorrang vor dem Kartentitel). Format wie byMap;
     // file: null = kein eigener Albtraum-Titel -> Kartentitel, dann Rückfall file. gain wie bei byMap.
@@ -1794,7 +1926,6 @@ export const NIGHT_STYLE = {
   tint: '20,12,40', tintAlpha: 0.47,          // night-tint, Mischmodus multiply
   ember: '255,90,42', emberAlpha: 0.26,       // night-ember: rotes Licht von unten
   emberX: 0.7, emberY: 1.0, emberRadius: 0.6, // Mitte in Feldbreite/-höhe, Radius in Felddiagonalen
-  vignette: '8,4,16', vignetteAlpha: 0.64, vignetteInner: 0.45, // night-vignette, innen durchsichtig (Anteil des Radius)
   // Glut am Weg (pro Frame): Anzahl, seitlicher Abstand zur Wegmitte in Kacheln, Kern/Hof in Spiel-px, Takt in s
   glowCount: 10, glowSide: 0.6, glowCore: 3, glowHalo: 7, glowPeriod: 1.8, glowPhaseStep: 0.2,
   glowHot: '255,229,138', glowLava: '255,122,31', // lava-hot / lava
@@ -1825,6 +1956,14 @@ export const NM_MOTION = {
   pulse: { period: 2.6, alpha: [0.45, 1], r: 14 },
   smoke: { period: 3.6, lift: 60, grow: [0.6, 1.6], r: 10, fade: 0.15 },
   bob: { period: 3.2, amp: 9 },
+  // B-269 Grand-Prix-Ring (Spiel-px, Sekunden): Fahne flattert (Scherung, Tuchspitze hebt sich um tip), Rotor dreht
+  // (scaleX 1 -> -1 -> 1), Startampel (alle step s eine Lampe mehr, hold s alle an, dann aus; reduced: still Lampen an),
+  // Rotlicht (an für den Anteil on, sonst Deckkraft off), Publikum springt (Kopf r, Schultern body, Sprung jump)
+  flutter: { period: 1.6, tip: 1.2 },
+  spin: { period: 0.5, blade: 34, width: [3, 1.4] },
+  lamp: { period: 4.8, step: 0.6, hold: 0.6, n: 5, still: 3, r: 4.9 },
+  beacon: { period: 1.2, on: 0.6, off: 0.2, r: 2.5 },
+  cheer: { period: 0.9, jump: 2, r: 2.2, body: [3.2, 2.1], bodyDy: 3.5 },
   sprite: 32,
   maxDesktop: 60,
   maxCompact: 28,

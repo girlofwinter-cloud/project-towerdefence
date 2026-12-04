@@ -232,7 +232,7 @@ test('B-113: audio.js läuft ohne Web Audio (Node) ohne Fehler', async () => {
 
 // ---------- Tester-Ergänzungen (Randfälle) ----------
 import { stepGame } from '../src/game.js';
-import { MAP_ORDER } from '../src/progress.js';
+import { MAP_ORDER, NIGHTMARE_MAP_ORDER } from '../src/progress.js';
 
 test('B-113 Rand: echtes Leck (angeschlagener Gegner läuft durch) -> lifeLost, aber kein death', () => {
   const state = createGame();
@@ -1016,7 +1016,7 @@ test('B-187: Albtraum-Titel je Karte hat Vorrang, sonst Kartentitel, Normalmodus
 test('B-187: Auslieferungsstand Albtraum-Musik je Karte (Format, Faktoren, Dateien)', () => {
   const M = SOUND.music;
   const N = M.nightmare.byMap;
-  assert.deepEqual(Object.keys(N).sort(), [...MAP_ORDER].sort(), 'jede Karte hat einen Albtraum-Eintrag');
+  assert.deepEqual(Object.keys(N).sort(), [...NIGHTMARE_MAP_ORDER].sort(), 'jede Karte mit Albtraum hat einen Albtraum-Eintrag (B-266)');
   for (const [id, e] of Object.entries(N)) {
     // Datei folgt (null) oder gültiger Name, der existiert, mit gültigem Faktor
     assert.ok(e.file === null || /^[a-z0-9-]+$/.test(e.file), id);

@@ -678,3 +678,38 @@ Freigegeben am 28.11.2026: als B-249 bis B-252 in `docs/BACKLOG.md` (umnummerier
 - Status: vorschlag
 - Aufwand: S
 - Idee: Aus dem Test von B-258: `stormCenter` zählt Irrlichter mit (mit Schild sogar mit protectWeight), `stormStep` filtert sie aber heraus (sie weichen Flächenschaden aus). Steht ein Irrlicht allein, ist der Einschlag verschenkt. Irrlichter in der Zielwahl auslassen.
+
+### B-271: Grand-Prix-Ring: Bremstafeln 3-2-1 vor Kurve (17,10)
+- Status: verworfen (Mensch 04.12.: nur Kiesbett B-270 gebaut)
+- Aufwand: S
+- Idee: Drei Bremstafeln 3-2-1 im rechten Rand neben der Geraden vor K6 (x 1136 Entwurfs-px, Zeile 6,6–8,6), Skizze im Artboard „Weitere Ideen“. Kein Bauplatz betroffen.
+- Akzeptanzkriterien:
+  - Tafeln ganz im Rand, nicht auf Feldkacheln; Test decor (dayReserve deckt die Box).
+
+### B-272: Grand-Prix-Ring: gemähtes Karo im leeren Innenfeld
+- Status: verworfen (Mensch 04.12.: nur Kiesbett B-270 gebaut)
+- Aufwand: S
+- Idee: Flaches Karo-Mähmuster im Innenfeld Spalte 13–16, Zeile 4–7, Deckkraft höchstens 0,14, bleibt bebaubar (Skizze „Weitere Ideen“).
+- Akzeptanzkriterien:
+  - Türme und Bauvorschau auf dem Karo klar lesbar (Screenshot); nur Optik.
+
+### B-273: Grand-Prix-Ring: Siegerpodest mit Pokal beim ZIEL
+- Status: verworfen (Mensch 04.12.: nur Kiesbett B-270 gebaut)
+- Aufwand: S
+- Idee: Siegerpodest mit Pokal im linken Rand unten beim ZIEL (x 18–138, y 660–740 Entwurfs-px), Gegenstück zur Startampel. Achtung: muss im Canvas-Rand liegen, wenn es sich bewegen soll (links außerhalb des Canvas steht alles still).
+- Akzeptanzkriterien:
+  - Liegt im Rand, verdeckt Ziel-Bogen und Weg nicht; Test decor.
+
+### B-274: Grand-Prix-Ring: Kies-Spritzer schneller Gegner in den Auslaufzonen
+- Status: verworfen (Mensch 04.12.: nur Kiesbett B-270 gebaut)
+- Aufwand: M
+- Idee: Schnelle Gegner werfen in den Zonen K1, K5, K6, K7 3–5 Kieskörner auf (macht Tempo sichtbar). Nur Zeichnen, entfällt bei reduzierter Bewegung. Setzt B-270 voraus.
+- Akzeptanzkriterien:
+  - Teilchen gedeckelt (Desktop/Handy), keine bei reduced motion; Test fx.
+
+### B-275: Grand-Prix-Ring: Posten und Tribüne reagieren auf das Spiel
+- Status: verworfen (Mensch 04.12.: nur Kiesbett B-270 gebaut)
+- Aufwand: M
+- Idee: Boss auf der Strecke → Streckenposten zeigen gelbe Flaggen; geschaffte Welle → Karo-Flagge schwenken, Tribüne macht La-Ola. Liest nur den Spielzustand, keine Änderung der Spiel-Logik. Hinweis: Tribüne und linke Posten liegen außerhalb des Canvas und bewegen sich heute gar nicht (siehe Befund Bewegung außerhalb des Canvas) – vorher lösen.
+- Akzeptanzkriterien:
+  - Zustand nur gelesen (kein Eingriff in `game.js`); Test render für Flaggenfarbe je Zustand; reduced motion: still.

@@ -2,7 +2,7 @@
 
 Erzeugt aus `tokens.json` mit `node scripts/design-tokens.mjs`. Nicht von Hand ändern.
 
-## Farben (416)
+## Farben (443)
 
 | Token | Wert | Verwendung |
 |---|---|---|
@@ -182,6 +182,33 @@ Erzeugt aus `tokens.json` mit `node scripts/design-tokens.mjs`. Nicht von Hand �
 | `map-graveyard-stone-light` | `#e8ecf8` | Karte Nachtfriedhof B (B-246): Glanzstrich auf Stein (Deckkraft 0,45-0,5). |
 | `map-graveyard-hollow` | `#0c0814` | Karte Nachtfriedhof B (B-246): Astloch im kahlen Baum. |
 | `map-graveyard-bark-light` | `#8a8ab0` | Karte Nachtfriedhof B (B-246): Glanz am Stamm des kahlen Baums (Deckkraft 0,5). |
+| `race-line` | `#f6f1e4` | Karte Grand-Prix-Ring (B-267): Randlinie des Asphaltwegs, Markierungen, Curb-Weiß, Karo hell. |
+| `race-asphalt` | `#5a5e68` | Karte Grand-Prix-Ring (B-267): Asphaltfläche (Weg earth), Schiefer; so dunkel wie der Test Kontur gegen Weg erlaubt (Helligkeit gegen ink Abstand 0,255). |
+| `race-asphalt-light` | `#6c707a` | Karte Grand-Prix-Ring (B-267): Fahrbahnmitte (Deckkraft 0,3). |
+| `race-mow-light` | `rgba(255,243,210,0.07)` | Karte Grand-Prix-Ring: Mähmuster, helle Kachel-Schachfelder (cream, Deckkraft 0,07) über Feld und Rand (Palette mow). |
+| `race-mow-dark` | `rgba(43,26,16,0.05)` | Karte Grand-Prix-Ring: Mähmuster, dunkle Kachel-Schachfelder (ink, Deckkraft 0,05). |
+| `race-rubber` | `rgba(24,22,26,0.32)` | Karte Grand-Prix-Ring (B-267): Bremsspuren vor den Kurven. |
+| `race-karo-dark` | `#1e1c20` | Karte Grand-Prix-Ring (B-267): Karo dunkel (Start-/Ziellinie, Muster p-karo). |
+| `race-tire` | `#2a2626` | Karte Grand-Prix-Ring (B-267): Reifen des Reifenstapels. |
+| `race-tire-hi` | `#5a5454` | Karte Grand-Prix-Ring (B-267): Reifen oben (Lauffläche des obersten Reifens). |
+| `race-concrete` | `#ddd5c4` | Karte Grand-Prix-Ring (B-268): Beton der Garagen und der Rennleitung. |
+| `race-steel` | `#9aa3ad` | Karte Grand-Prix-Ring (B-268): Stahl: Leitplanken, Masten, Pfosten. |
+| `race-stand` | `#4a4a52` | Karte Grand-Prix-Ring (B-268): Tribünen-Grund. |
+| `race-stand-line` | `#6a6a74` | Karte Grand-Prix-Ring (B-268): Sitzreihen der Tribünen. |
+| `race-pit-dark` | `#2e2b2b` | Karte Grand-Prix-Ring (B-268): Garagentor innen (offen). |
+| `race-pad` | `#6a6c72` | Karte Grand-Prix-Ring (B-268): Hubschrauber-Landeplatz. |
+| `race-lamp-off` | `#5a2a26` | Karte Grand-Prix-Ring (B-268): Startampel, Lampe aus. |
+| `race-lamp-red` | `#ff4a3a` | Karte Grand-Prix-Ring (B-268): Startampel, Lampe an (Bewegung, B-269). |
+| `race-team-violet` | `#a98ae0` | Karte Grand-Prix-Ring (B-268): Teamfarbe violett (Garage 5), Publikum-Hemd. |
+| `race-ad-green` | `#2e7a3a` | Karte Grand-Prix-Ring (B-268): Werbebande GOBLIN-GRIP REIFEN, Fankurven-Banner. |
+| `race-ad-violet` | `#6a4a9a` | Karte Grand-Prix-Ring (B-268): Werbebande KOBOLD-KOLBEN. |
+| `race-skin-1` | `#f0c9a0` | Karte Grand-Prix-Ring (B-268): Publikum Kopf hell. |
+| `race-skin-2` | `#d9a477` | Karte Grand-Prix-Ring (B-268): Publikum Kopf mittel. |
+| `race-skin-3` | `#a86f48` | Karte Grand-Prix-Ring (B-268): Publikum Kopf dunkel. |
+| `race-skin-4` | `#7fbf6a` | Karte Grand-Prix-Ring (B-268): Publikum Kopf Goblin. |
+| `race-gravel` | `#dcc9a0` | Karte Grand-Prix-Ring (B-270): Kiesbett der Auslaufzonen (Fläche, Ebene Deckkraft 0,85). |
+| `race-gravel-dot` | `#a48d68` | Karte Grand-Prix-Ring (B-270): Kieskörner dunkel (Kornmuster 9 px). |
+| `race-gravel-light` | `#f3e8cc` | Karte Grand-Prix-Ring (B-270): Kieskörner hell (Kornmuster 9 px). |
 | `nm-graveyard-mud-core` | `#1a0e14` | Karte Nachtfriedhof B (B-246): Albtraum: Moorweg Fläche (Entwurf #2a1a20, dunkler gesetzt: Kontrast zu nm-graveyard-2 1,51:1). |
 | `nm-graveyard-mud-wet` | `#0c060a` | Karte Nachtfriedhof B (B-246): Albtraum: nasse Spurrinnen. |
 | `nm-graveyard-mud-clod` | `#5a3a40` | Karte Nachtfriedhof B (B-246): Albtraum: Erdklumpen-Striche. |
@@ -554,6 +581,9 @@ Knopf- und Feldgrößen. Tippziel nie unter 44 px.
 | `size-map-thumb` | `196px x 136px` | Vorschaubild der Kartenkarte (Seitenverhältnis 344:240, cover), Desktop 196 x 136, Handy quer 128 x 88. |
 | `size-book` | `820px x 570px` | Kartenblatt (B-253): aufgeschlagenes Buch Desktop 820 x 570; Handy quer 844: 700 x 310, 667: 523 x 295. |
 | `size-map-tab` | `356px x 80px` | Kartenblatt (B-253): Reiter rechts neben dem Buch Desktop 356 x 80; Handy quer 116 x 46 (667: 116 x 44). |
+| `size-tabs-bar` | `356px x 44px` | Blätterleiste oben/unten ab 7 Karten (B-266), radius-pill-l, wie runder Knopf, Schrift 18 px; Handy quer 116 x 44, radius-plaque, Schrift 15 px. |
+| `size-tabs-window` | `5 Reiter` | Fenster zwischen den Blätterleisten (B-266), Einrast-Scrollen; Desktop 5 Reiter (80, Lücke 18; bei 520–799 px Höhe 76, Lücke 16), Handy quer 4 Reiter (46/44, Lücke 6); Polster links 28/16 px für den gewählten Reiter. |
+| `size-tabs-new` | `13px` | Marke „neu“ an der unteren Blätterleiste (B-266): gold, Kontur 2 ink, Radius 9, Schrift 13 px. |
 | `size-play-h` | `74px` | Kartenblatt (B-253): Höhe des Goldknopfs im Buch Desktop 74; Handy quer 52. |
 | `size-book-preview` | `356px x 240px` | Kartenblatt (B-253): Kartenvorschau auf der linken Buchseite Desktop 356 x 240; Handy quer 844: 322 x 150, 667: 196 x 118. |
 | `size-end-card` | `520px` | Spielende-Plakette Breite (höchstens 100vw − 56). |

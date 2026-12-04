@@ -10,6 +10,7 @@ import { riverLine, lakeOutline } from './render-water.js';
 import { lavaGeometry, poolOutline } from './render-lava.js';
 import { nightmareOf } from './nm-maps/index.js';
 import { graveyardScene, graveyardDefs, yardsSvg, mudSvg, fenceSvg, yardFigSvg, GNARL, CHAPEL } from './painted-graveyard.js';
+import { raceScene, raceSvg, TIRES } from './painted-race.js';
 
 // Plan G9: Palette einer Karte (Wiese = Basis, andere Karten über theme.painted)
 // B-194: Albtraum-Look (look 'nightmare', auch Nacht-Look B-185): darüber flach nightmareOf(mapId).painted (src/nm-maps/<id>.js)
@@ -53,7 +54,7 @@ const BARE = { w: 72, h: 90, svg: (c) => `<ellipse cx="42" cy="86" rx="24" ry="5
   + `<path d="${BARE_BRANCHES}" stroke="${c.trunk[1]}" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`
   + `<path d="M35 70 V60" stroke="${c.pine[3]}" stroke-width="2" stroke-linecap="round" opacity=".7"/>` };
 // B-246: kahler Baum und Kapellenruine des Nachtfriedhofs (painted-graveyard.js)
-const TREE_SHAPES = { pine: PINE, round: ROUND, bare: BARE, gnarl: GNARL, chapel: CHAPEL };
+const TREE_SHAPES = { pine: PINE, round: ROUND, bare: BARE, gnarl: GNARL, chapel: CHAPEL, tires: TIRES };
 // Formen für die Kartendateien (src/nm-maps, z. B. Lichtung am Eis-See): als Argument von svgDeco/daySvgDeco statt Import (kein Kreis)
 const MAP_SHAPES = { pine: PINE, bare: BARE, rock: ROCK };
 // B-194: Form nach Name, im Albtraum zuerst aus den Formen der Karte (nm-maps/<id>.js shapes)
@@ -65,8 +66,7 @@ const FLAG = { w: 110, h: 120, top: 0, left: 0, right: 94, base: 117, parts: [[1
 // Klippen-Plateaus (Z.54–58 oben, Z.60–64 Mitte unten): Umriss im Entwurf, ohne Verschiebung; Farben: Plateau, Wand (p-cliff), Rillen
 const CLIFF_TOP = { box: [395, -20, 730, 108], svg: (c) => `<path d="M395 -20 H730 V52 Q700 70 640 62 Q560 74 500 60 Q430 70 395 52 Z" fill="${c.cliff[0]}" stroke="${OL}" stroke-width="4" stroke-linejoin="round"/><path d="M395 52 Q430 70 500 60 Q560 74 640 62 Q700 70 730 52 V92 Q690 108 640 98 Q560 110 500 98 Q430 108 395 92 Z" fill="url(#p-cliff)" stroke="${OL}" stroke-width="4" stroke-linejoin="round"/><path d="M430 66 V92 M480 64 V98 M560 70 V104 M620 66 V96 M690 62 V94" stroke="${c.cliff[4]}" stroke-width="3" stroke-linecap="round" opacity=".7"/>` };
 const CLIFF_LOW = { box: [568, 610, 770, 730], svg: (c) => `<path d="M575 628 Q640 610 740 622 Q770 640 760 668 Q720 692 650 688 Q590 692 568 664 Z" fill="${c.cliff[1]}" stroke="${OL}" stroke-width="4" stroke-linejoin="round"/><path d="M568 664 Q590 692 650 688 Q720 692 760 668 V706 Q720 730 650 724 Q590 730 568 700 Z" fill="url(#p-cliff)" stroke="${OL}" stroke-width="4" stroke-linejoin="round"/><path d="M600 692 V716 M650 690 V722 M705 688 V716" stroke="${c.cliff[4]}" stroke-width="3" stroke-linecap="round" opacity=".7"/>` };
-const WOB = 8;
-const RING_INSET = 30; // Maske der Rand-Vignette: Feld-Schwarz reicht so weit (Entwurfs-px) in den Rand, Weichzeichnung ~3 sigma // Versatz durch den Wackel-Filter höchstens (scale 14 / 2 + Rand)
+const WOB = 8; // Versatz durch den Wackel-Filter höchstens (scale 14 / 2 + Rand)
 
 // Deterministischer Zufall je Karte (wie geo() im Entwurf, Z.219f)
 function rng(mapId) {
@@ -177,6 +177,7 @@ export function buildPaintedScene(state, look = 'normal') {
   const flagTiles = state.flagTiles || new Set(); // Fahnen-Kacheln: dort keine Tupfen (Fahne steht darüber)
   const water = state.water || new Set();
   const lavaTiles = state.lava || new Set();
+  const gravel = state.gravel || new Set(); // Kiesbett der Rennstrecke: dort keine Tupfen
   const scene = { mapId, look, eyes: [], marks: {}, paths: paths.map(pathPoints), trees: [], rocks: [], flowers: [], cliffs: [], castles: [], flags: [], river: null, lakes: [], bridges: [], lava: null };
 
   // Lava (Plan G9): aus den Lavakacheln der Karte (Geometrie wie render-lava.js), Enden bis über den Canvas-Rand
@@ -231,7 +232,8 @@ export function buildPaintedScene(state, look = 'normal') {
     scene.gy = graveyardScene(map, rng(mapId));
     scene.yards = scene.gy.yards;
     scene.mud = scene.gy.mud;
-  } else scene.yards = (map.graveyards || []).filter((g) => g.tiles?.length).map((g) => {
+  } else if (pal.pathKind === 'asphalt') scene.race = raceScene(map); // B-267: Curbs und Markierungen des Grand-Prix-Rings
+  if (pal.pathKind !== 'mud') scene.yards = (map.graveyards || []).filter((g) => g.tiles?.length).map((g) => {
     // B-212: Friedhöfe: Fläche in Entwurfs-px, Grabsteine in den Ecken, Gruft in der Mitte
     const cs = g.tiles.map((t) => t[0]), rs = g.tiles.map((t) => t[1]);
     const c0 = Math.min(...cs), r0 = Math.min(...rs), c1 = Math.max(...cs), r1 = Math.max(...rs);
@@ -253,7 +255,8 @@ export function buildPaintedScene(state, look = 'normal') {
     scene.flags.push(flagAt(start, (c, r) => ![blocked, obstacles, water, lavaTiles].some((set) => set.has(`${c},${r}`))));
     // Mehrere Wege mit gemeinsamem Ausgang (Zangenangriff, Zwei Fronten): eine Burg
     const castle = landmark('castle', CASTLE, P.castleScale, end);
-    if (!scene.castles.some((c) => c.tx === castle.tx && c.ty === castle.ty)) scene.castles.push(castle);
+    // B-268: Grand-Prix-Ring ohne Burg (Mensch): den Ausgang markiert der Zielbogen
+    if (!pal.noCastle && !scene.castles.some((c) => c.tx === castle.tx && c.ty === castle.ty)) scene.castles.push(castle);
     for (const e of [start, end]) {
       const k = P.keepOut;
       if (e.side === 'left') keep.push([-MU - 50, e.y - k, 0, e.y + k]);
@@ -274,11 +277,11 @@ export function buildPaintedScene(state, look = 'normal') {
     keep.push([lx - rx - 22, ly - ry - 18, lx + rx + 22, ly + ry + 18]);
   }
   const cliffTop = { kind: 'cliffTop', shape: CLIFF_TOP, dx: -71, dy: -CLIFF_TOP.box[3] - WOB };
-  const cliffLow = { kind: 'cliffLow', shape: CLIFF_LOW, dx: -71, dy: FH + WOB - CLIFF_LOW.box[1] };
+  const cliffLow = { kind: 'cliffLow', shape: CLIFF_LOW, dx: pal.cliffLowDx ?? -71, dy: FH + WOB - CLIFF_LOW.box[1] };
   for (const c of [cliffTop, cliffLow]) {
     const [x0, y0, x1, y1] = c.shape.box;
     c.box = [x0 + c.dx - WOB, y0 + c.dy - WOB, x1 + c.dx + WOB, y1 + c.dy + WOB];
-    if (!nm?.noCliffs && !keep.some((k) => overlap(k, c.box))) scene.cliffs.push(c);
+    if (!nm?.noCliffs && !(!nm && pal.noCliffs) && !keep.some((k) => overlap(k, c.box))) scene.cliffs.push(c);
   }
   keep.push(...scene.flags.map((l) => l.box), ...scene.castles.map((l) => l.box), ...scene.cliffs.map((c) => c.box));
 
@@ -323,8 +326,9 @@ export function buildPaintedScene(state, look = 'normal') {
         // B-246: eigene Form je Hindernis-Kachel (Kapelle steht wie ein Fels, kahler Baum wie ein Baum); Albtraum-Formen gehen vor
         const own = !nm?.obstacle && pal.obstacleShapes?.[key];
         if (own) {
-          const [kind, s] = own, rockLike = kind === 'chapel';
-          (rockLike ? scene.rocks : scene.trees).push(figure(kind, shapeOf(kind, nm), cx(c), cy(r) + (rockLike ? 16 : 26), s));
+          // B-267: Reifenstapel steht wie ein Fels, Fuß wie ein Baum (Stapel füllt die ganze Kachel)
+          const [kind, s] = own, rockLike = kind === 'chapel' || kind === 'tires';
+          (rockLike ? scene.rocks : scene.trees).push(figure(kind, shapeOf(kind, nm), cx(c), cy(r) + (kind === 'chapel' ? 16 : 26), s));
         } else if (obstacleKind(c, r) === 'rock') {
           const kind = nm?.obstacle?.rock ?? 'rock';
           scene.rocks.push(figure(kind, shapeOf(kind, nm), cx(c), cy(r) + 16, P.obstacleRock));
@@ -335,7 +339,7 @@ export function buildPaintedScene(state, look = 'normal') {
         }
         continue;
       }
-      if (blocked.has(key) || water.has(key) || lavaTiles.has(key) || flagTiles.has(key)) continue;
+      if (blocked.has(key) || water.has(key) || lavaTiles.has(key) || flagTiles.has(key) || gravel.has(key)) continue;
       // Tupfen der Karte (Blumen, Eiskristalle, Laub, Glut) nur auf freien Kacheln
       if (v < pal.dotChance) scene.flowers.push({ kind: pal.dotKind, x: f(cx(c) + jx * 1.6), y: f(cy(r) + jy * 2), c, r, colors: [0, 1, 2].map((i) => pal.dots[(i + Math.floor(v * 100)) % pal.dots.length]) });
     }
@@ -475,7 +479,7 @@ const DOTS = {
     + `<circle cx="${f(x + 8)}" cy="${f(y + 4)}" r="1.6" fill="${a}" opacity=".8"/><circle cx="${f(x - 7)}" cy="${f(y + 5)}" r="2.2" fill="${c}"/></g>`,
 };
 
-// Filter und Verläufe (Z.33–48, nur was der Hintergrund braucht); Vignette im Feld höchstens fieldVignette.
+// Filter und Verläufe (Z.33–48, nur was der Hintergrund braucht); keine Vignette (Regel: kein dunkler Rand).
 // c.sunAlpha: Deckkraft des Lichts innen/Mitte (B-246 Nachtfriedhof: schwaches Mondlicht), sonst .55/.12
 // box: gemalte Fläche (Canvas plus Seitenzonen) in Entwurfs-px. Verläufe liegen im Nutzerraum auf dem Canvas-Rechteck
 // (wie objectBoundingBox des Canvas), damit Seitenzonen sie nahtlos fortsetzen, ohne das Bild im Canvas zu ändern.
@@ -489,11 +493,6 @@ function defs(c, box, extra = '') {
     + '<filter id="p-grain"><feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="2" seed="2"/><feColorMatrix values="0 0 0 0 0.2  0 0 0 0 0.12  0 0 0 0 0.05  0 0 0 0.6 -0.2"/></filter>'
     + `<linearGradient id="p-gr" ${ON_CANVAS} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c.ground[0]}"/><stop offset=".55" stop-color="${c.ground[1]}"/><stop offset="1" stop-color="${c.ground[2]}"/></linearGradient>`
     + `<radialGradient id="p-sun" ${ON_CANVAS} cx="0.1" cy="0.05" r="0.85"><stop offset="0" stop-color="${c.sun[0]}" stop-opacity="${c.sunAlpha?.[0] ?? '.55'}"/><stop offset=".5" stop-color="${c.sun[1]}" stop-opacity="${c.sunAlpha?.[1] ?? '.12'}"/><stop offset="1" stop-color="${c.sun[1]}" stop-opacity="0"/></radialGradient>`
-    + `<radialGradient id="p-vig" ${ON_CANVAS} cx="0.5" cy="0.5" r="0.75"><stop offset=".55" stop-color="${c.vignette}" stop-opacity="0"/><stop offset="1" stop-color="${c.vignette}" stop-opacity="${P.frameVignette}"/></radialGradient>`
-    + `<radialGradient id="p-vig-field" ${ON_CANVAS} cx="0.5" cy="0.5" r="0.72"><stop offset=".5" stop-color="${c.vignette}" stop-opacity="0"/><stop offset="1" stop-color="${c.vignette}" stop-opacity="${P.fieldVignette}"/></radialGradient>`
-    // Maske der Rand-Vignette: weiß im Rand, schwarz im Feld, weich über die Feldkante (kein sichtbarer Kasten)
-    + `<filter id="p-soft" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="10"/></filter>`
-    + `<mask id="p-ring" maskUnits="userSpaceOnUse" x="${f(box.x)}" y="${f(box.y)}" width="${f(box.w)}" height="${f(box.h)}"><rect x="${f(box.x)}" y="${f(box.y)}" width="${f(box.w)}" height="${f(box.h)}" fill="#fff"/><rect x="${-RING_INSET}" y="${-RING_INSET}" width="${FW + 2 * RING_INSET}" height="${FH + 2 * RING_INSET}" fill="#000" filter="url(#p-soft)"/></mask>`
     + `<linearGradient id="p-wat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c.water?.[0] ?? '#6fcbe0'}"/><stop offset="1" stop-color="${c.water?.[1] ?? '#2e86a8'}"/></linearGradient>`
     + `<linearGradient id="p-cliff" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${c.cliff[2]}"/><stop offset="1" stop-color="${c.cliff[3]}"/></linearGradient>`
     + `<linearGradient id="p-stone" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${c.stone[0]}"/><stop offset=".6" stop-color="${c.stone[1]}"/><stop offset="1" stop-color="${c.stone[2]}"/></linearGradient>`
@@ -525,6 +524,13 @@ export function buildPaintedSvg(state, opts = {}) {
   out.push(`<g transform="translate(${FRAME_MARGIN} ${FRAME_MARGIN}) scale(${f(K * 10000) / 10000})">`);
   // Boden (Z.50–52)
   out.push(`<rect id="ground" ${all} fill="url(#p-gr)"/>`, `<rect ${all} filter="url(#p-mot)" opacity="${c.mottleOpacity}"/>`, `<rect ${all} filter="url(#p-lit)" opacity="${c.litOpacity}"/>`);
+  // Mähmuster (Option mow = [Deckkraft hell, dunkel]): Kachel-Schachfelder cream/ink, an den Kacheln ausgerichtet, Feld und Rand
+  if (!nm && c.mow) {
+    out.push(`<defs><pattern id="p-mow" width="${2 * U}" height="${2 * U}" patternUnits="userSpaceOnUse">`
+      + `<rect width="${U}" height="${U}" fill="#fff3d2" opacity="${c.mow[0]}"/><rect x="${U}" y="${U}" width="${U}" height="${U}" fill="#fff3d2" opacity="${c.mow[0]}"/>`
+      + `<rect x="${U}" width="${U}" height="${U}" fill="#2b1a10" opacity="${c.mow[1]}"/><rect y="${U}" width="${U}" height="${U}" fill="#2b1a10" opacity="${c.mow[1]}"/></pattern></defs>`
+      + `<rect class="mow" ${all} fill="url(#p-mow)"/>`);
+  }
   if (nm?.svgUnder) out.push(nm.svgUnder(sc, c));
   else if (!nm) out.push(nightmareOf(sc.mapId).daySvgUnder?.(sc, c) || ''); // B-262: z. B. See der Eiswelt
   // Klippen-Plateaus im Rand (Z.54–64)
@@ -578,7 +584,9 @@ export function buildPaintedSvg(state, opts = {}) {
   const [groove, rim, edge, main, mid] = c.path;
   // Alle Wege als EIN Pfad mit mehreren Teilstücken: jede Schicht wird für alle Wege gemeinsam gemalt,
   // so fließen Wege an Kreuzungen und Zusammenläufen ineinander, statt dass Rand/Fuge des einen den anderen überdeckt.
-  if (sc.paths.length && !sc.gy) {
+  // B-267: Asphalt (Grand-Prix-Ring): Enden immer bis über den Bildrand (auch ohne Seitenzonen), keine Erdweg-Punkte
+  if (sc.paths.length && sc.race) out.push(raceSvg(sc.race, sc.paths.map((pts) => extendEnds(pts, far)), c));
+  else if (sc.paths.length && !sc.gy) {
     const d = sc.paths.map((pts) => 'M ' + reach(pts).map((p) => `${f(p[0])} ${f(p[1])}`).join(' L ')).join(' ');
     out.push(`<g class="path"><g filter="url(#p-wob)">`
       + `<path d="${d}" fill="none" stroke="${groove}" stroke-width="86" stroke-linejoin="round"/>`
@@ -602,13 +610,9 @@ export function buildPaintedSvg(state, opts = {}) {
   }
   // Blumen-Tupfen (Z.232): vier Punkte je Tupfen
   for (const fl of sc.flowers) out.push(DOTS[fl.kind || 'flower'](fl));
-  // Licht und Vignette (Z.96–98): starke Vignette nur im Rand (Feld ausgespart), im Feld höchstens fieldVignette
+  // Licht (Z.96–98); keine Vignette auf keiner Karte (Regel: kein dunkler Rand)
   if (nm?.svgOver) out.push(nm.svgOver(sc, c));
   out.push(`<rect ${all} fill="url(#p-sun)"/>`);
-  if (!nm && !c.noVignette) { // B-194: im Albtraum keine Vignette (Licht p-sun und Korn bleiben); B-246: Nachtfriedhof ohne
-    out.push(`<rect id="vignette-field" ${all} fill="url(#p-vig-field)"/>`); // über den ganzen Canvas: keine Kante an der Feldgrenze
-    out.push(`<rect id="vignette-frame" ${all} fill="url(#p-vig)" mask="url(#p-ring)"/>`);
-  }
   out.push(`<rect ${all} filter="url(#p-grain)" opacity="${c.grainOpacity}"/>`);
   // Feste Deko der Karte in der Figuren-Ebene (z. B. Lichtung am Eis-See), unter den Randbäumen
   out.push((nm ? nm.svgDeco : nightmareOf(sc.mapId).daySvgDeco)?.(sc, c, MAP_SHAPES) || '');
@@ -622,7 +626,9 @@ export function buildPaintedSvg(state, opts = {}) {
     out.push(`<g class="castle" transform="translate(${c.tx} ${c.ty}) scale(${c.s})">${CASTLE.svg}`
       + '<circle cx="40" cy="20" r="9" fill="#d9d3c8" stroke="#2b1a10" stroke-width="2" opacity=".7"/><circle cx="46" cy="4" r="7" fill="#e6e0d4" opacity=".5"/></g>');
   }
-  for (const fl of sc.flags) out.push(`<g class="flag" transform="translate(${fl.tx} ${fl.ty}) scale(${fl.s})">${FLAG.svg}</g>`);
+  // B-268: Grand-Prix-Ring: Tuch der Wellenfahne kariert (p-karo aus raceSvg) statt rot, ohne Glanzstrich
+  const flagSvg = sc.race ? FLAG.svg.replace('fill="#c4452f"', 'fill="url(#p-karo)"').replace(/<path d="M22 18 H86"[^>]*\/>/, '') : FLAG.svg;
+  for (const fl of sc.flags) out.push(`<g class="flag" transform="translate(${fl.tx} ${fl.ty}) scale(${fl.s})">${flagSvg}</g>`);
   out.push('</g></svg>');
   return out.join('');
 }
@@ -696,7 +702,7 @@ function sideTrees(sc, box, far, reach, nm = null) {
   for (let j = Math.floor(box.y / sy); j * sy <= box.y + box.h + 100; j++) {
     for (let i = Math.floor(box.x / sx) - 1; i * sx <= box.x + box.w + sx; i++) {
       const r = (k) => hash01(sc.mapId, i * 5 + k, j);
-      if (r(0) >= ZONE.chance) continue;
+      if (r(0) >= (nm ? ZONE.chance : pal.sideChance ?? ZONE.chance)) continue;
       const s = P.treeScale[0] + r(1) * (P.treeScale[1] - P.treeScale[0]);
       const kind = zone.length ? pick(zone, r(2)) : r(2) < pal.pineShare ? 'pine' : pal.leafy;
       const x = i * sx + (j % 2 ? sx / 2 : 0) + (r(3) - 0.5) * ZONE.jitter[0], y = j * sy + (r(4) - 0.5) * ZONE.jitter[1];

@@ -446,3 +446,84 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 - Sprite-Export für Claude Design lief nicht mehr: wartete auf sichtbares #game (verborgen hinter Kartenauswahl) und importierte das gelöschte render-enemies-flat.js.
 - Fix: Warten auf attached, Gegner über drawEnemy, Maßstab für die größeren Stil-1-Figuren angepasst; 25 PNGs geprüft.
 - Nur .claude/skills/design/sprites.mjs (Freigabe durch den Menschen).
+
+## 2026-11-30 · developer · B-266 Grand-Prix-Ring spielbar
+- Neue Karte `race` (schlichte Optik), nach Nachtfriedhof freigeschaltet, ohne Albtraum, nicht in Endlos; Gegnertempo 1.25 (+25 % im Kartenmenü angezeigt).
+- Blätterleiste für die Kartenreiter ab 7 Karten (Desktop 5, Handy 4 im Fenster).
+- Tests auf "Karten mit Albtraum" eingegrenzt (vom Menschen freigegeben); offen: "Burg rechts am Ausgang" (Ausgang von race liegt links), Entscheidung Mensch.
+- Nicht gemergt: Testserver, Mensch entscheidet.
+
+## 2026-11-30 · B-267 + Blätterleisten-Tokens · Grand-Prix-Ring Asphaltweg
+- Ergebnis: fertig, Branch agent/rennstrecke-weg, PR folgt; neue Karte, Mensch entscheidet Merge (Testserver)
+- Tests: npm test 869 grün, e2e 151 grün; Screenshot 1280x800 geprüft
+- Entscheidungen/Abweichungen: Tokens size-tabs-bar/-window/-new und 7 race-Farben; Bremsspuren enden laut Vorlage 32 Spiel-px vor der Ecke (Widerspruch zu ≥ 40), im Test ausgenommen; Start-/Ziellinie 0,5 px gekürzt; B-266 aus dem Backlog archiviert
+- Offen: tokens.json nach Claude Design veröffentlichen (Freigabe fehlte); Burg steht am Ausgang auf dem Asphalt (B-268 Zielbogen)
+
+## 2026-11-30 · B-268 + B-269 · Grand-Prix-Ring Rand-Deko und Animationen
+- Ergebnis: fertig, Branch agent/rennstrecke-weg, PR #197 (mit B-267), Mensch entscheidet Merge
+- Tests: npm test 874 grün, e2e 151 grün; Screenshots 1280x800 und 844x390
+- Entscheidungen/Abweichungen: Burg auf race weg (Mensch); Test Rahmenwald für race > 5 (Mensch); untere Klippe nach links versetzt, treeChance 0,55; Ampel quer über der Startlinie (Platz der Fahne); Handy 8 Dreiergruppen Köpfe
+- Offen: Haupttribüne/Fankurve/Hubschrauber teils hinter HUD; tokens.json nach Claude Design; Farben Rotor/Postenfahne/Rauch ohne eigenes Token
+
+## 2026-11-30 · B-267–B-269 Nachtrag · Grand-Prix-Ring an Entwurf angeglichen
+- Ergebnis: PR #197 ergänzt (Review APPROVE ohne Muss-Punkte, designer-Vergleich mit Entwurf)
+- Tests: npm test 876 grün, e2e 151 grün
+- Entscheidungen (Mensch): Tribüne/Ampel/Landeplatz in den linken Rand, keine Service-Straße, keine Randbäume und keine Klippe auf race (Tests painted dafür race ausgenommen), Mähmuster; Asphalt so dunkel wie der Kontrast-Test erlaubt
+- Offen: Merge entscheidet der Mensch; Hubschrauber und Posten bei 1280 klein; tokens.json in Claude Design v16
+### 2026-11-30 – Seitenzonen ohne Mindestzahl Bäume
+- Test C-Abnahme 1 (tests/painted.test.js): Prüfung „mindestens 40 Bäume in den Seitenzonen“ entfernt, auf Wunsch des Menschen.
+- Weiter geprüft: Zonenbäume außerhalb des Canvas, Rasterabstand <= 60 px, Bäume im Canvas bleiben.
+- npm test grün (860).
+
+### 2026-11-30 – Vignette komplett entfernt (agent/ohne-vignette)
+- Entscheidung des Menschen: kein dunkler Rand mehr, auf keiner Karte und in keinem Modus.
+- `render-painted.js`: Verläufe p-vig/p-vig-field, Maske p-ring, Filter p-soft und die Vignette-Rechtecke raus; `config.js`: fieldVignette/frameVignette, Paletten-`vignette`, `noVignette` und die tote NIGHT_STYLE-Vignette raus.
+- Tests umgedreht (painted, nm-maps-k3): statt "normal mit Vignette" jetzt "keine Vignette"; npm test 866/866, e2e grün.
+
+### 2026-12-04 · Alle normalen Karten von Anfang an offen
+- `ALL_MAPS_OPEN` in config.js (true): jede normale Karte wählbar, Albtraum weiter erst nach 3 Sternen.
+- Freischalt-Kette bleibt intern (Startkarte, „Weiter“ nach Sieg); Meldung „Neue Karte freigeschaltet“ und „Ein Sieg öffnet …“ entfallen.
+- Tests: Unit neu (isMapOpen, mapCards/bookView/resultLines mit mapsOpen); 6 e2e auf Wunsch des Menschen aufs neue Verhalten umgeschrieben.
+
+### 2026-12-04 · Ablauf neue Karte (Design)
+- Ergebnis: designer.md, design/SKILL.md und bauvorlage-format.md um den Ablauf "Neue Karte" ergänzt (Branch agent/karten-design-ablauf)
+- Inhalt: Weg zuerst im 20x14-Raster und freigegeben, Entwurf auf Raster-Screenshot, Positionen in Kacheln, Schriften an Weg-Abschnitte mit Test, Selbstprüfung gegen Runde 2, höchstens zwei Runden; Modell bleibt Sonnet
+- Anlass: Grand-Prix-Ring (Entwurf passte nicht zum Raster, Kurvenschriften falsch, viele Runden)
+
+## 04.12. Grand-Prix-Ring: Kurvenschrift SCHIKANE
+- Schriften BOGEN, HAARNADEL, SERPENTINE entfernt (passten nicht zur Streckenform, alle Ecken 90°)
+- Neu: SCHIKANE folgt per textPath der Rechts-Links-Kombination (12,8)/(12,10) (RACE_TRACK.curveLabels)
+- Test Markierungen: 3 statt 5 Schriften; Kurvenschrift statt 40-px-Eckabstand auf Mittellinie und um beide Ecken geprüft
+
+## 04.12. Grand-Prix-Ring: Boxengasse raus, Hubschrauber rechts
+- Boxengasse (Straße, Schrift) und 6 Garagen entfernt (RACE_DECO.pit/garages, car(), pitDark)
+- Landeplatz nach rechts in den Canvas-Rand (wo die Boxengasse war), kleiner; Rotor lag links außerhalb des Canvas und drehte nur als Stummel
+- Test decor: Garagen/Boxengasse fehlen, Landeplatz und Rotor ganz im rechten Canvas-Rand
+
+## 04.12. Grand-Prix-Ring: Rotlicht der Rennleitung blinkt wieder
+- Rennleitung nach links (x 1220 -> 1186), Rotlicht und Mastfahne liegen jetzt im Canvas-Rand und bewegen sich
+- Sockel 84 -> 76 breit, rechte Leitplanke beginnt unter dem Dach (y 130), damit sie den Turm nicht schneidet
+- Test decor: Rotlicht und Mastfahne im rechten Canvas-Rand
+
+## 04.12. designer: Auslaufzonen und Ideen Grand-Prix-Ring
+- Entwurf in Claude Design „Grand-Prix-Ring: Auslaufzonen“: 3 Varianten (Kiesbett, Asphalt, Kiesrand), Handy, Ideen-Artboard
+- Empfehlung Kiesbett an K1, K5, K6, K7; Vorschläge B-270 bis B-275 in docs/IDEEN.md
+
+## 04.12. Bewegung auch in den Seitenzonen (alle Karten)
+- Neue Ebene #backdrop-motion deckungsgleich über #backdrop, unter dem Canvas; main.js zeichnet je Frame dieselbe Bewegung (drawSideMotion), Abdunklung per source-atop wie der Hintergrund
+- Vorher stand alles außerhalb des Canvas still (Grand-Prix: Publikum, linke Posten, Fan-Fahnen, Startampel); Handy-Kompakt unverändert (Ebene aus)
+- Test render: drawSideMotion; npm test 882, e2e 151 grün
+
+## 2026-12-04 · developer · B-270 Kiesbett-Auslaufzonen Grand-Prix-Ring
+- Kiesbett an K1, K5, K6, K7 (RACE_TRACK.runoff, raceRunoffs in painted-race.js), unter Curbs, nur Optik, alles bleibt bebaubar.
+- Tokens race-gravel, race-gravel-dot, race-gravel-light; Kontur 3 Entwurfs-px (Handy ≥ 2 Spiel-px).
+- B-271 bis B-275 verworfen (Mensch). Test render: Abstand ≥ 18 px, Bebaubarkeit, Reifenstapel.
+
+## 2026-12-04 · developer · Grand-Prix-Ring: Kiesbett nicht bebaubar, Bau-Meldung je Karte
+- 17 Kies-Kacheln als MAPS.race.gravel gesperrt (Mittelpunkt im Umriss), Meldung "Im Kiesbett kann nicht gebaut werden".
+- Hindernis-Text je Karte (obstacleReason): race Reifenstapel, graveyard Kapelle/Baum/Fels, sonst Standard.
+- Bauplätze race 223 → 206; perfektes Spiel Welle 20 race weiter grün, test:balance grün.
+
+## 2026-12-04 · orchestrator · Doku: GitHub Pages abgeschaltet
+- Mensch hat pages.yml gelöscht und die GitHub-Pages-Seite unveröffentlicht; live nur noch Cloudflare Pages.
+- README und docs/LERNEN.md auf Cloudflare Pages umgestellt.

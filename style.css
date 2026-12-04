@@ -78,6 +78,8 @@ body {
 #app { position: fixed; inset: 0; overflow: hidden; }
 /* C-Abnahme 1: Seitenzonen = scharfe gemalte Fortsetzung des Canvas (main.js setzt Bild und Lage, Canvas-Ausschnitt deckungsgleich) */
 #backdrop { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+/* Bewegung in den Seitenzonen (Fahnen, Publikum, Rotor …): durchsichtig, deckungsgleich über #backdrop, unter dem Canvas */
+#backdrop-motion { position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; }
 .stage { position: absolute; left: var(--cx); top: var(--cy); width: var(--cw); height: var(--ch); }
 canvas#game {
   display: block; width: 100%; height: 100%; cursor: crosshair; touch-action: manipulation;
@@ -427,6 +429,7 @@ body.mode-nightmare .map-pick { display: none; } /* B-184: im Albtraum steht dor
 html, body { overflow: auto; height: auto; }
 #app { position: static; display: flex; flex-direction: column; align-items: stretch; gap: 8px; padding: 6px 6px calc(10px + env(safe-area-inset-bottom)); }
 #backdrop { position: fixed; left: -32px; top: -32px; width: calc(100% + 64px); height: calc(100% + 64px); filter: blur(18px) brightness(.42) saturate(.9); }
+#backdrop-motion { display: none; }
 .stage { position: relative; left: 0; top: 0; width: 100%; height: auto; order: 2; }
 canvas#game, #game { height: auto; border-radius: 10px; }
 .hud { position: relative; left: 0; top: 0; order: 1; align-self: flex-start; height: 44px; padding: 0 10px 0 4px; gap: 6px; }
@@ -657,6 +660,29 @@ body.on-start .help-pop { top: auto; bottom: 58px; }
 .map-tab.locked .tab-name { color: var(--map-locked); }
 .map-tab.locked .tab-rating { display: none; }
 @media (prefers-reduced-motion: reduce) { .book-play { animation: none; } .map-tab, .map-book, .book-pages > * > * { transition: none; } }
+/* B-266 Blätterleisten ab 7 Karten (Bauvorlage Kartenblatt „Mehr als 6 Karten“, Variante 1): Leiste 356 x 44 (radius-pill-l) wie runder
+   Knopf (btn-a -> btn-b radial, shadow-round, Winkel cream über ink), dazwischen ein Fenster mit Einrast-Scrollen, Reiter und Lücke wie ohne Leisten (80/18; Vorlage nannte Lücke 16).
+   Das Fenster hat links und rechts Polster, damit der gewählte Reiter (ragt 24 ins Buch) und sein Ring nicht abgeschnitten werden. */
+.tabs-col { display: flex; flex-direction: column; flex: none; width: 356px; height: 100%; }
+.tabs-col.paged .map-tabs { flex: 1 1 auto; min-height: 0; width: 388px; margin: 0 -4px 0 -28px; padding: 3px 4px 3px 28px; box-sizing: border-box;
+  overflow-x: hidden; overflow-y: auto; scroll-snap-type: y mandatory; scroll-padding-top: 3px; scrollbar-width: none;
+  --tabs-per: 5; max-height: calc(var(--tabs-per) * var(--tab-h) + (var(--tabs-per) - 1) * var(--tab-gap) + 6px); } /* höchstens 5 ganze Reiter */
+.tabs-col.paged .tabs-down { margin-bottom: auto; }
+.tabs-col.paged .map-tabs::-webkit-scrollbar { display: none; }
+.tabs-col.paged .map-tab { scroll-snap-align: start; }
+.tabs-up, .tabs-down { position: relative; display: flex; align-items: center; justify-content: center; gap: 10px; flex: none; width: 356px; height: 44px; padding: 0 12px; box-sizing: border-box;
+  border: 3px solid var(--ink); border-radius: var(--radius-pill-l); background: radial-gradient(circle at 35% 30%, var(--btn-a), var(--btn-b));
+  box-shadow: inset 0 2px 0 rgba(255,235,190,.6), 0 3px 0 rgba(30,15,5,.5); color: var(--cream); font: 18px/1 var(--display); cursor: pointer;
+  text-shadow: -2px 0 var(--ink), 2px 0 var(--ink), 0 -2px var(--ink), 0 2px var(--ink); }
+#start-screen.nightmare :is(.tabs-up, .tabs-down) { background: radial-gradient(circle at 35% 30%, var(--nm-btn-a), var(--night-card-b)); }
+.tabs-up:hover:not(:disabled), .tabs-down:hover:not(:disabled) { filter: brightness(1.1); }
+.tabs-up:active:not(:disabled), .tabs-down:active:not(:disabled) { transform: translateY(2px); box-shadow: inset 0 2px 0 rgba(255,235,190,.6), 0 1px 0 rgba(30,15,5,.5); }
+.tabs-up:disabled, .tabs-down:disabled { filter: grayscale(.8) brightness(.8); cursor: default; }
+.tabs-up:focus-visible, .tabs-down:focus-visible { outline: 3px solid var(--hl); outline-offset: 2px; }
+.tabs-up svg, .tabs-down svg { flex: none; }
+/* Marke „neu“: neu freigeschaltete, ungespielte Karte unterhalb des Fensters (gold, 13 px) */
+.tabs-new { position: absolute; right: 10px; top: -9px; padding: 1px 7px; border: 2px solid var(--ink); border-radius: 9px;
+  background: var(--gold); color: var(--ink); font: 13px/15px var(--display); text-shadow: none; }
 /* B-253 Handy quer ab 740 Breite (844x390): Buch 700 x 310 bei (8, 72), Reiter 116 x 46 (Lücke 6) bei x 720; nur Miniatur und Bewertung senkrecht */
 @media (orientation: landscape) and (max-height: 519.98px) {
   .map-book-wrap { --book-h: calc(100vh - 80px); --tab-h: 46px; --tab-gap: 6px; width: 828px; gap: 12px; margin-top: 8px; }
@@ -694,6 +720,10 @@ body.on-start .help-pop { top: auto; bottom: 58px; }
   .book-play svg { width: 16px; height: 18px; }
   .book-act .long { display: none; } .book-act .short { display: inline; }
   .map-tabs { width: 116px; }
+  .tabs-col { width: 116px; }
+  .tabs-col.paged .map-tabs { --tab-gap: 6px; --tabs-per: 4; width: 136px; margin: 0 -4px 0 -16px; padding: 3px 4px 3px 16px; } /* B-266: 4 Reiter je Fenster */
+  .tabs-up, .tabs-down { width: 116px; gap: 6px; padding: 0 6px; border-radius: var(--radius-plaque, 14px); font-size: 15px; }
+  .tabs-new { right: -4px; padding: 1px 5px; }
   .map-tab { width: 116px; justify-content: center; gap: 6px; padding: 0 6px; border-radius: 0 12px 12px 0; }
   .map-tab.current { margin-left: -12px; width: 128px; padding-left: 18px; }
   .tab-thumb { width: 68px; height: 38px; }

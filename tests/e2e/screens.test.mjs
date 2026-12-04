@@ -50,9 +50,14 @@ const current = (page) => page.locator('.map-tab.current').getAttribute('data-ma
 const shown = (page) => page.isVisible('#start-screen');
 const text = async (page, sel) => (await page.locator(sel).first().innerText()).trim();
 const rect = (page, sel) => page.locator(sel).first().evaluate((e) => e.getBoundingClientRect().toJSON());
-const rects = (page, sel) => page.$$eval(sel, (bs) => bs.map((b) => ({ cur: b.classList.contains('current'), ...b.getBoundingClientRect().toJSON() })));
 const near = (a, b, tol = 1) => Math.abs(a - b) <= tol;
-const inView = (r, w, h) => r.left >= -0.5 && r.top >= -0.5 && r.right <= w + 0.5 && r.bottom <= h + 0.5;
+// B-266: ab 7 Karten liegen Reiter außerhalb des Blätterfensters (.tabs-col.paged .map-tabs); nur sichtbare Reiter müssen ins Fenster
+const rects = (page, sel) => page.$$eval(sel, (bs) => {
+  const col = document.querySelector('.tabs-col.paged .map-tabs')?.getBoundingClientRect();
+  return bs.map((b) => ({ cur: b.classList.contains('current'), ...b.getBoundingClientRect().toJSON() }))
+    .map((r) => ({ ...r, paged: !!col && (r.bottom <= col.top + 1 || r.top >= col.bottom - 1) }));
+});
+const inView = (r, w, h) => r.paged || r.left >= -0.5 && r.top >= -0.5 && r.right <= w + 0.5 && r.bottom <= h + 0.5;
 const noScroll = (page) => page.evaluate(() => {
   const s = document.getElementById('start-screen'), d = document.documentElement;
   return s.scrollWidth <= innerWidth && s.scrollHeight <= innerHeight && d.scrollWidth <= innerWidth && d.scrollHeight <= innerHeight;
@@ -95,21 +100,23 @@ async function desktopCheck(page, w, h, { x, y, bookH, tabH }) {
   return { book, tabs, play };
 }
 
-test('B-253 Start 1280x800 und 1366x768: Buch 820 x 570, Reiter 356 x 80 mit Lücke 18, Goldknopf 356 x 74, nur erste Karte offen, HUD verborgen', async () => {
+test('B-253 Start 1280x800 und 1366x768: Buch 820 x 570, Reiter 356 x 80 mit Lücke 18, Goldknopf 356 x 74, alle Karten offen, HUD verborgen', async () => {
   const { ctx, page, errors } = await open();
   const { tabs, play } = await desktopCheck(page, 1280, 800, { x: 40, y: 124, bookH: 570, tabH: 80 });
-  assert.ok(near(tabs[0].top, 124), `erster Reiter y ${tabs[0].top}`);
+  // B-266: ab 7 Karten steht oben die Blätterleiste (44 hoch) bei y 124, der erste Reiter direkt im Fenster darunter (Polster 3)
+  const upBar = await rect(page, '.tabs-up');
+  assert.ok(near(upBar.top, 124) && near(upBar.height, 44), `Blätterleiste oben ${JSON.stringify(upBar)}`);
+  assert.ok(near(tabs[0].top, upBar.bottom + 3), `erster Reiter y ${tabs[0].top}`);
   for (let i = 1; i < tabs.length; i++) assert.ok(near(tabs[i].top - tabs[i - 1].bottom, 18), `Lücke ${tabs[i].top - tabs[i - 1].bottom}`);
   assert.ok(play.bottom <= 680, `Goldknopf Unterkante ${play.bottom}`);
   assert.ok(await page.evaluate(() => document.getElementById('start-screen').scrollHeight <= 800), 'scrollHeight <= 800');
-  // ohne Fortschritt: nur die erste Karte offen und gewählt
+  // ohne Fortschritt: alle normalen Karten offen (ALL_MAPS_OPEN), die erste gewählt
   assert.equal(await current(page), M0);
   assert.equal(await page.locator('.map-tab.current').getAttribute('aria-selected'), 'true');
-  assert.equal(await page.locator(`${tab(M0)}.locked`).count(), 0);
-  for (const id of MAP_ORDER.slice(1)) assert.equal(await page.locator(`${tab(id)}.locked`).count(), 1, `${id} gesperrt`);
-  assert.match(await page.locator(tab(M1)).getAttribute('aria-label'), /gesperrt/);
+  for (const id of MAP_ORDER) assert.equal(await page.locator(`${tab(id)}.locked`).count(), 0, `${id} offen`);
+  assert.doesNotMatch(await page.locator(tab(M1)).getAttribute('aria-label'), /gesperrt/);
   assert.equal(await text(page, '.book-name'), MAPS[M0].name);
-  assert.match(await text(page, '.book-next'), new RegExp(`Ein Sieg öffnet ${MAPS[M1].name}`));
+  assert.doesNotMatch(await text(page, '.book-next'), /Ein Sieg öffnet/);
   assert.match(await text(page, '.book-play'), /Spielen/);
   assert.equal(await page.locator('#hud-bar').isVisible(), false, 'HUD hinter dem Startbild verborgen');
   assert.equal(await page.locator('#sound').isVisible(), true, 'Ton bleibt erreichbar');
@@ -131,7 +138,7 @@ test('B-253 Start 1280x800 und 1366x768: Buch 820 x 570, Reiter 356 x 80 mit Lü
     .map((b) => ({ c: b.id || b.className, ...b.getBoundingClientRect().toJSON() })));
   assert.ok(chrome.length > 0, '1024: Kopf- und Fußknöpfe gefunden');
   const hit = (a, b) => a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5;
-  for (const t of smallTabs) for (const b of chrome) assert.ok(!hit(t, b), `1024: Reiter überlappt ${b.c}`);
+  for (const t of smallTabs.filter((x) => !x.paged)) for (const b of chrome) assert.ok(!hit(t, b), `1024: Reiter überlappt ${b.c}`);
   await page.setViewportSize({ width: 1366, height: 768 });
   // Esc schließt das Startbild beim ersten Laden nicht (es läuft noch kein Spiel)
   await page.keyboard.press('Escape');
@@ -154,23 +161,19 @@ test('B-253 Goldverlauf nur am Goldknopf (Modus Normal, außerhalb des Umschalte
   await ctx.close();
 });
 
-test('B-253 Bedienung: Reiter wählt nur, Goldknopf startet; gesperrte Karte führt zum Vorgänger', async () => {
+test('B-253 Bedienung: Reiter wählt nur, Goldknopf startet; noch nicht gespielte Karte ist offen', async () => {
   const { ctx, page, errors } = await open(undefined, TWO_STARS);
-  assert.equal(await current(page), 'ice', 'neueste offene Karte vorgewählt');
-  // gesperrte Karte ist wählbar: Buch zeigt den Weg dorthin, Goldknopf „Zu Eiswelt“
+  assert.equal(await current(page), 'ice', 'neueste freigeschaltete Karte vorgewählt');
+  // ALL_MAPS_OPEN: auch die Karte hinter dem letzten Sieg ist offen und spielbar
   await page.click(tab('fork'));
   assert.equal(await current(page), 'fork');
   assert.equal(await page.locator(tab('fork')).getAttribute('aria-selected'), 'true');
-  assert.equal(await page.locator(`${tab('fork')}.locked`).count(), 1);
-  assert.equal(await page.locator('.map-book.locked').count(), 1);
-  assert.equal(await text(page, '.book-name'), MAPS.fork.name);
-  assert.equal(await text(page, '.book-status'), 'Noch gesperrt');
-  assert.match(await text(page, '.book-next'), new RegExp(`Gewinne ${MAPS.ice.name}`));
-  assert.match(await text(page, '.book-play'), new RegExp(`Zu ${MAPS.ice.name}`));
-  await page.click('.book-play');
-  assert.equal(await current(page), 'ice', 'Goldknopf wählt den Vorgänger');
-  assert.equal(await shown(page), true, 'gesperrte Karte startet nicht');
+  assert.equal(await page.locator(`${tab('fork')}.locked`).count(), 0);
   assert.equal(await page.locator('.map-book.locked').count(), 0);
+  assert.equal(await text(page, '.book-name'), MAPS.fork.name);
+  assert.equal(await text(page, '.book-status'), 'Noch nicht gespielt');
+  assert.match(await text(page, '.book-play'), /Spielen/);
+  assert.equal(await shown(page), true, 'Klick auf den Reiter startet nicht');
   // offener Reiter: Klick wählt nur
   await page.click(tab('meadow'));
   assert.equal(await current(page), 'meadow');
@@ -189,14 +192,11 @@ test('B-253 Bedienung: Reiter wählt nur, Goldknopf startet; gesperrte Karte fü
   await ctx.close();
 });
 
-test('B-253 Doppelklick: offener Reiter startet, gesperrter nicht', async () => {
+test('B-253 Doppelklick: offener Reiter startet, auch ohne Sieg auf der Vorgängerkarte', async () => {
   const { ctx, page, errors } = await open(undefined, TWO_STARS);
   await page.dblclick(tab('fork'));
-  assert.equal(await shown(page), true, 'gesperrter Reiter startet nicht');
-  assert.equal(await current(page), 'fork');
-  await page.dblclick(tab('meadow'));
   await page.waitForSelector('#start-screen', { state: 'hidden' });
-  assert.equal((await game(page)).mapId, 'meadow');
+  assert.equal((await game(page)).mapId, 'fork');
   assert.deepEqual(errors, []);
   await ctx.close();
 });
@@ -379,3 +379,50 @@ test('C5 Testseite (?test): kein Startbild, direkt im Spiel', async () => {
   assert.equal(await page.locator('#start-screen').isHidden(), true);
   await ctx.close();
 });
+
+// ---------- B-266: Blätterleiste der Reiter ab 7 Karten (Bauvorlage Kartenblatt „Mehr als 6 Karten“) ----------
+const RACE_NEW = { maps: Object.fromEntries(MAP_ORDER.slice(0, 6).map((id) => [id, { bestWave: MAX_WAVES, stars: 3 }])), lastMap: 'race' };
+const pagerState = (page) => page.evaluate(() => {
+  const r = (el) => el.getBoundingClientRect().toJSON();
+  const win = r(document.querySelector('.map-tabs'));
+  const inWin = (id) => { const el = document.querySelector(`.map-tab[data-map="${id}"]`); if (!el) return false; const b = r(el); return b.top >= win.top - 1 && b.bottom <= win.bottom + 1; };
+  const up = document.querySelector('.tabs-up'), down = document.querySelector('.tabs-down');
+  const top = document.querySelector('.top-buttons');
+  return { win, up: { ...r(up), hidden: up.hidden, disabled: up.disabled, text: up.querySelector('.tabs-label').textContent },
+    down: { ...r(down), hidden: down.hidden, disabled: down.disabled, text: down.querySelector('.tabs-label').textContent },
+    top: top ? r(top) : null, raceIn: inWin('race'), firstIn: inWin('meadow'), scrollH: document.documentElement.scrollHeight, vh: innerHeight, vw: innerWidth };
+});
+const overlap = (a, b) => a && b && a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+for (const [w, h] of [[1280, 800], [1024, 768], [844, 390], [667, 375]]) {
+  test(`B-266 ${w}x${h}: 7 Karten mit Blätterleisten, neu freigeschaltete Karte sichtbar, Blättern zum Anfang, kein Scrollen und kein Überlappen`, async () => {
+    const { ctx, page, errors } = await open({ width: w, height: h }, RACE_NEW);
+    assert.equal(await current(page), 'race');
+    let s = await pagerState(page);
+    assert.equal(s.up.hidden, false); assert.equal(s.down.hidden, false);
+    assert.ok(s.raceIn, 'gewählte, neue Karte liegt im Fenster');
+    assert.equal(s.down.disabled, true, 'am Ende');
+    assert.equal(s.up.disabled, false);
+    assert.ok(s.scrollH <= s.vh, `Startbild scrollt: ${s.scrollH} > ${s.vh}`);
+    for (const bar of [s.up, s.down]) {
+      assert.ok(bar.height >= 44 - 0.5 && bar.bottom <= s.vh && bar.right <= s.vw, `Leiste im Fenster, >= 44 hoch: ${JSON.stringify(bar)}`);
+      assert.ok(!overlap(bar, s.top), 'Leiste überlappt die Knöpfe oben rechts/unten');
+    }
+    await page.click('.tabs-up');
+    s = await pagerState(page);
+    assert.ok(s.firstIn, 'nach dem Blättern ist die erste Karte sichtbar');
+    assert.deepEqual([s.up.disabled, s.up.text, s.down.disabled], [true, 'Anfang', false]);
+    assert.equal(await current(page), 'race', 'Blättern ändert die Wahl nicht');
+    // ↓ auf die letzte Karte holt sie wieder ins Fenster
+    await page.click(tab('meadow'));
+    for (let i = 0; i < 6; i++) await page.keyboard.press('ArrowDown');
+    s = await pagerState(page);
+    assert.ok(s.raceIn, 'per Taste gewählte Karte im Fenster');
+    // Albtraum-Ansicht: nur 6 Karten, keine Leisten
+    await page.click('.start-mode button[data-mode="nightmare"]');
+    s = await pagerState(page);
+    assert.equal(s.up.hidden, true); assert.equal(s.down.hidden, true);
+    assert.equal(await page.locator('.map-tab[data-map="race"]').count(), 0, 'race nicht in der Albtraum-Ansicht');
+    assert.deepEqual(errors, []);
+    await ctx.close();
+  });
+}

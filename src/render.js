@@ -38,21 +38,34 @@ function drawFlagNumbers(ctx, state) {
   if (!paintedFor(state, ctx)) return;
   const n = String(Math.min(state.waveActive ? state.wave : state.wave + 1, MAX_WAVES));
   const k = TILE / PAINTED_STYLE.unit;
+  const disc = MAPS[state.mapId]?.theme?.painted?.pathKind === 'asphalt';
   for (const fl of flagBoxes(state)) {
     ctx.save();
     ctx.scale(k, k);
     ctx.translate(fl.tx, fl.ty);
     ctx.scale(fl.s, fl.s);
-    ctx.font = `${PAINTED_STYLE.flagNumber}px "Lilita One", sans-serif`;
-    ctx.textAlign = 'center';
-    ctx.lineJoin = 'round';
-    ctx.lineWidth = 5;
-    ctx.strokeStyle = '#2b1a10';
-    ctx.fillStyle = '#fff3d2';
-    ctx.strokeText(n, 50, 45);
-    ctx.fillText(n, 50, 45);
+    drawFlagNumber(ctx, n, disc);
     ctx.restore();
   }
+}
+// Eine Wellenzahl in Fahnen-Koordinaten. disc: Grand-Prix-Ring (Karo-Tuch), dahinter ein voller Kreis in ink (Bauvorlage
+// Karte-Rennstrecke: "Kreis ink, Zahl cream"), damit die Zahl auf dem Karo lesbar bleibt
+export function drawFlagNumber(ctx, n, disc = false) {
+  if (disc) {
+    const [cx, cy, r] = PAINTED_STYLE.flagNumberDisc;
+    ctx.fillStyle = '#2b1a10';
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.font = `${PAINTED_STYLE.flagNumber}px "Lilita One", sans-serif`;
+  ctx.textAlign = 'center';
+  ctx.lineJoin = 'round';
+  ctx.lineWidth = 5;
+  ctx.strokeStyle = '#2b1a10';
+  ctx.fillStyle = '#fff3d2';
+  ctx.strokeText(n, 50, 45);
+  ctx.fillText(n, 50, 45);
 }
 
 // Einfacher dunkler Rahmen in Kartenfarbe (Rückfall, solange das Bild lädt)
@@ -105,6 +118,16 @@ let paintedExt = { l: 0, t: 0, r: 0, b: 0 };
 export function setPaintedExtent(ext) {
   const e = extentOf(ext);
   paintedExt = { l: Math.round(e.l), t: Math.round(e.t), r: Math.round(e.r), b: Math.round(e.b) };
+}
+// Bewegung der Karte in den Seitenzonen (außerhalb des Canvas): gleiche Teilchen wie im Canvas, auf einer eigenen Ebene.
+// ctx ist schon so transformiert, dass Canvas-Einheiten (ohne FRAME_MARGIN-Versatz, Feld ab 0,0) passen. Nur Zeichnen.
+export function drawSideMotion(ctx, state, ui) {
+  const painted = paintedCache.get(state.mapId);
+  const look = nightOn(state, ui) ? 'nightmare' : 'normal';
+  if (look !== 'nightmare' && painted?.status !== 'ready') return false;
+  const scene = painted?.scene;
+  drawNightmareMotion(ctx, state, now() / 1000, !!(ui && ui.reducedMotion), !!ui?.compactMotion, scene?.eyes ?? NO_EYES, scene?.marks ?? NO_MARKS, look);
+  return true;
 }
 // Fertiges Bild einer Karte samt Lage des Canvas darin (Geräte-px), für #backdrop in main.js; null solange keins da ist
 export function paintedImage(mapId) {

@@ -1,11 +1,11 @@
 // Verbindet Spiel-Logik, Rendering und Bedienung (DOM, Maus, Tastatur).
-import { BADGE_TIERS, BOSS_BAR, TILE, FRAME_MARGIN, VIEW_WIDTH, VIEW_HEIGHT, PAINTED_STYLE, FIGURE_STYLE, SHOP_CARD, TOWER_TYPES, MAX_WAVES, MAPS, SPEED_STEPS, TARGET_MODES, MAX_SUBSTEP, LOW_LIVES, ABILITIES, ICON, VIEW_FIT, COIN_BURST, HUD_BAR, SOUND, meteorText, ENDLESS_RELEASED } from './config.js';
+import { BADGE_TIERS, BOSS_BAR, TILE, FRAME_MARGIN, VIEW_WIDTH, VIEW_HEIGHT, PAINTED_STYLE, FIGURE_STYLE, SHOP_CARD, TOWER_TYPES, MAX_WAVES, MAPS, SPEED_STEPS, TARGET_MODES, MAX_SUBSTEP, LOW_LIVES, ABILITIES, ICON, VIEW_FIT, COIN_BURST, HUD_BAR, SOUND, meteorText, ENDLESS_RELEASED, ALL_MAPS_OPEN } from './config.js';
 import {
   createGame, stepGame, togglePause, buildTower, upgradeTower, sellTower, setTargetMode, startWave, setAutoWave,
   useAbility, abilityCooldownLeft, abilityMaxUses, canBuild, towerAt, towerStats, masterInfo, checkGoldCondition, maxLives,
 } from './game.js';
 import { chooseBonus, abilityCooldown } from './game.js'; // B-236: Bonus-Wahl im Endlos-Modus
-import { renderView, drawTower, paintedStatus, paintedImage, setPaintedExtent, flagBoxes } from './render.js';
+import { renderView, drawTower, paintedStatus, paintedImage, setPaintedExtent, flagBoxes, drawSideMotion } from './render.js';
 import { abilityView, overheatNote, startButtonView, waveHudView, wavePreviewText, waveProgress, loadAutoWave, saveAutoWave, goldGoalView, goldMissedText } from './hud.js';
 import { bonusCardsView } from './hud.js'; // B-236
 import { endlessWaveEndText } from './hud.js'; // B-251
@@ -13,7 +13,7 @@ import { drawIcon } from './render-icons.js';
 import { buildTapStep, aimStep, fieldPoint, canvasSize, moveFocusTile, rotatePauseStep, fullscreenGate, bonusKeyStep } from './input.js';
 import { createSoundTracker, collectSounds, loadSoundOn, saveSoundOn, loadVolumes, saveVolumes } from './sound-events.js';
 import { unlockAudio, setSoundOn, setVolumes, playSound, updateMusic } from './audio.js';
-import { loadProgress, saveProgress, recordResult, isUnlocked, isNightmareUnlocked, nightmareResultLines, nightmareProgress, mapProgress, starText, resultLines, startMap, mapAfterResult, starsFor, MAP_ORDER, endlessProgress, endlessUnlocked, recordEndlessBadge } from './progress.js';
+import { loadProgress, saveProgress, recordResult, isMapOpen, isNightmareUnlocked, nightmareResultLines, nightmareProgress, mapProgress, starText, resultLines, startMap, mapAfterResult, starsFor, MAP_ORDER, endlessProgress, endlessUnlocked, recordEndlessBadge } from './progress.js';
 import { saveRun, loadRun, clearRun, hasRun, markWaveStarted } from './endless-save.js';
 import { mountStartScreen, mountCosmeticsMenu, endView, starsHtml, STAR_COUNT, nightmareWinView, nightmareLoseView, loseRingSvg, mapSelectOptions, mapSelectValue, parseMapSelectValue, endlessResultLines, endlessMilestoneText, confirmLeaveText } from './screens.js';
 import { activeCosmetics } from './cosmetics.js';
@@ -67,7 +67,8 @@ if (document.fonts && document.fonts.load) document.fonts.load('14px "Lilita One
 // Seitenzonen in einem Bild, der Canvas zeigt davon den Ausschnitt 1:1), daher keine Naht an der Canvas-Kante.
 // Handy quer genauso (Landschaft bis an den Rand); nur das schmale Fenster (Kompakt) behält das unscharfe, verkleinerte Bild.
 const backdrop = document.getElementById('backdrop');
-let backdropFor = null;
+const sideMotion = document.getElementById('backdrop-motion');
+let backdropFor = null, sideFor = null; // sideFor: Lage der Bewegungsebene { l, t, w, h, W, H, dark } in Geräte-px
 // Seitenzonen in Geräte-px messen und an render.js melden (auf PAINTED_STYLE.sideZone.quantum aufgerundet: seltener neu rastern)
 function measureExtent() {
   if (!paintedSides()) { setPaintedExtent(null); return; }
@@ -82,8 +83,9 @@ function drawBackdrop() {
   if (!img) return;
   const compact = !paintedSides();
   const key = `${img.key}|${compact}|${window.innerWidth}x${window.innerHeight}`;
-  if (backdropFor === key) return;
+  if (backdropFor === key) { drawSideZoneMotion(); return; }
   backdropFor = key;
+  sideFor = null;
   const b = backdrop.getContext('2d');
   if (compact) {
     const w = PAINTED_STYLE.sideZone.compactWidth, h = Math.round(w * window.innerHeight / window.innerWidth);
@@ -97,8 +99,23 @@ function drawBackdrop() {
   backdrop.width = W; backdrop.height = H;
   b.drawImage(img.canvas, 0, 0);
   // Nach außen leicht dunkler: ab der Canvas-Kante von 0 bis sideZone.darken am Bildrand
-  const { shade } = PAINTED_STYLE.sideZone;
   const dark = img.look === 'nightmare' ? 0 : PAINTED_STYLE.sideZone.darken; // B-194: im Albtraum keine Abdunklung
+  const { l, t, w, h } = img;
+  darkenSides(b, { l, t, w, h, W, H, dark });
+  // Lage: Canvas-Ausschnitt genau über dem Canvas (CSS-px je Geräte-px wie beim Canvas)
+  const cr = canvas.getBoundingClientRect(), k = cr.width / w;
+  const css = { left: `${cr.left - l * k}px`, top: `${cr.top - t * (cr.height / h)}px`, width: `${W * k}px`, height: `${H * (cr.height / h)}px` };
+  Object.assign(backdrop.style, css);
+  // Bewegungsebene: gleiche Größe und Lage wie #backdrop
+  sideMotion.width = W; sideMotion.height = H;
+  Object.assign(sideMotion.style, css);
+  sideFor = { l, t, w, h, W, H, dark };
+  drawSideZoneMotion();
+}
+// Nach außen leicht dunkler: ab der Canvas-Kante von 0 bis dark am Bildrand (Hintergrund und, per source-atop, Bewegung)
+function darkenSides(b, { l, t, w, h, W, H, dark }) {
+  if (!dark) return;
+  const { shade } = PAINTED_STYLE.sideZone;
   const side = (x0, y0, x1, y1, rx, ry, rw, rh) => {
     if (rw <= 0 || rh <= 0) return;
     const g = b.createLinearGradient(x0, y0, x1, y1);
@@ -107,14 +124,31 @@ function drawBackdrop() {
     b.fillStyle = g;
     b.fillRect(rx, ry, rw, rh);
   };
-  const { l, t, r, w, h } = img;
   side(l, 0, 0, 0, 0, 0, l, H);
   side(l + w, 0, W, 0, l + w, 0, W - l - w, H);
   side(0, t, 0, 0, l, 0, w, t);
   side(0, t + h, 0, H, l, t + h, w, H - t - h);
-  // Lage: Canvas-Ausschnitt genau über dem Canvas (CSS-px je Geräte-px wie beim Canvas)
-  const cr = canvas.getBoundingClientRect(), k = cr.width / w;
-  Object.assign(backdrop.style, { left: `${cr.left - l * k}px`, top: `${cr.top - t * (cr.height / h)}px`, width: `${W * k}px`, height: `${H * (cr.height / h)}px` });
+}
+// Bewegung (Fahnen, Publikum, Rotor …) auch in den Seitenzonen zeichnen; unter dem Canvas verdeckt, daher nur die Ränder leeren
+function drawSideZoneMotion() {
+  const S = sideFor;
+  if (!S) return;
+  const b = sideMotion.getContext('2d');
+  b.setTransform(1, 0, 0, 1, 0, 0);
+  b.clearRect(0, 0, S.W, S.t);
+  b.clearRect(0, S.t + S.h, S.W, S.H - S.t - S.h);
+  b.clearRect(0, S.t, S.l, S.h);
+  b.clearRect(S.l + S.w, S.t, S.W - S.l - S.w, S.h);
+  const k = S.w / VIEW_WIDTH; // Geräte-px je Canvas-Einheit
+  b.setTransform(k, 0, 0, S.h / VIEW_HEIGHT, S.l + FRAME_MARGIN * k, S.t + FRAME_MARGIN * (S.h / VIEW_HEIGHT));
+  b.save();
+  const drawn = drawSideMotion(b, state, ui);
+  b.restore();
+  if (!drawn) return;
+  b.setTransform(1, 0, 0, 1, 0, 0);
+  b.globalCompositeOperation = 'source-atop';
+  darkenSides(b, S);
+  b.globalCompositeOperation = 'source-over';
 }
 afterFit = measureExtent;
 measureExtent();
@@ -148,7 +182,7 @@ function getStorage() {
   try { return window.localStorage; } catch { return null; }
 }
 const progress = loadProgress(getStorage());
-const mapOpen = (id) => TEST_MODE || isUnlocked(progress, id);
+const mapOpen = (id) => TEST_MODE || isMapOpen(progress, id);
 // Startkarte merken (B-101): zuletzt gewählte bzw. neueste freigeschaltete Karte. Testmodus bleibt bei der ersten.
 if (!TEST_MODE) {
   mapId = startMap(progress);
@@ -583,6 +617,7 @@ $('restart').addEventListener('click', restart);
 const startScreen = mountStartScreen($('start-screen'), {
   getProgress: () => progress,
   allOpen: TEST_MODE,
+  mapsOpen: ALL_MAPS_OPEN,
   endlessReady: ENDLESS_READY,
   currentMap: () => (TEST_MODE ? state.mapId : startMap(progress)),
   // Rückfrage nur, wenn schon gespielt wurde und das Spiel noch läuft
@@ -1212,7 +1247,7 @@ function saveResult() {
   winView = null;
   loseView = null;
   $('to-maps').textContent = 'Karten';
-  resultText = resultLines(progress, state.mapId, res, before);
+  resultText = resultLines(progress, state.mapId, res, before, { mapsOpen: ALL_MAPS_OPEN });
   $('restart').textContent = mapId !== state.mapId ? `Weiter: ${MAPS[mapId].name}` : 'Neues Spiel';
 }
 
