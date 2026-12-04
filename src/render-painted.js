@@ -661,7 +661,7 @@ export function buildPaintedSvg(state, opts = {}) {
   for (const [t, shape] of figs) out.push(shape ? `<g class="${t.kind}">${place(t, shape, c)}</g>` : yardFigSvg(t, c));
   // B-282: Bergwerk: Berg, Tore, Siedlung, Festungen und Gong (statt Burg und Fahne)
   if (sc.mine) {
-    out.push(frameGroup(mineOverSvg(sc, c)), '</g></svg>');
+    out.push(frameGroup(mineOverSvg(sc, c, ex)), '</g></svg>'); // ex: Spiel-px = Rahmen-px
     return out.join('');
   }
   // Burgtor mit Rauch (Z.116, Z.120f) und Wellenfahne ohne Zahl (Z.117)

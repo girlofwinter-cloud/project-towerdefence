@@ -243,10 +243,10 @@ function rails(d0, C) {
 // Canyonwand (side 'l'/'r'): vom Bildrand (in die Seitenzonen hinein) bis zur Innenkante x 30–50, Knick alle 30–55 px
 function cliffSide(side, rnd, C) {
   const L = side === 'l', X = (a) => f(L ? a : 2 * M + 20 * T - a);
-  const pts = [[X(-600), -400], [X(-5), -400]];
+  const pts = [[X(-600), -5000], [X(-5), -5000]];
   let y = -10;
   while (y < 680) { pts.push([X(30 + rnd() * 20), f(y)]); y += 30 + rnd() * 25; }
-  pts.push([X(-5), 1100], [X(-600), 1100]);
+  pts.push([X(-5), 5000], [X(-600), 5000]);
   let g = `<path d="M${pts.map((p) => p.join(' ')).join(' L')} Z" fill="${C.rock[1]}" stroke="${C.ink}" stroke-width="2.6" stroke-linejoin="round"/>`;
   for (let k = 0; k < 18; k++) {
     const yy = rnd() * 660;
@@ -254,15 +254,20 @@ function cliffSide(side, rnd, C) {
   }
   return g;
 }
+// Eine Felswohnung (Tür unten Mitte bei x, y): Rundtür, Bogen, Fenster mit Glut, Balkon
+function homeSvg(x, y, C) {
+  const INK = C.ink;
+  return `<path d="M${x - 8} ${y} V${y - 12} Q${x} ${y - 22} ${x + 8} ${y - 12} V${y} Z" fill="${C.wood[0]}" stroke="${INK}" stroke-width="2"/><path d="M${x - 11} ${y - 13} Q${x} ${y - 27} ${x + 11} ${y - 13}" fill="none" stroke="${C.carved[0]}" stroke-width="3"/>`
+    + `<rect x="${x - 3}" y="${y - 13}" width="6" height="5" rx="1" fill="${C.eye}" stroke="${INK}" stroke-width="1.2"/><circle cx="${x}" cy="${y - 10}" r="9" fill="url(#m-glowO)" opacity="0.6"/>`
+    + `<path d="M${x - 14} ${y + 1} H${x + 14}" stroke="${INK}" stroke-width="5" stroke-linecap="round"/><path d="M${x - 14} ${y + 1} H${x + 14}" stroke="${C.wood[2]}" stroke-width="3" stroke-linecap="round"/>`;
+}
 // Felswohnungen in der Canyonwand: Rundtür, Bogen, Fenster, Balkon, Leiter zur nächsten Wohnung
 function cliffHomes(side, C) {
   const L = side === 'l', X = (a) => (L ? a : 2 * M + 20 * T - a), ys = MINE_LAYOUT.homes[side], INK = C.ink;
   let g = '';
   ys.forEach((y, i) => {
     const x = X(i % 2 ? 26 : 18);
-    g += `<path d="M${x - 8} ${y} V${y - 12} Q${x} ${y - 22} ${x + 8} ${y - 12} V${y} Z" fill="${C.wood[0]}" stroke="${INK}" stroke-width="2"/><path d="M${x - 11} ${y - 13} Q${x} ${y - 27} ${x + 11} ${y - 13}" fill="none" stroke="${C.carved[0]}" stroke-width="3"/>`
-      + `<rect x="${x - 3}" y="${y - 13}" width="6" height="5" rx="1" fill="${C.eye}" stroke="${INK}" stroke-width="1.2"/><circle cx="${x}" cy="${y - 10}" r="9" fill="url(#m-glowO)" opacity="0.6"/>`
-      + `<path d="M${x - 14} ${y + 1} H${x + 14}" stroke="${INK}" stroke-width="5" stroke-linecap="round"/><path d="M${x - 14} ${y + 1} H${x + 14}" stroke="${C.wood[2]}" stroke-width="3" stroke-linecap="round"/>`;
+    g += homeSvg(x, y, C);
     if (i < ys.length - 1) g += `<path d="M${x + 9} ${y + 2} L${X(i % 2 ? 18 : 26) + 9} ${ys[i + 1] - 4}" stroke="${C.wood[1]}" stroke-width="1.6"/>`;
   });
   return g;
@@ -472,8 +477,84 @@ function mountainSvg(pieces, rnd, C) {
   return g + '</g>';
 }
 
+// ---------- Felsterrassen im Seitenrand (Rahmen-px) ----------
+// Die Canyonwände setzen sich nach außen in gestaffelten Terrassen bis zum Bildrand fort (Seitenzonen ext in Rahmen-px,
+// wie die Randwälder der anderen Karten): Kante je Terrasse alle TERRACES.width px, Zufall je Kante und Rasterplatz
+// (gleicher Rand bei jeder Fenstergröße). Sparsam darauf: Felswohnungen mit Leiter, Stolleneingänge, Laternen.
+// Alles liegt außerhalb des Canvas ab TERRACES.first px (Festungen, Wächter, Felswohnungen der Canyonwand bleiben frei).
+export const TERRACES = { first: 44, width: 62, jag: 20, rowStep: 40, decoStep: 110, home: 0.2, adit: 0.1, lamp: 0.12 };
+function hash3(i, j, k) {
+  let h = (Math.imul(i + 7919, 73856093) ^ Math.imul(j + 104729, 19349663) ^ Math.imul(k + 31, 83492791)) >>> 0;
+  h = Math.imul(h ^ (h >>> 15), 2246822519) >>> 0;
+  h = Math.imul(h ^ (h >>> 13), 3266489917) >>> 0;
+  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+}
+// Kanten (Abstand a nach außen ab Bildkante, y) und Deko je Seite; a > 0 = außerhalb des Canvas
+export function rimTerraces(ext = {}) {
+  const Tz = TERRACES, H = 2 * M + 14 * T, y0 = -(ext.t || 0) - 80, y1 = H + (ext.b || 0) + 80;
+  const out = { l: [], r: [] };
+  for (const side of ['l', 'r']) {
+    const reach = (side === 'l' ? ext.l : ext.r) || 0, sd = side === 'l' ? 0 : 1;
+    for (let k = 0; Tz.first + k * Tz.width < reach; k++) {
+      const base = Tz.first + k * Tz.width, edge = [];
+      for (let j = Math.floor(y0 / Tz.rowStep) - 1; j * Tz.rowStep <= y1 + Tz.rowStep; j++) {
+        edge.push([f(base + hash3(k, j, sd) * Tz.jag), f(j * Tz.rowStep + (hash3(k, j, sd + 2) - 0.5) * 16)]);
+      }
+      const deco = [];
+      for (let j = Math.floor(y0 / Tz.decoStep); j * Tz.decoStep <= y1; j++) {
+        const r = (q) => hash3(k, j, 10 + sd * 10 + q), y = f(j * Tz.decoStep + r(0) * 60), a = f(base + Tz.jag + 16 + r(1) * (Tz.width - Tz.jag - 32));
+        const v = r(2);
+        deco.push({ kind: 'ledge', a: f(base + Tz.jag + 4 + r(4) * 20), y: f(y + 40 + r(5) * 30), light: r(6) < 0.5 });
+        if (v < Tz.home) deco.push({ kind: 'home', a, y, ladder: r(3) < 0.6 });
+        else if (v < Tz.home + Tz.adit) deco.push({ kind: 'adit', a, y });
+        else if (v < Tz.home + Tz.adit + Tz.lamp) deco.push({ kind: 'lamp', a, y });
+      }
+      out[side].push({ edge, deco });
+    }
+  }
+  return out;
+}
+// Stolleneingang: gemeißelter Bogen, dunkle Öffnung, Holzstempel (Fuß unten Mitte bei x, y)
+function aditSvg(x, y, C) {
+  const INK = C.ink, [s0, , s2] = C.carved;
+  return `<path d="M${x - 15} ${y} V${y - 14} Q${x} ${y - 32} ${x + 15} ${y - 14} V${y} Z" fill="${s0}" stroke="${INK}" stroke-width="2.2" stroke-linejoin="round"/>`
+    + `<path d="M${x - 9} ${y} V${y - 12} Q${x} ${y - 24} ${x + 9} ${y - 12} V${y} Z" fill="${INK}"/>`
+    + `<path d="M${x - 9} ${y} V${y - 12} M${x + 9} ${y} V${y - 12} M${x - 10} ${y - 13} H${x + 10}" stroke="${C.wood[1]}" stroke-width="2.4" stroke-linecap="round"/>`
+    + `<path d="M${x - 15} ${y - 6} H${x - 11} M${x + 11} ${y - 6} H${x + 15}" stroke="${s2}" stroke-width="1.4"/>`;
+}
+// Holzleiter (oben bei x, y, h px lang)
+function ladderSvg(x, y, h, C) {
+  let g = `<path d="M${x - 4} ${y} V${y + h} M${x + 4} ${y} V${y + h}" stroke="${C.ink}" stroke-width="3.6" stroke-linecap="round"/><path d="M${x - 4} ${y} V${y + h} M${x + 4} ${y} V${y + h}" stroke="${C.wood[1]}" stroke-width="1.8" stroke-linecap="round"/>`;
+  for (let t = 5; t < h; t += 7) g += `<path d="M${x - 4} ${y + t} H${x + 4}" stroke="${C.wood[2]}" stroke-width="1.6"/>`;
+  return g;
+}
+// Terrassen: außen zuletzt gezeichnet (Fläche vom Bildrand bis zur Kante), dazu Schatten am Fuß, Lichtkante, Deko
+function terracesSvg(ext, C) {
+  const W = 2 * M + 20 * T, INK = C.ink, [rl, r, rd] = C.rock, T2 = rimTerraces(ext);
+  let g = '<g class="m-terraces">';
+  for (const side of ['l', 'r']) {
+    const X = (a) => f(side === 'l' ? -a : W + a), far = 1e4;
+    for (const { edge, deco } of T2[side]) {
+      const line = edge.map(([a, y]) => `${X(a)} ${y}`).join(' L');
+      const top = edge[0][1], bot = edge.at(-1)[1];
+      g += `<path d="M${line}" transform="translate(${side === 'l' ? 7 : -7} 0)" fill="none" stroke="${rd}" stroke-width="8" stroke-opacity="0.45" stroke-linejoin="round"/>`;
+      g += `<path class="m-terrace" d="M${X(far)} ${top} L${line} L${X(far)} ${bot} Z" fill="${r}" stroke="${INK}" stroke-width="2.6" stroke-linejoin="round"/>`;
+      g += `<path d="M${line}" transform="translate(${side === 'l' ? -5 : 5} 0)" fill="none" stroke="${rl}" stroke-width="3" stroke-opacity="0.8" stroke-linejoin="round"/>`;
+      for (const d of deco) {
+        const x = +X(d.a);
+        if (d.kind === 'home') g += homeSvg(x, d.y, C) + (d.ladder ? ladderSvg(x + 10, d.y + 2, 30, C) : '');
+        else if (d.kind === 'adit') g += aditSvg(x, d.y, C);
+        else if (d.kind === 'ledge') g += `<path d="M${x} ${d.y} q${side === 'l' ? -14 : 14} -3 ${side === 'l' ? -30 : 30} 1" fill="none" stroke="${d.light ? rl : rd}" stroke-width="3" stroke-linecap="round" opacity="0.7"/>`;
+        else g += lantern(x, d.y, C);
+      }
+    }
+  }
+  return g + '</g>';
+}
+
 // Alles über Weg und Boden: Berg, Tore, Bergtor, Siedlung, Festungen, Gong, Licht-Farbstich. Rahmen-px.
-export function mineOverSvg(sc, c) {
+// ext: Seitenzonen in Rahmen-px (render-painted.js; ohne = nur Canvas, dann keine Terrassen)
+export function mineOverSvg(sc, c, ext = {}) {
   const C = c.mine, L = MINE_LAYOUT, D = C.dwarf, rnd = rng(47), pieces = framePieces(sc.paths);
   const s = [mountainSvg(pieces, rnd, C)];
   for (const g of sc.mine.gates) {
@@ -498,6 +579,7 @@ export function mineOverSvg(sc, c) {
   for (const [x, y, w, roof] of L.housesTop) s.push(house(x, y, w, roof, false, C));
   s.push(forge(...L.forgeTop, C));
   for (const fo of sc.castles) s.push(fortress(fo.side, fo.y, C));
+  s.push(terracesSvg(ext, C)); // nach den Festungen: deren Fels läuft unter den Terrassen aus
   for (const fl of sc.flags) if (fl.kind === 'gong') s.push(gongSvg(c.gong, C));
   s.push(`<rect x="-600" y="-400" width="2100" height="1460" fill="url(#m-light)"/>`);
   return s.join('');
