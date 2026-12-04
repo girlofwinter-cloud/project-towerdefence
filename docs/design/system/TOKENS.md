@@ -350,11 +350,11 @@ Erzeugt aus `tokens.json` mit `node scripts/design-tokens.mjs`. Nicht von Hand �
 | `nm-volcano-1` | `#4a302c` | - neu: `nm-volcano-1` = #4a302c, `nm-volcano-2` = #33201e, `nm-volcano-3` = #2a1818, Kruste (deutlich dunkler als `map-volcano-*`) (Karte-Vulkan-Albtraum, B-194–B-199). |
 | `nm-volcano-2` | `#33201e` | - neu: `nm-volcano-1` = #4a302c, `nm-volcano-2` = #33201e, `nm-volcano-3` = #2a1818, Kruste (deutlich dunkler als `map-volcano-*`) (Karte-Vulkan-Albtraum, B-194–B-199). |
 | `nm-volcano-3` | `#2a1818` | - neu: `nm-volcano-1` = #4a302c, `nm-volcano-2` = #33201e, `nm-volcano-3` = #2a1818, Kruste (deutlich dunkler als `map-volcano-*`) (Karte-Vulkan-Albtraum, B-194–B-199). |
-| `nm-volcano-path-groove` | `#1c100e` | - neu: `nm-volcano-path-groove` = #1c100e, `-edge` = #3a2420, `-earth` = #9c8478, `-mid` = #b8a090, `-dot` = #ffd8b0 (Karte-Vulkan-Albtraum, B-194–B-199). |
-| `nm-volcano-path-edge` | `#3a2420` | - neu: `nm-volcano-path-groove` = #1c100e, `-edge` = #3a2420, `-earth` = #9c8478, `-mid` = #b8a090, `-dot` = #ffd8b0 (Karte-Vulkan-Albtraum, B-194–B-199). |
-| `nm-volcano-path-earth` | `#9c8478` | - neu: `nm-volcano-path-groove` = #1c100e, `-edge` = #3a2420, `-earth` = #9c8478, `-mid` = #b8a090, `-dot` = #ffd8b0 (Karte-Vulkan-Albtraum, B-194–B-199). |
-| `nm-volcano-path-mid` | `#b8a090` | - neu: `nm-volcano-path-groove` = #1c100e, `-edge` = #3a2420, `-earth` = #9c8478, `-mid` = #b8a090, `-dot` = #ffd8b0 (Karte-Vulkan-Albtraum, B-194–B-199). |
-| `nm-volcano-path-dot` | `#ffd8b0` | - neu: `nm-volcano-path-groove` = #1c100e, `-edge` = #3a2420, `-earth` = #9c8478, `-mid` = #b8a090, `-dot` = #ffd8b0 (Karte-Vulkan-Albtraum, B-194–B-199). |
+| `nm-volcano-path-groove` | `#1c100e` | - neu: `nm-volcano-path-groove` = #1c100e, `-edge` = #3a2420, `-earth` = #a8846a, `-mid` = #c4a086 (B-203 wärmer), `-dot` = #ffd8b0 (Karte-Vulkan-Albtraum, B-194–B-199). |
+| `nm-volcano-path-edge` | `#3a2420` | - neu: `nm-volcano-path-groove` = #1c100e, `-edge` = #3a2420, `-earth` = #a8846a, `-mid` = #c4a086 (B-203 wärmer), `-dot` = #ffd8b0 (Karte-Vulkan-Albtraum, B-194–B-199). |
+| `nm-volcano-path-earth` | `#a8846a` | - neu: `nm-volcano-path-groove` = #1c100e, `-edge` = #3a2420, `-earth` = #a8846a, `-mid` = #c4a086 (B-203 wärmer), `-dot` = #ffd8b0 (Karte-Vulkan-Albtraum, B-194–B-199). |
+| `nm-volcano-path-mid` | `#c4a086` | - neu: `nm-volcano-path-groove` = #1c100e, `-edge` = #3a2420, `-earth` = #a8846a, `-mid` = #c4a086 (B-203 wärmer), `-dot` = #ffd8b0 (Karte-Vulkan-Albtraum, B-194–B-199). |
+| `nm-volcano-path-dot` | `#ffd8b0` | - neu: `nm-volcano-path-groove` = #1c100e, `-edge` = #3a2420, `-earth` = #a8846a, `-mid` = #c4a086 (B-203 wärmer), `-dot` = #ffd8b0 (Karte-Vulkan-Albtraum, B-194–B-199). |
 | `nm-lava-glow` | `#ff5a1a` | weiches Glühen um Rand-Lava und Risse (Karte-Vulkan-Albtraum, B-194–B-199). |
 | `nm-ash` | `#8a7c78` | - neu: `nm-ash` = #8a7c78, `nm-volcano-rock` = #5a4a48, `nm-volcano-rock-light` = #8a7a76 (Karte-Vulkan-Albtraum, B-194–B-199). |
 | `nm-volcano-rock` | `#5a4a48` | - neu: `nm-ash` = #8a7c78, `nm-volcano-rock` = #5a4a48, `nm-volcano-rock-light` = #8a7a76 (Karte-Vulkan-Albtraum, B-194–B-199). |

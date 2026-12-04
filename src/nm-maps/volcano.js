@@ -80,8 +80,8 @@ const reserve = [
   [FALL.x - 70, FALL.y1 - 20, FALL.x + 70, FALL.y2 + 20],
 ];
 
-// Glühende Bodenrisse: Kachelkanten zwischen zwei freien Bauplätzen, Chance 0,2 je Kante, Saat 77 + Karten-Hash
-const CRACK = { chance: 0.2, seed: 77, from: 6 * FL, to: 42 * FL, jag: 3.5 * FL };
+// Glühende Bodenrisse: Kachelkanten zwischen zwei freien Bauplätzen, Chance 0,085 je Kante (B-203: halbe Rissmenge, vorher 0,2), Saat 77 + Karten-Hash
+const CRACK = { chance: 0.085, seed: 77, from: 6 * FL, to: 42 * FL, jag: 3.5 * FL };
 export function crackEdges(mapId = 'volcano') {
   const map = MAPS[mapId];
   const used = new Set([...pathTiles(map.waypoints), ...(map.lavaRiver || []).map(([c, r]) => `${c},${r}`), ...(map.lava || []).map(([c, r]) => `${c},${r}`),
@@ -139,9 +139,9 @@ function under(sc, c) {
     `<path d="M${x} ${y1} V${y2}" stroke="${L.core}" stroke-width="${w / 2}" stroke-linecap="round"/>`,
     `<ellipse cx="${x}" cy="${y2}" rx="${w * 1.4}" ry="${w * 0.5}" fill="${L.core}" opacity=".6" filter="url(#nm-soft)"/>`);
   out.push('</g>');
-  // Glühende Bodenrisse auf Kachelkanten
+  // Glühende Bodenrisse auf Kachelkanten (B-203: gedämpftes Glühen, volles Leuchten nur für die Lava)
   if (CRACKS) out.push(`<g id="nm-cracks" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="${CRACKS}" stroke="${OL}" stroke-width="${(3.2 * FL).toFixed(1)}" opacity=".8"/>`
-    + `<path d="${CRACKS}" stroke="#ff6a1a" stroke-width="${(5 * FL).toFixed(1)}" opacity=".55" filter="url(#nm-soft)"/><path d="${CRACKS}" stroke="#ffb02a" stroke-width="${(1.5 * FL).toFixed(1)}"/></g>`);
+    + `<path d="${CRACKS}" stroke="#ff6a1a" stroke-width="${(5 * FL).toFixed(1)}" opacity=".28" filter="url(#nm-soft)"/><path d="${CRACKS}" stroke="#ffb02a" stroke-width="${(1.5 * FL).toFixed(1)}" opacity=".5"/></g>`);
   return out.join('');
 }
 
@@ -169,7 +169,7 @@ export default {
     mottle: [0.62, 0.16, 0.04], mottleOpacity: 0.32,
     lit: [1.00, 0.62, 0.22], litOpacity: 0.16,
     sun: ['#ff7a1f', '#ff7a1f'],
-    path: ['#1c100e', '#2b1a10', '#3a2420', '#9c8478', '#b8a090'], pathDots: ['#ffd8b0', '#3a2420'],
+    path: ['#1c100e', '#2b1a10', '#3a2420', '#a8846a', '#c4a086'], pathDots: ['#ffd8b0', '#3a2420'],
     dotKind: 'ember', dots: ['#ff7a1f', '#ffb04a', '#8a7c78'],
     pineShare: 0, leafy: 'bare',
     trunk: ['#1a1210', '#4a3430'], pine: ['#1a1210', '#2e201c', '#4a3430', '#2e201c'],
