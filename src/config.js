@@ -1930,7 +1930,7 @@ export const SOUND = {
       fork:    { file: 'music-fork', gain: 1.6 },
       twin:    { file: 'music-twin', gain: 0.55 },
       volcano: { file: 'music-volcano', gain: 0.6 },
-      graveyard: { file: 'music-volcano', gain: 0.6 }, // B-211: Vorschlag, eigener Titel offen
+      graveyard: { file: 'music-graveyard', gain: 0.6 }, // eigener Titel (Mensch 04.12.), RMS 0,201
       race:    { file: 'music-old-tower-inn', gain: 1 }, // B-266: wie die Wiese (Entscheidung des Menschen)
     },
     // B-187: eigener Titel je Karte im Albtraum-Modus (Vorrang vor dem Kartentitel). Format wie byMap;
@@ -1943,7 +1943,7 @@ export const SOUND = {
         twin:    { file: 'music-nightmare-twin', gain: 1.16 },
         volcano: { file: 'music-nightmare-volcano', gain: 0.78 },
         graveyard: { file: 'music-nightmare', gain: 0.52 }, // B-211: Vorschlag (Titel der Wiese), Mensch entscheidet
-        race:    { file: null, gain: 1 }, // B-277: noch kein eigener Albtraum-Titel -> Kartentitel
+        race:    { file: 'music-nightmare-race', gain: 1 }, // B-277: eigener Titel (Mensch 04.12.), RMS 0,124
       },
     },
     gain: 0.025,         // Lautstärke im laufenden Spiel

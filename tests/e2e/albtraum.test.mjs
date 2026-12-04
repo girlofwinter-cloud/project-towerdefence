@@ -294,7 +294,9 @@ test('B-192 844x390: Niederlage im Albtraum ohne Überlappung, Knöpfe >= 44', a
 // B-253: Knöpfe liegen im Buch (keine Knöpfe mehr auf Kartenflächen), daher gilt für alle: der Tipp in der Mitte
 // des Knopfs trifft ihn selbst (hit).
 async function visibleBoxes(page, sel) {
+  // B-277: ab 7 Karten rollt die Reiterliste; weggerollte Reiter (außerhalb des Blätterfensters) zählen nicht
   return page.evaluate((s) => [...document.querySelectorAll(s)].filter((b) => b.offsetParent && getComputedStyle(b).visibility !== 'hidden' && !b.parentElement.closest(s))
+    .filter((b) => { const col = b.closest('.tabs-col.paged .map-tabs')?.getBoundingClientRect(); if (!col) return true; const r = b.getBoundingClientRect(); return r.bottom > col.top + 1 && r.top < col.bottom - 1; })
     .map((b) => {
       const r = b.getBoundingClientRect();
       const top = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
