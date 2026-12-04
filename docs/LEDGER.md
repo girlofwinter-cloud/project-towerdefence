@@ -579,3 +579,9 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 - Ergebnis: fertig, Branch agent/b282-bergwerk, PR #220; Berg mit 57 nicht bebaubaren Kacheln (190 Bauplätze), Gleisweg, Zwergengesicht-Tore mit glühenden Augen als Austritts-Hinweis, Gong im Rand statt Fahne, Zwergensiedlung, Canyonterrassen bis zum Bildrand, wenig Deko
 - Tests: npm test 921 grün; test:balance „Stufe 3 nicht übermächtig“ rot (mine 3. Karte mit vollen Leben); Optik-Zähltests (Kristalle, Tupfen, Staub→Augen, Bauplätze) und mine-Ausnahmen (57 Hindernisse, keine Fahne, Stollen gesperrt) vom Menschen freigegeben
 - Entscheidungen: Mensch nach Spieltests: Gegner 0,8 Leben/0,8 Tempo (0,65 zu leicht), Rand-Berge verworfen, Canyonterrassen; tester durfte nur modifiers messen; designer soll künftig den Außenrand für breite Fenster mitentwerfen
+
+## 2026-12-04 · Referenz Wiese normal (orchestrator)
+- Ergebnis: wiese.jpg (Wiese normal, Screenshot im Spiel 1280x800) als viertes Referenzbild in docs/design/karten-referenz/; STILREGELN, README und designer.md auf vier Bilder
+- Tests: keine (nur Doku und Bild)
+- Entscheidungen: Mensch will die normale Wiese als Maßstab für gute Karten
+- Nachtrag: grandprix-albtraum.jpg (Ring im Albtraum, Screenshot im Spiel) ersetzt zweifronten-albtraum.jpg; Wunsch des Menschen
