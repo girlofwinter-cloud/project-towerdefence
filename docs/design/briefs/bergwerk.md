@@ -21,6 +21,17 @@ Gegner verschwinden in Stollen und tauchen auf der anderen Seite eines Wegs wied
 - Hinweis: kurz bevor ein Gegner auftaucht, Staub oder flackernde Laterne am Ausgang (keine Zahlen).
 - Schwierigkeit mittel, etwa wie Eiswelt oder Zangenangriff.
 
+## Optik (grillme 04.12.)
+Zwei Entwürfe: Variante 1 genau nach diesen Punkten; Variante 2 frei, der designer macht aus dem Brief selbst etwas Eigenes (Zwergen-Thema bleibt Pflicht).
+- Grundton: Felsplateau (grau-braun, Geröll, Moosflecken), Wege als festgetretener Schotter.
+- Licht: Tag, warm wie die anderen Karten; Laternen nur als Akzent.
+- Zwerge: zwei Zwergenfestungen als Burgen (in Fels gehauen, Steintor, Runen); drei Stollentore als gemeißelte Steinbögen (Runen oder Zwergengesicht); 3–5 Zwergenfiguren nur im Rand, leicht animiert (hämmern, Lore schieben, Wache), keine Bauplätze.
+- Eingang oben: Gegner kommen aus einem Bergtor im oberen Rand.
+- Wellenfahne: Zwergenbanner/Runenschild mit Wellenzahl am Bergtor im Rand; kein Bauplatz verloren (Fahnen-Kacheln (10,0)(11,0)(10,1) wieder frei).
+- Stollenverlauf: nur die Tore, keine Spur; Felder darüber normal.
+- Hinweis vor dem Auftauchen: Staubwolke am Tor + flackernde Laterne daneben.
+- Bleibt: Referenz Runde-2-Fläche, Effekte wiederverwenden, keine Vignette, Handy quer.
+
 ## Erfolg
 - Perfektes Spiel bis Welle 20 möglich (Simulation mit starkem Skript als Leitplanke, Spieltest des Menschen ist Maßstab).
 - Ein- und Ausgänge und ihre Verbindung sind auf einen Blick lesbar.
