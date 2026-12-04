@@ -12,6 +12,8 @@ import { drawWailCharge, drawTowerStun } from './render-wail.js';
 import { updateFx, shakeX, shakeY, drawProjectileFx, drawParticles, drawBossEntry, drawEffectUnder, drawEffectOver } from './render-fx.js';
 import { beginMasterFx, drawMasterUnder, drawMasterOver, drawMasterTrails, displayLevel } from './render-master.js';
 import { drawNightmareMotion, drawWarmLights } from './render-nightmare.js';
+import { nightmareOf } from './nm-maps/index.js';
+import { setHalo } from './sprites.js';
 import { lavaGeometry, lavaGlowSpots, drawLavaGlow } from './render-lava.js';
 
 // Stil 1: ganzer Canvas (Feld + Rand). Zeichnet den Rand und verschiebt das Feld um FRAME_MARGIN;
@@ -350,10 +352,13 @@ function drawFigures(ctx, state, ui) {
   for (const e of state.enemies) figures.push(e);
   figures.sort(byFoot);
   const nm = nmEnemyStyle(state.mapId, nightOn(state, ui)); // B-190: Gegner im Albtraum-Look
+  // B-280: Randschein um Türme und Gegner nur im Albtraum-Look von Karten mit halo (Grand-Prix-Ring); nur Zeichnen
+  setHalo(nightOn(state, ui) ? nightmareOf(state.mapId).halo : null);
   for (const o of figures) {
     if (o.hp === undefined) drawTower(ctx, o, ui.selectedTowerId === o.id, state.time, !!ui.reducedMotion, displayLevel(state, o), ui.goldTowers ? GOLD_OPT : null);
     else drawEnemy(ctx, o, state.time, enemyPath(state, o), !!ui.reducedMotion, !!ui.bossBarShown, nm); // B-180: Leiste im HUD
   }
+  setHalo(null);
   figures.length = 0;
 }
 

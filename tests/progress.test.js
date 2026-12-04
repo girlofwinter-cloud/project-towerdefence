@@ -456,7 +456,7 @@ test('B-183: Abzeichen überstehen Speichern, alte Stände ohne badge laden, ung
 
 test('B-183: badgeCount zählt jede Stufe, Maximum Kartenzahl × 3', () => {
   assert.equal(BADGE_MAX, Object.keys(MAPS).filter((id) => !MAPS[id].noNightmare).length * 3); // B-266: Karten mit Albtraum
-  assert.equal(BADGE_MAX, 18);
+  assert.equal(BADGE_MAX, 21); // B-277: 7 Karten mit Albtraum
   assert.equal(badgeCount(emptyProgress()), 0);
   const p = sanitizeProgress({ maps: {}, nightmare: { meadow: { bestWave: 20, badge: 3 }, ice: { bestWave: 20, badge: 1 }, fork: { bestWave: 9 } } });
   assert.equal(badgeCount(p), 4);
@@ -498,7 +498,7 @@ test('B-185: ohne Gold keine Freischaltung', () => {
     for (const id of MAP_ORDER) assert.equal(isNightUnlocked(p, id), false, id);
     assert.equal(isGoldTowersUnlocked(p), false);
   }
-  assert.deepEqual(goldMapsProgress(emptyProgress()), { done: 0, total: 6 });
+  assert.deepEqual(goldMapsProgress(emptyProgress()), { done: 0, total: 7 });
   assert.equal(isNightUnlocked(allGold(), 'forest'), false); // unbekannte Karte
 });
 
@@ -506,14 +506,14 @@ test('B-185: Gold auf einer Karte schaltet nur deren Nacht-Look frei', () => {
   const p = withBadges({ ice: GOLD_BADGE, meadow: 2 });
   assert.deepEqual(MAP_ORDER.filter((id) => isNightUnlocked(p, id)), ['ice']);
   assert.equal(isGoldTowersUnlocked(p), false);
-  assert.deepEqual(goldMapsProgress(p), { done: 1, total: 6 });
+  assert.deepEqual(goldMapsProgress(p), { done: 1, total: 7 });
 });
 
 test('B-185: Gold auf allen Karten schaltet goldene Türme frei, fünf reichen nicht', () => {
   const four = withBadges(Object.fromEntries(MAP_ORDER.slice(0, 5).map((id) => [id, GOLD_BADGE])));
-  assert.deepEqual(goldMapsProgress(four), { done: 5, total: 6 });
+  assert.deepEqual(goldMapsProgress(four), { done: 5, total: 7 });
   assert.equal(isGoldTowersUnlocked(four), false);
-  assert.deepEqual(goldMapsProgress(allGold()), { done: 6, total: 6 });
+  assert.deepEqual(goldMapsProgress(allGold()), { done: 7, total: 7 });
   assert.equal(isGoldTowersUnlocked(allGold()), true);
 });
 
@@ -594,7 +594,7 @@ test('B-185: frisch freigeschaltete Belohnung ist sofort an, bewusstes Aus bleib
   // fünfte Gold-Karte: goldene Türme sofort an, auf allen Karten auch der Nacht-Look
   const g = allGold();
   for (const id of MAP_ORDER.filter((m) => !MAPS[m].noNightmare)) assert.deepEqual(activeCosmetics(g, id), { night: true, goldTowers: true }, id); // B-266: Karten mit Albtraum
-  assert.deepEqual(activeCosmetics(g, 'race'), { night: false, goldTowers: true }, 'race: kein Nacht-Look');
+  assert.deepEqual(activeCosmetics(g, 'race'), { night: true, goldTowers: true }, 'race: Nacht-Look seit B-277');
   // Freischaltung später als die (alte) Auswahl: nur gespeichertes false schaltet ab
   const s = fakeStorage();
   const q = withBadges({ meadow: GOLD_BADGE });

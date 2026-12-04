@@ -4,7 +4,7 @@
 import { TILE, FIGURE_STYLE as S, GOLD_TOWER_STYLE as GOLD, ENEMY_STYLE } from './config.js';
 import { towerFigure } from './figures.js';
 import { drawElements, parseFigure, withAlpha } from './svg-figure.js';
-import { sprite, drawSprite, dprOf } from './sprites.js';
+import { sprite, drawSprite, dprOf, drawHalo } from './sprites.js';
 import { starPath } from './draw-utils.js';
 import { idlePose } from './tower-fx.js';
 
@@ -151,7 +151,9 @@ function drawSparkles(ctx, f, k, time, reduced) {
 // Fester Teil als Sprite (oder direkt, wenn kein Canvas verfügbar ist); goldene Figuren eigener Schlüssel
 function drawPart(ctx, f, part, els, k, dpr) {
   if (!els.length) return;
-  const sp = sprite(`tower:${f.type}:${f.level}${f.gold ? ':gold' : ''}:${part}:${dpr}`, f.box, k * dpr, (c) => drawElements(c, els));
+  const key = `tower:${f.type}:${f.level}${f.gold ? ':gold' : ''}:${part}:${dpr}`;
+  const sp = sprite(key, f.box, k * dpr, (c) => drawElements(c, els));
+  drawHalo(ctx, sp, key, dpr); // B-280: Randschein (nur wenn gesetzt)
   if (sp) drawSprite(ctx, sp);
   else drawElements(ctx, els);
 }

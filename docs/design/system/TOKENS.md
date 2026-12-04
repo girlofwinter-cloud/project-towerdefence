@@ -2,7 +2,7 @@
 
 Erzeugt aus `tokens.json` mit `node scripts/design-tokens.mjs`. Nicht von Hand ändern.
 
-## Farben (443)
+## Farben (460)
 
 | Token | Wert | Verwendung |
 |---|---|---|
@@ -209,6 +209,23 @@ Erzeugt aus `tokens.json` mit `node scripts/design-tokens.mjs`. Nicht von Hand �
 | `race-gravel` | `#dcc9a0` | Karte Grand-Prix-Ring (B-270): Kiesbett der Auslaufzonen (Fläche, Ebene Deckkraft 0,85). |
 | `race-gravel-dot` | `#a48d68` | Karte Grand-Prix-Ring (B-270): Kieskörner dunkel (Kornmuster 9 px). |
 | `race-gravel-light` | `#f3e8cc` | Karte Grand-Prix-Ring (B-270): Kieskörner hell (Kornmuster 9 px). |
+| `race-night-shade` | `#0c1330` | Karte Grand-Prix-Ring Albtraum (B-278): Dunkelheit über dem gemalten Bild (Deckkraft 0,55, Löcher an den Lichtinseln). |
+| `race-night-lamp` | `#fffbe0` | Karte Grand-Prix-Ring Albtraum (B-278): Flutlicht-Lampen und Lampenkern. |
+| `race-night-lamp-glow` | `#fff1c0` | Karte Grand-Prix-Ring Albtraum (B-278): Lichtkegel, Lichtinsel-Tönung, Lampenschein. |
+| `race-night-bank` | `#2e2c38` | Karte Grand-Prix-Ring Albtraum (B-278): Gehäuse der Lampenbänke der Flutlichtmasten. |
+| `race-night-tuft` | `#8fb59a` | Karte Grand-Prix-Ring Albtraum (B-278): Grasbüschel nachts (Deckkraft 0,7). |
+| `race-night-bulb` | `#fff6c8` | Karte Grand-Prix-Ring Albtraum (B-278): Birnen der Lichterkette am Zielbogen. |
+| `race-night-stand` | `#2a2840` | Karte Grand-Prix-Ring Albtraum (B-279): Tribünen-Grund nachts. |
+| `race-night-stand-line` | `#3a3858` | Karte Grand-Prix-Ring Albtraum (B-279): Sitzreihen der Tribünen nachts. |
+| `race-night-roof` | `#1c1b2a` | Karte Grand-Prix-Ring Albtraum (B-279): Tribünendach nachts. |
+| `race-night-led` | `#14122a` | Karte Grand-Prix-Ring Albtraum (B-279): LED-Banden und Rahmen der Videowand. |
+| `race-night-screen` | `#241a44` | Karte Grand-Prix-Ring Albtraum (B-279): Bild der Videowand. |
+| `race-night-crowd-shade` | `#120f24` | Karte Grand-Prix-Ring Albtraum (B-279): Schattenschleier über dem Publikum (Deckkraft 0,12 links, 0,2 oben). |
+| `race-night-figure` | `#3a3044` | Karte Grand-Prix-Ring Albtraum (B-279): Köpfe in der Rennleitung. |
+| `race-night-pad-light` | `#c8ffb0` | Karte Grand-Prix-Ring Albtraum (B-279): Randlichter des Landeplatzes. |
+| `race-night-lamp-hi` | `#ffd0c8` | Karte Grand-Prix-Ring Albtraum (B-279): Glanzpunkt der Ampel-Lampen. |
+| `race-night-haze` | `#d8e0e8` | Karte Grand-Prix-Ring Albtraum (B-280): Dunstbänke im Flutlicht (Bewegung fog, Deckkraft 0,10 bis 0,16). |
+| `race-night-halo` | `rgba(255,243,210,0.55)` | Karte Grand-Prix-Ring Albtraum (B-280): Randschein um Türme und Gegner (cream, Deckkraft 0,55), vorberechnet je Sprite. |
 | `nm-graveyard-mud-core` | `#1a0e14` | Karte Nachtfriedhof B (B-246): Albtraum: Moorweg Fläche (Entwurf #2a1a20, dunkler gesetzt: Kontrast zu nm-graveyard-2 1,51:1). |
 | `nm-graveyard-mud-wet` | `#0c060a` | Karte Nachtfriedhof B (B-246): Albtraum: nasse Spurrinnen. |
 | `nm-graveyard-mud-clod` | `#5a3a40` | Karte Nachtfriedhof B (B-246): Albtraum: Erdklumpen-Striche. |

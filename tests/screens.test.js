@@ -129,15 +129,15 @@ test('mapSelectValue/parseMapSelectValue: Karte und Modus hin und zurück', () =
 
 
 // ---------- B-184: Abzeichen in Kartenauswahl und Siegbildschirm ----------
-test('B-184: Zähler zählt Abzeichen über alle Karten (0..18), Slot-Labels je Stufe', async () => {
+test('B-184: Zähler zählt Abzeichen über alle Karten (0..21), Slot-Labels je Stufe', async () => {
   const { badgeCounterText, badgeSlots } = await import('../src/screens.js');
   const { BADGE_MAX } = await import('../src/progress.js');
-  assert.equal(BADGE_MAX, 18);
-  assert.equal(badgeCounterText(emptyProgress()), 'Abzeichen 0 / 18');
+  assert.equal(BADGE_MAX, 21); // B-277: 7 Karten mit Albtraum
+  assert.equal(badgeCounterText(emptyProgress()), 'Abzeichen 0 / 21');
   const p = { maps: {}, nightmare: { [M0]: { bestWave: 20, badge: 3 }, [M1]: { bestWave: 20, badge: 1 } } };
-  assert.equal(badgeCounterText(p), 'Abzeichen 4 / 18');
+  assert.equal(badgeCounterText(p), 'Abzeichen 4 / 21');
   const all = { maps: {}, nightmare: Object.fromEntries(MAP_ORDER.map((id) => [id, { bestWave: 20, badge: 3 }])) };
-  assert.equal(badgeCounterText(all), 'Abzeichen 18 / 18');
+  assert.equal(badgeCounterText(all), 'Abzeichen 21 / 21');
   const slots = badgeSlots(p, M1);
   assert.deepEqual(slots.map((x) => [x.tier, x.reached]), [[1, true], [2, false], [3, false]]);
   assert.equal(slots[0].label, `Bronze: Welle ${MAX_WAVES} im Albtraum`);
@@ -187,15 +187,15 @@ test('B-185 cosmeticsView: je Karte ein Nacht-Look, frisch frei = an, gesperrt m
   const r0 = v.night.find((r) => r.mapId === M0);
   assert.deepEqual([r0.unlocked, r0.on, r0.reason], [false, false, COS_LOCKED_NIGHT]);
   assert.match(r0.label, /, gesperrt$/);
-  assert.deepEqual([v.gold.unlocked, v.gold.on, v.gold.reason, v.gold.progressText], [false, false, COS_LOCKED_GOLD, 'Gold auf 1 / 6 Karten']);
+  assert.deepEqual([v.gold.unlocked, v.gold.on, v.gold.reason, v.gold.progressText], [false, false, COS_LOCKED_GOLD, 'Gold auf 1 / 7 Karten']);
 });
 
-test('B-185 cosmeticsHtml: gesperrter Schalter disabled mit „gesperrt“ im Label, Fortschritt nur bis 6 / 6', () => {
+test('B-185 cosmeticsHtml: gesperrter Schalter disabled mit „gesperrt“ im Label, Fortschritt nur bis 7 / 7', () => {
   const html = cosmeticsHtml(cosmeticsView(goldOn([M1])));
   assert.equal((html.match(/role="switch"/g) || []).length, NIGHTMARE_MAP_ORDER.length + 1); // B-266
   assert.match(html, new RegExp(`data-key="night:${M0}" aria-checked="false" aria-label="Nacht-Look ${MAPS[M0].name}, gesperrt" disabled`));
   assert.match(html, new RegExp(`data-key="night:${M1}" aria-checked="true" aria-label="Nacht-Look ${MAPS[M1].name}, an">`));
-  assert.match(html, /Gold auf 1 \/ 6 Karten/);
+  assert.match(html, /Gold auf 1 \/ 7 Karten/);
   assert.match(html, /aria-valuenow="1"/);
   const all = cosmeticsHtml(cosmeticsView(goldOn(MAP_ORDER)));
   assert.doesNotMatch(all, /disabled|cos-prog|gesperrt/);
@@ -219,7 +219,7 @@ test('B-185 toggleCosmetic: schaltet um, gesperrt/unbekannt bleibt unverändert'
 
 // ---------- B-191: Kartenauswahl und Menü „Aussehen“ im Albtraum ----------
 // alle Karten mit drei Sternen außer der letzten; erste Karte Bronze
-const NM_LAST = NIGHTMARE_MAP_ORDER.at(-1); // B-266: race hat keinen Albtraum
+const NM_LAST = NIGHTMARE_MAP_ORDER.at(-1); // B-266: letzte Karte mit Albtraum (seit B-277 race)
 const threeStars = () => ({
   maps: Object.fromEntries(MAP_ORDER.map((id) => [id, { bestWave: MAX_WAVES, stars: id !== NM_LAST ? 3 : 2 }])), // B-266: letzte Karte mit Albtraum
   nightmare: { [M0]: { bestWave: MAX_WAVES, badge: 1 } },
@@ -285,7 +285,7 @@ test('B-191 cosmeticsHtml: Unterzeile mit Stilname (frei) bzw. eigener Stufe (ge
   assert.equal(v0.nightLabel, `Nacht-Look · ${NM_STYLE_NAME[M0]}`);
   const vg = cosPreviewView(view, 'gold');
   assert.deepEqual([vg.kind, vg.state], ['gold', 'Gesperrt']);
-  assert.match(vg.unlockText, /Gold auf 1 \/ 6 Karten/);
+  assert.match(vg.unlockText, /Gold auf 1 \/ 7 Karten/);
   assert.equal(cosPreviewView(view, 'quatsch').key, `night:${M0}`, 'unbekannt: erste Zeile');
 });
 
@@ -766,21 +766,23 @@ test('B-266 tabOffFor/newBelow: gewählte Karte wird ins Fenster geholt, Marke �
   assert.equal(newBelow(cards, 2, 5), false);
   assert.equal(newBelow(cards.map((c) => ({ ...c, bestWave: 20 })), 0, 5), false);
 });
-test('B-266 race: kein Albtraum-Knopf, keine Albtraum-Ansicht, keine Albtraum-Abzeichen, nicht im Endlos-Modus', () => {
+test('B-266/B-277 race: Albtraum-Knopf, Albtraum-Ansicht und Albtraum-Abzeichen wie andere Karten, nicht im Endlos-Modus', () => {
   const all = { maps: Object.fromEntries(MAP_ORDER.map((id) => [id, { bestWave: MAX_WAVES, stars: 3 }])) };
-  assert.equal(isNightmareUnlocked(all, 'race'), false);
-  assert.equal(mapCards(all).find((c) => c.id === 'race').nightmare, false);
-  assert.equal(mapCards(all, { allOpen: true }).find((c) => c.id === 'race').nightmare, false, 'auch auf der Testseite');
-  assert.ok(!NIGHTMARE_MAP_ORDER.includes('race'));
-  assert.ok(!mapSelectOptions({ testMode: true }).some((o) => o.mapId === 'race' && o.mode === 'nightmare'));
-  assert.ok(!cosmeticsView(all).night.some((r) => r.mapId === 'race'));
+  assert.equal(isNightmareUnlocked(all, 'race'), true); // B-277: drei Sterne schalten frei wie überall
+  assert.equal(isNightmareUnlocked({ maps: { race: { bestWave: MAX_WAVES, stars: 2 } } }, 'race'), false);
+  assert.equal(mapCards(all).find((c) => c.id === 'race').nightmare, true);
+  assert.equal(mapCards(all, { allOpen: true }).find((c) => c.id === 'race').nightmare, true, 'auch auf der Testseite');
+  assert.ok(NIGHTMARE_MAP_ORDER.includes('race'));
+  assert.ok(mapSelectOptions({ testMode: true }).some((o) => o.mapId === 'race' && o.mode === 'nightmare'));
+  assert.ok(cosmeticsView(all).night.some((r) => r.mapId === 'race'));
   const p = { maps: {}, nightmare: Object.fromEntries(MAP_ORDER.map((id) => [id, { bestWave: MAX_WAVES, badge: 3 }])) };
   assert.equal(badgeCount(p), BADGE_MAX);
-  assert.equal(BADGE_MAX, 18);
+  assert.equal(BADGE_MAX, 21); // B-277: 7 Karten mit Albtraum
   assert.ok(!ENDLESS_MAP_ORDER.includes('race'));
   assert.ok(!endlessCards(all).some((c) => c.id === 'race'));
   const v = bookB(mapCards(all).find((c) => c.id === 'race'), 'normal', all);
-  assert.doesNotMatch(`${v.next} ${v.nextSub}`, /öffnet|Bronze|Endlos/i);
+  assert.doesNotMatch(`${v.next} ${v.nextSub}`, /öffnet|Endlos/i);
+  assert.match(v.next, /Albtraum-Bronze/); // B-277: nächstes Ziel wie auf den anderen Karten
 });
 test('B-266 Kartenblatt: race nennt den Tempo-Aufschlag aus MAPS.race.modifiers', async () => {
   const { speedText } = await import('../src/screens.js');

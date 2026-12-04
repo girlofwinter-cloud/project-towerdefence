@@ -6,6 +6,7 @@
 // in src/nm-maps/<id>.js.
 import { WIDTH, HEIGHT, TILE, NM_MOTION, NIGHT_STYLE, NM_WARM_LIGHT } from './config.js';
 import { nightmareOf } from './nm-maps/index.js';
+import { sprite, drawSprite, dprOf } from './sprites.js';
 
 const TAU = Math.PI * 2;
 const INK = '#2b1a10'; // Kontur (ink)
@@ -22,11 +23,13 @@ function seeded(mapId, salt) {
 }
 
 // Arten, die feste Punkte (at oder on) brauchen
-const FIXED_KINDS = new Set(['pulse', 'smoke', 'bob', 'flutter', 'spin', 'lamp', 'beacon', 'cheer']);
+const FIXED_KINDS = new Set(['pulse', 'smoke', 'bob', 'flutter', 'spin', 'lamp', 'beacon', 'cheer', 'flicker']);
 
 // Feste Punkte eines Eintrags: at (Spiel-px) oder on = Name der Szenen-Marken (marks); n gleichmäßig verteilt gewählt
+// B-280: Nebel mit festen Mitten nimmt die ersten n (Handy: die wichtigsten zuerst)
 function pointsOf(m, marks) {
   const list = m.on ? marks[m.on] || [] : m.at || [];
+  if (m.kind === 'fog') return (n) => list.slice(0, n);
   return (n) => Array.from({ length: Math.min(n, list.length) }, (_, i) => list[Math.floor(((i + 0.5) * list.length) / Math.min(n, list.length))]);
 }
 
@@ -59,7 +62,8 @@ export function motionParticles(mapId, compact = false, eyes = [], marks = {}, l
     for (let i = 0; i < n && out.length < max; i++) {
       const p = { kind: m.kind, color: m.color, phase: rnd() };
       const at = fixed?.[i], x = at ? at[0] : rnd() * WIDTH, y = at ? at[1] : rnd() * HEIGHT;
-      if (m.kind === 'fog') Object.assign(p, { x: WIDTH / 2 + (rnd() - 0.5) * TILE * 4, y: HEIGHT * (i + 0.5) / n, alpha: range(rnd(), m.alpha ?? def.alpha) });
+      if (m.kind === 'fog' && at) Object.assign(p, { x: at[0], y: at[1], rx: m.rx, ry: m.ry, alpha: range(rnd(), m.alpha ?? def.alpha) }); // B-280: Dunst an festen Mitten
+      else if (m.kind === 'fog') Object.assign(p, { x: WIDTH / 2 + (rnd() - 0.5) * TILE * 4, y: HEIGHT * (i + 0.5) / n, alpha: range(rnd(), m.alpha ?? def.alpha) });
       else if (m.kind === 'fall' || m.kind === 'rise') {
         Object.assign(p, { x: rnd() * WIDTH, y: rnd() * HEIGHT, r: range(rnd(), m.r ?? def.r ?? def.core), alpha: m.alpha ?? 1, period: m.period ?? def.period, halo: m.halo, haloAlpha: m.haloAlpha ?? def.haloAlpha });
       } else if (m.kind === 'blink') Object.assign(p, m.at ? { x: at[0], y: at[1] } : eyes[i], m.rx ? { rx: m.rx, ry: m.ry, gap: m.gap } : {});
@@ -73,8 +77,13 @@ export function motionParticles(mapId, compact = false, eyes = [], marks = {}, l
       } else if (m.kind === 'smoke') Object.assign(p, { x, y, r: m.r ?? def.r, alpha: m.alpha ?? 1, period: m.period ?? def.period, lift: m.lift ?? def.lift, hide: !!m.hideStill });
       else if (m.kind === 'flutter') Object.assign(p, { x, y, w: m.w, h: m.h, shape: m.shape || 'rect', tip: m.tip ?? def.tip, pole: m.pole ?? 0, color: m.colors?.[i] ?? m.color, period: m.period ?? def.period });
       else if (m.kind === 'spin') Object.assign(p, { x, y, blade: m.blade ?? def.blade, period: m.period ?? def.period });
-      else if (m.kind === 'lamp') Object.assign(p, { pts: Array.isArray(at[0]) ? at : [at] });
-      else if (m.kind === 'beacon') Object.assign(p, { x, y, r: m.r ?? def.r });
+      else if (m.kind === 'lamp') Object.assign(p, { pts: Array.isArray(at[0]) ? at : [at], glow: m.glow ?? 0 });
+      else if (m.kind === 'beacon') Object.assign(p, { x, y, r: m.r ?? def.r, glow: m.glow ?? 0, glowAlpha: m.glowAlpha ?? 1 });
+      else if (m.kind === 'flicker') {
+        // B-280: Funken je Einbruch und Funke: Startpunkt an der Bank-Unterkante (Anteil -1..1) und Seitwärtsdrift (-1..1)
+        const sparks = def.dips.map(() => Array.from({ length: def.sparks }, () => [rnd() * 2 - 1, rnd() * 2 - 1]));
+        Object.assign(p, { x, y, angle: m.angle ?? 0, bank: m.bank, spark: m.spark, cone: m.cone, scale: m.scale ?? 1, sparks });
+      } else if (m.kind === 'car') Object.assign(p, { y: m.y ?? def.y, colors: m.colors });
       else if (m.kind === 'cheer') Object.assign(p, { heads: groups[i], period: m.period ?? def.period });
       else if (m.kind === 'bob') Object.assign(p, { x, y, shape: m.shape || 'floe', scale: m.scale ?? 1, core: m.core, halo: m.halo, rot: (i * 37 * Math.PI) / 180, amp: m.amp ?? def.amp, period: m.period ?? def.period });
       out.push(p);
@@ -114,10 +123,10 @@ function spot(ctx, color, x, y, rx, ry) {
 // Nebelband vorab auf Geräte-px vergrößert (gleiche Abtastung wie spot), je Frame nur ein ungeskalierter Ausschnitt
 // innerhalb des Feldes (ersetzt das Clippen). false = gedrehte/schiefe Transformation oder ohne Canvas
 const fogCache = new Map();
-function fogBlit(ctx, m, color, x, y) {
+function fogBlit(ctx, m, color, x, y, rx = NM_MOTION.fog.rx, ry = NM_MOTION.fog.ry) {
   if (!m || m.b !== 0 || m.c !== 0 || !(m.a > 0) || !(m.d > 0)) return false;
-  const F = NM_MOTION.fog, sx = Math.round(m.a * 100) / 100, sy = Math.round(m.d * 100) / 100;
-  const key = `${color}|${sx}|${sy}`;
+  const F = { rx, ry }, sx = Math.round(m.a * 100) / 100, sy = Math.round(m.d * 100) / 100;
+  const key = `${color}|${sx}|${sy}|${rx}|${ry}`;
   let cv = fogCache.get(key);
   if (cv === undefined) {
     const s = soft(color), w = Math.round(2 * F.rx * sx), h = Math.round(2 * F.ry * sy);
@@ -173,8 +182,8 @@ export function drawNightmareMotion(ctx, state, t, reduced = false, compact = fa
     if (p.kind === 'fog') {
       const F = NM_MOTION.fog;
       ctx.globalAlpha = p.alpha;
-      const x = p.x + F.sway * Math.sin(TAU * (T / F.period + p.phase));
-      if (!fogBlit(ctx, m, p.color, x, p.y)) {
+      const x = p.x + F.sway * Math.sin(TAU * (T / F.period + p.phase)), rx = p.rx ?? F.rx, ry = p.ry ?? F.ry;
+      if (!fogBlit(ctx, m, p.color, x, p.y, rx, ry)) {
         if (!clipped) { // Nebel nur über dem Feld, nie am Rand (einmal clippen für alle Bänder)
           clipped = true;
           ctx.save();
@@ -182,7 +191,7 @@ export function drawNightmareMotion(ctx, state, t, reduced = false, compact = fa
           ctx.rect(0, 0, WIDTH, HEIGHT);
           ctx.clip();
         }
-        spot(ctx, p.color, x, p.y, F.rx, F.ry);
+        spot(ctx, p.color, x, p.y, rx, ry);
       }
       if (clipped && parts[i + 1]?.kind !== 'fog') { ctx.restore(); clipped = false; }
     } else if (p.kind === 'fall') {
@@ -286,6 +295,7 @@ export function drawNightmareMotion(ctx, state, t, reduced = false, compact = fa
       const L = NM_MOTION.lamp, u = T % L.period, lit = L.step * L.n + L.hold;
       const on = reduced ? L.still : u < lit ? Math.min(L.n, Math.floor(u / L.step)) : 0;
       ctx.globalAlpha = 1;
+      if (p.glow) for (let j = 0; j < Math.min(on, p.pts.length); j++) spot(ctx, p.color, p.pts[j][0], p.pts[j][1], p.glow, p.glow); // B-280: Schein
       ctx.fillStyle = p.color;
       ctx.strokeStyle = INK;
       ctx.lineWidth = 1;
@@ -297,8 +307,9 @@ export function drawNightmareMotion(ctx, state, t, reduced = false, compact = fa
       }
     } else if (p.kind === 'beacon') {
       // Rotlicht: an für den Anteil on, sonst schwach (Stufen); reduced: an
-      const B = NM_MOTION.beacon;
-      ctx.globalAlpha = reduced || frac(T / B.period + p.phase) < B.on ? 1 : B.off;
+      const B = NM_MOTION.beacon, lit = reduced || frac(T / B.period + p.phase) < B.on ? 1 : B.off;
+      if (p.glow) { ctx.globalAlpha = lit * p.glowAlpha; spot(ctx, p.color, p.x, p.y, p.glow, p.glow); } // B-280: Schein
+      ctx.globalAlpha = lit;
       ctx.fillStyle = p.color;
       ctx.beginPath();
       ctx.arc(p.x, p.y, p.r, 0, TAU);
@@ -327,6 +338,12 @@ export function drawNightmareMotion(ctx, state, t, reduced = false, compact = fa
       ctx.globalAlpha = 1;
       if (p.shape === 'flame') drawFlame(ctx, p, p.x, p.y + dy);
       else drawFloe(ctx, p, p.x, p.y + dy);
+    } else if (p.kind === 'flicker') drawFlicker(ctx, p, T, reduced);
+    else if (p.kind === 'car') {
+      const c = carState(T);
+      if (reduced || !c) continue; // reduced motion: Wagen ausgeblendet
+      ctx.globalAlpha = c.alpha;
+      drawCar(ctx, p, c.x, p.y);
     }
   }
   ctx.restore();
@@ -436,4 +453,109 @@ export function drawEmbers(ctx, pts, t, N = NIGHT_STYLE, reduced = false) {
     ctx.arc(p.x, p.y, N.glowCore, 0, Math.PI * 2);
     ctx.fill();
   });
+}
+
+// ---------- B-280: Grand-Prix-Ring im Albtraum (Bauvorlage Karte-GrandPrixRing-Albtraum, Teil B-280) ----------
+// Neu (begründet, Wunsch Mensch): flicker (ein Flutlichtmast flackert kurz mit Funken) und car (Neon-Rennwagen im unteren
+// Rand). Beide nutzen Sprites (einmal gebaut, Weichzeichnung nur beim Bauen), je Bild nur drawImage und wenige Kreise.
+const hexA = (hex, a) => `rgba(${parseInt(hex.slice(1, 3), 16)},${parseInt(hex.slice(3, 5), 16)},${parseInt(hex.slice(5, 7), 16)},${a})`;
+
+// Helligkeit des Flackermasts im Anteil u (0..1) der Periode: linear zwischen den Stützstellen
+export function flickerAlpha(u) {
+  const c = NM_MOTION.flicker.curve, v = frac(u);
+  for (let i = 1; i < c.length; i++) if (v <= c[i][0]) return lerp(c[i - 1][1], c[i][1], (v - c[i - 1][0]) / (c[i][0] - c[i - 1][0]));
+  return 1;
+}
+
+// Rennwagen zur Zeit T: Lage (linke Kante, Spiel-px) und Deckkraft; null = zwischen zwei Fahrten
+export function carState(T) {
+  const C = NM_MOTION.car, u = ((T % C.period) + C.period) % C.period;
+  if (u > C.drive) return null;
+  return { x: C.from + ((C.to - C.from) * u) / C.drive, y: C.y, alpha: Math.max(0, Math.min(1, u / C.fade, (C.drive - u) / C.fade)) };
+}
+
+function drawFlicker(ctx, p, T, reduced) {
+  const F = NM_MOTION.flicker, u = frac(T / F.period), a = reduced ? 1 : flickerAlpha(u);
+  // Lichtkegel als Sprite (screen), weichgezeichnet beim Bauen
+  const c = p.cone;
+  if (c) {
+    const dpr = dprOf(ctx), xs = c.pts.map((q) => q[0]), ys = c.pts.map((q) => q[1]), pad = 3 * c.blur;
+    const box = [Math.min(...xs) - pad, Math.min(...ys) - pad, Math.max(...xs) + pad, Math.max(...ys) + pad];
+    const sp = sprite(`nm-flicker-cone:${dpr}`, box, dpr, (g) => {
+      const gr = g.createLinearGradient(c.from[0], c.from[1], c.to[0], c.to[1]);
+      for (const [o, al] of c.stops) gr.addColorStop(o, hexA(c.color, al));
+      if ('filter' in g) g.filter = `blur(${c.blur * dpr}px)`;
+      g.fillStyle = gr;
+      g.beginPath();
+      c.pts.forEach((q, i) => (i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1])));
+      g.closePath();
+      g.fill();
+    });
+    if (sp) {
+      ctx.globalCompositeOperation = 'screen';
+      ctx.globalAlpha = F.coneAlpha * a;
+      drawSprite(ctx, sp);
+      ctx.globalCompositeOperation = 'source-over';
+    }
+  }
+  ctx.globalAlpha = F.glowAlpha * a;
+  spot(ctx, p.color, p.x, p.y, F.glow, F.glow);
+  const k = p.scale, rad = (p.angle * Math.PI) / 180, cs = Math.cos(rad), sn = Math.sin(rad);
+  if (a < 1) { // Lampen dunkel: Abdeckung race-night-bank über den 10 Lampen
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    ctx.rotate(rad);
+    ctx.globalAlpha = F.cover * (1 - a);
+    ctx.fillStyle = p.bank;
+    ctx.fillRect(-30 * k, -11 * k, 60 * k, 20 * k);
+    ctx.restore();
+  }
+  if (reduced) return;
+  ctx.fillStyle = p.spark;
+  F.dips.forEach((d, i) => {
+    const age = (u - d) * F.period;
+    if (age < 0 || age >= F.sparkLife) return;
+    const v = age / F.sparkLife;
+    ctx.globalAlpha = 1 - v;
+    for (const [s0, drift] of p.sparks[i]) {
+      const lx = s0 * 24 * k, ly = 13 * k; // Bank-Unterkante (Entwurf y 13, Lampen x -24..24)
+      ctx.beginPath();
+      ctx.arc(p.x + lx * cs - ly * sn + drift * F.sparkDrift * v, p.y + lx * sn + ly * cs + F.sparkFall * v, F.sparkR, 0, TAU);
+      ctx.fill();
+    }
+  });
+}
+
+// Neon-Rennwagen (Box 36 x 14, Fahrtrichtung +x, Boden y 14) mit Rücklichtspur und Scheinwerfer, als Sprite
+const poly = (g, pts) => { g.beginPath(); for (let i = 0; i < pts.length; i += 2) (i ? g.lineTo(pts[i], pts[i + 1]) : g.moveTo(pts[i], pts[i + 1])); g.closePath(); };
+function paintCar(g, C, flat = false) {
+  const a0 = g.globalAlpha ?? 1; // ohne Sprite direkt gezeichnet: Deckkraft der Fahrt beibehalten
+  // Spur-Verlauf nur beim Bauen des Sprites; ohne Sprite (kein Canvas) flach, damit je Bild kein Verlauf entsteht
+  let tr = hexA(C.red, 0.3);
+  if (!flat) { tr = g.createLinearGradient(-42, 8, 1, 8); tr.addColorStop(0, hexA(C.red, 0)); tr.addColorStop(1, hexA(C.red, 0.55)); }
+  g.lineCap = 'round';
+  g.strokeStyle = tr;
+  g.globalAlpha = a0 * 0.2; g.lineWidth = 8;
+  g.beginPath(); g.moveTo(-42, 8); g.lineTo(1, 8); g.stroke();
+  g.globalAlpha = a0; g.lineWidth = 3;
+  g.beginPath(); g.moveTo(-42, 8); g.lineTo(1, 8); g.stroke();
+  g.fillStyle = hexA(C.lamp, 0.3); poly(g, [36, 9, 58, 5, 58, 13]); g.fill();
+  g.strokeStyle = INK;
+  g.fillStyle = C.neon; g.lineWidth = 1.5; poly(g, [1, 11, 3, 7, 11, 6, 15, 2, 22, 2, 26, 6, 34, 8, 36, 11]); g.fill(); g.stroke();
+  g.fillStyle = C.bank; g.lineWidth = 1; poly(g, [0, 3, 6, 3, 6, 6, 0, 6]); g.fill(); g.stroke();
+  g.fillStyle = C.screen; poly(g, [16, 3.5, 21, 3.5, 23.5, 6, 14.5, 6]); g.fill();
+  g.strokeStyle = C.cream; g.lineWidth = 1; g.beginPath(); g.moveTo(16, 3.5); g.lineTo(21, 3.5); g.stroke();
+  g.strokeStyle = C.line; g.lineWidth = 1.5; g.beginPath(); g.moveTo(11, 8.5); g.lineTo(30, 8.5); g.stroke();
+  g.strokeStyle = INK; g.fillStyle = C.tire;
+  for (const wx of [8, 29]) { g.beginPath(); g.arc(wx, 11, 3, 0, TAU); g.fill(); g.stroke(); }
+  g.fillStyle = C.red; g.fillRect(0.5, 7, 2, 2);
+}
+function drawCar(ctx, p, x, y) {
+  const dpr = dprOf(ctx);
+  ctx.save();
+  ctx.translate(x, y - 7); // Spur y = Wagenmitte
+  const sp = sprite(`nm-car:${dpr}`, [-44, 0, 60, 14], dpr, (g) => paintCar(g, p.colors));
+  if (sp) drawSprite(ctx, sp);
+  else paintCar(ctx, p.colors, true);
+  ctx.restore();
 }

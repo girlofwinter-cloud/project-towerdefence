@@ -525,7 +525,8 @@ export function buildPaintedSvg(state, opts = {}) {
   // Boden (Z.50–52)
   out.push(`<rect id="ground" ${all} fill="url(#p-gr)"/>`, `<rect ${all} filter="url(#p-mot)" opacity="${c.mottleOpacity}"/>`, `<rect ${all} filter="url(#p-lit)" opacity="${c.litOpacity}"/>`);
   // Mähmuster (Option mow = [Deckkraft hell, dunkel]): Kachel-Schachfelder cream/ink, an den Kacheln ausgerichtet, Feld und Rand
-  if (!nm && c.mow) {
+  // B-278: im Albtraum nur, wenn die Kartendatei es will (nm.mow, Grand-Prix-Ring nachts)
+  if (c.mow && (!nm || nm.mow)) {
     out.push(`<defs><pattern id="p-mow" width="${2 * U}" height="${2 * U}" patternUnits="userSpaceOnUse">`
       + `<rect width="${U}" height="${U}" fill="#fff3d2" opacity="${c.mow[0]}"/><rect x="${U}" y="${U}" width="${U}" height="${U}" fill="#fff3d2" opacity="${c.mow[0]}"/>`
       + `<rect x="${U}" width="${U}" height="${U}" fill="#2b1a10" opacity="${c.mow[1]}"/><rect y="${U}" width="${U}" height="${U}" fill="#2b1a10" opacity="${c.mow[1]}"/></pattern></defs>`
@@ -702,7 +703,8 @@ function sideTrees(sc, box, far, reach, nm = null) {
   for (let j = Math.floor(box.y / sy); j * sy <= box.y + box.h + 100; j++) {
     for (let i = Math.floor(box.x / sx) - 1; i * sx <= box.x + box.w + sx; i++) {
       const r = (k) => hash01(sc.mapId, i * 5 + k, j);
-      if (r(0) >= (nm ? ZONE.chance : pal.sideChance ?? ZONE.chance)) continue;
+      // B-279: sideChance 0 (Grand-Prix-Ring, Rand wie der Entwurf) gilt auch im Albtraum
+      if (r(0) >= (nm && pal.sideChance !== 0 ? ZONE.chance : pal.sideChance ?? ZONE.chance)) continue;
       const s = P.treeScale[0] + r(1) * (P.treeScale[1] - P.treeScale[0]);
       const kind = zone.length ? pick(zone, r(2)) : r(2) < pal.pineShare ? 'pine' : pal.leafy;
       const x = i * sx + (j % 2 ? sx / 2 : 0) + (r(3) - 0.5) * ZONE.jitter[0], y = j * sy + (r(4) - 0.5) * ZONE.jitter[1];

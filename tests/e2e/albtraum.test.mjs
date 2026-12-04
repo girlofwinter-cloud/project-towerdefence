@@ -21,7 +21,7 @@ after(async () => { await browser?.close(); server?.close(); });
 
 // Alle Karten mit drei Sternen, erste Karte Gold, zweite Silber, Rest ohne Abzeichen
 const [M0, M1] = MAP_ORDER;
-const LAST = NIGHTMARE_MAP_ORDER.at(-1); // B-266: letzte Karte mit Albtraum (race hat keinen)
+const LAST = NIGHTMARE_MAP_ORDER.at(-1); // B-266: letzte Karte mit Albtraum (seit B-277 der Ring)
 const PROGRESS = {
   maps: Object.fromEntries(MAP_ORDER.map((id) => [id, { bestWave: MAX_WAVES, stars: 3 }])),
   nightmare: { [M0]: { bestWave: MAX_WAVES, badge: 3 }, [M1]: { bestWave: MAX_WAVES, badge: 2 } },
@@ -49,7 +49,7 @@ test('B-184 1280x800: Umschalter, Slots, Albtraum-Knopf und Gold-Chip in Sollgr�
   const { ctx, page, errors } = await open({ width: 1280, height: 800 });
   assert.equal(await page.locator('#start-screen').getAttribute('class'), 'nightmare');
   assert.equal(await page.locator('.start-mode [data-mode="nightmare"]').getAttribute('aria-checked'), 'true');
-  assert.equal(await page.locator('.badge-count').getAttribute('aria-label'), 'Abzeichen 5 / 18');
+  assert.equal(await page.locator('.badge-count').getAttribute('aria-label'), 'Abzeichen 5 / 21');
   for (const b of await page.locator('.start-mode button').all()) { const r = await b.boundingBox(); assert.ok(r.width >= 130 && r.height >= 44); }
   // B-253: Albtraum-Buch 820 x 570, drei Abzeichen 40 statt Sternen
   const nm = await box(page, '.map-book');
@@ -204,7 +204,7 @@ test('B-193 1920x1080: Albtraum-Plakette 180 x 56 neben dem HUD, Boss-Leiste mit
 });
 
 // ---------- B-191/B-253: Kartenauswahl im Albtraum (Kartenblatt; Lernzeile/Lockplakette wandern ins Band links im Buch) ----------
-test('B-191/B-253 1280x800: Albtraum-Buch 820 x 570 mit 6 Reitern 356 x 80 und Lücke 18, Band im Buch ohne Überlappung; 1366x768 kein Scrollen', async () => {
+test('B-191/B-253 1280x800: Albtraum-Buch 820 x 570 mit 7 Reitern 356 x 80 und Lücke 18, Band im Buch ohne Überlappung; 1366x768 kein Scrollen', async () => {
   const { ctx, page, errors } = await open({ width: 1280, height: 800 });
   const book = await box(page, '.map-book');
   assert.ok(Math.abs(book.width - 820) <= 1 && Math.abs(book.height - 570) <= 1, `Buch ${book.width} x ${book.height}`);
@@ -294,7 +294,9 @@ test('B-192 844x390: Niederlage im Albtraum ohne Überlappung, Knöpfe >= 44', a
 // B-253: Knöpfe liegen im Buch (keine Knöpfe mehr auf Kartenflächen), daher gilt für alle: der Tipp in der Mitte
 // des Knopfs trifft ihn selbst (hit).
 async function visibleBoxes(page, sel) {
+  // B-277: ab 7 Karten rollt die Reiterliste; weggerollte Reiter (außerhalb des Blätterfensters) zählen nicht
   return page.evaluate((s) => [...document.querySelectorAll(s)].filter((b) => b.offsetParent && getComputedStyle(b).visibility !== 'hidden' && !b.parentElement.closest(s))
+    .filter((b) => { const col = b.closest('.tabs-col.paged .map-tabs')?.getBoundingClientRect(); if (!col) return true; const r = b.getBoundingClientRect(); return r.bottom > col.top + 1 && r.top < col.bottom - 1; })
     .map((b) => {
       const r = b.getBoundingClientRect();
       const top = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
@@ -325,6 +327,19 @@ test('Tester 844x390: Albtraum-Kartenauswahl und Gold-Sieg mit „Aussehen“ oh
   const medal = await box(page, '#end-badge');
   for (const b of btns) assert.equal(overlap(medal, b), false, `Medaille überdeckt ${b.id}`);
   assert.ok(await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight), 'Seite scrollt nicht');
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+// ---------- B-277: Albtraum auf dem Grand-Prix-Ring ----------
+test('B-277 1280x800: Albtraum auf dem Ring wählbar und startbar, Nachtbild ohne Fehler', async () => {
+  const { ctx, page, errors } = await open({ width: 1280, height: 800 });
+  assert.equal(await page.locator('.map-tab[data-map="race"]').count(), 1, 'Reiter des Rings im Albtraum');
+  await startNm(page, 'race');
+  await page.waitForSelector('#start-screen', { state: 'hidden' });
+  assert.deepEqual(await page.evaluate(() => [window.__game().mapId, window.__game().mode]), ['race', 'nightmare']);
+  await page.waitForFunction(() => window.__painted() === 'ready', null, { timeout: 10000 });
+  assert.equal(await page.isVisible('#gold-goal'), true, 'Gold-Chip im HUD');
   assert.deepEqual(errors, []);
   await ctx.close();
 });

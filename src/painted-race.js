@@ -3,7 +3,7 @@
 // Lagen in Entwurfs-px wie render-painted.js (Kachel = U, Feld ab 0,0); marks/curbs der Szene zusätzlich in Spiel-px.
 // Neu gegenüber den anderen Karten (begründet): gerundete Mittellinie (Asphalt hat Kurven statt Erdweg-Ecken), Curbs
 // und Karo-Muster (Rennstrecken-Merkmale, kein vorhandener Effekt passt). Grasschatten nutzt p-wob, Körnung wie p-grain.
-import { TILE, PAINTED_STYLE, RACE_TRACK as RT, RACE_DECO as RD } from './config.js';
+import { TILE, PAINTED_STYLE, RACE_TRACK as RT, RACE_DECO as RD, RACE_NIGHT as RN } from './config.js';
 
 const U = PAINTED_STYLE.unit;
 const K = TILE / U; // Entwurfs-px -> Spiel-px
@@ -325,10 +325,21 @@ function topStandSvg(C) {
     + ads + '</g>';
 }
 
-// Rand-Deko als SVG (Entwurfs-px), Normal-Look; c = Palette der Karte
-export function raceDecoSvg(c) {
+// Startampel neben der Wellenfahne: Mast, Kasten, 5 Lampen (aus) senkrecht
+function lightsSvg(C) {
+  const L = RD.lights, [lx0, ly0, lx1, ly1] = L.box;
+  return `<g class="race-lights">${shadow(L.lampX, L.foot, 6, 2.5, C)}${vline(L.lampX, ly1, L.foot, 7, OL)}${vline(L.lampX, ly1, L.foot, 3, C.steel)}`
+    + rect([lx0, ly0, lx1, ly1], `rx="5" fill="${C.karoDark}" stroke="${OL}" stroke-width="3"`)
+    + L.lamps.map((y) => `<circle cx="${L.lampX}" cy="${y}" r="${L.r}" fill="${C.lampOff}" stroke="${OL}" stroke-width="1.5"/>`).join('') + '</g>';
+}
+
+// Rand-Deko als SVG (Entwurfs-px), Normal-Look; c = Palette der Karte. arch: false = ohne Zielbogen (B-278: der liegt
+// im Albtraum über der Dunkelheit und kommt dort aus raceArchSvg). night: Albtraum-Rest unter der Dunkelheit (B-279): ohne Tribünen,
+// Startampel, Grill, Hubschrauber und Streckenposten (Tribünen und Ampel kommen nachts aus raceNightDecoSvg)
+export function raceDecoSvg(c, { arch = true, night = false } = {}) {
   const C = c.race;
   const out = ['<g class="race-deco">', `<defs><linearGradient id="p-race-glass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${C.glass[0]}"/><stop offset="1" stop-color="${C.glass[1]}"/></linearGradient></defs>`];
+  if (!night) {
   const { heads, cheer } = raceCrowd();
   const jump = new Set(cheer);
   const crowd = heads.map((h, i) => (jump.has(i) ? '' : `<ellipse cx="${h.x}" cy="${h.y + RD.head.bodyDy}" rx="${RD.head.body[0]}" ry="${RD.head.body[1]}" fill="${C.shirts[h.shirt]}" stroke="${OL}" stroke-width="1.2"/>`
@@ -347,11 +358,8 @@ export function raceDecoSvg(c) {
   });
   out.push(rail(RD.rails[0], C) + '</g>');
   out.push(topStandSvg(C));
-  // Startampel neben der Wellenfahne: Mast, Kasten, 5 Lampen (aus) senkrecht
-  const L = RD.lights, [lx0, ly0, lx1, ly1] = L.box;
-  out.push(`<g class="race-lights">${shadow(L.lampX, L.foot, 6, 2.5, C)}${vline(L.lampX, ly1, L.foot, 7, OL)}${vline(L.lampX, ly1, L.foot, 3, C.steel)}`
-    + rect([lx0, ly0, lx1, ly1], `rx="5" fill="${C.karoDark}" stroke="${OL}" stroke-width="3"`)
-    + L.lamps.map((y) => `<circle cx="${L.lampX}" cy="${y}" r="${L.r}" fill="${C.lampOff}" stroke="${OL}" stroke-width="1.5"/>`).join('') + '</g>');
+  }
+  if (!night) out.push(lightsSvg(C));
   // Rennleitung rechts als Turm: Sockel (Beton, Fenster, Tür), Schaft (level-3, Fenster, Karo-Band), Glaskanzel, Dach, Mast, Aufschrift
   const T = RD.control, X = T.x, [bw, bh] = T.base, [sw, sh] = T.shaft, [gw, gh] = T.glass, [rw0, rw1, rh] = T.roof;
   const by = T.foot - bh, sy = by - sh, gy = sy - gh, ry = gy - rh;
@@ -372,28 +380,272 @@ export function raceDecoSvg(c) {
   out.push(...RD.rails.slice(1).map((r) => rail(r, C)));
   // Grill (Rauch in der Bewegungsschicht)
   const [qx, qy] = RD.grill.at, [qw, qh] = RD.grill.size;
-  out.push(`<g class="race-grill">${shadow(qx, qy, qw / 2 + 2, 2.5, C)}<path d="M${qx - qw / 2 + 3} ${qy} L${qx - qw / 2 + 5} ${qy - qh / 2} M${qx + qw / 2 - 3} ${qy} L${qx + qw / 2 - 5} ${qy - qh / 2}" stroke="${OL}" stroke-width="2"/>`
+  if (!night) out.push(`<g class="race-grill">${shadow(qx, qy, qw / 2 + 2, 2.5, C)}<path d="M${qx - qw / 2 + 3} ${qy} L${qx - qw / 2 + 5} ${qy - qh / 2} M${qx + qw / 2 - 3} ${qy} L${qx + qw / 2 - 5} ${qy - qh / 2}" stroke="${OL}" stroke-width="2"/>`
     + `<path d="M${qx - qw / 2} ${qy - qh} H${qx + qw / 2} Q${qx + qw / 2} ${qy - qh / 2} ${qx} ${qy - qh / 2} Q${qx - qw / 2} ${qy - qh / 2} ${qx - qw / 2} ${qy - qh} Z" fill="${C.karoDark}" stroke="${OL}" stroke-width="2"/>`
     + `<path d="M${qx - qw / 2 + 2} ${qy - qh - 1} H${qx + qw / 2 - 2}" stroke="${C.red}" stroke-width="2" stroke-dasharray="3 2"/></g>`);
   // Landeplatz mit Hubschrauber (ohne Rotorblätter)
   const P2 = RD.pad, [px, py] = P2.at;
   out.push(`<g class="race-pad"><circle cx="${px}" cy="${py}" r="${P2.r}" fill="${C.pad}" stroke="${OL}" stroke-width="3"/>`
     + `<circle cx="${px}" cy="${py}" r="${P2.ring}" fill="none" stroke="${C.line}" stroke-width="2.5" stroke-dasharray="${P2.dash.join(' ')}"/>`
-    + shadow(P2.heli[0], P2.heli[1] + 16 * P2.scale, 24 * P2.scale, 5, C) + heli(P2.heli, P2.scale, C) + '</g>');
+    + (night ? '' : shadow(P2.heli[0], P2.heli[1] + 16 * P2.scale, 24 * P2.scale, 5, C) + heli(P2.heli, P2.scale, C)) + '</g>');
   // Reifenstapel im Rand (Form des Hindernisses)
   const ts = RD.tireScale;
   for (const [x, y] of RD.tires) out.push(`<g class="race-tires" transform="translate(${f(x - (TIRES.w / 2) * ts)} ${f(y - TIRES.h * ts)}) scale(${ts})">${TIRES.svg(c)}</g>`);
   // Streckenposten
-  for (const m of RD.marshals) out.push(marshal(m, C));
-  // Zielbogen an der Ausfahrt: Pfosten, Karo-Banner mit Schild „ZIEL“, Herzwimpel
+  if (!night) for (const m of RD.marshals) out.push(marshal(m, C));
+  if (arch) out.push(raceArchSvg(c));
+  out.push('</g>');
+  return out.join('');
+}
+
+// Zielbogen an der Ausfahrt: Pfosten, Karo-Banner mit Schild „ZIEL“, Herzwimpel; text = Schriftfarbe des Schilds
+export function raceArchSvg(c, text = c.race.cream) {
+  const C = c.race;
   const A = RD.arch, [bx0, by0, bx1, by1] = A.banner, bcx = (bx0 + bx1) / 2, bcy = (by0 + by1) / 2;
-  out.push(`<g class="race-arch">${A.feet.map((y) => shadow(A.x, y, 5, 2, C)).join('')}`
+  return `<g class="race-arch">${A.feet.map((y) => shadow(A.x, y, 5, 2, C)).join('')}`
     + A.feet.map((y) => `<path d="M${A.x} ${y} V${by0}" stroke="${OL}" stroke-width="6" stroke-linecap="round"/><path d="M${A.x} ${y} V${by0}" stroke="${C.steel}" stroke-width="3" stroke-linecap="round"/>`).join('')
     + `<path d="M${A.pennants[0]} ${A.pennantY - A.pennantR} H${A.pennants.at(-1)}" stroke="${OL}" stroke-width="1.5"/>`
     + A.pennants.map((x) => `<path d="M${x - A.pennantR} ${A.pennantY - A.pennantR} H${x + A.pennantR} L${x} ${A.pennantY + A.pennantR} Z" fill="${C.heart}" stroke="${OL}" stroke-width="1.5" stroke-linejoin="round"/>`).join('')
     + rect(A.banner, `fill="url(#p-karo)" stroke="${OL}" stroke-width="3"`)
     + rect([bcx - A.sign[0] / 2, bcy - A.sign[1] / 2, bcx + A.sign[0] / 2, bcy + A.sign[1] / 2], `rx="2" fill="${OL}"`)
-    + label(bcx - A.font * 0.36, bcy, 'ZIEL', A.font, C.cream, 90, A.sign[1] - 4) + '</g>');
-  out.push('</g>');
-  return out.join('');
+    + label(bcx - A.font * 0.36, bcy, 'ZIEL', A.font, text, 90, A.sign[1] - 4) + '</g>';
+}
+
+// ---------- B-278: Albtraum, Nacht-Boden mit Lichtinseln (Bauvorlage Karte-GrandPrixRing-Albtraum, Maße RACE_NIGHT) ----------
+// Alles im gemalten Rasterbild (keine Kosten je Bild). Wiederverwendet: gerundeter Weg (roundedSampler), Tag-Deko und Zielbogen,
+// Weichzeichnung wie nm-soft der anderen Albtraum-Karten. Neu (begründet): Dunkelheit als Fläche mit Löchern (Maske), weil die
+// Vorlage gleichmäßige Nacht mit Lichtinseln verlangt (keine Vignette); Kegel und Tönung im Mischmodus screen (Licht hellt auf,
+// statt Farbe zu überdecken). Farben aus der Albtraum-Palette c.race.night (Tokens race-night-*).
+const nightStops = (list, color) => list.map(([o, a]) => `<stop offset="${o}" stop-color="${color}" stop-opacity="${a}"/>`).join('');
+
+// Lichtinsel i in Entwurfs-px: Mitte, Halbachsen, Stärke
+export function raceIsland(i) {
+  const [c, r, rx, ry, k] = RN.islands[i];
+  return { x: c * U, y: r * U, rx: rx * U, ry: ry * U, k };
+}
+
+// Flutlichtmast: Winkel der Lampenbank (Grad) = Richtung Kopf -> Inselmitte - 90
+export function raceMastAngle(m) {
+  const t = raceIsland(m.island);
+  const a = (Math.atan2(t.y - m.head[1], t.x - m.head[0]) * 180) / Math.PI - 90;
+  return a <= -180 ? a + 360 : a; // Bereich -180..180 wie die Vorlage
+}
+
+// Lichtkegel eines Masts als Viereck: Kopf ±half quer zur Richtung bis Inselmitte ±w
+export function raceCone(m) {
+  const t = raceIsland(m.island), d = unit(m.head, [t.x, t.y]), n = [-d[1], d[0]];
+  const w = RN.cone.widthK * Math.hypot(t.rx * n[0], t.ry * n[1]), h = RN.cone.half;
+  return [along(m.head, n, h), along([t.x, t.y], n, w), along([t.x, t.y], n, -w), along(m.head, n, -h)];
+}
+
+// Reflektoren beidseits der gerundeten Mittellinie (waypoints in Kacheln), Enden um extend verlängert, nur in box
+export function raceReflectors(waypoints) {
+  const R = RN.reflect, pts = waypoints.map(([c, r]) => [(c + 0.5) * U, (r + 0.5) * U]);
+  pts[0] = along(pts[0], unit(pts[1], pts[0]), R.extend);
+  pts[pts.length - 1] = along(pts.at(-1), unit(pts.at(-2), pts.at(-1)), R.extend);
+  const sm = roundedSampler(pts, RT.radius), [x0, y0, x1, y1] = R.box, out = [];
+  for (let s = R.from; s <= sm.total; s += R.step) {
+    const p = sm.at(s), d = unit(sm.at(Math.max(s - 0.5, 0)), sm.at(Math.min(s + 0.5, sm.total)));
+    for (const k of [-1, 1]) {
+      const q = [p[0] - d[1] * R.side * k, p[1] + d[0] * R.side * k];
+      if (q[0] >= x0 && q[0] <= x1 && q[1] >= y0 && q[1] <= y1) out.push(q);
+    }
+  }
+  return out;
+}
+
+// Über Weg und Tupfen (svgOver): Tag-Deko ohne Zielbogen, Tönung der Inseln, Dunkelheit mit Löchern, Reflektoren, Kegel 0-3
+export function raceNightOverSvg(c, reflectors) {
+  const N = c.race.night, B = BIG, isl = RN.islands.map((_, i) => raceIsland(i)), cones = RN.masts.filter((m) => m.cone);
+  const all = `x="${-B}" y="${-B}" width="${2 * B}" height="${2 * B}"`;
+  const ell = (e, attrs) => `<ellipse cx="${f(e.x)}" cy="${f(e.y)}" rx="${f(e.rx)}" ry="${f(e.ry)}" ${attrs}${e.k < 1 ? ` opacity="${e.k}"` : ''}/>`;
+  const defs = '<defs>'
+    + `<radialGradient id="p-rn-hole">${nightStops(RN.hole, '#000')}</radialGradient>`
+    + `<radialGradient id="p-rn-tint">${nightStops(RN.tint, N.glow)}</radialGradient>`
+    + `<filter id="p-rn-soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="${RN.cone.blur}"/></filter>`
+    + `<mask id="p-rn-holes" maskUnits="userSpaceOnUse" ${all}><rect ${all} fill="#fff"/>${isl.map((e) => ell(e, 'class="race-hole" fill="url(#p-rn-hole)"')).join('')}</mask>`
+    + cones.map((m, i) => { const t = raceIsland(m.island); return `<linearGradient id="p-rn-cone-${i}" gradientUnits="userSpaceOnUse" x1="${m.head[0]}" y1="${m.head[1]}" x2="${f(t.x)}" y2="${f(t.y)}">${nightStops(RN.cone.stops, N.glow)}</linearGradient>`; }).join('')
+    + '</defs>';
+  const R = RN.reflect;
+  return `<g class="race-night">${defs}${raceDecoSvg(c, { arch: false, night: true })}`
+    + `<g class="race-tints" style="mix-blend-mode:screen">${isl.map((e) => ell(e, 'class="race-tint" fill="url(#p-rn-tint)"')).join('')}</g>`
+    + `<rect class="race-night-shade" ${all} fill="${N.shade}" opacity="${RN.shade}" mask="url(#p-rn-holes)"/>`
+    + `<g opacity="${R.glowAlpha}" filter="url(#p-rn-soft)">${reflectors.map(([x, y]) => `<circle cx="${f(x)}" cy="${f(y)}" r="${R.glow}" fill="${N.neon}"/>`).join('')}</g>`
+    + reflectors.map(([x, y]) => `<circle class="race-reflector" cx="${f(x)}" cy="${f(y)}" r="${R.r}" fill="${N.neon}"/>`).join('')
+    + `<g class="race-cones" opacity="${RN.cone.alpha}" filter="url(#p-rn-soft)" style="mix-blend-mode:screen">`
+    + cones.map((m, i) => `<path class="race-cone" d="M${raceCone(m).map(pt).join(' L')} Z" fill="url(#p-rn-cone-${i})"/>`).join('') + '</g></g>';
+}
+
+// Flutlichtmast (Entwurfs-px): zwei Beine mit Zickzack-Streben, Lampenbank zur Insel gedreht (Formen MAST_BANK, MAST_NEON)
+function mastSvg(m, N, C) {
+  const M = RN.mast, [fx, fy] = m.foot, [hx, hy] = m.head, top = hy + M.legTop;
+  const legs = [-1, 1].map((k) => `M${fx + k * M.leg} ${fy} L${hx + k * M.leg} ${top}`).join(' ');
+  const zig = [];
+  for (let y = fy, i = 0; y >= top; y -= M.strut, i++) zig.push(`${i ? 'L' : 'M'}${fx + (i % 2 ? M.leg : -M.leg)} ${y}`);
+  const lamps = [-24, -12, 0, 12, 24].flatMap((x) => [-6, 4].map((y) => `<circle cx="${x}" cy="${y}" r="4.3" fill="${N.lamp}" stroke="${OL}" stroke-width="1.2"/>`)).join('');
+  return `<g class="race-mast"><path d="${legs}" stroke="${OL}" stroke-width="5" stroke-linecap="round" fill="none"/>`
+    + `<path d="${legs}" stroke="${C.steel}" stroke-width="2" stroke-linecap="round" fill="none"/>`
+    + `<path d="${zig.join(' ')}" stroke="${C.steel}" stroke-width="1.4" fill="none"/>`
+    + `<g transform="translate(${hx} ${hy}) rotate(${f(raceMastAngle(m))})">`
+    + `<path d="M-29 -15 H29 Q33 -15 33 -11 V9 Q33 13 29 13 H-29 Q-33 13 -33 9 V-11 Q-33 -15 -29 -15 Z" fill="${N.bank}" stroke="${OL}" stroke-width="3"/>`
+    + `${lamps}<path d="M-33 13 h66" stroke="${N.neon}" stroke-width="3"/></g></g>`;
+}
+
+// Figuren-Ebene (svgDeco, über der Dunkelheit): Rand nachts (B-279), 5 Flutlichtmasten, Zielbogen mit Lichterkette und Neon-Schrift
+export function raceNightDecoSvg(c) {
+  const C = c.race, N = C.night, L = RN.bulbs, bulbs = [];
+  for (const x of L.x) for (let y = L.y[0]; y <= L.y[1]; y += L.step) bulbs.push([x, y]);
+  return `<g class="race-night-deco">${raceNightRimSvg(c)}${RN.masts.map((m) => mastSvg(m, N, C)).join('')}${raceArchSvg(c, N.neon)}`
+    + `<g opacity="${L.glowAlpha}" filter="url(#p-rn-soft)">${bulbs.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="${L.glow}" fill="${N.gold}"/>`).join('')}</g>`
+    + bulbs.map(([x, y]) => `<circle class="race-bulb" cx="${x}" cy="${y}" r="${L.r}" fill="${N.bulb}" stroke="${OL}" stroke-width="${L.outline}"/>`).join('') + '</g>';
+}
+
+// ---------- B-279: Rand nachts (Tribünen, LED-Banden, Videowand, Rennleitung, Startampel, Landeplatz), Maße RACE_NIGHT ----------
+// Über der Dunkelheit im Rasterbild. Wiederverwendet: Publikum (Hemd/Haut wie Tag), Muster-Tribüne oben, Startampel (lightsSvg),
+// Schriften (label), Karo-Muster, Weichzeichnung. Neu (begründet, Vorlage): Handys als Lichtpunkte, LED-Schrift mit Schein-Kopie.
+const person = (x, y, shirt, skin, C) => `<ellipse cx="${f(x)}" cy="${f(y + RD.head.bodyDy)}" rx="${RD.head.body[0]}" ry="${RD.head.body[1]}" fill="${C.shirts[shirt]}" stroke="${OL}" stroke-width="1.2"/>`
+  + `<circle cx="${f(x)}" cy="${f(y)}" r="${RD.head.r}" fill="${C.skins[skin]}" stroke="${OL}" stroke-width="1.2"/>`;
+const nightRnd = (seed) => { let s = seed; return () => (s = (s * 16807) % 2147483647) / 2147483647; };
+// Neonlinie mit weichem Schein: [Strich, Schein-Breite, Schein-Deckkraft, Weichzeichnung 3 oder 7]
+const neonLine = (d, [w, gw, ga, blur], color) => `<path d="${d}" stroke="${color}" stroke-width="${gw}" opacity="${ga}" filter="url(#p-rn-soft${blur === 7 ? '7' : ''})" fill="none"/>`
+  + `<path d="${d}" stroke="${color}" stroke-width="${w}" fill="none"/>`;
+
+// Köpfe der Nacht-Tribünen (Entwurfs-px) mit Handy-Markierung: links alle, oben nur die Handy-Köpfe (Rest als Muster)
+export function raceNightCrowd() {
+  const S = RN.stand, T = RN.top, rnd = nightRnd(RD.seed + 2), left = [];
+  S.cols.forEach((x, i) => {
+    for (let y = S.row0 + (i % 2) * S.shift; y <= S.box[3] - 6; y += S.step) left.push({ x, y, shirt: Math.floor(rnd() * 8), skin: Math.floor(rnd() * 4), phone: rnd() < S.phones });
+  });
+  const grid = [];
+  T.rows.forEach((y, r) => {
+    for (let k = Math.ceil((T.phoneX[0] - (r % 2) * T.shift) / T.step); k * T.step + (r % 2) * T.shift <= T.phoneX[1]; k++) grid.push([k * T.step + (r % 2) * T.shift, y]);
+  });
+  const top = [];
+  while (top.length < T.phones) {
+    const [x, y] = grid[Math.floor(rnd() * grid.length)];
+    if (!top.some((h) => h.x === x && h.y === y)) top.push({ x, y, phone: true });
+  }
+  return { left, top };
+}
+
+// Marken für die Bewegungsschicht (Spiel-px): Handys, Ampel-Lampen, Rotlicht, Mastköpfe (B-280)
+export function raceNightMarks() {
+  const { left, top } = raceNightCrowd(), P = RN.phone, g = ([x, y]) => [f(x * K), f(y * K)];
+  return {
+    phone: [...left.filter((h) => h.phone), ...top].map((h) => g([h.x + P.dx, h.y + P.dy])),
+    lamp: raceMarks().lamp,
+    beacon: [g(RD.control.beacon)],
+    masts: RN.masts.map((m) => g(m.head)),
+  };
+}
+
+// Rand-Teile nachts als Rechtecke (Entwurfs-px): Reserve und Tests; Masten als gedrehte Lampenbank (Ecken)
+export function raceNightParts() {
+  const out = [{ kind: 'nightStand', box: RN.reserve[0] }, { kind: 'screen', box: RN.reserve[1] }];
+  const T = RN.top;
+  out.push({ kind: 'topStand', box: [T.box[0], T.box[1] - 2, T.box[2], T.led.y[1] + 0.75] });
+  for (const p of raceDecoParts()) if (p.kind === 'lights' || p.kind === 'control' || p.kind === 'pad') out.push(p);
+  for (const m of RN.masts) {
+    const a = (raceMastAngle(m) * Math.PI) / 180, [hx, hy] = m.head;
+    const pts = [[-33, -15], [33, -15], [33, 13], [-33, 13]].map(([x, y]) => [hx + x * Math.cos(a) - y * Math.sin(a), hy + x * Math.sin(a) + y * Math.cos(a)]);
+    out.push({ kind: 'mast', pts, box: [hx - RN.mastReserve, hy - RN.mastReserve, hx + RN.mastReserve, Math.max(hy + RN.mastReserve, m.foot[1] + 2)] });
+  }
+  return out;
+}
+
+const phoneSvg = (h, N) => { const P = RN.phone, x = h.x + P.dx, y = h.y + P.dy; return `<circle cx="${f(x)}" cy="${f(y)}" r="${P.glow}" fill="${N.rimA}" opacity="${P.glowAlpha}" filter="url(#p-rn-soft)"/>`
+  + `<rect class="race-phone" x="${f(x - P.size[0] / 2)}" y="${f(y - P.size[1] / 2)}" width="${P.size[0]}" height="${P.size[1]}" rx="1" fill="${N.cream}"/>`; };
+
+function nightStandSvg(C, N, left) {
+  const S = RN.stand, [x0, y0, x1, y1] = S.box, [r0, r1] = S.roof, [ly0, lstep, ln] = S.lamps, [bw, bh] = S.lampBox;
+  let lines = '';
+  for (let x = x0 + S.lines; x < x1; x += S.lines) lines += vline(x, y0 + 2, y1 - 2, 3, N.standLine, 'butt');
+  const lamps = Array.from({ length: ln }, (_, i) => ly0 + i * lstep).map((y) => rect([(r0 + r1) / 2 - bw / 2, y - bh / 2, (r0 + r1) / 2 + bw / 2, y + bh / 2], `rx="2" fill="${N.bank}" stroke="${OL}" stroke-width="1.2"`)
+    + `<circle cx="${(r0 + r1) / 2}" cy="${y}" r="${S.lampR}" fill="${N.lamp}"/>`).join('');
+  const L = RN.leds, [lx0, lx1] = L.x;
+  const leds = L.texts.map(([t, col], i) => {
+    const ay = y0 + i * L.h, cx = (lx0 + lx1) / 2 + L.font * 0.36, cy = ay + L.h / 2;
+    return rect([lx0, ay, lx1, ay + L.h], `fill="${N.led}" stroke="${OL}" stroke-width="1.5"`)
+      + `<g opacity="${L.glowAlpha}" filter="url(#p-rn-soft)">${label(cx, cy, t, L.font, N[col], -90, L.w)}</g>` + label(cx, cy, t, L.font, N[col], -90, L.w);
+  }).join('');
+  const [rx0, ry0, rx1, ry1] = RN.rail;
+  return `<g class="race-night-stand">${rect(S.box, `rx="${S.rx}" fill="${N.stand}" stroke="${OL}" stroke-width="3"`)}${lines}`
+    + left.map((h) => person(h.x, h.y, h.shirt, h.skin, C)).join('')
+    + rect(S.box, `rx="${S.rx}" fill="${N.crowdShade}" opacity="${S.shade}"`)
+    + left.filter((h) => h.phone).map((h) => phoneSvg(h, N)).join('')
+    + rect([r0, y0, r1, y1], `fill="${N.roof}" stroke="${OL}" stroke-width="3"`) + lamps
+    + neonLine(`M${x0} ${y0} V${y1}`, S.neon, N.neon) + neonLine(`M${S.band.x} ${y0} V${y1}`, S.band.neon, N.neon)
+    + `<g class="race-leds">${leds}</g>`
+    + rail([rx0, ry0, rx1, ry1], C) + '</g>';
+}
+
+function nightScreenSvg(N) {
+  const V = RN.screen, [x0, y0, x1, y1] = V.box, [gp, ga, gb] = V.glow, i = V.inset, [fx, fy, fw, fh, fs] = V.flag;
+  const text = ([t, size, w, dx, dy], fill, outline) => label(x0 + dx, y0 + dy + size * 0.36, t, size, fill, 0, w, outline);
+  return `<g class="race-screen">${rect([x0 - gp, y0 - gp, x1 + gp, y1 + gp], `rx="${V.rx + gp}" fill="${N.neon}" opacity="${ga}" filter="url(#p-rn-soft${gb === 7 ? '7' : ''})"`)}`
+    + V.feet.map((dx) => vline(x0 + dx, y1, y1 + V.foot[0], V.foot[1], OL)).join('')
+    + rect(V.box, `rx="${V.rx}" fill="${N.led}" stroke="${OL}" stroke-width="3"`)
+    + rect([x0 + i, y0 + i, x1 - i, y1 - i], `rx="2" fill="${N.screen}"`)
+    + vline(x0 + fx, y0 + fy, y0 + fy + fs, 2, N.line, 'butt') + rect([x0 + fx, y0 + fy, x0 + fx + fw, y0 + fy + fh], `fill="url(#p-karo)" stroke="${OL}" stroke-width="1"`)
+    + text(V.title, N.cream, 3)
+    + `<g opacity="${RN.leds.glowAlpha}" filter="url(#p-rn-soft)">${text(V.sub, N.neon, 0)}</g>${text(V.sub, N.neon, 0)}</g>`;
+}
+
+function nightTopSvg(C, N, top) {
+  const T = RN.top, [x0, , x1, y1] = T.box, n = T.tile / T.step, py = T.rows[0] - 8, h = y1 - py;
+  const rnd = nightRnd(RD.seed + 3);
+  let tile = T.rows.map((y) => `<path d="M0 ${y - py + 6} H${T.tile}" stroke="${N.standLine}" stroke-width="3"/>`).join('');
+  T.rows.forEach((y, r) => {
+    for (let k = 0; k <= n; k++) {
+      const x = k * T.step + (r % 2) * T.shift;
+      if (x > T.tile) continue;
+      tile += person(x, y - py, Math.floor(rnd() * 8), Math.floor(rnd() * 4), C);
+    }
+  });
+  const L = T.led;
+  let words = '';
+  for (let k = Math.floor((x0 - L.x0) / L.step); L.x0 + k * L.step < x1; k++) {
+    const i = ((k % L.words.length) + L.words.length) % L.words.length, t = L.words[i], col = k % 2 ? N.gold : N.neon;
+    const cx = L.x0 + k * L.step + L.step / 2, cy = (L.y[0] + L.y[1]) / 2 + L.font * 0.36;
+    words += `<g opacity="${L.glowAlpha}" filter="url(#p-rn-soft)">${label(cx, cy, t, L.font, col, 0, t.length * L.charW)}</g>` + label(cx, cy, t, L.font, col, 0, t.length * L.charW);
+  }
+  return `<g class="race-night-top"><defs><pattern id="p-rn-crowd" x="0" y="${py}" width="${T.tile}" height="${h}" patternUnits="userSpaceOnUse">${tile}</pattern></defs>`
+    + rect(T.box, `fill="${N.stand}" stroke="${OL}" stroke-width="3"`) + rect(T.box, 'fill="url(#p-rn-crowd)"')
+    + rect(T.box, `fill="${N.crowdShade}" opacity="${T.shade}"`) + top.map((hd) => phoneSvg(hd, N)).join('')
+    + rect([x0, L.y[0], x1, L.y[1]], `fill="${N.led}" stroke="${OL}" stroke-width="1.5"`) + words
+    + neonLine(`M${x0} ${T.neonY} H${x1}`, RN.stand.neon, N.neon) + '</g>';
+}
+
+function nightControlSvg(C, N) {
+  const T = RD.control, X = T.x, [bw, bh] = T.base, [sw, sh] = T.shaft, [gw, gh] = T.glass, Q = RN.control;
+  const by = T.foot - bh, sy = by - sh, gy = sy - gh, gcy = (gy + sy) / 2, i = Q.inset;
+  const win = (r) => rect(r, `rx="2" fill="${N.warm}" stroke="${OL}" stroke-width="2"`);
+  return `<g class="race-control-lit"><defs><radialGradient id="p-rn-window"><stop offset="0" stop-color="${N.warm}" stop-opacity="${Q.glow[2]}"/><stop offset="1" stop-color="${N.warm}" stop-opacity="0"/></radialGradient></defs>`
+    + `<ellipse cx="${X}" cy="${gcy}" rx="${gw / 2 + Q.glow[0]}" ry="${gh / 2 + Q.glow[1]}" fill="url(#p-rn-window)"/>`
+    + rect([X - gw / 2 + i, gy + i, X + gw / 2 - i, sy - i], `fill="${N.warm}" opacity="${Q.glass}"`)
+    + Q.heads.map(([dx, dy]) => `<circle cx="${X + dx}" cy="${sy + dy}" r="${Q.headR}" fill="${N.figure}"/>`).join('')
+    + `<path d="M${f(X - gw / 6)} ${gy} V${sy} M${f(X + gw / 6)} ${gy} V${sy}" stroke="${OL}" stroke-width="2"/>`
+    + [0.22, 0.52].map((k) => win([X - 7, sy + sh * k, X + 7, sy + sh * k + 20])).join('')
+    + [-1, 1].map((k) => win([X + k * 24 - 11, by + 15, X + k * 24 + 11, by + 31])).join('')
+    + label(X, T.textY, T.text, T.font, N.cream, 0, bw + 8, 3)
+    + `<circle class="race-beacon" cx="${T.beacon[0]}" cy="${T.beacon[1]}" r="${Q.beaconR}" fill="${N.red}" stroke="${OL}" stroke-width="1"/></g>`;
+}
+
+function nightLightsSvg(C, N) {
+  const L = RD.lights, [r, dx, dy] = RN.lampHi;
+  return lightsSvg(C) + L.lamps.map((y) => `<circle cx="${L.lampX + dx}" cy="${y + dy}" r="${r}" fill="${N.lampHi}"/>`).join('');
+}
+
+function nightPadSvg(N) {
+  const P = RN.pad, [px, py] = RD.pad.at;
+  const pts = Array.from({ length: P.n }, (_, i) => [px + P.r * Math.cos((i * 2 * Math.PI) / P.n), py + P.r * Math.sin((i * 2 * Math.PI) / P.n)]);
+  return `<g class="race-pad-lights"><g opacity="${P.glowAlpha}" filter="url(#p-rn-soft)">${pts.map(([x, y]) => `<circle cx="${f(x)}" cy="${f(y)}" r="${P.glow}" fill="${N.good}"/>`).join('')}</g>`
+    + pts.map(([x, y]) => `<circle class="race-pad-light" cx="${f(x)}" cy="${f(y)}" r="${P.core}" fill="${N.padLight}" stroke="${OL}" stroke-width="1"/>`).join('') + '</g>';
+}
+
+// Rand nachts (über der Dunkelheit): Tribüne links, Videowand, obere Tribüne, Rennleitung hell, Startampel, Landeplatz-Lichter
+export function raceNightRimSvg(c) {
+  const C = c.race, N = C.night, { left, top } = raceNightCrowd();
+  return '<g class="race-night-rim"><defs><filter id="p-rn-soft7" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="7"/></filter></defs>'
+    + nightStandSvg(C, N, left) + nightScreenSvg(N) + nightTopSvg(C, N, top) + nightControlSvg(C, N) + nightLightsSvg(C, N) + nightPadSvg(N) + '</g>';
 }

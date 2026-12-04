@@ -554,3 +554,8 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 - Ergebnis: fertig, Branch agent/albtraum-optik-feinschliff
 - Tests: npm test 887 grün (e2e in CI)
 - Entscheidungen/Abweichungen: Luminanz-Kriterium als Abstand ≥ 0,25 (fork 0,243→0,292, twin 0,290→0,408); Vulkan-Risse 68→34; Wegrisse Zangenangriff nur noch dunkel, Optik-Test B-197 angepasst (Regel 2). Mensch 04.12.: B-206/B-209 gestrichen, B-270 archiviert (PR #207). Kein Review (nur Optik).
+
+## 2026-12-04 · B-276–B-280 · Grand-Prix-Ring im Albtraum (Neon-Nachtrennen)
+- Ergebnis: fertig, Branch agent/grandprix-optik, PR offen (neuer Modus: nur Testserver, Mensch entscheidet Live)
+- Tests: npm test 897 grün, test:balance grün (race und twin als todo in GOLD_OPEN), e2e 152 nach Anpassung grün (screens/albtraum gezielt nachgeprüft)
+- Entscheidungen: keine Balancing-Zahl geändert; Skript-Gold verliert W20 5 Leben, Mensch gewinnt Gold beim ersten Versuch („Map leicht, nur Runde 20 schwer“), nicht entschärfen. Mensch: Eisen-Holz, Musik Heavy Concept (Ring-Albtraum) + evil_awaits (Nachtfriedhof), CC0. e2e an 7 Albtraum-Karten angepasst (Freigabe Mensch). Review APPROVE; offen: Stilname „Geisterrennen“, Kies-Kontrast in Insel 2, Mast 4 ragt in Zeile 13, Halo ohne Drehteile.

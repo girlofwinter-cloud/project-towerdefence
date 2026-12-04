@@ -334,7 +334,7 @@ export const MAPS = {
   },
   // Grand-Prix-Ring (B-266, Bauvorlage Karte-Rennstrecke Schritt 1): langer Rundkurs, Ein- und Ausgang beide links
   // (Zeile 2 rein, Zeile 11 raus). Schlichte Optik wie die Wiese ohne Fluss/See; Asphalt, Rand-Deko und Bewegung folgen
-  // (B-267 bis B-269). noNightmare: kein Albtraum auf dieser Karte (Entscheidung des Menschen 30.11.).
+  // (B-267 bis B-269). Albtraum seit B-277 mit den normalen NIGHTMARE-Regeln (Nachtfärbung in src/nm-maps/race.js).
   race: {
     name: 'Grand-Prix-Ring',
     waypoints: [[-1, 2], [5, 2], [5, 5], [11, 5], [11, 2], [17, 2], [17, 10], [12, 10], [12, 8], [6, 8], [6, 11], [-1, 11]],
@@ -344,7 +344,6 @@ export const MAPS = {
     gravel: [[4, 1], [5, 1], [16, 1], [17, 1], [6, 2], [18, 2], [6, 3], [18, 3], [18, 4], [18, 9], [11, 10], [18, 10],
       [12, 11], [13, 11], [15, 11], [16, 11], [17, 11]],
     flagTiles: [[0, 0]], // Wellenfahne über dem Eingang (flagAt: oben und unten je 1 Kachel, Gleichstand -> oben; Vorlage nannte [0,3]) (Test: flagTilesOf)
-    noNightmare: true,
     noEndless: true, // vorerst nicht im Endlos-Modus (Mensch, 30.11.)
     // Rennstrecke: Gegner rasen. 1.3 kostet goldSearch Leben (4 bzw. 2), 1.25 gewinnt ohne Verlust (Messung 30.11., Mensch)
     modifiers: { enemySpeed: 1.25 },
@@ -1351,6 +1350,67 @@ export const RACE_DECO = {
   smoke: { color: '#f6f1e4', alpha: 0.6, r: 3, lift: 13, period: 3 }, // Grillrauch (race-line)
 };
 
+// B-278: Grand-Prix-Ring im Albtraum, Nacht-Boden mit Lichtinseln (Bauvorlage Karte-GrandPrixRing-Albtraum, Teil B-278).
+// Nur Optik, alles im gemalten Rasterbild (keine Kosten je Bild).
+export const RACE_NIGHT = {
+  shade: 0.55, // Dunkelgrad (race-night-shade) über der ganzen gemalten Fläche
+  // Lichtinseln [Spalte, Zeile, rx, ry, Stärke] in Kacheln ab Feld-Ecke: Löcher in der Dunkelheit, warme Tönung (screen)
+  islands: [[3.6, 2.5, 4.0, 2.4, 1], [11.5, 3.6, 2.7, 2.7, 1], [17.5, 7.0, 2.4, 3.2, 1], [14.6, 10.2, 3.4, 2.1, 1],
+    [3.6, 11.4, 4.0, 2.2, 1], [1.4, 6.9, 1.9, 3.0, 0.55]],
+  hole: [[0, 1], [0.55, 0.85], [1, 0]],   // Deckung des Lochs [Verlaufsstelle, Deckung], mal Stärke
+  tint: [[0, 0.34], [0.6, 0.12], [1, 0]], // Tönung race-night-lamp-glow [Stelle, Deckkraft], mal Stärke
+  // Flutlichtmasten: Fuß, Kopf (Entwurfs-px), Ziel-Insel; cone = Lichtkegel im Rasterbild (Mast 4 flackert, B-280)
+  masts: [
+    { foot: [-160, 104], head: [-160, -44], island: 0, cone: true },
+    { foot: [711, -6], head: [711, -50], island: 1, cone: true },
+    { foot: [1290, 482], head: [1290, 356], island: 2, cone: true },
+    { foot: [1278, 862], head: [1278, 742], island: 3, cone: true },
+    { foot: [318, 880], head: [318, 806], island: 4, cone: false },
+  ],
+  mast: { leg: 4, legTop: 8, strut: 14 }, // Beine Fuß (±4) -> Kopf (±4, +8), Zickzack-Streben alle 14 px
+  // Lichtkegel: Kopf ±half quer bis Inselmitte ±w, w = widthK · √((rx·nx)² + (ry·ny)²); Verlauf [Stelle, Deckkraft]
+  cone: { half: 18, widthK: 0.75, stops: [[0, 0.85], [0.6, 0.28], [1, 0]], blur: 3, alpha: 0.58 },
+  // Reflektoren beidseits des gerundeten Wegs: ab Weglänge from alle step px, Abstand side von der Mittellinie;
+  // Wegenden um extend px verlängert, nur Punkte in box [x0, y0, x1, y1] (Entwurfs-px)
+  reflect: { from: 20, step: 57, side: 30, extend: 200, r: 2.1, glow: 4, blur: 3, glowAlpha: 0.7, box: [-190, -80, 1330, 880] },
+  // Lichterkette am Zielbogen: je Bannerseite x, Birnen von y0 bis y1 alle step px
+  bulbs: { x: [-23, 9], y: [564, 638], step: 9, r: 1.9, outline: 0.8, glow: 5, glowAlpha: 0.45, blur: 3 },
+  // B-279: Rand nachts (Entwurfs-px), über der Dunkelheit. Neon: [Strich, Schein-Breite, Schein-Deckkraft, Weichzeichnung]
+  // Nacht-Tribüne links: Köpfe in 7 Spalten, Reihen alle step ab row0 (jede zweite Spalte +shift), Sitzreihen senkrecht alle
+  // lines px, Schleier shade, Anteil Handys phones; Dach außen roof [x0, x1] mit 9 Lampen (Gehäuse lampBox, r lampR)
+  stand: { box: [-158, 198, -60, 512], rx: 5, lines: 14, cols: [-150, -136, -122, -108, -94, -80, -67], row0: 208, step: 13, shift: 6,
+    shade: 0.12, phones: 0.26, roof: [-184, -158], lamps: [210, 34, 9], lampBox: [14, 12], lampR: 3.6, neon: [2.5, 8, 0.4, 7],
+    band: { x: -56, neon: [3, 10, 0.45, 7] } },
+  // Handy: Rechteck size (rx 1) neben dem Kopf (dx, dy), Schein r glow (nm-rim-a)
+  phone: { size: [3, 4], dx: 4, dy: -4, glow: 6.5, glowAlpha: 0.6, blur: 3 },
+  // LED-Banden vor der Tribüne: 5 Felder je h hoch, Schrift senkrecht (font, Breite w), Schein-Kopie; Leitplanke davor
+  leds: { x: [-52, -38], h: 62.8, font: 9, w: 54, glowAlpha: 0.9, blur: 3,
+    texts: [['GOBLIN-GRIP', 'gold'], ['OGERKRAFT ÖL', 'neon'], ['FUNKENBRÄU', 'iceB'], ['TROLLHAMMER', 'good'], ['KOBOLD-KOLBEN', 'neon']] },
+  rail: [-28, 196, -28, 514],
+  // Videowand: Rahmen (rx 5), Schein +glow[0] (Deckkraft, Weichzeichnung), Bild mit Einzug inset; Karofahne [dx, dy, w, h, Stab];
+  // Schriften [Text, Größe, Breite, Mitte dx, dy]; Füße bei dx, Länge foot[0], Strich foot[1]
+  screen: { box: [-170, 524, -60, 588], rx: 5, glow: [6, 0.35, 7], inset: 5, flag: [14, 12, 18, 12, 22],
+    title: ['NACHT', 15, 0, 70, 26], sub: ['GRAND PRIX', 13, 88, 55, 48], feet: [22, 88], foot: [10, 5] },
+  // Obere Tribüne: Kopfreihen als Muster (Breite tile, Abstand step, versetzt shift), Schleier shade, phones Handys in x phoneX;
+  // LED-Band y, Wörter alle step ab x0 (Breite = Zeichen · charW), Neonkante neonY
+  top: { box: [-2000, -74, 3140, -16], rows: [-62, -49, -36, -23], tile: 84, step: 12, shift: 6, shade: 0.2, phones: 70, phoneX: [-190, 1330],
+    led: { y: [-15, -2], x0: -130, step: 140, charW: 7, font: 9, glowAlpha: 0.8, words: ['NACHTRENNEN', 'FUNKENBRÄU', 'GOBLIN-GRIP', 'NACHTRENNEN', 'OGERKRAFT ÖL'] },
+    neonY: -16 },
+  // Rennleitung hell: Fensterschein um die Kanzel (+rx, +ry, Deckkraft), Kanzel (Einzug, Deckkraft), Köpfe [dx, dy ab Schaft oben]
+  control: { glow: [30, 24, 0.7], inset: 3, glass: 0.9, heads: [[-10, -12], [14, -11]], headR: 3.4, beaconR: 3.5 },
+  lampHi: [2, -2, -2], // Glanzpunkt der Ampel-Lampen: r, dx, dy
+  pad: { n: 10, r: 32, core: 2.6, glow: 7, glowAlpha: 0.35, blur: 3 }, // Randlichter Landeplatz (alle 36° ab 0°)
+  // Rand-Reserve: Nacht-Tribüne, Videowand; Masten ±mastReserve um den Kopf
+  reserve: [[-186, 190, -26, 516], [-176, 518, -54, 600]], mastReserve: 36,
+  // B-280: Randschein um Türme und Gegner (race-night-halo): Figur 8-mal um ±r Spiel-px versetzt, beim Bauen blur px weich
+  halo: { color: 'rgba(255,243,210,0.55)', r: 1.5, blur: 1 },
+  // Bewegung: Lampenschein der Masten 0-3 (Puls, Spiel-px), Dachlampen links (r), Dunst über Inseln 1, 3, 4 (rx, ry)
+  glow: { r: 42, base: 0.6, alpha: [0.8, 1], period: 3.2 }, roofGlow: { r: 9, base: 0.5 },
+  fog: { islands: [1, 3, 4], rx: 130, ry: 20, alpha: [0.1, 0.16] },
+  phones: { alpha: [0.1, 0.9], period: 2.6 },
+  lampGlow: 16, beacon: { r: 3.5, glow: 14, glowAlpha: 0.9 }, // Schein der Ampel-Lampen und des Rotlichts (an)
+};
+
 // Stil 1, Plan G9: Palette und Elemente des gemalten Hintergrunds. Basis = Wiese (Farben aus dem Entwurf);
 // andere Karten überschreiben einzelne Schlüssel über MAPS.<id>.theme.painted (themed(), flacher Merge). Nur Optik.
 export const PAINTED_PALETTE = {
@@ -1870,7 +1930,7 @@ export const SOUND = {
       fork:    { file: 'music-fork', gain: 1.6 },
       twin:    { file: 'music-twin', gain: 0.55 },
       volcano: { file: 'music-volcano', gain: 0.6 },
-      graveyard: { file: 'music-volcano', gain: 0.6 }, // B-211: Vorschlag, eigener Titel offen
+      graveyard: { file: 'music-graveyard', gain: 0.6 }, // eigener Titel (Mensch 04.12.), RMS 0,201
       race:    { file: 'music-old-tower-inn', gain: 1 }, // B-266: wie die Wiese (Entscheidung des Menschen)
     },
     // B-187: eigener Titel je Karte im Albtraum-Modus (Vorrang vor dem Kartentitel). Format wie byMap;
@@ -1883,6 +1943,7 @@ export const SOUND = {
         twin:    { file: 'music-nightmare-twin', gain: 1.16 },
         volcano: { file: 'music-nightmare-volcano', gain: 0.78 },
         graveyard: { file: 'music-nightmare', gain: 0.52 }, // B-211: Vorschlag (Titel der Wiese), Mensch entscheidet
+        race:    { file: 'music-nightmare-race', gain: 1 }, // B-277: eigener Titel (Mensch 04.12.), RMS 0,124
       },
     },
     gain: 0.025,         // Lautstärke im laufenden Spiel
@@ -1906,6 +1967,7 @@ export const GOLD_CONDITIONS = {
   twin:    { kind: 'noAbilities', label: 'ohne Fähigkeiten' },
   volcano: { kind: 'noAbilities', label: 'ohne Fähigkeiten' },
   graveyard: { kind: 'noAbilities', label: 'ohne Fähigkeiten' },
+  race:    { kind: 'noAbilities', label: 'ohne Fähigkeiten' }, // B-277: Albtraum auf dem Ring, Regel wie überall
 };
 
 // B-183: Albtraum-Abzeichen je Karte, Index + 1 = Stufe (1 Bronze: Welle 20 geschafft, 2 Silber: ohne Lebensverlust,
@@ -1939,7 +2001,7 @@ export const NM_ENEMY_STYLE = {
   C: { shade: '#252d4c', eye: '#e6b8ff', rim: '#c8d8ff' }, // Düstere Magie
 };
 // Kartenstil je Karte (Entscheidung des Menschen; auch für HUD-Holz u. a.), unbekannte Karte: A
-export const NM_STYLE_OF_MAP = { meadow: 'A', ice: 'C', fork: 'B', twin: 'C', volcano: 'B' };
+export const NM_STYLE_OF_MAP = { meadow: 'A', ice: 'C', fork: 'B', twin: 'C', volcano: 'B', graveyard: 'A', race: 'A' }; // graveyard, race: wie Rückfall (B-277)
 // B-194: Bewegung der Albtraum-Karten (render-nightmare.js), Grundwerte je Art in Spiel-px und Sekunden.
 // Anzahl und Farben je Karte in src/nm-maps/<id>.js (motion). Obergrenze aller Teilchen je Karte: Desktop / Handy.
 // fog.rx/ry: Halbachsen eines Nebelbands; fall/rise.area: Streifen über dem Feld, in dem die Teilchen starten.
@@ -1964,6 +2026,13 @@ export const NM_MOTION = {
   lamp: { period: 4.8, step: 0.6, hold: 0.6, n: 5, still: 3, r: 4.9 },
   beacon: { period: 1.2, on: 0.6, off: 0.2, r: 2.5 },
   cheer: { period: 0.9, jump: 2, r: 2.2, body: [3.2, 2.1], bodyDy: 3.5 },
+  // B-280 Grand-Prix-Ring im Albtraum (Spiel-px, Sekunden). Flackermast: Helligkeit a linear zwischen Stützstellen
+  // [Anteil der Periode, a]; bei jedem Einbruch (dips) sparks Funken ab Bank-Unterkante (Leben sparkLife, fallen sparkFall,
+  // seitlich ±sparkDrift, r sparkR); Lampenschein r glow (α glowAlpha·a), Kegel α coneAlpha·a (screen), Lampen-Abdeckung
+  // α cover·(1 - a). Rennwagen: alle period s eine Fahrt von from nach to in drive s, Spur y, Ein-/Ausblenden fade
+  flicker: { period: 9, curve: [[0, 1], [0.04, 0.25], [0.05, 1], [0.08, 0.1], [0.09, 0.9], [0.10, 0.2], [0.12, 1], [1, 1]],
+    dips: [0.04, 0.08], sparks: 3, sparkLife: 0.6, sparkFall: 18, sparkDrift: 8, sparkR: 1.6, glow: 42, glowAlpha: 0.8, coneAlpha: 0.58, cover: 0.85 },
+  car: { period: 11, drive: 4.2, from: -180, to: 980, y: 584, fade: 0.25 },
   sprite: 32,
   maxDesktop: 60,
   maxCompact: 28,

@@ -80,3 +80,12 @@ Albtraum-Modus (B-187): Lizenz CC0 hat der Mensch am 28.11.2026 auf der OpenGame
 | ../music/music-nightmare-fork.m4a | Albtraum Zangenangriff | Evil Approach | nene | OpenGameArt, Seite „Evil Approach“ (Screenshot des Menschen, 28.11.2026) | CC0 | Evil Approach.wav nach AAC (.m4a, 80 kbit/s); Lautstärke über `SOUND.music.nightmare.byMap.fork.gain` (1,08) |
 | ../music/music-nightmare-twin.m4a | Albtraum Zwei Fronten | New Sunrise | nene | OpenGameArt, Seite „New Sunrise“ (Screenshot des Menschen, 28.11.2026) | CC0 | New Sunrise.wav: Ausschnitt 78–120 s (Höhepunkt), Einblenden 1 s, Ausblenden 2,5 s, nach AAC (.m4a, 80 kbit/s); Lautstärke über `SOUND.music.nightmare.byMap.twin.gain` (1,16) |
 | ../music/music-nightmare-volcano.m4a | Albtraum Vulkan | Ancient Power Of Serpents | Kevin MacLeod (über FreePD), hochgeladen von josepharaoh99 | OpenGameArt, Seite „Ancient Power Of Serpents“ (Screenshot des Menschen, 28.11.2026); Original auf freepd.com (Cinematic) | CC0 (Namensnennung nicht nötig, freiwillig an Kevin MacLeod) | Ancient Power Of Serpents.mp3 nach AAC (.m4a, 80 kbit/s); Lautstärke über `SOUND.music.nightmare.byMap.volcano.gain` (0,78) |
+
+## Grand-Prix-Ring im Albtraum und Nachtfriedhof (04.12.2026)
+
+Lizenz CC0 laut Aussage des Menschen (04.12.2026: „alle Musik ist CC0“), Dateien von ihm aus OpenGameArt geladen; Autor nicht in den Datei-Tags.
+
+| Datei | Modus | Titel | Autor | Quelle | Lizenz | Bearbeitung |
+|---|---|---|---|---|---|---|
+| ../music/music-nightmare-race.m4a | Albtraum Grand-Prix-Ring | Heavy Concept A Bass Master | unbekannt | OpenGameArt (Download des Menschen) | CC0 | Heavy Concept A Bass Master.wav nach AAC (.m4a, 80 kbit/s); RMS 0,124, Lautstärke `SOUND.music.nightmare.byMap.race.gain` (1) |
+| ../music/music-graveyard.m4a | Nachtfriedhof (normal) | evil_awaits | unbekannt | OpenGameArt (Download des Menschen) | CC0 | evil_awaits.mp3 nach AAC (.m4a, 80 kbit/s); RMS 0,201, Lautstärke `SOUND.music.byMap.graveyard.gain` (0,6) |

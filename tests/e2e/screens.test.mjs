@@ -417,11 +417,11 @@ for (const [w, h] of [[1280, 800], [1024, 768], [844, 390], [667, 375]]) {
     for (let i = 0; i < 6; i++) await page.keyboard.press('ArrowDown');
     s = await pagerState(page);
     assert.ok(s.raceIn, 'per Taste gewählte Karte im Fenster');
-    // Albtraum-Ansicht: nur 6 Karten, keine Leisten
+    // Albtraum-Ansicht: seit B-277 auch 7 Karten (race mit Albtraum), Leisten wie im Normalmodus
     await page.click('.start-mode button[data-mode="nightmare"]');
     s = await pagerState(page);
-    assert.equal(s.up.hidden, true); assert.equal(s.down.hidden, true);
-    assert.equal(await page.locator('.map-tab[data-map="race"]').count(), 0, 'race nicht in der Albtraum-Ansicht');
+    assert.equal(s.up.hidden, false); assert.equal(s.down.hidden, false);
+    assert.equal(await page.locator('.map-tab[data-map="race"]').count(), 1, 'race in der Albtraum-Ansicht');
     assert.deepEqual(errors, []);
     await ctx.close();
   });
