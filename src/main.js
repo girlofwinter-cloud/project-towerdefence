@@ -5,7 +5,7 @@ import {
   useAbility, abilityCooldownLeft, abilityMaxUses, canBuild, towerAt, towerStats, masterInfo, checkGoldCondition, maxLives,
 } from './game.js';
 import { chooseBonus, abilityCooldown } from './game.js'; // B-236: Bonus-Wahl im Endlos-Modus
-import { renderView, drawTower, paintedStatus, paintedImage, setPaintedExtent, flagBoxes, drawSideMotion } from './render.js';
+import { renderView, drawTower, paintedStatus, paintedImage, setPaintedExtent, flagBoxes, drawSideMotion, setFlagCompact } from './render.js';
 import { abilityView, overheatNote, startButtonView, waveHudView, wavePreviewText, waveProgress, loadAutoWave, saveAutoWave, goldGoalView, goldMissedText } from './hud.js';
 import { bonusCardsView } from './hud.js'; // B-236
 import { endlessWaveEndText } from './hud.js'; // B-251
@@ -71,6 +71,7 @@ const sideMotion = document.getElementById('backdrop-motion');
 let backdropFor = null, sideFor = null; // sideFor: Lage der Bewegungsebene { l, t, w, h, W, H, dark } in Geräte-px
 // Seitenzonen in Geräte-px messen und an render.js melden (auf PAINTED_STYLE.sideZone.quantum aufgerundet: seltener neu rastern)
 function measureExtent() {
+  setFlagCompact(compactQuery.matches); // B-282: Handy-Layout: Gong des Bergwerks im linken Rand (oben liegt der Rand außerhalb)
   if (!paintedSides()) { setPaintedExtent(null); return; }
   const r = canvas.getBoundingClientRect();
   if (!(r.width > 0)) return;

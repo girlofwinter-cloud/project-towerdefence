@@ -26,6 +26,31 @@ export function pointAt(path, d) {
   return { ...path.points[path.points.length - 1] };
 }
 
+// B-282: sichtbare Wegkacheln bei Tunneln ([[i, j], ...] Wegpunkt-Indizes, Strecke i..j unter der Erde):
+// alle Abschnitte außerhalb der Tunnel plus Ein- und Ausgangskachel jedes Tunnels. Ohne Tunnel = pathTiles.
+export function visiblePathTiles(waypoints, tunnels = []) {
+  if (!tunnels.length) return pathTiles(waypoints);
+  const tiles = new Set();
+  const under = (i) => tunnels.some(([a, b]) => i >= a && i < b); // Abschnitt i..i+1 liegt im Tunnel
+  for (let i = 0; i < waypoints.length - 1; i++) {
+    if (!under(i)) for (const k of pathTiles([waypoints[i], waypoints[i + 1]])) tiles.add(k);
+  }
+  for (const [a, b] of tunnels) for (const [c, r] of [waypoints[a], waypoints[b]]) tiles.add(`${c},${r}`);
+  return tiles;
+}
+
+// B-282: Tunnelstrecken als Wegstrecke (px) [{ from, to, entry, exit, points }]: entry/exit = Mitte der Öffnungen,
+// points = Wegpunkte von Eingang bis Ausgang (für die Zeichnung der Verbindung).
+export function tunnelSpans(path, tunnels = []) {
+  return tunnels.map(([a, b]) => ({
+    from: path.segments[a].start,
+    to: b < path.segments.length ? path.segments[b].start : path.length,
+    entry: { ...path.points[a] },
+    exit: { ...path.points[b] },
+    points: path.points.slice(a, b + 1).map((p) => ({ ...p })),
+  }));
+}
+
 // Alle Kacheln, über die der Pfad läuft, als Set von "spalte,zeile".
 // Erwartet achsenparallele Segmente.
 export function pathTiles(waypoints) {

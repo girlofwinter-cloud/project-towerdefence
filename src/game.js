@@ -3,7 +3,8 @@ import {
   TILE, COLS, ROWS, START_GOLD, START_LIVES, MAX_WAVES, SELL_RATIO, MAX_LEVEL, MAX_SUBSTEP, TARGET_MODES,
   MAPS, DEFAULT_MAP_ID, LANE_ASYNC, TOWER_TYPES, ABILITIES, WIDTH, HEIGHT, ENEMY_TYPES, LAVA, FX_STYLE, AUTO_WAVE_DELAY, earlyStartBonus, PLAIN_BOSS_WAVES, waveFor, waveBonus, hpScale, nightmareHpFactor, meteorDamage, isBoss,
 } from './config.js';
-import { buildPath, pointAt, pathTiles, distanceAt } from './path.js';
+import { buildPath, pointAt, pathTiles, distanceAt, visiblePathTiles, tunnelSpans } from './path.js';
+import { TUNNEL } from './config.js'; // B-282: Tunnel (Bergwerk)
 import { ELITE, UPGRADE_COST_FACTOR, LEVEL_DAMAGE } from './config.js'; // B-179: Elite-Gegner, Aufrüstkosten
 import { MASTER_FX } from './config.js'; // B-173/B-174: Lebensdauer reiner Darstellungs-Ereignisse
 import { GOLD_CONDITIONS } from './config.js'; // B-183: Gold-Bedingungen im Albtraum
@@ -17,7 +18,7 @@ import { OBSTACLE_REASON } from './config.js'; // Standard-Meldung für Hinderni
 // Map-Modifikatoren mit Standardwerten (1 = unverändert); unbekannte Karte = Standardkarte.
 export function mapModifiers(mapId) {
   const m = (Object.hasOwn(MAPS, mapId) ? MAPS[mapId] : MAPS[DEFAULT_MAP_ID]).modifiers || {};
-  return { enemySpeed: m.enemySpeed ?? 1, towerDamage: { ...(m.towerDamage || {}) }, slowStrength: m.slowStrength ?? 1 };
+  return { enemySpeed: m.enemySpeed ?? 1, towerDamage: { ...(m.towerDamage || {}) }, slowStrength: m.slowStrength ?? 1, enemyHp: m.enemyHp ?? 1 };
 }
 
 // B-182: Spielmodi. 'nightmare' ergänzt die Karten-Modifikatoren um die NIGHTMARE-Werte (config.js);
@@ -143,7 +144,8 @@ export function createGame({ mapId, mode, seed, ...overrides } = {}) {
     healTick: 0, // Zähler der Heilimpulse (verhindert doppelte Heilung pro Impuls)
     wardAt: ENEMY_TYPES.mage.wardInterval, // B-126: Zeitpunkt (state.time) des nächsten Schildzaubers der Magier
     path: buildPath(waypoints, TILE),
-    blocked: new Set([waypoints, ...extraPaths].flatMap((w) => [...pathTiles(w)])), // alle Wege
+    // alle Wege; B-282: Tunnelkacheln des Hauptwegs (zwischen Ein- und Ausgang) bleiben bebaubar
+    blocked: new Set([...visiblePathTiles(waypoints, MAPS[id].tunnels), ...extraPaths.flatMap((w, i) => [...visiblePathTiles(w, MAPS[id].extraTunnels?.[i])])]),
     nextLane: 0, // Zähler für die abwechselnde Wegwahl neuer Gegner
     obstacles: new Set((MAPS[id].obstacles || []).map(([c, r]) => `${c},${r}`)), // Bäume/Felsen (kein Weg)
     water: new Set((MAPS[id].water || []).map(([c, r]) => `${c},${r}`)), // B-104: Fluss und See (nicht bebaubar)
@@ -154,6 +156,11 @@ export function createGame({ mapId, mode, seed, ...overrides } = {}) {
   };
   // Alle Wege: Hauptweg (state.path, auch per override) plus extraPaths; ohne extraPaths genau ein Weg.
   if (!overrides.paths) state.paths = [state.path, ...(overrides.path ? [] : extraPaths.map((w) => buildPath(w, TILE)))];
+  // B-282: Tunnelstrecken je Weg (Index = lane): Hauptweg tunnels, extraPaths extraTunnels
+  if (!overrides.tunnels) {
+    state.tunnels = overrides.path || overrides.paths ? []
+      : [tunnelSpans(state.path, MAPS[id].tunnels || []), ...extraPaths.map((_, i) => tunnelSpans(state.paths[i + 1], MAPS[id].extraTunnels?.[i] || []))];
+  }
   // B-210: Friedhof-Wege hinter den Eingängen anhängen; nur Eingänge bekommen Wellengegner
   if (state.entranceCount == null) state.entranceCount = state.paths.length;
   const graveyards = overrides.graveyards ? [] : MAPS[id].graveyards || [];
@@ -208,6 +215,36 @@ export function joinMainPath(side, main) {
 
 export function enemyPath(state, e) {
   return (state.paths && state.paths[e.lane || 0]) || state.path;
+}
+
+// B-282: Tunnel, in dem der Gegner gerade läuft (zwischen Ein- und Ausgang, beide Öffnungen ausgenommen), sonst null.
+function tunnelOf(state, e) {
+  const spans = state.tunnels?.[e.lane || 0];
+  if (!spans) return null;
+  for (const t of spans) if (e.dist > t.from && e.dist < t.to) return t;
+  return null;
+}
+// B-282: Läuft der Gegner unter der Erde? Dann ist er unsichtbar und von nichts treffbar (Effekte laufen weiter).
+export function inTunnel(state, e) {
+  return !!tunnelOf(state, e);
+}
+function updateHidden(state, e) {
+  e.hidden = inTunnel(state, e);
+}
+// B-282: Ausgänge, an denen in höchstens TUNNEL.warnTime Sekunden ein Gegner auftaucht: [{ x, y }] (je Ausgang einmal).
+// Zeit = Restweg im Tunnel / aktuelles Tempo (mit Verlangsamung; eingefroren: keine Warnung).
+export function tunnelExitWarnings(state) {
+  const out = [];
+  for (const e of state.enemies) {
+    if (e.hp <= 0) continue;
+    const t = tunnelOf(state, e);
+    if (!t || out.some((w) => w.x === t.exit.x && w.y === t.exit.y)) continue;
+    if (state.time < (e.frozenUntil || 0)) continue;
+    const slowed = state.time < e.slowUntil ? e.slowFactor : 1;
+    const v = e.speed * TILE * slowed;
+    if (v > 0 && (t.to - e.dist) / v <= TUNNEL.warnTime) out.push({ x: t.exit.x, y: t.exit.y });
+  }
+  return out;
 }
 
 // ---------- Türme ----------
@@ -357,8 +394,10 @@ export { earlyStartBonus };
 
 // B-123: Gesamt-HP einer Welle beim Spawn (ohne Heilung), Grundlage fürs Frühstart-Risiko.
 // lateGrowth (B-182): spätes HP-Wachstum des Modus (Standard HP_GROWTH.late); hpFactor (B-189): Leben-Faktor des Modus für diese Welle
+// B-282: Leben-Faktor der Karte (modifiers.enemyHp) wie in spawnEnemy
 export function waveHp(wave, mapId, lateGrowth, hpFactor = 1) {
-  return waveFor(wave, mapId).reduce((sum, e) => sum + Math.round(ENEMY_TYPES[e.type].hp * hpScale(Math.max(1, wave), lateGrowth) * hpFactor), 0);
+  const mapHp = mapModifiers(mapId).enemyHp;
+  return waveFor(wave, mapId).reduce((sum, e) => sum + Math.round(ENEMY_TYPES[e.type].hp * hpScale(Math.max(1, wave), lateGrowth) * hpFactor * mapHp), 0);
 }
 
 // B-123: Risiko eines Frühstarts = Gegner-HP auf dem Feld (alle Wellen) im Verhältnis zur HP der laufenden Welle,
@@ -370,7 +409,7 @@ export function earlyStartRisk(state) {
   const stage = stageOf(state); // B-233: im Endlos-Modus die Stufe
   const list = state.mode === 'endless' ? waveList(state, state.wave) : waveFor(state.wave, state.mapId, mods);
   const total = list.reduce((sum, e) => sum + Math.round(ENEMY_TYPES[e.type].hp
-    * hpScale(stage, mods?.hpGrowthLate) * nightmareHpFactor(stage, mods, Boolean(e.elite && ELITE[e.elite]), e.type)), 0);
+    * hpScale(stage, mods?.hpGrowthLate) * nightmareHpFactor(stage, mods, Boolean(e.elite && ELITE[e.elite]), e.type) * (mods?.enemyHp ?? 1)), 0); // B-282
   const alive = state.enemies.reduce((sum, e) => sum + Math.max(0, e.hp), 0);
   return total > 0 ? Math.min(1, alive / total) : 0;
 }
@@ -435,11 +474,13 @@ export function planLanes(state, list, wave) {
   if (count < 2) return list;
   const fixedLanes = MAPS[state.mapId]?.lanes || {};
   const late = wave % count; // diese Seite startet später
+  const alternate = !!MAPS[state.mapId]?.alternateLanes;
   let n = 0;
   const out = list.map((e) => {
     const fixed = fixedLanes[e.type];
     let lane;
     if (Number.isInteger(fixed) && fixed >= 0 && fixed < count) lane = fixed;
+    else if (alternate) return { ...e, lane: n++ % count }; // B-282: gemeinsamer Eingang, strikt abwechselnd, Zeit unverändert
     else lane = (Math.floor(n++ / LANE_ASYNC.burst) + late + 1) % count; // erster Schub auf der frühen Seite
     return { ...e, lane, at: e.at + (lane === late ? LANE_ASYNC.offset : 0) };
   });
@@ -453,7 +494,8 @@ export function spawnEnemy(state, type, wave = state.wave, lane = null, elite = 
   // Elite höchstens mal specialHpCap (Elite wie bei makeElite unten), Bosse voller Faktor
   const special = Boolean(elite && ELITE[elite]);
   const stage = stageOf(state, wave); // B-233: im Endlos-Modus die Stufe der Welle
-  const hp = Math.round(def.hp * hpScale(Math.max(1, stage), state.modifiers?.hpGrowthLate) * nightmareHpFactor(stage, state.modifiers, special, type));
+  const hp = Math.round(def.hp * hpScale(Math.max(1, stage), state.modifiers?.hpGrowthLate) * nightmareHpFactor(stage, state.modifiers, special, type)
+    * (state.modifiers?.enemyHp ?? 1)); // B-282: Leben-Faktor der Karte
   const paths = state.paths || [state.path];
   // B-124: vorgeplante Seite aus der Spawn-Liste, sonst Wechsel wie bisher
   if (!(Number.isInteger(lane) && lane >= 0 && lane < paths.length)) lane = laneFor(state, type, state.entranceCount ?? paths.length);
@@ -545,6 +587,7 @@ export function useAbility(state, id, x, y) {
     // Der Effekt bleibt eine 'explosion' mit meteor = true und lebt bis zum Ende des Kraters (nur Darstellung).
     const r = def.radius * TILE;
     for (const e of state.enemies) {
+      if (e.hidden) continue; // B-282: im Tunnel nicht treffbar
       const d = Math.hypot(e.x - x, e.y - y);
       if (d <= r) damage(state, e, { damage: meteorDamage(stageOf(state, e.wave ?? state.wave), d / r, state.modifiers?.hpGrowthLate) }); // B-120: Welle des Gegners; B-186: Wachstum des Modus
     }
@@ -553,6 +596,7 @@ export function useAbility(state, id, x, y) {
     removeDead(state);
   } else if (id === 'freeze') {
     for (const e of state.enemies) {
+      if (e.hidden) continue; // B-282: im Tunnel nicht treffbar
       // B-170: Glutlinge spüren nur den Anteil chillFactor der Verlangsamung
       const factor = 1 - def.slow * (isSlowImmune(e) ? ENEMY_TYPES[e.type].chillFactor : 1);
       const active = state.time < (e.slowUntil || 0);
@@ -747,6 +791,7 @@ function moveEnemies(state, dt) {
     const p = pointAt(enemyPath(state, e), e.dist);
     e.x = p.x;
     e.y = p.y;
+    updateHidden(state, e);
     digArrive(state, e, from);
   }
   const done = (e) => e.dist >= enemyPath(state, e).length;
@@ -874,6 +919,7 @@ function summonStep(state) {
       const p = pointAt(path, m.dist);
       m.x = p.x;
       m.y = p.y;
+      updateHidden(state, m); // B-282
       state.effects.push({ kind: 'summon', x: p.x, y: p.y, ttl: FX_STYLE.summon.life, max: FX_STYLE.summon.life, p2: s.phase === 2 }); // p2: nur Optik (Farbe)
     }
     // Albtraum (NIGHTMARE.bossBuff): zusätzlich Fledermäuse, etwas weiter hinten als die Skelette
@@ -887,6 +933,7 @@ function summonStep(state) {
       const p = pointAt(path, m.dist);
       m.x = p.x;
       m.y = p.y;
+      updateHidden(state, m); // B-282
       state.effects.push({ kind: 'summon', x: p.x, y: p.y, ttl: FX_STYLE.summon.life, max: FX_STYLE.summon.life, p2: s.phase === 2 });
     }
   }
@@ -950,7 +997,7 @@ export function pickTarget(enemies, tower, range, mode = 'first') {
   let best = null;
   let bestScore = -Infinity;
   for (const e of enemies) {
-    if (e.hp <= 0) continue;
+    if (e.hp <= 0 || e.hidden) continue; // B-282: im Tunnel unsichtbar
     if (!air && isFlying(e)) continue;
     const d = Math.hypot(e.x - tower.x, e.y - tower.y);
     if (d > range) continue;
@@ -974,7 +1021,7 @@ export function chainTargets(enemies, first, chainCount, chainRange) {
     let best = null;
     let bestD = Infinity;
     for (const e of enemies) {
-      if (e.hp <= 0 || chain.includes(e)) continue;
+      if (e.hp <= 0 || e.hidden || chain.includes(e)) continue; // B-282: nicht in den Tunnel springen
       const d = Math.hypot(e.x - from.x, e.y - from.y);
       if (d <= chainRange && d < bestD) { best = e; bestD = d; }
     }
@@ -987,7 +1034,7 @@ export function chainTargets(enemies, first, chainCount, chainRange) {
 // B-175 Gewitter: Gegner in Reichweite (Pixel) mit den meisten Nachbarn im Umkreis radius (Pixel, sich selbst mitgezählt);
 // seine Position ist das Zentrum des Einschlags. Gleichstand: erster in Listenreihenfolge. Ohne Gegner null. Rein.
 export function densestCluster(enemies, tower, range, radius) {
-  const inRange = enemies.filter((e) => e.hp > 0 && Math.hypot(e.x - tower.x, e.y - tower.y) <= range);
+  const inRange = enemies.filter((e) => e.hp > 0 && !e.hidden && Math.hypot(e.x - tower.x, e.y - tower.y) <= range); // B-282
   let best = null;
   let bestCount = 0;
   for (const e of inRange) {
@@ -1001,7 +1048,7 @@ export function densestCluster(enemies, tower, range, radius) {
 // Zauberer (Magier, Nekromantin) im Umkreis zählt protectWeight zusätzlich. Gleichstand: erster. Ohne Gegner null. Rein.
 const isCaster = (e) => e.type === 'mage' || e.type === 'necro';
 export function stormCenter(enemies, tower, range, radius, protectWeight = 0) {
-  const inRange = enemies.filter((e) => e.hp > 0 && Math.hypot(e.x - tower.x, e.y - tower.y) <= range);
+  const inRange = enemies.filter((e) => e.hp > 0 && !e.hidden && Math.hypot(e.x - tower.x, e.y - tower.y) <= range); // B-282
   let best = null;
   let bestScore = 0;
   for (const e of inRange) {
@@ -1178,7 +1225,7 @@ function stormStep(state, tower, master) {
   // Irrlichter weichen Flächenschaden aus (wie bei Splash und Brandfläche).
   // B-258: zuerst Schutz brechen (von innen nach außen, für das versetzte Zeichen), dann Schaden durch die Schale.
   const hits = state.enemies
-    .filter((e) => e.hp > 0 && !isDodger(e) && Math.hypot(e.x - center.x, e.y - center.y) <= radius)
+    .filter((e) => e.hp > 0 && !e.hidden && !isDodger(e) && Math.hypot(e.x - center.x, e.y - center.y) <= radius)
     .sort((a, b) => Math.hypot(a.x - center.x, a.y - center.y) - Math.hypot(b.x - center.x, b.y - center.y));
   let n = 0;
   for (const e of hits) {
@@ -1211,6 +1258,7 @@ function projectilesStep(state, dt) {
   const remaining = [];
   for (const p of state.projectiles) {
     const target = state.enemies.find((e) => e.id === p.targetId && e.hp > 0);
+    if (target?.hidden) continue; // B-282: Ziel ist im Tunnel verschwunden, das Geschoss verfällt
     if (target) {
       p.tx = target.x;
       p.ty = target.y;
@@ -1260,7 +1308,7 @@ function hit(state, p, target) {
   if (p.splash) {
     // B-167: der Splash trifft keine Flieger und wirft sie nicht zurück.
     for (const e of state.enemies) {
-      if (isFlying(e)) continue;
+      if (isFlying(e) || e.hidden) continue; // B-282: nicht im Tunnel
       // B-168: Irrlicht nimmt nur Schaden von einer auf es gezielten Kugel, die nicht verfehlt (ohne Rüstung wie Splash)
       if (isDodger(e) && (e !== target || dodged)) continue;
       if (Math.hypot(e.x - p.tx, e.y - p.ty) <= p.splash) {
@@ -1308,7 +1356,7 @@ function groundsStep(state, dt) {
   state.grounds = state.grounds.filter((g) => state.time < g.until);
   for (const g of state.grounds) {
     for (const e of state.enemies) {
-      if (e.hp <= 0 || isFlying(e) || Math.hypot(e.x - g.x, e.y - g.y) > g.r) continue;
+      if (e.hp <= 0 || e.hidden || isFlying(e) || Math.hypot(e.x - g.x, e.y - g.y) > g.r) continue;
       if (g.kind === 'fire') {
         if (!isDodger(e)) damage(state, e, { damage: g.dps * dt, dot: true });
       } else if (g.kind === 'ice' && !isSlowImmune(e)) {
@@ -1329,6 +1377,7 @@ function knockBack(state, e, p) {
   const pt = pointAt(enemyPath(state, e), e.dist);
   e.x = pt.x;
   e.y = pt.y;
+  updateHidden(state, e); // B-282: zurück in den Tunnel geworfen
 }
 
 // B-258 Schutzbrecher (Blitz und Gewitter): löscht den Magier-Schild (ward), bricht den Elite-Schild (Ereignis

@@ -17,7 +17,8 @@ function depth([x0, y0, x1, y1], c, r) {
 const inField = (x, y) => x >= 0 && y >= 0 && x < WIDTH && y < HEIGHT;
 const MAP_IDS = Object.keys(MAPS);
 // B-246: äußerste Wegschicht (Moorweg des Nachtfriedhofs: Schatten 69, sonst Grasfuge 86)
-const outerPathWidth = (id) => (paletteFor(id).pathKind === 'mud' ? 69 : 86);
+// B-282: Gleisweg des Bergwerks: Schatten 45 Rahmen-px = 64,1 Entwurfs-px
+const outerPathWidth = (id) => ({ mud: 69, rail: 64.1 })[paletteFor(id).pathKind] ?? 86;
 const buildableOf = (s) => {
   const out = [];
   for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) if (canBuild(s, c, r).ok) out.push([c, r]);
@@ -47,8 +48,8 @@ test('Stil 1 (alle Karten): kein Baum, Fels oder Klippenstück auf einer bebauba
 function checkNothingOnBuildable(id) {
   const s = createGame({ mapId: id });
   const sc = buildPaintedScene(s);
-  // race: keine Randbäume, Rand wie der Entwurf (Mensch, 30.11.)
-  if (id !== 'race') assert.ok(sc.trees.length > 30, `${id}: Rahmenwald vorhanden`);
+  // race: keine Randbäume, Rand wie der Entwurf (Mensch, 30.11.); mine: Canyon mit Zwergensiedlung statt Wald (B-282)
+  if (id !== 'race' && id !== 'mine') assert.ok(sc.trees.length > 30, `${id}: Rahmenwald vorhanden`);
   const buildable = buildableOf(s);
   for (const t of [...sc.trees, ...sc.rocks]) {
     const box = toGame(t.box);
@@ -57,11 +58,12 @@ function checkNothingOnBuildable(id) {
     if (inField(fx, fy - 1)) assert.ok(s.obstacles.has(`${Math.floor(fx / TILE)},${Math.floor((fy - 1) / TILE)}`), `${id}: ${t.kind} steht im Feld bei ${fx},${fy}`);
     for (const [c, r] of buildable) assert.ok(depth(box, c, r) <= OVER + 1e-9, `${id}: ${t.kind} ragt ${depth(box, c, r).toFixed(1)} px in ${c},${r}`);
   }
-  // race: keine Klippe, Rand wie der Entwurf (Mensch, 30.11.)
-  if (id !== 'race') assert.ok(sc.cliffs.length >= 1, `${id}: Klippe`);
+  // race: keine Klippe, Rand wie der Entwurf (Mensch, 30.11.); mine: Canyonwände statt Klippen-Plateaus (B-282)
+  if (id !== 'race' && id !== 'mine') assert.ok(sc.cliffs.length >= 1, `${id}: Klippe`);
   for (const cl of sc.cliffs) for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) assert.equal(depth(toGame(cl.box), c, r), 0, `${id}: Klippe in ${c},${r}`);
-  // Hindernisse bekommen genau ihre Figur
-  assert.equal(sc.rocks.length + sc.trees.filter((t) => inField(t.x * TILE / PAINTED_STYLE.unit, t.y * TILE / PAINTED_STYLE.unit - 1)).length, s.obstacles.size, id);
+  // Hindernisse bekommen genau ihre Figur; B-282: die Bergkacheln trägt der gemalte Berg (keine Figur je Kachel)
+  const figs = paletteFor(id).mountain ? 0 : s.obstacles.size;
+  assert.equal(sc.rocks.length + sc.trees.filter((t) => inField(t.x * TILE / PAINTED_STYLE.unit, t.y * TILE / PAINTED_STYLE.unit - 1)).length, figs, id);
 }
 
 // Entscheidung 2026-11-27: Fahne 1,25x größer, darf ins Feld ragen, aber nur über die gesperrten Fahnen-Kacheln
@@ -74,10 +76,16 @@ test('Stil 1 (alle Karten): Burg am Ausgang, Fahne an jedem Eingang; Burg und Kl
   for (const id of MAP_IDS) {
     const s = createGame({ mapId: id });
     const sc = buildPaintedScene(s);
-    const paths = (s.paths || [s.path]).slice(0, s.entranceCount); // B-211: Friedhof-Wege sind keine Eingänge
+    // B-211: Friedhof-Wege sind keine Eingänge; B-282: Wege mit gemeinsamem Eingang (Bergwerk) zählen als ein Eingang
+    const sameStart = (p, q) => p.points[0].x === q.points[0].x && p.points[0].y === q.points[0].y;
+    const paths = (s.paths || [s.path]).slice(0, s.entranceCount).filter((p, i, all) => all.findIndex((q) => sameStart(p, q)) === i);
     assert.equal(sc.flags.length, paths.length, `${id}: eine Fahne je Eingang`);
     // B-268: Grand-Prix-Ring ohne Burg (Mensch, 30.11.), den Ausgang markiert der Zielbogen
-    assert.equal(sc.castles.length, MAPS[id].theme?.painted?.noCastle ? 0 : 1, `${id}: eine Burg am gemeinsamen Ausgang`);
+    // B-282: Bergwerk mit zwei Ausgängen (zwei Burgen): eine Burg je Ausgang; alle anderen Karten genau eine
+    const allPaths = (s.paths || [s.path]).slice(0, s.entranceCount);
+    const exits = id === 'mine' ? new Set(allPaths.map((p) => `${p.points.at(-1).x},${p.points.at(-1).y}`)).size : 1;
+    if (id === 'mine') assert.equal(exits, 2);
+    assert.equal(sc.castles.length, MAPS[id].theme?.painted?.noCastle ? 0 : exits, `${id}: eine Burg am gemeinsamen Ausgang (mine: je Ausgang)`);
     for (const el of [...sc.castles, ...sc.cliffs]) {
       const [x0, y0, x1, y1] = toGame(el.box);
       assert.ok(x1 <= 0 || x0 >= WIDTH || y1 <= 0 || y0 >= HEIGHT, `${id}: ${el.kind} ragt ins Feld (${x0},${y0},${x1},${y1})`);
@@ -85,22 +93,38 @@ test('Stil 1 (alle Karten): Burg am Ausgang, Fahne an jedem Eingang; Burg und Kl
     }
     // Fahnen-Kacheln der Karte = genau die Feldkacheln unter Tuch und Mast; höchstens eine Kachel je Eingang
     assert.deepEqual(flagTilesOf(sc), MAPS[id].flagTiles, `${id}: MAPS.flagTiles passt zur Fahne`);
-    assert.ok(MAPS[id].flagTiles.length <= paths.length, `${id}: höchstens eine Fahnen-Kachel je Eingang`);
-    for (const fl of sc.flags) {
-      assert.equal(flagOk(s, fl), null, `${id}: Fahne ragt über eine bebaubare Kachel`);
-      const [x0, , x1] = toGame(fl.box);
-      assert.ok(x0 >= -FRAME_MARGIN - 1 && x1 <= TILE, `${id}: Fahne im Canvas, höchstens eine Spalte im Feld`);
-    }
-    // Fahne neben ihrem Eingang (alle Eingänge liegen links, Mast im Rand)
+    // B-282: Eingang oben (Bergwerk): der Rand oben ist niedriger als die Fahne, sie steht neben dem Weg im Feld (höchstens 3 Kacheln)
+    const isTop = (p) => p.points[0].y < 0;
+    const maxTiles = paths.reduce((n, p) => n + (isTop(p) ? 3 : 1), 0);
+    assert.ok(MAPS[id].flagTiles.length <= maxTiles, `${id}: höchstens eine Fahnen-Kachel je Eingang (oben: 3)`);
     paths.forEach((p, i) => {
-      const y = p.points[0].y, fl = toGame(sc.flags[i].box);
-      assert.ok(fl[0] < 0 && fl[1] < y + 2 * TILE && fl[3] > y - 2 * TILE, `${id}: Fahne ${i} am Eingang`);
+      const fl = sc.flags[i];
+      assert.equal(flagOk(s, fl), null, `${id}: Fahne ragt über eine bebaubare Kachel`);
+      const [x0, y0, x1, y1] = toGame(fl.box);
+      // B-282: Bergwerk: Bronzegong ganz im oberen Rand, höchstens zwei Spalten neben dem Eingang (keine Fahnen-Kachel)
+      if (fl.kind === 'gong') {
+        const x = p.points[0].x;
+        assert.ok(y0 >= -FRAME_MARGIN && y1 <= 0 && Math.abs((x0 + x1) / 2 - x) <= 2 * TILE, `${id}: Gong im Rand über dem Eingang`);
+        return;
+      }
+      if (isTop(p)) {
+        // Eingang oben: Fahne direkt rechts neben dem Weg, in den obersten zwei Zeilen, höchstens zwei Spalten breit
+        const x = p.points[0].x;
+        assert.ok(x0 >= x && x0 <= x + TILE && x1 <= x0 + 2 * TILE && y0 >= -FRAME_MARGIN - 1 && y1 <= 2 * TILE, `${id}: Fahne ${i} am Eingang oben`);
+        return;
+      }
+      assert.ok(x0 >= -FRAME_MARGIN - 1 && x1 <= TILE, `${id}: Fahne im Canvas, höchstens eine Spalte im Feld`);
+      // Fahne neben ihrem Eingang (Eingänge links, Mast im Rand)
+      const y = p.points[0].y;
+      assert.ok(x0 < 0 && y0 < y + 2 * TILE && y1 > y - 2 * TILE, `${id}: Fahne ${i} am Eingang`);
     });
     if (!sc.castles.length) continue;
-    const end = paths[0].points.at(-1), castle = toGame(sc.castles[0].box);
-    // Burg auf der Seite, auf der der Weg das Feld verlässt (race: links), ganz im Rand
-    const side = end.x <= 0 ? castle[2] <= 0 : castle[0] >= WIDTH;
-    assert.ok(side && castle[1] < end.y && castle[3] > end.y, `${id}: Burg am Ausgang (${end.x <= 0 ? 'links' : 'rechts'})`);
+    // Burg auf der Seite, auf der der Weg das Feld verlässt (race: links), ganz im Rand; B-282 mine: jede Burg an ihrem Ausgang
+    allPaths.slice(0, exits === 1 ? 1 : allPaths.length).forEach((p, i) => {
+      const end = p.points.at(-1), castle = toGame(sc.castles[i].box);
+      const side = end.x <= 0 ? castle[2] <= 0 : castle[0] >= WIDTH;
+      assert.ok(side && castle[1] < end.y && castle[3] > end.y, `${id}: Burg am Ausgang (${end.x <= 0 ? 'links' : 'rechts'})`);
+    });
   }
 });
 
@@ -154,7 +178,8 @@ test('Stil 1 (alle Karten): Tupfen nur auf freien Feldkacheln, Szene ohne Sets w
   for (const id of MAP_IDS) {
     const s = createGame({ mapId: id });
     const sc = buildPaintedScene(s);
-    assert.ok(sc.flowers.length > 10, id);
+    // mine: Boden ruhig (Spieltest Mensch 04.12.), nur noch wenige Steingrüppchen
+    assert.ok(sc.flowers.length > (id === 'mine' ? 4 : 10), id);
     for (const f of sc.flowers) assert.ok(canBuild(s, f.c, f.r).ok, `${id}: Tupfen auf ${f.c},${f.r}`);
     assert.ok(sc.flowers.every((f) => f.kind === paletteFor(id).dotKind), id);
   }
@@ -272,7 +297,10 @@ test('Stil 1 (G9): Lava des Vulkans folgt den Lavakacheln, Kruste ragt höchsten
 
 // Seit der großen Fahne (2026-11-27) je Eingang eine Fahnen-Kachel weniger, außer Wiese (Fahne über Wasser); vorher 226/233/221/196/212
 test('Stil 1 (G9): Bauplatzzahl je Karte (gemalter Hintergrund ändert keine Kacheln, nur die Fahnen-Kacheln fallen weg)', () => {
-  const expected = { meadow: 226, ice: 232, fork: 219, twin: 194, volcano: 211, graveyard: 205, race: 206 }; // B-266: race 280 - 54 Weg - 2 Hindernisse - 1 Fahne - 17 Kiesbett
+  // B-266: race 280 - 54 Weg - 2 Hindernisse - 1 Fahne - 17 Kiesbett;
+  // B-282: mine 280 - 33 sichtbarer Weg - 57 Bergkacheln (darin die 13 Stollenkacheln und die zwei alten Felsen) - 0 Fahne (Gong im Rand)
+  // = 190 (vorher 242: 13 Stollenkacheln bebaubar, 2 Felsen, 3 Fahnen-Kacheln)
+  const expected = { meadow: 226, ice: 232, fork: 219, twin: 194, volcano: 211, graveyard: 205, race: 206, mine: 190 };
   for (const id of MAP_IDS) assert.equal(buildableOf(createGame({ mapId: id })).length, expected[id], id);
 });
 
@@ -280,6 +308,7 @@ test('Stil 1 (alle Karten): Fahne mit Abstand zur Canvas-Oberkante (Zwei Fronten
   const MU = FRAME_MARGIN / (TILE / PAINTED_STYLE.unit);
   for (const id of MAP_IDS) {
     for (const fl of buildPaintedScene(createGame({ mapId: id })).flags) {
+      if (fl.kind === 'gong') { assert.ok(fl.box[1] >= -MU, `${id}: Gong im Canvas`); continue; } // B-282: Gong statt Fahne, Lage siehe unten
       assert.ok(fl.box[1] >= -MU + PAINTED_STYLE.flagTopGap - 1e-9, `${id}: Fahne oben bei ${fl.box[1].toFixed(1)}`);
       assert.equal(fl.s, PAINTED_STYLE.flagScale, `${id}: Fahne in voller Größe (${fl.s})`);
     }
@@ -616,7 +645,7 @@ test('B-246 Nachtfriedhof B: andere Karten ohne Friedhof-Teile, Wege wie bisher'
       const s = createGame({ mapId: id, ...opts });
       const svg = buildPaintedSvg(s, { look });
       assert.ok(!svg.includes('p-gy-') && !svg.includes('class="fence"') && !svg.includes('class="mud"'), `${id} ${look}`);
-      assert.ok(svg.includes('stroke-width="86"'), `${id} ${look}: Weg-Schichten wie bisher`);
+      assert.ok(svg.includes(`stroke-width="${outerPathWidth(id)}"`), `${id} ${look}: Weg-Schichten wie bisher (mine: Gleisweg)`);
       assert.equal(buildPaintedScene(s, look).gy, undefined);
     }
   }
@@ -754,4 +783,115 @@ test('B-201/B-202: Albtraum-Weg-Mitte mindestens 25 Prozentpunkte heller als der
     const p = relativeLuminance(path[3]);
     assert.ok(p - g >= 0.25, `${id}: Weg ${p.toFixed(3)} - Boden ${g.toFixed(3)} = ${(p - g).toFixed(3)}`);
   }
+});
+
+// ---------- B-282: Bergwerk (Bauvorlage Karte-Bergwerk, src/painted-mine.js) ----------
+test('B-282 Bergwerk: Berg mit 17 Gipfeln deckt jede Bergkachel zu mindestens 50 %, Weg und Tore frei', async () => {
+  const { inMountain, PEAK_POLYS, MINE_PEAKS } = await import('../src/painted-mine.js');
+  const s = createGame({ mapId: 'mine' });
+  assert.equal(PEAK_POLYS.length, 17);
+  assert.equal(MINE_PEAKS.length, 17);
+  // Deckung je Kachel (8 x 8 Proben, Rahmen-px)
+  const cover = (c, r) => {
+    let n = 0;
+    for (let i = 0; i < 8; i++) for (let k = 0; k < 8; k++) if (inMountain(FRAME_MARGIN + c * TILE + 2.5 + i * 5, FRAME_MARGIN + r * TILE + 2.5 + k * 5)) n++;
+    return n / 64;
+  };
+  for (const k of s.obstacles) assert.ok(cover(...k.split(',').map(Number)) >= 0.5, `Bergkachel ${k} gedeckt`);
+  // Freihalten (Bauvorlage): Weg A1 unten, B2 links, A2 rechts liegen nicht unter dem Berg (Wegmitte)
+  for (const [x, y] of [[300, 350], [400, 350], [210, 480], [150, 530], [710, 380], [710, 470]]) assert.equal(inMountain(x, y), false, `Weg bei ${x},${y}`);
+  const svg = buildPaintedSvg(s);
+  assert.ok(svg.includes('class="m-mountain"'), 'Berg im Bild');
+  assert.equal((svg.match(/class="m-peak"/g) || []).length, 17, '17 Gipfel');
+  assert.ok(!/class="(rock|pine|round)"/.test(svg), 'keine Fels- oder Baumfigur auf den Bergkacheln');
+});
+
+test('B-282 Bergwerk: drei Stollentore (Profilkopf am Eingang, zwei Zwergengesichter an den Ausgängen), zwei Festungen', () => {
+  const s = createGame({ mapId: 'mine' });
+  const sc = buildPaintedScene(s);
+  assert.deepEqual(sc.mine.gates.map((g) => [g.c, g.r, g.kind]), [[9, 7, 'profile'], [16, 7, 'face'], [4, 10, 'face']]);
+  // Tore liegen auf den Öffnungs- und Ausgangskacheln der Stollen (Weg, nicht Berg)
+  for (const g of sc.mine.gates) assert.ok(s.blocked.has(`${g.c},${g.r}`) && !s.obstacles.has(`${g.c},${g.r}`), `Tor ${g.c},${g.r}`);
+  const svg = buildPaintedSvg(s);
+  assert.equal((svg.match(/class="m-gate"/g) || []).length, 3, 'drei Tore');
+  assert.equal((svg.match(/class="m-eyes"/g) || []).length, 2, 'Augen an beiden Ausgängen');
+  assert.equal((svg.match(/class="m-fortress"/g) || []).length, 2, 'Festung je Ausgang');
+  assert.ok(!svg.includes('class="castle"') && !svg.includes('class="flag"'), 'keine Burg und keine Fahne');
+  assert.ok(svg.includes('class="m-sleepers"') && svg.includes('class="m-rails"'), 'Gleisweg mit Schwellen und Schienen');
+});
+
+test('B-282 Bergwerk: Gong im oberen Rand, nicht im Feld; Klickbox wie die Fahne, keine Fahnen-Kachel', async () => {
+  const { flagBoxes, setFlagCompact } = await import('../src/render.js?mine-gong');
+  const s = createGame({ mapId: 'mine' });
+  const sc = buildPaintedScene(s);
+  assert.equal(sc.flags.length, 1);
+  const [gong] = sc.flags;
+  assert.equal(gong.kind, 'gong');
+  const [x0, y0, x1, y1] = toGame(gong.box);
+  assert.ok(y1 <= 0 && y0 >= -FRAME_MARGIN, `Gong im oberen Rand (${y0}..${y1})`);
+  assert.ok(x0 >= 0 && x1 <= WIDTH, 'Gong über dem Feld');
+  // Rahmen-px (Bauvorlage): Box x 362–414, y 2–48, ganz über der Feldkante (y + h <= 50)
+  assert.deepEqual(MAPS.mine.theme.painted.gong.box, [362, 2, 414, 48]);
+  assert.ok(MAPS.mine.theme.painted.gong.box[3] <= FRAME_MARGIN);
+  assert.deepEqual(flagTilesOf(sc), [], 'keine Fahnen-Kachel');
+  assert.deepEqual(flagBoxes(s), sc.flags, 'Gong ist die klickbare Wellenanzeige');
+  assert.ok(buildPaintedSvg(s).includes('class="m-gong"'), 'Gong im Bild');
+  // Handy-Layout: oberer Rand außerhalb des Bildschirms, Gong im linken Rand neben (0,0) (Box x 2–48, y 52–98 Rahmen-px)
+  setFlagCompact(true);
+  try {
+    const [alt] = flagBoxes(s);
+    const [ax0, ay0, ax1, ay1] = toGame(alt.box).map((v) => Math.round(v * 10) / 10);
+    assert.deepEqual([ax0, ay0, ax1, ay1], [-48, 2, -2, 48], 'Gong im linken Rand');
+    assert.ok(ax1 <= 0, 'nicht im Feld');
+    assert.ok(flagBoxes(createGame({ mapId: 'meadow' })).every((fl) => fl.kind !== 'gong' && !fl.compact), 'andere Karten unverändert');
+  } finally { setFlagCompact(false); }
+  assert.deepEqual(flagBoxes(s), sc.flags);
+});
+
+test('B-282 Bergwerk: alle Farben des Bilds stammen aus den Tokens, keine Kristalle mit Glow, höchstens 3 im Feld', async () => {
+  const fs = await import('node:fs');
+  const tokens = JSON.parse(fs.readFileSync(new URL('../docs/design/system/tokens.json', import.meta.url), 'utf8'));
+  const values = new Set(tokens.color.tokens.map((t) => String(typeof t.value === 'string' ? t.value : Object.values(t.value)[0]).toLowerCase()));
+  const s = createGame({ mapId: 'mine' });
+  const svg = buildPaintedSvg(s);
+  const { mineDefs, mineGroundSvg, mineOverSvg, railPathSvg } = await import('../src/painted-mine.js');
+  const sc = buildPaintedScene(s), c = paletteFor('mine');
+  const own = mineDefs(c.mine) + mineGroundSvg(sc, s.obstacles, c.mine) + railPathSvg(sc.paths, c) + mineOverSvg(sc, c);
+  for (const part of [mineGroundSvg(sc, s.obstacles, c.mine), railPathSvg(sc.paths, c), mineOverSvg(sc, c)]) assert.ok(svg.includes(part), 'Teil im Bild');
+  const hex = new Set((own.match(/#[0-9a-fA-F]{6}\b/g) || []).map((h) => h.toLowerCase()));
+  assert.ok(hex.size > 30, `viele Farben (${hex.size})`);
+  for (const h of hex) assert.ok(values.has(h), `Farbe ${h} ist kein Token`);
+  // Kein Glow im Feld: Kleindeko-Kristalle ohne Verlauf, höchstens 3 (Spieltest Mensch 04.12., war 8)
+  const ground = mineGroundSvg(sc, s.obstacles, c.mine);
+  assert.ok((ground.match(/class="m-crystal"/g) || []).length <= 3, 'höchstens 3 Kristalle im Feld');
+  assert.ok(!/url\(#m-glow/.test(ground), 'kein Glow im Feld');
+});
+
+test('B-282 Bergwerk: Felsterrassen im Seitenrand bis zum Bildrand, ganz außerhalb des Spielfelds', async () => {
+  const { rimTerraces, TERRACES } = await import('../src/painted-mine.js');
+  const H = 2 * FRAME_MARGIN + HEIGHT;
+  // Breites Fenster (z. B. 2560x1440 und breiter): Seitenzonen in Spiel-px = Rahmen-px
+  const ext = { l: 420, t: 30, r: 420, b: 30 };
+  const t = rimTerraces(ext);
+  for (const side of ['l', 'r']) {
+    assert.ok(t[side].length >= 2 && t[side].length <= TERRACES.max, `${side}: wenige gestaffelte Terrassen (${t[side].length})`);
+    // Kanten und Deko: Abstand a nach außen ab der Bildkante (Rahmen-px), Spielfeld beginnt FRAME_MARGIN innen
+    for (const { edge, deco } of t[side]) {
+      for (const [a] of edge) assert.ok(a >= TERRACES.first && a > 0, `${side}: Kante außerhalb des Canvas (${a})`);
+      for (const d of deco) assert.ok(d.a - 16 > 0, `${side}: ${d.kind} außerhalb des Canvas`);
+      assert.ok(edge[0][1] <= -ext.t && edge.at(-1)[1] >= H + ext.b, `${side}: Ecken oben und unten gedeckt`);
+    }
+  }
+  // Sparsame Deko (beide Seiten zusammen): Felswohnungen, Stollen und Laternen kommen vor
+  const kinds = new Set(['l', 'r'].flatMap((side) => t[side].flatMap((x) => x.deco.map((d) => d.kind))));
+  for (const k of ['home', 'adit', 'lamp']) assert.ok(kinds.has(k), k);
+  // Ohne Seitenzonen (Canvas allein, Handy) keine Terrassen; mit Seitenzonen im Bild, Festungen und Gong weiter da
+  const s = createGame({ mapId: 'mine' });
+  assert.ok(!buildPaintedSvg(s).includes('class="m-terrace"'));
+  const svg = buildPaintedSvg(s, { ext });
+  assert.ok(svg.includes('class="m-terraces"') && svg.includes('class="m-terrace"'));
+  // Äußerste Terrasse: Felsfläche läuft weit über den Bildrand hinaus (Rahmen-px -10000 links, +10000 rechts)
+  assert.ok(svg.includes('class="m-terrace" d="M-10000 ') && svg.includes(`class="m-terrace" d="M${10000 + 2 * FRAME_MARGIN + WIDTH} `), 'bis zum Bildrand');
+  assert.equal((svg.match(/class="m-fortress"/g) || []).length, 2);
+  assert.ok(svg.includes('class="m-gong"'));
 });

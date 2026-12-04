@@ -576,3 +576,12 @@ Ersetzt die Skizzen-Optik (Filter) durch das ausgearbeitete Design. Nur Optik, M
 - Aufwand: M
 - Idee: Nach Bauvorlage Teil B-280: Funkeln, Pulsen, Rotlicht aus Variante A; dazu angelehnt an Variante B, aber freundlich: ein Mast flackert kurz mit Funken, Neon-Rennwagen mit Rücklichtspur im unteren Rand (ca. alle 11 s), leichter Dunst im Flutlicht, heller Randschein (vorberechneter Halo) um Türme und Gegner auf dieser Karte.
 - Akzeptanzkriterien: Messbare Abnahme der Bauvorlage, Teil B-280 (Budget bewegter Teile Desktop/Handy, bei reduzierter Bewegung steht alles still).
+
+### B-282: Neue Karte „Bergwerk“ mit Tunneln (neue Mechanik, nur Testserver)
+- Status: fertig (PR #220; Optik Variante 2 „Canyon“, Berg nicht bebaubar, Gong, Gegner 0,8 Leben und Tempo)
+- Aufwand: L
+- Idee: Gegner verschwinden in zwei kurzen Stollen (unsichtbar, nicht treffbar, Effekte laufen weiter) und tauchen auf der anderen Seite eines Wegs wieder auf; Staub am Ausgang kündigt sie an. Brief: `docs/design/briefs/bergwerk.md`. Zuerst grauer Weg (Ablauf „Neue Karte“), dann `/design`.
+- Akzeptanzkriterien:
+  - Gegner im Tunnel werden von Türmen und Fähigkeiten nicht getroffen; Unit-Test in `tests/game`.
+  - Perfektes Spiel bis Welle 20 möglich; Spieltest des Menschen auf dem Testserver.
+  - Ein- und Ausgänge auf einen Blick lesbar.

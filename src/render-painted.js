@@ -11,6 +11,7 @@ import { lavaGeometry, poolOutline } from './render-lava.js';
 import { nightmareOf } from './nm-maps/index.js';
 import { graveyardScene, graveyardDefs, yardsSvg, mudSvg, fenceSvg, yardFigSvg, GNARL, CHAPEL } from './painted-graveyard.js';
 import { raceScene, raceSvg, TIRES } from './painted-race.js';
+import { mineScene, fortressAt, mineDefs, mineGroundSvg, railPathSvg, mineOverSvg, frameGroup } from './painted-mine.js';
 
 // Plan G9: Palette einer Karte (Wiese = Basis, andere Karten über theme.painted)
 // B-194: Albtraum-Look (look 'nightmare', auch Nacht-Look B-185): darüber flach nightmareOf(mapId).painted (src/nm-maps/<id>.js)
@@ -97,6 +98,19 @@ function pathPoints(path) {
   return pts;
 }
 
+// B-282: Teilstücke eines Wegs (Punkte wie pathPoints, Index = Wegpunkt) ohne die Tunnelstrecken [[i, j], ...];
+// jedes Stück endet bzw. beginnt in der Mitte der Tunnel-Öffnung.
+export function visiblePieces(pts, tunnels) {
+  const out = [];
+  let from = 0;
+  for (const [a, b] of [...tunnels].sort((x, y) => x[0] - y[0])) {
+    if (a > from) out.push(pts.slice(from, a + 1));
+    from = b;
+  }
+  if (from < pts.length - 1) out.push(pts.slice(from));
+  return out;
+}
+
 // Seite, an der ein Wegende das Feld verlässt, und der Kantenpunkt (in Entwurfs-px)
 function edgeOf(p) {
   const x = fromGame(p.x), y = fromGame(p.y);
@@ -110,7 +124,10 @@ function landmark(kind, shape, s, edge, below = false) {
   const side = edge.side === 'left' || edge.side === 'right';
   let base; // Fußlinie
   if (kind === 'castle') base = side ? edge.y + 30 : edge.side === 'top' ? -4 : FH + MU;
-  else base = side ? edge.y - P.flagLift : edge.side === 'top' ? -4 : FH + MU;
+  // B-282: Fahne an einem Eingang oben (Bergwerk) steht neben dem Weg im Feld, Spitze flagTopGap unter der Canvas-Oberkante
+  // (der Rand oben ist niedriger als die Fahne)
+  else if (edge.side === 'top') base = -MU + P.flagTopGap + (shape.base - shape.top) * s;
+  else base = side ? edge.y - P.flagLift : FH + MU;
   // Unter dem Weg: Spitze flagLift unter der Wegmitte
   if (kind === 'flag' && side && below) base = edge.y + P.flagLift + (shape.base - shape.top) * s;
   const w = (shape.right - shape.left) * s;
@@ -126,6 +143,7 @@ function landmark(kind, shape, s, edge, below = false) {
 
 // Gezeichnete Teile der Fahne (Tuch und Mast samt Kontur) als Rechtecke in Entwurfs-px; ohne Schatten
 function flagParts(fl) {
+  if (fl.kind === 'gong') return [fl.box]; // B-282: Bronzegong (Bergwerk), Box ganz im Rand
   const at = ([x0, y0, x1, y1]) => [fl.tx + x0 * fl.s, fl.ty + y0 * fl.s, fl.tx + x1 * fl.s, fl.ty + y1 * fl.s];
   return FLAG.parts.map(at);
 }
@@ -178,7 +196,13 @@ export function buildPaintedScene(state, look = 'normal') {
   const water = state.water || new Set();
   const lavaTiles = state.lava || new Set();
   const gravel = state.gravel || new Set(); // Kiesbett der Rennstrecke: dort keine Tupfen
-  const scene = { mapId, look, eyes: [], marks: {}, paths: paths.map(pathPoints), trees: [], rocks: [], flowers: [], cliffs: [], castles: [], flags: [], river: null, lakes: [], bridges: [], lava: null };
+  // B-282: Tunnel (Bergwerk): der Hauptweg wird nur außerhalb der Stollen gemalt (Teilstücke bis zu den Öffnungen)
+  const drawn = paths.map(pathPoints);
+  // (Index i: 0 = Hauptweg mit tunnels, sonst extraTunnels[i - 1]; nur Wege aus dem Spiel, nicht per override)
+  const tunnelsOf = (i) => (i === 0 ? map.tunnels : map.extraTunnels?.[i - 1]);
+  const pieces = state.tunnels?.length ? drawn.flatMap((pts, i) => (tunnelsOf(i)?.length ? visiblePieces(pts, tunnelsOf(i)) : [pts])) : drawn;
+  drawn.splice(0, drawn.length, ...pieces);
+  const scene = { mapId, look, eyes: [], marks: {}, paths: drawn, trees: [],rocks: [], flowers: [], cliffs: [], castles: [], flags: [], river: null, lakes: [], bridges: [], lava: null };
 
   // Lava (Plan G9): aus den Lavakacheln der Karte (Geometrie wie render-lava.js), Enden bis über den Canvas-Rand
   const lg = pal.lava ? lavaGeometry(mapId, blocked) : null;
@@ -233,6 +257,7 @@ export function buildPaintedScene(state, look = 'normal') {
     scene.yards = scene.gy.yards;
     scene.mud = scene.gy.mud;
   } else if (pal.pathKind === 'asphalt') scene.race = raceScene(map); // B-267: Curbs und Markierungen des Grand-Prix-Rings
+  else if (pal.pathKind === 'rail') scene.mine = mineScene(map, pal); // B-282: Tore und Gong des Bergwerks
   if (pal.pathKind !== 'mud') scene.yards = (map.graveyards || []).filter((g) => g.tiles?.length).map((g) => {
     // B-212: Friedhöfe: Fläche in Entwurfs-px, Grabsteine in den Ecken, Gruft in der Mitte
     const cs = g.tiles.map((t) => t[0]), rs = g.tiles.map((t) => t[1]);
@@ -247,14 +272,19 @@ export function buildPaintedScene(state, look = 'normal') {
   // Burg am Ausgang, Fahne am Eingang, Klippen oben und unten im Rand
   const keep = [...(nm?.reserve || day?.dayReserve || [])]; // freie Bahnen im Rand: dort keine Randbäume (B-199: reserve = Rand-Lava der Karte)
   // B-211: nur Eingänge bekommen Fahne und Burg (Friedhof-Wege starten mitten im Feld)
+  const starts = new Set();
   for (const path of paths.slice(0, state.entranceCount ?? paths.length)) {
     const pts = path.points;
     if (pts.length < 2) continue;
     const start = edgeOf(pts[0]);
     const end = edgeOf(pts[pts.length - 1]);
-    scene.flags.push(flagAt(start, (c, r) => ![blocked, obstacles, water, lavaTiles].some((set) => set.has(`${c},${r}`))));
+    // B-282: Wege mit gemeinsamem Eingang (Bergwerk): eine Fahne; Burgen je Ausgang wie bisher (gleicher Ausgang: eine)
+    const startKey = `${start.side},${start.x},${start.y}`;
+    // B-282: Bergwerk: Bronzegong im oberen Rand statt Fahne, Zwergenfestung statt Burg (painted-mine.js)
+    if (!starts.has(startKey)) scene.flags.push(scene.mine ? scene.mine.gong : flagAt(start, (c, r) => ![blocked, obstacles, water, lavaTiles].some((set) => set.has(`${c},${r}`))));
+    starts.add(startKey);
     // Mehrere Wege mit gemeinsamem Ausgang (Zangenangriff, Zwei Fronten): eine Burg
-    const castle = landmark('castle', CASTLE, P.castleScale, end);
+    const castle = scene.mine ? fortressAt(end) : landmark('castle', CASTLE, P.castleScale, end);
     // B-268: Grand-Prix-Ring ohne Burg (Mensch): den Ausgang markiert der Zielbogen
     if (!pal.noCastle && !scene.castles.some((c) => c.tx === castle.tx && c.ty === castle.ty)) scene.castles.push(castle);
     for (const e of [start, end]) {
@@ -323,6 +353,7 @@ export function buildPaintedScene(state, look = 'normal') {
       const key = `${c},${r}`;
       const v = rnd(), jx = (rnd() - 0.5) * 22, jy = (rnd() - 0.5) * 16;
       if (obstacles.has(key)) {
+        if (pal.mountain) continue; // B-282: Bergkacheln trägt der gemalte Berg (painted-mine.js), keine Figur je Kachel
         // B-246: eigene Form je Hindernis-Kachel (Kapelle steht wie ein Fels, kahler Baum wie ein Baum); Albtraum-Formen gehen vor
         const own = !nm?.obstacle && pal.obstacleShapes?.[key];
         if (own) {
@@ -474,6 +505,9 @@ const DOTS = {
   // Grasbüschel: zwei kleine Halmbüschel und ein Glühpunkt (B-195)
   tuft: ({ x, y, colors: [a, b, c] }) => `<g class="dot-tuft"><path d="M${x} ${y} q-2 -6 -5 -9 M${x} ${y} q0 -7 1 -11 M${x} ${y} q2 -6 6 -8" stroke="${a}" stroke-width="2.2" fill="none" stroke-linecap="round"/>`
     + `<path d="M${f(x + 8)} ${f(y + 4)} q-2 -5 -4 -7 M${f(x + 8)} ${f(y + 4)} q2 -5 5 -6" stroke="${b}" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="${f(x - 7)}" cy="${f(y + 5)}" r="1.6" fill="${c}"/></g>`,
+  // B-282: Kiesel mit ink-Rand (Bergwerk)
+  stone: ({ x, y, colors: [a, b, c] }) => `<g class="dot-stone"><ellipse cx="${x}" cy="${y}" rx="4.5" ry="3.2" fill="${a}" stroke="#2b1a10" stroke-width="1.4"/>`
+    + `<ellipse cx="${f(x + 8)}" cy="${f(y + 4)}" rx="3.2" ry="2.3" fill="${b}" stroke="#2b1a10" stroke-width="1.2"/><ellipse cx="${f(x - 7)}" cy="${f(y + 5)}" rx="2.6" ry="2" fill="${c}" stroke="#2b1a10" stroke-width="1.1"/></g>`,
   // Glut: schwach leuchtender Punkt mit Asche daneben
   ember: ({ x, y, colors: [a, b, c] }) => `<g class="dot-ember"><circle cx="${x}" cy="${y}" r="5" fill="${b}" opacity=".25"/><circle cx="${x}" cy="${y}" r="2" fill="${a}"/>`
     + `<circle cx="${f(x + 8)}" cy="${f(y + 4)}" r="1.6" fill="${a}" opacity=".8"/><circle cx="${f(x - 7)}" cy="${f(y + 5)}" r="2.2" fill="${c}"/></g>`,
@@ -520,7 +554,7 @@ export function buildPaintedSvg(state, opts = {}) {
     const vw = VIEW_WIDTH + ex.l + ex.r, vh = VIEW_HEIGHT + ex.t + ex.b;
     out.push(`<svg xmlns="http://www.w3.org/2000/svg" width="${f(vw)}" height="${f(vh)}" viewBox="${f(-ex.l)} ${f(-ex.t)} ${f(vw)} ${f(vh)}" preserveAspectRatio="none">`);
   } else out.push(`<svg xmlns="http://www.w3.org/2000/svg" width="${VIEW_WIDTH}" height="${VIEW_HEIGHT}" viewBox="0 0 ${VIEW_WIDTH} ${VIEW_HEIGHT}">`);
-  out.push(defs(c, box, (nm?.defs || '') + (sc.gy ? graveyardDefs(sc.gy, c) : '')));
+  out.push(defs(c, box, (nm?.defs || '') + (sc.gy ? graveyardDefs(sc.gy, c) : '') + (sc.mine ? mineDefs(c.mine) : '')));
   out.push(`<g transform="translate(${FRAME_MARGIN} ${FRAME_MARGIN}) scale(${f(K * 10000) / 10000})">`);
   // Boden (Z.50–52)
   out.push(`<rect id="ground" ${all} fill="url(#p-gr)"/>`, `<rect ${all} filter="url(#p-mot)" opacity="${c.mottleOpacity}"/>`, `<rect ${all} filter="url(#p-lit)" opacity="${c.litOpacity}"/>`);
@@ -532,6 +566,8 @@ export function buildPaintedSvg(state, opts = {}) {
       + `<rect x="${U}" width="${U}" height="${U}" fill="#2b1a10" opacity="${c.mow[1]}"/><rect y="${U}" width="${U}" height="${U}" fill="#2b1a10" opacity="${c.mow[1]}"/></pattern></defs>`
       + `<rect class="mow" ${all} fill="url(#p-mow)"/>`);
   }
+  // B-282: Bergwerk: weiche Bodenflecken, Gesteinsschichten und Kleindeko (Rahmen-px)
+  if (sc.mine) out.push(frameGroup(mineGroundSvg(sc, state.obstacles || new Set(), c.mine)));
   if (nm?.svgUnder) out.push(nm.svgUnder(sc, c));
   else if (!nm) out.push(nightmareOf(sc.mapId).daySvgUnder?.(sc, c) || ''); // B-262: z. B. See der Eiswelt
   // Klippen-Plateaus im Rand (Z.54–64)
@@ -587,6 +623,7 @@ export function buildPaintedSvg(state, opts = {}) {
   // so fließen Wege an Kreuzungen und Zusammenläufen ineinander, statt dass Rand/Fuge des einen den anderen überdeckt.
   // B-267: Asphalt (Grand-Prix-Ring): Enden immer bis über den Bildrand (auch ohne Seitenzonen), keine Erdweg-Punkte
   if (sc.paths.length && sc.race) out.push(raceSvg(sc.race, sc.paths.map((pts) => extendEnds(pts, far)), c));
+  else if (sc.paths.length && sc.mine) out.push(railPathSvg(sc.paths.map(reach), c)); // B-282: Gleisweg
   else if (sc.paths.length && !sc.gy) {
     const d = sc.paths.map((pts) => 'M ' + reach(pts).map((p) => `${f(p[0])} ${f(p[1])}`).join(' L ')).join(' ');
     out.push(`<g class="path"><g filter="url(#p-wob)">`
@@ -613,7 +650,7 @@ export function buildPaintedSvg(state, opts = {}) {
   for (const fl of sc.flowers) out.push(DOTS[fl.kind || 'flower'](fl));
   // Licht (Z.96–98); keine Vignette auf keiner Karte (Regel: kein dunkler Rand)
   if (nm?.svgOver) out.push(nm.svgOver(sc, c));
-  out.push(`<rect ${all} fill="url(#p-sun)"/>`);
+  if (!sc.mine) out.push(`<rect ${all} fill="url(#p-sun)"/>`); // B-282: Bergwerk mit diagonalem Farbstich (mineOverSvg)
   out.push(`<rect ${all} filter="url(#p-grain)" opacity="${c.grainOpacity}"/>`);
   // Feste Deko der Karte in der Figuren-Ebene (z. B. Lichtung am Eis-See), unter den Randbäumen
   out.push((nm ? nm.svgDeco : nightmareOf(sc.mapId).daySvgDeco)?.(sc, c, MAP_SHAPES) || '');
@@ -622,6 +659,11 @@ export function buildPaintedSvg(state, opts = {}) {
   const figs = [...sc.rocks.map((r) => [r, shapeOf(r.kind, nm)]), ...sc.trees.map((t) => [t, shapeOf(t.kind, nm)]), ...zoneTrees.map((t) => [t, shapeOf(t.kind, nm)]),
     ...(sc.gy?.figs || []).map((t) => [t, null])].sort((a, b) => a[0].y - b[0].y);
   for (const [t, shape] of figs) out.push(shape ? `<g class="${t.kind}">${place(t, shape, c)}</g>` : yardFigSvg(t, c));
+  // B-282: Bergwerk: Berg, Tore, Siedlung, Festungen und Gong (statt Burg und Fahne)
+  if (sc.mine) {
+    out.push(frameGroup(mineOverSvg(sc, c, ex)), '</g></svg>'); // ex: Spiel-px = Rahmen-px
+    return out.join('');
+  }
   // Burgtor mit Rauch (Z.116, Z.120f) und Wellenfahne ohne Zahl (Z.117)
   for (const c of sc.castles) {
     out.push(`<g class="castle" transform="translate(${c.tx} ${c.ty}) scale(${c.s})">${CASTLE.svg}`

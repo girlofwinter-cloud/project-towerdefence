@@ -2,7 +2,7 @@
 
 Erzeugt aus `tokens.json` mit `node scripts/design-tokens.mjs`. Nicht von Hand ändern.
 
-## Farben (460)
+## Farben (521)
 
 | Token | Wert | Verwendung |
 |---|---|---|
@@ -182,6 +182,67 @@ Erzeugt aus `tokens.json` mit `node scripts/design-tokens.mjs`. Nicht von Hand �
 | `map-graveyard-stone-light` | `#e8ecf8` | Karte Nachtfriedhof B (B-246): Glanzstrich auf Stein (Deckkraft 0,45-0,5). |
 | `map-graveyard-hollow` | `#0c0814` | Karte Nachtfriedhof B (B-246): Astloch im kahlen Baum. |
 | `map-graveyard-bark-light` | `#8a8ab0` | Karte Nachtfriedhof B (B-246): Glanz am Stamm des kahlen Baums (Deckkraft 0,5). |
+| `map-mine-1` | `#d68e5e` | Karte Bergwerk (B-282): Boden hell (Fleck), Bodenverlauf Stufe 1 (theme.painted.ground). |
+| `map-mine-2` | `#c47a52` | Karte Bergwerk (B-282): Boden Grund, Bodenverlauf Stufe 2, Rückfall-Boden. |
+| `map-mine-3` | `#a8583c` | Karte Bergwerk (B-282): Boden dunkel (Fleck), Bodenverlauf Stufe 3. |
+| `map-mine-blot-a` | `#b0623f` | Karte Bergwerk (B-282): weicher Bodenfleck. |
+| `map-mine-blot-b` | `#cf9a68` | Karte Bergwerk (B-282): weicher Bodenfleck. |
+| `map-mine-blot-c` | `#dba070` | Karte Bergwerk (B-282): weicher Bodenfleck. |
+| `map-mine-path-groove` | `#7a3a26` | Karte Bergwerk (B-282): Gleisweg Schatten außen (Deckkraft 0,55); auch Risse im Boden. |
+| `map-mine-path-earth` | `#6a5a56` | Karte Bergwerk (B-282): Gleisbett (Kontrast zu map-mine-2 1,95:1). |
+| `map-mine-path-mid` | `#74645e` | Karte Bergwerk (B-282): Mitte des Gleisbetts (Deckkraft 0,8; Entwurf #7c6c66 hatte 1,49:1). |
+| `map-mine-gravel-a` | `#3a2e2c` | Karte Bergwerk (B-282): Schotter dunkel. |
+| `map-mine-gravel-b` | `#8c7c74` | Karte Bergwerk (B-282): Schotter hell; Leiste der Lore. |
+| `map-mine-gravel-c` | `#5a4a46` | Karte Bergwerk (B-282): Schotter mittel. |
+| `map-mine-rail` | `#3a3436` | Karte Bergwerk (B-282): Schienen, Räder, Seilbahn-Rollen, Amboss. |
+| `map-mine-rail-shine` | `#c9c3bd` | Karte Bergwerk (B-282): Glanz auf den Schienen (Deckkraft 0,8). |
+| `wood-dark` | `#6e4528` | Karte Bergwerk (B-282): Holz dunkel (Schwellen, Stiele, Türen). |
+| `wood-mid` | `#8a5a30` | Karte Bergwerk (B-282): Holz mittel (Pfosten, Leitern, Masten, Kübel). |
+| `wood-light` | `#a0683c` | Karte Bergwerk (B-282): Holz hell (Schwellen oben, Balken, Balkone, Erzrutsche). |
+| `map-mine-rock-light` | `#e8a878` | Karte Bergwerk (B-282): Fels hell (Lichtkante Berg, Canyonwand, Geröll). |
+| `map-mine-rock` | `#b86a48` | Karte Bergwerk (B-282): Fels (Berg, Canyonwand, Felswand oben, Tore). |
+| `map-mine-rock-dark` | `#844032` | Karte Bergwerk (B-282): Fels dunkel (Schattenflanke, Erzhaufen). |
+| `map-mine-peak` | `#f0c090` | Karte Bergwerk (B-282): Gipfelkappe. |
+| `map-mine-carved-a` | `#e0b08a` | Karte Bergwerk (B-282): gemeißelter Stein hell (Tore, Festungen, Häuser, Wächter). |
+| `map-mine-carved-b` | `#c08060` | Karte Bergwerk (B-282): gemeißelter Stein mittel. |
+| `map-mine-carved-c` | `#8a5040` | Karte Bergwerk (B-282): gemeißelter Stein dunkel (Fugen, Kamin). |
+| `map-mine-crystal` | `#5fd0c0` | Karte Bergwerk (B-282): Kristalle, Erz in Loren und Haufen (ohne Glow). |
+| `map-mine-crystal-shine` | `#e0fff8` | Karte Bergwerk (B-282): Glanz der Kristalle. |
+| `map-mine-rune` | `#c9a24a` | Karte Bergwerk (B-282): Runen, Helmbänder. |
+| `map-mine-vein` | `#d8a860` | Karte Bergwerk (B-282): Erzadern am Berg (gedämpft, kein Glow). |
+| `map-mine-eye` | `#ffb347` | Karte Bergwerk (B-282): Augen der Stollentore (ruhig), Fenster, Glut-Verlauf. |
+| `map-mine-flag` | `#2f6f8a` | Karte Bergwerk (B-282): Banner der Festungen und des Gipfels; Kittel eines Zwergs. |
+| `map-mine-roof-a` | `#3f5a6a` | Karte Bergwerk (B-282): Schieferdach. |
+| `map-mine-roof-a-line` | `#5f7a8a` | Karte Bergwerk (B-282): Linien auf dem Schieferdach. |
+| `map-mine-roof-b` | `#6a3a2a` | Karte Bergwerk (B-282): Ziegeldach. |
+| `map-mine-roof-b-line` | `#8a5a40` | Karte Bergwerk (B-282): Linien auf dem Ziegeldach. |
+| `map-mine-strata` | `#ffd8a8` | Karte Bergwerk (B-282): helle Gesteinsschicht-Linien im Boden (Deckkraft 0,35). |
+| `map-mine-sun` | `#ffcf7a` | Karte Bergwerk (B-282): Licht-Farbstich oben links (Deckkraft 0,16). |
+| `map-mine-dusk` | `#5a2a4a` | Karte Bergwerk (B-282): Licht-Farbstich unten rechts (Deckkraft 0,10). |
+| `map-mine-tuft` | `#7a8a3a` | Karte Bergwerk (B-282): Grasbüschel. |
+| `map-mine-moss` | `#a26a3a` | Karte Bergwerk (B-282): Moosflecken im Boden. |
+| `map-mine-pebble-a` | `#e0a878` | Karte Bergwerk (B-282): Kiesel hell (Tupfen). |
+| `map-mine-pebble-b` | `#8a4a32` | Karte Bergwerk (B-282): Kiesel dunkel (Tupfen). |
+| `map-mine-pebble-c` | `#c8865a` | Karte Bergwerk (B-282): Kiesel mittel (Tupfen). |
+| `map-mine-smoke` | `#e8d8c8` | Karte Bergwerk (B-282): Rauch über Schornsteinen und Festungen. |
+| `map-mine-smoke-edge` | `#a08070` | Karte Bergwerk (B-282): Rand der Rauchwolken. |
+| `map-mine-gong` | `#d9903a` | Karte Bergwerk (B-282): Bronzegong der Wellenanzeige im oberen Rand. |
+| `map-mine-ember` | `#ff9a3c` | Karte Bergwerk (B-282): Glut in den Essen der Schmieden. |
+| `map-mine-dwarf-skin` | `#f0b98a` | Karte Bergwerk (B-282): Zwerge, Haut. |
+| `map-mine-dwarf-cheek` | `#e08a6a` | Karte Bergwerk (B-282): Zwerge, Wange. |
+| `map-mine-dwarf-boot` | `#4a3a2c` | Karte Bergwerk (B-282): Zwerge, Stiefel; Laternendach. |
+| `map-mine-dwarf-belt` | `#5a3a22` | Karte Bergwerk (B-282): Zwerge, Gürtel. |
+| `map-mine-dwarf-helm` | `#9a979e` | Karte Bergwerk (B-282): Zwerge, Helm, Spitzhacke, Hammerkopf. |
+| `map-mine-dwarf-axe` | `#b9bcc4` | Karte Bergwerk (B-282): Zwerge, Axtblatt. |
+| `map-mine-dwarf-smock-b` | `#5a3a6a` | Karte Bergwerk (B-282): Zwerge, Kittel (Hauer). |
+| `map-mine-dwarf-smock-c` | `#2f5a3a` | Karte Bergwerk (B-282): Zwerge, Kittel (Wache). |
+| `map-mine-dwarf-smock-d` | `#8a6a2a` | Karte Bergwerk (B-282): Zwerge, Kittel (Lorenschieber). |
+| `map-mine-dwarf-smock-e` | `#8a3a2e` | Karte Bergwerk (B-282): Zwerge, Kittel (Hornbläser). |
+| `map-mine-dwarf-beard-a` | `#f0e0d0` | Karte Bergwerk (B-282): Zwerge, Bart weiß. |
+| `map-mine-dwarf-beard-b` | `#c46a2a` | Karte Bergwerk (B-282): Zwerge, Bart rot. |
+| `map-mine-dwarf-beard-c` | `#8a5a30` | Karte Bergwerk (B-282): Zwerge, Bart braun (Wert wie wood-mid). |
+| `map-mine-dwarf-beard-d` | `#f0e0b0` | Karte Bergwerk (B-282): Zwerge, Bart blond. |
+| `map-mine-dwarf-beard-e` | `#f0d090` | Karte Bergwerk (B-282): Zwerge, Bart gold. |
 | `race-line` | `#f6f1e4` | Karte Grand-Prix-Ring (B-267): Randlinie des Asphaltwegs, Markierungen, Curb-Weiß, Karo hell. |
 | `race-asphalt` | `#5a5e68` | Karte Grand-Prix-Ring (B-267): Asphaltfläche (Weg earth), Schiefer; so dunkel wie der Test Kontur gegen Weg erlaubt (Helligkeit gegen ink Abstand 0,255). |
 | `race-asphalt-light` | `#6c707a` | Karte Grand-Prix-Ring (B-267): Fahrbahnmitte (Deckkraft 0,3). |

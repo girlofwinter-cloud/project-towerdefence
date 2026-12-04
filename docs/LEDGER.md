@@ -570,6 +570,16 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 - Tests: keine (nur Doku)
 - Entscheidungen: Tunnel = unsichtbar und nicht treffbar, Effekte laufen weiter, auch Flieger, Bauen darüber erlaubt, Staub-Hinweis am Ausgang, mittlere Schwere, Albtraum später. Reihenfolge: erst grauer Weg, dann Design.
 
+## 2026-12-04 · B-282 · Bergwerk: grauer Weg mit Tunnel-Mechanik
+- Ergebnis: Branch agent/b282-bergwerk, nur Testserver (nicht gemergt); Karte mine (7. Karte, ohne Albtraum/Endlos), 2 Tunnel (einer kreuzt unter Zeile 7), Gegner im Tunnel unsichtbar und unberührbar, Staub-Hinweis 0,6 s vor Austritt
+- Tests: npm test 911 grün; test:balance 31 grün, 1 rot („höchstens 2 Karten mit vollen Leben“: mine 3. Karte), nicht angefasst; e2e screens grün
+- Entscheidungen: Mensch: kein Tester/Reviewer, kaum Balancing, Spieltest ist Maßstab; roter Balancing-Test entscheidet der Mensch
+
+## 2026-12-05 · B-282 · Bergwerk fertig gemalt (Variante 2 „Canyon“)
+- Ergebnis: fertig, Branch agent/b282-bergwerk, PR #220; Berg mit 57 nicht bebaubaren Kacheln (190 Bauplätze), Gleisweg, Zwergengesicht-Tore mit glühenden Augen als Austritts-Hinweis, Gong im Rand statt Fahne, Zwergensiedlung, Canyonterrassen bis zum Bildrand, wenig Deko
+- Tests: npm test 921 grün; test:balance „Stufe 3 nicht übermächtig“ rot (mine 3. Karte mit vollen Leben); Optik-Zähltests (Kristalle, Tupfen, Staub→Augen, Bauplätze) und mine-Ausnahmen (57 Hindernisse, keine Fahne, Stollen gesperrt) vom Menschen freigegeben
+- Entscheidungen: Mensch nach Spieltests: Gegner 0,8 Leben/0,8 Tempo (0,65 zu leicht), Rand-Berge verworfen, Canyonterrassen; tester durfte nur modifiers messen; designer soll künftig den Außenrand für breite Fenster mitentwerfen
+
 ## 2026-12-04 · Referenz Wiese normal (orchestrator)
 - Ergebnis: wiese.jpg (Wiese normal, Screenshot im Spiel 1280x800) als viertes Referenzbild in docs/design/karten-referenz/; STILREGELN, README und designer.md auf vier Bilder
 - Tests: keine (nur Doku und Bild)

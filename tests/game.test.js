@@ -877,7 +877,9 @@ test('Hindernisse: canBuild lehnt ab, daneben normal; Karten ohne Hindernisse un
 // B-103: jede Karte hat wenige Hindernisse (2 bis 4), nie auf einem Weg, nicht direkt an Tor oder Ziel, nicht bebaubar.
 test('B-103: jede Karte hat 2 bis 4 Hindernisse, nie auf Weg/Tor/Ziel, canBuild lehnt sie ab', () => {
   for (const [id, m] of Object.entries(MAPS)) {
-    assert.ok(m.obstacles.length >= 2 && m.obstacles.length <= 4, `${id}: ${m.obstacles.length} Hindernisse`);
+    // B-282 (Mensch, 04.12.): Bergwerk sperrt den ganzen gemalten Berg (57 Bergkacheln) statt weniger Einzelhindernisse
+    if (m.theme?.painted?.mountain) assert.equal(m.obstacles.length, 57, `${id}: Bergkacheln`);
+    else assert.ok(m.obstacles.length >= 2 && m.obstacles.length <= 4, `${id}: ${m.obstacles.length} Hindernisse`);
     const s = createGame({ mapId: id });
     assert.equal(s.obstacles.size, m.obstacles.length);
     // Tor und Ziel: erste und letzte Kachel jedes Wegs, auf das Feld geklemmt
@@ -888,7 +890,7 @@ test('B-103: jede Karte hat 2 bis 4 Hindernisse, nie auf Weg/Tor/Ziel, canBuild 
       for (const [ec, er] of ends) assert.ok(Math.max(Math.abs(ec - c), Math.abs(er - r)) > 1, `${id} ${c},${r} an Tor/Ziel ${ec},${er}`);
       const res = canBuild(s, c, r);
       assert.equal(res.ok, false, `${id} ${c},${r} bebaubar`);
-      assert.match(res.reason, /Baum|Fels|Reifenstapel/); // race: Reifenstapel (Mensch, 04.12.)
+      assert.match(res.reason, /Baum|Fels|Reifenstapel|Berg/); // race: Reifenstapel (Mensch, 04.12.); mine: Berg (B-282)
     }
   }
 });
@@ -922,7 +924,7 @@ function shootAt(mapId, type) {
 test('Modifikatoren: Karten ohne modifiers bleiben unverändert', () => {
   for (const id of ['meadow']) {
     const s = createGame({ mapId: id });
-    assert.deepEqual(s.modifiers, { enemySpeed: 1, towerDamage: {}, slowStrength: 1 });
+    assert.deepEqual(s.modifiers, { enemySpeed: 1, towerDamage: {}, slowStrength: 1, enemyHp: 1 });
     spawnEnemy(s, 'grunt', 1);
     assert.equal(s.enemies[0].speed, ENEMY_TYPES.grunt.speed);
   }
@@ -935,7 +937,7 @@ test('Modifikatoren: Karten ohne modifiers bleiben unverändert', () => {
 
 test('Modifikatoren: Eiswelt (Glatteis) beschleunigt Gegner, schwächt Kanone und Frost', () => {
   const m = MAPS.ice.modifiers;
-  assert.deepEqual(mapModifiers('ice'), { enemySpeed: m.enemySpeed, towerDamage: m.towerDamage, slowStrength: m.slowStrength });
+  assert.deepEqual(mapModifiers('ice'), { enemySpeed: m.enemySpeed, towerDamage: m.towerDamage, slowStrength: m.slowStrength, enemyHp: 1 });
   const s = createGame({ mapId: 'ice' });
   spawnEnemy(s, 'grunt', 1);
   assert.ok(s.enemies[0].speed > ENEMY_TYPES.grunt.speed);
@@ -971,11 +973,11 @@ test('Eiswelt: Goblin erreicht das Ziel', () => {
 });
 
 test('mapModifiers: unbekannte Karte = Standard, Teil-Modifikatoren werden aufgefüllt', () => {
-  const def = { enemySpeed: 1, towerDamage: {}, slowStrength: 1 };
+  const def = { enemySpeed: 1, towerDamage: {}, slowStrength: 1, enemyHp: 1 };
   for (const id of ['nope', undefined, null, '__proto__', 'constructor']) assert.deepEqual(mapModifiers(id), def);
   MAPS.__partial = { name: 'T', waypoints: MAPS.meadow.waypoints, modifiers: { enemySpeed: 0.5 } };
   try {
-    assert.deepEqual(mapModifiers('__partial'), { enemySpeed: 0.5, towerDamage: {}, slowStrength: 1 });
+    assert.deepEqual(mapModifiers('__partial'), { enemySpeed: 0.5, towerDamage: {}, slowStrength: 1, enemyHp: 1 });
   } finally { delete MAPS.__partial; }
   const before = MAPS.ice.modifiers.towerDamage.cannon;
   mapModifiers('ice').towerDamage.cannon = 99; // Kopie, keine Mutation der Config
@@ -1010,7 +1012,7 @@ test('Eiswelt: Slowfaktor in (0,1), Upgrade-Stufen und Kanonen-Splash skalieren 
 // ohne schnellere Gegner (bewusste Balancing-Änderung, siehe docs/LEDGER.md), Zwei Fronten mit langsameren.
 test('Modifikatoren: Wiese hat keine, Zangenangriff schwächere Kanone, Zwei Fronten langsamere Gegner', () => {
   assert.equal(MAPS.meadow.modifiers, undefined);
-  assert.deepEqual(createGame({ mapId: 'meadow' }).modifiers, { enemySpeed: 1, towerDamage: {}, slowStrength: 1 });
+  assert.deepEqual(createGame({ mapId: 'meadow' }).modifiers, { enemySpeed: 1, towerDamage: {}, slowStrength: 1, enemyHp: 1 });
   assert.ok(MAPS.fork.modifiers.towerDamage.cannon < 1);
   assert.ok(MAPS.twin.modifiers.enemySpeed < 1);
   for (const id of ['fork', 'twin']) {
@@ -3106,6 +3108,8 @@ test('Fahnen-Kacheln: canBuild lehnt ab ("Hier steht die Fahne"), Nachbarkacheln
   for (const id of Object.keys(MAPS)) {
     const s = createGame({ mapId: id });
     const tiles = MAPS[id].flagTiles;
+    // B-282: Bergwerk zeigt die Welle auf einem Gong im oberen Rand (Box im Rand: painted.test.js), keine Fahnen-Kachel
+    if (MAPS[id].theme?.painted?.gong) { assert.deepEqual(tiles, [], `${id}: Gong statt Fahne`); assert.equal(s.flagTiles.size, 0); continue; }
     assert.ok(tiles.length >= 1, `${id}: Fahnen-Kachel vorhanden`);
     assert.equal(s.flagTiles.size, tiles.length);
     for (const [c, r] of tiles) {
@@ -3474,7 +3478,7 @@ describe('Tester: Randfälle neue Gegner', () => {
   test('waveHp mit Karte entspricht der Summe aus waveFor(wave, mapId)', () => {
     for (const mapId of Object.keys(MAPS)) {
       for (const w of [1, 8, 15, MAX_WAVES]) {
-        const exp = waveFor(w, mapId).reduce((a, e) => a + Math.round(ENEMY_TYPES[e.type].hp * hpScale(w)), 0);
+        const exp = waveFor(w, mapId).reduce((a, e) => a + Math.round(ENEMY_TYPES[e.type].hp * hpScale(w) * (MAPS[mapId].modifiers?.enemyHp ?? 1)), 0); // B-282: Leben-Faktor der Karte
         assert.equal(waveHp(w, mapId), exp, `${mapId} Welle ${w}`);
       }
     }

@@ -183,3 +183,4 @@ Reihenfolge (Mensch 29.11.): zuerst was alle Modi betrifft: B-259 (fertig, PR #1
   - Messtabelle vorher/nachher (Kanonen-Mix, perfektes Spiel, Gold-Spiel, Leben je Wellenabschnitt) im PR, vom Menschen vor der Zahlenänderung gesehen.
   - Andere Karten und der Normalmodus unverändert (Balancing-Tests grün).
   - Spieltest des Menschen auf dem Testserver vor dem Merge.
+

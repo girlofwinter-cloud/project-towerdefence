@@ -33,7 +33,8 @@ import twin from './twin.js';
 import volcano from './volcano.js';
 import graveyard from './graveyard.js';
 import race from './race.js';
+import mine from './mine.js';
 
-export const NM_MAPS = { meadow, ice, fork, twin, volcano, graveyard, race };
+export const NM_MAPS = { meadow, ice, fork, twin, volcano, graveyard, race, mine };
 const EMPTY = {};
 export const nightmareOf = (mapId) => NM_MAPS[mapId] ?? EMPTY;

@@ -99,7 +99,7 @@ export const MAPS = {
     // andere Karten überschreiben sie mit theme.painted. Bis das Bild gerastert ist, zeichnet render.js schlichte Kacheln.
     theme: { painted: true },
   },
-  // Eiswelt (B-029, Glatteis): Gegner rutschen schneller, Kanone und Frost sind schwächer. Modifikatoren (enemySpeed, towerDamage je Typ, slowStrength) und kühles Farbschema (theme).
+  // Eiswelt (B-029, Glatteis): Gegner rutschen schneller, Kanone und Frost sind schwächer. Modifikatoren (enemySpeed, towerDamage je Typ, slowStrength; enemyHp = Faktor auf Gegner-Leben, B-282) und kühles Farbschema (theme).
   ice: {
     name: 'Eiswelt',
     // B-171: Eiswelt-Schwerpunkt Fledermäuse (doppelt), halb so viele Irrlichter, keine Panzerkäfer. Gemessen ohne
@@ -380,6 +380,83 @@ export const MAPS = {
       },
     },
   },
+  // Bergwerk (B-282, grauer Bau, nur Testserver), Grundriss "Zwei Burgen": ein Eingang oben, ein Stollen ab (9,7) teilt
+  // sich; Weg 0 kommt bei (16,7) heraus und läuft zur Burg rechts unten, Weg 1 kommt bei (4,10) heraus und läuft zur Burg
+  // links unten. Beide Ausgänge kosten dieselben Leben. Gegner wählen die Wege abwechselnd (alternateLanes). Optik folgt.
+  // tunnels: [[i, j], ...] = Wegpunkt-Indizes des Hauptwegs; die Strecke von waypoints[i] bis waypoints[j] liegt unter der
+  // Erde. extraTunnels: dasselbe je extraPath (gleicher Index). Die Kacheln von waypoints[i] (Öffnung) und waypoints[j]
+  // (Ausgang) sind Weg (gesperrt), die Kacheln dazwischen bebaubar, außer ein sichtbares Wegstück liegt darüber.
+  // Gegner dort sind unsichtbar und nicht treffbar (game.js inTunnel).
+  mine: {
+    name: 'Bergwerk',
+    waypoints: [[9, -1], [9, 3], [4, 3], [4, 7], [9, 7], [16, 7], [16, 11], [20, 11]],
+    tunnels: [[4, 5]], // Ast zur Burg rechts: (9,7) -> (16,7)
+    extraPaths: [[[9, -1], [9, 3], [4, 3], [4, 7], [9, 7], [9, 10], [4, 10], [4, 12], [-1, 12]]],
+    extraTunnels: [[[4, 6]]], // Ast zur Burg links: (9,7) -> (9,10) -> (4,10)
+    alternateLanes: true, // gemeinsamer Eingang: Wege strikt abwechselnd, ohne Schübe und Versatz (planLanes)
+    // B-282 Bauvorlage Karte-Bergwerk: 57 Bergkacheln (der gemalte Berg deckt jede zu mindestens 50 %; Weg- und Torkacheln
+    // ausgenommen). Die Stollenkacheln liegen im Berg und sind damit ebenfalls gesperrt (Mensch, 04.12.).
+    obstacles: [[12, 5], [13, 5],
+      [9, 6], [10, 6], [11, 6], [12, 6], [13, 6], [14, 6], [15, 6], [16, 6],
+      [10, 7], [11, 7], [12, 7], [13, 7], [14, 7], [15, 7],
+      [4, 8], [5, 8], [6, 8], [7, 8], [8, 8], [9, 8], [10, 8], [11, 8], [12, 8], [13, 8], [14, 8], [15, 8],
+      [4, 9], [5, 9], [6, 9], [7, 9], [8, 9], [9, 9], [10, 9], [11, 9], [12, 9], [13, 9], [14, 9],
+      [5, 10], [6, 10], [7, 10], [8, 10], [9, 10], [10, 10],
+      [5, 11], [6, 11], [7, 11], [8, 11], [9, 11], [10, 11],
+      [5, 12], [6, 12], [7, 12], [8, 12], [9, 12], [10, 12]],
+    obstacleReason: 'Hier steht der Berg',
+    flagTiles: [], // Wellenanzeige als Bronzegong im oberen Rand (theme.painted.gong), keine Fahnen-Kachel im Feld
+    noNightmare: true, // Albtraum kommt später (eigener Brief)
+    noEndless: true,
+    modifiers: { enemySpeed: 0.8, enemyHp: 0.8 }, // Spieltest Mensch 04.12.: bei 0.65 sterben Gegner vor den Stollen; 0.8 Leben, 0.8 Tempo
+    // B-282: Variante 2 "Canyon" (Bauvorlage Karte-Bergwerk, Tokens map-mine-*, wood-*): Gleisweg, Berg mit Gipfeln,
+    // Zwergengesicht-Stollentore, Zwergensiedlung mit zwei Festungen im Rand (gezeichnet in src/painted-mine.js).
+    // Keine Randbäume, keine Klippen, keine Vignette; der Berg ersetzt die Figuren der Hindernis-Kacheln (mountain).
+    theme: {
+      painted: {
+        pathKind: 'rail', mountain: true, tunnelGates: true, treeChance: 0, sideChance: 0, noCliffs: true,
+        ground: ['#d68e5e', '#c47a52', '#a8583c'], mottle: [0.4, 0.2, 0.12], mottleOpacity: 0, lit: [1, 0.85, 0.66], litOpacity: 0, grainOpacity: 0.12,
+        sun: ['#ffcf7a', '#5a2a4a'], // Licht-Farbstich (map-mine-sun, map-mine-dusk), diagonal in painted-mine.js
+        // Weg: Schatten außen (map-mine-path-groove), Kontur (ink), Rand (map-volcano-path-edge), Gleisbett, Mitte
+        path: ['#7a3a26', '#2b1a10', '#4a3836', '#6a5a56', '#74645e'], pathDots: ['#8c7c74', '#3a2e2c'],
+        dotKind: 'stone', dots: ['#e0a878', '#8a4a32', '#c8865a'], dotChance: 0.027, // Kiesel (map-mine-pebble-a/b/c); Spieltest Mensch 04.12.: Boden ruhig (war 0.19, dann 0.08)
+        pineShare: 0,
+        rock: ['#b86a48', '#e8a878'], cliff: ['#e8a878', '#b86a48', '#e8a878', '#844032', '#844032'],
+        stone: ['#e0b08a', '#c08060', '#8a5040'],
+        // Wellenanzeige: Bronzegong im oberen Rand (Rahmen-px): Box, Scheibe [x, y, r], Zahl (Größe, Grundlinie, Kontur);
+        // compact.box: Ausweichlage im Handy-Layout (oberer Rand liegt außerhalb des Bildschirms): linker Rand neben (0,0)
+        gong: { box: [362, 2, 414, 48], disc: [388, 28, 17], number: 19, numberY: 35, outline: 3, compact: { box: [2, 52, 48, 98] } },
+        // Farben der Szene (painted-mine.js), alle aus Tokens: map-mine-*, wood-*, ink, cream, gold*, stone-a
+        mine: {
+          ink: '#2b1a10', cream: '#fff3d2', gold: '#f2c14e', goldLight: '#ffe27a', goldA: '#ffd45a', goldB: '#e08a1c', horn: '#e3d2b0',
+          base: '#c47a52', blot: ['#d68e5e', '#b0623f', '#cf9a68', '#a8583c', '#dba070'], strata: '#ffd8a8',
+          pebble: ['#e0a878', '#8a4a32', '#c8865a'], crack: '#7a3a26', tuft: '#7a8a3a', moss: '#a26a3a',
+          crystal: ['#5fd0c0', '#e0fff8'],
+          gravel: ['#3a2e2c', '#8c7c74', '#5a4a46'], rail: '#3a3436', railShine: '#c9c3bd', wood: ['#6e4528', '#8a5a30', '#a0683c'],
+          rock: ['#e8a878', '#b86a48', '#844032'], peak: '#f0c090', carved: ['#e0b08a', '#c08060', '#8a5040'],
+          rune: '#c9a24a', vein: '#d8a860', eye: '#ffb347', flag: '#2f6f8a',
+          roof: ['#3f5a6a', '#5f7a8a'], roof2: ['#6a3a2a', '#8a5a40'], sun: '#ffcf7a', dusk: '#5a2a4a',
+          smoke: ['#e8d8c8', '#a08070'], gong: '#d9903a', ember: '#ff9a3c',
+          dwarf: { skin: '#f0b98a', cheek: '#e08a6a', boot: '#4a3a2c', belt: '#5a3a22', helm: '#9a979e', axe: '#b9bcc4',
+            smock: ['#2f6f8a', '#5a3a6a', '#2f5a3a', '#8a6a2a', '#8a3a2e'], beard: ['#f0e0d0', '#c46a2a', '#8a5a30', '#f0e0b0', '#f0d090'] },
+        },
+      },
+    },
+  },
+};
+// B-282: Tunnel. warnTime = Sekunden vor dem Austritt, ab denen der Ausgang den Gegner ankündigt (tunnelExitWarnings).
+export const TUNNEL = { warnTime: 0.6 };
+// B-282: grauer Bau der Tunnel (nur Optik): Öffnung (ink) mit Rand inset (Anteil Kachel), Verbindung gestrichelt
+// (stone-line, Strichmuster in Anteilen der Kachel, Deckkraft), Staub am Ausgang (stone-b, Radius Anteil Kachel)
+export const TUNNEL_STYLE = {
+  opening: '#2b1a10', inset: 0.15,
+  line: '#6b5a48', lineWidth: 2, dash: [0.2, 0.2], lineAlpha: 0.5,
+  dust: '#b9a283', dustR: 0.45, dustAlpha: 0.6,
+  // B-282 Bergwerk (theme.painted.tunnelGates): statt Staub glühen die Augen des Zwergengesicht-Tors. Spiel-px relativ zur
+  // Kachelmitte des Ausgangs: Augen [x, y] je 8 x 5 (gold-light), Glow r 18 um (0, -3) mit Deckkraft 0,5,
+  // Flackern in 2 Stufen (Deckkraft 1 <-> 0,25) mit Periode 0,6 s; bei reduced motion dauerhaft hell
+  eyes: [[-12, -5], [4, -5]], eyeSize: [8, 5], eyeColor: '#ffe27a', eyeGlowR: 18, eyeGlowY: -3, eyeGlowAlpha: 0.5,
+  eyeFlicker: [1, 0.25], eyePeriod: 0.6,
 };
 export const DEFAULT_MAP_ID = 'meadow';
 
@@ -1937,6 +2014,7 @@ export const SOUND = {
       volcano: { file: 'music-volcano', gain: 0.6 },
       graveyard: { file: 'music-graveyard', gain: 0.6 }, // eigener Titel (Mensch 04.12.), RMS 0,201
       race:    { file: 'music-old-tower-inn', gain: 1 }, // B-266: wie die Wiese (Entscheidung des Menschen)
+      mine:    { file: 'music-old-tower-inn', gain: 1 }, // B-282: vorerst wie die Wiese (eigener Titel entscheidet der Mensch)
     },
     // B-187: eigener Titel je Karte im Albtraum-Modus (Vorrang vor dem Kartentitel). Format wie byMap;
     // file: null = kein eigener Albtraum-Titel -> Kartentitel, dann Rückfall file. gain wie bei byMap.
