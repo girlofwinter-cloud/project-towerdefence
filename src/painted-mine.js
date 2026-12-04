@@ -480,7 +480,8 @@ function mountainSvg(pieces, rnd, C) {
 // wie die Randwälder der anderen Karten): Kante je Terrasse alle TERRACES.width px, Zufall je Kante und Rasterplatz
 // (gleicher Rand bei jeder Fenstergröße). Sparsam darauf: Felswohnungen mit Leiter, Stolleneingänge, Laternen.
 // Alles liegt außerhalb des Canvas ab TERRACES.first px (Festungen, Wächter, Felswohnungen der Canyonwand bleiben frei).
-export const TERRACES = { first: 44, width: 62, jag: 20, rowStep: 40, decoStep: 110, home: 0.2, adit: 0.1, lamp: 0.12 };
+// Spieltest Mensch 05.12.: ruhiger, höchstens max Schichten je Seite, dahinter ruhige Felsfläche bis zum Bildrand
+export const TERRACES = { first: 44, width: 160, max: 3, jag: 20, rowStep: 40, decoStep: 110, home: 0.12, adit: 0.06, lamp: 0.07, ledge: 0.5 };
 function hash3(i, j, k) {
   let h = (Math.imul(i + 7919, 73856093) ^ Math.imul(j + 104729, 19349663) ^ Math.imul(k + 31, 83492791)) >>> 0;
   h = Math.imul(h ^ (h >>> 15), 2246822519) >>> 0;
@@ -493,7 +494,7 @@ export function rimTerraces(ext = {}) {
   const out = { l: [], r: [] };
   for (const side of ['l', 'r']) {
     const reach = (side === 'l' ? ext.l : ext.r) || 0, sd = side === 'l' ? 0 : 1;
-    for (let k = 0; Tz.first + k * Tz.width < reach; k++) {
+    for (let k = 0; k < Tz.max && Tz.first + k * Tz.width < reach; k++) {
       const base = Tz.first + k * Tz.width, edge = [];
       for (let j = Math.floor(y0 / Tz.rowStep) - 1; j * Tz.rowStep <= y1 + Tz.rowStep; j++) {
         edge.push([f(base + hash3(k, j, sd) * Tz.jag), f(j * Tz.rowStep + (hash3(k, j, sd + 2) - 0.5) * 16)]);
@@ -502,7 +503,7 @@ export function rimTerraces(ext = {}) {
       for (let j = Math.floor(y0 / Tz.decoStep); j * Tz.decoStep <= y1; j++) {
         const r = (q) => hash3(k, j, 10 + sd * 10 + q), y = f(j * Tz.decoStep + r(0) * 60), a = f(base + Tz.jag + 16 + r(1) * (Tz.width - Tz.jag - 32));
         const v = r(2);
-        deco.push({ kind: 'ledge', a: f(base + Tz.jag + 4 + r(4) * 20), y: f(y + 40 + r(5) * 30), light: r(6) < 0.5 });
+        if (r(7) < Tz.ledge) deco.push({ kind: 'ledge', a: f(base + Tz.jag + 4 + r(4) * 20), y: f(y + 40 + r(5) * 30), light: r(6) < 0.5 });
         if (v < Tz.home) deco.push({ kind: 'home', a, y, ladder: r(3) < 0.6 });
         else if (v < Tz.home + Tz.adit) deco.push({ kind: 'adit', a, y });
         else if (v < Tz.home + Tz.adit + Tz.lamp) deco.push({ kind: 'lamp', a, y });

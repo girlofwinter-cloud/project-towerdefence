@@ -874,22 +874,24 @@ test('B-282 Bergwerk: Felsterrassen im Seitenrand bis zum Bildrand, ganz außerh
   const ext = { l: 420, t: 30, r: 420, b: 30 };
   const t = rimTerraces(ext);
   for (const side of ['l', 'r']) {
-    assert.ok(t[side].length >= 6, `${side}: gestaffelte Terrassen`);
+    assert.ok(t[side].length >= 2 && t[side].length <= TERRACES.max, `${side}: wenige gestaffelte Terrassen (${t[side].length})`);
     // Kanten und Deko: Abstand a nach außen ab der Bildkante (Rahmen-px), Spielfeld beginnt FRAME_MARGIN innen
     for (const { edge, deco } of t[side]) {
       for (const [a] of edge) assert.ok(a >= TERRACES.first && a > 0, `${side}: Kante außerhalb des Canvas (${a})`);
       for (const d of deco) assert.ok(d.a - 16 > 0, `${side}: ${d.kind} außerhalb des Canvas`);
       assert.ok(edge[0][1] <= -ext.t && edge.at(-1)[1] >= H + ext.b, `${side}: Ecken oben und unten gedeckt`);
     }
-    assert.ok(t[side].at(-1).edge.every(([a]) => a >= ext[side] - TERRACES.width - TERRACES.jag), `${side}: bis zum Bildrand`);
-    const kinds = new Set(t[side].flatMap((x) => x.deco.map((d) => d.kind)));
-    for (const k of ['home', 'adit', 'lamp']) assert.ok(kinds.has(k), `${side}: ${k}`);
   }
+  // Sparsame Deko (beide Seiten zusammen): Felswohnungen, Stollen und Laternen kommen vor
+  const kinds = new Set(['l', 'r'].flatMap((side) => t[side].flatMap((x) => x.deco.map((d) => d.kind))));
+  for (const k of ['home', 'adit', 'lamp']) assert.ok(kinds.has(k), k);
   // Ohne Seitenzonen (Canvas allein, Handy) keine Terrassen; mit Seitenzonen im Bild, Festungen und Gong weiter da
   const s = createGame({ mapId: 'mine' });
   assert.ok(!buildPaintedSvg(s).includes('class="m-terrace"'));
   const svg = buildPaintedSvg(s, { ext });
   assert.ok(svg.includes('class="m-terraces"') && svg.includes('class="m-terrace"'));
+  // Äußerste Terrasse: Felsfläche läuft weit über den Bildrand hinaus (Rahmen-px -10000 links, +10000 rechts)
+  assert.ok(svg.includes('class="m-terrace" d="M-10000 ') && svg.includes(`class="m-terrace" d="M${10000 + 2 * FRAME_MARGIN + WIDTH} `), 'bis zum Bildrand');
   assert.equal((svg.match(/class="m-fortress"/g) || []).length, 2);
   assert.ok(svg.includes('class="m-gong"'));
 });
