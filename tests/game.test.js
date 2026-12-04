@@ -888,7 +888,7 @@ test('B-103: jede Karte hat 2 bis 4 Hindernisse, nie auf Weg/Tor/Ziel, canBuild 
       for (const [ec, er] of ends) assert.ok(Math.max(Math.abs(ec - c), Math.abs(er - r)) > 1, `${id} ${c},${r} an Tor/Ziel ${ec},${er}`);
       const res = canBuild(s, c, r);
       assert.equal(res.ok, false, `${id} ${c},${r} bebaubar`);
-      assert.match(res.reason, /Baum|Fels/);
+      assert.match(res.reason, /Baum|Fels|Reifenstapel/); // race: Reifenstapel (Mensch, 04.12.)
     }
   }
 });
@@ -4306,7 +4306,21 @@ test('B-266 Grand-Prix-Ring: Hindernisse und Fahnenkachel nicht auf dem Weg, 223
   const s = createGame({ mapId: 'race' });
   let free = 0;
   for (let c = 0; c < COLS; c++) for (let r = 0; r < ROWS; r++) if (canBuild(s, c, r).ok) free++;
-  assert.equal(free, 223); // 280 - 54 Weg - 2 Hindernisse - 1 Fahne
+  assert.equal(free, 206); // 280 - 54 Weg - 2 Hindernisse - 1 Fahne - 17 Kiesbett (Mensch, 04.12.)
   assert.equal(MAPS.race.noNightmare, true);
   assert.equal(MAPS.race.water, undefined);
+});
+
+test('Bau-Meldung je Karte: Reifenstapel und Kiesbett auf race, Kapelle auf dem Friedhof, sonst Baum oder Fels', async () => {
+  const { OBSTACLE_REASON } = await import('../src/config.js');
+  const race = createGame({ mapId: 'race' });
+  assert.deepEqual(canBuild(race, 18, 1), { ok: false, reason: 'Hier liegen Reifenstapel' });
+  assert.deepEqual(canBuild(race, 11, 10), { ok: false, reason: 'Im Kiesbett kann nicht gebaut werden' });
+  assert.equal(canBuild(createGame({ mapId: 'graveyard' }), 18, 4).reason, 'Hier steht eine Kapelle, ein Baum oder ein Fels');
+  assert.equal(OBSTACLE_REASON, 'Hier wächst ein Baum oder liegt ein Fels');
+  for (const id of ['meadow', 'ice', 'fork', 'twin', 'volcano']) {
+    const s = createGame({ mapId: id });
+    const [c, r] = MAPS[id].obstacles[0];
+    assert.deepEqual(canBuild(s, c, r), { ok: false, reason: OBSTACLE_REASON }, id);
+  }
 });

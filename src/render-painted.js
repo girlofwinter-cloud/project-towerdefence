@@ -177,6 +177,7 @@ export function buildPaintedScene(state, look = 'normal') {
   const flagTiles = state.flagTiles || new Set(); // Fahnen-Kacheln: dort keine Tupfen (Fahne steht darüber)
   const water = state.water || new Set();
   const lavaTiles = state.lava || new Set();
+  const gravel = state.gravel || new Set(); // Kiesbett der Rennstrecke: dort keine Tupfen
   const scene = { mapId, look, eyes: [], marks: {}, paths: paths.map(pathPoints), trees: [], rocks: [], flowers: [], cliffs: [], castles: [], flags: [], river: null, lakes: [], bridges: [], lava: null };
 
   // Lava (Plan G9): aus den Lavakacheln der Karte (Geometrie wie render-lava.js), Enden bis über den Canvas-Rand
@@ -338,7 +339,7 @@ export function buildPaintedScene(state, look = 'normal') {
         }
         continue;
       }
-      if (blocked.has(key) || water.has(key) || lavaTiles.has(key) || flagTiles.has(key)) continue;
+      if (blocked.has(key) || water.has(key) || lavaTiles.has(key) || flagTiles.has(key) || gravel.has(key)) continue;
       // Tupfen der Karte (Blumen, Eiskristalle, Laub, Glut) nur auf freien Kacheln
       if (v < pal.dotChance) scene.flowers.push({ kind: pal.dotKind, x: f(cx(c) + jx * 1.6), y: f(cy(r) + jy * 2), c, r, colors: [0, 1, 2].map((i) => pal.dots[(i + Math.floor(v * 100)) % pal.dots.length]) });
     }
