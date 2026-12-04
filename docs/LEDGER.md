@@ -535,3 +535,7 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 ## 2026-12-04 · orchestrator · Skill /grillme für größere Design-Ideen
 - Neuer Skill .claude/skills/grillme: fragt den Menschen schrittweise aus, bis klar ist, was designt wird; Ergebnis als Brief in docs/design/briefs/ + IDEEN-Eintrag, setzt nichts um.
 - CLAUDE.md und design-Skill: größere Ideen (Karte, Modus, Mechanik, Umbau) erst /grillme, dann /design oder Backlog. Mensch hat die Änderung an .claude/ angefragt.
+
+## 2026-12-04 · orchestrator · Brief Grand-Prix-Albtraum (/grillme)
+- Erster /grillme-Durchlauf: Albtraum für den Grand-Prix-Ring als Neon-Nachtrennen geklärt (gleicher Weg, Flutlicht-Lichtinseln, neue Nacht-Tribüne).
+- Brief docs/design/briefs/grandprix-albtraum.md, Eintrag B-276 in IDEEN.md (vorschlag). Nächster Schritt: /design Zielbild.
