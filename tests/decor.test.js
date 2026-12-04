@@ -175,3 +175,41 @@ test('Rennstrecke: Tribüne mit Werbebanden im oberen Rand über die ganze Breit
   assert.ok(svg.includes('class="race-stand-top"') && svg.includes('class="race-stand"'), 'beide Tribünen');
   for (const t of RACE_DECO.ads.texts) assert.ok(svg.split(`>${t}<`).length - 1 >= 2, `Bande ${t} oben und links`);
 });
+
+// B-204: Albtraum Zangenangriff, Glut-Deko (glimmende Risse, Glutflecken, Pulse, Halme mit Glutpunkt) nur neben dem Weg
+test('B-204 Zangenangriff Albtraum: kein Glut-Deko-Element überlappt eine Wegkachel', async () => {
+  const { TILE, PAINTED_STYLE } = await import('../src/config.js');
+  const { buildPaintedScene, toGame } = await import('../src/render-painted.js');
+  const fork = (await import('../src/nm-maps/fork.js')).default;
+  const m = MAPS.fork;
+  const path = [...new Set([m.waypoints, ...(m.extraPaths || [])].flatMap((w) => [...pathTiles(w)]))].map((k) => k.split(',').map(Number));
+  const onPath = ([x0, y0, x1, y1]) => path.some(([c, r]) => x0 < (c + 1) * TILE && x1 > c * TILE && y0 < (r + 1) * TILE && y1 > r * TILE);
+  const sc = buildPaintedScene(createGame({ mapId: 'fork', mode: 'nightmare' }), 'nightmare');
+  const GLOW = ['#ff7a1f', '#ffc23a', '#ffe58a', '#ff5a2a'];
+  // Wegrisse über dem Weg: nur dunkel, ohne Glühfarbe und Weichzeichner
+  const over = fork.svgOver(sc);
+  for (const g of [...GLOW, 'nm-crack-soft']) assert.ok(!over.includes(g), `Wegrisse ohne ${g}`);
+  // Pulse an den Glutrissen (Spiel-px, Radius aus motion)
+  const r = fork.motion.find((p) => p.on === 'crack').r;
+  for (const [x, y] of fork.marks(sc).crack) assert.ok(!onPath([x - r, y - r, x + r, y + r]), `Glutpuls ${x},${y} auf dem Weg`);
+  // Glutflecken und glimmende Risse im Rand (Entwurfs-px -> Spiel-px)
+  const K = TILE / PAINTED_STYLE.unit, under = fork.svgUnder(sc);
+  for (const [, cx, cy, rx, ry] of under.matchAll(/<ellipse cx="([\d.-]+)" cy="([\d.-]+)" rx="([\d.]+)" ry="([\d.]+)"/g).map((a) => a.map(Number))) {
+    assert.ok(!onPath([(cx - rx) * K, (cy - ry) * K, (cx + rx) * K, (cy + ry) * K]), `Glutfleck ${cx},${cy} auf dem Weg`);
+  }
+  for (const [, d] of under.matchAll(/<path d="([^"]+)"/g)) {
+    const n = d.match(/[\d.-]+/g).map(Number), xs = n.filter((_, i) => i % 2 === 0), ys = n.filter((_, i) => i % 2 === 1);
+    assert.ok(!onPath([Math.min(...xs) * K, Math.min(...ys) * K, Math.max(...xs) * K, Math.max(...ys) * K]), `Randriss ${d} auf dem Weg`);
+  }
+  // Halme mit Glutpunkt: Glühfarbe nur auf Kacheln neben dem Weg (Boxen wie dot-tuft in render-painted.js)
+  let tufts = 0;
+  for (const f of sc.flowers) {
+    const [a, b, c] = f.colors, boxes = [];
+    if (GLOW.includes(a)) boxes.push([f.x - 6, f.y - 12, f.x + 7, f.y + 1]);
+    if (GLOW.includes(b)) boxes.push([f.x + 3, f.y - 4, f.x + 14, f.y + 5]);
+    if (GLOW.includes(c)) boxes.push([f.x - 9, f.y + 3, f.x - 5, f.y + 7]);
+    tufts += boxes.length;
+    for (const bx of boxes) assert.ok(!onPath(toGame(bx)), `Glut-Halm ${f.c},${f.r} auf dem Weg`);
+  }
+  assert.ok(tufts > 0, 'Glut-Halme vorhanden');
+});
