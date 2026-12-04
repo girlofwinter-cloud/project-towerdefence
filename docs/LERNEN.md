@@ -68,7 +68,7 @@ Risiko? ── nein ──→ Orchestrator prüft selbst: npm test, Diff, kein T
 tester + reviewer ─── einmal über den ganzen Block
    │        └── Muss-Punkte → eine Nachbesserung durch den developer
    ▼
-Ledger-Eintrag → Pull Request → CI grün → Orchestrator mergt → GitHub Pages
+Ledger-Eintrag → Pull Request → CI grün → Orchestrator mergt → Cloudflare Pages
 ```
 
 **Wann der Orchestrator selbst mergt:** nur wenn **alle** Bedingungen gelten:
@@ -148,7 +148,7 @@ Beides ist **append-only**: Es wird nur angehängt, nie überschrieben. So kanns
 
 1. **Live-Umgebung:** Cloudflare Pages ist direkt mit dem Repo verbunden (kein Workflow nötig, kein Build, Ausgabeordner `/`).
    Jeder Merge auf `main` erscheint auf `https://towerdefence.pages.dev/`. Die Adresse verrät keinen GitHub-Namen.
-   GitHub Pages (`pages.yml`) wird dafür nicht mehr gebraucht.
+   GitHub Pages ist abgeschaltet (`pages.yml` gelöscht, Seite unveröffentlicht, 04.12.2026).
 2. **Branch Protection** für `main`: Settings → Branches → Add rule → „Require a pull request before merging“ und „Require status checks to pass“ (Check: `test`).
 3. Optional, später: Die offizielle Action `anthropics/claude-code-action` lässt Claude direkt in GitHub auf Issues und Pull Requests reagieren. Dafür braucht es einen API-Schlüssel als Repository-Secret.
 
@@ -180,14 +180,14 @@ Was hinter den Befehlen steckt, die in diesem Leitfaden ständig vorkommen.
 | | Agenten-Pipeline | GitHub-Pipelines |
 |---|---|---|
 | Wo | Lokal in Claude Code (`/pipeline`) | Auf GitHub-Servern |
-| Datei | `.claude/skills/pipeline/SKILL.md` | `.github/workflows/ci.yml`, `pages.yml` |
+| Datei | `.claude/skills/pipeline/SKILL.md` | `.github/workflows/ci.yml` (Veröffentlichen: Cloudflare Pages, ohne Workflow) |
 | Was | Agents bauen und prüfen einen Backlog-Eintrag (Abschnitt 3) | `ci.yml` testet jeden Pull Request, Cloudflare Pages veröffentlicht `main` |
 
 Zusammen ergibt sich der ganze Weg einer Idee:
 
 ```
 Backlog "offen" → /pipeline → Agents bauen + prüfen → Pull Request
-→ CI testet (grüner Haken) → Merge nach main → GitHub Pages → online spielbar
+→ CI testet (grüner Haken) → Merge nach main → Cloudflare Pages → online spielbar
 ```
 
 ### Git: Commits
@@ -209,7 +209,7 @@ A ── B ── C ── D                  ← main (das, was online läuft)
 ```
 
 **Warum nie direkt auf `main`** (Regel 3 in `CLAUDE.md`)?
-- **`main` bleibt spielbar:** GitHub Pages veröffentlicht automatisch, was auf `main` liegt.
+- **`main` bleibt spielbar:** Cloudflare Pages veröffentlicht automatisch, was auf `main` liegt.
 - **Mehrere Dinge gleichzeitig:** Jeder Agent arbeitet in seinem eigenen Branch.
 - **Leicht wegzuwerfen:** Geht eine Idee schief, löscht man den Branch, `main` hat nie etwas davon gesehen.
 

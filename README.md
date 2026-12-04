@@ -6,7 +6,7 @@ Ein Tower-Defense-Spiel für den Browser. Gebaut als Lernprojekt für **agentisc
 ```bash
 npm start   # → http://localhost:8080
 ```
-Nach dem Aktivieren von GitHub Pages (siehe `docs/LERNEN.md`) auch online.
+Online: https://towerdefence.pages.dev (Cloudflare Pages, jeder Merge auf `main`).
 
 **Steuerung:** `1`–`5` Turm wählen und aufs Feld klicken · Turm anklicken zum Verbessern/Verkaufen · `Leertaste` nächste Welle · `F` Tempo
 
