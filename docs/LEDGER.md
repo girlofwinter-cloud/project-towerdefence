@@ -569,3 +569,8 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 - Ergebnis: /grillme fertig, Brief docs/design/briefs/bergwerk.md, Eintrag B-282 in IDEEN.md, Branch agent/brief-bergwerk
 - Tests: keine (nur Doku)
 - Entscheidungen: Tunnel = unsichtbar und nicht treffbar, Effekte laufen weiter, auch Flieger, Bauen darüber erlaubt, Staub-Hinweis am Ausgang, mittlere Schwere, Albtraum später. Reihenfolge: erst grauer Weg, dann Design.
+
+## 2026-12-04 · Referenz Wiese normal (orchestrator)
+- Ergebnis: wiese.jpg (Wiese normal, Screenshot im Spiel 1280x800) als viertes Referenzbild in docs/design/karten-referenz/; STILREGELN, README und designer.md auf vier Bilder
+- Tests: keine (nur Doku und Bild)
+- Entscheidungen: Mensch will die normale Wiese als Maßstab für gute Karten
