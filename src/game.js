@@ -24,16 +24,20 @@ export function mapModifiers(mapId) {
 // im Normalmodus bleiben die Modifikatoren unverändert.
 // B-233: 'endless' (Endlos-Modus) hat keine Albtraum-Werte, nur die Kennung endless.
 export const MODES = ['normal', 'nightmare', 'endless'];
-export function modeModifiers(mode) {
+export function modeModifiers(mode, mapId) {
   if (mode === 'endless') return { endless: true };
   if (mode !== 'nightmare') return {};
   const { rewardFactor, lives: maxLives, repairUses, hpGrowthLate, eliteBonus, eliteEarlier, hpSteps, specialHpCap, heavyHpCap, typeHp, normalHp, weakCount, bossBuff, elite } = NIGHTMARE;
-  return { rewardFactor, maxLives, repairUses, hpGrowthLate, eliteBonus, eliteEarlier, hpSteps, specialHpCap, heavyHpCap, typeHp, normalHp, weakCount, bossBuff, elite };
+  const out = { rewardFactor, maxLives, repairUses, hpGrowthLate, eliteBonus, eliteEarlier, hpSteps, specialHpCap, heavyHpCap, typeHp, normalHp, weakCount, bossBuff, elite };
+  // B-281: Karten-eigener Albtraum-Faktor für einzelne Gegnertypen in frühen Wellen (MAPS[id].nightmareEarlyHp)
+  const early = mapId && Object.hasOwn(MAPS, mapId) ? MAPS[mapId].nightmareEarlyHp : null;
+  if (early) out.earlyHp = early;
+  return out;
 }
 // B-236: Modifikatoren aus Karte und Modus neu berechnen und die gewählten Boni (state.bonuses) daraufrechnen.
 // Einzige Stelle, an der Boni wirken; Laden eines Spielstands ruft sie nach dem Setzen von state.bonuses auf.
 export function applyBonuses(state) {
-  const m = { ...mapModifiers(state.mapId), ...modeModifiers(state.mode) };
+  const m = { ...mapModifiers(state.mapId), ...modeModifiers(state.mode, state.mapId) };
   for (const [id, stacks] of Object.entries(state.bonuses || {})) {
     const b = Object.hasOwn(ENDLESS.bonusPool, id) ? ENDLESS.bonusPool[id] : null;
     if (!b || !(stacks > 0)) continue;
@@ -113,7 +117,7 @@ export function createGame({ mapId, mode, seed, ...overrides } = {}) {
   const state = {
     mapId: id,
     mode: nightmare ? 'nightmare' : endless ? 'endless' : 'normal', // B-182, B-233
-    modifiers: { ...mapModifiers(id), ...modeModifiers(mode) },
+    modifiers: { ...mapModifiers(id), ...modeModifiers(mode, id) },
     gold: nightmare ? Math.round(START_GOLD * NIGHTMARE.goldFactor) : endless ? ENDLESS.startGold : START_GOLD,
     // B-233: Seed der Endlos-Themen (Standard 1, main.js setzt einen zufälligen); retried für B-234
     ...(endless ? { seed: Number.isInteger(seed) ? seed : 1, retried: false, bonuses: {}, bonusOffer: null, lastInterest: 0 } : {}), // B-236: Boni
