@@ -32,6 +32,14 @@ Für jedes Design-Element, das ins Spiel soll (Turm, Gegner, Effekt, Karte, HUD-
 2. **Als Bauvorlage für den developer (immer):** `vorlagen/<Bereich>-<Element>.md` im Scratchpad, gegliedert nach `.claude/skills/design/bauvorlage-format.md` (Maße, Tokens, Formen/SVG, Zustände, betroffene Dateien, Tests, messbare Abnahme), Farben und Maße als Token-Namen aus dem Design-System "Gemalt und warm". Inhalt: alles, was zum Einbauen nötig ist: Maße in Kacheln/px, Farben, SVG-Pfade zum direkten Übernehmen (`new Path2D('…')`), Fußpunkt/Ausrichtung, Zustände, betroffene IDs, Dateien und Tests, Verweis auf die Zeichenfläche. Keine Wunschprosa, nur Werte.
 Der Orchestrator übernimmt die Bauvorlagen nach `docs/design/elemente/` ins Repo und nennt sie im developer-Auftrag.
 
+### Neue Karte (fester Ablauf, wenig Runden)
+Gilt für jede neue Karte. Ziel: hohe Qualität mit einem Entwurf und höchstens einer Nachbesserung.
+1. **Strecke steht vorher fest.** Du entwirfst erst, wenn der Weg im echten 20x14-Raster gebaut und vom Menschen freigegeben ist (`MAPS` in `src/config.js`, `src/path.js`). Den Weg änderst du nicht; passt er dir nicht, schreib es als Frage in den Bericht.
+2. **Auf dem echten Raster zeichnen.** Grundlage ist der Spiel-Screenshot mit Rasterlinien aus dem Auftrag (1280x800 und 844x390). Jede Position in der Bauvorlage in Kacheln (Spalte, Zeile), nie freie Pixel. Nichts entwerfen, was nicht auf das Raster passt.
+3. **Schriften und Deko am Weg** (z. B. Kurvennamen) an Weg-Abschnitte binden: Wegpunkt-Index von–bis bzw. Kachel von–bis, Ausrichtung entlang der Kurve. Die Bauvorlage nennt dafür einen Unit-Test: Schrift liegt auf ihrem Abschnitt und folgt der Kurvenrichtung.
+4. **Selbstprüfung vor Abgabe** gegen die Referenz-Karten (Runde 2): Detaildichte, Randgestaltung, vorhandene Effekte wiederverwendet, Kontrast. Kurze Checkliste mit ja/nein in den Bericht; ein Nein besserst du vor der Abgabe nach.
+5. **Höchstens zwei Runden.** Nach der zweiten entscheidet der Mensch, keine dritte Runde auf eigene Faust.
+
 ### Freie Exploration (ausdrücklich erwünscht)
 In Claude Design bist du **nicht** an die heutige Technik des Spiels gebunden. Nutze die Fläche, um Neues auszuprobieren, das mit PNG-Skizzen schwer ging:
 - **Ganz neue Stile:** z. B. gemalte Texturen, weiche Beleuchtung, Papier- oder Holzschnitt-Look, andere Perspektive, neue Farbwelten; per HTML, CSS, Inline-SVG, SVG-Filter, Verläufe, Google-Schriften.
