@@ -183,3 +183,12 @@ Reihenfolge (Mensch 29.11.): zuerst was alle Modi betrifft: B-259 (fertig, PR #1
   - Messtabelle vorher/nachher (Kanonen-Mix, perfektes Spiel, Gold-Spiel, Leben je Wellenabschnitt) im PR, vom Menschen vor der Zahlenänderung gesehen.
   - Andere Karten und der Normalmodus unverändert (Balancing-Tests grün).
   - Spieltest des Menschen auf dem Testserver vor dem Merge.
+
+### B-282: Neue Karte „Bergwerk“ mit Tunneln (neue Mechanik, nur Testserver)
+- Status: in Arbeit (Mensch 04.12. freigegeben: grauer Weg + Tunnel-Mechanik, nur Testserver)
+- Aufwand: L
+- Idee: Gegner verschwinden in zwei kurzen Stollen (unsichtbar, nicht treffbar, Effekte laufen weiter) und tauchen auf der anderen Seite eines Wegs wieder auf; Staub am Ausgang kündigt sie an. Brief: `docs/design/briefs/bergwerk.md`. Zuerst grauer Weg (Ablauf „Neue Karte“), dann `/design`.
+- Akzeptanzkriterien:
+  - Gegner im Tunnel werden von Türmen und Fähigkeiten nicht getroffen; Unit-Test in `tests/game`.
+  - Perfektes Spiel bis Welle 20 möglich; Spieltest des Menschen auf dem Testserver.
+  - Ein- und Ausgänge auf einen Blick lesbar.
