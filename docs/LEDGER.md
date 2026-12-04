@@ -549,3 +549,8 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 - Mensch wählt Variante A komplett plus nette Effekte (Flackermast, Neon-Rennwagen, Dunst, Randschein um Einheiten).
 - Bauvorlage docs/design/elemente/Karte-GrandPrixRing-Albtraum.md (17 neue Tokens race-night-*, vor dem Bau ins Design-System); B-276 von IDEEN ins Backlog, Teile B-277 bis B-280 offen.
 - Offen für den Menschen: HUD-Holz, Musik, Teständerungen für B-277 (game.test.js:4310, screens.test.js:772-775).
+
+## 2026-12-04 · B-201–B-204 · Albtraum-Feinschliff (Weg-Kontrast, Vulkan-Risse, Glut vom Weg)
+- Ergebnis: fertig, Branch agent/albtraum-optik-feinschliff
+- Tests: npm test 887 grün (e2e in CI)
+- Entscheidungen/Abweichungen: Luminanz-Kriterium als Abstand ≥ 0,25 (fork 0,243→0,292, twin 0,290→0,408); Vulkan-Risse 68→34; Wegrisse Zangenangriff nur noch dunkel, Optik-Test B-197 angepasst (Regel 2). Mensch 04.12.: B-206/B-209 gestrichen, B-270 archiviert (PR #207). Kein Review (nur Optik).

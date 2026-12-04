@@ -507,3 +507,40 @@ Ersetzt die Skizzen-Optik (Filter) durch das ausgearbeitete Design. Nur Optik, M
 - Akzeptanzkriterien:
   - 42/20 Teilchen (Desktop/Handy), reduced motion steht still (Test + Screenshot-Vergleich), Bildrate wie Wiese.
   - Wiederverwendung (Wunsch Mensch 30.11.): vorhandene Rendering-Effekte und Zeichenhelfer der bisherigen Karten nutzen (z. B. gemalter Weg, Landmarken, Fahnen, Rauch, Lichter, Bewegungsschicht `drawNightmareMotion`/`NM_MOTION`, Partikel aus `fx-system`), statt neu zu bauen; neu nur, was es noch nicht gibt, und im PR begründen.
+
+### B-270: Grand-Prix-Ring: Kiesbett-Auslaufzonen an den schnellen Kurven
+- Status: fertig (PR #207)
+- Aufwand: M
+- Idee: Entwurf in Claude Design „Grand-Prix-Ring: Auslaufzonen“ (https://claude.ai/artifact/3iWRvSSWQAqNHX1oc8ThBX), Empfehlung Variante A. Kiesbett-Fächer außen an K1 (5,2), K5 (17,2), K6 (17,10), K7 (12,10) (Kurven nach Geraden ≥ 5 Kacheln), optional K3 (11,5) und K9 (6,8). Form je Ecke: Fächer um den Bogenmittelpunkt der Wegecke, Innenradius 74, Außenradius 120 (K6 128), Einlauf 34 + 34 schräg, Auslauf K1 51 / K5 63 / K6 74 / K7 0 mit Abschrägung 28 (Entwurfs-px, Kachel 57). Neue Tokens `race-gravel` #dcc9a0, `race-gravel-dot` #a48d68, `race-gravel-light` #f3e8cc; Kornmuster 9 px, 4 Punkte r 0,7–1,1; Kontur ink 0,55, 2 px (Handy mind. 2 Spiel-px); Ebene Deckkraft 0,85, unter Curbs, über Gras/Mähmuster. Werte als `RACE_TRACK.runoff`, gezeichnet in `src/painted-race.js`. Nur Optik, alle Kacheln bleiben bebaubar. Mensch 04.12.: nur die Empfehlung (K1, K5, K6, K7), keine optionalen Kurven, K6 und K7 getrennt.
+- Akzeptanzkriterien:
+  - Test render: jede Zone ≥ 18 Spiel-px von der Wegmitte, bebaubare Kacheln unverändert, Reifenstapel bleiben auf (18,1) und (11,11).
+  - Screenshot 1280x800: Kies-Kontur trennt Weg und Zone sichtbar; Türme auf (18,11) und (11,10) klar erkennbar; Handy 844x390 lesbar.
+  - Tokens zuerst in `docs/design/system/` ergänzen (Abgleich-Regel README).
+
+### B-201: Albtraum Zangenangriff: Weg-Kontrast anheben
+- Status: fertig
+- Aufwand: S
+- Idee: Weg (`path.main #d6ab70`) hebt sich kaum vom hellbraunen Boden ab (Muss-Befund). Weg heller/kühler (Richtung `#ecdcb8`) oder Boden ca. 15 % dunkler, nur Theme-Farben in `src/config.js`.
+- Akzeptanzkriterien:
+  - Luminanzabstand Weg-Mitte zu Boden mindestens 25 % (Pixelprobe im Screenshot).
+
+### B-202: Albtraum Zwei Fronten: Weg aufhellen
+- Status: fertig
+- Aufwand: S
+- Idee: Weg und Boden beide lila-grau, nur die Kanten tragen die Lesbarkeit. Weg heller (cremig-lila), Boden etwas dunkler.
+- Akzeptanzkriterien:
+  - Luminanzabstand Weg-Mitte zu Boden mindestens 25 %.
+
+### B-203: Albtraum Vulkan: Bodenrisse beruhigen, Weg wärmer
+- Status: fertig
+- Aufwand: S
+- Idee: Leuchtende Bodenrisse sind so laut wie die Lava, Feld wirkt unruhig. Risse ca. 50 % weniger Dichte/Deckkraft, volles Leuchten nur für Lavaflüsse. Weg-Mitte `#8b7468` wärmer setzen.
+- Akzeptanzkriterien:
+  - Höchstens halb so viele Rissstriche pro Fläche, Lavaflüsse unverändert.
+
+### B-204: Albtraum Zangenangriff: Glut-Deko vom Weg nehmen
+- Status: fertig
+- Aufwand: S
+- Idee: Orange Glut-Schnörkel und Glimmpunkte liegen auf dem Weg und sind mit Effekten verwechselbar. Nur neben den Weg legen.
+- Akzeptanzkriterien:
+  - Kein Deko-Element überlappt Wegkacheln, Test in `tests/decor`.
