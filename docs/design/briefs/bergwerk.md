@@ -17,7 +17,7 @@ Gegner verschwinden in Stollen und tauchen auf der anderen Seite eines Wegs wied
 - Gegner im Tunnel: unsichtbar, von Türmen und Fähigkeiten (Meteor, Kälteschock) nicht treffbar. Dauer = Tunnellänge / Tempo des Gegners.
 - Effekte (Verlangsamung, Brand, Markierung) laufen im Tunnel weiter.
 - Auch Flieger nehmen den Tunnel (alle Gegner gleich).
-- Felder über dem Tunnel sind normal bebaubar.
+- Felder über dem Tunnel: siehe Berg (Mensch 04.12., nach Entwurfsrunde 1: überholt, Berg nicht bebaubar).
 - Hinweis: kurz bevor ein Gegner auftaucht, Staub oder flackernde Laterne am Ausgang (keine Zahlen).
 - Schwierigkeit mittel, etwa wie Eiswelt oder Zangenangriff.
 
@@ -30,6 +30,8 @@ Zwei Entwürfe: Variante 1 genau nach diesen Punkten; Variante 2 frei, der desig
 - Wellenfahne: Zwergenbanner/Runenschild mit Wellenzahl am Bergtor im Rand; kein Bauplatz verloren (Fahnen-Kacheln (10,0)(11,0)(10,1) wieder frei).
 - Stollenverlauf: nur die Tore, keine Spur; Felder darüber normal.
 - Hinweis vor dem Auftauchen: Staubwolke am Tor + flackernde Laterne daneben.
+- **Berg in der Mitte (Mensch 04.12., nach Entwurfsrunde 1):** Ein echter Berg, aus dem die Tunnel sichtbar herauskommen; die Mitte darf nicht leer sein. Berg ist NICHT bebaubar, Größe "schmal": alle Kacheln im Abstand 1 um die Stollen (ca. 41 Kacheln, ersetzt die Felsen (8,8) und (11,8)). Stollentore liegen am Bergfuß. Ändert Bauplätze und Schwierigkeit: erst grauer Bau und Spieltest, dann Design.
+- **Rand:** Zwergensiedlung (Zwergenhäuser, Schmieden, Loren auf Gleisen, Erzhaufen), Rand wirklich gestalten wie auf den Referenzkarten, nicht nur Streudeko. Ersetzt "Zwerge nur als Figuren im Rand" um eine Siedlung; Bergtor oben bleibt.
 - Bleibt: Referenz Runde-2-Fläche, Effekte wiederverwenden, keine Vignette, Handy quer.
 
 ## Erfolg
