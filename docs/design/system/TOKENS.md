@@ -388,9 +388,9 @@ Erzeugt aus `tokens.json` mit `node scripts/design-tokens.mjs`. Nicht von Hand �
 | `nm-fog` | `#c8d4f0` | - neu: `nm-water-a` = #5fd6b8, `nm-water-b` = #183e50, `nm-bank` = #7e8478, `nm-glint` = #d8fff0, `nm-fog` = #c8d4f0, `nm-meadow-bridge` = #7a6a72 (Karte-Wiese-Albtraum, B-194–B-199). |
 | `nm-meadow-bridge` | `#7a6a72` | - neu: `nm-water-a` = #5fd6b8, `nm-water-b` = #183e50, `nm-bank` = #7e8478, `nm-glint` = #d8fff0, `nm-fog` = #c8d4f0, `nm-meadow-bridge` = #7a6a72 (Karte-Wiese-Albtraum, B-194–B-199). |
 | `nm-rim` | `#e8f4ff` | - neu: `nm-rim` = #e8f4ff, `nm-wood-moss-a` = #5e4e66, `nm-wood-moss-b` = #30263a (Karte-Wiese-Albtraum, B-194–B-199). |
-| `nm-fork-1` | `#b48e56` | Boden verbrannte Steppe (Karte-Zangenangriff-Albtraum, B-194–B-199). |
-| `nm-fork-2` | `#86603a` | Boden verbrannte Steppe (Karte-Zangenangriff-Albtraum, B-194–B-199). |
-| `nm-fork-3` | `#664630` | Boden verbrannte Steppe (Karte-Zangenangriff-Albtraum, B-194–B-199). |
+| `nm-fork-1` | `#997949` | Boden verbrannte Steppe, B-201 ca. 15 % dunkler für Weg-Kontrast (Karte-Zangenangriff-Albtraum, B-194–B-199). |
+| `nm-fork-2` | `#725231` | Boden verbrannte Steppe, B-201 ca. 15 % dunkler für Weg-Kontrast (Karte-Zangenangriff-Albtraum, B-194–B-199). |
+| `nm-fork-3` | `#573c29` | Boden verbrannte Steppe, B-201 ca. 15 % dunkler für Weg-Kontrast (Karte-Zangenangriff-Albtraum, B-194–B-199). |
 | `nm-fork-path-groove` | `#3a2414` | - neu: `nm-fork-path-groove` = #3a2414, `-edge` = #5a3a26, `-earth` = #c9a682, `-mid` = #e0c49e, `-dot` = #fff0d0 (Karte-Zangenangriff-Albtraum, B-194–B-199). |
 | `nm-fork-path-edge` | `#5a3a26` | - neu: `nm-fork-path-groove` = #3a2414, `-edge` = #5a3a26, `-earth` = #c9a682, `-mid` = #e0c49e, `-dot` = #fff0d0 (Karte-Zangenangriff-Albtraum, B-194–B-199). |
 | `nm-fork-path-earth` | `#c9a682` | - neu: `nm-fork-path-groove` = #3a2414, `-edge` = #5a3a26, `-earth` = #c9a682, `-mid` = #e0c49e, `-dot` = #fff0d0 (Karte-Zangenangriff-Albtraum, B-194–B-199). |

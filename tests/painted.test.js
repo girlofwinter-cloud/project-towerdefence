@@ -649,3 +649,15 @@ test('B-246 Nachtfriedhof B: Kontrast Moorweg und Allee, Albtraum-Bewegung höch
   }
 });
 
+
+// ---------- B-201/B-202: Weg-Kontrast im Albtraum (WCAG relative luminance, Abstand in Prozentpunkten) ----------
+test('B-201/B-202: Albtraum-Weg-Mitte mindestens 25 Prozentpunkte heller als der mittlere Boden', async () => {
+  const { NM_MAPS } = await import('../src/nm-maps/index.js');
+  const { relativeLuminance } = await import('../src/hud.js');
+  for (const id of ['fork']) {
+    const { ground, path } = NM_MAPS[id].painted;
+    const g = ground.reduce((s, c) => s + relativeLuminance(c), 0) / ground.length;
+    const p = relativeLuminance(path[3]);
+    assert.ok(p - g >= 0.25, `${id}: Weg ${p.toFixed(3)} - Boden ${g.toFixed(3)} = ${(p - g).toFixed(3)}`);
+  }
+});

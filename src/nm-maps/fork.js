@@ -79,7 +79,7 @@ export function pathCracks(paths) {
 
 export default {
   painted: {
-    ground: ['#b48e56', '#86603a', '#664630'],
+    ground: ['#997949', '#725231', '#573c29'],
     mottle: [0.28, 0.16, 0.07], mottleOpacity: 0.6,
     lit: [1.00, 0.74, 0.38], litOpacity: 0.3,
     sun: ['#ffd890', '#ffb060'],
