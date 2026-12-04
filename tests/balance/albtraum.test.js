@@ -18,7 +18,9 @@ import assert from 'node:assert/strict';
 import { strategyRun, perfectRun, MIX_CANNON, goldRun, GOLD_STRATEGY } from './sim.js';
 import { checkGoldCondition } from '../../src/game.js';
 
-const MAPS_NIGHTMARE = ['meadow', 'ice', 'fork', 'twin', 'volcano'];
+// B-277 (04.12.): Grand-Prix-Ring dazu (Messung vor jeder Zahlenänderung, dt 1/30): normal Kanonen-Mix Welle 20 verloren,
+// perfektes Spiel gewonnen mit 10 Leben; Albtraum Kanonen-Mix Welle 17 verloren, perfektes Spiel Welle 20 verloren
+const MAPS_NIGHTMARE = ['meadow', 'ice', 'fork', 'twin', 'volcano', 'race'];
 const DT = 1 / 30;
 const line = (name, s) => `${name} Welle ${s.wave}, ${s.lives} Leben (${s.status === 'won' ? 'gewonnen' : 'verloren'})`;
 
@@ -41,7 +43,7 @@ for (const mapId of MAPS_NIGHTMARE) {
 // Stand 30.11. (Albtraum ohne Segen, weakCount 1.5, heavyHpCap 1.15): alle Karten außer Zwei Fronten (Welle 20) erreichen das Ziel;
 // Karten in GOLD_OPEN laufen als todo (gemeldet, CI bleibt grün), bis die Schaffbarkeit geklärt ist.
 // Erreicht eine Karte das Ziel, wird sie aus GOLD_OPEN gestrichen; danach darf sie nicht mehr zurück.
-const GOLD_OPEN = ['twin'];
+const GOLD_OPEN = ['twin', 'race']; // race: B-277, Gold-Spiel Welle 20 verloren (5 Leben), Zahlen entscheidet der Mensch
 for (const mapId of [...MAPS_NIGHTMARE, 'graveyard']) {
   test(`Albtraum ${mapId}: bestes Spiel mit Gold-Bedingung gewinnt ohne Lebensverlust (dt 1/30)`,
     { todo: GOLD_OPEN.includes(mapId) && 'Gold-Maßstab noch nicht erreicht' }, (t) => {

@@ -1,4 +1,6 @@
-// B-268/B-269: Grand-Prix-Ring, nur Normal-Look (kein Albtraum, MAPS.race.noNightmare). Bauvorlage docs/design/elemente/Karte-Rennstrecke.md.
+// B-268/B-269: Grand-Prix-Ring, Normal-Look nach Bauvorlage docs/design/elemente/Karte-Rennstrecke.md.
+// B-277: Albtraum vorläufig nur als schlichte Nachtfärbung (vorhandene Albtraum-Farben, kaum Bewegung); die echte
+// Albtraum-Optik folgt mit B-278.
 // Rand-Deko (Tribünen, Ampel, Zielbogen, Rennleitung, Landeplatz, Posten) aus src/painted-race.js;
 // die bewegten Teile (Fahnentücher, Rotor, Ampel-Lampen, Rotlicht, springende Köpfe, Grillrauch) fehlen dort und kommen hier.
 import { MAPS, TILE, PAINTED_STYLE, RACE_DECO as RD } from '../config.js';
@@ -20,7 +22,33 @@ const GRILL = [g([RD.grill.at[0], RD.grill.at[1] - RD.grill.size[1]])];
 const S = RD.smoke, FF = RD.fanFlag, CF = RD.controlFlag;
 const PENNANT = [14 * K, 11 * K]; // Tuch der Posten (Vorlage 14 x 11 Entwurfs-px)
 
+// B-277: Nachtpalette aus vorhandenen Albtraum-Werten: Boden, Flecken und Licht wie die Wiese im Albtraum,
+// Asphalt wie Tanne Stufe 3 der Wiese bzw. Fels des Nachtfriedhofs im Albtraum (Kontur der Gegner hebt sich >= 0,25 ab),
+// Randlinie nm-rim-c, Kiesbett wie Fels der Wiese im Albtraum, helle Körner wie deren Mondlicht
+const NIGHT = {
+  ground: ['#6e927c', '#476a5e', '#34504e'],
+  mottle: [0.05, 0.10, 0.14], mottleOpacity: 0.7,
+  lit: [0.75, 0.90, 1.00], litOpacity: 0.2,
+  sun: ['#d8f0ff', '#8a7ad0'],
+  dotKind: 'tuft', dots: ['#2e4a44', '#7f9e8a'],
+  path: ['#1f302c', '#2b1a10', '#c8d8ff', '#6a5a80', '#6a7090'],
+  rock: ['#7a7488', '#a8a2b8'],
+  race: { ...C, line: '#c8d8ff', gravel: ['#a8a2b8', '#7a7488', '#d8f0ff'] },
+};
+
 export default {
+  // B-277: Albtraum, Nachtfärbung; Rand-Deko (Tribünen, Zielbogen) wie normal, damit nichts fehlt
+  painted: NIGHT,
+  frame: { big: [], mid: [] },
+  noCliffs: true,
+  svgDeco: (sc, c) => (sc.race ? raceDecoSvg(c) : ''),
+  reserve: raceDecoParts().map((p) => p.box),
+  // Bewegung: nur Startampel, Rotlicht der Rennleitung (wie normal) und kühler Nebel (wie die Wiese im Albtraum)
+  motion: [
+    { kind: 'lamp', count: [1, 1], color: C.lampRed, at: [raceMarks().lamp] },
+    { kind: 'beacon', count: [1, 1], color: C.lampRed, at: BEACON },
+    { kind: 'fog', count: [3, 2], color: '#d8f0ff', alpha: [0.08, 0.12] },
+  ],
   // Bewegung im Normal-Look, Reihenfolge = Wichtigkeit; Summe Desktop 42, Handy 20 (Vorlage „Zustände“)
   day: [
     { kind: 'lamp', count: [1, 1], color: C.lampRed, at: [raceMarks().lamp] },                     // Startampel

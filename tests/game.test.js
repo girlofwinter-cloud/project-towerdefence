@@ -4298,7 +4298,7 @@ test('B-266 Grand-Prix-Ring: Weg rechtwinklig, Länge 55, 54 Feldkacheln ohne Do
   assert.equal(wps.at(-1)[0], -1);
 });
 
-test('B-266 Grand-Prix-Ring: Hindernisse und Fahnenkachel nicht auf dem Weg, 223 Bauplätze, kein Albtraum', () => {
+test('B-266 Grand-Prix-Ring: Hindernisse und Fahnenkachel nicht auf dem Weg, 223 Bauplätze, Albtraum spielbar (B-277)', () => {
   const tiles = pathTiles(MAPS.race.waypoints);
   for (const [c, r] of [...MAPS.race.obstacles, ...MAPS.race.flagTiles]) assert.ok(!tiles.has(`${c},${r}`), `${c},${r} liegt auf dem Weg`);
   assert.equal(MAPS.race.obstacles.length, 2);
@@ -4307,7 +4307,7 @@ test('B-266 Grand-Prix-Ring: Hindernisse und Fahnenkachel nicht auf dem Weg, 223
   let free = 0;
   for (let c = 0; c < COLS; c++) for (let r = 0; r < ROWS; r++) if (canBuild(s, c, r).ok) free++;
   assert.equal(free, 206); // 280 - 54 Weg - 2 Hindernisse - 1 Fahne - 17 Kiesbett (Mensch, 04.12.)
-  assert.equal(MAPS.race.noNightmare, true);
+  assert.ok(!MAPS.race.noNightmare); // B-277: Albtraum auch auf dem Ring
   assert.equal(MAPS.race.water, undefined);
 });
 

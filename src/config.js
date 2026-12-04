@@ -334,7 +334,7 @@ export const MAPS = {
   },
   // Grand-Prix-Ring (B-266, Bauvorlage Karte-Rennstrecke Schritt 1): langer Rundkurs, Ein- und Ausgang beide links
   // (Zeile 2 rein, Zeile 11 raus). Schlichte Optik wie die Wiese ohne Fluss/See; Asphalt, Rand-Deko und Bewegung folgen
-  // (B-267 bis B-269). noNightmare: kein Albtraum auf dieser Karte (Entscheidung des Menschen 30.11.).
+  // (B-267 bis B-269). Albtraum seit B-277 mit den normalen NIGHTMARE-Regeln (Nachtfärbung in src/nm-maps/race.js).
   race: {
     name: 'Grand-Prix-Ring',
     waypoints: [[-1, 2], [5, 2], [5, 5], [11, 5], [11, 2], [17, 2], [17, 10], [12, 10], [12, 8], [6, 8], [6, 11], [-1, 11]],
@@ -344,7 +344,6 @@ export const MAPS = {
     gravel: [[4, 1], [5, 1], [16, 1], [17, 1], [6, 2], [18, 2], [6, 3], [18, 3], [18, 4], [18, 9], [11, 10], [18, 10],
       [12, 11], [13, 11], [15, 11], [16, 11], [17, 11]],
     flagTiles: [[0, 0]], // Wellenfahne über dem Eingang (flagAt: oben und unten je 1 Kachel, Gleichstand -> oben; Vorlage nannte [0,3]) (Test: flagTilesOf)
-    noNightmare: true,
     noEndless: true, // vorerst nicht im Endlos-Modus (Mensch, 30.11.)
     // Rennstrecke: Gegner rasen. 1.3 kostet goldSearch Leben (4 bzw. 2), 1.25 gewinnt ohne Verlust (Messung 30.11., Mensch)
     modifiers: { enemySpeed: 1.25 },
@@ -1883,6 +1882,7 @@ export const SOUND = {
         twin:    { file: 'music-nightmare-twin', gain: 1.16 },
         volcano: { file: 'music-nightmare-volcano', gain: 0.78 },
         graveyard: { file: 'music-nightmare', gain: 0.52 }, // B-211: Vorschlag (Titel der Wiese), Mensch entscheidet
+        race:    { file: null, gain: 1 }, // B-277: noch kein eigener Albtraum-Titel -> Kartentitel
       },
     },
     gain: 0.025,         // Lautstärke im laufenden Spiel
@@ -1906,6 +1906,7 @@ export const GOLD_CONDITIONS = {
   twin:    { kind: 'noAbilities', label: 'ohne Fähigkeiten' },
   volcano: { kind: 'noAbilities', label: 'ohne Fähigkeiten' },
   graveyard: { kind: 'noAbilities', label: 'ohne Fähigkeiten' },
+  race:    { kind: 'noAbilities', label: 'ohne Fähigkeiten' }, // B-277: Albtraum auf dem Ring, Regel wie überall
 };
 
 // B-183: Albtraum-Abzeichen je Karte, Index + 1 = Stufe (1 Bronze: Welle 20 geschafft, 2 Silber: ohne Lebensverlust,
@@ -1939,7 +1940,7 @@ export const NM_ENEMY_STYLE = {
   C: { shade: '#252d4c', eye: '#e6b8ff', rim: '#c8d8ff' }, // Düstere Magie
 };
 // Kartenstil je Karte (Entscheidung des Menschen; auch für HUD-Holz u. a.), unbekannte Karte: A
-export const NM_STYLE_OF_MAP = { meadow: 'A', ice: 'C', fork: 'B', twin: 'C', volcano: 'B' };
+export const NM_STYLE_OF_MAP = { meadow: 'A', ice: 'C', fork: 'B', twin: 'C', volcano: 'B', graveyard: 'A', race: 'A' }; // graveyard, race: wie Rückfall (B-277)
 // B-194: Bewegung der Albtraum-Karten (render-nightmare.js), Grundwerte je Art in Spiel-px und Sekunden.
 // Anzahl und Farben je Karte in src/nm-maps/<id>.js (motion). Obergrenze aller Teilchen je Karte: Desktop / Handy.
 // fog.rx/ry: Halbachsen eines Nebelbands; fall/rise.area: Streifen über dem Feld, in dem die Teilchen starten.

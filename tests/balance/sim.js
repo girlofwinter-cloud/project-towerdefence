@@ -281,6 +281,7 @@ export const GOLD_STRATEGY = {
   twin: { order: 'blitz', base: 20, early: 0 }, // Welle 20 verloren
   volcano: { order: 'std', base: 7, early: 1 }, // gewonnen ohne Verlust
   graveyard: { order: 'blitz', base: 7, early: 0 }, // gewonnen ohne Verlust
+  race: { order: 'kanone', base: 7, early: 0 }, // B-277 (04.12.): Welle 20 verloren, 5 Leben verloren
 };
 
 // Eine Welle des perfekten Spiels: Meteor auf den vordersten Gegner in den letzten 12 Kacheln, Kälteschock in den letzten 6
