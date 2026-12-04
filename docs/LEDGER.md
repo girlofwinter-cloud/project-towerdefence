@@ -508,3 +508,8 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 ## 04.12. designer: Auslaufzonen und Ideen Grand-Prix-Ring
 - Entwurf in Claude Design „Grand-Prix-Ring: Auslaufzonen“: 3 Varianten (Kiesbett, Asphalt, Kiesrand), Handy, Ideen-Artboard
 - Empfehlung Kiesbett an K1, K5, K6, K7; Vorschläge B-270 bis B-275 in docs/IDEEN.md
+
+## 04.12. Bewegung auch in den Seitenzonen (alle Karten)
+- Neue Ebene #backdrop-motion deckungsgleich über #backdrop, unter dem Canvas; main.js zeichnet je Frame dieselbe Bewegung (drawSideMotion), Abdunklung per source-atop wie der Hintergrund
+- Vorher stand alles außerhalb des Canvas still (Grand-Prix: Publikum, linke Posten, Fan-Fahnen, Startampel); Handy-Kompakt unverändert (Ebene aus)
+- Test render: drawSideMotion; npm test 882, e2e 151 grün

@@ -78,6 +78,8 @@ body {
 #app { position: fixed; inset: 0; overflow: hidden; }
 /* C-Abnahme 1: Seitenzonen = scharfe gemalte Fortsetzung des Canvas (main.js setzt Bild und Lage, Canvas-Ausschnitt deckungsgleich) */
 #backdrop { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+/* Bewegung in den Seitenzonen (Fahnen, Publikum, Rotor …): durchsichtig, deckungsgleich über #backdrop, unter dem Canvas */
+#backdrop-motion { position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; }
 .stage { position: absolute; left: var(--cx); top: var(--cy); width: var(--cw); height: var(--ch); }
 canvas#game {
   display: block; width: 100%; height: 100%; cursor: crosshair; touch-action: manipulation;
@@ -427,6 +429,7 @@ body.mode-nightmare .map-pick { display: none; } /* B-184: im Albtraum steht dor
 html, body { overflow: auto; height: auto; }
 #app { position: static; display: flex; flex-direction: column; align-items: stretch; gap: 8px; padding: 6px 6px calc(10px + env(safe-area-inset-bottom)); }
 #backdrop { position: fixed; left: -32px; top: -32px; width: calc(100% + 64px); height: calc(100% + 64px); filter: blur(18px) brightness(.42) saturate(.9); }
+#backdrop-motion { display: none; }
 .stage { position: relative; left: 0; top: 0; width: 100%; height: auto; order: 2; }
 canvas#game, #game { height: auto; border-radius: 10px; }
 .hud { position: relative; left: 0; top: 0; order: 1; align-self: flex-start; height: 44px; padding: 0 10px 0 4px; gap: 6px; }
