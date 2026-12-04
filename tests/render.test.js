@@ -2034,6 +2034,55 @@ test('Rennstrecke: Markierungen auf dem Asphalt, Curbs nur an den 10 Ecken', asy
   });
 });
 
+// B-270: Kiesbett-Auslaufzonen an K1, K5, K6, K7
+test('Rennstrecke: Kiesbett-Zonen an 4 Kurven, mind. 18 px von der Wegmitte, nur Optik', async () => {
+  const { raceScene } = await import('../src/painted-race.js');
+  const { buildPaintedSvg } = await import('../src/render-painted.js');
+  const { canBuild } = await import('../src/game.js');
+  const wp = MAPS.race.waypoints.map(([c, r]) => [(c + 0.5) * TILE, (r + 0.5) * TILE]);
+  const ext = (a, b) => [a[0] + Math.sign(a[0] - b[0]) * 400, a[1] + Math.sign(a[1] - b[1]) * 400];
+  const line = [ext(wp[0], wp[1]), ...wp, ext(wp.at(-1), wp.at(-2))];
+  const segDist = ([px, py], [ax, ay], [bx, by]) => {
+    const dx = bx - ax, dy = by - ay, t = Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy)));
+    return Math.hypot(px - ax - t * dx, py - ay - t * dy);
+  };
+  // gerundete Mittellinie (Quadratik wie roundedPath) dicht abgetastet
+  const R = 38 * TILE / 57, center = [];
+  for (let i = 1; i < line.length - 1; i++) {
+    const [p, a, b] = [line[i], line[i - 1], line[i + 1]];
+    const u = (q, r) => { const l = Math.hypot(r[0] - q[0], r[1] - q[1]); return [(r[0] - q[0]) / l, (r[1] - q[1]) / l]; };
+    const d1 = u(a, p), d2 = u(p, b), s = [p[0] - d1[0] * R, p[1] - d1[1] * R], e = [p[0] + d2[0] * R, p[1] + d2[1] * R];
+    for (let k = 0; k <= 20; k++) {
+      const t = k / 20;
+      center.push([(1 - t) ** 2 * s[0] + 2 * t * (1 - t) * p[0] + t * t * e[0], (1 - t) ** 2 * s[1] + 2 * t * (1 - t) * p[1] + t * t * e[1]]);
+    }
+  }
+  // Polylinie: Anfang, Bögen aller Ecken (gerade Stücke dazwischen), Ende; die spitzen Ecken selbst gehören nicht zum Weg
+  const rounded = [line[0], ...center, line.at(-1)];
+  const toLine = (q) => Math.min(...rounded.slice(1).map((b, i) => segDist(q, rounded[i], b)));
+  const sc = raceScene(MAPS.race);
+  assert.deepEqual(sc.runoffs.map((z) => z.corner.map((v) => Math.round(v / TILE - 0.5))), [[5, 2], [17, 2], [17, 10], [12, 10]]);
+  for (const z of sc.runoffs) {
+    // Rand der Zone (auch zwischen den Eckpunkten) hält Abstand zur Wegmitte
+    let min = Infinity;
+    z.pts.forEach((a, i) => {
+      const b = z.pts[(i + 1) % z.pts.length];
+      for (let k = 0; k <= 8; k++) min = Math.min(min, toLine([a[0] + (b[0] - a[0]) * k / 8, a[1] + (b[1] - a[1]) * k / 8]));
+    });
+    assert.ok(min >= 18, `Zone an ${z.corner}: ${min.toFixed(1)} px von der Wegmitte`);
+  }
+  // K6 und K7 getrennt: kein Punkt der einen Zone in der Hülle der anderen
+  const box = (z) => [Math.min(...z.pts.map((q) => q[0])), Math.max(...z.pts.map((q) => q[0]))];
+  assert.ok(box(sc.runoffs[3])[1] < box(sc.runoffs[2])[0], 'K7 endet links vor K6');
+  const svg = buildPaintedSvg(createGame({ mapId: 'race' }));
+  assert.ok(svg.indexOf('class="race-runoff"') < svg.indexOf('class="curb"'), 'Kiesbett unter den Curbs');
+  // nur Optik: Hindernisse (Reifenstapel) bleiben, Zonen-Kacheln bleiben bebaubar
+  assert.deepEqual(MAPS.race.obstacles, [[18, 1], [11, 11]]);
+  const s = createGame({ mapId: 'race' });
+  for (const [c, r] of [[6, 1], [18, 3], [18, 11], [11, 10], [13, 11]]) assert.equal(canBuild(s, c, r).ok, true, `(${c},${r}) bebaubar`);
+  for (const [c, r] of [[18, 1], [11, 11]]) assert.equal(canBuild(s, c, r).ok, false, `(${c},${r}) Reifenstapel`);
+});
+
 test('Rennstrecke: Asphalt reicht ohne Seitenzonen und mit über den Bildrand, Reifenstapel, keine Vignette', async () => {
   const { buildPaintedSvg } = await import('../src/render-painted.js');
   const { FRAME_MARGIN, PAINTED_STYLE } = await import('../src/config.js');

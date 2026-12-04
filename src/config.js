@@ -362,7 +362,9 @@ export const MAPS = {
           ads: ['#2e7a3a', '#a8412c', '#b9851d', '#1f5d96', '#6a4a9a'],
           // Publikum: Hemden (heart, gold, hp-good, ab-freeze-a, level-3, race-team-violet, cream, ice-deep), Köpfe race-skin-1..4
           shirts: ['#e0393e', '#f2c14e', '#74d048', '#8fd8f2', '#ff8a3d', '#a98ae0', '#fff3d2', '#1f5d96'],
-          skins: ['#f0c9a0', '#d9a477', '#a86f48', '#7fbf6a'], shadow: 'rgba(20,30,10,0.35)', lampRed: '#ff4a3a' },
+          skins: ['#f0c9a0', '#d9a477', '#a86f48', '#7fbf6a'], shadow: 'rgba(20,30,10,0.35)', lampRed: '#ff4a3a',
+          // B-270 Kiesbett: Fläche, Körner dunkel, Körner hell (race-gravel, race-gravel-dot, race-gravel-light)
+          gravel: ['#dcc9a0', '#a48d68', '#f3e8cc'] },
         // Reifenstapel außen an den Kurven (17,2) und (12,10): [Form, Maßstab] (Entwurf 48 -> 57)
         obstacleShapes: { '18,1': ['tires', 1.19], '11,11': ['tires', 1.19] },
       },
@@ -1283,6 +1285,17 @@ export const RACE_TRACK = {
   // wirklich passt (Mensch, 04.12.): SCHIKANE = Rechts-Links-Kombination (12,10)-(12,8) mit 2 Kacheln dazwischen
   curveLabels: [['SCHIKANE', [[8, 8], [12, 8], [12, 10], [16, 10]]]],
   font: 28, spacing: 1.5, charW: 21, textH: 28, outline: 5,
+  // B-270: Kiesbett-Auslaufzonen außen an den schnellen Kurven (Entwurf „Grand-Prix-Ring: Auslaufzonen“, Variante A).
+  // corners: [Spalte, Zeile, Außenradius, Auslauf]; Fächer um den Bogenmittelpunkt der Wegecke (Innenradius inner),
+  // Einlauf entry[0] gerade + entry[1] schräg, Auslauf gerade + Abschrägung chamfer. K6 und K7 getrennt (Mensch, 04.12.).
+  // Kontur ink (Deckkraft, Breite 3 = 2,1 Spiel-px, Handy mind. 2 Spiel-px), Ebene Deckkraft alpha; Kornmuster grain px,
+  // dots [x, y, r, 0 = race-gravel-dot | 1 = race-gravel-light]. Nur Optik, alle Kacheln bleiben bebaubar.
+  runoff: {
+    corners: [[5, 2, 120, 51], [17, 2, 120, 63], [17, 10, 128, 74], [12, 10, 120, 0]],
+    inner: 74, entry: [34, 34], chamfer: 28, arcStep: 6,
+    outline: [0.55, 3], alpha: 0.85,
+    grain: 9, dots: [[2, 2, 1.1, 0], [6.5, 3, 0.8, 1], [4, 6.5, 0.9, 0], [8, 7.5, 0.7, 1]],
+  },
 };
 
 // B-268: Rand-Deko des Grand-Prix-Rings (Bauvorlage Karte-Rennstrecke, „Rand-Deko“), Entwurfs-px, Feld ab 0,0, Fuß = unten Mitte.

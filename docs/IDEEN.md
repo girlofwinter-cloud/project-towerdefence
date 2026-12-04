@@ -679,45 +679,36 @@ Freigegeben am 28.11.2026: als B-249 bis B-252 in `docs/BACKLOG.md` (umnummerier
 - Aufwand: S
 - Idee: Aus dem Test von B-258: `stormCenter` zählt Irrlichter mit (mit Schild sogar mit protectWeight), `stormStep` filtert sie aber heraus (sie weichen Flächenschaden aus). Steht ein Irrlicht allein, ist der Einschlag verschenkt. Irrlichter in der Zielwahl auslassen.
 
-### B-270: Grand-Prix-Ring: Kiesbett-Auslaufzonen an den schnellen Kurven
-- Status: vorschlag
-- Aufwand: M
-- Idee: Entwurf in Claude Design „Grand-Prix-Ring: Auslaufzonen“ (https://claude.ai/artifact/3iWRvSSWQAqNHX1oc8ThBX), Empfehlung Variante A. Kiesbett-Fächer außen an K1 (5,2), K5 (17,2), K6 (17,10), K7 (12,10) (Kurven nach Geraden ≥ 5 Kacheln), optional K3 (11,5) und K9 (6,8). Form je Ecke: Fächer um den Bogenmittelpunkt der Wegecke, Innenradius 74, Außenradius 120 (K6 128), Einlauf 34 + 34 schräg, Auslauf K1 51 / K5 63 / K6 74 / K7 0 mit Abschrägung 28 (Entwurfs-px, Kachel 57). Neue Tokens `race-gravel` #dcc9a0, `race-gravel-dot` #a48d68, `race-gravel-light` #f3e8cc; Kornmuster 9 px, 4 Punkte r 0,7–1,1; Kontur ink 0,55, 2 px (Handy mind. 2 Spiel-px); Ebene Deckkraft 0,85, unter Curbs, über Gras/Mähmuster. Werte als `RACE_TRACK.runoff`, gezeichnet in `src/painted-race.js`. Nur Optik, alle Kacheln bleiben bebaubar. Offen (Mensch): K6 und K7 entlang Zeile 11 zu einem Streifen verbinden oder getrennt lassen?
-- Akzeptanzkriterien:
-  - Test render: jede Zone ≥ 18 Spiel-px von der Wegmitte, bebaubare Kacheln unverändert, Reifenstapel bleiben auf (18,1) und (11,11).
-  - Screenshot 1280x800: Kies-Kontur trennt Weg und Zone sichtbar; Türme auf (18,11) und (11,10) klar erkennbar; Handy 844x390 lesbar.
-  - Tokens zuerst in `docs/design/system/` ergänzen (Abgleich-Regel README).
-
 ### B-271: Grand-Prix-Ring: Bremstafeln 3-2-1 vor Kurve (17,10)
-- Status: vorschlag
+- Status: verworfen (Mensch 04.12.: nur Kiesbett B-270 gebaut)
 - Aufwand: S
 - Idee: Drei Bremstafeln 3-2-1 im rechten Rand neben der Geraden vor K6 (x 1136 Entwurfs-px, Zeile 6,6–8,6), Skizze im Artboard „Weitere Ideen“. Kein Bauplatz betroffen.
 - Akzeptanzkriterien:
   - Tafeln ganz im Rand, nicht auf Feldkacheln; Test decor (dayReserve deckt die Box).
 
 ### B-272: Grand-Prix-Ring: gemähtes Karo im leeren Innenfeld
-- Status: vorschlag
+- Status: verworfen (Mensch 04.12.: nur Kiesbett B-270 gebaut)
 - Aufwand: S
 - Idee: Flaches Karo-Mähmuster im Innenfeld Spalte 13–16, Zeile 4–7, Deckkraft höchstens 0,14, bleibt bebaubar (Skizze „Weitere Ideen“).
 - Akzeptanzkriterien:
   - Türme und Bauvorschau auf dem Karo klar lesbar (Screenshot); nur Optik.
 
 ### B-273: Grand-Prix-Ring: Siegerpodest mit Pokal beim ZIEL
-- Status: vorschlag
+- Status: verworfen (Mensch 04.12.: nur Kiesbett B-270 gebaut)
 - Aufwand: S
 - Idee: Siegerpodest mit Pokal im linken Rand unten beim ZIEL (x 18–138, y 660–740 Entwurfs-px), Gegenstück zur Startampel. Achtung: muss im Canvas-Rand liegen, wenn es sich bewegen soll (links außerhalb des Canvas steht alles still).
 - Akzeptanzkriterien:
   - Liegt im Rand, verdeckt Ziel-Bogen und Weg nicht; Test decor.
 
 ### B-274: Grand-Prix-Ring: Kies-Spritzer schneller Gegner in den Auslaufzonen
-- Status: vorschlag
+- Status: verworfen (Mensch 04.12.: nur Kiesbett B-270 gebaut)
 - Aufwand: M
 - Idee: Schnelle Gegner werfen in den Zonen K1, K5, K6, K7 3–5 Kieskörner auf (macht Tempo sichtbar). Nur Zeichnen, entfällt bei reduzierter Bewegung. Setzt B-270 voraus.
 - Akzeptanzkriterien:
   - Teilchen gedeckelt (Desktop/Handy), keine bei reduced motion; Test fx.
 
 ### B-275: Grand-Prix-Ring: Posten und Tribüne reagieren auf das Spiel
-- Status: vorschlag
+- Status: verworfen (Mensch 04.12.: nur Kiesbett B-270 gebaut)
 - Aufwand: M
 - Idee: Boss auf der Strecke → Streckenposten zeigen gelbe Flaggen; geschaffte Welle → Karo-Flagge schwenken, Tribüne macht La-Ola. Liest nur den Spielzustand, keine Änderung der Spiel-Logik. Hinweis: Tribüne und linke Posten liegen außerhalb des Canvas und bewegen sich heute gar nicht (siehe Befund Bewegung außerhalb des Canvas) – vorher lösen.
 - Akzeptanzkriterien:
