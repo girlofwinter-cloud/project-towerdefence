@@ -176,7 +176,7 @@ Reihenfolge (Mensch 29.11.): zuerst was alle Modi betrifft: B-259 (fertig, PR #1
 ## Grand-Prix-Ring Albtraum: Feinschliff Schwierigkeit (freigegeben 2026-12-04)
 
 ### B-281: Grand-Prix-Albtraum: Wellen 1 bis 19 schwerer, Welle 20 bleibt
-- Status: offen (Balancing: Messwerte vor jeder Zahlenänderung dem Menschen zeigen)
+- Status: fertig (Mensch 04.12.: statt Messtabelle Spieltest auf dem Testserver; nur Flitzer, Fledermaus, Irrlicht in Welle 1–18 +20 % Leben)
 - Aufwand: M
 - Idee: Spieltest Mensch 04.12.: Gold im Ring-Albtraum beim ersten Versuch, „Map ist leicht, nur Runde 20 ist schwierig“. Das Gold-Skript (goldSearch) verliert dagegen in Welle 20 fünf Leben, unterschätzt den Menschen also. Ziel: Wellen 1 bis 19 im Ring-Albtraum spürbar fordernder, Welle 20 nicht schwerer. Varianten messen (nur auf race im Albtraum, z. B. HP-Faktor oder Gegnerzahl je Wellenabschnitt), Werte in `src/config.js`. Vorher stärkere Skript-Strategie für race suchen (Skript = beste Strategie), damit die Messung nicht täuscht.
 - Akzeptanzkriterien:
