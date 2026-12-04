@@ -2035,7 +2035,7 @@ test('Rennstrecke: Markierungen auf dem Asphalt, Curbs nur an den 10 Ecken', asy
 });
 
 // B-270: Kiesbett-Auslaufzonen an K1, K5, K6, K7
-test('Rennstrecke: Kiesbett-Zonen an 4 Kurven, mind. 18 px von der Wegmitte, nur Optik', async () => {
+test('Rennstrecke: Kiesbett-Zonen an 4 Kurven, mind. 18 px von der Wegmitte, Kies nicht bebaubar', async () => {
   const { raceScene } = await import('../src/painted-race.js');
   const { buildPaintedSvg } = await import('../src/render-painted.js');
   const { canBuild } = await import('../src/game.js');
@@ -2076,10 +2076,27 @@ test('Rennstrecke: Kiesbett-Zonen an 4 Kurven, mind. 18 px von der Wegmitte, nur
   assert.ok(box(sc.runoffs[3])[1] < box(sc.runoffs[2])[0], 'K7 endet links vor K6');
   const svg = buildPaintedSvg(createGame({ mapId: 'race' }));
   assert.ok(svg.indexOf('class="race-runoff"') < svg.indexOf('class="curb"'), 'Kiesbett unter den Curbs');
-  // nur Optik: Hindernisse (Reifenstapel) bleiben, Zonen-Kacheln bleiben bebaubar
+  // Hindernisse (Reifenstapel) bleiben; Kies-Kacheln (Mittelpunkt im Umriss) sind gesperrt (Mensch, 04.12.)
   assert.deepEqual(MAPS.race.obstacles, [[18, 1], [11, 11]]);
+  const inPoly = ([x, y], p) => {
+    let ins = false;
+    for (let i = 0, j = p.length - 1; i < p.length; j = i++) {
+      const [xi, yi] = p[i], [xj, yj] = p[j];
+      if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) ins = !ins;
+    }
+    return ins;
+  };
+  const inside = [];
+  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+    if (sc.runoffs.some((z) => inPoly([(c + 0.5) * TILE, (r + 0.5) * TILE], z.pts))) inside.push([c, r]);
+  }
+  assert.deepEqual(MAPS.race.gravel, inside, 'MAPS.race.gravel = Kacheln mit Mittelpunkt im Kiesbett');
   const s = createGame({ mapId: 'race' });
-  for (const [c, r] of [[6, 1], [18, 3], [18, 11], [11, 10], [13, 11]]) assert.equal(canBuild(s, c, r).ok, true, `(${c},${r}) bebaubar`);
+  for (const [c, r] of MAPS.race.gravel) {
+    assert.equal(s.blocked.has(`${c},${r}`) || s.obstacles.has(`${c},${r}`), false, `(${c},${r}) weder Weg noch Reifenstapel`);
+    assert.deepEqual(canBuild(s, c, r), { ok: false, reason: 'Im Kiesbett kann nicht gebaut werden' }, `(${c},${r}) Kies`);
+  }
+  for (const [c, r] of [[6, 1], [3, 1], [18, 5], [18, 8], [19, 3], [10, 10], [14, 11]]) assert.equal(canBuild(s, c, r).ok, true, `(${c},${r}) Gras bebaubar`);
   for (const [c, r] of [[18, 1], [11, 11]]) assert.equal(canBuild(s, c, r).ok, false, `(${c},${r}) Reifenstapel`);
 });
 

@@ -12,6 +12,7 @@ import { GRAVEYARD } from './config.js'; // B-210: Friedhof-Spawns
 import { ENEMY_STYLE } from './config.js'; // B-214: Lebensdauer der Klagegeist-Effekte (nur Darstellung)
 import { ENDLESS, endlessStage, endlessWaveFor, endlessRewardFactor } from './config.js'; // B-233: Endlos-Modus
 import { mulberry32 } from './config.js'; // B-236: Bonus-Angebot
+import { OBSTACLE_REASON } from './config.js'; // Standard-Meldung für Hindernisse (je Karte obstacleReason)
 
 // Map-Modifikatoren mit Standardwerten (1 = unverändert); unbekannte Karte = Standardkarte.
 export function mapModifiers(mapId) {
@@ -143,6 +144,7 @@ export function createGame({ mapId, mode, seed, ...overrides } = {}) {
     obstacles: new Set((MAPS[id].obstacles || []).map(([c, r]) => `${c},${r}`)), // Bäume/Felsen (kein Weg)
     water: new Set((MAPS[id].water || []).map(([c, r]) => `${c},${r}`)), // B-104: Fluss und See (nicht bebaubar)
     lava: new Set((MAPS[id].lava || []).map(([c, r]) => `${c},${r}`)), // B-030: Lavafluss und Lavatümpel (nicht bebaubar)
+    gravel: new Set((MAPS[id].gravel || []).map(([c, r]) => `${c},${r}`)), // Kiesbett der Rennstrecke (nicht bebaubar)
     flagTiles: new Set((MAPS[id].flagTiles || []).map(([c, r]) => `${c},${r}`)), // Wellenfahne ragt ins Feld (nicht bebaubar)
     ...overrides,
   };
@@ -253,9 +255,10 @@ export function towerAt(state, col, row) {
 export function canBuild(state, col, row) {
   if (col < 0 || row < 0 || col >= COLS || row >= ROWS) return { ok: false, reason: 'Außerhalb des Spielfelds' };
   if (state.blocked.has(`${col},${row}`)) return { ok: false, reason: 'Auf dem Weg kann nicht gebaut werden' };
-  if (state.obstacles && state.obstacles.has(`${col},${row}`)) return { ok: false, reason: 'Hier wächst ein Baum oder liegt ein Fels' };
+  if (state.obstacles && state.obstacles.has(`${col},${row}`)) return { ok: false, reason: MAPS[state.mapId]?.obstacleReason ?? OBSTACLE_REASON };
   if (state.water && state.water.has(`${col},${row}`)) return { ok: false, reason: 'Hier ist Wasser' };
   if (state.lava && state.lava.has(`${col},${row}`)) return { ok: false, reason: 'Hier ist Lava' };
+  if (state.gravel && state.gravel.has(`${col},${row}`)) return { ok: false, reason: 'Im Kiesbett kann nicht gebaut werden' };
   if (state.flagTiles && state.flagTiles.has(`${col},${row}`)) return { ok: false, reason: 'Hier steht die Fahne' };
   if (towerAt(state, col, row)) return { ok: false, reason: 'Hier steht schon ein Turm' };
   return { ok: true };

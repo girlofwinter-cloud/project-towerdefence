@@ -70,6 +70,9 @@ const VOLCANO_BRIDGES = [[13, 11]];
 
 // Karten: Wegpunkte in Kachel-Koordinaten [spalte, zeile].
 // Erster und letzter Punkt liegen außerhalb des Spielfelds (Ein-/Ausgang).
+// Meldung beim Bauen auf einem Hindernis; Karten mit anderen Hindernissen setzen MAPS.<id>.obstacleReason
+export const OBSTACLE_REASON = 'Hier wächst ein Baum oder liegt ein Fels';
+
 export const MAPS = {
   meadow: {
     name: 'Wiese',
@@ -299,6 +302,7 @@ export const MAPS = {
       { tiles: [[0, 12], [1, 12], [2, 12], [0, 13], [1, 13], [2, 13]], waypoints: [[2, 13], [6, 13], [6, 11]] },
     ],
     obstacles: [[6, 7], [13, 11], [18, 4]],
+    obstacleReason: 'Hier steht eine Kapelle, ein Baum oder ein Fels', // (18,4) Kapelle, (6,7) kahler Baum, (13,11) Fels
     // B-213: Grabhügel des Totengräbers [Spalte, Zeile, Seite]: liegen auf Wegkacheln, Hügel zur Seite 'up'/'down'/'left'/'right'
     graveMounds: [[6, 1, 'up'], [3, 7, 'left'], [13, 8, 'up']],
     excludeEnemies: ['ember', 'bat'], // B-215: keine Glutlinge und Fledermäuse (Plätze entfallen; auch keine Albtraum-Fledermäuse der Nekromantin)
@@ -335,6 +339,10 @@ export const MAPS = {
     name: 'Grand-Prix-Ring',
     waypoints: [[-1, 2], [5, 2], [5, 5], [11, 5], [11, 2], [17, 2], [17, 10], [12, 10], [12, 8], [6, 8], [6, 11], [-1, 11]],
     obstacles: [[18, 1], [11, 11]], // außen an den Kurven (17,2) und (12,10)
+    obstacleReason: 'Hier liegen Reifenstapel', // Meldung beim Bauen auf einem Hindernis (Standard OBSTACLE_REASON)
+    // Kiesbett (B-270, Mensch 04.12.: nicht bebaubar): Kacheln, deren Mittelpunkt im Umriss RACE_TRACK.runoff liegt (Test)
+    gravel: [[4, 1], [5, 1], [16, 1], [17, 1], [6, 2], [18, 2], [6, 3], [18, 3], [18, 4], [18, 9], [11, 10], [18, 10],
+      [12, 11], [13, 11], [15, 11], [16, 11], [17, 11]],
     flagTiles: [[0, 0]], // Wellenfahne über dem Eingang (flagAt: oben und unten je 1 Kachel, Gleichstand -> oben; Vorlage nannte [0,3]) (Test: flagTilesOf)
     noNightmare: true,
     noEndless: true, // vorerst nicht im Endlos-Modus (Mensch, 30.11.)
@@ -1289,7 +1297,7 @@ export const RACE_TRACK = {
   // corners: [Spalte, Zeile, Außenradius, Auslauf]; Fächer um den Bogenmittelpunkt der Wegecke (Innenradius inner),
   // Einlauf entry[0] gerade + entry[1] schräg, Auslauf gerade + Abschrägung chamfer. K6 und K7 getrennt (Mensch, 04.12.).
   // Kontur ink (Deckkraft, Breite 3 = 2,1 Spiel-px, Handy mind. 2 Spiel-px), Ebene Deckkraft alpha; Kornmuster grain px,
-  // dots [x, y, r, 0 = race-gravel-dot | 1 = race-gravel-light]. Nur Optik, alle Kacheln bleiben bebaubar.
+  // dots [x, y, r, 0 = race-gravel-dot | 1 = race-gravel-light]. Kacheln mit Mittelpunkt im Umriss sind gesperrt (MAPS.race.gravel).
   runoff: {
     corners: [[5, 2, 120, 51], [17, 2, 120, 63], [17, 10, 128, 74], [12, 10, 120, 0]],
     inner: 74, entry: [34, 34], chamfer: 28, arcStep: 6,

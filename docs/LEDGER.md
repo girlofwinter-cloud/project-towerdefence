@@ -518,3 +518,8 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 - Kiesbett an K1, K5, K6, K7 (RACE_TRACK.runoff, raceRunoffs in painted-race.js), unter Curbs, nur Optik, alles bleibt bebaubar.
 - Tokens race-gravel, race-gravel-dot, race-gravel-light; Kontur 3 Entwurfs-px (Handy ≥ 2 Spiel-px).
 - B-271 bis B-275 verworfen (Mensch). Test render: Abstand ≥ 18 px, Bebaubarkeit, Reifenstapel.
+
+## 2026-12-04 · developer · Grand-Prix-Ring: Kiesbett nicht bebaubar, Bau-Meldung je Karte
+- 17 Kies-Kacheln als MAPS.race.gravel gesperrt (Mittelpunkt im Umriss), Meldung "Im Kiesbett kann nicht gebaut werden".
+- Hindernis-Text je Karte (obstacleReason): race Reifenstapel, graveyard Kapelle/Baum/Fels, sonst Standard.
+- Bauplätze race 223 → 206; perfektes Spiel Welle 20 race weiter grün, test:balance grün.
