@@ -1350,6 +1350,33 @@ export const RACE_DECO = {
   smoke: { color: '#f6f1e4', alpha: 0.6, r: 3, lift: 13, period: 3 }, // Grillrauch (race-line)
 };
 
+// B-278: Grand-Prix-Ring im Albtraum, Nacht-Boden mit Lichtinseln (Bauvorlage Karte-GrandPrixRing-Albtraum, Teil B-278).
+// Nur Optik, alles im gemalten Rasterbild (keine Kosten je Bild).
+export const RACE_NIGHT = {
+  shade: 0.55, // Dunkelgrad (race-night-shade) über der ganzen gemalten Fläche
+  // Lichtinseln [Spalte, Zeile, rx, ry, Stärke] in Kacheln ab Feld-Ecke: Löcher in der Dunkelheit, warme Tönung (screen)
+  islands: [[3.6, 2.5, 4.0, 2.4, 1], [11.5, 3.6, 2.7, 2.7, 1], [17.5, 7.0, 2.4, 3.2, 1], [14.6, 10.2, 3.4, 2.1, 1],
+    [3.6, 11.4, 4.0, 2.2, 1], [1.4, 6.9, 1.9, 3.0, 0.55]],
+  hole: [[0, 1], [0.55, 0.85], [1, 0]],   // Deckung des Lochs [Verlaufsstelle, Deckung], mal Stärke
+  tint: [[0, 0.34], [0.6, 0.12], [1, 0]], // Tönung race-night-lamp-glow [Stelle, Deckkraft], mal Stärke
+  // Flutlichtmasten: Fuß, Kopf (Entwurfs-px), Ziel-Insel; cone = Lichtkegel im Rasterbild (Mast 4 flackert, B-280)
+  masts: [
+    { foot: [-160, 104], head: [-160, -44], island: 0, cone: true },
+    { foot: [711, -6], head: [711, -50], island: 1, cone: true },
+    { foot: [1290, 482], head: [1290, 356], island: 2, cone: true },
+    { foot: [1278, 862], head: [1278, 742], island: 3, cone: true },
+    { foot: [318, 880], head: [318, 806], island: 4, cone: false },
+  ],
+  mast: { leg: 4, legTop: 8, strut: 14 }, // Beine Fuß (±4) -> Kopf (±4, +8), Zickzack-Streben alle 14 px
+  // Lichtkegel: Kopf ±half quer bis Inselmitte ±w, w = widthK · √((rx·nx)² + (ry·ny)²); Verlauf [Stelle, Deckkraft]
+  cone: { half: 18, widthK: 0.75, stops: [[0, 0.85], [0.6, 0.28], [1, 0]], blur: 3, alpha: 0.58 },
+  // Reflektoren beidseits des gerundeten Wegs: ab Weglänge from alle step px, Abstand side von der Mittellinie;
+  // Wegenden um extend px verlängert, nur Punkte in box [x0, y0, x1, y1] (Entwurfs-px)
+  reflect: { from: 20, step: 57, side: 30, extend: 200, r: 2.1, glow: 4, blur: 3, glowAlpha: 0.7, box: [-190, -80, 1330, 880] },
+  // Lichterkette am Zielbogen: je Bannerseite x, Birnen von y0 bis y1 alle step px
+  bulbs: { x: [-23, 9], y: [564, 638], step: 9, r: 1.9, outline: 0.8, glow: 5, glowAlpha: 0.45, blur: 3 },
+};
+
 // Stil 1, Plan G9: Palette und Elemente des gemalten Hintergrunds. Basis = Wiese (Farben aus dem Entwurf);
 // andere Karten überschreiben einzelne Schlüssel über MAPS.<id>.theme.painted (themed(), flacher Merge). Nur Optik.
 export const PAINTED_PALETTE = {

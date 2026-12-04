@@ -3,7 +3,7 @@
 // Lagen in Entwurfs-px wie render-painted.js (Kachel = U, Feld ab 0,0); marks/curbs der Szene zusätzlich in Spiel-px.
 // Neu gegenüber den anderen Karten (begründet): gerundete Mittellinie (Asphalt hat Kurven statt Erdweg-Ecken), Curbs
 // und Karo-Muster (Rennstrecken-Merkmale, kein vorhandener Effekt passt). Grasschatten nutzt p-wob, Körnung wie p-grain.
-import { TILE, PAINTED_STYLE, RACE_TRACK as RT, RACE_DECO as RD } from './config.js';
+import { TILE, PAINTED_STYLE, RACE_TRACK as RT, RACE_DECO as RD, RACE_NIGHT as RN } from './config.js';
 
 const U = PAINTED_STYLE.unit;
 const K = TILE / U; // Entwurfs-px -> Spiel-px
@@ -325,8 +325,9 @@ function topStandSvg(C) {
     + ads + '</g>';
 }
 
-// Rand-Deko als SVG (Entwurfs-px), Normal-Look; c = Palette der Karte
-export function raceDecoSvg(c) {
+// Rand-Deko als SVG (Entwurfs-px), Normal-Look; c = Palette der Karte. arch: false = ohne Zielbogen (B-278: der liegt
+// im Albtraum über der Dunkelheit und kommt dort aus raceArchSvg)
+export function raceDecoSvg(c, { arch = true } = {}) {
   const C = c.race;
   const out = ['<g class="race-deco">', `<defs><linearGradient id="p-race-glass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${C.glass[0]}"/><stop offset="1" stop-color="${C.glass[1]}"/></linearGradient></defs>`];
   const { heads, cheer } = raceCrowd();
@@ -385,15 +386,109 @@ export function raceDecoSvg(c) {
   for (const [x, y] of RD.tires) out.push(`<g class="race-tires" transform="translate(${f(x - (TIRES.w / 2) * ts)} ${f(y - TIRES.h * ts)}) scale(${ts})">${TIRES.svg(c)}</g>`);
   // Streckenposten
   for (const m of RD.marshals) out.push(marshal(m, C));
-  // Zielbogen an der Ausfahrt: Pfosten, Karo-Banner mit Schild „ZIEL“, Herzwimpel
+  if (arch) out.push(raceArchSvg(c));
+  out.push('</g>');
+  return out.join('');
+}
+
+// Zielbogen an der Ausfahrt: Pfosten, Karo-Banner mit Schild „ZIEL“, Herzwimpel; text = Schriftfarbe des Schilds
+export function raceArchSvg(c, text = c.race.cream) {
+  const C = c.race;
   const A = RD.arch, [bx0, by0, bx1, by1] = A.banner, bcx = (bx0 + bx1) / 2, bcy = (by0 + by1) / 2;
-  out.push(`<g class="race-arch">${A.feet.map((y) => shadow(A.x, y, 5, 2, C)).join('')}`
+  return `<g class="race-arch">${A.feet.map((y) => shadow(A.x, y, 5, 2, C)).join('')}`
     + A.feet.map((y) => `<path d="M${A.x} ${y} V${by0}" stroke="${OL}" stroke-width="6" stroke-linecap="round"/><path d="M${A.x} ${y} V${by0}" stroke="${C.steel}" stroke-width="3" stroke-linecap="round"/>`).join('')
     + `<path d="M${A.pennants[0]} ${A.pennantY - A.pennantR} H${A.pennants.at(-1)}" stroke="${OL}" stroke-width="1.5"/>`
     + A.pennants.map((x) => `<path d="M${x - A.pennantR} ${A.pennantY - A.pennantR} H${x + A.pennantR} L${x} ${A.pennantY + A.pennantR} Z" fill="${C.heart}" stroke="${OL}" stroke-width="1.5" stroke-linejoin="round"/>`).join('')
     + rect(A.banner, `fill="url(#p-karo)" stroke="${OL}" stroke-width="3"`)
     + rect([bcx - A.sign[0] / 2, bcy - A.sign[1] / 2, bcx + A.sign[0] / 2, bcy + A.sign[1] / 2], `rx="2" fill="${OL}"`)
-    + label(bcx - A.font * 0.36, bcy, 'ZIEL', A.font, C.cream, 90, A.sign[1] - 4) + '</g>');
-  out.push('</g>');
-  return out.join('');
+    + label(bcx - A.font * 0.36, bcy, 'ZIEL', A.font, text, 90, A.sign[1] - 4) + '</g>';
+}
+
+// ---------- B-278: Albtraum, Nacht-Boden mit Lichtinseln (Bauvorlage Karte-GrandPrixRing-Albtraum, Maße RACE_NIGHT) ----------
+// Alles im gemalten Rasterbild (keine Kosten je Bild). Wiederverwendet: gerundeter Weg (roundedSampler), Tag-Deko und Zielbogen,
+// Weichzeichnung wie nm-soft der anderen Albtraum-Karten. Neu (begründet): Dunkelheit als Fläche mit Löchern (Maske), weil die
+// Vorlage gleichmäßige Nacht mit Lichtinseln verlangt (keine Vignette); Kegel und Tönung im Mischmodus screen (Licht hellt auf,
+// statt Farbe zu überdecken). Farben aus der Albtraum-Palette c.race.night (Tokens race-night-*).
+const nightStops = (list, color) => list.map(([o, a]) => `<stop offset="${o}" stop-color="${color}" stop-opacity="${a}"/>`).join('');
+
+// Lichtinsel i in Entwurfs-px: Mitte, Halbachsen, Stärke
+export function raceIsland(i) {
+  const [c, r, rx, ry, k] = RN.islands[i];
+  return { x: c * U, y: r * U, rx: rx * U, ry: ry * U, k };
+}
+
+// Flutlichtmast: Winkel der Lampenbank (Grad) = Richtung Kopf -> Inselmitte - 90
+export function raceMastAngle(m) {
+  const t = raceIsland(m.island);
+  const a = (Math.atan2(t.y - m.head[1], t.x - m.head[0]) * 180) / Math.PI - 90;
+  return a <= -180 ? a + 360 : a; // Bereich -180..180 wie die Vorlage
+}
+
+// Lichtkegel eines Masts als Viereck: Kopf ±half quer zur Richtung bis Inselmitte ±w
+export function raceCone(m) {
+  const t = raceIsland(m.island), d = unit(m.head, [t.x, t.y]), n = [-d[1], d[0]];
+  const w = RN.cone.widthK * Math.hypot(t.rx * n[0], t.ry * n[1]), h = RN.cone.half;
+  return [along(m.head, n, h), along([t.x, t.y], n, w), along([t.x, t.y], n, -w), along(m.head, n, -h)];
+}
+
+// Reflektoren beidseits der gerundeten Mittellinie (waypoints in Kacheln), Enden um extend verlängert, nur in box
+export function raceReflectors(waypoints) {
+  const R = RN.reflect, pts = waypoints.map(([c, r]) => [(c + 0.5) * U, (r + 0.5) * U]);
+  pts[0] = along(pts[0], unit(pts[1], pts[0]), R.extend);
+  pts[pts.length - 1] = along(pts.at(-1), unit(pts.at(-2), pts.at(-1)), R.extend);
+  const sm = roundedSampler(pts, RT.radius), [x0, y0, x1, y1] = R.box, out = [];
+  for (let s = R.from; s <= sm.total; s += R.step) {
+    const p = sm.at(s), d = unit(sm.at(Math.max(s - 0.5, 0)), sm.at(Math.min(s + 0.5, sm.total)));
+    for (const k of [-1, 1]) {
+      const q = [p[0] - d[1] * R.side * k, p[1] + d[0] * R.side * k];
+      if (q[0] >= x0 && q[0] <= x1 && q[1] >= y0 && q[1] <= y1) out.push(q);
+    }
+  }
+  return out;
+}
+
+// Über Weg und Tupfen (svgOver): Tag-Deko ohne Zielbogen, Tönung der Inseln, Dunkelheit mit Löchern, Reflektoren, Kegel 0-3
+export function raceNightOverSvg(c, reflectors) {
+  const N = c.race.night, B = BIG, isl = RN.islands.map((_, i) => raceIsland(i)), cones = RN.masts.filter((m) => m.cone);
+  const all = `x="${-B}" y="${-B}" width="${2 * B}" height="${2 * B}"`;
+  const ell = (e, attrs) => `<ellipse cx="${f(e.x)}" cy="${f(e.y)}" rx="${f(e.rx)}" ry="${f(e.ry)}" ${attrs}${e.k < 1 ? ` opacity="${e.k}"` : ''}/>`;
+  const defs = '<defs>'
+    + `<radialGradient id="p-rn-hole">${nightStops(RN.hole, '#000')}</radialGradient>`
+    + `<radialGradient id="p-rn-tint">${nightStops(RN.tint, N.glow)}</radialGradient>`
+    + `<filter id="p-rn-soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="${RN.cone.blur}"/></filter>`
+    + `<mask id="p-rn-holes" maskUnits="userSpaceOnUse" ${all}><rect ${all} fill="#fff"/>${isl.map((e) => ell(e, 'class="race-hole" fill="url(#p-rn-hole)"')).join('')}</mask>`
+    + cones.map((m, i) => { const t = raceIsland(m.island); return `<linearGradient id="p-rn-cone-${i}" gradientUnits="userSpaceOnUse" x1="${m.head[0]}" y1="${m.head[1]}" x2="${f(t.x)}" y2="${f(t.y)}">${nightStops(RN.cone.stops, N.glow)}</linearGradient>`; }).join('')
+    + '</defs>';
+  const R = RN.reflect;
+  return `<g class="race-night">${defs}${raceDecoSvg(c, { arch: false })}`
+    + `<g class="race-tints" style="mix-blend-mode:screen">${isl.map((e) => ell(e, 'class="race-tint" fill="url(#p-rn-tint)"')).join('')}</g>`
+    + `<rect class="race-night-shade" ${all} fill="${N.shade}" opacity="${RN.shade}" mask="url(#p-rn-holes)"/>`
+    + `<g opacity="${R.glowAlpha}" filter="url(#p-rn-soft)">${reflectors.map(([x, y]) => `<circle cx="${f(x)}" cy="${f(y)}" r="${R.glow}" fill="${N.neon}"/>`).join('')}</g>`
+    + reflectors.map(([x, y]) => `<circle class="race-reflector" cx="${f(x)}" cy="${f(y)}" r="${R.r}" fill="${N.neon}"/>`).join('')
+    + `<g class="race-cones" opacity="${RN.cone.alpha}" filter="url(#p-rn-soft)" style="mix-blend-mode:screen">`
+    + cones.map((m, i) => `<path class="race-cone" d="M${raceCone(m).map(pt).join(' L')} Z" fill="url(#p-rn-cone-${i})"/>`).join('') + '</g></g>';
+}
+
+// Flutlichtmast (Entwurfs-px): zwei Beine mit Zickzack-Streben, Lampenbank zur Insel gedreht (Formen MAST_BANK, MAST_NEON)
+function mastSvg(m, N, C) {
+  const M = RN.mast, [fx, fy] = m.foot, [hx, hy] = m.head, top = hy + M.legTop;
+  const legs = [-1, 1].map((k) => `M${fx + k * M.leg} ${fy} L${hx + k * M.leg} ${top}`).join(' ');
+  const zig = [];
+  for (let y = fy, i = 0; y >= top; y -= M.strut, i++) zig.push(`${i ? 'L' : 'M'}${fx + (i % 2 ? M.leg : -M.leg)} ${y}`);
+  const lamps = [-24, -12, 0, 12, 24].flatMap((x) => [-6, 4].map((y) => `<circle cx="${x}" cy="${y}" r="4.3" fill="${N.lamp}" stroke="${OL}" stroke-width="1.2"/>`)).join('');
+  return `<g class="race-mast"><path d="${legs}" stroke="${OL}" stroke-width="5" stroke-linecap="round" fill="none"/>`
+    + `<path d="${legs}" stroke="${C.steel}" stroke-width="2" stroke-linecap="round" fill="none"/>`
+    + `<path d="${zig.join(' ')}" stroke="${C.steel}" stroke-width="1.4" fill="none"/>`
+    + `<g transform="translate(${hx} ${hy}) rotate(${f(raceMastAngle(m))})">`
+    + `<path d="M-29 -15 H29 Q33 -15 33 -11 V9 Q33 13 29 13 H-29 Q-33 13 -33 9 V-11 Q-33 -15 -29 -15 Z" fill="${N.bank}" stroke="${OL}" stroke-width="3"/>`
+    + `${lamps}<path d="M-33 13 h66" stroke="${N.neon}" stroke-width="3"/></g></g>`;
+}
+
+// Figuren-Ebene (svgDeco, über der Dunkelheit): 5 Flutlichtmasten, Zielbogen mit Lichterkette und Neon-Schrift
+export function raceNightDecoSvg(c) {
+  const C = c.race, N = C.night, L = RN.bulbs, bulbs = [];
+  for (const x of L.x) for (let y = L.y[0]; y <= L.y[1]; y += L.step) bulbs.push([x, y]);
+  return `<g class="race-night-deco">${RN.masts.map((m) => mastSvg(m, N, C)).join('')}${raceArchSvg(c, N.neon)}`
+    + `<g opacity="${L.glowAlpha}" filter="url(#p-rn-soft)">${bulbs.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="${L.glow}" fill="${N.gold}"/>`).join('')}</g>`
+    + bulbs.map(([x, y]) => `<circle class="race-bulb" cx="${x}" cy="${y}" r="${L.r}" fill="${N.bulb}" stroke="${OL}" stroke-width="${L.outline}"/>`).join('') + '</g>';
 }

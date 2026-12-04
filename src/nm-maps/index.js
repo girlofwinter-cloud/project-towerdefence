@@ -7,6 +7,7 @@
 //             big: Rahmenwald und Seitenzonen, mid: Seitenzonen (zweite Reihe), small: Reihe 1 (innen, niedrig).
 //             Leere Listen = Bäume der normalen Karte in Albtraum-Palette.
 //   noCliffs: true = keine Klippen-Plateaus im Rand
+//   mow:      true = Mähmuster der Karte (Palette mow) auch im Albtraum (B-278)
 //   obstacle: { rock: name, tree: name } Form der Hindernisse (Fels 'rock', Baum 'tree')
 //   defs:     zusätzliche <defs>-Inhalte (Verläufe mit Präfix nm-)
 //   svgUnder: (scene, palette) => SVG über dem Boden, unter Fluss und Weg (Entwurfs-px, Feld ab 0,0)

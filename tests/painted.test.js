@@ -649,3 +649,52 @@ test('B-246 Nachtfriedhof B: Kontrast Moorweg und Allee, Albtraum-Bewegung höch
   }
 });
 
+
+// ---------- B-278: Grand-Prix-Ring im Albtraum, Nacht-Boden mit Lichtinseln (nur Optik, im Rasterbild) ----------
+test('B-278 Ring-Albtraum: 6 Insel-Löcher, 5 Masten, 116 Reflektoren (104 im Feld), Dunkelheit 0,55; Hindernisse und Zielbogen darüber', async () => {
+  const { raceReflectors, raceMastAngle, raceDecoSvg } = await import('../src/painted-race.js');
+  const { RACE_NIGHT } = await import('../src/config.js');
+  const s = createGame({ mapId: 'race', mode: 'nightmare' });
+  const svg = buildPaintedSvg(s, { look: 'nightmare' });
+  const count = (re) => (svg.match(re) || []).length;
+  assert.equal(count(/class="race-hole"/g), 6, 'Insel-Löcher');
+  assert.equal(count(/class="race-tint"/g), 6, 'Tönung je Insel');
+  assert.equal(count(/class="race-mast"/g), 5, 'Masten');
+  assert.equal(count(/class="race-cone"/g), 4, 'Kegel nur Masten 0-3 (Mast 4 flackert, B-280)');
+  assert.equal(count(/class="race-reflector"/g), 116, 'Reflektoren');
+  const refl = raceReflectors(MAPS.race.waypoints);
+  assert.equal(refl.length, 116);
+  assert.equal(refl.filter(([x, y]) => x >= 0 && x <= COLS * PAINTED_STYLE.unit && y >= 0 && y <= ROWS * PAINTED_STYLE.unit).length, 104, 'Reflektoren im Feld');
+  assert.equal(count(/class="race-bulb"/g), 18, 'Lichterkette am Zielbogen');
+  assert.match(svg, /class="race-night-shade"[^>]*fill="#0c1330" opacity="0.55" mask="url\(#p-rn-holes\)"/, 'Dunkelheit race-night-shade, Deckkraft 0,55');
+  assert.ok(!svg.includes('night-tint'), 'keine vorläufige Nachtfärbung mehr');
+  // Lampenbänke zur Inselmitte gedreht (Winkel der Vorlage)
+  RACE_NIGHT.masts.forEach((m, i) => assert.ok(Math.abs(raceMastAngle(m) - [-62.9, 12.3, 81.6, 109.8, 144.2][i]) < 0.1, `Mast ${i}`));
+  // Reihenfolge: Tag-Deko (Tribüne) unter der Dunkelheit; Reflektoren, Masten, Zielbogen und Hindernisse darüber
+  const shade = svg.indexOf('class="race-night-shade"');
+  assert.ok(svg.indexOf('class="race-stand"') < shade, 'Tribüne unter der Dunkelheit');
+  assert.ok(svg.indexOf('class="race-runoff"') < shade, 'Kiesbett unter der Dunkelheit');
+  assert.equal(count(/class="race-arch"/g), 1, 'Zielbogen genau einmal');
+  for (const cls of ['race-reflector', 'race-mast', 'race-arch', 'race-bulb']) assert.ok(svg.indexOf(`class="${cls}"`) > shade, `${cls} über der Dunkelheit`);
+  assert.equal(count(/<g class="tires"/g), 2, 'Hindernis-Reifenstapel');
+  assert.ok(svg.indexOf('<g class="tires"') > shade, 'Hindernisse über der Dunkelheit');
+  // Bauplätze wie im Normal-Look; Normal-Look ohne Nacht-Teile, Tag-Deko mit Zielbogen unverändert
+  assert.deepEqual(buildableOf(s), buildableOf(createGame({ mapId: 'race' })));
+  const day = buildPaintedSvg(createGame({ mapId: 'race' }));
+  assert.ok(!/race-night|race-mast|race-reflector/.test(day), 'Normal-Look ohne Nacht');
+  assert.equal((day.match(/class="race-arch"/g) || []).length, 1);
+  assert.ok(raceDecoSvg(paletteFor('race')).includes('race-arch') && !raceDecoSvg(paletteFor('race'), { arch: false }).includes('race-arch'));
+});
+
+test('B-278 Ring-Albtraum: Boden nm-meadow mit Mähmuster, kein Palettenlicht, Grasbüschel nicht auf Weg- und Kieskacheln', () => {
+  const s = createGame({ mapId: 'race', mode: 'nightmare' });
+  const svg = buildPaintedSvg(s, { look: 'nightmare' });
+  assert.ok(svg.includes('#6e927c') && svg.includes('class="mow"'), 'Boden und Mähmuster');
+  assert.match(svg, /filter="url\(#p-lit\)" opacity="0"/, 'lit aus');
+  assert.match(svg, /id="p-sun"[^]*?stop-opacity="0"[^]*?stop-opacity="0"/, 'sun aus');
+  const sc = buildPaintedScene(s, 'nightmare');
+  const free = new Set(buildableOf(s).map(([c, r]) => `${c},${r}`));
+  assert.ok(sc.flowers.length > 10 && sc.flowers.every((t) => t.kind === 'tuft' && free.has(`${t.c},${t.r}`)), 'Büschel nur auf Bauplätzen');
+  // andere Albtraum-Karten weiter ohne Mähmuster
+  assert.ok(!buildPaintedSvg(createGame({ mapId: 'meadow', mode: 'nightmare' }), { look: 'nightmare' }).includes('class="mow"'));
+});

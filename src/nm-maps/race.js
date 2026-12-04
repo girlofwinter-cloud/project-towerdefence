@@ -1,10 +1,10 @@
 // B-268/B-269: Grand-Prix-Ring, Normal-Look nach Bauvorlage docs/design/elemente/Karte-Rennstrecke.md.
-// B-277: Albtraum vorläufig nur als schlichte Nachtfärbung (vorhandene Albtraum-Farben, kaum Bewegung); die echte
-// Albtraum-Optik folgt mit B-278.
+// B-277: Albtraum auf dem Ring spielbar. B-278: Nacht-Boden mit Lichtinseln, Flutlichtmasten, Reflektoren und Zielbogen
+// mit Lichterkette (Bauvorlage Karte-GrandPrixRing-Albtraum, Maße RACE_NIGHT, Zeichnen in src/painted-race.js).
 // Rand-Deko (Tribünen, Ampel, Zielbogen, Rennleitung, Landeplatz, Posten) aus src/painted-race.js;
 // die bewegten Teile (Fahnentücher, Rotor, Ampel-Lampen, Rotlicht, springende Köpfe, Grillrauch) fehlen dort und kommen hier.
 import { MAPS, TILE, PAINTED_STYLE, RACE_DECO as RD } from '../config.js';
-import { raceCrowd, raceDecoParts, raceDecoSvg, raceMarks } from '../painted-race.js';
+import { raceCrowd, raceDecoParts, raceDecoSvg, raceMarks, raceNightOverSvg, raceNightDecoSvg, raceReflectors } from '../painted-race.js';
 
 const K = TILE / PAINTED_STYLE.unit; // Entwurfs-px -> Spiel-px
 const r1 = (n) => Math.round(n * 10) / 10;
@@ -22,26 +22,28 @@ const GRILL = [g([RD.grill.at[0], RD.grill.at[1] - RD.grill.size[1]])];
 const S = RD.smoke, FF = RD.fanFlag, CF = RD.controlFlag;
 const PENNANT = [14 * K, 11 * K]; // Tuch der Posten (Vorlage 14 x 11 Entwurfs-px)
 
-// B-277: Nachtpalette aus vorhandenen Albtraum-Werten: Boden, Flecken und Licht wie die Wiese im Albtraum,
-// Asphalt wie Tanne Stufe 3 der Wiese bzw. Fels des Nachtfriedhofs im Albtraum (Kontur der Gegner hebt sich >= 0,25 ab),
-// Randlinie nm-rim-c, Kiesbett wie Fels der Wiese im Albtraum, helle Körner wie deren Mondlicht
+// B-278: Boden wie die Wiese im Albtraum (nm-meadow-1..3, Flecken), kein Licht der Palette (lit/sun aus), Mähmuster wie Tag;
+// Weg wie Tag bis auf die Rille (nm-meadow-path-groove), Curbs, Kies und Deko in Tag-Farben (die Dunkelheit liegt darüber).
+// Nachtfarben: race-night-shade, -lamp, -lamp-glow, -bank, -bulb, necro-glow-2 (Neon), gold (Schein der Birnen)
 const NIGHT = {
   ground: ['#6e927c', '#476a5e', '#34504e'],
   mottle: [0.05, 0.10, 0.14], mottleOpacity: 0.7,
-  lit: [0.75, 0.90, 1.00], litOpacity: 0.2,
-  sun: ['#d8f0ff', '#8a7ad0'],
-  dotKind: 'tuft', dots: ['#2e4a44', '#7f9e8a'],
-  path: ['#1f302c', '#2b1a10', '#c8d8ff', '#6a5a80', '#6a7090'],
-  rock: ['#7a7488', '#a8a2b8'],
-  race: { ...C, line: '#c8d8ff', gravel: ['#a8a2b8', '#7a7488', '#d8f0ff'] },
+  litOpacity: 0, sunAlpha: [0, 0],
+  dotKind: 'tuft', dots: ['rgba(143,181,154,0.7)'], // race-night-tuft α 0,7
+  path: ['#1f302c', '#2b1a10', '#f6f1e4', '#5a5e68', '#6c707a'],
+  race: { ...C, night: { shade: '#0c1330', lamp: '#fffbe0', glow: '#fff1c0', bank: '#2e2c38', bulb: '#fff6c8', neon: '#ff5fd0', gold: '#f2c14e' } },
 };
+const REFLECTORS = raceReflectors(MAPS.race.waypoints);
 
 export default {
-  // B-277: Albtraum, Nachtfärbung; Rand-Deko (Tribünen, Zielbogen) wie normal, damit nichts fehlt
+  // B-278: Nacht-Boden; Tag-Deko liegt unter der Dunkelheit (svgOver), Masten und Zielbogen darüber (svgDeco),
+  // Hindernisse (Reifenstapel) stehen als Figuren ohnehin über beiden
   painted: NIGHT,
+  mow: true,
   frame: { big: [], mid: [] },
   noCliffs: true,
-  svgDeco: (sc, c) => (sc.race ? raceDecoSvg(c) : ''),
+  svgOver: (sc, c) => (sc.race ? raceNightOverSvg(c, REFLECTORS) : ''),
+  svgDeco: (sc, c) => (sc.race ? raceNightDecoSvg(c) : ''),
   reserve: raceDecoParts().map((p) => p.box),
   // Bewegung: nur Startampel, Rotlicht der Rennleitung (wie normal) und kühler Nebel (wie die Wiese im Albtraum)
   motion: [
