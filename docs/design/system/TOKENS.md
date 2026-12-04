@@ -2,7 +2,7 @@
 
 Erzeugt aus `tokens.json` mit `node scripts/design-tokens.mjs`. Nicht von Hand ändern.
 
-## Farben (440)
+## Farben (443)
 
 | Token | Wert | Verwendung |
 |---|---|---|
@@ -206,6 +206,9 @@ Erzeugt aus `tokens.json` mit `node scripts/design-tokens.mjs`. Nicht von Hand �
 | `race-skin-2` | `#d9a477` | Karte Grand-Prix-Ring (B-268): Publikum Kopf mittel. |
 | `race-skin-3` | `#a86f48` | Karte Grand-Prix-Ring (B-268): Publikum Kopf dunkel. |
 | `race-skin-4` | `#7fbf6a` | Karte Grand-Prix-Ring (B-268): Publikum Kopf Goblin. |
+| `race-gravel` | `#dcc9a0` | Karte Grand-Prix-Ring (B-270): Kiesbett der Auslaufzonen (Fläche, Ebene Deckkraft 0,85). |
+| `race-gravel-dot` | `#a48d68` | Karte Grand-Prix-Ring (B-270): Kieskörner dunkel (Kornmuster 9 px). |
+| `race-gravel-light` | `#f3e8cc` | Karte Grand-Prix-Ring (B-270): Kieskörner hell (Kornmuster 9 px). |
 | `nm-graveyard-mud-core` | `#1a0e14` | Karte Nachtfriedhof B (B-246): Albtraum: Moorweg Fläche (Entwurf #2a1a20, dunkler gesetzt: Kontrast zu nm-graveyard-2 1,51:1). |
 | `nm-graveyard-mud-wet` | `#0c060a` | Karte Nachtfriedhof B (B-246): Albtraum: nasse Spurrinnen. |
 | `nm-graveyard-mud-clod` | `#5a3a40` | Karte Nachtfriedhof B (B-246): Albtraum: Erdklumpen-Striche. |

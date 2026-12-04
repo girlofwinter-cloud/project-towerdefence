@@ -97,7 +97,36 @@ export function raceScene(map) {
     labels.push({ text, curve: roundedPath(cp, R), offset: sm.total / 2, w, rect });
     marks.push({ kind: 'label', text, curve: true, pts: pts.map(toGame), rect: toGame(rect) });
   }
-  return { corners, curbs, marks, draw: { brakes, labels } };
+  return { corners, curbs, marks, runoffs: raceRunoffs(wp), draw: { brakes, labels } };
+}
+
+// B-270: Kiesbett-Auslaufzonen (RT.runoff) als geschlossene Umrisse in Entwurfs-px; pts zusätzlich in Spiel-px (Test).
+// Fächer um den Bogenmittelpunkt C = P - d1*R + d2*R, außen von Richtung -d2 (Einlauf) bis d1 (Auslauf).
+function raceRunoffs(wp) {
+  const R = RT.radius, ro = RT.runoff, ri = ro.inner, [e0, e1] = ro.entry;
+  const out = [];
+  for (const [col, row, rOut, exit] of ro.corners) {
+    const i = wp.findIndex((p) => p[0] === (col + 0.5) * U && p[1] === (row + 0.5) * U);
+    if (i < 1 || i >= wp.length - 1) continue;
+    const p = wp[i], d1 = unit(wp[i - 1], p), d2 = unit(p, wp[i + 1]);
+    const c = along(along(p, d1, -R), d2, R);
+    const a0 = Math.atan2(-d2[1], -d2[0]);
+    let da = Math.atan2(d1[1], d1[0]) - a0;
+    if (da > Math.PI) da -= 2 * Math.PI;
+    if (da < -Math.PI) da += 2 * Math.PI;
+    const n = Math.max(1, Math.ceil(Math.abs(da) / (ro.arcStep * Math.PI / 180)));
+    const arc = (r) => Array.from({ length: n + 1 }, (_, k) => [c[0] + r * Math.cos(a0 + (da * k) / n), c[1] + r * Math.sin(a0 + (da * k) / n)]);
+    const pts = [
+      along(along(c, d2, -ri), d1, -(e0 + e1)), // Einlauf: schräge Spitze innen
+      along(along(c, d2, -rOut), d1, -e0),      // Einlauf: gerade Außenkante
+      ...arc(rOut),
+      along(along(c, d1, rOut), d2, exit),      // Auslauf außen
+      along(along(c, d1, ri), d2, exit + ro.chamfer), // Abschrägung bis zur Innenkante
+      ...arc(ri).reverse(),
+    ];
+    out.push({ corner: toGame(p), pts: pts.map(toGame), d: 'M' + pts.map(pt).join(' L') + ' Z' });
+  }
+  return out;
 }
 
 // Aussparungen der Mittellinie (Entwurfs-px): Startgerade und je gap vor/nach jedem Schriftzug, quer über die ganze Fahrbahn
@@ -128,7 +157,12 @@ export function raceSvg(rs, paths, c) {
     + `<filter id="p-race-grain" filterUnits="userSpaceOnUse" x="${-BIG}" y="${-BIG}" width="${2 * BIG}" height="${2 * BIG}"><feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="2" seed="2"/><feColorMatrix values="0 0 0 0 0.2  0 0 0 0 0.12  0 0 0 0 0.05  0 0 0 0.6 -0.2"/><feComposite in2="SourceGraphic" operator="in"/></filter>`
     + `<mask id="p-race-mid" maskUnits="userSpaceOnUse" x="${-BIG}" y="${-BIG}" width="${2 * BIG}" height="${2 * BIG}"><rect x="${-BIG}" y="${-BIG}" width="${2 * BIG}" height="${2 * BIG}" fill="#fff"/>`
     + lineGaps(rs, paths[0] || []).map((r) => rect(r, 'fill="#000"')).join('') + '</mask></defs>';
-  const out = [`<g class="path">${defs}`,
+  // B-270: Kiesbett unter dem ganzen Weg (also unter den Curbs), über Gras und Mähmuster
+  const ro = RT.runoff, gv = C.gravel, gs = ro.grain;
+  const runoff = rs.runoffs?.length ? `<g class="race-runoff" opacity="${ro.alpha}"><defs><pattern id="p-race-gravel" width="${gs}" height="${gs}" patternUnits="userSpaceOnUse">`
+    + `<rect width="${gs}" height="${gs}" fill="${gv[0]}"/>${ro.dots.map(([x, y, r, k]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${gv[1 + k]}"/>`).join('')}</pattern></defs>`
+    + `<path d="${rs.runoffs.map((z) => z.d).join(' ')}" fill="url(#p-race-gravel)" stroke="${OL}" stroke-opacity="${ro.outline[0]}" stroke-width="${ro.outline[1]}" stroke-linejoin="round"/></g>` : '';
+  const out = [`<g class="path">${defs}`, runoff,
     `<path d="${d}" fill="none" stroke="${groove}" stroke-width="${wG}" stroke-linecap="butt" stroke-linejoin="round" filter="url(#p-wob)"/>`,
     layer(rim, wK), layer(edge, wL),
     `<path class="curb" d="${curbD}" fill="none" stroke="${C.line}" stroke-width="${wC}" stroke-linecap="butt" stroke-linejoin="round"/>`,

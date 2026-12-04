@@ -513,3 +513,8 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 - Neue Ebene #backdrop-motion deckungsgleich über #backdrop, unter dem Canvas; main.js zeichnet je Frame dieselbe Bewegung (drawSideMotion), Abdunklung per source-atop wie der Hintergrund
 - Vorher stand alles außerhalb des Canvas still (Grand-Prix: Publikum, linke Posten, Fan-Fahnen, Startampel); Handy-Kompakt unverändert (Ebene aus)
 - Test render: drawSideMotion; npm test 882, e2e 151 grün
+
+## 2026-12-04 · developer · B-270 Kiesbett-Auslaufzonen Grand-Prix-Ring
+- Kiesbett an K1, K5, K6, K7 (RACE_TRACK.runoff, raceRunoffs in painted-race.js), unter Curbs, nur Optik, alles bleibt bebaubar.
+- Tokens race-gravel, race-gravel-dot, race-gravel-light; Kontur 3 Entwurfs-px (Handy ≥ 2 Spiel-px).
+- B-271 bis B-275 verworfen (Mensch). Test render: Abstand ≥ 18 px, Bebaubarkeit, Reifenstapel.
