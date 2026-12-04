@@ -574,3 +574,4 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 - Ergebnis: wiese.jpg (Wiese normal, Screenshot im Spiel 1280x800) als viertes Referenzbild in docs/design/karten-referenz/; STILREGELN, README und designer.md auf vier Bilder
 - Tests: keine (nur Doku und Bild)
 - Entscheidungen: Mensch will die normale Wiese als Maßstab für gute Karten
+- Nachtrag: grandprix-albtraum.jpg (Ring im Albtraum, Screenshot im Spiel) ersetzt zweifronten-albtraum.jpg; Wunsch des Menschen
