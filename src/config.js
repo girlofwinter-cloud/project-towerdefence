@@ -408,7 +408,7 @@ export const MAPS = {
     flagTiles: [], // Wellenanzeige als Bronzegong im oberen Rand (theme.painted.gong), keine Fahnen-Kachel im Feld
     noNightmare: true, // Albtraum kommt später (eigener Brief)
     noEndless: true,
-    modifiers: { enemySpeed: 0.8, enemyHp: 0.65 }, // Berg 04.12.: 190 statt 242 Bauplätze, Spieltest Mensch zu schwer; Skript gewinnt auch mit halbem Gold ohne Verlust, schwache Mixe verlieren Welle 20
+    modifiers: { enemySpeed: 0.8, enemyHp: 0.8 }, // Spieltest Mensch 04.12.: bei 0.65 sterben Gegner vor den Stollen; 0.8 Leben, 0.8 Tempo
     // B-282: Variante 2 "Canyon" (Bauvorlage Karte-Bergwerk, Tokens map-mine-*, wood-*): Gleisweg, Berg mit Gipfeln,
     // Zwergengesicht-Stollentore, Zwergensiedlung mit zwei Festungen im Rand (gezeichnet in src/painted-mine.js).
     // Keine Randbäume, keine Klippen, keine Vignette; der Berg ersetzt die Figuren der Hindernis-Kacheln (mountain).
