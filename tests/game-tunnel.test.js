@@ -3,7 +3,7 @@
 // treffbar, Effekte laufen weiter.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createGame, spawnEnemy, buildTower, canBuild, update, useAbility, inTunnel, tunnelExitWarnings, startWave } from '../src/game.js';
+import { createGame, spawnEnemy, mapModifiers, buildTower, canBuild, update, useAbility, inTunnel, tunnelExitWarnings, startWave } from '../src/game.js';
 import { MAPS, TILE, TUNNEL, waveFor } from '../src/config.js';
 import { visiblePathTiles, tunnelSpans, buildPath } from '../src/path.js';
 import { visiblePieces } from '../src/render-painted.js';
@@ -214,4 +214,18 @@ test('B-282 Zwei Burgen: Durchbruch an beiden Ausgängen kostet dieselben Leben'
   update(s, 0.05);
   assert.equal(s.lives, lives - a.leak - b.leak, 'Burg links');
   assert.equal(s.enemies.length, 0);
+});
+
+// B-282 Nachtrag (Spieltest): Bergwerk hat langsamere Gegner mit weniger Leben; andere Karten unverändert
+test('Bergwerk: Gegner mit 0.8x Leben und 0.85x Tempo gegenüber der Wiese', () => {
+  for (const type of ['grunt', 'tank', 'runner']) {
+    const a = spawnEnemy(createGame({ mapId: 'meadow' }), type, 10, 0);
+    const b = spawnEnemy(createGame({ mapId: 'mine' }), type, 10, 0);
+    assert.ok(Math.abs(b.maxHp - a.maxHp * 0.8) <= 1, type); // Rundung
+    assert.ok(Math.abs(b.speed - a.speed * 0.85) < 1e-9, type);
+  }
+  assert.equal(mapModifiers('mine').enemyHp, 0.8);
+  for (const id of Object.keys(MAPS)) {
+    if (id !== 'mine') assert.equal(mapModifiers(id).enemyHp, 1, id);
+  }
 });

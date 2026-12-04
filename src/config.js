@@ -99,7 +99,7 @@ export const MAPS = {
     // andere Karten überschreiben sie mit theme.painted. Bis das Bild gerastert ist, zeichnet render.js schlichte Kacheln.
     theme: { painted: true },
   },
-  // Eiswelt (B-029, Glatteis): Gegner rutschen schneller, Kanone und Frost sind schwächer. Modifikatoren (enemySpeed, towerDamage je Typ, slowStrength) und kühles Farbschema (theme).
+  // Eiswelt (B-029, Glatteis): Gegner rutschen schneller, Kanone und Frost sind schwächer. Modifikatoren (enemySpeed, towerDamage je Typ, slowStrength; enemyHp = Faktor auf Gegner-Leben, B-282) und kühles Farbschema (theme).
   ice: {
     name: 'Eiswelt',
     // B-171: Eiswelt-Schwerpunkt Fledermäuse (doppelt), halb so viele Irrlichter, keine Panzerkäfer. Gemessen ohne
@@ -398,6 +398,7 @@ export const MAPS = {
     flagTiles: [[10, 0], [11, 0], [10, 1]], // Wellenfahne rechts neben dem Eingang oben, steht im Feld (Test: flagTilesOf)
     noNightmare: true, // Albtraum kommt später (eigener Brief)
     noEndless: true,
+    modifiers: { enemySpeed: 0.85, enemyHp: 0.8 }, // Spieltest Mensch 04.12.: viel zu schwer
     // grauer Bau: Wiesen-Palette ohne eigenes Theme; der gemalte Weg spart die Stollen aus (render-painted.js visiblePieces),
     // Öffnungen, Verbindung und Staub zeichnet render.js (TUNNEL_STYLE)
     theme: { painted: true },

@@ -922,7 +922,7 @@ function shootAt(mapId, type) {
 test('Modifikatoren: Karten ohne modifiers bleiben unverändert', () => {
   for (const id of ['meadow']) {
     const s = createGame({ mapId: id });
-    assert.deepEqual(s.modifiers, { enemySpeed: 1, towerDamage: {}, slowStrength: 1 });
+    assert.deepEqual(s.modifiers, { enemySpeed: 1, towerDamage: {}, slowStrength: 1, enemyHp: 1 });
     spawnEnemy(s, 'grunt', 1);
     assert.equal(s.enemies[0].speed, ENEMY_TYPES.grunt.speed);
   }
@@ -935,7 +935,7 @@ test('Modifikatoren: Karten ohne modifiers bleiben unverändert', () => {
 
 test('Modifikatoren: Eiswelt (Glatteis) beschleunigt Gegner, schwächt Kanone und Frost', () => {
   const m = MAPS.ice.modifiers;
-  assert.deepEqual(mapModifiers('ice'), { enemySpeed: m.enemySpeed, towerDamage: m.towerDamage, slowStrength: m.slowStrength });
+  assert.deepEqual(mapModifiers('ice'), { enemySpeed: m.enemySpeed, towerDamage: m.towerDamage, slowStrength: m.slowStrength, enemyHp: 1 });
   const s = createGame({ mapId: 'ice' });
   spawnEnemy(s, 'grunt', 1);
   assert.ok(s.enemies[0].speed > ENEMY_TYPES.grunt.speed);
@@ -971,11 +971,11 @@ test('Eiswelt: Goblin erreicht das Ziel', () => {
 });
 
 test('mapModifiers: unbekannte Karte = Standard, Teil-Modifikatoren werden aufgefüllt', () => {
-  const def = { enemySpeed: 1, towerDamage: {}, slowStrength: 1 };
+  const def = { enemySpeed: 1, towerDamage: {}, slowStrength: 1, enemyHp: 1 };
   for (const id of ['nope', undefined, null, '__proto__', 'constructor']) assert.deepEqual(mapModifiers(id), def);
   MAPS.__partial = { name: 'T', waypoints: MAPS.meadow.waypoints, modifiers: { enemySpeed: 0.5 } };
   try {
-    assert.deepEqual(mapModifiers('__partial'), { enemySpeed: 0.5, towerDamage: {}, slowStrength: 1 });
+    assert.deepEqual(mapModifiers('__partial'), { enemySpeed: 0.5, towerDamage: {}, slowStrength: 1, enemyHp: 1 });
   } finally { delete MAPS.__partial; }
   const before = MAPS.ice.modifiers.towerDamage.cannon;
   mapModifiers('ice').towerDamage.cannon = 99; // Kopie, keine Mutation der Config
@@ -1010,7 +1010,7 @@ test('Eiswelt: Slowfaktor in (0,1), Upgrade-Stufen und Kanonen-Splash skalieren 
 // ohne schnellere Gegner (bewusste Balancing-Änderung, siehe docs/LEDGER.md), Zwei Fronten mit langsameren.
 test('Modifikatoren: Wiese hat keine, Zangenangriff schwächere Kanone, Zwei Fronten langsamere Gegner', () => {
   assert.equal(MAPS.meadow.modifiers, undefined);
-  assert.deepEqual(createGame({ mapId: 'meadow' }).modifiers, { enemySpeed: 1, towerDamage: {}, slowStrength: 1 });
+  assert.deepEqual(createGame({ mapId: 'meadow' }).modifiers, { enemySpeed: 1, towerDamage: {}, slowStrength: 1, enemyHp: 1 });
   assert.ok(MAPS.fork.modifiers.towerDamage.cannon < 1);
   assert.ok(MAPS.twin.modifiers.enemySpeed < 1);
   for (const id of ['fork', 'twin']) {
@@ -3474,7 +3474,7 @@ describe('Tester: Randfälle neue Gegner', () => {
   test('waveHp mit Karte entspricht der Summe aus waveFor(wave, mapId)', () => {
     for (const mapId of Object.keys(MAPS)) {
       for (const w of [1, 8, 15, MAX_WAVES]) {
-        const exp = waveFor(w, mapId).reduce((a, e) => a + Math.round(ENEMY_TYPES[e.type].hp * hpScale(w)), 0);
+        const exp = waveFor(w, mapId).reduce((a, e) => a + Math.round(ENEMY_TYPES[e.type].hp * hpScale(w) * (MAPS[mapId].modifiers?.enemyHp ?? 1)), 0); // B-282: Leben-Faktor der Karte
         assert.equal(waveHp(w, mapId), exp, `${mapId} Welle ${w}`);
       }
     }
