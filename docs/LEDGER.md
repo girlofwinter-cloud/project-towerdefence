@@ -752,3 +752,9 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 - Tests: keine (nur Doku)
 - Entscheidungen/Abweichungen: Rolle orchestrator. Mensch: Bauen nur auf Inseln (~35–45 %), Weg über Inseln und Brücken, Hai und Strudel automatisch und klein, mittel-schwer nach dem Vulkan, Albtraum später; zwei Zielbilder (gemalt bzw. ganz Pergament)
 - Offen: Optik A/B und Zahl der Wege entscheidet der Mensch nach `/design`
+
+## 2026-12-05 · Regel · Bauvorlage: Bauten gemalt statt Maßtabelle
+- Ergebnis: fertig, Branch agent/bauvorlage-gemalt, nur `.claude/skills/design/bauvorlage-format.md` (Mensch hat PR freigegeben)
+- Tests: keine (nur Doku)
+- Entscheidungen/Abweichungen: Rolle orchestrator. Anlass: Rennleitung Grand-Prix-Ring lineal-eckig; Bauten/Deko künftig als gemalte SVG-Form, "einfach einbauen" vereinfacht nie die Zeichnung
+- Offen: Rennleitung-Entwurf (gemalt) beim designer, Einbau mit Wegfall der Leitplanken rechts/unten
