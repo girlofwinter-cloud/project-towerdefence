@@ -2196,6 +2196,12 @@ export const NM_MOTION = {
   car: { period: 11, drive: 4.2, from: -180, to: 980, y: 584, fade: 0.25 },
   // B-283 Bergwerk: Hin-und-her-Fahren (Versatz range px, Periode s); Lore und Seilbahn setzen eigene Werte
   slide: { period: 7, range: [-60, 120] },
+  // B-287c Bergwerk-Albtraum: Geister-Zwerge (Option ghost von bob/slide): Deckkraft alpha (Lore mit Schieber cartAlpha),
+  // Hof hinter jedem Zwerg: Ellipse [x, y, rx, ry] im Figur-Maßstab in nm-mine-ghost-halo, Deckkraft haloAlpha
+  ghost: { alpha: 0.54, cartAlpha: 0.5, halo: [0, -14, 13, 18], haloColor: '#cfefff', haloAlpha: 0.5 },
+  // B-287b/c Außenrand (Rahmen-px): ein Zusatz erscheint nur ganz im sichtbaren Rand (Seitenzone >= a + fit) und nicht
+  // im Eckbereich corner px um die Bildecken (nur Terrassen-Zusätze)
+  rim: { fit: 24, corner: 120 },
   sprite: 32,
   maxDesktop: 60,
   maxCompact: 28,

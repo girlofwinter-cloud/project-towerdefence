@@ -7,7 +7,7 @@
 // Neu gegenüber den anderen Karten (begründet in der Bauvorlage: kommt in keiner Karte vor): Berg, Tore, Gleis,
 // Canyonwände, Siedlung, Zwerge, Gong, Seilbahn. Wiederverwendet: Wegschichtung, Teilstücke, Büschel, Kiesel, weiche
 // Bodenflecken, Bodenschatten, Laternen-Glow; Rauch kommt aus der Bewegungsschicht (nm-maps/mine.js, Art smoke).
-import { TILE, PAINTED_STYLE, FRAME_MARGIN as M } from './config.js';
+import { TILE, PAINTED_STYLE, FRAME_MARGIN as M, NM_MOTION } from './config.js';
 
 const U = PAINTED_STYLE.unit;
 const K = TILE / U; // Entwurfs-px -> Rahmen-px
@@ -529,6 +529,14 @@ export function rimTerraces(ext = {}) {
   }
   return out;
 }
+// B-287b/c: Zusatz im Außenrand ganz sichtbar? need = { side 'l'/'r', a Abstand nach außen, y, fit?, corner? } in Rahmen-px,
+// ext = Seitenzonen in Rahmen-px. Sichtbar, wenn die Seitenzone bis a + fit reicht; corner: nicht im Eckbereich der Bildecken
+export function rimFits(need, ext = {}) {
+  const R = NM_MOTION.rim, reach = (need.side === 'l' ? ext.l : ext.r) || 0;
+  if (reach < need.a + (need.fit ?? R.fit)) return false;
+  if (!need.corner || reach - need.a >= R.corner) return true;
+  return need.y + (ext.t || 0) >= R.corner && 2 * M + 14 * T + (ext.b || 0) - need.y >= R.corner;
+}
 // Stolleneingang: gemeißelter Bogen, dunkle Öffnung, Holzstempel (Fuß unten Mitte bei x, y)
 function aditSvg(x, y, C) {
   const INK = C.ink, [s0, , s2] = C.carved;
@@ -544,7 +552,8 @@ function ladderSvg(x, y, h, C) {
   return g;
 }
 // Terrassen: außen zuletzt gezeichnet (Fläche vom Bildrand bis zur Kante), dazu Schatten am Fuß, Lichtkante, Deko
-function terracesSvg(ext, C) {
+// opts (B-287b/c, Albtraum): fit = Deko nur ganz im sichtbaren Rand, avoid = [[x, y], …] ohne Deko im Umkreis 30 px
+function terracesSvg(ext, C, opts = {}) {
   const W = 2 * M + 20 * T, INK = C.ink, [rl, r, rd] = C.rock, T2 = rimTerraces(ext);
   let g = '<g class="m-terraces">';
   for (const side of ['l', 'r']) {
@@ -557,6 +566,8 @@ function terracesSvg(ext, C) {
       g += `<path d="M${line}" transform="translate(${side === 'l' ? -5 : 5} 0)" fill="none" stroke="${rl}" stroke-width="3" stroke-opacity="0.8" stroke-linejoin="round"/>`;
       for (const d of deco) {
         const x = +X(d.a);
+        if (opts.fit && !rimFits({ side, a: d.a, y: d.y }, ext)) continue;
+        if (opts.avoid?.some(([ax, ay]) => Math.hypot(ax - x, ay - d.y) < 30)) continue;
         if (d.kind === 'home') g += homeSvg(x, d.y, C) + (d.ladder ? ladderSvg(x + 10, d.y + 2, 30, C) : '');
         else if (d.kind === 'adit') g += aditSvg(x, d.y, C);
         else if (d.kind === 'ledge') g += `<path d="M${x} ${d.y} q${side === 'l' ? -14 : 14} -3 ${side === 'l' ? -30 : 30} 1" fill="none" stroke="${d.light ? rl : rd}" stroke-width="3" stroke-linecap="round" opacity="0.7"/>`;
@@ -569,7 +580,7 @@ function terracesSvg(ext, C) {
 
 // Alles über Weg und Boden: Berg, Tore, Bergtor, Siedlung, Festungen, Gong, Licht-Farbstich. Rahmen-px.
 // ext: Seitenzonen in Rahmen-px (render-painted.js; ohne = nur Canvas, dann keine Terrassen)
-export function mineOverSvg(sc, c, ext = {}) {
+export function mineOverSvg(sc, c, ext = {}, opts = {}) {
   const C = c.mine, L = MINE_LAYOUT, rnd = rng(47), pieces = framePieces(sc.paths);
   const s = [mountainSvg(pieces, rnd, C)];
   for (const g of sc.mine.gates) {
@@ -591,7 +602,7 @@ export function mineOverSvg(sc, c, ext = {}) {
   for (const [x, y, w, roof] of L.housesTop) s.push(house(x, y, w, roof, false, C));
   s.push(forge(...L.forgeTop, C));
   for (const fo of sc.castles) s.push(fortress(fo.side, fo.y, C));
-  s.push(terracesSvg(ext, C)); // nach den Festungen: deren Fels läuft unter den Terrassen aus
+  s.push(terracesSvg(ext, C, opts)); // nach den Festungen: deren Fels läuft unter den Terrassen aus
   for (const fl of sc.flags) if (fl.kind === 'gong') s.push(gongSvg(c.gong, C));
   s.push(`<rect x="-600" y="-400" width="2100" height="1460" fill="url(#m-light)"/>`);
   return s.join('');

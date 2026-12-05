@@ -150,3 +150,75 @@ test('B-287b (f)/(g): Außenrand-Zusätze nur außerhalb des Canvas, höchstens 
   assert.ok(buildPaintedSvg(st, { look: 'nightmare' }).includes('<g class="m-rim-night"></g>'), 'ohne ext leer');
   assert.ok(!buildPaintedSvg(createGame({ mapId: 'mine' })).includes('m-night'), 'Normal-Look unverändert');
 });
+
+test('B-287b (f) Nachtrag: Außenrand-Zusätze nie angeschnitten (Seitenzone >= a + fit), Eckbereich frei', async () => {
+  const { nightRim } = await import('../src/nm-maps/mine.js');
+  const { NM_MOTION } = await import('../src/config.js');
+  const R = NM_MOTION.rim;
+  for (const ext of [{ l: 332, r: 332 }, { l: 600, r: 600 }, { l: 150, r: 150, t: 40, b: 40 }, { l: 30, r: 30 }]) {
+    for (const o of nightRim(ext).filter((x) => x.show)) {
+      const reach = o.side === 'l' ? ext.l : ext.r, a = o.side === 'l' ? -o.x : o.x - 900;
+      assert.ok(a + R.fit <= reach, `${o.kind} a ${a} ragt über die Seitenzone ${reach}`);
+      if (o.kind === 'lamp') continue;
+      const nearCorner = reach - a < R.corner && (o.y + (ext.t || 0) < R.corner || 660 + (ext.b || 0) - o.y < R.corner);
+      assert.ok(!nearCorner, `${o.kind} ${o.x},${o.y} im Eckbereich`);
+    }
+  }
+  // feste Teile im Außenrand nur bei genug breiter Seitenzone: bei 30 px kein Schädel und keine Lore links
+  const st = createGame({ mapId: 'mine', mode: 'nightmare' });
+  const narrow = buildPaintedSvg(st, { look: 'nightmare', ext: { l: 30, t: 0, r: 30, b: 0 } });
+  const wide = buildPaintedSvg(st, { look: 'nightmare', ext: { l: 600, t: 0, r: 600, b: 0 } });
+  const count = (svg, cls) => (svg.match(new RegExp(`class="${cls}"`, 'g')) || []).length;
+  assert.ok(count(narrow, 'm-skull') < count(wide, 'm-skull') && count(narrow, 'm-cart-tipped') < count(wide, 'm-cart-tipped'));
+});
+
+test('B-287c: Geister-Palette, Geister-Zwerge mit Deckkraft und Hof, Stollen-Augen (c), Handy × 1,5 (d), reduced motion (e)', async () => {
+  const { C_GHOST, GATE_EYES, GHOST_RIM } = await import('../src/nm-maps/mine.js');
+  const { motionParticles, drawNightmareMotion } = await import('../src/render-nightmare.js');
+  const { NM_MOTION } = await import('../src/config.js');
+  // Palette: Kontur ghost-line, helle Teile ghost, dunkle ghost-shade, nur diese drei Farben
+  assert.equal(C_GHOST.ink, '#5f93b0');
+  assert.deepEqual([C_GHOST.dwarf.skin, C_GHOST.dwarf.helm, C_GHOST.gold, ...C_GHOST.dwarf.beard], Array(8).fill('#eefaff'));
+  assert.deepEqual([C_GHOST.dwarf.boot, C_GHOST.dwarf.belt, ...C_GHOST.dwarf.smock, ...C_GHOST.wood, C_GHOST.rail], Array(11).fill('#b8def0'));
+  const d = motionParticles('mine', false), h = motionParticles('mine', true);
+  const ghosts = d.filter((p) => p.ghost);
+  assert.equal(ghosts.filter((p) => !p.need).length, 5, 'vier Zwerge und die Lore in der Siedlung');
+  assert.equal(ghosts.filter((p) => p.need).length, GHOST_RIM.length, 'vier Geister im Außenrand');
+  assert.ok(ghosts.every((p) => p.ghost.alpha === (p.kind === 'slide' ? NM_MOTION.ghost.cartAlpha : NM_MOTION.ghost.alpha)));
+  assert.ok(ghosts.every((p) => p.fig.some((f) => f.halo)), 'jeder Geist mit Hof');
+  assert.ok(ghosts.filter((p) => p.need).every((p) => p.need.fit === 40), 'Außenrand-Geister ab Seitenzone a + 40');
+  // (c) Stollen-Augen in der Mund-Öffnung ihres Tors: Ausgänge ±10 px um die Tor-Mitte, Eingang (Profil, Mund nach
+  // Westen) ±15 px; unterhalb y + 7
+  const gates = [[430, 350, 15], [710, 350, 10], [230, 470, 10]];
+  const eyes = d.filter((p) => p.kind === 'blink' && !p.need);
+  assert.equal(eyes.length, 3);
+  GATE_EYES.forEach(([x, y], i) => {
+    const [gx, gy, tol] = gates[i], e = eyes.find((p) => p.x === x - 50 && p.y === y - 50);
+    assert.ok(e, `Augen am Tor ${i}`);
+    assert.ok(Math.abs(x - gx) <= tol && y > gy + 7, `Tor ${i}: Augen ${x},${y}`);
+  });
+  // (d) Handy: Radius und Glow × 1,5, Lage gleich
+  const he = h.filter((p) => p.kind === 'blink');
+  assert.equal(he.length, 3);
+  he.forEach((p, i) => {
+    assert.ok(Math.abs(p.rx - 1.5 * eyes[i].rx) < 1e-9 && Math.abs(p.glow - 1.5 * eyes[i].glow) < 1e-9 && p.x === eyes[i].x && p.y === eyes[i].y);
+  });
+  assert.ok(h.length <= NM_MOTION.maxCompact && d.length <= NM_MOTION.maxDesktop);
+  // (e) reduced motion: Augen offen (volle Höhe), Zeichnung zu jeder Zeit gleich
+  const s = createGame({ mapId: 'mine', mode: 'nightmare' });
+  const rec = (t, reduced) => {
+    const calls = [];
+    const ctx = new Proxy({}, { get: (_, k) => (...a) => { calls.push([k, ...a]); return { addColorStop() {} }; }, set: (_, k, v) => { calls.push(['=' + String(k), v]); return true; } });
+    drawNightmareMotion(ctx, s, t, reduced, false, [], {}, 'nightmare', { l: 600, r: 600 });
+    return calls;
+  };
+  const per = GATE_EYES[0][2], shutT = per * 0.9; // in der Schließzeit (Phase beliebig): reduced bleibt offen
+  for (const t of [0, shutT, 3]) {
+    const ell = rec(t, true).filter((c) => c[0] === 'ellipse' && Math.abs(c[4] - 1.3) < 1e-9);
+    assert.ok(ell.length >= 6, `reduced t ${t}: alle Augen offen (${ell.length})`);
+  }
+  assert.deepEqual(rec(0, true), rec(7.3, true), 'reduced motion steht');
+  // Geister im Außenrand nur bei breiter Seitenzone
+  const recExt = (ext) => { const n = []; const ctx = new Proxy({}, { get: (_, k) => (...a) => { if (k === 'translate') n.push(a); return { addColorStop() {} }; }, set: () => true }); drawNightmareMotion(ctx, s, 0, true, false, [], {}, 'nightmare', ext); return n.length; };
+  assert.ok(recExt({ l: 600, r: 600 }) > recExt({ l: 0, r: 0 }), 'Außenrand-Geister erscheinen nur mit Seitenzone');
+});

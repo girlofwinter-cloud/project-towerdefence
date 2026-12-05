@@ -4,8 +4,8 @@
 // B-283: Zwerge wippen (bob, Form figure; Hammer und Hacke schwingen dabei), Lore mit Schieber und Seilbahn-Kübel
 // fahren hin und her (slide, neu: keine vorhandene Art fährt hin und zurück), Augen des Steinwächters flackern (pulse).
 // Die bewegten Teile stehen nicht mehr im festen Bild (mineOverSvg), Figuren aus mineFigures.
-import { MINE_LAYOUT, mineSmokePoints, mineFigures, DWARF_SCALE, ROPE, MOUNT_CRYSTALS, VEIN_STARTS, TERRACES, rimTerraces, hash3, crystal, lantern, bucketSvg } from '../painted-mine.js';
-import { FRAME_MARGIN as M, MAPS } from '../config.js';
+import { MINE_LAYOUT, mineSmokePoints, mineFigures, dwarfFigure, DWARF_SCALE, ROPE, MOUNT_CRYSTALS, VEIN_STARTS, TERRACES, rimTerraces, rimFits, hash3, crystal, lantern, bucketSvg } from '../painted-mine.js';
+import { FRAME_MARGIN as M, MAPS, NM_MOTION } from '../config.js';
 import { parseFigure } from '../svg-figure.js';
 
 const SMOKE = mineSmokePoints(); // Spiel-px
@@ -58,6 +58,14 @@ const H2 = Math.PI / 2;
 const WEBS = [[411, 4, 16, 0, H2], [449, 4, 16, H2, Math.PI], [60, 612, 16, 0, H2], [840, 612, 16, H2, Math.PI],
   ...[[10, 80], [18, 144], [10, 208], [18, 288], [10, 360]].map(([x, y]) => [x, y, 11, 0, H2, 0.5]),
   ...[[890, 72], [882, 138], [890, 216], [882, 288], [890, 348]].map(([x, y]) => [x, y, 11, H2, Math.PI, 0.5])];
+// Außenrand: need für rimFits (Rahmen-px), null = im Bild
+const outer = (x, y, extra = {}) => (x < 0 ? { side: 'l', a: -x, y, ...extra } : x > W ? { side: 'r', a: x - W, y, ...extra } : null);
+const fits = (x, y, ext, extra) => { const nd = outer(x, y, extra); return !nd || rimFits(nd, ext); };
+// B-287c: Geister-Zwerge im Außenrand [x, y, Form] (Rahmen-px), nur ganz sichtbar (Seitenzone >= a + 40)
+const GHOST_FIT = 40;
+export const GHOST_RIM = [[-124, 280, { tool: 'pick', dir: 1, lampHelm: true }], [-140, 560, { tool: 'axe', horns: true }],
+  [W + 124, 240, { tool: 'hammer', dir: -1 }], [W + 130, 520, { tool: 'push', dir: -1 }]];
+const nearGhost = (x, y) => GHOST_RIM.some(([gx, gy]) => Math.hypot(gx - x, gy - y) < 30);
 
 // Zeichenhilfen (aus der Bauvorlage, Abschnitt Formen/SVG)
 function web(x, y, r, a0, a1, op = 0.55) {
@@ -107,18 +115,23 @@ const hungLamp = (x, y, C) => `<line x1="${x}" y1="${y - 13}" x2="${x}" y2="${y 
 const crystalGlow = ([x, y, s]) => [x, f(y - 8 * s), f(34 * s)];
 
 // Außenrand: Zusätze je Terrasse k und Rasterzeile j (nur Zeilen ohne Normal-Deko). Raster über den Bereich ohne ext.t/b
-// (oben/unten keine Zusätze), alle Terrassen; show = Terrasse bei diesem ext gezeichnet. So haben Bild und Bewegung
-// dieselben Zusätze bei jeder Fenstergröße.
+// (oben/unten keine Zusätze), alle Terrassen; show = ganz sichtbar und nicht im Eckbereich (rimFits), need = dasselbe für
+// die Bewegung. Nichts im Umkreis 30 px um die Außenrand-Geister. So haben Bild und Bewegung dieselben Zusätze.
 const RIM_MAX = 2000;
 export function nightRim(ext = {}) {
   const T2 = rimTerraces({ l: RIM_MAX, r: RIM_MAX }), Tz = TERRACES, out = [];
   for (const side of ['l', 'r']) {
-    const sd = side === 'l' ? 0 : 1, X = (a) => f(side === 'l' ? -a : W + a), reach = (side === 'l' ? ext.l : ext.r) || 0;
+    const sd = side === 'l' ? 0 : 1, X = (a) => f(side === 'l' ? -a : W + a);
     T2[side].forEach(({ edge, deco }, k) => {
       const base = Tz.first + k * Tz.width, used = new Set(deco.map((d) => d.j));
       let glows = 0;
-      const add = (o) => { if (o.glow) { if (glows >= 3) return; glows++; } out.push({ side, k, ...o, show: base < reach }); };
-      // Laternen der Terrasse (Deko lamp) zählen zuerst
+      const add = (o) => {
+        if (nearGhost(o.x, o.y)) return;
+        if (o.glow) { if (glows >= 3) return; glows++; }
+        const need = { side, a: Math.abs(o.x - (side === 'l' ? 0 : W)), y: o.y, ...(o.kind === 'lamp' ? {} : { corner: true }) };
+        out.push({ side, k, ...o, need, show: rimFits(need, ext) });
+      };
+      // Laternen der Terrasse (Deko lamp) zählen zuerst; sichtbar wie die Terrassen-Deko (terraceOpts.fit, ohne Eckregel)
       for (const d of deco) if (d.kind === 'lamp') add({ kind: 'lamp', x: +X(d.a), y: d.y, glow: [+X(d.a), f(d.y - 4), 22] });
       // gleiche Zeilen wie die Normal-Deko (rimTerraces ohne ext.t/b: y0 = −80, y1 = H + 80)
       for (let j = Math.floor(-80 / Tz.decoStep); j * Tz.decoStep <= H + 80; j++) {
@@ -159,18 +172,19 @@ function nightFrameSvg(sc, c, ext = {}) {
     g += `<g class="m-bucket"${i === 2 ? ` transform="rotate(14 ${x} ${ROPE.hang})"` : ''}>${bucketSvg(x, ROPE.hang, C)}</g>`;
   });
   for (const [x, y] of GATE_LAMPS) g += hungLamp(x, y, C);
-  for (const [x, y, s] of RIM_CRYSTALS) g += crystal(x, y, s, C);
+  for (const [x, y, s] of RIM_CRYSTALS) if (fits(x, y, e)) g += crystal(x, y, s, C);
   for (const [x, y] of FIG.eyes) g += `<circle cx="${x}" cy="${y}" r="2" fill="${N.eyeCore}"/>`;
   // Grusel und Verfall
   for (const [x, y, r, a0, a1, op] of WEBS) g += web(x, y, r, a0, a1, op);
-  for (const [x, y, rot] of CARTS) g += cartTipped(x, y, rot, C);
+  // Teile im Außenrand nur ganz sichtbar (rimFits)
+  for (const [x, y, rot] of CARTS) if (fits(x, y, e)) g += cartTipped(x, y, rot, C);
   for (const [x, y] of SPILL) g += crystal(x, y, 0.35, C);
-  for (const [x, y, a, l] of BONES) g += bone(x, y, a, l);
-  for (const [x, y] of SKULLS) g += skull(x, y);
-  for (const [x, y, a] of PICKS) g += pickaxe(x, y, a, C);
-  for (const [x, y, a] of HAMMERS) g += hammer(x, y, a, C);
+  for (const [x, y, a, l] of BONES) if (fits(x, y, e)) g += bone(x, y, a, l);
+  for (const [x, y] of SKULLS) if (fits(x, y, e)) g += skull(x, y);
+  for (const [x, y, a] of PICKS) if (fits(x, y, e)) g += pickaxe(x, y, a, C);
+  for (const [x, y, a] of HAMMERS) if (fits(x, y, e)) g += hammer(x, y, a, C);
   const [dx, dy, da] = DEAD_LAMP;
-  g += `<g class="m-lamp-off" transform="rotate(${da} ${dx} ${dy})">${lantern(dx, dy, { ...C, goldA: N.lampOff, goldLight: N.lampOff }).replace(/<circle [^>]*url\(#m-glow\)[^>]*\/>/, '')}</g>`;
+  if (fits(dx, dy, e)) g += `<g class="m-lamp-off" transform="rotate(${da} ${dx} ${dy})">${lantern(dx, dy, { ...C, goldA: N.lampOff, goldLight: N.lampOff }).replace(/<circle [^>]*url\(#m-glow\)[^>]*\/>/, '')}</g>`;
   // Ecken-Spinnweben an den echten Bildecken
   g += web(-e.l, -e.t, 70, 0, H2) + web(W + e.r, -e.t, 70, H2, Math.PI) + web(-e.l, H + e.b, 60, -H2, 0) + web(W + e.r, H + e.b, 60, Math.PI, 1.5 * Math.PI);
   // Außenrand: Zusätze auf den Terrassen (nur sichtbare Terrassen)
@@ -188,13 +202,60 @@ export const NIGHT_DECO = [
 // Glow-Mitten der Bewegung (Spiel-px), [x, y, r]
 const game = ([x, y, r]) => [f(x - M), f(y - M), r];
 const RIM = nightRim({ l: RIM_MAX, r: RIM_MAX });
+const CRYSTAL_SPOTS = [...MOUNT_CRYSTALS, MINE_LAYOUT.crystalRight, ...RIM_CRYSTALS];
 export const NIGHT_GLOWS = {
-  crystals: [...MOUNT_CRYSTALS, MINE_LAYOUT.crystalRight, ...RIM_CRYSTALS].map(crystalGlow).map(game),
+  crystals: CRYSTAL_SPOTS.map(crystalGlow).map(game),
+  crystalNeed: CRYSTAL_SPOTS.map(([x, y]) => outer(x, y)),
   veins: VEIN_STARTS.map(([x0, y0]) => game([x0 - 2, y0 + 14])),
   lamps: [...GATE_LAMPS, MINE_LAYOUT.lantern].map(([x, y]) => game([x, y - 4])),
   rimLamps: RIM.filter((o) => o.kind === 'lamp').map((o) => game(o.glow)),
+  rimLampNeed: RIM.filter((o) => o.kind === 'lamp').map((o) => o.need),
   rimCrystals: RIM.filter((o) => o.kind === 'crystal').map((o) => game(o.glow)),
+  rimCrystalNeed: RIM.filter((o) => o.kind === 'crystal').map((o) => o.need),
 };
+
+// ---------- B-287c: Geister-Zwerge und Stollen-Augen ----------
+// Geister-Palette C_GHOST (Bauvorlage): Kontur nm-mine-ghost-line, helle Teile nm-mine-ghost, dunkle nm-mine-ghost-shade;
+// übrige Farben nach Luminanz (0.3R + 0.59G + 0.11B) / 255 > 0.45 -> hell
+const GHOST = { line: '#5f93b0', light: '#eefaff', shade: '#b8def0' };
+const GHOST_LIGHT = new Set(['cream', 'skin', 'helm', 'axe', 'beard', 'horn', 'gold', 'rune', 'goldLight', 'crystal', 'railShine']);
+const GHOST_SHADE = new Set(['cheek', 'boot', 'belt', 'smock', 'wood', 'gravel', 'rail']);
+const lum = (hex) => { const n = parseInt(hex.slice(1), 16); return (0.3 * (n >> 16) + 0.59 * ((n >> 8) & 255) + 0.11 * (n & 255)) / 255; };
+function ghostColor(key, v) {
+  if (Array.isArray(v)) return v.map((x) => ghostColor(key, x));
+  if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, ghostColor(k, x)]));
+  if (typeof v !== 'string' || v[0] !== '#') return v;
+  if (key === 'ink') return GHOST.line;
+  if (GHOST_LIGHT.has(key)) return GHOST.light;
+  if (GHOST_SHADE.has(key)) return GHOST.shade;
+  return lum(v) > 0.45 ? GHOST.light : GHOST.shade;
+}
+export const C_GHOST = ghostColor('mine', C);
+const GFIG = mineFigures(C_GHOST);
+const ghostPart = (id, d, extra = {}) => ({ ...dwarfPart(id, d), lamp: d.lamp ? [...d.lamp, C_GHOST.goldLight, 0.9] : null, halo: true, ...extra });
+const GHOST_DWARVES = GFIG.dwarves.map((d) => [d.at[0] - M, d.at[1] - M, [ghostPart(`mine-ghost-${d.id}`, d)]]);
+const GHOST_CART = [[GFIG.cart.at[0] - M, GFIG.cart.at[1] - M, [
+  { id: 'mine-ghost-cart', els: els(GFIG.cart.cart) },
+  ghostPart('mine-ghost-pusher', GFIG.cart.pusher, { dx: GFIG.cart.pusher.offset[0], dy: GFIG.cart.pusher.offset[1], bob: { amp: 2, period: 4.2 } }),
+]]];
+const D0 = C_GHOST.dwarf;
+const GHOST_RIM_FIGS = GHOST_RIM.map(([x, y, o], i) => [x - M, y - M,
+  [ghostPart(`mine-ghost-rim${i}`, dwarfFigure({ smock: D0.smock[0], beard: D0.beard[0], ...o }, C_GHOST))]]);
+const GHOST_RIM_NEED = GHOST_RIM.map(([x, y]) => outer(x, y, { fit: GHOST_FIT }));
+// Stollen-Augen: je Tor ein Paar tief im Mund (Paarmitte, Abstand gap), Perioden 5,0 / 6,3 / 7,6 s, geschlossen 8 %
+export const GATE_EYES = [[418, 364, 5.0], [710, 363, 6.3], [230, 483, 7.6]];
+const EYE = { color: '#d8ff5a', rx: 1.9, ry: 1.3, gap: 3, glow: 10, glowAlpha: [0.5, 0.9], glowPeriod: 3.2, compactScale: 1.5 }; // nm-eye-moss
+const eyeEntry = (x, y, period, count, need) => ({ kind: 'blink', count, ...EYE, period, closed: f(0.08 * period), at: [[f(x - M), f(y - M)]], ...(need ? { need: [need] } : {}) });
+// Augen in den Stolleneingängen der Terrassen (x−3 / x+3, y−6), Periode 5,0 + 1,3·(j mod 3) s; nur ganz sichtbar
+const RIM_ADITS = (() => {
+  const T2 = rimTerraces({ l: RIM_MAX, r: RIM_MAX }), out = [];
+  for (const side of ['l', 'r']) for (const { deco } of T2[side]) for (const d of deco) {
+    if (d.kind !== 'adit') continue;
+    const x = side === 'l' ? -d.a : W + d.a;
+    if (!nearGhost(x, d.y)) out.push([x, d.y - 6, 5.0 + 1.3 * (((d.j % 3) + 3) % 3), { side, a: d.a, y: d.y }]);
+  }
+  return out;
+})();
 
 export default {
   // B-287a (Bauvorlage Karte-Bergwerk-Albtraum, Tokens nm-mine-*): kalte Mondnacht, violetter Fels, dunkle Fenster (eye),
@@ -226,16 +287,25 @@ export default {
   defs: '<filter id="m-vein-blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.2"/></filter>',
   svgFrame: nightFrameSvg,
   gateLamps: GATE_LAMPS.map(([x, y]) => [x - M, y - M]), // Spiel-px, Warnung am Ausgang (render.js)
+  terraceOpts: { fit: true, avoid: GHOST_RIM.map(([x, y]) => [x, y]) }, // Terrassen-Deko nur ganz sichtbar, frei um die Geister
   // B-287b: Lichtinseln (Bauvorlage „Licht“), Glow-Radius je Punkt (dritter Wert); Geister und Stollen-Augen folgen (B-287c)
   motion: [
-    { kind: 'pulse', count: [10, 6], color: N.crystalGlow, alpha: [0.45, 0.85], period: 3.6, at: NIGHT_GLOWS.crystals }, // nm-mine-crystal-glow
+    // B-287c: Stollen-Augen der Tore (blink mit Glow, Handy × 1,5)
+    ...GATE_EYES.map(([x, y, per]) => eyeEntry(x, y, per, [1, 1])),
+    { kind: 'pulse', count: [10, 6], color: N.crystalGlow, alpha: [0.45, 0.85], period: 3.6, at: NIGHT_GLOWS.crystals, need: NIGHT_GLOWS.crystalNeed }, // nm-mine-crystal-glow
     { kind: 'pulse', count: [8, 4], color: N.veinGlow, alpha: [0.35, 0.85], r: 12, period: 4.0, at: NIGHT_GLOWS.veins },  // nm-mine-vein-glow
     { kind: 'pulse', count: [4, 4], color: N.lamp, alpha: [0.45, 0.8], r: 22, period: 2.6, at: NIGHT_GLOWS.lamps },       // nm-mine-lamp
     { kind: 'pulse', count: [1, 1], color: N.ember, alpha: [0.3, 0.7], r: 16, period: 3.0, at: [game([...EMBER])] },      // nm-mine-ember
     { kind: 'pulse', count: [1, 1], color: N.crystalGlow, alpha: [0.2, 0.9], r: 8, period: 1.8, at: STATUE_EYES },       // Augen Steinwächter
     // Außenrand (Seitenzonen): Laternen und Kristalle der Terrassen; auf dem Handy nicht (dort keine Terrassen-Glows nötig)
-    { kind: 'pulse', count: [NIGHT_GLOWS.rimLamps.length, 0], color: N.lamp, alpha: [0.45, 0.8], r: 22, period: 2.6, at: NIGHT_GLOWS.rimLamps },
-    { kind: 'pulse', count: [NIGHT_GLOWS.rimCrystals.length, 0], color: N.crystalGlow, alpha: [0.45, 0.85], period: 3.6, at: NIGHT_GLOWS.rimCrystals },
+    { kind: 'pulse', count: [NIGHT_GLOWS.rimLamps.length, 0], color: N.lamp, alpha: [0.45, 0.8], r: 22, period: 2.6, at: NIGHT_GLOWS.rimLamps, need: NIGHT_GLOWS.rimLampNeed },
+    { kind: 'pulse', count: [NIGHT_GLOWS.rimCrystals.length, 0], color: N.crystalGlow, alpha: [0.45, 0.85], period: 3.6, at: NIGHT_GLOWS.rimCrystals, need: NIGHT_GLOWS.rimCrystalNeed },
+    // B-287c: Geister-Zwerge (gleiche Lagen und Bewegung wie normal, langsamer), Lore mit Schieber 7 s je Richtung
+    { kind: 'bob', shape: 'figure', ghost: { alpha: NM_MOTION.ghost.alpha }, count: [4, 4], amp: 2, period: 4.2, swing: { range: [-35, 25], period: 2.8 }, at: GHOST_DWARVES },
+    { kind: 'slide', ghost: { alpha: NM_MOTION.ghost.cartAlpha }, count: [1, 1], range: [-60, 120], period: 14, at: GHOST_CART },
+    // Außenrand: vier Geister und die Augen der Terrassen-Stollen, nur ganz sichtbar, nicht auf dem Handy
+    { kind: 'bob', shape: 'figure', ghost: { alpha: NM_MOTION.ghost.alpha }, count: [4, 0], amp: 2, period: 4.2, swing: { range: [-35, 25], period: 2.8 }, at: GHOST_RIM_FIGS, need: GHOST_RIM_NEED },
+    ...RIM_ADITS.map(([x, y, per, need]) => eyeEntry(x, y, per, [1, 0], need)),
   ],
   // Summe Desktop 22, Handy 16 (vier Zwerge einzeln, der Schieber fährt mit der Lore)
   day: [

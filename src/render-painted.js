@@ -662,7 +662,7 @@ export function buildPaintedSvg(state, opts = {}) {
   // B-282: Bergwerk: Berg, Tore, Siedlung, Festungen und Gong (statt Burg und Fahne)
   if (sc.mine) {
     // B-287b: Albtraum-Zusätze der Karte über der Szene (Licht, Grusel, Außenrand), Rahmen-px, mit Seitenzonen
-    out.push(frameGroup(mineOverSvg(sc, c, ex) + (nm?.svgFrame?.(sc, c, ex) || '')), '</g></svg>'); // ex: Spiel-px = Rahmen-px
+    out.push(frameGroup(mineOverSvg(sc, c, ex, nm?.terraceOpts) + (nm?.svgFrame?.(sc, c, ex) || '')), '</g></svg>'); // ex: Spiel-px = Rahmen-px
     return out.join('');
   }
   // Burgtor mit Rauch (Z.116, Z.120f) und Wellenfahne ohne Zahl (Z.117)

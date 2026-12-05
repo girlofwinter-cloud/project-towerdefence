@@ -181,6 +181,7 @@ export function paintedStatus(mapId) {
 }
 // Seitenzonen in Geräte-px je Seite (main.js meldet sie im Vollbild-Layout, sonst 0)
 let paintedExt = { l: 0, t: 0, r: 0, b: 0 };
+let motionExt = { l: 0, t: 0, r: 0, b: 0 }; // Seitenzonen in Spiel-px (= Rahmen-px) für Zusätze im Außenrand
 export function setPaintedExtent(ext) {
   const e = extentOf(ext);
   paintedExt = { l: Math.round(e.l), t: Math.round(e.t), r: Math.round(e.r), b: Math.round(e.b) };
@@ -192,7 +193,7 @@ export function drawSideMotion(ctx, state, ui) {
   const look = nightOn(state, ui) ? 'nightmare' : 'normal';
   if (look !== 'nightmare' && painted?.status !== 'ready') return false;
   const scene = painted?.scene;
-  drawNightmareMotion(ctx, state, now() / 1000, !!(ui && ui.reducedMotion), !!ui?.compactMotion, scene?.eyes ?? NO_EYES, scene?.marks ?? NO_MARKS, look);
+  drawNightmareMotion(ctx, state, now() / 1000, !!(ui && ui.reducedMotion), !!ui?.compactMotion, scene?.eyes ?? NO_EYES, scene?.marks ?? NO_MARKS, look, motionExt);
   return true;
 }
 // Fertiges Bild einer Karte samt Lage des Canvas darin (Geräte-px), für #backdrop in main.js; null solange keins da ist
@@ -222,6 +223,7 @@ function paintedFor(state, ctx) {
   if (e.look !== paintLook) { e.look = paintLook; e.scene = buildPaintedScene(state, paintLook); e.failedKey = null; e.loading = null; if (e.status === 'failed') e.status = 'loading'; }
   const { w, h } = deviceSizeOf(ctx);
   const x = paintedExt;
+  motionExt = { l: (x.l * VIEW_WIDTH) / w, t: (x.t * VIEW_HEIGHT) / h, r: (x.r * VIEW_WIDTH) / w, b: (x.b * VIEW_HEIGHT) / h }; // B-287b/c: Spiel-px
   const key = `${bgCacheKey(id, `${w}x${h}`)}+${x.l},${x.t},${x.r},${x.b}+${e.look}`;
   // failedKey: diese Größe ist schon einmal gescheitert, nicht jedes Frame neu versuchen (erst wieder bei anderer Größe)
   if (e.status !== 'failed' && e.key !== key && e.loading !== key && e.failedKey !== key) {
@@ -280,7 +282,7 @@ export function render(ctx, state, ui) {
   const painted = paintedCache.get(state.mapId);
   if (paintLook === 'nightmare' || painted?.status === 'ready') {
     const scene = painted?.scene;
-    drawNightmareMotion(ctx, state, now() / 1000, reduced, !!ui?.compactMotion, scene?.eyes ?? NO_EYES, scene?.marks ?? NO_MARKS, paintLook);
+    drawNightmareMotion(ctx, state, now() / 1000, reduced, !!ui?.compactMotion, scene?.eyes ?? NO_EYES, scene?.marks ?? NO_MARKS, paintLook, motionExt);
     if (paintLook === 'nightmare') drawWarmLights(ctx, state.towers);
   }
   // B-287b: Albtraum: Grubenlaterne am warnenden Ausgang über dem grünen Laternen-Glow der Bewegung
