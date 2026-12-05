@@ -730,3 +730,43 @@ for (const [w, h, m] of [[1366, 768, false], [740, 360, true]]) {
     await ctx.close();
   });
 }
+
+// B-284: Ton auf dem Startbildschirm: Regal und Buch, Normal und Albtraum; Feld im Fenster, Symbol wechselt,
+// Zustand gilt im Spiel; im Albtraum sind die Knöpfe violett (night-card-a), in Normal nicht
+test('B-284 Ton auf dem Startbildschirm: Regal und Buch, Normal und Albtraum, Zustand gilt im Spiel', async () => {
+  const { ctx, page, errors } = await open(undefined, { maps: { meadow: { bestWave: MAX_WAVES, stars: 3 } } }, {}, { shelf: true });
+  const on = () => page.locator('#sound').getAttribute('data-on');
+  const violet = (sel) => page.locator(sel).first().evaluate((e) => getComputedStyle(e).backgroundImage.includes('rgb(74, 53, 80)'));
+  const toggle = async (where) => {
+    await page.click('#sound');
+    await page.waitForSelector('#sound-pop:not([hidden])');
+    assert.ok(inView(await rect(page, '#sound-pop'), 1280, 800), `${where}: Ton-Feld im Fenster`);
+    await page.click('#sound-toggle');
+    assert.equal(await on(), 'false', `${where}: aus`);
+    assert.equal(await page.isVisible('#sound .ic-off'), true, `${where}: Symbol aus`);
+    await page.click('#sound-toggle');
+    assert.equal(await on(), 'true', `${where}: wieder an`);
+    await page.click('#sound');
+  };
+  await toggle('Regal Normal');
+  assert.equal(await violet('#sound'), false, 'Normal: nicht violett');
+  await page.click('.start-mode [data-mode="nightmare"]');
+  assert.equal(await violet('#sound'), true, 'Regal Albtraum: Ton violett');
+  await toggle('Regal Albtraum');
+  await page.click('.shelf-bm[data-map="meadow"]');
+  await page.waitForSelector('.map-book-wrap:not([hidden])');
+  for (const sel of ['#sound', 'summary.rb', '#fullscreen', '.cos-open', '#book-back']) assert.equal(await violet(sel), true, `Buch Albtraum: ${sel} violett`);
+  await toggle('Buch Albtraum');
+  await page.click('.start-mode [data-mode="normal"]');
+  assert.equal(await violet('.cos-open'), false, 'Buch Normal: Aussehen nicht violett');
+  await toggle('Buch Normal');
+  // aus lassen und spielen: im Spiel bleibt der Ton aus
+  await page.click('#sound');
+  await page.click('#sound-toggle');
+  await page.click('#sound');
+  await page.click('.book-play');
+  await page.waitForSelector('#start-screen', { state: 'hidden' });
+  assert.equal(await on(), 'false', 'im Spiel weiter aus');
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
