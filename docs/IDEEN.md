@@ -713,3 +713,12 @@ Freigegeben am 28.11.2026: als B-249 bis B-252 in `docs/BACKLOG.md` (umnummerier
 - Idee: Boss auf der Strecke → Streckenposten zeigen gelbe Flaggen; geschaffte Welle → Karo-Flagge schwenken, Tribüne macht La-Ola. Liest nur den Spielzustand, keine Änderung der Spiel-Logik. Hinweis: Tribüne und linke Posten liegen außerhalb des Canvas und bewegen sich heute gar nicht (siehe Befund Bewegung außerhalb des Canvas) – vorher lösen.
 - Akzeptanzkriterien:
   - Zustand nur gelesen (kein Eingriff in `game.js`); Test render für Flaggenfarbe je Zustand; reduced motion: still.
+
+### B-287: Bergwerk im Albtraum (Verlassene Mine)
+- Status: vorschlag
+- Aufwand: L
+- Idee: Das Bergwerk bekommt eine Albtraum-Fassung als nächtliche, verlassene Zwergenmine mit Geister-Zwergen, Augen in den Stollen und glühenden Kristallen. Brief: `docs/design/briefs/bergwerk-albtraum.md`.
+- Akzeptanzkriterien:
+  - Albtraum auf dem Bergwerk wählbar (`noNightmare` entfällt), nur Testserver bis Freigabe.
+  - Perfektes Spiel bis Welle 20 möglich (Leitplanke), nicht leichter als Normal auf dem Bergwerk.
+  - Alle Einheiten auf 1280x800 und 844x390 auch im Dunkeln lesbar.
