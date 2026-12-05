@@ -76,12 +76,10 @@ test('Stil 1 (alle Karten): Burg am Ausgang, Fahne an jedem Eingang; Burg und Kl
     const sameStart = (p, q) => p.points[0].x === q.points[0].x && p.points[0].y === q.points[0].y;
     const paths = (s.paths || [s.path]).slice(0, s.entranceCount).filter((p, i, all) => all.findIndex((q) => sameStart(p, q)) === i);
     assert.equal(sc.flags.length, paths.length, `${id}: eine Fahne je Eingang`);
-    // B-268: Grand-Prix-Ring ohne Burg (Mensch, 30.11.), den Ausgang markiert der Zielbogen
-    // B-282: Bergwerk mit zwei Ausgängen (zwei Burgen): eine Burg je Ausgang; alle anderen Karten genau eine
+    // Ausgänge (für die Lage der Burgen unten); keine Pflicht-Burg mehr, Karten dürfen ohne Burg sein (Mensch, 05.12.)
     const allPaths = (s.paths || [s.path]).slice(0, s.entranceCount);
     const exits = id === 'mine' ? new Set(allPaths.map((p) => `${p.points.at(-1).x},${p.points.at(-1).y}`)).size : 1;
     if (id === 'mine') assert.equal(exits, 2);
-    assert.equal(sc.castles.length, MAPS[id].theme?.painted?.noCastle ? 0 : exits, `${id}: eine Burg am gemeinsamen Ausgang (mine: je Ausgang)`);
     for (const el of [...sc.castles, ...sc.cliffs]) {
       const [x0, y0, x1, y1] = toGame(el.box);
       assert.ok(x1 <= 0 || x0 >= WIDTH || y1 <= 0 || y0 >= HEIGHT, `${id}: ${el.kind} ragt ins Feld (${x0},${y0},${x1},${y1})`);

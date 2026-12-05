@@ -726,3 +726,8 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 - Ergebnis: Prüfung "mindestens eine Klippe je Karte" aus tests/painted.test.js entfernt, Wunsch des Menschen (wie Randwald, PR #250)
 - Tests: npm test 940 grün; Klippen dürfen weiter nicht ins Feld ragen
 - Offen: nichts
+
+## 2026-12-05 · Tests · Burg-Pflicht entfernt
+- Ergebnis: Prüfung "genau eine Burg je Ausgang" aus tests/painted.test.js entfernt, Wunsch des Menschen (wie Randwald #250, Klippe #251); Lage vorhandener Burgen wird weiter geprüft
+- Tests: npm test 940 grün
+- Offen: nichts
