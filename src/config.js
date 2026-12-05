@@ -2052,6 +2052,7 @@ export const SOUND = {
       race:    { file: 'music-race', gain: 1.4 }, // eigener Titel (Mensch 05.12.), RMS 0,124; +3 dB (Mensch: zu leise)
       mine:    { file: 'music-mine', gain: 1 }, // King's Feast (Mensch 05.12.), RMS 0,187; +3,5 dB (Mensch: zu leise)
     },
+    menu: 'meadow', // Startbildschirm in der Normal-Ansicht spielt den Titel dieser Karte (Mensch 05.12.: Wiese, nicht Eiswelt)
     // B-187: eigener Titel je Karte im Albtraum-Modus (Vorrang vor dem Kartentitel). Format wie byMap;
     // file: null = kein eigener Albtraum-Titel -> Kartentitel, dann Rückfall file. gain wie bei byMap.
     nightmare: {
