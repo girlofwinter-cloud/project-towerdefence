@@ -112,12 +112,16 @@ test('Stil 1 (alle Karten): Burg am Ausgang, Fahne an jedem Eingang; Burg und Kl
       const y = p.points[0].y;
       assert.ok(x0 < 0 && y0 < y + 2 * TILE && y1 > y - 2 * TILE, `${id}: Fahne ${i} am Eingang`);
     });
-    if (!sc.castles.length) continue;
-    // Burg auf der Seite, auf der der Weg das Feld verlässt (race: links), ganz im Rand; B-282 mine: jede Burg an ihrem Ausgang
-    allPaths.slice(0, exits === 1 ? 1 : allPaths.length).forEach((p, i) => {
-      const end = p.points.at(-1), castle = toGame(sc.castles[i].box);
-      const side = end.x <= 0 ? castle[2] <= 0 : castle[0] >= WIDTH;
-      assert.ok(side && castle[1] < end.y && castle[3] > end.y, `${id}: Burg am Ausgang (${end.x <= 0 ? 'links' : 'rechts'})`);
+    // Burg auf der Seite, auf der der Weg das Feld verlässt (race: links), ganz im Rand; B-282 mine: jede Burg an ihrem Ausgang.
+    // Burgen sind freiwillig: jede vorhandene Burg steht an einem Ausgang, höchstens eine Burg je Ausgang
+    const ends = allPaths.map((p) => p.points.at(-1)).filter((e, i, all) => all.findIndex((q) => q.x === e.x && q.y === e.y) === i);
+    assert.ok(sc.castles.length <= ends.length, `${id}: höchstens eine Burg je Ausgang`);
+    const used = new Set();
+    sc.castles.forEach((el, i) => {
+      const castle = toGame(el.box);
+      const at = ends.findIndex((end) => !used.has(end) && (end.x <= 0 ? castle[2] <= 0 : castle[0] >= WIDTH) && castle[1] < end.y && castle[3] > end.y);
+      assert.ok(at >= 0, `${id}: Burg ${i} an einem eigenen Ausgang`);
+      used.add(ends[at]);
     });
   }
 });

@@ -731,3 +731,8 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 - Ergebnis: Prüfung "genau eine Burg je Ausgang" aus tests/painted.test.js entfernt, Wunsch des Menschen (wie Randwald #250, Klippe #251); Lage vorhandener Burgen wird weiter geprüft
 - Tests: npm test 940 grün
 - Offen: nichts
+
+## 2026-12-05 · Tests · Burg-Lage robust
+- Ergebnis: Lageprüfung der Burgen in tests/painted.test.js prüft jetzt jede vorhandene Burg gegen die Ausgänge (eigener Ausgang je Burg, höchstens eine je Ausgang) statt Burg i an Weg i; weniger Burgen als Ausgänge brechen nicht mehr ab
+- Tests: npm test 940 grün
+- Offen: nichts
