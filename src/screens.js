@@ -28,6 +28,7 @@ export function mapSelectOptions({ testMode = false } = {}) {
 }
 
 // Kapitel-Freischaltung (05.12.): Bedingung für ein gesperrtes Kapitel (bookIndex ab 0)
+export const chapterUnlockText = (bookIndex) => `Öffnet mit 1 Stern auf jeder Karte in Kapitel ${bookIndex}`;
 export const chapterNeed = (bookIndex) => `Hol in Kapitel ${bookIndex} auf jeder Karte einen Stern`;
 
 // Daten je Kartenkarte in MAP_ORDER. allOpen: Testseite (alle Karten offen, auch Albtraum).
@@ -464,8 +465,14 @@ export function shelfView(progress, mode = 'normal', { allOpen = false, mapsOpen
     // Albtraum: Abzeichen, nur Karten mit Albtraum (ohne noNightmare)
     const sum = nmMode ? maps.reduce((s, c) => s + (c.nmOpen ? c.badge : 0), 0) : maps.reduce((s, c) => s + c.stars, 0);
     const max = nmMode ? maps.filter((c) => c.nmLock !== NM_ONLY_NORMAL).length * BADGE_TIERS.length : maps.length * STAR_COUNT;
-    const label = `Kapitel ${i + 1}: ${b.title}, ${sum} von ${max} ${nmMode ? 'Abzeichen' : 'Sternen'}. Kapitel aufschlagen`;
-    return { id: b.id, n: i + 1, title: b.title, emblem: b.emblem, sum, max, label, maps };
+    // Kapitel-Freischaltung: gesperrtes Kapitel (Normal) nennt die Bedingung und wie weit der Spieler ist
+    const locked = !nmMode && !allOpen && !mapsOpen && !isBookUnlocked(p, i);
+    const prevMaps = locked ? MAP_BOOKS[i - 1].maps.filter((id) => MAPS[id]) : [];
+    const lock = locked ? { text: chapterUnlockText(i), done: prevMaps.length - missingForBook(p, i).length, of: prevMaps.length } : null;
+    const label = lock
+      ? `Kapitel ${i + 1}: ${b.title}, gesperrt. ${lock.text}, ${lock.done} von ${lock.of} geschafft. Kapitel aufschlagen`
+      : `Kapitel ${i + 1}: ${b.title}, ${sum} von ${max} ${nmMode ? 'Abzeichen' : 'Sternen'}. Kapitel aufschlagen`;
+    return { id: b.id, n: i + 1, title: b.title, emblem: b.emblem, sum, max, label, maps, lock };
   });
   return { mode, books, sum: books.reduce((s, b) => s + b.sum, 0), max: books.reduce((s, b) => s + b.max, 0) };
 }
@@ -687,7 +694,9 @@ export function shelfHtml(view, L) {
       + (nm ? '' : `<span class="sb-brass">${brassCornersHtml()}${ornSvg('top')}${ornSvg('bottom')}</span>`)
       + (nm ? `<span class="sb-nm">${ironCornersHtml()}${runeSvg('sb-rune top')}${runeSvg('sb-rune bottom')}${CLASP_SVG}</span>` : '')
       + `<span class="sb-content" aria-hidden="true"><span class="sb-chap">Kapitel ${b.n}</span><span class="sb-title">${b.title}</span>${emblemSvg(b.emblem)}`
-      + `<span class="sb-sum">${nm ? `${nmSlotSvg(3, starSum)}Abzeichen ` : starSvg(true, starSum)}${b.sum} / ${b.max}</span></span></button>`
+      + (b.lock ? `<span class="sb-lock">${SMALL_LOCK.replace('width="22" height="22"', `width="${starSum}" height="${starSum}"`)}`
+        + `<span>${b.lock.text} <span class="sb-lock-n">(${b.lock.done} / ${b.lock.of})</span></span></span></span></button>`
+        : `<span class="sb-sum">${nm ? `${nmSlotSvg(3, starSum)}Abzeichen ` : starSvg(true, starSum)}${b.sum} / ${b.max}</span></span></button>`)
       + `<div class="shelf-pages" style="left:${px(g.x + L.spine / 2)};top:${px(g.y - ph)};width:${px(g.w - L.spine / 2 - 6)};height:${px(ph + 4)}"></div>`;
     b.maps.forEach((c) => {
       const m = g.bms.find((x) => x.id === c.id);

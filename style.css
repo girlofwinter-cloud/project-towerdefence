@@ -779,6 +779,9 @@ body.on-start.on-shelf .top-buttons { bottom: 14px; }
 .sb-title { font-size: 36px; }
 .sb-emblem { flex: none; width: 76px; height: 76px; overflow: visible; }
 .sb-sum { display: inline-flex; align-items: center; gap: 6px; font-size: 24px; } .sb-sum svg { display: block; flex: none; }
+/* Kapitel-Freischaltung: gesperrtes Buch zeigt statt der Summe die Bedingung */
+.sb-lock { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; font-size: 18px; line-height: 1.15; text-align: left; } .sb-lock svg { display: block; flex: none; }
+.sb-lock-n { color: var(--gold-light); white-space: nowrap; }
 /* Lesezeichen (Karte): Papier, Farbband des Kapitels, Name und Sterne, Vorschaubild; dreht im Fächer um die Mitte unten */
 .shelf-bm-wrap { position: absolute; left: var(--x); top: var(--y); width: 150px; height: var(--h); z-index: var(--z); transform: rotate(var(--rot)); transform-origin: 50% 100%; }
 .shelf-bm-wrap:hover { z-index: 6; }
@@ -801,9 +804,9 @@ body.on-start.on-shelf .top-buttons { bottom: 14px; }
 .shelf-view[data-size="Q"] .shelf-book { --frame: 7px; --frame-l: calc(var(--spine) + 3px); }
 .shelf-view[data-size="K"] .shelf-book { --frame: 6px; --frame-l: calc(var(--spine) + 2px); }
 .shelf-view[data-size="Q"] .sb-content { gap: 5px; padding: 0 8px; } .shelf-view[data-size="K"] .sb-content { gap: 4px; padding: 0 6px; }
-.shelf-view[data-size="Q"] .sb-chap { font-size: 12px; } .shelf-view[data-size="Q"] .sb-title { font-size: 20px; } .shelf-view[data-size="Q"] .sb-sum { font-size: 14px; gap: 3px; }
+.shelf-view[data-size="Q"] .sb-chap { font-size: 12px; } .shelf-view[data-size="Q"] .sb-title { font-size: 20px; } .shelf-view[data-size="Q"] .sb-sum { font-size: 14px; gap: 3px; } .shelf-view[data-size="Q"] .sb-lock { font-size: 11px; gap: 4px; }
 .shelf-view[data-size="Q"] .sb-emblem { width: 34px; height: 34px; }
-.shelf-view[data-size="K"] .sb-chap { font-size: 11px; } .shelf-view[data-size="K"] .sb-title { font-size: 16px; } .shelf-view[data-size="K"] .sb-sum { font-size: 13px; gap: 3px; }
+.shelf-view[data-size="K"] .sb-chap { font-size: 11px; } .shelf-view[data-size="K"] .sb-title { font-size: 16px; } .shelf-view[data-size="K"] .sb-sum { font-size: 13px; gap: 3px; } .shelf-view[data-size="K"] .sb-lock { font-size: 10px; gap: 3px; }
 .shelf-view[data-size="K"] .sb-emblem { width: 28px; height: 28px; }
 .shelf-view:is([data-size="Q"], [data-size="K"]) .sb-ridge { height: 7px; }
 .shelf-view:is([data-size="Q"], [data-size="K"]) .sb-content { text-shadow: -1.5px 0 var(--ink), 1.5px 0 var(--ink), 0 -1.5px var(--ink), 0 1.5px var(--ink), 0 2px 0 var(--ink); }
@@ -1321,6 +1324,7 @@ body.on-shelf .ob-hint:not([hidden]) { display: block; position: absolute; left:
 .shelf-view.nm .shelf-bm.locked .bm-thumb canvas { filter: grayscale(.7) brightness(.55); }
 .bm-badges { gap: 2px; } .bm-slot { display: block; }
 .bm-lock { display: inline-flex; align-items: center; gap: 3px; font-size: .8em; color: var(--muted); } .bm-lock svg { display: block; }
+.shelf-view:not(.nm) .bm-lock { color: var(--paper-text); } /* Normal: helles Lesezeichen, dunkler Text */
 /* Buch offen bei Nacht: Schleier über dem Leder, Eisenecken, vergilbte Seiten mit Tintenflecken, Runenrand, gewählte Zeile in Rune */
 .ob-nm { display: none; position: absolute; inset: -4px; z-index: 3; pointer-events: none; --corner: 40px; }
 .map-book.nm .ob-nm { display: block; }
