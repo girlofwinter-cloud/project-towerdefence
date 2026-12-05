@@ -234,7 +234,7 @@ function paintThumb(cv, mapId, { night = false } = {}) {
 // ---------- Startbildschirm (DOM) ----------
 // opts: getProgress(), allOpen, mapsOpen (alle normalen Karten offen), currentMap() (vorgewählte Karte), currentMode() (Ansicht beim Öffnen, B-184),
 // onPick(id, mode) (mode 'normal' | 'nightmare').
-// Rückgabe: show(closable), hide(), isOpen(), handleKey(ev) (true = Taste verbraucht).
+// Rückgabe: show(closable, { atShelf }), hide(), isOpen(), handleKey(ev) (true = Taste verbraucht).
 // B-184: kleines Schloss (Albtraum gesperrt) und Hinweistext
 const SMALL_LOCK = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M7 11 V8 a5 5 0 0 1 10 0 V11" fill="none" stroke="var(--lock-shackle)" stroke-width="2.5"/>'
   + '<rect x="4" y="10" width="16" height="12" rx="3" fill="#f2c14e" stroke="#2b1a10" stroke-width="2"/></svg>';
@@ -1100,7 +1100,8 @@ export function mountStartScreen(root, opts) {
     if (mode === 'endless') opts.onPick(id, mode, extra);
     else opts.onPick(id, mode);
   }
-  function show(canClose = false) {
+  // atShelf: auch aus dem Spiel heraus das Regal statt des Buchs (Home-Knopf im HUD)
+  function show(canClose = false, { atShelf = false } = {}) {
     closable = canClose;
     if (back) back.hidden = !canClose;
     view = ['nightmare', 'endless'].includes(opts.currentMode?.()) ? opts.currentMode() : 'normal';
@@ -1110,8 +1111,9 @@ export function mountStartScreen(root, opts) {
     build();
     root.hidden = false;
     document.body.classList.add('on-start');
-    // B-284: beim Laden das Regal, aus dem Spiel heraus (Spielende, HUD) gleich das Buch der Karte
+    // B-284: beim Laden und über den Home-Knopf das Regal (im Modus der Karte, Fokus auf ihr Buch), vom Spielende gleich das Buch
     if (shelf && !canClose) showShelf();
+    else if (shelf && atShelf) showShelf(bookId);
     else if (shelf) openBook(bookId, selected);
     updatePager({ ensure: true }); // B-266: erst jetzt messbar
     root.scrollTop = 0;

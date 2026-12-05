@@ -113,7 +113,7 @@ async function desktopCheck(page, w, h, { x, pageH }) {
 test('B-253 Start 1280x800 und 1366x768: Seite 548 x 676, Zeilen 56 mit Lücke 8, Goldknopf 260 x 58, alle Karten offen, HUD verborgen', async () => {
   const { ctx, page, errors } = await open();
   const { play } = await desktopCheck(page, 1280, 800, { x: 92, pageH: 676 });
-  // B-284: keine Blätterleiste (B-266); „Zurück zum Regal“ oben links bei (28, 16), 48 hoch
+  // B-284: keine Blätterleiste (B-266); Home-Knopf („Zurück zum Regal“) oben links bei (28, 16), 48 hoch
   assert.equal(await page.isVisible('.tabs-up'), false, 'keine Blätterleiste');
   const backBtn = await rect(page, '#book-back');
   assert.ok(near(backBtn.left, 28) && near(backBtn.top, 16) && near(backBtn.height, 48), `Zurück zum Regal ${JSON.stringify(backBtn)}`);

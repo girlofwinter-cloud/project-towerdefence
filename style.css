@@ -563,10 +563,13 @@ body.on-book #start-screen #book-back { order: -3; } body.on-book #start-screen 
 body.on-book #start-screen .start-head :is(.cos-open, .start-back) { position: static; flex: none; width: auto; height: 48px; padding: 0 16px; font-size: 17px; border-radius: 24px; }
 body.on-book #start-screen .start-head .start-back[hidden] { display: none; }
 #book-back { display: none; }
-body.on-book #start-screen #book-back { display: inline-flex; flex: none; height: 48px; padding: 0 16px; box-sizing: border-box; border-radius: 24px; font-size: 17px; gap: 8px;
+/* Home-Knopf (wie im HUD): rund, nur Symbol */
+body.on-book #start-screen #book-back { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 48px; height: 48px; padding: 0; box-sizing: border-box; border-radius: 50%;
   background: linear-gradient(var(--wood-btn), var(--wood-b)); box-shadow: inset 0 2px 0 rgba(255,235,190,.6), 0 3px 0 rgba(30,15,5,.5); }
 #book-back svg { flex: none; }
-#book-back .short { display: none; }
+/* Albtraum: Home-Knopf violett (Buch und HUD), Dach cremefarben, dunkel wäre es auf Violett unsichtbar */
+body.mode-nightmare #menu-maps { background: linear-gradient(var(--night-card-a), var(--night-card-b)); }
+:is(body.on-book #start-screen.nightmare #book-back, body.mode-nightmare #menu-maps) .roof { stroke: var(--cream); }
 .ob-hint { flex: 0 1 auto; min-width: 0; margin: 0; align-self: center; padding: 6px 12px; border-radius: 14px; background: var(--ink); color: var(--cream); font: 15px/1.2 var(--font-body); }
 .ob-hint[hidden], body:not(.on-book) .ob-hint { display: none; }
 body.on-book #start-screen .start-mode { margin: 6px 0 0 auto; width: auto; height: 58px; padding: 0; gap: 8px; background: none; border-radius: 0; align-items: flex-start; }
@@ -657,8 +660,8 @@ body.on-start.on-book .top-buttons { top: 16px; bottom: auto; right: calc(max(8p
 /* Handy quer (Q, 844x390) */
 @media (orientation: landscape) and (max-height: 519.98px) {
   body.on-book #start-screen .start-head { top: 8px; height: 44px; padding: 0 8px 0 10px; gap: 6px; }
-  body.on-book #start-screen #book-back { height: 44px; padding: 0 12px; font-size: 15px; border-radius: 22px; }
-  #book-back .long { display: none; } #book-back .short { display: inline; }
+  body.on-book #start-screen #book-back { width: 44px; height: 44px; }
+  #book-back svg { width: 30px; height: 30px; }
   body.on-book #start-screen .start-head :is(.cos-open, .start-back) { width: 44px; height: 44px; padding: 0; border-radius: 50%; font-size: 0; }
   .ob-hint { font-size: 12px; padding: 4px 8px; border-radius: 10px; }
   body.on-book #start-screen .start-mode { margin-top: -4px; height: 56px; gap: 6px; }
@@ -691,7 +694,6 @@ body.on-start.on-book .top-buttons { top: 16px; bottom: auto; right: calc(max(8p
 /* Handy klein (K, bis 700 breit, 667x375) */
 @media (orientation: landscape) and (max-height: 519.98px) and (max-width: 700px) {
   body.on-book #start-screen .start-head { padding: 0 5px 0 8px; }
-  body.on-book #start-screen #book-back { font-size: 14px; }
   body.on-book #start-screen .start-mode { margin-top: -6px; }
   body.on-book #start-screen .start-mode button { font-size: 15px; }
   body.on-book #start-screen .start-mode [data-mode="normal"] { width: 84px; } body.on-book #start-screen .start-mode [data-mode="nightmare"] { width: 98px; }

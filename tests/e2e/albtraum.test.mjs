@@ -349,3 +349,18 @@ test('B-277 1280x800: Albtraum auf dem Ring wählbar und startbar, Nachtbild ohn
   assert.deepEqual(errors, []);
   await ctx.close();
 });
+
+test('Home-Knopf im Albtraum-Spiel: öffnet das Albtraum-Regal, „Zurück zum Spiel“ kehrt zurück', async () => {
+  const { ctx, page, errors } = await open({ width: 1280, height: 800 });
+  await startNm(page, M0);
+  await page.waitForSelector('#start-screen', { state: 'hidden' });
+  await page.click('#menu-maps');
+  await page.waitForSelector('#start-screen .shelf-view:not([hidden])');
+  assert.equal(await page.locator('.shelf-view').evaluate((el) => el.classList.contains('nm')), true);
+  assert.equal(await page.locator('.shelf-view').getAttribute('data-map'), M0);
+  await page.click('.start-back');
+  await page.waitForSelector('#start-screen', { state: 'hidden' });
+  assert.equal(await page.evaluate(() => window.__game().mode), 'nightmare');
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
