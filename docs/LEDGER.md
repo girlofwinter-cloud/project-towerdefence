@@ -764,3 +764,9 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 - Tests: npm test 953/953, e2e 169/169, 2 neue in decor.test.js
 - Entscheidungen/Abweichungen: Rolle orchestrator + designer + developer. Mensch wählte A, Mitte 1177 und Posten ok; Mensch gab Bau, PR und Merge frei
 - Offen: Albtraum ohne Mastfahne (war schon vorher so)
+
+## 2026-12-05 · B-288 · Pirateninseln: Stil-Konzepte A (Comic) und B (Pergament)
+- Ergebnis: fertig, Branch agent/design-piraten; Fläche „Pirateninseln – Stil-Konzepte“ https://claude.ai/artifact/JRRgTSYmiD38h5U3i884Tq (freie Exploration, kein finaler Kartenentwurf); Brief um Comic-Stil für A ergänzt
+- Tests: keine (nur Doku)
+- Entscheidungen/Abweichungen: Rolle designer (Sonnet). Empfehlung A, mit Küsten-Ringen und Kompass-Kartusche aus B im Rand; B schwächer lesbar (Bauplatz Insel/Meer auf dem Handy, dunkle Figuren auf Tinte), Zierschriften bräuchten Schriftdateien
+- Offen: Mensch wählt A/B; Weg-Vorschlag (1 Weg, 3 Inseln, ~41 % Baufläche) ist eher kurz, danach grauer Weg im Raster (Ablauf „Neue Karte“)
