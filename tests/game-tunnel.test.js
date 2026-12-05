@@ -3,7 +3,7 @@
 // treffbar, Effekte laufen weiter.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createGame, spawnEnemy, mapModifiers, buildTower, canBuild, update, useAbility, inTunnel, tunnelExitWarnings, tunnelEntryWarnings, startWave } from '../src/game.js';
+import { createGame, spawnEnemy, mapModifiers, buildTower, canBuild, update, useAbility, inTunnel, tunnelExitWarnings, startWave } from '../src/game.js';
 import { MAPS, TILE, TUNNEL, waveFor } from '../src/config.js';
 import { visiblePathTiles, tunnelSpans, buildPath } from '../src/path.js';
 import { visiblePieces } from '../src/render-painted.js';
@@ -208,30 +208,6 @@ test('B-282 Tunnel: Ausgangs-Warnung kurz vor dem Austritt, am Ausgang des jewei
   assert.deepEqual(tunnelExitWarnings(s), [{ x: up.exit.x, y: up.exit.y }, { x: down.exit.x, y: down.exit.y }], 'rechts und links');
   e.dist = e2.dist = up.to; // rechts ausgetreten
   assert.deepEqual(tunnelExitWarnings(s), [{ x: down.exit.x, y: down.exit.y }], 'nur noch links');
-});
-
-// B-283: Eingang zeigt den Eintritt an (Tor glüht und staubt): ab warnTime s davor bis warnTime s danach, je Eingang einmal
-test('B-283 Tunnel: Eingangs-Anzeige rund um den Eintritt, je Eingang einmal, eingefroren keine', () => {
-  const s = mine();
-  const up = s.tunnels[0][0], down = s.tunnels[1][0];
-  const e = spawnEnemy(s, 'grunt', 1, 0);
-  const v = e.speed * TILE;
-  e.dist = up.from - v * (TUNNEL.warnTime + 0.3);
-  update(s, 1e-6);
-  assert.deepEqual(tunnelEntryWarnings(s), [], 'noch zu früh');
-  e.dist = up.from - v * (TUNNEL.warnTime - 0.1);
-  assert.deepEqual(tunnelEntryWarnings(s), [{ x: up.entry.x, y: up.entry.y }], 'kurz vor dem Eintritt');
-  e.dist = up.from + v * (TUNNEL.warnTime - 0.1);
-  assert.deepEqual(tunnelEntryWarnings(s), [{ x: up.entry.x, y: up.entry.y }], 'kurz danach');
-  const f = spawnEnemy(s, 'grunt', 1, 1);
-  f.dist = down.from;
-  assert.equal(tunnelEntryWarnings(s).length, up.entry.x === down.entry.x && up.entry.y === down.entry.y ? 1 : 2, 'je Eingang einmal');
-  f.hp = 0;
-  e.dist = up.from + v * (TUNNEL.warnTime + 0.3);
-  assert.deepEqual(tunnelEntryWarnings(s), [], 'längst drin');
-  e.dist = up.from;
-  e.frozenUntil = s.time + 1;
-  assert.deepEqual(tunnelEntryWarnings(s), [], 'eingefroren');
 });
 
 test('B-282 Tunnel: gemalter Weg spart die Stollen aus (Teilstücke bis zur Öffnung bzw. ab dem Ausgang)', () => {

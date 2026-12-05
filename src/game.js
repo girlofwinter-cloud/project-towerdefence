@@ -247,24 +247,6 @@ export function tunnelExitWarnings(state) {
   return out;
 }
 
-// B-283: Eingänge, an denen ein Gegner in höchstens TUNNEL.warnTime Sekunden in den Stollen läuft oder vor höchstens
-// TUNNEL.warnTime Sekunden hineingelaufen ist: [{ x, y }] (je Eingang einmal). Nur Anzeige (Tor glüht und staubt), Tempo wie
-// tunnelExitWarnings (mit Verlangsamung; eingefroren: keine Anzeige).
-export function tunnelEntryWarnings(state) {
-  const out = [];
-  for (const e of state.enemies) {
-    if (e.hp <= 0 || state.time < (e.frozenUntil || 0)) continue;
-    const slowed = state.time < e.slowUntil ? e.slowFactor : 1;
-    const v = e.speed * TILE * slowed;
-    if (!(v > 0)) continue;
-    for (const t of state.tunnels?.[e.lane || 0] || []) {
-      if (out.some((w) => w.x === t.entry.x && w.y === t.entry.y)) continue;
-      if (Math.abs(e.dist - t.from) / v <= TUNNEL.warnTime) out.push({ x: t.entry.x, y: t.entry.y });
-    }
-  }
-  return out;
-}
-
 // ---------- Türme ----------
 
 export function towerStats(tower, modifiers) {

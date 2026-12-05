@@ -2416,14 +2416,12 @@ test('Render: Bergwerk-Tor puffst Staub und Helmlampe flackert nur bei Warnung, 
   assert.deepEqual([S.puffPeriod, S.puffShift, S.puffScale, S.lampPeriod, S.lampSteps], [1.1, [0, 0.35, 0.7], [0.4, 1.5], 0.45, 3]);
 });
 
-// B-283: Profilkopf am Eingang (9,7) glüht, staubt und flackert nur, solange ein Gegner hineinläuft
-test('Render: Bergwerk-Eingangstor glüht und staubt nur beim Eintritt, reduced motion steht', async () => {
+// B-283: Profilkopf am Eingang (9,7) glüht, staubt und flackert immer (auch ohne Gegner), Ausgänge nur bei Warnung
+test('Render: Bergwerk-Eingangstor immer an, Ausgänge nur bei Warnung, reduced motion steht', async () => {
   const { render } = await import('../src/render.js?tunnel-entry');
   const { TUNNEL, TUNNEL_STYLE: S } = await import('../src/config.js');
   const s = createGame({ mapId: 'mine' });
-  const e = spawnEnemy(s, 'grunt', 1, 0);
   const t = s.tunnels[0][0], E = S.entry;
-  const v = e.speed * TILE;
   const draw = () => {
     const arcs = [], rects = [];
     const m = mockCtx({});
@@ -2433,16 +2431,25 @@ test('Render: Bergwerk-Eingangstor glüht und staubt nur beim Eintritt, reduced 
     return { arcs, rects };
   };
   const near = (x, y) => (q) => Math.abs(q[0] - x) < 1e-6 && Math.abs(q[1] - y) < 1e-6;
-  const eye = (r) => r.rects.some(([x, y, w, h]) => x === t.entry.x + E.eyes[0][0] && y === t.entry.y + E.eyes[0][1] && w === E.eyeSize[0] && h === E.eyeSize[1]);
-  e.dist = t.from - v * (TUNNEL.warnTime + 0.5); // noch weit vor dem Eingang
+  const eye = (r, w, g) => r.rects.some(([x, y, a, b]) => x === w.x + g.eyes[0][0] && y === w.y + g.eyes[0][1] && a === g.eyeSize[0] && b === g.eyeSize[1]);
+  const exits = s.tunnels.flat().map((x) => x.exit);
+  // Ohne Gegner: Eingang an (Auge, Lampe hell, stehender Staub), Ausgänge ruhig
   const idle = draw();
-  assert.ok(!eye(idle) && !idle.arcs.some(near(t.entry.x + E.lamp[0], t.entry.y + E.lamp[1])), 'ruhig ohne Eintritt');
-  e.dist = t.from - v * 0.2; // gleich im Stollen
-  const on = draw();
-  assert.ok(eye(on), 'Profil-Auge glüht größer');
-  assert.deepEqual(on.arcs.filter(near(t.entry.x + E.lamp[0], t.entry.y + E.lamp[1])).map((q) => [q[2], q[3]]), [[S.lampR, S.lampFlicker[0]]], 'Helmlampe hell');
-  for (const [dx, dy, r] of E.puffs) assert.deepEqual(on.arcs.filter(near(t.entry.x + dx, t.entry.y + dy)).map((q) => [q[2], q[3]]), [[r, S.puffStill]], `Staub ${dx},${dy}`);
+  assert.ok(eye(idle, t.entry, E), 'Profil-Auge glüht größer');
+  assert.deepEqual(idle.arcs.filter(near(t.entry.x + E.lamp[0], t.entry.y + E.lamp[1])).map((q) => [q[2], q[3]]), [[S.lampR, S.lampFlicker[0]]], 'Helmlampe hell');
+  for (const [dx, dy, r] of E.puffs) assert.deepEqual(idle.arcs.filter(near(t.entry.x + dx, t.entry.y + dy)).map((q) => [q[2], q[3]]), [[r, S.puffStill]], `Staub ${dx},${dy}`);
   assert.ok(E.puffs.every(([dx]) => dx < 0), 'Staub kommt links aus dem Mund (Stollen nach Westen)');
+  for (const x of exits) {
+    assert.ok(!eye(idle, x, { eyes: S.eyes, eyeSize: S.eyeSize }), 'Ausgang ohne Warnung ruhig');
+    assert.ok(!idle.arcs.some(near(x.x + S.lamp[0], x.y + S.lamp[1])), 'Ausgang ohne Lampe');
+  }
+  // Mit Warnung am Ausgang (4,10): dieser Ausgang an, Eingang weiter an
+  const e = spawnEnemy(s, 'grunt', 1, 1);
+  const down = s.tunnels[1][0];
+  e.dist = down.to - e.speed * TILE * TUNNEL.warnTime * 0.5;
+  e.hidden = true;
+  const warn = draw();
+  assert.ok(eye(warn, t.entry, E) && eye(warn, down.exit, { eyes: S.eyes, eyeSize: S.eyeSize }), 'Eingang und warnender Ausgang');
 });
 
 // B-282: Augen leuchten am richtigen Ausgang (Lage aus TUNNEL_STYLE.eyes relativ zur Kachelmitte), flackern in 2 Stufen,

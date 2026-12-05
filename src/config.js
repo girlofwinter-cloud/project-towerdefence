@@ -466,7 +466,7 @@ export const TUNNEL_STYLE = {
   puffFill: '#e3d2b0', puffLine: '#b9a283', puffLineWidth: 1, puffShift: [0, 0.35, 0.7],
   puffPeriod: 1.1, puffScale: [0.4, 1.5], puffAlpha: [0.9, 0], puffStill: 0.6,
   lamp: [16, -14], lampR: 16, lampColor: '#ffe27a', lampEdge: 'rgba(255,212,90,0)', lampFlicker: [1, 0.25], lampSteps: 3, lampPeriod: 0.45,
-  // B-283: Profilkopf am Eingang (gateProfile, Blick nach Westen), solange ein Gegner hineinläuft (tunnelEntryWarnings):
+  // B-283: Profilkopf am Eingang (gateProfile, Blick nach Westen), dauerhaft (Wunsch Mensch, auch ohne Gegner):
   // ein Auge (gemalt 7 x 3,5 bei -9, -7) glüht größer, Glow um seine Mitte; Staubwolke wie am Ausgang, um 90 Grad gedreht
   // aus dem Mund (Öffnung links unten), Helmlampe vorn oben am Helm. Gleiche Farben, Zeiten und reduced-motion-Regeln
   entry: { eyes: [[-10, -8]], eyeSize: [9, 5.5], glow: [-5.5, -5.25], lamp: [-12, -20],

@@ -1,6 +1,6 @@
 // Zeichnet den Spielzustand auf ein Canvas. Keine Spiel-Logik hier!
 import { TILE, WIDTH, HEIGHT, FRAME_MARGIN, VIEW_WIDTH, VIEW_HEIGHT, TOWER_TYPES, MAPS, MAX_WAVES, PAINTED_STYLE, ABILITIES, RANGE_STYLE, RING_MENU, SELECT_RING, WATER_STYLE, LAVA_STYLE, ENEMY_STYLE, NM_ENEMY_STYLE, TUNNEL_STYLE } from './config.js';
-import { towerStats, enemyPath, tunnelExitWarnings, tunnelEntryWarnings } from './game.js';
+import { towerStats, enemyPath, tunnelExitWarnings } from './game.js';
 import { shd } from './draw-utils.js';
 import { buildPaintedSvg, buildPaintedScene, rasterizePainted, canRasterize, extentOf, paletteFor } from './render-painted.js';
 import { drawTowerFigure, drawTowerBadge, towerFootY } from './render-towers.js';
@@ -360,7 +360,7 @@ function drawTunnels(ctx, state, reduced = false) {
   if (MAPS[state.mapId]?.theme?.painted?.tunnelGates) {
     if (paintedCache.get(state.mapId)?.status !== 'ready') drawTunnelPlain(ctx, spans);
     drawGateEyes(ctx, tunnelExitWarnings(state), reduced, GATE_FACE);
-    drawGateEyes(ctx, tunnelEntryWarnings(state), reduced, TUNNEL_STYLE.entry); // B-283: Profilkopf am Eingang beim Eintritt
+    drawGateEyes(ctx, tunnelEntries(spans), reduced, TUNNEL_STYLE.entry); // B-283: Profilkopf am Eingang immer
     return;
   }
   drawTunnelPlain(ctx, spans);
@@ -375,6 +375,12 @@ function drawTunnels(ctx, state, reduced = false) {
   ctx.restore();
 }
 // Leuchtende Augen am Ausgang (Spiel-px relativ zur Kachelmitte, TUNNEL_STYLE.eyes*); reduced motion: dauerhaft hell
+// B-283: Eingänge der Stollen (je Lage einmal); dort laufen die Effekte dauerhaft
+function tunnelEntries(spans) {
+  const out = [];
+  for (const t of spans) if (!out.some((w) => w.x === t.entry.x && w.y === t.entry.y)) out.push({ x: t.entry.x, y: t.entry.y });
+  return out;
+}
 // B-283: gate = Lage der Teile je Torform (Gesicht am Ausgang, Profil am Eingang: TUNNEL_STYLE.entry)
 const GATE_FACE = { eyes: TUNNEL_STYLE.eyes, eyeSize: TUNNEL_STYLE.eyeSize, glow: [0, TUNNEL_STYLE.eyeGlowY], puffs: TUNNEL_STYLE.puffs, lamp: TUNNEL_STYLE.lamp };
 function drawGateEyes(ctx, warnings, reduced, gate) {
