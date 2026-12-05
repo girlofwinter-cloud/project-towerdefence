@@ -683,7 +683,7 @@ const normalDeco = (page) => page.evaluate(() => {
     counts: [n('.shelf-lamp'), n('.shelf-hourglass'), n('.brass-corner'), n('.shelf-candle'), n('.shelf-sunbeam'), n('.shelf-sunspot'), n('.shelf-beam'), n('.shelf-moonspot')],
     dust: n('.shelf-dust'), inert: all('.shelf-lamp, .shelf-hourglass, .shelf-lampglow, .shelf-sunbeam, .shelf-sunspot, .shelf-dust').every((e) => getComputedStyle(e).pointerEvents === 'none') };
 });
-for (const [w, h, m, lamp, glass, free, dust] of [[1280, 800, false, [26, 46], [22, 38], 9, 14], [844, 390, true, [14, 26], [12, 21], 8, 8], [667, 375, true, [12, 22], [10, 18], 5, 6]]) {
+for (const [w, h, m, lamp, glass, free, dust] of [[1280, 800, false, [26, 46], [22, 38], 9, 10], [844, 390, true, [14, 26], [12, 21], 8, 6], [667, 375, true, [12, 22], [10, 18], 5, 4]]) {
   test(`B-285 Normal-Regal ${w}x${h}: Lampe und Sanduhr in den Lücken, 12 Messingecken, Lichtstrahl statt Mondstrahl, nichts über Deckeltext`, async () => {
     const { ctx, page, errors } = await open({ width: w, height: h }, ALL_WON, m ? { hasTouch: true, isMobile: true } : {}, { shelf: true });
     const d = await normalDeco(page);

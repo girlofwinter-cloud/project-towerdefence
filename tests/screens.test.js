@@ -932,7 +932,7 @@ test('B-284 Teil C shelfMood: 2 Kerzen mittig in den Buchlücken ohne Überschne
 });
 
 test('B-285 shelfMood Normal: Lampe und Sanduhr in den Buchlücken ohne Überschneidung (Abstand D 9, Q 8, K 5), Fuß auf dem Brett + 4, Staub im Strahl', () => {
-  const SIZES = { 1280: [[26, 46], [22, 38], 9, 14], 844: [[14, 26], [12, 21], 8, 8], 667: [[12, 22], [10, 18], 5, 6] };
+  const SIZES = { 1280: [[26, 46], [22, 38], 9, 10], 844: [[14, 26], [12, 21], 8, 6], 667: [[12, 22], [10, 18], 5, 4] };
   const tan = Math.tan((22 * Math.PI) / 180);
   for (const [w, h] of [[1280, 800], [844, 390], [667, 375]]) {
     const L = shelfLayout(w, h);
@@ -966,7 +966,7 @@ test('B-285 shelfHtml: Normal mit Lampe, Sanduhr, Lichtstrahl, Messing, Prägung
   assert.equal(count(norm, /class="shelf-hourglass"/g), 1);
   assert.equal(count(norm, /class="shelf-sunbeam"/g), 1);
   assert.equal(count(norm, /class="shelf-sunspot"/g), 1);
-  assert.equal(count(norm, /class="shelf-dust"/g), 14);
+  assert.equal(count(norm, /class="shelf-dust"/g), 10);
   assert.equal(count(norm, /class="brass-corner /g), 12);
   assert.equal(count(norm, /class="sb-orn /g), 6);
   assert.equal(count(norm, /class="sb-cap /g), 6);
