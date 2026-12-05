@@ -83,7 +83,7 @@ CSS (Vorschlag, Klassen analog Albtraum):
 Vorhandene Keyframes `nm-flicker` (Flamme) wiederverwenden; Schein-Puls α 1 → 0,78.
 
 ## Ergänzung: warmer Lichtstrahl, Lichtfleck, Staub (Entscheidung Mensch 05.12.)
-**Später verworfen (Mensch 05.12.): kein Lichtstrahl und kein Lichtfleck, die Lampe soll die Stimmung tragen. Es bleibt nur der Staub (D 10 / Q 6 / K 4, Lage wie unten berechnet).**
+**Später verworfen (Mensch 05.12.): kein Lichtstrahl und kein Lichtfleck, die Lampe soll die Stimmung tragen. Es bleibt nur der Staub (D 10 / Q 6 / K 4), fest im Lampenschein verteilt (obere Hälfte des Scheins, ganz über dem Brett).**
 Gegenstück zu Mondstrahl/Mondfleck des Albtraums, gleiche Geometrie aus `shelfMood` (`beam`, `spot`), nur warm statt kühl.
 | Teil | D | Q | K | Lage / Aussehen |
 |---|---|---|---|---|

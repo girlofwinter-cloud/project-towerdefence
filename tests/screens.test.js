@@ -931,9 +931,8 @@ test('B-284 Teil C shelfMood: 2 Kerzen mittig in den Buchlücken ohne Überschne
   assert.match(nmSlotSvg(0, 20), /nm-badge-empty-b/);
 });
 
-test('B-285 shelfMood Normal: Lampe und Sanduhr in den Buchlücken ohne Überschneidung (Abstand D 9, Q 8, K 5), Fuß auf dem Brett + 4, Staub im Strahl', () => {
+test('B-285 shelfMood Normal: Lampe und Sanduhr in den Buchlücken ohne Überschneidung (Abstand D 9, Q 8, K 5), Fuß auf dem Brett + 4, Staub im Lampenschein über dem Brett', () => {
   const SIZES = { 1280: [[26, 46], [22, 38], 9, 10], 844: [[14, 26], [12, 21], 8, 6], 667: [[12, 22], [10, 18], 5, 4] };
-  const tan = Math.tan((22 * Math.PI) / 180);
   for (const [w, h] of [[1280, 800], [844, 390], [667, 375]]) {
     const L = shelfLayout(w, h);
     const M = shelfMood(L);
@@ -948,9 +947,9 @@ test('B-285 shelfMood Normal: Lampe und Sanduhr in den Buchlücken ohne Übersch
     assert.equal(M.dust.length, dustN, `${w}: Staubkörnchen`);
     for (const d of M.dust) {
       const cx = d.x + d.w / 2, cy = d.y + d.h / 2;
-      assert.ok(cy >= 0.1 * L.board.y && cy <= 0.9 * L.board.y, 'Staub in 10–90 % der Strahlhöhe');
-      const x0 = cx + tan * cy; // Punkt vor dem Skew
-      assert.ok(x0 >= M.beam.x && x0 <= M.beam.x + M.beam.w, `${w}: Staub ${JSON.stringify(d)} außerhalb des Strahls`);
+      const G = M.lampGlow;
+      assert.ok(d.y + d.h <= L.board.y, `${w}: Staub ${JSON.stringify(d)} über dem Brett`);
+      assert.ok(cx >= G.x && cx <= G.x + G.w && cy >= G.y && cy <= G.y + G.h, `${w}: Staub ${JSON.stringify(d)} im Lampenschein`);
       assert.ok(d.w >= 3 && d.w <= 7 && d.dur >= 6 && d.dur <= 10);
     }
   }

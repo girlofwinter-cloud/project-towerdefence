@@ -553,14 +553,13 @@ const WEB = { D: 130, Q: 64, K: 56 };
 // B-285: Normal-Regal (Bauvorlage Start-Regal-Normal-Deko): Öllampe in Lücke 1, Sanduhr in Lücke 2, Staub im Lichtstrahl
 const LAMP = { D: [26, 46], Q: [14, 26], K: [12, 22] };
 const HOURGLASS = { D: [22, 38], Q: [12, 21], K: [10, 18] };
-// Staubkörnchen fest verteilt: [Anteil x im Strahl, Anteil y von board.y (0,1 bis 0,9), Durchmesser]
+// Staubkörnchen fest im Lampenschein verteilt: [Anteil x, Anteil y des Scheins (nur obere Hälfte, über dem Brett), Durchmesser]
 const DUST = {
-  D: [[0.18, 0.12, 5], [0.82, 0.2, 6], [0.35, 0.26, 4], [0.68, 0.32, 7], [0.22, 0.4, 5],
-    [0.85, 0.5, 5], [0.3, 0.58, 6], [0.62, 0.62, 4], [0.45, 0.76, 7], [0.75, 0.8, 5]],
-  Q: [[0.2, 0.15, 4], [0.82, 0.38, 5], [0.35, 0.45, 3], [0.65, 0.58, 4], [0.2, 0.68, 5], [0.8, 0.86, 4]],
-  K: [[0.25, 0.18, 3], [0.7, 0.3, 4], [0.4, 0.48, 3], [0.55, 0.86, 3]],
+  D: [[0.22, 0.32, 5], [0.34, 0.16, 4], [0.4, 0.42, 6], [0.47, 0.24, 4], [0.53, 0.08, 5],
+    [0.58, 0.36, 7], [0.64, 0.18, 4], [0.72, 0.4, 5], [0.78, 0.26, 6], [0.3, 0.46, 4]],
+  Q: [[0.25, 0.3, 4], [0.4, 0.14, 3], [0.48, 0.4, 5], [0.6, 0.22, 3], [0.72, 0.36, 4], [0.35, 0.46, 3]],
+  K: [[0.3, 0.3, 3], [0.48, 0.14, 4], [0.6, 0.38, 3], [0.72, 0.22, 3]],
 };
-const SKEW = Math.tan((22 * Math.PI) / 180); // Strahl schräg (skewX(-22deg), Drehpunkt oben links)
 // Lage der Stimmungs-Teile (rein, testbar): Mondstrahl, Mondfleck, Kerzen mittig in den Buchlücken, Spinnweben, Fledermäuse und Irrlichter (nur D)
 export function shelfMood(L) {
   const beam = { x: L.x0 + 0.56 * L.W, w: 0.28 * L.W, h: L.board.y };
@@ -575,8 +574,8 @@ export function shelfMood(L) {
   const lampGlow = { x: lamp.x + lamp.w / 2 - g / 2, y: lamp.y + 0.45 * lamp.h - g / 2, w: g, h: g };
   const hourglass = inGap(gapX[1], HOURGLASS[L.size]);
   const dust = DUST[L.size].map(([fx, fy, d], i) => {
-    const y = fy * L.board.y;
-    return { x: beam.x + fx * beam.w - SKEW * y - d / 2, y: y - d / 2, w: d, h: d, dur: 6 + ((i * 5) % 5), delay: -1.3 * i };
+    const y = lampGlow.y + fy * lampGlow.h;
+    return { x: lampGlow.x + fx * lampGlow.w - d / 2, y: y - d / 2, w: d, h: d, dur: 6 + ((i * 5) % 5), delay: -1.3 * i };
   });
   return { beam, spot, candles, lamp, lampGlow, hourglass, dust, web: WEB[L.size],
     bats: desk ? [330, 1000].map((x) => ({ x: L.x0 + x, y: L.board.y + L.board.h, w: 26, h: 35 })) : [],
