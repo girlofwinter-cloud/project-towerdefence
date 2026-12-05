@@ -663,3 +663,4 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 - Home im HUD öffnet jetzt das Regal im Modus der gespielten Karte (Normal oder Albtraum) statt des Buchs; Spielende „Karten“ bleibt beim Buch.
 - `show(canClose, { atShelf })` in screens.js; e2e menue-knopf angepasst (Buch nach Home über das Regal), neuer Albtraum-Fall in albtraum.test.
 - Tests: npm test, test:e2e grün (165).
+- Nachtrag: „Zurück zum Regal“ im Buch ist jetzt der runde Home-Knopf (Symbol wie im HUD, 48/44 px); im Albtraum Dach cremefarben. e2e 165 grün.
