@@ -736,3 +736,8 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 - Ergebnis: Lageprüfung der Burgen in tests/painted.test.js prüft jetzt jede vorhandene Burg gegen die Ausgänge (eigener Ausgang je Burg, höchstens eine je Ausgang) statt Burg i an Weg i; weniger Burgen als Ausgänge brechen nicht mehr ab
 - Tests: npm test 940 grün
 - Offen: nichts
+
+## 2026-12-05 · Tests · Karten-Pflichten gelockert
+- Ergebnis: übersprungener e2e-Test Blätterleiste (B-266, entfällt seit B-284) gelöscht; Tupfen-Mindestzahl weg; Fahnen freiwillig (jede vorhandene an eigenem Eingang); Wasser auf allen Karten erlaubt (genau aus MAPS.water, nie auf dem Weg); Friedhof-Teile an Moorweg statt Karte geknüpft
+- Tests: npm test 940 grün, e2e in der CI
+- Offen: nichts

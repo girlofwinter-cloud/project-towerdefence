@@ -403,55 +403,6 @@ test('C5 Testseite (?test): kein Startbild, direkt im Spiel', async () => {
   await ctx.close();
 });
 
-// ---------- B-266: Blätterleiste der Reiter ab 7 Karten (Bauvorlage Kartenblatt „Mehr als 6 Karten“) ----------
-// B-282: neu freigeschaltet ist die letzte Karte in MAP_ORDER (seit dem Bergwerk nicht mehr race)
-const NEWEST = MAP_ORDER.at(-1);
-const RACE_NEW = { maps: Object.fromEntries(MAP_ORDER.slice(0, -1).map((id) => [id, { bestWave: MAX_WAVES, stars: 3 }])), lastMap: NEWEST };
-const pagerState = (page) => page.evaluate((NEWEST) => {
-  const r = (el) => el.getBoundingClientRect().toJSON();
-  const win = r(document.querySelector('.map-tabs'));
-  const inWin = (id) => { const el = document.querySelector(`.map-tab[data-map="${id}"]`); if (!el) return false; const b = r(el); return b.top >= win.top - 1 && b.bottom <= win.bottom + 1; };
-  const up = document.querySelector('.tabs-up'), down = document.querySelector('.tabs-down');
-  const top = document.querySelector('.top-buttons');
-  return { win, up: { ...r(up), hidden: up.hidden, disabled: up.disabled, text: up.querySelector('.tabs-label').textContent },
-    down: { ...r(down), hidden: down.hidden, disabled: down.disabled, text: down.querySelector('.tabs-label').textContent },
-    top: top ? r(top) : null, raceIn: inWin(NEWEST), firstIn: inWin('meadow'), scrollH: document.documentElement.scrollHeight, vh: innerHeight, vw: innerWidth };
-}, NEWEST);
-const overlap = (a, b) => a && b && a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
-for (const [w, h] of [[1280, 800], [1024, 768], [844, 390], [667, 375]]) {
-  // B-284: Blätterleiste entfällt (Brief); Ersetzen oder Löschen entscheidet der Mensch im PR
-  test.skip(`B-266 ${w}x${h}: ab 7 Karten Blätterleisten, neu freigeschaltete Karte sichtbar, Blättern zum Anfang, kein Scrollen und kein Überlappen`, async () => {
-    const { ctx, page, errors } = await open({ width: w, height: h }, RACE_NEW);
-    assert.equal(await current(page), NEWEST);
-    let s = await pagerState(page);
-    assert.equal(s.up.hidden, false); assert.equal(s.down.hidden, false);
-    assert.ok(s.raceIn, 'gewählte, neue Karte liegt im Fenster');
-    assert.equal(s.down.disabled, true, 'am Ende');
-    assert.equal(s.up.disabled, false);
-    assert.ok(s.scrollH <= s.vh, `Startbild scrollt: ${s.scrollH} > ${s.vh}`);
-    for (const bar of [s.up, s.down]) {
-      assert.ok(bar.height >= 44 - 0.5 && bar.bottom <= s.vh && bar.right <= s.vw, `Leiste im Fenster, >= 44 hoch: ${JSON.stringify(bar)}`);
-      assert.ok(!overlap(bar, s.top), 'Leiste überlappt die Knöpfe oben rechts/unten');
-    }
-    await page.click('.tabs-up');
-    s = await pagerState(page);
-    assert.ok(s.firstIn, 'nach dem Blättern ist die erste Karte sichtbar');
-    assert.deepEqual([s.up.disabled, s.up.text, s.down.disabled], [true, 'Anfang', false]);
-    assert.equal(await current(page), NEWEST, 'Blättern ändert die Wahl nicht');
-    // ↓ auf die letzte Karte holt sie wieder ins Fenster
-    await page.click(tab('meadow'));
-    for (let i = 0; i < MAP_ORDER.length - 1; i++) await page.keyboard.press('ArrowDown');
-    s = await pagerState(page);
-    assert.ok(s.raceIn, 'per Taste gewählte Karte im Fenster');
-    // Albtraum-Ansicht: seit B-277 auch 7 Karten (race mit Albtraum), Leisten wie im Normalmodus
-    await page.click('.start-mode button[data-mode="nightmare"]');
-    s = await pagerState(page);
-    assert.equal(s.up.hidden, false); assert.equal(s.down.hidden, false);
-    assert.equal(await page.locator('.map-tab[data-map="race"]').count(), 1, 'race in der Albtraum-Ansicht');
-    assert.deepEqual(errors, []);
-    await ctx.close();
-  });
-}
 
 // ---------- B-284: Regal mit Kapitelbüchern (Bauvorlage Start-Buecherregal, Teil A) ----------
 // Sichtbare Fläche eines Lesezeichens ohne den rechten Nachbarn (grob über Rechtecke, Breite x Höhe über dem Buch)
