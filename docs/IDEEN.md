@@ -740,3 +740,12 @@ Freigegeben am 28.11.2026: als B-249 bis B-252 in `docs/BACKLOG.md` (umnummerier
   - Bei 5 Kapiteln sind die Deckel auf dem Desktop etwa 330 px breit und die Rücken 64 px; bei 667 sind es 168 px und 34 px. Nichts läuft über den Rand.
   - Neue Tokens `book-4-a/b`, `book-5-a/b` und `size-chapter-spine` im Design-System.
   - Ein Buchrücken öffnet sein Kapitel und ist per Tastatur erreichbar.
+
+### B-291: Pirateninseln im Albtraum (Seeschlacht im Abendrot oder Eisige Nordsee)
+- Status: vorschlag
+- Aufwand: L
+- Idee: Die Pirateninseln bekommen eine Albtraum-Fassung ohne Grusel. Der designer zeichnet zwei mutige Zielbilder (Seeschlacht im Abendrot, Eisige Nordsee), der Mensch wählt eines. Nur Optik; der Hai wirkt gleich, bekommt aber einen neuen Look. Brief: `docs/design/briefs/piraten-albtraum.md`.
+- Akzeptanzkriterien:
+  - Albtraum auf den Pirateninseln wählbar; perfektes Spiel bis Welle 20 möglich (Leitplanke), nicht leichter als Normal.
+  - Desktop (1280x800) und Handy (844x390) gut lesbar, auch zwischen Rauch und Effekten; bebaubare Inseln sofort erkennbar.
+  - Nur Testserver bis zur Freigabe.
