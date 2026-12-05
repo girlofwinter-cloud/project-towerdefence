@@ -591,3 +591,7 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 - Ring Albtraum: „Pure Raceway“ (MintoDog, CC0) ersetzt „Heavy Concept A Bass Master“; gain 0,5 (RMS 0,252).
 - Nachweis in `assets/sounds/LIZENZ.md`; npm test grün (921).
 - Nachtrag: Albtraum-Ring doch „Hyper Ultra-Racing“ (cynicmusic, CC0) statt Pure Raceway; 14-MB-WAV als m4a 0,8 MB, gain 0,33 (RMS 0,385).
+
+### 2026-12-05 – Grand-Prix-Musik lauter (agent/grandprix-musik-lauter)
+- Mensch: Musik auf beiden Ring-Karten etwas zu leise; gain +3 dB: normal 1 -> 1,4, Albtraum 0,33 -> 0,46.
+- npm test grün.
