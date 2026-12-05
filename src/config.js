@@ -547,6 +547,7 @@ export const PIRATE_MOTION = {
     aurora: { period: 9, alpha: [0.5, 1], shift: [-26, 4], rasterScale: 2 },
     sky: { period: 7, alpha: [0.55, 1], shift: [30, 0] },
     stillAlpha: 0.75,
+    edgeFade: 160, // Polarlicht-Ebenen links und rechts über so viele Rahmen-px ausblenden (keine Kante am Szenenrand)
     snow: { periods: [14, 20], drift: [30, 680], wrap: [-190, -10, 1280, 680] },
   },
 };

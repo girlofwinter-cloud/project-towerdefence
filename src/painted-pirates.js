@@ -295,6 +295,21 @@ function auroraRaster(key, fig) {
     if (c) {
       c.setTransform(k, 0, 0, k, -x0 * k, -y0 * k);
       drawElements(c, fig.all);
+      // links und rechts weich ausblenden (edgeFade Rahmen-px), damit am Szenenrand keine gerade Kante steht
+      const fade = PIRATE_MOTION.nm.edgeFade * k;
+      if (fade > 0 && typeof c.createLinearGradient === 'function') {
+        const g = c.createLinearGradient(0, 0, cv.width, 0);
+        const f = Math.min(0.5, fade / cv.width);
+        g.addColorStop(0, 'rgba(0,0,0,0)');
+        g.addColorStop(f, 'rgba(0,0,0,1)');
+        g.addColorStop(1 - f, 'rgba(0,0,0,1)');
+        g.addColorStop(1, 'rgba(0,0,0,0)');
+        c.setTransform(1, 0, 0, 1, 0, 0);
+        c.globalCompositeOperation = 'destination-in';
+        c.fillStyle = g;
+        c.fillRect(0, 0, cv.width, cv.height);
+        c.globalCompositeOperation = 'source-over';
+      }
       r = { cv, x0, y0, vw, vh };
     }
   }

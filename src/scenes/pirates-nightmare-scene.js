@@ -9,9 +9,10 @@ export const PIRATES_NM_SEA = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="
 
 // ganze Szene ohne Meerfläche (Wasser durchsichtig), ohne Fahne, Orca, Strudel, Kringel und Schnee; ohne das Palmeninselchen
 // links unter dem Schiff (27 Elemente, Mensch 05.12.)
+// Eisplatte am Schiff (die ersten zwei Elemente) links geschlossen statt am Szenenrand abgeschnitten (Mensch 05.12.)
 export const PIRATES_NM_SCENE = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-190 -10 1280 680" width="1280" height="680">
-<path d="M-190 186C-150 172 -60 176 0 182C40 186 54 196 50 210C46 226 40 276 18 292C-20 312 -110 310 -190 300Z" fill="#8cc0da" stroke="#2b1a10" stroke-width="2.6"/>
-<path d="M-190 180C-150 166 -60 170 0 176C36 180 48 190 44 204C40 220 34 270 14 286C-24 304 -110 302 -190 294Z" fill="#eef8fd" stroke="#2b1a10" stroke-width="2.6"/>
+<path d="M-166 178C-130 172 -60 176 0 182C40 186 54 196 50 210C46 226 40 276 18 292C-20 312 -110 310 -148 306L-174 298L-186 272L-184 222L-178 192Z" fill="#8cc0da" stroke="#2b1a10" stroke-width="2.6"/>
+<path d="M-166 172C-130 166 -60 170 0 176C36 180 48 190 44 204C40 220 34 270 14 286C-24 304 -110 302 -148 300L-172 292L-182 268L-180 220L-176 188Z" fill="#eef8fd" stroke="#2b1a10" stroke-width="2.6"/>
 <path d="M-170 286L-140 270L-120 290M-20 292L-6 270L12 276M30 200L18 214" fill="none" stroke="#a9d2e6" stroke-width="1.6"/>
 <ellipse cx="-150" cy="324" rx="47.2" ry="26.4" fill="#ffffff" opacity="0.18"/>
 <path d="M-110.5 329L-131.5 344.1L-151.4 344L-182.3 328.2L-185.3 310.2L-166.7 301L-115.4 308.3Z" fill="#8cc0da" stroke="#2b1a10" stroke-width="2.2" stroke-linejoin="round"/>
