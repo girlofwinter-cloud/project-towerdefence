@@ -1325,6 +1325,8 @@ body.on-shelf .ob-hint:not([hidden]) { display: block; position: absolute; left:
 .bm-badges { gap: 2px; } .bm-slot { display: block; }
 .bm-lock { display: inline-flex; align-items: center; gap: 3px; font-size: .8em; color: var(--muted); } .bm-lock svg { display: block; }
 .shelf-view:not(.nm) .bm-lock { color: var(--paper-text); } /* Normal: helles Lesezeichen, dunkler Text */
+/* Schloss auf hellem Papier (Lesezeichen, Buchseite in Normal): Bügel dunkel statt hellgrau */
+.shelf-view:not(.nm) .bm-lock, .map-book:not(.nm) .ob-lock { --lock-shackle: var(--paper-text); }
 /* Buch offen bei Nacht: Schleier über dem Leder, Eisenecken, vergilbte Seiten mit Tintenflecken, Runenrand, gewählte Zeile in Rune */
 .ob-nm { display: none; position: absolute; inset: -4px; z-index: 3; pointer-events: none; --corner: 40px; }
 .map-book.nm .ob-nm { display: block; }
