@@ -293,7 +293,8 @@ test('Stil 1 (G9): Bauplatzzahl je Karte (gemalter Hintergrund ändert keine Kac
   // B-266: race 280 - 54 Weg - 2 Hindernisse - 1 Fahne - 17 Kiesbett;
   // B-282: mine 280 - 33 sichtbarer Weg - 57 Bergkacheln (darin die 13 Stollenkacheln und die zwei alten Felsen) - 0 Fahne (Gong im Rand)
   // = 190 (vorher 242: 13 Stollenkacheln bebaubar, 2 Felsen, 3 Fahnen-Kacheln)
-  const expected = { meadow: 226, ice: 232, fork: 219, twin: 194, volcano: 211, graveyard: 205, race: 206, mine: 190 };
+  // B-289: pirates 280 - 48 Weg - 106 Wasser (Fahne steht im Wasser) - 2 Hindernisse = 124
+  const expected = { meadow: 226, ice: 232, fork: 219, twin: 194, volcano: 211, graveyard: 205, race: 206, mine: 190, pirates: 124 };
   for (const id of MAP_IDS) assert.equal(buildableOf(createGame({ mapId: id })).length, expected[id], id);
 });
 

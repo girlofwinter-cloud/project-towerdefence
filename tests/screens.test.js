@@ -826,13 +826,13 @@ test('B-284 shelfView: Summe je Buch und gesamt, Medaille bei geschafftem Albtra
   const v = shelfView(p, 'normal', { mapsOpen: true });
   const [k1, k2, k3] = v.books;
   assert.deepEqual([k1.sum, k1.max], [6, 9]);
-  assert.deepEqual([k2.sum, k2.max, k3.max], [0, 9, 6]);
-  assert.deepEqual([v.sum, v.max], [6, 24]);
+  assert.deepEqual([k2.sum, k2.max, k3.max], [0, 9, 9]); // B-289: Pirateninseln in Kapitel 3
+  assert.deepEqual([v.sum, v.max], [6, 27]);
   assert.equal(k1.label, 'Kapitel 1: Aufbruch, 6 von 9 Sternen. Kapitel aufschlagen');
   const [meadow, ice] = k1.maps;
   assert.deepEqual([meadow.stars, meadow.medal, meadow.badge, ice.medal], [3, true, 2, false]);
   assert.equal(meadow.label, 'Wiese: 3 von 3 Sternen, Albtraum geschafft. Kartenblatt mit dieser Karte öffnen');
-  assert.deepEqual(k3.maps.map((c) => c.id), ['race', 'mine']);
+  assert.deepEqual(k3.maps.map((c) => c.id), ['race', 'mine', 'pirates']);
   assert.equal(k3.maps[1].nmOpen, false, 'Zwergenmine ohne Albtraum');
   // ohne mapsOpen: gesperrte Karten zählen keine Sterne
   assert.equal(shelfView({ maps: {} }).books[1].maps[0].open, false);

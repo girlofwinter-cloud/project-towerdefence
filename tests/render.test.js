@@ -2533,3 +2533,26 @@ test('B-287b Render: Albtraum-Bergwerk warnt mit Staub nm-mine-dust und gelber L
   assert.ok(!normal.arcs.some(near(warned[0], warned[1] - 4)), 'Normal-Look ohne Grubenlaterne');
   assert.ok(normal.arcs.filter(near(normal.t.exit.x + S.puffs[0][0], normal.t.exit.y + S.puffs[0][1])).every((q) => q[3] === S.puffFill), 'Normal: Staub wie bisher');
 });
+
+// ---------- B-289: Pirateninseln (grauer Bau) ----------
+test('B-289 Pirateninseln: Wasserkacheln und Hai/Strudel als graue Platzhalter, andere Karten ohne Platzhalter', async () => {
+  const { render, drawHazardMarks } = await import('../src/render.js?b289');
+  const { HAZARD_STYLE, WATER_STYLE } = await import('../src/config.js');
+  const s = createGame({ mapId: 'pirates' });
+  const m = logCtx();
+  render(m.ctx, s, {});
+  const letters = m.calls.filter(([k]) => k === 'fillText').map(([, t]) => t);
+  assert.ok(letters.includes(HAZARD_STYLE.letter.shark) && letters.includes(HAZARD_STYLE.letter.whirl), 'Hai und Strudel markiert');
+  assert.ok(m.calls.some(([k, v]) => k === '=fillStyle' && v === WATER_STYLE.water), 'Wasser gezeichnet');
+  const fills = m.calls.filter(([k, , , w]) => k === 'fillRect' && w === TILE).length;
+  assert.ok(fills >= s.water.size, 'jede Wasserkachel');
+  // direkt: je Gefahr eine Scheibe mit Kontur und Buchstabe; leere Liste zeichnet nichts
+  const d = logCtx();
+  drawHazardMarks(d.ctx, MAPS.pirates.hazards);
+  assert.equal(d.calls.filter(([k]) => k === 'arc').length, 2);
+  assert.equal(d.calls.filter(([k]) => k === 'stroke').length, 2);
+  const e = logCtx();
+  drawHazardMarks(e.ctx, undefined);
+  assert.equal(e.calls.length, 0);
+  for (const id of Object.keys(MAPS)) if (id !== 'pirates') assert.equal(MAPS[id].hazards, undefined, id);
+});

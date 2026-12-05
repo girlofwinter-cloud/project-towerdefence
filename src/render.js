@@ -1,5 +1,5 @@
 // Zeichnet den Spielzustand auf ein Canvas. Keine Spiel-Logik hier!
-import { TILE, WIDTH, HEIGHT, FRAME_MARGIN, VIEW_WIDTH, VIEW_HEIGHT, TOWER_TYPES, MAPS, MAX_WAVES, PAINTED_STYLE, ABILITIES, RANGE_STYLE, RING_MENU, SELECT_RING, WATER_STYLE, LAVA_STYLE, ENEMY_STYLE, NM_ENEMY_STYLE, TUNNEL_STYLE } from './config.js';
+import { TILE, WIDTH, HEIGHT, FRAME_MARGIN, VIEW_WIDTH, VIEW_HEIGHT, TOWER_TYPES, MAPS, MAX_WAVES, PAINTED_STYLE, ABILITIES, RANGE_STYLE, RING_MENU, SELECT_RING, WATER_STYLE, LAVA_STYLE, ENEMY_STYLE, NM_ENEMY_STYLE, TUNNEL_STYLE, HAZARD_STYLE } from './config.js';
 import { towerStats, enemyPath, tunnelExitWarnings } from './game.js';
 import { shd } from './draw-utils.js';
 import { buildPaintedSvg, buildPaintedScene, rasterizePainted, canRasterize, extentOf, paletteFor } from './render-painted.js';
@@ -331,9 +331,20 @@ function drawGround(ctx, state, reduced = false) {
   if (painted) {
     drawPainted(ctx, painted); // Bild enthält Feld und Rand (HiDPI: in Geräte-px gerastert)
     if (!reduced && state.lava?.size) drawLavaGlow(ctx, glowSpotsFor(state), (typeof performance !== 'undefined' ? performance.now() : 0) / 1000);
+    if (MAPS[state.mapId]?.islands) drawIslandsGrey(ctx, state); // B-289 grauer Bau: Wasser und Platzhalter über dem Bild
     return;
   }
   drawGroundPlain(ctx, state);
+}
+
+// B-289: grauer Bau der Pirateninseln: Wasserkacheln flach (WATER_STYLE.water), dazu Hai und Strudel als Platzhalter
+function drawIslandsGrey(ctx, state) {
+  ctx.fillStyle = WATER_STYLE.water;
+  for (const k of state.water || []) {
+    const [c, r] = k.split(',').map(Number);
+    ctx.fillRect(c * TILE, r * TILE, TILE, TILE);
+  }
+  drawHazardMarks(ctx, MAPS[state.mapId].hazards);
 }
 
 function drawGroundPlain(ctx, state) {
@@ -352,6 +363,32 @@ function drawGroundPlain(ctx, state) {
   tiles(state.lava, LAVA_STYLE.lava);
   tiles(state.blocked, pal.path[3]);
   tiles(state.obstacles, pal.rock[0]);
+  drawHazardMarks(ctx, MAPS[state.mapId]?.hazards);
+}
+
+// B-289: Hai und Strudel als graue Platzhalter (Scheibe mit Buchstabe), bis die gemalte Optik kommt
+export function drawHazardMarks(ctx, hazards) {
+  if (!hazards?.length) return;
+  const H = HAZARD_STYLE;
+  ctx.save();
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.font = `${Math.round(H.font * TILE)}px "Lilita One", sans-serif`;
+  for (const { kind, tile: [c, r] } of hazards) {
+    const x = (c + 0.5) * TILE, y = (r + 0.5) * TILE;
+    ctx.globalAlpha = H.alpha;
+    ctx.fillStyle = H.fill;
+    ctx.beginPath();
+    ctx.arc(x, y, H.r * TILE, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalAlpha = 1;
+    ctx.strokeStyle = H.outline;
+    ctx.lineWidth = H.lineWidth;
+    ctx.stroke();
+    ctx.fillStyle = H.outline;
+    ctx.fillText(H.letter[kind] ?? '?', x, y);
+  }
+  ctx.restore();
 }
 
 // ---------- B-282: Tunnel ----------

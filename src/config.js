@@ -68,6 +68,22 @@ const VOLCANO_LAVA_RIVER = [
 const VOLCANO_LAVA_POOLS = [[4, 6], [4, 7], [9, 8], [17, 7]]; // drei Tümpel: [4,6]+[4,7], [9,8], [17,7]
 const VOLCANO_BRIDGES = [[13, 11]];
 
+// B-289: Inseln der Pirateninseln (Kacheln [spalte, zeile]) als Rechtecke ohne einzelne Eckkacheln.
+const tileRect = (c0, c1, r0, r1, cut = []) => {
+  const out = [];
+  for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) if (!cut.some(([a, b]) => a === c && b === r)) out.push([c, r]);
+  return out;
+};
+const PIRATE_ISLANDS = [
+  tileRect(1, 6, 1, 12, [[1, 1], [6, 1], [6, 2], [6, 11], [6, 12], [1, 12]]), // West
+  tileRect(9, 12, 6, 13, [[12, 13]]),                                         // Mitte-Süd
+  tileRect(14, 19, 1, 13, [[14, 1], [19, 1], [14, 11], [14, 12], [14, 13], [15, 13], [16, 13]]), // Schatzinsel (läuft rechts und unten aus dem Feld)
+];
+const PIRATE_BRIDGES = [[0, 3], [7, 10], [8, 10], [13, 7]];
+// Wasser = jede Kachel, die weder auf einer Insel noch eine Brücke ist (Weg-Kacheln auf Inseln sind Inselkacheln)
+const PIRATE_WATER = tileRect(0, COLS - 1, 0, ROWS - 1).filter(([c, r]) => !PIRATE_ISLANDS.flat().some(([a, b]) => a === c && b === r)
+  && !PIRATE_BRIDGES.some(([a, b]) => a === c && b === r));
+
 // Karten: Wegpunkte in Kachel-Koordinaten [spalte, zeile].
 // Erster und letzter Punkt liegen außerhalb des Spielfelds (Ein-/Ausgang).
 // Meldung beim Bauen auf einem Hindernis; Karten mit anderen Hindernissen setzen MAPS.<id>.obstacleReason
@@ -292,6 +308,26 @@ export const MAPS = {
       },
     },
   },
+  // Pirateninseln (B-289, grauer Weg, nur Testserver; Brief docs/design/briefs/piraten.md): Gebaut wird nur auf drei
+  // Inseln, alles andere ist Wasser (nicht bebaubar). Der Weg läuft vom Schiff links über einen Steg auf die Westinsel,
+  // über eine Brücke auf die Mittelinsel, über eine zweite Brücke auf die Schatzinsel und rechts hinaus zur Truhe.
+  // Brücken sind Wegkacheln über dem Wasser (wie Wiese/Vulkan). Optik, Albtraum und Endlos folgen später.
+  pirates: {
+    name: 'Pirateninseln',
+    waypoints: [[-1, 3], [4, 3], [4, 6], [2, 6], [2, 10], [10, 10], [10, 7], [16, 7], [16, 11], [18, 11], [18, 3], [20, 3]],
+    islands: PIRATE_ISLANDS,
+    bridges: PIRATE_BRIDGES, // Steg am Schiff (0,3), Brücke West-Mitte (7–8,10), Brücke Mitte-Schatzinsel (13,7)
+    water: PIRATE_WATER,
+    obstacles: [[1, 8], [19, 9]], // je ein Hindernis auf West- und Schatzinsel
+    obstacleReason: 'Hier steht eine Palme oder ein Fels',
+    flagTiles: [[0, 1]], // Wellenfahne über dem Eingang, steht im Wasser (kein Bauplatz geht verloren) (Test: flagTilesOf)
+    // Hai und Strudel (B-289): vorerst nur Position, ohne Wirkung; grauer Platzhalter in render.js (HAZARD_STYLE)
+    hazards: [{ kind: 'shark', tile: [8, 11] }, { kind: 'whirl', tile: [13, 5] }],
+    noNightmare: true, // Albtraum kommt später (eigener Brief)
+    noEndless: true,
+    // grauer Bau: Wiesen-Palette ohne eigenes Theme; Wasserkacheln und Hai/Strudel-Platzhalter zeichnet render.js darüber
+    theme: { painted: true },
+  },
   // Nachtfriedhof (B-211): Schlangenweg links oben -> rechts unten, zwei Friedhöfe schicken Skelett-Trupps über
   // kurze Nebenwege in den Hauptweg (B-210). Optik: B-246 (Gräberallee, Moorpfad), gezeichnet in src/painted-graveyard.js.
   graveyard: {
@@ -478,6 +514,9 @@ export const TUNNEL_STYLE = {
   entry: { cycle: 6, burst: 1.8, fade: 0.2, eyes: [[-10, -8]], eyeSize: [9, 5.5], glow: [-5.5, -5.25], lamp: [-12, -20],
     puffs: [[-14, 14, 8], [-17, 7, 6], [-17, 21, 6], [-10, 11, 5], [-9, 18, 4.5], [-21, 14, 5]] },
 };
+// B-289: grauer Platzhalter für Hai und Strudel (MAPS.<id>.hazards, nur Optik, noch ohne Wirkung): Scheibe stone-b mit
+// Kontur ink (Radius Anteil Kachel, Deckkraft), Buchstabe in ink (Schriftgröße Anteil Kachel)
+export const HAZARD_STYLE = { fill: '#b9a283', alpha: 0.7, outline: '#2b1a10', lineWidth: 2, r: 0.32, font: 0.4, letter: { shark: 'H', whirl: 'S' } };
 export const DEFAULT_MAP_ID = 'meadow';
 
 // B-093: Fortschritt im localStorage (Schlüssel mit Version, damit spätere Formate sauber neu beginnen).
@@ -1226,7 +1265,7 @@ export const SCREENS = { thumb: { width: 344, height: 240 }, pageSize: 5, tabsMa
 export const MAP_BOOKS = [
   { id: 'k1', title: 'Aufbruch',    maps: ['meadow', 'ice', 'volcano'],  emblem: 'leaf' },
   { id: 'k2', title: 'Umzingelt',   maps: ['graveyard', 'twin', 'fork'], emblem: 'arrows' },
-  { id: 'k3', title: 'Wunderwerke', maps: ['race', 'mine'],              emblem: 'pick' },
+  { id: 'k3', title: 'Wunderwerke', maps: ['race', 'mine', 'pirates'], emblem: 'pick' },
 ];
 export const MAP_BOOK_MAX = 4; // ist ein Buch voll, beginnt ein neues
 
@@ -2088,6 +2127,7 @@ export const SOUND = {
       fork:    { file: 'music-fork', gain: 1.6 },
       twin:    { file: 'music-twin', gain: 0.55 },
       volcano: { file: 'music-volcano', gain: 0.6 },
+      pirates: { file: 'music-old-tower-inn', gain: 1 }, // B-289: vorerst wie die Wiese (eigener Titel entscheidet der Mensch)
       graveyard: { file: 'music-graveyard', gain: 0.6 }, // eigener Titel (Mensch 04.12.), RMS 0,201
       race:    { file: 'music-race', gain: 1.4 }, // eigener Titel (Mensch 05.12.), RMS 0,124; +3 dB (Mensch: zu leise)
       mine:    { file: 'music-mine', gain: 1 }, // King's Feast (Mensch 05.12.), RMS 0,187; +3,5 dB (Mensch: zu leise)

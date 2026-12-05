@@ -4348,3 +4348,79 @@ test('B-281: Ring-Albtraum Flitzer, Fledermaus, Irrlicht in frühen Wellen stär
   assert.deepEqual(modeModifiers('normal', 'race'), {}, 'Normalmodus ohne');
   assert.deepEqual(createGame({ mapId: 'race', mode: 'nightmare' }).modifiers.earlyHp, E, 'im Spiel gesetzt');
 });
+
+// ---------- B-289: Pirateninseln (grauer Weg) ----------
+test('B-289 Pirateninseln: Weg vom linken Rand über drei Inseln und Brücken rechts hinaus, Brücken auf dem Weg, Wasser nie auf dem Weg', () => {
+  const m = MAPS.pirates;
+  const w = m.waypoints;
+  assert.deepEqual(w[0], [-1, 3], 'Start links am Schiff');
+  assert.equal(w.at(-1)[0], COLS, 'Ausgang rechts zur Truhe');
+  for (let i = 1; i < w.length; i++) assert.ok(w[i][0] === w[i - 1][0] || w[i][1] === w[i - 1][1], `Segment ${i} gerade`);
+  const s = createGame({ mapId: 'pirates' });
+  const path = pathTiles(w);
+  assert.ok(path.size >= 46 && path.size <= 52, `Weglänge ${path.size} nahe am Vulkan`);
+  const island = new Set(m.islands.flat().map(([c, r]) => `${c},${r}`));
+  assert.equal(m.islands.length, 3, 'drei Inseln');
+  // Brücken: Wegkacheln, die nicht auf einer Insel liegen; genau die Wegkacheln über dem Wasser
+  const inField = (k) => { const [c, r] = k.split(',').map(Number); return c >= 0 && c < COLS && r >= 0 && r < ROWS; };
+  const overWater = [...path].filter((k) => inField(k) && !island.has(k)).sort();
+  assert.deepEqual(m.bridges.map(([c, r]) => `${c},${r}`).sort(), overWater);
+  for (const [c, r] of m.bridges) assert.ok(s.blocked.has(`${c},${r}`), `Brücke ${c},${r} auf dem Weg`);
+  for (const k of s.water) assert.ok(!s.blocked.has(k), `Wasser ${k} nicht auf dem Weg`);
+  // jede Kachel ist genau eins: Insel oder Brücke oder Wasser
+  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+    const k = `${c},${r}`;
+    assert.equal([island.has(k), m.bridges.some(([a, b]) => a === c && b === r), s.water.has(k)].filter(Boolean).length, 1, k);
+  }
+  // Wasser zwischen den Inseln: die Brücken überspannen echtes Wasser (Nachbarn quer zur Laufrichtung sind Wasser)
+  assert.ok(s.water.has('7,9') && s.water.has('7,11') && s.water.has('8,9') && s.water.has('8,11'), 'Brücke West-Mitte über Wasser');
+  assert.ok(s.water.has('13,6') && s.water.has('13,8'), 'Brücke Mitte-Schatzinsel über Wasser');
+  // Albtraum und Endlos vorerst aus
+  assert.equal(m.noNightmare, true);
+  assert.equal(m.noEndless, true);
+});
+
+test('B-289 Pirateninseln: Bauen nur auf Inseln, Wasser abgelehnt, Baufläche mindestens 48 % der freien Kacheln', () => {
+  const s = createGame({ mapId: 'pirates' });
+  s.gold = 99999;
+  assert.deepEqual(canBuild(s, 7, 5), { ok: false, reason: 'Hier ist Wasser' });
+  assert.equal(buildTower(s, 'arrow', 7, 5).ok, false);
+  assert.ok(canBuild(s, 3, 8).ok, 'Westinsel');
+  assert.ok(canBuild(s, 11, 12).ok, 'Mittelinsel');
+  assert.ok(canBuild(s, 17, 9).ok, 'Schatzinsel');
+  assert.equal(buildTower(s, 'arrow', 3, 8).ok, true);
+  assert.match(canBuild(s, ...MAPS.pirates.obstacles[0]).reason, /Palme|Fels/);
+  let free = 0, buildable = 0;
+  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+    if (s.blocked.has(`${c},${r}`)) continue;
+    free++;
+    if (canBuild(s, c, r).ok || (c === 3 && r === 8)) buildable++;
+  }
+  assert.ok(buildable / free >= 0.48, `Baufläche ${(100 * buildable / free).toFixed(1)} %`);
+  assert.ok(MAPS.pirates.obstacles.length <= 2, 'höchstens zwei Hindernisse');
+});
+
+test('B-289 Pirateninseln: Hai und Strudel nur als Position im Wasser neben einer Brücke, ohne Wirkung', () => {
+  const s = createGame({ mapId: 'pirates' });
+  const hz = MAPS.pirates.hazards;
+  assert.deepEqual(hz.map((h) => h.kind).sort(), ['shark', 'whirl']);
+  for (const { kind, tile: [c, r] } of hz) {
+    assert.ok(s.water.has(`${c},${r}`), `${kind} im Wasser`);
+    const d = Math.min(...MAPS.pirates.bridges.map(([a, b]) => Math.abs(a - c) + Math.abs(b - r)));
+    assert.ok(d <= 2, `${kind} neben einer Brücke (Abstand ${d})`);
+  }
+  // ohne Wirkung: Gegner laufen wie ohne hazards (gleiche Lebenspunkte und Position nach einigen Sekunden)
+  const a = createGame({ mapId: 'pirates' });
+  const b = createGame({ mapId: 'pirates' });
+  const saved = MAPS.pirates.hazards;
+  MAPS.pirates.hazards = [];
+  try {
+    spawnEnemy(a, 'grunt', 1); spawnEnemy(b, 'grunt', 1);
+    a.enemies[0].dist = b.enemies[0].dist = a.path.length * 0.3;
+    for (let i = 0; i < 100; i++) update(a, 1 / 30);
+  } finally { MAPS.pirates.hazards = saved; }
+  for (let i = 0; i < 100; i++) update(b, 1 / 30);
+  assert.equal(a.enemies.length, 1, 'Gegner noch unterwegs');
+  assert.equal(a.enemies[0]?.dist, b.enemies[0]?.dist);
+  assert.equal(a.enemies[0]?.hp, b.enemies[0]?.hp);
+});

@@ -420,11 +420,11 @@ const shelfState = (page) => page.evaluate(() => {
 const BOOK_W = { 1280: [395, 395, 316], 844: [267, 267, 214], 667: [210, 210, 168] };
 const BOOK_Y = { 1280: [296, 344, 640], 844: [190, 164, 354], 667: [179, 165, 344] };
 for (const [w, h, m] of [[1280, 800, false], [844, 390, true], [667, 375, true]]) {
-  test(`B-284 Regal ${w}x${h}: 8 Lesezeichen sichtbar, Bücher nach Bauvorlage, Namen ganz, Tippziele >= 44, kein Scrollen`, async () => {
+  test(`B-284 Regal ${w}x${h}: alle Lesezeichen sichtbar, Bücher nach Bauvorlage, Namen ganz, Tippziele >= 44, kein Scrollen`, async () => {
     const { ctx, page, errors } = await open({ width: w, height: h }, ALL_WON, m ? { hasTouch: true, isMobile: true } : {}, { shelf: true });
     const s = await shelfState(page);
     assert.equal(s.bms.length, MAP_ORDER.length);
-    assert.equal(s.bms.filter((b) => b.visible).length, 8, '8 Lesezeichen sichtbar');
+    assert.equal(s.bms.filter((b) => b.visible).length, MAP_ORDER.length, 'je Karte ein Lesezeichen sichtbar'); // B-289: 9 mit den Pirateninseln
     assert.ok(s.scrollH <= s.vh, `kein Scrollen ${s.scrollH} > ${s.vh}`);
     const [by, bh, boardY] = BOOK_Y[w];
     s.books.forEach((b, i) => assert.ok(near(b.width, BOOK_W[w][i], 2) && near(b.top, by, 2) && near(b.height, bh, 2), `Buch ${i} ${JSON.stringify(b)}`));
@@ -708,7 +708,7 @@ for (const [w, h, m] of [[1366, 768, false], [740, 360, true]]) {
   test(`B-284 Regal ${w}x${h}: kein Scrollen, alle Namen ganz, Umschalter überlappt Titel nicht`, async () => {
     const { ctx, page, errors } = await open({ width: w, height: h }, ALL_THREE, m ? { hasTouch: true, isMobile: true } : {}, { shelf: true });
     const s = await shelfState(page);
-    assert.equal(s.bms.filter((b) => b.visible).length, 8);
+    assert.equal(s.bms.filter((b) => b.visible).length, MAP_ORDER.length); // B-289: je Karte eins
     assert.ok(s.scrollH <= s.vh, `kein Scrollen ${s.scrollH} > ${s.vh}`);
     // 740x360: Umschalter und Titel stoßen bündig aneinander (Rundung < 1 px)
     assert.ok(s.mode.right <= s.title.left + 1, `Umschalter ${s.mode.right} überlappt Titel ${s.title.left}`);
