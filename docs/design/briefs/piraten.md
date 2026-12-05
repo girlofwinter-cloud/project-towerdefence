@@ -39,4 +39,5 @@ Eine Piratenkarte im Look einer Schatzkarte. Gebaut wird nur auf 3 bis 4 Inseln,
 - Albtraum-Variante (z. B. Sturm-Nacht): eigener Brief.
 
 ## Nächster Schritt
-`/design` mit diesem Brief: zwei Zielbilder (A und B) als Fläche mit Außenrand, danach Weg in grau (Ablauf "Neue Karte"); Bau nur auf dem Testserver.
+Ablauf „Neue Karte“ (`.claude/skills/design/SKILL.md` 7a): Zuerst baut der developer Inseln, Brücken und Weg grau im echten 20x14-Raster (Bauen nur auf Inseln, ~35–45 %; Weg lang genug, dass die Karte nicht leichter als der Vulkan wird), nur Testserver; der Mensch spielt und gibt frei. Danach `/design` auf Raster-Screenshots (1280x800, 844x390), Stil A (Comic) als Grundlage.
+Hinweis: Die Stil-Konzepte A/B (https://claude.ai/artifact/JRRgTSYmiD38h5U3i884Tq) entstanden versehentlich vor dem Weg; sie gelten nur als Stimmungsbild, ihr Insel- und Weg-Vorschlag ist unverbindlich.
