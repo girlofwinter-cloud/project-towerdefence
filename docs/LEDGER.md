@@ -614,3 +614,8 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 - Ergebnis: Test „Stufe 3 nicht übermächtig“ erlaubt höchstens 3 statt 2 Karten mit vollen Leben (seit Bergwerk 3)
 - Tests: npm run test:balance grün (32)
 - Entscheidungen: Mensch 05.12. nach Spieltest: Stufe 3 nicht übermächtig, Bergwerk ist schwer
+
+## 2026-12-05 · Brief Bücher-Übersicht (orchestrator)
+- Ergebnis: /grillme zum Startmenü mit Kapitel-Büchern, Brief `docs/design/briefs/buecher-uebersicht.md`, Idee B-284 (vorschlag)
+- Tests: keine (nur Doku)
+- Entscheidungen: Mensch 05.12.: Kapitel 3/3/2 nach Fortschritt, alle offen, Modus im Buch, erst /design
