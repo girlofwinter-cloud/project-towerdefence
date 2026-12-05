@@ -350,10 +350,27 @@ export const PIRATES_SCENE = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-
 <rect x="-87.6" y="53.2" width="36.8" height="12.8" rx="2.4" fill="#a4672f" stroke="#2b1a10" stroke-width="2.8"/>
 <path d="M-113.2 74C-86 66 -49.2 66 -22 74C-15.6 106 -15.6 138 -22 166.8C-49.2 160.4 -86 160.4 -113.2 166.8C-119.6 138 -119.6 106 -113.2 74Z" fill="#fff3d2" stroke="#2b1a10" stroke-width="3.6" stroke-linejoin="round"/>
 <path d="M-111.6 90C-86 83.6 -49.2 83.6 -20.4 90M-114 150.8C-86 144.4 -49.2 144.4 -19.6 150.8" fill="none" stroke="#c4452f" stroke-width="7.2"/>
-<circle cx="-67.6" cy="118.8" r="17.6" fill="#2b1a10"/>
-<circle cx="-74" cy="116.4" r="4.4" fill="#fff3d2"/>
-<circle cx="-61.2" cy="116.4" r="4.4" fill="#fff3d2"/>
-<rect x="-74.8" y="126.8" width="14.4" height="7.2" rx="1.6" fill="#fff3d2"/>
+<path d="M-87.6 102.8L-47.6 139.6M-47.6 102.8L-87.6 139.6" stroke="#2b1a10" stroke-width="8" stroke-linecap="round"/>
+<path d="M-87.6 102.8L-47.6 139.6M-47.6 102.8L-87.6 139.6" stroke="#fff3d2" stroke-width="4" stroke-linecap="round"/>
+<circle cx="-90" cy="102" r="3.6" fill="#fff3d2" stroke="#2b1a10" stroke-width="2"/>
+<circle cx="-86" cy="98.8" r="3.6" fill="#fff3d2" stroke="#2b1a10" stroke-width="2"/>
+<circle cx="-45.2" cy="102" r="3.6" fill="#fff3d2" stroke="#2b1a10" stroke-width="2"/>
+<circle cx="-49.2" cy="98.8" r="3.6" fill="#fff3d2" stroke="#2b1a10" stroke-width="2"/>
+<circle cx="-90" cy="140.4" r="3.6" fill="#fff3d2" stroke="#2b1a10" stroke-width="2"/>
+<circle cx="-86" cy="143.6" r="3.6" fill="#fff3d2" stroke="#2b1a10" stroke-width="2"/>
+<circle cx="-45.2" cy="140.4" r="3.6" fill="#fff3d2" stroke="#2b1a10" stroke-width="2"/>
+<circle cx="-49.2" cy="143.6" r="3.6" fill="#fff3d2" stroke="#2b1a10" stroke-width="2"/>
+<rect x="-76.4" y="124.4" width="17.6" height="10.4" rx="4.8" fill="#fff3d2" stroke="#2b1a10" stroke-width="2.4"/>
+<circle cx="-67.6" cy="116.4" r="15.2" fill="#fff3d2" stroke="#2b1a10" stroke-width="2.8"/>
+<rect x="-75.6" y="123.6" width="16" height="4" fill="#fff3d2"/>
+<path d="M-70.8 130L-70.8 134M-67.6 130L-67.6 134.8M-64.4 130L-64.4 134" stroke="#2b1a10" stroke-width="1.3" stroke-linecap="round"/>
+<ellipse cx="-73.6" cy="116.4" rx="3.7" ry="4.5" fill="#2b1a10"/>
+<ellipse cx="-61.6" cy="116.4" rx="3.7" ry="4.5" fill="#2b1a10"/>
+<circle cx="-72.4" cy="114.8" r="1.4" fill="#ffffff"/>
+<circle cx="-60.4" cy="114.8" r="1.4" fill="#ffffff"/>
+<ellipse cx="-78.8" cy="122.8" rx="2.9" ry="1.8" fill="#f29a8e" opacity="0.85"/>
+<ellipse cx="-56.4" cy="122.8" rx="2.9" ry="1.8" fill="#f29a8e" opacity="0.85"/>
+<path d="M-71.6 123.6Q-67.6 127.6 -63.6 123.6" fill="none" stroke="#2b1a10" stroke-width="1.6" stroke-linecap="round"/>
 <path d="M-162.8 203.6L26 203.6C19.6 245.2 -4.4 267.6 -38 270.8L-113.2 270.8C-142 267.6 -158 237.2 -162.8 203.6Z" fill="#8a5326" stroke="#2b1a10" stroke-width="4" stroke-linejoin="round"/>
 <path d="M-158 222.8L21.2 222.8" stroke="#c88a4c" stroke-width="5.6"/>
 <path d="M-158 219.6L21.2 219.6M-156.4 226.8L19.6 226.8" stroke="#2b1a10" stroke-width="1.6"/>
@@ -578,6 +595,22 @@ export const PIRATES_SHARK = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-
 <circle cx="7.7" cy="-1.9" r="2.4" fill="#fff3d2" stroke="#2b1a10" stroke-width="1"/>
 <circle cx="8.6" cy="-1.4" r="1.1" fill="#2b1a10"/>
 <path d="M3.8 -5.3L9.6 -7.2" stroke="#2b1a10" stroke-width="1.4" stroke-linecap="round"/>
+<path d="M-21.1 9.6L21.1 9.6" stroke="#e8fbff" stroke-width="1.9" stroke-linecap="round"/>
+</svg>`;
+
+// Hai beim Biss (Maul offen), gleicher Ursprung wie PIRATES_SHARK
+export const PIRATES_SHARK_BITE = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-30 -30 60 50" width="60" height="50">
+<!-- Biss-Pose: gleicher Ursprung wie shark.svg (Anker 381.2, 514), Maul weit offen -->
+<ellipse cx="0" cy="8" rx="16.8" ry="4" fill="none" stroke="#e8fbff" stroke-width="2" stroke-dasharray="5.6 4"/>
+<path d="M-14.4 0L-7.7 -21.1C-2.9 -14.4 1 -6.7 1.9 -1.9Z" fill="#7d93a8" stroke="#2b1a10" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M-22.1 9.6C-20.2 -3.8 -2.9 -9.6 11.5 -6.8C18.2 -5.6 22.6 -6.4 24.5 -8.6L21.1 9.6Z" fill="#7d93a8" stroke="#2b1a10" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M-4.8 3.4Q9.6 -3.4 24 -7.2Q19.2 2 21.1 9.6Q7.7 9.1 -4.8 3.4Z" fill="#8a2430" stroke="#2b1a10" stroke-width="1.4" stroke-linejoin="round"/>
+<path d="M2.9 7.4Q11.5 4.3 19.2 8.6Q10.6 9.6 2.9 7.4Z" fill="#e0707a"/>
+<path d="M-1.9 1.9L0 4.6L1.9 0.8L3.8 3.6L5.8 -0.2L7.7 2.6L9.6 -1L11.5 1.9L13.4 -1.9L15.4 1L17.3 -2.9L19.2 -0.2L21.6 -4.8Z" fill="#ffffff" stroke="#2b1a10" stroke-width="0.9" stroke-linejoin="round"/>
+<path d="M-1 4.8L1 2.9L2.9 6.2L4.8 4.3L6.7 7.4L8.6 5.3L10.6 8.4L12.5 6.2L14.4 8.9L16.3 6.7L18.2 9.1L20.2 7.2L21.1 9.4Z" fill="#ffffff" stroke="#2b1a10" stroke-width="0.9" stroke-linejoin="round"/>
+<circle cx="7.2" cy="-5.3" r="2.6" fill="#fff3d2" stroke="#2b1a10" stroke-width="1"/>
+<circle cx="8.2" cy="-4.8" r="1.2" fill="#2b1a10"/>
+<path d="M3.4 -8.6L10.6 -7.2" stroke="#2b1a10" stroke-width="1.6" stroke-linecap="round"/>
 <path d="M-21.1 9.6L21.1 9.6" stroke="#e8fbff" stroke-width="1.9" stroke-linecap="round"/>
 </svg>`;
 

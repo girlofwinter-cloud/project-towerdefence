@@ -4436,6 +4436,9 @@ function distOnTile(s, c, r) {
   }
   return ds[Math.floor(ds.length / 2)];
 }
+// Biss auslösen und bis nach dem Zuschnappen (snapDelay) weiterlaufen lassen
+const SNAP_FRAMES = Math.ceil(SHARK.snapDelay * 60) + 1;
+function snapAll(s) { for (let i = 0; i < SNAP_FRAMES; i++) update(s, 1 / 60); }
 function preyAt(s, type, c, r, elite = null) {
   const e = spawnEnemy(s, type, 5, null, elite) || s.enemies[s.enemies.length - 1];
   e.dist = distOnTile(s, c, r);
@@ -4444,7 +4447,7 @@ function preyAt(s, type, c, r, elite = null) {
   return e;
 }
 
-test('B-289 Hai: frisst Boss und Schild-Gegner vollständig, Gold, Abschuss und Ereignis sharkBite wie bei einem Abschuss', () => {
+test('B-289 Hai: springt (sharkBite), schnappt nach snapDelay zu (sharkSnap) und frisst Boss und Schild-Gegner vollständig, Gold wie Abschuss', () => {
   for (const [type, elite] of [['boss', null], ['shielded', 'shield'], ['tank', null], ['bat', null]]) {
     const s = createGame({ mapId: 'pirates' });
     const e = preyAt(s, type, ...SHARK.bridge[0]);
@@ -4452,15 +4455,18 @@ test('B-289 Hai: frisst Boss und Schild-Gegner vollständig, Gold, Abschuss und 
     const gold = s.gold, kills = s.kills;
     s.shark.timer = 1e-6;
     update(s, 1 / 60);
+    const bite = s.effects.find((fx) => fx.kind === 'sharkBite');
+    assert.ok(bite && bite.type === type && bite.x === e.x && bite.y === e.y && bite.snap === SHARK.snapDelay, 'Sprung mit Position und Gegner');
+    assert.equal(s.enemies.includes(e), true, `${type}: erst beim Zuschnappen weg`);
+    snapAll(s);
     assert.equal(s.enemies.includes(e), false, `${type} gefressen`);
+    assert.ok(s.effects.some((fx) => fx.kind === 'sharkSnap' && fx.id === e.id), 'Zuschnappen gemeldet');
     assert.equal(e.hp, 0, `${type}: hp 0 (Kill-Ton erkennt hp <= 0)`);
     assert.equal(s.gold - gold, e.reward, `${type}: Gold wie Abschuss`);
     assert.equal(s.kills - kills, 1);
     assert.equal(s.enemies.length, 0, 'keine neuen Gegner beim Fressen');
-    const bite = s.effects.find((fx) => fx.kind === 'sharkBite');
-    assert.ok(bite && bite.type === type && bite.x === e.x && bite.y === e.y, 'Ereignis mit Position und Gegner');
     assert.ok(s.effects.some((fx) => fx.kind === 'coin'), 'Münze wie bei Abschuss');
-    assert.ok(s.shark.timer >= SHARK.minInterval - 1 / 60 && s.shark.timer <= SHARK.maxInterval, 'Uhr neu gestartet');
+    assert.ok(s.shark.timer >= SHARK.minInterval - 1 && s.shark.timer <= SHARK.maxInterval, 'Uhr neu gestartet');
   }
 });
 
@@ -4478,6 +4484,7 @@ test('B-289 Hai: nur auf den Brückenkacheln, wartet bereit ohne Gegner dort, fr
   const b = preyAt(s, 'grunt', ...SHARK.bridge[1]); // weiter vorne auf dem Weg
   assert.ok(b.dist > a.dist);
   update(s, 1 / 60);
+  snapAll(s);
   assert.equal(s.enemies.includes(b), false, 'vorderster gefressen');
   assert.equal(s.enemies.includes(a), true, 'nur einer je Biss');
   assert.ok(s.shark.timer > 0);
@@ -4517,5 +4524,20 @@ test('B-289 Hai: andere Karten ohne Hai und unverändert, im Albtraum frisst er 
   const e = preyAt(n, 'boss', ...SHARK.bridge[1]);
   n.shark.timer = 1e-6;
   update(n, 1 / 60);
+  snapAll(n);
   assert.equal(n.enemies.includes(e), false, 'Albtraum: gefressen');
+});
+
+test('B-289 Hai: stirbt der Gegner vor dem Zuschnappen anders, geht der Biss ins Leere (kein doppeltes Gold)', () => {
+  const s = createGame({ mapId: 'pirates' });
+  const e = preyAt(s, 'grunt', ...SHARK.bridge[0]);
+  s.shark.timer = 1e-6;
+  update(s, 1 / 60);
+  const gold = s.gold;
+  e.hp = 0; // z. B. von einem Turm getroffen
+  snapAll(s);
+  assert.equal(s.enemies.includes(e), false);
+  assert.ok(!s.effects.some((fx) => fx.kind === 'sharkSnap'), 'kein Zuschnappen');
+  assert.equal(s.gold - gold, e.reward, 'Gold nur einmal');
+  assert.equal(s.shark.pending, null);
 });

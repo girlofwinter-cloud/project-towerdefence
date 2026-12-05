@@ -5,7 +5,7 @@
 import { VIEW_WIDTH, VIEW_HEIGHT, FRAME_MARGIN, PIRATE_MOTION, TILE, PAINTED_STYLE } from './config.js';
 import { parseFigure, drawElements, GRADIENTS } from './svg-figure.js';
 import { FLAG } from './render-painted.js';
-import { PIRATES_SCENE, PIRATES_SHARK, PIRATES_WHIRL, PIRATES_CURL, PIRATES_CURLS } from './scenes/pirates-scene.js';
+import { PIRATES_SCENE, PIRATES_SHARK, PIRATES_SHARK_BITE, PIRATES_WHIRL, PIRATES_CURL, PIRATES_CURLS } from './scenes/pirates-scene.js';
 
 // Szenen, die als fertige SVG vorliegen (MAPS.<id>.theme.painted.scene)
 const SCENES = { pirates: PIRATES_SCENE };
@@ -16,6 +16,7 @@ function figures() {
     parsed = {
       scenes: {},
       shark: parseFigure(PIRATES_SHARK).all,
+      sharkBite: parseFigure(PIRATES_SHARK_BITE).all,
       whirlBody: whirl.groups.filter((g) => g.name === 'main').flatMap((g) => g.els),
       eyes: [whirl.groups.find((g) => g.name === 'eye0').els, whirl.groups.find((g) => g.name === 'eye1').els],
       curl: parseFigure(PIRATES_CURL).all,
@@ -76,14 +77,26 @@ export async function rasterizeScene(name, { width, height }, { w, h, l, t }, fl
 // Hub einer Schwingung (0 -> amp -> 0) zur Zeit t in s, ease-in-out wie im Entwurf (Kosinus)
 const swing = (t, period, amp) => (amp * (1 - Math.cos((2 * Math.PI * t) / period))) / 2;
 
-// Lage des Hais (Rahmen-px) zur Zeit t; bite: laufender Biss { u: 0..1, x, y } (Gegner in Feld-px) oder null.
-// Biss: auf einem Sinusbogen vom Ruheplatz zum Gegner (Kopf biteDy unter ihm) und zurück; reduced motion: kein Sprung.
+// Fortschritt des Sprungs 0..1..0: bis zum Zuschnappen (snap s) hoch, danach bis life s zurück (je Viertel-Sinus)
+export function biteLift(bite) {
+  const t = bite.t ?? bite.u * (bite.life ?? 1), life = bite.life ?? 1, tp = bite.snap ?? life / 2;
+  if (t <= 0 || t >= life) return 0;
+  return t < tp ? Math.sin((Math.PI / 2) * (t / tp)) : Math.cos((Math.PI / 2) * ((t - tp) / (life - tp)));
+}
+// Maul offen: openLead s vor dem Zuschnappen bis zum Zuschnappen (danach normale Figur)
+export function biteOpen(bite, reduced = false) {
+  if (!bite || reduced) return false;
+  const tp = bite.snap ?? (bite.life ?? 1) / 2;
+  return bite.t >= tp - PIRATE_MOTION.shark.openLead && bite.t < tp;
+}
+// Lage des Hais (Rahmen-px) zur Zeit t; bite: laufender Biss { t, life, snap, x, y } (Gegner in Feld-px) oder null.
+// Biss: vom Ruheplatz zum Gegner (Kopf biteDy unter ihm), Höhepunkt beim Zuschnappen, und zurück; reduced: kein Sprung.
 export function sharkPose(t, reduced = false, bite = null) {
   const S = PIRATE_MOTION.shark;
   const [hx, hy] = S.anchor;
   const rest = [hx, hy - (reduced ? 0 : swing(t, S.period, S.bob))];
   if (!bite || reduced) return rest;
-  const k = Math.sin(Math.PI * Math.min(1, Math.max(0, bite.u)));
+  const k = biteLift(bite);
   const tx = bite.x + FRAME_MARGIN, ty = bite.y + FRAME_MARGIN + S.biteDy;
   return [rest[0] + (tx - rest[0]) * k, rest[1] + (ty - rest[1]) * k];
 }
@@ -119,12 +132,25 @@ export function drawPirateMotion(ctx, t, reduced = false, bite = null) {
     ctx.restore();
   });
   ctx.restore();
-  // Hai: wippt nach oben und zurück, um den Anker auf scale vergrößert; beim Biss Sprung zum Gegner
-  const [px, py] = sharkPose(tt, reduced, bite);
-  ctx.save();
-  ctx.translate(px, py);
-  ctx.scale(M.shark.scale, M.shark.scale);
-  drawElements(ctx, f.shark);
   ctx.restore();
+  // Hai in Ruhe unter den Figuren; springt er (Biss, ohne reduced motion), zeichnet ihn render.js über den Figuren
+  if (!sharkLeaps(bite, reduced)) drawShark(ctx, t, reduced, bite);
+}
+
+// Springt der Hai gerade (dann liegt er über den Gegnern, damit das Zuschnappen sichtbar ist)?
+export function sharkLeaps(bite, reduced = false) {
+  return !!bite && !reduced;
+}
+
+// Hai: wippt nach oben und zurück, um den Anker auf scale vergrößert; beim Biss Sprung zum Gegner, Maul kurz offen.
+// ctx steht im Feld wie bei drawPirateMotion.
+export function drawShark(ctx, t, reduced = false, bite = null) {
+  const f = figures(), S = PIRATE_MOTION.shark;
+  const [px, py] = sharkPose(reduced ? 0 : t, reduced, bite);
+  ctx.save();
+  ctx.translate(-FRAME_MARGIN, -FRAME_MARGIN);
+  ctx.translate(px, py);
+  ctx.scale(S.scale, S.scale);
+  drawElements(ctx, biteOpen(bite, reduced) ? f.sharkBite : f.shark);
   ctx.restore();
 }

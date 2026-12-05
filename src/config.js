@@ -325,8 +325,9 @@ export const MAPS = {
     // Hai (B-289, Mensch 05.12.): frisst ab und zu einen Gegner, der auf den Brückenkacheln bridge läuft, komplett (jeder
     // Typ, auch Boss und Schild), Gold wie ein Abschuss, auch im Albtraum. Abstand zufällig gleichverteilt
     // minInterval..maxInterval s Spielzeit; ist beim Ablauf niemand auf der Brücke, wartet er bereit auf den nächsten.
-    // seed: Start der Zufallsquelle, wenn createGame keinen seed bekommt. Der Strudel bleibt reine Optik.
-    hazards: [{ kind: 'shark', tile: [8, 11], bridge: [[7, 10], [8, 10]], minInterval: 12, maxInterval: 28, seed: 289 }, { kind: 'whirl', tile: [13, 5] }],
+    // seed: Start der Zufallsquelle, wenn createGame keinen seed bekommt. snapDelay: s vom Sprung bis zum Zuschnappen
+    // (dann ist der Gegner weg). Der Strudel bleibt reine Optik.
+    hazards: [{ kind: 'shark', tile: [8, 11], bridge: [[7, 10], [8, 10]], minInterval: 12, maxInterval: 28, seed: 289, snapDelay: 0.25 }, { kind: 'whirl', tile: [13, 5] }],
     noNightmare: true, // Albtraum kommt später (eigener Brief)
     noEndless: true,
     // gemalte Optik: fertige Szene-SVG (src/scenes/pirates-scene.js) statt gebauter Szene; Rückfall beim Laden: Wiesen-Palette
@@ -524,9 +525,11 @@ export const TUNNEL_STYLE = {
 // prefers-reduced-motion: alles in Anfangslage.
 // Hai (Mensch 05.12.): Figur um den Anker auf scale vergrößert; Anker so tief im Wasser, dass der Hai in Ruhe Brücke und
 // Weg (Zeile 10) nicht überdeckt. Biss (Ereignis sharkBite, Dauer biteLife s): schnellt zum Gegner hoch (Kopf biteDy px
-// unter ihm), schnappt und taucht ab; dazu splash Wassertropfen (Partikel des Frost-Treffers), reduced motion: nur splashStill.
+// unter ihm, Höhepunkt beim Zuschnappen nach snapDelay des hazards-Eintrags), zeigt openLead s davor die Biss-Figur
+// (Maul offen), schnappt zu und taucht ab; dazu splash Wassertropfen (Partikel des Frost-Treffers), reduced motion: nur
+// splashStill und kein Sprung.
 export const PIRATE_MOTION = {
-  shark: { anchor: [381.2, 526], bob: 3.2, period: 2.6, scale: 1.4, biteLife: 0.7, biteDy: 16, splash: 10, splashStill: 4,
+  shark: { anchor: [381.2, 526], bob: 3.2, period: 2.6, scale: 1.4, biteLife: 0.7, biteDy: 16, openLead: 0.12, splash: 10, splashStill: 4,
     splashSpeed: [60, 140], splashLife: [0.3, 0.5], splashSpread: 24, splashGap: 8 }, // Streuung bzw. Abstand still (px)
   whirl: { anchor: [590, 271.6], eyes: [[-6.8, -4.4], [6.8, -4.4]], spin: 6 },
   curl: { swing: 4, period: 3.2, phases: [0, -1.1, -2.2] },
@@ -2002,6 +2005,15 @@ export const SOUND = {
   // B-115: Ereignis-Töne (Bauen, Ausbauen, Verkaufen, Wellenstart, Sieg, Niederlage). Deutlich lauter als Schüsse,
   // zählen nicht gegen die gemeinsame Schuss-Grenze; je Art eigene Grenze (limit). layers = Synthese-Ersatz.
   events: {
+    // B-289: Hai schnappt zu (Synthese-Ersatz: dumpfer Schlag mit tiefem Knurren)
+    sharkBite: {
+      pitchVar: 0.05,
+      limit: { window: 0.3, perWindow: 1 },
+      layers: [
+        { type: 'noise', filter: 'lowpass', cutoff: 700, q: 0.8, duration: 0.12, gain: 0.6 },
+        { type: 'osc', wave: 'triangle', freq: 90, endFreq: 60, duration: 0.4, gain: 0.3, attack: 0.02 },
+      ],
+    },
     // Bauen: drei dumpfe Holzschläge
     build: {
       pitchVar: 0.04,
@@ -2114,6 +2126,8 @@ export const SOUND = {
       waveStart: { files: ['wave-start'], gain: 0.8, pitchVar: 0 },
       won:       { files: ['won'], gain: 0.9, pitchVar: 0 },
       lost:      { files: ['lost'], gain: 0.9, pitchVar: 0 },
+      // B-289: Hai schnappt zu (Kenney Impact + leises Knurren, siehe LIZENZ.md)
+      sharkBite: { files: ['shark-bite'], gain: 0.9, pitchVar: 0.05 },
     },
   },
   // Menü: Aufnahme fürs Buch-Aufschlagen (Kenney RPG Audio, CC0, siehe LIZENZ.md); die Synthese in menu bleibt Ersatz.

@@ -39,7 +39,7 @@ Fläche: Claude Design, Fläche "Pirateninseln" → `Karte-Pirateninseln.dc.html
 Fertige Dateien (vom designer erzeugt, wörtlich übernehmen):
 | Datei (Scratchpad `piraten/export/`) | Inhalt | Größe |
 |---|---|---|
-| `scene.svg` | ganze Szene, 561 Elemente (`path`, `circle`, `ellipse`, `rect`), keine `g`, `use`, `transform`, Muster, Clip, Filter oder Text | 88 KB |
+| `scene.svg` | ganze Szene, 578 Elemente (`path`, `circle`, `ellipse`, `rect`), keine `g`, `use`, `transform`, Muster, Clip, Filter oder Text | 88 KB |
 | `shark.svg` | Hai ruhig, 9 Elemente | 1 KB |
 | `whirl.svg` | Strudel ruhig, Körper + `<g data-part="eye0|eye1">` | 1 KB |
 | `curl.svg`, `curls.json` | Kringel-Form, 33 Stellen mit Phase 0–2 | < 1 KB |
@@ -68,7 +68,7 @@ Fertige Dateien (vom designer erzeugt, wörtlich übernehmen):
 ## Tests
 - Bleiben grün: `tests/game.test.js` B-289 (Weg, Bauen nur auf Inseln, Hai/Strudel-Position).
 - `tests/render.test.js` 'B-289 … graue Platzhalter …': Optik-Zähltest, darf auf "Szene statt Platzhalter" umgestellt werden (Regel 2, im PR begründen).
-- Neu `tests/painted.test.js`: (a) `parseFigure(PIRATES_SCENE)` liefert 561 Elemente, keines mit unbekanntem Verlauf, keine NaN-Box; (b) Hai- und Strudelanker liegen in ihrer Kachel ((8,11), (13,5)); (c) jede Kringel-Stelle liegt im Wasser (Kachel nicht Insel, oder im Rand).
+- Neu `tests/painted.test.js`: (a) `parseFigure(PIRATES_SCENE)` liefert 578 Elemente, keines mit unbekanntem Verlauf, keine NaN-Box; (b) Hai- und Strudelanker liegen in ihrer Kachel ((8,11), (13,5)); (c) jede Kringel-Stelle liegt im Wasser (Kachel nicht Insel, oder im Rand).
 
 ## Messbare Abnahme
 - Screenshot `#game` 1280x800, 1920x1080, 2560x1440, 844x390 gleicht `export-render.png` des designers (Weg, Brücken, Hai, Strudel, Schiffsbug, Truhe sichtbar; kein leerer Streifen am Rand).

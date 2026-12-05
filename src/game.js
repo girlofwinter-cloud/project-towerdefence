@@ -207,13 +207,27 @@ export function sharkInterval(state) {
   return sh.minInterval + nextRandom(state) * (sh.maxInterval - sh.minInterval);
 }
 // Uhr läuft mit der Spielzeit; abgelaufen wartet der Hai bereit (timer 0), bis ein Gegner auf einer Brückenkachel steht.
-// Dann frisst er den, der auf dem Weg am weitesten vorne ist, komplett (ohne Schaden, Schild und Schale; zählt wie ein
-// Abschuss: Gold, Statistik, Ton über removeDead) und meldet das Ereignis sharkBite (Position, Typ) für die Optik.
+// Dann springt er auf den, der auf dem Weg am weitesten vorne ist (Ereignis sharkBite: Position, Typ, snap), und schnappt
+// nach snapDelay s zu: frisst ihn komplett (ohne Schaden, Schild und Schale; zählt wie ein Abschuss: Gold, Statistik,
+// Ton über removeDead) und meldet sharkSnap (Biss-Ton). Ist er bis dahin schon anders gestorben, geht der Biss ins Leere.
 function sharkStep(state, dt) {
-  if (!state.shark) return;
-  state.shark.timer = Math.max(0, state.shark.timer - dt);
-  if (state.shark.timer > 0) return;
-  const tiles = sharkOf(state.mapId).bridge;
+  const sh = state.shark;
+  if (!sh) return;
+  const def = sharkOf(state.mapId);
+  if (sh.pending && state.time >= sh.pending.at - 1e-9) {
+    const e = state.enemies.find((x) => x.id === sh.pending.id);
+    sh.pending = null;
+    if (e && e.hp > 0) {
+      e.hp = 0;
+      e.eaten = true;
+      const rest = PIRATE_MOTION.shark.biteLife - def.snapDelay;
+      state.effects.push({ kind: 'sharkSnap', x: e.x, y: e.y, type: e.type, id: e.id, ttl: rest, max: rest });
+      removeDead(state);
+    }
+  }
+  sh.timer = Math.max(0, sh.timer - dt);
+  if (sh.timer > 0 || sh.pending) return;
+  const tiles = def.bridge;
   let prey = null;
   for (const e of state.enemies) {
     if (e.hidden || !(e.hp > 0)) continue;
@@ -222,12 +236,10 @@ function sharkStep(state, dt) {
     if (!prey || e.dist > prey.dist) prey = e;
   }
   if (!prey) return;
-  prey.hp = 0;
-  prey.eaten = true;
   const life = PIRATE_MOTION.shark.biteLife;
-  state.effects.push({ kind: 'sharkBite', x: prey.x, y: prey.y, type: prey.type, id: prey.id, ttl: life, max: life });
-  state.shark.timer = sharkInterval(state);
-  removeDead(state);
+  state.effects.push({ kind: 'sharkBite', x: prey.x, y: prey.y, type: prey.type, id: prey.id, snap: def.snapDelay, ttl: life, max: life });
+  sh.pending = { id: prey.id, at: state.time + def.snapDelay };
+  sh.timer = sharkInterval(state);
 }
 
 // B-213: Grabhügel auf Kachel (c, r), Seite des Hügels 'up' | 'down' | 'left' | 'right'

@@ -975,11 +975,11 @@ test('B-283 Bergwerk: bewegte Teile nicht mehr im festen Bild, Farben aus Tokens
 });
 
 // ---------- B-289: Pirateninseln, Szene als fertige SVG (Bauvorlage Karte-Pirateninseln.md) ----------
-test('B-289 Pirateninseln: Szene-SVG liest 561 Elemente, nur bekannte Verläufe, keine NaN-Box; Figuren lesbar', async () => {
+test('B-289 Pirateninseln: Szene-SVG liest 578 Elemente, nur bekannte Verläufe, keine NaN-Box; Figuren lesbar', async () => {
   const { parseFigure, GRADIENTS } = await import('../src/svg-figure.js');
   const { PIRATES_SCENE, PIRATES_SHARK, PIRATES_WHIRL, PIRATES_CURL } = await import('../src/scenes/pirates-scene.js');
   const els = parseFigure(PIRATES_SCENE).all;
-  assert.equal(els.length, 561); // Export 05.12.: Seeungeheuer im Feld-Wasser, Palmeninselchen unter dem Schiff
+  assert.equal(els.length, 578); // Export 05.12.: Seeungeheuer im Feld-Wasser, Palmeninselchen unter dem Schiff, Totenkopf neu
   assert.equal(els[0].grad, 'pirate-sea', 'Meer als erstes rect mit Verlauf');
   for (const el of els) {
     if (el.grad) assert.ok(GRADIENTS[el.grad], `Verlauf ${el.grad} bekannt`);
