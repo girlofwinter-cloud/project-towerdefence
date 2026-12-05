@@ -584,6 +584,44 @@ test('B-082: Reichweitenkreis ist Ring mit dezenter Fläche', async () => {
   assert.ok(strokes.some(([c, w]) => c === `rgba(255,255,255,${RANGE_STYLE.ringAlpha})` && w === RANGE_STYLE.ringWidth), 'Ring gezeichnet');
 });
 
+// B-291: auf Schnee (Pirateninseln im Albtraum) Ring und Fläche in ink, Ring gestrichelt; Normal-Look weiß wie bisher
+test('B-291: Reichweite im Albtraum der Pirateninseln dunkel gestrichelt (gewählter Turm und Bauvorschau), im Normal-Look weiß', async () => {
+  const { RANGE_STYLE } = await import('../src/config.js');
+  const { render } = await import('../src/render.js?reichweite-schnee');
+  const S = RANGE_STYLE.snow;
+  assert.deepEqual([S.ring, S.fill, S.dash], ['#2b1a10', '#2b1a10', [6, 5]]); // ink
+  assert.ok(S.fillAlpha <= RANGE_STYLE.maxFillAlpha);
+  const ink = `rgba(43,26,16,${RANGE_STYLE.ringAlpha})`;
+  const draw = (mode, ui) => {
+    const s = createGame({ mapId: 'pirates', mode });
+    s.gold = 9999;
+    const { tower } = buildTower(s, 'cannon', 3, 9);
+    assert.ok(tower, 'Turm auf der Westinsel (3,9)');
+    const strokes = [], fills = [];
+    const m = mockCtx();
+    let dash = [];
+    const spy = new Proxy(m.ctx, { get(t, k) {
+      if (k === 'stroke') return () => strokes.push([m.props.strokeStyle, m.props.lineWidth, dash]);
+      if (k === 'fill') return () => fills.push(m.props.fillStyle);
+      if (k === 'setLineDash') return (d) => { dash = d; };
+      if (k === 'restore') return () => { dash = []; t.restore(); };
+      return t[k];
+    }, set(t, k, v) { t[k] = v; return true; } });
+    render(spy, s, typeof ui === 'function' ? ui(tower) : ui);
+    return { strokes, fills };
+  };
+  const sel = (tower) => ({ selectedTowerId: tower.id });
+  const nm = draw('nightmare', sel);
+  assert.ok(nm.strokes.some(([c, w, d]) => c === ink && w === RANGE_STYLE.ringWidth && d.join() === '6,5'), 'Ring ink gestrichelt');
+  assert.ok(nm.fills.includes(`rgba(43,26,16,${S.fillAlpha})`), 'Fläche ink');
+  assert.ok(!nm.strokes.some(([c]) => c === `rgba(255,255,255,${RANGE_STYLE.ringAlpha})`), 'kein weißer Ring');
+  const prev = draw('nightmare', { hover: { col: 9, row: 6, ok: true }, buildType: 'arrow' });
+  assert.ok(prev.strokes.some(([c, , d]) => c === ink && d.join() === '6,5'), 'Bauvorschau ink gestrichelt');
+  const normal = draw('normal', sel);
+  assert.ok(normal.strokes.some(([c, w, d]) => c === `rgba(255,255,255,${RANGE_STYLE.ringAlpha})` && w === RANGE_STYLE.ringWidth && !d.length), 'Normal-Look weiß');
+  assert.ok(!normal.strokes.some(([c]) => c === ink));
+});
+
 test('Tester B-082/B-117: Rand-Turm, Hover null/Rand, Meteor-Zielkreis und Kartenwechsel crashen nicht; keine Inseln auf allen Karten', async () => {
   const { render } = await import('../src/render.js?tester082');
   const run = (s, ui) => { const m = mockCtx(); render(m.ctx, s, ui); return m; };
@@ -1176,6 +1214,9 @@ test('B-194 Bewegung: Teilchen je Karte höchstens 60 (Handy 28), reduced motion
   const eyes = Array.from({ length: 40 }, (_, i) => ({ x: -20, y: i * 10 }));
   for (const id of Object.keys(MAPS).filter((m) => !MAPS[m].noNightmare)) { // B-266: jede Karte mit Albtraum
     assert.ok(NM_MAPS[id], `${id}: eigene Albtraum-Datei`);
+    // B-291: Pirateninseln bewegen sich in der fertigen Szene (Polarlicht, Schnee, Orca: src/painted-pirates.js), nicht
+    // in dieser Schicht; Ersatz: Test „B-291 Bewegung“ in tests/painted.test.js (reduced motion still, Teilchenzahl)
+    if (id === 'pirates') { assert.deepEqual(motionParticles(id, false, eyes), [], 'pirates: keine doppelte Bewegung'); continue; }
     const d = motionParticles(id, false, eyes), h = motionParticles(id, true, eyes);
     assert.ok(d.length > 0 && d.length <= NM_MOTION.maxDesktop, `${id}: ${d.length} Teilchen`);
     assert.ok(h.length <= NM_MOTION.maxCompact && h.length <= d.length, `${id}: Handy ${h.length}`);
@@ -1488,7 +1529,7 @@ test('B-190: Render im Albtraum zeichnet alle Typen ohne Fehler', async () => {
 test('B-193 nmWoodDeco: SVG ohne NaN für alle 5 Holzarten, Eisenband je Trenner, Zuordnung Karte -> Holz', async () => {
   const { nmWoodDeco, nmWoodKind, NM_WOOD_OF_MAP, NM_WOOD_KINDS, NM_WOOD_OVERHANG, NM_STYLE_NAME } = await import('../src/nm-wood.js');
   const { MAP_ORDER } = await import('../src/progress.js');
-  assert.deepEqual(NM_WOOD_OF_MAP, { meadow: 'moss', ice: 'ice', fork: 'rust', twin: 'iron', volcano: 'ember', graveyard: 'iron', race: 'iron', mine: 'iron' }); // B-287a: Bergwerk
+  assert.deepEqual(NM_WOOD_OF_MAP, { meadow: 'moss', ice: 'ice', fork: 'rust', twin: 'iron', volcano: 'ember', graveyard: 'iron', race: 'iron', mine: 'iron', pirates: 'ice' }); // B-287a: Bergwerk, B-291: Pirateninseln
   for (const id of MAP_ORDER.filter((m) => !MAPS[m].noNightmare)) { // B-266: jede Karte mit Albtraum
     assert.ok(NM_WOOD_KINDS.includes(nmWoodKind(id, true)), `Holz für ${id}`);
     assert.ok(NM_STYLE_NAME[id], `Stilname für ${id}`);

@@ -4377,8 +4377,8 @@ test('B-289 Pirateninseln: Weg vom linken Rand über drei Inseln und Brücken re
   // Wasser zwischen den Inseln: die Brücken überspannen echtes Wasser (Nachbarn quer zur Laufrichtung sind Wasser)
   assert.ok(s.water.has('7,9') && s.water.has('7,11') && s.water.has('8,9') && s.water.has('8,11'), 'Brücke West-Mitte über Wasser');
   assert.ok(s.water.has('13,6') && s.water.has('13,8'), 'Brücke Mitte-Schatzinsel über Wasser');
-  // Albtraum und Endlos vorerst aus
-  assert.equal(m.noNightmare, true);
+  // B-291 (Mensch, Brief piraten-albtraum): Albtraum an; Endlos vorerst aus
+  assert.ok(!m.noNightmare);
   assert.equal(m.noEndless, true);
 });
 

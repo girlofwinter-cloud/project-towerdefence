@@ -98,6 +98,7 @@ function drawBackdrop() {
   }
   const W = img.canvas.width, H = img.canvas.height;
   backdrop.width = W; backdrop.height = H;
+  if (img.under) img.under(b); // B-291: Szene mit eigenem Meer (Wasser im Bild durchsichtig)
   b.drawImage(img.canvas, 0, 0);
   // Nach außen leicht dunkler: ab der Canvas-Kante von 0 bis sideZone.darken am Bildrand
   const dark = img.look === 'nightmare' ? 0 : PAINTED_STYLE.sideZone.darken; // B-194: im Albtraum keine Abdunklung

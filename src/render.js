@@ -14,8 +14,9 @@ import { beginMasterFx, drawMasterUnder, drawMasterOver, drawMasterTrails, displ
 import { drawNightmareMotion, drawWarmLights } from './render-nightmare.js';
 import { nightmareOf } from './nm-maps/index.js';
 import { setHalo } from './sprites.js';
+import { withAlpha } from './svg-figure.js';
 import { lavaGeometry, lavaGlowSpots, drawLavaGlow } from './render-lava.js';
-import { rasterizeScene, drawPirateMotion, drawShark, sharkLeaps } from './painted-pirates.js';
+import { rasterizeScene, drawPirateMotion, drawShark, sharkLeaps, sceneFor, hasUnderlay, drawUnderlay, drawSeaRaster } from './painted-pirates.js';
 
 // Stil 1: ganzer Canvas (Feld + Rand). Zeichnet den Rand und verschiebt das Feld um FRAME_MARGIN;
 // render() selbst rechnet weiter in Feldkoordinaten (Eingabe: main.js zieht den Rand ab).
@@ -195,13 +196,30 @@ export function drawSideMotion(ctx, state, ui) {
   if (look !== 'nightmare' && painted?.status !== 'ready') return false;
   const scene = painted?.scene;
   drawNightmareMotion(ctx, state, now() / 1000, !!(ui && ui.reducedMotion), !!ui?.compactMotion, scene?.eyes ?? NO_EYES, scene?.marks ?? NO_MARKS, look, motionExt);
-  if (MAPS[state.mapId]?.theme?.painted?.scene === 'pirates') drawPirateMotion(ctx, now() / 1000, !!(ui && ui.reducedMotion), sharkBiteOf(state)); // B-289: Kringel im Rand
+  if (MAPS[state.mapId]?.theme?.painted?.scene === 'pirates') {
+    // B-291: Szene mit eigenem Meer: Polarlicht-Spiegelung über dem Meer des #backdrop, die Szene (Inseln, Rand) darüber
+    // wieder ausgestanzt (gleiches Bild, gleiche Geräte-px wie diese Ebene), damit es nur im Wasser liegt
+    const name = sceneFor('pirates', look);
+    if (hasUnderlay(name) && painted?.status === 'ready' && typeof ctx.setTransform === 'function') {
+      drawUnderlay(ctx, name, now() / 1000, !!(ui && ui.reducedMotion), { sea: false });
+      ctx.save();
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.globalCompositeOperation = 'destination-out';
+      ctx.drawImage(painted.canvas, 0, 0);
+      ctx.restore();
+    }
+    drawPirateMotion(ctx, now() / 1000, !!(ui && ui.reducedMotion), sharkBiteOf(state), look); // B-289: Kringel im Rand
+  }
   return true;
 }
 // Fertiges Bild einer Karte samt Lage des Canvas darin (Geräte-px), für #backdrop in main.js; null solange keins da ist
 export function paintedImage(mapId) {
   const e = paintedCache.get(mapId);
-  return e?.status === 'ready' ? { canvas: e.canvas, key: e.key, look: e.look, ...e.size } : null;
+  if (e?.status !== 'ready') return null;
+  // B-291: Szene mit eigenem Meer (Wasser im Bild durchsichtig): under(b) malt das Meer vorher auf #backdrop
+  const name = sceneFor(MAPS[mapId]?.theme?.painted?.scene, e.look);
+  const under = hasUnderlay(name) ? (b) => drawSeaRaster(b, name, { width: e.canvas.width, height: e.canvas.height }, e.size) : null;
+  return { canvas: e.canvas, key: e.key, look: e.look, ...e.size, under };
 }
 // Größe des Canvas in Geräte-px aus der aktuellen Transformation (1 je Canvas-Einheit ohne getTransform)
 export function deviceSizeOf(ctx) {
@@ -236,7 +254,7 @@ function paintedFor(state, ctx) {
       const size = { w, h, l: x.l, t: x.t, r: x.r, b: x.b };
       const kx = VIEW_WIDTH / w, ky = VIEW_HEIGHT / h; // Geräte-px -> Spiel-px
       // B-289: Karten mit fertiger Szene-SVG (theme.painted.scene) zeichnen diese direkt, sonst gebaute Szene als Bild
-      const sceneName = MAPS[id].theme.painted.scene;
+      const sceneName = MAPS[id].theme.painted.scene && sceneFor(MAPS[id].theme.painted.scene, e.look); // B-291: Albtraum-Szene
       const full = { width: w + x.l + x.r, height: h + x.t + x.b };
       (sceneName ? rasterizeScene(sceneName, full, size, e.scene.flags)
         : rasterizePainted(buildPaintedSvg(state, { scene: e.scene, ext: { l: x.l * kx, t: x.t * ky, r: x.r * kx, b: x.b * ky } }), full))
@@ -311,7 +329,7 @@ export function render(ctx, state, ui) {
   // Stil 1: Türme und Gegner nach Fußpunkt sortiert (weiter unten = davor), Stufenmarken danach
   drawFigures(ctx, state, ui);
   // B-289: springender Hai über den Gegnern (Zuschnappen sichtbar)
-  if (MAPS[state.mapId]?.theme?.painted?.scene === 'pirates' && sharkLeaps(sharkBiteOf(state), reduced)) drawShark(ctx, now() / 1000, reduced, sharkBiteOf(state));
+  if (MAPS[state.mapId]?.theme?.painted?.scene === 'pirates' && sharkLeaps(sharkBiteOf(state), reduced)) drawShark(ctx, now() / 1000, reduced, sharkBiteOf(state), paintLook);
   for (const t of state.towers) drawTowerBadge(ctx, t, displayLevel(state, t));
   for (const t of state.towers) if (t.stunned > 0) drawTowerStun(ctx, t, state.time, reduced, displayLevel(state, t), wailGlow); // B-214
   drawMasterTrails(ctx, state, reduced);
@@ -336,10 +354,13 @@ function glowSpotsFor(state) {
 function drawGround(ctx, state, reduced = false) {
   const painted = paintedFor(state, ctx);
   if (painted) {
+    // B-291: Szene mit eigenem Meer: Meer und Polarlicht-Spiegelung pro Frame unter das Bild (Wasser darin durchsichtig)
+    const pirates = MAPS[state.mapId]?.theme?.painted?.scene === 'pirates' ? sceneFor('pirates', paintLook) : null;
+    if (pirates && hasUnderlay(pirates)) drawUnderlay(ctx, pirates, now() / 1000, reduced);
     drawPainted(ctx, painted); // Bild enthält Feld und Rand (HiDPI: in Geräte-px gerastert)
     if (!reduced && state.lava?.size) drawLavaGlow(ctx, glowSpotsFor(state), (typeof performance !== 'undefined' ? performance.now() : 0) / 1000);
   } else drawGroundPlain(ctx, state);
-  if (MAPS[state.mapId]?.theme?.painted?.scene === 'pirates') drawPirateMotion(ctx, now() / 1000, reduced, sharkBiteOf(state)); // B-289: Hai, Strudel, Kringel
+  if (MAPS[state.mapId]?.theme?.painted?.scene === 'pirates') drawPirateMotion(ctx, now() / 1000, reduced, sharkBiteOf(state), paintLook); // B-289: Hai, Strudel, Kringel (B-291: Albtraum mit Polarlicht und Schnee)
 }
 
 // B-289: laufender Biss des Hais aus dem Logik-Ereignis sharkBite ({ u, x, y }) oder null
@@ -525,7 +546,8 @@ export function nightOn(state, ui) {
 
 function drawHover(ctx, state, ui) {
   const selected = state.towers.find((t) => t.id === ui.selectedTowerId);
-  if (selected) rangeCircle(ctx, selected.x, selected.y, towerStats(selected, state.modifiers).range * TILE, `rgba(255,255,255,${RANGE_STYLE.fillAlpha})`);
+  const snow = snowRange(state); // B-291: auf Schnee dunkel gestrichelt
+  if (selected) rangeCircle(ctx, selected.x, selected.y, towerStats(selected, state.modifiers).range * TILE, rangeFill(snow), snow);
 
   // C4: Reichweite der nächsten Stufe (Maus/Fokus auf Verbessern im Turm-Ring), gestrichelt
   if (selected && ui.upgradePreview > 0) {
@@ -553,7 +575,7 @@ function drawHover(ctx, state, ui) {
   ctx.fillStyle = ok ? 'rgba(255,255,255,0.25)' : 'rgba(255,60,60,0.35)';
   ctx.fillRect(col * TILE, row * TILE, TILE, TILE);
   if (!ok || !Object.hasOwn(TOWER_TYPES, type)) return;
-  rangeCircle(ctx, x, y, TOWER_TYPES[type].range * TILE, `rgba(255,255,255,${RANGE_STYLE.fillAlpha})`);
+  rangeCircle(ctx, x, y, TOWER_TYPES[type].range * TILE, rangeFill(snow), snow);
   if (ringType) {
     ctx.save();
     ctx.globalAlpha *= RING_MENU.ghostAlpha;
@@ -562,14 +584,21 @@ function drawHover(ctx, state, ui) {
   }
 }
 
-function rangeCircle(ctx, x, y, r, fill) {
+// B-291: Reichweite auf Schnee (Pirateninseln im Albtraum): weißer Ring wäre unsichtbar, darum RANGE_STYLE.snow
+const snowRange = (state) => paintLook === 'nightmare' && MAPS[state.mapId]?.theme?.painted?.scene === 'pirates';
+const rangeFill = (snow) => (snow ? withAlpha(RANGE_STYLE.snow.fill, RANGE_STYLE.snow.fillAlpha) : `rgba(255,255,255,${RANGE_STYLE.fillAlpha})`);
+
+function rangeCircle(ctx, x, y, r, fill, snow = false) {
   ctx.beginPath();
   ctx.arc(x, y, r, 0, Math.PI * 2);
   ctx.fillStyle = fill;
   ctx.fill();
-  ctx.strokeStyle = `rgba(255,255,255,${RANGE_STYLE.ringAlpha})`;
+  ctx.save();
+  if (snow) ctx.setLineDash(RANGE_STYLE.snow.dash);
+  ctx.strokeStyle = snow ? withAlpha(RANGE_STYLE.snow.ring, RANGE_STYLE.ringAlpha) : `rgba(255,255,255,${RANGE_STYLE.ringAlpha})`;
   ctx.lineWidth = RANGE_STYLE.ringWidth;
   ctx.stroke();
+  ctx.restore();
 }
 
 // ---------- Türme ----------
