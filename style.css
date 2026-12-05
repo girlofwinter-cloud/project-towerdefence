@@ -54,7 +54,7 @@
   /* B-284 Teil C: Albtraum-Regal und Albtraum-Buch (Abzeichen-Platz, Kerzen, Pergament, Nachtschleier, Stimmung) */
   --nm-bark: #4e4060; --nm-bark-b: #2e2538; --nm-badge-empty-a: var(--nm-bark); --nm-badge-empty-b: var(--nm-bark-b); --nm-wax-a: #e8dcc0; --nm-wax-b: #b8a88a;
   --nm-parchment-a: #cdb98c; --nm-parchment-b: #bca679; --nm-parchment-edge: #8a7550; --nm-shade: rgba(14,11,26,.38);
-  --nm-moon: #d8f0ff; --nm-warm-light: #ffe2a0; --nm-fog: #c8d4f0; --nm-bush: #1e1a2c; --nm-eye-red: #ff3a3a; --nm-soulflame-core: #e6f6ff;
+  --nm-moon: #d8f0ff; --nm-warm-light: #ffe2a0; --lamp-glow: var(--nm-warm-light); --nm-fog: #c8d4f0; --nm-bush: #1e1a2c; --nm-eye-red: #ff3a3a; --nm-soulflame-core: #e6f6ff;
   --nm-rune-core: #f0dcff; --nm-rune-deep: #8a4aff; --nm-iron-dark: #4a4660; --badge-bronze-b: #8a4f24; --badge-silver-a: #ffffff; --badge-silver-b: #8f9aa6;
   /* C1 Lage, nur CSS (kein Warten auf resize): --u = CSS-px je Spiel-px. --view-w/-h, --field-w/-h, --frame setzt main.js einmal aus config.js.
      Seitenzonen mindestens --side-min breit (Fähigkeiten, Türme), Bänder oben/unten mindestens --band-min hoch (HUD, Wellenknopf). */
@@ -1328,6 +1328,27 @@ body.on-shelf .ob-hint:not([hidden]) { display: block; position: absolute; left:
 }
 @media (orientation: landscape) and (max-height: 519.98px) and (max-width: 700px) { .ob-nm { --corner: 22px; } body.on-shelf .ob-hint:not([hidden]) { left: 8px; } }
 @media (prefers-reduced-motion: reduce) { .sc-flame, .shelf-glow, .shelf-bat, .shelf-wisp { animation-name: none; } }
+/* B-285: Normal-Regal: Öllampe, Sanduhr, Staub, Holzmaserung, Messing und Goldprägung an den Büchern */
+.shelf-lamp, .shelf-hourglass, .shelf-lampglow, .shelf-dust, .shelf-grain, .sb-brass, .sb-cap { position: absolute; pointer-events: none; }
+.shelf-lamp, .shelf-hourglass { z-index: 13; } .shelf-lamp svg, .shelf-hourglass svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.shelf-lampglow { z-index: 11; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--lamp-glow) 50%, transparent), transparent);
+  animation: lamp-pulse 2.6s ease-in-out infinite; }
+.lamp-flame { transform-box: fill-box; transform-origin: 50% 100%; animation: nm-flicker 1.4s ease-in-out infinite; }
+.shelf-dust { z-index: 14; border-radius: 50%; background: var(--lamp-glow); box-shadow: 0 0 6px 2px color-mix(in srgb, var(--lamp-glow) 80%, transparent); animation: shelf-dust var(--dur) ease-in-out var(--delay) infinite; }
+.shelf-grain { left: 0; top: 24%; width: 100%; height: 76%; }
+@keyframes lamp-pulse { 50% { opacity: .55; } }
+@keyframes shelf-dust { 0%, 100% { translate: 0 0; opacity: .15; } 25% { translate: 16px -22px; opacity: .9; } 50% { translate: 4px -44px; opacity: 1; } 75% { translate: -14px -24px; opacity: .8; } }
+.shelf-view:not(.nm) .shelf-book { --corner: 26px; --orn-w: 96px; --orn-h: 18px; --orn-off: 22px; --cap-h: 10px; }
+.shelf-view:not(.nm)[data-size="Q"] .shelf-book { --corner: 16px; --orn-w: 56px; --orn-h: 11px; --orn-off: 10px; --cap-h: 6px; }
+.shelf-view:not(.nm)[data-size="K"] .shelf-book { --corner: 14px; --orn-w: 48px; --orn-h: 9px; --orn-off: 9px; --cap-h: 5px; }
+.sb-brass { inset: 0; }
+.brass-corner { position: absolute; width: var(--corner); height: var(--corner); }
+.brass-corner.tl { left: var(--spine); top: 0; } .brass-corner.tr { right: 0; top: 0; transform: rotate(90deg); }
+.brass-corner.br { right: 0; bottom: 0; transform: rotate(180deg); } .brass-corner.bl { left: var(--spine); bottom: 0; transform: rotate(270deg); }
+.sb-orn { position: absolute; left: calc(50% + var(--spine) / 2); width: var(--orn-w); height: var(--orn-h); transform: translateX(-50%); filter: drop-shadow(0 1px 0 rgba(43,26,16,.75)); }
+.sb-orn.top { top: var(--orn-off); } .sb-orn.bottom { bottom: var(--orn-off); transform: translateX(-50%) scaleY(-1); }
+.sb-cap { left: 0; width: 100%; height: var(--cap-h); } .sb-cap.top { top: 2px; } .sb-cap.bottom { bottom: 2px; transform: scaleY(-1); }
+@media (prefers-reduced-motion: reduce) { .shelf-lampglow, .lamp-flame, .shelf-dust { animation-name: none; } }
 /* Tisch bei Nacht (Buch offen im Albtraum): Bretter wie die Nachtwand, waagrecht */
 body.on-book #start-screen.nightmare { background: radial-gradient(ellipse 60% 55% at 50% 0, color-mix(in srgb, var(--night-ember) 16%, transparent), transparent),
   repeating-linear-gradient(180deg, var(--night-card-b) 0 158px, var(--night-b) 158px 161px, var(--nm-wood-moss-b) 161px 319px, var(--night-b) 319px 322px); }
