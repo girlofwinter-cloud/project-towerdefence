@@ -53,6 +53,7 @@ Bearbeitung: von Ogg Vorbis bzw. WAV nach AAC (.m4a, mono, 48 kbit/s) umgewandel
 | won.m4a | Music Jingles (kenney_music-jingles) | Sax jingles/jingles_SAX02.ogg | CC0 | normalisiert |
 | lost.m4a | Music Jingles (kenney_music-jingles) | Sax jingles/jingles_SAX07.ogg | CC0 | normalisiert |
 | book-open.m4a | RPG Audio (kenney_rpg-audio) | Audio/bookOpen.ogg + Audio/bookFlip2.ogg | CC0 | Menü-Buch: Deckel, nach 0,10 s Seitenrascheln (Faktor 0,8) gemischt, mono, Stille am Ende gekürzt, 0,04 s ausgeblendet, normalisiert (ca. 0,47 s); Albtraum spielt sie mit rate 0,78 |
+| shark-bite.m4a | Impact Sounds (kenney_impact-sounds) + „Monster Sound Effects Pack“ von Ogrebane (OpenGameArt, veröffentlicht am 16.12.2010, monster_sfx_pack.zip, https://opengameart.org/content/monster-sound-effects-pack) | Audio/impactPunch_heavy_000.ogg + monster-1.wav | CC0 | B-289 Hai-Biss: Stereo zu Mono, Zuschnappen (impactPunch_heavy_000) mit leisem Knurren darunter (monster-1, Faktor 0,28) gemischt, auf 0,62 s gekürzt, 0,08 s ausgeblendet, Lautstärke per RMS an death-*/cannon-* angeglichen (Spitze begrenzt) |
 
 ## Hintergrundmusik (B-116)
 

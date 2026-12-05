@@ -846,7 +846,7 @@ function restart({ resume = false } = {}) {
     }
     Object.assign(run, { record: endlessProgress(progress, id).bestWave, recordNoted: false, wave: state.wave, active: false, badge: endlessProgress(progress, id).badge ?? 0 });
   } else {
-    state = createGame({ mapId, mode, autoWave: ui.autoWave });
+    state = createGame({ mapId, mode, autoWave: ui.autoWave, seed: Math.floor(Math.random() * 2 ** 31) }); // B-289: Zufall des Hais
   }
   resultSaved = false;
   resultText = [];

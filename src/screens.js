@@ -9,6 +9,7 @@ import { badgeSvg, HORN_L, HORN_R, FACE, EYE_L, EYE_R } from './badge-art.js';
 import { createGame } from './game.js';
 import { drawTowerFigure, towerFootY } from './render-towers.js';
 import { buildPaintedSvg, rasterizePainted, paletteFor } from './render-painted.js';
+import { rasterizeSceneThumb, sceneGround } from './painted-pirates.js'; // B-289: Karten mit fertiger Szene-SVG
 
 export const STAR_COUNT = STAR_LIVES_SHARE.length;
 
@@ -203,6 +204,7 @@ const LOCK_SVG = '<svg class="map-lock" width="44" height="44" viewBox="0 0 44 4
 // ---------- Vorschaubilder (nur Browser) ----------
 // Gemaltes SVG der Karte klein rastern (Faktor 0.25), davon nur das Feld zeigen. Gecacht, eines nach dem anderen.
 // night (B-191): Vorschau im Albtraum-Look des Kartenstils; buildPaintedSvg malt ihn ab den Karten (B-194ff), bis dahin wie heute.
+// B-289: Karten mit fertiger Szene (theme.painted.scene) zeigen die Szene samt stillem Hai und Strudel (thumbSource).
 const THUMB_SCALE = 0.25;
 const thumbCache = new Map();
 let thumbQueue = Promise.resolve();
@@ -210,14 +212,23 @@ function thumbFor(mapId, night = false) {
   const key = `${mapId}|${night ? 'night' : 'day'}`;
   if (!thumbCache.has(key)) {
     thumbCache.set(key, thumbQueue = thumbQueue.then(() => new Promise((r) => setTimeout(r, 0)))
-      .then(() => rasterizePainted(buildPaintedSvg(createGame({ mapId }), { look: night ? 'nightmare' : 'normal' }), THUMB_SCALE))
+      .then(() => (thumbSource(mapId) === 'scene' ? rasterizeSceneThumb(MAPS[mapId].theme.painted.scene, THUMB_SCALE)
+        : rasterizePainted(buildPaintedSvg(createGame({ mapId }), { look: night ? 'nightmare' : 'normal' }), THUMB_SCALE)))
       .catch(() => null));
   }
   return thumbCache.get(key);
 }
+// Quelle des Vorschaubilds: 'scene' (fertige Szene-SVG) oder 'painted' (gebaute Szene)
+export function thumbSource(mapId) {
+  return MAPS[mapId]?.theme?.painted?.scene ? 'scene' : 'painted';
+}
+// Bodenfarbe, bis das Bild fertig ist (Szene: Meer)
+export function thumbGround(mapId) {
+  return (thumbSource(mapId) === 'scene' ? sceneGround(MAPS[mapId].theme.painted.scene) : null) ?? paletteFor(mapId).ground?.[1] ?? '#78a043';
+}
 function paintThumb(cv, mapId, { night = false } = {}) {
   const c = cv.getContext('2d');
-  c.fillStyle = paletteFor(mapId).ground?.[1] ?? '#78a043'; // Bodenfarbe, bis das Bild fertig ist
+  c.fillStyle = thumbGround(mapId); // Bodenfarbe, bis das Bild fertig ist
   c.fillRect(0, 0, cv.width, cv.height);
   thumbFor(mapId, night).then((img) => {
     if (!img) return;
@@ -263,6 +274,7 @@ export const MAP_INFO = {
   fork: { desc: 'Zwei Eingänge, die Wege treffen sich in der Mitte. Oben kommt der schnelle Schwarm, unten die schwere Kolonne.', facts: ['2 Eingänge', 'Schwarm oben, Kolonne unten'] },
   twin: { desc: 'Zwei getrennte Wege laufen erst kurz vor der Burg zusammen. Ein Turm am Zusammenfluss reicht nicht.', facts: ['2 getrennte Wege', 'Erst vor der Burg vereint'] },
   volcano: { desc: 'Ein Lavafluss quert die Karte. Lava verbrennt Gegner am Weg, Türme direkt daneben überhitzen.', facts: ['Lava schadet Gegnern', 'Türme an Lava langsamer'] },
+  pirates: { desc: 'Vom Piratenschiff über Brücken zum Schatz: Gebaut wird nur auf den Inseln, ringsum ist Wasser.', facts: ['Bauen nur auf Inseln', 'Weg über zwei Brücken'] },
   graveyard: { desc: 'Ein Schlangenweg zur Burg. Aus zwei Friedhöfen kriechen Skelett-Trupps über Nebenwege dazu.', facts: ['2 Friedhöfe, Skelett-Trupps', 'Gräber nicht bebaubar'] },
   race: { desc: `Ein langer Rundkurs mit Haarnadel und Serpentine. Gegner sind hier schneller (Rennstrecke): ${speedText('race')}.`, facts: ['1 Eingang, sehr langer Weg', `Gegner ${speedText('race')} schneller`] },
   mine: { desc: 'Gegner verschwinden in zwei Stollen und tauchen auf der anderen Seite wieder auf. Im Stollen trifft sie nichts, leuchtende Augen am Tor kündigen sie an.', facts: ['2 Stollen, Gegner unsichtbar', 'Berg und Stollen nicht bebaubar'] },
@@ -508,7 +520,7 @@ export function shelfLayout(w, h, books = MAP_BOOKS) {
 }
 
 // Regal-HTML (Bauvorlage HTML-Gerüst). Lage aus shelfLayout als Inline-Stil, Farben über die Tokens --book-N-a/-b.
-const BM_NAME = { graveyard: 'Nacht&shy;friedhof', fork: 'Zangen&shy;angriff', mine: 'Zwergen&shy;mine' }; // weiche Trennstellen
+const BM_NAME = { graveyard: 'Nacht&shy;friedhof', fork: 'Zangen&shy;angriff', mine: 'Zwergen&shy;mine', pirates: 'Piraten&shy;inseln' }; // weiche Trennstellen
 const EMBLEM = {
   leaf: [['M22.5 24h3v19h-3z', 'wood-fig-a'], ['M24 29C14 29 7 22 7 11c10 0 17 7 17 18z', 'map-meadow-1'], ['M24 25c0-11 7-18 17-18 0 11-7 18-17 18z', 'map-meadow-2']],
   arrows: [['M9 41l-3-3L34 10l3 3z', 'wood-fig-a'], ['M30 7L42 6 41 18z', 'castle-icon-a'], ['M39 41l3-3L14 10l-3 3z', 'wood-fig-a'], ['M18 7L6 6 7 18z', 'castle-icon-a']],

@@ -4,7 +4,7 @@
 // Alles ist vorab allokiert (feste Pools, Typed Arrays); im Hotpath entstehen keine Objekte.
 // Zufall ist deterministisch (tileRand mit Zaehler), niemals Math.random.
 import { tileRand } from './decor.js';
-import { BOSS_ENTRY, FX_STYLE, MASTER_FX, isBoss, TILE } from './config.js';
+import { BOSS_ENTRY, FX_STYLE, MASTER_FX, isBoss, TILE, FRAME_MARGIN, PIRATE_MOTION } from './config.js';
 
 export const MAX_PARTICLES = 256; // feste Obergrenze, ist der Pool voll wird das Aelteste ueberschrieben
 export const MAX_TRACKED = 256; // gleichzeitig verfolgte Projektile (Schweif-Richtung, Treffer-Erkennung)
@@ -302,6 +302,18 @@ export function observeEffect(fx, e, time, reducedMotion = false) {
         const a = nextRand(fx) * Math.PI * 2, v = reducedMotion ? 0 : G.clodSpeed * (0.5 + nextRand(fx) * 0.5);
         spawnParticle(fx, K_DUST, gx, gy, Math.cos(a) * v, Math.sin(a) * v * 0.5, G.clodLife, G.clodSize);
       }
+    }
+  } else if (e.kind === 'sharkBite') {
+    // B-289: Wasserspritzer, wo der Hai aus dem Wasser schnellt (Tropfen = Partikel des Frost-Treffers);
+    // reduzierte Bewegung: wenige Tropfen, die nicht fliegen
+    const S = PIRATE_MOTION.shark, ax = S.anchor[0] - FRAME_MARGIN, ay = S.anchor[1] - FRAME_MARGIN;
+    const n = reducedMotion ? S.splashStill : S.splash;
+    for (let i = 0; i < n; i++) {
+      const a = Math.PI * (1.1 + 0.8 * ((i + nextRand(fx)) / n)); // nach oben gefächert
+      const v = reducedMotion ? 0 : S.splashSpeed[0] + nextRand(fx) * (S.splashSpeed[1] - S.splashSpeed[0]);
+      const dx = reducedMotion ? (i - (n - 1) / 2) * S.splashGap : (nextRand(fx) - 0.5) * S.splashSpread;
+      spawnParticle(fx, K_ICE, ax + dx, ay,
+        Math.cos(a) * v, Math.sin(a) * v, S.splashLife[0] + nextRand(fx) * (S.splashLife[1] - S.splashLife[0]), 1.5);
     }
   } else if (e.kind === 'summon') {
     // B-127: kleine grüne Lichtfunken; bei reduzierter Bewegung steigen sie nicht auf

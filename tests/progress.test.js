@@ -17,7 +17,7 @@ const throwingStorage = { getItem() { throw new Error('verboten'); }, setItem() 
 test('Konfiguration: Schlüssel und Sterne-Grenzen', () => {
   assert.equal(PROGRESS_KEY, 'td-progress-v1');
   assert.deepEqual(STAR_LIVES_SHARE, [0, 0.5, 1]);
-  assert.deepEqual(MAP_ORDER, ['meadow', 'ice', 'fork', 'twin', 'volcano', 'graveyard', 'race', 'mine']); // B-098: Wald entfernt, B-099: Zwei Fronten neu, B-030: Vulkan, B-211: Nachtfriedhof, B-266: Grand-Prix-Ring, B-282: Bergwerk
+  assert.deepEqual(MAP_ORDER, ['meadow', 'ice', 'fork', 'twin', 'volcano', 'pirates', 'graveyard', 'race', 'mine']); // B-098: Wald entfernt, B-099: Zwei Fronten neu, B-030: Vulkan, B-211: Nachtfriedhof, B-266: Grand-Prix-Ring, B-282: Bergwerk, B-289: Pirateninseln nach dem Vulkan
 });
 
 test('starsFor: Niederlage 0, Sieg 1 bis 3 nach übrigen Leben', () => {
@@ -56,7 +56,7 @@ test('recordResult: Rekord und Sterne werden nie schlechter', () => {
   assert.deepEqual(mapProgress(p, 'meadow'), { bestWave: MAX_WAVES, stars: 3 });
 });
 
-test('Freischalten: Reihenfolge meadow, ice, fork, twin, volcano, graveyard, race, mine', () => {
+test('Freischalten: Reihenfolge meadow, ice, fork, twin, volcano, pirates, graveyard, race, mine', () => {
   const p = emptyProgress();
   assert.equal(isUnlocked(p, 'meadow'), true);
   assert.equal(isUnlocked(p, 'ice'), false);
@@ -75,7 +75,10 @@ test('Freischalten: Reihenfolge meadow, ice, fork, twin, volcano, graveyard, rac
   assert.equal(recordResult(p, { mapId: 'twin', status: 'won', wave: MAX_WAVES, lives: 1 }).unlockedMap, 'volcano'); // B-030
   assert.equal(isUnlocked(p, 'volcano'), true);
   assert.equal(isUnlocked(p, 'graveyard'), false);
-  assert.equal(recordResult(p, { mapId: 'volcano', status: 'won', wave: MAX_WAVES, lives: 1 }).unlockedMap, 'graveyard'); // B-211
+  assert.equal(isUnlocked(p, 'pirates'), false);
+  assert.equal(recordResult(p, { mapId: 'volcano', status: 'won', wave: MAX_WAVES, lives: 1 }).unlockedMap, 'pirates'); // B-289
+  assert.equal(isUnlocked(p, 'pirates'), true);
+  assert.equal(recordResult(p, { mapId: 'pirates', status: 'won', wave: MAX_WAVES, lives: 1 }).unlockedMap, 'graveyard'); // B-211
   assert.equal(isUnlocked(p, 'graveyard'), true);
   assert.equal(isUnlocked(p, 'race'), false);
   assert.equal(recordResult(p, { mapId: 'graveyard', status: 'won', wave: MAX_WAVES, lives: 1 }).unlockedMap, 'race'); // B-266
