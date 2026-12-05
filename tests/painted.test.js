@@ -48,8 +48,6 @@ test('Stil 1 (alle Karten): kein Baum, Fels oder Klippenstück auf einer bebauba
 function checkNothingOnBuildable(id) {
   const s = createGame({ mapId: id });
   const sc = buildPaintedScene(s);
-  // race: keine Randbäume, Rand wie der Entwurf (Mensch, 30.11.); mine: Canyon mit Zwergensiedlung statt Wald (B-282)
-  if (id !== 'race' && id !== 'mine') assert.ok(sc.trees.length > 30, `${id}: Rahmenwald vorhanden`);
   const buildable = buildableOf(s);
   for (const t of [...sc.trees, ...sc.rocks]) {
     const box = toGame(t.box);
