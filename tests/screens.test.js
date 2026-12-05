@@ -264,7 +264,7 @@ test('B-191/B-253 Normal im Kartenblatt: Bestwert, Band „Albtraum offen“ bzw
   assert.equal(starCounterText(p), `Sterne ${3 * (MAP_ORDER.length - 1) + 2} / ${MAP_ORDER.length * STAR_COUNT}`);
   assert.equal(starCounterText(emptyProgress()), `Sterne 0 / ${MAP_ORDER.length * STAR_COUNT}`);
   assert.equal(startHeadView('nightmare').title, 'Albtraum');
-  assert.equal(startHeadView('normal').title, 'Wähle deine Karte');
+  assert.equal(startHeadView('normal').title, 'Project TowerDefence');
 });
 
 test('B-191 cosmeticsHtml: Unterzeile mit Stilname (frei) bzw. eigener Stufe (gesperrt), Zustandswort; Vorschau-Daten je Zeile', () => {

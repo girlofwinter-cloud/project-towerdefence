@@ -1335,7 +1335,7 @@ body.on-shelf .ob-hint:not([hidden]) { display: block; position: absolute; left:
 body.on-book #start-screen.nightmare { background: radial-gradient(ellipse 60% 55% at 50% 0, color-mix(in srgb, var(--night-ember) 16%, transparent), transparent),
   repeating-linear-gradient(180deg, var(--night-card-b) 0 158px, var(--night-b) 158px 161px, var(--nm-wood-moss-b) 161px 319px, var(--night-b) 319px 322px); }
 /* 740x360: Titelschild etwas schmaler, damit es den Umschalter nicht berührt */
-@media (orientation: landscape) and (max-height: 369.98px) { #start-screen.shelf .start-titles { padding: 0 14px; } }
+@media (orientation: landscape) and (max-height: 369.98px) { #start-screen.shelf .start-titles { padding: 0 12px; } #start-screen.shelf .start-title { font-size: 20px; } }
 /* B-284: Startbildschirm im Albtraum (Regal und Buch offen): alle Knöpfe violett wie „Zurück zum Regal“ (night-card-a -> night-card-b);
    das Register „Normal“ bleibt Holz/Gold, das HUD im Spiel bleibt unverändert */
 #start-screen.nightmare .start-head :is(.cos-open, .start-back),

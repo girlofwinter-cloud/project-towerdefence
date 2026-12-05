@@ -657,3 +657,8 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 - 05.12. Albtraum-Musik: Nachtfriedhof eigener Titel „Casket“ (Tozan, CC0), gain 2,55 (RMS 0,049).
 - Bergwerk hat noch keinen Albtraum (noNightmare); Battle Theme A wartet in ~/Downloads/sounds/. Eis bleibt ohne Albtraum-Titel.
 - npm test grün; Testserver zum Anhören.
+
+## 2026-12-05 – Titel „Project TowerDefence“ (agent/titel-projekt)
+- Startbildschirm Normal: Kopfzeile „Wähle deine Karte“ → „Project TowerDefence“ (index.html, screens.js, Text-Test angepasst).
+- 740x360: Titelschild 20 px / Rand 12 px, damit der längere Titel den Umschalter nicht berührt.
+- Tests: npm test 935 grün, e2e 164 grün.
