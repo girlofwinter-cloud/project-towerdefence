@@ -567,7 +567,9 @@ body.on-book #start-screen .start-head .start-back[hidden] { display: none; }
 body.on-book #start-screen #book-back { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 48px; height: 48px; padding: 0; box-sizing: border-box; border-radius: 50%;
   background: linear-gradient(var(--wood-btn), var(--wood-b)); box-shadow: inset 0 2px 0 rgba(255,235,190,.6), 0 3px 0 rgba(30,15,5,.5); }
 #book-back svg { flex: none; }
-body.on-book #start-screen.nightmare #book-back .roof { stroke: var(--cream); } /* dunkles Dach wäre auf Violett unsichtbar */
+/* Albtraum: Home-Knopf violett (Buch und HUD), Dach cremefarben, dunkel wäre es auf Violett unsichtbar */
+body.mode-nightmare #menu-maps { background: linear-gradient(var(--night-card-a), var(--night-card-b)); }
+:is(body.on-book #start-screen.nightmare #book-back, body.mode-nightmare #menu-maps) .roof { stroke: var(--cream); }
 .ob-hint { flex: 0 1 auto; min-width: 0; margin: 0; align-self: center; padding: 6px 12px; border-radius: 14px; background: var(--ink); color: var(--cream); font: 15px/1.2 var(--font-body); }
 .ob-hint[hidden], body:not(.on-book) .ob-hint { display: none; }
 body.on-book #start-screen .start-mode { margin: 6px 0 0 auto; width: auto; height: 58px; padding: 0; gap: 8px; background: none; border-radius: 0; align-items: flex-start; }

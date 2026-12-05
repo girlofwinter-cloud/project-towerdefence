@@ -664,3 +664,4 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 - `show(canClose, { atShelf })` in screens.js; e2e menue-knopf angepasst (Buch nach Home über das Regal), neuer Albtraum-Fall in albtraum.test.
 - Tests: npm test, test:e2e grün (165).
 - Nachtrag: „Zurück zum Regal“ im Buch ist jetzt der runde Home-Knopf (Symbol wie im HUD, 48/44 px); im Albtraum Dach cremefarben. e2e 165 grün.
+- Nachtrag: Home-Knopf im HUD im Albtraum-Spiel violett (night-card), Dach cremefarben wie im Buch.
