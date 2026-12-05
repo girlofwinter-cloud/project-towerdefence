@@ -115,3 +115,11 @@ Lizenz CC0 hat der Mensch am 05.12.2026 auf der OpenGameArt-Seite geprüft, Date
 | Datei | Modus | Titel | Autor | Quelle | Lizenz | Bearbeitung |
 |---|---|---|---|---|---|---|
 | ../music/music-nightmare-graveyard.m4a | Albtraum Nachtfriedhof | Casket | Tozan | https://opengameart.org/content/casket | CC0 | casket.ogg (16 kHz, 97 s) nach AAC (.m4a, 80 kbit/s); RMS 0,049, Lautstärke `SOUND.music.nightmare.byMap.graveyard.gain` (2,55) |
+
+## Pirateninseln (05.12.2026)
+
+Titel vom Menschen auf OpenGameArt gewählt und geladen; CC0 vom Menschen bestätigt.
+
+| Datei | Karte | Titel | Autor | Quelle | Lizenz | Bearbeitung |
+|---|---|---|---|---|---|---|
+| ../music/music-pirates.m4a | Pirateninseln | Treasure Hunter | unbekannt | https://opengameart.org/comment/112904 (OpenGameArt) | CC0 | treasure_hunter.mp3 (256 kbit/s, 65 s) nach AAC (.m4a, 80 kbit/s); RMS 0,235, Lautstärke `SOUND.music.byMap.pirates.gain` (1, nach Spieltest +3 dB) |
