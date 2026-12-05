@@ -710,3 +710,9 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 - Ergebnis: /grillme fertig, Brief docs/design/briefs/bergwerk-albtraum.md, Idee B-287 (vorschlag)
 - Entscheidungen Mensch: verlassene Mine, leicht gruselig, Geister-Zwerge, zwei Varianten
 - Offen: /design Zielbild (läuft), Musik, Balancing später
+
+## 2026-12-05 · designer · Bauvorlage Bergwerk im Albtraum (B-287)
+- Variante A „Mondnacht, Kristallschein“, Dunkelheit Dämmerung (keine Abdunkel-Fläche), Bauvorlage `docs/design/elemente/Karte-Bergwerk-Albtraum.md` inkl. Außenrand.
+- 58 neue Tokens `nm-mine-*` im Design-System, TOKENS.md/tokens.css neu erzeugt, tokens.json nach Claude Design.
+- Backlog: B-287a (Palette, S), B-287b (Licht und Grusel im Rand, M), B-287c (Geister-Zwerge und Stollen-Augen, M).
+- Offen: `noNightmare`-Tests beim Bergwerk sind Spiel-Logik, Mensch entscheidet.
