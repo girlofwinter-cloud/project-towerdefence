@@ -1,5 +1,5 @@
 # Start-Buecherregal (B-284): Regal mit drei Kapitelbüchern, die Karten stecken als Lesezeichen im Fächer, vor dem Kartenblatt (B-253)
-Fläche: https://claude.ai/artifact/Uh2YkNuN4ssmcECnhdtD4J#Main (Desktop), #HandyQuer, #HandyKlein. Backlog: B-284. Stand: agent/design-buecher@b98acb8.
+Fläche: https://claude.ai/artifact/Uh2YkNuN4ssmcECnhdtD4J#Main (Desktop), #HandyQuer, #HandyKlein; Buch offen #BuchOffen, #BuchOffenQuer, #BuchOffenKlein; Albtraum #RegalAlbtraum, #BuchOffenAlbtraum, #RegalGesperrt. Backlog: B-284. Stand: agent/design-buecher@b98acb8.
 Brief: `docs/design/briefs/buecher-uebersicht.md`. Kapiteltitel vom Menschen bestätigt (05.12.): 1 „Aufbruch“, 2 „Umzingelt“, 3 „Wunderwerke“.
 
 ## Maße
@@ -11,9 +11,10 @@ Alle Werte in CSS-px. Drei Stufen: **D** = Desktop 1280x800 (auch 1366x768, Inha
 | Rand `m` | 28 | 10 | 8 | links/rechts |
 | Spaltenlücke `gap` | 24 | 14 | 12 | zwischen Kapiteln |
 | Spaltenbreite | 420 / 420 / 336 | 284 / 284 / 227 | 224 / 224 / 179 | Gewichte 3 : 3 : 2,4 von `W − 2m − 2gap` |
-| Titelschild y / h / Schrift | 20 / 64 / 38 | 5 / 38 / 22 | 4 / 36 / 20 | mittig, Innenabstand 30 / 18 / 16 |
+| Titelschild y / h / Schrift | 20 / 64 / 38 | 10 / 38 / 22 | 11 / 36 / 16 | mittig, Innenabstand 30 / 18 / 12 |
+| Modus-Umschalter x / y / h | 28 / 24 / 56 | 10 / 4 / 50 | 8 / 4 / 50 | links; Knöpfe Normal / Albtraum / Endlos 120 / 150 / 56 (D), 84 / 108 / 46 (Q), 68 / 92 / 44 (K); Schrift 20 / 17 / 15; Lücke 4, Innenrand 3 |
 | Sternzähler h / Schrift / Stern | 48 / 22 / 24 | 38 / 16 / 17 | 36 / 14 / 15 | rechts bündig an `m`, senkrecht mittig zum Titel |
-| Brett y / h | 640 / 44 | 344 / 24 | 332 / 24 | volle Breite |
+| Brett y / h | 640 / 44 | 354 / 24 | 344 / 24 | volle Breite |
 | Hinweistext y | 720 | entfällt | entfällt | nur D |
 | Konsolen unter dem Brett | 40x46, x 90 und rechts 90, y 682 | entfällt | entfällt | nur D |
 
@@ -22,7 +23,7 @@ Alle Werte in CSS-px. Drei Stufen: **D** = Desktop 1280x800 (auch 1366x768, Inha
 |---|---|---|---|
 | Buchbreite | Spalte × 0,94 = 395 / 395 / 316 | 267 / 267 / 214 | 210 / 210 / 168 |
 | Buch x (K1/K2/K3) | 41 / 485 / 926 | 19 / 317 / 613 | 15 / 251 / 485 |
-| Buch y (`bookTop`) / h | 296 / 344 | 180 / 164 | 167 / 165 |
+| Buch y (`bookTop`) / h | 296 / 344 | 190 / 164 | 179 / 165 |
 | Rücken-Breite | 26 | 14 | 12 |
 | Goldrahmen Abstand | 14 (links: Rücken + 10) | 7 (links: Rücken + 3) | 6 (links: Rücken + 2) |
 | „Kapitel N“ / Titel / Wappen / Summe | 20 / 36 / 76 / 24 | 12 / 20 / 34 / 14 | 11 / 16 / 28 / 13 |
@@ -38,7 +39,7 @@ Alle Werte in CSS-px. Drei Stufen: **D** = Desktop 1280x800 (auch 1366x768, Inha
 | Farbband / Namensfeld / Lücke zum Bild | 6 / 62 / 4 | 4 / 50 / 3 | 4 / 52 / 3 |
 | Vorschaubild | 138 × 93 | 92 × 62 | 76 × 51 |
 | Name / Sterne | 17 / 20 | 13 / 13 | 12 / 12 |
-| `cardTop` / `arc` / Drehung außen / `tuck` | 112 / 14 / ±6° / 22 | 48 / 8 / ±4° / 6 | 44 / 8 / ±4° / 5 |
+| `cardTop` / `arc` / Drehung außen / `tuck` | 112 / 14 / ±6° / 22 | 58 / 8 / ±4° / 6 | 56 / 8 / ±4° / 5 |
 | Medaille Größe / Versatz | 30 / −10 | 22 / −7 | 20 / −6 |
 
 - Fächer: `t = i/(n−1)·2 − 1` (−1 … 1). Daraus `y = cardTop + arc·t²` (die Mitte liegt höher) und `rot = maxRot·t`. Drehpunkt `transform-origin: 50% 100%`.
@@ -49,8 +50,8 @@ Alle Werte in CSS-px. Drei Stufen: **D** = Desktop 1280x800 (auch 1366x768, Inha
 
 Lage aus dem Entwurf (x, y, h), Fächer:
 - D: K1 Wiese 45/126/192, Eiswelt 164/112/206, Vulkan 282/126/192 · K2 489, 608, 726 · K3 931/126, 1087/126
-- Q: K1 8/56/130, 103/48/138, 197/56/130 · K2 306, 401, 495 · K3 617, 723
-- K: K1 6/52/120, 78/44/128, 150/52/120 · K2 242, 314, 386 · K3 482, 572
+- Q: K1 8/66/130, 103/58/138, 197/66/130 · K2 306, 401, 495 · K3 617, 723
+- K: K1 6/64/120, 78/56/128, 150/64/120 · K2 242, 314, 386 · K3 482, 572
 
 Namen dürfen nur an weichen Trennstellen umbrechen, auf höchstens 2 Zeilen, Zeilenhöhe 1,02: `Nacht&shy;friedhof`, `Zangen&shy;angriff`, `Zwergen&shy;mine`; `Grand-Prix-Ring` bricht am Bindestrich.
 
@@ -173,15 +174,15 @@ Die Wand ersetzt im Regal den heutigen Hintergrund von `#start-screen`. Gradient
 | gedrückt Lesezeichen | Klick oder Tipp | −4 px |
 | Hover / gedrückt Buch | Maus / Klick | −4 px / 0 |
 | Fokus | Tab | 3 px `hl`-Umriss mit Abstand 3; Reihenfolge K1-Buch, seine Lesezeichen, K2 … |
-| Klick Buch | — | Kartenblatt mit nur den Karten dieses Buchs, erste Karte gewählt |
-| Klick Lesezeichen | — | Kartenblatt dieses Buchs mit dieser Karte gewählt (bis „Spielen“ höchstens 2 Klicks) |
+| Klick Buch | — | Buch offen (Teil B) mit den Karten dieses Buchs, erste Karte gewählt |
+| Klick Lesezeichen | — | Buch offen mit dieser Karte gewählt (bis „Spielen“ höchstens 2 Klicks) |
 | Zurück | Knopf „Zurück zum Regal“ im Kartenblatt (D 48 hoch, Q/K 44, Schrift 17/15/14), Esc | Regal, Fokus auf dem Buch, aus dem man kam |
 | nach Partie | Spielende → „Karten“ | Kartenblatt des Buchs der gespielten Karte (Brief) |
 | Sterne | Fortschritt | 0–3 Sterne `gold`/`star-empty`, dazu Summe am Buch und Gesamtzähler; die Zahl ist immer dabei (nicht nur Farbe) |
 | Medaille | Albtraum geschafft | Medaille links oben, im `aria-label` „Albtraum geschafft“ |
 | neue Karte | ein 4. Eintrag in `MAP_BOOKS` | Fächer mit 4 Karten passt bis `MAP_BOOK_MAX` 4 (off wird kleiner); das 5. öffnet ein neues Buch (erst klären, wie 4 Bücher auf K passen) |
 | reduced motion | Systemeinstellung | kein Herausziehen, keine Übergänge |
-| Albtraum (Vorschlag, offen im Brief) | Rückkehr aus einer Albtraum-Partie | Wand mit `nm-paper-b`-Schleier 40 %, Lesezeichen-Papier `nm-paper-a` → `nm-paper-b` mit Schrift `cream`; Leder bleibt. Der Mensch entscheidet. |
+| Albtraum | Umschalter oder Rückkehr aus einer Albtraum-Partie | siehe Teil C |
 | Handy Q / K | Breite ≤ 900 bzw. ≤ 700 bei Querformat | Werte aus Spalte Q/K, kein Hinweistext, keine Konsolen |
 
 Barrierefreiheit:
@@ -223,11 +224,139 @@ Neu:
 
 ## Messbare Abnahme
 - 1280x800: `.shelf-book` K1 = 395 × 344 bei x 41, y 296 (±2, `getBoundingClientRect`); Brett-Oberkante y 640; Unterkante aller Teile ≤ 800, `scrollHeight ≤ 800`.
-- 844x390: Bücher 267 / 267 / 214 breit, y 180, h 164; Brett 344–368; alles ≤ 390.
-- 667x375: Bücher 210 / 210 / 168 breit, y 167, h 165; Brett 332–356; alles ≤ 375.
+- 844x390: Bücher 267 / 267 / 214 breit, y 190, h 164; Brett 354–378; alles ≤ 390.
+- 667x375: Bücher 210 / 210 / 168 breit, y 179, h 165; Brett 344–368; alles ≤ 375.
+- Umschalter und Titel überlappen nicht (K: Umschalter 8–226, Titel ab ca. 234; Rechtecke prüfen).
 - Alle 8 `.bm-name` ganz sichtbar: `scrollWidth ≤ clientWidth`, höchstens 2 Zeilen (Höhe ≤ 2 × Schriftgröße × 1,05); kein Name von der Nachbarkarte verdeckt (Rechteck des Textes gegen das rechte Nachbar-Lesezeichen).
 - Handy: Jede `.shelf-bm` hat ≥ 44 × 44 px sichtbar außerhalb der Nachbarn, jede `.shelf-book` ≥ 44.
 - Von jeder Karte höchstens 2 Klicks bis „Spielen“ (Lesezeichen → `.book-play`).
 - Mit reduced motion ist `transform` von `.shelf-bm:hover` `none`.
 - Screenshot bei 1280x800 gegen die Fläche Main (Fächer): gleiche Anordnung; Vergleichsbild im PR.
 - `npm test` und `npm run test:e2e` grün, Konsole ohne Fehler.
+
+---
+
+## Teil B: Buch offen (ersetzt das Aussehen des Kartenblatts B-253)
+Klick auf ein Buch oder Lesezeichen öffnet das Kapitel als aufgeschlagenes Buch auf einem Holztisch.
+- Links stehen nur die Karten dieses Kapitels als Zeilen.
+- Rechts stehen Vorschau, Beschreibung, Ziele und der Goldknopf „Spielen“.
+- Keine Modusreiter im Buch: Der Modus kommt vom Regal-Umschalter und ist nur am Look und an „Kapitel N · Albtraum“ erkennbar.
+- Kein Blättern.
+
+### Maße
+| Wert | D 1280x800 | Q 844x390 | K 667x375 |
+|---|---|---|---|
+| Zurück-Knopf x / y / h / Schrift | 28 / 16 / 48 / 17 | 10 / 8 / 44 / 15 | 8 / 8 / 44 / 14 |
+| Einband x / y / w / h, Rundung 22 | 70 / 76 / 1140 / 708 | 4 / 56 / 836 / 330 | 2 / 54 / 663 / 318 |
+| Seiten y / h | 90 / 676 | 62 / 318 | 60 / 306 |
+| linke Seite x / w | 92 / 548 | 14 / 406 | 10 / 318 |
+| rechte Seite x / w | 640 / 548 | 424 / 406 | 330 / 327 |
+| Kopf: Abstand oben / „Kapitel N“ / Titel | 26 / 20 / 42 | 8 / 12 / 22 | 6 / 11 / 18 |
+| Zeilen: Innenrand / Abstand Kopf / Höhe / Schrift / Symbol | 40 / 22 / 56 / 24 / 24 | 12 / 8 / 46 / 17 / 16 | 10 / 6 / 44 / 15 / 14 |
+| Summe unten: Abstand / Schrift | 28 / 20 | 10 / 13 | 8 / 12 |
+| Vorschau x / y / w / h (rechte Seite) | 64 / 24 / 420 / 283 | 12 / 12 / 150 / 101 | 10 / 10 / 118 / 80 |
+| Name x / y / w / Schrift / Ausrichtung | 24 / 322 / 500 / 40 / mittig | 174 / 10 / 218 / 20 / links | 138 / 8 / 178 / 17 / links |
+| Beschreibung x / y / w / Schrift (`font-body`, Zeilenhöhe 1,3) | 44 / 372 / 460 / 17 | 174 / 38 / 218 / 12 | 138 / 32 / 178 / 12 |
+| Ziele x / y / w / Zeilenhöhe / Schrift / Symbol | 64 / 450 / 420 / 36 / 17 / 24 | 12 / 124 / 380 / 28 / 13 / 17 | 10 / 132 / 305 / 26 / 12 / 15 |
+| Goldknopf x / y / w / h / Schrift | 144 / 584 / 260 / 58 / 26 | 93 / 250 / 220 / 52 / 20 | 63 / 244 / 200 / 48 / 18 |
+| Lesebändchen x / y / w / h | 652 / 76 / 26 / 130 | entfällt | entfällt |
+
+- Zeile = `button`: Name, Punktlinie (`flex:1`, 3px gepunktet `paper-fold`), dann 3 Sterne bzw. 3 Abzeichen bzw. Schloss mit Text.
+- Texte aus `MAP_INFO[id].desc`.
+- Ziele wie heute `goalsHtml`, Normal: „Welle 20 schaffen“, „mit mindestens 5 von 10 Leben“, „ohne ein Leben zu verlieren“. Albtraum: „Bronze: Welle 20 im Albtraum“, „Silber: ohne Lebensverlust“, „Gold: “ + `GOLD_CONDITIONS[id].label`.
+- Erreichte Ziele bekommen einen Haken (`map-meadow-3` Normal, `map-meadow-1` Albtraum), offene haben Deckkraft 0,6.
+- Längste Beschreibung (Zwergenmine): D 3 Zeilen, Q 5, K 6 Zeilen. Der Platz bis zu den Zielen reicht in allen drei Größen.
+
+### Tokens
+| Teil | Token | Wert |
+|---|---|---|
+| Tisch | `wood-a` / `wood-fig-b`, Fugen `ink` | waagrechte Bretter 158 + 3 px |
+| Einband | `book-N-a` → `book-N-b` (160°), `stroke-ui-bold` | Schatten `0 8px 0 rgba(30,15,5,.5)` |
+| Seite links | `paper-a` → `paper-b` (92 %) → `paper-fold` (Falz) | Rundung 14 außen, 4 innen |
+| Seite rechts | `paper-fold` → `paper-b` (8 %) → `paper-a` | gespiegelt |
+| „Kapitel N“, Summe | `wood-b` | #7a4520 |
+| Zeile gewählt | `hl` α 0,55 + innen 3px `ink` | Rundung 10 |
+| Zeile Hover | `paper-fold` α 0,35 | — |
+| Goldknopf | `gold-btn-a` → `gold-btn-b`, `shadow-gold`, Kontur 4 | Text `ink` |
+| Lesebändchen | `flag-red` | #c4452f |
+
+### Zustände
+| Zustand | Sichtbar |
+|---|---|
+| Zeile gewählt | Markierung, `aria-pressed="true"`, rechte Seite zeigt diese Karte |
+| Zeile Hover / Fokus | `paper-fold`-Schleier / 3px `hl`-Umriss |
+| Spielen | startet wie heute `.book-play`; Enter auf gewählter Zeile startet auch (Tastatur wie B-253) |
+| Albtraum, Karte gesperrt (unter 3 Sternen) | Zeile mit Schloss „3 Sterne nötig“, Vorschau entsättigt (`grayscale .7, brightness .55`), Goldknopf „Zu Normal wechseln“ ohne Dreieck, schaltet auf Normal und lässt die Karte gewählt |
+| Albtraum, Karte ohne Albtraum (`noNightmare`, z. B. Zwergenmine) | Zeile „nur Normal“, sonst wie gesperrt |
+| Zurück / Esc | Regal, Fokus auf dem Buch |
+| reduced motion | keine Übergänge |
+
+### Abnahme
+- 1280x800: linke Seite 548 × 676 bei x 92, y 90; Goldknopf 260 × 58, Unterkante ≤ 766.
+- 844x390: Goldknopf Unterkante ≤ 380; 667x375: ≤ 366.
+- Alle Zeilen ≥ 44 hoch, kein Scrollen.
+- Linke Seite hat genau so viele Zeilen wie das Buch Karten (3/3/2); Zeile n gewählt heißt, `.book-name` ist Karte n.
+- Zwergenmine bei 667x375: `.ob-desc`-Unterkante < `.ob-goals`-Oberkante; jeder Name in einer Zeile.
+
+### Tests (zusätzlich zu Teil A)
+- `tests/e2e/screens.test.mjs`, B-253-Tests mit Reitern: Zeilen ersetzen die Reiter (`.map-tab` → Zeile im Buch; Klassen `.map-tab`/`.current` dürfen bleiben, damit Selektoren halten). Die Maß-Tests `Buch 820 x 570` und `Handy 844x390 … Buch 700 x 310` und `Handy 667x375 … Buch einseitig` brauchen neue Maße aus dieser Tabelle, das entscheidet der Mensch.
+- `B-253 Albtraum gesperrt: Goldknopf „Zu Normal wechseln“ …`: Verhalten bleibt, Moduswechsel jetzt auch über den Regal-Umschalter.
+- Neu: Je Größe misst der Test Buch offen, Zeilenzahl je Buch, Name und Beschreibung der gewählten Karte (aus `MAP_INFO`) sowie 2 Klicks von Lesezeichen bis Spielstart.
+
+---
+
+## Teil C: Albtraum-Regal
+Der Umschalter oben links am Regal: „Normal | Albtraum | Endlos“. Endlos ist immer ausgegraut (`ENDLESS_RELEASED` false). Albtraum zeigt dasselbe Regal und dieselben Bücher bei Nacht, das Buch offen ebenso.
+
+### Maße
+Wie Teil A und B. Der Umschalter steht in Teil A (Grundraster); auf Q/K liegen dafür alle Lesezeichen 10 bzw. 12 px tiefer (schon in den Tabellen oben).
+
+### Tokens
+| Teil | Token | Wert |
+|---|---|---|
+| Umschalter Grund | `ink`, Text `muted` | #2b1a10, #e8d3a8 |
+| Normal aktiv | `gold-btn-a` → `gold-btn-b`, Text `ink` | wie heute `.start-mode` |
+| Albtraum aktiv | `nightmare-btn-a` → `nightmare-btn-b`, Text `cream`, Glühen `night-ember` α 0,6 (12px) | — |
+| Gesperrt / Endlos | Deckkraft 0,45, Schloss (`gold` + Bügel `muted`) | `aria-disabled="true"` |
+| Wand | Bretter `night-card-b` / `nm-wood-moss-b`, Fugen `night-b`, Schein oben `night-ember` α 0,16 | kein dunkler Rand |
+| Brett | `nm-wood-moss-a` (24 %) → `night-card-a` → `night-card-b` | — |
+| Titelschild, Zähler, Zurück | `night-card-a` → `night-card-b` | — |
+| Bücher | Leder unverändert, `filter: brightness(.72) saturate(.85)` | — |
+| Lesezeichen, Seitenschnitt | `nm-paper-a` → `nm-paper-b`, Text `cream`, Streifen `nm-paper-fold` | — |
+| Buch offen: Seiten | `nm-paper-a`/`nm-paper-b`/`nm-paper-fold`, Text `cream`, „Kapitel N · Albtraum“ und Summe `gold-light` | — |
+| Zeile gewählt (Albtraum) | `hl` α 0,2 + innen 3px `hl` | — |
+| Tisch | Bretter `nm-wood-moss-b` / `night-card-b`, Fugen `night-b` | — |
+| Abzeichen erreicht | Bronze `badge-bronze-a/b`, Silber `badge-silver-a/b`, Gold `gold-light` / `gold-btn-b` | Kreis r 10 + Innenkreis r 6,5 (viewBox 24) |
+| Abzeichen offen | neu: `nm-badge-empty-a` = {nm-bark} #4e4060, `nm-badge-empty-b` = {nm-bark-b} #2e2538 | leerer Platz auf dunklem Papier |
+
+### Zustände
+| Zustand | Auslöser | Sichtbar |
+|---|---|---|
+| Albtraum gesperrt | keine Karte mit 3 Sternen (`isNightmareUnlocked` überall false) | Knopf mit Schloss, α 0,45; Tipp zeigt Hinweis „Albtraum öffnet mit 3 Sternen auf einer Karte“ unter dem Umschalter (Papierschild, Rolle `status`) |
+| Albtraum aktiv | Tipp auf Albtraum | Regal nachts. Lesezeichen zeigen 3 Abzeichen-Plätze statt Sternen, Karten unter 3 Sternen „3 Sterne“ mit Schloss und entsättigtem Bild, Zwergenmine „nur Normal“. Bücher zeigen „Abzeichen x / y“ (nur Karten mit Albtraum), Zähler oben die Gesamtzahl (Beispiel 2 / 21) |
+| Normal aktiv | Tipp auf Normal | Regal wie Teil A; Medaille am Lesezeichen = mindestens Bronze im Albtraum |
+| Rückkehr aus Albtraum-Partie | Spielende → Karten | Buch offen der gespielten Karte im Albtraum-Look |
+| Hinweistext unter dem Brett (nur D) | Albtraum | „Albtraum: Abzeichen Bronze, Silber, Gold · Karten mit Schloss brauchen erst 3 Sterne“ |
+
+Barrierefreiheit:
+- `role="radiogroup"`, Knöpfe `role="radio"` mit `aria-checked`.
+- Abzeichen und Schloss haben immer Text im `aria-label`.
+- Auch ohne Farbe sichtbar: Schloss, Text und Nacht-Hintergrund.
+
+### Betroffene Dateien
+| Datei | Änderung |
+|---|---|
+| `index.html` | `.start-mode` wandert aus dem Kartenblatt an das Regal (oben links), Inhalt gleich |
+| `style.css` | `.shelf-view.nm`, `.bm.nm`, Buch-offen-Seiten `.nm` mit den Tokens oben |
+| `src/screens.js` | `shelfView(progress, mode)` liefert Abzeichen, Schloss und Summen je Modus (vorhandene `badgeSlots`, `isNightmareUnlocked`, `NM_NEED` nutzen) |
+
+### Tests
+- Bestehend: `B-253 Albtraum gesperrt …` und `B-253 Tastatur: … →/← wechselt den Modus …`: Der Modus wechselt jetzt im Regal. Ob →/← im Regal bleibt, entscheidet der Mensch.
+- Neu (`tests/screens.test.js`): `shelfView` im Albtraum zählt nur Karten ohne `noNightmare` (Beispiel K3 0 / 3) und sperrt Karten unter 3 Sternen.
+- Neu (e2e): Umschalter gesperrt bei frischem Fortschritt; der Tipp zeigt den Hinweis und bleibt auf Normal. Mit 3 Sternen auf Wiese wechselt Albtraum den Look (`.shelf-view.nm` vorhanden) und Wiese zeigt Abzeichen.
+
+### Abnahme
+- Umschalter: jeder Knopf ≥ 44 hoch (D 50, Q/K 44), Endlos `aria-disabled="true"`.
+- Albtraum gesperrt: Klick ändert `aria-checked` nicht.
+- Albtraum: Text `cream` auf `nm-paper-a` ≥ 10:1 (gemessen ca. 11:1); kein Element mit `night-vignette`; Brett und Bücher an denselben Stellen wie im Normalmodus (±0 px).
+- Screenshots 1280x800 Regal und Buch offen im Albtraum gegen die Flächen RegalAlbtraum und BuchOffenAlbtraum (Vergleichsbild im PR).

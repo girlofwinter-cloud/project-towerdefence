@@ -35,6 +35,8 @@ Das Startmenü zeigt alle Karten auf einen Blick, geordnet in Kapitel-Bücher. E
 ## Entscheidung (05.12.)
 - Zielbild: Variante B „Regal mit Lesezeichen“ (https://claude.ai/artifact/Uh2YkNuN4ssmcECnhdtD4J); Variante A (Bücher liegend, https://claude.ai/artifact/8XK8QLPycQnvWX4tWsc3qv) verworfen.
 - Kapiteltitel: 1 „Aufbruch“, 2 „Umzingelt“, 3 „Wunderwerke“.
+- Aufgeschlagenes Buch im Atlas-Look (nur Karten des Kapitels) ersetzt das Kartenblatt im Aussehen.
+- Moduswahl wandert ins Regal: Umschalter Normal | Albtraum (Endlos ausgegraut); Albtraum zeigt Regal und Buch dunkel. Ersetzt „Moduswahl im Buch“ oben.
 - Bauvorlage: `docs/design/elemente/Start-Buecherregal.md`.
 
 ## Nächster Schritt
