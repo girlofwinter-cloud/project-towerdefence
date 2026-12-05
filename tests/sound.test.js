@@ -1662,3 +1662,15 @@ test('B-284: Albtraum-Startbildschirm (menu nightmare) spielt den Menütitel, au
   assert.ok(musicLevel({ soundOn: true, status: 'won', paused: false, url: menuUrl, volume: 0.5, menu: 'nightmare' }) < full);
   assert.equal(musicLevel({ soundOn: true, status: 'won', paused: false, url: menuUrl, menu: null }), 0, 'ohne Menü wie bisher');
 });
+
+test('Normal-Startbildschirm (menu normal) spielt den Titel der Wiese, nicht den der zuletzt gespielten Karte', () => {
+  const M = SOUND.music;
+  const meadowUrl = pickMusicUrl('meadow', [], M, 'normal');
+  assert.equal(M.menu, 'meadow');
+  assert.equal(pickMusicUrl('ice', [], M, 'normal', 'normal'), meadowUrl);
+  assert.equal(pickMusicUrl('volcano', [], M, 'nightmare', 'normal'), meadowUrl);
+  // Albtraum-Ansicht behält ihren Menütitel
+  assert.notEqual(pickMusicUrl('ice', [], M, 'normal', 'nightmare'), meadowUrl);
+  // Ladefehler: Rückfall auf den Kartentitel wie gewohnt
+  assert.equal(pickMusicUrl('ice', [meadowUrl], M, 'normal', 'normal'), pickMusicUrl('ice', [], M, 'normal'));
+});

@@ -645,3 +645,8 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 - Tests: npm test 932 grün, e2e 163 grün / 4 skip (B-266)
 - Vorab 15 Tokens ins Design-System, Claude Design abgeglichen (war 78 Tokens hinter main). Teile A–C nacheinander beim selben developer.
 - Review REQUEST_CHANGES (Zwergenmine fehlte im Albtraum-Buch), tester bestätigte mit Test; eine Nachbesserung, danach grün. Offen: Hochformat-Layout, 568x320.
+
+### 2026-12-05 – Menümusik Normal-Ansicht = Wiese (agent/menue-musik-wiese)
+- Startbildschirm in der Normal-Ansicht spielt jetzt den Wiesen-Titel statt des Titels der zuletzt gespielten Karte (z. B. Eiswelt).
+- Neu: `SOUND.music.menu = 'meadow'`, `pickMusicUrl(..., menu 'normal')`; Albtraum-Menü unverändert.
+- Test in `tests/sound.test.js`; Unit + e2e grün.
