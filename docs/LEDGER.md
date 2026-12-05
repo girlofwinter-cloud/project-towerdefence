@@ -815,3 +815,8 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 ## 2026-12-05 – Schloss-Bügel auf Papier (orchestrator)
 - Feedback des Menschen: Schloss am Lesezeichen nur gelbes Rechteck, Bügel (`--lock-shackle` hellgrau) auf Papier unsichtbar.
 - In Normal auf Lesezeichen und Buchzeilen Bügel jetzt `--paper-text`; Albtraum unverändert. Per Screenshot geprüft.
+
+## 2026-12-05 – Entwurf gesperrte Kapitel (designer)
+- Feedback des Menschen: Text am Schloss ist redundant, Kapitel-Bedingung soll visuell sein, auch mit mehr Kapiteln.
+- Claude Design: 3 Varianten (A Schloss + Sternplätze, B Riemen mit Schlössern, C Mini-Lesezeichen), Handy 667 und Regal mit 5 Kapiteln.
+- Empfehlung A mit Hinweis-Punkt; Vorschläge B-289 und B-290 in IDEEN.md. Kein Code geändert.
