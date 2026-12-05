@@ -252,7 +252,7 @@ export function startHeadView(view) {
   if (view === 'endless') return { title: 'Endlos', sub: 'Wie weit kommst du?' };
   return view === 'nightmare'
     ? { title: 'Albtraum', sub: 'Für Profis: jede Karte mit 3 Sternen' }
-    : { title: 'Wähle deine Karte', sub: 'Hol 3 Sterne, um den Albtraum zu öffnen' };
+    : { title: 'Project TowerDefence', sub: 'Hol 3 Sterne, um den Albtraum zu öffnen' };
 }
 
 // ---------- B-253 Kartenblatt (Bauvorlage Startbildschirm-Kartenblatt): Buch mit Reitern ----------
