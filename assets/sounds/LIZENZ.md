@@ -87,5 +87,13 @@ Lizenz CC0 laut Aussage des Menschen (04.12.2026: „alle Musik ist CC0“), Dat
 
 | Datei | Modus | Titel | Autor | Quelle | Lizenz | Bearbeitung |
 |---|---|---|---|---|---|---|
-| ../music/music-nightmare-race.m4a | Albtraum Grand-Prix-Ring | Heavy Concept A Bass Master | unbekannt | OpenGameArt (Download des Menschen) | CC0 | Heavy Concept A Bass Master.wav nach AAC (.m4a, 80 kbit/s); RMS 0,124, Lautstärke `SOUND.music.nightmare.byMap.race.gain` (1) |
 | ../music/music-graveyard.m4a | Nachtfriedhof (normal) | evil_awaits | unbekannt | OpenGameArt (Download des Menschen) | CC0 | evil_awaits.mp3 nach AAC (.m4a, 80 kbit/s); RMS 0,201, Lautstärke `SOUND.music.byMap.graveyard.gain` (0,6) |
+
+## Grand-Prix-Ring normal und Albtraum (05.12.2026)
+
+Titel vom Menschen auf OpenGameArt gewählt und geladen; CC0 laut Seite (Lizenzangabe in der Suche, Prüfung auf der Seite durch den Menschen). Ersetzt den Albtraum-Titel „Heavy Concept A Bass Master“ vom 04.12.
+
+| Datei | Modus | Titel | Autor | Quelle | Lizenz | Bearbeitung |
+|---|---|---|---|---|---|---|
+| ../music/music-race.m4a | Grand-Prix-Ring (normal) | As fast as you can | Centurion_of_war | https://opengameart.org/content/as-fast-as-you-can | CC0 | as_fast_as_you_can_2.31_low.ogg nach AAC (.m4a, 80 kbit/s); RMS 0,124, Lautstärke `SOUND.music.byMap.race.gain` (1) |
+| ../music/music-nightmare-race.m4a | Albtraum Grand-Prix-Ring | Hyper Ultra-Racing | cynicmusic | https://opengameart.org/content/hyper-ultra-racing | CC0 | AugustUltraAmbience.wav (14 MB, 80 s) nach AAC (.m4a, 80 kbit/s); RMS 0,385, Lautstärke `SOUND.music.nightmare.byMap.race.gain` (0,33) |

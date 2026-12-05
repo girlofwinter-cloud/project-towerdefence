@@ -585,3 +585,9 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 - Tests: keine (nur Doku und Bild)
 - Entscheidungen: Mensch will die normale Wiese als Maßstab für gute Karten
 - Nachtrag: grandprix-albtraum.jpg (Ring im Albtraum, Screenshot im Spiel) ersetzt zweifronten-albtraum.jpg; Wunsch des Menschen
+
+### 2026-12-05 – Grand-Prix-Musik (agent/grandprix-musik)
+- Ring normal: eigener Titel „As fast as you can“ (Centurion_of_war, CC0), statt Wiesen-Musik; gain 1 (RMS 0,124).
+- Ring Albtraum: „Pure Raceway“ (MintoDog, CC0) ersetzt „Heavy Concept A Bass Master“; gain 0,5 (RMS 0,252).
+- Nachweis in `assets/sounds/LIZENZ.md`; npm test grün (921).
+- Nachtrag: Albtraum-Ring doch „Hyper Ultra-Racing“ (cynicmusic, CC0) statt Pure Raceway; 14-MB-WAV als m4a 0,8 MB, gain 0,33 (RMS 0,385).
