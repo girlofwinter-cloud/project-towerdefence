@@ -639,3 +639,7 @@ Reihenfolge: B-287a, dann B-287b und B-287c (ein Block möglich). Bauvorlage: `d
   - Geister über Option `ghost` in `render-nightmare.js`, keine neuen Figurenformen.
   - Unit-Tests (c), (d), (e) der Bauvorlage; Augen tauchen nur im Albtraum auf.
   - Screenshots 1280x800 und 844x390 mit sichtbaren Geistern und Augen im PR; Mensch prüft auf dem Testserver.
+
+### B-289: Gesperrtes Kapitel: nur Schloss + Vorkapitel, Hinweis-Punkt auf fehlender Karte
+- Status: fertig (05.12., Variante A ohne Sternplätze, Entscheidung des Menschen)
+- Lesezeichen gesperrter Karten zeigen in Normal nur das Schloss. Gesperrte Bücher zeigen Schloss + „Kapitel N-1“; Bedingung und Stand nur im aria-label. Karten ohne Stern im sperrenden Kapitel tragen einen pulsierenden Punkt in `gold-light` (ohne Animation bei `prefers-reduced-motion`).

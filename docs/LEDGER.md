@@ -820,3 +820,7 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 - Feedback des Menschen: Text am Schloss ist redundant, Kapitel-Bedingung soll visuell sein, auch mit mehr Kapiteln.
 - Claude Design: 3 Varianten (A Schloss + Sternplätze, B Riemen mit Schlössern, C Mini-Lesezeichen), Handy 667 und Regal mit 5 Kapiteln.
 - Empfehlung A mit Hinweis-Punkt; Vorschläge B-289 und B-290 in IDEEN.md. Kein Code geändert.
+
+## 2026-12-05 – B-289 gesperrte Kapitel als Symbol (orchestrator)
+- Mensch wählt Variante A ohne Sternplätze: Buch zeigt Schloss + „Kapitel N-1“, Lesezeichen nur Schloss, Hinweis-Punkt auf Karten ohne Stern.
+- screens.js/style.css; Tests angepasst (Lesezeichen ohne Text, Buch-Text) und neuer Test für den Hinweis-Punkt. 973 Unit, 169 e2e grün; Screenshots 1280/844/667 geprüft.
