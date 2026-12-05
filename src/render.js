@@ -453,20 +453,21 @@ function drawGateLanterns(ctx, warnings, reduced, lamps) {
   ctx.save();
   for (const w of warnings) {
     const [x, y] = lamps.reduce((b, p) => (Math.hypot(p[0] - w.x, p[1] - w.y) < Math.hypot(b[0] - w.x, b[1] - w.y) ? p : b));
-    const g = ctx.createRadialGradient(x, y - 4, 0, x, y - 4, n.lampR);
+    const gy = y + n.lampGlowDy, [bw, bh] = n.lampBody;
+    const g = ctx.createRadialGradient(x, gy, 0, x, gy, n.lampR);
     g.addColorStop(0, s.lampColor);
     g.addColorStop(1, s.lampEdge);
     ctx.globalAlpha = reduced ? hi : hi + ((lo - hi) * step) / s.lampSteps;
     ctx.fillStyle = g;
     ctx.beginPath();
-    ctx.arc(x, y - 4, n.lampR, 0, Math.PI * 2);
+    ctx.arc(x, gy, n.lampR, 0, Math.PI * 2);
     ctx.fill();
     ctx.globalAlpha = 1;
     ctx.fillStyle = s.lampColor;
     ctx.strokeStyle = n.puffLine;
-    ctx.lineWidth = 1.5;
-    ctx.fillRect(x - 3.5, y - 9, 7, 9);
-    ctx.strokeRect(x - 3.5, y - 9, 7, 9);
+    ctx.lineWidth = n.lampLineWidth;
+    ctx.fillRect(x - bw / 2, y - bh, bw, bh);
+    ctx.strokeRect(x - bw / 2, y - bh, bw, bh);
   }
   ctx.restore();
 }
