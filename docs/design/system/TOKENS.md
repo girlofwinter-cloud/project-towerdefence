@@ -2,7 +2,7 @@
 
 Erzeugt aus `tokens.json` mit `node scripts/design-tokens.mjs`. Nicht von Hand ändern.
 
-## Farben (537)
+## Farben (595)
 
 | Token | Wert | Verwendung |
 |---|---|---|
@@ -397,7 +397,7 @@ Erzeugt aus `tokens.json` mit `node scripts/design-tokens.mjs`. Nicht von Hand �
 | `bad-soft` | `#ff9a8a` | Weiche Warnung: Gold verpasst auf dunklem Holz (Albtraum-Design Runde 2, B-190–B-193). |
 | `badge-silver-hi` | `#e6ecf2` | Glanzlicht Silber-Medaille (Albtraum-Design Runde 2, B-190–B-193). |
 | `nm-warm-light` | `#ffe2a0` | 42 → 0) unter jedem Turm im Albtraum: „deine Türme sind die Lichter“. (Karte-Albtraum-Grundlage, B-194–B-199). |
-| `lamp-glow` | `{nm-warm-light} = #ffe2a0` | Warmes Licht im Normal-Regal: Sonnenstrahl, Staub (Start-Regal-Normal-Deko, B-285). Alias, damit Normal-Code kein nm-Token nutzt. |
+| `lamp-glow` | `{nm-warm-light} = #ffe2a0` | Warmes Lampenlicht im Normal-Regal: Lampenglas, Lampenschein, Lichtstrahl, Lichtfleck, Staub (Start-Regal-Normal-Deko, B-285). Alias, damit Normal-Code kein nm-Token nutzt. |
 | `nm-ice-1` | `#6a74aa` | Boden Dämmerblau (Karte-Eiswelt-Albtraum, B-194–B-199). |
 | `nm-ice-2` | `#454e86` | Boden Dämmerblau (Karte-Eiswelt-Albtraum, B-194–B-199). |
 | `nm-ice-3` | `#323a6e` | Boden Dämmerblau (Karte-Eiswelt-Albtraum, B-194–B-199). |
@@ -543,6 +543,64 @@ Erzeugt aus `tokens.json` mit `node scripts/design-tokens.mjs`. Nicht von Hand �
 | `nm-parchment-b` | `#bca679` | Albtraum-Buch offen (B-284): vergilbte Seite dunkler (92 % bzw. 8 %). |
 | `nm-parchment-edge` | `#8a7550` | Albtraum-Buch offen (B-284): Falz und Punktlinie auf Pergament. |
 | `nm-shade` | `rgba(14,11,26,.38)` | Albtraum-Regal (B-284): Nachtschleier über Leder (Buchdeckel und Einband), night-b α 0,38. |
+| `nm-mine-1` | `#44485e` | Boden (Karte-Bergwerk-Albtraum, B-287). |
+| `nm-mine-2` | `#3a3e54` | Boden (Karte-Bergwerk-Albtraum, B-287). |
+| `nm-mine-3` | `#30344a` | Boden (Karte-Bergwerk-Albtraum, B-287). |
+| `nm-mine-blot-a` | `#363a50` | Bodenfleck (Karte-Bergwerk-Albtraum, B-287). |
+| `nm-mine-blot-b` | `#4a4c64` | Bodenfleck (Karte-Bergwerk-Albtraum, B-287). |
+| `nm-mine-blot-c` | `#50526a` | Bodenfleck (Karte-Bergwerk-Albtraum, B-287). |
+| `nm-mine-path-groove` | `#1e1824` | Weg-Rille und Risse (Karte-Bergwerk-Albtraum, B-287). |
+| `nm-mine-path-edge` | `#262030` | Wegkante (Karte-Bergwerk-Albtraum, B-287). |
+| `nm-mine-path-earth` | `#1a1720` | Gleisbett (Karte-Bergwerk-Albtraum, B-287). |
+| `nm-mine-path-mid` | `#24202c` | Wegmitte (Karte-Bergwerk-Albtraum, B-287). |
+| `nm-mine-gravel-a` | `#221c24` | Schotter (Karte-Bergwerk-Albtraum, B-287). |
+| `nm-mine-gravel-b` | `#5e5866` | Schotter (Karte-Bergwerk-Albtraum, B-287). |
+| `nm-mine-gravel-c` | `#3a3440` | Schotter (Karte-Bergwerk-Albtraum, B-287). |
+| `nm-mine-rail` | `#2a2a30` | Schiene (Karte-Bergwerk-Albtraum, B-287). |
+| `nm-mine-rail-shine` | `#9aa4b0` | Schienenglanz (Karte-Bergwerk-Albtraum, B-287). |
+| `nm-mine-rock-light` | `#8a7c98` | Fels hell (Karte-Bergwerk-Albtraum, B-287). |
+| `nm-mine-rock` | `#5e4e6e` | Fels (Karte-Bergwerk-Albtraum, B-287). |
+| `nm-mine-rock-dark` | `#3a2c48` | Fels dunkel (Karte-Bergwerk-Albtraum, B-287). |
+| `nm-mine-peak` | `#b4acc8` | Mondlicht auf Gipfeln (Karte-Bergwerk-Albtraum, B-287). |
+| `nm-mine-carved-a` | `#8a8094` | behauener Stein (Karte-Bergwerk-Albtraum, B-287). |
+| `nm-mine-carved-b` | `#665a74` | behauener Stein (Karte-Bergwerk-Albtraum, B-287). |
+| `nm-mine-carved-c` | `#463a54` | behauener Stein (Karte-Bergwerk-Albtraum, B-287). |
+| `nm-mine-crystal` | `#6ff0d8` | Kristall (Karte-Bergwerk-Albtraum, B-287). |
+| `nm-mine-crystal-shine` | `#f0fffc` | Kristall-Glanz (Karte-Bergwerk-Albtraum, B-287). |
+| `nm-mine-crystal-glow` | `#5ff0d0` | Kristall-Glow (Karte-Bergwerk-Albtraum, B-287). |
+| `nm-mine-vein` | `#ffc860` | Erzader (Karte-Bergwerk-Albtraum, B-287). |
+| `nm-mine-vein-glow` | `#ff9a3a` | Erzader-Glow (Karte-Bergwerk-Albtraum, B-287). |
+| `nm-mine-vein-dot` | `#ffe8a0` | Erzader-Funke (Karte-Bergwerk-Albtraum, B-287). |
+| `nm-mine-lamp` | `#9af07a` | Grubenlaterne Glow (grünlich) (Karte-Bergwerk-Albtraum, B-287). |
+| `nm-mine-lamp-body` | `#8ad890` | Laternenkörper (Karte-Bergwerk-Albtraum, B-287). |
+| `nm-mine-lamp-core` | `#b8f0a0` | Laternenkern (Karte-Bergwerk-Albtraum, B-287). |
+| `nm-mine-window` | `#26202e` | dunkle Fenster, ruhige Tor-Augen (Karte-Bergwerk-Albtraum, B-287). |
+| `nm-mine-rune` | `#7a8a6a` | Runen (Karte-Bergwerk-Albtraum, B-287). |
+| `nm-mine-flag` | `#34405a` | Fahne (Karte-Bergwerk-Albtraum, B-287). |
+| `nm-mine-wood-a` | `#3a2c2e` | Holz (Karte-Bergwerk-Albtraum, B-287). |
+| `nm-mine-wood-b` | `#4a3a36` | Holz (Karte-Bergwerk-Albtraum, B-287). |
+| `nm-mine-wood-c` | `#5a4842` | Holz (Karte-Bergwerk-Albtraum, B-287). |
+| `nm-mine-roof-a` | `#2a3440` | Dach (Linie #3a4654) (Karte-Bergwerk-Albtraum, B-287). |
+| `nm-mine-roof-b` | `#3a2630` | Dach (Linie #4a3438) (Karte-Bergwerk-Albtraum, B-287). |
+| `nm-mine-strata` | `#8a84a0` | Gesteinsschichten (Karte-Bergwerk-Albtraum, B-287). |
+| `nm-mine-moon` | `#8ab0d0` | Mond (Karte-Bergwerk-Albtraum, B-287). |
+| `nm-mine-dusk` | `#1a1430` | Dämmerhimmel (Karte-Bergwerk-Albtraum, B-287). |
+| `nm-mine-tuft` | `#4a5a4a` | Grasbüschel (Karte-Bergwerk-Albtraum, B-287). |
+| `nm-mine-moss` | `#4a4a3a` | Moos (Karte-Bergwerk-Albtraum, B-287). |
+| `nm-mine-pebble-a` | `#7a7088` | Kiesel (Karte-Bergwerk-Albtraum, B-287). |
+| `nm-mine-pebble-b` | `#3a3040` | Kiesel (Karte-Bergwerk-Albtraum, B-287). |
+| `nm-mine-pebble-c` | `#5a5068` | Kiesel (Karte-Bergwerk-Albtraum, B-287). |
+| `nm-mine-gold` | `#a89050` | Gong (Karte-Bergwerk-Albtraum, B-287). |
+| `nm-mine-gong` | `#7a6a48` | Gong dunkel (Karte-Bergwerk-Albtraum, B-287). |
+| `nm-mine-ember` | `#ff7a3a` | Glut-Glow (Karte-Bergwerk-Albtraum, B-287). |
+| `nm-mine-web` | `#d8dce8` | Spinnweben (Karte-Bergwerk-Albtraum, B-287). |
+| `nm-mine-bone` | `#d6ccb8` | Knochen und Schädel (Karte-Bergwerk-Albtraum, B-287). |
+| `nm-mine-dust` | `#c8c0d8` | Staubwolke der Tor-Warnung (Karte-Bergwerk-Albtraum, B-287). |
+| `nm-mine-metal` | `#8a90a0` | Werkzeugkopf (Karte-Bergwerk-Albtraum, B-287). |
+| `nm-mine-ghost` | `#eefaff` | Geister-Zwerge (Karte-Bergwerk-Albtraum, B-287). |
+| `nm-mine-ghost-shade` | `#b8def0` | Geister-Zwerge Schatten (Karte-Bergwerk-Albtraum, B-287). |
+| `nm-mine-ghost-line` | `#5f93b0` | Geister-Zwerge Kontur (Karte-Bergwerk-Albtraum, B-287). |
+| `nm-mine-ghost-halo` | `#cfefff` | Geister-Zwerge Hof (Karte-Bergwerk-Albtraum, B-287). |
 
 ## Schrift
 

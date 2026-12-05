@@ -715,7 +715,7 @@ Freigegeben am 28.11.2026: als B-249 bis B-252 in `docs/BACKLOG.md` (umnummerier
   - Zustand nur gelesen (kein Eingriff in `game.js`); Test render für Flaggenfarbe je Zustand; reduced motion: still.
 
 ### B-287: Bergwerk im Albtraum (Verlassene Mine)
-- Status: vorschlag
+- Status: aufgeteilt in B-287a–c (BACKLOG, 2026-12-05)
 - Aufwand: L
 - Idee: Das Bergwerk bekommt eine Albtraum-Fassung als nächtliche, verlassene Zwergenmine mit Geister-Zwergen, Augen in den Stollen und glühenden Kristallen. Brief: `docs/design/briefs/bergwerk-albtraum.md`.
 - Akzeptanzkriterien:

@@ -193,3 +193,32 @@ Reihenfolge (Mensch 29.11.): zuerst was alle Modi betrifft: B-259 (fertig, PR #1
   - Alles aus der Bauvorlage (Maße D/Q/K, Tokens, Zustände, Tests, messbare Abnahme), neues Token `lamp-glow` im Design-System.
   - Albtraum-Regal unverändert.
   - Vergleichsbilder 1280x800 und 844x390 im PR; Mensch schaut auf dem Testserver vor dem Merge.
+
+## Bergwerk im Albtraum (Variante A „Mondnacht, Kristallschein“, Dämmerung, freigegeben 2026-12-05, nur Testserver, Live entscheidet der Mensch)
+Reihenfolge: B-287a, dann B-287b und B-287c (ein Block möglich). Bauvorlage: `docs/design/elemente/Karte-Bergwerk-Albtraum.md`, Brief: `docs/design/briefs/bergwerk-albtraum.md`. Achtung: Tests, die beim Bergwerk `noNightmare` erwarten, sind Spiel-Logik; Änderung vorher dem Menschen zeigen. Perfektes Spiel bis Welle 20 im Bergwerk-Albtraum muss gehen, nicht leichter als Normal (aus B-287).
+### B-287a: Bergwerk-Albtraum: Nachtpalette und Tokens
+- Status: offen
+- Aufwand: S
+- Idee: Das Bergwerk wird im Albtraum wählbar (`noNightmare` entfällt) und bekommt die Nachtpalette aus `docs/design/elemente/Karte-Bergwerk-Albtraum.md` (kalte Mondnacht, violetter Fels, dunkle Fenster, grünliche Laternen über `goldA`/`goldLight`). Keine Abdunkel-Fläche, Formen unverändert. Zielbild: Claude Design https://claude.ai/artifact/VqZn7kT4pfFTkE1mmTScE4#artboard-Karte-Bergwerk-Albtraum.
+- Akzeptanzkriterien:
+  - Palette in `src/nm-maps/mine.js` → `painted`, vollständig inkl. `mine.dwarf`; Tokens `nm-mine-*` im Design-System.
+  - Kontraste laut Abnahme (Weg-Mitte ≥ 1,5:1 zu `nm-mine-2`), `checkNoVignette` grün.
+  - Unit-Test (a) der Bauvorlage; Screenshots 1280x800 und 844x390 im PR; nur Testserver, Live entscheidet der Mensch.
+### B-287b: Bergwerk-Albtraum: Licht und Grusel im Rand
+- Status: offen
+- Aufwand: M
+- Idee: Lichtinseln aus Kristallen, Erzadern und grünen Grubenlaternen an den drei Toren, letzte Glut in der Schmiede; im Rand Spinnweben, Knochen, umgekippte Loren und liegendes Werkzeug, Seilbahn still. Werte und Lagen aus der Bauvorlage, Abschnitte „Licht“ und „Grusel und Verfall“.
+- Akzeptanzkriterien:
+  - Außenrand für breite Fenster nach Abschnitt „Außenrand“ (Terrassen-Zusätze, feste Teile, Ecken-Spinnweben), Unit-Tests (f), (g), Screenshot 1920x1080.
+  - Alle Lagen wie in der Bauvorlage; kein Glow und keine Deko-Mitte auf bebaubaren Kacheln (Unit-Test b).
+  - Warnung am Ausgang: Staub `nm-mine-dust`, Laterne wechselt auf `gold-light` (render-Test).
+  - reduced motion: alles stehend; Frame-Zeit nicht merklich höher als Nachtfriedhof-Albtraum; Vergleichsbilder im PR.
+### B-287c: Bergwerk-Albtraum: Geister-Zwerge und Stollen-Augen
+- Status: offen
+- Aufwand: M
+- Idee: Die fünf Zwerge der Siedlung arbeiten als blasse, durchscheinende Geister weiter (gleiche Figuren mit Geister-Palette, Deckkraft 0,54, langsamer), und tief in jedem Stollenmund blinzeln gelbgrüne Augen (`blink`, Handy × 1,5). Werte aus der Bauvorlage, Abschnitte „Geister-Zwerge“ und „Stollen-Augen“.
+- Akzeptanzkriterien:
+  - Auch die vier Geister-Zwerge und die Terrassen-Stollenaugen im Außenrand (Abschnitt „Außenrand“).
+  - Geister über Option `ghost` in `render-nightmare.js`, keine neuen Figurenformen.
+  - Unit-Tests (c), (d), (e) der Bauvorlage; Augen tauchen nur im Albtraum auf.
+  - Screenshots 1280x800 und 844x390 mit sichtbaren Geistern und Augen im PR; Mensch prüft auf dem Testserver.
