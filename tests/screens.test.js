@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { MAPS, MAX_WAVES, BADGE_TIERS, GOLD_CONDITIONS, NM_STYLE_OF_MAP, NM_ENEMY_STYLE, SCREENS, MAP_BOOKS, MAP_BOOK_MAX, SHELF } from '../src/config.js';
-import { shelfView, shelfLayout, bookOf, bookMaps, bmOverlap } from '../src/screens.js';
+import { shelfView, shelfLayout, bookOf, bookMaps, bmOverlap, rowView, rowHtml, chapterView, NM_ONLY_NORMAL, NM_REG_LOCKED } from '../src/screens.js';
 import { emptyProgress, MAP_ORDER, NIGHTMARE_MAP_ORDER, ENDLESS_MAP_ORDER, isNightmareUnlocked, badgeCount, BADGE_MAX } from '../src/progress.js';
 import { mapCards, moveFocus, endView, starsHtml, STAR_COUNT, mapSelectOptions, mapSelectValue, parseMapSelectValue, cosmeticsView, cosmeticsHtml, toggleCosmetic, COS_LOCKED_NIGHT, COS_LOCKED_GOLD, tabHtml, ratingHtml, bookThumbExtraHtml, bookView as bView, starCounterText, nmStyleOf, startHeadView, cosPreviewView, NM_NEED, nightmareWinView, nightmareLoseView, NM_TIPS, loseRingSvg, endlessCards, endlessCounterText, endlessResultLines, ENDLESS_LOCKED, confirmLeaveText, tabHtml as endlessTab, ratingHtml as endlessRating, bookView as endlessBook, ENDLESS_NEED as EN_NEED, tabHtml as tabHtmlB, ratingHtml as ratingB, bookView as bookB, pageCount, pageOf, moveFocus as moveFocusPages, endlessMilestoneText, bookView, tabView, MAP_INFO, ENDLESS_NEED, badgeConditions, endlessCards as eCards, mapCards as mCards, goalShort, goalsHtml, ribbonHtml, endlessTrackView, ENDLESS_SOON } from '../src/screens.js';
 import { activeCosmetics } from '../src/cosmetics.js';
@@ -864,4 +864,33 @@ test('B-284 shelfLayout: Bücher-Maße bei D/Q/K, Lesezeichen im Bild, padR deck
   assert.ok(d[0].padR > SHELF.padR && d[0].padR < SHELF.padR + 31.5);
   // 1366x768: Inhalt mittig auf 1280 begrenzt
   assert.equal(shelfLayout(1366, 768).books[0].x, 41 + 43);
+});
+
+// ---------- B-284 Teil B: Buch offen (Zeilen und Kapitelkopf) ----------
+test('B-284 Teil B rowView/rowHtml: Zeile mit Sternen, im Albtraum Abzeichen, Schloss „3 Sterne nötig“ bzw. „nur Normal“', () => {
+  const p = { maps: { meadow: { bestWave: MAX_WAVES, stars: 3 }, ice: { bestWave: MAX_WAVES, stars: 2 } }, nightmare: { meadow: { bestWave: MAX_WAVES, badge: 1 } } };
+  const cards = mapCards(p, { mapsOpen: true });
+  const card = (id) => cards.find((c) => c.id === id);
+  const meadow = rowHtml(card('meadow'), 'normal', p);
+  assert.match(meadow, /class="map-tab ob-row" aria-pressed="false" data-map="meadow"/);
+  assert.match(meadow, /<span class="ob-name">Wiese<\/span><span class="ob-dots"/);
+  assert.equal((meadow.match(/<svg/g) ?? []).length, 3, '3 Sterne');
+  assert.equal(rowView(card('meadow'), 'nightmare', p).lockText, null);
+  assert.equal((rowHtml(card('meadow'), 'nightmare', p).match(/<svg/g) ?? []).length, 3, '3 Abzeichen');
+  const ice = rowView(card('ice'), 'nightmare', p);
+  assert.deepEqual([ice.locked, ice.lockText], [true, NM_NEED]);
+  assert.match(rowHtml(card('ice'), 'nightmare', p), /class="ob-lock">.*3 Sterne nötig/);
+  assert.equal(rowView(card('mine'), 'nightmare', p).lockText, NM_ONLY_NORMAL);
+  assert.match(rowView(card('mine'), 'nightmare', p).aria, /nur Normal/);
+});
+
+test('B-284 Teil B chapterView: Kopf „Kapitel N“ (Albtraum mit Zusatz), Summe Sterne bzw. Abzeichen', () => {
+  const p = { maps: { meadow: { bestWave: MAX_WAVES, stars: 3 }, ice: { bestWave: MAX_WAVES, stars: 2 }, volcano: { bestWave: MAX_WAVES, stars: 1 } }, nightmare: { meadow: { bestWave: MAX_WAVES, badge: 2 } } };
+  const n = chapterView('k1', 'normal', p, { mapsOpen: true });
+  assert.deepEqual([n.chap, n.title, n.sum, n.max], ['Kapitel 1', 'Aufbruch', 6, 9]);
+  const nm = chapterView('k1', 'nightmare', p, { mapsOpen: true });
+  assert.deepEqual([nm.chap, nm.sum, nm.max, nm.sumLabel], ['Kapitel 1 · Albtraum', 2, 9, '2 von 9 Abzeichen']);
+  assert.equal(chapterView('k3', 'nightmare', p).max, 3, 'Zwergenmine ohne Albtraum zählt nicht');
+  assert.equal(chapterView('xx', 'normal', p), null);
+  assert.equal(NM_REG_LOCKED, 'Albtraum öffnet mit 3 Sternen auf einer Karte');
 });

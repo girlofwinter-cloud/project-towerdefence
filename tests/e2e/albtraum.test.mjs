@@ -50,13 +50,14 @@ test('B-184 1280x800: Umschalter, Slots, Albtraum-Knopf und Gold-Chip in Sollgr�
   assert.equal(await page.locator('#start-screen').getAttribute('class'), 'nightmare');
   assert.equal(await page.locator('.start-mode [data-mode="nightmare"]').getAttribute('aria-checked'), 'true');
   assert.equal(await page.locator('.badge-count').getAttribute('aria-label'), 'Abzeichen 5 / 21');
-  for (const b of await page.locator('.start-mode button').all()) { const r = await b.boundingBox(); assert.ok(r.width >= 130 && r.height >= 44); }
-  // B-253: Albtraum-Buch 820 x 570, drei Abzeichen 40 statt Sternen
+  // B-284 Teil B: im Buch sind nur die Register Normal | Albtraum sichtbar (132 / 150 breit)
+  for (const b of await page.locator('.start-mode button:visible').all()) { const r = await b.boundingBox(); assert.ok(r.width >= 130 && r.height >= 44); }
+  // B-253/B-284 Teil B: Albtraum-Buch 1140 x 708, in der gewählten Zeile drei Abzeichen 24 statt Sternen
   const nm = await box(page, '.map-book');
-  assert.deepEqual([Math.round(nm.width), Math.round(nm.height)], [820, 570]);
-  assert.equal(await page.locator('.book-rating svg').count(), 3, 'drei Abzeichen');
-  const slot = await box(page, '.book-rating svg');
-  assert.deepEqual([Math.round(slot.width), Math.round(slot.height)], [40, 40]);
+  assert.deepEqual([Math.round(nm.width), Math.round(nm.height)], [1140, 708]);
+  assert.equal(await page.locator('.map-tab.current .ob-rating svg').count(), 3, 'drei Abzeichen');
+  const slot = await box(page, '.map-tab.current .ob-rating svg');
+  assert.deepEqual([Math.round(slot.width), Math.round(slot.height)], [24, 24]);
   assert.ok(await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight), 'kein Scrollen');
   // B-253: die Bedingungen der Abzeichen stehen als Ziele im Buch (ersetzt den Hover-Hinweis, auch auf Touch lesbar)
   await selectMap(page, M0);
@@ -207,28 +208,29 @@ test('B-193 1920x1080: Albtraum-Plakette 180 x 56 neben dem HUD, Boss-Leiste mit
 test('B-191/B-253 1280x800: Albtraum-Buch 820 x 570 mit 7 Reitern 356 x 80 und Lücke 18, Band im Buch ohne Überlappung; 1366x768 kein Scrollen', async () => {
   const { ctx, page, errors } = await open({ width: 1280, height: 800 });
   const book = await box(page, '.map-book');
-  assert.ok(Math.abs(book.width - 820) <= 1 && Math.abs(book.height - 570) <= 1, `Buch ${book.width} x ${book.height}`);
+  // B-284 Teil B: Einband 1140 x 708, Zeilen 56 hoch mit Lücke 8 auf der linken Seite
+  assert.ok(Math.abs(book.width - 1140) <= 1 && Math.abs(book.height - 708) <= 1, `Buch ${book.width} x ${book.height}`);
   const tabs = await page.$$eval('.map-tab', (bs) => bs.map((b) => ({ cur: b.classList.contains('current'), ...b.getBoundingClientRect().toJSON() })));
   // B-266: Reiter je Karte mit Albtraum; B-284: nur die des aufgeschlagenen Buchs
   const curMap = await page.locator('.map-tab').first().getAttribute('data-map');
   assert.equal(tabs.length, MAP_BOOKS.find((bk) => bk.maps.includes(curMap)).maps.filter((id) => NIGHTMARE_MAP_ORDER.includes(id)).length);
-  for (const r of tabs) assert.ok(Math.abs(r.width - (r.cur ? 380 : 356)) <= 1 && Math.abs(r.height - 80) <= 1, `Reiter ${r.width} x ${r.height}`);
-  for (let i = 1; i < tabs.length; i++) assert.ok(Math.abs(tabs[i].top - tabs[i - 1].bottom - 18) <= 1, 'Lücke 18');
-  assert.equal(new Set(tabs.filter((r) => !r.cur).map((r) => Math.round(r.x))).size, 1, 'eine Spalte');
-  // Band links (ersetzt die Lernzeile): „Endlos kommt bald“ (Endlos für Spieler noch gesperrt), im Buch, ohne Überlappung mit Goldknopf und Fuß
-  assert.equal(await page.isVisible('.book-ribbon'), true, 'Band sichtbar');
-  const ribbon = await box(page, '.book-ribbon');
+  const leftPage = await box(page, '.page-l');
+  for (const r of tabs) assert.ok(Math.abs(r.height - 56) <= 1 && r.x >= leftPage.x && r.right <= leftPage.x + leftPage.width, `Zeile ${r.width} x ${r.height}`);
+  for (let i = 1; i < tabs.length; i++) assert.ok(Math.abs(tabs[i].top - tabs[i - 1].bottom - 8) <= 1, 'Lücke 8');
+  assert.equal(new Set(tabs.map((r) => Math.round(r.x))).size, 1, 'eine Spalte');
+  // B-284 Teil B: das Band entfällt (Text bleibt für fillBook im Dokument); die Register am Einbandrand überlappen weder Goldknopf noch „Aussehen“
   assert.match(await page.locator('.book-ribbon').innerText(), /Endlos kommt bald/);
-  const pages = await box(page, '.book-pages');
-  assert.ok(ribbon.y >= pages.y && ribbon.y + ribbon.height <= pages.y + pages.height, `Band im Buch (${ribbon.y + ribbon.height})`);
-  for (const sel of ['.book-play', '.start-foot', '.cos-open']) assert.equal(overlap(ribbon, await box(page, sel)), false, `Band überlappt ${sel}`);
+  for (const m of ['normal', 'nightmare']) {
+    const reg = await box(page, `.start-mode [data-mode="${m}"]`);
+    for (const sel of ['.book-play', '.cos-open', '#book-back']) assert.equal(overlap(reg, await box(page, sel)), false, `Register ${m} überlappt ${sel}`);
+  }
   assert.ok(await page.evaluate(() => document.scrollingElement.scrollHeight <= innerHeight && document.getElementById('start-screen').scrollHeight <= innerHeight));
   await page.setViewportSize({ width: 1366, height: 768 });
   assert.ok(await page.evaluate(() => document.scrollingElement.scrollHeight <= innerHeight && document.getElementById('start-screen').scrollHeight <= innerHeight), 'kein Scrollen');
-  // Normal: Band „Albtraum offen auf n Karten · Umschalten“ führt in den Albtraum
+  // Normal: B-284 Teil B: das Register Albtraum (statt Band „Umschalten“) führt in den Albtraum
   await page.click('.start-mode [data-mode="normal"]');
   assert.match(await page.locator('.book-ribbon').innerText(), /Albtraum offen auf \d+ Karten/);
-  await page.click('.book-ribbon [data-mode-to="nightmare"]');
+  await page.click('.start-mode [data-mode="nightmare"]');
   assert.equal(await page.locator('#start-screen').getAttribute('class'), 'nightmare');
   assert.deepEqual(errors, []);
   await ctx.close();

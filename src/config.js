@@ -1228,7 +1228,7 @@ export const MAP_BOOK_MAX = 4; // ist ein Buch voll, beginnt ein neues
 // Reine Optik-Maße (keine Balancing-Zahlen); shelfLayout in screens.js rechnet daraus Bücher und Lesezeichen.
 // boardBottom: Abstand der Brett-Oberkante vom unteren Rand (D höchstens bei y boardY).
 export const SHELF = {
-  D: { m: 28, gap: 24, titleY: 20, titleH: 64, boardH: 44, boardY: 640, boardBottom: 128, spine: 26,
+  D: { m: 28, gap: 24, titleY: 20, titleH: 64, boardH: 44, boardY: 640, boardBottom: 160, spine: 26,
     bm: { w: 150, band: 6, label: 62, gapT: 4, thumbW: 138, thumbH: 93, cardTop: 112, arc: 14, rot: 6, tuck: 22 } },
   Q: { m: 10, gap: 14, titleY: 10, titleH: 38, boardH: 24, boardBottom: 36, spine: 14,
     bm: { w: 100, band: 4, label: 50, gapT: 3, thumbW: 92, thumbH: 62, cardTop: 58, arc: 8, rot: 4, tuck: 6 } },

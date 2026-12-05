@@ -7,6 +7,7 @@ import { createServer } from '../../scripts/serve.mjs';
 import { PROGRESS_KEY, START_LIVES, MAX_WAVES, MAPS, MAP_BOOKS } from '../../src/config.js';
 import { MAP_ORDER } from '../../src/progress.js';
 import { enterGame, openSheet, selectMap } from './tile.mjs';
+import { MAP_INFO } from '../../src/screens.js';
 
 const [M0, M1] = MAP_ORDER;
 const require = createRequire(import.meta.url);
@@ -72,7 +73,9 @@ const smallButtons = (page) => page.evaluate(() => [...document.querySelectorAll
   .filter((b) => b.offsetParent && getComputedStyle(b).visibility !== 'hidden')
   .map((b) => [b.className, b.getBoundingClientRect()]).filter(([, r]) => r.width < 44 || r.height < 44).map(([c, r]) => `${c} ${r.width}x${r.height}`));
 // Titel im Kopf nicht abgeschnitten
-const titleFits = (page) => page.locator('.start-title').evaluate((t) => t.scrollWidth <= t.clientWidth);
+// B-284 Teil B: im Buch zählt der Kapiteltitel (.ob-title), im Regal das Titelschild
+const titleFits = (page) => page.evaluate(() => [...document.querySelectorAll('.start-title, .ob-title')]
+  .filter((t) => t.checkVisibility()).every((t) => t.scrollWidth <= t.clientWidth));
 // Sichtbare Elemente der Buchseiten, die über .book-pages hinausragen (±1)
 const outsidePages = (page) => page.evaluate(() => {
   const p = document.querySelector('.book-pages').getBoundingClientRect();
@@ -84,42 +87,41 @@ const outsidePages = (page) => page.evaluate(() => {
 });
 
 // Desktop-Aufbau: Buch, 6 Reiter rechts daneben (gewählter steckt 24 px im Buchrand), Goldknopf im Buch, nichts ragt heraus
-async function desktopCheck(page, w, h, { x, y, bookH, tabH }) {
-  const book = await rect(page, '.map-book');
-  assert.ok(near(book.x, x) && near(book.y, y) && near(book.width, 820) && near(book.height, bookH), `${w}: Buch ${JSON.stringify(book)}`);
+// B-284 Teil B: Desktop-Aufbau „Buch offen“: linke Seite 548 breit bei (x, 90), Zeilen 56 hoch mit Lücke 8 auf der linken Seite,
+// Goldknopf 260 x 58 auf der rechten Seite, nichts ragt heraus, kein Scrollen
+async function desktopCheck(page, w, h, { x, pageH }) {
+  const left = await rect(page, '.page-l');
+  assert.ok(near(left.x, x, 2) && near(left.y, 90, 2) && near(left.width, 548, 2) && near(left.height, pageH, 2), `${w}: linke Seite ${JSON.stringify(left)}`);
+  const right = await rect(page, '.page-r');
   const tabs = await rects(page, '.map-tab');
-  const n = bookTabs(await current(page)); // B-284: Reiter des aufgeschlagenen Buchs
-  assert.equal(tabs.length, n, `${w}: ${n} Reiter`);
-  assert.equal(tabs.filter((t) => t.cur).length, 1, `${w}: genau ein Reiter gewählt`);
+  const n = bookTabs(await current(page)); // B-284: Zeilen des aufgeschlagenen Buchs
+  assert.equal(tabs.length, n, `${w}: ${n} Zeilen`);
+  assert.equal(tabs.filter((t) => t.cur).length, 1, `${w}: genau eine Zeile gewählt`);
   for (const t of tabs) {
-    assert.ok(near(t.height, tabH), `${w}: Reiter ${t.width} x ${t.height}`);
-    if (t.cur) assert.ok(near(t.left, book.right) && near(t.width, 380), `${w}: gewählter Reiter x ${t.left}, ${t.width} breit`);
-    else assert.ok(near(t.left, book.right + 24) && near(t.width, 356), `${w}: Reiter x ${t.left}, ${t.width} breit`);
-    assert.ok(inView(t, w, h), `${w}: Reiter im Fenster`);
+    assert.ok(near(t.height, 56), `${w}: Zeile ${t.width} x ${t.height}`);
+    assert.ok(t.left >= left.left && t.right <= left.right && inView(t, w, h), `${w}: Zeile auf der linken Seite`);
   }
-  for (let i = 1; i < tabs.length; i++) assert.ok(tabs[i].top >= tabs[i - 1].bottom - 0.5, `${w}: Reiter ${i} überlappt nicht`);
+  for (let i = 1; i < tabs.length; i++) assert.ok(near(tabs[i].top - tabs[i - 1].bottom, 8), `${w}: Lücke ${tabs[i].top - tabs[i - 1].bottom}`);
   const play = await rect(page, '.book-play');
-  assert.ok(near(play.width, 356) && near(play.height, 74), `${w}: Goldknopf ${play.width} x ${play.height}`);
-  assert.ok(play.left >= book.left && play.right <= book.right && play.bottom <= book.bottom, `${w}: Goldknopf im Buch`);
+  assert.ok(near(play.width, 260) && near(play.height, 58), `${w}: Goldknopf ${play.width} x ${play.height}`);
+  assert.ok(play.left >= right.left && play.right <= right.right && play.bottom <= right.bottom, `${w}: Goldknopf auf der rechten Seite`);
   assert.deepEqual(await outsidePages(page), [], `${w}: nichts ragt über die Seiten`);
   assert.ok(await noScroll(page), `${w}: kein Scrollen`);
-  return { book, tabs, play };
+  return { left, tabs, play };
 }
 
 test('B-253 Start 1280x800 und 1366x768: Buch 820 x 570, Reiter 356 x 80 mit Lücke 18, Goldknopf 356 x 74, alle Karten offen, HUD verborgen', async () => {
   const { ctx, page, errors } = await open();
-  const { tabs, play } = await desktopCheck(page, 1280, 800, { x: 40, y: 124, bookH: 570, tabH: 80 });
-  // B-284: statt der Blätterleiste (B-266) steht oben „Zurück zum Regal“ (48 hoch) bei y 124, der erste Reiter eine Lücke (18) darunter
+  const { play } = await desktopCheck(page, 1280, 800, { x: 92, pageH: 676 });
+  // B-284: keine Blätterleiste (B-266); „Zurück zum Regal“ oben links bei (28, 16), 48 hoch
   assert.equal(await page.isVisible('.tabs-up'), false, 'keine Blätterleiste');
   const backBtn = await rect(page, '#book-back');
-  assert.ok(near(backBtn.top, 124) && near(backBtn.height, 48), `Zurück zum Regal ${JSON.stringify(backBtn)}`);
-  assert.ok(near(tabs[0].top, backBtn.bottom + 18), `erster Reiter y ${tabs[0].top}`);
-  for (let i = 1; i < tabs.length; i++) assert.ok(near(tabs[i].top - tabs[i - 1].bottom, 18), `Lücke ${tabs[i].top - tabs[i - 1].bottom}`);
-  assert.ok(play.bottom <= 680, `Goldknopf Unterkante ${play.bottom}`);
+  assert.ok(near(backBtn.left, 28) && near(backBtn.top, 16) && near(backBtn.height, 48), `Zurück zum Regal ${JSON.stringify(backBtn)}`);
+  assert.ok(play.bottom <= 766, `Goldknopf Unterkante ${play.bottom}`);
   assert.ok(await page.evaluate(() => document.getElementById('start-screen').scrollHeight <= 800), 'scrollHeight <= 800');
   // ohne Fortschritt: alle normalen Karten offen (ALL_MAPS_OPEN), die erste gewählt
   assert.equal(await current(page), M0);
-  assert.equal(await page.locator('.map-tab.current').getAttribute('aria-selected'), 'true');
+  assert.equal(await page.locator('.map-tab.current').getAttribute('aria-pressed'), 'true');
   for (const id of MAP_ORDER) assert.equal(await page.locator(`${tab(id)}.locked`).count(), 0, `${id} offen`);
   assert.doesNotMatch(await page.locator(tab(M1)).getAttribute('aria-label'), /gesperrt/);
   assert.equal(await text(page, '.book-name'), MAPS[M0].name);
@@ -127,9 +129,9 @@ test('B-253 Start 1280x800 und 1366x768: Buch 820 x 570, Reiter 356 x 80 mit Lü
   assert.match(await text(page, '.book-play'), /Spielen/);
   assert.equal(await page.locator('#hud-bar').isVisible(), false, 'HUD hinter dem Startbild verborgen');
   assert.equal(await page.locator('#sound').isVisible(), true, 'Ton bleibt erreichbar');
-  // 1366x768: Kopf bleibt bei y 24 (80 hoch), Buch also weiter bei y 124, aber 32 px kürzer (538), Reiter 76, ohne Scrollen
+  // 1366x768: Buch mittig (linke Seite x 135), Seiten 32 px kürzer (644), ohne Scrollen
   await page.setViewportSize({ width: 1366, height: 768 });
-  await desktopCheck(page, 1366, 768, { x: 83, y: 124, bookH: 538, tabH: 76 });
+  await desktopCheck(page, 1366, 768, { x: 135, pageH: 644 });
   // 1024x768 (kleinster Desktop laut Bauvorlage): kein Scrollen, nichts ragt über die Seiten,
   // Goldknopf ganz im Fenster, Reiter überlappen weder einander noch Kopf- und Fußknöpfe
   await page.setViewportSize({ width: 1024, height: 768 });
@@ -177,7 +179,7 @@ test('B-253 Bedienung: Reiter wählt nur, Goldknopf startet; noch nicht gespielt
   // ALL_MAPS_OPEN: auch die Karte hinter dem letzten Sieg ist offen und spielbar (B-284: anderes Buch, über das Regal)
   await selectMap(page, 'fork');
   assert.equal(await current(page), 'fork');
-  assert.equal(await page.locator(tab('fork')).getAttribute('aria-selected'), 'true');
+  assert.equal(await page.locator(tab('fork')).getAttribute('aria-pressed'), 'true');
   assert.equal(await page.locator(`${tab('fork')}.locked`).count(), 0);
   assert.equal(await page.locator('.map-book.locked').count(), 0);
   assert.equal(await text(page, '.book-name'), MAPS.fork.name);
@@ -191,8 +193,8 @@ test('B-253 Bedienung: Reiter wählt nur, Goldknopf startet; noch nicht gespielt
   await page.click(tab('ice'));
   assert.equal(await shown(page), true, 'Klick auf den Reiter startet nicht');
   assert.equal(await current(page), 'ice');
-  assert.equal(await page.locator(tab('ice')).getAttribute('aria-selected'), 'true');
-  assert.equal(await page.locator(tab('meadow')).getAttribute('aria-selected'), 'false');
+  assert.equal(await page.locator(tab('ice')).getAttribute('aria-pressed'), 'true');
+  assert.equal(await page.locator(tab('meadow')).getAttribute('aria-pressed'), 'false');
   assert.equal(await text(page, '.book-name'), 'Eiswelt');
   assert.match(await text(page, '.book-play'), /Spielen/);
   await page.click('.book-play');
@@ -215,7 +217,17 @@ test('B-253 Doppelklick: offener Reiter startet, auch ohne Sieg auf der Vorgäng
 test('B-253 Albtraum gesperrt: Goldknopf „Zu Normal wechseln“ schaltet auf Normal, Karte bleibt gewählt', async () => {
   const { ctx, page, errors } = await open(undefined, TWO_STARS);
   await page.click(tab('meadow'));
+  // B-284 Teil B: Register Albtraum im Buch bleibt ohne 3 Sterne zu (aria-disabled, Hinweis neben dem Zurück-Knopf, Modus bleibt)
+  assert.equal(await page.locator('.start-mode [data-mode="nightmare"]').getAttribute('aria-disabled'), 'true');
+  await page.click('.start-mode [data-mode="nightmare"]', { force: true });
+  assert.equal(await text(page, '.ob-hint'), 'Albtraum öffnet mit 3 Sternen auf einer Karte');
+  assert.equal(await page.isVisible('.ob-hint'), true);
+  assert.doesNotMatch(await page.locator('#start-screen').getAttribute('class') ?? '', /nightmare/);
+  // Moduswechsel über den Umschalter im Regal, dann das Lesezeichen
+  await page.click('#book-back');
   await page.click('.start-mode [data-mode="nightmare"]');
+  await page.click('.shelf-bm[data-map="meadow"]');
+  await page.waitForSelector('.map-tab.current');
   assert.match(await page.locator('#start-screen').getAttribute('class'), /nightmare/);
   assert.equal(await current(page), 'meadow', 'Moduswechsel behält die Karte');
   assert.equal(await page.locator('.map-book.locked').count(), 1);
@@ -274,7 +286,7 @@ test('B-253 Öffnen: zuletzt gespielte 6. Karte ist gewählt und sichtbar, Modus
   const last = MAP_ORDER[5];
   const { ctx, page, errors } = await open(undefined, { ...ALL_WON, lastMap: last });
   assert.equal(await current(page), last);
-  assert.equal(await page.locator(tab(last)).getAttribute('aria-selected'), 'true');
+  assert.equal(await page.locator(tab(last)).getAttribute('aria-pressed'), 'true');
   assert.ok(inView(await rect(page, tab(last)), 1280, 800), 'gewählter Reiter im Fenster');
   assert.equal(await text(page, '.book-name'), MAPS[last].name);
   await page.click('.start-mode [data-mode="nightmare"]');
@@ -287,16 +299,18 @@ test('B-253 Öffnen: zuletzt gespielte 6. Karte ist gewählt und sichtbar, Modus
 test('B-253 Handy 844x390: Titel ganz, Reiter 116 x 46 (gewählt 128), Buch 700 x 310, Goldknopf 52 hoch, Knöpfe >= 44, Tipp wählt, Goldknopf startet', async () => {
   const { ctx, page, errors } = await open({ width: 844, height: 390 }, TWO_STARS, { hasTouch: true, isMobile: true });
   assert.ok(await titleFits(page), 'Titel nicht abgeschnitten');
+  // B-284 Teil B: Einband 836 x 330 bei (4, 56), Zeilen 46 hoch auf der linken Seite, Goldknopf 220 x 52 mit Unterkante <= 380
   const book = await rect(page, '.map-book');
-  assert.ok(near(book.width, 700) && near(book.height, 310) && inView(book, 844, 390), `Buch ${JSON.stringify(book)}`);
+  assert.ok(near(book.x, 4) && near(book.y, 56) && near(book.width, 836) && near(book.height, 330) && inView(book, 844, 390), `Buch ${JSON.stringify(book)}`);
+  const left = await rect(page, '.page-l');
   const tabs = await rects(page, '.map-tab');
-  assert.equal(tabs.length, bookTabs(await current(page))); // B-284: Reiter des Buchs
+  assert.equal(tabs.length, bookTabs(await current(page))); // B-284: Zeilen des Buchs
   for (const t of tabs) {
-    assert.ok(near(t.height, 46) && near(t.width, t.cur ? 128 : 116), `Reiter ${t.width} x ${t.height}`);
-    assert.ok(inView(t, 844, 390), `Reiter im Fenster ${JSON.stringify(t)}`);
+    assert.ok(near(t.height, 46) && t.left >= left.left && t.right <= left.right, `Zeile ${t.width} x ${t.height}`);
+    assert.ok(inView(t, 844, 390), `Zeile im Fenster ${JSON.stringify(t)}`);
   }
   const play = await rect(page, '.book-play');
-  assert.ok(near(play.height, 52) && inView(play, 844, 390), `Goldknopf ${JSON.stringify(play)}`);
+  assert.ok(near(play.height, 52) && near(play.width, 220) && play.bottom <= 380 && inView(play, 844, 390), `Goldknopf ${JSON.stringify(play)}`);
   assert.ok(await noScroll(page), 'kein Scrollen');
   assert.deepEqual(await smallButtons(page), [], 'alle sichtbaren Knöpfe >= 44 x 44');
   // Tipp auf den Reiter wählt nur, Tipp auf den Goldknopf startet
@@ -314,13 +328,11 @@ test('B-253 Handy 667x375 und 740x360: Buch einseitig, Titel ganz, Zähler aus, 
   const { ctx, page, errors } = await open({ width: 667, height: 375 }, TWO_STARS, { hasTouch: true, isMobile: true });
   for (const [w, h] of [[667, 375], [740, 360]]) {
     await page.setViewportSize({ width: w, height: h });
-    const one = await page.evaluate(() => {
-      const r = document.querySelector('.page-r').getBoundingClientRect();
-      const grid = ['.book-pages', '.page-l'].some((s) => getComputedStyle(document.querySelector(s)).display === 'grid');
-      return { area: r.width * r.height, grid };
-    });
-    assert.equal(one.area, 0, `${w}: .page-r ohne eigene Fläche`);
-    assert.ok(one.grid, `${w}: Seite als Raster`);
+    // B-284 Teil B: zwei Seiten nebeneinander (statt einseitig), Goldknopf rechts mit Unterkante <= 366 (667x375)
+    const pg = await page.evaluate(() => ['.page-l', '.page-r'].map((s) => document.querySelector(s).getBoundingClientRect().toJSON()));
+    assert.ok(pg[0].width > 0 && pg[1].width > 0 && pg[1].left >= pg[0].right - 0.5, `${w}: zwei Seiten ${JSON.stringify(pg)}`);
+    const play = await rect(page, '.book-play');
+    assert.ok(play.left >= pg[1].left && play.right <= pg[1].right && (w !== 667 || play.bottom <= 366), `${w}: Goldknopf ${JSON.stringify(play)}`);
     assert.ok(await titleFits(page), `${w}: Titel nicht abgeschnitten`);
     assert.equal(await page.locator('.badge-count').isVisible(), false, `${w}: Zähler unsichtbar`);
     assert.ok(inView(await rect(page, '.map-book'), w, h), `${w}: Buch im Fenster`);
@@ -532,3 +544,63 @@ test('B-284 Regal: reduced motion ohne Herausziehen, Sterne je Buch im aria-labe
   assert.deepEqual(errors, []);
   await ctx.close();
 });
+
+// ---------- B-284 Teil B: Buch offen (Kapitelseiten mit Zeilen, Register Normal | Albtraum) ----------
+test('B-284 Teil B Register: Wiese Normal, Tipp auf Albtraum behält die Karte, Look .nm, aria-checked springt; Register >= 44 sichtbar', async () => {
+  const { ctx, page, errors } = await open(undefined, { ...ALL_WON, lastMap: 'meadow' });
+  assert.equal(await text(page, '.book-name'), 'Wiese');
+  const reg = (m) => `.start-mode [data-mode="${m}"]`;
+  const cover = await rect(page, '.map-book');
+  for (const m of ['normal', 'nightmare']) {
+    const r = await rect(page, reg(m));
+    assert.ok(r.width >= 44 && cover.top - r.top >= 44, `Register ${m} sichtbar ${r.width} x ${cover.top - r.top}`);
+    assert.ok(r.right <= cover.right && r.bottom > cover.top, `Register ${m} steckt am oberen Einbandrand`);
+  }
+  assert.equal(await page.isVisible(reg('endless')), false, 'nur Normal | Albtraum');
+  await page.click(reg('nightmare'));
+  assert.equal(await text(page, '.book-name'), 'Wiese', 'Karte bleibt gewählt');
+  assert.equal(await page.locator('.map-book.nm').count(), 1);
+  assert.equal(await page.locator(reg('nightmare')).getAttribute('aria-checked'), 'true');
+  assert.equal(await page.locator(reg('normal')).getAttribute('aria-checked'), 'false');
+  assert.match(await text(page, '.ob-chap'), /^Kapitel 1 · Albtraum$/);
+  const nmTop = (await rect(page, reg('nightmare'))).top;
+  assert.ok(near((await rect(page, reg('normal'))).top - nmTop, 6), 'aktives Register 6 px höher');
+  await page.click(reg('normal'));
+  assert.equal(await page.locator('.map-book.nm').count(), 0);
+  assert.equal(await text(page, '.book-name'), 'Wiese');
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+for (const [w, h, m, playMax] of [[1280, 800, false, 766], [844, 390, true, 380], [667, 375, true, 366]]) {
+  test(`B-284 Teil B ${w}x${h}: je Buch so viele Zeilen wie Karten, Name und Beschreibung der gewählten Karte, 2 Klicks bis Spielstart`, async () => {
+    const { ctx, page, errors } = await open({ width: w, height: h }, ALL_WON, m ? { hasTouch: true, isMobile: true } : {}, { shelf: true });
+    for (const b of MAP_BOOKS) {
+      await page.click(`.shelf-book[data-book="${b.id}"]`);
+      await page.waitForSelector('.map-tab.current');
+      assert.deepEqual(await page.$$eval('.map-tab', (bs) => bs.map((x) => x.dataset.map)), b.maps, `${b.id}: Zeilen`);
+      for (const [i, id] of b.maps.entries()) {
+        await page.click(tab(id));
+        assert.equal(await current(page), b.maps[i]);
+        assert.equal(await text(page, '.book-name'), MAPS[id].name, `Zeile ${i + 1} gewählt = Karte ${i + 1}`);
+        assert.equal(await text(page, '.ob-desc'), MAP_INFO[id].desc);
+        const nm = await page.locator('.book-name').evaluate((e) => ({ h: e.offsetHeight, fs: parseFloat(getComputedStyle(e).fontSize), sw: e.scrollWidth, cw: e.clientWidth }));
+        assert.ok(nm.h < nm.fs * 1.6 && nm.sw <= nm.cw, `${id}: Name in einer Zeile ${JSON.stringify(nm)}`);
+        const [d, g] = [await rect(page, '.ob-desc'), await rect(page, '.ob-goals')];
+        assert.ok(d.bottom < g.top, `${id}: Beschreibung ${d.bottom} über den Zielen ${g.top}`);
+      }
+      for (const t of await rects(page, '.map-tab')) assert.ok(t.height >= 44 - 0.5, `Zeile ${t.height} hoch`);
+      assert.ok((await rect(page, '.book-play')).bottom <= playMax, 'Goldknopf Unterkante');
+      assert.ok(await noScroll(page), 'kein Scrollen');
+      assert.deepEqual(await smallButtons(page), [], 'alle sichtbaren Knöpfe >= 44 x 44');
+      await page.click('#book-back');
+    }
+    // 2 Klicks: Lesezeichen, Spielen
+    await page.click('.shelf-bm[data-map="volcano"]');
+    await page.click('.book-play');
+    await page.waitForSelector('#start-screen', { state: 'hidden' });
+    assert.equal((await game(page)).mapId, 'volcano');
+    assert.deepEqual(errors, []);
+    await ctx.close();
+  });
+}
