@@ -1976,6 +1976,20 @@ test('Eiswelt-See (Nachfolger B-262): See und Wasser als Fläche in beiden Looks
   assert.deepEqual([motionParticles('ice', false, [], {}, 'normal').length, motionParticles('ice', true, [], {}, 'normal').length], [24, 14]);
 });
 
+test('B-286: offenes Wasser der Eiswelt läuft an beiden Enden weit über den Entwurfsrand hinaus, Randbäume bleiben weg', async () => {
+  const ice = await import('../src/nm-maps/ice.js');
+  const { NM_MAPS } = await import('../src/nm-maps/index.js');
+  const { PAINTED_STYLE } = await import('../src/config.js');
+  const n = ice.WATER_SHAPE.match(/-?\d+(\.\d+)?/g).map(Number);
+  const xs = n.filter((_, i) => i % 2 === 0), ys = n.filter((_, i) => i % 2 === 1);
+  const FW = COLS * PAINTED_STYLE.unit, FH = ROWS * PAINTED_STYLE.unit;
+  assert.ok(Math.max(...xs) > FW + 3000, 'rechtes Ende weit draußen');
+  assert.ok(Math.max(...ys) > FH + 3000, 'unteres Ende weit draußen');
+  // Sperrzonen der Randbäume decken die Verlängerungen ab (Punkte weit draußen auf der Flussmitte)
+  const inside = ([x, y]) => NM_MAPS.ice.reserve.some((k) => x >= k[0] && x <= k[2] && y >= k[1] && y <= k[3]);
+  for (const p of [[1500, 480], [1650, 440], [2500, 436], [5000, 436], [1215, 1500], [1215, 4500]]) assert.ok(inside(p), `Sperrzone bei ${p}`);
+});
+
 // B-267: Grand-Prix-Ring, Asphaltweg (Bauvorlage Karte-Rennstrecke, Abschnitt Tests)
 test('Rennstrecke: beide Wegkanten gleich (Asphalt-Schichten 2–7 ohne transform, gleiche d)', async () => {
   const { buildPaintedSvg } = await import('../src/render-painted.js');
