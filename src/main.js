@@ -639,9 +639,10 @@ const startScreen = mountStartScreen($('start-screen'), {
 });
 $('to-maps').addEventListener('click', () => startScreen.show(true));
 // Kartenauswahl aus dem HUD (Home-Knopf, pausiert ein laufendes Spiel); „Zurück zum Spiel“ oder Esc kehrt ins pausierte Spiel zurück
+// Öffnet das Regal im Modus der gespielten Karte (Normal oder Albtraum)
 $('menu-maps').addEventListener('click', () => {
   if (state.status === 'playing' && !state.paused) doTogglePause();
-  startScreen.show(true);
+  startScreen.show(true, { atShelf: true });
 });
 // ---------- B-185: Menü „Aussehen“ (Kosmetik) ----------
 // Testseite: echter Fortschritt fehlt, darum ein eigener Stand im Speicher mit allen Belohnungen frei, anfangs aus

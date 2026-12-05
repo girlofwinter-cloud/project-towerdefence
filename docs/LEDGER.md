@@ -655,6 +655,21 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 - `musicLevel`: Startbildschirm in der Normal-Ansicht (menu 'normal') spielt wie das Albtraum-Menü immer mit voller Lautstärke, auch nach Sieg/Niederlage und in der Pause.
 - Ton aus und Musik-Schieber wirken weiter. Test in `tests/sound.test.js`; Unit + e2e grün.
 
+- 05.12. Albtraum-Musik: Nachtfriedhof eigener Titel „Casket“ (Tozan, CC0), gain 2,55 (RMS 0,049).
+- Bergwerk hat noch keinen Albtraum (noNightmare); Battle Theme A wartet in ~/Downloads/sounds/. Eis bleibt ohne Albtraum-Titel.
+- npm test grün; Testserver zum Anhören.
+
+## 2026-12-05 – Titel „Project TowerDefence“ (agent/titel-projekt)
+- Startbildschirm Normal: Kopfzeile „Wähle deine Karte“ → „Project TowerDefence“ (index.html, screens.js, Text-Test angepasst).
+- 740x360: Titelschild 20 px / Rand 12 px, damit der längere Titel den Umschalter nicht berührt.
+- Tests: npm test 935 grün, e2e 164 grün.
+
+### 2026-12-05 – Home-Knopf führt zum Regal
+- Home im HUD öffnet jetzt das Regal im Modus der gespielten Karte (Normal oder Albtraum) statt des Buchs; Spielende „Karten“ bleibt beim Buch.
+- `show(canClose, { atShelf })` in screens.js; e2e menue-knopf angepasst (Buch nach Home über das Regal), neuer Albtraum-Fall in albtraum.test.
+- Tests: npm test, test:e2e grün (165).
+- Nachtrag: „Zurück zum Regal“ im Buch ist jetzt der runde Home-Knopf (Symbol wie im HUD, 48/44 px); im Albtraum Dach cremefarben. e2e 165 grün.
+- Nachtrag: Home-Knopf im HUD im Albtraum-Spiel violett (night-card), Dach cremefarben wie im Buch.
 ### 2026-12-05 · Wording Albtraum-Look
 - Kosmetik "Nacht-Look" heißt sichtbar jetzt "Albtraum-Look" (Aussehen-Menü, Vorschau, Belohnung, Siegtext).
 - Nur UI-Text in config.js/screens.js, Text-Tests angepasst; Unit + e2e grün.

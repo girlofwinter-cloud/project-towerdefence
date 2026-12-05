@@ -2062,7 +2062,7 @@ export const SOUND = {
         fork:    { file: 'music-nightmare-fork', gain: 1.08 },
         twin:    { file: 'music-nightmare-twin', gain: 1.16 },
         volcano: { file: 'music-nightmare-volcano', gain: 0.78 },
-        graveyard: { file: 'music-nightmare', gain: 0.52 }, // B-211: Vorschlag (Titel der Wiese), Mensch entscheidet
+        graveyard: { file: 'music-nightmare-graveyard', gain: 2.55 }, // Casket (Mensch 05.12.), RMS 0,049 (leise Aufnahme)
         race:    { file: 'music-nightmare-race', gain: 0.46 }, // Hyper Ultra-Racing (Mensch 05.12.), RMS 0,385; +3 dB (Mensch: zu leise)
       },
       menu: 'twin', // B-284: Startbildschirm in der Albtraum-Ansicht spielt den Albtraum-Titel dieser Karte (mit dessen gain)

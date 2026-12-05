@@ -38,6 +38,7 @@ test('Kartenauswahl mitten im Spiel: zurück behält das Spiel, neue Karte fragt
   assert.deepEqual(s, { wave: 1, paused: true });
   // Neue Karte: Rückfrage abgelehnt -> Spiel bleibt, Auswahl bleibt offen
   await page.click('#menu-maps');
+  await openSheet(page); // Home-Knopf öffnet das Regal, Buch der Karte aufschlagen
   page.once('dialog', (d) => d.dismiss());
   await page.click('.book-play');
   assert.equal(await page.isVisible('#start-screen'), true);
@@ -68,6 +69,9 @@ test('Home-Knopf im HUD: im laufenden Spiel sichtbar, Klick pausiert und öffnet
   await page.click('#menu-maps');
   await page.waitForSelector('#start-screen', { state: 'visible' });
   assert.equal(await page.evaluate(() => window.__game().paused), true);
+  // Home führt zum Regal (Normal), nicht ins Buch
+  assert.equal(await page.isVisible('.shelf-view'), true);
+  assert.equal(await page.locator('.shelf-view').evaluate((el) => el.classList.contains('nm')), false);
   assert.deepEqual(errors, []);
   await ctx.close();
 });
