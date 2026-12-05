@@ -5,10 +5,10 @@ Fläche: Claude Design, Fläche "Pirateninseln" → `Karte-Pirateninseln.dc.html
 
 ## Maße
 - **Koordinaten: Rahmen-px** des Spiels: Canvas 900×660 (`VIEW_WIDTH`×`VIEW_HEIGHT`), Feld ab (50,50) (`FRAME_MARGIN`), Kachel 40. Kachel (c,r) = x 50+40c, y 50+40r.
-- **Szene** `scene.svg`: viewBox `-190 -10 1280 680`. Sie reicht seitlich 190 px über den Canvas hinaus (nötig bei 2560x1440 und 1920x1080: 137 px; 1280x800: 78 px) und oben/unten 10 px. Inhalt: Meer, Lichtflecken, drei Inseln (Schaum, Flachwasser, Strand mit `ink`-Kontur, Gras, Grasflecken, Muscheln, Büschel), Weg mit roter Schatzspur, drei Seilbrücken, Strandpalmen, Hindernisse (1,8) und (19,9), Wasser-Deko, Außenrand (Schiff, Palmeninselchen, Seeungeheuer, Truhe auf X mit Münzen, Flagge, Kisten, Zelt, Kompass, Randpalmen, Büsche, Möwen, Ruderboot). Nicht darin: Wellenfahne (zeichnet das Spiel wie bisher auf `flagTiles` (0,1)), Hai, Strudel, Kringel.
+- **Szene** `scene.svg`: viewBox `-190 -10 1280 680`. Sie reicht seitlich 190 px über den Canvas hinaus (nötig bei 2560x1440 und 1920x1080: 137 px; 1280x800: 78 px) und oben/unten 10 px. Inhalt: Meer, Lichtflecken, drei Inseln (Schaum, Flachwasser, Strand mit `ink`-Kontur, Gras, Grasflecken, Muscheln, Büschel), Weg mit roter Schatzspur, drei Seilbrücken, Strandpalmen, Hindernisse (1,8) und (19,9), Wasser-Deko, im Feld-Wasser das Seeungeheuer mit Wasserlinie (Spalten 7–10, Zeilen 1–3) und das Palmeninselchen (Spalten 10–11, Zeilen 4–5), damit sie bei hohen Fenstern nicht im Rand abgeschnitten werden, Außenrand (Schiff, Truhe auf X mit Münzen, Flagge, Kisten, Zelt, Kompass, Randpalmen, Büsche, Möwen, Ruderboot). Nicht darin: Wellenfahne (zeichnet das Spiel wie bisher auf `flagTiles` (0,1)), Hai, Strudel, Kringel.
 - **Hai** `shark.svg`, Ursprung = Anker (381.2, 514), liegt in Kachel (8,11), ganz im Wasser, Breite ≈ 44 px.
 - **Strudel** `whirl.svg`, Ursprung = Anker (590, 271.6), Kachel (13,5), ganz im Wasser, ≈ 40×32 px; Teile `eye0`, `eye1` drehen um (−6.8,−4.4) bzw. (6.8,−4.4) relativ zum Ursprung.
-- **Kringel** `curl.svg` (Ursprung = Mitte, 22×9 px) an den 36 Stellen aus `curls.json` (`[x, y, Phase]`, Rahmen-px), alle auf freien Wasserflächen.
+- **Kringel** `curl.svg` (Ursprung = Mitte, 22×9 px) an den 33 Stellen aus `curls.json` (`[x, y, Phase]`, Rahmen-px), alle auf freien Wasserflächen.
 - Wegende: Weg läuft bis zur Truhe x 1340 Entwurf = Rahmen 882 (Kachel 20,8); bei 844x390 ganz sichtbar.
 - **Strandpalmen** stehen nur auf Wasserkacheln mit Strandanteil, also nie auf Bauplätzen: (0,4) (3,0) (7,8) (3,13) (8,8) (12,13) (8,13) (17,0) (16,13) (13,8). Palmengruppen auf den Hinderniskacheln (1,8) und (19,9). Keine Palme auf einer bebaubaren Kachel, keine Sonderregel beim Bauen.
 - **Küste** (Optik vor Kachelform): große Bögen; jede Inselkachel zeigt ≥ 68 % Land, jede Wasserkachel (ohne Weg) ≤ 31 % Land, Hai- und Strudelkachel 0 %. Teil-Land-Kacheln:
@@ -39,10 +39,10 @@ Fläche: Claude Design, Fläche "Pirateninseln" → `Karte-Pirateninseln.dc.html
 Fertige Dateien (vom designer erzeugt, wörtlich übernehmen):
 | Datei (Scratchpad `piraten/export/`) | Inhalt | Größe |
 |---|---|---|
-| `scene.svg` | ganze Szene, 559 Elemente (`path`, `circle`, `ellipse`, `rect`), keine `g`, `use`, `transform`, Muster, Clip, Filter oder Text | 88 KB |
+| `scene.svg` | ganze Szene, 561 Elemente (`path`, `circle`, `ellipse`, `rect`), keine `g`, `use`, `transform`, Muster, Clip, Filter oder Text | 88 KB |
 | `shark.svg` | Hai ruhig, 9 Elemente | 1 KB |
 | `whirl.svg` | Strudel ruhig, Körper + `<g data-part="eye0|eye1">` | 1 KB |
-| `curl.svg`, `curls.json` | Kringel-Form, 36 Stellen mit Phase 0–2 | < 1 KB |
+| `curl.svg`, `curls.json` | Kringel-Form, 33 Stellen mit Phase 0–2 | < 1 KB |
 | `figures.json` | Anker, Wippen, Drehdauer | < 1 KB |
 - Ablage im Repo (Vorschlag): `src/scenes/pirates-scene.js` mit `export const PIRATES_SCENE = \`…\`` (Inhalt von scene.svg) sowie `PIRATES_SHARK`, `PIRATES_WHIRL`, `PIRATES_CURL`, `PIRATES_CURLS`. Reines Datenmodul, keine Logik.
 - Einziger Verlauf: `fill="url(#pirate-sea)"` am ersten `rect`. In `GRADIENTS` (`src/svg-figure.js`) eine Zeile ergänzen: `'pirate-sea': { type: 'linear', x1: 0, y1: 0, x2: 0, y2: 1, stops: [[0, '#6fdbe0'], [1, '#2aa5b8']] }` (Kommentar: Token-Namen).
@@ -68,12 +68,12 @@ Fertige Dateien (vom designer erzeugt, wörtlich übernehmen):
 ## Tests
 - Bleiben grün: `tests/game.test.js` B-289 (Weg, Bauen nur auf Inseln, Hai/Strudel-Position).
 - `tests/render.test.js` 'B-289 … graue Platzhalter …': Optik-Zähltest, darf auf "Szene statt Platzhalter" umgestellt werden (Regel 2, im PR begründen).
-- Neu `tests/painted.test.js`: (a) `parseFigure(PIRATES_SCENE)` liefert 559 Elemente, keines mit unbekanntem Verlauf, keine NaN-Box; (b) Hai- und Strudelanker liegen in ihrer Kachel ((8,11), (13,5)); (c) jede Kringel-Stelle liegt im Wasser (Kachel nicht Insel, oder im Rand).
+- Neu `tests/painted.test.js`: (a) `parseFigure(PIRATES_SCENE)` liefert 561 Elemente, keines mit unbekanntem Verlauf, keine NaN-Box; (b) Hai- und Strudelanker liegen in ihrer Kachel ((8,11), (13,5)); (c) jede Kringel-Stelle liegt im Wasser (Kachel nicht Insel, oder im Rand).
 
 ## Messbare Abnahme
 - Screenshot `#game` 1280x800, 1920x1080, 2560x1440, 844x390 gleicht `export-render.png` des designers (Weg, Brücken, Hai, Strudel, Schiffsbug, Truhe sichtbar; kein leerer Streifen am Rand).
 - Bauen auf (9,6), (12,6), (5,1) gelingt; auf (8,11), (13,5), (13,8) wird abgelehnt.
-- Kein Abdunkeln am Rand; Frame-Zeit wie Bergwerk (Szene einmal gezeichnet, pro Frame 2 Figuren + 36 Kringel).
+- Kein Abdunkeln am Rand; Frame-Zeit wie Bergwerk (Szene einmal gezeichnet, pro Frame 2 Figuren + 33 Kringel).
 - `npm test`, `npm run test:e2e` grün, Konsole ohne Fehler.
 
 ## Selbstprüfung gegen Referenz
