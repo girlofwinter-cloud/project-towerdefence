@@ -445,6 +445,8 @@ export const bookMaps = (bookId) => [...(MAP_BOOKS.find((b) => b.id === bookId)?
 export function shelfView(progress, mode = 'normal', { allOpen = false, mapsOpen = false } = {}) {
   const p = progress ?? { maps: {} };
   const books = MAP_BOOKS.map((b, i) => {
+    // Hinweis-Punkt: Karten ohne Stern im Kapitel, das als Nächstes ein Kapitel öffnet
+    const gates = mode !== 'nightmare' && !allOpen && !mapsOpen && i + 1 < MAP_BOOKS.length && isBookUnlocked(p, i) && !isBookUnlocked(p, i + 1);
     const maps = b.maps.filter((id) => MAPS[id]).map((id) => {
       const name = MAPS[id].name;
       const open = allOpen || isMapOpen(p, id, mapsOpen);
@@ -458,19 +460,20 @@ export function shelfView(progress, mode = 'normal', { allOpen = false, mapsOpen
       const what = mode === 'nightmare'
         ? `Albtraum ${nmLock === NM_ONLY_NORMAL ? 'nicht vorhanden, nur Normal' : nmLock ? `gesperrt, ${NM_NEED}` : `${badge} von ${BADGE_TIERS.length} Abzeichen`}`
         : `${stars} von ${STAR_COUNT} Sternen${medal ? ', Albtraum geschafft' : ''}${open ? '' : ', gesperrt'}`;
-      const label = `${name}: ${what}. Kartenblatt mit dieser Karte öffnen`;
-      return { id, name, stars, medal, open, badge, nmOpen, nmLock, label };
+      const hint = gates && stars === 0;
+      const label = `${name}: ${what}${hint ? `, ein Stern hier fehlt noch für Kapitel ${i + 2}` : ''}. Kartenblatt mit dieser Karte öffnen`;
+      return { id, name, stars, medal, open, badge, nmOpen, nmLock, label, hint };
     });
     const nmMode = mode === 'nightmare';
     // Albtraum: Abzeichen, nur Karten mit Albtraum (ohne noNightmare)
     const sum = nmMode ? maps.reduce((s, c) => s + (c.nmOpen ? c.badge : 0), 0) : maps.reduce((s, c) => s + c.stars, 0);
     const max = nmMode ? maps.filter((c) => c.nmLock !== NM_ONLY_NORMAL).length * BADGE_TIERS.length : maps.length * STAR_COUNT;
-    // Kapitel-Freischaltung: gesperrtes Kapitel (Normal) nennt die Bedingung und wie weit der Spieler ist
+    // Kapitel-Freischaltung: gesperrtes Kapitel (Normal) zeigt Schloss + „Kapitel N-1“; Bedingung und Stand im aria-label
     const locked = !nmMode && !allOpen && !mapsOpen && !isBookUnlocked(p, i);
     const prevMaps = locked ? MAP_BOOKS[i - 1].maps.filter((id) => MAPS[id]) : [];
-    const lock = locked ? { text: chapterUnlockText(i), done: prevMaps.length - missingForBook(p, i).length, of: prevMaps.length } : null;
+    const lock = locked ? { text: `Kapitel ${i}`, done: prevMaps.length - missingForBook(p, i).length, of: prevMaps.length } : null;
     const label = lock
-      ? `Kapitel ${i + 1}: ${b.title}, gesperrt. ${lock.text}, ${lock.done} von ${lock.of} geschafft. Kapitel aufschlagen`
+      ? `Kapitel ${i + 1}: ${b.title}, gesperrt. ${chapterUnlockText(i)}, ${lock.done} von ${lock.of} geschafft. Kapitel aufschlagen`
       : `Kapitel ${i + 1}: ${b.title}, ${sum} von ${max} ${nmMode ? 'Abzeichen' : 'Sternen'}. Kapitel aufschlagen`;
     return { id: b.id, n: i + 1, title: b.title, emblem: b.emblem, sum, max, label, maps, lock };
   });
@@ -548,10 +551,10 @@ const MEDAL_SVG = '<svg class="bm-medal" viewBox="0 0 28 28" aria-hidden="true">
   + '<circle cx="14" cy="13" r="8" fill="var(--gold-light)" stroke="var(--ink)" stroke-width="1.5"/>'
   + '<path d="M14 8.2l1.5 3 3.3.4-2.4 2.3.6 3.3L14 15.6l-3 1.6.6-3.3-2.4-2.3 3.3-.4z" fill="var(--gold-btn-b)" stroke="var(--ink)" stroke-width="1.2" stroke-linejoin="round"/></svg>';
 const BRACKET_SVG = (style) => `<svg class="shelf-bracket" style="${style}" viewBox="0 0 40 46" aria-hidden="true"><path d="M2 2H38V10H14L10 44H2Z" fill="var(--shelf-bracket)" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round"/></svg>`;
-// Bewertung am Lesezeichen: Sterne (Normal), 3 Abzeichen-Plätze bzw. Schloss mit Text (Albtraum)
+// Bewertung am Lesezeichen: Sterne bzw. nur Schloss (Normal), 3 Abzeichen-Plätze bzw. Schloss mit Text (Albtraum)
 function bmRating(c, nm, size) {
-  const lock = nm ? c.nmLock : c.open ? null : MAP_LOCK_SHORT; // gesperrt: Schloss mit Kurztext, in Normal wie im Albtraum
-  if (lock) return `<span class="bm-lock">${SMALL_LOCK.replace('width="22" height="22"', `width="${size}" height="${size}"`)}${lock}</span>`;
+  const lock = nm ? c.nmLock : c.open ? null : ''; // Normal gesperrt: nur das Schloss, ohne Text
+  if (lock != null) return `<span class="bm-lock">${SMALL_LOCK.replace('width="22" height="22"', `width="${size}" height="${size}"`)}${lock}</span>`;
   if (!nm) return `<span class="bm-stars">${starsHtml(c.stars, size)}</span>`;
   return `<span class="bm-stars bm-badges">${BADGE_TIERS.map((_, k) => nmSlotSvg(c.badge > k ? k + 1 : 0, size)).join('')}</span>`;
 }
@@ -695,7 +698,7 @@ export function shelfHtml(view, L) {
       + (nm ? `<span class="sb-nm">${ironCornersHtml()}${runeSvg('sb-rune top')}${runeSvg('sb-rune bottom')}${CLASP_SVG}</span>` : '')
       + `<span class="sb-content" aria-hidden="true"><span class="sb-chap">Kapitel ${b.n}</span><span class="sb-title">${b.title}</span>${emblemSvg(b.emblem)}`
       + (b.lock ? `<span class="sb-lock">${SMALL_LOCK.replace('width="22" height="22"', `width="${starSum}" height="${starSum}"`)}`
-        + `<span>${b.lock.text} <span class="sb-lock-n">(${b.lock.done} / ${b.lock.of})</span></span></span></span></button>`
+        + `<span>${b.lock.text}</span></span></span></button>`
         : `<span class="sb-sum">${nm ? `${nmSlotSvg(3, starSum)}Abzeichen ` : starSvg(true, starSum)}${b.sum} / ${b.max}</span></span></button>`)
       + `<div class="shelf-pages" style="left:${px(g.x + L.spine / 2)};top:${px(g.y - ph)};width:${px(g.w - L.spine / 2 - 6)};height:${px(ph + 4)}"></div>`;
     b.maps.forEach((c) => {
@@ -705,7 +708,7 @@ export function shelfHtml(view, L) {
         + `<button type="button" class="shelf-bm${(nm ? c.nmLock : !c.open) ? ' locked' : ''}" data-map="${c.id}" aria-label="${c.label}" style="--padR:${px(m.padR)}">`
         + `<span class="bm-band"></span><span class="bm-label"><span class="bm-name">${BM_NAME[c.id] ?? c.name}</span>${bmRating(c, nm, starBm)}</span>`
         + `<span class="bm-thumb"><canvas width="${L.bm.thumbW * 2}" height="${L.bm.thumbH * 2}"></canvas></span></button>`
-        + `${c.medal ? MEDAL_SVG : ''}</div>`;
+        + `${c.medal ? MEDAL_SVG : ''}${c.hint ? '<span class="bm-hint" aria-hidden="true"></span>' : ''}</div>`;
     });
     html += '</div>';
   });
@@ -736,7 +739,6 @@ export function tabHtml(card, view, progress) {
 // gewählt (.current, aria-pressed) setzt mountStartScreen.
 export const NM_ONLY_NORMAL = 'nur Normal';
 export const NM_LOCK_SHORT = '3 Sterne'; // B-284 Teil C: Schloss am Lesezeichen im Albtraum
-export const MAP_LOCK_SHORT = 'gesperrt'; // Kapitel-Freischaltung: Schloss am Lesezeichen in Normal
 export const NM_REG_LOCKED = 'Albtraum öffnet mit 3 Sternen auf einer Karte';
 export function rowView(card, view, progress = null) {
   const t = tabView(card, view, progress);

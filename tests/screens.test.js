@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { MAPS, MAX_WAVES, BADGE_TIERS, GOLD_CONDITIONS, SCREENS, MAP_BOOKS, MAP_BOOK_MAX, SHELF } from '../src/config.js';
 import { shelfView, shelfLayout, bookOf, bookMaps, bmOverlap, rowView, rowHtml, chapterView, NM_ONLY_NORMAL, NM_REG_LOCKED, NM_LOCK_SHORT, shelfMood, nmSlotSvg, shelfHtml } from '../src/screens.js';
 import { emptyProgress, bookIndexOf, MAP_ORDER, NIGHTMARE_MAP_ORDER, ENDLESS_MAP_ORDER, isNightmareUnlocked, badgeCount, BADGE_MAX } from '../src/progress.js';
-import { mapCards, moveFocus, endView, starsHtml, STAR_COUNT, mapSelectOptions, mapSelectValue, parseMapSelectValue, cosmeticsView, cosmeticsHtml, toggleCosmetic, COS_LOCKED_NIGHT, COS_LOCKED_GOLD, tabHtml, ratingHtml, bookThumbExtraHtml, bookView as bView, starCounterText, startHeadView, cosPreviewView, NM_NEED, nightmareWinView, nightmareLoseView, NM_TIPS, loseRingSvg, endlessCards, endlessCounterText, endlessResultLines, ENDLESS_LOCKED, confirmLeaveText, tabHtml as endlessTab, ratingHtml as endlessRating, bookView as endlessBook, ENDLESS_NEED as EN_NEED, tabHtml as tabHtmlB, ratingHtml as ratingB, bookView as bookB, pageCount, pageOf, moveFocus as moveFocusPages, endlessMilestoneText, bookView, tabView, MAP_INFO, ENDLESS_NEED, badgeConditions, endlessCards as eCards, mapCards as mCards, goalShort, goalsHtml, ribbonHtml, endlessTrackView, ENDLESS_SOON, chapterNeed, chapterUnlockText, MAP_LOCK_SHORT } from '../src/screens.js';
+import { mapCards, moveFocus, endView, starsHtml, STAR_COUNT, mapSelectOptions, mapSelectValue, parseMapSelectValue, cosmeticsView, cosmeticsHtml, toggleCosmetic, COS_LOCKED_NIGHT, COS_LOCKED_GOLD, tabHtml, ratingHtml, bookThumbExtraHtml, bookView as bView, starCounterText, startHeadView, cosPreviewView, NM_NEED, nightmareWinView, nightmareLoseView, NM_TIPS, loseRingSvg, endlessCards, endlessCounterText, endlessResultLines, ENDLESS_LOCKED, confirmLeaveText, tabHtml as endlessTab, ratingHtml as endlessRating, bookView as endlessBook, ENDLESS_NEED as EN_NEED, tabHtml as tabHtmlB, ratingHtml as ratingB, bookView as bookB, pageCount, pageOf, moveFocus as moveFocusPages, endlessMilestoneText, bookView, tabView, MAP_INFO, ENDLESS_NEED, badgeConditions, endlessCards as eCards, mapCards as mCards, goalShort, goalsHtml, ribbonHtml, endlessTrackView, ENDLESS_SOON, chapterNeed, chapterUnlockText } from '../src/screens.js';
 import { activeCosmetics } from '../src/cosmetics.js';
 import { NM_STYLE_NAME } from '../src/nm-wood.js';
 
@@ -1033,14 +1033,15 @@ test('B-289 Vorschaubild: pirates aus der fertigen Szene (Meer-Türkis vorab, Ha
   assert.equal(drawSceneThumb(ctx, 'meadow'), false);
 });
 
-// Kapitel-Freischaltung (05.12.): gesperrte Karten am Lesezeichen in Normal wie im Albtraum (Schloss mit Kurztext statt Sternen)
-test('Kapitel-Freischaltung shelfHtml Normal: Lesezeichen gesperrter Kapitel mit Schloss, offene mit Sternen', () => {
+// Kapitel-Freischaltung (05.12.): gesperrte Karten am Lesezeichen in Normal nur mit Schloss (ohne Text) statt Sternen
+test('Kapitel-Freischaltung shelfHtml Normal: Lesezeichen gesperrter Kapitel nur mit Schloss, offene mit Sternen', () => {
   const L = shelfLayout(1280, 800);
   const html = shelfHtml(shelfView(emptyProgress(), 'normal'), L);
   const bm = (id) => html.slice(html.indexOf(`data-map="${id}"`), html.indexOf('</button>', html.indexOf(`data-map="${id}"`)));
   for (const id of ['graveyard', 'twin', 'fork', 'race', 'mine', 'pirates']) {
     assert.match(html, new RegExp(`class="shelf-bm locked" data-map="${id}"`), id);
-    assert.match(bm(id), new RegExp(`class="bm-lock">.*${MAP_LOCK_SHORT}</span>`), id);
+    assert.match(bm(id), /class="bm-lock"><svg[^]*<\/svg><\/span>/, id);
+    assert.doesNotMatch(bm(id), /gesperrt</, id);
     assert.doesNotMatch(bm(id), /bm-stars/, id);
   }
   for (const id of ['meadow', 'ice', 'volcano']) {
@@ -1051,14 +1052,14 @@ test('Kapitel-Freischaltung shelfHtml Normal: Lesezeichen gesperrter Kapitel mit
   assert.doesNotMatch(shelfHtml(shelfView(emptyProgress(), 'normal', { mapsOpen: true }), L), /bm-lock/);
 });
 
-// Kapitel-Freischaltung: gesperrtes Buch zeigt statt der Summe, wann es öffnet und wie weit der Spieler ist
-test('Kapitel-Freischaltung shelfView/shelfHtml: gesperrtes Buch mit Bedingung und Stand, offenes mit Summe', () => {
+// Kapitel-Freischaltung: gesperrtes Buch zeigt statt der Summe Schloss + „Kapitel N-1“; Bedingung und Stand im aria-label
+test('Kapitel-Freischaltung shelfView/shelfHtml: gesperrtes Buch mit Schloss und Vorkapitel, offenes mit Summe', () => {
   const p = { maps: { meadow: { bestWave: MAX_WAVES, stars: 2 }, ice: { bestWave: MAX_WAVES, stars: 1 } } };
   const v = shelfView(p, 'normal');
   const [k1, k2, k3] = v.books;
   assert.equal(k1.lock, null);
-  assert.deepEqual(k2.lock, { text: chapterUnlockText(1), done: 2, of: 3 });
-  assert.deepEqual(k3.lock, { text: 'Öffnet mit 1 Stern auf jeder Karte in Kapitel 2', done: 0, of: 3 });
+  assert.deepEqual(k2.lock, { text: 'Kapitel 1', done: 2, of: 3 });
+  assert.deepEqual(k3.lock, { text: 'Kapitel 2', done: 0, of: 3 });
   assert.equal(k2.label, 'Kapitel 2: Umzingelt, gesperrt. Öffnet mit 1 Stern auf jeder Karte in Kapitel 1, 2 von 3 geschafft. Kapitel aufschlagen');
   // Albtraum, mapsOpen und Testseite: kein Kapitel-Schloss
   assert.ok(shelfView(p, 'nightmare').books.every((b) => b.lock === null));
@@ -1067,5 +1068,25 @@ test('Kapitel-Freischaltung shelfView/shelfHtml: gesperrtes Buch mit Bedingung u
   const html = shelfHtml(v, shelfLayout(1280, 800));
   assert.equal((html.match(/class="sb-lock"/g) ?? []).length, 2);
   assert.equal((html.match(/class="sb-sum"/g) ?? []).length, 1);
-  assert.match(html, /Öffnet mit 1 Stern auf jeder Karte in Kapitel 1 <span class="sb-lock-n">\(2 \/ 3\)<\/span>/);
+  assert.match(html, /class="sb-lock"><svg[^]*?<\/svg><span>Kapitel 1<\/span><\/span>/);
+  assert.doesNotMatch(html, /<span>Öffnet mit/); // nur noch im aria-label
+});
+
+// Hinweis-Punkt: Karte ohne Stern im Kapitel, das als Nächstes ein Kapitel öffnet
+test('Kapitel-Freischaltung shelfView/shelfHtml: Hinweis-Punkt nur auf Karten ohne Stern im sperrenden Kapitel', () => {
+  const p = { maps: { meadow: { bestWave: MAX_WAVES, stars: 2 }, ice: { bestWave: MAX_WAVES, stars: 1 } } };
+  const v = shelfView(p, 'normal');
+  const hints = v.books.flatMap((b) => b.maps.filter((c) => c.hint).map((c) => c.id));
+  assert.deepEqual(hints, ['volcano']);
+  assert.match(v.books[0].maps[2].label, /ein Stern hier fehlt noch für Kapitel 2\./);
+  const html = shelfHtml(v, shelfLayout(1280, 800));
+  assert.equal((html.match(/class="bm-hint"/g) ?? []).length, 1);
+  // Kapitel 2 offen: Hinweise wandern nach Kapitel 2
+  const p2 = { maps: { ...p.maps, volcano: { bestWave: MAX_WAVES, stars: 1 }, twin: { bestWave: MAX_WAVES, stars: 1 } } };
+  assert.deepEqual(shelfView(p2, 'normal').books.flatMap((b) => b.maps.filter((c) => c.hint).map((c) => c.id)), ['graveyard', 'fork']);
+  // letztes Kapitel offen, Albtraum, mapsOpen, Testseite: kein Hinweis
+  const all = Object.fromEntries(['meadow', 'ice', 'volcano', 'graveyard', 'twin', 'fork'].map((id) => [id, { bestWave: MAX_WAVES, stars: 1 }]));
+  for (const view of [shelfView({ maps: all }, 'normal'), shelfView(p, 'nightmare'), shelfView(p, 'normal', { mapsOpen: true }), shelfView(p, 'normal', { allOpen: true })]) {
+    assert.ok(view.books.every((b) => b.maps.every((c) => !c.hint)));
+  }
 });
