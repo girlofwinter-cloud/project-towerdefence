@@ -1,8 +1,8 @@
 // Startbildschirm mit Kartenkarten und Spielende-Plakette (Stil 1, C5).
 // Reine Funktionen (mapCards, endView, starSvg) sind in Node testbar; mountStartScreen braucht das DOM
 // und wird nur von main.js aufgerufen. Fortschritt wird hier nur gelesen, nie gespeichert.
-import { MAPS, MAX_WAVES, ENDLESS, STAR_LIVES_SHARE, START_LIVES, VIEW_WIDTH, VIEW_HEIGHT, FRAME_MARGIN, SCREENS, MAP_BOOKS, SHELF, BADGE_TIERS, GOLD_CONDITIONS, COSMETICS, NM_STYLE_OF_MAP, NM_ENEMY_STYLE, TOWER_TYPES } from './config.js';
-import { NM_STYLE_NAME, NM_WOOD_OF_MAP } from './nm-wood.js';
+import { MAPS, MAX_WAVES, ENDLESS, STAR_LIVES_SHARE, START_LIVES, VIEW_WIDTH, VIEW_HEIGHT, FRAME_MARGIN, SCREENS, MAP_BOOKS, SHELF, BADGE_TIERS, GOLD_CONDITIONS, COSMETICS, TOWER_TYPES } from './config.js';
+import { NM_WOOD_OF_MAP } from './nm-wood.js';
 import { MAP_ORDER, NIGHTMARE_MAP_ORDER, ENDLESS_MAP_ORDER, mapProgress, isUnlocked, isMapOpen, isNightmareUnlocked, nightmareProgress, badgeCount, BADGE_MAX, endlessProgress, endlessUnlocked, endlessBadgeCount, nextEndlessMilestone } from './progress.js';
 import { isGoldTowersUnlocked, isNightUnlocked, goldMapsProgress, nightLookChosen, goldTowersChosen, setNightLook, setGoldTowers } from './cosmetics.js';
 import { badgeSvg, HORN_L, HORN_R, FACE, EYE_L, EYE_R } from './badge-art.js';
@@ -116,11 +116,6 @@ export function badgeCounterText(progress) {
 export function starCounterText(progress) {
   const n = MAP_ORDER.reduce((sum, id) => sum + mapProgress(progress, id).stars, 0);
   return `Sterne ${n} / ${MAP_ORDER.length * STAR_COUNT}`;
-}
-// B-191: Albtraum-Stil einer Karte (Name und Augenfarbe, Karten-Bauvorlagen); unbekannte Karte: Stil A
-export function nmStyleOf(mapId) {
-  const style = NM_STYLE_OF_MAP[mapId] ?? 'A';
-  return { name: NM_STYLE_NAME[mapId] ?? NM_STYLE_NAME.meadow, eye: NM_ENEMY_STYLE[style].eye };
 }
 // B-191: Bedingungskasten einer Albtraum-Karte (Gold-Bedingung und nächste offene Stufe)
 // Siegbildschirm im Albtraum. res = Rückgabe von recordResult (mit newBadge), progress = Stand danach.
@@ -673,14 +668,9 @@ export function chapterView(bookId, view, progress, opts = {}) {
   return { n: b.n, chap: `Kapitel ${b.n}${nm ? ' · Albtraum' : ''}`, title: b.title, sum, max,
     sumLabel: `${sum} von ${max} ${nm ? 'Abzeichen' : 'Sternen'}` };
 }
-// Überlage der Buch-Vorschau: Schloss (gesperrt) und im Albtraum das Stil-Schild der Karte
+// Überlage der Buch-Vorschau: Schloss (gesperrt); kein Stilname, der interessiert Spieler nicht
 export function bookThumbExtraHtml(id, view, locked) {
-  let shield = '';
-  if (view === 'nightmare') {
-    const st = nmStyleOf(id);
-    shield = `<span class="map-style"><i style="background:${st.eye}"></i>${st.name}</span>`;
-  }
-  return (locked ? LOCK_SVG : '') + shield;
+  return locked ? LOCK_SVG : '';
 }
 const CHECK_SVG = '<svg class="goal-ok" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10 L8 15 L17 4" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const FACT_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3 V20" stroke="var(--ink)" stroke-width="2.5" stroke-linecap="round"/><path d="M7 4 L18 8 L7 12Z" fill="var(--flag-red)" stroke="var(--ink)" stroke-width="1.5" stroke-linejoin="round"/></svg>';
@@ -979,7 +969,7 @@ export function mountStartScreen(root, opts) {
     book.classList.toggle('locked', locked);
     const thumb = q('.book-thumb');
     if (thumb) {
-      for (const el of thumb.querySelectorAll('.map-lock, .map-style')) el.remove();
+      for (const el of thumb.querySelectorAll('.map-lock')) el.remove();
       thumb.insertAdjacentHTML('beforeend', bookThumbExtraHtml(card.id, view, locked));
       const cv = thumb.querySelector('canvas');
       if (cv) paintThumb(cv, card.id, { night: view === 'nightmare' });
@@ -1186,8 +1176,7 @@ export function cosmeticsView(progress) {
   const night = NIGHTMARE_MAP_ORDER.map((id) => { // B-266: nur Karten mit Albtraum
     const r = row(`night:${id}`, id, `${COSMETICS.night.name} ${MAPS[id].name}`, isNightUnlocked(progress, id), nightLookChosen(progress, id), COS_LOCKED_NIGHT);
     const tier = nightmareProgress(progress, id).badge ?? 0;
-    const style = nmStyleOf(id).name;
-    return { ...r, tier, style, sub: r.unlocked ? `Frei · Stil ${style}` : `${COS_LOCKED_NIGHT} (du: ${tierName(tier)})` };
+    return { ...r, tier, sub: r.unlocked ? 'Frei' : `${COS_LOCKED_NIGHT} (du: ${tierName(tier)})` };
   });
   const prog = goldMapsProgress(progress);
   const g = row('gold', null, COSMETICS.goldTowers.name, isGoldTowersUnlocked(progress), goldTowersChosen(progress), COS_LOCKED_GOLD);
@@ -1231,8 +1220,8 @@ export function cosPreviewView(view, key) {
   }
   const name = MAPS[r.mapId].name;
   const cond = badgeConditions(r.mapId);
-  return { key: r.key, title: `Vorschau: ${name}`, state, kind: 'night', mapId: r.mapId, unlocked: r.unlocked, nightLabel: `${COSMETICS.night.name} · ${r.style}`,
-    text: `Im ${COSMETICS.night.name} spielst du ${name} im Aussehen des Albtraums (${r.style}), auch im Normalmodus. Nur Optik, keine Spielwerte.`,
+  return { key: r.key, title: `Vorschau: ${name}`, state, kind: 'night', mapId: r.mapId, unlocked: r.unlocked, nightLabel: COSMETICS.night.name,
+    text: `Im ${COSMETICS.night.name} spielst du ${name} im Aussehen des Albtraums, auch im Normalmodus. Nur Optik, keine Spielwerte.`,
     unlockTitle: r.unlocked ? `Freigeschaltet mit Gold auf ${name}` : `Gold-Abzeichen auf ${name} holen`,
     unlockText: `${cond.join(', ')}. Du hast: ${tierName(r.tier)}.` };
 }

@@ -174,7 +174,7 @@ test('B-193 1920x1080: Albtraum-Plakette 180 x 56 neben dem HUD, Boss-Leiste mit
   const plq = await box(page, '#nm-plaque');
   assert.deepEqual([Math.round(plq.width), Math.round(plq.height)], [180, 56]);
   for (const sel of ['#gold-goal', '#hud-bar', '.top-buttons']) assert.equal(overlap(plq, await box(page, sel)), false, `überlappt ${sel} nicht`);
-  assert.match(await page.locator('#nm-plaque').getAttribute('aria-label'), /^Albtraum-Modus, Düstere Magie, bestes Abzeichen /);
+  assert.match(await page.locator('#nm-plaque').getAttribute('aria-label'), /^Albtraum-Modus, bestes Abzeichen /);
   // Eisenbänder (Zwei Fronten) liegen auf den Trennern
   const straps = await page.evaluate(() => {
     const seps = [...document.querySelectorAll('#hud-bar > .sep')].map((s) => { const r = s.getBoundingClientRect(); return r.left + r.width / 2; });

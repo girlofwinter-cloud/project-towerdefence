@@ -1,10 +1,10 @@
 // Tests für Startbildschirm und Spielende-Plakette (C5): reine Funktionen aus screens.js.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { MAPS, MAX_WAVES, BADGE_TIERS, GOLD_CONDITIONS, NM_STYLE_OF_MAP, NM_ENEMY_STYLE, SCREENS, MAP_BOOKS, MAP_BOOK_MAX, SHELF } from '../src/config.js';
+import { MAPS, MAX_WAVES, BADGE_TIERS, GOLD_CONDITIONS, SCREENS, MAP_BOOKS, MAP_BOOK_MAX, SHELF } from '../src/config.js';
 import { shelfView, shelfLayout, bookOf, bookMaps, bmOverlap, rowView, rowHtml, chapterView, NM_ONLY_NORMAL, NM_REG_LOCKED, NM_LOCK_SHORT, shelfMood, nmSlotSvg } from '../src/screens.js';
 import { emptyProgress, MAP_ORDER, NIGHTMARE_MAP_ORDER, ENDLESS_MAP_ORDER, isNightmareUnlocked, badgeCount, BADGE_MAX } from '../src/progress.js';
-import { mapCards, moveFocus, endView, starsHtml, STAR_COUNT, mapSelectOptions, mapSelectValue, parseMapSelectValue, cosmeticsView, cosmeticsHtml, toggleCosmetic, COS_LOCKED_NIGHT, COS_LOCKED_GOLD, tabHtml, ratingHtml, bookThumbExtraHtml, bookView as bView, starCounterText, nmStyleOf, startHeadView, cosPreviewView, NM_NEED, nightmareWinView, nightmareLoseView, NM_TIPS, loseRingSvg, endlessCards, endlessCounterText, endlessResultLines, ENDLESS_LOCKED, confirmLeaveText, tabHtml as endlessTab, ratingHtml as endlessRating, bookView as endlessBook, ENDLESS_NEED as EN_NEED, tabHtml as tabHtmlB, ratingHtml as ratingB, bookView as bookB, pageCount, pageOf, moveFocus as moveFocusPages, endlessMilestoneText, bookView, tabView, MAP_INFO, ENDLESS_NEED, badgeConditions, endlessCards as eCards, mapCards as mCards, goalShort, goalsHtml, ribbonHtml, endlessTrackView, ENDLESS_SOON } from '../src/screens.js';
+import { mapCards, moveFocus, endView, starsHtml, STAR_COUNT, mapSelectOptions, mapSelectValue, parseMapSelectValue, cosmeticsView, cosmeticsHtml, toggleCosmetic, COS_LOCKED_NIGHT, COS_LOCKED_GOLD, tabHtml, ratingHtml, bookThumbExtraHtml, bookView as bView, starCounterText, startHeadView, cosPreviewView, NM_NEED, nightmareWinView, nightmareLoseView, NM_TIPS, loseRingSvg, endlessCards, endlessCounterText, endlessResultLines, ENDLESS_LOCKED, confirmLeaveText, tabHtml as endlessTab, ratingHtml as endlessRating, bookView as endlessBook, ENDLESS_NEED as EN_NEED, tabHtml as tabHtmlB, ratingHtml as ratingB, bookView as bookB, pageCount, pageOf, moveFocus as moveFocusPages, endlessMilestoneText, bookView, tabView, MAP_INFO, ENDLESS_NEED, badgeConditions, endlessCards as eCards, mapCards as mCards, goalShort, goalsHtml, ribbonHtml, endlessTrackView, ENDLESS_SOON } from '../src/screens.js';
 import { activeCosmetics } from '../src/cosmetics.js';
 import { NM_STYLE_NAME } from '../src/nm-wood.js';
 
@@ -226,12 +226,12 @@ const threeStars = () => ({
   nightmare: { [M0]: { bestWave: MAX_WAVES, badge: 1 } },
 });
 
-test('B-191/B-253 Albtraum im Kartenblatt: Stil-Schild je Karte, drei Abzeichen, gesperrter Reiter mit Hinweis, wählbar', () => {
+test('B-191/B-253 Albtraum im Kartenblatt: kein Stilname,  drei Abzeichen, gesperrter Reiter mit Hinweis, wählbar', () => {
   const p = threeStars();
   const cards = mapCards(p);
   for (const card of cards.filter((c) => c.nightmare)) {
-    // Stil-Schild auf der Buch-Vorschau, drei Abzeichen statt Sternen am Reiter und im Buch
-    assert.match(bookThumbExtraHtml(card.id, 'nightmare', false), new RegExp(`class="map-style"><i style="background:${NM_ENEMY_STYLE[NM_STYLE_OF_MAP[card.id]].eye}"></i>${NM_STYLE_NAME[card.id]}<`));
+    // Buch-Vorschau ohne Stilname (interessiert Spieler nicht), drei Abzeichen statt Sternen am Reiter und im Buch
+    assert.equal(bookThumbExtraHtml(card.id, 'nightmare', false), '');
     assert.equal((ratingHtml(card, 'nightmare', p, 40).match(/class="badge /g) ?? []).length, 3, 'drei Abzeichen statt Sternen');
     const html = tabHtml(card, 'nightmare', p);
     assert.match(html, new RegExp(`^<button type="button" class="map-tab" role="tab" aria-selected="false" data-map="${card.id}"`));
@@ -248,7 +248,6 @@ test('B-191/B-253 Albtraum im Kartenblatt: Stil-Schild je Karte, drei Abzeichen,
   assert.match(html, /class="tab-rating"><\/span>/, 'gesperrt: keine Abzeichen am Reiter');
   assert.notEqual(bView(locked, 'nightmare', p).primary.kind, 'play', 'gesperrt: Goldknopf startet nicht');
   assert.match(bookThumbExtraHtml(locked.id, 'nightmare', true), /class="map-lock"/);
-  assert.equal(nmStyleOf('unbekannt').name, NM_STYLE_NAME.meadow);
 });
 
 test('B-191/B-253 Normal im Kartenblatt: Bestwert, Band „Albtraum offen“ bzw. Kasten „Öffnet den Albtraum“, kein Stil-Schild; Kopf und Zähler je Ansicht', () => {
@@ -267,23 +266,25 @@ test('B-191/B-253 Normal im Kartenblatt: Bestwert, Band „Albtraum offen“ bzw
   assert.equal(startHeadView('normal').title, 'Project TowerDefence');
 });
 
-test('B-191 cosmeticsHtml: Unterzeile mit Stilname (frei) bzw. eigener Stufe (gesperrt), Zustandswort; Vorschau-Daten je Zeile', () => {
+test('B-191 cosmeticsHtml: Unterzeile „Frei“ ohne Stilname bzw. eigener Stufe (gesperrt), Zustandswort; Vorschau-Daten je Zeile', () => {
   const p = goldOn([M1]);
   p.nightmare[M0] = { bestWave: MAX_WAVES, badge: 2 };
   const view = cosmeticsView(p);
   const html = cosmeticsHtml(view);
-  assert.match(html, new RegExp(`Frei · Stil ${NM_STYLE_NAME[M1]}`));
+  assert.match(html, />Frei</);
+  assert.doesNotMatch(html, new RegExp(NM_STYLE_NAME[M1]), 'kein Stilname');
   assert.match(html, new RegExp(`${COS_LOCKED_NIGHT} \\(du: Silber\\)`));
   assert.match(html, new RegExp(`${COS_LOCKED_NIGHT} \\(du: kein Abzeichen\\)`));
   assert.match(html, /class="cos-state">An</);
   assert.equal((html.match(/class="cos-state">Gesperrt</g) || []).length, NIGHTMARE_MAP_ORDER.length, 'vier Karten und goldene Türme gesperrt'); // B-266
   const r1 = view.night.find((r) => r.mapId === M1);
-  assert.deepEqual([r1.state, r1.style, r1.tier], ['An', NM_STYLE_NAME[M1], 3]);
+  assert.deepEqual([r1.state, r1.tier], ['An', 3]);
   // Vorschau: Karte bzw. goldene Türme, Freischalt-Kasten mit den Bedingungen und der eigenen Stufe
   const v0 = cosPreviewView(view, `night:${M0}`);
   assert.deepEqual([v0.kind, v0.title, v0.state, v0.unlocked], ['night', `Vorschau: ${MAPS[M0].name}`, 'Gesperrt', false]);
   assert.match(v0.unlockText, /Du hast: Silber\.$/);
-  assert.equal(v0.nightLabel, `Albtraum-Look · ${NM_STYLE_NAME[M0]}`);
+  assert.equal(v0.nightLabel, 'Albtraum-Look');
+  assert.doesNotMatch(v0.text, new RegExp(NM_STYLE_NAME[M0]), 'Vorschau-Text ohne Stilname');
   const vg = cosPreviewView(view, 'gold');
   assert.deepEqual([vg.kind, vg.state], ['gold', 'Gesperrt']);
   assert.match(vg.unlockText, /Gold auf 1 \/ 7 Karten/);
