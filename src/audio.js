@@ -158,11 +158,12 @@ function musicSilence() {
 // Pro Frame aus main.js: lädt den Titel der Karte (nach den Effekten), wechselt bei neuer Karte, sobald
 // der neue Titel geladen ist (alten aus-, neuen einblenden), und blendet je nach Spielstatus.
 // B-187: mode 'nightmare' wählt den Albtraum-Titel; Moduswechsel wechselt den Titel wie ein Kartenwechsel.
-export function updateMusic({ status, paused, mapId, mode } = {}) {
+// B-284: menu 'nightmare' = Startbildschirm offen in der Albtraum-Ansicht (düsterer Menütitel, auch nach Spielende/Pause).
+export function updateMusic({ status, paused, mapId, mode, menu = null } = {}) {
   const ctx = audio.ctx;
   if (!audio.on || !ctx || ctx.state !== 'running' || music.broken || !audio.samplesSettled) return;
   try {
-    const url = pickMusicUrl(mapId, failedMusicUrls(), undefined, mode);
+    const url = pickMusicUrl(mapId, failedMusicUrls(), undefined, mode, menu);
     const track = url ? music.tracks.get(url) : null;
     if (url && !track) loadMusic(ctx, url);
     // Wechsel erst, wenn der neue Titel bereit ist (bis dahin läuft der alte weiter; scheitert das Laden,
@@ -172,7 +173,7 @@ export function updateMusic({ status, paused, mapId, mode } = {}) {
       if (!music.src) startMusic(ctx, url, track);
     } else if (!url && music.src) stopMusic(ctx);
     if (!music.src) return;
-    const r = musicRamp(music.level, musicLevel({ soundOn: audio.on, status, paused, url: music.url, volume: audio.volume.music }));
+    const r = musicRamp(music.level, musicLevel({ soundOn: audio.on, status, paused, url: music.url, volume: audio.volume.music, menu }));
     if (!r) return;
     const p = music.gain.gain;
     const t = ctx.currentTime;

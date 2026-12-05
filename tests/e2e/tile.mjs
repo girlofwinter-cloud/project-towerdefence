@@ -1,6 +1,6 @@
 // Gemeinsamer Helfer der Browser-Tests (kein Test): Bildschirmpunkt der Mitte einer Feldkachel.
 // Stil 1: Der Canvas zeigt Feld + Rand (FRAME_MARGIN), angezeigt ggf. skaliert.
-import { TILE, FRAME_MARGIN, VIEW_WIDTH } from '../../src/config.js';
+import { TILE, FRAME_MARGIN, VIEW_WIDTH, MAP_BOOKS } from '../../src/config.js';
 
 export function tileCenter(box, col, row) {
   const s = box.width / VIEW_WIDTH;
@@ -9,16 +9,34 @@ export function tileCenter(box, col, row) {
 
 // C5: Startbildschirm erscheint bei jedem Laden (außer ?test). Startet die Karte mapId (ohne: die vorgewählte)
 // und wartet, bis das Spiel sichtbar ist. B-253: Reiter wählt die Karte, der Goldknopf im Buch startet.
+// B-284: vorher steht das Regal; das Lesezeichen der Karte öffnet das Kartenblatt.
 export async function enterGame(page, mapId) {
-  await page.waitForSelector('#start-screen:not([hidden]) .map-tab.current');
+  await openSheet(page, mapId);
   if (mapId) await selectMap(page, mapId);
   await page.click('.book-play');
   await page.waitForSelector('#start-screen', { state: 'hidden' });
 }
 
-// B-253: Karte per Reiter wählen (startet nicht) und warten, bis das Buch sie zeigt
+// B-284: Startbild offen abwarten; steht das Regal, das Buch von mapId (ohne: der vorgewählten Karte) aufschlagen und
+// die Karte per Reiter wählen. Über das Buch statt das Lesezeichen, weil das Buch immer oben liegt (auch in schmalen Fenstern).
+export async function openSheet(page, mapId) {
+  await page.waitForSelector('#start-screen:not([hidden]) :is(.shelf-view:not([hidden]) .shelf-book, .map-tab.current)');
+  if (await page.isVisible('.shelf-view')) {
+    const id = mapId ?? await page.locator('.shelf-view').getAttribute('data-map');
+    await page.click(`.shelf-book[data-book="${MAP_BOOKS.find((b) => b.maps.includes(id)).id}"]`);
+    await page.waitForSelector('#start-screen:not([hidden]) .map-tab.current');
+    if (await page.locator('.map-tab.current').getAttribute('data-map') !== id) await page.click(`.map-tab[data-map="${id}"]`);
+  }
+  await page.waitForSelector('#start-screen:not([hidden]) .map-tab.current');
+}
+
+// B-253: Karte per Reiter wählen (startet nicht) und warten, bis das Buch sie zeigt.
+// B-284: Reiter nur für Karten des aufgeschlagenen Buchs; sonst über das Regal (Zurück, Buch, Reiter)
 export async function selectMap(page, mapId) {
-  await page.click(`.map-tab[data-map="${mapId}"]`);
+  if (!(await page.isVisible(`.map-tab[data-map="${mapId}"]`))) {
+    if (!(await page.isVisible('.shelf-view'))) await page.click('#book-back');
+    await openSheet(page, mapId);
+  } else await page.click(`.map-tab[data-map="${mapId}"]`);
   await page.waitForSelector(`.map-tab.current[data-map="${mapId}"]`);
 }
 

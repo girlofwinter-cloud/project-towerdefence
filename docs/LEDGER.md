@@ -639,3 +639,9 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 - Zielbild B (Regal, Buch offen mit Modus-Register, Albtraum-Regal mit Stimmung) vom Menschen freigegeben.
 - B-284 von IDEEN nach BACKLOG (offen), Brief auf freigegeben.
 - Vor dem Bau: neue Tokens ins Design-System.
+
+## 2026-12-05 · B-284 · Startmenü als Bücherregal (Regal, Buch offen, Albtraum)
+- Ergebnis: fertig, Branch agent/buecher-uebersicht, PR offen (Mensch entscheidet geänderte Screen-Tests, B-266 skip)
+- Tests: npm test 932 grün, e2e 163 grün / 4 skip (B-266)
+- Vorab 15 Tokens ins Design-System, Claude Design abgeglichen (war 78 Tokens hinter main). Teile A–C nacheinander beim selben developer.
+- Review REQUEST_CHANGES (Zwergenmine fehlte im Albtraum-Buch), tester bestätigte mit Test; eine Nachbesserung, danach grün. Offen: Hochformat-Layout, 568x320.

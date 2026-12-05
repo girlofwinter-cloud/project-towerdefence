@@ -1,7 +1,8 @@
 // Tests für Startbildschirm und Spielende-Plakette (C5): reine Funktionen aus screens.js.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { MAPS, MAX_WAVES, BADGE_TIERS, GOLD_CONDITIONS, NM_STYLE_OF_MAP, NM_ENEMY_STYLE, SCREENS } from '../src/config.js';
+import { MAPS, MAX_WAVES, BADGE_TIERS, GOLD_CONDITIONS, NM_STYLE_OF_MAP, NM_ENEMY_STYLE, SCREENS, MAP_BOOKS, MAP_BOOK_MAX, SHELF } from '../src/config.js';
+import { shelfView, shelfLayout, bookOf, bookMaps, bmOverlap, rowView, rowHtml, chapterView, NM_ONLY_NORMAL, NM_REG_LOCKED, NM_LOCK_SHORT, shelfMood, nmSlotSvg } from '../src/screens.js';
 import { emptyProgress, MAP_ORDER, NIGHTMARE_MAP_ORDER, ENDLESS_MAP_ORDER, isNightmareUnlocked, badgeCount, BADGE_MAX } from '../src/progress.js';
 import { mapCards, moveFocus, endView, starsHtml, STAR_COUNT, mapSelectOptions, mapSelectValue, parseMapSelectValue, cosmeticsView, cosmeticsHtml, toggleCosmetic, COS_LOCKED_NIGHT, COS_LOCKED_GOLD, tabHtml, ratingHtml, bookThumbExtraHtml, bookView as bView, starCounterText, nmStyleOf, startHeadView, cosPreviewView, NM_NEED, nightmareWinView, nightmareLoseView, NM_TIPS, loseRingSvg, endlessCards, endlessCounterText, endlessResultLines, ENDLESS_LOCKED, confirmLeaveText, tabHtml as endlessTab, ratingHtml as endlessRating, bookView as endlessBook, ENDLESS_NEED as EN_NEED, tabHtml as tabHtmlB, ratingHtml as ratingB, bookView as bookB, pageCount, pageOf, moveFocus as moveFocusPages, endlessMilestoneText, bookView, tabView, MAP_INFO, ENDLESS_NEED, badgeConditions, endlessCards as eCards, mapCards as mCards, goalShort, goalsHtml, ribbonHtml, endlessTrackView, ENDLESS_SOON } from '../src/screens.js';
 import { activeCosmetics } from '../src/cosmetics.js';
@@ -803,4 +804,128 @@ test('bookView mapsOpen: kein „Ein Sieg öffnet …“ im Kasten', () => {
   const p = emptyProgress();
   const v = bookView(mCards(p, { mapsOpen: true })[0], 'normal', p, {}, { mapsOpen: true, endlessReady: false });
   assert.deepEqual([v.next, v.nextSub], [`Welle ${MAX_WAVES} schaffen`, 'Der erste Stern']);
+});
+
+// ---------- B-284: Regal mit Kapitelbüchern (Bauvorlage Start-Buecherregal) ----------
+test('B-284 MAP_BOOKS: jede Karte aus MAP_ORDER genau einmal, je Buch 1 bis MAP_BOOK_MAX Karten; bookOf/bookMaps', () => {
+  const all = MAP_BOOKS.flatMap((b) => b.maps);
+  assert.deepEqual([...all].sort(), [...MAP_ORDER].sort());
+  assert.equal(new Set(all).size, all.length, 'keine Karte doppelt');
+  for (const b of MAP_BOOKS) assert.ok(b.maps.length >= 1 && b.maps.length <= MAP_BOOK_MAX, `${b.id}: ${b.maps.length} Karten`);
+  assert.deepEqual(MAP_BOOKS.map((b) => b.title), ['Aufbruch', 'Umzingelt', 'Wunderwerke']);
+  assert.equal(bookOf('fork').id, 'k2');
+  assert.equal(bookOf('nope'), null);
+  assert.deepEqual(bookMaps('k1'), ['meadow', 'ice', 'volcano']);
+  assert.deepEqual(bookMaps('xx'), []);
+});
+
+test('B-284 shelfView: Summe je Buch und gesamt, Medaille bei geschafftem Albtraum, aria-label mit Sternzahl', () => {
+  const p = { maps: { meadow: { bestWave: MAX_WAVES, stars: 3 }, ice: { bestWave: MAX_WAVES, stars: 2 }, volcano: { bestWave: MAX_WAVES, stars: 1 } },
+    nightmare: { meadow: { bestWave: MAX_WAVES, badge: 2 } } };
+  const v = shelfView(p, 'normal', { mapsOpen: true });
+  const [k1, k2, k3] = v.books;
+  assert.deepEqual([k1.sum, k1.max], [6, 9]);
+  assert.deepEqual([k2.sum, k2.max, k3.max], [0, 9, 6]);
+  assert.deepEqual([v.sum, v.max], [6, 24]);
+  assert.equal(k1.label, 'Kapitel 1: Aufbruch, 6 von 9 Sternen. Kapitel aufschlagen');
+  const [meadow, ice] = k1.maps;
+  assert.deepEqual([meadow.stars, meadow.medal, meadow.badge, ice.medal], [3, true, 2, false]);
+  assert.equal(meadow.label, 'Wiese: 3 von 3 Sternen, Albtraum geschafft. Kartenblatt mit dieser Karte öffnen');
+  assert.deepEqual(k3.maps.map((c) => c.id), ['race', 'mine']);
+  assert.equal(k3.maps[1].nmOpen, false, 'Zwergenmine ohne Albtraum');
+  // ohne mapsOpen: gesperrte Karten zählen keine Sterne
+  assert.equal(shelfView({ maps: {} }).books[1].maps[0].open, false);
+});
+
+test('B-284 shelfLayout: Bücher-Maße bei D/Q/K, Lesezeichen im Bild, padR deckt die Überdeckung ab', () => {
+  const exp = { D: [[1280, 800], 640, 296, 344, [395, 395, 316], [41, 485, 926]], Q: [[844, 390], 354, 190, 164, [267, 267, 214], [19, 317, 613]],
+    K: [[667, 375], 344, 179, 165, [210, 210, 168], [15, 251, 485]] };
+  for (const [size, [[w, h], boardY, y, bh, widths, xs]] of Object.entries(exp)) {
+    const L = shelfLayout(w, h);
+    assert.equal(L.size, size);
+    assert.equal(L.board.y, boardY, `${size} Brett`);
+    L.books.forEach((b, i) => {
+      assert.ok(Math.abs(b.w - widths[i]) <= 1 && Math.abs(b.x - xs[i]) <= 1 && b.y === y && b.h === bh, `${size} Buch ${i}: ${JSON.stringify(b)}`);
+      b.bms.forEach((m, k) => {
+        assert.ok(m.x >= 0 && m.x + L.bm.w <= w, `${size} Lesezeichen ${m.id} im Bild`);
+        assert.equal(m.y + m.h, y + L.bm.tuck, 'unteres Ende steckt hinter dem Buch');
+        const next = b.bms[k + 1];
+        if (next) assert.ok(m.padR >= SHELF.padR + bmOverlap(m, next, L.bm), `${size} ${m.id} padR ${m.padR}`);
+        else assert.equal(m.padR, SHELF.padR);
+      });
+      // Fächer: die Mitte liegt höher, außen gedreht
+      if (b.bms.length === 3) assert.ok(b.bms[1].y < b.bms[0].y && b.bms[0].rot < 0 && b.bms[2].rot > 0 && b.bms[1].rot === 0);
+    });
+  }
+  // Lage aus dem Entwurf (D, Kapitel 1): Wiese 45/126/192, Eiswelt 164/112/206, Vulkan 282/126/192
+  assert.deepEqual(shelfLayout(1280, 800).books[0].bms.map((m) => [m.x, m.y, m.h]), [[45, 126, 192], [164, 112, 206], [282, 126, 192]]);
+  // Überdeckung: Ohne Drehung wäre sie D 31,5 px; der Fächer dreht das Namensfeld weg
+  const d = shelfLayout(1280, 800).books[0].bms;
+  assert.ok(d[0].padR > SHELF.padR && d[0].padR < SHELF.padR + 31.5);
+  // 1366x768: Inhalt mittig auf 1280 begrenzt
+  assert.equal(shelfLayout(1366, 768).books[0].x, 41 + 43);
+});
+
+// ---------- B-284 Teil B: Buch offen (Zeilen und Kapitelkopf) ----------
+test('B-284 Teil B rowView/rowHtml: Zeile mit Sternen, im Albtraum Abzeichen, Schloss „3 Sterne nötig“ bzw. „nur Normal“', () => {
+  const p = { maps: { meadow: { bestWave: MAX_WAVES, stars: 3 }, ice: { bestWave: MAX_WAVES, stars: 2 } }, nightmare: { meadow: { bestWave: MAX_WAVES, badge: 1 } } };
+  const cards = mapCards(p, { mapsOpen: true });
+  const card = (id) => cards.find((c) => c.id === id);
+  const meadow = rowHtml(card('meadow'), 'normal', p);
+  assert.match(meadow, /class="map-tab ob-row" aria-pressed="false" data-map="meadow"/);
+  assert.match(meadow, /<span class="ob-name">Wiese<\/span><span class="ob-dots"/);
+  assert.equal((meadow.match(/<svg/g) ?? []).length, 3, '3 Sterne');
+  assert.equal(rowView(card('meadow'), 'nightmare', p).lockText, null);
+  assert.equal((rowHtml(card('meadow'), 'nightmare', p).match(/<svg/g) ?? []).length, 3, '3 Abzeichen');
+  const ice = rowView(card('ice'), 'nightmare', p);
+  assert.deepEqual([ice.locked, ice.lockText], [true, NM_NEED]);
+  assert.match(rowHtml(card('ice'), 'nightmare', p), /class="ob-lock">.*3 Sterne nötig/);
+  assert.equal(rowView(card('mine'), 'nightmare', p).lockText, NM_ONLY_NORMAL);
+  assert.match(rowView(card('mine'), 'nightmare', p).aria, /nur Normal/);
+});
+
+test('B-284 Teil B chapterView: Kopf „Kapitel N“ (Albtraum mit Zusatz), Summe Sterne bzw. Abzeichen', () => {
+  const p = { maps: { meadow: { bestWave: MAX_WAVES, stars: 3 }, ice: { bestWave: MAX_WAVES, stars: 2 }, volcano: { bestWave: MAX_WAVES, stars: 1 } }, nightmare: { meadow: { bestWave: MAX_WAVES, badge: 2 } } };
+  const n = chapterView('k1', 'normal', p, { mapsOpen: true });
+  assert.deepEqual([n.chap, n.title, n.sum, n.max], ['Kapitel 1', 'Aufbruch', 6, 9]);
+  const nm = chapterView('k1', 'nightmare', p, { mapsOpen: true });
+  assert.deepEqual([nm.chap, nm.sum, nm.max, nm.sumLabel], ['Kapitel 1 · Albtraum', 2, 9, '2 von 9 Abzeichen']);
+  assert.equal(chapterView('k3', 'nightmare', p).max, 3, 'Zwergenmine ohne Albtraum zählt nicht');
+  assert.equal(chapterView('xx', 'normal', p), null);
+  assert.equal(NM_REG_LOCKED, 'Albtraum öffnet mit 3 Sternen auf einer Karte');
+});
+
+// ---------- B-284 Teil C: Albtraum-Regal ----------
+test('B-284 Teil C shelfView Albtraum: Abzeichen-Summe nur über Karten mit Albtraum (K3 0/3), Schloss unter 3 Sternen, „nur Normal“', () => {
+  const p = { maps: { meadow: { bestWave: MAX_WAVES, stars: 3 }, ice: { bestWave: MAX_WAVES, stars: 2 } }, nightmare: { meadow: { bestWave: MAX_WAVES, badge: 2 } } };
+  const v = shelfView(p, 'nightmare', { mapsOpen: true });
+  const [k1, , k3] = v.books;
+  assert.deepEqual([k1.sum, k1.max], [2, 9]);
+  assert.deepEqual([k3.sum, k3.max], [0, 3], 'Zwergenmine zählt nicht');
+  assert.deepEqual([v.sum, v.max], [2, 21]);
+  assert.match(k1.label, /2 von 9 Abzeichen/);
+  const [meadow, ice] = k1.maps;
+  assert.deepEqual([meadow.nmLock, ice.nmLock, k3.maps[1].nmLock], [null, NM_LOCK_SHORT, NM_ONLY_NORMAL]);
+  assert.match(ice.label, /Albtraum gesperrt, 3 Sterne nötig/);
+  assert.match(meadow.label, /Albtraum 2 von 3 Abzeichen/);
+  // Normal bleibt bei Sternen
+  assert.deepEqual([shelfView(p, 'normal', { mapsOpen: true }).books[0].sum, shelfView(p, 'normal').books[0].max], [5, 9]);
+});
+
+test('B-284 Teil C shelfMood: 2 Kerzen mittig in den Buchlücken ohne Überschneidung mit Büchern, Fledermäuse und Irrlichter nur D', () => {
+  for (const [w, h] of [[1280, 800], [844, 390], [667, 375]]) {
+    const L = shelfLayout(w, h);
+    const M = shelfMood(L);
+    assert.equal(M.candles.length, 2);
+    for (const c of M.candles) {
+      for (const b of L.books) assert.ok(c.x + c.w <= b.x || c.x >= b.x + b.w, `${w}: Kerze ${JSON.stringify(c)} überschneidet Buch ${b.id}`);
+      assert.equal(c.y + c.h, L.board.y + 4, 'Fuß auf dem Brett + 4');
+    }
+    assert.equal(M.bats.length, w === 1280 ? 2 : 0);
+    assert.equal(M.wisps.length, w === 1280 ? 2 : 0);
+  }
+  const D = shelfMood(shelfLayout(1280, 800));
+  assert.deepEqual(D.candles.map((c) => Math.round(c.x + c.w / 2)), [461, 903]);
+  assert.ok(Math.abs(D.beam.x - 717) < 1 && Math.abs(D.spot.x - 458) < 1);
+  assert.match(nmSlotSvg(0, 20), /nm-badge-empty-b/);
 });

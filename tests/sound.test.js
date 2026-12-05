@@ -1642,3 +1642,23 @@ test('Gewitter: Donner ist eine eigene Aufnahme, lauter als Schüsse; Blitz-Zap 
   const zap = s['shot:lightning'].files;
   for (const [k, def] of Object.entries(s)) if (k !== 'shot:lightning') for (const f of def.files) assert.ok(!zap.includes(f), `${k}: ${f}`);
 });
+
+test('B-284: Albtraum-Startbildschirm (menu nightmare) spielt den Menütitel, auch nach Spielende und in der Pause', () => {
+  const M = SOUND.music;
+  const menuUrl = `${M.base}${M.nightmare.byMap[M.nightmare.menu].file}.m4a`;
+  assert.equal(menuUrl, `${M.base}music-nightmare-twin.m4a`, 'Albtraum-Titel Zwei Fronten (Mensch 05.12.)');
+  // Vorrang vor Karten- und Albtraum-Titel der laufenden Karte; Normal-Ansicht wie bisher
+  assert.equal(pickMusicUrl('ice', [], M, 'normal', 'nightmare'), menuUrl);
+  assert.equal(pickMusicUrl('fork', [], M, 'nightmare', 'nightmare'), menuUrl);
+  assert.equal(pickMusicUrl('ice', [], M, 'normal', null), pickMusicUrl('ice', [], M, 'normal'));
+  // Ladefehler: Rückfall wie gewohnt
+  assert.equal(pickMusicUrl('ice', [menuUrl], M, 'normal', 'nightmare'), pickMusicUrl('ice', [], M, 'normal'));
+  // Lautstärke: Faktor des Titels, unabhängig von Status und Pause; Ton aus und Schieber wirken
+  const full = M.gain * musicGainFactor(menuUrl, M);
+  for (const status of ['playing', 'won', 'lost']) for (const paused of [false, true]) {
+    assert.equal(musicLevel({ soundOn: true, status, paused, url: menuUrl, menu: 'nightmare' }), full, `${status} paused=${paused}`);
+  }
+  assert.equal(musicLevel({ soundOn: false, status: 'won', paused: false, url: menuUrl, menu: 'nightmare' }), 0);
+  assert.ok(musicLevel({ soundOn: true, status: 'won', paused: false, url: menuUrl, volume: 0.5, menu: 'nightmare' }) < full);
+  assert.equal(musicLevel({ soundOn: true, status: 'won', paused: false, url: menuUrl, menu: null }), 0, 'ohne Menü wie bisher');
+});

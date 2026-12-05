@@ -6,7 +6,7 @@ import { createRequire } from 'node:module';
 import { createServer } from '../../scripts/serve.mjs';
 import { PROGRESS_KEY, MAX_WAVES, BADGE_TIERS, MAPS } from '../../src/config.js';
 import { MAP_ORDER, NIGHTMARE_MAP_ORDER } from '../../src/progress.js';
-import { enterGame } from './tile.mjs';
+import { enterGame, openSheet } from './tile.mjs';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
@@ -36,7 +36,7 @@ async function openWith(progress, ctxOpts = { viewport: { width: 1280, height: 8
   await page.goto(url);
   await page.evaluate(([k, v]) => localStorage.setItem(k, v), [PROGRESS_KEY, progress]);
   await page.reload();
-  await page.waitForSelector('#start-screen:not([hidden]) .map-tab.current');
+  await openSheet(page); // B-284: über das Regal
   return page;
 }
 const switches = (page) => page.$$eval('#cosmetics .sw', (bs) => bs.map((b) => {
@@ -80,7 +80,7 @@ test('Aussehen: Tastatur (Enter öffnet, Leertaste schaltet, Escape schließt), 
   const saved = JSON.parse(await page.evaluate((k) => localStorage.getItem(k), PROGRESS_KEY));
   assert.equal(saved.cosmetics.night[A], false, 'bewusstes Aus gespeichert');
   await page.reload();
-  await page.waitForSelector('#start-screen:not([hidden]) .map-tab.current');
+  await openSheet(page); // B-284: über das Regal
   await page.click('#start-screen .cos-open');
   const byKey = Object.fromEntries((await switches(page)).map((s) => [s.key, s]));
   assert.equal(byKey[`night:${A}`].on, false, 'Aus bleibt nach Neuladen');

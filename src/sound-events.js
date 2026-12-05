@@ -315,20 +315,25 @@ export function nightmareMusicUrl(cfg = SOUND.music, mapId) {
 // B-118: welcher Titel laufen soll. failed: URLs, deren Laden gescheitert ist.
 // Kartentitel gescheitert -> Rückfalltitel; auch der gescheitert -> null (keine Musik).
 // B-187: mode 'nightmare' -> zuerst der Albtraum-Titel dieser Karte (falls konfiguriert), dann wie oben.
-export function pickMusicUrl(mapId, failed = [], cfg = SOUND.music, mode = 'normal') {
+// B-284: menu 'nightmare' (Startbildschirm offen in der Albtraum-Ansicht) -> zuerst der Menütitel (nightmare.menu).
+export function pickMusicUrl(mapId, failed = [], cfg = SOUND.music, mode = 'normal', menu = null) {
   const bad = new Set(failed);
   const nm = mode === 'nightmare' ? nightmareMusicUrl(cfg, mapId) : null;
-  for (const url of [nm, musicUrl(cfg, mapId), musicUrl(cfg)]) if (url && !bad.has(url)) return url;
+  const nmMenu = menu === 'nightmare' ? nightmareMusicUrl(cfg, cfg.nightmare?.menu) : null;
+  for (const url of [nmMenu, nm, musicUrl(cfg, mapId), musicUrl(cfg)]) if (url && !bad.has(url)) return url;
   return null;
 }
 
 // Ziel-Lautstärke der Musik: aus bei Ton aus und nach Sieg/Niederlage, bei Pause leiser.
 // B-118: url = laufender Titel, dessen Faktor (musicGainFactor) auf gain wirkt.
 // B-188: volume = Musik-Schieber (0..1, fehlt -> 100 %), wirkt über volumeGain.
-export function musicLevel({ soundOn, status, paused, url, volume }, cfg = SOUND.music) {
-  if (!soundOn || status !== 'playing') return 0;
+// B-284: menu 'nightmare' -> volle Lautstärke unabhängig von Spielstatus und Pause (Ton aus und Schieber wirken weiter).
+export function musicLevel({ soundOn, status, paused, url, volume, menu = null }, cfg = SOUND.music) {
+  if (!soundOn) return 0;
+  const nmMenu = menu === 'nightmare';
+  if (!nmMenu && status !== 'playing') return 0;
   const gain = cfg.gain * musicGainFactor(url, cfg) * volumeGain(volume);
-  return paused ? gain * cfg.pausedFactor : gain;
+  return paused && !nmMenu ? gain * cfg.pausedFactor : gain;
 }
 
 // Übergang von current zu next: null = nichts zu tun, sonst { target, time } (Dauer der linearen Rampe in s).

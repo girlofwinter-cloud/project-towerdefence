@@ -5,8 +5,8 @@ import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { createServer } from '../../scripts/serve.mjs';
-import { tileCenter, enterGame, openRing, ringSettled } from './tile.mjs';
-import { TILE, FRAME_MARGIN, VIEW_WIDTH, COLS, ROWS } from '../../src/config.js';
+import { tileCenter, enterGame, openRing, ringSettled, openSheet } from './tile.mjs';
+import { TILE, FRAME_MARGIN, VIEW_WIDTH, COLS, ROWS, MAP_BOOKS } from '../../src/config.js';
 import { MAP_ORDER } from '../../src/progress.js';
 
 const require = createRequire(import.meta.url);
@@ -175,7 +175,7 @@ test('B-137 Hochformat 390x844: Hinweis "Bitte Handy drehen" schon auf dem Start
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
   const page = await ctx.newPage();
   await page.goto(url);
-  await page.waitForSelector('#start-screen:not([hidden]) .map-tab.current');
+  await page.waitForSelector('#start-screen:not([hidden])'); // B-284: Regal steht unter dem Drehhinweis
   const hint = page.locator('#rotate-hint');
   assert.ok(await hint.isVisible(), 'Hinweis sichtbar');
   assert.match(await hint.innerText(), /Bitte Handy drehen/);
@@ -218,16 +218,16 @@ for (const [width, height] of [[844, 390], [932, 430], [740, 360]]) {
     const ctx = await browser.newContext({ viewport: { width, height }, hasTouch: true, isMobile: true });
     const page = await ctx.newPage();
     await page.goto(url);
-    await page.waitForSelector('#start-screen:not([hidden]) .map-tab.current');
+    await openSheet(page); // B-284: über das Regal
     const r = await page.evaluate(() => {
       const s = document.getElementById('start-screen');
-      return { sh: s.scrollHeight, ch: s.clientHeight, n: document.querySelectorAll('.map-tab').length,
+      return { sh: s.scrollHeight, ch: s.clientHeight, n: document.querySelectorAll('.map-tab').length, cur: document.querySelector('.map-tab.current')?.dataset.map,
         cards: [...document.querySelectorAll('.map-tab, .map-book, .book-play, .start-title, #sound, .tabs-up:not([hidden]), .tabs-down:not([hidden])')]
           .filter((e) => { const w = document.querySelector('.tabs-col.paged .map-tabs')?.getBoundingClientRect(), r = e.getBoundingClientRect(); return !w || !e.classList.contains('map-tab') || (r.bottom > w.top + 1 && r.top < w.bottom - 1); }) // B-266: nur Reiter im Blätterfenster
           .map((e) => e.getBoundingClientRect().toJSON()) };
     });
     assert.ok(r.sh <= r.ch, `Startbild scrollt: ${r.sh} > ${r.ch}`);
-    assert.equal(r.n, MAP_ORDER.length, 'B-253: ein Reiter je Karte');
+    assert.equal(r.n, MAP_BOOKS.find((bk) => bk.maps.includes(r.cur)).maps.length, 'B-253: ein Reiter je Karte (B-284: des Buchs)');
     for (const b of r.cards) assert.ok(b.left >= 0 && b.top >= 0 && b.right <= width && b.bottom <= height, JSON.stringify(b));
     await ctx.close();
   });
@@ -310,7 +310,7 @@ test('Ohne ?vollbild im automatisierten Browser und auf dem Desktop: kein Pflich
   const ctx = await browser.newContext({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true });
   const page = await ctx.newPage();
   await page.goto(url);
-  await page.waitForSelector('#start-screen:not([hidden]) .map-tab.current');
+  await openSheet(page); // B-284: über das Regal
   assert.ok(await page.locator('#rotate-hint').isHidden());
   await ctx.close();
 });
