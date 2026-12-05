@@ -22,7 +22,7 @@ Eine Piratenkarte im Look einer Schatzkarte. Gebaut wird nur auf 3 bis 4 Inseln,
 - Schwierigkeit: mittel-schwer, Platz in der Kartenreihenfolge nach dem Vulkan. Ein perfektes Spiel bis Welle 20 ohne Lebensverlust muss möglich sein (Sims nur als Leitplanke, der Spieltest des Menschen ist der Maßstab).
 - Effekte wiederverwenden: Wasser und Brücken von der Wiese bzw. vom Vulkan; neue Effekte (Haiflosse, Strudel) begründen.
 - Optik, zwei Zielbild-Varianten:
-  - **A (Stil "Gemalt und warm"):** Meer, Sand und Palmen gemalt wie die anderen Karten. Dazu Schatzkarten-Details: Kompassrose, rote gestrichelte Spur zum X, Pergament-Ton und Seeungeheuer-Zeichnung im Außenrand.
+  - **A (Stil "Gemalt und warm", Comic):** Die Karte soll Spaß machen und verspielt sein, im Comic-Stil (frech, rund, übertriebene Formen, z. B. grinsender Hai, Strudel mit Kringeln), aber im warmen Stil des Spiels (Mensch, 05.12.). Meer, Sand und Palmen gemalt wie die anderen Karten. Dazu Schatzkarten-Details: Kompassrose, rote gestrichelte Spur zum X, Pergament-Ton und Seeungeheuer-Zeichnung im Außenrand.
   - **B (freie Version, Wunsch des Menschen):** Die ganze Karte sieht aus wie eine Pergament-Schatzkarte, auf vergilbtem Papier mit Tinte gezeichnet. Gegner und Türme müssen sich trotzdem klar abheben.
   - Bei beiden: keine Vignette; der Außenrand für breite Fenster gehört in den Entwurf; Niveau der Runde-2-Flächen (Karten-Referenz).
 
