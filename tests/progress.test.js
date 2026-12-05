@@ -1,9 +1,9 @@
 // Tests für den gespeicherten Fortschritt (B-093): Sterne, Rekorde, Freischalten, Laden/Speichern.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { START_LIVES, PROGRESS_KEY, STAR_LIVES_SHARE, MAX_WAVES } from '../src/config.js';
+import { START_LIVES, PROGRESS_KEY, STAR_LIVES_SHARE, MAX_WAVES, ALL_MAPS_OPEN } from '../src/config.js';
 import {
-  emptyProgress, loadProgress, saveProgress, recordResult, starsFor, isUnlocked, isMapOpen, mapProgress, starText, resultLines, MAP_ORDER, startMap, sanitizeProgress, mapAfterResult,
+  emptyProgress, loadProgress, saveProgress, recordResult, starsFor, isUnlocked, isMapOpen, mapProgress, starText, resultLines, MAP_ORDER, PLAY_ORDER, startMap, isBookUnlocked, bookIndexOf, missingForBook, sanitizeProgress, mapAfterResult,
 } from '../src/progress.js';
 import { endlessProgress, endlessUnlocked } from '../src/progress.js'; // B-233
 
@@ -56,38 +56,34 @@ test('recordResult: Rekord und Sterne werden nie schlechter', () => {
   assert.deepEqual(mapProgress(p, 'meadow'), { bestWave: MAX_WAVES, stars: 3 });
 });
 
-test('Freischalten: Reihenfolge meadow, ice, fork, twin, volcano, pirates, graveyard, race, mine', () => {
+test('Freischalten nach Kapiteln (05.12.): Kapitel 1 offen, nächstes Kapitel mit 1 Stern auf jeder Karte davor', () => {
   const p = emptyProgress();
-  assert.equal(isUnlocked(p, 'meadow'), true);
-  assert.equal(isUnlocked(p, 'ice'), false);
+  for (const id of ['meadow', 'ice', 'volcano']) assert.equal(isUnlocked(p, id), true, id);
+  for (const id of ['graveyard', 'twin', 'fork', 'race', 'mine', 'pirates']) assert.equal(isUnlocked(p, id), false, id);
   assert.equal(isUnlocked(p, 'unbekannt'), false);
-  // Niederlage schaltet nichts frei
+  assert.deepEqual([bookIndexOf('meadow'), bookIndexOf('fork'), bookIndexOf('pirates'), bookIndexOf('mond')], [0, 1, 2, -1]);
+  assert.deepEqual(PLAY_ORDER, ['meadow', 'ice', 'volcano', 'graveyard', 'twin', 'fork', 'race', 'mine', 'pirates']);
+  // Niederlage schaltet nichts frei, Siege im Kapitel auch nicht, bis jede Karte einen Stern hat
   assert.equal(recordResult(p, { mapId: 'meadow', status: 'lost', wave: 19, lives: 0 }).unlockedMap, null);
-  assert.equal(isUnlocked(p, 'ice'), false);
-  // Sieg schaltet genau die nächste Karte frei, nur beim ersten Mal gemeldet
-  assert.equal(recordResult(p, { mapId: 'meadow', status: 'won', wave: MAX_WAVES, lives: 3 }).unlockedMap, 'ice');
-  assert.equal(recordResult(p, { mapId: 'meadow', status: 'won', wave: MAX_WAVES, lives: 10 }).unlockedMap, null);
-  assert.equal(isUnlocked(p, 'ice'), true);
-  assert.equal(isUnlocked(p, 'fork'), false);
-  assert.equal(recordResult(p, { mapId: 'ice', status: 'won', wave: MAX_WAVES, lives: 1 }).unlockedMap, 'fork');
-  assert.equal(recordResult(p, { mapId: 'fork', status: 'won', wave: MAX_WAVES, lives: 1 }).unlockedMap, 'twin');
-  assert.equal(isUnlocked(p, 'volcano'), false);
-  assert.equal(recordResult(p, { mapId: 'twin', status: 'won', wave: MAX_WAVES, lives: 1 }).unlockedMap, 'volcano'); // B-030
-  assert.equal(isUnlocked(p, 'volcano'), true);
-  assert.equal(isUnlocked(p, 'graveyard'), false);
-  assert.equal(isUnlocked(p, 'pirates'), false);
-  assert.equal(recordResult(p, { mapId: 'volcano', status: 'won', wave: MAX_WAVES, lives: 1 }).unlockedMap, 'pirates'); // B-289
-  assert.equal(isUnlocked(p, 'pirates'), true);
-  assert.equal(recordResult(p, { mapId: 'pirates', status: 'won', wave: MAX_WAVES, lives: 1 }).unlockedMap, 'graveyard'); // B-211
-  assert.equal(isUnlocked(p, 'graveyard'), true);
+  assert.equal(recordResult(p, { mapId: 'meadow', status: 'won', wave: MAX_WAVES, lives: 3 }).unlockedMap, null);
+  assert.equal(recordResult(p, { mapId: 'volcano', status: 'won', wave: MAX_WAVES, lives: 1 }).unlockedMap, null);
+  assert.deepEqual(missingForBook(p, 1), ['ice']);
+  assert.equal(isBookUnlocked(p, 1), false);
+  // letzter fehlender Stern öffnet Kapitel 2, nur einmal gemeldet
+  const r = recordResult(p, { mapId: 'ice', status: 'won', wave: MAX_WAVES, lives: 1 });
+  assert.deepEqual([r.unlockedMap, r.unlockedBook], ['graveyard', 1]);
+  assert.equal(recordResult(p, { mapId: 'ice', status: 'won', wave: MAX_WAVES, lives: 10 }).unlockedMap, null);
+  for (const id of ['graveyard', 'twin', 'fork']) assert.equal(isUnlocked(p, id), true, id);
   assert.equal(isUnlocked(p, 'race'), false);
-  assert.equal(recordResult(p, { mapId: 'graveyard', status: 'won', wave: MAX_WAVES, lives: 1 }).unlockedMap, 'race'); // B-266
-  assert.equal(isUnlocked(p, 'race'), true);
+  assert.deepEqual(missingForBook(p, 1), []);
+  // Kapitel 3 genauso
+  recordResult(p, { mapId: 'graveyard', status: 'won', wave: MAX_WAVES, lives: 1 });
+  recordResult(p, { mapId: 'fork', status: 'won', wave: MAX_WAVES, lives: 1 });
   assert.equal(isUnlocked(p, 'mine'), false);
-  assert.equal(recordResult(p, { mapId: 'race', status: 'won', wave: MAX_WAVES, lives: 1 }).unlockedMap, 'mine'); // B-282
-  assert.equal(isUnlocked(p, 'mine'), true);
-  // Letzte Karte schaltet nichts mehr frei
-  assert.equal(recordResult(p, { mapId: 'mine', status: 'won', wave: MAX_WAVES, lives: 1 }).unlockedMap, null);
+  assert.equal(recordResult(p, { mapId: 'twin', status: 'won', wave: MAX_WAVES, lives: 1 }).unlockedMap, 'race');
+  for (const id of ['race', 'mine', 'pirates']) assert.equal(isUnlocked(p, id), true, id);
+  // Letztes Kapitel schaltet nichts mehr frei
+  for (const id of ['race', 'mine', 'pirates']) assert.equal(recordResult(p, { mapId: id, status: 'won', wave: MAX_WAVES, lives: 1 }).unlockedMap, null);
   // Unbekannte Karte wird ignoriert, auch der entfernte Wald (B-098)
   assert.deepEqual(recordResult(p, { mapId: 'mond', status: 'won', wave: 20, lives: 10 }), { newRecord: false, newStars: false, unlockedMap: null });
   assert.equal('mond' in p.maps, false);
@@ -101,6 +97,7 @@ test('Freischalten: alter Spielstand mit Wald-Sieg bleibt gültig, Wald fällt w
   assert.equal('forest' in p.maps, false);
   assert.equal(isUnlocked(p, 'ice'), true);
   assert.equal(isUnlocked(p, 'fork'), false);
+  assert.equal(isUnlocked(p, 'volcano'), true);
 });
 
 test('Laden/Speichern mit Fake-Speicher: Rundreise', () => {
@@ -167,13 +164,15 @@ test('Tester B-093: unbekannte mapId ändert nichts, Freischalten nur einmal gem
   assert.deepEqual(r, { newRecord: false, newStars: false, unlockedMap: null });
   assert.deepEqual(p, emptyProgress());
   assert.equal(isUnlocked(p, 'gibtsnicht'), false);
-  const first = recordResult(p, { mapId: MAP_ORDER[0], status: 'won', wave: MAX_WAVES, lives: 1 });
-  assert.equal(first.unlockedMap, MAP_ORDER[1]);
-  const again = recordResult(p, { mapId: MAP_ORDER[0], status: 'won', wave: MAX_WAVES, lives: START_LIVES });
+  recordResult(p, { mapId: PLAY_ORDER[1], status: 'won', wave: MAX_WAVES, lives: 1 });
+  recordResult(p, { mapId: PLAY_ORDER[2], status: 'won', wave: MAX_WAVES, lives: 1 });
+  const first = recordResult(p, { mapId: PLAY_ORDER[0], status: 'won', wave: MAX_WAVES, lives: 1 });
+  assert.equal(first.unlockedMap, PLAY_ORDER[3]);
+  const again = recordResult(p, { mapId: PLAY_ORDER[0], status: 'won', wave: MAX_WAVES, lives: START_LIVES });
   assert.equal(again.unlockedMap, null);
   assert.equal(again.newStars, true);
   // Niederlage auf gesperrter Karte schaltet nichts frei; letzte Karte hat keine Nachfolgerin
-  const last = MAP_ORDER[MAP_ORDER.length - 1];
+  const last = PLAY_ORDER.at(-1);
   assert.equal(recordResult(p, { mapId: last, status: 'won', wave: MAX_WAVES, lives: START_LIVES }).unlockedMap, null);
 });
 
@@ -216,7 +215,12 @@ test('resultLines: späteres besseres Ergebnis meldet „Neuer Rekord!“, gleic
 test('resultLines: erster Sieg meldet Sterne und Freischaltung, ohne „Neuer Rekord!“', () => {
   const p = emptyProgress();
   assert.deepEqual(play(p, { mapId: 'meadow', status: 'won', wave: MAX_WAVES, lives: 1 }), [
-    `Rekord: Welle ${MAX_WAVES} · ★☆☆`, 'Neue Sterne!', 'Neue Karte freigeschaltet: Eiswelt',
+    `Rekord: Welle ${MAX_WAVES} · ★☆☆`, 'Neue Sterne!',
+  ]);
+  // letzte Karte ohne Stern im Kapitel: Meldung des neuen Kapitels
+  play(p, { mapId: 'ice', status: 'won', wave: MAX_WAVES, lives: 1 });
+  assert.deepEqual(play(p, { mapId: 'volcano', status: 'won', wave: MAX_WAVES, lives: 1 }), [
+    `Rekord: Welle ${MAX_WAVES} · ★☆☆`, 'Neue Sterne!', 'Neues Kapitel freigeschaltet: Kapitel 2 „Umzingelt“',
   ]);
 });
 
@@ -238,8 +242,8 @@ test('resultLines: Niederlage nach Rekord aus früherem Spiel meldet Rekord, ohn
 });
 
 // ---------- B-101: Startkarte merken ----------
-// Karten über MAP_ORDER-Indizes, damit Änderungen an der Kartenliste die Tests nicht brechen.
-const [M0, M1, M2] = MAP_ORDER;
+// Karten über PLAY_ORDER-Indizes (M0 bis M2 = Kapitel 1, K2 = erste Karte von Kapitel 2).
+const [M0, M1, M2, K2] = PLAY_ORDER;
 const won = (...ids) => ({ maps: Object.fromEntries(ids.map((id) => [id, { bestWave: MAX_WAVES, stars: 1 }])) });
 
 test('startMap: leer und erste Karte nur gespielt → erste Karte', () => {
@@ -251,7 +255,9 @@ test('startMap: leer und erste Karte nur gespielt → erste Karte', () => {
 test('startMap: erste und zweite Karte geschafft → neueste freigeschaltete Karte', () => {
   assert.equal(startMap(won(M0)), M1);
   assert.equal(startMap(won(M0, M1)), M2);
-  assert.equal(startMap(won(...MAP_ORDER)), MAP_ORDER.at(-1));
+  assert.equal(startMap(won(M0, M2)), M1, 'erste offene Karte ohne Stern');
+  assert.equal(startMap(won(M0, M1, M2)), K2, 'neues Kapitel');
+  assert.equal(startMap(won(...MAP_ORDER)), PLAY_ORDER.at(-1));
 });
 
 test('startMap: freigeschaltete lastMap wird genommen', () => {
@@ -260,8 +266,9 @@ test('startMap: freigeschaltete lastMap wird genommen', () => {
 });
 
 test('startMap: gesperrte, unbekannte oder kaputte lastMap → Rückfall', () => {
-  assert.equal(startMap({ ...won(M0), lastMap: M2 }), M1);
-  assert.equal(startMap({ ...emptyProgress(), lastMap: M1 }), M0);
+  assert.equal(startMap({ ...won(M0), lastMap: K2 }), M1);
+  assert.equal(startMap({ ...emptyProgress(), lastMap: K2 }), M0);
+  assert.equal(startMap({ ...emptyProgress(), lastMap: M2 }), M2, 'Karte im offenen Kapitel');
   for (const bad of ['mars', 'forest', '', 42, null, {}, [M1], '__proto__']) {
     assert.equal(startMap({ ...won(M0), lastMap: bad }), M1, String(bad));
   }
@@ -285,15 +292,15 @@ test('sanitizeProgress/Laden: lastMap bleibt nur bei bekannter Karte, alte Stän
 });
 
 test('recordResult (B-101): Freischalten löscht lastMap, nächster Start auf der neuen Karte', () => {
-  const p = { ...emptyProgress(), lastMap: M0 };
+  const p = { ...won(M1, M2), lastMap: M0 };
   assert.equal(startMap(p), M0);
   // Niederlage schaltet nichts frei: lastMap bleibt
   recordResult(p, { mapId: M0, status: 'lost', wave: 3, lives: 0 });
   assert.equal(p.lastMap, M0);
   const r = recordResult(p, { mapId: M0, status: 'won', wave: MAX_WAVES, lives: START_LIVES });
-  assert.equal(r.unlockedMap, M1);
+  assert.equal(r.unlockedMap, K2);
   assert.equal('lastMap' in p, false);
-  assert.equal(startMap(p), M1);
+  assert.equal(startMap(p), K2);
 });
 
 // ---------- Tester Block D: Randfälle B-101 ----------
@@ -312,23 +319,22 @@ test('sanitizeProgress (B-101 Randfall): __proto__, Objekt-lastMap und Arrays al
 });
 
 test('startMap (B-101 Randfall): Ergebnis ist immer freigeschaltet, auch wenn Sterne Lücken haben', () => {
-  // Dritte Karte geschafft, zweite nicht: Lücke in der Kette
-  const p = { maps: { [M0]: { bestWave: MAX_WAVES, stars: 1 }, [M2]: { bestWave: MAX_WAVES, stars: 3 } }, lastMap: M2 };
+  // Kapitel 2 teils geschafft (alter Stand), Kapitel 1 nicht ganz: Lücke, gemerkte Karte in Kapitel 2
+  const p = { maps: { [M0]: { bestWave: MAX_WAVES, stars: 1 }, [K2]: { bestWave: MAX_WAVES, stars: 3 } }, lastMap: K2 };
   const m = startMap(p);
   assert.ok(isUnlocked(p, m), m);
-  assert.equal(isUnlocked(p, M2), false, 'gemerkte Karte ist gesperrt');
-  assert.notEqual(m, M2);
+  assert.equal(isUnlocked(p, K2), false, 'gemerkte Karte ist gesperrt');
+  assert.equal(m, M1);
 });
 
-test('B-030 Randfall (Tester): alter Spielstand ohne volcano lädt; Vulkan offen genau dann, wenn twin gewonnen', () => {
-  const old = (twinStars) => fakeStorage({ [PROGRESS_KEY]: JSON.stringify({ maps: { meadow: { stars: 3, bestWave: MAX_WAVES }, ice: { stars: 2, bestWave: MAX_WAVES }, fork: { stars: 1, bestWave: MAX_WAVES }, twin: { stars: twinStars, bestWave: twinStars ? MAX_WAVES : 7 } }, lastMap: 'twin' }) });
-  const won = loadProgress(old(1));
-  assert.equal(mapProgress(won, 'volcano').stars, 0);
-  assert.equal(isUnlocked(won, 'volcano'), true);
-  assert.equal(startMap(won), 'twin', 'zuletzt gewählte Karte bleibt');
-  const notYet = loadProgress(old(0));
-  assert.equal(isUnlocked(notYet, 'volcano'), false);
-  assert.equal(startMap(loadProgress(fakeStorage({ [PROGRESS_KEY]: JSON.stringify({ maps: {}, lastMap: 'volcano' }) }))), 'meadow', 'gesperrter Vulkan als lastMap fällt zurück');
+test('B-030 Randfall (Tester): alter Spielstand ohne volcano lädt; Vulkan in Kapitel 1 immer offen, Kapitel 2 erst mit Vulkan-Stern', () => {
+  const old = fakeStorage({ [PROGRESS_KEY]: JSON.stringify({ maps: { meadow: { stars: 3, bestWave: MAX_WAVES }, ice: { stars: 2, bestWave: MAX_WAVES }, fork: { stars: 1, bestWave: MAX_WAVES }, twin: { stars: 1, bestWave: MAX_WAVES } }, lastMap: 'twin' }) });
+  const p = loadProgress(old);
+  assert.equal(mapProgress(p, 'volcano').stars, 0);
+  assert.equal(isUnlocked(p, 'volcano'), true);
+  assert.equal(isUnlocked(p, 'twin'), false, 'alter Sieg auf twin öffnet Kapitel 2 nicht');
+  assert.equal(startMap(p), 'volcano', 'gesperrte lastMap fällt auf die offene Karte ohne Stern zurück');
+  assert.equal(startMap(loadProgress(fakeStorage({ [PROGRESS_KEY]: JSON.stringify({ maps: {}, lastMap: 'graveyard' }) }))), 'meadow');
 });
 
 test('mapAfterResult: Sieg → nächste Karte, sonst gleiche Karte', () => {
@@ -336,15 +342,15 @@ test('mapAfterResult: Sieg → nächste Karte, sonst gleiche Karte', () => {
   // Niederlage: Karte bleibt
   recordResult(p, { mapId: M0, status: 'lost', wave: 3, lives: 0 });
   assert.equal(mapAfterResult(p, M0, 'lost'), M0);
-  // Sieg schaltet frei und wählt die nächste Karte
+  // Sieg wählt die nächste Karte im Kapitel
   recordResult(p, { mapId: M0, status: 'won', wave: MAX_WAVES, lives: START_LIVES });
   assert.equal(mapAfterResult(p, M0, 'won'), M1);
-  // Erneuter Sieg auf schon geschaffter Karte: ebenfalls weiter
   assert.equal(mapAfterResult(p, M0, 'won'), M1);
-  // Nächste Karte noch gesperrt (kein Stern eingetragen): Karte bleibt
-  assert.equal(mapAfterResult(emptyProgress(), M0, 'won'), M0);
+  // Nächstes Kapitel noch gesperrt: Karte bleibt; offen: weiter ins neue Kapitel
+  assert.equal(mapAfterResult(won(M2), M2, 'won'), M2);
+  assert.equal(mapAfterResult(won(M0, M1, M2), M2, 'won'), K2);
   // Letzte Karte und unbekannte Karte: bleibt
-  const last = MAP_ORDER.at(-1);
+  const last = PLAY_ORDER.at(-1);
   assert.equal(mapAfterResult(won(...MAP_ORDER), last, 'won'), last);
   assert.equal(mapAfterResult(p, 'gibtsnicht', 'won'), 'gibtsnicht');
 });
@@ -371,7 +377,7 @@ test('B-182: Albtraum-Ergebnisse überschreiben keine Normal-Rekorde oder -Stern
   const r = recordResult(p, { mapId: 'meadow', status: 'won', wave: MAX_WAVES, lives: 5, mode: 'nightmare' });
   assert.deepEqual(p.maps, normal);
   assert.deepEqual(r, { newRecord: true, newStars: false, unlockedMap: null });
-  assert.equal(isUnlocked(p, 'ice'), false, 'kein Freischalten über den Albtraum');
+  assert.equal(isUnlocked(p, 'graveyard'), false, 'kein Freischalten über den Albtraum');
   assert.deepEqual(nightmareProgress(p, 'meadow'), { bestWave: MAX_WAVES });
   // Rekord wird nie schlechter
   assert.equal(recordResult(p, { mapId: 'meadow', status: 'lost', wave: 3, lives: 0, mode: 'nightmare' }).newRecord, false);
@@ -636,7 +642,7 @@ test('B-233: Endlos-Rekord nur bei Verbesserung, keine Sterne und keine Freischa
   assert.deepEqual(endlessProgress(p, 'meadow'), { bestWave: 31 }, 'neuer Rekord ohne Wiederholung');
   assert.deepEqual(p.maps, {}, 'Normal-Stand unberührt');
   assert.equal(p.nightmare, undefined);
-  assert.equal(isUnlocked(p, MAP_ORDER[1]), false);
+  assert.equal(isUnlocked(p, 'graveyard'), false);
   recordResult(p, { mapId: 'nirgendwo', status: 'lost', wave: 99, lives: 0, mode: 'endless' });
   assert.equal(p.endless.nirgendwo, undefined);
 });
@@ -715,13 +721,14 @@ test('B-237: sanitize bereinigt Endlos-Abzeichen (Müll fällt weg, zu hoch wird
   assert.equal(badgeCount(p), 0, 'Endlos-Abzeichen zählen nicht zum Albtraum');
 });
 
-test('isMapOpen: alle normalen Karten von Anfang an wählbar, Kette weiter abschaltbar', () => {
+test('isMapOpen: Kapitel-Freischaltung, mit allOpen (ALL_MAPS_OPEN) alle Karten wählbar', () => {
   const p = emptyProgress();
-  for (const id of MAP_ORDER) assert.equal(isMapOpen(p, id), true);
+  assert.equal(ALL_MAPS_OPEN, false);
+  for (const id of MAP_ORDER) assert.equal(isMapOpen(p, id), bookIndexOf(id) === 0, id);
+  for (const id of MAP_ORDER) assert.equal(isMapOpen(p, id, true), true, id);
   assert.equal(isMapOpen(p, 'gibtsnicht'), false);
-  assert.equal(isMapOpen(p, MAP_ORDER[1], false), false); // alte Kette
-  assert.equal(isMapOpen(p, MAP_ORDER[0], false), true);
-  assert.equal(startMap(p), MAP_ORDER[0]); // Neuling startet weiter auf der ersten Karte
+  assert.equal(isMapOpen(p, 'gibtsnicht', true), false);
+  assert.equal(startMap(p), PLAY_ORDER[0]); // Neuling startet auf der ersten Karte
 });
 
 test('resultLines mapsOpen: keine Freischalt-Meldung, wenn alle Karten offen sind', () => {

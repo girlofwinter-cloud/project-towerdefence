@@ -176,13 +176,13 @@ test('B-253 Goldverlauf nur am Goldknopf (Modus Normal, außerhalb des Umschalte
 test('B-253 Bedienung: Reiter wählt nur, Goldknopf startet; noch nicht gespielte Karte ist offen', async () => {
   const { ctx, page, errors } = await open(undefined, TWO_STARS);
   assert.equal(await current(page), 'ice', 'neueste freigeschaltete Karte vorgewählt');
-  // ALL_MAPS_OPEN: auch die Karte hinter dem letzten Sieg ist offen und spielbar (B-284: anderes Buch, über das Regal)
-  await selectMap(page, 'fork');
-  assert.equal(await current(page), 'fork');
-  assert.equal(await page.locator(tab('fork')).getAttribute('aria-pressed'), 'true');
-  assert.equal(await page.locator(`${tab('fork')}.locked`).count(), 0);
+  // Kapitel-Freischaltung: im offenen Kapitel ist auch die noch nicht gespielte Karte offen und spielbar
+  await selectMap(page, 'volcano');
+  assert.equal(await current(page), 'volcano');
+  assert.equal(await page.locator(tab('volcano')).getAttribute('aria-pressed'), 'true');
+  assert.equal(await page.locator(`${tab('volcano')}.locked`).count(), 0);
   assert.equal(await page.locator('.map-book.locked').count(), 0);
-  assert.equal(await text(page, '.book-name'), MAPS.fork.name);
+  assert.equal(await text(page, '.book-name'), MAPS.volcano.name);
   assert.equal(await text(page, '.book-status'), 'Noch nicht gespielt');
   assert.match(await text(page, '.book-play'), /Spielen/);
   assert.equal(await shown(page), true, 'Klick auf den Reiter startet nicht');
@@ -206,10 +206,10 @@ test('B-253 Bedienung: Reiter wählt nur, Goldknopf startet; noch nicht gespielt
 
 test('B-253 Doppelklick: offener Reiter startet, auch ohne Sieg auf der Vorgängerkarte', async () => {
   const { ctx, page, errors } = await open(undefined, TWO_STARS);
-  await selectMap(page, 'fork'); // B-284: Zangenangriff steht im Buch Kapitel 2
-  await page.dblclick(tab('fork'));
+  await selectMap(page, 'volcano'); // Kapitel 1 offen, Vulkan noch ohne Sieg
+  await page.dblclick(tab('volcano'));
   await page.waitForSelector('#start-screen', { state: 'hidden' });
-  assert.equal((await game(page)).mapId, 'fork');
+  assert.equal((await game(page)).mapId, 'volcano');
   assert.deepEqual(errors, []);
   await ctx.close();
 });
@@ -476,10 +476,10 @@ test('B-284 Regal: Buch öffnet seine Reiter (erste gewählt), Lesezeichen wähl
   await page.keyboard.press('Escape');
   assert.equal(await page.isVisible('.shelf-view'), true, 'Esc zurück zum Regal');
   assert.equal(await shown(page), true);
-  await page.click('.shelf-bm[data-map="race"]');
+  await page.click('.shelf-bm[data-map="volcano"]');
   await page.click('.book-play');
   await page.waitForSelector('#start-screen', { state: 'hidden' });
-  assert.equal((await game(page)).mapId, 'race', 'Lesezeichen + Spielen = 2 Klicks');
+  assert.equal((await game(page)).mapId, 'volcano', 'Lesezeichen + Spielen = 2 Klicks');
   assert.deepEqual(errors, []);
   await ctx.close();
 });

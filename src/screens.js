@@ -3,7 +3,7 @@
 // und wird nur von main.js aufgerufen. Fortschritt wird hier nur gelesen, nie gespeichert.
 import { MAPS, MAX_WAVES, ENDLESS, STAR_LIVES_SHARE, START_LIVES, VIEW_WIDTH, VIEW_HEIGHT, FRAME_MARGIN, SCREENS, MAP_BOOKS, SHELF, BADGE_TIERS, GOLD_CONDITIONS, COSMETICS, TOWER_TYPES } from './config.js';
 import { NM_WOOD_OF_MAP } from './nm-wood.js';
-import { MAP_ORDER, NIGHTMARE_MAP_ORDER, ENDLESS_MAP_ORDER, mapProgress, isUnlocked, isMapOpen, isNightmareUnlocked, nightmareProgress, badgeCount, BADGE_MAX, endlessProgress, endlessUnlocked, endlessBadgeCount, nextEndlessMilestone } from './progress.js';
+import { MAP_ORDER, NIGHTMARE_MAP_ORDER, ENDLESS_MAP_ORDER, mapProgress, isUnlocked, bookIndexOf, isBookUnlocked, missingForBook, isMapOpen, isNightmareUnlocked, nightmareProgress, badgeCount, BADGE_MAX, endlessProgress, endlessUnlocked, endlessBadgeCount, nextEndlessMilestone } from './progress.js';
 import { isGoldTowersUnlocked, isNightUnlocked, goldMapsProgress, nightLookChosen, goldTowersChosen, setNightLook, setGoldTowers } from './cosmetics.js';
 import { badgeSvg, HORN_L, HORN_R, FACE, EYE_L, EYE_R } from './badge-art.js';
 import { createGame } from './game.js';
@@ -27,6 +27,9 @@ export function mapSelectOptions({ testMode = false } = {}) {
   return opts;
 }
 
+// Kapitel-Freischaltung (05.12.): Bedingung für ein gesperrtes Kapitel (bookIndex ab 0)
+export const chapterNeed = (bookIndex) => `Hol in Kapitel ${bookIndex} auf jeder Karte einen Stern`;
+
 // Daten je Kartenkarte in MAP_ORDER. allOpen: Testseite (alle Karten offen, auch Albtraum).
 // mapsOpen: alle normalen Karten wählbar (ALL_MAPS_OPEN), Albtraum bleibt an die Sterne gebunden.
 export function mapCards(progress, { allOpen = false, mapsOpen = false } = {}) {
@@ -34,12 +37,12 @@ export function mapCards(progress, { allOpen = false, mapsOpen = false } = {}) {
     const name = MAPS[id].name;
     const open = allOpen || isMapOpen(progress, id, mapsOpen);
     const { bestWave, stars } = mapProgress(progress, id);
-    const lockedBy = open ? null : MAPS[MAP_ORDER[i - 1]].name;
+    const lockedBy = open ? null : chapterNeed(bookIndexOf(id));
     const best = bestWave > 0 ? `Beste Welle ${bestWave} / ${MAX_WAVES}` : 'Noch nicht gespielt';
-    const line = open ? best : `Gewinne erst ${lockedBy}`;
+    const line = open ? best : lockedBy;
     const label = open
       ? `${name}, ${stars} von ${STAR_COUNT} Sternen, ${bestWave > 0 ? `beste Welle ${bestWave}` : 'noch nicht gespielt'}`
-      : `${name}, gesperrt: gewinne erst ${lockedBy}`;
+      : `${name}, gesperrt: ${lockedBy}`;
     const nightmare = open && NIGHTMARE_MAP_ORDER.includes(id) && (allOpen || isNightmareUnlocked(progress, id)); // B-182: Knopf „Albtraum“ (B-266: nicht auf Karten ohne Albtraum)
     return { id, name, open, stars, bestWave, line, label, nightmare };
   });
@@ -354,20 +357,26 @@ export function bookView(card, view, progress, runs = {}, { endlessReady = true,
   const { bestWave, stars } = mapProgress(progress, id);
   const goals = STAR_LIVES_SHARE.map((share, k) => ({ text: starGoalText(share), done: card.open && stars > k }));
   if (!card.open) {
-    const prevId = MAP_ORDER[i - 1];
+    // Kapitel gesperrt: Weg zur ersten Karte des vorigen Kapitels, die noch keinen Stern hat
+    const bi = bookIndexOf(id);
+    const missing = missingForBook(progress, bi);
+    const prevId = missing[0] ?? MAP_ORDER[0];
     const prev = MAPS[prevId].name;
-    const prevBest = mapProgress(progress, prevId).bestWave;
-    return { name, status: 'Noch gesperrt', nextHead: 'So öffnest du sie', next: `Gewinne ${prev}`,
-      nextSub: `Dort ist deine beste Welle ${prevBest} / ${MAX_WAVES}.`, hint: `Spielen geht nach dem Sieg auf ${prev}.`,
+    const rest = missing.length === 1 ? `Es fehlt nur noch ${prev}.` : `Es fehlen noch ${missing.map((m) => MAPS[m].name).join(', ')}.`;
+    return { name, status: 'Noch gesperrt', nextHead: 'So öffnest du sie', next: chapterNeed(bi),
+      nextSub: rest, hint: `Kapitel ${bi + 1} öffnet, wenn jede Karte in Kapitel ${bi} einen Stern hat.`,
       goals, primary: { kind: 'goto', text: `Zu ${prev}`, short: `Zu ${prev}`, target: prevId }, ribbon };
   }
   const starText = stars >= STAR_COUNT ? `alle ${STAR_COUNT} Sterne` : `${stars} von ${STAR_COUNT} Sternen`;
   const status = bestWave > 0 ? `Beste Welle ${bestWave} / ${MAX_WAVES} · ${starText}` : 'Noch nicht gespielt';
-  const nextId = MAP_ORDER[i + 1];
+  // Ein Sieg hier öffnet das nächste Kapitel, wenn diese Karte die letzte ohne Stern im Kapitel ist
+  const bi = bookIndexOf(id);
+  const opensNext = !mapsOpen && !isBookUnlocked(progress, bi + 1) && bi + 1 < MAP_BOOKS.length
+    && missingForBook(progress, bi + 1).length === 1 && missingForBook(progress, bi + 1)[0] === id;
   const nm = NIGHTMARE_MAP_ORDER.includes(id); // B-266: Karte ohne Albtraum bzw. ohne Endlos: kein Hinweis darauf
   const en = endlessReady && ENDLESS_MAP_ORDER.includes(id);
   const boxes = [
-    [`Welle ${MAX_WAVES} schaffen`, nextId && !mapsOpen ? `Ein Sieg öffnet ${MAPS[nextId].name}` : en ? 'Ein Sieg öffnet den Endlos-Modus' : mapsOpen ? 'Der erste Stern' : 'Der letzte Sieg fehlt noch'],
+    [`Welle ${MAX_WAVES} schaffen`, opensNext ? `Ein Sieg öffnet Kapitel ${bi + 2}` : en ? 'Ein Sieg öffnet den Endlos-Modus' : 'Der erste Stern'],
     [`2. Stern: mit ${Math.ceil(STAR_LIVES_SHARE[1] * START_LIVES)} Leben gewinnen`, en ? 'Ein Sieg öffnet auch den Endlos-Modus' : nm ? 'Ein Schritt zum Albtraum' : 'Fast perfekt'],
     ['3. Stern: ohne Lebensverlust', nm ? 'Öffnet den Albtraum' : 'Das perfekte Spiel'],
     nm ? ['Albtraum-Bronze holen', `Welle ${MAX_WAVES} im Albtraum schaffen`] : ['Alle Sterne geholt', 'Kein Albtraum auf dieser Karte'],
@@ -534,8 +543,9 @@ const MEDAL_SVG = '<svg class="bm-medal" viewBox="0 0 28 28" aria-hidden="true">
 const BRACKET_SVG = (style) => `<svg class="shelf-bracket" style="${style}" viewBox="0 0 40 46" aria-hidden="true"><path d="M2 2H38V10H14L10 44H2Z" fill="var(--shelf-bracket)" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round"/></svg>`;
 // Bewertung am Lesezeichen: Sterne (Normal), 3 Abzeichen-Plätze bzw. Schloss mit Text (Albtraum)
 function bmRating(c, nm, size) {
+  const lock = nm ? c.nmLock : c.open ? null : MAP_LOCK_SHORT; // gesperrt: Schloss mit Kurztext, in Normal wie im Albtraum
+  if (lock) return `<span class="bm-lock">${SMALL_LOCK.replace('width="22" height="22"', `width="${size}" height="${size}"`)}${lock}</span>`;
   if (!nm) return `<span class="bm-stars">${starsHtml(c.stars, size)}</span>`;
-  if (c.nmLock) return `<span class="bm-lock">${SMALL_LOCK.replace('width="22" height="22"', `width="${size}" height="${size}"`)}${c.nmLock}</span>`;
   return `<span class="bm-stars bm-badges">${BADGE_TIERS.map((_, k) => nmSlotSvg(c.badge > k ? k + 1 : 0, size)).join('')}</span>`;
 }
 const STAR_PX = { D: [20, 24], Q: [13, 14], K: [12, 13] }; // Sterne am Lesezeichen bzw. an der Summe
@@ -717,6 +727,7 @@ export function tabHtml(card, view, progress) {
 // gewählt (.current, aria-pressed) setzt mountStartScreen.
 export const NM_ONLY_NORMAL = 'nur Normal';
 export const NM_LOCK_SHORT = '3 Sterne'; // B-284 Teil C: Schloss am Lesezeichen im Albtraum
+export const MAP_LOCK_SHORT = 'gesperrt'; // Kapitel-Freischaltung: Schloss am Lesezeichen in Normal
 export const NM_REG_LOCKED = 'Albtraum öffnet mit 3 Sternen auf einer Karte';
 export function rowView(card, view, progress = null) {
   const t = tabView(card, view, progress);
