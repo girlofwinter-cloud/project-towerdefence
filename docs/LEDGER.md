@@ -659,6 +659,11 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 - Bergwerk hat noch keinen Albtraum (noNightmare); Battle Theme A wartet in ~/Downloads/sounds/. Eis bleibt ohne Albtraum-Titel.
 - npm test grün; Testserver zum Anhören.
 
+## 2026-12-05 – Titel „Project TowerDefence“ (agent/titel-projekt)
+- Startbildschirm Normal: Kopfzeile „Wähle deine Karte“ → „Project TowerDefence“ (index.html, screens.js, Text-Test angepasst).
+- 740x360: Titelschild 20 px / Rand 12 px, damit der längere Titel den Umschalter nicht berührt.
+- Tests: npm test 935 grün, e2e 164 grün.
+
 ### 2026-12-05 – Home-Knopf führt zum Regal
 - Home im HUD öffnet jetzt das Regal im Modus der gespielten Karte (Normal oder Albtraum) statt des Buchs; Spielende „Karten“ bleibt beim Buch.
 - `show(canClose, { atShelf })` in screens.js; e2e menue-knopf angepasst (Buch nach Home über das Regal), neuer Albtraum-Fall in albtraum.test.
