@@ -717,7 +717,7 @@ Freigegeben am 28.11.2026: als B-249 bis B-252 in `docs/BACKLOG.md` (umnummerier
 ### B-284: Startmenü: Bücher-Übersicht (Kapitel-Bücher vor dem Kartenblatt)
 - Status: vorschlag
 - Aufwand: L
-- Idee: Das Startmenü zeigt alle Karten auf einen Blick, geordnet in Kapitel-Bücher (3/3/2). Ein Klick auf ein Buch öffnet das heutige Kartenblatt nur mit dessen Karten. Brief: `docs/design/briefs/buecher-uebersicht.md`. Ersetzt die zurückgestellten Blätterleisten aus B-253.
+- Idee: Das Startmenü zeigt alle Karten auf einen Blick, geordnet in Kapitel-Bücher (3/3/2). Ein Klick auf ein Buch öffnet das heutige Kartenblatt nur mit dessen Karten. Brief: `docs/design/briefs/buecher-uebersicht.md`. Zielbild B „Regal mit Lesezeichen“ gewählt, Bauvorlage `docs/design/elemente/Start-Buecherregal.md`; Kapitel „Aufbruch“, „Umzingelt“, „Wunderwerke“. Ersetzt die zurückgestellten Blätterleisten aus B-253.
 - Akzeptanzkriterien:
   - Alle 8 Karten mit Sternen auf einem Bildschirm (1280x800, 844x390, 667x375), ohne Scrollen, Titel nicht abgeschnitten.
   - Von jeder Karte höchstens 2 Klicks bis „Spielen“; Zurück-Knopf vom Kartenblatt zum Regal.

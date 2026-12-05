@@ -30,8 +30,12 @@ Das Startmenü zeigt alle Karten auf einen Blick, geordnet in Kapitel-Bücher. E
 - Kleinste Version: Regal vor dem bestehenden Kartenblatt, sonst nichts geändert.
 
 ## Offene Fragen
-- Titel der Kapitel (designer schlägt vor).
 - Regal im Albtraum-Look (dunkel wie B-191?) bzw. wenn man aus einer Albtraum-Partie zurückkommt.
 
+## Entscheidung (05.12.)
+- Zielbild: Variante B „Regal mit Lesezeichen“ (https://claude.ai/artifact/Uh2YkNuN4ssmcECnhdtD4J); Variante A (Bücher liegend, https://claude.ai/artifact/8XK8QLPycQnvWX4tWsc3qv) verworfen.
+- Kapiteltitel: 1 „Aufbruch“, 2 „Umzingelt“, 3 „Wunderwerke“.
+- Bauvorlage: `docs/design/elemente/Start-Buecherregal.md`.
+
 ## Nächster Schritt
-`/design` mit diesem Brief: Zielbild Regal + Bücher als Fläche (Desktop und Handy), Mensch gibt frei, dann Backlog.
+Neue Leder-Tokens ins Design-System, dann B-284 ins Backlog (Mensch gibt frei).
