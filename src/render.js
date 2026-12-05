@@ -360,7 +360,9 @@ function drawTunnels(ctx, state, reduced = false) {
   if (MAPS[state.mapId]?.theme?.painted?.tunnelGates) {
     if (paintedCache.get(state.mapId)?.status !== 'ready') drawTunnelPlain(ctx, spans);
     drawGateEyes(ctx, tunnelExitWarnings(state), reduced, GATE_FACE);
-    drawGateEyes(ctx, tunnelEntries(spans), reduced, TUNNEL_STYLE.entry); // B-283: Profilkopf am Eingang immer
+    // B-283: Profilkopf am Eingang im Takt (Schub, dann Ruhe); reduced motion: keine Schübe, Tor ruhig
+    const k = reduced ? 0 : entryBurst(now() / 1000);
+    if (k > 0) drawGateEyes(ctx, tunnelEntries(spans), false, TUNNEL_STYLE.entry, k);
     return;
   }
   drawTunnelPlain(ctx, spans);
@@ -375,7 +377,13 @@ function drawTunnels(ctx, state, reduced = false) {
   ctx.restore();
 }
 // Leuchtende Augen am Ausgang (Spiel-px relativ zur Kachelmitte, TUNNEL_STYLE.eyes*); reduced motion: dauerhaft hell
-// B-283: Eingänge der Stollen (je Lage einmal); dort laufen die Effekte dauerhaft
+// B-283: Stärke des Schubs am Eingang (0 … 1) zur Zeit t s: im Zyklus cycle s die ersten burst s an, an beiden Enden
+// fade s weich ein- und ausgeblendet, sonst 0 (Ruhe: Auge wie im Bild, keine Lampe, kein Staub)
+export function entryBurst(t, E = TUNNEL_STYLE.entry) {
+  const u = ((t % E.cycle) + E.cycle) % E.cycle;
+  return u >= E.burst ? 0 : Math.max(0, Math.min(1, u / E.fade, (E.burst - u) / E.fade));
+}
+// B-283: Eingänge der Stollen (je Lage einmal)
 function tunnelEntries(spans) {
   const out = [];
   for (const t of spans) if (!out.some((w) => w.x === t.entry.x && w.y === t.entry.y)) out.push({ x: t.entry.x, y: t.entry.y });
@@ -383,24 +391,25 @@ function tunnelEntries(spans) {
 }
 // B-283: gate = Lage der Teile je Torform (Gesicht am Ausgang, Profil am Eingang: TUNNEL_STYLE.entry)
 const GATE_FACE = { eyes: TUNNEL_STYLE.eyes, eyeSize: TUNNEL_STYLE.eyeSize, glow: [0, TUNNEL_STYLE.eyeGlowY], puffs: TUNNEL_STYLE.puffs, lamp: TUNNEL_STYLE.lamp };
-function drawGateEyes(ctx, warnings, reduced, gate) {
+// fade: Deckkraft-Faktor für alles (Schub am Eingang), sonst 1
+function drawGateEyes(ctx, warnings, reduced, gate, fade = 1) {
   if (!warnings.length) return;
   const s = TUNNEL_STYLE, [on, off] = s.eyeFlicker;
   const lit = reduced || (now() / 1000) % s.eyePeriod < s.eyePeriod / 2 ? on : off;
   ctx.save();
   for (const w of warnings) {
-    drawGateDust(ctx, w, reduced, gate.puffs);
-    drawGateLamp(ctx, w, reduced, gate.lamp);
+    drawGateDust(ctx, w, reduced, gate.puffs, fade);
+    drawGateLamp(ctx, w, reduced, gate.lamp, fade);
     const gx = w.x + gate.glow[0], gy = w.y + gate.glow[1];
     const g = ctx.createRadialGradient(gx, gy, 0, gx, gy, s.eyeGlowR);
     g.addColorStop(0, s.eyeColor);
     g.addColorStop(1, 'rgba(255,226,122,0)');
-    ctx.globalAlpha = lit * s.eyeGlowAlpha;
+    ctx.globalAlpha = fade * lit * s.eyeGlowAlpha;
     ctx.fillStyle = g;
     ctx.beginPath();
     ctx.arc(gx, gy, s.eyeGlowR, 0, Math.PI * 2);
     ctx.fill();
-    ctx.globalAlpha = lit;
+    ctx.globalAlpha = fade * lit;
     ctx.fillStyle = s.eyeColor;
     for (const [ex, ey] of gate.eyes) ctx.fillRect(w.x + ex, w.y + ey, gate.eyeSize[0], gate.eyeSize[1]);
   }
@@ -408,7 +417,7 @@ function drawGateEyes(ctx, warnings, reduced, gate) {
 }
 // B-283: Staubwolken aus dem Mund des warnenden Tors (Entwurf "puff"): Kreise wachsen um ihre Mitte und verblassen,
 // drei Phasen-Gruppen versetzt; ease-out angenähert als 1 - (1 - u)^2. reduced motion: stehende Wolke
-function drawGateDust(ctx, w, reduced, puffs) {
+function drawGateDust(ctx, w, reduced, puffs, fade = 1) {
   const s = TUNNEL_STYLE, t = now() / 1000;
   ctx.fillStyle = s.puffFill;
   ctx.strokeStyle = s.puffLine;
@@ -420,7 +429,7 @@ function drawGateDust(ctx, w, reduced, puffs) {
       k = s.puffScale[0] + (s.puffScale[1] - s.puffScale[0]) * e;
       a = s.puffAlpha[0] + (s.puffAlpha[1] - s.puffAlpha[0]) * e;
     }
-    ctx.globalAlpha = a;
+    ctx.globalAlpha = fade * a;
     ctx.beginPath();
     ctx.arc(w.x + dx, w.y + dy, r * k, 0, Math.PI * 2);
     ctx.fill();
@@ -428,14 +437,14 @@ function drawGateDust(ctx, w, reduced, puffs) {
   });
 }
 // B-283: Helmlampe des warnenden Tors flackert hart (Stufen wie CSS steps(n)); reduced motion: hell
-function drawGateLamp(ctx, w, reduced, lamp) {
+function drawGateLamp(ctx, w, reduced, lamp, fade = 1) {
   const s = TUNNEL_STYLE, [hi, lo] = s.lampFlicker;
   const step = Math.floor((((now() / 1000) % s.lampPeriod) / s.lampPeriod) * s.lampSteps);
   const lx = w.x + lamp[0], ly = w.y + lamp[1];
   const g = ctx.createRadialGradient(lx, ly, 0, lx, ly, s.lampR);
   g.addColorStop(0, s.lampColor);
   g.addColorStop(1, s.lampEdge);
-  ctx.globalAlpha = reduced ? hi : hi + ((lo - hi) * step) / s.lampSteps;
+  ctx.globalAlpha = fade * (reduced ? hi : hi + ((lo - hi) * step) / s.lampSteps);
   ctx.fillStyle = g;
   ctx.beginPath();
   ctx.arc(lx, ly, s.lampR, 0, Math.PI * 2);
