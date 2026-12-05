@@ -97,3 +97,11 @@ Titel vom Menschen auf OpenGameArt gewählt und geladen; CC0 laut Seite (Lizenza
 |---|---|---|---|---|---|---|
 | ../music/music-race.m4a | Grand-Prix-Ring (normal) | As fast as you can | Centurion_of_war | https://opengameart.org/content/as-fast-as-you-can | CC0 | as_fast_as_you_can_2.31_low.ogg nach AAC (.m4a, 80 kbit/s); RMS 0,124, Lautstärke `SOUND.music.byMap.race.gain` (1,4) |
 | ../music/music-nightmare-race.m4a | Albtraum Grand-Prix-Ring | Hyper Ultra-Racing | cynicmusic | https://opengameart.org/content/hyper-ultra-racing | CC0 | AugustUltraAmbience.wav (14 MB, 80 s) nach AAC (.m4a, 80 kbit/s); RMS 0,385, Lautstärke `SOUND.music.nightmare.byMap.race.gain` (0,46) |
+
+## Bergwerk (05.12.2026)
+
+Titel vom Menschen auf OpenGameArt gewählt und geladen; CC0 vom Menschen bestätigt.
+
+| Datei | Karte | Titel | Autor | Quelle | Lizenz | Bearbeitung |
+|---|---|---|---|---|---|---|
+| ../music/music-mine.m4a | Bergwerk | Medieval: King's Feast | RandomMind | https://opengameart.org/content/medieval-kings-feast | CC0 | Kings_Feast.mp3 (320 kbit/s, 130 s) nach AAC (.m4a, 80 kbit/s); RMS 0,187, Lautstärke `SOUND.music.byMap.mine.gain` (0,67) |

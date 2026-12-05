@@ -595,3 +595,7 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 ### 2026-12-05 – Grand-Prix-Musik lauter (agent/grandprix-musik-lauter)
 - Mensch: Musik auf beiden Ring-Karten etwas zu leise; gain +3 dB: normal 1 -> 1,4, Albtraum 0,33 -> 0,46.
 - npm test grün.
+
+### 2026-12-05 – Bergwerk-Musik (agent/bergwerk-musik)
+- Bergwerk: eigener Titel „Medieval: King's Feast“ (RandomMind, CC0) statt Wiesen-Musik; gain 0,67 (RMS 0,187).
+- Asset-Grenze 15 MB damit fast voll (rund 38 KB frei).
