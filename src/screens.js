@@ -1,8 +1,8 @@
 // Startbildschirm mit Kartenkarten und Spielende-Plakette (Stil 1, C5).
 // Reine Funktionen (mapCards, endView, starSvg) sind in Node testbar; mountStartScreen braucht das DOM
 // und wird nur von main.js aufgerufen. Fortschritt wird hier nur gelesen, nie gespeichert.
-import { MAPS, MAX_WAVES, ENDLESS, STAR_LIVES_SHARE, START_LIVES, VIEW_WIDTH, VIEW_HEIGHT, FRAME_MARGIN, SCREENS, MAP_BOOKS, SHELF, BADGE_TIERS, GOLD_CONDITIONS, COSMETICS, NM_STYLE_OF_MAP, NM_ENEMY_STYLE, TOWER_TYPES } from './config.js';
-import { NM_STYLE_NAME, NM_WOOD_OF_MAP } from './nm-wood.js';
+import { MAPS, MAX_WAVES, ENDLESS, STAR_LIVES_SHARE, START_LIVES, VIEW_WIDTH, VIEW_HEIGHT, FRAME_MARGIN, SCREENS, MAP_BOOKS, SHELF, BADGE_TIERS, GOLD_CONDITIONS, COSMETICS, TOWER_TYPES } from './config.js';
+import { NM_WOOD_OF_MAP } from './nm-wood.js';
 import { MAP_ORDER, NIGHTMARE_MAP_ORDER, ENDLESS_MAP_ORDER, mapProgress, isUnlocked, isMapOpen, isNightmareUnlocked, nightmareProgress, badgeCount, BADGE_MAX, endlessProgress, endlessUnlocked, endlessBadgeCount, nextEndlessMilestone } from './progress.js';
 import { isGoldTowersUnlocked, isNightUnlocked, goldMapsProgress, nightLookChosen, goldTowersChosen, setNightLook, setGoldTowers } from './cosmetics.js';
 import { badgeSvg, HORN_L, HORN_R, FACE, EYE_L, EYE_R } from './badge-art.js';
@@ -116,11 +116,6 @@ export function badgeCounterText(progress) {
 export function starCounterText(progress) {
   const n = MAP_ORDER.reduce((sum, id) => sum + mapProgress(progress, id).stars, 0);
   return `Sterne ${n} / ${MAP_ORDER.length * STAR_COUNT}`;
-}
-// B-191: Albtraum-Stil einer Karte (Name und Augenfarbe, Karten-Bauvorlagen); unbekannte Karte: Stil A
-export function nmStyleOf(mapId) {
-  const style = NM_STYLE_OF_MAP[mapId] ?? 'A';
-  return { name: NM_STYLE_NAME[mapId] ?? NM_STYLE_NAME.meadow, eye: NM_ENEMY_STYLE[style].eye };
 }
 // B-191: Bedingungskasten einer Albtraum-Karte (Gold-Bedingung und nächste offene Stufe)
 // Siegbildschirm im Albtraum. res = Rückgabe von recordResult (mit newBadge), progress = Stand danach.
@@ -340,7 +335,7 @@ export function bookView(card, view, progress, runs = {}, { endlessReady = true,
     const status = bestWave > 0 ? `Beste Welle ${bestWave} / ${MAX_WAVES}${badge > 0 ? ` · ${BADGE_TIERS[badge - 1]} erreicht` : ''}` : 'Noch nicht gespielt';
     const subs = [`Welle ${MAX_WAVES} im Albtraum schaffen.`, `Welle ${MAX_WAVES} ohne Lebensverlust.`, `Ohne Lebensverlust und ${cond[2]}.`];
     const next = badge < BADGE_TIERS.length ? `${BADGE_TIERS[badge]}-Abzeichen` : 'Alle Abzeichen geholt';
-    const nextSub = badge < BADGE_TIERS.length ? subs[badge] : 'Der Nacht-Look dieser Karte ist frei.';
+    const nextSub = badge < BADGE_TIERS.length ? subs[badge] : 'Der Albtraum-Look dieser Karte ist frei.';
     return { name, status, nextHead: 'Als Nächstes', next, nextSub, goals,
       primary: { kind: 'play', text: 'Albtraum spielen', short: 'Albtraum spielen', target: id }, ribbon };
   }
@@ -555,17 +550,34 @@ const DRIP_SVG = '<svg class="sc-drip" viewBox="0 0 16 12" preserveAspectRatio="
 export const NM_SHELF_HINT = 'Albtraum: Abzeichen Bronze, Silber, Gold · Karten mit Schloss brauchen erst 3 Sterne';
 const CANDLE = { D: [16, 40], Q: [9, 22], K: [8, 20] };
 const WEB = { D: 130, Q: 64, K: 56 };
+// B-285: Normal-Regal (Bauvorlage Start-Regal-Normal-Deko): Öllampe in Lücke 1, Sanduhr in Lücke 2, Staub im Lichtstrahl
+const LAMP = { D: [26, 46], Q: [14, 26], K: [12, 22] };
+const HOURGLASS = { D: [22, 38], Q: [12, 21], K: [10, 18] };
+// Staubkörnchen fest im Lampenschein verteilt: [Anteil x, Anteil y des Scheins (nur obere Hälfte, über dem Brett), Durchmesser]
+const DUST = {
+  D: [[0.22, 0.32, 5], [0.34, 0.16, 4], [0.4, 0.42, 6], [0.47, 0.24, 4], [0.53, 0.08, 5],
+    [0.58, 0.36, 7], [0.64, 0.18, 4], [0.72, 0.4, 5], [0.78, 0.26, 6], [0.3, 0.46, 4]],
+  Q: [[0.25, 0.3, 4], [0.4, 0.14, 3], [0.48, 0.4, 5], [0.6, 0.22, 3], [0.72, 0.36, 4], [0.35, 0.46, 3]],
+  K: [[0.3, 0.3, 3], [0.48, 0.14, 4], [0.6, 0.38, 3], [0.72, 0.22, 3]],
+};
 // Lage der Stimmungs-Teile (rein, testbar): Mondstrahl, Mondfleck, Kerzen mittig in den Buchlücken, Spinnweben, Fledermäuse und Irrlichter (nur D)
 export function shelfMood(L) {
   const beam = { x: L.x0 + 0.56 * L.W, w: 0.28 * L.W, h: L.board.y };
   const spot = { x: beam.x - Math.tan((22 * Math.PI) / 180) * L.board.y, y: L.board.y - 6, w: beam.w, h: L.size === 'D' ? 31 : 17 };
-  const [cw, ch] = CANDLE[L.size];
-  const candles = L.books.slice(0, -1).map((b, i) => {
-    const cx = (b.x + b.w + L.books[i + 1].x) / 2;
-    return { x: cx - cw / 2, y: L.board.y + 4 - ch, w: cw, h: ch };
-  });
+  const gapX = L.books.slice(0, -1).map((b, i) => (b.x + b.w + L.books[i + 1].x) / 2); // Mitten der Buchlücken
+  const inGap = (cx, [w, h]) => ({ x: cx - w / 2, y: L.board.y + 4 - h, w, h });
+  const candles = gapX.map((cx) => inGap(cx, CANDLE[L.size]));
   const desk = L.size === 'D';
-  return { beam, spot, candles, web: WEB[L.size],
+  // B-285 (Normal): Lampe, Schein (Ø 9 x Lampenbreite), Sanduhr; Staub im Strahl (x vor dem Skew gerechnet, dann zur Höhe y verschoben)
+  const lamp = inGap(gapX[0], LAMP[L.size]);
+  const g = lamp.w * 9;
+  const lampGlow = { x: lamp.x + lamp.w / 2 - g / 2, y: lamp.y + 0.45 * lamp.h - g / 2, w: g, h: g };
+  const hourglass = inGap(gapX[1], HOURGLASS[L.size]);
+  const dust = DUST[L.size].map(([fx, fy, d], i) => {
+    const y = lampGlow.y + fy * lampGlow.h;
+    return { x: lampGlow.x + fx * lampGlow.w - d / 2, y: y - d / 2, w: d, h: d, dur: 6 + ((i * 5) % 5), delay: -1.3 * i };
+  });
+  return { beam, spot, candles, lamp, lampGlow, hourglass, dust, web: WEB[L.size],
     bats: desk ? [330, 1000].map((x) => ({ x: L.x0 + x, y: L.board.y + L.board.h, w: 26, h: 35 })) : [],
     wisps: desk ? candles.map((c, i) => ({ x: c.x + c.w / 2 - 7, y: i ? 88 : 92, w: 14, h: 14 })) : [] };
 }
@@ -588,13 +600,56 @@ function moodHtml(L) {
   return html;
 }
 
+// ---------- B-285: Normal-Regal (Bauvorlage Start-Regal-Normal-Deko): Messing, Goldprägung, Lampe, Sanduhr, warmer Lichtstrahl ----------
+// Messingecke (viewBox 24), je Ecke gedreht über die Klasse
+const brassCornersHtml = () => ['tl', 'tr', 'br', 'bl'].map((c) => `<svg class="brass-corner ${c}" viewBox="0 0 24 24" aria-hidden="true">`
+  + '<path d="M2 2H22V7H11Q7 7 7 11V22H2Z" fill="var(--gold)" stroke="var(--ink)" stroke-width="1.5" stroke-linejoin="round"/>'
+  + '<path d="M4 4H19M4 4V19" stroke="var(--gold-light)" stroke-width="1.2" stroke-linecap="round" fill="none"/>'
+  + '<circle cx="5" cy="5" r="1.7" fill="var(--gold-btn-b)" stroke="var(--ink)" stroke-width=".8"/></svg>').join('');
+const ornSvg = (cls) => `<svg class="sb-orn ${cls}" viewBox="0 0 96 18" aria-hidden="true">`
+  + '<path d="M5 9H30M66 9H91M30 9C33 3 39 3 41 8M30 9C33 15 39 15 41 10M66 9C63 3 57 3 55 8M66 9C63 15 57 15 55 10" fill="none" stroke="var(--gold)" stroke-width="2.2" stroke-linecap="round"/>'
+  + '<path d="M48 2L54 9L48 16L42 9Z" fill="var(--gold)" stroke="var(--ink)" stroke-width="1"/>'
+  + '<circle cx="3" cy="9" r="2" fill="var(--gold)"/><circle cx="93" cy="9" r="2" fill="var(--gold)"/></svg>';
+const capSvg = (cls) => `<svg class="sb-cap ${cls}" viewBox="0 0 26 10" preserveAspectRatio="none" aria-hidden="true">`
+  + '<path d="M1 1H25V7Q13 11 1 7Z" fill="var(--gold)" stroke="var(--ink)" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg>';
+const LAMP_SVG = '<svg viewBox="0 0 26 46" aria-hidden="true"><path d="M9 7a4 4 0 0 1 8 0" fill="none" stroke="var(--ink)" stroke-width="2"/>'
+  + '<path d="M6 8H20L18 13H8Z" fill="var(--gold)" stroke="var(--ink)" stroke-width="1.6"/>'
+  + '<path d="M8 13H18Q23 20 18 28H8Q3 20 8 13Z" fill="var(--lamp-glow)" fill-opacity=".75" stroke="var(--ink)" stroke-width="1.6"/>'
+  + '<path class="lamp-flame" d="M13 16Q17 21 13 26Q9 21 13 16Z" fill="var(--gold-btn-a)" stroke="var(--gold-btn-b)" stroke-width="1"/>'
+  + '<path d="M5 28H21L23 37Q13 41 3 37Z" fill="var(--gold)" stroke="var(--ink)" stroke-width="1.6"/>'
+  + '<path d="M6 31H18" stroke="var(--gold-light)" stroke-width="1.4" stroke-linecap="round"/>'
+  + '<path d="M5 39H21V45H5Z" fill="var(--wood-fig-b)" stroke="var(--ink)" stroke-width="1.6"/></svg>';
+const HOURGLASS_SVG = '<svg viewBox="0 0 22 38" aria-hidden="true"><path d="M3 5V33M19 5V33" stroke="var(--ink)" stroke-width="4.5"/><path d="M3 5V33M19 5V33" stroke="var(--wood-fig-a)" stroke-width="2"/>'
+  + '<path d="M6 5H16Q16 13 12 19Q16 25 16 33H6Q6 25 10 19Q6 13 6 5Z" fill="var(--ice-a)" fill-opacity=".55" stroke="var(--ink)" stroke-width="1.4"/>'
+  + '<path d="M7.5 9H14.5Q13.5 14 11 17.5Q8.5 14 7.5 9Z" fill="var(--gold)"/><path d="M11 18V30" stroke="var(--gold)" stroke-width="1"/>'
+  + '<path d="M6.5 33Q11 26.5 15.5 33Z" fill="var(--gold)"/>'
+  + '<path d="M1 1H21V5H1ZM1 33H21V37H1Z" fill="var(--wood-fig-b)" stroke="var(--ink)" stroke-width="1.6"/></svg>';
+const GRAIN_SVG = '<svg class="shelf-grain" viewBox="0 0 1280 30" preserveAspectRatio="none" aria-hidden="true">'
+  + '<g fill="none" stroke="var(--wood-b)" stroke-opacity=".5" stroke-width="1.5" vector-effect="non-scaling-stroke">'
+  + '<path d="M0 6C160 3 260 10 420 6S700 2 860 7 1120 9 1280 5" vector-effect="non-scaling-stroke"/>'
+  + '<path d="M0 15C120 17 240 12 360 15Q420 17 470 13M520 14C700 18 880 11 1040 15S1200 13 1280 16" vector-effect="non-scaling-stroke"/>'
+  + '<path d="M0 24C200 22 330 27 520 23S860 26 1000 22 1200 25 1280 23" vector-effect="non-scaling-stroke"/>'
+  + '<ellipse cx="495" cy="14" rx="22" ry="5" vector-effect="non-scaling-stroke"/><ellipse cx="495" cy="14" rx="10" ry="2.5" vector-effect="non-scaling-stroke"/>'
+  + '<ellipse cx="1110" cy="20" rx="16" ry="4" vector-effect="non-scaling-stroke"/></g></svg>';
+function normalDecoHtml(L) {
+  const px = (v) => `${Math.round(v * 10) / 10}px`;
+  const M = shelfMood(L);
+  const box = (r) => `left:${px(r.x)};top:${px(r.y)};width:${px(r.w)};height:${px(r.h)}`;
+  // Kein Lichtstrahl im Normal-Regal (Mensch 05.12.): die Lampe trägt die Stimmung
+  let html = `<div class="shelf-lampglow" style="${box(M.lampGlow)}"></div>`
+    + `<div class="shelf-lamp" style="${box(M.lamp)}">${LAMP_SVG}</div>`
+    + `<div class="shelf-hourglass" style="${box(M.hourglass)}">${HOURGLASS_SVG}</div>`;
+  for (const d of M.dust) html += `<span class="shelf-dust" style="${box(d)};--dur:${d.dur}s;--delay:${Math.round(d.delay * 10) / 10}s"></span>`;
+  return html;
+}
+
 export function shelfHtml(view, L) {
   const px = (v) => `${Math.round(v * 10) / 10}px`;
   const [starBm, starSum] = STAR_PX[L.size];
   const ph = L.size === 'D' ? 10 : 6; // Seitenschnitt über dem Buch (dazu 4 px unter dem Buchrand)
   const nm = view.mode === 'nightmare';
-  let html = `<div class="shelf-board" style="top:${px(L.board.y)};height:${px(L.board.h)}"></div>`;
-  if (nm) html += moodHtml(L);
+  let html = `<div class="shelf-board" style="top:${px(L.board.y)};height:${px(L.board.h)}">${nm ? '' : GRAIN_SVG}</div>`;
+  html += nm ? moodHtml(L) : normalDecoHtml(L);
   if (L.size === 'D') { // Konsolen unter dem Brett, nur Desktop
     const y = L.board.y + L.board.h - 2;
     html += BRACKET_SVG(`left:${px(L.x0 + 90)};top:${px(y)}`) + BRACKET_SVG(`left:${px(L.x0 + L.W - 130)};top:${px(y)};transform:scaleX(-1)`);
@@ -605,7 +660,8 @@ export function shelfHtml(view, L) {
     const n = Math.min(b.n, 3);
     html += `<div class="shelf-book-col" data-book="${b.id}" style="--book-a:var(--book-${n}-a);--book-b:var(--book-${n}-b)">`
       + `<button type="button" class="shelf-book" data-book="${b.id}" aria-label="${b.label}" style="left:${px(g.x)};top:${px(g.y)};width:${px(g.w)};height:${px(g.h)};--spine:${px(L.spine)}">`
-      + '<span class="sb-spine"><span class="sb-ridge"></span><span class="sb-ridge"></span></span><span class="sb-frame"></span>'
+      + `<span class="sb-spine"><span class="sb-ridge"></span><span class="sb-ridge"></span>${nm ? '' : capSvg('top') + capSvg('bottom')}</span><span class="sb-frame"></span>`
+      + (nm ? '' : `<span class="sb-brass">${brassCornersHtml()}${ornSvg('top')}${ornSvg('bottom')}</span>`)
       + (nm ? `<span class="sb-nm">${ironCornersHtml()}${runeSvg('sb-rune top')}${runeSvg('sb-rune bottom')}${CLASP_SVG}</span>` : '')
       + `<span class="sb-content" aria-hidden="true"><span class="sb-chap">Kapitel ${b.n}</span><span class="sb-title">${b.title}</span>${emblemSvg(b.emblem)}`
       + `<span class="sb-sum">${nm ? `${nmSlotSvg(3, starSum)}Abzeichen ` : starSvg(true, starSum)}${b.sum} / ${b.max}</span></span></button>`
@@ -673,14 +729,9 @@ export function chapterView(bookId, view, progress, opts = {}) {
   return { n: b.n, chap: `Kapitel ${b.n}${nm ? ' · Albtraum' : ''}`, title: b.title, sum, max,
     sumLabel: `${sum} von ${max} ${nm ? 'Abzeichen' : 'Sternen'}` };
 }
-// Überlage der Buch-Vorschau: Schloss (gesperrt) und im Albtraum das Stil-Schild der Karte
+// Überlage der Buch-Vorschau: Schloss (gesperrt); kein Stilname, der interessiert Spieler nicht
 export function bookThumbExtraHtml(id, view, locked) {
-  let shield = '';
-  if (view === 'nightmare') {
-    const st = nmStyleOf(id);
-    shield = `<span class="map-style"><i style="background:${st.eye}"></i>${st.name}</span>`;
-  }
-  return (locked ? LOCK_SVG : '') + shield;
+  return locked ? LOCK_SVG : '';
 }
 const CHECK_SVG = '<svg class="goal-ok" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10 L8 15 L17 4" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const FACT_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3 V20" stroke="var(--ink)" stroke-width="2.5" stroke-linecap="round"/><path d="M7 4 L18 8 L7 12Z" fill="var(--flag-red)" stroke="var(--ink)" stroke-width="1.5" stroke-linejoin="round"/></svg>';
@@ -1003,7 +1054,7 @@ export function mountStartScreen(root, opts) {
     book.classList.toggle('locked', locked);
     const thumb = q('.book-thumb');
     if (thumb) {
-      for (const el of thumb.querySelectorAll('.map-lock, .map-style')) el.remove();
+      for (const el of thumb.querySelectorAll('.map-lock')) el.remove();
       thumb.insertAdjacentHTML('beforeend', bookThumbExtraHtml(card.id, view, locked));
       const cv = thumb.querySelector('canvas');
       if (cv) paintThumb(cv, card.id, { night: view === 'nightmare' });
@@ -1210,8 +1261,7 @@ export function cosmeticsView(progress) {
   const night = NIGHTMARE_MAP_ORDER.map((id) => { // B-266: nur Karten mit Albtraum
     const r = row(`night:${id}`, id, `${COSMETICS.night.name} ${MAPS[id].name}`, isNightUnlocked(progress, id), nightLookChosen(progress, id), COS_LOCKED_NIGHT);
     const tier = nightmareProgress(progress, id).badge ?? 0;
-    const style = nmStyleOf(id).name;
-    return { ...r, tier, style, sub: r.unlocked ? `Frei · Stil ${style}` : `${COS_LOCKED_NIGHT} (du: ${tierName(tier)})` };
+    return { ...r, tier, sub: r.unlocked ? 'Frei' : `${COS_LOCKED_NIGHT} (du: ${tierName(tier)})` };
   });
   const prog = goldMapsProgress(progress);
   const g = row('gold', null, COSMETICS.goldTowers.name, isGoldTowersUnlocked(progress), goldTowersChosen(progress), COS_LOCKED_GOLD);
@@ -1255,8 +1305,8 @@ export function cosPreviewView(view, key) {
   }
   const name = MAPS[r.mapId].name;
   const cond = badgeConditions(r.mapId);
-  return { key: r.key, title: `Vorschau: ${name}`, state, kind: 'night', mapId: r.mapId, unlocked: r.unlocked, nightLabel: `Nacht-Look · ${r.style}`,
-    text: `Im Nacht-Look spielst du ${name} im Albtraum-Aussehen (${r.style}), auch im Normalmodus. Nur Optik, keine Spielwerte.`,
+  return { key: r.key, title: `Vorschau: ${name}`, state, kind: 'night', mapId: r.mapId, unlocked: r.unlocked, nightLabel: COSMETICS.night.name,
+    text: `Im ${COSMETICS.night.name} spielst du ${name} im Aussehen des Albtraums, auch im Normalmodus. Nur Optik, keine Spielwerte.`,
     unlockTitle: r.unlocked ? `Freigeschaltet mit Gold auf ${name}` : `Gold-Abzeichen auf ${name} holen`,
     unlockText: `${cond.join(', ')}. Du hast: ${tierName(r.tier)}.` };
 }

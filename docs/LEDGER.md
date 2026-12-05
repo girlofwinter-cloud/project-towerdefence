@@ -675,3 +675,18 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 - Regal-Buch klappt beim Klick (auch Lesezeichen, Enter) auf, andere Bücher treten zurück, offenes Buch zoomt ein (380 ms, `SCREENS.bookOpenMs`); bei reduzierter Bewegung sofort.
 - Synth-Klang `SOUND.menu.bookOpen` / `bookOpenNm` (Albtraum tiefer, mit Knarzen), keine neuen Dateien.
 - Tests: Unit (sound) + e2e (screens), alle grün.
+
+### 2026-12-05 · Wording Albtraum-Look
+- Kosmetik "Nacht-Look" heißt sichtbar jetzt "Albtraum-Look" (Aussehen-Menü, Vorschau, Belohnung, Siegtext).
+- Nur UI-Text in config.js/screens.js, Text-Tests angepasst; Unit + e2e grün.
+
+### 2026-12-05 · Stilname der Albtraum-Optik ausgeblendet
+- Name des Albtraum-Stils (z. B. „Verfluchter Wald“) nirgends mehr sichtbar: HUD-Plakette (nur „Albtraum“ + Abzeichen, Titel mittig), Buch-Vorschau ohne Stil-Schild, Aussehen-Menü („Frei“, Vorschau ohne Stil).
+- nmStyleOf und .map-style/.nmp-style entfernt; NM_STYLE_NAME bleibt als Daten. Text-Tests angepasst (screens, e2e albtraum).
+- Tests: npm test 935, test:e2e 165 grün.
+
+## 2026-12-05 · B-285 · Normal-Regal: warme Deko (Lampe, Sanduhr, Messing, Lichtstrahl, Staub)
+- Ergebnis: fertig, Branch agent/regal-normal-deko, PR folgt; designer-Zielbild „Normal-Regal hübscher“ (A + freie B), Mensch wählte A + Lichtstrahl/Staub
+- Tests: npm test 937 grün, e2e screens 32 grün
+- Entscheidungen/Abweichungen: neues Token lamp-glow (= nm-warm-light); Lampenschein eigener Keyframe lamp-pulse; Staub (α .7, 2–4 px) darf vor Deckeln schweben
+- Offen: Mensch schaut auf dem Testserver; Token lamp-glow noch nach Claude Design abgleichen

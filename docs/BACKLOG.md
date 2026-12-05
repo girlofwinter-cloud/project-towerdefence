@@ -183,3 +183,13 @@ Reihenfolge (Mensch 29.11.): zuerst was alle Modi betrifft: B-259 (fertig, PR #1
   - Messtabelle vorher/nachher (Kanonen-Mix, perfektes Spiel, Gold-Spiel, Leben je Wellenabschnitt) im PR, vom Menschen vor der Zahlenänderung gesehen.
   - Andere Karten und der Normalmodus unverändert (Balancing-Tests grün).
   - Spieltest des Menschen auf dem Testserver vor dem Merge.
+
+## Normal-Regal: warme Deko (freigegeben 2026-12-05, Optik, Mensch schaut auf dem Testserver)
+### B-285: Normal-Regal: Lampe, Sanduhr, Messing, Goldprägung, Lichtstrahl mit Staub
+- Status: offen
+- Aufwand: M
+- Idee: Das Normal-Regal im Startmenü bekommt ein warmes Gegenstück zur Albtraum-Stimmung: Öllampe und Sanduhr in den Buchlücken, Messingecken, Goldprägung und Messingkappen an den Büchern, Holzmaserung am Brett, warmer Lichtstrahl schräg von oben mit Lichtfleck auf dem Brett und langsam schwebenden Staubkörnchen. Zielbild: Claude Design „Normal-Regal hübscher“ (https://claude.ai/artifact/AeVjXP3XeXUMZ8doDW7H3M), Variante A. Bauvorlage: `docs/design/elemente/Start-Regal-Normal-Deko.md`.
+- Akzeptanzkriterien:
+  - Alles aus der Bauvorlage (Maße D/Q/K, Tokens, Zustände, Tests, messbare Abnahme), neues Token `lamp-glow` im Design-System.
+  - Albtraum-Regal unverändert.
+  - Vergleichsbilder 1280x800 und 844x390 im PR; Mensch schaut auf dem Testserver vor dem Merge.

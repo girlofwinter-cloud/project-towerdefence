@@ -81,7 +81,7 @@ test('B-184 1280x800: Umschalter, Slots, Albtraum-Knopf und Gold-Chip in Sollgr�
   assert.ok(medal.y >= 0, 'Medaille im Fenster');
   assert.equal(await page.locator('#overlay-title').textContent(), 'Albtraum besiegt!');
   assert.match(await page.locator('#end-nm-title').textContent(), /Gold-Abzeichen$/);
-  assert.match(await page.locator('#end-reward').textContent(), /Neue Belohnung freigeschaltet: Nacht-Look/);
+  assert.match(await page.locator('#end-reward').textContent(), /Neue Belohnung freigeschaltet: Albtraum-Look/);
   for (const id of ['#restart', '#to-maps']) assert.ok((await box(page, id)).height >= 46);
   assert.deepEqual(errors, []);
   await ctx.close();
@@ -174,7 +174,7 @@ test('B-193 1920x1080: Albtraum-Plakette 180 x 56 neben dem HUD, Boss-Leiste mit
   const plq = await box(page, '#nm-plaque');
   assert.deepEqual([Math.round(plq.width), Math.round(plq.height)], [180, 56]);
   for (const sel of ['#gold-goal', '#hud-bar', '.top-buttons']) assert.equal(overlap(plq, await box(page, sel)), false, `überlappt ${sel} nicht`);
-  assert.match(await page.locator('#nm-plaque').getAttribute('aria-label'), /^Albtraum-Modus, Düstere Magie, bestes Abzeichen /);
+  assert.match(await page.locator('#nm-plaque').getAttribute('aria-label'), /^Albtraum-Modus, bestes Abzeichen /);
   // Eisenbänder (Zwei Fronten) liegen auf den Trennern
   const straps = await page.evaluate(() => {
     const seps = [...document.querySelectorAll('#hud-bar > .sep')].map((s) => { const r = s.getBoundingClientRect(); return r.left + r.width / 2; });
