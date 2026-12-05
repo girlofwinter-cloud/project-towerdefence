@@ -2,7 +2,7 @@
 
 Erzeugt aus `tokens.json` mit `node scripts/design-tokens.mjs`. Nicht von Hand 채ndern.
 
-## Farben (596)
+## Farben (603)
 
 | Token | Wert | Verwendung |
 |---|---|---|
@@ -254,6 +254,13 @@ Erzeugt aus `tokens.json` mit `node scripts/design-tokens.mjs`. Nicht von Hand �
 | `race-tire-hi` | `#5a5454` | Karte Grand-Prix-Ring (B-267): Reifen oben (Lauffl채che des obersten Reifens). |
 | `race-concrete` | `#ddd5c4` | Karte Grand-Prix-Ring (B-268): Beton der Garagen und der Rennleitung. |
 | `race-steel` | `#9aa3ad` | Karte Grand-Prix-Ring (B-268): Stahl: Leitplanken, Masten, Pfosten. |
+| `race-steel-light` | `#c9d0d8` | Karte Grand-Prix-Ring: Lichtkante am Fahnenmast der Rennleitung. |
+| `race-glass-light` | `#cdeefa` | Karte Grand-Prix-Ring: Glasverlauf oben (Kanzel, Fenster; unten sky-a). |
+| `race-concrete-light` | `#f3ecdc` | Karte Grand-Prix-Ring: Lichtkante Beton der Rennleitung. |
+| `race-concrete-dark` | `#b0a58e` | Karte Grand-Prix-Ring: Schattenkante, Fugen und Flecken im Beton der Rennleitung. |
+| `race-orange-light` | `#ffb070` | Karte Grand-Prix-Ring: Lichtkante der orangen Streifen (level-3) an der Rennleitung. |
+| `race-orange-dark` | `#c8622a` | Karte Grand-Prix-Ring: Schattenkante der orangen Streifen (level-3) an der Rennleitung. |
+| `race-red-light` | `#e2785c` | Karte Grand-Prix-Ring: Lichtkante Dach (flag-red) und T체rkante der Rennleitung. |
 | `race-stand` | `#4a4a52` | Karte Grand-Prix-Ring (B-268): Trib체nen-Grund. |
 | `race-stand-line` | `#6a6a74` | Karte Grand-Prix-Ring (B-268): Sitzreihen der Trib체nen. |
 | `race-pit-dark` | `#2e2b2b` | Karte Grand-Prix-Ring (B-268): Garagentor innen (offen). |
