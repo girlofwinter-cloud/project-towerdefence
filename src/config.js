@@ -2026,7 +2026,7 @@ export const SOUND = {
         twin:    { file: 'music-nightmare-twin', gain: 1.16 },
         volcano: { file: 'music-nightmare-volcano', gain: 0.78 },
         graveyard: { file: 'music-nightmare', gain: 0.52 }, // B-211: Vorschlag (Titel der Wiese), Mensch entscheidet
-        race:    { file: 'music-nightmare-race', gain: 0.5 }, // Pure Raceway (Mensch 05.12.), RMS 0,252
+        race:    { file: 'music-nightmare-race', gain: 0.33 }, // Hyper Ultra-Racing (Mensch 05.12.), RMS 0,385
       },
     },
     gain: 0.025,         // Lautstärke im laufenden Spiel

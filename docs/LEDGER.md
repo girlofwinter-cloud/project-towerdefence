@@ -590,3 +590,4 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 - Ring normal: eigener Titel „As fast as you can“ (Centurion_of_war, CC0), statt Wiesen-Musik; gain 1 (RMS 0,124).
 - Ring Albtraum: „Pure Raceway“ (MintoDog, CC0) ersetzt „Heavy Concept A Bass Master“; gain 0,5 (RMS 0,252).
 - Nachweis in `assets/sounds/LIZENZ.md`; npm test grün (921).
+- Nachtrag: Albtraum-Ring doch „Hyper Ultra-Racing“ (cynicmusic, CC0) statt Pure Raceway; 14-MB-WAV als m4a 0,8 MB, gain 0,33 (RMS 0,385).
