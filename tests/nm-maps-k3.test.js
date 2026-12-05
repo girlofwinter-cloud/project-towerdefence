@@ -222,3 +222,83 @@ test('B-287c: Geister-Palette, Geister-Zwerge mit Deckkraft und Hof, Stollen-Aug
   const recExt = (ext) => { const n = []; const ctx = new Proxy({}, { get: (_, k) => (...a) => { if (k === 'translate') n.push(a); return { addColorStop() {} }; }, set: () => true }); drawNightmareMotion(ctx, s, 0, true, false, [], {}, 'nightmare', ext); return n.length; };
   assert.ok(recExt({ l: 600, r: 600 }) > recExt({ l: 0, r: 0 }), 'Außenrand-Geister erscheinen nur mit Seitenzone');
 });
+
+// ---------- B-287 (Tester): Randfälle Handy, schmale/breite Fenster, Normal-Look ----------
+// Zeichenaufrufe mit Lage (Spiel-px) einer Bewegungs-Zeichnung
+function motionCalls(s, { t = 0, reduced = false, compact = false, look = 'nightmare', ext = null } = {}) {
+  return import('../src/render-nightmare.js').then(({ drawNightmareMotion }) => {
+    const calls = [];
+    const ctx = new Proxy({}, { get: (_, k) => (...a) => { calls.push([k, ...a]); return { addColorStop() {} }; }, set: () => true });
+    drawNightmareMotion(ctx, s, t, reduced, compact, [], {}, look, ext);
+    return calls;
+  });
+}
+const POS = new Set(['translate', 'arc', 'ellipse', 'drawImage', 'moveTo', 'lineTo']);
+const pointOf = (c) => (c[0] === 'drawImage' ? [c[2], c[3]] : [c[1], c[2]]);
+
+test('B-287 (Tester): Handy 844x390 ohne Terrassen-Glows, Außenrand-Geister und Terrassen-Augen; nur die drei Tor-Augen blinzeln', () => {
+  const h = motionParticles('mine', true);
+  assert.deepEqual(h.filter((p) => p.kind === 'blink').map((p) => p.need ?? null), [null, null, null], 'nur Tor-Augen');
+  assert.ok(!h.some((p) => p.ghost && p.need), 'keine Außenrand-Geister');
+  // Terrassen-Glows (Laternen, Kristalle) haben auf dem Handy Anzahl 0; übrig sind nur feste Kristalle der Zone a
+  assert.ok(h.filter((p) => p.need).every((p) => p.kind === 'pulse' && p.need.a <= 78), 'höchstens feste Teile der Zone a 0–78');
+});
+
+test('B-287 (Tester): ohne Seitenzone (ext 0/null) zeichnet die Albtraum-Bewegung nichts außerhalb des Canvas', async () => {
+  const s = createGame({ mapId: 'mine', mode: 'nightmare' });
+  const M = 50; // FRAME_MARGIN
+  for (const ext of [null, { l: 0, t: 0, r: 0, b: 0 }]) for (const compact of [false, true]) for (const t of [0, 2.7]) {
+    const calls = (await motionCalls(s, { t, compact, ext })).filter((c) => POS.has(c[0]));
+    for (const c of calls) {
+      const [x, y] = pointOf(c);
+      // Glow-Sprites starten bis 40 px vor ihrer Mitte; Mitten außerhalb des Rahmens wären Außenrand-Zusätze
+      assert.ok(x >= -M - 40 && x <= COLS * TILE + M + 40 && y >= -M - 40 && y <= ROWS * TILE + M + 40, `${c[0]} bei ${x},${y} (ext ${JSON.stringify(ext)}, compact ${compact})`);
+    }
+  }
+});
+
+test('B-287 (Tester): sehr breites Fenster: Außenrand deterministisch, nie angeschnitten, und nicht mehr Glows als 3 je Terrasse', async () => {
+  const { nightRim } = await import('../src/nm-maps/mine.js');
+  const { NM_MOTION } = await import('../src/config.js');
+  const ext = { l: 5000, t: 300, r: 5000, b: 300 };
+  const a = nightRim(ext), b = nightRim(ext);
+  assert.deepEqual(a, b);
+  const per = {};
+  for (const o of a.filter((x) => x.show)) {
+    const dist = o.side === 'l' ? -o.x : o.x - 900;
+    assert.ok(dist + NM_MOTION.rim.fit <= ext[o.side], `${o.kind} angeschnitten`);
+    if (o.glow) per[o.side + o.k] = (per[o.side + o.k] || 0) + 1;
+  }
+  for (const [k, n] of Object.entries(per)) assert.ok(n <= 3, `Terrasse ${k}: ${n} Glows`);
+  const s = createGame({ mapId: 'mine', mode: 'nightmare' });
+  const svg = buildPaintedSvg(s, { look: 'nightmare', ext });
+  assert.ok(!/NaN|undefined/.test(svg), 'SVG ohne NaN/undefined');
+  assert.equal(svg, buildPaintedSvg(s, { look: 'nightmare', ext }), 'deterministisch');
+});
+
+test('B-287 (Tester): Normal-Bergwerk unverändert: keine Geister, Augen, Spinnweben, Knochen oder Außenrand-Zusätze', async () => {
+  const day = motionParticles('mine', false, [], {}, 'normal');
+  const dayH = motionParticles('mine', true, [], {}, 'normal');
+  for (const list of [day, dayH]) {
+    assert.ok(!list.some((p) => p.ghost), 'keine Geister');
+    assert.ok(!list.some((p) => p.kind === 'blink'), 'keine Stollen-Augen');
+    assert.ok(!list.some((p) => p.need), 'keine Außenrand-Bewegung');
+  }
+  const s = createGame({ mapId: 'mine' });
+  for (const ext of [undefined, { l: 600, t: 0, r: 600, b: 0 }]) {
+    const svg = buildPaintedSvg(s, ext ? { ext } : {});
+    for (const cls of ['m-night', 'm-web', 'm-bone', 'm-skull', 'm-cart-tipped', 'm-lamp-off', 'm-rim-night', 'm-vein-glow'])
+      assert.ok(!svg.includes(`class="${cls}"`), `Normal-Look ohne ${cls}`);
+  }
+  // Normal-Bewegung zeichnet mit breiter Seitenzone dasselbe wie ohne (ext wirkt nur im Albtraum)
+  const a = await motionCalls(s, { look: 'normal', ext: { l: 600, r: 600 }, reduced: true });
+  const b = await motionCalls(s, { look: 'normal', ext: null, reduced: true });
+  assert.deepEqual(a, b);
+});
+
+test('B-287 (Tester): reduced motion auf dem Handy: Albtraum-Bewegung steht (gleiche Zeichnung zu jeder Zeit)', async () => {
+  const s = createGame({ mapId: 'mine', mode: 'nightmare' });
+  const at = (t) => motionCalls(s, { t, reduced: true, compact: true, ext: { l: 120, r: 120 } });
+  assert.deepEqual(await at(0), await at(4.1));
+  assert.deepEqual(await at(0), await at(13.37));
+});
