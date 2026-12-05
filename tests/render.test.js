@@ -2561,3 +2561,29 @@ test('B-289 Pirateninseln: Hai, Strudel und Kringel über dem Boden statt grauer
   render(o.ctx, createGame({ mapId: 'meadow' }), {});
   assert.ok(!o.calls.some(([k, a, b]) => k === 'translate' && a === PIRATE_MOTION.shark.anchor[0] && Math.abs(b - PIRATE_MOTION.shark.anchor[1]) <= PIRATE_MOTION.shark.bob), 'Wiese ohne Hai');
 });
+
+test('B-289 Hai-Biss: Ereignis sharkBite -> Hai springt auf Sinusbogen zum Gegner und zurück, größer gezeichnet; reduced motion ohne Sprung', async () => {
+  const { sharkBiteOf, render } = await import('../src/render.js?b289bite');
+  const { sharkPose } = await import('../src/painted-pirates.js');
+  const { PIRATE_MOTION, FRAME_MARGIN } = await import('../src/config.js');
+  const S = PIRATE_MOTION.shark;
+  assert.equal(sharkBiteOf({ effects: [] }), null);
+  const bite = sharkBiteOf({ effects: [{ kind: 'sharkBite', x: 330, y: 420, ttl: S.biteLife / 2, max: S.biteLife }] });
+  assert.ok(Math.abs(bite.u - 0.5) < 1e-9);
+  const [x, y] = sharkPose(0, false, bite);
+  assert.ok(Math.abs(x - (330 + FRAME_MARGIN)) < 1e-9 && Math.abs(y - (420 + FRAME_MARGIN + S.biteDy)) < 1e-9, 'Mitte: am Gegner');
+  assert.deepEqual(sharkPose(0, false, { ...bite, u: 0 }), S.anchor, 'Start am Ruheplatz');
+  assert.deepEqual(sharkPose(0, true, bite), S.anchor, 'reduced: kein Sprung');
+  // Ruhe: Hai (vergrößert, auch ganz oben gewippt) bleibt unter Zeile 10 (Brücke und Weg)
+  const { parseFigure, boxOf } = await import('../src/svg-figure.js');
+  const { PIRATES_SHARK } = await import('../src/scenes/pirates-scene.js');
+  const top = S.anchor[1] - S.bob + boxOf(parseFigure(PIRATES_SHARK).all)[1] * S.scale;
+  assert.ok(S.scale > 1 && top >= FRAME_MARGIN + 11 * TILE, `Oberkante ${top} unter der Brücke`);
+  // render zeichnet den Hai während des Bisses über dem Gegner, skaliert
+  const s = createGame({ mapId: 'pirates' });
+  s.effects.push({ kind: 'sharkBite', x: 330, y: 420, ttl: S.biteLife / 2, max: S.biteLife });
+  const m = logCtx();
+  render(m.ctx, s, {});
+  assert.ok(m.calls.some(([k, a, b]) => k === 'translate' && Math.abs(a - (330 + FRAME_MARGIN)) < 1e-6 && Math.abs(b - (420 + FRAME_MARGIN + S.biteDy)) < 1e-6));
+  assert.ok(m.calls.some(([k, a, b]) => k === 'scale' && a === S.scale && b === S.scale));
+});

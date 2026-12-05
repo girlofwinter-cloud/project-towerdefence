@@ -195,7 +195,7 @@ export function drawSideMotion(ctx, state, ui) {
   if (look !== 'nightmare' && painted?.status !== 'ready') return false;
   const scene = painted?.scene;
   drawNightmareMotion(ctx, state, now() / 1000, !!(ui && ui.reducedMotion), !!ui?.compactMotion, scene?.eyes ?? NO_EYES, scene?.marks ?? NO_MARKS, look, motionExt);
-  if (MAPS[state.mapId]?.theme?.painted?.scene === 'pirates') drawPirateMotion(ctx, now() / 1000, !!(ui && ui.reducedMotion)); // B-289: Kringel im Rand
+  if (MAPS[state.mapId]?.theme?.painted?.scene === 'pirates') drawPirateMotion(ctx, now() / 1000, !!(ui && ui.reducedMotion), sharkBiteOf(state)); // B-289: Kringel im Rand
   return true;
 }
 // Fertiges Bild einer Karte samt Lage des Canvas darin (Geräte-px), für #backdrop in main.js; null solange keins da ist
@@ -337,7 +337,13 @@ function drawGround(ctx, state, reduced = false) {
     drawPainted(ctx, painted); // Bild enthält Feld und Rand (HiDPI: in Geräte-px gerastert)
     if (!reduced && state.lava?.size) drawLavaGlow(ctx, glowSpotsFor(state), (typeof performance !== 'undefined' ? performance.now() : 0) / 1000);
   } else drawGroundPlain(ctx, state);
-  if (MAPS[state.mapId]?.theme?.painted?.scene === 'pirates') drawPirateMotion(ctx, now() / 1000, reduced); // B-289: Hai, Strudel, Kringel
+  if (MAPS[state.mapId]?.theme?.painted?.scene === 'pirates') drawPirateMotion(ctx, now() / 1000, reduced, sharkBiteOf(state)); // B-289: Hai, Strudel, Kringel
+}
+
+// B-289: laufender Biss des Hais aus dem Logik-Ereignis sharkBite ({ u, x, y }) oder null
+export function sharkBiteOf(state) {
+  const e = (state.effects || []).find((fx) => fx.kind === 'sharkBite');
+  return e ? { u: 1 - e.ttl / e.max, x: e.x, y: e.y } : null;
 }
 
 function drawGroundPlain(ctx, state) {

@@ -321,8 +321,12 @@ export const MAPS = {
     obstacles: [[1, 8], [19, 9]], // je ein Hindernis auf West- und Schatzinsel
     obstacleReason: 'Hier steht eine Palme oder ein Fels',
     flagTiles: [[0, 1]], // Wellenfahne über dem Eingang, steht im Wasser (kein Bauplatz geht verloren) (Test: flagTilesOf)
-    // Hai und Strudel (B-289): vorerst nur Position, ohne Wirkung; gezeichnet als Figur über der Szene (PIRATE_MOTION)
-    hazards: [{ kind: 'shark', tile: [8, 11] }, { kind: 'whirl', tile: [13, 5] }],
+    // Hai und Strudel (B-289): gezeichnet als Figur über der Szene (PIRATE_MOTION)
+    // Hai (B-289, Mensch 05.12.): frisst ab und zu einen Gegner, der auf den Brückenkacheln bridge läuft, komplett (jeder
+    // Typ, auch Boss und Schild), Gold wie ein Abschuss, auch im Albtraum. Abstand zufällig gleichverteilt
+    // minInterval..maxInterval s Spielzeit; ist beim Ablauf niemand auf der Brücke, wartet er bereit auf den nächsten.
+    // seed: Start der Zufallsquelle, wenn createGame keinen seed bekommt. Der Strudel bleibt reine Optik.
+    hazards: [{ kind: 'shark', tile: [8, 11], bridge: [[7, 10], [8, 10]], minInterval: 12, maxInterval: 28, seed: 289 }, { kind: 'whirl', tile: [13, 5] }],
     noNightmare: true, // Albtraum kommt später (eigener Brief)
     noEndless: true,
     // gemalte Optik: fertige Szene-SVG (src/scenes/pirates-scene.js) statt gebauter Szene; Rückfall beim Laden: Wiesen-Palette
@@ -518,8 +522,12 @@ export const TUNNEL_STYLE = {
 // Rahmen-px. Hai: Anker, wippt bob px nach oben und zurück in period s; Strudel: Anker, Augen (relativ zum Anker) drehen
 // je 360° in spin s; Kringel: schwingen swing px nach rechts und zurück in period s, Versatz je Phase phases s.
 // prefers-reduced-motion: alles in Anfangslage.
+// Hai (Mensch 05.12.): Figur um den Anker auf scale vergrößert; Anker so tief im Wasser, dass der Hai in Ruhe Brücke und
+// Weg (Zeile 10) nicht überdeckt. Biss (Ereignis sharkBite, Dauer biteLife s): schnellt zum Gegner hoch (Kopf biteDy px
+// unter ihm), schnappt und taucht ab; dazu splash Wassertropfen (Partikel des Frost-Treffers), reduced motion: nur splashStill.
 export const PIRATE_MOTION = {
-  shark: { anchor: [381.2, 514], bob: 3.2, period: 2.6 },
+  shark: { anchor: [381.2, 526], bob: 3.2, period: 2.6, scale: 1.4, biteLife: 0.7, biteDy: 16, splash: 10, splashStill: 4,
+    splashSpeed: [60, 140], splashLife: [0.3, 0.5], splashSpread: 24, splashGap: 8 }, // Streuung bzw. Abstand still (px)
   whirl: { anchor: [590, 271.6], eyes: [[-6.8, -4.4], [6.8, -4.4]], spin: 6 },
   curl: { swing: 4, period: 3.2, phases: [0, -1.1, -2.2] },
 };

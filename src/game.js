@@ -13,6 +13,7 @@ import { GRAVEYARD } from './config.js'; // B-210: Friedhof-Spawns
 import { ENEMY_STYLE } from './config.js'; // B-214: Lebensdauer der Klagegeist-Effekte (nur Darstellung)
 import { ENDLESS, endlessStage, endlessWaveFor, endlessRewardFactor } from './config.js'; // B-233: Endlos-Modus
 import { mulberry32 } from './config.js'; // B-236: Bonus-Angebot
+import { PIRATE_MOTION } from './config.js'; // B-289: Dauer des Hai-Bisses (nur Darstellung)
 import { OBSTACLE_REASON } from './config.js'; // Standard-Meldung für Hindernisse (je Karte obstacleReason)
 
 // Map-Modifikatoren mit Standardwerten (1 = unverändert); unbekannte Karte = Standardkarte.
@@ -180,7 +181,53 @@ export function createGame({ mapId, mode, seed, ...overrides } = {}) {
   if (!overrides.graveMounds) state.graveMounds = (MAPS[id].graveMounds || []).map(([c, r, side]) => newMound(c, r, side));
   // B-030: Wegkacheln direkt neben Lava, einmal berechnet (lavaStep schlägt pro Gegner nur nach)
   if (!overrides.hotPath) state.hotPath = new Set([...state.blocked].filter((k) => nearLava(state.lava, ...k.split(',').map(Number))));
+  // B-289: Hai der Pirateninseln: eigene Zufallsquelle (rngSeed, Zahl, einspeisbar über seed bzw. override) und Biss-Uhr
+  const shark = sharkOf(id);
+  if (shark) {
+    if (!Number.isInteger(overrides.rngSeed)) state.rngSeed = (Number.isInteger(seed) ? seed : shark.seed) >>> 0;
+    if (!overrides.shark) state.shark = { timer: sharkInterval(state) };
+  }
   return state;
+}
+
+// ---------- B-289: Hai (Pirateninseln) ----------
+// Hai-Eintrag einer Karte (MAPS.<id>.hazards, kind 'shark') oder null
+export function sharkOf(mapId) {
+  return MAPS[mapId]?.hazards?.find((h) => h.kind === 'shark') ?? null;
+}
+// Nächste Zufallszahl in [0, 1) aus state.rngSeed (mulberry32, Zustand bleibt eine Zahl, deterministisch)
+export function nextRandom(state) {
+  const r = mulberry32(state.rngSeed)();
+  state.rngSeed = (state.rngSeed + 0x6d2b79f5) >>> 0;
+  return r;
+}
+// Zeit bis zum nächsten Biss: gleichverteilt minInterval..maxInterval
+export function sharkInterval(state) {
+  const sh = sharkOf(state.mapId);
+  return sh.minInterval + nextRandom(state) * (sh.maxInterval - sh.minInterval);
+}
+// Uhr läuft mit der Spielzeit; abgelaufen wartet der Hai bereit (timer 0), bis ein Gegner auf einer Brückenkachel steht.
+// Dann frisst er den, der auf dem Weg am weitesten vorne ist, komplett (ohne Schaden, Schild und Schale; zählt wie ein
+// Abschuss: Gold, Statistik, Ton über removeDead) und meldet das Ereignis sharkBite (Position, Typ) für die Optik.
+function sharkStep(state, dt) {
+  if (!state.shark) return;
+  state.shark.timer = Math.max(0, state.shark.timer - dt);
+  if (state.shark.timer > 0) return;
+  const tiles = sharkOf(state.mapId).bridge;
+  let prey = null;
+  for (const e of state.enemies) {
+    if (e.hidden || !(e.hp > 0)) continue;
+    const c = Math.floor(e.x / TILE), r = Math.floor(e.y / TILE);
+    if (!tiles.some(([a, b]) => a === c && b === r)) continue;
+    if (!prey || e.dist > prey.dist) prey = e;
+  }
+  if (!prey) return;
+  prey.hp = 0;
+  prey.eaten = true;
+  const life = PIRATE_MOTION.shark.biteLife;
+  state.effects.push({ kind: 'sharkBite', x: prey.x, y: prey.y, type: prey.type, id: prey.id, ttl: life, max: life });
+  state.shark.timer = sharkInterval(state);
+  removeDead(state);
 }
 
 // B-213: Grabhügel auf Kachel (c, r), Seite des Hügels 'up' | 'down' | 'left' | 'right'
@@ -643,6 +690,7 @@ export function update(state, dt) {
   digStep(state, dt);
   moveEnemies(state, dt);
   if (state.status !== 'playing') return;
+  sharkStep(state, dt); // B-289
   lavaStep(state, dt);
   poisonStep(state, dt);
   healStep(state);

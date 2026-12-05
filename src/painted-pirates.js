@@ -76,8 +76,21 @@ export async function rasterizeScene(name, { width, height }, { w, h, l, t }, fl
 // Hub einer Schwingung (0 -> amp -> 0) zur Zeit t in s, ease-in-out wie im Entwurf (Kosinus)
 const swing = (t, period, amp) => (amp * (1 - Math.cos((2 * Math.PI * t) / period))) / 2;
 
+// Lage des Hais (Rahmen-px) zur Zeit t; bite: laufender Biss { u: 0..1, x, y } (Gegner in Feld-px) oder null.
+// Biss: auf einem Sinusbogen vom Ruheplatz zum Gegner (Kopf biteDy unter ihm) und zurück; reduced motion: kein Sprung.
+export function sharkPose(t, reduced = false, bite = null) {
+  const S = PIRATE_MOTION.shark;
+  const [hx, hy] = S.anchor;
+  const rest = [hx, hy - (reduced ? 0 : swing(t, S.period, S.bob))];
+  if (!bite || reduced) return rest;
+  const k = Math.sin(Math.PI * Math.min(1, Math.max(0, bite.u)));
+  const tx = bite.x + FRAME_MARGIN, ty = bite.y + FRAME_MARGIN + S.biteDy;
+  return [rest[0] + (tx - rest[0]) * k, rest[1] + (ty - rest[1]) * k];
+}
+
 // Hai, Strudel und Kringel; ctx steht im Feld (0,0 = Feldecke, Rahmen-px minus FRAME_MARGIN). reduced: Anfangslage.
-export function drawPirateMotion(ctx, t, reduced = false) {
+// bite: laufender Biss des Hais (siehe sharkPose)
+export function drawPirateMotion(ctx, t, reduced = false, bite = null) {
   const f = figures();
   const M = PIRATE_MOTION;
   const tt = reduced ? 0 : t;
@@ -106,10 +119,11 @@ export function drawPirateMotion(ctx, t, reduced = false) {
     ctx.restore();
   });
   ctx.restore();
-  // Hai: wippt nach oben und zurück
-  const [hx, hy] = M.shark.anchor;
+  // Hai: wippt nach oben und zurück, um den Anker auf scale vergrößert; beim Biss Sprung zum Gegner
+  const [px, py] = sharkPose(tt, reduced, bite);
   ctx.save();
-  ctx.translate(hx, hy - swing(tt, M.shark.period, M.shark.bob));
+  ctx.translate(px, py);
+  ctx.scale(M.shark.scale, M.shark.scale);
   drawElements(ctx, f.shark);
   ctx.restore();
   ctx.restore();
