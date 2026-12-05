@@ -824,3 +824,8 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 ## 2026-12-05 – B-289 gesperrte Kapitel als Symbol (orchestrator)
 - Mensch wählt Variante A ohne Sternplätze: Buch zeigt Schloss + „Kapitel N-1“, Lesezeichen nur Schloss, Hinweis-Punkt auf Karten ohne Stern.
 - screens.js/style.css; Tests angepasst (Lesezeichen ohne Text, Buch-Text) und neuer Test für den Hinweis-Punkt. 973 Unit, 169 e2e grün; Screenshots 1280/844/667 geprüft.
+
+### 2026-12-05 – Pirateninseln-Musik (agent/piraten-musik)
+- Eigener Titel „Treasure Hunter“ (CC0, OpenGameArt, vom Menschen geladen) als `music-pirates.m4a`, statt Wiesen-Titel.
+- RMS 0,235; gain erst 0,7, nach Spieltest +3 dB auf 1 (Mensch: lauter). Lizenz-Nachweis in `assets/sounds/LIZENZ.md`.
+- Unit-Tests grün; reine Asset-/Config-Änderung, kein Review nötig.

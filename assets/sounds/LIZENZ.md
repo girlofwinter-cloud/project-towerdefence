@@ -122,4 +122,4 @@ Titel vom Menschen auf OpenGameArt gewählt und geladen; CC0 vom Menschen bestä
 
 | Datei | Karte | Titel | Autor | Quelle | Lizenz | Bearbeitung |
 |---|---|---|---|---|---|---|
-| ../music/music-pirates.m4a | Pirateninseln | Treasure Hunter | unbekannt | https://opengameart.org/comment/112904 (OpenGameArt) | CC0 | treasure_hunter.mp3 (256 kbit/s, 65 s) nach AAC (.m4a, 80 kbit/s); RMS 0,235, Lautstärke `SOUND.music.byMap.pirates.gain` (0,7) |
+| ../music/music-pirates.m4a | Pirateninseln | Treasure Hunter | unbekannt | https://opengameart.org/comment/112904 (OpenGameArt) | CC0 | treasure_hunter.mp3 (256 kbit/s, 65 s) nach AAC (.m4a, 80 kbit/s); RMS 0,235, Lautstärke `SOUND.music.byMap.pirates.gain` (1, nach Spieltest +3 dB) |
