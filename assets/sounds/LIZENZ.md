@@ -105,3 +105,11 @@ Titel vom Menschen auf OpenGameArt gewählt und geladen; CC0 vom Menschen bestä
 | Datei | Karte | Titel | Autor | Quelle | Lizenz | Bearbeitung |
 |---|---|---|---|---|---|---|
 | ../music/music-mine.m4a | Bergwerk | Medieval: King's Feast | RandomMind | https://opengameart.org/content/medieval-kings-feast | CC0 | Kings_Feast.mp3 (320 kbit/s, 130 s) nach AAC (.m4a, 80 kbit/s); RMS 0,187, Lautstärke `SOUND.music.byMap.mine.gain` (1) |
+
+## Nachtfriedhof im Albtraum (05.12.2026)
+
+Lizenz CC0 hat der Mensch am 05.12.2026 auf der OpenGameArt-Seite geprüft, Datei von ihm geladen.
+
+| Datei | Modus | Titel | Autor | Quelle | Lizenz | Bearbeitung |
+|---|---|---|---|---|---|---|
+| ../music/music-nightmare-graveyard.m4a | Albtraum Nachtfriedhof | Casket | Tozan | https://opengameart.org/content/casket | CC0 | casket.ogg (16 kHz, 97 s) nach AAC (.m4a, 80 kbit/s); RMS 0,049, Lautstärke `SOUND.music.nightmare.byMap.graveyard.gain` (2,55) |
