@@ -741,3 +741,9 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 - Ergebnis: übersprungener e2e-Test Blätterleiste (B-266, entfällt seit B-284) gelöscht; Tupfen-Mindestzahl weg; Fahnen freiwillig (jede vorhandene an eigenem Eingang); Wasser auf allen Karten erlaubt (genau aus MAPS.water, nie auf dem Weg); Friedhof-Teile an Moorweg statt Karte geknüpft
 - Tests: npm test 940 grün, e2e in der CI
 - Offen: nichts
+
+## 2026-12-05 · B-288 · Brief Pirateninseln (grillme)
+- Ergebnis: fertig, Branch agent/brief-piraten, nur Doku (Brief `docs/design/briefs/piraten.md`, IDEEN B-288 vorschlag)
+- Tests: keine (nur Doku)
+- Entscheidungen/Abweichungen: Rolle orchestrator. Mensch: Bauen nur auf Inseln (~35–45 %), Weg über Inseln und Brücken, Hai und Strudel automatisch und klein, mittel-schwer nach dem Vulkan, Albtraum später; zwei Zielbilder (gemalt bzw. ganz Pergament)
+- Offen: Optik A/B und Zahl der Wege entscheidet der Mensch nach `/design`
