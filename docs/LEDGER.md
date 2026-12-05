@@ -746,3 +746,9 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 - Ergebnis: Branch agent/bergwerk-albtraum, PR offen, nur Testserver; Nachtpalette, Lichtinseln, Grusel im Rand, Geister-Zwerge, Stollen-Augen, Außenrand nach Bauvorlage
 - Tests: npm test 951, e2e 169, test:balance 32 + neu balance-albtraum-mine (Perfekt Welle 20 ohne Lebensverlust, Kanonen-Mix verliert W19)
 - Entscheidungen: Mensch gab Anpassung der noNightmare-Tests frei, Weg nm-mine-carved-b (Gegner-Kontur), Lichttest mit m-light, Probe-Formen-Test ohne mine + Ersatztest (b); Geist links a 90 für 2 Geister bei 1920
+
+## 2026-12-05 · B-288 · Brief Pirateninseln (grillme)
+- Ergebnis: fertig, Branch agent/brief-piraten, nur Doku (Brief `docs/design/briefs/piraten.md`, IDEEN B-288 vorschlag)
+- Tests: keine (nur Doku)
+- Entscheidungen/Abweichungen: Rolle orchestrator. Mensch: Bauen nur auf Inseln (~35–45 %), Weg über Inseln und Brücken, Hai und Strudel automatisch und klein, mittel-schwer nach dem Vulkan, Albtraum später; zwei Zielbilder (gemalt bzw. ganz Pergament)
+- Offen: Optik A/B und Zahl der Wege entscheidet der Mensch nach `/design`

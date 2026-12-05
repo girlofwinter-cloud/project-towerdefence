@@ -722,3 +722,12 @@ Freigegeben am 28.11.2026: als B-249 bis B-252 in `docs/BACKLOG.md` (umnummerier
   - Albtraum auf dem Bergwerk wählbar (`noNightmare` entfällt), nur Testserver bis Freigabe.
   - Perfektes Spiel bis Welle 20 möglich (Leitplanke), nicht leichter als Normal auf dem Bergwerk.
   - Alle Einheiten auf 1280x800 und 844x390 auch im Dunkeln lesbar.
+
+### B-288: Pirateninseln (Schatzkarten-Karte)
+- Status: vorschlag
+- Aufwand: L
+- Idee: Eine Piratenkarte im Look einer Schatzkarte. Gebaut wird nur auf 3 bis 4 Inseln, und die Gegner ziehen vom Schiff über Inseln und Brücken zum Schatz-X. Ein Hai und ein Strudel helfen ein wenig. Zwei Zielbilder: gemalt mit Schatzkarten-Details, und eine freie Pergament-Version. Brief: `docs/design/briefs/piraten.md`.
+- Akzeptanzkriterien:
+  - Auf den ersten Blick als Piraten-Schatzkarte erkennbar (1280x800 und 844x390); Bauen nur auf Inseln (~35–45 % des Felds).
+  - Hai und Strudel sichtbar, mit kleiner Wirkung, Zahlen in `config.js`; die Karte ist nicht leichter als der Vulkan.
+  - Perfektes Spiel bis Welle 20 möglich (Leitplanke); nur Testserver bis zur Freigabe.
