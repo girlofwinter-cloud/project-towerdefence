@@ -2058,6 +2058,15 @@ export const SOUND = {
       lost:      { files: ['lost'], gain: 0.9, pitchVar: 0 },
     },
   },
+  // Menü: Aufnahme fürs Buch-Aufschlagen (Kenney RPG Audio, CC0, siehe LIZENZ.md); die Synthese in menu bleibt Ersatz.
+  // Albtraum: dieselbe Aufnahme langsamer (rate < 1), klingt tiefer und schwerer.
+  menuSamples: {
+    base: 'assets/sounds/',
+    sounds: {
+      bookOpen:   { files: ['book-open'], gain: 0.8, pitchVar: 0.04 },
+      bookOpenNm: { files: ['book-open'], gain: 0.85, pitchVar: 0.03, rate: 0.78 },
+    },
+  },
   // B-116: Hintergrundmusik ("The Old Tower Inn", RandomMind, CC0, siehe assets/sounds/LIZENZ.md).
   // Eigener Gain direkt zum Ausgang (nicht über Master und Effekt-Tiefpass), deutlich leiser als die Effekte.
   // Geladen erst nach den Effekt-Aufnahmen. Stille am Anfang/Ende (Betrag <= silence) wird per loopStart/loopEnd
