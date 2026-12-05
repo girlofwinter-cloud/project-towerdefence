@@ -158,6 +158,24 @@ test('Rennstrecke Entwurf: Tribüne/Ampel im linken Rand, Landeplatz rechts, Amp
   assert.ok(svg.includes('RENNLEITUNG'));
 });
 
+// Rennleitung neu (Bauvorlage Karte-Rennstrecke-Rennleitung, Variante A): ganz im freien Streifen x 1140..1211 rechts
+test('Rennleitung liegt ganz im rechten Rand', async () => {
+  const { raceDecoParts } = await import('../src/painted-race.js');
+  const { RACE_DECO, PAINTED_STYLE } = await import('../src/config.js');
+  const FW = COLS * PAINTED_STYLE.unit, T = RACE_DECO.control;
+  const [x0, , x1] = raceDecoParts().find((p) => p.kind === 'control').box;
+  assert.ok(x0 >= FW && x1 <= 1212, `Rennleitung ${x0}..${x1} im Streifen ${FW}..1212`);
+  assert.ok(T.x - 28.5 >= FW, `Mastfahne bis ${T.x - 28.5}`);
+  assert.ok(T.beacon[0] <= 1211, `Rotlicht x ${T.beacon[0]}`);
+});
+
+test('Rennstrecke: keine Leitplanke rechts und unten', async () => {
+  const { RACE_DECO } = await import('../src/config.js');
+  for (const r of RACE_DECO.rails) {
+    assert.ok(Math.max(r[0], r[2]) <= 1100 && Math.max(r[1], r[3]) <= 700, `Leitplanke ${r}`);
+  }
+});
+
 // Grand-Prix-Ring (30.11.): Haupttribüne oben wieder da (zusätzlich zur linken), über die ganze Breite samt Seitenzonen
 test('Rennstrecke: Tribüne mit Werbebanden im oberen Rand über die ganze Breite, springende Köpfe auch oben', async () => {
   const { raceDecoParts, raceCrowd } = await import('../src/painted-race.js');

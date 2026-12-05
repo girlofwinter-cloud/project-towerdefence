@@ -758,3 +758,9 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 - Tests: keine (nur Doku)
 - Entscheidungen/Abweichungen: Rolle orchestrator. Anlass: Rennleitung Grand-Prix-Ring lineal-eckig; Bauten/Deko künftig als gemalte SVG-Form, "einfach einbauen" vereinfacht nie die Zeichnung
 - Offen: Rennleitung-Entwurf (gemalt) beim designer, Einbau mit Wegfall der Leitplanken rechts/unten
+
+## 2026-12-05 · Optik · Grand-Prix-Ring: Rennleitung neu (Variante A), Leitplanken rechts/unten weg
+- Ergebnis: fertig, Branch agent/rennleitung-a, Bauvorlage `Karte-Rennstrecke-Rennleitung.md`, gemalter Kanzelturm Mitte x 1177 (Tag + Albtraum), rails[2]/[3] entfernt, Streckenposten [1160, 410], neue race-Tokens
+- Tests: npm test 953/953, e2e 169/169, 2 neue in decor.test.js
+- Entscheidungen/Abweichungen: Rolle orchestrator + designer + developer. Mensch wählte A, Mitte 1177 und Posten ok; Mensch gab Bau, PR und Merge frei
+- Offen: Albtraum ohne Mastfahne (war schon vorher so)
