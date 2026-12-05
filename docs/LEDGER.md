@@ -776,3 +776,8 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 - Tests: npm test 953/953, e2e 169/169; Optik-Zähltest B-280 angepasst (23/14 -> 24/15 Teile, Reihenfolge mit flutter nach beacon), weil die Fahne absichtlich dazukommt
 - Entscheidungen/Abweichungen: Rolle orchestrator. Mensch wollte die Fahne nachts
 - Offen: nichts
+
+## 05.12. – Kapitel 3 „Wundersam“ (agent/kapitel3-wundersam)
+- Kapitel 3 umbenannt: „Wunderwerke“ → „Wundersam“ (config, Bauvorlage, Brief, Tokens, screens-Test).
+- Cover-Emblem: Spitzhacke ersetzt durch Funkelstern (`sparkle`, gold-btn-b).
+- npm test und test:e2e grün.

@@ -539,7 +539,7 @@ Erzeugt aus `tokens.json` mit `node scripts/design-tokens.mjs`. Nicht von Hand �
 | `book-1-b` | `#2f5a26` | Bücher-Regal (B-284): Leder Kapitel 1 dunkel. |
 | `book-2-a` | `#5a4a7a` | Bücher-Regal (B-284): Leder Kapitel 2 „Umzingelt“ hell; Farbband Kapitel 2. |
 | `book-2-b` | `#2e2446` | Bücher-Regal (B-284): Leder Kapitel 2 dunkel. |
-| `book-3-a` | `{flag-red} = #c4452f` | Bücher-Regal (B-284): Leder Kapitel 3 „Wunderwerke“ hell; Farbband Kapitel 3. |
+| `book-3-a` | `{flag-red} = #c4452f` | Bücher-Regal (B-284): Leder Kapitel 3 „Wundersam“ hell; Farbband Kapitel 3. |
 | `book-3-b` | `#7a2a1c` | Bücher-Regal (B-284): Leder Kapitel 3 dunkel. |
 | `shelf-bracket` | `{stone-line} = #6b5a48` | Bücher-Regal (B-284): Eisenkonsole unter dem Brett. |
 | `nm-badge-empty-a` | `{nm-bark} = #4e4060` | Albtraum-Regal (B-284): leerer Abzeichen-Platz innen. |

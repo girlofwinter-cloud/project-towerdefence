@@ -813,7 +813,7 @@ test('B-284 MAP_BOOKS: jede Karte aus MAP_ORDER genau einmal, je Buch 1 bis MAP_
   assert.deepEqual([...all].sort(), [...MAP_ORDER].sort());
   assert.equal(new Set(all).size, all.length, 'keine Karte doppelt');
   for (const b of MAP_BOOKS) assert.ok(b.maps.length >= 1 && b.maps.length <= MAP_BOOK_MAX, `${b.id}: ${b.maps.length} Karten`);
-  assert.deepEqual(MAP_BOOKS.map((b) => b.title), ['Aufbruch', 'Umzingelt', 'Wunderwerke']);
+  assert.deepEqual(MAP_BOOKS.map((b) => b.title), ['Aufbruch', 'Umzingelt', 'Wundersam']);
   assert.equal(bookOf('fork').id, 'k2');
   assert.equal(bookOf('nope'), null);
   assert.deepEqual(bookMaps('k1'), ['meadow', 'ice', 'volcano']);

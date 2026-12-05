@@ -512,7 +512,8 @@ const BM_NAME = { graveyard: 'Nacht&shy;friedhof', fork: 'Zangen&shy;angriff', m
 const EMBLEM = {
   leaf: [['M22.5 24h3v19h-3z', 'wood-fig-a'], ['M24 29C14 29 7 22 7 11c10 0 17 7 17 18z', 'map-meadow-1'], ['M24 25c0-11 7-18 17-18 0 11-7 18-17 18z', 'map-meadow-2']],
   arrows: [['M9 41l-3-3L34 10l3 3z', 'wood-fig-a'], ['M30 7L42 6 41 18z', 'castle-icon-a'], ['M39 41l3-3L14 10l-3 3z', 'wood-fig-a'], ['M18 7L6 6 7 18z', 'castle-icon-a']],
-  pick: [['M22 12h4v32h-4z', 'wood-fig-a'], ['M5 18C14 7 34 7 43 18C34 13 14 13 5 18z', 'castle-icon-a']],
+  // Kapitel 3 „Wundersam“: großer und kleiner Funkelstern
+  sparkle: [['M22 6C24 20 28 24 42 26C28 28 24 32 22 46C20 32 16 28 2 26C16 24 20 20 22 6z', 'gold-btn-b'], ['M38 2C39 8 40 9 46 10C40 11 39 12 38 18C37 12 36 11 30 10C36 9 37 8 38 2z', 'gold-btn-b']],
 };
 const emblemSvg = (kind) => `<svg class="sb-emblem" viewBox="0 0 48 48" aria-hidden="true">${(EMBLEM[kind] ?? []).map(([d, f]) => `<path d="${d}" fill="var(--${f})" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round"/>`).join('')}</svg>`;
 const MEDAL_SVG = '<svg class="bm-medal" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="11.5" fill="var(--gold-btn-b)" stroke="var(--ink)" stroke-width="2.5"/>'
