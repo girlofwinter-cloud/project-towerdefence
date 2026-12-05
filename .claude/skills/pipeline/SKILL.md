@@ -29,6 +29,8 @@ Du bist der **Orchestrator**. Du schreibst selbst keinen Spielcode, du koordinie
 - Modelle: Subagents laufen mit Sonnet (Frontmatter). **Nie Opus**, auch nicht per Override.
 - Haiku (`model: "haiku"` beim Aufruf) nur für reine Text- oder Doku-Einträge ohne Code. Code, Tests und Reviews bleiben bei Sonnet. Abschlussarbeiten (Archivieren, Ledger) erledigst du selbst knapp per `grep`/`cat >>`, ohne Subagent.
 - Subagents sehen dieses Gespräch nicht: vollständiger Auftrag im Prompt, dazu `git diff --name-only` und `--stat`, bei Bedarf Zeilenbereiche, damit sie nicht breit suchen.
+- Großer Eintrag in Teilen (A/B/C): Folgeteile per `SendMessage` an **denselben** developer, kein neuer Agent (er kennt Bauvorlage und Code schon). e2e nur einmal am Ende des letzten Teils; tester und reviewer nur einmal über den ganzen Block.
+- Kein zweiter developer parallel, wenn die Teile dieselben Dateien ändern: Konflikte und Raten kosten mehr, als die Parallelität spart.
 - Berichte sind begrenzt (developer 10, tester 12, reviewer 15 Zeilen).
 - Große Dateien nie ganz lesen: Backlog, Ideen und Ledger per `grep "^### "` bzw. `grep "^## "`, Tokens per `grep <name> docs/design/system/TOKENS.md`.
 - Testausgaben kürzen: `npm test --silent 2>&1 | tail -15`. `npm test` ist der schnelle Teil (ca. 2 s); `npm run test:balance` (Strategie-Simulationen, ca. 10 s) nur bei Balancing oder `game.js`. Die CI läuft `npm test` immer, Balancing nur bei Änderungen an `src/game.js`, `path.js`, `config.js`, `hud.js`, `sound-events.js`, `fx-system.js`, `tests/balance/`, `tests/helpers.js`, `package.json`, `ci.yml` und e2e nur bei Änderungen an `src/`, `index.html`, `style.css`, `assets/`, `tests/e2e/`, `package.json`, `ci.yml`. Übersprungene Jobs zählen als grün.
