@@ -666,3 +666,67 @@ test('B-284 Teil C Albtraum-Regal 1280x800: Look .nm, Abzeichen an Wiese, Schlö
   assert.deepEqual(errors, []);
   await ctx.close();
 });
+
+// ---------- B-284: zusätzliche Randfälle (tester) ----------
+// Bauvorlage Teil B: „Albtraum, Karte ohne Albtraum (Zwergenmine): Zeile ‚nur Normal‘, sonst wie gesperrt“ und
+// „Linke Seite hat genau so viele Zeilen wie das Buch Karten (3/3/2)“; Teil A: „Klick Lesezeichen: Buch offen mit dieser Karte gewählt“
+const ALL_THREE = { maps: Object.fromEntries(MAP_ORDER.map((id) => [id, { bestWave: MAX_WAVES, stars: 3 }])) };
+test('B-284 Albtraum: Lesezeichen Zwergenmine öffnet Kapitel 3 mit 2 Zeilen, Zwergenmine gewählt mit „nur Normal“; Register-Wechsel behält sie', async () => {
+  const { ctx, page, errors } = await open(undefined, ALL_THREE, {}, { shelf: true });
+  await page.click('.start-mode [data-mode="nightmare"]');
+  await page.waitForSelector('.shelf-view.nm');
+  await page.click('.shelf-bm[data-map="mine"]');
+  await page.waitForSelector('.map-book-wrap:not([hidden])');
+  assert.deepEqual(await page.$$eval('.ob-row', (r) => r.map((x) => x.dataset.map)), MAP_BOOKS[2].maps, 'Zeilen wie im Buch (2)');
+  assert.equal(await current(page), 'mine', 'Lesezeichen wählt die Zwergenmine');
+  assert.match(await text(page, '.ob-row[data-map="mine"]'), /nur Normal/);
+  assert.equal(await text(page, '.book-name'), MAPS.mine.name);
+  // Register Normal und zurück Albtraum: Karte bleibt
+  await page.click('.start-mode [data-mode="normal"]');
+  assert.equal(await current(page), 'mine');
+  await page.click('.start-mode [data-mode="nightmare"]');
+  assert.equal(await current(page), 'mine', 'Wechsel in den Albtraum behält die Zwergenmine');
+  assert.equal(await text(page, '.book-name'), MAPS.mine.name);
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test('B-284 Teil C Albtraum gesperrt per Tastatur: ←/→ im Regal und im Buch lassen aria-checked auf Normal, Hinweis erscheint', async () => {
+  const { ctx, page, errors } = await open(undefined, null, {}, { shelf: true });
+  const checked = () => page.$$eval('.start-mode [role="radio"]', (b) => b.filter((x) => x.getAttribute('aria-checked') === 'true').map((x) => x.dataset.mode));
+  await page.locator('.shelf-book[data-book="k1"]').focus();
+  await page.keyboard.press('ArrowRight');
+  assert.deepEqual(await checked(), ['normal']);
+  assert.equal(await page.locator('.shelf-view.nm').count(), 0);
+  assert.equal(await text(page, '.ob-hint'), 'Albtraum öffnet mit 3 Sternen auf einer Karte');
+  await page.keyboard.press('ArrowRight');
+  assert.deepEqual(await checked(), ['normal'], 'auch zweimal → kein Endlos');
+  await page.keyboard.press('Enter');
+  await page.waitForSelector('.map-book-wrap:not([hidden])');
+  await page.keyboard.press('ArrowRight');
+  assert.deepEqual(await checked(), ['normal']);
+  assert.equal(await page.locator('.map-book.nm').count(), 0);
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+// Weitere häufige Fenstergrößen (Laptop, kleines Handy quer): kein Scrollen, Namen ganz und höchstens 2 Zeilen, Umschalter frei
+for (const [w, h, m] of [[1366, 768, false], [740, 360, true]]) {
+  test(`B-284 Regal ${w}x${h}: kein Scrollen, alle Namen ganz, Umschalter überlappt Titel nicht`, async () => {
+    const { ctx, page, errors } = await open({ width: w, height: h }, ALL_THREE, m ? { hasTouch: true, isMobile: true } : {}, { shelf: true });
+    const s = await shelfState(page);
+    assert.equal(s.bms.filter((b) => b.visible).length, 8);
+    assert.ok(s.scrollH <= s.vh, `kein Scrollen ${s.scrollH} > ${s.vh}`);
+    // 740x360: Umschalter und Titel stoßen bündig aneinander (Rundung < 1 px)
+    assert.ok(s.mode.right <= s.title.left + 1, `Umschalter ${s.mode.right} überlappt Titel ${s.title.left}`);
+    for (const b of s.bms) {
+      assert.ok(b.name.sw <= b.name.cw, `${b.id}: Name abgeschnitten`);
+      assert.ok(b.name.height <= 2 * b.name.fs * 1.05 + 0.5, `${b.id}: höchstens 2 Zeilen (${b.name.height})`);
+    }
+    await page.click('.shelf-bm[data-map="mine"]');
+    await page.waitForSelector('.map-book-wrap:not([hidden])');
+    assert.ok(await noScroll(page), 'Buch offen ohne Scrollen');
+    assert.deepEqual(errors, []);
+    await ctx.close();
+  });
+}
