@@ -781,3 +781,7 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 - Neue Regel vom Menschen: designer exportiert statische Karten-Optik als svg-figure-taugliche SVG-Datei, developer codet nur Animation/Spielabhängiges.
 - Geändert: design/SKILL.md (7a), agents/designer.md (Neue Karte, Punkt 5), bauvorlage-format.md (Formen/SVG).
 - Erster Einsatz: Pirateninseln (B-289).
+
+## 2026-12-05 – Seiten ohne Abdunklung (orchestrator)
+- Mensch: dunkle Seitenzonen bei breiten Fenstern weg, auf allen Karten. `PAINTED_STYLE.sideZone.darken` 0.35 → 0 (Code bleibt, kehrt bei 0 früh zurück).
+- Tests: npm test 953 grün, e2e 169 grün.
