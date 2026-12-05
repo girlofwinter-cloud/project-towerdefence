@@ -388,7 +388,7 @@ export const MAPS = {
   // (Ausgang) sind Weg (gesperrt), die Kacheln dazwischen bebaubar, außer ein sichtbares Wegstück liegt darüber.
   // Gegner dort sind unsichtbar und nicht treffbar (game.js inTunnel).
   mine: {
-    name: 'Bergwerk',
+    name: 'Zwergenmine',
     waypoints: [[9, -1], [9, 3], [4, 3], [4, 7], [9, 7], [16, 7], [16, 11], [20, 11]],
     tunnels: [[4, 5]], // Ast zur Burg rechts: (9,7) -> (16,7)
     extraPaths: [[[9, -1], [9, 3], [4, 3], [4, 7], [9, 7], [9, 10], [4, 10], [4, 12], [-1, 12]]],
