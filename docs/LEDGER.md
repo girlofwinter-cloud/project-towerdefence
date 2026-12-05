@@ -609,3 +609,8 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 ### 2026-12-05 – Asset-Grenze 20 MB (agent/asset-grenze-20mb)
 - Mensch hebt die Gesamtgrenze für assets (Effekte und Musik) von 15 auf 20 MB an; 3-MB-Grenze je Musikdatei bleibt.
 - Nur `tests/sound.test.js` geändert; npm test grün.
+
+## 2026-12-05 · Stufe-3-Test Grenze 3 (orchestrator)
+- Ergebnis: Test „Stufe 3 nicht übermächtig“ erlaubt höchstens 3 statt 2 Karten mit vollen Leben (seit Bergwerk 3)
+- Tests: npm run test:balance grün (32)
+- Entscheidungen: Mensch 05.12. nach Spieltest: Stufe 3 nicht übermächtig, Bergwerk ist schwer
