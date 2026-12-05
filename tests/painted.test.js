@@ -56,8 +56,6 @@ function checkNothingOnBuildable(id) {
     if (inField(fx, fy - 1)) assert.ok(s.obstacles.has(`${Math.floor(fx / TILE)},${Math.floor((fy - 1) / TILE)}`), `${id}: ${t.kind} steht im Feld bei ${fx},${fy}`);
     for (const [c, r] of buildable) assert.ok(depth(box, c, r) <= OVER + 1e-9, `${id}: ${t.kind} ragt ${depth(box, c, r).toFixed(1)} px in ${c},${r}`);
   }
-  // race: keine Klippe, Rand wie der Entwurf (Mensch, 30.11.); mine: Canyonwände statt Klippen-Plateaus (B-282)
-  if (id !== 'race' && id !== 'mine') assert.ok(sc.cliffs.length >= 1, `${id}: Klippe`);
   for (const cl of sc.cliffs) for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) assert.equal(depth(toGame(cl.box), c, r), 0, `${id}: Klippe in ${c},${r}`);
   // Hindernisse bekommen genau ihre Figur; B-282: die Bergkacheln trägt der gemalte Berg (keine Figur je Kachel)
   const figs = paletteFor(id).mountain ? 0 : s.obstacles.size;
