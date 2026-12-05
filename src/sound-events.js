@@ -254,8 +254,8 @@ export function saveVolumes(storage, { music, sfx } = {}) {
 }
 
 // ---------- B-114: Aufnahmen (Zuordnung, Variante, Ersatz) ----------
-// Standard: Aufnahmen der Schüsse usw. (B-114) und der Ereignis-Töne (B-115). Einzelne Gruppe oder Liste erlaubt.
-const SAMPLE_GROUPS = [SOUND.samples, SOUND.eventSamples];
+// Standard: Aufnahmen der Schüsse usw. (B-114), der Ereignis-Töne (B-115) und des Menü-Buchs. Einzelne Gruppe oder Liste erlaubt.
+const SAMPLE_GROUPS = [SOUND.samples, SOUND.eventSamples, SOUND.menuSamples];
 const groupsOf = (samples) => (Array.isArray(samples) ? samples : [samples]);
 
 // Alle zu ladenden Dateien: [{ key, url }] (key wie soundKey, url relativ zur Seite)

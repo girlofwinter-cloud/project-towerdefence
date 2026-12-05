@@ -52,6 +52,7 @@ Bearbeitung: von Ogg Vorbis bzw. WAV nach AAC (.m4a, mono, 48 kbit/s) umgewandel
 | wave-start.m4a | Music Jingles (kenney_music-jingles) | Sax jingles/jingles_SAX16.ogg | CC0 | normalisiert |
 | won.m4a | Music Jingles (kenney_music-jingles) | Sax jingles/jingles_SAX02.ogg | CC0 | normalisiert |
 | lost.m4a | Music Jingles (kenney_music-jingles) | Sax jingles/jingles_SAX07.ogg | CC0 | normalisiert |
+| book-open.m4a | RPG Audio (kenney_rpg-audio) | Audio/bookOpen.ogg + Audio/bookFlip2.ogg | CC0 | Menü-Buch: Deckel, nach 0,10 s Seitenrascheln (Faktor 0,8) gemischt, mono, Stille am Ende gekürzt, 0,04 s ausgeblendet, normalisiert (ca. 0,47 s); Albtraum spielt sie mit rate 0,78 |
 
 ## Hintergrundmusik (B-116)
 

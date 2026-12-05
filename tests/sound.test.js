@@ -1686,7 +1686,7 @@ test('Normal-Startbildschirm (menu normal): Musik läuft immer, auch nach Spiele
   assert.ok(musicLevel({ soundOn: true, status: 'lost', paused: false, url, volume: 0.5, menu: 'normal' }) < full);
 });
 
-// ---------- Menü: Buch im Regal aufschlagen (nur Synthese, Normal und Albtraum) ----------
+// ---------- Menü: Buch im Regal aufschlagen (Synthese als Ersatz, Normal und Albtraum) ----------
 test('Buch aufschlagen: Klang je Modus, gültige Lagen, Deckel landet dumpf, Albtraum tiefer; spielt als Synthese', async () => {
   assert.deepEqual(Object.keys(SOUND.menu).sort(), ['bookOpen', 'bookOpenNm']);
   for (const [k, ev] of Object.entries(SOUND.menu)) {
@@ -1710,4 +1710,27 @@ test('Buch aufschlagen: Klang je Modus, gültige Lagen, Deckel landet dumpf, Alb
       assert.equal(log.filter((l) => l[1] === 'osc').length, SOUND.menu[k].layers.filter((l) => l.type === 'osc').length, `${k}: Synthese`);
     }
   });
+});
+
+// Menü-Buch: echte Aufnahme (Kenney RPG Audio), Albtraum dieselbe Aufnahme tiefer
+test('Buch aufschlagen: Aufnahme je Modus, geladen, in LIZENZ.md, Albtraum tiefer; ohne Aufnahme Synthese', () => {
+  const s = SOUND.menuSamples.sounds;
+  assert.deepEqual(Object.keys(s).sort(), Object.keys(SOUND.menu).sort(), 'jede Menü-Art hat eine Aufnahme');
+  const lic = fs.readFileSync(`${ROOT}assets/sounds/LIZENZ.md`, 'utf8');
+  const urls = sampleUrls().map((u) => u.url);
+  for (const [k, def] of Object.entries(s)) {
+    assert.ok(def.gain > 0 && def.gain <= 1 && def.pitchVar >= 0 && def.pitchVar < 0.3, k);
+    for (const f of def.files) {
+      assert.ok(fs.existsSync(`${ROOT}assets/sounds/${f}.m4a`), `${f}.m4a fehlt`);
+      assert.ok(urls.includes(`assets/sounds/${f}.m4a`), `${f} wird geladen`);
+      assert.ok(lic.includes(`${f}.m4a`), `${f} fehlt in LIZENZ.md`);
+    }
+  }
+  assert.ok((s.bookOpenNm.rate ?? 1) < (s.bookOpen.rate ?? 1), 'Albtraum klingt tiefer');
+  const bufs = new Map([['bookOpen', ['n']], ['bookOpenNm', ['a']]]);
+  const p = planSound({ kind: 'bookOpenNm' }, bufs, () => 0.5);
+  assert.equal(p.type, 'sample');
+  assert.equal(p.gain, s.bookOpenNm.gain);
+  assert.equal(p.rate, s.bookOpenNm.rate);
+  assert.deepEqual(planSound({ kind: 'bookOpen' }, new Map()), { type: 'synth' });
 });
