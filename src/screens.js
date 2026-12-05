@@ -636,9 +636,8 @@ function normalDecoHtml(L) {
   const px = (v) => `${Math.round(v * 10) / 10}px`;
   const M = shelfMood(L);
   const box = (r) => `left:${px(r.x)};top:${px(r.y)};width:${px(r.w)};height:${px(r.h)}`;
-  let html = `<div class="shelf-sunbeam" style="left:${px(M.beam.x)};top:0;width:${px(M.beam.w)};height:${px(M.beam.h)}"></div>`
-    + `<div class="shelf-sunspot" style="${box(M.spot)}"></div>`
-    + `<div class="shelf-lampglow" style="${box(M.lampGlow)}"></div>`
+  // Kein Lichtstrahl im Normal-Regal (Mensch 05.12.): die Lampe trägt die Stimmung
+  let html = `<div class="shelf-lampglow" style="${box(M.lampGlow)}"></div>`
     + `<div class="shelf-lamp" style="${box(M.lamp)}">${LAMP_SVG}</div>`
     + `<div class="shelf-hourglass" style="${box(M.hourglass)}">${HOURGLASS_SVG}</div>`;
   for (const d of M.dust) html += `<span class="shelf-dust" style="${box(d)};--dur:${d.dur}s;--delay:${Math.round(d.delay * 10) / 10}s"></span>`;

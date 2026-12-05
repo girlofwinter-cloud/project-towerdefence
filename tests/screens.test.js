@@ -964,8 +964,8 @@ test('B-285 shelfHtml: Normal mit Lampe, Sanduhr, Lichtstrahl, Messing, Prägung
   const norm = shelfHtml(shelfView(emptyProgress(), 'normal'), L);
   assert.equal(count(norm, /class="shelf-lamp"/g), 1);
   assert.equal(count(norm, /class="shelf-hourglass"/g), 1);
-  assert.equal(count(norm, /class="shelf-sunbeam"/g), 1);
-  assert.equal(count(norm, /class="shelf-sunspot"/g), 1);
+  assert.equal(count(norm, /class="shelf-sunbeam"/g), 0);
+  assert.equal(count(norm, /class="shelf-sunspot"/g), 0);
   assert.equal(count(norm, /class="shelf-dust"/g), 10);
   assert.equal(count(norm, /class="brass-corner /g), 12);
   assert.equal(count(norm, /class="sb-orn /g), 6);

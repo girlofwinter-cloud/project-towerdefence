@@ -684,10 +684,10 @@ const normalDeco = (page) => page.evaluate(() => {
     dust: n('.shelf-dust'), inert: all('.shelf-lamp, .shelf-hourglass, .shelf-lampglow, .shelf-sunbeam, .shelf-sunspot, .shelf-dust').every((e) => getComputedStyle(e).pointerEvents === 'none') };
 });
 for (const [w, h, m, lamp, glass, free, dust] of [[1280, 800, false, [26, 46], [22, 38], 9, 10], [844, 390, true, [14, 26], [12, 21], 8, 6], [667, 375, true, [12, 22], [10, 18], 5, 4]]) {
-  test(`B-285 Normal-Regal ${w}x${h}: Lampe und Sanduhr in den Lücken, 12 Messingecken, Lichtstrahl statt Mondstrahl, nichts über Deckeltext`, async () => {
+  test(`B-285 Normal-Regal ${w}x${h}: Lampe und Sanduhr in den Lücken, 12 Messingecken, kein Licht-/Mondstrahl, nichts über Deckeltext`, async () => {
     const { ctx, page, errors } = await open({ width: w, height: h }, ALL_WON, m ? { hasTouch: true, isMobile: true } : {}, { shelf: true });
     const d = await normalDeco(page);
-    assert.deepEqual(d.counts, [1, 1, 12, 0, 1, 1, 0, 0]);
+    assert.deepEqual(d.counts, [1, 1, 12, 0, 0, 0, 0, 0]);
     assert.equal(d.dust, dust);
     assert.deepEqual([d.lamp.w, d.lamp.h], lamp);
     assert.deepEqual([d.glass.w, d.glass.h], glass);
@@ -698,7 +698,7 @@ for (const [w, h, m, lamp, glass, free, dust] of [[1280, 800, false, [26, 46], [
       assert.ok(Math.abs(d.lamp.cx - 461) <= 1 && Math.abs(d.lamp.bottom - 644) <= 1, `Lampe ${JSON.stringify(d.lamp)}`);
       assert.ok(Math.abs(d.glass.cx - 903) <= 1, `Sanduhr ${JSON.stringify(d.glass)}`);
       await page.emulateMedia({ reducedMotion: 'reduce' });
-      assert.deepEqual(await page.$$eval('.lamp-flame, .shelf-lampglow, .shelf-dust, .shelf-sunbeam, .shelf-sunspot', (es) => [...new Set(es.map((e) => getComputedStyle(e).animationName))]), ['none']);
+      assert.deepEqual(await page.$$eval('.lamp-flame, .shelf-lampglow, .shelf-dust', (es) => [...new Set(es.map((e) => getComputedStyle(e).animationName))]), ['none']);
       await page.click('.start-mode [data-mode="nightmare"]');
       await page.waitForSelector('.shelf-view.nm');
       assert.equal(await page.locator('.shelf-lamp, .shelf-hourglass, .shelf-sunbeam, .shelf-sunspot, .shelf-dust, .brass-corner, .sb-orn, .shelf-grain').count(), 0, 'Albtraum ohne Normal-Deko');
