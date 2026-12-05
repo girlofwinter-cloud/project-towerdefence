@@ -61,9 +61,11 @@ const WEBS = [[411, 4, 16, 0, H2], [449, 4, 16, H2, Math.PI], [60, 612, 16, 0, H
 // Außenrand: need für rimFits (Rahmen-px), null = im Bild
 const outer = (x, y, extra = {}) => (x < 0 ? { side: 'l', a: -x, y, ...extra } : x > W ? { side: 'r', a: x - W, y, ...extra } : null);
 const fits = (x, y, ext, extra) => { const nd = outer(x, y, extra); return !nd || rimFits(nd, ext); };
-// B-287c: Geister-Zwerge im Außenrand [x, y, Form] (Rahmen-px), nur ganz sichtbar (Seitenzone >= a + 40)
+// B-287c: Geister-Zwerge im Außenrand [x, y, Form] (Rahmen-px), nur ganz sichtbar (Seitenzone >= a + 40).
+// Hauer links a 90, y 260 (Vorlage a 124, y 280; Mensch 05.12.: bei 1920x1080 links 2 Geister sichtbar), >= 40 px
+// Abstand zu den festen Randteilen und zum Schmied
 const GHOST_FIT = 40;
-export const GHOST_RIM = [[-124, 280, { tool: 'pick', dir: 1, lampHelm: true }], [-140, 560, { tool: 'axe', horns: true }],
+export const GHOST_RIM = [[-90, 260, { tool: 'pick', dir: 1, lampHelm: true }], [-140, 560, { tool: 'axe', horns: true }],
   [W + 124, 240, { tool: 'hammer', dir: -1 }], [W + 130, 520, { tool: 'push', dir: -1 }]];
 const nearGhost = (x, y) => GHOST_RIM.some(([gx, gy]) => Math.hypot(gx - x, gy - y) < 30);
 
