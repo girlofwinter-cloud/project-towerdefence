@@ -240,7 +240,7 @@ Neu:
 Klick auf ein Buch oder Lesezeichen öffnet das Kapitel als aufgeschlagenes Buch auf einem Holztisch.
 - Links stehen nur die Karten dieses Kapitels als Zeilen.
 - Rechts stehen Vorschau, Beschreibung, Ziele und der Goldknopf „Spielen“.
-- Keine Modusreiter im Buch: Der Modus kommt vom Regal-Umschalter und ist nur am Look und an „Kapitel N · Albtraum“ erkennbar.
+- Keine Modusreiter in der Seitenliste. Umschalten geht im Buch über zwei Register Normal | Albtraum am oberen Einbandrand, rechts. Die gewählte Karte bleibt dabei gewählt, das Buch wechselt den Look. Erkennbar ist der Modus zusätzlich an „Kapitel N · Albtraum“.
 - Kein Blättern.
 
 ### Maße
@@ -260,6 +260,11 @@ Klick auf ein Buch oder Lesezeichen öffnet das Kapitel als aufgeschlagenes Buch
 | Ziele x / y / w / Zeilenhöhe / Schrift / Symbol | 64 / 450 / 420 / 36 / 17 / 24 | 12 / 124 / 380 / 28 / 13 / 17 | 10 / 132 / 305 / 26 / 12 / 15 |
 | Goldknopf x / y / w / h / Schrift | 144 / 584 / 260 / 58 / 26 | 93 / 250 / 220 / 52 / 20 | 63 / 244 / 200 / 48 / 18 |
 | Lesebändchen x / y / w / h | 652 / 76 / 26 / 130 | entfällt | entfällt |
+| Register y / h (4 px hinter dem Einband) | 22 / 58 | 4 / 56 | 2 / 56 |
+| Register Normal x / w | 900 / 132 | 614 / 100 | 474 / 84 |
+| Register Albtraum x / w | 1040 / 150 | 720 / 116 | 564 / 98 |
+| Register Schrift / Symbol | 20 / 20 | 16 / 16 | 15 / 15 |
+| sichtbare Höhe aktiv / inaktiv (inaktiv 6 px tiefer) | 54 / 48 | 52 / 46 | 52 / 46 |
 
 - Zeile = `button`: Name, Punktlinie (`flex:1`, 3px gepunktet `paper-fold`), dann 3 Sterne bzw. 3 Abzeichen bzw. Schloss mit Text.
 - Texte aus `MAP_INFO[id].desc`.
@@ -279,6 +284,10 @@ Klick auf ein Buch oder Lesezeichen öffnet das Kapitel als aufgeschlagenes Buch
 | Zeile Hover | `paper-fold` α 0,35 | — |
 | Goldknopf | `gold-btn-a` → `gold-btn-b`, `shadow-gold`, Kontur 4 | Text `ink` |
 | Lesebändchen | `flag-red` | #c4452f |
+| Register inaktiv | `wood-btn` → `wood-b`, Text `cream`, Kontur 3 ohne Unterkante, Rundung 12 12 0 0 | — |
+| Register Normal aktiv | `gold-btn-a` → `gold-btn-b`, Text `ink` | — |
+| Register Albtraum aktiv | `nightmare-btn-a` → `nightmare-btn-b`, Text `cream`, Glühen `night-ember` α 0,6 | — |
+| Register gesperrt | Deckkraft 0,45, Schloss, `aria-disabled` | — |
 
 ### Zustände
 | Zustand | Sichtbar |
@@ -288,7 +297,9 @@ Klick auf ein Buch oder Lesezeichen öffnet das Kapitel als aufgeschlagenes Buch
 | Spielen | startet wie heute `.book-play`; Enter auf gewählter Zeile startet auch (Tastatur wie B-253) |
 | Albtraum, Karte gesperrt (unter 3 Sternen) | Zeile mit Schloss „3 Sterne nötig“, Vorschau entsättigt (`grayscale .7, brightness .55`), Goldknopf „Zu Normal wechseln“ ohne Dreieck, schaltet auf Normal und lässt die Karte gewählt |
 | Albtraum, Karte ohne Albtraum (`noNightmare`, z. B. Zwergenmine) | Zeile „nur Normal“, sonst wie gesperrt |
-| Zurück / Esc | Regal, Fokus auf dem Buch |
+| Register Albtraum | Tipp (offen) | gleiche Karte bleibt gewählt, Buch wechselt in den Albtraum-Look, Register Albtraum 6 px höher |
+| Register Albtraum gesperrt | Tipp ohne 3 Sterne | Hinweis „Albtraum öffnet mit 3 Sternen auf einer Karte“ rechts neben dem Zurück-Knopf, Modus bleibt |
+| Zurück / Esc | Regal im aktuellen Modus, Fokus auf dem Buch |
 | reduced motion | keine Übergänge |
 
 ### Abnahme
@@ -301,6 +312,7 @@ Klick auf ein Buch oder Lesezeichen öffnet das Kapitel als aufgeschlagenes Buch
 ### Tests (zusätzlich zu Teil A)
 - `tests/e2e/screens.test.mjs`, B-253-Tests mit Reitern: Zeilen ersetzen die Reiter (`.map-tab` → Zeile im Buch; Klassen `.map-tab`/`.current` dürfen bleiben, damit Selektoren halten). Die Maß-Tests `Buch 820 x 570` und `Handy 844x390 … Buch 700 x 310` und `Handy 667x375 … Buch einseitig` brauchen neue Maße aus dieser Tabelle, das entscheidet der Mensch.
 - `B-253 Albtraum gesperrt: Goldknopf „Zu Normal wechseln“ …`: Verhalten bleibt, Moduswechsel jetzt auch über den Regal-Umschalter.
+- Neu: Register im Buch. Wiese Normal, Tipp auf Albtraum: `.book-name` bleibt Wiese, Look `.nm` ist da, `aria-checked` springt um. Jedes Register ist ≥ 44 sichtbar (Rechteck minus Einband).
 - Neu: Je Größe misst der Test Buch offen, Zeilenzahl je Buch, Name und Beschreibung der gewählten Karte (aus `MAP_INFO`) sowie 2 Klicks von Lesezeichen bis Spielstart.
 
 ---
@@ -321,19 +333,56 @@ Wie Teil A und B. Der Umschalter steht in Teil A (Grundraster); auf Q/K liegen d
 | Wand | Bretter `night-card-b` / `nm-wood-moss-b`, Fugen `night-b`, Schein oben `night-ember` α 0,16 | kein dunkler Rand |
 | Brett | `nm-wood-moss-a` (24 %) → `night-card-a` → `night-card-b` | — |
 | Titelschild, Zähler, Zurück | `night-card-a` → `night-card-b` | — |
-| Bücher | Leder unverändert, `filter: brightness(.72) saturate(.85)` | — |
-| Lesezeichen, Seitenschnitt | `nm-paper-a` → `nm-paper-b`, Text `cream`, Streifen `nm-paper-fold` | — |
-| Buch offen: Seiten | `nm-paper-a`/`nm-paper-b`/`nm-paper-fold`, Text `cream`, „Kapitel N · Albtraum“ und Summe `gold-light` | — |
-| Zeile gewählt (Albtraum) | `hl` α 0,2 + innen 3px `hl` | — |
-| Tisch | Bretter `nm-wood-moss-b` / `night-card-b`, Fugen `night-b` | — |
 | Abzeichen erreicht | Bronze `badge-bronze-a/b`, Silber `badge-silver-a/b`, Gold `gold-light` / `gold-btn-b` | Kreis r 10 + Innenkreis r 6,5 (viewBox 24) |
-| Abzeichen offen | neu: `nm-badge-empty-a` = {nm-bark} #4e4060, `nm-badge-empty-b` = {nm-bark-b} #2e2538 | leerer Platz auf dunklem Papier |
+| Abzeichen offen | `nm-badge-empty-a` / `-b` | — |
+- neu: `nm-badge-empty-a` = {nm-bark} #4e4060, leerer Abzeichen-Platz innen
+- neu: `nm-badge-empty-b` = {nm-bark-b} #2e2538, leerer Abzeichen-Platz außen; auch Schrift „Kapitel N“/Summe auf Pergament (7:1)
+- neu: `nm-wax-a` = #e8dcc0, Kerzenwachs Licht (Verlauf links → rechts)
+- neu: `nm-wax-b` = #b8a88a, Kerzenwachs Schatten
+- neu: `nm-parchment-a` = #cdb98c, vergilbte Seite hell (Buch offen im Albtraum)
+- neu: `nm-parchment-b` = #bca679, vergilbte Seite dunkler (92 % bzw. 8 %)
+- neu: `nm-parchment-edge` = #8a7550, Falz und Punktlinie auf Pergament
+- neu: `nm-shade` = rgba(14,11,26,.38) ({night-b} α 0,38), Nachtschleier über Leder (Buchdeckel und Einband)
+
+### Stimmung (nur Albtraum)
+Alle Teile `pointer-events: none`; die Lesbarkeit bleibt wie im Normalmodus, weil kein Teil über Text liegt (Ausnahme: Kerzenschein, α ≤ 0,28).
+
+| Teil | D | Q | K | Form / Tokens |
+|---|---|---|---|---|
+| Mondstrahl | x 717, w 358, h bis Brett (640), `skewX(-22°)`, Ursprung oben links, unter den Lesezeichen | x 473, w 236, h 354 | x 374, w 187, h 344 | Verlauf `nm-moon` α 0,20 → 0,05; Fenstergitter als Streifen `night-b` α 0,35 (senkrecht bei 22–25 %, waagrecht bei 38–40 %) |
+| Mondfleck auf dem Brett | x 458, y 634, w 358, h 31 | x 330, y 348, w 236, h 17 | x 235, y 338, w 187, h 17 | Ellipse `nm-moon` α 0,4 → 0, `z` über dem Brett |
+| Kerzen | zwei, je mittig in der Lücke zwischen den Büchern: x-Mitte 461 / 903, w 16, h 40, Fuß auf Brett + 4 | x-Mitte 302 / 599, w 9, h 22 | x-Mitte 238 / 473, w 8, h 20 | Wachs `nm-wax-a` → `nm-wax-b` (unterste 62 %), Tropfen-SVG darüber, Kontur `ink` 2; Flamme 70 % × 36 % der Kerze, radial `nm-warm-light` → `gold-light` → `night-ember`, Kontur `ink` 1,5 |
+| Kerzenschein | Kreis Ø 9 × Kerzenbreite, über den Büchern (`z 11`) | ebenso | ebenso | radial `nm-warm-light` α 0,28 → 0 |
+| Spinnweben | oben rechts 130 × 130; unter dem Brett an der linken Konsole 70 × 70 (gespiegelt) | oben rechts 64 | oben rechts 56 | Pfad unten, Strich `nm-fog` α 0,55, 1,2 px |
+| Fledermäuse | zwei, hängen an der Brett-Unterkante bei x 330 und 1000, 26 × 35 | entfällt | entfällt | Körper `nm-bush`, Rand `nm-wood-moss-a` 1,6, Augen `nm-eye-red` |
+| Irrlichter | zwei, 14 × 14, über den Buchlücken bei y 92 / 88 | entfällt | entfällt | radial `nm-soulflame-core` → `nm-soulflame`, Schein 14 px α 0,45 |
+| Buchdeckel | Schleier `nm-shade`; Goldrahmen wird Runenrahmen `nm-rune` mit Schein α 0,6; Bünde `nm-iron`; „Kapitel N“ `nm-rune-core` | ebenso | ebenso | — |
+| Eisenecken am Deckel | 4 × 26 px | 16 | 14 | Pfad `M2 2H22V8H8V22H2Z` (viewBox 24), `nm-iron`, Niete `ink` r 1,6; je Ecke 0/90/180/270° |
+| Runenzeile | oben und unten mittig, 64 × 24, Abstand 22 | 40 × 15, 10 | 34 × 13, 9 | Strich `nm-rune` 2,2, Schein `drop-shadow(0 0 3px nm-rune α .9)` |
+| Schloss-Spange | rechts mittig, 24 × 36, ragt 4 px heraus | 14 × 21 | 12 × 18 | Riemen `nm-iron-dark`, Schloss `nm-iron`, Schlüsselloch `nm-rune` |
+| Lesezeichen | schwarzes Pergament `nm-paper-fold` → `night-b`, oben zerfetzt (clip-path unten), Schein `drop-shadow(0 0 3px nm-rune α .85)`, Innenleuchten `nm-rune` α 0,35, Farbband α 0,55 | ebenso | ebenso | Name `cream` auf `nm-paper-fold`: ca. 15:1 |
+| Buch offen: Einband | `nm-shade` über Leder, 4 Eisenecken 40 px | 24 | 22 | wie oben |
+| Buch offen: Seiten | vergilbt `nm-parchment-a` → `-b` → `-edge`, Text `ink` (ca. 8:1) | ebenso | ebenso | Tintenflecken als radiale Kreise `ink` α 0,22–0,30 (links: 80 %/78 % r 26, 86 %/72 % r 7, 12 %/90 % r 11; rechts: 90 %/94 % r 16, 84 %/97 % r 5), nie unter Text |
+| Buch offen: Runenrand | Rahmen 10 px eingerückt, 2px `nm-rune-deep` α 0,75, Rundung 8, Schein `nm-rune` α 0,5 | 6 px | 6 px | — |
+| Buch offen: Zeile gewählt | `nm-rune` α 0,35 + innen 3px `ink` | ebenso | ebenso | — |
+
+Spinnweben-Pfad (viewBox 0 0 100 100, Ecke oben rechts):
+```
+M100 0L14 0 M100 0L22 34 M100 0L50 66 M100 0L84 84 M100 0L100 92 M70 0Q76 5 73 12Q82 14 82 23Q91 22 94 29Q98 25 100 32 M47 0Q58 9 52 21Q67 25 69 41Q83 38 90 52Q96 45 100 57 M23 0Q39 13 30 31Q53 37 55 59Q76 55 86 76Q94 65 100 83
+```
+Fledermaus (viewBox 0 0 24 32): `M12 0V5` (Faden), `M12 5C8 5 5 8 6 13L3 26Q7 23 9 27L12 31L15 27Q17 23 21 26L18 13C19 8 16 5 12 5Z`, Augen bei (10,20) und (14,20) r 1,4.
+Kerzentropfen (viewBox 0 0 16 12): `M1 1H15V4Q14 9 12.5 4Q11 2 10 3V7Q9 10 8 7V3Q6 2 4 4Q3 11 2 4Z`.
+Runenzeile (viewBox 0 0 64 24): `M4 3v18M4 9l7-6M4 9l7 6M22 3l6 9-6 9M38 3v18M38 3l8 6-8 6M54 3v18M50 9h8M50 15h8`.
+Schloss-Spange (viewBox 0 0 24 36): Riemen `M0 8H14V28H0Z`, Bügel `M9 14V11a5 5 0 0 1 10 0v3`, Körper `M6 14H22V27H6Z`, Schlüsselloch Kreis (14,20) r 2.
+Zerfetzte Oberkante Lesezeichen: `clip-path: polygon(0 5px,9% 0,17% 4px,28% 1px,39% 6px,50% 0,61% 5px,72% 1px,83% 6px,93% 0,100% 4px,100% 100%,0 100%)`.
+
+Bewegung (aus bei `prefers-reduced-motion`): Flamme flackert 1,3 s (Skalierung 0,9–1,12, ±3°, Ursprung unten), Schein pulsiert α 1 → 0,75, Irrlichter schweben 3,2 s ±8 px, Fledermäuse pendeln 4 s ±4°.
 
 ### Zustände
 | Zustand | Auslöser | Sichtbar |
 |---|---|---|
 | Albtraum gesperrt | keine Karte mit 3 Sternen (`isNightmareUnlocked` überall false) | Knopf mit Schloss, α 0,45; Tipp zeigt Hinweis „Albtraum öffnet mit 3 Sternen auf einer Karte“ unter dem Umschalter (Papierschild, Rolle `status`) |
-| Albtraum aktiv | Tipp auf Albtraum | Regal nachts. Lesezeichen zeigen 3 Abzeichen-Plätze statt Sternen, Karten unter 3 Sternen „3 Sterne“ mit Schloss und entsättigtem Bild, Zwergenmine „nur Normal“. Bücher zeigen „Abzeichen x / y“ (nur Karten mit Albtraum), Zähler oben die Gesamtzahl (Beispiel 2 / 21) |
+| Albtraum aktiv | Tipp auf Albtraum (Regal oder Register im Buch) | Regal nachts mit Stimmung (oben). Lesezeichen zeigen 3 Abzeichen-Plätze statt Sternen, Karten unter 3 Sternen „3 Sterne“ mit Schloss und entsättigtem Bild, Zwergenmine „nur Normal“. Bücher zeigen „Abzeichen x / y“ (nur Karten mit Albtraum), Zähler oben die Gesamtzahl (Beispiel 2 / 21) |
 | Normal aktiv | Tipp auf Normal | Regal wie Teil A; Medaille am Lesezeichen = mindestens Bronze im Albtraum |
 | Rückkehr aus Albtraum-Partie | Spielende → Karten | Buch offen der gespielten Karte im Albtraum-Look |
 | Hinweistext unter dem Brett (nur D) | Albtraum | „Albtraum: Abzeichen Bronze, Silber, Gold · Karten mit Schloss brauchen erst 3 Sterne“ |
@@ -347,7 +396,8 @@ Barrierefreiheit:
 | Datei | Änderung |
 |---|---|
 | `index.html` | `.start-mode` wandert aus dem Kartenblatt an das Regal (oben links), Inhalt gleich |
-| `style.css` | `.shelf-view.nm`, `.bm.nm`, Buch-offen-Seiten `.nm` mit den Tokens oben |
+| `style.css` | `.shelf-view.nm`, `.bm.nm`, Buch-offen-Seiten `.nm`, Stimmung (`.shelf-beam`, `.shelf-candle`, `.shelf-web`, `.shelf-bat`, `.shelf-wisp`) und Register `.book-modetab` mit den Tokens oben; alles reines CSS/Inline-SVG im DOM, kein Canvas |
+| `index.html` (Buch offen) | Register Normal/Albtraum als `role="radio"` am Einband; derselbe Modus-Zustand wie `.start-mode` |
 | `src/screens.js` | `shelfView(progress, mode)` liefert Abzeichen, Schloss und Summen je Modus (vorhandene `badgeSlots`, `isNightmareUnlocked`, `NM_NEED` nutzen) |
 
 ### Tests
@@ -358,5 +408,6 @@ Barrierefreiheit:
 ### Abnahme
 - Umschalter: jeder Knopf ≥ 44 hoch (D 50, Q/K 44), Endlos `aria-disabled="true"`.
 - Albtraum gesperrt: Klick ändert `aria-checked` nicht.
-- Albtraum: Text `cream` auf `nm-paper-a` ≥ 10:1 (gemessen ca. 11:1); kein Element mit `night-vignette`; Brett und Bücher an denselben Stellen wie im Normalmodus (±0 px).
+- Albtraum: Name `cream` auf Lesezeichen ≥ 4,5:1 (ca. 15:1), Text `ink` auf `nm-parchment-a` ≥ 4,5:1 (ca. 8:1); kein Element mit `night-vignette`, kein Rand-Abdunkeln (Pixel der äußeren 20 px nicht dunkler als die Wandmitte); Brett und Bücher an denselben Stellen wie im Normalmodus (±0 px).
+- Stimmung: 2 Kerzen in den Buchlücken (Rechteck überschneidet kein `.shelf-book`), Fledermäuse und Irrlichter nur bei Desktop; mit reduced motion `animation-name: none`.
 - Screenshots 1280x800 Regal und Buch offen im Albtraum gegen die Flächen RegalAlbtraum und BuchOffenAlbtraum (Vergleichsbild im PR).
