@@ -1335,9 +1335,9 @@ body.on-shelf .ob-hint:not([hidden]) { display: block; position: absolute; left:
     linear-gradient(180deg, transparent 38%, color-mix(in srgb, var(--wood-b) 30%, transparent) 38% 40%, transparent 40%),
     linear-gradient(180deg, color-mix(in srgb, var(--lamp-glow) 34%, transparent), color-mix(in srgb, var(--lamp-glow) 6%, transparent)); }
 .shelf-plant, .shelf-hourglass { z-index: 13; } .shelf-plant svg, .shelf-hourglass svg { display: block; width: 100%; height: 100%; overflow: visible; }
-.shelf-dust { z-index: 14; border-radius: 50%; background: var(--lamp-glow); opacity: .35; animation: shelf-dust var(--dur) ease-in-out var(--delay) infinite; }
+.shelf-dust { z-index: 14; border-radius: 50%; background: var(--lamp-glow); box-shadow: 0 0 6px 2px color-mix(in srgb, var(--lamp-glow) 60%, transparent); opacity: .35; animation: shelf-dust var(--dur) ease-in-out var(--delay) infinite; }
 .shelf-grain { left: 0; top: 24%; width: 100%; height: 76%; }
-@keyframes shelf-dust { 0%, 100% { translate: 0 0; opacity: .1; } 50% { translate: 6px -14px; opacity: .45; } }
+@keyframes shelf-dust { 0%, 100% { translate: 0 0; opacity: .15; } 50% { translate: 8px -18px; opacity: .7; } }
 .shelf-view:not(.nm) .shelf-book { --corner: 26px; --orn-w: 96px; --orn-h: 18px; --orn-off: 22px; --cap-h: 10px; }
 .shelf-view:not(.nm)[data-size="Q"] .shelf-book { --corner: 16px; --orn-w: 56px; --orn-h: 11px; --orn-off: 10px; --cap-h: 6px; }
 .shelf-view:not(.nm)[data-size="K"] .shelf-book { --corner: 14px; --orn-w: 48px; --orn-h: 9px; --orn-off: 9px; --cap-h: 5px; }

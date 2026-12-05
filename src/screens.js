@@ -555,9 +555,9 @@ const PLANT = { D: [26, 46], Q: [14, 26], K: [12, 22] };
 const HOURGLASS = { D: [22, 38], Q: [12, 21], K: [10, 18] };
 // Wenige Staubkörnchen oben im Sonnenstrahl (dort, wo er über den Lesezeichen sichtbar ist): [Anteil x der Strahlbreite, Anteil y der Strahlhöhe, Durchmesser]
 const DUST = {
-  D: [[0.32, 0.1, 3], [0.55, 0.16, 2], [0.72, 0.07, 3], [0.45, 0.21, 2]],
-  Q: [[0.4, 0.14, 2], [0.65, 0.22, 2]],
-  K: [[0.4, 0.14, 2], [0.65, 0.22, 2]],
+  D: [[0.32, 0.1, 6], [0.55, 0.16, 5], [0.72, 0.07, 7], [0.45, 0.21, 5]],
+  Q: [[0.4, 0.14, 5], [0.65, 0.22, 4]],
+  K: [[0.4, 0.14, 4], [0.65, 0.22, 3]],
 };
 const SKEW = Math.tan((22 * Math.PI) / 180); // Neigung von Mond- und Sonnenstrahl (skewX -22 Grad)
 // Lage der Stimmungs-Teile (rein, testbar): Mondstrahl, Mondfleck, Kerzen mittig in den Buchlücken, Spinnweben, Fledermäuse und Irrlichter (nur D)

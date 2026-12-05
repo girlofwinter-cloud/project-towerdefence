@@ -950,7 +950,7 @@ test('B-285 shelfMood Normal: Pflanze und Sanduhr in den Buchlücken ohne Übers
       const left = M.beam.x - skew * cy; // Strahl ist um 22 Grad geneigt
       assert.ok(d.y + d.h <= L.board.y, `${w}: Staub ${JSON.stringify(d)} über dem Brett`);
       assert.ok(cx >= left && cx <= left + M.beam.w, `${w}: Staub ${JSON.stringify(d)} im Sonnenstrahl`);
-      assert.ok(d.w >= 2 && d.w <= 3 && d.dur >= 9 && d.dur <= 15);
+      assert.ok(d.w >= 3 && d.w <= 7 && d.dur >= 9 && d.dur <= 15);
     }
   }
   const D = shelfMood(shelfLayout(1280, 800));
