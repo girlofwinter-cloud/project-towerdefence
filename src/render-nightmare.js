@@ -7,6 +7,7 @@
 import { WIDTH, HEIGHT, TILE, NM_MOTION, NIGHT_STYLE, NM_WARM_LIGHT } from './config.js';
 import { nightmareOf } from './nm-maps/index.js';
 import { sprite, drawSprite, dprOf } from './sprites.js';
+import { drawElements, boxOf } from './svg-figure.js';
 
 const TAU = Math.PI * 2;
 const INK = '#2b1a10'; // Kontur (ink)
@@ -23,7 +24,7 @@ function seeded(mapId, salt) {
 }
 
 // Arten, die feste Punkte (at oder on) brauchen
-const FIXED_KINDS = new Set(['pulse', 'smoke', 'bob', 'flutter', 'spin', 'lamp', 'beacon', 'cheer', 'flicker']);
+const FIXED_KINDS = new Set(['pulse', 'smoke', 'bob', 'flutter', 'spin', 'lamp', 'beacon', 'cheer', 'flicker', 'slide']);
 
 // Feste Punkte eines Eintrags: at (Spiel-px) oder on = Name der Szenen-Marken (marks); n gleichmäßig verteilt gewählt
 // B-280: Nebel mit festen Mitten nimmt die ersten n (Handy: die wichtigsten zuerst)
@@ -85,6 +86,8 @@ export function motionParticles(mapId, compact = false, eyes = [], marks = {}, l
         Object.assign(p, { x, y, angle: m.angle ?? 0, bank: m.bank, spark: m.spark, cone: m.cone, scale: m.scale ?? 1, sparks });
       } else if (m.kind === 'car') Object.assign(p, { y: m.y ?? def.y, colors: m.colors });
       else if (m.kind === 'cheer') Object.assign(p, { heads: groups[i], period: m.period ?? def.period });
+      else if (m.kind === 'slide') Object.assign(p, { x, y, fig: at[2], range: m.range ?? def.range, period: m.period ?? def.period, rope: m.rope ?? null });
+      else if (m.kind === 'bob' && m.shape === 'figure') Object.assign(p, { x, y, shape: 'figure', fig: at[2], amp: m.amp ?? def.amp, period: m.period ?? def.period, swing: m.swing ?? null });
       else if (m.kind === 'bob') Object.assign(p, { x, y, shape: m.shape || 'floe', scale: m.scale ?? 1, core: m.core, halo: m.halo, rot: (i * 37 * Math.PI) / 180, amp: m.amp ?? def.amp, period: m.period ?? def.period });
       out.push(p);
     }
@@ -334,10 +337,20 @@ export function drawNightmareMotion(ctx, state, t, reduced = false, compact = fa
         ctx.stroke();
       });
     } else if (p.kind === 'bob') {
-      const dy = p.amp * Math.sin(TAU * (T / p.period + p.phase));
+      // B-283: Figuren (Bergwerk-Zwerge) wippen nur nach oben und stehen bei reduced motion am Grundplatz; Schollen und
+      // Flammen wie bisher
+      const dy = p.shape === 'figure' ? (reduced ? 0 : hop(T, p.amp, p.period, p.phase)) : p.amp * Math.sin(TAU * (T / p.period + p.phase));
       ctx.globalAlpha = 1;
-      if (p.shape === 'flame') drawFlame(ctx, p, p.x, p.y + dy);
+      if (p.shape === 'figure') drawFigures(ctx, p.fig, p.x, p.y + dy, T, p.phase, reduced, p.swing);
+      else if (p.shape === 'flame') drawFlame(ctx, p, p.x, p.y + dy);
       else drawFloe(ctx, p, p.x, p.y + dy);
+    } else if (p.kind === 'slide') {
+      // B-283: Hin-und-her-Fahren (Lore, Seilbahn-Kübel): Versatz x von range[0] nach range[1] und zurück (Kosinus),
+      // am Seil rope [x0, y0, Kontrollpunkt-y, x1] folgt die Höhe der Seilkurve; reduced: Grundplatz (Versatz 0)
+      const v = 0.5 - 0.5 * Math.cos(TAU * (T / p.period + p.phase)), dx = reduced ? 0 : lerp(p.range[0], p.range[1], v);
+      const dy = p.rope ? ropeAt(p.rope, p.x + dx) - ropeAt(p.rope, p.x) : 0;
+      ctx.globalAlpha = 1;
+      drawFigures(ctx, p.fig, p.x + dx, p.y + dy, T, p.phase, reduced, null);
     } else if (p.kind === 'flicker') drawFlicker(ctx, p, T, reduced);
     else if (p.kind === 'car') {
       const c = carState(T);
@@ -413,6 +426,51 @@ function drawFlame(ctx, p, x, y) {
   };
   drop([10, 0, 18, 12, 16, 20, 14, 30, 10, 30, 6, 30, 4, 20, 2, 12, 10, 0], p.color);
   if (p.core) drop([10, 12, 14, 19, 12, 24, 10, 28, 8, 24, 6, 19, 10, 12], p.core);
+}
+
+// B-283: Figuren aus SVG-Teilen (Bergwerk: Zwerge, Lore, Kübel). Neu, weil keine Art Figuren mit eigener Zeichnung
+// bewegt (bob kennt nur Scholle und Flamme, car fährt nur in eine Richtung über das Feld). Teil f: { id, els, k, dx, dy,
+// dir, tool, pivot, lamp [x, y, r, Farbe, Deckkraft], bob { amp, period } } in Figur-px (Fußpunkt 0,0, Maßstab k).
+// Körper und Werkzeug je als Sprite; das Werkzeug schwingt um pivot zwischen swing.range Grad (Kosinus, swing.period s),
+// reduced: Grundlage (0 Grad, kein Wippen)
+function drawFigures(ctx, parts, x, y, T, phase, reduced, swing) {
+  const dpr = dprOf(ctx);
+  for (const f of parts || []) {
+    const by = f.bob && !reduced ? hop(T, f.bob.amp, f.bob.period, phase) : 0;
+    ctx.save();
+    ctx.translate(x + (f.dx ?? 0), y + (f.dy ?? 0) + by);
+    ctx.scale(f.k ?? 1, f.k ?? 1);
+    figureEls(ctx, f.id, f.els, dpr * (f.k ?? 1));
+    if (f.lamp) {
+      const [lx, ly, r, color, a] = f.lamp;
+      ctx.globalAlpha = a;
+      spot(ctx, color, lx, ly, r, r);
+      ctx.globalAlpha = 1;
+    }
+    if (f.tool) {
+      const v = 0.5 - 0.5 * Math.cos(TAU * (T / (swing?.period ?? 1) + phase));
+      const deg = reduced || !swing ? 0 : lerp(swing.range[0], swing.range[1], v) * (f.dir ?? 1);
+      const [px, py] = f.pivot;
+      ctx.translate(px, py);
+      ctx.rotate((deg * Math.PI) / 180);
+      ctx.translate(-px, -py);
+      figureEls(ctx, `${f.id}:tool`, f.tool, dpr * (f.k ?? 1));
+    }
+    ctx.restore();
+  }
+}
+// Wippen einer Figur: nur nach oben (0 … -amp px, Kosinus), Fußpunkt bleibt im Rand; 0 = Grundplatz
+function hop(T, amp, period, phase) { return -amp * (0.5 - 0.5 * Math.cos(TAU * (T / period + phase))); }
+function figureEls(ctx, id, els, scale) {
+  const b = boxOf(els), box = [b[0] - 1, b[1] - 1, b[2] + 1, b[3] + 1];
+  const sp = sprite(`nm-fig:${id}:${scale}`, box, scale, (g) => drawElements(g, els));
+  if (sp) drawSprite(ctx, sp);
+  else drawElements(ctx, els);
+}
+// Höhe der Seilkurve (quadratisch, Kontrollpunkt mittig, gleich hohe Enden) an der Stelle x
+function ropeAt([x0, y0, ym, x1], x) {
+  const t = (x - x0) / (x1 - x0);
+  return (1 - t) ** 2 * y0 + 2 * t * (1 - t) * ym + t * t * y0;
 }
 
 // B-194: warme Lichtinsel unter jedem Turm ("deine Türme sind die Lichter"), über dem Boden, unter den Figuren; steht still

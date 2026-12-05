@@ -78,7 +78,8 @@ export const MINE_LAYOUT = {
   homes: { l: [92, 156, 220, 300, 372], r: [84, 150, 228, 300, 360] },
   statue: [22, 120, 0.8],
   forgeLeft: [26, 438], smith: [14, 452],
-  crystalRight: [884, 120, 1.1], miner: [874, 196], oreRight: [880, 400], guard: [878, 430],
+  crystalRight: [884, 120, 1.1], miner: [885, 196], // B-283: Hauer 11 px weiter außen (Vorlage 874), sonst ragt die schwingende Hacke ins Feld
+  oreRight: [880, 400], guard: [878, 430],
   housesBottom: [[150, 646, 40, 1, false], [262, 646, 40, 2, true], [650, 646, 40, 1, false], [760, 648, 38, 2, false]],
   oreBottom: [[200, 650], [700, 652]], forgeBottom: [360, 650], cart: [540, 650],
   housesTop: [[170, 44, 40, 1], [270, 46, 38, 2], [740, 44, 40, 1]], forgeTop: [640, 46],
@@ -152,18 +153,25 @@ function oreCart(x, y, C) {
     + `<path d="M${x - 11} ${y - 10} q4 -7 9 -4 q5 -6 9 -1 q4 -3 4 5 Z" fill="${C.crystal[0]}" stroke="${INK}" stroke-width="1.6"/><path d="M${x - 13} ${y - 4} H${x + 13}" stroke="${C.gravel[1]}" stroke-width="1.5"/>`
     + `<circle cx="${x - 7}" cy="${y + 4}" r="3.6" fill="${C.rail}" stroke="${INK}" stroke-width="1.5"/><circle cx="${x + 7}" cy="${y + 4}" r="3.6" fill="${C.rail}" stroke="${INK}" stroke-width="1.5"/></g>`;
 }
-// Zwerg (Grundfigur, Fußpunkt x, y, Maßstab 1,35): o = { smock, beard, tool, dir, horns, lampHelm }
-const DWARF_SCALE = 1.35;
-function dwarf(x, y, o, C) {
-  const D = C.dwarf, INK = C.ink, s = o.dir || 1, [wd] = C.wood;
+// Zwerg (Grundfigur, Fußpunkt 0,0, ohne Maßstab): o = { smock, beard, tool, dir, horns, lampHelm }.
+// B-283: Die Zwerge stehen nicht mehr im festen Bild, sondern in der Bewegungsschicht (nm-maps/mine.js, Maßstab
+// DWARF_SCALE). Darum getrennt: body (wippt, mit Axt und Horn), tool (Hammer, Hacke: schwingt um die Hand pivot),
+// lamp (Schein der Grubenlampe [x, y, r], m-glow als weicher Fleck). Ohne transform (svg-figure.js liest keine):
+// der gedrehte Hammerkopf steht als Vieleck da.
+export const DWARF_SCALE = 1.35;
+export function dwarfFigure(o, C) {
+  const x = 0, y = 0, D = C.dwarf, INK = C.ink, s = o.dir || 1, [wd] = C.wood;
+  const rot = (px, py) => { const a = (45 * s * Math.PI) / 180, cx = 12 * s, cy = -24; return `${f(cx + (px - cx) * Math.cos(a) - (py - cy) * Math.sin(a))} ${f(cy + (px - cx) * Math.sin(a) + (py - cy) * Math.cos(a))}`; };
+  const hx = 10 * s - 4;
   const tool = {
-    hammer: `<line x1="${x + 4 * s}" y1="${y - 13}" x2="${x + 13 * s}" y2="${y - 22}" stroke="${wd}" stroke-width="2.4" stroke-linecap="round"/><rect x="${x + 10 * s - 4}" y="${y - 27}" width="8" height="6" rx="1" fill="${D.helm}" stroke="${INK}" stroke-width="1.4" transform="rotate(${45 * s} ${x + 12 * s} ${y - 24})"/>`,
+    hammer: `<line x1="${x + 4 * s}" y1="${y - 13}" x2="${x + 13 * s}" y2="${y - 22}" stroke="${wd}" stroke-width="2.4" stroke-linecap="round"/><path d="M${rot(hx, -27)} L${rot(hx + 8, -27)} L${rot(hx + 8, -21)} L${rot(hx, -21)} Z" fill="${D.helm}" stroke="${INK}" stroke-width="1.4" stroke-linejoin="round"/>`,
     pick: `<line x1="${x + 4 * s}" y1="${y - 12}" x2="${x + 14 * s}" y2="${y - 24}" stroke="${wd}" stroke-width="2.4" stroke-linecap="round"/><path d="M${x + 7 * s} ${y - 27} Q${x + 15 * s} ${y - 29} ${x + 21 * s} ${y - 20}" fill="none" stroke="${INK}" stroke-width="4" stroke-linecap="round"/><path d="M${x + 7 * s} ${y - 27} Q${x + 15 * s} ${y - 29} ${x + 21 * s} ${y - 20}" fill="none" stroke="${D.helm}" stroke-width="2" stroke-linecap="round"/>`,
     axe: `<line x1="${x + 8 * s}" y1="${y + 1}" x2="${x + 8 * s}" y2="${y - 30}" stroke="${wd}" stroke-width="2.4" stroke-linecap="round"/><path d="M${x + 8 * s} ${y - 29} q${7 * s} -2 ${8 * s} 6 q${-4 * s} 1 ${-8 * s} 3 Z" fill="${D.axe}" stroke="${INK}" stroke-width="1.4"/>`,
     horn: `<path d="M${x + 3 * s} ${y - 19} q${10 * s} -2 ${16 * s} -10 l${3 * s} 4 q${-8 * s} 8 ${-18 * s} 9 Z" fill="${C.horn}" stroke="${INK}" stroke-width="1.5" stroke-linejoin="round"/>`,
     push: '',
   }[o.tool || 'push'];
-  return `<g class="m-dwarf" transform="translate(${x} ${y}) scale(${DWARF_SCALE}) translate(${-x} ${-y})"><ellipse cx="${x}" cy="${y + 1}" rx="9" ry="2.6" fill="${INK}" opacity="0.25"/>`
+  const swings = o.tool === 'hammer' || o.tool === 'pick';
+  const body = `<ellipse cx="${x}" cy="${y + 1}" rx="9" ry="2.6" fill="${INK}" opacity="0.25"/>`
     + `<rect x="${x - 6}" y="${y - 5}" width="5" height="6" rx="1.5" fill="${D.boot}" stroke="${INK}" stroke-width="1.4"/><rect x="${x + 1}" y="${y - 5}" width="5" height="6" rx="1.5" fill="${D.boot}" stroke="${INK}" stroke-width="1.4"/>`
     + `<path d="M${x - 8} ${y - 4} Q${x - 9} ${y - 17} ${x} ${y - 18} Q${x + 9} ${y - 17} ${x + 8} ${y - 4} Z" fill="${o.smock}" stroke="${INK}" stroke-width="1.8" stroke-linejoin="round"/>`
     + `<rect x="${x - 8}" y="${y - 9}" width="16" height="3" fill="${D.belt}" stroke="${INK}" stroke-width="1"/><rect x="${x - 1.5}" y="${y - 9.5}" width="3" height="4" fill="${C.gold}" stroke="${INK}" stroke-width="0.8"/>`
@@ -173,8 +181,9 @@ function dwarf(x, y, o, C) {
     + `<path d="M${x - 6.5} ${y - 24} Q${x - 6} ${y - 31} ${x} ${y - 31} Q${x + 6} ${y - 31} ${x + 6.5} ${y - 24} Z" fill="${D.helm}" stroke="${INK}" stroke-width="1.6" stroke-linejoin="round"/>`
     + `<path d="M${x - 7.5} ${y - 24} H${x + 7.5}" stroke="${INK}" stroke-width="2.2" stroke-linecap="round"/><path d="M${x - 7.5} ${y - 24} H${x + 7.5}" stroke="${C.rune}" stroke-width="1"/>`
     + (o.horns ? `<path d="M${x - 6} ${y - 28} q-6 -1 -6 -7 q3 3 7 3 Z M${x + 6} ${y - 28} q6 -1 6 -7 q-3 3 -7 3 Z" fill="${C.horn}" stroke="${INK}" stroke-width="1.2"/>` : '')
-    + (o.lampHelm ? `<circle cx="${x}" cy="${y - 28}" r="7" fill="url(#m-glow)"/><circle cx="${x}" cy="${y - 28}" r="2" fill="${C.goldLight}" stroke="${INK}" stroke-width="0.8"/>` : '')
-    + tool + '</g>';
+    + (o.lampHelm ? `<circle cx="${x}" cy="${y - 28}" r="2" fill="${C.goldLight}" stroke="${INK}" stroke-width="0.8"/>` : '')
+    + (swings ? '' : tool);
+  return { body, tool: swings ? tool : '', pivot: swings ? [4 * s, o.tool === 'hammer' ? -13 : -12] : null, lamp: o.lampHelm ? [0, -28, 7] : null };
 }
 
 // Ausgangstor (GATE_S): Zwergengesicht frontal, Öffnung nach Süden; Augen ruhig (Warnung zeichnet render.js darüber)
@@ -286,12 +295,17 @@ function statue(C) {
     + `<path d="M${x - 16} ${y - 4} Q${x - 18} ${y + 26} ${x - 8} ${y + 50} M${x} ${y - 2} V${y + 52} M${x + 16} ${y - 4} Q${x + 18} ${y + 26} ${x + 8} ${y + 50}" fill="none" stroke="${s2}" stroke-width="2"/>`
     + `<rect x="${x - 4}" y="${y + 22}" width="8" height="6" fill="${C.rune}" stroke="${INK}" stroke-width="1.3"/></g>`;
 }
-// Lastenseilbahn im unteren Rand: Seil, drei Dreibock-Masten, Kübel mit Kristallen
+// Kübel mit Kristallen am Seil, Aufhängung oben Mitte (x, y); B-283: wandert in der Bewegungsschicht
+function bucketSvg(x, y, C) {
+  return `<line x1="${x}" y1="${y}" x2="${x}" y2="${y + 9}" stroke="${C.ink}" stroke-width="1.6"/><path d="M${x - 10} ${y + 9} H${x + 10} L${x + 7} ${y + 23} H${x - 7} Z" fill="${C.wood[1]}" stroke="${C.ink}" stroke-width="1.8" stroke-linejoin="round"/>${crystal(x, y + 11, 0.45, C)}`;
+}
+// Seil (Rahmen-px): Pfad, Kurve [x0, y0, Kontrollpunkt-y, x1] für die Bewegungsschicht, Aufhängung der Kübel
+export const ROPE = { d: 'M60 616 Q450 628 840 616', curve: [60, 616, 628, 840], hang: 621 };
+// Lastenseilbahn im unteren Rand: Seil, drei Dreibock-Masten (Kübel: Bewegungsschicht, B-283)
 function ropeway(C) {
   const R = MINE_LAYOUT.ropeway, INK = C.ink;
-  let g = `<g class="m-ropeway"><path d="M60 616 Q450 628 840 616" fill="none" stroke="${INK}" stroke-width="2"/>`;
+  let g = `<g class="m-ropeway"><path d="${ROPE.d}" fill="none" stroke="${INK}" stroke-width="2"/>`;
   for (const x of R.masts) g += `<path d="M${x - 9} 662 L${x} 610 L${x + 9} 662" fill="none" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/><path d="M${x - 9} 662 L${x} 610 L${x + 9} 662" fill="none" stroke="${C.wood[1]}" stroke-width="2.6" stroke-linejoin="round"/><circle cx="${x}" cy="612" r="3.5" fill="${C.rail}" stroke="${INK}" stroke-width="1.2"/>`;
-  for (const x of R.buckets) g += `<line x1="${x}" y1="621" x2="${x}" y2="630" stroke="${INK}" stroke-width="1.6"/><path d="M${x - 10} 630 H${x + 10} L${x + 7} 644 H${x - 7} Z" fill="${C.wood[1]}" stroke="${INK}" stroke-width="1.8" stroke-linejoin="round"/>${crystal(x, 632, 0.45, C)}`;
   return g + '</g>';
 }
 // Bergtor (Eingang oben): Felswand über den ganzen oberen Rand (bis in die Seitenzonen), Portal mit Runen, Laterne rechts
@@ -554,24 +568,21 @@ function terracesSvg(ext, C) {
 // Alles über Weg und Boden: Berg, Tore, Bergtor, Siedlung, Festungen, Gong, Licht-Farbstich. Rahmen-px.
 // ext: Seitenzonen in Rahmen-px (render-painted.js; ohne = nur Canvas, dann keine Terrassen)
 export function mineOverSvg(sc, c, ext = {}) {
-  const C = c.mine, L = MINE_LAYOUT, D = C.dwarf, rnd = rng(47), pieces = framePieces(sc.paths);
+  const C = c.mine, L = MINE_LAYOUT, rnd = rng(47), pieces = framePieces(sc.paths);
   const s = [mountainSvg(pieces, rnd, C)];
   for (const g of sc.mine.gates) {
     const [x, y] = tileMid(g.c, g.r);
     s.push(g.kind === 'profile' ? gateProfile(x, y, C) : gateFace(x, y, C));
   }
-  s.push(bergtor(rnd, C), dwarf(...L.horn, { smock: D.smock[4], beard: D.beard[4], tool: 'horn', horns: true }, C));
+  s.push(bergtor(rnd, C)); // B-283: Zwerge, Lore und Kübel zeichnet die Bewegungsschicht (mineFigures)
   // Rand links und rechts: Canyonwände, Felswohnungen, Steinwächter, Schmiede, Zwerge, Kristalle, Erz
   s.push(cliffSide('l', rnd, C), cliffSide('r', rnd, C), cliffHomes('l', C), cliffHomes('r', C), statue(C));
-  s.push(forge(...L.forgeLeft, C), dwarf(...L.smith, { smock: D.smock[0], beard: D.beard[0], tool: 'hammer' }, C));
-  s.push(dwarf(...L.miner, { smock: D.smock[1], beard: D.beard[1], tool: 'pick', dir: -1, lampHelm: true }, C));
-  s.push(crystal(...L.crystalRight, C), oreHeap(...L.oreRight, 0.9, rnd, C), dwarf(...L.guard, { smock: D.smock[2], beard: D.beard[2], tool: 'axe', dir: -1, horns: true }, C));
+  s.push(forge(...L.forgeLeft, C));
+  s.push(crystal(...L.crystalRight, C), oreHeap(...L.oreRight, 0.9, rnd, C));
   // Unten: Gleis, Häuserzeile mit Schmiede und Erzhaufen, Lore mit Schieber, Seilbahn
   s.push(rails('M90 654 H810', C));
   const [h1, h2, h3, h4] = L.housesBottom;
   s.push(house(h1[0], h1[1], h1[2], h1[3], h1[4], C), oreHeap(...L.oreBottom[0], 1, rnd, C), house(h2[0], h2[1], h2[2], h2[3], h2[4], C), forge(...L.forgeBottom, C));
-  const [cx, cy] = L.cart;
-  s.push(`<g class="m-cart">${oreCart(cx, cy, C)}${dwarf(cx - 24, cy + 8, { smock: D.smock[3], beard: D.beard[3] }, C)}</g>`);
   s.push(house(h3[0], h3[1], h3[2], h3[3], h3[4], C), oreHeap(...L.oreBottom[1], 1, rnd, C), house(h4[0], h4[1], h4[2], h4[3], h4[4], C));
   s.push(ropeway(C));
   // Oben (meist unter der Spielleiste)
@@ -582,4 +593,24 @@ export function mineOverSvg(sc, c, ext = {}) {
   for (const fl of sc.flags) if (fl.kind === 'gong') s.push(gongSvg(c.gong, C));
   s.push(`<rect x="-600" y="-400" width="2100" height="1460" fill="url(#m-light)"/>`);
   return s.join('');
+}
+
+// B-283: bewegte Teile der Siedlung für die Bewegungsschicht (nm-maps/mine.js), SVG ohne transform in Figur-px
+// (Fußpunkt bzw. Aufhängung bei 0,0), Lagen at in Rahmen-px. Zwerge: Schmied, Hauer, Wache, Hornbläser (wippen),
+// Lore mit Schieber-Zwerg (fährt, Zwerg wippt), Kübel der Seilbahn (wandern am Seil). Auge: Augenmitten des Steinwächters.
+export function mineFigures(C) {
+  const L = MINE_LAYOUT, D = C.dwarf;
+  const dw = (id, at, o) => ({ id, at, ...dwarfFigure({ smock: D.smock[o.i], beard: D.beard[o.i], ...o }, C) });
+  const dwarves = [
+    dw('smith', L.smith, { i: 0, tool: 'hammer' }),
+    dw('miner', L.miner, { i: 1, tool: 'pick', dir: -1, lampHelm: true }),
+    dw('guard', L.guard, { i: 2, tool: 'axe', dir: -1, horns: true }),
+    dw('horn', L.horn, { i: 4, tool: 'horn', horns: true }),
+  ];
+  const pusher = dwarfFigure({ smock: D.smock[3], beard: D.beard[3] }, C);
+  const cart = { at: L.cart, cart: oreCart(0, 0, C), pusher: { ...pusher, offset: [-24, 8] } };
+  const buckets = L.ropeway.buckets.map((x) => ({ at: [x, ROPE.hang], svg: bucketSvg(0, 0, C) }));
+  const [ax, ay, k] = L.statue; // Augen im Wächter: Mitte (x ± 13, y - 25) um (24, 120), Maßstab k
+  const eyes = [-13, 13].map((dx) => [f(ax + dx * k), f(ay - 25 * k)]);
+  return { dwarves, cart, buckets, eyes };
 }

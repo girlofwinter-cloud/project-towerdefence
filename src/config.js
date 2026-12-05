@@ -457,6 +457,21 @@ export const TUNNEL_STYLE = {
   // Flackern in 2 Stufen (Deckkraft 1 <-> 0,25) mit Periode 0,6 s; bei reduced motion dauerhaft hell
   eyes: [[-12, -5], [4, -5]], eyeSize: [8, 5], eyeColor: '#ffe27a', eyeGlowR: 18, eyeGlowY: -3, eyeGlowAlpha: 0.5,
   eyeFlicker: [1, 0.25], eyePeriod: 0.6,
+  // B-283 (Entwurf des designers, Variante2): bei Warnung puffen Staubwolken aus dem Mund und die Helmlampe flackert hart.
+  // Staub: Kreise [x, y, r] relativ zur Kachelmitte, Füllung stone-a, Kontur stone-b 1 px; je Kreis Phasen-Gruppe
+  // i % 3 mit Versatz puffShift s; Puff puffPeriod s (ease-out), Maßstab puffScale, Deckkraft puffAlpha; reduced motion:
+  // stehende Wolke (Maßstab 1, Deckkraft puffStill). Lampe: Mitte lamp, Radius lampR, Verlauf gold-light -> gold-btn-a
+  // (transparent), Flackern lampPeriod s in lampSteps Stufen von lampFlicker[0] nach lampFlicker[1]; reduced: hell
+  puffs: [[0, 16, 8], [-7, 19, 6], [7, 19, 6], [-3, 12, 5], [4, 11, 4.5], [0, 23, 5]],
+  puffFill: '#e3d2b0', puffLine: '#b9a283', puffLineWidth: 1, puffShift: [0, 0.35, 0.7],
+  puffPeriod: 1.1, puffScale: [0.4, 1.5], puffAlpha: [0.9, 0], puffStill: 0.6,
+  lamp: [16, -14], lampR: 16, lampColor: '#ffe27a', lampEdge: 'rgba(255,212,90,0)', lampFlicker: [1, 0.25], lampSteps: 3, lampPeriod: 0.45,
+  // B-283: Profilkopf am Eingang (gateProfile, Blick nach Westen), im Takt unabhängig von Gegnern (Wunsch Mensch): alle
+  // cycle s ein Schub von burst s (zwei Puff-Runden), weich ein- und ausgeblendet über fade s, dann Ruhe; reduced: ruhig.
+  // ein Auge (gemalt 7 x 3,5 bei -9, -7) glüht größer, Glow um seine Mitte; Staubwolke wie am Ausgang, um 90 Grad gedreht
+  // aus dem Mund (Öffnung links unten), Helmlampe vorn oben am Helm. Gleiche Farben, Zeiten und reduced-motion-Regeln
+  entry: { cycle: 6, burst: 1.8, fade: 0.2, eyes: [[-10, -8]], eyeSize: [9, 5.5], glow: [-5.5, -5.25], lamp: [-12, -20],
+    puffs: [[-14, 14, 8], [-17, 7, 6], [-17, 21, 6], [-10, 11, 5], [-9, 18, 4.5], [-21, 14, 5]] },
 };
 export const DEFAULT_MAP_ID = 'meadow';
 
@@ -2116,6 +2131,8 @@ export const NM_MOTION = {
   flicker: { period: 9, curve: [[0, 1], [0.04, 0.25], [0.05, 1], [0.08, 0.1], [0.09, 0.9], [0.10, 0.2], [0.12, 1], [1, 1]],
     dips: [0.04, 0.08], sparks: 3, sparkLife: 0.6, sparkFall: 18, sparkDrift: 8, sparkR: 1.6, glow: 42, glowAlpha: 0.8, coneAlpha: 0.58, cover: 0.85 },
   car: { period: 11, drive: 4.2, from: -180, to: 980, y: 584, fade: 0.25 },
+  // B-283 Bergwerk: Hin-und-her-Fahren (Versatz range px, Periode s); Lore und Seilbahn setzen eigene Werte
+  slide: { period: 7, range: [-60, 120] },
   sprite: 32,
   maxDesktop: 60,
   maxCompact: 28,

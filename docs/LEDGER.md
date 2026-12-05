@@ -595,3 +595,8 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 ### 2026-12-05 – Grand-Prix-Musik lauter (agent/grandprix-musik-lauter)
 - Mensch: Musik auf beiden Ring-Karten etwas zu leise; gain +3 dB: normal 1 -> 1,4, Albtraum 0,33 -> 0,46.
 - npm test grün.
+
+## 2026-12-05 · B-283 Bergwerk-Effekte (orchestrator, developer)
+- Ergebnis: Zwerge wippen, Hammer/Hacke schwingen, Lore und Seilbahn-Kübel fahren (neue Bewegungsart slide), Wächter-Augen flackern; Ausgangstore puffen Staub und Helmlampe flackert bei Warnung; Eingangstor im 6-s-Takt mit Pausen
+- Tests: npm test grün (925); Optik-Zähltest Tunnel-Ausgang 1 → 8 Kreise (Staub + Lampe absichtlich); neue Render- und Painted-Tests
+- Entscheidungen: Mensch will Tor-Effekte wie im designer-Entwurf und Eingang im Takt statt dauerhaft; Hauer auf x 885 (Hacke ragte ins Feld)

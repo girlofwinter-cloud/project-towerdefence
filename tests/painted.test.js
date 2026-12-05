@@ -895,3 +895,82 @@ test('B-282 Bergwerk: Felsterrassen im Seitenrand bis zum Bildrand, ganz außerh
   assert.equal((svg.match(/class="m-fortress"/g) || []).length, 2);
   assert.ok(svg.includes('class="m-gong"'));
 });
+
+// ---------- B-283: Bergwerk-Randfiguren bewegen sich (nm-maps/mine.js, Liste day) ----------
+// Punkte einer Figur (Pfadpunkte bzw. Ecken, um die halbe Strichbreite erweitert), Figur-px
+const figPoints = (els) => els.flatMap((e) => {
+  const w = e.stroke ? e.width / 2 : 0;
+  const pts = e.cmds ? e.cmds.flatMap((c) => { const o = []; for (let i = 1; i + 1 < c.length; i += 2) o.push([c[i], c[i + 1]]); return o; })
+    : [[e.box[0], e.box[1]], [e.box[2], e.box[1]], [e.box[0], e.box[3]], [e.box[2], e.box[3]]];
+  return pts.flatMap(([x, y]) => [[x - w, y - w], [x + w, y + w], [x - w, y + w], [x + w, y - w]]);
+});
+
+test('B-283 Bergwerk: Zwerge wippen, Werkzeuge schwingen, Lore und Kübel fahren, Wächter-Augen flackern, alles im Rand', async () => {
+  const { motionParticles } = await import('../src/render-nightmare.js');
+  for (const compact of [false, true]) {
+    const mp = motionParticles('mine', compact, [], {}, 'normal');
+    const dwarves = mp.filter((p) => p.kind === 'bob' && p.shape === 'figure');
+    assert.deepEqual(dwarves.map((p) => p.fig[0].id), ['mine-smith', 'mine-miner', 'mine-guard', 'mine-horn']);
+    assert.deepEqual(dwarves.filter((p) => p.fig[0].tool).map((p) => p.fig[0].id), ['mine-smith', 'mine-miner'], 'Hammer und Hacke schwingen');
+    assert.ok(dwarves.every((p) => p.amp === 2 && p.period === 2.4 && p.swing.period === 0.9), 'Bauvorlage: 2 px, 2,4 s, 0,9 s');
+    assert.deepEqual(dwarves[0].swing.range, [-35, 25]);
+    const slides = mp.filter((p) => p.kind === 'slide');
+    assert.deepEqual(slides.map((p) => [p.fig[0].id, p.range, p.period]), [['mine-cart', [-60, 120], 7],
+      ...[0, 1, 2, 3].map(() => ['mine-bucket', [-40, 40], 6])], 'Lore 7 s, vier Kübel ±40 px in 6 s');
+    assert.ok(slides[0].fig.some((f) => f.id === 'mine-pusher' && f.bob), 'Schieber-Zwerg fährt mit und wippt');
+    assert.ok(slides.slice(1).every((p) => p.rope), 'Kübel folgen dem Seil');
+    const eyes = mp.find((p) => p.kind === 'pulse' && p.color === '#5fd0c0');
+    assert.equal(eyes?.pts.length, 2, 'zwei Wächter-Augen (map-mine-crystal)');
+    assert.ok(eyes.pts.every(([x, y]) => !inField(x, y)));
+    // Ausdehnung über die ganze Bewegung (Wippen 0 … -amp, Schwung, Fahrweg) liegt ganz außerhalb des Feldes
+    for (const p of mp.filter((q) => q.fig)) {
+      let box = [Infinity, Infinity, -Infinity, -Infinity];
+      const add = (x, y) => { box = [Math.min(box[0], x), Math.min(box[1], y), Math.max(box[2], x), Math.max(box[3], y)]; };
+      for (const f of p.fig) {
+        const k = f.k ?? 1;
+        for (const dx of p.kind === 'slide' ? p.range : [0]) for (const dy of [0, -2]) {
+          const ox = p.x + dx + (f.dx ?? 0), oy = p.y + dy + (f.dy ?? 0) + (p.rope ? 6 : 0); // Seil hängt höchstens 6 px durch
+          for (const [u, v] of figPoints(f.els)) add(ox + u * k, oy + v * k);
+          if (f.tool) for (let a = -35; a <= 25; a++) {
+            const r = (a * f.dir * Math.PI) / 180, [px, py] = f.pivot;
+            for (const [u, v] of figPoints(f.tool)) add(ox + (px + (u - px) * Math.cos(r) - (v - py) * Math.sin(r)) * k, oy + (py + (u - px) * Math.sin(r) + (v - py) * Math.cos(r)) * k);
+          }
+        }
+      }
+      const hit = box[0] < WIDTH && box[2] > 0 && box[1] < HEIGHT && box[3] > 0;
+      assert.ok(!hit, `${p.fig[0].id} bleibt im Rand: ${box.map((v) => v.toFixed(1))}`);
+    }
+  }
+});
+
+test('B-283 Bergwerk: bewegte Teile nicht mehr im festen Bild, Farben aus Tokens, reduced motion steht am Grundplatz', async () => {
+  const fs = await import('node:fs');
+  const { mineOverSvg, mineFigures, MINE_LAYOUT } = await import('../src/painted-mine.js');
+  const { drawNightmareMotion } = await import('../src/render-nightmare.js');
+  const s = createGame({ mapId: 'mine' });
+  const sc = buildPaintedScene(s), c = paletteFor('mine');
+  const over = mineOverSvg(sc, c);
+  assert.ok(!over.includes('m-dwarf') && !over.includes('m-cart'), 'keine Zwerge und keine Lore im festen Bild');
+  assert.ok(!over.includes('y1="621"'), 'keine Kübel im festen Bild');
+  assert.ok(over.includes('class="m-ropeway"') && over.includes('class="m-statue"'), 'Seil, Masten und Wächter bleiben');
+  const F = mineFigures(c.mine);
+  const svg = [...F.dwarves.flatMap((d) => [d.body, d.tool]), F.cart.cart, F.cart.pusher.body, ...F.buckets.map((b) => b.svg)].join('');
+  assert.ok(!svg.includes('transform') && !svg.includes('url('), 'ohne transform und Verlauf (svg-figure.js)');
+  const tokens = JSON.parse(fs.readFileSync(new URL('../docs/design/system/tokens.json', import.meta.url), 'utf8'));
+  const values = new Set(tokens.color.tokens.map((t) => String(typeof t.value === 'string' ? t.value : Object.values(t.value)[0]).toLowerCase()));
+  for (const h of new Set(svg.match(/#[0-9a-fA-F]{6}\b/g))) assert.ok(values.has(h.toLowerCase()), `Farbe ${h} ist kein Token`);
+  // reduced motion: t = 0 und t = 3 gleich, Zwerge am Fußpunkt (erste Verschiebung je Figur), Kübel und Lore ohne Versatz
+  const rec = (t, reduced) => {
+    const calls = [];
+    const ctx = new Proxy({}, { get: (_, k) => (...a) => { calls.push([k, ...a]); return { addColorStop() {} }; }, set: () => true });
+    drawNightmareMotion(ctx, s, t, reduced, false, [], {}, 'normal');
+    return calls;
+  };
+  assert.deepEqual(rec(0, true), rec(3, true), 'reduced motion: alles steht');
+  assert.notDeepEqual(rec(0.3, false), rec(1.1, false), 'ohne reduced motion bewegt sich etwas');
+  const moves = rec(3, true).filter(([k]) => k === 'translate').map(([, x, y]) => [Math.round(x * 10) / 10, Math.round(y * 10) / 10]);
+  const at = ([x, y]) => [x - FRAME_MARGIN, y - FRAME_MARGIN];
+  for (const p of [MINE_LAYOUT.smith, MINE_LAYOUT.miner, MINE_LAYOUT.guard, MINE_LAYOUT.horn, MINE_LAYOUT.cart, ...MINE_LAYOUT.ropeway.buckets.map((x) => [x, 621])]) {
+    assert.ok(moves.some((m) => m[0] === at(p)[0] && m[1] === at(p)[1]), `Grundplatz ${p}`);
+  }
+});

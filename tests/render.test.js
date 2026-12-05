@@ -2364,7 +2364,7 @@ test('B-280 Randfall: Turm-Stufen 1-3 und goldene Türme bekommen je eigenen Hal
 // Ausgangstors (Bauvorlage Karte-Bergwerk: ersetzt den Staub des grauen Baus; Optik-Zähltest umgestellt: Glow-Kreis + 2 Augen)
 test('Render: versteckter Gegner (Tunnel) wird nicht gezeichnet, Augen am Ausgang glühen', async () => {
   const { render } = await import('../src/render.js?tunnel');
-  const { TUNNEL } = await import('../src/config.js');
+  const { TUNNEL, TUNNEL_STYLE } = await import('../src/config.js');
   const s = createGame({ mapId: 'mine' });
   const drawCount = (ui = {}) => { const m = mockCtx({}); render(m.ctx, s, ui); assert.equal(m.depth, 0); return m.counts; };
   const empty = drawCount();
@@ -2381,10 +2381,84 @@ test('Render: versteckter Gegner (Tunnel) wird nicht gezeichnet, Augen am Ausgan
   assert.deepEqual(drawCount(), empty, 'im Stollen: nichts gezeichnet');
   e.dist = a.to - e.speed * TILE * TUNNEL.warnTime * 0.5; // kurz vor dem Austritt: Augen glühen (ein Glow-Kreis, zwei Augen)
   const eyes = drawCount();
-  assert.equal(eyes.arc, (empty.arc || 0) + 1, 'Glow um die Augen am Ausgang');
+  // B-283: dazu 6 Staubkreise und der Schein der Helmlampe (Optik-Zähltest, Entwurf des designers): 1 + 6 + 1 Kreise
+  assert.equal(eyes.arc, (empty.arc || 0) + 1 + TUNNEL_STYLE.puffs.length + 1, 'Glow, Staub und Helmlampe am Ausgang');
   assert.equal(eyes.fillRect, (empty.fillRect || 0) + 2, 'zwei leuchtende Augen');
   e.dist = a.to - e.speed * TILE * TUNNEL.warnTime * 2; // noch weit vor dem Austritt: keine Augen
   assert.deepEqual(drawCount(), empty, 'ohne Warnung leuchtet nichts');
+});
+
+// B-283: Staubwolken aus dem Mund und harte Helmlampe nur am warnenden Ausgang; reduced motion: stehende Wolke, Lampe hell
+test('Render: Bergwerk-Tor puffst Staub und Helmlampe flackert nur bei Warnung, reduced motion steht', async () => {
+  const { render } = await import('../src/render.js?tunnel-puff');
+  const { TUNNEL, TUNNEL_STYLE: S } = await import('../src/config.js');
+  const s = createGame({ mapId: 'mine' });
+  const e = spawnEnemy(s, 'grunt', 1, 1); // Weg 1: Ausgang (4,10)
+  const t = s.tunnels[1][0];
+  e.hidden = true;
+  const arcs = (ui) => {
+    const out = [];
+    const m = mockCtx({});
+    const ctx = new Proxy(m.ctx, { get: (o, k) => (k === 'arc' ? (...a) => { out.push([...a.slice(0, 3), o.globalAlpha]); return o.arc(...a); } : o[k]) });
+    render(ctx, s, ui);
+    return out;
+  };
+  const near = (x, y) => (q) => Math.abs(q[0] - x) < 1e-6 && Math.abs(q[1] - y) < 1e-6;
+  const lamp = near(t.exit.x + S.lamp[0], t.exit.y + S.lamp[1]);
+  e.dist = t.to - e.speed * TILE * TUNNEL.warnTime * 2; // weit vor dem Austritt: nichts
+  assert.ok(!arcs({ reducedMotion: true }).some(lamp), 'ohne Warnung keine Helmlampe');
+  e.dist = t.to - e.speed * TILE * TUNNEL.warnTime * 0.5;
+  const r = arcs({ reducedMotion: true });
+  assert.deepEqual(r.filter(lamp).map((q) => [q[2], q[3]]), [[S.lampR, S.lampFlicker[0]]], 'Lampe hell');
+  for (const [dx, dy, rad] of S.puffs) {
+    assert.deepEqual(r.filter(near(t.exit.x + dx, t.exit.y + dy)).map((q) => [q[2], q[3]]), [[rad, S.puffStill]], `Staub ${dx},${dy} steht`);
+  }
+  assert.deepEqual([S.puffPeriod, S.puffShift, S.puffScale, S.lampPeriod, S.lampSteps], [1.1, [0, 0.35, 0.7], [0.4, 1.5], 0.45, 3]);
+});
+
+// B-283: Profilkopf am Eingang (9,7) im Takt: Schub (Auge, Lampe, Staub), dann Ruhe; reduced motion ruhig; Ausgänge nur bei Warnung
+test('Render: Bergwerk-Eingangstor im Takt mit Pausen, reduced motion ruhig, Ausgänge nur bei Warnung', async () => {
+  const { render, entryBurst } = await import('../src/render.js?tunnel-entry');
+  const { TUNNEL, TUNNEL_STYLE: S } = await import('../src/config.js');
+  const E = S.entry;
+  assert.deepEqual([E.cycle, E.burst, E.fade], [6, 1.8, 0.2]);
+  // Stärke: weich ein (0 -> 1 in fade s), voll, weich aus, dann Pause bis zum nächsten Zyklus
+  assert.equal(entryBurst(0), 0);
+  assert.ok(Math.abs(entryBurst(0.1) - 0.5) < 1e-9);
+  assert.equal(entryBurst(0.9), 1);
+  assert.ok(Math.abs(entryBurst(1.7) - 0.5) < 1e-9);
+  for (const t of [1.8, 3, 5.9]) assert.ok(entryBurst(t) < 1e-9, `Pause bei ${t} s`);
+  assert.equal(entryBurst(6.9), 1, 'nächster Zyklus');
+  const s = createGame({ mapId: 'mine' });
+  const t = s.tunnels[0][0];
+  const draw = (sec, reducedMotion = false) => {
+    const arcs = [], rects = [];
+    const m = mockCtx({});
+    const ctx = new Proxy(m.ctx, { get: (o, k) => (k === 'arc' ? (...a) => { arcs.push([...a.slice(0, 3), o.globalAlpha]); return o.arc(...a); }
+      : k === 'fillRect' ? (...a) => { rects.push(a); return o.fillRect(...a); } : o[k]) });
+    const orig = performance.now;
+    performance.now = () => sec * 1000;
+    try { render(ctx, s, { reducedMotion }); } finally { performance.now = orig; }
+    return { arcs, rects };
+  };
+  const near = (x, y) => (q) => Math.abs(q[0] - x) < 1e-6 && Math.abs(q[1] - y) < 1e-6;
+  const eye = (r, w, g) => r.rects.some(([x, y, a, b]) => x === w.x + g.eyes[0][0] && y === w.y + g.eyes[0][1] && a === g.eyeSize[0] && b === g.eyeSize[1]);
+  const lamp = (r) => r.arcs.some(near(t.entry.x + E.lamp[0], t.entry.y + E.lamp[1]));
+  const dust = (r) => E.puffs.filter(([dx, dy]) => r.arcs.some(near(t.entry.x + dx, t.entry.y + dy))).length;
+  // Im Schub (ohne Gegner): Auge glüht, Lampe, 6 Staubkreise
+  const on = draw(6 * 100 + 0.9);
+  assert.ok(eye(on, t.entry, E) && lamp(on) && dust(on) === E.puffs.length, 'Schub: Auge, Lampe, Staub');
+  assert.ok(E.puffs.every(([dx]) => dx < 0), 'Staub kommt links aus dem Mund (Stollen nach Westen)');
+  // Pause und reduced motion: Tor ruhig wie im Bild
+  for (const r of [draw(6 * 100 + 4), draw(6 * 100 + 0.9, true)]) assert.ok(!eye(r, t.entry, E) && !lamp(r) && dust(r) === 0, 'ruhig');
+  // Ausgänge: ohne Warnung ruhig, mit Warnung an (4,10)
+  const exits = s.tunnels.flat().map((x) => x.exit);
+  for (const x of exits) assert.ok(!eye(on, x, { eyes: S.eyes, eyeSize: S.eyeSize }), 'Ausgang ohne Warnung ruhig');
+  const e = spawnEnemy(s, 'grunt', 1, 1);
+  const down = s.tunnels[1][0];
+  e.dist = down.to - e.speed * TILE * TUNNEL.warnTime * 0.5;
+  e.hidden = true;
+  assert.ok(eye(draw(6 * 100 + 4, true), down.exit, { eyes: S.eyes, eyeSize: S.eyeSize }), 'warnender Ausgang an, auch in der Eingangs-Pause');
 });
 
 // B-282: Augen leuchten am richtigen Ausgang (Lage aus TUNNEL_STYLE.eyes relativ zur Kachelmitte), flackern in 2 Stufen,
