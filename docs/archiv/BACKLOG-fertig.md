@@ -585,3 +585,15 @@ Ersetzt die Skizzen-Optik (Filter) durch das ausgearbeitete Design. Nur Optik, M
   - Gegner im Tunnel werden von Türmen und Fähigkeiten nicht getroffen; Unit-Test in `tests/game`.
   - Perfektes Spiel bis Welle 20 möglich; Spieltest des Menschen auf dem Testserver.
   - Ein- und Ausgänge auf einen Blick lesbar.
+
+## Bergwerk: Effekte auf der Karte (freigegeben 2026-12-05, nur Optik)
+
+### B-283: Bergwerk: Randfiguren und Maschinen bewegen sich
+- Status: fertig
+- Aufwand: M
+- Idee: Mensch 05.12.: alle Animationen aus der Bauvorlage docs/design/elemente/Karte-Bergwerk.md (Abschnitt „Zustände“ und „Rand: Zwergensiedlung“), die noch fehlen. Rauch, Glut und Laterne gibt es schon (src/nm-maps/mine.js). Neu: 5 Zwerge wippen (2 px, 2.4 s), Hammer des Schmieds und Hacke des Hauers schwingen (−35°…25°, 0.9 s), Lore mit Schieber-Zwerg fährt (−60…+120 px, 7 s), Seilbahn-Kübel wandern ±40 px (6 s, hin und her), Augen des Steinwächters flackern (crystal). Banner entfallen (Mensch will keine blauen Flaggen). Vorhandene Arten der Bewegungsschicht (render-nightmare.js: bob, blink, car, spin, flicker …) wiederverwenden; neue Art nur mit Begründung. Bewegte Teile dürfen dann nicht mehr fest im SVG stehen.
+- Akzeptanzkriterien:
+  - Alle genannten Animationen sichtbar auf Desktop und Handy quer, nur im Rand (nichts ragt ins Feld).
+  - reduced motion: alles steht, Figuren an ihrem Grundplatz.
+  - Tunnel-Warnaugen an den Toren unverändert.
+  - Test in tests/render.test.js oder tests/painted.test.js (z. B. Bewegungsliste von mine enthält die neuen Arten, Lagen im Rand).
