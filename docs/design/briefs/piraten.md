@@ -1,12 +1,12 @@
 # Brief: Pirateninseln (Schatzkarte)
-Stand: 2026-12-05 · Status: vorschlag
+Stand: 2026-12-05 · Status: umgesetzt (B-289)
 
 ## Kern
 Eine Piratenkarte im Look einer Schatzkarte. Gebaut wird nur auf 3 bis 4 Inseln, und die Gegner ziehen vom Piratenschiff über Inseln und Brücken zum Schatz-X. · Stimmung: Abenteuer, Karibik, Schatzsuche · Warum: Es gibt noch keine Karte, auf der der Bauplatz die eigentliche Herausforderung ist. Wasser und Brücken gibt es schon (Wiese, Vulkan), dort aber nur als Beiwerk.
 
 ## Spieler-Erlebnis
 - Neue Entscheidung: Der Platz ist knapp. Welche Insel bekommt welche Türme, und wo nutzt man Hai und Strudel aus?
-- Kleine Helfer im Wasser: Der Hai beißt an einer Brücke, der Strudel bremst an einer anderen. Beide verändern die Platzwahl, ersetzen aber keinen Turm.
+- Helfer im Wasser: Der Hai frisst ab und zu einen Gegner auf der Brücke. Der Strudel ist nur Deko (Mensch 05.12.).
 
 ## Umfang
 - Dazu: neue Karte; Bauen nur auf Inseln (Wasser ist nicht bebaubar); Weg über Inseln (Sandpfad) und Brücken; Hai und Strudel als feste, automatische Karten-Effekte; Start am Piratenschiff, Ausgang an der Schatztruhe beim X.
@@ -17,8 +17,8 @@ Eine Piratenkarte im Look einer Schatzkarte. Gebaut wird nur auf 3 bis 4 Inseln,
 - Bauplatz: Die Inseln sind zusammen etwa 35 bis 45 % des Felds, in 3 bis 4 Inseln. Die Kacheln folgen der gemalten Küstenlinie (Optik vor Kachelform).
 - Wege: Die Zahl schlägt der designer vor (Richtwert: ein Weg, 3 Inseln, 2 bis 3 Brücken; oder zwei Schiffe, deren Wege sich auf der Schatzinsel treffen).
 - Hai: Er liegt im Wasser an einer Brücke und frisst ab und zu (zufällig, Ø 20 s) einen Gegner auf der Brücke komplett, egal welchen (auch Boss, Panzer, Schild). Gold wie bei einem Abschuss, auch im Albtraum (Mensch 05.12.). Die Zahlen stehen in `config.js`.
-- Strudel: Er liegt neben einer Brücke und bremst Gegner dort kurz. Er ist klein und würzig, kein Frostturm-Ersatz.
-- Damit die Karte durch Hai und Strudel nicht leichter wird, wird sie an anderer Stelle etwas härter (Wellen oder Weglänge).
+- Strudel: Er liegt neben einer Brücke und ist reine Optik ohne Wirkung (Mensch 05.12.: „Strudel bleibt so“).
+- Schwierigkeit nach Spieltest des Menschen (05.12., „zu leicht“): Gegner +10 % Leben, drei zusätzliche Palmen-Hindernisse auf der Westinsel.
 - Schwierigkeit: mittel-schwer, Platz in der Kartenreihenfolge nach dem Vulkan. Ein perfektes Spiel bis Welle 20 ohne Lebensverlust muss möglich sein (Sims nur als Leitplanke, der Spieltest des Menschen ist der Maßstab).
 - Effekte wiederverwenden: Wasser und Brücken von der Wiese bzw. vom Vulkan; neue Effekte (Haiflosse, Strudel) begründen.
 - Optik, zwei Zielbild-Varianten:

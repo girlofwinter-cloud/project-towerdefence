@@ -770,3 +770,9 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 - Tests: npm test 955 grün; e2e 166 grün, 3 rot (Regal Kapitel 3 bei Handy-Größen, Name zu lang); test:balance 32 grün, 2 rot (perfektes Spiel pirates 4/10, Stufe 3 nicht übermächtig)
 - Entscheidungen: Rollen orchestrator, developer. Layout nach designer-Vorschlag mit mehr Baufläche; Balancing erst ganz am Ende (Mensch), nichts getunt; bestehende Tests nur bei Kartenzahl/Reihenfolge nachgezogen
 - Offen: Mensch spielt auf dem Testserver; Regal-Lösung (Design); ob die 2 Balancing-Tests bis zum Balancing rot bleiben oder übersprungen werden
+
+## 2026-12-05 – B-289 Pirateninseln (orchestrator, designer, developer)
+- Neue Karte `pirates` in Kapitel 3: grauer Weg, dann gemalte Comic-Optik als fertige SVG-Szene (Hai, Strudel, Kringel animiert), Menü-Vorschau aus der Szene.
+- Hai frisst zufällig (Ø 20 s) einen Gegner auf der Brücke komplett, Gold wie Abschuss, Biss-Figur und -Ton; Strudel nur Optik.
+- Schwierigkeit nach Spieltest des Menschen: Gegner +10 % Leben, 3 Palmen-Hindernisse mehr; pirates in 2 Balancing-Tests vorerst ausgenommen.
+- Regal-e2e auf Wunsch des Menschen: unter 1280 px bis 3 Zeilen, kein Abschneiden-Check.
