@@ -700,3 +700,8 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 - Lampe + Schein raus, Topfpflanze in Lücke 1; Sonnenstrahl wie Mondstrahl (hinter Büchern), Staub D 4 / Q 2 / K 2, blass.
 - Optik-Zähltests angepasst (Lampe→Pflanze, Strahl 0→1, Staub 10/6/4→4/2/2, Staub im Strahl statt Lampenschein).
 - npm test grün, e2e screens grün.
+
+## 2026-12-05 · Menü · Buch aufschlagen mit echter Aufnahme
+- Ergebnis: fertig, Branch agent/buch-sound; book-open.m4a (Kenney RPG Audio, CC0: bookOpen + bookFlip2 gemischt, 0,47 s), neue Gruppe SOUND.menuSamples, Albtraum mit rate 0,78; Synthese bleibt Ersatz
+- Tests: npm test 940 grün (neuer Test in sound.test.js), Mensch hat im Testserver angehört und freigegeben
+- Offen: nichts
