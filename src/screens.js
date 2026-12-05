@@ -340,7 +340,7 @@ export function bookView(card, view, progress, runs = {}, { endlessReady = true,
     const status = bestWave > 0 ? `Beste Welle ${bestWave} / ${MAX_WAVES}${badge > 0 ? ` · ${BADGE_TIERS[badge - 1]} erreicht` : ''}` : 'Noch nicht gespielt';
     const subs = [`Welle ${MAX_WAVES} im Albtraum schaffen.`, `Welle ${MAX_WAVES} ohne Lebensverlust.`, `Ohne Lebensverlust und ${cond[2]}.`];
     const next = badge < BADGE_TIERS.length ? `${BADGE_TIERS[badge]}-Abzeichen` : 'Alle Abzeichen geholt';
-    const nextSub = badge < BADGE_TIERS.length ? subs[badge] : 'Der Nacht-Look dieser Karte ist frei.';
+    const nextSub = badge < BADGE_TIERS.length ? subs[badge] : 'Der Albtraum-Look dieser Karte ist frei.';
     return { name, status, nextHead: 'Als Nächstes', next, nextSub, goals,
       primary: { kind: 'play', text: 'Albtraum spielen', short: 'Albtraum spielen', target: id }, ribbon };
   }
@@ -1229,8 +1229,8 @@ export function cosPreviewView(view, key) {
   }
   const name = MAPS[r.mapId].name;
   const cond = badgeConditions(r.mapId);
-  return { key: r.key, title: `Vorschau: ${name}`, state, kind: 'night', mapId: r.mapId, unlocked: r.unlocked, nightLabel: `Nacht-Look · ${r.style}`,
-    text: `Im Nacht-Look spielst du ${name} im Albtraum-Aussehen (${r.style}), auch im Normalmodus. Nur Optik, keine Spielwerte.`,
+  return { key: r.key, title: `Vorschau: ${name}`, state, kind: 'night', mapId: r.mapId, unlocked: r.unlocked, nightLabel: `${COSMETICS.night.name} · ${r.style}`,
+    text: `Im ${COSMETICS.night.name} spielst du ${name} im Aussehen des Albtraums (${r.style}), auch im Normalmodus. Nur Optik, keine Spielwerte.`,
     unlockTitle: r.unlocked ? `Freigeschaltet mit Gold auf ${name}` : `Gold-Abzeichen auf ${name} holen`,
     unlockText: `${cond.join(', ')}. Du hast: ${tierName(r.tier)}.` };
 }

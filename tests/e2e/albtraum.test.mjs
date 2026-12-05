@@ -81,7 +81,7 @@ test('B-184 1280x800: Umschalter, Slots, Albtraum-Knopf und Gold-Chip in SollgrÃ
   assert.ok(medal.y >= 0, 'Medaille im Fenster');
   assert.equal(await page.locator('#overlay-title').textContent(), 'Albtraum besiegt!');
   assert.match(await page.locator('#end-nm-title').textContent(), /Gold-Abzeichen$/);
-  assert.match(await page.locator('#end-reward').textContent(), /Neue Belohnung freigeschaltet: Nacht-Look/);
+  assert.match(await page.locator('#end-reward').textContent(), /Neue Belohnung freigeschaltet: Albtraum-Look/);
   for (const id of ['#restart', '#to-maps']) assert.ok((await box(page, id)).height >= 46);
   assert.deepEqual(errors, []);
   await ctx.close();

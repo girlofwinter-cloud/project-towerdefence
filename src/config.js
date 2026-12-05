@@ -2098,7 +2098,7 @@ export const BADGE_TIERS = ['Bronze', 'Silber', 'Gold'];
 // B-185: Kosmetik-Belohnungen aus dem Albtraum-Modus (nur Aussehen, keine Spielwerte).
 // night: Nacht-Look je Karte, frei mit Gold-Abzeichen auf dieser Karte; goldTowers: goldene Türme, frei mit Gold auf allen Karten.
 export const COSMETICS = {
-  night: { name: 'Nacht-Look', unlock: 'Gold im Albtraum auf dieser Karte' },
+  night: { name: 'Albtraum-Look', unlock: 'Gold im Albtraum auf dieser Karte' },
   goldTowers: { name: 'Goldene Türme', unlock: 'Gold im Albtraum auf allen Karten' },
 };
 

@@ -654,3 +654,7 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 ### 2026-12-05 – Normal-Menü: Musik immer (agent/menue-musik-immer)
 - `musicLevel`: Startbildschirm in der Normal-Ansicht (menu 'normal') spielt wie das Albtraum-Menü immer mit voller Lautstärke, auch nach Sieg/Niederlage und in der Pause.
 - Ton aus und Musik-Schieber wirken weiter. Test in `tests/sound.test.js`; Unit + e2e grün.
+
+### 2026-12-05 · Wording Albtraum-Look
+- Kosmetik "Nacht-Look" heißt sichtbar jetzt "Albtraum-Look" (Aussehen-Menü, Vorschau, Belohnung, Siegtext).
+- Nur UI-Text in config.js/screens.js, Text-Tests angepasst; Unit + e2e grün.

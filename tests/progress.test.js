@@ -492,7 +492,7 @@ function withBadges(badges) {
 const allGold = () => withBadges(Object.fromEntries(MAP_ORDER.map((id) => [id, GOLD_BADGE])));
 
 test('B-185: Kosmetik-Definitionen mit deutschen Namen', () => {
-  assert.equal(COSMETICS.night.name, 'Nacht-Look');
+  assert.equal(COSMETICS.night.name, 'Albtraum-Look');
   assert.equal(COSMETICS.goldTowers.name, 'Goldene Türme');
 });
 
