@@ -406,7 +406,6 @@ export const MAPS = {
       [5, 12], [6, 12], [7, 12], [8, 12], [9, 12], [10, 12]],
     obstacleReason: 'Hier steht der Berg',
     flagTiles: [], // Wellenanzeige als Bronzegong im oberen Rand (theme.painted.gong), keine Fahnen-Kachel im Feld
-    noNightmare: true, // Albtraum kommt später (eigener Brief)
     noEndless: true,
     modifiers: { enemySpeed: 0.8, enemyHp: 0.8 }, // Spieltest Mensch 04.12.: bei 0.65 sterben Gegner vor den Stollen; 0.8 Leben, 0.8 Tempo
     // B-282: Variante 2 "Canyon" (Bauvorlage Karte-Bergwerk, Tokens map-mine-*, wood-*): Gleisweg, Berg mit Gipfeln,
@@ -470,6 +469,12 @@ export const TUNNEL_STYLE = {
   // cycle s ein Schub von burst s (zwei Puff-Runden), weich ein- und ausgeblendet über fade s, dann Ruhe; reduced: ruhig.
   // ein Auge (gemalt 7 x 3,5 bei -9, -7) glüht größer, Glow um seine Mitte; Staubwolke wie am Ausgang, um 90 Grad gedreht
   // aus dem Mund (Öffnung links unten), Helmlampe vorn oben am Helm. Gleiche Farben, Zeiten und reduced-motion-Regeln
+  // B-287b Albtraum (Bergwerk): Staub nm-mine-dust mit ink-Kontur 1,2 px; Grubenlaterne des warnenden Ausgangs
+  // (nm-maps gateLamps, Fuß x, y) wechselt auf gold-light: Körper 7 x 9 über dem Fuß, Glow r lampR um (x, y - 4),
+  // Flackern lampPeriod s in lampSteps Stufen (1 <-> 0,2); reduced motion: hell
+  // lampBody [Breite, Höhe] über dem Fuß (Mitte x), lampGlowDy Versatz der Glow-Mitte, lampLineWidth Kontur des Körpers
+  nightmare: { puffFill: '#c8c0d8', puffLine: '#2b1a10', puffLineWidth: 1.2, lampR: 30, lampPeriod: 0.3, lampFlicker: [1, 0.2],
+    lampBody: [7, 9], lampGlowDy: -4, lampLineWidth: 1.5 },
   entry: { cycle: 6, burst: 1.8, fade: 0.2, eyes: [[-10, -8]], eyeSize: [9, 5.5], glow: [-5.5, -5.25], lamp: [-12, -20],
     puffs: [[-14, 14, 8], [-17, 7, 6], [-17, 21, 6], [-10, 11, 5], [-9, 18, 4.5], [-21, 14, 5]] },
 };
@@ -2099,6 +2104,7 @@ export const SOUND = {
         volcano: { file: 'music-nightmare-volcano', gain: 0.78 },
         graveyard: { file: 'music-nightmare-graveyard', gain: 2.55 }, // Casket (Mensch 05.12.), RMS 0,049 (leise Aufnahme)
         race:    { file: 'music-nightmare-race', gain: 0.46 }, // Hyper Ultra-Racing (Mensch 05.12.), RMS 0,385; +3 dB (Mensch: zu leise)
+        mine:    { file: null, gain: 1 }, // B-287a: Albtraum-Musik offen (Brief), bis dahin Kartentitel
       },
       menu: 'twin', // B-284: Startbildschirm in der Albtraum-Ansicht spielt den Albtraum-Titel dieser Karte (mit dessen gain)
     },
@@ -2124,6 +2130,7 @@ export const GOLD_CONDITIONS = {
   volcano: { kind: 'noAbilities', label: 'ohne Fähigkeiten' },
   graveyard: { kind: 'noAbilities', label: 'ohne Fähigkeiten' },
   race:    { kind: 'noAbilities', label: 'ohne Fähigkeiten' }, // B-277: Albtraum auf dem Ring, Regel wie überall
+  mine:    { kind: 'noAbilities', label: 'ohne Fähigkeiten' }, // B-287a: Bergwerk-Albtraum, Regel wie überall (Brief)
 };
 
 // B-183: Albtraum-Abzeichen je Karte, Index + 1 = Stufe (1 Bronze: Welle 20 geschafft, 2 Silber: ohne Lebensverlust,
@@ -2191,6 +2198,12 @@ export const NM_MOTION = {
   car: { period: 11, drive: 4.2, from: -180, to: 980, y: 584, fade: 0.25 },
   // B-283 Bergwerk: Hin-und-her-Fahren (Versatz range px, Periode s); Lore und Seilbahn setzen eigene Werte
   slide: { period: 7, range: [-60, 120] },
+  // B-287c Bergwerk-Albtraum: Geister-Zwerge (Option ghost von bob/slide): Deckkraft alpha (Lore mit Schieber cartAlpha),
+  // Hof hinter jedem Zwerg: Ellipse [x, y, rx, ry] im Figur-Maßstab in nm-mine-ghost-halo, Deckkraft haloAlpha
+  ghost: { alpha: 0.54, cartAlpha: 0.5, halo: [0, -14, 13, 18], haloColor: '#cfefff', haloAlpha: 0.5 },
+  // B-287b/c Außenrand (Rahmen-px): ein Zusatz erscheint nur ganz im sichtbaren Rand (Seitenzone >= a + fit) und nicht
+  // im Eckbereich corner px um die Bildecken (nur Terrassen-Zusätze)
+  rim: { fit: 24, corner: 120 },
   sprite: 32,
   maxDesktop: 60,
   maxCompact: 28,

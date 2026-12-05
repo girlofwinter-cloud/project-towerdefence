@@ -16,11 +16,11 @@ Koordinaten wie `docs/design/elemente/Karte-Bergwerk.md`: **Rahmen-px** (Bild 90
 Glow = Kreis mit radialem Verlauf (Stopps 0: Deckkraft 0.75, 0.45: 0.28, 1: 0) in der Glow-Farbe, Deckkraft pulsiert lo↔hi (Art `pulse` aus `render-nightmare.js`).
 | Lichtinsel | Lage (Rahmen-px) | r | Farbe | lo↔hi, Periode |
 |---|---|---|---|---|
-| Kristall Berg (vorhanden, `MOUNT_CRYSTALS`) | (600,404) s0.8 · (330,540) s0.8 · (430,520) s0.7 | 34·s, Mitte (x, y−8·s) | `nm-mine-crystal-glow` #5ff0d0 | 0.45↔0.85, 3.6/4.6/5.6 s versetzt 0.4 s |
+| Kristall Berg (vorhanden, `MOUNT_CRYSTALS`) | (600,404) s0.8 · (330,540) s0.8 · (430,520) s0.7 | 34·s, Mitte (x, y−8·s) | `nm-mine-crystal-glow` #5ff0d0 | 0.45↔0.85, 3.6 s für alle Kristalle, Phase je Gruppe zufällig (B-287b, statt 3.6/4.6/5.6 s) |
 | Kristallgruppe rechts (vorhanden) | (884,120) s1.1 | 37 | dto. | dto. |
 | Kristallgruppen neu im Rand (`crystal(x,y,s,C)` wiederverwenden) | (−48,150) s1.0 · (−36,350) s0.9 · (944,300) s1.0 · (950,540) s0.9 · (470,652) s0.7 · (−56,560) s0.8 | 34·s | dto. | dto. |
-| Erzadern (Gipfel 0,2,4,6,10,11,14,15; Startpunkte x0,y0 unten) | Pfad `M x0 y0 l-5 8 l4 5 l-6 9 l3 6` | – | Kern `nm-mine-vein` #ffc860 2 px (Palette `vein`), Schein `nm-mine-vein-glow` #ff9a3a 5 px, Blur 2.2 | Schein 0.35↔0.85, 4.0/4.7/5.4 s, versetzt 0.5 s |
-| Grubenlaternen grün (vorhandene `lantern(x,y,C)`, Körper = Palette `goldA`) | Eingang (9,7): (403,340) · Ausgang (16,7): (731,352) · Ausgang (4,10): (251,472) · Bergtor (468,34, vorhanden) | 22, Mitte (x, y−4) | `nm-mine-lamp` #9af07a | 0.45↔0.8, 2.6 s, versetzt 0.6 s |
+| Erzadern (Gipfel 0,2,4,6,10,11,14,15; Startpunkte x0,y0 unten) | Pfad `M x0 y0 l-5 8 l4 5 l-6 9 l3 6` | – | Kern `nm-mine-vein` #ffc860 2 px (Palette `vein`), Schein `nm-mine-vein-glow` #ff9a3a 5 px, Blur 2.2 | Schein 0.35↔0.85, 4.0 s für alle Adern, Phase je Ader zufällig (B-287b, statt 4.0/4.7/5.4 s) |
+| Grubenlaternen grün (vorhandene `lantern(x,y,C)`, Körper = Palette `goldA`) | Eingang (9,7): (403,340) · Ausgang (16,7): (729,352) (B-287b: statt 731, sonst Mitte auf der bebaubaren Kachel (17,7)) · Ausgang (4,10): (251,472) · Bergtor (468,34, vorhanden) | 22, Mitte (x, y−4) | `nm-mine-lamp` #9af07a | 0.45↔0.8, 2.6 s, versetzt 0.6 s |
 | Letzte Glut Schmiede links | (36,430) | 16 | `nm-mine-ember` #ff7a3a | 0.3↔0.7, 3 s |
 | Augen Steinwächter (vorhanden `FIG.eyes`) | (11.6,100) · (32.4,100) | 8, Kern r 2 #bffff0 | `nm-mine-crystal-glow` | 0.2↔0.9, 1.8 s |
 
@@ -53,7 +53,7 @@ Laternen hängen an einem Strich `ink` 2 px von (x, y−13) bis (x, y−24). Fel
 
 ### Warnung am Tor (Hinweis vor dem Auftauchen)
 - Logik und Werte von B-283 unverändert (`tunnelExitWarnings`, `TUNNEL.warnTime` 0.6 s, `TUNNEL_STYLE`: Tor-Augen 8×5 `gold-light` mit Glow r 18, 6 Staubwolken, Helmlampe).
-- Im Albtraum: Staubfarbe `nm-mine-dust` #c8c0d8 mit `ink`-Kontur 1.2 px (statt `stone-b`), Kontrast zu `nm-mine-2` 6,3:1. Die grüne Grubenlaterne am warnenden Ausgang (731,352 bzw. 251,472) wechselt auf `gold-light` #ffe27a, Glow r 30, Flackern 0.3 s (0.2↔1). Die ruhigen Tor-Augen sind im Albtraum dunkel (Palette `eye`), darum hebt sich die Warnung stärker ab als normal.
+- Im Albtraum: Staubfarbe `nm-mine-dust` #c8c0d8 mit `ink`-Kontur 1.2 px (statt `stone-b`), Kontrast zu `nm-mine-2` 6,3:1. Die grüne Grubenlaterne am warnenden Ausgang (729,352 bzw. 251,472) wechselt auf `gold-light` #ffe27a, Glow r 30, Flackern 0.3 s (0.2↔1). Die ruhigen Tor-Augen sind im Albtraum dunkel (Palette `eye`), darum hebt sich die Warnung stärker ab als normal.
 
 ### Außenrand (breite Fenster, `ext` l/r)
 Grundlage ist der vorhandene Außenrand der Normal-Fassung: `terracesSvg(ext, C)` / `rimTerraces(ext)` in `painted-mine.js` (Felsterrassen ab `TERRACES.first` 44 px außerhalb der Bildkante, je `TERRACES.width` 160 px, höchstens `max` 3 je Seite, Deko-Raster `decoStep` 110 px mit Felswohnung, Stolleneingang, Laterne, Felsband). **Formen, Kanten und Deko-Auswahl bleiben**, der Albtraum ändert nur Farben und legt Zusätze darauf. Koordinaten: `a` = Abstand nach außen ab Bildkante (links x = −a, rechts x = 900 + a), `y` in Rahmen-px.
@@ -69,12 +69,15 @@ Grundlage ist der vorhandene Außenrand der Normal-Fassung: `terracesSvg(ext, C)
   | 0.42–0.48 | Umgekippte Lore | `cartTipped(x, y, 95)` links bzw. `−100` rechts |
   | ≥ 0.48 | nichts (Rand bleibt ruhig) | – |
 - **Geister-Zwerge im Außenrand** (fest, nur gezeichnet, wenn `ext` der Seite ≥ a + 40; Geister-Palette, Deckkraft 0.54, Hof, Bewegung wie die Siedlungs-Geister; Terrassen-Deko im Umkreis 30 px um den Fußpunkt entfällt):
-  - links: Hauer mit Hacke (`tool: 'pick'`, `dir: 1`, `lampHelm: true`) bei a 124, y 280 · Wache mit Axt (`tool: 'axe'`, `horns: true`) bei a 140, y 560
+  - links: Hauer mit Hacke (`tool: 'pick'`, `dir: 1`, `lampHelm: true`) bei a 90, y 260 (B-287c, Mensch 05.12.: statt a 124, y 280, damit bei 1920x1080 mit Seitenzone ca. 137 links 2 Geister sichtbar sind; ≥ 40 px Abstand zu den festen Randteilen und zum Schmied) · Wache mit Axt (`tool: 'axe'`, `horns: true`) bei a 140, y 560
   - rechts: Schmied mit Hammer (`tool: 'hammer'`, `dir: -1`) bei a 124, y 240 · Schieber ohne Lore (`tool: 'push'`, `dir: -1`) bei a 130, y 520
   - Kittel/Bart-Index für die Form egal (alles Geisterfarbe).
 - **Feste Teile am inneren Außenrand** (a 0–78, aus der Zeichenfläche, sichtbar ab `ext` ≥ 78): Kristalle (−48,150) (−36,350) (−56,560) (944,300) (950,540) mit Glow; Knochen (−52,640) (−60,300) (950,380), Schädel (−40,612); Lore (−40,498,170°); Spitzhacke (−30,410,60°); liegende Laterne (−26,470). Diese Teile gelten für die erste Zone vor den Terrassen; die Terrassen-Regel oben füllt alles weiter außen.
 - **Ecken-Spinnweben** sitzen an den echten Bildecken (bei `ext` an (−ext.l, −ext.t), (900+ext.r, −ext.t), (−ext.l, 660+ext.b), (900+ext.r, 660+ext.b)), r 70 oben / 60 unten.
 - **Wege und Gleise:** Weg B2 (links, Zeile 12) und A2 (rechts, Zeile 11) enden wie normal an den Festungen; das Gleis unten `M90 654 H810` bleibt. Keine neuen Wege im Außenrand.
+- **Anschnitt-Regel (B-287b/c, Mensch 05.12.):** jeder Zusatz im Außenrand (Terrassen-Zusätze, feste Teile der Zone a 0–78, Glows, Stollen-Augen, im Albtraum auch die Terrassen-Deko) erscheint nur, wenn die Seitenzone bis a + 24 px reicht (Geister a + 40), nie angeschnitten am Bildrand (`NM_MOTION.rim.fit`).
+- **Ecken frei (B-287b/c):** im Bereich 120 px um die echten Bildecken keine Terrassen-Zusätze, dort nur die Ecken-Spinnweben (`NM_MOTION.rim.corner`).
+- **Handy (B-287b):** die Glows der Terrassen (Laternen, Kristalle) pulsieren nur am Desktop; auf dem Handy kein Glow-Puls, die Laternen behalten nur ihr festes Licht der Form (`m-glow`).
 - **Dichte-Grenze:** je Terrasse höchstens 3 Glows (Kristall + Laterne zusammen); überzählige Zusätze dieser Terrasse entfallen in Rasterreihenfolge.
 - **Oben/unten (`ext.t`/`ext.b`):** keine Zusätze außer den Terrassen der Seiten (laufen schon über `y0`/`y1` hinaus) und den Ecken-Spinnweben.
 
@@ -87,7 +90,7 @@ Palette für `src/nm-maps/mine.js` → `painted` (flache Überschreibung, gleich
 painted: {
   ground: ['#44485e', '#3a3e54', '#30344a'],            // nm-mine-1..3
   sun: ['#8ab0d0', '#1a1430'],                          // nm-mine-moon, nm-mine-dusk
-  path: ['#1e1824', '#2b1a10', '#262030', '#1a1720', '#24202c'], // groove, ink, edge, earth, mid
+  path: ['#1e1824', '#2b1a10', '#262030', '#665a74', '#665a74'], // groove, ink, edge, Gleisbett + Mitte = nm-mine-carved-b
   pathDots: ['#5e5866', '#221c24'],
   dots: ['#7a7088', '#3a3040', '#5a5068'],              // nm-mine-pebble-a/b/c
   rock: ['#5e4e6e', '#8a7c98'],
@@ -107,7 +110,7 @@ painted: {
   },
 },
 ```
-Hinweis: Gleisbett/Mitte sind gegenüber der Zeichenfläche (#2e2a34/#3c3844) dunkler gesetzt, damit die Kontrastregel hält (siehe Abnahme). Gong-Zahl bleibt `cream` mit `ink`-Umriss (9,5:1 auf `nm-mine-2`).
+Hinweis: Gleisbett/Mitte waren zuerst dunkel (`nm-mine-path-earth` #1a1720 / `nm-mine-path-mid` #24202c); Entscheidung Mensch 05.12. (B-287a): beide = `nm-mine-carved-b` #665a74, weil die dunkle Gegner-Kontur (`ink`, Helligkeitsabstand ≥ 0,25 zu jeder Wegfarbe, tests/fx.test.js) sich sonst nicht vom Weg abhebt. Kontrast zu `nm-mine-2` 1,64:1 (≥ 1,5). Gong-Zahl bleibt `cream` mit `ink`-Umriss (9,5:1 auf `nm-mine-2`).
 
 Geister-Palette `C_GHOST` (für `mineFigures`, `dwarfFigure`, `oreCart`): `ink` → `nm-mine-ghost-line` #5f93b0; helle Teile (Haut, Helm, Axt, Bärte, Horn, Gürtelschnalle `gold`, `rune`, `goldLight`, `crystal`, `railShine`) → `nm-mine-ghost` #eefaff; dunkle Teile (Wange, Stiefel, Gürtel, alle 5 Kittel, `wood`, `gravel`, `rail`) → `nm-mine-ghost-shade` #b8def0. Regel: Luminanz (0.3R+0.59G+0.11B)/255 > 0.45 → hell.
 
@@ -204,14 +207,14 @@ Keine IDs/Klassen in `index.html`/`style.css` betroffen.
 ## Tests
 - Bleiben grün, unverändert: `tests/painted.test.js` (keine Vignette je Karte, deterministisch, SVG startet/endet), `tests/game-tunnel.test.js`, `tests/nm-maps-k3.test.js` (Bergwerk-Normal, Bewegung `day`).
 - Albtraum-Freischaltung: Tests, die `noNightmare` beim Bergwerk erwarten (falls vorhanden), sind Logik → **Mensch entscheidet** (Freischaltung ist seine Entscheidung im Brief).
-- Neu `tests/nm-maps-k3.test.js`: (a) `paletteFor('mine','nightmare').mine` hat alle Schlüssel der Normal-Palette inkl. `dwarf`; (b) kein Glow-/Deko-Mittelpunkt aus `svgDeco`/`motion` liegt auf einer bebaubaren Feldkachel (nur Rand oder Bergkacheln); (c) Stollen-Augen liegen in der Mund-Öffnung ihres Tors (±10 px um die Tor-Mitte, unterhalb y+7); (d) compact: Augen-Radius = 1,5 × Desktop; (e) reduced motion: Augen offen, keine Bewegung.
+- Neu `tests/nm-maps-k3.test.js`: (a) `paletteFor('mine','nightmare').mine` hat alle Schlüssel der Normal-Palette inkl. `dwarf`; (b) kein Glow-/Deko-Mittelpunkt aus `svgDeco`/`motion` liegt auf einer bebaubaren Feldkachel (nur Rand oder Bergkacheln); (c) Stollen-Augen liegen in der Mund-Öffnung ihres Tors (±10 px um die Tor-Mitte, am Eingangstor (Profil, Mund nach Westen) ±15 px, weil die Augen dort 12 px links der Mitte liegen; unterhalb y+7); (d) compact: Augen-Radius = 1,5 × Desktop; (e) reduced motion: Augen offen, keine Bewegung.
 - Neu `tests/nm-maps-k3.test.js` (Außenrand): (f) bei `ext` {l:600,r:600} liegt jeder Zusatz außerhalb des Canvas (x < −44 oder x > 944 bzw. in der Zone a 0–78 laut Liste), höchstens 3 Glows je Terrasse, gleiche Ausgabe bei gleichem `ext` (deterministisch); (g) ohne `ext` keine Außenrand-Zusätze.
 - `tests/render.test.js`: Warnung im Albtraum zeichnet Staub in `nm-mine-dust` und die Warn-Laterne nur am warnenden Ausgang.
 - Balancing/perfektes Spiel: Bergwerk-Albtraum mit `NIGHTMARE`-Regeln (Brief „Erfolg“), entscheidet der Mensch; nicht Teil dieser Optik-Vorlage.
 
 ## Messbare Abnahme
 - Screenshot `#game` 1280x800 und 844x390 im Albtraum: Weg, drei Tore (mit grüner Laterne) und beide Festungen auf einen Blick erkennbar; Vergleich mit der Zeichenfläche bei Dunkelheit „1 Dämmerung“.
-- Kontrast (WCAG-Formel): `nm-mine-path-earth` zu `nm-mine-2` 1,68:1 (≥ 1,5), `nm-mine-path-mid` zu `nm-mine-2` 1,52:1 (≥ 1,5), `ink` zu `nm-mine-1` 1,86:1 mit Gleis-Schwellen und Schienen `nm-mine-rail-shine` darüber, `nm-mine-dust` zu `nm-mine-2` 6,3:1, Gong-Zahl `cream` 9,5:1.
+- Kontrast (WCAG-Formel): Gleisbett/Mitte `nm-mine-carved-b` zu `nm-mine-2` 1,64:1 (≥ 1,5), Helligkeitsabstand zur Gegner-Kontur `ink` 0,257 (≥ 0,25), `ink` zu `nm-mine-1` 1,86:1 mit Gleis-Schwellen und Schienen `nm-mine-rail-shine` darüber, `nm-mine-dust` zu `nm-mine-2` 6,3:1, Gong-Zahl `cream` 9,5:1.
 - Kein Glow und keine Deko-Mitte über einer bebaubaren Kachel (Unit-Test b); kein Abdunkeln am Rand (Eckpixel nicht dunkler als `nm-mine-3` außer Konturen; `checkNoVignette` grün).
 - Außenrand: Screenshot bei 1920x1080 (breites Fenster) im Albtraum: Terrassen in Nachtfarben mit Kristall-, Laternen- und Augen-Lichtern, Spinnweben, Knochen, mindestens 2 Geister-Zwerge je Seite sichtbar; kein Helligkeitsabfall zum Bildrand (mittlere Helligkeit des äußersten 40-px-Streifens ≥ 90 % des Streifens an der Canyonwand).
 - Warnung: am richtigen Ausgang ab 0,6 s vor dem Austritt sichtbar (Augen gelb, Staub, gelbe Laterne), sonst nicht.

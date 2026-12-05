@@ -60,7 +60,7 @@ test('Aussehen: frisch freigeschaltet = an, gesperrte Einträge mit Grund und Fo
     assert.match(byKey[`night:${id}`].label, /, gesperrt$/);
   }
   assert.equal(byKey.gold.disabled, true);
-  assert.match(await page.textContent('#cosmetics .cos-prog'), /Gold auf 2 \/ 7 Karten/);
+  assert.match(await page.textContent('#cosmetics .cos-prog'), /Gold auf 2 \/ 8 Karten/);
   assert.match(await page.textContent('#cosmetics'), /Gold im Albtraum nötig/);
   assert.deepEqual(errors, []);
 });

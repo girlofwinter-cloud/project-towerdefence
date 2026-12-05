@@ -8,6 +8,7 @@ import { WIDTH, HEIGHT, TILE, NM_MOTION, NIGHT_STYLE, NM_WARM_LIGHT } from './co
 import { nightmareOf } from './nm-maps/index.js';
 import { sprite, drawSprite, dprOf } from './sprites.js';
 import { drawElements, boxOf } from './svg-figure.js';
+import { rimFits } from './painted-mine.js';
 
 const TAU = Math.PI * 2;
 const INK = '#2b1a10'; // Kontur (ink)
@@ -67,7 +68,12 @@ export function motionParticles(mapId, compact = false, eyes = [], marks = {}, l
       else if (m.kind === 'fog') Object.assign(p, { x: WIDTH / 2 + (rnd() - 0.5) * TILE * 4, y: HEIGHT * (i + 0.5) / n, alpha: range(rnd(), m.alpha ?? def.alpha) });
       else if (m.kind === 'fall' || m.kind === 'rise') {
         Object.assign(p, { x: rnd() * WIDTH, y: rnd() * HEIGHT, r: range(rnd(), m.r ?? def.r ?? def.core), alpha: m.alpha ?? 1, period: m.period ?? def.period, halo: m.halo, haloAlpha: m.haloAlpha ?? def.haloAlpha });
-      } else if (m.kind === 'blink') Object.assign(p, m.at ? { x: at[0], y: at[1] } : eyes[i], m.rx ? { rx: m.rx, ry: m.ry, gap: m.gap } : {});
+      } else if (m.kind === 'blink') {
+        // B-287c: eigene Periode/Schließzeit, Glow um die Paarmitte, Handy: Augen und Glow × compactScale
+        const k = compact ? m.compactScale ?? 1 : 1;
+        Object.assign(p, m.at ? { x: at[0], y: at[1] } : eyes[i], m.rx ? { rx: m.rx * k, ry: m.ry * k, gap: m.gap } : {},
+          m.period ? { period: m.period, closed: m.closed } : {}, m.glow ? { glow: m.glow * k, glowAlpha: m.glowAlpha, glowPeriod: m.glowPeriod } : {});
+      }
       else if (m.kind === 'glint') Object.assign(p, { points: m.points || [], alpha: m.alpha ?? 1, speed: m.speed ?? def.speed, dash: m.dash ?? def.dash, width: m.width ?? def.width, shift: m.shift ?? 0 });
       else if (m.kind === 'ripple') Object.assign(p, { at: m.at || [0, 0, 0, 0], alpha: m.alpha ?? def.alpha });
       else if (m.kind === 'twinkle') Object.assign(p, { x, y, alpha: m.alpha ?? def.alpha, size: m.size ?? def.size, period: m.period ?? def.period });
@@ -86,9 +92,11 @@ export function motionParticles(mapId, compact = false, eyes = [], marks = {}, l
         Object.assign(p, { x, y, angle: m.angle ?? 0, bank: m.bank, spark: m.spark, cone: m.cone, scale: m.scale ?? 1, sparks });
       } else if (m.kind === 'car') Object.assign(p, { y: m.y ?? def.y, colors: m.colors });
       else if (m.kind === 'cheer') Object.assign(p, { heads: groups[i], period: m.period ?? def.period });
-      else if (m.kind === 'slide') Object.assign(p, { x, y, fig: at[2], range: m.range ?? def.range, period: m.period ?? def.period, rope: m.rope ?? null });
-      else if (m.kind === 'bob' && m.shape === 'figure') Object.assign(p, { x, y, shape: 'figure', fig: at[2], amp: m.amp ?? def.amp, period: m.period ?? def.period, swing: m.swing ?? null });
+      else if (m.kind === 'slide') Object.assign(p, { x, y, fig: at[2], range: m.range ?? def.range, period: m.period ?? def.period, rope: m.rope ?? null, ghost: m.ghost ?? null });
+      else if (m.kind === 'bob' && m.shape === 'figure') Object.assign(p, { x, y, shape: 'figure', fig: at[2], amp: m.amp ?? def.amp, period: m.period ?? def.period, swing: m.swing ?? null, ghost: m.ghost ?? null });
       else if (m.kind === 'bob') Object.assign(p, { x, y, shape: m.shape || 'floe', scale: m.scale ?? 1, core: m.core, halo: m.halo, rot: (i * 37 * Math.PI) / 180, amp: m.amp ?? def.amp, period: m.period ?? def.period });
+      // B-287b/c: need[j] gehört zum Punkt at[j] (Außenrand: nur ganz im sichtbaren Rand, rimFits)
+      if (m.need && at) { const nd = m.need[m.at.indexOf(at)]; if (nd) p.need = nd; }
       out.push(p);
     }
   });
@@ -174,7 +182,8 @@ function layoutFor(state, compact, eyes, marks, look) {
 // Bewegung zeichnen (über dem Boden, unter den Figuren). t in Sekunden; reduced: alles steht an der Startlage (t = 0),
 // Augen offen. compact: Handy-Anzahl. eyes/marks: Augenpaare und Marken aus der gemalten Szene (scene.eyes, scene.marks).
 // look: 'nightmare' oder 'normal' (B-261: Tagesliste day, ohne Glut am Weg)
-export function drawNightmareMotion(ctx, state, t, reduced = false, compact = false, eyes = [], marks = {}, look = 'nightmare') {
+// B-287b/c: ext = Seitenzonen in Rahmen-px; Teilchen mit need (Außenrand) erscheinen nur ganz im sichtbaren Rand (rimFits)
+export function drawNightmareMotion(ctx, state, t, reduced = false, compact = false, eyes = [], marks = {}, look = 'nightmare', ext = null) {
   const T = reduced ? 0 : t;
   const parts = layoutFor(state, compact, eyes, marks, look);
   const m = typeof ctx.getTransform === 'function' ? ctx.getTransform() : null;
@@ -182,6 +191,7 @@ export function drawNightmareMotion(ctx, state, t, reduced = false, compact = fa
   ctx.save();
   for (let i = 0; i < parts.length; i++) {
     const p = parts[i];
+    if (p.need && !rimFits(p.need, ext || {})) continue;
     if (p.kind === 'fog') {
       const F = NM_MOTION.fog;
       ctx.globalAlpha = p.alpha;
@@ -217,8 +227,12 @@ export function drawNightmareMotion(ctx, state, t, reduced = false, compact = fa
       ctx.arc(x, y, p.r * s, 0, TAU);
       ctx.fill();
     } else if (p.kind === 'blink') {
-      const B = NM_MOTION.blink;
-      const shut = !reduced && frac(T / B.period + p.phase) < B.closed / B.period;
+      const B = NM_MOTION.blink, per = p.period ?? B.period;
+      const shut = !reduced && frac(T / per + p.phase) < (p.closed ?? B.closed) / per;
+      if (p.glow) { // B-287c: Glow um die Paarmitte, Deckkraft glowAlpha im Takt glowPeriod
+        ctx.globalAlpha = lerp(p.glowAlpha[0], p.glowAlpha[1], wave(T, { period: p.glowPeriod, phase: p.phase }));
+        spot(ctx, p.color, p.x, p.y, p.glow, p.glow);
+      }
       ctx.globalAlpha = 1;
       ctx.fillStyle = p.color;
       const rx = p.rx ?? B.rx, ry = p.ry ?? B.ry, gap = p.gap ?? B.gap;
@@ -267,7 +281,7 @@ export function drawNightmareMotion(ctx, state, t, reduced = false, compact = fa
       ctx.fill();
     } else if (p.kind === 'pulse') {
       ctx.globalAlpha = p.base * lerp(p.alpha[0], p.alpha[1], wave(T, p));
-      for (const [x, y] of p.pts) spot(ctx, p.color, x, y, p.rx, p.ry);
+      for (const [x, y, r] of p.pts) spot(ctx, p.color, x, y, r ?? p.rx, r ?? p.ry); // B-287b: dritter Wert = eigener Radius
     } else if (p.kind === 'smoke') {
       // Wölkchen steigt, wächst und verblasst, dann von vorn
       const S = NM_MOTION.smoke, v = frac(T / p.period + p.phase), r = p.r * lerp(S.grow[0], S.grow[1], v);
@@ -341,7 +355,7 @@ export function drawNightmareMotion(ctx, state, t, reduced = false, compact = fa
       // Flammen wie bisher
       const dy = p.shape === 'figure' ? (reduced ? 0 : hop(T, p.amp, p.period, p.phase)) : p.amp * Math.sin(TAU * (T / p.period + p.phase));
       ctx.globalAlpha = 1;
-      if (p.shape === 'figure') drawFigures(ctx, p.fig, p.x, p.y + dy, T, p.phase, reduced, p.swing);
+      if (p.shape === 'figure') drawFigures(ctx, p.fig, p.x, p.y + dy, T, p.phase, reduced, p.swing, p.ghost);
       else if (p.shape === 'flame') drawFlame(ctx, p, p.x, p.y + dy);
       else drawFloe(ctx, p, p.x, p.y + dy);
     } else if (p.kind === 'slide') {
@@ -350,7 +364,7 @@ export function drawNightmareMotion(ctx, state, t, reduced = false, compact = fa
       const v = 0.5 - 0.5 * Math.cos(TAU * (T / p.period + p.phase)), dx = reduced ? 0 : lerp(p.range[0], p.range[1], v);
       const dy = p.rope ? ropeAt(p.rope, p.x + dx) - ropeAt(p.rope, p.x) : 0;
       ctx.globalAlpha = 1;
-      drawFigures(ctx, p.fig, p.x + dx, p.y + dy, T, p.phase, reduced, null);
+      drawFigures(ctx, p.fig, p.x + dx, p.y + dy, T, p.phase, reduced, null, p.ghost);
     } else if (p.kind === 'flicker') drawFlicker(ctx, p, T, reduced);
     else if (p.kind === 'car') {
       const c = carState(T);
@@ -433,19 +447,27 @@ function drawFlame(ctx, p, x, y) {
 // dir, tool, pivot, lamp [x, y, r, Farbe, Deckkraft], bob { amp, period } } in Figur-px (Fußpunkt 0,0, Maßstab k).
 // Körper und Werkzeug je als Sprite; das Werkzeug schwingt um pivot zwischen swing.range Grad (Kosinus, swing.period s),
 // reduced: Grundlage (0 Grad, kein Wippen)
-function drawFigures(ctx, parts, x, y, T, phase, reduced, swing) {
-  const dpr = dprOf(ctx);
+// B-287c: ghost = { alpha } Geister (Bergwerk-Albtraum): ganze Figur mit Deckkraft alpha, hinter jedem Zwerg (Teil mit
+// halo: true) ein Hof NM_MOTION.ghost.halo; die Geisterfarben stecken schon in den Teilen (Palette C_GHOST der Karte)
+function drawFigures(ctx, parts, x, y, T, phase, reduced, swing, ghost = null) {
+  const dpr = dprOf(ctx), a0 = ghost?.alpha ?? 1, G = NM_MOTION.ghost;
   for (const f of parts || []) {
     const by = f.bob && !reduced ? hop(T, f.bob.amp, f.bob.period, phase) : 0;
     ctx.save();
     ctx.translate(x + (f.dx ?? 0), y + (f.dy ?? 0) + by);
     ctx.scale(f.k ?? 1, f.k ?? 1);
+    if (ghost && f.halo) {
+      const [hx, hy, rx, ry] = G.halo;
+      ctx.globalAlpha = G.haloAlpha;
+      spot(ctx, G.haloColor, hx, hy, rx, ry);
+    }
+    ctx.globalAlpha = a0;
     figureEls(ctx, f.id, f.els, dpr * (f.k ?? 1));
     if (f.lamp) {
       const [lx, ly, r, color, a] = f.lamp;
-      ctx.globalAlpha = a;
+      ctx.globalAlpha = a * a0;
       spot(ctx, color, lx, ly, r, r);
-      ctx.globalAlpha = 1;
+      ctx.globalAlpha = a0;
     }
     if (f.tool) {
       const v = 0.5 - 0.5 * Math.cos(TAU * (T / (swing?.period ?? 1) + phase));
