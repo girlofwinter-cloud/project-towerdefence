@@ -3,21 +3,22 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { MAPS, MAX_WAVES, BADGE_TIERS, GOLD_CONDITIONS, SCREENS, MAP_BOOKS, MAP_BOOK_MAX, SHELF } from '../src/config.js';
 import { shelfView, shelfLayout, bookOf, bookMaps, bmOverlap, rowView, rowHtml, chapterView, NM_ONLY_NORMAL, NM_REG_LOCKED, NM_LOCK_SHORT, shelfMood, nmSlotSvg, shelfHtml } from '../src/screens.js';
-import { emptyProgress, MAP_ORDER, NIGHTMARE_MAP_ORDER, ENDLESS_MAP_ORDER, isNightmareUnlocked, badgeCount, BADGE_MAX } from '../src/progress.js';
-import { mapCards, moveFocus, endView, starsHtml, STAR_COUNT, mapSelectOptions, mapSelectValue, parseMapSelectValue, cosmeticsView, cosmeticsHtml, toggleCosmetic, COS_LOCKED_NIGHT, COS_LOCKED_GOLD, tabHtml, ratingHtml, bookThumbExtraHtml, bookView as bView, starCounterText, startHeadView, cosPreviewView, NM_NEED, nightmareWinView, nightmareLoseView, NM_TIPS, loseRingSvg, endlessCards, endlessCounterText, endlessResultLines, ENDLESS_LOCKED, confirmLeaveText, tabHtml as endlessTab, ratingHtml as endlessRating, bookView as endlessBook, ENDLESS_NEED as EN_NEED, tabHtml as tabHtmlB, ratingHtml as ratingB, bookView as bookB, pageCount, pageOf, moveFocus as moveFocusPages, endlessMilestoneText, bookView, tabView, MAP_INFO, ENDLESS_NEED, badgeConditions, endlessCards as eCards, mapCards as mCards, goalShort, goalsHtml, ribbonHtml, endlessTrackView, ENDLESS_SOON } from '../src/screens.js';
+import { emptyProgress, bookIndexOf, MAP_ORDER, NIGHTMARE_MAP_ORDER, ENDLESS_MAP_ORDER, isNightmareUnlocked, badgeCount, BADGE_MAX } from '../src/progress.js';
+import { mapCards, moveFocus, endView, starsHtml, STAR_COUNT, mapSelectOptions, mapSelectValue, parseMapSelectValue, cosmeticsView, cosmeticsHtml, toggleCosmetic, COS_LOCKED_NIGHT, COS_LOCKED_GOLD, tabHtml, ratingHtml, bookThumbExtraHtml, bookView as bView, starCounterText, startHeadView, cosPreviewView, NM_NEED, nightmareWinView, nightmareLoseView, NM_TIPS, loseRingSvg, endlessCards, endlessCounterText, endlessResultLines, ENDLESS_LOCKED, confirmLeaveText, tabHtml as endlessTab, ratingHtml as endlessRating, bookView as endlessBook, ENDLESS_NEED as EN_NEED, tabHtml as tabHtmlB, ratingHtml as ratingB, bookView as bookB, pageCount, pageOf, moveFocus as moveFocusPages, endlessMilestoneText, bookView, tabView, MAP_INFO, ENDLESS_NEED, badgeConditions, endlessCards as eCards, mapCards as mCards, goalShort, goalsHtml, ribbonHtml, endlessTrackView, ENDLESS_SOON, chapterNeed, MAP_LOCK_SHORT } from '../src/screens.js';
 import { activeCosmetics } from '../src/cosmetics.js';
 import { NM_STYLE_NAME } from '../src/nm-wood.js';
 
 const [M0, M1, M2] = MAP_ORDER;
 
-test('mapCards: frisch nur die erste Karte offen, gesperrte nennen den Vorgänger', () => {
+test('mapCards: frisch nur Kapitel 1 offen, gesperrte nennen das Kapitel davor', () => {
   const cards = mapCards(emptyProgress());
   assert.deepEqual(cards.map((c) => c.id), MAP_ORDER);
-  assert.deepEqual(cards.map((c) => c.open), MAP_ORDER.map((_, i) => i === 0));
+  assert.deepEqual(cards.map((c) => c.open), MAP_ORDER.map((id) => bookIndexOf(id) === 0));
   assert.equal(cards[0].line, 'Noch nicht gespielt');
   assert.equal(cards[0].label, `${MAPS[M0].name}, 0 von ${STAR_COUNT} Sternen, noch nicht gespielt`);
-  assert.equal(cards[1].line, `Gewinne erst ${MAPS[M0].name}`);
-  assert.match(cards[1].label, /gesperrt/);
+  assert.equal(cards[2].line, 'Hol in Kapitel 1 auf jeder Karte einen Stern');
+  assert.equal(chapterNeed(1), cards[2].line);
+  assert.match(cards[2].label, /gesperrt: Hol in Kapitel 1/);
 });
 
 test('mapCards: Sterne und beste Welle aus dem Fortschritt, Sieg schaltet die nächste Karte frei', () => {
@@ -27,7 +28,7 @@ test('mapCards: Sterne und beste Welle aus dem Fortschritt, Sieg schaltet die n�
   assert.equal(a.line, `Beste Welle ${MAX_WAVES} / ${MAX_WAVES}`);
   assert.equal(a.label, `${MAPS[M0].name}, 2 von ${STAR_COUNT} Sternen, beste Welle ${MAX_WAVES}`);
   assert.deepEqual([b.open, b.line], [true, `Beste Welle 14 / ${MAX_WAVES}`]);
-  assert.deepEqual([c.id, c.open], [M2, false], 'ohne Sieg auf der zweiten Karte bleibt die dritte zu');
+  assert.deepEqual([c.id, c.open], [M2, false], 'Kapitel 2 bleibt zu, solange Kapitel 1 nicht überall einen Stern hat');
 });
 
 test('mapCards: Testseite (allOpen) öffnet alle Karten', () => {
@@ -37,7 +38,8 @@ test('mapCards: Testseite (allOpen) öffnet alle Karten', () => {
 test('moveFocus: nur über offene Karten, am Rand bleibt der Fokus', () => {
   const cards = mapCards({ maps: { [M0]: { bestWave: MAX_WAVES, stars: 1 } } });
   assert.equal(moveFocus(cards, M0, 1), M1);
-  assert.equal(moveFocus(cards, M1, 1), M1, 'gesperrte dritte Karte wird übersprungen');
+  assert.equal(moveFocus(cards, M1, 1), 'volcano', 'gesperrte Karten aus Kapitel 2 werden übersprungen');
+  assert.equal(moveFocus(cards, 'volcano', 1), 'volcano');
   assert.equal(moveFocus(cards, M0, -1), M0);
   assert.equal(moveFocus(cards, 'gibtsnicht', 1), M0);
 });
@@ -428,7 +430,8 @@ test('B-253 Goldknopf statt Klick: offene Karte spielt, gesperrte (Normal oder A
   assert.equal(kind(last, 'normal'), 'play');
   const fresh = mapCards(emptyProgress());
   assert.equal(kind(fresh[0], 'normal', emptyProgress()), 'play');
-  assert.equal(kind(fresh[1], 'normal', emptyProgress()), 'goto', 'gesperrt: wählt den Vorgänger');
+  assert.equal(kind(fresh[1], 'normal', emptyProgress()), 'play', 'Kapitel 1 offen');
+  assert.equal(kind(fresh[2], 'normal', emptyProgress()), 'goto', 'gesperrt: wählt eine Karte ohne Stern im Kapitel davor');
 });
 test('B-253 ↑/↓ statt Wischen: Reiter-Wahl läuft über alle Karten (auch gesperrte), am Rand bleibt sie stehen', () => {
   assert.equal(SCREENS.swipeMin, undefined, 'Wischen entfällt');
@@ -476,12 +479,12 @@ test('B-253 tabHtml: Reiter mit Sternen 19 bzw. Abzeichen 19, Nebenzeile; gesper
   assert.match(tl, new RegExp(`class="tab-sub">${NM_NEED}<`));
   // Normal gesperrt: .locked, Schloss, „Noch gesperrt“, Hinweis auf den Vorgänger im Buch
   const fresh = mapCards(emptyProgress());
-  const tf = tabHtmlB(fresh[1], 'normal', emptyProgress());
+  const tf = tabHtmlB(fresh[2], 'normal', emptyProgress());
   assert.match(tf, /class="map-tab locked"/, 'Normal gesperrt: wählbar, nicht disabled');
   assert.doesNotMatch(tf, /disabled/);
   assert.match(tf, /class="map-lock"/);
   assert.match(tf, /class="tab-sub">Noch gesperrt</);
-  assert.match(bookB(fresh[1], 'normal', emptyProgress()).next, /^Gewinne /);
+  assert.match(bookB(fresh[2], 'normal', emptyProgress()).next, /^Hol in Kapitel 1 /);
 });
 
 // ---------- B-237: Endlos-Meilensteine in Kachel, Tafel, Zähler und Endzeilen ----------
@@ -557,7 +560,11 @@ test('B-253 bookView Normal offen: Status, Kasten je Sternzahl, drei Ziele, Spie
   const p = emptyProgress();
   let v = bookView(mCards(p)[0], 'normal', p);
   assert.equal(v.status, 'Noch nicht gespielt');
-  assert.deepEqual([v.next, v.nextSub], [`Welle ${MAX_WAVES} schaffen`, `Ein Sieg öffnet ${MAPS[B].name}`]);
+  assert.deepEqual([v.next, v.nextSub], [`Welle ${MAX_WAVES} schaffen`, 'Ein Sieg öffnet den Endlos-Modus']);
+  // letzte Karte ohne Stern im Kapitel: Sieg öffnet das nächste Kapitel
+  const q = { maps: { ice: { bestWave: MAX_WAVES, stars: 1 }, volcano: { bestWave: MAX_WAVES, stars: 1 } } };
+  assert.equal(bookView(mCards(q)[0], 'normal', q).nextSub, 'Ein Sieg öffnet Kapitel 2');
+  assert.equal(bookView(mCards(q)[0], 'normal', q, {}, { mapsOpen: true }).nextSub, 'Ein Sieg öffnet den Endlos-Modus');
   assert.deepEqual(v.goals.map((g) => g.text), [`Welle ${MAX_WAVES} schaffen`, 'mit mindestens 5 von 10 Leben', 'ohne ein Leben zu verlieren']);
   assert.ok(v.goals.every((g) => !g.done));
   assert.deepEqual(v.primary, { kind: 'play', text: 'Spielen', short: 'Spielen', target: A });
@@ -576,16 +583,22 @@ test('B-253 bookView Normal offen: Status, Kasten je Sternzahl, drei Ziele, Spie
   assert.deepEqual(v.ribbon, { text: 'Albtraum offen auf 1 Karte', switchTo: 'nightmare' });
 });
 
-test('B-253 bookView Normal gesperrt: Goldknopf wählt den Vorgänger', () => {
-  const [A, B] = MAP_ORDER;
-  const p = { maps: { [A]: { bestWave: 12, stars: 0 } } };
-  const v = bookView(mCards(p)[1], 'normal', p);
+test('B-253 bookView Normal gesperrt: Goldknopf wählt die erste Karte ohne Stern im Kapitel davor', () => {
+  const p = { maps: { meadow: { bestWave: MAX_WAVES, stars: 1 }, ice: { bestWave: 12, stars: 0 } } };
+  const fork = mCards(p).find((c) => c.id === 'fork');
+  const v = bookView(fork, 'normal', p);
   assert.equal(v.status, 'Noch gesperrt');
-  assert.deepEqual([v.next, v.nextSub], [`Gewinne ${MAPS[A].name}`, `Dort ist deine beste Welle 12 / ${MAX_WAVES}.`]);
-  assert.equal(v.hint, `Spielen geht nach dem Sieg auf ${MAPS[A].name}.`);
-  assert.deepEqual(v.primary, { kind: 'goto', text: `Zu ${MAPS[A].name}`, short: `Zu ${MAPS[A].name}`, target: A });
-  assert.equal(v.name, MAPS[B].name);
+  assert.deepEqual([v.next, v.nextSub], ['Hol in Kapitel 1 auf jeder Karte einen Stern', `Es fehlen noch ${MAPS.ice.name}, ${MAPS.volcano.name}.`]);
+  assert.equal(v.hint, 'Kapitel 2 öffnet, wenn jede Karte in Kapitel 1 einen Stern hat.');
+  assert.deepEqual(v.primary, { kind: 'goto', text: `Zu ${MAPS.ice.name}`, short: `Zu ${MAPS.ice.name}`, target: 'ice' });
+  assert.equal(v.name, MAPS.fork.name);
   assert.ok(v.goals.every((g) => !g.done));
+  p.maps.ice.stars = 1;
+  const race = mCards(p).find((c) => c.id === 'race');
+  assert.equal(bookView(race, 'normal', p).nextSub, `Es fehlen noch ${['graveyard', 'twin', 'fork'].map((id) => MAPS[id].name).join(', ')}.`);
+  p.maps.volcano = { bestWave: MAX_WAVES, stars: 1 };
+  p.maps.graveyard = p.maps.twin = { bestWave: MAX_WAVES, stars: 1 };
+  assert.equal(bookView(race, 'normal', p).nextSub, `Es fehlt nur noch ${MAPS.fork.name}.`);
 });
 
 test('B-253 bookView Albtraum: offen mit Abzeichen-Zielen, gesperrt wechselt zu Normal', () => {
@@ -635,7 +648,8 @@ test('B-253 tabView: Nebenzeile und gesperrt je Modus', () => {
   const [A, B] = MAP_ORDER;
   const p = emptyProgress();
   assert.deepEqual(tabView(mCards(p)[0], 'normal'), { id: A, name: MAPS[A].name, sub: 'Noch nicht gespielt', locked: false });
-  assert.equal(tabView(mCards(p)[1], 'normal').locked, true);
+  assert.equal(tabView(mCards(p)[1], 'normal').locked, false, 'Kapitel 1 offen');
+  assert.equal(tabView(mCards(p)[2], 'normal').locked, true);
   p.maps[A] = { bestWave: MAX_WAVES, stars: 2 };
   assert.equal(tabView(mCards(p)[0], 'normal').sub, '2 von 3 Sternen');
   assert.deepEqual([tabView(mCards(p)[0], 'nightmare', p).sub, tabView(mCards(p)[0], 'nightmare', p).locked], [NM_NEED, true]);
@@ -1017,4 +1031,22 @@ test('B-289 Vorschaubild: pirates aus der fertigen Szene (Meer-Türkis vorab, Ha
   assert.ok(calls.some(([k, a, b]) => k === 'translate' && a === PIRATE_MOTION.shark.anchor[0] && b === PIRATE_MOTION.shark.anchor[1]), 'Hai still');
   assert.ok(calls.some(([k, a, b]) => k === 'translate' && a === PIRATE_MOTION.whirl.anchor[0] && b === PIRATE_MOTION.whirl.anchor[1]), 'Strudel');
   assert.equal(drawSceneThumb(ctx, 'meadow'), false);
+});
+
+// Kapitel-Freischaltung (05.12.): gesperrte Karten am Lesezeichen in Normal wie im Albtraum (Schloss mit Kurztext statt Sternen)
+test('Kapitel-Freischaltung shelfHtml Normal: Lesezeichen gesperrter Kapitel mit Schloss, offene mit Sternen', () => {
+  const L = shelfLayout(1280, 800);
+  const html = shelfHtml(shelfView(emptyProgress(), 'normal'), L);
+  const bm = (id) => html.slice(html.indexOf(`data-map="${id}"`), html.indexOf('</button>', html.indexOf(`data-map="${id}"`)));
+  for (const id of ['graveyard', 'twin', 'fork', 'race', 'mine', 'pirates']) {
+    assert.match(html, new RegExp(`class="shelf-bm locked" data-map="${id}"`), id);
+    assert.match(bm(id), new RegExp(`class="bm-lock">.*${MAP_LOCK_SHORT}</span>`), id);
+    assert.doesNotMatch(bm(id), /bm-stars/, id);
+  }
+  for (const id of ['meadow', 'ice', 'volcano']) {
+    assert.match(bm(id), /class="bm-stars"/, id);
+    assert.doesNotMatch(bm(id), /bm-lock/, id);
+  }
+  // mapsOpen (alle Karten offen): kein Schloss
+  assert.doesNotMatch(shelfHtml(shelfView(emptyProgress(), 'normal', { mapsOpen: true }), L), /bm-lock/);
 });

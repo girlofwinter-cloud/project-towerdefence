@@ -1,9 +1,15 @@
 // Fortschritt (B-093): Rekorde, Sterne und freigeschaltete Karten.
 // Reine Logik ohne DOM und ohne window: der Speicher wird als Objekt mit getItem/setItem übergeben.
-import { MAPS, START_LIVES, PROGRESS_KEY, STAR_LIVES_SHARE, BADGE_TIERS, NIGHTMARE, ENDLESS, ALL_MAPS_OPEN } from './config.js';
+import { MAPS, START_LIVES, PROGRESS_KEY, STAR_LIVES_SHARE, BADGE_TIERS, NIGHTMARE, ENDLESS, ALL_MAPS_OPEN, MAP_BOOKS } from './config.js';
 
-// Freischalt-Reihenfolge = Reihenfolge der Karten in MAPS.
+// Alle Karten in der Reihenfolge von MAPS (Albtraum-, Endlos- und Kosmetik-Listen bauen darauf auf).
 export const MAP_ORDER = Object.keys(MAPS);
+// Kapitel-Freischaltung (05.12.): Karten je Kapitel wie in MAP_BOOKS; Karten ohne Kapitel bilden ein Kapitel dahinter.
+const BOOK_MAPS = MAP_BOOKS.map((b) => b.maps.filter((id) => MAPS[id]));
+const LOOSE_MAPS = MAP_ORDER.filter((id) => !BOOK_MAPS.some((m) => m.includes(id)));
+if (LOOSE_MAPS.length) BOOK_MAPS.push(LOOSE_MAPS);
+// Spiel-Reihenfolge: Kapitel nacheinander, im Kapitel wie in MAP_BOOKS (Startkarte, nächste Karte nach einem Sieg)
+export const PLAY_ORDER = BOOK_MAPS.flat();
 // B-266: Karten mit Albtraum (MAPS.<id>.noNightmare = kein Albtraum; zählt nicht für Abzeichen und Kosmetik)
 export const NIGHTMARE_MAP_ORDER = MAP_ORDER.filter((id) => !MAPS[id].noNightmare);
 // B-266: Karten im Endlos-Modus (MAPS.<id>.noEndless = vorerst nicht)
@@ -164,33 +170,47 @@ export function isNightmareUnlocked(progress, mapId) {
   return NIGHTMARE_MAP_ORDER.includes(mapId) && mapProgress(progress, mapId).stars >= STAR_LIVES_SHARE.length;
 }
 
-// Erste Karte ist immer offen, jede weitere nach einem Sieg (mind. 1 Stern) auf der vorherigen.
+// Kapitel-Freischaltung (05.12.): Kapitel 1 ist immer offen, jedes weitere, sobald jede Karte des vorigen Kapitels
+// im Normalmodus mindestens 1 Stern hat. Im offenen Kapitel sind alle Karten frei. bookIndex zählt ab 0.
+export function bookIndexOf(mapId) {
+  return BOOK_MAPS.findIndex((maps) => maps.includes(mapId));
+}
+export function isBookUnlocked(progress, bookIndex) {
+  if (bookIndex === 0) return true;
+  const prev = BOOK_MAPS[bookIndex - 1];
+  return !!prev && bookIndex < BOOK_MAPS.length && prev.every((id) => mapProgress(progress, id).stars > 0);
+}
+// Karten des vorigen Kapitels ohne Stern (Hinweis bei gesperrter Karte); leer, wenn das Kapitel offen ist
+export function missingForBook(progress, bookIndex) {
+  if (bookIndex <= 0 || isBookUnlocked(progress, bookIndex)) return [];
+  return (BOOK_MAPS[bookIndex - 1] ?? []).filter((id) => !(mapProgress(progress, id).stars > 0));
+}
+
 export function isUnlocked(progress, mapId) {
-  const i = MAP_ORDER.indexOf(mapId);
-  if (i < 0) return false;
-  if (i === 0) return true;
-  return mapProgress(progress, MAP_ORDER[i - 1]).stars > 0;
+  const i = bookIndexOf(mapId);
+  return i >= 0 && isBookUnlocked(progress, i);
 }
 
 // Ob der Spieler die Karte im Normalmodus wählen darf: mit ALL_MAPS_OPEN jede bekannte Karte,
-// sonst nur freigeschaltete. Freischalt-Kette (isUnlocked) zählt weiter für Startkarte und nächste Karte.
+// sonst nur Karten offener Kapitel (isUnlocked).
 export function isMapOpen(progress, mapId, allOpen = ALL_MAPS_OPEN) {
   return MAP_ORDER.includes(mapId) && (allOpen || isUnlocked(progress, mapId));
 }
 
 // Karte beim Öffnen des Spiels (B-101): zuletzt gewählte, falls freigeschaltet;
-// sonst die neueste freigeschaltete Karte in MAP_ORDER (die erste ist immer offen).
+// sonst die erste offene Karte ohne Stern in PLAY_ORDER, sind alle gewonnen die letzte offene.
 export function startMap(progress) {
   if (MAP_ORDER.includes(progress?.lastMap) && isUnlocked(progress, progress.lastMap)) return progress.lastMap;
   const p = progress ?? emptyProgress();
-  return [...MAP_ORDER].reverse().find((id) => isUnlocked(p, id)) ?? MAP_ORDER[0];
+  const open = PLAY_ORDER.filter((id) => isUnlocked(p, id));
+  return open.find((id) => !(mapProgress(p, id).stars > 0)) ?? open.at(-1) ?? PLAY_ORDER[0];
 }
 
-// Karte fürs nächste Spiel nach einem Spielende: nach einem Sieg die nächste Karte in MAP_ORDER,
-// falls es sie gibt und sie offen ist; sonst (Niederlage, letzte Karte) bleibt die Karte.
+// Karte fürs nächste Spiel nach einem Spielende: nach einem Sieg die nächste Karte in PLAY_ORDER,
+// falls es sie gibt und sie offen ist; sonst (Niederlage, letzte Karte, Kapitel noch zu) bleibt die Karte.
 export function mapAfterResult(progress, mapId, status) {
-  const next = MAP_ORDER[MAP_ORDER.indexOf(mapId) + 1];
-  if (status !== 'won' || !MAP_ORDER.includes(mapId) || !next) return mapId;
+  const next = PLAY_ORDER[PLAY_ORDER.indexOf(mapId) + 1];
+  if (status !== 'won' || !PLAY_ORDER.includes(mapId) || !next) return mapId;
   return isUnlocked(progress, next) ? next : mapId;
 }
 
@@ -211,7 +231,8 @@ export function badgeCount(progress) {
 export const BADGE_MAX = NIGHTMARE_MAP_ORDER.length * BADGE_TIERS.length;
 
 // Trägt ein Spielende ein (verändert progress). Rekord und Sterne werden nie schlechter.
-// Rückgabe: newRecord (Wellenrekord verbessert), newStars (Sterne verbessert), unlockedMap (neu freigeschaltete Karten-ID oder null).
+// Rückgabe: newRecord (Wellenrekord verbessert), newStars (Sterne verbessert), unlockedMap (erste Karte eines neu
+// freigeschalteten Kapitels oder null), unlockedBook (Index dieses Kapitels, nur wenn eins neu offen ist).
 // mode 'nightmare' (B-182): nur der Albtraum-Rekord zählt; keine Sterne, keine Freischaltung, Normal-Stand bleibt.
 // B-183: mit goldOk (true/false, Ergebnis von checkGoldCondition) wird im Albtraum auch das Abzeichen bewertet;
 // maxLives = Höchstleben des Spiels (Standard NIGHTMARE.lives), noLoss = kein Leben im Spiel verloren (optional).
@@ -226,20 +247,18 @@ export function recordResult(progress, { mapId, status, wave, lives, mode, goldO
     return recordNightmare(progress, mapId, wave, badge);
   }
   const old = mapProgress(progress, mapId);
-  const next = MAP_ORDER[MAP_ORDER.indexOf(mapId) + 1] ?? null;
-  const wasUnlocked = next !== null && isUnlocked(progress, next);
+  const nextBook = bookIndexOf(mapId) + 1;
+  const wasUnlocked = isBookUnlocked(progress, nextBook);
   const stars = starsFor(status, lives);
   const reached = isCount(wave) ? Math.floor(wave) : 0;
   const entry = { bestWave: Math.max(old.bestWave, reached), stars: Math.max(old.stars, stars) };
   progress.maps[mapId] = entry;
-  const unlockedMap = next !== null && !wasUnlocked && isUnlocked(progress, next) ? next : null;
-  // Neue Karte freigeschaltet (B-101): gemerkte Karte vergessen, damit der nächste Start dort landet.
-  if (unlockedMap) delete progress.lastMap;
-  return {
-    newRecord: entry.bestWave > old.bestWave,
-    newStars: entry.stars > old.stars,
-    unlockedMap,
-  };
+  const unlocked = !wasUnlocked && isBookUnlocked(progress, nextBook);
+  // Neues Kapitel freigeschaltet (B-101): gemerkte Karte vergessen, damit der nächste Start dort landet.
+  if (unlocked) delete progress.lastMap;
+  const res = { newRecord: entry.bestWave > old.bestWave, newStars: entry.stars > old.stars, unlockedMap: unlocked ? BOOK_MAPS[nextBook][0] : null };
+  if (unlocked) res.unlockedBook = nextBook;
+  return res;
 }
 
 // badge: Stufe dieses Spiels (B-183) oder null (nicht bewertet); das gespeicherte Abzeichen wird nie schlechter.
@@ -278,7 +297,10 @@ export function resultLines(progress, mapId, res, before = { bestWave: 0, stars:
   const lines = [`Rekord: Welle ${p.bestWave} · ${starText(p.stars)}`];
   if (res.newRecord && before.bestWave > 0) lines.push('Neuer Rekord!');
   if (res.newStars) lines.push('Neue Sterne!');
-  if (res.unlockedMap && !mapsOpen) lines.push(`Neue Karte freigeschaltet: ${MAPS[res.unlockedMap].name}`);
+  if (res.unlockedMap && !mapsOpen) {
+    const b = MAP_BOOKS[bookIndexOf(res.unlockedMap)];
+    lines.push(b ? `Neues Kapitel freigeschaltet: Kapitel ${bookIndexOf(res.unlockedMap) + 1} „${b.title}“` : `Neue Karte freigeschaltet: ${MAPS[res.unlockedMap].name}`);
+  }
   return lines;
 }
 

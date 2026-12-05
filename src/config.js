@@ -826,9 +826,9 @@ export function waveBonus(wave) {
 // Endlos für Spieler noch nicht fertig: Knopf in der Kartenauswahl ausgegraut („kommt bald“).
 // Testseite (?test) und ?endlos öffnen ihn trotzdem. true = für alle frei.
 export const ENDLESS_RELEASED = false;
-// Alle normalen Karten sind von Anfang an spielbar (Albtraum bleibt an alle Sterne gebunden).
-// false = alte Kette: jede Karte erst nach einem Sieg auf der vorherigen.
-export const ALL_MAPS_OPEN = true;
+// true = alle normalen Karten von Anfang an spielbar (Albtraum bleibt an alle Sterne gebunden).
+// false (05.12.): Kapitel-Freischaltung, ein Kapitel öffnet, wenn jede Karte im vorigen Kapitel mind. 1 Stern hat.
+export const ALL_MAPS_OPEN = false;
 export const ENDLESS = {
   hpGrowth: 1.04,
   normal: { every: 10, max: 3 },

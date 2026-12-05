@@ -800,3 +800,9 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 - Hai frisst zufällig (Ø 20 s) einen Gegner auf der Brücke komplett, Gold wie Abschuss, Biss-Figur und -Ton; Strudel nur Optik.
 - Schwierigkeit nach Spieltest des Menschen: Gegner +10 % Leben, 3 Palmen-Hindernisse mehr; pirates in 2 Balancing-Tests vorerst ausgenommen.
 - Regal-e2e auf Wunsch des Menschen: unter 1280 px bis 3 Zeilen, kein Abschneiden-Check.
+
+## 2026-12-05 – Kapitel-Freischaltung in Normal (orchestrator)
+- Wunsch des Menschen: Kapitel 1 offen, jedes weitere Kapitel erst, wenn jede Karte im vorigen Kapitel mind. 1 Stern hat; im offenen Kapitel alle Karten frei. `ALL_MAPS_OPEN` auf false.
+- progress.js: Freischaltung nach `MAP_BOOKS` statt Karten-Kette, `PLAY_ORDER` für Startkarte und „Weiter“; Meldung „Neues Kapitel freigeschaltet“.
+- Gesperrte Lesezeichen im Regal wie im Albtraum (Schloss + „gesperrt“); Buch nennt fehlende Karten und springt zur ersten ohne Stern.
+- Tests zur alten Kette (progress, screens, e2e) auf die neue Regel umgestellt, Test fürs Schloss am Lesezeichen neu.
