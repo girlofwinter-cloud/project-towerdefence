@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { MAPS, MAX_WAVES, BADGE_TIERS, GOLD_CONDITIONS, SCREENS, MAP_BOOKS, MAP_BOOK_MAX, SHELF } from '../src/config.js';
 import { shelfView, shelfLayout, bookOf, bookMaps, bmOverlap, rowView, rowHtml, chapterView, NM_ONLY_NORMAL, NM_REG_LOCKED, NM_LOCK_SHORT, shelfMood, nmSlotSvg, shelfHtml } from '../src/screens.js';
 import { emptyProgress, bookIndexOf, MAP_ORDER, NIGHTMARE_MAP_ORDER, ENDLESS_MAP_ORDER, isNightmareUnlocked, badgeCount, BADGE_MAX } from '../src/progress.js';
-import { mapCards, moveFocus, endView, starsHtml, STAR_COUNT, mapSelectOptions, mapSelectValue, parseMapSelectValue, cosmeticsView, cosmeticsHtml, toggleCosmetic, COS_LOCKED_NIGHT, COS_LOCKED_GOLD, tabHtml, ratingHtml, bookThumbExtraHtml, bookView as bView, starCounterText, startHeadView, cosPreviewView, NM_NEED, nightmareWinView, nightmareLoseView, NM_TIPS, loseRingSvg, endlessCards, endlessCounterText, endlessResultLines, ENDLESS_LOCKED, confirmLeaveText, tabHtml as endlessTab, ratingHtml as endlessRating, bookView as endlessBook, ENDLESS_NEED as EN_NEED, tabHtml as tabHtmlB, ratingHtml as ratingB, bookView as bookB, pageCount, pageOf, moveFocus as moveFocusPages, endlessMilestoneText, bookView, tabView, MAP_INFO, ENDLESS_NEED, badgeConditions, endlessCards as eCards, mapCards as mCards, goalShort, goalsHtml, ribbonHtml, endlessTrackView, ENDLESS_SOON, chapterNeed, MAP_LOCK_SHORT } from '../src/screens.js';
+import { mapCards, moveFocus, endView, starsHtml, STAR_COUNT, mapSelectOptions, mapSelectValue, parseMapSelectValue, cosmeticsView, cosmeticsHtml, toggleCosmetic, COS_LOCKED_NIGHT, COS_LOCKED_GOLD, tabHtml, ratingHtml, bookThumbExtraHtml, bookView as bView, starCounterText, startHeadView, cosPreviewView, NM_NEED, nightmareWinView, nightmareLoseView, NM_TIPS, loseRingSvg, endlessCards, endlessCounterText, endlessResultLines, ENDLESS_LOCKED, confirmLeaveText, tabHtml as endlessTab, ratingHtml as endlessRating, bookView as endlessBook, ENDLESS_NEED as EN_NEED, tabHtml as tabHtmlB, ratingHtml as ratingB, bookView as bookB, pageCount, pageOf, moveFocus as moveFocusPages, endlessMilestoneText, bookView, tabView, MAP_INFO, ENDLESS_NEED, badgeConditions, endlessCards as eCards, mapCards as mCards, goalShort, goalsHtml, ribbonHtml, endlessTrackView, ENDLESS_SOON, chapterNeed, chapterUnlockText, MAP_LOCK_SHORT } from '../src/screens.js';
 import { activeCosmetics } from '../src/cosmetics.js';
 import { NM_STYLE_NAME } from '../src/nm-wood.js';
 
@@ -1049,4 +1049,23 @@ test('Kapitel-Freischaltung shelfHtml Normal: Lesezeichen gesperrter Kapitel mit
   }
   // mapsOpen (alle Karten offen): kein Schloss
   assert.doesNotMatch(shelfHtml(shelfView(emptyProgress(), 'normal', { mapsOpen: true }), L), /bm-lock/);
+});
+
+// Kapitel-Freischaltung: gesperrtes Buch zeigt statt der Summe, wann es öffnet und wie weit der Spieler ist
+test('Kapitel-Freischaltung shelfView/shelfHtml: gesperrtes Buch mit Bedingung und Stand, offenes mit Summe', () => {
+  const p = { maps: { meadow: { bestWave: MAX_WAVES, stars: 2 }, ice: { bestWave: MAX_WAVES, stars: 1 } } };
+  const v = shelfView(p, 'normal');
+  const [k1, k2, k3] = v.books;
+  assert.equal(k1.lock, null);
+  assert.deepEqual(k2.lock, { text: chapterUnlockText(1), done: 2, of: 3 });
+  assert.deepEqual(k3.lock, { text: 'Öffnet mit 1 Stern auf jeder Karte in Kapitel 2', done: 0, of: 3 });
+  assert.equal(k2.label, 'Kapitel 2: Umzingelt, gesperrt. Öffnet mit 1 Stern auf jeder Karte in Kapitel 1, 2 von 3 geschafft. Kapitel aufschlagen');
+  // Albtraum, mapsOpen und Testseite: kein Kapitel-Schloss
+  assert.ok(shelfView(p, 'nightmare').books.every((b) => b.lock === null));
+  assert.ok(shelfView(p, 'normal', { mapsOpen: true }).books.every((b) => b.lock === null));
+  assert.ok(shelfView(p, 'normal', { allOpen: true }).books.every((b) => b.lock === null));
+  const html = shelfHtml(v, shelfLayout(1280, 800));
+  assert.equal((html.match(/class="sb-lock"/g) ?? []).length, 2);
+  assert.equal((html.match(/class="sb-sum"/g) ?? []).length, 1);
+  assert.match(html, /Öffnet mit 1 Stern auf jeder Karte in Kapitel 1 <span class="sb-lock-n">\(2 \/ 3\)<\/span>/);
 });

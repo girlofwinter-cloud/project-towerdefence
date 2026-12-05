@@ -806,3 +806,8 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 - progress.js: Freischaltung nach `MAP_BOOKS` statt Karten-Kette, `PLAY_ORDER` für Startkarte und „Weiter“; Meldung „Neues Kapitel freigeschaltet“.
 - Gesperrte Lesezeichen im Regal wie im Albtraum (Schloss + „gesperrt“); Buch nennt fehlende Karten und springt zur ersten ohne Stern.
 - Tests zur alten Kette (progress, screens, e2e) auf die neue Regel umgestellt, Test fürs Schloss am Lesezeichen neu.
+
+## 2026-12-05 – Kapitel-Hinweis im Regal (orchestrator)
+- Feedback des Menschen: „gesperrt“ auf hellem Lesezeichen unlesbar, Spieler weiß nicht, wann das nächste Kapitel öffnet.
+- Schloss-Text in Normal jetzt `--paper-text` (dunkel auf Papier); gesperrtes Buch zeigt statt 0/9 „Öffnet mit 1 Stern auf jeder Karte in Kapitel N (x / 3)“, auch im aria-label.
+- Geprüft per Screenshot bei 1280, 844 und 667; neuer Unit-Test für Buch-Schloss.
