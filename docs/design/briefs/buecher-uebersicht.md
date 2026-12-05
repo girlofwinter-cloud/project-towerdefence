@@ -18,7 +18,7 @@ Das Startmenü zeigt alle Karten auf einen Blick, geordnet in Kapitel-Bücher. E
 - Gruppierung: Kapitel nach Fortschritt, 3 bis 4 Karten je Buch; ist ein Buch voll, beginnt ein neues.
   - Kapitel 1: Wiese, Eiswelt, Vulkan
   - Kapitel 2: Nachtfriedhof, Zwei Fronten, Zangenangriff
-  - Kapitel 3: Grand-Prix-Ring, Bergwerk (neue Karten kommen hier dazu)
+  - Kapitel 3: Grand-Prix-Ring, Zwergenmine (früher Bergwerk; neue Karten kommen hier dazu)
   - Reihenfolge der Karten im Buch wie hier (Mensch 05.12.); weicht von der heutigen MAP_ORDER ab.
 - Optik: Bücher liegen nebeneinander auf Holz, Deckel sichtbar, je Buch eine eigene Farbe; unter jedem Buch die Kartennamen mit Sternen bzw. Medaille.
 - Klick auf Buch: Kartenblatt mit den Karten dieses Buchs, erste Karte gewählt. Klick auf Kartennamen: Kartenblatt mit dieser Karte gewählt. Gestartet wird wie heute erst mit „Spielen“.

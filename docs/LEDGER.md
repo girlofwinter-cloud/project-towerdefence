@@ -624,3 +624,8 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 - Ergebnis: Kapitel 1 Wiese, Eiswelt, Vulkan; Kapitel 2 Nachtfriedhof, Zwei Fronten, Zangenangriff; Kapitel 3 Grand-Prix-Ring, Bergwerk
 - Tests: keine (nur Doku)
 - Entscheidungen: Mensch 05.12.
+
+## 2026-12-05 · Bergwerk heißt Zwergenmine (orchestrator)
+- Ergebnis: Kartenname in src/config.js geändert (id `mine` bleibt, Spielstände unberührt), Brief nachgezogen
+- Tests: npm test grün (925), e2e screens grün (17)
+- Entscheidungen: Mensch 05.12.: Name „Zwergenmine“
