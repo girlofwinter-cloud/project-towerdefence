@@ -48,7 +48,7 @@ Koordinaten: **Rahmen-px** = Bild 900×660 mit Rand `FRAME_MARGIN` 50 px je Seit
 - **Felswohnungen** in den Wänden: links y 92, 156, 220, 300, 372 bei x 18/26 im Wechsel; rechts y 84, 150, 228, 300, 360 bei x 882/874. Je Rundtür 16×22, Bogenrahmen Torstein hell 3 px, Fenster 6×5 `window`, Balkonbalken 28 px Holz, Leiter zur nächsten Wohnung.
 - **Steinwächter** (gemeißelter Zwergenkopf) links oben, Mitte (22,120), Maßstab **0.8** (Entwurf war 1.0 und ragte 8 px ins Feld), Augen `crystal` flackernd.
 - **Schmiede** links (26,438) mit Schmied-Zwerg (14,452), Hammer schwingt. Rauch über den Festungen: (14,440), (888,408).
-- Rechts: Kristallgruppe (884,120, Maßstab 1.1), Hauer-Zwerg mit Grubenlampe (874,196), Erzhaufen (880,400), Wache mit Axt und Hörnerhelm (878,430).
+- Rechts: Kristallgruppe (884,120, Maßstab 1.1), Hauer-Zwerg mit Grubenlampe (885,196; B-283: von 874 nach außen, sonst ragt die schwingende Hacke ins Feld), Erzhaufen (880,400), Wache mit Axt und Hörnerhelm (878,430).
 - **Unten**: Gleis y 654 von x 90 bis 810; Häuserzeile: Haus (150,646, Breite 40, Dach 1), Erzhaufen (200,650), Haus (262,646, Dach 2, Rune), Schmiede (360,650), Lore mit Schieber-Zwerg (540,650, fährt −60…+120 px, 7 s), Haus (650,646), Erzhaufen (700,652), Haus (760,648, Breite 38, Dach 2).
 - **Seilbahn** im unteren Rand: Seil `M60 616 Q450 628 840 616`, Masten x 60/450/840 (Dreibock y 610–662), Kübel mit Kristallen bei x 150/330/560/740, wandern ±40 px (6 s, hin und her).
 - **Oben** (meist unter der Leiste, trotzdem zeichnen): Haus (170,44), Haus (270,46, Dach 2), Schmiede (640,46), Haus (740,44).
@@ -134,8 +134,8 @@ Häuser, Schmiede, Erzhaufen, Lore, Kristall, Felsbrocken, Festung, Seilbahn, Fe
 
 ## Zustände
 - **Tor ruhig**: Augen 6×3 `map-mine-eye`.
-- **Tor warnt** (`tunnelExitWarnings` liefert den Ausgang): Augen 8×5 `gold-light`, dazu Glow r 18 (`gold-light` → transparent, Deckkraft 0.5) um (Tor x, Tor y − 3); Flackern 0.6 s in 2 Stufen (1 ↔ 0.25). **Ersetzt Staub und Laterne** des grauen Baus (`TUNNEL_STYLE.dust*` entfällt für diese Karte). Hinweis nicht nur über Farbe: Augen werden zugleich größer, und es gibt Glow.
-- **Eingang (9,7)**: Augen ruhig, kein Warnzustand.
+- **Tor warnt** (`tunnelExitWarnings` liefert den Ausgang): Augen 8×5 `gold-light`, dazu Glow r 18 (`gold-light` → transparent, Deckkraft 0.5) um (Tor x, Tor y − 3); Flackern 0.6 s in 2 Stufen (1 ↔ 0.25). Ersetzt den Staub des grauen Baus (`TUNNEL_STYLE.dust*` entfällt für diese Karte). B-283 (Mensch 05.12., wie Entwurf Variante2): dazu 6 Staubwolken aus dem Mund (Puff 1.1 s, drei Gruppen versetzt 0/0.35/0.7 s, Maßstab 0.4→1.5) und Helmlampe r 16 bei (Tor + 16, −14), Flackern 0.45 s in 3 Stufen; Werte in `TUNNEL_STYLE`. Hinweis nicht nur über Farbe: Augen werden zugleich größer, und es gibt Glow.
+- **Eingang (9,7)**: B-283 (Mensch 05.12.): im Takt, alle 6 s ein Schub von 1.8 s (0.2 s weich ein/aus): Profil-Auge glüht, Helmlampe flackert, Staub aus dem Mund; sonst ruhig. reduced motion: ruhig. Werte in `TUNNEL_STYLE.entry`.
 - **Gong**: Zahl = aktuelle Welle; Klick startet wie die Fahne; Fokus wie die bestehende Fahne.
 - **Animationen**: Zwerge wippen (2 px, 2.4 s), Hammer/Hacke schwingen (−35°…25°, 0.9 s), Lore (7 s), Seilbahn (6 s), Rauch (2.4 s), Banner wehen (1.6 s), Laterne flackert (1.3 s). **reduced motion**: alles stehend, Warn-Augen dauerhaft hell (ohne Flackern).
 - **Albtraum**: entfällt (`noNightmare: true`).
