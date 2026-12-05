@@ -705,3 +705,8 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 - Ergebnis: fertig, Branch agent/buch-sound; book-open.m4a (Kenney RPG Audio, CC0: bookOpen + bookFlip2 gemischt, 0,47 s), neue Gruppe SOUND.menuSamples, Albtraum mit rate 0,78; Synthese bleibt Ersatz
 - Tests: npm test 940 grün (neuer Test in sound.test.js), Mensch hat im Testserver angehört und freigegeben
 - Offen: nichts
+
+## 2026-12-05 · orchestrator · Brief Bergwerk im Albtraum
+- Ergebnis: /grillme fertig, Brief docs/design/briefs/bergwerk-albtraum.md, Idee B-287 (vorschlag)
+- Entscheidungen Mensch: verlassene Mine, leicht gruselig, Geister-Zwerge, zwei Varianten
+- Offen: /design Zielbild (läuft), Musik, Balancing später
