@@ -1439,10 +1439,11 @@ test('Rand Tod: enemyRate deckt alle Gegnertypen (außer Boss) ab, keine unbekan
 // der Titel der gewählten Karte geladen). Dafür neu: jede Musikdatei höchstens 3 MB.
 // B-187: Grenze vom Menschen am 2026-11-28 von 10 MB auf 15 MB angehoben (eigener Albtraum-Titel je Karte;
 // je Spiel wird weiterhin nur ein Titel geladen). Die 3-MB-Grenze je Musikdatei bleibt.
-test('Rand: Gesamtgröße assets (Effekte und Musik) höchstens 15 MB', () => {
+// Am 2026-12-05 vom Menschen auf 20 MB angehoben (Platz für weitere Musik nach Grand-Prix- und Bergwerk-Titeln).
+test('Rand: Gesamtgröße assets (Effekte und Musik) höchstens 20 MB', () => {
   const sum = (dir) => fs.readdirSync(`${ROOT}${dir}`).reduce((a, f) => a + fs.statSync(`${ROOT}${dir}/${f}`).size, 0);
   const total = sum('assets/sounds') + sum('assets/music');
-  assert.ok(total <= 15 * 1024 * 1024, `assets ${total} B`);
+  assert.ok(total <= 20 * 1024 * 1024, `assets ${total} B`);
 });
 
 test('Rand: jede Musikdatei höchstens 3 MB (B-118)', () => {
