@@ -2161,7 +2161,7 @@ export const SOUND = {
       fork:    { file: 'music-fork', gain: 1.6 },
       twin:    { file: 'music-twin', gain: 0.55 },
       volcano: { file: 'music-volcano', gain: 0.6 },
-      pirates: { file: 'music-old-tower-inn', gain: 1 }, // B-289: vorerst wie die Wiese (eigener Titel entscheidet der Mensch)
+      pirates: { file: 'music-pirates', gain: 0.7 }, // Treasure Hunter (Mensch 05.12.), RMS 0,235
       graveyard: { file: 'music-graveyard', gain: 0.6 }, // eigener Titel (Mensch 04.12.), RMS 0,201
       race:    { file: 'music-race', gain: 1.4 }, // eigener Titel (Mensch 05.12.), RMS 0,124; +3 dB (Mensch: zu leise)
       mine:    { file: 'music-mine', gain: 1 }, // King's Feast (Mensch 05.12.), RMS 0,187; +3,5 dB (Mensch: zu leise)
