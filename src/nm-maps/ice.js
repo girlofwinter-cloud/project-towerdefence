@@ -105,7 +105,9 @@ function rnd(seed) {
 export const LAKE = 'M-154.4 280.2 C-135.4 249.4 -66.5 239.9 -40.4 268.4 C-21.4 289.8 -30.9 330.1 -33.2 361 C-35.6 394.2 -23.8 434.6 -38 472.6 C-57 513 -114 522.5 -144.9 498.8 C-171 477.4 -166.2 437 -163.9 408.5 C-161.5 377.6 -173.4 315.9 -154.4 280.2 Z';
 const LUMPS = [[-152, 275.5, 11.9], [-45.1, 261.2, 10.7], [-28.5, 363.4, 8.3], [-33.2, 467.9, 10.7], [-135.4, 513, 13.1], [-168.6, 403.8, 9.5]]; // Schneeklumpen am Ufer [x, y, r]
 // Offenes Wasser als Fläche; Mittellinie (Fläche-px) für Strömung und Schollen
-export const WATER_SHAPE = 'M1365.6 496.4 C1330 503.5 1308.6 510.6 1287.2 524.9 C1254 546.2 1227.9 572.4 1220.8 603.2 C1211.2 641.2 1204.1 669.8 1208.9 695.9 C1213.6 731.5 1239.8 755.2 1235 779 C1230.2 812.2 1208.9 836 1206.5 862.1 C1204.1 883.5 1197 904.9 1194.6 933.4 L1235 933.4 C1237.4 904.9 1242.1 883.5 1246.9 864.5 C1254 838.4 1289.6 812.2 1287.2 783.8 C1284.9 755.2 1263.5 741 1265.9 717.2 C1268.2 684 1270.6 660.2 1268.2 641.2 C1265.9 612.8 1287.2 591.4 1308.6 579.5 C1325.2 570 1344.2 555.8 1365.6 548.6 Z';
+// B-286: beide Enden laufen (rechts nach einem Bogen) gerade weit über den Entwurfsrand hinaus (breite Fenster: kein abgeschnittenes Ende)
+const WATER_FAR = 4000;
+export const WATER_SHAPE = `M${1365.6 + WATER_FAR} 410 L1700 410 C1550 420 1450 480 1365.6 496.4 C1330 503.5 1308.6 510.6 1287.2 524.9 C1254 546.2 1227.9 572.4 1220.8 603.2 C1211.2 641.2 1204.1 669.8 1208.9 695.9 C1213.6 731.5 1239.8 755.2 1235 779 C1230.2 812.2 1208.9 836 1206.5 862.1 C1204.1 883.5 1197 904.9 1194.6 933.4 L1194.6 ${933.4 + WATER_FAR} L1235 ${933.4 + WATER_FAR} L1235 933.4 C1237.4 904.9 1242.1 883.5 1246.9 864.5 C1254 838.4 1289.6 812.2 1287.2 783.8 C1284.9 755.2 1263.5 741 1265.9 717.2 C1268.2 684 1270.6 660.2 1268.2 641.2 C1265.9 612.8 1287.2 591.4 1308.6 579.5 C1325.2 570 1344.2 555.8 1365.6 548.6 C1460 532 1560 468 1710 462 L${1365.6 + WATER_FAR} 462 Z`;
 const WATER = [[1310, 504], [1262, 520], [1214, 550], [1206, 600], [1198, 650], [1230, 720], [1184, 850]].map(([x, y]) => [ex(x), ey(y)]);
 const WLUMPS = [[1199.4, 643.6, 10.7], [1280.1, 510.6, 10.7], [1287.2, 641.2, 11.9], [1218.4, 783.8, 9.5], [1270.6, 862.1, 10.7], [1187.5, 916.8, 9.5]];
 const SHELF = 'M1230.2 589 L1242.1 574.8 L1251.6 584.2 L1239.8 596.1 Z M1218.4 667.4 L1225.5 650.8 L1235 662.6 L1225.5 676.9 Z M1277.8 684 L1270.6 669.8 L1261.1 684 L1270.6 695.9 Z M1242.1 764.8 L1251.6 750.5 L1258.8 764.8 L1249.2 774.2 Z M1216 874 L1223.1 859.8 L1232.6 871.6 L1223.1 883.5 Z'; // Schelfeis-Schollen am Rand
@@ -205,7 +207,7 @@ function iceWater(k) {
     + (k.ring ? `<ellipse cx="-68.9" cy="431.1" rx="19" ry="11.9" fill="none" stroke="${k.ring}" stroke-width="3.6" opacity=".8" filter="url(#nm-soft)"/>` : '')
     + '</g>');
   // Offenes Wasser: Schneeufer mit Kontur, Wasser quer (Rand dunkel, Mitte hell), gezacktes Schelfeis, Schollen am Rand
-  out.push(`<g id="${id}-open-water"><defs><linearGradient id="${id}-water" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${k.hole[1]}"/><stop offset=".5" stop-color="${k.hole[0]}"/><stop offset="1" stop-color="${k.hole[1]}"/></linearGradient>`
+  out.push(`<g id="${id}-open-water"><defs><linearGradient id="${id}-water" gradientUnits="userSpaceOnUse" x1="1194.6" y1="0" x2="1365.6" y2="0"><stop offset="0" stop-color="${k.hole[1]}"/><stop offset=".5" stop-color="${k.hole[0]}"/><stop offset="1" stop-color="${k.hole[1]}"/></linearGradient>`
     + `<clipPath id="${id}-water-clip"><path d="${WATER_SHAPE}"/></clipPath></defs>`
     + `<path d="${WATER_SHAPE}" fill="${OL}" stroke="${OL}" stroke-width="35.6" stroke-linejoin="round"/>${circles(WLUMPS, 4.2, OL)}${circles(WLUMPS, 0, k.bank)}`
     + `<path d="${WATER_SHAPE}" fill="${k.bank}" stroke="${k.bank}" stroke-width="28.5" stroke-linejoin="round"/>`
@@ -270,7 +272,9 @@ const HOLE = [-46.7, 305]; // großes Eisloch (Spiel-px)
 const SPARKLE = [...LANDMARKS.map((m) => toGame([(m.box[0] + m.box[2]) / 2, m.box[1] + (m.box[3] - m.box[1]) * 0.3])), ...LAKE_SPARKLE];
 const lakeBox = (d, pad) => { const n = d.match(/-?\d+(\.\d+)?/g).map(Number), xs = n.filter((_, i) => !(i % 2)), ys = n.filter((_, i) => i % 2); return [Math.min(...xs) - pad, Math.min(...ys) - pad, Math.max(...xs) + pad, Math.max(...ys) + pad]; };
 // Gefrorener See und offenes Wasser ohne Rand-Deko (Seitenzonen); dort steht LAKE_DECO
-const RESERVE = [lakeBox(LAKE, 30), lakeBox(WATER_SHAPE, 20)];
+// Wasser: Entwurfsteil plus Bahnen der Verlängerungen (rechts Bogen, dann waagerecht; unten gerade)
+const WATER_RUNS = [[1345, 440, 1560, 568], [1540, 390, 1730, 520], [1700, 390, 1385.6 + WATER_FAR, 482], [1174.6, 913, 1255, 953.4 + WATER_FAR]];
+const RESERVE = [lakeBox(LAKE, 30), [1174.6, 476.4, 1385.6, 953.4], ...WATER_RUNS];
 
 export default {
   painted: {
