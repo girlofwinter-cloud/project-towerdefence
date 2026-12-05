@@ -596,6 +596,11 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 - Mensch: Musik auf beiden Ring-Karten etwas zu leise; gain +3 dB: normal 1 -> 1,4, Albtraum 0,33 -> 0,46.
 - npm test grün.
 
+### 2026-12-05 – Bergwerk-Musik (agent/bergwerk-musik)
+- Bergwerk: eigener Titel „Medieval: King's Feast“ (RandomMind, CC0) statt Wiesen-Musik; gain 0,67 (RMS 0,187).
+- Asset-Grenze 15 MB damit fast voll (rund 38 KB frei).
+- Nachtrag: Mensch fand sie zu leise, gain 0,67 -> 1 (+3,5 dB).
+
 ## 2026-12-05 · B-283 Bergwerk-Effekte (orchestrator, developer)
 - Ergebnis: Zwerge wippen, Hammer/Hacke schwingen, Lore und Seilbahn-Kübel fahren (neue Bewegungsart slide), Wächter-Augen flackern; Ausgangstore puffen Staub und Helmlampe flackert bei Warnung; Eingangstor im 6-s-Takt mit Pausen
 - Tests: npm test grün (925); Optik-Zähltest Tunnel-Ausgang 1 → 8 Kreise (Staub + Lampe absichtlich); neue Render- und Painted-Tests
