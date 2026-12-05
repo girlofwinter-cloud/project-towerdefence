@@ -2116,6 +2116,8 @@ export const NM_MOTION = {
   flicker: { period: 9, curve: [[0, 1], [0.04, 0.25], [0.05, 1], [0.08, 0.1], [0.09, 0.9], [0.10, 0.2], [0.12, 1], [1, 1]],
     dips: [0.04, 0.08], sparks: 3, sparkLife: 0.6, sparkFall: 18, sparkDrift: 8, sparkR: 1.6, glow: 42, glowAlpha: 0.8, coneAlpha: 0.58, cover: 0.85 },
   car: { period: 11, drive: 4.2, from: -180, to: 980, y: 584, fade: 0.25 },
+  // B-283 Bergwerk: Hin-und-her-Fahren (Versatz range px, Periode s); Lore und Seilbahn setzen eigene Werte
+  slide: { period: 7, range: [-60, 120] },
   sprite: 32,
   maxDesktop: 60,
   maxCompact: 28,
