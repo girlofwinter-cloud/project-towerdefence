@@ -1674,3 +1674,14 @@ test('Normal-Startbildschirm (menu normal) spielt den Titel der Wiese, nicht den
   // Ladefehler: Rückfall auf den Kartentitel wie gewohnt
   assert.equal(pickMusicUrl('ice', [meadowUrl], M, 'normal', 'normal'), pickMusicUrl('ice', [], M, 'normal'));
 });
+
+test('Normal-Startbildschirm (menu normal): Musik läuft immer, auch nach Spielende und in der Pause', () => {
+  const M = SOUND.music;
+  const url = pickMusicUrl('meadow', [], M, 'normal');
+  const full = M.gain * musicGainFactor(url, M);
+  for (const status of ['playing', 'won', 'lost']) for (const paused of [false, true]) {
+    assert.equal(musicLevel({ soundOn: true, status, paused, url, menu: 'normal' }), full, `${status} paused=${paused}`);
+  }
+  assert.equal(musicLevel({ soundOn: false, status: 'won', paused: false, url, menu: 'normal' }), 0);
+  assert.ok(musicLevel({ soundOn: true, status: 'lost', paused: false, url, volume: 0.5, menu: 'normal' }) < full);
+});

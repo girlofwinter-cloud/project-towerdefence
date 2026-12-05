@@ -650,3 +650,7 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 - Startbildschirm in der Normal-Ansicht spielt jetzt den Wiesen-Titel statt des Titels der zuletzt gespielten Karte (z. B. Eiswelt).
 - Neu: `SOUND.music.menu = 'meadow'`, `pickMusicUrl(..., menu 'normal')`; Albtraum-Menü unverändert.
 - Test in `tests/sound.test.js`; Unit + e2e grün.
+
+### 2026-12-05 – Normal-Menü: Musik immer (agent/menue-musik-immer)
+- `musicLevel`: Startbildschirm in der Normal-Ansicht (menu 'normal') spielt wie das Albtraum-Menü immer mit voller Lautstärke, auch nach Sieg/Niederlage und in der Pause.
+- Ton aus und Musik-Schieber wirken weiter. Test in `tests/sound.test.js`; Unit + e2e grün.
