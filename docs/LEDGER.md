@@ -619,3 +619,8 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 - Ergebnis: /grillme zum Startmenü mit Kapitel-Büchern, Brief `docs/design/briefs/buecher-uebersicht.md`, Idee B-284 (vorschlag)
 - Tests: keine (nur Doku)
 - Entscheidungen: Mensch 05.12.: Kapitel 3/3/2 nach Fortschritt, alle offen, Modus im Buch, erst /design
+
+## 2026-12-05 · Brief Bücher-Übersicht: Kapitel geändert (orchestrator)
+- Ergebnis: Kapitel 1 Wiese, Eiswelt, Vulkan; Kapitel 2 Nachtfriedhof, Zwei Fronten, Zangenangriff; Kapitel 3 Grand-Prix-Ring, Bergwerk
+- Tests: keine (nur Doku)
+- Entscheidungen: Mensch 05.12.
