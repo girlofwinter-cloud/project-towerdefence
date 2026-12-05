@@ -742,7 +742,7 @@ Freigegeben am 28.11.2026: als B-249 bis B-252 in `docs/BACKLOG.md` (umnummerier
   - Ein Buchrücken öffnet sein Kapitel und ist per Tastatur erreichbar.
 
 ### B-291: Pirateninseln im Albtraum (Seeschlacht im Abendrot oder Eisige Nordsee)
-- Status: vorschlag
+- Status: freigegeben (Variante B, siehe BACKLOG)
 - Aufwand: L
 - Idee: Die Pirateninseln bekommen eine Albtraum-Fassung ohne Grusel. Der designer zeichnet zwei mutige Zielbilder (Seeschlacht im Abendrot, Eisige Nordsee), der Mensch wählt eines. Nur Optik; der Hai wirkt gleich, bekommt aber einen neuen Look. Brief: `docs/design/briefs/piraten-albtraum.md`.
 - Akzeptanzkriterien:

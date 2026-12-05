@@ -834,3 +834,9 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 - orchestrator: /grillme, Brief `docs/design/briefs/piraten-albtraum.md`, Eintrag B-291 in IDEEN.md.
 - Zwei Konzepte ohne Grusel: Seeschlacht im Abendrot, Eisige Nordsee; eines gewinnt, nur Optik, Hai mit neuem Look.
 - Nur Doku; nächster Schritt /design mit zwei Zielbildern.
+
+## 2026-12-05 · B-291 Pirateninseln Albtraum „Eisige Nordsee“ · orchestrator/designer/developer
+- designer: Zielbilder A Seeschlacht / B Nordsee (Claude Design), Mensch wählt B; SVG-Export, Bauvorlage `Karte-Pirateninseln-Albtraum.md`.
+- developer: Szene `pirates-nightmare-scene.js`, Orca statt Hai, Polarlicht/Schnee, Reichweite dunkel gestrichelt auf Schnee, `noNightmare` raus; Palmeninselchen unter dem Schiff auf Wunsch entfernt.
+- Tests: npm test 979 grün, e2e 169 grün, Balancing 34 grün (Fortschritts-Zähltests Abzeichen/Gold/Kapitel wie bei B-287a angepasst). 22 neue Token, nach Claude Design veröffentlicht.
+- Nur Testserver, Live entscheidet der Mensch. Offen: warmes Turmlicht auf Schnee, Albtraum-Musik, Stilname.
