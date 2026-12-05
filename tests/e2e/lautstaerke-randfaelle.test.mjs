@@ -164,8 +164,9 @@ test('B-188 Startbildschirm über offenem Feld: Escape schließt den Startbildsc
   await page.locator('#to-maps').focus();
   await page.keyboard.press('Enter');
   await page.waitForSelector('#start-screen:not([hidden])');
+  await page.keyboard.press('Escape'); // B-284: Esc im Kartenblatt führt erst zum Regal
   await page.keyboard.press('Escape');
-  assert.equal(await page.locator('#start-screen').isHidden(), true, 'ein Escape schließt den Startbildschirm');
+  assert.equal(await page.locator('#start-screen').isHidden(), true, 'Escape (Regal, dann schließen) schließt den Startbildschirm');
   assert.deepEqual(errors, []);
   await ctx.close();
 });

@@ -5,6 +5,7 @@ import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { createServer } from '../../scripts/serve.mjs';
+import { openSheet } from './tile.mjs';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
@@ -23,6 +24,7 @@ test('Kartenauswahl mitten im Spiel: zurück behält das Spiel, neue Karte fragt
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
   await page.goto(url);
+  await openSheet(page); // B-284: über das Regal
   await page.click('.book-play');
   await page.waitForSelector('#start-screen', { state: 'hidden' });
   await page.click('#start-wave');
@@ -55,6 +57,7 @@ test('Home-Knopf im HUD: im laufenden Spiel sichtbar, Klick pausiert und öffnet
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
   await page.goto(url);
+  await openSheet(page); // B-284: über das Regal
   await page.click('.book-play');
   await page.waitForSelector('#start-screen', { state: 'hidden' });
   await page.click('#start-wave');
@@ -75,6 +78,7 @@ test('Home-Knopf im Kompakt-Layout 390x844: sichtbar, im Fenster, öffnet die Ka
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
   await page.goto(url);
+  await openSheet(page); // B-284: über das Regal
   await page.click('.book-play');
   await page.waitForSelector('#start-screen', { state: 'hidden' });
   assert.equal(await page.isVisible('#menu-maps'), true);

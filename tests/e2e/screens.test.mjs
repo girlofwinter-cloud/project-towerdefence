@@ -4,9 +4,9 @@ import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { createServer } from '../../scripts/serve.mjs';
-import { PROGRESS_KEY, START_LIVES, MAX_WAVES, MAPS } from '../../src/config.js';
+import { PROGRESS_KEY, START_LIVES, MAX_WAVES, MAPS, MAP_BOOKS } from '../../src/config.js';
 import { MAP_ORDER } from '../../src/progress.js';
-import { enterGame } from './tile.mjs';
+import { enterGame, openSheet, selectMap } from './tile.mjs';
 
 const [M0, M1] = MAP_ORDER;
 const require = createRequire(import.meta.url);
@@ -26,8 +26,10 @@ after(async () => {
   server?.close();
 });
 
-// Frischer Kontext (leerer Speicher), optional mit vorgegebenem Fortschritt; sammelt Seiten- und Konsolenfehler
-async function open(viewport = { width: 1280, height: 800 }, progress = null, opts = {}) {
+// Frischer Kontext (leerer Speicher), optional mit vorgegebenem Fortschritt; sammelt Seiten- und Konsolenfehler.
+// B-284: Beim Laden steht das Regal; open() schlägt das Kartenblatt über das Lesezeichen der vorgewählten Karte auf
+// (shelf: true bleibt im Regal).
+async function open(viewport = { width: 1280, height: 800 }, progress = null, opts = {}, { shelf = false } = {}) {
   const ctx = await browser.newContext({ viewport, ...opts });
   // Fortschritt nur beim ersten Laden setzen, damit ein Neuladen den gespeicherten Stand (z. B. lastMap) behält
   if (progress) await ctx.addInitScript(([k, v]) => { if (!sessionStorage.getItem('e2e-seeded')) { localStorage.setItem(k, v); sessionStorage.setItem('e2e-seeded', '1'); } }, [PROGRESS_KEY, JSON.stringify(progress)]);
@@ -36,7 +38,8 @@ async function open(viewport = { width: 1280, height: 800 }, progress = null, op
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
   await page.goto(url);
-  await page.waitForSelector('#start-screen:not([hidden]) .map-tab.current');
+  if (shelf) await page.waitForSelector('#start-screen:not([hidden]) .shelf-view:not([hidden]) .shelf-bm');
+  else await openSheet(page);
   return { ctx, page, errors };
 }
 const game = (page) => page.evaluate(() => { const s = window.__game(); return { mapId: s.mapId, wave: s.wave, status: s.status }; });
@@ -51,6 +54,8 @@ const shown = (page) => page.isVisible('#start-screen');
 const text = async (page, sel) => (await page.locator(sel).first().innerText()).trim();
 const rect = (page, sel) => page.locator(sel).first().evaluate((e) => e.getBoundingClientRect().toJSON());
 const near = (a, b, tol = 1) => Math.abs(a - b) <= tol;
+// B-284: Zahl der Karten im Buch der Karte id
+const bookTabs = (id) => MAP_BOOKS.find((b) => b.maps.includes(id)).maps.length;
 // B-266: ab 7 Karten liegen Reiter außerhalb des Blätterfensters (.tabs-col.paged .map-tabs); nur sichtbare Reiter müssen ins Fenster
 const rects = (page, sel) => page.$$eval(sel, (bs) => {
   const col = document.querySelector('.tabs-col.paged .map-tabs')?.getBoundingClientRect();
@@ -83,7 +88,8 @@ async function desktopCheck(page, w, h, { x, y, bookH, tabH }) {
   const book = await rect(page, '.map-book');
   assert.ok(near(book.x, x) && near(book.y, y) && near(book.width, 820) && near(book.height, bookH), `${w}: Buch ${JSON.stringify(book)}`);
   const tabs = await rects(page, '.map-tab');
-  assert.equal(tabs.length, MAP_ORDER.length, `${w}: ${MAP_ORDER.length} Reiter`);
+  const n = bookTabs(await current(page)); // B-284: Reiter des aufgeschlagenen Buchs
+  assert.equal(tabs.length, n, `${w}: ${n} Reiter`);
   assert.equal(tabs.filter((t) => t.cur).length, 1, `${w}: genau ein Reiter gewählt`);
   for (const t of tabs) {
     assert.ok(near(t.height, tabH), `${w}: Reiter ${t.width} x ${t.height}`);
@@ -103,10 +109,11 @@ async function desktopCheck(page, w, h, { x, y, bookH, tabH }) {
 test('B-253 Start 1280x800 und 1366x768: Buch 820 x 570, Reiter 356 x 80 mit Lücke 18, Goldknopf 356 x 74, alle Karten offen, HUD verborgen', async () => {
   const { ctx, page, errors } = await open();
   const { tabs, play } = await desktopCheck(page, 1280, 800, { x: 40, y: 124, bookH: 570, tabH: 80 });
-  // B-266: ab 7 Karten steht oben die Blätterleiste (44 hoch) bei y 124, der erste Reiter direkt im Fenster darunter (Polster 3)
-  const upBar = await rect(page, '.tabs-up');
-  assert.ok(near(upBar.top, 124) && near(upBar.height, 44), `Blätterleiste oben ${JSON.stringify(upBar)}`);
-  assert.ok(near(tabs[0].top, upBar.bottom + 3), `erster Reiter y ${tabs[0].top}`);
+  // B-284: statt der Blätterleiste (B-266) steht oben „Zurück zum Regal“ (48 hoch) bei y 124, der erste Reiter eine Lücke (18) darunter
+  assert.equal(await page.isVisible('.tabs-up'), false, 'keine Blätterleiste');
+  const backBtn = await rect(page, '#book-back');
+  assert.ok(near(backBtn.top, 124) && near(backBtn.height, 48), `Zurück zum Regal ${JSON.stringify(backBtn)}`);
+  assert.ok(near(tabs[0].top, backBtn.bottom + 18), `erster Reiter y ${tabs[0].top}`);
   for (let i = 1; i < tabs.length; i++) assert.ok(near(tabs[i].top - tabs[i - 1].bottom, 18), `Lücke ${tabs[i].top - tabs[i - 1].bottom}`);
   assert.ok(play.bottom <= 680, `Goldknopf Unterkante ${play.bottom}`);
   assert.ok(await page.evaluate(() => document.getElementById('start-screen').scrollHeight <= 800), 'scrollHeight <= 800');
@@ -140,9 +147,12 @@ test('B-253 Start 1280x800 und 1366x768: Buch 820 x 570, Reiter 356 x 80 mit Lü
   const hit = (a, b) => a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5;
   for (const t of smallTabs.filter((x) => !x.paged)) for (const b of chrome) assert.ok(!hit(t, b), `1024: Reiter überlappt ${b.c}`);
   await page.setViewportSize({ width: 1366, height: 768 });
-  // Esc schließt das Startbild beim ersten Laden nicht (es läuft noch kein Spiel)
+  // Esc schließt das Startbild beim ersten Laden nicht (es läuft noch kein Spiel); B-284: Esc führt zum Regal
   await page.keyboard.press('Escape');
   assert.equal(await shown(page), true, 'Startbild bleibt');
+  assert.equal(await page.isVisible('.shelf-view'), true, 'Esc zeigt das Regal');
+  await page.keyboard.press(' '); // B-284: Fokus liegt auf dem Buch, Leertaste schlägt es auf
+  await page.waitForSelector('.map-tab.current');
   // Leertaste löst den Goldknopf aus: startet die gewählte Karte, aber keine Welle
   await page.keyboard.press(' ');
   await page.waitForSelector('#start-screen', { state: 'hidden' });
@@ -164,8 +174,8 @@ test('B-253 Goldverlauf nur am Goldknopf (Modus Normal, außerhalb des Umschalte
 test('B-253 Bedienung: Reiter wählt nur, Goldknopf startet; noch nicht gespielte Karte ist offen', async () => {
   const { ctx, page, errors } = await open(undefined, TWO_STARS);
   assert.equal(await current(page), 'ice', 'neueste freigeschaltete Karte vorgewählt');
-  // ALL_MAPS_OPEN: auch die Karte hinter dem letzten Sieg ist offen und spielbar
-  await page.click(tab('fork'));
+  // ALL_MAPS_OPEN: auch die Karte hinter dem letzten Sieg ist offen und spielbar (B-284: anderes Buch, über das Regal)
+  await selectMap(page, 'fork');
   assert.equal(await current(page), 'fork');
   assert.equal(await page.locator(tab('fork')).getAttribute('aria-selected'), 'true');
   assert.equal(await page.locator(`${tab('fork')}.locked`).count(), 0);
@@ -175,7 +185,7 @@ test('B-253 Bedienung: Reiter wählt nur, Goldknopf startet; noch nicht gespielt
   assert.match(await text(page, '.book-play'), /Spielen/);
   assert.equal(await shown(page), true, 'Klick auf den Reiter startet nicht');
   // offener Reiter: Klick wählt nur
-  await page.click(tab('meadow'));
+  await selectMap(page, 'meadow'); // B-284: zurück ins Buch von Wiese
   assert.equal(await current(page), 'meadow');
   assert.equal(await text(page, '.book-name'), MAPS.meadow.name);
   await page.click(tab('ice'));
@@ -194,6 +204,7 @@ test('B-253 Bedienung: Reiter wählt nur, Goldknopf startet; noch nicht gespielt
 
 test('B-253 Doppelklick: offener Reiter startet, auch ohne Sieg auf der Vorgängerkarte', async () => {
   const { ctx, page, errors } = await open(undefined, TWO_STARS);
+  await selectMap(page, 'fork'); // B-284: Zangenangriff steht im Buch Kapitel 2
   await page.dblclick(tab('fork'));
   await page.waitForSelector('#start-screen', { state: 'hidden' });
   assert.equal((await game(page)).mapId, 'fork');
@@ -232,7 +243,9 @@ test('B-253 Tastatur: ↑/↓ wählt (auch gesperrte), →/← wechselt den Modu
   await page.keyboard.press('ArrowDown');
   assert.equal(await current(page), M1, '↓ wählt den nächsten Reiter');
   await page.keyboard.press('ArrowDown');
-  assert.equal(await current(page), MAP_ORDER[2], '↓ wählt auch gesperrte');
+  assert.equal(await current(page), MAP_BOOKS[0].maps[2], '↓ wählt auch gesperrte (B-284: nur im Buch)');
+  await page.keyboard.press('ArrowDown');
+  assert.equal(await current(page), MAP_BOOKS[0].maps[2], 'B-284: ↓ bleibt am Ende des Buchs');
   assert.equal(await shown(page), true);
   await page.keyboard.press('ArrowUp');
   await page.keyboard.press('ArrowUp');
@@ -249,7 +262,7 @@ test('B-253 Tastatur: ↑/↓ wählt (auch gesperrte), →/← wechselt den Modu
   assert.equal(await page.evaluate((k) => JSON.parse(localStorage.getItem(k)).lastMap, PROGRESS_KEY), M0, 'Wahl gemerkt');
   // Neu laden: zuletzt gespielte Karte gewählt; per Reiter + Goldknopf die zweite Karte starten
   await page.reload();
-  await page.waitForSelector('#start-screen:not([hidden]) .map-tab.current');
+  await openSheet(page); // B-284: über das Regal
   assert.equal(await current(page), M0);
   await enterGame(page, M1);
   assert.equal((await game(page)).mapId, M1);
@@ -277,7 +290,7 @@ test('B-253 Handy 844x390: Titel ganz, Reiter 116 x 46 (gewählt 128), Buch 700 
   const book = await rect(page, '.map-book');
   assert.ok(near(book.width, 700) && near(book.height, 310) && inView(book, 844, 390), `Buch ${JSON.stringify(book)}`);
   const tabs = await rects(page, '.map-tab');
-  assert.equal(tabs.length, MAP_ORDER.length);
+  assert.equal(tabs.length, bookTabs(await current(page))); // B-284: Reiter des Buchs
   for (const t of tabs) {
     assert.ok(near(t.height, 46) && near(t.width, t.cur ? 128 : 116), `Reiter ${t.width} x ${t.height}`);
     assert.ok(inView(t, 844, 390), `Reiter im Fenster ${JSON.stringify(t)}`);
@@ -343,6 +356,9 @@ test('C5 Spielende: Sieg zeigt Plakette mit Sternen, "Karten" öffnet die Karten
   await page.waitForSelector('#start-screen:not([hidden])');
   // Nach dem Sieg ist die nächste Karte offen und vorgewählt
   assert.equal(await page.locator('.map-tab.current').getAttribute('data-map'), M1);
+  // B-284: Esc führt erst zum Regal, ein zweites Esc zurück zur Plakette
+  await page.keyboard.press('Escape');
+  assert.equal(await page.isVisible('.shelf-view'), true, 'Esc zeigt das Regal');
   await page.keyboard.press('Escape');
   await page.waitForSelector('#start-screen', { state: 'hidden' });
   assert.equal(await page.locator('#overlay').isVisible(), true, 'zurück zur Plakette');
@@ -396,7 +412,8 @@ const pagerState = (page) => page.evaluate((NEWEST) => {
 }, NEWEST);
 const overlap = (a, b) => a && b && a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
 for (const [w, h] of [[1280, 800], [1024, 768], [844, 390], [667, 375]]) {
-  test(`B-266 ${w}x${h}: ab 7 Karten Blätterleisten, neu freigeschaltete Karte sichtbar, Blättern zum Anfang, kein Scrollen und kein Überlappen`, async () => {
+  // B-284: Blätterleiste entfällt (Brief); Ersetzen oder Löschen entscheidet der Mensch im PR
+  test.skip(`B-266 ${w}x${h}: ab 7 Karten Blätterleisten, neu freigeschaltete Karte sichtbar, Blättern zum Anfang, kein Scrollen und kein Überlappen`, async () => {
     const { ctx, page, errors } = await open({ width: w, height: h }, RACE_NEW);
     assert.equal(await current(page), NEWEST);
     let s = await pagerState(page);
@@ -428,3 +445,90 @@ for (const [w, h] of [[1280, 800], [1024, 768], [844, 390], [667, 375]]) {
     await ctx.close();
   });
 }
+
+// ---------- B-284: Regal mit Kapitelbüchern (Bauvorlage Start-Buecherregal, Teil A) ----------
+// Sichtbare Fläche eines Lesezeichens ohne den rechten Nachbarn (grob über Rechtecke, Breite x Höhe über dem Buch)
+const shelfState = (page) => page.evaluate(() => {
+  const r = (e) => e.getBoundingClientRect().toJSON();
+  const bms = [...document.querySelectorAll('.shelf-bm')].map((b) => {
+    const n = b.querySelector('.bm-name'), fs = parseFloat(getComputedStyle(n).fontSize);
+    const wr = b.parentElement; // ungedrehte Lage (der Fächer dreht nur um die Mitte unten)
+    return { id: b.dataset.map, ...r(b), x: wr.offsetLeft, w: wr.offsetWidth, name: { height: n.offsetHeight, sw: n.scrollWidth, cw: n.clientWidth, fs }, visible: b.checkVisibility() };
+  });
+  return { bms, books: [...document.querySelectorAll('.shelf-book')].map(r), board: r(document.querySelector('.shelf-board')),
+    mode: r(document.querySelector('.start-mode')), title: r(document.querySelector('.start-titles')),
+    scrollH: Math.max(document.documentElement.scrollHeight, document.getElementById('start-screen').scrollHeight), vh: innerHeight, vw: innerWidth };
+});
+const BOOK_W = { 1280: [395, 395, 316], 844: [267, 267, 214], 667: [210, 210, 168] };
+const BOOK_Y = { 1280: [296, 344, 640], 844: [190, 164, 354], 667: [179, 165, 344] };
+for (const [w, h, m] of [[1280, 800, false], [844, 390, true], [667, 375, true]]) {
+  test(`B-284 Regal ${w}x${h}: 8 Lesezeichen sichtbar, Bücher nach Bauvorlage, Namen ganz, Tippziele >= 44, kein Scrollen`, async () => {
+    const { ctx, page, errors } = await open({ width: w, height: h }, ALL_WON, m ? { hasTouch: true, isMobile: true } : {}, { shelf: true });
+    const s = await shelfState(page);
+    assert.equal(s.bms.length, MAP_ORDER.length);
+    assert.equal(s.bms.filter((b) => b.visible).length, 8, '8 Lesezeichen sichtbar');
+    assert.ok(s.scrollH <= s.vh, `kein Scrollen ${s.scrollH} > ${s.vh}`);
+    const [by, bh, boardY] = BOOK_Y[w];
+    s.books.forEach((b, i) => assert.ok(near(b.width, BOOK_W[w][i], 2) && near(b.top, by, 2) && near(b.height, bh, 2), `Buch ${i} ${JSON.stringify(b)}`));
+    if (w === 1280) assert.ok(near(s.books[0].left, 41, 2), `Buch 1 x ${s.books[0].left}`);
+    assert.ok(near(s.board.top, boardY, 1) && s.board.bottom <= h, `Brett ${JSON.stringify(s.board)}`);
+    assert.ok(s.mode.right <= s.title.left, `Umschalter ${s.mode.right} überlappt Titel ${s.title.left}`);
+    for (const b of s.bms) {
+      assert.ok(b.x >= 0 && b.x + b.w <= w && b.top >= 0, `${b.id} im Bild`);
+      assert.ok(b.name.sw <= b.name.cw, `${b.id}: Name abgeschnitten (${b.name.sw} > ${b.name.cw})`);
+      assert.ok(b.name.height <= 2 * b.name.fs * 1.05 + 0.5, `${b.id}: Name höchstens 2 Zeilen (${b.name.height})`);
+    }
+    // Tippziele: Lesezeichen sichtbar breiter als 44 bis zum rechten Nachbarn, über dem Buch mindestens 44 hoch; Bücher >= 44
+    for (const book of MAP_BOOKS) {
+      const list = book.maps.map((id) => s.bms.find((b) => b.id === id));
+      list.forEach((b, i) => {
+        const right = list[i + 1] ? list[i + 1].left : b.right;
+        assert.ok(right - b.left >= 44 && by - b.top >= 44, `${b.id}: Tippziel ${right - b.left} x ${by - b.top}`);
+      });
+    }
+    for (const b of s.books) assert.ok(b.width >= 44 && b.height >= 44);
+    assert.deepEqual(await smallButtons(page), [], 'alle sichtbaren Knöpfe >= 44 x 44');
+    assert.equal(await page.isVisible('.start-mode'), true, 'Umschalter im Regal');
+    assert.equal(await page.isVisible('.cos-open'), true, '„Aussehen“ erreichbar');
+    assert.deepEqual(errors, []);
+    await ctx.close();
+  });
+}
+
+test('B-284 Regal: Buch öffnet seine Reiter (erste gewählt), Lesezeichen wählt die Karte, „Zurück zum Regal“ und Esc, ↑/↓ nur im Buch', async () => {
+  const { ctx, page, errors } = await open(undefined, TWO_STARS, {}, { shelf: true });
+  await page.click('.shelf-book[data-book="k2"]');
+  await page.waitForSelector('.map-tab.current');
+  assert.equal(await page.locator('.map-tab').count(), 3, '3 Reiter');
+  assert.deepEqual(await page.$$eval('.map-tab', (bs) => bs.map((b) => b.dataset.map)), MAP_BOOKS[1].maps);
+  assert.equal(await current(page), MAP_BOOKS[1].maps[0], 'erste Karte gewählt');
+  assert.equal(await page.isVisible('.shelf-view'), false);
+  await page.keyboard.press('ArrowUp');
+  assert.equal(await current(page), MAP_BOOKS[1].maps[0], '↑ bleibt im Buch');
+  // Zurück zum Regal: Fokus auf dem Buch, aus dem man kam
+  await page.click('#book-back');
+  assert.equal(await page.isVisible('.shelf-view'), true);
+  assert.equal(await page.evaluate(() => document.activeElement?.dataset.book), 'k2');
+  // Lesezeichen: Kartenblatt mit dieser Karte, ein Klick bis „Spielen“
+  await page.click('.shelf-bm[data-map="fork"]');
+  await page.waitForSelector('.map-tab.current[data-map="fork"]');
+  assert.equal(await text(page, '.book-name'), 'Zangenangriff');
+  await page.keyboard.press('Escape');
+  assert.equal(await page.isVisible('.shelf-view'), true, 'Esc zurück zum Regal');
+  assert.equal(await shown(page), true);
+  await page.click('.shelf-bm[data-map="race"]');
+  await page.click('.book-play');
+  await page.waitForSelector('#start-screen', { state: 'hidden' });
+  assert.equal((await game(page)).mapId, 'race', 'Lesezeichen + Spielen = 2 Klicks');
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test('B-284 Regal: reduced motion ohne Herausziehen, Sterne je Buch im aria-label', async () => {
+  const { ctx, page, errors } = await open(undefined, { maps: { meadow: { bestWave: MAX_WAVES, stars: 3 }, ice: { bestWave: MAX_WAVES, stars: 2 }, volcano: { bestWave: MAX_WAVES, stars: 1 } } }, { reducedMotion: 'reduce' }, { shelf: true });
+  assert.match(await page.locator('.shelf-book[data-book="k1"]').getAttribute('aria-label'), /6 von 9 Sternen/);
+  await page.hover('.shelf-bm[data-map="ice"]');
+  assert.equal(await page.locator('.shelf-bm[data-map="ice"]').evaluate((b) => getComputedStyle(b).transform), 'none');
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});

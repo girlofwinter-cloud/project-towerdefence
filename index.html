@@ -212,6 +212,8 @@
         <button type="button" class="wbtn start-back" hidden><svg class="back-ico" width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><path d="M11 7 L5 13 L11 19 M5 13 H18 Q24 13 24 19 V21" fill="none" stroke="var(--ink)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M11 7 L5 13 L11 19 M5 13 H18 Q24 13 24 19 V21" fill="none" stroke="var(--cream)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Zurück zum Spiel</button>
         <button type="button" class="wbtn cos-open" aria-haspopup="dialog" aria-controls="cosmetics"><svg width="26" height="26" viewBox="0 0 28 28" aria-hidden="true"><path d="M12 17 L23 5" stroke="var(--ink)" stroke-width="6" stroke-linecap="round"/><path d="M12 17 L23 5" stroke="var(--path-mid)" stroke-width="3" stroke-linecap="round"/><path d="M6 22 Q4 16 10 15 L14 19 Q13 25 6 22 Z" fill="var(--flag-red)" stroke="var(--ink)" stroke-width="2.4" stroke-linejoin="round"/></svg>Aussehen</button>
       </div>
+      <!-- B-284: Regal mit Kapitelbüchern, Karten als Lesezeichen im Fächer (screens.js shelfHtml füllt es; Bauvorlage Start-Buecherregal) -->
+      <div class="shelf-view" role="navigation" aria-label="Kapitel" hidden></div>
       <!-- B-253: Kartenblatt (Bauvorlage Startbildschirm-Kartenblatt): Buch links, Reiterspalte rechts (screens.js füllt beides) -->
       <div class="map-book-wrap">
         <div class="map-book">
@@ -243,6 +245,8 @@
           </div>
         </div>
         <div class="tabs-col">
+        <!-- B-284: zurück zum Regal (auch Esc) -->
+        <button type="button" id="book-back" class="wbtn" aria-label="Zurück zum Regal"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4L6 12l8 8M6 12h14" fill="none" stroke="var(--cream)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="long">Zurück zum Regal</span><span class="short">Regal</span></button>
         <!-- B-266: Blätterleisten erst ab 7 Karten (screens.js tabPager), sonst verborgen -->
         <button type="button" class="tabs-up" hidden><svg width="18" height="12" viewBox="0 0 18 12" aria-hidden="true"><path d="M2 10 L9 3 L16 10" fill="none" stroke="var(--ink)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M2 10 L9 3 L16 10" fill="none" stroke="var(--cream)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="tabs-label"></span></button>
         <div class="map-tabs" role="tablist" aria-label="Karten" aria-orientation="vertical">

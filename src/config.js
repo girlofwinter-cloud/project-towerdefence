@@ -1216,6 +1216,27 @@ export const HUD_BAR = { dimPad: 8 };
 // darüber ein Fenster mit tabsPerPage Reitern (Richtwert; im Browser zählt, was ins Fenster passt).
 export const SCREENS = { thumb: { width: 344, height: 240 }, pageSize: 5, tabsMax: 6, tabsPerPage: { desktop: 5, phone: 4 } };
 
+// Kapitel-Bücher im Startmenü (B-284); Reihenfolge der Karten wie hier, nicht MAP_ORDER
+export const MAP_BOOKS = [
+  { id: 'k1', title: 'Aufbruch',    maps: ['meadow', 'ice', 'volcano'],  emblem: 'leaf' },
+  { id: 'k2', title: 'Umzingelt',   maps: ['graveyard', 'twin', 'fork'], emblem: 'arrows' },
+  { id: 'k3', title: 'Wunderwerke', maps: ['race', 'mine'],              emblem: 'pick' },
+];
+export const MAP_BOOK_MAX = 4; // ist ein Buch voll, beginnt ein neues
+
+// B-284: Regal-Maße der Bauvorlage Start-Buecherregal (Stufen D = Desktop, Q = Handy quer, K = Handy klein), Werte in CSS-px.
+// Reine Optik-Maße (keine Balancing-Zahlen); shelfLayout in screens.js rechnet daraus Bücher und Lesezeichen.
+// boardBottom: Abstand der Brett-Oberkante vom unteren Rand (D höchstens bei y boardY).
+export const SHELF = {
+  D: { m: 28, gap: 24, titleY: 20, titleH: 64, boardH: 44, boardY: 640, boardBottom: 128, spine: 26,
+    bm: { w: 150, band: 6, label: 62, gapT: 4, thumbW: 138, thumbH: 93, cardTop: 112, arc: 14, rot: 6, tuck: 22 } },
+  Q: { m: 10, gap: 14, titleY: 10, titleH: 38, boardH: 24, boardBottom: 36, spine: 14,
+    bm: { w: 100, band: 4, label: 50, gapT: 3, thumbW: 92, thumbH: 62, cardTop: 58, arc: 8, rot: 4, tuck: 6 } },
+  K: { m: 8, gap: 12, titleY: 11, titleH: 36, boardH: 24, boardBottom: 31, spine: 12,
+    bm: { w: 84, band: 4, label: 52, gapT: 3, thumbW: 76, thumbH: 51, cardTop: 56, arc: 8, rot: 4, tuck: 5 } },
+  weights: [3, 3, 2.4], bookShare: 0.94, maxW: 1280, padL: 5, padR: 7, phoneMaxH: 519.98, qMaxW: 900, kMaxW: 700,
+};
+
 // Shop-Karten im Flat-Pop-Stil (B-070): flache Flächen statt Verlauf. main.js setzt die Werte als
 // CSS-Variablen (--card-*) auf #shop, style.css nutzt nur diese Variablen. Schrift auf Karte und
 // aktiver Karte braucht mindestens minContrast (WCAG, Test in tests/render.test.js).

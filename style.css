@@ -48,6 +48,9 @@
   --endless-sky-a: #3f2f6b; --endless-sky-b: #7e4486; --endless-sky-c: #d9707e; --endless-sky-d: #f6a65e;
   --endless-hill-far: #c9707a; --endless-hill-mid: #8a4f6e; --endless-hill-near: #4e3656; --endless-leaf-a: #7a6a3a; --endless-leaf-b: #4e4a2c;
   --endless-hill-haze: #e49a80; --endless-path-far: #f3d6a0;
+  /* B-284: Regal mit Kapitelbüchern (Leder je Kapitel, Eisenkonsole); Wappen nutzt map-meadow-1 und castle-icon-a */
+  --book-1-a: #5f9a3c; --book-1-b: #2f5a26; --book-2-a: #5a4a7a; --book-2-b: #2e2446; --book-3-a: var(--flag-red); --book-3-b: #7a2a1c;
+  --shelf-bracket: var(--stone-line); --map-meadow-1: #9bd25a; --castle-icon-a: #cfc8bb;
   /* C1 Lage, nur CSS (kein Warten auf resize): --u = CSS-px je Spiel-px. --view-w/-h, --field-w/-h, --frame setzt main.js einmal aus config.js.
      Seitenzonen mindestens --side-min breit (Fähigkeiten, Türme), Bänder oben/unten mindestens --band-min hoch (HUD, Wellenknopf). */
   --view-w: 900; --view-h: 660; --field-w: 800; --field-h: 560; --frame: 50;
@@ -778,6 +781,94 @@ body.on-start .help-pop { top: auto; bottom: 58px; }
 .start-keys { margin: 0; font: 13px var(--font-body); color: var(--ink); }
 #start-screen:is(.nightmare, .endless) .start-hint, #start-screen:is(.nightmare, .endless) .start-keys { color: var(--muted); text-shadow: 0 2px 0 var(--ink); }
 .start-keys kbd { font: 13px/18px var(--display); padding: 0 5px; border-radius: 6px; background: var(--ink); color: var(--cream); }
+/* ---------- B-284 Regal (Bauvorlage Start-Buecherregal, Teil A): Wand, Brett, drei Kapitelbücher, Karten als Lesezeichen im Fächer.
+   Lage aller Teile rechnet screens.js shelfLayout (Inline-Stil); Stufe D/Q/K steht in .shelf-view[data-size]. ---------- */
+#start-screen.shelf { padding: 0; overflow: hidden;
+  background: radial-gradient(ellipse 60% 55% at 50% 0, color-mix(in srgb, var(--hl) 22%, transparent), transparent),
+    repeating-linear-gradient(90deg, var(--wood-b) 0 140px, var(--ink) 140px 143px, var(--wood-fig-b) 143px 287px, var(--ink) 287px 290px); }
+#start-screen.shelf::before, #start-screen.shelf::after { opacity: 0; } /* Albtraum-Look des Regals folgt in Teil C */
+#start-screen.shelf .map-book-wrap, #start-screen.shelf .start-foot { display: none; }
+.shelf-view { position: absolute; inset: 0; overflow: hidden; }
+.shelf-view[hidden] { display: none; }
+/* Kopf im Regal: Umschalter links (m), Titelschild mittig, Zähler rechts bündig an m; keine Kopf-Plakette */
+#start-screen.shelf .start-head { position: absolute; z-index: 15; left: 0; top: 20px; width: 100%; max-width: none; height: 64px; box-sizing: border-box;
+  padding: 0 max(28px, calc(50vw - 612px)); gap: 8px; background: none; border: 0; border-radius: 0; box-shadow: none; }
+#start-screen.shelf .start-sym, #start-screen.shelf .start-sub { display: none; }
+#start-screen.shelf .start-titles { position: absolute; left: 50%; top: 0; transform: translateX(-50%); flex: none; min-width: 0; height: 100%; box-sizing: border-box;
+  display: flex; align-items: center; padding: 0 30px; border: 4px solid var(--ink); border-radius: 18px;
+  background: linear-gradient(var(--wood-a), var(--wood-b)); box-shadow: inset 0 2px 0 rgba(255,220,160,.55), 0 6px 0 rgba(30,15,5,.45); }
+#start-screen.shelf .start-title { font-size: 38px; overflow: visible; }
+#start-screen.shelf .start-mode { width: auto; height: 56px; gap: 4px; padding: 3px; margin-right: auto; }
+#start-screen.shelf .start-mode button { flex: none; min-width: 0; height: 50px; padding: 0; font-size: 20px; }
+#start-screen.shelf .start-mode [data-mode="normal"] { width: 120px; } #start-screen.shelf .start-mode [data-mode="nightmare"] { width: 150px; }
+#start-screen.shelf .start-mode [data-mode="endless"] { width: 56px; } #start-screen.shelf .start-mode .mode-text { display: none; }
+#start-screen.shelf .badge-count { width: auto; height: 48px; padding: 0 16px 0 10px; font-size: 22px; }
+#start-screen.shelf .badge-count > svg { width: 24px; height: 24px; }
+.shelf-board { position: absolute; left: 0; right: 0; z-index: 12; box-sizing: border-box; border-top: 4px solid var(--ink); border-bottom: 4px solid var(--ink);
+  background: linear-gradient(var(--wood-fig-a) 0 24%, var(--wood-a) 24%, var(--wood-b)); box-shadow: 0 7px 0 rgba(30,15,5,.45); }
+.shelf-bracket { position: absolute; z-index: 11; width: 40px; height: 46px; overflow: visible; }
+.shelf-pages { position: absolute; z-index: 9; box-sizing: border-box; border: 3px solid var(--ink); border-bottom: 0; border-radius: 4px 8px 0 0;
+  background: repeating-linear-gradient(180deg, var(--paper-a) 0 3px, var(--paper-fold) 3px 4px); }
+/* Buch (Kapitel): Leder book-N-a -> book-N-b, Rücken mit zwei Bünden, Goldrahmen, Inhalt mittig */
+.shelf-book { position: absolute; z-index: 10; padding: 0; box-sizing: border-box; overflow: hidden; cursor: pointer; border: 4px solid var(--ink); border-radius: 7px 16px 16px 7px;
+  background: linear-gradient(160deg, var(--book-a), var(--book-b)); color: var(--cream); font-family: var(--display); transition: transform .15s;
+  box-shadow: inset 0 3px 0 rgba(255,220,160,.35), inset 0 -4px 0 rgba(0,0,0,.25), 7px 0 0 rgba(30,15,5,.35);
+  --frame: 14px; --frame-l: calc(var(--spine) + 10px); }
+.shelf-book:hover { transform: translateY(-4px); } .shelf-book:active { transform: none; }
+.sb-spine { position: absolute; left: 0; top: 0; bottom: 0; width: var(--spine); box-sizing: border-box; border-right: 3px solid var(--ink);
+  background: linear-gradient(90deg, var(--book-b), var(--book-a)); }
+.sb-ridge { position: absolute; left: 0; right: 0; top: 14%; height: 9px; box-sizing: border-box; border: 2px solid var(--ink); border-width: 2px 0; background: var(--gold); }
+.sb-ridge + .sb-ridge { top: 86%; }
+.sb-frame, .sb-content { position: absolute; left: var(--frame-l); right: var(--frame); top: var(--frame); bottom: var(--frame); }
+.sb-frame { border: 3px solid var(--gold); border-radius: 6px; box-shadow: 0 0 0 2px rgba(43,26,16,.55), inset 0 0 0 2px rgba(43,26,16,.55); }
+.sb-content { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 0 18px; text-align: center; line-height: 1;
+  text-shadow: -2px 0 var(--ink), 2px 0 var(--ink), 0 -2px var(--ink), 0 2px var(--ink), 0 3px 0 var(--ink); }
+.sb-chap { font-size: 20px; color: var(--gold-light); }
+.sb-title { font-size: 36px; }
+.sb-emblem { flex: none; width: 76px; height: 76px; overflow: visible; }
+.sb-sum { display: inline-flex; align-items: center; gap: 6px; font-size: 24px; } .sb-sum svg { display: block; flex: none; }
+/* Lesezeichen (Karte): Papier, Farbband des Kapitels, Name und Sterne, Vorschaubild; dreht im Fächer um die Mitte unten */
+.shelf-bm-wrap { position: absolute; left: var(--x); top: var(--y); width: 150px; height: var(--h); z-index: var(--z); transform: rotate(var(--rot)); transform-origin: 50% 100%; }
+.shelf-bm-wrap:hover { z-index: 6; }
+.shelf-bm { display: flex; flex-direction: column; align-items: center; width: 100%; height: 100%; box-sizing: border-box; padding: 0; overflow: hidden; cursor: pointer;
+  background: linear-gradient(180deg, var(--paper-a), var(--paper-b)); border: 3px solid var(--ink); border-radius: 9px;
+  box-shadow: 0 4px 0 rgba(30,15,5,.45); transition: transform .15s; font-family: var(--display); color: var(--ink); }
+.shelf-bm:hover { transform: translateY(-10px); }
+.shelf-bm:active { transform: translateY(-4px); }
+.bm-band { flex: none; width: 100%; height: 6px; box-sizing: border-box; border-bottom: 2px solid var(--ink); background: var(--book-a); }
+.bm-label { flex: none; width: 100%; height: 62px; box-sizing: border-box; padding: 0 var(--padR) 0 5px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; }
+.bm-name { max-width: 100%; font-size: 17px; line-height: 1.02; text-align: center; hyphens: manual; overflow-wrap: normal; }
+.bm-stars { display: flex; gap: 1px; } .bm-stars svg { display: block; }
+.bm-thumb { flex: none; width: 138px; height: 93px; margin-top: 4px; box-sizing: border-box; border: 2px solid var(--ink); border-radius: 4px; overflow: hidden; }
+.bm-thumb canvas { display: block; width: 100%; height: 100%; }
+.shelf-bm.locked .bm-thumb canvas { filter: grayscale(1) brightness(.45); }
+.bm-medal { position: absolute; left: -10px; top: -10px; z-index: 1; width: 30px; height: 30px; pointer-events: none; transition: transform .15s; }
+.shelf-bm-wrap:hover .bm-medal { transform: translateY(-10px); }
+.shelf-view button:focus-visible { outline: 3px solid var(--hl); outline-offset: 3px; }
+/* Handy quer (Q) und klein (K): Werte der Spalten Q/K */
+.shelf-view[data-size="Q"] .shelf-book { --frame: 7px; --frame-l: calc(var(--spine) + 3px); }
+.shelf-view[data-size="K"] .shelf-book { --frame: 6px; --frame-l: calc(var(--spine) + 2px); }
+.shelf-view[data-size="Q"] .sb-content { gap: 5px; padding: 0 8px; } .shelf-view[data-size="K"] .sb-content { gap: 4px; padding: 0 6px; }
+.shelf-view[data-size="Q"] .sb-chap { font-size: 12px; } .shelf-view[data-size="Q"] .sb-title { font-size: 20px; } .shelf-view[data-size="Q"] .sb-sum { font-size: 14px; gap: 3px; }
+.shelf-view[data-size="Q"] .sb-emblem { width: 34px; height: 34px; }
+.shelf-view[data-size="K"] .sb-chap { font-size: 11px; } .shelf-view[data-size="K"] .sb-title { font-size: 16px; } .shelf-view[data-size="K"] .sb-sum { font-size: 13px; gap: 3px; }
+.shelf-view[data-size="K"] .sb-emblem { width: 28px; height: 28px; }
+.shelf-view:is([data-size="Q"], [data-size="K"]) .sb-ridge { height: 7px; }
+.shelf-view:is([data-size="Q"], [data-size="K"]) .sb-content { text-shadow: -1.5px 0 var(--ink), 1.5px 0 var(--ink), 0 -1.5px var(--ink), 0 1.5px var(--ink), 0 2px 0 var(--ink); }
+.shelf-view[data-size="Q"] .shelf-bm-wrap { width: 100px; } .shelf-view[data-size="K"] .shelf-bm-wrap { width: 84px; }
+.shelf-view:is([data-size="Q"], [data-size="K"]) .bm-band { height: 4px; border-bottom-width: 1.5px; }
+.shelf-view[data-size="Q"] .bm-label { height: 50px; gap: 2px; } .shelf-view[data-size="K"] .bm-label { height: 52px; gap: 2px; }
+.shelf-view[data-size="Q"] .bm-name { font-size: 13px; } .shelf-view[data-size="K"] .bm-name { font-size: 12px; }
+.shelf-view[data-size="Q"] .bm-thumb { width: 92px; height: 62px; margin-top: 3px; } .shelf-view[data-size="K"] .bm-thumb { width: 76px; height: 51px; margin-top: 3px; }
+.shelf-view[data-size="Q"] .bm-medal { left: -7px; top: -7px; width: 22px; height: 22px; } .shelf-view[data-size="K"] .bm-medal { left: -6px; top: -6px; width: 20px; height: 20px; }
+@media (prefers-reduced-motion: reduce) {
+  .shelf-bm, .shelf-book, .bm-medal { transition: none; }
+  .shelf-bm:hover, .shelf-book:hover, .shelf-bm-wrap:hover .bm-medal, .shelf-bm:active { transform: none; }
+}
+/* Knopf „Zurück zum Regal“ über den Reitern (D 48 hoch, Schrift 17; Handy 44, nur „Regal“) */
+#book-back { flex: none; width: 100%; height: 48px; margin-bottom: var(--tab-gap); box-sizing: border-box; border-radius: 24px; font-size: 17px; gap: 8px; }
+#book-back svg { flex: none; }
+#book-back .short { display: none; }
 .badge-shadow { filter: drop-shadow(0 4px 0 rgba(30,15,5,.5)); }
 .badge-glow { filter: drop-shadow(0 4px 0 rgba(30,15,5,.5)) drop-shadow(0 0 24px rgba(255,212,90,.55)); }
 /* B-185/B-191: Menü „Aussehen“ (Bauvorlage Kosmetik-Aussehen): Plakette 560 x 728 und Vorschau 612 x 728 (ab 1200 px), Zeilen 56, Schalter 64 x 44 */
@@ -1177,3 +1268,31 @@ body.fs-gate #rotate-hint { position: fixed; inset: 0; z-index: 60; display: fle
 }
 /* Endlos noch nicht fertig: Knopf sichtbar, aber ausgegraut („kommt bald“, ENDLESS_RELEASED) */
 .start-mode button.soon { opacity: .45; cursor: not-allowed; }
+
+/* B-284 Regal am Handy quer (Q: 844x390, K: bis 700 breit): Kopf nach Grundraster Q/K, Ton und Hilfe rechts oben im Regal */
+@media (max-height: 519.98px) and (orientation: landscape) {
+  #start-screen.shelf .start-head { top: 10px; height: 38px; padding: 0 116px 0 10px; gap: 6px; }
+  #start-screen.shelf .start-titles { padding: 0 18px; }
+  #start-screen.shelf .start-title { font-size: 22px; }
+  #start-screen.shelf .start-mode { height: 50px; padding: 2px 3px; }
+  #start-screen.shelf .start-mode button { height: 46px; font-size: 17px; border-radius: 23px; }
+  #start-screen.shelf .start-mode [data-mode="normal"] { width: 84px; } #start-screen.shelf .start-mode [data-mode="nightmare"] { width: 108px; }
+  #start-screen.shelf .start-mode [data-mode="endless"] { width: 46px; }
+  #start-screen.shelf .badge-count { height: 38px; padding: 0 10px 0 6px; gap: 5px; font-size: 16px; border-radius: 19px; }
+  #start-screen.shelf .badge-count > svg { width: 17px; height: 17px; }
+  #start-screen.shelf .bc-word { display: none; }
+  body.on-start.on-shelf .top-buttons { top: 7px; right: 10px; }
+  #book-back { height: 44px; font-size: 15px; border-radius: 22px; padding: 0 8px; }
+  #book-back .long { display: none; } #book-back .short { display: inline; }
+}
+@media (max-height: 519.98px) and (orientation: landscape) and (max-width: 700px) {
+  #start-screen.shelf .start-head { top: 11px; height: 36px; padding-left: 8px; }
+  #start-screen.shelf .start-titles { padding: 0 12px; }
+  #start-screen.shelf .start-title { font-size: 16px; }
+  #start-screen.shelf .start-mode button { height: 44px; font-size: 15px; border-radius: 22px; }
+  #start-screen.shelf .start-mode { padding: 3px; }
+  #start-screen.shelf .start-mode [data-mode="normal"] { width: 68px; } #start-screen.shelf .start-mode [data-mode="nightmare"] { width: 92px; }
+  #start-screen.shelf .start-mode [data-mode="endless"] { width: 44px; }
+  body.on-start.on-shelf .top-buttons { right: 8px; }
+  #book-back { font-size: 14px; }
+}
