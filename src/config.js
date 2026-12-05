@@ -1393,9 +1393,9 @@ export const PAINTED_STYLE = {
   lava: [96, 60, 50, 26],  // Lavafluss: Glühen, Kruste, Fläche, Kern (Strichbreiten in Entwurfs-px; Kachel 57, Kruste ragt kaum über)
   lavaPool: [28, 18, 15, 8], // Lavatümpel: Radius je Lage wie oben (Spiel-px, Umriss aus render-lava.js poolOutline; Kruste ragt höchstens 15 % in Bauplätze)
   // C-Abnahme 1: Seitenzonen neben dem Canvas = gleiche Malerei mit dichtem Wald (Raster und Versatz in Entwurfs-px;
-  // 48 Entwurfs-px sind bei 1280x800 rund 41 CSS-px), nach außen leicht dunkler (darken = Deckkraft am Fensterrand)
+  // 48 Entwurfs-px sind bei 1280x800 rund 41 CSS-px), darken = Deckkraft der Abdunklung am Fensterrand (0 = aus, Mensch 05.12.: keine dunklen Seiten auf allen Karten)
   // compactWidth: Breite des verwischten Hintergrundbilds (#backdrop) im Handy-Layout (px); shade: RGB der Abdunklung
-  sideZone: { step: [48, 38], chance: 0.85, jitter: [16, 12], darken: 0.35, quantum: 32, compactWidth: 320, shade: '20,30,10' },
+  sideZone: { step: [48, 38], chance: 0.85, jitter: [16, 12], darken: 0, quantum: 32, compactWidth: 320, shade: '20,30,10' },
   rasterDelay: 150,        // ms: nach einer Größenänderung erst so lange warten, dann neu rastern (bis dahin altes Bild skaliert)
 };
 
