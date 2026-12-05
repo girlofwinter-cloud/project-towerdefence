@@ -2416,6 +2416,35 @@ test('Render: Bergwerk-Tor puffst Staub und Helmlampe flackert nur bei Warnung, 
   assert.deepEqual([S.puffPeriod, S.puffShift, S.puffScale, S.lampPeriod, S.lampSteps], [1.1, [0, 0.35, 0.7], [0.4, 1.5], 0.45, 3]);
 });
 
+// B-283: Profilkopf am Eingang (9,7) glüht, staubt und flackert nur, solange ein Gegner hineinläuft
+test('Render: Bergwerk-Eingangstor glüht und staubt nur beim Eintritt, reduced motion steht', async () => {
+  const { render } = await import('../src/render.js?tunnel-entry');
+  const { TUNNEL, TUNNEL_STYLE: S } = await import('../src/config.js');
+  const s = createGame({ mapId: 'mine' });
+  const e = spawnEnemy(s, 'grunt', 1, 0);
+  const t = s.tunnels[0][0], E = S.entry;
+  const v = e.speed * TILE;
+  const draw = () => {
+    const arcs = [], rects = [];
+    const m = mockCtx({});
+    const ctx = new Proxy(m.ctx, { get: (o, k) => (k === 'arc' ? (...a) => { arcs.push([...a.slice(0, 3), o.globalAlpha]); return o.arc(...a); }
+      : k === 'fillRect' ? (...a) => { rects.push(a); return o.fillRect(...a); } : o[k]) });
+    render(ctx, s, { reducedMotion: true });
+    return { arcs, rects };
+  };
+  const near = (x, y) => (q) => Math.abs(q[0] - x) < 1e-6 && Math.abs(q[1] - y) < 1e-6;
+  const eye = (r) => r.rects.some(([x, y, w, h]) => x === t.entry.x + E.eyes[0][0] && y === t.entry.y + E.eyes[0][1] && w === E.eyeSize[0] && h === E.eyeSize[1]);
+  e.dist = t.from - v * (TUNNEL.warnTime + 0.5); // noch weit vor dem Eingang
+  const idle = draw();
+  assert.ok(!eye(idle) && !idle.arcs.some(near(t.entry.x + E.lamp[0], t.entry.y + E.lamp[1])), 'ruhig ohne Eintritt');
+  e.dist = t.from - v * 0.2; // gleich im Stollen
+  const on = draw();
+  assert.ok(eye(on), 'Profil-Auge glüht größer');
+  assert.deepEqual(on.arcs.filter(near(t.entry.x + E.lamp[0], t.entry.y + E.lamp[1])).map((q) => [q[2], q[3]]), [[S.lampR, S.lampFlicker[0]]], 'Helmlampe hell');
+  for (const [dx, dy, r] of E.puffs) assert.deepEqual(on.arcs.filter(near(t.entry.x + dx, t.entry.y + dy)).map((q) => [q[2], q[3]]), [[r, S.puffStill]], `Staub ${dx},${dy}`);
+  assert.ok(E.puffs.every(([dx]) => dx < 0), 'Staub kommt links aus dem Mund (Stollen nach Westen)');
+});
+
 // B-282: Augen leuchten am richtigen Ausgang (Lage aus TUNNEL_STYLE.eyes relativ zur Kachelmitte), flackern in 2 Stufen,
 // bei reduced motion dauerhaft hell
 test('Render: Bergwerk-Augen am richtigen Ausgang, Flackern 2 Stufen, reduced motion hell', async () => {

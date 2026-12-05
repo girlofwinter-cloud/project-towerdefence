@@ -1,6 +1,6 @@
 // Zeichnet den Spielzustand auf ein Canvas. Keine Spiel-Logik hier!
 import { TILE, WIDTH, HEIGHT, FRAME_MARGIN, VIEW_WIDTH, VIEW_HEIGHT, TOWER_TYPES, MAPS, MAX_WAVES, PAINTED_STYLE, ABILITIES, RANGE_STYLE, RING_MENU, SELECT_RING, WATER_STYLE, LAVA_STYLE, ENEMY_STYLE, NM_ENEMY_STYLE, TUNNEL_STYLE } from './config.js';
-import { towerStats, enemyPath, tunnelExitWarnings } from './game.js';
+import { towerStats, enemyPath, tunnelExitWarnings, tunnelEntryWarnings } from './game.js';
 import { shd } from './draw-utils.js';
 import { buildPaintedSvg, buildPaintedScene, rasterizePainted, canRasterize, extentOf, paletteFor } from './render-painted.js';
 import { drawTowerFigure, drawTowerBadge, towerFootY } from './render-towers.js';
@@ -359,7 +359,8 @@ function drawTunnels(ctx, state, reduced = false) {
   const s = TUNNEL_STYLE;
   if (MAPS[state.mapId]?.theme?.painted?.tunnelGates) {
     if (paintedCache.get(state.mapId)?.status !== 'ready') drawTunnelPlain(ctx, spans);
-    drawGateEyes(ctx, tunnelExitWarnings(state), reduced);
+    drawGateEyes(ctx, tunnelExitWarnings(state), reduced, GATE_FACE);
+    drawGateEyes(ctx, tunnelEntryWarnings(state), reduced, TUNNEL_STYLE.entry); // B-283: Profilkopf am Eingang beim Eintritt
     return;
   }
   drawTunnelPlain(ctx, spans);
@@ -374,15 +375,17 @@ function drawTunnels(ctx, state, reduced = false) {
   ctx.restore();
 }
 // Leuchtende Augen am Ausgang (Spiel-px relativ zur Kachelmitte, TUNNEL_STYLE.eyes*); reduced motion: dauerhaft hell
-function drawGateEyes(ctx, warnings, reduced) {
+// B-283: gate = Lage der Teile je Torform (Gesicht am Ausgang, Profil am Eingang: TUNNEL_STYLE.entry)
+const GATE_FACE = { eyes: TUNNEL_STYLE.eyes, eyeSize: TUNNEL_STYLE.eyeSize, glow: [0, TUNNEL_STYLE.eyeGlowY], puffs: TUNNEL_STYLE.puffs, lamp: TUNNEL_STYLE.lamp };
+function drawGateEyes(ctx, warnings, reduced, gate) {
   if (!warnings.length) return;
   const s = TUNNEL_STYLE, [on, off] = s.eyeFlicker;
   const lit = reduced || (now() / 1000) % s.eyePeriod < s.eyePeriod / 2 ? on : off;
   ctx.save();
   for (const w of warnings) {
-    drawGateDust(ctx, w, reduced);
-    drawGateLamp(ctx, w, reduced);
-    const gx = w.x, gy = w.y + s.eyeGlowY;
+    drawGateDust(ctx, w, reduced, gate.puffs);
+    drawGateLamp(ctx, w, reduced, gate.lamp);
+    const gx = w.x + gate.glow[0], gy = w.y + gate.glow[1];
     const g = ctx.createRadialGradient(gx, gy, 0, gx, gy, s.eyeGlowR);
     g.addColorStop(0, s.eyeColor);
     g.addColorStop(1, 'rgba(255,226,122,0)');
@@ -393,18 +396,18 @@ function drawGateEyes(ctx, warnings, reduced) {
     ctx.fill();
     ctx.globalAlpha = lit;
     ctx.fillStyle = s.eyeColor;
-    for (const [ex, ey] of s.eyes) ctx.fillRect(w.x + ex, w.y + ey, s.eyeSize[0], s.eyeSize[1]);
+    for (const [ex, ey] of gate.eyes) ctx.fillRect(w.x + ex, w.y + ey, gate.eyeSize[0], gate.eyeSize[1]);
   }
   ctx.restore();
 }
 // B-283: Staubwolken aus dem Mund des warnenden Tors (Entwurf "puff"): Kreise wachsen um ihre Mitte und verblassen,
 // drei Phasen-Gruppen versetzt; ease-out angenähert als 1 - (1 - u)^2. reduced motion: stehende Wolke
-function drawGateDust(ctx, w, reduced) {
+function drawGateDust(ctx, w, reduced, puffs) {
   const s = TUNNEL_STYLE, t = now() / 1000;
   ctx.fillStyle = s.puffFill;
   ctx.strokeStyle = s.puffLine;
   ctx.lineWidth = s.puffLineWidth;
-  s.puffs.forEach(([dx, dy, r], i) => {
+  puffs.forEach(([dx, dy, r], i) => {
     let k = 1, a = s.puffStill;
     if (!reduced) {
       const u = (((t + s.puffShift[i % s.puffShift.length]) / s.puffPeriod) % 1 + 1) % 1, e = 1 - (1 - u) ** 2;
@@ -419,10 +422,10 @@ function drawGateDust(ctx, w, reduced) {
   });
 }
 // B-283: Helmlampe des warnenden Tors flackert hart (Stufen wie CSS steps(n)); reduced motion: hell
-function drawGateLamp(ctx, w, reduced) {
+function drawGateLamp(ctx, w, reduced, lamp) {
   const s = TUNNEL_STYLE, [hi, lo] = s.lampFlicker;
   const step = Math.floor((((now() / 1000) % s.lampPeriod) / s.lampPeriod) * s.lampSteps);
-  const lx = w.x + s.lamp[0], ly = w.y + s.lamp[1];
+  const lx = w.x + lamp[0], ly = w.y + lamp[1];
   const g = ctx.createRadialGradient(lx, ly, 0, lx, ly, s.lampR);
   g.addColorStop(0, s.lampColor);
   g.addColorStop(1, s.lampEdge);
