@@ -2225,15 +2225,15 @@ test('drawSideMotion: zeichnet im Albtraum (auch ohne fertiges Bild), sonst erst
 });
 
 // ---------- B-280: Grand-Prix-Ring im Albtraum, Bewegung und Randschein ----------
-test('B-280 Ring-Albtraum: Bewegung 23 Teile (Handy 14) in Tabellen-Reihenfolge, Dunst an Inseln 1, 3, 4', async () => {
+test('B-280 Ring-Albtraum: Bewegung 24 Teile (Handy 15, mit Karo-Fahne) in Tabellen-Reihenfolge, Dunst an Inseln 1, 3, 4', async () => {
   const { motionParticles } = await import('../src/render-nightmare.js');
   const { raceNightMarks } = await import('../src/painted-race.js');
   const marks = raceNightMarks();
   const d = motionParticles('race', false, [], marks), h = motionParticles('race', true, [], marks);
-  assert.equal(d.length, 23);
-  assert.equal(h.length, 14);
+  assert.equal(d.length, 24);
+  assert.equal(h.length, 15);
   const order = (ps) => ps.map((p) => p.kind).filter((k, i, a) => k !== a[i - 1]);
-  assert.deepEqual(order(d), ['lamp', 'beacon', 'flicker', 'car', 'pulse', 'twinkle', 'fog']);
+  assert.deepEqual(order(d), ['lamp', 'beacon', 'flutter', 'flicker', 'car', 'pulse', 'twinkle', 'fog']);
   assert.equal(d.filter((p) => p.kind === 'pulse').length, 2, 'Puls: Masten 0-3 und Dachlampen');
   assert.equal(d.filter((p) => p.kind === 'twinkle').length, 14);
   assert.equal(h.filter((p) => p.kind === 'twinkle').length, 6);
