@@ -1163,7 +1163,8 @@ export function mountStartScreen(root, opts) {
     return true; // alle Spieltasten sind gesperrt (Tab bewegt weiter den Fokus, main.js nutzt Tab nicht)
   }
   function close() { if (closable) hide(); }
-  return { show, hide, handleKey, isOpen: () => !root.hidden };
+  // B-284: view() = aktuelle Ansicht ('normal' | 'nightmare' | 'endless'), z. B. für die Menümusik
+  return { show, hide, handleKey, isOpen: () => !root.hidden, view: () => view };
 }
 
 // ---------- B-185: Menü „Aussehen“ (Bauvorlage docs/design/elemente/Kosmetik-Aussehen.md) ----------
