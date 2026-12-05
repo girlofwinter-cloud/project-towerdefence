@@ -1,5 +1,5 @@
 // Zeichnet den Spielzustand auf ein Canvas. Keine Spiel-Logik hier!
-import { TILE, WIDTH, HEIGHT, FRAME_MARGIN, VIEW_WIDTH, VIEW_HEIGHT, TOWER_TYPES, MAPS, MAX_WAVES, PAINTED_STYLE, ABILITIES, RANGE_STYLE, RING_MENU, SELECT_RING, WATER_STYLE, LAVA_STYLE, ENEMY_STYLE, NM_ENEMY_STYLE, TUNNEL_STYLE } from './config.js';
+import { TILE, WIDTH, HEIGHT, FRAME_MARGIN, VIEW_WIDTH, VIEW_HEIGHT, TOWER_TYPES, MAPS, MAX_WAVES, PAINTED_STYLE, ABILITIES, RANGE_STYLE, SNOW_LIGHT, PIRATE_MOTION, RING_MENU, SELECT_RING, WATER_STYLE, LAVA_STYLE, ENEMY_STYLE, NM_ENEMY_STYLE, TUNNEL_STYLE } from './config.js';
 import { towerStats, enemyPath, tunnelExitWarnings } from './game.js';
 import { shd } from './draw-utils.js';
 import { buildPaintedSvg, buildPaintedScene, rasterizePainted, canRasterize, extentOf, paletteFor } from './render-painted.js';
@@ -61,6 +61,17 @@ function drawFlagNumbers(ctx, state) {
   const disc = MAPS[state.mapId]?.theme?.painted?.pathKind === 'asphalt';
   for (const fl of flagBoxes(state)) {
     if (fl.kind === 'gong') { drawGong(ctx, n, MAPS[state.mapId].theme.painted, fl.compact); continue; }
+    // B-291: Pirateninseln im Albtraum: Zahl auf dem Tuch der Nordsee-Fahne (PIRATE_MOTION.nm.flag)
+    if (snowRange(state)) {
+      const F = PIRATE_MOTION.nm.flag, z = F.number[2] / PAINTED_STYLE.flagNumber;
+      ctx.save();
+      ctx.translate(F.foot[0] - FRAME_MARGIN + F.number[0], F.foot[1] - FRAME_MARGIN + F.number[1]);
+      ctx.scale(z, z);
+      ctx.translate(-FLAG_NUMBER_AT[0], -FLAG_NUMBER_AT[1]);
+      drawFlagNumber(ctx, n);
+      ctx.restore();
+      continue;
+    }
     ctx.save();
     ctx.scale(k, k);
     ctx.translate(fl.tx, fl.ty);
@@ -85,9 +96,10 @@ export function drawFlagNumber(ctx, n, disc = false) {
   ctx.lineWidth = 5;
   ctx.strokeStyle = '#2b1a10';
   ctx.fillStyle = '#fff3d2';
-  ctx.strokeText(n, 50, 45);
-  ctx.fillText(n, 50, 45);
+  ctx.strokeText(n, ...FLAG_NUMBER_AT);
+  ctx.fillText(n, ...FLAG_NUMBER_AT);
 }
+const FLAG_NUMBER_AT = [50, 45]; // Grundlinie der Zahl in Fahnen-Entwurfs-px
 
 // B-282: Wellenzahl auf dem Bronzegong (Bergwerk), Lage in Rahmen-px (theme.painted.gong); ctx steht im Feld (ab Rand).
 // Im Handy-Layout (compact) steht der Gong im linken Rand: dann zeichnet ihn diese Funktion ganz (gleiche Form wie im Bild,
@@ -306,7 +318,7 @@ export function render(ctx, state, ui) {
   if (paintLook === 'nightmare' || painted?.status === 'ready') {
     const scene = painted?.scene;
     drawNightmareMotion(ctx, state, now() / 1000, reduced, !!ui?.compactMotion, scene?.eyes ?? NO_EYES, scene?.marks ?? NO_MARKS, paintLook, motionExt);
-    if (paintLook === 'nightmare') drawWarmLights(ctx, state.towers);
+    if (paintLook === 'nightmare') drawWarmLights(ctx, state.towers, snowRange(state) ? SNOW_LIGHT.color : undefined); // B-291: auf Schnee heller
   }
   // B-287b: Albtraum: Grubenlaterne am warnenden Ausgang über dem grünen Laternen-Glow der Bewegung
   if (paintLook === 'nightmare' && MAPS[state.mapId]?.theme?.painted?.tunnelGates) {
@@ -586,6 +598,8 @@ function drawHover(ctx, state, ui) {
 
 // B-291: Reichweite auf Schnee (Pirateninseln im Albtraum): weißer Ring wäre unsichtbar, darum RANGE_STYLE.snow
 const snowRange = (state) => paintLook === 'nightmare' && MAPS[state.mapId]?.theme?.painted?.scene === 'pirates';
+// Liegt die Karte im aktuellen Look auf Schnee (Pirateninseln im Albtraum oder Nacht-Look)? Für main.js (Hof des Rings)
+export const onSnow = (state, ui) => nightOn(state, ui) && MAPS[state.mapId]?.theme?.painted?.scene === 'pirates';
 const rangeFill = (snow) => (snow ? withAlpha(RANGE_STYLE.snow.fill, RANGE_STYLE.snow.fillAlpha) : `rgba(255,255,255,${RANGE_STYLE.fillAlpha})`);
 
 function rangeCircle(ctx, x, y, r, fill, snow = false) {

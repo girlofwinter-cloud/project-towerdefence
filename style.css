@@ -1025,7 +1025,7 @@ body.on-start.on-shelf .top-buttons { bottom: 14px; }
 .ring { position: absolute; z-index: 16; left: calc(var(--rx, 0px) - .5px); top: calc(var(--ry, 0px) - .5px); width: 1px; height: 1px; --R: 68px; }
 .ring[hidden] { display: none; }
 .ring-yard { position: absolute; left: calc(-1 * (var(--R) + 38px)); top: calc(-1 * (var(--R) + 38px)); width: calc(2 * var(--R) + 76px); height: calc(2 * var(--R) + 76px);
-  border-radius: 50%; background: radial-gradient(circle, rgba(43,26,16,.38) 0 45%, rgba(43,26,16,0) 70%); pointer-events: none; }
+  border-radius: 50%; background: radial-gradient(circle, var(--ring-yard, rgba(43,26,16,.38)) 0 45%, rgba(43,26,16,0) 70%); pointer-events: none; } /* B-291: --ring-yard auf Schnee (SNOW_LIGHT) */
 .ring-dot { position: absolute; left: calc(var(--dx, 0px) - 5px); top: calc(var(--dy, 0px) - 5px); width: 10px; height: 10px; border-radius: 50%; background: #fff3d2; border: 3px solid #2b1a10; pointer-events: none; }
 .ring-btn { position: absolute; left: -30px; top: -30px; transform: rotate(var(--a)) translate(var(--R)) rotate(calc(-1 * var(--a))); animation: ring-in .14s ease-out; }
 @keyframes ring-in { from { opacity: 0; transform: rotate(var(--a)) translate(calc(var(--R) * .5)) rotate(calc(-1 * var(--a))) scale(.6); } }

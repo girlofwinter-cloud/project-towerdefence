@@ -7,7 +7,7 @@ import { parseFigure, drawElements, GRADIENTS } from './svg-figure.js';
 import { FLAG } from './render-painted.js';
 import { PIRATES_SCENE, PIRATES_SHARK, PIRATES_SHARK_BITE, PIRATES_WHIRL, PIRATES_CURL, PIRATES_CURLS } from './scenes/pirates-scene.js';
 import { PIRATES_NM_SEA, PIRATES_NM_SCENE, PIRATES_NM_AURORA, PIRATES_NM_AURORA_SKY, PIRATES_NM_ORCA, PIRATES_NM_ORCA_BITE, PIRATES_NM_WHIRL,
-  PIRATES_NM_CURL, PIRATES_NM_FLAKE, PIRATES_NM_FLAKES } from './scenes/pirates-nightmare-scene.js';
+  PIRATES_NM_CURL, PIRATES_NM_FLAKE, PIRATES_NM_FLAKES, PIRATES_NM_FLAG } from './scenes/pirates-nightmare-scene.js';
 
 // Szenen, die als fertige SVG vorliegen (MAPS.<id>.theme.painted.scene); <name>-nm = Albtraum-Fassung (B-291)
 const SCENES = { pirates: PIRATES_SCENE, 'pirates-nm': PIRATES_NM_SCENE };
@@ -30,6 +30,7 @@ function figures() {
     const whirl = whirlParts(PIRATES_WHIRL);
     const nmWhirl = whirlParts(PIRATES_NM_WHIRL);
     const orca = parseFigure(PIRATES_NM_ORCA);
+    const nmFlag = parseFigure(PIRATES_NM_FLAG);
     parsed = {
       scenes: {},
       shark: parseFigure(PIRATES_SHARK).all,
@@ -47,6 +48,7 @@ function figures() {
         eyes: nmWhirl.eyes,
         curl: parseFigure(PIRATES_NM_CURL).all,
         flake: parseFigure(PIRATES_NM_FLAKE).all,
+        flag: nmFlag.groups.map((g) => ({ cloth: g.name === 'cloth', els: g.els })), // Reihenfolge wie im SVG
         aurora: { all: parseFigure(PIRATES_NM_AURORA).all, viewBox: viewBoxOf(PIRATES_NM_AURORA) },
         sky: { all: parseFigure(PIRATES_NM_AURORA_SKY).all, viewBox: viewBoxOf(PIRATES_NM_AURORA_SKY) },
       },
@@ -87,6 +89,7 @@ export function drawSceneOn(ctx, name, box, flags = [], { water = true } = {}) {
   if (water || !SEAS[name]) fillSea(ctx, seaOf(name), box);
   if (water && SEAS[name]) drawAurora(ctx, 0, true);
   drawElements(ctx, els);
+  if (SEAS[name]) return true; // B-291: Albtraum-Szene: Nordsee-Fahne weht pro Frame (drawPirateMotion)
   const k = TILE / PAINTED_STYLE.unit; // Entwurfs-px -> Rahmen-px
   for (const fl of flags) {
     if (fl.kind !== 'flag') continue;
@@ -210,6 +213,7 @@ export function drawPirateMotion(ctx, t, reduced = false, bite = null, look = 'n
     ctx.restore();
   });
   ctx.restore();
+  if (isNm(look)) drawNmFlag(ctx, tt, F.flag);
   ctx.restore();
   // Hai in Ruhe unter den Figuren; springt er (Biss, ohne reduced motion), zeichnet ihn render.js über den Figuren
   if (!sharkLeaps(bite, reduced)) drawShark(ctx, t, reduced, bite, look);
@@ -249,6 +253,27 @@ export function drawShark(ctx, t, reduced = false, bite = null, look = 'normal')
 }
 
 // ---------- B-291: Albtraum „Eisige Nordsee“ (Fontäne, Polarlicht, Schnee) ----------
+// Maßstab des Fahnentuchs zur Zeit t: pendelt je period s pro Richtung (Sinus) von [1, 1] zu scale
+export function flagClothScale(t) {
+  const F = PIRATE_MOTION.nm.flag, k = swing(t, 2 * F.period, 1);
+  return [1 + (F.scale[0] - 1) * k, 1 + (F.scale[1] - 1) * k];
+}
+// Nordsee-Fahne am Fuß; ctx in Rahmen-px. Das Tuch weht um pivot, Mast und Eiszapfen stehen
+function drawNmFlag(ctx, t, parts) {
+  const F = PIRATE_MOTION.nm.flag, [sx, sy] = flagClothScale(t), [px, py] = F.pivot;
+  ctx.save();
+  ctx.translate(F.foot[0], F.foot[1]);
+  for (const p of parts) {
+    if (!p.cloth) { drawElements(ctx, p.els); continue; }
+    ctx.save();
+    ctx.translate(px, py);
+    ctx.scale(sx, sy);
+    ctx.translate(-px, -py);
+    drawElements(ctx, p.els);
+    ctx.restore();
+  }
+  ctx.restore();
+}
 // Fontäne zur Zeit t (s): Schlüssel [Anteil, Deckkraft, Maßstab x, Maßstab y] linear, nach dem letzten unsichtbar;
 // reduced: unsichtbar. Rückgabe { alpha, sx, sy }.
 export function spoutPose(t, reduced = false) {

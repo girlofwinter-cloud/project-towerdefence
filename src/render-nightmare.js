@@ -496,9 +496,9 @@ function ropeAt([x0, y0, ym, x1], x) {
 }
 
 // B-194: warme Lichtinsel unter jedem Turm ("deine Türme sind die Lichter"), über dem Boden, unter den Figuren; steht still
-export function drawWarmLights(ctx, towers) {
+export function drawWarmLights(ctx, towers, color = NM_WARM_LIGHT.color) { // B-291: color z. B. SNOW_LIGHT.color auf Schnee
   const W = NM_WARM_LIGHT;
-  for (const t of towers) spot(ctx, W.color, t.x, t.y + W.dy * TILE, W.rx * TILE, W.ry * TILE);
+  for (const t of towers) spot(ctx, color, t.x, t.y + W.dy * TILE, W.rx * TILE, W.ry * TILE);
 }
 
 // ---------- B-184: Glut am Weg (Albtraum) ----------

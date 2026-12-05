@@ -1168,3 +1168,27 @@ test('B-291 Szene mit eigenem Meer: sceneFor/hasUnderlay, Raster ohne Meer (durc
   assert.equal(w.counts.fillRect, undefined);
   assert.equal(drawUnderlay(mockCtx().ctx, 'pirates', 2), false);
 });
+
+test('B-291 Nordsee-Fahne: im Albtraum statt Standard-Fahne, Tuch weht um pivot (1,2 s je Richtung), reduced steht; Normal unverändert', async () => {
+  const { drawSceneOn, drawPirateMotion, flagClothScale } = await import('../src/painted-pirates.js');
+  const { PIRATE_MOTION } = await import('../src/config.js');
+  const F = PIRATE_MOTION.nm.flag;
+  assert.deepEqual([F.foot, F.pivot, F.period, F.scale], [[70, 128], [2, -32], 1.2, [0.9, 1.08]]); // figures.json
+  assert.deepEqual(flagClothScale(0), [1, 1]);
+  flagClothScale(F.period).forEach((v, i) => assert.ok(Math.abs(v - F.scale[i]) < 1e-9));
+  // Raster der Albtraum-Szene ohne Standard-Fahne; normale Szene mit
+  const flags = buildPaintedScene(createGame({ mapId: 'pirates' })).flags;
+  const a = mockCtx(), b = mockCtx();
+  drawSceneOn(a.ctx, 'pirates-nm', [0, 0, 1, 1], [], { water: false });
+  drawSceneOn(b.ctx, 'pirates-nm', [0, 0, 1, 1], flags, { water: false });
+  assert.deepEqual(a.counts, b.counts, 'keine Standard-Fahne im Albtraum-Raster');
+  // Bewegung: Albtraum zeichnet die Fahne (Tuch skaliert), reduced zu jeder Zeit gleich
+  const scales = [];
+  const m = mockCtx();
+  const spy = new Proxy(m.ctx, { get: (t, k) => (k === 'scale' ? (x, y) => scales.push([x, y]) : t[k]), set: (t, k, v) => { t[k] = v; return true; } });
+  drawPirateMotion(spy, F.period, false, null, 'nightmare');
+  assert.ok(scales.some(([x, y]) => Math.abs(x - 0.9) < 1e-9 && Math.abs(y - 1.08) < 1e-9), 'Tuch weht');
+  const n = mockCtx();
+  drawPirateMotion(n.ctx, F.period, false, null, 'normal');
+  assert.ok(m.counts.fill > n.counts.fill);
+});

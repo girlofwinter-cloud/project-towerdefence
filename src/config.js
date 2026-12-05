@@ -548,6 +548,9 @@ export const PIRATE_MOTION = {
     sky: { period: 7, alpha: [0.55, 1], shift: [30, 0] },
     stillAlpha: 0.75,
     edgeFade: 160, // Polarlicht-Ebenen links und rechts über so viele Rahmen-px ausblenden (keine Kante am Szenenrand)
+    // Wellenfahne Nordsee (flag.svg) statt der Standard-Fahne: Fuß (Rahmen-px), Tuch cloth weht um pivot (Figur-px), Maßstab
+    // x/y pendelt je period s pro Richtung von 1 zu scale; Wellenzahl number [x, Grundlinie y, Schriftgröße] in Figur-px
+    flag: { foot: [70, 128], pivot: [2, -32], period: 1.2, scale: [0.9, 1.08], number: [15, -25, 18] },
     snow: { periods: [14, 20], drift: [30, 680], wrap: [-190, -10, 1280, 680] },
   },
 };
@@ -2308,6 +2311,9 @@ export const NM_FLOW = {
 };
 // B-194: warme Lichtinsel unter jedem Turm im Albtraum (nm-warm-light #ffe2a0, radial α 0,42 -> 0), Halbachsen in Kacheln
 export const NM_WARM_LIGHT = { color: 'rgba(255,226,160,0.42)', rx: 0.9, ry: 0.6, dy: 0.2 };
+// B-291: auf Schnee (Pirateninseln im Albtraum) wirkt warmes Licht und der dunkle Hof des Turm-Rings wie Schmutz: dort
+// heller, cremiger Schein (cream #fff3d2 bzw. nm-warm-light), ringYard ersetzt den ink-Hof hinter dem Bau-/Turm-Ring
+export const SNOW_LIGHT = { color: 'rgba(255,243,210,0.7)', ringYard: 'rgba(255,226,160,0.22)' };
 // Zusätze: Randlicht-Verlauf [Anteil, Deckkraft], Fußaura-Deckkraft, Dornen (bone), Elite-Innenring (Abstand
 // nach innen zum Goldring und Breite in Entwurfs-px), Umfärbung (Entsättigung, Anteil Schattenfarbe)
 export const NM_ENEMY_FX = {

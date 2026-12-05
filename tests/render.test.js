@@ -622,6 +622,26 @@ test('B-291: Reichweite im Albtraum der Pirateninseln dunkel gestrichelt (gewäh
   assert.ok(!normal.strokes.some(([c]) => c === ink));
 });
 
+// B-291: auf Schnee helles Turmlicht (SNOW_LIGHT), Wellenzahl auf der Nordsee-Fahne; andere Karten unverändert
+test('B-291: Turmlicht auf Schnee hell (SNOW_LIGHT), onSnow nur Pirateninseln im Albtraum/Nacht-Look', async () => {
+  const { SNOW_LIGHT, NM_WARM_LIGHT } = await import('../src/config.js');
+  const { drawWarmLights } = await import('../src/render-nightmare.js');
+  const { onSnow } = await import('../src/render.js?schnee-licht');
+  assert.ok(onSnow(createGame({ mapId: 'pirates', mode: 'nightmare' }), {}));
+  assert.ok(onSnow(createGame({ mapId: 'pirates' }), { night: true }));
+  assert.ok(!onSnow(createGame({ mapId: 'pirates' }), {}));
+  assert.ok(!onSnow(createGame({ mapId: 'ice', mode: 'nightmare' }), {}));
+  assert.notEqual(SNOW_LIGHT.color, NM_WARM_LIGHT.color);
+  // drawWarmLights: Farbe übergeben, sonst wie bisher
+  const fills = (color) => {
+    const m = mockCtx();
+    drawWarmLights(m.ctx, [{ x: 100, y: 100 }], color);
+    return m.props.fillStyle;
+  };
+  assert.equal(fills(), NM_WARM_LIGHT.color);
+  assert.equal(fills(SNOW_LIGHT.color), SNOW_LIGHT.color);
+});
+
 test('Tester B-082/B-117: Rand-Turm, Hover null/Rand, Meteor-Zielkreis und Kartenwechsel crashen nicht; keine Inseln auf allen Karten', async () => {
   const { render } = await import('../src/render.js?tester082');
   const run = (s, ui) => { const m = mockCtx(); render(m.ctx, s, ui); return m; };
@@ -1615,17 +1635,18 @@ test('Tester: reduced motion im ganzen render() steht still (alle Karten, Albtra
 
 test('Tester: Normalmodus ohne Nacht-Look zeichnet keine Albtraum-Lichtinsel und keine Albtraum-Gegner (alle Karten)', async () => {
   const { render } = await import('../src/render.js?tester-normal');
-  const { NM_WARM_LIGHT } = await import('../src/config.js');
+  const { NM_WARM_LIGHT, SNOW_LIGHT } = await import('../src/config.js');
   const { nmEnemyStyle } = await import('../src/render-enemies.js');
   for (const id of Object.keys(MAPS)) {
+    const light = id === 'pirates' ? SNOW_LIGHT.color : NM_WARM_LIGHT.color; // B-291: auf Schnee heller Schein
     assert.equal(nmEnemyStyle(id, false), null, `${id}: Gegner normal`);
     const s = withEnemies(id);
     const m = logCtx();
     render(m.ctx, s, {});
-    assert.ok(!m.calls.some(([k, v]) => k === '=fillStyle' && v === NM_WARM_LIGHT.color), `${id}: keine Lichtinsel im Normalmodus`);
+    assert.ok(!m.calls.some(([k, v]) => k === '=fillStyle' && (v === NM_WARM_LIGHT.color || v === SNOW_LIGHT.color)), `${id}: keine Lichtinsel im Normalmodus`);
     const n = logCtx();
     render(n.ctx, s, { night: true });
-    assert.ok(n.calls.some(([k, v]) => k === '=fillStyle' && v === NM_WARM_LIGHT.color), `${id}: Gegenprobe Nacht-Look`);
+    assert.ok(n.calls.some(([k, v]) => k === '=fillStyle' && v === light), `${id}: Gegenprobe Nacht-Look`);
   }
 });
 
