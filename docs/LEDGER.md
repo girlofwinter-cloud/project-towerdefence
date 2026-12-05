@@ -777,6 +777,10 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 - Entscheidungen/Abweichungen: Rolle orchestrator. Mensch wollte die Fahne nachts
 - Offen: nichts
 
+## 05.12. – Kapitel 3 „Wundersam“ (agent/kapitel3-wundersam)
+- Kapitel 3 umbenannt: „Wunderwerke“ → „Wundersam“ (config, Bauvorlage, Brief, Tokens, screens-Test).
+- Cover-Emblem: Spitzhacke ersetzt durch Funkelstern (`sparkle`, gold-btn-b).
+- npm test und test:e2e grün.
 ### 2026-12-05 · orchestrator · Regel: Szene als SVG-Export
 - Neue Regel vom Menschen: designer exportiert statische Karten-Optik als svg-figure-taugliche SVG-Datei, developer codet nur Animation/Spielabhängiges.
 - Geändert: design/SKILL.md (7a), agents/designer.md (Neue Karte, Punkt 5), bauvorlage-format.md (Formen/SVG).

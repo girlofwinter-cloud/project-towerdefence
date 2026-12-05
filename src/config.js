@@ -1286,7 +1286,7 @@ export const SCREENS = { thumb: { width: 344, height: 240 }, pageSize: 5, tabsMa
 export const MAP_BOOKS = [
   { id: 'k1', title: 'Aufbruch',    maps: ['meadow', 'ice', 'volcano'],  emblem: 'leaf' },
   { id: 'k2', title: 'Umzingelt',   maps: ['graveyard', 'twin', 'fork'], emblem: 'arrows' },
-  { id: 'k3', title: 'Wunderwerke', maps: ['race', 'mine', 'pirates'], emblem: 'pick' },
+  { id: 'k3', title: 'Wundersam', maps: ['race', 'mine', 'pirates'], emblem: 'sparkle' },
 ];
 export const MAP_BOOK_MAX = 4; // ist ein Buch voll, beginnt ein neues
 

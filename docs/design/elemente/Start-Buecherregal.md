@@ -1,6 +1,6 @@
 # Start-Buecherregal (B-284): Regal mit drei Kapitelbüchern, die Karten stecken als Lesezeichen im Fächer, vor dem Kartenblatt (B-253)
 Fläche: https://claude.ai/artifact/Uh2YkNuN4ssmcECnhdtD4J#Main (Desktop), #HandyQuer, #HandyKlein; Buch offen #BuchOffen, #BuchOffenQuer, #BuchOffenKlein; Albtraum #RegalAlbtraum, #BuchOffenAlbtraum, #RegalGesperrt. Backlog: B-284. Stand: agent/design-buecher@b98acb8.
-Brief: `docs/design/briefs/buecher-uebersicht.md`. Kapiteltitel vom Menschen bestätigt (05.12.): 1 „Aufbruch“, 2 „Umzingelt“, 3 „Wunderwerke“.
+Brief: `docs/design/briefs/buecher-uebersicht.md`. Kapiteltitel vom Menschen bestätigt (05.12.): 1 „Aufbruch“, 2 „Umzingelt“, 3 „Wundersam“.
 
 ## Maße
 Alle Werte in CSS-px. Drei Stufen: **D** = Desktop 1280x800 (auch 1366x768, Inhalt mittig auf 1280 begrenzt), **Q** = Handy quer 844x390 (auch 740x360), **K** = Handy klein 667x375. Standard ist der Fächer (Tweak „Fächer“). „Gerade“ ist nur die Vergleichsvariante: alle Lesezeichen auf `cardTop + arc`, ohne Drehung.
@@ -61,7 +61,7 @@ Namen dürfen nur an weichen Trennstellen umbrechen, auf höchstens 2 Zeilen, Ze
 export const MAP_BOOKS = [
   { id: 'k1', title: 'Aufbruch',    maps: ['meadow', 'ice', 'volcano'],      emblem: 'leaf' },
   { id: 'k2', title: 'Umzingelt', maps: ['graveyard', 'twin', 'fork'],     emblem: 'arrows' },
-  { id: 'k3', title: 'Wunderwerke', maps: ['race', 'mine'],                  emblem: 'pick' },
+  { id: 'k3', title: 'Wundersam', maps: ['race', 'mine'],                  emblem: 'sparkle' },
 ];
 export const MAP_BOOK_MAX = 4; // ist ein Buch voll, beginnt ein neues
 ```
