@@ -39,7 +39,8 @@ Gilt für jede neue Karte. Ziel: hohe Qualität mit einem Entwurf und höchstens
 2. **Auf dem echten Raster zeichnen.** Grundlage ist der Spiel-Screenshot mit Rasterlinien aus dem Auftrag (1280x800 und 844x390). Jede Position in der Bauvorlage in Kacheln (Spalte, Zeile), nie freie Pixel. Nichts entwerfen, was nicht auf das Raster passt.
 3. **Schriften und Deko am Weg** (z. B. Kurvennamen) an Weg-Abschnitte binden: Wegpunkt-Index von–bis bzw. Kachel von–bis, Ausrichtung entlang der Kurve. Die Bauvorlage nennt dafür einen Unit-Test: Schrift liegt auf ihrem Abschnitt und folgt der Kurvenrichtung.
 4. **Selbstprüfung vor Abgabe** gegen die Referenz (`docs/design/karten-referenz/`): Detaildichte, Randgestaltung, vorhandene Effekte wiederverwendet, Kontrast. Kurze Checkliste mit ja/nein in den Bericht; ein Nein besserst du vor der Abgabe nach.
-5. **Höchstens zwei Runden.** Nach der zweiten entscheidet der Mensch, keine dritte Runde auf eigene Faust.
+5. **SVG-Export statt Nachzeichnen** (Mensch 05.12.): Nach Freigabe exportierst du alles Statische (Grund, Inseln/Gelände, Wege, Brücken, Hindernisse, Deko, kompletter Außenrand) als eine SVG-Datei in Rahmen-px des Spiels, die `src/svg-figure.js` ohne Verlust parst (nur dessen Elemente/Attribute, keine Filter, keine CSS-Klassen, kein `<use>`); prüfe das in Node mit `parseFigure`. Animierte oder spielabhängige Teile (z. B. Wasserfiguren, Fahne) als einzelne kleine SVGs mit eigenem Ursprung plus Positionsliste. Keine Deko, die vom Spielzustand abhängt (z. B. Pflanzen auf bebaubaren Kacheln, die unter Türmen verschwinden müssten). Die Bauvorlage verweist auf die Exportdateien statt Pfade aufzulisten.
+6. **Höchstens zwei Runden.** Nach der zweiten entscheidet der Mensch, keine dritte Runde auf eigene Faust.
 
 ### Freie Exploration (ausdrücklich erwünscht)
 In Claude Design bist du **nicht** an die heutige Technik des Spiels gebunden. Nutze die Fläche, um Neues auszuprobieren, das mit PNG-Skizzen schwer ging:

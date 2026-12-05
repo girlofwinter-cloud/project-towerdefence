@@ -776,3 +776,8 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 - Tests: npm test 953/953, e2e 169/169; Optik-Zähltest B-280 angepasst (23/14 -> 24/15 Teile, Reihenfolge mit flutter nach beacon), weil die Fahne absichtlich dazukommt
 - Entscheidungen/Abweichungen: Rolle orchestrator. Mensch wollte die Fahne nachts
 - Offen: nichts
+
+### 2026-12-05 · orchestrator · Regel: Szene als SVG-Export
+- Neue Regel vom Menschen: designer exportiert statische Karten-Optik als svg-figure-taugliche SVG-Datei, developer codet nur Animation/Spielabhängiges.
+- Geändert: design/SKILL.md (7a), agents/designer.md (Neue Karte, Punkt 5), bauvorlage-format.md (Formen/SVG).
+- Erster Einsatz: Pirateninseln (B-289).
