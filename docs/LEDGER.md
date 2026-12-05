@@ -764,3 +764,9 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 - Tests: keine (nur Doku)
 - Entscheidungen/Abweichungen: Rolle designer (Sonnet). Empfehlung A, mit Küsten-Ringen und Kompass-Kartusche aus B im Rand; B schwächer lesbar (Bauplatz Insel/Meer auf dem Handy, dunkle Figuren auf Tinte), Zierschriften bräuchten Schriftdateien
 - Offen: Mensch wählt A/B; Weg-Vorschlag (1 Weg, 3 Inseln, ~41 % Baufläche) ist eher kurz, danach grauer Weg im Raster (Ablauf „Neue Karte“)
+
+## 2026-12-05 · B-289 · Pirateninseln: grauer Weg (nur Testserver)
+- Ergebnis: Branch agent/b289-piraten-weg, nicht gemergt; Karte pirates nach Vulkan, 3 Inseln, Bauen nur auf Inseln (124/234 = 53 %), Weg 48 Kacheln mit 2 Schleifen, Brücken (0,3) (7–8,10) (13,7), Hai (8,11) und Strudel (13,5) nur als Position
+- Tests: npm test 955 grün; e2e 166 grün, 3 rot (Regal Kapitel 3 bei Handy-Größen, Name zu lang); test:balance 32 grün, 2 rot (perfektes Spiel pirates 4/10, Stufe 3 nicht übermächtig)
+- Entscheidungen: Rollen orchestrator, developer. Layout nach designer-Vorschlag mit mehr Baufläche; Balancing erst ganz am Ende (Mensch), nichts getunt; bestehende Tests nur bei Kartenzahl/Reihenfolge nachgezogen
+- Offen: Mensch spielt auf dem Testserver; Regal-Lösung (Design); ob die 2 Balancing-Tests bis zum Balancing rot bleiben oder übersprungen werden
