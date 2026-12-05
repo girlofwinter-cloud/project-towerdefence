@@ -2,7 +2,7 @@
 
 Erzeugt aus `tokens.json` mit `node scripts/design-tokens.mjs`. Nicht von Hand Ã¤ndern.
 
-## Farben (595)
+## Farben (596)
 
 | Token | Wert | Verwendung |
 |---|---|---|
@@ -553,6 +553,7 @@ Erzeugt aus `tokens.json` mit `node scripts/design-tokens.mjs`. Nicht von Hand Ã
 | `nm-mine-path-edge` | `#262030` | Wegkante (Karte-Bergwerk-Albtraum, B-287). |
 | `nm-mine-path-earth` | `#665a74` | Gleisbett, wie nm-mine-carved-b, damit die Gegner-Kontur sich abhebt (Karte-Bergwerk-Albtraum, B-287). |
 | `nm-mine-path-mid` | `#665a74` | Wegmitte, wie nm-mine-carved-b, damit die Gegner-Kontur sich abhebt (Karte-Bergwerk-Albtraum, B-287). |
+| `nm-mine-eye-core` | `#bffff0` | Heller Kern der Stollen-Augen (Karte-Bergwerk-Albtraum, B-287). |
 | `nm-mine-gravel-a` | `#221c24` | Schotter (Karte-Bergwerk-Albtraum, B-287). |
 | `nm-mine-gravel-b` | `#5e5866` | Schotter (Karte-Bergwerk-Albtraum, B-287). |
 | `nm-mine-gravel-c` | `#3a3440` | Schotter (Karte-Bergwerk-Albtraum, B-287). |
