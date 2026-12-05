@@ -597,3 +597,16 @@ Ersetzt die Skizzen-Optik (Filter) durch das ausgearbeitete Design. Nur Optik, M
   - reduced motion: alles steht, Figuren an ihrem Grundplatz.
   - Tunnel-Warnaugen an den Toren unverändert.
   - Test in tests/render.test.js oder tests/painted.test.js (z. B. Bewegungsliste von mine enthält die neuen Arten, Lagen im Rand).
+
+### B-284: Startmenü: Bücher-Übersicht (Regal mit Lesezeichen, Buch offen, Albtraum-Regal)
+- Status: fertig
+- Aufwand: L
+- Idee: Das Startmenü zeigt ein Regal mit drei Kapitel-Büchern („Aufbruch“, „Umzingelt“, „Wunderwerke“), die Karten stecken als Lesezeichen darin. Klick auf Buch oder Lesezeichen schlägt das Buch auf (Atlas-Look, nur Karten des Kapitels) und ersetzt damit das Kartenblatt aus B-253 im Aussehen. Moduswahl Normal | Albtraum am Regal und als Register im offenen Buch (Endlos ausgegraut); Albtraum zeigt Regal und Buch dunkel mit Stimmung (Mond, Kerzen, Spinnweben). Brief: `docs/design/briefs/buecher-uebersicht.md`, Zielbild https://claude.ai/artifact/Uh2YkNuN4ssmcECnhdtD4J (Mensch freigegeben 05.12.), Bauvorlage `docs/design/elemente/Start-Buecherregal.md` (Teile A bis C).
+- Akzeptanzkriterien:
+  - Vor dem Bau: neue Tokens aus der Bauvorlage im Design-System (`docs/design/system/`, Claude Design abgeglichen; Orchestrator).
+  - Alle 8 Karten mit Sternen auf einem Bildschirm (1280x800, 844x390, 667x375), ohne Scrollen, Titel nicht abgeschnitten.
+  - Von jeder Karte höchstens 2 Klicks bis „Spielen“; „Zurück zum Regal“ im offenen Buch.
+  - Wechsel Normal/Albtraum im offenen Buch behält die gewählte Karte; Albtraum gesperrt unter 3 Sternen mit Schloss und Hinweis.
+  - Nach dem Laden Regal, nach einer Partie das Buch der gespielten Karte.
+  - Albtraum-Look ohne Vignette, Text-Kontrast mindestens 4,5:1, bei reduzierter Bewegung kein Flackern.
+  - Abnahme: Screenshots aus dem Spiel neben der Fläche. Ersetzen der B-253-Screen-Tests (Reiter, Blätterleiste) entscheidet der Mensch im PR.
