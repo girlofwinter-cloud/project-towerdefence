@@ -1,5 +1,5 @@
 # Brief: Bücher-Übersicht im Startmenü
-Stand: 05.12.2026 · Status: vorschlag
+Stand: 05.12.2026 · Status: freigegeben
 
 ## Kern
 Das Startmenü zeigt alle Karten auf einen Blick, geordnet in Kapitel-Bücher. Ein Klick auf ein Buch öffnet das heutige Kartenblatt (B-253) nur mit den Karten dieses Buchs. · Stimmung: gemütlicher Holztisch mit Büchern · Warum: Mit 8 Karten verliert man im einen Buch mit Reitern den Überblick, neue Karten sollen sichtbar sein.
@@ -30,8 +30,14 @@ Das Startmenü zeigt alle Karten auf einen Blick, geordnet in Kapitel-Bücher. E
 - Kleinste Version: Regal vor dem bestehenden Kartenblatt, sonst nichts geändert.
 
 ## Offene Fragen
-- Titel der Kapitel (designer schlägt vor).
 - Regal im Albtraum-Look (dunkel wie B-191?) bzw. wenn man aus einer Albtraum-Partie zurückkommt.
 
+## Entscheidung (05.12.)
+- Zielbild: Variante B „Regal mit Lesezeichen“ (https://claude.ai/artifact/Uh2YkNuN4ssmcECnhdtD4J); Variante A (Bücher liegend, https://claude.ai/artifact/8XK8QLPycQnvWX4tWsc3qv) verworfen.
+- Kapiteltitel: 1 „Aufbruch“, 2 „Umzingelt“, 3 „Wunderwerke“.
+- Aufgeschlagenes Buch im Atlas-Look (nur Karten des Kapitels) ersetzt das Kartenblatt im Aussehen.
+- Moduswahl wandert ins Regal: Umschalter Normal | Albtraum (Endlos ausgegraut); Albtraum zeigt Regal und Buch dunkel. Ersetzt „Moduswahl im Buch“ oben.
+- Bauvorlage: `docs/design/elemente/Start-Buecherregal.md`.
+
 ## Nächster Schritt
-`/design` mit diesem Brief: Zielbild Regal + Bücher als Fläche (Desktop und Handy), Mensch gibt frei, dann Backlog.
+B-284 im Backlog (freigegeben 05.12.). Vor dem Bau neue Tokens ins Design-System, dann Pipeline.
