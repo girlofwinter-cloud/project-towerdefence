@@ -74,6 +74,32 @@ export async function rasterizeScene(name, { width, height }, { w, h, l, t }, fl
   return cv;
 }
 
+// Vorschaubild (Startmenü): Szene plus Hai, Strudel und Kringel still in Ruhepose; ctx in Rahmen-px (0,0 = Canvas-Ecke)
+export function drawSceneThumb(ctx, name) {
+  if (!drawSceneOn(ctx, name, [0, 0, VIEW_WIDTH, VIEW_HEIGHT])) return false;
+  ctx.save();
+  ctx.translate(FRAME_MARGIN, FRAME_MARGIN);
+  drawPirateMotion(ctx, 0, true);
+  ctx.restore();
+  return true;
+}
+// Vorschaubild rastern (nur Browser): ganzer Canvas VIEW_WIDTH x VIEW_HEIGHT mal scale, wie rasterizePainted
+export async function rasterizeSceneThumb(name, scale) {
+  if (typeof document === 'undefined' || !SCENES[name]) return null;
+  const cv = document.createElement('canvas');
+  cv.width = Math.max(1, Math.round(VIEW_WIDTH * scale));
+  cv.height = Math.max(1, Math.round(VIEW_HEIGHT * scale));
+  const ctx = cv.getContext('2d');
+  ctx.scale(scale, scale);
+  drawSceneThumb(ctx, name);
+  return cv;
+}
+// Grundfarbe einer Szene (erste Farbe des Meer-Verlaufs), z. B. bis ein Vorschaubild fertig ist; null ohne Szene
+export function sceneGround(name) {
+  const sea = SCENES[name] ? sceneElements(name)[0] : null;
+  return sea?.grad ? GRADIENTS[sea.grad].stops[0][1] : sea?.fill ?? null;
+}
+
 // Hub einer Schwingung (0 -> amp -> 0) zur Zeit t in s, ease-in-out wie im Entwurf (Kosinus)
 const swing = (t, period, amp) => (amp * (1 - Math.cos((2 * Math.PI * t) / period))) / 2;
 

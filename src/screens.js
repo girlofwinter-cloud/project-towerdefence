@@ -9,6 +9,7 @@ import { badgeSvg, HORN_L, HORN_R, FACE, EYE_L, EYE_R } from './badge-art.js';
 import { createGame } from './game.js';
 import { drawTowerFigure, towerFootY } from './render-towers.js';
 import { buildPaintedSvg, rasterizePainted, paletteFor } from './render-painted.js';
+import { rasterizeSceneThumb, sceneGround } from './painted-pirates.js'; // B-289: Karten mit fertiger Szene-SVG
 
 export const STAR_COUNT = STAR_LIVES_SHARE.length;
 
@@ -203,6 +204,7 @@ const LOCK_SVG = '<svg class="map-lock" width="44" height="44" viewBox="0 0 44 4
 // ---------- Vorschaubilder (nur Browser) ----------
 // Gemaltes SVG der Karte klein rastern (Faktor 0.25), davon nur das Feld zeigen. Gecacht, eines nach dem anderen.
 // night (B-191): Vorschau im Albtraum-Look des Kartenstils; buildPaintedSvg malt ihn ab den Karten (B-194ff), bis dahin wie heute.
+// B-289: Karten mit fertiger Szene (theme.painted.scene) zeigen die Szene samt stillem Hai und Strudel (thumbSource).
 const THUMB_SCALE = 0.25;
 const thumbCache = new Map();
 let thumbQueue = Promise.resolve();
@@ -210,14 +212,23 @@ function thumbFor(mapId, night = false) {
   const key = `${mapId}|${night ? 'night' : 'day'}`;
   if (!thumbCache.has(key)) {
     thumbCache.set(key, thumbQueue = thumbQueue.then(() => new Promise((r) => setTimeout(r, 0)))
-      .then(() => rasterizePainted(buildPaintedSvg(createGame({ mapId }), { look: night ? 'nightmare' : 'normal' }), THUMB_SCALE))
+      .then(() => (thumbSource(mapId) === 'scene' ? rasterizeSceneThumb(MAPS[mapId].theme.painted.scene, THUMB_SCALE)
+        : rasterizePainted(buildPaintedSvg(createGame({ mapId }), { look: night ? 'nightmare' : 'normal' }), THUMB_SCALE)))
       .catch(() => null));
   }
   return thumbCache.get(key);
 }
+// Quelle des Vorschaubilds: 'scene' (fertige Szene-SVG) oder 'painted' (gebaute Szene)
+export function thumbSource(mapId) {
+  return MAPS[mapId]?.theme?.painted?.scene ? 'scene' : 'painted';
+}
+// Bodenfarbe, bis das Bild fertig ist (Szene: Meer)
+export function thumbGround(mapId) {
+  return (thumbSource(mapId) === 'scene' ? sceneGround(MAPS[mapId].theme.painted.scene) : null) ?? paletteFor(mapId).ground?.[1] ?? '#78a043';
+}
 function paintThumb(cv, mapId, { night = false } = {}) {
   const c = cv.getContext('2d');
-  c.fillStyle = paletteFor(mapId).ground?.[1] ?? '#78a043'; // Bodenfarbe, bis das Bild fertig ist
+  c.fillStyle = thumbGround(mapId); // Bodenfarbe, bis das Bild fertig ist
   c.fillRect(0, 0, cv.width, cv.height);
   thumbFor(mapId, night).then((img) => {
     if (!img) return;

@@ -996,3 +996,25 @@ test('B-285 shelfHtml: Normal mit Pflanze, Sanduhr, Sonnenstrahl, Messing, Präg
   assert.equal(count(nm, /shelf-lamp|shelf-plant|shelf-hourglass|shelf-sunbeam|shelf-sunspot|shelf-dust|brass-corner|sb-orn|sb-cap|shelf-grain|lamp-glow/g), 0);
   assert.equal(count(nm, /class="shelf-candle"/g), 2);
 });
+
+test('B-289 Vorschaubild: pirates aus der fertigen Szene (Meer-Türkis vorab, Hai und Strudel still), andere Karten wie bisher', async () => {
+  const { thumbSource, thumbGround } = await import('../src/screens.js');
+  const { drawSceneThumb } = await import('../src/painted-pirates.js');
+  const { paletteFor } = await import('../src/render-painted.js');
+  const { PIRATE_MOTION } = await import('../src/config.js');
+  assert.equal(thumbSource('pirates'), 'scene');
+  assert.equal(thumbGround('pirates'), '#6fdbe0'); // map-pirate-sea-1
+  for (const id of Object.keys(MAPS)) {
+    if (id === 'pirates') continue;
+    assert.equal(thumbSource(id), 'painted', id);
+    assert.equal(thumbGround(id), paletteFor(id).ground[1], id);
+  }
+  // Szene plus Figuren in Ruhepose (Hai genau am Anker, ohne Wippen)
+  const calls = [];
+  const ctx = new Proxy({}, { get: (_, k) => (...a) => { calls.push([k, ...a]); return k.startsWith('create') ? { addColorStop() {} } : undefined; }, set: () => true });
+  assert.equal(drawSceneThumb(ctx, 'pirates'), true);
+  assert.ok(calls.filter(([k]) => k === 'fill' || k === 'stroke').length > 600, 'Szene');
+  assert.ok(calls.some(([k, a, b]) => k === 'translate' && a === PIRATE_MOTION.shark.anchor[0] && b === PIRATE_MOTION.shark.anchor[1]), 'Hai still');
+  assert.ok(calls.some(([k, a, b]) => k === 'translate' && a === PIRATE_MOTION.whirl.anchor[0] && b === PIRATE_MOTION.whirl.anchor[1]), 'Strudel');
+  assert.equal(drawSceneThumb(ctx, 'meadow'), false);
+});
