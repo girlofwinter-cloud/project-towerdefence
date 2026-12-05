@@ -406,7 +406,6 @@ export const MAPS = {
       [5, 12], [6, 12], [7, 12], [8, 12], [9, 12], [10, 12]],
     obstacleReason: 'Hier steht der Berg',
     flagTiles: [], // Wellenanzeige als Bronzegong im oberen Rand (theme.painted.gong), keine Fahnen-Kachel im Feld
-    noNightmare: true, // Albtraum kommt später (eigener Brief)
     noEndless: true,
     modifiers: { enemySpeed: 0.8, enemyHp: 0.8 }, // Spieltest Mensch 04.12.: bei 0.65 sterben Gegner vor den Stollen; 0.8 Leben, 0.8 Tempo
     // B-282: Variante 2 "Canyon" (Bauvorlage Karte-Bergwerk, Tokens map-mine-*, wood-*): Gleisweg, Berg mit Gipfeln,
@@ -2099,6 +2098,7 @@ export const SOUND = {
         volcano: { file: 'music-nightmare-volcano', gain: 0.78 },
         graveyard: { file: 'music-nightmare-graveyard', gain: 2.55 }, // Casket (Mensch 05.12.), RMS 0,049 (leise Aufnahme)
         race:    { file: 'music-nightmare-race', gain: 0.46 }, // Hyper Ultra-Racing (Mensch 05.12.), RMS 0,385; +3 dB (Mensch: zu leise)
+        mine:    { file: null, gain: 1 }, // B-287a: Albtraum-Musik offen (Brief), bis dahin Kartentitel
       },
       menu: 'twin', // B-284: Startbildschirm in der Albtraum-Ansicht spielt den Albtraum-Titel dieser Karte (mit dessen gain)
     },
@@ -2124,6 +2124,7 @@ export const GOLD_CONDITIONS = {
   volcano: { kind: 'noAbilities', label: 'ohne Fähigkeiten' },
   graveyard: { kind: 'noAbilities', label: 'ohne Fähigkeiten' },
   race:    { kind: 'noAbilities', label: 'ohne Fähigkeiten' }, // B-277: Albtraum auf dem Ring, Regel wie überall
+  mine:    { kind: 'noAbilities', label: 'ohne Fähigkeiten' }, // B-287a: Bergwerk-Albtraum, Regel wie überall (Brief)
 };
 
 // B-183: Albtraum-Abzeichen je Karte, Index + 1 = Stufe (1 Bronze: Welle 20 geschafft, 2 Silber: ohne Lebensverlust,

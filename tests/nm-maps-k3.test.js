@@ -94,3 +94,22 @@ test('B-203: höchstens halb so viele Bodenrisse wie vorher, Glühen gedämpft, 
   assert.equal((lava.match(/<ellipse/g) || []).length, 5);
   assert.equal((lava.match(/opacity="\.38"/g) || []).length, 7);
 });
+
+// ---------- B-287a: Bergwerk-Albtraum, Nachtpalette ----------
+test('B-287a: Bergwerk im Albtraum wählbar, Palette mine vollständig inkl. dwarf, Weg-Kontrast ≥ 1,5:1, ohne Vignette', async () => {
+  const { paletteFor } = await import('../src/render-painted.js');
+  const { contrastRatio } = await import('../src/hud.js');
+  assert.ok(!MAPS.mine.noNightmare, 'Bergwerk hat Albtraum');
+  const normal = paletteFor('mine').mine;
+  const nm = paletteFor('mine', 'nightmare').mine;
+  assert.deepEqual(Object.keys(nm).sort(), Object.keys(normal).sort(), '(a) alle Schlüssel der Normal-Palette');
+  assert.deepEqual(Object.keys(nm.dwarf).sort(), Object.keys(normal.dwarf).sort(), '(a) dwarf vollständig');
+  assert.notEqual(nm.base, normal.base, 'eigene Nachtfarben');
+  // Kontrast Weg (Gleisbett path[3], Mitte path[4]) zu nm-mine-2 (ground[1])
+  const pal = paletteFor('mine', 'nightmare');
+  assert.deepEqual(pal.path.slice(3), ['#665a74', '#665a74'], 'Gleisbett und Mitte nm-mine-carved-b (Gegner-Kontur, Mensch 05.12.)');
+  for (const k of [3, 4]) assert.ok(contrastRatio(pal.path[k], pal.ground[1]) >= 1.5, `path[${k}] ${contrastRatio(pal.path[k], pal.ground[1]).toFixed(2)}`);
+  const svg = buildPaintedSvg(createGame({ mapId: 'mine', mode: 'nightmare' }), { look: 'nightmare' });
+  assert.ok(!svg.includes('id="vignette'), 'keine Vignette');
+  assert.ok(svg.includes(nm.base), 'Nachtboden gezeichnet');
+});

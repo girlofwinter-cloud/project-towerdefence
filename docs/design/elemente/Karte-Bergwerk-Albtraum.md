@@ -87,7 +87,7 @@ Palette für `src/nm-maps/mine.js` → `painted` (flache Überschreibung, gleich
 painted: {
   ground: ['#44485e', '#3a3e54', '#30344a'],            // nm-mine-1..3
   sun: ['#8ab0d0', '#1a1430'],                          // nm-mine-moon, nm-mine-dusk
-  path: ['#1e1824', '#2b1a10', '#262030', '#1a1720', '#24202c'], // groove, ink, edge, earth, mid
+  path: ['#1e1824', '#2b1a10', '#262030', '#665a74', '#665a74'], // groove, ink, edge, Gleisbett + Mitte = nm-mine-carved-b
   pathDots: ['#5e5866', '#221c24'],
   dots: ['#7a7088', '#3a3040', '#5a5068'],              // nm-mine-pebble-a/b/c
   rock: ['#5e4e6e', '#8a7c98'],
@@ -107,7 +107,7 @@ painted: {
   },
 },
 ```
-Hinweis: Gleisbett/Mitte sind gegenüber der Zeichenfläche (#2e2a34/#3c3844) dunkler gesetzt, damit die Kontrastregel hält (siehe Abnahme). Gong-Zahl bleibt `cream` mit `ink`-Umriss (9,5:1 auf `nm-mine-2`).
+Hinweis: Gleisbett/Mitte waren zuerst dunkel (`nm-mine-path-earth` #1a1720 / `nm-mine-path-mid` #24202c); Entscheidung Mensch 05.12. (B-287a): beide = `nm-mine-carved-b` #665a74, weil die dunkle Gegner-Kontur (`ink`, Helligkeitsabstand ≥ 0,25 zu jeder Wegfarbe, tests/fx.test.js) sich sonst nicht vom Weg abhebt. Kontrast zu `nm-mine-2` 1,64:1 (≥ 1,5). Gong-Zahl bleibt `cream` mit `ink`-Umriss (9,5:1 auf `nm-mine-2`).
 
 Geister-Palette `C_GHOST` (für `mineFigures`, `dwarfFigure`, `oreCart`): `ink` → `nm-mine-ghost-line` #5f93b0; helle Teile (Haut, Helm, Axt, Bärte, Horn, Gürtelschnalle `gold`, `rune`, `goldLight`, `crystal`, `railShine`) → `nm-mine-ghost` #eefaff; dunkle Teile (Wange, Stiefel, Gürtel, alle 5 Kittel, `wood`, `gravel`, `rail`) → `nm-mine-ghost-shade` #b8def0. Regel: Luminanz (0.3R+0.59G+0.11B)/255 > 0.45 → hell.
 
@@ -211,7 +211,7 @@ Keine IDs/Klassen in `index.html`/`style.css` betroffen.
 
 ## Messbare Abnahme
 - Screenshot `#game` 1280x800 und 844x390 im Albtraum: Weg, drei Tore (mit grüner Laterne) und beide Festungen auf einen Blick erkennbar; Vergleich mit der Zeichenfläche bei Dunkelheit „1 Dämmerung“.
-- Kontrast (WCAG-Formel): `nm-mine-path-earth` zu `nm-mine-2` 1,68:1 (≥ 1,5), `nm-mine-path-mid` zu `nm-mine-2` 1,52:1 (≥ 1,5), `ink` zu `nm-mine-1` 1,86:1 mit Gleis-Schwellen und Schienen `nm-mine-rail-shine` darüber, `nm-mine-dust` zu `nm-mine-2` 6,3:1, Gong-Zahl `cream` 9,5:1.
+- Kontrast (WCAG-Formel): Gleisbett/Mitte `nm-mine-carved-b` zu `nm-mine-2` 1,64:1 (≥ 1,5), Helligkeitsabstand zur Gegner-Kontur `ink` 0,257 (≥ 0,25), `ink` zu `nm-mine-1` 1,86:1 mit Gleis-Schwellen und Schienen `nm-mine-rail-shine` darüber, `nm-mine-dust` zu `nm-mine-2` 6,3:1, Gong-Zahl `cream` 9,5:1.
 - Kein Glow und keine Deko-Mitte über einer bebaubaren Kachel (Unit-Test b); kein Abdunkeln am Rand (Eckpixel nicht dunkler als `nm-mine-3` außer Konturen; `checkNoVignette` grün).
 - Außenrand: Screenshot bei 1920x1080 (breites Fenster) im Albtraum: Terrassen in Nachtfarben mit Kristall-, Laternen- und Augen-Lichtern, Spinnweben, Knochen, mindestens 2 Geister-Zwerge je Seite sichtbar; kein Helligkeitsabfall zum Bildrand (mittlere Helligkeit des äußersten 40-px-Streifens ≥ 90 % des Streifens an der Canyonwand).
 - Warnung: am richtigen Ausgang ab 0,6 s vor dem Austritt sichtbar (Augen gelb, Staub, gelbe Laterne), sonst nicht.
