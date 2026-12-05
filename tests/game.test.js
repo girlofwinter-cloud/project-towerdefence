@@ -879,6 +879,8 @@ test('B-103: jede Karte hat 2 bis 4 Hindernisse, nie auf Weg/Tor/Ziel, canBuild 
   for (const [id, m] of Object.entries(MAPS)) {
     // B-282 (Mensch, 04.12.): Bergwerk sperrt den ganzen gemalten Berg (57 Bergkacheln) statt weniger Einzelhindernisse
     if (m.theme?.painted?.mountain) assert.equal(m.obstacles.length, 57, `${id}: Bergkacheln`);
+    // Mensch 05.12. (Spieltest Pirateninseln zu leicht): 5 Palmengruppen, vier davon auf der Westinsel
+    else if (id === 'pirates') assert.equal(m.obstacles.length, 5, `${id}: Palmengruppen`);
     else assert.ok(m.obstacles.length >= 2 && m.obstacles.length <= 4, `${id}: ${m.obstacles.length} Hindernisse`);
     const s = createGame({ mapId: id });
     assert.equal(s.obstacles.size, m.obstacles.length);
@@ -4385,19 +4387,37 @@ test('B-289 Pirateninseln: Bauen nur auf Inseln, Wasser abgelehnt, Baufläche mi
   s.gold = 99999;
   assert.deepEqual(canBuild(s, 7, 5), { ok: false, reason: 'Hier ist Wasser' });
   assert.equal(buildTower(s, 'arrow', 7, 5).ok, false);
-  assert.ok(canBuild(s, 3, 8).ok, 'Westinsel');
+  assert.ok(canBuild(s, 3, 7).ok, 'Westinsel');
   assert.ok(canBuild(s, 11, 12).ok, 'Mittelinsel');
   assert.ok(canBuild(s, 17, 9).ok, 'Schatzinsel');
-  assert.equal(buildTower(s, 'arrow', 3, 8).ok, true);
+  assert.equal(buildTower(s, 'arrow', 3, 7).ok, true);
   assert.match(canBuild(s, ...MAPS.pirates.obstacles[0]).reason, /Palme|Fels/);
   let free = 0, buildable = 0;
   for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
     if (s.blocked.has(`${c},${r}`)) continue;
     free++;
-    if (canBuild(s, c, r).ok || (c === 3 && r === 8)) buildable++;
+    if (canBuild(s, c, r).ok || (c === 3 && r === 7)) buildable++;
   }
   assert.ok(buildable / free >= 0.48, `Baufläche ${(100 * buildable / free).toFixed(1)} %`);
-  assert.ok(MAPS.pirates.obstacles.length <= 2, 'höchstens zwei Hindernisse');
+  // Mensch 05.12. (Spieltest zu leicht): statt höchstens 2 jetzt 5 Hindernisse, die neuen drei auf bebaubaren Kacheln der Westinsel
+  assert.equal(MAPS.pirates.obstacles.length, 5);
+  const west = MAPS.pirates.islands[0];
+  for (const [c, r] of [[3, 5], [3, 8], [5, 2]]) {
+    assert.ok(MAPS.pirates.obstacles.some(([a, b]) => a === c && b === r), `${c},${r} Hindernis`);
+    assert.ok(west.some(([a, b]) => a === c && b === r), `${c},${r} auf der Westinsel`);
+    assert.ok(!s.blocked.has(`${c},${r}`) && !s.flagTiles.has(`${c},${r}`) && !MAPS.pirates.bridges.some(([a, b]) => a === c && b === r), `${c},${r} nicht auf Weg, Brücke, Fahne`);
+    assert.match(canBuild(s, c, r).reason, /Palme|Fels/);
+  }
+});
+
+test('B-289 Pirateninseln: Gegner haben 10 % mehr Leben als auf der Wiese (Spieltest Mensch 05.12.)', () => {
+  assert.equal(mapModifiers('pirates').enemyHp, 1.1);
+  for (const type of ['grunt', 'tank', 'boss']) {
+    const a = spawnEnemy(createGame({ mapId: 'meadow' }), type, 10, 0);
+    const b = spawnEnemy(createGame({ mapId: 'pirates' }), type, 10, 0);
+    assert.ok(Math.abs(b.maxHp - a.maxHp * 1.1) <= 1, `${type}: ${b.maxHp} vs ${a.maxHp}`); // Rundung
+    assert.equal(b.speed, a.speed, type);
+  }
 });
 
 test('B-289 Pirateninseln: Hai und Strudel im Wasser neben einer Brücke; Strudel ohne Wirkung, Hai frühestens nach minInterval', () => {

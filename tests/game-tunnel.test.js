@@ -244,7 +244,8 @@ test('Bergwerk: Gegner mit 0.8x Leben und 0.8x Tempo gegenüber der Wiese', () =
     assert.ok(Math.abs(b.speed - a.speed * 0.8) < 1e-9, type);
   }
   assert.equal(mapModifiers('mine').enemyHp, 0.8);
+  assert.equal(mapModifiers('pirates').enemyHp, 1.1); // Spieltest Mensch 05.12.: Pirateninseln zu leicht, Leben +10 %
   for (const id of Object.keys(MAPS)) {
-    if (id !== 'mine') assert.equal(mapModifiers(id).enemyHp, 1, id);
+    if (id !== 'mine' && id !== 'pirates') assert.equal(mapModifiers(id).enemyHp, 1, id);
   }
 });

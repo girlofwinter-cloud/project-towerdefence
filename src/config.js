@@ -318,7 +318,8 @@ export const MAPS = {
     islands: PIRATE_ISLANDS,
     bridges: PIRATE_BRIDGES, // Steg am Schiff (0,3), Brücke West-Mitte (7–8,10), Brücke Mitte-Schatzinsel (13,7)
     water: PIRATE_WATER,
-    obstacles: [[1, 8], [19, 9]], // je ein Hindernis auf West- und Schatzinsel
+    obstacles: [[1, 8], [19, 9], [3, 5], [3, 8], [5, 2]], // Palmen/Felsen: Westinsel (1,8), (3,5), (3,8), (5,2), Schatzinsel (19,9)
+    modifiers: { enemyHp: 1.1 }, // Spieltest Mensch 05.12.: zu leicht, Leben +10 %
     obstacleReason: 'Hier steht eine Palme oder ein Fels',
     flagTiles: [[0, 1]], // Wellenfahne über dem Eingang, steht im Wasser (kein Bauplatz geht verloren) (Test: flagTilesOf)
     // Hai und Strudel (B-289): gezeichnet als Figur über der Szene (PIRATE_MOTION)
