@@ -821,6 +821,20 @@ body.on-start.on-shelf .top-buttons { bottom: 14px; }
   .shelf-bm, .shelf-book, .bm-medal { transition: none; }
   .shelf-bm:hover, .shelf-book:hover, .shelf-bm-wrap:hover .bm-medal, .shelf-bm:active { transform: none; }
 }
+/* Buch aufschlagen: Regal-Buch hebt sich, der Deckel klappt um den Rücken auf (Dauer = SCREENS.bookOpenMs),
+   dann erscheint das offene Buch aus der Mitte. Die anderen Bücher treten zurück. */
+.shelf-book.opening { z-index: 30; transform-origin: left center; pointer-events: none; animation: shelf-book-open 380ms cubic-bezier(.5, 0, .7, 1) forwards; }
+@keyframes shelf-book-open {
+  0% { transform: none; filter: none; }
+  35% { transform: perspective(900px) translateY(-14px) scale(1.06); filter: drop-shadow(0 0 14px var(--hl)); }
+  100% { transform: perspective(900px) translateY(-14px) scale(1.1) rotateY(-80deg); filter: drop-shadow(0 0 22px var(--hl)); opacity: .2; }
+}
+.shelf-view.nm .shelf-book.opening { --hl: var(--nm-rune); }
+.shelf-view .shelf-book-col { transition: opacity 250ms; }
+.shelf-view.opening-book .shelf-book-col:not(:has(.opening)) { opacity: .45; }
+.map-book-wrap.book-enter .map-book { animation: book-enter 320ms cubic-bezier(.2, .8, .3, 1); }
+@keyframes book-enter { from { opacity: 0; transform: perspective(1400px) scale(.86) rotateY(10deg); } }
+@media (prefers-reduced-motion: reduce) { .shelf-book.opening, .map-book-wrap.book-enter .map-book { animation: none; } }
 .badge-shadow { filter: drop-shadow(0 4px 0 rgba(30,15,5,.5)); }
 .badge-glow { filter: drop-shadow(0 4px 0 rgba(30,15,5,.5)) drop-shadow(0 0 24px rgba(255,212,90,.55)); }
 /* B-185/B-191: Menü „Aussehen“ (Bauvorlage Kosmetik-Aussehen): Plakette 560 x 728 und Vorschau 612 x 728 (ab 1200 px), Zeilen 56, Schalter 64 x 44 */

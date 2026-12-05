@@ -770,3 +770,21 @@ test('B-284 Ton auf dem Startbildschirm: Regal und Buch, Normal und Albtraum, Zu
   assert.deepEqual(errors, []);
   await ctx.close();
 });
+
+test('Buch aufschlagen: Regal-Buch klappt auf (Rest tritt zurück), dann blendet das offene Buch ein; Doppelklick öffnet nur einmal', async () => {
+  const { ctx, page, errors } = await open(undefined, TWO_STARS, {}, { shelf: true });
+  await page.click('.shelf-book[data-book="k1"]');
+  await page.click('.shelf-book[data-book="k1"]', { force: true }).catch(() => {}); // zweiter Klick während der Animation
+  assert.equal(await page.locator('.shelf-book.opening').count(), 1, 'Deckel klappt auf');
+  assert.equal(await page.locator('.shelf-view.opening-book').count(), 1);
+  assert.equal(await page.isVisible('.shelf-view'), true, 'Regal noch sichtbar während der Animation');
+  await page.waitForSelector('.map-tab.current');
+  assert.equal(await page.isVisible('.shelf-view'), false);
+  assert.equal(await current(page), MAP_BOOKS[0].maps[0]);
+  await page.waitForFunction(() => !document.querySelector('.map-book-wrap.book-enter')); // Einblenden endet
+  // zurück im Regal: keine Reste der Animation
+  await page.click('#book-back');
+  assert.equal(await page.locator('.shelf-view.opening-book, .shelf-book.opening').count(), 0);
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});

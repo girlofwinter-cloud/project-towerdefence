@@ -670,3 +670,8 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 - Tests: npm test, test:e2e grün (165).
 - Nachtrag: „Zurück zum Regal“ im Buch ist jetzt der runde Home-Knopf (Symbol wie im HUD, 48/44 px); im Albtraum Dach cremefarben. e2e 165 grün.
 - Nachtrag: Home-Knopf im HUD im Albtraum-Spiel violett (night-card), Dach cremefarben wie im Buch.
+
+## 2026-12-05 – Buch aufschlagen (Ton + Animation), agent/buch-oeffnen
+- Regal-Buch klappt beim Klick (auch Lesezeichen, Enter) auf, andere Bücher treten zurück, offenes Buch zoomt ein (380 ms, `SCREENS.bookOpenMs`); bei reduzierter Bewegung sofort.
+- Synth-Klang `SOUND.menu.bookOpen` / `bookOpenNm` (Albtraum tiefer, mit Knarzen), keine neuen Dateien.
+- Tests: Unit (sound) + e2e (screens), alle grün.

@@ -1214,7 +1214,8 @@ export const HUD_BAR = { dimPad: 8 };
 // Startbildschirm: pageSize Karten je Seite (für die spätere Blätterleiste des Kartenblatts, B-253).
 // B-266: Blätterleiste der Reiter (Bauvorlage Kartenblatt „Mehr als 6 Karten“, Variante 1): bis tabsMax Karten alle Reiter,
 // darüber ein Fenster mit tabsPerPage Reitern (Richtwert; im Browser zählt, was ins Fenster passt).
-export const SCREENS = { thumb: { width: 344, height: 240 }, pageSize: 5, tabsMax: 6, tabsPerPage: { desktop: 5, phone: 4 } };
+export const SCREENS = { thumb: { width: 344, height: 240 }, pageSize: 5, tabsMax: 6, tabsPerPage: { desktop: 5, phone: 4 },
+  bookOpenMs: 380 }; // bookOpenMs: Regal-Buch klappt auf, danach erscheint das offene Buch (passt zu .shelf-book.opening in style.css)
 
 // Kapitel-Bücher im Startmenü (B-284); Reihenfolge der Karten wie hier, nicht MAP_ORDER
 export const MAP_BOOKS = [
@@ -2015,6 +2016,31 @@ export const SOUND = {
         { type: 'osc', wave: 'triangle', freq: 311, endFreq: 307, duration: 0.3, gain: 0.4, delay: 0.6 },
         { type: 'osc', wave: 'triangle', freq: 294, endFreq: 270, duration: 0.9, gain: 0.45, delay: 0.9 },
         { type: 'osc', wave: 'sine', freq: 147, endFreq: 135, duration: 1.2, gain: 0.3, delay: 0.6 },
+      ],
+    },
+  },
+  // Menü-Töne (nur Synthese, keine Aufnahmen): Buch im Regal aufschlagen.
+  // Ablauf: Deckel schwingt auf (Rauschen gleitet nach oben), landet dumpf, dann flattern die Seiten.
+  menu: {
+    bookOpen: {
+      pitchVar: 0.04,
+      layers: [
+        { type: 'noise', filter: 'bandpass', cutoff: 500, endCutoff: 1600, q: 1.2, duration: 0.18, gain: 0.16, attack: 0.04 },
+        { type: 'noise', filter: 'lowpass', cutoff: 600, q: 0.8, duration: 0.09, gain: 0.45, delay: 0.17 },
+        { type: 'osc', wave: 'triangle', freq: 150, endFreq: 85, duration: 0.11, gain: 0.35, delay: 0.17 },
+        { type: 'noise', filter: 'bandpass', cutoff: 2600, endCutoff: 5200, q: 0.9, duration: 0.12, gain: 0.14, delay: 0.24 },
+        { type: 'noise', filter: 'bandpass', cutoff: 3000, endCutoff: 6000, q: 0.9, duration: 0.1, gain: 0.1, delay: 0.33 },
+      ],
+    },
+    // Albtraum: schwerer Deckel, leises Knarzen, dumpfere Seiten
+    bookOpenNm: {
+      pitchVar: 0.03,
+      layers: [
+        { type: 'osc', wave: 'square', freq: 72, endFreq: 58, duration: 0.24, gain: 0.06, attack: 0.03 },
+        { type: 'noise', filter: 'bandpass', cutoff: 380, endCutoff: 1000, q: 1.4, duration: 0.2, gain: 0.16, attack: 0.05 },
+        { type: 'noise', filter: 'lowpass', cutoff: 420, q: 0.8, duration: 0.12, gain: 0.5, delay: 0.19 },
+        { type: 'osc', wave: 'triangle', freq: 110, endFreq: 55, duration: 0.16, gain: 0.4, delay: 0.19 },
+        { type: 'noise', filter: 'bandpass', cutoff: 1800, endCutoff: 3400, q: 0.9, duration: 0.14, gain: 0.12, delay: 0.27 },
       ],
     },
   },

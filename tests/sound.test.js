@@ -1685,3 +1685,29 @@ test('Normal-Startbildschirm (menu normal): Musik läuft immer, auch nach Spiele
   assert.equal(musicLevel({ soundOn: false, status: 'won', paused: false, url, menu: 'normal' }), 0);
   assert.ok(musicLevel({ soundOn: true, status: 'lost', paused: false, url, volume: 0.5, menu: 'normal' }) < full);
 });
+
+// ---------- Menü: Buch im Regal aufschlagen (nur Synthese, Normal und Albtraum) ----------
+test('Buch aufschlagen: Klang je Modus, gültige Lagen, Deckel landet dumpf, Albtraum tiefer; spielt als Synthese', async () => {
+  assert.deepEqual(Object.keys(SOUND.menu).sort(), ['bookOpen', 'bookOpenNm']);
+  for (const [k, ev] of Object.entries(SOUND.menu)) {
+    assert.ok(ev.pitchVar >= 0 && ev.pitchVar < 0.3, k);
+    assert.ok(ev.layers.length > 0, k);
+    for (const l of ev.layers) {
+      assert.ok(l.type === 'osc' || l.type === 'noise', k);
+      assert.ok(l.duration > 0 && l.duration <= 0.5 && l.gain > 0 && l.gain <= 1, `${k}: kurz und nicht zu laut`);
+      if (l.type === 'osc') assert.ok(l.freq > 0 && l.endFreq > 0 && l.endFreq <= l.freq, `${k}: Ton fällt`);
+      else assert.ok(l.cutoff > 0 && l.q > 0);
+    }
+    assert.ok(Math.max(...ev.layers.map((l) => (l.delay || 0) + l.duration)) <= 0.6, `${k}: vorbei, bevor das Buch steht`);
+    assert.ok(!Object.hasOwn(SOUND.eventSamples.sounds, k), `${k}: keine Aufnahme nötig`);
+  }
+  const thump = (k) => Math.min(...SOUND.menu[k].layers.filter((l) => l.type === 'osc' && l.wave === 'triangle').map((l) => l.endFreq));
+  assert.ok(thump('bookOpenNm') < thump('bookOpen'), 'Albtraum-Deckel klingt tiefer');
+  await withFakeAudio({ fetchImpl: async () => ({ ok: false, status: 404 }), decode: async () => null }, async ({ playSound }, log) => {
+    for (const k of Object.keys(SOUND.menu)) {
+      log.length = 0;
+      assert.doesNotThrow(() => playSound({ kind: k }));
+      assert.equal(log.filter((l) => l[1] === 'osc').length, SOUND.menu[k].layers.filter((l) => l.type === 'osc').length, `${k}: Synthese`);
+    }
+  });
+});
