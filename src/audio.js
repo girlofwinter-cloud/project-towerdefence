@@ -255,6 +255,7 @@ function layersFor(ev) {
   if (ev.kind === 'meteorFlight') return { layers: SOUND.meteor.flight, pitchVar: 0 };
   if (ev.kind === 'meteorImpact') return { layers: SOUND.meteor.impact, pitchVar: 0 };
   if (Object.hasOwn(SOUND.events, ev.kind)) return SOUND.events[ev.kind]; // B-115
+  if (Object.hasOwn(SOUND.menu, ev.kind)) return SOUND.menu[ev.kind]; // Menü: Buch aufschlagen
   return null;
 }
 

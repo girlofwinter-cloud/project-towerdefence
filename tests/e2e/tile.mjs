@@ -28,6 +28,8 @@ export async function openSheet(page, mapId) {
     if (await page.locator('.map-tab.current').getAttribute('data-map') !== id) await page.click(`.map-tab[data-map="${id}"]`);
   }
   await page.waitForSelector('#start-screen:not([hidden]) .map-tab.current');
+  // Aufschlag-Animation (.book-enter) abwarten, damit Maße des Buchs nicht mitten im Einblenden gemessen werden
+  await page.waitForFunction(() => !document.querySelector('.map-book-wrap.book-enter'));
 }
 
 // B-253: Karte per Reiter wählen (startet nicht) und warten, bis das Buch sie zeigt.

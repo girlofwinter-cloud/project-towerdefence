@@ -1002,12 +1002,36 @@ export function mountStartScreen(root, opts) {
     updatePager({ ensure: true });
     tabBtn(selected)?.focus({ preventScroll: true });
   }
+  // Buch im Regal aufschlagen: Ton, Deckel klappt auf (CSS .opening), danach das offene Buch mit Einblenden (.book-enter)
+  let opening = null;
+  function openBookAnimated(id, mapId = null) {
+    if (!shelf || !id || opening) return;
+    opts.onBookOpen?.(view);
+    const el = shelf.querySelector(`.shelf-book[data-book="${id}"]`);
+    const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    const done = () => {
+      opening = null;
+      shelf.classList.remove('opening-book');
+      el?.classList.remove('opening');
+      if (root.hidden || !onShelf) return; // inzwischen geschlossen
+      openBook(id, mapId);
+      if (still || !wrap) return;
+      wrap.classList.remove('book-enter');
+      void wrap.offsetWidth; // Animation neu starten
+      wrap.classList.add('book-enter');
+    };
+    if (still || !el) { done(); return; }
+    el.classList.add('opening');
+    shelf.classList.add('opening-book');
+    opening = setTimeout(done, SCREENS.bookOpenMs);
+  }
+  wrap?.addEventListener('animationend', (ev) => { if (ev.animationName === 'book-enter') wrap.classList.remove('book-enter'); });
   shelf?.addEventListener('click', (ev) => {
     const t = ev.target instanceof Element ? ev.target : null;
     const bm = t?.closest('.shelf-bm');
-    if (bm) { openBook(bookOf(bm.dataset.map)?.id, bm.dataset.map); return; }
+    if (bm) { openBookAnimated(bookOf(bm.dataset.map)?.id, bm.dataset.map); return; }
     const bk = t?.closest('.shelf-book');
-    if (bk) openBook(bk.dataset.book);
+    if (bk) openBookAnimated(bk.dataset.book);
   });
   bookBack?.addEventListener('click', () => showShelf(bookId));
   window.addEventListener?.('resize', () => { if (!root.hidden && onShelf) renderShelf(); });
@@ -1193,7 +1217,7 @@ export function mountStartScreen(root, opts) {
         tryView(MODES[Math.max(0, Math.min(MODES.length - 1, i))]);
       } else if (key === 'Enter' || key === ' ') {
         ev.preventDefault();
-        openBook(bookOf(selected)?.id ?? bookId, selected);
+        openBookAnimated(bookOf(selected)?.id ?? bookId, selected);
       } else if (key === 'Escape') close();
       return true;
     }

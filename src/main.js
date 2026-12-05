@@ -623,6 +623,8 @@ const startScreen = mountStartScreen($('start-screen'), {
   currentMap: () => (TEST_MODE ? state.mapId : startMap(progress)),
   // Rückfrage nur, wenn schon gespielt wurde und das Spiel noch läuft
   confirmLeave: () => state.status !== 'playing' || state.wave === 0 || window.confirm(confirmLeaveText(state.mode)),
+  // Buch im Regal aufschlagen: eigener Klang für Normal und Albtraum
+  onBookOpen: (v) => { if (ui.soundOn) playSound({ kind: v === 'nightmare' ? 'bookOpenNm' : 'bookOpen' }); },
   currentMode: () => mode, // B-184: nach einem Albtraum-Spiel öffnet die Kartenauswahl in der Albtraum-Ansicht
   // B-235: gespeicherte Endlos-Läufe je Karte (Welle, 0 = keiner)
   getRuns: () => Object.fromEntries(MAP_ORDER.map((id) => [id, hasRun(getStorage(), id)])),
