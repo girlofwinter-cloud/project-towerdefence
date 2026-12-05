@@ -408,6 +408,9 @@ export const MAPS = {
           // B-268 Rand-Deko: Beton, Stahl, Tribüne/Sitzreihen, Landeplatz, Ampel aus, Glas (sky-a, hell), ink, cream
           concrete: '#ddd5c4', steel: '#9aa3ad', stand: '#4a4a52', standLine: '#6a6a74', pad: '#6a6c72',
           lampOff: '#5a2a26', glass: ['#cdeefa', '#8fd0e8'], ink: '#2b1a10', cream: '#fff3d2',
+          // Rennleitung gemalt: Licht-/Schattenkanten Beton (race-concrete-light/-dark), Orange (race-orange-light/-dark),
+          // Dach hell (race-red-light) und dunkel (flag-red-dark), Mast hell (race-steel-light)
+          concreteTone: ['#f3ecdc', '#b0a58e'], orangeTone: ['#ffb070', '#c8622a'], redTone: ['#e2785c', '#8f2e20'], steelLight: '#c9d0d8',
           // Teamfarben (Rennleitung, Fan-Fahnen) (level-3, hp-good, gold, ab-freeze-a, race-team-violet, heart), Weste der Streckenposten (level-3)
           teams: ['#ff8a3d', '#74d048', '#f2c14e', '#8fd8f2', '#a98ae0', '#e0393e'], vest: '#ff8a3d', heart: '#e0393e',
           // Werbebanden: race-ad-green, sell-b, gold-dark, ice-deep, race-ad-violet
@@ -1447,9 +1450,9 @@ export const PAINTED_STYLE = {
   lava: [96, 60, 50, 26],  // Lavafluss: Glühen, Kruste, Fläche, Kern (Strichbreiten in Entwurfs-px; Kachel 57, Kruste ragt kaum über)
   lavaPool: [28, 18, 15, 8], // Lavatümpel: Radius je Lage wie oben (Spiel-px, Umriss aus render-lava.js poolOutline; Kruste ragt höchstens 15 % in Bauplätze)
   // C-Abnahme 1: Seitenzonen neben dem Canvas = gleiche Malerei mit dichtem Wald (Raster und Versatz in Entwurfs-px;
-  // 48 Entwurfs-px sind bei 1280x800 rund 41 CSS-px), nach außen leicht dunkler (darken = Deckkraft am Fensterrand)
+  // 48 Entwurfs-px sind bei 1280x800 rund 41 CSS-px), darken = Deckkraft der Abdunklung am Fensterrand (0 = aus, Mensch 05.12.: keine dunklen Seiten auf allen Karten)
   // compactWidth: Breite des verwischten Hintergrundbilds (#backdrop) im Handy-Layout (px); shade: RGB der Abdunklung
-  sideZone: { step: [48, 38], chance: 0.85, jitter: [16, 12], darken: 0.35, quantum: 32, compactWidth: 320, shade: '20,30,10' },
+  sideZone: { step: [48, 38], chance: 0.85, jitter: [16, 12], darken: 0, quantum: 32, compactWidth: 320, shade: '20,30,10' },
   rasterDelay: 150,        // ms: nach einer Größenänderung erst so lange warten, dann neu rastern (bis dahin altes Bild skaliert)
 };
 
@@ -1508,21 +1511,23 @@ export const RACE_DECO = {
   lights: { box: [-146, 2, -110, 88], lampX: -128, lamps: [15, 30, 45, 60, 75], r: 7, foot: 97 },
   // Zielbogen an der Ausfahrt: Pfosten x -7 (Füße y 618 und 698), Banner Karo, Schild ink 14 x 36, „ZIEL“ 11 px, 3 Herzwimpel r 5
   arch: { x: -7, feet: [618, 698], banner: [-20, 560, 6, 640], sign: [14, 36], font: 11, pennants: [-16, -7, 2], pennantY: 552, pennantR: 5 },
-  // Rennleitung rechts als Turm (Mitte x 1220): Sockel 84 x 58 (Beton, 2 Fenster, Tür), Schaft 34 breit (level-3, 2 Fenster,
-  // Karo-Band 14), Glaskanzel 68 x 40, Dach (flag-red) 88 -> 48 breit, 18 hoch; Fahnenmast bis y 22, Rotlicht am Dach; Aufschrift 11 px
-  // Rennleitung so weit links, dass Rotlicht und Mastfahne (Bewegungsschicht) im Canvas-Rand liegen (bis x 1211), Mensch 04.12.
-  control: { x: 1186, foot: 330, base: [76, 58], shaft: [34, 136], karoH: 14, glass: [68, 40], roof: [88, 48, 18], mastTop: 22, beacon: [1204, 72], font: 11, textY: 348, text: 'RENNLEITUNG' },
+  // Rennleitung rechts als Kanzelturm (Bauvorlage Karte-Rennstrecke-Rennleitung, Variante A), Mitte x 1177 im freien Streifen
+  // x 1140..1211 (Canvas-Kante): Sockel 60 x 40 (Beton, 2 Fenster, Tür), Schaft 36 x 60 (Beton, Streifen level-3 stripe breit,
+  // 2 Fenster), Karo-Band karoH, Balkon deck [Breite, Höhe], Glaskanzel glass [unten, oben, Höhe] schräg nach außen,
+  // Flachdach roof [unten, oben, Höhe]; Fahnenmast bis mastTop, Rotlicht beacon an der rechten Dachecke; Aufschrift font px, maxW breit
+  control: { x: 1177, foot: 330, base: [60, 40], shaft: [36, 60], stripe: 8, karoH: 10, deck: [62, 6], glass: [50, 62, 34],
+    roof: [65.5, 52, 11], mastTop: 124, beacon: [1203, 163], font: 10, textY: 348, maxW: 62, text: 'RENNLEITUNG' },
   grill: { at: [-150, 590], size: [16, 10] },
   // Landeplatz rechts, wo die Boxengasse war (Mensch, 04.12.): Platz r 32, Ring r 27 (Strich 7/6); Hubschrauber Maßstab 0,68,
   // Mitte Rumpf (Nabe des Rotors darüber), Rotorblatt halb 22 Spiel-px. Alles im Canvas-Rand rechts (x 1140..1211), sonst
   // schneidet die Canvas-Kante den Rotor ab (der lag links außerhalb und drehte nur als Stummel)
   pad: { at: [1176, 600], r: 32, ring: 27, dash: [7, 6], heli: [1178, 597], scale: 0.68, blade: 22 },
   // Streckenposten (Fuß), Box 18 x 44; Fahnentuch in der Bewegungsschicht
-  marshals: [[-152, 300], [-152, 470], [1158, 250], [300, 846]], marshalBox: [18, 44],
+  marshals: [[-152, 300], [-152, 470], [1160, 410], [300, 846]], marshalBox: [18, 44],
   // Reifenstapel im Rand (Fuß, Form wie Hindernis, Maßstab 1,19)
   tires: [[-24, 852], [930, 852], [1300, 852], [1300, 300]], tireScale: 1.19,
-  // Leitplanken: [x0, y0, x1, y1] als Mittellinie, Strich 6 ink + 3 race-steel: vor der Tribüne, oben, rechts, unten
-  rails: [[-21, 196, -21, 536], [300, -2, 1000, -2], [1143, 130, 1143, 340], [380, 802, 860, 802]], railW: [6, 3],
+  // Leitplanken: [x0, y0, x1, y1] als Mittellinie, Strich 6 ink + 3 race-steel: vor der Tribüne, oben (rechts und unten entfallen)
+  rails: [[-21, 196, -21, 536], [300, -2, 1000, -2]], railW: [6, 3],
   // B-269 Bewegung: Fähnchen im Publikum (Mast oben, Entwurfs-px), Mast 6 Spiel-px, Tuch 6 x 4;
   // Karo-Fahne der Rennleitung 20 x 13 Spiel-px (nach links); Fahnen der Posten (Drehpunkt Fuß + (12, -36))
   fanFlags: [[-96, 228], [-96, 314], [-84, 398], [-96, 482], [-60, 520], [-120, -62], [492, -62], [1260, -62]], // 5 links, 3 oben
@@ -1577,8 +1582,8 @@ export const RACE_NIGHT = {
   top: { box: [-2000, -74, 3140, -16], rows: [-62, -49, -36, -23], tile: 84, step: 12, shift: 6, shade: 0.2, phones: 70, phoneX: [-190, 1330],
     led: { y: [-15, -2], x0: -130, step: 140, charW: 7, font: 9, glowAlpha: 0.8, words: ['NACHTRENNEN', 'FUNKENBRÄU', 'GOBLIN-GRIP', 'NACHTRENNEN', 'OGERKRAFT ÖL'] },
     neonY: -16 },
-  // Rennleitung hell: Fensterschein um die Kanzel (+rx, +ry, Deckkraft), Kanzel (Einzug, Deckkraft), Köpfe [dx, dy ab Schaft oben]
-  control: { glow: [30, 24, 0.7], inset: 3, glass: 0.9, heads: [[-10, -12], [14, -11]], headR: 3.4, beaconR: 3.5 },
+  // Rennleitung hell: Fensterschein um die Kanzel (+rx, +ry, Deckkraft), Kanzel (Einzug, Deckkraft), Köpfe [dx, dy ab Kanzel unten]
+  control: { glow: [22, 18, 0.7], inset: 3, glass: 0.9, heads: [[-10, -12], [14, -11]], headR: 3.4, beaconR: 3.5 },
   lampHi: [2, -2, -2], // Glanzpunkt der Ampel-Lampen: r, dx, dy
   pad: { n: 10, r: 32, core: 2.6, glow: 7, glowAlpha: 0.35, blur: 3 }, // Randlichter Landeplatz (alle 36° ab 0°)
   // Rand-Reserve: Nacht-Tribüne, Videowand; Masten ±mastReserve um den Kopf

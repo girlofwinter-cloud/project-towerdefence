@@ -246,7 +246,7 @@ export function raceDecoParts() {
   const A = RD.arch;
   add('arch', box(A.banner[0], A.pennantY - A.pennantR, A.banner[2] + 1, A.feet[1] + 2));
   const T = RD.control;
-  add('control', box(T.x - T.roof[0] / 2 - 2, T.mastTop - 2, T.x + T.base[0] / 2 + 4, T.textY + 3));
+  add('control', box(T.x - T.roof[0] / 2 - 2, T.mastTop - 2, T.x + T.roof[0] / 2 + 2, T.textY + 3));
   const [gx, gy] = RD.grill.at, [gw, gh] = RD.grill.size;
   add('grill', box(gx - gw / 2 - 2, gy - gh - 2, gx + gw / 2 + 2, gy + 6));
   const P2 = RD.pad;
@@ -333,6 +333,89 @@ function lightsSvg(C) {
     + L.lamps.map((y) => `<circle cx="${L.lampX}" cy="${y}" r="${L.r}" fill="${C.lampOff}" stroke="${OL}" stroke-width="1.5"/>`).join('') + '</g>';
 }
 
+// Rennleitung gemalt (Bauvorlage Karte-Rennstrecke-Rennleitung, Variante A Kanzelturm; Vorbild painted-mine.js):
+// bauchige Wände mit Licht-/Schattenkante, Fenster mit Spiegelstrichen, Dach mit Schwung. Werte relativ zu X/foot.
+const p2 = (n) => Math.round(n * 100) / 100;
+const p = (x, y) => `${p2(x)} ${p2(y)}`;
+// Höhen aus RACE_DECO.control: by Sockel oben, sy Schaft oben, ky Karo oben, cb Kanzel unten, gy Kanzel oben, ry Dach oben
+function controlLevels() {
+  const T = RD.control, by = T.foot - T.base[1], sy = by - T.shaft[1], ky = sy - T.karoH, cb = ky - T.deck[1], gy = cb - T.glass[2];
+  return { by, sy, ky, cb, gy, ry: gy + 2 - T.roof[2] }; // Dach: Traufe gy + 2 (deckt die Glaskante), roof[2] hoch
+}
+// Fenster [x0, y0, x1, y1]: zwei im Schaft (rechts der Mitte, neben dem Streifen), zwei im Sockel
+function controlWindows() {
+  const X = RD.control.x, { by, sy } = controlLevels();
+  return [[X - 4, sy + 9, X + 10, sy + 25], [X - 4, sy + 35, X + 10, sy + 51], [X - 26, by + 13, X - 12, by + 25], [X + 12, by + 13, X + 26, by + 25]];
+}
+// Wand: unten links/rechts, oben links/rechts, Bauch b (Seiten nach außen, oben leicht gewölbt); tones = [Licht, Schatten]
+function wall([blx, bly], [brx, bry], [tlx, tly], [trx, try_], fill, tones, b) {
+  const d = `M${p(blx, bly)} Q${p((blx + tlx) / 2 - b, (bly + tly) / 2)} ${p(tlx, tly)} Q${p((tlx + trx) / 2, tly - b * 0.7)} ${p(trx, try_)} Q${p((trx + brx) / 2 + b, (try_ + bry) / 2)} ${p(brx, bry)} Q${p((blx + brx) / 2, bry + 0.8)} ${p(blx, bly)} Z`;
+  const [li, da] = tones, i = 3.1;
+  return `<path d="${d}" fill="${fill}" stroke="${OL}" stroke-width="3" stroke-linejoin="round"/>`
+    + `<path d="M${p(blx + i, bly - i - 2)} Q${p((blx + tlx) / 2 - b + i, (bly + tly) / 2)} ${p(tlx + i, tly + i)} Q${p(tlx + (trx - tlx) * 0.3, tly - b * 0.5 + i)} ${p(tlx + (trx - tlx) * 0.55, tly - b * 0.6 + i)}" fill="none" stroke="${li}" stroke-width="2.5" stroke-linecap="round" opacity="0.9"/>`
+    + `<path d="M${p(trx - i, try_ + i + 2)} Q${p((trx + brx) / 2 + b - i, (try_ + bry) / 2)} ${p(brx - i, bry - i)} Q${p(brx - (brx - blx) * 0.3, bry + 0.6 - i)} ${p(brx - (brx - blx) * 0.5, bry + 0.5 - i)}" fill="none" stroke="${da}" stroke-width="2.5" stroke-linecap="round" opacity="0.8"/>`;
+}
+// Fenster: gerundete Q-Ecken (r 2,2); Tag mit Glasverlauf und Spiegelstrichen (cream), nachts warm (fill)
+function win([x0, y0, x1, y1], C, warm) {
+  const r = 2.2, w = x1 - x0, h = y1 - y0, mx = (x0 + x1) / 2, my = (y0 + y1) / 2;
+  const d = `M${p(x0 + r, y0)} Q${p(mx, y0 - 0.8)} ${p(x1 - r, y0)} Q${p(x1, y0)} ${p(x1, y0 + r)} Q${p(x1 + 0.6, my)} ${p(x1, y1 - r)} Q${p(x1, y1)} ${p(x1 - r, y1)} Q${p(mx, y1 + 0.6)} ${p(x0 + r, y1)} Q${p(x0, y1)} ${p(x0, y1 - r)} Q${p(x0 - 0.6, my)} ${p(x0, y0 + r)} Q${p(x0, y0)} ${p(x0 + r, y0)} Z`;
+  if (warm) return `<path d="${d}" fill="${warm}" stroke="${OL}" stroke-width="2" stroke-linejoin="round"/>`;
+  return `<path d="${d}" fill="url(#p-race-glass)" stroke="${OL}" stroke-width="2" stroke-linejoin="round"/>`
+    + `<path d="M${p(x0 + 2.5, y1 - 2.5)} L${p(x0 + w * 0.48, y0 + 2.5)}" stroke="${C.cream}" stroke-width="${h > 14 ? 2.2 : 1.8}" stroke-linecap="round" opacity="0.85"/>`
+    + `<path d="M${p(x0 + w * 0.5, y1 - 2.5)} L${p(x0 + w * 0.68, y0 + h * 0.45)}" stroke="${C.cream}" stroke-width="1.4" stroke-linecap="round" opacity="0.7"/>`;
+}
+// Sprossen der Kanzel (Tag und Nacht gleich)
+const cabMullions = (X, cb, gy) => `<path d="M${p(X - 10, cb)} Q${p(X - 12, cb - 17)} ${p(X - 12.5, gy + 0.5)} M${p(X + 10, cb)} Q${p(X + 12, cb - 17)} ${p(X + 12.5, gy + 0.5)}" fill="none" stroke="${OL}" stroke-width="2"/>`;
+const stains = (pts, col) => pts.map(([x, y, rx]) => `<ellipse cx="${p2(x)}" cy="${p2(y)}" rx="${rx}" ry="${p2(rx * 0.55)}" fill="${col}" opacity="0.45"/>`).join('');
+const joints = (d, col) => `<path d="${d}" fill="none" stroke="${col}" stroke-width="1.5" stroke-linecap="round" opacity="0.8"/>`;
+const tufts = (pts, col) => pts.map(([x, y]) => `<path d="M${p(x - 4, y)} Q${p(x - 4, y - 4)} ${p(x - 6, y - 7)} M${p(x, y)} Q${p(x, y - 5)} ${p(x + 1, y - 9)} M${p(x + 4, y)} Q${p(x + 4, y - 4)} ${p(x + 6, y - 6)}" fill="none" stroke="${col}" stroke-width="2" stroke-linecap="round"/>`).join('');
+
+// Kanzelturm Tag: Schatten, Gras, Mast, Schaft (Beton, Streifen level-3, Fenster), Karo-Band, Sockel (Band, Fenster, Tür),
+// Balkon, schräge Glaskanzel, Flachdach, Aufschrift
+function controlSvg(c) {
+  const C = c.race, T = RD.control, X = T.x, F = T.foot, { by, sy, ky, cb, gy, ry } = controlLevels();
+  const [cl, cd] = C.concreteTone, [ol] = C.orangeTone, [rl, rd] = C.redTone, orange = C.teams[0], hb = T.base[0] / 2, hs = T.shaft[0] / 2;
+  const ms = (by + sy) / 2, st = T.stripe, hd = T.deck[0] / 2 - 1, [gb, gt] = T.glass.map((v) => v / 2);
+  const a = X - 33, b = a + T.roof[0], m = (a + b) / 2, rc = X - T.roof[1] / 2, rdx = X + T.roof[1] / 2, y = gy + 2;
+  return '<g class="race-control">'
+    + `<ellipse cx="${X + 3}" cy="${F + 1}" rx="${hb + 6}" ry="6.5" fill="${OL}" opacity="0.12"/><ellipse cx="${X + 2}" cy="${F}" rx="${hb + 2}" ry="4.5" fill="${OL}" opacity="0.2"/>`
+    + tufts([[X - 29, F + 1], [X + 29, F + 1]], c.path[0])
+    // Fahnenmast (Stahl mit Lichtkante, Knauf) und Halter des Rotlichts
+    + `<path d="M${p(X, ry + 1)} V${p2(T.mastTop)}" stroke="${OL}" stroke-width="5" stroke-linecap="round"/><path d="M${p(X, ry + 1)} V${p2(T.mastTop)}" stroke="${C.steel}" stroke-width="2" stroke-linecap="round"/>`
+    + `<path d="M${p(X - 0.6, ry - 2)} V${p2(T.mastTop + 3)}" stroke="${C.steelLight}" stroke-width="0.9" stroke-linecap="round"/>`
+    + `<ellipse cx="${X}" cy="${T.mastTop}" rx="2.4" ry="2" fill="${C.steel}" stroke="${OL}" stroke-width="1.5"/>`
+    + vline(T.beacon[0], ry + 1, T.beacon[1] + 3, 3, OL)
+    // Schaft (oben 2 px schmaler) mit Streifen links, Fuge, Flecken, Fenstern, Karo-Band
+    + wall([X - hs - 1, by + 1], [X + hs + 1, by + 1], [X - hs + 1, sy - 1], [X + hs - 1, sy - 1], C.concrete, [cl, cd], 1.2)
+    + `<path d="M${p(X - 18.6, by)} Q${p(X - 19, ms)} ${p(X - 16.7, sy)} L${p(X - 17.5 + st, sy - 0.2)} Q${p(X - 18.7 + st, ms)} ${p(X - 18.2 + st, by)} Z" fill="${orange}" stroke="${OL}" stroke-width="2" stroke-linejoin="round"/>`
+    + `<path d="M${p(X - 15.4, by - 4)} Q${p(X - 15.7, ms)} ${p(X - 14, sy + 3)}" fill="none" stroke="${ol}" stroke-width="1.8" stroke-linecap="round"/>`
+    + joints(`M${p(X - 8, ms)} Q${p(X + 3, ms - 1)} ${p(X + 15, ms + 0.5)}`, cd) + stains([[X + 13, by - 6, 3], [X - 7, sy + 6, 2]], cd)
+    + controlWindows().slice(0, 2).map((r) => win(r, C)).join('')
+    + `<path d="M${p(X - hs, ky)} Q${p(X, ky - 1.2)} ${p(X + hs, ky)} L${p(X + hs + 0.4, sy)} Q${p(X, sy - 1)} ${p(X - hs - 0.4, sy)} Z" fill="url(#p-karo)" stroke="${OL}" stroke-width="2" stroke-linejoin="round"/>`
+    // Sockel (oben 2 px schmaler) mit orangem Band, Fenstern, Tür, Fugen, Flecken
+    + wall([X - hb, F], [X + hb, F], [X - hb + 2, by], [X + hb - 2, by], C.concrete, [cl, cd], 1.6)
+    + `<path d="M${p(X - hb + 2, by)} Q${p(X, by - 2.2)} ${p(X + hb - 2, by)} L${p(X + hb - 1.5, by + 6.5)} Q${p(X, by + 4.8)} ${p(X - hb + 1.6, by + 6.5)} Z" fill="${orange}" stroke="${OL}" stroke-width="2" stroke-linejoin="round"/>`
+    + `<path d="M${p(X - 25, by + 1.8)} Q${p(X - 7, by + 0.3)} ${p(X + 9, by + 1)}" fill="none" stroke="${ol}" stroke-width="1.6" stroke-linecap="round"/>`
+    + controlWindows().slice(2).map((r) => win(r, C)).join('')
+    + `<path d="M${p(X - 7, F)} V${p2(by + 20)} Q${p(X - 7, by + 15)} ${p(X, by + 15)} Q${p(X + 7, by + 15)} ${p(X + 7, by + 20)} V${p2(F)} Z" fill="${C.ads[1]}" stroke="${OL}" stroke-width="2" stroke-linejoin="round"/>`
+    + `<path d="M${p(X - 4.5, F - 2)} V${p2(by + 20)} Q${p(X - 4.5, by + 17.5)} ${p(X - 1, by + 17.3)}" fill="none" stroke="${rl}" stroke-width="1.6" stroke-linecap="round"/><circle cx="${X + 4}" cy="${p2((by + 15 + F) / 2 + 3)}" r="1.1" fill="${OL}"/>`
+    + joints(`M${p(X - 25, F - 9)} H${p2(X - 14)} M${p(X + 14, F - 9)} H${p2(X + 25)}`, cd) + stains([[X - 19, F - 4, 3.5], [X + 22, by + 9, 2.5]], cd)
+    // Balkon (Platte mit runden Enden)
+    + `<path d="M${p(X - hd, cb)} Q${p(X, cb - 1.4)} ${p(X + hd, cb)} Q${p(X + hd + 2.5, cb + 3)} ${p(X + hd, ky + 0.5)} Q${p(X, ky - 0.2)} ${p(X - hd, ky + 0.5)} Q${p(X - hd - 2.5, cb + 3)} ${p(X - hd, cb)} Z" fill="${C.concrete}" stroke="${OL}" stroke-width="2.5" stroke-linejoin="round"/>`
+    + `<path d="M${p(X - hd + 2, cb + 1.6)} Q${p(X, cb + 0.4)} ${p(X + hd - 4, cb + 1.6)}" fill="none" stroke="${cl}" stroke-width="1.6" stroke-linecap="round"/>`
+    // Kanzel schräg nach außen, bauchig, Sprossen, Spiegelungen, Glaskante unten
+    + `<path d="M${p(X - gb, cb)} Q${p(X - gb - 4, cb - 16)} ${p(X - gt + 0.5, gy + 1.5)} Q${p(X, gy - 1)} ${p(X + gt - 0.5, gy + 1.5)} Q${p(X + gb + 4, cb - 16)} ${p(X + gb, cb)} Q${p(X, cb + 1.5)} ${p(X - gb, cb)} Z" fill="url(#p-race-glass)" stroke="${OL}" stroke-width="3" stroke-linejoin="round"/>`
+    + cabMullions(X, cb, gy)
+    + `<path d="M${p(X - 23.5, cb - 6)} L${p(X - 18, gy + 6)} M${p(X - 18.5, cb - 5)} L${p(X - 14.5, gy + 14)}" stroke="${C.cream}" stroke-width="2.3" stroke-linecap="round" opacity="0.85"/>`
+    + `<path d="M${p(X - 5, cb - 5)} L${p(X - 0.5, gy + 7)}" stroke="${C.cream}" stroke-width="1.8" stroke-linecap="round" opacity="0.7"/><path d="M${p(X + 15, cb - 5)} L${p(X + 18.5, gy + 13)}" stroke="${C.cream}" stroke-width="1.6" stroke-linecap="round" opacity="0.6"/>`
+    + `<path d="M${p(X - 27, cb - 2)} Q${p(X, cb - 1)} ${p(X + 26.5, cb - 2)}" fill="none" stroke="${C.glass[1]}" stroke-width="2" opacity="0.9"/>`
+    // Flachdach mit Schwung: Lichtkante oben, Schattenkante unter der Traufe
+    + `<path d="M${p(a, y)} Q${p(a + 1, y - 6)} ${p(rc, ry)} Q${p(m, ry - 2.5)} ${p(rdx, ry)} Q${p(b - 1, y - 6)} ${p(b, y)} Q${p(m, y - 2.8)} ${p(a, y)} Z" fill="${C.red}" stroke="${OL}" stroke-width="3" stroke-linejoin="round"/>`
+    + `<path d="M${p(rc + 2.5, ry + 2.3)} Q${p(m, ry - 0.3)} ${p(rdx - 4, ry + 2.2)}" fill="none" stroke="${rl}" stroke-width="2.4" stroke-linecap="round"/>`
+    + `<path d="M${p(a + 4, y - 2.2)} Q${p(m, y - 4.6)} ${p(b - 4, y - 2.2)}" fill="none" stroke="${rd}" stroke-width="2" stroke-linecap="round" opacity="0.85"/>`
+    + label(X, T.textY, T.text, T.font, C.cream, 0, T.maxW, 3) + '</g>';
+}
+
 // Rand-Deko als SVG (Entwurfs-px), Normal-Look; c = Palette der Karte. arch: false = ohne Zielbogen (B-278: der liegt
 // im Albtraum über der Dunkelheit und kommt dort aus raceArchSvg). night: Albtraum-Rest unter der Dunkelheit (B-279): ohne Tribünen,
 // Startampel, Grill, Hubschrauber und Streckenposten (Tribünen und Ampel kommen nachts aus raceNightDecoSvg)
@@ -360,23 +443,7 @@ export function raceDecoSvg(c, { arch = true, night = false } = {}) {
   out.push(topStandSvg(C));
   }
   if (!night) out.push(lightsSvg(C));
-  // Rennleitung rechts als Turm: Sockel (Beton, Fenster, Tür), Schaft (level-3, Fenster, Karo-Band), Glaskanzel, Dach, Mast, Aufschrift
-  const T = RD.control, X = T.x, [bw, bh] = T.base, [sw, sh] = T.shaft, [gw, gh] = T.glass, [rw0, rw1, rh] = T.roof;
-  const by = T.foot - bh, sy = by - sh, gy = sy - gh, ry = gy - rh;
-  out.push(`<g class="race-control">${shadow(X, T.foot, bw / 2 + 4, 5, C)}`
-    + vline(X, ry, T.mastTop, 5, OL) + vline(X, ry, T.mastTop, 2, C.steel)
-    + vline(T.beacon[0], ry + 4, T.beacon[1] + 3, 3, OL)
-    + rect([X - sw / 2, sy, X + sw / 2, by], `fill="${C.teams[0]}" stroke="${OL}" stroke-width="3"`)
-    + [0.22, 0.52].map((k) => rect([X - 7, sy + sh * k, X + 7, sy + sh * k + 20], `rx="2" fill="url(#p-race-glass)" stroke="${OL}" stroke-width="2"`)).join('')
-    + rect([X - sw / 2, by - T.karoH, X + sw / 2, by], `fill="url(#p-karo)" stroke="${OL}" stroke-width="2"`)
-    + rect([X - bw / 2, by, X + bw / 2, T.foot], `fill="${C.concrete}" stroke="${OL}" stroke-width="3"`)
-    + rect([X - bw / 2, by, X + bw / 2, by + 7], `fill="${C.teams[0]}" stroke="${OL}" stroke-width="2"`)
-    + [-1, 1].map((k) => rect([X + k * 24 - 11, by + 15, X + k * 24 + 11, by + 31], `fill="url(#p-race-glass)" stroke="${OL}" stroke-width="2"`) + vline(X + k * 24, by + 15, by + 31, 1.5, OL, 'butt')).join('')
-    + `<path d="M${X - 8} ${T.foot} V${by + 18} H${X + 8} V${T.foot}" fill="${C.ads[1]}" stroke="${OL}" stroke-width="2"/>`
-    + rect([X - gw / 2, gy, X + gw / 2, sy], `fill="url(#p-race-glass)" stroke="${OL}" stroke-width="3"`)
-    + `<path d="M${X - gw / 6} ${gy} V${sy} M${X + gw / 6} ${gy} V${sy}" stroke="${OL}" stroke-width="2"/>`
-    + `<path d="M${X - rw0 / 2} ${gy} L${X - rw1 / 2} ${ry} H${X + rw1 / 2} L${X + rw0 / 2} ${gy} Z" fill="${C.red}" stroke="${OL}" stroke-width="3" stroke-linejoin="round"/>`
-    + label(X, T.textY, T.text, T.font, C.cream, 0, bw + 8, 3) + '</g>');
+  out.push(controlSvg(c));
   out.push(...RD.rails.slice(1).map((r) => rail(r, C)));
   // Grill (Rauch in der Bewegungsschicht)
   const [qx, qy] = RD.grill.at, [qw, qh] = RD.grill.size;
@@ -617,17 +684,17 @@ function nightTopSvg(C, N, top) {
 }
 
 function nightControlSvg(C, N) {
-  const T = RD.control, X = T.x, [bw, bh] = T.base, [sw, sh] = T.shaft, [gw, gh] = T.glass, Q = RN.control;
-  const by = T.foot - bh, sy = by - sh, gy = sy - gh, gcy = (gy + sy) / 2, i = Q.inset;
-  const win = (r) => rect(r, `rx="2" fill="${N.warm}" stroke="${OL}" stroke-width="2"`);
+  const T = RD.control, X = T.x, [, , gh] = T.glass, Q = RN.control, { cb, gy } = controlLevels(), i = Q.inset;
+  // Kanzel warm als eingerücktes Trapez (Einzug Q.inset = 3 an den Seiten, Bauchung wie die Tag-Kanzel)
+  const cab = `M${p(X - 21.4, cb - i)} Q${p(X - 24.6, cb - 16)} ${p(X - 26, gy + 4.4)} Q${p(X, gy + 2.4)} ${p(X + 26, gy + 4.4)}`
+    + ` Q${p(X + 24.6, cb - 16)} ${p(X + 21.4, cb - i)} Q${p(X, cb - 1.8)} ${p(X - 21.4, cb - i)} Z`;
   return `<g class="race-control-lit"><defs><radialGradient id="p-rn-window"><stop offset="0" stop-color="${N.warm}" stop-opacity="${Q.glow[2]}"/><stop offset="1" stop-color="${N.warm}" stop-opacity="0"/></radialGradient></defs>`
-    + `<ellipse cx="${X}" cy="${gcy}" rx="${gw / 2 + Q.glow[0]}" ry="${gh / 2 + Q.glow[1]}" fill="url(#p-rn-window)"/>`
-    + rect([X - gw / 2 + i, gy + i, X + gw / 2 - i, sy - i], `fill="${N.warm}" opacity="${Q.glass}"`)
-    + Q.heads.map(([dx, dy]) => `<circle cx="${X + dx}" cy="${sy + dy}" r="${Q.headR}" fill="${N.figure}"/>`).join('')
-    + `<path d="M${f(X - gw / 6)} ${gy} V${sy} M${f(X + gw / 6)} ${gy} V${sy}" stroke="${OL}" stroke-width="2"/>`
-    + [0.22, 0.52].map((k) => win([X - 7, sy + sh * k, X + 7, sy + sh * k + 20])).join('')
-    + [-1, 1].map((k) => win([X + k * 24 - 11, by + 15, X + k * 24 + 11, by + 31])).join('')
-    + label(X, T.textY, T.text, T.font, N.cream, 0, bw + 8, 3)
+    + `<ellipse cx="${X}" cy="${p2(cb - gh / 2)}" rx="${T.glass[1] / 2 + Q.glow[0]}" ry="${gh / 2 + Q.glow[1]}" fill="url(#p-rn-window)"/>`
+    + `<path d="${cab}" fill="${N.warm}" opacity="${Q.glass}"/>`
+    + Q.heads.map(([dx, dy]) => `<circle cx="${X + dx}" cy="${cb + dy}" r="${Q.headR}" fill="${N.figure}"/>`).join('')
+    + cabMullions(X, cb, gy)
+    + controlWindows().map((r) => win(r, C, N.warm)).join('')
+    + label(X, T.textY, T.text, T.font, N.cream, 0, T.maxW, 3)
     + `<circle class="race-beacon" cx="${T.beacon[0]}" cy="${T.beacon[1]}" r="${Q.beaconR}" fill="${N.red}" stroke="${OL}" stroke-width="1"/></g>`;
 }
 

@@ -24,6 +24,7 @@ Fläche: <Link zur Bauteil-Bibliothek>#<Bereich>-<Element>. Backlog: B-<nr>. Sta
 - neu: `<name>` = <wert>, <Zweck> (nur wenn nötig)
 
 ## Formen/SVG
+Große statische Optik (Kartenhintergrund, Außenrand) nicht als Pfadliste, sondern als exportierte SVG-Datei, die `src/svg-figure.js` parst; hier nur Dateiname, Koordinatensystem und Einbindung nennen. Der developer codet nur Animation und Spielabhängiges.
 SVG-Pfade, HTML und CSS zum direkten Übernehmen (Codeblöcke). Canvas: `new Path2D('…')` mit Bezugsbox (w × h) und Drehpunkt.
 Farben im Code als Token (`var(--ink)`, `THEME.ink`), solange es die Tokens im Code noch nicht gibt, als Hex mit Token-Name im Kommentar.
 Bauten, Figuren und Deko (Karten-Rand, Hindernisse, Gebäude) immer als fertig gezeichnete SVG-Form im gemalten Stil, nie nur als Maßtabelle mit Rechtecken: Q-/C-Kurven, leicht schiefe oder bauchige Kanten, eigene Licht- und Schattenkante, `ink`-Kontur mit `stroke-linejoin="round"` (Vorbild `src/painted-mine.js`). „Einfach einzubauen“ heißt: gleicher Anker und Platz, Teile direkt übernehmbar; es heißt nicht, die Zeichnung zu vereinfachen.

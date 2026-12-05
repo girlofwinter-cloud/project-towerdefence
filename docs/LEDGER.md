@@ -759,12 +759,32 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 - Entscheidungen/Abweichungen: Rolle orchestrator. Anlass: Rennleitung Grand-Prix-Ring lineal-eckig; Bauten/Deko künftig als gemalte SVG-Form, "einfach einbauen" vereinfacht nie die Zeichnung
 - Offen: Rennleitung-Entwurf (gemalt) beim designer, Einbau mit Wegfall der Leitplanken rechts/unten
 
+## 2026-12-05 · Optik · Grand-Prix-Ring: Rennleitung neu (Variante A), Leitplanken rechts/unten weg
+- Ergebnis: fertig, Branch agent/rennleitung-a, Bauvorlage `Karte-Rennstrecke-Rennleitung.md`, gemalter Kanzelturm Mitte x 1177 (Tag + Albtraum), rails[2]/[3] entfernt, Streckenposten [1160, 410], neue race-Tokens
+- Tests: npm test 953/953, e2e 169/169, 2 neue in decor.test.js
+- Entscheidungen/Abweichungen: Rolle orchestrator + designer + developer. Mensch wählte A, Mitte 1177 und Posten ok; Mensch gab Bau, PR und Merge frei
+- Offen: Albtraum ohne Mastfahne (war schon vorher so)
+
 ## 2026-12-05 · B-288 · Pirateninseln: Stil-Konzepte A (Comic) und B (Pergament)
 - Ergebnis: fertig, Branch agent/design-piraten; Fläche „Pirateninseln – Stil-Konzepte“ https://claude.ai/artifact/JRRgTSYmiD38h5U3i884Tq (freie Exploration, kein finaler Kartenentwurf); Brief um Comic-Stil für A ergänzt
 - Tests: keine (nur Doku)
 - Entscheidungen/Abweichungen: Rolle designer (Sonnet). Empfehlung A, mit Küsten-Ringen und Kompass-Kartusche aus B im Rand; B schwächer lesbar (Bauplatz Insel/Meer auf dem Handy, dunkle Figuren auf Tinte), Zierschriften bräuchten Schriftdateien
 - Offen: Mensch wählt A/B; Weg-Vorschlag (1 Weg, 3 Inseln, ~41 % Baufläche) ist eher kurz, danach grauer Weg im Raster (Ablauf „Neue Karte“)
 
+## 2026-12-05 · Optik · Grand-Prix-Ring Albtraum: Karo-Fahne am Rennleitungsmast
+- Ergebnis: fertig, Branch agent/rennleitung-fahne-nacht, Nacht-Bewegung um die Karo-Fahne (wie Tag) ergänzt
+- Tests: npm test 953/953, e2e 169/169; Optik-Zähltest B-280 angepasst (23/14 -> 24/15 Teile, Reihenfolge mit flutter nach beacon), weil die Fahne absichtlich dazukommt
+- Entscheidungen/Abweichungen: Rolle orchestrator. Mensch wollte die Fahne nachts
+- Offen: nichts
+
+### 2026-12-05 · orchestrator · Regel: Szene als SVG-Export
+- Neue Regel vom Menschen: designer exportiert statische Karten-Optik als svg-figure-taugliche SVG-Datei, developer codet nur Animation/Spielabhängiges.
+- Geändert: design/SKILL.md (7a), agents/designer.md (Neue Karte, Punkt 5), bauvorlage-format.md (Formen/SVG).
+- Erster Einsatz: Pirateninseln (B-289).
+
+## 2026-12-05 – Seiten ohne Abdunklung (orchestrator)
+- Mensch: dunkle Seitenzonen bei breiten Fenstern weg, auf allen Karten. `PAINTED_STYLE.sideZone.darken` 0.35 → 0 (Code bleibt, kehrt bei 0 früh zurück).
+- Tests: npm test 953 grün, e2e 169 grün.
 ## 2026-12-05 · B-289 · Pirateninseln: grauer Weg (nur Testserver)
 - Ergebnis: Branch agent/b289-piraten-weg, nicht gemergt; Karte pirates nach Vulkan, 3 Inseln, Bauen nur auf Inseln (124/234 = 53 %), Weg 48 Kacheln mit 2 Schleifen, Brücken (0,3) (7–8,10) (13,7), Hai (8,11) und Strudel (13,5) nur als Position
 - Tests: npm test 955 grün; e2e 166 grün, 3 rot (Regal Kapitel 3 bei Handy-Größen, Name zu lang); test:balance 32 grün, 2 rot (perfektes Spiel pirates 4/10, Stufe 3 nicht übermächtig)

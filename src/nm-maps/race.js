@@ -64,11 +64,12 @@ export default {
     .concat(RACE_NIGHT.reserve, raceNightParts().filter((p) => p.kind === 'mast').map((p) => p.box)),
   // Marken (Spiel-px) für die Bewegung (B-280): phone = Handys, lamp = Ampel, beacon = Rotlicht, masts = Mastköpfe
   marks: () => raceNightMarks(),
-  // B-280: Bewegung nach Wichtigkeit, Summe Desktop 23, Handy 14 (Vorlage Teil B-280). Wiederverwendet: lamp, beacon
+  // B-280: Bewegung nach Wichtigkeit, Summe Desktop 24, Handy 15 (Vorlage Teil B-280, dazu Karo-Fahne der Rennleitung). Wiederverwendet: lamp, beacon
   // (jetzt mit Schein), pulse, twinkle, fog (feste Mitten); neu: flicker, car (render-nightmare.js)
   motion: [
     { kind: 'lamp', count: [1, 1], color: C.lampRed, glow: RN.lampGlow, at: [raceMarks().lamp] },                       // Startampel
     { kind: 'beacon', count: [1, 1], color: C.lampRed, r: RN.beacon.r, glow: RN.beacon.glow, glowAlpha: RN.beacon.glowAlpha, at: BEACON }, // Rotlicht
+    { kind: 'flutter', count: [1, 1], shape: 'karo', w: CF.w, h: CF.h, tip: CF.tip, color: [C.line, C.karoDark], at: CONTROL_FLAG }, // Karo-Fahne am Mast der Rennleitung (Mensch 05.12.)
     { kind: 'flicker', count: [1, 1], color: N.glow, bank: N.bank, spark: '#fff6a8', angle: r1(raceMastAngle(M4)), scale: r1(K * 1000) / 1000, cone: FLICKER_CONE, at: [HEADS[4]] }, // Mast 4, Funken bolt
     { kind: 'car', count: [1, 1], colors: CAR },                                                                                 // Neon-Rennwagen
     { kind: 'pulse', count: [1, 1], color: N.glow, r: RN.glow.r, base: RN.glow.base, alpha: RN.glow.alpha, period: RN.glow.period, at: [HEADS.slice(0, 4)] }, // Lampenschein Masten 0-3
