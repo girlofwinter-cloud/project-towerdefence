@@ -20,7 +20,7 @@ import { activeCosmetics } from './cosmetics.js';
 import { badgeSvg } from './badge-art.js';
 import { fullscreenControl } from './fullscreen.js';
 import { createBossBars } from './boss-bar.js';
-import { nmWoodKind, nmWoodDeco, nmPlaquePlacement, NM_STYLE_NAME } from './nm-wood.js';
+import { nmWoodKind, nmWoodDeco, nmPlaquePlacement } from './nm-wood.js';
 import { ringRadius, tileCenterPx, ringCenter, infoOnLeft, pickTower, buildRingView, towerRingView } from './ring-menu.js';
 
 const canvas = document.getElementById('game');
@@ -965,10 +965,8 @@ function refreshNmPlaque() {
   const key = `${state.mapId}|${tier}`;
   if (plq.dataset.key === key) return;
   plq.dataset.key = key;
-  const style = NM_STYLE_NAME[state.mapId] ?? '';
-  plq.setAttribute('aria-label', `Albtraum-Modus, ${style}, bestes Abzeichen ${tier ? BADGE_TIERS[tier - 1] : 'keins'}`);
+  plq.setAttribute('aria-label', `Albtraum-Modus, bestes Abzeichen ${tier ? BADGE_TIERS[tier - 1] : 'keins'}`);
   setHtml(plq.querySelector('.nmp-badge'), badgeSvg(46, tier));
-  plq.querySelector('.nmp-style').textContent = style;
 }
 function refreshUI() {
   applyCosmetics(); // B-185: folgt Karte und Auswahl

@@ -673,3 +673,8 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 ### 2026-12-05 · Wording Albtraum-Look
 - Kosmetik "Nacht-Look" heißt sichtbar jetzt "Albtraum-Look" (Aussehen-Menü, Vorschau, Belohnung, Siegtext).
 - Nur UI-Text in config.js/screens.js, Text-Tests angepasst; Unit + e2e grün.
+
+### 2026-12-05 · Stilname der Albtraum-Optik ausgeblendet
+- Name des Albtraum-Stils (z. B. „Verfluchter Wald“) nirgends mehr sichtbar: HUD-Plakette (nur „Albtraum“ + Abzeichen, Titel mittig), Buch-Vorschau ohne Stil-Schild, Aussehen-Menü („Frei“, Vorschau ohne Stil).
+- nmStyleOf und .map-style/.nmp-style entfernt; NM_STYLE_NAME bleibt als Daten. Text-Tests angepasst (screens, e2e albtraum).
+- Tests: npm test 935, test:e2e 165 grün.
