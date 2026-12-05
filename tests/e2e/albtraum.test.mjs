@@ -205,7 +205,7 @@ test('B-193 1920x1080: Albtraum-Plakette 180 x 56 neben dem HUD, Boss-Leiste mit
 });
 
 // ---------- B-191/B-253: Kartenauswahl im Albtraum (Kartenblatt; Lernzeile/Lockplakette wandern ins Band links im Buch) ----------
-test('B-191/B-253 1280x800: Albtraum-Buch 820 x 570 mit 7 Reitern 356 x 80 und Lücke 18, Band im Buch ohne Überlappung; 1366x768 kein Scrollen', async () => {
+test('B-191/B-253 1280x800: Albtraum-Buch 1140 x 708 mit Zeilen 56 und Lücke 8, Register ohne Überlappung; 1366x768 kein Scrollen', async () => {
   const { ctx, page, errors } = await open({ width: 1280, height: 800 });
   const book = await box(page, '.map-book');
   // B-284 Teil B: Einband 1140 x 708, Zeilen 56 hoch mit Lücke 8 auf der linken Seite

@@ -110,7 +110,7 @@ async function desktopCheck(page, w, h, { x, pageH }) {
   return { left, tabs, play };
 }
 
-test('B-253 Start 1280x800 und 1366x768: Buch 820 x 570, Reiter 356 x 80 mit Lücke 18, Goldknopf 356 x 74, alle Karten offen, HUD verborgen', async () => {
+test('B-253 Start 1280x800 und 1366x768: Seite 548 x 676, Zeilen 56 mit Lücke 8, Goldknopf 260 x 58, alle Karten offen, HUD verborgen', async () => {
   const { ctx, page, errors } = await open();
   const { play } = await desktopCheck(page, 1280, 800, { x: 92, pageH: 676 });
   // B-284: keine Blätterleiste (B-266); „Zurück zum Regal“ oben links bei (28, 16), 48 hoch
@@ -214,22 +214,15 @@ test('B-253 Doppelklick: offener Reiter startet, auch ohne Sieg auf der Vorgäng
   await ctx.close();
 });
 
+// B-284 Teil C: Albtraum ist erst mit 3 Sternen auf einer Karte wählbar; Wiese 3 Sterne, Eiswelt angespielt (vorgewählt)
+const ONE_GOLD = { maps: { meadow: { bestWave: MAX_WAVES, stars: 3 }, ice: { bestWave: 15, stars: 0 } } };
 test('B-253 Albtraum gesperrt: Goldknopf „Zu Normal wechseln“ schaltet auf Normal, Karte bleibt gewählt', async () => {
-  const { ctx, page, errors } = await open(undefined, TWO_STARS);
-  await page.click(tab('meadow'));
-  // B-284 Teil B: Register Albtraum im Buch bleibt ohne 3 Sterne zu (aria-disabled, Hinweis neben dem Zurück-Knopf, Modus bleibt)
-  assert.equal(await page.locator('.start-mode [data-mode="nightmare"]').getAttribute('aria-disabled'), 'true');
-  await page.click('.start-mode [data-mode="nightmare"]', { force: true });
-  assert.equal(await text(page, '.ob-hint'), 'Albtraum öffnet mit 3 Sternen auf einer Karte');
-  assert.equal(await page.isVisible('.ob-hint'), true);
-  assert.doesNotMatch(await page.locator('#start-screen').getAttribute('class') ?? '', /nightmare/);
-  // Moduswechsel über den Umschalter im Regal, dann das Lesezeichen
-  await page.click('#book-back');
+  const { ctx, page, errors } = await open(undefined, ONE_GOLD);
+  assert.equal(await current(page), 'ice');
+  // Register Albtraum im Buch (offen, weil Wiese 3 Sterne hat); Eiswelt selbst ist im Albtraum gesperrt
   await page.click('.start-mode [data-mode="nightmare"]');
-  await page.click('.shelf-bm[data-map="meadow"]');
-  await page.waitForSelector('.map-tab.current');
   assert.match(await page.locator('#start-screen').getAttribute('class'), /nightmare/);
-  assert.equal(await current(page), 'meadow', 'Moduswechsel behält die Karte');
+  assert.equal(await current(page), 'ice', 'Moduswechsel behält die Karte');
   assert.equal(await page.locator('.map-book.locked').count(), 1);
   assert.equal(await text(page, '.book-status'), 'Albtraum gesperrt');
   assert.match(await text(page, '.book-next'), /3 Sterne im Normalmodus/);
@@ -238,7 +231,7 @@ test('B-253 Albtraum gesperrt: Goldknopf „Zu Normal wechseln“ schaltet auf N
   assert.equal(await shown(page), true, 'startet nicht');
   assert.doesNotMatch(await page.locator('#start-screen').getAttribute('class') ?? '', /nightmare/);
   assert.equal(await page.locator('.start-mode [data-mode="normal"]').getAttribute('aria-checked'), 'true');
-  assert.equal(await current(page), 'meadow');
+  assert.equal(await current(page), 'ice');
   assert.deepEqual(errors, []);
   await ctx.close();
 });
@@ -262,8 +255,10 @@ test('B-253 Tastatur: ↑/↓ wählt (auch gesperrte), →/← wechselt den Modu
   await page.keyboard.press('ArrowUp');
   await page.keyboard.press('ArrowUp');
   assert.equal(await current(page), M0);
+  // B-284 Teil C: ohne 3 Sterne bleibt → bei Normal und zeigt den Hinweis (gleiche Sperre wie der Klick)
   await page.keyboard.press('ArrowRight');
-  assert.match(await page.locator('#start-screen').getAttribute('class'), /nightmare/, '→ wechselt zu Albtraum');
+  assert.doesNotMatch(await page.locator('#start-screen').getAttribute('class') ?? '', /nightmare/, '→ bleibt bei Normal (Albtraum gesperrt)');
+  assert.equal(await text(page, '.ob-hint'), 'Albtraum öffnet mit 3 Sternen auf einer Karte');
   assert.equal(await current(page), M0, 'Karte bleibt gewählt');
   await page.keyboard.press('ArrowLeft');
   assert.equal(await page.locator('.start-mode [data-mode="normal"]').getAttribute('aria-checked'), 'true', '← zurück zu Normal');
@@ -296,7 +291,7 @@ test('B-253 Öffnen: zuletzt gespielte 6. Karte ist gewählt und sichtbar, Modus
   await ctx.close();
 });
 
-test('B-253 Handy 844x390: Titel ganz, Reiter 116 x 46 (gewählt 128), Buch 700 x 310, Goldknopf 52 hoch, Knöpfe >= 44, Tipp wählt, Goldknopf startet', async () => {
+test('B-253 Handy 844x390: Titel ganz, Einband 836 x 330, Zeilen 46 hoch, Goldknopf 220 x 52, Knöpfe >= 44, Tipp wählt, Goldknopf startet', async () => {
   const { ctx, page, errors } = await open({ width: 844, height: 390 }, TWO_STARS, { hasTouch: true, isMobile: true });
   assert.ok(await titleFits(page), 'Titel nicht abgeschnitten');
   // B-284 Teil B: Einband 836 x 330 bei (4, 56), Zeilen 46 hoch auf der linken Seite, Goldknopf 220 x 52 mit Unterkante <= 380
@@ -324,7 +319,7 @@ test('B-253 Handy 844x390: Titel ganz, Reiter 116 x 46 (gewählt 128), Buch 700 
   await ctx.close();
 });
 
-test('B-253 Handy 667x375 und 740x360: Buch einseitig, Titel ganz, Zähler aus, Reiter >= 44, Knöpfe >= 44, kein Scrollen', async () => {
+test('B-253 Handy 667x375 und 740x360: Buch mit zwei Seiten, Titel ganz, Zähler aus, Reiter >= 44, Knöpfe >= 44, kein Scrollen', async () => {
   const { ctx, page, errors } = await open({ width: 667, height: 375 }, TWO_STARS, { hasTouch: true, isMobile: true });
   for (const [w, h] of [[667, 375], [740, 360]]) {
     await page.setViewportSize({ width: w, height: h });
@@ -604,3 +599,70 @@ for (const [w, h, m, playMax] of [[1280, 800, false, 766], [844, 390, true, 380]
     await ctx.close();
   });
 }
+
+// ---------- B-284 Teil C: Albtraum-Regal und Albtraum-Buch ----------
+test('B-284 Teil C Umschalter gesperrt (frischer Fortschritt): Tipp zeigt den Hinweis, aria-checked bleibt, Endlos aus; im Buch ebenso', async () => {
+  const { ctx, page, errors } = await open(undefined, null, {}, { shelf: true });
+  const nmBtn = page.locator('.start-mode [data-mode="nightmare"]');
+  assert.equal(await nmBtn.getAttribute('aria-disabled'), 'true');
+  assert.equal(await page.locator('.start-mode [data-mode="endless"]').getAttribute('aria-disabled'), 'true');
+  for (const b of await page.locator('.start-mode button').all()) assert.ok((await b.boundingBox()).height >= 44, 'Knopf >= 44 hoch');
+  await nmBtn.click({ force: true });
+  assert.equal(await page.locator('.ob-hint').getAttribute('role'), 'status');
+  assert.equal(await page.isVisible('.ob-hint'), true);
+  assert.equal(await text(page, '.ob-hint'), 'Albtraum öffnet mit 3 Sternen auf einer Karte');
+  const [hint, mode] = [await rect(page, '.ob-hint'), await rect(page, '.start-mode')];
+  assert.ok(hint.top >= mode.bottom, 'Hinweis unter dem Umschalter');
+  assert.equal(await nmBtn.getAttribute('aria-checked'), 'false');
+  assert.equal(await page.locator('.start-mode [data-mode="normal"]').getAttribute('aria-checked'), 'true');
+  assert.equal(await page.locator('.shelf-view.nm').count(), 0);
+  // Buch: Register Albtraum ebenso gesperrt (Hinweis neben dem Zurück-Knopf)
+  await page.click('.shelf-book[data-book="k1"]');
+  await nmBtn.click({ force: true });
+  assert.equal(await page.isVisible('.ob-hint'), true);
+  assert.equal(await page.locator('.map-book.nm').count(), 0);
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+const NM_ONE = { maps: { meadow: { bestWave: MAX_WAVES, stars: 3 } }, nightmare: { meadow: { bestWave: MAX_WAVES, badge: 1 } } };
+test('B-284 Teil C Albtraum-Regal 1280x800: Look .nm, Abzeichen an Wiese, Schlösser, Kerzen in den Lücken, Bücher an gleicher Stelle, Buch offen und Rückkehr im Albtraum', async () => {
+  const { ctx, page, errors } = await open(undefined, NM_ONE, {}, { shelf: true });
+  const books = () => page.$$eval('.shelf-book', (bs) => bs.map((b) => b.getBoundingClientRect().toJSON()));
+  const before = await books();
+  await page.click('.start-mode [data-mode="nightmare"]');
+  await page.waitForSelector('.shelf-view.nm');
+  assert.deepEqual(await books(), before, 'Bücher an denselben Stellen wie im Normalmodus');
+  assert.equal(await page.locator('.shelf-bm[data-map="meadow"] .bm-slot').count(), 3, 'Wiese zeigt 3 Abzeichen-Plätze');
+  assert.match(await page.locator('.shelf-bm[data-map="meadow"]').getAttribute('aria-label'), /1 von 3 Abzeichen/);
+  assert.match(await text(page, '.shelf-bm[data-map="ice"] .bm-lock'), /3 Sterne/);
+  assert.match(await text(page, '.shelf-bm[data-map="mine"] .bm-lock'), /nur Normal/);
+  assert.match(await page.locator('.shelf-book[data-book="k3"]').getAttribute('aria-label'), /0 von 3 Abzeichen/);
+  const st = await page.evaluate(() => {
+    const r = (e) => e.getBoundingClientRect();
+    const bk = [...document.querySelectorAll('.shelf-book')].map(r);
+    const hit = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+    const candles = [...document.querySelectorAll('.shelf-candle')].map(r);
+    return { candles: candles.length, hit: candles.some((c) => bk.some((b) => hit(c, b))), bats: document.querySelectorAll('.shelf-bat').length,
+      wisps: document.querySelectorAll('.shelf-wisp').length, vignette: document.querySelectorAll('[class*="vignette"]').length,
+      mood: [...document.querySelectorAll('.shelf-beam, .shelf-candle, .shelf-glow, .shelf-web, .shelf-bat, .shelf-wisp')].every((e) => getComputedStyle(e).pointerEvents === 'none'),
+      hint: document.querySelector('.shelf-hint')?.textContent };
+  });
+  assert.deepEqual(st, { candles: 2, hit: false, bats: 2, wisps: 2, vignette: 0, mood: true, hint: 'Albtraum: Abzeichen Bronze, Silber, Gold · Karten mit Schloss brauchen erst 3 Sterne' });
+  assert.ok(await noScroll(page), 'kein Scrollen');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  assert.equal(await page.locator('.sc-flame').first().evaluate((e) => getComputedStyle(e).animationName), 'none');
+  // Buch offen im Albtraum-Look; nach einer Albtraum-Partie öffnet „Karten“ das Buch wieder im Albtraum
+  await page.click('.shelf-bm[data-map="meadow"]');
+  await page.waitForSelector('.map-book.nm');
+  assert.equal(await text(page, '.book-name'), 'Wiese');
+  await page.click('.book-play');
+  await page.waitForSelector('#start-screen', { state: 'hidden' });
+  await page.evaluate(() => { window.__game().status = 'lost'; });
+  await page.waitForSelector('#overlay:not([hidden]) .end-card');
+  await page.click('#to-maps');
+  await page.waitForSelector('#start-screen:not([hidden]) .map-book.nm');
+  assert.equal(await current(page), 'meadow');
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
