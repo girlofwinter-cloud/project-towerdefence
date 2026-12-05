@@ -732,18 +732,6 @@ Freigegeben am 28.11.2026: als B-249 bis B-252 in `docs/BACKLOG.md` (umnummerier
   - Hai und Strudel sichtbar, mit kleiner Wirkung, Zahlen in `config.js`; die Karte ist nicht leichter als der Vulkan.
   - Perfektes Spiel bis Welle 20 möglich (Leitplanke); nur Testserver bis zur Freigabe.
 
-### B-289: Gesperrtes Kapitel: Schloss mit Sternplätzen statt Text, Hinweis-Punkt auf fehlender Karte
-- Status: vorschlag
-- Aufwand: S–M
-- Idee: Im Normal-Regal zeigt ein gesperrtes Lesezeichen nur noch das Schloss. Das nächste gesperrte Buch zeigt ein Schloss neben einer Pille in der Lederfarbe des Vorkapitels, mit einem Stern-Platz je Karte, dazu eine Zeile „Kapitel N-1“. Eine Karte ohne Stern im letzten offenen Kapitel trägt einen goldenen Hinweis-Punkt. Entwurf: Variante A in Claude Design (https://claude.ai/artifact/M9RbQekDb2F4ynniG5onoX). Betrifft `src/screens.js` und `style.css`, keine Spiel-Logik.
-- Akzeptanzkriterien:
-  - Das Lesezeichen einer gesperrten Karte zeigt nur das Schloss (24 px Desktop, 16 px bei Q/K), ohne das Wort „gesperrt“; das `aria-label` behält „…, gesperrt“.
-  - Das nächste gesperrte Buch zeigt Schloss und Pille in `book-(N-1)-a/b` mit einem Stern-Platz je Karte (gefüllt `gold`, leer `star-empty`) und genau eine Zeile „Kapitel N-1“. Den Text „Öffnet mit …“ gibt es nicht mehr.
-  - Fernere gesperrte Bücher zeigen nur das Schloss und „nach Kapitel N-1“.
-  - Eine Karte mit 0 Sternen im letzten offenen Kapitel trägt den Hinweis-Punkt (20 px Desktop, 14 px Handy). Unter `prefers-reduced-motion` ist er nicht animiert.
-  - Bei 667x375 liegen alle Teile des Deckels innerhalb von `.sb-frame` (e2e mit `getBoundingClientRect`).
-  - Unit-Test: Die Zahl der gefüllten Stern-Plätze ist gleich der Zahl der Karten mit Stern im Vorkapitel.
-
 ### B-290: Regal ab 4 Kapiteln: 3-Deckel-Fenster plus Buchrücken
 - Status: vorschlag
 - Aufwand: M

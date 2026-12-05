@@ -781,7 +781,10 @@ body.on-start.on-shelf .top-buttons { bottom: 14px; }
 .sb-sum { display: inline-flex; align-items: center; gap: 6px; font-size: 24px; } .sb-sum svg { display: block; flex: none; }
 /* Kapitel-Freischaltung: gesperrtes Buch zeigt statt der Summe die Bedingung */
 .sb-lock { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; font-size: 18px; line-height: 1.15; text-align: left; } .sb-lock svg { display: block; flex: none; }
-.sb-lock-n { color: var(--gold-light); white-space: nowrap; }
+.bm-hint { position: absolute; top: -6px; right: 4px; width: 20px; height: 20px; border-radius: 50%; background: var(--gold-light); border: 2px solid var(--ink); box-sizing: border-box; pointer-events: none; animation: bm-hint-pulse 1.6s ease-in-out infinite; } /* fehlender Stern fürs nächste Kapitel */
+.shelf-view[data-size="Q"] .bm-hint, .shelf-view[data-size="K"] .bm-hint { width: 14px; height: 14px; top: -4px; right: 2px; }
+@keyframes bm-hint-pulse { 50% { transform: scale(1.25); } }
+.shelf-bm-wrap:hover .bm-hint { transform: translateY(-10px); animation: none; }
 /* Lesezeichen (Karte): Papier, Farbband des Kapitels, Name und Sterne, Vorschaubild; dreht im Fächer um die Mitte unten */
 .shelf-bm-wrap { position: absolute; left: var(--x); top: var(--y); width: 150px; height: var(--h); z-index: var(--z); transform: rotate(var(--rot)); transform-origin: 50% 100%; }
 .shelf-bm-wrap:hover { z-index: 6; }
@@ -817,8 +820,8 @@ body.on-start.on-shelf .top-buttons { bottom: 14px; }
 .shelf-view[data-size="Q"] .bm-thumb { width: 92px; height: 62px; margin-top: 3px; } .shelf-view[data-size="K"] .bm-thumb { width: 76px; height: 51px; margin-top: 3px; }
 .shelf-view[data-size="Q"] .bm-medal { left: -7px; top: -7px; width: 22px; height: 22px; } .shelf-view[data-size="K"] .bm-medal { left: -6px; top: -6px; width: 20px; height: 20px; }
 @media (prefers-reduced-motion: reduce) {
-  .shelf-bm, .shelf-book, .bm-medal { transition: none; }
-  .shelf-bm:hover, .shelf-book:hover, .shelf-bm-wrap:hover .bm-medal, .shelf-bm:active { transform: none; }
+  .shelf-bm, .shelf-book, .bm-medal { transition: none; } .bm-hint { animation: none; }
+  .shelf-bm:hover, .shelf-book:hover, .shelf-bm-wrap:hover .bm-medal, .shelf-bm-wrap:hover .bm-hint, .shelf-bm:active { transform: none; }
 }
 /* Buch aufschlagen: Regal-Buch hebt sich, der Deckel klappt um den Rücken auf (Dauer = SCREENS.bookOpenMs),
    dann erscheint das offene Buch aus der Mitte. Die anderen Bücher treten zurück. */
