@@ -721,3 +721,8 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 - Ergebnis: Prüfung "Rahmenwald vorhanden" (mehr als 30 Randbäume je Karte) aus tests/painted.test.js entfernt, Wunsch des Menschen: künftige Karten ohne Wald
 - Tests: npm test 940 grün; Prüfungen "nichts auf Bauplätzen" bleiben
 - Offen: nichts
+
+## 2026-12-05 · Tests · Klippen-Pflicht entfernt
+- Ergebnis: Prüfung "mindestens eine Klippe je Karte" aus tests/painted.test.js entfernt, Wunsch des Menschen (wie Randwald, PR #250)
+- Tests: npm test 940 grün; Klippen dürfen weiter nicht ins Feld ragen
+- Offen: nichts
