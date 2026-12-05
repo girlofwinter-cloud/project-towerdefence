@@ -979,7 +979,7 @@ test('B-289 Pirateninseln: Szene-SVG liest 561 Elemente, nur bekannte Verläufe,
   const { parseFigure, GRADIENTS } = await import('../src/svg-figure.js');
   const { PIRATES_SCENE, PIRATES_SHARK, PIRATES_WHIRL, PIRATES_CURL } = await import('../src/scenes/pirates-scene.js');
   const els = parseFigure(PIRATES_SCENE).all;
-  assert.equal(els.length, 561); // Export 05.12.: Seeungeheuer und Palmeninselchen im Feld-Wasser
+  assert.equal(els.length, 561); // Export 05.12.: Seeungeheuer im Feld-Wasser, Palmeninselchen unter dem Schiff
   assert.equal(els[0].grad, 'pirate-sea', 'Meer als erstes rect mit Verlauf');
   for (const el of els) {
     if (el.grad) assert.ok(GRADIENTS[el.grad], `Verlauf ${el.grad} bekannt`);
@@ -1001,7 +1001,7 @@ test('B-289 Pirateninseln: Hai und Strudel liegen in ihrer Wasserkachel, jeder K
   assert.deepEqual(tileOf(PIRATE_MOTION.shark.anchor), hz.shark);
   assert.deepEqual(tileOf(PIRATE_MOTION.whirl.anchor), hz.whirl);
   assert.ok(s.water.has(hz.shark.join(',')) && s.water.has(hz.whirl.join(',')));
-  assert.equal(PIRATES_CURLS.length, 33); // ohne Kringel unter Seeungeheuer und Palmeninselchen
+  assert.equal(PIRATES_CURLS.length, 33); // ohne Kringel unter Seeungeheuer und Palmeninselchen (Export 05.12.)
   for (const [x, y, ph] of PIRATES_CURLS) {
     assert.ok(ph >= 0 && ph < PIRATE_MOTION.curl.phases.length, 'Phase bekannt');
     const [c, r] = tileOf([x, y]);
