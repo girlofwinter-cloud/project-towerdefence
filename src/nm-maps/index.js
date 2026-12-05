@@ -19,6 +19,8 @@
 //   reserve:  Rechtecke [x0, y0, x1, y1] in Entwurfs-px ohne Rand-Deko (z. B. Rand-Lava)
 //   embers:   true = Glut am Weg (B-184) als Teil der Bewegung (nur Albtraum)
 //   B-280: motion-Arten flicker (Flackermast mit Kegel-Sprite und Funken) und car (Neon-Rennwagen, Sprite); fog mit at/rx/ry
+//   gateLamps: [[x, y], …] Fuß der Grubenlaternen an den Toren (Spiel-px), Warnung am Ausgang (B-287b)
+//   svgFrame: (scene, palette, ext) => SVG in Rahmen-px über der Bergwerk-Szene (B-287b), ext = Seitenzonen in Rahmen-px
 //   halo:     { color, r, blur } Randschein um Türme und Gegner im Albtraum-Look (Sprite je Schlüssel, sprites.js)
 // Normal-Look (B-261/B-262), gleiche Datei, nur Optik:
 //   day:         Bewegung im Normal-Look, freundlich (Arten wie motion, ohne blink und Nebel); Strömung über flow.js

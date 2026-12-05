@@ -4,7 +4,7 @@
 // B-283: Zwerge wippen (bob, Form figure; Hammer und Hacke schwingen dabei), Lore mit Schieber und Seilbahn-Kübel
 // fahren hin und her (slide, neu: keine vorhandene Art fährt hin und zurück), Augen des Steinwächters flackern (pulse).
 // Die bewegten Teile stehen nicht mehr im festen Bild (mineOverSvg), Figuren aus mineFigures.
-import { MINE_LAYOUT, mineSmokePoints, mineFigures, DWARF_SCALE, ROPE } from '../painted-mine.js';
+import { MINE_LAYOUT, mineSmokePoints, mineFigures, DWARF_SCALE, ROPE, MOUNT_CRYSTALS, VEIN_STARTS, TERRACES, rimTerraces, hash3, crystal, lantern, bucketSvg } from '../painted-mine.js';
 import { FRAME_MARGIN as M, MAPS } from '../config.js';
 import { parseFigure } from '../svg-figure.js';
 
@@ -33,6 +33,169 @@ const [r0, r1, rc, r2] = ROPE.curve;
 const ROPE_CURVE = [r0 - M, r1 - M, rc - M, r2 - M];
 const STATUE_EYES = [FIG.eyes.map(([x, y]) => [x - M, y - M])];
 
+// ---------- B-287b: Albtraum, Licht und Grusel im Rand (Bauvorlage Karte-Bergwerk-Albtraum, Rahmen-px) ----------
+const INK = '#2b1a10';
+const N = {
+  web: '#d8dce8', bone: '#d6ccb8', crystalGlow: '#5ff0d0', veinGlow: '#ff9a3a', veinDot: '#ffe8a0', lamp: '#9af07a', // nm-mine-*
+  ember: '#ff7a3a', eyeCore: '#bffff0', metal: '#8a90a0', lampOff: '#3a3440', dust: '#c8c0d8',
+};
+const f = (n) => Math.round(n * 10) / 10;
+const W = 2 * M + 800, H = 2 * M + 560; // Bild 900 x 660
+// Grubenlaternen an den Toren: Eingang (9,7), Ausgang (16,7), Ausgang (4,10). Ausgang (16,7) 2 px nach links (Vorlage 731):
+// Mitte sonst auf der bebaubaren Kachel (17,7)
+export const GATE_LAMPS = [[403, 340], [729, 352], [251, 472]];
+// Kristallgruppen im Rand [x, y, s] (Glow); MOUNT_CRYSTALS und die Gruppe rechts sind schon im Bild
+const RIM_CRYSTALS = [[-48, 150, 1.0], [-36, 350, 0.9], [944, 300, 1.0], [950, 540, 0.9], [470, 652, 0.7], [-56, 560, 0.8]];
+const EMBER = [36, 430];
+// Grusel (nur Rand): Knochen [x, y, Winkel, Länge], Schädel, umgekippte Loren [x, y, Grad], Kristalle ohne Glow, Werkzeug
+const BONES = [[-20, 628, 0.4, 16], [-52, 640, -0.9, 13], [912, 590, 2.6, 16], [955, 606, 0.3, 12], [442, 652, 0.2, 12], [-60, 300, 1.2, 14], [950, 380, -0.7, 14]];
+const SKULLS = [[-40, 612], [936, 628], [428, 640]];
+const CARTS = [[104, 650, -100], [818, 652, 95], [-40, 498, 170]];
+const SPILL = [[118, 640], [132, 646], [95, 656]];
+const PICKS = [[226, 656, -15], [-30, 410, 60]], HAMMERS = [[905, 470, 30]], DEAD_LAMP = [-26, 470, 80];
+// Spinnweben [x, y, r, a0, a1, Deckkraft]: Bergtor-Portal, Seilbahnmasten, Felswohnungen
+const H2 = Math.PI / 2;
+const WEBS = [[411, 4, 16, 0, H2], [449, 4, 16, H2, Math.PI], [60, 612, 16, 0, H2], [840, 612, 16, H2, Math.PI],
+  ...[[10, 80], [18, 144], [10, 208], [18, 288], [10, 360]].map(([x, y]) => [x, y, 11, 0, H2, 0.5]),
+  ...[[890, 72], [882, 138], [890, 216], [882, 288], [890, 348]].map(([x, y]) => [x, y, 11, H2, Math.PI, 0.5])];
+
+// Zeichenhilfen (aus der Bauvorlage, Abschnitt Formen/SVG)
+function web(x, y, r, a0, a1, op = 0.55) {
+  const n = 6, ang = [...Array(n)].map((_, i) => a0 + ((a1 - a0) * i) / (n - 1));
+  const pt = (a, rr) => [x + Math.cos(a) * rr, y + Math.sin(a) * rr];
+  let d = ang.map((a) => { const [px, py] = pt(a, r); return `M${f(x)} ${f(y)} L${f(px)} ${f(py)}`; }).join(' ');
+  for (const k of [0.3, 0.55, 0.8, 1]) {
+    const rr = r * k;
+    d += ' M' + ang.map((a, i) => {
+      const [px, py] = pt(a, rr);
+      if (!i) return `${f(px)} ${f(py)}`;
+      const [qx, qy] = pt((ang[i - 1] + a) / 2, rr * 0.82);
+      return `Q${f(qx)} ${f(qy)} ${f(px)} ${f(py)}`;
+    }).join(' ');
+  }
+  return `<path class="m-web" d="${d}" fill="none" stroke="${N.web}" stroke-width="0.9" stroke-linecap="round" opacity="${op}"/>`;
+}
+function bone(x, y, ang, len = 16) {
+  const col = N.bone, dx = (Math.cos(ang) * len) / 2, dy = (Math.sin(ang) * len) / 2, nx = -Math.sin(ang) * 2.2, ny = Math.cos(ang) * 2.2;
+  const knob = (px, py) => `<circle cx="${f(px + nx)}" cy="${f(py + ny)}" r="2.6" fill="${col}" stroke="${INK}" stroke-width="1.2"/><circle cx="${f(px - nx)}" cy="${f(py - ny)}" r="2.6" fill="${col}" stroke="${INK}" stroke-width="1.2"/>`;
+  return `<g class="m-bone"><line x1="${f(x - dx)}" y1="${f(y - dy)}" x2="${f(x + dx)}" y2="${f(y + dy)}" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>${knob(x - dx, y - dy)}${knob(x + dx, y + dy)}`
+    + `<line x1="${f(x - dx)}" y1="${f(y - dy)}" x2="${f(x + dx)}" y2="${f(y + dy)}" stroke="${col}" stroke-width="2.8" stroke-linecap="round"/></g>`;
+}
+function skull(x, y) {
+  const col = N.bone;
+  return `<g class="m-skull"><ellipse cx="${x + 1}" cy="${y + 7}" rx="8" ry="2.2" fill="${INK}" opacity="0.3"/><path d="M${x - 6} ${y + 2} Q${x - 7} ${y - 8} ${x} ${y - 8} Q${x + 7} ${y - 8} ${x + 6} ${y + 2} L${x + 4} ${y + 6} H${x - 4} Z" fill="${col}" stroke="${INK}" stroke-width="1.4" stroke-linejoin="round"/>`
+    + `<circle cx="${x - 2.5}" cy="${y - 1.5}" r="1.8" fill="${INK}"/><circle cx="${x + 2.5}" cy="${y - 1.5}" r="1.8" fill="${INK}"/><path d="M${x - 2} ${y + 4} v2 M${x} ${y + 4} v2 M${x + 2} ${y + 4} v2" stroke="${INK}" stroke-width="0.8"/></g>`;
+}
+function cartTipped(x, y, rot, C) { // umgekippte Lore, Erz verschüttet
+  const [, g1, g2] = C.gravel;
+  return `<g class="m-cart-tipped" transform="translate(${x} ${y}) rotate(${rot})"><ellipse cx="0" cy="6" rx="16" ry="3" fill="${INK}" opacity="0.25"/><rect x="-13" y="-10" width="26" height="13" rx="2" fill="${g2}" stroke="${INK}" stroke-width="2"/>`
+    + `<path d="M-13 -4 H13" stroke="${g1}" stroke-width="1.5"/><circle cx="-7" cy="4" r="3.6" fill="${C.rail}" stroke="${INK}" stroke-width="1.5"/><circle cx="7" cy="4" r="3.6" fill="${C.rail}" stroke="${INK}" stroke-width="1.5"/></g>`;
+}
+function pickaxe(x, y, ang, C) {
+  const wood = C.wood[2];
+  return `<g class="m-tool" transform="translate(${x} ${y}) rotate(${ang})"><line x1="-10" y1="0" x2="10" y2="0" stroke="${INK}" stroke-width="4.4" stroke-linecap="round"/><line x1="-10" y1="0" x2="10" y2="0" stroke="${wood}" stroke-width="2.4" stroke-linecap="round"/>`
+    + `<path d="M6 -8 Q11 -1 8 8" fill="none" stroke="${INK}" stroke-width="4" stroke-linecap="round"/><path d="M6 -8 Q11 -1 8 8" fill="none" stroke="${N.metal}" stroke-width="2" stroke-linecap="round"/></g>`;
+}
+function hammer(x, y, ang, C) {
+  const wood = C.wood[2];
+  return `<g class="m-tool" transform="translate(${x} ${y}) rotate(${ang})"><line x1="-9" y1="0" x2="7" y2="0" stroke="${INK}" stroke-width="4.4" stroke-linecap="round"/><line x1="-9" y1="0" x2="7" y2="0" stroke="${wood}" stroke-width="2.4" stroke-linecap="round"/>`
+    + `<rect x="6" y="-5" width="6" height="10" rx="1" fill="${N.metal}" stroke="${INK}" stroke-width="1.4"/></g>`;
+}
+// Grubenlaterne an einem Strich (ink 2 px von y−13 bis y−24)
+const hungLamp = (x, y, C) => `<line x1="${x}" y1="${y - 13}" x2="${x}" y2="${y - 24}" stroke="${INK}" stroke-width="2"/>${lantern(x, y, C)}`;
+// Glow-Mitte einer Kristallgruppe [x, y−8·s, r 34·s]
+const crystalGlow = ([x, y, s]) => [x, f(y - 8 * s), f(34 * s)];
+
+// Außenrand: Zusätze je Terrasse k und Rasterzeile j (nur Zeilen ohne Normal-Deko). Raster über den Bereich ohne ext.t/b
+// (oben/unten keine Zusätze), alle Terrassen; show = Terrasse bei diesem ext gezeichnet. So haben Bild und Bewegung
+// dieselben Zusätze bei jeder Fenstergröße.
+const RIM_MAX = 2000;
+export function nightRim(ext = {}) {
+  const T2 = rimTerraces({ l: RIM_MAX, r: RIM_MAX }), Tz = TERRACES, out = [];
+  for (const side of ['l', 'r']) {
+    const sd = side === 'l' ? 0 : 1, X = (a) => f(side === 'l' ? -a : W + a), reach = (side === 'l' ? ext.l : ext.r) || 0;
+    T2[side].forEach(({ edge, deco }, k) => {
+      const base = Tz.first + k * Tz.width, used = new Set(deco.map((d) => d.j));
+      let glows = 0;
+      const add = (o) => { if (o.glow) { if (glows >= 3) return; glows++; } out.push({ side, k, ...o, show: base < reach }); };
+      // Laternen der Terrasse (Deko lamp) zählen zuerst
+      for (const d of deco) if (d.kind === 'lamp') add({ kind: 'lamp', x: +X(d.a), y: d.y, glow: [+X(d.a), f(d.y - 4), 22] });
+      // gleiche Zeilen wie die Normal-Deko (rimTerraces ohne ext.t/b: y0 = −80, y1 = H + 80)
+      for (let j = Math.floor(-80 / Tz.decoStep); j * Tz.decoStep <= H + 80; j++) {
+        if (used.has(j)) continue;
+        const y = f(j * Tz.decoStep + hash3(k, j, 10 + sd * 10) * 60), q = hash3(k, j, 40 + sd);
+        const x = +X(base + Tz.jag + 24 + hash3(k, j, 41 + sd) * (Tz.width - Tz.jag - 48));
+        if (q < 0.18) {
+          const s = f(0.8 + 0.3 * hash3(k, j, 42));
+          add({ kind: 'crystal', x, y, s, glow: crystalGlow([x, y, s]) });
+        } else if (q < 0.32) {
+          const [ea, ey] = edge.reduce((b, p) => (Math.abs(p[1] - y) < Math.abs(b[1] - y) ? p : b));
+          add({ kind: 'web', x: +X(ea), y: ey, r: f(14 + 8 * hash3(k, j, 43)), a0: sd ? 0 : H2, a1: sd ? H2 : Math.PI });
+        } else if (q < 0.42) add({ kind: 'bones', x, y });
+        else if (q < 0.48) add({ kind: 'cart', x, y, rot: sd ? -100 : 95 });
+      }
+    });
+  }
+  return out;
+}
+const rimItemSvg = (o, C) => (o.kind === 'lamp' ? '' // die Laterne zeichnet schon die Terrasse (painted-mine.js)
+  : o.kind === 'crystal' ? crystal(o.x, o.y, o.s, C)
+    : o.kind === 'web' ? web(o.x, o.y, o.r, o.a0, o.a1, 0.5)
+      : o.kind === 'bones' ? skull(o.x, o.y) + bone(o.x + 12, o.y + 6, 0.3, 14)
+        : cartTipped(o.x, o.y, o.rot, C));
+
+// Festes Bild über der Szene (svgFrame): Adern-Schein, Laternen, Kristalle, Augenkerne, stille Seilbahn, Grusel, Außenrand
+function nightFrameSvg(sc, c, ext = {}) {
+  const C = c.mine, e = { l: ext.l || 0, t: ext.t || 0, r: ext.r || 0, b: ext.b || 0 };
+  let g = '<g class="m-night">';
+  // Erzadern: Schein (5 px, weich), darüber Kern und Punkt
+  g += '<g class="m-vein-glow">' + VEIN_STARTS.map(([x0, y0]) => {
+    const d = `M${x0} ${y0} l-5 8 l4 5 l-6 9 l3 6`;
+    return `<path d="${d}" fill="none" stroke="${N.veinGlow}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity="0.35" filter="url(#m-vein-blur)"/>`
+      + `<path d="${d}" fill="none" stroke="${C.vein}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${f(x0 - 4)}" cy="${f(y0 + 19)}" r="1.8" fill="${N.veinDot}"/>`;
+  }).join('') + '</g>';
+  // Seilbahn steht still: Kübel an ihren Lagen, Kübel 3 um 14° gekippt
+  MINE_LAYOUT.ropeway.buckets.forEach((x, i) => {
+    g += `<g class="m-bucket"${i === 2 ? ` transform="rotate(14 ${x} ${ROPE.hang})"` : ''}>${bucketSvg(x, ROPE.hang, C)}</g>`;
+  });
+  for (const [x, y] of GATE_LAMPS) g += hungLamp(x, y, C);
+  for (const [x, y, s] of RIM_CRYSTALS) g += crystal(x, y, s, C);
+  for (const [x, y] of FIG.eyes) g += `<circle cx="${x}" cy="${y}" r="2" fill="${N.eyeCore}"/>`;
+  // Grusel und Verfall
+  for (const [x, y, r, a0, a1, op] of WEBS) g += web(x, y, r, a0, a1, op);
+  for (const [x, y, rot] of CARTS) g += cartTipped(x, y, rot, C);
+  for (const [x, y] of SPILL) g += crystal(x, y, 0.35, C);
+  for (const [x, y, a, l] of BONES) g += bone(x, y, a, l);
+  for (const [x, y] of SKULLS) g += skull(x, y);
+  for (const [x, y, a] of PICKS) g += pickaxe(x, y, a, C);
+  for (const [x, y, a] of HAMMERS) g += hammer(x, y, a, C);
+  const [dx, dy, da] = DEAD_LAMP;
+  g += `<g class="m-lamp-off" transform="rotate(${da} ${dx} ${dy})">${lantern(dx, dy, { ...C, goldA: N.lampOff, goldLight: N.lampOff }).replace(/<circle [^>]*url\(#m-glow\)[^>]*\/>/, '')}</g>`;
+  // Ecken-Spinnweben an den echten Bildecken
+  g += web(-e.l, -e.t, 70, 0, H2) + web(W + e.r, -e.t, 70, H2, Math.PI) + web(-e.l, H + e.b, 60, -H2, 0) + web(W + e.r, H + e.b, 60, Math.PI, 1.5 * Math.PI);
+  // Außenrand: Zusätze auf den Terrassen (nur sichtbare Terrassen)
+  g += '<g class="m-rim-night">' + nightRim(e).filter((o) => o.show).map((o) => rimItemSvg(o, C)).join('') + '</g>';
+  return g + '</g>';
+}
+// Mitten aller festen Zusätze [x, y, Art] in Rahmen-px (Tests: nichts auf bebaubaren Kacheln, Außenrand)
+export const NIGHT_DECO = [
+  ...GATE_LAMPS.map(([x, y]) => [x, y, 'lamp']), ...RIM_CRYSTALS.map(([x, y]) => [x, y, 'crystal']),
+  ...MINE_LAYOUT.ropeway.buckets.map((x) => [x, ROPE.hang, 'bucket']), ...WEBS.map(([x, y]) => [x, y, 'web']),
+  ...BONES.map(([x, y]) => [x, y, 'bone']), ...SKULLS.map(([x, y]) => [x, y, 'skull']), ...CARTS.map(([x, y]) => [x, y, 'cart']),
+  ...SPILL.map(([x, y]) => [x, y, 'spill']), ...PICKS.map(([x, y]) => [x, y, 'tool']), ...HAMMERS.map(([x, y]) => [x, y, 'tool']),
+  [DEAD_LAMP[0], DEAD_LAMP[1], 'lamp-off'], [EMBER[0], EMBER[1], 'ember'],
+];
+// Glow-Mitten der Bewegung (Spiel-px), [x, y, r]
+const game = ([x, y, r]) => [f(x - M), f(y - M), r];
+const RIM = nightRim({ l: RIM_MAX, r: RIM_MAX });
+export const NIGHT_GLOWS = {
+  crystals: [...MOUNT_CRYSTALS, MINE_LAYOUT.crystalRight, ...RIM_CRYSTALS].map(crystalGlow).map(game),
+  veins: VEIN_STARTS.map(([x0, y0]) => game([x0 - 2, y0 + 14])),
+  lamps: [...GATE_LAMPS, MINE_LAYOUT.lantern].map(([x, y]) => game([x, y - 4])),
+  rimLamps: RIM.filter((o) => o.kind === 'lamp').map((o) => game(o.glow)),
+  rimCrystals: RIM.filter((o) => o.kind === 'crystal').map((o) => game(o.glow)),
+};
+
 export default {
   // B-287a (Bauvorlage Karte-Bergwerk-Albtraum, Tokens nm-mine-*): kalte Mondnacht, violetter Fels, dunkle Fenster (eye),
   // grünliche Laternen über goldA/goldLight. Keine Abdunkel-Fläche, Formen unverändert. `mine` wird beim Mischen ganz
@@ -60,10 +223,19 @@ export default {
     },
   },
   noCliffs: true, // wie normal: keine Klippen-Plateaus im Rand
-  // B-287a: Albtraum-Bewegung, vorerst nur die vorhandenen Lichter (Bauvorlage „Licht“); Rest folgt mit B-287b/c
+  defs: '<filter id="m-vein-blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.2"/></filter>',
+  svgFrame: nightFrameSvg,
+  gateLamps: GATE_LAMPS.map(([x, y]) => [x - M, y - M]), // Spiel-px, Warnung am Ausgang (render.js)
+  // B-287b: Lichtinseln (Bauvorlage „Licht“), Glow-Radius je Punkt (dritter Wert); Geister und Stollen-Augen folgen (B-287c)
   motion: [
-    { kind: 'pulse', count: [1, 1], color: '#9af07a', alpha: [0.45, 0.8], r: 22, period: 2.6, at: [[lx - M, ly - 4 - M]] }, // nm-mine-lamp, Bergtor
-    { kind: 'pulse', count: [1, 1], color: '#5ff0d0', alpha: [0.2, 0.9], r: 8, period: 1.8, at: STATUE_EYES },             // nm-mine-crystal-glow
+    { kind: 'pulse', count: [10, 6], color: N.crystalGlow, alpha: [0.45, 0.85], period: 3.6, at: NIGHT_GLOWS.crystals }, // nm-mine-crystal-glow
+    { kind: 'pulse', count: [8, 4], color: N.veinGlow, alpha: [0.35, 0.85], r: 12, period: 4.0, at: NIGHT_GLOWS.veins },  // nm-mine-vein-glow
+    { kind: 'pulse', count: [4, 4], color: N.lamp, alpha: [0.45, 0.8], r: 22, period: 2.6, at: NIGHT_GLOWS.lamps },       // nm-mine-lamp
+    { kind: 'pulse', count: [1, 1], color: N.ember, alpha: [0.3, 0.7], r: 16, period: 3.0, at: [game([...EMBER])] },      // nm-mine-ember
+    { kind: 'pulse', count: [1, 1], color: N.crystalGlow, alpha: [0.2, 0.9], r: 8, period: 1.8, at: STATUE_EYES },       // Augen Steinwächter
+    // Außenrand (Seitenzonen): Laternen und Kristalle der Terrassen; auf dem Handy nicht (dort keine Terrassen-Glows nötig)
+    { kind: 'pulse', count: [NIGHT_GLOWS.rimLamps.length, 0], color: N.lamp, alpha: [0.45, 0.8], r: 22, period: 2.6, at: NIGHT_GLOWS.rimLamps },
+    { kind: 'pulse', count: [NIGHT_GLOWS.rimCrystals.length, 0], color: N.crystalGlow, alpha: [0.45, 0.85], period: 3.6, at: NIGHT_GLOWS.rimCrystals },
   ],
   // Summe Desktop 22, Handy 16 (vier Zwerge einzeln, der Schieber fährt mit der Lore)
   day: [

@@ -267,7 +267,7 @@ export function drawNightmareMotion(ctx, state, t, reduced = false, compact = fa
       ctx.fill();
     } else if (p.kind === 'pulse') {
       ctx.globalAlpha = p.base * lerp(p.alpha[0], p.alpha[1], wave(T, p));
-      for (const [x, y] of p.pts) spot(ctx, p.color, x, y, p.rx, p.ry);
+      for (const [x, y, r] of p.pts) spot(ctx, p.color, x, y, r ?? p.rx, r ?? p.ry); // B-287b: dritter Wert = eigener Radius
     } else if (p.kind === 'smoke') {
       // Wölkchen steigt, wächst und verblasst, dann von vorn
       const S = NM_MOTION.smoke, v = frac(T / p.period + p.phase), r = p.r * lerp(S.grow[0], S.grow[1], v);

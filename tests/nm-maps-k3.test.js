@@ -113,3 +113,40 @@ test('B-287a: Bergwerk im Albtraum wählbar, Palette mine vollständig inkl. dwa
   assert.ok(!svg.includes('id="vignette'), 'keine Vignette');
   assert.ok(svg.includes(nm.base), 'Nachtboden gezeichnet');
 });
+
+// ---------- B-287b: Bergwerk-Albtraum, Licht und Grusel im Rand (Bauvorlage Tests b, f, g) ----------
+test('B-287b (b): kein Glow und keine Deko-Mitte auf einer bebaubaren Kachel (nur Rand, Weg oder Berg)', async () => {
+  const { canBuild } = await import('../src/game.js');
+  const { NIGHT_DECO, nightRim } = await import('../src/nm-maps/mine.js');
+  const { nightmareOf } = await import('../src/nm-maps/index.js');
+  const s = createGame({ mapId: 'mine', mode: 'nightmare' });
+  const M = 50;
+  const free = (x, y) => canBuild(s, Math.floor(x / TILE), Math.floor(y / TILE)).ok; // Spiel-px
+  const motion = nightmareOf('mine').motion.filter((m) => m.at).flatMap((m) => m.at.flatMap((p) => (Array.isArray(p[0]) ? p : [p])));
+  assert.ok(motion.length >= 25, `Glow-Mitten ${motion.length}`);
+  for (const [x, y] of motion) assert.ok(!free(x, y), `Glow ${x},${y} auf bebaubarer Kachel`);
+  const deco = [...NIGHT_DECO, ...nightRim({ l: 600, r: 600 }).map((o) => [o.x, o.y, o.kind])];
+  for (const [x, y, kind] of deco) assert.ok(!free(x - M, y - M), `${kind} ${x},${y} auf bebaubarer Kachel`);
+});
+
+test('B-287b (f)/(g): Außenrand-Zusätze nur außerhalb des Canvas, höchstens 3 Glows je Terrasse, deterministisch; ohne ext keine', async () => {
+  const { nightRim, NIGHT_DECO } = await import('../src/nm-maps/mine.js');
+  const { TERRACES } = await import('../src/painted-mine.js');
+  const ext = { l: 600, r: 600 };
+  const rim = nightRim(ext).filter((o) => o.show);
+  assert.ok(rim.length > 0, 'Zusätze bei breitem Fenster');
+  for (const o of rim) assert.ok(o.x < -TERRACES.first || o.x > 900 + TERRACES.first, `${o.kind} bei x ${o.x} im Canvas`);
+  const glows = {};
+  for (const o of nightRim({ l: 2000, r: 2000 })) if (o.glow) glows[o.side + o.k] = (glows[o.side + o.k] || 0) + 1;
+  for (const [t, n] of Object.entries(glows)) assert.ok(n <= 3, `Terrasse ${t}: ${n} Glows`);
+  // feste Teile am inneren Außenrand (Zone a 0–78)
+  for (const [x, y, kind] of NIGHT_DECO.filter(([x]) => x < 0 || x > 900)) assert.ok(x >= -78 && x <= 978, `${kind} ${x},${y} in Zone a 0–78`);
+  const st = createGame({ mapId: 'mine', mode: 'nightmare' });
+  const wide = buildPaintedSvg(st, { look: 'nightmare', ext: { l: 600, t: 0, r: 600, b: 0 } });
+  assert.equal(wide, buildPaintedSvg(st, { look: 'nightmare', ext: { l: 600, t: 0, r: 600, b: 0 } }), 'deterministisch');
+  assert.ok(/class="m-rim-night"><g|class="m-rim-night">[^<]*<(path|g)/.test(wide), 'Zusätze im Bild');
+  // (g) ohne ext keine Außenrand-Zusätze
+  assert.ok(nightRim({}).every((o) => !o.show));
+  assert.ok(buildPaintedSvg(st, { look: 'nightmare' }).includes('<g class="m-rim-night"></g>'), 'ohne ext leer');
+  assert.ok(!buildPaintedSvg(createGame({ mapId: 'mine' })).includes('m-night'), 'Normal-Look unverändert');
+});

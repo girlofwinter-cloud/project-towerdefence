@@ -283,6 +283,10 @@ export function render(ctx, state, ui) {
     drawNightmareMotion(ctx, state, now() / 1000, reduced, !!ui?.compactMotion, scene?.eyes ?? NO_EYES, scene?.marks ?? NO_MARKS, paintLook);
     if (paintLook === 'nightmare') drawWarmLights(ctx, state.towers);
   }
+  // B-287b: Albtraum: Grubenlaterne am warnenden Ausgang über dem grünen Laternen-Glow der Bewegung
+  if (paintLook === 'nightmare' && MAPS[state.mapId]?.theme?.painted?.tunnelGates) {
+    drawGateLanterns(ctx, tunnelExitWarnings(state), reduced, nightmareOf(state.mapId).gateLamps || []);
+  }
   drawHover(ctx, state, ui);
   for (const e of state.enemies) if (!e.hidden) drawHealAura(ctx, e, state.time);
   for (const e of state.enemies) if (!e.hidden) drawNecroAura(ctx, e, state.time, reduced); // B-180: Boden-Aura unter allen Figuren
@@ -359,7 +363,8 @@ function drawTunnels(ctx, state, reduced = false) {
   const s = TUNNEL_STYLE;
   if (MAPS[state.mapId]?.theme?.painted?.tunnelGates) {
     if (paintedCache.get(state.mapId)?.status !== 'ready') drawTunnelPlain(ctx, spans);
-    drawGateEyes(ctx, tunnelExitWarnings(state), reduced, GATE_FACE);
+    const warn = tunnelExitWarnings(state), nm = paintLook === 'nightmare' ? TUNNEL_STYLE.nightmare : null;
+    drawGateEyes(ctx, warn, reduced, nm ? { ...GATE_FACE, dust: nm } : GATE_FACE); // Laterne: nach der Bewegung (drawGateLanterns)
     // B-283: Profilkopf am Eingang im Takt (Schub, dann Ruhe); reduced motion: keine Schübe, Tor ruhig
     const k = reduced ? 0 : entryBurst(now() / 1000);
     if (k > 0) drawGateEyes(ctx, tunnelEntries(spans), false, TUNNEL_STYLE.entry, k);
@@ -398,7 +403,7 @@ function drawGateEyes(ctx, warnings, reduced, gate, fade = 1) {
   const lit = reduced || (now() / 1000) % s.eyePeriod < s.eyePeriod / 2 ? on : off;
   ctx.save();
   for (const w of warnings) {
-    drawGateDust(ctx, w, reduced, gate.puffs, fade);
+    drawGateDust(ctx, w, reduced, gate.puffs, fade, gate.dust);
     drawGateLamp(ctx, w, reduced, gate.lamp, fade);
     const gx = w.x + gate.glow[0], gy = w.y + gate.glow[1];
     const g = ctx.createRadialGradient(gx, gy, 0, gx, gy, s.eyeGlowR);
@@ -417,11 +422,12 @@ function drawGateEyes(ctx, warnings, reduced, gate, fade = 1) {
 }
 // B-283: Staubwolken aus dem Mund des warnenden Tors (Entwurf "puff"): Kreise wachsen um ihre Mitte und verblassen,
 // drei Phasen-Gruppen versetzt; ease-out angenähert als 1 - (1 - u)^2. reduced motion: stehende Wolke
-function drawGateDust(ctx, w, reduced, puffs, fade = 1) {
+// B-287b: dust = Farben im Albtraum (TUNNEL_STYLE.nightmare), sonst TUNNEL_STYLE
+function drawGateDust(ctx, w, reduced, puffs, fade = 1, dust = TUNNEL_STYLE) {
   const s = TUNNEL_STYLE, t = now() / 1000;
-  ctx.fillStyle = s.puffFill;
-  ctx.strokeStyle = s.puffLine;
-  ctx.lineWidth = s.puffLineWidth;
+  ctx.fillStyle = dust.puffFill;
+  ctx.strokeStyle = dust.puffLine;
+  ctx.lineWidth = dust.puffLineWidth;
   puffs.forEach(([dx, dy, r], i) => {
     let k = 1, a = s.puffStill;
     if (!reduced) {
@@ -435,6 +441,32 @@ function drawGateDust(ctx, w, reduced, puffs, fade = 1) {
     ctx.fill();
     ctx.stroke();
   });
+}
+// B-287b: Albtraum: Grubenlaterne am warnenden Ausgang (nächste Laterne der Liste lamps, Fuß in Spiel-px) wechselt auf
+// gold-light und flackert (Stufen wie die Helmlampe); reduced motion: hell
+function drawGateLanterns(ctx, warnings, reduced, lamps) {
+  if (!warnings.length || !lamps.length) return;
+  const s = TUNNEL_STYLE, n = s.nightmare, [hi, lo] = n.lampFlicker;
+  const step = Math.floor((((now() / 1000) % n.lampPeriod) / n.lampPeriod) * s.lampSteps);
+  ctx.save();
+  for (const w of warnings) {
+    const [x, y] = lamps.reduce((b, p) => (Math.hypot(p[0] - w.x, p[1] - w.y) < Math.hypot(b[0] - w.x, b[1] - w.y) ? p : b));
+    const g = ctx.createRadialGradient(x, y - 4, 0, x, y - 4, n.lampR);
+    g.addColorStop(0, s.lampColor);
+    g.addColorStop(1, s.lampEdge);
+    ctx.globalAlpha = reduced ? hi : hi + ((lo - hi) * step) / s.lampSteps;
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(x, y - 4, n.lampR, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = s.lampColor;
+    ctx.strokeStyle = n.puffLine;
+    ctx.lineWidth = 1.5;
+    ctx.fillRect(x - 3.5, y - 9, 7, 9);
+    ctx.strokeRect(x - 3.5, y - 9, 7, 9);
+  }
+  ctx.restore();
 }
 // B-283: Helmlampe des warnenden Tors flackert hart (Stufen wie CSS steps(n)); reduced motion: hell
 function drawGateLamp(ctx, w, reduced, lamp, fade = 1) {

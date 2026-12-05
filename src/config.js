@@ -469,6 +469,10 @@ export const TUNNEL_STYLE = {
   // cycle s ein Schub von burst s (zwei Puff-Runden), weich ein- und ausgeblendet über fade s, dann Ruhe; reduced: ruhig.
   // ein Auge (gemalt 7 x 3,5 bei -9, -7) glüht größer, Glow um seine Mitte; Staubwolke wie am Ausgang, um 90 Grad gedreht
   // aus dem Mund (Öffnung links unten), Helmlampe vorn oben am Helm. Gleiche Farben, Zeiten und reduced-motion-Regeln
+  // B-287b Albtraum (Bergwerk): Staub nm-mine-dust mit ink-Kontur 1,2 px; Grubenlaterne des warnenden Ausgangs
+  // (nm-maps gateLamps, Fuß x, y) wechselt auf gold-light: Körper 7 x 9 über dem Fuß, Glow r lampR um (x, y - 4),
+  // Flackern lampPeriod s in lampSteps Stufen (1 <-> 0,2); reduced motion: hell
+  nightmare: { puffFill: '#c8c0d8', puffLine: '#2b1a10', puffLineWidth: 1.2, lampR: 30, lampPeriod: 0.3, lampFlicker: [1, 0.2] },
   entry: { cycle: 6, burst: 1.8, fade: 0.2, eyes: [[-10, -8]], eyeSize: [9, 5.5], glow: [-5.5, -5.25], lamp: [-12, -20],
     puffs: [[-14, 14, 8], [-17, 7, 6], [-17, 21, 6], [-10, 11, 5], [-9, 18, 4.5], [-21, 14, 5]] },
 };
