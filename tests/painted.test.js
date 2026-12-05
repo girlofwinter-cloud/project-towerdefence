@@ -973,3 +973,61 @@ test('B-283 Bergwerk: bewegte Teile nicht mehr im festen Bild, Farben aus Tokens
     assert.ok(moves.some((m) => m[0] === at(p)[0] && m[1] === at(p)[1]), `Grundplatz ${p}`);
   }
 });
+
+// ---------- B-289: Pirateninseln, Szene als fertige SVG (Bauvorlage Karte-Pirateninseln.md) ----------
+test('B-289 Pirateninseln: Szene-SVG liest 559 Elemente, nur bekannte Verläufe, keine NaN-Box; Figuren lesbar', async () => {
+  const { parseFigure, GRADIENTS } = await import('../src/svg-figure.js');
+  const { PIRATES_SCENE, PIRATES_SHARK, PIRATES_WHIRL, PIRATES_CURL } = await import('../src/scenes/pirates-scene.js');
+  const els = parseFigure(PIRATES_SCENE).all;
+  assert.equal(els.length, 559);
+  assert.equal(els[0].grad, 'pirate-sea', 'Meer als erstes rect mit Verlauf');
+  for (const el of els) {
+    if (el.grad) assert.ok(GRADIENTS[el.grad], `Verlauf ${el.grad} bekannt`);
+    assert.ok(el.box.every(Number.isFinite), 'Box endlich');
+  }
+  assert.deepEqual(GRADIENTS['pirate-sea'].stops, [[0, '#6fdbe0'], [1, '#2aa5b8']]); // map-pirate-sea-1 -> -2
+  assert.equal(parseFigure(PIRATES_SHARK).all.length, 9);
+  assert.deepEqual(parseFigure(PIRATES_WHIRL).groups.map((g) => g.name), ['main', 'eye0', 'eye1']);
+  assert.ok(parseFigure(PIRATES_CURL).all.length >= 1);
+  assert.equal(MAPS.pirates.theme.painted.scene, 'pirates');
+});
+
+test('B-289 Pirateninseln: Hai und Strudel liegen in ihrer Wasserkachel, jeder Kringel im Wasser oder im Rand', async () => {
+  const { PIRATE_MOTION } = await import('../src/config.js');
+  const { PIRATES_CURLS } = await import('../src/scenes/pirates-scene.js');
+  const s = createGame({ mapId: 'pirates' });
+  const tileOf = ([x, y]) => [Math.floor((x - FRAME_MARGIN) / TILE), Math.floor((y - FRAME_MARGIN) / TILE)];
+  const hz = Object.fromEntries(MAPS.pirates.hazards.map((h) => [h.kind, h.tile]));
+  assert.deepEqual(tileOf(PIRATE_MOTION.shark.anchor), hz.shark);
+  assert.deepEqual(tileOf(PIRATE_MOTION.whirl.anchor), hz.whirl);
+  assert.ok(s.water.has(hz.shark.join(',')) && s.water.has(hz.whirl.join(',')));
+  assert.equal(PIRATES_CURLS.length, 36);
+  for (const [x, y, ph] of PIRATES_CURLS) {
+    assert.ok(ph >= 0 && ph < PIRATE_MOTION.curl.phases.length, 'Phase bekannt');
+    const [c, r] = tileOf([x, y]);
+    const inField = c >= 0 && r >= 0 && c < COLS && r < ROWS;
+    assert.ok(!inField || s.water.has(`${c},${r}`), `Kringel ${x},${y} im Wasser`);
+  }
+});
+
+test('B-289 Pirateninseln: drawSceneOn füllt erst das Meer über die ganze Fläche, dann alle Elemente; andere Namen nichts', async () => {
+  const { drawSceneOn } = await import('../src/painted-pirates.js');
+  const m = mockCtx();
+  assert.equal(drawSceneOn(m.ctx, 'pirates', [-300, -100, 1200, 800]), true);
+  assert.ok(m.counts.createLinearGradient >= 2, 'Meer vorab und rect der Szene');
+  assert.ok(m.counts.fillRect >= 1);
+  assert.ok(m.counts.fill > 100 && m.counts.stroke > 100, 'Szene gezeichnet');
+  // Wellenfahne (Tuch und Mast) über der Szene, an der Lage der gebauten Szene
+  const { FLAG } = await import('../src/render-painted.js');
+  const { parseFigure } = await import('../src/svg-figure.js');
+  const flags = buildPaintedScene(createGame({ mapId: 'pirates' })).flags;
+  assert.equal(flags.length, 1);
+  const f = mockCtx();
+  drawSceneOn(f.ctx, 'pirates', [0, 0, 1, 1], flags);
+  const extra = parseFigure(FLAG.svg).all.length;
+  assert.equal((f.counts.fill ?? 0) + (f.counts.stroke ?? 0) - (m.counts.fill + m.counts.stroke) > 0, true, 'Fahne gezeichnet');
+  assert.ok(extra >= 4);
+  const n = mockCtx();
+  assert.equal(drawSceneOn(n.ctx, 'meadow', [0, 0, 1, 1]), false);
+  assert.equal(Object.keys(n.counts).length, 0);
+});

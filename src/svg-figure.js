@@ -25,6 +25,8 @@ export const GRADIENTS = {
   's3-darkwood': { type: 'linear', x1: 0, y1: 0, x2: 1, y2: 0, stops: [[0, '#6b4a2e'], [1, '#3a2414']] },
   's3-brass': { type: 'linear', x1: 0, y1: 0, x2: 1, y2: 1, stops: [[0, '#ffe27a'], [0.55, '#d79a2b'], [1, '#8a5a1e']] },
   's3-copper': { type: 'linear', x1: 0, y1: 0, x2: 1, y2: 0, stops: [[0, '#e8a070'], [0.55, '#c9794a'], [1, '#7a3f1e']] },
+  // B-289: Meer der Pirateninseln oben -> unten (map-pirate-sea-1 -> map-pirate-sea-2)
+  'pirate-sea': { type: 'linear', x1: 0, y1: 0, x2: 0, y2: 1, stops: [[0, '#6fdbe0'], [1, '#2aa5b8']] },
   // B-185: goldene Türme (Werte in GOLD_TOWER_STYLE, config.js), Tausch per GOLD_TOWER_STYLE.grads
   ...GOLD_TOWER_STYLE.gradients,
   // B-190: Randlicht hinter Gegnern im Albtraum, je Stil (Farbe nm-rim-<stil>, Werte in config.js)

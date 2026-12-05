@@ -321,12 +321,12 @@ export const MAPS = {
     obstacles: [[1, 8], [19, 9]], // je ein Hindernis auf West- und Schatzinsel
     obstacleReason: 'Hier steht eine Palme oder ein Fels',
     flagTiles: [[0, 1]], // Wellenfahne über dem Eingang, steht im Wasser (kein Bauplatz geht verloren) (Test: flagTilesOf)
-    // Hai und Strudel (B-289): vorerst nur Position, ohne Wirkung; grauer Platzhalter in render.js (HAZARD_STYLE)
+    // Hai und Strudel (B-289): vorerst nur Position, ohne Wirkung; gezeichnet als Figur über der Szene (PIRATE_MOTION)
     hazards: [{ kind: 'shark', tile: [8, 11] }, { kind: 'whirl', tile: [13, 5] }],
     noNightmare: true, // Albtraum kommt später (eigener Brief)
     noEndless: true,
-    // grauer Bau: Wiesen-Palette ohne eigenes Theme; Wasserkacheln und Hai/Strudel-Platzhalter zeichnet render.js darüber
-    theme: { painted: true },
+    // gemalte Optik: fertige Szene-SVG (src/scenes/pirates-scene.js) statt gebauter Szene; Rückfall beim Laden: Wiesen-Palette
+    theme: { painted: { scene: 'pirates' } },
   },
   // Nachtfriedhof (B-211): Schlangenweg links oben -> rechts unten, zwei Friedhöfe schicken Skelett-Trupps über
   // kurze Nebenwege in den Hauptweg (B-210). Optik: B-246 (Gräberallee, Moorpfad), gezeichnet in src/painted-graveyard.js.
@@ -514,9 +514,15 @@ export const TUNNEL_STYLE = {
   entry: { cycle: 6, burst: 1.8, fade: 0.2, eyes: [[-10, -8]], eyeSize: [9, 5.5], glow: [-5.5, -5.25], lamp: [-12, -20],
     puffs: [[-14, 14, 8], [-17, 7, 6], [-17, 21, 6], [-10, 11, 5], [-9, 18, 4.5], [-21, 14, 5]] },
 };
-// B-289: grauer Platzhalter für Hai und Strudel (MAPS.<id>.hazards, nur Optik, noch ohne Wirkung): Scheibe stone-b mit
-// Kontur ink (Radius Anteil Kachel, Deckkraft), Buchstabe in ink (Schriftgröße Anteil Kachel)
-export const HAZARD_STYLE = { fill: '#b9a283', alpha: 0.7, outline: '#2b1a10', lineWidth: 2, r: 0.32, font: 0.4, letter: { shark: 'H', whirl: 'S' } };
+// B-289: Bewegung über der Szene der Pirateninseln (Bauvorlage Karte-Pirateninseln.md, Zustand "ruhig", nur Optik).
+// Rahmen-px. Hai: Anker, wippt bob px nach oben und zurück in period s; Strudel: Anker, Augen (relativ zum Anker) drehen
+// je 360° in spin s; Kringel: schwingen swing px nach rechts und zurück in period s, Versatz je Phase phases s.
+// prefers-reduced-motion: alles in Anfangslage.
+export const PIRATE_MOTION = {
+  shark: { anchor: [381.2, 514], bob: 3.2, period: 2.6 },
+  whirl: { anchor: [590, 271.6], eyes: [[-6.8, -4.4], [6.8, -4.4]], spin: 6 },
+  curl: { swing: 4, period: 3.2, phases: [0, -1.1, -2.2] },
+};
 export const DEFAULT_MAP_ID = 'meadow';
 
 // B-093: Fortschritt im localStorage (Schlüssel mit Version, damit spätere Formate sauber neu beginnen).

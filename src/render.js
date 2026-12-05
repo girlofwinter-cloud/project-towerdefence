@@ -1,5 +1,5 @@
 // Zeichnet den Spielzustand auf ein Canvas. Keine Spiel-Logik hier!
-import { TILE, WIDTH, HEIGHT, FRAME_MARGIN, VIEW_WIDTH, VIEW_HEIGHT, TOWER_TYPES, MAPS, MAX_WAVES, PAINTED_STYLE, ABILITIES, RANGE_STYLE, RING_MENU, SELECT_RING, WATER_STYLE, LAVA_STYLE, ENEMY_STYLE, NM_ENEMY_STYLE, TUNNEL_STYLE, HAZARD_STYLE } from './config.js';
+import { TILE, WIDTH, HEIGHT, FRAME_MARGIN, VIEW_WIDTH, VIEW_HEIGHT, TOWER_TYPES, MAPS, MAX_WAVES, PAINTED_STYLE, ABILITIES, RANGE_STYLE, RING_MENU, SELECT_RING, WATER_STYLE, LAVA_STYLE, ENEMY_STYLE, NM_ENEMY_STYLE, TUNNEL_STYLE } from './config.js';
 import { towerStats, enemyPath, tunnelExitWarnings } from './game.js';
 import { shd } from './draw-utils.js';
 import { buildPaintedSvg, buildPaintedScene, rasterizePainted, canRasterize, extentOf, paletteFor } from './render-painted.js';
@@ -15,6 +15,7 @@ import { drawNightmareMotion, drawWarmLights } from './render-nightmare.js';
 import { nightmareOf } from './nm-maps/index.js';
 import { setHalo } from './sprites.js';
 import { lavaGeometry, lavaGlowSpots, drawLavaGlow } from './render-lava.js';
+import { rasterizeScene, drawPirateMotion } from './painted-pirates.js';
 
 // Stil 1: ganzer Canvas (Feld + Rand). Zeichnet den Rand und verschiebt das Feld um FRAME_MARGIN;
 // render() selbst rechnet weiter in Feldkoordinaten (Eingabe: main.js zieht den Rand ab).
@@ -194,6 +195,7 @@ export function drawSideMotion(ctx, state, ui) {
   if (look !== 'nightmare' && painted?.status !== 'ready') return false;
   const scene = painted?.scene;
   drawNightmareMotion(ctx, state, now() / 1000, !!(ui && ui.reducedMotion), !!ui?.compactMotion, scene?.eyes ?? NO_EYES, scene?.marks ?? NO_MARKS, look, motionExt);
+  if (MAPS[state.mapId]?.theme?.painted?.scene === 'pirates') drawPirateMotion(ctx, now() / 1000, !!(ui && ui.reducedMotion)); // B-289: Kringel im Rand
   return true;
 }
 // Fertiges Bild einer Karte samt Lage des Canvas darin (Geräte-px), für #backdrop in main.js; null solange keins da ist
@@ -233,8 +235,11 @@ function paintedFor(state, ctx) {
       e.loading = key;
       const size = { w, h, l: x.l, t: x.t, r: x.r, b: x.b };
       const kx = VIEW_WIDTH / w, ky = VIEW_HEIGHT / h; // Geräte-px -> Spiel-px
-      const svg = buildPaintedSvg(state, { scene: e.scene, ext: { l: x.l * kx, t: x.t * ky, r: x.r * kx, b: x.b * ky } });
-      rasterizePainted(svg, { width: w + x.l + x.r, height: h + x.t + x.b })
+      // B-289: Karten mit fertiger Szene-SVG (theme.painted.scene) zeichnen diese direkt, sonst gebaute Szene als Bild
+      const sceneName = MAPS[id].theme.painted.scene;
+      const full = { width: w + x.l + x.r, height: h + x.t + x.b };
+      (sceneName ? rasterizeScene(sceneName, full, size, e.scene.flags)
+        : rasterizePainted(buildPaintedSvg(state, { scene: e.scene, ext: { l: x.l * kx, t: x.t * ky, r: x.r * kx, b: x.b * ky } }), full))
         .then((cv) => {
           if (e.loading !== key) return; // inzwischen andere Größe angefordert
           e.loading = null;
@@ -331,20 +336,8 @@ function drawGround(ctx, state, reduced = false) {
   if (painted) {
     drawPainted(ctx, painted); // Bild enthält Feld und Rand (HiDPI: in Geräte-px gerastert)
     if (!reduced && state.lava?.size) drawLavaGlow(ctx, glowSpotsFor(state), (typeof performance !== 'undefined' ? performance.now() : 0) / 1000);
-    if (MAPS[state.mapId]?.islands) drawIslandsGrey(ctx, state); // B-289 grauer Bau: Wasser und Platzhalter über dem Bild
-    return;
-  }
-  drawGroundPlain(ctx, state);
-}
-
-// B-289: grauer Bau der Pirateninseln: Wasserkacheln flach (WATER_STYLE.water), dazu Hai und Strudel als Platzhalter
-function drawIslandsGrey(ctx, state) {
-  ctx.fillStyle = WATER_STYLE.water;
-  for (const k of state.water || []) {
-    const [c, r] = k.split(',').map(Number);
-    ctx.fillRect(c * TILE, r * TILE, TILE, TILE);
-  }
-  drawHazardMarks(ctx, MAPS[state.mapId].hazards);
+  } else drawGroundPlain(ctx, state);
+  if (MAPS[state.mapId]?.theme?.painted?.scene === 'pirates') drawPirateMotion(ctx, now() / 1000, reduced); // B-289: Hai, Strudel, Kringel
 }
 
 function drawGroundPlain(ctx, state) {
@@ -363,32 +356,6 @@ function drawGroundPlain(ctx, state) {
   tiles(state.lava, LAVA_STYLE.lava);
   tiles(state.blocked, pal.path[3]);
   tiles(state.obstacles, pal.rock[0]);
-  drawHazardMarks(ctx, MAPS[state.mapId]?.hazards);
-}
-
-// B-289: Hai und Strudel als graue Platzhalter (Scheibe mit Buchstabe), bis die gemalte Optik kommt
-export function drawHazardMarks(ctx, hazards) {
-  if (!hazards?.length) return;
-  const H = HAZARD_STYLE;
-  ctx.save();
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.font = `${Math.round(H.font * TILE)}px "Lilita One", sans-serif`;
-  for (const { kind, tile: [c, r] } of hazards) {
-    const x = (c + 0.5) * TILE, y = (r + 0.5) * TILE;
-    ctx.globalAlpha = H.alpha;
-    ctx.fillStyle = H.fill;
-    ctx.beginPath();
-    ctx.arc(x, y, H.r * TILE, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.globalAlpha = 1;
-    ctx.strokeStyle = H.outline;
-    ctx.lineWidth = H.lineWidth;
-    ctx.stroke();
-    ctx.fillStyle = H.outline;
-    ctx.fillText(H.letter[kind] ?? '?', x, y);
-  }
-  ctx.restore();
 }
 
 // ---------- B-282: Tunnel ----------

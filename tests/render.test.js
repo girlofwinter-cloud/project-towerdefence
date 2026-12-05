@@ -2534,25 +2534,30 @@ test('B-287b Render: Albtraum-Bergwerk warnt mit Staub nm-mine-dust und gelber L
   assert.ok(normal.arcs.filter(near(normal.t.exit.x + S.puffs[0][0], normal.t.exit.y + S.puffs[0][1])).every((q) => q[3] === S.puffFill), 'Normal: Staub wie bisher');
 });
 
-// ---------- B-289: Pirateninseln (grauer Bau) ----------
-test('B-289 Pirateninseln: Wasserkacheln und Hai/Strudel als graue Platzhalter, andere Karten ohne Platzhalter', async () => {
-  const { render, drawHazardMarks } = await import('../src/render.js?b289');
-  const { HAZARD_STYLE, WATER_STYLE } = await import('../src/config.js');
+// ---------- B-289: Pirateninseln (gemalte Szene, Hai, Strudel, Kringel) ----------
+// Regel 2: früher Zähltest der grauen H/S-Platzhalter, jetzt "Figuren statt Platzhalter" (Bauvorlage Karte-Pirateninseln.md)
+test('B-289 Pirateninseln: Hai, Strudel und Kringel über dem Boden statt grauer Platzhalter, andere Karten ohne', async () => {
+  const { render } = await import('../src/render.js?b289');
+  const { WATER_STYLE, PIRATE_MOTION } = await import('../src/config.js');
+  const { PIRATES_CURLS } = await import('../src/scenes/pirates-scene.js');
   const s = createGame({ mapId: 'pirates' });
   const m = logCtx();
   render(m.ctx, s, {});
-  const letters = m.calls.filter(([k]) => k === 'fillText').map(([, t]) => t);
-  assert.ok(letters.includes(HAZARD_STYLE.letter.shark) && letters.includes(HAZARD_STYLE.letter.whirl), 'Hai und Strudel markiert');
-  assert.ok(m.calls.some(([k, v]) => k === '=fillStyle' && v === WATER_STYLE.water), 'Wasser gezeichnet');
-  const fills = m.calls.filter(([k, , , w]) => k === 'fillRect' && w === TILE).length;
-  assert.ok(fills >= s.water.size, 'jede Wasserkachel');
-  // direkt: je Gefahr eine Scheibe mit Kontur und Buchstabe; leere Liste zeichnet nichts
-  const d = logCtx();
-  drawHazardMarks(d.ctx, MAPS.pirates.hazards);
-  assert.equal(d.calls.filter(([k]) => k === 'arc').length, 2);
-  assert.equal(d.calls.filter(([k]) => k === 'stroke').length, 2);
-  const e = logCtx();
-  drawHazardMarks(e.ctx, undefined);
-  assert.equal(e.calls.length, 0);
+  assert.equal(m.calls.filter(([k]) => k === 'fillText').length, 0, 'keine Buchstaben-Platzhalter');
+  assert.ok(m.calls.some(([k, v]) => k === '=fillStyle' && v === WATER_STYLE.water), 'Rückfall beim Laden: Wasser flach');
+  const at = (x, y) => m.calls.some(([k, a, b]) => k === 'translate' && Math.abs(a - x) < 1e-6 && Math.abs(b - y) < 1e-6);
+  assert.ok(at(...PIRATE_MOTION.whirl.anchor), 'Strudel am Anker');
+  assert.ok(m.calls.some(([k, a, b]) => k === 'translate' && a === PIRATE_MOTION.shark.anchor[0] && Math.abs(b - PIRATE_MOTION.shark.anchor[1]) <= PIRATE_MOTION.shark.bob + 1e-6), 'Hai am Anker, wippt höchstens bob');
+  const curls = m.calls.filter(([k, a, b]) => k === 'translate' && PIRATES_CURLS.some(([x, y]) => b === y && a >= x - 1e-6 && a <= x + PIRATE_MOTION.curl.swing + 1e-6));
+  assert.ok(curls.length >= PIRATES_CURLS.length, 'jeder Kringel');
+  // reduced motion: Anfangslage (Hai genau am Anker, Kringel genau an ihrer Stelle)
+  const r = logCtx();
+  render(r.ctx, createGame({ mapId: 'pirates' }), { reducedMotion: true });
+  assert.ok(r.calls.some(([k, a, b]) => k === 'translate' && a === PIRATE_MOTION.shark.anchor[0] && b === PIRATE_MOTION.shark.anchor[1]), 'Hai still');
+  for (const [x, y] of PIRATES_CURLS) assert.ok(r.calls.some(([k, a, b]) => k === 'translate' && a === x && b === y), `Kringel ${x},${y} still`);
+  // andere Karten: keine Gefahren und keine Piraten-Figuren
   for (const id of Object.keys(MAPS)) if (id !== 'pirates') assert.equal(MAPS[id].hazards, undefined, id);
+  const o = logCtx();
+  render(o.ctx, createGame({ mapId: 'meadow' }), {});
+  assert.ok(!o.calls.some(([k, a, b]) => k === 'translate' && a === PIRATE_MOTION.shark.anchor[0] && Math.abs(b - PIRATE_MOTION.shark.anchor[1]) <= PIRATE_MOTION.shark.bob), 'Wiese ohne Hai');
 });
