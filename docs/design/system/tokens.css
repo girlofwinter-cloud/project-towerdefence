@@ -391,6 +391,7 @@
   --bad-soft: #ff9a8a;
   --badge-silver-hi: #e6ecf2;
   --nm-warm-light: #ffe2a0;
+  --lamp-glow: var(--nm-warm-light);
   --nm-ice-1: #6a74aa;
   --nm-ice-2: #454e86;
   --nm-ice-3: #323a6e;

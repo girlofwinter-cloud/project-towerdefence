@@ -667,6 +667,48 @@ test('B-284 Teil C Albtraum-Regal 1280x800: Look .nm, Abzeichen an Wiese, Schlö
   await ctx.close();
 });
 
+// ---------- B-285: Normal-Regal mit Lampe, Sanduhr, Messing, Goldprägung, warmem Lichtstrahl ----------
+const normalDeco = (page) => page.evaluate(() => {
+  const r = (e) => e.getBoundingClientRect();
+  const all = (q) => [...document.querySelectorAll(q)];
+  const box = (q) => { const b = document.querySelector(q)?.getBoundingClientRect(); return b && { w: Math.round(b.width * 10) / 10, h: Math.round(b.height * 10) / 10, cx: b.left + b.width / 2, bottom: b.bottom }; };
+  const books = all('.shelf-book').map(r);
+  const gap = (a, b) => Math.max(b.left - a.right, a.left - b.right, b.top - a.bottom, a.top - b.bottom);
+  const free = Math.min(...all('.shelf-lamp, .shelf-hourglass').flatMap((d) => books.map((b) => gap(r(d), b))));
+  const hit = (a, b) => a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5;
+  const texts = all('.sb-chap, .sb-title, .sb-emblem, .sb-sum').map(r);
+  const deco = all('.shelf-lamp, .shelf-hourglass, .shelf-sunspot, .brass-corner, .sb-orn, .sb-cap').map(r);
+  const n = (q) => document.querySelectorAll(q).length;
+  return { lamp: box('.shelf-lamp'), glass: box('.shelf-hourglass'), free, overText: deco.some((d) => texts.some((t) => hit(d, t))),
+    counts: [n('.shelf-lamp'), n('.shelf-hourglass'), n('.brass-corner'), n('.shelf-candle'), n('.shelf-sunbeam'), n('.shelf-sunspot'), n('.shelf-beam'), n('.shelf-moonspot')],
+    dust: n('.shelf-dust'), inert: all('.shelf-lamp, .shelf-hourglass, .shelf-lampglow, .shelf-sunbeam, .shelf-sunspot, .shelf-dust').every((e) => getComputedStyle(e).pointerEvents === 'none') };
+});
+for (const [w, h, m, lamp, glass, free, dust] of [[1280, 800, false, [26, 46], [22, 38], 9, 7], [844, 390, true, [14, 26], [12, 21], 8, 4], [667, 375, true, [12, 22], [10, 18], 5, 3]]) {
+  test(`B-285 Normal-Regal ${w}x${h}: Lampe und Sanduhr in den Lücken, 12 Messingecken, Lichtstrahl statt Mondstrahl, nichts über Deckeltext`, async () => {
+    const { ctx, page, errors } = await open({ width: w, height: h }, ALL_WON, m ? { hasTouch: true, isMobile: true } : {}, { shelf: true });
+    const d = await normalDeco(page);
+    assert.deepEqual(d.counts, [1, 1, 12, 0, 1, 1, 0, 0]);
+    assert.equal(d.dust, dust);
+    assert.deepEqual([d.lamp.w, d.lamp.h], lamp);
+    assert.deepEqual([d.glass.w, d.glass.h], glass);
+    assert.ok(d.free >= free, `Abstand zu den Büchern ${d.free} >= ${free}`);
+    assert.equal(d.overText, false, 'keine Deko über Kapitel, Titel, Emblem, Summe');
+    assert.equal(d.inert, true, 'Deko fängt keine Klicks');
+    if (w === 1280) {
+      assert.ok(Math.abs(d.lamp.cx - 461) <= 1 && Math.abs(d.lamp.bottom - 644) <= 1, `Lampe ${JSON.stringify(d.lamp)}`);
+      assert.ok(Math.abs(d.glass.cx - 903) <= 1, `Sanduhr ${JSON.stringify(d.glass)}`);
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      assert.deepEqual(await page.$$eval('.lamp-flame, .shelf-lampglow, .shelf-dust', (es) => [...new Set(es.map((e) => getComputedStyle(e).animationName))]), ['none']);
+      await page.click('.start-mode [data-mode="nightmare"]');
+      await page.waitForSelector('.shelf-view.nm');
+      assert.equal(await page.locator('.shelf-lamp, .shelf-hourglass, .shelf-sunbeam, .shelf-sunspot, .shelf-dust, .brass-corner, .sb-orn, .shelf-grain').count(), 0, 'Albtraum ohne Normal-Deko');
+      assert.equal(await page.locator('.shelf-candle').count(), 2);
+    }
+    assert.deepEqual(errors, []);
+    await ctx.close();
+  });
+}
+
 // ---------- B-284: zusätzliche Randfälle (tester) ----------
 // Bauvorlage Teil B: „Albtraum, Karte ohne Albtraum (Zwergenmine): Zeile ‚nur Normal‘, sonst wie gesperrt“ und
 // „Linke Seite hat genau so viele Zeilen wie das Buch Karten (3/3/2)“; Teil A: „Klick Lesezeichen: Buch offen mit dieser Karte gewählt“
