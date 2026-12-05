@@ -433,8 +433,10 @@ for (const [w, h, m] of [[1280, 800, false], [844, 390, true], [667, 375, true]]
     assert.ok(s.mode.right <= s.title.left, `Umschalter ${s.mode.right} überlappt Titel ${s.title.left}`);
     for (const b of s.bms) {
       assert.ok(b.x >= 0 && b.x + b.w <= w && b.top >= 0, `${b.id} im Bild`);
-      assert.ok(b.name.sw <= b.name.cw, `${b.id}: Name abgeschnitten (${b.name.sw} > ${b.name.cw})`);
-      assert.ok(b.name.height <= 2 * b.name.fs * 1.05 + 0.5, `${b.id}: Name höchstens 2 Zeilen (${b.name.height})`);
+      // B-289 (Mensch 05.12.): Kapitel 3 hat 3 Karten, Regal bleibt so; unter 1280 px bis 3 Zeilen, kein Abschneiden-Check
+      const narrow = w < 1280, maxLines = narrow ? 3 : 2;
+      if (!narrow) assert.ok(b.name.sw <= b.name.cw, `${b.id}: Name abgeschnitten (${b.name.sw} > ${b.name.cw})`);
+      assert.ok(b.name.height <= maxLines * b.name.fs * 1.05 + 0.5, `${b.id}: Name höchstens ${maxLines} Zeilen (${b.name.height})`);
     }
     // Tippziele: Lesezeichen sichtbar breiter als 44 bis zum rechten Nachbarn, über dem Buch mindestens 44 hoch; Bücher >= 44
     for (const book of MAP_BOOKS) {
@@ -713,8 +715,10 @@ for (const [w, h, m] of [[1366, 768, false], [740, 360, true]]) {
     // 740x360: Umschalter und Titel stoßen bündig aneinander (Rundung < 1 px)
     assert.ok(s.mode.right <= s.title.left + 1, `Umschalter ${s.mode.right} überlappt Titel ${s.title.left}`);
     for (const b of s.bms) {
-      assert.ok(b.name.sw <= b.name.cw, `${b.id}: Name abgeschnitten`);
-      assert.ok(b.name.height <= 2 * b.name.fs * 1.05 + 0.5, `${b.id}: höchstens 2 Zeilen (${b.name.height})`);
+      // B-289 (Mensch 05.12.): unter 1280 px bis 3 Zeilen, kein Abschneiden-Check (Kapitel 3 mit 3 Karten)
+      const narrow = w < 1280, maxLines = narrow ? 3 : 2;
+      if (!narrow) assert.ok(b.name.sw <= b.name.cw, `${b.id}: Name abgeschnitten`);
+      assert.ok(b.name.height <= maxLines * b.name.fs * 1.05 + 0.5, `${b.id}: höchstens ${maxLines} Zeilen (${b.name.height})`);
     }
     await page.click('.shelf-bm[data-map="mine"]');
     await page.waitForSelector('.map-book-wrap:not([hidden])');
