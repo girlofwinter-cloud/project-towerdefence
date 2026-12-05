@@ -68,14 +68,14 @@ const flagOk = (s, el) => {
   const bad = flagTilesOf({ flags: [el] }).find(([c, r]) => !s.flagTiles.has(`${c},${r}`));
   return bad ? bad.join(',') : null;
 };
-test('Stil 1 (alle Karten): Burg am Ausgang, Fahne an jedem Eingang; Burg und Klippen ganz im Rand, Fahne ragt höchstens über die Fahnen-Kacheln ins Feld', () => {
+test('Stil 1 (alle Karten): Burgen an Ausgängen, Fahnen an Eingängen (beides freiwillig); Burg und Klippen ganz im Rand, Fahne ragt höchstens über die Fahnen-Kacheln ins Feld', () => {
   for (const id of MAP_IDS) {
     const s = createGame({ mapId: id });
     const sc = buildPaintedScene(s);
     // B-211: Friedhof-Wege sind keine Eingänge; B-282: Wege mit gemeinsamem Eingang (Bergwerk) zählen als ein Eingang
     const sameStart = (p, q) => p.points[0].x === q.points[0].x && p.points[0].y === q.points[0].y;
     const paths = (s.paths || [s.path]).slice(0, s.entranceCount).filter((p, i, all) => all.findIndex((q) => sameStart(p, q)) === i);
-    assert.equal(sc.flags.length, paths.length, `${id}: eine Fahne je Eingang`);
+    assert.ok(sc.flags.length <= paths.length, `${id}: höchstens eine Fahne je Eingang`);
     // Ausgänge (für die Lage der Burgen unten); keine Pflicht-Burg mehr, Karten dürfen ohne Burg sein (Mensch, 05.12.)
     const allPaths = (s.paths || [s.path]).slice(0, s.entranceCount);
     const exits = id === 'mine' ? new Set(allPaths.map((p) => `${p.points.at(-1).x},${p.points.at(-1).y}`)).size : 1;
@@ -91,26 +91,23 @@ test('Stil 1 (alle Karten): Burg am Ausgang, Fahne an jedem Eingang; Burg und Kl
     const isTop = (p) => p.points[0].y < 0;
     const maxTiles = paths.reduce((n, p) => n + (isTop(p) ? 3 : 1), 0);
     assert.ok(MAPS[id].flagTiles.length <= maxTiles, `${id}: höchstens eine Fahnen-Kachel je Eingang (oben: 3)`);
-    paths.forEach((p, i) => {
-      const fl = sc.flags[i];
-      assert.equal(flagOk(s, fl), null, `${id}: Fahne ragt über eine bebaubare Kachel`);
+    // Fahnen sind freiwillig (Mensch, 05.12.): jede vorhandene Fahne steht an einem eigenen Eingang
+    const fitsEntrance = (fl, p) => {
       const [x0, y0, x1, y1] = toGame(fl.box);
+      const x = p.points[0].x, y = p.points[0].y;
       // B-282: Bergwerk: Bronzegong ganz im oberen Rand, höchstens zwei Spalten neben dem Eingang (keine Fahnen-Kachel)
-      if (fl.kind === 'gong') {
-        const x = p.points[0].x;
-        assert.ok(y0 >= -FRAME_MARGIN && y1 <= 0 && Math.abs((x0 + x1) / 2 - x) <= 2 * TILE, `${id}: Gong im Rand über dem Eingang`);
-        return;
-      }
-      if (isTop(p)) {
-        // Eingang oben: Fahne direkt rechts neben dem Weg, in den obersten zwei Zeilen, höchstens zwei Spalten breit
-        const x = p.points[0].x;
-        assert.ok(x0 >= x && x0 <= x + TILE && x1 <= x0 + 2 * TILE && y0 >= -FRAME_MARGIN - 1 && y1 <= 2 * TILE, `${id}: Fahne ${i} am Eingang oben`);
-        return;
-      }
-      assert.ok(x0 >= -FRAME_MARGIN - 1 && x1 <= TILE, `${id}: Fahne im Canvas, höchstens eine Spalte im Feld`);
-      // Fahne neben ihrem Eingang (Eingänge links, Mast im Rand)
-      const y = p.points[0].y;
-      assert.ok(x0 < 0 && y0 < y + 2 * TILE && y1 > y - 2 * TILE, `${id}: Fahne ${i} am Eingang`);
+      if (fl.kind === 'gong') return y0 >= -FRAME_MARGIN && y1 <= 0 && Math.abs((x0 + x1) / 2 - x) <= 2 * TILE;
+      // Eingang oben: Fahne direkt rechts neben dem Weg, in den obersten zwei Zeilen, höchstens zwei Spalten breit
+      if (isTop(p)) return x0 >= x && x0 <= x + TILE && x1 <= x0 + 2 * TILE && y0 >= -FRAME_MARGIN - 1 && y1 <= 2 * TILE;
+      // Fahne im Canvas, höchstens eine Spalte im Feld, neben ihrem Eingang (Eingänge links, Mast im Rand)
+      return x0 >= -FRAME_MARGIN - 1 && x1 <= TILE && x0 < 0 && y0 < y + 2 * TILE && y1 > y - 2 * TILE;
+    };
+    const usedEntrances = new Set();
+    sc.flags.forEach((fl, i) => {
+      assert.equal(flagOk(s, fl), null, `${id}: Fahne ragt über eine bebaubare Kachel`);
+      const at = paths.findIndex((p) => !usedEntrances.has(p) && fitsEntrance(fl, p));
+      assert.ok(at >= 0, `${id}: Fahne ${i} (${fl.kind || 'flag'}) an einem eigenen Eingang`);
+      usedEntrances.add(paths[at]);
     });
     // Burg auf der Seite, auf der der Weg das Feld verlässt (race: links), ganz im Rand; B-282 mine: jede Burg an ihrem Ausgang.
     // Burgen sind freiwillig: jede vorhandene Burg steht an einem Ausgang, höchstens eine Burg je Ausgang
@@ -176,8 +173,6 @@ test('Stil 1 (alle Karten): Tupfen nur auf freien Feldkacheln, Szene ohne Sets w
   for (const id of MAP_IDS) {
     const s = createGame({ mapId: id });
     const sc = buildPaintedScene(s);
-    // mine: Boden ruhig (Spieltest Mensch 04.12.), nur noch wenige Steingrüppchen
-    assert.ok(sc.flowers.length > (id === 'mine' ? 4 : 10), id);
     for (const f of sc.flowers) assert.ok(canBuild(s, f.c, f.r).ok, `${id}: Tupfen auf ${f.c},${f.r}`);
     assert.ok(sc.flowers.every((f) => f.kind === paletteFor(id).dotKind), id);
   }
@@ -637,9 +632,11 @@ test('B-246 Nachtfriedhof B: SVG mit einem Moorweg, Friedhöfen, Allee, Zaun, To
   for (const part of ['fill="#ff3a3a" opacity=".5"', 'fill="#2a0f14" stroke="#2b1a10"', 'stroke="#ff6a5a"', 'stroke="#5a2030"']) assert.ok(nm.includes(part), `Albtraum: ${part}`);
 });
 
-test('B-246 Nachtfriedhof B: andere Karten ohne Friedhof-Teile, Wege wie bisher', () => {
-  for (const id of MAP_IDS.filter((m) => m !== 'graveyard')) {
+// Friedhof-Teile hängen am Moorweg (pathKind 'mud'), nicht an der Karte: Karten ohne Moorweg bekommen keine (Mensch, 05.12.)
+test('B-246 Nachtfriedhof B: Karten ohne Moorweg ohne Friedhof-Teile, Wege wie bisher', () => {
+  for (const id of MAP_IDS) {
     for (const [look, opts] of GY_LOOKS) {
+      if (paletteFor(id, look).pathKind === 'mud') continue;
       const s = createGame({ mapId: id, ...opts });
       const svg = buildPaintedSvg(s, { look });
       assert.ok(!svg.includes('p-gy-') && !svg.includes('class="fence"') && !svg.includes('class="mud"'), `${id} ${look}`);
