@@ -2,7 +2,7 @@
 
 Erzeugt aus `tokens.json` mit `node scripts/design-tokens.mjs`. Nicht von Hand ändern.
 
-## Farben (521)
+## Farben (536)
 
 | Token | Wert | Verwendung |
 |---|---|---|
@@ -527,6 +527,21 @@ Erzeugt aus `tokens.json` mit `node scripts/design-tokens.mjs`. Nicht von Hand �
 | `nm-paper-fold` | `#1a1420` | Kartenblatt (B-253) im Albtraum: Falz. |
 | `nm-paper-shade` | `rgba(255,243,210,.08)` | Kartenblatt (B-253) im Albtraum: Kasten „Als Nächstes“. |
 | `ok-green` | `{map-meadow-3} = #3f7a35` | Kartenblatt (B-253): Haken „Ziel erreicht“ (3,8:1, Grafik); Albtraum gold-light. |
+| `book-1-a` | `#5f9a3c` | Bücher-Regal (B-284): Leder Kapitel 1 „Aufbruch“ hell (Verlauf 160°); Farbband der Lesezeichen von Kapitel 1. |
+| `book-1-b` | `#2f5a26` | Bücher-Regal (B-284): Leder Kapitel 1 dunkel. |
+| `book-2-a` | `#5a4a7a` | Bücher-Regal (B-284): Leder Kapitel 2 „Umzingelt“ hell; Farbband Kapitel 2. |
+| `book-2-b` | `#2e2446` | Bücher-Regal (B-284): Leder Kapitel 2 dunkel. |
+| `book-3-a` | `{flag-red} = #c4452f` | Bücher-Regal (B-284): Leder Kapitel 3 „Wunderwerke“ hell; Farbband Kapitel 3. |
+| `book-3-b` | `#7a2a1c` | Bücher-Regal (B-284): Leder Kapitel 3 dunkel. |
+| `shelf-bracket` | `{stone-line} = #6b5a48` | Bücher-Regal (B-284): Eisenkonsole unter dem Brett. |
+| `nm-badge-empty-a` | `{nm-bark} = #4e4060` | Albtraum-Regal (B-284): leerer Abzeichen-Platz innen. |
+| `nm-badge-empty-b` | `{nm-bark-b} = #2e2538` | Albtraum-Regal (B-284): leerer Abzeichen-Platz außen; Schrift „Kapitel N“/Summe auf Pergament (7:1). |
+| `nm-wax-a` | `#e8dcc0` | Albtraum-Regal (B-284): Kerzenwachs Licht (Verlauf links → rechts). |
+| `nm-wax-b` | `#b8a88a` | Albtraum-Regal (B-284): Kerzenwachs Schatten. |
+| `nm-parchment-a` | `#cdb98c` | Albtraum-Buch offen (B-284): vergilbte Seite hell; Text ink ca. 8:1. |
+| `nm-parchment-b` | `#bca679` | Albtraum-Buch offen (B-284): vergilbte Seite dunkler (92 % bzw. 8 %). |
+| `nm-parchment-edge` | `#8a7550` | Albtraum-Buch offen (B-284): Falz und Punktlinie auf Pergament. |
+| `nm-shade` | `rgba(14,11,26,.38)` | Albtraum-Regal (B-284): Nachtschleier über Leder (Buchdeckel und Einband), night-b α 0,38. |
 
 ## Schrift
 
