@@ -457,6 +457,15 @@ export const TUNNEL_STYLE = {
   // Flackern in 2 Stufen (Deckkraft 1 <-> 0,25) mit Periode 0,6 s; bei reduced motion dauerhaft hell
   eyes: [[-12, -5], [4, -5]], eyeSize: [8, 5], eyeColor: '#ffe27a', eyeGlowR: 18, eyeGlowY: -3, eyeGlowAlpha: 0.5,
   eyeFlicker: [1, 0.25], eyePeriod: 0.6,
+  // B-283 (Entwurf des designers, Variante2): bei Warnung puffen Staubwolken aus dem Mund und die Helmlampe flackert hart.
+  // Staub: Kreise [x, y, r] relativ zur Kachelmitte, Füllung stone-a, Kontur stone-b 1 px; je Kreis Phasen-Gruppe
+  // i % 3 mit Versatz puffShift s; Puff puffPeriod s (ease-out), Maßstab puffScale, Deckkraft puffAlpha; reduced motion:
+  // stehende Wolke (Maßstab 1, Deckkraft puffStill). Lampe: Mitte lamp, Radius lampR, Verlauf gold-light -> gold-btn-a
+  // (transparent), Flackern lampPeriod s in lampSteps Stufen von lampFlicker[0] nach lampFlicker[1]; reduced: hell
+  puffs: [[0, 16, 8], [-7, 19, 6], [7, 19, 6], [-3, 12, 5], [4, 11, 4.5], [0, 23, 5]],
+  puffFill: '#e3d2b0', puffLine: '#b9a283', puffLineWidth: 1, puffShift: [0, 0.35, 0.7],
+  puffPeriod: 1.1, puffScale: [0.4, 1.5], puffAlpha: [0.9, 0], puffStill: 0.6,
+  lamp: [16, -14], lampR: 16, lampColor: '#ffe27a', lampEdge: 'rgba(255,212,90,0)', lampFlicker: [1, 0.25], lampSteps: 3, lampPeriod: 0.45,
 };
 export const DEFAULT_MAP_ID = 'meadow';
 
