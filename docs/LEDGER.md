@@ -829,3 +829,8 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 - Eigener Titel „Treasure Hunter“ (CC0, OpenGameArt, vom Menschen geladen) als `music-pirates.m4a`, statt Wiesen-Titel.
 - RMS 0,235; gain erst 0,7, nach Spieltest +3 dB auf 1 (Mensch: lauter). Lizenz-Nachweis in `assets/sounds/LIZENZ.md`.
 - Unit-Tests grün; reine Asset-/Config-Änderung, kein Review nötig.
+
+### 2026-12-05 – Brief Pirateninseln-Albtraum (agent/brief-piraten-albtraum)
+- orchestrator: /grillme, Brief `docs/design/briefs/piraten-albtraum.md`, Eintrag B-291 in IDEEN.md.
+- Zwei Konzepte ohne Grusel: Seeschlacht im Abendrot, Eisige Nordsee; eines gewinnt, nur Optik, Hai mit neuem Look.
+- Nur Doku; nächster Schritt /design mit zwei Zielbildern.
