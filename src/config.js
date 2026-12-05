@@ -2064,7 +2064,7 @@ export const SOUND = {
         graveyard: { file: 'music-nightmare', gain: 0.52 }, // B-211: Vorschlag (Titel der Wiese), Mensch entscheidet
         race:    { file: 'music-nightmare-race', gain: 0.46 }, // Hyper Ultra-Racing (Mensch 05.12.), RMS 0,385; +3 dB (Mensch: zu leise)
       },
-      menu: 'fork', // B-284: Startbildschirm in der Albtraum-Ansicht spielt den Albtraum-Titel dieser Karte (mit dessen gain)
+      menu: 'twin', // B-284: Startbildschirm in der Albtraum-Ansicht spielt den Albtraum-Titel dieser Karte (mit dessen gain)
     },
     gain: 0.025,         // Lautstärke im laufenden Spiel
     pausedFactor: 0.6,   // bei Pause etwas leiser (Anteil von gain)

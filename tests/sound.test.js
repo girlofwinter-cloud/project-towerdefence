@@ -1646,10 +1646,10 @@ test('Gewitter: Donner ist eine eigene Aufnahme, lauter als Schüsse; Blitz-Zap 
 test('B-284: Albtraum-Startbildschirm (menu nightmare) spielt den Menütitel, auch nach Spielende und in der Pause', () => {
   const M = SOUND.music;
   const menuUrl = `${M.base}${M.nightmare.byMap[M.nightmare.menu].file}.m4a`;
-  assert.equal(menuUrl, `${M.base}music-nightmare-fork.m4a`, 'Albtraum-Titel Zangenangriff (Mensch 05.12.)');
+  assert.equal(menuUrl, `${M.base}music-nightmare-twin.m4a`, 'Albtraum-Titel Zwei Fronten (Mensch 05.12.)');
   // Vorrang vor Karten- und Albtraum-Titel der laufenden Karte; Normal-Ansicht wie bisher
   assert.equal(pickMusicUrl('ice', [], M, 'normal', 'nightmare'), menuUrl);
-  assert.equal(pickMusicUrl('twin', [], M, 'nightmare', 'nightmare'), menuUrl);
+  assert.equal(pickMusicUrl('fork', [], M, 'nightmare', 'nightmare'), menuUrl);
   assert.equal(pickMusicUrl('ice', [], M, 'normal', null), pickMusicUrl('ice', [], M, 'normal'));
   // Ladefehler: Rückfall wie gewohnt
   assert.equal(pickMusicUrl('ice', [menuUrl], M, 'normal', 'nightmare'), pickMusicUrl('ice', [], M, 'normal'));
