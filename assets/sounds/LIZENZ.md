@@ -104,4 +104,4 @@ Titel vom Menschen auf OpenGameArt gewählt und geladen; CC0 vom Menschen bestä
 
 | Datei | Karte | Titel | Autor | Quelle | Lizenz | Bearbeitung |
 |---|---|---|---|---|---|---|
-| ../music/music-mine.m4a | Bergwerk | Medieval: King's Feast | RandomMind | https://opengameart.org/content/medieval-kings-feast | CC0 | Kings_Feast.mp3 (320 kbit/s, 130 s) nach AAC (.m4a, 80 kbit/s); RMS 0,187, Lautstärke `SOUND.music.byMap.mine.gain` (0,67) |
+| ../music/music-mine.m4a | Bergwerk | Medieval: King's Feast | RandomMind | https://opengameart.org/content/medieval-kings-feast | CC0 | Kings_Feast.mp3 (320 kbit/s, 130 s) nach AAC (.m4a, 80 kbit/s); RMS 0,187, Lautstärke `SOUND.music.byMap.mine.gain` (1) |

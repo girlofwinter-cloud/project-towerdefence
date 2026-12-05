@@ -599,3 +599,4 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 ### 2026-12-05 – Bergwerk-Musik (agent/bergwerk-musik)
 - Bergwerk: eigener Titel „Medieval: King's Feast“ (RandomMind, CC0) statt Wiesen-Musik; gain 0,67 (RMS 0,187).
 - Asset-Grenze 15 MB damit fast voll (rund 38 KB frei).
+- Nachtrag: Mensch fand sie zu leise, gain 0,67 -> 1 (+3,5 dB).
