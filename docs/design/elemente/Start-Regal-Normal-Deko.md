@@ -125,3 +125,5 @@ IDs/Klassen, die bleiben: `.shelf-book`, `.shelf-board`, `.shelf-candle` (nur Al
 - Albtraum-Screenshot pixelgleich zu vorher (außer Kantenglättung).
 - reduced motion: `animation-name: none` an Flamme und Schein.
 - `npm test` und `npm run test:e2e` grün, Konsole ohne Fehler; Vergleichsbild 1280x800 und 844x390 gegen Fläche Main/A-Quer im PR.
+
+**Änderung Mensch 05.12. (agent/regal-sonnenstrahl):** Lampe und Lampenschein entfernt (zu auffällig). Lücke 1 = Topfpflanze (26 × 46 / 14 × 26 / 12 × 22, Topf `wood-fig-a`/`wood-fig-b`, Blätter `map-meadow-1/2/3`). Sonnenstrahl wie der Mondstrahl im Albtraum: gleiche Lage (`shelfMood().beam`, skewX −22°), z 0 hinter den Büchern, Fensterkreuz `wood-b` α .30, Licht `lamp-glow` α .34 → .06, keine Animation. Staub: D 4, Q 2, K 2 Körnchen (Ø 2–3) oben im Strahl, `lamp-glow` α .1–.45, ohne Schein.

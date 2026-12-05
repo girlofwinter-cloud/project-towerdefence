@@ -684,3 +684,8 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 - Tests: npm test 937 grün, e2e screens 32 grün
 - Entscheidungen/Abweichungen: neues Token lamp-glow (= nm-warm-light); Lampenschein eigener Keyframe lamp-pulse; Staub (α .7, 2–4 px) darf vor Deckeln schweben
 - Offen: Mensch schaut auf dem Testserver; Token lamp-glow noch nach Claude Design abgleichen
+
+### 2026-12-05 – Normal-Regal: Pflanze statt Lampe, dezenter Sonnenstrahl (agent/regal-sonnenstrahl)
+- Lampe + Schein raus, Topfpflanze in Lücke 1; Sonnenstrahl wie Mondstrahl (hinter Büchern), Staub D 4 / Q 2 / K 2, blass.
+- Optik-Zähltests angepasst (Lampe→Pflanze, Strahl 0→1, Staub 10/6/4→4/2/2, Staub im Strahl statt Lampenschein).
+- npm test grün, e2e screens grün.

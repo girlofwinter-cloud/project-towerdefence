@@ -931,41 +931,41 @@ test('B-284 Teil C shelfMood: 2 Kerzen mittig in den Buchlücken ohne Überschne
   assert.match(nmSlotSvg(0, 20), /nm-badge-empty-b/);
 });
 
-test('B-285 shelfMood Normal: Lampe und Sanduhr in den Buchlücken ohne Überschneidung (Abstand D 9, Q 8, K 5), Fuß auf dem Brett + 4, Staub im Lampenschein über dem Brett', () => {
-  const SIZES = { 1280: [[26, 46], [22, 38], 9, 10], 844: [[14, 26], [12, 21], 8, 6], 667: [[12, 22], [10, 18], 5, 4] };
+test('B-285 shelfMood Normal: Pflanze und Sanduhr in den Buchlücken ohne Überschneidung (Abstand D 9, Q 8, K 5), Fuß auf dem Brett + 4, wenig Staub im Sonnenstrahl über dem Brett', () => {
+  const SIZES = { 1280: [[26, 46], [22, 38], 9, 4], 844: [[14, 26], [12, 21], 8, 2], 667: [[12, 22], [10, 18], 5, 2] };
+  const skew = Math.tan((22 * Math.PI) / 180);
   for (const [w, h] of [[1280, 800], [844, 390], [667, 375]]) {
     const L = shelfLayout(w, h);
     const M = shelfMood(L);
-    const [lamp, glass, free, dustN] = SIZES[w];
-    assert.deepEqual([M.lamp.w, M.lamp.h], lamp, `${w}: Lampe`);
+    const [plant, glass, free, dustN] = SIZES[w];
+    assert.deepEqual([M.plant.w, M.plant.h], plant, `${w}: Pflanze`);
     assert.deepEqual([M.hourglass.w, M.hourglass.h], glass, `${w}: Sanduhr`);
-    for (const d of [M.lamp, M.hourglass]) {
+    for (const d of [M.plant, M.hourglass]) {
       assert.equal(d.y + d.h, L.board.y + 4, 'Fuß auf dem Brett + 4');
       for (const b of L.books) assert.ok(d.x + d.w + free <= b.x || d.x >= b.x + b.w + free, `${w}: ${JSON.stringify(d)} zu nah an Buch ${b.id}`);
     }
-    assert.ok(Math.abs(M.lampGlow.w - 9 * M.lamp.w) < 1e-9 && Math.abs(M.lampGlow.x + M.lampGlow.w / 2 - (M.lamp.x + M.lamp.w / 2)) < 1e-9, 'Schein mittig, Ø 9 x Lampe');
     assert.equal(M.dust.length, dustN, `${w}: Staubkörnchen`);
     for (const d of M.dust) {
       const cx = d.x + d.w / 2, cy = d.y + d.h / 2;
-      const G = M.lampGlow;
+      const left = M.beam.x - skew * cy; // Strahl ist um 22 Grad geneigt
       assert.ok(d.y + d.h <= L.board.y, `${w}: Staub ${JSON.stringify(d)} über dem Brett`);
-      assert.ok(cx >= G.x && cx <= G.x + G.w && cy >= G.y && cy <= G.y + G.h, `${w}: Staub ${JSON.stringify(d)} im Lampenschein`);
-      assert.ok(d.w >= 3 && d.w <= 7 && d.dur >= 6 && d.dur <= 10);
+      assert.ok(cx >= left && cx <= left + M.beam.w, `${w}: Staub ${JSON.stringify(d)} im Sonnenstrahl`);
+      assert.ok(d.w >= 2 && d.w <= 3 && d.dur >= 9 && d.dur <= 15);
     }
   }
   const D = shelfMood(shelfLayout(1280, 800));
-  assert.deepEqual([D.lamp, D.hourglass].map((c) => Math.round(c.x + c.w / 2)), [461, 903]);
+  assert.deepEqual([D.plant, D.hourglass].map((c) => Math.round(c.x + c.w / 2)), [461, 903]);
 });
 
-test('B-285 shelfHtml: Normal mit Lampe, Sanduhr, Lichtstrahl, Messing, Prägung, Maserung und ohne Kerzen; Albtraum ohne Normal-Deko', () => {
+test('B-285 shelfHtml: Normal mit Pflanze, Sanduhr, Sonnenstrahl, Messing, Prägung, Maserung und ohne Kerzen; Albtraum ohne Normal-Deko', () => {
   const L = shelfLayout(1280, 800);
   const count = (html, re) => (html.match(re) ?? []).length;
   const norm = shelfHtml(shelfView(emptyProgress(), 'normal'), L);
-  assert.equal(count(norm, /class="shelf-lamp"/g), 1);
+  assert.equal(count(norm, /class="shelf-plant"/g), 1);
   assert.equal(count(norm, /class="shelf-hourglass"/g), 1);
-  assert.equal(count(norm, /class="shelf-sunbeam"/g), 0);
-  assert.equal(count(norm, /class="shelf-sunspot"/g), 0);
-  assert.equal(count(norm, /class="shelf-dust"/g), 10);
+  assert.equal(count(norm, /class="shelf-sunbeam"/g), 1);
+  assert.equal(count(norm, /shelf-lamp|shelf-sunspot/g), 0);
+  assert.equal(count(norm, /class="shelf-dust"/g), 4);
   assert.equal(count(norm, /class="brass-corner /g), 12);
   assert.equal(count(norm, /class="sb-orn /g), 6);
   assert.equal(count(norm, /class="sb-cap /g), 6);
@@ -973,6 +973,6 @@ test('B-285 shelfHtml: Normal mit Lampe, Sanduhr, Lichtstrahl, Messing, Prägung
   assert.equal(count(norm, /shelf-candle|shelf-beam|shelf-moonspot|nm-corner/g), 0);
   assert.ok(!/var\(--nm-/.test(norm.replace(/<div class="shelf-bm-wrap[\s\S]*?<\/div>/g, '')), 'Normal-Deko ohne nm-Token');
   const nm = shelfHtml(shelfView(emptyProgress(), 'nightmare'), L);
-  assert.equal(count(nm, /shelf-lamp|shelf-hourglass|shelf-sunbeam|shelf-sunspot|shelf-dust|brass-corner|sb-orn|sb-cap|shelf-grain|lamp-glow/g), 0);
+  assert.equal(count(nm, /shelf-lamp|shelf-plant|shelf-hourglass|shelf-sunbeam|shelf-sunspot|shelf-dust|brass-corner|sb-orn|sb-cap|shelf-grain|lamp-glow/g), 0);
   assert.equal(count(nm, /class="shelf-candle"/g), 2);
 });
