@@ -716,3 +716,28 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 - 58 neue Tokens `nm-mine-*` im Design-System, TOKENS.md/tokens.css neu erzeugt, tokens.json nach Claude Design.
 - Backlog: B-287a (Palette, S), B-287b (Licht und Grusel im Rand, M), B-287c (Geister-Zwerge und Stollen-Augen, M).
 - Offen: `noNightmare`-Tests beim Bergwerk sind Spiel-Logik, Mensch entscheidet.
+
+## 2026-12-05 · Tests · Randwald-Pflicht entfernt
+- Ergebnis: Prüfung "Rahmenwald vorhanden" (mehr als 30 Randbäume je Karte) aus tests/painted.test.js entfernt, Wunsch des Menschen: künftige Karten ohne Wald
+- Tests: npm test 940 grün; Prüfungen "nichts auf Bauplätzen" bleiben
+- Offen: nichts
+
+## 2026-12-05 · Tests · Klippen-Pflicht entfernt
+- Ergebnis: Prüfung "mindestens eine Klippe je Karte" aus tests/painted.test.js entfernt, Wunsch des Menschen (wie Randwald, PR #250)
+- Tests: npm test 940 grün; Klippen dürfen weiter nicht ins Feld ragen
+- Offen: nichts
+
+## 2026-12-05 · Tests · Burg-Pflicht entfernt
+- Ergebnis: Prüfung "genau eine Burg je Ausgang" aus tests/painted.test.js entfernt, Wunsch des Menschen (wie Randwald #250, Klippe #251); Lage vorhandener Burgen wird weiter geprüft
+- Tests: npm test 940 grün
+- Offen: nichts
+
+## 2026-12-05 · Tests · Burg-Lage robust
+- Ergebnis: Lageprüfung der Burgen in tests/painted.test.js prüft jetzt jede vorhandene Burg gegen die Ausgänge (eigener Ausgang je Burg, höchstens eine je Ausgang) statt Burg i an Weg i; weniger Burgen als Ausgänge brechen nicht mehr ab
+- Tests: npm test 940 grün
+- Offen: nichts
+
+## 2026-12-05 · Tests · Karten-Pflichten gelockert
+- Ergebnis: übersprungener e2e-Test Blätterleiste (B-266, entfällt seit B-284) gelöscht; Tupfen-Mindestzahl weg; Fahnen freiwillig (jede vorhandene an eigenem Eingang); Wasser auf allen Karten erlaubt (genau aus MAPS.water, nie auf dem Weg); Friedhof-Teile an Moorweg statt Karte geknüpft
+- Tests: npm test 940 grün, e2e in der CI
+- Offen: nichts

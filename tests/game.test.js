@@ -1982,8 +1982,12 @@ test('B-104: Wasser liegt im Feld, nie auf dem Weg; Brücke liegt auf dem Weg un
   // Fluss ist eine zusammenhängende Kette, Wasser = Fluss + See ohne Brücke
   for (let i = 1; i < m.river.length; i++) assert.equal(Math.abs(m.river[i][0] - m.river[i - 1][0]) + Math.abs(m.river[i][1] - m.river[i - 1][1]), 1);
   assert.equal(s.water.size, m.river.length - m.bridges.length + m.lake.length);
-  // andere Karten ohne Wasser
-  for (const id of Object.keys(MAPS)) if (id !== 'meadow') assert.equal(createGame({ mapId: id }).water.size, 0, id);
+  // alle Karten: Wasser genau aus MAPS[id].water, nie auf dem Weg (Wasser ist auf jeder Karte erlaubt, Mensch 05.12.)
+  for (const id of Object.keys(MAPS)) {
+    const st = createGame({ mapId: id });
+    assert.equal(st.water.size, new Set((MAPS[id].water || []).map(([c, r]) => `${c},${r}`)).size, id);
+    for (const k of st.water) assert.ok(!st.blocked.has(k), `${id}: Wasser ${k} auf dem Weg`);
+  }
 });
 
 test('B-104: canBuild lehnt Wasser ab ("Hier ist Wasser"), kein Gold weg; Gegner laufen über die Brücke', () => {
