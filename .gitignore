@@ -7,3 +7,5 @@ node_modules/
 .claude/settings.local.json
 # Ablagen des Browser-Werkzeugs (Playwright MCP), entstehen lokal
 .playwright-mcp/
+# Lauf-Status der Browser-Tests (Playwright), entsteht lokal
+test-results/
