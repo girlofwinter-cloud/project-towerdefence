@@ -329,13 +329,14 @@ export function pickMusicUrl(mapId, failed = [], cfg = SOUND.music, mode = 'norm
 // Ziel-Lautstärke der Musik: aus bei Ton aus und nach Sieg/Niederlage, bei Pause leiser.
 // B-118: url = laufender Titel, dessen Faktor (musicGainFactor) auf gain wirkt.
 // B-188: volume = Musik-Schieber (0..1, fehlt -> 100 %), wirkt über volumeGain.
-// B-284: menu 'nightmare' -> volle Lautstärke unabhängig von Spielstatus und Pause (Ton aus und Schieber wirken weiter).
+// B-284: menu 'nightmare' oder 'normal' (Startbildschirm offen) -> volle Lautstärke unabhängig von Spielstatus
+// und Pause (Ton aus und Schieber wirken weiter).
 export function musicLevel({ soundOn, status, paused, url, volume, menu = null }, cfg = SOUND.music) {
   if (!soundOn) return 0;
-  const nmMenu = menu === 'nightmare';
-  if (!nmMenu && status !== 'playing') return 0;
+  const inMenu = menu === 'nightmare' || menu === 'normal';
+  if (!inMenu && status !== 'playing') return 0;
   const gain = cfg.gain * musicGainFactor(url, cfg) * volumeGain(volume);
-  return paused && !nmMenu ? gain * cfg.pausedFactor : gain;
+  return paused && !inMenu ? gain * cfg.pausedFactor : gain;
 }
 
 // Übergang von current zu next: null = nichts zu tun, sonst { target, time } (Dauer der linearen Rampe in s).
