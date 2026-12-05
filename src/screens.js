@@ -327,6 +327,10 @@ export function bookView(card, view, progress, runs = {}, { endlessReady = true,
   if (view === 'nightmare') {
     const cond = badgeConditions(id);
     const goals = badgeSlots(progress, id).map((s, k) => ({ text: `${BADGE_TIERS[k]}: ${cond[k]}`, done: s.reached }));
+    if (!NIGHTMARE_MAP_ORDER.includes(id)) { // B-284: Karte ohne Albtraum (noNightmare), gesperrt wie eine Karte unter 3 Sternen
+      return { name, status: 'Nur Normal', nextHead: 'Kein Albtraum', next: 'Diese Karte gibt es nur im Normalmodus',
+        nextSub: `${name} hat keinen Albtraum.`, goals, primary: toNormal(), ribbon };
+    }
     if (!card.nightmare) {
       const { stars } = mapProgress(progress, id);
       return { name, status: 'Albtraum gesperrt', nextHead: 'So öffnest du ihn', next: `${STAR_COUNT} Sterne im Normalmodus`,
@@ -554,7 +558,7 @@ const WEB = { D: 130, Q: 64, K: 56 };
 // Lage der Stimmungs-Teile (rein, testbar): Mondstrahl, Mondfleck, Kerzen mittig in den Buchlücken, Spinnweben, Fledermäuse und Irrlichter (nur D)
 export function shelfMood(L) {
   const beam = { x: L.x0 + 0.56 * L.W, w: 0.28 * L.W, h: L.board.y };
-  const spot = { x: beam.x - Math.tan((22 * Math.PI) / 180) * L.board.y, y: L.board.y - (L.size === 'D' ? 6 : 6), w: beam.w, h: L.size === 'D' ? 31 : 17 };
+  const spot = { x: beam.x - Math.tan((22 * Math.PI) / 180) * L.board.y, y: L.board.y - 6, w: beam.w, h: L.size === 'D' ? 31 : 17 };
   const [cw, ch] = CANDLE[L.size];
   const candles = L.books.slice(0, -1).map((b, i) => {
     const cx = (b.x + b.w + L.books[i + 1].x) / 2;
@@ -747,8 +751,9 @@ export function mountStartScreen(root, opts) {
   const bookBack = root.querySelector('#book-back');
   let bookId = MAP_BOOKS[0]?.id ?? null;
   let onShelf = !!shelf;
-  // B-266: in der Albtraum-Ansicht nur Karten mit Albtraum
-  const modeCards = () => (view === 'endless' ? ecards : view === 'nightmare' ? cards.filter((c) => NIGHTMARE_MAP_ORDER.includes(c.id)) : cards);
+  // B-266: in der Albtraum-Ansicht nur Karten mit Albtraum. B-284: mit Regal zeigt das Buch alle seine Karten,
+  // eine Karte ohne Albtraum ist dort eine gesperrte Zeile „nur Normal“ (Wechsel behält die gewählte Karte)
+  const modeCards = () => (view === 'endless' ? ecards : view === 'nightmare' && !shelf ? cards.filter((c) => NIGHTMARE_MAP_ORDER.includes(c.id)) : cards);
   // B-284: nur die Karten des aufgeschlagenen Buchs, in dessen Reihenfolge (leer: alle, z. B. Buch ohne Karte im Modus)
   const viewCards = () => {
     const all = modeCards();
@@ -873,7 +878,6 @@ export function mountStartScreen(root, opts) {
     book.style.setProperty('--book-a', `var(--book-${k}-a)`);
     book.style.setProperty('--book-b', `var(--book-${k}-b)`);
     book.classList.toggle('nm', view === 'nightmare');
-    // Register Albtraum gesperrt, solange keine Karte 3 Sterne hat (nur im Buch; im Regal bleibt der Umschalter frei)
     if (nmReg) { // B-284 Teil C: Sperre gilt im Regal und im Buch; Schloss im Knopf
       const locked = nmLocked();
       if (locked) nmReg.setAttribute('aria-disabled', 'true');

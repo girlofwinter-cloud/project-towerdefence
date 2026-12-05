@@ -52,7 +52,7 @@
   --book-1-a: #5f9a3c; --book-1-b: #2f5a26; --book-2-a: #5a4a7a; --book-2-b: #2e2446; --book-3-a: var(--flag-red); --book-3-b: #7a2a1c;
   --shelf-bracket: var(--stone-line); --map-meadow-1: #9bd25a; --castle-icon-a: #cfc8bb;
   /* B-284 Teil C: Albtraum-Regal und Albtraum-Buch (Abzeichen-Platz, Kerzen, Pergament, Nachtschleier, Stimmung) */
-  --nm-badge-empty-a: #4e4060; --nm-badge-empty-b: #2e2538; --nm-wax-a: #e8dcc0; --nm-wax-b: #b8a88a;
+  --nm-bark: #4e4060; --nm-bark-b: #2e2538; --nm-badge-empty-a: var(--nm-bark); --nm-badge-empty-b: var(--nm-bark-b); --nm-wax-a: #e8dcc0; --nm-wax-b: #b8a88a;
   --nm-parchment-a: #cdb98c; --nm-parchment-b: #bca679; --nm-parchment-edge: #8a7550; --nm-shade: rgba(14,11,26,.38);
   --nm-moon: #d8f0ff; --nm-warm-light: #ffe2a0; --nm-fog: #c8d4f0; --nm-bush: #1e1a2c; --nm-eye-red: #ff3a3a; --nm-soulflame-core: #e6f6ff;
   --nm-rune-core: #f0dcff; --nm-rune-deep: #8a4aff; --nm-iron-dark: #4a4660; --badge-bronze-b: #8a4f24; --badge-silver-a: #ffffff; --badge-silver-b: #8f9aa6;
@@ -1334,3 +1334,5 @@ body.on-shelf .ob-hint:not([hidden]) { display: block; position: absolute; left:
 /* Tisch bei Nacht (Buch offen im Albtraum): Bretter wie die Nachtwand, waagrecht */
 body.on-book #start-screen.nightmare { background: radial-gradient(ellipse 60% 55% at 50% 0, color-mix(in srgb, var(--night-ember) 16%, transparent), transparent),
   repeating-linear-gradient(180deg, var(--night-card-b) 0 158px, var(--night-b) 158px 161px, var(--nm-wood-moss-b) 161px 319px, var(--night-b) 319px 322px); }
+/* 740x360: Titelschild etwas schmaler, damit es den Umschalter nicht berührt */
+@media (orientation: landscape) and (max-height: 369.98px) { #start-screen.shelf .start-titles { padding: 0 14px; } }

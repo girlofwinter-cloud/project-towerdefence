@@ -55,8 +55,9 @@ test('B-184 1280x800: Umschalter, Slots, Albtraum-Knopf und Gold-Chip in Sollgr�
   // B-253/B-284 Teil B: Albtraum-Buch 1140 x 708, in der gewählten Zeile drei Abzeichen 24 statt Sternen
   const nm = await box(page, '.map-book');
   assert.deepEqual([Math.round(nm.width), Math.round(nm.height)], [1140, 708]);
-  assert.equal(await page.locator('.map-tab.current .ob-rating svg').count(), 3, 'drei Abzeichen');
-  const slot = await box(page, '.map-tab.current .ob-rating svg');
+  // B-284: gewählt ist die Zwergenmine („nur Normal“), die Abzeichen stehen in der offenen Zeile des Buchs
+  assert.equal(await page.locator('.map-tab:not(.locked) .ob-rating svg').count(), 3, 'drei Abzeichen');
+  const slot = await box(page, '.map-tab:not(.locked) .ob-rating svg');
   assert.deepEqual([Math.round(slot.width), Math.round(slot.height)], [24, 24]);
   assert.ok(await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight), 'kein Scrollen');
   // B-253: die Bedingungen der Abzeichen stehen als Ziele im Buch (ersetzt den Hover-Hinweis, auch auf Touch lesbar)
@@ -213,7 +214,8 @@ test('B-191/B-253 1280x800: Albtraum-Buch 1140 x 708 mit Zeilen 56 und Lücke 8,
   const tabs = await page.$$eval('.map-tab', (bs) => bs.map((b) => ({ cur: b.classList.contains('current'), ...b.getBoundingClientRect().toJSON() })));
   // B-266: Reiter je Karte mit Albtraum; B-284: nur die des aufgeschlagenen Buchs
   const curMap = await page.locator('.map-tab').first().getAttribute('data-map');
-  assert.equal(tabs.length, MAP_BOOKS.find((bk) => bk.maps.includes(curMap)).maps.filter((id) => NIGHTMARE_MAP_ORDER.includes(id)).length);
+  // B-284: im Albtraum alle Karten des Buchs, Karten ohne Albtraum als gesperrte Zeile „nur Normal“
+  assert.equal(tabs.length, MAP_BOOKS.find((bk) => bk.maps.includes(curMap)).maps.length);
   const leftPage = await box(page, '.page-l');
   for (const r of tabs) assert.ok(Math.abs(r.height - 56) <= 1 && r.x >= leftPage.x && r.right <= leftPage.x + leftPage.width, `Zeile ${r.width} x ${r.height}`);
   for (let i = 1; i < tabs.length; i++) assert.ok(Math.abs(tabs[i].top - tabs[i - 1].bottom - 8) <= 1, 'Lücke 8');
