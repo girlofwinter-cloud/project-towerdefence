@@ -397,7 +397,7 @@ Erzeugt aus `tokens.json` mit `node scripts/design-tokens.mjs`. Nicht von Hand �
 | `bad-soft` | `#ff9a8a` | Weiche Warnung: Gold verpasst auf dunklem Holz (Albtraum-Design Runde 2, B-190–B-193). |
 | `badge-silver-hi` | `#e6ecf2` | Glanzlicht Silber-Medaille (Albtraum-Design Runde 2, B-190–B-193). |
 | `nm-warm-light` | `#ffe2a0` | 42 → 0) unter jedem Turm im Albtraum: „deine Türme sind die Lichter“. (Karte-Albtraum-Grundlage, B-194–B-199). |
-| `lamp-glow` | `{nm-warm-light} = #ffe2a0` | Warmes Lampenlicht im Normal-Regal: Lampenglas, Lampenschein, Lichtstrahl, Lichtfleck, Staub (Start-Regal-Normal-Deko, B-285). Alias, damit Normal-Code kein nm-Token nutzt. |
+| `lamp-glow` | `{nm-warm-light} = #ffe2a0` | Warmes Licht im Normal-Regal: Sonnenstrahl, Staub (Start-Regal-Normal-Deko, B-285). Alias, damit Normal-Code kein nm-Token nutzt. |
 | `nm-ice-1` | `#6a74aa` | Boden Dämmerblau (Karte-Eiswelt-Albtraum, B-194–B-199). |
 | `nm-ice-2` | `#454e86` | Boden Dämmerblau (Karte-Eiswelt-Albtraum, B-194–B-199). |
 | `nm-ice-3` | `#323a6e` | Boden Dämmerblau (Karte-Eiswelt-Albtraum, B-194–B-199). |

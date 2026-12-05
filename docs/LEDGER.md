@@ -695,3 +695,8 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 - Ergebnis: fertig, Branch agent/eis-fluss-ende; WATER_SHAPE läuft rechts (nach Bogen waagerecht) und unten 4000 Entwurfs-px weiter, Verlauf in festen Koordinaten, Sperrzonen für Randbäume entlang der Verlängerung
 - Tests: npm test 939 grün (neuer Test B-286 in render.test.js), e2e 169 grün
 - Offen: Mensch schaut im breiten Fenster
+
+### 2026-12-05 – Normal-Regal: Pflanze statt Lampe, dezenter Sonnenstrahl (agent/regal-sonnenstrahl)
+- Lampe + Schein raus, Topfpflanze in Lücke 1; Sonnenstrahl wie Mondstrahl (hinter Büchern), Staub D 4 / Q 2 / K 2, blass.
+- Optik-Zähltests angepasst (Lampe→Pflanze, Strahl 0→1, Staub 10/6/4→4/2/2, Staub im Strahl statt Lampenschein).
+- npm test grün, e2e screens grün.
