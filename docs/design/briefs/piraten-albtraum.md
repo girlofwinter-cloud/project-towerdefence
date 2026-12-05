@@ -15,7 +15,7 @@ Die Pirateninseln bekommen eine Albtraum-Fassung; der designer zeichnet zwei Kon
 ## Details
 - **A Seeschlacht im Abendrot:** Himmel und Meer in Orange und Rot; Marineschiffe, brennende Wracks, Mündungsfeuer im Rand und auch auf dem Feld (Rauchschwaden, Einschläge im Wasser zwischen den Inseln). Alles reine Optik, darf Türme, Gegner und Weg nicht verdecken.
 - **B Eisige Nordsee:** verschneite Inseln, das Piratenschiff steckt im Eis, Eisschollen, Polarlicht. Wie das Wasser aussieht, entscheidet der designer; es muss sofort klar sein, was bebaubar ist (nur die Inseln).
-- Kreativität: Der designer darf und soll mutig sein und eigene Ideen einbringen (Mensch 05.12.: „lieber mutig“). Grenzen sind nur Lesbarkeit, kein Grusel und die Spiel-Logik.
+- Kreativität: Der designer darf und soll mutig sein und eigene Ideen einbringen (Mensch 05.12.: „lieber mutig“, „lieber zu viel als langweilig“). Grenzen sind nur Lesbarkeit, kein Grusel und die Spiel-Logik.
 - Lesbarkeit: Türme, Gegner, Lebensbalken, Reichweiten und Bauvorschau sind überall voll hell.
 - Maßstab: `docs/design/karten-referenz/` (Niveau Runde 2). Vorhandene Effekte wiederverwenden (Rauch/Glut vom Vulkan, Wasser/Brücken der Pirateninseln), Neues begründen. Außenrand für breite Fenster gehört in den Entwurf. Statische Optik als SVG-Szene (wie `pirates-scene.js`).
 
