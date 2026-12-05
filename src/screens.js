@@ -9,7 +9,7 @@ import { badgeSvg, HORN_L, HORN_R, FACE, EYE_L, EYE_R } from './badge-art.js';
 import { createGame } from './game.js';
 import { drawTowerFigure, towerFootY } from './render-towers.js';
 import { buildPaintedSvg, rasterizePainted, paletteFor } from './render-painted.js';
-import { rasterizeSceneThumb, sceneGround } from './painted-pirates.js'; // B-289: Karten mit fertiger Szene-SVG
+import { rasterizeSceneThumb, sceneGround, sceneFor } from './painted-pirates.js'; // B-289: Karten mit fertiger Szene-SVG
 
 export const STAR_COUNT = STAR_LIVES_SHARE.length;
 
@@ -216,7 +216,7 @@ function thumbFor(mapId, night = false) {
   const key = `${mapId}|${night ? 'night' : 'day'}`;
   if (!thumbCache.has(key)) {
     thumbCache.set(key, thumbQueue = thumbQueue.then(() => new Promise((r) => setTimeout(r, 0)))
-      .then(() => (thumbSource(mapId) === 'scene' ? rasterizeSceneThumb(MAPS[mapId].theme.painted.scene, THUMB_SCALE)
+      .then(() => (thumbSource(mapId) === 'scene' ? rasterizeSceneThumb(sceneFor(MAPS[mapId].theme.painted.scene, night ? 'nightmare' : 'normal'), THUMB_SCALE)
         : rasterizePainted(buildPaintedSvg(createGame({ mapId }), { look: night ? 'nightmare' : 'normal' }), THUMB_SCALE)))
       .catch(() => null));
   }

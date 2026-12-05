@@ -2,7 +2,7 @@
 
 Erzeugt aus `tokens.json` mit `node scripts/design-tokens.mjs`. Nicht von Hand ändern.
 
-## Farben (619)
+## Farben (642)
 
 | Token | Wert | Verwendung |
 |---|---|---|
@@ -625,6 +625,29 @@ Erzeugt aus `tokens.json` mit `node scripts/design-tokens.mjs`. Nicht von Hand �
 | `pirate-star` | `#ff9a5a` | Karte Pirateninseln (B-289, Szene src/scenes/pirates-scene.js): Seestern. |
 | `pirate-bottle` | `#9fd8c4` | Karte Pirateninseln (B-289, Szene src/scenes/pirates-scene.js): Flaschenpost. |
 | `pirate-flower` | `#ffd36a` | Karte Pirateninseln (B-289, Szene src/scenes/pirates-scene.js): Blüten auf den Inseln. |
+| `map-pirate-nm-sea-1` | `#4a90b8` | Karte Pirateninseln im Albtraum (B-291, Szene src/scenes/pirates-nightmare-scene.js): Meer oben (Verlauf pirate-sea-nm, src/svg-figure.js). |
+| `map-pirate-nm-sea-2` | `#235a86` | Karte Pirateninseln im Albtraum (B-291, Szene src/scenes/pirates-nightmare-scene.js): Meer unten (Verlauf pirate-sea-nm). |
+| `map-pirate-nm-snow` | `#f5f8fc` | Karte Pirateninseln im Albtraum (B-291, Szene src/scenes/pirates-nightmare-scene.js): Schnee auf den Inseln (statt map-meadow-2), verschneite Palmen und Büsche, Orca-Fleck. |
+| `map-pirate-nm-snow-shadow` | `#d2e2ef` | Karte Pirateninseln im Albtraum (B-291, Szene src/scenes/pirates-nightmare-scene.js): Schneeschatten-Flecken (statt map-meadow-1). |
+| `map-pirate-nm-tuft` | `#7f9bb3` | Karte Pirateninseln im Albtraum (B-291, Szene src/scenes/pirates-nightmare-scene.js): Halme/Palmwedel-Linien (statt map-meadow-3), Kontur der Schneeflocken. |
+| `map-pirate-nm-shore` | `#9fadba` | Karte Pirateninseln im Albtraum (B-291, Szene src/scenes/pirates-nightmare-scene.js): Kiesel-Ufer (statt water-sand): bebaubar = weiß mit grauem Kiesel-Ring. |
+| `map-pirate-nm-shore-light` | `#c4ced8` | Karte Pirateninseln im Albtraum (B-291, Szene src/scenes/pirates-nightmare-scene.js): helle Kiesel (statt map-pirate-sand-light). |
+| `map-pirate-nm-ice` | `#eef8fd` | Karte Pirateninseln im Albtraum (B-291, Szene src/scenes/pirates-nightmare-scene.js): Eis-Oberseite, Eissaum (statt map-pirate-shallow), Eiszapfen. |
+| `map-pirate-nm-ice-edge` | `#8cc0da` | Karte Pirateninseln im Albtraum (B-291, Szene src/scenes/pirates-nightmare-scene.js): Schollenkante/Dicke. |
+| `map-pirate-nm-ice-shade` | `#a9d2e6` | Karte Pirateninseln im Albtraum (B-291, Szene src/scenes/pirates-nightmare-scene.js): Risse, Schattenfacette der Schollen. |
+| `map-pirate-nm-snow-ground-shadow` | `#9ab8d0` | Karte Pirateninseln im Albtraum (B-291, Szene src/scenes/pirates-nightmare-scene.js): Bodenschatten von Schneemann und Iglu. |
+| `map-pirate-nm-whirl` | `#1c4a6e` | Karte Pirateninseln im Albtraum (B-291, Szene src/scenes/pirates-nightmare-scene.js): Eisloch-Strudel, Iglu-Tür, Fahnentuch. |
+| `pirate-nm-monster` | `#86bfd0` | Karte Pirateninseln im Albtraum (B-291, Szene src/scenes/pirates-nightmare-scene.js): Seeungeheuer im Eis. |
+| `pirate-orca` | `#1f2630` | Karte Pirateninseln im Albtraum (B-291, Szene src/scenes/pirates-nightmare-scene.js): Orca (statt Hai) und Papageitaucher. |
+| `pirate-walrus` | `#a07a62` | Karte Pirateninseln im Albtraum (B-291, Szene src/scenes/pirates-nightmare-scene.js): Walross. |
+| `pirate-walrus-light` | `#c49a7c` | Karte Pirateninseln im Albtraum (B-291, Szene src/scenes/pirates-nightmare-scene.js): Walross hell. |
+| `pirate-walrus-dark` | `#7a5a46` | Karte Pirateninseln im Albtraum (B-291, Szene src/scenes/pirates-nightmare-scene.js): Walross dunkel. |
+| `pirate-seal` | `#8f9fae` | Karte Pirateninseln im Albtraum (B-291, Szene src/scenes/pirates-nightmare-scene.js): Robbe. |
+| `pirate-seal-dark` | `#7a8a99` | Karte Pirateninseln im Albtraum (B-291, Szene src/scenes/pirates-nightmare-scene.js): Robbe dunkel. |
+| `map-pirate-nm-aurora-1` | `#8effc0` | Karte Pirateninseln im Albtraum (B-291, Szene src/scenes/pirates-nightmare-scene.js): Polarlicht grün (Spiegelung im Wasser, Saum oben; Verlauf pirate-aurora-sky). |
+| `map-pirate-nm-aurora-2` | `#d0a4ff` | Karte Pirateninseln im Albtraum (B-291, Szene src/scenes/pirates-nightmare-scene.js): Polarlicht violett (Verläufe pirate-aurora-sky, pirate-aurora-veil). |
+| `map-pirate-nm-aurora-3` | `#6fe0d0` | Karte Pirateninseln im Albtraum (B-291, Szene src/scenes/pirates-nightmare-scene.js): Polarlicht türkis (Verlauf pirate-aurora-sky). |
+| `range-ring-snow` | `{ink} = #2b1a10` | Reichweitenkreis auf Schnee (B-291, nur Pirateninseln im Albtraum): Ring ink mit Alpha RANGE_STYLE.ringAlpha, gestrichelt [6, 5], Füllung ink 0,06 (RANGE_STYLE.snow, config.js); Weiß wäre auf map-pirate-nm-snow unsichtbar. |
 
 ## Schrift
 

@@ -329,7 +329,6 @@ export const MAPS = {
     // seed: Start der Zufallsquelle, wenn createGame keinen seed bekommt. snapDelay: s vom Sprung bis zum Zuschnappen
     // (dann ist der Gegner weg). Der Strudel bleibt reine Optik.
     hazards: [{ kind: 'shark', tile: [8, 11], bridge: [[7, 10], [8, 10]], minInterval: 12, maxInterval: 28, seed: 289, snapDelay: 0.25 }, { kind: 'whirl', tile: [13, 5] }],
-    noNightmare: true, // Albtraum kommt später (eigener Brief)
     noEndless: true,
     // gemalte Optik: fertige Szene-SVG (src/scenes/pirates-scene.js) statt gebauter Szene; Rückfall beim Laden: Wiesen-Palette
     theme: { painted: { scene: 'pirates' } },
@@ -537,6 +536,23 @@ export const PIRATE_MOTION = {
     splashSpeed: [60, 140], splashLife: [0.3, 0.5], splashSpread: 24, splashGap: 8 }, // Streuung bzw. Abstand still (px)
   whirl: { anchor: [590, 271.6], eyes: [[-6.8, -4.4], [6.8, -4.4]], spin: 6 },
   curl: { swing: 4, period: 3.2, phases: [0, -1.1, -2.2] },
+  // B-291 Albtraum „Eisige Nordsee“ (Bauvorlage Karte-Pirateninseln-Albtraum.md, figures.json): Orca statt Hai (Anker,
+  // Wippen, Biss wie shark), Fontäne spout alle period s, Schlüssel [Anteil, Deckkraft, Maßstab x, Maßstab y] um origin
+  // (Figur-px), danach unsichtbar. Polarlicht: Spiegelung im Wasser (aurora) und Saum oben (sky) pendeln je period s pro
+  // Richtung (Sinus) zwischen alpha[0] ohne Versatz und alpha[1] mit Versatz shift (Rahmen-px); still: Deckkraft bei
+  // reduced motion; rasterScale: Auflösung des einmal gerasterten Spiegelungsbilds (Geräte-px je Rahmen-px).
+  // Schnee: Ebene i fällt in periods[i] s um drift (Rahmen-px), umlaufend im Rahmen wrap [x0, y0, Breite, Höhe].
+  nm: {
+    spout: { period: 3.4, origin: [6, -8], keys: [[0, 0, 0.3, 0.3], [0.1, 1, 1, 1], [0.35, 0, 1.2, 1.3]] },
+    aurora: { period: 9, alpha: [0.5, 1], shift: [-26, 4], rasterScale: 2 },
+    sky: { period: 7, alpha: [0.55, 1], shift: [30, 0] },
+    stillAlpha: 0.75,
+    edgeFade: 160, // Polarlicht-Ebenen links und rechts über so viele Rahmen-px ausblenden (keine Kante am Szenenrand)
+    // Wellenfahne Nordsee (flag.svg) statt der Standard-Fahne: Fuß (Rahmen-px), Tuch cloth weht um pivot (Figur-px), Maßstab
+    // x/y pendelt je period s pro Richtung von 1 zu scale; Wellenzahl number [x, Grundlinie y, Schriftgröße] in Figur-px
+    flag: { foot: [70, 128], pivot: [2, -32], period: 1.2, scale: [0.9, 1.08], number: [15, -25, 18] },
+    snow: { periods: [14, 20], drift: [30, 680], wrap: [-190, -10, 1280, 680] },
+  },
 };
 export const DEFAULT_MAP_ID = 'meadow';
 
@@ -1654,6 +1670,8 @@ export const RANGE_STYLE = {
   ringAlpha: 0.75,
   ringWidth: 2,
   maxFillAlpha: 0.1,      // Obergrenze (Test)
+  // B-291: auf Schnee (Pirateninseln im Albtraum) ist Weiß unsichtbar: Ring und Fläche in ink, Ring gestrichelt
+  snow: { ring: '#2b1a10', fill: '#2b1a10', fillAlpha: 0.06, dash: [6, 5] },
 };
 
 // C4 Ringmenü (docs/design/elemente/Menue-Ring-Bauen.md, Menue-Ring-Turm.md). Maße in CSS-px, Winkel in Grad.
@@ -2179,6 +2197,7 @@ export const SOUND = {
         graveyard: { file: 'music-nightmare-graveyard', gain: 2.55 }, // Casket (Mensch 05.12.), RMS 0,049 (leise Aufnahme)
         race:    { file: 'music-nightmare-race', gain: 0.46 }, // Hyper Ultra-Racing (Mensch 05.12.), RMS 0,385; +3 dB (Mensch: zu leise)
         mine:    { file: null, gain: 1 }, // B-287a: Albtraum-Musik offen (Brief), bis dahin Kartentitel
+        pirates: { file: null, gain: 1 }, // B-291: Albtraum-Musik offen, bis dahin Kartentitel
       },
       menu: 'twin', // B-284: Startbildschirm in der Albtraum-Ansicht spielt den Albtraum-Titel dieser Karte (mit dessen gain)
     },
@@ -2205,6 +2224,7 @@ export const GOLD_CONDITIONS = {
   graveyard: { kind: 'noAbilities', label: 'ohne Fähigkeiten' },
   race:    { kind: 'noAbilities', label: 'ohne Fähigkeiten' }, // B-277: Albtraum auf dem Ring, Regel wie überall
   mine:    { kind: 'noAbilities', label: 'ohne Fähigkeiten' }, // B-287a: Bergwerk-Albtraum, Regel wie überall (Brief)
+  pirates: { kind: 'noAbilities', label: 'ohne Fähigkeiten' }, // B-291: Pirateninseln-Albtraum, Regel wie überall
 };
 
 // B-183: Albtraum-Abzeichen je Karte, Index + 1 = Stufe (1 Bronze: Welle 20 geschafft, 2 Silber: ohne Lebensverlust,
@@ -2291,6 +2311,9 @@ export const NM_FLOW = {
 };
 // B-194: warme Lichtinsel unter jedem Turm im Albtraum (nm-warm-light #ffe2a0, radial α 0,42 -> 0), Halbachsen in Kacheln
 export const NM_WARM_LIGHT = { color: 'rgba(255,226,160,0.42)', rx: 0.9, ry: 0.6, dy: 0.2 };
+// B-291: auf Schnee (Pirateninseln im Albtraum) wirkt warmes Licht und der dunkle Hof des Turm-Rings wie Schmutz: dort
+// heller, cremiger Schein (cream #fff3d2 bzw. nm-warm-light), ringYard ersetzt den ink-Hof hinter dem Bau-/Turm-Ring
+export const SNOW_LIGHT = { color: 'rgba(255,243,210,0.7)', ringYard: 'rgba(255,226,160,0.22)' };
 // Zusätze: Randlicht-Verlauf [Anteil, Deckkraft], Fußaura-Deckkraft, Dornen (bone), Elite-Innenring (Abstand
 // nach innen zum Goldring und Breite in Entwurfs-px), Umfärbung (Entsättigung, Anteil Schattenfarbe)
 export const NM_ENEMY_FX = {

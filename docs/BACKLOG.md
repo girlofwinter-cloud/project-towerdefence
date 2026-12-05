@@ -194,3 +194,14 @@ Reihenfolge (Mensch 29.11.): zuerst was alle Modi betrifft: B-259 (fertig, PR #1
   - Albtraum-Regal unverändert.
   - Vergleichsbilder 1280x800 und 844x390 im PR; Mensch schaut auf dem Testserver vor dem Merge.
 
+
+## Pirateninseln Albtraum: Eisige Nordsee (freigegeben 2026-12-05, Mensch wählte Variante B „so umsetzen“)
+
+### B-291: Pirateninseln im Albtraum als Eisige Nordsee
+- Status: offen
+- Aufwand: L
+- Idee: Albtraum der Pirateninseln freischalten (`noNightmare` entfällt) mit der Optik „Eisige Nordsee“: verschneite Inseln mit Kiesel-Ring, festgefrorenes Schiff, Polarlicht nur im Wasser, Schneefall, Orca statt Hai (gleiche Wirkung), Eisloch als Strudel. Statische Optik kommt als fertige SVG des designers (Bauvorlage `docs/design/elemente/Karte-Pirateninseln-Albtraum.md`, Brief `docs/design/briefs/piraten-albtraum.md`); developer codet nur Einbindung, Animation, Reichweiten-Kontur auf Schnee und fehlende Token.
+- Akzeptanzkriterien:
+  - Albtraum auf den Pirateninseln wählbar; Normal-Pirateninseln unverändert; perfektes Spiel bis Welle 20 möglich (Leitplanke), nicht leichter als Normal.
+  - Screenshot im Spiel gleicht dem Entwurf (1280/1920/2560/844); bebaubare Inseln und Reichweiten auf Schnee klar erkennbar; reduced motion stoppt Animationen.
+  - Nur Testserver bis zur Freigabe; Live entscheidet der Mensch.

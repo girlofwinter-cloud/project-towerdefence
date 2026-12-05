@@ -49,7 +49,7 @@ test('B-184 1280x800: Umschalter, Slots, Albtraum-Knopf und Gold-Chip in SollgrÃ
   const { ctx, page, errors } = await open({ width: 1280, height: 800 });
   assert.equal(await page.locator('#start-screen').getAttribute('class'), 'nightmare');
   assert.equal(await page.locator('.start-mode [data-mode="nightmare"]').getAttribute('aria-checked'), 'true');
-  assert.equal(await page.locator('.badge-count').getAttribute('aria-label'), 'Abzeichen 5 / 24');
+  assert.equal(await page.locator('.badge-count').getAttribute('aria-label'), 'Abzeichen 5 / 27'); // B-291: 9 Karten mit Albtraum
   // B-284 Teil B: im Buch sind nur die Register Normal | Albtraum sichtbar (132 / 150 breit)
   for (const b of await page.locator('.start-mode button:visible').all()) { const r = await b.boundingBox(); assert.ok(r.width >= 130 && r.height >= 44); }
   // B-253/B-284 Teil B: Albtraum-Buch 1140 x 708, in der gewÃ¤hlten Zeile drei Abzeichen 24 statt Sternen
@@ -57,7 +57,8 @@ test('B-184 1280x800: Umschalter, Slots, Albtraum-Knopf und Gold-Chip in SollgrÃ
   assert.deepEqual([Math.round(nm.width), Math.round(nm.height)], [1140, 708]);
   // B-284: gewÃ¤hlt ist die Zwergenmine, die Abzeichen stehen in den offenen Zeilen des Buchs
   // B-287a: Zwergenmine hat Albtraum, beide Zeilen von Kapitel 3 (Ring, Zwergenmine) offen mit je drei Abzeichen
-  assert.equal(await page.locator('.map-tab:not(.locked) .ob-rating svg').count(), 6, 'zweimal drei Abzeichen');
+  // B-291: Pirateninseln haben Albtraum, drei offene Zeilen mit je drei Abzeichen
+  assert.equal(await page.locator('.map-tab:not(.locked) .ob-rating svg').count(), 9, 'dreimal drei Abzeichen');
   const slot = await box(page, '.map-tab:not(.locked) .ob-rating svg');
   assert.deepEqual([Math.round(slot.width), Math.round(slot.height)], [24, 24]);
   assert.ok(await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight), 'kein Scrollen');
