@@ -716,3 +716,8 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 - 58 neue Tokens `nm-mine-*` im Design-System, TOKENS.md/tokens.css neu erzeugt, tokens.json nach Claude Design.
 - Backlog: B-287a (Palette, S), B-287b (Licht und Grusel im Rand, M), B-287c (Geister-Zwerge und Stollen-Augen, M).
 - Offen: `noNightmare`-Tests beim Bergwerk sind Spiel-Logik, Mensch entscheidet.
+
+## 2026-12-05 · Tests · Randwald-Pflicht entfernt
+- Ergebnis: Prüfung "Rahmenwald vorhanden" (mehr als 30 Randbäume je Karte) aus tests/painted.test.js entfernt, Wunsch des Menschen: künftige Karten ohne Wald
+- Tests: npm test 940 grün; Prüfungen "nichts auf Bauplätzen" bleiben
+- Offen: nichts
