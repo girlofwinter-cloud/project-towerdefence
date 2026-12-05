@@ -742,6 +742,11 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 - Tests: npm test 940 grün, e2e in der CI
 - Offen: nichts
 
+## 2026-12-05 · B-287a–c · Zwergenmine im Albtraum (orchestrator, developer, tester, reviewer)
+- Ergebnis: Branch agent/bergwerk-albtraum, PR offen, nur Testserver; Nachtpalette, Lichtinseln, Grusel im Rand, Geister-Zwerge, Stollen-Augen, Außenrand nach Bauvorlage
+- Tests: npm test 951, e2e 169, test:balance 32 + neu balance-albtraum-mine (Perfekt Welle 20 ohne Lebensverlust, Kanonen-Mix verliert W19)
+- Entscheidungen: Mensch gab Anpassung der noNightmare-Tests frei, Weg nm-mine-carved-b (Gegner-Kontur), Lichttest mit m-light, Probe-Formen-Test ohne mine + Ersatztest (b); Geist links a 90 für 2 Geister bei 1920
+
 ## 2026-12-05 · B-288 · Brief Pirateninseln (grillme)
 - Ergebnis: fertig, Branch agent/brief-piraten, nur Doku (Brief `docs/design/briefs/piraten.md`, IDEEN B-288 vorschlag)
 - Tests: keine (nur Doku)

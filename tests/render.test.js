@@ -1488,7 +1488,7 @@ test('B-190: Render im Albtraum zeichnet alle Typen ohne Fehler', async () => {
 test('B-193 nmWoodDeco: SVG ohne NaN für alle 5 Holzarten, Eisenband je Trenner, Zuordnung Karte -> Holz', async () => {
   const { nmWoodDeco, nmWoodKind, NM_WOOD_OF_MAP, NM_WOOD_KINDS, NM_WOOD_OVERHANG, NM_STYLE_NAME } = await import('../src/nm-wood.js');
   const { MAP_ORDER } = await import('../src/progress.js');
-  assert.deepEqual(NM_WOOD_OF_MAP, { meadow: 'moss', ice: 'ice', fork: 'rust', twin: 'iron', volcano: 'ember', graveyard: 'iron', race: 'iron' });
+  assert.deepEqual(NM_WOOD_OF_MAP, { meadow: 'moss', ice: 'ice', fork: 'rust', twin: 'iron', volcano: 'ember', graveyard: 'iron', race: 'iron', mine: 'iron' }); // B-287a: Bergwerk
   for (const id of MAP_ORDER.filter((m) => !MAPS[m].noNightmare)) { // B-266: jede Karte mit Albtraum
     assert.ok(NM_WOOD_KINDS.includes(nmWoodKind(id, true)), `Holz für ${id}`);
     assert.ok(NM_STYLE_NAME[id], `Stilname für ${id}`);
@@ -2497,4 +2497,39 @@ test('Render: Bergwerk-Augen am richtigen Ausgang, Flackern 2 Stufen, reduced mo
   assert.ok(r.every((x) => x[4] === S.eyeFlicker[0]), 'reduced motion: dauerhaft hell');
   assert.deepEqual(S.eyeFlicker, [1, 0.25]);
   assert.equal(S.eyePeriod, TUNNEL.warnTime);
+});
+
+// B-287b: Albtraum-Bergwerk: Warnung am Ausgang mit Staub nm-mine-dust (ink-Kontur), Grubenlaterne dieses Tors gold-light
+// (Glow r 30, Körper), nur am warnenden Ausgang; ohne Warnung und im Normal-Look keine gelbe Laterne
+test('B-287b Render: Albtraum-Bergwerk warnt mit Staub nm-mine-dust und gelber Laterne nur am warnenden Ausgang', async () => {
+  const { render } = await import('../src/render.js?tunnel-nm');
+  const { TUNNEL, TUNNEL_STYLE: S } = await import('../src/config.js');
+  const { nightmareOf } = await import('../src/nm-maps/index.js');
+  const lamps = nightmareOf('mine').gateLamps;
+  const run = (mode, warn) => {
+    const s = createGame({ mapId: 'mine', mode });
+    const e = spawnEnemy(s, 'grunt', 1, 1); // Weg 1: Ausgang (4,10)
+    const t = s.tunnels[1][0];
+    e.hidden = true;
+    e.dist = t.to - e.speed * TILE * TUNNEL.warnTime * (warn ? 0.5 : 2);
+    const arcs = [], rects = [];
+    const m = mockCtx({});
+    const ctx = new Proxy(m.ctx, { get: (o, k) => (k === 'arc' ? (...a) => { arcs.push([...a.slice(0, 3), o.fillStyle]); return o.arc(...a); }
+      : k === 'fillRect' ? (...a) => { rects.push([...a, o.fillStyle]); return o.fillRect(...a); } : o[k]) });
+    render(ctx, s, { reducedMotion: true });
+    return { arcs, rects, t };
+  };
+  const near = (x, y) => (q) => Math.abs(q[0] - x) < 1e-6 && Math.abs(q[1] - y) < 1e-6;
+  const [warned, other] = [lamps[2], lamps[1]]; // Laterne am Ausgang (4,10) bzw. (16,7)
+  const { arcs, rects, t } = run('nightmare', true);
+  for (const [dx, dy] of S.puffs) assert.deepEqual(arcs.filter(near(t.exit.x + dx, t.exit.y + dy)).map((q) => q[3]), [S.nightmare.puffFill], `Staub ${dx},${dy}`);
+  assert.equal(S.nightmare.puffFill, '#c8c0d8'); // nm-mine-dust
+  assert.deepEqual(arcs.filter(near(warned[0], warned[1] - 4)).map((q) => q[2]), [S.nightmare.lampR], 'Glow r 30 an der Laterne des Ausgangs');
+  assert.ok(rects.some((q) => near(warned[0] - 3.5, warned[1] - 9)(q) && q[4] === S.lampColor), 'Körper gold-light');
+  assert.ok(!arcs.some(near(other[0], other[1] - 4)) && !rects.some(near(other[0] - 3.5, other[1] - 9)), 'anderer Ausgang bleibt grün');
+  const calm = run('nightmare', false);
+  assert.ok(!calm.arcs.some(near(warned[0], warned[1] - 4)) && !calm.rects.some(near(warned[0] - 3.5, warned[1] - 9)), 'ohne Warnung keine gelbe Laterne');
+  const normal = run('normal', true);
+  assert.ok(!normal.arcs.some(near(warned[0], warned[1] - 4)), 'Normal-Look ohne Grubenlaterne');
+  assert.ok(normal.arcs.filter(near(normal.t.exit.x + S.puffs[0][0], normal.t.exit.y + S.puffs[0][1])).every((q) => q[3] === S.puffFill), 'Normal: Staub wie bisher');
 });

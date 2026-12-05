@@ -7,7 +7,7 @@
 // Neu gegenüber den anderen Karten (begründet in der Bauvorlage: kommt in keiner Karte vor): Berg, Tore, Gleis,
 // Canyonwände, Siedlung, Zwerge, Gong, Seilbahn. Wiederverwendet: Wegschichtung, Teilstücke, Büschel, Kiesel, weiche
 // Bodenflecken, Bodenschatten, Laternen-Glow; Rauch kommt aus der Bewegungsschicht (nm-maps/mine.js, Art smoke).
-import { TILE, PAINTED_STYLE, FRAME_MARGIN as M } from './config.js';
+import { TILE, PAINTED_STYLE, FRAME_MARGIN as M, NM_MOTION } from './config.js';
 
 const U = PAINTED_STYLE.unit;
 const K = TILE / U; // Entwurfs-px -> Rahmen-px
@@ -37,7 +37,7 @@ export const MINE_PEAKS = [[560, 222, 488, 640, 360], [470, 262, 414, 530, 345],
   [300, 392, 256, 360, 470], [360, 384, 300, 420, 482], [440, 384, 396, 500, 472], [480, 352, 450, 540, 445], [290, 452, 258, 350, 548],
   [350, 432, 292, 420, 572], [420, 440, 360, 482, 578], [468, 470, 420, 502, 550]];
 const VEINS = [0, 2, 4, 6, 10, 11, 14, 15];
-const MOUNT_CRYSTALS = [[600, 404, 0.8], [330, 540, 0.8], [430, 520, 0.7]]; // Spieltest Mensch 04.12.: höchstens 3 am Berg
+export const MOUNT_CRYSTALS = [[600, 404, 0.8], [330, 540, 0.8], [430, 520, 0.7]]; // Spieltest Mensch 04.12.: höchstens 3 am Berg
 // Flanken mit festem Versatz j_k = sin(i * 7.3 + k * 2.1) (fertige Polygone wie PEAK_POLYS der Bauvorlage)
 function peakPoly([ax, ay, bl, br, by], i) {
   const j = [0, 1, 2, 3, 4, 5].map((k) => Math.sin(i * 7.3 + k * 2.1));
@@ -50,6 +50,8 @@ function peakPoly([ax, ay, bl, br, by], i) {
   return [[bl, by], ...L, [ax - 3, ay + 3], [ax, ay], [ax + 3, ay + 3], ...R, [br, by]];
 }
 export const PEAK_POLYS = MINE_PEAKS.map(peakPoly);
+// Startpunkte (x0, y0) der Erzadern (oben am Gipfel), Rahmen-px; B-287b: Lichtschein im Albtraum
+export const VEIN_STARTS = VEINS.map((i) => { const [ax, ay, bl, , by] = MINE_PEAKS[i]; return [f(ax - (ax - bl) * 0.15), f(ay + (by - ay) * 0.3)]; });
 
 export function inPoly(x, y, poly) {
   let c = false;
@@ -125,7 +127,8 @@ function tuft(x, y, col, sc = 1) {
   const k = sc * 5;
   return `<path d="M${f(x - k)} ${f(y)} Q${f(x - k * 0.6)} ${f(y - k * 1.2)} ${f(x - k * 0.2)} ${f(y - k * 1.6)} M${f(x)} ${f(y)} L${f(x + k * 0.1)} ${f(y - k * 2)} M${f(x + k)} ${f(y)} Q${f(x + k * 0.7)} ${f(y - k * 1.1)} ${f(x + k * 0.3)} ${f(y - k * 1.5)}" fill="none" stroke="${col}" stroke-width="${f(1.6 * sc)}" stroke-linecap="round"/>`;
 }
-function crystal(x, y, sc, C) {
+// B-287b: crystal, lantern, bucketSvg und hash3 nutzt auch der Albtraum-Look (nm-maps/mine.js)
+export function crystal(x, y, sc, C) {
   const [a, b] = C.crystal, INK = C.ink;
   return `<g class="m-crystal">${[[-6, 0, 14, -0.3], [0, 2, 20, 0], [6, 1, 13, 0.35]].map(([dx, dy, h, ang]) => {
     const bx = x + dx * sc, by = y + dy * sc, tx = bx + Math.sin(ang) * h * sc, ty = by - Math.cos(ang) * h * sc, w = 4 * sc;
@@ -141,7 +144,7 @@ function boulder(x, y, sc, C) {
     + `<path d="M${f(x + w * 0.1)} ${f(y + h * 0.65)} Q${f(x + w * 0.7)} ${f(y + h * 0.4)} ${f(x + w * 0.8)} ${f(y - h * 0.1)}" fill="none" stroke="${rd}" stroke-width="${f(3 * sc)}" stroke-linecap="round" opacity="0.8"/>`
     + `<path d="M${f(x - w * 0.75)} ${f(y - h * 0.35)} Q${f(x - w * 0.4)} ${f(y - h * 1.05)} ${f(x + w * 0.05)} ${f(y - h * 0.95)} Q${f(x - w * 0.2)} ${f(y - h * 0.55)} ${f(x - w * 0.75)} ${f(y - h * 0.35)} Z" fill="${C.rune}" stroke="${INK}" stroke-width="1"/></g>`;
 }
-function lantern(x, y, C) {
+export function lantern(x, y, C) {
   const INK = C.ink;
   return `<g class="m-lantern"><line x1="${x}" y1="${y}" x2="${x}" y2="${y + 14}" stroke="${INK}" stroke-width="2"/><circle cx="${x}" cy="${y - 4}" r="11" fill="url(#m-glow)"/>`
     + `<rect x="${x - 3.5}" y="${y - 9}" width="7" height="9" rx="1.5" fill="${C.goldA}" stroke="${INK}" stroke-width="1.5"/>`
@@ -296,7 +299,7 @@ function statue(C) {
     + `<rect x="${x - 4}" y="${y + 22}" width="8" height="6" fill="${C.rune}" stroke="${INK}" stroke-width="1.3"/></g>`;
 }
 // Kübel mit Kristallen am Seil, Aufhängung oben Mitte (x, y); B-283: wandert in der Bewegungsschicht
-function bucketSvg(x, y, C) {
+export function bucketSvg(x, y, C) {
   return `<line x1="${x}" y1="${y}" x2="${x}" y2="${y + 9}" stroke="${C.ink}" stroke-width="1.6"/><path d="M${x - 10} ${y + 9} H${x + 10} L${x + 7} ${y + 23} H${x - 7} Z" fill="${C.wood[1]}" stroke="${C.ink}" stroke-width="1.8" stroke-linejoin="round"/>${crystal(x, y + 11, 0.45, C)}`;
 }
 // Seil (Rahmen-px): Pfad, Kurve [x0, y0, Kontrollpunkt-y, x1] für die Bewegungsschicht, Aufhängung der Kübel
@@ -480,8 +483,7 @@ function mountainSvg(pieces, rnd, C) {
     if (distPath(pieces, x, y) < 22) continue;
     g += `<ellipse cx="${f(x)}" cy="${f(y)}" rx="${f(rx)}" ry="${f(ry)}" fill="${fill}" stroke="${INK}" stroke-width="1"/>`;
   }
-  for (const i of VEINS) {
-    const [ax, ay, bl, , by] = MINE_PEAKS[i], x0 = f(ax - (ax - bl) * 0.15), y0 = f(ay + (by - ay) * 0.3);
+  for (const [x0, y0] of VEIN_STARTS) {
     g += `<path class="m-vein" d="M${x0} ${y0} l-5 8 l4 5 l-6 9 l3 6" fill="none" stroke="${C.vein}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${f(x0 - 4)}" cy="${f(y0 + 19)}" r="1.8" fill="${C.vein}"/>`;
   }
   for (const [x, y, k] of MOUNT_CRYSTALS) g += crystal(x, y, k, C);
@@ -496,7 +498,7 @@ function mountainSvg(pieces, rnd, C) {
 // Alles liegt außerhalb des Canvas ab TERRACES.first px (Festungen, Wächter, Felswohnungen der Canyonwand bleiben frei).
 // Spieltest Mensch 05.12.: ruhiger, höchstens max Schichten je Seite, dahinter ruhige Felsfläche bis zum Bildrand
 export const TERRACES = { first: 44, width: 160, max: 3, jag: 20, rowStep: 40, decoStep: 110, home: 0.12, adit: 0.06, lamp: 0.07, ledge: 0.5 };
-function hash3(i, j, k) {
+export function hash3(i, j, k) {
   let h = (Math.imul(i + 7919, 73856093) ^ Math.imul(j + 104729, 19349663) ^ Math.imul(k + 31, 83492791)) >>> 0;
   h = Math.imul(h ^ (h >>> 15), 2246822519) >>> 0;
   h = Math.imul(h ^ (h >>> 13), 3266489917) >>> 0;
@@ -517,15 +519,23 @@ export function rimTerraces(ext = {}) {
       for (let j = Math.floor(y0 / Tz.decoStep); j * Tz.decoStep <= y1; j++) {
         const r = (q) => hash3(k, j, 10 + sd * 10 + q), y = f(j * Tz.decoStep + r(0) * 60), a = f(base + Tz.jag + 16 + r(1) * (Tz.width - Tz.jag - 32));
         const v = r(2);
-        if (r(7) < Tz.ledge) deco.push({ kind: 'ledge', a: f(base + Tz.jag + 4 + r(4) * 20), y: f(y + 40 + r(5) * 30), light: r(6) < 0.5 });
-        if (v < Tz.home) deco.push({ kind: 'home', a, y, ladder: r(3) < 0.6 });
-        else if (v < Tz.home + Tz.adit) deco.push({ kind: 'adit', a, y });
-        else if (v < Tz.home + Tz.adit + Tz.lamp) deco.push({ kind: 'lamp', a, y });
+        if (r(7) < Tz.ledge) deco.push({ kind: 'ledge', a: f(base + Tz.jag + 4 + r(4) * 20), y: f(y + 40 + r(5) * 30), light: r(6) < 0.5, j });
+        if (v < Tz.home) deco.push({ kind: 'home', a, y, ladder: r(3) < 0.6, j });
+        else if (v < Tz.home + Tz.adit) deco.push({ kind: 'adit', a, y, j });
+        else if (v < Tz.home + Tz.adit + Tz.lamp) deco.push({ kind: 'lamp', a, y, j });
       }
       out[side].push({ edge, deco });
     }
   }
   return out;
+}
+// B-287b/c: Zusatz im Außenrand ganz sichtbar? need = { side 'l'/'r', a Abstand nach außen, y, fit?, corner? } in Rahmen-px,
+// ext = Seitenzonen in Rahmen-px. Sichtbar, wenn die Seitenzone bis a + fit reicht; corner: nicht im Eckbereich der Bildecken
+export function rimFits(need, ext = {}) {
+  const R = NM_MOTION.rim, reach = (need.side === 'l' ? ext.l : ext.r) || 0;
+  if (reach < need.a + (need.fit ?? R.fit)) return false;
+  if (!need.corner || reach - need.a >= R.corner) return true;
+  return need.y + (ext.t || 0) >= R.corner && 2 * M + 14 * T + (ext.b || 0) - need.y >= R.corner;
 }
 // Stolleneingang: gemeißelter Bogen, dunkle Öffnung, Holzstempel (Fuß unten Mitte bei x, y)
 function aditSvg(x, y, C) {
@@ -542,7 +552,8 @@ function ladderSvg(x, y, h, C) {
   return g;
 }
 // Terrassen: außen zuletzt gezeichnet (Fläche vom Bildrand bis zur Kante), dazu Schatten am Fuß, Lichtkante, Deko
-function terracesSvg(ext, C) {
+// opts (B-287b/c, Albtraum): fit = Deko nur ganz im sichtbaren Rand, avoid = [[x, y], …] ohne Deko im Umkreis 30 px
+function terracesSvg(ext, C, opts = {}) {
   const W = 2 * M + 20 * T, INK = C.ink, [rl, r, rd] = C.rock, T2 = rimTerraces(ext);
   let g = '<g class="m-terraces">';
   for (const side of ['l', 'r']) {
@@ -555,6 +566,8 @@ function terracesSvg(ext, C) {
       g += `<path d="M${line}" transform="translate(${side === 'l' ? -5 : 5} 0)" fill="none" stroke="${rl}" stroke-width="3" stroke-opacity="0.8" stroke-linejoin="round"/>`;
       for (const d of deco) {
         const x = +X(d.a);
+        if (opts.fit && !rimFits({ side, a: d.a, y: d.y }, ext)) continue;
+        if (opts.avoid?.some(([ax, ay]) => Math.hypot(ax - x, ay - d.y) < 30)) continue;
         if (d.kind === 'home') g += homeSvg(x, d.y, C) + (d.ladder ? ladderSvg(x + 10, d.y + 2, 30, C) : '');
         else if (d.kind === 'adit') g += aditSvg(x, d.y, C);
         else if (d.kind === 'ledge') g += `<path d="M${x} ${d.y} q${side === 'l' ? -14 : 14} -3 ${side === 'l' ? -30 : 30} 1" fill="none" stroke="${d.light ? rl : rd}" stroke-width="3" stroke-linecap="round" opacity="0.7"/>`;
@@ -567,7 +580,7 @@ function terracesSvg(ext, C) {
 
 // Alles über Weg und Boden: Berg, Tore, Bergtor, Siedlung, Festungen, Gong, Licht-Farbstich. Rahmen-px.
 // ext: Seitenzonen in Rahmen-px (render-painted.js; ohne = nur Canvas, dann keine Terrassen)
-export function mineOverSvg(sc, c, ext = {}) {
+export function mineOverSvg(sc, c, ext = {}, opts = {}) {
   const C = c.mine, L = MINE_LAYOUT, rnd = rng(47), pieces = framePieces(sc.paths);
   const s = [mountainSvg(pieces, rnd, C)];
   for (const g of sc.mine.gates) {
@@ -589,7 +602,7 @@ export function mineOverSvg(sc, c, ext = {}) {
   for (const [x, y, w, roof] of L.housesTop) s.push(house(x, y, w, roof, false, C));
   s.push(forge(...L.forgeTop, C));
   for (const fo of sc.castles) s.push(fortress(fo.side, fo.y, C));
-  s.push(terracesSvg(ext, C)); // nach den Festungen: deren Fels läuft unter den Terrassen aus
+  s.push(terracesSvg(ext, C, opts)); // nach den Festungen: deren Fels läuft unter den Terrassen aus
   for (const fl of sc.flags) if (fl.kind === 'gong') s.push(gongSvg(c.gong, C));
   s.push(`<rect x="-600" y="-400" width="2100" height="1460" fill="url(#m-light)"/>`);
   return s.join('');

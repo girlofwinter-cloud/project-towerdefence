@@ -460,7 +460,8 @@ test('B-194 (alle Karten): Albtraum-SVG deterministisch, ohne Vignette, mit Albt
     const a = buildPaintedSvg(s, { look: 'nightmare' });
     assert.equal(a, buildPaintedSvg(s, { look: 'nightmare' }), `${id}: deterministisch`);
     assert.ok(!a.includes('vignette-field') && !a.includes('vignette-frame'), `${id}: keine Vignette`);
-    assert.ok(a.includes('url(#p-sun)') && a.includes('url(#p-grain)'), `${id}: Licht und Korn bleiben`);
+    // B-287a (Mensch 05.12.): das Bergwerk hat statt p-sun seinen eigenen diagonalen Farbstich m-light (B-282, mineOverSvg)
+    assert.ok(a.includes(id === 'mine' ? 'url(#m-light)' : 'url(#p-sun)') && a.includes('url(#p-grain)'), `${id}: Licht und Korn bleiben`);
     assert.ok(a.includes(NM_MAPS[id].painted.ground[0]), `${id}: Albtraum-Boden`);
     assert.equal(paletteFor(id, 'nightmare').ground[0], NM_MAPS[id].painted.ground[0]);
     const n = buildPaintedSvg(createGame({ mapId: id }));
@@ -473,7 +474,9 @@ test('B-194 (alle Karten): keine Albtraum-Rand-Deko auf einer bebaubaren Kachel 
   const { NM_MAPS } = await import('../src/nm-maps/index.js');
   const bush = { w: 80, h: 50, svg: () => '<path d="M2 48 H78"/>', eyes: [[34, 30]] };
   const tall = { w: 120, h: 180, svg: () => '<path d="M60 180 V0"/>', eyes: [[59, 136]] };
-  for (const id of MAP_IDS.filter((m) => !MAPS[m].noNightmare)) { // B-266: jede Karte mit Albtraum
+  // B-287a (Mensch 05.12.): Bergwerk ausgenommen (kein Rahmenwald, Berg statt Hindernis-Figuren); Ersatz ist der
+  // eigene Test „B-287b (b)“ in tests/nm-maps-k3.test.js: kein Glow und keine Deko-Mitte auf bebaubaren Kacheln
+  for (const id of MAP_IDS.filter((m) => !MAPS[m].noNightmare && m !== 'mine')) { // B-266: jede Karte mit Albtraum
     const nm = NM_MAPS[id];
     const saved = { shapes: nm.shapes, frame: nm.frame, obstacle: nm.obstacle };
     // Probe-Formen wie in den Kartenvorlagen (Busch, Spukbaum), damit Reihe 1, Rahmen und Hindernisse geprüft werden

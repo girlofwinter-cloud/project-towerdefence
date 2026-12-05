@@ -587,8 +587,8 @@ test('B-284 Teil C Albtraum-Regal 1280x800: Look .nm, Abzeichen an Wiese, Schlö
   assert.equal(await page.locator('.shelf-bm[data-map="meadow"] .bm-slot').count(), 3, 'Wiese zeigt 3 Abzeichen-Plätze');
   assert.match(await page.locator('.shelf-bm[data-map="meadow"]').getAttribute('aria-label'), /1 von 3 Abzeichen/);
   assert.match(await text(page, '.shelf-bm[data-map="ice"] .bm-lock'), /3 Sterne/);
-  assert.match(await text(page, '.shelf-bm[data-map="mine"] .bm-lock'), /nur Normal/);
-  assert.match(await page.locator('.shelf-book[data-book="k3"]').getAttribute('aria-label'), /0 von 3 Abzeichen/);
+  assert.match(await text(page, '.shelf-bm[data-map="mine"] .bm-lock'), /3 Sterne/); // B-287a: Zwergenmine mit Albtraum
+  assert.match(await page.locator('.shelf-book[data-book="k3"]').getAttribute('aria-label'), /0 von 6 Abzeichen/);
   const st = await page.evaluate(() => {
     const r = (e) => e.getBoundingClientRect();
     const bk = [...document.querySelectorAll('.shelf-book')].map(r);
@@ -664,7 +664,7 @@ for (const [w, h, m, plant, glass, free, dust] of [[1280, 800, false, [26, 46], 
 // Bauvorlage Teil B: „Albtraum, Karte ohne Albtraum (Zwergenmine): Zeile ‚nur Normal‘, sonst wie gesperrt“ und
 // „Linke Seite hat genau so viele Zeilen wie das Buch Karten (3/3/2)“; Teil A: „Klick Lesezeichen: Buch offen mit dieser Karte gewählt“
 const ALL_THREE = { maps: Object.fromEntries(MAP_ORDER.map((id) => [id, { bestWave: MAX_WAVES, stars: 3 }])) };
-test('B-284 Albtraum: Lesezeichen Zwergenmine öffnet Kapitel 3 mit 2 Zeilen, Zwergenmine gewählt mit „nur Normal“; Register-Wechsel behält sie', async () => {
+test('B-284 Albtraum: Lesezeichen Zwergenmine öffnet Kapitel 3 mit 2 Zeilen, Zwergenmine gewählt (B-287a: mit Albtraum); Register-Wechsel behält sie', async () => {
   const { ctx, page, errors } = await open(undefined, ALL_THREE, {}, { shelf: true });
   await page.click('.start-mode [data-mode="nightmare"]');
   await page.waitForSelector('.shelf-view.nm');
@@ -672,7 +672,7 @@ test('B-284 Albtraum: Lesezeichen Zwergenmine öffnet Kapitel 3 mit 2 Zeilen, Zw
   await page.waitForSelector('.map-book-wrap:not([hidden])');
   assert.deepEqual(await page.$$eval('.ob-row', (r) => r.map((x) => x.dataset.map)), MAP_BOOKS[2].maps, 'Zeilen wie im Buch (2)');
   assert.equal(await current(page), 'mine', 'Lesezeichen wählt die Zwergenmine');
-  assert.match(await text(page, '.ob-row[data-map="mine"]'), /nur Normal/);
+  assert.doesNotMatch(await text(page, '.ob-row[data-map="mine"]'), /nur Normal/, 'B-287a: Zwergenmine hat Albtraum');
   assert.equal(await text(page, '.book-name'), MAPS.mine.name);
   // Register Normal und zurück Albtraum: Karte bleibt
   await page.click('.start-mode [data-mode="normal"]');
