@@ -97,7 +97,7 @@ export function detectSoundEvents(tr, state) {
 }
 
 // B-115: Ereignis-Töne aus Zustandswechseln, je Art höchstens einmal pro Frame:
-// { kind: 'build' }, { kind: 'upgrade' }, { kind: 'sell' }, { kind: 'waveStart' }, { kind: 'won' }, { kind: 'lost' }
+// { kind: 'build' }, { kind: 'upgrade' }, { kind: 'sell' }, { kind: 'waveStart' }, { kind: 'won' }, { kind: 'lost' }, { kind: 'sharkBite' }
 // Abgelehnte Aktionen ändern nichts und bleiben still. Neues Spiel oder Zeit rückwärts -> nur merken (wie oben).
 export function detectStateEvents(tr, state) {
   const out = [];
@@ -129,6 +129,12 @@ export function detectStateEvents(tr, state) {
   tr.wave = state.wave;
   if (state.status !== tr.status && (state.status === 'won' || state.status === 'lost')) out.push({ kind: state.status });
   tr.status = state.status;
+  // B-289: Hai schnappt zu (einmal je Biss)
+  for (const e of state.effects || []) {
+    if (!e || e.kind !== 'sharkSnap' || tr.seenEffects.has(e)) continue;
+    tr.seenEffects.add(e);
+    out.push({ kind: 'sharkBite' });
+  }
   return out;
 }
 

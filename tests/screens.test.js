@@ -826,13 +826,13 @@ test('B-284 shelfView: Summe je Buch und gesamt, Medaille bei geschafftem Albtra
   const v = shelfView(p, 'normal', { mapsOpen: true });
   const [k1, k2, k3] = v.books;
   assert.deepEqual([k1.sum, k1.max], [6, 9]);
-  assert.deepEqual([k2.sum, k2.max, k3.max], [0, 9, 6]);
-  assert.deepEqual([v.sum, v.max], [6, 24]);
+  assert.deepEqual([k2.sum, k2.max, k3.max], [0, 9, 9]); // B-289: Pirateninseln in Kapitel 3
+  assert.deepEqual([v.sum, v.max], [6, 27]);
   assert.equal(k1.label, 'Kapitel 1: Aufbruch, 6 von 9 Sternen. Kapitel aufschlagen');
   const [meadow, ice] = k1.maps;
   assert.deepEqual([meadow.stars, meadow.medal, meadow.badge, ice.medal], [3, true, 2, false]);
   assert.equal(meadow.label, 'Wiese: 3 von 3 Sternen, Albtraum geschafft. Kartenblatt mit dieser Karte öffnen');
-  assert.deepEqual(k3.maps.map((c) => c.id), ['race', 'mine']);
+  assert.deepEqual(k3.maps.map((c) => c.id), ['race', 'mine', 'pirates']);
   assert.equal(k3.maps[1].nmOpen, false, 'Zwergenmine ohne Albtraum');
   // ohne mapsOpen: gesperrte Karten zählen keine Sterne
   assert.equal(shelfView({ maps: {} }).books[1].maps[0].open, false);
@@ -995,4 +995,26 @@ test('B-285 shelfHtml: Normal mit Pflanze, Sanduhr, Sonnenstrahl, Messing, Präg
   const nm = shelfHtml(shelfView(emptyProgress(), 'nightmare'), L);
   assert.equal(count(nm, /shelf-lamp|shelf-plant|shelf-hourglass|shelf-sunbeam|shelf-sunspot|shelf-dust|brass-corner|sb-orn|sb-cap|shelf-grain|lamp-glow/g), 0);
   assert.equal(count(nm, /class="shelf-candle"/g), 2);
+});
+
+test('B-289 Vorschaubild: pirates aus der fertigen Szene (Meer-Türkis vorab, Hai und Strudel still), andere Karten wie bisher', async () => {
+  const { thumbSource, thumbGround } = await import('../src/screens.js');
+  const { drawSceneThumb } = await import('../src/painted-pirates.js');
+  const { paletteFor } = await import('../src/render-painted.js');
+  const { PIRATE_MOTION } = await import('../src/config.js');
+  assert.equal(thumbSource('pirates'), 'scene');
+  assert.equal(thumbGround('pirates'), '#6fdbe0'); // map-pirate-sea-1
+  for (const id of Object.keys(MAPS)) {
+    if (id === 'pirates') continue;
+    assert.equal(thumbSource(id), 'painted', id);
+    assert.equal(thumbGround(id), paletteFor(id).ground[1], id);
+  }
+  // Szene plus Figuren in Ruhepose (Hai genau am Anker, ohne Wippen)
+  const calls = [];
+  const ctx = new Proxy({}, { get: (_, k) => (...a) => { calls.push([k, ...a]); return k.startsWith('create') ? { addColorStop() {} } : undefined; }, set: () => true });
+  assert.equal(drawSceneThumb(ctx, 'pirates'), true);
+  assert.ok(calls.filter(([k]) => k === 'fill' || k === 'stroke').length > 600, 'Szene');
+  assert.ok(calls.some(([k, a, b]) => k === 'translate' && a === PIRATE_MOTION.shark.anchor[0] && b === PIRATE_MOTION.shark.anchor[1]), 'Hai still');
+  assert.ok(calls.some(([k, a, b]) => k === 'translate' && a === PIRATE_MOTION.whirl.anchor[0] && b === PIRATE_MOTION.whirl.anchor[1]), 'Strudel');
+  assert.equal(drawSceneThumb(ctx, 'meadow'), false);
 });

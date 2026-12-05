@@ -15,6 +15,7 @@ import { drawNightmareMotion, drawWarmLights } from './render-nightmare.js';
 import { nightmareOf } from './nm-maps/index.js';
 import { setHalo } from './sprites.js';
 import { lavaGeometry, lavaGlowSpots, drawLavaGlow } from './render-lava.js';
+import { rasterizeScene, drawPirateMotion, drawShark, sharkLeaps } from './painted-pirates.js';
 
 // Stil 1: ganzer Canvas (Feld + Rand). Zeichnet den Rand und verschiebt das Feld um FRAME_MARGIN;
 // render() selbst rechnet weiter in Feldkoordinaten (Eingabe: main.js zieht den Rand ab).
@@ -194,6 +195,7 @@ export function drawSideMotion(ctx, state, ui) {
   if (look !== 'nightmare' && painted?.status !== 'ready') return false;
   const scene = painted?.scene;
   drawNightmareMotion(ctx, state, now() / 1000, !!(ui && ui.reducedMotion), !!ui?.compactMotion, scene?.eyes ?? NO_EYES, scene?.marks ?? NO_MARKS, look, motionExt);
+  if (MAPS[state.mapId]?.theme?.painted?.scene === 'pirates') drawPirateMotion(ctx, now() / 1000, !!(ui && ui.reducedMotion), sharkBiteOf(state)); // B-289: Kringel im Rand
   return true;
 }
 // Fertiges Bild einer Karte samt Lage des Canvas darin (Geräte-px), für #backdrop in main.js; null solange keins da ist
@@ -233,8 +235,11 @@ function paintedFor(state, ctx) {
       e.loading = key;
       const size = { w, h, l: x.l, t: x.t, r: x.r, b: x.b };
       const kx = VIEW_WIDTH / w, ky = VIEW_HEIGHT / h; // Geräte-px -> Spiel-px
-      const svg = buildPaintedSvg(state, { scene: e.scene, ext: { l: x.l * kx, t: x.t * ky, r: x.r * kx, b: x.b * ky } });
-      rasterizePainted(svg, { width: w + x.l + x.r, height: h + x.t + x.b })
+      // B-289: Karten mit fertiger Szene-SVG (theme.painted.scene) zeichnen diese direkt, sonst gebaute Szene als Bild
+      const sceneName = MAPS[id].theme.painted.scene;
+      const full = { width: w + x.l + x.r, height: h + x.t + x.b };
+      (sceneName ? rasterizeScene(sceneName, full, size, e.scene.flags)
+        : rasterizePainted(buildPaintedSvg(state, { scene: e.scene, ext: { l: x.l * kx, t: x.t * ky, r: x.r * kx, b: x.b * ky } }), full))
         .then((cv) => {
           if (e.loading !== key) return; // inzwischen andere Größe angefordert
           e.loading = null;
@@ -305,6 +310,8 @@ export function render(ctx, state, ui) {
   drawParticles(ctx, true);
   // Stil 1: Türme und Gegner nach Fußpunkt sortiert (weiter unten = davor), Stufenmarken danach
   drawFigures(ctx, state, ui);
+  // B-289: springender Hai über den Gegnern (Zuschnappen sichtbar)
+  if (MAPS[state.mapId]?.theme?.painted?.scene === 'pirates' && sharkLeaps(sharkBiteOf(state), reduced)) drawShark(ctx, now() / 1000, reduced, sharkBiteOf(state));
   for (const t of state.towers) drawTowerBadge(ctx, t, displayLevel(state, t));
   for (const t of state.towers) if (t.stunned > 0) drawTowerStun(ctx, t, state.time, reduced, displayLevel(state, t), wailGlow); // B-214
   drawMasterTrails(ctx, state, reduced);
@@ -331,9 +338,14 @@ function drawGround(ctx, state, reduced = false) {
   if (painted) {
     drawPainted(ctx, painted); // Bild enthält Feld und Rand (HiDPI: in Geräte-px gerastert)
     if (!reduced && state.lava?.size) drawLavaGlow(ctx, glowSpotsFor(state), (typeof performance !== 'undefined' ? performance.now() : 0) / 1000);
-    return;
-  }
-  drawGroundPlain(ctx, state);
+  } else drawGroundPlain(ctx, state);
+  if (MAPS[state.mapId]?.theme?.painted?.scene === 'pirates') drawPirateMotion(ctx, now() / 1000, reduced, sharkBiteOf(state)); // B-289: Hai, Strudel, Kringel
+}
+
+// B-289: laufender Biss des Hais aus dem Logik-Ereignis sharkBite ({ u, x, y }) oder null
+export function sharkBiteOf(state) {
+  const e = (state.effects || []).find((fx) => fx.kind === 'sharkBite');
+  return e ? { u: 1 - e.ttl / e.max, t: e.max - e.ttl, life: e.max, snap: e.snap, x: e.x, y: e.y } : null;
 }
 
 function drawGroundPlain(ctx, state) {

@@ -559,7 +559,7 @@ import { detectStateEvents } from '../src/sound-events.js';
 import { prepareWave, applyCheats, forceEnd, clearEnemies } from '../src/test-tools.js';
 import { MAX_WAVES } from '../src/config.js';
 
-const EVENT_KINDS = ['build', 'upgrade', 'sell', 'coinBurst', 'waveStart', 'won', 'lost'];
+const EVENT_KINDS = ['build', 'upgrade', 'sell', 'coinBurst', 'waveStart', 'won', 'lost', 'sharkBite']; // B-289: Hai-Biss
 
 test('B-115: jede Ereignis-Art hat Synthese, Grenze und Aufnahmen; lauter als Schüsse; Lizenz und Größe', () => {
   assert.deepEqual(Object.keys(SOUND.events).sort(), [...EVENT_KINDS].sort());
@@ -1733,4 +1733,25 @@ test('Buch aufschlagen: Aufnahme je Modus, geladen, in LIZENZ.md, Albtraum tiefe
   assert.equal(p.gain, s.bookOpenNm.gain);
   assert.equal(p.rate, s.bookOpenNm.rate);
   assert.deepEqual(planSound({ kind: 'bookOpen' }, new Map()), { type: 'synth' });
+});
+
+test('B-289: Hai-Biss-Ton einmal je Zuschnappen (sharkSnap), nicht schon beim Sprung', async () => {
+  const { createGame, update, spawnEnemy } = await import('../src/game.js');
+  const { createSoundTracker, detectStateEvents } = await import('../src/sound-events.js');
+  const { MAPS, TILE } = await import('../src/config.js');
+  const { pointAt } = await import('../src/path.js');
+  const s = createGame({ mapId: 'pirates' });
+  const tr = createSoundTracker();
+  detectStateEvents(tr, s);
+  spawnEnemy(s, 'grunt', 1);
+  const e = s.enemies[0];
+  let d = 0;
+  while (!(Math.floor(pointAt(s.path, d).x / TILE) === 7 && Math.floor(pointAt(s.path, d).y / TILE) === 10)) d += 1;
+  e.dist = d + 10;
+  s.shark.timer = 1e-6;
+  update(s, 1 / 60);
+  assert.deepEqual(detectStateEvents(tr, s).filter((x) => x.kind === 'sharkBite'), [], 'Sprung still');
+  let n = 0;
+  for (let i = 0; i < Math.ceil(MAPS.pirates.hazards[0].snapDelay * 60) + 2; i++) { update(s, 1 / 60); n += detectStateEvents(tr, s).filter((x) => x.kind === 'sharkBite').length; }
+  assert.equal(n, 1);
 });

@@ -2,7 +2,7 @@
 
 Erzeugt aus `tokens.json` mit `node scripts/design-tokens.mjs`. Nicht von Hand ändern.
 
-## Farben (603)
+## Farben (619)
 
 | Token | Wert | Verwendung |
 |---|---|---|
@@ -609,6 +609,22 @@ Erzeugt aus `tokens.json` mit `node scripts/design-tokens.mjs`. Nicht von Hand �
 | `nm-mine-ghost-shade` | `#b8def0` | Geister-Zwerge Schatten (Karte-Bergwerk-Albtraum, B-287). |
 | `nm-mine-ghost-line` | `#5f93b0` | Geister-Zwerge Kontur (Karte-Bergwerk-Albtraum, B-287). |
 | `nm-mine-ghost-halo` | `#cfefff` | Geister-Zwerge Hof (Karte-Bergwerk-Albtraum, B-287). |
+| `map-pirate-sea-1` | `#6fdbe0` | Karte Pirateninseln (B-289, Szene src/scenes/pirates-scene.js): Meer oben (Verlauf pirate-sea, src/svg-figure.js). |
+| `map-pirate-sea-2` | `#2aa5b8` | Karte Pirateninseln (B-289, Szene src/scenes/pirates-scene.js): Meer unten (Verlauf pirate-sea). |
+| `map-pirate-shallow` | `#a8ece6` | Karte Pirateninseln (B-289, Szene src/scenes/pirates-scene.js): Flachwasser-Saum um die Inseln. |
+| `map-pirate-whirl` | `#1d7f9a` | Karte Pirateninseln (B-289, Szene src/scenes/pirates-scene.js): Strudel-Körper. |
+| `map-pirate-sand-light` | `#f3e3a6` | Karte Pirateninseln (B-289, Szene src/scenes/pirates-scene.js): helle Flecken auf dem Strand. |
+| `map-pirate-plank-light` | `#e7b77a` | Karte Pirateninseln (B-289, Szene src/scenes/pirates-scene.js): helle Planken der Seilbrücken. |
+| `pirate-shark` | `#7d93a8` | Karte Pirateninseln (B-289, Szene src/scenes/pirates-scene.js): Hai. |
+| `pirate-monster` | `#5fb06a` | Karte Pirateninseln (B-289, Szene src/scenes/pirates-scene.js): Seeungeheuer im Rand. |
+| `pirate-parchment` | `#f0dcae` | Karte Pirateninseln (B-289, Szene src/scenes/pirates-scene.js): Kompass/Pergament im Rand. |
+| `pirate-rock` | `#9aa3a8` | Karte Pirateninseln (B-289, Szene src/scenes/pirates-scene.js): Fels hell. |
+| `pirate-rock-dark` | `#6f787e` | Karte Pirateninseln (B-289, Szene src/scenes/pirates-scene.js): Fels dunkel. |
+| `pirate-crab` | `#e0603a` | Karte Pirateninseln (B-289, Szene src/scenes/pirates-scene.js): Krebs. |
+| `pirate-shell` | `#f7c9c0` | Karte Pirateninseln (B-289, Szene src/scenes/pirates-scene.js): Muscheln. |
+| `pirate-star` | `#ff9a5a` | Karte Pirateninseln (B-289, Szene src/scenes/pirates-scene.js): Seestern. |
+| `pirate-bottle` | `#9fd8c4` | Karte Pirateninseln (B-289, Szene src/scenes/pirates-scene.js): Flaschenpost. |
+| `pirate-flower` | `#ffd36a` | Karte Pirateninseln (B-289, Szene src/scenes/pirates-scene.js): Blüten auf den Inseln. |
 
 ## Schrift
 

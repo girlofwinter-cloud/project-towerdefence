@@ -879,6 +879,8 @@ test('B-103: jede Karte hat 2 bis 4 Hindernisse, nie auf Weg/Tor/Ziel, canBuild 
   for (const [id, m] of Object.entries(MAPS)) {
     // B-282 (Mensch, 04.12.): Bergwerk sperrt den ganzen gemalten Berg (57 Bergkacheln) statt weniger Einzelhindernisse
     if (m.theme?.painted?.mountain) assert.equal(m.obstacles.length, 57, `${id}: Bergkacheln`);
+    // Mensch 05.12. (Spieltest Pirateninseln zu leicht): 5 Palmengruppen, vier davon auf der Westinsel
+    else if (id === 'pirates') assert.equal(m.obstacles.length, 5, `${id}: Palmengruppen`);
     else assert.ok(m.obstacles.length >= 2 && m.obstacles.length <= 4, `${id}: ${m.obstacles.length} Hindernisse`);
     const s = createGame({ mapId: id });
     assert.equal(s.obstacles.size, m.obstacles.length);
@@ -4347,4 +4349,215 @@ test('B-281: Ring-Albtraum Flitzer, Fledermaus, Irrlicht in frühen Wellen stär
   assert.equal(modeModifiers('nightmare', 'meadow').earlyHp, undefined, 'andere Karten ohne');
   assert.deepEqual(modeModifiers('normal', 'race'), {}, 'Normalmodus ohne');
   assert.deepEqual(createGame({ mapId: 'race', mode: 'nightmare' }).modifiers.earlyHp, E, 'im Spiel gesetzt');
+});
+
+// ---------- B-289: Pirateninseln (grauer Weg) ----------
+test('B-289 Pirateninseln: Weg vom linken Rand über drei Inseln und Brücken rechts hinaus, Brücken auf dem Weg, Wasser nie auf dem Weg', () => {
+  const m = MAPS.pirates;
+  const w = m.waypoints;
+  assert.deepEqual(w[0], [-1, 3], 'Start links am Schiff');
+  assert.equal(w.at(-1)[0], COLS, 'Ausgang rechts zur Truhe');
+  for (let i = 1; i < w.length; i++) assert.ok(w[i][0] === w[i - 1][0] || w[i][1] === w[i - 1][1], `Segment ${i} gerade`);
+  const s = createGame({ mapId: 'pirates' });
+  const path = pathTiles(w);
+  assert.ok(path.size >= 46 && path.size <= 52, `Weglänge ${path.size} nahe am Vulkan`);
+  const island = new Set(m.islands.flat().map(([c, r]) => `${c},${r}`));
+  assert.equal(m.islands.length, 3, 'drei Inseln');
+  // Brücken: Wegkacheln, die nicht auf einer Insel liegen; genau die Wegkacheln über dem Wasser
+  const inField = (k) => { const [c, r] = k.split(',').map(Number); return c >= 0 && c < COLS && r >= 0 && r < ROWS; };
+  const overWater = [...path].filter((k) => inField(k) && !island.has(k)).sort();
+  assert.deepEqual(m.bridges.map(([c, r]) => `${c},${r}`).sort(), overWater);
+  for (const [c, r] of m.bridges) assert.ok(s.blocked.has(`${c},${r}`), `Brücke ${c},${r} auf dem Weg`);
+  for (const k of s.water) assert.ok(!s.blocked.has(k), `Wasser ${k} nicht auf dem Weg`);
+  // jede Kachel ist genau eins: Insel oder Brücke oder Wasser
+  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+    const k = `${c},${r}`;
+    assert.equal([island.has(k), m.bridges.some(([a, b]) => a === c && b === r), s.water.has(k)].filter(Boolean).length, 1, k);
+  }
+  // Wasser zwischen den Inseln: die Brücken überspannen echtes Wasser (Nachbarn quer zur Laufrichtung sind Wasser)
+  assert.ok(s.water.has('7,9') && s.water.has('7,11') && s.water.has('8,9') && s.water.has('8,11'), 'Brücke West-Mitte über Wasser');
+  assert.ok(s.water.has('13,6') && s.water.has('13,8'), 'Brücke Mitte-Schatzinsel über Wasser');
+  // Albtraum und Endlos vorerst aus
+  assert.equal(m.noNightmare, true);
+  assert.equal(m.noEndless, true);
+});
+
+test('B-289 Pirateninseln: Bauen nur auf Inseln, Wasser abgelehnt, Baufläche mindestens 48 % der freien Kacheln', () => {
+  const s = createGame({ mapId: 'pirates' });
+  s.gold = 99999;
+  assert.deepEqual(canBuild(s, 7, 5), { ok: false, reason: 'Hier ist Wasser' });
+  assert.equal(buildTower(s, 'arrow', 7, 5).ok, false);
+  assert.ok(canBuild(s, 3, 7).ok, 'Westinsel');
+  assert.ok(canBuild(s, 11, 12).ok, 'Mittelinsel');
+  assert.ok(canBuild(s, 17, 9).ok, 'Schatzinsel');
+  assert.equal(buildTower(s, 'arrow', 3, 7).ok, true);
+  assert.match(canBuild(s, ...MAPS.pirates.obstacles[0]).reason, /Palme|Fels/);
+  let free = 0, buildable = 0;
+  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+    if (s.blocked.has(`${c},${r}`)) continue;
+    free++;
+    if (canBuild(s, c, r).ok || (c === 3 && r === 7)) buildable++;
+  }
+  assert.ok(buildable / free >= 0.48, `Baufläche ${(100 * buildable / free).toFixed(1)} %`);
+  // Mensch 05.12. (Spieltest zu leicht): statt höchstens 2 jetzt 5 Hindernisse, die neuen drei auf bebaubaren Kacheln der Westinsel
+  assert.equal(MAPS.pirates.obstacles.length, 5);
+  const west = MAPS.pirates.islands[0];
+  for (const [c, r] of [[3, 5], [3, 8], [5, 2]]) {
+    assert.ok(MAPS.pirates.obstacles.some(([a, b]) => a === c && b === r), `${c},${r} Hindernis`);
+    assert.ok(west.some(([a, b]) => a === c && b === r), `${c},${r} auf der Westinsel`);
+    assert.ok(!s.blocked.has(`${c},${r}`) && !s.flagTiles.has(`${c},${r}`) && !MAPS.pirates.bridges.some(([a, b]) => a === c && b === r), `${c},${r} nicht auf Weg, Brücke, Fahne`);
+    assert.match(canBuild(s, c, r).reason, /Palme|Fels/);
+  }
+});
+
+test('B-289 Pirateninseln: Gegner haben 10 % mehr Leben als auf der Wiese (Spieltest Mensch 05.12.)', () => {
+  assert.equal(mapModifiers('pirates').enemyHp, 1.1);
+  for (const type of ['grunt', 'tank', 'boss']) {
+    const a = spawnEnemy(createGame({ mapId: 'meadow' }), type, 10, 0);
+    const b = spawnEnemy(createGame({ mapId: 'pirates' }), type, 10, 0);
+    assert.ok(Math.abs(b.maxHp - a.maxHp * 1.1) <= 1, `${type}: ${b.maxHp} vs ${a.maxHp}`); // Rundung
+    assert.equal(b.speed, a.speed, type);
+  }
+});
+
+test('B-289 Pirateninseln: Hai und Strudel im Wasser neben einer Brücke; Strudel ohne Wirkung, Hai frühestens nach minInterval', () => {
+  const s = createGame({ mapId: 'pirates' });
+  const hz = MAPS.pirates.hazards;
+  assert.deepEqual(hz.map((h) => h.kind).sort(), ['shark', 'whirl']);
+  for (const { kind, tile: [c, r] } of hz) {
+    assert.ok(s.water.has(`${c},${r}`), `${kind} im Wasser`);
+    const d = Math.min(...MAPS.pirates.bridges.map(([a, b]) => Math.abs(a - c) + Math.abs(b - r)));
+    assert.ok(d <= 2, `${kind} neben einer Brücke (Abstand ${d})`);
+  }
+  // Strudel ohne Wirkung, Hai beißt nicht vor minInterval (12 s): Gegner laufen in 3,3 s wie ohne hazards
+  const a = createGame({ mapId: 'pirates' });
+  const b = createGame({ mapId: 'pirates' });
+  const saved = MAPS.pirates.hazards;
+  MAPS.pirates.hazards = [];
+  try {
+    spawnEnemy(a, 'grunt', 1); spawnEnemy(b, 'grunt', 1);
+    a.enemies[0].dist = b.enemies[0].dist = a.path.length * 0.3;
+    for (let i = 0; i < 100; i++) update(a, 1 / 30);
+  } finally { MAPS.pirates.hazards = saved; }
+  for (let i = 0; i < 100; i++) update(b, 1 / 30);
+  assert.equal(a.enemies.length, 1, 'Gegner noch unterwegs');
+  assert.equal(a.enemies[0]?.dist, b.enemies[0]?.dist);
+  assert.equal(a.enemies[0]?.hp, b.enemies[0]?.hp);
+});
+
+// ---------- B-289: Hai frisst Gegner auf der Brücke (Mensch 05.12.) ----------
+const SHARK = MAPS.pirates.hazards.find((h) => h.kind === 'shark');
+// Weglänge, an der der Hauptweg zuerst die Kachel (c, r) betritt (Mitte der Strecke darin)
+function distOnTile(s, c, r) {
+  const ds = [];
+  for (let d = 0; d <= s.path.length; d += 1) {
+    const p = pointAt(s.path, d);
+    if (Math.floor(p.x / TILE) === c && Math.floor(p.y / TILE) === r) ds.push(d);
+  }
+  return ds[Math.floor(ds.length / 2)];
+}
+// Biss auslösen und bis nach dem Zuschnappen (snapDelay) weiterlaufen lassen
+const SNAP_FRAMES = Math.ceil(SHARK.snapDelay * 60) + 1;
+function snapAll(s) { for (let i = 0; i < SNAP_FRAMES; i++) update(s, 1 / 60); }
+function preyAt(s, type, c, r, elite = null) {
+  const e = spawnEnemy(s, type, 5, null, elite) || s.enemies[s.enemies.length - 1];
+  e.dist = distOnTile(s, c, r);
+  const p = pointAt(s.path, e.dist);
+  e.x = p.x; e.y = p.y;
+  return e;
+}
+
+test('B-289 Hai: springt (sharkBite), schnappt nach snapDelay zu (sharkSnap) und frisst Boss und Schild-Gegner vollständig, Gold wie Abschuss', () => {
+  for (const [type, elite] of [['boss', null], ['shielded', 'shield'], ['tank', null], ['bat', null]]) {
+    const s = createGame({ mapId: 'pirates' });
+    const e = preyAt(s, type, ...SHARK.bridge[0]);
+    e.ward = 1e6; e.shieldUntil = 1e6; e.shell = 5; // Schild, Phasenschild und Schale schützen nicht
+    const gold = s.gold, kills = s.kills;
+    s.shark.timer = 1e-6;
+    update(s, 1 / 60);
+    const bite = s.effects.find((fx) => fx.kind === 'sharkBite');
+    assert.ok(bite && bite.type === type && bite.x === e.x && bite.y === e.y && bite.snap === SHARK.snapDelay, 'Sprung mit Position und Gegner');
+    assert.equal(s.enemies.includes(e), true, `${type}: erst beim Zuschnappen weg`);
+    snapAll(s);
+    assert.equal(s.enemies.includes(e), false, `${type} gefressen`);
+    assert.ok(s.effects.some((fx) => fx.kind === 'sharkSnap' && fx.id === e.id), 'Zuschnappen gemeldet');
+    assert.equal(e.hp, 0, `${type}: hp 0 (Kill-Ton erkennt hp <= 0)`);
+    assert.equal(s.gold - gold, e.reward, `${type}: Gold wie Abschuss`);
+    assert.equal(s.kills - kills, 1);
+    assert.equal(s.enemies.length, 0, 'keine neuen Gegner beim Fressen');
+    assert.ok(s.effects.some((fx) => fx.kind === 'coin'), 'Münze wie bei Abschuss');
+    assert.ok(s.shark.timer >= SHARK.minInterval - 1 && s.shark.timer <= SHARK.maxInterval, 'Uhr neu gestartet');
+  }
+});
+
+test('B-289 Hai: nur auf den Brückenkacheln, wartet bereit ohne Gegner dort, frisst dann den vordersten', () => {
+  const s = createGame({ mapId: 'pirates' });
+  s.shark.timer = 1e-6;
+  const off = preyAt(s, 'grunt', 6, 10); // Weg auf der Westinsel direkt vor der Brücke
+  for (let i = 0; i < 5; i++) update(s, 1 / 60);
+  assert.equal(s.enemies.includes(off), true, 'neben der Brücke nicht gefressen');
+  assert.equal(s.shark.timer, 0, 'bereit');
+  s.enemies = [];
+  for (let i = 0; i < 120; i++) update(s, 1 / 60); // 2 s ohne Gegner: bleibt bereit
+  assert.equal(s.shark.timer, 0);
+  const a = preyAt(s, 'grunt', ...SHARK.bridge[0]);
+  const b = preyAt(s, 'grunt', ...SHARK.bridge[1]); // weiter vorne auf dem Weg
+  assert.ok(b.dist > a.dist);
+  update(s, 1 / 60);
+  snapAll(s);
+  assert.equal(s.enemies.includes(b), false, 'vorderster gefressen');
+  assert.equal(s.enemies.includes(a), true, 'nur einer je Biss');
+  assert.ok(s.shark.timer > 0);
+  // alle Brückenkacheln liegen auf dem Weg, die Hai-Kachel ist Wasser daneben
+  for (const [c, r] of SHARK.bridge) assert.ok(s.blocked.has(`${c},${r}`) && MAPS.pirates.bridges.some(([x, y]) => x === c && y === r));
+});
+
+test('B-289 Hai: Abstand gleichverteilt in minInterval..maxInterval (Ø 20 s), Uhr läuft mit der Spielzeit, steht in der Pause', async () => {
+  const { sharkInterval } = await import('../src/game.js');
+  const s = createGame({ mapId: 'pirates', seed: 7 });
+  assert.ok(s.shark.timer >= SHARK.minInterval && s.shark.timer <= SHARK.maxInterval);
+  const xs = Array.from({ length: 2000 }, () => sharkInterval(s));
+  assert.ok(xs.every((x) => x >= SHARK.minInterval && x <= SHARK.maxInterval));
+  const mean = xs.reduce((a, b) => a + b, 0) / xs.length;
+  assert.ok(Math.abs(mean - 20) < 0.6, `Mittel ${mean}`);
+  assert.ok(Math.min(...xs) < SHARK.minInterval + 1 && Math.max(...xs) > SHARK.maxInterval - 1, 'ganzer Bereich');
+  // deterministisch je seed, anderer seed andere Folge
+  assert.equal(createGame({ mapId: 'pirates', seed: 7 }).shark.timer, createGame({ mapId: 'pirates', seed: 7 }).shark.timer);
+  assert.notEqual(createGame({ mapId: 'pirates', seed: 7 }).shark.timer, createGame({ mapId: 'pirates', seed: 8 }).shark.timer);
+  const t = createGame({ mapId: 'pirates' });
+  const t0 = t.shark.timer;
+  stepGame(t, 1, 2); // Tempo 2: 2 s Spielzeit
+  assert.ok(Math.abs(t0 - t.shark.timer - 2) < 1e-9);
+  togglePause(t);
+  stepGame(t, 1, 1);
+  assert.ok(Math.abs(t0 - t.shark.timer - 2) < 1e-9, 'Pause hält die Uhr an');
+});
+
+test('B-289 Hai: andere Karten ohne Hai und unverändert, im Albtraum frisst er auch', () => {
+  for (const id of Object.keys(MAPS)) {
+    if (id === 'pirates') continue;
+    const s = createGame({ mapId: id });
+    assert.equal(s.shark, undefined, id);
+    assert.equal(s.rngSeed, undefined, id);
+  }
+  const n = createGame({ mapId: 'pirates', mode: 'nightmare' });
+  const e = preyAt(n, 'boss', ...SHARK.bridge[1]);
+  n.shark.timer = 1e-6;
+  update(n, 1 / 60);
+  snapAll(n);
+  assert.equal(n.enemies.includes(e), false, 'Albtraum: gefressen');
+});
+
+test('B-289 Hai: stirbt der Gegner vor dem Zuschnappen anders, geht der Biss ins Leere (kein doppeltes Gold)', () => {
+  const s = createGame({ mapId: 'pirates' });
+  const e = preyAt(s, 'grunt', ...SHARK.bridge[0]);
+  s.shark.timer = 1e-6;
+  update(s, 1 / 60);
+  const gold = s.gold;
+  e.hp = 0; // z. B. von einem Turm getroffen
+  snapAll(s);
+  assert.equal(s.enemies.includes(e), false);
+  assert.ok(!s.effects.some((fx) => fx.kind === 'sharkSnap'), 'kein Zuschnappen');
+  assert.equal(s.gold - gold, e.reward, 'Gold nur einmal');
+  assert.equal(s.shark.pending, null);
 });

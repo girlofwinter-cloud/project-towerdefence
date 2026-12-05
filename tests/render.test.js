@@ -2533,3 +2533,64 @@ test('B-287b Render: Albtraum-Bergwerk warnt mit Staub nm-mine-dust und gelber L
   assert.ok(!normal.arcs.some(near(warned[0], warned[1] - 4)), 'Normal-Look ohne Grubenlaterne');
   assert.ok(normal.arcs.filter(near(normal.t.exit.x + S.puffs[0][0], normal.t.exit.y + S.puffs[0][1])).every((q) => q[3] === S.puffFill), 'Normal: Staub wie bisher');
 });
+
+// ---------- B-289: Pirateninseln (gemalte Szene, Hai, Strudel, Kringel) ----------
+// Regel 2: früher Zähltest der grauen H/S-Platzhalter, jetzt "Figuren statt Platzhalter" (Bauvorlage Karte-Pirateninseln.md)
+test('B-289 Pirateninseln: Hai, Strudel und Kringel über dem Boden statt grauer Platzhalter, andere Karten ohne', async () => {
+  const { render } = await import('../src/render.js?b289');
+  const { WATER_STYLE, PIRATE_MOTION } = await import('../src/config.js');
+  const { PIRATES_CURLS } = await import('../src/scenes/pirates-scene.js');
+  const s = createGame({ mapId: 'pirates' });
+  const m = logCtx();
+  render(m.ctx, s, {});
+  assert.equal(m.calls.filter(([k]) => k === 'fillText').length, 0, 'keine Buchstaben-Platzhalter');
+  assert.ok(m.calls.some(([k, v]) => k === '=fillStyle' && v === WATER_STYLE.water), 'Rückfall beim Laden: Wasser flach');
+  const at = (x, y) => m.calls.some(([k, a, b]) => k === 'translate' && Math.abs(a - x) < 1e-6 && Math.abs(b - y) < 1e-6);
+  assert.ok(at(...PIRATE_MOTION.whirl.anchor), 'Strudel am Anker');
+  assert.ok(m.calls.some(([k, a, b]) => k === 'translate' && a === PIRATE_MOTION.shark.anchor[0] && Math.abs(b - PIRATE_MOTION.shark.anchor[1]) <= PIRATE_MOTION.shark.bob + 1e-6), 'Hai am Anker, wippt höchstens bob');
+  const curls = m.calls.filter(([k, a, b]) => k === 'translate' && PIRATES_CURLS.some(([x, y]) => b === y && a >= x - 1e-6 && a <= x + PIRATE_MOTION.curl.swing + 1e-6));
+  assert.ok(curls.length >= PIRATES_CURLS.length, 'jeder Kringel');
+  // reduced motion: Anfangslage (Hai genau am Anker, Kringel genau an ihrer Stelle)
+  const r = logCtx();
+  render(r.ctx, createGame({ mapId: 'pirates' }), { reducedMotion: true });
+  assert.ok(r.calls.some(([k, a, b]) => k === 'translate' && a === PIRATE_MOTION.shark.anchor[0] && b === PIRATE_MOTION.shark.anchor[1]), 'Hai still');
+  for (const [x, y] of PIRATES_CURLS) assert.ok(r.calls.some(([k, a, b]) => k === 'translate' && a === x && b === y), `Kringel ${x},${y} still`);
+  // andere Karten: keine Gefahren und keine Piraten-Figuren
+  for (const id of Object.keys(MAPS)) if (id !== 'pirates') assert.equal(MAPS[id].hazards, undefined, id);
+  const o = logCtx();
+  render(o.ctx, createGame({ mapId: 'meadow' }), {});
+  assert.ok(!o.calls.some(([k, a, b]) => k === 'translate' && a === PIRATE_MOTION.shark.anchor[0] && Math.abs(b - PIRATE_MOTION.shark.anchor[1]) <= PIRATE_MOTION.shark.bob), 'Wiese ohne Hai');
+});
+
+test('B-289 Hai-Biss: Ereignis sharkBite -> Hai springt zum Gegner (Höhepunkt beim Zuschnappen, Maul davor offen) und zurück, größer gezeichnet; reduced motion ohne Sprung', async () => {
+  const { sharkBiteOf, render } = await import('../src/render.js?b289bite');
+  const { sharkPose, biteOpen } = await import('../src/painted-pirates.js');
+  const { PIRATE_MOTION, FRAME_MARGIN } = await import('../src/config.js');
+  const S = PIRATE_MOTION.shark;
+  assert.equal(sharkBiteOf({ effects: [] }), null);
+  const snap = MAPS.pirates.hazards.find((h) => h.kind === 'shark').snapDelay;
+  const bite = sharkBiteOf({ effects: [{ kind: 'sharkBite', x: 330, y: 420, snap, ttl: S.biteLife - snap, max: S.biteLife }] });
+  assert.ok(Math.abs(bite.t - snap) < 1e-9 && bite.life === S.biteLife);
+  const [x, y] = sharkPose(0, false, bite);
+  assert.ok(Math.abs(x - (330 + FRAME_MARGIN)) < 1e-9 && Math.abs(y - (420 + FRAME_MARGIN + S.biteDy)) < 1e-9, 'Zuschnappen: am Gegner');
+  assert.deepEqual(sharkPose(0, false, { ...bite, t: 0 }), S.anchor, 'Start am Ruheplatz');
+  assert.deepEqual(sharkPose(0, false, { ...bite, t: S.biteLife }), S.anchor, 'Ende am Ruheplatz');
+  assert.deepEqual(sharkPose(0, true, bite), S.anchor, 'reduced: kein Sprung');
+  // Maul offen kurz vor dem Zuschnappen, sonst zu (auch reduced)
+  assert.equal(biteOpen({ ...bite, t: snap - S.openLead / 2 }), true);
+  assert.equal(biteOpen({ ...bite, t: snap }), false, 'nach dem Zuschnappen normale Figur');
+  assert.equal(biteOpen({ ...bite, t: 0.01 }), false, 'Aufstieg mit normaler Figur');
+  assert.equal(biteOpen({ ...bite, t: snap - S.openLead / 2 }, true), false);
+  // Ruhe: Hai (vergrößert, auch ganz oben gewippt) bleibt unter Zeile 10 (Brücke und Weg)
+  const { parseFigure, boxOf } = await import('../src/svg-figure.js');
+  const { PIRATES_SHARK } = await import('../src/scenes/pirates-scene.js');
+  const top = S.anchor[1] - S.bob + boxOf(parseFigure(PIRATES_SHARK).all)[1] * S.scale;
+  assert.ok(S.scale > 1 && top >= FRAME_MARGIN + 11 * TILE, `Oberkante ${top} unter der Brücke`);
+  // render zeichnet den Hai während des Bisses über dem Gegner, skaliert
+  const s = createGame({ mapId: 'pirates' });
+  s.effects.push({ kind: 'sharkBite', x: 330, y: 420, snap, ttl: S.biteLife - snap, max: S.biteLife });
+  const m = logCtx();
+  render(m.ctx, s, {});
+  assert.ok(m.calls.some(([k, a, b]) => k === 'translate' && Math.abs(a - (330 + FRAME_MARGIN)) < 1e-6 && Math.abs(b - (420 + FRAME_MARGIN + S.biteDy)) < 1e-6));
+  assert.ok(m.calls.some(([k, a, b]) => k === 'scale' && a === S.scale && b === S.scale));
+});

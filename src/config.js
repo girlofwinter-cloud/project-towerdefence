@@ -68,6 +68,22 @@ const VOLCANO_LAVA_RIVER = [
 const VOLCANO_LAVA_POOLS = [[4, 6], [4, 7], [9, 8], [17, 7]]; // drei Tümpel: [4,6]+[4,7], [9,8], [17,7]
 const VOLCANO_BRIDGES = [[13, 11]];
 
+// B-289: Inseln der Pirateninseln (Kacheln [spalte, zeile]) als Rechtecke ohne einzelne Eckkacheln.
+const tileRect = (c0, c1, r0, r1, cut = []) => {
+  const out = [];
+  for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) if (!cut.some(([a, b]) => a === c && b === r)) out.push([c, r]);
+  return out;
+};
+const PIRATE_ISLANDS = [
+  tileRect(1, 6, 1, 12, [[1, 1], [6, 1], [6, 2], [6, 11], [6, 12], [1, 12]]), // West
+  tileRect(9, 12, 6, 13, [[12, 13]]),                                         // Mitte-Süd
+  tileRect(14, 19, 1, 13, [[14, 1], [19, 1], [14, 11], [14, 12], [14, 13], [15, 13], [16, 13]]), // Schatzinsel (läuft rechts und unten aus dem Feld)
+];
+const PIRATE_BRIDGES = [[0, 3], [7, 10], [8, 10], [13, 7]];
+// Wasser = jede Kachel, die weder auf einer Insel noch eine Brücke ist (Weg-Kacheln auf Inseln sind Inselkacheln)
+const PIRATE_WATER = tileRect(0, COLS - 1, 0, ROWS - 1).filter(([c, r]) => !PIRATE_ISLANDS.flat().some(([a, b]) => a === c && b === r)
+  && !PIRATE_BRIDGES.some(([a, b]) => a === c && b === r));
+
 // Karten: Wegpunkte in Kachel-Koordinaten [spalte, zeile].
 // Erster und letzter Punkt liegen außerhalb des Spielfelds (Ein-/Ausgang).
 // Meldung beim Bauen auf einem Hindernis; Karten mit anderen Hindernissen setzen MAPS.<id>.obstacleReason
@@ -292,6 +308,32 @@ export const MAPS = {
       },
     },
   },
+  // Pirateninseln (B-289, grauer Weg, nur Testserver; Brief docs/design/briefs/piraten.md): Gebaut wird nur auf drei
+  // Inseln, alles andere ist Wasser (nicht bebaubar). Der Weg läuft vom Schiff links über einen Steg auf die Westinsel,
+  // über eine Brücke auf die Mittelinsel, über eine zweite Brücke auf die Schatzinsel und rechts hinaus zur Truhe.
+  // Brücken sind Wegkacheln über dem Wasser (wie Wiese/Vulkan). Optik, Albtraum und Endlos folgen später.
+  pirates: {
+    name: 'Pirateninseln',
+    waypoints: [[-1, 3], [4, 3], [4, 6], [2, 6], [2, 10], [10, 10], [10, 7], [16, 7], [16, 11], [18, 11], [18, 3], [20, 3]],
+    islands: PIRATE_ISLANDS,
+    bridges: PIRATE_BRIDGES, // Steg am Schiff (0,3), Brücke West-Mitte (7–8,10), Brücke Mitte-Schatzinsel (13,7)
+    water: PIRATE_WATER,
+    obstacles: [[1, 8], [19, 9], [3, 5], [3, 8], [5, 2]], // Palmen/Felsen: Westinsel (1,8), (3,5), (3,8), (5,2), Schatzinsel (19,9)
+    modifiers: { enemyHp: 1.1 }, // Spieltest Mensch 05.12.: zu leicht, Leben +10 %
+    obstacleReason: 'Hier steht eine Palme oder ein Fels',
+    flagTiles: [[0, 1]], // Wellenfahne über dem Eingang, steht im Wasser (kein Bauplatz geht verloren) (Test: flagTilesOf)
+    // Hai und Strudel (B-289): gezeichnet als Figur über der Szene (PIRATE_MOTION)
+    // Hai (B-289, Mensch 05.12.): frisst ab und zu einen Gegner, der auf den Brückenkacheln bridge läuft, komplett (jeder
+    // Typ, auch Boss und Schild), Gold wie ein Abschuss, auch im Albtraum. Abstand zufällig gleichverteilt
+    // minInterval..maxInterval s Spielzeit; ist beim Ablauf niemand auf der Brücke, wartet er bereit auf den nächsten.
+    // seed: Start der Zufallsquelle, wenn createGame keinen seed bekommt. snapDelay: s vom Sprung bis zum Zuschnappen
+    // (dann ist der Gegner weg). Der Strudel bleibt reine Optik.
+    hazards: [{ kind: 'shark', tile: [8, 11], bridge: [[7, 10], [8, 10]], minInterval: 12, maxInterval: 28, seed: 289, snapDelay: 0.25 }, { kind: 'whirl', tile: [13, 5] }],
+    noNightmare: true, // Albtraum kommt später (eigener Brief)
+    noEndless: true,
+    // gemalte Optik: fertige Szene-SVG (src/scenes/pirates-scene.js) statt gebauter Szene; Rückfall beim Laden: Wiesen-Palette
+    theme: { painted: { scene: 'pirates' } },
+  },
   // Nachtfriedhof (B-211): Schlangenweg links oben -> rechts unten, zwei Friedhöfe schicken Skelett-Trupps über
   // kurze Nebenwege in den Hauptweg (B-210). Optik: B-246 (Gräberallee, Moorpfad), gezeichnet in src/painted-graveyard.js.
   graveyard: {
@@ -480,6 +522,21 @@ export const TUNNEL_STYLE = {
     lampBody: [7, 9], lampGlowDy: -4, lampLineWidth: 1.5 },
   entry: { cycle: 6, burst: 1.8, fade: 0.2, eyes: [[-10, -8]], eyeSize: [9, 5.5], glow: [-5.5, -5.25], lamp: [-12, -20],
     puffs: [[-14, 14, 8], [-17, 7, 6], [-17, 21, 6], [-10, 11, 5], [-9, 18, 4.5], [-21, 14, 5]] },
+};
+// B-289: Bewegung über der Szene der Pirateninseln (Bauvorlage Karte-Pirateninseln.md, Zustand "ruhig", nur Optik).
+// Rahmen-px. Hai: Anker, wippt bob px nach oben und zurück in period s; Strudel: Anker, Augen (relativ zum Anker) drehen
+// je 360° in spin s; Kringel: schwingen swing px nach rechts und zurück in period s, Versatz je Phase phases s.
+// prefers-reduced-motion: alles in Anfangslage.
+// Hai (Mensch 05.12.): Figur um den Anker auf scale vergrößert; Anker so tief im Wasser, dass der Hai in Ruhe Brücke und
+// Weg (Zeile 10) nicht überdeckt. Biss (Ereignis sharkBite, Dauer biteLife s): schnellt zum Gegner hoch (Kopf biteDy px
+// unter ihm, Höhepunkt beim Zuschnappen nach snapDelay des hazards-Eintrags), zeigt openLead s davor die Biss-Figur
+// (Maul offen), schnappt zu und taucht ab; dazu splash Wassertropfen (Partikel des Frost-Treffers), reduced motion: nur
+// splashStill und kein Sprung.
+export const PIRATE_MOTION = {
+  shark: { anchor: [381.2, 526], bob: 3.2, period: 2.6, scale: 1.4, biteLife: 0.7, biteDy: 16, openLead: 0.12, splash: 10, splashStill: 4,
+    splashSpeed: [60, 140], splashLife: [0.3, 0.5], splashSpread: 24, splashGap: 8 }, // Streuung bzw. Abstand still (px)
+  whirl: { anchor: [590, 271.6], eyes: [[-6.8, -4.4], [6.8, -4.4]], spin: 6 },
+  curl: { swing: 4, period: 3.2, phases: [0, -1.1, -2.2] },
 };
 export const DEFAULT_MAP_ID = 'meadow';
 
@@ -1229,7 +1286,7 @@ export const SCREENS = { thumb: { width: 344, height: 240 }, pageSize: 5, tabsMa
 export const MAP_BOOKS = [
   { id: 'k1', title: 'Aufbruch',    maps: ['meadow', 'ice', 'volcano'],  emblem: 'leaf' },
   { id: 'k2', title: 'Umzingelt',   maps: ['graveyard', 'twin', 'fork'], emblem: 'arrows' },
-  { id: 'k3', title: 'Wundersam', maps: ['race', 'mine'],              emblem: 'sparkle' },
+  { id: 'k3', title: 'Wundersam', maps: ['race', 'mine', 'pirates'], emblem: 'sparkle' },
 ];
 export const MAP_BOOK_MAX = 4; // ist ein Buch voll, beginnt ein neues
 
@@ -1393,9 +1450,9 @@ export const PAINTED_STYLE = {
   lava: [96, 60, 50, 26],  // Lavafluss: Glühen, Kruste, Fläche, Kern (Strichbreiten in Entwurfs-px; Kachel 57, Kruste ragt kaum über)
   lavaPool: [28, 18, 15, 8], // Lavatümpel: Radius je Lage wie oben (Spiel-px, Umriss aus render-lava.js poolOutline; Kruste ragt höchstens 15 % in Bauplätze)
   // C-Abnahme 1: Seitenzonen neben dem Canvas = gleiche Malerei mit dichtem Wald (Raster und Versatz in Entwurfs-px;
-  // 48 Entwurfs-px sind bei 1280x800 rund 41 CSS-px), nach außen leicht dunkler (darken = Deckkraft am Fensterrand)
+  // 48 Entwurfs-px sind bei 1280x800 rund 41 CSS-px), darken = Deckkraft der Abdunklung am Fensterrand (0 = aus, Mensch 05.12.: keine dunklen Seiten auf allen Karten)
   // compactWidth: Breite des verwischten Hintergrundbilds (#backdrop) im Handy-Layout (px); shade: RGB der Abdunklung
-  sideZone: { step: [48, 38], chance: 0.85, jitter: [16, 12], darken: 0.35, quantum: 32, compactWidth: 320, shade: '20,30,10' },
+  sideZone: { step: [48, 38], chance: 0.85, jitter: [16, 12], darken: 0, quantum: 32, compactWidth: 320, shade: '20,30,10' },
   rasterDelay: 150,        // ms: nach einer Größenänderung erst so lange warten, dann neu rastern (bis dahin altes Bild skaliert)
 };
 
@@ -1954,6 +2011,15 @@ export const SOUND = {
   // B-115: Ereignis-Töne (Bauen, Ausbauen, Verkaufen, Wellenstart, Sieg, Niederlage). Deutlich lauter als Schüsse,
   // zählen nicht gegen die gemeinsame Schuss-Grenze; je Art eigene Grenze (limit). layers = Synthese-Ersatz.
   events: {
+    // B-289: Hai schnappt zu (Synthese-Ersatz: dumpfer Schlag mit tiefem Knurren)
+    sharkBite: {
+      pitchVar: 0.05,
+      limit: { window: 0.3, perWindow: 1 },
+      layers: [
+        { type: 'noise', filter: 'lowpass', cutoff: 700, q: 0.8, duration: 0.12, gain: 0.6 },
+        { type: 'osc', wave: 'triangle', freq: 90, endFreq: 60, duration: 0.4, gain: 0.3, attack: 0.02 },
+      ],
+    },
     // Bauen: drei dumpfe Holzschläge
     build: {
       pitchVar: 0.04,
@@ -2066,6 +2132,8 @@ export const SOUND = {
       waveStart: { files: ['wave-start'], gain: 0.8, pitchVar: 0 },
       won:       { files: ['won'], gain: 0.9, pitchVar: 0 },
       lost:      { files: ['lost'], gain: 0.9, pitchVar: 0 },
+      // B-289: Hai schnappt zu (Kenney Impact + leises Knurren, siehe LIZENZ.md)
+      sharkBite: { files: ['shark-bite'], gain: 0.9, pitchVar: 0.05 },
     },
   },
   // Menü: Aufnahme fürs Buch-Aufschlagen (Kenney RPG Audio, CC0, siehe LIZENZ.md); die Synthese in menu bleibt Ersatz.
@@ -2093,6 +2161,7 @@ export const SOUND = {
       fork:    { file: 'music-fork', gain: 1.6 },
       twin:    { file: 'music-twin', gain: 0.55 },
       volcano: { file: 'music-volcano', gain: 0.6 },
+      pirates: { file: 'music-old-tower-inn', gain: 1 }, // B-289: vorerst wie die Wiese (eigener Titel entscheidet der Mensch)
       graveyard: { file: 'music-graveyard', gain: 0.6 }, // eigener Titel (Mensch 04.12.), RMS 0,201
       race:    { file: 'music-race', gain: 1.4 }, // eigener Titel (Mensch 05.12.), RMS 0,124; +3 dB (Mensch: zu leise)
       mine:    { file: 'music-mine', gain: 1 }, // King's Feast (Mensch 05.12.), RMS 0,187; +3,5 dB (Mensch: zu leise)

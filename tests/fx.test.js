@@ -2529,3 +2529,16 @@ test('B-006 Render: render() zeichnet Healer samt Aura, ausgewogen, Alpha unverÃ
   assert.equal(m.depth, 0);
   assert.equal(m.props.globalAlpha, undefined);
 });
+
+test('B-289 Hai-Biss: Wasserspritzer (Partikel des Frost-Treffers) am Hai, reduced motion wenige stehende Tropfen', async () => {
+  const { createFx, observeEffect, liveParticles } = await import('../src/fx-system.js');
+  const { PIRATE_MOTION } = await import('../src/config.js');
+  const S = PIRATE_MOTION.shark;
+  const a = createFx();
+  observeEffect(a, { kind: 'sharkBite', x: 330, y: 420, ttl: S.biteLife, max: S.biteLife }, 0, false);
+  assert.equal(liveParticles(a), S.splash);
+  const b = createFx();
+  observeEffect(b, { kind: 'sharkBite', x: 330, y: 420, ttl: S.biteLife, max: S.biteLife }, 0, true);
+  assert.equal(liveParticles(b), S.splashStill);
+  for (let i = 0; i < S.splashStill; i++) assert.equal(b.pvx[i] === 0 && b.pvy[i] === 0, true, 'still');
+});
