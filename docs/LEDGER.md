@@ -634,3 +634,8 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 - Zwei Entwürfe in Claude Design: A nach Brief (Bücher liegend), B frei (Regal mit Lesezeichen im Fächer). Mensch wählt B.
 - Kapiteltitel festgelegt: Aufbruch, Umzingelt (statt „Dunkle Wege“), Wunderwerke.
 - Bauvorlage `docs/design/elemente/Start-Buecherregal.md`; offen: neue Leder-Tokens, Ersatz der B-253-e2e-Tests (Mensch), 4 Bücher auf 667x375.
+
+## 2026-12-05 · orchestrator · B-284 freigegeben
+- Zielbild B (Regal, Buch offen mit Modus-Register, Albtraum-Regal mit Stimmung) vom Menschen freigegeben.
+- B-284 von IDEEN nach BACKLOG (offen), Brief auf freigegeben.
+- Vor dem Bau: neue Tokens ins Design-System.

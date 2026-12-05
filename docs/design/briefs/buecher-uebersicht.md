@@ -1,5 +1,5 @@
 # Brief: Bücher-Übersicht im Startmenü
-Stand: 05.12.2026 · Status: vorschlag
+Stand: 05.12.2026 · Status: freigegeben
 
 ## Kern
 Das Startmenü zeigt alle Karten auf einen Blick, geordnet in Kapitel-Bücher. Ein Klick auf ein Buch öffnet das heutige Kartenblatt (B-253) nur mit den Karten dieses Buchs. · Stimmung: gemütlicher Holztisch mit Büchern · Warum: Mit 8 Karten verliert man im einen Buch mit Reitern den Überblick, neue Karten sollen sichtbar sein.
@@ -40,4 +40,4 @@ Das Startmenü zeigt alle Karten auf einen Blick, geordnet in Kapitel-Bücher. E
 - Bauvorlage: `docs/design/elemente/Start-Buecherregal.md`.
 
 ## Nächster Schritt
-Neue Leder-Tokens ins Design-System, dann B-284 ins Backlog (Mensch gibt frei).
+B-284 im Backlog (freigegeben 05.12.). Vor dem Bau neue Tokens ins Design-System, dann Pipeline.
