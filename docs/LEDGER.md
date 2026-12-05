@@ -605,3 +605,8 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 - Ergebnis: Zwerge wippen, Hammer/Hacke schwingen, Lore und Seilbahn-Kübel fahren (neue Bewegungsart slide), Wächter-Augen flackern; Ausgangstore puffen Staub und Helmlampe flackert bei Warnung; Eingangstor im 6-s-Takt mit Pausen
 - Tests: npm test grün (925); Optik-Zähltest Tunnel-Ausgang 1 → 8 Kreise (Staub + Lampe absichtlich); neue Render- und Painted-Tests
 - Entscheidungen: Mensch will Tor-Effekte wie im designer-Entwurf und Eingang im Takt statt dauerhaft; Hauer auf x 885 (Hacke ragte ins Feld)
+
+## 2026-12-05 · Stufe-3-Test Grenze 3 (orchestrator)
+- Ergebnis: Test „Stufe 3 nicht übermächtig“ erlaubt höchstens 3 statt 2 Karten mit vollen Leben (seit Bergwerk 3)
+- Tests: npm run test:balance grün (32)
+- Entscheidungen: Mensch 05.12. nach Spieltest: Stufe 3 nicht übermächtig, Bergwerk ist schwer
