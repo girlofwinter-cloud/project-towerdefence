@@ -34,6 +34,9 @@ export function modeModifiers(mode, mapId) {
   // B-281: Karten-eigener Albtraum-Faktor für einzelne Gegnertypen in frühen Wellen (MAPS[id].nightmareEarlyHp)
   const early = mapId && Object.hasOwn(MAPS, mapId) ? MAPS[mapId].nightmareEarlyHp : null;
   if (early) out.earlyHp = early;
+  // B-299: Karten-eigener Albtraum-Tempofaktor (MAPS[id].nightmareSpeed), mal Karten-Tempo
+  const speed = mapId && Object.hasOwn(MAPS, mapId) ? MAPS[mapId].nightmareSpeed : null;
+  if (speed) out.enemySpeed = mapModifiers(mapId).enemySpeed * speed;
   return out;
 }
 // B-236: Modifikatoren aus Karte und Modus neu berechnen und die gewählten Boni (state.bonuses) daraufrechnen.

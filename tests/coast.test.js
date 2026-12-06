@@ -252,3 +252,12 @@ test('B-299: Küstenwache hat einen Albtraum (kein noNightmare), Wasserregel und
   assert.deepEqual(nm.paths.map((p) => p.length), n.paths.map((p) => p.length));
   assert.equal(nm.boatWater ?? true, true);
 });
+
+// B-299: Albtraum der Küstenwache: Gegner etwas schneller (nightmareSpeed), Normal unverändert
+test('Albtraum: Gegner auf der Küstenwache schneller als im Normal', () => {
+  const n = createGame({ mapId: 'coast' });
+  const a = createGame({ mapId: 'coast', mode: 'nightmare' });
+  assert.equal(n.modifiers.enemySpeed, M.modifiers.enemySpeed);
+  assert.ok(Math.abs(a.modifiers.enemySpeed - M.modifiers.enemySpeed * M.nightmareSpeed) < 1e-9);
+  assert.ok(a.modifiers.enemySpeed > n.modifiers.enemySpeed);
+});
