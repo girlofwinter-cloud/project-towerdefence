@@ -749,3 +749,13 @@ Freigegeben am 28.11.2026: als B-249 bis B-252 in `docs/BACKLOG.md` (umnummerier
   - Albtraum auf den Pirateninseln wählbar; perfektes Spiel bis Welle 20 möglich (Leitplanke), nicht leichter als Normal.
   - Desktop (1280x800) und Handy (844x390) gut lesbar, auch zwischen Rauch und Effekten; bebaubare Inseln sofort erkennbar.
   - Nur Testserver bis zur Freigabe.
+
+### B-298: Karte „Küstenwacht“ (Hafenstadt, Angriff übers Meer)
+- Status: vorschlag
+- Aufwand: L
+- Idee: Eine Hafenstadt wird vom Meer angegriffen. Gegner fahren auf Booten über zwei Wasserwege, im Wasser trifft sie nur der Scharfschütze (Meteor und Kälteschock nicht), an zwei Anlegestellen landen sie und laufen auf zwei Landwegen zu zwei Toren. Brief: `docs/design/briefs/kuestenwacht.md`.
+- Akzeptanzkriterien:
+  - Im Wasserabschnitt trifft nur Reichweite ab Schwellwert (Scharfschütze), an Land alle Türme; Test belegt es.
+  - Zwei Landungen, zwei Tore; perfektes Spiel bis Welle 20 möglich (Leitplanke).
+  - Desktop (1280x800) und Handy (844x390) gut lesbar.
+  - Neue Mechanik: nur Testserver, Mensch entscheidet über Live.
