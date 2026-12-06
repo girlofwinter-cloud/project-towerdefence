@@ -920,3 +920,7 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 ## 2026-12-06 · designer · Küstenwacht Stadtmauer Sandstein
 - Backsteinmauer verworfen (wirkte fremd): schlankes helles Sandstein-Band (16 px) wie die Burg, niedrige Zinnen, 2 kleine Ecktürme, 2 kompakte Torhäuser; Backstein-Tokens entfernt.
 - Export neu (1518 Elemente, parseFigure ok), Bauvorlage aktualisiert; Canvas Version 1796566885-6e60.
+
+## 2026-12-06 · designer · Küstenwacht Mauer ohne Lücken
+- Lücken zwischen Mauerstücken, Torhäusern und Ecktürmen geschlossen (Mauerstücke hatten alte Maße), Südmauer auf 16 px Höhe.
+- Export neu (1522 Elemente, parseFigure ok), Bauvorlage mit Abschnitt "Anschlüsse ohne Lücke"; Canvas Version 1796567000-c07a.
