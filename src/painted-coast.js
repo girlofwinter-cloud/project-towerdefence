@@ -1,4 +1,4 @@
-// B-298 Küstenwacht (Bauvorlage docs/design/elemente/Karte-Kuestenwacht.md): bewegte Figuren über der gemalten Szene
+// B-298 Küstenwache (Bauvorlage docs/design/elemente/Karte-Kuestenwacht.md): bewegte Figuren über der gemalten Szene
 // (src/scenes/coast-scene.js, die Szene selbst rastert painted-pirates.js) und Boote unter den Gegnern im Wasser.
 // Nur Zeichnen, keine Spiel-Logik. Koordinaten: Rahmen-px; ctx steht im Feld (0,0 = Feldecke), wie bei drawPirateMotion.
 // Werte der Bewegung: COAST_MOTION und COAST_BOAT (config.js). reduced: alles in Anfangslage (siehe coastPose).

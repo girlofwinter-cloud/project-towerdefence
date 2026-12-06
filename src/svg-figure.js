@@ -27,7 +27,7 @@ export const GRADIENTS = {
   's3-copper': { type: 'linear', x1: 0, y1: 0, x2: 1, y2: 0, stops: [[0, '#e8a070'], [0.55, '#c9794a'], [1, '#7a3f1e']] },
   // B-289: Meer der Pirateninseln oben -> unten (map-pirate-sea-1 -> map-pirate-sea-2)
   'pirate-sea': { type: 'linear', x1: 0, y1: 0, x2: 0, y2: 1, stops: [[0, '#6fdbe0'], [1, '#2aa5b8']] },
-  // B-298: Meer der Küstenwacht oben -> unten im Abendrot (map-dusk-sea-1 -> -2 bei 55 % -> -3)
+  // B-298: Meer der Küstenwache oben -> unten im Abendrot (map-dusk-sea-1 -> -2 bei 55 % -> -3)
   'coast-sea': { type: 'linear', x1: 0, y1: 0, x2: 0, y2: 1, stops: [[0, '#f9a64e'], [0.55, '#e0683e'], [1, '#b3353c']] },
   // B-291: Pirateninseln im Albtraum: Meer (map-pirate-nm-sea-1 -> map-pirate-nm-sea-2), Polarlicht-Saum oben
   // (map-pirate-nm-aurora-1 -> -3 -> -2) und Schleier (map-pirate-nm-aurora-2)
@@ -246,7 +246,7 @@ function buildShape(ctx, el) {
   const s = el.shape;
   if (!s) { tracePath(ctx, el.cmds); return; }
   if (s[0] === 'circle') ctx.arc(s[1], s[2], s[3], 0, Math.PI * 2);
-  else if (s[0] === 'ellipse') { if (s[3] >= 0 && s[4] >= 0) ctx.ellipse(s[1], s[2], s[3], s[4], 0, 0, Math.PI * 2); } // negativer Radius: wie in SVG nicht gezeichnet (B-298: Torplatz-Ellipse der Küstenwacht)
+  else if (s[0] === 'ellipse') { if (s[3] >= 0 && s[4] >= 0) ctx.ellipse(s[1], s[2], s[3], s[4], 0, 0, Math.PI * 2); } // negativer Radius: wie in SVG nicht gezeichnet (B-298: Torplatz-Ellipse der Küstenwache)
   else {
     const [, x, y, w, h, r] = s;
     if (r > 0) {

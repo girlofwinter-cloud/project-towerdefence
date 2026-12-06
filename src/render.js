@@ -106,7 +106,7 @@ const FLAG_NUMBER_AT = [50, 45]; // Grundlinie der Zahl in Fahnen-Entwurfs-px
 // Im Handy-Layout (compact) steht der Gong im linken Rand: dann zeichnet ihn diese Funktion ganz (gleiche Form wie im Bild,
 // Farben aus der Palette der Karte), sonst nur die Zahl auf dem gemalten Gong
 function drawGong(ctx, n, pal, compact) {
-  const G = pal.gong, C = pal.gongColors ?? pal.mine; // B-298: Küstenwacht hat eigene Palette (gongColors)
+  const G = pal.gong, C = pal.gongColors ?? pal.mine; // B-298: Küstenwache hat eigene Palette (gongColors)
   ctx.save();
   ctx.translate(-FRAME_MARGIN, -FRAME_MARGIN);
   if (compact) ctx.translate(G.compact.box[0] - G.box[0], G.compact.box[1] - G.box[1]);
@@ -378,7 +378,7 @@ function drawGround(ctx, state, reduced = false) {
   if (MAPS[state.mapId]?.theme?.painted?.scene === 'pirates') drawPirateMotion(ctx, now() / 1000, reduced, sharkBiteOf(state), paintLook); // B-289: Hai, Strudel, Kringel (B-291: Albtraum mit Polarlicht und Schnee)
 }
 
-// B-298: grauer Weg der Küstenwacht: Meer blau (auch links/oberhalb des Felds und die Wasserweg-Kacheln, leicht durchsichtig),
+// B-298: grauer Weg der Küstenwache: Meer blau (auch links/oberhalb des Felds und die Wasserweg-Kacheln, leicht durchsichtig),
 // Land hellgrau, dunkle Küstenlinie, Stege, Tore und Stadtfläche mit Beschriftung (Platzhalter bis Teil B)
 function drawCoastGrey(ctx, state) {
   const G = COAST_GREY, m = MAPS[state.mapId];
@@ -696,7 +696,7 @@ function drawFigures(ctx, state, ui) {
   const nm = nmEnemyStyle(state.mapId, nightOn(state, ui)); // B-190: Gegner im Albtraum-Look
   // B-280: Randschein um Türme und Gegner nur im Albtraum-Look von Karten mit halo (Grand-Prix-Ring); nur Zeichnen
   setHalo(nightOn(state, ui) ? nightmareOf(state.mapId).halo : null);
-  // B-298 Küstenwacht: Boote unter den Gegnern im Wasser, gelandete Boote blenden am Steg aus
+  // B-298 Küstenwache: Boote unter den Gegnern im Wasser, gelandete Boote blenden am Steg aus
   const coast = MAPS[state.mapId]?.boatWater && MAPS[state.mapId]?.theme?.painted?.scene === 'coast' ? state : null;
   if (coast) { trackBoats(state, (e) => enemyPath(state, e)); drawLandedBoats(ctx, state, !!ui.reducedMotion); }
   for (const o of figures) {

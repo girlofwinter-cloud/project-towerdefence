@@ -102,7 +102,7 @@ export function mineSmokePoints() {
 // ---------- Szene ----------
 // Tore (Öffnungen und Ausgänge der Stollen), Gong (als Wellenfahne, Box im Rand) und Festungen (als Burgen) der Karte.
 // Lagen in Entwurfs-px wie die übrigen Teile der Szene; Tore zusätzlich mit Kachel.
-// Wellenanzeige als Gong-Fahne aus G (box, disc in Rahmen-px), auch für die Küstenwacht (theme.painted.gong)
+// Wellenanzeige als Gong-Fahne aus G (box, disc in Rahmen-px), auch für die Küstenwache (theme.painted.gong)
 export function gongFlag(G) {
   const [gx, gy] = toDesign(G.disc[0], G.disc[1]);
   return { kind: 'gong', tx: f(gx), ty: f(gy), s: 1, box: boxToDesign(G.box) };

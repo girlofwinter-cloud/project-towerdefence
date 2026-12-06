@@ -85,7 +85,7 @@ const PIRATE_BRIDGES = [[0, 3], [7, 10], [8, 10], [13, 7]];
 const PIRATE_WATER = tileRect(0, COLS - 1, 0, ROWS - 1).filter(([c, r]) => !PIRATE_ISLANDS.flat().some(([a, b]) => a === c && b === r)
   && !PIRATE_BRIDGES.some(([a, b]) => a === c && b === r));
 
-// B-298: Küstenwacht: Meer = Zeilen 0-3 ganz, dazu Spalten 0-3 ab Zeile 4 (hier fahren die Boote); Wasser (nicht bebaubar,
+// B-298: Küstenwache: Meer = Zeilen 0-3 ganz, dazu Spalten 0-3 ab Zeile 4 (hier fahren die Boote); Wasser (nicht bebaubar,
 // nie auf dem Weg) = Meer ohne die Wegkacheln der Boote
 const COAST_SEA = [...tileRect(0, 15, 0, 3), ...tileRect(0, 3, 4, ROWS - 1)]; // Spalten 16 bis 19 sind die Stadt
 const COAST_PATHS = [
@@ -509,14 +509,14 @@ export const MAPS = {
       },
     },
   },
-  // Küstenwacht (B-298, grauer Weg, nur Testserver; Brief docs/design/briefs/kuestenwacht.md): Wasser oben (Zeilen 0-3)
+  // Küstenwache (B-298, grauer Weg, nur Testserver; Brief docs/design/briefs/kuestenwacht.md): Wasser oben (Zeilen 0-3)
   // und links (Spalten 0-3), nicht bebaubar. Zwei Wasserwege (Boote) laufen zu zwei Anlegestellen (docks) und gehen dort
   // in zwei getrennte Landwege zu zwei Stadttoren am rechten Rand über. Im Wasser sind Gegner nur für Türme ab
   // Türme mit hitsWater (nur Kanone) Ziel, Meteor und Kälteschock treffen sie nicht (boatWater, game.js inBoatWater).
   // landings: Schübe kommen paarweise in zufälliger Reihenfolge auf beiden Stegen, plus Zeitversatz bis jitter Sekunden
   // (aus seed und Welle, planLandings). Optik, Musik, Regal-Eintrag, Albtraum und Endlos folgen (Teil B).
   coast: {
-    name: 'Küstenwacht',
+    name: 'Küstenwache',
     // Hinweis im Spiel (main.js applyMapHints): steht an der Kanone im Bauring und erscheint beim Kartenstart
     towerHint: { cannon: 'Trifft als einziger Turm Boote im Wasser, mit 20 % mehr Schaden.' },
     startHint: 'Boote im Wasser trifft nur die Kanone (+20 % Schaden). Baue sie an der Küste.',
@@ -663,7 +663,7 @@ export const TOWER_TYPES = {
     name: 'Kanone',
     key: '2',
     cost: 90,
-    hitsWater: true, // B-298: darf Boote im Wasser (Küstenwacht) beschießen
+    hitsWater: true, // B-298: darf Boote im Wasser (Küstenwache) beschießen
     range: 3.4,
     damage: 30,
     rate: 1.4,
@@ -862,15 +862,15 @@ export function isBoss(e) {
 // höchstens dieses Vielfache ihres Wellenbonus, wenn noch die volle Gegner-HP der laufenden Welle auf dem Feld ist.
 export const EARLY_START_MAX = 3;
 
-// B-298: Küstenwacht: Kanonentreffer auf Boote im Wasser machen so viel Anteil mehr Schaden (Mensch 06.12.: 20 %)
+// B-298: Küstenwache: Kanonentreffer auf Boote im Wasser machen so viel Anteil mehr Schaden (Mensch 06.12.: 20 %)
 export const BOAT_CANNON_BONUS = 0.2;
-// B-298: Küstenwacht: Gegner im Wasser sind nur für Türme mit hitsWater (TOWER_TYPES: nur die Kanone) wählbar
-// B-298: Platzhalter-Optik des grauen Wegs der Küstenwacht (render.js drawCoastGrey): Meer blau, Land hellgrau, Küstenlinie,
+// B-298: Küstenwache: Gegner im Wasser sind nur für Türme mit hitsWater (TOWER_TYPES: nur die Kanone) wählbar
+// B-298: Platzhalter-Optik des grauen Wegs der Küstenwache (render.js drawCoastGrey): Meer blau, Land hellgrau, Küstenlinie,
 // Stege, Tore, Stadtfläche. Fällt mit der gemalten Szene (Teil B) weg.
 export const COAST_GREY = { sea: '#4f8fc7', seaPathAlpha: 0.55, land: '#e6e6e3', coastLine: '#2f2f2f', coastWidth: 2, dock: '#8a5a2b', dockThick: 0.34,
   gate: '#b0402f', gateThick: 0.3, city: 'rgba(255, 224, 140, 0.2)', cityEdge: '#8a6d1f', label: '#1f1f1f', font: 0.42 };
 
-// B-298 Teil B: Bewegung der Küstenwacht (Bauvorlage Karte-Kuestenwacht.md, animationen.json), nur Optik. Zeiten in s
+// B-298 Teil B: Bewegung der Küstenwache (Bauvorlage Karte-Kuestenwacht.md, animationen.json), nur Optik. Zeiten in s
 // (period = voller Hin-und-zurück-Zyklus), Wege in Rahmen-px. prefers-reduced-motion: alles in Anfangslage, rise steht mit
 // still, ember, leap, flash, puffa, ball und splash unsichtbar. Schlüssel [Anteil, Wert ...] linear dazwischen.
 export const COAST_MOTION = {
@@ -1402,7 +1402,7 @@ export const SCREENS = { thumb: { width: 344, height: 240 }, pageSize: 5, tabsMa
 export const MAP_BOOKS = [
   { id: 'k1', title: 'Aufbruch',    maps: ['meadow', 'ice', 'volcano'],  emblem: 'leaf' },
   { id: 'k2', title: 'Umzingelt',   maps: ['graveyard', 'twin', 'fork'], emblem: 'arrows' },
-  { id: 'k3', title: 'Wundersam', maps: ['race', 'mine', 'pirates', 'coast'], emblem: 'sparkle' }, // B-298: Küstenwacht (viertes und letztes Buch-Feld, MAP_BOOK_MAX)
+  { id: 'k3', title: 'Wundersam', maps: ['race', 'mine', 'pirates', 'coast'], emblem: 'sparkle' }, // B-298: Küstenwache (viertes und letztes Buch-Feld, MAP_BOOK_MAX)
 ];
 export const MAP_BOOK_MAX = 4; // ist ein Buch voll, beginnt ein neues
 
@@ -2310,7 +2310,7 @@ export const SOUND = {
       fork:    { file: 'music-fork', gain: 1.6 },
       twin:    { file: 'music-twin', gain: 0.55 },
       volcano: { file: 'music-volcano', gain: 0.6 },
-      coast:   { file: 'music-pirates', gain: 1 }, // B-298 Platzhalter (Teil B: eigener Titel, Mensch lädt ihn)
+      coast:   { file: 'music-coast', gain: 1 }, // Pirate Adventure (Mensch 06.12.), RMS 0,21 wie Pirateninseln
       pirates: { file: 'music-pirates', gain: 1 }, // Treasure Hunter (Mensch 05.12.), RMS 0,235; +3 dB (Mensch: lauter)
       graveyard: { file: 'music-graveyard', gain: 0.6 }, // eigener Titel (Mensch 04.12.), RMS 0,201
       race:    { file: 'music-race', gain: 1.4 }, // eigener Titel (Mensch 05.12.), RMS 0,124; +3 dB (Mensch: zu leise)

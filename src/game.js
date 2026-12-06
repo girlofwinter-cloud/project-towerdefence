@@ -153,7 +153,7 @@ export function createGame({ mapId, mode, seed, ...overrides } = {}) {
     lava: new Set((MAPS[id].lava || []).map(([c, r]) => `${c},${r}`)), // B-030: Lavafluss und Lavatümpel (nicht bebaubar)
     gravel: new Set((MAPS[id].gravel || []).map(([c, r]) => `${c},${r}`)), // Kiesbett der Rennstrecke (nicht bebaubar)
     flagTiles: new Set((MAPS[id].flagTiles || []).map(([c, r]) => `${c},${r}`)), // Wellenfahne ragt ins Feld (nicht bebaubar)
-    sea: new Set((MAPS[id].sea || []).map(([c, r]) => `${c},${r}`)), // B-298: Meer der Küstenwacht (Boote)
+    sea: new Set((MAPS[id].sea || []).map(([c, r]) => `${c},${r}`)), // B-298: Meer der Küstenwache (Boote)
     boatWater: !!MAPS[id].boatWater, // B-298: Gegner im Wasser nur für Türme mit hitsWater
     laneSeed: Number.isInteger(seed) ? seed >>> 0 : (MAPS[id].landings?.seed ?? 0), // B-298: Zufall der Landungen (planLanes)
     ...overrides,
@@ -552,7 +552,7 @@ export function planLanes(state, list, wave) {
   return out.sort((a, b) => a.at - b.at);
 }
 
-// B-298: Landungen der Küstenwacht: die Schübe (LANE_ASYNC.burst Gegner) kommen paarweise, je Paar in zufälliger
+// B-298: Landungen der Küstenwache: die Schübe (LANE_ASYNC.burst Gegner) kommen paarweise, je Paar in zufälliger
 // Reihenfolge auf beiden Stegen (so bleibt die Last ausgeglichen), dazu je Schub ein zufälliger Zeitversatz bis
 // MAPS.<id>.landings.jitter Sekunden und der Versatz der späten Seite. Zufall nur aus laneSeed und Welle (reproduzierbar).
 function planLandings(state, list, wave, count) {
@@ -1148,7 +1148,7 @@ export function stormCenter(enemies, tower, range, radius, protectWeight = 0) {
   return best ? { x: best.x, y: best.y } : null;
 }
 
-// B-298: Gegner im Wasser (Boote der Küstenwacht): Kachel liegt in state.sea oder links/oberhalb des Felds (offenes Meer)
+// B-298: Gegner im Wasser (Boote der Küstenwache): Kachel liegt in state.sea oder links/oberhalb des Felds (offenes Meer)
 export function inBoatWater(state, e) {
   if (!state.boatWater) return false;
   const c = Math.floor(e.x / TILE), r = Math.floor(e.y / TILE);

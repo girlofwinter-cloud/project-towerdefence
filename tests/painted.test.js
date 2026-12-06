@@ -96,7 +96,7 @@ test('Stil 1 (alle Karten): Burgen an Ausgängen, Fahnen an Eingängen (beides f
       const [x0, y0, x1, y1] = toGame(fl.box);
       const x = p.points[0].x, y = p.points[0].y;
       // B-282: Bergwerk: Bronzegong ganz im oberen Rand, höchstens zwei Spalten neben dem Eingang (keine Fahnen-Kachel)
-      if (fl.kind === 'gong') return y0 >= -FRAME_MARGIN && y1 <= 0 && (id === 'coast' || Math.abs((x0 + x1) / 2 - x) <= 2 * TILE); // B-298: Küstenwacht-Glocke steht mitten im oberen Rand
+      if (fl.kind === 'gong') return y0 >= -FRAME_MARGIN && y1 <= 0 && (id === 'coast' || Math.abs((x0 + x1) / 2 - x) <= 2 * TILE); // B-298: Küstenwache-Glocke steht mitten im oberen Rand
       // Eingang oben: Fahne direkt rechts neben dem Weg, in den obersten zwei Zeilen, höchstens zwei Spalten breit
       if (isTop(p)) return x0 >= x && x0 <= x + TILE && x1 <= x0 + 2 * TILE && y0 >= -FRAME_MARGIN - 1 && y1 <= 2 * TILE;
       // Fahne im Canvas, höchstens eine Spalte im Feld, neben ihrem Eingang (Eingänge links, Mast im Rand)
@@ -1198,8 +1198,8 @@ test('B-291 Nordsee-Fahne: im Albtraum statt Standard-Fahne, Tuch weht um pivot 
   assert.ok(m.counts.fill > n.counts.fill);
 });
 
-// ---------- B-298: Küstenwacht, Szene als fertige SVG (Bauvorlage Karte-Kuestenwacht.md) ----------
-test('B-298 Küstenwacht: Szene-SVG liest 1540 Elemente, nur Verlauf coast-sea, keine NaN-Box; alle Figuren lesbar', async () => {
+// ---------- B-298: Küstenwache, Szene als fertige SVG (Bauvorlage Karte-Kuestenwacht.md) ----------
+test('B-298 Küstenwache: Szene-SVG liest 1540 Elemente, nur Verlauf coast-sea, keine NaN-Box; alle Figuren lesbar', async () => {
   const { parseFigure, GRADIENTS } = await import('../src/svg-figure.js');
   const { COAST_SCENE, COAST_FIGURES } = await import('../src/scenes/coast-scene.js');
   const els = parseFigure(COAST_SCENE).all;
@@ -1219,7 +1219,7 @@ test('B-298 Küstenwacht: Szene-SVG liest 1540 Elemente, nur Verlauf coast-sea, 
   assert.equal(MAPS.coast.theme.painted.scene, 'coast');
 });
 
-test('B-298 Küstenwacht: Kachel-Test mit der Küstenlinie (8x8 je Kachel): Land mindestens 68 %, Wasser höchstens 31 % Land', async () => {
+test('B-298 Küstenwache: Kachel-Test mit der Küstenlinie (8x8 je Kachel): Land mindestens 68 %, Wasser höchstens 31 % Land', async () => {
   const { COAST_LINE } = await import('../src/scenes/coast-scene.js');
   const inside = (x, y) => { // Punkt im Polygon (gerade-ungerade)
     let in_ = false;
@@ -1239,7 +1239,7 @@ test('B-298 Küstenwacht: Kachel-Test mit der Küstenlinie (8x8 je Kachel): Land
   }
 });
 
-test('B-298 Küstenwacht: jede Platzierung verweist auf eine Figur und liegt in der viewBox; Wippendes und Treibendes frei von der Bootsroute', async () => {
+test('B-298 Küstenwache: jede Platzierung verweist auf eine Figur und liegt in der viewBox; Wippendes und Treibendes frei von der Bootsroute', async () => {
   const { COAST_POSITIONS, COAST_FIGURES } = await import('../src/scenes/coast-scene.js');
   for (const [name, x, y, klass] of COAST_POSITIONS) {
     assert.ok(COAST_FIGURES[name], `${name}: Figur vorhanden`);
@@ -1265,7 +1265,7 @@ test('B-298 Küstenwacht: jede Platzierung verweist auf eine Figur und liegt in 
   }
 });
 
-test('B-298 Küstenwacht: Bewegung: Anfangslage bei reduced motion, Phase, unsichtbare Klassen', async () => {
+test('B-298 Küstenwache: Bewegung: Anfangslage bei reduced motion, Phase, unsichtbare Klassen', async () => {
   const { coastPose } = await import('../src/painted-coast.js');
   const { COAST_MOTION: M } = await import('../src/config.js');
   assert.equal(coastPose('bob', 0).dy + 0, 0);
@@ -1287,7 +1287,7 @@ test('B-298 Küstenwacht: Bewegung: Anfangslage bei reduced motion, Phase, unsic
   assert.deepEqual([Math.round(g.dx), Math.round(g.dy)], [0, -8]);
 });
 
-test('B-298 Küstenwacht: Gegnerboote: acht Figuren, Ursprung am Fußpunkt, Boot nur im Wasser, Größe und Richtung nach Gegner', async () => {
+test('B-298 Küstenwache: Gegnerboote: acht Figuren, Ursprung am Fußpunkt, Boot nur im Wasser, Größe und Richtung nach Gegner', async () => {
   const { COAST_FIGURES } = await import('../src/scenes/coast-scene.js');
   const { parseFigure, boxOf } = await import('../src/svg-figure.js');
   const { boatPoseOf, boatFigure, wakeFigure, trackBoats, drawLandedBoats, drawBoatUnder } = await import('../src/painted-coast.js');
@@ -1327,7 +1327,7 @@ test('B-298 Küstenwacht: Gegnerboote: acht Figuren, Ursprung am Fußpunkt, Boot
   assert.equal(m3.counts.save || 0, 0, 'nach 1 s ausgeblendet');
 });
 
-test('B-298 Küstenwacht: Kanonentreffer im Wasser: Fontäne und Ring, an Land nichts', async () => {
+test('B-298 Küstenwache: Kanonentreffer im Wasser: Fontäne und Ring, an Land nichts', async () => {
   const { trackSplashes, drawSplashes } = await import('../src/painted-coast.js');
   const s = createGame({ mapId: 'coast' });
   s.time = 1;
@@ -1344,7 +1344,7 @@ test('B-298 Küstenwacht: Kanonentreffer im Wasser: Fontäne und Ring, an Land n
   assert.equal(m2.counts.save || 0, 0, 'nach 3,6 s weg');
 });
 
-test('B-298 Küstenwacht: gezeichnet wird die Szene (Figuren pro Frame), der graue Platzhalter nur als Rückfall beim Laden', async () => {
+test('B-298 Küstenwache: gezeichnet wird die Szene (Figuren pro Frame), der graue Platzhalter nur als Rückfall beim Laden', async () => {
   const { drawCoastMotion } = await import('../src/painted-coast.js');
   const m = mockCtx();
   drawCoastMotion(m.ctx, 1.7, false);
@@ -1354,7 +1354,7 @@ test('B-298 Küstenwacht: gezeichnet wird die Szene (Figuren pro Frame), der gra
   assert.ok(r.counts.save < m.counts.save, 'reduced motion: Funken, Mündungsfeuer, Delfin unsichtbar');
 });
 
-test('B-298 Küstenwacht: Wellenanzeige (Schiffsglocke): Box ganz im Rand, Scheibe in der Box, Handy-Box im linken Rand, keine Fahne', async () => {
+test('B-298 Küstenwache: Wellenanzeige (Schiffsglocke): Box ganz im Rand, Scheibe in der Box, Handy-Box im linken Rand, keine Fahne', async () => {
   const { COAST_POSITIONS, COAST_FIGURES } = await import('../src/scenes/coast-scene.js');
   const { parseFigure } = await import('../src/svg-figure.js');
   const { flagBoxes, setFlagCompact } = await import('../src/render.js?coast-gong');
@@ -1378,7 +1378,7 @@ test('B-298 Küstenwacht: Wellenanzeige (Schiffsglocke): Box ganz im Rand, Schei
   assert.ok(parseFigure(COAST_FIGURES.glocke).all.every((el) => el.box.every(Number.isFinite)));
 });
 
-test('B-298 Küstenwacht: Glocke schwingt -7 bis 7 Grad in 2,4 s, bei reduced motion steht sie', async () => {
+test('B-298 Küstenwache: Glocke schwingt -7 bis 7 Grad in 2,4 s, bei reduced motion steht sie', async () => {
   const { coastPose } = await import('../src/painted-coast.js');
   assert.equal(coastPose('swing', 0).rot, -7);
   assert.ok(Math.abs(coastPose('swing', 1.2).rot - 7) < 1e-9);

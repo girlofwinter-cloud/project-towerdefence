@@ -1,4 +1,4 @@
-// B-298 Küstenwacht: gemalte Szene und bewegte Figuren als SVG, vom designer erzeugt (Bauvorlage
+// B-298 Küstenwache: gemalte Szene und bewegte Figuren als SVG, vom designer erzeugt (Bauvorlage
 // docs/design/elemente/Karte-Kuestenwacht.md, Export docs/design/export/kuestenwacht/), wörtlich übernommen. Reines Datenmodul, keine Logik.
 // Koordinaten: Rahmen-px (Canvas 900x660, Feld ab 50,50, Kachel 40). Gelesen mit parseFigure (src/svg-figure.js).
 

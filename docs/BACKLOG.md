@@ -257,7 +257,7 @@ Reihenfolge und Spuren: Spur A (developer) B-292 dann B-293; Spur B (designer) B
 - Akzeptanzkriterien:
   - Hilfsfunktion in `tests/balance/sim.js` plus Beispiel an einer bestehenden Karte; Balancing-Zahlen bestehender Karten unverändert.
 
-### B-298: Karte „Küstenwacht“, Teil A: grauer Weg und Wasserregel (nur Testserver)
+### B-298: Karte „Küstenwache“, Teil A: grauer Weg und Wasserregel (nur Testserver)
 - Status: freigegeben (Mensch 06.12. „du entscheidest“; Teil B Optik erst nach Freigabe des grauen Wegs)
 - Aufwand: L
 - Idee: Brief `docs/design/briefs/kuestenwacht.md`. Grauer Weg im Raster: Wasser oben/links (~40 %, nicht bebaubar), zwei Wasserwege mit je einer Anlegestelle, zwei Landwege zu zwei Stadttoren. Gegner im Wasserabschnitt sind nur für Türme ab Reichweite 5 (Schwellwert in `config.js`, entschieden 06.12.) als Ziel wählbar; Meteor und Kälteschock treffen dort nicht. Wellen kommen zeitversetzt mit Zufall (fester Seed testbar) auf beiden Stegen.

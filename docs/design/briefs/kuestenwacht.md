@@ -1,4 +1,4 @@
-# Brief: Küstenwacht (Hafenstadt, Angriff übers Meer)
+# Brief: Küstenwache (Hafenstadt, Angriff übers Meer)
 Stand: 2026-12-06 · Status: vorschlag
 
 ## Kern
@@ -9,7 +9,7 @@ Eine mittelalterliche Hafenstadt wird vom Meer aus angegriffen. Die Gegner fahre
 - Zwei Anlegestellen: Die Verteidigung muss sich auf zwei Landungen und zwei Stadttore verteilen.
 
 ## Umfang
-- Dazu: neue Karte „Küstenwacht"; Wasser nicht bebaubar; zwei Wasserwege mit je einer Anlegestelle; nach der Landung zwei getrennte Landwege zu zwei Stadttoren; normale Gegner auf gemalten Booten; Wasserphase, in der nur Ziele ab Reichweite 5 (Scharfschütze) treffen. Meteor und Kälteschock treffen keine Boote (Mensch 06.12.).
+- Dazu: neue Karte „Küstenwache"; Wasser nicht bebaubar; zwei Wasserwege mit je einer Anlegestelle; nach der Landung zwei getrennte Landwege zu zwei Stadttoren; normale Gegner auf gemalten Booten; Wasserphase, in der nur Ziele ab Reichweite 5 (Scharfschütze) treffen. Meteor und Kälteschock treffen keine Boote (Mensch 06.12.).
 - Nicht dazu: neue Türme, neue Gegnerarten, Albtraum-Variante (eigener Brief später), Endlos.
 - Bleibt: Spielfeld 20x14, freies Raster (keine festen Bauplätze), Handy quer mit ganzer Karte, keine Vignette, Optik "Gemalt und warm".
 

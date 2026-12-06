@@ -285,7 +285,7 @@ function drawTowerIcon(cv, type) {
   drawTower(c, { type, x: TILE / 2, y: TILE / 2, level: 1, cooldown: 0, angle: -Math.PI / 4 }, false);
 }
 const shop = $('shop');
-// Karten-Hinweise (Küstenwacht): Zusatzzeile an der Turm-Beschreibung im Bauring und Meldung beim Kartenstart
+// Karten-Hinweise (Küstenwache): Zusatzzeile an der Turm-Beschreibung im Bauring und Meldung beim Kartenstart
 function applyMapHints(announce = false) {
   const hints = MAPS[state.mapId]?.towerHint || {};
   for (const btn of shop.querySelectorAll('.ring-btn')) {

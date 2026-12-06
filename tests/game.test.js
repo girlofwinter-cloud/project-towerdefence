@@ -881,7 +881,7 @@ test('B-103: jede Karte hat 2 bis 4 Hindernisse, nie auf Weg/Tor/Ziel, canBuild 
     if (m.theme?.painted?.mountain) assert.equal(m.obstacles.length, 57, `${id}: Bergkacheln`);
     // Mensch 05.12. (Spieltest Pirateninseln zu leicht): 5 Palmengruppen, vier davon auf der Westinsel
     else if (m.islands) assert.equal(m.obstacles.length, 5, `${id}: Palmengruppen`);
-    // B-298 (Mensch 06.12.): Küstenwacht: 3 Felsen an der Küste und 9 Häuser-Platzhalter in der Vorstadt
+    // B-298 (Mensch 06.12.): Küstenwache: 3 Felsen an der Küste und 9 Häuser-Platzhalter in der Vorstadt
     else if (m.city) assert.equal(m.obstacles.length, 12, `${id}: Felsen und Häuser`);
     else assert.ok(m.obstacles.length >= 2 && m.obstacles.length <= 4, `${id}: ${m.obstacles.length} Hindernisse`);
     const s = createGame({ mapId: id });

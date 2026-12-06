@@ -943,3 +943,7 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 ## 2026-12-06 · developer · Küstenwacht: Wellenanzeige statt Wellenfahnen
 - flagTiles [] und Schiffsglocke am Galgen im oberen Rand (theme.painted.gong, gongColors; drawGong nimmt pal.gongColors ?? pal.mine, Bergwerk unverändert, gongFlag in painted-mine.js); Szene und Figuren neu aus dem Export (tools/gen-coast-scene.mjs): 1540 Elemente, 159 Platzierungen, Klasse swing (Glocke -7 bis 7 Grad, 2,4 s), Laterne glut-5.
 - Optik-Zähltests angepasst: Szene 1521 -> 1540, Figuren 72 -> 74; Test "Fahne an eigenem Eingang" lässt für die Küstenwacht-Glocke die Spalte nahe dem Eingang weg. Neue Tests: Box/Handy-Box im Rand, Scheibe, keine Fahnen-Kachel, swing. npm test grün (1021), e2e grün.
+## 2026-12-06 · orchestrator · Küstenwache: eigene Musik und Umbenennung
+- Musik: „Pirate Adventure“ (Eldritch Grim, CC0, vom Menschen bestätigt) als music-coast.m4a, gain 1 (RMS 0,21), Nachweis in LIZENZ.md; Platzhalter music-pirates entfällt.
+- Name der Karte „Küstenwacht“ -> „Küstenwache“ (Anzeige, Kommentare, Testnamen, Docs); ID coast und Dateinamen unverändert.
+- npm test (1021) und test:e2e (191) grün. Offen: Lautstärke im Spieltest prüfen.

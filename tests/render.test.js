@@ -1639,7 +1639,7 @@ test('Tester: Normalmodus ohne Nacht-Look zeichnet keine Albtraum-Lichtinsel und
   const { NM_WARM_LIGHT, SNOW_LIGHT } = await import('../src/config.js');
   const { nmEnemyStyle } = await import('../src/render-enemies.js');
   for (const id of Object.keys(MAPS)) {
-    const light = MAPS[id].theme?.painted?.scene === 'pirates' ? SNOW_LIGHT.color : NM_WARM_LIGHT.color; // B-291: auf Schnee heller Schein (B-298: die Küstenwacht hat eine Szene, aber keinen Schnee)
+    const light = MAPS[id].theme?.painted?.scene === 'pirates' ? SNOW_LIGHT.color : NM_WARM_LIGHT.color; // B-291: auf Schnee heller Schein (B-298: die Küstenwache hat eine Szene, aber keinen Schnee)
     assert.equal(nmEnemyStyle(id, false), null, `${id}: Gegner normal`);
     const s = withEnemies(id);
     const m = logCtx();
