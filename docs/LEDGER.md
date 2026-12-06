@@ -866,3 +866,8 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 ## 2026-12-06 · B-294 Eis-Gruppe (orchestrator)
 - Ergebnis: Wunsch des Menschen, Teile der Pirateninseln-Albtraum-Szene für künftige Eis-Karten wiederverwendbar zu machen, in B-294 und Inventur ergänzt; nur Doku
 - Tests: keine (nur Doku)
+
+## 2026-12-06 · B-297 Wellen-Vorlage (developer)
+- Ergebnis: sim.js: similarMap, waveTemplate (Tempo nach Weglänge skaliert), waveReport/formatWaveReport (Verlust je Wellenabschnitt gegen Zielkurve), perfectRun liefert perWave; Nutzung als Kommentar in sim.js (B-296 noch nicht gemergt)
+- Tests: game.test.js (Vorlage), balance-wellenvorlage.test.js (Beispiel fork); npm test und test:balance grün
+- Offen: keine bestehenden Balancing-Zahlen geändert
