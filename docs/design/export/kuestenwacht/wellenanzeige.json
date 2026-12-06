@@ -1,0 +1,44 @@
+{
+ "hinweis": "Wellenanzeige Küstenwacht: Schiffsglocke am Holzgalgen auf kleinem Steg im oberen Rand, Technik 1:1 wie Bergwerk-Gong (theme.painted.gong). Koordinaten Rahmen-px.",
+ "gong": {
+  "box": [
+   562,
+   1,
+   610,
+   49
+  ],
+  "disc": [
+   586,
+   32,
+   14
+  ],
+  "number": 17,
+  "numberY": 38,
+  "outline": 3,
+  "compact": {
+   "box": [
+    1,
+    52,
+    49,
+    100
+   ]
+  }
+ },
+ "palette": {
+  "ink": "#2b1a10",
+  "cream": "#fff3d2",
+  "gold": "#f2c14e",
+  "wood": [
+   "#7a4520",
+   "#a4672f",
+   "#c88a4c"
+  ],
+  "gong": "#c88a4c"
+ },
+ "compact_hinweis": "Handy: drawGong(compact) zeichnet Pfosten (x0+4, x1-4), Balken (y0+4), Scheibe mit Goldring aus dieser Palette; Glocke und Laterne entfallen",
+ "figuren": {
+  "statisch": "in kuestenwacht-scene.svg enthalten (Galgen, Steg, leere Scheibe, Laterne)",
+  "glocke": "figures/glocke.svg, Ursprung = Aufhängepunkt am Balken, Position (573,10), Klasse swing",
+  "glut": "Laterne bei (600,16) r 12, Klasse flick"
+ }
+}

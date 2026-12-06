@@ -149,11 +149,11 @@
  },
  "rauch-2": {
   "elemente": 15,
-  "klasse": "rise"
+  "klasse": "drift"
  },
  "rauch-3": {
   "elemente": 15,
-  "klasse": "rise"
+  "klasse": "drift"
  },
  "wrack-2": {
   "elemente": 12,
@@ -170,14 +170,6 @@
  "glut-4": {
   "elemente": 2,
   "klasse": "flick"
- },
- "rauch-4": {
-  "elemente": 15,
-  "klasse": "drift"
- },
- "rauch-5": {
-  "elemente": 15,
-  "klasse": "drift"
  },
  "planke": {
   "elemente": 3,
@@ -242,6 +234,14 @@
  "schaum": {
   "elemente": 2,
   "klasse": "schaum"
+ },
+ "glocke": {
+  "elemente": 4,
+  "klasse": "swing"
+ },
+ "glut-5": {
+  "elemente": 2,
+  "klasse": "flick"
  },
  "boot-h": {
   "elemente": 6,
