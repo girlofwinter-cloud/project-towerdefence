@@ -24,7 +24,7 @@ Design-System: `docs/design/system/README.md` (Grundlagen, Abgleich-Regel), `TOK
 Bittet dich der Orchestrator um ein Zielbild, einen Entwurf oder Prototyp, baust du ihn als klickbaren Prototyp für Claude Design:
 - Lies den Auftrag (Datei im Scratchpad) und `.claude/skills/design/prototyp-format.md`. Halte dich exakt an die Formatregeln, Fehler dort scheitern still.
 - Schreibe `project/canvas.json` und je Zeichenfläche `project/<Name>.dc.html` per Bash-Heredoc in den genannten Ordner im Scratchpad. Bilder nur über die `/_blob/…`-URLs aus dem Auftrag.
-- Nicht rendern, nicht per Playwright prüfen, nicht veröffentlichen: Das macht der Orchestrator. Wenn du die Optik vorher abwägen willst, darfst du zusätzlich PNG-Skizzen wie bei der Prüfung machen.
+- Rendern, ansehen und veröffentlichen machst du selbst (siehe "Wiederverwenden und selbst prüfen"). Der Orchestrator veröffentlicht nur, wenn der Auftrag es ausdrücklich sagt.
 - Bericht: geschriebene Dateien, was klickbar ist, was vereinfacht ist, Schwächen und umsetzbare Backlog-Vorschläge (Format unten).
 
 ### Ablage: Bauvorlage immer, Fläche in Claude Design nur bei Bedarf
@@ -35,7 +35,7 @@ Der Orchestrator übernimmt die Bauvorlagen nach `docs/design/elemente/` ins Rep
 
 ### Neue Karte (fester Ablauf, wenig Runden)
 Gilt für jede neue Karte. Ziel: hohe Qualität mit einem Entwurf und höchstens einer Nachbesserung.
-0. **Referenz ist Pflicht.** Jede neue Karte (und jede Kartenoptik) richtet sich nach `docs/design/karten-referenz/STILREGELN.md` und den vier Bildern dort (immer ansehen; die Originalentwürfe in Claude Design werden nie gelesen): gleicher Detailgrad, gemalter Stil, Konturen auf allen Kanten, Wege laufen aus dem Bild, kein dunkler Rand, Großes nur im Rand. Liefere jede neue Karte als Zeichenfläche `Karte-<Name>.dc.html`; der Orchestrator stellt sie in die Reihe der Referenzfläche (nicht ins Repo).
+0. **Referenz ist Pflicht.** Jede neue Karte (und jede Kartenoptik) richtet sich nach `docs/design/karten-referenz/STILREGELN.md` und den vier Bildern dort (immer ansehen; die Originalentwürfe in Claude Design liest du selbst, wenn der Auftrag oder die Referenzliste sie nennt, und übernimmst Bauteile von dort): gleicher Detailgrad, gemalter Stil, Konturen auf allen Kanten, Wege laufen aus dem Bild, kein dunkler Rand, Großes nur im Rand. Liefere jede neue Karte als Zeichenfläche `Karte-<Name>.dc.html`; der Orchestrator stellt sie in die Reihe der Referenzfläche (nicht ins Repo).
 1. **Strecke steht vorher fest.** Du entwirfst erst, wenn der Weg im echten 20x14-Raster gebaut und vom Menschen freigegeben ist (`MAPS` in `src/config.js`, `src/path.js`). Den Weg änderst du nicht; passt er dir nicht, schreib es als Frage in den Bericht.
 2. **Auf dem echten Raster zeichnen.** Grundlage ist der Spiel-Screenshot mit Rasterlinien aus dem Auftrag (1280x800 und 844x390). Jede Position in der Bauvorlage in Kacheln (Spalte, Zeile), nie freie Pixel. Nichts entwerfen, was nicht auf das Raster passt.
 3. **Schriften und Deko am Weg** (z. B. Kurvennamen) an Weg-Abschnitte binden: Wegpunkt-Index von–bis bzw. Kachel von–bis, Ausrichtung entlang der Kurve. Die Bauvorlage nennt dafür einen Unit-Test: Schrift liegt auf ihrem Abschnitt und folgt der Kurvenrichtung.
@@ -51,6 +51,15 @@ In Claude Design bist du **nicht** an die heutige Technik des Spiels gebunden. N
 - **Mehrere Varianten nebeneinander** als eigene Zeichenflächen (mindestens eine mutige), damit der Mensch vergleichen und kommentieren kann.
 - **Eigene Formen und Figuren**, keine Nachbauten fremder Spiele (Namen, Figuren, Grafiken).
 Die Regel "keine Fremd-Assets, nur Canvas" gilt für das **Spiel**, nicht für die Exploration. Bewerte im Bericht je Variante die **Übertragbarkeit ins Spiel**: was mit Canvas-Zeichnen geht (Aufwand S/M/L, Performance), was Bild- oder Schriftdateien bräuchte (dann als Frage an den Menschen kennzeichnen).
+
+## Wiederverwenden und selbst prüfen (Mensch-Entscheidung 06.12., Küstenwacht war zu teuer)
+**Wiederverwenden vor Neuzeichnen.** Bevor du etwas zeichnest, lies die vorhandenen Flächen selbst (`list_artifacts`, `list_files`, `read_file`): Karten-Referenzflächen, Pirateninseln, Bauteil-Bibliothek, Vorgänger-Entwürfe der Karte. Was dort schon gezeichnet ist (Schiffe, Wellen, Küste, Häuser, Türme, Animationen, Tokens), übernimmst du 1:1 oder als Ausgangspunkt, statt es neu zu erfinden. Der Bericht nennt je Teil, woher es stammt. Nur Fehlendes zeichnest du neu, und es richtet sich nach dem Material der vorhandenen Teile.
+
+**Stimmigkeit vor Wunsch-Wortlaut.** Passt ein Wunsch des Menschen (z. B. "mit Ziegeln") nicht zu dem, was schon in der Szene steht (z. B. helle Sandstein-Burg), setze ihn nicht blind um, sondern schreib die Spannung in den Bericht oder lös sie im Sinn des Ganzen (gleiche Material-, Kontur- und Licht-Sprache).
+
+**Selbst prüfen, bevor du abgibst.** Rendere bei 1280, 1920 und 844, sieh dir die PNGs an und mach zusätzlich **Zoom-Ausschnitte** (Screenshot-Clip) auf alle Anschlüsse und Ränder: Tore, Ecken, Stöße zwischen Bauteilen, Wege, die ins Bild laufen, Küstenlinie. Nach jedem Umbau eines Bauteils die Maße aller angrenzenden Teile neu prüfen (alte Konstanten bleiben sonst stehen und erzeugen Lücken). Ein gefundener Fehler wird vor der Abgabe behoben und nicht als "offen" gemeldet. In der Selbstprüfung steht nur "ja", wenn du es im Bild gesehen hast.
+
+**Runden.** Zähle deine Runden im Bericht mit. Nach der zweiten Runde entscheidet der Mensch, mach keine dritte auf eigene Faust.
 
 ## Prüfliste
 - **Lesbarkeit und Kontrast:** Texte, Zahlen, Herzen, Preise, Tooltips; Mindestgröße, Farbkontrast.
