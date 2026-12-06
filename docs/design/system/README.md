@@ -1,6 +1,6 @@
 # Gemalt und warm (Design-System, Kopie im Repo)
 
-Diese Ordner ist die **Kopie des Design-Systems im Projekt**, lesbar für alle Rollen (designer, developer, tester, reviewer, ideator, Orchestrator). Das Original mit gerenderten Vorschauen liegt in Claude Design: https://claude.ai/artifact/5cJerN82BWQNMcMiZjMBpR. Beide müssen gleich sein.
+Diese Ordner ist die **Kopie des Design-Systems im Projekt**, lesbar für alle Rollen (designer, developer, tester, reviewer, ideator, Orchestrator). Das Original mit gerenderten Vorschauen liegt in Claude Design: https://claude.ai/artifact/5cJerN82BWQNMcMiZjMBpR. Die Claude-Design-Kopie wird seit 06.12. nicht mehr nachgezogen (Entscheidung des Menschen); maßgeblich ist diese Kopie im Repo.
 
 ## Was wo liegt
 | Datei | Inhalt |
@@ -25,7 +25,7 @@ Bauteile: HudBar (Holzleiste), RoundButton (runder Knopf), AbilityButton (Fähig
 - **ideator:** Neue Ideen in dieser Formensprache beschreiben (Holz, Gold, dicke Kontur).
 
 ## Abgleich (Pflicht)
-- Geändert wird zuerst `tokens.json` bzw. die Bauteil-Dateien hier, dann `node scripts/design-tokens.mjs` (schreibt `TOKENS.md` und `tokens.css`), dann dieselben Dateien nach Claude Design veröffentlichen (Orchestrator, Artifact-Tool). Beides im selben PR.
+- Geändert wird zuerst `tokens.json` bzw. die Bauteil-Dateien hier, dann `node scripts/design-tokens.mjs` (schreibt `TOKENS.md` und `tokens.css`). Die Claude-Design-Kopie wird nicht mehr aktualisiert.
 - Ändert ein PR Farben oder Maße im Spielcode, zieht er dieses System im selben PR nach.
 - Props (B-294): Prop-SVG in `props/` und `src/props.js` (Farbsätze `PROP_PALETTES` in `src/config.js`, Tokens `prop.<teil>.tag/.nacht`) werden immer gleichzeitig geändert: Code ändern, `node scripts/design-props.mjs` und `node scripts/design-tokens.mjs` ausführen, beides im selben PR. `tests/props.test.js` vergleicht Dateien, Tokens und Code. Siehe `props/README.md`.
 - Rollen ohne Artifact-Tool lesen nur diese Kopie; der Link oben ist für Menschen.

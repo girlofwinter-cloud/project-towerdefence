@@ -929,3 +929,6 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 
 ## 2026-12-06 · orchestrator · Küstenwacht: Tokens ins Design-System (Repo-Kopie)
 - 22 neue Farb-Tokens (map-dusk-*, coast-*) in docs/design/system/tokens.json, TOKENS.md und tokens.css per scripts/design-tokens.mjs neu geschrieben (664 Farben); npm test grün. Abgleich der Claude-Design-Kopie steht noch aus.
+
+## 2026-12-06 · orchestrator · Design-System: Claude-Design-Kopie nicht mehr nachziehen
+- Entscheidung des Menschen: die Kopie in Claude Design wird nicht mehr aktualisiert (kein Effizienzgewinn, nur für ihn). design-Skill Schritt 7 und docs/design/system/README.md angepasst; maßgeblich ist die Repo-Kopie.
