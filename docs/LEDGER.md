@@ -928,3 +928,7 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 ## 2026-12-06 · designer · Küstenwacht Gegnerboote
 - Gegnerboote nachgeliefert: normal und groß, waagerecht (Bug rechts, spiegelbar) und senkrecht (Bug unten), je mit Kielwasser; Ursprung am Fußpunkt des Gegners, bob/schaum/ring wiederverwendet. Albtraum später.
 - 8 neue Figuren (parseFigure ok), gegnerboote-positionen.json, Bauvorlage-Abschnitt "Gegnerboote"; Canvas Version 1796567850-8574.
+
+## 2026-12-06 · designer · Küstenwacht Fregatte, Fahne, Export bereinigt
+- Linke Fregatte aus dem Bereich der Wellenfahne nach (80,58) verschoben (bei 1280 teils unter der HUD-Leiste), Einschläge mitgezogen; Ellipse mit negativem Radius entfernt, Instanzen außerhalb der viewBox entfernt (162 Instanzen), Planken und Wrackrauch von der Bootsroute weg.
+- Export und Bauvorlage aktualisiert; Canvas Version 1796568831-28e7.

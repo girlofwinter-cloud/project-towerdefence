@@ -15,10 +15,6 @@
   "elemente": 8,
   "klasse": "bob"
  },
- "segel-1": {
-  "elemente": 9,
-  "klasse": "bob"
- },
  "fahne-2": {
   "elemente": 2,
   "klasse": "wave"
@@ -177,25 +173,25 @@
  },
  "rauch-4": {
   "elemente": 15,
-  "klasse": "rise"
+  "klasse": "drift"
  },
  "rauch-5": {
   "elemente": 15,
-  "klasse": "rise"
+  "klasse": "drift"
  },
  "planke": {
   "elemente": 3,
   "klasse": "drift"
+ },
+ "segel-1": {
+  "elemente": 9,
+  "klasse": "bob"
  },
  "segel-2": {
   "elemente": 9,
   "klasse": "bob"
  },
  "segel-3": {
-  "elemente": 9,
-  "klasse": "bob"
- },
- "segel-4": {
   "elemente": 9,
   "klasse": "bob"
  },
