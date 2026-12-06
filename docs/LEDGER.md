@@ -856,3 +856,7 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 - Ergebnis: Ablauf "Neue Karte" in designer.md, design/SKILL.md, bauvorlage-format.md: ein Set, Albtraum als Delta, Varianten nur als Skizze, Albtraum-Brief im ersten /grillme
 - Tests: keine (nur Doku)
 - Entscheidungen: bestehende Regeln (SVG-Export, Referenz Schritt 0, gemalt, Rand) unverändert
+
+## 2026-12-06 · B-294 Eis-Gruppe (orchestrator)
+- Ergebnis: Wunsch des Menschen, Teile der Pirateninseln-Albtraum-Szene für künftige Eis-Karten wiederverwendbar zu machen, in B-294 und Inventur ergänzt; nur Doku
+- Tests: keine (nur Doku)
