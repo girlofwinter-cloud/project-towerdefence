@@ -15,6 +15,7 @@ Eine mittelalterliche Hafenstadt wird vom Meer aus angegriffen. Die Gegner fahre
 
 ## Details
 - Aufbau: Wasser oben und links, etwa 40 % des Felds. Stadt unten rechts. Zwei Stege, zwei Landwege, zwei Tore (wie Zwei Fronten, nur mit Wasserphase davor).
+- Verteilung: Die Gegner jeder Welle kommen zeitversetzt auf beiden Stegen an, mit Zufall, damit es spannend bleibt und man nicht weiß, was wo kommt (Mensch 06.12.). Muss mit festem Seed testbar und für perfektes Spiel schaffbar bleiben.
 - Mechanik (vorläufig, developer klärt): Gegner-Zustand "auf Wasser"; Türme mit Reichweite unter dem Schwellwert (Richtwert 5, Zahl in `config.js`) wählen solche Ziele nicht. Meteor und Kälteschock wirken nicht auf Boote im Wasser (Mensch 06.12.). Schwellwert und Verteilung auf die Stege in `config.js`.
 - Schwierigkeit: mittel-schwer, in der Kartenreihenfolge nach den Pirateninseln. Welle 20 ohne Lebensverlust muss mit optimalem Spiel möglich sein. Sims (stärkste Strategie, goldSearch) nur als Leitplanke, der Spieltest des Menschen ist der Maßstab.
 - Optik: Gemalt und warm, Tag. Blaues Meer mit Wellen, gemalte Boote mit Wippen, Hafenmauer, Steinhäuser, Burg mit Fachwerk. Vorhandene Wasser-Effekte von Wiese und Pirateninseln wiederverwenden, Neues begründen. Szene als SVG vom designer. Außenrand für breite Fenster gehört in den Entwurf, vor dem PR bei 1280/1920/2560/844 prüfen.
@@ -27,7 +28,6 @@ Eine mittelalterliche Hafenstadt wird vom Meer aus angegriffen. Die Gegner fahre
 - Kleinste Version: grauer Weg mit zwei Wasserwegen, Landung und zwei Toren, Wasserphase mit Schwellwert-Regel.
 
 ## Offene Fragen
-- Verteilung der Wellen auf die zwei Stege (abwechselnd, je Welle oder zufällig).
 - Genauer Schwellwert der Reichweite und ob Hindernisse an der Küste nötig sind.
 
 ## Nächster Schritt
