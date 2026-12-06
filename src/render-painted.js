@@ -11,7 +11,7 @@ import { lavaGeometry, poolOutline } from './render-lava.js';
 import { nightmareOf } from './nm-maps/index.js';
 import { graveyardScene, graveyardDefs, yardsSvg, mudSvg, fenceSvg, yardFigSvg, GNARL, CHAPEL } from './painted-graveyard.js';
 import { raceScene, raceSvg, TIRES } from './painted-race.js';
-import { mineScene, fortressAt, mineDefs, mineGroundSvg, railPathSvg, mineOverSvg, frameGroup } from './painted-mine.js';
+import { mineScene, gongFlag, fortressAt, mineDefs, mineGroundSvg, railPathSvg, mineOverSvg, frameGroup } from './painted-mine.js';
 import { ROCK, PINE, ROUND, BARE, bridgeSvg } from './props.js';
 
 // Plan G9: Palette einer Karte (Wiese = Basis, andere Karten über theme.painted)
@@ -262,7 +262,7 @@ export function buildPaintedScene(state, look = 'normal') {
     // B-282: Wege mit gemeinsamem Eingang (Bergwerk): eine Fahne; Burgen je Ausgang wie bisher (gleicher Ausgang: eine)
     const startKey = `${start.side},${start.x},${start.y}`;
     // B-282: Bergwerk: Bronzegong im oberen Rand statt Fahne, Zwergenfestung statt Burg (painted-mine.js)
-    if (!starts.has(startKey)) scene.flags.push(scene.mine ? scene.mine.gong : flagAt(start, (c, r) => ![blocked, obstacles, water, lavaTiles].some((set) => set.has(`${c},${r}`))));
+    if (!starts.has(startKey)) scene.flags.push(scene.mine ? scene.mine.gong : pal.gong ? gongFlag(pal.gong) : flagAt(start, (c, r) => ![blocked, obstacles, water, lavaTiles].some((set) => set.has(`${c},${r}`))));
     starts.add(startKey);
     // Mehrere Wege mit gemeinsamem Ausgang (Zangenangriff, Zwei Fronten): eine Burg
     const castle = scene.mine ? fortressAt(end) : landmark('castle', CASTLE, P.castleScale, end);
