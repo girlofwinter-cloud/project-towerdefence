@@ -1,0 +1,96 @@
+{
+ "hinweis": "Sturm-Nacht: Normal-Klassen mit Sturmwerten (bob, wave, flick) plus neue rain, strike; pulse aus NM_MOTION.pulse. Rest wie Normal; glitzer und leap entfallen.",
+ "bob": {
+  "periode": 2,
+  "bewegung": "y 0 -> -5.5 px und Neigung +-2.5 Grad (Sinus)",
+  "pivot": "Wasserlinie Mitte",
+  "quelle": "Normal bob, stärker (Sturm)"
+ },
+ "curl": {
+  "periode": 3.2,
+  "bewegung": "x: -2 -> +2 px, hin und zurück",
+  "phasen_s": [
+   0,
+   -1.1,
+   -2.2
+  ],
+  "quelle": "wiederverwendet: PIRATE_MOTION.curl"
+ },
+ "wave": {
+  "periode": 0.7,
+  "bewegung": "Maßstab (1,1) -> (0.82,1.14), hin und zurück",
+  "pivot": "linke Kante, Mitte der Tuchhöhe",
+  "quelle": "Normal wave, schneller und weiter"
+ },
+ "spin": {
+  "periode": 6,
+  "bewegung": "360 Grad linear",
+  "pivot": "Mitte des jeweiligen Auges: eye0 (-6.8,-4.4), eye1 (6.8,-4.4)",
+  "quelle": "wiederverwendet: PIRATE_MOTION.whirl"
+ },
+ "rise": {
+  "periode": 6,
+  "bewegung": "linear: Deckkraft 0 -> 0.9 (bei 15 %) -> 0; Verschiebung (0,0) -> (40,-60) px; Maßstab 0.6 -> 1.5",
+  "pivot": "Mitte",
+  "quelle": "Seeschlacht-Fläche (Rauchfahne), Canvas neu: S"
+ },
+ "drift": {
+  "periode": 9,
+  "bewegung": "hin und zurück (0,0) -> (18,-6) px, ease-in-out",
+  "quelle": "Seeschlacht-Fläche (Rauch driftet), Canvas neu: S"
+ },
+ "flick": {
+  "periode": 0.35,
+  "bewegung": "Maßstab (1,1) <-> (0.85,1.18)",
+  "pivot": "Fuß Mitte",
+  "quelle": "Normal flick, unruhiger"
+ },
+ "ember": {
+  "periode": 2.4,
+  "bewegung": "linear: Deckkraft 0 -> 1 (bei 20 %) -> 0; Verschiebung (0,0) -> (12,-40) px",
+  "quelle": "Seeschlacht-Fläche (Funken), Canvas neu: S"
+ },
+ "ring": {
+  "periode": 3.6,
+  "bewegung": "ease-out: Maßstab 0.55 -> 1.5, Deckkraft 0.9 -> 0",
+  "pivot": "Mitte",
+  "quelle": "NEU (S): Wellenringe; statische Ringe der Pirateninseln bleiben als Szene"
+ },
+ "schaum": {
+  "periode": 3.2,
+  "bewegung": "hin und zurück: x 0 -> 4 px in der Figur-Richtung (Figur ist auf die Küstenrichtung gedreht, rot in positions.json), Deckkraft 0.3 -> 1",
+  "quelle": "NEU (S): ziehender Schaum"
+ },
+ "gull": {
+  "periode": 9,
+  "bewegung": "linear, Schleife: (-40,6) -> (0,-8) -> (40,6) px",
+  "quelle": "NEU (S): Möwen (Pirateninseln hat nur stehende)"
+ },
+ "walk": {
+  "periode": 12,
+  "bewegung": "hin und zurück: y 0 -> 46 px (Straße entlang), ease-in-out",
+  "quelle": "NEU (S): Stadtbewohner"
+ },
+ "reduziertBewegung": "prefers-reduced-motion: alle stehen in der Anfangslage; rise Deckkraft 0.6 stehend; ember und leap unsichtbar",
+ "gegnerboote": {
+  "hinweis": "Boote nutzen vorhandene Klassen: bob (Boot, Periode 2.6 s, 3.2 px, Phase je Boot verschieden) und schaum (Kielwasser, 3.2 s, x/y 0 -> 4 px). Kielwasser-v schaum-Bewegung in Fahrtrichtung vertikal (y 0 -> 4 px).",
+  "boot": "bob",
+  "kielwasser": "schaum",
+  "einschlag": "kugel + fontaene (ball/splash 3.6 s) und ring wie in der Seeschlacht, auf Position e.x, e.y + 8"
+ },
+ "pulse": {
+  "periode": 2.6,
+  "bewegung": "Deckkraft 0.45 -> 1 -> 0.45",
+  "quelle": "wiederverwendet: NM_MOTION.pulse (Lichtkranz schein)"
+ },
+ "rain": {
+  "periode": 0.9,
+  "bewegung": "linear (0,0) -> (-16,52) px, Deckkraft 0 -> 0.8 (10 %) -> 0.8 (80 %) -> 0; Phase aus positions.json",
+  "quelle": "NEU (S): Streifenvariante von NM_MOTION.fall"
+ },
+ "strike": {
+  "periode": 11,
+  "bewegung": "Deckkraft 1 bei 0-0.09 s, 0 bei 0.12 s, 1 bei 0.24 s, 0 bei 0.45 s, sonst 0; je Blitz andere Phase (0, -4.1, -7.6 s)",
+  "quelle": "NEU (S): seltener Blitz mit Doppelschlag"
+ }
+}

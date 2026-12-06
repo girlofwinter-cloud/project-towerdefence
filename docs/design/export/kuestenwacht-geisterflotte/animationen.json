@@ -1,0 +1,105 @@
+{
+ "hinweis": "Geisterflotte: gleiche Klassen wie Normal (Datei animationen.json der Küstenwache gilt unverändert). Neue Figuren nutzen nur vorhandene Klassen: geisterfregatte/-wrack/-segler = bob, irrlicht = bob (schwebt), funke-geist = ember, nebel = drift, fledermaus = gull, g-* = Klasse der Normal-Figur, hindernis-* = static (Kachelmitte, spielabhängig).",
+ "bob": {
+  "periode": 2.6,
+  "bewegung": "y: 0 -> -3.2 px, Sinus, hin und zurück",
+  "pivot": "keiner (Verschiebung)",
+  "quelle": "wiederverwendet: PIRATE_MOTION.shark.bob (3.2 px, 2.6 s)"
+ },
+ "curl": {
+  "periode": 3.2,
+  "bewegung": "x: -2 -> +2 px, hin und zurück",
+  "phasen_s": [
+   0,
+   -1.1,
+   -2.2
+  ],
+  "quelle": "wiederverwendet: PIRATE_MOTION.curl"
+ },
+ "wave": {
+  "periode": 1.2,
+  "bewegung": "Maßstab (1,1) -> (0.9,1.08), hin und zurück",
+  "pivot": "linke Kante, Mitte der Tuchhöhe (0, h/2)",
+  "quelle": "wiederverwendet: Wellenfahne (Pirateninseln NM flag)"
+ },
+ "spin": {
+  "periode": 6,
+  "bewegung": "360 Grad linear",
+  "pivot": "Mitte des jeweiligen Auges: eye0 (-6.8,-4.4), eye1 (6.8,-4.4)",
+  "quelle": "wiederverwendet: PIRATE_MOTION.whirl"
+ },
+ "rise": {
+  "periode": 6,
+  "bewegung": "linear: Deckkraft 0 -> 0.9 (bei 15 %) -> 0; Verschiebung (0,0) -> (40,-60) px; Maßstab 0.6 -> 1.5",
+  "pivot": "Mitte",
+  "quelle": "Seeschlacht-Fläche (Rauchfahne), Canvas neu: S"
+ },
+ "drift": {
+  "periode": 9,
+  "bewegung": "hin und zurück (0,0) -> (18,-6) px, ease-in-out",
+  "quelle": "Seeschlacht-Fläche (Rauch driftet), Canvas neu: S"
+ },
+ "flick": {
+  "periode": 0.5,
+  "bewegung": "Maßstab (1,1) <-> (0.88,1.14), hin und zurück",
+  "pivot": "Fuß Mitte (50 % 100 %)",
+  "quelle": "Seeschlacht-Fläche (Brennendes Schiff), Canvas neu: S"
+ },
+ "ember": {
+  "periode": 2.4,
+  "bewegung": "linear: Deckkraft 0 -> 1 (bei 20 %) -> 0; Verschiebung (0,0) -> (12,-40) px",
+  "quelle": "Seeschlacht-Fläche (Funken), Canvas neu: S"
+ },
+ "ring": {
+  "periode": 3.6,
+  "bewegung": "ease-out: Maßstab 0.55 -> 1.5, Deckkraft 0.9 -> 0",
+  "pivot": "Mitte",
+  "quelle": "NEU (S): Wellenringe; statische Ringe der Pirateninseln bleiben als Szene"
+ },
+ "schaum": {
+  "periode": 3.2,
+  "bewegung": "hin und zurück: x 0 -> 4 px in der Figur-Richtung (Figur ist auf die Küstenrichtung gedreht, rot in positions.json), Deckkraft 0.3 -> 1",
+  "quelle": "NEU (S): ziehender Schaum"
+ },
+ "glitzer": {
+  "periode": 3,
+  "bewegung": "Deckkraft 0.1 -> 1 -> 0.1",
+  "quelle": "NEU (S): Sonnenspur funkelt"
+ },
+ "gull": {
+  "periode": 9,
+  "bewegung": "linear, Schleife: (-40,6) -> (0,-8) -> (40,6) px",
+  "quelle": "NEU (S): Möwen (Pirateninseln hat nur stehende)"
+ },
+ "leap": {
+  "periode": 6,
+  "bewegung": "Sprung: 0-55 % unsichtbar; 65 % sichtbar; 75 % (0,-12) px, 0 Grad; 88 % (0,8) px, 35 Grad; 92 % weg; Start (0,14) px, -30 Grad",
+  "pivot": "Mitte",
+  "quelle": "NEU (M): Delfin"
+ },
+ "walk": {
+  "periode": 12,
+  "bewegung": "hin und zurück: y 0 -> 46 px (Straße entlang), ease-in-out",
+  "quelle": "NEU (S): Stadtbewohner"
+ },
+ "reduziertBewegung": "prefers-reduced-motion: alle stehen in der Anfangslage; rise Deckkraft 0.6 stehend; ember und leap unsichtbar",
+ "gegnerboote": {
+  "hinweis": "Boote nutzen vorhandene Klassen: bob (Boot, Periode 2.6 s, 3.2 px, Phase je Boot verschieden) und schaum (Kielwasser, 3.2 s, x/y 0 -> 4 px). Kielwasser-v schaum-Bewegung in Fahrtrichtung vertikal (y 0 -> 4 px).",
+  "boot": "bob",
+  "kielwasser": "schaum",
+  "einschlag": "kugel + fontaene (ball/splash 3.6 s) und ring wie in der Seeschlacht, auf Position e.x, e.y + 8"
+ },
+ "drift2": {
+  "periode": 16,
+  "bewegung": "hin und zurück (0,0) -> (-26,4) px, ease-in-out (langsamer, Parallax zu drift)",
+  "quelle": "NEU: drift, langsamere Variante"
+ },
+ "atem": {
+  "periode": 7,
+  "bewegung": "Deckkraft 0.6 -> 1, hin und zurück (Nebelbänder, innere Gruppe)",
+  "quelle": "NEU: sanftes Atmen"
+ },
+ "nebel": {
+  "hinweis": "Nebelbänder nur über Meer und Außenrand (Deckkraft je Band höchstens 0.23); kein Nebel über Weg, Bauplätzen, Vorstadt, Stadt. Zeichenreihenfolge: unter Türmen, Gegnern, Booten, Lebensbalken, Bauvorschau. reduced motion: stehend, Deckkraft 0.85."
+ }
+}

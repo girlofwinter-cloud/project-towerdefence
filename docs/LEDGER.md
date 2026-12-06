@@ -981,3 +981,11 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 - Ergebnis: /entwurf nutzt Textkarten (5-6) und Farbvorschau per Skript statt designer-Skizzen (Kosten); neues Werkzeug `tools/farbvorschau.mjs` (Umfärben per Preset, Verlaufs-defs aus svg-figure.js, Playwright-Render), Beispiel-Presets Küstenwache, `farbvorschau/` in .gitignore, Index und Geschmack angepasst
 - Tests: neu tests/farbvorschau.test.js (5 Tests), npm test 1026 grün; Vorschau auf Küstenwache-Szene angesehen (Sturm-Nacht, Meer korrekt)
 - Offen: Vorschau ist nur Farbstimmung (Hue/Sättigung/Helligkeit, grob); Probelauf Küstenwache-Albtraum nach Merge von #290
+
+## 2026-12-06 · /entwurf Küstenwache-Albtraum (Konzeptphase)
+Brief-Protokoll mit 6 Textkarten und Empfehlung (Sturm-Nacht) in `docs/design/briefs/kuestenwache-albtraum.md`; Farbvorschau für drei Richtungen per Skript. Kein designer-Lauf (0 Tokens dafür). Mensch wählt die Richtung; Verlauf `coast-sea` wird vom Preset nicht umgefärbt (Grenze).
+
+## 2026-12-06 · /entwurf Küstenwache-Albtraum: Sturm-Nacht und Geisterflotte ausgearbeitet
+Zwei designer-Läufe (freie Exploration, je 1 Runde): Bauvorlagen und Exporte unter `elemente/Karte-Kuestenwacht-Albtraum.md` und `-Geisterflotte.md`, `export/kuestenwacht-albtraum/` und `-geisterflotte/`. Je 3 bzw. 4 gemalte Hindernisse (nicht in `config.js`, Entscheidung Mensch). Beide Szenen lassen das Land hell (Tag-Wirkung); Regen/Blitz nur als Werte. Verbrauch: designer 42 bzw. 25 Tool-Aufrufe, 8 bzw. 2 Renderings.
+
+Nachtrag: Beide Albtraum-Entwürfe als Design-Artefakt (https://claude.ai/artifact/5h4tFvMUuTtHzXz3uxYWbQ), Land/Weg/Dächer nachts abgedunkelt (Runde 2), Exporte angepasst. Regel in designer.md/entwurf: Karten-Entwürfe immer als Artefakt.
