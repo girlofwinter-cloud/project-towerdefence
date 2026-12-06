@@ -901,3 +901,7 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 ## 2026-12-06 · orchestrator · Design-Prozess nach Küstenwacht überarbeitet
 - Auswertung: blind weitergereichte Renderings, falscher Auftrag (Tag statt Abendrot), 5 statt 2 Mauer-Runden, Lücken nur im Zoom sichtbar.
 - designer.md: Wiederverwenden vor Neuzeichnen, Claude-Design-Flächen selbst lesen, selbst rendern mit Zoom-Ausschnitten, Maße nach Umbau prüfen. design-Skill: Auftrag genau, Ergebnis selbst ansehen (Entscheidung des Menschen).
+
+## 2026-12-06 · orchestrator · Küstenwacht: Kanone trifft Boote
+- Entscheidung des Menschen: Kanone darf Boote im Wasser beschießen. Statt Reichweiten-Schwelle (WATER_TARGET_MIN_RANGE entfällt) gilt jetzt das Turm-Flag hitsWater (Kanone, Scharfschütze).
+- game.js targetable(state, tower), Test in coast.test.js angepasst (Entscheidung des Menschen), Brief nachgezogen; npm test grün (1010).

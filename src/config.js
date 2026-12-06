@@ -512,7 +512,7 @@ export const MAPS = {
   // Küstenwacht (B-298, grauer Weg, nur Testserver; Brief docs/design/briefs/kuestenwacht.md): Wasser oben (Zeilen 0-3)
   // und links (Spalten 0-3), nicht bebaubar. Zwei Wasserwege (Boote) laufen zu zwei Anlegestellen (docks) und gehen dort
   // in zwei getrennte Landwege zu zwei Stadttoren am rechten Rand über. Im Wasser sind Gegner nur für Türme ab
-  // WATER_TARGET_MIN_RANGE Ziel, Meteor und Kälteschock treffen sie nicht (boatWater, game.js inBoatWater).
+  // Türme mit hitsWater (Kanone, Scharfschütze) Ziel, Meteor und Kälteschock treffen sie nicht (boatWater, game.js inBoatWater).
   // landings: Schübe kommen paarweise in zufälliger Reihenfolge auf beiden Stegen, plus Zeitversatz bis jitter Sekunden
   // (aus seed und Welle, planLandings). Optik, Musik, Regal-Eintrag, Albtraum und Endlos folgen (Teil B).
   coast: {
@@ -656,6 +656,7 @@ export const TOWER_TYPES = {
     name: 'Kanone',
     key: '2',
     cost: 90,
+    hitsWater: true, // B-298: darf Boote im Wasser (Küstenwacht) beschießen
     range: 3.4,
     damage: 30,
     rate: 1.4,
@@ -694,6 +695,7 @@ export const TOWER_TYPES = {
     name: 'Scharfschütze',
     key: '4',
     cost: 140,
+    hitsWater: true, // B-298: darf Boote im Wasser (Küstenwacht) beschießen
     range: 6,
     damage: 80,
     rate: 2.2,
@@ -854,8 +856,7 @@ export function isBoss(e) {
 // höchstens dieses Vielfache ihres Wellenbonus, wenn noch die volle Gegner-HP der laufenden Welle auf dem Feld ist.
 export const EARLY_START_MAX = 3;
 
-// B-298: Küstenwacht: Gegner im Wasser sind nur für Türme mit mindestens dieser Reichweite (Kacheln) wählbar (Scharfschütze 6)
-export const WATER_TARGET_MIN_RANGE = 5;
+// B-298: Küstenwacht: Gegner im Wasser sind nur für Türme mit hitsWater (TOWER_TYPES: Kanone, Scharfschütze) wählbar
 // B-298: Platzhalter-Optik des grauen Wegs der Küstenwacht (render.js drawCoastGrey): Meer blau, Land hellgrau, Küstenlinie,
 // Stege, Tore, Stadtfläche. Fällt mit der gemalten Szene (Teil B) weg.
 export const COAST_GREY = { sea: '#4f8fc7', seaPathAlpha: 0.55, land: '#e6e6e3', coastLine: '#2f2f2f', coastWidth: 2, dock: '#8a5a2b', dockThick: 0.34,

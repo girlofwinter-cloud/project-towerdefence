@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createGame, spawnEnemy, buildTower, upgradeTower, towerStats, useAbility, stepGame, update, startWave, planLanes, inBoatWater, canBuild } from '../src/game.js';
-import { MAPS, TILE, COLS, ROWS, WATER_TARGET_MIN_RANGE, TOWER_TYPES, LANE_ASYNC, waveFor } from '../src/config.js';
+import { MAPS, TILE, COLS, ROWS, TOWER_TYPES, LANE_ASYNC, waveFor } from '../src/config.js';
 import { pointAt, pathTiles } from '../src/path.js';
 import { run } from './helpers.js';
 
@@ -55,7 +55,6 @@ test('Küstenwacht: Wasserabschnitt endet am Steg: davor im Wasser, danach an La
   const off = spawnEnemy(s, 'grunt', 1, 0); // Startpunkt außerhalb des Felds (Meer links)
   assert.equal(inBoatWater(s, off), true);
   assert.equal(inBoatWater(createGame({ mapId: 'meadow' }), { x: 10, y: 10 }), false, 'andere Karten ohne Boote');
-  assert.equal(WATER_TARGET_MIN_RANGE, 5);
 });
 
 // Turm an Land neben dem Wasserweg bauen, Gegner im Wasser in Reichweite; zählt Schaden nach einigen Sekunden
@@ -72,12 +71,12 @@ function waterShot(type, level = 1) {
   return { hit: e.hp < e.maxHp, e, tower: res.tower, s };
 }
 
-test('Küstenwacht: im Wasser trifft nur der Scharfschütze (Reichweite >= 5), kurze Türme ignorieren Boote', () => {
+test('Küstenwacht: im Wasser treffen nur Kanone und Scharfschütze (hitsWater), die anderen Türme ignorieren Boote', () => {
   for (const type of Object.keys(TOWER_TYPES)) {
     const { hit, e, s, tower } = waterShot(type);
-    const range = towerStats(tower, s.modifiers).range;
-    assert.equal(range >= WATER_TARGET_MIN_RANGE, type === 'sniper', `${type}: Reichweite ${range}`);
-    assert.equal(hit, range >= WATER_TARGET_MIN_RANGE, `${type}: ${hit ? 'trifft' : 'ignoriert'} das Boot (hp ${e.hp}/${e.maxHp})`);
+    const expected = type === 'sniper' || type === 'cannon';
+    assert.equal(!!TOWER_TYPES[type].hitsWater, expected, `${type}: hitsWater`);
+    assert.equal(hit, expected, `${type}: ${hit ? 'trifft' : 'ignoriert'} das Boot (hp ${e.hp}/${e.maxHp})`);
   }
 });
 

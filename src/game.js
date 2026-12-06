@@ -1,7 +1,7 @@
 // Spiel-Logik: kompletter Zustand + update(). Kein DOM, kein Canvas -> in Node testbar.
 import {
   TILE, COLS, ROWS, START_GOLD, START_LIVES, MAX_WAVES, SELL_RATIO, MAX_LEVEL, MAX_SUBSTEP, TARGET_MODES,
-  MAPS, DEFAULT_MAP_ID, LANE_ASYNC, WATER_TARGET_MIN_RANGE, TOWER_TYPES, ABILITIES, WIDTH, HEIGHT, ENEMY_TYPES, LAVA, FX_STYLE, AUTO_WAVE_DELAY, earlyStartBonus, PLAIN_BOSS_WAVES, waveFor, waveBonus, hpScale, nightmareHpFactor, meteorDamage, isBoss,
+  MAPS, DEFAULT_MAP_ID, LANE_ASYNC, TOWER_TYPES, ABILITIES, WIDTH, HEIGHT, ENEMY_TYPES, LAVA, FX_STYLE, AUTO_WAVE_DELAY, earlyStartBonus, PLAIN_BOSS_WAVES, waveFor, waveBonus, hpScale, nightmareHpFactor, meteorDamage, isBoss,
 } from './config.js';
 import { buildPath, pointAt, pathTiles, distanceAt, visiblePathTiles, tunnelSpans } from './path.js';
 import { TUNNEL } from './config.js'; // B-282: Tunnel (Bergwerk)
@@ -154,7 +154,7 @@ export function createGame({ mapId, mode, seed, ...overrides } = {}) {
     gravel: new Set((MAPS[id].gravel || []).map(([c, r]) => `${c},${r}`)), // Kiesbett der Rennstrecke (nicht bebaubar)
     flagTiles: new Set((MAPS[id].flagTiles || []).map(([c, r]) => `${c},${r}`)), // Wellenfahne ragt ins Feld (nicht bebaubar)
     sea: new Set((MAPS[id].sea || []).map(([c, r]) => `${c},${r}`)), // B-298: Meer der Küstenwacht (Boote)
-    boatWater: !!MAPS[id].boatWater, // B-298: Gegner im Wasser nur für Türme ab WATER_TARGET_MIN_RANGE
+    boatWater: !!MAPS[id].boatWater, // B-298: Gegner im Wasser nur für Türme mit hitsWater
     laneSeed: Number.isInteger(seed) ? seed >>> 0 : (MAPS[id].landings?.seed ?? 0), // B-298: Zufall der Landungen (planLanes)
     ...overrides,
   };
@@ -1155,14 +1155,14 @@ export function inBoatWater(state, e) {
   return c < 0 || r < 0 || state.sea.has(`${c},${r}`);
 }
 
-// B-298: Gegner, die ein Turm mit dieser Reichweite (in Kacheln) als Ziel wählen darf: kurze Türme ignorieren Boote im Wasser
-function targetable(state, rangeTiles) {
-  if (!state.boatWater || rangeTiles >= WATER_TARGET_MIN_RANGE) return state.enemies;
+// B-298: Gegner, die dieser Turm als Ziel wählen darf: Türme ohne hitsWater (Kanone, Scharfschütze haben es) ignorieren Boote im Wasser
+function targetable(state, tower) {
+  if (!state.boatWater || TOWER_TYPES[tower.type]?.hitsWater) return state.enemies;
   return state.enemies.filter((e) => !inBoatWater(state, e));
 }
 
 function findTarget(state, tower, range) {
-  return pickTarget(targetable(state, range / TILE), tower, range, tower.targetMode);
+  return pickTarget(targetable(state, tower), tower, range, tower.targetMode);
 }
 
 function towersStep(state, dt) {
@@ -1198,7 +1198,7 @@ function towersStep(state, dt) {
     if (master?.multiTargets) {
       const taken = [target];
       for (let i = 1; i < master.multiTargets; i++) {
-        const extra = pickTarget(targetable(state, stats.range).filter((e) => !taken.includes(e)), tower, stats.range * TILE, tower.targetMode);
+        const extra = pickTarget(targetable(state, tower).filter((e) => !taken.includes(e)), tower, stats.range * TILE, tower.targetMode);
         if (!extra) break;
         taken.push(extra);
         shoot(state, tower, stats, extra, master.extraDamage);
@@ -1219,7 +1219,7 @@ function isNetTarget(state, e) {
 function netShot(state, tower, stats, net) {
   tower.netCharge = Math.min(net.every, (tower.netCharge || 0) + 1);
   if (tower.netCharge < net.every) return;
-  const target = pickTarget(targetable(state, stats.range).filter((e) => isNetTarget(state, e)), tower, stats.range * TILE, tower.targetMode);
+  const target = pickTarget(targetable(state, tower).filter((e) => isNetTarget(state, e)), tower, stats.range * TILE, tower.targetMode);
   if (!target) return; // ohne Netz-Ziel bleibt das Netz geladen
   tower.netCharge = 0;
   state.projectiles.push({
@@ -1306,7 +1306,7 @@ function stormStep(state, tower, master) {
     const tele = MASTER_FX.storm.tele;
     if (!tower.stormWarned && state.time >= tower.stormAt - tele) {
       const s = towerStats(tower, state.modifiers);
-      const c = stormCenter(targetable(state, s.range), tower, s.range * TILE, master.stormRadius * TILE, master.protectWeight);
+      const c = stormCenter(targetable(state, tower), tower, s.range * TILE, master.stormRadius * TILE, master.protectWeight);
       if (c) {
         tower.stormWarned = true;
         state.effects.push({ kind: 'stormWarn', x: c.x, y: c.y, r: master.stormRadius * TILE, ttl: tele, max: tele });
@@ -1316,7 +1316,7 @@ function stormStep(state, tower, master) {
   }
   const stats = towerStats(tower, state.modifiers);
   const radius = master.stormRadius * TILE;
-  const center = stormCenter(targetable(state, stats.range), tower, stats.range * TILE, radius, master.protectWeight);
+  const center = stormCenter(targetable(state, tower), tower, stats.range * TILE, radius, master.protectWeight);
   if (!center) return;
   tower.stormAt = state.time + master.stormEvery;
   tower.stormWarned = false;
@@ -1338,7 +1338,7 @@ function stormStep(state, tower, master) {
 
 // Blitzturm: trifft sofort; Schaden sinkt je Sprung um chainFalloff, Rüstung wie bei Direkttreffern.
 function lightningStrike(state, tower, stats, target) {
-  const chain = chainTargets(targetable(state, stats.range), target, stats.chainCount, stats.chainRange * TILE);
+  const chain = chainTargets(targetable(state, tower), target, stats.chainCount, stats.chainRange * TILE);
   const points = [{ x: tower.x, y: tower.y }];
   const overload = masterOf(tower)?.overload || 0;
   chain.forEach((e, i) => {
