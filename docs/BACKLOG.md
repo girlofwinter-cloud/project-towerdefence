@@ -219,7 +219,7 @@ Reihenfolge und Spuren: Spur A (developer) B-292 dann B-293; Spur B (designer) B
   - Nachweis: Testkarte als Kopie einer bestehenden Karte hinzufügen bricht keinen Test (nur im PR gezeigt, nicht eingecheckt).
 
 ### B-293: Regal und Menü wachsen mit der Kartenliste
-- Status: offen
+- Status: erledigt
 - Aufwand: M
 - Idee: Regal, Buch, Lesezeichen und Vorschau legen sich aus der Kartenliste aus. e2e-Test über 1 bis 12 Karten je Kapitel bei 844x390, 667x375, 1280x800.
 - Akzeptanzkriterien:
