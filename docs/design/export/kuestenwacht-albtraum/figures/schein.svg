@@ -1,0 +1,2 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-70 -70 140 140" width="140" height="140"><!-- Ursprung (0,0) = Anker; schein: warmer Lichtkranz um eine Quelle (Radius 24), pulsiert -->
+<circle cx="0" cy="0" r="24" fill="url(#s1-glow)" opacity="0.8"/></svg>
