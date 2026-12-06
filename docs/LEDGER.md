@@ -846,3 +846,8 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 - Tests: keine (nur Doku)
 - Entscheidungen: Mensch gab alle 6 Punkte frei (inkl. Testumbau und `.claude/`-Skills); Grundlage Auswertung des Ledgers (Test-Kopplung, Regal, doppelte Design-Runden)
 - Offen: Umsetzung, eine Sitzung je Eintrag, Start B-292 (developer)
+
+## 2026-12-06 · B-295 · Ein Entwurf für Normal und Albtraum (developer)
+- Ergebnis: Ablauf "Neue Karte" in designer.md, design/SKILL.md, bauvorlage-format.md: ein Set, Albtraum als Delta, Varianten nur als Skizze, Albtraum-Brief im ersten /grillme
+- Tests: keine (nur Doku)
+- Entscheidungen: bestehende Regeln (SVG-Export, Referenz Schritt 0, gemalt, Rand) unverändert
