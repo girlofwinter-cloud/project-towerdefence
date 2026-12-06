@@ -13,7 +13,7 @@ Props: nur eigene Teile, Index-ID im Text. Wiederverwendet aus `export/kuestenwa
 | Teil | Token | Wert |
 |---|---|---|
 | Meer oben/Mitte/unten | `map-storm-sea-1/-2/-3` (Verlauf `coast-sea-storm`) | #1b2a6b, #24418f (55 %), #2c5aa8 |
-| Land, Flecken, Halme | `map-storm-grass`, `-grass-light`, `-tuft` | #4a8272, #6fa68e, #2c5748 |
+| Land, Flecken, Halme | `map-storm-grass`, `-grass-light`, `-tuft` | #2e4548, #415b5f, #1c2d30 (Nachtfassung 06.12.; vorher #4a8272, #6fa68e, #2c5748, zu hell) |
 | Stein Licht/Mitte/Schatten/Fuge | `map-storm-stone-a/-b/-c/-line` | #c9d3ea, #a5b1d2, #7e86ad, #535b84 |
 | Flachwasser, Schaum, Tiefenflecken | `map-storm-shallow`, `-foam`, `-deep` | #5486d6, #e1eaff, #0e1546 |
 | Wolke Fläche/Licht/Schatten | `map-storm-cloud`, `-cloud-light`, `-cloud-dark` | #48528c, #7b89c4, #2e3768 |
@@ -22,7 +22,7 @@ Props: nur eigene Teile, Index-ID im Text. Wiederverwendet aus `export/kuestenwa
 | Strand nass | `map-storm-sand` | #9a9dbd |
 | Fregatte Rumpf/Segel | `map-storm-hull`, `-sail` | #24224a, #6f7aa6 |
 | Gegnerboot Rumpf | `map-storm-boat` | #9a6f8e |
-- Unverändert (Licht aus Quellen): Weg `path-*`, Fackeln, Fenster `#ffd36a`, Holz, Flaggen.
+- Nachtfassung (06.12., Land wirkte wie Tag): Weg gedämpft `map-storm-path-edge/-band/-mid/-dot` #5c4636, #a48a5c, #c4ac7c, #ece2c4 (Stadtstraßen #b08a58/#caa572); Dächer nachtblau `map-storm-roof` #3b4a8c, Licht #4f5fa4, Turm #2e3a78; Mauerstein #a2b0d4 (vorher #c9d3ea). Unverändert: Fackeln, Fenster `#ffd36a`, Holz, Flaggen.
 - Verlauf `coast-sea-storm` in `GRADIENTS` (`src/svg-figure.js`): `{ type:'linear', x1:0,y1:0,x2:0,y2:1, stops:[[0,'#1b2a6b'],[0.55,'#24418f'],[1,'#2c5aa8']] }`. Sonst nur vorhandene Namen (`s1-glow`, `s1-iceglow`), keine negativen/NaN-Maße.
 
 ## Formen/SVG

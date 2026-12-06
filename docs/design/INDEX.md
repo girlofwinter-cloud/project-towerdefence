@@ -21,10 +21,10 @@ Noch eingebrannt (nicht wiederverwendbar): `src/scenes/pirates-scene.js`, `pirat
 - Für neue Hafen-, Wasser- und Burgkarten zuerst hier suchen.
 
 ## 2b. Küstenwacht-Albtraum (Sturm-Nacht): `docs/design/export/kuestenwacht-albtraum/`
-Szene-SVG, `positions.json`, `animationen.json`, `figures/` (nur geänderte/neue). Neue Teile: `gischt`, `blitz`, `regen`, `schein`, Wolkenbank (in Szene), Hindernisse `hindernis-treibwrack`, `hindernis-treibgut-fass`, `hindernis-kutter-gekentert` (in Szene), Verlauf `coast-sea-storm`. Bauvorlage `elemente/Karte-Kuestenwacht-Albtraum.md`.
+Szene-SVG, `positions.json`, `animationen.json`, `figures/` (nur geänderte/neue). Neue Teile: `gischt`, `blitz`, `regen`, `schein`, Wolkenbank (in Szene), Hindernisse `hindernis-treibwrack`, `hindernis-treibgut-fass`, `hindernis-kutter-gekentert` (in Szene), Verlauf `coast-sea-storm`. Bauvorlage `elemente/Karte-Kuestenwacht-Albtraum.md`. Design-Artefakt (beide Varianten + Normal als Referenz): https://claude.ai/artifact/5h4tFvMUuTtHzXz3uxYWbQ.
 
 ## 2c. Küstenwacht-Albtraum (Geisterflotte): `docs/design/export/kuestenwacht-geisterflotte/`
-Szene-SVG, `positions.json`, `animationen.json`, 24 Figuren (Delta zu `kuestenwacht/`). Neu: Geisterfregatte, Geisterwrack, Geistersegler, Fledermaus, Irrlicht, grüner Funke, Nebelfetzen, 4 Hindernisse (`hindernis-geisterwrack`, `-grabstein`, `-anker`, `-irrlichtfels`), Verlauf `coast-sea-ghost`. Bauvorlage `elemente/Karte-Kuestenwacht-Geisterflotte.md`.
+Szene-SVG, `positions.json`, `animationen.json`, 24 Figuren (Delta zu `kuestenwacht/`). Neu: Geisterfregatte, Geisterwrack, Geistersegler, Fledermaus, Irrlicht, grüner Funke, Nebelfetzen, 4 Hindernisse (`hindernis-geisterwrack`, `-grabstein`, `-anker`, `-irrlichtfels`), Verlauf `coast-sea-ghost`. Bauvorlage `elemente/Karte-Kuestenwacht-Geisterflotte.md`. Design-Artefakt (beide Varianten + Normal als Referenz): https://claude.ai/artifact/5h4tFvMUuTtHzXz3uxYWbQ.
 
 ## 3. Karten-Referenz (Maßstab): `docs/design/karten-referenz/`
 `STILREGELN.md` + `wiese.jpg`, `wiese-albtraum.jpg`, `nachtfriedhof.jpg`, `grandprix-albtraum.jpg`. Original-HTMLs in Claude Design nie ganz lesen.

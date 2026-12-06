@@ -23,19 +23,20 @@ Nur Deltas (alle `neu:`), Szene ersetzt die Normal-Werte per Farbtausch:
 | `map-ghost-glow` (Hof, Irrlicht, Geisterschein) | #9ff5d0 / #7dffc0 | – |
 | `map-ghost-foam` (Schaum, Wellenringe) | #d8fff0 | `cream`/#fff0c8 |
 | `map-ghost-shallow`, `-deep`, `-mark` | #2f8a86, #0a1f33, #58b4b0 | `map-dusk-shallow/-deep/-mark` |
-| `map-ghost-grass` 1..3 (hell, Fläche, Halm) | #6ea58a, #4a8068, #2c4d44 | `map-dusk-grass*` |
+| `map-ghost-grass` 1..3 (hell, Fläche, Halm; Nachtfassung 06.12., vorher #6ea58a, #4a8068, #2c4d44, zu hell) | #375245, #273e34, #172521 | `map-dusk-grass*` |
 | `map-ghost-sand`, `-sand-light` | #8fae9f, #a9c7b4 | `map-dusk-sand*` |
 | `map-ghost-rock`, `-rock-dark` | #8d9fb2, #566a80 | `pirate-rock*` |
-| `map-ghost-path-earth/-mid/-edge/-dot` | #d8c9a2, #ece1bf, #6e5a46, #fffbe6 | `path-*` |
+| `map-ghost-path-earth/-mid/-edge/-dot` (Nachtfassung, vorher #d8c9a2, #ece1bf, #6e5a46, #fffbe6) | #8f8668, #aca17e, #6e5a46, #e8e6cc; Stadtstraßen #a09470/#b8ac88 | `path-*` |
 | `map-ghost-bone`, `-ink` | #d6ece2, #10243a | `ink` auf Geisterfiguren |
 | `coast-stone-c` (Schattenseite Stadt) | #7d7596 | #a78a86 (Lichtseite bleibt warm) |
+Nachtfassung 06.12.: Dächer nachtblau (#3a4278, #505c96, #323a70, #48528c, Schiefer #3a3560/#4a4570), Putz/Stein um 20 % gedimmt (Lichtfaktor 0,8, Farbton warm). Fledermäuse Skala 2,2 (8 statt 5), Irrlichter Skala x1,5.
 Warm bleiben: Stadt (Putz, Terrakotta, Schiefer, Fenster #ffd36a), Fackeln/Feuerschalen (`flick`), Leuchtfeuer und Wachturm-Insel (Feuer), Holz, Boote, Boje. Gegenpol Warm/Grün ist die Bildidee.
 `GRADIENTS['coast-sea-ghost'] = { type:'linear', x1:0,y1:0,x2:0,y2:1, stops:[[0,'#1d5560'],[0.55,'#12394f'],[1,'#0a2142']] }`.
 
 ## Formen/SVG
 - `export/kuestenwacht-geisterflotte/kuestenwacht-geisterflotte-scene.svg`: Normal-Szene umgefärbt, Mond mit Hof statt Sonne, statische Nebelschwaden (18 Ellipsen, nie auf Bootsbahnen). Einziger Verlauf `url(#coast-sea-ghost)`; `parseFigure` geprüft (1566 Elemente, keine NaN).
 - `figures/` (24 Teile, je eigener Ursprung): neu gezeichnet `geisterfregatte` (durchscheinender Rumpf mit Geisterschein, gezackter Kiel, grüne Kanonenpforten, zerrissene Segel mit Löchern, Totenkopf-Flagge), `geisterwrack` (Rippen, Schädel, Stumpfmast), `geistersegler`, `fledermaus`, `irrlicht`, `funke-geist`, `nebel`, vier `hindernis-*`; umgefärbte Normal-Figuren `g-glitzer`, `g-kringel`, `g-schaum`, `g-ring`, `g-flash(-2)`, `g-puffa(-2..4)`, `g-kugel`, `g-fontaene`, `g-delfin`. Alle weiteren Figuren aus `positions.json` kommen unverändert aus `export/kuestenwacht/figures/` (zuerst Geister-Ordner, dann Normal suchen).
-- `positions.json`: vollständige Liste der Geister-Szene (178), `animationen.json`: Klassenzuordnung.
+- `positions.json`: vollständige Liste der Geister-Szene (181), `animationen.json`: Klassenzuordnung.
 - Entfallen gegenüber Normal: Fischer-/Ruderboote, Segler im Meer, Möwen, Wrackfeuer und Wrackrauch, Normal-Fregatten und -Wracks.
 Props: neu (keine Prop-Teile genutzt). Index-IDs wiederverwendet: Szene `Karte-Kuestenwacht`, Figuren flash, puffa, kugel, fontaene, ring, kringel, schaum, glitzer, delfin, fahne, flamme (Stadt), boje, fass, planke; Klassen bob, drift, ember, gull, static.
 
