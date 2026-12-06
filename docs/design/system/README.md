@@ -13,6 +13,7 @@ Diese Ordner ist die **Kopie des Design-Systems im Projekt**, lesbar für alle R
 | `komponenten/<Name>/preview.html` | Markup aller Zustände (dasselbe wie in Claude Design) |
 | `komponenten/bauteile.css` | CSS der Bauteile, Regeln aus `style.css` auf Tokens umgestellt |
 | `icons/*.svg` | Icons der Bedienung |
+| `props/*.svg`, `props/README.md` | Prop-Bibliothek: wiederkehrende Formen (Bäume, Fels, Palme, Laterne, Eis-Teile ...), Tag-/Nacht-Farbsätze als Tokens `prop.<teil>.tag/.nacht` |
 | `vorschau.html` | alle Bauteile auf einer Seite: `npm start`, dann http://localhost:8080/docs/design/system/vorschau.html |
 
 Bauteile: HudBar (Holzleiste), RoundButton (runder Knopf), AbilityButton (Fähigkeitsknopf), WaveButton (Wellenknopf), PriceTag (Preisschild), LevelBadge (Stufenmarke), Plaque (Plakette), RingMenu (Ringmenü), MapCard (Kartenkarte), EndCard (Spielende-Plakette).
@@ -26,6 +27,7 @@ Bauteile: HudBar (Holzleiste), RoundButton (runder Knopf), AbilityButton (Fähig
 ## Abgleich (Pflicht)
 - Geändert wird zuerst `tokens.json` bzw. die Bauteil-Dateien hier, dann `node scripts/design-tokens.mjs` (schreibt `TOKENS.md` und `tokens.css`), dann dieselben Dateien nach Claude Design veröffentlichen (Orchestrator, Artifact-Tool). Beides im selben PR.
 - Ändert ein PR Farben oder Maße im Spielcode, zieht er dieses System im selben PR nach.
+- Props (B-294): Prop-SVG in `props/` und `src/props.js` (Farbsätze `PROP_PALETTES` in `src/config.js`, Tokens `prop.<teil>.tag/.nacht`) werden immer gleichzeitig geändert: Code ändern, `node scripts/design-props.mjs` und `node scripts/design-tokens.mjs` ausführen, beides im selben PR. `tests/props.test.js` vergleicht Dateien, Tokens und Code. Siehe `props/README.md`.
 - Rollen ohne Artifact-Tool lesen nur diese Kopie; der Link oben ist für Menschen.
 
 ---

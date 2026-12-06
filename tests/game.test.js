@@ -4562,6 +4562,21 @@ test('B-289 Hai: stirbt der Gegner vor dem Zuschnappen anders, geht der Biss ins
   assert.equal(s.shark.pending, null);
 });
 
+test('B-297: Wellen-Vorlage: ähnlichste Karte nach Weglänge, Tempo skaliert mit dem Längenverhältnis', async () => {
+  const { similarMap, waveTemplate, sumSegments, pathTiles20, formatWaveReport } = await import('./balance/sim.js');
+  const ref = similarMap('fork');
+  assert.notEqual(ref, 'fork');
+  assert.ok(!MAPS[ref].balanceSkip?.includes('perfect'));
+  const t = waveTemplate('fork', 'ice');
+  assert.equal(t.enemySpeed, Math.round(1.14 * (pathTiles20('fork') / pathTiles20('ice')) * 100) / 100);
+  assert.equal(t.enemyHp, 1);
+  assert.equal(waveTemplate('mine', 'mine').enemySpeed, 0.8); // gleiche Karte: Werte bleiben
+  assert.equal(waveTemplate('mine', 'mine').enemyHp, 0.8);
+  assert.deepEqual(sumSegments([1, 1, 1, 1, 1, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3]), [5, 2, 0, 3]);
+  const text = formatWaveReport({ mapId: 'x', ref: 'ice', template: t, rows: [{ segment: '1-5', target: 0, sim: 2, diff: 2 }] });
+  assert.match(text, /1-5\s+0\s+2\s+\+2/);
+});
+
 test('B-292: Karten-Flags: balanceSkip nennt nur bekannte Simulationen, balanceLike eine andere Karte, Ausnahmen wie bisher', async () => {
   const SIMS = ['perfect', 'mixMax', 'cannonFrost', 'nightmareCannon', 'nightmareGold'];
   for (const [id, m] of Object.entries(MAPS)) {

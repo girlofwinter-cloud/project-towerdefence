@@ -872,3 +872,18 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 - Ergebnis: Regal legt sich für 1 bis 12 Karten je Kapitel und beliebig viele Kapitel aus: Fächer bleibt in seiner Spalte und im Fenster (Handy-Fächer benachbarter Bücher überdeckten sich leicht), ab MAP_BOOK_MAX/Platz zeigt das letzte Lesezeichen "+N Karten" und öffnet das Buch; lange Namen werden per fitText eingepasst (Schrift, Umbruch, zuletzt "…" mit title); Buchliste scrollt, Titel und Goldknopf passen sich an
 - Tests: neu tests/e2e/regal-waechst.test.mjs (3 Größen x 7 Kartenzahlen, Regal und Buch, lange Namen) und 3 Unit-Tests in tests/screens.test.js; e2e/screens.test.mjs: Namens-Clip-Check jetzt auch unter 1280 px (verschärft, nichts gelockert)
 - Entscheidungen: Optik Normal/Albtraum bei 3 Karten unverändert bis auf ~4 px engere Handy-Fächer; "+N"-Lesezeichen und Mindestschriften (SHELF.fitMin) neu, Design-System ggf. nachziehen
+## 2026-12-06 · B-294 Prop-Bibliothek Bau (developer)
+- Ergebnis: src/props.js (17 Teile: 12 Normal-Teile inkl. neu Palme/Busch/Farn/Laterne/Zaun/Kristall/Welle, Eis-Gruppe), Farbsätze PROP_PALETTES (config.js), docs/design/system/props/ (SVG + README), Tokens prop.<teil>.tag/.nacht, Abgleich-Regel, Bauvorlage-Zeile "Props:"; Wiese und alle Karten bauen PINE/ROUND/BARE/ROCK/Brücke aus props.js
+- Tests: tests/props.test.js (11 neu); npm test 993 grün, e2e 169 grün; SVG aller 9 Karten in Normal und Albtraum vor/nach Umbau byte-identisch
+- Offen: Pirateninseln-Szenen bewusst nicht umgebaut; Albtraum-Kopien in nm-maps noch nicht auf props.js umgestellt
+## 2026-12-06 · B-297 Wellen-Vorlage (developer)
+- Ergebnis: sim.js: similarMap, waveTemplate (Tempo nach Weglänge skaliert), waveReport/formatWaveReport (Verlust je Wellenabschnitt gegen Zielkurve), perfectRun liefert perWave; Nutzung als Kommentar in sim.js (B-296 noch nicht gemergt)
+- Tests: game.test.js (Vorlage), balance-wellenvorlage.test.js (Beispiel fork); npm test und test:balance grün
+- Offen: keine bestehenden Balancing-Zahlen geändert
+## 2026-12-06 · B-296 Checkliste "Neue Karte" und Rand-Kontaktbogen (developer)
+- Ergebnis: fertig, Branch agent/b296-checkliste; Abschnitt "Neue Karte" im Pipeline-Skill, Skript tools/kontaktbogen.mjs (Playwright, Testseite, 4 Größen, Normal und Albtraum, HTML-Bogen), Ordner kontaktbogen/ in .gitignore
+- Tests: npm test grün, neuer Test tests/kontaktbogen.test.js (Argumente, Dateinamen, Bogen); Skript mit pirates ausprobiert
+- Entscheidungen/Abweichungen: npm-Skript "kontaktbogen" in package.json (keine Abhängigkeit); Test-Panel der Testseite ist auf den Bildern sichtbar
+
+
+
