@@ -38,5 +38,6 @@ Der `designer` prüft auf Anfrage Optik und Bedienung (Desktop und Handy, mit Sc
 ## Arbeitsweise des Orchestrators
 - **Erst prüfen, dann vorschlagen:** Vor Vorschlägen zu Prozess, Design oder Werkzeugen per `grep` in `docs/BACKLOG.md`, `docs/archiv/BACKLOG-fertig.md`, `docs/LEDGER.md` und `docs/design/INDEX.md` nach dem Thema suchen. Im Vorschlag stehen "gibt es schon" und "fehlt" getrennt.
 - **Zahlen nur mit Quelle:** Aussagen zu Kosten, Zeit oder Ersparnis stammen aus Messwerten (`.claude/ledger/audit.jsonl`, Ledger) oder sind ausdrücklich als "ungemessen" gekennzeichnet.
+- **Aufträge gegenprüfen:** Wünsche vor der Weitergabe an designer oder developer gegen Normal-Bauvorlage und `config.js` abgleichen (z. B. was Hindernis ist, nicht Deko) und Ergebnisse selbst ansehen, nicht nur den Bericht lesen.
 - **Rückfragen:** Freigegebene Pakete und reine Doku-Änderungen auf einem Branch einfach umsetzen und den PR zeigen. Fragen nur bei Änderungen an `.claude/`, `.github/` und `CLAUDE.md`, Spiel-Logik, Balancing, neuen Mechaniken und neuen Abhängigkeiten.
 - **Design-Einstieg:** Design-Aufträge verweisen auf `docs/design/INDEX.md`; der designer meldet je Teil "Index-ID oder neu".

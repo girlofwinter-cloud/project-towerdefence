@@ -759,3 +759,9 @@ Freigegeben am 28.11.2026: als B-249 bis B-252 in `docs/BACKLOG.md` (umnummerier
   - Zwei Landungen, zwei Tore; perfektes Spiel bis Welle 20 möglich (Leitplanke).
   - Desktop (1280x800) und Handy (844x390) gut lesbar.
   - Neue Mechanik: nur Testserver, Mensch entscheidet über Live.
+
+### I-Küstenwache-Geisterflotte: Albtraum der Küstenwache als Geisterflotte (Vorschlag)
+- Status: vorschlag (Mensch 06.12. „ja“ zum Anlegen; Bauen erst nach Freigabe, nur Testserver, kein Selbst-Merge)
+- Idee: Mondnacht, grüne Irrlichter, Geisterschiffe, Stadt warm beleuchtet. Entwurf: `docs/design/export/kuestenwacht-geisterflotte/` (Szene, positions.json, animationen.json, figures/), Bauvorlage `docs/design/elemente/Karte-Kuestenwacht-Geisterflotte.md`, Artefakt https://claude.ai/artifact/5h4tFvMUuTtHzXz3uxYWbQ. Brief: `docs/design/briefs/kuestenwache-albtraum.md`.
+- Für den developer: (1) Verlauf `coast-sea-ghost` in `src/svg-figure.js` (Stops `[[0,'#0d3440'],[0.55,'#082436'],[1,'#040f22']]`); (2) vier Hindernisse in `config.js` `obstacles` für den Albtraum: Geisterwrack (9,5), Grabstein (5,9), Anker (13,10), Irrlichtfels (9,12), **Hindernisse und Wirkung entscheidet der Mensch**; (3) Animationen aus `animationen.json`; (4) Szene und Außenrand einbauen; nur Testserver.
+- Grenzen: keine Änderung am Weg, kein Balancing ohne den Menschen.

@@ -47,6 +47,9 @@ Acht neue Figuren in `export/kuestenwacht-geisterflotte/figures/`: `g-boot-h`, `
 - Kielwasser `#bdf3df` statt Creme, plus zwei Geisterschaum-Punkte `#d8fff0`/`#9ff5d0`.
 - Abnahme: Boot und Bug im Screenshot 1280 klar vom Meer abgehoben, Gegner auf dem Deck lesbar; Normal-Boote unverändert. Fläche: Artefakt Geister-1280 (Testboote mit Platzhalter-Gegner).
 
+## Feinschliff (06.12.)
+Stadt rechts (x >= 845: Mauer, Häuser, Burg, Türme) um ein Viertel gedämpft (Sättigung und Helligkeit x0,75); Fenster, Fackeln, Laternen unverändert. Streu-Deko im Rand unten (Zaun, Pfosten, Büsche, Bäumchen, kleine Felsen; 89 Teile bei y >= 612, x > 200) entfernt; Vorstadt, Hindernisse, Wege, Stege, Tore, Bauplätze und Inseln unberührt. `positions.json` unverändert (150 Einträge).
+
 ## Nebelbänder (06.12.)
 Neu (Index-ID neu, baut auf `nebel` auf): `figures/nebel-band.svg` (300 x 34 px, vier weiche Ellipsen `#d8fff0`/`#bdf3df`/`#eafff6`, Deckkraft je Band höchstens 0,23, nach Mensch-Wunsch um ein Drittel gesenkt) und `nebel-band-duenn.svg` (höchstens 0,08, aktuell nicht verwendet). 8 Instanzen in `positions.json` (nur Meer und Außenrand in drei Höhenlagen; keine Bänder an der Vorstadt oder am Mauerfuß), direkt nach den ersten Figuren eingereiht, also unter Türmen, Gegnern, Booten, Lebensbalken und Bauvorschau. Kein Nebel über Weg, Bauplätzen, Vorstadt oder Stadt. Klassen: `drift` (9 s) und neu `drift2` (16 s, (0,0) -> (-26,4) px, Parallax) plus Atmen `atem` (7 s, Deckkraft 0,6 -> 1, innere Gruppe); beide in `animationen.json`. reduced motion: stehend, Deckkraft 0,85. Abnahme: Screenshot 1280, Weg und Bauplätze unverändert erkennbar, keine Abdunklung am Rand.
 
