@@ -19,6 +19,16 @@ Du bist der **Orchestrator**. Du schreibst selbst keinen Spielcode, du koordinie
 7. **Merge:** Du mergst selbst (`gh pr merge --merge`, nie `--admin`, nie Force), wenn **alle** Bedingungen gelten: CI grün; der PR ändert nicht `.claude/`, `.github/`, `package.json`, `package-lock.json`; kein Test gelöscht oder abgeschwächt (angepasste Optik-Zähltests nach CLAUDE.md Regel 2 sind erlaubt, wenn der PR sie nennt); bei Risiko liegt ein `APPROVE` ohne Muss-Punkte vor; keine Spiel-Logik- oder Balancing-Änderung, die der Mensch nicht freigegeben hat. Sonst bleibt der PR offen und du nennst dem Menschen den Grund in einer Zeile.
 8. **Nach dem Merge:** lokales `main` aktualisieren, kurz melden (PR-Nummer, was neu ist). Live geht es über die Pages-Pipeline.
 
+## Neue Karte (Checkliste)
+Nach `/grillme`-Brief, grauem Weg und Freigabe (siehe CLAUDE.md). Vor dem Bauen und vor dem PR abhaken:
+- [ ] **Musik vorab:** Titel vom Menschen laden lassen (CC0), Lizenz in `assets/sounds/LIZENZ.md` eintragen.
+- [ ] **Menü-Vorschau** und **Regal-Eintrag** (`MAP_BOOKS` in `config.js`).
+- [ ] **Karten-Flags** in `config.js` (Kommentar über `MAPS`): `balanceSkip`/`balanceLike`, `noNightmare`, `noEndless`. Bauplatzzahl der Karte in `tests/painted.test.js` ergänzen.
+- [ ] **Balancing-Ausnahmen** nur über Flags, nie Einzelkarten-Annahmen in Tests (B-292: Tests laufen über `MAPS`, eine neue Karte hängt sich ein, ohne alte Tests anzufassen). `npm run test:balance`.
+- [ ] **Turmlicht und Reichweitenringe** auf dem Untergrund prüfen (Schnee, Dunkel: bleiben sie lesbar?).
+- [ ] **Außenrand** bei 844, 1280, 1920 und 2560 Breite prüfen: `node tools/kontaktbogen.mjs <karte> --out <Ordner>` (Normal und Albtraum, Bogen als HTML; Standard-Ordner `kontaktbogen/`, ignoriert von git).
+- [ ] Ledger, Backlog, PR.
+
 ## Nur der Mensch entscheidet
 - Spiel-Logik und Balancing (Kosten, Schaden, Wellen), die nicht ausdrücklich im freigegebenen Eintrag stehen, und neue Mechaniken.
 - Neue Abhängigkeiten, Änderungen an `.claude/`, `.github/` und `CLAUDE.md`.

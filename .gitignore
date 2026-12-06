@@ -9,3 +9,5 @@ node_modules/
 .playwright-mcp/
 # Lauf-Status der Browser-Tests (Playwright), entsteht lokal
 test-results/
+# Rand-Kontaktbogen (tools/kontaktbogen.mjs), entsteht lokal
+kontaktbogen/
