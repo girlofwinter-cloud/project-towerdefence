@@ -1,0 +1,50 @@
+# Geschmack und Entscheidungsrahmen (Entwurf, vom Menschen zu korrigieren)
+
+Zweck: Damit der designer und der Orchestrator eine Karte (z. B. Albtraum der Küstenwache) entwerfen können, ohne vorher zu fragen. Abgeleitet aus bisherigen Entscheidungen des Menschen (Memory, Briefs, Ledger), nicht erfunden. **Stand 06.12.2026, Status: Entwurf, offene Fragen unten.**
+Nicht doppelt: Maße, Wege, Rand und Boden stehen in `docs/design/karten-referenz/STILREGELN.md`, Farben und Formen in `docs/STIL.md` und `docs/design/system/`. Diese Datei sagt nur, **wie entschieden wird**.
+
+## 1. Maßstab (so soll es aussehen)
+- Gemalt und warm: flache Farben, ein Licht- und ein Schattenton, dicke dunkle Kontur (`ink`), weiche Bodenschatten. Nie Lineal-Formen (Rechtecke, "nur Grundformen"), sondern Kurven, leicht schiefe Kanten.
+- Bestes Beispiel: **Grand-Prix-Albtraum** ("wirklich toll", PR #216); dazu Wiese, Wiese-Albtraum, Nachtfriedhof B (Bilder in `karten-referenz/`).
+- **Eine Identität je Karte in einem Satz**, die sich in Boden, Belag des Wegs, Rand-Thema, Deko und Bewegung wiederholt, bei gleicher Machart wie alle anderen Karten.
+- Mutig statt langweilig ("lieber zu viel als langweilig"), aber nur innerhalb von Lesbarkeit und Spiel-Logik.
+
+## 2. Harte Regeln (nie brechen)
+- Feld 20x14 und Bauplätze bleiben; Großes (Gebäude, Bäume, Berge, Stadt) nur im Außenrand, im Feld nur Bodenmalerei und höchstens 2–3 Hindernisse.
+- Kein Abdunkeln am Rand, keine Vignette; Flüsse und Wege laufen aus dem Bild; Übergang mit Bäumen/Deko.
+- Türme, Gegner, Lebensbalken, Reichweiten, Bauvorschau bleiben immer hell und lesbar (auch im Albtraum, auch zwischen Effekten).
+- Kein Flächenlicht über Bedien-Inhalt; Stimmung nur aus sichtbaren Lichtquellen (Lampe, Kerze, Laterne, Glut). Partikel groß genug, sonst sieht man sie nicht.
+- Bauten und Deko als gemalte SVG-Form in der Bauvorlage, nie als Maßtabelle.
+- Außenrand gehört in den Entwurf des designers (2560x1440 mitentwerfen), nicht dem developer überlassen; sparsam, ruhig, keine Häufung.
+- Stimmigkeit vor Wunsch-Wortlaut: Material, Kontur und Licht müssen zur schon vorhandenen Szene passen (Beispiel: Backstein gegen helle Sandstein-Burg war falsch).
+- Tageszeit/Stimmung aus dem Brief wörtlich übernehmen (Küstenwache: Abendrot, nicht "Tag").
+- Skizzen nie live; ins Spiel nur fertige Designs. Neue Karten nie grob skizzieren (Nachtfriedhof gefiel nicht), Varianten nur als Text und Farbvorschau (keine designer-Skizzen), ausgearbeitet wird genau eine.
+
+## 3. Wiederverwenden vor Neuzeichnen
+Reihenfolge: `docs/design/INDEX.md` → Props (`src/props.js`) → Export der Vorgängerkarte → vorhandene Effekte (`drawNightmareMotion`/`NM_MOTION`, fx-system-Partikel, Rauch/Glut vom Vulkan, Wasser/Brücken der Pirateninseln) → erst dann neu. Neues begründen. Albtraum = **Delta auf derselben Szene und denselben SVG-Exportdateien** (Palette, Licht, Deko hinzu/weg/getauscht, Bewegung), keine zweite Szene.
+
+## 4. Albtraum-Leitlinien (Mensch 06.12.)
+- Albtraum ist **nur die schwierigere Spielversion**, kein Grusel-Zwang. Er kann düster sein, muss aber nicht; auch eine spannende Variante der normalen Welt ist richtig. Name ggf. später ändern, jetzt bleibt er.
+- Der Look darf sich vom Normal-Look **stark entfernen** (anderes Thema, andere Tageszeit, anderes Wetter).
+- **Schwerer darf auch durch zusätzliche Hindernisse im Feld** kommen (Wracks, Felsen); weiter wenige je Karte, Wirkung messen. Spiel-Logik-Änderung daran (`obstacles`) im Bericht ausweisen.
+- Neue Albtraum-Karten zeigen **mehrere Richtungen**, aber ohne designer-Skizzen (zu teuer, Mensch 06.12.): Textkarten (5 bis 6) plus Farbvorschau per Skript für die aussichtsreichsten 3 (`tools/farbvorschau.mjs`); daraus wird eine gewählt und erst dann vom designer ausgearbeitet.
+- Ideen für Küstenwache-Albtraum: Sturm und Nacht (neu, Wunsch), Nebel, Geisterflotte, Stadt im Brand mit Feuerruinen. Brennender Hafen allein gab es schon.
+- Gleiches Spiel, andere Bedrohung: keine neue Mechanik, keine Änderung am Weg (Albtraum-Zahlen kommen aus `NIGHTMARE`).
+- Schrift im Bild (Schilder, Schiffsnamen) ist erlaubt, wenn sie passt; keine Marken oder Namen realer Firmen.
+- Eigene Musik je Albtraum ist gewünscht (Download und Lizenz macht der Mensch).
+
+## 5. Spielwert (Leitplanken, nicht Aufgabe des Designers)
+- Zielbild "recht schwer, aber gut"; Albtraum deutlich schwerer als Normal; Welle 20 ohne Lebensverlust bleibt mit optimalem Spiel möglich.
+- Balancing führt der Mensch (Spieltest auf dem Testserver); Sims nur Leitplanke, knapp halten. Hindernisse: wenige, Wirkung messen.
+
+## 6. Entscheidungsrahmen
+**Darf der designer/Orchestrator allein:** Palette, Licht, Deko, Effekte, Bewegung, Rand, Konzept wählen (Textkarten und Farbvorschau, eine ausarbeiten, Begründung im Bericht), Bauvorlage, Index-Einträge.
+**Entscheidet der Mensch:** neue Mechanik oder Änderung an Weg/Spiel-Logik/Balancing-Zahlen, Live-Schaltung (neue Modi/große Features nur Testserver), Musik und Lizenz, Änderungen an `.claude/`, ein ganz neuer Stil, den es in den Referenzen nicht gibt.
+**Token-Budget (Mensch 06.12.):** Animation ist erwünscht und nicht begrenzt, aber sparsam entwerfen und nicht endlos iterieren. Der Orchestrator behält die Token für Design und Entwicklung im Auge (Budget vor dem Start nennen, Tool-Aufrufe je Agent aus `.claude/ledger/audit.jsonl`) und meldet, wenn es aus dem Ruder läuft.
+**Kosten:** höchstens 2 Runden; jedes Rendering bei 1280/1920/844 selbst ansehen, plus Zoom auf Tore, Ecken, Anschlüsse; Fehler vor der Abgabe beheben, nie als "offen" melden.
+
+## 7. Maßstab-Karten (Mensch 06.12.)
+Am besten gefallen: **Pirateninseln** (kreativ umgesetzt), **Küstenwache**, **Nachtfriedhof** (neue Mechanik: Gegner kommen aus dem Boden), dazu Grand-Prix-Albtraum. Kreative, eigenständige Ideen pro Karte sind erwünscht; neue Mechanik-Ideen als Vorschlag melden (entscheidet der Mensch).
+
+## 8. Wahl der Variante (Mensch 06.12.)
+Im Normalfall wählt der **Mensch** die beste Richtung; der Orchestrator gibt nur eine begründete Empfehlung. Nur auf ausdrückliche Anweisung "komplette Entwicklung übernehmen" wählt der Orchestrator selbst und arbeitet bis zum Testserver durch.
