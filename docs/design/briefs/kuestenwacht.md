@@ -34,3 +34,9 @@ Eine mittelalterliche Hafenstadt wird vom Meer aus angegriffen. Die Gegner fahre
 
 ## Nächster Schritt
 Freigabe ins Backlog, dann Ablauf "Neue Karte": developer baut den grauen Weg (nur Testserver), dann Freigabe, dann `/design` mit diesem Brief.
+
+## Entwurfs-Vorgaben (grillme 06.12., vor den zwei Entwürfen)
+- Zwei Entwürfe, sichtbar verschieden: A Burg-Festung am Meer (hohe Steintürme, Mauer), B Fachwerk-Marktstadt (Gassen, Marktplatz, Hafenkran).
+- Leben: ruhig, Rauchfäden, wehende Fahnen, wenige Menschen, Möwen. Keine Alarmstimmung.
+- Schmale Fenster (1280, Handy 844): Stadt als Silhouette, die an die Vorstadt anschließt; breite Fenster zeigen das volle Panorama.
+- Tore: offene Straßen ohne Stadtmauer-Zwang; die zwei Landwege münden sichtbar in zwei Straßen, Torbögen nur als Markierung (A darf Burgmauer als Kulisse zeigen).
