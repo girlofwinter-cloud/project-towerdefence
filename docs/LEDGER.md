@@ -916,3 +916,7 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 
 ## 2026-12-06 · designer · Küstenwacht (B-298): mittelalterliche Backsteinmauer
 - Mauer als verwitterte Backsteinmauer in Draufsicht (Läuferverband, Zinnen, Moos, Flicken), nur fünf Bauwerke: zwei Torhäuser (Holztor, Fallgitter, Wappen) und zwei Ecktürme mit Holzhurde. Neue Tokens `coast-brick-*` in der Bauvorlage. Export 2090 Elemente. Kein Code.
+
+## 2026-12-06 · designer · Küstenwacht Stadtmauer Sandstein
+- Backsteinmauer verworfen (wirkte fremd): schlankes helles Sandstein-Band (16 px) wie die Burg, niedrige Zinnen, 2 kleine Ecktürme, 2 kompakte Torhäuser; Backstein-Tokens entfernt.
+- Export neu (1518 Elemente, parseFigure ok), Bauvorlage aktualisiert; Canvas Version 1796566885-6e60.

@@ -27,6 +27,10 @@
   "elemente": 2,
   "klasse": "wave"
  },
+ "flamme-2": {
+  "elemente": 2,
+  "klasse": "flick"
+ },
  "fahne-4": {
   "elemente": 2,
   "klasse": "wave"
@@ -35,15 +39,11 @@
   "elemente": 2,
   "klasse": "wave"
  },
- "fahne-6": {
-  "elemente": 2,
-  "klasse": "wave"
- },
  "rauch-faden-2": {
   "elemente": 3,
   "klasse": "rise"
  },
- "flamme-2": {
+ "flamme-3": {
   "elemente": 2,
   "klasse": "flick"
  },
@@ -63,7 +63,7 @@
   "elemente": 17,
   "klasse": "bob"
  },
- "flamme-3": {
+ "flamme-4": {
   "elemente": 2,
   "klasse": "flick"
  },
@@ -71,7 +71,7 @@
   "elemente": 2,
   "klasse": "flick"
  },
- "flamme-4": {
+ "flamme-5": {
   "elemente": 2,
   "klasse": "flick"
  },
@@ -131,10 +131,6 @@
   "elemente": 12,
   "klasse": "bob"
  },
- "flamme-5": {
-  "elemente": 2,
-  "klasse": "flick"
- },
  "flamme-6": {
   "elemente": 2,
   "klasse": "flick"
@@ -144,6 +140,10 @@
   "klasse": "flick"
  },
  "flamme-8": {
+  "elemente": 2,
+  "klasse": "flick"
+ },
+ "flamme-9": {
   "elemente": 2,
   "klasse": "flick"
  },
@@ -162,10 +162,6 @@
  "wrack-2": {
   "elemente": 12,
   "klasse": "bob"
- },
- "flamme-9": {
-  "elemente": 2,
-  "klasse": "flick"
  },
  "flamme-10": {
   "elemente": 2,
