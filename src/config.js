@@ -524,11 +524,13 @@ export const MAPS = {
     water: COAST_WATER,
     sea: COAST_SEA, // Boote fahren auf den Meer-Kacheln (inBoatWater); Weg-Kacheln darin sind Wasserweg
     boatWater: true,
-    city: [16, 0, 19, 13], // Stadt: ganzer rechter Rand (Spalten c0..c1, Zeilen r0..r1), nicht bebaubar; die Tore liegen an ihrem Rand (Spalte 16)
+    city: [16, 0, 19, 13], // Vorstadt: ganzer rechter Rand (Spalten c0..c1, Zeilen r0..r1), bebaubar außer Weg und Hindernisse; die Tore liegen an ihrem Rand (Spalte 16)
     flagTiles: [[0, 2], [0, 3]], // Wellenfahne(n) am linken Rand, stehen im Wasser (Test: flagTilesOf)
     // grauer Weg: neutrale graue Platzhalter-Bodenfarben (nur bis Teil B, dann gemalte Szene und Palette des designers)
     theme: { painted: { ground: ['#d9d9d6', '#c4c4c0', '#a9a9a5'] } },
-    obstacles: [[7, 5], [15, 10], [6, 13]], // drei Felsen an der Küste (Regel: 2 bis 4 Hindernisse)
+    // drei Felsen an der Küste, dazu 9 Platzhalter für Häuser in der Vorstadt (Spalten 16 bis 19, locker verteilt, nicht an den Toren);
+    // Ausnahme von der Regel "2 bis 4 Hindernisse": Karten mit city (Test game.test.js B-103)
+    obstacles: [[7, 5], [15, 10], [6, 13], [17, 1], [19, 2], [16, 3], [18, 7], [16, 8], [19, 9], [17, 10], [16, 13], [18, 0]],
     landings: { seed: 298, jitter: 3 },
     noNightmare: true,
     noEndless: true,
@@ -857,7 +859,7 @@ export const WATER_TARGET_MIN_RANGE = 5;
 // B-298: Platzhalter-Optik des grauen Wegs der Küstenwacht (render.js drawCoastGrey): Meer blau, Land hellgrau, Küstenlinie,
 // Stege, Tore, Stadtfläche. Fällt mit der gemalten Szene (Teil B) weg.
 export const COAST_GREY = { sea: '#4f8fc7', seaPathAlpha: 0.55, land: '#e6e6e3', coastLine: '#2f2f2f', coastWidth: 2, dock: '#8a5a2b', dockThick: 0.34,
-  gate: '#b0402f', gateThick: 0.3, city: 'rgba(255, 224, 140, 0.45)', cityEdge: '#8a6d1f', label: '#1f1f1f', font: 0.42 };
+  gate: '#b0402f', gateThick: 0.3, city: 'rgba(255, 224, 140, 0.2)', cityEdge: '#8a6d1f', label: '#1f1f1f', font: 0.42 };
 
 // B-124: Karten mit mehreren Eingängen: Gegner (ohne feste Seite) kommen in Schüben von `burst` Gegnern je Seite,
 // und je Welle startet eine Seite `offset` Sekunden später (die Seite wechselt von Welle zu Welle).

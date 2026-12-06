@@ -177,17 +177,22 @@ test('Küstenwacht: Karten-Flags: nur Testserver-Stand (kein Albtraum, kein Endl
   assert.ok(Array.isArray(M.balanceSkip ?? []));
 });
 
-test('Küstenwacht: Stadt = Spalten 16 bis 19, nicht bebaubar; zwei Tore am Stadtrand mindestens 6 Zeilen auseinander; Baufläche 25 bis 35 %', () => {
+test('Küstenwacht: Vorstadt = Spalten 16 bis 19, bebaubar außer Weg und Hindernis; zwei Tore am Rand mindestens 6 Zeilen auseinander; Baufläche 45 bis 55 %', () => {
   const s = createGame({ mapId: 'coast' });
   assert.deepEqual(M.city, [16, 0, 19, 13]);
-  for (let r = 0; r < ROWS; r++) for (let c = 16; c < COLS; c++) assert.equal(canBuild(s, c, r).ok, false, `${c},${r} Stadt`);
-  assert.equal(canBuild(s, 17, 3).reason, 'Hier ist die Vorstadt');
+  const inCity = M.obstacles.filter(([c]) => c >= 16);
+  assert.ok(inCity.length >= 8 && inCity.length <= 10, `${inCity.length} Hindernisse in der Vorstadt`);
+  for (let r = 0; r < ROWS; r++) for (let c = 16; c < COLS; c++) {
+    const free = !s.blocked.has(`${c},${r}`) && !s.obstacles.has(`${c},${r}`);
+    assert.equal(canBuild(s, c, r).ok, free, `${c},${r} Vorstadt: bebaubar außer Weg und Hindernis`);
+  }
   assert.equal(M.gates.length, 2);
   for (const [c] of M.gates) assert.equal(c, 16);
   assert.ok(Math.abs(M.gates[0][1] - M.gates[1][1]) >= 6, 'Tore weit auseinander');
-  // Jeder Weg führt durch sein Tor
+  // Jeder Weg führt durch sein Tor, kein Hindernis liegt auf einem Weg oder direkt am Ausgang
   [M.waypoints, M.extraPaths[0]].forEach((w, i) => assert.ok(pathTiles(w).has(M.gates[i].join(',')), `Weg ${i} durch Tor ${i}`));
+  for (const [c, r] of M.obstacles) assert.ok(!s.blocked.has(`${c},${r}`), `Hindernis ${c},${r} nicht auf dem Weg`);
   let free = 0;
   for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) if (canBuild(s, c, r).ok) free++;
-  assert.ok(free / (COLS * ROWS) >= 0.25 && free / (COLS * ROWS) <= 0.35, `Baufläche ${free}`);
+  assert.ok(free / (COLS * ROWS) >= 0.45 && free / (COLS * ROWS) <= 0.55, `Baufläche ${free}`);
 });
