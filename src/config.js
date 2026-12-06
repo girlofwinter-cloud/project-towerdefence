@@ -541,7 +541,7 @@ export const MAPS = {
     obstacles: [[7, 5], [15, 10], [6, 13], [17, 1], [19, 2], [16, 3], [18, 7], [16, 8], [19, 9], [17, 10], [16, 13], [18, 0]],
     landings: { seed: 298, jitter: 3 },
     nightmareObstacles: [[9, 5], [5, 9], [13, 10], [9, 12]], // B-299 Geisterflotte (Mensch 06.12. freigegeben): Geisterwrack, Grabstein, Anker, Irrlichtfels; nur Albtraum, nie auf Weg, Wasserweg oder Steg
-    nightmareSpeed: 1.12, // B-299 (Mensch 06.12.: Albtraum "etwas schneller"): Gegner-Tempo mal 1,12 (0,55 -> ca. 0,62); nur Albtraum
+    nightmareSpeed: 1.27, // B-299 (Mensch 06.12.: Albtraum "etwas schneller", ca. 0,7): Gegner-Tempo mal 1,27 (0,55 -> ca. 0,70); nur Albtraum
     noEndless: true,
     // Startwert (Messung 06.12., dt 1/30): Fast die Hälfte des Wegs ist Wasser, dort trifft nur die Kanone, deshalb viel langsamer
     // als Zwei Fronten (0,9). Bei 0,6 gewinnt goldSearch (normal) ohne Lebensverlust, das einfache perfectRun verliert 8 Leben;
