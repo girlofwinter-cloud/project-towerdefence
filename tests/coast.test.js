@@ -181,7 +181,7 @@ test('Küstenwacht: Stadt = Spalten 16 bis 19, nicht bebaubar; zwei Tore am Stad
   const s = createGame({ mapId: 'coast' });
   assert.deepEqual(M.city, [16, 0, 19, 13]);
   for (let r = 0; r < ROWS; r++) for (let c = 16; c < COLS; c++) assert.equal(canBuild(s, c, r).ok, false, `${c},${r} Stadt`);
-  assert.equal(canBuild(s, 17, 3).reason, 'Hier ist die Stadt');
+  assert.equal(canBuild(s, 17, 3).reason, 'Hier ist die Vorstadt');
   assert.equal(M.gates.length, 2);
   for (const [c] of M.gates) assert.equal(c, 16);
   assert.ok(Math.abs(M.gates[0][1] - M.gates[1][1]) >= 6, 'Tore weit auseinander');
