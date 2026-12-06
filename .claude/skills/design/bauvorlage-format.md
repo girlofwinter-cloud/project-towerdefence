@@ -61,6 +61,7 @@ Neue Karten und neue Gegner kommen oft. Ihre Bauvorlage (`Karte-<Name>.md`, `Geg
 - Palette als vollständiger Satz wie die bestehenden Karten: Boden 3 Stufen (`map-<id>-1..3`), Weg (`map-<id>-path-groove/-edge/-earth/-mid`), Tupfen (`dotKind`, 3 Farben), Bäume (Tanne 4, Laubbaum 3 oder kahl), Fels, Klippe, Vignette, Licht; optional Wasser oder Lava. Werte als Tabelle, neue Tokens als `neu:`-Zeilen.
 - Kontrast: Weg gegen Boden sichtbar (Mitte des Wegs zu `map-<id>-2` mindestens 1,5:1), Gegner und Türme auf dem hellsten Boden erkennbar (Screenshot).
 - Alle Positionen (Deko, Tribünen, Schriften) in Kacheln (Spalte, Zeile) auf dem freigegebenen Weg; Schriften am Weg mit Wegpunkt-Index von–bis und Ausrichtung entlang der Kurve, dazu ein Unit-Test in `tests/render.test.js` (liegt auf dem Abschnitt, folgt der Richtung).
+- **Albtraum-Delta** (im selben `Karte-<Name>.md`, kein zweites Dokument): Tabelle gegenüber Normal mit Palette (`neu:`-Tokens, nur geänderte Werte), Licht, Deko (hinzu/weg/getauscht, in Kacheln) und Bewegung (Effekte, Tempo). Gleiche Szene und gleiche SVG-Exportdateien; was nicht in der Tabelle steht, ist wie Normal. Abnahme: Screenshot `#game` in beiden Modi.
 - Selbstprüfung gegen die Referenz-Karten (Runde 2): Checkliste Detaildichte, Rand, wiederverwendete Effekte, Kontrast.
 - Kartenkarte im Startbildschirm (Vorschaubild, Name) und Musik/Welt-Zuordnung genannt.
 - Abnahme: Karte auf der Styleguide-Seite (sobald es B-164 gibt), Screenshot `#game` bei 1280x800 und 390x844.

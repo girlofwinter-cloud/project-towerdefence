@@ -236,7 +236,7 @@ Reihenfolge und Spuren: Spur A (developer) B-292 dann B-293; Spur B (designer) B
   - Abgleich-Regel in der Design-System-README ergänzt.
 
 ### B-295: Ein Entwurf für Normal und Albtraum
-- Status: offen
+- Status: erledigt
 - Aufwand: S
 - Idee: Ablauf "Neue Karte" in `designer.md`, `design/SKILL.md`, `bauvorlage-format.md`: ein Zielbild-Set, eine Bauvorlage mit Albtraum-Delta (Palette, Licht, Deko) auf derselben Szene; nur Varianten als Skizze, nur die gewählte wird ausgearbeitet.
 - Akzeptanzkriterien:
