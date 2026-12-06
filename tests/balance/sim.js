@@ -1,6 +1,6 @@
 // Gemeinsame Helfer der Balancing-Simulationen (Strategie-Läufe über alle Wellen).
 import assert from 'node:assert/strict';
-import { createGame, mapModifiers, update, buildTower, upgradeTower, sellTower, startWave, planLanes, earlyStartBonus, earlyStartRisk, earlyStartPreview, waveHp, spawnEnemy, canBuild, towerStats, upgradeCost, togglePause, stepGame, setTargetMode, pickTarget, enemyPath, chainTargets, laneFor, nearLava } from '../../src/game.js';
+import { inBoatWater, createGame, mapModifiers, update, buildTower, upgradeTower, sellTower, startWave, planLanes, earlyStartBonus, earlyStartRisk, earlyStartPreview, waveHp, spawnEnemy, canBuild, towerStats, upgradeCost, togglePause, stepGame, setTargetMode, pickTarget, enemyPath, chainTargets, laneFor, nearLava } from '../../src/game.js';
 
 import { livesText, startButtonView } from '../../src/hud.js';
 
@@ -24,7 +24,10 @@ import { createSoundTracker, detectStateEvents } from '../../src/sound-events.js
 // cool (B-030): nur Plätze, die nicht neben Lava liegen (Türme dort überhitzen nicht)
 // early (Gold-Suche): Wegpunkte nahe am Eingang zählen stärker (Gewicht 1 + early * (1 - Anteil des Wegs)), wie ein
 // Spieler, der Türme an der ersten Kurve ballt. early 0 = bisheriges Zählen.
-export function rankedSpots(state, rangeTiles, cool = false, early = 0) {
+// type (Küstenwache, boatWater): Boote im Wasser trifft nur die Kanone (hitsWater). Kanonen zählen Wegpunkte im Wasser
+// WATER_WEIGHT-fach (Steg und Küste zuerst), alle anderen Türme zählen nur Wegpunkte an Land.
+export const WATER_WEIGHT = 3;
+export function rankedSpots(state, rangeTiles, cool = false, early = 0, type = null) {
   const spots = [];
   for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
     if (!canBuild(state, c, r).ok) continue;
@@ -35,7 +38,18 @@ export function rankedSpots(state, rangeTiles, cool = false, early = 0) {
     for (const path of state.paths || [state.path]) {
       for (let d = 0; d < path.length; d += 8) {
         const p = pointAt(path, d);
-        if (Math.hypot(p.x - x, p.y - y) <= rangeTiles * TILE) n += early ? 1 + early * (1 - d / path.length) : 1;
+        if (Math.hypot(p.x - x, p.y - y) <= rangeTiles * TILE) {
+          let w = early ? 1 + early * (1 - d / path.length) : 1;
+          if (type && state.boatWater) {
+            const wet = inBoatWater(state, p);
+            if (wet) w = TOWER_TYPES[type].hitsWater ? w * WATER_WEIGHT : 0;
+            // schon abgedeckte Wegpunkte zählen weniger: die Türme verteilen sich auf beide Wege
+            const covered = state.towers.filter((t) => (!wet || TOWER_TYPES[t.type].hitsWater)
+              && Math.hypot(p.x - t.x, p.y - t.y) <= TOWER_TYPES[t.type].range * TILE).length;
+            w /= 1 + covered;
+          }
+          n += w;
+        }
       }
     }
     if (n) spots.push({ c, r, n });
@@ -110,7 +124,12 @@ export function playTracked(mix, dt, mapId = 'meadow', cool = false, mode = 'nor
       for (let again = true; again;) {
         again = false;
         const type = mix[s.towers.length % mix.length];
-        if (i < spots.length && s.gold >= TOWER_TYPES[type].cost) {
+        if (s.boatWater && s.gold >= TOWER_TYPES[type].cost) {
+          // Küstenwache: Platz je Turmtyp (Kanonen am Wasser, Rest an Land)
+          const spot = rankedSpots(s, TOWER_TYPES[type].range, cool, 0, type)[0];
+          if (spot) { buildTower(s, type, spot.c, spot.r); again = true; continue; }
+        }
+        if (!s.boatWater && i < spots.length && s.gold >= TOWER_TYPES[type].cost) {
           buildTower(s, type, spots[i].c, spots[i].r);
           i++;
           again = true;
@@ -193,9 +212,12 @@ export const PERFECT_ORDER_VOLCANO = PERFECT_ORDER;
 // B-125: Auf Zwei Fronten reicht seit der stärkeren Spätphase der Kanonen-Mix (mit Fähigkeiten) für ein perfektes Spiel,
 // die Scharfschützen-Reihenfolge verliert dort Leben.
 export const PERFECT_ORDER_TWIN = PERFECT_ORDER;
+// Küstenwache: Boote im Wasser trifft nur die Kanone, deshalb viele Kanonen (gleiche Reihenfolge wie GOLD_ORDERS.kanone;
+// Messung 06.12. Albtraum: std Welle 4 verloren, kanone Welle 20)
+export const PERFECT_ORDER_COAST = ['cannon', 'arrow', 'cannon', 'sniper', 'frost', 'lightning', 'cannon'];
 
-export function bestCoolSpot(state, rangeTiles, early = 0) {
-  return rankedSpots(state, rangeTiles, true, early)[0] || null;
+export function bestCoolSpot(state, rangeTiles, early = 0, type = null) {
+  return rankedSpots(state, rangeTiles, true, early, type)[0] || null;
 }
 
 // Anzahl Türme, die das perfekte Spiel baut, bevor es aufrüstet
@@ -212,7 +234,7 @@ export const profileOf = (mapId) => MAPS[mapId]?.balanceLike ?? mapId;
 export function perfectRun(mapId, dt, base = PERFECT_BASE[profileOf(mapId)] ?? PERFECT_BASE.default, mode = 'normal', gold = false, opts = {}) {
   const s = createGame({ mapId, mode, seed: ENDLESS_SIM_SEED });
   const cond = gold ? GOLD_CONDITIONS[mapId] : null;
-  let order = opts.order ?? (profileOf(mapId) === 'volcano' ? PERFECT_ORDER_VOLCANO : profileOf(mapId) === 'twin' ? PERFECT_ORDER_TWIN : PERFECT_ORDER);
+  let order = opts.order ?? (profileOf(mapId) === 'volcano' ? PERFECT_ORDER_VOLCANO : profileOf(mapId) === 'twin' ? PERFECT_ORDER_TWIN : profileOf(mapId) === 'coast' ? PERFECT_ORDER_COAST : PERFECT_ORDER);
   if (cond?.kind === 'noTower') order = order.filter((type) => type !== cond.tower);
   let lost = 0;
   const perWave = [];
@@ -230,7 +252,7 @@ export function perfectRun(mapId, dt, base = PERFECT_BASE[profileOf(mapId)] ?? P
         if (best) { if (s.gold >= best.c) { upgradeTower(s, best.id); again = true; } continue; }
       }
       const type = order[s.towers.length % order.length];
-      const spot = s.gold >= TOWER_TYPES[type].cost ? bestCoolSpot(s, TOWER_TYPES[type].range, opts.early ?? 0) : null;
+      const spot = s.gold >= TOWER_TYPES[type].cost ? bestCoolSpot(s, TOWER_TYPES[type].range, opts.early ?? 0, type) : null;
       if (spot) {
         const res = buildTower(s, type, spot.c, spot.r);
         if (opts.target && res.ok) setTargetMode(s, res.tower.id, opts.target);
@@ -286,6 +308,7 @@ export const GOLD_STRATEGY = {
   twin: { order: 'blitz', base: 20, early: 0 }, // Welle 20 verloren
   volcano: { order: 'std', base: 7, early: 1 }, // gewonnen ohne Verlust
   graveyard: { order: 'blitz', base: 7, early: 0 }, // gewonnen ohne Verlust
+  coast: { order: 'kanone', base: 7, early: 0 }, // Albtraum Küstenwache 06.12.: Welle 20 verloren, 5 Leben (Wellen 10 und 20 lecken)
   race: { order: 'kanone', base: 7, early: 0 }, // B-277 (04.12.): Welle 20 verloren, 5 Leben verloren
 };
 
