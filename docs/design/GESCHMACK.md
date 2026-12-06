@@ -23,10 +23,14 @@ Nicht doppelt: Maße, Wege, Rand und Boden stehen in `docs/design/karten-referen
 ## 3. Wiederverwenden vor Neuzeichnen
 Reihenfolge: `docs/design/INDEX.md` → Props (`src/props.js`) → Export der Vorgängerkarte → vorhandene Effekte (`drawNightmareMotion`/`NM_MOTION`, fx-system-Partikel, Rauch/Glut vom Vulkan, Wasser/Brücken der Pirateninseln) → erst dann neu. Neues begründen. Albtraum = **Delta auf derselben Szene und denselben SVG-Exportdateien** (Palette, Licht, Deko hinzu/weg/getauscht, Bewegung), keine zweite Szene.
 
-## 4. Albtraum-Leitlinien
-- Gleiches Spiel, andere Bedrohung: neue Optik, keine neue Mechanik, keine Änderung an Weg oder Spiel-Logik (Albtraum-Zahlen kommen aus `NIGHTMARE`).
-- Düster heißt Farbe, Licht und Bewegung, nicht Unlesbarkeit.
-- Pirateninseln-Albtraum (Brief) setzte "dramatisch und abenteuerlich, kein Grusel"; Wiese/Zwei Fronten gingen weiter ins Düstere (Augen, verdrehte Bäume). Siehe offene Frage 1.
+## 4. Albtraum-Leitlinien (Mensch 06.12.)
+- Albtraum ist **nur die schwierigere Spielversion**, kein Grusel-Zwang. Er kann düster sein, muss aber nicht; auch eine spannende Variante der normalen Welt ist richtig. Name ggf. später ändern, jetzt bleibt er.
+- Der Look darf sich vom Normal-Look **stark entfernen** (anderes Thema, andere Tageszeit, anderes Wetter).
+- **Schwerer darf auch durch zusätzliche Hindernisse im Feld** kommen (Wracks, Felsen); weiter wenige je Karte, Wirkung messen. Spiel-Logik-Änderung daran (`obstacles`) im Bericht ausweisen.
+- Neue Albtraum-Karten zeigen **mehrere visuelle Versionen** (Standard 3), daraus wird eine gewählt und ausgearbeitet.
+- Ideen für Küstenwache-Albtraum: Sturm und Nacht (neu, Wunsch), Nebel, Geisterflotte, Stadt im Brand mit Feuerruinen. Brennender Hafen allein gab es schon.
+- Gleiches Spiel, andere Bedrohung: keine neue Mechanik, keine Änderung am Weg (Albtraum-Zahlen kommen aus `NIGHTMARE`).
+- Schrift im Bild (Schilder, Schiffsnamen) ist erlaubt, wenn sie passt; keine Marken oder Namen realer Firmen.
 - Eigene Musik je Albtraum ist gewünscht (Download und Lizenz macht der Mensch).
 
 ## 5. Spielwert (Leitplanken, nicht Aufgabe des Designers)
@@ -36,14 +40,11 @@ Reihenfolge: `docs/design/INDEX.md` → Props (`src/props.js`) → Export der Vo
 ## 6. Entscheidungsrahmen
 **Darf der designer/Orchestrator allein:** Palette, Licht, Deko, Effekte, Bewegung, Rand, Konzept wählen (zwei Skizzen, eines ausarbeiten, Begründung im Bericht), Bauvorlage, Index-Einträge.
 **Entscheidet der Mensch:** neue Mechanik oder Änderung an Weg/Spiel-Logik/Balancing-Zahlen, Live-Schaltung (neue Modi/große Features nur Testserver), Musik und Lizenz, Änderungen an `.claude/`, ein ganz neuer Stil, den es in den Referenzen nicht gibt.
+**Token-Budget (Mensch 06.12.):** Animation ist erwünscht und nicht begrenzt, aber sparsam entwerfen und nicht endlos iterieren. Der Orchestrator behält die Token für Design und Entwicklung im Auge (Budget vor dem Start nennen, Tool-Aufrufe je Agent aus `.claude/ledger/audit.jsonl`) und meldet, wenn es aus dem Ruder läuft.
 **Kosten:** höchstens 2 Runden; jedes Rendering bei 1280/1920/844 selbst ansehen, plus Zoom auf Tore, Ecken, Anschlüsse; Fehler vor der Abgabe beheben, nie als "offen" melden.
 
-## 7. Offene Fragen an den Menschen (kurz beantworten genügt)
-1. **Grusel:** Wie düster darf ein Albtraum sein? "Dramatisch ohne Grusel" (Piraten) oder auch Augen, Geister, Knochen (Wiese)? Gilt das je Karte oder einheitlich?
-2. **Küstenwache-Albtraum:** Eher Sturm und Nacht, Geisterflotte, brennender Hafen oder Nebel? Oder soll ich zwei Richtungen zeigen und du wählst?
-3. **Hafenstadt im Albtraum:** Soll die Stadt im Rand sichtbar zerstört/bedroht wirken (Feuer, Ruinen) oder nur anders beleuchtet sein?
-4. **Mut:** Wie weit darf sich der Albtraum vom Normal-Look entfernen (gleiche Szene mit Delta vs. deutlich anderes Thema wie "Eisige Nordsee")?
-5. **Bewegung:** Gibt es eine Obergrenze für Animationen (Anzahl Figuren, Partikel), z. B. wegen Handy-Leistung?
-6. **Hindernisse im Albtraum:** Dürfen zusätzliche Hindernisse (Wracks, Felsen) im Feld dazukommen oder bleibt das Feld wie im Normal?
-7. **Texte und Namen** auf der Karte (Schilder, Schiffsnamen): erwünscht oder keine Schrift im Bild?
-8. **Referenz:** Gibt es eine Karte, die dir bisher am besten gefällt, außer Grand-Prix-Albtraum? Daran messe ich künftig zuerst.
+## 7. Maßstab-Karten (Mensch 06.12.)
+Am besten gefallen: **Pirateninseln** (kreativ umgesetzt), **Küstenwache**, **Nachtfriedhof** (neue Mechanik: Gegner kommen aus dem Boden), dazu Grand-Prix-Albtraum. Kreative, eigenständige Ideen pro Karte sind erwünscht; neue Mechanik-Ideen als Vorschlag melden (entscheidet der Mensch).
+
+## 8. Noch offen
+- Mehrere Versionen: wählt der Orchestrator die beste mit Begründung (Standard) oder zeigt er alle drei zur Wahl? Skill nimmt zunächst Ersteres und zeigt am Ende alle drei mit Markierung.

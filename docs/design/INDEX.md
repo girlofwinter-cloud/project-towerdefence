@@ -4,7 +4,7 @@ Zweck: wiederverwenden statt neu zeichnen, ohne Flächen ganz zu lesen. **Erst d
 Stand 06.12.2026. Pflege: wer ein Teil, ein Element oder einen Export anlegt, ergänzt die Zeile im selben PR. Große Dateien nie ganz lesen: `grep`, `head`, einzelne Datei.
 
 ## 0. Geschmack und Entscheidungsrahmen
-`docs/design/GESCHMACK.md`: wie entschieden wird (Maßstab, harte Regeln, was der designer allein darf). Davor lesen, wenn eine Karte entworfen wird.
+`docs/design/GESCHMACK.md`: wie entschieden wird (Maßstab, harte Regeln, was der designer allein darf). Davor lesen, wenn eine Karte entworfen wird; selbstständiger Ablauf: Skill `/entwurf`.
 
 ## 1. Props (Bäume, Fels, Laterne, Eis ...): `src/props.js`
 Tabelle mit Maßen, Fußpunkt, Varianten und Tokens: `docs/design/system/props/README.md` (17 Teile, je eine `.svg` im selben Ordner, Tag-/Nacht-Farbsatz über Token `prop.<teil>.tag|nacht`, Szenen-Export `propsSceneSvg`).

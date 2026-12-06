@@ -967,3 +967,8 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 - Ergebnis: `docs/design/GESCHMACK.md` aus Memory, Briefs und Stilregeln (Maßstab, harte Regeln, Wiederverwenden, Albtraum-Leitlinien, Entscheidungsrahmen, 8 offene Fragen); verweist auf STILREGELN.md und STIL.md statt zu duplizieren
 - Tests: nicht nötig (nur Doku)
 - Offen: Mensch beantwortet die 8 Fragen; danach Skill `/entwurf` und Probelauf Küstenwache-Albtraum
+
+## 2026-12-06 · orchestrator · Skill /entwurf, Geschmack aktualisiert
+- Ergebnis: Antworten des Menschen in GESCHMACK.md (Albtraum = schwerere Version, Look frei, Hindernisse erlaubt, 3 Versionen, Token-Budget, Maßstab-Karten); neuer Skill `.claude/skills/entwurf/SKILL.md` (Brief-Protokoll statt Grillme, 3 Skizzen, Auswahl mit Begründung, Ausarbeitung, Bericht mit Token-Zeile)
+- Tests: nicht nötig (nur Doku/Regeln)
+- Offen: Probelauf Küstenwache-Albtraum; Art-Director-Prüfer danach
