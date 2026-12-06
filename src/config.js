@@ -2506,3 +2506,13 @@ export const GOLD_TOWER_STYLE = {
     period: 1.4, offset: 0.6, alpha: [0.55, 1], scale: [0.7, 1.15], reducedAlpha: 0.9,
   },
 };
+
+// Geheimer Code: schaltet alle Karten frei (nur Normalmodus, Abzeichen und Belohnungen bleiben verdient).
+// Eingabe auf dem Startbildschirm: Pfeiltasten-Folge oder mehrmals schnell auf den Titel tippen (Handy).
+// Dieselbe Eingabe noch einmal macht es rückgängig.
+export const SECRET = {
+  storageKey: 'td-secret-v1',
+  keys: ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight'],
+  titleTaps: 5,
+  tapGapMs: 700, // größter Abstand zwischen zwei Tipps
+};
