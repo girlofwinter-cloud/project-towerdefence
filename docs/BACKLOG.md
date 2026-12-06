@@ -244,14 +244,14 @@ Reihenfolge und Spuren: Spur A (developer) B-292 dann B-293; Spur B (designer) B
   - Änderung nur in `.claude/` und Bauvorlage-Format; im PR Beispiel am Ablauf der Pirateninseln.
 
 ### B-296: Checkliste "Neue Karte" und Rand-Kontaktbogen
-- Status: offen
+- Status: erledigt
 - Aufwand: M
 - Idee: Checkliste im Pipeline-Skill: Musik vorab vom Menschen laden, Vorschau, Regal, Balancing-Ausnahmen, Turmlicht/Reichweiten auf dem Untergrund, Rand. Dazu ein Skript, das Screenshots bei 844/1280/1920/2560 auf einem Bogen ausgibt.
 - Akzeptanzkriterien:
   - Skript in `tests/` oder `tools/`, ohne neue Abhängigkeit (Playwright ist vorhanden); Bogen für jede Karte in Normal und Albtraum.
 
 ### B-297: Wellen-Vorlage und Balancing-Ausnahmen aus Flags
-- Status: offen
+- Status: erledigt
 - Aufwand: M
 - Idee: Neue Karte startet mit dem Wellenprofil der ähnlichsten Karte, skaliert nach Weglänge und Gegnertempo; die Sim zeigt nur die Abweichung zur Zielkurve. Balancing-Ausnahmen kommen aus Karten-Flags (B-292). Der Spieltest des Menschen bleibt der Maßstab.
 - Akzeptanzkriterien:
