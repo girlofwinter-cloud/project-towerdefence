@@ -62,3 +62,9 @@ test('Albtraum: mit Code auf jeder Albtraum-Karte offen, Fortschritt bleibt leer
     assert.deepEqual(p, emptyProgress());
   } finally { setNightmareOpenAll(false); }
 });
+
+test('Code ist „makeitso“, Großschreibung egal', () => {
+  assert.equal(SECRET.keys.join(''), 'makeitso');
+  const c = createKeyCode();
+  assert.equal([...'MaKeItSo'].map((k) => c.feed(k)).pop(), true);
+});

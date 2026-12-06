@@ -2508,11 +2508,11 @@ export const GOLD_TOWER_STYLE = {
 };
 
 // Geheimer Code: schaltet alle Karten frei, auch den Albtraum (Abzeichen und Belohnungen bleiben verdient).
-// Eingabe auf dem Startbildschirm: Pfeiltasten-Folge oder mehrmals schnell auf den Titel tippen (Handy).
+// Eingabe auf dem Startbildschirm: Wort tippen oder mehrmals schnell auf den Titel tippen (Handy).
 // Dieselbe Eingabe noch einmal macht es rückgängig.
 export const SECRET = {
   storageKey: 'td-secret-v1',
-  keys: ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight'],
+  keys: ['m', 'a', 'k', 'e', 'i', 't', 's', 'o'], // „makeitso“ tippen (Groß-/Kleinschreibung egal)
   titleTaps: 5,
   tapGapMs: 700, // größter Abstand zwischen zwei Tipps
 };
