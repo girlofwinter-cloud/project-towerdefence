@@ -523,6 +523,7 @@ export const MAPS = {
     water: COAST_WATER,
     sea: COAST_SEA, // Boote fahren auf den Meer-Kacheln (inBoatWater); Weg-Kacheln darin sind Wasserweg
     boatWater: true,
+    city: [14, 9, 19, 11], // Stadtfläche unten rechts (Spalten c0..c1, Zeilen r0..r1), zwischen den Landwegen (nur Markierung, Bauplätze bleiben)
     flagTiles: [[0, 2], [0, 3]], // Wellenfahne(n) am linken Rand, stehen im Wasser (Test: flagTilesOf)
     // grauer Weg: neutrale graue Platzhalter-Bodenfarben (nur bis Teil B, dann gemalte Szene und Palette des designers)
     theme: { painted: { ground: ['#d9d9d6', '#c4c4c0', '#a9a9a5'] } },
@@ -852,6 +853,10 @@ export const EARLY_START_MAX = 3;
 
 // B-298: Küstenwacht: Gegner im Wasser sind nur für Türme mit mindestens dieser Reichweite (Kacheln) wählbar (Scharfschütze 6)
 export const WATER_TARGET_MIN_RANGE = 5;
+// B-298: Platzhalter-Optik des grauen Wegs der Küstenwacht (render.js drawCoastGrey): Meer blau, Land hellgrau, Küstenlinie,
+// Stege, Tore, Stadtfläche. Fällt mit der gemalten Szene (Teil B) weg.
+export const COAST_GREY = { sea: '#4f8fc7', seaPathAlpha: 0.55, land: '#e6e6e3', coastLine: '#2f2f2f', coastWidth: 2, dock: '#8a5a2b', dockThick: 0.34,
+  gate: '#b0402f', gateThick: 0.3, city: 'rgba(255, 224, 140, 0.45)', cityEdge: '#8a6d1f', label: '#1f1f1f', font: 0.42 };
 
 // B-124: Karten mit mehreren Eingängen: Gegner (ohne feste Seite) kommen in Schüben von `burst` Gegnern je Seite,
 // und je Welle startet eine Seite `offset` Sekunden später (die Seite wechselt von Welle zu Welle).
