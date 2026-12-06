@@ -936,3 +936,7 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 ## 2026-12-06 · orchestrator · Küstenwacht: aus "Perfektes Spiel" ausgenommen
 - CI balance (2) rot: perfectRun verlor auf coast in Welle 3 (Sim-Strategie kennt Küste nicht, nur Kanonen treffen Boote). Entscheidung des Menschen (Weg 2): MAPS.coast.balanceSkip = ['perfect'], wie bei pirates. Mensch hat die Karte mit 3 Sternen ohne Fähigkeiten gespielt; Skript für die Küste ist ein späteres Thema.
 - npm test 1019 und test:balance 35 grün.
+
+## 2026-12-06 · developer · Küstenwacht: Wellenanzeige statt Wellenfahnen
+- flagTiles [] und Schiffsglocke am Galgen im oberen Rand (theme.painted.gong, gongColors; drawGong nimmt pal.gongColors ?? pal.mine, Bergwerk unverändert, gongFlag in painted-mine.js); Szene und Figuren neu aus dem Export (tools/gen-coast-scene.mjs): 1540 Elemente, 159 Platzierungen, Klasse swing (Glocke -7 bis 7 Grad, 2,4 s), Laterne glut-5.
+- Optik-Zähltests angepasst: Szene 1521 -> 1540, Figuren 72 -> 74; Test "Fahne an eigenem Eingang" lässt für die Küstenwacht-Glocke die Spalte nahe dem Eingang weg. Neue Tests: Box/Handy-Box im Rand, Scheibe, keine Fahnen-Kachel, swing. npm test grün (1021), e2e grün.
