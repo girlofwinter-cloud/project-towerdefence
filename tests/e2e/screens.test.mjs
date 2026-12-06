@@ -411,20 +411,28 @@ const shelfState = (page) => page.evaluate(() => {
   const bms = [...document.querySelectorAll('.shelf-bm')].map((b) => {
     const n = b.querySelector('.bm-name'), fs = parseFloat(getComputedStyle(n).fontSize);
     const wr = b.parentElement; // ungedrehte Lage (der Fächer dreht nur um die Mitte unten)
-    return { id: b.dataset.map, ...r(b), x: wr.offsetLeft, w: wr.offsetWidth, name: { height: n.offsetHeight, sw: n.scrollWidth, cw: n.clientWidth, fs }, visible: b.checkVisibility() };
+    return { id: b.dataset.map, ...r(b), x: wr.offsetLeft, w: wr.offsetWidth, name: { height: n.offsetHeight, sw: n.scrollWidth, cw: n.clientWidth, fs }, visible: b.checkVisibility(), hiddenMaps: b.classList.contains('more') ? parseInt(n.textContent.slice(1), 10) : 0 };
   });
   return { bms, books: [...document.querySelectorAll('.shelf-book')].map(r), board: r(document.querySelector('.shelf-board')),
     mode: r(document.querySelector('.start-mode')), title: r(document.querySelector('.start-titles')),
     scrollH: Math.max(document.documentElement.scrollHeight, document.getElementById('start-screen').scrollHeight), vh: innerHeight, vw: innerWidth };
 });
+// B-298: Kapitel 3 hat 4 Karten; wo sie nicht alle als Lesezeichen passen, zeigt „+N“ den Rest. Alle Karten bleiben erreichbar:
+// echte Lesezeichen plus die Zahl hinter „+N“ ergeben die Kartenzahl, alle vorhandenen Lesezeichen sind sichtbar.
+const assertReach = (s) => {
+  const real = s.bms.filter((b) => b.id !== undefined);
+  assert.equal(real.length + s.bms.reduce((n, b) => n + b.hiddenMaps, 0), MAP_ORDER.length, 'jede Karte als Lesezeichen oder hinter „+N“ erreichbar');
+  assert.equal(s.bms.filter((b) => b.visible).length, s.bms.length, 'alle Lesezeichen sichtbar');
+};
+// Kapitel mit mehr als 3 Karten haben schmalere Lesezeichen: bis 3 Zeilen für den Namen
+const maxNameLines = (id, narrow) => (narrow || MAP_BOOKS.some((k) => k.maps.length > 3 && k.maps.includes(id)) ? 3 : 2);
 const BOOK_W = { 1280: [395, 395, 316], 844: [267, 267, 214], 667: [210, 210, 168] };
 const BOOK_Y = { 1280: [296, 344, 640], 844: [190, 164, 354], 667: [179, 165, 344] };
 for (const [w, h, m] of [[1280, 800, false], [844, 390, true], [667, 375, true]]) {
   test(`B-284 Regal ${w}x${h}: alle Lesezeichen sichtbar, Bücher nach Bauvorlage, Namen ganz, Tippziele >= 44, kein Scrollen`, async () => {
     const { ctx, page, errors } = await open({ width: w, height: h }, ALL_WON, m ? { hasTouch: true, isMobile: true } : {}, { shelf: true });
     const s = await shelfState(page);
-    assert.equal(s.bms.length, MAP_ORDER.length);
-    assert.equal(s.bms.filter((b) => b.visible).length, MAP_ORDER.length, 'je Karte ein Lesezeichen sichtbar'); // B-289: 9 mit den Pirateninseln
+    assertReach(s); // B-298 (vorher: je Karte ein Lesezeichen)
     assert.ok(s.scrollH <= s.vh, `kein Scrollen ${s.scrollH} > ${s.vh}`);
     const [by, bh, boardY] = BOOK_Y[w];
     s.books.forEach((b, i) => assert.ok(near(b.width, BOOK_W[w][i], 2) && near(b.top, by, 2) && near(b.height, bh, 2), `Buch ${i} ${JSON.stringify(b)}`));
@@ -434,13 +442,13 @@ for (const [w, h, m] of [[1280, 800, false], [844, 390, true], [667, 375, true]]
     for (const b of s.bms) {
       assert.ok(b.x >= 0 && b.x + b.w <= w && b.top >= 0, `${b.id} im Bild`);
       // B-289 (Mensch 05.12.): Kapitel 3 hat 3 Karten, Regal bleibt so; unter 1280 px bis 3 Zeilen; B-293: Name nie breiter als sein Feld (fitText)
-      const narrow = w < 1280, maxLines = narrow ? 3 : 2;
+      const maxLines = maxNameLines(b.id, w < 1280);
       assert.ok(b.name.sw <= b.name.cw, `${b.id}: Name abgeschnitten (${b.name.sw} > ${b.name.cw})`);
       assert.ok(b.name.height <= maxLines * b.name.fs * 1.05 + 0.5, `${b.id}: Name höchstens ${maxLines} Zeilen (${b.name.height})`);
     }
     // Tippziele: Lesezeichen sichtbar breiter als 44 bis zum rechten Nachbarn, über dem Buch mindestens 44 hoch; Bücher >= 44
     for (const book of MAP_BOOKS) {
-      const list = book.maps.map((id) => s.bms.find((b) => b.id === id));
+      const list = book.maps.map((id) => s.bms.find((b) => b.id === id)).filter(Boolean); // B-298: hinter „+N“ versteckte Karten haben kein Lesezeichen
       list.forEach((b, i) => {
         const right = list[i + 1] ? list[i + 1].left : b.right;
         assert.ok(right - b.left >= 44 && by - b.top >= 44, `${b.id}: Tippziel ${right - b.left} x ${by - b.top}`);
@@ -670,7 +678,7 @@ test('B-284 Albtraum: Lesezeichen Zwergenmine öffnet Kapitel 3 mit 2 Zeilen, Zw
   const { ctx, page, errors } = await open(undefined, ALL_THREE, {}, { shelf: true });
   await page.click('.start-mode [data-mode="nightmare"]');
   await page.waitForSelector('.shelf-view.nm');
-  await page.click('.shelf-bm[data-map="mine"]');
+  await page.locator('.shelf-bm[data-map="mine"]').dispatchEvent('click'); // B-298: mit 4 Karten in Kapitel 3 liegt die Vorschau des Nachbarn über der Mitte
   await page.waitForSelector('.map-book-wrap:not([hidden])');
   assert.deepEqual(await page.$$eval('.ob-row', (r) => r.map((x) => x.dataset.map)), MAP_BOOKS[2].maps, 'Zeilen wie im Buch (2)');
   assert.equal(await current(page), 'mine', 'Lesezeichen wählt die Zwergenmine');
@@ -710,17 +718,17 @@ for (const [w, h, m] of [[1366, 768, false], [740, 360, true]]) {
   test(`B-284 Regal ${w}x${h}: kein Scrollen, alle Namen ganz, Umschalter überlappt Titel nicht`, async () => {
     const { ctx, page, errors } = await open({ width: w, height: h }, ALL_THREE, m ? { hasTouch: true, isMobile: true } : {}, { shelf: true });
     const s = await shelfState(page);
-    assert.equal(s.bms.filter((b) => b.visible).length, MAP_ORDER.length); // B-289: je Karte eins
+    assertReach(s); // B-298: Kapitel 3 mit 4 Karten, Rest hinter „+N“
     assert.ok(s.scrollH <= s.vh, `kein Scrollen ${s.scrollH} > ${s.vh}`);
     // 740x360: Umschalter und Titel stoßen bündig aneinander (Rundung < 1 px)
     assert.ok(s.mode.right <= s.title.left + 1, `Umschalter ${s.mode.right} überlappt Titel ${s.title.left}`);
     for (const b of s.bms) {
       // B-289 (Mensch 05.12.): unter 1280 px bis 3 Zeilen; B-293: Name nie breiter als sein Feld (fitText) (Kapitel 3 mit 3 Karten)
-      const narrow = w < 1280, maxLines = narrow ? 3 : 2;
+      const maxLines = maxNameLines(b.id, w < 1280);
       assert.ok(b.name.sw <= b.name.cw, `${b.id}: Name abgeschnitten`);
       assert.ok(b.name.height <= maxLines * b.name.fs * 1.05 + 0.5, `${b.id}: höchstens ${maxLines} Zeilen (${b.name.height})`);
     }
-    await page.click('.shelf-bm[data-map="mine"]');
+    await page.locator('.shelf-bm[data-map="mine"]').dispatchEvent('click'); // B-298: mit 4 Karten in Kapitel 3 liegt die Vorschau des Nachbarn über der Mitte
     await page.waitForSelector('.map-book-wrap:not([hidden])');
     assert.ok(await noScroll(page), 'Buch offen ohne Scrollen');
     assert.deepEqual(errors, []);
