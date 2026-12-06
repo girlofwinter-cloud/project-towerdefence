@@ -1,0 +1,282 @@
+{
+ "fahne-1": {
+  "elemente": 2,
+  "klasse": "wave"
+ },
+ "rauch-faden": {
+  "elemente": 3,
+  "klasse": "rise"
+ },
+ "flamme": {
+  "elemente": 2,
+  "klasse": "flick"
+ },
+ "ruder-1": {
+  "elemente": 8,
+  "klasse": "bob"
+ },
+ "segel-1": {
+  "elemente": 9,
+  "klasse": "bob"
+ },
+ "fahne-2": {
+  "elemente": 2,
+  "klasse": "wave"
+ },
+ "fahne-3": {
+  "elemente": 2,
+  "klasse": "wave"
+ },
+ "flamme-2": {
+  "elemente": 2,
+  "klasse": "flick"
+ },
+ "fahne-4": {
+  "elemente": 2,
+  "klasse": "wave"
+ },
+ "fahne-5": {
+  "elemente": 2,
+  "klasse": "wave"
+ },
+ "rauch-faden-2": {
+  "elemente": 3,
+  "klasse": "rise"
+ },
+ "flamme-3": {
+  "elemente": 2,
+  "klasse": "flick"
+ },
+ "wanderer-1": {
+  "elemente": 4,
+  "klasse": "walk"
+ },
+ "wanderer-2": {
+  "elemente": 4,
+  "klasse": "walk"
+ },
+ "wanderer-3": {
+  "elemente": 4,
+  "klasse": "walk"
+ },
+ "galeone": {
+  "elemente": 17,
+  "klasse": "bob"
+ },
+ "flamme-4": {
+  "elemente": 2,
+  "klasse": "flick"
+ },
+ "glut": {
+  "elemente": 2,
+  "klasse": "flick"
+ },
+ "flamme-5": {
+  "elemente": 2,
+  "klasse": "flick"
+ },
+ "glut-2": {
+  "elemente": 2,
+  "klasse": "flick"
+ },
+ "funke": {
+  "elemente": 1,
+  "klasse": "ember"
+ },
+ "rauch": {
+  "elemente": 15,
+  "klasse": "drift"
+ },
+ "fregatte": {
+  "elemente": 27,
+  "klasse": "bob"
+ },
+ "flash": {
+  "elemente": 2,
+  "klasse": "flash"
+ },
+ "puffa": {
+  "elemente": 15,
+  "klasse": "puffa"
+ },
+ "puffa-2": {
+  "elemente": 15,
+  "klasse": "puffa"
+ },
+ "kugel": {
+  "elemente": 3,
+  "klasse": "ball"
+ },
+ "fontaene": {
+  "elemente": 6,
+  "klasse": "splash"
+ },
+ "fregatte-2": {
+  "elemente": 27,
+  "klasse": "bob"
+ },
+ "flash-2": {
+  "elemente": 2,
+  "klasse": "flash"
+ },
+ "puffa-3": {
+  "elemente": 15,
+  "klasse": "puffa"
+ },
+ "puffa-4": {
+  "elemente": 15,
+  "klasse": "puffa"
+ },
+ "wrack": {
+  "elemente": 12,
+  "klasse": "bob"
+ },
+ "flamme-6": {
+  "elemente": 2,
+  "klasse": "flick"
+ },
+ "flamme-7": {
+  "elemente": 2,
+  "klasse": "flick"
+ },
+ "flamme-8": {
+  "elemente": 2,
+  "klasse": "flick"
+ },
+ "flamme-9": {
+  "elemente": 2,
+  "klasse": "flick"
+ },
+ "glut-3": {
+  "elemente": 2,
+  "klasse": "flick"
+ },
+ "rauch-2": {
+  "elemente": 15,
+  "klasse": "rise"
+ },
+ "rauch-3": {
+  "elemente": 15,
+  "klasse": "rise"
+ },
+ "wrack-2": {
+  "elemente": 12,
+  "klasse": "bob"
+ },
+ "flamme-10": {
+  "elemente": 2,
+  "klasse": "flick"
+ },
+ "flamme-11": {
+  "elemente": 2,
+  "klasse": "flick"
+ },
+ "glut-4": {
+  "elemente": 2,
+  "klasse": "flick"
+ },
+ "rauch-4": {
+  "elemente": 15,
+  "klasse": "rise"
+ },
+ "rauch-5": {
+  "elemente": 15,
+  "klasse": "rise"
+ },
+ "planke": {
+  "elemente": 3,
+  "klasse": "drift"
+ },
+ "segel-2": {
+  "elemente": 9,
+  "klasse": "bob"
+ },
+ "segel-3": {
+  "elemente": 9,
+  "klasse": "bob"
+ },
+ "segel-4": {
+  "elemente": 9,
+  "klasse": "bob"
+ },
+ "ruder-2": {
+  "elemente": 8,
+  "klasse": "bob"
+ },
+ "strudel": {
+  "elemente": 4,
+  "klasse": "static"
+ },
+ "strudel-auge-l": {
+  "elemente": 1,
+  "klasse": "spin"
+ },
+ "strudel-auge-r": {
+  "elemente": 1,
+  "klasse": "spin"
+ },
+ "fass": {
+  "elemente": 3,
+  "klasse": "drift"
+ },
+ "boje": {
+  "elemente": 4,
+  "klasse": "bob"
+ },
+ "delfin": {
+  "elemente": 4,
+  "klasse": "leap"
+ },
+ "moewe": {
+  "elemente": 1,
+  "klasse": "gull"
+ },
+ "ring": {
+  "elemente": 1,
+  "klasse": "ring"
+ },
+ "kringel": {
+  "elemente": 1,
+  "klasse": "curl"
+ },
+ "glitzer": {
+  "elemente": 1,
+  "klasse": "glitzer"
+ },
+ "schaum": {
+  "elemente": 2,
+  "klasse": "schaum"
+ },
+ "boot-h": {
+  "elemente": 6,
+  "klasse": "bob"
+ },
+ "boot-v": {
+  "elemente": 6,
+  "klasse": "bob"
+ },
+ "boot-gross-h": {
+  "elemente": 12,
+  "klasse": "bob"
+ },
+ "boot-gross-v": {
+  "elemente": 8,
+  "klasse": "bob"
+ },
+ "kielwasser-h": {
+  "elemente": 4,
+  "klasse": "schaum"
+ },
+ "kielwasser-v": {
+  "elemente": 4,
+  "klasse": "schaum"
+ },
+ "kielwasser-gross-h": {
+  "elemente": 4,
+  "klasse": "schaum"
+ },
+ "kielwasser-gross-v": {
+  "elemente": 4,
+  "klasse": "schaum"
+ }
+}

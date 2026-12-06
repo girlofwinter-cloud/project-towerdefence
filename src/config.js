@@ -529,8 +529,7 @@ export const MAPS = {
     boatWater: true,
     city: [16, 0, 19, 13], // Vorstadt: ganzer rechter Rand (Spalten c0..c1, Zeilen r0..r1), bebaubar außer Weg und Hindernisse; die Tore liegen an ihrem Rand (Spalte 16)
     flagTiles: [[0, 2], [0, 3]], // Wellenfahne(n) am linken Rand, stehen im Wasser (Test: flagTilesOf)
-    // grauer Weg: neutrale graue Platzhalter-Bodenfarben (nur bis Teil B, dann gemalte Szene und Palette des designers)
-    theme: { painted: { ground: ['#d9d9d6', '#c4c4c0', '#a9a9a5'] } },
+    theme: { painted: { scene: 'coast', ground: ['#adbd52', '#7f9a3a', '#4b5c24'] } }, // Szene src/scenes/coast-scene.js; ground nur Rückfall (map-dusk-grass-light, -grass, -tuft)
     // drei Felsen an der Küste, dazu 9 Platzhalter für Häuser in der Vorstadt (Spalten 16 bis 19, locker verteilt, nicht an den Toren);
     // Ausnahme von der Regel "2 bis 4 Hindernisse": Karten mit city (Test game.test.js B-103)
     obstacles: [[7, 5], [15, 10], [6, 13], [17, 1], [19, 2], [16, 3], [18, 7], [16, 8], [19, 9], [17, 10], [16, 13], [18, 0]],
@@ -863,6 +862,35 @@ export const EARLY_START_MAX = 3;
 // Stege, Tore, Stadtfläche. Fällt mit der gemalten Szene (Teil B) weg.
 export const COAST_GREY = { sea: '#4f8fc7', seaPathAlpha: 0.55, land: '#e6e6e3', coastLine: '#2f2f2f', coastWidth: 2, dock: '#8a5a2b', dockThick: 0.34,
   gate: '#b0402f', gateThick: 0.3, city: 'rgba(255, 224, 140, 0.2)', cityEdge: '#8a6d1f', label: '#1f1f1f', font: 0.42 };
+
+// B-298 Teil B: Bewegung der Küstenwacht (Bauvorlage Karte-Kuestenwacht.md, animationen.json), nur Optik. Zeiten in s
+// (period = voller Hin-und-zurück-Zyklus), Wege in Rahmen-px. prefers-reduced-motion: alles in Anfangslage, rise steht mit
+// still, ember, leap, flash, puffa, ball und splash unsichtbar. Schlüssel [Anteil, Wert ...] linear dazwischen.
+export const COAST_MOTION = {
+  bob: { period: 2.6, amp: 3.2 },
+  curl: { period: 3.2, swing: 4, offset: -2 },
+  wave: { period: 1.2, scale: [0.9, 1.08] },
+  spin: { period: 6, pivots: { 'strudel-auge-l': [-6.8, -4.4], 'strudel-auge-r': [6.8, -4.4] } },
+  rise: { period: 6, peak: 0.15, alpha: 0.9, shift: [40, -60], scale: [0.6, 1.5], still: 0.6 },
+  drift: { period: 9, shift: [18, -6] },
+  flick: { period: 0.5, scale: [0.88, 1.14] },
+  ember: { period: 2.4, peak: 0.2, shift: [12, -40] },
+  flash: { period: 3.6, on: 0.12, grow: 1.25 },
+  puffa: { period: 3.6, peak: 0.2, alpha: 0.95, shift: [14, 10], scale: [0.4, 1.4] },
+  ball: { period: 3.6, fall: 0.12, height: 80 },
+  splash: { period: 3.6, keys: [[0.12, 0.2, 0.2, 1], [0.2, 1, 1.05, 1.05], [0.3, 1, 1, 1], [0.5, 0.6, 1, 0.6], [0.6, 0, 1, 0.6]] }, // [Anteil, Deckkraft, Maßstab x, y]
+  ring: { period: 3.6, scale: [0.55, 1.5], alpha: [0.9, 0] },
+  schaum: { period: 3.2, shift: 4, alpha: [0.3, 1] },
+  glitzer: { period: 3, alpha: [0.1, 1] },
+  gull: { period: 9, path: [[-40, 6], [0, -8], [40, 6]] },
+  leap: { period: 6, keys: [[0.55, 14, -30, 0], [0.65, 14, -30, 1], [0.75, -12, 0, 1], [0.88, 8, 35, 1], [0.92, 8, 35, 0]] }, // [Anteil, y, Grad, Deckkraft]
+  walk: { period: 12, shift: 46 },
+};
+// B-298: Gegnerboote im Wasser (Bauvorlage Abschnitt Gegnerboote): Boot und Kielwasser unter dem Gegner, Ursprung = Fußpunkt
+// (e.x, e.y). bigRadius: Gegner ab diesem Radius (Bosse, Trolle) fahren das große Boot; bobPhase: Phase je
+// Gegner = (id * bobPhase) mod bob.period; fade: Boot bleibt nach der Landung so viele s am Steg und blendet aus; hit:
+// Kanonentreffer im Wasser (Kugel fällt, Fontäne und Ring) auf (e.x, e.y + dy), so lange life s.
+export const COAST_BOAT = { bigRadius: 14, bobPhase: 0.7, fade: 1, hit: { dy: 8, life: 3.6 } };
 
 // B-124: Karten mit mehreren Eingängen: Gegner (ohne feste Seite) kommen in Schüben von `burst` Gegnern je Seite,
 // und je Welle startet eine Seite `offset` Sekunden später (die Seite wechselt von Welle zu Welle).
@@ -1366,7 +1394,7 @@ export const SCREENS = { thumb: { width: 344, height: 240 }, pageSize: 5, tabsMa
 export const MAP_BOOKS = [
   { id: 'k1', title: 'Aufbruch',    maps: ['meadow', 'ice', 'volcano'],  emblem: 'leaf' },
   { id: 'k2', title: 'Umzingelt',   maps: ['graveyard', 'twin', 'fork'], emblem: 'arrows' },
-  { id: 'k3', title: 'Wundersam', maps: ['race', 'mine', 'pirates', 'coast'], emblem: 'sparkle' }, // B-298: coast vorläufig hier (Regal-Eintrag in Teil B)
+  { id: 'k3', title: 'Wundersam', maps: ['race', 'mine', 'pirates', 'coast'], emblem: 'sparkle' }, // B-298: Küstenwacht (viertes und letztes Buch-Feld, MAP_BOOK_MAX)
 ];
 export const MAP_BOOK_MAX = 4; // ist ein Buch voll, beginnt ein neues
 

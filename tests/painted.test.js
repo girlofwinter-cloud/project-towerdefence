@@ -1197,3 +1197,160 @@ test('B-291 Nordsee-Fahne: im Albtraum statt Standard-Fahne, Tuch weht um pivot 
   drawPirateMotion(n.ctx, F.period, false, null, 'normal');
   assert.ok(m.counts.fill > n.counts.fill);
 });
+
+// ---------- B-298: Küstenwacht, Szene als fertige SVG (Bauvorlage Karte-Kuestenwacht.md) ----------
+test('B-298 Küstenwacht: Szene-SVG liest 1522 Elemente, nur Verlauf coast-sea, keine NaN-Box; alle Figuren lesbar', async () => {
+  const { parseFigure, GRADIENTS } = await import('../src/svg-figure.js');
+  const { COAST_SCENE, COAST_FIGURES } = await import('../src/scenes/coast-scene.js');
+  const els = parseFigure(COAST_SCENE).all;
+  assert.equal(els.length, 1522);
+  assert.equal(els[0].grad, 'coast-sea', 'Meer als erstes rect mit Verlauf');
+  for (const el of els) {
+    if (el.grad) assert.equal(el.grad, 'coast-sea');
+    assert.ok(el.box.every(Number.isFinite), 'Box endlich');
+  }
+  assert.deepEqual(GRADIENTS['coast-sea'].stops, [[0, '#f9a64e'], [0.55, '#e0683e'], [1, '#b3353c']]); // map-dusk-sea-1 -> -2 -> -3
+  assert.equal(Object.keys(COAST_FIGURES).length, 72);
+  for (const [name, svg] of Object.entries(COAST_FIGURES)) {
+    const f = parseFigure(svg).all;
+    assert.ok(f.length >= 1, `${name}: Elemente`);
+    for (const el of f) assert.ok(el.box.every(Number.isFinite), `${name}: Box endlich`);
+  }
+  assert.equal(MAPS.coast.theme.painted.scene, 'coast');
+});
+
+test('B-298 Küstenwacht: Kachel-Test mit der Küstenlinie (8x8 je Kachel): Land mindestens 68 %, Wasser höchstens 31 % Land', async () => {
+  const { COAST_LINE } = await import('../src/scenes/coast-scene.js');
+  const inside = (x, y) => { // Punkt im Polygon (gerade-ungerade)
+    let in_ = false;
+    for (let i = 0, j = COAST_LINE.length - 1; i < COAST_LINE.length; j = i++) {
+      const [xi, yi] = COAST_LINE[i], [xj, yj] = COAST_LINE[j];
+      if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) in_ = !in_;
+    }
+    return in_;
+  };
+  const sea = new Set(MAPS.coast.sea.map(([c, r]) => `${c},${r}`));
+  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+    let n = 0;
+    for (let j = 0; j < 8; j++) for (let i = 0; i < 8; i++) if (inside(FRAME_MARGIN + c * TILE + (i + 0.5) * 5, FRAME_MARGIN + r * TILE + (j + 0.5) * 5)) n++;
+    const land = n / 64;
+    if (sea.has(`${c},${r}`)) assert.ok(land <= 0.31, `Wasserkachel (${c},${r}): ${Math.round(land * 100)} % Land`);
+    else assert.ok(land >= 0.68, `Landkachel (${c},${r}): ${Math.round(land * 100)} % Land`);
+  }
+});
+
+test('B-298 Küstenwacht: jede Platzierung verweist auf eine Figur und liegt in der viewBox; Wippendes und Treibendes (ohne Rauch) frei von der Bootsroute', async () => {
+  const { COAST_POSITIONS, COAST_FIGURES } = await import('../src/scenes/coast-scene.js');
+  for (const [name, x, y, klass] of COAST_POSITIONS) {
+    assert.ok(COAST_FIGURES[name], `${name}: Figur vorhanden`);
+    assert.ok(x >= -190 && x <= 1090 && y >= -10 && y <= 670, `${name} (${x},${y}) in der viewBox`);
+    assert.ok(typeof klass === 'string' && klass.length);
+  }
+  // Mittellinie der Wasserwege (Kachelmitten in Rahmen-px), nur die Stücke im Meer
+  const sea = new Set(MAPS.coast.sea.map(([c, r]) => `${c},${r}`));
+  const inSea = (x, y) => { const c = Math.floor((x - FRAME_MARGIN) / TILE), r = Math.floor((y - FRAME_MARGIN) / TILE); return c < 0 || r < 0 || sea.has(`${c},${r}`); };
+  const pts = [];
+  for (const wp of [MAPS.coast.waypoints, ...MAPS.coast.extraPaths]) {
+    const P = wp.map(([c, r]) => [FRAME_MARGIN + (c + 0.5) * TILE, FRAME_MARGIN + (r + 0.5) * TILE]);
+    for (let i = 0; i + 1 < P.length; i++) {
+      const [a, b] = [P[i], P[i + 1]], n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 4);
+      for (let k = 0; k <= n; k++) { const x = a[0] + ((b[0] - a[0]) * k) / n, y = a[1] + ((b[1] - a[1]) * k) / n; if (inSea(x, y)) pts.push([x, y]); }
+    }
+  }
+  assert.ok(pts.length > 100);
+  for (const [name, x, y, klass] of COAST_POSITIONS) {
+    // Rauchwolken (rauch*) liegen als Luft über dem Wasser und dürfen die Route überdecken (Boote zeichnet das Spiel darüber)
+    if (!['bob', 'drift', 'leap'].includes(klass) || name.startsWith('rauch')) continue;
+    const d = Math.min(...pts.map(([px, py]) => Math.hypot(px - x, py - y)));
+    assert.ok(d >= 36, `${name} (${klass}) bei (${x},${y}): ${d.toFixed(1)} px zur Bootsroute`);
+  }
+});
+
+test('B-298 Küstenwacht: Bewegung: Anfangslage bei reduced motion, Phase, unsichtbare Klassen', async () => {
+  const { coastPose } = await import('../src/painted-coast.js');
+  const { COAST_MOTION: M } = await import('../src/config.js');
+  assert.equal(coastPose('bob', 0).dy + 0, 0);
+  assert.ok(Math.abs(coastPose('bob', M.bob.period / 2).dy + M.bob.amp) < 1e-9, 'Wippen bis -3,2 px');
+  assert.equal(coastPose('bob', 1.3, true).dy + 0, 0, 'reduced: Anfangslage');
+  assert.equal(coastPose('rise', 1.3, true).alpha, M.rise.still, 'Rauch steht mit Deckkraft 0,6');
+  for (const k of ['ember', 'leap', 'flash', 'puffa', 'ball', 'splash']) assert.equal(coastPose(k, 0.3, true), null, `${k}: reduced unsichtbar`);
+  assert.equal(coastPose('flash', M.flash.period * 0.5), null, 'Mündungsfeuer nur in den ersten 12 %');
+  assert.ok(coastPose('flash', 0.1 * M.flash.period).sx > 1);
+  assert.equal(coastPose('leap', 0.2 * M.leap.period), null, 'Delfin 0-55 % unter Wasser');
+  assert.equal(coastPose('ball', 0.5 * M.ball.period), null);
+  assert.equal(coastPose('ball', 0).dy, -M.ball.height, 'Kugel startet 80 px über dem Einschlag');
+  const w = coastPose('wave', M.wave.period / 2);
+  assert.deepEqual([w.sx, w.sy], [0.9, 1.08]);
+  const s = coastPose('schaum', M.schaum.period / 2, false, 90); // Schaum zieht in Richtung der Figur
+  assert.ok(Math.abs(s.dx) < 1e-9 && Math.abs(s.dy - M.schaum.shift) < 1e-9);
+  assert.deepEqual([coastPose('gull', 0).dx, coastPose('gull', 0).dy], [-40, 6]);
+  const g = coastPose('gull', M.gull.period / 2);
+  assert.deepEqual([Math.round(g.dx), Math.round(g.dy)], [0, -8]);
+});
+
+test('B-298 Küstenwacht: Gegnerboote: acht Figuren, Ursprung am Fußpunkt, Boot nur im Wasser, Größe und Richtung nach Gegner', async () => {
+  const { COAST_FIGURES } = await import('../src/scenes/coast-scene.js');
+  const { parseFigure, boxOf } = await import('../src/svg-figure.js');
+  const { boatPoseOf, boatFigure, wakeFigure, trackBoats, drawLandedBoats, drawBoatUnder } = await import('../src/painted-coast.js');
+  const { spawnEnemy, inBoatWater } = await import('../src/game.js');
+  const { pointAt } = await import('../src/path.js');
+  for (const n of ['boot-h', 'boot-v', 'boot-gross-h', 'boot-gross-v', 'kielwasser-h', 'kielwasser-v', 'kielwasser-gross-h', 'kielwasser-gross-v']) {
+    const b = boxOf(parseFigure(COAST_FIGURES[n]).all);
+    assert.ok(b.every(Number.isFinite), n);
+    if (n.startsWith('boot')) assert.ok(b[0] <= 0 && b[2] >= 0 && b[1] <= 0 && b[3] >= 0, `${n}: Boot-Box enthält den Fußpunkt (0,0)`);
+  }
+  const s = createGame({ mapId: 'coast' });
+  const at = (lane, dist, type = 'grunt') => { const e = spawnEnemy(s, type, 1, lane); e.dist = dist; const p = pointAt(s.paths[lane], dist); e.x = p.x; e.y = p.y; return e; };
+  const h = at(0, 100), v = at(0, 600), big = at(0, 100, 'boss');
+  assert.ok(inBoatWater(s, h) && inBoatWater(s, v));
+  assert.deepEqual([boatPoseOf(h, s.paths[0]).dir, boatPoseOf(h, s.paths[0]).flip], ['h', false], 'Fahrt nach rechts');
+  assert.equal(boatPoseOf(v, s.paths[0]).dir, 'v', 'Spalte 12 nach unten: senkrecht');
+  assert.equal(boatFigure(boatPoseOf(big, s.paths[0])), 'boot-gross-h', 'Boss: großes Boot');
+  assert.equal(wakeFigure(boatPoseOf(h, s.paths[0])), 'kielwasser-h');
+  const west = at(1, 100);
+  assert.equal(boatPoseOf(west, s.paths[1]).dir, 'v', 'zweiter Weg beginnt senkrecht (Spalte 1)');
+  // Zeichnen: im Wasser Boot und Kielwasser, an Land nichts; Landung: Boot blendet nach fade s aus
+  const m = mockCtx();
+  drawBoatUnder(m.ctx, h, s.paths[0], 1);
+  assert.ok(m.counts.fill > 0 || m.counts.stroke > 0, 'Boot gezeichnet');
+  s.enemies.length = 0; s.time = 5;
+  const e = at(0, 100);
+  trackBoats(s, () => s.paths[0]);
+  const land = pointAt(s.paths[0], 1000); e.x = land.x; e.y = land.y; s.time = 5.5;
+  trackBoats(s, () => s.paths[0]);
+  const m2 = mockCtx();
+  drawLandedBoats(m2.ctx, s);
+  assert.ok((m2.counts.save || 0) > 0, 'gelandetes Boot noch sichtbar');
+  s.time = 6.6;
+  trackBoats(s, () => s.paths[0]);
+  const m3 = mockCtx();
+  drawLandedBoats(m3.ctx, s);
+  assert.equal(m3.counts.save || 0, 0, 'nach 1 s ausgeblendet');
+});
+
+test('B-298 Küstenwacht: Kanonentreffer im Wasser: Fontäne und Ring, an Land nichts', async () => {
+  const { trackSplashes, drawSplashes } = await import('../src/painted-coast.js');
+  const s = createGame({ mapId: 'coast' });
+  s.time = 1;
+  s.effects.push({ kind: 'explosion', x: 5 * TILE, y: 1.5 * TILE, r: 20, ttl: 0.3, max: 0.3 }, { kind: 'explosion', x: 17 * TILE, y: 3 * TILE, r: 20, ttl: 0.3, max: 0.3 }, { kind: 'explosion', meteor: true, x: 5 * TILE, y: 1.5 * TILE, r: 20, ttl: 0.3, max: 0.3 });
+  trackSplashes(s);
+  s.time = 1.5;
+  const m = mockCtx();
+  drawSplashes(m.ctx, s);
+  assert.equal(m.counts.save, 2, 'ein Treffer im Wasser: Fontäne und Ring (Meteor und Land zählen nicht)');
+  s.time = 6;
+  trackSplashes(s);
+  const m2 = mockCtx();
+  drawSplashes(m2.ctx, s);
+  assert.equal(m2.counts.save || 0, 0, 'nach 3,6 s weg');
+});
+
+test('B-298 Küstenwacht: gezeichnet wird die Szene (Figuren pro Frame), der graue Platzhalter nur als Rückfall beim Laden', async () => {
+  const { drawCoastMotion } = await import('../src/painted-coast.js');
+  const m = mockCtx();
+  drawCoastMotion(m.ctx, 1.7, false);
+  assert.ok(m.counts.save > 100, 'rund 170 Figuren');
+  const r = mockCtx();
+  drawCoastMotion(r.ctx, 1.7, true);
+  assert.ok(r.counts.save < m.counts.save, 'reduced motion: Funken, Mündungsfeuer, Delfin unsichtbar');
+});

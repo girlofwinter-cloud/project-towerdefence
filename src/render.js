@@ -1,6 +1,6 @@
 // Zeichnet den Spielzustand auf ein Canvas. Keine Spiel-Logik hier!
 import { COAST_GREY, COLS, ROWS, TILE, WIDTH, HEIGHT, FRAME_MARGIN, VIEW_WIDTH, VIEW_HEIGHT, TOWER_TYPES, MAPS, MAX_WAVES, PAINTED_STYLE, ABILITIES, RANGE_STYLE, SNOW_LIGHT, PIRATE_MOTION, RING_MENU, SELECT_RING, WATER_STYLE, LAVA_STYLE, ENEMY_STYLE, NM_ENEMY_STYLE, TUNNEL_STYLE } from './config.js';
-import { towerStats, enemyPath, tunnelExitWarnings } from './game.js';
+import { towerStats, enemyPath, tunnelExitWarnings, inBoatWater } from './game.js';
 import { shd } from './draw-utils.js';
 import { buildPaintedSvg, buildPaintedScene, rasterizePainted, canRasterize, extentOf, paletteFor } from './render-painted.js';
 import { drawTowerFigure, drawTowerBadge, towerFootY } from './render-towers.js';
@@ -16,6 +16,7 @@ import { nightmareOf } from './nm-maps/index.js';
 import { setHalo } from './sprites.js';
 import { withAlpha } from './svg-figure.js';
 import { lavaGeometry, lavaGlowSpots, drawLavaGlow } from './render-lava.js';
+import { drawCoastMotion, trackBoats, drawLandedBoats, drawBoatUnder, trackSplashes, drawSplashes } from './painted-coast.js';
 import { rasterizeScene, drawPirateMotion, drawShark, sharkLeaps, sceneFor, hasUnderlay, drawUnderlay, drawSeaRaster } from './painted-pirates.js';
 
 // Stil 1: ganzer Canvas (Feld + Rand). Zeichnet den Rand und verschiebt das Feld um FRAME_MARGIN;
@@ -222,6 +223,7 @@ export function drawSideMotion(ctx, state, ui) {
     }
     drawPirateMotion(ctx, now() / 1000, !!(ui && ui.reducedMotion), sharkBiteOf(state), look); // B-289: Kringel im Rand
   }
+  if (MAPS[state.mapId]?.theme?.painted?.scene === 'coast' && painted?.status === 'ready') drawCoastMotion(ctx, now() / 1000, !!(ui && ui.reducedMotion)); // B-298: Boote, Möwen, Rauch im Rand
   return true;
 }
 // Fertiges Bild einer Karte samt Lage des Canvas darin (Geräte-px), für #backdrop in main.js; null solange keins da ist
@@ -372,7 +374,7 @@ function drawGround(ctx, state, reduced = false) {
     drawPainted(ctx, painted); // Bild enthält Feld und Rand (HiDPI: in Geräte-px gerastert)
     if (!reduced && state.lava?.size) drawLavaGlow(ctx, glowSpotsFor(state), (typeof performance !== 'undefined' ? performance.now() : 0) / 1000);
   } else drawGroundPlain(ctx, state);
-  if (MAPS[state.mapId]?.boatWater) drawCoastGrey(ctx, state); // B-298 grauer Weg
+  if (MAPS[state.mapId]?.theme?.painted?.scene === 'coast') { if (painted) drawCoastMotion(ctx, now() / 1000, reduced); else drawCoastGrey(ctx, state); } // B-298: Szene mit Figuren, solange sie lädt grauer Rückfall
   if (MAPS[state.mapId]?.theme?.painted?.scene === 'pirates') drawPirateMotion(ctx, now() / 1000, reduced, sharkBiteOf(state), paintLook); // B-289: Hai, Strudel, Kringel (B-291: Albtraum mit Polarlicht und Schnee)
 }
 
@@ -694,12 +696,17 @@ function drawFigures(ctx, state, ui) {
   const nm = nmEnemyStyle(state.mapId, nightOn(state, ui)); // B-190: Gegner im Albtraum-Look
   // B-280: Randschein um Türme und Gegner nur im Albtraum-Look von Karten mit halo (Grand-Prix-Ring); nur Zeichnen
   setHalo(nightOn(state, ui) ? nightmareOf(state.mapId).halo : null);
+  // B-298 Küstenwacht: Boote unter den Gegnern im Wasser, gelandete Boote blenden am Steg aus
+  const coast = MAPS[state.mapId]?.boatWater && MAPS[state.mapId]?.theme?.painted?.scene === 'coast' ? state : null;
+  if (coast) { trackBoats(state, (e) => enemyPath(state, e)); drawLandedBoats(ctx, state, !!ui.reducedMotion); }
   for (const o of figures) {
+    if (coast && o.hp !== undefined && !o.hidden && inBoatWater(state, o)) drawBoatUnder(ctx, o, enemyPath(state, o), state.time, !!ui.reducedMotion);
     if (o.hp === undefined) drawTower(ctx, o, ui.selectedTowerId === o.id, state.time, !!ui.reducedMotion, displayLevel(state, o), ui.goldTowers ? GOLD_OPT : null);
     else drawEnemy(ctx, o, state.time, enemyPath(state, o), !!ui.reducedMotion, !!ui.bossBarShown, nm); // B-180: Leiste im HUD
   }
   setHalo(null);
   figures.length = 0;
+  if (coast) { trackSplashes(state, !!ui.reducedMotion); drawSplashes(ctx, state); } // B-298: Kanonentreffer im Wasser: Fontäne und Ring
 }
 
 // Exportiert, damit Tests einen einzelnen Turm gegen einen Mock-Kontext zeichnen koennen (ohne Stufenmarke).

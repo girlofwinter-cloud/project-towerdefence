@@ -912,3 +912,8 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 ## 2026-12-06 · orchestrator · Küstenwacht: Hinweis im Spiel
 - Hinweis "nur die Kanone trifft Boote": Zusatzzeile an der Kanone im Bauring (Beschreibung und Tooltip) und Meldung beim Kartenstart (MAPS.coast.towerHint/startHint, main.js applyMapHints).
 - Test in coast.test.js, npm test grün (1011), im Browser (Testserver) geprüft, keine Konsolenfehler.
+
+## 2026-12-06 · developer · Küstenwacht Teil B: Optik (B-298)
+- Szene aus dem Designer-Export (coast-scene.js, GRADIENTS coast-sea), painted-coast.js: ca. 170 Figuren pro Frame (COAST_MOTION), Gegnerboote mit Kielwasser unter Wassergegnern (COAST_BOAT, Ausblenden am Steg), Fontäne und Ring bei Kanonentreffer im Wasser; grauer Platzhalter nur noch Rückfall beim Laden.
+- Optik-Zähltest angepasst: render.test.js "Albtraum-Lichtinsel (alle Karten)" nahm jede Karte mit Szene als Schnee-Karte, jetzt nur pirates (die Küstenwacht hat Szene, aber keinen Schnee). Neue Tests in painted.test.js (7). svg-figure: negativer Ellipsenradius wird übersprungen (Torplatz-Ellipse ry -0,2 im Export).
+- npm test grün (1018), test:e2e grün (191), Screenshots 1280/1920/2560/844 geprüft, keine Konsolenfehler.
