@@ -100,6 +100,6 @@
   "quelle": "NEU: sanftes Atmen"
  },
  "nebel": {
-  "hinweis": "Nebelbänder liegen vor allem über Meer, Küste und Außenrand (Deckkraft je Band höchstens 0.34), nur dünne Bänder (0.12) am Mauerfuß; kein Nebel über Weg und Bauplätzen. Zeichenreihenfolge: unter Türmen, Gegnern, Booten, Lebensbalken, Bauvorschau. reduced motion: stehend, Deckkraft 0.85."
+  "hinweis": "Nebelbänder nur über Meer und Außenrand (Deckkraft je Band höchstens 0.23); kein Nebel über Weg, Bauplätzen, Vorstadt, Stadt. Zeichenreihenfolge: unter Türmen, Gegnern, Booten, Lebensbalken, Bauvorschau. reduced motion: stehend, Deckkraft 0.85."
  }
 }
