@@ -851,3 +851,18 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 - Ergebnis: fertig, Branch agent/b292-karten-flags, PR folgt
 - Tests: npm test 982 grün (vorher 981), test:balance 34 grün + 2 todo wie vorher, e2e 169 grün; Test-Kopie einer Karte in MAPS brach keinen Test
 - Entscheidungen/Abweichungen: neue Flags balanceSkip/balanceLike (config.js); Reihenfolge-Prüfungen filtern auf LEGACY_MAPS (Reihenfolge der alten bleibt geprüft); Bauplatz-Zahl neuer Karten nur "> 0"; keine Prüfung gelöscht
+
+## B-294 Inventur (06.12., designer)
+- Ergebnis: `docs/design/prop-inventur.md` (Teile-Tabelle, 10 Empfehlungen, Bibliotheksform, Vergleichsszene Wiese); kein Code geändert
+- Tests: keine (nur Doku)
+- Mensch hat die 10 Teile freigegeben (06.12.). Offen: Bau (Symbole, Tokens, Wiese umstellen, README-Regel); B-294 bleibt offen
+
+## 2026-12-06 · B-295 · Ein Entwurf für Normal und Albtraum (developer)
+- Ergebnis: Ablauf "Neue Karte" in designer.md, design/SKILL.md, bauvorlage-format.md: ein Set, Albtraum als Delta, Varianten nur als Skizze, Albtraum-Brief im ersten /grillme
+- Tests: keine (nur Doku)
+- Entscheidungen: bestehende Regeln (SVG-Export, Referenz Schritt 0, gemalt, Rand) unverändert
+
+
+## 2026-12-06 · B-294 Eis-Gruppe (orchestrator)
+- Ergebnis: Wunsch des Menschen, Teile der Pirateninseln-Albtraum-Szene für künftige Eis-Karten wiederverwendbar zu machen, in B-294 und Inventur ergänzt; nur Doku
+- Tests: keine (nur Doku)
