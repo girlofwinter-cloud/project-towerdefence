@@ -82,30 +82,5 @@
   "bewegung": "hin und zurück: y 0 -> 46 px (Straße entlang), ease-in-out",
   "quelle": "NEU (S): Stadtbewohner"
  },
- "reduziertBewegung": "prefers-reduced-motion: alle stehen in der Anfangslage; rise Deckkraft 0.6 stehend; ember und leap unsichtbar",
- "flash": {
-  "periode": 3.6,
-  "bewegung": "Stufen: 0-12 % sichtbar, Maßstab 1 -> 1.25 (bei 6 %), danach aus",
-  "pivot": "Mitte",
-  "quelle": "Seeschlacht-Fläche (Main.dc.html), 1:1 übernommen; Periode hier einheitlich 3.6 s für Schuss-Gruppe"
- },
- "puffa": {
-  "periode": 3.6,
-  "bewegung": "ease-out: Deckkraft 0 -> .95 (8 %) -> 0 (60 %); Verschiebung (0,0) -> (14,10); Maßstab .4 -> 1.4",
-  "pivot": "Mitte",
-  "quelle": "Seeschlacht-Fläche (Main.dc.html), 1:1 übernommen; Periode hier einheitlich 3.6 s für Schuss-Gruppe"
- },
- "ball": {
-  "periode": 3.6,
-  "bewegung": "linear: fällt von (0,-80) Maßstab 1.6 auf (0,0) Maßstab 1 in 12 %, dann aus",
-  "pivot": "keiner",
-  "quelle": "Seeschlacht-Fläche (Main.dc.html), 1:1 übernommen; Periode hier einheitlich 3.6 s für Schuss-Gruppe"
- },
- "splash": {
-  "periode": 3.6,
-  "bewegung": "ease-out: unsichtbar bis 12 %, Maßstab .2 -> 1.05 (18 %), hält bis 40 %, Ausblenden bis 55 % mit Maßstab (1,.6)",
-  "pivot": "50 % 85 %",
-  "quelle": "Seeschlacht-Fläche (Main.dc.html), 1:1 übernommen; Periode hier einheitlich 3.6 s für Schuss-Gruppe"
- },
- "schuss_gruppe": "Je Fregatte: flash (Phase d), puffa (d+0.1 und d-1.8), kugel+fontaene am Ziel (Phase d, zweiter Treffer d-1.8); alle animation-duration 3.6 s"
+ "reduziertBewegung": "prefers-reduced-motion: alle stehen in der Anfangslage; rise Deckkraft 0.6 stehend; ember und leap unsichtbar"
 }

@@ -910,3 +910,6 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 ## 2026-12-06 · designer · Küstenwacht (B-298): Stadt überarbeitet, Seeschlacht im Meer
 - Auf Wunsch des Menschen: klare Stadtmauer mit zwei Torhäusern, neues Straßennetz, sechs verschiedene Turmtypen, neun Hausformen; angreifende Fregatten und brennende Wracks im Meer (Stil der Pirateninseln-Seeschlacht). Export und Bauvorlage aktualisiert, 62 Figuren, 170 Instanzen.
 - Offen: Handy-Ausschnitt nicht vom Orchestrator geprüft; Burg bei 1280 nur teilweise sichtbar. Kein Code.
+
+## 2026-12-06 · designer · Küstenwacht (B-298): Stadtmauer neu
+- Mauer als durchgehender Quaderkörper mit Zinnen, Wehrgang, Schlagschatten und vier einzeln stehenden Türmen; zwei Torhäuser mit Fallgitter an Zeile 5 und 12. Export (1733 Elemente) und Bauvorlage aktualisiert. Kein Code.
