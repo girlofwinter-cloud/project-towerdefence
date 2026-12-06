@@ -18,7 +18,7 @@ Nicht doppelt: Maße, Wege, Rand und Boden stehen in `docs/design/karten-referen
 - Außenrand gehört in den Entwurf des designers (2560x1440 mitentwerfen), nicht dem developer überlassen; sparsam, ruhig, keine Häufung.
 - Stimmigkeit vor Wunsch-Wortlaut: Material, Kontur und Licht müssen zur schon vorhandenen Szene passen (Beispiel: Backstein gegen helle Sandstein-Burg war falsch).
 - Tageszeit/Stimmung aus dem Brief wörtlich übernehmen (Küstenwache: Abendrot, nicht "Tag").
-- Skizzen nie live; ins Spiel nur fertige Designs. Neue Karten nie grob skizzieren (Nachtfriedhof gefiel nicht), Varianten nur als Text und Farbvorschau (keine designer-Skizzen), ausgearbeitet wird genau eine.
+- Skizzen nie live; ins Spiel nur fertige Designs. Neue Karten nie grob skizzieren (Nachtfriedhof gefiel nicht), Varianten nur als Text und Farbvorschau (keine designer-Skizzen), ausgearbeitet wird genau eine. **Entwürfe für den Menschen immer als Design-Artefakt (Claude Design) mit Referenz auf das bestehende Design der Karte**, nicht nur als Dateien im Repo; Bauvorlage und Export bleiben die Quelle der Wahrheit.
 
 ## 3. Wiederverwenden vor Neuzeichnen
 Reihenfolge: `docs/design/INDEX.md` → Props (`src/props.js`) → Export der Vorgängerkarte → vorhandene Effekte (`drawNightmareMotion`/`NM_MOTION`, fx-system-Partikel, Rauch/Glut vom Vulkan, Wasser/Brücken der Pirateninseln) → erst dann neu. Neues begründen. Albtraum = **Delta auf derselben Szene und denselben SVG-Exportdateien** (Palette, Licht, Deko hinzu/weg/getauscht, Bewegung), keine zweite Szene.
