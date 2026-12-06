@@ -18,12 +18,12 @@ import { meteorLife } from '../../src/game.js';
 import { meteorDamage, meteorText, FX_STYLE } from '../../src/config.js';
 import { AUTO_WAVE_DELAY } from '../../src/config.js';
 import { createSoundTracker, detectStateEvents } from '../../src/sound-events.js';
-import { rankedSpots, playDt, MIX_CANNON, MIX_ARROW, playTracked, strategyCache, strategyRun, MIX_WEAK, LATE_PROGRESS, mapRun, oneSideRun, MIX_LIGHTNING, PERFECT_ORDER, PERFECT_ORDER_VOLCANO, PERFECT_ORDER_TWIN, bestCoolSpot, perfectRun } from './sim.js';
+import { rankedSpots, playDt, MIX_CANNON, MIX_ARROW, playTracked, strategyCache, strategyRun, MIX_WEAK, LATE_PROGRESS, mapRun, oneSideRun, MIX_LIGHTNING, PERFECT_ORDER, PERFECT_ORDER_VOLCANO, PERFECT_ORDER_TWIN, bestCoolSpot, perfectRun, balanceMaps } from './sim.js';
 
 test('Perfektes Spiel möglich: optimierte Strategie gewinnt Welle 20 auf jeder Karte ohne Lebensverlust (dt 1/30, 1/60)', async () => {
   const { MAP_ORDER } = await import('../../src/progress.js');
   assert.deepEqual([...MAP_ORDER].sort(), Object.keys(MAPS).sort(), 'alle Karten');
-  for (const mapId of MAP_ORDER.filter((m) => m !== 'pirates')) { // B-289: pirates vorerst ausgenommen, Balancing am Ende (Mensch 05.12.)
+  for (const mapId of balanceMaps('perfect', MAP_ORDER)) { // B-289/B-292: Ausnahmen (pirates: Balancing am Ende, Mensch 05.12.) stehen als MAPS.<id>.balanceSkip
     for (const dt of [1 / 30, 1 / 60]) {
       const { state, lost } = perfectRun(mapId, dt);
       assert.equal(state.status, 'won', `${mapId} dt=${dt}: Status ${state.status} in Welle ${state.wave}`);
@@ -57,7 +57,7 @@ test('Schwierigkeit: nur Pfeiltürme ohne Aufrüstung verlieren vor Welle 12 (dt
 test('Stufe 3 nicht übermächtig: Aufrüsten ohne Fähigkeiten gewinnt höchstens auf 3 Karten mit vollen Leben (dt 1/30)', async () => {
   const { maxFirstRun, MIX_MAX } = await import('./sim.js');
   const { MAP_ORDER } = await import('../../src/progress.js');
-  const results = MAP_ORDER.filter((m) => m !== 'pirates').map((m) => maxFirstRun(MIX_MAX, 1 / 30, m)); // B-289: pirates vorerst ausgenommen, Balancing am Ende (Mensch 05.12.)
+  const results = balanceMaps('mixMax', MAP_ORDER).map((m) => maxFirstRun(MIX_MAX, 1 / 30, m)); // B-289/B-292: pirates (balanceSkip) vorerst ausgenommen, Balancing am Ende (Mensch 05.12.)
   const perfect = results.filter((s) => s.status === 'won' && s.lives === START_LIVES).length;
   assert.ok(perfect <= 3, `${perfect} Karten mit vollen Leben: ${results.map((s) => `${s.mapId}:${s.status}${s.lives}`).join(' ')}`);
 });

@@ -846,3 +846,8 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 - Tests: keine (nur Doku)
 - Entscheidungen: Mensch gab alle 6 Punkte frei (inkl. Testumbau und `.claude/`-Skills); Grundlage Auswertung des Ledgers (Test-Kopplung, Regal, doppelte Design-Runden)
 - Offen: Umsetzung, eine Sitzung je Eintrag, Start B-292 (developer)
+
+## 2026-12-06 · B-292 · Karten-Tests entkoppelt (Flags statt Einzelkarten-Annahmen)
+- Ergebnis: fertig, Branch agent/b292-karten-flags, PR folgt
+- Tests: npm test 982 grün (vorher 981), test:balance 34 grün + 2 todo wie vorher, e2e 169 grün; Test-Kopie einer Karte in MAPS brach keinen Test
+- Entscheidungen/Abweichungen: neue Flags balanceSkip/balanceLike (config.js); Reihenfolge-Prüfungen filtern auf LEGACY_MAPS (Reihenfolge der alten bleibt geprüft); Bauplatz-Zahl neuer Karten nur "> 0"; keine Prüfung gelöscht

@@ -8,7 +8,7 @@ import { livesText, startButtonView } from '../src/hud.js';
 import { buildPath, pointAt, pathTiles } from '../src/path.js';
 import { TOWER_TYPES, MAX_WAVES, START_GOLD, START_LIVES, LOW_LIVES, WAYPOINTS, MAPS, DEFAULT_MAP_ID, TILE, COLS, ROWS, TARGET_MODES, EARLY_START_MAX, LANE_ASYNC, waveFor, waveBonus, waveSummary, hpScale, ENEMY_TYPES, SPEED_STEPS, MAX_SUBSTEP, isBoss, NECRO_WAVE, NECRO_WAVE_COUNT } from '../src/config.js';
 
-import { run, freeTileNearPath, mockCtx } from './helpers.js';
+import { run, freeTileNearPath, mockCtx, LEGACY_MAPS } from './helpers.js';
 
 import { useAbility, abilityCooldownLeft } from '../src/game.js';
 import { ABILITIES, WIDTH, HEIGHT, LEVEL_DAMAGE } from '../src/config.js';
@@ -880,7 +880,7 @@ test('B-103: jede Karte hat 2 bis 4 Hindernisse, nie auf Weg/Tor/Ziel, canBuild 
     // B-282 (Mensch, 04.12.): Bergwerk sperrt den ganzen gemalten Berg (57 Bergkacheln) statt weniger Einzelhindernisse
     if (m.theme?.painted?.mountain) assert.equal(m.obstacles.length, 57, `${id}: Bergkacheln`);
     // Mensch 05.12. (Spieltest Pirateninseln zu leicht): 5 Palmengruppen, vier davon auf der Westinsel
-    else if (id === 'pirates') assert.equal(m.obstacles.length, 5, `${id}: Palmengruppen`);
+    else if (m.islands) assert.equal(m.obstacles.length, 5, `${id}: Palmengruppen`);
     else assert.ok(m.obstacles.length >= 2 && m.obstacles.length <= 4, `${id}: ${m.obstacles.length} Hindernisse`);
     const s = createGame({ mapId: id });
     assert.equal(s.obstacles.size, m.obstacles.length);
@@ -2081,7 +2081,7 @@ test('B-030 Vulkan: Lava im Feld, nie auf Weg oder Hindernis; Brücke ist Weg im
   assert.ok(pools.length >= 2 && pools.length <= 4, `${pools.length} Tümpel`);
   for (const p of pools) assert.ok(p.some(([c, r]) => [...s.blocked].some((k) => { const [pc, pr] = k.split(',').map(Number); return Math.max(Math.abs(pc - c), Math.abs(pr - r)) === 1; })), 'Tümpel neben dem Weg');
   // Andere Karten ohne Lava, Vulkan ohne Wasser
-  for (const id of Object.keys(MAPS)) if (id !== 'volcano') assert.equal(createGame({ mapId: id }).lava.size, 0, id);
+  for (const id of Object.keys(MAPS)) if (!MAPS[id].lava) assert.equal(createGame({ mapId: id }).lava.size, 0, id);
   assert.equal(s.water.size, 0);
 });
 
@@ -2193,7 +2193,7 @@ test('B-030 hotPath: genau die Wegkacheln neben Lava, einmal in createGame; ohne
   assert.deepEqual([...s.hotPath].sort(), expected.sort());
   assert.ok(s.hotPath.has('10,8') && !s.hotPath.has('6,2'));
   for (const k of s.hotPath) assert.ok(s.blocked.has(k) && !s.lava.has(k));
-  for (const id of Object.keys(MAPS)) if (id !== 'volcano') assert.equal(createGame({ mapId: id }).hotPath.size, 0, id);
+  for (const id of Object.keys(MAPS)) if (!MAPS[id].lava) assert.equal(createGame({ mapId: id }).hotPath.size, 0, id);
   assert.equal(createGame({ mapId: 'volcano', lava: undefined }).hotPath.size, 0, 'override ohne Lava');
 });
 
@@ -4535,7 +4535,7 @@ test('B-289 Hai: Abstand gleichverteilt in minInterval..maxInterval (Ø 20 s), U
 
 test('B-289 Hai: andere Karten ohne Hai und unverändert, im Albtraum frisst er auch', () => {
   for (const id of Object.keys(MAPS)) {
-    if (id === 'pirates') continue;
+    if (MAPS[id].hazards) continue; // B-292: Karten mit Gefahr (Hai) haben ihren eigenen Test
     const s = createGame({ mapId: id });
     assert.equal(s.shark, undefined, id);
     assert.equal(s.rngSeed, undefined, id);
@@ -4560,4 +4560,25 @@ test('B-289 Hai: stirbt der Gegner vor dem Zuschnappen anders, geht der Biss ins
   assert.ok(!s.effects.some((fx) => fx.kind === 'sharkSnap'), 'kein Zuschnappen');
   assert.equal(s.gold - gold, e.reward, 'Gold nur einmal');
   assert.equal(s.shark.pending, null);
+});
+
+test('B-292: Karten-Flags: balanceSkip nennt nur bekannte Simulationen, balanceLike eine andere Karte, Ausnahmen wie bisher', async () => {
+  const SIMS = ['perfect', 'mixMax', 'cannonFrost', 'nightmareCannon', 'nightmareGold'];
+  for (const [id, m] of Object.entries(MAPS)) {
+    for (const k of m.balanceSkip ?? []) assert.ok(SIMS.includes(k), `${id}: unbekannte Simulation ${k}`);
+    if (m.balanceLike !== undefined) assert.ok(MAPS[m.balanceLike] && m.balanceLike !== id, `${id}: balanceLike ${m.balanceLike}`);
+  }
+  // heutige Ausnahmen (vorher als Kartennamen in den Balancing-Tests)
+  assert.deepEqual(MAPS.pirates.balanceSkip, ['perfect', 'mixMax', 'nightmareCannon', 'nightmareGold']);
+  assert.deepEqual(MAPS.graveyard.balanceSkip, ['cannonFrost', 'nightmareCannon']);
+  assert.deepEqual(MAPS.mine.balanceSkip, ['nightmareCannon', 'nightmareGold']);
+  const { balanceMaps, profileOf } = await import('./balance/sim.js');
+  assert.ok(!balanceMaps('perfect').includes('pirates') && balanceMaps('perfect').includes('mine'));
+  assert.deepEqual(balanceMaps('cannonFrost', ['graveyard', 'meadow']), ['meadow']);
+  assert.equal(profileOf('meadow'), 'meadow');
+  // Bauen nur auf Inseln, Stollen, Lava, Endlos: Flags liegen an den Karten, die es heute gibt
+  const withFlag = (flag) => LEGACY_MAPS.filter((id) => MAPS[id][flag]); // B-292: neue Karten setzen ihre Flags selbst
+  assert.deepEqual([withFlag('islands'), withFlag('tunnels'), withFlag('lava')], [['pirates'], ['mine'], ['volcano']]);
+  assert.deepEqual(withFlag('noEndless'), ['pirates', 'race', 'mine']);
+  assert.deepEqual(withFlag('noNightmare'), []);
 });

@@ -7,6 +7,7 @@ import { createGame, spawnEnemy, mapModifiers, buildTower, canBuild, update, use
 import { MAPS, TILE, TUNNEL, waveFor } from '../src/config.js';
 import { visiblePathTiles, tunnelSpans, buildPath } from '../src/path.js';
 import { visiblePieces } from '../src/render-painted.js';
+import { LEGACY_MAPS } from './helpers.js';
 
 const mine = () => {
   const s = createGame({ mapId: 'mine' });
@@ -246,6 +247,6 @@ test('Bergwerk: Gegner mit 0.8x Leben und 0.8x Tempo gegenüber der Wiese', () =
   assert.equal(mapModifiers('mine').enemyHp, 0.8);
   assert.equal(mapModifiers('pirates').enemyHp, 1.1); // Spieltest Mensch 05.12.: Pirateninseln zu leicht, Leben +10 %
   for (const id of Object.keys(MAPS)) {
-    if (id !== 'mine' && id !== 'pirates') assert.equal(mapModifiers(id).enemyHp, 1, id);
+    if (LEGACY_MAPS.includes(id) && id !== 'mine' && id !== 'pirates') assert.equal(mapModifiers(id).enemyHp, 1, id); // B-292: neue Karten haben eigene Werte
   }
 });

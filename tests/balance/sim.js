@@ -202,14 +202,17 @@ export function bestCoolSpot(state, rangeTiles, early = 0) {
 // 28.11. (nur eine Nekromantin in Welle 15): Wiese ab 20 Türmen aufrüsten; 99 (erst alle Plätze bebauen) kippte
 // durch kleinste Änderungen in Lebensverlust in Welle 20, 20 gewinnt mit einer und zwei Nekromantinnen ohne Verlust
 export const PERFECT_BASE = { default: 7, twin: 12, meadow: 20 };
+// B-292: Strategie-Profil einer Karte: MAPS.<id>.balanceLike nennt eine Karte, deren Skript-Werte (PERFECT_BASE, Reihenfolge,
+// GOLD_STRATEGY) mitgelten, z. B. für eine Kopie; ohne Eintrag zählt die Karte selbst (neue Karte: Standardwerte)
+export const profileOf = (mapId) => MAPS[mapId]?.balanceLike ?? mapId;
 // gold (Albtraum-Gold-Maßstab): hält die Gold-Bedingung der Karte ein (GOLD_CONDITIONS): verbotener Turm fällt aus der
 // Reihenfolge, 'noAbilities' ohne Meteor und Kälteschock; verkauft wird ohnehin nie.
 // opts (Gold-Suche): order = eigene Bau-Reihenfolge, early = Platzwahl nahe am Eingang (rankedSpots),
 // target = Zielwahl aller Türme (TARGET_MODES, Standard des Spiels wenn leer).
-export function perfectRun(mapId, dt, base = PERFECT_BASE[mapId] ?? PERFECT_BASE.default, mode = 'normal', gold = false, opts = {}) {
+export function perfectRun(mapId, dt, base = PERFECT_BASE[profileOf(mapId)] ?? PERFECT_BASE.default, mode = 'normal', gold = false, opts = {}) {
   const s = createGame({ mapId, mode, seed: ENDLESS_SIM_SEED });
   const cond = gold ? GOLD_CONDITIONS[mapId] : null;
-  let order = opts.order ?? (mapId === 'volcano' ? PERFECT_ORDER_VOLCANO : mapId === 'twin' ? PERFECT_ORDER_TWIN : PERFECT_ORDER);
+  let order = opts.order ?? (profileOf(mapId) === 'volcano' ? PERFECT_ORDER_VOLCANO : profileOf(mapId) === 'twin' ? PERFECT_ORDER_TWIN : PERFECT_ORDER);
   if (cond?.kind === 'noTower') order = order.filter((type) => type !== cond.tower);
   let lost = 0;
   while (s.status === 'playing' && s.wave < lastWave(mode)) {
@@ -352,4 +355,10 @@ export function maxFirstRun(order, dt, mapId = 'meadow', base = 5) {
     for (let k = 0; k < Math.round(600 / dt) && s.waveActive && s.status === 'playing'; k++) update(s, dt);
   }
   return s;
+}
+
+// B-292: Karten für eine Balancing-Simulation: alle Karten aus MAPS ohne die, die sie per MAPS.<id>.balanceSkip auslassen.
+// ids: Ausgangsliste (Standard: alle Karten).
+export function balanceMaps(key, ids = Object.keys(MAPS)) {
+  return ids.filter((id) => !MAPS[id].balanceSkip?.includes(key));
 }
