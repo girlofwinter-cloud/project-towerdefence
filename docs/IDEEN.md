@@ -765,3 +765,10 @@ Freigegeben am 28.11.2026: als B-249 bis B-252 in `docs/BACKLOG.md` (umnummerier
 - Idee: Mondnacht, grüne Irrlichter, Geisterschiffe, Stadt warm beleuchtet. Entwurf: `docs/design/export/kuestenwacht-geisterflotte/` (Szene, positions.json, animationen.json, figures/), Bauvorlage `docs/design/elemente/Karte-Kuestenwacht-Geisterflotte.md`, Artefakt https://claude.ai/artifact/5h4tFvMUuTtHzXz3uxYWbQ. Brief: `docs/design/briefs/kuestenwache-albtraum.md`.
 - Für den developer: (1) Verlauf `coast-sea-ghost` in `src/svg-figure.js` (Stops `[[0,'#0d3440'],[0.55,'#082436'],[1,'#040f22']]`); (2) vier Hindernisse in `config.js` `obstacles` für den Albtraum: Geisterwrack (9,5), Grabstein (5,9), Anker (13,10), Irrlichtfels (9,12), **Hindernisse und Wirkung entscheidet der Mensch**; (3) Animationen aus `animationen.json`; (4) Szene und Außenrand einbauen; nur Testserver.
 - Grenzen: keine Änderung am Weg, kein Balancing ohne den Menschen.
+
+#### Übergabe an den developer: Küstenwache-Geisterflotte (Stand 06.12.)
+- **Zwei Figuren-Ordner:** 20 Figuren aus `positions.json` liegen nur im Normal-Export `docs/design/export/kuestenwacht/figures/` (fahne-1..5, flamme..flamme-5, glut, glut-2, glut-5, funke, glocke, rauch-faden, rauch-faden-2, wanderer-1..3). Beim Laden beide Ordner durchsuchen (Geister-Ordner zuerst); keine Figur fehlt (geprüft, 150 Einträge).
+- **Verlauf:** `coast-sea-ghost` fehlt noch in `src/svg-figure.js` (Stops siehe oben); die Szene verweist darauf.
+- **Animationsklassen:** `positions.json` nutzt 19 Klassen (ball, bob, curl, drift, drift2, ember, flash, flick, glitzer, gull, puffa, ring, rise, schaum, splash, static, swing, walk, wave). Gegen `animationen.json` und den Normal-Code der Küstenwache abgleichen; fehlende Klassen melden, nicht erfinden.
+- **Ungeprüft:** Außenrand (1920 und breiter) gegen den Normal-Einbau; Szene hat keinen Text (kein Schiffsname). Nebel-Bänder liegen über der Szene, `nebel-band-duenn.svg` wird nicht mehr verwendet.
+- **Zum Ansehen:** Artefakt https://claude.ai/artifact/5h4tFvMUuTtHzXz3uxYWbQ (Normal als Referenz plus Geisterflotte).
