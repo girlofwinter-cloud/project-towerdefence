@@ -932,3 +932,7 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 
 ## 2026-12-06 · orchestrator · Design-System: Claude-Design-Kopie nicht mehr nachziehen
 - Entscheidung des Menschen: die Kopie in Claude Design wird nicht mehr aktualisiert (kein Effizienzgewinn, nur für ihn). design-Skill Schritt 7 und docs/design/system/README.md angepasst; maßgeblich ist die Repo-Kopie.
+
+## 2026-12-06 · orchestrator · Küstenwacht: aus "Perfektes Spiel" ausgenommen
+- CI balance (2) rot: perfectRun verlor auf coast in Welle 3 (Sim-Strategie kennt Küste nicht, nur Kanonen treffen Boote). Entscheidung des Menschen (Weg 2): MAPS.coast.balanceSkip = ['perfect'], wie bei pirates. Mensch hat die Karte mit 3 Sternen ohne Fähigkeiten gespielt; Skript für die Küste ist ein späteres Thema.
+- npm test 1019 und test:balance 35 grün.

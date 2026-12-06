@@ -527,6 +527,7 @@ export const MAPS = {
     water: COAST_WATER,
     sea: COAST_SEA, // Boote fahren auf den Meer-Kacheln (inBoatWater); Weg-Kacheln darin sind Wasserweg
     boatWater: true,
+    balanceSkip: ['perfect'], // Mensch 06.12.: Sim-Strategie kennt die Küste nicht (nur Kanonen treffen Boote), Mensch hat die Karte mit 3 Sternen ohne Fähigkeiten gespielt
     city: [16, 0, 19, 13], // Vorstadt: ganzer rechter Rand (Spalten c0..c1, Zeilen r0..r1), bebaubar außer Weg und Hindernisse; die Tore liegen an ihrem Rand (Spalte 16)
     flagTiles: [[0, 2], [0, 3]], // Wellenfahne(n) am linken Rand, stehen im Wasser (Test: flagTilesOf)
     theme: { painted: { scene: 'coast', ground: ['#adbd52', '#7f9a3a', '#4b5c24'] } }, // Szene src/scenes/coast-scene.js; ground nur Rückfall (map-dusk-grass-light, -grass, -tuft)
