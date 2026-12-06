@@ -1612,7 +1612,9 @@ const withEnemies = (mapId, mode) => {
   const s = createGame({ mapId, mode });
   s.gold = 99999;
   buildTower(s, 'arrow', 0, 0);
-  buildTower(s, 'cannon', COLS - 1, ROWS - 1);
+  if (!buildTower(s, 'cannon', COLS - 1, ROWS - 1).ok) { // B-298: die Ecke ist auf der Küstenwacht Stadt; dann die letzte bebaubare Kachel nehmen
+    for (let k = COLS * ROWS - 1; k >= 0; k--) if (buildTower(s, 'cannon', k % COLS, Math.floor(k / COLS)).ok) break;
+  }
   for (const type of ['grunt', 'runner', 'tank', 'grunt', 'runner', 'tank']) spawnEnemy(s, type, 5);
   s.enemies.forEach((e, i) => { e.dist += i * 20; });
   return s;

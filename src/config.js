@@ -87,10 +87,10 @@ const PIRATE_WATER = tileRect(0, COLS - 1, 0, ROWS - 1).filter(([c, r]) => !PIRA
 
 // B-298: Küstenwacht: Meer = Zeilen 0-3 ganz, dazu Spalten 0-3 ab Zeile 4 (hier fahren die Boote); Wasser (nicht bebaubar,
 // nie auf dem Weg) = Meer ohne die Wegkacheln der Boote
-const COAST_SEA = [...tileRect(0, COLS - 1, 0, 3), ...tileRect(0, 3, 4, ROWS - 1)];
+const COAST_SEA = [...tileRect(0, 15, 0, 3), ...tileRect(0, 3, 4, ROWS - 1)]; // Spalten 16 bis 19 sind die Stadt
 const COAST_PATHS = [
-  [[-1, 1], [12, 1], [12, 4], [12, 6], [17, 6], [17, 8], [20, 8]],
-  [[-1, 5], [1, 5], [1, 11], [4, 11], [9, 11], [9, 9], [13, 9], [13, 12], [20, 12]],
+  [[-1, 1], [12, 1], [12, 4], [12, 7], [14, 7], [14, 5], [20, 5]], // Tor 1: Zeile 5 (Stadtrand Spalte 16), der Weg läuft durch die Stadt hinaus
+  [[-1, 5], [1, 5], [1, 11], [4, 11], [7, 11], [7, 9], [11, 9], [11, 12], [20, 12]], // Tor 2: Zeile 12
 ];
 const COAST_WATER = COAST_SEA.filter(([c, r]) => !COAST_PATHS.some((w) => pathTiles(w).has(`${c},${r}`)));
 
@@ -519,11 +519,12 @@ export const MAPS = {
     name: 'Küstenwacht',
     waypoints: COAST_PATHS[0],
     extraPaths: [COAST_PATHS[1]],
+    gates: [[16, 5], [16, 12]], // Stadttore am Stadtrand (nur Markierung), 7 Zeilen auseinander
     docks: [[12, 4], [4, 11]], // erste Landkachel je Weg (Steg)
     water: COAST_WATER,
     sea: COAST_SEA, // Boote fahren auf den Meer-Kacheln (inBoatWater); Weg-Kacheln darin sind Wasserweg
     boatWater: true,
-    city: [14, 9, 19, 11], // Stadtfläche unten rechts (Spalten c0..c1, Zeilen r0..r1), zwischen den Landwegen (nur Markierung, Bauplätze bleiben)
+    city: [16, 0, 19, 13], // Stadt: ganzer rechter Rand (Spalten c0..c1, Zeilen r0..r1), nicht bebaubar; die Tore liegen an ihrem Rand (Spalte 16)
     flagTiles: [[0, 2], [0, 3]], // Wellenfahne(n) am linken Rand, stehen im Wasser (Test: flagTilesOf)
     // grauer Weg: neutrale graue Platzhalter-Bodenfarben (nur bis Teil B, dann gemalte Szene und Palette des designers)
     theme: { painted: { ground: ['#d9d9d6', '#c4c4c0', '#a9a9a5'] } },

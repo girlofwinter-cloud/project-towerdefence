@@ -176,3 +176,18 @@ test('Küstenwacht: Karten-Flags: nur Testserver-Stand (kein Albtraum, kein Endl
   assert.equal(M.boatWater, true);
   assert.ok(Array.isArray(M.balanceSkip ?? []));
 });
+
+test('Küstenwacht: Stadt = Spalten 16 bis 19, nicht bebaubar; zwei Tore am Stadtrand mindestens 6 Zeilen auseinander; Baufläche 25 bis 35 %', () => {
+  const s = createGame({ mapId: 'coast' });
+  assert.deepEqual(M.city, [16, 0, 19, 13]);
+  for (let r = 0; r < ROWS; r++) for (let c = 16; c < COLS; c++) assert.equal(canBuild(s, c, r).ok, false, `${c},${r} Stadt`);
+  assert.equal(canBuild(s, 17, 3).reason, 'Hier ist die Stadt');
+  assert.equal(M.gates.length, 2);
+  for (const [c] of M.gates) assert.equal(c, 16);
+  assert.ok(Math.abs(M.gates[0][1] - M.gates[1][1]) >= 6, 'Tore weit auseinander');
+  // Jeder Weg führt durch sein Tor
+  [M.waypoints, M.extraPaths[0]].forEach((w, i) => assert.ok(pathTiles(w).has(M.gates[i].join(',')), `Weg ${i} durch Tor ${i}`));
+  let free = 0;
+  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) if (canBuild(s, c, r).ok) free++;
+  assert.ok(free / (COLS * ROWS) >= 0.25 && free / (COLS * ROWS) <= 0.35, `Baufläche ${free}`);
+});

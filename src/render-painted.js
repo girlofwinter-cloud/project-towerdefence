@@ -177,6 +177,7 @@ export function buildPaintedScene(state, look = 'normal') {
   const water = state.water || new Set();
   const lavaTiles = state.lava || new Set();
   const gravel = state.gravel || new Set(); // Kiesbett der Rennstrecke: dort keine Tupfen
+  const city = state.cityTiles || new Set(); // B-298: Stadt (nicht bebaubar): keine Tupfen
   // B-282: Tunnel (Bergwerk): der Hauptweg wird nur außerhalb der Stollen gemalt (Teilstücke bis zu den Öffnungen)
   const drawn = paths.map(pathPoints);
   // (Index i: 0 = Hauptweg mit tunnels, sonst extraTunnels[i - 1]; nur Wege aus dem Spiel, nicht per override)
@@ -351,7 +352,7 @@ export function buildPaintedScene(state, look = 'normal') {
         }
         continue;
       }
-      if (blocked.has(key) || water.has(key) || lavaTiles.has(key) || flagTiles.has(key) || gravel.has(key)) continue;
+      if (blocked.has(key) || water.has(key) || lavaTiles.has(key) || flagTiles.has(key) || gravel.has(key) || city.has(key)) continue;
       // Tupfen der Karte (Blumen, Eiskristalle, Laub, Glut) nur auf freien Kacheln
       if (v < pal.dotChance) scene.flowers.push({ kind: pal.dotKind, x: f(cx(c) + jx * 1.6), y: f(cy(r) + jy * 2), c, r, colors: [0, 1, 2].map((i) => pal.dots[(i + Math.floor(v * 100)) % pal.dots.length]) });
     }

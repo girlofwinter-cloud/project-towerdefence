@@ -428,14 +428,12 @@ function drawCoastGrey(ctx, state) {
     else if (sea(c - 1, r)) ctx.fillRect(x, y, t, TILE);
     label('Steg', x + TILE / 2, y + TILE / 2);
   }
-  // Tore: Ausgangskachel jedes Wegs am Feldrand
-  for (const w of [m.waypoints, ...(m.extraPaths || [])]) {
-    const [c, r] = w[w.length - 1];
-    const gc = Math.min(COLS - 1, Math.max(0, c)), gr = Math.min(ROWS - 1, Math.max(0, r));
+  // Tore: Kachel am Stadtrand, roter Balken auf der Stadtseite
+  for (const [gc, gr] of m.gates || []) {
     const t = G.gateThick * TILE;
     ctx.fillStyle = G.gate;
-    ctx.fillRect((gc + 1) * TILE - t, gr * TILE, t, TILE);
-    label('Tor', (gc + 0.5) * TILE - t / 2, (gr + 0.5) * TILE);
+    ctx.fillRect(gc * TILE, gr * TILE, t, TILE);
+    label('Tor', (gc + 0.5) * TILE + t / 2, (gr + 0.5) * TILE);
   }
   ctx.restore();
 }

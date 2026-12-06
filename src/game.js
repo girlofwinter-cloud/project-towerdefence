@@ -154,6 +154,7 @@ export function createGame({ mapId, mode, seed, ...overrides } = {}) {
     gravel: new Set((MAPS[id].gravel || []).map(([c, r]) => `${c},${r}`)), // Kiesbett der Rennstrecke (nicht bebaubar)
     flagTiles: new Set((MAPS[id].flagTiles || []).map(([c, r]) => `${c},${r}`)), // Wellenfahne ragt ins Feld (nicht bebaubar)
     sea: new Set((MAPS[id].sea || []).map(([c, r]) => `${c},${r}`)), // B-298: Meer der Küstenwacht (Boote)
+    cityTiles: new Set(MAPS[id].city ? tileKeys(MAPS[id].city) : []), // B-298: Stadt (nicht bebaubar)
     boatWater: !!MAPS[id].boatWater, // B-298: Gegner im Wasser nur für Türme ab WATER_TARGET_MIN_RANGE
     laneSeed: Number.isInteger(seed) ? seed >>> 0 : (MAPS[id].landings?.seed ?? 0), // B-298: Zufall der Landungen (planLanes)
     ...overrides,
@@ -355,11 +356,19 @@ export function towerAt(state, col, row) {
   return state.towers.find((t) => t.col === col && t.row === row) || null;
 }
 
+// B-298: Kacheln eines Rechtecks [c0, r0, c1, r1] als Schlüssel "spalte,zeile"
+function tileKeys([c0, r0, c1, r1]) {
+  const out = [];
+  for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) out.push(`${c},${r}`);
+  return out;
+}
+
 export function canBuild(state, col, row) {
   if (col < 0 || row < 0 || col >= COLS || row >= ROWS) return { ok: false, reason: 'Außerhalb des Spielfelds' };
   if (state.blocked.has(`${col},${row}`)) return { ok: false, reason: 'Auf dem Weg kann nicht gebaut werden' };
   if (state.obstacles && state.obstacles.has(`${col},${row}`)) return { ok: false, reason: MAPS[state.mapId]?.obstacleReason ?? OBSTACLE_REASON };
   if (state.water && state.water.has(`${col},${row}`)) return { ok: false, reason: 'Hier ist Wasser' };
+  if (state.cityTiles && state.cityTiles.has(`${col},${row}`)) return { ok: false, reason: 'Hier ist die Stadt' };
   if (state.lava && state.lava.has(`${col},${row}`)) return { ok: false, reason: 'Hier ist Lava' };
   if (state.gravel && state.gravel.has(`${col},${row}`)) return { ok: false, reason: 'Im Kiesbett kann nicht gebaut werden' };
   if (state.flagTiles && state.flagTiles.has(`${col},${row}`)) return { ok: false, reason: 'Hier steht die Fahne' };
