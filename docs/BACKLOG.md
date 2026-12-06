@@ -227,7 +227,7 @@ Reihenfolge und Spuren: Spur A (developer) B-292 dann B-293; Spur B (designer) B
   - Nur UI-Tests lokal (render/input/screens + e2e).
 
 ### B-294: Prop-Bibliothek im Design-System
-- Status: offen
+- Status: offen (Inventur fertig, siehe `docs/design/prop-inventur.md`; Auswahl durch den Menschen steht aus)
 - Aufwand: L
 - Idee: Wiederkehrende SVG-Teile aus Wiese, Eiswelt, Vulkan, Friedhof, Zwergenmine, Pirateninseln (Palmen, Felsen, Bäume, Schnee, Wellen, Lampen, Zäune u. a.) als benannte Symbole mit Tag-/Nacht-Palette im Design-System; Bauvorlagen verweisen darauf.
 - Akzeptanzkriterien:

@@ -846,3 +846,8 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 - Tests: keine (nur Doku)
 - Entscheidungen: Mensch gab alle 6 Punkte frei (inkl. Testumbau und `.claude/`-Skills); Grundlage Auswertung des Ledgers (Test-Kopplung, Regal, doppelte Design-Runden)
 - Offen: Umsetzung, eine Sitzung je Eintrag, Start B-292 (developer)
+
+## B-294 Inventur (06.12., designer)
+- Ergebnis: `docs/design/prop-inventur.md` (Teile-Tabelle, 10 Empfehlungen, Bibliotheksform, Vergleichsszene Wiese); kein Code geändert
+- Tests: keine (nur Doku)
+- Offen: Auswahl durch den Menschen, danach Bau (Symbole, Tokens, Wiese umstellen, README-Regel); B-294 bleibt offen
