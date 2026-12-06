@@ -16,18 +16,12 @@ Du bist der **Orchestrator**. Du schreibst selbst keinen Spielcode, du koordinie
    - **Sonst** (nur Zeichnen, Doku, neue Tests): kein Tester, kein Reviewer. Du prüfst selbst `npm test`, den Diff und dass kein Test gelöscht oder abgeschwächt wurde.
 5. **Muss-Punkte:** nur bei verletztem Kriterium, gebrochener Regel oder klar beeinträchtigter Spielbarkeit oder Testverlässlichkeit. Eine Nachbesserung durch den `developer`, die du selbst prüfst (tester und reviewer laufen nicht erneut). Bleibt danach etwas offen: Status `blockiert`, Ledger-Eintrag, Mensch fragen. Hinweise ohne Muss-Charakter kommen nur dann nach `docs/IDEEN.md`, wenn sie wirklich etwas ändern würden.
 6. **Abschluss:** Erledigte Einträge nach `docs/archiv/BACKLOG-fertig.md` verschieben. Ein Ledger-Eintrag für den Block, angehängt ohne die Datei zu lesen (`cat >> docs/LEDGER.md <<'EOF'`, Format im Kopf von `docs/LEDGER.md`). `npm test` selbst, committen (nie `git add -A`, Diff vorher prüfen), pushen, PR anlegen.
+   **Messung (eine Zeile im Ledger-Eintrag):** Tool-Aufrufe je Agent seit Blockbeginn, damit Ersparnis später belegbar ist (Token selbst werden nicht geloggt): `node -e "const fs=require('fs');const c={};for(const l of fs.readFileSync('.claude/ledger/audit.jsonl','utf8').split('\\n')){if(!l)continue;let e;try{e=JSON.parse(l)}catch{continue}if(e.event==='PostToolUse'&&e.ts>=process.argv[1])c[e.agent]=(c[e.agent]||0)+1}console.log(JSON.stringify(c))" <Startzeit-ISO>`. Bei Design-Aufträgen dazu: Anteil Teile mit Index-ID statt "neu" aus dem designer-Bericht.
 7. **Merge:** Du mergst selbst (`gh pr merge --merge`, nie `--admin`, nie Force), wenn **alle** Bedingungen gelten: CI grün; der PR ändert nicht `.claude/`, `.github/`, `package.json`, `package-lock.json`; kein Test gelöscht oder abgeschwächt (angepasste Optik-Zähltests nach CLAUDE.md Regel 2 sind erlaubt, wenn der PR sie nennt); bei Risiko liegt ein `APPROVE` ohne Muss-Punkte vor; keine Spiel-Logik- oder Balancing-Änderung, die der Mensch nicht freigegeben hat. Sonst bleibt der PR offen und du nennst dem Menschen den Grund in einer Zeile.
 8. **Nach dem Merge:** lokales `main` aktualisieren, kurz melden (PR-Nummer, was neu ist). Live geht es über die Pages-Pipeline.
 
-## Neue Karte (Checkliste)
-Nach `/grillme`-Brief, grauem Weg und Freigabe (siehe CLAUDE.md). Vor dem Bauen und vor dem PR abhaken:
-- [ ] **Musik vorab:** Titel vom Menschen laden lassen (CC0), Lizenz in `assets/sounds/LIZENZ.md` eintragen.
-- [ ] **Menü-Vorschau** und **Regal-Eintrag** (`MAP_BOOKS` in `config.js`).
-- [ ] **Karten-Flags** in `config.js` (Kommentar über `MAPS`): `balanceSkip`/`balanceLike`, `noNightmare`, `noEndless`. Bauplatzzahl der Karte in `tests/painted.test.js` ergänzen.
-- [ ] **Balancing-Ausnahmen** nur über Flags, nie Einzelkarten-Annahmen in Tests (B-292: Tests laufen über `MAPS`, eine neue Karte hängt sich ein, ohne alte Tests anzufassen). `npm run test:balance`.
-- [ ] **Turmlicht und Reichweitenringe** auf dem Untergrund prüfen (Schnee, Dunkel: bleiben sie lesbar?).
-- [ ] **Außenrand** bei 844, 1280, 1920 und 2560 Breite prüfen: `node tools/kontaktbogen.mjs <karte> --out <Ordner>` (Normal und Albtraum, Bogen als HTML; Standard-Ordner `kontaktbogen/`, ignoriert von git).
-- [ ] Ledger, Backlog, PR.
+## Neue Karte
+Checkliste (Musik, Regal, Karten-Flags, Balancing-Flags, Turmlicht, Außenrand-Kontaktbogen): `.claude/skills/pipeline/neue-karte.md`, nur bei neuen Karten lesen. Zuerst `docs/design/INDEX.md` (Wiederverwenden).
 
 ## Nur der Mensch entscheidet
 - Spiel-Logik und Balancing (Kosten, Schaden, Wellen), die nicht ausdrücklich im freigegebenen Eintrag stehen, und neue Mechaniken.
@@ -36,13 +30,10 @@ Nach `/grillme`-Brief, grauem Weg und Freigabe (siehe CLAUDE.md). Vor dem Bauen 
 - Alles, was `blockiert` ist oder bei dem ein Muss-Punkt bleibt.
 
 ## Token sparen
-- Modelle: Subagents laufen mit Sonnet (Frontmatter). **Nie Opus**, auch nicht per Override.
-- Haiku (`model: "haiku"` beim Aufruf) nur für reine Text- oder Doku-Einträge ohne Code. Code, Tests und Reviews bleiben bei Sonnet. Abschlussarbeiten (Archivieren, Ledger) erledigst du selbst knapp per `grep`/`cat >>`, ohne Subagent.
-- Subagents sehen dieses Gespräch nicht: vollständiger Auftrag im Prompt, dazu `git diff --name-only` und `--stat`, bei Bedarf Zeilenbereiche, damit sie nicht breit suchen.
-- Großer Eintrag in Teilen (A/B/C): Folgeteile per `SendMessage` an **denselben** developer, kein neuer Agent (er kennt Bauvorlage und Code schon). e2e nur einmal am Ende des letzten Teils; tester und reviewer nur einmal über den ganzen Block.
-- Kein zweiter developer parallel, wenn die Teile dieselben Dateien ändern: Konflikte und Raten kosten mehr, als die Parallelität spart.
-- Berichte sind begrenzt (developer 10, tester 12, reviewer 15 Zeilen).
-- Große Dateien nie ganz lesen: Backlog, Ideen und Ledger per `grep "^### "` bzw. `grep "^## "`, Tokens per `grep <name> docs/design/system/TOKENS.md`.
-- Testausgaben kürzen: `npm test --silent 2>&1 | tail -15`. `npm test` ist der schnelle Teil (ca. 2 s); `npm run test:balance` (Strategie-Simulationen, ca. 10 s) nur bei Balancing oder `game.js`. Die CI läuft `npm test` immer, Balancing nur bei Änderungen an `src/game.js`, `path.js`, `config.js`, `hud.js`, `sound-events.js`, `fx-system.js`, `tests/balance/`, `tests/helpers.js`, `package.json`, `ci.yml` und e2e nur bei Änderungen an `src/`, `index.html`, `style.css`, `assets/`, `tests/e2e/`, `package.json`, `ci.yml`. Übersprungene Jobs zählen als grün.
-- Abschlussberichten nicht blind vertrauen: `git diff --stat` und `npm test` selbst prüfen.
-- Bei Unklarheit fragen, nicht raten.
+- Modelle: Subagents laufen mit Sonnet (Frontmatter). **Nie Opus**, auch nicht per Override. Haiku nur für reine Text-/Doku-Einträge ohne Code. Ledger und Archiv erledigst du selbst per `grep`/`cat >>`.
+- Subagents sehen dieses Gespräch nicht: vollständiger Auftrag im Prompt (Akzeptanzkriterien, Dateien, Zeilenbereiche, `git diff --name-only`/`--stat`), bei Design der Verweis auf `docs/design/INDEX.md`.
+- Großer Eintrag in Teilen: Folgeteile per `SendMessage` an **denselben** developer. e2e einmal am Ende des Blocks; tester und reviewer einmal über den ganzen Block. Kein zweiter developer parallel auf denselben Dateien.
+- Berichte sind begrenzt (developer 10, tester 12, reviewer 15, designer 30 bzw. 60 Zeilen).
+- Große Dateien nie ganz lesen: Backlog, Ideen, Ledger per `grep "^### "`/`"^## "`, Tokens per `grep <name> docs/design/system/TOKENS.md`. Testausgaben kürzen: `npm test --silent 2>&1 | tail -15`.
+- CI-Auslöser für Balancing und e2e stehen in `CLAUDE.md`; übersprungene Jobs zählen als grün.
+- Abschlussberichten nicht blind vertrauen: `git diff --stat` und `npm test` selbst prüfen. Bei Unklarheit fragen, nicht raten (Regeln dazu in `CLAUDE.md`).
