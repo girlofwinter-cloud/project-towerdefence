@@ -887,3 +887,8 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 
 
 
+
+## 2026-12-06 · orchestrator · Brief Küstenwacht
+- Ergebnis: /grillme zur Karte „Küstenwacht“ (Hafenstadt, Boote, nur Fernkampf im Wasser); Brief docs/design/briefs/kuestenwacht.md, Idee B-298 in IDEEN.md.
+- Tests: nicht nötig (nur Doku).
+- Entscheidungen: normale Gegner auf Booten, nur Scharfschütze plus Fähigkeiten im Wasser, zwei Stege und zwei Tore, mittel-schwer, Tag-Optik, nur Testserver.
