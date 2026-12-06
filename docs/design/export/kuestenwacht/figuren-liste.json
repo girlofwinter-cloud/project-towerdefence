@@ -31,6 +31,14 @@
   "elemente": 2,
   "klasse": "wave"
  },
+ "fahne-5": {
+  "elemente": 2,
+  "klasse": "wave"
+ },
+ "rauch-faden-2": {
+  "elemente": 3,
+  "klasse": "rise"
+ },
  "flamme-2": {
   "elemente": 2,
   "klasse": "flick"
@@ -50,10 +58,6 @@
  "galeone": {
   "elemente": 17,
   "klasse": "bob"
- },
- "fahne-5": {
-  "elemente": 2,
-  "klasse": "wave"
  },
  "flamme-3": {
   "elemente": 2,
@@ -79,16 +83,116 @@
   "elemente": 15,
   "klasse": "drift"
  },
+ "fregatte": {
+  "elemente": 27,
+  "klasse": "bob"
+ },
+ "flash": {
+  "elemente": 2,
+  "klasse": "flash"
+ },
+ "puffa": {
+  "elemente": 15,
+  "klasse": "puffa"
+ },
+ "puffa-2": {
+  "elemente": 15,
+  "klasse": "puffa"
+ },
+ "kugel": {
+  "elemente": 3,
+  "klasse": "ball"
+ },
+ "fontaene": {
+  "elemente": 6,
+  "klasse": "splash"
+ },
+ "fregatte-2": {
+  "elemente": 27,
+  "klasse": "bob"
+ },
+ "flash-2": {
+  "elemente": 2,
+  "klasse": "flash"
+ },
+ "puffa-3": {
+  "elemente": 15,
+  "klasse": "puffa"
+ },
+ "puffa-4": {
+  "elemente": 15,
+  "klasse": "puffa"
+ },
+ "wrack": {
+  "elemente": 12,
+  "klasse": "bob"
+ },
+ "flamme-5": {
+  "elemente": 2,
+  "klasse": "flick"
+ },
+ "flamme-6": {
+  "elemente": 2,
+  "klasse": "flick"
+ },
+ "flamme-7": {
+  "elemente": 2,
+  "klasse": "flick"
+ },
+ "flamme-8": {
+  "elemente": 2,
+  "klasse": "flick"
+ },
+ "glut-3": {
+  "elemente": 2,
+  "klasse": "flick"
+ },
+ "rauch-2": {
+  "elemente": 15,
+  "klasse": "rise"
+ },
+ "rauch-3": {
+  "elemente": 15,
+  "klasse": "rise"
+ },
+ "wrack-2": {
+  "elemente": 12,
+  "klasse": "bob"
+ },
+ "flamme-9": {
+  "elemente": 2,
+  "klasse": "flick"
+ },
+ "flamme-10": {
+  "elemente": 2,
+  "klasse": "flick"
+ },
+ "flamme-11": {
+  "elemente": 2,
+  "klasse": "flick"
+ },
+ "glut-4": {
+  "elemente": 2,
+  "klasse": "flick"
+ },
+ "rauch-4": {
+  "elemente": 15,
+  "klasse": "rise"
+ },
+ "rauch-5": {
+  "elemente": 15,
+  "klasse": "rise"
+ },
+ "planke": {
+  "elemente": 3,
+  "klasse": "drift"
+ },
  "segel-2": {
   "elemente": 9,
   "klasse": "bob"
  },
  "segel-3": {
   "elemente": 9,
-  "klasse": "bob"
- },
- "fischer": {
-  "elemente": 13,
   "klasse": "bob"
  },
  "segel-4": {

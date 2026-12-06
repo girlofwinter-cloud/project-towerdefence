@@ -906,3 +906,7 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 ## 2026-12-06 · designer · Küstenwacht (B-298): Runde 2, fertiges Design Variante A (Abendrot)
 - Auf Wunsch des Menschen nur A (Burg-Festung), Abendrot, 1:1 nach der Pirateninseln-Seeschlacht-Fläche; B entfällt. Organische Küste (max. 18 px Abweichung, keine Kachel-Änderung nötig), echte Stadt im rechten Rand, 36 Animationsfiguren. Der designer hat selbst gerendert (1280, 1920, 844), Orchestrator sah 1280 und 1920.
 - Bauvorlage `docs/design/elemente/Karte-Kuestenwacht.md`, SVG-Export `docs/design/export/kuestenwacht/`; neue Tokens `map-dusk-*`, `coast-stone-*` noch nicht im Design-System. Kein Code. Nur Testserver bis zur Freigabe.
+
+## 2026-12-06 · designer · Küstenwacht (B-298): Stadt überarbeitet, Seeschlacht im Meer
+- Auf Wunsch des Menschen: klare Stadtmauer mit zwei Torhäusern, neues Straßennetz, sechs verschiedene Turmtypen, neun Hausformen; angreifende Fregatten und brennende Wracks im Meer (Stil der Pirateninseln-Seeschlacht). Export und Bauvorlage aktualisiert, 62 Figuren, 170 Instanzen.
+- Offen: Handy-Ausschnitt nicht vom Orchestrator geprüft; Burg bei 1280 nur teilweise sichtbar. Kein Code.
