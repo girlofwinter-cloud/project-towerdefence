@@ -962,3 +962,8 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 - Ergebnis: CLAUDE.md-Abschnitt "Arbeitsweise des Orchestrators" (erst prüfen, Zahlen mit Quelle, Rückfragen, Design-Index); Pipeline-Skill: Checkliste Neue Karte ausgelagert (`neue-karte.md`), Token-Abschnitt gekürzt, Messzeile (Tool-Aufrufe je Agent aus audit.jsonl); Memory aufgeräumt (3 neu, 5 aktualisiert)
 - Tests: nicht nötig (nur Regeln/Doku)
 - Offen: Hooks (Ledger-Prüfung vor Commit) kann nur der Mensch einrichten (geschützt)
+
+## 2026-12-06 · orchestrator · Geschmack-Dokument (Entwurf)
+- Ergebnis: `docs/design/GESCHMACK.md` aus Memory, Briefs und Stilregeln (Maßstab, harte Regeln, Wiederverwenden, Albtraum-Leitlinien, Entscheidungsrahmen, 8 offene Fragen); verweist auf STILREGELN.md und STIL.md statt zu duplizieren
+- Tests: nicht nötig (nur Doku)
+- Offen: Mensch beantwortet die 8 Fragen; danach Skill `/entwurf` und Probelauf Küstenwache-Albtraum

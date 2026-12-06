@@ -3,6 +3,9 @@
 Zweck: wiederverwenden statt neu zeichnen, ohne Flächen ganz zu lesen. **Erst diese Datei lesen, dann nur die genannten Einzeldateien.** Bericht und Bauvorlage nennen je Teil "ID aus dem Index oder neu". Neues Teil: zuerst hier eintragen (und bei Props in `src/props.js`).
 Stand 06.12.2026. Pflege: wer ein Teil, ein Element oder einen Export anlegt, ergänzt die Zeile im selben PR. Große Dateien nie ganz lesen: `grep`, `head`, einzelne Datei.
 
+## 0. Geschmack und Entscheidungsrahmen
+`docs/design/GESCHMACK.md`: wie entschieden wird (Maßstab, harte Regeln, was der designer allein darf). Davor lesen, wenn eine Karte entworfen wird.
+
 ## 1. Props (Bäume, Fels, Laterne, Eis ...): `src/props.js`
 Tabelle mit Maßen, Fußpunkt, Varianten und Tokens: `docs/design/system/props/README.md` (17 Teile, je eine `.svg` im selben Ordner, Tag-/Nacht-Farbsatz über Token `prop.<teil>.tag|nacht`, Szenen-Export `propsSceneSvg`).
 IDs: tanne, tanne@schnee, laubbaum, kahlbaum, kahlbaum@augen, fels, fels@schnee, palme, busch, farn, laterne, zaun, kristall, wellenkringel, bruecke, schneeinsel, eisscholle, eisschiff, eisloch, orca.
