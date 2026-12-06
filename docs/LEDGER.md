@@ -996,3 +996,8 @@ Nachtrag: Beide Albtraum-Entwürfe als Design-Artefakt (https://claude.ai/artifa
 - Ergebnis: Albtraum-Tempo `nightmareSpeed` 1,27 (ca. 0,70 statt 0,55, Mensch); Sim-Strategie für Boote (sim.js: perfektes Spiel besteht jetzt); Gold-Test `coast` als todo in GOLD_OPEN (Sim verliert 5 Leben, Mensch schafft 0 Verlust, alle 3 Abzeichen)
 - Tests: npm test 1032, test:balance 36 grün + 3 todo, e2e 191 grün (Zähltest 9 auf 12 Abzeichen)
 - Offen: Mensch entscheidet über Live; Albtraum-Musik (`file: null`); Elite-Werte der Küste ungeprüft
+
+## Geheimer Code: alle Karten frei (06.12., agent/unlock-hintertuer)
+- Neu `src/secret.js` (Tastenfolge ↑↑↓↓←→←→ auf dem Startbildschirm oder 5× schnell auf den Titel tippen), Schalter in localStorage `td-secret-v1`, gleiche Eingabe schaltet zurück, danach Neuladen.
+- Wirkt wie `ALL_MAPS_OPEN` (nur Normal-Karten); Albtraum, Endlos, Belohnungen bleiben verdient. Werte in `SECRET` (config.js).
+- Tests: `tests/secret.test.js`; `npm test` grün (1037). e2e grün (191).

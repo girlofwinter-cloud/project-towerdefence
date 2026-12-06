@@ -13,6 +13,7 @@ import { drawIcon } from './render-icons.js';
 import { buildTapStep, aimStep, fieldPoint, canvasSize, moveFocusTile, rotatePauseStep, fullscreenGate, bonusKeyStep } from './input.js';
 import { createSoundTracker, collectSounds, loadSoundOn, saveSoundOn, loadVolumes, saveVolumes } from './sound-events.js';
 import { unlockAudio, setSoundOn, setVolumes, playSound, updateMusic } from './audio.js';
+import { createKeyCode, createTapCode, loadSecretOpen, saveSecretOpen } from './secret.js';
 import { loadProgress, saveProgress, recordResult, isMapOpen, isNightmareUnlocked, nightmareResultLines, nightmareProgress, mapProgress, starText, resultLines, startMap, mapAfterResult, starsFor, MAP_ORDER, endlessProgress, endlessUnlocked, recordEndlessBadge } from './progress.js';
 import { saveRun, loadRun, clearRun, hasRun, markWaveStarted } from './endless-save.js';
 import { mountStartScreen, mountCosmeticsMenu, endView, starsHtml, STAR_COUNT, nightmareWinView, nightmareLoseView, loseRingSvg, mapSelectOptions, mapSelectValue, parseMapSelectValue, endlessResultLines, endlessMilestoneText, confirmLeaveText } from './screens.js';
@@ -184,7 +185,9 @@ function getStorage() {
   try { return window.localStorage; } catch { return null; }
 }
 const progress = loadProgress(getStorage());
-const mapOpen = (id) => TEST_MODE || isMapOpen(progress, id);
+// Geheimer Code: alle Karten offen (gespeichert, Wirkung nach Neuladen)
+const MAPS_OPEN = ALL_MAPS_OPEN || loadSecretOpen(getStorage());
+const mapOpen = (id) => TEST_MODE || isMapOpen(progress, id, MAPS_OPEN);
 // Startkarte merken (B-101): zuletzt gewählte bzw. neueste freigeschaltete Karte. Testmodus bleibt bei der ersten.
 if (!TEST_MODE) {
   mapId = startMap(progress);
@@ -634,7 +637,7 @@ $('restart').addEventListener('click', restart);
 const startScreen = mountStartScreen($('start-screen'), {
   getProgress: () => progress,
   allOpen: TEST_MODE,
-  mapsOpen: ALL_MAPS_OPEN,
+  mapsOpen: MAPS_OPEN,
   endlessReady: ENDLESS_READY,
   currentMap: () => (TEST_MODE ? state.mapId : startMap(progress)),
   // Rückfrage nur, wenn schon gespielt wurde und das Spiel noch läuft
@@ -906,7 +909,19 @@ function keepFocus() {
   if (!a || a === document.body || a.closest?.('.ring[hidden]')) canvas.focus({ preventScroll: true });
 }
 
+// Geheimer Code (nur auf dem Startbildschirm): Pfeiltasten-Folge oder Titel mehrfach antippen, schaltet um und lädt neu
+const keyCode = createKeyCode();
+const tapCode = createTapCode();
+function toggleSecret() {
+  if (TEST_MODE || !getStorage()) return;
+  saveSecretOpen(getStorage(), !loadSecretOpen(getStorage()));
+  location.reload();
+}
+$('start-screen').addEventListener('click', (ev) => {
+  if (ev.target.closest?.('.start-title') && tapCode.tap(performance.now())) toggleSecret();
+});
 window.addEventListener('keydown', (ev) => {
+  if (startScreen.isOpen() && keyCode.feed(ev.key)) { toggleSecret(); return; }
   if (cosMenu.handleKey(ev)) return; // B-185: Menü „Aussehen“ offen
   if (startScreen.handleKey(ev)) return; // C5: Startbildschirm offen (hat Vorrang vor dem Ton-Feld)
   // B-236: offene Bonus-Wahl: Taste 1-3 wählt (statt Turmwahl), andere Tasten außer Escape/Pause wirken nicht dahinter
@@ -1266,7 +1281,7 @@ function saveResult() {
   winView = null;
   loseView = null;
   $('to-maps').textContent = 'Karten';
-  resultText = resultLines(progress, state.mapId, res, before, { mapsOpen: ALL_MAPS_OPEN });
+  resultText = resultLines(progress, state.mapId, res, before, { mapsOpen: MAPS_OPEN });
   $('restart').textContent = mapId !== state.mapId ? `Weiter: ${MAPS[mapId].name}` : 'Neues Spiel';
 }
 
