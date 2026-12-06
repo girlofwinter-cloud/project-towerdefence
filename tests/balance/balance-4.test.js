@@ -18,7 +18,7 @@ import { meteorLife } from '../../src/game.js';
 import { meteorDamage, meteorText, FX_STYLE } from '../../src/config.js';
 import { AUTO_WAVE_DELAY } from '../../src/config.js';
 import { createSoundTracker, detectStateEvents } from '../../src/sound-events.js';
-import { rankedSpots, playDt, MIX_CANNON, MIX_ARROW, playTracked, strategyCache, strategyRun, MIX_WEAK, LATE_PROGRESS, mapRun, oneSideRun, MIX_LIGHTNING, PERFECT_ORDER, PERFECT_ORDER_VOLCANO, PERFECT_ORDER_TWIN, bestCoolSpot, perfectRun, MIX_CANNON_FROST } from './sim.js';
+import { rankedSpots, playDt, MIX_CANNON, MIX_ARROW, playTracked, strategyCache, strategyRun, MIX_WEAK, LATE_PROGRESS, mapRun, oneSideRun, MIX_LIGHTNING, PERFECT_ORDER, PERFECT_ORDER_VOLCANO, PERFECT_ORDER_TWIN, bestCoolSpot, perfectRun, MIX_CANNON_FROST, balanceMaps } from './sim.js';
 
 // B-125: Eiswelt bleibt fordernder als die Wiese. Ohne Fähigkeiten scheitern beide robusten Reihenfolgen,
 // aber erst in der Spätphase (ab Welle 15) und mit höchstens 1 verlorenen Leben vor Welle 10.
@@ -76,11 +76,10 @@ test('Feste Seiten: nur oben bauen verliert auf Zangenangriff (vor Welle 18) und
 // B-171: Mit Fledermaus, Irrlicht, Panzerkäfer und Glutling reicht „nur Kanone + Frost“ nirgends mehr für ein perfektes
 // Spiel (vorher: Wiese, Eiswelt und Zangenangriff ohne Lebensverlust gewonnen). Pfeil oder Blitz werden gebraucht.
 // VORLÄUFIG (28.11., OK des Menschen): Nachtfriedhof ausgenommen, seit Welle 15 nur eine Nekromantin hat; B-217 nimmt ihn wieder auf.
-const CANNON_FROST_SKIP = ['graveyard'];
 test('B-171: nur Kanone + Frost schafft Welle 20 auf keiner Karte ohne Lebensverlust (dt 1/30, 1/60)', () => {
-  for (const mapId of Object.keys(MAPS).filter((id) => !CANNON_FROST_SKIP.includes(id))) {
+  for (const mapId of balanceMaps('cannonFrost')) {
     for (const dt of [1 / 30, 1 / 60]) {
-      const { state } = strategyRun(MIX_CANNON_FROST, dt, mapId, mapId === 'volcano');
+      const { state } = strategyRun(MIX_CANNON_FROST, dt, mapId, !!MAPS[mapId].lava);
       assert.ok(state.status === 'lost' || state.lives < START_LIVES, `${mapId} dt=${dt}: ${state.status} mit ${state.lives} Leben`);
     }
   }

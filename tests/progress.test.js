@@ -17,7 +17,7 @@ const throwingStorage = { getItem() { throw new Error('verboten'); }, setItem() 
 test('Konfiguration: Schlüssel und Sterne-Grenzen', () => {
   assert.equal(PROGRESS_KEY, 'td-progress-v1');
   assert.deepEqual(STAR_LIVES_SHARE, [0, 0.5, 1]);
-  assert.deepEqual(MAP_ORDER, ['meadow', 'ice', 'fork', 'twin', 'volcano', 'pirates', 'graveyard', 'race', 'mine']); // B-098: Wald entfernt, B-099: Zwei Fronten neu, B-030: Vulkan, B-211: Nachtfriedhof, B-266: Grand-Prix-Ring, B-282: Bergwerk, B-289: Pirateninseln nach dem Vulkan
+  assert.deepEqual(onlyKnown(MAP_ORDER, KNOWN_MAPS), KNOWN_MAPS); // B-292: neue Karten dürfen dazukommen, die Reihenfolge der alten bleibt;
 });
 
 test('starsFor: Niederlage 0, Sieg 1 bis 3 nach übrigen Leben', () => {
@@ -62,7 +62,7 @@ test('Freischalten nach Kapiteln (05.12.): Kapitel 1 offen, nächstes Kapitel mi
   for (const id of ['graveyard', 'twin', 'fork', 'race', 'mine', 'pirates']) assert.equal(isUnlocked(p, id), false, id);
   assert.equal(isUnlocked(p, 'unbekannt'), false);
   assert.deepEqual([bookIndexOf('meadow'), bookIndexOf('fork'), bookIndexOf('pirates'), bookIndexOf('mond')], [0, 1, 2, -1]);
-  assert.deepEqual(PLAY_ORDER, ['meadow', 'ice', 'volcano', 'graveyard', 'twin', 'fork', 'race', 'mine', 'pirates']);
+  assert.deepEqual(onlyKnown(PLAY_ORDER, KNOWN_PLAY), KNOWN_PLAY); // B-292: wie MAP_ORDER
   // Niederlage schaltet nichts frei, Siege im Kapitel auch nicht, bis jede Karte einen Stern hat
   assert.equal(recordResult(p, { mapId: 'meadow', status: 'lost', wave: 19, lives: 0 }).unlockedMap, null);
   assert.equal(recordResult(p, { mapId: 'meadow', status: 'won', wave: MAX_WAVES, lives: 3 }).unlockedMap, null);
@@ -489,7 +489,7 @@ test('B-183: Ergebnistext nennt erreichtes und neues Abzeichen', () => {
 import { COSMETICS } from '../src/config.js';
 import { isNightUnlocked, isGoldTowersUnlocked, goldMapsProgress, setNightLook, setGoldTowers, activeCosmetics } from '../src/cosmetics.js';
 import { createGame, buildTower, startWave, stepGame } from '../src/game.js';
-import { freeTileNearPath } from './helpers.js';
+import { freeTileNearPath, onlyKnown, LEGACY_MAPS } from './helpers.js';
 
 const GOLD_BADGE = BADGE_TIERS.length;
 function withBadges(badges) {
@@ -736,3 +736,7 @@ test('resultLines mapsOpen: keine Freischalt-Meldung, wenn alle Karten offen sin
   const res = recordResult(p, { mapId: 'meadow', status: 'won', wave: MAX_WAVES, lives: 1 });
   assert.deepEqual(resultLines(p, 'meadow', res, undefined, { mapsOpen: true }), [`Rekord: Welle ${MAX_WAVES} · ★☆☆`, 'Neue Sterne!']);
 });
+
+// B-292: festgehaltene Reihenfolge der bisherigen Karten (neue Karten werden mit onlyKnown ausgeblendet)
+const KNOWN_MAPS = LEGACY_MAPS; // B-098: Wald entfernt, B-099: Zwei Fronten neu, B-030: Vulkan, B-211: Nachtfriedhof, B-266: Grand-Prix-Ring, B-282: Bergwerk, B-289: Pirateninseln nach dem Vulkan
+const KNOWN_PLAY = ['meadow', 'ice', 'volcano', 'graveyard', 'twin', 'fork', 'race', 'mine', 'pirates'];

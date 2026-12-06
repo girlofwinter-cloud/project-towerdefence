@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { MAPS, MAX_WAVES, BADGE_TIERS, GOLD_CONDITIONS, SCREENS, MAP_BOOKS, MAP_BOOK_MAX, SHELF } from '../src/config.js';
 import { shelfView, shelfLayout, bookOf, bookMaps, bmOverlap, rowView, rowHtml, chapterView, NM_ONLY_NORMAL, NM_REG_LOCKED, NM_LOCK_SHORT, shelfMood, nmSlotSvg, shelfHtml } from '../src/screens.js';
 import { emptyProgress, bookIndexOf, MAP_ORDER, NIGHTMARE_MAP_ORDER, ENDLESS_MAP_ORDER, isNightmareUnlocked, badgeCount, BADGE_MAX } from '../src/progress.js';
+import { onlyKnown } from './helpers.js';
 import { mapCards, moveFocus, endView, starsHtml, STAR_COUNT, mapSelectOptions, mapSelectValue, parseMapSelectValue, cosmeticsView, cosmeticsHtml, toggleCosmetic, COS_LOCKED_NIGHT, COS_LOCKED_GOLD, tabHtml, ratingHtml, bookThumbExtraHtml, bookView as bView, starCounterText, startHeadView, cosPreviewView, NM_NEED, nightmareWinView, nightmareLoseView, NM_TIPS, loseRingSvg, endlessCards, endlessCounterText, endlessResultLines, ENDLESS_LOCKED, confirmLeaveText, tabHtml as endlessTab, ratingHtml as endlessRating, bookView as endlessBook, ENDLESS_NEED as EN_NEED, tabHtml as tabHtmlB, ratingHtml as ratingB, bookView as bookB, pageCount, pageOf, moveFocus as moveFocusPages, endlessMilestoneText, bookView, tabView, MAP_INFO, ENDLESS_NEED, badgeConditions, endlessCards as eCards, mapCards as mCards, goalShort, goalsHtml, ribbonHtml, endlessTrackView, ENDLESS_SOON, chapterNeed, chapterUnlockText } from '../src/screens.js';
 import { activeCosmetics } from '../src/cosmetics.js';
 import { NM_STYLE_NAME } from '../src/nm-wood.js';
@@ -395,7 +396,8 @@ test('confirmLeaveText: Endlos-Lauf bleibt bis zum letzten Wellenende gespeicher
 
 test('B-235 Endlos-Ansicht hat alle sechs Karten inklusive Nachtfriedhof', () => {
   const cards = endlessCards(emptyProgress(), {}, { allOpen: true });
-  assert.equal(cards.length, 6);
+  assert.equal(cards.length, ENDLESS_MAP_ORDER.length); // B-292: Endlos-Karten aus dem Flag noEndless
+  assert.deepEqual(onlyKnown(cards.map((c) => c.id), ['meadow', 'ice', 'fork', 'twin', 'volcano', 'graveyard']), ['meadow', 'ice', 'fork', 'twin', 'volcano', 'graveyard'], 'bisherige sechs Karten');
   assert.ok(cards.some((c) => c.id === 'graveyard' && c.name === MAPS.graveyard.name));
   for (const c of cards) assert.match(endlessTab(c, 'endless', emptyProgress()), new RegExp(`class="tab-name">${c.name}<`));
 });
@@ -839,14 +841,14 @@ test('B-284 shelfView: Summe je Buch und gesamt, Medaille bei geschafftem Albtra
     nightmare: { meadow: { bestWave: MAX_WAVES, badge: 2 } } };
   const v = shelfView(p, 'normal', { mapsOpen: true });
   const [k1, k2, k3] = v.books;
-  assert.deepEqual([k1.sum, k1.max], [6, 9]);
-  assert.deepEqual([k2.sum, k2.max, k3.max], [0, 9, 9]); // B-289: Pirateninseln in Kapitel 3
-  assert.deepEqual([v.sum, v.max], [6, 27]);
-  assert.equal(k1.label, 'Kapitel 1: Aufbruch, 6 von 9 Sternen. Kapitel aufschlagen');
+  assert.deepEqual([k1.sum, k1.max], [6, STAR_COUNT * k1.maps.length]); // B-292: Höchstzahl aus der Kartenzahl des Kapitels
+  assert.deepEqual([k2.sum, k2.max, k3.max], [0, STAR_COUNT * k2.maps.length, STAR_COUNT * k3.maps.length]); // B-289: Pirateninseln in Kapitel 3
+  assert.deepEqual([v.sum, v.max], [6, STAR_COUNT * MAP_ORDER.length]);
+  assert.equal(k1.label, `Kapitel 1: Aufbruch, 6 von ${k1.max} Sternen. Kapitel aufschlagen`);
   const [meadow, ice] = k1.maps;
   assert.deepEqual([meadow.stars, meadow.medal, meadow.badge, ice.medal], [3, true, 2, false]);
   assert.equal(meadow.label, 'Wiese: 3 von 3 Sternen, Albtraum geschafft. Kartenblatt mit dieser Karte öffnen');
-  assert.deepEqual(k3.maps.map((c) => c.id), ['race', 'mine', 'pirates']);
+  assert.deepEqual(onlyKnown(k3.maps.map((c) => c.id), ['race', 'mine', 'pirates']), ['race', 'mine', 'pirates']);
   assert.equal(k3.maps[1].nmOpen, false, 'Zwergenmine ohne Albtraum');
   // ohne mapsOpen: gesperrte Karten zählen keine Sterne
   assert.equal(shelfView({ maps: {} }).books[1].maps[0].open, false);
@@ -1019,7 +1021,7 @@ test('B-289 Vorschaubild: pirates aus der fertigen Szene (Meer-Türkis vorab, Ha
   assert.equal(thumbSource('pirates'), 'scene');
   assert.equal(thumbGround('pirates'), '#6fdbe0'); // map-pirate-sea-1
   for (const id of Object.keys(MAPS)) {
-    if (id === 'pirates') continue;
+    if (MAPS[id].theme?.painted?.scene) continue; // B-292: Karten mit fertiger Szene
     assert.equal(thumbSource(id), 'painted', id);
     assert.equal(thumbGround(id), paletteFor(id).ground[1], id);
   }

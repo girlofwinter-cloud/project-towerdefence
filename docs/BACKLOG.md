@@ -210,7 +210,7 @@ Reihenfolge (Mensch 29.11.): zuerst was alle Modi betrifft: B-259 (fertig, PR #1
 Reihenfolge und Spuren: Spur A (developer) B-292 dann B-293; Spur B (designer) B-295 dann B-294; Spur C (orchestrator) B-296; B-297 nach B-292. Eine Sitzung je Eintrag. Änderungen an Tests (B-292, B-293) und `.claude/` (B-295, B-296) hat der Mensch mit diesem Block freigegeben; Prüfungen werden nie gelöscht oder abgeschwächt, nur von Einzelkarten-Annahmen auf Karten-Flags umgestellt.
 
 ### B-292: Karten-Tests entkoppeln (Flags statt Einzelkarten-Annahmen)
-- Status: offen
+- Status: erledigt
 - Aufwand: L
 - Idee: Tests laufen über die Kartenliste `MAPS`; Besonderheiten (Albtraum vorhanden, Bauen nur auf Inseln, Tunnel, Endlos ja/nein, Balancing-Ausnahme) stehen als Flags an der Karte in `config.js`. Eine neue Karte hängt sich ein, ohne alte Tests anzufassen.
 - Akzeptanzkriterien:

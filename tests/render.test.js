@@ -681,7 +681,8 @@ test('Tester Welten-Block: Kartenwechsel durch alle 4 Karten ist reproduzierbar 
   const first = {};
   for (const id of ids) first[id] = sig(id);
   for (const id of [...ids].reverse().concat(ids)) assert.equal(sig(id), first[id], `${id}: gleiche Farben nach Kartenwechsel`);
-  assert.equal(new Set(Object.values(first)).size, ids.length, 'jede Karte sieht anders aus');
+  // B-292: Karten mit gleichem Farbschema (z. B. Kopie einer Karte) sehen gleich aus; verschiedene Farbschemata müssen verschieden aussehen
+  assert.equal(new Set(Object.values(first)).size, new Set(ids.map((id) => JSON.stringify(M[id].theme))).size, 'jede Karte sieht anders aus');
   for (const a of [undefined, null, 'gibtsnicht']) for (const k of ['path', 'pathStyle', 'decor', 'ground', 'light']) assert.doesNotThrow(() => themed(a, k, {}), `themed(${a},${k})`);
 });
 
@@ -847,7 +848,7 @@ test('B-104 Randfall (Tester): Render ohne water-Set (undefined/null) wirft auf 
 test('B-030: lavaGeometry nur auf dem Vulkan; Fluss über die Feldränder verlängert, drei Tümpel, eine Brücke quer zum Fluss', async () => {
   const { lavaGeometry } = await import('../src/render-lava.js');
   const { HEIGHT } = await import('../src/config.js');
-  for (const id of Object.keys(MAPS)) if (id !== 'volcano') assert.equal(lavaGeometry(id, createGame({ mapId: id }).blocked), null, id);
+  for (const id of Object.keys(MAPS)) if (!MAPS[id].lava) assert.equal(lavaGeometry(id, createGame({ mapId: id }).blocked), null, id);
   const s = createGame({ mapId: 'volcano' });
   const g = lavaGeometry('volcano', s.blocked);
   assert.deepEqual(g, lavaGeometry('volcano', s.blocked), 'deterministisch');
@@ -1236,7 +1237,7 @@ test('B-194 Bewegung: Teilchen je Karte höchstens 60 (Handy 28), reduced motion
     assert.ok(NM_MAPS[id], `${id}: eigene Albtraum-Datei`);
     // B-291: Pirateninseln bewegen sich in der fertigen Szene (Polarlicht, Schnee, Orca: src/painted-pirates.js), nicht
     // in dieser Schicht; Ersatz: Test „B-291 Bewegung“ in tests/painted.test.js (reduced motion still, Teilchenzahl)
-    if (id === 'pirates') { assert.deepEqual(motionParticles(id, false, eyes), [], 'pirates: keine doppelte Bewegung'); continue; }
+    if (MAPS[id].theme?.painted?.scene) { assert.deepEqual(motionParticles(id, false, eyes), [], 'pirates: keine doppelte Bewegung'); continue; }
     const d = motionParticles(id, false, eyes), h = motionParticles(id, true, eyes);
     assert.ok(d.length > 0 && d.length <= NM_MOTION.maxDesktop, `${id}: ${d.length} Teilchen`);
     assert.ok(h.length <= NM_MOTION.maxCompact && h.length <= d.length, `${id}: Handy ${h.length}`);
@@ -1638,7 +1639,7 @@ test('Tester: Normalmodus ohne Nacht-Look zeichnet keine Albtraum-Lichtinsel und
   const { NM_WARM_LIGHT, SNOW_LIGHT } = await import('../src/config.js');
   const { nmEnemyStyle } = await import('../src/render-enemies.js');
   for (const id of Object.keys(MAPS)) {
-    const light = id === 'pirates' ? SNOW_LIGHT.color : NM_WARM_LIGHT.color; // B-291: auf Schnee heller Schein
+    const light = MAPS[id].theme?.painted?.scene ? SNOW_LIGHT.color : NM_WARM_LIGHT.color; // B-291: auf Schnee heller Schein
     assert.equal(nmEnemyStyle(id, false), null, `${id}: Gegner normal`);
     const s = withEnemies(id);
     const m = logCtx();
@@ -2618,7 +2619,7 @@ test('B-289 Pirateninseln: Hai, Strudel und Kringel über dem Boden statt grauer
   assert.ok(r.calls.some(([k, a, b]) => k === 'translate' && a === PIRATE_MOTION.shark.anchor[0] && b === PIRATE_MOTION.shark.anchor[1]), 'Hai still');
   for (const [x, y] of PIRATES_CURLS) assert.ok(r.calls.some(([k, a, b]) => k === 'translate' && a === x && b === y), `Kringel ${x},${y} still`);
   // andere Karten: keine Gefahren und keine Piraten-Figuren
-  for (const id of Object.keys(MAPS)) if (id !== 'pirates') assert.equal(MAPS[id].hazards, undefined, id);
+  for (const id of Object.keys(MAPS)) if (!MAPS[id].islands) assert.equal(MAPS[id].hazards, undefined, id);
   const o = logCtx();
   render(o.ctx, createGame({ mapId: 'meadow' }), {});
   assert.ok(!o.calls.some(([k, a, b]) => k === 'translate' && a === PIRATE_MOTION.shark.anchor[0] && Math.abs(b - PIRATE_MOTION.shark.anchor[1]) <= PIRATE_MOTION.shark.bob), 'Wiese ohne Hai');

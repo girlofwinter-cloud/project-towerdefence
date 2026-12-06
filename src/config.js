@@ -89,6 +89,15 @@ const PIRATE_WATER = tileRect(0, COLS - 1, 0, ROWS - 1).filter(([c, r]) => !PIRA
 // Meldung beim Bauen auf einem Hindernis; Karten mit anderen Hindernissen setzen MAPS.<id>.obstacleReason
 export const OBSTACLE_REASON = 'Hier wächst ein Baum oder liegt ein Fels';
 
+// B-292: Karten-Flags (alle optional; Tests laufen über MAPS und lesen sie, eine neue Karte braucht keine Test-Änderung):
+//   noNightmare      kein Albtraum (zählt nicht für Abzeichen, Kosmetik, Albtraum-Tests)
+//   noEndless        nicht im Endlos-Modus
+//   islands          Bauen nur auf Inseln (alles andere Wasser)
+//   tunnels          Stollen im Weg (Gegner im Stollen unsichtbar)
+//   lava, hazards    Lava im Feld bzw. Gefahr (Hai) auf Brückenkacheln
+//   balanceSkip      Namen der Balancing-Simulationen, die die Karte auslassen: 'perfect' (perfektes Spiel Welle 20),
+//                    'mixMax' (stärkste Strategie), 'cannonFrost' (nur Kanone + Frost), 'nightmareCannon', 'nightmareGold'
+//   balanceLike      Karte, deren Skript-Werte in den Balancing-Simulationen mitgelten (z. B. für eine Kopie, tests/balance/sim.js)
 export const MAPS = {
   meadow: {
     name: 'Wiese',
@@ -314,6 +323,8 @@ export const MAPS = {
   // Brücken sind Wegkacheln über dem Wasser (wie Wiese/Vulkan). Optik, Albtraum und Endlos folgen später.
   pirates: {
     name: 'Pirateninseln',
+    // B-292: Balancing-Ausnahme (B-289, Mensch 05.12.): Balancing am Ende, bis dahin nicht in diesen Strategie-Simulationen
+    balanceSkip: ['perfect', 'mixMax', 'nightmareCannon', 'nightmareGold'],
     waypoints: [[-1, 3], [4, 3], [4, 6], [2, 6], [2, 10], [10, 10], [10, 7], [16, 7], [16, 11], [18, 11], [18, 3], [20, 3]],
     islands: PIRATE_ISLANDS,
     bridges: PIRATE_BRIDGES, // Steg am Schiff (0,3), Brücke West-Mitte (7–8,10), Brücke Mitte-Schatzinsel (13,7)
@@ -337,6 +348,7 @@ export const MAPS = {
   // kurze Nebenwege in den Hauptweg (B-210). Optik: B-246 (Gräberallee, Moorpfad), gezeichnet in src/painted-graveyard.js.
   graveyard: {
     name: 'Nachtfriedhof',
+    balanceSkip: ['cannonFrost', 'nightmareCannon'], // B-292: wie bisher ausgenommen (seit Welle 15 nur eine Nekromantin; B-217)
     waypoints: [[-1, 1], [9, 1], [9, 4], [3, 4], [3, 11], [10, 11], [10, 8], [16, 8], [16, 12], [20, 12]],
     graveyards: [
       { tiles: [[12, 2], [13, 2], [14, 2], [12, 3], [13, 3], [14, 3], [12, 4], [13, 4], [14, 4]], waypoints: [[12, 3], [9, 3]] },
@@ -433,6 +445,7 @@ export const MAPS = {
   // Gegner dort sind unsichtbar und nicht treffbar (game.js inTunnel).
   mine: {
     name: 'Zwergenmine',
+    balanceSkip: ['nightmareCannon', 'nightmareGold'], // B-292: Albtraum-Balancing hat eine eigene Datei (balance-albtraum-mine.test.js)
     waypoints: [[9, -1], [9, 3], [4, 3], [4, 7], [9, 7], [16, 7], [16, 11], [20, 11]],
     tunnels: [[4, 5]], // Ast zur Burg rechts: (9,7) -> (16,7)
     extraPaths: [[[9, -1], [9, 3], [4, 3], [4, 7], [9, 7], [9, 10], [4, 10], [4, 12], [-1, 12]]],

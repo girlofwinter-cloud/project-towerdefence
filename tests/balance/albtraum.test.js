@@ -15,18 +15,21 @@
 // Grenzen: Kanonen-Mix scheitert, perfektes Spiel übersteht mindestens die Wellen 1-7 (dort wie bisher).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { strategyRun, perfectRun, MIX_CANNON, goldRun, GOLD_STRATEGY } from './sim.js';
+import { strategyRun, perfectRun, MIX_CANNON, goldRun, GOLD_STRATEGY, balanceMaps, profileOf } from './sim.js';
+import { NIGHTMARE_MAP_ORDER } from '../../src/progress.js';
+import { MAPS } from '../../src/config.js';
 import { checkGoldCondition } from '../../src/game.js';
 
 // B-277 (04.12.): Grand-Prix-Ring dazu (Messung vor jeder Zahlenänderung, dt 1/30): normal Kanonen-Mix Welle 20 verloren,
 // perfektes Spiel gewonnen mit 10 Leben; Albtraum Kanonen-Mix Welle 17 verloren, perfektes Spiel Welle 20 verloren
-const MAPS_NIGHTMARE = ['meadow', 'ice', 'fork', 'twin', 'volcano', 'race'];
+// B-292: aus der Kartenliste (Karten mit Albtraum), Ausnahmen über MAPS.<id>.balanceSkip (graveyard: nur Gold-Spiel, mine: eigene Datei, pirates: Balancing am Ende)
+const MAPS_NIGHTMARE = balanceMaps('nightmareCannon', NIGHTMARE_MAP_ORDER);
 const DT = 1 / 30;
 const line = (name, s) => `${name} Welle ${s.wave}, ${s.lives} Leben (${s.status === 'won' ? 'gewonnen' : 'verloren'})`;
 
 for (const mapId of MAPS_NIGHTMARE) {
   test(`Albtraum ${mapId}: Kanonen-Mix scheitert, perfektes Spiel übersteht die Wellen 1-7 (dt 1/30)`, (t) => {
-    const cannon = strategyRun(MIX_CANNON, DT, mapId, mapId === 'volcano', 'nightmare').state;
+    const cannon = strategyRun(MIX_CANNON, DT, mapId, !!MAPS[mapId].lava, 'nightmare').state;
     const best = perfectRun(mapId, DT, undefined, 'nightmare').state;
     t.diagnostic(`${line('Kanonen-Mix', cannon)}; ${line('perfektes Spiel', best)}`);
     assert.equal(cannon.mode, 'nightmare');
@@ -44,12 +47,12 @@ for (const mapId of MAPS_NIGHTMARE) {
 // Karten in GOLD_OPEN laufen als todo (gemeldet, CI bleibt grün), bis die Schaffbarkeit geklärt ist.
 // Erreicht eine Karte das Ziel, wird sie aus GOLD_OPEN gestrichen; danach darf sie nicht mehr zurück.
 const GOLD_OPEN = ['twin', 'race']; // race: B-277, Gold-Spiel Welle 20 verloren (5 Leben), Zahlen entscheidet der Mensch
-for (const mapId of [...MAPS_NIGHTMARE, 'graveyard']) {
+for (const mapId of balanceMaps('nightmareGold', NIGHTMARE_MAP_ORDER)) {
   test(`Albtraum ${mapId}: bestes Spiel mit Gold-Bedingung gewinnt ohne Lebensverlust (dt 1/30)`,
     { todo: GOLD_OPEN.includes(mapId) && 'Gold-Maßstab noch nicht erreicht' }, (t) => {
-      const { state, lost } = goldRun(mapId, DT, GOLD_STRATEGY[mapId]);
+      const { state, lost } = goldRun(mapId, DT, GOLD_STRATEGY[profileOf(mapId)]);
       const cond = checkGoldCondition(state, mapId);
-      t.diagnostic(`${line('Gold-Spiel', state)}, ${lost} verloren, Bedingung ${cond.label}: ${cond.ok ? 'ja' : 'nein'}, Strategie ${JSON.stringify(GOLD_STRATEGY[mapId])}`);
+      t.diagnostic(`${line('Gold-Spiel', state)}, ${lost} verloren, Bedingung ${cond.label}: ${cond.ok ? 'ja' : 'nein'}, Strategie ${JSON.stringify(GOLD_STRATEGY[profileOf(mapId)])}`);
       assert.ok(cond.ok, `Gold-Bedingung verletzt: ${cond.label}`);
       assert.equal(state.status, 'won', line('Gold-Spiel', state));
       assert.equal(lost, 0, `${lost} Leben verloren`);
