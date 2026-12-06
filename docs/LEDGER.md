@@ -866,3 +866,9 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 ## 2026-12-06 · B-294 Eis-Gruppe (orchestrator)
 - Ergebnis: Wunsch des Menschen, Teile der Pirateninseln-Albtraum-Szene für künftige Eis-Karten wiederverwendbar zu machen, in B-294 und Inventur ergänzt; nur Doku
 - Tests: keine (nur Doku)
+
+
+## 2026-12-06 · B-293 Regal und Buch wachsen mit der Kartenliste (developer)
+- Ergebnis: Regal legt sich für 1 bis 12 Karten je Kapitel und beliebig viele Kapitel aus: Fächer bleibt in seiner Spalte und im Fenster (Handy-Fächer benachbarter Bücher überdeckten sich leicht), ab MAP_BOOK_MAX/Platz zeigt das letzte Lesezeichen "+N Karten" und öffnet das Buch; lange Namen werden per fitText eingepasst (Schrift, Umbruch, zuletzt "…" mit title); Buchliste scrollt, Titel und Goldknopf passen sich an
+- Tests: neu tests/e2e/regal-waechst.test.mjs (3 Größen x 7 Kartenzahlen, Regal und Buch, lange Namen) und 3 Unit-Tests in tests/screens.test.js; e2e/screens.test.mjs: Namens-Clip-Check jetzt auch unter 1280 px (verschärft, nichts gelockert)
+- Entscheidungen: Optik Normal/Albtraum bei 3 Karten unverändert bis auf ~4 px engere Handy-Fächer; "+N"-Lesezeichen und Mindestschriften (SHELF.fitMin) neu, Design-System ggf. nachziehen

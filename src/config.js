@@ -1329,6 +1329,9 @@ export const SHELF = {
     bm: { w: 100, band: 4, label: 50, gapT: 3, thumbW: 92, thumbH: 62, cardTop: 58, arc: 8, rot: 4, tuck: 6 } },
   K: { m: 8, gap: 12, titleY: 11, titleH: 36, boardH: 24, boardBottom: 31, spine: 12,
     bm: { w: 84, band: 4, label: 52, gapT: 3, thumbW: 76, thumbH: 51, cardTop: 56, arc: 8, rot: 4, tuck: 5 } },
+  // B-293: edge = Mindestabstand des gedrehten Lesezeichen-Fächers vom Fensterrand; minStrip = kleinste sichtbare Breite eines Lesezeichens im Fächer (Tippziel); fitMin = kleinste Schrift (px) beim Einpassen
+  // langer Kartennamen (D/Q/K); ab mehr Büchern als weights gilt das letzte Gewicht
+  edge: 1, minStrip: 44, fitMin: { D: 12, Q: 9, K: 9 }, fitBookRatio: 0.6,
   weights: [3, 3, 2.4], bookShare: 0.94, maxW: 1280, padL: 5, padR: 7, phoneMaxH: 519.98, qMaxW: 900, kMaxW: 700,
 };
 

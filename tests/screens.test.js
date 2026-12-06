@@ -883,6 +883,81 @@ test('B-284 shelfLayout: Bücher-Maße bei D/Q/K, Lesezeichen im Bild, padR deck
   assert.equal(shelfLayout(1366, 768).books[0].x, 41 + 43);
 });
 
+// ---------- B-293: Regal wächst mit der Kartenliste (künstlich verlängerte Listen, nur Layout ohne Browser) ----------
+const synthBooks = (count, per) => Array.from({ length: count }, (_, b) => ({ id: `s${b + 1}`, title: `Kapitel ${b + 1}`, emblem: 'leaf', maps: Array.from({ length: per }, (_, i) => `s${b + 1}m${i}`) }));
+// Ecken eines Lesezeichens nach der Drehung um den unteren Mittelpunkt (wie transform-origin 50% 100%)
+const bmCorners = (m, bw) => {
+  const a = (m.rot * Math.PI) / 180;
+  return [[0, 0], [bw, 0], [0, m.h], [bw, m.h]].map(([lx, ly]) => {
+    const dx = lx - bw / 2, dy = ly - m.h;
+    return [m.x + bw / 2 + dx * Math.cos(a) - dy * Math.sin(a), m.y + m.h + dx * Math.sin(a) + dy * Math.cos(a)];
+  });
+};
+
+test('B-293 shelfLayout: 1 bis 12 Karten je Kapitel bei D/Q/K, 1 bis 5 Kapitel: im Fenster, Fächer überdecken sich nicht, Tippziele, „+N“ nur wenn nötig', () => {
+  for (const [w, h] of [[1280, 800], [844, 390], [667, 375]]) {
+    for (const count of [1, 2, 3, 4, 5]) {
+      for (const per of [1, 2, 3, 4, 5, 6, 8, 12]) {
+        const books = synthBooks(count, per);
+        const L = shelfLayout(w, h, books);
+        const tag = `${w}x${h}, ${count} Kapitel x ${per} Karten`;
+        let prevRight = -Infinity;
+        L.books.forEach((b, i) => {
+          assert.ok(b.x >= 0 && b.x + b.w <= w && b.w >= SHELF.minStrip, `${tag}: Buch ${i} ${JSON.stringify([b.x, b.w])}`);
+          assert.ok(b.x >= prevRight, `${tag}: Buch ${i} überlappt das vorige`);
+          prevRight = b.x + b.w;
+          const real = b.bms.filter((m) => !m.more), more = b.bms.find((m) => m.more);
+          assert.ok(b.bms.length <= MAP_BOOK_MAX, `${tag}: Buch ${i} ${b.bms.length} Lesezeichen`);
+          if (b.bms.length) assert.equal(real.length + (more ? more.more : 0), per, `${tag}: Buch ${i}: alle Karten erreichbar`);
+          if (more) assert.equal(b.bms.at(-1), more, `${tag}: „+N“ liegt vorn`);
+          if (!more) assert.deepEqual(real.map((m) => m.id), books[i].maps, `${tag}: Reihenfolge`);
+          b.bms.forEach((m, k) => {
+            for (const [x, y] of bmCorners(m, L.bm.w)) assert.ok(x >= -0.5 && x <= w + 0.5 && y >= -0.5, `${tag}: ${m.id} Ecke (${x | 0}, ${y | 0}) im Fenster`);
+            if (b.bms[k + 1]) assert.ok(b.bms[k + 1].x - m.x >= SHELF.minStrip - 1, `${tag}: ${m.id} Tippziel ${b.bms[k + 1].x - m.x}`);
+          });
+        });
+        // Fächer benachbarter Bücher: äußerste Ecken (links/rechts) überschneiden sich nicht
+        const ext = L.books.map((b) => b.bms.flatMap((m) => bmCorners(m, L.bm.w).map(([x]) => x)));
+        for (let i = 0; i + 1 < ext.length; i++) if (ext[i].length && ext[i + 1].length) assert.ok(Math.max(...ext[i]) <= Math.min(...ext[i + 1]) + 0.5, `${tag}: Fächer ${i}/${i + 1} überdecken sich`);
+      }
+    }
+  }
+});
+
+test('B-293 shelfLayout: ab MAP_BOOK_MAX + 1 Karten zeigt das letzte Lesezeichen „+N“; echte Kapitel (3 Karten) behalten alle Lesezeichen bei D/Q/K', () => {
+  for (const [w, h] of [[1280, 800], [844, 390], [667, 375]]) {
+    for (const b of shelfLayout(w, h).books) {
+      assert.equal(b.bms.length, MAP_BOOKS.find((x) => x.id === b.id).maps.length, `${w}: ${b.id} zeigt alle Karten als Lesezeichen`);
+      assert.ok(b.bms.every((m) => !m.more));
+    }
+    const big = shelfLayout(w, h, synthBooks(3, 12)).books[0];
+    const more = big.bms.at(-1);
+    assert.ok(more.more >= 12 - MAP_BOOK_MAX + 1 && more.id === 'more:s1', `${w}: ${JSON.stringify(more)}`);
+    assert.equal(big.bms.length - 1 + more.more, 12);
+  }
+  // mehr Bücher als Gewichte: alle teilen sich die Breite (kein Überlauf); weniger Bücher: mittig statt links
+  const L6 = shelfLayout(844, 390, synthBooks(6, 3));
+  assert.ok(L6.books.at(-1).x + L6.books.at(-1).w <= 844);
+  const L1 = shelfLayout(844, 390, synthBooks(1, 3));
+  assert.ok(Math.abs(L1.books[0].x + L1.books[0].w / 2 - 422) <= 1, 'einzelnes Buch mittig');
+});
+
+test('B-293 shelfHtml: „+N“-Lesezeichen öffnet das Buch (data-book), keine Vorschau-Leinwand; Kartennamen bleiben in aria-label', () => {
+  const L = shelfLayout(844, 390, synthBooks(2, 9));
+  const mk = (b) => ({ id: b.id, n: Number(b.id.slice(1)), title: b.title, emblem: b.emblem, sum: 0, max: 27, label: `Kapitel ${b.id}`, lock: null,
+    maps: b.maps.map((id) => ({ id, name: `Zwergenmine der Nebelberge ${id}`, stars: 0, medal: false, open: true, badge: 0, nmOpen: false, nmLock: null, label: `Karte ${id}`, hint: false })) });
+  const view = { mode: 'normal', books: synthBooks(2, 9).map(mk), sum: 0, max: 54 };
+  const html = shelfHtml(view, L);
+  const real = (html.match(/class="shelf-bm[^"]*" data-map=/g) ?? []).length;
+  assert.equal(html.match(/shelf-bm more/g).length, 2, 'je Buch ein „+N“');
+  assert.match(html, /data-book="s1" aria-label="Noch \d+ Karten, Kapitel 1 aufschlagen"/);
+  assert.equal(real + [...html.matchAll(/<span class="bm-name">\+(\d+)<\/span>/g)].reduce((a, m) => a + Number(m[1]), 0), 18, 'alle 18 Karten erreichbar');
+  assert.equal((html.match(/<canvas/g) ?? []).length, real, 'Vorschau nur an echten Lesezeichen');
+  // Regal mit wenigen Büchern ohne Buchlücken: Pflanze und Sanduhr entfallen statt „NaN“ zu zeichnen
+  const one = shelfHtml({ mode: 'normal', books: [mk(synthBooks(1, 3)[0])], sum: 0, max: 9 }, shelfLayout(844, 390, synthBooks(1, 3)));
+  assert.ok(!/NaN/.test(one) && !/shelf-plant|shelf-hourglass/.test(one));
+});
+
 // ---------- B-284 Teil B: Buch offen (Zeilen und Kapitelkopf) ----------
 test('B-284 Teil B rowView/rowHtml: Zeile mit Sternen, im Albtraum Abzeichen, Schloss „3 Sterne nötig“ bzw. „nur Normal“', () => {
   const p = { maps: { meadow: { bestWave: MAX_WAVES, stars: 3 }, ice: { bestWave: MAX_WAVES, stars: 2 } }, nightmare: { meadow: { bestWave: MAX_WAVES, badge: 1 } } };

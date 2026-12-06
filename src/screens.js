@@ -1,7 +1,7 @@
 // Startbildschirm mit Kartenkarten und Spielende-Plakette (Stil 1, C5).
 // Reine Funktionen (mapCards, endView, starSvg) sind in Node testbar; mountStartScreen braucht das DOM
 // und wird nur von main.js aufgerufen. Fortschritt wird hier nur gelesen, nie gespeichert.
-import { MAPS, MAX_WAVES, ENDLESS, STAR_LIVES_SHARE, START_LIVES, VIEW_WIDTH, VIEW_HEIGHT, FRAME_MARGIN, SCREENS, MAP_BOOKS, SHELF, BADGE_TIERS, GOLD_CONDITIONS, COSMETICS, TOWER_TYPES } from './config.js';
+import { MAPS, MAX_WAVES, ENDLESS, STAR_LIVES_SHARE, START_LIVES, VIEW_WIDTH, VIEW_HEIGHT, FRAME_MARGIN, SCREENS, MAP_BOOKS, MAP_BOOK_MAX, SHELF, BADGE_TIERS, GOLD_CONDITIONS, COSMETICS, TOWER_TYPES } from './config.js';
 import { NM_WOOD_OF_MAP } from './nm-wood.js';
 import { MAP_ORDER, NIGHTMARE_MAP_ORDER, ENDLESS_MAP_ORDER, mapProgress, isUnlocked, bookIndexOf, isBookUnlocked, missingForBook, isMapOpen, isNightmareUnlocked, nightmareProgress, badgeCount, BADGE_MAX, endlessProgress, endlessUnlocked, endlessBadgeCount, nextEndlessMilestone } from './progress.js';
 import { isGoldTowersUnlocked, isNightUnlocked, goldMapsProgress, nightLookChosen, goldTowersChosen, setNightLook, setGoldTowers } from './cosmetics.js';
@@ -513,27 +513,47 @@ export function shelfLayout(w, h, books = MAP_BOOKS) {
   const S = SHELF[size], bm = S.bm;
   const W = size === 'D' ? Math.min(w, SHELF.maxW) : w;
   const x0 = (w - W) / 2;
-  const wsum = SHELF.weights.reduce((a, b) => a + b, 0);
-  const avail = W - 2 * S.m - (books.length - 1) * S.gap;
+  // B-293: bis 3 Bücher wie in der Bauvorlage (Gewichte 3 : 3 : 2,4, weniger Bücher mittig); mit mehr Büchern teilen sie sich die Breite
+  const wts = books.map((_, i) => SHELF.weights[i] ?? SHELF.weights.at(-1));
+  const sum = (a) => a.reduce((x, y) => x + y, 0);
+  const wsum = books.length <= SHELF.weights.length ? sum(SHELF.weights) : sum(wts);
+  const avail = W - 2 * S.m - Math.max(0, books.length - 1) * S.gap;
   const boardY = size === 'D' ? Math.min(S.boardY, h - S.boardBottom) : h - S.boardBottom;
   const bookTop = bm.cardTop + bm.arc + 3 + bm.band + bm.label + bm.gapT + bm.thumbH + 2;
-  let colX = x0 + S.m;
+  let colX = x0 + S.m + (avail - (avail * sum(wts)) / wsum) / 2;
   const out = books.map((b, i) => {
-    const colW = (avail * (SHELF.weights[i] ?? SHELF.weights.at(-1))) / wsum;
+    const colW = (avail * wts[i]) / wsum;
     const bw = Math.round(colW * SHELF.bookShare);
     const bx = Math.round(colX + (colW - bw) / 2);
-    const n = b.maps.length;
-    const spanMax = size === 'D' ? bw - 8 : colW + 0.4 * S.gap;
+    // B-293: der gedrehte Fächer bleibt in seiner Spalte samt halber Lücke (oben ragen die äußeren Ecken um h * sin(Drehung) hinaus),
+    // damit sich die Fächer benachbarter Bücher nicht überdecken
+    const swing = (bookTop + bm.tuck - bm.cardTop - bm.arc) * Math.sin((bm.rot * Math.PI) / 180);
+    const spanMax = Math.min(size === 'D' ? bw - 8 : colW + 0.4 * S.gap, colW + S.gap - 0.5 - 2 * swing);
+    // B-293: so viele Lesezeichen, wie mit sichtbarer Breite >= minStrip in den Fächer passen (höchstens MAP_BOOK_MAX);
+    // darüber zeigt das letzte Lesezeichen „+N“ und schlägt das Buch auf (dort stehen alle Karten)
+    const cap = Math.min(MAP_BOOK_MAX, Math.max(0, Math.floor((spanMax - bm.w) / SHELF.minStrip) + 1));
+    const hidden = b.maps.length > cap ? b.maps.length - Math.max(0, cap - 1) : 0;
+    const entries = b.maps.slice(0, hidden ? Math.max(0, cap - 1) : b.maps.length).map((id) => ({ id }));
+    if (hidden && cap > 0) entries.push({ id: `more:${b.id}`, more: hidden });
+    const n = entries.length;
     const off = n > 1 ? Math.min(bm.w + 6, (spanMax - bm.w) / (n - 1)) : 0;
     const start = bx + bw / 2 - (bm.w + off * (n - 1)) / 2;
-    const bms = b.maps.map((id, k) => {
+    const bms = entries.map((e, k) => {
       const t = n > 1 ? (k / (n - 1)) * 2 - 1 : 0;
       const y = bm.cardTop + bm.arc * t * t;
-      return { id, x: Math.round(start + k * off), y: Math.round(y), h: Math.round(bookTop + bm.tuck - y), rot: bm.rot * t, z: k + 1, padR: SHELF.padR };
+      return { ...e, x: Math.round(start + k * off), y: Math.round(y), h: Math.round(bookTop + bm.tuck - y), rot: bm.rot * t, z: k + 1, padR: SHELF.padR };
     });
+    // B-293: der gedrehte Fächer darf nicht aus dem Fenster ragen (Ecken nach der Drehung), sonst Verschieben nach innen
+    if (bms.length) {
+      const xs = (m) => [[0, 0], [bm.w, 0], [0, m.h], [bm.w, m.h]].map(([lx, ly]) => bmPoint(m, bm.w, lx, ly)[0]);
+      const lo = Math.min(...bms.flatMap(xs)), hi = Math.max(...bms.flatMap(xs));
+      const dx = lo < SHELF.edge ? SHELF.edge - lo : hi > w - SHELF.edge ? w - SHELF.edge - hi : 0;
+      for (const m of bms) m.x = Math.round(m.x + dx);
+    }
     for (let k = 0; k < bms.length - 1; k++) bms[k].padR = Math.ceil(SHELF.padR + bmOverlap(bms[k], bms[k + 1], bm));
+    const col = colX;
     colX += colW + S.gap;
-    return { id: b.id, colX: colX - colW - S.gap, colW, x: bx, y: bookTop, w: bw, h: boardY - bookTop, bms };
+    return { id: b.id, colX: col, colW, x: bx, y: bookTop, w: bw, h: boardY - bookTop, bms };
   });
   return { size, w, h, x0, W, m: S.m, title: { y: S.titleY, h: S.titleH }, board: { y: boardY, h: S.boardH }, spine: S.spine, bm, books: out };
 }
@@ -602,8 +622,8 @@ export function shelfMood(L) {
   const candles = gapX.map((cx) => inGap(cx, CANDLE[L.size]));
   const desk = L.size === 'D';
   // B-285 (Normal): Pflanze, Sanduhr; Sonnenstrahl wie der Mondstrahl (beam), Staub darin (x vor dem Skew gerechnet, dann zur Höhe y verschoben)
-  const plant = inGap(gapX[0], PLANT[L.size]);
-  const hourglass = inGap(gapX[1], HOURGLASS[L.size]);
+  const plant = gapX.length > 0 ? inGap(gapX[0], PLANT[L.size]) : null; // B-293: nur, wo eine Buchlücke da ist
+  const hourglass = gapX.length > 1 ? inGap(gapX[1], HOURGLASS[L.size]) : null;
   const dust = DUST[L.size].map(([fx, fy, d], i) => {
     const y = fy * beam.h;
     return { x: beam.x + fx * beam.w - SKEW * y - d / 2, y: y - d / 2, w: d, h: d, dur: 9 + i * 2, delay: -2.3 * i };
@@ -670,8 +690,8 @@ function normalDecoHtml(L) {
   const box = (r) => `left:${px(r.x)};top:${px(r.y)};width:${px(r.w)};height:${px(r.h)}`;
   // Sonnenstrahl wie der Mondstrahl im Albtraum: hinter den Büchern, dezent (Mensch 05.12.)
   let html = `<div class="shelf-sunbeam" style="left:${px(M.beam.x)};top:0;width:${px(M.beam.w)};height:${px(M.beam.h)}"></div>`
-    + `<div class="shelf-plant" style="${box(M.plant)}">${PLANT_SVG}</div>`
-    + `<div class="shelf-hourglass" style="${box(M.hourglass)}">${HOURGLASS_SVG}</div>`;
+    + (M.plant ? `<div class="shelf-plant" style="${box(M.plant)}">${PLANT_SVG}</div>` : '')
+    + (M.hourglass ? `<div class="shelf-hourglass" style="${box(M.hourglass)}">${HOURGLASS_SVG}</div>` : '');
   for (const d of M.dust) html += `<span class="shelf-dust" style="${box(d)};--dur:${d.dur}s;--delay:${Math.round(d.delay * 10) / 10}s"></span>`;
   return html;
 }
@@ -710,9 +730,65 @@ export function shelfHtml(view, L) {
         + `<span class="bm-thumb"><canvas width="${L.bm.thumbW * 2}" height="${L.bm.thumbH * 2}"></canvas></span></button>`
         + `${c.medal ? MEDAL_SVG : ''}${c.hint ? '<span class="bm-hint" aria-hidden="true"></span>' : ''}</div>`;
     });
+    // B-293: passen nicht alle Karten in den Fächer, zeigt das letzte Lesezeichen „+N“ und öffnet das Buch
+    const more = g.bms.find((x) => x.more);
+    if (more) {
+      html += `<div class="shelf-bm-wrap" style="--x:${px(more.x)};--y:${px(more.y)};--h:${px(more.h)};--rot:${Math.round(more.rot * 100) / 100}deg;--z:${more.z}">`
+        + `<button type="button" class="shelf-bm more" data-book="${b.id}" aria-label="Noch ${more.more} Karten, Kapitel ${b.n} aufschlagen" style="--padR:${px(more.padR)}">`
+        + `<span class="bm-band"></span><span class="bm-label"><span class="bm-name">+${more.more}</span><span class="bm-rest">Karten</span></span>`
+        + `<span class="bm-thumb">${emblemSvg(b.emblem)}</span></button></div>`;
+    }
     html += '</div>';
   });
   return html;
+}
+
+// ---------- B-293: lange Namen einpassen (nur Browser, braucht Layout) ----------
+// Text in sein Feld bringen, ohne ihn stumm abzuschneiden: erst Schrift bis minPx verkleinern (normaler Umbruch), dann mit
+// Umbruch an jeder Stelle, zuletzt mit „…“ kürzen (voller Name steht im aria-label und im title). maxH: höchste erlaubte Texthöhe.
+export function fitText(el, opts) {
+  // Text von außen neu gesetzt (z. B. anderer Kartenname im Goldknopf): neuer Volltext; sonst der gemerkte
+  const full = el.dataset.shown !== undefined && el.textContent === el.dataset.shown ? el.dataset.full : el.textContent;
+  el.dataset.full = full;
+  fitInto(el, full, opts);
+  el.dataset.shown = el.textContent;
+}
+function fitInto(el, full, { minPx = 0, minRatio = 0, maxH = Infinity }) {
+  el.textContent = full;
+  el.style.fontSize = '';
+  el.style.overflowWrap = '';
+  el.removeAttribute('title');
+  const base = parseFloat(getComputedStyle(el).fontSize);
+  const over = () => el.scrollWidth > el.clientWidth + 0.5 || el.offsetHeight > maxH + 0.5;
+  if (!over()) return;
+  const min = Math.max(minPx, base * minRatio), sizes = [];
+  for (let f = base; f >= min - 0.01; f -= 0.5) sizes.push(f);
+  for (const wrap of ['', 'anywhere']) {
+    el.style.overflowWrap = wrap;
+    for (const f of sizes) {
+      el.style.fontSize = `${f}px`;
+      if (!over()) return;
+    }
+  }
+  // Letzter Ausweg: bei kleinster Schrift kürzen (ohne weiche Trennstellen, damit die Länge stimmt)
+  const plain = full.replace(/\u00ad/g, '');
+  let lo = 0, hi = plain.length;
+  while (lo < hi) {
+    const mid = Math.ceil((lo + hi) / 2);
+    el.textContent = `${plain.slice(0, mid).trimEnd()}…`;
+    if (over()) hi = mid - 1; else lo = mid;
+  }
+  el.textContent = `${plain.slice(0, lo).trimEnd()}…`;
+  el.title = plain;
+}
+// Namen der Lesezeichen im Regal einpassen: Höhe = Feld minus Wertungszeile
+export function fitShelfNames(shelf) {
+  const minPx = SHELF.fitMin[shelf.dataset.size] ?? SHELF.fitMin.D;
+  for (const name of shelf.querySelectorAll('.bm-name')) {
+    const label = name.parentElement, rest = label.querySelector('.bm-stars, .bm-lock, .bm-rest');
+    const gap = parseFloat(getComputedStyle(label).rowGap) || 0;
+    fitText(name, { minPx, maxH: label.clientHeight - (rest?.offsetHeight ?? 0) - gap });
+  }
 }
 
 // ---------- B-253: Bausteine von Buch und Reitern (rein, testbar) ----------
@@ -1005,7 +1081,9 @@ export function mountStartScreen(root, opts) {
     shelf.classList.toggle('nm', view === 'nightmare'); // B-284 Teil C: Regal bei Nacht
     shelf.dataset.map = selected ?? ''; // vorgewählte Karte (Enter öffnet ihr Buch)
     shelf.innerHTML = shelfHtml(shelfView(progress, view, { allOpen: opts.allOpen, mapsOpen: opts.mapsOpen }), L);
-    for (const b of shelf.querySelectorAll('.shelf-bm')) paintThumb(b.querySelector('canvas'), b.dataset.map, { night: view === 'nightmare' });
+    for (const b of shelf.querySelectorAll('.shelf-bm[data-map]')) paintThumb(b.querySelector('canvas'), b.dataset.map, { night: view === 'nightmare' });
+    fitShelfNames(shelf); // B-293
+    document.fonts?.ready.then(() => { if (!root.hidden && onShelf) fitShelfNames(shelf); }); // nach dem Laden der Schrift neu messen
   }
   // Regal zeigen; focusBook: Fokus auf dieses Buch (Rückkehr aus dem Kartenblatt)
   function showShelf(focusBook = null) {
@@ -1064,12 +1142,13 @@ export function mountStartScreen(root, opts) {
   shelf?.addEventListener('click', (ev) => {
     const t = ev.target instanceof Element ? ev.target : null;
     const bm = t?.closest('.shelf-bm');
-    if (bm) { openBookAnimated(bookOf(bm.dataset.map)?.id, bm.dataset.map); return; }
+    if (bm) { openBookAnimated(bm.dataset.book ?? bookOf(bm.dataset.map)?.id, bm.dataset.map); return; }
     const bk = t?.closest('.shelf-book');
     if (bk) openBookAnimated(bk.dataset.book);
   });
   bookBack?.addEventListener('click', () => showShelf(bookId));
-  window.addEventListener?.('resize', () => { if (!root.hidden && onShelf) renderShelf(); });
+  window.addEventListener?.('resize', () => { if (root.hidden) return; if (onShelf) renderShelf(); else fitBook(); });
+  document.fonts?.ready.then(() => { if (!root.hidden && !onShelf) fitBook(); }); // nach dem Laden der Schrift neu messen
   function markTabs() {
     for (const b of tabs?.querySelectorAll('.map-tab') ?? []) {
       const on = b.dataset.map === cardOf(selected)?.id; // B-284: Karte ohne Zeile in diesem Modus (z. B. ohne Albtraum): die Zeile, die das Buch zeigt
@@ -1099,7 +1178,7 @@ export function mountStartScreen(root, opts) {
     q('.book-facts').innerHTML = (info?.facts ?? []).map((f) => `<li>${FACT_SVG}${f}</li>`).join('');
     if (ribbonEl) ribbonEl.innerHTML = ribbonHtml(v.ribbon, view);
     q('.book-no').textContent = `Karte ${viewCards().indexOf(card) + 1} von ${viewCards().length}`;
-    q('.book-name').innerHTML = `${locked ? LOCK_SVG : ''}${v.name}`;
+    q('.book-name').innerHTML = `${locked ? LOCK_SVG : ''}<span class="bn-text">${v.name}</span>`;
     q('.book-rating').innerHTML = ratingHtml(card, view, progress, 40);
     q('.book-status').textContent = v.status;
     q('.book-next b').textContent = `${v.nextHead}:`;
@@ -1130,6 +1209,21 @@ export function mountStartScreen(root, opts) {
         newBtn.setAttribute('aria-label', `${v.name}: neuen Endlos-Lauf starten`);
       }
     }
+    fitBook(); // B-293
+  }
+  // B-293: lange Kartennamen in Zeilen und Titel des Buchs einpassen (Messung nur bei sichtbarem Buch)
+  function fitBook() {
+    if (!book || !wrap || wrap.hidden) return;
+    for (const el of book.querySelectorAll('.ob-name, .bn-text, .book-play > span, .book-new > span')) fitText(el, { minRatio: SHELF.fitBookRatio });
+    revealRow(selected);
+  }
+  // gewählte Zeile in der scrollbaren Liste sichtbar halten (Liste ist ab etwa 5 Karten höher als die Buchseite)
+  function revealRow(id) {
+    const b = tabBtn(id);
+    if (!tabs || !b) return;
+    const t = tabs.getBoundingClientRect(), r = b.getBoundingClientRect();
+    if (r.top < t.top) tabs.scrollTop -= t.top - r.top;
+    else if (r.bottom > t.bottom) tabs.scrollTop += r.bottom - t.bottom;
   }
   // Wechsel der gewählten Karte: Inhalt wird sofort neu gefüllt (Zustand, Goldknopf und Vorleser stimmen gleich)
   // und blendet 120 ms ein (Übergang in style.css); reduced motion ohne Blende
