@@ -40,3 +40,4 @@ Freigabe ins Backlog, dann Ablauf "Neue Karte": developer baut den grauen Weg (n
 - Leben: ruhig, Rauchfäden, wehende Fahnen, wenige Menschen, Möwen. Keine Alarmstimmung.
 - Schmale Fenster (1280, Handy 844): Stadt als Silhouette, die an die Vorstadt anschließt; breite Fenster zeigen das volle Panorama.
 - Tore: offene Straßen ohne Stadtmauer-Zwang; die zwei Landwege münden sichtbar in zwei Straßen, Torbögen nur als Markierung (A darf Burgmauer als Kulisse zeigen).
+- Stimmung (Mensch, 06.12.): Abendrot wie die Pirateninseln-Seeschlacht statt Tag; Entwurf folgt dieser Vorlage 1:1, nur Variante A (Burg-Festung) wird ausgearbeitet.
