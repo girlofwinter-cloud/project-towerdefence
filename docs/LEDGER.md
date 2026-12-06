@@ -926,3 +926,6 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 ## 2026-12-06 · orchestrator · Küstenwacht: Kanone +20 % Schaden auf Boote
 - Entscheidung des Menschen: Kanonentreffer (auch Splash) auf Gegner im Wasser machen 20 % mehr Schaden (BOAT_CANNON_BONUS in config.js, game.js damage()). Hinweistexte (Bauring, Startmeldung, Regal) nennen es.
 - Neuer Test in coast.test.js (Wasser/Land = 1,2); npm test grün (1019). Balancing nicht neu gemessen; Mensch hat die Karte als schwer, aber gut bewertet, dieser Bonus macht sie etwas leichter.
+
+## 2026-12-06 · orchestrator · Küstenwacht: Tokens ins Design-System (Repo-Kopie)
+- 22 neue Farb-Tokens (map-dusk-*, coast-*) in docs/design/system/tokens.json, TOKENS.md und tokens.css per scripts/design-tokens.mjs neu geschrieben (664 Farben); npm test grün. Abgleich der Claude-Design-Kopie steht noch aus.

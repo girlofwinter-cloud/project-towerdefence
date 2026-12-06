@@ -2,7 +2,7 @@
 
 Erzeugt aus `tokens.json` mit `node scripts/design-tokens.mjs`. Nicht von Hand ändern.
 
-## Farben (642)
+## Farben (664)
 
 | Token | Wert | Verwendung |
 |---|---|---|
@@ -648,6 +648,28 @@ Erzeugt aus `tokens.json` mit `node scripts/design-tokens.mjs`. Nicht von Hand �
 | `map-pirate-nm-aurora-2` | `#d0a4ff` | Karte Pirateninseln im Albtraum (B-291, Szene src/scenes/pirates-nightmare-scene.js): Polarlicht violett (Verläufe pirate-aurora-sky, pirate-aurora-veil). |
 | `map-pirate-nm-aurora-3` | `#6fe0d0` | Karte Pirateninseln im Albtraum (B-291, Szene src/scenes/pirates-nightmare-scene.js): Polarlicht türkis (Verlauf pirate-aurora-sky). |
 | `range-ring-snow` | `{ink} = #2b1a10` | Reichweitenkreis auf Schnee (B-291, nur Pirateninseln im Albtraum): Ring ink mit Alpha RANGE_STYLE.ringAlpha, gestrichelt [6, 5], Füllung ink 0,06 (RANGE_STYLE.snow, config.js); Weiß wäre auf map-pirate-nm-snow unsichtbar. |
+| `map-dusk-sea-1` | `#f9a64e` | Karte Küstenwacht (B-298, Szene src/scenes/coast-scene.js, Abendrot): Meer oben (Verlauf coast-sea, src/svg-figure.js) |
+| `map-dusk-sea-2` | `#e0683e` | Karte Küstenwacht (B-298, Szene src/scenes/coast-scene.js, Abendrot): Meer Mitte (Verlauf coast-sea, bei 55 %) |
+| `map-dusk-sea-3` | `#b3353c` | Karte Küstenwacht (B-298, Szene src/scenes/coast-scene.js, Abendrot): Meer unten (Verlauf coast-sea) |
+| `map-dusk-sun` | `#ffe08a` | Karte Küstenwacht (B-298, Szene src/scenes/coast-scene.js, Abendrot): Sonnenschein (Deckkraft 0.5) |
+| `map-dusk-sun-core` | `#fff0c8` | Karte Küstenwacht (B-298, Szene src/scenes/coast-scene.js, Abendrot): Sonnenkern, Lichtflecken, Schaum, Glanz |
+| `map-dusk-streak` | `#ffe9a8` | Karte Küstenwacht (B-298, Szene src/scenes/coast-scene.js, Abendrot): Sonnenspur (4-px-Streifen) |
+| `map-dusk-deep` | `#c24a5a` | Karte Küstenwacht (B-298, Szene src/scenes/coast-scene.js, Abendrot): Tiefenflecken im Meer (Deckkraft 0.28) |
+| `map-dusk-mark` | `#8e2530` | Karte Küstenwacht (B-298, Szene src/scenes/coast-scene.js, Abendrot): Wellenstriche (Deckkraft 0.45) |
+| `map-dusk-shallow` | `#ffcf86` | Karte Küstenwacht (B-298, Szene src/scenes/coast-scene.js, Abendrot): Flachwasser und Wasserring |
+| `map-dusk-sand` | `#e9b067` | Karte Küstenwacht (B-298, Szene src/scenes/coast-scene.js, Abendrot): Strand |
+| `map-dusk-sand-light` | `#f6cd8a` | Karte Küstenwacht (B-298, Szene src/scenes/coast-scene.js, Abendrot): Sandflecken |
+| `map-dusk-grass` | `#7f9a3a` | Karte Küstenwacht (B-298, Szene src/scenes/coast-scene.js, Abendrot): Gras |
+| `map-dusk-grass-light` | `#adbd52` | Karte Küstenwacht (B-298, Szene src/scenes/coast-scene.js, Abendrot): Gras-Flecken (Deckkraft 0.45) |
+| `map-dusk-tuft` | `#4b5c24` | Karte Küstenwacht (B-298, Szene src/scenes/coast-scene.js, Abendrot): Grashalme |
+| `coast-stone-a` | `#f3dcc0` | Karte Küstenwacht (B-298, Szene src/scenes/coast-scene.js, Abendrot): Sandstein Lichtseite (Burg, Mauer, Türme) |
+| `coast-stone-b` | `#d9b99a` | Karte Küstenwacht (B-298, Szene src/scenes/coast-scene.js, Abendrot): Sandstein Mitte |
+| `coast-stone-c` | `#a78a86` | Karte Küstenwacht (B-298, Szene src/scenes/coast-scene.js, Abendrot): Sandstein Schattenseite |
+| `coast-stone-line` | `#7a5f66` | Karte Küstenwacht (B-298, Szene src/scenes/coast-scene.js, Abendrot): Sandstein Fugen |
+| `coast-plaster` | `#f6e3c0` | Karte Küstenwacht (B-298, Szene src/scenes/coast-scene.js, Abendrot): Putz der Häuser |
+| `coast-terra` | `#b8623a` | Karte Küstenwacht (B-298, Szene src/scenes/coast-scene.js, Abendrot): Terrakotta-Dach |
+| `coast-slate` | `#6a5a78` | Karte Küstenwacht (B-298, Szene src/scenes/coast-scene.js, Abendrot): violettes Dach |
+| `coast-flame` | `#ffb347` | Karte Küstenwacht (B-298, Szene src/scenes/coast-scene.js, Abendrot): Fackel und Feuerschale |
 
 ## Schrift
 
