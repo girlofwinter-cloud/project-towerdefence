@@ -1,0 +1,107 @@
+# Design-Index (Einstieg für designer und Orchestrator)
+
+Zweck: wiederverwenden statt neu zeichnen, ohne Flächen ganz zu lesen. **Erst diese Datei lesen, dann nur die genannten Einzeldateien.** Bericht und Bauvorlage nennen je Teil "ID aus dem Index oder neu". Neues Teil: zuerst hier eintragen (und bei Props in `src/props.js`).
+Stand 06.12.2026. Pflege: wer ein Teil, ein Element oder einen Export anlegt, ergänzt die Zeile im selben PR. Große Dateien nie ganz lesen: `grep`, `head`, einzelne Datei.
+
+## 1. Props (Bäume, Fels, Laterne, Eis ...): `src/props.js`
+Tabelle mit Maßen, Fußpunkt, Varianten und Tokens: `docs/design/system/props/README.md` (17 Teile, je eine `.svg` im selben Ordner, Tag-/Nacht-Farbsatz über Token `prop.<teil>.tag|nacht`, Szenen-Export `propsSceneSvg`).
+IDs: tanne, tanne@schnee, laubbaum, kahlbaum, kahlbaum@augen, fels, fels@schnee, palme, busch, farn, laterne, zaun, kristall, wellenkringel, bruecke, schneeinsel, eisscholle, eisschiff, eisloch, orca.
+Nicht in Props (Bewegungsschichten, Canvas): Nebel, Rauch, Glut, Schneefall, Polarlicht.
+Noch eingebrannt (nicht wiederverwendbar): `src/scenes/pirates-scene.js`, `pirates-nightmare-scene.js`, `coast-scene.js`; Albtraum-Kopien in `src/nm-maps/*.js` (Inventur: `docs/design/prop-inventur.md`). Die Küstenwacht (`src/painted-coast.js`) nutzt `props.js` bisher nicht.
+
+## 2. Küstenwacht-Export (fertige Einzelteile): `docs/design/export/kuestenwacht/`
+- `kuestenwacht-scene.svg` (statische Szene), `kuestenlinie.json`, `positions.json`, `animationen.json`, `figuren-liste.json`, `gegnerboote-positionen.json`, `wellenanzeige.json`, `mauer-bauteile-quelle.mjs`.
+- `figures/*.svg` (74 Teile, je eigener Ursprung): Boote (boot-h/v, boot-gross-h/v, fregatte), boje, delfin, fass, fischer, fahne-1..6, flamme-*, flash, fontaene u. a. Liste per `ls`.
+- Für neue Hafen-, Wasser- und Burgkarten zuerst hier suchen.
+
+## 3. Karten-Referenz (Maßstab): `docs/design/karten-referenz/`
+`STILREGELN.md` + `wiese.jpg`, `wiese-albtraum.jpg`, `nachtfriedhof.jpg`, `grandprix-albtraum.jpg`. Original-HTMLs in Claude Design nie ganz lesen.
+
+## 4. Design-System: `docs/design/system/`
+- Regeln: `README.md`. Tokens: `TOKENS.md` (95 KB, nur `grep`), `tokens.css`, `tokens.json`.
+- Bauteile (`komponenten/<Name>/README.md`): AbilityButton, EndCard, HudBar, LevelBadge, MapCard, Plaque, PriceTag, RingMenu, RoundButton, WaveButton.
+- Icons (`icons/`): faehigkeit-kaelte, faehigkeit-meteor, faehigkeit-reparatur, hud-gold u. a.
+
+## 5. Briefs: `docs/design/briefs/`
+Je Karte ein Brief (inkl. Albtraum): bergwerk, bergwerk-albtraum, grandprix-albtraum, kuestenwacht, piraten, piraten-albtraum; `buecher-uebersicht.md`.
+
+## 6. Bauvorlagen (Elemente): `docs/design/elemente/<ID>.md`
+Format: `.claude/skills/design/bauvorlage-format.md`. Eine Zeile je Datei (Überschrift gekürzt); ähnliche Karte = Ausgangspunkt für das Delta.
+
+| ID | Inhalt |
+|---|---|
+| Albtraum-Abzeichen | (Runde 2): Medaille mit Oger-Kopf in Bronze, Silber, Gold, dazu offen und gesperrt, in den Größen 200, 120, 64, 44, 40, 3 |
+| Albtraum-Gold-Anzeige | (Runde 2): HUD-Chip mit der Gold-Bedingung der Karte, erfüllt oder verpasst, mit Aufblitzen, Meldung und Handy-Zeichen |
+| Albtraum-Kartenauswahl | (Runde 2): Startbildschirm mit Umschalter Normal/Albtraum, Kartenkarten mit Vorschau im Kartenstil, Abzeichen-Slots,  |
+| Albtraum-Sieg | (Runde 2): Sieg- und Niederlagebildschirm im Albtraum mit einfliegender Medaille, Bedingungsliste, Werten, Belohnung bzw. näch |
+| Albtraum-Stimmung | (B-184, auch Nacht-Look B-185): Nacht-Tönung, rötliches Licht, Vignette und Glut am Weg, nur auf dem Spielfeld |
+| C | Block C: Inhaltsverzeichnis (Vollbild C1, HUD C2, Fähigkeiten/Wellenstart C3, Fahne G5-Rest) |
+| D | Block D: Inhaltsverzeichnis (Ringmenü C4, Startbildschirm und Plaketten C5) |
+| E | Block E: Inhaltsverzeichnis (Handy C6) |
+| Effekte-Aufstieg | (B-174): Lichtsäule beim Aufwerten auf Stufe 3 (alle Türme) |
+| Effekte-Brandflaeche | (B-176): Optik der Brandfläche (Kanone Stufe 3): 2 s brennender Boden |
+| Effekte-Eisboden | (B-176): Optik des Eisbodens (Frost Stufe 3): Eisfläche, die am Boden verlangsamt |
+| Effekte-Falkenauge-Laser | (B-259): roter Laser des Falkenauges (Scharfschütze Stufe 3): Zielstrahl und Schuss, Breite „mittel“ |
+| Effekte-Gewitter | (B-175, angepasst B-258): Optik des Gewitter-Einschlags (Blitz Stufe 3) mit Ankündigung, Umkreis und Schutzbruch |
+| Effekte-Gift | (B-257): Giftpfeil mit Spur, Giftzeichen am Gegner (1–3 Dosen), Heilsperre |
+| Effekte-Markierung | (B-176): Optik der Markierung (Scharfschütze Stufe 3): Zielstrahl, Leuchtspur, Fadenkreuz am Ziel |
+| Effekte-Mehrfachschuss | (B-175, angepasst B-257): Salve des Königsjägers (Pfeil Stufe 3): bis zu drei Giftpfeile gleichzeitig |
+| Effekte-Netz | (B-257): Fangnetz des Königsjägers: Netzbündel im Flug, Gefangene am Boden (Flieger, Irrlicht, Glutling), Boss reißt das Netz |
+| Effekte-Schutzbruch | (B-258): Kettenblitz bricht Schutz: Magier-Blase, Käferschale, Elite-Schild; gemeinsames Zeichen „Schutz gebrochen“ |
+| Gegner-Albtraum | (Runde 2): Albtraum-Look für alle 13 Gegnertypen und Elite, eine Regel, Farben je Kartenstil A/B/C |
+| Gegner-Elite | (G7-Erweiterung): Elite-Abzeichen und Fußring für Elite-Gegner mit Eigenschaft schnell, Schild oder Selbstheilung |
+| Gegner-Fledermaus | (G7-Erweiterung): fliegender Gegner `bat`, Radius 9, von Kanone und Frost nicht getroffen. |
+| Gegner-Glutling | (G7-Erweiterung): Feuergeist `ember`, Radius 10, Frost wirkt nicht (Dampf statt Eis). |
+| Gegner-Irrlicht | (G7-Erweiterung): schwebendes Licht `wisp`, Radius 10, weicht langsamen Geschossen aus („Verfehlt“). |
+| Gegner-Klagegeist | (G7-Erweiterung): schwebender Klagegeist `wail`, Radius 10, lähmt alle 6 s Türme im Radius 1,5 für 1,5 s |
+| Gegner-Nekromantin | (G7-Erweiterung): Nekromantin als echter Endboss: neue große Figur mit Umhang, Leuchtstab, Boden-Aura und Phase 2 |
+| Gegner-Panzerkaefer | (G7-Erweiterung): Käfer `beetle`, Radius 12, Schale mit 5 Schichten, die sichtbar zerbricht. |
+| Gegner-Totengraeber | (G7-Erweiterung): Totengräber `digger`, Radius 13, hält 2 s an einem Grabhügel am Weg und gräbt 3 Skelette aus |
+| HUD-Albtraum-Holz | (Runde 2): Holz der HUD-Plaketten je Karte im Albtraum (und Nacht-Look) mit Rand-Deko, dazu Albtraum-Plakette und Boss-Lei |
+| HUD-Bossleiste | (C-Erweiterung): Lebensleiste für Bosse oben im freien Stück der Kopfleiste |
+| HUD-Faehigkeiten | (C3): Meteor, Kälte, Reparatur |
+| HUD-Knoepfe | (C2): Hilfe, Ton, Tempo, Pause |
+| HUD-Leiste | (C2): Gold / Welle / Leben |
+| HUD-Turmwahl-Uebergang | (nur bis Block D) |
+| HUD-Wellenknopf | (C3): Wellenstart, Vorschau, Kartenwahl im unteren Band |
+| Handy-Hoch | (B-137): nur Drehhinweis |
+| Handy-Quer | (B-137): Querformat ist das Handy-Layout |
+| Karte-Albtraum-Grundlage | (B-194): Albtraum-Look je Karte als eigene gemalte Palette und Rand-Deko statt Filter, ohne Vignette |
+| Karte-Bergwerk-Albtraum | (B-287): Albtraum-Look der Zwergenmine, Variante A "Mondnacht, Kristallschein" – verlassene Mine bei Nacht, Licht nu |
+| Karte-Bergwerk | (B-282): gemalter Look der Karte Bergwerk, Variante 2 "Canyon (vorher)" mit Berg, Zwergengesicht-Toren und Zwergensiedlung im |
+| Karte-Eiswelt-Albtraum | (B-196): Eiswelt im Albtraum: Düstere Magie kalt (Stil C) in Dämmerblau/Violett mit gefrorenem See, offenem Wasser mi |
+| Karte-GrandPrixRing-Albtraum | (B-277 bis B-280): Grand-Prix-Ring im Albtraum als Neon-Nachtrennen unter Flutlicht, Variante A plus freundlich |
+| Karte-Kuestenwacht | (B-298 Teil B): gemalter Look der Küstenwache, Burg-Festung im Abendrot, als fertige Szene-SVG |
+| Karte-Nachtfriedhof-Albtraum | (B-216): Albtraum-Optik für `graveyard`, glühende Gruft-Tore, rote Augen im Wald, Glutrisse, violetter Nebel |
+| Karte-Nachtfriedhof-B | (Variante B "Gräberallee, Moorpfad"): Neugestaltung von `graveyard` normal und Albtraum, nur Zeichnen |
+| Karte-Nachtfriedhof | (B-212): neue Karte `graveyard`, dunkles Moor bei Nacht mit zwei Friedhöfen, aus denen Skelett-Trupps kommen |
+| Karte-Pirateninseln-Albtraum | (B-291): Pirateninseln im Albtraum, Variante B „Eisige Nordsee“, als fertige Szene-SVG plus bewegte Figuren |
+| Karte-Pirateninseln | (B-289): gemalter Look der Karte Pirateninseln, Stil A "Comic, verspielt", als fertige Szene-SVG |
+| Karte-Rennstrecke-Rennleitung | Karte-Rennstrecke-Rennleitung: Rennleitung im rechten Rand des Grand-Prix-Rings neu gezeichnet; Leitplanken rechts und unten entfallen |
+| Karte-Rennstrecke | Karte-Rennstrecke: neue Karte `race`, Grand-Prix-Ring: Asphaltstrecke mit Curbs, Startaufstellung und Zielbogen auf dem Wiesenboden, Tribüne |
+| Karte-Vulkan-Albtraum | (B-199): Vulkan im Albtraum: Verbrannte Erde mit viel Lava (Stil B): schwarzrote Kruste, Lavaseen, Lavafall und Lavast |
+| Karte-Wellenfahne | (Rest von G5): Wellenzahl auf der Fahne, Fahne klickbar |
+| Karte-Wiese-Albtraum | (B-195): Wiese im Albtraum: Verfluchter Wald (Stil A) mit verdrehten Spukbäumen, Augenbüschen, Leuchtpilzen, Mondlicht  |
+| Karte-Zangenangriff-Albtraum | (B-197): Zangenangriff im Albtraum: verbrannte Steppe (Stil B) mit dürrem Gras, verkohlten Bäumen, glimmenden H |
+| Karte-ZweiFronten-Albtraum | (B-198): Zwei Fronten im Albtraum: Düstere Magie auf Friedhofsgras (Stil C) mit zwei Gruften als Gegner-Eingängen |
+| Karten-Eiswelt-See | Karte-Eiswelt-See (Nachfolger B-262): Gefrorener See in einer Lichtung und offenes Wasser rechts unten, Normal und Albtraum |
+| Kosmetik-Aussehen | (Runde 2): Menü „Aussehen“ mit Schaltern für Nacht-Look je Karte und goldene Türme, Vorschau rechts und Freischalt-Hinweis |
+| Layout-Vollbild | (C1) |
+| Menue-Ring-Bauen | (C4): Turm auf freier Kachel bauen |
+| Menue-Ring-Turm | (C4): Verbessern, Verkaufen, Zielwahl |
+| Overlay-Spielende | (C5): Gewonnen / Verloren als Plakette, Pause-Banner |
+| README | Bauvorlagen Stil 1 |
+| Seite-Styleguide | (B-164): Testseite mit allen Bauteilen des Spiels auf einen Blick |
+| Start-Buecherregal | (B-284): Regal mit drei Kapitelbüchern, die Karten stecken als Lesezeichen im Fächer, vor dem Kartenblatt (B-253) |
+| Start-EndlosHintergrund | (B-264): eigener Hintergrund der Kartenauswahl im Modus Endlos (Abenddämmerung zum Horizont) |
+| Start-Kartenwahl | (C5): Startbildschirm mit Kartenkarten |
+| Start-Regal-Normal-Deko | (B-285): warmes Gegenstück zur Albtraum-Stimmung im Normal-Regal: Kleinkram in den Buchlücken, Messing und Goldprägu |
+| Startbildschirm-Kartenauswahl-6 | Start-Kartenwahl-6 (C5b): Kartentisch mit Kacheln in zwei Reihen und Detailtafel, für 6 bis 8 Karten (Normal und Albtraum) |
+| Startbildschirm-Kartenblatt | (C5d): Kartenwahl als aufgeschlagenes Buch mit Kartenreitern; Reiter wählt, „Spielen“ im Buch startet |
+| Startbildschirm-Kartenreihe | (C5c): eine Reihe mit 5 großen Kartenkarten je Seite, Blätter-Pfeile und Seitenpunkte; ein Klick startet |
+| Tuerme-Blitz | (B-172): Stufe 3 „Sturmspule“ als eigene Figur des Turms Blitz |
+| Tuerme-Frost | (B-172): Stufe 3 „Eiszitadelle“ als eigene Figur des Turms Frost |
+| Tuerme-Kanone | (B-172): Stufe 3 „Mörserfestung“ als eigene Figur des Turms Kanone |
+| Tuerme-Koenigsjaeger | (B-257): Pfeilturm als „Jäger“: Stufe 1–2 mit Giftköcher, Höchststufe „Königsjäger“ (neue Figur statt Adlerhorst, Mehrf |
+| Tuerme-Pfeil | (B-172): Stufe 3 „Adlerhorst“ als eigene Figur des Turms Pfeil |
+| Tuerme-Scharfschuetze | (B-172): Stufe 3 „Falkenauge“ als eigene Figur des Turms Scharfschütze |

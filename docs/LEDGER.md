@@ -947,3 +947,8 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 - Musik: „Pirate Adventure“ (Eldritch Grim, CC0, vom Menschen bestätigt) als music-coast.m4a, gain 1 (RMS 0,21), Nachweis in LIZENZ.md; Platzhalter music-pirates entfällt.
 - Name der Karte „Küstenwacht“ -> „Küstenwache“ (Anzeige, Kommentare, Testnamen, Docs); ID coast und Dateinamen unverändert.
 - npm test (1021) und test:e2e (191) grün. Offen: Lautstärke im Spieltest prüfen.
+
+## 2026-12-06 · orchestrator · Design-Index
+- Ergebnis: `docs/design/INDEX.md` als Einstieg für designer/Orchestrator (Props, Küstenwacht-Export, Referenz, Design-System, Briefs, alle Bauvorlagen mit Einzeiler); Befund: Küstenwacht nutzt `props.js` nicht, Pirateninseln-Szenen und nm-maps noch eingebrannt
+- Tests: nicht nötig (nur Doku)
+- Offen: Mensch ändert designer.md (Index als Pflicht-Einstieg, "ID oder neu" im Bericht)
