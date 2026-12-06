@@ -1,6 +1,6 @@
 // Zeichnet den Spielzustand auf ein Canvas. Keine Spiel-Logik hier!
-import { TILE, WIDTH, HEIGHT, FRAME_MARGIN, VIEW_WIDTH, VIEW_HEIGHT, TOWER_TYPES, MAPS, MAX_WAVES, PAINTED_STYLE, ABILITIES, RANGE_STYLE, SNOW_LIGHT, PIRATE_MOTION, RING_MENU, SELECT_RING, WATER_STYLE, LAVA_STYLE, ENEMY_STYLE, NM_ENEMY_STYLE, TUNNEL_STYLE } from './config.js';
-import { towerStats, enemyPath, tunnelExitWarnings } from './game.js';
+import { COAST_GREY, COLS, ROWS, TILE, WIDTH, HEIGHT, FRAME_MARGIN, VIEW_WIDTH, VIEW_HEIGHT, TOWER_TYPES, MAPS, MAX_WAVES, PAINTED_STYLE, ABILITIES, RANGE_STYLE, SNOW_LIGHT, PIRATE_MOTION, RING_MENU, SELECT_RING, WATER_STYLE, LAVA_STYLE, ENEMY_STYLE, NM_ENEMY_STYLE, TUNNEL_STYLE } from './config.js';
+import { towerStats, enemyPath, tunnelExitWarnings, inBoatWater } from './game.js';
 import { shd } from './draw-utils.js';
 import { buildPaintedSvg, buildPaintedScene, rasterizePainted, canRasterize, extentOf, paletteFor } from './render-painted.js';
 import { drawTowerFigure, drawTowerBadge, towerFootY } from './render-towers.js';
@@ -16,6 +16,7 @@ import { nightmareOf } from './nm-maps/index.js';
 import { setHalo } from './sprites.js';
 import { withAlpha } from './svg-figure.js';
 import { lavaGeometry, lavaGlowSpots, drawLavaGlow } from './render-lava.js';
+import { drawCoastMotion, trackBoats, drawLandedBoats, drawBoatUnder, trackSplashes, drawSplashes } from './painted-coast.js';
 import { rasterizeScene, drawPirateMotion, drawShark, sharkLeaps, sceneFor, hasUnderlay, drawUnderlay, drawSeaRaster } from './painted-pirates.js';
 
 // Stil 1: ganzer Canvas (Feld + Rand). Zeichnet den Rand und verschiebt das Feld um FRAME_MARGIN;
@@ -222,6 +223,7 @@ export function drawSideMotion(ctx, state, ui) {
     }
     drawPirateMotion(ctx, now() / 1000, !!(ui && ui.reducedMotion), sharkBiteOf(state), look); // B-289: Kringel im Rand
   }
+  if (MAPS[state.mapId]?.theme?.painted?.scene === 'coast' && painted?.status === 'ready') drawCoastMotion(ctx, now() / 1000, !!(ui && ui.reducedMotion)); // B-298: Boote, Möwen, Rauch im Rand
   return true;
 }
 // Fertiges Bild einer Karte samt Lage des Canvas darin (Geräte-px), für #backdrop in main.js; null solange keins da ist
@@ -372,7 +374,70 @@ function drawGround(ctx, state, reduced = false) {
     drawPainted(ctx, painted); // Bild enthält Feld und Rand (HiDPI: in Geräte-px gerastert)
     if (!reduced && state.lava?.size) drawLavaGlow(ctx, glowSpotsFor(state), (typeof performance !== 'undefined' ? performance.now() : 0) / 1000);
   } else drawGroundPlain(ctx, state);
+  if (MAPS[state.mapId]?.theme?.painted?.scene === 'coast') { if (painted) drawCoastMotion(ctx, now() / 1000, reduced); else drawCoastGrey(ctx, state); } // B-298: Szene mit Figuren, solange sie lädt grauer Rückfall
   if (MAPS[state.mapId]?.theme?.painted?.scene === 'pirates') drawPirateMotion(ctx, now() / 1000, reduced, sharkBiteOf(state), paintLook); // B-289: Hai, Strudel, Kringel (B-291: Albtraum mit Polarlicht und Schnee)
+}
+
+// B-298: grauer Weg der Küstenwacht: Meer blau (auch links/oberhalb des Felds und die Wasserweg-Kacheln, leicht durchsichtig),
+// Land hellgrau, dunkle Küstenlinie, Stege, Tore und Stadtfläche mit Beschriftung (Platzhalter bis Teil B)
+function drawCoastGrey(ctx, state) {
+  const G = COAST_GREY, m = MAPS[state.mapId];
+  const sea = (c, r) => c < 0 || r < 0 || state.sea.has(`${c},${r}`);
+  ctx.save();
+  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+    const k = `${c},${r}`;
+    if (sea(c, r)) {
+      ctx.globalAlpha = state.blocked.has(k) ? G.seaPathAlpha : 1; // Wasserweg bleibt als Weg erkennbar
+      ctx.fillStyle = G.sea;
+      ctx.fillRect(c * TILE, r * TILE, TILE, TILE);
+    } else if (!state.blocked.has(k)) {
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = G.land;
+      ctx.fillRect(c * TILE, r * TILE, TILE, TILE);
+    }
+  }
+  ctx.globalAlpha = 1;
+  // Küstenlinie: Kante zwischen Meer- und Landkachel
+  ctx.strokeStyle = G.coastLine;
+  ctx.lineWidth = G.coastWidth;
+  ctx.beginPath();
+  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+    if (!sea(c, r)) continue;
+    if (c + 1 < COLS && !sea(c + 1, r)) { ctx.moveTo((c + 1) * TILE, r * TILE); ctx.lineTo((c + 1) * TILE, (r + 1) * TILE); }
+    if (r + 1 < ROWS && !sea(c, r + 1)) { ctx.moveTo(c * TILE, (r + 1) * TILE); ctx.lineTo((c + 1) * TILE, (r + 1) * TILE); }
+  }
+  ctx.stroke();
+  // Stadtfläche
+  if (m.city) {
+    const [c0, r0, c1, r1] = [m.city[0], m.city[1], m.city[2], m.city[3]];
+    ctx.fillStyle = G.city;
+    ctx.fillRect(c0 * TILE, r0 * TILE, (c1 - c0 + 1) * TILE, (r1 - r0 + 1) * TILE);
+    ctx.strokeStyle = G.cityEdge;
+    ctx.lineWidth = 2;
+    ctx.strokeRect(c0 * TILE, r0 * TILE, (c1 - c0 + 1) * TILE, (r1 - r0 + 1) * TILE);
+  }
+  ctx.font = `${Math.round(G.font * TILE)}px "Lilita One", sans-serif`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  const label = (text, x, y) => { ctx.fillStyle = G.label; ctx.fillText(text, x, y); };
+  if (m.city) label('Vorstadt', (m.city[0] + m.city[2] + 1) / 2 * TILE, (m.city[1] + m.city[3] + 1) / 2 * TILE);
+  // Stege: brauner Balken an der Seite der Steg-Kachel, die zum Meer zeigt
+  ctx.fillStyle = G.dock;
+  for (const [c, r] of m.docks || []) {
+    const t = G.dockThick * TILE;
+    const x = c * TILE, y = r * TILE;
+    if (sea(c, r - 1)) ctx.fillRect(x, y, TILE, t);
+    else if (sea(c - 1, r)) ctx.fillRect(x, y, t, TILE);
+    label('Steg', x + TILE / 2, y + TILE / 2);
+  }
+  // Tore: Kachel am Stadtrand, roter Balken auf der Stadtseite
+  for (const [gc, gr] of m.gates || []) {
+    const t = G.gateThick * TILE;
+    ctx.fillStyle = G.gate;
+    ctx.fillRect(gc * TILE, gr * TILE, t, TILE);
+    label('Tor', (gc + 0.5) * TILE + t / 2, (gr + 0.5) * TILE);
+  }
+  ctx.restore();
 }
 
 // B-289: laufender Biss des Hais aus dem Logik-Ereignis sharkBite ({ u, x, y }) oder null
@@ -631,12 +696,17 @@ function drawFigures(ctx, state, ui) {
   const nm = nmEnemyStyle(state.mapId, nightOn(state, ui)); // B-190: Gegner im Albtraum-Look
   // B-280: Randschein um Türme und Gegner nur im Albtraum-Look von Karten mit halo (Grand-Prix-Ring); nur Zeichnen
   setHalo(nightOn(state, ui) ? nightmareOf(state.mapId).halo : null);
+  // B-298 Küstenwacht: Boote unter den Gegnern im Wasser, gelandete Boote blenden am Steg aus
+  const coast = MAPS[state.mapId]?.boatWater && MAPS[state.mapId]?.theme?.painted?.scene === 'coast' ? state : null;
+  if (coast) { trackBoats(state, (e) => enemyPath(state, e)); drawLandedBoats(ctx, state, !!ui.reducedMotion); }
   for (const o of figures) {
+    if (coast && o.hp !== undefined && !o.hidden && inBoatWater(state, o)) drawBoatUnder(ctx, o, enemyPath(state, o), state.time, !!ui.reducedMotion);
     if (o.hp === undefined) drawTower(ctx, o, ui.selectedTowerId === o.id, state.time, !!ui.reducedMotion, displayLevel(state, o), ui.goldTowers ? GOLD_OPT : null);
     else drawEnemy(ctx, o, state.time, enemyPath(state, o), !!ui.reducedMotion, !!ui.bossBarShown, nm); // B-180: Leiste im HUD
   }
   setHalo(null);
   figures.length = 0;
+  if (coast) { trackSplashes(state, !!ui.reducedMotion); drawSplashes(ctx, state); } // B-298: Kanonentreffer im Wasser: Fontäne und Ring
 }
 
 // Exportiert, damit Tests einen einzelnen Turm gegen einen Mock-Kontext zeichnen koennen (ohne Stufenmarke).

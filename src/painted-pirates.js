@@ -6,11 +6,13 @@ import { VIEW_WIDTH, VIEW_HEIGHT, FRAME_MARGIN, PIRATE_MOTION, TILE, PAINTED_STY
 import { parseFigure, drawElements, GRADIENTS } from './svg-figure.js';
 import { FLAG } from './render-painted.js';
 import { PIRATES_SCENE, PIRATES_SHARK, PIRATES_SHARK_BITE, PIRATES_WHIRL, PIRATES_CURL, PIRATES_CURLS } from './scenes/pirates-scene.js';
+import { COAST_SCENE } from './scenes/coast-scene.js';
+import { drawCoastMotion } from './painted-coast.js';
 import { PIRATES_NM_SEA, PIRATES_NM_SCENE, PIRATES_NM_AURORA, PIRATES_NM_AURORA_SKY, PIRATES_NM_ORCA, PIRATES_NM_ORCA_BITE, PIRATES_NM_WHIRL,
   PIRATES_NM_CURL, PIRATES_NM_FLAKE, PIRATES_NM_FLAKES, PIRATES_NM_FLAG } from './scenes/pirates-nightmare-scene.js';
 
 // Szenen, die als fertige SVG vorliegen (MAPS.<id>.theme.painted.scene); <name>-nm = Albtraum-Fassung (B-291)
-const SCENES = { pirates: PIRATES_SCENE, 'pirates-nm': PIRATES_NM_SCENE };
+const SCENES = { pirates: PIRATES_SCENE, 'pirates-nm': PIRATES_NM_SCENE, coast: COAST_SCENE }; // B-298: coast = Küstenwacht (Figuren in painted-coast.js)
 // B-291: Szenen mit eigenem Meer: Wasser der Szene ist durchsichtig, dazwischen liegt die Polarlicht-Spiegelung
 const SEAS = { 'pirates-nm': PIRATES_NM_SEA };
 // Name der Szene für den Look ('normal' | 'nightmare'); ohne Albtraum-Fassung die normale Szene
@@ -132,7 +134,8 @@ export function drawSceneThumb(ctx, name) {
   if (!drawSceneOn(ctx, name, [0, 0, VIEW_WIDTH, VIEW_HEIGHT])) return false;
   ctx.save();
   ctx.translate(FRAME_MARGIN, FRAME_MARGIN);
-  drawPirateMotion(ctx, 0, true, null, SEAS[name] ? 'nightmare' : 'normal');
+  if (name === 'coast') drawCoastMotion(ctx, 0, true); // B-298: Küstenwacht, Figuren in Anfangslage
+  else drawPirateMotion(ctx, 0, true, null, SEAS[name] ? 'nightmare' : 'normal');
   ctx.restore();
   return true;
 }

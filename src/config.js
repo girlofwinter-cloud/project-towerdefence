@@ -1,4 +1,5 @@
 // Zentrale Spiel-Konfiguration: alle Zahlen zum Balancing stehen hier.
+import { pathTiles } from './path.js';
 
 export const TILE = 40;
 export const COLS = 20;
@@ -83,6 +84,15 @@ const PIRATE_BRIDGES = [[0, 3], [7, 10], [8, 10], [13, 7]];
 // Wasser = jede Kachel, die weder auf einer Insel noch eine Brücke ist (Weg-Kacheln auf Inseln sind Inselkacheln)
 const PIRATE_WATER = tileRect(0, COLS - 1, 0, ROWS - 1).filter(([c, r]) => !PIRATE_ISLANDS.flat().some(([a, b]) => a === c && b === r)
   && !PIRATE_BRIDGES.some(([a, b]) => a === c && b === r));
+
+// B-298: Küstenwacht: Meer = Zeilen 0-3 ganz, dazu Spalten 0-3 ab Zeile 4 (hier fahren die Boote); Wasser (nicht bebaubar,
+// nie auf dem Weg) = Meer ohne die Wegkacheln der Boote
+const COAST_SEA = [...tileRect(0, 15, 0, 3), ...tileRect(0, 3, 4, ROWS - 1)]; // Spalten 16 bis 19 sind die Stadt
+const COAST_PATHS = [
+  [[-1, 1], [12, 1], [12, 4], [12, 7], [14, 7], [14, 5], [20, 5]], // Tor 1: Zeile 5 (Stadtrand Spalte 16), der Weg läuft durch die Stadt hinaus
+  [[-1, 5], [1, 5], [1, 11], [4, 11], [7, 11], [7, 9], [11, 9], [11, 12], [20, 12]], // Tor 2: Zeile 12
+];
+const COAST_WATER = COAST_SEA.filter(([c, r]) => !COAST_PATHS.some((w) => pathTiles(w).has(`${c},${r}`)));
 
 // Karten: Wegpunkte in Kachel-Koordinaten [spalte, zeile].
 // Erster und letzter Punkt liegen außerhalb des Spielfelds (Ein-/Ausgang).
@@ -499,6 +509,40 @@ export const MAPS = {
       },
     },
   },
+  // Küstenwacht (B-298, grauer Weg, nur Testserver; Brief docs/design/briefs/kuestenwacht.md): Wasser oben (Zeilen 0-3)
+  // und links (Spalten 0-3), nicht bebaubar. Zwei Wasserwege (Boote) laufen zu zwei Anlegestellen (docks) und gehen dort
+  // in zwei getrennte Landwege zu zwei Stadttoren am rechten Rand über. Im Wasser sind Gegner nur für Türme ab
+  // Türme mit hitsWater (nur Kanone) Ziel, Meteor und Kälteschock treffen sie nicht (boatWater, game.js inBoatWater).
+  // landings: Schübe kommen paarweise in zufälliger Reihenfolge auf beiden Stegen, plus Zeitversatz bis jitter Sekunden
+  // (aus seed und Welle, planLandings). Optik, Musik, Regal-Eintrag, Albtraum und Endlos folgen (Teil B).
+  coast: {
+    name: 'Küstenwacht',
+    // Hinweis im Spiel (main.js applyMapHints): steht an der Kanone im Bauring und erscheint beim Kartenstart
+    towerHint: { cannon: 'Trifft als einziger Turm Boote im Wasser, mit 20 % mehr Schaden.' },
+    startHint: 'Boote im Wasser trifft nur die Kanone (+20 % Schaden). Baue sie an der Küste.',
+    waypoints: COAST_PATHS[0],
+    extraPaths: [COAST_PATHS[1]],
+    gates: [[16, 5], [16, 12]], // Stadttore am Stadtrand (nur Markierung), 7 Zeilen auseinander
+    docks: [[12, 4], [4, 11]], // erste Landkachel je Weg (Steg)
+    water: COAST_WATER,
+    sea: COAST_SEA, // Boote fahren auf den Meer-Kacheln (inBoatWater); Weg-Kacheln darin sind Wasserweg
+    boatWater: true,
+    balanceSkip: ['perfect'], // Mensch 06.12.: Sim-Strategie kennt die Küste nicht (nur Kanonen treffen Boote), Mensch hat die Karte mit 3 Sternen ohne Fähigkeiten gespielt
+    city: [16, 0, 19, 13], // Vorstadt: ganzer rechter Rand (Spalten c0..c1, Zeilen r0..r1), bebaubar außer Weg und Hindernisse; die Tore liegen an ihrem Rand (Spalte 16)
+    flagTiles: [[0, 2], [0, 3]], // Wellenfahne(n) am linken Rand, stehen im Wasser (Test: flagTilesOf)
+    theme: { painted: { scene: 'coast', ground: ['#adbd52', '#7f9a3a', '#4b5c24'] } }, // Szene src/scenes/coast-scene.js; ground nur Rückfall (map-dusk-grass-light, -grass, -tuft)
+    // drei Felsen an der Küste, dazu 9 Platzhalter für Häuser in der Vorstadt (Spalten 16 bis 19, locker verteilt, nicht an den Toren);
+    // Ausnahme von der Regel "2 bis 4 Hindernisse": Karten mit city (Test game.test.js B-103)
+    obstacles: [[7, 5], [15, 10], [6, 13], [17, 1], [19, 2], [16, 3], [18, 7], [16, 8], [19, 9], [17, 10], [16, 13], [18, 0]],
+    landings: { seed: 298, jitter: 3 },
+    noNightmare: true,
+    noEndless: true,
+    // Startwert (Messung 06.12., dt 1/30): Fast die Hälfte des Wegs ist Wasser, dort trifft nur die Kanone, deshalb viel langsamer
+    // als Zwei Fronten (0,9). Bei 0,6 gewinnt goldSearch (normal) ohne Lebensverlust, das einfache perfectRun verliert 8 Leben;
+    // bei 0,5 gewinnt der Aufrüst-Test ohne Fähigkeiten mit vollen Leben (zu leicht); 0,55 erfüllt alle Balancing-Tests.
+    // Der Spieltest des Menschen ist der Maßstab.
+    modifiers: { enemySpeed: 0.55 },
+  },
 };
 // B-282: Tunnel. warnTime = Sekunden vor dem Austritt, ab denen der Ausgang den Gegner ankündigt (tunnelExitWarnings).
 export const TUNNEL = { warnTime: 0.6 };
@@ -615,6 +659,7 @@ export const TOWER_TYPES = {
     name: 'Kanone',
     key: '2',
     cost: 90,
+    hitsWater: true, // B-298: darf Boote im Wasser (Küstenwacht) beschießen
     range: 3.4,
     damage: 30,
     rate: 1.4,
@@ -812,6 +857,43 @@ export function isBoss(e) {
 // B-005/B-123: Wer die nächste Welle startet, während eine läuft, bekommt sofort einen Bonus nach Risiko:
 // höchstens dieses Vielfache ihres Wellenbonus, wenn noch die volle Gegner-HP der laufenden Welle auf dem Feld ist.
 export const EARLY_START_MAX = 3;
+
+// B-298: Küstenwacht: Kanonentreffer auf Boote im Wasser machen so viel Anteil mehr Schaden (Mensch 06.12.: 20 %)
+export const BOAT_CANNON_BONUS = 0.2;
+// B-298: Küstenwacht: Gegner im Wasser sind nur für Türme mit hitsWater (TOWER_TYPES: nur die Kanone) wählbar
+// B-298: Platzhalter-Optik des grauen Wegs der Küstenwacht (render.js drawCoastGrey): Meer blau, Land hellgrau, Küstenlinie,
+// Stege, Tore, Stadtfläche. Fällt mit der gemalten Szene (Teil B) weg.
+export const COAST_GREY = { sea: '#4f8fc7', seaPathAlpha: 0.55, land: '#e6e6e3', coastLine: '#2f2f2f', coastWidth: 2, dock: '#8a5a2b', dockThick: 0.34,
+  gate: '#b0402f', gateThick: 0.3, city: 'rgba(255, 224, 140, 0.2)', cityEdge: '#8a6d1f', label: '#1f1f1f', font: 0.42 };
+
+// B-298 Teil B: Bewegung der Küstenwacht (Bauvorlage Karte-Kuestenwacht.md, animationen.json), nur Optik. Zeiten in s
+// (period = voller Hin-und-zurück-Zyklus), Wege in Rahmen-px. prefers-reduced-motion: alles in Anfangslage, rise steht mit
+// still, ember, leap, flash, puffa, ball und splash unsichtbar. Schlüssel [Anteil, Wert ...] linear dazwischen.
+export const COAST_MOTION = {
+  bob: { period: 2.6, amp: 3.2 },
+  curl: { period: 3.2, swing: 4, offset: -2 },
+  wave: { period: 1.2, scale: [0.9, 1.08] },
+  spin: { period: 6, pivots: { 'strudel-auge-l': [-6.8, -4.4], 'strudel-auge-r': [6.8, -4.4] } },
+  rise: { period: 6, peak: 0.15, alpha: 0.9, shift: [40, -60], scale: [0.6, 1.5], still: 0.6 },
+  drift: { period: 9, shift: [18, -6] },
+  flick: { period: 0.5, scale: [0.88, 1.14] },
+  ember: { period: 2.4, peak: 0.2, shift: [12, -40] },
+  flash: { period: 3.6, on: 0.12, grow: 1.25 },
+  puffa: { period: 3.6, peak: 0.2, alpha: 0.95, shift: [14, 10], scale: [0.4, 1.4] },
+  ball: { period: 3.6, fall: 0.12, height: 80 },
+  splash: { period: 3.6, keys: [[0.12, 0.2, 0.2, 1], [0.2, 1, 1.05, 1.05], [0.3, 1, 1, 1], [0.5, 0.6, 1, 0.6], [0.6, 0, 1, 0.6]] }, // [Anteil, Deckkraft, Maßstab x, y]
+  ring: { period: 3.6, scale: [0.55, 1.5], alpha: [0.9, 0] },
+  schaum: { period: 3.2, shift: 4, alpha: [0.3, 1] },
+  glitzer: { period: 3, alpha: [0.1, 1] },
+  gull: { period: 9, path: [[-40, 6], [0, -8], [40, 6]] },
+  leap: { period: 6, keys: [[0.55, 14, -30, 0], [0.65, 14, -30, 1], [0.75, -12, 0, 1], [0.88, 8, 35, 1], [0.92, 8, 35, 0]] }, // [Anteil, y, Grad, Deckkraft]
+  walk: { period: 12, shift: 46 },
+};
+// B-298: Gegnerboote im Wasser (Bauvorlage Abschnitt Gegnerboote): Boot und Kielwasser unter dem Gegner, Ursprung = Fußpunkt
+// (e.x, e.y). bigRadius: Gegner ab diesem Radius (Bosse, Trolle) fahren das große Boot; bobPhase: Phase je
+// Gegner = (id * bobPhase) mod bob.period; fade: Boot bleibt nach der Landung so viele s am Steg und blendet aus; hit:
+// Kanonentreffer im Wasser (Kugel fällt, Fontäne und Ring) auf (e.x, e.y + dy), so lange life s.
+export const COAST_BOAT = { bigRadius: 14, bobPhase: 0.7, fade: 1, hit: { dy: 8, life: 3.6 } };
 
 // B-124: Karten mit mehreren Eingängen: Gegner (ohne feste Seite) kommen in Schüben von `burst` Gegnern je Seite,
 // und je Welle startet eine Seite `offset` Sekunden später (die Seite wechselt von Welle zu Welle).
@@ -1315,7 +1397,7 @@ export const SCREENS = { thumb: { width: 344, height: 240 }, pageSize: 5, tabsMa
 export const MAP_BOOKS = [
   { id: 'k1', title: 'Aufbruch',    maps: ['meadow', 'ice', 'volcano'],  emblem: 'leaf' },
   { id: 'k2', title: 'Umzingelt',   maps: ['graveyard', 'twin', 'fork'], emblem: 'arrows' },
-  { id: 'k3', title: 'Wundersam', maps: ['race', 'mine', 'pirates'], emblem: 'sparkle' },
+  { id: 'k3', title: 'Wundersam', maps: ['race', 'mine', 'pirates', 'coast'], emblem: 'sparkle' }, // B-298: Küstenwacht (viertes und letztes Buch-Feld, MAP_BOOK_MAX)
 ];
 export const MAP_BOOK_MAX = 4; // ist ein Buch voll, beginnt ein neues
 
@@ -2223,6 +2305,7 @@ export const SOUND = {
       fork:    { file: 'music-fork', gain: 1.6 },
       twin:    { file: 'music-twin', gain: 0.55 },
       volcano: { file: 'music-volcano', gain: 0.6 },
+      coast:   { file: 'music-pirates', gain: 1 }, // B-298 Platzhalter (Teil B: eigener Titel, Mensch lädt ihn)
       pirates: { file: 'music-pirates', gain: 1 }, // Treasure Hunter (Mensch 05.12.), RMS 0,235; +3 dB (Mensch: lauter)
       graveyard: { file: 'music-graveyard', gain: 0.6 }, // eigener Titel (Mensch 04.12.), RMS 0,201
       race:    { file: 'music-race', gain: 1.4 }, // eigener Titel (Mensch 05.12.), RMS 0,124; +3 dB (Mensch: zu leise)

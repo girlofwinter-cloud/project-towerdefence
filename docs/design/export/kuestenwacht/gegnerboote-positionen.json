@@ -1,0 +1,16 @@
+{
+ "hinweis": "Ursprung jeder Figur = Fußpunkt des Gegners (e.x, e.y) auf dem Deck. Zeichenreihenfolge: Kielwasser, Boot (Sortierschlüssel e.y - 0.5), Gegner (e.y), danach Wellenringe/Einschläge. Bug zeigt nach rechts (waagerecht, Fahrt nach links = spiegeln mit scale(-1 1) um den Ursprung) bzw. nach unten (senkrecht).",
+ "routen": {
+  "R1_waagerecht": "y 82-138, x bis 578: boot-h + kielwasser-h",
+  "R1_senkrecht": "Spalte 12 (x 522-578), nach unten bis Steg y 218: boot-v + kielwasser-v",
+  "R2_senkrecht": "x <= 138 von oben bis y 242-498 und Spalte x 82-138: boot-v",
+  "R2_waagerecht": "y 482-538 nach rechts ab x 82 bis Steg x 166: boot-h"
+ },
+ "groessen": {
+  "normal": "boot-h 47 x 19 px (x -20..27, y -9..10), boot-v 22 x 48 px (x -11..11, y -24..24); Kielwasser-h x -64..30, y 0..13, Kielwasser-v y -62..28",
+  "gross": "boot-gross-h 73 x 36 px (x -32..41, y -22..14, Rumpf 71 px lang), boot-gross-v 32 x 72 px (x -16..16, y -36..36); Kielwasser-gross-h x -93..44, Kielwasser-gross-v y -90..40"
+ },
+ "bob": "Boot mit Klasse bob, Phase = (Gegner-Id * 0.7) mod 2.6 s negativ; Kielwasser mit Klasse schaum",
+ "steg": "Einfachste Lösung ohne neue Logik: Sobald der Gegner an Land geht (Kachel (12,4) bzw. (4,11) erreicht), wird das Boot dort noch 1.0 s als reines Dekor am Steg gezeichnet (Position = Stegende, ohne Gegner, Kielwasser aus) und blendet in dieser Zeit per Deckkraft 1 -> 0 aus; keine Spiel-Logik, nur Optik-Liste im Renderer. Noch einfacher: Boot verschwindet sofort mit dem Gegner.",
+ "einschlag": "Kanonenkugel trifft ein Boot: vorhandene `kugel` + `fontaene` (3.6 s) an (e.x, e.y + 8) und `ring` (3.6 s); keine neue Figur."
+}

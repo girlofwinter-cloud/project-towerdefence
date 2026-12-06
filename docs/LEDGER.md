@@ -892,3 +892,47 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 - Ergebnis: /grillme zur Karte „Küstenwacht“ (Hafenstadt, Boote, nur Fernkampf im Wasser); Brief docs/design/briefs/kuestenwacht.md, Idee B-298 in IDEEN.md.
 - Tests: nicht nötig (nur Doku).
 - Entscheidungen: normale Gegner auf Booten, nur Scharfschütze plus Fähigkeiten im Wasser, zwei Stege und zwei Tore, mittel-schwer, Tag-Optik, nur Testserver.
+
+## 2026-12-06 · orchestrator + developer · B-298 Küstenwacht Teil A (grauer Weg)
+- Ergebnis: Karte `coast` (Meer, zwei Stege, zwei Tore), Wasserregel (nur Reichweite ab 5 trifft Boote, Meteor/Kälte nicht), zufällige Landungen mit Seed; Platzhalter-Optik. enemySpeed 0,55 ungeprüft, nicht balanciert.
+- Tests: npm test grün (1009), e2e grün (191). Tests angepasst für 4 Karten in Kapitel 3 (Regal-Tests, B-096 6->7), Mensch hat das freigegeben. Zwei Regal-Klicktests nutzen jetzt dispatchEvent statt echtem Klick (zu prüfen).
+- Offen: Stadtfläche unten rechts im Layout prüfen, Spieltest und Balancing durch den Menschen, Teil B (Optik, Musik, Regal).
+
+## 2026-12-06 · orchestrator · Design-Prozess nach Küstenwacht überarbeitet
+- Auswertung: blind weitergereichte Renderings, falscher Auftrag (Tag statt Abendrot), 5 statt 2 Mauer-Runden, Lücken nur im Zoom sichtbar.
+- designer.md: Wiederverwenden vor Neuzeichnen, Claude-Design-Flächen selbst lesen, selbst rendern mit Zoom-Ausschnitten, Maße nach Umbau prüfen. design-Skill: Auftrag genau, Ergebnis selbst ansehen (Entscheidung des Menschen).
+
+## 2026-12-06 · orchestrator · Küstenwacht: Kanone trifft Boote
+- Entscheidung des Menschen: Kanone darf Boote im Wasser beschießen. Statt Reichweiten-Schwelle (WATER_TARGET_MIN_RANGE entfällt) gilt jetzt das Turm-Flag hitsWater (Kanone, Scharfschütze).
+- game.js targetable(state, tower), Test in coast.test.js angepasst (Entscheidung des Menschen), Brief nachgezogen; npm test grün (1010).
+
+## 2026-12-06 · orchestrator · Küstenwacht: nur die Kanone trifft Boote
+- Entscheidung des Menschen: Boote im Wasser nimmt nur die Kanone (hitsWater), der Scharfschütze nicht mehr. Test und Brief angepasst; npm test grün.
+
+## 2026-12-06 · orchestrator · Küstenwacht: Hinweis im Spiel
+- Hinweis "nur die Kanone trifft Boote": Zusatzzeile an der Kanone im Bauring (Beschreibung und Tooltip) und Meldung beim Kartenstart (MAPS.coast.towerHint/startHint, main.js applyMapHints).
+- Test in coast.test.js, npm test grün (1011), im Browser (Testserver) geprüft, keine Konsolenfehler.
+
+## 2026-12-06 · developer · Küstenwacht Teil B: Optik (B-298)
+- Szene aus dem Designer-Export (coast-scene.js, GRADIENTS coast-sea), painted-coast.js: ca. 170 Figuren pro Frame (COAST_MOTION), Gegnerboote mit Kielwasser unter Wassergegnern (COAST_BOAT, Ausblenden am Steg), Fontäne und Ring bei Kanonentreffer im Wasser; grauer Platzhalter nur noch Rückfall beim Laden.
+- Optik-Zähltest angepasst: render.test.js "Albtraum-Lichtinsel (alle Karten)" nahm jede Karte mit Szene als Schnee-Karte, jetzt nur pirates (die Küstenwacht hat Szene, aber keinen Schnee). Neue Tests in painted.test.js (7). svg-figure: negativer Ellipsenradius wird übersprungen (Torplatz-Ellipse ry -0,2 im Export).
+- npm test grün (1018), test:e2e grün (191), Screenshots 1280/1920/2560/844 geprüft, keine Konsolenfehler.
+
+## 2026-12-06 · developer · Küstenwacht: bereinigter Export übernommen
+- coast-scene.js neu erzeugt (tools/gen-coast-scene.mjs, liest docs/design/export/kuestenwacht/): 1521 Szene-Elemente, 162 Platzierungen, Fregatte links (80,58). Test "Bootsroute frei" prüft wieder 42 px für bob/drift/leap ohne Ausnahme (Möwen, Stegfahnen, Schaum sind nicht in den geprüften Klassen); Zähltest 1522 -> 1521 (Optik).
+- npm test grün (1018), e2e grün, Screenshots 1280/1920 geprüft.
+- Kartentext der Küstenwacht (screens.js desc/facts, Kommentar config.js) auf "nur die Kanone" geändert (Entscheidung des Menschen); kein Test prüfte den alten Text.
+
+## 2026-12-06 · orchestrator · Küstenwacht: Kanone +20 % Schaden auf Boote
+- Entscheidung des Menschen: Kanonentreffer (auch Splash) auf Gegner im Wasser machen 20 % mehr Schaden (BOAT_CANNON_BONUS in config.js, game.js damage()). Hinweistexte (Bauring, Startmeldung, Regal) nennen es.
+- Neuer Test in coast.test.js (Wasser/Land = 1,2); npm test grün (1019). Balancing nicht neu gemessen; Mensch hat die Karte als schwer, aber gut bewertet, dieser Bonus macht sie etwas leichter.
+
+## 2026-12-06 · orchestrator · Küstenwacht: Tokens ins Design-System (Repo-Kopie)
+- 22 neue Farb-Tokens (map-dusk-*, coast-*) in docs/design/system/tokens.json, TOKENS.md und tokens.css per scripts/design-tokens.mjs neu geschrieben (664 Farben); npm test grün. Abgleich der Claude-Design-Kopie steht noch aus.
+
+## 2026-12-06 · orchestrator · Design-System: Claude-Design-Kopie nicht mehr nachziehen
+- Entscheidung des Menschen: die Kopie in Claude Design wird nicht mehr aktualisiert (kein Effizienzgewinn, nur für ihn). design-Skill Schritt 7 und docs/design/system/README.md angepasst; maßgeblich ist die Repo-Kopie.
+
+## 2026-12-06 · orchestrator · Küstenwacht: aus "Perfektes Spiel" ausgenommen
+- CI balance (2) rot: perfectRun verlor auf coast in Welle 3 (Sim-Strategie kennt Küste nicht, nur Kanonen treffen Boote). Entscheidung des Menschen (Weg 2): MAPS.coast.balanceSkip = ['perfect'], wie bei pirates. Mensch hat die Karte mit 3 Sternen ohne Fähigkeiten gespielt; Skript für die Küste ist ein späteres Thema.
+- npm test 1019 und test:balance 35 grün.
