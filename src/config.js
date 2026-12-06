@@ -2507,7 +2507,7 @@ export const GOLD_TOWER_STYLE = {
   },
 };
 
-// Geheimer Code: schaltet alle Karten frei (nur Normalmodus, Abzeichen und Belohnungen bleiben verdient).
+// Geheimer Code: schaltet alle Karten frei, auch den Albtraum (Abzeichen und Belohnungen bleiben verdient).
 // Eingabe auf dem Startbildschirm: Pfeiltasten-Folge oder mehrmals schnell auf den Titel tippen (Handy).
 // Dieselbe Eingabe noch einmal macht es rückgängig.
 export const SECRET = {
