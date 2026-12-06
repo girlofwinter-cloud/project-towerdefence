@@ -1199,11 +1199,11 @@ test('B-291 Nordsee-Fahne: im Albtraum statt Standard-Fahne, Tuch weht um pivot 
 });
 
 // ---------- B-298: Küstenwacht, Szene als fertige SVG (Bauvorlage Karte-Kuestenwacht.md) ----------
-test('B-298 Küstenwacht: Szene-SVG liest 1522 Elemente, nur Verlauf coast-sea, keine NaN-Box; alle Figuren lesbar', async () => {
+test('B-298 Küstenwacht: Szene-SVG liest 1521 Elemente, nur Verlauf coast-sea, keine NaN-Box; alle Figuren lesbar', async () => {
   const { parseFigure, GRADIENTS } = await import('../src/svg-figure.js');
   const { COAST_SCENE, COAST_FIGURES } = await import('../src/scenes/coast-scene.js');
   const els = parseFigure(COAST_SCENE).all;
-  assert.equal(els.length, 1522);
+  assert.equal(els.length, 1521); // Export 06.12. bereinigt (Ellipse mit negativem Radius entfernt)
   assert.equal(els[0].grad, 'coast-sea', 'Meer als erstes rect mit Verlauf');
   for (const el of els) {
     if (el.grad) assert.equal(el.grad, 'coast-sea');
@@ -1239,7 +1239,7 @@ test('B-298 Küstenwacht: Kachel-Test mit der Küstenlinie (8x8 je Kachel): Land
   }
 });
 
-test('B-298 Küstenwacht: jede Platzierung verweist auf eine Figur und liegt in der viewBox; Wippendes und Treibendes (ohne Rauch) frei von der Bootsroute', async () => {
+test('B-298 Küstenwacht: jede Platzierung verweist auf eine Figur und liegt in der viewBox; Wippendes und Treibendes frei von der Bootsroute', async () => {
   const { COAST_POSITIONS, COAST_FIGURES } = await import('../src/scenes/coast-scene.js');
   for (const [name, x, y, klass] of COAST_POSITIONS) {
     assert.ok(COAST_FIGURES[name], `${name}: Figur vorhanden`);
@@ -1259,10 +1259,9 @@ test('B-298 Küstenwacht: jede Platzierung verweist auf eine Figur und liegt in 
   }
   assert.ok(pts.length > 100);
   for (const [name, x, y, klass] of COAST_POSITIONS) {
-    // Rauchwolken (rauch*) liegen als Luft über dem Wasser und dürfen die Route überdecken (Boote zeichnet das Spiel darüber)
-    if (!['bob', 'drift', 'leap'].includes(klass) || name.startsWith('rauch')) continue;
+    if (!['bob', 'drift', 'leap'].includes(klass)) continue; // Möwen (gull), Stegfahnen und Küstenschaum am Routenende sind ausgenommen
     const d = Math.min(...pts.map(([px, py]) => Math.hypot(px - x, py - y)));
-    assert.ok(d >= 36, `${name} (${klass}) bei (${x},${y}): ${d.toFixed(1)} px zur Bootsroute`);
+    assert.ok(d >= 42, `${name} (${klass}) bei (${x},${y}): ${d.toFixed(1)} px zur Bootsroute`);
   }
 });
 

@@ -279,7 +279,7 @@ export const MAP_INFO = {
   twin: { desc: 'Zwei getrennte Wege laufen erst kurz vor der Burg zusammen. Ein Turm am Zusammenfluss reicht nicht.', facts: ['2 getrennte Wege', 'Erst vor der Burg vereint'] },
   volcano: { desc: 'Ein Lavafluss quert die Karte. Lava verbrennt Gegner am Weg, Türme direkt daneben überhitzen.', facts: ['Lava schadet Gegnern', 'Türme an Lava langsamer'] },
   pirates: { desc: 'Vom Piratenschiff über Brücken zum Schatz: Gebaut wird nur auf den Inseln, ringsum ist Wasser.', facts: ['Bauen nur auf Inseln', 'Weg über zwei Brücken'] },
-  coast: { desc: 'Vom Meer greifen Boote an: Auf dem Wasser erreicht sie nur der Scharfschütze, an Land baust du den Rest der Verteidigung.', facts: ['Wasser: nur Scharfschütze', 'Zwei Landungen, zwei Tore'] }, // B-298 grauer Weg
+  coast: { desc: 'Vom Meer greifen Boote an: Auf dem Wasser erreicht sie nur die Kanone, an Land baust du den Rest der Verteidigung.', facts: ['Wasser: nur Kanone', 'Zwei Landungen, zwei Tore'] }, // B-298
   graveyard: { desc: 'Ein Schlangenweg zur Burg. Aus zwei Friedhöfen kriechen Skelett-Trupps über Nebenwege dazu.', facts: ['2 Friedhöfe, Skelett-Trupps', 'Gräber nicht bebaubar'] },
   race: { desc: `Ein langer Rundkurs mit Haarnadel und Serpentine. Gegner sind hier schneller (Rennstrecke): ${speedText('race')}.`, facts: ['1 Eingang, sehr langer Weg', `Gegner ${speedText('race')} schneller`] },
   mine: { desc: 'Gegner verschwinden in zwei Stollen und tauchen auf der anderen Seite wieder auf. Im Stollen trifft sie nichts, leuchtende Augen am Tor kündigen sie an.', facts: ['2 Stollen, Gegner unsichtbar', 'Berg und Stollen nicht bebaubar'] },

@@ -536,7 +536,7 @@ export const MAPS = {
     landings: { seed: 298, jitter: 3 },
     noNightmare: true,
     noEndless: true,
-    // Startwert (Messung 06.12., dt 1/30): Fast die Hälfte des Wegs ist Wasser, dort trifft nur der Scharfschütze, deshalb viel langsamer
+    // Startwert (Messung 06.12., dt 1/30): Fast die Hälfte des Wegs ist Wasser, dort trifft nur die Kanone, deshalb viel langsamer
     // als Zwei Fronten (0,9). Bei 0,6 gewinnt goldSearch (normal) ohne Lebensverlust, das einfache perfectRun verliert 8 Leben;
     // bei 0,5 gewinnt der Aufrüst-Test ohne Fähigkeiten mit vollen Leben (zu leicht); 0,55 erfüllt alle Balancing-Tests.
     // Der Spieltest des Menschen ist der Maßstab.

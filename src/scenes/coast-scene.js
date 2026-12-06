@@ -140,7 +140,7 @@ export const COAST_SCENE = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-19
 <path d="M550 222L550 350L630 350L630 270L870 270L1100 270" fill="none" stroke="#d5a566" stroke-width="27.199999999999996" stroke-linejoin="round" stroke-linecap="butt"/><path d="M222 510L350 510L350 430L510 430L510 550L1100 550" fill="none" stroke="#d5a566" stroke-width="27.199999999999996" stroke-linejoin="round" stroke-linecap="butt"/><path d="M906 50V628" fill="none" stroke="#d5a566" stroke-width="14.4" stroke-linejoin="round" stroke-linecap="butt"/><path d="M906 628H1110" fill="none" stroke="#d5a566" stroke-width="14.4" stroke-linejoin="round" stroke-linecap="butt"/><path d="M906 150H1110" fill="none" stroke="#d5a566" stroke-width="10.4" stroke-linejoin="round" stroke-linecap="butt"/><path d="M1000 150V270" fill="none" stroke="#d5a566" stroke-width="8.4" stroke-linejoin="round" stroke-linecap="butt"/><path d="M1000 550V628" fill="none" stroke="#d5a566" stroke-width="8.4" stroke-linejoin="round" stroke-linecap="butt"/>
 <ellipse cx="1040" cy="150" rx="30.8" ry="15.4" fill="#d5a566"/><ellipse cx="1052" cy="270" rx="36.8" ry="23.4" fill="#d5a566"/><ellipse cx="1010" cy="528" rx="52.8" ry="21.4" fill="#d5a566"/><ellipse cx="906" cy="54" rx="11.8" ry="7.4" fill="#d5a566"/>
 <path d="M550 222L550 350L630 350L630 270L870 270L1100 270" fill="none" stroke="#e8c185" stroke-width="12.879999999999999" stroke-linejoin="round" stroke-linecap="butt" opacity="0.8"/><path d="M222 510L350 510L350 430L510 430L510 550L1100 550" fill="none" stroke="#e8c185" stroke-width="12.879999999999999" stroke-linejoin="round" stroke-linecap="butt" opacity="0.8"/><path d="M906 50V628" fill="none" stroke="#e8c185" stroke-width="8.399999999999999" stroke-linejoin="round" stroke-linecap="butt" opacity="0.8"/><path d="M906 628H1110" fill="none" stroke="#e8c185" stroke-width="8.399999999999999" stroke-linejoin="round" stroke-linecap="butt" opacity="0.8"/><path d="M906 150H1110" fill="none" stroke="#e8c185" stroke-width="7" stroke-linejoin="round" stroke-linecap="butt" opacity="0.8"/><path d="M1000 150V270" fill="none" stroke="#e8c185" stroke-width="6.3" stroke-linejoin="round" stroke-linecap="butt" opacity="0.8"/><path d="M1000 550V628" fill="none" stroke="#e8c185" stroke-width="6.3" stroke-linejoin="round" stroke-linecap="butt" opacity="0.8"/>
-<ellipse cx="1040" cy="150" rx="20" ry="7.8" fill="#e8c185" opacity="0.8"/><ellipse cx="1052" cy="270" rx="26" ry="15.8" fill="#e8c185" opacity="0.8"/><ellipse cx="1010" cy="528" rx="42" ry="13.8" fill="#e8c185" opacity="0.8"/><ellipse cx="906" cy="54" rx="1" ry="-0.2" fill="#e8c185" opacity="0.8"/>
+<ellipse cx="1040" cy="150" rx="20" ry="7.8" fill="#e8c185" opacity="0.8"/><ellipse cx="1052" cy="270" rx="26" ry="15.8" fill="#e8c185" opacity="0.8"/><ellipse cx="1010" cy="528" rx="42" ry="13.8" fill="#e8c185" opacity="0.8"/>
 <path d="M550 222L550 350L630 350L630 270L870 270L1100 270" fill="none" stroke="#fff2c8" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="butt" stroke-dasharray="9.6 8"/><path d="M222 510L350 510L350 430L510 430L510 550L1100 550" fill="none" stroke="#fff2c8" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="butt" stroke-dasharray="9.6 8"/>
 <ellipse cx="1031.4" cy="141.2" rx="3.2" ry="1.7" fill="#8f5f34" opacity="0.45"/>
 <ellipse cx="1044.6" cy="150.2" rx="3.2" ry="1.7" fill="#8f5f34" opacity="0.45"/>
@@ -322,12 +322,12 @@ export const COAST_SCENE = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-19
 <circle cx="898" cy="38.3" r="3.4" fill="#a4672f" stroke="#2b1a10" stroke-width="1.8" stroke-linejoin="round"/>
 <circle cx="1114" cy="34.5" r="3.4" fill="#a4672f" stroke="#2b1a10" stroke-width="1.8" stroke-linejoin="round"/>
 <rect x="28" y="428" width="44" height="11" fill="#c88a4c" stroke="#2b1a10" stroke-width="2.4" stroke-linejoin="round"/><path d="M36 429V438M44 429V438M52 429V438M60 429V438" fill="none" stroke="#8a5326" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
-<ellipse cx="232" cy="168" rx="15" ry="4.5" fill="none" stroke="#fff0c8" stroke-width="1.8" stroke-linejoin="round" opacity="0.6"/>
-<ellipse cx="250" cy="190" rx="15" ry="4.5" fill="none" stroke="#fff0c8" stroke-width="1.8" stroke-linejoin="round" opacity="0.6"/>
+<ellipse cx="176" cy="66" rx="15" ry="4.5" fill="none" stroke="#fff0c8" stroke-width="1.8" stroke-linejoin="round" opacity="0.6"/>
+<ellipse cx="232" cy="66" rx="15" ry="4.5" fill="none" stroke="#fff0c8" stroke-width="1.8" stroke-linejoin="round" opacity="0.6"/>
 <ellipse cx="214" cy="602" rx="15" ry="4.5" fill="none" stroke="#fff0c8" stroke-width="1.8" stroke-linejoin="round" opacity="0.6"/>
 <ellipse cx="196" cy="638" rx="15" ry="4.5" fill="none" stroke="#fff0c8" stroke-width="1.8" stroke-linejoin="round" opacity="0.6"/>
 <ellipse cx="620" cy="100" rx="49.3" ry="9.3" fill="none" stroke="#fff0c8" stroke-width="2" stroke-linejoin="round" opacity="0.6"/>
-<ellipse cx="452" cy="180" rx="58" ry="11" fill="none" stroke="#fff0c8" stroke-width="2" stroke-linejoin="round" opacity="0.6"/>
+<ellipse cx="450" cy="186" rx="58" ry="11" fill="none" stroke="#fff0c8" stroke-width="2" stroke-linejoin="round" opacity="0.6"/>
 <ellipse cx="336" cy="196" rx="54" ry="12" fill="none" stroke="#fff0c8" stroke-width="2" stroke-linejoin="round" opacity="0.7"/>
 <ellipse cx="-108" cy="350" rx="24" ry="8" fill="none" stroke="#fff0c8" stroke-width="2" stroke-linejoin="round" opacity="0.7"/>
 <ellipse cx="634" cy="184" rx="40" ry="11" fill="none" stroke="#fff0c8" stroke-width="2" stroke-linejoin="round" opacity="0.7"/>
@@ -633,10 +633,10 @@ export const COAST_FIGURES = {
 <circle cx="0" cy="0" r="7.5" fill="#2b1a10"/><circle cx="7.2" cy="-2.8" r="6.4" fill="#2b1a10"/><circle cx="-6.6" cy="-1.7" r="5.9" fill="#2b1a10"/><circle cx="2.2" cy="-7.2" r="5.9" fill="#2b1a10"/><circle cx="12.2" cy="1.7" r="4.8" fill="#2b1a10"/><circle cx="0" cy="0" r="6.6" fill="#6b5560"/><circle cx="7.2" cy="-2.8" r="5.5" fill="#6b5560"/><circle cx="-6.6" cy="-1.7" r="5" fill="#6b5560"/><circle cx="2.2" cy="-7.2" r="5" fill="#6b5560"/><circle cx="12.2" cy="1.7" r="3.9" fill="#6b5560"/><circle cx="-1.7" cy="-2" r="3.6" fill="#a98c8e"/><circle cx="5.5" cy="-4.8" r="3.1" fill="#a98c8e"/><circle cx="-8.3" cy="-3.6" r="2.8" fill="#a98c8e"/><circle cx="0.6" cy="-9.2" r="2.8" fill="#a98c8e"/><circle cx="10.5" cy="-0.3" r="2.3" fill="#a98c8e"/>
 </svg>`,
   'rauch-4': `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-70 -70 140 140" width="140" height="140">
-<circle cx="0" cy="0" r="10.9" fill="#2b1a10"/><circle cx="10.4" cy="-4" r="9.3" fill="#2b1a10"/><circle cx="-9.6" cy="-2.4" r="8.5" fill="#2b1a10"/><circle cx="3.2" cy="-10.4" r="8.5" fill="#2b1a10"/><circle cx="17.6" cy="2.4" r="6.9" fill="#2b1a10"/><circle cx="0" cy="0" r="9.6" fill="#6b5560"/><circle cx="10.4" cy="-4" r="8" fill="#6b5560"/><circle cx="-9.6" cy="-2.4" r="7.2" fill="#6b5560"/><circle cx="3.2" cy="-10.4" r="7.2" fill="#6b5560"/><circle cx="17.6" cy="2.4" r="5.6" fill="#6b5560"/><circle cx="-2.4" cy="-2.9" r="5.2" fill="#a98c8e"/><circle cx="8" cy="-6.9" r="4.5" fill="#a98c8e"/><circle cx="-12" cy="-5.3" r="4.1" fill="#a98c8e"/><circle cx="0.8" cy="-13.3" r="4.1" fill="#a98c8e"/><circle cx="15.2" cy="-0.5" r="3.3" fill="#a98c8e"/>
+<circle cx="0" cy="0" r="8.2" fill="#2b1a10"/><circle cx="7.8" cy="-3" r="7" fill="#2b1a10"/><circle cx="-7.2" cy="-1.8" r="6.4" fill="#2b1a10"/><circle cx="2.4" cy="-7.8" r="6.4" fill="#2b1a10"/><circle cx="13.2" cy="1.8" r="5.2" fill="#2b1a10"/><circle cx="0" cy="0" r="7.2" fill="#6b5560"/><circle cx="7.8" cy="-3" r="6" fill="#6b5560"/><circle cx="-7.2" cy="-1.8" r="5.4" fill="#6b5560"/><circle cx="2.4" cy="-7.8" r="5.4" fill="#6b5560"/><circle cx="13.2" cy="1.8" r="4.2" fill="#6b5560"/><circle cx="-1.8" cy="-2.2" r="3.9" fill="#a98c8e"/><circle cx="6" cy="-5.2" r="3.3" fill="#a98c8e"/><circle cx="-9" cy="-4" r="3.1" fill="#a98c8e"/><circle cx="0.6" cy="-10" r="3.1" fill="#a98c8e"/><circle cx="11.4" cy="-0.4" r="2.5" fill="#a98c8e"/>
 </svg>`,
   'rauch-5': `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-70 -70 140 140" width="140" height="140">
-<circle cx="0" cy="0" r="8.8" fill="#2b1a10"/><circle cx="8.5" cy="-3.3" r="7.5" fill="#2b1a10"/><circle cx="-7.8" cy="-2" r="6.9" fill="#2b1a10"/><circle cx="2.6" cy="-8.5" r="6.9" fill="#2b1a10"/><circle cx="14.3" cy="2" r="5.6" fill="#2b1a10"/><circle cx="0" cy="0" r="7.8" fill="#6b5560"/><circle cx="8.5" cy="-3.3" r="6.5" fill="#6b5560"/><circle cx="-7.8" cy="-2" r="5.9" fill="#6b5560"/><circle cx="2.6" cy="-8.5" r="5.9" fill="#6b5560"/><circle cx="14.3" cy="2" r="4.5" fill="#6b5560"/><circle cx="-2" cy="-2.3" r="4.2" fill="#a98c8e"/><circle cx="6.5" cy="-5.6" r="3.6" fill="#a98c8e"/><circle cx="-9.8" cy="-4.3" r="3.3" fill="#a98c8e"/><circle cx="0.7" cy="-10.8" r="3.3" fill="#a98c8e"/><circle cx="12.3" cy="-0.4" r="2.7" fill="#a98c8e"/>
+<circle cx="0" cy="0" r="6.8" fill="#2b1a10"/><circle cx="6.5" cy="-2.5" r="5.8" fill="#2b1a10"/><circle cx="-6" cy="-1.5" r="5.3" fill="#2b1a10"/><circle cx="2" cy="-6.5" r="5.3" fill="#2b1a10"/><circle cx="11" cy="1.5" r="4.3" fill="#2b1a10"/><circle cx="0" cy="0" r="6" fill="#6b5560"/><circle cx="6.5" cy="-2.5" r="5" fill="#6b5560"/><circle cx="-6" cy="-1.5" r="4.5" fill="#6b5560"/><circle cx="2" cy="-6.5" r="4.5" fill="#6b5560"/><circle cx="11" cy="1.5" r="3.5" fill="#6b5560"/><circle cx="-1.5" cy="-1.8" r="3.3" fill="#a98c8e"/><circle cx="5" cy="-4.3" r="2.8" fill="#a98c8e"/><circle cx="-7.5" cy="-3.3" r="2.5" fill="#a98c8e"/><circle cx="0.5" cy="-8.3" r="2.5" fill="#a98c8e"/><circle cx="9.5" cy="-0.3" r="2.1" fill="#a98c8e"/>
 </svg>`,
   'rauch-faden-2': `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-70 -70 140 140" width="140" height="140">
 <circle cx="0" cy="0" r="4" fill="#f6e3d0" stroke="#2b1a10" stroke-width="1.6" stroke-linejoin="round"/><circle cx="3" cy="-6" r="5" fill="#f6e3d0" stroke="#2b1a10" stroke-width="1.6" stroke-linejoin="round"/><circle cx="-1" cy="-13" r="6" fill="#f6e3d0" stroke="#2b1a10" stroke-width="1.6" stroke-linejoin="round"/>
@@ -660,13 +660,13 @@ export const COAST_FIGURES = {
 <path d="M-12 0Q-6 -3.2 0 0Q6 3.2 12 0" fill="none" stroke="#fff0c8" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/><path d="M-8 3.6Q-2 1 4 3.6" fill="none" stroke="#fff0c8" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round" opacity="0.8"/>
 </svg>`,
   'segel-1': `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-70 -70 140 140" width="140" height="140">
-<ellipse cx="0" cy="9" rx="27" ry="5.9" fill="none" stroke="#fff0c8" stroke-width="2" stroke-linejoin="round" stroke-dasharray="5.6 4"/><path d="M-24 -1H24Q22 11 8 12H-15Q-24 10 -24 -1Z" fill="#7a4520" stroke="#2b1a10" stroke-width="2.4" stroke-linejoin="round"/><rect x="-21" y="0" width="40" height="3" fill="#fff3d2" opacity="0.85"/><path d="M-22 10H21" fill="none" stroke="#fff0c8" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" opacity="0.9"/><rect x="-1.6" y="-31" width="3.2" height="31" fill="#7a4520" stroke="#2b1a10" stroke-width="1.8" stroke-linejoin="round"/><path d="M2.5 -30V-4H22Z" fill="#fff3d2" stroke="#2b1a10" stroke-width="2.4" stroke-linejoin="round"/><path d="M2.5 -19V-13H10L13 -19Z" fill="#c4452f"/><path d="M-2.5 -26V-5H-15Z" fill="#fff3d2" stroke="#2b1a10" stroke-width="2.4" stroke-linejoin="round"/><path d="M-1.5 -33L7 -31L-1.5 -29Z" fill="#c4452f" stroke="#2b1a10" stroke-width="1.4" stroke-linejoin="round"/>
-</svg>`,
-  'segel-2': `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-70 -70 140 140" width="140" height="140">
 <ellipse cx="0" cy="9" rx="27" ry="5.9" fill="none" stroke="#fff0c8" stroke-width="2" stroke-linejoin="round" stroke-dasharray="5.6 4"/><path d="M-24 -1H24Q22 11 8 12H-15Q-24 10 -24 -1Z" fill="#a4672f" stroke="#2b1a10" stroke-width="2.4" stroke-linejoin="round"/><rect x="-21" y="0" width="40" height="3" fill="#fff3d2" opacity="0.85"/><path d="M-22 10H21" fill="none" stroke="#fff0c8" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" opacity="0.9"/><rect x="-1.6" y="-31" width="3.2" height="31" fill="#7a4520" stroke="#2b1a10" stroke-width="1.8" stroke-linejoin="round"/><path d="M2.5 -30V-4H22Z" fill="#fff3d2" stroke="#2b1a10" stroke-width="2.4" stroke-linejoin="round"/><path d="M2.5 -19V-13H10L13 -19Z" fill="#c4452f"/><path d="M-2.5 -26V-5H-15Z" fill="#fff3d2" stroke="#2b1a10" stroke-width="2.4" stroke-linejoin="round"/><path d="M-1.5 -33L7 -31L-1.5 -29Z" fill="#c4452f" stroke="#2b1a10" stroke-width="1.4" stroke-linejoin="round"/>
 </svg>`,
-  'segel-3': `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-70 -70 140 140" width="140" height="140">
+  'segel-2': `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-70 -70 140 140" width="140" height="140">
 <ellipse cx="0" cy="9" rx="27" ry="5.9" fill="none" stroke="#fff0c8" stroke-width="2" stroke-linejoin="round" stroke-dasharray="5.6 4"/><path d="M-24 -1H24Q22 11 8 12H-15Q-24 10 -24 -1Z" fill="#7a4520" stroke="#2b1a10" stroke-width="2.4" stroke-linejoin="round"/><rect x="-21" y="0" width="40" height="3" fill="#fff3d2" opacity="0.85"/><path d="M-22 10H21" fill="none" stroke="#fff0c8" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" opacity="0.9"/><rect x="-1.6" y="-31" width="3.2" height="31" fill="#7a4520" stroke="#2b1a10" stroke-width="1.8" stroke-linejoin="round"/><path d="M2.5 -30V-4H22Z" fill="#fff3d2" stroke="#2b1a10" stroke-width="2.4" stroke-linejoin="round"/><path d="M2.5 -19V-13H10L13 -19Z" fill="#f2c14e"/><path d="M-2.5 -26V-5H-15Z" fill="#fff3d2" stroke="#2b1a10" stroke-width="2.4" stroke-linejoin="round"/><path d="M-1.5 -33L7 -31L-1.5 -29Z" fill="#c4452f" stroke="#2b1a10" stroke-width="1.4" stroke-linejoin="round"/>
+</svg>`,
+  'segel-3': `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-70 -70 140 140" width="140" height="140">
+<ellipse cx="0" cy="9" rx="27" ry="5.9" fill="none" stroke="#fff0c8" stroke-width="2" stroke-linejoin="round" stroke-dasharray="5.6 4"/><path d="M-24 -1H24Q22 11 8 12H-15Q-24 10 -24 -1Z" fill="#2f6f8a" stroke="#2b1a10" stroke-width="2.4" stroke-linejoin="round"/><rect x="-21" y="0" width="40" height="3" fill="#fff3d2" opacity="0.85"/><path d="M-22 10H21" fill="none" stroke="#fff0c8" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" opacity="0.9"/><rect x="-1.6" y="-31" width="3.2" height="31" fill="#7a4520" stroke="#2b1a10" stroke-width="1.8" stroke-linejoin="round"/><path d="M2.5 -30V-4H22Z" fill="#fff3d2" stroke="#2b1a10" stroke-width="2.4" stroke-linejoin="round"/><path d="M2.5 -19V-13H10L13 -19Z" fill="#c4452f"/><path d="M-2.5 -26V-5H-15Z" fill="#fff3d2" stroke="#2b1a10" stroke-width="2.4" stroke-linejoin="round"/><path d="M-1.5 -33L7 -31L-1.5 -29Z" fill="#c4452f" stroke="#2b1a10" stroke-width="1.4" stroke-linejoin="round"/>
 </svg>`,
   'segel-4': `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-70 -70 140 140" width="140" height="140">
 <ellipse cx="0" cy="9" rx="27" ry="5.9" fill="none" stroke="#fff0c8" stroke-width="2" stroke-linejoin="round" stroke-dasharray="5.6 4"/><path d="M-24 -1H24Q22 11 8 12H-15Q-24 10 -24 -1Z" fill="#2f6f8a" stroke="#2b1a10" stroke-width="2.4" stroke-linejoin="round"/><rect x="-21" y="0" width="40" height="3" fill="#fff3d2" opacity="0.85"/><path d="M-22 10H21" fill="none" stroke="#fff0c8" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" opacity="0.9"/><rect x="-1.6" y="-31" width="3.2" height="31" fill="#7a4520" stroke="#2b1a10" stroke-width="1.8" stroke-linejoin="round"/><path d="M2.5 -30V-4H22Z" fill="#fff3d2" stroke="#2b1a10" stroke-width="2.4" stroke-linejoin="round"/><path d="M2.5 -19V-13H10L13 -19Z" fill="#c4452f"/><path d="M-2.5 -26V-5H-15Z" fill="#fff3d2" stroke="#2b1a10" stroke-width="2.4" stroke-linejoin="round"/><path d="M-1.5 -33L7 -31L-1.5 -29Z" fill="#c4452f" stroke="#2b1a10" stroke-width="1.4" stroke-linejoin="round"/>
@@ -720,7 +720,6 @@ export const COAST_POSITIONS = [
   ['rauch-faden', 954.2, 80.16, 'rise', -0.48513356875628233, 0, 0, 1],
   ['rauch-faden', 955.16, 146.72, 'rise', -1.897805942222476, 0, 0, 1],
   ['rauch-faden', 979.64, 198.6, 'rise', -2.3802497582510114, 0, 0, 1],
-  ['rauch-faden', 1087.16, 184.72, 'rise', -2.1731246560811996, 0, 0, 1],
   ['rauch-faden', 962.68, 562.16, 'rise', -1.262435450218618, 0, 0, 1],
   ['rauch-faden', 1044.68, 560.72, 'rise', -0.31204703636467457, 0, 0, 1],
   ['wanderer-1', 906, 72, 'walk', 0, 0, 0, 1],
@@ -736,14 +735,14 @@ export const COAST_POSITIONS = [
   ['funke', 634, 104, 'ember', -0.8, 0, 0, 1],
   ['funke', 637, 104, 'ember', -1.6, 0, 0, 1],
   ['rauch', 640, 90, 'drift', 0, 0, 0, 1],
-  ['fregatte', 48, 184, 'bob', 0, 0, 0, 1],
-  ['flash', 78.4, 185.6, 'flash', 0, 0, 0, 1],
-  ['puffa', 86.4, 179.2, 'puffa', 0.1, 0, 0, 1],
-  ['puffa-2', 80, 174.4, 'puffa', -1.8, 0, 0, 1],
-  ['kugel', 232, 166, 'ball', 0, 0, 0, 1],
-  ['fontaene', 232, 166, 'splash', 0, 0, 0, 1],
-  ['kugel', 250, 188, 'ball', -1.8, 0, 0, 1],
-  ['fontaene', 250, 188, 'splash', -1.8, 0, 0, 1],
+  ['fregatte', 80, 58, 'bob', 0, 0, 0, 1],
+  ['flash', 108.5, 59.5, 'flash', 0, 0, 0, 1],
+  ['puffa', 116, 53.5, 'puffa', 0.1, 0, 0, 1],
+  ['puffa-2', 110, 49, 'puffa', -1.8, 0, 0, 1],
+  ['kugel', 176, 64, 'ball', 0, 0, 0, 1],
+  ['fontaene', 176, 64, 'splash', 0, 0, 0, 1],
+  ['kugel', 232, 64, 'ball', -1.8, 0, 0, 1],
+  ['fontaene', 232, 64, 'splash', -1.8, 0, 0, 1],
   ['fregatte-2', -14, 548, 'bob', -0.36, 0, 0, 1],
   ['flash-2', 18.3, 549.7, 'flash', -1.2, 0, 0, 1],
   ['puffa-3', 26.8, 542.9, 'puffa', -1.0999999999999999, 0, 0, 1],
@@ -766,27 +765,21 @@ export const COAST_POSITIONS = [
   ['rauch-2', 616.6, 61.1, 'rise', -0.6, 0, 0, 1],
   ['rauch-3', 628.5, 61.1, 'rise', -3.6, 0, 0, 1],
   ['rauch-2', 642.1, 42.4, 'drift', -2.6, 0, 0, 1],
-  ['wrack-2', 452, 170, 'bob', -1.4, 5, 0, 1],
-  ['flamme-10', 428, 164, 'flick', 0, 0, 0, 1],
-  ['flamme-11', 448, 158, 'flick', 0.18, 0, 0, 1],
-  ['flamme-6', 470, 166, 'flick', 0.36, 0, 0, 1],
-  ['flamme-2', 484, 164, 'flick', 0.54, 0, 0, 1],
-  ['glut-4', 448, 156, 'flick', 0, 0, 0, 1],
-  ['funke', 438, 148, 'ember', 0, 0, 0, 1],
-  ['funke', 447, 148, 'ember', -0.5, 0, 0, 1],
-  ['funke', 456, 148, 'ember', -1, 0, 0, 1],
-  ['funke', 465, 148, 'ember', -1.5, 0, 0, 1],
-  ['funke', 474, 148, 'ember', -2, 0, 0, 1],
-  ['rauch-4', 448, 136, 'rise', -1.4, 0, 0, 1],
-  ['rauch-5', 462, 136, 'rise', -4.4, 0, 0, 1],
-  ['rauch-4', 478, 114, 'drift', -3.4, 0, 0, 1],
-  ['planke', 514, 164, 'drift', -2, 0, 0, 1],
+  ['wrack-2', 450, 176, 'bob', -1.4, 5, 0, 1],
+  ['flamme-10', 426, 170, 'flick', 0, 0, 0, 1],
+  ['flamme-11', 446, 164, 'flick', 0.18, 0, 0, 1],
+  ['flamme-6', 468, 172, 'flick', 0.36, 0, 0, 1],
+  ['flamme-2', 482, 170, 'flick', 0.54, 0, 0, 1],
+  ['glut-4', 446, 162, 'flick', 0, 0, 0, 1],
+  ['rauch-4', 444, 154, 'drift', -1.4, 0, 0, 1],
+  ['rauch-5', 470, 156, 'drift', -5.4, 0, 0, 1],
+  ['planke', 490, 160, 'drift', -2, 0, 0, 1],
   ['planke', 396, 156, 'drift', -5, 20, 0, 1],
   ['planke', 600, 118, 'drift', -3, -15, 0, 1],
-  ['planke', 120, 160, 'drift', -1, 8, 0, 1],
-  ['segel-2', 780, 24, 'bob', -1, 0, 0, 1],
-  ['segel-3', 200, 34, 'bob', -0.4, 0, 0, 1],
-  ['segel-4', -150, 520, 'bob', -0.9, 0, 1, 1],
+  ['planke', 205, 160, 'drift', -1, 8, 0, 1],
+  ['segel-1', 780, 24, 'bob', -1, 0, 0, 1],
+  ['segel-2', 200, 34, 'bob', -0.4, 0, 0, 1],
+  ['segel-3', -150, 520, 'bob', -0.9, 0, 1, 1],
   ['ruder-1', 60, 600, 'bob', -2.1, 0, 0, 1],
   ['ruder-2', -170, 320, 'bob', -0.3, 0, 1, 1],
   ['strudel', 140, 560, 'static', 0, 0, 0, 1],
@@ -798,7 +791,7 @@ export const COAST_POSITIONS = [
   ['boje', 560, 60, 'bob', -1.2, 0, 0, 1],
   ['boje', 56, 352, 'bob', -2, 0, 0, 1],
   ['delfin', -70, 338, 'leap', 0, 0, 0, 1],
-  ['moewe', 260, 110, 'gull', 0, 0, 0, 1],
+  ['moewe', 260, 150, 'gull', 0, 0, 0, 1],
   ['moewe', 470, 70, 'gull', -2.2, 0, 0, 1],
   ['moewe', -60, 230, 'gull', -4, 0, 0, 1],
   ['moewe', 700, 20, 'gull', -6, 0, 0, 1],
@@ -868,7 +861,6 @@ export const COAST_POSITIONS = [
   ['schaum', 802, 10.77, 'schaum', -2.7, -180, 0, 1],
   ['schaum', 898, 14.29, 'schaum', 0, -180, 0, 1],
   ['schaum', 994, 24.22, 'schaum', -0.45, -180, 0, 1],
-  ['schaum', 1090, 4.97, 'schaum', -0.9, -180, 0, 1],
 ];
 
 // Küsten-Polygon der Hauptküste (Rahmen-px, Land rechts der Laufrichtung) für den Kachel-Test
