@@ -12,6 +12,7 @@ import { nightmareOf } from './nm-maps/index.js';
 import { graveyardScene, graveyardDefs, yardsSvg, mudSvg, fenceSvg, yardFigSvg, GNARL, CHAPEL } from './painted-graveyard.js';
 import { raceScene, raceSvg, TIRES } from './painted-race.js';
 import { mineScene, fortressAt, mineDefs, mineGroundSvg, railPathSvg, mineOverSvg, frameGroup } from './painted-mine.js';
+import { ROCK, PINE, ROUND, BARE, bridgeSvg } from './props.js';
 
 // Plan G9: Palette einer Karte (Wiese = Basis, andere Karten über theme.painted)
 // B-194: Albtraum-Look (look 'nightmare', auch Nacht-Look B-185): darüber flach nightmareOf(mapId).painted (src/nm-maps/<id>.js)
@@ -34,26 +35,6 @@ const fromGame = (v) => v / K; // Spiel-px -> Entwurfs-px
 // Formen aus dem Entwurf (Z.102 Fels, Z.103 Tanne, Z.104 Laubbaum, Z.116 Burgtor, Z.117 Fahne ohne Zahl).
 // Maße fest (Szene, Tests), Farben aus der Palette der Karte (svg(c)).
 const OL = '#2b1a10'; // Kontur
-// Schneekappe auf einer Tannenstufe (Spitze ax/ay, Grundlinie b, halbe Breite hw), Tiefe d
-function snowCap(c, ax, ay, b, hw, d) {
-  const w = (hw * d) / (b - ay), y = ay + d;
-  return `<path d="M${ax} ${ay} L${f(ax + w)} ${f(y)} Q${f(ax + w / 2)} ${f(y - 4)} ${ax} ${f(y + 1)} Q${f(ax - w / 2)} ${f(y - 4)} ${f(ax - w)} ${f(y)} Z" fill="${c.snow}" stroke="${OL}" stroke-width="2" stroke-linejoin="round"/>`;
-}
-const ROCK = { w: 36, h: 26, svg: (c) => `<ellipse cx="20" cy="23" rx="15" ry="3.5" fill="rgba(30,20,50,.3)"/><path d="M3 22 L6 10 L16 3 L28 6 L33 17 L30 23 Z" fill="${c.rock[0]}" stroke="${OL}" stroke-width="2.5" stroke-linejoin="round"/><path d="M7 11 L16 5 L18 12 L8 20 Z" fill="${c.rock[1]}"/>`
-  + (c.snow ? `<path d="M6 11 L16 3 L28 6 L31 13 Q25 10 20 13 Q14 10 6 14 Z" fill="${c.snow}" stroke="${OL}" stroke-width="2" stroke-linejoin="round"/>` : '') };
-const PINE = { w: 60, h: 96, svg: (c) => `<ellipse cx="36" cy="92" rx="22" ry="5" fill="rgba(20,30,40,.35)"/><rect x="26" y="74" width="9" height="18" fill="${c.trunk[0]}" stroke="${OL}" stroke-width="2.5"/>`
-  + `<path d="M30 32 L52 76 H8 Z" fill="${c.pine[0]}" stroke="${OL}" stroke-width="3" stroke-linejoin="round"/>${c.snow ? snowCap(c, 30, 32, 76, 22, 22) : ''}`
-  + `<path d="M30 14 L48 52 H12 Z" fill="${c.pine[1]}" stroke="${OL}" stroke-width="3" stroke-linejoin="round"/>${c.snow ? snowCap(c, 30, 14, 52, 18, 25) : ''}`
-  + `<path d="M30 2 L43 32 H17 Z" fill="${c.pine[2]}" stroke="${OL}" stroke-width="3" stroke-linejoin="round"/>`
-  + (c.snow ? snowCap(c, 30, 2, 32, 13, 14) : `<path d="M30 6 L22 30 M30 20 L19 50" stroke="${c.pine[3]}" stroke-width="3" stroke-linecap="round" opacity=".8"/>`) };
-const ROUND = { w: 72, h: 90, svg: (c) => `<ellipse cx="42" cy="86" rx="26" ry="5.5" fill="rgba(20,30,40,.35)"/><path d="M30 86 L32 56 H42 L44 86 Z" fill="${c.trunk[1]}" stroke="${OL}" stroke-width="3" stroke-linejoin="round"/><circle cx="22" cy="42" r="18" fill="${c.round[0]}" stroke="${OL}" stroke-width="3"/><circle cx="50" cy="40" r="19" fill="${c.round[0]}" stroke="${OL}" stroke-width="3"/><circle cx="36" cy="24" r="22" fill="${c.round[1]}" stroke="${OL}" stroke-width="3"/><path d="M22 22 Q30 10 44 12" stroke="${c.round[2]}" stroke-width="5" fill="none" stroke-linecap="round" opacity=".9"/>`
-  + (c.fruit ? `<circle cx="28" cy="38" r="3" fill="${c.fruit}"/><circle cx="52" cy="46" r="3" fill="${c.fruit}"/>` : '') };
-// Kahler Baum (Vulkan): Stamm und Äste, gleiche Maße wie der Laubbaum
-const BARE_BRANCHES = 'M37 58 V22 M37 46 L22 32 L16 18 M22 32 L11 30 M37 38 L52 26 L57 12 M52 26 L63 27 M37 22 L31 8 M37 22 L44 9';
-const BARE = { w: 72, h: 90, svg: (c) => `<ellipse cx="42" cy="86" rx="24" ry="5" fill="rgba(20,10,10,.4)"/><path d="M30 86 L33 54 H41 L44 86 Z" fill="${c.trunk[1]}" stroke="${OL}" stroke-width="3" stroke-linejoin="round"/>`
-  + `<path d="${BARE_BRANCHES}" stroke="${OL}" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`
-  + `<path d="${BARE_BRANCHES}" stroke="${c.trunk[1]}" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`
-  + `<path d="M35 70 V60" stroke="${c.pine[3]}" stroke-width="2" stroke-linecap="round" opacity=".7"/>` };
 // B-246: kahler Baum und Kapellenruine des Nachtfriedhofs (painted-graveyard.js)
 const TREE_SHAPES = { pine: PINE, round: ROUND, bare: BARE, gnarl: GNARL, chapel: CHAPEL, tires: TIRES };
 // Formen für die Kartendateien (src/nm-maps, z. B. Lichtung am Eis-See): als Argument von svgDeco/daySvgDeco statt Import (kein Kreis)
@@ -638,12 +619,7 @@ export function buildPaintedSvg(state, opts = {}) {
   // Brücke (Z.89–94)
   for (const b of sc.bridges) {
     out.push(`<g class="bridge" transform="translate(${f(b.x)} ${f(b.y)})${b.horizontal ? '' : ' rotate(90)'}">`
-      + '<rect x="-52" y="-34" width="104" height="68" rx="6" fill="url(#p-wood)" stroke="#2b1a10" stroke-width="4"/>'
-      + `<path d="M-52 -22 H52 M-52 -10 H52 M-52 2 H52 M-52 14 H52 M-52 26 H52" stroke="${c.bridge[2]}" stroke-width="2" opacity=".7"/>`
-      + `<rect x="-52" y="-40" width="104" height="9" rx="4" fill="${c.bridge[3]}" stroke="#2b1a10" stroke-width="3"/>`
-      + `<rect x="-52" y="31" width="104" height="9" rx="4" fill="${c.bridge[1]}" stroke="#2b1a10" stroke-width="3"/>`
-      // B-195: zwei Moosfäden an der Brüstung (nm-moss-strand), nur wenn die Palette sie hat
-      + (c.bridgeMoss ? `<path d="M-30 -36 q-3 10 1 18 q2 4 -1 8 M24 36 q3 9 -1 16" stroke="${c.bridgeMoss}" stroke-width="2.6" fill="none" stroke-linecap="round" opacity=".9"/>` : '')
+      + bridgeSvg(c)
       + '</g>');
   }
   // Blumen-Tupfen (Z.232): vier Punkte je Tupfen

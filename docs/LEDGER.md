@@ -866,3 +866,8 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 ## 2026-12-06 · B-294 Eis-Gruppe (orchestrator)
 - Ergebnis: Wunsch des Menschen, Teile der Pirateninseln-Albtraum-Szene für künftige Eis-Karten wiederverwendbar zu machen, in B-294 und Inventur ergänzt; nur Doku
 - Tests: keine (nur Doku)
+
+## 2026-12-06 · B-294 Prop-Bibliothek Bau (developer)
+- Ergebnis: src/props.js (17 Teile: 12 Normal-Teile inkl. neu Palme/Busch/Farn/Laterne/Zaun/Kristall/Welle, Eis-Gruppe), Farbsätze PROP_PALETTES (config.js), docs/design/system/props/ (SVG + README), Tokens prop.<teil>.tag/.nacht, Abgleich-Regel, Bauvorlage-Zeile "Props:"; Wiese und alle Karten bauen PINE/ROUND/BARE/ROCK/Brücke aus props.js
+- Tests: tests/props.test.js (11 neu); npm test 993 grün, e2e 169 grün; SVG aller 9 Karten in Normal und Albtraum vor/nach Umbau byte-identisch
+- Offen: Pirateninseln-Szenen bewusst nicht umgebaut; Albtraum-Kopien in nm-maps noch nicht auf props.js umgestellt

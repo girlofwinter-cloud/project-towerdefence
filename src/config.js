@@ -1653,6 +1653,34 @@ export const PAINTED_PALETTE = {
   lava: null,                                  // Lava (nur Karten mit Lavakacheln): siehe Vulkan
 };
 
+// B-294 Prop-Bibliothek (src/props.js, docs/design/system/props/): Farbsätze Tag und Nacht je Teil.
+// Tag = Wiese (PAINTED_PALETTE), Nacht = Nachtfriedhof (theme.painted); die Eis-Teile gibt es nur in einer Palette (Tag = Nacht).
+// Schlüssel wie in den Karten-Paletten, damit die Formfunktionen svg(c) unverändert bleiben. Tokens: prop.<teil>.tag / .nacht.
+const PROP_ICE = { ice: ['#8cc0da', '#eef8fd', '#a9d2e6', '#ffffff'], pebble: '#8aa6bd', deep: '#1c4a6e', orca: ['#1f2630', '#f5f8fc'] };
+export const PROP_PALETTES = {
+  tag: {
+    pine: ['#2f7a3d', '#3d9447', '#59b254', '#a6dc6a'], trunk: ['#6b4524', '#7a4d27'], snowCap: '#ffffff',
+    round: ['#3a8c3c', '#52a849', '#b6e276'], fruit: '#d6483a',
+    rock: ['#a9a08d', '#d6cdb8'], eye: '#ffe266', crystal: ['#ffffff', '#bff0ff', '#7fe0ff'],
+    lampGlow: null, lampLight: '#ffe27a', curl: '#e8fbff',
+    bridge: ['#c88a4c', '#8a5326', '#3b2210', '#6d3f1b'], bridgeMoss: null, ...PROP_ICE,
+  },
+  nacht: {
+    pine: ['#1a2a24', '#22362c', '#2e4636', '#5a6a52'], trunk: ['#2a2a40', '#5e5e7c'], snowCap: '#ffffff',
+    round: ['#2a2a40', '#5e5e7c', '#5a6a52'], fruit: null,
+    rock: ['#6a7090', '#b8c8e6'], eye: '#ffe266', crystal: ['#ffffff', '#bff0ff', '#7fe0ff'],
+    lampGlow: 'rgba(255,226,122,0.35)', lampLight: '#ffe27a', curl: '#ffffff',
+    bridge: ['#c88a4c', '#8a5326', '#3b2210', '#6d3f1b'], bridgeMoss: '#8aa890', ...PROP_ICE,
+  },
+};
+// Welche Palettenschlüssel zu welchem Token prop.<teil>.<tag|nacht> gehören (Reihenfolge = Reihenfolge im Token-Wert)
+export const PROP_TOKEN_KEYS = {
+  tanne: ['pine', 'trunk', 'snowCap'], laubbaum: ['round', 'trunk', 'fruit'], kahlbaum: ['trunk', 'pine', 'eye'], fels: ['rock', 'snowCap'],
+  palme: ['pine', 'trunk'], busch: ['round', 'pine'], laterne: ['trunk', 'lampLight', 'lampGlow'], zaun: ['trunk'], kristall: ['crystal'],
+  wellenkringel: ['curl'], bruecke: ['bridge', 'bridgeMoss'],
+  schneeinsel: ['ice', 'pebble'], eisscholle: ['ice'], eisschiff: ['ice', 'bridge'], eisloch: ['ice', 'deep'], orca: ['orca', 'ice'],
+};
+
 // Wasser der Wiese (B-104): Maße der Fluss- und Seegeometrie (render-water.js) und Rückfall-Farbe.
 export const WATER_STYLE = {
   water: '#5aa9d6',        // Fläche (Rückfall-Zeichnung)

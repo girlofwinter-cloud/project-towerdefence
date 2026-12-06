@@ -789,3 +789,42 @@ Knopf- und Feldgrößen. Tippziel nie unter 44 px.
 | `size-tile` | `40px` | Kachel in Spiel-px (TILE). Feld 20 x 14 Kacheln = 800 x 560. |
 | `size-tile-design` | `57px` | Kachel im Entwurf (FIGURE_STYLE.unit). Formen skalieren mit TILE/57. |
 | `size-frame` | `50px` | Rand um das Feld in Spiel-px (FRAME_MARGIN), Canvas 900 x 660. |
+
+## Props (Prop-Bibliothek, B-294)
+
+Farbsätze der Prop-Bibliothek (src/props.js, PROP_PALETTES in src/config.js). Wert: <Palettenschlüssel>=<Farben>; ... in Reihenfolge, "-" = keine. Tag = Wiese, Nacht = Nachtfriedhof (Brücke: Moos der Albtraum-Wiese), Eis-Teile haben nur eine Palette.
+
+| Token | Wert | Verwendung |
+|---|---|---|
+| `prop.tanne.tag` | `pine=#2f7a3d #3d9447 #59b254 #a6dc6a; trunk=#6b4524 #7a4d27; snowCap=#ffffff` | Farbsatz Tag für tanne (props/tanne.svg). |
+| `prop.tanne.nacht` | `pine=#1a2a24 #22362c #2e4636 #5a6a52; trunk=#2a2a40 #5e5e7c; snowCap=#ffffff` | Farbsatz Nacht für tanne (props/tanne.svg). |
+| `prop.laubbaum.tag` | `round=#3a8c3c #52a849 #b6e276; trunk=#6b4524 #7a4d27; fruit=#d6483a` | Farbsatz Tag für laubbaum (props/laubbaum.svg). |
+| `prop.laubbaum.nacht` | `round=#2a2a40 #5e5e7c #5a6a52; trunk=#2a2a40 #5e5e7c; fruit=-` | Farbsatz Nacht für laubbaum (props/laubbaum.svg). |
+| `prop.kahlbaum.tag` | `trunk=#6b4524 #7a4d27; pine=#2f7a3d #3d9447 #59b254 #a6dc6a; eye=#ffe266` | Farbsatz Tag für kahlbaum (props/kahlbaum.svg). |
+| `prop.kahlbaum.nacht` | `trunk=#2a2a40 #5e5e7c; pine=#1a2a24 #22362c #2e4636 #5a6a52; eye=#ffe266` | Farbsatz Nacht für kahlbaum (props/kahlbaum.svg). |
+| `prop.fels.tag` | `rock=#a9a08d #d6cdb8; snowCap=#ffffff` | Farbsatz Tag für fels (props/fels.svg). |
+| `prop.fels.nacht` | `rock=#6a7090 #b8c8e6; snowCap=#ffffff` | Farbsatz Nacht für fels (props/fels.svg). |
+| `prop.palme.tag` | `pine=#2f7a3d #3d9447 #59b254 #a6dc6a; trunk=#6b4524 #7a4d27` | Farbsatz Tag für palme (props/palme.svg). |
+| `prop.palme.nacht` | `pine=#1a2a24 #22362c #2e4636 #5a6a52; trunk=#2a2a40 #5e5e7c` | Farbsatz Nacht für palme (props/palme.svg). |
+| `prop.busch.tag` | `round=#3a8c3c #52a849 #b6e276; pine=#2f7a3d #3d9447 #59b254 #a6dc6a` | Farbsatz Tag für busch (props/busch.svg). |
+| `prop.busch.nacht` | `round=#2a2a40 #5e5e7c #5a6a52; pine=#1a2a24 #22362c #2e4636 #5a6a52` | Farbsatz Nacht für busch (props/busch.svg). |
+| `prop.laterne.tag` | `trunk=#6b4524 #7a4d27; lampLight=#ffe27a; lampGlow=-` | Farbsatz Tag für laterne (props/laterne.svg). |
+| `prop.laterne.nacht` | `trunk=#2a2a40 #5e5e7c; lampLight=#ffe27a; lampGlow=rgba(255,226,122,0.35)` | Farbsatz Nacht für laterne (props/laterne.svg). |
+| `prop.zaun.tag` | `trunk=#6b4524 #7a4d27` | Farbsatz Tag für zaun (props/zaun.svg). |
+| `prop.zaun.nacht` | `trunk=#2a2a40 #5e5e7c` | Farbsatz Nacht für zaun (props/zaun.svg). |
+| `prop.kristall.tag` | `crystal=#ffffff #bff0ff #7fe0ff` | Farbsatz Tag für kristall (props/kristall.svg). |
+| `prop.kristall.nacht` | `crystal=#ffffff #bff0ff #7fe0ff` | Farbsatz Nacht für kristall (props/kristall.svg). |
+| `prop.wellenkringel.tag` | `curl=#e8fbff` | Farbsatz Tag für wellenkringel (props/wellenkringel.svg). |
+| `prop.wellenkringel.nacht` | `curl=#ffffff` | Farbsatz Nacht für wellenkringel (props/wellenkringel.svg). |
+| `prop.bruecke.tag` | `bridge=#c88a4c #8a5326 #3b2210 #6d3f1b; bridgeMoss=-` | Farbsatz Tag für bruecke (props/bruecke.svg). |
+| `prop.bruecke.nacht` | `bridge=#c88a4c #8a5326 #3b2210 #6d3f1b; bridgeMoss=#8aa890` | Farbsatz Nacht für bruecke (props/bruecke.svg). |
+| `prop.schneeinsel.tag` | `ice=#8cc0da #eef8fd #a9d2e6 #ffffff; pebble=#8aa6bd` | Farbsatz Tag für schneeinsel (props/schneeinsel.svg). |
+| `prop.schneeinsel.nacht` | `ice=#8cc0da #eef8fd #a9d2e6 #ffffff; pebble=#8aa6bd` | Farbsatz Nacht für schneeinsel (props/schneeinsel.svg). |
+| `prop.eisscholle.tag` | `ice=#8cc0da #eef8fd #a9d2e6 #ffffff` | Farbsatz Tag für eisscholle (props/eisscholle.svg). |
+| `prop.eisscholle.nacht` | `ice=#8cc0da #eef8fd #a9d2e6 #ffffff` | Farbsatz Nacht für eisscholle (props/eisscholle.svg). |
+| `prop.eisschiff.tag` | `ice=#8cc0da #eef8fd #a9d2e6 #ffffff; bridge=#c88a4c #8a5326 #3b2210 #6d3f1b` | Farbsatz Tag für eisschiff (props/eisschiff.svg). |
+| `prop.eisschiff.nacht` | `ice=#8cc0da #eef8fd #a9d2e6 #ffffff; bridge=#c88a4c #8a5326 #3b2210 #6d3f1b` | Farbsatz Nacht für eisschiff (props/eisschiff.svg). |
+| `prop.eisloch.tag` | `ice=#8cc0da #eef8fd #a9d2e6 #ffffff; deep=#1c4a6e` | Farbsatz Tag für eisloch (props/eisloch.svg). |
+| `prop.eisloch.nacht` | `ice=#8cc0da #eef8fd #a9d2e6 #ffffff; deep=#1c4a6e` | Farbsatz Nacht für eisloch (props/eisloch.svg). |
+| `prop.orca.tag` | `orca=#1f2630 #f5f8fc; ice=#8cc0da #eef8fd #a9d2e6 #ffffff` | Farbsatz Tag für orca (props/orca.svg). |
+| `prop.orca.nacht` | `orca=#1f2630 #f5f8fc; ice=#8cc0da #eef8fd #a9d2e6 #ffffff` | Farbsatz Nacht für orca (props/orca.svg). |
