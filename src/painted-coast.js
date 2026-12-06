@@ -103,6 +103,7 @@ export function coastPose(klass, tt, reduced = false, schaumDir = 0) {
       [P.dy, P.rot, P.alpha] = v;
       return P;
     }
+    case 'swing': P.rot = reduced ? 0 : -M.swing.deg + 2 * M.swing.deg * swing01(t, M.swing.period); return P;
     case 'walk': P.dy = M.walk.shift * swing01(t, M.walk.period); return P;
     default: return P; // 'static'
   }

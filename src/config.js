@@ -529,8 +529,12 @@ export const MAPS = {
     boatWater: true,
     balanceSkip: ['perfect'], // Mensch 06.12.: Sim-Strategie kennt die Küste nicht (nur Kanonen treffen Boote), Mensch hat die Karte mit 3 Sternen ohne Fähigkeiten gespielt
     city: [16, 0, 19, 13], // Vorstadt: ganzer rechter Rand (Spalten c0..c1, Zeilen r0..r1), bebaubar außer Weg und Hindernisse; die Tore liegen an ihrem Rand (Spalte 16)
-    flagTiles: [[0, 2], [0, 3]], // Wellenfahne(n) am linken Rand, stehen im Wasser (Test: flagTilesOf)
-    theme: { painted: { scene: 'coast', ground: ['#adbd52', '#7f9a3a', '#4b5c24'] } }, // Szene src/scenes/coast-scene.js; ground nur Rückfall (map-dusk-grass-light, -grass, -tuft)
+    flagTiles: [], // Wellenanzeige als Schiffsglocke am Holzgalgen im oberen Rand (theme.painted.gong), keine Fahne
+    theme: { painted: { scene: 'coast',
+      // Wellenanzeige (Bauvorlage Abschnitt Wellenanzeige, Rahmen-px wie beim Bergwerk-Gong): Galgen steckt in der Szene, die Scheibe ist leer
+      gong: { box: [562, 1, 610, 49], disc: [586, 32, 14], number: 17, numberY: 38, outline: 3, compact: { box: [1, 52, 49, 100] } },
+      gongColors: { ink: '#2b1a10', cream: '#fff3d2', gold: '#f2c14e', wood: ['#7a4520', '#a4672f', '#c88a4c'], gong: '#c88a4c' }, // ink, cream, gold, wood-b, wood-a, wood-fig-a
+      ground: ['#adbd52', '#7f9a3a', '#4b5c24'] } }, // Szene src/scenes/coast-scene.js; ground nur Rückfall (map-dusk-grass-light, -grass, -tuft)
     // drei Felsen an der Küste, dazu 9 Platzhalter für Häuser in der Vorstadt (Spalten 16 bis 19, locker verteilt, nicht an den Toren);
     // Ausnahme von der Regel "2 bis 4 Hindernisse": Karten mit city (Test game.test.js B-103)
     obstacles: [[7, 5], [15, 10], [6, 13], [17, 1], [19, 2], [16, 3], [18, 7], [16, 8], [19, 9], [17, 10], [16, 13], [18, 0]],
@@ -885,6 +889,7 @@ export const COAST_MOTION = {
   ring: { period: 3.6, scale: [0.55, 1.5], alpha: [0.9, 0] },
   schaum: { period: 3.2, shift: 4, alpha: [0.3, 1] },
   glitzer: { period: 3, alpha: [0.1, 1] },
+  swing: { period: 2.4, deg: 7 }, // Schiffsglocke an der Wellenanzeige: -deg bis +deg um den Aufhängepunkt (Ursprung der Figur)
   gull: { period: 9, path: [[-40, 6], [0, -8], [40, 6]] },
   leap: { period: 6, keys: [[0.55, 14, -30, 0], [0.65, 14, -30, 1], [0.75, -12, 0, 1], [0.88, 8, 35, 1], [0.92, 8, 35, 0]] }, // [Anteil, y, Grad, Deckkraft]
   walk: { period: 12, shift: 46 },

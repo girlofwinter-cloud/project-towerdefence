@@ -106,7 +106,7 @@ const FLAG_NUMBER_AT = [50, 45]; // Grundlinie der Zahl in Fahnen-Entwurfs-px
 // Im Handy-Layout (compact) steht der Gong im linken Rand: dann zeichnet ihn diese Funktion ganz (gleiche Form wie im Bild,
 // Farben aus der Palette der Karte), sonst nur die Zahl auf dem gemalten Gong
 function drawGong(ctx, n, pal, compact) {
-  const G = pal.gong, C = pal.mine;
+  const G = pal.gong, C = pal.gongColors ?? pal.mine; // B-298: Küstenwacht hat eigene Palette (gongColors)
   ctx.save();
   ctx.translate(-FRAME_MARGIN, -FRAME_MARGIN);
   if (compact) ctx.translate(G.compact.box[0] - G.box[0], G.compact.box[1] - G.box[1]);
