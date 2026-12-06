@@ -205,3 +205,53 @@ Reihenfolge (Mensch 29.11.): zuerst was alle Modi betrifft: B-259 (fertig, PR #1
   - Albtraum auf den Pirateninseln wählbar; Normal-Pirateninseln unverändert; perfektes Spiel bis Welle 20 möglich (Leitplanke), nicht leichter als Normal.
   - Screenshot im Spiel gleicht dem Entwurf (1280/1920/2560/844); bebaubare Inseln und Reichweiten auf Schnee klar erkennbar; reduced motion stoppt Animationen.
   - Nur Testserver bis zur Freigabe; Live entscheidet der Mensch.
+
+## Neue Karten schneller bauen (freigegeben 2026-12-06, Mensch: "alle 6 Punkte"; Ziel gleiche Qualität, weniger Wiederholung pro Karte)
+Reihenfolge und Spuren: Spur A (developer) B-292 dann B-293; Spur B (designer) B-295 dann B-294; Spur C (orchestrator) B-296; B-297 nach B-292. Eine Sitzung je Eintrag. Änderungen an Tests (B-292, B-293) und `.claude/` (B-295, B-296) hat der Mensch mit diesem Block freigegeben; Prüfungen werden nie gelöscht oder abgeschwächt, nur von Einzelkarten-Annahmen auf Karten-Flags umgestellt.
+
+### B-292: Karten-Tests entkoppeln (Flags statt Einzelkarten-Annahmen)
+- Status: offen
+- Aufwand: L
+- Idee: Tests laufen über die Kartenliste `MAPS`; Besonderheiten (Albtraum vorhanden, Bauen nur auf Inseln, Tunnel, Endlos ja/nein, Balancing-Ausnahme) stehen als Flags an der Karte in `config.js`. Eine neue Karte hängt sich ein, ohne alte Tests anzufassen.
+- Akzeptanzkriterien:
+  - Liste aller heutigen Einzelkarten-Ausnahmen in Tests (Randwald, Klippen, Burg, `noNightmare`, Fortschritts-Zähltests, Kartenzahl/Reihenfolge, `pirates` in Balancing) und ihre Ersetzung durch Flags im PR.
+  - Gleiche Abdeckung wie vorher (Anzahl geprüfter Fälle je Karte vorher/nachher im PR); keine Prüfung gelöscht oder schwächer.
+  - Nachweis: Testkarte als Kopie einer bestehenden Karte hinzufügen bricht keinen Test (nur im PR gezeigt, nicht eingecheckt).
+
+### B-293: Regal und Menü wachsen mit der Kartenliste
+- Status: offen
+- Aufwand: M
+- Idee: Regal, Buch, Lesezeichen und Vorschau legen sich aus der Kartenliste aus. e2e-Test über 1 bis 12 Karten je Kapitel bei 844x390, 667x375, 1280x800.
+- Akzeptanzkriterien:
+  - Kein Abschneiden, kein Überlappen bei den Größen; gilt auch für lange Kartennamen.
+  - Nur UI-Tests lokal (render/input/screens + e2e).
+
+### B-294: Prop-Bibliothek im Design-System
+- Status: offen
+- Aufwand: L
+- Idee: Wiederkehrende SVG-Teile aus Wiese, Eiswelt, Vulkan, Friedhof, Zwergenmine, Pirateninseln (Palmen, Felsen, Bäume, Schnee, Wellen, Lampen, Zäune u. a.) als benannte Symbole mit Tag-/Nacht-Palette im Design-System; Bauvorlagen verweisen darauf.
+- Akzeptanzkriterien:
+  - Liste der Teile nach Häufigkeit in den bestehenden Karten; erste Auswahl dem Menschen gezeigt.
+  - Mindestens eine bestehende Szene baut mit Symbolen und sieht unverändert aus (Screenshot-Vergleich).
+  - Abgleich-Regel in der Design-System-README ergänzt.
+
+### B-295: Ein Entwurf für Normal und Albtraum
+- Status: offen
+- Aufwand: S
+- Idee: Ablauf "Neue Karte" in `designer.md`, `design/SKILL.md`, `bauvorlage-format.md`: ein Zielbild-Set, eine Bauvorlage mit Albtraum-Delta (Palette, Licht, Deko) auf derselben Szene; nur Varianten als Skizze, nur die gewählte wird ausgearbeitet.
+- Akzeptanzkriterien:
+  - Änderung nur in `.claude/` und Bauvorlage-Format; im PR Beispiel am Ablauf der Pirateninseln.
+
+### B-296: Checkliste "Neue Karte" und Rand-Kontaktbogen
+- Status: offen
+- Aufwand: M
+- Idee: Checkliste im Pipeline-Skill: Musik vorab vom Menschen laden, Vorschau, Regal, Balancing-Ausnahmen, Turmlicht/Reichweiten auf dem Untergrund, Rand. Dazu ein Skript, das Screenshots bei 844/1280/1920/2560 auf einem Bogen ausgibt.
+- Akzeptanzkriterien:
+  - Skript in `tests/` oder `tools/`, ohne neue Abhängigkeit (Playwright ist vorhanden); Bogen für jede Karte in Normal und Albtraum.
+
+### B-297: Wellen-Vorlage und Balancing-Ausnahmen aus Flags
+- Status: offen
+- Aufwand: M
+- Idee: Neue Karte startet mit dem Wellenprofil der ähnlichsten Karte, skaliert nach Weglänge und Gegnertempo; die Sim zeigt nur die Abweichung zur Zielkurve. Balancing-Ausnahmen kommen aus Karten-Flags (B-292). Der Spieltest des Menschen bleibt der Maßstab.
+- Akzeptanzkriterien:
+  - Hilfsfunktion in `tests/balance/sim.js` plus Beispiel an einer bestehenden Karte; Balancing-Zahlen bestehender Karten unverändert.
