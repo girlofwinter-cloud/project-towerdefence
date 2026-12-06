@@ -34,3 +34,9 @@ Standard ist der schnelle Ablauf (Details im Skill): Blöcke von 3 bis 4 Einträ
 Freigegebene Einträge: `docs/BACKLOG.md`. Ideen (Status `vorschlag`): `docs/IDEEN.md`. Große Docs nur per `grep "^### "`/`"^## "` überfliegen, nicht ganz lesen.
 Größere Design-Ideen (neue Karte, neuer Modus, neue Mechanik, großer Optik-Umbau) nie direkt umsetzen oder zeichnen lassen: erst `/grillme` (Fragen bis klar ist, was designt wird, Ergebnis als Brief in `docs/design/briefs/`), danach erst `/design` oder Backlog.
 Der `designer` prüft auf Anfrage Optik und Bedienung (Desktop und Handy, mit Screenshots) und macht Designvorschläge: `/design`. Er ändert keinen Code.
+
+## Arbeitsweise des Orchestrators
+- **Erst prüfen, dann vorschlagen:** Vor Vorschlägen zu Prozess, Design oder Werkzeugen per `grep` in `docs/BACKLOG.md`, `docs/archiv/BACKLOG-fertig.md`, `docs/LEDGER.md` und `docs/design/INDEX.md` nach dem Thema suchen. Im Vorschlag stehen "gibt es schon" und "fehlt" getrennt.
+- **Zahlen nur mit Quelle:** Aussagen zu Kosten, Zeit oder Ersparnis stammen aus Messwerten (`.claude/ledger/audit.jsonl`, Ledger) oder sind ausdrücklich als "ungemessen" gekennzeichnet.
+- **Rückfragen:** Freigegebene Pakete und reine Doku-Änderungen auf einem Branch einfach umsetzen und den PR zeigen. Fragen nur bei Änderungen an `.claude/`, `.github/` und `CLAUDE.md`, Spiel-Logik, Balancing, neuen Mechaniken und neuen Abhängigkeiten.
+- **Design-Einstieg:** Design-Aufträge verweisen auf `docs/design/INDEX.md`; der designer meldet je Teil "Index-ID oder neu".

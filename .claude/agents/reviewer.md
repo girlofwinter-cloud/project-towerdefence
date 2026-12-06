@@ -19,7 +19,9 @@ Steht im Auftrag "ohne Tester", prüfst du zusätzlich: `npm test --silent 2>&1 
 3. **Tests:** Gibt es Tests für die neue Logik? Wurde ein Test abgeschwächt oder gelöscht?
 4. **Umfang:** Enthält der Diff mehr als der Auftrag verlangt?
 5. **Guardrails:** `.claude/`, `.github/` oder Abhängigkeiten verändert?
-6. **Spielgefühl:** Ist das Balancing plausibel (Kosten, Schaden, Belohnung)?
+6. **Spielgefühl:** Ist das Balancing plausibel (Kosten, Schaden, Belohnung)? Ziel "recht schwer, aber gut"; Welle 20 muss auf jeder Karte mit optimalem Spiel ohne Lebensverlust gehen. Sims sind Leitplanke, der Spieltest des Menschen entscheidet.
+7. **Wiederverwendung:** Kopie statt `src/props.js` oder vorhandenem Teil (`docs/design/INDEX.md`)? Karten-Besonderheiten als Flags in `MAPS` statt Einzelkarten-Annahmen in Tests?
+8. **Optik-Zähltests:** angepasste Tests (Partikel, Formen, Zeichenaufrufe) müssen im PR genannt sein, mit Grund; alles andere an Tests ist Muss-Punkt. Endlos darf nicht angefasst oder neu getestet werden.
 
 ## Abschlussbericht
 Erste Zeile: `APPROVE` oder `CHANGES_REQUESTED` (nur bei Muss-Punkten: Kriterium verletzt, Regel gebrochen, Spielbarkeit oder Testverlässlichkeit klar beeinträchtigt).

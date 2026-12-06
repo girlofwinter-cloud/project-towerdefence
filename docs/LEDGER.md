@@ -952,3 +952,13 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 - Ergebnis: `docs/design/INDEX.md` als Einstieg für designer/Orchestrator (Props, Küstenwacht-Export, Referenz, Design-System, Briefs, alle Bauvorlagen mit Einzeiler); Befund: Küstenwacht nutzt `props.js` nicht, Pirateninseln-Szenen und nm-maps noch eingebrannt
 - Tests: nicht nötig (nur Doku)
 - Offen: Mensch ändert designer.md (Index als Pflicht-Einstieg, "ID oder neu" im Bericht)
+
+## 2026-12-06 · orchestrator · Agenten-Update
+- Ergebnis: designer.md von 16 auf 12 KB, "Neue Karte" und "Freie Exploration" nach `.claude/skills/design/neue-karte.md` (nur auf Auftrag gelesen); Entwurf als Design-Artefakt, Repo ist Quelle (Claude Design schließt 14.12.); Bericht-Limit 30 Zeilen; developer/tester/reviewer/ideator um Props, Karten-Flags, Optik-Tests, e2e-Zuständigkeit, Endlos-Sperre, Balancing-Leitplanke ergänzt
+- Tests: nicht nötig (nur Doku/Regeln)
+- Offen: Mensch prüft und merged (Änderungen an .claude/); gemeinsamer Design-System-Absatz der vier Agenten nicht zusammengelegt
+
+## 2026-12-06 · orchestrator · Orchestrator-Regeln
+- Ergebnis: CLAUDE.md-Abschnitt "Arbeitsweise des Orchestrators" (erst prüfen, Zahlen mit Quelle, Rückfragen, Design-Index); Pipeline-Skill: Checkliste Neue Karte ausgelagert (`neue-karte.md`), Token-Abschnitt gekürzt, Messzeile (Tool-Aufrufe je Agent aus audit.jsonl); Memory aufgeräumt (3 neu, 5 aktualisiert)
+- Tests: nicht nötig (nur Regeln/Doku)
+- Offen: Hooks (Ledger-Prüfung vor Commit) kann nur der Mensch einrichten (geschützt)
