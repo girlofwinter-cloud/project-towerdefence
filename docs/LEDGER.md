@@ -913,3 +913,6 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 
 ## 2026-12-06 · designer · Küstenwacht (B-298): Stadtmauer neu
 - Mauer als durchgehender Quaderkörper mit Zinnen, Wehrgang, Schlagschatten und vier einzeln stehenden Türmen; zwei Torhäuser mit Fallgitter an Zeile 5 und 12. Export (1733 Elemente) und Bauvorlage aktualisiert. Kein Code.
+
+## 2026-12-06 · designer · Küstenwacht (B-298): mittelalterliche Backsteinmauer
+- Mauer als verwitterte Backsteinmauer in Draufsicht (Läuferverband, Zinnen, Moos, Flicken), nur fünf Bauwerke: zwei Torhäuser (Holztor, Fallgitter, Wappen) und zwei Ecktürme mit Holzhurde. Neue Tokens `coast-brick-*` in der Bauvorlage. Export 2090 Elemente. Kein Code.
