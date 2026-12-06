@@ -3,10 +3,10 @@
 // Koordinaten in px der Plakette (0..w, 0..h); Deko nur im oberen Rand (0–8 px) und unter der Unterkante.
 
 // Holz je Karte (Wiese moss, Eiswelt ice, Zangenangriff rust, Zwei Fronten iron, Vulkan ember, Nachtfriedhof iron, Grand-Prix-Ring iron – Mensch 04.12.)
-export const NM_WOOD_OF_MAP = { meadow: 'moss', ice: 'ice', fork: 'rust', twin: 'iron', volcano: 'ember', graveyard: 'iron', race: 'iron', mine: 'iron', pirates: 'ice' };
+export const NM_WOOD_OF_MAP = { meadow: 'moss', ice: 'ice', fork: 'rust', twin: 'iron', volcano: 'ember', graveyard: 'iron', race: 'iron', mine: 'iron', pirates: 'ice', coast: 'iron' }; // coast B-299
 export const NM_WOOD_KINDS = ['moss', 'ice', 'rust', 'iron', 'ember'];
 // Stilname je Karte für die Albtraum-Plakette (Karten-Bauvorlagen)
-export const NM_STYLE_NAME = { meadow: 'Verfluchter Wald', ice: 'Düstere Magie', fork: 'Verbrannte Steppe', twin: 'Düstere Magie', volcano: 'Verbrannte Erde', graveyard: 'Verfluchter Friedhof', race: 'Geisterrennen', mine: 'Verlassene Mine', pirates: 'Eisige Nordsee' }; // race vorläufig (B-277), mine vorläufig (B-287a), pirates B-291
+export const NM_STYLE_NAME = { meadow: 'Verfluchter Wald', ice: 'Düstere Magie', fork: 'Verbrannte Steppe', twin: 'Düstere Magie', volcano: 'Verbrannte Erde', graveyard: 'Verfluchter Friedhof', race: 'Geisterrennen', mine: 'Verlassene Mine', pirates: 'Eisige Nordsee', coast: 'Geisterflotte' }; // race vorläufig (B-277), mine vorläufig (B-287a), pirates B-291
 // Überstand der Deko unter der Plakette in px (Höhe des SVG = Plakettenhöhe + Überstand)
 export const NM_WOOD_OVERHANG = { moss: 30, ice: 22, rust: 0, iron: 12, ember: 0 };
 

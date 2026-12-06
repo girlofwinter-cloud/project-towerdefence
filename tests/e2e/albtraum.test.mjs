@@ -49,7 +49,7 @@ test('B-184 1280x800: Umschalter, Slots, Albtraum-Knopf und Gold-Chip in SollgrÃ
   const { ctx, page, errors } = await open({ width: 1280, height: 800 });
   assert.equal(await page.locator('#start-screen').getAttribute('class'), 'nightmare');
   assert.equal(await page.locator('.start-mode [data-mode="nightmare"]').getAttribute('aria-checked'), 'true');
-  assert.equal(await page.locator('.badge-count').getAttribute('aria-label'), 'Abzeichen 5 / 27'); // B-291: 9 Karten mit Albtraum
+  assert.equal(await page.locator('.badge-count').getAttribute('aria-label'), 'Abzeichen 5 / 30'); // B-299: 10 Karten mit Albtraum
   // B-284 Teil B: im Buch sind nur die Register Normal | Albtraum sichtbar (132 / 150 breit)
   for (const b of await page.locator('.start-mode button:visible').all()) { const r = await b.boundingBox(); assert.ok(r.width >= 130 && r.height >= 44); }
   // B-253/B-284 Teil B: Albtraum-Buch 1140 x 708, in der gewÃ¤hlten Zeile drei Abzeichen 24 statt Sternen

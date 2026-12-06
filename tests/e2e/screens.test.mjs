@@ -598,7 +598,7 @@ test('B-284 Teil C Albtraum-Regal 1280x800: Look .nm, Abzeichen an Wiese, Schlö
   assert.match(await page.locator('.shelf-bm[data-map="meadow"]').getAttribute('aria-label'), /1 von 3 Abzeichen/);
   assert.match(await text(page, '.shelf-bm[data-map="ice"] .bm-lock'), /3 Sterne/);
   assert.match(await text(page, '.shelf-bm[data-map="mine"] .bm-lock'), /3 Sterne/); // B-287a: Zwergenmine mit Albtraum
-  assert.match(await page.locator('.shelf-book[data-book="k3"]').getAttribute('aria-label'), /0 von 9 Abzeichen/); // B-291: Zwergenmine und Pirateninseln
+  assert.match(await page.locator('.shelf-book[data-book="k3"]').getAttribute('aria-label'), /0 von 12 Abzeichen/); // B-299 (vorher 9): Küstenwache dazu; B-291: Zwergenmine und Pirateninseln
   const st = await page.evaluate(() => {
     const r = (e) => e.getBoundingClientRect();
     const bk = [...document.querySelectorAll('.shelf-book')].map(r);

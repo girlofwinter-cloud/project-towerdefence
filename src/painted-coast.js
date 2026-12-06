@@ -5,6 +5,7 @@
 import { FRAME_MARGIN, COAST_MOTION as M, COAST_BOAT as B, ENEMY_TYPES } from './config.js';
 import { parseFigure, drawElements, boxOf } from './svg-figure.js';
 import { COAST_FIGURES, COAST_POSITIONS } from './scenes/coast-scene.js';
+import { COAST_GHOST_FIGURES, COAST_GHOST_POSITIONS } from './scenes/coast-ghost-scene.js';
 import { inBoatWater } from './game.js';
 import { facingFor } from './enemy-fx.js';
 import { enemyFootY } from './render-enemies.js';
@@ -43,6 +44,7 @@ export function coastPose(klass, tt, reduced = false, schaumDir = 0) {
       P.dx = M.rise.shift[0] * u; P.dy = M.rise.shift[1] * u; P.sx = P.sy = s; P.alpha = M.rise.alpha * tri(u, M.rise.peak);
       return P;
     }
+    case 'drift2': { const k = swing01(t, M.drift2.period); P.dx = M.drift2.shift[0] * k; P.dy = M.drift2.shift[1] * k; return P; } // B-299: langsamerer Nebel
     case 'drift': { const k = swing01(t, M.drift.period); P.dx = M.drift.shift[0] * k; P.dy = M.drift.shift[1] * k; return P; }
     case 'flick': { const k = swing01(t, M.flick.period); P.sx = lerp(1, M.flick.scale[0], k); P.sy = lerp(1, M.flick.scale[1], k); return P; }
     case 'ember': {
@@ -109,17 +111,21 @@ export function coastPose(klass, tt, reduced = false, schaumDir = 0) {
   }
 }
 
-let parsed = null;
+// B-299: Look der Figuren und Boote: false = Normal, true = Albtraum (Geisterflotte); der Renderer setzt ihn je Frame
+let ghost = false;
+export function setCoastGhost(on) { ghost = !!on; }
+const parsedBy = { false: null, true: null };
 function figures() {
-  if (!parsed) {
-    parsed = { els: {}, box: {} };
-    for (const [name, svg] of Object.entries(COAST_FIGURES)) {
+  if (!parsedBy[ghost]) {
+    const parsed = { els: {}, box: {} };
+    for (const [name, svg] of Object.entries(ghost ? COAST_GHOST_FIGURES : COAST_FIGURES)) {
       const els = parseFigure(svg).all;
       parsed.els[name] = els;
       parsed.box[name] = els.length ? boxOf(els) : [0, 0, 0, 0];
     }
+    parsedBy[ghost] = parsed;
   }
-  return parsed;
+  return parsedBy[ghost];
 }
 
 // Eine Figur mit Lage P zeichnen: Ursprung der Figur bei (x, y) plus Versatz, dann Drehung/Spiegelung/Skala der Platzierung
@@ -148,14 +154,19 @@ function pivotOf(klass, name) {
 
 // Alle Figuren über der Szene in der Reihenfolge der Liste (Boote, Galeone, Möwen stehen am Ende); ctx steht im Feld.
 // t in s, reduced: Anfangslage (prefers-reduced-motion)
-export function drawCoastMotion(ctx, t, reduced = false) {
+// look: Geisterflotte (Albtraum) oder Normal; ohne Angabe der mit setCoastGhost gesetzte
+export function drawCoastMotion(ctx, t, reduced = false, look = ghost) {
+  const before = ghost;
+  ghost = !!look;
   ctx.save();
   ctx.translate(-FRAME_MARGIN, -FRAME_MARGIN);
-  for (const [name, x, y, klass, phase, rot, mirror, scale] of COAST_POSITIONS) {
+  for (const [name, x, y, klass, phase, rot, mirror, scale] of ghost ? COAST_GHOST_POSITIONS : COAST_POSITIONS) {
     const P = coastPose(klass, t - phase, reduced, rot);
+    if (P && name.startsWith('nebel-band')) P.alpha *= reduced ? M.atem.still : lerp(M.atem.alpha[0], 1, swing01(t - phase, M.atem.period)); // Nebelbänder atmen
     if (P) drawPosed(ctx, name, x, y, rot, mirror, scale, P, pivotOf(klass, name));
   }
   ctx.restore();
+  ghost = before;
 }
 
 // ---------- Gegnerboote ----------

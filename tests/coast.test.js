@@ -170,7 +170,7 @@ test('Küstenwache: Landungen: beide Stege je Welle, zeitversetzt, mit Zufall au
 });
 
 test('Küstenwache: Karten-Flags: nur Testserver-Stand (kein Albtraum, kein Endlos), Balancing nur über Flags', () => {
-  assert.equal(M.noNightmare, true);
+  assert.ok(!M.noNightmare, 'Albtraum Geisterflotte (B-299)');
   assert.equal(M.noEndless, true);
   assert.equal(M.boatWater, true);
   assert.ok(Array.isArray(M.balanceSkip ?? []));
@@ -222,4 +222,33 @@ test('Küstenwache: Kanonentreffer auf Boote im Wasser machen 20 % mehr Schaden 
   const land = firstCannonHit(false), water = firstCannonHit(true);
   assert.ok(land > 0 && water > 0);
   assert.ok(Math.abs(water / land - 1.2) < 0.01, `Wasser ${water} / Land ${land} = ${water / land}`);
+});
+
+// B-299: Albtraum Geisterflotte
+test('B-299: Albtraum-Hindernisse nur im Albtraum, nie auf Weg, Wasser, Steg oder Tor; jede Kachel bleibt erreichbar', () => {
+  assert.equal(M.nightmareObstacles.length, 4);
+  const normal = createGame({ mapId: 'coast' });
+  const nm = createGame({ mapId: 'coast', mode: 'nightmare' });
+  const onPath = new Set([...pathTiles(M.waypoints), ...pathTiles(M.extraPaths[0])]);
+  const water = new Set(M.sea.map(([c, r]) => `${c},${r}`));
+  const taken = new Set([...M.docks, ...M.gates].map(([c, r]) => `${c},${r}`));
+  for (const [c, r] of M.nightmareObstacles) {
+    const k = `${c},${r}`;
+    assert.ok(!normal.obstacles.has(k), `${k}: im Normal-Modus frei`);
+    assert.ok(nm.obstacles.has(k), `${k}: im Albtraum Hindernis`);
+    assert.ok(c >= 0 && c < COLS && r >= 0 && r < ROWS);
+    assert.ok(!onPath.has(k) && !water.has(k) && !taken.has(k), `${k}: nicht auf Weg, Wasser, Steg, Tor`);
+    assert.equal(canBuild(nm, c, r).ok, false);
+  }
+  assert.equal(nm.obstacles.size, normal.obstacles.size + 4);
+  // alle Hindernisse (Normal + Albtraum) liegen nicht auf dem Weg: Weg bleibt befahrbar
+  for (const k of nm.obstacles) assert.ok(!onPath.has(k), `${k}: Hindernis nicht auf dem Weg`);
+});
+
+test('B-299: Küstenwache hat einen Albtraum (kein noNightmare), Wasserregel und Weg gelten unverändert', () => {
+  assert.ok(!M.noNightmare);
+  const nm = createGame({ mapId: 'coast', mode: 'nightmare' });
+  const n = createGame({ mapId: 'coast' });
+  assert.deepEqual(nm.paths.map((p) => p.length), n.paths.map((p) => p.length));
+  assert.equal(nm.boatWater ?? true, true);
 });

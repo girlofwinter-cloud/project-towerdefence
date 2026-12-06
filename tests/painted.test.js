@@ -1384,3 +1384,46 @@ test('B-298 Küstenwache: Glocke schwingt -7 bis 7 Grad in 2,4 s, bei reduced mo
   assert.ok(Math.abs(coastPose('swing', 1.2).rot - 7) < 1e-9);
   assert.equal(coastPose('swing', 0.7, true).rot, 0);
 });
+
+// B-299: Küstenwache-Albtraum "Geisterflotte" (Szene, Figuren, Positionen, Bewegung)
+test('B-299 Geisterflotte: Szene und Figuren ohne NaN, Verlauf coast-sea-ghost, jede Position hat eine Figur und liegt in der viewBox', async () => {
+  const { parseFigure, GRADIENTS } = await import('../src/svg-figure.js');
+  const { COAST_GHOST_SCENE, COAST_GHOST_FIGURES, COAST_GHOST_POSITIONS } = await import('../src/scenes/coast-ghost-scene.js');
+  assert.deepEqual(GRADIENTS['coast-sea-ghost'].stops, [[0, '#0d3440'], [0.55, '#082436'], [1, '#040f22']]);
+  const els = parseFigure(COAST_GHOST_SCENE).all;
+  assert.ok(els.length > 1000);
+  assert.equal(els[0].grad, 'coast-sea-ghost');
+  for (const el of els) assert.ok(el.box.every(Number.isFinite), 'Box endlich');
+  for (const [name, svg] of Object.entries(COAST_GHOST_FIGURES)) assert.ok(parseFigure(svg).all.every((e) => e.box.every(Number.isFinite)), name);
+  assert.equal(COAST_GHOST_POSITIONS.length, 150);
+  for (const [name, x, y, klass] of COAST_GHOST_POSITIONS) {
+    assert.ok(COAST_GHOST_FIGURES[name], `${name}: Figur vorhanden`);
+    assert.ok(x >= -190 && x <= 1090 && y >= -10 && y <= 670, `${name} in der viewBox`);
+    assert.ok(typeof klass === 'string' && klass.length);
+  }
+  for (const n of ['boot-h', 'boot-v', 'boot-gross-h', 'boot-gross-v', 'kielwasser-h', 'kielwasser-v', 'kielwasser-gross-h', 'kielwasser-gross-v', 'fontaene', 'ring', 'kugel']) {
+    assert.notEqual(COAST_GHOST_FIGURES[n], (await import('../src/scenes/coast-scene.js')).COAST_FIGURES[n], `${n}: Geister-Fassung`);
+  }
+});
+
+test('B-299 Geisterflotte: Hindernis-Figuren stehen auf den Albtraum-Kacheln, Szene nur im Albtraum-Look', async () => {
+  const { COAST_GHOST_POSITIONS } = await import('../src/scenes/coast-ghost-scene.js');
+  const { sceneFor } = await import('../src/painted-pirates.js');
+  assert.equal(sceneFor('coast', 'nightmare'), 'coast-nm');
+  assert.equal(sceneFor('coast', 'normal'), 'coast');
+  const spots = COAST_GHOST_POSITIONS.filter(([n]) => n.startsWith('hindernis-')).map(([, x, y]) => `${(x - 50 - 20) / 40},${(y - 50 - 20) / 40}`).sort();
+  assert.deepEqual(spots, MAPS.coast.nightmareObstacles.map(([c, r]) => `${c},${r}`).sort());
+});
+
+test('B-299 Geisterflotte: Nebel drift2 und atem, reduced stehend; Normal-Look zeichnet keine Geisterfiguren', async () => {
+  const { coastPose, drawCoastMotion } = await import('../src/painted-coast.js');
+  const a = coastPose('drift2', 8), b = coastPose('drift2', 0);
+  assert.equal(b.dx + 0, 0);
+  assert.ok(a.dx < -20 && a.dy > 3, 'Gegenrichtung zu drift');
+  assert.equal(coastPose('drift2', 8, true).dx + 0, 0, 'reduced: stehend');
+  const geist = {}, normal = {};
+  drawCoastMotion(mockCtx(geist).ctx, 1, false, true);
+  drawCoastMotion(mockCtx(normal).ctx, 1, false, false);
+  assert.ok(geist.drawImage || geist.fill || geist.stroke || Object.keys(geist).length, 'Geister zeichnen');
+  assert.notDeepEqual(geist, normal, 'andere Figuren als im Normal-Look');
+});
