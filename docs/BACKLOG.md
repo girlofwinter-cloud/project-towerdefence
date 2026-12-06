@@ -265,3 +265,14 @@ Reihenfolge und Spuren: Spur A (developer) B-292 dann B-293; Spur B (designer) B
   - Test: im Wasser trifft nur der Scharfschütze, an Land alle Türme; Meteor/Kälteschock ignorieren Boote.
   - Beide Landungen und Tore funktionieren; Leben-Verlust an beiden Toren; Karten-Flags nach Checkliste, nur Testserver (nicht in der Kartenreihe live).
   - Perfektes Spiel bis Welle 20 als Leitplanke (Sim), Mensch macht den Spieltest.
+
+## Küstenwache Albtraum: Geisterflotte (Start 2026-12-06, Mensch: "Entwicklung soll starten")
+
+### B-299: Küstenwache im Albtraum als Geisterflotte
+- Status: offen (nur Testserver, kein Selbst-Merge: Mensch entscheidet über Live)
+- Aufwand: L
+- Idee: `noNightmare` der Karte `coast` entfällt; Albtraum mit der Optik „Geisterflotte“ (Mondnacht, Geisterschiffe, Irrlichter, Nebel, warme Stadt). Statische Szene, Figuren und Animationen kommen fertig vom designer: `docs/design/export/kuestenwacht-geisterflotte/` (+ Normal-Figuren aus `export/kuestenwacht/figures/`), Bauvorlage `docs/design/elemente/Karte-Kuestenwacht-Geisterflotte.md`, Übergabe-Hinweise in `docs/IDEEN.md` (I-Küstenwache-Geisterflotte), Brief `docs/design/briefs/kuestenwache-albtraum.md`. Developer codet Einbindung, Verlauf `coast-sea-ghost`, Animation, vier Hindernisse (Positionen als Vorschlag, Mensch entscheidet), Außenrand.
+- Akzeptanzkriterien:
+  - Albtraum auf der Küstenwache wählbar; Normal unverändert; Weg und Wasserregel unverändert.
+  - Albtraum-Zahlen aus `NIGHTMARE`, kein eigenes Balancing; perfektes Spiel bis Welle 20 messen und berichten (Leitplanke).
+  - Screenshot gleicht dem Entwurf bei 844/1280/1920/2560; Türme, Boote, Balken lesbar; reduced motion stoppt Animationen.
