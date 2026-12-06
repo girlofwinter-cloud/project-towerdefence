@@ -866,3 +866,8 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 ## 2026-12-06 · B-294 Eis-Gruppe (orchestrator)
 - Ergebnis: Wunsch des Menschen, Teile der Pirateninseln-Albtraum-Szene für künftige Eis-Karten wiederverwendbar zu machen, in B-294 und Inventur ergänzt; nur Doku
 - Tests: keine (nur Doku)
+
+## 2026-12-06 · B-296 Checkliste "Neue Karte" und Rand-Kontaktbogen (developer)
+- Ergebnis: fertig, Branch agent/b296-checkliste; Abschnitt "Neue Karte" im Pipeline-Skill, Skript tools/kontaktbogen.mjs (Playwright, Testseite, 4 Größen, Normal und Albtraum, HTML-Bogen), Ordner kontaktbogen/ in .gitignore
+- Tests: npm test grün, neuer Test tests/kontaktbogen.test.js (Argumente, Dateinamen, Bogen); Skript mit pirates ausprobiert
+- Entscheidungen/Abweichungen: npm-Skript "kontaktbogen" in package.json (keine Abhängigkeit); Test-Panel der Testseite ist auf den Bildern sichtbar

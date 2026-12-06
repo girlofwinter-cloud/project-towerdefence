@@ -244,7 +244,7 @@ Reihenfolge und Spuren: Spur A (developer) B-292 dann B-293; Spur B (designer) B
   - Änderung nur in `.claude/` und Bauvorlage-Format; im PR Beispiel am Ablauf der Pirateninseln.
 
 ### B-296: Checkliste "Neue Karte" und Rand-Kontaktbogen
-- Status: offen
+- Status: erledigt
 - Aufwand: M
 - Idee: Checkliste im Pipeline-Skill: Musik vorab vom Menschen laden, Vorschau, Regal, Balancing-Ausnahmen, Turmlicht/Reichweiten auf dem Untergrund, Rand. Dazu ein Skript, das Screenshots bei 844/1280/1920/2560 auf einem Bogen ausgibt.
 - Akzeptanzkriterien:
