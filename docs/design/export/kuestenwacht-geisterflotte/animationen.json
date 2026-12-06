@@ -88,5 +88,18 @@
   "boot": "bob",
   "kielwasser": "schaum",
   "einschlag": "kugel + fontaene (ball/splash 3.6 s) und ring wie in der Seeschlacht, auf Position e.x, e.y + 8"
+ },
+ "drift2": {
+  "periode": 16,
+  "bewegung": "hin und zurück (0,0) -> (-26,4) px, ease-in-out (langsamer, Parallax zu drift)",
+  "quelle": "NEU: drift, langsamere Variante"
+ },
+ "atem": {
+  "periode": 7,
+  "bewegung": "Deckkraft 0.6 -> 1, hin und zurück (Nebelbänder, innere Gruppe)",
+  "quelle": "NEU: sanftes Atmen"
+ },
+ "nebel": {
+  "hinweis": "Nebelbänder liegen vor allem über Meer, Küste und Außenrand (Deckkraft je Band höchstens 0.34), nur dünne Bänder (0.12) am Mauerfuß; kein Nebel über Weg und Bauplätzen. Zeichenreihenfolge: unter Türmen, Gegnern, Booten, Lebensbalken, Bauvorschau. reduced motion: stehend, Deckkraft 0.85."
  }
 }

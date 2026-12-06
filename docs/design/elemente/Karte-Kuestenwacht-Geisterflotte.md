@@ -47,6 +47,9 @@ Acht neue Figuren in `export/kuestenwacht-geisterflotte/figures/`: `g-boot-h`, `
 - Kielwasser `#bdf3df` statt Creme, plus zwei Geisterschaum-Punkte `#d8fff0`/`#9ff5d0`.
 - Abnahme: Boot und Bug im Screenshot 1280 klar vom Meer abgehoben, Gegner auf dem Deck lesbar; Normal-Boote unverändert. Fläche: Artefakt Geister-1280 (Testboote mit Platzhalter-Gegner).
 
+## Nebelbänder (06.12.)
+Neu (Index-ID neu, baut auf `nebel` auf): `figures/nebel-band.svg` (300 x 34 px, vier weiche Ellipsen `#d8fff0`/`#bdf3df`/`#eafff6`, Deckkraft je Band höchstens 0,34) und `nebel-band-duenn.svg` (höchstens 0,12, nur Mauerfuß). 14 Instanzen in `positions.json` (11 über Meer, Küste und Außenrand in drei Höhenlagen, 3 dünne am Fuß der Stadtmauer x 845), direkt nach den ersten Figuren eingereiht, also unter Türmen, Gegnern, Booten, Lebensbalken und Bauvorschau. Kein Nebel über Weg, Bauplätzen oder Stadt. Klassen: `drift` (9 s) und neu `drift2` (16 s, (0,0) -> (-26,4) px, Parallax) plus Atmen `atem` (7 s, Deckkraft 0,6 -> 1, innere Gruppe); beide in `animationen.json`. reduced motion: stehend, Deckkraft 0,85. Abnahme: Screenshot 1280, Weg und Bauplätze unverändert erkennbar, keine Abdunklung am Rand.
+
 ## Zustände
 Nur ein Look (Albtraum-Modus). Animationen nur vorhandene Klassen: Geisterschiffe `bob`, Irrlichter `bob` (schweben), grüne Funken `ember`, Nebel `drift`, Fledermäuse `gull`, Mündungsfeuer `flash`. reduced motion wie Normal (stehend, `ember`/`flash`/`puffa` unsichtbar).
 
