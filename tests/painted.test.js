@@ -293,8 +293,9 @@ test('Stil 1 (G9): Bauplatzzahl je Karte (gemalter Hintergrund ändert keine Kac
   // B-266: race 280 - 54 Weg - 2 Hindernisse - 1 Fahne - 17 Kiesbett;
   // B-282: mine 280 - 33 sichtbarer Weg - 57 Bergkacheln (darin die 13 Stollenkacheln und die zwei alten Felsen) - 0 Fahne (Gong im Rand)
   // = 190 (vorher 242: 13 Stollenkacheln bebaubar, 2 Felsen, 3 Fahnen-Kacheln)
+  // B-298: coast (grauer Weg): 120 Meer-Kacheln und die Landwege abgezogen, dazu 3 Felsen = 124
   // B-289: pirates 280 - 48 Weg - 106 Wasser (Fahne steht im Wasser) - 5 Hindernisse = 121 (Mensch 05.12.: 3 Palmengruppen mehr)
-  const expected = { meadow: 226, ice: 232, fork: 219, twin: 194, volcano: 211, graveyard: 205, race: 206, mine: 190, pirates: 121 };
+  const expected = { meadow: 226, ice: 232, fork: 219, twin: 194, volcano: 211, graveyard: 205, race: 206, mine: 190, pirates: 121, coast: 124 };
   // B-292: Karten ohne Eintrag (neue Karten) brauchen nur mindestens einen Bauplatz; ihre Zahl kommt mit der Karte in die Liste
   for (const id of MAP_IDS) {
     const n = buildableOf(createGame({ mapId: id })).length;

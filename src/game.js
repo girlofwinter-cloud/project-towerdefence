@@ -1,7 +1,7 @@
 // Spiel-Logik: kompletter Zustand + update(). Kein DOM, kein Canvas -> in Node testbar.
 import {
   TILE, COLS, ROWS, START_GOLD, START_LIVES, MAX_WAVES, SELL_RATIO, MAX_LEVEL, MAX_SUBSTEP, TARGET_MODES,
-  MAPS, DEFAULT_MAP_ID, LANE_ASYNC, TOWER_TYPES, ABILITIES, WIDTH, HEIGHT, ENEMY_TYPES, LAVA, FX_STYLE, AUTO_WAVE_DELAY, earlyStartBonus, PLAIN_BOSS_WAVES, waveFor, waveBonus, hpScale, nightmareHpFactor, meteorDamage, isBoss,
+  MAPS, DEFAULT_MAP_ID, LANE_ASYNC, WATER_TARGET_MIN_RANGE, TOWER_TYPES, ABILITIES, WIDTH, HEIGHT, ENEMY_TYPES, LAVA, FX_STYLE, AUTO_WAVE_DELAY, earlyStartBonus, PLAIN_BOSS_WAVES, waveFor, waveBonus, hpScale, nightmareHpFactor, meteorDamage, isBoss,
 } from './config.js';
 import { buildPath, pointAt, pathTiles, distanceAt, visiblePathTiles, tunnelSpans } from './path.js';
 import { TUNNEL } from './config.js'; // B-282: Tunnel (Bergwerk)
@@ -153,6 +153,9 @@ export function createGame({ mapId, mode, seed, ...overrides } = {}) {
     lava: new Set((MAPS[id].lava || []).map(([c, r]) => `${c},${r}`)), // B-030: Lavafluss und Lavatümpel (nicht bebaubar)
     gravel: new Set((MAPS[id].gravel || []).map(([c, r]) => `${c},${r}`)), // Kiesbett der Rennstrecke (nicht bebaubar)
     flagTiles: new Set((MAPS[id].flagTiles || []).map(([c, r]) => `${c},${r}`)), // Wellenfahne ragt ins Feld (nicht bebaubar)
+    sea: new Set((MAPS[id].sea || []).map(([c, r]) => `${c},${r}`)), // B-298: Meer der Küstenwacht (Boote)
+    boatWater: !!MAPS[id].boatWater, // B-298: Gegner im Wasser nur für Türme ab WATER_TARGET_MIN_RANGE
+    laneSeed: Number.isInteger(seed) ? seed >>> 0 : (MAPS[id].landings?.seed ?? 0), // B-298: Zufall der Landungen (planLanes)
     ...overrides,
   };
   // Alle Wege: Hauptweg (state.path, auch per override) plus extraPaths; ohne extraPaths genau ein Weg.
@@ -534,6 +537,7 @@ export function planLanes(state, list, wave) {
   const fixedLanes = MAPS[state.mapId]?.lanes || {};
   const late = wave % count; // diese Seite startet später
   const alternate = !!MAPS[state.mapId]?.alternateLanes;
+  if (MAPS[state.mapId]?.landings) return planLandings(state, list, wave, count);
   let n = 0;
   const out = list.map((e) => {
     const fixed = fixedLanes[e.type];
@@ -544,6 +548,25 @@ export function planLanes(state, list, wave) {
     return { ...e, lane, at: e.at + (lane === late ? LANE_ASYNC.offset : 0) };
   });
   // Stabil nach Zeit sortieren: spawnStep arbeitet die Liste von vorne ab
+  return out.sort((a, b) => a.at - b.at);
+}
+
+// B-298: Landungen der Küstenwacht: die Schübe (LANE_ASYNC.burst Gegner) kommen paarweise, je Paar in zufälliger
+// Reihenfolge auf beiden Stegen (so bleibt die Last ausgeglichen), dazu je Schub ein zufälliger Zeitversatz bis
+// MAPS.<id>.landings.jitter Sekunden und der Versatz der späten Seite. Zufall nur aus laneSeed und Welle (reproduzierbar).
+function planLandings(state, list, wave, count) {
+  const rand = mulberry32(((state.laneSeed >>> 0) ^ Math.imul(wave, 0x9e3779b1)) >>> 0);
+  const L = MAPS[state.mapId].landings;
+  const bursts = [];
+  for (let b = 0; b * LANE_ASYNC.burst < list.length; b += count) {
+    const order = Array.from({ length: count }, (_, k) => k);
+    for (let k = count - 1; k > 0; k--) { const j = Math.floor(rand() * (k + 1)); [order[k], order[j]] = [order[j], order[k]]; } // Fisher-Yates
+    for (let k = 0; k < count; k++) bursts[b + k] = { lane: order[k], shift: rand() * L.jitter };
+  }
+  const out = list.map((e, i) => {
+    const { lane, shift } = bursts[Math.floor(i / LANE_ASYNC.burst)];
+    return { ...e, lane, at: e.at + shift };
+  });
   return out.sort((a, b) => a.at - b.at);
 }
 
@@ -647,6 +670,7 @@ export function useAbility(state, id, x, y) {
     const r = def.radius * TILE;
     for (const e of state.enemies) {
       if (e.hidden) continue; // B-282: im Tunnel nicht treffbar
+      if (inBoatWater(state, e)) continue; // B-298: Boote im Wasser nicht treffbar
       const d = Math.hypot(e.x - x, e.y - y);
       if (d <= r) damage(state, e, { damage: meteorDamage(stageOf(state, e.wave ?? state.wave), d / r, state.modifiers?.hpGrowthLate) }); // B-120: Welle des Gegners; B-186: Wachstum des Modus
     }
@@ -656,6 +680,7 @@ export function useAbility(state, id, x, y) {
   } else if (id === 'freeze') {
     for (const e of state.enemies) {
       if (e.hidden) continue; // B-282: im Tunnel nicht treffbar
+      if (inBoatWater(state, e)) continue; // B-298: Boote im Wasser nicht treffbar
       // B-170: Glutlinge spüren nur den Anteil chillFactor der Verlangsamung
       const factor = 1 - def.slow * (isSlowImmune(e) ? ENEMY_TYPES[e.type].chillFactor : 1);
       const active = state.time < (e.slowUntil || 0);
@@ -1122,8 +1147,21 @@ export function stormCenter(enemies, tower, range, radius, protectWeight = 0) {
   return best ? { x: best.x, y: best.y } : null;
 }
 
+// B-298: Gegner im Wasser (Boote der Küstenwacht): Kachel liegt in state.sea oder links/oberhalb des Felds (offenes Meer)
+export function inBoatWater(state, e) {
+  if (!state.boatWater) return false;
+  const c = Math.floor(e.x / TILE), r = Math.floor(e.y / TILE);
+  return c < 0 || r < 0 || state.sea.has(`${c},${r}`);
+}
+
+// B-298: Gegner, die ein Turm mit dieser Reichweite (in Kacheln) als Ziel wählen darf: kurze Türme ignorieren Boote im Wasser
+function targetable(state, rangeTiles) {
+  if (!state.boatWater || rangeTiles >= WATER_TARGET_MIN_RANGE) return state.enemies;
+  return state.enemies.filter((e) => !inBoatWater(state, e));
+}
+
 function findTarget(state, tower, range) {
-  return pickTarget(state.enemies, tower, range, tower.targetMode);
+  return pickTarget(targetable(state, range / TILE), tower, range, tower.targetMode);
 }
 
 function towersStep(state, dt) {
@@ -1159,7 +1197,7 @@ function towersStep(state, dt) {
     if (master?.multiTargets) {
       const taken = [target];
       for (let i = 1; i < master.multiTargets; i++) {
-        const extra = pickTarget(state.enemies.filter((e) => !taken.includes(e)), tower, stats.range * TILE, tower.targetMode);
+        const extra = pickTarget(targetable(state, stats.range).filter((e) => !taken.includes(e)), tower, stats.range * TILE, tower.targetMode);
         if (!extra) break;
         taken.push(extra);
         shoot(state, tower, stats, extra, master.extraDamage);
@@ -1180,7 +1218,7 @@ function isNetTarget(state, e) {
 function netShot(state, tower, stats, net) {
   tower.netCharge = Math.min(net.every, (tower.netCharge || 0) + 1);
   if (tower.netCharge < net.every) return;
-  const target = pickTarget(state.enemies.filter((e) => isNetTarget(state, e)), tower, stats.range * TILE, tower.targetMode);
+  const target = pickTarget(targetable(state, stats.range).filter((e) => isNetTarget(state, e)), tower, stats.range * TILE, tower.targetMode);
   if (!target) return; // ohne Netz-Ziel bleibt das Netz geladen
   tower.netCharge = 0;
   state.projectiles.push({
@@ -1267,7 +1305,7 @@ function stormStep(state, tower, master) {
     const tele = MASTER_FX.storm.tele;
     if (!tower.stormWarned && state.time >= tower.stormAt - tele) {
       const s = towerStats(tower, state.modifiers);
-      const c = stormCenter(state.enemies, tower, s.range * TILE, master.stormRadius * TILE, master.protectWeight);
+      const c = stormCenter(targetable(state, s.range), tower, s.range * TILE, master.stormRadius * TILE, master.protectWeight);
       if (c) {
         tower.stormWarned = true;
         state.effects.push({ kind: 'stormWarn', x: c.x, y: c.y, r: master.stormRadius * TILE, ttl: tele, max: tele });
@@ -1277,7 +1315,7 @@ function stormStep(state, tower, master) {
   }
   const stats = towerStats(tower, state.modifiers);
   const radius = master.stormRadius * TILE;
-  const center = stormCenter(state.enemies, tower, stats.range * TILE, radius, master.protectWeight);
+  const center = stormCenter(targetable(state, stats.range), tower, stats.range * TILE, radius, master.protectWeight);
   if (!center) return;
   tower.stormAt = state.time + master.stormEvery;
   tower.stormWarned = false;
@@ -1299,7 +1337,7 @@ function stormStep(state, tower, master) {
 
 // Blitzturm: trifft sofort; Schaden sinkt je Sprung um chainFalloff, Rüstung wie bei Direkttreffern.
 function lightningStrike(state, tower, stats, target) {
-  const chain = chainTargets(state.enemies, target, stats.chainCount, stats.chainRange * TILE);
+  const chain = chainTargets(targetable(state, stats.range), target, stats.chainCount, stats.chainRange * TILE);
   const points = [{ x: tower.x, y: tower.y }];
   const overload = masterOf(tower)?.overload || 0;
   chain.forEach((e, i) => {

@@ -927,8 +927,11 @@ test('B-293 shelfLayout: 1 bis 12 Karten je Kapitel bei D/Q/K, 1 bis 5 Kapitel: 
 test('B-293 shelfLayout: ab MAP_BOOK_MAX + 1 Karten zeigt das letzte Lesezeichen „+N“; echte Kapitel (3 Karten) behalten alle Lesezeichen bei D/Q/K', () => {
   for (const [w, h] of [[1280, 800], [844, 390], [667, 375]]) {
     for (const b of shelfLayout(w, h).books) {
-      assert.equal(b.bms.length, MAP_BOOKS.find((x) => x.id === b.id).maps.length, `${w}: ${b.id} zeigt alle Karten als Lesezeichen`);
-      assert.ok(b.bms.every((m) => !m.more));
+      // B-298: Kapitel 3 hat mit der Küstenwacht 4 Karten; passen sie nicht alle als Lesezeichen, zeigt „+N“ den Rest (alle bleiben erreichbar)
+      const n = MAP_BOOKS.find((x) => x.id === b.id).maps.length;
+      const more = b.bms.find((m) => m.more);
+      assert.equal(b.bms.length - (more ? 1 : 0) + (more ? more.more : 0), n, `${w}: ${b.id} erreicht alle Karten über Lesezeichen`);
+      if (n <= 3) assert.ok(!more && b.bms.length === n, `${w}: ${b.id} zeigt alle Karten als Lesezeichen`);
     }
     const big = shelfLayout(w, h, synthBooks(3, 12)).books[0];
     const more = big.bms.at(-1);

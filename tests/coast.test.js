@@ -1,0 +1,178 @@
+// B-298: Küstenwacht (grauer Weg): Wasserregel, zwei Landungen und Tore, Zufall der Landungen. Ausführen: npm test
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { createGame, spawnEnemy, buildTower, upgradeTower, towerStats, useAbility, stepGame, update, startWave, planLanes, inBoatWater, canBuild } from '../src/game.js';
+import { MAPS, TILE, COLS, ROWS, WATER_TARGET_MIN_RANGE, TOWER_TYPES, LANE_ASYNC, waveFor } from '../src/config.js';
+import { pointAt, pathTiles } from '../src/path.js';
+import { run } from './helpers.js';
+
+const M = MAPS.coast;
+const fresh = (extra = {}) => { const s = createGame({ mapId: 'coast', ...extra }); s.gold = 1e6; return s; };
+// Gegner auf Weg `lane` an Strecke `dist` (px) stellen
+function placeEnemy(s, lane, dist, type = 'grunt') {
+  const e = spawnEnemy(s, type, 1, lane);
+  e.dist = dist;
+  const p = pointAt(s.paths[lane], dist);
+  e.x = p.x; e.y = p.y;
+  return e;
+}
+// Länge des Wasserabschnitts je Weg (px): bis zur ersten Landkachel (Steg)
+const dockDist = (lane) => {
+  const [c, r] = M.docks[lane];
+  return s0.paths[lane].points.findIndex((p) => Math.floor(p.x / TILE) === c && Math.floor(p.y / TILE) === r);
+};
+const s0 = createGame({ mapId: 'coast' });
+const dockD = (lane) => s0.paths[lane].segments[dockDist(lane) - 1].start + s0.paths[lane].segments[dockDist(lane) - 1].len - TILE / 2; // Wasser endet an der Kante der Stegkachel
+
+test('Küstenwacht: Aufbau: 20x14, zwei Eingänge, Meer oben und links (~40 %), Wasser nicht bebaubar, Wasser nie auf dem Weg', () => {
+  const s = createGame({ mapId: 'coast' });
+  assert.equal(s.paths.length, 2);
+  assert.equal(s.entranceCount, 2);
+  const share = s.sea.size / (COLS * ROWS);
+  assert.ok(share > 0.35 && share < 0.5, `Meer ${Math.round(share * 100)} %`);
+  for (const k of s.sea) { const [c, r] = k.split(',').map(Number); assert.ok(r < 4 || c < 4, `${k} oben oder links`); }
+  for (const k of s.water) assert.ok(!s.blocked.has(k) && s.sea.has(k));
+  assert.equal(canBuild(s, 5, 2).reason, 'Hier ist Wasser');
+  assert.equal(canBuild(s, 2, 8).reason, 'Hier ist Wasser');
+  assert.equal(M.docks.length, 2);
+  for (const [c, r] of M.docks) assert.ok(!s.sea.has(`${c},${r}`) && s.blocked.has(`${c},${r}`), `Steg ${c},${r} ist Wegkachel an Land`);
+  // zwei getrennte Landwege und zwei Tore (verschiedene Ausgänge, kein gemeinsames Wegstück)
+  const [a, b] = [M.waypoints, M.extraPaths[0]];
+  assert.notDeepEqual(a.at(-1), b.at(-1));
+  const ta = pathTiles(a), tb = pathTiles(b);
+  assert.deepEqual([...ta].filter((k) => tb.has(k)), [], 'Wege teilen keine Kachel');
+});
+
+test('Küstenwacht: Wasserabschnitt endet am Steg: davor im Wasser, danach an Land (beide Wege)', () => {
+  const s = fresh();
+  for (const lane of [0, 1]) {
+    const d = dockD(lane);
+    assert.ok(d > 5 * TILE, `Weg ${lane}: Wasserweg hat Länge`);
+    assert.equal(inBoatWater(s, placeEnemy(s, lane, 2 * TILE)), true, `Weg ${lane}: vorn im Wasser`);
+    assert.equal(inBoatWater(s, placeEnemy(s, lane, d - 4)), true, `Weg ${lane}: kurz vor dem Steg im Wasser`);
+    assert.equal(inBoatWater(s, placeEnemy(s, lane, d + TILE)), false, `Weg ${lane}: nach der Landung an Land`);
+  }
+  const off = spawnEnemy(s, 'grunt', 1, 0); // Startpunkt außerhalb des Felds (Meer links)
+  assert.equal(inBoatWater(s, off), true);
+  assert.equal(inBoatWater(createGame({ mapId: 'meadow' }), { x: 10, y: 10 }), false, 'andere Karten ohne Boote');
+  assert.equal(WATER_TARGET_MIN_RANGE, 5);
+});
+
+// Turm an Land neben dem Wasserweg bauen, Gegner im Wasser in Reichweite; zählt Schaden nach einigen Sekunden
+function waterShot(type, level = 1) {
+  const s = fresh();
+  const e = placeEnemy(s, 0, 8 * TILE); // Weg 0, Reihe 1, x ~ 8,5
+  e.speed = 0;
+  // Turm direkt unter dem Wasser (Zeile 4), nahe genug für jede Reichweite
+  const res = buildTower(s, type, 8, 4);
+  assert.ok(res.ok, res.reason);
+  for (let i = 1; i < level; i++) upgradeTower(s, res.tower.id);
+  s.waveActive = true; // Gegner existieren schon, Welle läuft (kein Spawn nötig)
+  run(s, 3);
+  return { hit: e.hp < e.maxHp, e, tower: res.tower, s };
+}
+
+test('Küstenwacht: im Wasser trifft nur der Scharfschütze (Reichweite >= 5), kurze Türme ignorieren Boote', () => {
+  for (const type of Object.keys(TOWER_TYPES)) {
+    const { hit, e, s, tower } = waterShot(type);
+    const range = towerStats(tower, s.modifiers).range;
+    assert.equal(range >= WATER_TARGET_MIN_RANGE, type === 'sniper', `${type}: Reichweite ${range}`);
+    assert.equal(hit, range >= WATER_TARGET_MIN_RANGE, `${type}: ${hit ? 'trifft' : 'ignoriert'} das Boot (hp ${e.hp}/${e.maxHp})`);
+  }
+});
+
+test('Küstenwacht: dieselben Türme treffen denselben Gegner an Land (Regel gilt nur im Wasser)', () => {
+  for (const type of Object.keys(TOWER_TYPES)) {
+    const s = fresh();
+    const e = placeEnemy(s, 0, dockD(0) + TILE / 2); // auf der Stegkachel (12,4), an Land
+    e.speed = 0;
+    assert.equal(inBoatWater(s, e), false);
+    const [c, r] = [Math.floor(e.x / TILE) + 1, Math.floor(e.y / TILE)];
+    const res = buildTower(s, type, c, r);
+    assert.ok(res.ok, `${type}: ${res.reason}`);
+    s.waveActive = true;
+    run(s, 3);
+    assert.ok(e.hp < e.maxHp, `${type} trifft an Land`);
+  }
+});
+
+test('Küstenwacht: ein Gegner springt vom Wasser an Land: kurze Türme nehmen ihn erst nach der Landung als Ziel', () => {
+  const s = fresh();
+  const e = placeEnemy(s, 0, dockD(0) - 3); // knapp vor dem Steg
+  const res = buildTower(s, 'arrow', 11, 5); // direkt neben dem Steg (12,4)
+  assert.ok(res.ok);
+  e.speed = 0;
+  s.waveActive = true;
+  run(s, 1);
+  assert.equal(e.hp, e.maxHp, 'im Wasser ignoriert');
+  const p = pointAt(s.paths[0], dockD(0) + 10);
+  Object.assign(e, { dist: dockD(0) + 10, x: p.x, y: p.y });
+  run(s, 2);
+  assert.ok(e.hp < e.maxHp, 'an Land getroffen');
+});
+
+test('Küstenwacht: Meteor und Kälteschock treffen Boote im Wasser nicht, an Land schon', () => {
+  const s = fresh();
+  const boat = placeEnemy(s, 0, 6 * TILE, 'tank');
+  const land = placeEnemy(s, 0, dockD(0) + 2 * TILE, 'tank');
+  assert.ok(inBoatWater(s, boat) && !inBoatWater(s, land));
+  assert.ok(useAbility(s, 'meteor', boat.x, boat.y).ok);
+  assert.equal(boat.hp, boat.maxHp, 'Meteor: Boot unversehrt');
+  const s2 = fresh();
+  const b2 = placeEnemy(s2, 0, 6 * TILE, 'tank');
+  const l2 = placeEnemy(s2, 0, dockD(0) + 2 * TILE, 'tank');
+  assert.ok(useAbility(s2, 'meteor', l2.x, l2.y).ok);
+  assert.ok(l2.hp < l2.maxHp, 'Meteor trifft an Land');
+  const s3 = fresh();
+  const b3 = placeEnemy(s3, 0, 6 * TILE, 'tank');
+  const l3 = placeEnemy(s3, 0, dockD(0) + 2 * TILE, 'tank');
+  assert.ok(useAbility(s3, 'freeze').ok);
+  assert.ok(!(s3.time < b3.slowUntil) && !(b3.slowUntil > 0), 'Kälteschock: Boot nicht verlangsamt');
+  assert.ok(l3.slowUntil > s3.time, 'Kälteschock: Gegner an Land verlangsamt');
+  assert.equal(b2.hp, b2.maxHp, 'Meteor an Land lässt Boot in der Nähe unberührt');
+});
+
+test('Küstenwacht: Gegner beider Wege landen und kosten an beiden Toren Leben', () => {
+  for (const lane of [0, 1]) {
+    const s = fresh();
+    const e = placeEnemy(s, lane, 0);
+    const lives = s.lives;
+    s.waveActive = true;
+    s.autoWave = false;
+    for (let i = 0; i < 60 * 120 && s.enemies.includes(e); i++) update(s, 1 / 60);
+    assert.ok(!s.enemies.includes(e), `Weg ${lane}: Gegner durchgelaufen`);
+    assert.equal(s.lives, lives - e.leak, `Weg ${lane}: Leben verloren`);
+  }
+});
+
+test('Küstenwacht: Landungen: beide Stege je Welle, zeitversetzt, mit Zufall aus dem Seed (reproduzierbar)', () => {
+  const plan = (seed, wave) => {
+    const s = createGame({ mapId: 'coast', seed });
+    return planLanes(s, waveFor(wave).map((g, i) => ({ type: g.type ?? 'grunt', at: i * 0.5 })), wave);
+  };
+  const sample = (seed, wave) => JSON.stringify(plan(seed, wave));
+  assert.equal(sample(7, 6), sample(7, 6), 'gleicher Seed, gleiche Welle: gleich');
+  assert.equal(createGame({ mapId: 'coast' }).laneSeed, M.landings.seed, 'ohne Seed der Wert aus config');
+  const diffs = [1, 2, 3, 4, 5, 6, 7, 8].filter((seed) => sample(seed, 8) !== sample(1, 8));
+  assert.ok(diffs.length >= 5, 'andere Seeds geben andere Verteilungen');
+  const lanesOf = (p) => [0, 1].map((l) => p.filter((e) => e.lane === l).length);
+  for (let wave = 4; wave <= 20; wave++) {
+    const p = plan(3, wave);
+    const [a, b] = lanesOf(p);
+    assert.equal(a + b, p.length, `Welle ${wave}: nichts verloren`);
+    assert.ok(a > 0 && b > 0, `Welle ${wave}: beide Stege bekommen Gegner`);
+    assert.ok(Math.abs(a - b) <= LANE_ASYNC.burst, `Welle ${wave}: Last ausgeglichen (${a}/${b})`);
+    assert.deepEqual(p.map((e) => e.at), p.map((e) => e.at).sort((x, y) => x - y), `Welle ${wave}: nach Zeit sortiert`);
+  }
+  // Zeitversatz: Schübe starten gestaffelt, höchstens jitter Sekunden später als in der Liste
+  const base = plan(3, 10);
+  const maxAt = Math.max(...waveFor(10).map((_, i) => i * 0.5)) + M.landings.jitter;
+  assert.ok(base.every((e) => e.at <= maxAt + 1e-9));
+});
+
+test('Küstenwacht: Karten-Flags: nur Testserver-Stand (kein Albtraum, kein Endlos), Balancing nur über Flags', () => {
+  assert.equal(M.noNightmare, true);
+  assert.equal(M.noEndless, true);
+  assert.equal(M.boatWater, true);
+  assert.ok(Array.isArray(M.balanceSkip ?? []));
+});

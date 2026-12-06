@@ -1,4 +1,5 @@
 // Zentrale Spiel-Konfiguration: alle Zahlen zum Balancing stehen hier.
+import { pathTiles } from './path.js';
 
 export const TILE = 40;
 export const COLS = 20;
@@ -83,6 +84,15 @@ const PIRATE_BRIDGES = [[0, 3], [7, 10], [8, 10], [13, 7]];
 // Wasser = jede Kachel, die weder auf einer Insel noch eine Brücke ist (Weg-Kacheln auf Inseln sind Inselkacheln)
 const PIRATE_WATER = tileRect(0, COLS - 1, 0, ROWS - 1).filter(([c, r]) => !PIRATE_ISLANDS.flat().some(([a, b]) => a === c && b === r)
   && !PIRATE_BRIDGES.some(([a, b]) => a === c && b === r));
+
+// B-298: Küstenwacht: Meer = Zeilen 0-3 ganz, dazu Spalten 0-3 ab Zeile 4 (hier fahren die Boote); Wasser (nicht bebaubar,
+// nie auf dem Weg) = Meer ohne die Wegkacheln der Boote
+const COAST_SEA = [...tileRect(0, COLS - 1, 0, 3), ...tileRect(0, 3, 4, ROWS - 1)];
+const COAST_PATHS = [
+  [[-1, 1], [12, 1], [12, 4], [12, 6], [17, 6], [17, 8], [20, 8]],
+  [[-1, 5], [1, 5], [1, 11], [4, 11], [9, 11], [9, 9], [13, 9], [13, 12], [20, 12]],
+];
+const COAST_WATER = COAST_SEA.filter(([c, r]) => !COAST_PATHS.some((w) => pathTiles(w).has(`${c},${r}`)));
 
 // Karten: Wegpunkte in Kachel-Koordinaten [spalte, zeile].
 // Erster und letzter Punkt liegen außerhalb des Spielfelds (Ein-/Ausgang).
@@ -499,6 +509,33 @@ export const MAPS = {
       },
     },
   },
+  // Küstenwacht (B-298, grauer Weg, nur Testserver; Brief docs/design/briefs/kuestenwacht.md): Wasser oben (Zeilen 0-3)
+  // und links (Spalten 0-3), nicht bebaubar. Zwei Wasserwege (Boote) laufen zu zwei Anlegestellen (docks) und gehen dort
+  // in zwei getrennte Landwege zu zwei Stadttoren am rechten Rand über. Im Wasser sind Gegner nur für Türme ab
+  // WATER_TARGET_MIN_RANGE Ziel, Meteor und Kälteschock treffen sie nicht (boatWater, game.js inBoatWater).
+  // landings: Schübe kommen paarweise in zufälliger Reihenfolge auf beiden Stegen, plus Zeitversatz bis jitter Sekunden
+  // (aus seed und Welle, planLandings). Optik, Musik, Regal-Eintrag, Albtraum und Endlos folgen (Teil B).
+  coast: {
+    name: 'Küstenwacht',
+    waypoints: COAST_PATHS[0],
+    extraPaths: [COAST_PATHS[1]],
+    docks: [[12, 4], [4, 11]], // erste Landkachel je Weg (Steg)
+    water: COAST_WATER,
+    sea: COAST_SEA, // Boote fahren auf den Meer-Kacheln (inBoatWater); Weg-Kacheln darin sind Wasserweg
+    boatWater: true,
+    flagTiles: [[0, 2], [0, 3]], // Wellenfahne(n) am linken Rand, stehen im Wasser (Test: flagTilesOf)
+    // grauer Weg: neutrale graue Platzhalter-Bodenfarben (nur bis Teil B, dann gemalte Szene und Palette des designers)
+    theme: { painted: { ground: ['#d9d9d6', '#c4c4c0', '#a9a9a5'] } },
+    obstacles: [[7, 5], [15, 10], [6, 13]], // drei Felsen an der Küste (Regel: 2 bis 4 Hindernisse)
+    landings: { seed: 298, jitter: 3 },
+    noNightmare: true,
+    noEndless: true,
+    // Startwert (Messung 06.12., dt 1/30): Fast die Hälfte des Wegs ist Wasser, dort trifft nur der Scharfschütze, deshalb viel langsamer
+    // als Zwei Fronten (0,9). Bei 0,6 gewinnt goldSearch (normal) ohne Lebensverlust, das einfache perfectRun verliert 8 Leben;
+    // bei 0,5 gewinnt der Aufrüst-Test ohne Fähigkeiten mit vollen Leben (zu leicht); 0,55 erfüllt alle Balancing-Tests.
+    // Der Spieltest des Menschen ist der Maßstab.
+    modifiers: { enemySpeed: 0.55 },
+  },
 };
 // B-282: Tunnel. warnTime = Sekunden vor dem Austritt, ab denen der Ausgang den Gegner ankündigt (tunnelExitWarnings).
 export const TUNNEL = { warnTime: 0.6 };
@@ -812,6 +849,9 @@ export function isBoss(e) {
 // B-005/B-123: Wer die nächste Welle startet, während eine läuft, bekommt sofort einen Bonus nach Risiko:
 // höchstens dieses Vielfache ihres Wellenbonus, wenn noch die volle Gegner-HP der laufenden Welle auf dem Feld ist.
 export const EARLY_START_MAX = 3;
+
+// B-298: Küstenwacht: Gegner im Wasser sind nur für Türme mit mindestens dieser Reichweite (Kacheln) wählbar (Scharfschütze 6)
+export const WATER_TARGET_MIN_RANGE = 5;
 
 // B-124: Karten mit mehreren Eingängen: Gegner (ohne feste Seite) kommen in Schüben von `burst` Gegnern je Seite,
 // und je Welle startet eine Seite `offset` Sekunden später (die Seite wechselt von Welle zu Welle).
@@ -1315,7 +1355,7 @@ export const SCREENS = { thumb: { width: 344, height: 240 }, pageSize: 5, tabsMa
 export const MAP_BOOKS = [
   { id: 'k1', title: 'Aufbruch',    maps: ['meadow', 'ice', 'volcano'],  emblem: 'leaf' },
   { id: 'k2', title: 'Umzingelt',   maps: ['graveyard', 'twin', 'fork'], emblem: 'arrows' },
-  { id: 'k3', title: 'Wundersam', maps: ['race', 'mine', 'pirates'], emblem: 'sparkle' },
+  { id: 'k3', title: 'Wundersam', maps: ['race', 'mine', 'pirates', 'coast'], emblem: 'sparkle' }, // B-298: coast vorläufig hier (Regal-Eintrag in Teil B)
 ];
 export const MAP_BOOK_MAX = 4; // ist ein Buch voll, beginnt ein neues
 
@@ -2223,6 +2263,7 @@ export const SOUND = {
       fork:    { file: 'music-fork', gain: 1.6 },
       twin:    { file: 'music-twin', gain: 0.55 },
       volcano: { file: 'music-volcano', gain: 0.6 },
+      coast:   { file: 'music-pirates', gain: 1 }, // B-298 Platzhalter (Teil B: eigener Titel, Mensch lädt ihn)
       pirates: { file: 'music-pirates', gain: 1 }, // Treasure Hunter (Mensch 05.12.), RMS 0,235; +3 dB (Mensch: lauter)
       graveyard: { file: 'music-graveyard', gain: 0.6 }, // eigener Titel (Mensch 04.12.), RMS 0,201
       race:    { file: 'music-race', gain: 1.4 }, // eigener Titel (Mensch 05.12.), RMS 0,124; +3 dB (Mensch: zu leise)
