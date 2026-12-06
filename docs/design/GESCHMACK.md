@@ -18,7 +18,7 @@ Nicht doppelt: Maße, Wege, Rand und Boden stehen in `docs/design/karten-referen
 - Außenrand gehört in den Entwurf des designers (2560x1440 mitentwerfen), nicht dem developer überlassen; sparsam, ruhig, keine Häufung.
 - Stimmigkeit vor Wunsch-Wortlaut: Material, Kontur und Licht müssen zur schon vorhandenen Szene passen (Beispiel: Backstein gegen helle Sandstein-Burg war falsch).
 - Tageszeit/Stimmung aus dem Brief wörtlich übernehmen (Küstenwache: Abendrot, nicht "Tag").
-- Skizzen nie live; ins Spiel nur fertige Designs. Neue Karten nie grob skizzieren (Nachtfriedhof gefiel nicht), Varianten nur als Skizze, ausgearbeitet wird genau eine.
+- Skizzen nie live; ins Spiel nur fertige Designs. Neue Karten nie grob skizzieren (Nachtfriedhof gefiel nicht), Varianten nur als Text und Farbvorschau (keine designer-Skizzen), ausgearbeitet wird genau eine.
 
 ## 3. Wiederverwenden vor Neuzeichnen
 Reihenfolge: `docs/design/INDEX.md` → Props (`src/props.js`) → Export der Vorgängerkarte → vorhandene Effekte (`drawNightmareMotion`/`NM_MOTION`, fx-system-Partikel, Rauch/Glut vom Vulkan, Wasser/Brücken der Pirateninseln) → erst dann neu. Neues begründen. Albtraum = **Delta auf derselben Szene und denselben SVG-Exportdateien** (Palette, Licht, Deko hinzu/weg/getauscht, Bewegung), keine zweite Szene.
@@ -27,7 +27,7 @@ Reihenfolge: `docs/design/INDEX.md` → Props (`src/props.js`) → Export der Vo
 - Albtraum ist **nur die schwierigere Spielversion**, kein Grusel-Zwang. Er kann düster sein, muss aber nicht; auch eine spannende Variante der normalen Welt ist richtig. Name ggf. später ändern, jetzt bleibt er.
 - Der Look darf sich vom Normal-Look **stark entfernen** (anderes Thema, andere Tageszeit, anderes Wetter).
 - **Schwerer darf auch durch zusätzliche Hindernisse im Feld** kommen (Wracks, Felsen); weiter wenige je Karte, Wirkung messen. Spiel-Logik-Änderung daran (`obstacles`) im Bericht ausweisen.
-- Neue Albtraum-Karten zeigen **mehrere visuelle Versionen** (Standard 3), daraus wird eine gewählt und ausgearbeitet.
+- Neue Albtraum-Karten zeigen **mehrere Richtungen**, aber ohne designer-Skizzen (zu teuer, Mensch 06.12.): Textkarten (5 bis 6) plus Farbvorschau per Skript für die aussichtsreichsten 3 (`tools/farbvorschau.mjs`); daraus wird eine gewählt und erst dann vom designer ausgearbeitet.
 - Ideen für Küstenwache-Albtraum: Sturm und Nacht (neu, Wunsch), Nebel, Geisterflotte, Stadt im Brand mit Feuerruinen. Brennender Hafen allein gab es schon.
 - Gleiches Spiel, andere Bedrohung: keine neue Mechanik, keine Änderung am Weg (Albtraum-Zahlen kommen aus `NIGHTMARE`).
 - Schrift im Bild (Schilder, Schiffsnamen) ist erlaubt, wenn sie passt; keine Marken oder Namen realer Firmen.
@@ -38,7 +38,7 @@ Reihenfolge: `docs/design/INDEX.md` → Props (`src/props.js`) → Export der Vo
 - Balancing führt der Mensch (Spieltest auf dem Testserver); Sims nur Leitplanke, knapp halten. Hindernisse: wenige, Wirkung messen.
 
 ## 6. Entscheidungsrahmen
-**Darf der designer/Orchestrator allein:** Palette, Licht, Deko, Effekte, Bewegung, Rand, Konzept wählen (zwei Skizzen, eines ausarbeiten, Begründung im Bericht), Bauvorlage, Index-Einträge.
+**Darf der designer/Orchestrator allein:** Palette, Licht, Deko, Effekte, Bewegung, Rand, Konzept wählen (Textkarten und Farbvorschau, eine ausarbeiten, Begründung im Bericht), Bauvorlage, Index-Einträge.
 **Entscheidet der Mensch:** neue Mechanik oder Änderung an Weg/Spiel-Logik/Balancing-Zahlen, Live-Schaltung (neue Modi/große Features nur Testserver), Musik und Lizenz, Änderungen an `.claude/`, ein ganz neuer Stil, den es in den Referenzen nicht gibt.
 **Token-Budget (Mensch 06.12.):** Animation ist erwünscht und nicht begrenzt, aber sparsam entwerfen und nicht endlos iterieren. Der Orchestrator behält die Token für Design und Entwicklung im Auge (Budget vor dem Start nennen, Tool-Aufrufe je Agent aus `.claude/ledger/audit.jsonl`) und meldet, wenn es aus dem Ruder läuft.
 **Kosten:** höchstens 2 Runden; jedes Rendering bei 1280/1920/844 selbst ansehen, plus Zoom auf Tore, Ecken, Anschlüsse; Fehler vor der Abgabe beheben, nie als "offen" melden.
@@ -47,4 +47,4 @@ Reihenfolge: `docs/design/INDEX.md` → Props (`src/props.js`) → Export der Vo
 Am besten gefallen: **Pirateninseln** (kreativ umgesetzt), **Küstenwache**, **Nachtfriedhof** (neue Mechanik: Gegner kommen aus dem Boden), dazu Grand-Prix-Albtraum. Kreative, eigenständige Ideen pro Karte sind erwünscht; neue Mechanik-Ideen als Vorschlag melden (entscheidet der Mensch).
 
 ## 8. Wahl der Variante (Mensch 06.12.)
-Im Normalfall wählt der **Mensch** die beste der drei Varianten; der Orchestrator gibt nur eine begründete Empfehlung. Nur auf ausdrückliche Anweisung "komplette Entwicklung übernehmen" wählt der Orchestrator selbst und arbeitet bis zum Testserver durch.
+Im Normalfall wählt der **Mensch** die beste Richtung; der Orchestrator gibt nur eine begründete Empfehlung. Nur auf ausdrückliche Anweisung "komplette Entwicklung übernehmen" wählt der Orchestrator selbst und arbeitet bis zum Testserver durch.

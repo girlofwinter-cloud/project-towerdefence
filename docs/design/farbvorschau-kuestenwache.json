@@ -1,0 +1,5 @@
+[
+  { "name": "sturm-nacht", "hue": 205, "sat": 0.6, "light": 0.68, "map": { "#ffe08a": "#c9d6ff", "#fff0c8": "#e6ecff" }, "overlay": { "color": "#101a45", "opacity": 0.12 } },
+  { "name": "nebel", "hue": 190, "sat": 0.35, "light": 1.0, "overlay": { "color": "#dfe8ec", "opacity": 0.4 } },
+  { "name": "geisterflotte", "hue": 150, "sat": 0.55, "light": 0.75, "map": { "#ffe08a": "#9ff5d0", "#fff0c8": "#d8fff0" }, "overlay": { "color": "#0b2a2a", "opacity": 0.1 } }
+]

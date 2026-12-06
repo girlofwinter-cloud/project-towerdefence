@@ -976,3 +976,8 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 ## 2026-12-06 · orchestrator · /entwurf: Mensch wählt die Variante
 - Ergebnis: Standard = Mensch wählt aus 3 Skizzen (Empfehlung des Orchestrators); nur bei "komplette Entwicklung übernehmen" wählt der Orchestrator selbst; in SKILL.md und GESCHMACK.md angepasst
 - Tests: nicht nötig (nur Regeln)
+
+## 2026-12-06 · orchestrator · Entwurf ohne designer-Skizzen
+- Ergebnis: /entwurf nutzt Textkarten (5-6) und Farbvorschau per Skript statt designer-Skizzen (Kosten); neues Werkzeug `tools/farbvorschau.mjs` (Umfärben per Preset, Verlaufs-defs aus svg-figure.js, Playwright-Render), Beispiel-Presets Küstenwache, `farbvorschau/` in .gitignore, Index und Geschmack angepasst
+- Tests: neu tests/farbvorschau.test.js (5 Tests), npm test 1026 grün; Vorschau auf Küstenwache-Szene angesehen (Sturm-Nacht, Meer korrekt)
+- Offen: Vorschau ist nur Farbstimmung (Hue/Sättigung/Helligkeit, grob); Probelauf Küstenwache-Albtraum nach Merge von #290

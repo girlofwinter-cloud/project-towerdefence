@@ -12,6 +12,9 @@ IDs: tanne, tanne@schnee, laubbaum, kahlbaum, kahlbaum@augen, fels, fels@schnee,
 Nicht in Props (Bewegungsschichten, Canvas): Nebel, Rauch, Glut, Schneefall, Polarlicht.
 Noch eingebrannt (nicht wiederverwendbar): `src/scenes/pirates-scene.js`, `pirates-nightmare-scene.js`, `coast-scene.js`; Albtraum-Kopien in `src/nm-maps/*.js` (Inventur: `docs/design/prop-inventur.md`). Die Küstenwacht (`src/painted-coast.js`) nutzt `props.js` bisher nicht.
 
+## 1b. Werkzeuge ohne designer
+`tools/farbvorschau.mjs` färbt eine Normal-Szene (SVG) nach Presets um und rendert sie als Stimmungsvorschau (Beispiel `docs/design/farbvorschau-kuestenwache.json`); `tools/kontaktbogen.mjs` Außenrand-Bogen einer Karte.
+
 ## 2. Küstenwacht-Export (fertige Einzelteile): `docs/design/export/kuestenwacht/`
 - `kuestenwacht-scene.svg` (statische Szene), `kuestenlinie.json`, `positions.json`, `animationen.json`, `figuren-liste.json`, `gegnerboote-positionen.json`, `wellenanzeige.json`, `mauer-bauteile-quelle.mjs`.
 - `figures/*.svg` (74 Teile, je eigener Ursprung): Boote (boot-h/v, boot-gross-h/v, fregatte), boje, delfin, fass, fischer, fahne-1..6, flamme-*, flash, fontaene u. a. Liste per `ls`.

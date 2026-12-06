@@ -11,3 +11,4 @@ node_modules/
 test-results/
 # Rand-Kontaktbogen (tools/kontaktbogen.mjs), entsteht lokal
 kontaktbogen/
+farbvorschau/
