@@ -23,7 +23,7 @@ Eine mittelalterliche Hafenstadt wird vom Meer aus angegriffen. Die Gegner fahre
 - Ablauf "Neue Karte": erst grauer Weg vom developer im Raster, dann Freigabe, dann designer, keine Stil-Konzepte vorab.
 
 ## Erfolg
-- Im Wasserabschnitt trifft nur die Kanone die Boote (Test belegt das), an Land gelten alle Türme normal.
+- Im Wasserabschnitt trifft nur die Kanone die Boote (mit 20 % mehr Schaden, Mensch 06.12.) (Test belegt das), an Land gelten alle Türme normal.
 - Beide Landungen und beide Tore funktionieren, perfektes Spiel bis Welle 20 ist möglich.
 - Die Stadt ist deutlich sichtbar und schön (Urteil des Menschen).
 - Desktop (1280x800) und Handy (844x390) gut lesbar, bebaubare Küste sofort erkennbar.

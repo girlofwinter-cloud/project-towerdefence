@@ -922,3 +922,7 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 - coast-scene.js neu erzeugt (tools/gen-coast-scene.mjs, liest docs/design/export/kuestenwacht/): 1521 Szene-Elemente, 162 Platzierungen, Fregatte links (80,58). Test "Bootsroute frei" prüft wieder 42 px für bob/drift/leap ohne Ausnahme (Möwen, Stegfahnen, Schaum sind nicht in den geprüften Klassen); Zähltest 1522 -> 1521 (Optik).
 - npm test grün (1018), e2e grün, Screenshots 1280/1920 geprüft.
 - Kartentext der Küstenwacht (screens.js desc/facts, Kommentar config.js) auf "nur die Kanone" geändert (Entscheidung des Menschen); kein Test prüfte den alten Text.
+
+## 2026-12-06 · orchestrator · Küstenwacht: Kanone +20 % Schaden auf Boote
+- Entscheidung des Menschen: Kanonentreffer (auch Splash) auf Gegner im Wasser machen 20 % mehr Schaden (BOAT_CANNON_BONUS in config.js, game.js damage()). Hinweistexte (Bauring, Startmeldung, Regal) nennen es.
+- Neuer Test in coast.test.js (Wasser/Land = 1,2); npm test grün (1019). Balancing nicht neu gemessen; Mensch hat die Karte als schwer, aber gut bewertet, dieser Bonus macht sie etwas leichter.

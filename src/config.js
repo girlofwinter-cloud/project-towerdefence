@@ -518,8 +518,8 @@ export const MAPS = {
   coast: {
     name: 'Küstenwacht',
     // Hinweis im Spiel (main.js applyMapHints): steht an der Kanone im Bauring und erscheint beim Kartenstart
-    towerHint: { cannon: 'Trifft als einziger Turm Boote im Wasser.' },
-    startHint: 'Boote im Wasser trifft nur die Kanone. Baue sie an der Küste.',
+    towerHint: { cannon: 'Trifft als einziger Turm Boote im Wasser, mit 20 % mehr Schaden.' },
+    startHint: 'Boote im Wasser trifft nur die Kanone (+20 % Schaden). Baue sie an der Küste.',
     waypoints: COAST_PATHS[0],
     extraPaths: [COAST_PATHS[1]],
     gates: [[16, 5], [16, 12]], // Stadttore am Stadtrand (nur Markierung), 7 Zeilen auseinander
@@ -857,6 +857,8 @@ export function isBoss(e) {
 // höchstens dieses Vielfache ihres Wellenbonus, wenn noch die volle Gegner-HP der laufenden Welle auf dem Feld ist.
 export const EARLY_START_MAX = 3;
 
+// B-298: Küstenwacht: Kanonentreffer auf Boote im Wasser machen so viel Anteil mehr Schaden (Mensch 06.12.: 20 %)
+export const BOAT_CANNON_BONUS = 0.2;
 // B-298: Küstenwacht: Gegner im Wasser sind nur für Türme mit hitsWater (TOWER_TYPES: nur die Kanone) wählbar
 // B-298: Platzhalter-Optik des grauen Wegs der Küstenwacht (render.js drawCoastGrey): Meer blau, Land hellgrau, Küstenlinie,
 // Stege, Tore, Stadtfläche. Fällt mit der gemalten Szene (Teil B) weg.

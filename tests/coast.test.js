@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createGame, spawnEnemy, buildTower, upgradeTower, towerStats, useAbility, stepGame, update, startWave, planLanes, inBoatWater, canBuild } from '../src/game.js';
-import { MAPS, TILE, COLS, ROWS, TOWER_TYPES, LANE_ASYNC, waveFor } from '../src/config.js';
+import { MAPS, TILE, COLS, ROWS, BOAT_CANNON_BONUS, TOWER_TYPES, LANE_ASYNC, waveFor } from '../src/config.js';
 import { pointAt, pathTiles } from '../src/path.js';
 import { run } from './helpers.js';
 
@@ -201,4 +201,25 @@ test('Küstenwacht: Hinweis im Spiel nennt die Kanone als einzigen Turm gegen Bo
   assert.deepEqual(Object.keys(MAPS.coast.towerHint), ['cannon']);
   assert.match(MAPS.coast.startHint, /nur die Kanone/);
   assert.deepEqual(Object.keys(TOWER_TYPES).filter((t) => TOWER_TYPES[t].hitsWater), ['cannon']);
+});
+
+// Erster Kanonentreffer: Schadensabzug eines Gegners, einmal im Wasser (Weg 0, x ~ 8,5), einmal an Land nach der Landung
+function firstCannonHit(inWater) {
+  const s = fresh();
+  const e = inWater ? placeEnemy(s, 0, 8 * TILE) : placeEnemy(s, 0, dockD(0) + 2 * TILE);
+  e.speed = 0;
+  const [col, row] = inWater ? [8, 4] : [Math.floor(e.x / TILE) - 2, Math.floor(e.y / TILE)];
+  const res = buildTower(s, 'cannon', col, row);
+  assert.ok(res.ok, `${res.reason} (${col},${row})`);
+  s.waveActive = true;
+  for (let i = 0; i < 600 && e.hp === e.maxHp; i++) stepGame(s, 1 / 60);
+  assert.equal(inBoatWater(s, e), inWater);
+  return e.maxHp - e.hp;
+}
+
+test('Küstenwacht: Kanonentreffer auf Boote im Wasser machen 20 % mehr Schaden als an Land', () => {
+  assert.equal(BOAT_CANNON_BONUS, 0.2);
+  const land = firstCannonHit(false), water = firstCannonHit(true);
+  assert.ok(land > 0 && water > 0);
+  assert.ok(Math.abs(water / land - 1.2) < 0.01, `Wasser ${water} / Land ${land} = ${water / land}`);
 });
