@@ -49,6 +49,9 @@ Auffälliger Doppelaufwand: Baum/Busch/Farn/Fels-Zeichnungen der Albtraum-Karten
 10. `wellenkringel` (Welle/Schaum, aus `PIRATES_CURL`) und `bruecke` (Holz-Brücke, Maß 104x80 Entwurfs-px)
 (Nebel/Rauch/Glut bleiben Bewegungsschicht, kein Symbol.)
 
+### Eis-Gruppe (Nachtrag, Wunsch des Menschen 06.12.)
+Aus der Pirateninseln-Albtraum-Szene (`src/scenes/pirates-nightmare-scene.js`) für künftige Eis-Karten: `schneeinsel` (Insel mit Kiesel-Ring), `eisscholle`, `eisschiff` (festgefroren), `eisloch`, `orca`. Als Schichten statt Symbole: Polarlicht nur im Wasser, Schneefall, dunkle Reichweiten-Strichelung auf Schnee. Beim Bau von B-294 zuerst prüfen, was davon die Eiswelt schon selbst hat, und doppelte Eis-Teile (Kristall, Schneefels, Tanne mit Schnee) zusammenführen.
+
 ## Form der Bibliothek
 - Ablage: `docs/design/system/props/<name>.svg` je Teil, mit `viewBox` in Entwurfs-px, Fußpunkt unten Mitte, Farben als Platzhalter `{{pal.baum.0}}`; dazu `props/README.md` mit Tabelle (Name, Maße, Fußpunkt, Paletten-Slots, Varianten).
 - Benennung: `<teil>` klein, deutsch, ohne Karte (`tanne`, `fels`); Varianten `<teil>@schnee`, `@nacht`, `@augen`.

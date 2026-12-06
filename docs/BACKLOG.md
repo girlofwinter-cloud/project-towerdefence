@@ -227,13 +227,14 @@ Reihenfolge und Spuren: Spur A (developer) B-292 dann B-293; Spur B (designer) B
   - Nur UI-Tests lokal (render/input/screens + e2e).
 
 ### B-294: Prop-Bibliothek im Design-System
-- Status: offen (Inventur fertig, siehe `docs/design/prop-inventur.md`; Auswahl durch den Menschen steht aus)
+- Status: offen (Inventur fertig, siehe `docs/design/prop-inventur.md`; 10 Teile vom Menschen freigegeben 06.12., Bau nach B-292; zusätzlich Eis-Gruppe, siehe unten)
 - Aufwand: L
 - Idee: Wiederkehrende SVG-Teile aus Wiese, Eiswelt, Vulkan, Friedhof, Zwergenmine, Pirateninseln (Palmen, Felsen, Bäume, Schnee, Wellen, Lampen, Zäune u. a.) als benannte Symbole mit Tag-/Nacht-Palette im Design-System; Bauvorlagen verweisen darauf.
 - Akzeptanzkriterien:
   - Liste der Teile nach Häufigkeit in den bestehenden Karten; erste Auswahl dem Menschen gezeigt.
   - Mindestens eine bestehende Szene baut mit Symbolen und sieht unverändert aus (Screenshot-Vergleich).
   - Abgleich-Regel in der Design-System-README ergänzt.
+  - Eis-Gruppe (Wunsch des Menschen 06.12., für künftige Eis-Karten): Teile aus der Pirateninseln-Albtraum-Szene (`pirates-nightmare-scene.js`, Eisige Nordsee) als Symbole mit Schnee-Palette: Schnee-Insel mit Kiesel-Ring, Eisscholle, festgefrorenes Schiff, Eisloch, Orca-Silhouette; Bewegung (Polarlicht nur im Wasser, Schneefall, Reichweite dunkel gestrichelt auf Schnee) als wiederverwendbare Schicht. Inventur um diese Gruppe ergänzen, Nutzen für Eiswelt prüfen.
 
 ### B-295: Ein Entwurf für Normal und Albtraum
 - Status: erledigt
