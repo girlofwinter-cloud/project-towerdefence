@@ -40,6 +40,13 @@ Warm bleiben: Stadt (Putz, Terrakotta, Schiefer, Fenster #ffd36a), Fackeln/Feuer
 - Entfallen gegenüber Normal: Fischer-/Ruderboote, Segler im Meer, Möwen, Wrackfeuer und Wrackrauch, Normal-Fregatten und -Wracks.
 Props: neu (keine Prop-Teile genutzt). Index-IDs wiederverwendet: Szene `Karte-Kuestenwacht`, Figuren flash, puffa, kugel, fontaene, ring, kringel, schaum, glitzer, delfin, fahne, flamme (Stadt), boje, fass, planke; Klassen bob, drift, ember, gull, static.
 
+## Gegnerboote (Geisterlook, 06.12.)
+Acht neue Figuren in `export/kuestenwacht-geisterflotte/figures/`: `g-boot-h`, `g-boot-v`, `g-boot-gross-h`, `g-boot-gross-v`, `g-kielwasser-h`, `g-kielwasser-v`, `g-kielwasser-gross-h`, `g-kielwasser-gross-v`. Maße, Ursprung (0,0 = Fußpunkt des Gegners) und Boxen wie die Normal-Boote (`export/kuestenwacht/gegnerboote-positionen.json`); Klassen unverändert `bob` (Boot) und `schaum` (Kielwasser).
+- Rumpf `#1c3f4c` (94 % deckend), Kontur `map-ghost-ink` #10243a, mondgrüner Schimmer `#9ff5d0` 55 % als breite Unterkontur (Boot bleibt heller als das Meer), Wasserlinie `#58b4b0`, Deck morsch `#6b6a5c`, Reling `#cfe9dc`, Plankenlücken #10243a.
+- Bug: Geisterlaterne `#7dffc0` mit Hof `#9ff5d0` 35 % statt gelbem Knopf. Flagge: kleine Boote zerrissener Wimpel `#bdf3df`, große Boote Totenkopf-Fahne `#1a1230` mit Rand `#bdf3df`.
+- Kielwasser `#bdf3df` statt Creme, plus zwei Geisterschaum-Punkte `#d8fff0`/`#9ff5d0`.
+- Abnahme: Boot und Bug im Screenshot 1280 klar vom Meer abgehoben, Gegner auf dem Deck lesbar; Normal-Boote unverändert. Fläche: Artefakt Geister-1280 (Testboote mit Platzhalter-Gegner).
+
 ## Zustände
 Nur ein Look (Albtraum-Modus). Animationen nur vorhandene Klassen: Geisterschiffe `bob`, Irrlichter `bob` (schweben), grüne Funken `ember`, Nebel `drift`, Fledermäuse `gull`, Mündungsfeuer `flash`. reduced motion wie Normal (stehend, `ember`/`flash`/`puffa` unsichtbar).
 
