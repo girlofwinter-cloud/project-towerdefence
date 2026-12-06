@@ -905,3 +905,6 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 ## 2026-12-06 · orchestrator · Küstenwacht: Kanone trifft Boote
 - Entscheidung des Menschen: Kanone darf Boote im Wasser beschießen. Statt Reichweiten-Schwelle (WATER_TARGET_MIN_RANGE entfällt) gilt jetzt das Turm-Flag hitsWater (Kanone, Scharfschütze).
 - game.js targetable(state, tower), Test in coast.test.js angepasst (Entscheidung des Menschen), Brief nachgezogen; npm test grün (1010).
+
+## 2026-12-06 · orchestrator · Küstenwacht: nur die Kanone trifft Boote
+- Entscheidung des Menschen: Boote im Wasser nimmt nur die Kanone (hitsWater), der Scharfschütze nicht mehr. Test und Brief angepasst; npm test grün.

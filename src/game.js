@@ -1155,7 +1155,7 @@ export function inBoatWater(state, e) {
   return c < 0 || r < 0 || state.sea.has(`${c},${r}`);
 }
 
-// B-298: Gegner, die dieser Turm als Ziel wählen darf: Türme ohne hitsWater (Kanone, Scharfschütze haben es) ignorieren Boote im Wasser
+// B-298: Gegner, die dieser Turm als Ziel wählen darf: Türme ohne hitsWater (nur die Kanone hat es) ignorieren Boote im Wasser
 function targetable(state, tower) {
   if (!state.boatWater || TOWER_TYPES[tower.type]?.hitsWater) return state.enemies;
   return state.enemies.filter((e) => !inBoatWater(state, e));

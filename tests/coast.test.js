@@ -71,10 +71,10 @@ function waterShot(type, level = 1) {
   return { hit: e.hp < e.maxHp, e, tower: res.tower, s };
 }
 
-test('Küstenwacht: im Wasser treffen nur Kanone und Scharfschütze (hitsWater), die anderen Türme ignorieren Boote', () => {
+test('Küstenwacht: im Wasser trifft nur die Kanone (hitsWater), die anderen Türme ignorieren Boote', () => {
   for (const type of Object.keys(TOWER_TYPES)) {
     const { hit, e, s, tower } = waterShot(type);
-    const expected = type === 'sniper' || type === 'cannon';
+    const expected = type === 'cannon';
     assert.equal(!!TOWER_TYPES[type].hitsWater, expected, `${type}: hitsWater`);
     assert.equal(hit, expected, `${type}: ${hit ? 'trifft' : 'ignoriert'} das Boot (hp ${e.hp}/${e.maxHp})`);
   }

@@ -5,7 +5,7 @@ Stand: 2026-12-06 · Status: vorschlag
 Eine mittelalterliche Hafenstadt wird vom Meer aus angegriffen. Die Gegner fahren sichtbar auf Booten heran, im Wasser trifft sie nur Fernkampf, an der Küste und an Land baut man die übrige Verteidigung. · Stimmung: gemalt, warm, Tag · Warum: Es gibt noch keine Karte, auf der eine Wasserphase eine eigene Entscheidung erzwingt (Wasser ist bisher Beiwerk oder Insel-Trennung).
 
 ## Spieler-Erlebnis
-- Neue Entscheidung: Im Wasserabschnitt erreichen nur Scharfschütze (Reichweite 6) und Kanone (Reichweite 3,4; Mensch 06.12.) die Boote, Fähigkeiten nicht. Pfeil, Blitz und Frost nicht. Scharfschützen müssen früh und gut an der Küste stehen.
+- Neue Entscheidung: Im Wasserabschnitt erreicht nur die Kanone (Reichweite 3,4; Mensch 06.12., ersetzt den Scharfschützen) die Boote, Fähigkeiten nicht. Pfeil, Scharfschütze, Blitz und Frost nicht. Scharfschützen müssen früh und gut an der Küste stehen.
 - Zwei Anlegestellen: Die Verteidigung muss sich auf zwei Landungen und zwei Stadttore verteilen.
 
 ## Umfang
@@ -23,7 +23,7 @@ Eine mittelalterliche Hafenstadt wird vom Meer aus angegriffen. Die Gegner fahre
 - Ablauf "Neue Karte": erst grauer Weg vom developer im Raster, dann Freigabe, dann designer, keine Stil-Konzepte vorab.
 
 ## Erfolg
-- Im Wasserabschnitt treffen nur Scharfschütze und Kanone die Boote (Test belegt das), an Land gelten alle Türme normal.
+- Im Wasserabschnitt trifft nur die Kanone die Boote (Test belegt das), an Land gelten alle Türme normal.
 - Beide Landungen und beide Tore funktionieren, perfektes Spiel bis Welle 20 ist möglich.
 - Die Stadt ist deutlich sichtbar und schön (Urteil des Menschen).
 - Desktop (1280x800) und Handy (844x390) gut lesbar, bebaubare Küste sofort erkennbar.
