@@ -759,3 +759,24 @@ Freigegeben am 28.11.2026: als B-249 bis B-252 in `docs/BACKLOG.md` (umnummerier
   - Zwei Landungen, zwei Tore; perfektes Spiel bis Welle 20 möglich (Leitplanke).
   - Desktop (1280x800) und Handy (844x390) gut lesbar.
   - Neue Mechanik: nur Testserver, Mensch entscheidet über Live.
+
+### B-299: Küstenwacht-Optik: Leuchtturm-Strahl und Mühlenblätter (aus Entwurf B)
+- Status: vorschlag
+- Aufwand: S
+- Idee: Leuchtturm mit Lichtkegel, der über das Wasser streift, und Windmühle, deren Blätter bei Wellenstart schneller drehen. Reine Optik in `src/render*.js`, kein Balancing. Nur falls Entwurf B gewählt wird.
+- Akzeptanzkriterien:
+  - Strahl und Mühle als eigene kleine Figuren mit Ursprung; bei reduzierter Bewegung statisch.
+
+### B-300: Delfinsprung neben dem Boot als Wellenbelohnung (aus Entwurf B)
+- Status: vorschlag
+- Aufwand: M
+- Idee: Ein Delfin springt gelegentlich neben dem Meer-Weg, z. B. wenn eine Welle geschafft ist. Reine Optik.
+- Akzeptanzkriterien:
+  - Kein Einfluss auf Treffer oder Wege; Handy lesbar, nicht auf Bauflächen.
+
+### B-301: Rauchfäden und Möwen als gemeinsame Randdeko für Städte-Karten
+- Status: vorschlag
+- Aufwand: S
+- Idee: Rauch- und Möwen-Figuren aus den Küstenwacht-Entwürfen als Bausteine für weitere Karten.
+- Akzeptanzkriterien:
+  - Wiederverwendbare Figuren mit Positionsliste; reduzierte Bewegung beachtet.

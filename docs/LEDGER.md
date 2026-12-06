@@ -897,3 +897,8 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 - Ergebnis: Karte `coast` (Meer, zwei Stege, zwei Tore), Wasserregel (nur Reichweite ab 5 trifft Boote, Meteor/Kälte nicht), zufällige Landungen mit Seed; Platzhalter-Optik. enemySpeed 0,55 ungeprüft, nicht balanciert.
 - Tests: npm test grün (1009), e2e grün (191). Tests angepasst für 4 Karten in Kapitel 3 (Regal-Tests, B-096 6->7), Mensch hat das freigegeben. Zwei Regal-Klicktests nutzen jetzt dispatchEvent statt echtem Klick (zu prüfen).
 - Offen: Stadtfläche unten rechts im Layout prüfen, Spieltest und Balancing durch den Menschen, Teil B (Optik, Musik, Regal).
+
+## 2026-12-06 · designer · Küstenwacht (B-298): zwei Entwürfe, Runde 1
+- A Burg-Festung, B Hangstadt am Leuchtturm (frei gestaltet); echte Stadt komplett im rechten Außenrand, Flächen für 1280, 1920, 844 in Claude Design (https://claude.ai/artifact/5uUjVgei9UwnVG94KFS1US).
+- Nur Dateicheck (parseFigure), nie gerendert, Detaildichte offen; Vorschläge B-299 bis B-301 in IDEEN.md; Brief um Entwurfs-Vorgaben ergänzt. Kein Code, nur Testserver.
+- Offen: Wahl A/B durch den Menschen, danach Bauvorlage und SVG-Export.
