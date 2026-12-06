@@ -972,3 +972,7 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 - Ergebnis: Antworten des Menschen in GESCHMACK.md (Albtraum = schwerere Version, Look frei, Hindernisse erlaubt, 3 Versionen, Token-Budget, Maßstab-Karten); neuer Skill `.claude/skills/entwurf/SKILL.md` (Brief-Protokoll statt Grillme, 3 Skizzen, Auswahl mit Begründung, Ausarbeitung, Bericht mit Token-Zeile)
 - Tests: nicht nötig (nur Doku/Regeln)
 - Offen: Probelauf Küstenwache-Albtraum; Art-Director-Prüfer danach
+
+## 2026-12-06 · orchestrator · /entwurf: Mensch wählt die Variante
+- Ergebnis: Standard = Mensch wählt aus 3 Skizzen (Empfehlung des Orchestrators); nur bei "komplette Entwicklung übernehmen" wählt der Orchestrator selbst; in SKILL.md und GESCHMACK.md angepasst
+- Tests: nicht nötig (nur Regeln)

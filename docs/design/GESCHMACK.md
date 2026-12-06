@@ -46,5 +46,5 @@ Reihenfolge: `docs/design/INDEX.md` → Props (`src/props.js`) → Export der Vo
 ## 7. Maßstab-Karten (Mensch 06.12.)
 Am besten gefallen: **Pirateninseln** (kreativ umgesetzt), **Küstenwache**, **Nachtfriedhof** (neue Mechanik: Gegner kommen aus dem Boden), dazu Grand-Prix-Albtraum. Kreative, eigenständige Ideen pro Karte sind erwünscht; neue Mechanik-Ideen als Vorschlag melden (entscheidet der Mensch).
 
-## 8. Noch offen
-- Mehrere Versionen: wählt der Orchestrator die beste mit Begründung (Standard) oder zeigt er alle drei zur Wahl? Skill nimmt zunächst Ersteres und zeigt am Ende alle drei mit Markierung.
+## 8. Wahl der Variante (Mensch 06.12.)
+Im Normalfall wählt der **Mensch** die beste der drei Varianten; der Orchestrator gibt nur eine begründete Empfehlung. Nur auf ausdrückliche Anweisung "komplette Entwicklung übernehmen" wählt der Orchestrator selbst und arbeitet bis zum Testserver durch.
