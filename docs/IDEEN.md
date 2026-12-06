@@ -753,7 +753,7 @@ Freigegeben am 28.11.2026: als B-249 bis B-252 in `docs/BACKLOG.md` (umnummerier
 ### B-298: Karte „Küstenwacht“ (Hafenstadt, Angriff übers Meer)
 - Status: vorschlag
 - Aufwand: L
-- Idee: Eine Hafenstadt wird vom Meer angegriffen. Gegner fahren auf Booten über zwei Wasserwege, im Wasser treffen sie nur Scharfschütze und Fähigkeiten, an zwei Anlegestellen landen sie und laufen auf zwei Landwegen zu zwei Toren. Brief: `docs/design/briefs/kuestenwacht.md`.
+- Idee: Eine Hafenstadt wird vom Meer angegriffen. Gegner fahren auf Booten über zwei Wasserwege, im Wasser trifft sie nur der Scharfschütze (Meteor und Kälteschock nicht), an zwei Anlegestellen landen sie und laufen auf zwei Landwegen zu zwei Toren. Brief: `docs/design/briefs/kuestenwacht.md`.
 - Akzeptanzkriterien:
   - Im Wasserabschnitt trifft nur Reichweite ab Schwellwert (Scharfschütze), an Land alle Türme; Test belegt es.
   - Zwei Landungen, zwei Tore; perfektes Spiel bis Welle 20 möglich (Leitplanke).

@@ -5,17 +5,17 @@ Stand: 2026-12-06 · Status: vorschlag
 Eine mittelalterliche Hafenstadt wird vom Meer aus angegriffen. Die Gegner fahren sichtbar auf Booten heran, im Wasser trifft sie nur Fernkampf, an der Küste und an Land baut man die übrige Verteidigung. · Stimmung: gemalt, warm, Tag · Warum: Es gibt noch keine Karte, auf der eine Wasserphase eine eigene Entscheidung erzwingt (Wasser ist bisher Beiwerk oder Insel-Trennung).
 
 ## Spieler-Erlebnis
-- Neue Entscheidung: Im Wasserabschnitt erreichen nur der Scharfschütze (Reichweite 6) und die Fähigkeiten die Boote. Pfeil, Kanone, Blitz und Frost nicht. Scharfschützen müssen früh und gut an der Küste stehen.
+- Neue Entscheidung: Im Wasserabschnitt erreicht nur der Scharfschütze (Reichweite 6) die Boote, Fähigkeiten nicht. Pfeil, Kanone, Blitz und Frost nicht. Scharfschützen müssen früh und gut an der Küste stehen.
 - Zwei Anlegestellen: Die Verteidigung muss sich auf zwei Landungen und zwei Stadttore verteilen.
 
 ## Umfang
-- Dazu: neue Karte „Küstenwacht"; Wasser nicht bebaubar; zwei Wasserwege mit je einer Anlegestelle; nach der Landung zwei getrennte Landwege zu zwei Stadttoren; normale Gegner auf gemalten Booten; Wasserphase, in der nur Ziele ab Reichweite 5 (Scharfschütze) und Fähigkeiten treffen.
+- Dazu: neue Karte „Küstenwacht"; Wasser nicht bebaubar; zwei Wasserwege mit je einer Anlegestelle; nach der Landung zwei getrennte Landwege zu zwei Stadttoren; normale Gegner auf gemalten Booten; Wasserphase, in der nur Ziele ab Reichweite 5 (Scharfschütze) treffen. Meteor und Kälteschock treffen keine Boote (Mensch 06.12.).
 - Nicht dazu: neue Türme, neue Gegnerarten, Albtraum-Variante (eigener Brief später), Endlos.
 - Bleibt: Spielfeld 20x14, freies Raster (keine festen Bauplätze), Handy quer mit ganzer Karte, keine Vignette, Optik "Gemalt und warm".
 
 ## Details
 - Aufbau: Wasser oben und links, etwa 40 % des Felds. Stadt unten rechts. Zwei Stege, zwei Landwege, zwei Tore (wie Zwei Fronten, nur mit Wasserphase davor).
-- Mechanik (vorläufig, developer klärt): Gegner-Zustand "auf Wasser"; Türme mit Reichweite unter dem Schwellwert (Richtwert 5, Zahl in `config.js`) wählen solche Ziele nicht. Ob Fähigkeiten (Meteor, Kälteschock) im Wasser wirken, wird beim Bau geprüft. Schwellwert und Verteilung auf die Stege in `config.js`.
+- Mechanik (vorläufig, developer klärt): Gegner-Zustand "auf Wasser"; Türme mit Reichweite unter dem Schwellwert (Richtwert 5, Zahl in `config.js`) wählen solche Ziele nicht. Meteor und Kälteschock wirken nicht auf Boote im Wasser (Mensch 06.12.). Schwellwert und Verteilung auf die Stege in `config.js`.
 - Schwierigkeit: mittel-schwer, in der Kartenreihenfolge nach den Pirateninseln. Welle 20 ohne Lebensverlust muss mit optimalem Spiel möglich sein. Sims (stärkste Strategie, goldSearch) nur als Leitplanke, der Spieltest des Menschen ist der Maßstab.
 - Optik: Gemalt und warm, Tag. Blaues Meer mit Wellen, gemalte Boote mit Wippen, Hafenmauer, Steinhäuser, Burg mit Fachwerk. Vorhandene Wasser-Effekte von Wiese und Pirateninseln wiederverwenden, Neues begründen. Szene als SVG vom designer. Außenrand für breite Fenster gehört in den Entwurf, vor dem PR bei 1280/1920/2560/844 prüfen.
 - Ablauf "Neue Karte": erst grauer Weg vom developer im Raster, dann Freigabe, dann designer, keine Stil-Konzepte vorab.
@@ -27,7 +27,6 @@ Eine mittelalterliche Hafenstadt wird vom Meer aus angegriffen. Die Gegner fahre
 - Kleinste Version: grauer Weg mit zwei Wasserwegen, Landung und zwei Toren, Wasserphase mit Schwellwert-Regel.
 
 ## Offene Fragen
-- Wirken Fähigkeiten (Meteor, Kälteschock) auf Boote im Wasser?
 - Verteilung der Wellen auf die zwei Stege (abwechselnd, je Welle oder zufällig).
 - Genauer Schwellwert der Reichweite und ob Hindernisse an der Küste nötig sind.
 
