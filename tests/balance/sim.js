@@ -215,6 +215,7 @@ export function perfectRun(mapId, dt, base = PERFECT_BASE[profileOf(mapId)] ?? P
   let order = opts.order ?? (profileOf(mapId) === 'volcano' ? PERFECT_ORDER_VOLCANO : profileOf(mapId) === 'twin' ? PERFECT_ORDER_TWIN : PERFECT_ORDER);
   if (cond?.kind === 'noTower') order = order.filter((type) => type !== cond.tower);
   let lost = 0;
+  const perWave = [];
   while (s.status === 'playing' && s.wave < lastWave(mode)) {
     takeBonus(s);
     for (let again = true; again;) {
@@ -239,9 +240,10 @@ export function perfectRun(mapId, dt, base = PERFECT_BASE[profileOf(mapId)] ?? P
     const before = s.lives;
     perfectWave(s, dt, cond?.kind !== 'noAbilities');
     lost += before - s.lives;
+    perWave.push(before - s.lives); // B-297: Verlust je Welle (für die Wellen-Vorlage)
   }
   assert.equal(s.abilities.repair.uses, 0, 'keine Reparatur');
-  return { state: s, lost };
+  return { state: s, lost, perWave };
 }
 
 // Gold-Maßstab im Albtraum (30.11., Wunsch des Menschen: „Skript soll immer stark sein und die beste Strategie spielen“):
@@ -361,4 +363,50 @@ export function maxFirstRun(order, dt, mapId = 'meadow', base = 5) {
 // ids: Ausgangsliste (Standard: alle Karten).
 export function balanceMaps(key, ids = Object.keys(MAPS)) {
   return ids.filter((id) => !MAPS[id].balanceSkip?.includes(key));
+}
+
+// B-297: Wellen-Vorlage für eine neue Karte. Alle Karten teilen dieselben Wellen (waveFor); die Karte unterscheidet sich
+// durch Weglänge und die Modifikatoren enemySpeed/enemyHp. Die Vorlage nimmt die Karte mit der ähnlichsten Weglänge
+// (ohne balanceSkip 'perfect') und skaliert deren Gegnertempo mit dem Längenverhältnis, damit die Laufzeit über den Weg
+// gleich bleibt; enemyHp wird übernommen. Nur ein Startwert: der Spieltest des Menschen bleibt der Maßstab.
+//
+// Nutzung (neue Karte erst mit einfachem Weg in MAPS eintragen, dann):
+//   node -e "import('./tests/balance/sim.js').then(m => console.log(m.waveTemplate('neu')))"   // Startwerte für modifiers
+//   node -e "import('./tests/balance/sim.js').then(m => console.log(m.formatWaveReport(m.waveReport('neu', 1/30))))" // Tabelle
+// Die Tabelle nutzt das stärkste Skript (perfectRun mit Profil der Karte; mit mode 'nightmare' goldRun mit GOLD_STRATEGY,
+// sonst goldSearch) und zeigt je Wellenabschnitt den Verlust der Karte gegen die Zielkurve (= Verlust derselben Strategie
+// auf der Vorlagenkarte, oder opts.target). Positive Abweichung = die neue Karte ist dort härter. Danach enemySpeed/enemyHp
+// in config.js anpassen und erneut messen.
+export const WAVE_SEGMENTS = [[1, 5], [6, 10], [11, 15], [16, 20]];
+export const pathTiles20 = (mapId) => Math.round((createGame({ mapId }).path.length / TILE) * 10) / 10;
+export function similarMap(mapId, ids = balanceMaps('perfect')) {
+  const len = pathTiles20(mapId);
+  const dist = (id) => Math.abs(Math.log(pathTiles20(id) / len));
+  return ids.filter((id) => id !== mapId).reduce((best, id) => (best === null || dist(id) < dist(best) ? id : best), null);
+}
+export function waveTemplate(mapId, refId = similarMap(mapId)) {
+  const ref = MAPS[refId].modifiers ?? {};
+  const ratio = pathTiles20(mapId) / pathTiles20(refId);
+  const round2 = (x) => Math.round(x * 100) / 100;
+  return { ref: refId, pathTiles: pathTiles20(mapId), refPathTiles: pathTiles20(refId), enemySpeed: round2((ref.enemySpeed ?? 1) * ratio), enemyHp: ref.enemyHp ?? 1 };
+}
+export const sumSegments = (perWave, segments = WAVE_SEGMENTS) => segments.map(([a, b]) => perWave.slice(a - 1, b).reduce((x, y) => x + y, 0));
+// Verlust je Welle der stärksten Strategie einer Karte
+function strongestLost(mapId, dt, mode) {
+  if (mode === 'nightmare') {
+    const strategy = GOLD_STRATEGY[profileOf(mapId)] ?? goldSearch(mapId, dt, mode).strategy;
+    return goldRun(mapId, dt, strategy, mode).perWave;
+  }
+  return perfectRun(mapId, dt, undefined, mode).perWave;
+}
+export function waveReport(mapId, dt, { ref = similarMap(mapId), mode = 'normal', target } = {}) {
+  const sim = sumSegments(strongestLost(mapId, dt, mode));
+  const goal = target ?? sumSegments(strongestLost(ref, dt, mode));
+  return { mapId, ref, template: waveTemplate(mapId, ref), rows: WAVE_SEGMENTS.map(([a, b], i) => ({ segment: `${a}-${b}`, target: goal[i], sim: sim[i], diff: sim[i] - goal[i] })) };
+}
+export function formatWaveReport(r) {
+  const t = r.template;
+  const head = `Karte ${r.mapId} (Weg ${t.pathTiles}) nach Vorlage ${r.ref} (Weg ${t.refPathTiles}): enemySpeed ${t.enemySpeed}, enemyHp ${t.enemyHp}`;
+  const rows = r.rows.map((x) => `${x.segment.padEnd(8)}${String(x.target).padStart(4)}${String(x.sim).padStart(6)}  ${(x.diff > 0 ? '+' : '') + x.diff}`);
+  return [head, 'Wellen   Ziel   Sim  Abw.', ...rows].join('\n');
 }
