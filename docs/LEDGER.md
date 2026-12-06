@@ -991,3 +991,8 @@ Zwei designer-Läufe (freie Exploration, je 1 Runde): Bauvorlagen und Exporte un
 Nachtrag: Beide Albtraum-Entwürfe als Design-Artefakt (https://claude.ai/artifact/5h4tFvMUuTtHzXz3uxYWbQ), Land/Weg/Dächer nachts abgedunkelt (Runde 2), Exporte angepasst. Regel in designer.md/entwurf: Karten-Entwürfe immer als Artefakt.
 - B-299 (developer, Küstenwache-Albtraum Geisterflotte): Szene `coast-nm` + Figuren/Positionen (`src/scenes/coast-ghost-scene.js`), Boote/Einschlag im Geister-Look, `drift2`/`atem` in COAST_MOTION, `nm-maps/coast.js`, `nightmareObstacles` (vier Hindernisse, game.js nur im Albtraum), noNightmare entfällt.
   Zähltests (BADGE_MAX 27 -> 30, "9 -> 10 Karten", k3 max 9 -> 12) in progress/screens/render/e2e nachgezogen; `npm test` 1031 grün. test:balance: coast-Albtraum-Sims (Kanonen-Mix, Gold) rot, weil Sim keine Boote kennt; balanceSkip-Eintrag steht aus (Mensch).
+
+## 2026-12-06 · B-299 Küstenwache Albtraum: Tempo und Sim
+- Ergebnis: Albtraum-Tempo `nightmareSpeed` 1,27 (ca. 0,70 statt 0,55, Mensch); Sim-Strategie für Boote (sim.js: perfektes Spiel besteht jetzt); Gold-Test `coast` als todo in GOLD_OPEN (Sim verliert 5 Leben, Mensch schafft 0 Verlust, alle 3 Abzeichen)
+- Tests: npm test 1032, test:balance 36 grün + 3 todo, e2e 191 grün (Zähltest 9 auf 12 Abzeichen)
+- Offen: Mensch entscheidet über Live; Albtraum-Musik (`file: null`); Elite-Werte der Küste ungeprüft

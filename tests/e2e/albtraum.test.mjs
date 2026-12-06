@@ -58,7 +58,8 @@ test('B-184 1280x800: Umschalter, Slots, Albtraum-Knopf und Gold-Chip in Sollgr�
   // B-284: gewählt ist die Zwergenmine, die Abzeichen stehen in den offenen Zeilen des Buchs
   // B-287a: Zwergenmine hat Albtraum, beide Zeilen von Kapitel 3 (Ring, Zwergenmine) offen mit je drei Abzeichen
   // B-291: Pirateninseln haben Albtraum, drei offene Zeilen mit je drei Abzeichen
-  assert.equal(await page.locator('.map-tab:not(.locked) .ob-rating svg').count(), 9, 'dreimal drei Abzeichen');
+  // B-299: Küstenwache hat Albtraum, vier offene Zeilen mit je drei Abzeichen
+  assert.equal(await page.locator('.map-tab:not(.locked) .ob-rating svg').count(), 12, 'viermal drei Abzeichen');
   const slot = await box(page, '.map-tab:not(.locked) .ob-rating svg');
   assert.deepEqual([Math.round(slot.width), Math.round(slot.height)], [24, 24]);
   assert.ok(await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight), 'kein Scrollen');
