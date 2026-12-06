@@ -256,3 +256,12 @@ Reihenfolge und Spuren: Spur A (developer) B-292 dann B-293; Spur B (designer) B
 - Idee: Neue Karte startet mit dem Wellenprofil der ähnlichsten Karte, skaliert nach Weglänge und Gegnertempo; die Sim zeigt nur die Abweichung zur Zielkurve. Balancing-Ausnahmen kommen aus Karten-Flags (B-292). Der Spieltest des Menschen bleibt der Maßstab.
 - Akzeptanzkriterien:
   - Hilfsfunktion in `tests/balance/sim.js` plus Beispiel an einer bestehenden Karte; Balancing-Zahlen bestehender Karten unverändert.
+
+### B-298: Karte „Küstenwacht“, Teil A: grauer Weg und Wasserregel (nur Testserver)
+- Status: freigegeben (Mensch 06.12. „du entscheidest“; Teil B Optik erst nach Freigabe des grauen Wegs)
+- Aufwand: L
+- Idee: Brief `docs/design/briefs/kuestenwacht.md`. Grauer Weg im Raster: Wasser oben/links (~40 %, nicht bebaubar), zwei Wasserwege mit je einer Anlegestelle, zwei Landwege zu zwei Stadttoren. Gegner im Wasserabschnitt sind nur für Türme ab Reichweite 5 (Schwellwert in `config.js`, entschieden 06.12.) als Ziel wählbar; Meteor und Kälteschock treffen dort nicht. Wellen kommen zeitversetzt mit Zufall (fester Seed testbar) auf beiden Stegen.
+- Akzeptanzkriterien:
+  - Test: im Wasser trifft nur der Scharfschütze, an Land alle Türme; Meteor/Kälteschock ignorieren Boote.
+  - Beide Landungen und Tore funktionieren; Leben-Verlust an beiden Toren; Karten-Flags nach Checkliste, nur Testserver (nicht in der Kartenreihe live).
+  - Perfektes Spiel bis Welle 20 als Leitplanke (Sim), Mensch macht den Spieltest.
