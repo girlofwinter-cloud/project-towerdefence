@@ -166,8 +166,11 @@ export function endlessUnlocked(progress, mapId) {
 }
 
 // B-182: Albtraum-Modus einer Karte ist offen, sobald sie im Normalmodus alle Sterne hat.
+// Geheimer Code (secret.js): setNightmareOpenAll(true) öffnet den Albtraum aller Karten, ohne den Fortschritt zu ändern.
+let nightmareOpenAll = false;
+export function setNightmareOpenAll(on) { nightmareOpenAll = !!on; }
 export function isNightmareUnlocked(progress, mapId) {
-  return NIGHTMARE_MAP_ORDER.includes(mapId) && mapProgress(progress, mapId).stars >= STAR_LIVES_SHARE.length;
+  return NIGHTMARE_MAP_ORDER.includes(mapId) && (nightmareOpenAll || mapProgress(progress, mapId).stars >= STAR_LIVES_SHARE.length);
 }
 
 // Kapitel-Freischaltung (05.12.): Kapitel 1 ist immer offen, jedes weitere, sobald jede Karte des vorigen Kapitels

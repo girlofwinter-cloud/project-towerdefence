@@ -50,3 +50,21 @@ test('Mit Schalter sind alle Karten offen, ohne nur Kapitel 1', () => {
   assert.equal(MAP_ORDER.every((id) => isMapOpen(p, id, true)), true);
   assert.equal(MAP_ORDER.every((id) => isMapOpen(p, id, false)), false);
 });
+
+test('Albtraum: mit Code auf jeder Albtraum-Karte offen, Fortschritt bleibt leer', async () => {
+  const { isNightmareUnlocked, setNightmareOpenAll, NIGHTMARE_MAP_ORDER } = await import('../src/progress.js');
+  const p = emptyProgress();
+  try {
+    assert.equal(NIGHTMARE_MAP_ORDER.some((id) => isNightmareUnlocked(p, id)), false);
+    setNightmareOpenAll(true);
+    assert.equal(NIGHTMARE_MAP_ORDER.every((id) => isNightmareUnlocked(p, id)), true);
+    assert.equal(isNightmareUnlocked(p, 'gibtsnicht'), false);
+    assert.deepEqual(p, emptyProgress());
+  } finally { setNightmareOpenAll(false); }
+});
+
+test('Code ist „makeitso“, Großschreibung egal', () => {
+  assert.equal(SECRET.keys.join(''), 'makeitso');
+  const c = createKeyCode();
+  assert.equal([...'MaKeItSo'].map((k) => c.feed(k)).pop(), true);
+});

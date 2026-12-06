@@ -12,10 +12,11 @@ export function saveSecretOpen(storage, on) {
 
 // Tastenfolge erkennen: feed(key) gibt true, wenn die Folge gerade vollständig eingegeben wurde.
 // Falsche Taste setzt zurück (zählt aber als Anfang, falls sie die erste Taste der Folge ist).
-export function createKeyCode(keys = SECRET.keys) {
+export function createKeyCode(keys = SECRET.keys.map((k) => k.toLowerCase())) {
   let pos = 0;
   return {
-    feed(key) {
+    feed(rawKey) {
+      const key = String(rawKey ?? '').toLowerCase();
       if (key === keys[pos]) pos += 1;
       else pos = key === keys[0] ? 1 : 0;
       if (pos === keys.length) { pos = 0; return true; }

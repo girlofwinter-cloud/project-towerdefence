@@ -998,6 +998,9 @@ Nachtrag: Beide Albtraum-Entwürfe als Design-Artefakt (https://claude.ai/artifa
 - Offen: Mensch entscheidet über Live; Albtraum-Musik (`file: null`); Elite-Werte der Küste ungeprüft
 
 ## Geheimer Code: alle Karten frei (06.12., agent/unlock-hintertuer)
-- Neu `src/secret.js` (Tastenfolge ↑↑↓↓←→←→ auf dem Startbildschirm oder 5× schnell auf den Titel tippen), Schalter in localStorage `td-secret-v1`, gleiche Eingabe schaltet zurück, danach Neuladen.
+- Neu `src/secret.js` (Tastenfolge „makeitso“ tippen auf dem Startbildschirm oder 5× schnell auf den Titel tippen), Schalter in localStorage `td-secret-v1`, gleiche Eingabe schaltet zurück, danach Neuladen.
 - Wirkt wie `ALL_MAPS_OPEN` (nur Normal-Karten); Albtraum, Endlos, Belohnungen bleiben verdient. Werte in `SECRET` (config.js).
 - Tests: `tests/secret.test.js`; `npm test` grün (1037). e2e grün (191).
+
+## Geheimer Code öffnet auch Albtraum (06.12., agent/unlock-albtraum)
+- Rückmeldung: Code öffnete Küstenwache-Albtraum nicht. `setNightmareOpenAll` in progress.js (vom Code-Schalter gesetzt), Fortschritt bleibt unverändert; Test in `tests/secret.test.js`. `npm test` und e2e grün.
