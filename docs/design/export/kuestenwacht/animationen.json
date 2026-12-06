@@ -82,5 +82,11 @@
   "bewegung": "hin und zurück: y 0 -> 46 px (Straße entlang), ease-in-out",
   "quelle": "NEU (S): Stadtbewohner"
  },
- "reduziertBewegung": "prefers-reduced-motion: alle stehen in der Anfangslage; rise Deckkraft 0.6 stehend; ember und leap unsichtbar"
+ "reduziertBewegung": "prefers-reduced-motion: alle stehen in der Anfangslage; rise Deckkraft 0.6 stehend; ember und leap unsichtbar",
+ "gegnerboote": {
+  "hinweis": "Boote nutzen vorhandene Klassen: bob (Boot, Periode 2.6 s, 3.2 px, Phase je Boot verschieden) und schaum (Kielwasser, 3.2 s, x/y 0 -> 4 px). Kielwasser-v schaum-Bewegung in Fahrtrichtung vertikal (y 0 -> 4 px).",
+  "boot": "bob",
+  "kielwasser": "schaum",
+  "einschlag": "kugel + fontaene (ball/splash 3.6 s) und ring wie in der Seeschlacht, auf Position e.x, e.y + 8"
+ }
 }

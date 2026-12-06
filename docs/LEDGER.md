@@ -924,3 +924,7 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 ## 2026-12-06 · designer · Küstenwacht Mauer ohne Lücken
 - Lücken zwischen Mauerstücken, Torhäusern und Ecktürmen geschlossen (Mauerstücke hatten alte Maße), Südmauer auf 16 px Höhe.
 - Export neu (1522 Elemente, parseFigure ok), Bauvorlage mit Abschnitt "Anschlüsse ohne Lücke"; Canvas Version 1796567000-c07a.
+
+## 2026-12-06 · designer · Küstenwacht Gegnerboote
+- Gegnerboote nachgeliefert: normal und groß, waagerecht (Bug rechts, spiegelbar) und senkrecht (Bug unten), je mit Kielwasser; Ursprung am Fußpunkt des Gegners, bob/schaum/ring wiederverwendet. Albtraum später.
+- 8 neue Figuren (parseFigure ok), gegnerboote-positionen.json, Bauvorlage-Abschnitt "Gegnerboote"; Canvas Version 1796567850-8574.

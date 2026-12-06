@@ -246,5 +246,37 @@
  "schaum": {
   "elemente": 2,
   "klasse": "schaum"
+ },
+ "boot-h": {
+  "elemente": 6,
+  "klasse": "bob"
+ },
+ "boot-v": {
+  "elemente": 6,
+  "klasse": "bob"
+ },
+ "boot-gross-h": {
+  "elemente": 12,
+  "klasse": "bob"
+ },
+ "boot-gross-v": {
+  "elemente": 8,
+  "klasse": "bob"
+ },
+ "kielwasser-h": {
+  "elemente": 4,
+  "klasse": "schaum"
+ },
+ "kielwasser-v": {
+  "elemente": 4,
+  "klasse": "schaum"
+ },
+ "kielwasser-gross-h": {
+  "elemente": 4,
+  "klasse": "schaum"
+ },
+ "kielwasser-gross-v": {
+  "elemente": 4,
+  "klasse": "schaum"
  }
 }
