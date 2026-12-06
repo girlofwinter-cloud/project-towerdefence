@@ -11,6 +11,7 @@
     "test:balance": "node --test tests/balance/balance-*.test.js tests/balance/albtraum.test.js",
     "test:endless": "node --test tests/endless/*.test.js tests/balance/endless*.test.js tests/e2e/endlos/*.test.mjs",
     "test:e2e": "node --test tests/e2e/*.test.mjs",
+    "kontaktbogen": "node tools/kontaktbogen.mjs",
     "test:all": "npm test && npm run test:balance && npm run test:e2e"
   },
   "engines": {
