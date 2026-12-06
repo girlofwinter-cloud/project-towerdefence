@@ -46,7 +46,7 @@ for (const mapId of MAPS_NIGHTMARE) {
 // Stand 30.11. (Albtraum ohne Segen, weakCount 1.5, heavyHpCap 1.15): alle Karten außer Zwei Fronten (Welle 20) erreichen das Ziel;
 // Karten in GOLD_OPEN laufen als todo (gemeldet, CI bleibt grün), bis die Schaffbarkeit geklärt ist.
 // Erreicht eine Karte das Ziel, wird sie aus GOLD_OPEN gestrichen; danach darf sie nicht mehr zurück.
-const GOLD_OPEN = ['twin', 'race']; // race: B-277, Gold-Spiel Welle 20 verloren (5 Leben), Zahlen entscheidet der Mensch
+const GOLD_OPEN = ['twin', 'race', 'coast']; // race: B-277, Gold-Spiel Welle 20 verloren (5 Leben), Zahlen entscheidet der Mensch; coast: B-299, Sim verliert 5 Leben, Mensch schafft es ohne Lebensverlust (06.12., Tempo 0,70)
 for (const mapId of balanceMaps('nightmareGold', NIGHTMARE_MAP_ORDER)) {
   test(`Albtraum ${mapId}: bestes Spiel mit Gold-Bedingung gewinnt ohne Lebensverlust (dt 1/30)`,
     { todo: GOLD_OPEN.includes(mapId) && 'Gold-Maßstab noch nicht erreicht' }, (t) => {

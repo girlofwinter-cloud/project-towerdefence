@@ -34,6 +34,9 @@ export function modeModifiers(mode, mapId) {
   // B-281: Karten-eigener Albtraum-Faktor für einzelne Gegnertypen in frühen Wellen (MAPS[id].nightmareEarlyHp)
   const early = mapId && Object.hasOwn(MAPS, mapId) ? MAPS[mapId].nightmareEarlyHp : null;
   if (early) out.earlyHp = early;
+  // B-299: Karten-eigener Albtraum-Tempofaktor (MAPS[id].nightmareSpeed), mal Karten-Tempo
+  const speed = mapId && Object.hasOwn(MAPS, mapId) ? MAPS[mapId].nightmareSpeed : null;
+  if (speed) out.enemySpeed = mapModifiers(mapId).enemySpeed * speed;
   return out;
 }
 // B-236: Modifikatoren aus Karte und Modus neu berechnen und die gewählten Boni (state.bonuses) daraufrechnen.
@@ -148,7 +151,7 @@ export function createGame({ mapId, mode, seed, ...overrides } = {}) {
     // alle Wege; B-282: Tunnelkacheln des Hauptwegs (zwischen Ein- und Ausgang) bleiben bebaubar
     blocked: new Set([...visiblePathTiles(waypoints, MAPS[id].tunnels), ...extraPaths.flatMap((w, i) => [...visiblePathTiles(w, MAPS[id].extraTunnels?.[i])])]),
     nextLane: 0, // Zähler für die abwechselnde Wegwahl neuer Gegner
-    obstacles: new Set((MAPS[id].obstacles || []).map(([c, r]) => `${c},${r}`)), // Bäume/Felsen (kein Weg)
+    obstacles: new Set([...(MAPS[id].obstacles || []), ...(nightmare ? MAPS[id].nightmareObstacles || [] : [])].map(([c, r]) => `${c},${r}`)), // B-299: nightmareObstacles nur im Albtraum; Bäume/Felsen (kein Weg)
     water: new Set((MAPS[id].water || []).map(([c, r]) => `${c},${r}`)), // B-104: Fluss und See (nicht bebaubar)
     lava: new Set((MAPS[id].lava || []).map(([c, r]) => `${c},${r}`)), // B-030: Lavafluss und Lavatümpel (nicht bebaubar)
     gravel: new Set((MAPS[id].gravel || []).map(([c, r]) => `${c},${r}`)), // Kiesbett der Rennstrecke (nicht bebaubar)

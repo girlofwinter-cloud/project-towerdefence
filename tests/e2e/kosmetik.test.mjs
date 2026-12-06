@@ -60,7 +60,7 @@ test('Aussehen: frisch freigeschaltet = an, gesperrte Einträge mit Grund und Fo
     assert.match(byKey[`night:${id}`].label, /, gesperrt$/);
   }
   assert.equal(byKey.gold.disabled, true);
-  assert.match(await page.textContent('#cosmetics .cos-prog'), /Gold auf 2 \/ 9 Karten/); // B-291: Pirateninseln mit Albtraum
+  assert.match(await page.textContent('#cosmetics .cos-prog'), /Gold auf 2 \/ 10 Karten/); // B-299: Küstenwache dazu; B-291: Pirateninseln mit Albtraum
   assert.match(await page.textContent('#cosmetics'), /Gold im Albtraum nötig/);
   assert.deepEqual(errors, []);
 });

@@ -102,6 +102,7 @@ export const OBSTACLE_REASON = 'Hier wächst ein Baum oder liegt ein Fels';
 // B-292: Karten-Flags (alle optional; Tests laufen über MAPS und lesen sie, eine neue Karte braucht keine Test-Änderung):
 //   noNightmare      kein Albtraum (zählt nicht für Abzeichen, Kosmetik, Albtraum-Tests)
 //   noEndless        nicht im Endlos-Modus
+//   nightmareObstacles  zusätzliche Hindernisse [[spalte, zeile], …] nur im Albtraum-Modus (B-299)
 //   islands          Bauen nur auf Inseln (alles andere Wasser)
 //   tunnels          Stollen im Weg (Gegner im Stollen unsichtbar)
 //   lava, hazards    Lava im Feld bzw. Gefahr (Hai) auf Brückenkacheln
@@ -539,7 +540,8 @@ export const MAPS = {
     // Ausnahme von der Regel "2 bis 4 Hindernisse": Karten mit city (Test game.test.js B-103)
     obstacles: [[7, 5], [15, 10], [6, 13], [17, 1], [19, 2], [16, 3], [18, 7], [16, 8], [19, 9], [17, 10], [16, 13], [18, 0]],
     landings: { seed: 298, jitter: 3 },
-    noNightmare: true,
+    nightmareObstacles: [[9, 5], [5, 9], [13, 10], [9, 12]], // B-299 Geisterflotte (Mensch 06.12. freigegeben): Geisterwrack, Grabstein, Anker, Irrlichtfels; nur Albtraum, nie auf Weg, Wasserweg oder Steg
+    nightmareSpeed: 1.27, // B-299 (Mensch 06.12.: Albtraum "etwas schneller", ca. 0,7): Gegner-Tempo mal 1,27 (0,55 -> ca. 0,70); nur Albtraum
     noEndless: true,
     // Startwert (Messung 06.12., dt 1/30): Fast die Hälfte des Wegs ist Wasser, dort trifft nur die Kanone, deshalb viel langsamer
     // als Zwei Fronten (0,9). Bei 0,6 gewinnt goldSearch (normal) ohne Lebensverlust, das einfache perfectRun verliert 8 Leben;
@@ -880,6 +882,8 @@ export const COAST_MOTION = {
   spin: { period: 6, pivots: { 'strudel-auge-l': [-6.8, -4.4], 'strudel-auge-r': [6.8, -4.4] } },
   rise: { period: 6, peak: 0.15, alpha: 0.9, shift: [40, -60], scale: [0.6, 1.5], still: 0.6 },
   drift: { period: 9, shift: [18, -6] },
+  drift2: { period: 16, shift: [-26, 4] }, // B-299 Geisterflotte: Nebelbänder, langsamer, Gegenrichtung (Parallax)
+  atem: { period: 7, alpha: [0.6, 1], still: 0.85 }, // B-299: Nebelbänder atmen (Deckkraft), reduced: stehend 0,85
   flick: { period: 0.5, scale: [0.88, 1.14] },
   ember: { period: 2.4, peak: 0.2, shift: [12, -40] },
   flash: { period: 3.6, on: 0.12, grow: 1.25 },
@@ -2329,6 +2333,7 @@ export const SOUND = {
         graveyard: { file: 'music-nightmare-graveyard', gain: 2.55 }, // Casket (Mensch 05.12.), RMS 0,049 (leise Aufnahme)
         race:    { file: 'music-nightmare-race', gain: 0.46 }, // Hyper Ultra-Racing (Mensch 05.12.), RMS 0,385; +3 dB (Mensch: zu leise)
         mine:    { file: null, gain: 1 }, // B-287a: Albtraum-Musik offen (Brief), bis dahin Kartentitel
+        coast: { file: null, gain: 1 }, // B-299: Albtraum-Musik offen (Mensch lädt), bis dahin Kartentitel
         pirates: { file: null, gain: 1 }, // B-291: Albtraum-Musik offen, bis dahin Kartentitel
       },
       menu: 'twin', // B-284: Startbildschirm in der Albtraum-Ansicht spielt den Albtraum-Titel dieser Karte (mit dessen gain)
@@ -2357,6 +2362,7 @@ export const GOLD_CONDITIONS = {
   race:    { kind: 'noAbilities', label: 'ohne Fähigkeiten' }, // B-277: Albtraum auf dem Ring, Regel wie überall
   mine:    { kind: 'noAbilities', label: 'ohne Fähigkeiten' }, // B-287a: Bergwerk-Albtraum, Regel wie überall (Brief)
   pirates: { kind: 'noAbilities', label: 'ohne Fähigkeiten' }, // B-291: Pirateninseln-Albtraum, Regel wie überall
+  coast:   { kind: 'noAbilities', label: 'ohne Fähigkeiten' }, // B-299: Küstenwache-Albtraum (Geisterflotte), Regel wie überall
 };
 
 // B-183: Albtraum-Abzeichen je Karte, Index + 1 = Stufe (1 Bronze: Welle 20 geschafft, 2 Silber: ohne Lebensverlust,

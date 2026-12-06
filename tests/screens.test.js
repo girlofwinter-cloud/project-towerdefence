@@ -133,15 +133,15 @@ test('mapSelectValue/parseMapSelectValue: Karte und Modus hin und zurück', () =
 
 
 // ---------- B-184: Abzeichen in Kartenauswahl und Siegbildschirm ----------
-test('B-184: Zähler zählt Abzeichen über alle Karten (0..27), Slot-Labels je Stufe', async () => {
+test('B-184: Zähler zählt Abzeichen über alle Karten (0..30), Slot-Labels je Stufe', async () => {
   const { badgeCounterText, badgeSlots } = await import('../src/screens.js');
   const { BADGE_MAX } = await import('../src/progress.js');
-  assert.equal(BADGE_MAX, 27); // B-291: 9 Karten mit Albtraum
-  assert.equal(badgeCounterText(emptyProgress()), 'Abzeichen 0 / 27');
+  assert.equal(BADGE_MAX, 30); // B-299: 10 Karten mit Albtraum
+  assert.equal(badgeCounterText(emptyProgress()), 'Abzeichen 0 / 30');
   const p = { maps: {}, nightmare: { [M0]: { bestWave: 20, badge: 3 }, [M1]: { bestWave: 20, badge: 1 } } };
-  assert.equal(badgeCounterText(p), 'Abzeichen 4 / 27');
+  assert.equal(badgeCounterText(p), 'Abzeichen 4 / 30');
   const all = { maps: {}, nightmare: Object.fromEntries(MAP_ORDER.map((id) => [id, { bestWave: 20, badge: 3 }])) };
-  assert.equal(badgeCounterText(all), 'Abzeichen 27 / 27');
+  assert.equal(badgeCounterText(all), 'Abzeichen 30 / 30');
   const slots = badgeSlots(p, M1);
   assert.deepEqual(slots.map((x) => [x.tier, x.reached]), [[1, true], [2, false], [3, false]]);
   assert.equal(slots[0].label, `Bronze: Welle ${MAX_WAVES} im Albtraum`);
@@ -191,7 +191,7 @@ test('B-185 cosmeticsView: je Karte ein Nacht-Look, frisch frei = an, gesperrt m
   const r0 = v.night.find((r) => r.mapId === M0);
   assert.deepEqual([r0.unlocked, r0.on, r0.reason], [false, false, COS_LOCKED_NIGHT]);
   assert.match(r0.label, /, gesperrt$/);
-  assert.deepEqual([v.gold.unlocked, v.gold.on, v.gold.reason, v.gold.progressText], [false, false, COS_LOCKED_GOLD, 'Gold auf 1 / 9 Karten']);
+  assert.deepEqual([v.gold.unlocked, v.gold.on, v.gold.reason, v.gold.progressText], [false, false, COS_LOCKED_GOLD, 'Gold auf 1 / 10 Karten']);
 });
 
 test('B-185 cosmeticsHtml: gesperrter Schalter disabled mit „gesperrt“ im Label, Fortschritt nur bis 7 / 7', () => {
@@ -199,7 +199,7 @@ test('B-185 cosmeticsHtml: gesperrter Schalter disabled mit „gesperrt“ im La
   assert.equal((html.match(/role="switch"/g) || []).length, NIGHTMARE_MAP_ORDER.length + 1); // B-266
   assert.match(html, new RegExp(`data-key="night:${M0}" aria-checked="false" aria-label="Albtraum-Look ${MAPS[M0].name}, gesperrt" disabled`));
   assert.match(html, new RegExp(`data-key="night:${M1}" aria-checked="true" aria-label="Albtraum-Look ${MAPS[M1].name}, an">`));
-  assert.match(html, /Gold auf 1 \/ 9 Karten/);
+  assert.match(html, /Gold auf 1 \/ 10 Karten/);
   assert.match(html, /aria-valuenow="1"/);
   const all = cosmeticsHtml(cosmeticsView(goldOn(MAP_ORDER)));
   assert.doesNotMatch(all, /disabled|cos-prog|gesperrt/);
@@ -290,7 +290,7 @@ test('B-191 cosmeticsHtml: Unterzeile „Frei“ ohne Stilname bzw. eigener Stuf
   assert.doesNotMatch(v0.text, new RegExp(NM_STYLE_NAME[M0]), 'Vorschau-Text ohne Stilname');
   const vg = cosPreviewView(view, 'gold');
   assert.deepEqual([vg.kind, vg.state], ['gold', 'Gesperrt']);
-  assert.match(vg.unlockText, /Gold auf 1 \/ 9 Karten/);
+  assert.match(vg.unlockText, /Gold auf 1 \/ 10 Karten/);
   assert.equal(cosPreviewView(view, 'quatsch').key, `night:${M0}`, 'unbekannt: erste Zeile');
 });
 
@@ -795,7 +795,7 @@ test('B-266/B-277 race: Albtraum-Knopf, Albtraum-Ansicht und Albtraum-Abzeichen 
   assert.ok(cosmeticsView(all).night.some((r) => r.mapId === 'race'));
   const p = { maps: {}, nightmare: Object.fromEntries(MAP_ORDER.map((id) => [id, { bestWave: MAX_WAVES, badge: 3 }])) };
   assert.equal(badgeCount(p), BADGE_MAX);
-  assert.equal(BADGE_MAX, 27); // B-291: 9 Karten mit Albtraum
+  assert.equal(BADGE_MAX, 30); // B-299: 10 Karten mit Albtraum
   assert.ok(!ENDLESS_MAP_ORDER.includes('race'));
   assert.ok(!endlessCards(all).some((c) => c.id === 'race'));
   const v = bookB(mapCards(all).find((c) => c.id === 'race'), 'normal', all);
@@ -997,8 +997,8 @@ test('B-284 Teil B chapterView: Kopf „Kapitel N“ (Albtraum mit Zusatz), Summ
   assert.deepEqual([n.chap, n.title, n.sum, n.max], ['Kapitel 1', 'Aufbruch', 6, 9]);
   const nm = chapterView('k1', 'nightmare', p, { mapsOpen: true });
   assert.deepEqual([nm.chap, nm.sum, nm.max, nm.sumLabel], ['Kapitel 1 · Albtraum', 2, 9, '2 von 9 Abzeichen']);
-  assert.equal(chapterView('k3', 'nightmare', p).max, 9, 'B-287a/B-291: Zwergenmine und Pirateninseln mit Albtraum zählen mit');
-  withoutNightmare('mine', () => assert.equal(chapterView('k3', 'nightmare', p).max, 6, 'Zwergenmine ohne Albtraum zählt nicht'));
+  assert.equal(chapterView('k3', 'nightmare', p).max, 12, 'B-287a/B-291: Zwergenmine und Pirateninseln mit Albtraum zählen mit');
+  withoutNightmare('mine', () => assert.equal(chapterView('k3', 'nightmare', p).max, 9, 'Zwergenmine ohne Albtraum zählt nicht'));
   assert.equal(chapterView('xx', 'normal', p), null);
   assert.equal(NM_REG_LOCKED, 'Albtraum öffnet mit 3 Sternen auf einer Karte');
 });
@@ -1009,15 +1009,15 @@ test('B-284 Teil C shelfView Albtraum: Abzeichen-Summe nur über Karten mit Albt
   const v = shelfView(p, 'nightmare', { mapsOpen: true });
   const [k1, , k3] = v.books;
   assert.deepEqual([k1.sum, k1.max], [2, 9]);
-  assert.deepEqual([k3.sum, k3.max], [0, 9], 'B-287a/B-291: Zwergenmine und Pirateninseln zählen mit');
-  assert.deepEqual([v.sum, v.max], [2, 27]);
+  assert.deepEqual([k3.sum, k3.max], [0, 12], 'B-287a/B-291: Zwergenmine und Pirateninseln zählen mit');
+  assert.deepEqual([v.sum, v.max], [2, 30]);
   assert.match(k1.label, /2 von 9 Abzeichen/);
   const [meadow, ice] = k1.maps;
   assert.deepEqual([meadow.nmLock, ice.nmLock, k3.maps[1].nmLock], [null, NM_LOCK_SHORT, NM_LOCK_SHORT]);
   // B-287a: Karte ohne Albtraum (künstlich gesetzte Flag) zählt nicht und zeigt „nur Normal“
   withoutNightmare('mine', () => {
     const w = shelfView(p, 'nightmare', { mapsOpen: true });
-    assert.deepEqual([w.books[2].sum, w.books[2].max, w.max], [0, 6, 24], 'Zwergenmine zählt nicht (B-291: Pirateninseln zählen)');
+    assert.deepEqual([w.books[2].sum, w.books[2].max, w.max], [0, 9, 27], 'Zwergenmine zählt nicht (B-291/B-299: Pirateninseln und Küstenwache zählen)');
     assert.equal(w.books[2].maps[1].nmLock, NM_ONLY_NORMAL);
     assert.match(w.books[2].maps[1].label, /nicht vorhanden, nur Normal/);
   });

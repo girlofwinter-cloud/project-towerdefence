@@ -16,13 +16,14 @@ import { nightmareOf } from './nm-maps/index.js';
 import { setHalo } from './sprites.js';
 import { withAlpha } from './svg-figure.js';
 import { lavaGeometry, lavaGlowSpots, drawLavaGlow } from './render-lava.js';
-import { drawCoastMotion, trackBoats, drawLandedBoats, drawBoatUnder, trackSplashes, drawSplashes } from './painted-coast.js';
+import { drawCoastMotion, setCoastGhost, trackBoats, drawLandedBoats, drawBoatUnder, trackSplashes, drawSplashes } from './painted-coast.js';
 import { rasterizeScene, drawPirateMotion, drawShark, sharkLeaps, sceneFor, hasUnderlay, drawUnderlay, drawSeaRaster } from './painted-pirates.js';
 
 // Stil 1: ganzer Canvas (Feld + Rand). Zeichnet den Rand und verschiebt das Feld um FRAME_MARGIN;
 // render() selbst rechnet weiter in Feldkoordinaten (Eingabe: main.js zieht den Rand ab).
 export function renderView(ctx, state, ui) {
   paintLook = nightOn(state, ui) ? 'nightmare' : 'normal';
+  setCoastGhost(paintLook === 'nightmare'); // B-299: Geisterflotte im Albtraum
   if (!paintedFor(state, ctx)) drawFramePlain(ctx, state);
   ctx.save();
   ctx.translate(FRAME_MARGIN, FRAME_MARGIN);
@@ -223,7 +224,7 @@ export function drawSideMotion(ctx, state, ui) {
     }
     drawPirateMotion(ctx, now() / 1000, !!(ui && ui.reducedMotion), sharkBiteOf(state), look); // B-289: Kringel im Rand
   }
-  if (MAPS[state.mapId]?.theme?.painted?.scene === 'coast' && painted?.status === 'ready') drawCoastMotion(ctx, now() / 1000, !!(ui && ui.reducedMotion)); // B-298: Boote, Möwen, Rauch im Rand
+  if (MAPS[state.mapId]?.theme?.painted?.scene === 'coast' && painted?.status === 'ready') drawCoastMotion(ctx, now() / 1000, !!(ui && ui.reducedMotion), look === 'nightmare'); // B-298: Boote, Möwen, Rauch im Rand
   return true;
 }
 // Fertiges Bild einer Karte samt Lage des Canvas darin (Geräte-px), für #backdrop in main.js; null solange keins da ist
@@ -298,6 +299,7 @@ function drawPainted(ctx, e) {
 export function render(ctx, state, ui) {
   const reduced = !!(ui && ui.reducedMotion);
   paintLook = nightOn(state, ui) ? 'nightmare' : 'normal';
+  setCoastGhost(paintLook === 'nightmare'); // B-299: Geisterflotte im Albtraum
   // Partikel aus dem Zustand ableiten (nur lesen), danach Shake-Versatz bestimmen.
   updateFx(state, reduced);
   const sx = shakeX();
