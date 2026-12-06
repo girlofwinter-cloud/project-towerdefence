@@ -42,7 +42,7 @@ const md = [
   ...t.type.groups.flatMap((g) => g.styles.map((s) =>
     `| \`${s.name}\` | ${s.family ?? g.family} | ${s.fontSize} | ${s.lineHeight} | ${cell(s.sample)} | ${cell(s.usage)} |`)),
 ];
-for (const [key, title] of FAMILIES) {
+for (const [key, title] of [...FAMILIES, ['prop', 'Props (Prop-Bibliothek, B-294)']]) {
   const fam = t[key];
   if (!fam) continue;
   md.push('', `## ${title}`, '');

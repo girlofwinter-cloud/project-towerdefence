@@ -867,6 +867,10 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 - Ergebnis: Wunsch des Menschen, Teile der Pirateninseln-Albtraum-Szene für künftige Eis-Karten wiederverwendbar zu machen, in B-294 und Inventur ergänzt; nur Doku
 - Tests: keine (nur Doku)
 
+## 2026-12-06 · B-294 Prop-Bibliothek Bau (developer)
+- Ergebnis: src/props.js (17 Teile: 12 Normal-Teile inkl. neu Palme/Busch/Farn/Laterne/Zaun/Kristall/Welle, Eis-Gruppe), Farbsätze PROP_PALETTES (config.js), docs/design/system/props/ (SVG + README), Tokens prop.<teil>.tag/.nacht, Abgleich-Regel, Bauvorlage-Zeile "Props:"; Wiese und alle Karten bauen PINE/ROUND/BARE/ROCK/Brücke aus props.js
+- Tests: tests/props.test.js (11 neu); npm test 993 grün, e2e 169 grün; SVG aller 9 Karten in Normal und Albtraum vor/nach Umbau byte-identisch
+- Offen: Pirateninseln-Szenen bewusst nicht umgebaut; Albtraum-Kopien in nm-maps noch nicht auf props.js umgestellt
 ## 2026-12-06 · B-297 Wellen-Vorlage (developer)
 - Ergebnis: sim.js: similarMap, waveTemplate (Tempo nach Weglänge skaliert), waveReport/formatWaveReport (Verlust je Wellenabschnitt gegen Zielkurve), perfectRun liefert perWave; Nutzung als Kommentar in sim.js (B-296 noch nicht gemergt)
 - Tests: game.test.js (Vorlage), balance-wellenvorlage.test.js (Beispiel fork); npm test und test:balance grün
@@ -875,4 +879,5 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 - Ergebnis: fertig, Branch agent/b296-checkliste; Abschnitt "Neue Karte" im Pipeline-Skill, Skript tools/kontaktbogen.mjs (Playwright, Testseite, 4 Größen, Normal und Albtraum, HTML-Bogen), Ordner kontaktbogen/ in .gitignore
 - Tests: npm test grün, neuer Test tests/kontaktbogen.test.js (Argumente, Dateinamen, Bogen); Skript mit pirates ausprobiert
 - Entscheidungen/Abweichungen: npm-Skript "kontaktbogen" in package.json (keine Abhängigkeit); Test-Panel der Testseite ist auf den Bildern sichtbar
+
 

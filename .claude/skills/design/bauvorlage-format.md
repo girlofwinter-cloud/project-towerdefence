@@ -27,6 +27,7 @@ Fläche: <Link zur Bauteil-Bibliothek>#<Bereich>-<Element>. Backlog: B-<nr>. Sta
 Große statische Optik (Kartenhintergrund, Außenrand) nicht als Pfadliste, sondern als exportierte SVG-Datei, die `src/svg-figure.js` parst; hier nur Dateiname, Koordinatensystem und Einbindung nennen. Der developer codet nur Animation und Spielabhängiges.
 SVG-Pfade, HTML und CSS zum direkten Übernehmen (Codeblöcke). Canvas: `new Path2D('…')` mit Bezugsbox (w × h) und Drehpunkt.
 Farben im Code als Token (`var(--ink)`, `THEME.ink`), solange es die Tokens im Code noch nicht gibt, als Hex mit Token-Name im Kommentar.
+Props: Teile der Prop-Bibliothek (`docs/design/system/props/`, Liste in `props/README.md`) werden nicht neu gezeichnet, sondern per Zeile genannt: `Props: tanne@schnee x12 an Kacheln (2,3) (5,9) …, palme x6, laterne x4 (Nacht)`. Name, Variante (`@schnee`, `@augen`), Anzahl und Ort in Kacheln; Farbsatz `tag` oder `nacht` steht dabei, wenn er vom Normal-Look der Karte abweicht. Fehlt ein Teil, erst in die Bibliothek aufnehmen (`src/props.js`, Prop-SVG, Tokens `prop.<teil>.tag/.nacht`), dann verweisen.
 Bauten, Figuren und Deko (Karten-Rand, Hindernisse, Gebäude) immer als fertig gezeichnete SVG-Form im gemalten Stil, nie nur als Maßtabelle mit Rechtecken: Q-/C-Kurven, leicht schiefe oder bauchige Kanten, eigene Licht- und Schattenkante, `ink`-Kontur mit `stroke-linejoin="round"` (Vorbild `src/painted-mine.js`). „Einfach einzubauen“ heißt: gleicher Anker und Platz, Teile direkt übernehmbar; es heißt nicht, die Zeichnung zu vereinfachen.
 
 ## Zustände

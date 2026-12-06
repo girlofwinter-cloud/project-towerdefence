@@ -227,7 +227,7 @@ Reihenfolge und Spuren: Spur A (developer) B-292 dann B-293; Spur B (designer) B
   - Nur UI-Tests lokal (render/input/screens + e2e).
 
 ### B-294: Prop-Bibliothek im Design-System
-- Status: offen (Inventur fertig, siehe `docs/design/prop-inventur.md`; 10 Teile vom Menschen freigegeben 06.12., Bau nach B-292; zusätzlich Eis-Gruppe, siehe unten)
+- Status: erledigt (Bau 06.12.: src/props.js, props/, Tokens, Abgleich-Regel; Pirateninseln-Szenen unverändert)
 - Aufwand: L
 - Idee: Wiederkehrende SVG-Teile aus Wiese, Eiswelt, Vulkan, Friedhof, Zwergenmine, Pirateninseln (Palmen, Felsen, Bäume, Schnee, Wellen, Lampen, Zäune u. a.) als benannte Symbole mit Tag-/Nacht-Palette im Design-System; Bauvorlagen verweisen darauf.
 - Akzeptanzkriterien:
