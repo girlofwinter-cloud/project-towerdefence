@@ -23,6 +23,9 @@ Noch eingebrannt (nicht wiederverwendbar): `src/scenes/pirates-scene.js`, `pirat
 ## 2b. Küstenwacht-Albtraum (Sturm-Nacht): `docs/design/export/kuestenwacht-albtraum/`
 Szene-SVG, `positions.json`, `animationen.json`, `figures/` (nur geänderte/neue). Neue Teile: `gischt`, `blitz`, `regen`, `schein`, Wolkenbank (in Szene), Hindernisse `hindernis-treibwrack`, `hindernis-treibgut-fass`, `hindernis-kutter-gekentert` (in Szene), Verlauf `coast-sea-storm`. Bauvorlage `elemente/Karte-Kuestenwacht-Albtraum.md`.
 
+## 2c. Küstenwacht-Albtraum (Geisterflotte): `docs/design/export/kuestenwacht-geisterflotte/`
+Szene-SVG, `positions.json`, `animationen.json`, 24 Figuren (Delta zu `kuestenwacht/`). Neu: Geisterfregatte, Geisterwrack, Geistersegler, Fledermaus, Irrlicht, grüner Funke, Nebelfetzen, 4 Hindernisse (`hindernis-geisterwrack`, `-grabstein`, `-anker`, `-irrlichtfels`), Verlauf `coast-sea-ghost`. Bauvorlage `elemente/Karte-Kuestenwacht-Geisterflotte.md`.
+
 ## 3. Karten-Referenz (Maßstab): `docs/design/karten-referenz/`
 `STILREGELN.md` + `wiese.jpg`, `wiese-albtraum.jpg`, `nachtfriedhof.jpg`, `grandprix-albtraum.jpg`. Original-HTMLs in Claude Design nie ganz lesen.
 
@@ -81,6 +84,7 @@ Format: `.claude/skills/design/bauvorlage-format.md`. Eine Zeile je Datei (Über
 | Karte-Eiswelt-Albtraum | (B-196): Eiswelt im Albtraum: Düstere Magie kalt (Stil C) in Dämmerblau/Violett mit gefrorenem See, offenem Wasser mi |
 | Karte-GrandPrixRing-Albtraum | (B-277 bis B-280): Grand-Prix-Ring im Albtraum als Neon-Nachtrennen unter Flutlicht, Variante A plus freundlich |
 | Karte-Kuestenwacht-Albtraum | Sturm-Nacht: Delta auf der Küstenwache (Meer indigo, Wolkenbank, Regen, Blitze, 3 Hindernisse) |
+| Karte-Kuestenwacht-Geisterflotte | Geisterflotte: Mondnacht, Geisterschiffe, Irrlichter, Nebel, warme Stadt, 4 Hindernisse |
 | Karte-Kuestenwacht | (B-298 Teil B): gemalter Look der Küstenwache, Burg-Festung im Abendrot, als fertige Szene-SVG |
 | Karte-Nachtfriedhof-Albtraum | (B-216): Albtraum-Optik für `graveyard`, glühende Gruft-Tore, rote Augen im Wald, Glutrisse, violetter Nebel |
 | Karte-Nachtfriedhof-B | (Variante B "Gräberallee, Moorpfad"): Neugestaltung von `graveyard` normal und Albtraum, nur Zeichnen |

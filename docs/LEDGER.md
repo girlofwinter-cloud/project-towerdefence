@@ -984,3 +984,6 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 
 ## 2026-12-06 · /entwurf Küstenwache-Albtraum (Konzeptphase)
 Brief-Protokoll mit 6 Textkarten und Empfehlung (Sturm-Nacht) in `docs/design/briefs/kuestenwache-albtraum.md`; Farbvorschau für drei Richtungen per Skript. Kein designer-Lauf (0 Tokens dafür). Mensch wählt die Richtung; Verlauf `coast-sea` wird vom Preset nicht umgefärbt (Grenze).
+
+## 2026-12-06 · /entwurf Küstenwache-Albtraum: Sturm-Nacht und Geisterflotte ausgearbeitet
+Zwei designer-Läufe (freie Exploration, je 1 Runde): Bauvorlagen und Exporte unter `elemente/Karte-Kuestenwacht-Albtraum.md` und `-Geisterflotte.md`, `export/kuestenwacht-albtraum/` und `-geisterflotte/`. Je 3 bzw. 4 gemalte Hindernisse (nicht in `config.js`, Entscheidung Mensch). Beide Szenen lassen das Land hell (Tag-Wirkung); Regen/Blitz nur als Werte. Verbrauch: designer 42 bzw. 25 Tool-Aufrufe, 8 bzw. 2 Renderings.

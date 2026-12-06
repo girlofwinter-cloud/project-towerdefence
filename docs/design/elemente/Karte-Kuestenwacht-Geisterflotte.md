@@ -1,0 +1,61 @@
+# Karte-Kuestenwacht-Geisterflotte (Albtraum-Variante, freie Exploration): Mondnacht, Geisterflotte belagert die warm erleuchtete Stadt
+Fläche: keine (nur Export). Backlog: Albtraum Küstenwache. Stand: agent/geschmack, Entwurf, Mensch entscheidet Variante. Delta auf `export/kuestenwacht/` (Küste, Stege, Tore, Stadt, Wege, Wasserwege unverändert).
+
+## Maße
+- Szene `viewBox="-190 -10 1280 680"` wie Normal, Rahmen-px (Feld ab 50,50, Kachel 40). Rand für 1920/2560 ist derselbe wie Normal (nur umgefärbt).
+- Mond (118,36) r 27 mit Hof (Ringe r 52/60, Glühen rx 150) und Mondspur (die 26 Streifen der Sonnenspur, Deckkraft x0,7).
+- Geisterfregatten: (46,190) Skala 0,9 und (-14,548) Skala 1,05 (Rumpf >= 67 px von den Bootsbahnen y 110 / y 270 / x 110; Masten enden bei y 148, also 38 px von der Bahnmitte, außerhalb des 40-px-Bandes). Geisterwracks (620,90) und (450,176) wie die Normal-Wracks, Geistersegler (200,34) und (-150,520).
+- **Neue Hindernisse (nur Zeichnung, developer trägt in `MAPS.coast.obstacles` ein; Figuren-Ursprung = Kachelmitte, Fußpunkt +14 px):**
+  | Kachel (Spalte,Zeile) | Figur |
+  |---|---|
+  | (9,5) | `hindernis-geisterwrack` |
+  | (5,9) | `hindernis-grabstein` |
+  | (13,10) | `hindernis-anker` |
+  | (9,12) | `hindernis-irrlichtfels` |
+  Keine liegt auf Weg-, Wasserweg- oder Stegkachel; der Weg bleibt rundum befahrbar. Spiel-Logik (`obstacles`) und Wirkung: Entscheidung des Menschen. Irrlicht über (9,5) und (9,12) steht in positions.json.
+
+## Tokens
+Nur Deltas (alle `neu:`), Szene ersetzt die Normal-Werte per Farbtausch:
+| Token | Wert | statt (Normal) |
+|---|---|---|
+| `map-ghost-sea-1/2/3` (Verlauf `coast-sea-ghost`, oben->unten, Stops 0/0,55/1) | #1d5560, #12394f, #0a2142 | `map-dusk-sea-*` |
+| `map-ghost-moon`, `-moon-shade` | #eafff6, #cdeee2 | `map-dusk-sun` |
+| `map-ghost-glow` (Hof, Irrlicht, Geisterschein) | #9ff5d0 / #7dffc0 | – |
+| `map-ghost-foam` (Schaum, Wellenringe) | #d8fff0 | `cream`/#fff0c8 |
+| `map-ghost-shallow`, `-deep`, `-mark` | #2f8a86, #0a1f33, #58b4b0 | `map-dusk-shallow/-deep/-mark` |
+| `map-ghost-grass` 1..3 (hell, Fläche, Halm) | #6ea58a, #4a8068, #2c4d44 | `map-dusk-grass*` |
+| `map-ghost-sand`, `-sand-light` | #8fae9f, #a9c7b4 | `map-dusk-sand*` |
+| `map-ghost-rock`, `-rock-dark` | #8d9fb2, #566a80 | `pirate-rock*` |
+| `map-ghost-path-earth/-mid/-edge/-dot` | #d8c9a2, #ece1bf, #6e5a46, #fffbe6 | `path-*` |
+| `map-ghost-bone`, `-ink` | #d6ece2, #10243a | `ink` auf Geisterfiguren |
+| `coast-stone-c` (Schattenseite Stadt) | #7d7596 | #a78a86 (Lichtseite bleibt warm) |
+Warm bleiben: Stadt (Putz, Terrakotta, Schiefer, Fenster #ffd36a), Fackeln/Feuerschalen (`flick`), Leuchtfeuer und Wachturm-Insel (Feuer), Holz, Boote, Boje. Gegenpol Warm/Grün ist die Bildidee.
+`GRADIENTS['coast-sea-ghost'] = { type:'linear', x1:0,y1:0,x2:0,y2:1, stops:[[0,'#1d5560'],[0.55,'#12394f'],[1,'#0a2142']] }`.
+
+## Formen/SVG
+- `export/kuestenwacht-geisterflotte/kuestenwacht-geisterflotte-scene.svg`: Normal-Szene umgefärbt, Mond mit Hof statt Sonne, statische Nebelschwaden (18 Ellipsen, nie auf Bootsbahnen). Einziger Verlauf `url(#coast-sea-ghost)`; `parseFigure` geprüft (1566 Elemente, keine NaN).
+- `figures/` (24 Teile, je eigener Ursprung): neu gezeichnet `geisterfregatte` (durchscheinender Rumpf mit Geisterschein, gezackter Kiel, grüne Kanonenpforten, zerrissene Segel mit Löchern, Totenkopf-Flagge), `geisterwrack` (Rippen, Schädel, Stumpfmast), `geistersegler`, `fledermaus`, `irrlicht`, `funke-geist`, `nebel`, vier `hindernis-*`; umgefärbte Normal-Figuren `g-glitzer`, `g-kringel`, `g-schaum`, `g-ring`, `g-flash(-2)`, `g-puffa(-2..4)`, `g-kugel`, `g-fontaene`, `g-delfin`. Alle weiteren Figuren aus `positions.json` kommen unverändert aus `export/kuestenwacht/figures/` (zuerst Geister-Ordner, dann Normal suchen).
+- `positions.json`: vollständige Liste der Geister-Szene (178), `animationen.json`: Klassenzuordnung.
+- Entfallen gegenüber Normal: Fischer-/Ruderboote, Segler im Meer, Möwen, Wrackfeuer und Wrackrauch, Normal-Fregatten und -Wracks.
+Props: neu (keine Prop-Teile genutzt). Index-IDs wiederverwendet: Szene `Karte-Kuestenwacht`, Figuren flash, puffa, kugel, fontaene, ring, kringel, schaum, glitzer, delfin, fahne, flamme (Stadt), boje, fass, planke; Klassen bob, drift, ember, gull, static.
+
+## Zustände
+Nur ein Look (Albtraum-Modus). Animationen nur vorhandene Klassen: Geisterschiffe `bob`, Irrlichter `bob` (schweben), grüne Funken `ember`, Nebel `drift`, Fledermäuse `gull`, Mündungsfeuer `flash`. reduced motion wie Normal (stehend, `ember`/`flash`/`puffa` unsichtbar).
+
+## Betroffene Dateien
+`src/scenes/coast-scene.js` (Geister-Variante daneben), `src/svg-figure.js` (`coast-sea-ghost`), `src/config.js` (Albtraum-Look `coast`, `obstacles` nur nach Entscheidung des Menschen), Renderer wählt Szene nach Modus.
+
+## Tests
+- `tests/painted.test.js`: `parseFigure` der Geister-Szene und aller 24 Figuren ohne NaN; jeder Eintrag in positions.json verweist auf eine Figur (Geister- oder Normal-Ordner) und liegt in der viewBox; keine Figur der Klassen `bob`/`drift` näher als 42 px an einer Wasserweg-Mitte, ausgenommen Masten der beiden Geisterfregatten.
+- Bestehende Küstenwache-Tests unverändert.
+
+## Messbare Abnahme
+- Screenshot `#game` bei 1280x800, 1920x1080, 844x390: Bootsrouten, Weg und Türme klar sichtbar, Stadt warm, kein Abdunkeln am Rand.
+- Hindernisse nur auf den vier genannten Kacheln.
+- `npm test` grün, Konsole ohne Fehler.
+
+## Index-Einträge (nachzutragen)
+| ID | Inhalt |
+|---|---|
+| Karte-Kuestenwacht-Geisterflotte | Küstenwache-Albtraum "Geisterflotte": Mondnacht, durchscheinende Geisterschiffe, Irrlichter, Nebel, warme Stadt als Gegenpol, vier neue Hindernisse |
+| Export `kuestenwacht-geisterflotte/` | Szene-SVG, 24 Figuren, positions.json, animationen.json (Delta zu `kuestenwacht/`) |
