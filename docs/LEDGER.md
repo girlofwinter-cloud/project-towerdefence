@@ -892,3 +892,8 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 - Ergebnis: /grillme zur Karte „Küstenwacht“ (Hafenstadt, Boote, nur Fernkampf im Wasser); Brief docs/design/briefs/kuestenwacht.md, Idee B-298 in IDEEN.md.
 - Tests: nicht nötig (nur Doku).
 - Entscheidungen: normale Gegner auf Booten, nur Scharfschütze plus Fähigkeiten im Wasser, zwei Stege und zwei Tore, mittel-schwer, Tag-Optik, nur Testserver.
+
+## 2026-12-06 · orchestrator + developer · B-298 Küstenwacht Teil A (grauer Weg)
+- Ergebnis: Karte `coast` (Meer, zwei Stege, zwei Tore), Wasserregel (nur Reichweite ab 5 trifft Boote, Meteor/Kälte nicht), zufällige Landungen mit Seed; Platzhalter-Optik. enemySpeed 0,55 ungeprüft, nicht balanciert.
+- Tests: npm test grün (1009), e2e grün (191). Tests angepasst für 4 Karten in Kapitel 3 (Regal-Tests, B-096 6->7), Mensch hat das freigegeben. Zwei Regal-Klicktests nutzen jetzt dispatchEvent statt echtem Klick (zu prüfen).
+- Offen: Stadtfläche unten rechts im Layout prüfen, Spieltest und Balancing durch den Menschen, Teil B (Optik, Musik, Regal).
