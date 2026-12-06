@@ -840,3 +840,9 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 - developer: Szene `pirates-nightmare-scene.js`, Orca statt Hai, Polarlicht/Schnee, Reichweite dunkel gestrichelt auf Schnee, `noNightmare` raus; Palmeninselchen unter dem Schiff auf Wunsch entfernt.
 - Tests: npm test 979 grün, e2e 169 grün, Balancing 34 grün (Fortschritts-Zähltests Abzeichen/Gold/Kapitel wie bei B-287a angepasst). 22 neue Token, nach Claude Design veröffentlicht.
 - Nur Testserver, Live entscheidet der Mensch. Offen: warmes Turmlicht auf Schnee, Albtraum-Musik, Stilname.
+
+## 2026-12-06 · B-292 bis B-297 · Neue Karten schneller bauen (orchestrator)
+- Ergebnis: sechs Backlog-Einträge in drei Spuren, Branch agent/karten-schneller, nur Doku
+- Tests: keine (nur Doku)
+- Entscheidungen: Mensch gab alle 6 Punkte frei (inkl. Testumbau und `.claude/`-Skills); Grundlage Auswertung des Ledgers (Test-Kopplung, Regal, doppelte Design-Runden)
+- Offen: Umsetzung, eine Sitzung je Eintrag, Start B-292 (developer)
