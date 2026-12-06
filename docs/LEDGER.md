@@ -902,3 +902,7 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 - A Burg-Festung, B Hangstadt am Leuchtturm (frei gestaltet); echte Stadt komplett im rechten Außenrand, Flächen für 1280, 1920, 844 in Claude Design (https://claude.ai/artifact/5uUjVgei9UwnVG94KFS1US).
 - Nur Dateicheck (parseFigure), nie gerendert, Detaildichte offen; Vorschläge B-299 bis B-301 in IDEEN.md; Brief um Entwurfs-Vorgaben ergänzt. Kein Code, nur Testserver.
 - Offen: Wahl A/B durch den Menschen, danach Bauvorlage und SVG-Export.
+
+## 2026-12-06 · designer · Küstenwacht (B-298): Runde 2, fertiges Design Variante A (Abendrot)
+- Auf Wunsch des Menschen nur A (Burg-Festung), Abendrot, 1:1 nach der Pirateninseln-Seeschlacht-Fläche; B entfällt. Organische Küste (max. 18 px Abweichung, keine Kachel-Änderung nötig), echte Stadt im rechten Rand, 36 Animationsfiguren. Der designer hat selbst gerendert (1280, 1920, 844), Orchestrator sah 1280 und 1920.
+- Bauvorlage `docs/design/elemente/Karte-Kuestenwacht.md`, SVG-Export `docs/design/export/kuestenwacht/`; neue Tokens `map-dusk-*`, `coast-stone-*` noch nicht im Design-System. Kein Code. Nur Testserver bis zur Freigabe.

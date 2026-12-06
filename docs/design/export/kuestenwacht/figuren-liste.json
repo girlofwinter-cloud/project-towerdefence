@@ -1,0 +1,146 @@
+{
+ "fahne-1": {
+  "elemente": 2,
+  "klasse": "wave"
+ },
+ "rauch-faden": {
+  "elemente": 3,
+  "klasse": "rise"
+ },
+ "flamme": {
+  "elemente": 2,
+  "klasse": "flick"
+ },
+ "ruder-1": {
+  "elemente": 8,
+  "klasse": "bob"
+ },
+ "segel-1": {
+  "elemente": 9,
+  "klasse": "bob"
+ },
+ "fahne-2": {
+  "elemente": 2,
+  "klasse": "wave"
+ },
+ "fahne-3": {
+  "elemente": 2,
+  "klasse": "wave"
+ },
+ "fahne-4": {
+  "elemente": 2,
+  "klasse": "wave"
+ },
+ "flamme-2": {
+  "elemente": 2,
+  "klasse": "flick"
+ },
+ "wanderer-1": {
+  "elemente": 4,
+  "klasse": "walk"
+ },
+ "wanderer-2": {
+  "elemente": 4,
+  "klasse": "walk"
+ },
+ "wanderer-3": {
+  "elemente": 4,
+  "klasse": "walk"
+ },
+ "galeone": {
+  "elemente": 17,
+  "klasse": "bob"
+ },
+ "fahne-5": {
+  "elemente": 2,
+  "klasse": "wave"
+ },
+ "flamme-3": {
+  "elemente": 2,
+  "klasse": "flick"
+ },
+ "glut": {
+  "elemente": 2,
+  "klasse": "flick"
+ },
+ "flamme-4": {
+  "elemente": 2,
+  "klasse": "flick"
+ },
+ "glut-2": {
+  "elemente": 2,
+  "klasse": "flick"
+ },
+ "funke": {
+  "elemente": 1,
+  "klasse": "ember"
+ },
+ "rauch": {
+  "elemente": 15,
+  "klasse": "drift"
+ },
+ "segel-2": {
+  "elemente": 9,
+  "klasse": "bob"
+ },
+ "segel-3": {
+  "elemente": 9,
+  "klasse": "bob"
+ },
+ "fischer": {
+  "elemente": 13,
+  "klasse": "bob"
+ },
+ "segel-4": {
+  "elemente": 9,
+  "klasse": "bob"
+ },
+ "ruder-2": {
+  "elemente": 8,
+  "klasse": "bob"
+ },
+ "strudel": {
+  "elemente": 4,
+  "klasse": "static"
+ },
+ "strudel-auge-l": {
+  "elemente": 1,
+  "klasse": "spin"
+ },
+ "strudel-auge-r": {
+  "elemente": 1,
+  "klasse": "spin"
+ },
+ "fass": {
+  "elemente": 3,
+  "klasse": "drift"
+ },
+ "boje": {
+  "elemente": 4,
+  "klasse": "bob"
+ },
+ "delfin": {
+  "elemente": 4,
+  "klasse": "leap"
+ },
+ "moewe": {
+  "elemente": 1,
+  "klasse": "gull"
+ },
+ "ring": {
+  "elemente": 1,
+  "klasse": "ring"
+ },
+ "kringel": {
+  "elemente": 1,
+  "klasse": "curl"
+ },
+ "glitzer": {
+  "elemente": 1,
+  "klasse": "glitzer"
+ },
+ "schaum": {
+  "elemente": 2,
+  "klasse": "schaum"
+ }
+}
