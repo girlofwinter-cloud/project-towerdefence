@@ -850,4 +850,9 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 ## B-294 Inventur (06.12., designer)
 - Ergebnis: `docs/design/prop-inventur.md` (Teile-Tabelle, 10 Empfehlungen, Bibliotheksform, Vergleichsszene Wiese); kein Code geändert
 - Tests: keine (nur Doku)
-- Offen: Auswahl durch den Menschen, danach Bau (Symbole, Tokens, Wiese umstellen, README-Regel); B-294 bleibt offen
+- Mensch hat die 10 Teile freigegeben (06.12.). Offen: Bau (Symbole, Tokens, Wiese umstellen, README-Regel); B-294 bleibt offen
+
+## 2026-12-06 · B-295 · Ein Entwurf für Normal und Albtraum (developer)
+- Ergebnis: Ablauf "Neue Karte" in designer.md, design/SKILL.md, bauvorlage-format.md: ein Set, Albtraum als Delta, Varianten nur als Skizze, Albtraum-Brief im ersten /grillme
+- Tests: keine (nur Doku)
+- Entscheidungen: bestehende Regeln (SVG-Export, Referenz Schritt 0, gemalt, Rand) unverändert
