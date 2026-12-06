@@ -418,7 +418,7 @@ function drawCoastGrey(ctx, state) {
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   const label = (text, x, y) => { ctx.fillStyle = G.label; ctx.fillText(text, x, y); };
-  if (m.city) label('Stadt', (m.city[0] + m.city[2] + 1) / 2 * TILE, (m.city[1] + m.city[3] + 1) / 2 * TILE);
+  if (m.city) label('Vorstadt', (m.city[0] + m.city[2] + 1) / 2 * TILE, (m.city[1] + m.city[3] + 1) / 2 * TILE);
   // Stege: brauner Balken an der Seite der Steg-Kachel, die zum Meer zeigt
   ctx.fillStyle = G.dock;
   for (const [c, r] of m.docks || []) {

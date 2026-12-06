@@ -368,7 +368,7 @@ export function canBuild(state, col, row) {
   if (state.blocked.has(`${col},${row}`)) return { ok: false, reason: 'Auf dem Weg kann nicht gebaut werden' };
   if (state.obstacles && state.obstacles.has(`${col},${row}`)) return { ok: false, reason: MAPS[state.mapId]?.obstacleReason ?? OBSTACLE_REASON };
   if (state.water && state.water.has(`${col},${row}`)) return { ok: false, reason: 'Hier ist Wasser' };
-  if (state.cityTiles && state.cityTiles.has(`${col},${row}`)) return { ok: false, reason: 'Hier ist die Stadt' };
+  if (state.cityTiles && state.cityTiles.has(`${col},${row}`)) return { ok: false, reason: 'Hier ist die Vorstadt' };
   if (state.lava && state.lava.has(`${col},${row}`)) return { ok: false, reason: 'Hier ist Lava' };
   if (state.gravel && state.gravel.has(`${col},${row}`)) return { ok: false, reason: 'Im Kiesbett kann nicht gebaut werden' };
   if (state.flagTiles && state.flagTiles.has(`${col},${row}`)) return { ok: false, reason: 'Hier steht die Fahne' };
