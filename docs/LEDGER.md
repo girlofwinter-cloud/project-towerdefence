@@ -908,3 +908,7 @@ Anhängen ohne die Datei zu lesen: `cat >> docs/LEDGER.md <<'EOF' … EOF`. Übe
 
 ## 2026-12-06 · orchestrator · Küstenwacht: nur die Kanone trifft Boote
 - Entscheidung des Menschen: Boote im Wasser nimmt nur die Kanone (hitsWater), der Scharfschütze nicht mehr. Test und Brief angepasst; npm test grün.
+
+## 2026-12-06 · orchestrator · Küstenwacht: Hinweis im Spiel
+- Hinweis "nur die Kanone trifft Boote": Zusatzzeile an der Kanone im Bauring (Beschreibung und Tooltip) und Meldung beim Kartenstart (MAPS.coast.towerHint/startHint, main.js applyMapHints).
+- Test in coast.test.js, npm test grün (1011), im Browser (Testserver) geprüft, keine Konsolenfehler.

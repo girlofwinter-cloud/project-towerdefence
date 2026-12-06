@@ -195,3 +195,10 @@ test('Küstenwacht: Vorstadt = Spalten 16 bis 19, bebaubar außer Weg und Hinder
   for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) if (canBuild(s, c, r).ok) free++;
   assert.ok(free / (COLS * ROWS) >= 0.45 && free / (COLS * ROWS) <= 0.55, `Baufläche ${free}`);
 });
+
+test('Küstenwacht: Hinweis im Spiel nennt die Kanone als einzigen Turm gegen Boote', () => {
+  assert.match(MAPS.coast.towerHint.cannon, /einziger Turm Boote/);
+  assert.deepEqual(Object.keys(MAPS.coast.towerHint), ['cannon']);
+  assert.match(MAPS.coast.startHint, /nur die Kanone/);
+  assert.deepEqual(Object.keys(TOWER_TYPES).filter((t) => TOWER_TYPES[t].hitsWater), ['cannon']);
+});

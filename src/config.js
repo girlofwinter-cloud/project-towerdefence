@@ -517,6 +517,9 @@ export const MAPS = {
   // (aus seed und Welle, planLandings). Optik, Musik, Regal-Eintrag, Albtraum und Endlos folgen (Teil B).
   coast: {
     name: 'Küstenwacht',
+    // Hinweis im Spiel (main.js applyMapHints): steht an der Kanone im Bauring und erscheint beim Kartenstart
+    towerHint: { cannon: 'Trifft als einziger Turm Boote im Wasser.' },
+    startHint: 'Boote im Wasser trifft nur die Kanone. Baue sie an der Küste.',
     waypoints: COAST_PATHS[0],
     extraPaths: [COAST_PATHS[1]],
     gates: [[16, 5], [16, 12]], // Stadttore am Stadtrand (nur Markierung), 7 Zeilen auseinander

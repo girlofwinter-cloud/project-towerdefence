@@ -285,6 +285,18 @@ function drawTowerIcon(cv, type) {
   drawTower(c, { type, x: TILE / 2, y: TILE / 2, level: 1, cooldown: 0, angle: -Math.PI / 4 }, false);
 }
 const shop = $('shop');
+// Karten-Hinweise (Küstenwacht): Zusatzzeile an der Turm-Beschreibung im Bauring und Meldung beim Kartenstart
+function applyMapHints(announce = false) {
+  const hints = MAPS[state.mapId]?.towerHint || {};
+  for (const btn of shop.querySelectorAll('.ring-btn')) {
+    const def = TOWER_TYPES[btn.dataset.type];
+    const extra = hints[btn.dataset.type];
+    btn.querySelector('.t-desc').textContent = extra ? `${def.description} ${extra}` : def.description;
+    btn.title = `${def.name} (${def.cost} Gold): ${def.description}${def.special ? ` ${def.special.text}` : ''}${extra ? ` ${extra}` : ''}`;
+  }
+  const start = MAPS[state.mapId]?.startHint;
+  if (announce && start) flash(start, 'info', 6);
+}
 // Kartenfarben aus config.js (B-070): camelCase -> --card-kebab-case
 for (const [k, v] of Object.entries(SHOP_CARD)) {
   if (typeof v === 'string') shop.style.setProperty(`--card-${k.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}`, v);
@@ -313,6 +325,7 @@ for (const v of buildRingView(0)) {
   btn.addEventListener('blur', () => preview(false));
   shop.appendChild(btn);
 }
+applyMapHints();
 
 // ---------- Fähigkeiten ----------
 // Symbole aus dem Entwurf Z.165–167 (46 x 46)
@@ -855,6 +868,7 @@ function restart({ resume = false } = {}) {
   resultText = [];
   winView = null;
   loseView = null;
+  applyMapHints(true);
   Object.assign(ui, { buildType: null, selectedTowerId: null, pending: null, aiming: false, hoverPx: null, speed: SPEED_STEPS[0], ring: null, ringPreview: null, upgradeHover: false, upgradePreview: null });
   refreshUI();
 }
