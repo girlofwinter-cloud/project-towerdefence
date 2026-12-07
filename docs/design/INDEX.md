@@ -15,6 +15,9 @@ Noch eingebrannt (nicht wiederverwendbar): `src/scenes/pirates-scene.js`, `pirat
 ## 1b. Werkzeuge ohne designer
 `tools/farbvorschau.mjs` färbt eine Normal-Szene (SVG) nach Presets um und rendert sie als Stimmungsvorschau (Beispiel `docs/design/farbvorschau-kuestenwache.json`); `tools/kontaktbogen.mjs` Außenrand-Bogen einer Karte.
 
+## 1d. Designer-Paket (Vorbereitung vor jedem designer-Auftrag): `docs/design/designer-paket.md`
+Pflichtinhalt und Abnahmeliste, damit der designer in einer Runde fertig liefert. Orchestrator stellt es vor jedem Auftrag zusammen.
+
 ## 1c. Skin-Sätze für Gegner (Themen wie Weihnachten; geplant, B-300 ff.)
 Wiederkehrendes Muster, Mensch 07.12.: Karte mit Thema plus Gegner-Skins (gleiche Figur, nur Aufsatz) gibt es künftig öfter. Skin-Satz = Datendatei plus eine SVG-Sammlung; Anker je Gegnertyp stehen einmal zentral. Neues Thema: erst hier und in der Skin-Datei nachsehen, vorhandene Aufsätze (Mütze, Schal, Geweih ...) und Anker wiederverwenden, nur Neues zeichnen. Brief: `docs/design/briefs/weihnachtsdorf.md`. Sobald B-300 steht, hier Pfad und Satz-Liste eintragen.
 

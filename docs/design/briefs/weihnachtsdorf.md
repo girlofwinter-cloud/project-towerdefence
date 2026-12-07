@@ -30,6 +30,8 @@ Karten mit Thema und Gegner-Skins sollen künftig **öfter** entstehen (Ostern, 
 
 - **Varianten (Mensch 07.12.):** Keine Skizzen, nur **fertige Designs**, und **mehr als eine Version** in Claude Design (Standard zwei). Der Mensch wählt eine, nur diese geht weiter. Gilt auch für künftige Themenkarten.
 
+- **Designer-Vorbereitung (Mensch 07.12.):** Der designer ist am teuersten, darum alles vorher: Paket nach `docs/design/designer-paket.md` (B-302b), höchstens eine Korrekturrunde.
+
 ## Erfolg
 - Karte wirkt auf den ersten Blick warm und weihnachtlich bei 1280/1920/2560/844; Türme, Gegner und Reichweiten bleiben klar lesbar.
 - Skins sind auf jeder Karte an- und abschaltbar, ohne Wirkung auf Spielwerte (Test: gleiche Werte mit und ohne Skin).
