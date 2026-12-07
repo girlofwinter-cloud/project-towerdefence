@@ -3,6 +3,7 @@
 // Typen auf Goblin-Basis (src/figures.js). Je Typ x Frost x Pixeldichte ein Sprite, pro Frame nur drawImage
 // mit Wippen, Schwanken und Spiegelung. Fußpunkt FIGURE_STYLE.enemyFoot unter der Wegmitte. Lebensbalken nur bei Schaden.
 import { ENEMY_TYPES, ENEMY_STYLE, FIGURE_STYLE as S, TILE, ABILITIES, isBoss, NM_ENEMY_STYLE, NM_STYLE_OF_MAP, MASTER_FX, POISON_FX } from './config.js';
+import { skinKey } from './skins.js';
 import { enemyFigure, shellStage, NECRO_VARIANT_P2 } from './figures.js';
 import { drawNecroBack, drawNecroSkulls, drawNecroShield, necroGlowOverflow } from './render-necro.js';
 import { drawEliteRing, drawEliteBadge, drawEliteTrait, eliteBadgeSize, eliteGlyph } from './render-elite.js';
@@ -233,7 +234,7 @@ export function drawEnemy(ctx, e, time, path, reduced = false, bossBar = false, 
   ctx.rotate(facingTilt(angle) * S.tilt + sway + (f.shovel ? diggerLean(e, slowed, reduced) * Math.PI / 180 : 0));
   ctx.scale(k, k * stretch);
   ctx.translate(-f.w / 2, -f.h - bob - lift);
-  const key = `${type}:${variant}:${slowed ? 1 : 0}:${style || ''}:${dpr}`; // B-213: Schaufel nie im Sprite (f.still)
+  const key = `${type}:${variant}:${slowed ? 1 : 0}:${style || ''}${skinKey(type, slowed && type === 'grunt' && !style ? 'gruntIced' : type, variant)}:${dpr}`; // B-213: Schaufel nie im Sprite (f.still)
   if (!(f.nm && drawNmSplit(ctx, f, key, k * dpr, e, time, still, dpr))) {
     if (f.cloak) drawNecroBack(ctx, f, e, time, still); // B-180: Schatten, Kugelschein und Umhang live, Rest als Sprite
     const sp = sprite(`enemy:${key}`, f.box, k * dpr, (cx) => paintFigure(cx, f));

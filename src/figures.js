@@ -3,6 +3,7 @@
 // Gegnertypen ohne eigenen Entwurf entstehen aus dem Goblin (Plan G7). Nur Daten, keine Spiel-Logik.
 import { parseFigure, boxOf } from './svg-figure.js';
 import { NM_ENEMY_STYLE, NM_ENEMY_FX } from './config.js';
+import { skinSvg, skinKey } from './skins.js';
 
 const K = '#2b1a10'; // Kontur
 
@@ -360,14 +361,18 @@ export function enemyFigure(type, frozen, variant, nm = null) {
   const alt = variantDef(type, variant);
   const ice = !!frozen && type !== 'ember';
   const style = nm && Object.hasOwn(NM_ENEMY_STYLE, nm) ? nm : null;
-  const key = `${type}:${ice ? 1 : 0}:${alt ? variant : ''}${style ? `:${style}` : ''}`;
+  // B-300: eingefrorener Goblin (eigener Entwurf 54 x 56) hat eigene Anker (gruntIced), alle anderen die des Typs
+  const ak = ice && type === 'grunt' && !style ? 'gruntIced' : type;
+  // Die Box wächst mit dem Aufsatz: Lebensbalken und Kopfmarken (render-master/-elite/-necro/-digger) rutschen höher, gewollt.
+  const skin = skinSvg(type, ak, variant); // Aufsätze des aktiven Skins ('' = keiner), nur Optik
+  const key = `${type}:${ice ? 1 : 0}:${alt ? variant : ''}${style ? `:${style}` : ''}${skinKey(type, ak, variant)}`;
   let f = enemyCache.get(key);
   if (f) return f;
   const def = alt || base;
-  if (!ice) f = build(def, '', type, style);
-  else if (type === 'necro') f = build(def, NECRO_RIME, type, style); // B-180: nie Eisblock, nur Reif am Saum
-  else if (type === 'grunt' && !style) f = withIce(build(ICED), false); // eigener Entwurf (54 x 56)
-  else f = withIce(build(def, '', type, style), true); // Albtraum-Goblin: Eis-Überzug über der umgefärbten Figur
+  if (!ice) f = build(def, skin, type, style);
+  else if (type === 'necro') f = build(def, NECRO_RIME + skin, type, style); // B-180: nie Eisblock, nur Reif am Saum
+  else if (type === 'grunt' && !style) f = withIce(build(ICED, skin), false); // eigener Entwurf (54 x 56)
+  else f = withIce(build(def, skin, type, style), true); // Albtraum-Goblin: Eis-Überzug über der umgefärbten Figur
   enemyCache.set(key, f);
   return f;
 }

@@ -1007,3 +1007,8 @@ Nachtrag: Beide Albtraum-Entwürfe als Design-Artefakt (https://claude.ai/artifa
 
 ## Weihnachtsdorf: Brief und Backlog (07.12., agent/weihnachten-brief)
 - Brief `docs/design/briefs/weihnachtsdorf.md`; Backlog B-300 bis B-304 (Skin-Baukasten, Schalter mit Zeitfenster, grauer Weg, Look und Skin-Satz, Sound). Nur Doku, keine Tests nötig.
+
+## B-300 Skin-Baukasten (07.12., agent/skin-baukasten)
+- Neu `src/skins.js` + `src/skins/` (Sätze als Daten, Testsatz mit Platzhalter-Aufsätzen), `ENEMY_ANCHORS` in config.js (auch `typ@variante`, z. B. `beetle@0`), Aufsätze über `extra` in `figures.js`, Skin in Figur- und Sprite-Schlüsseln, `svg-figure.js` liest `<g transform="translate scale">`. Aufruf zum Ansehen: `/?test&skin=test`. Keine Spielwerte berührt.
+- Reviewer fand: `drawElements` mutierte `el.xf` ohne try/finally (behoben), schwache Tests (verschärft); Bild zeigte schwebende Käfer-Mütze in Stufe 0 (Varianten-Anker). Echte Skins kommen vom designer (B-303).
+- `npm test` 1052 grün, e2e 191 grün. Kein test:balance (nur Optik).

@@ -2516,3 +2516,30 @@ export const SECRET = {
   titleTaps: 5,
   tapGapMs: 700, // größter Abstand zwischen zwei Tipps
 };
+
+// B-300: Anker je Gegnertyp für Skin-Aufsätze (Koordinaten der Figur in figures.js, Fußpunkt unten mittig).
+// head = Scheitel (Mütze, Geweih), neck = Hals (Schal), back = Rücken (Rucksack), hand = Hand (Stab, Geschenk).
+// Abweichende Zusatzbilder: Eintrag '<typ>@<variante>' (z. B. 'beetle@0'), sonst gilt der Typ-Eintrag.
+// Fehlt ein Anker, wird der Aufsatz übersprungen. gruntIced = eingefrorener Goblin (Entwurf 54 x 56).
+// Neuer Skin-Satz: Datei src/skins/<id>.js nach Muster von test.js anlegen und in src/skins/index.js eintragen.
+// Aufsatz-SVG liegt um den Anker (0,0); Platzierung = Anker + dx/dy, skaliert mit scale. Nur Optik, nie Spielwerte.
+const GOBLIN_ANCHORS = { head: [24, 5], neck: [24, 29], back: [24, 32], hand: [42, 17] };
+export const ENEMY_ANCHORS = {
+  grunt: GOBLIN_ANCHORS,
+  healer: GOBLIN_ANCHORS,
+  shielded: { ...GOBLIN_ANCHORS, head: [24, 2] }, // Helm
+  mage: { ...GOBLIN_ANCHORS, head: [24, -5] }, // Kapuze
+  skeleton: GOBLIN_ANCHORS,
+  gruntIced: { head: [27, 9], neck: [27, 35], back: [27, 36] },
+  runner: { head: [38, 4], neck: [34, 20], back: [24, 18], hand: [50, 18] },
+  tank: { head: [48, 10], neck: [48, 42], back: [48, 40], hand: [84, 56] },
+  boss: { head: [48, -6], neck: [48, 42], back: [48, 40], hand: [84, 56] }, // Krone
+  necro: { head: [38, 6], neck: [38, 38], back: [38, 44], hand: [62, 52] },
+  ember: { head: [21, 3], back: [21, 30] },
+  wisp: { head: [20, 8], neck: [20, 30] },
+  bat: { head: [26, 4], neck: [26, 28], back: [26, 24] },
+  wail: { head: [22, 4], neck: [22, 26] },
+  beetle: { head: [28, 8], back: [28, 20] }, // Kopf sitzt unter der Schale: Aufsatz auf der Schale (Stufen 5, 3, 1)
+  'beetle@0': { head: [28, 18], back: [28, 26] }, // ohne Schale: weicher Rücken, sichtbare Oberkante um y 19
+  digger: { head: [26, 1], neck: [26, 28], back: [26, 36], hand: [45, 30] },
+};
