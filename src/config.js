@@ -94,6 +94,17 @@ const COAST_PATHS = [
 ];
 const COAST_WATER = COAST_SEA.filter(([c, r]) => !COAST_PATHS.some((w) => pathTiles(w).has(`${c},${r}`)));
 
+// Schnee-Palette der Eiswelt (Stil 1, G9), auch vom Weihnachtsdorf genutzt
+const ICE_PAINTED = {
+    ground: ['#eef6fb', '#cfe1ee', '#a9c6dc'], mottle: [0.36, 0.49, 0.61], mottleOpacity: 0.75, lit: [1, 1, 1], litOpacity: 0.6,
+    sun: ['#ffffff', '#e4f3ff'], grainOpacity: 0.1,
+    path: ['#8fb0c8', '#2f4560', '#4f6682', '#9db3c9', '#b4c7d9'], pathDots: ['#ffffff', '#4f6682'],
+    dotKind: 'crystal', dots: ['#ffffff', '#bff0ff', '#7fe0ff'], dotChance: 0.16,
+    pineShare: 1, pine: ['#285f52', '#2f6f5f', '#3d8270', '#9fd0c0'], snow: '#ffffff',
+    rock: ['#8aa6bd', '#c9d8e6'], cliff: ['#f6fbff', '#f2f8fc', '#a9c6dc', '#6f8ea8', '#4f6682'],
+    stone: ['#eef2f6', '#c4cfd9', '#8d9cab'],
+};
+
 // Karten: Wegpunkte in Kachel-Koordinaten [spalte, zeile].
 // Erster und letzter Punkt liegen außerhalb des Spielfelds (Ein-/Ausgang).
 // Meldung beim Bauen auf einem Hindernis; Karten mit anderen Hindernissen setzen MAPS.<id>.obstacleReason
@@ -159,15 +170,7 @@ export const MAPS = {
     flagTiles: [[0, 10]], // Wellenfahne am Eingang ragt hierüber ins Feld: nicht bebaubar, Klick startet die Welle (Test: flagTilesOf)
     theme: {
       // Stil 1 (G9): Schnee #eef6fb -> #a9c6dc, Flecken #5d7e9c, Tannen und Felsen mit Schneekappe, Eiskristalle als Tupfen
-      painted: {
-        ground: ['#eef6fb', '#cfe1ee', '#a9c6dc'], mottle: [0.36, 0.49, 0.61], mottleOpacity: 0.75, lit: [1, 1, 1], litOpacity: 0.6,
-        sun: ['#ffffff', '#e4f3ff'], grainOpacity: 0.1,
-        path: ['#8fb0c8', '#2f4560', '#4f6682', '#9db3c9', '#b4c7d9'], pathDots: ['#ffffff', '#4f6682'],
-        dotKind: 'crystal', dots: ['#ffffff', '#bff0ff', '#7fe0ff'], dotChance: 0.16,
-        pineShare: 1, pine: ['#285f52', '#2f6f5f', '#3d8270', '#9fd0c0'], snow: '#ffffff',
-        rock: ['#8aa6bd', '#c9d8e6'], cliff: ['#f6fbff', '#f2f8fc', '#a9c6dc', '#6f8ea8', '#4f6682'],
-        stone: ['#eef2f6', '#c4cfd9', '#8d9cab'],
-      },
+      painted: ICE_PAINTED,
     },
   },
   // Zangenangriff (B-033): zwei Eingänge links oben und links unten, beide Wege laufen bei [10, 7] zusammen.
@@ -354,6 +357,22 @@ export const MAPS = {
     noEndless: true,
     // gemalte Optik: fertige Szene-SVG (src/scenes/pirates-scene.js) statt gebauter Szene; Rückfall beim Laden: Wiesen-Palette
     theme: { painted: { scene: 'pirates' } },
+  },
+  // Weihnachtsdorf (B-302, grauer Weg; Brief docs/design/briefs/weihnachtsdorf.md): zwei Eingänge links, zwei Ausgänge rechts,
+  // die beiden Wege kreuzen sich auf dem Marktplatz bei [9, 6] (Weihnachtsbaum), laufen aber nicht zusammen. Weg A: oben links
+  // -> unten rechts, Weg B: unten links -> oben rechts (extraPaths, Gegner verteilen sich abwechselnd). Optik vorerst nur
+  // Schnee-Palette der Eiswelt, Skins und Szene kommen später.
+  xmas: {
+    name: 'Weihnachtsdorf',
+    balanceSkip: ['perfect', 'mixMax', 'nightmareCannon', 'nightmareGold'], // Balancing später
+    waypoints: [[-1, 2], [3, 2], [3, 6], [15, 6], [15, 9], [18, 9], [18, 11], [20, 11]],
+    extraPaths: [[[-1, 11], [9, 11], [9, 2], [16, 2], [16, 3], [20, 3]]],
+    obstacles: [[6, 4], [12, 8], [2, 9], [17, 4]], // Geschenkestapel, Schneemänner, Lebkuchenhaus (Test B-103: höchstens 4)
+    obstacleReason: 'Hier steht ein Fels oder liegt ein Geschenkestapel',
+    flagTiles: [[0, 0], [0, 9]], // Wellenfahnen an beiden Eingängen (Test: flagTilesOf)
+    noNightmare: true,
+    noEndless: true,
+    theme: { painted: ICE_PAINTED },
   },
   // Nachtfriedhof (B-211): Schlangenweg links oben -> rechts unten, zwei Friedhöfe schicken Skelett-Trupps über
   // kurze Nebenwege in den Hauptweg (B-210). Optik: B-246 (Gräberallee, Moorpfad), gezeichnet in src/painted-graveyard.js.
@@ -1406,9 +1425,9 @@ export const SCREENS = { thumb: { width: 344, height: 240 }, pageSize: 5, tabsMa
 export const MAP_BOOKS = [
   { id: 'k1', title: 'Aufbruch',    maps: ['meadow', 'ice', 'volcano'],  emblem: 'leaf' },
   { id: 'k2', title: 'Umzingelt',   maps: ['graveyard', 'twin', 'fork'], emblem: 'arrows' },
-  { id: 'k3', title: 'Wundersam', maps: ['race', 'mine', 'pirates', 'coast'], emblem: 'sparkle' }, // B-298: Küstenwache (viertes und letztes Buch-Feld, MAP_BOOK_MAX)
+  { id: 'k3', title: 'Wundersam', maps: ['race', 'mine', 'pirates', 'coast', 'xmas'], emblem: 'sparkle' }, // B-298: Küstenwache (viertes und letztes Buch-Feld, MAP_BOOK_MAX)
 ];
-export const MAP_BOOK_MAX = 4; // ist ein Buch voll, beginnt ein neues
+export const MAP_BOOK_MAX = 5; // ist ein Buch voll, beginnt ein neues
 
 // B-284: Regal-Maße der Bauvorlage Start-Buecherregal (Stufen D = Desktop, Q = Handy quer, K = Handy klein), Werte in CSS-px.
 // Reine Optik-Maße (keine Balancing-Zahlen); shelfLayout in screens.js rechnet daraus Bücher und Lesezeichen.
@@ -2318,6 +2337,7 @@ export const SOUND = {
       pirates: { file: 'music-pirates', gain: 1 }, // Treasure Hunter (Mensch 05.12.), RMS 0,235; +3 dB (Mensch: lauter)
       graveyard: { file: 'music-graveyard', gain: 0.6 }, // eigener Titel (Mensch 04.12.), RMS 0,201
       race:    { file: 'music-race', gain: 1.4 }, // eigener Titel (Mensch 05.12.), RMS 0,124; +3 dB (Mensch: zu leise)
+      xmas:    { file: 'music-ice', gain: 2.0 }, // B-302: Platzhalter (Wintertitel der Eiswelt), Weihnachtsmusik kommt später
       mine:    { file: 'music-mine', gain: 1 }, // King's Feast (Mensch 05.12.), RMS 0,187; +3,5 dB (Mensch: zu leise)
     },
     menu: 'meadow', // Startbildschirm in der Normal-Ansicht spielt den Titel dieser Karte (Mensch 05.12.: Wiese, nicht Eiswelt)
