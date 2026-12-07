@@ -280,7 +280,7 @@ Reihenfolge und Spuren: Spur A (developer) B-292 dann B-293; Spur B (designer) B
 ## Weihnachtsdorf und Skin-Baukasten (Brief `docs/design/briefs/weihnachtsdorf.md`, Mensch 07.12.; neue Mechanik: nicht selbst mergen, Mensch entscheidet Live; eine Sitzung je Eintrag, in dieser Reihenfolge)
 
 ### B-300: Skin-Baukasten für Gegner (Daten statt Code)
-- Status: offen
+- Status: fertig
 - Aufwand: M
 - Idee: Skin-Sätze als Datendateien (`gegnertyp -> Aufsätze mit svg, anker, skala`), Anker je Gegnertyp einmal zentral, Einhängen in `enemyFigure` (figures.js) ähnlich `nm`. Kein Einfluss auf Spielwerte. Erster Satz nur als Testdaten (ein paar Platzhalter-Aufsätze).
 - Akzeptanzkriterien:
@@ -289,7 +289,7 @@ Reihenfolge und Spuren: Spur A (developer) B-292 dann B-293; Spur B (designer) B
   - `npm test`, e2e einmal am Ende.
 
 ### B-301: Skin-Schalter und Zeitfenster
-- Status: offen (nach B-300)
+- Status: fertig (nach B-300)
 - Aufwand: S
 - Idee: Menü-Schalter „Skins“ für alle Karten, Speicherung in progress/localStorage; Zeitfenster je Satz in `config.js` (Datum injizierbar); Schalter außerhalb des Fensters verborgen; geheimer Code öffnet unabhängig vom Datum.
 - Akzeptanzkriterien:

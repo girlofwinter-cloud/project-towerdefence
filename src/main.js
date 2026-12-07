@@ -1,5 +1,5 @@
 // Verbindet Spiel-Logik, Rendering und Bedienung (DOM, Maus, Tastatur).
-import { SNOW_LIGHT, BADGE_TIERS, BOSS_BAR, TILE, FRAME_MARGIN, VIEW_WIDTH, VIEW_HEIGHT, PAINTED_STYLE, FIGURE_STYLE, SHOP_CARD, TOWER_TYPES, MAX_WAVES, MAPS, SPEED_STEPS, TARGET_MODES, MAX_SUBSTEP, LOW_LIVES, ABILITIES, ICON, VIEW_FIT, COIN_BURST, HUD_BAR, SOUND, meteorText, ENDLESS_RELEASED, ALL_MAPS_OPEN } from './config.js';
+import { SNOW_LIGHT, BADGE_TIERS, BOSS_BAR, TILE, FRAME_MARGIN, VIEW_WIDTH, VIEW_HEIGHT, PAINTED_STYLE, FIGURE_STYLE, SHOP_CARD, TOWER_TYPES, MAX_WAVES, MAPS, SPEED_STEPS, TARGET_MODES, MAX_SUBSTEP, LOW_LIVES, ABILITIES, ICON, VIEW_FIT, COIN_BURST, HUD_BAR, SOUND, meteorText, ENDLESS_RELEASED, ALL_MAPS_OPEN, SKIN_SWITCH } from './config.js';
 import {
   createGame, stepGame, togglePause, buildTower, upgradeTower, sellTower, setTargetMode, startWave, setAutoWave,
   useAbility, abilityCooldownLeft, abilityMaxUses, canBuild, towerAt, towerStats, masterInfo, checkGoldCondition, maxLives,
@@ -14,6 +14,8 @@ import { buildTapStep, aimStep, fieldPoint, canvasSize, moveFocusTile, rotatePau
 import { createSoundTracker, collectSounds, loadSoundOn, saveSoundOn, loadVolumes, saveVolumes } from './sound-events.js';
 import { unlockAudio, setSoundOn, setVolumes, playSound, updateMusic } from './audio.js';
 import { createKeyCode, createTapCode, loadSecretOpen, saveSecretOpen } from './secret.js';
+import { setEnemySkin } from './skins.js';
+import { availableSkins, nextSkin, chosenSkin, saveChosenSkin, loadSkinCode, saveSkinCode } from './skin-switch.js';
 import { setNightmareOpenAll, loadProgress, saveProgress, recordResult, isMapOpen, isNightmareUnlocked, nightmareResultLines, nightmareProgress, mapProgress, starText, resultLines, startMap, mapAfterResult, starsFor, MAP_ORDER, endlessProgress, endlessUnlocked, recordEndlessBadge } from './progress.js';
 import { saveRun, loadRun, clearRun, hasRun, markWaveStarted } from './endless-save.js';
 import { mountStartScreen, mountCosmeticsMenu, endView, starsHtml, STAR_COUNT, nightmareWinView, nightmareLoseView, loseRingSvg, mapSelectOptions, mapSelectValue, parseMapSelectValue, endlessResultLines, endlessMilestoneText, confirmLeaveText } from './screens.js';
@@ -686,6 +688,28 @@ const cosMenu = mountCosmeticsMenu($('cosmetics'), {
 });
 document.querySelector('#start-screen .cos-open')?.addEventListener('click', () => cosMenu.open());
 $('end-look').addEventListener('click', () => cosMenu.open()); // B-192: Belohnung gleich ansehen
+// ---------- B-301: Skin-Schalter (nur Optik) ----------
+// Wählbar: Sätze im Zeitfenster, mit dem Code „hohoho“ alle. Wahl im Speicher; liegt der Satz nicht mehr im Fenster, ist er aus.
+const skinBtn = document.querySelector('#start-screen .skin-open');
+let skinChoice = null;
+function refreshSkins() {
+  const st = TEST_MODE ? null : getStorage();
+  const avail = TEST_MODE ? [] : availableSkins(new Date(), loadSkinCode(st));
+  skinChoice = chosenSkin(st, avail);
+  if (!TEST_MODE) setEnemySkin(skinChoice); // Testseite: ?skin=<id> (test-page.js)
+  if (!skinBtn) return;
+  skinBtn.hidden = avail.length === 0;
+  skinBtn.setAttribute('aria-pressed', String(skinChoice !== null));
+  skinBtn.querySelector('.skin-label').textContent = skinChoice ? 'Skins an' : 'Skins';
+  return avail;
+}
+refreshSkins();
+skinBtn?.addEventListener('click', () => {
+  const avail = refreshSkins() ?? [];
+  saveChosenSkin(getStorage(), nextSkin(skinChoice, avail));
+  refreshSkins();
+});
+const skinCode = createKeyCode(SKIN_SWITCH.keys);
 if (!TEST_MODE) startScreen.show();
 // B-137: Drehhinweis im Hochformat pausiert das Spiel; nach dem Drehen weiter, wenn die Pause vom Hinweis kam
 let pausedByRotate = false;
@@ -923,6 +947,7 @@ $('start-screen').addEventListener('click', (ev) => {
 });
 window.addEventListener('keydown', (ev) => {
   if (startScreen.isOpen() && keyCode.feed(ev.key)) { toggleSecret(); return; }
+  if (startScreen.isOpen() && !TEST_MODE && skinCode.feed(ev.key)) { saveSkinCode(getStorage(), !loadSkinCode(getStorage())); refreshSkins(); return; } // B-301
   if (cosMenu.handleKey(ev)) return; // B-185: Menü „Aussehen“ offen
   if (startScreen.handleKey(ev)) return; // C5: Startbildschirm offen (hat Vorrang vor dem Ton-Feld)
   // B-236: offene Bonus-Wahl: Taste 1-3 wählt (statt Turmwahl), andere Tasten außer Escape/Pause wirken nicht dahinter

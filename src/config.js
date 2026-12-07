@@ -2543,3 +2543,16 @@ export const ENEMY_ANCHORS = {
   'beetle@0': { head: [28, 18], back: [28, 26] }, // ohne Schale: weicher Rücken, sichtbare Oberkante um y 19
   digger: { head: [26, 1], neck: [26, 28], back: [26, 36], hand: [45, 30] },
 };
+
+// B-301: Skin-Schalter. Zeitfenster je Skin-Satz (Monat-Tag, 'MM-TT'); liegt das Fenster über den Jahreswechsel, gilt von >= bis.
+// null = nie nach Datum, nur über den geheimen Code (Testsatz). Sätze ohne Datei in src/skins/ werden ignoriert.
+// Außerhalb des Fensters ist der Schalter im Menü verborgen; der Code öffnet alle Sätze unabhängig vom Datum.
+export const SKIN_WINDOWS = {
+  test: null,
+  weihnacht: { from: '12-01', to: '01-06' },
+};
+export const SKIN_SWITCH = {
+  prefKey: 'td-skin-v1', // gewählter Satz ('' oder fehlt = aus)
+  codeKey: 'td-skin-code-v1', // '1' = Code hat alle Sätze geöffnet
+  keys: ['h', 'o', 'h', 'o', 'h', 'o'], // „hohoho“ auf dem Startbildschirm; dieselbe Eingabe noch einmal schließt wieder
+};
