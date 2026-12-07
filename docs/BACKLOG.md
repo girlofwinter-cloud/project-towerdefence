@@ -276,3 +276,37 @@ Reihenfolge und Spuren: Spur A (developer) B-292 dann B-293; Spur B (designer) B
   - Albtraum auf der Küstenwache wählbar; Normal unverändert; Weg und Wasserregel unverändert.
   - Albtraum-Zahlen aus `NIGHTMARE`, kein eigenes Balancing; perfektes Spiel bis Welle 20 messen und berichten (Leitplanke).
   - Screenshot gleicht dem Entwurf bei 844/1280/1920/2560; Türme, Boote, Balken lesbar; reduced motion stoppt Animationen.
+
+## Weihnachtsdorf und Skin-Baukasten (Brief `docs/design/briefs/weihnachtsdorf.md`, Mensch 07.12.; neue Mechanik: nicht selbst mergen, Mensch entscheidet Live; eine Sitzung je Eintrag, in dieser Reihenfolge)
+
+### B-300: Skin-Baukasten für Gegner (Daten statt Code)
+- Status: offen
+- Aufwand: M
+- Idee: Skin-Sätze als Datendateien (`gegnertyp -> Aufsätze mit svg, anker, skala`), Anker je Gegnertyp einmal zentral, Einhängen in `enemyFigure` (figures.js) ähnlich `nm`. Kein Einfluss auf Spielwerte. Erster Satz nur als Testdaten (ein paar Platzhalter-Aufsätze).
+- Akzeptanzkriterien:
+  - Skin an/aus ändert keine Werte in `game.js` (Test); Gegner ohne Eintrag bleiben unverändert.
+  - Neuer Satz = nur Datendatei, keine Änderung an `render.js`; Einfrieren, Albtraum-Look und Boss-Figuren funktionieren mit Skin.
+  - `npm test`, e2e einmal am Ende.
+
+### B-301: Skin-Schalter und Zeitfenster
+- Status: offen (nach B-300)
+- Aufwand: S
+- Idee: Menü-Schalter „Skins“ für alle Karten, Speicherung in progress/localStorage; Zeitfenster je Satz in `config.js` (Datum injizierbar); Schalter außerhalb des Fensters verborgen; geheimer Code öffnet unabhängig vom Datum.
+- Akzeptanzkriterien:
+  - Tests für Fenster (vor, in, nach), Schalter und Code; Handy-Layout des Menüs bleibt lesbar.
+
+### B-302: Karte Weihnachtsdorf: grauer Weg
+- Status: offen (nach Freigabe des Briefs)
+- Aufwand: M
+- Idee: nach `feedback-neue-karte-erst-grauer-weg`: Weg im Raster, Bauplätze, Hindernisse, mittelschwer, nur `npm test`; kein Balancing, kein e2e. Danach Freigabe durch den Menschen.
+
+### B-303: Weihnachtsdorf: Karten-Look und Skin-Satz „weihnacht“ (designer)
+- Status: offen (nach B-300 und Freigabe B-302)
+- Aufwand: L
+- Idee: designer liefert Szene als SVG (Außenrand für breite Fenster inklusive) und die Skin-Sammlung als eine SVG; developer bindet nur Animation (Schnee, Lichter), Logik und Daten ein. Eis-Bausteine aus dem Index wiederverwenden.
+- Akzeptanzkriterien: Screenshot gleicht dem Entwurf bei 844/1280/1920/2560; reduced motion stoppt Animationen.
+
+### B-304: Weihnachtssound
+- Status: offen (nach B-301; Aufnahmen und Lizenz-Check macht der Mensch)
+- Aufwand: S
+- Idee: Glöckchen und ruhige Musik, folgen dem Skin-Schalter und den Reglern Musik/Effekte.
