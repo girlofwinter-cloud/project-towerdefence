@@ -10,7 +10,7 @@ Nicht doppelt: Maße, Wege, Rand und Boden stehen in `docs/design/karten-referen
 - Mutig statt langweilig ("lieber zu viel als langweilig"), aber nur innerhalb von Lesbarkeit und Spiel-Logik.
 
 ## 2. Harte Regeln (nie brechen)
-- Feld 20x14 und Bauplätze bleiben; Großes (Gebäude, Bäume, Berge, Stadt) nur im Außenrand, im Feld nur Bodenmalerei und höchstens 2–3 Hindernisse.
+- Feld 20x14 bleibt; Bauplätze und Rand: Ausnahme für Themenkarten siehe Abschnitt 9 (Mensch 08.12.). Sonst: Großes (Gebäude, Bäume, Berge, Stadt) nur im Außenrand, im Feld nur Bodenmalerei und höchstens 2–3 Hindernisse.
 - Kein Abdunkeln am Rand, keine Vignette; Flüsse und Wege laufen aus dem Bild; Übergang mit Bäumen/Deko.
 - Türme, Gegner, Lebensbalken, Reichweiten, Bauvorschau bleiben immer hell und lesbar (auch im Albtraum, auch zwischen Effekten).
 - Kein Flächenlicht über Bedien-Inhalt; Stimmung nur aus sichtbaren Lichtquellen (Lampe, Kerze, Laterne, Glut). Partikel groß genug, sonst sieht man sie nicht.
@@ -49,3 +49,12 @@ Am besten gefallen: **Pirateninseln** (kreativ umgesetzt), **Küstenwache**, **N
 
 ## 8. Wahl der Variante (Mensch 06.12.)
 Im Normalfall wählt der **Mensch** die beste Richtung; der Orchestrator gibt nur eine begründete Empfehlung. Nur auf ausdrückliche Anweisung "komplette Entwicklung übernehmen" wählt der Orchestrator selbst und arbeitet bis zum Testserver durch.
+
+## 9. Anmerkungen aus der Weihnachtsdorf-Runde 2 (Mensch 08.12.)
+- **Mehr Mut:** Beide Entwürfe waren zu brav. Der designer baut **große Elemente**, auch mitten im Feld (z. B. Riesenbaum, Marktstände, Karussell, großes Haus). **Weniger Baufläche ist egal** (Themenkarten, zuerst Weihnachtsdorf; Richtwert mindestens ca. 150 Bauplätze). Der Weg bleibt fest, Türme, Gegner und Reichweiten bleiben lesbar. Verdeckte Kacheln listet der designer im Bericht; sie werden danach Hindernisse (Logik-Änderung, entscheidet der Mensch, perfektes Spiel bis Welle 20 muss möglich bleiben). Das lockert Abschnitt 2 ("Großes nur im Rand") für diese Karten.
+- **Wege sehen aus wie Wege, nicht wie Straßen:** wie auf der Wiese (`karten-referenz/wiese.jpg`): ausgetretener, unregelmäßiger Pfad, weiche wellende Ränder, wechselnde Breite, kein Pflasterraster, kein Mittelstreifen, keine Fahrbahn-Optik.
+- **Zwei Versionen = zwei wirklich verschiedene Welten**, nicht dasselbe Feld mit anderem Rand. Version 1 vom Menschen vorgegeben (Weihnachtsmarkt bei Nacht, warme Lichter, bunt, Comic-Stil wie die Pirateninseln), Version 2 **freie Exploration**: soll anders aussehen und kreativ sein.
+- **Nacht heißt Nacht:** dunkler Grund mit warmen Lichtinseln, keine helle Tagesszene; Lesbarkeit der Türme/Gegner prüfen.
+- **Entwürfe immer in Claude Design ansehen** (Animationen, Schnee, Lichter live), nicht nur als SVG im Repo. Der designer soll **direkt dort** bauen können; wird ausprobiert (08.12.), Ergebnis steht danach hier.
+- **Wegvorschläge immer als Bild** vorlegen (Mensch sah den grauen Weg vorher nie). Gewählt: "Zwei Bögen um den Markt", zwei Eingänge links, zwei Ausgänge rechts, **kein Kreuz** (Kreuz mit Haken wirkte wie ein Hakenkreuz).
+- **Gegner-Skins aus Runde 1 passen**, bleiben; nur Mängel beheben (Rentiernase deckt Stoßzähne, Oger-Mütze lässt Ohrenspitze heraus).
