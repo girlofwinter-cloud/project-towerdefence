@@ -1012,3 +1012,8 @@ Nachtrag: Beide Albtraum-Entwürfe als Design-Artefakt (https://claude.ai/artifa
 - Neu `src/skins.js` + `src/skins/` (Sätze als Daten, Testsatz mit Platzhalter-Aufsätzen), `ENEMY_ANCHORS` in config.js (auch `typ@variante`, z. B. `beetle@0`), Aufsätze über `extra` in `figures.js`, Skin in Figur- und Sprite-Schlüsseln, `svg-figure.js` liest `<g transform="translate scale">`. Aufruf zum Ansehen: `/?test&skin=test`. Keine Spielwerte berührt.
 - Reviewer fand: `drawElements` mutierte `el.xf` ohne try/finally (behoben), schwache Tests (verschärft); Bild zeigte schwebende Käfer-Mütze in Stufe 0 (Varianten-Anker). Echte Skins kommen vom designer (B-303).
 - `npm test` 1052 grün, e2e 191 grün. Kein test:balance (nur Optik).
+
+## 07.12. B-301 Skin-Schalter und Zeitfenster
+- Knopf „Skins“ im Startmenü (alle Karten), Wahl im localStorage (`td-skin-v1`); Zeitfenster je Satz in `SKIN_WINDOWS` (config.js, Datum injizierbar, Jahreswechsel ok); außerhalb verborgen; Code „hohoho“ öffnet alle Sätze unabhängig vom Datum, nochmal schließt.
+- Neu: `src/skin-switch.js` (reine Logik), `tests/skin-switch.test.js`, e2e `skin-schalter.test.mjs` (Desktop und 844 x 390). Keine Spielwerte berührt. `npm test` grün (1058 + neue), e2e grün.
+- Offen: Satz „weihnacht“ hat noch keine Datei (B-303b); Standard ohne Wahl = aus.

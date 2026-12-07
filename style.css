@@ -555,9 +555,13 @@ body.on-book #start-screen .start-head { position: absolute; z-index: 5; left: 0
   padding: 0 max(8px, calc(50vw - 550px)) 0 max(28px, calc(50vw - 612px)); display: flex; align-items: flex-start; gap: 12px;
   background: none; border: 0; border-radius: 0; box-shadow: none; }
 body.on-book #start-screen :is(.start-sym, .start-titles, .badge-count) { display: none; }
-body.on-book #start-screen #book-back { order: -3; } body.on-book #start-screen .start-back { order: -2; } body.on-book #start-screen .cos-open { order: -1; } body.on-book #start-screen .start-mode { order: 2; }
-body.on-book #start-screen .start-head :is(.cos-open, .start-back) { position: static; flex: none; width: auto; height: 48px; padding: 0 16px; font-size: 17px; border-radius: 24px; }
+body.on-book #start-screen #book-back { order: -3; } body.on-book #start-screen .start-back { order: -2; } body.on-book #start-screen :is(.cos-open, .skin-open) { order: -1; } body.on-book #start-screen .start-mode { order: 2; }
+body.on-book #start-screen .start-head :is(.cos-open, .start-back, .skin-open) { position: static; flex: none; width: auto; height: 48px; padding: 0 16px; font-size: 17px; border-radius: 24px; }
 body.on-book #start-screen .start-head .start-back[hidden] { display: none; }
+/* B-301: Skin-Schalter neben „Zurück zum Spiel“ (Platz 464); nur sichtbar, wenn ein Satz wählbar ist */
+.start-head .skin-open { position: fixed; left: 464px; bottom: 30px; width: 150px; height: 52px; font-size: 20px; border-radius: 26px; flex: none; }
+.start-head .skin-open[hidden] { display: none; }
+.start-head .skin-open[aria-pressed="true"] { background: linear-gradient(#ffd45a, #e08a1c); color: var(--ink); text-shadow: none; }
 #book-back { display: none; }
 /* Home-Knopf (wie im HUD): rund, nur Symbol */
 body.on-book #start-screen #book-back { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 48px; height: 48px; padding: 0; box-sizing: border-box; border-radius: 50%;
@@ -660,7 +664,7 @@ body.on-start.on-book .top-buttons { top: 16px; bottom: auto; right: calc(max(8p
   body.on-book #start-screen .start-head { top: 8px; height: 44px; padding: 0 8px 0 10px; gap: 6px; }
   body.on-book #start-screen #book-back { width: 44px; height: 44px; }
   #book-back svg { width: 30px; height: 30px; }
-  body.on-book #start-screen .start-head :is(.cos-open, .start-back) { width: 44px; height: 44px; padding: 0; border-radius: 50%; font-size: 0; }
+  body.on-book #start-screen .start-head :is(.cos-open, .start-back, .skin-open) { width: 44px; height: 44px; padding: 0; border-radius: 50%; font-size: 0; }
   .ob-hint { font-size: 12px; padding: 4px 8px; border-radius: 10px; }
   body.on-book #start-screen .start-mode { margin-top: -4px; height: 56px; gap: 6px; }
   body.on-book #start-screen .start-mode button { height: 56px; font-size: 16px; gap: 4px; }
@@ -724,6 +728,10 @@ body.on-start.on-book .top-buttons { top: 16px; bottom: auto; right: calc(max(8p
 .start-head .cos-open svg { flex: none; }
 .start-head .start-back { position: fixed; left: 252px; bottom: 30px; width: 196px; height: 52px; font-size: 20px; border-radius: 26px; flex: none; } /* neben „Aussehen“, nicht über dem Buch */
 .start-head .start-back[hidden] { display: none; }
+/* B-301: Skin-Schalter neben „Zurück zum Spiel“ (Platz 464); nur sichtbar, wenn ein Satz wählbar ist */
+.start-head .skin-open { position: fixed; left: 464px; bottom: 30px; width: 150px; height: 52px; font-size: 20px; border-radius: 26px; flex: none; }
+.start-head .skin-open[hidden] { display: none; }
+.start-head .skin-open[aria-pressed="true"] { background: linear-gradient(#ffd45a, #e08a1c); color: var(--ink); text-shadow: none; }
 .start-back .back-ico { display: none; } /* Zeichen nur am Handy (runder Knopf) */
 #start-screen:has(.start-back:not([hidden])) .start-foot { left: 464px; } /* Hinweis rückt neben „Zurück zum Spiel“ */
 @media (max-width: 1279.98px) { #start-screen:has(.start-back:not([hidden])) .start-keys { display: none; } } /* schmal: Tastenzeile passt nicht mehr, Fuß bliebe sonst nicht unter dem Buch */
@@ -756,7 +764,7 @@ body.on-start.on-book .top-buttons { top: 16px; bottom: auto; right: calc(max(8p
 #start-screen.shelf .badge-count { width: auto; height: 48px; padding: 0 16px 0 10px; font-size: 22px; }
 #start-screen.shelf .badge-count > svg { width: 24px; height: 24px; }
 /* Desktop: „Aussehen“, „Zurück zum Spiel“ und Ton/Hilfe 14 px über dem Rand, unter den Konsolen (Brett höchstens bei h - 160) */
-#start-screen.shelf .start-head :is(.cos-open, .start-back) { bottom: 14px; }
+#start-screen.shelf .start-head :is(.cos-open, .start-back, .skin-open) { bottom: 14px; }
 body.on-start.on-shelf .top-buttons { bottom: 14px; }
 .shelf-board { position: absolute; left: 0; right: 0; z-index: 12; box-sizing: border-box; border-top: 4px solid var(--ink); border-bottom: 4px solid var(--ink);
   background: linear-gradient(var(--wood-fig-a) 0 24%, var(--wood-a) 24%, var(--wood-b)); box-shadow: 0 7px 0 rgba(30,15,5,.45); }
@@ -1169,8 +1177,8 @@ body.fs-gate #rotate-hint { position: fixed; inset: 0; z-index: 60; display: fle
   .map-lock { left: calc(50% - 16px); top: calc(50% - 16px); width: 32px; height: 32px; }
   .start-keys { display: none !important; }
   /* „Aussehen“ und „Zurück zum Spiel“ rund 44 im Kopf, nur Zeichen (Name bleibt als Text für Vorleser) */
-  .start-head :is(.cos-open, .start-back) { position: static; flex: none; width: 44px; height: 44px; min-height: 44px; padding: 0; border-radius: 50%; font-size: 0; gap: 0; justify-content: center; }
-  .start-head :is(.cos-open, .start-back) svg { width: 28px; height: 28px; }
+  .start-head :is(.cos-open, .start-back, .skin-open) { position: static; flex: none; width: 44px; height: 44px; min-height: 44px; padding: 0; border-radius: 50%; font-size: 0; gap: 0; justify-content: center; }
+  .start-head :is(.cos-open, .start-back, .skin-open) svg { width: 28px; height: 28px; }
   .start-back .back-ico { display: block; }
   .start-foot { display: none; }
   /* B-192 Handy quer: Medaille 132 links bei (44, 56), darunter der Band-Text; Plakette rechts ab x 224, 600 breit (höchstens 100vw - 244) */
@@ -1386,7 +1394,7 @@ body.on-book #start-screen.nightmare { background: radial-gradient(ellipse 60% 5
 @media (orientation: landscape) and (max-height: 369.98px) { #start-screen.shelf .start-titles { padding: 0 12px; } #start-screen.shelf .start-title { font-size: 20px; } }
 /* B-284: Startbildschirm im Albtraum (Regal und Buch offen): alle Knöpfe violett wie „Zurück zum Regal“ (night-card-a -> night-card-b);
    das Register „Normal“ bleibt Holz/Gold, das HUD im Spiel bleibt unverändert */
-#start-screen.nightmare .start-head :is(.cos-open, .start-back),
+#start-screen.nightmare .start-head :is(.cos-open, .start-back, .skin-open),
 body.on-start:has(#start-screen.nightmare:not([hidden])) .top-buttons .rb { background: linear-gradient(var(--night-card-a), var(--night-card-b)); }
 /* Buch offen am Desktop: Knöpfe stehen oben, darum öffnen Ton-Feld und Hilfe nach unten */
 @media (min-height: 520px) {
