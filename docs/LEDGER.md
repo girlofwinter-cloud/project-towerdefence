@@ -1017,3 +1017,9 @@ Nachtrag: Beide Albtraum-Entwürfe als Design-Artefakt (https://claude.ai/artifa
 - Knopf „Skins“ im Startmenü (alle Karten), Wahl im localStorage (`td-skin-v1`); Zeitfenster je Satz in `SKIN_WINDOWS` (config.js, Datum injizierbar, Jahreswechsel ok); außerhalb verborgen; Code „hohoho“ öffnet alle Sätze unabhängig vom Datum, nochmal schließt.
 - Neu: `src/skin-switch.js` (reine Logik), `tests/skin-switch.test.js`, e2e `skin-schalter.test.mjs` (Desktop und 844 x 390). Keine Spielwerte berührt. `npm test` grün (1058 + neue), e2e grün.
 - Offen: Satz „weihnacht“ hat noch keine Datei (B-303b); Standard ohne Wahl = aus.
+
+## 2026-12-07 · B-302 · Weihnachtsdorf: grauer Weg
+- Ergebnis: fertig (wartet auf Freigabe), Branch agent/weihnachtsdorf. Zwei Eingänge links, zwei Ausgänge rechts, Wege kreuzen sich einmal am Marktplatz [9,6] (extraPaths, keine neue Logik); 216 Bauplätze, 4 Hindernisse.
+- Tests: npm test 1061 grün; kein Balancing, kein e2e (grauer Weg).
+- Entscheidungen/Abweichungen: Karte als fünftes Feld in Buch k3 (MAP_BOOK_MAX 5), weil ein Buch k4 neun Regal-Tests brechen würde; Musik Platzhalter music-ice; Wege je 31/32 Kacheln (Test B-103: mind. 7 Wegpunkte). Kein Reviewer (nur Kartendaten).
+- Offen: Freigabe des Wegs; Buch k4 vs. k3 (Regal-Tests); echte Verzweigung wäre neue Logik in game.js.

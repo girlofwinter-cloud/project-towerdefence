@@ -296,7 +296,7 @@ Reihenfolge und Spuren: Spur A (developer) B-292 dann B-293; Spur B (designer) B
   - Tests für Fenster (vor, in, nach), Schalter und Code; Handy-Layout des Menüs bleibt lesbar.
 
 ### B-302: Karte Weihnachtsdorf: grauer Weg
-- Status: offen (nach Freigabe des Briefs)
+- Status: Entwurf fertig, wartet auf Freigabe des Menschen (PR agent/weihnachtsdorf)
 - Aufwand: M
 - Idee: nach `feedback-neue-karte-erst-grauer-weg`: Weg im Raster, Bauplätze, Hindernisse, mittelschwer, nur `npm test`; kein Balancing, kein e2e. Danach Freigabe durch den Menschen.
 
