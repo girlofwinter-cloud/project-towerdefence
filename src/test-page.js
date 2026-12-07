@@ -1,10 +1,12 @@
 // Testseite: Werkzeug-Panel für manuelles Testen (Karte, Welle, Gold, Tempo, Spielende).
 // Wird von main.js nur im Testmodus geladen (test.html bzw. index.html?test).
 import { MAPS, MAX_WAVES, TEST_TOOLS } from './config.js';
+import { setEnemySkin } from './skins.js';
 import { prepareWave, clearEnemies, applyCheats, resetCooldowns, forceEnd, clampWave, waveGold } from './test-tools.js';
 
 // api: { getState, ui, restartOn(mapId), resume(), refresh }
 export function mountTestPanel(api) {
+  setEnemySkin(new URLSearchParams(location.search).get('skin')); // B-300: ?skin=<id> zeigt einen Skin-Satz (nur Optik)
   const opts = { infiniteGold: false, invincible: false };
   document.body.classList.add('test-mode');
   document.title = '🧪 Test · Project TowerDefence';

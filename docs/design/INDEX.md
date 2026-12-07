@@ -18,8 +18,11 @@ Noch eingebrannt (nicht wiederverwendbar): `src/scenes/pirates-scene.js`, `pirat
 ## 1d. Designer-Paket (Vorbereitung vor jedem designer-Auftrag): `docs/design/designer-paket.md`
 Pflichtinhalt und Abnahmeliste, damit der designer in einer Runde fertig liefert. Orchestrator stellt es vor jedem Auftrag zusammen.
 
-## 1c. Skin-Sätze für Gegner (Themen wie Weihnachten; geplant, B-300 ff.)
-Wiederkehrendes Muster, Mensch 07.12.: Karte mit Thema plus Gegner-Skins (gleiche Figur, nur Aufsatz) gibt es künftig öfter. Skin-Satz = Datendatei plus eine SVG-Sammlung; Anker je Gegnertyp stehen einmal zentral. Neues Thema: erst hier und in der Skin-Datei nachsehen, vorhandene Aufsätze (Mütze, Schal, Geweih ...) und Anker wiederverwenden, nur Neues zeichnen. Brief: `docs/design/briefs/weihnachtsdorf.md`. Sobald B-300 steht, hier Pfad und Satz-Liste eintragen.
+## 1c. Skin-Sätze für Gegner (Themen wie Weihnachten; Baukasten B-300 steht)
+Wiederkehrendes Muster, Mensch 07.12.: Karte mit Thema plus Gegner-Skins (gleiche Figur, nur Aufsatz) gibt es künftig öfter. Skin-Satz = Datendatei plus eine SVG-Sammlung; Anker je Gegnertyp stehen einmal zentral. Neues Thema: erst hier und in der Skin-Datei nachsehen, vorhandene Aufsätze (Mütze, Schal, Geweih ...) und Anker wiederverwenden, nur Neues zeichnen. Brief: `docs/design/briefs/weihnachtsdorf.md`. 
+- Pfade: Logik `src/skins.js` (`setEnemySkin(id|null)`, `getEnemySkin()`, `skinSvg`, `skinKey`), Sätze `src/skins/<id>.js` (Format `{ id, name, parts: { <gegnertyp>: [{ svg, anchor, dx, dy, scale }] } }`, SVG um den Anker (0,0)), Liste in `src/skins/index.js`. Einhängen in `enemyFigure` (figures.js); `behind` (hinter dem Körper) gibt es noch nicht.
+- Anker-Tabelle: `ENEMY_ANCHORS` in `src/config.js` (head, neck, back, hand je Gegnertyp, `gruntIced` für den eingefrorenen Goblin, `typ@variante` für abweichende Zusatzbilder wie `beetle@0`). Test-Ansicht: `http://localhost:8080/?test&skin=<id>` (nicht über test.html, das verliert den Parameter).
+- Satzliste: `test` (Platzhalter: Goblin-Mütze, Flitzer-Schal, Troll-Geweih). Weihnachten (`weihnacht`) folgt vom designer.
 
 ## 2. Küstenwacht-Export (fertige Einzelteile): `docs/design/export/kuestenwacht/`
 - `kuestenwacht-scene.svg` (statische Szene), `kuestenlinie.json`, `positions.json`, `animationen.json`, `figuren-liste.json`, `gegnerboote-positionen.json`, `wellenanzeige.json`, `mauer-bauteile-quelle.mjs`.

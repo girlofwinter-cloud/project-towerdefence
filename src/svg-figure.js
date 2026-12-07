@@ -204,23 +204,33 @@ function element(tag, a) {
   };
 }
 
+// B-300: nur translate(x y) und scale(s); die Reihenfolge im Text wird ignoriert, es gilt immer translate vor scale
+// (skinSvg gibt genau so aus); alles andere ergibt keine Verschiebung
+function readTransform(t) {
+  const num = (re) => { const m = re.exec(t); return m ? m[1].trim().split(/[\s,]+/).map(parseFloat) : null; };
+  const tr = num(/translate\(([^)]*)\)/), sc = num(/scale\(([^)]*)\)/);
+  const s = sc && Number.isFinite(sc[0]) ? sc[0] : 1;
+  return { x: tr && Number.isFinite(tr[0]) ? tr[0] : 0, y: tr && Number.isFinite(tr[1]) ? tr[1] : 0, s };
+}
+
 // Liest einen SVG-Ausschnitt. <g data-part="name"> ... </g> trennt benannte Teile (z. B. drehendes Rohr);
 // Rückgabe: { all: [...], parts: { name: [...] }, order: [['main'|name, [...]], ...] } in Zeichenreihenfolge.
 export function parseFigure(svg) {
   const order = [];
   let cur = { name: 'main', els: [] };
   order.push(cur);
+  let xf = null; // B-300: <g transform="translate(x y) scale(s)"> (Skin-Aufsätze), gilt bis </g>
   const re = /<(\/?)(\w+)([^>]*?)\/?>/g;
   for (const m of svg.matchAll(re)) {
     const [, close, tag, rest] = m;
     if (tag === 'g') {
-      if (close) { cur = { name: 'main', els: [] }; order.push(cur); }
-      else { cur = { name: attrs(rest)['data-part'] || 'main', els: [] }; order.push(cur); }
+      if (close) { cur = { name: 'main', els: [] }; order.push(cur); xf = null; }
+      else { const a = attrs(rest); cur = { name: a['data-part'] || 'main', els: [] }; order.push(cur); xf = a.transform ? readTransform(a.transform) : null; }
       continue;
     }
     if (close) continue;
     const el = element(tag, attrs(rest));
-    if (el) cur.els.push(el);
+    if (el) { if (xf) el.xf = xf; cur.els.push(el); }
   }
   const groups = order.filter((g) => g.els.length);
   return { groups, all: groups.flatMap((g) => g.els) };
@@ -264,22 +274,33 @@ function buildShape(ctx, el) {
 // Zeichnet die Elemente einer Liste (Koordinaten des Entwurfs; Transformation setzt der Aufrufer)
 export function drawElements(ctx, els) {
   for (const el of els) {
-    let p = null;
-    if (HAS_PATH2D && el.d) p = el.path2d || (el.path2d = new Path2D(el.d));
-    else buildShape(ctx, el);
-    if (el.fill || el.grad) {
-      ctx.fillStyle = el.grad ? gradientFor(ctx, el) : el.fill;
-      if (p) ctx.fill(p); else ctx.fill();
-    }
-    if (el.stroke) {
-      ctx.strokeStyle = el.stroke;
-      ctx.lineWidth = el.width;
-      ctx.lineJoin = el.join;
-      ctx.lineCap = el.cap;
-      if (el.dash) ctx.setLineDash(el.dash);
-      if (p) ctx.stroke(p); else ctx.stroke();
-      if (el.dash) ctx.setLineDash([]);
-    }
+    if (!el.xf) { drawOne(ctx, el); continue; }
+    // B-300: Aufsatz mit eigener Verschiebung/Skalierung (Verlauf und Striche laufen mit)
+    ctx.save();
+    try {
+      ctx.translate(el.xf.x, el.xf.y);
+      ctx.scale(el.xf.s, el.xf.s);
+      drawOne(ctx, el);
+    } finally { ctx.restore(); }
+  }
+}
+
+function drawOne(ctx, el) {
+  let p = null;
+  if (HAS_PATH2D && el.d) p = el.path2d || (el.path2d = new Path2D(el.d));
+  else buildShape(ctx, el);
+  if (el.fill || el.grad) {
+    ctx.fillStyle = el.grad ? gradientFor(ctx, el) : el.fill;
+    if (p) ctx.fill(p); else ctx.fill();
+  }
+  if (el.stroke) {
+    ctx.strokeStyle = el.stroke;
+    ctx.lineWidth = el.width;
+    ctx.lineJoin = el.join;
+    ctx.lineCap = el.cap;
+    if (el.dash) ctx.setLineDash(el.dash);
+    if (p) ctx.stroke(p); else ctx.stroke();
+    if (el.dash) ctx.setLineDash([]);
   }
 }
 
@@ -288,8 +309,9 @@ export function boxOf(els) {
   let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
   for (const el of els) {
     const w = el.stroke ? el.width / 2 : 0;
-    x0 = Math.min(x0, el.box[0] - w); y0 = Math.min(y0, el.box[1] - w);
-    x1 = Math.max(x1, el.box[2] + w); y1 = Math.max(y1, el.box[3] + w);
+    const k = el.xf ? el.xf.s : 1, ox = el.xf ? el.xf.x : 0, oy = el.xf ? el.xf.y : 0;
+    x0 = Math.min(x0, ox + (el.box[0] - w) * k); y0 = Math.min(y0, oy + (el.box[1] - w) * k);
+    x1 = Math.max(x1, ox + (el.box[2] + w) * k); y1 = Math.max(y1, oy + (el.box[3] + w) * k);
   }
   return [x0, y0, x1, y1];
 }
