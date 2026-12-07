@@ -5,6 +5,9 @@ Stand: 2026-12-07 · Status: Brief, noch nichts gebaut
 Zwei Dinge in einem Auftrag: (1) Karte „Weihnachtsdorf“, ein verschneites Dorf bei Nacht mit warmem Fensterlicht. (2) Ein wiederverwendbarer **Skin-Baukasten**: Gegner behalten ihre Figur und bekommen nur Aufsätze (Mütze, Geweih, Schal). Weihnachten ist der erste **Skin-Satz**; spätere Themen (Ostern, Halloween ...) sind nur neue Daten.
 Stimmung: warm, schön, gemütlich. Gegner wollen den Weihnachtsbaum auf dem Marktplatz „klauen“.
 
+## Langfristiges Ziel (Mensch 07.12.)
+Karten mit Thema und Gegner-Skins sollen künftig **öfter** entstehen (Ostern, Halloween, Sommer ...). Darum wird der Baukasten so gebaut, dass wir darauf zurückgreifen und Teile **wiederverwenden**: Skin-Aufsätze, Anker, Schalter, Zeitfenster-Logik, Sound-Schalter und Karten-Bausteine (Index). Pflicht daraus: jedes neue Teil wird im selben PR in `docs/design/INDEX.md` (Abschnitt 1c) eingetragen; Folgethemen beginnen mit dem Blick in den Index und dem Satz „aus dem Index oder neu“.
+
 ## Spieler-Erlebnis
 - Schalter „Skins“ im Menü: Weihnachts-Skins (und Weihnachtssound) auf **allen** Karten ein oder aus.
 - Skin-Sätze können **zeitlich begrenzt** freigeschaltet werden (Zeitfenster, z. B. Dezember bis 6. Januar); außerhalb ist der Schalter verborgen.

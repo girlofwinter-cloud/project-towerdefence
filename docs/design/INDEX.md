@@ -15,6 +15,9 @@ Noch eingebrannt (nicht wiederverwendbar): `src/scenes/pirates-scene.js`, `pirat
 ## 1b. Werkzeuge ohne designer
 `tools/farbvorschau.mjs` färbt eine Normal-Szene (SVG) nach Presets um und rendert sie als Stimmungsvorschau (Beispiel `docs/design/farbvorschau-kuestenwache.json`); `tools/kontaktbogen.mjs` Außenrand-Bogen einer Karte.
 
+## 1c. Skin-Sätze für Gegner (Themen wie Weihnachten; geplant, B-300 ff.)
+Wiederkehrendes Muster, Mensch 07.12.: Karte mit Thema plus Gegner-Skins (gleiche Figur, nur Aufsatz) gibt es künftig öfter. Skin-Satz = Datendatei plus eine SVG-Sammlung; Anker je Gegnertyp stehen einmal zentral. Neues Thema: erst hier und in der Skin-Datei nachsehen, vorhandene Aufsätze (Mütze, Schal, Geweih ...) und Anker wiederverwenden, nur Neues zeichnen. Brief: `docs/design/briefs/weihnachtsdorf.md`. Sobald B-300 steht, hier Pfad und Satz-Liste eintragen.
+
 ## 2. Küstenwacht-Export (fertige Einzelteile): `docs/design/export/kuestenwacht/`
 - `kuestenwacht-scene.svg` (statische Szene), `kuestenlinie.json`, `positions.json`, `animationen.json`, `figuren-liste.json`, `gegnerboote-positionen.json`, `wellenanzeige.json`, `mauer-bauteile-quelle.mjs`.
 - `figures/*.svg` (74 Teile, je eigener Ursprung): Boote (boot-h/v, boot-gross-h/v, fregatte), boje, delfin, fass, fischer, fahne-1..6, flamme-*, flash, fontaene u. a. Liste per `ls`.

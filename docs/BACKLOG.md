@@ -310,3 +310,5 @@ Reihenfolge und Spuren: Spur A (developer) B-292 dann B-293; Spur B (designer) B
 - Status: offen (nach B-301; Aufnahmen und Lizenz-Check macht der Mensch)
 - Aufwand: S
 - Idee: Glöckchen und ruhige Musik, folgen dem Skin-Schalter und den Reglern Musik/Effekte.
+
+- Hinweis zu B-300 bis B-304 (Mensch 07.12.): Baukasten ist für spätere Themen gedacht. B-300 trägt Pfad und Anker, B-303 die Satz-Liste in `docs/design/INDEX.md` (1c) ein; Abschlussbericht nennt je Teil „wiederverwendet oder neu“.
