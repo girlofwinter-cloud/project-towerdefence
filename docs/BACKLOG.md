@@ -276,3 +276,51 @@ Reihenfolge und Spuren: Spur A (developer) B-292 dann B-293; Spur B (designer) B
   - Albtraum auf der Küstenwache wählbar; Normal unverändert; Weg und Wasserregel unverändert.
   - Albtraum-Zahlen aus `NIGHTMARE`, kein eigenes Balancing; perfektes Spiel bis Welle 20 messen und berichten (Leitplanke).
   - Screenshot gleicht dem Entwurf bei 844/1280/1920/2560; Türme, Boote, Balken lesbar; reduced motion stoppt Animationen.
+
+## Weihnachtsdorf und Skin-Baukasten (Brief `docs/design/briefs/weihnachtsdorf.md`, Mensch 07.12.; neue Mechanik: nicht selbst mergen, Mensch entscheidet Live; eine Sitzung je Eintrag, in dieser Reihenfolge)
+
+### B-300: Skin-Baukasten für Gegner (Daten statt Code)
+- Status: offen
+- Aufwand: M
+- Idee: Skin-Sätze als Datendateien (`gegnertyp -> Aufsätze mit svg, anker, skala`), Anker je Gegnertyp einmal zentral, Einhängen in `enemyFigure` (figures.js) ähnlich `nm`. Kein Einfluss auf Spielwerte. Erster Satz nur als Testdaten (ein paar Platzhalter-Aufsätze).
+- Akzeptanzkriterien:
+  - Skin an/aus ändert keine Werte in `game.js` (Test); Gegner ohne Eintrag bleiben unverändert.
+  - Neuer Satz = nur Datendatei, keine Änderung an `render.js`; Einfrieren, Albtraum-Look und Boss-Figuren funktionieren mit Skin.
+  - `npm test`, e2e einmal am Ende.
+
+### B-301: Skin-Schalter und Zeitfenster
+- Status: offen (nach B-300)
+- Aufwand: S
+- Idee: Menü-Schalter „Skins“ für alle Karten, Speicherung in progress/localStorage; Zeitfenster je Satz in `config.js` (Datum injizierbar); Schalter außerhalb des Fensters verborgen; geheimer Code öffnet unabhängig vom Datum.
+- Akzeptanzkriterien:
+  - Tests für Fenster (vor, in, nach), Schalter und Code; Handy-Layout des Menüs bleibt lesbar.
+
+### B-302: Karte Weihnachtsdorf: grauer Weg
+- Status: offen (nach Freigabe des Briefs)
+- Aufwand: M
+- Idee: nach `feedback-neue-karte-erst-grauer-weg`: Weg im Raster, Bauplätze, Hindernisse, mittelschwer, nur `npm test`; kein Balancing, kein e2e. Danach Freigabe durch den Menschen.
+
+### B-302b: Weihnachtsdorf: Designer-Paket vorbereiten (Orchestrator, vor B-303a, Mensch 07.12.)
+- Status: offen (nach Freigabe B-302 und B-300)
+- Aufwand: S
+- Idee: Der designer ist der teuerste Schritt, darum soll ihm alles vorbereitet sein (Vorlage `docs/design/designer-paket.md`): Weg als Kachelliste, Palette per `tools/farbvorschau.mjs` (der Mensch sieht sie vorher), Lichter und Animationen, Wiederverwendungsliste aus dem Index, Referenzbilder, Skin-Anker aus B-300, Unterschied der zwei Versionen, Abnahmeliste. Ergebnis ist ein Auftragstext in `docs/design/briefs/weihnachtsdorf-auftrag.md`, vollständig, damit der designer nichts nachfragen muss.
+- Akzeptanzkriterien: alle zehn Pflichtpunkte des Pakets sind ausgefüllt; Palette vom Menschen gesehen; höchstens eine Korrekturrunde beim designer.
+
+### B-303a: Weihnachtsdorf: mehrere fertige Designs in Claude Design (designer, Mensch 07.12.)
+- Status: offen (nach Freigabe B-302)
+- Aufwand: L
+- Idee: Der Mensch will **keine Skizzen**, nur **fertige Designs**, und **mehr als eine Version** in Claude Design sehen. Der designer legt **zwei** fertige Karten-Looks vor (Standard zwei; drei nur auf Wunsch), je vollständig gemalt in Szene-SVG (Außenrand für breite Fenster inklusive) und mit den Beispiel-Skins in fertiger Qualität (Niveau der Karten-Referenz, Runde 2). Varianten unterscheiden sich in Stimmung und Aufbau (Vorschläge des designers, z. B. Dorfplatz bei Nacht, Verschneiter Hang mit Hütten). Bausteine aus dem Index. Der Mensch wählt eine; die andere bleibt als Entwurf im Archiv, nie live.
+- Akzeptanzkriterien: zwei fertige Versionen, Link im Bericht, je Teil „Index-ID oder neu“; designer prüft selbst bei 1280/1920/2560/844.
+
+### B-303b: Weihnachtsdorf: gewählte Version vollständig machen (restliche Skins, Skin-Satz „weihnacht“ komplett, designer)
+- Status: offen (nach B-300 und Freigabe B-302)
+- Aufwand: L
+- Idee: designer liefert Szene als SVG (Außenrand für breite Fenster inklusive) und die Skin-Sammlung als eine SVG; developer bindet nur Animation (Schnee, Lichter), Logik und Daten ein. Eis-Bausteine aus dem Index wiederverwenden.
+- Akzeptanzkriterien: Screenshot gleicht dem Entwurf bei 844/1280/1920/2560; reduced motion stoppt Animationen.
+
+### B-304: Weihnachtssound
+- Status: offen (nach B-301; Aufnahmen und Lizenz-Check macht der Mensch)
+- Aufwand: S
+- Idee: Glöckchen und ruhige Musik, folgen dem Skin-Schalter und den Reglern Musik/Effekte.
+
+- Hinweis zu B-300 bis B-304 (Mensch 07.12.): Baukasten ist für spätere Themen gedacht. B-300 trägt Pfad und Anker, B-303 die Satz-Liste in `docs/design/INDEX.md` (1c) ein; Abschlussbericht nennt je Teil „wiederverwendet oder neu“.

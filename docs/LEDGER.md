@@ -1004,3 +1004,6 @@ Nachtrag: Beide Albtraum-Entwürfe als Design-Artefakt (https://claude.ai/artifa
 
 ## Geheimer Code öffnet auch Albtraum (06.12., agent/unlock-albtraum)
 - Rückmeldung: Code öffnete Küstenwache-Albtraum nicht. `setNightmareOpenAll` in progress.js (vom Code-Schalter gesetzt), Fortschritt bleibt unverändert; Test in `tests/secret.test.js`. `npm test` und e2e grün.
+
+## Weihnachtsdorf: Brief und Backlog (07.12., agent/weihnachten-brief)
+- Brief `docs/design/briefs/weihnachtsdorf.md`; Backlog B-300 bis B-304 (Skin-Baukasten, Schalter mit Zeitfenster, grauer Weg, Look und Skin-Satz, Sound). Nur Doku, keine Tests nötig.
