@@ -28,7 +28,7 @@ Karten mit Thema und Gegner-Skins sollen künftig **öfter** entstehen (Ostern, 
 - **Sound:** Satz mit Glöckchen und ruhiger Musik, folgt dem Skin-Schalter und den vorhandenen Reglern Musik/Effekte. CC0-Aufnahmen und Lizenz-Check macht der Mensch.
 - **Schwierigkeit:** mittel; Ein perfektes Spiel bis Welle 20 ohne Lebensverlust muss möglich sein. Der Spieltest des Menschen ist der Maßstab, Sims nur Leitplanke.
 
-- **Varianten (Mensch 07.12.):** Der designer zeigt **drei Varianten** in Claude Design als grobe Skizzen (günstig); ausgearbeitet wird nur die gewählte. Gilt auch für künftige Themenkarten.
+- **Varianten (Mensch 07.12.):** Keine Skizzen, nur **fertige Designs**, und **mehr als eine Version** in Claude Design (Standard zwei). Der Mensch wählt eine, nur diese geht weiter. Gilt auch für künftige Themenkarten.
 
 ## Erfolg
 - Karte wirkt auf den ersten Blick warm und weihnachtlich bei 1280/1920/2560/844; Türme, Gegner und Reichweiten bleiben klar lesbar.
