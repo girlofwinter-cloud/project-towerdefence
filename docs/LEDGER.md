@@ -1023,3 +1023,9 @@ Nachtrag: Beide Albtraum-Entwürfe als Design-Artefakt (https://claude.ai/artifa
 - Tests: npm test 1061 grün; kein Balancing, kein e2e (grauer Weg).
 - Entscheidungen/Abweichungen: Karte als fünftes Feld in Buch k3 (MAP_BOOK_MAX 5), weil ein Buch k4 neun Regal-Tests brechen würde; Musik Platzhalter music-ice; Wege je 31/32 Kacheln (Test B-103: mind. 7 Wegpunkte). Kein Reviewer (nur Kartendaten).
 - Offen: Freigabe des Wegs; Buch k4 vs. k3 (Regal-Tests); echte Verzweigung wäre neue Logik in game.js.
+
+## 2026-12-07 · B-302b · Weihnachtsdorf: Designer-Auftrag
+- Ergebnis: fertig (wartet auf Palette-Freigabe), Branch agent/weihnachtsdorf, PR #299. `docs/design/briefs/weihnachtsdorf-auftrag.md` mit allen 10 Pflichtpunkten, Karten UND Skins an den Gegnern (Vorschau-Blatt ohne/mit Skin).
+- Tests: nur Doku, kein Testlauf nötig.
+- Entscheidungen/Abweichungen: Weg `#a8927a` einzige neue Farbe; Hindernisformen und Baum-Ort vom developer vorgeschlagen; Zeichenflächen der Skins aus Ankern geschätzt.
+- Offen: Palette, Versionsnamen, Hindernis-Zuordnung, Aufsatzliste (Mensch).
