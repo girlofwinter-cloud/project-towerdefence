@@ -300,7 +300,13 @@ Reihenfolge und Spuren: Spur A (developer) B-292 dann B-293; Spur B (designer) B
 - Aufwand: M
 - Idee: nach `feedback-neue-karte-erst-grauer-weg`: Weg im Raster, Bauplätze, Hindernisse, mittelschwer, nur `npm test`; kein Balancing, kein e2e. Danach Freigabe durch den Menschen.
 
-### B-303: Weihnachtsdorf: Karten-Look und Skin-Satz „weihnacht“ (designer)
+### B-303a: Weihnachtsdorf: drei Varianten in Claude Design (designer, Mensch 07.12.)
+- Status: offen (nach Freigabe B-302)
+- Aufwand: M
+- Idee: Der Mensch will **mehr als eine Version** in Claude Design sehen. Der designer legt **drei grobe Skizzen** (Prototyp-Artefakt, Typ Design) vor, je Karten-Look plus 3 bis 4 Beispiel-Skins; Skizzen bleiben grob, Gegner und Türme nur als Platzhalter. Varianten unterscheiden sich in Stimmung und Aufbau (z. B. A Dorfplatz bei Nacht, B Verschneiter Hang mit Hütten, C Weihnachtsmarkt), Vorschläge des designers. Bausteine aus dem Index. Der Mensch wählt eine Variante.
+- Akzeptanzkriterien: drei Varianten, Link im Bericht, je Variante „Index-ID oder neu“.
+
+### B-303b: Weihnachtsdorf: gewählte Variante ausarbeiten (Karten-Look und Skin-Satz „weihnacht“, designer)
 - Status: offen (nach B-300 und Freigabe B-302)
 - Aufwand: L
 - Idee: designer liefert Szene als SVG (Außenrand für breite Fenster inklusive) und die Skin-Sammlung als eine SVG; developer bindet nur Animation (Schnee, Lichter), Logik und Daten ein. Eis-Bausteine aus dem Index wiederverwenden.
