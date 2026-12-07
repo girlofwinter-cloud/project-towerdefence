@@ -358,16 +358,16 @@ export const MAPS = {
     // gemalte Optik: fertige Szene-SVG (src/scenes/pirates-scene.js) statt gebauter Szene; Rückfall beim Laden: Wiesen-Palette
     theme: { painted: { scene: 'pirates' } },
   },
-  // Weihnachtsdorf (B-302, grauer Weg; Brief docs/design/briefs/weihnachtsdorf.md): zwei Eingänge links, zwei Ausgänge rechts,
-  // die beiden Wege kreuzen sich auf dem Marktplatz bei [9, 6] (Weihnachtsbaum), laufen aber nicht zusammen. Weg A: oben links
-  // -> unten rechts, Weg B: unten links -> oben rechts (extraPaths, Gegner verteilen sich abwechselnd). Optik vorerst nur
+  // Weihnachtsdorf (B-302, grauer Weg "Zwei Bögen um den Markt"; Brief docs/design/briefs/weihnachtsdorf.md): zwei Eingänge links,
+  // zwei Ausgänge rechts. Weg A (oben) und Weg B (unten, extraPaths) machen je einen Bogen um den freien Marktplatz in der
+  // Mitte (Spalten 8-11, Zeilen 6-7), kreuzen und berühren sich nicht; Gegner verteilen sich abwechselnd. Optik vorerst nur
   // Schnee-Palette der Eiswelt, Skins und Szene kommen später.
   xmas: {
     name: 'Weihnachtsdorf',
     balanceSkip: ['perfect', 'mixMax', 'nightmareCannon', 'nightmareGold'], // Balancing später
-    waypoints: [[-1, 2], [3, 2], [3, 6], [15, 6], [15, 9], [18, 9], [18, 11], [20, 11]],
-    extraPaths: [[[-1, 11], [9, 11], [9, 2], [16, 2], [16, 3], [20, 3]]],
-    obstacles: [[6, 4], [12, 8], [2, 9], [17, 4]], // Geschenkestapel, Schneemänner, Lebkuchenhaus (Test B-103: höchstens 4)
+    waypoints: [[-1, 2], [7, 2], [7, 5], [12, 5], [12, 2], [20, 2]],
+    extraPaths: [[[-1, 11], [7, 11], [7, 8], [12, 8], [12, 11], [20, 11]]],
+    obstacles: [[3, 5], [16, 5], [3, 8], [16, 8]], // Lebkuchenhaus (3,5), Geschenkestapel (16,5) und (3,8), Schneemann (16,8) (Test B-103: höchstens 4)
     obstacleReason: 'Hier steht ein Fels oder liegt ein Geschenkestapel',
     flagTiles: [[0, 0], [0, 9]], // Wellenfahnen an beiden Eingängen (Test: flagTilesOf)
     noNightmare: true,

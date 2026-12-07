@@ -9,7 +9,7 @@ const M = MAPS.xmas;
 const ALL = [M.waypoints, ...M.extraPaths];
 const key = (c, r) => `${c},${r}`;
 
-test('Weihnachtsdorf: zwei Eingänge links, zwei Ausgänge rechts, Wege kreuzen sich ohne Zusammenlauf', () => {
+test('Weihnachtsdorf: zwei Eingänge links, zwei Ausgänge rechts, Wege kreuzen und berühren sich nicht', () => {
   assert.equal(ALL.length, 2);
   for (const w of ALL) {
     assert.ok(w[0][0] < 0 && w[w.length - 1][0] >= COLS, 'Eingang links, Ausgang rechts außerhalb');
@@ -21,7 +21,11 @@ test('Weihnachtsdorf: zwei Eingänge links, zwei Ausgänge rechts, Wege kreuzen 
   assert.notEqual(ALL[0].at(-1)[1], ALL[1].at(-1)[1], 'verschiedene Ausgänge');
   const [a, b] = ALL.map(pathTiles);
   const shared = [...a].filter((k) => b.has(k));
-  assert.equal(shared.length, 1, 'genau eine Kreuzung (Marktplatz)');
+  assert.equal(shared.length, 0, 'keine gemeinsame Kachel (kein Kreuz)');
+  for (const k of a) {
+    const [c, r] = k.split(',').map(Number);
+    for (const [dc, dr] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) assert.ok(!b.has(key(c + dc, r + dr)), `Wege berühren sich bei ${k}`);
+  }
   assert.ok(a.size >= 25 && b.size >= 25, `Weglängen ${a.size}/${b.size}`);
 });
 
@@ -44,5 +48,8 @@ test('Weihnachtsdorf: genug Bauplätze, Hindernis und Weg nicht bebaubar, im Reg
   assert.ok(n >= 200, `Bauplätze ${n}`);
   const [oc, or] = M.obstacles[0];
   assert.ok(!canBuild(s, oc, or).ok);
+  // Marktplatz in der Mitte (Spalten 8-11, Zeilen 6-7) bleibt bebaubar
+  for (let r = 6; r <= 7; r++) for (let c = 8; c <= 11; c++) assert.ok(canBuild(s, c, r).ok, `Markt ${c},${r} bebaubar`);
+  assert.equal(n, 222, 'Bauplätze: 280 - 52 Weg - 4 Hindernisse - 2 Fahnen');
   assert.ok(MAP_BOOKS.some((b) => b.maps.includes('xmas')));
 });
