@@ -14,8 +14,8 @@ import { buildTapStep, aimStep, fieldPoint, canvasSize, moveFocusTile, rotatePau
 import { createSoundTracker, collectSounds, loadSoundOn, saveSoundOn, loadVolumes, saveVolumes } from './sound-events.js';
 import { unlockAudio, setSoundOn, setVolumes, playSound, updateMusic } from './audio.js';
 import { createKeyCode, createTapCode, loadSecretOpen, saveSecretOpen } from './secret.js';
-import { setEnemySkin } from './skins.js';
-import { availableSkins, nextSkin, chosenSkin, saveChosenSkin, loadSkinCode, saveSkinCode } from './skin-switch.js';
+import { setEnemySkin, skinSet } from './skins.js';
+import { availableSkins, unlockSkinsForWin, nextSkin, chosenSkin, saveChosenSkin } from './skin-switch.js';
 import { setNightmareOpenAll, loadProgress, saveProgress, recordResult, isMapOpen, isNightmareUnlocked, nightmareResultLines, nightmareProgress, mapProgress, starText, resultLines, startMap, mapAfterResult, starsFor, MAP_ORDER, endlessProgress, endlessUnlocked, recordEndlessBadge } from './progress.js';
 import { saveRun, loadRun, clearRun, hasRun, markWaveStarted } from './endless-save.js';
 import { mountStartScreen, mountCosmeticsMenu, endView, starsHtml, STAR_COUNT, nightmareWinView, nightmareLoseView, loseRingSvg, mapSelectOptions, mapSelectValue, parseMapSelectValue, endlessResultLines, endlessMilestoneText, confirmLeaveText } from './screens.js';
@@ -215,6 +215,7 @@ for (const evName of ['pointerdown', 'keydown']) window.addEventListener(evName,
 
 // Merker: Ergebnis dieses Spiels schon gespeichert? (refreshUI läuft alle 0,1 s)
 let resultSaved = false;
+let skinReward = ''; // B-305: Hinweis „Skin freigeschaltet“ fürs Siegesoverlay
 let resultText = []; // Zeilen fürs Overlay (resultLines)
 let winView = null; // B-184: Albtraum-Sieg (nightmareWinView), sonst null
 let loseView = null; // B-192: Albtraum-Niederlage (nightmareLoseView), sonst null
@@ -685,31 +686,28 @@ function applyCosmetics() {
 const cosMenu = mountCosmeticsMenu($('cosmetics'), {
   getProgress: () => cosProgress,
   onChange: () => { if (!TEST_MODE) saveProgress(getStorage(), progress); applyCosmetics(); },
+  getSkin: () => ({ avail: skinAvail, choice: skinChoice }), // B-305: gleiche Wahl wie der Startknopf
+  onSkin: () => cycleSkin(),
 });
 document.querySelector('#start-screen .cos-open')?.addEventListener('click', () => cosMenu.open());
 $('end-look').addEventListener('click', () => cosMenu.open()); // B-192: Belohnung gleich ansehen
-// ---------- B-301: Skin-Schalter (nur Optik) ----------
-// Wählbar: Sätze im Zeitfenster, mit dem Code „hohoho“ alle. Wahl im Speicher; liegt der Satz nicht mehr im Fenster, ist er aus.
-const skinBtn = document.querySelector('#start-screen .skin-open');
+// ---------- B-301/B-305: Skin-Sätze (nur Optik), bedient nur im Menü „Aussehen“ ----------
+// Wählbar: freigeschaltete Sätze (Sieg auf der Event-Karte im Zeitfenster, bleibt dauerhaft). Wahl im Speicher.
 let skinChoice = null;
+let skinAvail = [];
+function cycleSkin() {
+  refreshSkins();
+  saveChosenSkin(getStorage(), nextSkin(skinChoice, skinAvail));
+  refreshSkins();
+}
 function refreshSkins() {
   const st = TEST_MODE ? null : getStorage();
-  const avail = TEST_MODE ? [] : availableSkins(new Date(), loadSkinCode(st));
-  skinChoice = chosenSkin(st, avail);
+  skinAvail = TEST_MODE ? [] : availableSkins(progress);
+  skinChoice = chosenSkin(st, skinAvail);
   if (!TEST_MODE) setEnemySkin(skinChoice); // Testseite: ?skin=<id> (test-page.js)
-  if (!skinBtn) return;
-  skinBtn.hidden = avail.length === 0;
-  skinBtn.setAttribute('aria-pressed', String(skinChoice !== null));
-  skinBtn.querySelector('.skin-label').textContent = skinChoice ? 'Skins an' : 'Skins';
-  return avail;
+  cosMenu.refresh(); // Zeile im Menü Aussehen mitziehen
 }
 refreshSkins();
-skinBtn?.addEventListener('click', () => {
-  const avail = refreshSkins() ?? [];
-  saveChosenSkin(getStorage(), nextSkin(skinChoice, avail));
-  refreshSkins();
-});
-const skinCode = createKeyCode(SKIN_SWITCH.keys);
 if (!TEST_MODE) startScreen.show();
 // B-137: Drehhinweis im Hochformat pausiert das Spiel; nach dem Drehen weiter, wenn die Pause vom Hinweis kam
 let pausedByRotate = false;
@@ -894,6 +892,7 @@ function restart({ resume = false } = {}) {
   }
   resultSaved = false;
   resultText = [];
+  skinReward = '';
   winView = null;
   loseView = null;
   applyMapHints(true);
@@ -947,7 +946,6 @@ $('start-screen').addEventListener('click', (ev) => {
 });
 window.addEventListener('keydown', (ev) => {
   if (startScreen.isOpen() && keyCode.feed(ev.key)) { toggleSecret(); return; }
-  if (startScreen.isOpen() && !TEST_MODE && skinCode.feed(ev.key)) { saveSkinCode(getStorage(), !loadSkinCode(getStorage())); refreshSkins(); return; } // B-301
   if (cosMenu.handleKey(ev)) return; // B-185: Menü „Aussehen“ offen
   if (startScreen.handleKey(ev)) return; // C5: Startbildschirm offen (hat Vorrang vor dem Ton-Feld)
   // B-236: offene Bonus-Wahl: Taste 1-3 wählt (statt Turmwahl), andere Tasten außer Escape/Pause wirken nicht dahinter
@@ -1203,7 +1201,7 @@ function renderNightmareEnd(v, lose) {
     $('overlay-title').textContent = title;
     $('end-ribbon-band').setAttribute('fill', v ? 'var(--flag-red)' : 'var(--nightmare-btn-a)');
   }
-  const key = v ? `${v.title}|${v.fly}|${state.lives}` : lose ? `lose|${lose.title}` : '';
+  const key = v ? `${v.title}|${v.fly}|${state.lives}|${skinReward}` : lose ? `lose|${lose.title}` : skinReward ? `skin|${skinReward}` : '';
   if (over.dataset.nmKey === key) return;
   over.dataset.nmKey = key;
   over.classList.toggle('nightmare-win', !!v);
@@ -1214,6 +1212,10 @@ function renderNightmareEnd(v, lose) {
   card.querySelector(':scope > .plq-deco')?.remove();
   $('end-look').hidden = !v?.reward;
   if (!v && !lose) {
+    $('end-reward').hidden = !skinReward; // B-305: Normal-Sieg mit neuem Skin
+    $('end-reward').querySelector('.er-title').textContent = skinReward;
+    $('end-next').hidden = true;
+    $('end-tip').hidden = true;
     setHtml($('end-badge'), '');
     delete card.dataset.wood;
     setRibbon(RIBBON_NORMAL);
@@ -1223,7 +1225,7 @@ function renderNightmareEnd(v, lose) {
   over.querySelector('.end-band-text').textContent = title;
   card.dataset.wood = v ? v.wood : 'iron';
   const pill = ([word, num]) => `<span><small>${word}</small> ${num}</span>`;
-  $('end-reward').hidden = !v?.reward;
+  $('end-reward').hidden = !v?.reward && !skinReward;
   $('end-next').hidden = !v?.next || !!v?.reward;
   $('end-tip').hidden = !lose;
   if (lose) {
@@ -1247,7 +1249,7 @@ function renderNightmareEnd(v, lose) {
     setHtml($('end-conds'), v.conds.map((c) => `<li class="${c.ok ? 'ok' : 'miss'}">${c.ok ? GG_MARK.ok : GG_MARK.broken}`
       + `<span class="ec-text">${c.text}</span><span class="ec-tier">${c.tier}</span><span class="sr">${c.ok ? 'erreicht' : 'nicht erreicht'}</span></li>`).join(''));
     setHtml($('end-values'), [['Welle', `${state.wave} / ${MAX_WAVES}`], ['Leben', `${Math.max(0, state.lives)} / ${maxLives(state)}`]].map(pill).join(''));
-    $('end-reward').querySelector('.er-title').textContent = v.reward ?? '';
+    $('end-reward').querySelector('.er-title').textContent = v.reward ?? skinReward;
     if (v.next) setHtml($('end-next'), `${badgeSvg(44, 0)}<span><b>Nächstes Ziel: ${v.next.name}</b>${v.next.text}</span>`);
     // Rand-Deko des Kartenstils oben auf der Plakette (Maß nach dem Füllen)
     card.insertAdjacentHTML('afterbegin', nmWoodDeco(v.wood, card.offsetWidth, card.offsetHeight));
@@ -1290,6 +1292,11 @@ function saveResult() {
     ? { goldOk: checkGoldCondition(state, state.mapId).ok, maxLives: maxLives(state), noLoss: !(state.track?.livesLost > 0) }
     : {};
   const res = recordResult(progress, { mapId: state.mapId, status: state.status, wave: state.wave, lives: state.lives, mode: state.mode, ...badgeInfo });
+  skinReward = '';
+  if (state.status === 'won') { // B-305: Skin-Satz freischalten (nur im Zeitfenster), danach für immer; gespeichert mit saveProgress unten
+    const fresh = unlockSkinsForWin(progress, state.mapId, new Date());
+    if (fresh.length) { skinReward = `Neue Belohnung freigeschaltet: Gegner-Skins${fresh.length === 1 ? ` „${skinSet(fresh[0])?.name ?? fresh[0]}“` : ''}`; refreshSkins(); }
+  }
   if (state.mode === 'nightmare') { // B-182: Albtraum bleibt auf der Karte, Normal-Stand unberührt
     saveProgress(getStorage(), progress);
     resultText = nightmareResultLines(progress, state.mapId, res, nightmareBefore);
@@ -1376,7 +1383,7 @@ if (TEST_MODE) {
     ui,
     restartOn: (id) => { mapId = id; restart(); },
     // Weiterspielen nach erzwungenem Spielende: Overlay-Text des alten Ergebnisses verwerfen.
-    resume: () => { resultSaved = false; resultText = []; winView = null; loseView = null; mapId = state.mapId; },
+    resume: () => { resultSaved = false; resultText = []; skinReward = ''; winView = null; loseView = null; mapId = state.mapId; },
     refresh: refreshUI,
   }));
 }

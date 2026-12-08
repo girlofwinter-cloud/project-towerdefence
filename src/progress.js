@@ -41,6 +41,12 @@ export function sanitizeProgress(raw) {
   sanitizeNightmare(raw.nightmare, progress);
   sanitizeEndless(raw.endless, progress);
   sanitizeCosmetics(raw.cosmetics, progress);
+  // B-305: freigeschaltete Skin-Sätze (nur Namen; ob es den Satz gibt, prüft skin-switch.js bei jeder Abfrage)
+  const un = raw.skins?.unlocked;
+  if (Array.isArray(un)) {
+    const ids = [...new Set(un.filter((x) => typeof x === 'string' && /^[a-z0-9-]{1,32}$/.test(x)))];
+    if (ids.length) progress.skins = { unlocked: ids };
+  }
   return progress;
 }
 
