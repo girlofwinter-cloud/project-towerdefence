@@ -1053,3 +1053,6 @@ Nachtrag: Beide Albtraum-Entwürfe als Design-Artefakt (https://claude.ai/artifa
 - Zeile „Gegner-Skins“ in `screens.js` (skinRowView), Logik in `skin-switch.js` (Freischalten nur im Fenster, dauerhaft in `progress.skins`), Daten in `SKIN_UNLOCKS`.
 - Entfernt: Startknopf `.skin-open` samt CSS, Geheimcode „hohoho“ (`SKIN_SWITCH.keys/codeKey`, Code-Test).
 - Tests: skin-switch, progress, screens, e2e skin-schalter; `npm test` 1060 grün, e2e 194 grün.
+
+## Lizenz Wintery Loop: Link (08.12., agent/lizenz-wintery, orchestrator)
+- Link zur OpenGameArt-Seite von "wintery loop" in `assets/sounds/LIZENZ.md` eingetragen (vom Menschen). Seite per Abruf nicht lesbar (403), Autor bleibt offen, Lizenz CC0 laut Mensch. Nur Doku.
