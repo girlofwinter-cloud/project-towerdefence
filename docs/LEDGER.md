@@ -1055,4 +1055,4 @@ Nachtrag: Beide Albtraum-Entwürfe als Design-Artefakt (https://claude.ai/artifa
 - Tests: skin-switch, progress, screens, e2e skin-schalter; `npm test` 1060 grün, e2e 194 grün.
 
 ## Lizenz Wintery Loop: Link (08.12., agent/lizenz-wintery, orchestrator)
-- Link zur OpenGameArt-Seite von "wintery loop" in `assets/sounds/LIZENZ.md` eingetragen (vom Menschen). Seite per Abruf nicht lesbar (403), Autor bleibt offen, Lizenz CC0 laut Mensch. Nur Doku.
+- Link zur OpenGameArt-Seite von "wintery loop" in `assets/sounds/LIZENZ.md` eingetragen (vom Menschen). Seite per Abruf nicht lesbar (403), Autor Emma_MA und CC0 laut Screenshot der Seite (Mensch 08.12.). Nur Doku.
