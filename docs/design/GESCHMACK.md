@@ -42,10 +42,17 @@ Reihenfolge: `docs/design/INDEX.md` → Props (`src/props.js`) → Export der Vo
 **Darf der designer/Orchestrator allein:** Palette, Licht, Deko, Effekte, Bewegung, Rand, Konzept wählen (Textkarten und Farbvorschau, eine ausarbeiten, Begründung im Bericht), Bauvorlage, Index-Einträge.
 **Entscheidet der Mensch:** neue Mechanik oder Änderung an Weg/Spiel-Logik/Balancing-Zahlen, Live-Schaltung (neue Modi/große Features nur Testserver), Musik und Lizenz, Änderungen an `.claude/`, ein ganz neuer Stil, den es in den Referenzen nicht gibt.
 **Token-Budget (Mensch 06.12.):** Animation ist erwünscht und nicht begrenzt, aber sparsam entwerfen und nicht endlos iterieren. Der Orchestrator behält die Token für Design und Entwicklung im Auge (Budget vor dem Start nennen, Tool-Aufrufe je Agent aus `.claude/ledger/audit.jsonl`) und meldet, wenn es aus dem Ruder läuft.
-**Kosten:** höchstens 2 Runden; jedes Rendering bei 1280/1920/844 selbst ansehen, plus Zoom auf Tore, Ecken, Anschlüsse; Fehler vor der Abgabe beheben, nie als "offen" melden.
+**Kosten:** Richtung vor dem ersten Strich klären (`/grillme`, Abschnitt "Richtung"); feste Richtung = eine Version. Höchstens 2 Runden; vor einer dritten stellt der Orchestrator fest, was im Brief gefehlt hat, und fragt den Menschen gezielt danach, statt "komplett neu" weiterzugeben; jedes Rendering bei 1280/1920/844 selbst ansehen, plus Zoom auf Tore, Ecken, Anschlüsse; Fehler vor der Abgabe beheben, nie als "offen" melden.
 
 ## 7. Maßstab-Karten (Mensch 06.12.)
 Am besten gefallen: **Pirateninseln** (kreativ umgesetzt), **Küstenwache**, **Nachtfriedhof** (neue Mechanik: Gegner kommen aus dem Boden), dazu Grand-Prix-Albtraum. Kreative, eigenständige Ideen pro Karte sind erwünscht; neue Mechanik-Ideen als Vorschlag melden (entscheidet der Mensch).
 
 ## 8. Wahl der Variante (Mensch 06.12.)
 Im Normalfall wählt der **Mensch** die beste Richtung; der Orchestrator gibt nur eine begründete Empfehlung. Nur auf ausdrückliche Anweisung "komplette Entwicklung übernehmen" wählt der Orchestrator selbst und arbeitet bis zum Testserver durch.
+
+## 10. Für alle neuen Karten (Lehren Weihnachtsdorf, Mensch 08.12.)
+- **Wege sind Pfade, keine Straßen:** ausgetreten, unregelmäßig, weiche Ränder, wechselnde Breite; kein Pflasterraster, kein Mittelstreifen (Vorbild `karten-referenz/wiese.jpg`).
+- **Nacht heißt Nacht:** dunkler Grund, warme Lichtinseln aus sichtbaren Quellen; Türme und Gegner bleiben lesbar. Vorbild Stimmung: Albtraum B Geisterflotte.
+- **Themenkarten mit Mut:** große Elemente auch im Feld erlaubt (lockert Abschnitt 2), Richtwert mindestens ca. 150 Bauplätze; verdeckte Kacheln werden Hindernisse (Mensch entscheidet, Welle 20 perfekt bleibt möglich).
+- **Zwei Versionen = zwei verschiedene Welten**, nicht dasselbe Feld mit anderem Rand; nur wenn die Richtung offen ist.
+- **Wegvorschläge immer als Bild** vorlegen; Wegformen, die an Symbole erinnern (Kreuz mit Haken), vermeiden.

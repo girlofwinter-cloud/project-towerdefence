@@ -1017,3 +1017,8 @@ Nachtrag: Beide Albtraum-Entwürfe als Design-Artefakt (https://claude.ai/artifa
 - Knopf „Skins“ im Startmenü (alle Karten), Wahl im localStorage (`td-skin-v1`); Zeitfenster je Satz in `SKIN_WINDOWS` (config.js, Datum injizierbar, Jahreswechsel ok); außerhalb verborgen; Code „hohoho“ öffnet alle Sätze unabhängig vom Datum, nochmal schließt.
 - Neu: `src/skin-switch.js` (reine Logik), `tests/skin-switch.test.js`, e2e `skin-schalter.test.mjs` (Desktop und 844 x 390). Keine Spielwerte berührt. `npm test` grün (1058 + neue), e2e grün.
 - Offen: Satz „weihnacht“ hat noch keine Datei (B-303b); Standard ohne Wahl = aus.
+
+## Design-Prozess: Richtung vor dem Zeichnen (08.12., agent/design-richtung, orchestrator)
+- Lehre Weihnachtsdorf: 4 Runden/6 Versionen, designer 356 Tool-Aufrufe (07.–08.12., audit.jsonl), Richtung (Nacht, Mut, Pfad) kam erst nach den Entwürfen.
+- grillme: Pflichtblock "Richtung" (Stimmungsbild aus Vorhandenem, Tageszeit, Mut, Weg als Bild, fest/offen); Brief-Abschnitt "Richtung".
+- designer: feste Richtung = eine fertige Version, offen = zwei; neue-karte.md angeglichen. GESCHMACK Abschnitt 10 (Lehren für alle Karten), vor dritter Runde gezielt fragen.

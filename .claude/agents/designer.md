@@ -45,6 +45,8 @@ Der feste Ablauf "Neue Karte" (Referenz, Raster, SVG-Export, Normal und Albtraum
 
 **Selbst prüfen, bevor du abgibst.** Rendere bei 1280, 1920 und 844, sieh dir die PNGs an und mach zusätzlich **Zoom-Ausschnitte** (Screenshot-Clip) auf alle Anschlüsse und Ränder: Tore, Ecken, Stöße zwischen Bauteilen, Wege, die ins Bild laufen, Küstenlinie. Nach jedem Umbau eines Bauteils die Maße aller angrenzenden Teile neu prüfen (alte Konstanten bleiben sonst stehen und erzeugen Lücken). Ein gefundener Fehler wird vor der Abgabe behoben und nicht als "offen" gemeldet. In der Selbstprüfung steht nur "ja", wenn du es im Bild gesehen hast.
 
+**Versionen.** Legt der Brief die Richtung fest (Abschnitt "Richtung": Stimmungsbild, Tageszeit, Mut, Weg), baust du **eine** fertige Version, genau in dieser Richtung. Zwei wirklich verschiedene Versionen nur, wenn der Brief "offen" sagt. Fehlt die Richtung im Auftrag, frag im Bericht nach, statt eine zu raten.
+
 **Runden.** Zähle deine Runden im Bericht mit. Nach der zweiten Runde entscheidet der Mensch, mach keine dritte auf eigene Faust.
 
 ## Prüfliste
