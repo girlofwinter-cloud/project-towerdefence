@@ -1,6 +1,6 @@
 # Format für Bauvorlagen
 
-Jede Bauvorlage beschreibt **ein** Design-Element so, dass der `developer` es ohne Rückfrage und ohne Blick in Entwurfsdateien einbauen kann. Ablage: `docs/design/elemente/<Bereich>-<Element>.md` (Bereiche: `HUD`, `Menue`, `Karte`, `Tuerme`, `Gegner`, `Effekte`, `Start`, `Overlay`, `Handy`, `Layout`, `Seite`). Dazu gehört immer eine Zeichenfläche `<Bereich>-<Element>.dc.html` in der Bauteil-Bibliothek.
+Jede Bauvorlage beschreibt **ein** Design-Element so, dass der `developer` es ohne Rückfrage und ohne Blick in Entwurfsdateien einbauen kann. Ablage: `docs/design/elemente/<Bereich>-<Element>.md` (Bereiche: `HUD`, `Menue`, `Karte`, `Tuerme`, `Gegner`, `Effekte`, `Start`, `Overlay`, `Handy`, `Layout`, `Seite`). Eine Zeichenfläche `<Bereich>-<Element>.dc.html` gibt es nur bei Karten oder auf Auftrag (siehe `designer.md`).
 
 Werte kommen aus dem Design-System **Gemalt und warm** (Link in `docs/design/README.md`). Farben, Konturen, Rundungen, Schatten, Abstände und Knopfgrößen stehen als **Token-Name** da, der Zahlenwert in Klammern dahinter, z. B. `ink` (#2b1a10), `stroke-ui` (3 px). Fehlt ein Token, steht unter **Tokens** eine Zeile `neu:` mit Name, Wert und Zweck; der Orchestrator trägt ihn ins Design-System ein, bevor gebaut wird. Keine Wunschprosa, nur Werte.
 

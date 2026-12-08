@@ -5,14 +5,14 @@ Zweck: Der designer ist der teuerste Schritt. Alles, was sich vorher klären, me
 ## Pflichtinhalt (der Auftrag nennt jeden Punkt, der designer fragt nicht nach)
 1. **Brief** (Pfad) und die Identität in einem Satz; Tageszeit und Stimmung wörtlich.
 2. **Fester Rahmen aus dem Spiel, nicht verhandelbar:** Raster 20x14, Weg als Kachelliste, Bauplätze, Hindernisse mit Ort, Start und Ziel; Außenrand 2560x1440 mitentwerfen; Handy 844x390. Der Weg liegt fest (grauer Weg, freigegeben), der designer malt darum herum.
-3. **Palette vorab entschieden:** je Karte 6 bis 8 Farben (Boden, Weg, Wasser/Schnee, Licht, Schatten, Kontur `ink`), aus Tokens plus Farbvorschau (`tools/farbvorschau.mjs`). Der Mensch sieht sie vorher, nicht erst im Entwurf.
+3. **Palette vorab entschieden:** je Karte 6 bis 8 Farben (Boden, Weg, Wasser/Schnee, Licht, Schatten, Kontur `ink`), aus Tokens plus Farbvorschau (`tools/farbvorschau.mjs`). Der Mensch sieht sie vorher, am besten schon im `/grillme` (Abschnitt "Richtung"), nicht erst im Entwurf.
 4. **Lichtquellen und Bewegung vorab:** Liste der sichtbaren Lichter und Animationen (nur das, was `render` danach animiert), Verbote (kein Flächenlicht, keine Vignette).
 5. **Wiederverwendungsliste:** aus `docs/design/INDEX.md` die Teile, die genutzt werden **müssen** (IDs), und die Liste dessen, was neu gemalt wird. Alles andere ist verboten (kein stilles Neuzeichnen).
 6. **Maßstab:** 2 bis 3 Referenzbilder aus `docs/design/karten-referenz/` (Pfade), die Niveau und Machart vorgeben.
 7. **Anker und Maße für Skins:** Tabelle je Gegnertyp (Anker, Größe, Zeichenfläche), erzeugt aus dem Baukasten (B-300), nicht vom designer erfunden.
 8. **Abnahmeliste mit messbaren Punkten** (Checkliste unten); der designer prüft sie selbst, bevor er meldet.
 9. **Unterschied der Varianten vorab:** bei mehreren Versionen sagt der Auftrag, **worin** sie sich unterscheiden (z. B. Aufbau und Tageszeit), und was **gleich** bleibt (Weg, Palette-Grundton, Anker). Sonst entstehen zwei Zufallsvarianten.
-10. **Liefer-Format:** eine Szene-SVG je Version plus eine Skin-SVG; Ziel, Dateinamen, Kürzungen im Bericht (höchstens 30 Zeilen).
+10. **Liefer-Format:** eine Szene-SVG plus `-motion.json` je Version (einzige Quelle, die Fläche bindet sie ein) plus eine Skin-SVG; Ziel, Dateinamen, Kürzungen im Bericht (höchstens 30 Zeilen).
 
 ## Abnahme-Checkliste (messbar, vom designer vor der Meldung abgehakt, vom Orchestrator stichprobenartig gegengeprüft)
 - Türme, Gegner, Balken, Reichweiten bleiben auf jedem Bauplatz hell und lesbar (Screenshot mit Platzhaltern auf allen Wegkacheln).
@@ -23,4 +23,4 @@ Zweck: Der designer ist der teuerste Schritt. Alles, was sich vorher klären, me
 - Zeichnung gibt keine Logik vor: Kachelformen folgen der Zeichnung nicht, der Weg bleibt fest.
 
 ## Wer macht was (billig zuerst)
-Orchestrator: Paket, Farbvorschau, Wiederverwendungsliste per `grep` im Index. developer: grauer Weg und Baukasten vor dem designer. designer: nur das, was nur er kann, in einer Runde. Höchstens eine Korrekturrunde, Fehler stehen dann als Liste (Punkt, Ort, Soll), kein „sieht nicht gut aus".
+Orchestrator: Paket, Farbvorschau, Wiederverwendungsliste per `grep` im Index. developer: grauer Weg und Baukasten vor dem designer. designer: nur das, was nur er kann, in einer Runde. Runden nach `GESCHMACK.md` §6; Fehler stehen dann als Liste (Punkt, Ort, Soll), kein „sieht nicht gut aus".

@@ -1022,3 +1022,8 @@ Nachtrag: Beide Albtraum-Entwürfe als Design-Artefakt (https://claude.ai/artifa
 - Lehre Weihnachtsdorf: 4 Runden/6 Versionen, designer 356 Tool-Aufrufe (07.–08.12., audit.jsonl), Richtung (Nacht, Mut, Pfad) kam erst nach den Entwürfen.
 - grillme: Pflichtblock "Richtung" (Stimmungsbild aus Vorhandenem, Tageszeit, Mut, Weg als Bild, fest/offen); Brief-Abschnitt "Richtung".
 - designer: feste Richtung = eine fertige Version, offen = zwei; neue-karte.md angeglichen. GESCHMACK Abschnitt 10 (Lehren für alle Karten), vor dritter Runde gezielt fragen.
+
+## Design-Regeln bereinigt (08.12., agent/design-regeln, orchestrator)
+- Unabhängiger Check fand 7 Widersprüche nach #300; Runden/Versionen jetzt nur in GESCHMACK §6, alle anderen verweisen. §10 wird §9.
+- designer.md: Prüf-Modus nach .claude/skills/design/pruefen.md ausgelagert (style.css/index.html nur dort), Startsperre ohne "Richtung", 14.12.-Satz gestrichen (Claude Design bleibt), Index nur als Vorschlag, designer veröffentlicht selbst.
+- Eine Quelle: Szene-SVG + -motion.json, die Fläche in Claude Design bindet sie ein (Weihnachtsdorf: NaN-Nebel, fehlende Animationswerte). parseFigure + grep NaN Pflicht.

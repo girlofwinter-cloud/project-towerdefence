@@ -1,12 +1,12 @@
 # Prototypen in Claude Design: Formatregeln für den designer
 
-Der designer schreibt Zeichenflächen (Artboards) für eine Claude-Design-Fläche (Artefakt vom Typ "Design"). Er schreibt nur Dateien im Scratchpad, der Orchestrator veröffentlicht. Diese Regeln stammen aus den Anweisungen des Design-Typs (Stand 2026-11-26); bei Abweichungen gelten die Anweisungen, die der Orchestrator beim Anlegen der Fläche erhält.
+Der designer schreibt Zeichenflächen (Artboards) für eine Claude-Design-Fläche (Artefakt vom Typ "Design"). Er schreibt die Dateien im Scratchpad und veröffentlicht selbst (Ersatz: Orchestrator). Die Szene kommt als eingebundene Szene-SVG (Inline oder `/_blob/…`-Asset) aus der einzigen Quelle, siehe `designer.md` "Eine Quelle, zwei Ansichten". Diese Regeln stammen aus den Anweisungen des Design-Typs (Stand 2026-11-26); bei Abweichungen gelten die Anweisungen, die der Orchestrator beim Anlegen der Fläche erhält.
 
 ## Dateien
 - `<ordner>/project/canvas.json`: Index. Form: `{"v":3,"createdOnFiles":{"v":1,"at":"<jetzt, RFC 3339>"},"title":"…","launch":{"view":"canvas"},"pages":[],"boards":{"Main.dc.html":{"x":0,"y":0,"w":1280,"h":800,"title":"…","is_interactive":true}},"order":["Main.dc.html"],"notes":{},"designSystems":[]}`. Je Zeichenfläche ein Eintrag in `boards` und `order`; 80 px Abstand in einer Reihe, 120 px zwischen Reihen. `is_interactive` nur, wenn Knöpfe wirklich etwas tun.
 - `<ordner>/project/<Name>.dc.html`: je Zeichenfläche eine Datei, die erste heißt `Main.dc.html`. Namen ohne Leerzeichen.
 - Bilder werden vorher vom Orchestrator als Assets hochgeladen; im Markup steht die `/_blob/…`-URL wörtlich.
-- Nicht rendern oder per Playwright prüfen: Das Format läuft nur in Claude Design.
+- Die `.dc.html` nicht lokal rendern (läuft nur in Claude Design); die eingebundene Szene-SVG renderst und prüfst du vorher selbst.
 
 ## Format einer Zeichenfläche (.dc.html) – Regeln, die still fehlschlagen
 ```html
