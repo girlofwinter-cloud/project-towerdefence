@@ -1029,3 +1029,9 @@ Nachtrag: Beide Albtraum-Entwürfe als Design-Artefakt (https://claude.ai/artifa
 - Tests: nur Doku, kein Testlauf nötig.
 - Entscheidungen/Abweichungen: Weg `#a8927a` einzige neue Farbe; Hindernisformen und Baum-Ort vom developer vorgeschlagen; Zeichenflächen der Skins aus Ankern geschätzt.
 - Offen: Palette, Versionsnamen, Hindernis-Zuordnung, Aufsatzliste (Mensch).
+
+## 2026-12-08 · B-303b · Weihnachtsdorf V4 "Tannennacht" einbauen
+- Ergebnis: fertig (Branch agent/weihnachtsdorf, PR #299 offen, nicht gemergt). Szene `src/scenes/xmas-scene.js`, Bewegung `src/painted-weihnacht.js` (`XMAS_MOTION`), große Hindernisse (Tannenbaum, Lebkuchenhaus, Karussell, Lagerfeuer, 34 Kacheln, 192 Bauplätze), Musik `music-xmas.m4a` (gain 1,4).
+- Tests: `npm test` grün (1065), `test:balance` grün, e2e grün bis auf `buttons.test.mjs` B-096 (gesperrte Karten 8 statt 7, schon seit B-302); neuer e2e `xmas.test.mjs`.
+- Entscheidungen/Abweichungen: 56 Nebel-Ellipsen mit `cx="NaN"` im Export entfernt, Nebel im Code (seitliche Bänder weiter außen); CSS-Zeiten der Bewegung nicht im Export, nach COAST_MOTION gesetzt; Skin-Satz nicht eingehängt (Test skin-switch würde kippen).
+- Offen: Welle 20 verloren (Welle 11 bei enemySpeed 1,0; 0,7 gewinnt goldSearch, 0,6 perfectRun), LIZENZ-Quelle der Musik, Skin-Satz, B-096-Zahl (Mensch).

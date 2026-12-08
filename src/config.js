@@ -110,6 +110,15 @@ const ICE_PAINTED = {
 // Meldung beim Bauen auf einem Hindernis; Karten mit anderen Hindernissen setzen MAPS.<id>.obstacleReason
 export const OBSTACLE_REASON = 'Hier wächst ein Baum oder liegt ein Fels';
 
+// B-303b: große Teile des Weihnachtsdorfs, die ihre Kacheln sperren (Kacheln [Spalte, Zeile] nach der Zeichnung, aus
+// weihnachtsdorf-4-verdeckt.json); der Riesenbaum steht im Bogen des oberen Wegs, das Lebkuchenhaus links davon
+const XMAS_OBSTACLE_GROUPS = {
+  gingerHouse: [[2, 4], [2, 5], [3, 3], [3, 4], [3, 5], [4, 3], [4, 4], [4, 5]],
+  carousel: [[4, 8], [4, 9], [4, 10], [5, 8], [5, 9], [5, 10], [6, 8], [6, 9], [6, 10]],
+  campfire: [[14, 7], [15, 7]],
+  tree: [[9, 0], [9, 1], [9, 2], [9, 3], [10, 0], [10, 1], [10, 2], [10, 3], [8, 4], [9, 4], [10, 4], [11, 4]],
+};
+
 // B-292: Karten-Flags (alle optional; Tests laufen über MAPS und lesen sie, eine neue Karte braucht keine Test-Änderung):
 //   noNightmare      kein Albtraum (zählt nicht für Abzeichen, Kosmetik, Albtraum-Tests)
 //   noEndless        nicht im Endlos-Modus
@@ -119,6 +128,7 @@ export const OBSTACLE_REASON = 'Hier wächst ein Baum oder liegt ein Fels';
 //   lava, hazards    Lava im Feld bzw. Gefahr (Hai) auf Brückenkacheln
 //   balanceSkip      Namen der Balancing-Simulationen, die die Karte auslassen: 'perfect' (perfektes Spiel Welle 20),
 //                    'mixMax' (stärkste Strategie), 'cannonFrost' (nur Kanone + Frost), 'nightmareCannon', 'nightmareGold'
+//   obstacleGroups   benannte Hindernisgruppen (große Bauten der Szene, Weihnachtsdorf), obstacles = Vereinigung plus Einzelne
 //   balanceLike      Karte, deren Skript-Werte in den Balancing-Simulationen mitgelten (z. B. für eine Kopie, tests/balance/sim.js)
 export const MAPS = {
   meadow: {
@@ -367,12 +377,17 @@ export const MAPS = {
     balanceSkip: ['perfect', 'mixMax', 'nightmareCannon', 'nightmareGold'], // Balancing später
     waypoints: [[-1, 2], [7, 2], [7, 5], [12, 5], [12, 2], [20, 2]],
     extraPaths: [[[-1, 11], [7, 11], [7, 8], [12, 8], [12, 11], [20, 11]]],
-    obstacles: [[3, 5], [16, 5], [3, 8], [16, 8]], // Lebkuchenhaus (3,5), Geschenkestapel (16,5) und (3,8), Schneemann (16,8) (Test B-103: höchstens 4)
+    // B-303b (Mensch 08.12.): die vier kleinen Hindernisse bleiben (Lebkuchenhaus-Eingang (3,5), Geschenkestapel (16,5) und (3,8),
+    // Schneemann (16,8)); dazu sperren die großen Teile der Szene (Tannenbaum, Lebkuchenhaus, Karussell, Lagerfeuer) ihre
+    // Kacheln, Maße nach der Zeichnung (weihnachtsdorf-4-verdeckt.json). Eisbahn, Schlitten und die Deko bleiben bebaubar.
+    obstacleGroups: XMAS_OBSTACLE_GROUPS,
+    obstacles: [...new Set([[3, 5], [16, 5], [3, 8], [16, 8], ...Object.values(XMAS_OBSTACLE_GROUPS).flat()].map(([c, r]) => `${c},${r}`))].map((k) => k.split(',').map(Number)), // Ausnahme von "2 bis 4 Hindernisse" (Test B-103: Karten mit obstacleGroups)
     obstacleReason: 'Hier steht ein Fels oder liegt ein Geschenkestapel',
     flagTiles: [[0, 0], [0, 9]], // Wellenfahnen an beiden Eingängen (Test: flagTilesOf)
     noNightmare: true,
     noEndless: true,
-    theme: { painted: ICE_PAINTED },
+    // B-303b: gemalte Szene V4 "Tannennacht im Lichterschein" (src/scenes/xmas-scene.js, Bewegung painted-weihnacht.js); ICE_PAINTED nur Rückfall (Weg, Fels)
+    theme: { painted: { ...ICE_PAINTED, scene: 'xmas', ground: ['#1f352a', '#17271f', '#101c16'] } }, // Rückfall: Nachtboden (Mondmoos, Nachtboden, Tannenschwarz)
   },
   // Nachtfriedhof (B-211): Schlangenweg links oben -> rechts unten, zwei Friedhöfe schicken Skelett-Trupps über
   // kurze Nebenwege in den Hauptweg (B-210). Optik: B-246 (Gräberallee, Moorpfad), gezeichnet in src/painted-graveyard.js.
@@ -916,6 +931,28 @@ export const COAST_MOTION = {
   gull: { period: 9, path: [[-40, 6], [0, -8], [40, 6]] },
   leap: { period: 6, keys: [[0.55, 14, -30, 0], [0.65, 14, -30, 1], [0.75, -12, 0, 1], [0.88, 8, 35, 1], [0.92, 8, 35, 0]] }, // [Anteil, y, Grad, Deckkraft]
   walk: { period: 12, shift: 46 },
+};
+// B-303b: Bewegung des Weihnachtsdorfs (V4 "Tannennacht im Lichterschein"), nur Optik, Zeiten in s (period = voller Zyklus),
+// Maße in Rahmen-px. prefers-reduced-motion: alles in Anfangslage (Schnee steht, Funken und Rauch fehlen). Fenster, Ketten,
+// Laternen, Schornsteine, Stern und Feuer liegen in src/scenes/xmas-scene.js. Die Werte der CSS-Ebene des Entwurfs
+// (Zustände der Bauvorlage) standen nicht in den Dateien; hier nach den Zeiten der Bauvorlage und Vorbild COAST_MOTION gesetzt.
+export const XMAS_MOTION = {
+  window: { period: 1.7, phase: 0.37, alpha: [0, 0.3], color: '#ffd166' }, // Kerzenflackern der Fenster (Deckkraft des Lichts über der Scheibe)
+  bulb: { period: 1.8, phase: 0.41, alpha: [0.2, 0.9], r: 2.1, glowR: 4.2, glowAlpha: 0.3, still: 0.7 }, // Lichterketten blinken, je dritte Birne versetzt
+  lamp: { period: 4, alpha: [0.6, 1], rings: [[2.6, 0.05], [1.8, 0.07], [1.1, 0.1]], color: '#ffd166', dy: 0 }, // Hof [Radius mal r, Deckkraft], atmet
+  smoke: { period: 5, puffs: 3, rise: 38, drift: 10, r: [4, 10], alpha: 0.32, peak: 0.25, color: '#cfe6e0' }, // Schornsteinrauch
+  star: { period: 3.6, rings: 3, r: 64, scale: [0.55, 1.5], alpha: 0.5, width: 1.4, color: '#ffd166', glow: { r: 15, alpha: [0.1, 0.3], color: '#fff3b0' } }, // Sternringe am Baum
+  fire: { period: 0.9, glow: [[58, 0.03], [38, 0.05], [22, 0.07]], color: '#ff9f2e', dy: -6, // Flackern des Feuerscheins (Radius, Deckkraft je Ring)
+    sparks: { count: 7, period: 2.4, rise: 46, sway: 6, r: 1.6, peak: 0.2, colors: ['#ffb02e', '#ff7a1f', '#fff0a0'] } },
+  ice: { period: 3, alpha: [0.1, 1], color: '#8fdcf5', r: 1.8, spots: [[112, 428], [150, 440], [182, 424], [128, 462], [174, 468]] }, // Eisfunkeln (wie glitzer)
+  fog: { period: 9, shift: [18, -6], atem: { period: 7, alpha: [0.6, 1], still: 0.85 }, color: '#cfe6e0', scale: 1.6,
+    // Nebelband = vier gestapelte Ellipsen [dx, dy, rx, ry, Deckkraft] (Index 2c nebel-band, Skala scale), nur im Außenrand
+    parts: [[0, 0, 150, 15, 0.08], [-34, -4, 104, 11, 0.09], [46, 4, 88, 10, 0.08], [-6, 1, 58, 7, 0.07]],
+    // die vier seitlichen Bänder (x -215 und 1110) sitzen weiter außen als im Entwurf (-150/-170/1010/1020), damit sie nie ins Feld ragen (Bauvorlage: Nebel nie über Bauplätzen)
+    bands: [[80, 8], [480, 2], [870, 10], [1150, 20], [-210, 14], [20, 654], [430, 662], [840, 654], [1150, 650], [-230, 648], [-215, 250], [-215, 405], [1110, 262], [1110, 420]] },
+  // Schneetreiben in drei Tiefen: Flockendurchmesser, Anzahl, Fallgeschwindigkeit (px/s), Deckkraft; wrap = Umlaufrahmen [x, y, Breite, Höhe]
+  snow: { layers: [{ size: 2, count: 34, speed: 12, alpha: 0.7 }, { size: 3.5, count: 26, speed: 20, alpha: 0.6 }, { size: 6.5, count: 9, speed: 32, alpha: 0.4 }],
+    sway: { amp: 7, period: 5 }, wrap: [-350, -150, 1600, 960], seed: 303, color: '#eef6f2' },
 };
 // B-298: Gegnerboote im Wasser (Bauvorlage Abschnitt Gegnerboote): Boot und Kielwasser unter dem Gegner, Ursprung = Fußpunkt
 // (e.x, e.y). bigRadius: Gegner ab diesem Radius (Bosse, Trolle) fahren das große Boot; bobPhase: Phase je
@@ -2337,7 +2374,7 @@ export const SOUND = {
       pirates: { file: 'music-pirates', gain: 1 }, // Treasure Hunter (Mensch 05.12.), RMS 0,235; +3 dB (Mensch: lauter)
       graveyard: { file: 'music-graveyard', gain: 0.6 }, // eigener Titel (Mensch 04.12.), RMS 0,201
       race:    { file: 'music-race', gain: 1.4 }, // eigener Titel (Mensch 05.12.), RMS 0,124; +3 dB (Mensch: zu leise)
-      xmas:    { file: 'music-ice', gain: 2.0 }, // B-302: Platzhalter (Wintertitel der Eiswelt), Weihnachtsmusik kommt später
+      xmas:    { file: 'music-xmas', gain: 1.4 }, // B-303b: Wintery Loop (OpenGameArt, CC0, Mensch 08.12.), RMS 0,144 (0,21 / 0,144 = 1,46, abgerundet wie Ring)
       mine:    { file: 'music-mine', gain: 1 }, // King's Feast (Mensch 05.12.), RMS 0,187; +3,5 dB (Mensch: zu leise)
     },
     menu: 'meadow', // Startbildschirm in der Normal-Ansicht spielt den Titel dieser Karte (Mensch 05.12.: Wiese, nicht Eiswelt)
