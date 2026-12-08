@@ -19,6 +19,10 @@ Ziel: geteiltes Verständnis, bevor irgendwer zeichnet oder baut. Kein Code, kei
    - **Abgrenzung:** Was gehört ausdrücklich NICHT dazu? Was bleibt wie es ist (Spielfeld 20x14, freies Raster, Handy quer, keine Vignette …)?
    - **Karte:** Thema, Weg(e) und Länge, Hindernisse (wenige), besondere Effekte, welche vorhandenen Effekte wiederverwendet werden, Schwierigkeit im Vergleich zu den anderen Karten, perfektes Spiel bis Welle 20 möglich?
    - **Modus/Mechanik:** Regeln, Zusammenspiel mit Türmen/Gegnern/Albtraum, Balancing-Ziel, wie wird es gemessen?
+   - **Richtung (Pflicht bei Karte und Optik, vor allem anderen Optischen; Lehre Weihnachtsdorf 08.12.: 4 Runden, weil die Richtung erst nach den Entwürfen klar wurde):**
+     - **Stimmungsbild aus Vorhandenem:** "Welches vorhandene Bild trifft die Stimmung?" Optionen aus bestehenden Karten, Albtraum-Entwürfen und `docs/design/karten-referenz/` (z. B. "Nacht wie Geisterflotte, Stil wie Pirateninseln"). Kein neues Zeichnen dafür.
+     - **Eckdaten fest:** Tageszeit und Licht, Mut (große Elemente im Feld ja/nein, Richtwert Bauplätze), Wegform (immer als Bild zeigen), Farbrichtung fest oder frei.
+     - **Richtung fest oder offen?** Fest = der designer baut **eine** fertige Version. Offen = zwei wirklich verschiedene Versionen. Im Zweifel fest machen, das spart eine ganze Version.
    - **Optik:** Referenzen (Karten-Referenz, Stil 1, Design-System "Gemalt und warm"), Desktop und Handy, was soll man auf den ersten Blick sehen?
    - **Erfolg:** Woran erkennen wir, dass es gelungen ist? Was ist die kleinste Version, die man ausprobieren kann?
    - **Weg danach:** Zielbild/Fläche zuerst (`/design`), nur Testserver, oder direkt Backlog?
@@ -37,6 +41,9 @@ Stand: <Datum> · Status: vorschlag
 
 ## Kern
 <ein Satz> · Stimmung: <…> · Warum: <…>
+
+## Richtung (nur Karte/Optik)
+Stimmungsbild: <vorhandenes Bild/Karte> · Tageszeit/Licht: <…> · Mut: <…> · Weg: <Bild-Pfad> · Farben: <fest/frei> · Versionen: <1 (fest) / 2 (offen)>
 
 ## Spieler-Erlebnis
 - <neue Entscheidung/Herausforderung>

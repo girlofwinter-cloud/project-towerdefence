@@ -2610,8 +2610,11 @@ export const SKIN_WINDOWS = {
   test: null,
   weihnacht: { from: '12-01', to: '01-06' },
 };
+// B-305: Freischalten eines Satzes: Sieg auf der Karte `map`, nur im Zeitfenster aus SKIN_WINDOWS (Event); danach für immer verfügbar.
+// Neuer Satz mit Belohnung: hier eintragen (und in src/skins/index.js). Sätze ohne Eintrag gibt es nur über den Geheimcode.
+export const SKIN_UNLOCKS = {
+  weihnacht: { map: 'xmas' },
+};
 export const SKIN_SWITCH = {
   prefKey: 'td-skin-v1', // gewählter Satz ('' oder fehlt = aus)
-  codeKey: 'td-skin-code-v1', // '1' = Code hat alle Sätze geöffnet
-  keys: ['h', 'o', 'h', 'o', 'h', 'o'], // „hohoho“ auf dem Startbildschirm; dieselbe Eingabe noch einmal schließt wieder
 };

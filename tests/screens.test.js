@@ -5,7 +5,7 @@ import { MAPS, MAX_WAVES, BADGE_TIERS, GOLD_CONDITIONS, SCREENS, MAP_BOOKS, MAP_
 import { shelfView, shelfLayout, bookOf, bookMaps, bmOverlap, rowView, rowHtml, chapterView, NM_ONLY_NORMAL, NM_REG_LOCKED, NM_LOCK_SHORT, shelfMood, nmSlotSvg, shelfHtml } from '../src/screens.js';
 import { emptyProgress, bookIndexOf, MAP_ORDER, NIGHTMARE_MAP_ORDER, ENDLESS_MAP_ORDER, isNightmareUnlocked, badgeCount, BADGE_MAX } from '../src/progress.js';
 import { onlyKnown } from './helpers.js';
-import { mapCards, moveFocus, endView, starsHtml, STAR_COUNT, mapSelectOptions, mapSelectValue, parseMapSelectValue, cosmeticsView, cosmeticsHtml, toggleCosmetic, COS_LOCKED_NIGHT, COS_LOCKED_GOLD, tabHtml, ratingHtml, bookThumbExtraHtml, bookView as bView, starCounterText, startHeadView, cosPreviewView, NM_NEED, nightmareWinView, nightmareLoseView, NM_TIPS, loseRingSvg, endlessCards, endlessCounterText, endlessResultLines, ENDLESS_LOCKED, confirmLeaveText, tabHtml as endlessTab, ratingHtml as endlessRating, bookView as endlessBook, ENDLESS_NEED as EN_NEED, tabHtml as tabHtmlB, ratingHtml as ratingB, bookView as bookB, pageCount, pageOf, moveFocus as moveFocusPages, endlessMilestoneText, bookView, tabView, MAP_INFO, ENDLESS_NEED, badgeConditions, endlessCards as eCards, mapCards as mCards, goalShort, goalsHtml, ribbonHtml, endlessTrackView, ENDLESS_SOON, chapterNeed, chapterUnlockText } from '../src/screens.js';
+import { mapCards, moveFocus, endView, starsHtml, STAR_COUNT, mapSelectOptions, mapSelectValue, parseMapSelectValue, cosmeticsView, cosmeticsHtml, toggleCosmetic, COS_LOCKED_NIGHT, COS_LOCKED_GOLD, tabHtml, ratingHtml, bookThumbExtraHtml, bookView as bView, starCounterText, startHeadView, cosPreviewView, skinRowView, COS_SKIN_NAME, COS_SKIN_HINT, NM_NEED, nightmareWinView, nightmareLoseView, NM_TIPS, loseRingSvg, endlessCards, endlessCounterText, endlessResultLines, ENDLESS_LOCKED, confirmLeaveText, tabHtml as endlessTab, ratingHtml as endlessRating, bookView as endlessBook, ENDLESS_NEED as EN_NEED, tabHtml as tabHtmlB, ratingHtml as ratingB, bookView as bookB, pageCount, pageOf, moveFocus as moveFocusPages, endlessMilestoneText, bookView, tabView, MAP_INFO, ENDLESS_NEED, badgeConditions, endlessCards as eCards, mapCards as mCards, goalShort, goalsHtml, ribbonHtml, endlessTrackView, ENDLESS_SOON, chapterNeed, chapterUnlockText } from '../src/screens.js';
 import { activeCosmetics } from '../src/cosmetics.js';
 import { NM_STYLE_NAME } from '../src/nm-wood.js';
 
@@ -1169,4 +1169,20 @@ test('Kapitel-Freischaltung shelfView/shelfHtml: Hinweis-Punkt nur auf Karten oh
   for (const view of [shelfView({ maps: all }, 'normal'), shelfView(p, 'nightmare'), shelfView(p, 'normal', { mapsOpen: true }), shelfView(p, 'normal', { allOpen: true })]) {
     assert.ok(view.books.every((b) => b.maps.every((c) => !c.hint)));
   }
+});
+
+test('B-305 skinRowView/cosmeticsHtml: Zeile nur mit wählbarem Satz, Zustand und Name des gewählten Satzes', () => {
+  assert.equal(skinRowView([], null), null);
+  const off = skinRowView(['weihnacht'], null);
+  assert.deepEqual([off.on, off.state, off.sub, off.label], [false, 'Aus', COS_SKIN_HINT, `${COS_SKIN_NAME}, aus`]);
+  const on = skinRowView(['test', 'weihnacht'], 'weihnacht');
+  assert.deepEqual([on.on, on.state], [true, 'An']);
+  assert.match(on.sub, /^.+ · Nur Optik$/);
+  assert.match(on.label, /an: /);
+  assert.equal(skinRowView(['test'], 'weihnacht').on, false, 'nicht wählbarer Satz zählt als aus');
+  const base = cosmeticsView(goldOn([M1]));
+  assert.equal(cosmeticsHtml(base).includes('data-key="skin"'), false, 'ohne Satz keine Zeile');
+  const html = cosmeticsHtml({ ...base, skin: on });
+  assert.equal((html.match(/role="switch"/g) || []).length, NIGHTMARE_MAP_ORDER.length + 2);
+  assert.match(html, /data-key="skin" aria-checked="true"/);
 });

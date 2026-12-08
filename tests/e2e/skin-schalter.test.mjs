@@ -1,10 +1,10 @@
-// Browser-Test B-301: Skin-Schalter im Startmenü (verborgen ohne Code, Code „hohoho“ zeigt ihn, Wahl bleibt, Handy lesbar).
+// Browser-Test B-301/B-305: Skin-Zeile im Menü „Aussehen“ (nur freigeschaltete Sätze, Wahl bleibt, Tastatur, Handy im Bild).
 // Ausführen: npm run test:e2e   (braucht Playwright)
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { createServer } from '../../scripts/serve.mjs';
-import { SKIN_SWITCH } from '../../src/config.js';
+import { SKIN_SWITCH, PROGRESS_KEY } from '../../src/config.js';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
@@ -21,50 +21,51 @@ after(async () => {
   server?.close();
 });
 
-// Datum fest, damit der Test nicht vom echten Tag abhängt (Zeitfenster „weihnacht“ 01.12.–06.01.).
-async function open(viewport, fixed = '2026-07-04T12:00:00') {
-  const page = await (await browser.newContext({ viewport })).newPage();
-  await page.clock.setFixedTime(new Date(fixed));
+// Freischalten simulieren: Fortschritt mit freigeschaltetem Satz (Datum fest, damit das Fenster keine Rolle spielt)
+async function openWith(viewport, unlocked) {
+  const ctx = await browser.newContext({ viewport });
+  const page = await ctx.newPage();
+  await page.clock.setFixedTime(new Date('2026-07-04T12:00:00'));
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
+  if (unlocked) await page.addInitScript(([k, v]) => { if (!localStorage.getItem(k)) localStorage.setItem(k, v); }, [PROGRESS_KEY, JSON.stringify({ maps: {}, skins: { unlocked: ['test'] } })]);
   await page.goto(url);
   await page.waitForSelector('#start-screen:not([hidden])');
   return { page, errors };
 }
-
+const SW = '#cosmetics .sw[data-key="skin"]';
 for (const [name, viewport] of [['Desktop', { width: 1280, height: 800 }], ['Handy', { width: 844, height: 390 }]]) {
-  test(`Skin-Schalter ${name}: ohne Code verborgen, mit Code sichtbar und schaltbar, Wahl bleibt`, async () => {
-    const { page, errors } = await open(viewport);
-    const btn = page.locator('#start-screen .skin-open');
-    assert.equal(await btn.isVisible(), false, 'außerhalb des Fensters verborgen');
-    await page.keyboard.type('hohoho');
-    await btn.waitFor({ state: 'visible' });
-    const box = await btn.boundingBox();
-    assert.ok(box.width >= 40 && box.height >= 40, 'Knopf groß genug');
-    assert.ok(box.x >= 0 && box.x + box.width <= viewport.width && box.y + box.height <= viewport.height, 'im Bild');
-    assert.equal(await btn.getAttribute('aria-pressed'), 'false');
-    await btn.click();
-    assert.equal(await btn.getAttribute('aria-pressed'), 'true');
+  test(`Skin-Zeile im Menü Aussehen ${name}: freigeschaltet, schaltbar, Wahl bleibt, im Bild`, async () => {
+    const { page, errors } = await openWith(viewport, true);
+    assert.equal(await page.locator('#start-screen .skin-open').count(), 0, 'kein Knopf im Startmenü mehr');
+    await page.locator('#start-screen .cos-open').click();
+    const sw = page.locator(SW);
+    await sw.waitFor({ state: 'attached' });
+    await sw.scrollIntoViewIfNeeded();
+    const box = await sw.boundingBox();
+    assert.ok(box.height >= 44 && box.width >= 44, 'Tippziel groß genug');
+    assert.ok(box.x >= 0 && box.x + box.width <= viewport.width && box.y >= 0 && box.y + box.height <= viewport.height, 'im Bild');
+    assert.equal(await sw.getAttribute('aria-checked'), 'false');
+    await sw.click();
+    assert.equal(await sw.getAttribute('aria-checked'), 'true');
     assert.equal(await page.evaluate((k) => localStorage.getItem(k), SKIN_SWITCH.prefKey), 'test');
+    if (process.env.SKIN_SHOT) await page.screenshot({ path: `${process.env.SKIN_SHOT}-${viewport.width}.png` });
     await page.reload();
     await page.waitForSelector('#start-screen:not([hidden])');
-    assert.equal(await btn.getAttribute('aria-pressed'), 'true', 'Wahl bleibt nach Neuladen');
-    // Der Knopf schaltet durch alle Sätze (Testsatz, Weihnachten) und dann wieder aus.
-    await btn.click();
-    assert.equal(await btn.getAttribute('aria-pressed'), 'true', 'zweiter Satz');
-    assert.equal(await page.evaluate((k) => localStorage.getItem(k), SKIN_SWITCH.prefKey), 'weihnacht');
-    await btn.click();
-    assert.equal(await btn.getAttribute('aria-pressed'), 'false', 'nach dem letzten Satz aus');
-    await page.keyboard.type('hohoho');
-    assert.equal(await btn.isVisible(), false, 'derselbe Code schließt wieder');
+    await page.locator('#start-screen .cos-open').click();
+    assert.equal(await page.locator(SW).getAttribute('aria-checked'), 'true', 'Wahl bleibt nach Neuladen');
+    await page.locator(SW).focus();
+    await page.keyboard.press('Enter'); // Tastatur wie die anderen Zeilen
+    assert.equal(await page.locator(SW).getAttribute('aria-checked'), 'false');
     assert.deepEqual(errors, []);
   });
 }
-
-test('Skin-Schalter im Zeitfenster: ohne Code sichtbar, außerhalb am 07.01. verborgen', async () => {
-  const inside = await open({ width: 1280, height: 800 }, '2026-12-24T12:00:00');
-  assert.equal(await inside.page.locator('#start-screen .skin-open').isVisible(), true, 'im Fenster ohne Code sichtbar');
-  assert.deepEqual(inside.errors, []);
-  const after = await open({ width: 1280, height: 800 }, '2027-01-07T12:00:00');
-  assert.equal(await after.page.locator('#start-screen .skin-open').isVisible(), false, 'nach dem Fenster verborgen');
+test('Skin-Zeile im Menü Aussehen: ohne Freischaltung keine Zeile, Geheimcode „hohoho“ gibt es nicht mehr', async () => {
+  const { page, errors } = await openWith({ width: 1280, height: 800 }, false);
+  await page.keyboard.type('hohoho');
+  await page.locator('#start-screen .cos-open').click();
+  await page.locator('#cosmetics .cos-row').first().waitFor({ state: 'attached' });
+  assert.equal(await page.locator(SW).count(), 0);
+  assert.equal(await page.locator('#start-screen .skin-open').count(), 0);
+  assert.deepEqual(errors, []);
 });

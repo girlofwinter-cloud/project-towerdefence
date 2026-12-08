@@ -1039,3 +1039,17 @@ Nachtrag: Beide Albtraum-Entwürfe als Design-Artefakt (https://claude.ai/artifa
 ## Weihnachtsdorf: Tempo, Skins, Tests (08.12., agent/weihnachtsdorf, orchestrator)
 - Mensch: Gegner-Tempo 0,7 (`MAPS.xmas.modifiers.enemySpeed`), Tests anpassen erlaubt, Musik CC0. Skin-Satz `weihnacht` eingehängt (`src/skins/`), im Fenster 01.12.–06.01. ohne Code sichtbar.
 - Tests: B-096 gesperrte Karten 7 auf 8; skin-switch (Satz verfügbar); e2e Skin-Schalter mit festem Datum, Durchschalten über zwei Sätze, neuer Fenster-Test. Lizenzzeile: CC0, Link nur Hauptseite.
+## Design-Prozess: Richtung vor dem Zeichnen (08.12., agent/design-richtung, orchestrator)
+- Lehre Weihnachtsdorf: 4 Runden/6 Versionen, designer 356 Tool-Aufrufe (07.–08.12., audit.jsonl), Richtung (Nacht, Mut, Pfad) kam erst nach den Entwürfen.
+- grillme: Pflichtblock "Richtung" (Stimmungsbild aus Vorhandenem, Tageszeit, Mut, Weg als Bild, fest/offen); Brief-Abschnitt "Richtung".
+- designer: feste Richtung = eine fertige Version, offen = zwei; neue-karte.md angeglichen. GESCHMACK Abschnitt 10 (Lehren für alle Karten), vor dritter Runde gezielt fragen.
+
+## Design-Regeln bereinigt (08.12., agent/design-regeln, orchestrator)
+- Unabhängiger Check fand 7 Widersprüche nach #300; Runden/Versionen jetzt nur in GESCHMACK §6, alle anderen verweisen. §10 wird §9.
+- designer.md: Prüf-Modus nach .claude/skills/design/pruefen.md ausgelagert (style.css/index.html nur dort), Startsperre ohne "Richtung", 14.12.-Satz gestrichen (Claude Design bleibt), Index nur als Vorschlag, designer veröffentlicht selbst.
+- Eine Quelle: Szene-SVG + -motion.json, die Fläche in Claude Design bindet sie ein (Weihnachtsdorf: NaN-Nebel, fehlende Animationswerte). parseFigure + grep NaN Pflicht.
+
+### B-305 Skin-Zeile im Menü Aussehen (08.12., developer)
+- Zeile „Gegner-Skins“ in `screens.js` (skinRowView), Logik in `skin-switch.js` (Freischalten nur im Fenster, dauerhaft in `progress.skins`), Daten in `SKIN_UNLOCKS`.
+- Entfernt: Startknopf `.skin-open` samt CSS, Geheimcode „hohoho“ (`SKIN_SWITCH.keys/codeKey`, Code-Test).
+- Tests: skin-switch, progress, screens, e2e skin-schalter; `npm test` 1060 grün, e2e 194 grün.
