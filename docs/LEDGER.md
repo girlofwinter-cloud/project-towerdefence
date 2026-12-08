@@ -1056,3 +1056,6 @@ Nachtrag: Beide Albtraum-Entwürfe als Design-Artefakt (https://claude.ai/artifa
 
 ## Lizenz Wintery Loop: Link (08.12., agent/lizenz-wintery, orchestrator)
 - Link zur OpenGameArt-Seite von "wintery loop" in `assets/sounds/LIZENZ.md` eingetragen (vom Menschen). Seite per Abruf nicht lesbar (403), Autor Emma_MA und CC0 laut Screenshot der Seite (Mensch 08.12.). Nur Doku.
+
+## Weihnachtsdorf: Quellen V3/V4 ins Repo (08.12., agent/weihnachtsdorf-quellen, orchestrator)
+- Vor dem Löschen des Worktrees: Quellen (quelle-3, quelle-4), Szene-SVG, Lichter- und verdeckt-JSON von V3/V4 und die Bauvorlage `vorlagen/Karten-Weihnachtsdorf-Tannennacht.md` eingecheckt. Vorschau-PNGs (6,6 MB) nicht, per Skript neu erzeugbar. Nur Doku/Entwürfe, nichts live.
