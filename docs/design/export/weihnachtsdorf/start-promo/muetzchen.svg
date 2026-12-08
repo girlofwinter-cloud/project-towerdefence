@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-28 -42 58 56" width="58" height="56"><defs>
+<linearGradient id="gFir" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f6b45"/><stop offset="1" stop-color="#1f4a30"/></linearGradient>
+<linearGradient id="gRed" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c4452f"/><stop offset="1" stop-color="#8f2e20"/></linearGradient>
+<linearGradient id="gOk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4f8a34"/><stop offset="1" stop-color="#2f5a26"/></linearGradient>
+<linearGradient id="gGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd45a"/><stop offset="1" stop-color="#e08a1c"/></linearGradient>
+<linearGradient id="gPaper" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6e7c3"/><stop offset="1" stop-color="#efdcae"/></linearGradient>
+</defs><path d="M-19 -3 Q-18 -27 7 -35 Q18 -31 15 -20 Q23 -9 20 -3 Q0 -8 -19 -3Z" fill="url(#gRed)" stroke="#2b1a10" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/><path d="M-12 -10 Q-8 -22 2 -27" stroke="#ff9a85" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M-23 -3 Q0 -11 23 -3 Q26 5 20 6 Q0 10 -20 6 Q-26 5 -23 -3Z" fill="#f4fbff" stroke="#2b1a10" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="14" cy="-34" r="6" fill="#f4fbff" stroke="#2b1a10" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/></svg>

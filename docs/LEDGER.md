@@ -1059,3 +1059,8 @@ Nachtrag: Beide Albtraum-Entwürfe als Design-Artefakt (https://claude.ai/artifa
 
 ## Weihnachtsdorf: Quellen V3/V4 ins Repo (08.12., agent/weihnachtsdorf-quellen, orchestrator)
 - Vor dem Löschen des Worktrees: Quellen (quelle-3, quelle-4), Szene-SVG, Lichter- und verdeckt-JSON von V3/V4 und die Bauvorlage `vorlagen/Karten-Weihnachtsdorf-Tannennacht.md` eingecheckt. Vorschau-PNGs (6,6 MB) nicht, per Skript neu erzeugbar. Nur Doku/Entwürfe, nichts live.
+
+## 2026-12-08 B-306 Weihnachts-Start-Promo + Event-Buch (Branch agent/xmas-promo, nicht gemergt)
+- Variante A (Lichterband, Wandschild/Siegel, Kartenhinweis); Weihnachtsdorf immer mit Weihnachts-Skin (MAP_SKINS); Event-Musik nur im Startmenü; neues Event-Buch „Weihnachten" (immer offen, ausserhalb Kapitelkette, schmaler als die 3 Kapitelbücher).
+- npm test grün (1081). e2e nach Löschen nicht neu gelaufen; 7 e2e-Tests mit Freigabe des Menschen gelöscht (Event-Fenster bis 06.01.), Mensch prüft nach Weihnachten. Offen: Schild/Siegel bei 845–1279 px, Titelcheck bei 667.
+- fx-Timing-Test flaky unter Last (einzeln grün).

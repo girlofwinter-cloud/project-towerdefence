@@ -724,7 +724,7 @@ test('B-237: sanitize bereinigt Endlos-Abzeichen (Müll fällt weg, zu hoch wird
 test('isMapOpen: Kapitel-Freischaltung, mit allOpen (ALL_MAPS_OPEN) alle Karten wählbar', () => {
   const p = emptyProgress();
   assert.equal(ALL_MAPS_OPEN, false);
-  for (const id of MAP_ORDER) assert.equal(isMapOpen(p, id), bookIndexOf(id) === 0, id);
+  for (const id of MAP_ORDER) assert.equal(isMapOpen(p, id), bookIndexOf(id) === 0 || id === 'xmas', id); // B-306: Event-Buch (xmas) immer offen
   for (const id of MAP_ORDER) assert.equal(isMapOpen(p, id, true), true, id);
   assert.equal(isMapOpen(p, 'gibtsnicht'), false);
   assert.equal(isMapOpen(p, 'gibtsnicht', true), false);
@@ -745,4 +745,62 @@ test('B-305 sanitizeProgress: freigeschaltete Skin-Sätze nur als saubere Namen'
   assert.deepEqual(sanitizeProgress({ maps: {}, skins: { unlocked: ['weihnacht', 'weihnacht', 5, '<b>', 'a-1'] } }).skins, { unlocked: ['weihnacht', 'a-1'] });
   assert.equal(sanitizeProgress({ maps: {}, skins: { unlocked: 'x' } }).skins, undefined);
   assert.equal(sanitizeProgress({ maps: {} }).skins, undefined);
+});
+
+// ---------- B-306: Event-Buch Weihnachten (MAP_BOOKS.ev, event: true) ----------
+import { MAP_BOOKS as EV_BOOKS } from '../src/config.js';
+import { chainNext, chainPrev, bookIndexOf as evBookIndex } from '../src/progress.js';
+
+test('B-306 Event-Buch: xmas ist für Neulinge offen, Kapitel 2 und 3 hängen nicht an xmas', () => {
+  const evIdx = EV_BOOKS.findIndex((b) => b.event);
+  assert.ok(evIdx > 0 && EV_BOOKS[evIdx].maps.includes('xmas'));
+  const p = emptyProgress();
+  assert.equal(isMapOpen(p, 'xmas'), true, 'neuer Spieler');
+  assert.equal(isBookUnlocked(p, evIdx), true);
+  assert.deepEqual(missingForBook(p, evIdx), []);
+  // Kapitel 2 und 3 öffnen allein durch die Karten der Kette, ohne Stern auf xmas
+  const chain = (n) => Object.fromEntries(EV_BOOKS.slice(0, n).flatMap((b) => b.maps).map((id) => [id, { bestWave: MAX_WAVES, stars: 1 }]));
+  assert.equal(isBookUnlocked({ maps: chain(1) }, 1), true);
+  assert.equal(isBookUnlocked({ maps: chain(2) }, 2), true);
+  assert.equal(isBookUnlocked({ maps: chain(1) }, 2), false);
+  assert.equal(chainPrev(evIdx), evIdx - 1);
+  assert.equal(chainNext(evIdx - 1), null, 'nach dem letzten Kapitel kommt kein Event-Buch');
+  assert.equal(chainNext(evIdx), null);
+  assert.equal(chainNext(0), 1);
+});
+
+test('B-306 Event-Buch: xmas steht nicht in PLAY_ORDER; startMap und mapAfterResult wählen sie nie als „nächste Karte“', () => {
+  assert.ok(!PLAY_ORDER.includes('xmas'));
+  const all = { maps: Object.fromEntries(PLAY_ORDER.map((id) => [id, { bestWave: MAX_WAVES, stars: 3 }])) };
+  assert.equal(mapAfterResult(all, PLAY_ORDER.at(-1), 'won'), PLAY_ORDER.at(-1), 'nach Küstenwache bleibt Küstenwache');
+  for (const id of PLAY_ORDER) assert.notEqual(mapAfterResult(all, id, 'won'), 'xmas', id);
+  assert.notEqual(startMap(all), 'xmas');
+  assert.notEqual(startMap(emptyProgress()), 'xmas');
+  assert.equal(mapAfterResult(all, 'xmas', 'won'), 'xmas', 'Sieg auf xmas wechselt nicht weiter');
+  // zuletzt gespielte Karte xmas darf beim Start wieder gewählt werden
+  assert.equal(startMap({ ...all, lastMap: 'xmas' }), 'xmas');
+});
+
+test('B-306 Event-Buch: Sieg auf xmas öffnet kein Kapitel; Sieg auf der letzten Kettenkarte nennt xmas nicht als neues Kapitel', () => {
+  const p = emptyProgress();
+  const res = recordResult(p, { mapId: 'xmas', status: 'won', wave: MAX_WAVES, lives: START_LIVES, mode: 'normal' });
+  assert.equal(res.unlockedMap, null);
+  assert.equal(p.maps.xmas.stars > 0, true);
+  const lines = resultLines(p, 'xmas', res, { bestWave: 0, stars: 0 });
+  assert.ok(!lines.some((l) => /Kapitel/.test(l)));
+  // Küstenwache (letzte Kettenkarte) als Sieg: kein „Neues Kapitel“
+  const q = { maps: Object.fromEntries(PLAY_ORDER.filter((id) => id !== 'coast').map((id) => [id, { bestWave: MAX_WAVES, stars: 1 }])) };
+  assert.equal(recordResult(q, { mapId: 'coast', status: 'won', wave: MAX_WAVES, lives: START_LIVES, mode: 'normal' }).unlockedMap, null);
+});
+
+test('B-306 alter Spielstand verliert nichts: Sterne auf xmas, lastMap und Kapitel bleiben beim Laden und Speichern', () => {
+  const old = { maps: { meadow: { bestWave: 20, stars: 3 }, xmas: { bestWave: 20, stars: 2 } }, lastMap: 'xmas', skins: { unlocked: ['weihnacht'] } };
+  const store = fakeStorage({ [PROGRESS_KEY]: JSON.stringify(old) });
+  const p = loadProgress(store);
+  assert.deepEqual(p.maps.xmas, { bestWave: 20, stars: 2 });
+  assert.equal(p.lastMap, 'xmas');
+  assert.deepEqual(p.skins.unlocked, ['weihnacht']);
+  assert.equal(startMap(p), 'xmas');
+  saveProgress(store, p);
+  assert.deepEqual(loadProgress(store).maps, p.maps);
 });

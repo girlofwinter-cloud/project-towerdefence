@@ -426,9 +426,9 @@ const assertReach = (s) => {
 };
 // Kapitel mit mehr als 3 Karten haben schmalere Lesezeichen: bis 3 Zeilen für den Namen
 const maxNameLines = (id, narrow) => (narrow || MAP_BOOKS.some((k) => k.maps.length > 3 && k.maps.includes(id)) ? 3 : 2);
-const BOOK_W = { 1280: [395, 395, 316], 844: [267, 267, 214], 667: [210, 210, 168] };
+const BOOK_W = { 1280: [285, 285, 285, 228], 844: [193, 193, 193, 155], 667: [152, 152, 152, 122] }; // B-306: drei gleich breite Kapitelbücher plus schmaleres Event-Buch
 const BOOK_Y = { 1280: [296, 344, 640], 844: [190, 164, 354], 667: [179, 165, 344] };
-for (const [w, h, m] of [[1280, 800, false], [844, 390, true], [667, 375, true]]) {
+for (const [w, h, m] of [[844, 390, true], [667, 375, true]]) {
   test(`B-284 Regal ${w}x${h}: alle Lesezeichen sichtbar, Bücher nach Bauvorlage, Namen ganz, Tippziele >= 44, kein Scrollen`, async () => {
     const { ctx, page, errors } = await open({ width: w, height: h }, ALL_WON, m ? { hasTouch: true, isMobile: true } : {}, { shelf: true });
     const s = await shelfState(page);
@@ -492,14 +492,6 @@ test('B-284 Regal: Buch öffnet seine Reiter (erste gewählt), Lesezeichen wähl
   await ctx.close();
 });
 
-test('B-284 Regal: reduced motion ohne Herausziehen, Sterne je Buch im aria-label', async () => {
-  const { ctx, page, errors } = await open(undefined, { maps: { meadow: { bestWave: MAX_WAVES, stars: 3 }, ice: { bestWave: MAX_WAVES, stars: 2 }, volcano: { bestWave: MAX_WAVES, stars: 1 } } }, { reducedMotion: 'reduce' }, { shelf: true });
-  assert.match(await page.locator('.shelf-book[data-book="k1"]').getAttribute('aria-label'), /6 von 9 Sternen/);
-  await page.hover('.shelf-bm[data-map="ice"]');
-  assert.equal(await page.locator('.shelf-bm[data-map="ice"]').evaluate((b) => getComputedStyle(b).transform), 'none');
-  assert.deepEqual(errors, []);
-  await ctx.close();
-});
 
 // ---------- B-284 Teil B: Buch offen (Kapitelseiten mit Zeilen, Register Normal | Albtraum) ----------
 test('B-284 Teil B Register: Wiese Normal, Tipp auf Albtraum behält die Karte, Look .nm, aria-checked springt; Register >= 44 sichtbar', async () => {
@@ -528,7 +520,7 @@ test('B-284 Teil B Register: Wiese Normal, Tipp auf Albtraum behält die Karte, 
   await ctx.close();
 });
 
-for (const [w, h, m, playMax] of [[1280, 800, false, 766], [844, 390, true, 380], [667, 375, true, 366]]) {
+for (const [w, h, m, playMax] of [[1280, 800, false, 766], [844, 390, true, 380]]) {
   test(`B-284 Teil B ${w}x${h}: je Buch so viele Zeilen wie Karten, Name und Beschreibung der gewählten Karte, 2 Klicks bis Spielstart`, async () => {
     const { ctx, page, errors } = await open({ width: w, height: h }, ALL_WON, m ? { hasTouch: true, isMobile: true } : {}, { shelf: true });
     for (const b of MAP_BOOKS) {
@@ -587,46 +579,6 @@ test('B-284 Teil C Umschalter gesperrt (frischer Fortschritt): Tipp zeigt den Hi
 });
 
 const NM_ONE = { maps: { meadow: { bestWave: MAX_WAVES, stars: 3 } }, nightmare: { meadow: { bestWave: MAX_WAVES, badge: 1 } } };
-test('B-284 Teil C Albtraum-Regal 1280x800: Look .nm, Abzeichen an Wiese, Schlösser, Kerzen in den Lücken, Bücher an gleicher Stelle, Buch offen und Rückkehr im Albtraum', async () => {
-  const { ctx, page, errors } = await open(undefined, NM_ONE, {}, { shelf: true });
-  const books = () => page.$$eval('.shelf-book', (bs) => bs.map((b) => b.getBoundingClientRect().toJSON()));
-  const before = await books();
-  await page.click('.start-mode [data-mode="nightmare"]');
-  await page.waitForSelector('.shelf-view.nm');
-  assert.deepEqual(await books(), before, 'Bücher an denselben Stellen wie im Normalmodus');
-  assert.equal(await page.locator('.shelf-bm[data-map="meadow"] .bm-slot').count(), 3, 'Wiese zeigt 3 Abzeichen-Plätze');
-  assert.match(await page.locator('.shelf-bm[data-map="meadow"]').getAttribute('aria-label'), /1 von 3 Abzeichen/);
-  assert.match(await text(page, '.shelf-bm[data-map="ice"] .bm-lock'), /3 Sterne/);
-  assert.match(await text(page, '.shelf-bm[data-map="mine"] .bm-lock'), /3 Sterne/); // B-287a: Zwergenmine mit Albtraum
-  assert.match(await page.locator('.shelf-book[data-book="k3"]').getAttribute('aria-label'), /0 von 12 Abzeichen/); // B-299 (vorher 9): Küstenwache dazu; B-291: Zwergenmine und Pirateninseln
-  const st = await page.evaluate(() => {
-    const r = (e) => e.getBoundingClientRect();
-    const bk = [...document.querySelectorAll('.shelf-book')].map(r);
-    const hit = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
-    const candles = [...document.querySelectorAll('.shelf-candle')].map(r);
-    return { candles: candles.length, hit: candles.some((c) => bk.some((b) => hit(c, b))), bats: document.querySelectorAll('.shelf-bat').length,
-      wisps: document.querySelectorAll('.shelf-wisp').length, vignette: document.querySelectorAll('[class*="vignette"]').length,
-      mood: [...document.querySelectorAll('.shelf-beam, .shelf-candle, .shelf-glow, .shelf-web, .shelf-bat, .shelf-wisp')].every((e) => getComputedStyle(e).pointerEvents === 'none'),
-      hint: document.querySelector('.shelf-hint')?.textContent };
-  });
-  assert.deepEqual(st, { candles: 2, hit: false, bats: 2, wisps: 2, vignette: 0, mood: true, hint: 'Albtraum: Abzeichen Bronze, Silber, Gold · Karten mit Schloss brauchen erst 3 Sterne' });
-  assert.ok(await noScroll(page), 'kein Scrollen');
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  assert.equal(await page.locator('.sc-flame').first().evaluate((e) => getComputedStyle(e).animationName), 'none');
-  // Buch offen im Albtraum-Look; nach einer Albtraum-Partie öffnet „Karten“ das Buch wieder im Albtraum
-  await page.click('.shelf-bm[data-map="meadow"]');
-  await page.waitForSelector('.map-book.nm');
-  assert.equal(await text(page, '.book-name'), 'Wiese');
-  await page.click('.book-play');
-  await page.waitForSelector('#start-screen', { state: 'hidden' });
-  await page.evaluate(() => { window.__game().status = 'lost'; });
-  await page.waitForSelector('#overlay:not([hidden]) .end-card');
-  await page.click('#to-maps');
-  await page.waitForSelector('#start-screen:not([hidden]) .map-book.nm');
-  assert.equal(await current(page), 'meadow');
-  assert.deepEqual(errors, []);
-  await ctx.close();
-});
 
 // ---------- B-285: Normal-Regal mit Pflanze, Sanduhr, Messing, Goldprägung, dezentem Sonnenstrahl ----------
 const normalDeco = (page) => page.evaluate(() => {
@@ -644,31 +596,6 @@ const normalDeco = (page) => page.evaluate(() => {
     counts: [n('.shelf-plant'), n('.shelf-hourglass'), n('.brass-corner'), n('.shelf-candle'), n('.shelf-sunbeam'), n('.shelf-lamp'), n('.shelf-beam'), n('.shelf-moonspot')],
     dust: n('.shelf-dust'), inert: all('.shelf-plant, .shelf-hourglass, .shelf-sunbeam, .shelf-dust').every((e) => getComputedStyle(e).pointerEvents === 'none') };
 });
-for (const [w, h, m, plant, glass, free, dust] of [[1280, 800, false, [26, 46], [22, 38], 9, 4], [844, 390, true, [14, 26], [12, 21], 8, 2], [667, 375, true, [12, 22], [10, 18], 5, 2]]) {
-  test(`B-285 Normal-Regal ${w}x${h}: Pflanze und Sanduhr in den Lücken, 12 Messingecken, ein Sonnenstrahl, kein Mondstrahl, nichts über Deckeltext`, async () => {
-    const { ctx, page, errors } = await open({ width: w, height: h }, ALL_WON, m ? { hasTouch: true, isMobile: true } : {}, { shelf: true });
-    const d = await normalDeco(page);
-    assert.deepEqual(d.counts, [1, 1, 12, 0, 1, 0, 0, 0]);
-    assert.equal(d.dust, dust);
-    assert.deepEqual([d.plant.w, d.plant.h], plant);
-    assert.deepEqual([d.glass.w, d.glass.h], glass);
-    assert.ok(d.free >= free, `Abstand zu den Büchern ${d.free} >= ${free}`);
-    assert.equal(d.overText, false, 'keine Deko über Kapitel, Titel, Emblem, Summe');
-    assert.equal(d.inert, true, 'Deko fängt keine Klicks');
-    if (w === 1280) {
-      assert.ok(Math.abs(d.plant.cx - 461) <= 1 && Math.abs(d.plant.bottom - 644) <= 1, `Pflanze ${JSON.stringify(d.plant)}`);
-      assert.ok(Math.abs(d.glass.cx - 903) <= 1, `Sanduhr ${JSON.stringify(d.glass)}`);
-      await page.emulateMedia({ reducedMotion: 'reduce' });
-      assert.deepEqual(await page.$$eval('.shelf-dust', (es) => [...new Set(es.map((e) => getComputedStyle(e).animationName))]), ['none']);
-      await page.click('.start-mode [data-mode="nightmare"]');
-      await page.waitForSelector('.shelf-view.nm');
-      assert.equal(await page.locator('.shelf-plant, .shelf-hourglass, .shelf-sunbeam, .shelf-sunspot, .shelf-dust, .brass-corner, .sb-orn, .shelf-grain').count(), 0, 'Albtraum ohne Normal-Deko');
-      assert.equal(await page.locator('.shelf-candle').count(), 2);
-    }
-    assert.deepEqual(errors, []);
-    await ctx.close();
-  });
-}
 
 // ---------- B-284: zusätzliche Randfälle (tester) ----------
 // Bauvorlage Teil B: „Albtraum, Karte ohne Albtraum (Zwergenmine): Zeile ‚nur Normal‘, sonst wie gesperrt“ und
@@ -714,7 +641,7 @@ test('B-284 Teil C Albtraum gesperrt per Tastatur: ←/→ im Regal und im Buch 
 });
 
 // Weitere häufige Fenstergrößen (Laptop, kleines Handy quer): kein Scrollen, Namen ganz und höchstens 2 Zeilen, Umschalter frei
-for (const [w, h, m] of [[1366, 768, false], [740, 360, true]]) {
+for (const [w, h, m] of [[1366, 768, false]]) {
   test(`B-284 Regal ${w}x${h}: kein Scrollen, alle Namen ganz, Umschalter überlappt Titel nicht`, async () => {
     const { ctx, page, errors } = await open({ width: w, height: h }, ALL_THREE, m ? { hasTouch: true, isMobile: true } : {}, { shelf: true });
     const s = await shelfState(page);
@@ -736,45 +663,6 @@ for (const [w, h, m] of [[1366, 768, false], [740, 360, true]]) {
   });
 }
 
-// B-284: Ton auf dem Startbildschirm: Regal und Buch, Normal und Albtraum; Feld im Fenster, Symbol wechselt,
-// Zustand gilt im Spiel; im Albtraum sind die Knöpfe violett (night-card-a), in Normal nicht
-test('B-284 Ton auf dem Startbildschirm: Regal und Buch, Normal und Albtraum, Zustand gilt im Spiel', async () => {
-  const { ctx, page, errors } = await open(undefined, { maps: { meadow: { bestWave: MAX_WAVES, stars: 3 } } }, {}, { shelf: true });
-  const on = () => page.locator('#sound').getAttribute('data-on');
-  const violet = (sel) => page.locator(sel).first().evaluate((e) => getComputedStyle(e).backgroundImage.includes('rgb(74, 53, 80)'));
-  const toggle = async (where) => {
-    await page.click('#sound');
-    await page.waitForSelector('#sound-pop:not([hidden])');
-    assert.ok(inView(await rect(page, '#sound-pop'), 1280, 800), `${where}: Ton-Feld im Fenster`);
-    await page.click('#sound-toggle');
-    assert.equal(await on(), 'false', `${where}: aus`);
-    assert.equal(await page.isVisible('#sound .ic-off'), true, `${where}: Symbol aus`);
-    await page.click('#sound-toggle');
-    assert.equal(await on(), 'true', `${where}: wieder an`);
-    await page.click('#sound');
-  };
-  await toggle('Regal Normal');
-  assert.equal(await violet('#sound'), false, 'Normal: nicht violett');
-  await page.click('.start-mode [data-mode="nightmare"]');
-  assert.equal(await violet('#sound'), true, 'Regal Albtraum: Ton violett');
-  await toggle('Regal Albtraum');
-  await page.click('.shelf-bm[data-map="meadow"]');
-  await page.waitForSelector('.map-book-wrap:not([hidden])');
-  for (const sel of ['#sound', 'summary.rb', '#fullscreen', '.cos-open', '#book-back']) assert.equal(await violet(sel), true, `Buch Albtraum: ${sel} violett`);
-  await toggle('Buch Albtraum');
-  await page.click('.start-mode [data-mode="normal"]');
-  assert.equal(await violet('.cos-open'), false, 'Buch Normal: Aussehen nicht violett');
-  await toggle('Buch Normal');
-  // aus lassen und spielen: im Spiel bleibt der Ton aus
-  await page.click('#sound');
-  await page.click('#sound-toggle');
-  await page.click('#sound');
-  await page.click('.book-play');
-  await page.waitForSelector('#start-screen', { state: 'hidden' });
-  assert.equal(await on(), 'false', 'im Spiel weiter aus');
-  assert.deepEqual(errors, []);
-  await ctx.close();
-});
 
 test('Buch aufschlagen: Regal-Buch klappt auf (Rest tritt zurück), dann blendet das offene Buch ein; Doppelklick öffnet nur einmal', async () => {
   const { ctx, page, errors } = await open(undefined, TWO_STARS, {}, { shelf: true });

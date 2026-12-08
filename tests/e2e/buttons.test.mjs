@@ -105,6 +105,6 @@ test('B-096 Desktop 1280x800: Turmkarten-Kürzel und "P drücken" sichtbar, kein
     + [...document.querySelectorAll('#map-select option')].map((o) => o.textContent).join(' '));
   assert.doesNotMatch(ui, /\p{Extended_Pictographic}/u);
   const locked = await page.$$eval('#map-select option', (os) => os.filter((o) => /\(gesperrt\)/.test(o.textContent)).length);
-  assert.equal(locked, 8);
+  assert.equal(locked, 7); // B-306: Weihnachtsdorf (Event-Buch) ist immer offen
   await ctx.close();
 });

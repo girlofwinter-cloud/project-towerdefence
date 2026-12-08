@@ -1,10 +1,11 @@
 // Startbildschirm mit Kartenkarten und Spielende-Plakette (Stil 1, C5).
 // Reine Funktionen (mapCards, endView, starSvg) sind in Node testbar; mountStartScreen braucht das DOM
 // und wird nur von main.js aufgerufen. Fortschritt wird hier nur gelesen, nie gespeichert.
-import { MAPS, MAX_WAVES, ENDLESS, STAR_LIVES_SHARE, START_LIVES, VIEW_WIDTH, VIEW_HEIGHT, FRAME_MARGIN, SCREENS, MAP_BOOKS, MAP_BOOK_MAX, SHELF, BADGE_TIERS, GOLD_CONDITIONS, COSMETICS, TOWER_TYPES } from './config.js';
+import { MAPS, MAX_WAVES, ENDLESS, STAR_LIVES_SHARE, START_LIVES, VIEW_WIDTH, VIEW_HEIGHT, FRAME_MARGIN, SCREENS, MAP_BOOKS, MAP_BOOK_MAX, SHELF, XMAS_PROMO, BADGE_TIERS, GOLD_CONDITIONS, COSMETICS, TOWER_TYPES } from './config.js';
 import { skinSet } from './skins.js';
+import { xmasPromoState, xmasDefsHtml, xmasShelfHtml, xmasPillHtml, xmasRibbonHtml, xmasRowLabel, XMAS_MEDAL_SVG } from './xmas-promo.js'; // B-306
 import { NM_WOOD_OF_MAP } from './nm-wood.js';
-import { MAP_ORDER, NIGHTMARE_MAP_ORDER, ENDLESS_MAP_ORDER, mapProgress, isUnlocked, bookIndexOf, isBookUnlocked, missingForBook, isMapOpen, isNightmareUnlocked, nightmareProgress, badgeCount, BADGE_MAX, endlessProgress, endlessUnlocked, endlessBadgeCount, nextEndlessMilestone } from './progress.js';
+import { MAP_ORDER, NIGHTMARE_MAP_ORDER, ENDLESS_MAP_ORDER, mapProgress, isUnlocked, bookIndexOf, chainNext, isBookUnlocked, missingForBook, isMapOpen, isNightmareUnlocked, nightmareProgress, badgeCount, BADGE_MAX, endlessProgress, endlessUnlocked, endlessBadgeCount, nextEndlessMilestone } from './progress.js';
 import { isGoldTowersUnlocked, isNightUnlocked, goldMapsProgress, nightLookChosen, goldTowersChosen, setNightLook, setGoldTowers } from './cosmetics.js';
 import { badgeSvg, HORN_L, HORN_R, FACE, EYE_L, EYE_R } from './badge-art.js';
 import { createGame } from './game.js';
@@ -375,12 +376,13 @@ export function bookView(card, view, progress, runs = {}, { endlessReady = true,
   const status = bestWave > 0 ? `Beste Welle ${bestWave} / ${MAX_WAVES} · ${starText}` : 'Noch nicht gespielt';
   // Ein Sieg hier öffnet das nächste Kapitel, wenn diese Karte die letzte ohne Stern im Kapitel ist
   const bi = bookIndexOf(id);
-  const opensNext = !mapsOpen && !isBookUnlocked(progress, bi + 1) && bi + 1 < MAP_BOOKS.length
-    && missingForBook(progress, bi + 1).length === 1 && missingForBook(progress, bi + 1)[0] === id;
+  const nb = chainNext(bi); // B-306: Event-Bücher zählen nicht als nächstes Kapitel
+  const opensNext = !mapsOpen && nb !== null && !isBookUnlocked(progress, nb)
+    && missingForBook(progress, nb).length === 1 && missingForBook(progress, nb)[0] === id;
   const nm = NIGHTMARE_MAP_ORDER.includes(id); // B-266: Karte ohne Albtraum bzw. ohne Endlos: kein Hinweis darauf
   const en = endlessReady && ENDLESS_MAP_ORDER.includes(id);
   const boxes = [
-    [`Welle ${MAX_WAVES} schaffen`, opensNext ? `Ein Sieg öffnet Kapitel ${bi + 2}` : en ? 'Ein Sieg öffnet den Endlos-Modus' : 'Der erste Stern'],
+    [`Welle ${MAX_WAVES} schaffen`, opensNext ? `Ein Sieg öffnet Kapitel ${nb + 1}` : en ? 'Ein Sieg öffnet den Endlos-Modus' : 'Der erste Stern'],
     [`2. Stern: mit ${Math.ceil(STAR_LIVES_SHARE[1] * START_LIVES)} Leben gewinnen`, en ? 'Ein Sieg öffnet auch den Endlos-Modus' : nm ? 'Ein Schritt zum Albtraum' : 'Fast perfekt'],
     ['3. Stern: ohne Lebensverlust', nm ? 'Öffnet den Albtraum' : 'Das perfekte Spiel'],
     nm ? ['Albtraum-Bronze holen', `Welle ${MAX_WAVES} im Albtraum schaffen`] : ['Alle Sterne geholt', 'Kein Albtraum auf dieser Karte'],
@@ -449,7 +451,8 @@ export function shelfView(progress, mode = 'normal', { allOpen = false, mapsOpen
   const p = progress ?? { maps: {} };
   const books = MAP_BOOKS.map((b, i) => {
     // Hinweis-Punkt: Karten ohne Stern im Kapitel, das als Nächstes ein Kapitel öffnet
-    const gates = mode !== 'nightmare' && !allOpen && !mapsOpen && i + 1 < MAP_BOOKS.length && isBookUnlocked(p, i) && !isBookUnlocked(p, i + 1);
+    const nx = chainNext(i); // B-306: Event-Bücher stehen nicht in der Kapitelkette
+    const gates = mode !== 'nightmare' && !allOpen && !mapsOpen && nx !== null && isBookUnlocked(p, i) && !isBookUnlocked(p, nx);
     const maps = b.maps.filter((id) => MAPS[id]).map((id) => {
       const name = MAPS[id].name;
       const open = allOpen || isMapOpen(p, id, mapsOpen);
@@ -475,10 +478,11 @@ export function shelfView(progress, mode = 'normal', { allOpen = false, mapsOpen
     const locked = !nmMode && !allOpen && !mapsOpen && !isBookUnlocked(p, i);
     const prevMaps = locked ? MAP_BOOKS[i - 1].maps.filter((id) => MAPS[id]) : [];
     const lock = locked ? { text: `Kapitel ${i}`, done: prevMaps.length - missingForBook(p, i).length, of: prevMaps.length } : null;
+    const chap = b.event ? 'Event' : `Kapitel ${i + 1}`;
     const label = lock
       ? `Kapitel ${i + 1}: ${b.title}, gesperrt. ${chapterUnlockText(i)}, ${lock.done} von ${lock.of} geschafft. Kapitel aufschlagen`
-      : `Kapitel ${i + 1}: ${b.title}, ${sum} von ${max} ${nmMode ? 'Abzeichen' : 'Sternen'}. Kapitel aufschlagen`;
-    return { id: b.id, n: i + 1, title: b.title, emblem: b.emblem, sum, max, label, maps, lock };
+      : `${chap}: ${b.title}, ${sum} von ${max} ${nmMode ? 'Abzeichen' : 'Sternen'}. ${b.event ? 'Buch' : 'Kapitel'} aufschlagen`;
+    return { id: b.id, n: i + 1, event: !!b.event, title: b.title, emblem: b.emblem, sum, max, label, maps, lock };
   });
   return { mode, books, sum: books.reduce((s, b) => s + b.sum, 0), max: books.reduce((s, b) => s + b.max, 0) };
 }
@@ -517,9 +521,10 @@ export function shelfLayout(w, h, books = MAP_BOOKS) {
   const W = size === 'D' ? Math.min(w, SHELF.maxW) : w;
   const x0 = (w - W) / 2;
   // B-293: bis 3 Bücher wie in der Bauvorlage (Gewichte 3 : 3 : 2,4, weniger Bücher mittig); mit mehr Büchern teilen sie sich die Breite
-  const wts = books.map((_, i) => SHELF.weights[i] ?? SHELF.weights.at(-1));
+  const W0 = books.some((b) => b.event) ? SHELF.weightsEvent : SHELF.weights; // B-306: mit Event-Buch gleich breite Kapitelbücher
+  const wts = books.map((_, i) => W0[i] ?? W0.at(-1));
   const sum = (a) => a.reduce((x, y) => x + y, 0);
-  const wsum = books.length <= SHELF.weights.length ? sum(SHELF.weights) : sum(wts);
+  const wsum = books.length <= W0.length ? sum(W0) : sum(wts);
   const avail = W - 2 * S.m - Math.max(0, books.length - 1) * S.gap;
   const boardY = size === 'D' ? Math.min(S.boardY, h - S.boardBottom) : h - S.boardBottom;
   const bookTop = bm.cardTop + bm.arc + 3 + bm.band + bm.label + bm.gapT + bm.thumbH + 2;
@@ -687,25 +692,27 @@ const GRAIN_SVG = '<svg class="shelf-grain" viewBox="0 0 1280 30" preserveAspect
   + '<path d="M0 24C200 22 330 27 520 23S860 26 1000 22 1200 25 1280 23" vector-effect="non-scaling-stroke"/>'
   + '<ellipse cx="495" cy="14" rx="22" ry="5" vector-effect="non-scaling-stroke"/><ellipse cx="495" cy="14" rx="10" ry="2.5" vector-effect="non-scaling-stroke"/>'
   + '<ellipse cx="1110" cy="20" rx="16" ry="4" vector-effect="non-scaling-stroke"/></g></svg>';
-function normalDecoHtml(L) {
+function normalDecoHtml(L, promo = null) {
   const px = (v) => `${Math.round(v * 10) / 10}px`;
   const M = shelfMood(L);
   const box = (r) => `left:${px(r.x)};top:${px(r.y)};width:${px(r.w)};height:${px(r.h)}`;
   // Sonnenstrahl wie der Mondstrahl im Albtraum: hinter den Büchern, dezent (Mensch 05.12.)
   let html = `<div class="shelf-sunbeam" style="left:${px(M.beam.x)};top:0;width:${px(M.beam.w)};height:${px(M.beam.h)}"></div>`
-    + (M.plant ? `<div class="shelf-plant" style="${box(M.plant)}">${PLANT_SVG}</div>` : '')
-    + (M.hourglass ? `<div class="shelf-hourglass" style="${box(M.hourglass)}">${HOURGLASS_SVG}</div>` : '');
+    + (M.plant && !promo ? `<div class="shelf-plant" style="${box(M.plant)}">${PLANT_SVG}</div>` : '')
+    + (M.hourglass && !promo ? `<div class="shelf-hourglass" style="${box(M.hourglass)}">${HOURGLASS_SVG}</div>` : '');
   for (const d of M.dust) html += `<span class="shelf-dust" style="${box(d)};--dur:${d.dur}s;--delay:${Math.round(d.delay * 10) / 10}s"></span>`;
   return html;
 }
 
-export function shelfHtml(view, L) {
+// promo: Zustand der Weihnachts-Aktion (xmasPromoState) oder null; im Fenster ersetzen Kerze und Schneekugel Pflanze und Sanduhr
+export function shelfHtml(view, L, promo = null) {
+  if (view.mode !== 'normal') promo = null;
   const px = (v) => `${Math.round(v * 10) / 10}px`;
   const [starBm, starSum] = STAR_PX[L.size];
   const ph = L.size === 'D' ? 10 : 6; // Seitenschnitt über dem Buch (dazu 4 px unter dem Buchrand)
   const nm = view.mode === 'nightmare';
   let html = `<div class="shelf-board" style="top:${px(L.board.y)};height:${px(L.board.h)}">${nm ? '' : GRAIN_SVG}</div>`;
-  html += nm ? moodHtml(L) : normalDecoHtml(L);
+  html += nm ? moodHtml(L) : normalDecoHtml(L, promo);
   if (L.size === 'D') { // Konsolen unter dem Brett, nur Desktop
     const y = L.board.y + L.board.h - 2;
     html += BRACKET_SVG(`left:${px(L.x0 + 90)};top:${px(y)}`) + BRACKET_SVG(`left:${px(L.x0 + L.W - 130)};top:${px(y)};transform:scaleX(-1)`);
@@ -714,27 +721,28 @@ export function shelfHtml(view, L) {
     const g = L.books[i];
     if (!g) return;
     const n = Math.min(b.n, 3);
-    html += `<div class="shelf-book-col" data-book="${b.id}" style="--book-a:var(--book-${n}-a);--book-b:var(--book-${n}-b)">`
-      + `<button type="button" class="shelf-book" data-book="${b.id}" aria-label="${b.label}" style="left:${px(g.x)};top:${px(g.y)};width:${px(g.w)};height:${px(g.h)};--spine:${px(L.spine)}">`
+    html += `<div class="shelf-book-col" data-book="${b.id}" style="--book-a:var(--book-${b.event ? 'ev' : n}-a);--book-b:var(--book-${b.event ? 'ev' : n}-b)">`
+      + `<button type="button" class="shelf-book${b.event ? ' ev' : ''}" data-book="${b.id}" aria-label="${b.label}" style="left:${px(g.x)};top:${px(g.y)};width:${px(g.w)};height:${px(g.h)};--spine:${px(L.spine)}">`
       + `<span class="sb-spine"><span class="sb-ridge"></span><span class="sb-ridge"></span>${nm ? '' : capSvg('top') + capSvg('bottom')}</span><span class="sb-frame"></span>`
       + (nm ? '' : `<span class="sb-brass">${brassCornersHtml()}${ornSvg('top')}${ornSvg('bottom')}</span>`)
       + (nm ? `<span class="sb-nm">${ironCornersHtml()}${runeSvg('sb-rune top')}${runeSvg('sb-rune bottom')}${CLASP_SVG}</span>` : '')
-      + `<span class="sb-content" aria-hidden="true"><span class="sb-chap">Kapitel ${b.n}</span><span class="sb-title">${b.title}</span>${emblemSvg(b.emblem)}`
+      + `<span class="sb-content" aria-hidden="true"><span class="sb-chap">${b.event ? 'Event' : `Kapitel ${b.n}`}</span><span class="sb-title">${b.title}</span>${emblemSvg(b.emblem)}`
       + (b.lock ? `<span class="sb-lock">${SMALL_LOCK.replace('width="22" height="22"', `width="${starSum}" height="${starSum}"`)}`
         + `<span>${b.lock.text}</span></span></span></button>`
         : `<span class="sb-sum">${nm ? `${nmSlotSvg(3, starSum)}Abzeichen ` : starSvg(true, starSum)}${b.sum} / ${b.max}</span></span></button>`)
       + `<div class="shelf-pages" style="left:${px(g.x + L.spine / 2)};top:${px(g.y - ph)};width:${px(g.w - L.spine / 2 - 6)};height:${px(ph + 4)}"></div>`;
+    const more = g.bms.find((x) => x.more);
     b.maps.forEach((c) => {
       const m = g.bms.find((x) => x.id === c.id);
+      const xm = !!promo && c.id === XMAS_PROMO.map; // B-306: Medaille am Lesezeichen Weihnachtsdorf (Event-Buch)
       if (!m) return;
-      html += `<div class="shelf-bm-wrap" style="--x:${px(m.x)};--y:${px(m.y)};--h:${px(m.h)};--rot:${Math.round(m.rot * 100) / 100}deg;--z:${m.z}">`
-        + `<button type="button" class="shelf-bm${(nm ? c.nmLock : !c.open) ? ' locked' : ''}" data-map="${c.id}" aria-label="${c.label}" style="--padR:${px(m.padR)}">`
+      html += `<div class="shelf-bm-wrap${xm ? ' xmas' : ''}" style="--x:${px(m.x)};--y:${px(m.y)};--h:${px(m.h)};--rot:${Math.round(m.rot * 100) / 100}deg;--z:${m.z}">`
+        + `<button type="button" class="shelf-bm${(nm ? c.nmLock : !c.open) ? ' locked' : ''}" data-map="${c.id}" aria-label="${c.label}${xm ? xmasRowLabel(promo) : ''}" style="--padR:${px(m.padR)}">`
         + `<span class="bm-band"></span><span class="bm-label"><span class="bm-name">${BM_NAME[c.id] ?? c.name}</span>${bmRating(c, nm, starBm)}</span>`
         + `<span class="bm-thumb"><canvas width="${L.bm.thumbW * 2}" height="${L.bm.thumbH * 2}"></canvas></span></button>`
-        + `${c.medal ? MEDAL_SVG : ''}${c.hint ? '<span class="bm-hint" aria-hidden="true"></span>' : ''}</div>`;
+        + `${c.medal ? MEDAL_SVG : ''}${c.hint ? '<span class="bm-hint" aria-hidden="true"></span>' : ''}${xm ? XMAS_MEDAL_SVG : ''}</div>`;
     });
     // B-293: passen nicht alle Karten in den Fächer, zeigt das letzte Lesezeichen „+N“ und öffnet das Buch
-    const more = g.bms.find((x) => x.more);
     if (more) {
       html += `<div class="shelf-bm-wrap" style="--x:${px(more.x)};--y:${px(more.y)};--h:${px(more.h)};--rot:${Math.round(more.rot * 100) / 100}deg;--z:${more.z}">`
         + `<button type="button" class="shelf-bm more" data-book="${b.id}" aria-label="Noch ${more.more} Karten, Kapitel ${b.n} aufschlagen" style="--padR:${px(more.padR)}">`
@@ -743,7 +751,7 @@ export function shelfHtml(view, L) {
     }
     html += '</div>';
   });
-  return html;
+  return html + xmasShelfHtml(promo, L);
 }
 
 // ---------- B-293: lange Namen einpassen (nur Browser, braucht Layout) ----------
@@ -827,11 +835,13 @@ export function rowView(card, view, progress = null) {
   const aria = `${t.name}, ${lockText && view === 'nightmare' ? `Albtraum ${lockText}` : t.aria ?? t.sub}${t.locked ? ', gesperrt' : ''}`;
   return { id: t.id, name: t.name, locked: t.locked, lockText, aria };
 }
-export function rowHtml(card, view, progress, size = 24) {
+// promo: Zustand der Weihnachts-Aktion (xmasPromoState); nur die Zeile der Aktionskarte bekommt Pille und Hinweis im aria-label
+export function rowHtml(card, view, progress, size = 24, promo = null) {
   const r = rowView(card, view, progress);
+  const ev = !!promo && card.id === XMAS_PROMO.map && view === 'normal';
   const right = r.lockText ? `<span class="ob-lock">${SMALL_LOCK}${r.lockText}</span>` : `<span class="ob-rating">${ratingHtml(card, view, progress, size)}</span>`;
-  return `<button type="button" class="map-tab ob-row${r.locked ? ' locked' : ''}" aria-pressed="false" data-map="${r.id}" aria-label="${r.aria}">`
-    + `<span class="ob-name">${r.name}</span><span class="ob-dots" aria-hidden="true"></span>${right}</button>`;
+  return `<button type="button" class="map-tab ob-row${r.locked ? ' locked' : ''}" aria-pressed="false" data-map="${r.id}" aria-label="${r.aria}${ev ? xmasRowLabel(promo) : ''}">`
+    + `<span class="ob-name">${r.name}</span>${ev ? xmasPillHtml(promo) : ''}<span class="ob-dots" aria-hidden="true"></span>${right}</button>`;
 }
 // Kopf und Summe der linken Buchseite: „Kapitel N“ (im Albtraum „Kapitel N · Albtraum“), Titel, Summe der Sterne bzw. Abzeichen
 export function chapterView(bookId, view, progress, opts = {}) {
@@ -840,7 +850,7 @@ export function chapterView(bookId, view, progress, opts = {}) {
   const nm = view === 'nightmare';
   const sum = nm ? b.maps.reduce((s, c) => s + (c.nmOpen ? c.badge : 0), 0) : b.sum;
   const max = nm ? b.maps.filter((c) => NIGHTMARE_MAP_ORDER.includes(c.id)).length * BADGE_TIERS.length : b.max;
-  return { n: b.n, chap: `Kapitel ${b.n}${nm ? ' · Albtraum' : ''}`, title: b.title, sum, max,
+  return { n: b.n, event: b.event, chap: `${b.event ? 'Event' : `Kapitel ${b.n}`}${nm ? ' · Albtraum' : ''}`, title: b.title, sum, max,
     sumLabel: `${sum} von ${max} ${nm ? 'Abzeichen' : 'Sternen'}` };
 }
 // Überlage der Buch-Vorschau: Schloss (gesperrt); kein Stilname, der interessiert Spieler nicht
@@ -913,6 +923,9 @@ export function mountStartScreen(root, opts) {
   // B-284 Teil C: Eisenecken am Einband (nur im Albtraum sichtbar)
   if (shelf) root.querySelector('.map-book')?.insertAdjacentHTML('afterbegin', `<span class="ob-nm" aria-hidden="true">${ironCornersHtml()}</span>`);
   const wrap = root.querySelector('.map-book-wrap');
+  // B-306: Weihnachts-Aktion (Zeitfenster, Modus Normal, Freischaltung); Datum für Tests über opts.now
+  const promo = () => xmasPromoState(progress, view, (opts.now ?? (() => new Date()))());
+  if (!root.querySelector('#xmas-defs')) root.insertAdjacentHTML('afterbegin', xmasDefsHtml());
   const bookBack = root.querySelector('#book-back');
   let bookId = MAP_BOOKS[0]?.id ?? null;
   let onShelf = !!shelf;
@@ -1026,7 +1039,7 @@ export function mountStartScreen(root, opts) {
       counter.innerHTML = `${nm ? badgeSvg(38, 3) : en ? INF_SVG(36) : starSvg(true, 36)}<span aria-hidden="true"><span class="bc-word">${word} </span><span class="bc-num">${num}</span></span>${extra}`;
     }
     if (tabs) {
-      tabs.innerHTML = viewCards().map((c) => rowHtml(c, view, progress)).join('');
+      tabs.innerHTML = viewCards().map((c) => rowHtml(c, view, progress, 24, promo())).join('');
     }
     fillChapter();
     markTabs();
@@ -1039,7 +1052,7 @@ export function mountStartScreen(root, opts) {
     if (!book || !shelf) return;
     const c = chapterView(bookId, view, progress, { allOpen: opts.allOpen, mapsOpen: opts.mapsOpen });
     if (!c) return;
-    const k = Math.min(c.n, 3);
+    const k = c.event ? 'ev' : Math.min(c.n, 3);
     book.style.setProperty('--book-a', `var(--book-${k}-a)`);
     book.style.setProperty('--book-b', `var(--book-${k}-b)`);
     book.classList.toggle('nm', view === 'nightmare');
@@ -1083,7 +1096,7 @@ export function mountStartScreen(root, opts) {
     shelf.dataset.size = L.size;
     shelf.classList.toggle('nm', view === 'nightmare'); // B-284 Teil C: Regal bei Nacht
     shelf.dataset.map = selected ?? ''; // vorgewählte Karte (Enter öffnet ihr Buch)
-    shelf.innerHTML = shelfHtml(shelfView(progress, view, { allOpen: opts.allOpen, mapsOpen: opts.mapsOpen }), L);
+    shelf.innerHTML = shelfHtml(shelfView(progress, view, { allOpen: opts.allOpen, mapsOpen: opts.mapsOpen }), L, promo());
     for (const b of shelf.querySelectorAll('.shelf-bm[data-map]')) paintThumb(b.querySelector('canvas'), b.dataset.map, { night: view === 'nightmare' });
     fitShelfNames(shelf); // B-293
     document.fonts?.ready.then(() => { if (!root.hidden && onShelf) fitShelfNames(shelf); }); // nach dem Laden der Schrift neu messen
@@ -1144,6 +1157,11 @@ export function mountStartScreen(root, opts) {
   wrap?.addEventListener('animationend', (ev) => { if (ev.animationName === 'book-enter') wrap.classList.remove('book-enter'); });
   shelf?.addEventListener('click', (ev) => {
     const t = ev.target instanceof Element ? ev.target : null;
+    if (t?.closest('[data-xmas-go]')) { // B-306: Schild-Knopf bzw. Siegel: vor dem Sieg die Karte ansehen, danach spielen
+      if (promo()?.unlocked) pick(XMAS_PROMO.map);
+      else openBookAnimated(XMAS_PROMO.book, XMAS_PROMO.map);
+      return;
+    }
     const bm = t?.closest('.shelf-bm');
     if (bm) { openBookAnimated(bm.dataset.book ?? bookOf(bm.dataset.map)?.id, bm.dataset.map); return; }
     const bk = t?.closest('.shelf-book');
@@ -1173,6 +1191,9 @@ export function mountStartScreen(root, opts) {
     if (thumb) {
       for (const el of thumb.querySelectorAll('.map-lock')) el.remove();
       thumb.insertAdjacentHTML('beforeend', bookThumbExtraHtml(card.id, view, locked));
+      const page = thumb.parentElement;
+      for (const el of page.querySelectorAll('.xmas-ribbon')) el.remove();
+      if (card.id === XMAS_PROMO.map && view === 'normal') page.insertAdjacentHTML('beforeend', xmasRibbonHtml(promo())); // B-306: Band „Sieg schaltet den Skin frei“
       const cv = thumb.querySelector('canvas');
       if (cv) paintThumb(cv, card.id, { night: view === 'nightmare' });
     }

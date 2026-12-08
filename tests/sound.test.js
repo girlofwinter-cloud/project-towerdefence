@@ -1755,3 +1755,12 @@ test('B-289: Hai-Biss-Ton einmal je Zuschnappen (sharkSnap), nicht schon beim Sp
   for (let i = 0; i < Math.ceil(MAPS.pirates.hazards[0].snapDelay * 60) + 2; i++) { update(s, 1 / 60); n += detectStateEvents(tr, s).filter((x) => x.kind === 'sharkBite').length; }
   assert.equal(n, 1);
 });
+
+test('Event-Musik: im Zeitfenster nur im Normal-Menü Weihnachtstitel, auf Karten die eigenen Titel', () => {
+  const xmas = musicUrl(SOUND.music, 'xmas');
+  assert.equal(pickMusicUrl('meadow', [], SOUND.music, 'normal', 'normal', true), xmas);
+  assert.equal(pickMusicUrl('ice', [], SOUND.music, 'normal', null, true), musicUrl(SOUND.music, 'ice'));
+  assert.notEqual(pickMusicUrl('ice', [], SOUND.music, 'normal', 'nightmare', true), xmas);
+  assert.equal(pickMusicUrl('meadow', [], SOUND.music, 'normal', 'normal', false), musicUrl(SOUND.music, 'meadow'));
+  assert.equal(pickMusicUrl('meadow', [xmas], SOUND.music, 'normal', 'normal', true), musicUrl(SOUND.music, 'meadow'));
+});

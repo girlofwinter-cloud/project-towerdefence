@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 224 66" width="224" height="66"><defs>
+<linearGradient id="gFir" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f6b45"/><stop offset="1" stop-color="#1f4a30"/></linearGradient>
+<linearGradient id="gRed" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c4452f"/><stop offset="1" stop-color="#8f2e20"/></linearGradient>
+<linearGradient id="gOk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4f8a34"/><stop offset="1" stop-color="#2f5a26"/></linearGradient>
+<linearGradient id="gGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd45a"/><stop offset="1" stop-color="#e08a1c"/></linearGradient>
+<linearGradient id="gPaper" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6e7c3"/><stop offset="1" stop-color="#efdcae"/></linearGradient>
+</defs><path d="M14 4 H214 Q220 4 220 10 V52 Q220 57 214 57 H14 L3 30 Z" transform="translate(0 3)" fill="rgba(30,15,5,.42)"/><path d="M14 4 H214 Q220 4 220 10 V52 Q220 57 214 57 H14 L3 30 Z" fill="url(#gPaper)" stroke="#2b1a10" stroke-width="3"/><circle cx="14" cy="30" r="3.4" fill="#8a5326" stroke="#2b1a10" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M214 8 H12" stroke="#4f8a34" stroke-width="3" opacity=".0"/><rect x="22" y="6" width="188" height="5" rx="2.5" fill="#4f8a34" opacity=".9"/></svg>

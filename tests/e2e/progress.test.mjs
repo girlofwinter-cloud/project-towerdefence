@@ -39,7 +39,7 @@ after(async () => {
 const optionDisabled = (id) => page.locator(`#map-select option[value="${id}"]`).evaluate((o) => o.disabled);
 
 test('Fortschritt: frisch ist nur Kapitel 1 offen (Kapitel-Freischaltung)', async () => {
-  for (const id of MAP_ORDER) assert.equal(await optionDisabled(id), !MAP_BOOKS[0].maps.includes(id), id);
+  for (const id of MAP_ORDER) assert.equal(await optionDisabled(id), !(MAP_BOOKS[0].maps.includes(id) || id === 'xmas'), id); // B-306: Event-Buch immer offen
 });
 
 test('Fortschritt: Sieg führt zur nächsten Karte, ohne Freischalt-Meldung, bleibt nach Neuladen', async () => {

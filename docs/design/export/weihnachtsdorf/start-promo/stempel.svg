@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-38 -35 76 76" width="76" height="76"><defs>
+<linearGradient id="gFir" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f6b45"/><stop offset="1" stop-color="#1f4a30"/></linearGradient>
+<linearGradient id="gRed" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c4452f"/><stop offset="1" stop-color="#8f2e20"/></linearGradient>
+<linearGradient id="gOk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4f8a34"/><stop offset="1" stop-color="#2f5a26"/></linearGradient>
+<linearGradient id="gGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd45a"/><stop offset="1" stop-color="#e08a1c"/></linearGradient>
+<linearGradient id="gPaper" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6e7c3"/><stop offset="1" stop-color="#efdcae"/></linearGradient>
+</defs><circle cx="0" cy="3" r="32" fill="rgba(30,15,5,.45)"/><path d="M35 0L30.38 6.16L32.34 13.39L25.71 17.32L24.75 24.75L17.13 25.84L13.39 32.34L5.94 30.43L0 35L-6.16 30.38L-13.39 32.34L-17.32 25.71L-24.75 24.75L-25.84 17.13L-32.34 13.39L-30.43 5.94L-35 0L-30.38 -6.16L-32.34 -13.39L-25.71 -17.32L-24.75 -24.75L-17.13 -25.84L-13.39 -32.34L-5.94 -30.43L0 -35L6.16 -30.38L13.39 -32.34L17.32 -25.71L24.75 -24.75L25.84 -17.13L32.34 -13.39L30.43 -5.94Z" fill="url(#gGold)" stroke="#2b1a10" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/><circle r="26" fill="none" stroke="#8f2e20" stroke-width="1.8" stroke-dasharray="3 3"/></svg>

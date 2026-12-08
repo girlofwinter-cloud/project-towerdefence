@@ -159,11 +159,11 @@ function musicSilence() {
 // der neue Titel geladen ist (alten aus-, neuen einblenden), und blendet je nach Spielstatus.
 // B-187: mode 'nightmare' wählt den Albtraum-Titel; Moduswechsel wechselt den Titel wie ein Kartenwechsel.
 // B-284: menu 'nightmare' = Startbildschirm offen in der Albtraum-Ansicht (düsterer Menütitel, auch nach Spielende/Pause).
-export function updateMusic({ status, paused, mapId, mode, menu = null } = {}) {
+export function updateMusic({ status, paused, mapId, mode, menu = null, event = false } = {}) {
   const ctx = audio.ctx;
   if (!audio.on || !ctx || ctx.state !== 'running' || music.broken || !audio.samplesSettled) return;
   try {
-    const url = pickMusicUrl(mapId, failedMusicUrls(), undefined, mode, menu);
+    const url = pickMusicUrl(mapId, failedMusicUrls(), undefined, mode, menu, event);
     const track = url ? music.tracks.get(url) : null;
     if (url && !track) loadMusic(ctx, url);
     // Wechsel erst, wenn der neue Titel bereit ist (bis dahin läuft der alte weiter; scheitert das Laden,

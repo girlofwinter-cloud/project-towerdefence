@@ -1464,7 +1464,9 @@ export const SCREENS = { thumb: { width: 344, height: 240 }, pageSize: 5, tabsMa
 export const MAP_BOOKS = [
   { id: 'k1', title: 'Aufbruch',    maps: ['meadow', 'ice', 'volcano'],  emblem: 'leaf' },
   { id: 'k2', title: 'Umzingelt',   maps: ['graveyard', 'twin', 'fork'], emblem: 'arrows' },
-  { id: 'k3', title: 'Wundersam', maps: ['race', 'mine', 'pirates', 'coast', 'xmas'], emblem: 'sparkle' }, // B-298: Küstenwache (viertes und letztes Buch-Feld, MAP_BOOK_MAX)
+  { id: 'k3', title: 'Wundersam', maps: ['race', 'mine', 'pirates', 'coast'], emblem: 'sparkle' }, // B-298: Küstenwache
+  // B-306: Event-Buch (Mensch 08.12.): immer offen, nicht in der Kapitelkette und nicht in PLAY_ORDER, bleibt auch nach dem Event im Regal
+  { id: 'ev', title: 'Weihnachten', maps: ['xmas'], emblem: 'sparkle', event: true },
 ];
 export const MAP_BOOK_MAX = 5; // ist ein Buch voll, beginnt ein neues
 
@@ -1481,7 +1483,7 @@ export const SHELF = {
   // B-293: edge = Mindestabstand des gedrehten Lesezeichen-Fächers vom Fensterrand; minStrip = kleinste sichtbare Breite eines Lesezeichens im Fächer (Tippziel); fitMin = kleinste Schrift (px) beim Einpassen
   // langer Kartennamen (D/Q/K); ab mehr Büchern als weights gilt das letzte Gewicht
   edge: 1, minStrip: 44, fitMin: { D: 12, Q: 9, K: 9 }, fitBookRatio: 0.6,
-  weights: [3, 3, 2.4], bookShare: 0.94, maxW: 1280, padL: 5, padR: 7, phoneMaxH: 519.98, qMaxW: 900, kMaxW: 700,
+  weights: [3, 3, 2.4], weightsEvent: [3, 3, 3, 2.4], bookShare: 0.94, maxW: 1280, padL: 5, padR: 7, phoneMaxH: 519.98, qMaxW: 900, kMaxW: 700,
 };
 
 // Shop-Karten im Flat-Pop-Stil (B-070): flache Flächen statt Verlauf. main.js setzt die Werte als
@@ -2379,6 +2381,8 @@ export const SOUND = {
       xmas:    { file: 'music-xmas', gain: 1.4 }, // B-303b: Wintery Loop (OpenGameArt, CC0, Mensch 08.12.), RMS 0,144 (0,21 / 0,144 = 1,46, abgerundet wie Ring)
       mine:    { file: 'music-mine', gain: 1 }, // King's Feast (Mensch 05.12.), RMS 0,187; +3,5 dB (Mensch: zu leise)
     },
+    // Event-Musik: im Zeitfenster SKIN_WINDOWS.weihnacht läuft nur im Startmenü (Normal-Ansicht) der Titel dieser Karte
+    eventMap: 'xmas',
     menu: 'meadow', // Startbildschirm in der Normal-Ansicht spielt den Titel dieser Karte (Mensch 05.12.: Wiese, nicht Eiswelt)
     // B-187: eigener Titel je Karte im Albtraum-Modus (Vorrang vor dem Kartentitel). Format wie byMap;
     // file: null = kein eigener Albtraum-Titel -> Kartentitel, dann Rückfall file. gain wie bei byMap.
@@ -2615,6 +2619,36 @@ export const SKIN_WINDOWS = {
 export const SKIN_UNLOCKS = {
   weihnacht: { map: 'xmas' },
 };
+// Karten mit festem Skin: dort gilt der Satz immer (ohne Freischaltung und Menüwahl), auf allen anderen Karten die Menüwahl.
+export const MAP_SKINS = {
+  xmas: 'weihnacht',
+};
 export const SKIN_SWITCH = {
   prefKey: 'td-skin-v1', // gewählter Satz ('' oder fehlt = aus)
+};
+
+// B-306: Weihnachts-Start-Promo (Variante A, Bauvorlagen Start-Weihnachts-Regal und -Kartenhinweis). Nur Optik und Texte, keine Spielwerte.
+// Sichtbar nur im Modus Normal und im Zeitfenster SKIN_WINDOWS[skin]; „freigeschaltet“ = Satz in progress.skins.unlocked.
+// Maße je Regalstufe D/Q/K (CSS-px): s = Skala des Teils, cap = Haube (trim = Buchbreite minus, depth = Tiefe, dx = Einrückung), lamp = Lichterkette
+// (Abstand der Birnen, Skala, Durchhang), hat = Mützchen (Mitte relativ zur Fenstermitte), gift = Geschenkstapel (nur D).
+export const XMAS_PROMO = {
+  skin: 'weihnacht', map: 'xmas', book: 'ev',
+  size: {
+    D: { cap: { trim: 28, depth: 13, dx: 14 }, candle: 1, globe: 1, hat: { s: 0.9, rot: -14, dx: -188, y: 36 }, gift: { s: 1, right: 18, foot: 6 }, lamp: { step: 37, s: 1, sag: 7, wire: 3, span: 320 }, medal: 34, sealDx: 0 },
+    Q: { cap: { trim: 24, depth: 9, dx: 14 }, candle: 0.6, globe: 0.56, hat: { s: 0.62, rot: -14, dx: -102, y: 18 }, gift: null, lamp: { step: 26, s: 0.75, sag: 4, wire: 2, span: 320 }, medal: 19, sealDx: 155 }, // Siegel: Mitte rechts der Plakette (Vorlage 167, dort ohne Sternezähler)
+    K: { cap: { trim: 24, depth: 9, dx: 14 }, candle: 0.6, globe: 0.56, hat: { s: 0.62, rot: -14, dx: -102, y: 18 }, gift: null, lamp: { step: 26, s: 0.75, sag: 4, wire: 2, span: 320 }, medal: 19, sealDx: 128 },
+  },
+  bulbColors: ['#e0483a', '#ffd45a', '#5dbb63', '#8fd8f2'], // xmas-bulb-1..4
+  months: ['Jan.', 'Feb.', 'März', 'Apr.', 'Mai', 'Juni', 'Juli', 'Aug.', 'Sept.', 'Okt.', 'Nov.', 'Dez.'],
+  text: {
+    sign: 'Weihnachtsdorf', signBefore: 'Gewinne die Karte, hol den Skin!', signAfter: 'Weihnachts-Skin freigeschaltet',
+    goBefore: 'Ansehen', goAfter: 'Spielen', until: (d) => `bis ${d}`,
+    sealBefore: 'Event', sealAfter: 'Frei',
+    sealLabel: 'Weihnachtsdorf, Event: Karte gewinnen und Weihnachts-Skin freischalten',
+    sealLabelAfter: 'Weihnachtsdorf, Weihnachts-Skin freigeschaltet: Karte spielen',
+    signLabel: 'Weihnachtsdorf ansehen', signLabelAfter: 'Weihnachtsdorf spielen',
+    pillBefore: 'Event', pillAfter: 'Skin frei', pillShortAfter: 'Frei',
+    bandBefore: 'Sieg schaltet den Weihnachts-Skin frei', bandBeforeShort: 'Sieg = Weihnachts-Skin',
+    bandAfter: 'Weihnachts-Skin freigeschaltet', bandAfterShort: 'Weihnachts-Skin frei',
+  },
 };
