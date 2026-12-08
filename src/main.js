@@ -1,5 +1,5 @@
 // Verbindet Spiel-Logik, Rendering und Bedienung (DOM, Maus, Tastatur).
-import { SNOW_LIGHT, BADGE_TIERS, BOSS_BAR, TILE, FRAME_MARGIN, VIEW_WIDTH, VIEW_HEIGHT, PAINTED_STYLE, FIGURE_STYLE, SHOP_CARD, TOWER_TYPES, MAX_WAVES, MAPS, SPEED_STEPS, TARGET_MODES, MAX_SUBSTEP, LOW_LIVES, ABILITIES, ICON, VIEW_FIT, COIN_BURST, HUD_BAR, SOUND, meteorText, ENDLESS_RELEASED, ALL_MAPS_OPEN, SKIN_SWITCH } from './config.js';
+import { SNOW_LIGHT, BADGE_TIERS, BOSS_BAR, TILE, FRAME_MARGIN, VIEW_WIDTH, VIEW_HEIGHT, PAINTED_STYLE, FIGURE_STYLE, SHOP_CARD, TOWER_TYPES, MAX_WAVES, MAPS, SPEED_STEPS, TARGET_MODES, MAX_SUBSTEP, LOW_LIVES, ABILITIES, ICON, VIEW_FIT, COIN_BURST, HUD_BAR, SOUND, meteorText, ENDLESS_RELEASED, ALL_MAPS_OPEN, SKIN_SWITCH, MAP_SKINS } from './config.js';
 import {
   createGame, stepGame, togglePause, buildTower, upgradeTower, sellTower, setTargetMode, startWave, setAutoWave,
   useAbility, abilityCooldownLeft, abilityMaxUses, canBuild, towerAt, towerStats, masterInfo, checkGoldCondition, maxLives,
@@ -15,7 +15,7 @@ import { createSoundTracker, collectSounds, loadSoundOn, saveSoundOn, loadVolume
 import { unlockAudio, setSoundOn, setVolumes, playSound, updateMusic } from './audio.js';
 import { createKeyCode, createTapCode, loadSecretOpen, saveSecretOpen } from './secret.js';
 import { setEnemySkin, skinSet } from './skins.js';
-import { availableSkins, unlockSkinsForWin, nextSkin, chosenSkin, saveChosenSkin } from './skin-switch.js';
+import { inSkinWindow, availableSkins, unlockSkinsForWin, nextSkin, chosenSkin, saveChosenSkin } from './skin-switch.js';
 import { setNightmareOpenAll, loadProgress, saveProgress, recordResult, isMapOpen, isNightmareUnlocked, nightmareResultLines, nightmareProgress, mapProgress, starText, resultLines, startMap, mapAfterResult, starsFor, MAP_ORDER, endlessProgress, endlessUnlocked, recordEndlessBadge } from './progress.js';
 import { saveRun, loadRun, clearRun, hasRun, markWaveStarted } from './endless-save.js';
 import { mountStartScreen, mountCosmeticsMenu, endView, starsHtml, STAR_COUNT, nightmareWinView, nightmareLoseView, loseRingSvg, mapSelectOptions, mapSelectValue, parseMapSelectValue, endlessResultLines, endlessMilestoneText, confirmLeaveText } from './screens.js';
@@ -704,7 +704,7 @@ function refreshSkins() {
   const st = TEST_MODE ? null : getStorage();
   skinAvail = TEST_MODE ? [] : availableSkins(progress);
   skinChoice = chosenSkin(st, skinAvail);
-  if (!TEST_MODE) setEnemySkin(skinChoice); // Testseite: ?skin=<id> (test-page.js)
+  if (!TEST_MODE) setEnemySkin(Object.hasOwn(MAP_SKINS, state.mapId) ? MAP_SKINS[state.mapId] : skinChoice); // feste Karten-Skins (MAP_SKINS) vor der Menüwahl; Testseite: ?skin=<id> (test-page.js)
   cosMenu.refresh(); // Zeile im Menü Aussehen mitziehen
 }
 refreshSkins();
@@ -895,6 +895,7 @@ function restart({ resume = false } = {}) {
   skinReward = '';
   winView = null;
   loseView = null;
+  refreshSkins(); // Karten mit festem Skin (Weihnachtsdorf)
   applyMapHints(true);
   Object.assign(ui, { buildType: null, selectedTowerId: null, pending: null, aiming: false, hoverPx: null, speed: SPEED_STEPS[0], ring: null, ringPreview: null, upgradeHover: false, upgradePreview: null });
   refreshUI();
@@ -1363,7 +1364,7 @@ function frame(now) {
   // B-116/B-118: Musik der Karte laden/starten und je nach Spielstatus ein- oder ausblenden
   // B-284: Startbildschirm offen in der Albtraum-Ansicht -> düstere Menümusik, sonst Titel der Wiese
   const menu = !startScreen.isOpen() ? null : startScreen.view() === 'nightmare' ? 'nightmare' : 'normal';
-  updateMusic({ status: state.status, paused: state.paused, mapId: state.mapId, mode: state.mode, menu });
+  updateMusic({ status: state.status, paused: state.paused, mapId: state.mapId, mode: state.mode, menu, event: inSkinWindow('weihnacht') }); // Event: Weihnachtsmusik im Startmenü
   ui.messageTtl -= dt;
   ctx.setTransform(view.sx, 0, 0, view.sy, 0, 0); // HiDPI: Canvas-Einheiten (VIEW_WIDTH x VIEW_HEIGHT) -> Geräte-px
   renderView(ctx, state, ui);

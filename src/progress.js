@@ -9,7 +9,9 @@ const BOOK_MAPS = MAP_BOOKS.map((b) => b.maps.filter((id) => MAPS[id]));
 const LOOSE_MAPS = MAP_ORDER.filter((id) => !BOOK_MAPS.some((m) => m.includes(id)));
 if (LOOSE_MAPS.length) BOOK_MAPS.push(LOOSE_MAPS);
 // Spiel-Reihenfolge: Kapitel nacheinander, im Kapitel wie in MAP_BOOKS (Startkarte, nächste Karte nach einem Sieg)
-export const PLAY_ORDER = BOOK_MAPS.flat();
+// B-306: Event-Bücher (MAP_BOOKS[i].event) sind immer offen, hängen nicht an der Kapitelkette und stehen nicht in PLAY_ORDER
+const isEventBook = (i) => !!MAP_BOOKS[i]?.event;
+export const PLAY_ORDER = BOOK_MAPS.filter((_, i) => !isEventBook(i)).flat();
 // B-266: Karten mit Albtraum (MAPS.<id>.noNightmare = kein Albtraum; zählt nicht für Abzeichen und Kosmetik)
 export const NIGHTMARE_MAP_ORDER = MAP_ORDER.filter((id) => !MAPS[id].noNightmare);
 // B-266: Karten im Endlos-Modus (MAPS.<id>.noEndless = vorerst nicht)
@@ -184,15 +186,26 @@ export function isNightmareUnlocked(progress, mapId) {
 export function bookIndexOf(mapId) {
   return BOOK_MAPS.findIndex((maps) => maps.includes(mapId));
 }
+// Vorheriges bzw. nächstes Kapitel der Kette (Event-Bücher übersprungen); null, wenn es keins gibt
+export function chainPrev(bookIndex) {
+  for (let j = bookIndex - 1; j >= 0; j--) if (!isEventBook(j)) return j;
+  return null;
+}
+export function chainNext(bookIndex) {
+  if (isEventBook(bookIndex)) return null;
+  for (let j = bookIndex + 1; j < BOOK_MAPS.length; j++) if (!isEventBook(j)) return j;
+  return null;
+}
 export function isBookUnlocked(progress, bookIndex) {
-  if (bookIndex === 0) return true;
-  const prev = BOOK_MAPS[bookIndex - 1];
+  if (bookIndex === 0 || isEventBook(bookIndex)) return true;
+  const pi = chainPrev(bookIndex);
+  const prev = pi === null ? null : BOOK_MAPS[pi];
   return !!prev && bookIndex < BOOK_MAPS.length && prev.every((id) => mapProgress(progress, id).stars > 0);
 }
 // Karten des vorigen Kapitels ohne Stern (Hinweis bei gesperrter Karte); leer, wenn das Kapitel offen ist
 export function missingForBook(progress, bookIndex) {
   if (bookIndex <= 0 || isBookUnlocked(progress, bookIndex)) return [];
-  return (BOOK_MAPS[bookIndex - 1] ?? []).filter((id) => !(mapProgress(progress, id).stars > 0));
+  return (BOOK_MAPS[chainPrev(bookIndex)] ?? []).filter((id) => !(mapProgress(progress, id).stars > 0));
 }
 
 export function isUnlocked(progress, mapId) {
@@ -256,7 +269,7 @@ export function recordResult(progress, { mapId, status, wave, lives, mode, goldO
     return recordNightmare(progress, mapId, wave, badge);
   }
   const old = mapProgress(progress, mapId);
-  const nextBook = bookIndexOf(mapId) + 1;
+  const nextBook = chainNext(bookIndexOf(mapId)) ?? BOOK_MAPS.length; // Event-Karte oder letztes Kapitel: kein nächstes
   const wasUnlocked = isBookUnlocked(progress, nextBook);
   const stars = starsFor(status, lives);
   const reached = isCount(wave) ? Math.floor(wave) : 0;

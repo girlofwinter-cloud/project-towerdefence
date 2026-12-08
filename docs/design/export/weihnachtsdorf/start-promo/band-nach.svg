@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 404 54" width="404" height="54"><defs>
+<linearGradient id="gFir" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f6b45"/><stop offset="1" stop-color="#1f4a30"/></linearGradient>
+<linearGradient id="gRed" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c4452f"/><stop offset="1" stop-color="#8f2e20"/></linearGradient>
+<linearGradient id="gOk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4f8a34"/><stop offset="1" stop-color="#2f5a26"/></linearGradient>
+<linearGradient id="gGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd45a"/><stop offset="1" stop-color="#e08a1c"/></linearGradient>
+<linearGradient id="gPaper" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6e7c3"/><stop offset="1" stop-color="#efdcae"/></linearGradient>
+</defs><path d="M5.76 8.64 H398.24 L388.64 24 L398.24 39.36 H5.76 L15.36 24 Z" transform="translate(0 3)" fill="rgba(30,15,5,.4)"/><path d="M5.76 8.64 H398.24 L388.64 24 L398.24 39.36 H5.76 L15.36 24 Z" fill="url(#gOk)" stroke="#2b1a10" stroke-width="3.5" stroke-linejoin="round"/><path d="M14.4 13.64 H389.6" stroke="#fff" stroke-opacity=".28" stroke-width="2" stroke-linecap="round"/><circle cx="29.76" cy="24" r="14.4" fill="#fff3d2" stroke="#2b1a10" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><path d="M24 24 L28.8 28.8 L36.48 19.2" fill="none" stroke="#2f5a26" stroke-width="4.32" stroke-linecap="round" stroke-linejoin="round"/></svg>

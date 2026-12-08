@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -5 104 24" width="104" height="24"><defs>
+<linearGradient id="gFir" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f6b45"/><stop offset="1" stop-color="#1f4a30"/></linearGradient>
+<linearGradient id="gRed" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c4452f"/><stop offset="1" stop-color="#8f2e20"/></linearGradient>
+<linearGradient id="gOk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4f8a34"/><stop offset="1" stop-color="#2f5a26"/></linearGradient>
+<linearGradient id="gGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd45a"/><stop offset="1" stop-color="#e08a1c"/></linearGradient>
+<linearGradient id="gPaper" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6e7c3"/><stop offset="1" stop-color="#efdcae"/></linearGradient>
+</defs><path d="M0 3.9 Q25 -2.86 50 0.65 T100 3.9 L100 7.15 Q87.33 14.8 67.33 6.5 Q54 16.01 34 6.5 Q20.67 15.92 0.67 6.5Z" fill="#f4fbff" stroke="#2b1a10" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/><path d="M8 2.86 Q30 0.65 45 1.82" fill="none" stroke="#cfe3f2" stroke-width="2" stroke-linecap="round"/></svg>

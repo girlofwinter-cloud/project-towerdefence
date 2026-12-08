@@ -10,11 +10,13 @@ import { activeCosmetics } from '../src/cosmetics.js';
 import { NM_STYLE_NAME } from '../src/nm-wood.js';
 
 const [M0, M1, M2] = MAP_ORDER;
+// B-306: Bauvorlage-Layout (Regal-Maße, Lücken) gilt für die drei Kapitel-Bücher; das Event-Buch kommt als viertes Buch dazu (eigener Test)
+const CHAIN = MAP_BOOKS.filter((b) => !b.event);
 
 test('mapCards: frisch nur Kapitel 1 offen, gesperrte nennen das Kapitel davor', () => {
   const cards = mapCards(emptyProgress());
   assert.deepEqual(cards.map((c) => c.id), MAP_ORDER);
-  assert.deepEqual(cards.map((c) => c.open), MAP_ORDER.map((id) => bookIndexOf(id) === 0));
+  assert.deepEqual(cards.map((c) => c.open), MAP_ORDER.map((id) => bookIndexOf(id) === 0 || id === 'xmas')); // B-306: Event-Buch immer offen
   assert.equal(cards[0].line, 'Noch nicht gespielt');
   assert.equal(cards[0].label, `${MAPS[M0].name}, 0 von ${STAR_COUNT} Sternen, noch nicht gespielt`);
   assert.equal(cards[2].line, 'Hol in Kapitel 1 auf jeder Karte einen Stern');
@@ -40,7 +42,8 @@ test('moveFocus: nur über offene Karten, am Rand bleibt der Fokus', () => {
   const cards = mapCards({ maps: { [M0]: { bestWave: MAX_WAVES, stars: 1 } } });
   assert.equal(moveFocus(cards, M0, 1), M1);
   assert.equal(moveFocus(cards, M1, 1), 'volcano', 'gesperrte Karten aus Kapitel 2 werden übersprungen');
-  assert.equal(moveFocus(cards, 'volcano', 1), 'volcano');
+  assert.equal(moveFocus(cards, 'volcano', 1), 'xmas', 'B-306: das Event-Buch ist immer offen und folgt als nächste offene Karte');
+  assert.equal(moveFocus(cards, 'xmas', 1), 'xmas');
   assert.equal(moveFocus(cards, M0, -1), M0);
   assert.equal(moveFocus(cards, 'gibtsnicht', 1), M0);
 });
@@ -829,7 +832,7 @@ test('B-284 MAP_BOOKS: jede Karte aus MAP_ORDER genau einmal, je Buch 1 bis MAP_
   assert.deepEqual([...all].sort(), [...MAP_ORDER].sort());
   assert.equal(new Set(all).size, all.length, 'keine Karte doppelt');
   for (const b of MAP_BOOKS) assert.ok(b.maps.length >= 1 && b.maps.length <= MAP_BOOK_MAX, `${b.id}: ${b.maps.length} Karten`);
-  assert.deepEqual(MAP_BOOKS.map((b) => b.title), ['Aufbruch', 'Umzingelt', 'Wundersam']);
+  assert.deepEqual(MAP_BOOKS.map((b) => b.title), ['Aufbruch', 'Umzingelt', 'Wundersam', 'Weihnachten']);
   assert.equal(bookOf('fork').id, 'k2');
   assert.equal(bookOf('nope'), null);
   assert.deepEqual(bookMaps('k1'), ['meadow', 'ice', 'volcano']);
@@ -858,7 +861,7 @@ test('B-284 shelfLayout: Bücher-Maße bei D/Q/K, Lesezeichen im Bild, padR deck
   const exp = { D: [[1280, 800], 640, 296, 344, [395, 395, 316], [41, 485, 926]], Q: [[844, 390], 354, 190, 164, [267, 267, 214], [19, 317, 613]],
     K: [[667, 375], 344, 179, 165, [210, 210, 168], [15, 251, 485]] };
   for (const [size, [[w, h], boardY, y, bh, widths, xs]] of Object.entries(exp)) {
-    const L = shelfLayout(w, h);
+    const L = shelfLayout(w, h, CHAIN);
     assert.equal(L.size, size);
     assert.equal(L.board.y, boardY, `${size} Brett`);
     L.books.forEach((b, i) => {
@@ -875,12 +878,12 @@ test('B-284 shelfLayout: Bücher-Maße bei D/Q/K, Lesezeichen im Bild, padR deck
     });
   }
   // Lage aus dem Entwurf (D, Kapitel 1): Wiese 45/126/192, Eiswelt 164/112/206, Vulkan 282/126/192
-  assert.deepEqual(shelfLayout(1280, 800).books[0].bms.map((m) => [m.x, m.y, m.h]), [[45, 126, 192], [164, 112, 206], [282, 126, 192]]);
+  assert.deepEqual(shelfLayout(1280, 800, CHAIN).books[0].bms.map((m) => [m.x, m.y, m.h]), [[45, 126, 192], [164, 112, 206], [282, 126, 192]]);
   // Überdeckung: Ohne Drehung wäre sie D 31,5 px; der Fächer dreht das Namensfeld weg
-  const d = shelfLayout(1280, 800).books[0].bms;
+  const d = shelfLayout(1280, 800, CHAIN).books[0].bms;
   assert.ok(d[0].padR > SHELF.padR && d[0].padR < SHELF.padR + 31.5);
   // 1366x768: Inhalt mittig auf 1280 begrenzt
-  assert.equal(shelfLayout(1366, 768).books[0].x, 41 + 43);
+  assert.equal(shelfLayout(1366, 768, CHAIN).books[0].x, 41 + 43);
 });
 
 // ---------- B-293: Regal wächst mit der Kartenliste (künstlich verlängerte Listen, nur Layout ohne Browser) ----------
@@ -926,7 +929,7 @@ test('B-293 shelfLayout: 1 bis 12 Karten je Kapitel bei D/Q/K, 1 bis 5 Kapitel: 
 
 test('B-293 shelfLayout: ab MAP_BOOK_MAX + 1 Karten zeigt das letzte Lesezeichen „+N“; echte Kapitel (3 Karten) behalten alle Lesezeichen bei D/Q/K', () => {
   for (const [w, h] of [[1280, 800], [844, 390], [667, 375]]) {
-    for (const b of shelfLayout(w, h).books) {
+    for (const b of shelfLayout(w, h, CHAIN).books) {
       // B-298: Kapitel 3 hat mit der Küstenwache 4 Karten; passen sie nicht alle als Lesezeichen, zeigt „+N“ den Rest (alle bleiben erreichbar)
       const n = MAP_BOOKS.find((x) => x.id === b.id).maps.length;
       const more = b.bms.find((m) => m.more);
@@ -1029,7 +1032,7 @@ test('B-284 Teil C shelfView Albtraum: Abzeichen-Summe nur über Karten mit Albt
 
 test('B-284 Teil C shelfMood: 2 Kerzen mittig in den Buchlücken ohne Überschneidung mit Büchern, Fledermäuse und Irrlichter nur D', () => {
   for (const [w, h] of [[1280, 800], [844, 390], [667, 375]]) {
-    const L = shelfLayout(w, h);
+    const L = shelfLayout(w, h, CHAIN);
     const M = shelfMood(L);
     assert.equal(M.candles.length, 2);
     for (const c of M.candles) {
@@ -1039,7 +1042,7 @@ test('B-284 Teil C shelfMood: 2 Kerzen mittig in den Buchlücken ohne Überschne
     assert.equal(M.bats.length, w === 1280 ? 2 : 0);
     assert.equal(M.wisps.length, w === 1280 ? 2 : 0);
   }
-  const D = shelfMood(shelfLayout(1280, 800));
+  const D = shelfMood(shelfLayout(1280, 800, CHAIN));
   assert.deepEqual(D.candles.map((c) => Math.round(c.x + c.w / 2)), [461, 903]);
   assert.ok(Math.abs(D.beam.x - 717) < 1 && Math.abs(D.spot.x - 458) < 1);
   assert.match(nmSlotSvg(0, 20), /nm-badge-empty-b/);
@@ -1049,7 +1052,7 @@ test('B-285 shelfMood Normal: Pflanze und Sanduhr in den Buchlücken ohne Übers
   const SIZES = { 1280: [[26, 46], [22, 38], 9, 4], 844: [[14, 26], [12, 21], 8, 2], 667: [[12, 22], [10, 18], 5, 2] };
   const skew = Math.tan((22 * Math.PI) / 180);
   for (const [w, h] of [[1280, 800], [844, 390], [667, 375]]) {
-    const L = shelfLayout(w, h);
+    const L = shelfLayout(w, h, CHAIN);
     const M = shelfMood(L);
     const [plant, glass, free, dustN] = SIZES[w];
     assert.deepEqual([M.plant.w, M.plant.h], plant, `${w}: Pflanze`);
@@ -1067,12 +1070,12 @@ test('B-285 shelfMood Normal: Pflanze und Sanduhr in den Buchlücken ohne Übers
       assert.ok(d.w >= 3 && d.w <= 7 && d.dur >= 9 && d.dur <= 15);
     }
   }
-  const D = shelfMood(shelfLayout(1280, 800));
+  const D = shelfMood(shelfLayout(1280, 800, CHAIN));
   assert.deepEqual([D.plant, D.hourglass].map((c) => Math.round(c.x + c.w / 2)), [461, 903]);
 });
 
 test('B-285 shelfHtml: Normal mit Pflanze, Sanduhr, Sonnenstrahl, Messing, Prägung, Maserung und ohne Kerzen; Albtraum ohne Normal-Deko', () => {
-  const L = shelfLayout(1280, 800);
+  const L = shelfLayout(1280, 800, CHAIN);
   const count = (html, re) => (html.match(re) ?? []).length;
   const norm = shelfHtml(shelfView(emptyProgress(), 'normal'), L);
   assert.equal(count(norm, /class="shelf-plant"/g), 1);
@@ -1115,7 +1118,7 @@ test('B-289 Vorschaubild: pirates aus der fertigen Szene (Meer-Türkis vorab, Ha
 
 // Kapitel-Freischaltung (05.12.): gesperrte Karten am Lesezeichen in Normal nur mit Schloss (ohne Text) statt Sternen
 test('Kapitel-Freischaltung shelfHtml Normal: Lesezeichen gesperrter Kapitel nur mit Schloss, offene mit Sternen', () => {
-  const L = shelfLayout(1280, 800);
+  const L = shelfLayout(1280, 800, CHAIN);
   const html = shelfHtml(shelfView(emptyProgress(), 'normal'), L);
   const bm = (id) => html.slice(html.indexOf(`data-map="${id}"`), html.indexOf('</button>', html.indexOf(`data-map="${id}"`)));
   for (const id of ['graveyard', 'twin', 'fork', 'race', 'mine', 'pirates']) {
@@ -1145,7 +1148,7 @@ test('Kapitel-Freischaltung shelfView/shelfHtml: gesperrtes Buch mit Schloss und
   assert.ok(shelfView(p, 'nightmare').books.every((b) => b.lock === null));
   assert.ok(shelfView(p, 'normal', { mapsOpen: true }).books.every((b) => b.lock === null));
   assert.ok(shelfView(p, 'normal', { allOpen: true }).books.every((b) => b.lock === null));
-  const html = shelfHtml(v, shelfLayout(1280, 800));
+  const html = shelfHtml(v, shelfLayout(1280, 800, CHAIN));
   assert.equal((html.match(/class="sb-lock"/g) ?? []).length, 2);
   assert.equal((html.match(/class="sb-sum"/g) ?? []).length, 1);
   assert.match(html, /class="sb-lock"><svg[^]*?<\/svg><span>Kapitel 1<\/span><\/span>/);
@@ -1159,7 +1162,7 @@ test('Kapitel-Freischaltung shelfView/shelfHtml: Hinweis-Punkt nur auf Karten oh
   const hints = v.books.flatMap((b) => b.maps.filter((c) => c.hint).map((c) => c.id));
   assert.deepEqual(hints, ['volcano']);
   assert.match(v.books[0].maps[2].label, /ein Stern hier fehlt noch für Kapitel 2\./);
-  const html = shelfHtml(v, shelfLayout(1280, 800));
+  const html = shelfHtml(v, shelfLayout(1280, 800, CHAIN));
   assert.equal((html.match(/class="bm-hint"/g) ?? []).length, 1);
   // Kapitel 2 offen: Hinweise wandern nach Kapitel 2
   const p2 = { maps: { ...p.maps, volcano: { bestWave: MAX_WAVES, stars: 1 }, twin: { bestWave: MAX_WAVES, stars: 1 } } };
@@ -1185,4 +1188,25 @@ test('B-305 skinRowView/cosmeticsHtml: Zeile nur mit wählbarem Satz, Zustand un
   const html = cosmeticsHtml({ ...base, skin: on });
   assert.equal((html.match(/role="switch"/g) || []).length, NIGHTMARE_MAP_ORDER.length + 2);
   assert.match(html, /data-key="skin" aria-checked="true"/);
+});
+
+test('B-306 Event-Buch im Regal: viertes Buch mit Lesezeichen Weihnachtsdorf, im Fenster, ohne Überlappung; Beschriftung „Event“, nicht „Kapitel 4“', () => {
+  for (const [w, h] of [[1280, 800], [844, 390], [667, 375]]) {
+    const L = shelfLayout(w, h);
+    assert.equal(L.books.length, MAP_BOOKS.length);
+    const ev = L.books.at(-1);
+    assert.deepEqual(ev.bms.map((m) => m.id), ['xmas'], `${w}: ein Lesezeichen im Event-Buch`);
+    for (let i = 1; i < L.books.length; i++) assert.ok(L.books[i].x >= L.books[i - 1].x + L.books[i - 1].w, `${w}: Bücher überlappen nicht`);
+    assert.ok(ev.x + ev.w <= w, `${w}: im Fenster`);
+  }
+  const v = shelfView({ maps: {} }, 'normal');
+  const b = v.books.at(-1);
+  assert.equal(b.event, true);
+  assert.equal(b.lock, null, 'immer offen');
+  assert.match(b.label, /^Event: Weihnachten/);
+  assert.ok(!v.books.slice(0, -1).some((x) => x.maps.some((c) => c.hint && c.id === 'xmas')));
+  const html = shelfHtml(v, shelfLayout(1280, 800));
+  assert.match(html, /<span class="sb-chap">Event<\/span>/);
+  assert.ok(!/Kapitel 4/.test(html));
+  assert.equal(v.books[2].maps.length, 4, 'Kapitel 3 hat wieder vier Karten');
 });

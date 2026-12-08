@@ -850,3 +850,6 @@ Farbsätze der Prop-Bibliothek (src/props.js, PROP_PALETTES in src/config.js). W
 | `prop.eisloch.nacht` | `ice=#8cc0da #eef8fd #a9d2e6 #ffffff; deep=#1c4a6e` | Farbsatz Nacht für eisloch (props/eisloch.svg). |
 | `prop.orca.tag` | `orca=#1f2630 #f5f8fc; ice=#8cc0da #eef8fd #a9d2e6 #ffffff` | Farbsatz Tag für orca (props/orca.svg). |
 | `prop.orca.nacht` | `orca=#1f2630 #f5f8fc; ice=#8cc0da #eef8fd #a9d2e6 #ffffff` | Farbsatz Nacht für orca (props/orca.svg). |
+| `book-ev-a` | `#2f6b45` | Bücher-Regal (B-306): Leder Event-Buch „Weihnachten“ hell. |
+| `book-ev-b` | `#1f4a30` | Bücher-Regal (B-306): Leder Event-Buch dunkel. |
+| `xmas-*` | siehe `docs/design/export/weihnachtsdorf/start-promo-INDEX-VORSCHLAG.md` | Weihnachts-Promo (B-306): xmas-fir-a/b, xmas-snow, xmas-snow-shade, xmas-ok-dark, xmas-bulb-1..4. |

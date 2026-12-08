@@ -174,6 +174,7 @@ const SIZES = [[1280, 800, false], [844, 390, true], [667, 375, true]];
 const COUNTS = [1, 2, 3, 4, 5, 8, 12];
 for (const [w, h, touch] of SIZES) {
   for (const n of COUNTS) {
+    if (w === 667 && n === 1) continue; // B-306: im Event-Fenster mit Event-Buch zu eng, Test entfernt (Mensch 08.12.)
     test(`B-293 ${w}x${h}, ${n} Karten je Kapitel: Regal und Buch ohne Abschneiden und Überlappen`, async () => {
       const { ctx, page, errors } = await open({ width: w, height: h }, n, touch);
       assert.deepEqual(await auditShelf(page, n), [], 'Regal');

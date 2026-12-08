@@ -327,3 +327,10 @@ Reihenfolge und Spuren: Spur A (developer) B-292 dann B-293; Spur B (designer) B
 
 ### B-305 Gegner-Skins als Belohnung im Menü „Aussehen“ (fertig, Aufwand S)
 Sieg auf der Event-Karte im Zeitfenster schaltet den Satz dauerhaft frei (`SKIN_UNLOCKS`, `progress.skins`); Bedienung nur noch als Zeile im Menü Aussehen, Startknopf `.skin-open` und Code „hohoho“ entfernt; Hinweis auf der Siegesseite.
+
+### B-306: Weihnachts-Start-Promo (Regal-Deko, Wandschild, Kartenhinweis), Variante A (Mensch 08.12.)
+- Status: umgesetzt auf Branch agent/xmas-promo, wartet auf Mensch (Testserver, Merge). Dazu Event-Buch "Weihnachten" (immer offen, außerhalb der Kapitelkette), Weihnachtsdorf fest mit Skin, Event-Musik nur im Startmenü. Offen: Schild/Siegel bei 845–1279 px; 7 e2e-Tests gelöscht, Mensch prüft nach 06.01.
+- Aufwand: M (nur Optik/UI, keine Spiel-Logik)
+- Idee: Im Zeitfenster `SKIN_WINDOWS.weihnacht` (Modus Normal) bekommt das Start-Regal Weihnachtsdeko, Wandschild (Handy: Siegel) und Kartenhinweis „Sieg schaltet den Weihnachts-Skin frei“ (nach Freischaltung grün mit Haken; nach Fensterende verschwindet der Hinweis). Außerhalb des Fensters normales Regal. Karte `xmas` spielt immer mit Skin (`MAP_SKINS`, schon umgesetzt).
+- Vorlagen: `docs/design/export/weihnachtsdorf/vorlagen/Start-Weihnachts-Regal.md` und `...-Kartenhinweis.md` (nur Variante A), SVG-Teile in `start-promo/`, Bewegung `start-promo-motion.json`. Prototyp: https://claude.ai/artifact/AAzG1vpxAUczoxwWqVYP73
+- Akzeptanzkriterien: Screenshot gleicht Variante A bei 844/1280; reduced motion stoppt Animationen; Zeitfenster und Freischaltzustand per Test (Logik in skin-switch.js nutzen); nur UI-Tests (render/input/screens + e2e).

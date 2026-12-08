@@ -323,12 +323,14 @@ export function nightmareMusicUrl(cfg = SOUND.music, mapId) {
 // B-187: mode 'nightmare' -> zuerst der Albtraum-Titel dieser Karte (falls konfiguriert), dann wie oben.
 // B-284: menu 'nightmare' (Startbildschirm offen in der Albtraum-Ansicht) -> zuerst der Menütitel (nightmare.menu).
 // menu 'normal' (Startbildschirm in der Normal-Ansicht) -> zuerst der Kartentitel von cfg.menu (Wiese).
-export function pickMusicUrl(mapId, failed = [], cfg = SOUND.music, mode = 'normal', menu = null) {
+export function pickMusicUrl(mapId, failed = [], cfg = SOUND.music, mode = 'normal', menu = null, event = false) {
   const bad = new Set(failed);
+  // Event-Zeitfenster: nur im Startmenü (Normal-Ansicht) läuft der Titel der Eventkarte (cfg.eventMap); auf den Karten gelten die eigenen Titel
+  const ev = event && cfg.eventMap != null && menu === 'normal' ? musicUrl(cfg, cfg.eventMap) : null;
   const nm = mode === 'nightmare' ? nightmareMusicUrl(cfg, mapId) : null;
   const nmMenu = menu === 'nightmare' ? nightmareMusicUrl(cfg, cfg.nightmare?.menu) : null;
   const normalMenu = menu === 'normal' && cfg.menu != null ? musicUrl(cfg, cfg.menu) : null;
-  for (const url of [nmMenu, normalMenu, nm, musicUrl(cfg, mapId), musicUrl(cfg)]) if (url && !bad.has(url)) return url;
+  for (const url of [ev, nmMenu, normalMenu, nm, musicUrl(cfg, mapId), musicUrl(cfg)]) if (url && !bad.has(url)) return url;
   return null;
 }
 

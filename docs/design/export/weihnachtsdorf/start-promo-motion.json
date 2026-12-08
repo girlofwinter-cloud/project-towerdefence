@@ -1,0 +1,12 @@
+{
+  "_doc": "Animationswerte Start-Promo Weihnachten (Quelle der Fläche und der Umsetzung). Alle Animationen aus, wenn prefers-reduced-motion: reduce.",
+  "gluehbirnen": { "klasse": ".gl", "phasen": 3, "phase_von_index": "i % 3", "dauer_s": 2.4, "verzoegerung_s": [0, 0.8, 1.6], "deckkraft": [0.4, 1.0], "easing": "ease-in-out", "hinweis": "Schein = zwei gestapelte Kreise (Ø 26 und 17, Deckkraft 0.14 und 0.22 der Birnenfarbe); nur die Gruppe pulsiert" },
+  "kerze": { "flamme": { "dauer_s": 1.1, "scale": [[1, 1], [0.9, 1.12]], "ursprung": "unten Mitte" }, "schein": { "dauer_s": 2.2, "deckkraft": [0.6, 1.0], "max_deckkraft_ring": 0.22 } },
+  "schneekugel": { "schein": { "dauer_s": 2.2, "deckkraft": [0.6, 1.0] } },
+  "schild_stern": { "dauer_s": 1.8, "scale": [1, 1.1], "ursprung": "Mitte" },
+  "lesezeichen": { "wippen_px": [0, -2], "dauer_s": 3, "nur": "Variante A" },
+  "siegel_handy": { "birnen": "wie gluehbirnen, 12 Punkte, Phase i % 3" },
+  "birnenfarben": ["#e0483a", "#ffd45a", "#5dbb63", "#8fd8f2"],
+  "kein_flaechenlicht": "Schein nur in Lücke 1 (Kerze) und Lücke 2 (Schneekugel), Radius höchstens Ø 48 (D) bzw. Ø 29 (Q), nie über Buchdeckeln, Lesezeichen oder Text",
+  "performance": "Nur CSS-Animationen auf opacity und transform in Inline-SVG; keine Canvas-Schicht, kein Filter, kein Blur"
+}
