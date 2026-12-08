@@ -21,8 +21,10 @@ after(async () => {
   server?.close();
 });
 
-async function open(viewport) {
+// Datum fest, damit der Test nicht vom echten Tag abhängt (Zeitfenster „weihnacht“ 01.12.–06.01.).
+async function open(viewport, fixed = '2026-07-04T12:00:00') {
   const page = await (await browser.newContext({ viewport })).newPage();
+  await page.clock.setFixedTime(new Date(fixed));
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto(url);
@@ -47,10 +49,22 @@ for (const [name, viewport] of [['Desktop', { width: 1280, height: 800 }], ['Han
     await page.reload();
     await page.waitForSelector('#start-screen:not([hidden])');
     assert.equal(await btn.getAttribute('aria-pressed'), 'true', 'Wahl bleibt nach Neuladen');
+    // Der Knopf schaltet durch alle Sätze (Testsatz, Weihnachten) und dann wieder aus.
     await btn.click();
-    assert.equal(await btn.getAttribute('aria-pressed'), 'false');
+    assert.equal(await btn.getAttribute('aria-pressed'), 'true', 'zweiter Satz');
+    assert.equal(await page.evaluate((k) => localStorage.getItem(k), SKIN_SWITCH.prefKey), 'weihnacht');
+    await btn.click();
+    assert.equal(await btn.getAttribute('aria-pressed'), 'false', 'nach dem letzten Satz aus');
     await page.keyboard.type('hohoho');
     assert.equal(await btn.isVisible(), false, 'derselbe Code schließt wieder');
     assert.deepEqual(errors, []);
   });
 }
+
+test('Skin-Schalter im Zeitfenster: ohne Code sichtbar, außerhalb am 07.01. verborgen', async () => {
+  const inside = await open({ width: 1280, height: 800 }, '2026-12-24T12:00:00');
+  assert.equal(await inside.page.locator('#start-screen .skin-open').isVisible(), true, 'im Fenster ohne Code sichtbar');
+  assert.deepEqual(inside.errors, []);
+  const after = await open({ width: 1280, height: 800 }, '2027-01-07T12:00:00');
+  assert.equal(await after.page.locator('#start-screen .skin-open').isVisible(), false, 'nach dem Fenster verborgen');
+});

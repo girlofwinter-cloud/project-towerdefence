@@ -1035,3 +1035,7 @@ Nachtrag: Beide Albtraum-Entwürfe als Design-Artefakt (https://claude.ai/artifa
 - Tests: `npm test` grün (1065), `test:balance` grün, e2e grün bis auf `buttons.test.mjs` B-096 (gesperrte Karten 8 statt 7, schon seit B-302); neuer e2e `xmas.test.mjs`.
 - Entscheidungen/Abweichungen: 56 Nebel-Ellipsen mit `cx="NaN"` im Export entfernt, Nebel im Code (seitliche Bänder weiter außen); CSS-Zeiten der Bewegung nicht im Export, nach COAST_MOTION gesetzt; Skin-Satz nicht eingehängt (Test skin-switch würde kippen).
 - Offen: Welle 20 verloren (Welle 11 bei enemySpeed 1,0; 0,7 gewinnt goldSearch, 0,6 perfectRun), LIZENZ-Quelle der Musik, Skin-Satz, B-096-Zahl (Mensch).
+
+## Weihnachtsdorf: Tempo, Skins, Tests (08.12., agent/weihnachtsdorf, orchestrator)
+- Mensch: Gegner-Tempo 0,7 (`MAPS.xmas.modifiers.enemySpeed`), Tests anpassen erlaubt, Musik CC0. Skin-Satz `weihnacht` eingehängt (`src/skins/`), im Fenster 01.12.–06.01. ohne Code sichtbar.
+- Tests: B-096 gesperrte Karten 7 auf 8; skin-switch (Satz verfügbar); e2e Skin-Schalter mit festem Datum, Durchschalten über zwei Sätze, neuer Fenster-Test. Lizenzzeile: CC0, Link nur Hauptseite.

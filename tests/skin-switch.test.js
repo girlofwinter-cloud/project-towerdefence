@@ -33,7 +33,7 @@ test('Fenster: ohne Eintrag oder mit null nie, Fenster im selben Jahr', () => {
 test('Verfügbar: nur vorhandene Sätze im Fenster, mit Code alle, unabhängig vom Datum', () => {
   assert.ok(skinIds().includes('test'));
   assert.deepEqual(availableSkins(day(2026, 7, 4), false), [], 'außerhalb: Schalter verborgen');
-  assert.deepEqual(availableSkins(day(2026, 12, 24), false), [], 'Satz „weihnacht“ ohne Datei zählt nicht');
+  assert.deepEqual(availableSkins(day(2026, 12, 24), false), ['weihnacht'], 'im Fenster: Satz „weihnacht“ verfügbar (Datei seit B-303b)');
   assert.deepEqual(availableSkins(day(2026, 7, 4), true), skinIds(), 'Code öffnet alle');
   assert.deepEqual(availableSkins(day(2026, 12, 24), false, ['weihnacht', 'test']), ['weihnacht']);
 });

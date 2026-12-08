@@ -131,4 +131,4 @@ Titel vom Menschen auf OpenGameArt gewählt und geladen; CC0 vom Menschen bestä
 | Datei | Karte | Titel | Autor | Quelle | Lizenz | Bearbeitung |
 |---|---|---|---|---|---|---|
 | ../music/music-coast.m4a | Küstenwache | Pirate Adventure | Eldritch Grim | https://opengameart.org/content/pirate-adventure | CC0 | pirate_adventure.wav (10,9 MB, 62 s) nach AAC (.m4a, 80 kbit/s); RMS 0,21, Lautstärke `SOUND.music.byMap.coast.gain` (1) |
-| ../music/music-xmas.m4a | Weihnachtsdorf | Wintery Loop | unbekannt (OpenGameArt, Seite beim Menschen) | https://opengameart.org (Titelseite zu "wintery loop" vom Menschen nachzutragen) | CC0 (Angabe des Menschen 08.12.) | wintery loop.wav (7,8 MB, 44 s, 44,1 kHz Stereo) nach AAC (.m4a, 96 kbit/s); RMS 0,144, Lautstärke `SOUND.music.byMap.xmas.gain` (1,4) |
+| ../music/music-xmas.m4a | Weihnachtsdorf | Wintery Loop | unbekannt (OpenGameArt) | https://opengameart.org | CC0 (Angabe des Menschen 08.12., keine Namensnennung nötig) | wintery loop.wav (7,8 MB, 44 s, 44,1 kHz Stereo) nach AAC (.m4a, 96 kbit/s); RMS 0,144, Lautstärke `SOUND.music.byMap.xmas.gain` (1,4) |

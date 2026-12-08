@@ -375,6 +375,8 @@ export const MAPS = {
   xmas: {
     name: 'Weihnachtsdorf',
     balanceSkip: ['perfect', 'mixMax', 'nightmareCannon', 'nightmareGold'], // Balancing später
+    // Mensch 08.12.: Tempo 0,7 (bei 1,0 bis 0,8 verlieren alle Skripte vor Welle 20; bei 0,7 schafft goldSearch Welle 20 ohne Verlust)
+    modifiers: { enemySpeed: 0.7 },
     waypoints: [[-1, 2], [7, 2], [7, 5], [12, 5], [12, 2], [20, 2]],
     extraPaths: [[[-1, 11], [7, 11], [7, 8], [12, 8], [12, 11], [20, 11]]],
     // B-303b (Mensch 08.12.): die vier kleinen Hindernisse bleiben (Lebkuchenhaus-Eingang (3,5), Geschenkestapel (16,5) und (3,8),

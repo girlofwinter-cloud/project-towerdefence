@@ -100,11 +100,11 @@ test('B-096 Desktop 1280x800: Turmkarten-Kürzel und "P drücken" sichtbar, kein
   assert.equal(kbdVisible, await page.locator('.tower-btn').count());
   assert.match(text, /P drücken/);
   assert.doesNotMatch(text, /Tippe/);
-  // Sichtbare Spiel-UI ohne Emoji; Kartenliste frisch: Kapitel 2 und 3 gesperrt (7 Karten, B-298: Küstenwache in Kapitel 3)
+  // Sichtbare Spiel-UI ohne Emoji; Kartenliste frisch: Kapitel 2 und 3 gesperrt (8 Karten, B-298: Küstenwache in Kapitel 3, B-302: Weihnachtsdorf)
   const ui = await page.evaluate(() => document.querySelector('#app').innerText
     + [...document.querySelectorAll('#map-select option')].map((o) => o.textContent).join(' '));
   assert.doesNotMatch(ui, /\p{Extended_Pictographic}/u);
   const locked = await page.$$eval('#map-select option', (os) => os.filter((o) => /\(gesperrt\)/.test(o.textContent)).length);
-  assert.equal(locked, 7);
+  assert.equal(locked, 8);
   await ctx.close();
 });
