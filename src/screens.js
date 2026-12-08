@@ -2,6 +2,7 @@
 // Reine Funktionen (mapCards, endView, starSvg) sind in Node testbar; mountStartScreen braucht das DOM
 // und wird nur von main.js aufgerufen. Fortschritt wird hier nur gelesen, nie gespeichert.
 import { MAPS, MAX_WAVES, ENDLESS, STAR_LIVES_SHARE, START_LIVES, VIEW_WIDTH, VIEW_HEIGHT, FRAME_MARGIN, SCREENS, MAP_BOOKS, MAP_BOOK_MAX, SHELF, BADGE_TIERS, GOLD_CONDITIONS, COSMETICS, TOWER_TYPES } from './config.js';
+import { skinSet } from './skins.js';
 import { NM_WOOD_OF_MAP } from './nm-wood.js';
 import { MAP_ORDER, NIGHTMARE_MAP_ORDER, ENDLESS_MAP_ORDER, mapProgress, isUnlocked, bookIndexOf, isBookUnlocked, missingForBook, isMapOpen, isNightmareUnlocked, nightmareProgress, badgeCount, BADGE_MAX, endlessProgress, endlessUnlocked, endlessBadgeCount, nextEndlessMilestone } from './progress.js';
 import { isGoldTowersUnlocked, isNightUnlocked, goldMapsProgress, nightLookChosen, goldTowersChosen, setNightLook, setGoldTowers } from './cosmetics.js';
@@ -1411,6 +1412,25 @@ function cosRowHtml(r, name) {
     + `<span class="cos-state">${r.state}</span>`
     + `<button type="button" class="sw" role="switch" data-key="${r.key}" aria-checked="${r.on}" aria-label="${r.label}"${r.unlocked ? '' : ' disabled'}><span class="knob"></span>${lock}</button></div>`;
 }
+// B-305: Zeile „Gegner-Skins“ im Menü Aussehen (rein, testbar). avail = wählbare Sätze, choice = gewählter Satz oder null.
+// Ohne wählbaren Satz keine Zeile (null). Schaltet wie der Startknopf durch: aus, Satz 1, Satz 2, aus.
+export const COS_SKIN_NAME = 'Gegner-Skins';
+export const COS_SKIN_HINT = 'Nur Optik, keine Spielwerte';
+export function skinRowView(avail, choice) {
+  if (!avail?.length) return null;
+  const on = choice != null && avail.includes(choice);
+  const setName = on ? (skinSet(choice)?.name ?? choice) : '';
+  return { key: 'skin', title: COS_SKIN_NAME, unlocked: true, on, setName,
+    state: on ? 'An' : 'Aus', sub: on ? `${setName} · Nur Optik` : COS_SKIN_HINT,
+    label: `${COS_SKIN_NAME}, ${on ? `an: ${setName}` : 'aus'}` };
+}
+const SKIN_STAR = '<svg width="22" height="22" viewBox="0 0 28 28" aria-hidden="true"><path d="M14 3 L17 11 L25 11 L19 16 L21 24 L14 19 L7 24 L9 16 L3 11 L11 11 Z" fill="var(--cream)" stroke="var(--ink)" stroke-width="2.4" stroke-linejoin="round"/></svg>';
+function skinSectionHtml(r) {
+  return `<h3 class="cos-sec">${SKIN_STAR}${COS_SKIN_NAME}</h3><div class="cos-row" data-row="skin"><span class="cos-thumb">${SKIN_STAR}</span>`
+    + `<span class="cos-text"><span class="cos-name">${COS_SKIN_NAME}</span><span class="cos-sub">${r.sub}</span></span>`
+    + `<span class="cos-state">${r.state}</span>`
+    + `<button type="button" class="sw" role="switch" data-key="skin" aria-checked="${r.on}" aria-label="${r.label}"><span class="knob"></span></button></div>`;
+}
 const MOON_SEC = (size) => MOON_SVG(size).replace('class="moon"', 'class="moon cos-moon"');
 // Inhalt der Plakette (rein, testbar). Fortschrittsleiste mit Medaillenreihe nur, solange die goldenen Türme gesperrt sind.
 export function cosmeticsHtml(view) {
@@ -1421,7 +1441,8 @@ export function cosmeticsHtml(view) {
     + `<span class="cos-bar" role="progressbar" aria-label="${g.progressText}" aria-valuemin="0" aria-valuemax="${g.total}" aria-valuenow="${g.done}"><span style="width:${pct}%"></span></span>`
     + `<span class="cos-medals" aria-hidden="true">${medals}</span></div>`;
   return `<h3 class="cos-sec">${MOON_SEC(22)}${COSMETICS.night.name} je Karte</h3>${view.night.map((r) => cosRowHtml(r, MAPS[r.mapId].name)).join('')}`
-    + `<h3 class="cos-sec">${MOON_SEC(22)}${COSMETICS.goldTowers.name}</h3>${cosRowHtml(g, COSMETICS.goldTowers.name)}${prog}`;
+    + `<h3 class="cos-sec">${MOON_SEC(22)}${COSMETICS.goldTowers.name}</h3>${cosRowHtml(g, COSMETICS.goldTowers.name)}${prog}`
+    + (view.skin ? skinSectionHtml(view.skin) : '');
 }
 // B-191: Vorschau rechts (ab 1200 px Breite) für eine Zeile (rein, testbar): Titel, Zustand, Beschriftungen und Freischalt-Kasten.
 export function cosPreviewView(view, key) {
@@ -1480,6 +1501,10 @@ export function mountCosmeticsMenu(root, opts) {
   function build() {
     const focusedKey = document.activeElement?.closest?.('.sw')?.dataset.key;
     const view = cosmeticsView(opts.getProgress());
+    const sk = opts.getSkin?.();
+    view.skin = sk ? skinRowView(sk.avail, sk.choice) : null; // B-305
+    const intro = root.querySelector('.cos-intro');
+    if (intro) intro.textContent = view.skin ? 'Belohnungen aus dem Albtraum und Gegner-Skins. Nur Optik, keine Spielwerte.' : 'Belohnungen aus dem Albtraum. Nur Optik, keine Spielwerte.';
     body.innerHTML = cosmeticsHtml(view);
     for (const cv of body.querySelectorAll('canvas.cos-mini[data-map]')) paintThumb(cv, cv.dataset.map, { night: true });
     const goldCv = body.querySelector('canvas.cos-mini-gold');
@@ -1491,7 +1516,7 @@ export function mountCosmeticsMenu(root, opts) {
   function select(key, view = cosmeticsView(opts.getProgress())) {
     selected = key;
     for (const row of body.querySelectorAll('.cos-row')) row.classList.toggle('chosen', row.dataset.row === key);
-    if (!preview) return;
+    if (!preview || key === 'skin') return; // Skin-Zeile hat keine Vorschau, die letzte bleibt stehen
     const v = cosPreviewView(view, key);
     preview.querySelector('.cp-title').textContent = v.title;
     const st = preview.querySelector('.cp-state');
@@ -1515,6 +1540,7 @@ export function mountCosmeticsMenu(root, opts) {
     const row = ev.target instanceof Element ? ev.target.closest('.cos-row') : null;
     if (row && !sw) { select(row.dataset.row); return; }
     if (!sw || sw.disabled) return;
+    if (sw.dataset.key === 'skin') { selected = 'skin'; opts.onSkin?.(); build(); return; } // B-305
     if (toggleCosmetic(opts.getProgress(), sw.dataset.key)) { opts.onChange(); selected = sw.dataset.key; build(); }
   });
   body.addEventListener('focusin', (ev) => { // Tastatur: Fokus auf einem Schalter wählt seine Zeile
@@ -1550,5 +1576,5 @@ export function mountCosmeticsMenu(root, opts) {
     if (String(ev.key).toLowerCase() === 'm') return false; // Ton bleibt schaltbar
     return true; // Enter/Leertaste lösen den fokussierten Knopf selbst aus; keine Spieltasten
   }
-  return { open, close, handleKey, isOpen: () => !root.hidden };
+  return { open, close, handleKey, isOpen: () => !root.hidden, refresh: () => { if (!root.hidden) build(); } };
 }

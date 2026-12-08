@@ -324,3 +324,6 @@ Reihenfolge und Spuren: Spur A (developer) B-292 dann B-293; Spur B (designer) B
 - Idee: Glöckchen und ruhige Musik, folgen dem Skin-Schalter und den Reglern Musik/Effekte.
 
 - Hinweis zu B-300 bis B-304 (Mensch 07.12.): Baukasten ist für spätere Themen gedacht. B-300 trägt Pfad und Anker, B-303 die Satz-Liste in `docs/design/INDEX.md` (1c) ein; Abschlussbericht nennt je Teil „wiederverwendet oder neu“.
+
+### B-305 Gegner-Skins als Belohnung im Menü „Aussehen“ (fertig, Aufwand S)
+Sieg auf der Event-Karte im Zeitfenster schaltet den Satz dauerhaft frei (`SKIN_UNLOCKS`, `progress.skins`); Bedienung nur noch als Zeile im Menü Aussehen, Startknopf `.skin-open` und Code „hohoho“ entfernt; Hinweis auf der Siegesseite.

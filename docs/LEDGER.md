@@ -1027,3 +1027,8 @@ Nachtrag: Beide Albtraum-Entwürfe als Design-Artefakt (https://claude.ai/artifa
 - Unabhängiger Check fand 7 Widersprüche nach #300; Runden/Versionen jetzt nur in GESCHMACK §6, alle anderen verweisen. §10 wird §9.
 - designer.md: Prüf-Modus nach .claude/skills/design/pruefen.md ausgelagert (style.css/index.html nur dort), Startsperre ohne "Richtung", 14.12.-Satz gestrichen (Claude Design bleibt), Index nur als Vorschlag, designer veröffentlicht selbst.
 - Eine Quelle: Szene-SVG + -motion.json, die Fläche in Claude Design bindet sie ein (Weihnachtsdorf: NaN-Nebel, fehlende Animationswerte). parseFigure + grep NaN Pflicht.
+
+### B-305 Skin-Zeile im Menü Aussehen (08.12., developer)
+- Zeile „Gegner-Skins“ in `screens.js` (skinRowView), Logik in `skin-switch.js` (Freischalten nur im Fenster, dauerhaft in `progress.skins`), Daten in `SKIN_UNLOCKS`.
+- Entfernt: Startknopf `.skin-open` samt CSS, Geheimcode „hohoho“ (`SKIN_SWITCH.keys/codeKey`, Code-Test).
+- Tests: skin-switch, progress, screens, e2e skin-schalter; `npm test` 1060 grün, e2e 194 grün.

@@ -740,3 +740,9 @@ test('resultLines mapsOpen: keine Freischalt-Meldung, wenn alle Karten offen sin
 // B-292: festgehaltene Reihenfolge der bisherigen Karten (neue Karten werden mit onlyKnown ausgeblendet)
 const KNOWN_MAPS = LEGACY_MAPS; // B-098: Wald entfernt, B-099: Zwei Fronten neu, B-030: Vulkan, B-211: Nachtfriedhof, B-266: Grand-Prix-Ring, B-282: Bergwerk, B-289: Pirateninseln nach dem Vulkan
 const KNOWN_PLAY = ['meadow', 'ice', 'volcano', 'graveyard', 'twin', 'fork', 'race', 'mine', 'pirates'];
+
+test('B-305 sanitizeProgress: freigeschaltete Skin-Sätze nur als saubere Namen', () => {
+  assert.deepEqual(sanitizeProgress({ maps: {}, skins: { unlocked: ['weihnacht', 'weihnacht', 5, '<b>', 'a-1'] } }).skins, { unlocked: ['weihnacht', 'a-1'] });
+  assert.equal(sanitizeProgress({ maps: {}, skins: { unlocked: 'x' } }).skins, undefined);
+  assert.equal(sanitizeProgress({ maps: {} }).skins, undefined);
+});
