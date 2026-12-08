@@ -281,6 +281,7 @@ export const MAP_INFO = {
   volcano: { desc: 'Ein Lavafluss quert die Karte. Lava verbrennt Gegner am Weg, Türme direkt daneben überhitzen.', facts: ['Lava schadet Gegnern', 'Türme an Lava langsamer'] },
   pirates: { desc: 'Vom Piratenschiff über Brücken zum Schatz: Gebaut wird nur auf den Inseln, ringsum ist Wasser.', facts: ['Bauen nur auf Inseln', 'Weg über zwei Brücken'] },
   coast: { desc: 'Vom Meer greifen Boote an: Auf dem Wasser erreicht sie nur die Kanone, an Land baust du den Rest der Verteidigung.', facts: ['Wasser: nur Kanone (+20 % Schaden)', 'Zwei Landungen, zwei Tore'] }, // B-298
+  xmas: { desc: 'Ein verschneites Dorf: Der Weg schlängelt sich zwischen den Häusern zum Weihnachtsbaum auf dem Marktplatz.', facts: ['1 Eingang, langer Weg', 'Schneemänner und Geschenke im Weg'] }, // B-302
   graveyard: { desc: 'Ein Schlangenweg zur Burg. Aus zwei Friedhöfen kriechen Skelett-Trupps über Nebenwege dazu.', facts: ['2 Friedhöfe, Skelett-Trupps', 'Gräber nicht bebaubar'] },
   race: { desc: `Ein langer Rundkurs mit Haarnadel und Serpentine. Gegner sind hier schneller (Rennstrecke): ${speedText('race')}.`, facts: ['1 Eingang, sehr langer Weg', `Gegner ${speedText('race')} schneller`] },
   mine: { desc: 'Gegner verschwinden in zwei Stollen und tauchen auf der anderen Seite wieder auf. Im Stollen trifft sie nichts, leuchtende Augen am Tor kündigen sie an.', facts: ['2 Stollen, Gegner unsichtbar', 'Berg und Stollen nicht bebaubar'] },
@@ -561,7 +562,7 @@ export function shelfLayout(w, h, books = MAP_BOOKS) {
 }
 
 // Regal-HTML (Bauvorlage HTML-Gerüst). Lage aus shelfLayout als Inline-Stil, Farben über die Tokens --book-N-a/-b.
-const BM_NAME = { graveyard: 'Nacht&shy;friedhof', fork: 'Zangen&shy;angriff', mine: 'Zwergen&shy;mine', pirates: 'Piraten&shy;inseln', coast: 'Küsten&shy;wacht' }; // weiche Trennstellen
+const BM_NAME = { graveyard: 'Nacht&shy;friedhof', fork: 'Zangen&shy;angriff', mine: 'Zwergen&shy;mine', pirates: 'Piraten&shy;inseln', coast: 'Küsten&shy;wacht', xmas: 'Weihnachts&shy;dorf' }; // weiche Trennstellen
 const EMBLEM = {
   leaf: [['M22.5 24h3v19h-3z', 'wood-fig-a'], ['M24 29C14 29 7 22 7 11c10 0 17 7 17 18z', 'map-meadow-1'], ['M24 25c0-11 7-18 17-18 0 11-7 18-17 18z', 'map-meadow-2']],
   arrows: [['M9 41l-3-3L34 10l3 3z', 'wood-fig-a'], ['M30 7L42 6 41 18z', 'castle-icon-a'], ['M39 41l3-3L14 10l-3 3z', 'wood-fig-a'], ['M18 7L6 6 7 18z', 'castle-icon-a']],

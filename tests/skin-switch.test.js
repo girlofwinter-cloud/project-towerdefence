@@ -33,7 +33,8 @@ test('Verfügbar: nur freigeschaltete vorhandene Sätze, Datum egal', () => {
   assert.ok(skinIds().includes('test'));
   assert.deepEqual(availableSkins({ maps: {} }), [], 'nichts freigeschaltet: keine Zeile');
   assert.deepEqual(availableSkins({ maps: {}, skins: { unlocked: ['test'] } }), ['test']);
-  assert.deepEqual(availableSkins({ maps: {}, skins: { unlocked: ['weihnacht'] } }), [], 'Satz ohne Datei zählt nicht');
+  assert.deepEqual(availableSkins({ maps: {}, skins: { unlocked: ['weihnacht'] } }), ['weihnacht'], 'freigeschalteter Satz mit Datei (B-303b) zählt');
+  assert.deepEqual(availableSkins({ maps: {}, skins: { unlocked: ['gibtsnicht'] } }), [], 'Satz ohne Datei zählt nicht');
   assert.deepEqual(availableSkins(null, ['a', 'b']), []);
   assert.deepEqual(unlockedSkins({ skins: { unlocked: ['a', 5] } }), ['a']);
 });

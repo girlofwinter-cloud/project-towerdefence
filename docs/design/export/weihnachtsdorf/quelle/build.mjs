@@ -1,0 +1,11 @@
+import fs from 'node:fs';
+import { buildA, svgOf as svgA } from './scene-a.mjs';
+import { buildB, svgOf as svgB } from './scene-b.mjs';
+const OUT = process.argv[2] || '/private/tmp/claude-501/s/953846259670/scratchpad/work/out';
+fs.mkdirSync(OUT, { recursive: true });
+const A = buildA(), B = buildB();
+fs.writeFileSync(`${OUT}/weihnachtsdorf-a-scene.svg`, svgA(A));
+fs.writeFileSync(`${OUT}/weihnachtsdorf-b-scene.svg`, svgB(B));
+fs.writeFileSync(`${OUT}/weihnachtsdorf-a-lichter.json`, JSON.stringify(A.lights));
+fs.writeFileSync(`${OUT}/weihnachtsdorf-b-lichter.json`, JSON.stringify(B.lights));
+console.log(A.out.length, B.out.length, A.lights.fenster.length, A.lights.ketten.length, B.lights.fenster.length);

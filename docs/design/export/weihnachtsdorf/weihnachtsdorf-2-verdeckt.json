@@ -1,0 +1,5 @@
+{"hinweis":"Kacheln [Spalte,Zeile], die von grossen Elementen verdeckt werden (spaeter Hindernisse); 46 Kacheln, 176 Bauplaetze bleiben",
+ "stabkirche":{"spalten":[0,2],"zeilen":[3,7],"anzahl":15},
+ "riesen_julbock":{"spalten":[17,19],"zeilen":[3,7],"anzahl":15,"hinweis":"Schweif ragt ca. 8 px in Spalte 16"},
+ "gloegg_langhaus":{"spalten":[12,17],"zeilen":[12,13],"anzahl":12},
+ "weihnachtsbaum":{"kacheln":[[9,6],[10,6],[9,7],[10,7]],"anzahl":4}}

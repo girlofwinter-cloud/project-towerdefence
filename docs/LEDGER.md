@@ -1018,6 +1018,27 @@ Nachtrag: Beide Albtraum-Entwürfe als Design-Artefakt (https://claude.ai/artifa
 - Neu: `src/skin-switch.js` (reine Logik), `tests/skin-switch.test.js`, e2e `skin-schalter.test.mjs` (Desktop und 844 x 390). Keine Spielwerte berührt. `npm test` grün (1058 + neue), e2e grün.
 - Offen: Satz „weihnacht“ hat noch keine Datei (B-303b); Standard ohne Wahl = aus.
 
+## 2026-12-07 · B-302 · Weihnachtsdorf: grauer Weg
+- Ergebnis: fertig (wartet auf Freigabe), Branch agent/weihnachtsdorf. Zwei Eingänge links, zwei Ausgänge rechts, Wege kreuzen sich einmal am Marktplatz [9,6] (extraPaths, keine neue Logik); 216 Bauplätze, 4 Hindernisse.
+- Tests: npm test 1061 grün; kein Balancing, kein e2e (grauer Weg).
+- Entscheidungen/Abweichungen: Karte als fünftes Feld in Buch k3 (MAP_BOOK_MAX 5), weil ein Buch k4 neun Regal-Tests brechen würde; Musik Platzhalter music-ice; Wege je 31/32 Kacheln (Test B-103: mind. 7 Wegpunkte). Kein Reviewer (nur Kartendaten).
+- Offen: Freigabe des Wegs; Buch k4 vs. k3 (Regal-Tests); echte Verzweigung wäre neue Logik in game.js.
+
+## 2026-12-07 · B-302b · Weihnachtsdorf: Designer-Auftrag
+- Ergebnis: fertig (wartet auf Palette-Freigabe), Branch agent/weihnachtsdorf, PR #299. `docs/design/briefs/weihnachtsdorf-auftrag.md` mit allen 10 Pflichtpunkten, Karten UND Skins an den Gegnern (Vorschau-Blatt ohne/mit Skin).
+- Tests: nur Doku, kein Testlauf nötig.
+- Entscheidungen/Abweichungen: Weg `#a8927a` einzige neue Farbe; Hindernisformen und Baum-Ort vom developer vorgeschlagen; Zeichenflächen der Skins aus Ankern geschätzt.
+- Offen: Palette, Versionsnamen, Hindernis-Zuordnung, Aufsatzliste (Mensch).
+
+## 2026-12-08 · B-303b · Weihnachtsdorf V4 "Tannennacht" einbauen
+- Ergebnis: fertig (Branch agent/weihnachtsdorf, PR #299 offen, nicht gemergt). Szene `src/scenes/xmas-scene.js`, Bewegung `src/painted-weihnacht.js` (`XMAS_MOTION`), große Hindernisse (Tannenbaum, Lebkuchenhaus, Karussell, Lagerfeuer, 34 Kacheln, 192 Bauplätze), Musik `music-xmas.m4a` (gain 1,4).
+- Tests: `npm test` grün (1065), `test:balance` grün, e2e grün bis auf `buttons.test.mjs` B-096 (gesperrte Karten 8 statt 7, schon seit B-302); neuer e2e `xmas.test.mjs`.
+- Entscheidungen/Abweichungen: 56 Nebel-Ellipsen mit `cx="NaN"` im Export entfernt, Nebel im Code (seitliche Bänder weiter außen); CSS-Zeiten der Bewegung nicht im Export, nach COAST_MOTION gesetzt; Skin-Satz nicht eingehängt (Test skin-switch würde kippen).
+- Offen: Welle 20 verloren (Welle 11 bei enemySpeed 1,0; 0,7 gewinnt goldSearch, 0,6 perfectRun), LIZENZ-Quelle der Musik, Skin-Satz, B-096-Zahl (Mensch).
+
+## Weihnachtsdorf: Tempo, Skins, Tests (08.12., agent/weihnachtsdorf, orchestrator)
+- Mensch: Gegner-Tempo 0,7 (`MAPS.xmas.modifiers.enemySpeed`), Tests anpassen erlaubt, Musik CC0. Skin-Satz `weihnacht` eingehängt (`src/skins/`), im Fenster 01.12.–06.01. ohne Code sichtbar.
+- Tests: B-096 gesperrte Karten 7 auf 8; skin-switch (Satz verfügbar); e2e Skin-Schalter mit festem Datum, Durchschalten über zwei Sätze, neuer Fenster-Test. Lizenzzeile: CC0, Link nur Hauptseite.
 ## Design-Prozess: Richtung vor dem Zeichnen (08.12., agent/design-richtung, orchestrator)
 - Lehre Weihnachtsdorf: 4 Runden/6 Versionen, designer 356 Tool-Aufrufe (07.–08.12., audit.jsonl), Richtung (Nacht, Mut, Pfad) kam erst nach den Entwürfen.
 - grillme: Pflichtblock "Richtung" (Stimmungsbild aus Vorhandenem, Tageszeit, Mut, Weg als Bild, fest/offen); Brief-Abschnitt "Richtung".

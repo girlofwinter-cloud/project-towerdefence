@@ -9,11 +9,13 @@ import { PIRATES_SCENE, PIRATES_SHARK, PIRATES_SHARK_BITE, PIRATES_WHIRL, PIRATE
 import { COAST_SCENE } from './scenes/coast-scene.js';
 import { COAST_GHOST_SCENE } from './scenes/coast-ghost-scene.js';
 import { drawCoastMotion } from './painted-coast.js';
+import { XMAS_SCENE } from './scenes/xmas-scene.js';
+import { drawXmasMotion } from './painted-weihnacht.js';
 import { PIRATES_NM_SEA, PIRATES_NM_SCENE, PIRATES_NM_AURORA, PIRATES_NM_AURORA_SKY, PIRATES_NM_ORCA, PIRATES_NM_ORCA_BITE, PIRATES_NM_WHIRL,
   PIRATES_NM_CURL, PIRATES_NM_FLAKE, PIRATES_NM_FLAKES, PIRATES_NM_FLAG } from './scenes/pirates-nightmare-scene.js';
 
 // Szenen, die als fertige SVG vorliegen (MAPS.<id>.theme.painted.scene); <name>-nm = Albtraum-Fassung (B-291)
-const SCENES = { pirates: PIRATES_SCENE, 'pirates-nm': PIRATES_NM_SCENE, coast: COAST_SCENE, 'coast-nm': COAST_GHOST_SCENE }; // B-299: coast-nm = Geisterflotte; B-298: coast = Küstenwache (Figuren in painted-coast.js)
+const SCENES = { pirates: PIRATES_SCENE, 'pirates-nm': PIRATES_NM_SCENE, coast: COAST_SCENE, 'coast-nm': COAST_GHOST_SCENE, xmas: XMAS_SCENE }; // B-299: coast-nm = Geisterflotte; B-298: coast = Küstenwache (Figuren in painted-coast.js)
 // B-291: Szenen mit eigenem Meer: Wasser der Szene ist durchsichtig, dazwischen liegt die Polarlicht-Spiegelung
 const SEAS = { 'pirates-nm': PIRATES_NM_SEA };
 // Name der Szene für den Look ('normal' | 'nightmare'); ohne Albtraum-Fassung die normale Szene
@@ -136,6 +138,7 @@ export function drawSceneThumb(ctx, name) {
   ctx.save();
   ctx.translate(FRAME_MARGIN, FRAME_MARGIN);
   if (name === 'coast' || name === 'coast-nm') drawCoastMotion(ctx, 0, true, name === 'coast-nm'); // B-298: Küstenwache, Figuren in Anfangslage
+  else if (name === 'xmas') drawXmasMotion(ctx, 0, true); // B-303b: Weihnachtsdorf, Lichter und Schnee in Ruhe
   else drawPirateMotion(ctx, 0, true, null, SEAS[name] ? 'nightmare' : 'normal');
   ctx.restore();
   return true;

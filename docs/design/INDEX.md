@@ -35,6 +35,9 @@ Szene-SVG, `positions.json`, `animationen.json`, `figures/` (nur geänderte/neue
 ## 2c. Küstenwacht-Albtraum (Geisterflotte): `docs/design/export/kuestenwacht-geisterflotte/`
 Szene-SVG, `positions.json`, `animationen.json`, 24 Figuren (Delta zu `kuestenwacht/`). Neu: Geisterfregatte, Geisterwrack, Geistersegler, Fledermaus, Irrlicht, grüner Funke, Nebelfetzen, 4 Hindernisse (`hindernis-geisterwrack`, `-grabstein`, `-anker`, `-irrlichtfels`), Verlauf `coast-sea-ghost`. Bauvorlage `elemente/Karte-Kuestenwacht-Geisterflotte.md`. Design-Artefakt (beide Varianten + Normal als Referenz): https://claude.ai/artifact/5h4tFvMUuTtHzXz3uxYWbQ.
 
+## 2d. Weihnachtsdorf V4 "Tannennacht im Lichterschein" (B-303b): `docs/design/export/weihnachtsdorf/`
+Bauvorlage `vorlagen/Karten-Weihnachtsdorf-Tannennacht.md`, Szene-SVG `weihnachtsdorf-4-scene.svg` (im Spiel `src/scenes/xmas-scene.js`, Bewegung `src/painted-weihnacht.js`, Werte `XMAS_MOTION`), Quelle `quelle-4/`, Vorschauen `vorschau-4/`. Neue Teile: `lagerfeuer` (big.mjs), `pool`/`halo` (gestapelte Glow-Ellipsen, lib.mjs), `grade` (Nachtfärbung, scene.mjs), `shifted` (lib.mjs, aus V3), Schneehauben am `riesenBaum` (big.mjs, V3 und V4), `schlitten` und `lolli` (big.mjs); übernommen: Index 2c `nebel-band`. Wiederverwendbar im Spiel: Fenster-Flackern, blinkende Ketten, Laternenhöfe, Sternringe, Funken, Eisfunkeln, Schneetreiben in drei Tiefen (`drawXmasMotion`). Achtung: der Export enthielt 56 Nebel-Ellipsen mit `cx="NaN"` (Aufruffehler `nebel(S, x, y)` statt `nebel(x, y)`); der Einbau entfernt sie und zeichnet den Nebel im Code.
+
 ## 3. Karten-Referenz (Maßstab): `docs/design/karten-referenz/`
 `STILREGELN.md` + `wiese.jpg`, `wiese-albtraum.jpg`, `nachtfriedhof.jpg`, `grandprix-albtraum.jpg`. Original-HTMLs in Claude Design nie ganz lesen.
 
@@ -107,6 +110,7 @@ Format: `.claude/skills/design/bauvorlage-format.md`. Eine Zeile je Datei (Über
 | Karte-Wiese-Albtraum | (B-195): Wiese im Albtraum: Verfluchter Wald (Stil A) mit verdrehten Spukbäumen, Augenbüschen, Leuchtpilzen, Mondlicht  |
 | Karte-Zangenangriff-Albtraum | (B-197): Zangenangriff im Albtraum: verbrannte Steppe (Stil B) mit dürrem Gras, verkohlten Bäumen, glimmenden H |
 | Karte-ZweiFronten-Albtraum | (B-198): Zwei Fronten im Albtraum: Düstere Magie auf Friedhofsgras (Stil C) mit zwei Gruften als Gegner-Eingängen |
+| Karte-Weihnachtsdorf-Tannennacht | (B-303b): Weihnachtsdorf V4 Nacht-Look mit Lichterschein, Szene-SVG plus Bewegung (Fenster, Ketten, Nebel, Schnee), Bauvorlage unter `export/weihnachtsdorf/vorlagen/` |
 | Karten-Eiswelt-See | Karte-Eiswelt-See (Nachfolger B-262): Gefrorener See in einer Lichtung und offenes Wasser rechts unten, Normal und Albtraum |
 | Kosmetik-Aussehen | (Runde 2): Menü „Aussehen“ mit Schaltern für Nacht-Look je Karte und goldene Türme, Vorschau rechts und Freischalt-Hinweis |
 | Layout-Vollbild | (C1) |

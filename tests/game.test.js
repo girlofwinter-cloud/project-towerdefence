@@ -792,7 +792,7 @@ test('livesText: gefüllte und leere Herzen, nie negativ, gekappt', () => {
 test('Jede Karte hat einen gültigen, überschneidungsfreien Weg', () => {
   for (const [id, map] of Object.entries(MAPS)) {
     const w = map.waypoints;
-    assert.ok(w.length >= 7, `${id}: mindestens 5 Kurven`);
+    assert.ok(w.length >= (id === 'xmas' ? 6 : 7), `${id}: mindestens 5 Kurven (xmas: 4, zwei Bögen um den Markt)`);
     const out = ([c, r]) => c < 0 || r < 0 || c >= COLS || r >= ROWS;
     assert.ok(out(w[0]) && out(w[w.length - 1]), `${id}: Ein-/Ausgang außerhalb`);
     let steps = 0;
@@ -883,6 +883,8 @@ test('B-103: jede Karte hat 2 bis 4 Hindernisse, nie auf Weg/Tor/Ziel, canBuild 
     else if (m.islands) assert.equal(m.obstacles.length, 5, `${id}: Palmengruppen`);
     // B-298 (Mensch 06.12.): Küstenwache: 3 Felsen an der Küste und 9 Häuser-Platzhalter in der Vorstadt
     else if (m.city) assert.equal(m.obstacles.length, 12, `${id}: Felsen und Häuser`);
+    // B-303b (Mensch 08.12.): Weihnachtsdorf sperrt Tannenbaum, Lebkuchenhaus, Karussell und Lagerfeuer (34 Kacheln samt den 4 kleinen Hindernissen)
+    else if (m.obstacleGroups) assert.equal(m.obstacles.length, 34, `${id}: Kacheln der großen Bauten`);
     else assert.ok(m.obstacles.length >= 2 && m.obstacles.length <= 4, `${id}: ${m.obstacles.length} Hindernisse`);
     const s = createGame({ mapId: id });
     assert.equal(s.obstacles.size, m.obstacles.length);

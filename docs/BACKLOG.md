@@ -296,12 +296,12 @@ Reihenfolge und Spuren: Spur A (developer) B-292 dann B-293; Spur B (designer) B
   - Tests für Fenster (vor, in, nach), Schalter und Code; Handy-Layout des Menüs bleibt lesbar.
 
 ### B-302: Karte Weihnachtsdorf: grauer Weg
-- Status: offen (nach Freigabe des Briefs)
+- Status: Entwurf fertig, wartet auf Freigabe des Menschen (PR agent/weihnachtsdorf)
 - Aufwand: M
 - Idee: nach `feedback-neue-karte-erst-grauer-weg`: Weg im Raster, Bauplätze, Hindernisse, mittelschwer, nur `npm test`; kein Balancing, kein e2e. Danach Freigabe durch den Menschen.
 
 ### B-302b: Weihnachtsdorf: Designer-Paket vorbereiten (Orchestrator, vor B-303a, Mensch 07.12.)
-- Status: offen (nach Freigabe B-302 und B-300)
+- Status: Entwurf fertig, wartet auf Palette-Freigabe des Menschen (docs/design/briefs/weihnachtsdorf-auftrag.md)
 - Aufwand: S
 - Idee: Der designer ist der teuerste Schritt, darum soll ihm alles vorbereitet sein (Vorlage `docs/design/designer-paket.md`): Weg als Kachelliste, Palette per `tools/farbvorschau.mjs` (der Mensch sieht sie vorher), Lichter und Animationen, Wiederverwendungsliste aus dem Index, Referenzbilder, Skin-Anker aus B-300, Unterschied der zwei Versionen, Abnahmeliste. Ergebnis ist ein Auftragstext in `docs/design/briefs/weihnachtsdorf-auftrag.md`, vollständig, damit der designer nichts nachfragen muss.
 - Akzeptanzkriterien: alle zehn Pflichtpunkte des Pakets sind ausgefüllt; Palette vom Menschen gesehen; höchstens eine Korrekturrunde beim designer.
