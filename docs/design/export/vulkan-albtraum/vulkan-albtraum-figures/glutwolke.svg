@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-70 -70 140 140" width="140" height="140"><!-- Ursprung (0,0) = Anker; glutwolke -->
+<ellipse cx="-14" cy="6" rx="20" ry="13" fill="#2c1a1e" stroke="#140809" stroke-width="1.6"/>
+<ellipse cx="8" cy="-4" rx="24" ry="16" fill="#3a2227" stroke="#140809" stroke-width="1.6"/>
+<ellipse cx="26" cy="6" rx="18" ry="12" fill="#2c1a1e" stroke="#140809" stroke-width="1.6"/>
+<ellipse cx="0" cy="10" rx="30" ry="6" fill="#ff7a1f" opacity="0.35"/>
+<ellipse cx="-4" cy="0" rx="12" ry="6" fill="#ff5a1a" opacity="0.3"/>
+</svg>

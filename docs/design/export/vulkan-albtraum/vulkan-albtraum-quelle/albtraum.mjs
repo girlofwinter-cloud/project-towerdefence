@@ -1,7 +1,7 @@
 // Vulkan Albtraum "Der Drache ist erwacht": Delta auf der Normal-Szene (../../vulkan/vulkan-quelle). node albtraum.mjs <ausgabeordner>
 // Vorgehen: gleiche Funktionen wie scene.mjs, Nachtgrade auf alle Tagfarben, Delta-Teile an Marken (M0 unter Weg, M1 unter Brücke, M2 oben).
 import fs from 'node:fs';
-import { Scene, rng, f } from '../../vulkan/vulkan-quelle/lib.mjs';
+import { WP, Scene, rng, f } from '../../vulkan/vulkan-quelle/lib.mjs';
 import { ground, buildPath, riverCl, lava, pools, bridge } from '../../vulkan/vulkan-quelle/boden.mjs';
 import * as O from '../../vulkan/vulkan-quelle/objekte.mjs';
 import * as R from '../../vulkan/vulkan-quelle/rand.mjs';
@@ -11,9 +11,9 @@ const out = process.argv[2]; if (out && process.argv[1].endsWith('albtraum.mjs')
 // ---------- Nachtgrade ----------
 export const MAP = new Map(Object.entries({
   // Boden: schwarz-rote Kruste
-  '#5d4640': '#2a1d22', '#765a51': '#38282e', '#8a6b5f': '#46343a', '#47342f': '#1f1519', '#382826': '#170e12', '#6b4a3f': '#32232a',
+  '#5d4640': '#2d2729', '#765a51': '#3b3436', '#8a6b5f': '#494143', '#47342f': '#201b1d', '#382826': '#181214', '#6b4a3f': '#342d2f',
   // Weg: Asche bleibt der hellste Streifen im Feld
-  '#c2a58e': '#a58b82', '#dcc6b0': '#c4aaa0', '#8a6b5a': '#6a5049', '#5f4639': '#44302d',
+  '#c2a58e': '#a4958d', '#dcc6b0': '#c4aaa0', '#8a6b5a': '#6a5049', '#5f4639': '#44302d',
   // Lava heißer
   '#ffc23a': '#ffd45c', '#ffe58a': '#fff0b4', '#e0541a': '#e63c10', '#2a1a17': '#120a0d', '#4a2a22': '#2a1216', '#6a3e30': '#3c1c1e',
   // Fluchgold
@@ -71,6 +71,11 @@ const r = rng(7311);
   for (const [x, y, rx, ry] of [[852, 576, 175, 95], [880, 290, 95, 55], [880, 290, 62, 36], [1010, 120, 70, 90]]) S.ell(x, y, rx, ry, '#ff3a10', { stroke: null, op: 0.1 });
   for (let i = 0; i < 40; i++) { const x = -330 + r() * 1560, y = -10 + r() * 680; if (x > 40 && x < 860 && y > 40 && y < 620) continue; S.ell(x, y, 14 + r() * 40, 5 + r() * 12, '#0a0508', { stroke: null, op: 0.3 + r() * 0.2 }); }
 }
+{ // M0b: Ascheschichten (flach, unter dem Weg) und Aschestaub entlang des Weges
+  const S = D.M0, rr = rng(2024);
+  for (let i = 0; i < 46; i++) { const x = -330 + rr() * 1560, y = -10 + rr() * 680; S.ell(x, y, 22 + rr() * 52, 7 + rr() * 16, rr() < 0.5 ? '#6f6769' : '#4a4345', { stroke: null, op: 0.16 + rr() * 0.16 }); }
+  for (let k = 0; k < WP.length - 1; k++) { const [a, b] = [WP[k], WP[k + 1]]; const ax = 70 + 40 * a[0], ay = 70 + 40 * a[1], bx = 70 + 40 * b[0], by = 70 + 40 * b[1], len = Math.hypot(bx - ax, by - ay), nx = -(by - ay) / len, ny = (bx - ax) / len; for (let i = 0; i < len / 34; i++) { const t = rr(), sd = rr() < 0.5 ? -1 : 1, o = (22 + rr() * 10) * sd; S.ell(ax + (bx - ax) * t + nx * o, ay + (by - ay) * t + ny * o, 9 + rr() * 14, 4 + rr() * 5, '#8a807f', { stroke: null, op: 0.32 }); } }
+}
 { // M1: Risse, sparsam, nur im Außenrand und wenige im Feld an Hindernissen; nur die Lava leuchtet stärker
   const S = D.M1;
   for (const [x, y, a, n] of [[-210, 160, 0.3, 5], [-120, 380, -0.4, 6], [-60, 560, 0.6, 5], [120, 640, -0.2, 5], [330, -70, 0.9, 5], [560, 630, 0.2, 4], [1090, 80, 2.4, 5], [1150, 300, 3.5, 6], [1080, 470, 2.8, 5], [1180, 560, 3.3, 4], [250, 10, 1.4, 3], [670, 12, 1.7, 3]]) crack(S, r, x, y, a, n);
@@ -86,6 +91,15 @@ const r = rng(7311);
   // Aschenesse [5..7,12..13] x 250..370, y 530..610: Brandspuren
   S.ell(310, 575, 62, 36, '#0a0508', { stroke: null, op: 0.38 });
   for (let i = 0; i < 8; i++) S.circ(262 + r() * 96, 540 + r() * 60, 1.1 + r() * 1.1, i % 3 ? '#ff7a1f' : '#ffc23a', { stroke: null, op: 0.9 });
+  // Aschehaufen mit Glutnestern, verkohlte Stümpfe (nur Außenrand)
+  for (const [x, y, w] of [[-200, 40, 1], [-110, 440, 1.2], [-250, 600, 1], [930, 460, 1.1], [1090, 400, 1.2], [150, 655, 1], [1130, 120, 1]]) {
+    S.ell(x + 2, y + 8 * w, 34 * w, 8 * w, 'rgba(6,2,6,.35)', { stroke: null }); S.path(`M${f(x - 30 * w)} ${f(y + 8 * w)} C${f(x - 18 * w)} ${f(y - 12 * w)} ${f(x + 10 * w)} ${f(y - 16 * w)} ${f(x + 32 * w)} ${f(y + 8 * w)} Z`, '#6a6264', { stroke: DK, sw: 1.8 }); S.path(`M${f(x - 18 * w)} ${f(y)} C${f(x - 8 * w)} ${f(y - 11 * w)} ${f(x + 6 * w)} ${f(y - 12 * w)} ${f(x + 16 * w)} ${f(y - 2 * w)}`, 'none', { stroke: '#9c9293', sw: 2, op: 0.8 });
+    for (let i = 0; i < 4; i++) S.circ(x - 14 * w + r() * 28 * w, y - 4 * w + r() * 8 * w, 1.2 + r() * 1.2, i % 2 ? '#ff7a1f' : '#ffc23a', { stroke: null, op: 0.95 });
+  }
+  for (const [x, y] of [[-150, 210], [-60, 330], [-230, 380], [1060, 520], [-120, 600], [1120, 330], [60, 540]]) { S.ell(x + 1, y + 6, 12, 3.4, 'rgba(6,2,6,.4)', { stroke: null }); S.path(`M${f(x - 7)} ${f(y + 5)} L${f(x - 6)} ${f(y - 12)} L${f(x - 2)} ${f(y - 16)} L${f(x + 2)} ${f(y - 11)} L${f(x + 7)} ${f(y - 14)} L${f(x + 7)} ${f(y + 5)} Z`, '#1a1214', { stroke: DK, sw: 1.8 }); S.path(`M${f(x - 3)} ${f(y + 4)} L${f(x - 2)} ${f(y - 8)}`, 'none', { stroke: '#ff5a1a', sw: 1, op: 0.85 }); S.ell(x, y - 12, 4, 1.6, '#6a6264', { stroke: null, op: 0.7 }); }
+  // Ascheschicht auf Hort und Gerippen, Fluchgold bestäubt
+  S.ell(808, 282, 40, 18, '#8a8284', { stroke: null, op: 0.3 }); S.ell(792, 268, 22, 9, '#8a8284', { stroke: null, op: 0.3 });
+  for (const [x, y, w] of [[-170, 270, 1.2], [1000, 628, 0.85], [40, 650, 0.9]]) S.ell(x + 18 * w, y - 2, 30 * w, 7 * w, '#8a8284', { stroke: null, op: 0.3 });
   // Hort [18..19,4..5] x 770..850, y 250..330: Fluchgold glimmt grün
   S.ell(810, 292, 46, 26, '#a6e04a', { stroke: null, op: 0.16 });
 }

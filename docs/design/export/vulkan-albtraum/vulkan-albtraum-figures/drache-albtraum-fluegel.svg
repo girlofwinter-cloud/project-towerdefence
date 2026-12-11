@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-70 -70 140 140" width="140" height="140"><!-- Ursprung (0,0) = Anker; drache-albtraum-fluegel -->
+<path d="M-4 2 L-28 -22 L-66 -34 Q-58 -12 -64 -4 Q-58 14 -46 16 Q-40 24 -22 24 Q-14 18 -4 2 Z" fill="#e8582e" stroke="#140809" stroke-width="2.6" stroke-linejoin="round"/>
+<path d="M-28 -22 L-64 -4 L-46 16 L-22 24 L-4 2 Z" fill="#b43224" opacity="0.55"/>
+<path d="M-28 -22 L-66 -34" fill="none" stroke="#ffd8b0" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>
+<path d="M-28 -22 L-64 -4" fill="none" stroke="#ffd8b0" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>
+<path d="M-28 -22 L-46 16" fill="none" stroke="#ffd8b0" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>
+<path d="M-28 -22 L-22 24" fill="none" stroke="#ffd8b0" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>
+<path d="M-4 2 L-28 -22 L-66 -34" fill="none" stroke="#ffb472" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity="1"/>
+<path d="M-4 2 L-28 -22 L-66 -34" fill="none" stroke="#140809" stroke-width="0.8" stroke-linecap="round" stroke-linejoin="round" opacity="0.6"/>
+<path d="M-66 -34 l-6 -7 l2 9 Z" fill="#e8dcc2" stroke="#140809" stroke-width="1.2"/>
+</svg>

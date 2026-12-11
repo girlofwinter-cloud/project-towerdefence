@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-70 -70 140 140" width="140" height="140"><!-- Ursprung (0,0) = Anker; feuerball -->
+<path d="M-40 0 C-30 -8 -18 -12 -6 -12 L-6 12 C-18 12 -30 8 -40 0 Z" fill="#e63c10" stroke="#140809" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-30 0 C-22 -5 -14 -8 -6 -8 L-6 8 C-14 8 -22 5 -30 0 Z" fill="#ff7a1f" />
+<circle cx="6" cy="0" r="14" fill="#e63c10" stroke="#140809" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="7" cy="0" r="10" fill="#ff9a2a"/>
+<circle cx="8" cy="0" r="6" fill="#ffd45c"/>
+<circle cx="9" cy="0" r="3" fill="#fff0b4"/>
+</svg>

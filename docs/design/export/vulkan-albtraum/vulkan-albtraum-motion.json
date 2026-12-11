@@ -48,7 +48,7 @@
   },
   "feuerstoss": {
    "periode": 10,
-   "bewegung": "Schleife: 0-6 % Deckkraft 0, Maßstab 0.2; 6-20 % Deckkraft 1, Maßstab 0.2 -> 1; 20-30 % Maßstab 1 <-> 1.06 (flackern), Deckkraft 1; 30-40 % Deckkraft 1 -> 0, Maßstab 1 -> 0.8; 40-100 % Deckkraft 0. Figur wird um Winkel `rot` gedreht (Grad, im Uhrzeigersinn)",
+   "bewegung": "Takt 10 s: 0-6 % unsichtbar, Maßstab 0.2; 20 %: Deckkraft 1, Maßstab 1; 25 %: 1.06; 30 %: 1; 40 %: Deckkraft 0, Maßstab 0.8; drei Zungen mit phase_s 0 / 0.15 / 0.3",
    "pivot": "Mund (0,0)",
    "quelle": "NEU: Feuerstoss des Drachen alle 10 s, ca. 3 s sichtbar"
   },
@@ -81,6 +81,30 @@
    "bewegung": "Maßstab y 0.9 -> 1.12 -> 0.95 -> 1.05, x 1 -> 0.94 -> 1.04, Deckkraft 0.85 -> 1, ease-in-out",
    "pivot": "Unterkante (0,10)",
    "quelle": "wiederverwendet: flamme-kalt (Eiswelt-Albtraum 2i), Glutfarben"
+  },
+  "ball": {
+   "periode": 10,
+   "bewegung": "Takt wie Feuerstoss: 0-12 % unsichtbar; 12 %: Deckkraft 1 am Maul; 12-40 %: Verschiebung (0,0) -> (+85 % der Figurbreite, 0) in Feuerrichtung, Maßstab 1 -> 1.4; 40 %: Deckkraft 0",
+   "pivot": "Mitte",
+   "quelle": "NEU: Feuerball"
+  },
+  "funkenflug": {
+   "periode": 10,
+   "bewegung": "Takt wie Feuerstoss: 0-10 % unsichtbar; 14-30 % Deckkraft 1; 55 % 0; Verschiebung (0,0) -> (+14 %, -10 %) der Figurbreite",
+   "pivot": "Mitte",
+   "quelle": "NEU: Funkenflug"
+  },
+  "puff2": {
+   "periode": 10,
+   "bewegung": "Takt wie Feuerstoss: 0-18 % unsichtbar; 34 %: Deckkraft 0.85, Maßstab 1; 80 %: Deckkraft 0, Maßstab 1.6, Verschiebung (0,-24) px",
+   "pivot": "Mitte",
+   "quelle": "NEU: Glut-Rauchwolke an der Flammenspitze"
+  },
+  "drift": {
+   "periode": 26,
+   "bewegung": "Verschiebung x -14 -> +14 px hin und zurück, Deckkraft 0.55 -> 1 -> 0.55, ease-in-out",
+   "pivot": "Mitte",
+   "quelle": "wiederverwendet: nebel-band (Eiswelt-Albtraum 2i) als Aschewolke"
   }
  },
  "figuren": {
@@ -102,42 +126,6 @@
    "anker": "Mitte (0,0)",
    "klasse": "ringe"
   },
-  "drache-schwanz": {
-   "datei": "vulkan-albtraum-figures/drache-schwanz.svg",
-   "herkunft": "neu",
-   "anker": "Schwanzwurzel (0,0)",
-   "klasse": "schwanz"
-  },
-  "drache-fluegel": {
-   "datei": "vulkan-albtraum-figures/drache-fluegel.svg",
-   "herkunft": "neu",
-   "anker": "Schulter (0,0)",
-   "klasse": "fluegel"
-  },
-  "drache-koerper": {
-   "datei": "vulkan-albtraum-figures/drache-koerper.svg",
-   "herkunft": "neu",
-   "anker": "Körpermitte (0,0), Unterkante y 26",
-   "klasse": "atmen"
-  },
-  "drache-kopf": {
-   "datei": "vulkan-albtraum-figures/drache-kopf.svg",
-   "herkunft": "neu",
-   "anker": "Halsansatz (0,0)",
-   "klasse": "kopf"
-  },
-  "feuer-stoss": {
-   "datei": "vulkan-albtraum-figures/feuer-stoss.svg",
-   "herkunft": "neu",
-   "anker": "Mund (0,0), Flamme zeigt nach +x",
-   "klasse": "feuerstoss"
-  },
-  "rauch-puff": {
-   "datei": "vulkan-albtraum-figures/rauch-puff.svg",
-   "herkunft": "neu",
-   "anker": "Nüster (0,0)",
-   "klasse": "puff"
-  },
   "glut-funke": {
    "datei": "vulkan-albtraum-figures/glut-funke.svg",
    "herkunft": "neu (Glutpunkt mit Hof)",
@@ -158,9 +146,75 @@
   },
   "flamme-glut": {
    "datei": "vulkan-albtraum-figures/flamme-glut.svg",
-   "herkunft": "neu (brennende Ruine, wie flamme-kalt 2i in Glut)",
-   "anker": "Fußpunkt (0,0) = Mitte unten",
+   "herkunft": "neu (große Flamme, drei Zungen, für brennende Ruinen)",
+   "anker": "Mitte (0,0), Fuß bei y=12",
    "klasse": "flacker"
+  },
+  "drache-albtraum-koerper": {
+   "datei": "vulkan-albtraum-figures/drache-albtraum-koerper.svg",
+   "herkunft": "neu (aufgerichteter Rumpf, Glutrot #e8582e, Glutbauch, Rim-Light)",
+   "anker": "Bauchmitte (0,0); Hals oben bei (14,-56)",
+   "klasse": "atmen"
+  },
+  "drache-albtraum-kopf": {
+   "datei": "vulkan-albtraum-figures/drache-albtraum-kopf.svg",
+   "herkunft": "neu (brüllend, Maul offen, Zähne, Glutrachen, gelbe Augen)",
+   "anker": "Halsansatz (0,0); Maulpunkt (64,9)",
+   "klasse": "kopf"
+  },
+  "drache-albtraum-fluegel": {
+   "datei": "vulkan-albtraum-figures/drache-albtraum-fluegel.svg",
+   "herkunft": "neu (Flügel weit gespreizt, Nahseite)",
+   "anker": "Schulter (0,0)",
+   "klasse": "fluegel"
+  },
+  "drache-albtraum-fluegel-fern": {
+   "datei": "vulkan-albtraum-figures/drache-albtraum-fluegel-fern.svg",
+   "herkunft": "neu (Fernseite, dunkler, nach rechts oben)",
+   "anker": "Schulter (0,0)",
+   "klasse": "fluegel"
+  },
+  "drache-albtraum-schwanz": {
+   "datei": "vulkan-albtraum-figures/drache-albtraum-schwanz.svg",
+   "herkunft": "neu (Schwanz mit Spitze, liegt unter dem Rumpf)",
+   "anker": "Schwanzwurzel (0,0)",
+   "klasse": "schwanz"
+  },
+  "feuer-stoss": {
+   "datei": "vulkan-albtraum-figures/feuer-stoss.svg",
+   "herkunft": "neu (Feuerzunge Länge 66, vier Schichten, Flammenzungen)",
+   "anker": "Maulpunkt (0,0), zeigt nach +x",
+   "klasse": "feuerstoss"
+  },
+  "maul-flamme": {
+   "datei": "vulkan-albtraum-figures/maul-flamme.svg",
+   "herkunft": "neu (Flammenzungen am Maul, immer an)",
+   "anker": "Maulpunkt (0,0)",
+   "klasse": "flacker"
+  },
+  "feuerball": {
+   "datei": "vulkan-albtraum-figures/feuerball.svg",
+   "herkunft": "neu (Feuerball mit Schweif)",
+   "anker": "Ball (6,0), fliegt nach +x",
+   "klasse": "ball"
+  },
+  "funkenflug": {
+   "datei": "vulkan-albtraum-figures/funkenflug.svg",
+   "herkunft": "neu (16 Funken entlang der Zunge)",
+   "anker": "Maulpunkt (0,0)",
+   "klasse": "funkenflug"
+  },
+  "glutwolke": {
+   "datei": "vulkan-albtraum-figures/glutwolke.svg",
+   "herkunft": "neu (dunkle Rauchwolke mit Glutunterseite)",
+   "anker": "Mitte (0,0)",
+   "klasse": "puff2"
+  },
+  "asche-band": {
+   "datei": "vulkan-albtraum-figures/asche-band.svg",
+   "herkunft": "neu (Aschewolken-Band, nur Außenrand)",
+   "anker": "Mitte (0,0)",
+   "klasse": "drift"
   }
  },
  "positionen": [
@@ -328,70 +382,6 @@
    "klasse": "glitzer",
    "phase_s": 1.8,
    "periode_s": 2.9
-  },
-  {
-   "figur": "drache-schwanz",
-   "x": 837,
-   "y": 302,
-   "klasse": "schwanz",
-   "phase_s": 0,
-   "periode_s": 3.4,
-   "scale": 1.12
-  },
-  {
-   "figur": "drache-fluegel",
-   "x": 862,
-   "y": 282,
-   "klasse": "fluegel",
-   "phase_s": 0.5,
-   "periode_s": 5,
-   "scale": 1.12
-  },
-  {
-   "figur": "drache-koerper",
-   "x": 867,
-   "y": 298,
-   "klasse": "atmen",
-   "phase_s": 0,
-   "periode_s": 3.6,
-   "scale": 1.12
-  },
-  {
-   "figur": "drache-kopf",
-   "x": 887,
-   "y": 284,
-   "klasse": "kopf",
-   "phase_s": 0,
-   "periode_s": 10,
-   "scale": 1.12
-  },
-  {
-   "figur": "feuer-stoss",
-   "x": 947,
-   "y": 249,
-   "klasse": "feuerstoss",
-   "phase_s": 0,
-   "periode_s": 10,
-   "rot": -80,
-   "scale": 0.95
-  },
-  {
-   "figur": "rauch-puff",
-   "x": 942,
-   "y": 245,
-   "klasse": "puff",
-   "phase_s": 0,
-   "periode_s": 10,
-   "scale": 1.2
-  },
-  {
-   "figur": "rauch-puff",
-   "x": 942,
-   "y": 245,
-   "klasse": "puff",
-   "phase_s": 4.5,
-   "periode_s": 10,
-   "scale": 0.96
   },
   {
    "figur": "gold-glanz",
@@ -747,93 +737,263 @@
   },
   {
    "figur": "flamme-glut",
-   "x": 80,
-   "y": 215,
+   "x": 70,
+   "y": 194,
    "klasse": "flacker",
    "phase_s": 1,
    "periode_s": 0.9,
-   "scale": 0.8,
-   "hinweis": "brennende Ruine (Hindernis)"
+   "scale": 0.75,
+   "hinweis": "brennende Ruine (Hindernis), Flammenhöhe <= 48 px, nur auf der Ruine"
   },
   {
    "figur": "flamme-glut",
-   "x": 118,
-   "y": 196,
+   "x": 100,
+   "y": 190,
    "klasse": "flacker",
    "phase_s": 0.8,
    "periode_s": 0.9,
-   "scale": 0.8,
-   "hinweis": "brennende Ruine (Hindernis)"
+   "scale": 0.85,
+   "hinweis": "brennende Ruine (Hindernis), Flammenhöhe <= 48 px, nur auf der Ruine"
   },
   {
    "figur": "flamme-glut",
-   "x": 300,
-   "y": 600,
+   "x": 124,
+   "y": 196,
    "klasse": "flacker",
    "phase_s": 1.8,
    "periode_s": 0.9,
-   "scale": 0.8,
-   "hinweis": "brennende Ruine (Hindernis)"
+   "scale": 0.7,
+   "hinweis": "brennende Ruine (Hindernis), Flammenhöhe <= 48 px, nur auf der Ruine"
   },
   {
    "figur": "flamme-glut",
-   "x": 340,
+   "x": 290,
+   "y": 586,
+   "klasse": "flacker",
+   "phase_s": 3.1,
+   "periode_s": 0.9,
+   "scale": 0.75,
+   "hinweis": "brennende Ruine (Hindernis), Flammenhöhe <= 48 px, nur auf der Ruine"
+  },
+  {
+   "figur": "flamme-glut",
+   "x": 320,
+   "y": 582,
+   "klasse": "flacker",
+   "phase_s": 2,
+   "periode_s": 0.9,
+   "scale": 0.85,
+   "hinweis": "brennende Ruine (Hindernis), Flammenhöhe <= 48 px, nur auf der Ruine"
+  },
+  {
+   "figur": "flamme-glut",
+   "x": 348,
    "y": 588,
    "klasse": "flacker",
-   "phase_s": 3.1,
+   "phase_s": 1.1,
    "periode_s": 0.9,
-   "scale": 0.8,
-   "hinweis": "brennende Ruine (Hindernis)"
+   "scale": 0.7,
+   "hinweis": "brennende Ruine (Hindernis), Flammenhöhe <= 48 px, nur auf der Ruine"
   },
   {
-   "figur": "asche-flocke",
-   "x": -51,
-   "y": 182,
-   "klasse": "fall",
-   "phase_s": 2.2,
-   "periode_s": 9,
-   "scale": 0.9
+   "figur": "asche-band",
+   "x": -150,
+   "y": 110,
+   "klasse": "drift",
+   "phase_s": 0,
+   "periode_s": 26,
+   "scale": 1.3,
+   "hinweis": "Aschewolke, nur Außenrand"
   },
   {
-   "figur": "asche-flocke",
-   "x": 992,
-   "y": 238,
-   "klasse": "fall",
-   "phase_s": 3.1,
-   "periode_s": 9,
-   "scale": 0.9
+   "figur": "asche-band",
+   "x": -170,
+   "y": 430,
+   "klasse": "drift",
+   "phase_s": 6,
+   "periode_s": 26,
+   "scale": 1.3,
+   "hinweis": "Aschewolke, nur Außenrand"
   },
   {
-   "figur": "asche-flocke",
-   "x": 21,
-   "y": 310,
-   "klasse": "fall",
-   "phase_s": 1,
-   "periode_s": 9,
-   "scale": 0.9
+   "figur": "asche-band",
+   "x": -90,
+   "y": 600,
+   "klasse": "drift",
+   "phase_s": 12,
+   "periode_s": 26,
+   "scale": 1.3,
+   "hinweis": "Aschewolke, nur Außenrand"
   },
   {
-   "figur": "asche-flocke",
-   "x": 1020,
-   "y": 149,
-   "klasse": "fall",
-   "phase_s": 1.8,
-   "periode_s": 9,
-   "scale": 0.9
+   "figur": "asche-band",
+   "x": 1030,
+   "y": 470,
+   "klasse": "drift",
+   "phase_s": 3,
+   "periode_s": 26,
+   "scale": 1.3,
+   "hinweis": "Aschewolke, nur Außenrand"
   },
   {
-   "figur": "asche-flocke",
-   "x": -22,
-   "y": 243,
-   "klasse": "fall",
+   "figur": "asche-band",
+   "x": -40,
+   "y": 20,
+   "klasse": "drift",
+   "phase_s": 9,
+   "periode_s": 26,
+   "scale": 1.3,
+   "hinweis": "Aschewolke, nur Außenrand"
+  },
+  {
+   "figur": "asche-band",
+   "x": 1050,
+   "y": 40,
+   "klasse": "drift",
+   "phase_s": 16,
+   "periode_s": 26,
+   "scale": 1.3,
+   "hinweis": "Aschewolke, nur Außenrand"
+  },
+  {
+   "figur": "drache-albtraum-fluegel-fern",
+   "x": 909,
+   "y": 345,
+   "klasse": "fluegel",
    "phase_s": 1.2,
+   "periode_s": 5,
+   "scale": 1
+  },
+  {
+   "figur": "drache-albtraum-schwanz",
+   "x": 874,
+   "y": 408,
+   "klasse": "schwanz",
+   "phase_s": 0,
+   "periode_s": 3.4,
+   "scale": 1.1
+  },
+  {
+   "figur": "drache-albtraum-koerper",
+   "x": 907,
+   "y": 382,
+   "klasse": "atmen",
+   "phase_s": 0,
+   "periode_s": 3.6,
+   "scale": 1.1
+  },
+  {
+   "figur": "drache-albtraum-fluegel",
+   "x": 894,
+   "y": 345,
+   "klasse": "fluegel",
+   "phase_s": 0.5,
+   "periode_s": 5,
+   "rot": 30,
+   "scale": 0.88
+  },
+  {
+   "figur": "drache-albtraum-kopf",
+   "x": 922,
+   "y": 320,
+   "klasse": "kopf",
+   "phase_s": 0,
+   "periode_s": 10,
+   "rot": -70,
+   "scale": 1.1
+  },
+  {
+   "figur": "feuer-stoss",
+   "x": 956,
+   "y": 258,
+   "klasse": "feuerstoss",
+   "phase_s": 0,
+   "periode_s": 10,
+   "rot": -90,
+   "scale": 2.9
+  },
+  {
+   "figur": "feuer-stoss",
+   "x": 956,
+   "y": 258,
+   "klasse": "feuerstoss",
+   "phase_s": 0.15,
+   "periode_s": 10,
+   "rot": -86,
+   "scale": 2.4
+  },
+  {
+   "figur": "feuer-stoss",
+   "x": 956,
+   "y": 258,
+   "klasse": "feuerstoss",
+   "phase_s": 0.3,
+   "periode_s": 10,
+   "rot": -93,
+   "scale": 2
+  },
+  {
+   "figur": "maul-flamme",
+   "x": 956,
+   "y": 258,
+   "klasse": "flacker",
+   "phase_s": 0,
+   "periode_s": 0.9,
+   "rot": -90,
+   "scale": 0.9
+  },
+  {
+   "figur": "feuerball",
+   "x": 956,
+   "y": 258,
+   "klasse": "ball",
+   "phase_s": 0,
+   "periode_s": 10,
+   "rot": -90,
+   "scale": 1.2
+  },
+  {
+   "figur": "funkenflug",
+   "x": 956,
+   "y": 258,
+   "klasse": "funkenflug",
+   "phase_s": 0,
+   "periode_s": 10,
+   "rot": -90,
+   "scale": 2.5
+  },
+  {
+   "figur": "funkenflug",
+   "x": 956,
+   "y": 258,
+   "klasse": "funkenflug",
+   "phase_s": 0.4,
+   "periode_s": 10,
+   "rot": -87,
+   "scale": 2.2
+  },
+  {
+   "figur": "glutwolke",
+   "x": 945,
+   "y": 40,
+   "klasse": "puff2",
+   "phase_s": 0,
+   "periode_s": 10,
+   "scale": 0.6
+  },
+  {
+   "figur": "asche-flocke",
+   "x": -86,
+   "y": 540,
+   "klasse": "fall",
+   "phase_s": 0.8,
    "periode_s": 9,
    "scale": 0.9
   },
   {
    "figur": "asche-flocke",
-   "x": 919,
-   "y": 399,
+   "x": 949,
+   "y": 398,
    "klasse": "fall",
    "phase_s": 1.6,
    "periode_s": 9,
@@ -841,17 +1001,8 @@
   },
   {
    "figur": "asche-flocke",
-   "x": 10,
-   "y": 140,
-   "klasse": "fall",
-   "phase_s": 3.3,
-   "periode_s": 9,
-   "scale": 0.9
-  },
-  {
-   "figur": "asche-flocke",
-   "x": 953,
-   "y": 355,
+   "x": -80,
+   "y": 166,
    "klasse": "fall",
    "phase_s": 2.8,
    "periode_s": 9,
@@ -859,8 +1010,17 @@
   },
   {
    "figur": "asche-flocke",
-   "x": -11,
-   "y": 184,
+   "x": 940,
+   "y": 510,
+   "klasse": "fall",
+   "phase_s": 0.8,
+   "periode_s": 9,
+   "scale": 0.9
+  },
+  {
+   "figur": "asche-flocke",
+   "x": -3,
+   "y": 293,
    "klasse": "fall",
    "phase_s": 2.4,
    "periode_s": 9,
@@ -868,53 +1028,53 @@
   },
   {
    "figur": "asche-flocke",
-   "x": 993,
-   "y": 276,
+   "x": 983,
+   "y": 435,
    "klasse": "fall",
-   "phase_s": 0.6,
+   "phase_s": 1.1,
    "periode_s": 9,
    "scale": 0.9
   },
   {
    "figur": "asche-flocke",
-   "x": -122,
-   "y": 376,
+   "x": -36,
+   "y": 440,
    "klasse": "fall",
-   "phase_s": 4,
+   "phase_s": 1.8,
    "periode_s": 9,
    "scale": 0.9
   },
   {
    "figur": "asche-flocke",
-   "x": 961,
-   "y": 194,
+   "x": 907,
+   "y": 51,
    "klasse": "fall",
-   "phase_s": 2.9,
+   "phase_s": 2.6,
    "periode_s": 9,
    "scale": 0.9
   },
   {
    "figur": "asche-flocke",
-   "x": -2,
-   "y": 300,
+   "x": 24,
+   "y": 323,
    "klasse": "fall",
-   "phase_s": 2.8,
+   "phase_s": 1.2,
    "periode_s": 9,
    "scale": 0.9
   },
   {
    "figur": "asche-flocke",
-   "x": 921,
-   "y": 427,
+   "x": 986,
+   "y": 467,
    "klasse": "fall",
-   "phase_s": 2.5,
+   "phase_s": 2,
    "periode_s": 9,
    "scale": 0.9
   },
   {
    "figur": "asche-flocke",
-   "x": -10,
-   "y": 118,
+   "x": -20,
+   "y": 172,
    "klasse": "fall",
    "phase_s": 3,
    "periode_s": 9,
@@ -922,10 +1082,190 @@
   },
   {
    "figur": "asche-flocke",
-   "x": 897,
-   "y": 183,
+   "x": 971,
+   "y": 439,
    "klasse": "fall",
-   "phase_s": 2.5,
+   "phase_s": 0.6,
+   "periode_s": 9,
+   "scale": 0.9
+  },
+  {
+   "figur": "asche-flocke",
+   "x": -14,
+   "y": 85,
+   "klasse": "fall",
+   "phase_s": 1.1,
+   "periode_s": 9,
+   "scale": 0.9
+  },
+  {
+   "figur": "asche-flocke",
+   "x": 973,
+   "y": 235,
+   "klasse": "fall",
+   "phase_s": 1.3,
+   "periode_s": 9,
+   "scale": 0.9
+  },
+  {
+   "figur": "asche-flocke",
+   "x": 2,
+   "y": 75,
+   "klasse": "fall",
+   "phase_s": 3.1,
+   "periode_s": 9,
+   "scale": 0.9
+  },
+  {
+   "figur": "asche-flocke",
+   "x": 890,
+   "y": 334,
+   "klasse": "fall",
+   "phase_s": 2.2,
+   "periode_s": 9,
+   "scale": 0.9
+  },
+  {
+   "figur": "asche-flocke",
+   "x": -17,
+   "y": 46,
+   "klasse": "fall",
+   "phase_s": 4,
+   "periode_s": 9,
+   "scale": 0.9
+  },
+  {
+   "figur": "asche-flocke",
+   "x": 1002,
+   "y": 135,
+   "klasse": "fall",
+   "phase_s": 2.3,
+   "periode_s": 9,
+   "scale": 0.9
+  },
+  {
+   "figur": "asche-flocke",
+   "x": -6,
+   "y": 529,
+   "klasse": "fall",
+   "phase_s": 0.6,
+   "periode_s": 9,
+   "scale": 0.9
+  },
+  {
+   "figur": "asche-flocke",
+   "x": 896,
+   "y": 253,
+   "klasse": "fall",
+   "phase_s": 2.8,
+   "periode_s": 9,
+   "scale": 0.9
+  },
+  {
+   "figur": "asche-flocke",
+   "x": -51,
+   "y": 492,
+   "klasse": "fall",
+   "phase_s": 1.6,
+   "periode_s": 9,
+   "scale": 0.9
+  },
+  {
+   "figur": "asche-flocke",
+   "x": 947,
+   "y": 81,
+   "klasse": "fall",
+   "phase_s": 0.2,
+   "periode_s": 9,
+   "scale": 0.9
+  },
+  {
+   "figur": "asche-flocke",
+   "x": 3,
+   "y": 228,
+   "klasse": "fall",
+   "phase_s": 2.9,
+   "periode_s": 9,
+   "scale": 0.9
+  },
+  {
+   "figur": "asche-flocke",
+   "x": 1013,
+   "y": 427,
+   "klasse": "fall",
+   "phase_s": 3.2,
+   "periode_s": 9,
+   "scale": 0.9
+  },
+  {
+   "figur": "asche-flocke",
+   "x": 9,
+   "y": 211,
+   "klasse": "fall",
+   "phase_s": 0.1,
+   "periode_s": 9,
+   "scale": 0.9
+  },
+  {
+   "figur": "asche-flocke",
+   "x": 1002,
+   "y": 353,
+   "klasse": "fall",
+   "phase_s": 3.3,
+   "periode_s": 9,
+   "scale": 0.9
+  },
+  {
+   "figur": "asche-flocke",
+   "x": -95,
+   "y": 556,
+   "klasse": "fall",
+   "phase_s": 1.4,
+   "periode_s": 9,
+   "scale": 0.9
+  },
+  {
+   "figur": "asche-flocke",
+   "x": 888,
+   "y": 319,
+   "klasse": "fall",
+   "phase_s": 1.3,
+   "periode_s": 9,
+   "scale": 0.9
+  },
+  {
+   "figur": "asche-flocke",
+   "x": -55,
+   "y": 213,
+   "klasse": "fall",
+   "phase_s": 0.6,
+   "periode_s": 9,
+   "scale": 0.9
+  },
+  {
+   "figur": "asche-flocke",
+   "x": 952,
+   "y": 408,
+   "klasse": "fall",
+   "phase_s": 0.6,
+   "periode_s": 9,
+   "scale": 0.9
+  },
+  {
+   "figur": "asche-flocke",
+   "x": -39,
+   "y": 300,
+   "klasse": "fall",
+   "phase_s": 3.4,
+   "periode_s": 9,
+   "scale": 0.9
+  },
+  {
+   "figur": "asche-flocke",
+   "x": 979,
+   "y": 357,
+   "klasse": "fall",
+   "phase_s": 0.9,
    "periode_s": 9,
    "scale": 0.9
   },
@@ -934,7 +1274,7 @@
    "x": 950,
    "y": 508,
    "klasse": "funke",
-   "phase_s": 1.5,
+   "phase_s": 0.3,
    "periode_s": 3,
    "scale": 1
   },
@@ -943,7 +1283,7 @@
    "x": 960,
    "y": 470,
    "klasse": "funke",
-   "phase_s": 1.3,
+   "phase_s": 4,
    "periode_s": 3,
    "scale": 1
   },
@@ -952,7 +1292,7 @@
    "x": 990,
    "y": 380,
    "klasse": "funke",
-   "phase_s": 3.4,
+   "phase_s": 1.8,
    "periode_s": 3,
    "scale": 1
   },
@@ -961,7 +1301,7 @@
    "x": 1000,
    "y": 260,
    "klasse": "funke",
-   "phase_s": 0.3,
+   "phase_s": 2.2,
    "periode_s": 3,
    "scale": 1
   },
@@ -970,7 +1310,7 @@
    "x": 930,
    "y": 600,
    "klasse": "funke",
-   "phase_s": 3.1,
+   "phase_s": 2.7,
    "periode_s": 3,
    "scale": 1
   },
@@ -979,7 +1319,7 @@
    "x": 700,
    "y": 560,
    "klasse": "funke",
-   "phase_s": 0.1,
+   "phase_s": 3.5,
    "periode_s": 3,
    "scale": 1
   },
@@ -988,7 +1328,7 @@
    "x": 790,
    "y": 620,
    "klasse": "funke",
-   "phase_s": 2.3,
+   "phase_s": 2.7,
    "periode_s": 3,
    "scale": 1
   },
@@ -997,20 +1337,43 @@
    "x": 1040,
    "y": 150,
    "klasse": "funke",
-   "phase_s": 2.2,
+   "phase_s": 1.1,
    "periode_s": 3,
    "scale": 1
   }
  ],
  "drache": {
-  "name": "Glimmer",
-  "hinweis": "Glimmer ist erwacht: Teile 12 % größer, dunkles Glutrot, Glutbauch, gelbe Augen; Feuerstoss Maßstab 0.95 (Richtung -80 Grad, Mund unverändert, bei 1280 voll sichtbar), Rauch dunkler. Teile in dieser Reihenfolge zeichnen: schwanz, fluegel, koerper, kopf, feuer-stoss, rauch-puff (Positionen oben). Feuer-Takt 10 s: Kopf hebt sich (Klasse kopf), Feuerstoss 0,6 s bis 3 s (feuerstoss), Rauch (puff). Alles im Rand rechts neben dem Tor (x 825..1010, y 190..335), nie über Bauplätzen (Bauplatz [19,5] endet bei x 850, Hindernis Hort).",
+  "name": "Glimmer, erwacht",
+  "hinweis": "Zeichenreihenfolge: fluegel-fern, schwanz, koerper, fluegel (rot 30), kopf (rot -70), dann feuer-stoss (3 Zungen), maul-flamme, feuerball, funkenflug, glutwolke. Körper 10 % größer als Normal (Scale 1.1, kompakt, damit er bei 1280 samt Feuer im Bild bleibt), Glutrot #e8582e, Rim-Light, Glutbauch, Augen #fff060. Er steht im freien Rand rechts unter dem Drachenmaul-Tor; das Tor (x 857..940, y 128..230) bleibt frei. Feuer-Takt 10 s: Kopf hebt sich (kopf), Feuerstoss 0.6 bis 4 s, Ball und Funken im selben Takt, Wolke zum Ende.",
   "mundPunkt": [
-   947,
-   249
+   956,
+   258
   ],
-  "feuerRichtungGrad": -80,
-  "feuerLaengePx": 56
+  "feuerRichtungGrad": -90,
+  "feuerLaengePx": 200,
+  "feuerZone": {
+   "x": [
+    935,
+    978
+   ],
+   "y": [
+    30,
+    258
+   ],
+   "hinweis": "senkrechte schmale Feuersäule rechts neben dem Tor (x 935..978), kein Bauplatz, kein Weg, Tor frei; bei 1280 (sichtbar x -78..978, y 0..660) voll im Bild, Wolke ab y 28"
+  },
+  "flaechenlicht": "keins, Bauplätze nicht abgedunkelt",
+  "koerperZone": {
+   "x": [
+    852,
+    978
+   ],
+   "y": [
+    290,
+    430
+   ],
+   "hinweis": "Flügel nahe Seite nur x >= 852 (rot 30, Scale 0.88), Fernflügel bis x 956; kein Bauplatz [18..19,6..8]"
+  }
  },
  "lichter": {
   "fackeln": [],
@@ -3211,8 +3574,11 @@
    "farbe": "#ffb02a"
   },
   "asche": {
-   "hinweis": "Aschenregen: Figur asche-flocke (Klasse fall), 16 Positionen nur im Außenrand links/rechts; Handy 844: jede zweite. entfällt bei reduced-motion",
+   "hinweis": "Aschenregen: Figur asche-flocke (Klasse fall), 32 Positionen nur im Außenrand links/rechts; Handy 844: jede zweite. entfällt bei reduced-motion",
    "farbe": "#a89a98"
+  },
+  "ruinen": {
+   "hinweis": "Brennende Ruinen: flamme-glut je 3 Stück auf Aschenwacht (x 50..130, y 130..210) und Aschenesse (x 250..370, y 530..610), Flammenhöhe <= 48 px, nur auf den Hindernis-Kacheln"
   }
  },
  "hindernisse": {
