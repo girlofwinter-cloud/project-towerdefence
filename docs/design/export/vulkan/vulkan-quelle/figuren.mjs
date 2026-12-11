@@ -42,6 +42,7 @@ F['feuer-stoss'] =
   + p('M4 -1 C16 -6 30 -6 42 -3 C46 -1 48 0 48 0 C46 2 42 4 38 5 C28 7 16 6 4 2 Z', C.lvC, { stroke: null })
   + p('M6 0 C16 -2 26 -2 32 0 C26 2 16 2 6 1 Z', C.lvH, { stroke: null });
 F['rauch-puff'] = e(0, 0, 5, 4, '#8a7c78', { stroke: INK, sw: 1.4 }) + e(4, -7, 6.4, 5.4, '#9a8c88', { stroke: INK, sw: 1.4 }) + e(0, -15, 8, 6.6, '#aa9c98', { stroke: INK, sw: 1.4 });
+F['glut-ring'] = `<ellipse cx="0" cy="0" rx="14" ry="6" fill="none" stroke="${C.lvH}" stroke-width="1.6"/>`;
 for (const [n, b] of Object.entries(F)) fs.writeFileSync(`${out}/${n}.svg`, wrap(n, b));
 const K = new URL('../../kuestenwacht/figures/', import.meta.url).pathname;
 fs.copyFileSync(`${K}rauch-faden.svg`, `${out}/rauch-faden.svg`);

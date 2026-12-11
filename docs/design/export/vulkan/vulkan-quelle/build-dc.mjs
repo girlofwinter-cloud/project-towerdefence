@@ -2,11 +2,13 @@
 import fs from 'node:fs';
 import { OBST, pathSet, blockedSet, lavaTiles } from './boden.mjs';
 const outDir = process.argv[2];
-const ids = { scene: 'dcca359c8dfca3a4d2095cb16a5ed59e', ref: '71576b915161949cf9be690cccb5ddd0', 'drache-koerper': '67940e6f8067400f7ebfa52c3fa8214e', 'drache-kopf': 'da45eb3093b6bbed740f67801fd23488', 'drache-schwanz': 'ffa54115037f3e0b4c5d632452897a87', 'drache-fluegel': '80c58bb67559dfe8a0dd3669ad6dfcb9', 'feuer-stoss': '0dff900b6bde5fd8076c41d6bc2b20fe', 'rauch-puff': '79ed9740ea264bc4319b0558dc3ff387', 'rauch-faden': '66c2e5261e31e06f815e8fd0bca4ef4a', 'gold-glanz': '8dda575db76e287536ccf7ffd83f86c5', 'glut-funke': 'a90802292210ca36dcd28e66c092c356' };
+const ids = { scene: '825ae7f4d0fb2a851ebcf8ff7d7351fb', bruecke: '0066f58bd71d9ad60e87899b1835eb61', ref: '71576b915161949cf9be690cccb5ddd0', 'drache-koerper': '67940e6f8067400f7ebfa52c3fa8214e', 'drache-kopf': 'da45eb3093b6bbed740f67801fd23488', 'drache-schwanz': 'ffa54115037f3e0b4c5d632452897a87', 'drache-fluegel': '80c58bb67559dfe8a0dd3669ad6dfcb9', 'feuer-stoss': '0dff900b6bde5fd8076c41d6bc2b20fe', 'rauch-puff': '79ed9740ea264bc4319b0558dc3ff387', 'rauch-faden': '66c2e5261e31e06f815e8fd0bca4ef4a', 'gold-glanz': '8dda575db76e287536ccf7ffd83f86c5', 'glut-funke': 'a90802292210ca36dcd28e66c092c356', 'glut-ring': 'a9bca1c3a1bbf33b22e3b035289fd9d0' };
 const url = Object.fromEntries(Object.entries(ids).map(([k, v]) => [k, '/_blob/' + v]));
 const P = pathSet(), B = blockedSet(), LV = lavaTiles().map((p) => p.join(',')), free = 280 - P.size - B.size - LV.length - 1;
 const M = JSON.parse(fs.readFileSync(new URL('../vulkan-motion.json', import.meta.url), 'utf8'));
-const D = { path: [...P], obst: OBST, lava: LV, bridge: ['13,11'], flags: ['0,9'], url, pos: M.positionen.map((p) => ({ figur: p.figur, x: p.x, y: p.y, klasse: p.klasse, scale: p.scale, rot: p.rot, phase_s: p.phase_s, periode_s: p.periode_s })) };
+const G = M.effekte.lavaGlint;
+const glint = [...G.straehnen.map((s) => ({ pts: s.punkte, w: s.breite, c: s.farbe, o: s.deckkraft, da: s.strich, tempo: s.tempo_px_s })), ...G.lavaBaender.map((s) => ({ pts: s.punkte, w: s.breite_px, c: s.farbe, o: s.deckkraft, da: [s.laenge_px, s.abstand_px - s.laenge_px], tempo: s.tempo_px_s }))];
+const D = { glint, path: [...P], obst: OBST, lava: LV, bridge: ['13,11'], flags: ['0,9'], url, pos: M.positionen.map((p) => ({ figur: p.figur, x: p.x, y: p.y, klasse: p.klasse, scale: p.scale, rot: p.rot, phase_s: p.phase_s, periode_s: p.periode_s })) };
 const KEYF = `@keyframes rise{0%{opacity:0;transform:translate(0,0) scale(0.6)}15%{opacity:0.9}100%{opacity:0;transform:translate(40px,-60px) scale(1.5)}}
 @keyframes glitzer{0%{opacity:0.1}50%{opacity:1}100%{opacity:0.1}}
 @keyframes funke{0%{opacity:0;transform:translate(0,0)}20%{opacity:1}100%{opacity:0;transform:translate(10px,-34px)}}
@@ -15,6 +17,8 @@ const KEYF = `@keyframes rise{0%{opacity:0;transform:translate(0,0) scale(0.6)}1
 @keyframes schwanz{0%{transform:rotate(-7deg)}100%{transform:rotate(7deg)}}
 @keyframes fluegel{0%{transform:rotate(0deg)}40%{transform:rotate(-7deg)}75%{transform:rotate(3deg)}100%{transform:rotate(0deg)}}
 @keyframes feuerstoss{0%,6%{opacity:0;transform:scale(0.2)}20%{opacity:1;transform:scale(1)}25%{transform:scale(1.06)}30%{opacity:1;transform:scale(1)}40%{opacity:0;transform:scale(0.8)}100%{opacity:0;transform:scale(0.8)}}
+@keyframes ringe{0%{opacity:0.9;transform:scale(0.3)}100%{opacity:0;transform:scale(2.4)}}
+@keyframes dashmove{to{stroke-dashoffset:var(--per)}}
 @keyframes puff{0%,5%{opacity:0;transform:translate(0,0) scale(0.6)}6%{opacity:0.9}45%{opacity:0;transform:translate(14px,-34px) scale(1.5)}100%{opacity:0}}
 .a-rise{animation:rise 6s linear infinite}
 .a-glitzer{animation:glitzer 3s ease-in-out infinite}
@@ -24,6 +28,8 @@ const KEYF = `@keyframes rise{0%{opacity:0;transform:translate(0,0) scale(0.6)}1
 .a-schwanz{animation:schwanz 3.4s ease-in-out infinite alternate;transform-origin:50% 50%}
 .a-fluegel{animation:fluegel 5s ease-in-out infinite;transform-origin:50% 50%}
 .a-feuerstoss{animation:feuerstoss 10s linear infinite;transform-origin:50% 50%}
+.a-ringe{animation:ringe 3s linear infinite;transform-origin:50% 50%}
+.a-dash{animation:dashmove 10s linear infinite}
 .a-puff{animation:puff 10s linear infinite;transform-origin:50% 50%}
 @media (prefers-reduced-motion: reduce){img{animation:none !important}}`;
 const info = `Raster: blau = Weg (${P.size} Kacheln), rot = die ${B.size} Hindernis-Kacheln (Glutberg [5..8,0..1], Ruine der Aschenwacht [0..1,2..3], Drachenrippen [6..8,4..5], Alter Brandbaum [1,8], Basaltsäulen [14..15,5..6], Glutkristalle [11..12,9..10], Obsidianspitzen [17..18,0..1], Der Hort [18..19,4..5], Wächterfels [18,8], Drachennest [0..1,12..13], Ruine der Aschenesse [5..7,12..13]), orange = Lava (${LV.length} Kacheln: Fluss und 4 Tümpel, Brücke [13,11] ist Weg), magenta = Wellenfahne [0,9]. ${free} freie Bauplätze. Weg, Lava, Brücke und Fahne unverändert; die Hindernis-Kacheln sind ein Vorschlag, der Mensch entscheidet die Logik nach dem Spieltest.`;

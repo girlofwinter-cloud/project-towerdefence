@@ -39,12 +39,13 @@ export function hinten(S, cl) {
   nordwand(S);
   feuerberg(S);
   glutsee(S);
+  strom(S);
 }
 // Lavastrom vom Krater die rechte Flanke hinab in den Glutsee (nur Rand, x > 850, berührt keine Feldkachel)
-export const stromCl = () => rpoly([[990, 30], [1014, 74], [978, 124], [1010, 178], [1040, 232], [1008, 292], [976, 342], [1008, 392], [974, 442], [944, 484], [950, 526]], 20, 5);
+export const stromCl = () => rpoly([[990, 30], [1014, 74], [978, 124], [1010, 178], [1040, 232], [1008, 292], [976, 342], [1008, 392], [974, 442], [944, 484], [950, 530], [952, 566]], 20, 5);
 // Breite entlang des Stroms: schmal am Krater, wechselnd, zum See hin Delta
-const stromW = (s, L) => 3.2 + 1.6 * Math.sin(s * 0.032) + 1.1 * Math.sin(s * 0.09 + 1) + Math.max(0, (s - (L - 70)) / 70) * 9;
-const stromBand = (pts, ex) => { const L = pts[pts.length - 1].s, A = [], B = []; for (let i = 0; i < pts.length; i++) { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)], tl = Math.hypot(b.x - a.x, b.y - a.y) || 1, nx = -(b.y - a.y) / tl, ny = (b.x - a.x) / tl, w = Math.max(0.8, stromW(pts[i].s, L) + ex); A.push([pts[i].x + nx * w, pts[i].y + ny * w]); B.push([pts[i].x - nx * w, pts[i].y - ny * w]); } return poly(A, B); };
+const stromW = (s, L) => 3.2 + 1.6 * Math.sin(s * 0.032) + 1.1 * Math.sin(s * 0.09 + 1);
+const stromBand = (pts, ex, L = pts[pts.length - 1].s) => { const A = [], B = []; for (let i = 0; i < pts.length; i++) { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)], tl = Math.hypot(b.x - a.x, b.y - a.y) || 1, nx = -(b.y - a.y) / tl, ny = (b.x - a.x) / tl, w = Math.max(0.8, stromW(pts[i].s, L) + ex); A.push([pts[i].x + nx * w, pts[i].y + ny * w]); B.push([pts[i].x - nx * w, pts[i].y - ny * w]); } return poly(A, B); };
 function feuerberg(S) {
   const by = 336;
   S.ell(1000, by + 6, 270, 12, C.shade);
@@ -64,28 +65,6 @@ function feuerberg(S) {
   S.path(`M${cx - 40} ${cy + 1} Q${cx - 33} ${cy - 6} ${cx - 20} ${cy - 7}`, null, { stroke: C.rockL, sw: 2.4, op: 0.8 });
   anim(S, 'rauch-faden', cx - 10, cy - 2, 'rise', { phase_s: 0.6, periode_s: 6, scale: 1.3 }); anim(S, 'rauch-faden', cx + 8, cy - 2, 'rise', { phase_s: 3.6, periode_s: 6, scale: 1.3 });
   S.lights.lava.push({ x: cx, y: cy + 5, r: 36, was: 'Krater Feuerberg' });
-  // Lavastrom die rechte Flanke hinab zum Glutsee
-  const pts = stromCl(), LL = pts[pts.length - 1].s;
-  // Rinne im Fels/Boden, Glühen, Krustenrand, Lava mit hellem Kern
-  S.path(stromBand(pts, 6), C.rockDD, { stroke: null, op: 0.4 });
-  S.path(stromBand(pts, 4.6), C.glow, { stroke: null, op: 0.1 });
-  S.path(stromBand(pts, 2.6), INK, { stroke: null }); S.path(stromBand(pts, 1.4), C.plate, { stroke: null }); S.path(stromBand(pts, 0), C.lvD, { stroke: null });
-  S.path(stromBand(pts, -1.2), C.lv, { stroke: null }); S.path(stromBand(pts, -2.6), C.lvC, { stroke: null, op: 0.9 });
-  // Seitenarme (dünn, enden in kleinen Lachen)
-  for (const [i0, dx, dy, dx2, dy2] of [[34, 44, 22, 18, 40], [72, 34, 16, 18, 34]]) {
-    const p0 = pts[Math.min(i0, pts.length - 1)], arm = rpoly([[p0.x, p0.y], [p0.x + dx, p0.y + dy], [p0.x + dx + dx2, p0.y + dy + dy2]], 12, 5);
-    const band = (w) => { const A = [], B = []; arm.forEach((p, i) => { const a = arm[Math.max(0, i - 1)], b = arm[Math.min(arm.length - 1, i + 1)], tl = Math.hypot(b.x - a.x, b.y - a.y) || 1, nx = -(b.y - a.y) / tl, ny = (b.x - a.x) / tl, ww = Math.max(0.5, w * (1 - 0.6 * i / arm.length)); A.push([p.x + nx * ww, p.y + ny * ww]); B.push([p.x - nx * ww, p.y - ny * ww]); }); return poly(A, B); };
-    S.path(band(4.4), INK, { stroke: null }); S.path(band(3.2), C.plate, { stroke: null }); S.path(band(2), C.lv, { stroke: null }); S.path(band(0.9), C.lvC, { stroke: null });
-    const e = arm[arm.length - 1]; S.ell(e.x, e.y, 5, 3.4, INK); S.ell(e.x, e.y, 3.6, 2.2, C.lv); S.ell(e.x, e.y, 1.8, 1, C.lvC);
-  }
-  // Krustenplatten, Blasen, Spritzer entlang des Stroms
-  const rr = rng(19);
-  for (let s = 18; s < LL - 60; s += 20 + rr() * 22) {
-    const p = at(pts, s), q = rr();
-    if (q < 0.45) S.path(blob(p.x + (rr() - 0.5) * 3, p.y, 2.4 + rr() * 1.6, 1.4 + rr(), Math.round(s), 6, 0.2), C.plate, { sw: 1.1 });
-    else if (q < 0.75) S.circ(p.x + (rr() - 0.5) * 3, p.y, 1 + rr() * 0.8, C.lvH, { stroke: C.lvD, sw: 0.7 });
-    else S.circ(p.x + (rr() < 0.5 ? -1 : 1) * (7 + rr() * 5), p.y + (rr() - 0.5) * 8, 1.3 + rr() * 0.9, C.lv, { stroke: INK, sw: 0.8 });
-  }
   // Tor: Drachenmaul im Fels, Weg läuft hinein
   const gx = 898;
   S.path(`M858 224 L858 170 Q858 128 ${gx} 128 Q938 128 938 170 L938 224 Z`, C.stone, { sw: 3.4 });
@@ -109,6 +88,36 @@ function feuerberg(S) {
   // Geröll am Fuß
   brocken(S, 862, by + 8, 14, 11, 401); brocken(S, 1060, by + 14, 20, 14, 402); brocken(S, 1180, by + 20, 18, 13, 403); brocken(S, 950, by + 12, 9, 7, 404);
 }
+function strom(S) {
+  const all = stromCl(), LL = all[all.length - 1].s, pts = all.filter((p) => p.y <= 522);
+  // Rinne im Fels/Boden, Glühen, Krustenrand, Lava mit hellem Kern
+  S.path(stromBand(pts, 6, LL), C.rockDD, { stroke: null, op: 0.4 });
+  S.path(stromBand(pts, 4.6, LL), C.glow, { stroke: null, op: 0.1 });
+  S.path(stromBand(pts, 2.6, LL), INK, { stroke: null }); S.path(stromBand(pts, 1.4, LL), C.plate, { stroke: null }); S.path(stromBand(pts, 0, LL), C.lvD, { stroke: null });
+  S.path(stromBand(pts, -1.2, LL), C.lv, { stroke: null }); S.path(stromBand(pts, -2.6, LL), C.lvC, { stroke: null, op: 0.9 });
+  // Einlauf: gleich breiter Flicken in Seefarben durchbricht Kruste und Steinring und geht in die Seefläche über (keine Spitze, kein Rand im See)
+  const patch = all.filter((p) => p.y >= 470 && p.y <= 556), wE = 3.7;
+  const cb = (w, ps) => { const A = [], B = []; ps.forEach((p, i) => { const a = ps[Math.max(0, i - 1)], b = ps[Math.min(ps.length - 1, i + 1)], tl = Math.hypot(b.x - a.x, b.y - a.y) || 1, nx = -(b.y - a.y) / tl, ny = (b.x - a.x) / tl; A.push([p.x + nx * w, p.y + ny * w]); B.push([p.x - nx * w, p.y - ny * w]); }); return poly(A, B); };
+  S.path(cb(wE + 0.4, patch.filter((p) => p.y <= 546)), C.lvD, { stroke: null }); S.path(cb(wE - 1.2, patch), C.lv, { stroke: null }); S.path(cb(wE - 2.6, patch.filter((p) => p.y <= 536)), C.lvC, { stroke: null, op: 0.9 });
+  for (const [rx, ry, op] of [[14, 5.6, 0.7], [24, 9.4, 0.45], [35, 13.6, 0.25]]) S.ell(951, 556, rx, ry, 'none', { stroke: C.lvH, sw: 1.4, op });
+  // Seitenarme (dünn, enden in kleinen Lachen)
+  for (const [i0, dx, dy, dx2, dy2] of [[34, 44, 22, 18, 40], [72, 34, 16, 18, 34]]) {
+    const p0 = pts[Math.min(i0, pts.length - 1)], arm = rpoly([[p0.x, p0.y], [p0.x + dx, p0.y + dy], [p0.x + dx + dx2, p0.y + dy + dy2]], 12, 5);
+    const band = (w) => { const A = [], B = []; arm.forEach((p, i) => { const a = arm[Math.max(0, i - 1)], b = arm[Math.min(arm.length - 1, i + 1)], tl = Math.hypot(b.x - a.x, b.y - a.y) || 1, nx = -(b.y - a.y) / tl, ny = (b.x - a.x) / tl, ww = Math.max(0.5, w * (1 - 0.6 * i / arm.length)); A.push([p.x + nx * ww, p.y + ny * ww]); B.push([p.x - nx * ww, p.y - ny * ww]); }); return poly(A, B); };
+    S.path(band(4.4), INK, { stroke: null }); S.path(band(3.2), C.plate, { stroke: null }); S.path(band(2), C.lv, { stroke: null }); S.path(band(0.9), C.lvC, { stroke: null });
+    const e = arm[arm.length - 1]; S.ell(e.x, e.y, 5, 3.4, INK); S.ell(e.x, e.y, 3.6, 2.2, C.lv); S.ell(e.x, e.y, 1.8, 1, C.lvC);
+  }
+  // Krustenplatten, Blasen, Spritzer entlang des Stroms
+  const rr = rng(19);
+  for (let s = 18; s < LL - 50; s += 20 + rr() * 22) {
+    const p = at(all, s), q = rr();
+    if (p.y > 505) continue;
+    const sd = rr() < 0.5 ? -1 : 1, a2 = p.ang + Math.PI / 2, off = stromW(s, LL) + 3.2 + rr() * 2;
+    const qx = p.x + Math.cos(a2) * off * sd, qy = p.y + Math.sin(a2) * off * sd;
+    if (q < 0.6) S.path(blob(qx, qy, 2.2 + rr() * 1.4, 1.3 + rr() * 0.6, Math.round(s), 6, 0.2), C.plate, { sw: 1 });
+    else S.circ(qx, qy, 1.2 + rr() * 0.8, C.lv, { stroke: INK, sw: 0.8 });
+  }
+}
 function glutsee(S) {
   // Hindernis-See im Feld rechts unten ([18..19,11], [17..19,12..13]); keine Spiel-Lava. Ruhiger als der Fluss, mit Steinring und Goldglanz am Ufer.
   const cx = 852, cy = 576, rx = 128, ry = 68;
@@ -128,9 +137,7 @@ function glutsee(S) {
     if (x < 745 || (y > 625) || Math.hypot(x - 950, y - 528) < 34) continue;
     brocken(S, x, y + 3, 7 + (a % 3) * 2, 5 + (a % 2) * 2, 700 + a, C.rock, C.rockL, C.rockD);
   }
-  // Mündung: Delta aus drei Zungen, Strom fließt ohne Kante in den See
-  for (const [x, y, w, h, c] of [[950, 530, 18, 11, C.plate], [950, 531, 15, 8.4, C.lvD], [950, 532, 12, 6.6, C.lv], [950, 532, 7, 3.6, C.lvC], [930, 538, 9, 5, C.lvD], [930, 538, 6.4, 3.4, C.lv], [972, 536, 9, 5, C.lvD], [972, 536, 6.4, 3.4, C.lv]]) S.ell(x, y, w, h, c);
-  anim(S, 'rauch-faden', 944, 520, 'rise', { phase_s: 0.5, periode_s: 6, scale: 0.8 }); anim(S, 'rauch-faden', 962, 524, 'rise', { phase_s: 3.3, periode_s: 6, scale: 0.7 });
+  for (const ph of [0, 1, 2]) anim(S, 'glut-ring', 951, 558, 'ringe', { phase_s: ph, periode_s: 3 });
   // Goldglanz am Ufer: Münzen, Funkeln
   for (const [x, y] of [[760, 506], [770, 516], [748, 524], [906, 506], [930, 530]]) S.ell(x, y, 2.8, 1.7, C.goldL, { stroke: C.goldDD, sw: 0.9 });
   anim(S, 'gold-glanz', 764, 512, 'glitzer', { phase_s: 0.7, periode_s: 3.1 }); anim(S, 'gold-glanz', 920, 516, 'glitzer', { phase_s: 1.9, periode_s: 2.7 });

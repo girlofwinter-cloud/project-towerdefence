@@ -1,7 +1,7 @@
 // Baut alle Exportdateien: node export.mjs <ausgabeordner> (z. B. ../ = docs/design/export/vulkan)
 import fs from 'node:fs'; import { execFileSync } from 'node:child_process';
 const out = process.argv[2]; fs.mkdirSync(out, { recursive: true });
-execFileSync('node', ['scene.mjs', `${out}/vulkan-scene.svg`, `${out}/_a.json`], { stdio: 'inherit' });
+execFileSync('node', ['scene.mjs', `${out}/vulkan-scene.svg`, `${out}/_a.json`, `${out}/vulkan-bruecke.svg`], { stdio: 'inherit' });
 execFileSync('node', ['figuren.mjs', `${out}/_fig`], { stdio: 'inherit' });
 fs.rmSync(`${out}/vulkan-figures`, { recursive: true, force: true }); fs.renameSync(`${out}/_fig`, `${out}/vulkan-figures`);
 execFileSync('node', ['motion.mjs', `${out}/_m`], { stdio: 'inherit' });

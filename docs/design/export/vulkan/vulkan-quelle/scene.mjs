@@ -23,5 +23,6 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href &
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-340 -10 1580 680" width="1580" height="680">\n${S.out.join('\n')}\n</svg>\n`;
   fs.writeFileSync(process.argv[2], svg);
   if (process.argv[3]) fs.writeFileSync(process.argv[3], JSON.stringify(S.anims, null, 1));
+  if (process.argv[4]) { const B = new Scene(); B.anims = []; B.lights = { fackeln: [], glanz: [], lava: [] }; bridge(B); fs.writeFileSync(process.argv[4], `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-340 -10 1580 680" width="1580" height="680">\n${B.out.join('\n')}\n</svg>\n`); }
   console.log('bytes', svg.length, 'anims', S.anims.length);
 }
