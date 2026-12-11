@@ -1102,3 +1102,8 @@ Nachtrag: Beide Albtraum-Entwürfe als Design-Artefakt (https://claude.ai/artifa
 ## 2026-12-11 Zangenangriff Erntefest (Variante B) in Normal und Albtraum (Branch agent/brief-zangenangriff-erntefest)
 - Umgesetzt: Szenen `src/scenes/fork-scene.js` und `fork-nightmare-scene.js` (aus den Exportdateien erzeugt), Bewegung `src/painted-fork.js` (Klassen der Küstenwache), `MAPS.fork`: 56 Hindernisse (13 Gruppen), 167 Bauplätze, `scene: 'fork'`; Albtraum "Fest verwüstet" ersetzt die verbrannte Steppe (`nm-maps/fork.js` nur noch Rückfall-Palette).
 - Tests: neu `tests/fork-erntefest.test.js`, e2e `tests/e2e/fork-erntefest.test.mjs` (grün), `test:balance` grün; angepasst: B-103, canBuild-Fork, Bau-Meldung, Bauplatzzahl 219 -> 167, B-261 (fork aus Tageseffekten/Teilchenzahl). Gelöscht mit Freigabe des Menschen (11.12.): 3 Tests zur alten Steppe (decor B-204, nm-maps-k1 B-197 Wegrisse, nm-maps-k2 B-194 Marken).
+
+## 2026-12-11 · Wiese-Albtraum neu "Der Fluch von Lindenbach" (designer, Branch agent/brief-wiese-albtraum-neu)
+- Ergebnis: Delta auf Wiese neu V1 unter `docs/design/export/wiese-albtraum/` (Szene 572 KB, Bewegung, 15 Figuren, Generator), Bauvorlage `elemente/Karte-Wiese-Albtraum-Neu.md`, Brief `briefs/wiese-albtraum-neu.md`, Index 2g, Fläche: Board "Albtraum" in der Wiese-neu-Fläche. 17 Hindernis-Kacheln verfallen/verflucht an derselben Stelle, 211 Bauplätze, Weg unverändert.
+- Entscheidungen: eine Variante, eine Runde plus eine Rand-Nachbesserung; alter Albtraum (Spukbäume, Augen, Pilze) und Effekte aus 2c/2e wiederverwendet; Einbau und Balancing offen (Mensch).
+- Tests: keine (nur Doku/Export).
