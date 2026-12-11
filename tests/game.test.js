@@ -56,7 +56,7 @@ test('Bauen: kostet Gold, kein Doppelbau, kein Bau ohne Gold', () => {
   assert.equal(s.gold, START_GOLD - TOWER_TYPES.arrow.cost);
   assert.equal(buildTower(s, 'arrow', 0, 0).ok, false);
   s.gold = 10;
-  assert.equal(buildTower(s, 'sniper', 2, 0).reason, 'Nicht genug Gold'); // B-104: [1,0] ist seitdem Fluss
+  assert.equal(buildTower(s, 'sniper', 4, 0).reason, 'Nicht genug Gold'); // B-104: [1,0] ist seitdem Fluss; Wiese neu: [2,0] ist die Mühle
 });
 
 test('Bauen: außerhalb des Felds verboten', () => {
@@ -889,7 +889,8 @@ test('B-103: jede Karte hat 2 bis 4 Hindernisse, nie auf Weg/Tor/Ziel, canBuild 
     else if (m.city) assert.equal(m.obstacles.length, 12, `${id}: Felsen und Häuser`);
     // B-303b (Mensch 08.12.): Weihnachtsdorf sperrt Tannenbaum, Lebkuchenhaus, Karussell und Lagerfeuer (34 Kacheln samt den 4 kleinen Hindernissen)
     // Zangenangriff Erntefest (Variante B, Mensch 11.12.): 56 Kacheln der großen Bauten im Feld
-    else if (m.obstacleGroups) assert.equal(m.obstacles.length, id === 'fork' ? 56 : 34, `${id}: Kacheln der großen Bauten`);
+    // Wiese neu (Brief wiese-neu): 17 Kacheln (Findling, Mühle, Linde, Bienenstand, Kirschbaum, Koppel, Torturm, Wachhaus)
+    else if (m.obstacleGroups) assert.equal(m.obstacles.length, { fork: 56, meadow: 17 }[id] ?? 34, `${id}: Kacheln der großen Bauten`);
     else assert.ok(m.obstacles.length >= 2 && m.obstacles.length <= 4, `${id}: ${m.obstacles.length} Hindernisse`);
     const s = createGame({ mapId: id });
     assert.equal(s.obstacles.size, m.obstacles.length);
@@ -901,7 +902,7 @@ test('B-103: jede Karte hat 2 bis 4 Hindernisse, nie auf Weg/Tor/Ziel, canBuild 
       for (const [ec, er] of ends) assert.ok(Math.max(Math.abs(ec - c), Math.abs(er - r)) > 1, `${id} ${c},${r} an Tor/Ziel ${ec},${er}`);
       const res = canBuild(s, c, r);
       assert.equal(res.ok, false, `${id} ${c},${r} bebaubar`);
-      assert.match(res.reason, /Baum|Fels|Reifenstapel|Berg|Gebäude/); // race: Reifenstapel (Mensch, 04.12.); mine: Berg (B-282); fork: Gebäude (Erntefest)
+      assert.match(res.reason, /Baum|Fels|Reifenstapel|Berg|Gebäude|Findling/); // race: Reifenstapel (Mensch, 04.12.); mine: Berg (B-282); fork: Gebäude (Erntefest)
     }
   }
 });
@@ -1988,11 +1989,11 @@ test('B-104: canBuild lehnt Wasser ab ("Hier ist Wasser"), kein Gold weg; Gegner
   assert.ok(e.x > 2 * TILE, 'Goblin hat die Brücke überquert');
 });
 
-test('Stil 1: Wiese hat nach dem Umbau von Fluss und See gleich viele Bauplätze wie vorher (226), 13 Wasserkacheln', () => {
+test('Stil 1: Wiese hat nach dem Umbau von Fluss und See und den 17 Hindernissen der Szene 211 Bauplätze (vorher 226), 13 Wasserkacheln', () => {
   const s = createGame({ mapId: 'meadow' });
   let n = 0;
   for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) if (canBuild(s, c, r).ok) n++;
-  assert.equal(n, 226);
+  assert.equal(n, 211);
   assert.equal(s.water.size, 13);
 });
 
@@ -4306,7 +4307,8 @@ test('Bau-Meldung je Karte: Reifenstapel und Kiesbett auf race, Kapelle auf dem 
   assert.equal(canBuild(createGame({ mapId: 'graveyard' }), 18, 4).reason, 'Hier steht eine Kapelle, ein Baum oder ein Fels');
   assert.equal(OBSTACLE_REASON, 'Hier wächst ein Baum oder liegt ein Fels');
   assert.equal(canBuild(createGame({ mapId: 'fork' }), 12, 0).reason, 'Hier steht ein Gebäude, ein Feld oder ein Festtisch'); // Erntefest
-  for (const id of ['meadow', 'ice', 'volcano']) {
+  assert.equal(canBuild(createGame({ mapId: 'meadow' }), 8, 1).reason, 'Hier steht ein Findling, eine Mühle, ein Baum oder ein Gebäude'); // Wiese neu
+  for (const id of ['ice', 'volcano']) {
     const s = createGame({ mapId: id });
     const [c, r] = MAPS[id].obstacles[0];
     assert.deepEqual(canBuild(s, c, r), { ok: false, reason: OBSTACLE_REASON }, id);

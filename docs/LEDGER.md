@@ -1107,3 +1107,8 @@ Nachtrag: Beide Albtraum-Entwürfe als Design-Artefakt (https://claude.ai/artifa
 - Ergebnis: Delta auf Wiese neu V1 unter `docs/design/export/wiese-albtraum/` (Szene 572 KB, Bewegung, 15 Figuren, Generator), Bauvorlage `elemente/Karte-Wiese-Albtraum-Neu.md`, Brief `briefs/wiese-albtraum-neu.md`, Index 2g, Fläche: Board "Albtraum" in der Wiese-neu-Fläche. 17 Hindernis-Kacheln verfallen/verflucht an derselben Stelle, 211 Bauplätze, Weg unverändert.
 - Entscheidungen: eine Variante, eine Runde plus eine Rand-Nachbesserung; alter Albtraum (Spukbäume, Augen, Pilze) und Effekte aus 2c/2e wiederverwendet; Einbau und Balancing offen (Mensch).
 - Tests: keine (nur Doku/Export).
+
+## Wiese neu "Aufbruch in Lindenbach" + Albtraum "Der Fluch von Lindenbach" eingebaut (Branch agent/wiese-neu-einbau, 11.12.)
+- Szenen src/scenes/meadow-scene.js und meadow-nightmare-scene.js (aus Export wiese/ und wiese-albtraum/), Bewegung src/painted-meadow.js (neue Klassen swing, summ, blatt, blink in MEADOW_MOTION, Handy-Auswahl compact), 17 Hindernisse als obstacleGroups, 211 Bauplätze; nm-maps/meadow.js nur noch Rückfall-Palette.
+- Doppelzeichnen: Karten mit theme.painted.scene werden über rasterizeScene gezeichnet, render-painted.js (Fluss/See/Brücke/Burg) läuft für Wiese nicht mehr; alte Rand-Deko-Tests (B-195) angepasst, neue Tests tests/meadow-lindenbach.test.js.
+- Offen: B-103 (Hindernisse nie neben Tor/Ziel) rot, da Torturm [19,10] und Wachhaus [19,12] das Ziel [19,11] flankieren; Mensch entscheidet.
