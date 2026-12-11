@@ -49,24 +49,24 @@ for (const [x, y] of [[330, 80], [660, 300]]) add('augenpaar-glut', x, y, 'blink
 for (const [x, y, s] of [[70, 194, 0.75], [100, 190, 0.85], [124, 196, 0.7], [290, 586, 0.75], [320, 582, 0.85], [348, 588, 0.7]]) add('flamme-glut', x, y, 'flacker', { periode_s: 0.9, scale: s, hinweis: 'brennende Ruine (Hindernis), Flammenhöhe <= 48 px, nur auf der Ruine' });
 for (const [x, y, ph] of [[-150, 110, 0], [-170, 430, 6], [-90, 600, 12], [1030, 470, 3], [-40, 20, 9], [1050, 40, 16]]) add('asche-band', x, y, 'drift', { periode_s: 26, scale: 1.3, phase_s: ph, hinweis: 'Aschewolke, nur Außenrand' });
 // Drache A3: kompakt, steht im freien Rand rechts unter dem Tor (x 850..978, y 240..430), Feuer senkrecht rechts neben dem Tor, Scale 1.1
-const B = [907, 382];
-P.push({ figur: 'drache-albtraum-fluegel-fern', x: 909, y: 345, klasse: 'fluegel', phase_s: 1.2, periode_s: 5, scale: 1.0 });
-P.push({ figur: 'drache-albtraum-schwanz', x: 874, y: 408, klasse: 'schwanz', phase_s: 0, periode_s: 3.4, scale: 1.1 });
+const B = [867, 382];
+P.push({ figur: 'drache-albtraum-fluegel-fern', x: 869, y: 345, klasse: 'fluegel', phase_s: 1.2, periode_s: 5, scale: 1.0 });
+P.push({ figur: 'drache-albtraum-schwanz', x: 834, y: 408, klasse: 'schwanz', phase_s: 0, periode_s: 3.4, scale: 1.1 });
 P.push({ figur: 'drache-albtraum-koerper', x: B[0], y: B[1], klasse: 'atmen', phase_s: 0, periode_s: 3.6, scale: 1.1 });
-P.push({ figur: 'drache-albtraum-fluegel', x: 894, y: 345, klasse: 'fluegel', phase_s: 0.5, periode_s: 5, rot: 30, scale: 0.88 });
-P.push({ figur: 'drache-albtraum-kopf', x: 922, y: 320, klasse: 'kopf', phase_s: 0, periode_s: 10, rot: -70, scale: 1.1 });
-for (const [ph, rot, sc] of [[0, -90, 2.9], [0.15, -86, 2.4], [0.3, -93, 2.0]]) P.push({ figur: 'feuer-stoss', x: 956, y: 258, klasse: 'feuerstoss', phase_s: ph, periode_s: 10, rot, scale: sc });
-P.push({ figur: 'maul-flamme', x: 956, y: 258, klasse: 'flacker', phase_s: 0, periode_s: 0.9, rot: -90, scale: 0.9 });
-P.push({ figur: 'feuerball', x: 956, y: 258, klasse: 'ball', phase_s: 0, periode_s: 10, rot: -90, scale: 1.2 });
-P.push({ figur: 'funkenflug', x: 956, y: 258, klasse: 'funkenflug', phase_s: 0, periode_s: 10, rot: -90, scale: 2.5 });
-P.push({ figur: 'funkenflug', x: 956, y: 258, klasse: 'funkenflug', phase_s: 0.4, periode_s: 10, rot: -87, scale: 2.2 });
+P.push({ figur: 'drache-albtraum-fluegel', x: 854, y: 345, klasse: 'fluegel', phase_s: 0.5, periode_s: 5, rot: 30, scale: 0.88 });
+P.push({ figur: 'drache-albtraum-kopf', x: 882, y: 320, klasse: 'kopf', phase_s: 0, periode_s: 10, rot: -50, scale: 1.3 });
+for (const [ph, rot, sc] of [[0, -90, 2.9], [0.15, -86, 2.4], [0.3, -93, 2.0]]) P.push({ figur: 'feuer-stoss', x: 946, y: 264, klasse: 'feuerstoss', phase_s: ph, periode_s: 10, rot, scale: sc });
+P.push({ figur: 'maul-flamme', x: 946, y: 264, klasse: 'flacker', phase_s: 0, periode_s: 0.9, rot: -90, scale: 0.9 });
+P.push({ figur: 'feuerball', x: 946, y: 264, klasse: 'ball', phase_s: 0, periode_s: 10, rot: -90, scale: 1.2 });
+P.push({ figur: 'funkenflug', x: 946, y: 264, klasse: 'funkenflug', phase_s: 0, periode_s: 10, rot: -90, scale: 2.5 });
+P.push({ figur: 'funkenflug', x: 946, y: 264, klasse: 'funkenflug', phase_s: 0.4, periode_s: 10, rot: -87, scale: 2.2 });
 P.push({ figur: 'glutwolke', x: 945, y: 40, klasse: 'puff2', phase_s: 0, periode_s: 10, scale: 0.6 });
 for (let i = 0; i < 32; i++) { const left = i % 2 === 0; add('asche-flocke', left ? -125 + r() * 150 : 885 + r() * 140, 40 + r() * 520, 'fall', { periode_s: 9, scale: 0.9 }); }
 for (const [x, y] of [[950, 508], [960, 470], [990, 380], [1000, 260], [930, 600], [700, 560], [790, 620], [1040, 150]]) add('glut-funke', x, y, 'funke', { periode_s: 3, scale: 1 });
 M.positionen = P;
 M.hinweis = 'Vulkan Albtraum "Der Drache ist erwacht": Delta auf vulkan-motion.json (gleicher Rahmen, gleiche Positionen, Glutnacht-Grade). Alle Figuren liegen in vulkan-albtraum-figures/. ' + M.hinweis;
 M.szene = 'vulkan-albtraum-scene.svg'; M.bruecke = 'vulkan-albtraum-bruecke.svg';
-M.drache = { name: 'Glimmer, erwacht', hinweis: 'Zeichenreihenfolge: fluegel-fern, schwanz, koerper, fluegel (rot 30), kopf (rot -70), dann feuer-stoss (3 Zungen), maul-flamme, feuerball, funkenflug, glutwolke. Körper 10 % größer als Normal (Scale 1.1, kompakt, damit er bei 1280 samt Feuer im Bild bleibt), Glutrot #e8582e, Rim-Light, Glutbauch, Augen #fff060. Er steht im freien Rand rechts unter dem Drachenmaul-Tor; das Tor (x 857..940, y 128..230) bleibt frei. Feuer-Takt 10 s: Kopf hebt sich (kopf), Feuerstoss 0.6 bis 4 s, Ball und Funken im selben Takt, Wolke zum Ende.', mundPunkt: [956, 258], feuerRichtungGrad: -90, feuerLaengePx: 200, feuerZone: { x: [935, 978], y: [30, 258], hinweis: 'senkrechte schmale Feuersäule rechts neben dem Tor (x 935..978), kein Bauplatz, kein Weg, Tor frei; bei 1280 (sichtbar x -78..978, y 0..660) voll im Bild, Wolke ab y 28' }, flaechenlicht: 'keins, Bauplätze nicht abgedunkelt', koerperZone: { x: [852, 978], y: [290, 430], hinweis: 'Flügel nahe Seite nur x >= 852 (rot 30, Scale 0.88), Fernflügel bis x 956; kein Bauplatz [18..19,6..8]' } };
+M.drache = { name: 'Glimmer, erwacht', hinweis: 'Zeichenreihenfolge: fluegel-fern, schwanz, koerper, fluegel (rot 30), kopf (rot -70), dann feuer-stoss (3 Zungen), maul-flamme, feuerball, funkenflug, glutwolke. Körper 10 % größer als Normal (Scale 1.1), Kopf Scale 1.3 und rot -50, 40 px weiter links als A3 (A4), steht vor dem Hort und dem Drachenlager [19,6..9] (Vorschlag: 4 neue Hindernis-Kacheln, Mensch entscheidet Logik), Glutrot #e8582e, Rim-Light, Glutbauch, Augen #fff060. Er steht im freien Rand rechts unter dem Drachenmaul-Tor; das Tor (x 857..940, y 128..230) bleibt frei. Feuer-Takt 10 s: Kopf hebt sich (kopf), Feuerstoss 0.6 bis 4 s, Ball und Funken im selben Takt, Wolke zum Ende.', mundPunkt: [946, 264], feuerRichtungGrad: -90, feuerLaengePx: 200, feuerZone: { x: [935, 978], y: [30, 258], hinweis: 'senkrechte schmale Feuersäule rechts neben dem Tor (x 935..978), kein Bauplatz, kein Weg, Tor frei; bei 1280 (sichtbar x -78..978, y 0..660) voll im Bild, Wolke ab y 28' }, flaechenlicht: 'keins, Bauplätze nicht abgedunkelt', koerperZone: { x: [812, 940], y: [290, 430], hinweis: 'liegt über den Kacheln [19,6..9] (Vorschlag Drachenlager, 4 zusätzliche Hindernisse, Bauplätze 156); x >= 810, also nicht über Spalte 18' } };
 M.effekte.asche = { hinweis: 'Aschenregen: Figur asche-flocke (Klasse fall), 32 Positionen nur im Außenrand links/rechts; Handy 844: jede zweite. entfällt bei reduced-motion', farbe: '#a89a98' };
 M.effekte.lavaGlint.hinweis = 'Wie Normal (straehnen, lavaBaender, einlauf unverändert), Lava heißer: Bänderfarbe #fff4c0, Deckkraft zusätzlich +0.05; Brücke vulkan-albtraum-bruecke.svg liegt ÜBER der Fließanimation.';
 M.hideReduced = [...new Set([...M.hideReduced, 'asche-flocke', 'flamme-glut'])];

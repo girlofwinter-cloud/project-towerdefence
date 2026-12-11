@@ -857,7 +857,7 @@
   },
   {
    "figur": "drache-albtraum-fluegel-fern",
-   "x": 909,
+   "x": 869,
    "y": 345,
    "klasse": "fluegel",
    "phase_s": 1.2,
@@ -866,7 +866,7 @@
   },
   {
    "figur": "drache-albtraum-schwanz",
-   "x": 874,
+   "x": 834,
    "y": 408,
    "klasse": "schwanz",
    "phase_s": 0,
@@ -875,7 +875,7 @@
   },
   {
    "figur": "drache-albtraum-koerper",
-   "x": 907,
+   "x": 867,
    "y": 382,
    "klasse": "atmen",
    "phase_s": 0,
@@ -884,7 +884,7 @@
   },
   {
    "figur": "drache-albtraum-fluegel",
-   "x": 894,
+   "x": 854,
    "y": 345,
    "klasse": "fluegel",
    "phase_s": 0.5,
@@ -894,18 +894,18 @@
   },
   {
    "figur": "drache-albtraum-kopf",
-   "x": 922,
+   "x": 882,
    "y": 320,
    "klasse": "kopf",
    "phase_s": 0,
    "periode_s": 10,
-   "rot": -70,
-   "scale": 1.1
+   "rot": -50,
+   "scale": 1.3
   },
   {
    "figur": "feuer-stoss",
-   "x": 956,
-   "y": 258,
+   "x": 946,
+   "y": 264,
    "klasse": "feuerstoss",
    "phase_s": 0,
    "periode_s": 10,
@@ -914,8 +914,8 @@
   },
   {
    "figur": "feuer-stoss",
-   "x": 956,
-   "y": 258,
+   "x": 946,
+   "y": 264,
    "klasse": "feuerstoss",
    "phase_s": 0.15,
    "periode_s": 10,
@@ -924,8 +924,8 @@
   },
   {
    "figur": "feuer-stoss",
-   "x": 956,
-   "y": 258,
+   "x": 946,
+   "y": 264,
    "klasse": "feuerstoss",
    "phase_s": 0.3,
    "periode_s": 10,
@@ -934,8 +934,8 @@
   },
   {
    "figur": "maul-flamme",
-   "x": 956,
-   "y": 258,
+   "x": 946,
+   "y": 264,
    "klasse": "flacker",
    "phase_s": 0,
    "periode_s": 0.9,
@@ -944,8 +944,8 @@
   },
   {
    "figur": "feuerball",
-   "x": 956,
-   "y": 258,
+   "x": 946,
+   "y": 264,
    "klasse": "ball",
    "phase_s": 0,
    "periode_s": 10,
@@ -954,8 +954,8 @@
   },
   {
    "figur": "funkenflug",
-   "x": 956,
-   "y": 258,
+   "x": 946,
+   "y": 264,
    "klasse": "funkenflug",
    "phase_s": 0,
    "periode_s": 10,
@@ -964,8 +964,8 @@
   },
   {
    "figur": "funkenflug",
-   "x": 956,
-   "y": 258,
+   "x": 946,
+   "y": 264,
    "klasse": "funkenflug",
    "phase_s": 0.4,
    "periode_s": 10,
@@ -1344,10 +1344,10 @@
  ],
  "drache": {
   "name": "Glimmer, erwacht",
-  "hinweis": "Zeichenreihenfolge: fluegel-fern, schwanz, koerper, fluegel (rot 30), kopf (rot -70), dann feuer-stoss (3 Zungen), maul-flamme, feuerball, funkenflug, glutwolke. Körper 10 % größer als Normal (Scale 1.1, kompakt, damit er bei 1280 samt Feuer im Bild bleibt), Glutrot #e8582e, Rim-Light, Glutbauch, Augen #fff060. Er steht im freien Rand rechts unter dem Drachenmaul-Tor; das Tor (x 857..940, y 128..230) bleibt frei. Feuer-Takt 10 s: Kopf hebt sich (kopf), Feuerstoss 0.6 bis 4 s, Ball und Funken im selben Takt, Wolke zum Ende.",
+  "hinweis": "Zeichenreihenfolge: fluegel-fern, schwanz, koerper, fluegel (rot 30), kopf (rot -70), dann feuer-stoss (3 Zungen), maul-flamme, feuerball, funkenflug, glutwolke. Körper 10 % größer als Normal (Scale 1.1), Kopf Scale 1.3 und rot -50, 40 px weiter links als A3 (A4), steht vor dem Hort und dem Drachenlager [19,6..9] (Vorschlag: 4 neue Hindernis-Kacheln, Mensch entscheidet Logik), Glutrot #e8582e, Rim-Light, Glutbauch, Augen #fff060. Er steht im freien Rand rechts unter dem Drachenmaul-Tor; das Tor (x 857..940, y 128..230) bleibt frei. Feuer-Takt 10 s: Kopf hebt sich (kopf), Feuerstoss 0.6 bis 4 s, Ball und Funken im selben Takt, Wolke zum Ende.",
   "mundPunkt": [
-   956,
-   258
+   946,
+   264
   ],
   "feuerRichtungGrad": -90,
   "feuerLaengePx": 200,
@@ -1365,14 +1365,14 @@
   "flaechenlicht": "keins, Bauplätze nicht abgedunkelt",
   "koerperZone": {
    "x": [
-    852,
-    978
+    812,
+    940
    ],
    "y": [
     290,
     430
    ],
-   "hinweis": "Flügel nahe Seite nur x >= 852 (rot 30, Scale 0.88), Fernflügel bis x 956; kein Bauplatz [18..19,6..8]"
+   "hinweis": "liegt über den Kacheln [19,6..9] (Vorschlag Drachenlager, 4 zusätzliche Hindernisse, Bauplätze 156); x >= 810, also nicht über Spalte 18"
   }
  },
  "lichter": {
