@@ -126,6 +126,7 @@ export function rand(S, cl) {
     if (!ok(x, y, 32) || nearT(x, y) || dorfX(x, y) || (x > 38 && x < 146 && y > 190 && y < 310) || inObst(x, y, 10)) continue;
     const dens = left ? 1 : right ? 0.9 : 0.8; if (r() > dens) continue;
     if (r() < 0.12) tree(x, y, 0.8 + r() * 0.3, 'f'); else tree(x, y, 0.72 + r() * 0.5);
+    if (bot) items[items.length - 1].fn = () => {}; // unterer Rand ohne Bäume (Mensch 11.12.): Platz bleibt reserviert, damit die übrigen Bäume gleich bleiben
   }
   // Eisberge im Meereis (links), Packeis, Schneeinseln
   const berg = (x, y, s) => items.push({ y, x, fn: () => {

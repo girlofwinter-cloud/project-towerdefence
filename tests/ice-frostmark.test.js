@@ -41,8 +41,8 @@ test('Eiswelt neu: beide Szenen nur path/ellipse/circle/rect, keine NaN, lesbar;
   const { parseFigure } = await import('../src/svg-figure.js');
   assert.notEqual(N.ICE_SCENE, A.ICE_NM_SCENE);
   for (const [name, svg, figs, pos, count, windows, lamps] of [
-    ['normal', N.ICE_SCENE, N.ICE_FIGURES, N.ICE_POSITIONS, 3970, N.ICE_WINDOWS, N.ICE_LAMPS],
-    ['albtraum', A.ICE_NM_SCENE, A.ICE_NM_FIGURES, A.ICE_NM_POSITIONS, 4211, A.ICE_NM_WINDOWS, A.ICE_NM_LAMPS]]) {
+    ['normal', N.ICE_SCENE, N.ICE_FIGURES, N.ICE_POSITIONS, 3906, N.ICE_WINDOWS, N.ICE_LAMPS],
+    ['albtraum', A.ICE_NM_SCENE, A.ICE_NM_FIGURES, A.ICE_NM_POSITIONS, 4147, A.ICE_NM_WINDOWS, A.ICE_NM_LAMPS]]) {
     assert.ok(svg.length <= 600 * 1024, `${name}: Größe ${svg.length}`);
     assert.ok(!/<g[\s>]|<use[\s>]|Gradient|<filter|transform=/.test(svg), `${name}: nur flache Formen`);
     assert.ok(!/NaN|undefined/.test(svg), `${name}: keine kaputten Zahlen`);
@@ -76,8 +76,8 @@ test('Eiswelt neu: Szene gehört zu ice, Albtraum-Szene ice-nm, Szene malt die B
   const { buildPaintedScene } = await import('../src/render-painted.js');
   assert.equal(sceneFor('ice', 'normal'), 'ice');
   assert.equal(sceneFor('ice', 'nightmare'), 'ice-nm');
-  assert.equal(sceneElements('ice').length, 3970);
-  assert.equal(sceneElements('ice-nm').length, 4211);
+  assert.equal(sceneElements('ice').length, 3906);
+  assert.equal(sceneElements('ice-nm').length, 4147);
   assert.equal(buildPaintedScene(createGame({ mapId: 'ice' })).castles.length, 0, 'keine Burg zusätzlich zur Szene');
 });
 

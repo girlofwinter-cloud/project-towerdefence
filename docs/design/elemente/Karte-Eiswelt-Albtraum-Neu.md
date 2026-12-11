@@ -6,7 +6,7 @@ Die Polarnacht ist über Frostmark gefallen und hat die Bewohner eingefroren: **
 
 ## Maße und Zustände
 - Rahmen, Kachelgröße 40, Feldursprung (50,50), Sichtfenster, Hindernis-Kacheln (38) und Bauplätze (197) **wie Normal**; Liste in `Karte-Eiswelt-Neu.md`. Optional (Mensch): zusätzliche Hindernisse, die Eingefrorenen auf dem Feld sind reine Optik und stehen nur auf Nicht-Bauplätzen oder am Rand.
-- Szene `export/eiswelt-albtraum/eiswelt-albtraum-scene.svg` (4211 Elemente, parseFigure-tauglich), Bewegung `eiswelt-albtraum-motion.json` (145 Positionen, 11 Figuren), Figuren in `eiswelt-albtraum-figures/`. Generator: derselbe wie Normal (`export/eiswelt/eiswelt-quelle/`, `nm.mjs`, `grade.mjs`, Aufruf `build(true)`), keine zweite Quelle.
+- Szene `export/eiswelt-albtraum/eiswelt-albtraum-scene.svg` (4147 Elemente, parseFigure-tauglich), Bewegung `eiswelt-albtraum-motion.json` (145 Positionen, 11 Figuren), Figuren in `eiswelt-albtraum-figures/`. Generator: derselbe wie Normal (`export/eiswelt/eiswelt-quelle/`, `nm.mjs`, `grade.mjs`, Aufruf `build(true)`), keine zweite Quelle.
 - Delta-Teile im Feld (Kacheln/Rahmen-px): Frostportal (-112,470) am Eingang, Eisdornen um den Eingang, leuchtende Risse und Runenringe im Boden (nur flach, keine Türme verdeckt), Eingefrorene (Dorf, Eisstraße), Eisaugen im Alten Berg, Eisloch-Prop (nur Albtraum), Frostfeuer blau, Dorfhäuser mit 3 bis 4 warmen Fenstern. Weg fällt weg: nichts; Deko weg: warme Laternen (nur drei Geisterlaternen bleiben).
 
 ## Tokens
@@ -18,10 +18,10 @@ Klassen `wave` (fahne-frost), `rise` (rauch-faden-nacht), `drift`/`drift2` (nebe
 Neu gegenüber Normal: `flamme-kalt`, `augenpaar-eis`, `eisgeist`, `fledermaus-eis`, `frostfunke`, `nebel-band-eis`, `rauch-faden-nacht` (aus Wiese-Albtraum übernommen).
 
 ## Betroffene Dateien, Tests
-Wie Normal: `src/config.js` (`MAPS.ice`, Albtraum-Karte in `src/nm-maps/ice.js`, Szene eintragen), `src/painted-pirates.js` oder eigene `src/painted-ice.js` (Szene als Konstante, 4211 Elemente), `src/render-nightmare.js` (Bewegung, Schneesturm), Tests: Zähltests `render` anpassen (Optik), Bauplätze 197 prüfen, parseFigure-Test der Szene.
+Wie Normal: `src/config.js` (`MAPS.ice`, Albtraum-Karte in `src/nm-maps/ice.js`, Szene eintragen), `src/painted-pirates.js` oder eigene `src/painted-ice.js` (Szene als Konstante, 4147 Elemente), `src/render-nightmare.js` (Bewegung, Schneesturm), Tests: Zähltests `render` anpassen (Optik), Bauplätze 197 prüfen, parseFigure-Test der Szene.
 
 ## Messbare Abnahme
-- `parseFigure` liest alle 4211 Elemente, kein `NaN`/`undefined`.
+- `parseFigure` liest alle 4147 Elemente, kein `NaN`/`undefined`.
 - Bei 1280, 1920, 2560, 844 ist kein Rand abgedunkelt, Weg gegen Boden >= 1,5:1 (außer s0-Lichtflecken), Türme, Gegner, Balken auf allen Wegnachbarn lesbar.
 - Hindernis-Kacheln und Bauplätze identisch zu Normal (197), kein Delta-Teil überdeckt einen Bauplatz mit mehr als flacher Bodenmalerei.
 - Warme Lichtquellen sind kleine Stimmungslichter (Radius <= 9), kein Flächenlicht.
