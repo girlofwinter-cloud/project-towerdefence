@@ -277,7 +277,8 @@
    "klasse": "feuerstoss",
    "phase_s": 0,
    "periode_s": 10,
-   "rot": -55
+   "rot": -80,
+   "scale": 0.8
   },
   {
    "figur": "rauch-puff",
@@ -528,8 +529,8 @@
    947,
    249
   ],
-  "feuerRichtungGrad": -55,
-  "feuerLaengePx": 70
+  "feuerRichtungGrad": -80,
+  "feuerLaengePx": 56
  },
  "lichter": {
   "fackeln": [],

@@ -150,7 +150,7 @@ function drache(S) {
   anim(S, 'drache-fluegel', ...DRACHE.fluegel, 'fluegel', { phase_s: 0.5, periode_s: 5 });
   anim(S, 'drache-koerper', ...DRACHE.koerper, 'atmen', { phase_s: 0, periode_s: 3.6 });
   anim(S, 'drache-kopf', ...DRACHE.kopf, 'kopf', { phase_s: 0, periode_s: 10 });
-  anim(S, 'feuer-stoss', ...DRACHE.mund, 'feuerstoss', { phase_s: 0, periode_s: 10, rot: -55 });
+  anim(S, 'feuer-stoss', ...DRACHE.mund, 'feuerstoss', { phase_s: 0, periode_s: 10, rot: -80, scale: 0.8 });
   anim(S, 'rauch-puff', 942, 245, 'puff', { phase_s: 0, periode_s: 10 });
   anim(S, 'rauch-puff', 942, 245, 'puff', { phase_s: 4.5, periode_s: 10, scale: 0.8 });
   S.lights.feuer = [{ x: 947, y: 249, r: 20, was: 'Mund des Drachen, nur waehrend des Feuerstosses (Klasse feuerstoss)' }];

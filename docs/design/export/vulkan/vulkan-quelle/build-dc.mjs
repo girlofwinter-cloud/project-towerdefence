@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 import { OBST, pathSet, blockedSet, lavaTiles } from './boden.mjs';
 const outDir = process.argv[2];
-const ids = { scene: '16a9ba28e789ebf34c0672233e5b4674', ref: '71576b915161949cf9be690cccb5ddd0', 'drache-koerper': '67940e6f8067400f7ebfa52c3fa8214e', 'drache-kopf': 'da45eb3093b6bbed740f67801fd23488', 'drache-schwanz': 'ffa54115037f3e0b4c5d632452897a87', 'drache-fluegel': '80c58bb67559dfe8a0dd3669ad6dfcb9', 'feuer-stoss': '0dff900b6bde5fd8076c41d6bc2b20fe', 'rauch-puff': '79ed9740ea264bc4319b0558dc3ff387', 'rauch-faden': '66c2e5261e31e06f815e8fd0bca4ef4a', 'gold-glanz': '8dda575db76e287536ccf7ffd83f86c5', 'glut-funke': 'a90802292210ca36dcd28e66c092c356' };
+const ids = { scene: 'b36b7ef215ae3ecd6dc40a2be9c86f04', ref: '71576b915161949cf9be690cccb5ddd0', 'drache-koerper': '67940e6f8067400f7ebfa52c3fa8214e', 'drache-kopf': 'da45eb3093b6bbed740f67801fd23488', 'drache-schwanz': 'ffa54115037f3e0b4c5d632452897a87', 'drache-fluegel': '80c58bb67559dfe8a0dd3669ad6dfcb9', 'feuer-stoss': '0dff900b6bde5fd8076c41d6bc2b20fe', 'rauch-puff': '79ed9740ea264bc4319b0558dc3ff387', 'rauch-faden': '66c2e5261e31e06f815e8fd0bca4ef4a', 'gold-glanz': '8dda575db76e287536ccf7ffd83f86c5', 'glut-funke': 'a90802292210ca36dcd28e66c092c356' };
 const url = Object.fromEntries(Object.entries(ids).map(([k, v]) => [k, '/_blob/' + v]));
 const P = pathSet(), B = blockedSet(), LV = lavaTiles().map((p) => p.join(',')), free = 280 - P.size - B.size - LV.length - 1;
 const M = JSON.parse(fs.readFileSync(new URL('../vulkan-motion.json', import.meta.url), 'utf8'));

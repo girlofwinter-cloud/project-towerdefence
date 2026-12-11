@@ -71,21 +71,21 @@ export function buildPath(S) {
   const pts = WP.map(([c, r]) => [tileX(c) + 20, tileY(r) + 20]);
   pts[0] = [-700, pts[0][1]]; pts[pts.length - 1] = [930, pts[pts.length - 1][1]];
   const cl = rpoly(pts, 24);
-  const ink = edges(cl, 71, 3.6), rim = edges(cl, 71, 0.5), fill = edges(cl, 71, -2.6), core = edges(cl, 71, -9.5);
+  const ink = edges(cl, 71, 3.6), rim = edges(cl, 71, 0.5), fill = edges(cl, 71, -2.6);
   S.path(poly(ink.L, ink.R), INK, { stroke: null });
   S.path(poly(rim.L, rim.R), C.paD, { stroke: null });
   S.path(poly(fill.L, fill.R), C.pa, { stroke: null });
-  S.path(poly(core.L, core.R), C.paL, { stroke: null, op: 0.45 });
   const r = rng(55);
-  // ausgetretene Spuren (zwei feine Linien) und Aschestriche
-  for (const off of [-6.5, 6]) {
-    let d = ''; cl.forEach((p, i) => { if (p.x < -330 || p.x > 900) return; const a = cl[Math.max(0, i - 1)], b = cl[Math.min(cl.length - 1, i + 1)]; const tl = Math.hypot(b.x - a.x, b.y - a.y) || 1; const nx = -(b.y - a.y) / tl, ny = (b.x - a.x) / tl; const w = off + Math.sin(p.s * 0.03 + off) * 1.1; d += `${d ? 'L' : 'M'}${f(p.x + nx * w)} ${f(p.y + ny * w)}`; });
-    S.path(d, null, { stroke: C.paD, sw: 1.5, op: 0.7 });
+  // keine Mittel- oder Spurlinien: der Weg wirkt natürlich (Farbflecken, Steinchen, Aschestriche, kurze Furchen)
+  for (let s = 6; s < cl[cl.length - 1].s - 20; s += 30 + r() * 40) {
+    const p = at(cl, s); if (p.x < -330 || p.x > 880) continue;
+    const nx = -Math.sin(p.ang), ny = Math.cos(p.ang), o = (r() - 0.5) * 24;
+    S.ell(p.x + nx * o, p.y + ny * o, 9 + r() * 9, 3 + r() * 3, r() < 0.5 ? C.paL : C.paD, { op: 0.28 });
   }
   for (let s = 12; s < cl[cl.length - 1].s - 20; s += 14 + r() * 22) {
     const p = at(cl, s); if (p.x < -330 || p.x > 880) continue;
     const nx = -Math.sin(p.ang), ny = Math.cos(p.ang), o = (r() - 0.5) * 22, q = r();
-    if (q < 0.34) S.path(`M${f(p.x + nx * o - Math.cos(p.ang) * 6)} ${f(p.y + ny * o - Math.sin(p.ang) * 6)} l${f(Math.cos(p.ang) * 12)} ${f(Math.sin(p.ang) * 12)}`, null, { stroke: C.paDD, sw: 1.6, op: 0.6 });
+    if (q < 0.34) S.ell(p.x + nx * o, p.y + ny * o, 1.6 + r() * 1.8, 1 + r() * 0.8, C.paD, { op: 0.7 });
     else if (q < 0.55) S.ell(p.x + nx * o, p.y + ny * o, 2.2 + r() * 2.2, 1.3 + r(), C.rockL, { stroke: C.paDD, sw: 0.9, op: 0.95 });
     else if (q < 0.8) S.ell(p.x + nx * o, p.y + ny * o, 6 + r() * 6, 2.2 + r() * 2, C.paDD, { op: 0.2 });
     else S.ell(p.x + nx * o, p.y + ny * o, 3 + r() * 3, 1.2 + r(), C.paL, { op: 0.8 });
