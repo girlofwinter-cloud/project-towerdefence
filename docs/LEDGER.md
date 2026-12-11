@@ -1069,3 +1069,8 @@ Nachtrag: Beide Albtraum-Entwürfe als Design-Artefakt (https://claude.ai/artifa
 - Ergebnis: Karte `twin` samt Albtraum-Szene (`nm-maps/twin.js`), Karteninfo, Musik `music-twin`, Gold-Bedingung und Holz-/Stilzuordnung entfernt; Kapitel 2 „Umzingelt“ hat nur noch Nachtfriedhof und Zangenangriff. Alte Spielstände laden weiter (unbekannte Karte wird beim Laden verworfen).
 - Tests: Karten-spezifische Tests (Weggeometrie Zwei Fronten, Albtraum-Teile `twin`) gelöscht, übrige auf `fork`/`volcano`/`graveyard` oder Testkarten (`newEnemyScale`, Fahne unter dem Weg) umgestellt; Zähler 10 auf 9 Albtraum-Karten (Abzeichen 27). `npm test` 1080, `test:balance` 34, e2e (vier Zahlen angepasst) grün.
 - Entscheidungen/Abweichungen: Albtraum-Menütitel bleibt (`music-nightmare-twin`), jetzt als `SOUND.music.nightmare.menuTrack` statt über die Karte; Balancing-Skript `GOLD_STRATEGY.twin` und Tests Endlos (abgeschaltet) nicht angefasst.
+
+## 2026-12-11 · Brief Zangenangriff-Erntefest (grillme, orchestrator)
+- Ergebnis: Brief `docs/design/briefs/zangenangriff-erntefest.md`, Idee B-307 in `docs/IDEEN.md`; Theme-Pflicht für neue Karten festgehalten.
+- Entscheidungen: Erntefest mitten im Angriff, goldener Nachmittag, zwei Varianten (A logik-gleich, B mutig mit freien Hindernissen), Albtraum später mitmalen.
+- Grenzen: nur Doku, kein Code, kein designer-Aufruf.

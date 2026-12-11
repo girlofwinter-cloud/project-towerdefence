@@ -23,6 +23,7 @@ Ziel: geteiltes Verständnis, bevor irgendwer zeichnet oder baut. Kein Code, kei
      - **Stimmungsbild aus Vorhandenem:** "Welches vorhandene Bild trifft die Stimmung?" Optionen aus bestehenden Karten, Albtraum-Entwürfen und `docs/design/karten-referenz/` (z. B. "Nacht wie Geisterflotte, Stil wie Pirateninseln"). Kein neues Zeichnen dafür.
      - **Eckdaten fest:** Tageszeit und Licht, Mut (große Elemente im Feld ja/nein, Richtwert Bauplätze), Wegform (immer als Bild zeigen), Farbrichtung fest oder frei.
      - **Richtung fest oder offen?** Fest = der designer baut **eine** fertige Version. Offen = zwei wirklich verschiedene Versionen. Im Zweifel fest machen, das spart eine ganze Version.
+   - **Theme/Story (Pflicht bei Karte):** Welche Welt und welche Geschichte erzählt die Karte (z. B. Fest mitten im Angriff)? Was darf der designer dazudesignen? Maßstab: `docs/design/GESCHMACK.md` §10.
    - **Optik:** Referenzen (Karten-Referenz, Stil 1, Design-System "Gemalt und warm"), Desktop und Handy, was soll man auf den ersten Blick sehen?
    - **Erfolg:** Woran erkennen wir, dass es gelungen ist? Was ist die kleinste Version, die man ausprobieren kann?
    - **Weg danach:** Zielbild/Fläche zuerst (`/design`), nur Testserver, oder direkt Backlog?
@@ -44,6 +45,9 @@ Stand: <Datum> · Status: vorschlag
 
 ## Richtung (nur Karte/Optik)
 Stimmungsbild: <vorhandenes Bild/Karte> · Tageszeit/Licht: <…> · Mut: <…> · Weg: <Bild-Pfad> · Farben: <fest/frei> · Versionen: <1 (fest) / 2 (offen)>
+
+## Theme/Story (Pflicht bei Karte)
+<Welt mit Geschichte, nicht nur Weg mit Anfang und Ende; was der designer dazudesignen darf>
 
 ## Spieler-Erlebnis
 - <neue Entscheidung/Herausforderung>
