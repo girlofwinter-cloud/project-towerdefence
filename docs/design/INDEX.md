@@ -38,6 +38,9 @@ Szene-SVG, `positions.json`, `animationen.json`, 24 Figuren (Delta zu `kuestenwa
 ## 2d. Weihnachtsdorf V4 "Tannennacht im Lichterschein" (B-303b): `docs/design/export/weihnachtsdorf/`
 Bauvorlage `vorlagen/Karten-Weihnachtsdorf-Tannennacht.md`, Szene-SVG `weihnachtsdorf-4-scene.svg` (im Spiel `src/scenes/xmas-scene.js`, Bewegung `src/painted-weihnacht.js`, Werte `XMAS_MOTION`), Quelle `quelle-4/`, Vorschauen `vorschau-4/`. Neue Teile: `lagerfeuer` (big.mjs), `pool`/`halo` (gestapelte Glow-Ellipsen, lib.mjs), `grade` (Nachtfärbung, scene.mjs), `shifted` (lib.mjs, aus V3), Schneehauben am `riesenBaum` (big.mjs, V3 und V4), `schlitten` und `lolli` (big.mjs); übernommen: Index 2c `nebel-band`. Wiederverwendbar im Spiel: Fenster-Flackern, blinkende Ketten, Laternenhöfe, Sternringe, Funken, Eisfunkeln, Schneetreiben in drei Tiefen (`drawXmasMotion`). Achtung: der Export enthielt 56 Nebel-Ellipsen mit `cx="NaN"` (Aufruffehler `nebel(S, x, y)` statt `nebel(x, y)`); der Einbau entfernt sie und zeichnet den Nebel im Code.
 
+## 2e. Zangenangriff Erntefest (Normal-B und Albtraum "Fest verwüstet"): `docs/design/export/zangenangriff/`
+Normal-B: `zangenangriff-b-scene.svg`, `-b-motion.json`, `-b-figures/`, Generator `zangenangriff-b-quelle/`; Bauvorlage `elemente/Karte-Zangenangriff-Erntefest.md`. Albtraum (Mondnacht mit Kürbislaternen, Delta auf Normal-B): `zangenangriff-b-albtraum-scene.svg`, `-motion.json`, `-figures/`, Generator `zangenangriff-b-albtraum-quelle/` (`grade.mjs` = Tag-zu-Nacht-Mapping mit Schutzliste für Licht, `nacht.mjs` = neue Teile), Vorschauen `vorschau-b-albtraum/`. Bauvorlage `elemente/Karte-Zangenangriff-Erntefest-Albtraum.md`, Brief `briefs/zangenangriff-erntefest-albtraum.md`, Farbvorschau `farbvorschau-zangenangriff-b.json`. Fläche (A, B, B-Albtraum): https://claude.ai/artifact/5ejrn5ycaMo7JC2gEpwRCs. Neue Teile Albtraum (wiederverwendbar für Nachtkarten): Kürbislaterne mit 4 Gesichtern, Lagerfeuer-Rest, Strichschrift-Schild, `kraehe`, `fahne-zerfetzt`, `lampion-nacht`, `rauch-faden-nacht`, `muehlenfluegel-nacht`, umgeworfene Tafel/Bank/Festtisch, liegende Instrumente.
+
 ## 3. Karten-Referenz (Maßstab): `docs/design/karten-referenz/`
 `STILREGELN.md` + `wiese.jpg`, `wiese-albtraum.jpg`, `nachtfriedhof.jpg`, `grandprix-albtraum.jpg`. Original-HTMLs in Claude Design nie ganz lesen.
 
@@ -47,7 +50,7 @@ Bauvorlage `vorlagen/Karten-Weihnachtsdorf-Tannennacht.md`, Szene-SVG `weihnacht
 - Icons (`icons/`): faehigkeit-kaelte, faehigkeit-meteor, faehigkeit-reparatur, hud-gold u. a.
 
 ## 5. Briefs: `docs/design/briefs/`
-Je Karte ein Brief (inkl. Albtraum): bergwerk, bergwerk-albtraum, grandprix-albtraum, kuestenwacht, piraten, piraten-albtraum; `buecher-uebersicht.md`.
+Je Karte ein Brief (inkl. Albtraum): bergwerk, bergwerk-albtraum, grandprix-albtraum, kuestenwacht, zangenangriff-erntefest, zangenangriff-erntefest-albtraum, piraten, piraten-albtraum; `buecher-uebersicht.md`.
 
 ## 6. Bauvorlagen (Elemente): `docs/design/elemente/<ID>.md`
 Format: `.claude/skills/design/bauvorlage-format.md`. Eine Zeile je Datei (Überschrift gekürzt); ähnliche Karte = Ausgangspunkt für das Delta.
@@ -108,6 +111,8 @@ Format: `.claude/skills/design/bauvorlage-format.md`. Eine Zeile je Datei (Über
 | Karte-Vulkan-Albtraum | (B-199): Vulkan im Albtraum: Verbrannte Erde mit viel Lava (Stil B): schwarzrote Kruste, Lavaseen, Lavafall und Lavast |
 | Karte-Wellenfahne | (Rest von G5): Wellenzahl auf der Fahne, Fahne klickbar |
 | Karte-Wiese-Albtraum | (B-195): Wiese im Albtraum: Verfluchter Wald (Stil A) mit verdrehten Spukbäumen, Augenbüschen, Leuchtpilzen, Mondlicht  |
+| Karte-Zangenangriff-Erntefest | Zangenangriff als Herbstdorf im Erntefest, zwei Varianten (A zurückhaltend, B mutig) |
+| Karte-Zangenangriff-Erntefest-Albtraum | Albtraum "Fest verwüstet" zu Variante B, Mondnacht mit Kürbislaternen (Delta auf Normal-B) |
 | Karte-Zangenangriff-Albtraum | (B-197): Zangenangriff im Albtraum: verbrannte Steppe (Stil B) mit dürrem Gras, verkohlten Bäumen, glimmenden H |
 | Karte-ZweiFronten-Albtraum | (B-198): Zwei Fronten im Albtraum: Düstere Magie auf Friedhofsgras (Stil C) mit zwei Gruften als Gegner-Eingängen |
 | Karte-Weihnachtsdorf-Tannennacht | (B-303b): Weihnachtsdorf V4 Nacht-Look mit Lichterschein, Szene-SVG plus Bewegung (Fenster, Ketten, Nebel, Schnee), Bauvorlage unter `export/weihnachtsdorf/vorlagen/` |

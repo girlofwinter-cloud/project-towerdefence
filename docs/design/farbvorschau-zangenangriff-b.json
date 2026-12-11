@@ -1,0 +1,5 @@
+[
+  { "name": "mondnacht-verlassen", "hue": 195, "sat": 0.55, "light": 0.6, "map": { "#e8782a": "#ff9a3c", "#f4a043": "#ffc060", "#b4521a": "#d8742a", "#f2c14e": "#ffd36a", "#e8a93a": "#ffcf70" }, "overlay": { "color": "#0c1a44", "opacity": 0.3 } },
+  { "name": "kuerbis-daemmerung", "hue": 235, "sat": 0.75, "light": 0.62, "map": { "#e8782a": "#ff8a2a", "#f4a043": "#ffb347", "#b4521a": "#d4601a", "#f2c14e": "#ffd36a" }, "overlay": { "color": "#2a0e4a", "opacity": 0.28 } },
+  { "name": "nebelmorgen", "hue": 165, "sat": 0.32, "light": 1.0, "overlay": { "color": "#d6e0e0", "opacity": 0.4 } }
+]
