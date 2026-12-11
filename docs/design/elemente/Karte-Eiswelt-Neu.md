@@ -2,7 +2,7 @@
 Brief: `docs/design/briefs/eiswelt-neu.md` (B-309). Fläche: https://claude.ai/artifact/2bbaxss4U98PBuFCGfh3eZ (Board "Eiswelt neu", Board "Albtraum" mit Schalter Referenz Normal). Weg (`MAPS.ice.waypoints`), Fahnenkachel [0,10], Modifikatoren unverändert. Albtraum: `Karte-Eiswelt-Albtraum-Neu.md`. Stand: Branch agent/design-eiswelt-neu, Runde 1. Ersetzt beim Einbau die Normal-Optik von `MAPS.ice` (heute `ICE_PAINTED` ohne Szene).
 
 ## Story (Theme)
-Eishafen Frostmark: Der Winter hat die Bucht zugefroren, die **Frostbrecher** steckt im Packeis fest, die Fischer laden den Fang auf Schlitten. Über die **Eisstraße** (der Weg, gepresstes Glatteis mit Kufenspuren) rutschen Eiskobolde aus dem weißen Westen heran; das Glatteis macht sie schneller (`enemySpeed` 1,14). Ein umgekippter Schlitten, verstreuter Fang, ein Warnschild "gesprungenes Eis" und der fliehende Fischer zeigen den Eingang. Wer das **Frostmark-Tor** hält und das **Frostfeuer** (Leuchtfeuer-Turm) am Brennen hält, rettet Fang und Flotte. Gleitende Gegner: Weg und Meereis sind glasiges Glatteis (Glanzstriche, Kufenspuren), Eingang liegt auf Meereis.
+Eishafen Frostmark: Der Winter hat die Bucht zugefroren, die **Frostbrecher** steckt im Packeis fest, die Fischer laden den Fang auf Schlitten. Über die **Eisstraße** (der Weg, gepresstes Glatteis mit Kufenspuren) rutschen Eiskobolde aus dem weißen Westen heran; Tempo normal (`enemySpeed` 1, Mensch 11.12.). Ein umgekippter Schlitten, verstreuter Fang, ein Warnschild "gesprungenes Eis" und der fliehende Fischer zeigen den Eingang. Wer das **Frostmark-Tor** hält und das **Frostfeuer** (Leuchtfeuer-Turm) am Brennen hält, rettet Fang und Flotte. Gleitende Gegner: Weg und Meereis sind glasiges Glatteis (Glanzstriche, Kufenspuren), Eingang liegt auf Meereis.
 Erzählend dazugezeichnet (mit Namen): Frostbrecher, Käptns Loch, Der Alte Berg, Robbenfelsen, Hundeschlitten-Station, Fasslager, Eisernte-Stapel, Frostfeuer, Wachhütte der Frostwacht, Frostmark-Tor mit geschnitzten Pfosten und Fisch-Wegweiser, Eisstraßen-Pfosten, Warnschild, umgekippter Schlitten, fliehender Fischer, Dorf Frostmark (8 Häuser, Trockengestelle, Boote, Schneemann, Steg).
 
 ## Maße
@@ -50,7 +50,7 @@ Palette (8 Kernfarben): Schnee `#e6f2f9`, Eis-Weg `#8fbbd8`, Tiefeis `#5a9ccb`, 
 - Kein Abdunkeln am Rand, keine Vignette, kein Flächenlicht (nur kleine Höfe an Fenstern, Laternen, Frostfeuer-Flamme, Schiffslaterne).
 
 ## Formen/SVG
-- Quelle der Wahrheit: `docs/design/export/eiswelt/eiswelt-scene.svg` (statisch, 526 KB, 3970 Elemente path/ellipse/circle/rect, kein `<g>`/`<use>`/Filter, `parseFigure` liest alle 3970 ohne Verlust, kein NaN/undefined), `eiswelt-motion.json` (Klassen, 6 Figuren, 123 Positionen, Lichter, Effekte, Hindernisse), `eiswelt-figures/*.svg` (6 Teile, viewBox -70 -70 140 140, Anker (0,0)), Generator `eiswelt-quelle/` (`node export.mjs <ordner>` baut Normal und Albtraum, `node build-dc.mjs <ordner>` die Fläche; Prüfbilder `shoot.mjs`, `comp.mjs`, `snap.mjs`).
+- Quelle der Wahrheit: `docs/design/export/eiswelt/eiswelt-scene.svg` (statisch, 526 KB, 3906 Elemente path/ellipse/circle/rect, kein `<g>`/`<use>`/Filter, `parseFigure` liest alle 3906 ohne Verlust, kein NaN/undefined), `eiswelt-motion.json` (Klassen, 6 Figuren, 123 Positionen, Lichter, Effekte, Hindernisse), `eiswelt-figures/*.svg` (6 Teile, viewBox -70 -70 140 140, Anker (0,0)), Generator `eiswelt-quelle/` (`node export.mjs <ordner>` baut Normal und Albtraum, `node build-dc.mjs <ordner>` die Fläche; Prüfbilder `shoot.mjs`, `comp.mjs`, `snap.mjs`).
 - Spiel zeichnet bei dieser Szene Boden, Weg, Küste, Hindernisse, Bäume, Gebäude, Tor NICHT selbst (`noCastle`, Szene malt Ziel); Wellenfahne [0,10] bleibt Spiel-Overlay. Muster: `meadow` (`src/scenes/meadow-scene.js`, `painted-meadow.js`).
 - Props (Index 1): `tanne@schnee`, `fels@schnee`, `kristall`, `schneeinsel`, `eisscholle`, `eisschiff` (Frostbrecher, Wrack "Eisvogel", Schiff im Hafen), `orca` (Figur), `laterne` (Laternen am Platz, Tag-Farbsatz). `eisloch` kommt nur im Albtraum vor (Normal hat ein eigenes gemaltes Fischloch).
 - Wiederverwendet: Index 2 `rauch-faden`, `moewe` (Küstenwacht figures); 2d `Scene`/`halo` (Weihnachtsdorf quelle-4 lib.mjs); 2e `person()`, `wimpel()`, `centerline()/edges()/poly()/at()` (Zangenangriff lib-b.mjs); 2f Struktur Wiese neu (Generator, shoot/comp/snap, dc-template); Klassen `wave`, `rise`, `drift`, `glitzer`, `gull` aus Küstenwacht `animationen.json`.
@@ -74,14 +74,14 @@ IDs und Klassen, die bleiben müssen: `#tp-map` Wert `ice`, Kartenwahl im Startb
 
 ## Tests
 - Bestehende Tests: `tests/render.test.js` ("Kartenwechsel ice -> meadow ohne Theme-Reste" nutzt `paletteFor('ice').ground[1]`, Rückfallpalette bleibt), `tests/painted.test.js`, `tests/game.test.js` (Karte ice, Wellen), `tests/albtraum-randfaelle.test.js` und `tests/nm-maps-k2.test.js` (Albtraum-Hindernisse): bleiben grün, solange `obstacles` nicht geändert wird; mit den 38 Kacheln ändern sich Bauplatz-Zählungen, das entscheidet der Mensch (Logik).
-- Neu (Vorschlag): `tests/render.test.js`: `ICE_SCENE` parst mit `parseFigure` ohne Verlust (3970 Elemente) und ohne NaN; keine Hindernis-Kachel auf `flagTiles` oder Weg; Bauplätze >= 150; jede Figur der motion.json existiert als Datei; Positionen liegen im viewBox.
+- Neu (Vorschlag): `tests/render.test.js`: `ICE_SCENE` parst mit `parseFigure` ohne Verlust (3906 Elemente) und ohne NaN; keine Hindernis-Kachel auf `flagTiles` oder Weg; Bauplätze >= 150; jede Figur der motion.json existiert als Datei; Positionen liegen im viewBox.
 
 ## Messbare Abnahme
 - Screenshot `#game` bei 1280x800, 1920x1080, 2560x1440, 844x390: Eingang (Fahne [0,10], Eisstraße auf Meereis), Ziel (Frostmark-Tor, Frostfeuer, Weg endet auf dem Platz) und alle Weg-Ecken ohne Lücke in der Wegkontur; kein dunkler Rand.
 - Auf jeder Wegnachbar-Kachel ein Turm: Turm, Reichweite und Lebensbalken eines Gegners sind lesbar (Gegnerfarben auf Weg #8fbbd8 sichtbar, Konturen `ink`).
 - Weg zu Boden >= 1,5:1 (gemessen 1,55 bis 1,96).
-- `eiswelt-scene.svg` hat 3970 Elemente und `parseFigure` liefert 3970; `grep -c "NaN\|undefined"` = 0.
+- `eiswelt-scene.svg` hat 3906 Elemente und `parseFigure` liefert 3906; `grep -c "NaN\|undefined"` = 0.
 - 197 freie Bauplätze (Zählung wie `shoot.mjs`); Welle 20 ohne Lebensverlust: Spieltest des Menschen.
 - `npm test` und `npm run test:e2e` grün, Konsole ohne Fehler; Fensterlichter nur an den 10 gelisteten Stellen.
 - Kartenkarte im Startbildschirm: Name "Eiswelt", Vorschaubild aus der neuen Szene; Musik/Welt-Zuordnung unverändert.
-- Selbstprüfung gegen Referenz (Wiese neu, Küstenwache, `zangenangriff-b.png`): Detaildichte ja (3970 Elemente, 8 Häuser, 12 Hindernisgruppen), Außenrand ja (oben, links, rechts, unten gefüllt, Bäume/Dorf statt Dunkelheit), vorhandene Effekte wiederverwendet ja, Kontrast ja.
+- Selbstprüfung gegen Referenz (Wiese neu, Küstenwache, `zangenangriff-b.png`): Detaildichte ja (3906 Elemente, 8 Häuser, 12 Hindernisgruppen), Außenrand ja (oben, links, rechts, unten gefüllt, Bäume/Dorf statt Dunkelheit), vorhandene Effekte wiederverwendet ja, Kontrast ja.

@@ -150,6 +150,23 @@ const MEADOW_OBSTACLE_GROUPS = {
   guardHouse: [[19, 12]], // Lindentor Süd
 };
 
+// Eiswelt neu "Eishafen Frostmark" (Mensch-Freigabe der neuen Hindernisse: Brief eiswelt-neu, B-309): gemalte Bauten, Fels, Wald und die Hafenbucht
+// sperren 38 Kacheln ([Spalte, Zeile] aus eiswelt-motion.json, Feld hindernisse); keine liegt auf Weg oder Wellenfahne [0,10]; 197 Bauplätze
+const ICE_OBSTACLE_GROUPS = {
+  oldMountain: [[1, 0], [2, 0], [1, 1], [2, 1], [2, 2]], // Der Alte Berg (Gletscherzunge)
+  crystalCave: [[0, 4], [1, 4], [0, 5], [1, 5]], // Kristallgrotte
+  pineGrove: [[6, 3], [7, 3], [6, 4]], // Tannenhain
+  fishingHut: [[11, 3], [12, 3], [11, 4], [12, 4]], // Eisfischer-Hütte "Käptns Loch"
+  sealRocks: [[15, 5], [16, 5]], // Robbenfelsen
+  sledStation: [[11, 9], [12, 9]], // Hundeschlitten-Station
+  icebreaker: [[6, 11], [7, 11], [8, 11], [6, 12], [7, 12], [8, 12]], // Eisschiff "Frostbrecher"
+  barrels: [[9, 12]], // Fasslager
+  iceHarvest: [[16, 12]], // Eisernte-Stapel
+  bay: [[18, 11], [19, 11], [17, 12], [18, 12], [19, 12], [17, 13], [18, 13], [19, 13]], // Hafenbucht (offenes Wasser)
+  beacon: [[19, 3]], // Frostfeuer (Leuchtfeuer-Turm)
+  guardHut: [[19, 5]], // Wachhütte der Frostwacht
+};
+
 // B-292: Karten-Flags (alle optional; Tests laufen über MAPS und lesen sie, eine neue Karte braucht keine Test-Änderung):
 //   noNightmare      kein Albtraum (zählt nicht für Abzeichen, Kosmetik, Albtraum-Tests)
 //   noEndless        nicht im Endlos-Modus
@@ -191,7 +208,7 @@ export const MAPS = {
     // Burg und Fahnenmast malt die Szene (noCastle); die Palette ist nur Rückfall
     theme: { painted: { scene: 'meadow', noCastle: true } },
   },
-  // Eiswelt (B-029, Glatteis): Gegner rutschen schneller, Kanone und Frost sind schwächer. Modifikatoren (enemySpeed, towerDamage je Typ, slowStrength; enemyHp = Faktor auf Gegner-Leben, B-282) und kühles Farbschema (theme).
+  // Eiswelt (B-029, Glatteis): Gegner normal schnell (Mensch 11.12.: kein Tempo-Aufschlag mehr), Kanone und Frost sind schwächer. Modifikatoren (enemySpeed, towerDamage je Typ, slowStrength; enemyHp = Faktor auf Gegner-Leben, B-282) und kühles Farbschema (theme).
   ice: {
     name: 'Eiswelt',
     // B-171: Eiswelt-Schwerpunkt Fledermäuse (doppelt), halb so viele Irrlichter, keine Panzerkäfer. Gemessen ohne
@@ -209,13 +226,17 @@ export const MAPS = {
       [17, 4],
       [20, 4],
     ],
-    modifiers: { enemySpeed: 1.14, towerDamage: { cannon: 0.95, frost: 0.7 }, slowStrength: 0.85 },
-    // B-103: wenige Hindernisse: Fels, zwei Tannen
-    obstacles: [[2, 2], [9, 12], [16, 12]],
+    modifiers: { enemySpeed: 1, towerDamage: { cannon: 0.95, frost: 0.7 }, slowStrength: 0.85 },
+    // Eiswelt neu: 38 Kacheln große Bauten, Fels, Wald und Hafenbucht (vorher B-103: [2,2], [9,12], [16,12]) - Ausnahme von "2 bis 4 Hindernisse"
+    obstacleGroups: ICE_OBSTACLE_GROUPS,
+    obstacles: Object.values(ICE_OBSTACLE_GROUPS).flat(),
+    obstacleReason: 'Hier steht ein Gebäude, ein Fels oder ein Eisberg',
     flagTiles: [[0, 10]], // Wellenfahne am Eingang ragt hierüber ins Feld: nicht bebaubar, Klick startet die Welle (Test: flagTilesOf)
     theme: {
       // Stil 1 (G9): Schnee #eef6fb -> #a9c6dc, Flecken #5d7e9c, Tannen und Felsen mit Schneekappe, Eiskristalle als Tupfen
-      painted: ICE_PAINTED,
+      // Eiswelt neu: gemalte Szene src/scenes/ice-scene.js (Albtraum ice-nm, Bewegung src/painted-ice.js); Boden, Weg, Küste, Tor und
+      // Hindernisse malt die Szene (noCastle); ICE_PAINTED ist nur Rückfall (Palette)
+      painted: { ...ICE_PAINTED, scene: 'ice', noCastle: true },
     },
   },
   // Zangenangriff (B-033): zwei Eingänge links oben und links unten, beide Wege laufen bei [10, 7] zusammen.
@@ -956,6 +977,28 @@ export const MEADOW_NM_MOTION = {
   hideReduced: ['gluehwuermchen', 'blatt-geist', 'glitzer', 'fledermaus'],
   compact: [{ names: ['gluehwuermchen'], keep: 14 }, { names: ['glitzer'], keep: 8 }, { names: ['nebel-band', 'nebel-band-duenn'], keep: 4 },
     { names: ['pilzschein'], keep: 3 }, { names: ['blatt-geist'], keep: 5 }],
+};
+// Eiswelt neu (Normal "Eishafen Frostmark" und Albtraum "Die Ewige Nacht von Frostmark"): Bewegung der Figuren über der Szene (src/painted-ice.js),
+// nur Optik. Gemeinsame Klassen (wave, rise, drift, drift2, glitzer, gull, bob, blink, atem) haben die Werte von COAST_MOTION bzw. MEADOW_MOTION;
+// hier nur die neuen (eiswelt-motion.json). Zeiten in s, Maße in Rahmen-px.
+export const ICE_MOTION = {
+  flacker: { period: 0.55, sx: 0.94, sy: 1.16 }, // Frostfeuer: Maßstab (1,1) -> (sx, sy), Fuß fest
+  tauchen: { period: 12, keys: [[0, -30, 12, 0], [0.1, -24, 0, 1], [0.7, 16, -1, 1], [0.82, 22, 12, 0], [1, 30, 12, 0]] }, // Orca: [Anteil, dx, dy, Deckkraft], linear
+  // Fenster (warmes Flackern wie XMAS_MOTION.window, als Hof um die Scheibe) und Laternenhöfe (wie XMAS_MOTION.lamp)
+  window: { period: 1.7, phase: 0.37, alpha: [0.1, 0.45], color: '#ffd166', rings: [[1.3, 0.08], [0.9, 0.14], [0.5, 0.3]] },
+  lamp: { period: 4, alpha: [0.6, 1], rings: [[2.6, 0.05], [1.8, 0.07], [1.1, 0.1]], color: '#ffd166' },
+  // Schneetreiben in drei Tiefen (Normal: wenig, blaugrau, weiß wäre auf Schnee unsichtbar)
+  snow: { layers: [{ size: 2, count: 12, speed: 8, alpha: 0.7 }, { size: 3.5, count: 8, speed: 14, alpha: 0.6 }, { size: 6.5, count: 3, speed: 22, alpha: 0.4 }],
+    sway: { amp: 7, period: 5 }, wrap: [-350, -150, 1600, 960], seed: 309, color: '#a9c6dc' },
+  hideReduced: ['glitzer', 'eisglitzer', 'frostfunke', 'nebel-band-eis'],
+  compact: [{ names: ['eisglitzer'], keep: 52 }], // Handy: Glitzer jede zweite Position
+};
+export const ICE_NM_MOTION = {
+  window: { period: 1.7, phase: 0.37, alpha: [0.1, 0.5], color: '#ffd166', rings: [[1.3, 0.08], [0.9, 0.14], [0.5, 0.3]] },
+  snow: { layers: [{ size: 2, count: 48, speed: 16, alpha: 0.7 }, { size: 3.5, count: 36, speed: 26, alpha: 0.6 }, { size: 6.5, count: 12, speed: 40, alpha: 0.4 }],
+    sway: { amp: 8, period: 5 }, wrap: [-350, -150, 1600, 960], seed: 310, color: '#eef6f2', compactKeep: 0.5 }, // Schneesturm; Handy: halb so viele Flocken
+  hideReduced: ['glitzer', 'eisglitzer', 'frostfunke', 'nebel-band-eis', 'fledermaus-eis'],
+  compact: [{ names: ['eisglitzer'], keep: 52 }, { names: ['nebel-band-eis'], keep: 3 }, { names: ['fledermaus-eis'], keep: 2 }],
 };
 // B-298: Gegnerboote im Wasser (Bauvorlage Abschnitt Gegnerboote): Boot und Kielwasser unter dem Gegner, Ursprung = Fußpunkt
 // (e.x, e.y). bigRadius: Gegner ab diesem Radius (Bosse, Trolle) fahren das große Boot; bobPhase: Phase je

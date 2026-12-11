@@ -301,9 +301,10 @@ test('Stil 1 (G9): Bauplatzzahl je Karte (gemalter Hintergrund ändert keine Kac
   // B-298: coast (grauer Weg): Meer und Landwege abgezogen, dazu 12 Hindernisse (3 Felsen, 9 Häuser-Platzhalter in der Vorstadt) = 130 (46 % des Felds)
   // B-302: xmas (grauer Weg Zwei Bögen) 222 Bauplätze; B-303b: 280 - 52 Weg - 34 Hindernisse (große Bauten) - 2 Fahnen = 192
   // Wiese neu (Brief wiese-neu): meadow 280 - 39 Weg - 13 Wasser - 17 Hindernisse (Findling, Mühle, Linde, Bienenstand, Kirsche, Koppel, Tor) - 0 Fahnen-Kacheln im Wasser = 211
+  // Eiswelt neu (Brief eiswelt-neu): ice 280 - 44 Weg - 38 Hindernisse (Berg, Grotte, Hain, Hütte, Robben, Schlitten, Schiff, Fässer, Eisernte, Bucht, Frostfeuer, Wachhütte) - 1 Fahne = 197 (vorher 232)
   // Erntefest (Zangenangriff, Mensch 11.12.): fork 280 - 55 Weg - 56 Hindernisse (große Bauten) - 2 Fahnen = 167 (vorher 219 mit 4 Hindernissen)
   // B-289: pirates 280 - 48 Weg - 106 Wasser (Fahne steht im Wasser) - 5 Hindernisse = 121 (Mensch 05.12.: 3 Palmengruppen mehr)
-  const expected = { meadow: 211, ice: 232, fork: 167, volcano: 211, graveyard: 205, race: 206, mine: 190, pirates: 121, coast: 130, xmas: 192 };
+  const expected = { meadow: 211, ice: 197, fork: 167, volcano: 211, graveyard: 205, race: 206, mine: 190, pirates: 121, coast: 130, xmas: 192 };
   // B-292: Karten ohne Eintrag (neue Karten) brauchen nur mindestens einen Bauplatz; ihre Zahl kommt mit der Karte in die Liste
   for (const id of MAP_IDS) {
     const n = buildableOf(createGame({ mapId: id })).length;
@@ -426,10 +427,10 @@ async function withRasterMock(fn) {
 }
 const settle = () => new Promise((r) => setTimeout(r, 0));
 
-test('Reviewer A1: Cache hält nach Kartenwechsel Friedhof -> Eis -> Vulkan nur die aktuelle Karte, alte Raster freigegeben', async () => {
+test('Reviewer A1: Cache hält nach Kartenwechsel Friedhof -> Rennstrecke -> Vulkan nur die aktuelle Karte, alte Raster freigegeben', async () => {
   const { renderView, paintedCacheIds, paintedStatus } = await import('../src/render.js?cache-release');
   await withRasterMock(async (mock) => {
-    for (const id of ['graveyard', 'ice', 'volcano']) {
+    for (const id of ['graveyard', 'race', 'volcano']) { // Eiswelt neu: ice hat eine Szene und ist kein Fall für den Raster-Cache dieses Tests
       renderView(mockCtx().ctx, createGame({ mapId: id }), {});
       await settle();
       assert.equal(paintedStatus(id), 'ready', `${id} gerastert`);
@@ -444,11 +445,11 @@ test('Reviewer A1: Cache hält nach Kartenwechsel Friedhof -> Eis -> Vulkan nur 
 test('Reviewer A2: gescheitertes Neu-Rastern bei vorhandenem Bild wird nicht jedes Frame wiederholt', async () => {
   const { renderView, paintedStatus, setPaintedExtent } = await import('../src/render.js?cache-fail');
   await withRasterMock(async (mock) => {
-    const s = createGame({ mapId: 'ice' });
+    const s = createGame({ mapId: 'volcano' }); // Eiswelt neu: vorher ice (jetzt Szene)
     setPaintedExtent(null);
     renderView(mockCtx().ctx, s, {});
     await settle();
-    assert.equal(paintedStatus('ice'), 'ready');
+    assert.equal(paintedStatus('volcano'), 'ready');
     // Andere Größe (Seitenzonen) und erzwungener Fehler; Entprellzeit abwarten
     mock.fail = true;
     setPaintedExtent({ l: 10, t: 0, r: 10, b: 0 });
@@ -459,7 +460,7 @@ test('Reviewer A2: gescheitertes Neu-Rastern bei vorhandenem Bild wird nicht jed
     const after = mock.decodes;
     for (let i = 0; i < 5; i++) { renderView(mockCtx().ctx, s, {}); await settle(); }
     assert.equal(mock.decodes, after, 'kein neuer Versuch für denselben Schlüssel');
-    assert.equal(paintedStatus('ice'), 'ready', 'altes Bild bleibt');
+    assert.equal(paintedStatus('volcano'), 'ready', 'altes Bild bleibt');
     // Neue Größe: wieder ein Versuch
     mock.fail = false;
     setPaintedExtent({ l: 20, t: 0, r: 20, b: 0 });
@@ -1046,7 +1047,7 @@ test('B-289 Pirateninseln: drawSceneOn füllt erst das Meer über die ganze Flä
   assert.equal((f.counts.fill ?? 0) + (f.counts.stroke ?? 0) - (m.counts.fill + m.counts.stroke) > 0, true, 'Fahne gezeichnet');
   assert.ok(extra >= 4);
   const n = mockCtx();
-  assert.equal(drawSceneOn(n.ctx, 'ice', [0, 0, 1, 1]), false);
+  assert.equal(drawSceneOn(n.ctx, 'volcano', [0, 0, 1, 1]), false);
   assert.equal(Object.keys(n.counts).length, 0);
 });
 

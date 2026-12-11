@@ -1113,7 +1113,7 @@ test('B-289 Vorschaubild: pirates aus der fertigen Szene (Meer-Türkis vorab, Ha
   assert.ok(calls.filter(([k]) => k === 'fill' || k === 'stroke').length > 600, 'Szene');
   assert.ok(calls.some(([k, a, b]) => k === 'translate' && a === PIRATE_MOTION.shark.anchor[0] && b === PIRATE_MOTION.shark.anchor[1]), 'Hai still');
   assert.ok(calls.some(([k, a, b]) => k === 'translate' && a === PIRATE_MOTION.whirl.anchor[0] && b === PIRATE_MOTION.whirl.anchor[1]), 'Strudel');
-  assert.equal(drawSceneThumb(ctx, 'ice'), false);
+  assert.equal(drawSceneThumb(ctx, 'volcano'), false); // Eiswelt neu: ice hat eine Szene
 });
 
 // Kapitel-Freischaltung (05.12.): gesperrte Karten am Lesezeichen in Normal nur mit Schloss (ohne Text) statt Sternen
