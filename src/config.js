@@ -167,6 +167,26 @@ const ICE_OBSTACLE_GROUPS = {
   guardHut: [[19, 5]], // Wachhütte der Frostwacht
 };
 
+// Vulkan neu "Der Drachenhort von Glutfels" (Mensch-Freigabe der neuen Hindernisse: Brief vulkan-neu, B-310): gemalte Berge, Ruinen, Fels
+// und der Glutsee sperren 54 Kacheln ([Spalte, Zeile] aus vulkan-motion.json, Feld hindernisse); keine liegt auf Weg, Lava oder Wellenfahne [0,9];
+// 160 Bauplätze. Der Glutsee ist nur Hindernis, keine Spiel-Lava (kein Schaden, kein Überhitzen).
+const VOLCANO_OBSTACLE_GROUPS = {
+  fireMountain: [[5, 0], [6, 0], [7, 0], [8, 0], [5, 1], [6, 1], [7, 1], [8, 1]], // Der Glutberg (Vulkankegel mit Krater)
+  watchRuin: [[0, 2], [1, 2], [0, 3], [1, 3]], // Ruine der Aschenwacht
+  dragonRibs: [[6, 4], [7, 4], [8, 4], [6, 5], [7, 5], [8, 5]], // Rippen des Urdrachen
+  burntTree: [[1, 8]], // Der Alte Brandbaum
+  basalt: [[14, 5], [15, 5], [14, 6], [15, 6]], // Basaltsäulen
+  crystals: [[11, 9], [12, 9], [11, 10], [12, 10]], // Glutkristalle
+  obsidian: [[17, 0], [18, 0], [17, 1], [18, 1]], // Obsidianspitzen mit Schlot
+  hoard: [[18, 4], [19, 4], [18, 5], [19, 5]], // Der Hort (Schatzhügel)
+  guardRock: [[18, 8]], // Wächterfels mit Kiste
+  nest: [[0, 12], [1, 12], [0, 13], [1, 13]], // Drachennest
+  forgeRuin: [[5, 12], [6, 12], [7, 12], [5, 13], [6, 13], [7, 13]], // Ruine der Aschenesse
+  lakeOfEmbers: [[18, 11], [19, 11], [17, 12], [18, 12], [19, 12], [17, 13], [18, 13], [19, 13]], // Glutsee (Hindernis, keine Spiel-Lava)
+};
+// Albtraum "Der Drache ist erwacht": der Drache steht über [19,6..9]; Vorschlag der Bauvorlage "Drachenlager" (Hort nach unten verlängert), 156 Bauplätze
+const VOLCANO_NM_OBSTACLES = [[19, 6], [19, 7], [19, 8], [19, 9]];
+
 // B-292: Karten-Flags (alle optional; Tests laufen über MAPS und lesen sie, eine neue Karte braucht keine Test-Änderung):
 //   noNightmare      kein Albtraum (zählt nicht für Abzeichen, Kosmetik, Albtraum-Tests)
 //   noEndless        nicht im Endlos-Modus
@@ -328,12 +348,18 @@ export const MAPS = {
     lavaPools: VOLCANO_LAVA_POOLS,
     bridges: VOLCANO_BRIDGES,
     lava: [...withoutBridges(VOLCANO_LAVA_RIVER, VOLCANO_BRIDGES), ...VOLCANO_LAVA_POOLS],
-    // B-103: wenige Hindernisse (verkohlter Baum oder Fels)
-    obstacles: [[1, 8], [7, 1], [18, 8]],
+    // Vulkan neu: 54 Kacheln Berge, Ruinen, Fels und Glutsee (vorher B-103: [1,8], [7,1], [18,8]) - Ausnahme von "2 bis 4 Hindernisse"
+    obstacleGroups: VOLCANO_OBSTACLE_GROUPS,
+    obstacles: Object.values(VOLCANO_OBSTACLE_GROUPS).flat(),
+    nightmareObstacles: VOLCANO_NM_OBSTACLES, // Drachenlager, nur Albtraum
+    obstacleReason: 'Hier steht eine Ruine, ein Fels oder ein Hort',
     flagTiles: [[0, 9]], // Wellenfahne am Eingang ragt hierüber ins Feld: nicht bebaubar, Klick startet die Welle (Test: flagTilesOf)
     theme: {
       // Stil 1 (G9): Kruste #6b5a55 -> #2d1f20, schwache Glutflecken #ffb04a, kahle Bäume, Lava statt Wasser, Steinbrücke
+      // Vulkan neu: gemalte Szene src/scenes/volcano-scene.js (Albtraum volcano-nm, Bewegung src/painted-volcano.js); Boden, Weg, Lava, Brücke,
+      // Tor und Hindernisse malt die Szene (noCastle); die Palette hier ist nur Rückfall
       painted: {
+        scene: 'volcano', noCastle: true, flagSide: 'above', // Fahne über dem Weg ([0,9]), unten steht das Drachennest
         ground: ['#6b5a55', '#4a3a38', '#2d1f20'], mottle: [0.07, 0.04, 0.04], mottleOpacity: 0.6, lit: [1, 0.69, 0.29], litOpacity: 0.16,
         sun: ['#ffb070', '#ff8a40'], grainOpacity: 0.14,
         path: ['#211718', '#1f1415', '#4a3836', '#8b7468', '#9c857a'], pathDots: ['#c8b0a0', '#2d1f20'],
@@ -1000,6 +1026,34 @@ export const ICE_NM_MOTION = {
   hideReduced: ['glitzer', 'eisglitzer', 'frostfunke', 'nebel-band-eis', 'fledermaus-eis'],
   compact: [{ names: ['eisglitzer'], keep: 52 }, { names: ['nebel-band-eis'], keep: 3 }, { names: ['fledermaus-eis'], keep: 2 }],
 };
+// Vulkan neu (Normal "Der Drachenhort von Glutfels" und Albtraum "Der Drache ist erwacht"): Bewegung der Figuren und der Lava über der Szene
+// (src/painted-volcano.js), nur Optik (vulkan-motion.json, Feld klassen). Zeiten in s, Maße in Rahmen-px; Anteile = Stand im Takt (0..1).
+// keys: [Anteil, Wert, ...] linear zwischen den Stützstellen (ease: weich, sonst linear).
+export const VOLCANO_MOTION = {
+  rise: { alpha: [[0, 0], [0.15, 0.9], [1, 0]], to: [40, -60], scale: [0.6, 1.5], toNm: [50, -90] }, // Rauch aus Kratern und Schloten
+  funke: { alpha: [[0, 0], [0.2, 1], [1, 0]], to: [10, -34], sway: 3 }, // Glutfunke steigt von der Lava
+  atmen: { sx: 0.99, sy: 1.035, pivot: [0, 26] }, // Drache atmet: Maßstab hin und zurück um die Unterkante
+  kopf: { keys: [[0, 0], [0.04, 0], [0.08, -9], [0.28, -9], [0.38, 1], [0.6, -2], [0.8, 2], [1, 0]] }, // Grad um den Halsansatz; hebt sich vor dem Feuer
+  schwanz: { deg: [-7, 7] }, // Grad um die Wurzel, hin und zurück
+  fluegel: { keys: [[0, 0], [0.33, -7], [0.66, 3], [1, 0]] }, // Grad um die Schulter
+  // Feuer-Takt 10 s: Anteil -> [Deckkraft, Maßstab]; Maßstab wird mit dem Maßstab der Position multipliziert
+  feuerstoss: { keys: [[0, 0, 0.2], [0.06, 0, 0.2], [0.2, 1, 1], [0.25, 1, 1.06], [0.3, 1, 1], [0.4, 0, 0.8], [1, 0, 0.8]] },
+  puff: { fade: [0.05, 0.45], alpha: 0.9, to: [14, -34], scale: [0.6, 1.5] }, // Rauchwölkchen aus den Nüstern, Fenster 5 bis 45 %
+  ringe: { scale: [0.3, 2.4], alpha: 0.9 }, // Glutringe am Stromeinlauf (drei Phasen)
+  glitzer: { alpha: [0.1, 1] }, // Schatzglanz
+  // Albtraum
+  blink: { shut: [0.86, 0.89, 0.92, 0.95] }, // Augen: offen bis 86 %, zu bei 89 bis 92 %, wieder offen bei 95 %
+  fall: { alpha: [[0, 0], [0.12, 0.8], [0.8, 0.8], [1, 0]], from: [0, -34], to: [10, 52], deg: 160 }, // Ascheregen (nur Außenrand)
+  flacker: { sx: [1, 0.94, 1.04, 0.97], sy: [0.9, 1.12, 0.95, 1.05], alpha: [0.85, 1], pivot: [0, 10] }, // brennende Ruinen, Flamme am Maul
+  ball: { fire: [0.12, 0.3, 0.4], travel: 0.85, scale: [1, 1.4] }, // Feuerball: erscheint bei 12 %, fliegt 85 % der Figurbreite, erlischt bei 40 %
+  funkenflug: { keys: [[0, 0], [0.1, 0], [0.14, 1], [0.3, 1], [0.55, 0], [1, 0]], to: [0.14, -0.1] }, // Anteil der Figurbreite
+  puff2: { keys: [[0, 0], [0.18, 0], [0.34, 0.85], [0.8, 0], [1, 0]], scale: [1, 1.6], dy: -24 }, // Glutwolke an der Flammenspitze
+  drift: { dx: 14, alpha: [0.55, 1] }, // Aschewolken im Rand
+  // Handy 844: Funken, Glitzer und Aschenflocken jede zweite Position (keep = Zahl der verbleibenden Figuren je Name)
+  compact: [{ names: ['glut-funke'], keep: 12 }, { names: ['gold-glanz'], keep: 8 }],
+  compactNm: [{ names: ['glut-funke'], keep: 16 }, { names: ['gold-glanz'], keep: 8 }, { names: ['asche-flocke'], keep: 16 }],
+};
+
 // B-298: Gegnerboote im Wasser (Bauvorlage Abschnitt Gegnerboote): Boot und Kielwasser unter dem Gegner, Ursprung = Fußpunkt
 // (e.x, e.y). bigRadius: Gegner ab diesem Radius (Bosse, Trolle) fahren das große Boot; bobPhase: Phase je
 // Gegner = (id * bobPhase) mod bob.period; fade: Boot bleibt nach der Landung so viele s am Steg und blendet aus; hit:

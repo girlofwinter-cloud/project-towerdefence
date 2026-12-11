@@ -1142,3 +1142,8 @@ Nachtrag: Beide Albtraum-Entwürfe als Design-Artefakt (https://claude.ai/artifa
 ### 2026-12-11 Wiese neu: Grün abgedunkelt
 - Grundgrün und helle Lichtflecken der Wiese-Szene um 5 bis 8 Prozentpunkte dunkler (Mitte 59 → 53 %, Rand 52 → 48 %, alt 47 bis 51 %); nur Farbwerte in `meadow-scene.js` und Entwurfs-SVG.
 - `npm test` grün (1093), keine Logik berührt.
+
+## Vulkan neu: Einbau Normal + Albtraum (Branch agent/vulkan-neu-einbau, 12.12.)
+- Rolle developer: Szenen aus Export erzeugt (tools/gen-vulkan-scene.mjs -> src/scenes/volcano*-scene.js), Bewegung src/painted-volcano.js (Lava-Fließen, Brücke als eigene Ebene, Drache mit Feuer-Takt 10 s), config.js (54 Hindernisse, Albtraum +4 Drachenlager, VOLCANO_MOTION), flagSide 'above' für die Fahne, Lava-Glühen und nm-maps/volcano.js der allgemeinen Schicht entfallen.
+- Angepasste Optik-/Zähltests (alte Albtraum-Deko, Risse, Tageseffekte entfallen): nm-maps-k3 (B-199/B-203 entfernt), render (volcano aus B-261-Listen), painted (160 Bauplätze, Cache-/Szenen-Tests auf mine/graveyard), screens (Thumb graveyard); game (54 Hindernisse, Ausnahme Tornähe, Meldung); neu tests/volcano-glutfels.test.js.
+- Offen: test:balance rot für Vulkan (Albtraum Gold-Spiel, Perfektes Spiel Welle 20 mit 8 von 10 Leben, Strategie ohne Turm an Lava); nicht abgeschwächt, Entscheidung Mensch. Nur Testserver, nicht mergen.

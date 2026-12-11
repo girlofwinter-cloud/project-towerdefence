@@ -890,8 +890,9 @@ test('B-103: jede Karte hat 2 bis 4 Hindernisse, nie auf Weg/Tor/Ziel, canBuild 
     // B-303b (Mensch 08.12.): Weihnachtsdorf sperrt Tannenbaum, Lebkuchenhaus, Karussell und Lagerfeuer (34 Kacheln samt den 4 kleinen Hindernissen)
     // Zangenangriff Erntefest (Variante B, Mensch 11.12.): 56 Kacheln der großen Bauten im Feld
     // Wiese neu (Brief wiese-neu): 17 Kacheln (Findling, Mühle, Linde, Bienenstand, Kirschbaum, Koppel, Torturm, Wachhaus)
+    // Vulkan neu (Brief vulkan-neu, B-310): 54 Kacheln (Glutberg, Ruine, Rippen, Brandbaum, Basalt, Kristalle, Obsidian, Hort, Wächterfels, Nest, Esse, Glutsee)
     // Eiswelt neu (Brief eiswelt-neu): 38 Kacheln (Berg, Grotte, Hain, Hütte, Robbenfelsen, Schlittenstation, Schiff, Fässer, Eisernte, Bucht, Frostfeuer, Wachhütte)
-    else if (m.obstacleGroups) assert.equal(m.obstacles.length, { fork: 56, meadow: 17, ice: 38 }[id] ?? 34, `${id}: Kacheln der großen Bauten`);
+    else if (m.obstacleGroups) assert.equal(m.obstacles.length, { fork: 56, meadow: 17, ice: 38, volcano: 54 }[id] ?? 34, `${id}: Kacheln der großen Bauten`);
     else assert.ok(m.obstacles.length >= 2 && m.obstacles.length <= 4, `${id}: ${m.obstacles.length} Hindernisse`);
     const s = createGame({ mapId: id });
     assert.equal(s.obstacles.size, m.obstacles.length);
@@ -902,7 +903,9 @@ test('B-103: jede Karte hat 2 bis 4 Hindernisse, nie auf Weg/Tor/Ziel, canBuild 
       assert.ok(!s.blocked.has(`${c},${r}`), `${id} ${c},${r} auf dem Weg`);
       // Mensch 11.12.: Wiese neu darf Torturm [19,10] und Wachhaus [19,12] direkt neben dem Ziel [19,11] haben (Brief wiese-neu)
       // Eiswelt neu: Frostfeuer [19,3] und Wachhütte [19,5] stehen neben dem Ausgang [19,4] (Brief eiswelt-neu, Mensch-Freigabe)
-      const torNah = (id === 'meadow' && c === 19 && (r === 10 || r === 12)) || (id === 'ice' && c === 19 && (r === 3 || r === 5));
+      // Vulkan neu: Hort [18..19,4] am Ziel [19,3] und Drachennest [0..1,12] am Eingang [0,11] (Brief vulkan-neu, Mensch-Freigabe)
+      const torNah = (id === 'meadow' && c === 19 && (r === 10 || r === 12)) || (id === 'ice' && c === 19 && (r === 3 || r === 5))
+        || (id === 'volcano' && ((c >= 18 && r === 4) || (c <= 1 && r === 12)));
       if (!torNah) for (const [ec, er] of ends) assert.ok(Math.max(Math.abs(ec - c), Math.abs(er - r)) > 1, `${id} ${c},${r} an Tor/Ziel ${ec},${er}`);
       const res = canBuild(s, c, r);
       assert.equal(res.ok, false, `${id} ${c},${r} bebaubar`);
@@ -4313,7 +4316,8 @@ test('Bau-Meldung je Karte: Reifenstapel und Kiesbett auf race, Kapelle auf dem 
   assert.equal(canBuild(createGame({ mapId: 'fork' }), 12, 0).reason, 'Hier steht ein Gebäude, ein Feld oder ein Festtisch'); // Erntefest
   assert.equal(canBuild(createGame({ mapId: 'meadow' }), 8, 1).reason, 'Hier steht ein Findling, eine Mühle, ein Baum oder ein Gebäude'); // Wiese neu
   assert.equal(canBuild(createGame({ mapId: 'ice' }), 1, 0).reason, 'Hier steht ein Gebäude, ein Fels oder ein Eisberg'); // Eiswelt neu
-  for (const id of ['volcano']) {
+  assert.equal(canBuild(createGame({ mapId: 'volcano' }), 5, 0).reason, 'Hier steht eine Ruine, ein Fels oder ein Hort'); // Vulkan neu
+  for (const id of ['coast']) { // Vulkan neu: volcano hat eine eigene Meldung, coast die allgemeine
     const s = createGame({ mapId: id });
     const [c, r] = MAPS[id].obstacles[0];
     assert.deepEqual(canBuild(s, c, r), { ok: false, reason: OBSTACLE_REASON }, id);
