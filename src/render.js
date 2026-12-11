@@ -19,6 +19,7 @@ import { lavaGeometry, lavaGlowSpots, drawLavaGlow } from './render-lava.js';
 import { drawXmasMotion } from './painted-weihnacht.js';
 import { drawForkMotion } from './painted-fork.js';
 import { drawMeadowMotion } from './painted-meadow.js';
+import { drawIceMotion } from './painted-ice.js';
 import { drawCoastMotion, setCoastGhost, trackBoats, drawLandedBoats, drawBoatUnder, trackSplashes, drawSplashes } from './painted-coast.js';
 import { rasterizeScene, drawPirateMotion, drawShark, sharkLeaps, sceneFor, hasUnderlay, drawUnderlay, drawSeaRaster } from './painted-pirates.js';
 
@@ -230,6 +231,7 @@ export function drawSideMotion(ctx, state, ui) {
   if (MAPS[state.mapId]?.theme?.painted?.scene === 'coast' && painted?.status === 'ready') drawCoastMotion(ctx, now() / 1000, !!(ui && ui.reducedMotion), look === 'nightmare'); // B-298: Boote, Möwen, Rauch im Rand
   if (MAPS[state.mapId]?.theme?.painted?.scene === 'fork' && painted?.status === 'ready') drawForkMotion(ctx, now() / 1000, !!(ui && ui.reducedMotion), look === 'nightmare'); // Erntefest: Mühle, Rauch, Fahnen, Lampions im Rand
   if (MAPS[state.mapId]?.theme?.painted?.scene === 'meadow' && painted?.status === 'ready') drawMeadowMotion(ctx, now() / 1000, !!(ui && ui.reducedMotion), look === 'nightmare', !!ui?.compactMotion); // Wiese neu: Mühlrad, Schaukel, Falter, Glitzer im Rand
+  if (MAPS[state.mapId]?.theme?.painted?.scene === 'ice' && painted?.status === 'ready') drawIceMotion(ctx, now() / 1000, !!(ui && ui.reducedMotion), look === 'nightmare', !!ui?.compactMotion); // Eiswelt neu: Frostfeuer, Orcas, Glitzer, Schnee im Rand
   if (MAPS[state.mapId]?.theme?.painted?.scene === 'xmas' && painted?.status === 'ready') drawXmasMotion(ctx, now() / 1000, !!(ui && ui.reducedMotion)); // B-303b: Lichter, Nebel und Schnee im Rand
   return true;
 }
@@ -385,6 +387,7 @@ function drawGround(ctx, state, reduced = false, compact = false) {
   if (MAPS[state.mapId]?.theme?.painted?.scene === 'coast') { if (painted) drawCoastMotion(ctx, now() / 1000, reduced); else drawCoastGrey(ctx, state); } // B-298: Szene mit Figuren, solange sie lädt grauer Rückfall
   if (MAPS[state.mapId]?.theme?.painted?.scene === 'fork' && painted) drawForkMotion(ctx, now() / 1000, reduced, paintLook === 'nightmare'); // Erntefest: Figuren über der Szene
   if (MAPS[state.mapId]?.theme?.painted?.scene === 'meadow' && painted) drawMeadowMotion(ctx, now() / 1000, reduced, paintLook === 'nightmare', compact); // Wiese neu: Figuren über der Szene
+  if (MAPS[state.mapId]?.theme?.painted?.scene === 'ice' && painted) drawIceMotion(ctx, now() / 1000, reduced, paintLook === 'nightmare', compact); // Eiswelt neu: Figuren und Schnee über der Szene
   if (MAPS[state.mapId]?.theme?.painted?.scene === 'xmas' && painted) drawXmasMotion(ctx, now() / 1000, reduced); // B-303b: Lichter, Nebel, Schnee über der Szene
   if (MAPS[state.mapId]?.theme?.painted?.scene === 'pirates') drawPirateMotion(ctx, now() / 1000, reduced, sharkBiteOf(state), paintLook); // B-289: Hai, Strudel, Kringel (B-291: Albtraum mit Polarlicht und Schnee)
 }

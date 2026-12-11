@@ -1121,3 +1121,8 @@ Nachtrag: Beide Albtraum-Entwürfe als Design-Artefakt (https://claude.ai/artifa
 ## Eiswelt neu: Design Normal + Albtraum (Branch agent/design-eiswelt-neu, 11.12.)
 - Rolle designer: V1 "Eishafen Frostmark" und Albtraum "Die Ewige Nacht von Frostmark", Szene-SVG, Motion, Figuren, Bauvorlagen, Index 2h/2i; Fläche https://claude.ai/artifact/2bbaxss4U98PBuFCGfh3eZ.
 - 38 Hindernis-Kacheln (vorher 3), 197 Bauplätze; Logik und Balancing erst nach Spieltest (Mensch). Mensch hat das Design abgenommen; Einbau durch developer in neuer Sitzung, nur Testserver.
+
+## Eiswelt neu: Einbau Normal + Albtraum (Branch agent/eiswelt-neu-einbau, 11.12.)
+- Rolle developer: Szenen `src/scenes/ice-scene.js`/`ice-nightmare-scene.js`, Bewegung `src/painted-ice.js` (ICE_MOTION, neue Klassen flacker/tauchen, Fenster, Laternen, Schnee), 38 Hindernis-Kacheln (197 Bauplätze), `nm-maps/ice.js` nur Rückfall-Palette. Neuer Test `tests/ice-frostmark.test.js`.
+- Angepasste Optik-/Zähltests (alte Albtraum-Rand-Deko, See, Reserve entfallen): nm-maps-k2 (neu geschrieben), render (B-261 ice raus, B-194 Nebel auf graveyard, B-262/See/B-286 durch einen Eiswelt-neu-Test ersetzt), painted (Cache-Tests und drawSceneOn auf race/volcano, Bauplätze 197), screens (Thumb volcano), game/decor (38 Hindernisse, Ausnahme Tor [19,3]/[19,5]).
+- Offen: test:balance rot für Eiswelt (Albtraum Gold-Spiel Welle 20 verloren; Normal-Strategie Pfeil/Kanone/Frost verliert schon in Welle 14); Entscheidung Mensch. Nur Testserver, nicht mergen.

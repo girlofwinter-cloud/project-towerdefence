@@ -39,9 +39,11 @@ test('Zangenangriff: Modifikatoren wie gemessen (B-099)', () => {
 
 test('Eis: Balancing und Logik unveraendert (Modifikatoren, Hindernisse aus B-103, alles bebaubar ausser Weg, Hindernis und Fahnen-Kachel)', () => {
   assert.deepEqual(MAPS.ice.modifiers, { enemySpeed: 1.14, towerDamage: { cannon: 0.95, frost: 0.7 }, slowStrength: 0.85 });
-  assert.deepEqual(MAPS.ice.obstacles, [[2, 2], [9, 12], [16, 12]]); // B-103
+  // Eiswelt neu (Mensch-Freigabe, Brief eiswelt-neu): 38 Kacheln in 12 Gruppen statt der 3 aus B-103 ([2,2], [9,12], [16,12])
+  assert.equal(MAPS.ice.obstacles.length, 38);
+  assert.equal(Object.keys(MAPS.ice.obstacleGroups).length, 12);
   const g = createGame({ mapId: 'ice' });
-  assert.equal(g.obstacles.size, 3);
+  assert.equal(g.obstacles.size, 38);
   for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) assert.equal(canBuild(g, c, r).ok, !g.blocked.has(`${c},${r}`) && !g.obstacles.has(`${c},${r}`) && !g.flagTiles.has(`${c},${r}`), `${c},${r}`);
 });
 

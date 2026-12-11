@@ -1695,8 +1695,8 @@ test('B-190 Bildrate: Albtraum-Gegner je Frame nur aus Sprites, Randlicht ungedr
 
 test('B-194 Bildrate: Nebelbänder werden ohne Canvas einmal geclippt, nicht je Band', async () => {
   const { drawNightmareMotion, motionParticles } = await import('../src/render-nightmare.js');
-  const s = createGame({ mapId: 'ice' });
-  assert.ok(motionParticles('ice').filter((p) => p.kind === 'fog').length > 1);
+  const s = createGame({ mapId: 'graveyard' }); // Eiswelt neu: ice hat keine Nebelbänder der allgemeinen Schicht mehr
+  assert.ok(motionParticles('graveyard').filter((p) => p.kind === 'fog').length > 1);
   const m = mockCtx();
   drawNightmareMotion(m.ctx, s, 1);
   assert.equal(m.counts.clip, 1);
@@ -1932,7 +1932,8 @@ test('B-261 Tageseffekte: jede Karte hat Teilchen, Handy höchstens maxCompact, 
   const marks = { stone: [[100, 100], [200, 120]] };
   // fork (Erntefest) hat seit 11.12. eine fertige Szene mit eigener Bewegung (painted-fork.js) statt Tageseffekten
   // meadow (Wiese neu) hat wie fork seit 11.12. eine fertige Szene mit eigener Bewegung (painted-meadow.js)
-  for (const id of ['ice', 'volcano', 'graveyard']) {
+  // ice (Eiswelt neu) hat wie meadow und fork eine fertige Szene mit eigener Bewegung (painted-ice.js)
+  for (const id of ['volcano', 'graveyard']) {
     const day = NM_MAPS[id].day;
     assert.ok(Array.isArray(day) && day.length > 0, `${id}: Tagesliste`);
     assert.ok(day.every((m) => m.kind !== 'blink' && NM_MOTION[m.kind]), `${id}: nur bekannte Arten, keine Augen`);
@@ -1953,7 +1954,7 @@ test('B-261 Tageseffekte: jede Karte hat Teilchen, Handy höchstens maxCompact, 
     assert.notDeepEqual(rec(0, false), rec(0.7, false), `${id}: bewegt sich`);
   }
   // Strömung: Flüsse mit 2 bis 3 parallelen, versetzten Linien; Wasser zügig, Lava träge
-  for (const [id, style] of [['ice', 'water'], ['volcano', 'lava']]) {
+  for (const [id, style] of [['volcano', 'lava']]) {
     const flow = NM_MAPS[id].day.filter((m) => m.kind === 'glint');
     assert.ok(flow.length >= 2 && flow.length <= 3, `${id}: ${flow.length} Linien`);
     assert.ok(flow.every((m) => m.speed === NM_FLOW[style].speed), `${id}: Tempo ${style}`);
@@ -1970,7 +1971,7 @@ test('B-261 Tageseffekte: jede Karte hat Teilchen, Handy höchstens maxCompact, 
 test('B-261 Albtraum-Teilchen unverändert, Glut und warmes Licht nur im Albtraum', async () => {
   const { motionParticles, drawNightmareMotion } = await import('../src/render-nightmare.js');
   // Anzahl vor B-261 (ohne Augen und Marken): Desktop, Handy
-  const before = { ice: [57, 28], volcano: [49, 23], graveyard: [40, 18] };
+  const before = { volcano: [49, 23], graveyard: [40, 18] };
   for (const [id, [d, h]] of Object.entries(before)) {
     assert.deepEqual([motionParticles(id, false).length, motionParticles(id, true).length], [d, h], `${id}: Albtraum unverändert`);
   }
@@ -1984,75 +1985,21 @@ test('B-261 Albtraum-Teilchen unverändert, Glut und warmes Licht nur im Albtrau
   assert.ok(count('normal') < (m2.counts.arc || 0), 'keine Glut im Normal-Look');
 });
 
-test('B-262 Eiswelt: Normal-Look mit eigener See-Fassung (day-), ganz außerhalb des Feldes, Rand-Deko hält Abstand', async () => {
-  const { buildPaintedSvg, buildPaintedScene } = await import('../src/render-painted.js');
-  const { PAINTED_STYLE } = await import('../src/config.js');
+// Eiswelt neu (Brief eiswelt-neu): ersetzt die Tests B-262 (See im Normal-Look), Eiswelt-See und B-286 (offenes Wasser, Reserve der Randbäume);
+// See, Wasser und Rand-Deko der allgemeinen Schicht sind entfallen, die Szene malt Hafenbucht und Meereis selbst.
+test('Eiswelt neu: Szene statt See und Rand-Deko, Hafenbucht sperrt 8 Kacheln, Bauplätze bleiben, kein Wasser in der Spiel-Logik', async () => {
   const { NM_MAPS } = await import('../src/nm-maps/index.js');
+  const { sceneFor } = await import('../src/painted-pirates.js');
   const s = createGame({ mapId: 'ice' });
-  const normal = buildPaintedSvg(s, { look: 'normal' }), nm = buildPaintedSvg(s, { look: 'nightmare' });
-  assert.ok(normal.includes('id="day-frozen-lake"') && normal.includes('id="day-open-water"'), 'Normal-Look zeichnet See und Wasser');
-  assert.ok(!nm.includes('day-frozen-lake') && !nm.includes('day-open-water'), 'Albtraum zeichnet die Normal-Fassung nicht');
-  assert.ok(nm.includes('id="nm-frozen-lake"'), 'Albtraum behält seinen See');
-  // Alle Formen (absolute Pfade, plus halbe Strichbreite) links oder rechts außerhalb des Feldes (Entwurfs-px)
-  const FW = COLS * PAINTED_STYLE.unit;
-  const group = (id) => normal.slice(normal.indexOf(`id="${id}"`), normal.indexOf('</g>', normal.indexOf(`id="${id}"`)));
-  for (const id of ['day-frozen-lake', 'day-open-water']) {
-    for (const [, d, rest] of group(id).matchAll(/d="([^"]+)"([^>]*)/g)) {
-      if (/[a-z]/.test(d)) continue; // relative Risslinien liegen im See
-      const xs = d.match(/-?\d+(\.\d+)?/g).map(Number).filter((_, i) => i % 2 === 0);
-      const w = Number(rest.match(/stroke-width="([\d.]+)"/)?.[1] || 0) / 2;
-      assert.ok(Math.max(...xs) + w < 0 || Math.min(...xs) - w > FW, `${id}: außerhalb des Feldes`);
-    }
-  }
-  // Rand-Deko hält Abstand (reserve auch im Normal-Look), Bauplätze bleiben (kein Wasser in der Spiel-Logik)
-  assert.deepEqual(NM_MAPS.ice.dayReserve, NM_MAPS.ice.reserve);
-  const sc = buildPaintedScene(s, 'normal');
-  const hit = (b) => NM_MAPS.ice.dayReserve.some((k) => b[0] < k[2] && k[0] < b[2] && b[1] < k[3] && k[1] < b[3]);
-  assert.ok(![...sc.trees, ...sc.cliffs].some((t) => hit(t.box)), 'keine Bäume oder Klippen auf dem See');
-  assert.equal(MAPS.ice.water, undefined, 'keine Wasserkacheln');
+  assert.equal(MAPS.ice.theme.painted.scene, 'ice');
+  assert.equal(MAPS.ice.theme.painted.noCastle, true);
+  assert.equal(sceneFor('ice', 'normal'), 'ice');
+  assert.equal(sceneFor('ice', 'nightmare'), 'ice-nm');
+  assert.equal(NM_MAPS.ice.dayReserve, undefined, 'keine Reserve der Randbäume mehr');
+  assert.equal(MAPS.ice.water, undefined, 'keine Wasserkacheln: die Bucht ist ein Hindernis');
   assert.equal(s.water?.size ?? 0, 0);
-});
-
-test('Eiswelt-See (Nachfolger B-262): See und Wasser als Fläche in beiden Looks, kein Bach, Lichtung im Rand', async () => {
-  const { buildPaintedSvg } = await import('../src/render-painted.js');
-  const { motionParticles } = await import('../src/render-nightmare.js');
-  const ice = await import('../src/nm-maps/ice.js');
-  const normal = buildPaintedSvg(createGame({ mapId: 'ice' }), { look: 'normal' });
-  const nm = buildPaintedSvg(createGame({ mapId: 'ice', mode: 'nightmare' }), { look: 'nightmare' });
-  for (const [look, svg] of [['normal', normal], ['nightmare', nm]]) {
-    assert.ok(svg.includes(`d="${ice.LAKE}"`) && svg.includes(`d="${ice.WATER_SHAPE}"`), `${look}: See und Wasser als Fläche`);
-    assert.ok(!svg.includes('M-106.9 133 C-90.2 66.5'), `${look}: kein Bach`);
-    const p = look === 'normal' ? 'day' : 'nm';
-    assert.ok(svg.includes(`id="${p}-lake-deco"`), `${look}: Lichtung gezeichnet`);
-    // Lichtung in der Figuren-Ebene: nach Licht und Korn (wie die Randbäume)
-    assert.ok(svg.indexOf(`id="${p}-lake-deco"`) > svg.indexOf('filter="url(#p-grain)"'), `${look}: Lichtung über dem Licht`);
-  }
-  // Fußpunkte (Fläche-px, Feld 160..1120 x 64..736) im Rand, nicht auf einer Feldkachel
-  for (const [x, y] of ice.LAKE_DECO) assert.ok(x < 160 || x > 1120 || y < 64 || y > 736, `Deko (${x}, ${y}) im Feld`);
-  for (const [x] of ice.LAKE_DECO) assert.ok(x < 160 || x > 1120, `Deko (${x}) links oder rechts im Rand`);
-  // Bäume auf allen vier Seiten des Sees (Fläche-px x 14..140, y 266..504) und mindestens 4 Teile am Wasser
-  const left = ice.LAKE_DECO.filter(([x]) => x < 160);
-  assert.ok(left.some(([, y]) => y < 266) && left.some(([, y]) => y > 504), 'Deko über und unter dem See');
-  assert.ok(left.some(([x, y]) => x < 14 && y > 266 && y < 504) && left.some(([x, y]) => x > 128 && y > 266 && y < 504), 'Deko links und rechts am See');
-  assert.ok(ice.LAKE_DECO.filter(([x]) => x > 1120).length >= 4, 'Deko am Wasser');
-  // Albtraum: Schwert-Relikt über dem See, Helm bleibt
-  assert.ok(ice.LANDMARKS.some((m) => m.x === 128 && m.y === 244) && ice.LANDMARKS.some((m) => m.x === 1212 && m.y === 484));
-  // Bewegung Normal-Look: Wellenringe und Scholle in den Eislöchern dazu (Desktop 24, Handy 14)
-  assert.deepEqual([motionParticles('ice', false, [], {}, 'normal').length, motionParticles('ice', true, [], {}, 'normal').length], [24, 14]);
-});
-
-test('B-286: offenes Wasser der Eiswelt läuft an beiden Enden weit über den Entwurfsrand hinaus, Randbäume bleiben weg', async () => {
-  const ice = await import('../src/nm-maps/ice.js');
-  const { NM_MAPS } = await import('../src/nm-maps/index.js');
-  const { PAINTED_STYLE } = await import('../src/config.js');
-  const n = ice.WATER_SHAPE.match(/-?\d+(\.\d+)?/g).map(Number);
-  const xs = n.filter((_, i) => i % 2 === 0), ys = n.filter((_, i) => i % 2 === 1);
-  const FW = COLS * PAINTED_STYLE.unit, FH = ROWS * PAINTED_STYLE.unit;
-  assert.ok(Math.max(...xs) > FW + 3000, 'rechtes Ende weit draußen');
-  assert.ok(Math.max(...ys) > FH + 3000, 'unteres Ende weit draußen');
-  // Sperrzonen der Randbäume decken die Verlängerungen ab (Punkte weit draußen auf der Flussmitte)
-  const inside = ([x, y]) => NM_MAPS.ice.reserve.some((k) => x >= k[0] && x <= k[2] && y >= k[1] && y <= k[3]);
-  for (const p of [[1500, 480], [1650, 440], [2500, 436], [5000, 436], [1215, 1500], [1215, 4500]]) assert.ok(inside(p), `Sperrzone bei ${p}`);
+  assert.equal(MAPS.ice.obstacleGroups.bay.length, 8);
+  for (const [c, r] of MAPS.ice.obstacleGroups.bay) assert.ok(s.obstacles.has(`${c},${r}`), `Bucht ${c},${r} nicht bebaubar`);
 });
 
 // B-267: Grand-Prix-Ring, Asphaltweg (Bauvorlage Karte-Rennstrecke, Abschnitt Tests)
