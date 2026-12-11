@@ -1,0 +1,305 @@
+{
+ "hinweis": "Eine Quelle für Szene und Bewegung: zangenangriff-a-scene.svg (statisch) + diese Datei. Figuren in figures-a/ haben ihren Anker bei (0,0); positionen: Koordinaten in Rahmen-px (wie die Szene, Feld ab 50,50, Kachel 40). Nur Klassen, die painted-coast.js / painted-pirates.js schon animieren; Werte wörtlich aus kuestenwacht/animationen.json, außer \"spin\" (andere Periode) und \"walk\" (Länge). Nichts davon liegt auf Bauplätzen: Alle Figuren stehen im Außenrand (x < 50 oder x > 850 oder y < 50) bzw. auf Hindernis-Kacheln.",
+ "szene": "zangenangriff-a-scene.svg",
+ "viewBox": "-340 -10 1580 680",
+ "feldUrsprung": [
+  50,
+  50
+ ],
+ "kachel": 40,
+ "klassen": {
+  "wave": {
+   "periode": 1.2,
+   "bewegung": "Maßstab (1,1) -> (0.9,1.08), hin und zurück",
+   "pivot": "linke Kante, Mitte der Tuchhöhe",
+   "quelle": "kuestenwacht/animationen.json wave",
+   "figuren": [
+    "fahne-1",
+    "fahne-2",
+    "fahne-3",
+    "fahne-4"
+   ]
+  },
+  "rise": {
+   "periode": 6,
+   "bewegung": "linear: Deckkraft 0 -> 0.9 (bei 15 %) -> 0; Verschiebung (0,0) -> (40,-60) px; Maßstab 0.6 -> 1.5",
+   "quelle": "kuestenwacht/animationen.json rise",
+   "figuren": [
+    "rauch-faden",
+    "rauch-faden-2"
+   ],
+   "hinweis": "Rauch aus Schornsteinen und dem Kessel; Verschiebung auf (14,-40) px verkürzen, damit er nicht auf Bauplätze reicht (nur Außenrand)"
+  },
+  "flick": {
+   "periode": 0.5,
+   "bewegung": "Maßstab (1,1) <-> (0.88,1.14), hin und zurück",
+   "pivot": "Fuß Mitte",
+   "quelle": "kuestenwacht/animationen.json flick",
+   "figuren": [
+    "flamme-2",
+    "flamme-3"
+   ]
+  },
+  "glitzer": {
+   "periode": 3,
+   "bewegung": "Deckkraft 0.1 -> 1 -> 0.1",
+   "quelle": "kuestenwacht/animationen.json glitzer",
+   "figuren": [
+    "licht-lampion",
+    "glitzer"
+   ],
+   "hinweis": "licht-lampion (neu): kleiner warmer Hof über jedem Lampion, pulsiert statt Flächenlicht; Radius 10 px"
+  },
+  "drift": {
+   "periode": 9,
+   "bewegung": "hin und zurück (0,0) -> (18,-6) px, ease-in-out",
+   "quelle": "kuestenwacht/animationen.json drift",
+   "figuren": [
+    "laub-1",
+    "laub-2",
+    "laub-3"
+   ],
+   "hinweis": "Laub treibt nur im Waldrand links (x < 0)"
+  },
+  "spin": {
+   "periode": 24,
+   "bewegung": "360 Grad linear",
+   "pivot": "Nabe (0,0)",
+   "quelle": "PIRATE_MOTION.whirl (6 s) mit Periode 24 s",
+   "figuren": [
+    "muehle-fluegel"
+   ],
+   "neu": "nur die Periode"
+  },
+  "walk": {
+   "periode": 12,
+   "bewegung": "hin und zurück: y 0 -> 46 px, ease-in-out",
+   "quelle": "kuestenwacht/animationen.json walk",
+   "figuren": [
+    "dorfbewohner-1",
+    "dorfbewohner-2"
+   ]
+  }
+ },
+ "reduziertBewegung": "prefers-reduced-motion: alle stehen in der Anfangslage; rise Deckkraft 0.6 stehend; glitzer 0.7 stehend",
+ "positionen": [
+  {
+   "figur": "fahne-1",
+   "x": -12,
+   "y": 52,
+   "klasse": "wave"
+  },
+  {
+   "figur": "fahne-3",
+   "x": 60,
+   "y": 17,
+   "klasse": "wave",
+   "phase_s": -0.4
+  },
+  {
+   "figur": "fahne-2",
+   "x": 360,
+   "y": 17,
+   "klasse": "wave",
+   "phase_s": -0.8
+  },
+  {
+   "figur": "fahne-1",
+   "x": 660,
+   "y": 17,
+   "klasse": "wave",
+   "phase_s": -0.2
+  },
+  {
+   "figur": "laub-1",
+   "x": -150,
+   "y": 70,
+   "klasse": "drift",
+   "phase_s": 0
+  },
+  {
+   "figur": "laub-2",
+   "x": -80,
+   "y": 40,
+   "klasse": "drift",
+   "phase_s": -1.7
+  },
+  {
+   "figur": "laub-3",
+   "x": -30,
+   "y": 90,
+   "klasse": "drift",
+   "phase_s": -3.4
+  },
+  {
+   "figur": "laub-1",
+   "x": -210,
+   "y": 20,
+   "klasse": "drift",
+   "phase_s": -5.1
+  },
+  {
+   "figur": "laub-2",
+   "x": -120,
+   "y": 270,
+   "klasse": "drift",
+   "phase_s": -6.8
+  },
+  {
+   "figur": "laub-3",
+   "x": -60,
+   "y": 285,
+   "klasse": "drift",
+   "phase_s": -8.5
+  },
+  {
+   "figur": "dorfbewohner-1",
+   "x": 1052,
+   "y": 288,
+   "klasse": "walk"
+  },
+  {
+   "figur": "dorfbewohner-2",
+   "x": 1090,
+   "y": 420,
+   "klasse": "walk",
+   "phase_s": -5
+  },
+  {
+   "figur": "rauch-faden",
+   "x": 1002.2,
+   "y": 42,
+   "klasse": "rise",
+   "phase_s": -5.701797371730208
+  },
+  {
+   "figur": "licht-lampion",
+   "x": -3,
+   "y": 70.8,
+   "klasse": "glitzer",
+   "phase_s": -0.9
+  },
+  {
+   "figur": "rauch-faden",
+   "x": 915.1,
+   "y": 55.4,
+   "klasse": "rise",
+   "phase_s": -3.4591751187108457
+  },
+  {
+   "figur": "licht-lampion",
+   "x": 451,
+   "y": 95.7,
+   "klasse": "glitzer",
+   "phase_s": -2.2
+  },
+  {
+   "figur": "licht-lampion",
+   "x": 489,
+   "y": 93.7,
+   "klasse": "glitzer",
+   "phase_s": -1.2
+  },
+  {
+   "figur": "licht-lampion",
+   "x": 473,
+   "y": 86.7,
+   "klasse": "glitzer",
+   "phase_s": -2.9
+  },
+  {
+   "figur": "glitzer",
+   "x": 507,
+   "y": 146.5,
+   "klasse": "glitzer",
+   "phase_s": -0.6
+  },
+  {
+   "figur": "licht-lampion",
+   "x": -52,
+   "y": 212.9,
+   "klasse": "glitzer",
+   "phase_s": -0.2
+  },
+  {
+   "figur": "muehle-fluegel",
+   "x": 1227,
+   "y": 124,
+   "klasse": "spin"
+  },
+  {
+   "figur": "fahne-4",
+   "x": 1023,
+   "y": 160,
+   "klasse": "wave"
+  },
+  {
+   "figur": "licht-lampion",
+   "x": 906,
+   "y": 276.8,
+   "klasse": "glitzer",
+   "phase_s": 0
+  },
+  {
+   "figur": "licht-lampion",
+   "x": 942,
+   "y": 278.8,
+   "klasse": "glitzer",
+   "phase_s": -1.8
+  },
+  {
+   "figur": "licht-lampion",
+   "x": 978,
+   "y": 276.8,
+   "klasse": "glitzer",
+   "phase_s": -2.4
+  },
+  {
+   "figur": "rauch-faden",
+   "x": 1171.8,
+   "y": 255.2,
+   "klasse": "rise",
+   "phase_s": -5.513635997660458
+  },
+  {
+   "figur": "flamme-2",
+   "x": 966,
+   "y": 511,
+   "klasse": "flick"
+  },
+  {
+   "figur": "flamme-3",
+   "x": 975,
+   "y": 511,
+   "klasse": "flick",
+   "phase_s": -0.2
+  },
+  {
+   "figur": "rauch-faden-2",
+   "x": 971,
+   "y": 490,
+   "klasse": "rise",
+   "phase_s": -2
+  },
+  {
+   "figur": "fahne-2",
+   "x": 884,
+   "y": 459,
+   "klasse": "wave"
+  },
+  {
+   "figur": "licht-lampion",
+   "x": 858,
+   "y": 549.8,
+   "klasse": "glitzer",
+   "phase_s": -0.3
+  },
+  {
+   "figur": "licht-lampion",
+   "x": 904,
+   "y": 549.8,
+   "klasse": "glitzer",
+   "phase_s": -2.5
+  }
+ ]
+}

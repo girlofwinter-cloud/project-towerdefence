@@ -26,7 +26,7 @@ Reihenfolge: `docs/design/INDEX.md` → Props (`src/props.js`) → Export der Vo
 ## 4. Albtraum-Leitlinien (Mensch 06.12.)
 - Albtraum ist **nur die schwierigere Spielversion**, kein Grusel-Zwang. Er kann düster sein, muss aber nicht; auch eine spannende Variante der normalen Welt ist richtig. Name ggf. später ändern, jetzt bleibt er.
 - Der Look darf sich vom Normal-Look **stark entfernen** (anderes Thema, andere Tageszeit, anderes Wetter).
-- **Schwerer darf auch durch zusätzliche Hindernisse im Feld** kommen (Wracks, Felsen); weiter wenige je Karte, Wirkung messen. Spiel-Logik-Änderung daran (`obstacles`) im Bericht ausweisen.
+- **Schwerer darf auch durch zusätzliche Hindernisse im Feld** kommen (Wracks, Felsen); Wirkung messen. Spiel-Logik-Änderung daran (`obstacles`) im Bericht ausweisen.
 - Neue Albtraum-Karten zeigen **mehrere Richtungen**: Textkarten (5 bis 6) plus Farbvorschau per Skript für die aussichtsreichsten 3 (`tools/farbvorschau.mjs`) engen ein; danach liefert der designer fertige Versionen nach §6 (keine Skizzen).
 - **Themenkarten (neu, Mensch 07.12., zuerst Weihnachtsdorf):** Textkarten und Farbvorschau engen die Richtung vorher ein (billig, Orchestrator, mit dem Paket `docs/design/designer-paket.md`); dann liefert der designer fertige Versionen nach §6 (keine Skizzen) in Claude Design. Der Mensch wählt, nur die gewählte geht weiter, die andere bleibt Entwurf im Archiv.
 - Ideen für Küstenwache-Albtraum: Sturm und Nacht (neu, Wunsch), Nebel, Geisterflotte, Stadt im Brand mit Feuerruinen. Brennender Hafen allein gab es schon.
@@ -36,7 +36,7 @@ Reihenfolge: `docs/design/INDEX.md` → Props (`src/props.js`) → Export der Vo
 
 ## 5. Spielwert (Leitplanken, nicht Aufgabe des Designers)
 - Zielbild "recht schwer, aber gut"; Albtraum deutlich schwerer als Normal; Welle 20 ohne Lebensverlust bleibt mit optimalem Spiel möglich.
-- Balancing führt der Mensch (Spieltest auf dem Testserver); Sims nur Leitplanke, knapp halten. Hindernisse: wenige, Wirkung messen.
+- Balancing führt der Mensch (Spieltest auf dem Testserver); Sims nur Leitplanke, knapp halten. Hindernisse: erlaubt (§2), Wirkung messen.
 
 ## 6. Entscheidungsrahmen
 **Darf der designer/Orchestrator allein:** Palette, Licht, Deko, Effekte, Bewegung, Rand, Konzepte vorschlagen (Textkarten und Farbvorschau, mit Empfehlung), Bauvorlage, Index-Vorschläge. Die Richtung wählt der Mensch (§8).
@@ -56,3 +56,11 @@ Im Normalfall wählt der **Mensch** die beste Richtung; der Orchestrator gibt nu
 - **Themenkarten mit Mut:** große Elemente auch im Feld erlaubt (lockert Abschnitt 2), Richtwert mindestens ca. 150 Bauplätze; verdeckte Kacheln werden Hindernisse (Mensch entscheidet, Welle 20 perfekt bleibt möglich).
 - **Zwei Versionen = zwei verschiedene Welten**, nicht dasselbe Feld mit anderem Rand; nur wenn die Richtung offen ist.
 - **Wegvorschläge immer als Bild** vorlegen; Wegformen, die an Symbole erinnern (Kreuz mit Haken), vermeiden.
+
+## 10. Qualitäts-Rezept (Zangenangriff-Erntefest, Mensch 11.12.: "genau so wie ich es mir vorgestellt habe")
+Maßstab-Bilder: `karten-referenz/zangenangriff-a.png` (zurückhaltend) und `zangenangriff-b.png` (mutig). Was es gebracht hat, bei jeder neuen Karte wiederholen:
+- **Theme/Story ist Pflicht im Brief:** eine Welt mit Geschichte (Fest mitten im Angriff), nicht nur Weg mit Anfang und Ende; der designer darf Erzählendes dazudesignen und listet es mit Namen.
+- **Mut auf demselben festen Weg** (Anzahl und Art der Varianten: §6): Variante 1 darf frei im Feld werden (neue Hindernis-Kacheln, Mensch entscheidet die Logik nach dem Spieltest); Variante 2 nur auf Nachfrage.
+- **Auftrag vollständig:** Brief, Weg als Kachelbild (`node tools/raster-weg.mjs <ziel.png> 60 <kartenId>`), Palette, Wiederverwendungsliste, Maßstab-Karten nach Namen (Küstenwache, Weihnachtsdorf), Abnahme bei 1280/1920/2560/844, eine Runde.
+- **Bei Variante 2: zwei designer parallel** (je eine Variante) in einem gemeinsamen Claude-Design-Artefakt: Artefakt vorher vom Orchestrator anlegen, jeder fasst nur seine Dateien an, `canvas.json` vor jeder Änderung neu lesen.
+- **Bekannte Schwächen vorab nennen lassen** (hier: HUD verdeckt bei 1280 Randteile, Spuren sehen nach Händen aus); der Orchestrator sieht die Szene selbst an.

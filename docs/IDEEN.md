@@ -772,3 +772,8 @@ Freigegeben am 28.11.2026: als B-249 bis B-252 in `docs/BACKLOG.md` (umnummerier
 - **Animationsklassen:** `positions.json` nutzt 19 Klassen (ball, bob, curl, drift, drift2, ember, flash, flick, glitzer, gull, puffa, ring, rise, schaum, splash, static, swing, walk, wave). Gegen `animationen.json` und den Normal-Code der Küstenwache abgleichen; fehlende Klassen melden, nicht erfinden.
 - **Ungeprüft:** Außenrand (1920 und breiter) gegen den Normal-Einbau; Szene hat keinen Text (kein Schiffsname). Nebel-Bänder liegen über der Szene, `nebel-band-duenn.svg` wird nicht mehr verwendet.
 - **Zum Ansehen:** Artefakt https://claude.ai/artifact/5h4tFvMUuTtHzXz3uxYWbQ (Normal als Referenz plus Geisterflotte).
+
+### B-307: Zangenangriff neu malen als Erntefest-Dorf (Theme/Story)
+- Status: vorschlag
+- Idee: Zangenangriff komplett neu gemalt, Qualität wie Küstenwache/Weihnachtsdorf; Theme: Erntefest im Herbstdorf, Monster brechen aus zwei Richtungen ein. Zwei Varianten: A logik-gleich, B mutig mit neuen Hindernissen im Feld. Neue Karten haben künftig immer Theme/Story. Brief: `docs/design/briefs/zangenangriff-erntefest.md`.
+- Akzeptanz: Dorf und Fest auf den ersten Blick; Qualität wie Küstenwache; geprüft bei 1280/1920/2560/844; bei B Welle 20 ohne Lebensverlust möglich, Mensch entscheidet nach Spieltest.
