@@ -1074,3 +1074,9 @@ Nachtrag: Beide Albtraum-Entwürfe als Design-Artefakt (https://claude.ai/artifa
 - Ergebnis: Brief `docs/design/briefs/zangenangriff-erntefest.md`, Idee B-307 in `docs/IDEEN.md`; Theme-Pflicht für neue Karten festgehalten.
 - Entscheidungen: Erntefest mitten im Angriff, goldener Nachmittag, zwei Varianten (A logik-gleich, B mutig mit freien Hindernissen), Albtraum später mitmalen.
 - Grenzen: nur Doku, kein Code, kein designer-Aufruf.
+## 2026-12-11 · Regel · Designer immer zwei Varianten
+- Ergebnis: fertig, Branch agent/regel-zwei-designer
+- Tests: keine (nur Regeln/Doku)
+- Entscheidungen/Abweichungen: Mensch-Wunsch: immer 2 Varianten, V1 nach Brief/grillme, V2 von zweitem designer komplett frei und mutig. Quelle GESCHMACK §6; grillme, design-Skill, designer.md, designer-paket.md nachgezogen. /entwurf (3 eigene Varianten) unverändert.
+- Korrektur Mensch (gleicher Tag): Standard doch nur Variante 1; Orchestrator fragt vor dem designer-Auftrag, ob zusätzlich Variante 2 (zweiter designer, frei) gewünscht ist.
+- Ergänzung Mensch: Variante 1 schon mutig und kreativ (freie Variante war oft besser), Hindernisse/große Elemente im Feld erlaubt (GESCHMACK §2 gelockert, Welle-20-perfekt bleibt).

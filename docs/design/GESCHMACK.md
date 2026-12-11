@@ -10,7 +10,7 @@ Nicht doppelt: Maße, Wege, Rand und Boden stehen in `docs/design/karten-referen
 - Mutig statt langweilig ("lieber zu viel als langweilig"), aber nur innerhalb von Lesbarkeit und Spiel-Logik.
 
 ## 2. Harte Regeln (nie brechen)
-- Feld 20x14 und Bauplätze bleiben; Großes (Gebäude, Bäume, Berge, Stadt) nur im Außenrand, im Feld nur Bodenmalerei und höchstens 2–3 Hindernisse. Ausnahme Themenkarten: §9.
+- Feld 20x14 bleibt. Hindernisse und große Elemente (Gebäude, Bäume, Berge) im Feld sind erlaubt (Mensch 11.12.2026), Richtwert mindestens ca. 150 Bauplätze; Welle 20 ohne Lebensverlust muss möglich bleiben. Neue `obstacles` im Bericht ausweisen.
 - Kein Abdunkeln am Rand, keine Vignette; Flüsse und Wege laufen aus dem Bild; Übergang mit Bäumen/Deko.
 - Türme, Gegner, Lebensbalken, Reichweiten, Bauvorschau bleiben immer hell und lesbar (auch im Albtraum, auch zwischen Effekten).
 - Kein Flächenlicht über Bedien-Inhalt; Stimmung nur aus sichtbaren Lichtquellen (Lampe, Kerze, Laterne, Glut). Partikel groß genug, sonst sieht man sie nicht.
@@ -26,7 +26,7 @@ Reihenfolge: `docs/design/INDEX.md` → Props (`src/props.js`) → Export der Vo
 ## 4. Albtraum-Leitlinien (Mensch 06.12.)
 - Albtraum ist **nur die schwierigere Spielversion**, kein Grusel-Zwang. Er kann düster sein, muss aber nicht; auch eine spannende Variante der normalen Welt ist richtig. Name ggf. später ändern, jetzt bleibt er.
 - Der Look darf sich vom Normal-Look **stark entfernen** (anderes Thema, andere Tageszeit, anderes Wetter).
-- **Schwerer darf auch durch zusätzliche Hindernisse im Feld** kommen (Wracks, Felsen); weiter wenige je Karte, Wirkung messen. Spiel-Logik-Änderung daran (`obstacles`) im Bericht ausweisen.
+- **Schwerer darf auch durch zusätzliche Hindernisse im Feld** kommen (Wracks, Felsen); Wirkung messen. Spiel-Logik-Änderung daran (`obstacles`) im Bericht ausweisen.
 - Neue Albtraum-Karten zeigen **mehrere Richtungen**: Textkarten (5 bis 6) plus Farbvorschau per Skript für die aussichtsreichsten 3 (`tools/farbvorschau.mjs`) engen ein; danach liefert der designer fertige Versionen nach §6 (keine Skizzen).
 - **Themenkarten (neu, Mensch 07.12., zuerst Weihnachtsdorf):** Textkarten und Farbvorschau engen die Richtung vorher ein (billig, Orchestrator, mit dem Paket `docs/design/designer-paket.md`); dann liefert der designer fertige Versionen nach §6 (keine Skizzen) in Claude Design. Der Mensch wählt, nur die gewählte geht weiter, die andere bleibt Entwurf im Archiv.
 - Ideen für Küstenwache-Albtraum: Sturm und Nacht (neu, Wunsch), Nebel, Geisterflotte, Stadt im Brand mit Feuerruinen. Brennender Hafen allein gab es schon.
@@ -36,13 +36,13 @@ Reihenfolge: `docs/design/INDEX.md` → Props (`src/props.js`) → Export der Vo
 
 ## 5. Spielwert (Leitplanken, nicht Aufgabe des Designers)
 - Zielbild "recht schwer, aber gut"; Albtraum deutlich schwerer als Normal; Welle 20 ohne Lebensverlust bleibt mit optimalem Spiel möglich.
-- Balancing führt der Mensch (Spieltest auf dem Testserver); Sims nur Leitplanke, knapp halten. Hindernisse: wenige, Wirkung messen.
+- Balancing führt der Mensch (Spieltest auf dem Testserver); Sims nur Leitplanke, knapp halten. Hindernisse: erlaubt (§2), Wirkung messen.
 
 ## 6. Entscheidungsrahmen
 **Darf der designer/Orchestrator allein:** Palette, Licht, Deko, Effekte, Bewegung, Rand, Konzepte vorschlagen (Textkarten und Farbvorschau, mit Empfehlung), Bauvorlage, Index-Vorschläge. Die Richtung wählt der Mensch (§8).
 **Entscheidet der Mensch:** neue Mechanik oder Änderung an Weg/Spiel-Logik/Balancing-Zahlen, Live-Schaltung (neue Modi/große Features nur Testserver), Musik und Lizenz, Änderungen an `.claude/`, ein ganz neuer Stil, den es in den Referenzen nicht gibt.
 **Token-Budget (Mensch 06.12.):** Animation ist erwünscht und nicht begrenzt, aber sparsam entwerfen und nicht endlos iterieren. Der Orchestrator behält die Token für Design und Entwicklung im Auge (Budget vor dem Start nennen, Tool-Aufrufe je Agent aus `.claude/ledger/audit.jsonl`) und meldet, wenn es aus dem Ruder läuft.
-**Versionen und Runden (einzige Quelle, alle anderen Dateien verweisen hierher):** Richtung vor dem ersten Strich klären (`/grillme`, Abschnitt "Richtung"). Feste Richtung = **eine** fertige Version, offen = **zwei** wirklich verschiedene, drei nur auf Wunsch; nie Skizzen. Höchstens 2 Runden; vor einer dritten stellt der Orchestrator fest, was im Brief gefehlt hat, und fragt den Menschen gezielt danach, statt "komplett neu" weiterzugeben; jedes Rendering bei 1280/1920/844 selbst ansehen, plus Zoom auf Tore, Ecken, Anschlüsse; Fehler vor der Abgabe beheben, nie als "offen" melden.
+**Versionen und Runden (einzige Quelle, alle anderen Dateien verweisen hierher):** Richtung vor dem ersten Strich klären (`/grillme`, Abschnitt "Richtung"). Standard ist **eine** fertige Variante, nie Skizzen: **Variante 1** hält die Eckdaten aus Brief bzw. `/grillme` ein (Thema, Weg, Tageszeit, Albtraum-Delta) und ist darin schon **mutig und kreativ** (Mensch 11.12.2026: die freie Variante war oft die bessere), keine brave Umsetzung; Hindernisse und große Elemente im Feld ausdrücklich erlaubt. Vor jedem designer-Auftrag fragt der Orchestrator den Menschen (Mensch 11.12.2026): "Willst du zusätzlich Variante 2?" **Variante 2** kommt nur auf Ja, von einem **zweiten, eigenen designer-Aufruf**, komplett frei, kreativ und mutig (darf Brief-Richtung, Stimmung, Palette und Aufbau bewusst verlassen; fest bleiben nur Weg/Raster, Spiel-Logik und Lesbarkeit). Der zweite designer bekommt Brief und Grundlagen, aber nicht Variante 1. Weitere Varianten nur auf Wunsch. Höchstens 2 Runden; vor einer dritten stellt der Orchestrator fest, was im Brief gefehlt hat, und fragt den Menschen gezielt danach, statt "komplett neu" weiterzugeben; jedes Rendering bei 1280/1920/844 selbst ansehen, plus Zoom auf Tore, Ecken, Anschlüsse; Fehler vor der Abgabe beheben, nie als "offen" melden.
 
 ## 7. Maßstab-Karten (Mensch 06.12.)
 Am besten gefallen: **Pirateninseln** (kreativ umgesetzt), **Küstenwache**, **Nachtfriedhof** (neue Mechanik: Gegner kommen aus dem Boden), dazu Grand-Prix-Albtraum. Kreative, eigenständige Ideen pro Karte sind erwünscht; neue Mechanik-Ideen als Vorschlag melden (entscheidet der Mensch).
@@ -60,7 +60,7 @@ Im Normalfall wählt der **Mensch** die beste Richtung; der Orchestrator gibt nu
 ## 10. Qualitäts-Rezept (Zangenangriff-Erntefest, Mensch 11.12.: "genau so wie ich es mir vorgestellt habe")
 Maßstab-Bilder: `karten-referenz/zangenangriff-a.png` (zurückhaltend) und `zangenangriff-b.png` (mutig). Was es gebracht hat, bei jeder neuen Karte wiederholen:
 - **Theme/Story ist Pflicht im Brief:** eine Welt mit Geschichte (Fest mitten im Angriff), nicht nur Weg mit Anfang und Ende; der designer darf Erzählendes dazudesignen und listet es mit Namen.
-- **Zwei Varianten = zwei Grade an Mut** auf demselben festen Weg: A logik-gleich (hier: Hindernisse zu Erzählstücken umgedeutet, Story im Rand), B frei im Feld (neue Hindernis-Kacheln, Mensch entscheidet die Logik nach dem Spieltest).
+- **Mut auf demselben festen Weg** (Anzahl und Art der Varianten: §6): Variante 1 darf frei im Feld werden (neue Hindernis-Kacheln, Mensch entscheidet die Logik nach dem Spieltest); Variante 2 nur auf Nachfrage.
 - **Auftrag vollständig:** Brief, Weg als Kachelbild (`node tools/raster-weg.mjs <ziel.png> 60 <kartenId>`), Palette, Wiederverwendungsliste, Maßstab-Karten nach Namen (Küstenwache, Weihnachtsdorf), Abnahme bei 1280/1920/2560/844, eine Runde.
-- **Zwei designer parallel** (je eine Variante) in einem gemeinsamen Claude-Design-Artefakt: Artefakt vorher vom Orchestrator anlegen, jeder fasst nur seine Dateien an, `canvas.json` vor jeder Änderung neu lesen.
+- **Bei Variante 2: zwei designer parallel** (je eine Variante) in einem gemeinsamen Claude-Design-Artefakt: Artefakt vorher vom Orchestrator anlegen, jeder fasst nur seine Dateien an, `canvas.json` vor jeder Änderung neu lesen.
 - **Bekannte Schwächen vorab nennen lassen** (hier: HUD verdeckt bei 1280 Randteile, Spuren sehen nach Händen aus); der Orchestrator sieht die Szene selbst an.
