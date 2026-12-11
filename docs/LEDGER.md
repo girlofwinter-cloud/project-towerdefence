@@ -1082,3 +1082,10 @@ Nachtrag: Beide Albtraum-Entwürfe als Design-Artefakt (https://claude.ai/artifa
 - Nachtrag Ausarbeitung: Richtung 1 (Mondnacht mit Kürbislaternen) gewählt; 1 designer-Lauf (Sonnet, 93 Tool-Aufrufe laut Meldung, Bericht nannte ca. 70, 290 k Tokens, 14 min), Szene `zangenangriff-b-albtraum-scene.svg` (489 KB, 3874 Elemente), Bauvorlage `Karte-Zangenangriff-Erntefest-Albtraum.md`, Index 2e, IDEEN B-307 ergänzt.
 - Offen: Einbau erst nach Normal-B-Logikfreigabe; Szene nur 11 KB unter 500-KB-Limit.
 - Runde 2 (selbst, ohne designer): Weg abgedunkelt (lib-b.mjs pathF u. a.), Szene neu erzeugt (488,7 KB). Vorschau-PNGs in vorschau-b-albtraum/ und die Fläche im Artefakt zeigen noch den hellen Weg.
+
+## 2026-12-11 · Regel · Designer immer zwei Varianten
+- Ergebnis: fertig, Branch agent/regel-zwei-designer
+- Tests: keine (nur Regeln/Doku)
+- Entscheidungen/Abweichungen: Mensch-Wunsch: immer 2 Varianten, V1 nach Brief/grillme, V2 von zweitem designer komplett frei und mutig. Quelle GESCHMACK §6; grillme, design-Skill, designer.md, designer-paket.md nachgezogen. /entwurf (3 eigene Varianten) unverändert.
+- Korrektur Mensch (gleicher Tag): Standard doch nur Variante 1; Orchestrator fragt vor dem designer-Auftrag, ob zusätzlich Variante 2 (zweiter designer, frei) gewünscht ist.
+- Ergänzung Mensch: Variante 1 schon mutig und kreativ (freie Variante war oft besser), Hindernisse/große Elemente im Feld erlaubt (GESCHMACK §2 gelockert, Welle-20-perfekt bleibt).

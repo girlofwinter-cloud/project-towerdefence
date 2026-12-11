@@ -21,8 +21,8 @@ Ziel: geteiltes Verständnis, bevor irgendwer zeichnet oder baut. Kein Code, kei
    - **Modus/Mechanik:** Regeln, Zusammenspiel mit Türmen/Gegnern/Albtraum, Balancing-Ziel, wie wird es gemessen?
    - **Richtung (Pflicht bei Karte und Optik, vor allem anderen Optischen; Lehre Weihnachtsdorf 08.12.: 4 Runden, weil die Richtung erst nach den Entwürfen klar wurde):**
      - **Stimmungsbild aus Vorhandenem:** "Welches vorhandene Bild trifft die Stimmung?" Optionen aus bestehenden Karten, Albtraum-Entwürfen und `docs/design/karten-referenz/` (z. B. "Nacht wie Geisterflotte, Stil wie Pirateninseln"). Kein neues Zeichnen dafür.
-     - **Eckdaten fest:** Tageszeit und Licht, Mut (große Elemente im Feld ja/nein, Richtwert Bauplätze), Wegform (immer als Bild zeigen), Farbrichtung fest oder frei.
-     - **Richtung fest oder offen?** Fest = der designer baut **eine** fertige Version. Offen = zwei wirklich verschiedene Versionen. Im Zweifel fest machen, das spart eine ganze Version.
+     - **Eckdaten fest:** Tageszeit und Licht, Mut (Standard mutig: große Elemente und Hindernisse im Feld erlaubt; nur nachfragen, ob der Mensch es ausnahmsweise ruhig will; Richtwert ca. 150 Bauplätze), Wegform (immer als Bild zeigen), Farbrichtung fest oder frei.
+     - **Richtung:** So genau wie möglich festhalten; sie gilt für Variante 1. Zum Schluss fragen: "Willst du zusätzlich Variante 2 (zweiter designer, komplett frei und mutig)?" (GESCHMACK §6).
    - **Theme/Story (Pflicht bei Karte):** Welche Welt und welche Geschichte erzählt die Karte (z. B. Fest mitten im Angriff)? Was darf der designer dazudesignen? Maßstab: `docs/design/GESCHMACK.md` §10.
    - **Optik:** Referenzen (Karten-Referenz, Stil 1, Design-System "Gemalt und warm"), Desktop und Handy, was soll man auf den ersten Blick sehen?
    - **Erfolg:** Woran erkennen wir, dass es gelungen ist? Was ist die kleinste Version, die man ausprobieren kann?
@@ -44,7 +44,7 @@ Stand: <Datum> · Status: vorschlag
 <ein Satz> · Stimmung: <…> · Warum: <…>
 
 ## Richtung (nur Karte/Optik)
-Stimmungsbild: <vorhandenes Bild/Karte> · Tageszeit/Licht: <…> · Mut: <…> · Weg: <Bild-Pfad> · Farben: <fest/frei> · Versionen: <1 (fest) / 2 (offen)>
+Stimmungsbild: <vorhandenes Bild/Karte> · Tageszeit/Licht: <…> · Mut: <…> · Weg: <Bild-Pfad> · Farben: <fest/frei> · Versionen: <1 (nach Brief) / 2 (dazu V2 frei von zweitem designer)>
 
 ## Theme/Story (Pflicht bei Karte)
 <Welt mit Geschichte, nicht nur Weg mit Anfang und Ende; was der designer dazudesignen darf>
