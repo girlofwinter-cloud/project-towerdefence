@@ -888,7 +888,8 @@ test('B-103: jede Karte hat 2 bis 4 Hindernisse, nie auf Weg/Tor/Ziel, canBuild 
     // B-298 (Mensch 06.12.): Küstenwache: 3 Felsen an der Küste und 9 Häuser-Platzhalter in der Vorstadt
     else if (m.city) assert.equal(m.obstacles.length, 12, `${id}: Felsen und Häuser`);
     // B-303b (Mensch 08.12.): Weihnachtsdorf sperrt Tannenbaum, Lebkuchenhaus, Karussell und Lagerfeuer (34 Kacheln samt den 4 kleinen Hindernissen)
-    else if (m.obstacleGroups) assert.equal(m.obstacles.length, 34, `${id}: Kacheln der großen Bauten`);
+    // Zangenangriff Erntefest (Variante B, Mensch 11.12.): 56 Kacheln der großen Bauten im Feld
+    else if (m.obstacleGroups) assert.equal(m.obstacles.length, id === 'fork' ? 56 : 34, `${id}: Kacheln der großen Bauten`);
     else assert.ok(m.obstacles.length >= 2 && m.obstacles.length <= 4, `${id}: ${m.obstacles.length} Hindernisse`);
     const s = createGame({ mapId: id });
     assert.equal(s.obstacles.size, m.obstacles.length);
@@ -900,7 +901,7 @@ test('B-103: jede Karte hat 2 bis 4 Hindernisse, nie auf Weg/Tor/Ziel, canBuild 
       for (const [ec, er] of ends) assert.ok(Math.max(Math.abs(ec - c), Math.abs(er - r)) > 1, `${id} ${c},${r} an Tor/Ziel ${ec},${er}`);
       const res = canBuild(s, c, r);
       assert.equal(res.ok, false, `${id} ${c},${r} bebaubar`);
-      assert.match(res.reason, /Baum|Fels|Reifenstapel|Berg/); // race: Reifenstapel (Mensch, 04.12.); mine: Berg (B-282)
+      assert.match(res.reason, /Baum|Fels|Reifenstapel|Berg|Gebäude/); // race: Reifenstapel (Mensch, 04.12.); mine: Berg (B-282); fork: Gebäude (Erntefest)
     }
   }
 });
@@ -1103,7 +1104,8 @@ test('Karte Zangenangriff: canBuild blockt Kacheln beider Wege', () => {
   assert.equal(canBuild(s, 3, 2).ok, false); // nur Weg 1
   assert.equal(canBuild(s, 2, 12).ok, false); // nur Weg 2
   assert.equal(canBuild(s, 12, 7).ok, false); // gemeinsam
-  assert.equal(canBuild(s, 0, 7).ok, true);
+  assert.equal(canBuild(s, 4, 7).ok, true);
+  assert.equal(canBuild(s, 0, 7).ok, false); // Garbenfeld (Erntefest)
 });
 
 // ---- Tester-Ergänzungen B-033 ----
@@ -4303,7 +4305,8 @@ test('Bau-Meldung je Karte: Reifenstapel und Kiesbett auf race, Kapelle auf dem 
   assert.deepEqual(canBuild(race, 11, 10), { ok: false, reason: 'Im Kiesbett kann nicht gebaut werden' });
   assert.equal(canBuild(createGame({ mapId: 'graveyard' }), 18, 4).reason, 'Hier steht eine Kapelle, ein Baum oder ein Fels');
   assert.equal(OBSTACLE_REASON, 'Hier wächst ein Baum oder liegt ein Fels');
-  for (const id of ['meadow', 'ice', 'fork', 'volcano']) {
+  assert.equal(canBuild(createGame({ mapId: 'fork' }), 12, 0).reason, 'Hier steht ein Gebäude, ein Feld oder ein Festtisch'); // Erntefest
+  for (const id of ['meadow', 'ice', 'volcano']) {
     const s = createGame({ mapId: id });
     const [c, r] = MAPS[id].obstacles[0];
     assert.deepEqual(canBuild(s, c, r), { ok: false, reason: OBSTACLE_REASON }, id);

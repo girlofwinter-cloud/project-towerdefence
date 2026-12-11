@@ -107,12 +107,3 @@ test('B-194 Nachtrag: Randbäume weichen See, offenem Wasser und Gruft-Toren aus
     }
   }
 });
-
-test('B-194 Nachtrag: Szenen-Marken für Rauch, Risse und Runen; Bewegung nutzt sie', () => {
-  const sc = (id) => buildPaintedScene(createGame({ mapId: id, mode: 'nightmare' }), 'nightmare');
-  const fork = sc('fork');
-  assert.ok(fork.marks.smoke.length > 0 && fork.marks.crack.length >= 4, 'Zangenangriff: Rauch und Glutrisse');
-  assert.equal(motionParticles('fork', false, fork.eyes, fork.marks).filter((p) => p.kind === 'smoke').length, 6);
-  assert.equal(motionParticles('fork', false, fork.eyes, {}).filter((p) => p.kind === 'smoke').length, 0, 'ohne Marken kein Rauch');
-  assert.deepEqual(buildPaintedScene(createGame({ mapId: 'fork' }), 'normal').marks, {}, 'Normalmodus ohne Marken');
-});

@@ -119,6 +119,24 @@ const XMAS_OBSTACLE_GROUPS = {
   tree: [[9, 0], [9, 1], [9, 2], [9, 3], [10, 0], [10, 1], [10, 2], [10, 3], [8, 4], [9, 4], [10, 4], [11, 4]],
 };
 
+// Erntefest-Zangenangriff (Variante B, Mensch 11.12.): große Bauten im Feld sperren ihre Kacheln (Kacheln [Spalte, Zeile] nach der
+// Zeichnung, aus zangenangriff-b-motion.json); keine liegt neben dem Weg, nur [2,8] und [11,4] berühren ihn diagonal
+const FORK_OBSTACLE_GROUPS = {
+  mill: [[12, 0], [13, 0], [12, 1], [13, 1]],
+  barn: [[7, 0], [8, 0], [9, 0], [7, 1], [8, 1], [9, 1]],
+  oaks: [[5, 0], [6, 0]],
+  hayTower: [[2, 0], [3, 0]],
+  house: [[16, 0], [17, 0], [18, 0]],
+  sheafField: [[0, 6], [1, 6], [2, 6], [0, 7], [1, 7], [2, 7], [0, 8], [1, 8], [2, 8]],
+  stage: [[11, 3], [12, 3], [13, 3], [11, 4], [12, 4], [13, 4]],
+  tables: [[12, 5], [13, 5]],
+  market: [[6, 7], [7, 7], [8, 7]],
+  appleTree: [[1, 9]],
+  pumpkinField: [[5, 12], [6, 12], [7, 12], [8, 12], [9, 12], [5, 13], [6, 13], [7, 13], [8, 13], [9, 13]],
+  farm: [[12, 10], [13, 10], [14, 10], [12, 11], [13, 11], [14, 11]],
+  hayCart: [[15, 12], [16, 12]],
+};
+
 // B-292: Karten-Flags (alle optional; Tests laufen über MAPS und lesen sie, eine neue Karte braucht keine Test-Änderung):
 //   noNightmare      kein Albtraum (zählt nicht für Abzeichen, Kosmetik, Albtraum-Tests)
 //   noEndless        nicht im Endlos-Modus
@@ -211,13 +229,18 @@ export const MAPS = {
     // Bei enemySpeed 1,02 verliert auch die Strategie über beide Wege. Nicht ahnungslos ändern.
     modifiers: { towerDamage: { cannon: 0.92 } },
     newEnemyScale: { ember: 0.6 }, // etwas weniger Glutlinge (Balancing 27.11., Spätphase 16 %)
-    // B-103: wenige Hindernisse: Baum, Fels, Baum, Baum
-    obstacles: [[10, 1], [11, 2], [15, 11], [1, 6]],
+    // Erntefest (Variante B): große Bauten der Szene sperren 56 Kacheln (vorher B-103: Baum, Fels, Baum, Baum) - Ausnahme von
+    // "2 bis 4 Hindernisse" (Test B-103: Karten mit obstacleGroups)
+    obstacleGroups: FORK_OBSTACLE_GROUPS,
+    obstacles: Object.values(FORK_OBSTACLE_GROUPS).flat(),
+    obstacleReason: 'Hier steht ein Gebäude, ein Feld oder ein Festtisch',
     flagTiles: [[0, 0], [0, 10]], // Wellenfahne am Eingang ragt hierüber ins Feld: nicht bebaubar, Klick startet die Welle (Test: flagTilesOf)
     theme: {
       // Stil 1 (G9): Herbst warm: Goldocker #d9a94e -> Rostbraun #8a5a2b, Flecken Rost #b0482a und Orange #e0803a,
       // grüne Reste in der Mitte des Verlaufs und im Wegschatten; Laub #e0803a/#c9562f an Bäumen und als Tupfen
+      // Erntefest: gemalte Szene (src/scenes/fork-scene.js, Albtraum fork-nm, Bewegung src/painted-fork.js); die Palette ist nur Rückfall
       painted: {
+        scene: 'fork',
         ground: ['#d9a94e', '#c08a3c', '#8a5a2b'], mottle: [0.69, 0.28, 0.16], mottleOpacity: 0.42, lit: [0.92, 0.55, 0.24], litOpacity: 0.5,
         sun: ['#ffe2a8', '#ffc870'],
         path: ['#666529', '#2b1a10', '#7d5632', '#d6ab70', '#e8c88e'], pathDots: ['#fff2c8', '#7d5632'],

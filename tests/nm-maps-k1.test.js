@@ -6,9 +6,9 @@ import { TILE, COLS, ROWS, HEIGHT, NM_MOTION, PAINTED_STYLE } from '../src/confi
 import { buildPaintedScene, buildPaintedSvg, toGame } from '../src/render-painted.js';
 import { motionParticles, drawNightmareMotion } from '../src/render-nightmare.js';
 import { nightmareOf } from '../src/nm-maps/index.js';
-import { pathCracks } from '../src/nm-maps/fork.js';
 
-const IDS = { meadow: 'nm-bark', fork: 'nm-char' };
+// Zangenangriff hat seit dem Erntefest (Mensch 11.12.) eine fertige Albtraum-Szene (fork-nm) statt der Rand-Deko "verbrannte Steppe"
+const IDS = { meadow: 'nm-bark' };
 
 test('B-195/B-197: Albtraum-SVG mit eigenen Formen und Verläufen, ohne Vignette, deterministisch', () => {
   for (const [id, grad] of Object.entries(IDS)) {
@@ -93,18 +93,6 @@ test('B-195/B-197: reduced motion zeichnet zwei Frames gleich, ohne Verläufe je
     assert.deepEqual(rec(3), a, `${id}: stillstehend`);
     assert.ok(!a.some(([k]) => k === 'createRadialGradient' || k === 'createLinearGradient'), `${id}: keine Verläufe je Frame`);
   }
-});
-
-test('B-197: Wegrisse alle 3,5 Kacheln auf dem Weg, keiner glüht (B-204), geteilte Wegstücke nur einmal', () => {
-  const sc = buildPaintedScene(createGame({ mapId: 'fork' }), 'nightmare');
-  const cracks = pathCracks(sc.paths);
-  assert.ok(cracks.length >= 10);
-  // B-204: vorher glühte jeder dritte Wegriss, jetzt keiner (Glut nur neben dem Weg)
-  assert.equal(cracks.filter((c) => c.glow).length, 0);
-  for (const a of cracks) for (const b of cracks) if (a !== b) assert.ok(Math.hypot(a.x - b.x, a.y - b.y) >= 1.75 * PAINTED_STYLE.unit);
-  const svg = buildPaintedSvg(createGame({ mapId: 'fork' }), { look: 'nightmare' });
-  assert.ok(svg.includes('id="nm-path-cracks"') && svg.includes('id="nm-rim-cracks"'));
-  assert.ok(!buildPaintedSvg(createGame({ mapId: 'fork' })).includes('nm-path-cracks'), 'Normalmodus unverändert');
 });
 
 test('B-195 Nachtrag: Wiese mit Wasser nm-water-a/-b, Moosfäden an der Brücke, Grasbüscheln und Seeaugen; Normalmodus unverändert', () => {
