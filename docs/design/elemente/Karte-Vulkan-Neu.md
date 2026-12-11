@@ -50,7 +50,7 @@ Palette (8 Kernfarben): Basalt-Boden `#5d4640` (hell `#765a51`, dunkel `#47342f`
 - Kein Abdunkeln am Rand, keine Vignette, kein Flächenlicht (nur kleine Höfe an Lava, Kristallen, Schatzglanz).
 
 ## Formen/SVG
-- Quelle der Wahrheit: `docs/design/export/vulkan/vulkan-scene.svg` (statisch, 2031 Elemente path/ellipse/circle/rect, kein `<g>`/`<use>`/Filter, `parseFigure` liest alle 2031 ohne Verlust, kein NaN/undefined), `vulkan-motion.json` (Klassen, 9 Figuren, 50 Positionen, Lava-Glanzlinien, Lichter, Effekte, Hindernisse), `vulkan-figures/*.svg` (9 Teile, viewBox -70 -70 140 140, Anker (0,0)), Generator `vulkan-quelle/` (`node export.mjs <ordner>` baut Szene, Figuren, motion.json; `build-dc.mjs` die Fläche; Prüfbilder `vorschau.mjs`, `comp.mjs`, `snap.mjs`; Vorschauen `vulkan-vorschau/`).
+- Quelle der Wahrheit: `docs/design/export/vulkan/vulkan-scene.svg` (statisch, 2057 Elemente path/ellipse/circle/rect, kein `<g>`/`<use>`/Filter, `parseFigure` liest alle 2057 ohne Verlust, kein NaN/undefined), `vulkan-motion.json` (Klassen, 9 Figuren, 50 Positionen, Lava-Glanzlinien, Lichter, Effekte, Hindernisse), `vulkan-figures/*.svg` (9 Teile, viewBox -70 -70 140 140, Anker (0,0)), Generator `vulkan-quelle/` (`node export.mjs <ordner>` baut Szene, Figuren, motion.json; `build-dc.mjs` die Fläche; Prüfbilder `vorschau.mjs`, `comp.mjs`, `snap.mjs`; Vorschauen `vulkan-vorschau/`).
 - Spiel zeichnet bei dieser Szene Boden, Weg, Hindernisse, Bäume, Deko, Brücke und **auch die Lava** NICHT selbst (die Szene malt sie; `render-lava.js` darf nur das Glühen ("pulse") oder gar nichts über der Szene zeichnen, sonst doppelt); Lava-Schaden, Überhitzen und Kachellogik bleiben unberührt. Wellenfahne [0,9] bleibt Overlay. Muster: `meadow`/Eiswelt (`noCastle`).
 - Props (Index 1): `kahlbaum` (Brandbäume, Rand), `fels`-artige Brocken (eigene Form `brocken`, nicht das Prop, weil Basaltfarbe), `kristall` (rot), `bruecke` (Stein). Aus Index 2: `rauch-faden` (Küstenwacht), Muster `flacker`/`glitzer` (Eiswelt 2h `eisglitzer` als `gold-glanz`).
 - **Neu (Quelle `vulkan-quelle/`):** Hindernisse `glutberg`, `ruine` (Aschenwacht), `rippen`, `brandbaum`, `saeulen`, `kristalle`, `obsidian`, `hort`, `waechter`, `nest`, `esse` (Ruine); Rand `feuerberg` mit Drachenmaul-Tor, `glutsee`, `nordwand` mit Lavafall, Torpfosten, Karren, Goldspur; Bausteine `blob`, `rpoly`, `brocken`, `muenzen`, `kiste`, `gem`, `edgesN` (lib.mjs/boden.mjs); Figuren `drache-koerper`, `drache-kopf`, `drache-schwanz`, `drache-fluegel`, `feuer-stoss`, `rauch-puff`, `glut-funke`, `gold-glanz`; Klassen `atmen`, `kopf`, `schwanz`, `fluegel`, `feuerstoss`, `puff`, `funke`.
@@ -69,7 +69,7 @@ Palette (8 Kernfarben): Basalt-Boden `#5d4640` (hell `#765a51`, dunkel `#47342f`
 - Bestehende Lava-Darstellung (`render-lava.js`, `PAINTED_STYLE.lava` in `render-painted.js`) bei Szene abschalten, Logik (`lava`, `lavaRiver`, `bridges`) unverändert.
 
 ## Tests (Vorschlag)
-- `tests/render.test.js`: `VOLCANO_SCENE` parst mit `parseFigure` ohne Verlust (2031 Elemente), kein NaN/undefined; keine Hindernis-Kachel auf `flagTiles`, Weg oder Lava; Bauplätze >= 150; jede Figur der motion.json existiert als Datei; Positionen im viewBox; Positionen von `drache` (Mund) nicht über freien Bauplätzen (x > 850 oder Hindernis).
+- `tests/render.test.js`: `VOLCANO_SCENE` parst mit `parseFigure` ohne Verlust (2057 Elemente), kein NaN/undefined; keine Hindernis-Kachel auf `flagTiles`, Weg oder Lava; Bauplätze >= 150; jede Figur der motion.json existiert als Datei; Positionen im viewBox; Positionen von `drache` (Mund) nicht über freien Bauplätzen (x > 850 oder Hindernis).
 - Bestehende Tests `game.test.js` (volcano, perfektes Spiel mit kühlen Plätzen), `albtraum-randfaelle.test.js`: laufen weiter, solange `obstacles` unverändert; mit 46 Kacheln neu zu prüfen (Mensch).
 
 ## Messbare Abnahme
@@ -77,7 +77,7 @@ Palette (8 Kernfarben): Basalt-Boden `#5d4640` (hell `#765a51`, dunkel `#47342f`
 - Alle 19 Lavakacheln sind Lava (orange mit Kruste), Brücke [13,11] liest sich als Steinbrücke; keine Deko liegt auf Lavakacheln.
 - Auf jeder Wegnachbar-Kachel ein Turm: Turm, Reichweite, Lebensbalken lesbar (Prüfbilder `vulkan-vorschau/tuerme-*.jpg`).
 - Weg zu Boden >= 1,5:1 (gemessen 2,71 bis 3,75).
-- `vulkan-scene.svg`: 2031 Elemente = `parseFigure` 2031; `grep -c "NaN\|undefined"` = 0.
+- `vulkan-scene.svg`: 2057 Elemente = `parseFigure` 2057; `grep -c "NaN\|undefined"` = 0.
 - 160 freie Bauplätze (Zählung `motion.json` `bauplaetze`); Welle 20 ohne Lebensverlust: Spieltest des Menschen.
 - Feuerstoss alle 10 s, nie über Bauplätzen; `npm test` und `npm run test:e2e` grün, Konsole ohne Fehler.
 - Keine Häuser, Fenster-, Laternen- oder Fackellichter in der Szene.
