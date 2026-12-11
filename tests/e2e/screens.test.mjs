@@ -467,7 +467,7 @@ test('B-284 Regal: Buch öffnet seine Reiter (erste gewählt), Lesezeichen wähl
   const { ctx, page, errors } = await open(undefined, TWO_STARS, {}, { shelf: true });
   await page.click('.shelf-book[data-book="k2"]');
   await page.waitForSelector('.map-tab.current');
-  assert.equal(await page.locator('.map-tab').count(), 3, '3 Reiter');
+  assert.equal(await page.locator('.map-tab').count(), 2, '2 Reiter');
   assert.deepEqual(await page.$$eval('.map-tab', (bs) => bs.map((b) => b.dataset.map)), MAP_BOOKS[1].maps);
   assert.equal(await current(page), MAP_BOOKS[1].maps[0], 'erste Karte gewählt');
   assert.equal(await page.isVisible('.shelf-view'), false);

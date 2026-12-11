@@ -211,7 +211,6 @@ export const PERFECT_ORDER = ['cannon', 'arrow', 'lightning', 'sniper', 'frost',
 export const PERFECT_ORDER_VOLCANO = PERFECT_ORDER;
 // B-125: Auf Zwei Fronten reicht seit der stärkeren Spätphase der Kanonen-Mix (mit Fähigkeiten) für ein perfektes Spiel,
 // die Scharfschützen-Reihenfolge verliert dort Leben.
-export const PERFECT_ORDER_TWIN = PERFECT_ORDER;
 // Küstenwache: Boote im Wasser trifft nur die Kanone, deshalb viele Kanonen (gleiche Reihenfolge wie GOLD_ORDERS.kanone;
 // Messung 06.12. Albtraum: std Welle 4 verloren, kanone Welle 20)
 export const PERFECT_ORDER_COAST = ['cannon', 'arrow', 'cannon', 'sniper', 'frost', 'lightning', 'cannon'];
@@ -223,7 +222,7 @@ export function bestCoolSpot(state, rangeTiles, early = 0, type = null) {
 // Anzahl Türme, die das perfekte Spiel baut, bevor es aufrüstet
 // 28.11. (nur eine Nekromantin in Welle 15): Wiese ab 20 Türmen aufrüsten; 99 (erst alle Plätze bebauen) kippte
 // durch kleinste Änderungen in Lebensverlust in Welle 20, 20 gewinnt mit einer und zwei Nekromantinnen ohne Verlust
-export const PERFECT_BASE = { default: 7, twin: 12, meadow: 20 };
+export const PERFECT_BASE = { default: 7, meadow: 20 };
 // B-292: Strategie-Profil einer Karte: MAPS.<id>.balanceLike nennt eine Karte, deren Skript-Werte (PERFECT_BASE, Reihenfolge,
 // GOLD_STRATEGY) mitgelten, z. B. für eine Kopie; ohne Eintrag zählt die Karte selbst (neue Karte: Standardwerte)
 export const profileOf = (mapId) => MAPS[mapId]?.balanceLike ?? mapId;
@@ -234,7 +233,7 @@ export const profileOf = (mapId) => MAPS[mapId]?.balanceLike ?? mapId;
 export function perfectRun(mapId, dt, base = PERFECT_BASE[profileOf(mapId)] ?? PERFECT_BASE.default, mode = 'normal', gold = false, opts = {}) {
   const s = createGame({ mapId, mode, seed: ENDLESS_SIM_SEED });
   const cond = gold ? GOLD_CONDITIONS[mapId] : null;
-  let order = opts.order ?? (profileOf(mapId) === 'volcano' ? PERFECT_ORDER_VOLCANO : profileOf(mapId) === 'twin' ? PERFECT_ORDER_TWIN : profileOf(mapId) === 'coast' ? PERFECT_ORDER_COAST : PERFECT_ORDER);
+  let order = opts.order ?? (profileOf(mapId) === 'volcano' ? PERFECT_ORDER_VOLCANO : profileOf(mapId) === 'coast' ? PERFECT_ORDER_COAST : PERFECT_ORDER);
   if (cond?.kind === 'noTower') order = order.filter((type) => type !== cond.tower);
   let lost = 0;
   const perWave = [];
@@ -305,7 +304,6 @@ export const GOLD_STRATEGY = {
   meadow: { order: 'kanone', base: 7, early: 0 }, // gewonnen ohne Verlust
   ice: { order: 'blitz', base: 7, early: 0 }, // gewonnen ohne Verlust
   fork: { order: 'std', base: 7, early: 0 }, // gewonnen ohne Verlust
-  twin: { order: 'blitz', base: 20, early: 0 }, // Welle 20 verloren
   volcano: { order: 'std', base: 7, early: 1 }, // gewonnen ohne Verlust
   graveyard: { order: 'blitz', base: 7, early: 0 }, // gewonnen ohne Verlust
   coast: { order: 'kanone', base: 7, early: 0 }, // Albtraum Küstenwache 06.12.: Welle 20 verloren, 5 Leben (Wellen 10 und 20 lecken)

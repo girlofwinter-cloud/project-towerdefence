@@ -960,11 +960,11 @@ test('B-118: Lautstärkefaktor je Titel wirkt auf musicLevel, Rückfall behält 
     assert.equal(musicGainFactor(musicUrl(M, id)), e.gain, id);
   }
   // lautere Titel leiser, leisere lauter
-  assert.ok(M.byMap.twin.gain < 1 && M.byMap.volcano.gain < 1 && M.byMap.ice.gain > 1 && M.byMap.fork.gain > 1);
-  const twin = musicUrl(M, 'twin');
-  assert.ok(Math.abs(musicLevel({ soundOn: true, status: 'playing', paused: false, url: twin }) - M.gain * M.byMap.twin.gain) < 1e-12);
-  assert.ok(Math.abs(musicLevel({ soundOn: true, status: 'playing', paused: true, url: twin }) - M.gain * M.byMap.twin.gain * M.pausedFactor) < 1e-12);
-  assert.equal(musicLevel({ soundOn: true, status: 'won', paused: false, url: twin }), 0);
+  assert.ok(M.byMap.volcano.gain < 1 && M.byMap.graveyard.gain < 1 && M.byMap.ice.gain > 1 && M.byMap.fork.gain > 1);
+  const volc = musicUrl(M, 'volcano');
+  assert.ok(Math.abs(musicLevel({ soundOn: true, status: 'playing', paused: false, url: volc }) - M.gain * M.byMap.volcano.gain) < 1e-12);
+  assert.ok(Math.abs(musicLevel({ soundOn: true, status: 'playing', paused: true, url: volc }) - M.gain * M.byMap.volcano.gain * M.pausedFactor) < 1e-12);
+  assert.equal(musicLevel({ soundOn: true, status: 'won', paused: false, url: volc }), 0);
   // unbekannter oder fehlender Titel: Faktor 1; Rückfall (file) hat den Faktor seines Eintrags
   assert.equal(musicGainFactor('assets/music/gibtsnicht.m4a'), 1);
   assert.equal(musicGainFactor(undefined), 1);
@@ -1645,8 +1645,10 @@ test('Gewitter: Donner ist eine eigene Aufnahme, lauter als Schüsse; Blitz-Zap 
 
 test('B-284: Albtraum-Startbildschirm (menu nightmare) spielt den Menütitel, auch nach Spielende und in der Pause', () => {
   const M = SOUND.music;
-  const menuUrl = `${M.base}${M.nightmare.byMap[M.nightmare.menu].file}.m4a`;
-  assert.equal(menuUrl, `${M.base}music-nightmare-twin.m4a`, 'Albtraum-Titel Zwei Fronten (Mensch 05.12.)');
+  const menuUrl = `${M.base}${M.nightmare.menuTrack.file}.m4a`;
+  assert.equal(menuUrl, `${M.base}music-nightmare-twin.m4a`, 'Albtraum-Titel von Zwei Fronten bleibt Menütitel (Mensch 05.12.)');
+  assert.ok(fs.existsSync(new URL(`../${menuUrl}`, import.meta.url)), 'Datei vorhanden');
+  assert.equal(musicGainFactor(menuUrl), M.nightmare.menuTrack.gain, 'Faktor des Menütitels');
   // Vorrang vor Karten- und Albtraum-Titel der laufenden Karte; Normal-Ansicht wie bisher
   assert.equal(pickMusicUrl('ice', [], M, 'normal', 'nightmare'), menuUrl);
   assert.equal(pickMusicUrl('fork', [], M, 'nightmare', 'nightmare'), menuUrl);

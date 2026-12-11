@@ -278,7 +278,6 @@ export const MAP_INFO = {
   meadow: { desc: 'Ein langer Weg in Kurven bis zur Burg. Hier lernst du alle Türme in Ruhe kennen.', facts: ['1 Eingang, langer Weg', 'Gut zum Lernen'] },
   ice: { desc: 'Auf Glatteis rutschen Gegner schneller. Kanone und Frostturm wirken schwächer, Fledermäuse kommen doppelt.', facts: ['Gegner rutschen schneller', 'Kanone und Frost schwächer'] },
   fork: { desc: 'Zwei Eingänge, die Wege treffen sich in der Mitte. Oben kommt der schnelle Schwarm, unten die schwere Kolonne.', facts: ['2 Eingänge', 'Schwarm oben, Kolonne unten'] },
-  twin: { desc: 'Zwei getrennte Wege laufen erst kurz vor der Burg zusammen. Ein Turm am Zusammenfluss reicht nicht.', facts: ['2 getrennte Wege', 'Erst vor der Burg vereint'] },
   volcano: { desc: 'Ein Lavafluss quert die Karte. Lava verbrennt Gegner am Weg, Türme direkt daneben überhitzen.', facts: ['Lava schadet Gegnern', 'Türme an Lava langsamer'] },
   pirates: { desc: 'Vom Piratenschiff über Brücken zum Schatz: Gebaut wird nur auf den Inseln, ringsum ist Wasser.', facts: ['Bauen nur auf Inseln', 'Weg über zwei Brücken'] },
   coast: { desc: 'Vom Meer greifen Boote an: Auf dem Wasser erreicht sie nur die Kanone, an Land baust du den Rest der Verteidigung.', facts: ['Wasser: nur Kanone (+20 % Schaden)', 'Zwei Landungen, zwei Tore'] }, // B-298

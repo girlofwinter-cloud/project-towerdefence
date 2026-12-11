@@ -1,4 +1,4 @@
-// Unit-Tests B-196 (Eiswelt) und B-198 (Zwei Fronten) im Albtraum-Look: Formen, Lage der Deko, Bewegung
+// Unit-Tests B-196 (Eiswelt) im Albtraum-Look (B-198 Zwei Fronten ist mit der Karte entfallen): Formen, Lage der Deko, Bewegung
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createGame, canBuild } from '../src/game.js';
@@ -7,11 +7,10 @@ import { buildPaintedScene, buildPaintedSvg, toGame } from '../src/render-painte
 import { motionParticles, drawNightmareMotion } from '../src/render-nightmare.js';
 import { NM_MAPS } from '../src/nm-maps/index.js';
 import * as ice from '../src/nm-maps/ice.js';
-import * as twin from '../src/nm-maps/twin.js';
 
 const K = TILE / PAINTED_STYLE.unit;
 const OVER = PAINTED_STYLE.maxOverhang * TILE;
-const IDS = ['ice', 'twin'];
+const IDS = ['ice'];
 const depth = ([x0, y0, x1, y1], c, r) => {
   const ox = Math.min(x1, (c + 1) * TILE) - Math.max(x0, c * TILE);
   const oy = Math.min(y1, (r + 1) * TILE) - Math.max(y0, r * TILE);
@@ -24,7 +23,7 @@ const buildableOf = (s) => {
 };
 
 test('B-196/B-198: alle Formen der Rand-Deko und Hindernisse vorhanden, SVG mit eigenen Verläufen, ohne Klippen und Vignette', () => {
-  for (const [id, grad] of [['ice', 'nm-froz'], ['twin', 'nm-crypt']]) {
+  for (const [id, grad] of [['ice', 'nm-froz']]) {
     const nm = NM_MAPS[id];
     const names = [...Object.values(nm.frame).flat(), nm.obstacle.rock, nm.obstacle.tree];
     for (const n of names) assert.ok(nm.shapes[n], `${id}: Form ${n}`);
@@ -42,8 +41,6 @@ test('B-196/B-198: alle Formen der Rand-Deko und Hindernisse vorhanden, SVG mit 
   }
   const iceSvg = buildPaintedSvg(createGame({ mapId: 'ice', mode: 'nightmare' }), { look: 'nightmare' });
   for (const part of ['nm-snow-wall', 'nm-frozen-lake', 'nm-open-water', 'nm-relics', 'nm-path-runes']) assert.ok(iceSvg.includes(`id="${part}"`), `ice: ${part}`);
-  const twinSvg = buildPaintedSvg(createGame({ mapId: 'twin', mode: 'nightmare' }), { look: 'nightmare' });
-  for (const part of ['nm-gate-light', 'nm-crypt-marks', 'nm-path-runes']) assert.ok(twinSvg.includes(`id="${part}"`), `twin: ${part}`);
   // Normal-Look unverändert: keine Albtraum-Teile
   assert.ok(!buildPaintedSvg(createGame({ mapId: 'ice' })).includes('nm-frozen-lake'));
 });
@@ -63,10 +60,10 @@ test('B-196/B-198: keine Deko auf Bauplätzen (Figuren, Landmarken, Runen), Baup
       for (const [c, r] of buildable) assert.ok(depth(toGame(t.box), c, r) <= OVER + 1e-9, `${id}: ${t.kind} ragt in ${c},${r}`);
     }
     // Landmarken (Relikte, Obelisk, Gruft-Tore, Runenkreise, Seelenflammen) liegen ganz im Rand
-    for (const m of (id === 'ice' ? ice : twin).LANDMARKS) for (const [c, r] of buildable) assert.equal(depth(toGame(m.box), c, r), 0, `${id}: Landmarke auf ${c},${r}`);
+    for (const m of ice.LANDMARKS) for (const [c, r] of buildable) assert.equal(depth(toGame(m.box), c, r), 0, `${id}: Landmarke auf ${c},${r}`);
     // Runen am Weg liegen auf Wegkacheln (oder außerhalb des Felds)
-    const runes = id === 'ice' ? ice.pathRunes() : twin.pathRunes(sc.paths);
-    assert.equal(runes.length, id === 'ice' ? 14 : 18);
+    const runes = ice.pathRunes();
+    assert.equal(runes.length, 14);
     const free = new Set(buildable.map(([c, r]) => `${c},${r}`));
     for (const [x, y] of runes) assert.ok(!free.has(`${Math.floor((x * K) / TILE)},${Math.floor((y * K) / TILE)}`), `${id}: Rune auf Bauplatz (${x},${y})`);
   }
@@ -76,7 +73,7 @@ test('B-196/B-198: keine Deko auf Bauplätzen (Figuren, Landmarken, Runen), Baup
 });
 
 test('B-196/B-198: Bewegung innerhalb der Obergrenze, Augen aus der Szene, reduced motion steht still', () => {
-  const expect = { ice: [59, 28], twin: [51, 26] }; // B-194 Nachtrag: Glitzern, Puls, Wippen
+  const expect = { ice: [59, 28] }; // B-194 Nachtrag: Glitzern, Puls, Wippen
   for (const id of IDS) {
     const s = createGame({ mapId: id, mode: 'nightmare' });
     const { eyes, marks } = buildPaintedScene(s, 'nightmare');
@@ -100,7 +97,7 @@ test('B-196/B-198: Bewegung innerhalb der Obergrenze, Augen aus der Szene, reduc
 
 test('B-194 Nachtrag: Randbäume weichen See, offenem Wasser und Gruft-Toren aus (reserve)', () => {
   const hit = (a, b) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
-  for (const id of ['meadow', 'ice', 'twin']) {
+  for (const id of ['meadow', 'ice']) {
     const reserve = NM_MAPS[id].reserve;
     assert.ok(reserve?.length > 0, `${id}: reserve`);
     const sc = buildPaintedScene(createGame({ mapId: id, mode: 'nightmare' }), 'nightmare');
@@ -113,9 +110,8 @@ test('B-194 Nachtrag: Randbäume weichen See, offenem Wasser und Gruft-Toren aus
 
 test('B-194 Nachtrag: Szenen-Marken für Rauch, Risse und Runen; Bewegung nutzt sie', () => {
   const sc = (id) => buildPaintedScene(createGame({ mapId: id, mode: 'nightmare' }), 'nightmare');
-  const fork = sc('fork'), twinSc = sc('twin');
+  const fork = sc('fork');
   assert.ok(fork.marks.smoke.length > 0 && fork.marks.crack.length >= 4, 'Zangenangriff: Rauch und Glutrisse');
-  assert.equal(twinSc.marks.rune.length, 18, 'Zwei Fronten: 18 Runen am Weg');
   assert.equal(motionParticles('fork', false, fork.eyes, fork.marks).filter((p) => p.kind === 'smoke').length, 6);
   assert.equal(motionParticles('fork', false, fork.eyes, {}).filter((p) => p.kind === 'smoke').length, 0, 'ohne Marken kein Rauch');
   assert.deepEqual(buildPaintedScene(createGame({ mapId: 'fork' }), 'normal').marks, {}, 'Normalmodus ohne Marken');

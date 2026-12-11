@@ -207,7 +207,7 @@ test('Stil 1: renderView zeichnet Rand und verschiebt das Feld; in Node bleibt d
 
 // Plan G9: Palette und Elemente je Karte aus der Konfiguration (theme.painted über themed())
 test('Stil 1 (G9): Bodenfarben, Bäume und Tupfen je Karte, Wiese behält die Basis-Palette', () => {
-  const G9 = { ice: ['#eef6fb', '#a9c6dc'], fork: ['#d9a94e', '#8a5a2b'], twin: ['#a6cf5a', '#4a6e2c'], volcano: ['#6b5a55', '#2d1f20'] };
+  const G9 = { ice: ['#eef6fb', '#a9c6dc'], fork: ['#d9a94e', '#8a5a2b'], volcano: ['#6b5a55', '#2d1f20'] };
   assert.deepEqual(paletteFor('meadow'), PAINTED_PALETTE);
   for (const [id, [top, bottom]] of Object.entries(G9)) {
     const a = buildPaintedSvg(createGame({ mapId: id }));
@@ -228,7 +228,7 @@ test('Stil 1 (G9): Bodenfarben, Bäume und Tupfen je Karte, Wiese behält die Ba
   const volSvg = buildPaintedSvg(createGame({ mapId: 'volcano' }));
   assert.ok(volSvg.includes('class="dot-ember"') && volSvg.includes('#ffb04a'), 'Vulkan: Glutflecken');
   assert.ok(volSvg.includes('id="lava"') && !volSvg.includes('id="river"') && volSvg.includes('class="bridge"'), 'Vulkan: Lava statt Wasser, Brücke');
-  for (const id of ['ice', 'fork', 'twin']) assert.ok(!buildPaintedSvg(createGame({ mapId: id })).includes('id="lava"'), `${id} ohne Lava`);
+  for (const id of ['ice', 'fork']) assert.ok(!buildPaintedSvg(createGame({ mapId: id })).includes('id="lava"'), `${id} ohne Lava`);
 });
 
 // Mittellinie wie smoothOpen in render-painted.js (Q-Kurven über die Mittelpunkte), dicht abgetastet
@@ -296,7 +296,7 @@ test('Stil 1 (G9): Bauplatzzahl je Karte (gemalter Hintergrund ändert keine Kac
   // B-298: coast (grauer Weg): Meer und Landwege abgezogen, dazu 12 Hindernisse (3 Felsen, 9 Häuser-Platzhalter in der Vorstadt) = 130 (46 % des Felds)
   // B-302: xmas (grauer Weg Zwei Bögen) 222 Bauplätze; B-303b: 280 - 52 Weg - 34 Hindernisse (große Bauten) - 2 Fahnen = 192
   // B-289: pirates 280 - 48 Weg - 106 Wasser (Fahne steht im Wasser) - 5 Hindernisse = 121 (Mensch 05.12.: 3 Palmengruppen mehr)
-  const expected = { meadow: 226, ice: 232, fork: 219, twin: 194, volcano: 211, graveyard: 205, race: 206, mine: 190, pirates: 121, coast: 130, xmas: 192 };
+  const expected = { meadow: 226, ice: 232, fork: 219, volcano: 211, graveyard: 205, race: 206, mine: 190, pirates: 121, coast: 130, xmas: 192 };
   // B-292: Karten ohne Eintrag (neue Karten) brauchen nur mindestens einen Bauplatz; ihre Zahl kommt mit der Karte in die Liste
   for (const id of MAP_IDS) {
     const n = buildableOf(createGame({ mapId: id })).length;
@@ -304,7 +304,7 @@ test('Stil 1 (G9): Bauplatzzahl je Karte (gemalter Hintergrund ändert keine Kac
   }
 });
 
-test('Stil 1 (alle Karten): Fahne mit Abstand zur Canvas-Oberkante (Zwei Fronten: Eingang in Zeile 1)', () => {
+test('Stil 1 (alle Karten): Fahne mit Abstand zur Canvas-Oberkante (Testkarte mit Eingang in Zeile 1)', () => {
   const MU = FRAME_MARGIN / (TILE / PAINTED_STYLE.unit);
   for (const id of MAP_IDS) {
     for (const fl of buildPaintedScene(createGame({ mapId: id })).flags) {
@@ -313,11 +313,16 @@ test('Stil 1 (alle Karten): Fahne mit Abstand zur Canvas-Oberkante (Zwei Fronten
       assert.equal(fl.s, PAINTED_STYLE.flagScale, `${id}: Fahne in voller Größe (${fl.s})`);
     }
   }
-  // Zwei Fronten: oben ist über dem Weg kein Platz, die obere Fahne steht unter dem Weg (volle Größe statt verkleinert)
-  const twinState = createGame({ mapId: 'twin' });
-  const [top, low] = buildPaintedScene(twinState).flags.map((fl) => toGame(fl.box));
-  assert.ok(top[1] > twinState.paths[0].points[0].y, 'obere Fahne unter dem Weg');
-  assert.ok(low[3] < twinState.paths[1].points[0].y, 'untere Fahne über dem Weg');
+  // Zwei Eingänge, der obere in Zeile 1 (wie die entfallene Karte Zwei Fronten): oben ist über dem Weg kein Platz,
+  // die obere Fahne steht unter dem Weg (volle Größe statt verkleinert)
+  MAPS.__oben = { ...MAPS.fork, waypoints: [[-1, 1], [3, 1], [3, 5], [20, 5]], extraPaths: [[[-1, 12], [3, 12], [3, 8], [20, 8]]],
+    flagTiles: [[0, 2], [0, 10]], obstacles: [] };
+  try {
+    const oben = createGame({ mapId: '__oben' });
+    const [top, low] = buildPaintedScene(oben).flags.map((fl) => toGame(fl.box));
+    assert.ok(top[1] > oben.paths[0].points[0].y, 'obere Fahne unter dem Weg');
+    assert.ok(low[3] < oben.paths[1].points[0].y, 'untere Fahne über dem Weg');
+  } finally { delete MAPS.__oben; }
 });
 
 test('Stil 1: mehrere Wege werden als ein Weg gemalt (jede Schicht genau einmal, alle Wege als Teilstücke)', () => {
@@ -782,7 +787,7 @@ test('B-279 Ring-Albtraum: Nacht-Tribünen, Videowand, LED-Banden, Rennleitung h
 test('B-201/B-202: Albtraum-Weg-Mitte mindestens 25 Prozentpunkte heller als der mittlere Boden', async () => {
   const { NM_MAPS } = await import('../src/nm-maps/index.js');
   const { relativeLuminance } = await import('../src/hud.js');
-  for (const id of ['fork', 'twin']) {
+  for (const id of ['fork']) {
     const { ground, path } = NM_MAPS[id].painted;
     const g = ground.reduce((s, c) => s + relativeLuminance(c), 0) / ground.length;
     const p = relativeLuminance(path[3]);

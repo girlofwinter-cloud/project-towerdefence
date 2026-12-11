@@ -196,16 +196,20 @@ test('B-171: waveFor enthält die neuen Gegner erst ab ihrer Startwelle, Wellen 
   for (let i = 1; i < wisps.length; i++) assert.ok(wisps[i].at - wisps[i - 1].at >= 1.5 - 1e-9);
 });
 
-test('B-171: Karten-Faktor newEnemyScale: Zwei Fronten ohne Panzerkäfer, Spiel und Vorschau nutzen die Karte', () => {
-  assert.ok(waveSummary(12).beetle >= 3);
-  assert.equal(waveSummary(12, 'twin').beetle, undefined);
-  assert.equal(waveSummary(12, 'twin').bat, waveSummary(12).bat);
-  assert.deepEqual(waveFor(12, 'meadow'), waveFor(12));
-  const s = createGame({ mapId: 'twin' });
-  s.wave = 11;
-  startWave(s);
-  assert.equal(s.spawnQueue.length, waveFor(12, 'twin').length);
-  assert.ok(s.spawnQueue.every((e) => e.type !== 'beetle'));
+test('B-171: Karten-Faktor newEnemyScale: Karte ohne Panzerkäfer, Spiel und Vorschau nutzen die Karte', () => {
+  // Zwei Fronten (die diesen Faktor nutzte) ist entfallen: Mechanik an einer Testkarte prüfen
+  MAPS.__scale = { ...MAPS.meadow, newEnemyScale: { beetle: 0 } };
+  try {
+    assert.ok(waveSummary(12).beetle >= 3);
+    assert.equal(waveSummary(12, '__scale').beetle, undefined);
+    assert.equal(waveSummary(12, '__scale').bat, waveSummary(12).bat);
+    assert.deepEqual(waveFor(12, 'meadow'), waveFor(12));
+    const s = createGame({ mapId: '__scale' });
+    s.wave = 11;
+    startWave(s);
+    assert.equal(s.spawnQueue.length, waveFor(12, '__scale').length);
+    assert.ok(s.spawnQueue.every((e) => e.type !== 'beetle'));
+  } finally { delete MAPS.__scale; }
 });
 
 test('waveSummary: Anzahl pro Gegnertyp für Welle 1, 5 und 10', () => {
@@ -1015,13 +1019,12 @@ test('Eiswelt: Slowfaktor in (0,1), Upgrade-Stufen und Kanonen-Splash skalieren 
 });
 
 // B-046: Karten haben eigene Modifikatoren, die Wiese bleibt ohne. B-099: Zangenangriff seit den festen Seiten
-// ohne schnellere Gegner (bewusste Balancing-Änderung, siehe docs/LEDGER.md), Zwei Fronten mit langsameren.
-test('Modifikatoren: Wiese hat keine, Zangenangriff schwächere Kanone, Zwei Fronten langsamere Gegner', () => {
+// ohne schnellere Gegner (bewusste Balancing-Änderung, siehe docs/LEDGER.md).
+test('Modifikatoren: Wiese hat keine, Zangenangriff schwächere Kanone', () => {
   assert.equal(MAPS.meadow.modifiers, undefined);
   assert.deepEqual(createGame({ mapId: 'meadow' }).modifiers, { enemySpeed: 1, towerDamage: {}, slowStrength: 1, enemyHp: 1 });
   assert.ok(MAPS.fork.modifiers.towerDamage.cannon < 1);
-  assert.ok(MAPS.twin.modifiers.enemySpeed < 1);
-  for (const id of ['fork', 'twin']) {
+  for (const id of ['fork']) {
     const s = createGame({ mapId: id });
     spawnEnemy(s, 'grunt', 1);
     assert.equal(s.enemies[0].speed, ENEMY_TYPES.grunt.speed * (MAPS[id].modifiers.enemySpeed ?? 1));
@@ -1162,10 +1165,10 @@ test('Zangenangriff: Bauplätze nahe beiden Wegen, Wegkacheln/Ein-/Ausgang nicht
   for (const [c, r] of [[-1, 2], [-1, 12], [20, 12]]) assert.equal(canBuild(s, c, r).ok, false);
 });
 
-// ---------- Feste Seiten (B-099) und Karte Zwei Fronten ----------
+// ---------- Feste Seiten (B-099) ----------
 
 test('Feste Seiten: Flitzer oben, Troll/Schildträger/Schamane unten, Goblin und Boss wechseln weiter ab', () => {
-  for (const id of ['fork', 'twin']) {
+  for (const id of ['fork']) {
     const s = createGame({ mapId: id });
     const lanes = ['grunt', 'runner', 'grunt', 'tank', 'shielded', 'healer', 'runner', 'grunt', 'boss', 'boss']
       .map((t) => spawnEnemy(s, t, 1).lane);
@@ -1178,14 +1181,14 @@ test('Feste Seiten: Flitzer oben, Troll/Schildträger/Schamane unten, Goblin und
 test('Feste Seiten: Karten ohne lanes und Ein-Weg-Overrides bleiben beim Wechsel bzw. Hauptweg', () => {
   const m = createGame({ mapId: 'meadow' });
   assert.deepEqual(['runner', 'tank', 'grunt'].map((t) => spawnEnemy(m, t, 1).lane), [0, 0, 0]);
-  const one = createGame({ mapId: 'twin', path: buildPath([[0, 0], [5, 0]], 10) });
+  const one = createGame({ mapId: 'fork', path: buildPath([[0, 0], [5, 0]], 10) });
   assert.equal(spawnEnemy(one, 'tank', 1).lane, 0, 'lane außerhalb der Wege fällt auf Wechsel zurück');
-  assert.equal(laneFor({ mapId: 'twin', nextLane: 0 }, 'tank', 2), 1);
-  assert.equal(laneFor({ mapId: 'twin', nextLane: 0 }, 'tank', 1), 0);
+  assert.equal(laneFor({ mapId: 'fork', nextLane: 0 }, 'tank', 2), 1);
+  assert.equal(laneFor({ mapId: 'fork', nextLane: 0 }, 'tank', 1), 0);
 });
 
 test('Feste Seiten: eine echte Welle verteilt die Typen laut Karte, Anzahl unverändert', () => {
-  const s = createGame({ mapId: 'twin', gold: 1e9 });
+  const s = createGame({ mapId: 'fork', gold: 1e9 });
   s.wave = 8; // nächste Welle 9: Goblins, Flitzer, Trolle, Schildträger, Schamane
   startWave(s);
   const total = s.spawnQueue.length;
@@ -1197,41 +1200,11 @@ test('Feste Seiten: eine echte Welle verteilt die Typen laut Karte, Anzahl unver
   }
   assert.equal(seen.size, total);
   for (const e of seen.values()) {
-    const fixed = MAPS.twin.lanes[e.type];
+    const fixed = MAPS.fork.lanes[e.type];
     if (fixed !== undefined) assert.equal(e.lane, fixed, e.type);
   }
   const grunts = [...seen.values()].filter((e) => e.type === 'grunt');
   assert.ok(grunts.some((e) => e.lane === 0) && grunts.some((e) => e.lane === 1), 'Goblins auf beiden Seiten');
-});
-
-test('Karte Zwei Fronten: Wege gültig, getrennt bis auf ein kurzes Endstück, Bauplätze an beiden Wegen', () => {
-  const m = MAPS.twin;
-  const all = [m.waypoints, ...m.extraPaths];
-  assert.equal(all.length, 2);
-  const inside = ([c, r]) => c >= 0 && c < COLS && r >= 0 && r < ROWS;
-  for (const w of all) {
-    assert.ok(!inside(w[0]) && !inside(w[w.length - 1]));
-    for (const p of w.slice(1, -1)) assert.ok(inside(p));
-    for (let i = 0; i < w.length - 1; i++) assert.ok((w[i][0] === w[i + 1][0]) !== (w[i][1] === w[i + 1][1]));
-    const len = buildPath(w, 1).length;
-    assert.ok(len >= 40 && len <= 55, `Länge ${len}`);
-  }
-  assert.notDeepEqual(all[0][0], all[1][0]);
-  assert.deepEqual(all[0].at(-1), all[1].at(-1));
-  const a = pathTiles(all[0]);
-  const b = pathTiles(all[1]);
-  const shared = [...a].filter((k) => b.has(k));
-  assert.ok(shared.length <= 4, `gemeinsam nur das Endstück (${shared.length} Kacheln)`);
-  const s = createGame({ mapId: 'twin' });
-  for (const k of [...a, ...b]) { const [c, r] = k.split(',').map(Number); assert.equal(canBuild(s, c, r).ok, false, k); }
-  for (const tiles of [a, b]) {
-    const pts = [...tiles].map((k) => k.split(',').map(Number));
-    let near = 0;
-    for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
-      if (canBuild(s, c, r).ok && pts.some(([pc, pr]) => Math.max(Math.abs(pc - c), Math.abs(pr - r)) <= 2)) near++;
-    }
-    assert.ok(near >= 25, `nur ${near} Bauplätze`);
-  }
 });
 
 // ---------- B-045: Turm-Spezialfähigkeiten ----------
@@ -2182,13 +2155,13 @@ test('B-030 Überhitzung: Turm neben Lava schießt mit LAVA.overheat-fachem Inte
   assert.equal(buildTower(m, 'arrow', c, r).tower.overheated, false);
 });
 
-test('B-030 Vulkan: Wege gültig (Eingang links, Ausgang rechts), Modifikator schnellere Gegner, Freischaltung nach Zwei Fronten', async () => {
+test('B-030 Vulkan: Wege gültig (Eingang links, Ausgang rechts), Modifikator schnellere Gegner, Reihenfolge nach Zangenangriff', async () => {
   const w = V.waypoints;
   assert.ok(w[0][0] < 0 && w.at(-1)[0] >= COLS, 'links rein, rechts raus');
   assert.equal(V.name, 'Vulkan');
   assert.deepEqual(V.modifiers, { enemySpeed: 1.15 });
   const { MAP_ORDER } = await import('../src/progress.js');
-  assert.equal(MAP_ORDER[MAP_ORDER.indexOf('twin') + 1], 'volcano');
+  assert.equal(MAP_ORDER[MAP_ORDER.indexOf('fork') + 1], 'volcano');
 });
 
 test('B-030 hotPath: genau die Wegkacheln neben Lava, einmal in createGame; ohne Lava leer', () => {
@@ -2902,7 +2875,7 @@ test('B-124: planLanes ändert Karten mit einem Weg nicht', () => {
 });
 
 test('B-124: freie Typen kommen in Schüben je Seite, der erste auf der frühen Seite (wechselt je Welle), feste Typen bleiben auf ihrer Seite', () => {
-  for (const mapId of ['fork', 'twin']) {
+  for (const mapId of ['fork']) {
     const s = createGame({ mapId });
     const fixed = MAPS[mapId].lanes;
     for (const wave of [1, 2, 12]) {
@@ -2941,7 +2914,7 @@ test('B-124: je Welle startet eine Seite um LANE_ASYNC.offset später, die Seite
 });
 
 test('B-124: gespawnte Gegner laufen auf der geplanten Seite, auch beim Frühstart', () => {
-  const s = createGame({ mapId: 'twin' });
+  const s = createGame({ mapId: 'fork' });
   startWave(s);
   const plannedLanes = s.spawnQueue.map((e) => e.lane);
   assert.ok(plannedLanes.every((l) => l === 0 || l === 1));
@@ -2984,7 +2957,7 @@ test('B-124 (Tester): Frühstart addiert den Versatz relativ zur laufenden waveT
 });
 
 test('B-124 (Tester): Welle 20 mit Bossen auf beiden Karten vollständig geplant, Eingabe unverändert', () => {
-  for (const mapId of ['fork', 'twin']) {
+  for (const mapId of ['fork']) {
     const s = createGame({ mapId });
     const raw = waveFor(20);
     const copy = JSON.stringify(raw);
@@ -3138,8 +3111,6 @@ test('Fahnen-Kacheln: canBuild lehnt ab ("Hier steht die Fahne"), Nachbarkacheln
   const f = createGame({ mapId: 'fork' });
   assert.deepEqual(MAPS.fork.flagTiles, [[0, 0], [0, 10]]);
   for (const [c, r] of [[0, 1], [1, 0], [0, 11], [1, 10]]) assert.ok(canBuild(f, c, r).ok, `fork ${c},${r}`);
-  // Zwei Fronten: zwei Eingänge, zwei Fahnen-Kacheln
-  assert.equal(createGame({ mapId: 'twin' }).flagTiles.size, 2);
   // Override ohne flagTiles: alles wie früher
   assert.ok(canBuild(createGame({ mapId: 'fork', flagTiles: undefined }), 0, 0).ok);
 });
@@ -3981,15 +3952,15 @@ describe('B-183: checkGoldCondition', () => {
     });
   });
 
-  test('Zwillingspfad: ohne Verkaufen erfüllt, einmal verkauft verletzt', () => withCondition('twin', { kind: 'noSell', label: 'ohne Verkaufen' }, () => {
-    const { s, towers } = goldGame('twin', ['arrow', 'cannon']);
-    assert.deepEqual(checkGoldCondition(s, 'twin'), { ok: true, label: 'ohne Verkaufen' });
+  test('Zwei Wege: ohne Verkaufen erfüllt, einmal verkauft verletzt', () => withCondition('fork', { kind: 'noSell', label: 'ohne Verkaufen' }, () => {
+    const { s, towers } = goldGame('fork', ['arrow', 'cannon']);
+    assert.deepEqual(checkGoldCondition(s, 'fork'), { ok: true, label: 'ohne Verkaufen' });
     assert.ok(sellTower(s, towers[0].id).ok);
-    assert.equal(checkGoldCondition(s, 'twin').ok, false);
+    assert.equal(checkGoldCondition(s, 'fork').ok, false);
   }));
 
   test('frisches Spiel ohne Zähler: Bedingungen erfüllt; unbekannte Karte: ok false, leeres Label', () => {
-    const s = createGame({ mapId: 'twin' });
+    const s = createGame({ mapId: 'fork' });
     assert.equal(s.track, undefined);
     for (const id of Object.keys(GOLD_CONDITIONS)) assert.equal(checkGoldCondition(s, id).ok, true, id);
     assert.deepEqual(checkGoldCondition(s, 'gibtsnicht'), { ok: false, label: '' });
@@ -4332,7 +4303,7 @@ test('Bau-Meldung je Karte: Reifenstapel und Kiesbett auf race, Kapelle auf dem 
   assert.deepEqual(canBuild(race, 11, 10), { ok: false, reason: 'Im Kiesbett kann nicht gebaut werden' });
   assert.equal(canBuild(createGame({ mapId: 'graveyard' }), 18, 4).reason, 'Hier steht eine Kapelle, ein Baum oder ein Fels');
   assert.equal(OBSTACLE_REASON, 'Hier wächst ein Baum oder liegt ein Fels');
-  for (const id of ['meadow', 'ice', 'fork', 'twin', 'volcano']) {
+  for (const id of ['meadow', 'ice', 'fork', 'volcano']) {
     const s = createGame({ mapId: id });
     const [c, r] = MAPS[id].obstacles[0];
     assert.deepEqual(canBuild(s, c, r), { ok: false, reason: OBSTACLE_REASON }, id);

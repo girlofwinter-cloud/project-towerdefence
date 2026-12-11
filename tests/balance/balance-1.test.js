@@ -18,7 +18,7 @@ import { meteorLife } from '../../src/game.js';
 import { meteorDamage, meteorText, FX_STYLE } from '../../src/config.js';
 import { AUTO_WAVE_DELAY } from '../../src/config.js';
 import { createSoundTracker, detectStateEvents } from '../../src/sound-events.js';
-import { rankedSpots, playDt, MIX_CANNON, MIX_ARROW, playTracked, strategyCache, strategyRun, MIX_WEAK, LATE_PROGRESS, mapRun, oneSideRun, MIX_LIGHTNING, PERFECT_ORDER, PERFECT_ORDER_VOLCANO, PERFECT_ORDER_TWIN, bestCoolSpot, perfectRun, balanceMaps } from './sim.js';
+import { rankedSpots, playDt, MIX_CANNON, MIX_ARROW, playTracked, strategyCache, strategyRun, MIX_WEAK, LATE_PROGRESS, mapRun, oneSideRun, MIX_LIGHTNING, PERFECT_ORDER, PERFECT_ORDER_VOLCANO, bestCoolSpot, perfectRun, balanceMaps } from './sim.js';
 
 test('Perfektes Spiel möglich: optimierte Strategie gewinnt Welle 20 auf jeder Karte ohne Lebensverlust (dt 1/30, 1/60)', async () => {
   const { MAP_ORDER } = await import('../../src/progress.js');

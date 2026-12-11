@@ -241,63 +241,6 @@ export const MAPS = {
       ],
     ],
   },
-  // Zwei Fronten (B-099): zwei getrennte Wege, die erst kurz vor dem Ausgang bei [18, 7] zusammenlaufen.
-  // Oben läuft der schnelle Schwarm, unten die schwere Kolonne (lanes); ein Turm am Zusammenfluss reicht nicht.
-  twin: {
-    name: 'Zwei Fronten',
-    waypoints: [
-      [-1, 1],
-      [3, 1],
-      [3, 5],
-      [7, 5],
-      [7, 1],
-      [11, 1],
-      [11, 5],
-      [15, 5],
-      [15, 1],
-      [18, 1],
-      [18, 7],
-      [20, 7],
-    ],
-    extraPaths: [
-      [
-        [-1, 12],
-        [3, 12],
-        [3, 8],
-        [7, 8],
-        [7, 12],
-        [11, 12],
-        [11, 8],
-        [15, 8],
-        [15, 12],
-        [18, 12],
-        [18, 7],
-        [20, 7],
-      ],
-    ],
-    lanes: { runner: 0, tank: 1, shielded: 1, healer: 1, mage: 1, bat: 0, ember: 0, beetle: 1 },
-    // B-171: keine Panzerkäfer auf Zwei Fronten. Gemessen (Kanonen-Mix ohne Fähigkeiten, dt 1/60): mit Käfern verloren
-    // schon in Welle 13, ohne in Welle 18; das perfekte Spiel bleibt ohne Lebensverlust.
-    newEnemyScale: { beetle: 0 },
-    // Gegner etwas langsamer, weil sich die Türme auf zwei Wege verteilen. Gemessen (Strategie-Tests, dt 1/30 und 1/60):
-    // Kanonen-Mix über beide Wege gewinnt mit 3 bis 4 Leben, eine Seite allein verliert in Welle 2. Bei 0,85 wird es
-    // für gute Platzierung zu leicht (10 Leben), bei 1,0 verliert jede Strategie bis Welle 10.
-    modifiers: { enemySpeed: 0.9 },
-    // B-103: wenige Hindernisse: Baum, Fels, Baum
-    obstacles: [[1, 6], [6, 1], [12, 12]],
-    flagTiles: [[0, 2], [0, 10]], // Wellenfahne am Eingang ragt hierüber ins Feld: nicht bebaubar, Klick startet die Welle (Test: flagTilesOf)
-    // Spätsommer im Flat-Pop-Stil: gemischter Baumrahmen, warmes Gras, Pilze, Baumstümpfe und Wegweiser.
-    theme: {
-      // Stil 1 (G9): Spätsommer #a6cf5a -> #4a6e2c, Blumen in Gelb, Pink, Weiß
-      painted: {
-        ground: ['#a6cf5a', '#78a043', '#4a6e2c'], mottle: [0.16, 0.27, 0.08], mottleOpacity: 0.65, lit: [1, 0.95, 0.55], litOpacity: 0.5,
-        path: ['#4a6e2c', '#2b1a10', '#86603a', '#dcc08a', '#e8d2a0'], pathDots: ['#fff2c8', '#86603a'],
-        dots: ['#f6d64a', '#c94a8a', '#f4f1e6'], pineShare: 0.35,
-        pine: ['#2c6236', '#336f3c', '#4f9a3e', '#a6cf5a'], round: ['#448a38', '#5aa845', '#c4e278'], fruit: '#f6d64a',
-        cliff: ['#9cc653', '#a0ca56', '#b98c5c', '#7a5a45', '#5e4331'],
-      },
-    },
-  },
   // Vulkan (B-030): schwerste Karte nach Zwei Fronten. Ein Lavafluss quert die Karte (eine Brücke), dazu Lavatümpel neben
   // dem Weg. Lava ist nicht bebaubar; Gegner auf Wegkacheln direkt neben Lava nehmen Schaden (LAVA.dps), Türme direkt
   // neben Lava überhitzen und schießen langsamer (LAVA.overheat). Werte per Strategie-Simulation gemessen.
@@ -999,7 +942,7 @@ export function waveBonus(wave) {
 // boss: Bosse je Welle = floor(base + (Welle - MAX_WAVES) * perWave), höchstens max (B-239: Welle bleibt unter 600 s); bis fromWave - 1 nur in jeder 5. Welle,
 // ab everyFrom in jeder Welle. Oger-König und Nekromantin abwechselnd, gap = Sekunden zwischen zwei Bossen.
 // elite: Elite-Gegner wie in Welle MAX_WAVES, dazu je `every` Wellen einer mehr, höchstens max (plus eliteBonus des Modus).
-// B-239 Messung 28.11. (Endlos-Welle beim Verlieren, Seed 1, je meadow/twin/graveyard; Details tests/balance/endless.test.js):
+// B-239 Messung 28.11. (Endlos-Welle beim Verlieren, Seed 1, je meadow/graveyard; Details tests/balance/endless.test.js):
 // MIX_WEAK 59/11/18, Kanonen-Mix 65/12/65, perfektes Spiel 73/91/80.
 // Endlos für Spieler noch nicht fertig: Knopf in der Kartenauswahl ausgegraut („kommt bald“).
 // Testseite (?test) und ?endlos öffnen ihn trotzdem. true = für alle frei.
@@ -1463,7 +1406,7 @@ export const SCREENS = { thumb: { width: 344, height: 240 }, pageSize: 5, tabsMa
 // Kapitel-Bücher im Startmenü (B-284); Reihenfolge der Karten wie hier, nicht MAP_ORDER
 export const MAP_BOOKS = [
   { id: 'k1', title: 'Aufbruch',    maps: ['meadow', 'ice', 'volcano'],  emblem: 'leaf' },
-  { id: 'k2', title: 'Umzingelt',   maps: ['graveyard', 'twin', 'fork'], emblem: 'arrows' },
+  { id: 'k2', title: 'Umzingelt',   maps: ['graveyard', 'fork'], emblem: 'arrows' },
   { id: 'k3', title: 'Wundersam', maps: ['race', 'mine', 'pirates', 'coast'], emblem: 'sparkle' }, // B-298: Küstenwache
   // B-306: Event-Buch (Mensch 08.12.): immer offen, nicht in der Kapitelkette und nicht in PLAY_ORDER, bleibt auch nach dem Event im Regal
   { id: 'ev', title: 'Weihnachten', maps: ['xmas'], emblem: 'sparkle', event: true },
@@ -2367,12 +2310,11 @@ export const SOUND = {
     file: 'music-old-tower-inn', // Rückfall für Karten ohne eigenen (oder ladbaren) Titel
     // B-118: eigener Titel je Karte (file = Dateiname ohne Endung). gain = Lautstärkefaktor auf music.gain,
     // gleicht die unterschiedliche Lautheit der Titel aus (RMS gegenüber old-tower-inn: ice -6,5 dB,
-    // fork -4,3 dB, twin +5,4 dB, volcano +4,1 dB).
+    // fork -4,3 dB, volcano +4,1 dB).
     byMap: {
       meadow:  { file: 'music-old-tower-inn', gain: 1 },
       ice:     { file: 'music-ice', gain: 2.0 },
       fork:    { file: 'music-fork', gain: 1.6 },
-      twin:    { file: 'music-twin', gain: 0.55 },
       volcano: { file: 'music-volcano', gain: 0.6 },
       coast:   { file: 'music-coast', gain: 1 }, // Pirate Adventure (Mensch 06.12.), RMS 0,21 wie Pirateninseln
       pirates: { file: 'music-pirates', gain: 1 }, // Treasure Hunter (Mensch 05.12.), RMS 0,235; +3 dB (Mensch: lauter)
@@ -2391,7 +2333,6 @@ export const SOUND = {
         meadow:  { file: 'music-nightmare', gain: 0.52 }, // RMS 0,240 (Wiese 0,126)
         ice:     { file: null, gain: 1 },
         fork:    { file: 'music-nightmare-fork', gain: 1.08 },
-        twin:    { file: 'music-nightmare-twin', gain: 1.16 },
         volcano: { file: 'music-nightmare-volcano', gain: 0.78 },
         graveyard: { file: 'music-nightmare-graveyard', gain: 2.55 }, // Casket (Mensch 05.12.), RMS 0,049 (leise Aufnahme)
         race:    { file: 'music-nightmare-race', gain: 0.46 }, // Hyper Ultra-Racing (Mensch 05.12.), RMS 0,385; +3 dB (Mensch: zu leise)
@@ -2399,7 +2340,8 @@ export const SOUND = {
         coast: { file: null, gain: 1 }, // B-299: Albtraum-Musik offen (Mensch lädt), bis dahin Kartentitel
         pirates: { file: null, gain: 1 }, // B-291: Albtraum-Musik offen, bis dahin Kartentitel
       },
-      menu: 'twin', // B-284: Startbildschirm in der Albtraum-Ansicht spielt den Albtraum-Titel dieser Karte (mit dessen gain)
+      // B-284: Startbildschirm in der Albtraum-Ansicht spielt diesen Titel (gehörte zur Karte Zwei Fronten, die entfallen ist; Mensch 05.12.)
+      menuTrack: { file: 'music-nightmare-twin', gain: 1.16 },
     },
     gain: 0.025,         // Lautstärke im laufenden Spiel
     pausedFactor: 0.6,   // bei Pause etwas leiser (Anteil von gain)
@@ -2419,7 +2361,6 @@ export const GOLD_CONDITIONS = {
   meadow:  { kind: 'noAbilities', label: 'ohne Fähigkeiten' },
   ice:     { kind: 'noAbilities', label: 'ohne Fähigkeiten' },
   fork:    { kind: 'noAbilities', label: 'ohne Fähigkeiten' },
-  twin:    { kind: 'noAbilities', label: 'ohne Fähigkeiten' },
   volcano: { kind: 'noAbilities', label: 'ohne Fähigkeiten' },
   graveyard: { kind: 'noAbilities', label: 'ohne Fähigkeiten' },
   race:    { kind: 'noAbilities', label: 'ohne Fähigkeiten' }, // B-277: Albtraum auf dem Ring, Regel wie überall
@@ -2459,7 +2400,7 @@ export const NM_ENEMY_STYLE = {
   C: { shade: '#252d4c', eye: '#e6b8ff', rim: '#c8d8ff' }, // Düstere Magie
 };
 // Kartenstil je Karte (Entscheidung des Menschen; auch für HUD-Holz u. a.), unbekannte Karte: A
-export const NM_STYLE_OF_MAP = { meadow: 'A', ice: 'C', fork: 'B', twin: 'C', volcano: 'B', graveyard: 'A', race: 'A' }; // graveyard, race: wie Rückfall (B-277)
+export const NM_STYLE_OF_MAP = { meadow: 'A', ice: 'C', fork: 'B', volcano: 'B', graveyard: 'A', race: 'A' }; // graveyard, race: wie Rückfall (B-277)
 // B-194: Bewegung der Albtraum-Karten (render-nightmare.js), Grundwerte je Art in Spiel-px und Sekunden.
 // Anzahl und Farben je Karte in src/nm-maps/<id>.js (motion). Obergrenze aller Teilchen je Karte: Desktop / Handy.
 // fog.rx/ry: Halbachsen eines Nebelbands; fall/rise.area: Streifen über dem Feld, in dem die Teilchen starten.

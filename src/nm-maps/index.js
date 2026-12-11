@@ -32,7 +32,6 @@
 import meadow from './meadow.js';
 import ice from './ice.js';
 import fork from './fork.js';
-import twin from './twin.js';
 import volcano from './volcano.js';
 import graveyard from './graveyard.js';
 import race from './race.js';
@@ -40,6 +39,6 @@ import mine from './mine.js';
 import pirates from './pirates.js';
 import coast from './coast.js';
 
-export const NM_MAPS = { meadow, ice, fork, twin, volcano, graveyard, race, mine, pirates, coast };
+export const NM_MAPS = { meadow, ice, fork, volcano, graveyard, race, mine, pirates, coast };
 const EMPTY = {};
 export const nightmareOf = (mapId) => NM_MAPS[mapId] ?? EMPTY;
