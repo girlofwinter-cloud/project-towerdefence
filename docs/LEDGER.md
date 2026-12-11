@@ -1069,3 +1069,8 @@ Nachtrag: Beide Albtraum-Entwürfe als Design-Artefakt (https://claude.ai/artifa
 - Ergebnis: Karte `twin` samt Albtraum-Szene (`nm-maps/twin.js`), Karteninfo, Musik `music-twin`, Gold-Bedingung und Holz-/Stilzuordnung entfernt; Kapitel 2 „Umzingelt“ hat nur noch Nachtfriedhof und Zangenangriff. Alte Spielstände laden weiter (unbekannte Karte wird beim Laden verworfen).
 - Tests: Karten-spezifische Tests (Weggeometrie Zwei Fronten, Albtraum-Teile `twin`) gelöscht, übrige auf `fork`/`volcano`/`graveyard` oder Testkarten (`newEnemyScale`, Fahne unter dem Weg) umgestellt; Zähler 10 auf 9 Albtraum-Karten (Abzeichen 27). `npm test` 1080, `test:balance` 34, e2e (vier Zahlen angepasst) grün.
 - Entscheidungen/Abweichungen: Albtraum-Menütitel bleibt (`music-nightmare-twin`), jetzt als `SOUND.music.nightmare.menuTrack` statt über die Karte; Balancing-Skript `GOLD_STRATEGY.twin` und Tests Endlos (abgeschaltet) nicht angefasst.
+
+## 2026-12-11 · Regel · Designer immer zwei Varianten
+- Ergebnis: fertig, Branch agent/regel-zwei-designer
+- Tests: keine (nur Regeln/Doku)
+- Entscheidungen/Abweichungen: Mensch-Wunsch: immer 2 Varianten, V1 nach Brief/grillme, V2 von zweitem designer komplett frei und mutig. Quelle GESCHMACK §6; grillme, design-Skill, designer.md, designer-paket.md nachgezogen. /entwurf (3 eigene Varianten) unverändert.
