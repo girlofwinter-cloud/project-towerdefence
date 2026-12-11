@@ -1,0 +1,1656 @@
+{
+ "hinweis": "Eiswelt neu Albtraum \"Die Ewige Nacht von Frostmark\" (Delta auf der Normal-Szene, gleiche Hindernisse). Koordinaten in Rahmen-px des Spiels (Feldursprung 50,50; Kachel 40), Figur-Ursprung (0,0) = Anker, optional scale; Figur-Kantenlänge 140 px bei scale 1. Phase = negative Verzögerung (phase_s). Klassen aus der Küstenwacht/Geisterflotte unverändert, neue Klassen steht dabei. Zeichenreihenfolge: Szene, Figuren, dann Türme, Gegner, Lebensbalken, Bauvorschau. prefers-reduced-motion: alle Figuren stehen in der Anfangslage, Glitzer/Funken/Schnee/Nebel entfallen. Handy 844: Glitzer auf die Hälfte (jede zweite Position).",
+ "szene": "eiswelt-albtraum-scene.svg",
+ "viewBox": "-340 -10 1580 680",
+ "basis": "eiswelt/eiswelt-scene.svg (Normal)",
+ "klassen": {
+  "wave": {
+   "periode": 1.2,
+   "bewegung": "Maßstab (1,1) -> (0.9,1.08), hin und zurück",
+   "pivot": "linke Kante, Mitte der Tuchhöhe (0, h/2)",
+   "quelle": "wiederverwendet: Küstenwacht animationen.json, Klasse wave"
+  },
+  "rise": {
+   "periode": 6,
+   "bewegung": "linear: Deckkraft 0 -> 0.9 (bei 15 %) -> 0; Verschiebung (0,0) -> (40,-60) px; Maßstab 0.6 -> 1.5",
+   "pivot": "Mitte",
+   "quelle": "wiederverwendet: Küstenwacht animationen.json, Klasse rise"
+  },
+  "drift": {
+   "periode": 9,
+   "bewegung": "hin und zurück (0,0) -> (18,-6) px, ease-in-out",
+   "quelle": "wiederverwendet: Küstenwacht animationen.json, Klasse drift"
+  },
+  "glitzer": {
+   "periode": 3,
+   "bewegung": "Deckkraft 0.1 -> 1 -> 0.1",
+   "quelle": "wiederverwendet: Küstenwacht animationen.json, Klasse glitzer"
+  },
+  "gull": {
+   "periode": 9,
+   "bewegung": "linear, Schleife: (-40,6) -> (0,-8) -> (40,6) px",
+   "quelle": "wiederverwendet: Küstenwacht animationen.json, Klasse gull"
+  },
+  "flacker": {
+   "periode": 0.55,
+   "bewegung": "Maßstab (1,1) -> (0.94,1.16), hin und zurück, ease-in-out",
+   "pivot": "Fuß der Figur (0,0)",
+   "quelle": "NEU: Feuer des Frostfeuers"
+  },
+  "tauchen": {
+   "periode": 12,
+   "bewegung": "Schleife: 0 % (-30,12) Deckkraft 0 -> 10 % (-24,0) Deckkraft 1 -> 70 % (16,-1) Deckkraft 1 -> 82 % (22,12) Deckkraft 0 -> 100 % (30,12) Deckkraft 0; linear",
+   "pivot": "keiner (Verschiebung)",
+   "quelle": "NEU: Orca taucht auf, gleitet und taucht ab"
+  },
+  "bob": {
+   "periode": 2.6,
+   "bewegung": "y: 0 -> -3.2 px, Sinus, hin und zurück",
+   "pivot": "keiner (Verschiebung)",
+   "quelle": "wiederverwendet: Küstenwacht animationen.json, Klasse bob"
+  },
+  "drift2": {
+   "periode": 16,
+   "bewegung": "hin und zurück (0,0) -> (-26,4) px, ease-in-out (langsamer, Parallax zu drift)",
+   "quelle": "wiederverwendet: Geisterflotte animationen.json, Klasse drift2"
+  },
+  "blink": {
+   "periode": 5.5,
+   "bewegung": "Maßstab (1,1): bleibt offen, bei 92 % bis 96 % Maßstab y 1 -> 0.1 -> 1; je Position phase_s versetzt",
+   "pivot": "Mitte der Figur",
+   "quelle": "wiederverwendet: Wiese-Albtraum wiese-albtraum-motion.json, Klasse blink"
+  }
+ },
+ "figuren": {
+  "rauch-faden-nacht": {
+   "datei": "eiswelt-albtraum-figures/rauch-faden-nacht.svg",
+   "herkunft": "Index 2g (wiese-albtraum-figures/rauch-faden-nacht.svg)",
+   "anker": "Schornsteinmündung",
+   "klasse": "rise"
+  },
+  "fahne-frost": {
+   "datei": "eiswelt-albtraum-figures/fahne-frost.svg",
+   "herkunft": "neu (Form wie Index 2 fahne-2, Tuch hellblau mit weißer Flocke)",
+   "anker": "Mastspitze (0,0)",
+   "klasse": "wave"
+  },
+  "flamme-kalt": {
+   "datei": "eiswelt-albtraum-figures/flamme-kalt.svg",
+   "herkunft": "neu, Albtraum (blaues Geisterfeuer)",
+   "anker": "Fuß (0,0)",
+   "klasse": "flacker"
+  },
+  "orca": {
+   "datei": "eiswelt-albtraum-figures/orca.svg",
+   "herkunft": "Prop orca (Index 1), Figur aus PROPS.orca",
+   "anker": "Wasserlinie Mitte (0,0)",
+   "klasse": "tauchen"
+  },
+  "moewe": {
+   "datei": "eiswelt-albtraum-figures/moewe.svg",
+   "herkunft": "Index 2 (Küstenwacht figures/moewe.svg)",
+   "anker": "Mitte",
+   "klasse": "gull"
+  },
+  "eisglitzer": {
+   "datei": "eiswelt-albtraum-figures/eisglitzer.svg",
+   "herkunft": "neu (weißer Stern mit blassblauem Hof, ersetzt den warmen Küstenwacht-Glitzer)",
+   "anker": "Mitte",
+   "klasse": "glitzer"
+  },
+  "augenpaar-eis": {
+   "datei": "eiswelt-albtraum-figures/augenpaar-eis.svg",
+   "herkunft": "neu, Albtraum (Form wie Index 2g augenpaar, Eisblau #bff0ff)",
+   "anker": "Mitte zwischen den Augen",
+   "klasse": "blink"
+  },
+  "eisgeist": {
+   "datei": "eiswelt-albtraum-figures/eisgeist.svg",
+   "herkunft": "neu, Albtraum (schwebender Eisgeist, Hof #8fe8ff)",
+   "anker": "Mitte",
+   "klasse": "bob"
+  },
+  "fledermaus-eis": {
+   "datei": "eiswelt-albtraum-figures/fledermaus-eis.svg",
+   "herkunft": "neu, Albtraum",
+   "anker": "Mitte",
+   "klasse": "gull"
+  },
+  "nebel-band-eis": {
+   "datei": "eiswelt-albtraum-figures/nebel-band-eis.svg",
+   "herkunft": "neu, Albtraum (Form wie Index 2c nebel-band, blaugrau; Gruppe class=\"atem\")",
+   "anker": "Bandmitte",
+   "klasse": "drift"
+  },
+  "frostfunke": {
+   "datei": "eiswelt-albtraum-figures/frostfunke.svg",
+   "herkunft": "neu, Albtraum",
+   "anker": "Mitte",
+   "klasse": "glitzer"
+  }
+ },
+ "positionen": [
+  {
+   "figur": "rauch-faden-nacht",
+   "x": 945,
+   "y": 122.3,
+   "klasse": "rise",
+   "phase_s": 0,
+   "scale": 0.7
+  },
+  {
+   "figur": "rauch-faden-nacht",
+   "x": 1196.2,
+   "y": 141.2,
+   "klasse": "rise",
+   "phase_s": -1.8000000000000007,
+   "scale": 0.7
+  },
+  {
+   "figur": "rauch-faden-nacht",
+   "x": 913.4,
+   "y": 255.7,
+   "klasse": "rise",
+   "phase_s": -3.9000000000000004,
+   "scale": 0.7
+  },
+  {
+   "figur": "fahne-frost",
+   "x": 834,
+   "y": 22,
+   "klasse": "wave",
+   "phase_s": -0.4
+  },
+  {
+   "figur": "flamme-kalt",
+   "x": 834,
+   "y": 86,
+   "klasse": "flacker"
+  },
+  {
+   "figur": "fahne-frost",
+   "x": 880,
+   "y": 138,
+   "klasse": "wave",
+   "phase_s": -0.7
+  },
+  {
+   "figur": "fahne-frost",
+   "x": 884,
+   "y": 190,
+   "klasse": "wave",
+   "phase_s": -0.2,
+   "scale": 0.7
+  },
+  {
+   "figur": "rauch-faden-nacht",
+   "x": 548,
+   "y": 190,
+   "klasse": "rise",
+   "phase_s": -2.5,
+   "scale": 0.8
+  },
+  {
+   "figur": "orca",
+   "x": 880,
+   "y": 600,
+   "klasse": "tauchen",
+   "phase_s": -2
+  },
+  {
+   "figur": "orca",
+   "x": 1230,
+   "y": 600,
+   "klasse": "tauchen",
+   "phase_s": -6,
+   "scale": 0.9
+  },
+  {
+   "figur": "orca",
+   "x": -210,
+   "y": 668,
+   "klasse": "tauchen",
+   "phase_s": -4,
+   "scale": 1.1
+  },
+  {
+   "figur": "moewe",
+   "x": 900,
+   "y": 90,
+   "klasse": "gull",
+   "phase_s": -1
+  },
+  {
+   "figur": "moewe",
+   "x": 1080,
+   "y": 410,
+   "klasse": "gull",
+   "phase_s": -4
+  },
+  {
+   "figur": "moewe",
+   "x": 560,
+   "y": 20,
+   "klasse": "gull",
+   "phase_s": -7
+  },
+  {
+   "figur": "moewe",
+   "x": -200,
+   "y": 380,
+   "klasse": "gull",
+   "phase_s": -2.5
+  },
+  {
+   "figur": "eisglitzer",
+   "x": 1102.9,
+   "y": 644.4,
+   "klasse": "glitzer",
+   "phase_s": -2.4921979831997305,
+   "scale": 0.9664843790931628
+  },
+  {
+   "figur": "eisglitzer",
+   "x": 777.2,
+   "y": 554.3,
+   "klasse": "glitzer",
+   "phase_s": -0.7824440847616643,
+   "scale": 0.9771264661801979
+  },
+  {
+   "figur": "eisglitzer",
+   "x": 932.5,
+   "y": 635.1,
+   "klasse": "glitzer",
+   "phase_s": -1.281074637081474,
+   "scale": 1.2257580523844809
+  },
+  {
+   "figur": "eisglitzer",
+   "x": 1111,
+   "y": 579.6,
+   "klasse": "glitzer",
+   "phase_s": -1.6638440864626318,
+   "scale": 1.0386117794085294
+  },
+  {
+   "figur": "eisglitzer",
+   "x": 1067.3,
+   "y": 606.4,
+   "klasse": "glitzer",
+   "phase_s": -0.9124686098657548,
+   "scale": 0.9882487582042814
+  },
+  {
+   "figur": "eisglitzer",
+   "x": 788.2,
+   "y": 630.6,
+   "klasse": "glitzer",
+   "phase_s": -0.641104046953842,
+   "scale": 1.1067600254435093
+  },
+  {
+   "figur": "eisglitzer",
+   "x": 1158.4,
+   "y": 609,
+   "klasse": "glitzer",
+   "phase_s": -0.09254590887576342,
+   "scale": 0.8293692108243704
+  },
+  {
+   "figur": "eisglitzer",
+   "x": 762.7,
+   "y": 577.1,
+   "klasse": "glitzer",
+   "phase_s": -0.7149015669710934,
+   "scale": 0.9892344868974761
+  },
+  {
+   "figur": "eisglitzer",
+   "x": 1208,
+   "y": 523.5,
+   "klasse": "glitzer",
+   "phase_s": -1.564332373207435,
+   "scale": 1.0493631835095585
+  },
+  {
+   "figur": "eisglitzer",
+   "x": 1054,
+   "y": 647.3,
+   "klasse": "glitzer",
+   "phase_s": -0.5901799108833075,
+   "scale": 0.9145808083238081
+  },
+  {
+   "figur": "eisglitzer",
+   "x": 1047.3,
+   "y": 544.2,
+   "klasse": "glitzer",
+   "phase_s": -0.3494331438560039,
+   "scale": 1.0637975281104446
+  },
+  {
+   "figur": "eisglitzer",
+   "x": 1101,
+   "y": 639.8,
+   "klasse": "glitzer",
+   "phase_s": -1.8454537012148649,
+   "scale": 0.9226764665916563
+  },
+  {
+   "figur": "eisglitzer",
+   "x": 1079.4,
+   "y": 515.5,
+   "klasse": "glitzer",
+   "phase_s": -2.530609504552558,
+   "scale": 1.0142064082436264
+  },
+  {
+   "figur": "eisglitzer",
+   "x": 925.6,
+   "y": 602,
+   "klasse": "glitzer",
+   "phase_s": -0.6010068829637021,
+   "scale": 0.9893530940869824
+  },
+  {
+   "figur": "eisglitzer",
+   "x": 1223.5,
+   "y": 592.3,
+   "klasse": "glitzer",
+   "phase_s": -0.5793281416408718,
+   "scale": 0.8909944316372276
+  },
+  {
+   "figur": "eisglitzer",
+   "x": 789.7,
+   "y": 541.7,
+   "klasse": "glitzer",
+   "phase_s": -0.6218939004465938,
+   "scale": 1.165114196552895
+  },
+  {
+   "figur": "eisglitzer",
+   "x": 1187.7,
+   "y": 579.4,
+   "klasse": "glitzer",
+   "phase_s": -2.020758498692885,
+   "scale": 0.8734998987754807
+  },
+  {
+   "figur": "eisglitzer",
+   "x": 1209.1,
+   "y": 586.7,
+   "klasse": "glitzer",
+   "phase_s": -1.3136067583691329,
+   "scale": 1.1122267068829388
+  },
+  {
+   "figur": "eisglitzer",
+   "x": 1105.3,
+   "y": 584.7,
+   "klasse": "glitzer",
+   "phase_s": -0.8625127400737256,
+   "scale": 1.0689379390794784
+  },
+  {
+   "figur": "eisglitzer",
+   "x": 804.4,
+   "y": 566.8,
+   "klasse": "glitzer",
+   "phase_s": -2.5987033874262124,
+   "scale": 0.9567047316348181
+  },
+  {
+   "figur": "eisglitzer",
+   "x": 1225.6,
+   "y": 561.9,
+   "klasse": "glitzer",
+   "phase_s": -1.5095965918153524,
+   "scale": 1.2865767566952855
+  },
+  {
+   "figur": "eisglitzer",
+   "x": 1143.9,
+   "y": 523.1,
+   "klasse": "glitzer",
+   "phase_s": -0.29180042585358024,
+   "scale": 1.1094803027343005
+  },
+  {
+   "figur": "eisglitzer",
+   "x": 851.7,
+   "y": 543.5,
+   "klasse": "glitzer",
+   "phase_s": -1.6418734740000218,
+   "scale": 1.1754406380467117
+  },
+  {
+   "figur": "eisglitzer",
+   "x": 69.1,
+   "y": 541.9,
+   "klasse": "glitzer",
+   "phase_s": -0.5048017487861216,
+   "scale": 1.0781389262527228
+  },
+  {
+   "figur": "eisglitzer",
+   "x": -558.8,
+   "y": 573.5,
+   "klasse": "glitzer",
+   "phase_s": -1.1704317948315293,
+   "scale": 0.892157815466635
+  },
+  {
+   "figur": "eisglitzer",
+   "x": -303.6,
+   "y": 559,
+   "klasse": "glitzer",
+   "phase_s": -0.6659527416341007,
+   "scale": 1.0879989381181077
+  },
+  {
+   "figur": "eisglitzer",
+   "x": -499.4,
+   "y": 417.1,
+   "klasse": "glitzer",
+   "phase_s": -0.9478497044183314,
+   "scale": 0.8876048241043464
+  },
+  {
+   "figur": "eisglitzer",
+   "x": -633.8,
+   "y": 443.3,
+   "klasse": "glitzer",
+   "phase_s": -2.966502736089751,
+   "scale": 1.1579636368667707
+  },
+  {
+   "figur": "eisglitzer",
+   "x": -61.5,
+   "y": 420.4,
+   "klasse": "glitzer",
+   "phase_s": -2.0839898865669966,
+   "scale": 0.8948838948970661
+  },
+  {
+   "figur": "eisglitzer",
+   "x": -560,
+   "y": 476.5,
+   "klasse": "glitzer",
+   "phase_s": -1.0809945026412606,
+   "scale": 0.8254670344293118
+  },
+  {
+   "figur": "eisglitzer",
+   "x": -630.5,
+   "y": 362.1,
+   "klasse": "glitzer",
+   "phase_s": -1.05690564843826,
+   "scale": 1.170077036204748
+  },
+  {
+   "figur": "eisglitzer",
+   "x": 76.1,
+   "y": 476,
+   "klasse": "glitzer",
+   "phase_s": -2.352481888141483,
+   "scale": 0.8413159700110555
+  },
+  {
+   "figur": "eisglitzer",
+   "x": -132.2,
+   "y": 511,
+   "klasse": "glitzer",
+   "phase_s": -1.1550950955133885,
+   "scale": 0.8006425543688238
+  },
+  {
+   "figur": "eisglitzer",
+   "x": -203.4,
+   "y": 472.3,
+   "klasse": "glitzer",
+   "phase_s": -2.5294143673963845,
+   "scale": 1.1071895743487403
+  },
+  {
+   "figur": "eisglitzer",
+   "x": -574.6,
+   "y": 391.1,
+   "klasse": "glitzer",
+   "phase_s": -0.7406989904120564,
+   "scale": 0.8663232428487391
+  },
+  {
+   "figur": "eisglitzer",
+   "x": -650.1,
+   "y": 642.2,
+   "klasse": "glitzer",
+   "phase_s": -0.7729337036143988,
+   "scale": 1.1795577673008666
+  },
+  {
+   "figur": "eisglitzer",
+   "x": -325.5,
+   "y": 456.3,
+   "klasse": "glitzer",
+   "phase_s": -2.0611909395083785,
+   "scale": 0.8368461628677324
+  },
+  {
+   "figur": "eisglitzer",
+   "x": -97,
+   "y": 478.6,
+   "klasse": "glitzer",
+   "phase_s": -0.6713594624307007,
+   "scale": 0.8404723237734288
+  },
+  {
+   "figur": "eisglitzer",
+   "x": -642.3,
+   "y": 471.8,
+   "klasse": "glitzer",
+   "phase_s": -2.304867233382538,
+   "scale": 1.1144686924060807
+  },
+  {
+   "figur": "eisglitzer",
+   "x": 17.3,
+   "y": 538.3,
+   "klasse": "glitzer",
+   "phase_s": -0.25859458604827523,
+   "scale": 0.879612527624704
+  },
+  {
+   "figur": "eisglitzer",
+   "x": -568.1,
+   "y": 358.1,
+   "klasse": "glitzer",
+   "phase_s": -1.339213517960161,
+   "scale": 0.9997171461116523
+  },
+  {
+   "figur": "eisglitzer",
+   "x": -323.7,
+   "y": 482.2,
+   "klasse": "glitzer",
+   "phase_s": -1.8748794270213693,
+   "scale": 0.9899171004770324
+  },
+  {
+   "figur": "eisglitzer",
+   "x": -592.5,
+   "y": 460.6,
+   "klasse": "glitzer",
+   "phase_s": -2.306492153322324,
+   "scale": 1.2183389249956236
+  },
+  {
+   "figur": "eisglitzer",
+   "x": 91.2,
+   "y": 506.8,
+   "klasse": "glitzer",
+   "phase_s": -2.356000197585672,
+   "scale": 1.005900326720439
+  },
+  {
+   "figur": "eisglitzer",
+   "x": 217.6,
+   "y": 167,
+   "klasse": "glitzer",
+   "phase_s": -0.6261395090259612,
+   "scale": 0.6420559457270428,
+   "tau": true
+  },
+  {
+   "figur": "eisglitzer",
+   "x": 606.6,
+   "y": 420.5,
+   "klasse": "glitzer",
+   "phase_s": -0.36154017224907875,
+   "scale": 0.6152610761579126,
+   "tau": true
+  },
+  {
+   "figur": "eisglitzer",
+   "x": 621.4,
+   "y": 523.7,
+   "klasse": "glitzer",
+   "phase_s": -2.73246121709235,
+   "scale": 0.6650048719951883,
+   "tau": true
+  },
+  {
+   "figur": "eisglitzer",
+   "x": 475.2,
+   "y": 494.8,
+   "klasse": "glitzer",
+   "phase_s": -1.523647285765037,
+   "scale": 0.5613627060549333,
+   "tau": true
+  },
+  {
+   "figur": "eisglitzer",
+   "x": 781.6,
+   "y": 166.5,
+   "klasse": "glitzer",
+   "phase_s": -2.720372503856197,
+   "scale": 0.5637960980646313,
+   "tau": true
+  },
+  {
+   "figur": "eisglitzer",
+   "x": 554.1,
+   "y": 492.1,
+   "klasse": "glitzer",
+   "phase_s": -0.32909203553572297,
+   "scale": 0.5573760829865932,
+   "tau": true
+  },
+  {
+   "figur": "eisglitzer",
+   "x": 168.7,
+   "y": 250.2,
+   "klasse": "glitzer",
+   "phase_s": -1.6467617279849946,
+   "scale": 0.7213199401507154,
+   "tau": true
+  },
+  {
+   "figur": "eisglitzer",
+   "x": 505.8,
+   "y": 504.2,
+   "klasse": "glitzer",
+   "phase_s": -1.1346771223470569,
+   "scale": 0.756344580440782,
+   "tau": true
+  },
+  {
+   "figur": "eisglitzer",
+   "x": 416.4,
+   "y": 118.3,
+   "klasse": "glitzer",
+   "phase_s": -2.9306666711345315,
+   "scale": 0.537903536320664,
+   "tau": true
+  },
+  {
+   "figur": "eisglitzer",
+   "x": 814.2,
+   "y": 144.3,
+   "klasse": "glitzer",
+   "phase_s": -2.5665936910081655,
+   "scale": 0.6771131245652213,
+   "tau": true
+  },
+  {
+   "figur": "eisglitzer",
+   "x": 634.5,
+   "y": 102,
+   "klasse": "glitzer",
+   "phase_s": -0.6262927756179124,
+   "scale": 0.5300693655153736,
+   "tau": true
+  },
+  {
+   "figur": "eisglitzer",
+   "x": 592.9,
+   "y": 240.9,
+   "klasse": "glitzer",
+   "phase_s": -0.0391495821531862,
+   "scale": 0.775827702274546,
+   "tau": true
+  },
+  {
+   "figur": "eisglitzer",
+   "x": 534.1,
+   "y": 548.6,
+   "klasse": "glitzer",
+   "phase_s": -0.612584242830053,
+   "scale": 0.797094607236795,
+   "tau": true
+  },
+  {
+   "figur": "eisglitzer",
+   "x": 611.5,
+   "y": 582.7,
+   "klasse": "glitzer",
+   "phase_s": -2.645304856589064,
+   "scale": 0.7312456069514155,
+   "tau": true
+  },
+  {
+   "figur": "eisglitzer",
+   "x": 198.6,
+   "y": 100.8,
+   "klasse": "glitzer",
+   "phase_s": -1.057983823819086,
+   "scale": 0.7362822590395808,
+   "tau": true
+  },
+  {
+   "figur": "eisglitzer",
+   "x": 352.7,
+   "y": 303.3,
+   "klasse": "glitzer",
+   "phase_s": -1.74183107027784,
+   "scale": 0.5587849481264129,
+   "tau": true
+  },
+  {
+   "figur": "eisglitzer",
+   "x": 238.9,
+   "y": 444.4,
+   "klasse": "glitzer",
+   "phase_s": -0.3462578330654651,
+   "scale": 0.5935589824337513,
+   "tau": true
+  },
+  {
+   "figur": "eisglitzer",
+   "x": 480.9,
+   "y": 362.8,
+   "klasse": "glitzer",
+   "phase_s": -0.3074352212715894,
+   "scale": 0.6790034215664491,
+   "tau": true
+  },
+  {
+   "figur": "eisglitzer",
+   "x": 738.3,
+   "y": 302.7,
+   "klasse": "glitzer",
+   "phase_s": -0.2826951511669904,
+   "scale": 0.5833633210510015,
+   "tau": true
+  },
+  {
+   "figur": "eisglitzer",
+   "x": 359.1,
+   "y": 592.8,
+   "klasse": "glitzer",
+   "phase_s": -2.6677087554708123,
+   "scale": 0.7369512755190953,
+   "tau": true
+  },
+  {
+   "figur": "eisglitzer",
+   "x": 186.2,
+   "y": 354.7,
+   "klasse": "glitzer",
+   "phase_s": -0.7986764868255705,
+   "scale": 0.5626392734702677,
+   "tau": true
+  },
+  {
+   "figur": "eisglitzer",
+   "x": 586.6,
+   "y": 337.1,
+   "klasse": "glitzer",
+   "phase_s": -2.8638375434093177,
+   "scale": 0.748160371161066,
+   "tau": true
+  },
+  {
+   "figur": "eisglitzer",
+   "x": 99.4,
+   "y": 342.5,
+   "klasse": "glitzer",
+   "phase_s": -2.71729181567207,
+   "scale": 0.7282602715771646,
+   "tau": true
+  },
+  {
+   "figur": "eisglitzer",
+   "x": 188.4,
+   "y": 79.2,
+   "klasse": "glitzer",
+   "phase_s": -2.5954727581702173,
+   "scale": 0.6516319221118465,
+   "tau": true
+  },
+  {
+   "figur": "eisglitzer",
+   "x": 277.9,
+   "y": 468,
+   "klasse": "glitzer",
+   "phase_s": -2.4631453324109316,
+   "scale": 0.5867104028118775,
+   "tau": true
+  },
+  {
+   "figur": "eisglitzer",
+   "x": 285.7,
+   "y": 174.9,
+   "klasse": "glitzer",
+   "phase_s": -1.7323597222566605,
+   "scale": 0.523053717520088,
+   "tau": true
+  },
+  {
+   "figur": "eisglitzer",
+   "x": 728.6,
+   "y": 195.4,
+   "klasse": "glitzer",
+   "phase_s": -2.3927235652226955,
+   "scale": 0.5241472923429683,
+   "tau": true
+  },
+  {
+   "figur": "eisglitzer",
+   "x": 491.9,
+   "y": 382.1,
+   "klasse": "glitzer",
+   "phase_s": -1.0285871825180948,
+   "scale": 0.5690190691035241,
+   "tau": true
+  },
+  {
+   "figur": "eisglitzer",
+   "x": 246.7,
+   "y": 196.1,
+   "klasse": "glitzer",
+   "phase_s": -0.517328322166577,
+   "scale": 0.5871606417000294,
+   "tau": true
+  },
+  {
+   "figur": "eisglitzer",
+   "x": 314.5,
+   "y": 379.1,
+   "klasse": "glitzer",
+   "phase_s": -2.635416049975902,
+   "scale": 0.5804361789952963,
+   "tau": true
+  },
+  {
+   "figur": "eisglitzer",
+   "x": 470.9,
+   "y": 73.7,
+   "klasse": "glitzer",
+   "phase_s": -0.370196299161762,
+   "scale": 0.5997540039708837,
+   "tau": true
+  },
+  {
+   "figur": "eisglitzer",
+   "x": 93.5,
+   "y": 542.3,
+   "klasse": "glitzer",
+   "phase_s": -0.26102646673098207,
+   "scale": 0.6546393021009862,
+   "tau": true
+  },
+  {
+   "figur": "eisglitzer",
+   "x": 445.4,
+   "y": 241.5,
+   "klasse": "glitzer",
+   "phase_s": -1.9915254972875118,
+   "scale": 0.6402307412587106,
+   "tau": true
+  },
+  {
+   "figur": "eisglitzer",
+   "x": 202.3,
+   "y": 167.6,
+   "klasse": "glitzer",
+   "phase_s": -1.1894775275141,
+   "scale": 0.6377564331283793,
+   "tau": true
+  },
+  {
+   "figur": "eisglitzer",
+   "x": -167.6,
+   "y": 317.3,
+   "klasse": "glitzer",
+   "phase_s": -2.445235682884231,
+   "scale": 0.8360729678766802,
+   "tau": true
+  },
+  {
+   "figur": "eisglitzer",
+   "x": -101.2,
+   "y": 261.8,
+   "klasse": "glitzer",
+   "phase_s": -0.9237853658851236,
+   "scale": 0.7346330874133855,
+   "tau": true
+  },
+  {
+   "figur": "eisglitzer",
+   "x": 1085.5,
+   "y": 307.3,
+   "klasse": "glitzer",
+   "phase_s": -2.70817077672109,
+   "scale": 0.6938766536302864,
+   "tau": true
+  },
+  {
+   "figur": "eisglitzer",
+   "x": -308.2,
+   "y": 86.9,
+   "klasse": "glitzer",
+   "phase_s": -2.852032227208838,
+   "scale": 0.7350705759599805,
+   "tau": true
+  },
+  {
+   "figur": "eisglitzer",
+   "x": -172.3,
+   "y": 270.6,
+   "klasse": "glitzer",
+   "phase_s": -2.6046809626277536,
+   "scale": 0.8309133281232789,
+   "tau": true
+  },
+  {
+   "figur": "eisglitzer",
+   "x": -253.6,
+   "y": 30,
+   "klasse": "glitzer",
+   "phase_s": -1.9987381130922586,
+   "scale": 0.8097185872262344,
+   "tau": true
+  },
+  {
+   "figur": "eisglitzer",
+   "x": 1159.2,
+   "y": 82.1,
+   "klasse": "glitzer",
+   "phase_s": -0.34584746276959777,
+   "scale": 0.8311517311027273,
+   "tau": true
+  },
+  {
+   "figur": "eisglitzer",
+   "x": 980.8,
+   "y": 249.6,
+   "klasse": "glitzer",
+   "phase_s": -1.454383226344362,
+   "scale": 0.8918590539135038,
+   "tau": true
+  },
+  {
+   "figur": "eisglitzer",
+   "x": 1068.5,
+   "y": 312.4,
+   "klasse": "glitzer",
+   "phase_s": -2.3154563326388597,
+   "scale": 0.8577861231286079,
+   "tau": true
+  },
+  {
+   "figur": "eisglitzer",
+   "x": 1078.3,
+   "y": 84,
+   "klasse": "glitzer",
+   "phase_s": -1.9357176830526441,
+   "scale": 0.6852039267774671,
+   "tau": true
+  },
+  {
+   "figur": "eisglitzer",
+   "x": 1152.4,
+   "y": 276.8,
+   "klasse": "glitzer",
+   "phase_s": -0.2820328341331333,
+   "scale": 0.7113901171367615,
+   "tau": true
+  },
+  {
+   "figur": "eisglitzer",
+   "x": -199.1,
+   "y": 67.1,
+   "klasse": "glitzer",
+   "phase_s": -0.48896883171983063,
+   "scale": 0.7772495760815218,
+   "tau": true
+  },
+  {
+   "figur": "eisglitzer",
+   "x": 1153.6,
+   "y": 30.7,
+   "klasse": "glitzer",
+   "phase_s": -1.4866336081176996,
+   "scale": 0.87285175351426,
+   "tau": true
+  },
+  {
+   "figur": "eisglitzer",
+   "x": 1020.3,
+   "y": 159.5,
+   "klasse": "glitzer",
+   "phase_s": -2.333751913625747,
+   "scale": 0.804744113702327,
+   "tau": true
+  },
+  {
+   "figur": "eisglitzer",
+   "x": -192.3,
+   "y": 179.7,
+   "klasse": "glitzer",
+   "phase_s": -2.1307811653241515,
+   "scale": 0.8583258940139785,
+   "tau": true
+  },
+  {
+   "figur": "eisglitzer",
+   "x": 871.9,
+   "y": 313.1,
+   "klasse": "glitzer",
+   "phase_s": -2.953626187518239,
+   "scale": 0.6035779048455879,
+   "tau": true
+  },
+  {
+   "figur": "eisglitzer",
+   "x": -113.1,
+   "y": 50.4,
+   "klasse": "glitzer",
+   "phase_s": -1.8314123642630875,
+   "scale": 0.7821522413520142,
+   "tau": true
+  },
+  {
+   "figur": "eisglitzer",
+   "x": -195.2,
+   "y": 43.7,
+   "klasse": "glitzer",
+   "phase_s": -1.1591128155123442,
+   "scale": 0.630880119628273,
+   "tau": true
+  },
+  {
+   "figur": "eisglitzer",
+   "x": 913.9,
+   "y": 93.3,
+   "klasse": "glitzer",
+   "phase_s": -1.0967658057343215,
+   "scale": 0.8071073350030928,
+   "tau": true
+  },
+  {
+   "figur": "eisglitzer",
+   "x": 1023,
+   "y": 226.2,
+   "klasse": "glitzer",
+   "phase_s": -2.0680397094693035,
+   "scale": 0.7145581147866323,
+   "tau": true
+  },
+  {
+   "figur": "eisglitzer",
+   "x": 1065.3,
+   "y": 23.4,
+   "klasse": "glitzer",
+   "phase_s": -0.12839727639220655,
+   "scale": 0.6252879662672057,
+   "tau": true
+  },
+  {
+   "figur": "eisglitzer",
+   "x": 910.3,
+   "y": 151.6,
+   "klasse": "glitzer",
+   "phase_s": -1.4109848770312965,
+   "scale": 0.6444302639225498,
+   "tau": true
+  },
+  {
+   "figur": "eisglitzer",
+   "x": 78,
+   "y": 270,
+   "klasse": "glitzer",
+   "phase_s": 0,
+   "scale": 0.7
+  },
+  {
+   "figur": "eisglitzer",
+   "x": 100,
+   "y": 268,
+   "klasse": "glitzer",
+   "phase_s": -1,
+   "scale": 0.7
+  },
+  {
+   "figur": "eisglitzer",
+   "x": 90,
+   "y": 280,
+   "klasse": "glitzer",
+   "phase_s": -2,
+   "scale": 0.7
+  },
+  {
+   "figur": "augenpaar-eis",
+   "x": 150,
+   "y": 70,
+   "klasse": "blink",
+   "phase_s": -1,
+   "scale": 1.5
+  },
+  {
+   "figur": "augenpaar-eis",
+   "x": 340,
+   "y": 546,
+   "klasse": "blink",
+   "phase_s": -2.2,
+   "scale": 0.9
+  },
+  {
+   "figur": "augenpaar-eis",
+   "x": 362,
+   "y": 546,
+   "klasse": "blink",
+   "phase_s": -3.4,
+   "scale": 0.9
+  },
+  {
+   "figur": "augenpaar-eis",
+   "x": 90,
+   "y": 262,
+   "klasse": "blink",
+   "phase_s": -0.5,
+   "scale": 1
+  },
+  {
+   "figur": "eisgeist",
+   "x": 220,
+   "y": 120,
+   "klasse": "bob",
+   "phase_s": 0,
+   "scale": 1
+  },
+  {
+   "figur": "eisgeist",
+   "x": 620,
+   "y": 80,
+   "klasse": "bob",
+   "phase_s": -0.9,
+   "scale": 1
+  },
+  {
+   "figur": "eisgeist",
+   "x": 380,
+   "y": 380,
+   "klasse": "bob",
+   "phase_s": -1.8,
+   "scale": 1
+  },
+  {
+   "figur": "eisgeist",
+   "x": 200,
+   "y": 440,
+   "klasse": "bob",
+   "phase_s": -2.7,
+   "scale": 1
+  },
+  {
+   "figur": "eisgeist",
+   "x": 760,
+   "y": 380,
+   "klasse": "bob",
+   "phase_s": -3.6,
+   "scale": 1
+  },
+  {
+   "figur": "eisgeist",
+   "x": 540,
+   "y": 560,
+   "klasse": "bob",
+   "phase_s": -4.5,
+   "scale": 1
+  },
+  {
+   "figur": "eisgeist",
+   "x": 930,
+   "y": 240,
+   "klasse": "bob",
+   "phase_s": -5.4,
+   "scale": 1
+  },
+  {
+   "figur": "eisgeist",
+   "x": -200,
+   "y": 300,
+   "klasse": "bob",
+   "phase_s": -6.3,
+   "scale": 1
+  },
+  {
+   "figur": "fledermaus-eis",
+   "x": -300,
+   "y": 120,
+   "klasse": "gull",
+   "phase_s": -1,
+   "scale": 1.3
+  },
+  {
+   "figur": "fledermaus-eis",
+   "x": 300,
+   "y": 14,
+   "klasse": "gull",
+   "phase_s": -4,
+   "scale": 1.3
+  },
+  {
+   "figur": "fledermaus-eis",
+   "x": 900,
+   "y": 60,
+   "klasse": "gull",
+   "phase_s": -7,
+   "scale": 1.3
+  },
+  {
+   "figur": "fledermaus-eis",
+   "x": 1100,
+   "y": 300,
+   "klasse": "gull",
+   "phase_s": -2.5,
+   "scale": 1.3
+  },
+  {
+   "figur": "nebel-band-eis",
+   "x": -60,
+   "y": 20,
+   "klasse": "drift",
+   "phase_s": 0,
+   "scale": 1.4
+  },
+  {
+   "figur": "nebel-band-eis",
+   "x": 250,
+   "y": 640,
+   "klasse": "drift2",
+   "phase_s": -3,
+   "scale": 1.4
+  },
+  {
+   "figur": "nebel-band-eis",
+   "x": 680,
+   "y": 14,
+   "klasse": "drift",
+   "phase_s": -6,
+   "scale": 1.4
+  },
+  {
+   "figur": "nebel-band-eis",
+   "x": 960,
+   "y": 640,
+   "klasse": "drift2",
+   "phase_s": -9,
+   "scale": 1.4
+  },
+  {
+   "figur": "nebel-band-eis",
+   "x": 1100,
+   "y": 100,
+   "klasse": "drift",
+   "phase_s": -12,
+   "scale": 1.4
+  },
+  {
+   "figur": "nebel-band-eis",
+   "x": -280,
+   "y": 600,
+   "klasse": "drift2",
+   "phase_s": -15,
+   "scale": 1.4
+  },
+  {
+   "figur": "frostfunke",
+   "x": 90,
+   "y": 276,
+   "klasse": "glitzer",
+   "phase_s": 0,
+   "scale": 1
+  },
+  {
+   "figur": "frostfunke",
+   "x": 78,
+   "y": 292,
+   "klasse": "glitzer",
+   "phase_s": -0.7,
+   "scale": 1
+  },
+  {
+   "figur": "frostfunke",
+   "x": 102,
+   "y": 292,
+   "klasse": "glitzer",
+   "phase_s": -1.4,
+   "scale": 1
+  },
+  {
+   "figur": "frostfunke",
+   "x": 880,
+   "y": 60,
+   "klasse": "glitzer",
+   "phase_s": -2.0999999999999996,
+   "scale": 1
+  },
+  {
+   "figur": "frostfunke",
+   "x": 120,
+   "y": 232,
+   "klasse": "glitzer",
+   "phase_s": -2.8,
+   "scale": 1
+  }
+ ],
+ "lichter": {
+  "fenster": [
+   {
+    "x": 945,
+    "y": 160.4,
+    "r": 8
+   },
+   {
+    "x": 1196.2,
+    "y": 181.3,
+    "r": 8
+   },
+   {
+    "x": 913.4,
+    "y": 294.4,
+    "r": 8
+   },
+   {
+    "x": 538,
+    "y": 212.4,
+    "r": 9
+   },
+   {
+    "x": 841,
+    "y": 275.9,
+    "r": 5.4
+   }
+  ],
+  "laternen": [
+   {
+    "x": 1044,
+    "y": 164,
+    "r": 7
+   },
+   {
+    "x": 922,
+    "y": 170,
+    "r": 7
+   },
+   {
+    "x": 978,
+    "y": 224,
+    "r": 7
+   }
+  ],
+  "hinweis": "Fensterlichter und Laternen-Höfe (Fenster-Flackern und Lampen-Atmen wiederverwendet aus XMAS_MOTION window/lamp, src/config.js); Koordinaten Rahmen-px, r = Radius des Scheins"
+ },
+ "effekte": {
+  "schnee": {
+   "wiederverwendet": "XMAS_MOTION.snow (drei Tiefen), Farbe #eef6f2, Schneesturm: Anzahl mal 1.4",
+   "schichten": [
+    {
+     "groesse": 2,
+     "anzahl": 48,
+     "tempo": 16,
+     "alpha": 0.7
+    },
+    {
+     "groesse": 3.5,
+     "anzahl": 36,
+     "tempo": 26,
+     "alpha": 0.6
+    },
+    {
+     "groesse": 6.5,
+     "anzahl": 12,
+     "tempo": 40,
+     "alpha": 0.4
+    }
+   ],
+   "wiegen": {
+    "amp": 8,
+    "periode": 5
+   },
+   "umlauf": [
+    -350,
+    -150,
+    1600,
+    960
+   ]
+  },
+  "eisfunkeln": {
+   "wiederverwendet": "XMAS_MOTION.ice",
+   "farbe": "#bff0ff",
+   "hinweis": "Funkeln sitzt in den Figuren eisglitzer/frostfunke; kein zusätzlicher Effekt nötig"
+  },
+  "nebel": {
+   "hinweis": "Nebelbänder als Figuren nebel-band-eis (Klassen drift/drift2, innere Gruppe atem), nur im Außenrand, nie über Bauplätzen"
+  }
+ },
+ "hindernisse": {
+  "Der Alte Berg (Gletscherzunge)": [
+   [
+    1,
+    0
+   ],
+   [
+    2,
+    0
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    2,
+    1
+   ],
+   [
+    2,
+    2
+   ]
+  ],
+  "Kristallgrotte": [
+   [
+    0,
+    4
+   ],
+   [
+    1,
+    4
+   ],
+   [
+    0,
+    5
+   ],
+   [
+    1,
+    5
+   ]
+  ],
+  "Tannenhain": [
+   [
+    6,
+    3
+   ],
+   [
+    7,
+    3
+   ],
+   [
+    6,
+    4
+   ]
+  ],
+  "Eisfischer-Hütte \"Käptns Loch\"": [
+   [
+    11,
+    3
+   ],
+   [
+    12,
+    3
+   ],
+   [
+    11,
+    4
+   ],
+   [
+    12,
+    4
+   ]
+  ],
+  "Robbenfelsen": [
+   [
+    15,
+    5
+   ],
+   [
+    16,
+    5
+   ]
+  ],
+  "Hundeschlitten-Station": [
+   [
+    11,
+    9
+   ],
+   [
+    12,
+    9
+   ]
+  ],
+  "Eisschiff \"Frostbrecher\"": [
+   [
+    6,
+    11
+   ],
+   [
+    7,
+    11
+   ],
+   [
+    8,
+    11
+   ],
+   [
+    6,
+    12
+   ],
+   [
+    7,
+    12
+   ],
+   [
+    8,
+    12
+   ]
+  ],
+  "Fasslager (Ladung der Frostbrecher)": [
+   [
+    9,
+    12
+   ]
+  ],
+  "Eisernte-Stapel": [
+   [
+    16,
+    12
+   ]
+  ],
+  "Hafenbucht (offenes Wasser)": [
+   [
+    18,
+    11
+   ],
+   [
+    19,
+    11
+   ],
+   [
+    17,
+    12
+   ],
+   [
+    18,
+    12
+   ],
+   [
+    19,
+    12
+   ],
+   [
+    17,
+    13
+   ],
+   [
+    18,
+    13
+   ],
+   [
+    19,
+    13
+   ]
+  ],
+  "Leuchtfeuer \"Frostfeuer\"": [
+   [
+    19,
+    3
+   ]
+  ],
+  "Wachhütte der Frostwacht": [
+   [
+    19,
+    5
+   ]
+  ]
+ },
+ "wasserKacheln": [
+  [
+   18,
+   11
+  ],
+  [
+   19,
+   11
+  ],
+  [
+   17,
+   12
+  ],
+  [
+   18,
+   12
+  ],
+  [
+   19,
+   12
+  ],
+  [
+   17,
+   13
+  ],
+  [
+   18,
+   13
+  ],
+  [
+   19,
+   13
+  ]
+ ],
+ "fahnenKacheln": [
+  [
+   0,
+   10
+  ]
+ ],
+ "bauplaetze": 197,
+ "hideReduced": [
+  "glitzer",
+  "eisglitzer",
+  "frostfunke",
+  "nebel-band-eis"
+ ]
+}
