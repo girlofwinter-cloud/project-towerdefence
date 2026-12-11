@@ -550,7 +550,7 @@ test('B-117: keine Karte zeichnet Bauplatz-Inseln; Türme im Frame-Pfad, gleich 
   const { render } = await import('../src/render.js?insel');
   for (const id of Object.keys(MAPS)) assert.ok(!MAPS[id].theme?.islands, `${id} ohne Inseln`);
   const frame = (s, ui = {}) => { const m = mockCtx(); render(m.ctx, s, ui); return (m.counts.ellipse || 0) + (m.counts.drawImage || 0); }; // Stil 1: Türme als Sprite (drawImage)
-  const build = (s) => { s.gold = 9999; for (const [c, r] of [[3, 1], [5, 1], [7, 1]]) assert.ok(buildTower(s, 'cannon', c, r).ok, `${s.mapId} ${c},${r}`); };
+  const build = (s) => { s.gold = 9999; for (const [c, r] of [[4, 1], [5, 1], [7, 1]]) assert.ok(buildTower(s, 'cannon', c, r).ok, `${s.mapId} ${c},${r}`); };
   const s = createGame({ mapId: 'meadow' });
   const empty = frame(s);
   build(s);
@@ -563,7 +563,7 @@ test('B-117: keine Karte zeichnet Bauplatz-Inseln; Türme im Frame-Pfad, gleich 
   build(f);
   assert.equal(withTowers - empty, frame(f) - otherEmpty, 'Wiese zeichnet je Turm keine zusätzliche Insel');
   // Vorschau: gültig und ungültig erzeugen auf der Wiese keine zusätzlichen Ellipsen
-  const hover = (map, ok) => frame(createGame({ mapId: map }), { buildType: 'cannon', hover: { col: 3, row: 1, ok } });
+  const hover = (map, ok) => frame(createGame({ mapId: map }), { buildType: 'cannon', hover: { col: 4, row: 1, ok } });
   assert.equal(hover('meadow', true) - frame(createGame({ mapId: 'meadow' })), hover('ice', true) - frame(createGame({ mapId: 'ice' })), 'gültige Vorschau ohne Insel');
   assert.equal(hover('meadow', false), frame(createGame({ mapId: 'meadow' })), 'ungültige Vorschau ohne Insel');
 });
@@ -576,7 +576,7 @@ test('B-082: Reichweitenkreis ist Ring mit dezenter Fläche', async () => {
   assert.ok(RANGE_STYLE.ringWidth >= 2);
   const s = createGame({ mapId: 'meadow' });
   s.gold = 9999;
-  const { tower } = buildTower(s, 'cannon', 3, 1);
+  const { tower } = buildTower(s, 'cannon', 4, 1);
   const strokes = [];
   const m = mockCtx();
   const spy = new Proxy(m.ctx, { get(t, k) { return k === 'stroke' ? () => strokes.push([m.props.strokeStyle, m.props.lineWidth]) : t[k]; }, set(t, k, v) { t[k] = v; return true; } });
@@ -1931,7 +1931,8 @@ test('B-261 Tageseffekte: jede Karte hat Teilchen, Handy höchstens maxCompact, 
   const { NM_MAPS } = await import('../src/nm-maps/index.js');
   const marks = { stone: [[100, 100], [200, 120]] };
   // fork (Erntefest) hat seit 11.12. eine fertige Szene mit eigener Bewegung (painted-fork.js) statt Tageseffekten
-  for (const id of ['meadow', 'ice', 'volcano', 'graveyard']) {
+  // meadow (Wiese neu) hat wie fork seit 11.12. eine fertige Szene mit eigener Bewegung (painted-meadow.js)
+  for (const id of ['ice', 'volcano', 'graveyard']) {
     const day = NM_MAPS[id].day;
     assert.ok(Array.isArray(day) && day.length > 0, `${id}: Tagesliste`);
     assert.ok(day.every((m) => m.kind !== 'blink' && NM_MOTION[m.kind]), `${id}: nur bekannte Arten, keine Augen`);
@@ -1952,7 +1953,7 @@ test('B-261 Tageseffekte: jede Karte hat Teilchen, Handy höchstens maxCompact, 
     assert.notDeepEqual(rec(0, false), rec(0.7, false), `${id}: bewegt sich`);
   }
   // Strömung: Flüsse mit 2 bis 3 parallelen, versetzten Linien; Wasser zügig, Lava träge
-  for (const [id, style] of [['meadow', 'water'], ['ice', 'water'], ['volcano', 'lava']]) {
+  for (const [id, style] of [['ice', 'water'], ['volcano', 'lava']]) {
     const flow = NM_MAPS[id].day.filter((m) => m.kind === 'glint');
     assert.ok(flow.length >= 2 && flow.length <= 3, `${id}: ${flow.length} Linien`);
     assert.ok(flow.every((m) => m.speed === NM_FLOW[style].speed), `${id}: Tempo ${style}`);
@@ -1969,7 +1970,7 @@ test('B-261 Tageseffekte: jede Karte hat Teilchen, Handy höchstens maxCompact, 
 test('B-261 Albtraum-Teilchen unverändert, Glut und warmes Licht nur im Albtraum', async () => {
   const { motionParticles, drawNightmareMotion } = await import('../src/render-nightmare.js');
   // Anzahl vor B-261 (ohne Augen und Marken): Desktop, Handy
-  const before = { meadow: [40, 19], ice: [57, 28], volcano: [49, 23], graveyard: [40, 18] };
+  const before = { ice: [57, 28], volcano: [49, 23], graveyard: [40, 18] };
   for (const [id, [d, h]] of Object.entries(before)) {
     assert.deepEqual([motionParticles(id, false).length, motionParticles(id, true).length], [d, h], `${id}: Albtraum unverändert`);
   }

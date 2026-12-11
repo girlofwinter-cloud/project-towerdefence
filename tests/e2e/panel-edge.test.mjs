@@ -36,7 +36,7 @@ async function setup(viewport) {
     await page.mouse.click(...tileCenter(box, c, r));
   };
   await build(page, 'arrow', 0, 0);
-  await build(page, 'frost', 2, 0);
+  await build(page, 'frost', 4, 0);
   await page.keyboard.press('Escape');
   return { ctx, page, click };
 }
@@ -46,7 +46,7 @@ test('Desktop: Wechsel Turm A zu B, Tastatur T/U/S, Verkaufen schließt das Pane
   await click(0, 0);
   await page.waitForSelector('#tower-info:not([hidden])');
   assert.match(await page.locator('#ti-name').textContent(), /Pfeilturm/);
-  await click(2, 0);
+  await click(4, 0);
   assert.match(await page.locator('#ti-name').textContent(), /Stufe 1/);
   assert.doesNotMatch(await page.locator('#ti-name').textContent(), /Pfeilturm/);
   await page.keyboard.press('t');

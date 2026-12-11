@@ -48,7 +48,7 @@ test('Desktop: Turmleiste und Turm-Panel unsichtbar, bis ein Ring offen ist', as
 
 test('Bau-Ring: bauen, Vorschau beim Überfahren, Esc und Rechtsklick schließen, Klick auf Weg öffnet keinen Ring', async () => {
   const { ctx, page, errors } = await open();
-  await openRing(page, 2, 0);
+  await openRing(page, 4, 0);
   // Vorschau: Maus über Kanone setzt den Vorschau-Typ, Verlassen setzt ihn zurück
   await page.locator('#shop .tower-btn[data-type="cannon"]').hover();
   assert.equal(await page.evaluate(() => window.__ui.ringPreview), 'cannon');
@@ -56,9 +56,9 @@ test('Bau-Ring: bauen, Vorschau beim Überfahren, Esc und Rechtsklick schließen
   assert.equal(await page.evaluate(() => window.__ui.ringPreview), null);
   await page.keyboard.press('Escape');
   assert.ok(await page.locator('#shop').isHidden(), 'Esc schließt');
-  await openRing(page, 2, 0);
+  await openRing(page, 4, 0);
   const box = await page.locator('#game').boundingBox();
-  await page.mouse.click(...tileCenter(box, 2, 0), { button: 'right' });
+  await page.mouse.click(...tileCenter(box, 4, 0), { button: 'right' });
   assert.ok(await page.locator('#shop').isHidden(), 'Rechtsklick schließt');
   // Weg: Meldung, kein Ring
   const [c, r] = await page.evaluate(() => [...window.__game().blocked][5].split(',').map(Number));
@@ -66,7 +66,7 @@ test('Bau-Ring: bauen, Vorschau beim Überfahren, Esc und Rechtsklick schließen
   assert.ok(await page.locator('#shop').isHidden(), 'Weg öffnet keinen Ring');
   assert.match(await page.locator('#message').textContent(), /Weg/);
   // Anderer freier Platz: Ring springt dorthin
-  await openRing(page, 2, 0);
+  await openRing(page, 4, 0);
   await openRing(page, 0, 0);
   assert.deepEqual(await page.evaluate(() => window.__ui.ring), { col: 0, row: 0 });
   const gold = await page.evaluate(() => window.__game().gold);
@@ -81,7 +81,7 @@ test('Bau-Ring: bauen, Vorschau beim Überfahren, Esc und Rechtsklick schließen
 test('Bau-Ring zu teuer: Knopf grau und aria-disabled, Klick zeigt Meldung, kein Turm, Ring bleibt offen', async () => {
   const { ctx, page } = await open();
   await page.evaluate(() => { window.__game().gold = 60; });
-  await openRing(page, 2, 0);
+  await openRing(page, 4, 0);
   const sniper = page.locator('#shop .tower-btn[data-type="sniper"]');
   await page.waitForFunction(() => document.querySelector('#shop .tower-btn[data-type="sniper"]').classList.contains('poor'));
   assert.equal(await sniper.getAttribute('aria-disabled'), 'true');
@@ -97,15 +97,15 @@ test('Bau-Ring zu teuer: Knopf grau und aria-disabled, Klick zeigt Meldung, kein
 test('Tastatur: Taste 3 bei offenem Ring baut Frost auf der Ringkachel; Ring zu: 1 + Klick baut wie bisher; Enter auf Ringknopf', async () => {
   const { ctx, page } = await open();
   await page.evaluate(() => { window.__game().gold = 1000; });
-  await openRing(page, 2, 0);
+  await openRing(page, 4, 0);
   await page.keyboard.press('3');
-  assert.deepEqual((await towers(page)).map((t) => [t.type, t.col, t.row]), [['frost', 2, 0]]);
+  assert.deepEqual((await towers(page)).map((t) => [t.type, t.col, t.row]), [['frost', 4, 0]]);
   assert.ok(await page.locator('#shop').isHidden());
   // Ohne Ring: Baumodus per Taste, Klick baut sofort (kein Ring)
   await page.keyboard.press('1');
   assert.equal(await page.evaluate(() => window.__ui.buildType), 'arrow');
   await clickTile(page, 0, 0);
-  assert.deepEqual((await towers(page)).map((t) => [t.type, t.col, t.row]), [['frost', 2, 0], ['arrow', 0, 0]]);
+  assert.deepEqual((await towers(page)).map((t) => [t.type, t.col, t.row]), [['frost', 4, 0], ['arrow', 0, 0]]);
   assert.ok(await page.locator('#shop').isHidden());
   await page.keyboard.press('Escape');
   // Fokus auf Ringknopf, Enter baut (startet keine Welle)
@@ -121,8 +121,8 @@ test('Tastatur: Taste 3 bei offenem Ring baut Frost auf der Ringkachel; Ring zu:
 test('Turm-Ring: Verbessern mit Preis und Vorschau, Zielwahl, Verkaufen mit Erlös, max. Stufe "Max."', async () => {
   const { ctx, page } = await open();
   await page.evaluate(() => { window.__game().gold = 5000; });
-  await build(page, 'arrow', 2, 0);
-  await openTower(page, 2, 0);
+  await build(page, 'arrow', 4, 0);
+  await openTower(page, 4, 0);
   assert.match(await page.locator('#ti-name').textContent(), /^Pfeilturm · Stufe 1$/);
   assert.match(await page.locator('#upgrade').getAttribute('aria-label'), /^Verbessern für \d+ Gold \(U\)$/);
   const cost = Number((await page.locator('#upgrade').getAttribute('aria-label')).match(/\d+/)[0]);
@@ -170,7 +170,7 @@ test('Turm-Ring: zu teures Verbessern ist gesperrt; Klick auf die Turmspitze üb
 test('Freie Baufläche über jedem Turm öffnet statt Upgrade-Menü den Bau-Ring', async () => {
   const { ctx, page } = await open();
   await page.evaluate(() => { window.__game().gold = 5000; });
-  const cols = [0, 2, 4, 6, 9];
+  const cols = [0, 4, 5, 6, 9]; // Wiese neu: [2,1] ist die Mühle
   for (const [i, type] of Object.keys(TOWER_TYPES).entries()) {
     const col = cols[i], row = 1;
     await build(page, type, col, row);

@@ -97,7 +97,7 @@ test('B-196/B-198: Bewegung innerhalb der Obergrenze, Augen aus der Szene, reduc
 
 test('B-194 Nachtrag: Randbäume weichen See, offenem Wasser und Gruft-Toren aus (reserve)', () => {
   const hit = (a, b) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
-  for (const id of ['meadow', 'ice']) {
+  for (const id of ['ice']) { // meadow: seit Wiese neu fertige Szene ohne Rand-Deko
     const reserve = NM_MAPS[id].reserve;
     assert.ok(reserve?.length > 0, `${id}: reserve`);
     const sc = buildPaintedScene(createGame({ mapId: id, mode: 'nightmare' }), 'nightmare');

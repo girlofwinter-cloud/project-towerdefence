@@ -6,7 +6,12 @@ import { TILE, COLS, ROWS, WIDTH, HEIGHT, MAPS, FRAME_MARGIN, VIEW_WIDTH, VIEW_H
 import { buildPaintedScene, buildPaintedSvg, paintedWaterAt, toGame, paletteFor, flagTilesOf } from '../src/render-painted.js';
 import { mockCtx } from './helpers.js';
 
-const meadow = () => createGame({ mapId: 'meadow' });
+// Wiese neu: MAPS.meadow malt seit der Szene (theme.painted.scene, noCastle) keinen Burg-/Fahnen-Pfad mehr in render-painted.js. Dieser
+// Pfad (Fluss, See, Brücke, Burg, Klippen) bleibt für Karten ohne Szene und wird hier an der alten Wiese ohne Szene weitergeprüft.
+const MAP_IDS = Object.keys(MAPS); // ohne die Hilfskarte unten
+const PLAIN_MEADOW = '__meadowPlain';
+MAPS[PLAIN_MEADOW] = { ...MAPS.meadow, obstacleGroups: undefined, obstacles: [[8, 1], [12, 12]], obstacleReason: undefined, theme: { painted: true } };
+const meadow = () => createGame({ mapId: PLAIN_MEADOW });
 const OVER = PAINTED_STYLE.maxOverhang * TILE;
 // Eindringtiefe eines Rahmens (Spiel-px) in eine Kachel: kleinere der beiden Überlappungen, 0 ohne Überlappung
 function depth([x0, y0, x1, y1], c, r) {
@@ -15,7 +20,6 @@ function depth([x0, y0, x1, y1], c, r) {
   return ox > 0 && oy > 0 ? Math.min(ox, oy) : 0;
 }
 const inField = (x, y) => x >= 0 && y >= 0 && x < WIDTH && y < HEIGHT;
-const MAP_IDS = Object.keys(MAPS);
 // B-246: äußerste Wegschicht (Moorweg des Nachtfriedhofs: Schatten 69, sonst Grasfuge 86)
 // B-282: Gleisweg des Bergwerks: Schatten 45 Rahmen-px = 64,1 Entwurfs-px
 const outerPathWidth = (id) => ({ mud: 69, rail: 64.1 })[paletteFor(id).pathKind] ?? 86;
@@ -208,7 +212,8 @@ test('Stil 1: renderView zeichnet Rand und verschiebt das Feld; in Node bleibt d
 // Plan G9: Palette und Elemente je Karte aus der Konfiguration (theme.painted über themed())
 test('Stil 1 (G9): Bodenfarben, Bäume und Tupfen je Karte, Wiese behält die Basis-Palette', () => {
   const G9 = { ice: ['#eef6fb', '#a9c6dc'], fork: ['#d9a94e', '#8a5a2b'], volcano: ['#6b5a55', '#2d1f20'] };
-  assert.deepEqual(paletteFor('meadow'), PAINTED_PALETTE);
+  assert.deepEqual(paletteFor('meadow'), { ...PAINTED_PALETTE, scene: 'meadow', noCastle: true }, 'Wiese: Basis-Palette plus Szene als Rückfall');
+  assert.deepEqual(paletteFor(PLAIN_MEADOW), PAINTED_PALETTE);
   for (const [id, [top, bottom]] of Object.entries(G9)) {
     const a = buildPaintedSvg(createGame({ mapId: id }));
     const gr = a.match(/<linearGradient id="p-gr".*?<\/linearGradient>/)[0];
@@ -295,9 +300,10 @@ test('Stil 1 (G9): Bauplatzzahl je Karte (gemalter Hintergrund ändert keine Kac
   // = 190 (vorher 242: 13 Stollenkacheln bebaubar, 2 Felsen, 3 Fahnen-Kacheln)
   // B-298: coast (grauer Weg): Meer und Landwege abgezogen, dazu 12 Hindernisse (3 Felsen, 9 Häuser-Platzhalter in der Vorstadt) = 130 (46 % des Felds)
   // B-302: xmas (grauer Weg Zwei Bögen) 222 Bauplätze; B-303b: 280 - 52 Weg - 34 Hindernisse (große Bauten) - 2 Fahnen = 192
+  // Wiese neu (Brief wiese-neu): meadow 280 - 39 Weg - 13 Wasser - 17 Hindernisse (Findling, Mühle, Linde, Bienenstand, Kirsche, Koppel, Tor) - 0 Fahnen-Kacheln im Wasser = 211
   // Erntefest (Zangenangriff, Mensch 11.12.): fork 280 - 55 Weg - 56 Hindernisse (große Bauten) - 2 Fahnen = 167 (vorher 219 mit 4 Hindernissen)
   // B-289: pirates 280 - 48 Weg - 106 Wasser (Fahne steht im Wasser) - 5 Hindernisse = 121 (Mensch 05.12.: 3 Palmengruppen mehr)
-  const expected = { meadow: 226, ice: 232, fork: 167, volcano: 211, graveyard: 205, race: 206, mine: 190, pirates: 121, coast: 130, xmas: 192 };
+  const expected = { meadow: 211, ice: 232, fork: 167, volcano: 211, graveyard: 205, race: 206, mine: 190, pirates: 121, coast: 130, xmas: 192 };
   // B-292: Karten ohne Eintrag (neue Karten) brauchen nur mindestens einen Bauplatz; ihre Zahl kommt mit der Karte in die Liste
   for (const id of MAP_IDS) {
     const n = buildableOf(createGame({ mapId: id })).length;
@@ -420,10 +426,10 @@ async function withRasterMock(fn) {
 }
 const settle = () => new Promise((r) => setTimeout(r, 0));
 
-test('Reviewer A1: Cache hält nach Kartenwechsel Wiese -> Eis -> Vulkan nur die aktuelle Karte, alte Raster freigegeben', async () => {
+test('Reviewer A1: Cache hält nach Kartenwechsel Friedhof -> Eis -> Vulkan nur die aktuelle Karte, alte Raster freigegeben', async () => {
   const { renderView, paintedCacheIds, paintedStatus } = await import('../src/render.js?cache-release');
   await withRasterMock(async (mock) => {
-    for (const id of ['meadow', 'ice', 'volcano']) {
+    for (const id of ['graveyard', 'ice', 'volcano']) {
       renderView(mockCtx().ctx, createGame({ mapId: id }), {});
       await settle();
       assert.equal(paintedStatus(id), 'ready', `${id} gerastert`);
@@ -438,11 +444,11 @@ test('Reviewer A1: Cache hält nach Kartenwechsel Wiese -> Eis -> Vulkan nur die
 test('Reviewer A2: gescheitertes Neu-Rastern bei vorhandenem Bild wird nicht jedes Frame wiederholt', async () => {
   const { renderView, paintedStatus, setPaintedExtent } = await import('../src/render.js?cache-fail');
   await withRasterMock(async (mock) => {
-    const s = createGame({ mapId: 'meadow' });
+    const s = createGame({ mapId: 'ice' });
     setPaintedExtent(null);
     renderView(mockCtx().ctx, s, {});
     await settle();
-    assert.equal(paintedStatus('meadow'), 'ready');
+    assert.equal(paintedStatus('ice'), 'ready');
     // Andere Größe (Seitenzonen) und erzwungener Fehler; Entprellzeit abwarten
     mock.fail = true;
     setPaintedExtent({ l: 10, t: 0, r: 10, b: 0 });
@@ -453,7 +459,7 @@ test('Reviewer A2: gescheitertes Neu-Rastern bei vorhandenem Bild wird nicht jed
     const after = mock.decodes;
     for (let i = 0; i < 5; i++) { renderView(mockCtx().ctx, s, {}); await settle(); }
     assert.equal(mock.decodes, after, 'kein neuer Versuch für denselben Schlüssel');
-    assert.equal(paintedStatus('meadow'), 'ready', 'altes Bild bleibt');
+    assert.equal(paintedStatus('ice'), 'ready', 'altes Bild bleibt');
     // Neue Größe: wieder ein Versuch
     mock.fail = false;
     setPaintedExtent({ l: 20, t: 0, r: 20, b: 0 });
@@ -540,16 +546,16 @@ test('Tester: schnelles Hin- und Zurückschalten (Albtraum-Raster noch unterwegs
   const { renderView, paintedImage, setPaintedExtent } = await import('../src/render.js?tester-look-race');
   await withRasterMock(async () => {
     setPaintedExtent(null);
-    const s = createGame({ mapId: 'meadow' });
+    const s = createGame({ mapId: 'ice' });
     renderView(mockCtx().ctx, s, {});
     await settle();
-    assert.equal(lookOf(paintedImage('meadow')), 'normal');
+    assert.equal(lookOf(paintedImage('ice')), 'normal');
     // Nacht-Look an (Albtraum-Raster startet) und im selben Frame-Takt wieder aus, bevor es fertig ist
     renderView(mockCtx().ctx, s, { night: true });
     renderView(mockCtx().ctx, s, {});
     await settle();
     renderView(mockCtx().ctx, s, {});
-    const img = paintedImage('meadow');
+    const img = paintedImage('ice');
     // Bild und gemeldeter Look müssen zusammenpassen und zum aktuellen Modus (normal) gehören
     assert.equal(lookOf(img), img.look, 'paintedImage.look passt nicht zum gezeigten Raster');
     assert.equal(lookOf(img), 'normal', 'Albtraum-Raster überschreibt das normale Bild');
@@ -1040,7 +1046,7 @@ test('B-289 Pirateninseln: drawSceneOn füllt erst das Meer über die ganze Flä
   assert.equal((f.counts.fill ?? 0) + (f.counts.stroke ?? 0) - (m.counts.fill + m.counts.stroke) > 0, true, 'Fahne gezeichnet');
   assert.ok(extra >= 4);
   const n = mockCtx();
-  assert.equal(drawSceneOn(n.ctx, 'meadow', [0, 0, 1, 1]), false);
+  assert.equal(drawSceneOn(n.ctx, 'ice', [0, 0, 1, 1]), false);
   assert.equal(Object.keys(n.counts).length, 0);
 });
 

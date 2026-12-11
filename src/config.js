@@ -137,6 +137,19 @@ const FORK_OBSTACLE_GROUPS = {
   hayCart: [[15, 12], [16, 12]],
 };
 
+// Wiese "Aufbruch in Lindenbach" (Mensch-Freigabe der neuen Hindernisse: Brief wiese-neu): gemalte Bauten und Findling sperren 17 Kacheln
+// ([Spalte, Zeile] aus wiese-v1-motion.json, Feld hindernisse); keine liegt auf Weg, Wasser oder Wellenfahne [0,3]
+const MEADOW_OBSTACLE_GROUPS = {
+  boulder: [[8, 1]], // Findling mit Wegweiser
+  mill: [[2, 0], [3, 0], [2, 1], [3, 1]], // Lindenbach-Wassermühle
+  linden: [[14, 0], [15, 0], [14, 1], [15, 1]], // Lindenmutter mit Schaukel
+  beeStand: [[18, 6]],
+  cherryTree: [[12, 12]],
+  sheepPen: [[7, 12], [8, 12], [7, 13], [8, 13]],
+  gateTower: [[19, 10]], // Lindentor Nord
+  guardHouse: [[19, 12]], // Lindentor Süd
+};
+
 // B-292: Karten-Flags (alle optional; Tests laufen über MAPS und lesen sie, eine neue Karte braucht keine Test-Änderung):
 //   noNightmare      kein Albtraum (zählt nicht für Abzeichen, Kosmetik, Albtraum-Tests)
 //   noEndless        nicht im Endlos-Modus
@@ -161,8 +174,10 @@ export const MAPS = {
       [16, 11],
       [20, 11],
     ],
-    // B-103: wenige Hindernisse (Art aus obstacleKind in decor.js): Fels, Baum
-    obstacles: [[8, 1], [12, 12]],
+    // Wiese neu: 17 Kacheln große Bauten und Findling (vorher B-103: Fels [8,1], Baum [12,12]) - Ausnahme von "2 bis 4 Hindernisse"
+    obstacleGroups: MEADOW_OBSTACLE_GROUPS,
+    obstacles: Object.values(MEADOW_OBSTACLE_GROUPS).flat(),
+    obstacleReason: 'Hier steht ein Findling, eine Mühle, ein Baum oder ein Gebäude',
     flagTiles: [[0, 3]], // Wellenfahne am Eingang ragt hierüber ins Feld: nicht bebaubar, Klick startet die Welle (Test: flagTilesOf)
     // B-104: Wasser ist nicht bebaubar (canBuild), Brücken sind Weg-Kacheln (nur Optik, Gegner laufen normal)
     river: MEADOW_RIVER,
@@ -172,7 +187,9 @@ export const MAPS = {
     paintedWater: MEADOW_PAINTED_WATER,
     // Stil 1: painted = Hintergrund aus dem SVG des Entwurfs (render-painted.js); Palette über PAINTED_PALETTE,
     // andere Karten überschreiben sie mit theme.painted. Bis das Bild gerastert ist, zeichnet render.js schlichte Kacheln.
-    theme: { painted: true },
+    // Wiese neu: gemalte Szene src/scenes/meadow-scene.js (Albtraum meadow-nm, Bewegung src/painted-meadow.js); Fluss, See, Brücke,
+    // Burg und Fahnenmast malt die Szene (noCastle); die Palette ist nur Rückfall
+    theme: { painted: { scene: 'meadow', noCastle: true } },
   },
   // Eiswelt (B-029, Glatteis): Gegner rutschen schneller, Kanone und Frost sind schwächer. Modifikatoren (enemySpeed, towerDamage je Typ, slowStrength; enemyHp = Faktor auf Gegner-Leben, B-282) und kühles Farbschema (theme).
   ice: {
@@ -921,6 +938,24 @@ export const XMAS_MOTION = {
   // Schneetreiben in drei Tiefen: Flockendurchmesser, Anzahl, Fallgeschwindigkeit (px/s), Deckkraft; wrap = Umlaufrahmen [x, y, Breite, Höhe]
   snow: { layers: [{ size: 2, count: 34, speed: 12, alpha: 0.7 }, { size: 3.5, count: 26, speed: 20, alpha: 0.6 }, { size: 6.5, count: 9, speed: 32, alpha: 0.4 }],
     sway: { amp: 7, period: 5 }, wrap: [-350, -150, 1600, 960], seed: 303, color: '#eef6f2' },
+};
+// Wiese neu (Normal "Aufbruch in Lindenbach" und Albtraum "Der Fluch von Lindenbach"): Bewegung der Figuren über der Szene (src/painted-meadow.js),
+// nur Optik. Gemeinsame Klassen (wave, spin, rise, drift, drift2, glitzer, gull, bob, ember, atem) haben die Werte von COAST_MOTION;
+// hier nur die neuen (wiese-v1-motion.json, wiese-albtraum-motion.json). Zeiten in s, Maße in Rahmen-px.
+// hideReduced: Figuren, die bei prefers-reduced-motion entfallen; compact: Handy (Zeiger grob), je Gruppe so viele Figuren behalten
+// (gleichmäßig aus der Liste gewählt, Bauvorlagen "Handy 844")
+export const MEADOW_MOTION = {
+  swing: { period: 3.2, deg: 9 }, // Schaukel: -deg bis +deg um die Aufhängung
+  summ: { period: 1.6, rx: 5, ry: 4 }, // Bienen, Libellen: x = rx sin t, y = ry cos 2t
+  blatt: { period: 7, peak: 0.15, alpha: 0.9, shift: [-18, 46], rot: 160 }, // Blütenblätter fallen
+  blink: { period: 5.5, from: 0.92, to: 0.96, min: 0.1 }, // Augenpaare: Blinzeln zwischen from und to (Anteil der Periode), Höhe bis min
+  hideReduced: ['glitzer', 'blatt', 'schmetterling-rosa', 'schmetterling-gelb'],
+  compact: [{ names: ['glitzer'], keep: 28 }],
+};
+export const MEADOW_NM_MOTION = {
+  hideReduced: ['gluehwuermchen', 'blatt-geist', 'glitzer', 'fledermaus'],
+  compact: [{ names: ['gluehwuermchen'], keep: 14 }, { names: ['glitzer'], keep: 8 }, { names: ['nebel-band', 'nebel-band-duenn'], keep: 4 },
+    { names: ['pilzschein'], keep: 3 }, { names: ['blatt-geist'], keep: 5 }],
 };
 // B-298: Gegnerboote im Wasser (Bauvorlage Abschnitt Gegnerboote): Boot und Kielwasser unter dem Gegner, Ursprung = Fußpunkt
 // (e.x, e.y). bigRadius: Gegner ab diesem Radius (Bosse, Trolle) fahren das große Boot; bobPhase: Phase je

@@ -44,6 +44,9 @@ Normal-B: `zangenangriff-b-scene.svg`, `-b-motion.json`, `-b-figures/`, Generato
 ## 2f. Wiese neu V1 "Aufbruch in Lindenbach" (B-308): `docs/design/export/wiese/`
 Szene `wiese-v1-scene.svg`, `wiese-v1-motion.json`, `wiese-v1-figures/` (12 animierte Teile), Generator `wiese-v1-quelle/`; Bauvorlage `elemente/Karte-Wiese-Neu.md`; Fläche https://claude.ai/artifact/8KK54G2m4TJ84E4NYb815h. 17 Hindernis-Kacheln (Mühle, Linde, Koppel, Torturm ...), 211 Bauplätze. Wiederverwendbar: Wassermühle, Planwagen, Ochse, Koboldstein, Schafkoppel, Bienenstand, Holzbrücke. Einbau und Logik-Freigabe offen.
 
+## 2g. Wiese Albtraum neu "Der Fluch von Lindenbach": `docs/design/export/wiese-albtraum/`
+Delta auf Wiese neu (2f): `wiese-albtraum-scene.svg`, `-motion.json`, `-figures/` (15 Teile), Generator `wiese-albtraum-quelle/` (`nacht.mjs` = Formen des alten Wiese-Albtraums 1:1 aus `nm-maps/meadow.js`, `grade.mjs` = Nachtton, `objekte.mjs`/`rand.mjs` = verfluchte Fassung der Wiese-neu-Bauten); Bauvorlage `elemente/Karte-Wiese-Albtraum-Neu.md` (ersetzt `Karte-Wiese-Albtraum.md` beim Einbau), Brief `briefs/wiese-albtraum-neu.md`; Fläche (Board "Albtraum", Schalter Referenz Normal): https://claude.ai/artifact/8KK54G2m4TJ84E4NYb815h. Neue Teile: `muehlrad-kaputt`, `schaukel-alt`, `fahne-zerfetzt`, `biene-geist`, `blatt-geist`, `augenpaar` (Klasse `blink`), `gluehwuermchen`, `pilzschein`; wiederverwendbar: Spukbaum-Rand (`nm()`/`spukBaum()` mit "lite"), `laterneGeist`, `fensterLicht`, `insel` (kleiner Lichthof), `netz`, `moosFaden`. 17 Hindernis-Kacheln wie Normal, 211 Bauplätze. Einbau offen.
+
 ## 3. Karten-Referenz (Maßstab): `docs/design/karten-referenz/`
 `STILREGELN.md` + `wiese.jpg`, `wiese-albtraum.jpg`, `nachtfriedhof.jpg`, `grandprix-albtraum.jpg`. Original-HTMLs in Claude Design nie ganz lesen.
 
@@ -53,7 +56,7 @@ Szene `wiese-v1-scene.svg`, `wiese-v1-motion.json`, `wiese-v1-figures/` (12 anim
 - Icons (`icons/`): faehigkeit-kaelte, faehigkeit-meteor, faehigkeit-reparatur, hud-gold u. a.
 
 ## 5. Briefs: `docs/design/briefs/`
-Je Karte ein Brief (inkl. Albtraum): bergwerk, bergwerk-albtraum, grandprix-albtraum, kuestenwacht, zangenangriff-erntefest, zangenangriff-erntefest-albtraum, piraten, piraten-albtraum; `buecher-uebersicht.md`.
+Je Karte ein Brief (inkl. Albtraum): bergwerk, bergwerk-albtraum, grandprix-albtraum, kuestenwacht, zangenangriff-erntefest, zangenangriff-erntefest-albtraum, piraten, piraten-albtraum, wiese-neu, wiese-albtraum-neu; `buecher-uebersicht.md`.
 
 ## 6. Bauvorlagen (Elemente): `docs/design/elemente/<ID>.md`
 Format: `.claude/skills/design/bauvorlage-format.md`. Eine Zeile je Datei (Überschrift gekürzt); ähnliche Karte = Ausgangspunkt für das Delta.
@@ -113,7 +116,8 @@ Format: `.claude/skills/design/bauvorlage-format.md`. Eine Zeile je Datei (Über
 | Karte-Rennstrecke | Karte-Rennstrecke: neue Karte `race`, Grand-Prix-Ring: Asphaltstrecke mit Curbs, Startaufstellung und Zielbogen auf dem Wiesenboden, Tribüne |
 | Karte-Vulkan-Albtraum | (B-199): Vulkan im Albtraum: Verbrannte Erde mit viel Lava (Stil B): schwarzrote Kruste, Lavaseen, Lavafall und Lavast |
 | Karte-Wellenfahne | (Rest von G5): Wellenzahl auf der Fahne, Fahne klickbar |
-| Karte-Wiese-Albtraum | (B-195): Wiese im Albtraum: Verfluchter Wald (Stil A) mit verdrehten Spukbäumen, Augenbüschen, Leuchtpilzen, Mondlicht  |
+| Karte-Wiese-Albtraum-Neu | Wiese im Albtraum "Der Fluch von Lindenbach": Mondnacht im Nebelmoor, Delta auf Wiese neu, 17 Hindernis-Kacheln verfallen/verflucht, Spukbaum-Rand, Leuchtfeuer am Lindentor, 211 Bauplätze |
+| Karte-Wiese-Albtraum | (B-195, wird durch Karte-Wiese-Albtraum-Neu ersetzt): Wiese im Albtraum: Verfluchter Wald (Stil A) mit verdrehten Spukbäumen, Augenbüschen, Leuchtpilzen, Mondlicht  |
 | Karte-Zangenangriff-Erntefest | Zangenangriff als Herbstdorf im Erntefest, zwei Varianten (A zurückhaltend, B mutig) |
 | Karte-Zangenangriff-Erntefest-Albtraum | Albtraum "Fest verwüstet" zu Variante B, Mondnacht mit Kürbislaternen (Delta auf Normal-B) |
 | Karte-Zangenangriff-Albtraum | (B-197): Zangenangriff im Albtraum: verbrannte Steppe (Stil B) mit dürrem Gras, verkohlten Bäumen, glimmenden H |

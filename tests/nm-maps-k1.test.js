@@ -1,4 +1,6 @@
-// B-195 (Wiese) und B-197 (Zangenangriff) im Albtraum-Look: Formen, Rand-Deko, Bauplätze frei, Bewegung begrenzt
+// B-195 (Wiese) und B-197 (Zangenangriff) im Albtraum-Look: Formen, Rand-Deko, Bauplätze frei, Bewegung begrenzt.
+// Beide Karten haben seit dem Erntefest (11.12.) bzw. Wiese neu ("Fluch von Lindenbach") eine fertige Albtraum-Szene; die Prüfungen
+// der Rand-Deko-Karten laufen über IDS (zurzeit keine), die Wiese hat unten ihre angepassten Prüfungen.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createGame, canBuild } from '../src/game.js';
@@ -8,7 +10,7 @@ import { motionParticles, drawNightmareMotion } from '../src/render-nightmare.js
 import { nightmareOf } from '../src/nm-maps/index.js';
 
 // Zangenangriff hat seit dem Erntefest (Mensch 11.12.) eine fertige Albtraum-Szene (fork-nm) statt der Rand-Deko "verbrannte Steppe"
-const IDS = { meadow: 'nm-bark' };
+const IDS = {};
 
 test('B-195/B-197: Albtraum-SVG mit eigenen Formen und Verläufen, ohne Vignette, deterministisch', () => {
   for (const [id, grad] of Object.entries(IDS)) {
@@ -55,11 +57,11 @@ test('B-195/B-197: Rand-Deko ragt höchstens maxOverhang in bebaubare Kacheln', 
   }
 });
 
-test('B-195: Wiese hat blinzelnde Augen in der Rand-Deko, Zangenangriff keine', () => {
-  const eyes = buildPaintedScene(createGame({ mapId: 'meadow' }), 'nightmare').eyes;
-  assert.ok(eyes.length > 0);
-  assert.equal(buildPaintedScene(createGame({ mapId: 'fork' }), 'nightmare').eyes.length, 0);
-  assert.ok(motionParticles('meadow', false, eyes).some((p) => p.kind === 'blink'));
+test('B-195 (Wiese neu): Albtraum-Wiese ohne Rand-Deko-Augen und ohne allgemeine Bewegung, die Szene bringt Augen und Bewegung selbst', () => {
+  const sc = buildPaintedScene(createGame({ mapId: 'meadow' }), 'nightmare');
+  assert.equal(sc.eyes.length, 0, 'keine Rand-Deko mit Augen');
+  assert.equal(motionParticles('meadow', false, sc.eyes).length, 0, 'keine doppelte Bewegung über der Szene');
+  assert.equal(motionParticles('meadow', true, sc.eyes).length, 0);
 });
 
 test('B-195/B-197: Teilchen höchstens maxDesktop bzw. maxCompact, Glanz und Wellen der Wiese auf dem Wasser', () => {
@@ -68,14 +70,6 @@ test('B-195/B-197: Teilchen höchstens maxDesktop bzw. maxCompact, Glanz und Wel
     const d = motionParticles(id, false, eyes), c = motionParticles(id, true, eyes);
     assert.ok(d.length > 0 && d.length <= NM_MOTION.maxDesktop, `${id}: ${d.length} Teilchen`);
     assert.ok(c.length > 0 && c.length <= NM_MOTION.maxCompact && c.length < d.length, `${id}: Handy ${c.length}`);
-  }
-  const water = motionParticles('meadow').filter((p) => p.kind === 'glint' || p.kind === 'ripple');
-  assert.equal(water.length, 5);
-  for (const p of water.filter((q) => q.kind === 'ripple')) assert.ok(p.at[0] > 0 && p.at[1] < HEIGHT && p.at[1] > HEIGHT / 2, 'Wellen im See unten links');
-  for (const p of water.filter((q) => q.kind === 'glint')) {
-    // null = Lücke an der Brücke (Glanz läuft nicht über die Brücke)
-    assert.ok(p.points.length > 10 && p.points.every((q) => !q || q[0] < 3 * TILE), 'Glanz am Fluss links');
-    assert.ok(p.points.includes(null), 'Lücke an der Brücke');
   }
 });
 
@@ -95,15 +89,11 @@ test('B-195/B-197: reduced motion zeichnet zwei Frames gleich, ohne Verläufe je
   }
 });
 
-test('B-195 Nachtrag: Wiese mit Wasser nm-water-a/-b, Moosfäden an der Brücke, Grasbüscheln und Seeaugen; Normalmodus unverändert', () => {
-  const s = createGame({ mapId: 'meadow' });
-  const nm = buildPaintedSvg(s, { look: 'nightmare' }), normal = buildPaintedSvg(s, {});
-  for (const c of ['#5fd6b8', '#183e50', '#8aa890']) assert.ok(nm.includes(c), `Albtraum: ${c}`);
-  assert.ok(nm.includes('dot-tuft'), 'Tupfen als Grasbüschel');
-  assert.ok(normal.includes('#6fcbe0') && !normal.includes('#5fd6b8') && !normal.includes('#8aa890') && !normal.includes('dot-tuft'), 'Normalmodus wie bisher');
-  const lake = motionParticles('meadow').filter((p) => p.kind === 'blink' && p.rx);
-  assert.equal(lake.length, 1, 'ein Augenpaar im See');
-  const [lx, ly] = nightmareOf('meadow').reserve[0];
-  assert.ok(lake[0].x > lx * TILE / PAINTED_STYLE.unit && lake[0].y > ly * TILE / PAINTED_STYLE.unit, 'Seeaugen im See');
-  assert.ok(motionParticles('meadow').some((p) => p.kind === 'twinkle'), 'Glitzern auf dem Wasser');
+test('B-195 Nachtrag (Wiese neu): Rückfall-Palette Moorgrün, Szene malt Wasser, Brücke und Hindernisse selbst', () => {
+  const nm = nightmareOf('meadow');
+  assert.deepEqual(nm.painted.ground, ['#4d7468', '#3a5f56', '#2c4a46']);
+  assert.equal(nm.frame, undefined, 'keine Rand-Deko der allgemeinen Schicht');
+  assert.equal(nm.reserve, undefined);
+  assert.deepEqual(nm.motion, []);
+  assert.equal(nm.day, undefined, 'Normal-Look: Bewegung nur über die Szene');
 });
