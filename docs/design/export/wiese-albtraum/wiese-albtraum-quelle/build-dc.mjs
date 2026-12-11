@@ -10,7 +10,7 @@ const W = [[-1, 2], [5, 2], [5, 8], [11, 8], [11, 3], [16, 3], [16, 11], [20, 11
 const P = new Set();
 for (let i = 1; i < W.length; i++) { const [a, b] = W[i - 1], [c, d] = W[i]; for (let x = Math.min(a, c); x <= Math.max(a, c); x++) for (let y = Math.min(b, d); y <= Math.max(b, d); y++) if (x >= 0 && x < 20 && y >= 0 && y < 14) P.add(x + ',' + y); }
 const free = 280 - P.size - WATER_TILES.length - Object.values(OBST).flat().length;
-const D = { path: [...P], obst: OBST, water: WATER_TILES.map((p) => p.join(',')), flags: ['0,3'], pos: M.positionen.map((p) => ({ figur: p.figur, x: p.x, y: p.y, klasse: p.klasse, scale: p.scale, phase_s: p.phase_s, periode_s: p.periode_s })), url };
+const D = { path: [...P], obst: OBST, water: WATER_TILES.map((p) => p.join(',')), flags: ['0,3'], pos: M.positionen.map((p) => ({ figur: p.figur, x: p.x, y: p.y, klasse: p.klasse, scale: p.scale, phase_s: p.phase_s, periode_s: p.periode_s, deckkraft: p.deckkraft })), url };
 const tpl = fs.readFileSync(new URL('./dc-template.html', import.meta.url), 'utf8');
 const story = 'Der Fluch von Lindenbach: Die Karawane ist nie aufgebrochen. Eine Mondnacht im Nebelmoor hat das Dorf verlassen zurückgelassen. Die Wassermühle verfällt und das Rad steht fast still, die Lindenmutter ist zum Spukbaum geworden und beobachtet den Weg, die Koppel ist leer, die Bienen sind Geister. Über den Handelsweg kommen die Kobolde, ihre Steine glimmen. Am Lindentor brennt als einziges Licht ein grünes Leuchtfeuer: Wer das Tor hält, hält die letzte Stelle, die noch zu retten ist.';
 const html = tpl.replace('__DATA__', JSON.stringify(D)).replace('__NPATH__', String(P.size)).replace('__FREE__', String(free)).replace('__STORY__', story);

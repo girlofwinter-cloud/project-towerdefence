@@ -57,10 +57,10 @@ function bewegung(S) {
   [[-90, 330], [-50, 360], [-140, 420]].forEach(([x, y], i) => anim(S, 'blatt-geist', x, y, 'blatt', { phase_s: -i * 2 - 0.5 }));
   // Pilzschein (atmet): Pilzring am Eingang, Lindenmutter, Findling, Brunnen
   [[-112, 104, 1.4], [612, 134, 0.8], [330, 128, 0.7], [1012, 486, 1.2], [972, 342, 0.7], [-30, 130, 1]].forEach(([x, y, s], i) => anim(S, 'pilzschein', x, y, 'atem', { phase_s: -i * 0.7, periode_s: 2.6, scale: s }));
-  // Nebelbänder: nur Außenrand, Wasser und über den Hindernis-Kacheln (nie über freien Bauplätzen), Deckkraft höchstens 0.23
-  [[-120, 270, 'nebel-band', 'drift2', 1.5], [-260, 450, 'nebel-band', 'drift', 1.4], [40, 560, 'nebel-band', 'drift', 0.9], [-200, 100, 'nebel-band-duenn', 'drift2', 1.4], [180, 646, 'nebel-band', 'drift2', 1.2], [700, 640, 'nebel-band-duenn', 'drift', 1.2],
-    [1120, 160, 'nebel-band', 'drift2', 1.2], [1130, 480, 'nebel-band', 'drift', 1.3], [600, 12, 'nebel-band', 'drift', 1.4], [160, 90, 'nebel-band-duenn', 'drift2', 0.8], [370, 570, 'nebel-band-duenn', 'drift', 0.7], [650, 64, 'nebel-band-duenn', 'drift2', 0.6]]
-    .forEach(([x, y, fig, k, s], i) => anim(S, fig, x, y, k, { phase_s: -i * 1.9, scale: s }));
+  // Nebelbänder: nur dünner Hauch im Außenrand und über Wasser (nie über Weg, Bauplätzen, Hindernissen); deckkraft = Faktor auf die Figur-Deckkraft (Figur 0.074 bzw. 0.027 je Schicht)
+  [[-120, 270, 'nebel-band-duenn', 'drift2', 1.2, 1], [-260, 450, 'nebel-band', 'drift', 1.0, 0.4], [-100, 560, 'nebel-band-duenn', 'drift', 0.7, 1], [-200, 100, 'nebel-band-duenn', 'drift2', 1.0, 1], [180, 650, 'nebel-band-duenn', 'drift2', 1.0, 1], [700, 648, 'nebel-band-duenn', 'drift', 1.0, 1],
+    [1120, 160, 'nebel-band', 'drift2', 0.9, 0.4], [1130, 480, 'nebel-band-duenn', 'drift', 1.0, 1], [600, 12, 'nebel-band-duenn', 'drift', 1.2, 1]]
+    .forEach(([x, y, fig, k, s, d], i) => anim(S, fig, x, y, k, { phase_s: -i * 1.9, scale: s, deckkraft: d }));
   // Glitzer: Wasserglanz auf Fluss und See
   const riverPts = [[110, 20], [108, 90], [110, 200], [76, 220], [20, 238], [-60, 252], [-140, 262], [-230, 254], [-310, 248]];
   riverPts.forEach(([x, y], i) => anim(S, 'glitzer', x + (r() - 0.5) * 16, y + (r() - 0.5) * 8, 'glitzer', { phase_s: -r() * 3, scale: 0.8 + r() * 0.5 }));

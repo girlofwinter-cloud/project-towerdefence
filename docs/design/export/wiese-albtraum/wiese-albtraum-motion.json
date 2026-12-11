@@ -1,5 +1,5 @@
 {
- "hinweis": "Wiese Albtraum \"Der Fluch von Lindenbach\" (Mondnacht im Nebelmoor), Delta auf Wiese neu V1. Koordinaten in Rahmen-px des Spiels (Feldursprung 50,50; Kachel 40), Figur-Ursprung (0,0) = Anker, optional scale; Figur-Kantenlänge 140 px bei scale 1. Phase = negative Verzögerung (phase_s). Eintrag periode_s überschreibt die Klassenperiode. Nebelbänder nur im Außenrand, über Wasser und über Hindernis-Kacheln, nie über freien Bauplätzen (Deckkraft je Band höchstens 0.23). Zeichenreihenfolge: Szene, Nebelbänder, Figuren, dann Türme, Gegner, Lebensbalken, Bauvorschau. prefers-reduced-motion: alle stehen in der Anfangslage (Augen offen), Glühwürmchen, Blätter, Glitzer und Fledermäuse entfallen.",
+ "hinweis": "Wiese Albtraum \"Der Fluch von Lindenbach\" (Mondnacht im Nebelmoor), Delta auf Wiese neu V1. Koordinaten in Rahmen-px des Spiels (Feldursprung 50,50; Kachel 40), Figur-Ursprung (0,0) = Anker, optional scale; Figur-Kantenlänge 140 px bei scale 1. Phase = negative Verzögerung (phase_s). Eintrag periode_s überschreibt die Klassenperiode. Nebelbänder nur als dünner Hauch im Außenrand und über Wasser, nie über Weg, Bauplätzen, Hindernissen oder Gegnern; Feld deckkraft = Faktor auf die Figur-Deckkraft (je Schicht höchstens 0.074, Summe über alle Schichten höchstens 0.1); atem wächst nie über die Figur-Deckkraft (nur 0.6 -> 1 davon). Zeichenreihenfolge: Szene, Nebelbänder, Figuren, dann Türme, Gegner, Lebensbalken, Bauvorschau. prefers-reduced-motion: alle stehen in der Anfangslage (Augen offen), Glühwürmchen, Blätter, Glitzer und Fledermäuse entfallen.",
  "szene": "wiese-albtraum-scene.svg",
  "viewBox": "-340 -10 1580 680",
  "basis": "wiese/wiese-v1-scene.svg (Wiese neu V1, Normal)",
@@ -515,12 +515,13 @@
    "scale": 1
   },
   {
-   "figur": "nebel-band",
+   "figur": "nebel-band-duenn",
    "x": -120,
    "y": 270,
    "klasse": "drift2",
    "phase_s": 0,
-   "scale": 1.5
+   "scale": 1.2,
+   "deckkraft": 1
   },
   {
    "figur": "nebel-band",
@@ -528,15 +529,17 @@
    "y": 450,
    "klasse": "drift",
    "phase_s": -1.9,
-   "scale": 1.4
+   "scale": 1,
+   "deckkraft": 0.4
   },
   {
-   "figur": "nebel-band",
-   "x": 40,
+   "figur": "nebel-band-duenn",
+   "x": -100,
    "y": 560,
    "klasse": "drift",
    "phase_s": -3.8,
-   "scale": 0.9
+   "scale": 0.7,
+   "deckkraft": 1
   },
   {
    "figur": "nebel-band-duenn",
@@ -544,23 +547,26 @@
    "y": 100,
    "klasse": "drift2",
    "phase_s": -5.699999999999999,
-   "scale": 1.4
+   "scale": 1,
+   "deckkraft": 1
   },
   {
-   "figur": "nebel-band",
+   "figur": "nebel-band-duenn",
    "x": 180,
-   "y": 646,
+   "y": 650,
    "klasse": "drift2",
    "phase_s": -7.6,
-   "scale": 1.2
+   "scale": 1,
+   "deckkraft": 1
   },
   {
    "figur": "nebel-band-duenn",
    "x": 700,
-   "y": 640,
+   "y": 648,
    "klasse": "drift",
    "phase_s": -9.5,
-   "scale": 1.2
+   "scale": 1,
+   "deckkraft": 1
   },
   {
    "figur": "nebel-band",
@@ -568,47 +574,26 @@
    "y": 160,
    "klasse": "drift2",
    "phase_s": -11.399999999999999,
-   "scale": 1.2
+   "scale": 0.9,
+   "deckkraft": 0.4
   },
   {
-   "figur": "nebel-band",
+   "figur": "nebel-band-duenn",
    "x": 1130,
    "y": 480,
    "klasse": "drift",
    "phase_s": -13.299999999999999,
-   "scale": 1.3
+   "scale": 1,
+   "deckkraft": 1
   },
   {
-   "figur": "nebel-band",
+   "figur": "nebel-band-duenn",
    "x": 600,
    "y": 12,
    "klasse": "drift",
    "phase_s": -15.2,
-   "scale": 1.4
-  },
-  {
-   "figur": "nebel-band-duenn",
-   "x": 160,
-   "y": 90,
-   "klasse": "drift2",
-   "phase_s": -17.099999999999998,
-   "scale": 0.8
-  },
-  {
-   "figur": "nebel-band-duenn",
-   "x": 370,
-   "y": 570,
-   "klasse": "drift",
-   "phase_s": -19,
-   "scale": 0.7
-  },
-  {
-   "figur": "nebel-band-duenn",
-   "x": 650,
-   "y": 64,
-   "klasse": "drift2",
-   "phase_s": -20.9,
-   "scale": 0.6
+   "scale": 1.2,
+   "deckkraft": 1
   },
   {
    "figur": "glitzer",

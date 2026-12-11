@@ -63,7 +63,7 @@ button{font-family:inherit;font-size:14px;font-weight:600;border:2px solid #2b1a
     <sc-for list="{{ fogs }}" as="b" hint-placeholder-count="2">
       <div class="a-drift2" style="position: absolute; pointer-events: none; left: {{ b.l }}px; top: {{ b.t }}px; width: 1px; height: 1px; animation-duration: {{ b.dur }}; animation-delay: {{ b.delay }}; animation-play-state: {{ b.play }}">
         <sc-for list="{{ b.es }}" as="e" hint-placeholder-count="4">
-          <div class="a-atem" style="position: absolute; pointer-events: none; border-radius: 50%; left: {{ e.l }}px; top: {{ e.t }}px; width: {{ e.w }}px; height: {{ e.h }}px; background: {{ e.bg }}; opacity: {{ e.op }}; animation-play-state: {{ b.play }}"></div>
+          <div class="a-atem" style="position: absolute; pointer-events: none; border-radius: 50%; left: {{ e.l }}px; top: {{ e.t }}px; width: {{ e.w }}px; height: {{ e.h }}px; background: {{ e.bg }}; animation-play-state: {{ b.play }}"></div>
         </sc-for>
       </div>
     </sc-for>
@@ -113,7 +113,8 @@ class Component extends DCLogic {
     }
     const periods = { wave: 1.2, rise: 6, drift: 9, glitzer: 3, gull: 9, swing: 3.2 / 2, summ: 1.6, blatt: 7, spin: 6, ember: 4.5, atem: 7, bob: 2.6, blink: 5.5 };
     const BAND = { 'nebel-band': [[0, 0, 150, 15, '#d8fff0', 0.074], [-34, -4, 104, 11, '#bdf3df', 0.081], [46, 4, 88, 10, '#d8fff0', 0.074], [-6, 1, 58, 7, '#eafff6', 0.066]], 'nebel-band-duenn': [[0, 0, 150, 15, '#d8fff0', 0.027], [-34, -4, 104, 11, '#bdf3df', 0.029], [46, 4, 88, 10, '#d8fff0', 0.027], [-6, 1, 58, 7, '#eafff6', 0.024]] };
-    const fogs = D.pos.filter((p) => BAND[p.figur]).map((p) => { const s = p.scale || 1; return { l: sx(p.x), t: sy(p.y), dur: (p.klasse === 'drift' ? 9 : 16) + 's', delay: (p.phase_s || 0) + 's', play: st.motion ? 'running' : 'paused', es: BAND[p.figur].map((e) => ({ l: (e[0] - e[2]) * s * k, t: (e[1] - e[3]) * s * k, w: 2 * e[2] * s * k, h: 2 * e[3] * s * k, bg: e[4], op: e[5] })) }; });
+    const rgba = (h, a) => 'rgba(' + [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)).join(',') + ',' + a + ')';
+    const fogs = D.pos.filter((p) => BAND[p.figur]).map((p) => { const s = p.scale || 1, dk = p.deckkraft === undefined ? 1 : p.deckkraft; return { l: sx(p.x), t: sy(p.y), dur: (p.klasse === 'drift' ? 9 : 16) + 's', delay: (p.phase_s || 0) + 's', play: st.motion ? 'running' : 'paused', es: BAND[p.figur].map((e) => ({ l: (e[0] - e[2]) * s * k, t: (e[1] - e[3]) * s * k, w: 2 * e[2] * s * k, h: 2 * e[3] * s * k, bg: rgba(e[4], (e[5] * dk).toFixed(4)) })) }; });
     const figs = D.pos.filter((p) => !BAND[p.figur]).map((p) => { const s = p.scale || 1, w = 140 * s * k; return { src: D.url[p.figur], cls: 'a-' + p.klasse, w, l: sx(p.x) - w / 2, t: sy(p.y) - w / 2, delay: (p.phase_s || 0) + 's', dur: (p.periode_s || periods[p.klasse] || 3) + 's', play: st.motion ? 'running' : 'paused' }; });
     return { stage, scene, modes, toggles, tiles, towers, dots, figs, figsShown: st.normal ? [] : figs, fogs: st.normal ? [] : fogs, sceneUrl: st.normal ? D.url.normal : D.url.scene, info: 'Raster: blau = Weg (__NPATH__ Kacheln), rot = die 17 Hindernis-Kacheln (Findling [8,1], Wassermühle [2..3,0..1], Lindenmutter [14..15,0..1], Bienenstand [18,6], Kirschbaum [12,12], Schafkoppel [7..8,12..13], Torturm [19,10], Wachhaus [19,12]), türkis = Wasser (Fluss, See), magenta = Wellenfahne [0,3]. __FREE__ freie Bauplätze, Weg, Fluss, See, Brücke und alle Hindernis-Kacheln wie in Wiese neu. Schalter Referenz Normal zeigt die Normal-Szene an derselben Stelle (ohne Bewegung).' };
   }
