@@ -1930,7 +1930,8 @@ test('B-261 Tageseffekte: jede Karte hat Teilchen, Handy höchstens maxCompact, 
   const { NM_MOTION, NM_FLOW } = await import('../src/config.js');
   const { NM_MAPS } = await import('../src/nm-maps/index.js');
   const marks = { stone: [[100, 100], [200, 120]] };
-  for (const id of ['meadow', 'ice', 'fork', 'volcano', 'graveyard']) {
+  // fork (Erntefest) hat seit 11.12. eine fertige Szene mit eigener Bewegung (painted-fork.js) statt Tageseffekten
+  for (const id of ['meadow', 'ice', 'volcano', 'graveyard']) {
     const day = NM_MAPS[id].day;
     assert.ok(Array.isArray(day) && day.length > 0, `${id}: Tagesliste`);
     assert.ok(day.every((m) => m.kind !== 'blink' && NM_MOTION[m.kind]), `${id}: nur bekannte Arten, keine Augen`);
@@ -1968,7 +1969,7 @@ test('B-261 Tageseffekte: jede Karte hat Teilchen, Handy höchstens maxCompact, 
 test('B-261 Albtraum-Teilchen unverändert, Glut und warmes Licht nur im Albtraum', async () => {
   const { motionParticles, drawNightmareMotion } = await import('../src/render-nightmare.js');
   // Anzahl vor B-261 (ohne Augen und Marken): Desktop, Handy
-  const before = { meadow: [40, 19], ice: [57, 28], fork: [40, 18], volcano: [49, 23], graveyard: [40, 18] };
+  const before = { meadow: [40, 19], ice: [57, 28], volcano: [49, 23], graveyard: [40, 18] };
   for (const [id, [d, h]] of Object.entries(before)) {
     assert.deepEqual([motionParticles(id, false).length, motionParticles(id, true).length], [d, h], `${id}: Albtraum unverändert`);
   }

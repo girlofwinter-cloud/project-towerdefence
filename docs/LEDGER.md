@@ -1089,3 +1089,7 @@ Nachtrag: Beide Albtraum-Entwürfe als Design-Artefakt (https://claude.ai/artifa
 - Entscheidungen/Abweichungen: Mensch-Wunsch: immer 2 Varianten, V1 nach Brief/grillme, V2 von zweitem designer komplett frei und mutig. Quelle GESCHMACK §6; grillme, design-Skill, designer.md, designer-paket.md nachgezogen. /entwurf (3 eigene Varianten) unverändert.
 - Korrektur Mensch (gleicher Tag): Standard doch nur Variante 1; Orchestrator fragt vor dem designer-Auftrag, ob zusätzlich Variante 2 (zweiter designer, frei) gewünscht ist.
 - Ergänzung Mensch: Variante 1 schon mutig und kreativ (freie Variante war oft besser), Hindernisse/große Elemente im Feld erlaubt (GESCHMACK §2 gelockert, Welle-20-perfekt bleibt).
+
+## 2026-12-11 Zangenangriff Erntefest (Variante B) in Normal und Albtraum (Branch agent/brief-zangenangriff-erntefest)
+- Umgesetzt: Szenen `src/scenes/fork-scene.js` und `fork-nightmare-scene.js` (aus den Exportdateien erzeugt), Bewegung `src/painted-fork.js` (Klassen der Küstenwache), `MAPS.fork`: 56 Hindernisse (13 Gruppen), 167 Bauplätze, `scene: 'fork'`; Albtraum "Fest verwüstet" ersetzt die verbrannte Steppe (`nm-maps/fork.js` nur noch Rückfall-Palette).
+- Tests: neu `tests/fork-erntefest.test.js`, e2e `tests/e2e/fork-erntefest.test.mjs` (grün), `test:balance` grün; angepasst: B-103, canBuild-Fork, Bau-Meldung, Bauplatzzahl 219 -> 167, B-261 (fork aus Tageseffekten/Teilchenzahl). Gelöscht mit Freigabe des Menschen (11.12.): 3 Tests zur alten Steppe (decor B-204, nm-maps-k1 B-197 Wegrisse, nm-maps-k2 B-194 Marken).
