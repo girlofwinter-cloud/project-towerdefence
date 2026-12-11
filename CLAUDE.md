@@ -18,6 +18,20 @@ Zweck des Repos: Lernprojekt für agentische Entwicklung mit Claude Code. Siehe 
 - `src/main.js` – Verdrahtung (Maus, Tastatur, HUD, Game-Loop).
 - `docs/design/system/` – Design-System "Gemalt und warm" (Tokens in `TOKENS.md`, nur per `grep` lesen; Bauteile, Abgleich-Regel in der README). Farben und Maße der Optik kommen von dort.
 
+## Wo liegt was
+| Gesucht | Ort |
+|---|---|
+| Karten (Weg, Hindernisse, Wellen), Türme, Gegner, Fähigkeiten | `src/config.js` (`MAPS`, `TOWER_TYPES`, `ENEMY_TYPES`, `ABILITIES`) |
+| Albtraum-Karten | `src/nm-maps/` (eine Datei je Karte), Optik `src/render-nightmare.js` |
+| Gemalter Kartenhintergrund | `src/render-painted.js` + `src/painted-<karte>.js` |
+| Wiederkehrende Formen (Bäume, Fels, Laterne) | `src/props.js`, SVGs in `docs/design/system/props/` |
+| Gegner-Skins | `src/skins.js` + Sätze in `src/skins/` |
+| Kosmetik, Fortschritt, Sterne | `src/cosmetics.js`, `src/progress.js` |
+| Startbildschirm, Kartenbücher | `src/screens.js` |
+| Sounds und Musik | `src/audio.js`, `src/sound-events.js`, Dateien in `assets/` |
+| Testseite (Werkzeuge) | `src/test-page.js`, `src/test-tools.js`, aufrufen über `/test.html` |
+| Design-Briefs, Bauvorlagen-Export | `docs/design/briefs/`, `docs/design/export/` |
+
 ## Regeln für alle Agenten
 1. Kleine Änderungen: ein Feature oder ein Fix pro Eintrag. Mehrere zusammengehörige Einträge dürfen als Block (ein Branch, ein PR) laufen, siehe Pipeline.
 2. Neue Logik braucht einen Test in `tests/` (passende Datei nach Modul: `game`, `decor`, `render`, `fx`, `input`; Strategie-Simulationen über viele Wellen in `tests/balance/`; gemeinsame Helfer in `tests/helpers.js` und `tests/balance/sim.js`). Tests nie löschen oder abschwächen, um grün zu werden. Ausnahme ohne Rückfrage: reine Optik-Zähltests (Partikel, Formen, Zeichenaufrufe) dürfen angepasst werden, wenn die Optik absichtlich geändert wurde; im PR steht dann, welcher Test wie und warum. Tests zu Spiel-Logik, Balancing, perfektem Spiel und Eingabe sowie jedes Löschen oder Abschwächen einer Prüfung entscheidet der Mensch.
