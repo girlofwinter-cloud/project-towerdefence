@@ -1090,6 +1090,15 @@ Nachtrag: Beide Albtraum-Entwürfe als Design-Artefakt (https://claude.ai/artifa
 - Korrektur Mensch (gleicher Tag): Standard doch nur Variante 1; Orchestrator fragt vor dem designer-Auftrag, ob zusätzlich Variante 2 (zweiter designer, frei) gewünscht ist.
 - Ergänzung Mensch: Variante 1 schon mutig und kreativ (freie Variante war oft besser), Hindernisse/große Elemente im Feld erlaubt (GESCHMACK §2 gelockert, Welle-20-perfekt bleibt).
 
+## 2026-12-11 · Brief Wiese neu (grillme, orchestrator)
+- Ergebnis: Brief `docs/design/briefs/wiese-neu.md`, Idee B-308 in `docs/IDEEN.md`.
+- Entscheidungen: Frühlingsmorgen, Stimmungsbild heutige Wiese, Story frei (designer), Weg und Wasser gleich, Hindernisse frei, eine Variante, Albtraum später.
+- Tests: keine (nur Doku).
+
+## 2026-12-11 · Wiese neu V1 (designer, orchestrator)
+- Ergebnis: Szene, Bewegung, 12 Figuren, Generator unter `docs/design/export/wiese/`, Bauvorlage `elemente/Karte-Wiese-Neu.md`, Index 2f. Story "Aufbruch in Lindenbach". 17 Hindernis-Kacheln (vorher 2), 211 Bauplätze (vorher 225).
+- Entscheidungen: eine Runde, eine Variante (designer Sonnet, 81 Tool-Aufrufe, ca. 300 k Tokens, 16 min). Einbau und Hindernis-Logik offen, Mensch entscheidet nach Spieltest.
+- Tests: keine (nur Doku/Export).
 ## 2026-12-11 Zangenangriff Erntefest (Variante B) in Normal und Albtraum (Branch agent/brief-zangenangriff-erntefest)
 - Umgesetzt: Szenen `src/scenes/fork-scene.js` und `fork-nightmare-scene.js` (aus den Exportdateien erzeugt), Bewegung `src/painted-fork.js` (Klassen der Küstenwache), `MAPS.fork`: 56 Hindernisse (13 Gruppen), 167 Bauplätze, `scene: 'fork'`; Albtraum "Fest verwüstet" ersetzt die verbrannte Steppe (`nm-maps/fork.js` nur noch Rückfall-Palette).
 - Tests: neu `tests/fork-erntefest.test.js`, e2e `tests/e2e/fork-erntefest.test.mjs` (grün), `test:balance` grün; angepasst: B-103, canBuild-Fork, Bau-Meldung, Bauplatzzahl 219 -> 167, B-261 (fork aus Tageseffekten/Teilchenzahl). Gelöscht mit Freigabe des Menschen (11.12.): 3 Tests zur alten Steppe (decor B-204, nm-maps-k1 B-197 Wegrisse, nm-maps-k2 B-194 Marken).

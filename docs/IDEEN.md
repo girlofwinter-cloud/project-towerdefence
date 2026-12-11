@@ -778,3 +778,8 @@ Freigegeben am 28.11.2026: als B-249 bis B-252 in `docs/BACKLOG.md` (umnummerier
 - Idee: Zangenangriff komplett neu gemalt, Qualität wie Küstenwache/Weihnachtsdorf; Theme: Erntefest im Herbstdorf, Monster brechen aus zwei Richtungen ein. Zwei Varianten: A logik-gleich, B mutig mit neuen Hindernissen im Feld. Neue Karten haben künftig immer Theme/Story. Brief: `docs/design/briefs/zangenangriff-erntefest.md`.
 - Akzeptanz: Dorf und Fest auf den ersten Blick; Qualität wie Küstenwache; geprüft bei 1280/1920/2560/844; bei B Welle 20 ohne Lebensverlust möglich, Mensch entscheidet nach Spieltest.
 - Albtraum (11.12., /entwurf): "Fest verwüstet" als Mondnacht mit Kürbislaternen, Delta auf Normal-B, fertig als Entwurf (Szene, Bewegung, Fläche); Bauvorlage `docs/design/elemente/Karte-Zangenangriff-Erntefest-Albtraum.md`, Brief `docs/design/briefs/zangenangriff-erntefest-albtraum.md`. Einbau erst nach Wahl und Logik-Freigabe von Normal-B, nur Testserver.
+
+### B-308: Wiese neu malen mit Theme (erste Karte)
+- Status: vorschlag
+- Idee: Wiese (`meadow`, Startkarte) komplett neu gemalt, Qualität wie Küstenwache/Erntefest; heller Frühlingsmorgen, Weg/Fluss/See/Brücken logisch gleich, neue Hindernisse im Feld erlaubt, Story erfindet der designer. Eine Variante, Albtraum später. Brief: `docs/design/briefs/wiese-neu.md`.
+- Akzeptanz: Eingang, Ziel und Weg auf den ersten Blick klar; Qualität wie Küstenwache; geprüft bei 1280/1920/2560/844; Welle 20 ohne Lebensverlust möglich, Mensch entscheidet nach Spieltest.

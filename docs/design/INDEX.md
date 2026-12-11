@@ -41,6 +41,9 @@ Bauvorlage `vorlagen/Karten-Weihnachtsdorf-Tannennacht.md`, Szene-SVG `weihnacht
 ## 2e. Zangenangriff Erntefest (Normal-B und Albtraum "Fest verwüstet"): `docs/design/export/zangenangriff/`
 Normal-B: `zangenangriff-b-scene.svg`, `-b-motion.json`, `-b-figures/`, Generator `zangenangriff-b-quelle/`; Bauvorlage `elemente/Karte-Zangenangriff-Erntefest.md`. Albtraum (Mondnacht mit Kürbislaternen, Delta auf Normal-B): `zangenangriff-b-albtraum-scene.svg`, `-motion.json`, `-figures/`, Generator `zangenangriff-b-albtraum-quelle/` (`grade.mjs` = Tag-zu-Nacht-Mapping mit Schutzliste für Licht, `nacht.mjs` = neue Teile), Vorschauen `vorschau-b-albtraum/`. Bauvorlage `elemente/Karte-Zangenangriff-Erntefest-Albtraum.md`, Brief `briefs/zangenangriff-erntefest-albtraum.md`, Farbvorschau `farbvorschau-zangenangriff-b.json`. Fläche (A, B, B-Albtraum): https://claude.ai/artifact/5ejrn5ycaMo7JC2gEpwRCs. Neue Teile Albtraum (wiederverwendbar für Nachtkarten): Kürbislaterne mit 4 Gesichtern, Lagerfeuer-Rest, Strichschrift-Schild, `kraehe`, `fahne-zerfetzt`, `lampion-nacht`, `rauch-faden-nacht`, `muehlenfluegel-nacht`, umgeworfene Tafel/Bank/Festtisch, liegende Instrumente.
 
+## 2f. Wiese neu V1 "Aufbruch in Lindenbach" (B-308): `docs/design/export/wiese/`
+Szene `wiese-v1-scene.svg`, `wiese-v1-motion.json`, `wiese-v1-figures/` (12 animierte Teile), Generator `wiese-v1-quelle/`; Bauvorlage `elemente/Karte-Wiese-Neu.md`; Fläche https://claude.ai/artifact/8KK54G2m4TJ84E4NYb815h. 17 Hindernis-Kacheln (Mühle, Linde, Koppel, Torturm ...), 211 Bauplätze. Wiederverwendbar: Wassermühle, Planwagen, Ochse, Koboldstein, Schafkoppel, Bienenstand, Holzbrücke. Einbau und Logik-Freigabe offen.
+
 ## 3. Karten-Referenz (Maßstab): `docs/design/karten-referenz/`
 `STILREGELN.md` + `wiese.jpg`, `wiese-albtraum.jpg`, `nachtfriedhof.jpg`, `grandprix-albtraum.jpg`. Original-HTMLs in Claude Design nie ganz lesen.
 
