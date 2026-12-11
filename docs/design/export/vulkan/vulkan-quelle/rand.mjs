@@ -40,6 +40,8 @@ export function hinten(S, cl) {
   feuerberg(S);
   glutsee(S);
 }
+// Lavastrom vom Krater die rechte Flanke hinab in den Glutsee (nur Rand, x > 850, berührt keine Feldkachel)
+export const stromCl = () => rpoly([[1010, 30], [1004, 90], [1016, 150], [996, 230], [1012, 320], [990, 400], [968, 470], [944, 524]], 16, 6);
 function feuerberg(S) {
   const by = 336;
   S.ell(1000, by + 6, 270, 12, C.shade);
@@ -60,9 +62,9 @@ function feuerberg(S) {
   anim(S, 'rauch-faden', cx - 10, cy - 2, 'rise', { phase_s: 0.6, periode_s: 6, scale: 1.3 }); anim(S, 'rauch-faden', cx + 8, cy - 2, 'rise', { phase_s: 3.6, periode_s: 6, scale: 1.3 });
   S.lights.lava.push({ x: cx, y: cy + 5, r: 36, was: 'Krater Feuerberg' });
   // Lavastrom die rechte Flanke hinab zum Glutsee
-  const pts = rpoly([[1010, 30], [1040, 76], [1034, 130], [1086, 190], [1078, 262], [1112, 330], [1104, 430]], 16, 6);
-  const lay = (ex, col, o = {}) => { const e = edgesN(pts, 9 + (o.sd || 0), ex, 3, o.amp ?? 0.3); S.path(poly(e.L, e.R), col, { stroke: null, op: o.op }); };
-  lay(7, C.glow, { op: 0.12 }); lay(3.6, INK); lay(2.2, C.plate); lay(0.6, C.lvD); lay(-0.8, C.lv); lay(-2.4, C.lvC, { sd: 3, amp: 0.6 });
+  const pts = stromCl();
+  const lay = (ex, col, o = {}) => { const e = edgesN(pts, 9 + (o.sd || 0), ex, 4.2, o.amp ?? 0.3); S.path(poly(e.L, e.R), col, { stroke: null, op: o.op }); };
+  lay(8, C.glow, { op: 0.12 }); lay(3.8, INK); lay(2.4, C.plate); lay(0.8, C.lvD); lay(-0.6, C.lv); lay(-2.6, C.lvC, { sd: 3, amp: 0.6 });
   // Tor: Drachenmaul im Fels, Weg läuft hinein
   const gx = 898;
   S.path(`M858 224 L858 170 Q858 128 ${gx} 128 Q938 128 938 170 L938 224 Z`, C.stone, { sw: 3.4 });
@@ -84,21 +86,31 @@ function feuerberg(S) {
   // Steinschwelle
   S.path(`M852 226 Q898 232 944 226 L944 232 Q898 238 852 232 Z`, C.stoneD, { sw: 2.4 });
   // Geröll am Fuß
-  brocken(S, 862, by + 8, 14, 11, 401); brocken(S, 1010, by + 14, 20, 14, 402); brocken(S, 1180, by + 20, 18, 13, 403); brocken(S, 950, by + 12, 9, 7, 404);
+  brocken(S, 862, by + 8, 14, 11, 401); brocken(S, 1060, by + 14, 20, 14, 402); brocken(S, 1180, by + 20, 18, 13, 403); brocken(S, 950, by + 12, 9, 7, 404);
 }
 function glutsee(S) {
-  const cx = 1150, cy = 580;
-  S.path(blob(cx, cy, 210, 120, 41, 12, 0.08), C.glow, { stroke: null, op: 0.1 });
-  S.path(blob(cx, cy, 194, 108, 41, 12, 0.08), C.glow, { stroke: null, op: 0.12 });
-  S.path(blob(cx, cy, 178, 96, 41, 12, 0.08), C.plate, { sw: 3.4 });
-  S.path(blob(cx, cy, 170, 88, 41, 12, 0.08), C.lvD, { stroke: null });
-  S.path(blob(cx, cy, 163, 81, 41, 12, 0.08), C.lv, { stroke: null });
-  S.path(blob(cx + 6, cy - 4, 118, 52, 42, 11, 0.12), C.lvC, { stroke: null, op: 0.9 });
-  S.path(blob(cx + 14, cy - 6, 70, 28, 43, 9, 0.15), C.lvH, { stroke: null, op: 0.8 });
+  // Hindernis-See im Feld rechts unten ([18..19,11], [17..19,12..13]); keine Spiel-Lava. Ruhiger als der Fluss, mit Steinring und Goldglanz am Ufer.
+  const cx = 852, cy = 576, rx = 128, ry = 68;
+  S.path(blob(cx, cy, rx + 36, ry + 30, 41, 12, 0.05), C.glow, { stroke: null, op: 0.08 });
+  S.path(blob(cx, cy, rx + 18, ry + 14, 41, 12, 0.05), C.glow, { stroke: null, op: 0.1 });
+  S.path(blob(cx, cy, rx + 3, ry + 3, 41, 12, 0.05), C.plate, { sw: 3 });
+  S.path(blob(cx, cy, rx - 4, ry - 4, 41, 12, 0.05), C.lvD, { stroke: null });
+  S.path(blob(cx, cy, rx - 10, ry - 9, 41, 12, 0.05), C.lv, { stroke: null });
+  S.path(blob(cx + 4, cy - 2, rx * 0.72, ry * 0.62, 42, 11, 0.1), C.lvC, { stroke: null, op: 0.9 });
+  S.path(blob(cx + 10, cy - 4, rx * 0.38, ry * 0.3, 43, 9, 0.14), C.lvH, { stroke: null, op: 0.85 });
   const r = rng(61);
-  for (let i = 0; i < 7; i++) S.path(blob(cx - 150 + r() * 300, cy - 50 + r() * 100, 12 + r() * 10, 5 + r() * 3, 70 + i, 7, 0.2), C.plate, { sw: 1.8 });
-  for (let i = 0; i < 6; i++) S.circ(cx - 160 + r() * 320, cy - 60 + r() * 120, 2 + r() * 2, C.lvH, { stroke: C.lvD, sw: 1.1 });
-  S.lights.lava.push({ x: cx, y: cy, r: 120, was: 'Glutsee (nur Rand)' });
+  for (const [x, y, w, h] of [[800, 560, 11, 5], [880, 590, 13, 5.4], [850, 548, 8, 4], [826, 600, 9, 4.4]]) S.path(blob(x, y, w, h, Math.round(x), 7, 0.2), C.plate, { sw: 1.6 });
+  for (let i = 0; i < 6; i++) S.circ(780 + r() * 150, 545 + r() * 55, 1.8 + r() * 1.6, C.lvH, { stroke: C.lvD, sw: 1.1 });
+  // Steinring am Ufer (unterscheidet den See von der Spiel-Lava)
+  for (let a = 0; a < 26; a++) {
+    const t = (a / 26) * Math.PI * 2, x = cx + Math.cos(t) * (rx + 4), y = cy + Math.sin(t) * (ry + 5);
+    if (x < 745 || (y > 625)) continue;
+    brocken(S, x, y + 3, 7 + (a % 3) * 2, 5 + (a % 2) * 2, 700 + a, C.rock, C.rockL, C.rockD);
+  }
+  // Goldglanz am Ufer: Münzen, Funkeln
+  for (const [x, y] of [[760, 506], [770, 516], [748, 524], [906, 506], [930, 530]]) S.ell(x, y, 2.8, 1.7, C.goldL, { stroke: C.goldDD, sw: 0.9 });
+  anim(S, 'gold-glanz', 764, 512, 'glitzer', { phase_s: 0.7, periode_s: 3.1 }); anim(S, 'gold-glanz', 920, 516, 'glitzer', { phase_s: 1.9, periode_s: 2.7 });
+  S.lights.lava.push({ x: cx, y: cy, r: 90, was: 'Glutsee (Hindernis-See)' });
 }
 
 // Rand vorn (nach den Hindernissen): linke Aschenöde, Fackel-Tor, unten Felsen, Goldspur
@@ -127,14 +139,14 @@ export function vorn(S, cl) {
   for (let x = -330; x < 900; x += 42 + r() * 60) { if (x > 560 && x < 620) continue; if (x > 20 && x < 140) continue; const q = r(); if (q < 0.55) brocken(S, x, 628 + r() * 18, 9 + r() * 10, 7 + r() * 6, Math.round(x) + 500); else if (q < 0.8) baum(S, x, 654 + r() * 6, 0.46 + r() * 0.1); else tuft(S, x, 640 + r() * 16, 1, C.gDD); }
   for (let x = -330; x < 880; x += 260 + r() * 200) { if (x > 540 && x < 640) continue; S.add(prop('kristall', x, 650, 0.5)); }
   // --- unten rechts und rechts ---
-  for (const [x, y, w, h] of [[880, 400, 16, 12], [900, 470, 12, 9], [860, 560, 18, 13], [930, 630, 14, 10], [870, 640, 10, 8]]) brocken(S, x, y, w, h, Math.round(x + y));
-  baum(S, 878, 520, 0.85); baum(S, 906, 590, 0.8); baum(S, 868, 456, 0.74);
+  for (const [x, y, w, h] of [[884, 410, 16, 12], [920, 470, 12, 9], [1000, 560, 18, 13], [1000, 640, 14, 10], [1080, 600, 10, 8]]) brocken(S, x, y, w, h, Math.round(x + y));
+  baum(S, 1030, 600, 0.85); baum(S, 1070, 520, 0.8); baum(S, 880, 456, 0.74);
   // Goldspur vom Tor: verstreute Münzen, Kisten, Becher
   drache(S);
-  muenzen(S, 1010, 300, 22, 18); kiste(S, 952, 330, 0.8, true); kiste(S, 1000, 268, 0.8, false);
-  for (const [x, y] of [[858, 196], [842, 190], [826, 186], [868, 188], [880, 232], [966, 230], [940, 250], [960, 300], [930, 312], [850, 330]]) S.ell(x, y, 2.8, 1.7, C.goldL, { stroke: C.goldDD, sw: 0.9 });
-  gem(S, 990, 296, 2.6); gem(S, 975, 310, 2.2, '#3fa0d8', '#9ee0ff'); gem(S, 876, 258, 2, '#4ac86a', '#b8ffc8');
-  for (const [x, y, ph] of [[1000, 288, 0.2], [940, 312, 1.3], [1016, 296, 2.1], [980, 322, 0.9]]) anim(S, 'gold-glanz', x, y, 'glitzer', { phase_s: ph, periode_s: 2.8 });
+  muenzen(S, 1076, 300, 22, 18); kiste(S, 952, 330, 0.8, true); kiste(S, 1064, 262, 0.8, false);
+  for (const [x, y] of [[858, 196], [842, 190], [826, 186], [868, 188], [880, 232], [966, 230], [940, 250], [1040, 300], [930, 312], [850, 330]]) S.ell(x, y, 2.8, 1.7, C.goldL, { stroke: C.goldDD, sw: 0.9 });
+  gem(S, 1062, 296, 2.6); gem(S, 1048, 308, 2.2, '#3fa0d8', '#9ee0ff'); gem(S, 876, 258, 2, '#4ac86a', '#b8ffc8');
+  for (const [x, y, ph] of [[1072, 288, 0.2], [940, 312, 1.3], [1088, 296, 2.1], [1050, 322, 0.9]]) anim(S, 'gold-glanz', x, y, 'glitzer', { phase_s: ph, periode_s: 2.8 });
   S.lights.glanz.push({ x: 960, y: 300, r: 40, was: 'Goldhaufen am Tor' });
   // Funken über Lava (nur Positionen: Quelle für Glut-Funken)
   S.funken = [[590, 40], [590, 200], [550, 330], [590, 470], [590, 600], [231, 318], [428, 384], [751, 342], [972, 18], [330, 8], [1130, 540], [1010, 560]];

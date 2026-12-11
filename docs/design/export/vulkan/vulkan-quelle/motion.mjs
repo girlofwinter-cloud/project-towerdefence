@@ -1,6 +1,7 @@
 // Bewegungsdaten Vulkan: Klassen, Figuren, Positionen, Lichter, Effekte, Hindernisse. node motion.mjs <ausgabeordner>
 import fs from 'node:fs';
 import { build } from './scene.mjs';
+import { stromCl } from './rand.mjs';
 import { OBST, LAVA_RIVER, LAVA_POOLS, BRIDGES, FLAGS, lavaTiles, blockedSet, pathSet } from './boden.mjs';
 const out = process.argv[2]; fs.mkdirSync(out, { recursive: true });
 const K = JSON.parse(fs.readFileSync(new URL('../../kuestenwacht/animationen.json', import.meta.url), 'utf8'));
@@ -33,7 +34,9 @@ const strang = (off, sw, dash, tempo, farbe, op) => {
   const pts = []; for (let i = 0; i < rc.length; i += 3) { const a = rc[Math.max(0, i - 1)], b = rc[Math.min(rc.length - 1, i + 1)]; const tl = Math.hypot(b.x - a.x, b.y - a.y) || 1; pts.push([Math.round((rc[i].x - (b.y - a.y) / tl * off) * 10) / 10, Math.round((rc[i].y + (b.x - a.x) / tl * off) * 10) / 10]); }
   return { punkte: pts, breite: sw, strich: dash, tempo_px_s: tempo, farbe, deckkraft: op };
 };
-const lavaGlint = { hinweis: 'träge fließende Lava: je Strähne eine offene Linie (Rahmen-px), gestrichelt (strich = [Strich, Lücke] px) gezeichnet, Strichversatz wandert in Fließrichtung (Norden nach Süden) mit tempo_px_s; Linien liegen innerhalb der Lavabreite (Versatz +-8 px), nie über Weg oder Nachbarkacheln. prefers-reduced-motion: Linien stehen still.', straehnen: [strang(-7, 1.6, [9, 26], 9, '#ffe58a', 0.85), strang(0, 2.2, [14, 40], 7, '#fff0b0', 0.9), strang(6, 1.5, [7, 30], 11, '#ffe58a', 0.8), strang(-2, 1.2, [5, 22], 14, '#ffffff', 0.55)] };
+const sc = stromCl();
+const strom = (off, sw, dash, tempo, farbe, op) => { const pts = []; for (let i = 0; i < sc.length; i += 3) { const a = sc[Math.max(0, i - 1)], b = sc[Math.min(sc.length - 1, i + 1)]; const tl = Math.hypot(b.x - a.x, b.y - a.y) || 1; pts.push([Math.round((sc[i].x - (b.y - a.y) / tl * off) * 10) / 10, Math.round((sc[i].y + (b.x - a.x) / tl * off) * 10) / 10]); } return { name: 'Lavastrom Feuerberg zum Glutsee', punkte: pts, breite: sw, strich: dash, tempo_px_s: tempo, farbe, deckkraft: op }; };
+const lavaGlint = { hinweis: 'träge fließende Lava: je Strähne eine offene Linie (Rahmen-px), gestrichelt (strich = [Strich, Lücke] px) gezeichnet, Strichversatz wandert in Fließrichtung (Norden nach Süden) mit tempo_px_s; die ersten zwei Strähnen laufen auf dem Lavastrom vom Feuerberg (Krater) abwärts in den Glutsee; alle Linien liegen innerhalb der Lavabreite (Versatz +-8 px), nie über Weg oder Nachbarkacheln. prefers-reduced-motion: Linien stehen still.', straehnen: [strom(0, 1.6, [8, 24], 12, '#fff0b0', 0.9), strom(1.6, 1.1, [5, 18], 16, '#ffe58a', 0.8), strang(-7, 1.6, [9, 26], 9, '#ffe58a', 0.85), strang(0, 2.2, [14, 40], 7, '#fff0b0', 0.9), strang(6, 1.5, [7, 30], 11, '#ffe58a', 0.8), strang(-2, 1.2, [5, 22], 14, '#ffffff', 0.55)] };
 const bl = blockedSet(), P = pathSet();
 const json = {
   hinweis: 'Vulkan neu, Variante 1 "Der Drachenhort von Glutfels" (Glutabend). Koordinaten in Rahmen-px des Spiels (Feldursprung 50,50; Kachel 40), Figur-Ursprung (0,0) = Anker, optional scale und rot (Grad); Figur-Kantenlänge 140 px bei scale 1. Phase = negative Verzögerung (phase_s). Klassen aus der Küstenwacht unverändert, neue Klassen stehen mit Bewegung dabei. Zeichenreihenfolge: Szene, Figuren (in Listenreihenfolge), dann Türme, Gegner, Lebensbalken, Bauvorschau. prefers-reduced-motion: Figuren stehen in der Anfangslage, Funken, Glitzer, Feuerstoss, Rauch entfallen. Handy 844: Funken und Glitzer jede zweite Position. Keine Häuser, keine Fenster- oder Laternenlichter (Mensch 11.12.).',
@@ -46,7 +49,7 @@ const json = {
     glut: { hinweis: 'Glut-Funken als Figur glut-funke an den Positionen (Klasse funke), zusätzlich optional Partikel aus fx-system (Funken) an den Kraterrändern', farbe: '#ffb02a' },
     asche: { hinweis: 'optional sehr wenig Ascheflocken: Farbe #8a7c78, Größe 2 bis 3,5, 8 bis 12 Stück, Tempo 6 bis 10 px/s, Deckkraft 0.35, nur im Außenrand-Bereich oben und rechts, entfällt bei reduced-motion' },
   },
-  hindernisse: OBST, lavaFlussKacheln: LAVA_RIVER, lavaTuempel: LAVA_POOLS, bruecken: BRIDGES, fahnenKacheln: FLAGS, bauplaetze: 280 - P.size - bl.size - lavaTiles().length - 1,
+  hindernisse: OBST, seeHindernis: { name: 'Glutsee (Hindernis-See, keine Spiel-Lava)', kacheln: OBST['Glutsee (Hindernis-See, keine Spiel-Lava)'], hinweis: 'nur Zeichnung und Hindernis, kein Lava-Schaden; Logik entscheidet der Mensch (evtl. später echte Lava)' }, lavaFlussKacheln: LAVA_RIVER, lavaTuempel: LAVA_POOLS, bruecken: BRIDGES, fahnenKacheln: FLAGS, bauplaetze: 280 - P.size - bl.size - lavaTiles().length - 1,
   hideReduced: ['funke', 'gold-glanz', 'glut-funke', 'feuer-stoss', 'rauch-puff'],
 };
 // Hindernis-Vorschlag: obstacleGroups = OBST, obstacles = Vereinigung (Heute: [1,8] [7,1] [18,8])
