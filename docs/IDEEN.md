@@ -783,3 +783,9 @@ Freigegeben am 28.11.2026: als B-249 bis B-252 in `docs/BACKLOG.md` (umnummerier
 - Status: vorschlag
 - Idee: Wiese (`meadow`, Startkarte) komplett neu gemalt, Qualität wie Küstenwache/Erntefest; heller Frühlingsmorgen, Weg/Fluss/See/Brücken logisch gleich, neue Hindernisse im Feld erlaubt, Story erfindet der designer. Eine Variante, Albtraum später. Brief: `docs/design/briefs/wiese-neu.md`.
 - Akzeptanz: Eingang, Ziel und Weg auf den ersten Blick klar; Qualität wie Küstenwache; geprüft bei 1280/1920/2560/844; Welle 20 ohne Lebensverlust möglich, Mensch entscheidet nach Spieltest.
+
+### B-309: Eiswelt neu malen mit Theme (Normal + Albtraum)
+- Status: vorschlag
+- Idee: Eiswelt (`ice`) komplett neu gemalt, Stimmung Pirateninseln "Eisige Nordsee", kalter Tag, mutig; Weg/Bauplätze/Balancing bleiben, Story vom designer, Albtraum frei als schwerere Version. Brief: `docs/design/briefs/eiswelt-neu.md`.
+- Akzeptanz: Eingang, Ziel und Weg auf den ersten Blick klar; Qualität wie Wiese neu; geprüft bei 1280/1920/2560/844; Welle 20 ohne Lebensverlust möglich, Mensch entscheidet nach Spieltest.
+- Tests: keine (nur Doku/Export).
