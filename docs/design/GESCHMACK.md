@@ -56,3 +56,11 @@ Im Normalfall wählt der **Mensch** die beste Richtung; der Orchestrator gibt nu
 - **Themenkarten mit Mut:** große Elemente auch im Feld erlaubt (lockert Abschnitt 2), Richtwert mindestens ca. 150 Bauplätze; verdeckte Kacheln werden Hindernisse (Mensch entscheidet, Welle 20 perfekt bleibt möglich).
 - **Zwei Versionen = zwei verschiedene Welten**, nicht dasselbe Feld mit anderem Rand; nur wenn die Richtung offen ist.
 - **Wegvorschläge immer als Bild** vorlegen; Wegformen, die an Symbole erinnern (Kreuz mit Haken), vermeiden.
+
+## 10. Qualitäts-Rezept (Zangenangriff-Erntefest, Mensch 11.12.: "genau so wie ich es mir vorgestellt habe")
+Maßstab-Bilder: `karten-referenz/zangenangriff-a.png` (zurückhaltend) und `zangenangriff-b.png` (mutig). Was es gebracht hat, bei jeder neuen Karte wiederholen:
+- **Theme/Story ist Pflicht im Brief:** eine Welt mit Geschichte (Fest mitten im Angriff), nicht nur Weg mit Anfang und Ende; der designer darf Erzählendes dazudesignen und listet es mit Namen.
+- **Zwei Varianten = zwei Grade an Mut** auf demselben festen Weg: A logik-gleich (hier: Hindernisse zu Erzählstücken umgedeutet, Story im Rand), B frei im Feld (neue Hindernis-Kacheln, Mensch entscheidet die Logik nach dem Spieltest).
+- **Auftrag vollständig:** Brief, Weg als Kachelbild (`node tools/raster-weg.mjs <ziel.png> 60 <kartenId>`), Palette, Wiederverwendungsliste, Maßstab-Karten nach Namen (Küstenwache, Weihnachtsdorf), Abnahme bei 1280/1920/2560/844, eine Runde.
+- **Zwei designer parallel** (je eine Variante) in einem gemeinsamen Claude-Design-Artefakt: Artefakt vorher vom Orchestrator anlegen, jeder fasst nur seine Dateien an, `canvas.json` vor jeder Änderung neu lesen.
+- **Bekannte Schwächen vorab nennen lassen** (hier: HUD verdeckt bei 1280 Randteile, Spuren sehen nach Händen aus); der Orchestrator sieht die Szene selbst an.

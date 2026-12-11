@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Zangenangriff Variante A</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+button{font-family:inherit;font-size:14px;font-weight:600;border:2px solid #2b1a10;border-radius:10px;min-height:44px;padding:0 14px;cursor:pointer}
+@keyframes wave{0%{transform:scale(1,1)}100%{transform:scale(0.9,1.08)}}
+@keyframes spin{0%{transform:rotate(0deg)}100%{transform:rotate(360deg)}}
+@keyframes rise{0%{opacity:0;transform:translate(0,0) scale(0.6)}15%{opacity:0.9}100%{opacity:0;transform:translate(40px,-60px) scale(1.5)}}
+@keyframes flick{0%{transform:scale(1,1)}100%{transform:scale(0.88,1.14)}}
+@keyframes drift{0%{transform:translate(0,0)}100%{transform:translate(18px,-6px)}}
+@keyframes glitzer{0%{opacity:0.1}50%{opacity:1}100%{opacity:0.1}}
+@keyframes walk{0%{transform:translateY(0)}100%{transform:translateY(46px)}}
+.a-wave{animation:wave 1.2s ease-in-out infinite alternate;transform-origin:50% 50%}
+.a-spin{animation:spin 24s linear infinite}
+.a-rise{animation:rise 6s linear infinite}
+.a-flick{animation:flick 0.5s ease-in-out infinite alternate;transform-origin:50% 50%}
+.a-drift{animation:drift 9s ease-in-out infinite alternate}
+.a-glitzer{animation:glitzer 3s ease-in-out infinite}
+.a-walk{animation:walk 12s ease-in-out infinite alternate}
+@media (prefers-reduced-motion: reduce){img{animation:none !important}}
+</style>
+</helmet>
+<div style="width: 1280px; height: 960px; position: relative; overflow: hidden; background: #f3ead2; font-family: system-ui, sans-serif; color: #2b1a10">
+  <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 16px; min-height: 64px; box-sizing: border-box">
+    <div style="font-size: 18px; font-weight: 700; margin-right: 12px">Zangenangriff, Variante A (logik-gleich): Erntefest im Angriff</div>
+    <sc-for list="{{ modes }}" as="m" hint-placeholder-count="4">
+      <button aria-label="{{ m.label }}" onClick="{{ m.pick }}" style="background: {{ m.bg }}; color: {{ m.color }}">{{ m.label }}</button>
+    </sc-for>
+    <sc-for list="{{ toggles }}" as="t" hint-placeholder-count="3">
+      <button aria-label="{{ t.label }}" onClick="{{ t.pick }}" style="background: {{ t.bg }}; color: {{ t.color }}">{{ t.label }}</button>
+    </sc-for>
+  </div>
+  <div style="position: relative; overflow: hidden; margin: 0 auto; background: #aea84c; width: {{ stage.w }}px; height: {{ stage.h }}px">
+    <img src="{{ sceneUrl }}" alt="Szene Zangenangriff A" style="position: absolute; max-width: none; left: {{ scene.left }}px; top: {{ scene.top }}px; width: {{ scene.w }}px; height: {{ scene.h }}px">
+    <sc-for list="{{ tiles }}" as="t" hint-placeholder-count="2">
+      <div style="position: absolute; left: {{ t.l }}px; top: {{ t.t }}px; width: {{ t.w }}px; height: {{ t.h }}px; background: {{ t.bg }}; box-sizing: border-box; border: 1px solid rgba(0,0,0,0.25)"></div>
+    </sc-for>
+    <sc-for list="{{ figs }}" as="a" hint-placeholder-count="2">
+      <img class="{{ a.cls }}" src="{{ a.src }}" alt="" style="position: absolute; max-width: none; pointer-events: none; left: {{ a.l }}px; top: {{ a.t }}px; width: {{ a.w }}px; height: {{ a.w }}px; animation-delay: {{ a.delay }}; animation-play-state: {{ a.play }}">
+    </sc-for>
+    <sc-for list="{{ dots }}" as="d" hint-placeholder-count="2">
+      <div style="position: absolute; border-radius: 50%; background: #5fbf3a; border: 2px solid #222; box-sizing: border-box; left: {{ d.l }}px; top: {{ d.t }}px; width: {{ d.w }}px; height: {{ d.h }}px"></div>
+    </sc-for>
+    <sc-for list="{{ towers }}" as="w" hint-placeholder-count="2">
+      <div style="position: absolute; border-radius: 6px; background: #8fa3b8; border: 3px solid #222; box-sizing: border-box; left: {{ w.l }}px; top: {{ w.t }}px; width: {{ w.w }}px; height: {{ w.h }}px"></div>
+    </sc-for>
+  </div>
+  <div style="padding: 8px 16px; font-size: 14px">{{ info }}</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":960}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const D = __DATA__;
+    const st = Object.assign({ mode: 'normal', grid: false, towers: false, motion: true }, this.state || {});
+    const M = { breit: [1173.3, 660, -136.7, 0, 'Breitbild 2560'], normal: [1056, 660, -78, 0, 'Fenster 1280'], handy: [1428, 660, -264, 0, 'Handy 844'], ganz: [1580, 680, -340, -10, 'Ganze Szene'] };
+    const [vw, vh, vx, vy] = M[st.mode];
+    const sw = st.mode === 'handy' ? 844 : 1280;
+    const k = sw / vw;
+    const stage = { w: Math.round(vw * k), h: Math.round(vh * k) };
+    const scene = { left: Math.round(-(vx + 340) * k * 10) / 10, top: Math.round(-(vy + 10) * k * 10) / 10, w: Math.round(1580 * k * 10) / 10, h: Math.round(680 * k * 10) / 10 };
+    const sx = (x) => (x - vx) * k, sy = (y) => (y - vy) * k;
+    const modes = Object.keys(M).map((id) => ({ label: M[id][4], bg: id === st.mode ? '#8f3a22' : '#fff', color: id === st.mode ? '#fff' : '#2b1a10', pick: () => this.setState({ mode: id }) }));
+    const toggles = [
+      { label: 'Raster', on: st.grid, pick: () => this.setState({ grid: !st.grid }) },
+      { label: 'Türme', on: st.towers, pick: () => this.setState({ towers: !st.towers }) },
+      { label: 'Bewegung', on: st.motion, pick: () => this.setState({ motion: !st.motion }) },
+    ].map((t) => ({ label: t.label + (t.on ? ': an' : ': aus'), bg: t.on ? '#4e6a30' : '#fff', color: t.on ? '#fff' : '#2b1a10', pick: t.pick }));
+    const blocked = new Set(Object.values(D.obst).flat().map((p) => p[0] + ',' + p[1]));
+    const tiles = [], towers = [], dots = [];
+    for (let c = 0; c < 20; c++) for (let r = 0; r < 14; r++) {
+      const key = c + ',' + r, x = 50 + 40 * c, y = 50 + 40 * r;
+      const isPath = D.path.indexOf(key) >= 0, isB = blocked.has(key), isF = D.flags.indexOf(key) >= 0;
+      if (st.grid && (isPath || isB || isF)) tiles.push({ l: sx(x), t: sy(y), w: 40 * k, h: 40 * k, bg: isPath ? 'rgba(40,90,255,0.30)' : isB ? 'rgba(235,40,40,0.38)' : 'rgba(230,0,190,0.45)' });
+      if (st.towers) {
+        if (isPath) dots.push({ l: sx(x + 12), t: sy(y + 12), w: 16 * k, h: 16 * k });
+        else if (!isB && !isF) {
+          const adj = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1], [1, -1], [-1, 1]].some((d) => D.path.indexOf((c + d[0]) + ',' + (r + d[1])) >= 0);
+          if (adj) towers.push({ l: sx(x + 6), t: sy(y + 6), w: 28 * k, h: 28 * k });
+        }
+      }
+    }
+    const figs = D.pos.map((p) => { const s = p.scale || 1, w = 140 * s * k; return { src: D.url[p.figur], cls: 'a-' + p.klasse, w, l: sx(p.x) - w / 2, t: sy(p.y) - w / 2, delay: (p.phase_s || 0) + 's', play: st.motion ? 'running' : 'paused' }; });
+    return { stage, scene, modes, toggles, tiles, towers, dots, figs, sceneUrl: D.url.scene, info: 'Raster: blau = Weg (__NPATH__ Kacheln), rot = die 4 Hindernisse (Festbaum [10,1], Brunnen [11,2], Heuwagen [15,11], Strohmann [1,6]), magenta = Wellenfahnen. 219 Bauplätze, Weg und Hindernisse unverändert.' };
+  }
+}
+</script>
+</body>
+</html>
