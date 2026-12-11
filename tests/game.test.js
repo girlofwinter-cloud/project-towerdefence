@@ -899,7 +899,9 @@ test('B-103: jede Karte hat 2 bis 4 Hindernisse, nie auf Weg/Tor/Ziel, canBuild 
       .map(([c, r]) => [Math.min(COLS - 1, Math.max(0, c)), Math.min(ROWS - 1, Math.max(0, r))]);
     for (const [c, r] of m.obstacles) {
       assert.ok(!s.blocked.has(`${c},${r}`), `${id} ${c},${r} auf dem Weg`);
-      for (const [ec, er] of ends) assert.ok(Math.max(Math.abs(ec - c), Math.abs(er - r)) > 1, `${id} ${c},${r} an Tor/Ziel ${ec},${er}`);
+      // Mensch 11.12.: Wiese neu darf Torturm [19,10] und Wachhaus [19,12] direkt neben dem Ziel [19,11] haben (Brief wiese-neu)
+      const torNah = id === 'meadow' && c === 19 && (r === 10 || r === 12);
+      if (!torNah) for (const [ec, er] of ends) assert.ok(Math.max(Math.abs(ec - c), Math.abs(er - r)) > 1, `${id} ${c},${r} an Tor/Ziel ${ec},${er}`);
       const res = canBuild(s, c, r);
       assert.equal(res.ok, false, `${id} ${c},${r} bebaubar`);
       assert.match(res.reason, /Baum|Fels|Reifenstapel|Berg|Gebäude|Findling/); // race: Reifenstapel (Mensch, 04.12.); mine: Berg (B-282); fork: Gebäude (Erntefest)
