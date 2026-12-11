@@ -1112,3 +1112,8 @@ Nachtrag: Beide Albtraum-Entwürfe als Design-Artefakt (https://claude.ai/artifa
 - Szenen src/scenes/meadow-scene.js und meadow-nightmare-scene.js (aus Export wiese/ und wiese-albtraum/), Bewegung src/painted-meadow.js (neue Klassen swing, summ, blatt, blink in MEADOW_MOTION, Handy-Auswahl compact), 17 Hindernisse als obstacleGroups, 211 Bauplätze; nm-maps/meadow.js nur noch Rückfall-Palette.
 - Doppelzeichnen: Karten mit theme.painted.scene werden über rasterizeScene gezeichnet, render-painted.js (Fluss/See/Brücke/Burg) läuft für Wiese nicht mehr; alte Rand-Deko-Tests (B-195) angepasst, neue Tests tests/meadow-lindenbach.test.js.
 - Offen: B-103 (Hindernisse nie neben Tor/Ziel) rot, da Torturm [19,10] und Wachhaus [19,12] das Ziel [19,11] flankieren; Mensch entscheidet.
+
+## Brief Eiswelt neu (Branch agent/brief-eiswelt-neu, 11.12.)
+- Rolle orchestrator: /grillme zur Eiswelt; Brief `docs/design/briefs/eiswelt-neu.md`, Idee B-309 in IDEEN.md (vorschlag).
+- Entscheidungen: Optik neu bei gleichem Weg, Normal + Albtraum, Stimmung Eisige Nordsee, kalter Tag, mutig, nur V1.
+- Nächster Schritt: /design nach Brief, nur Testserver.
