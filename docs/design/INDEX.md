@@ -47,6 +47,12 @@ Szene `wiese-v1-scene.svg`, `wiese-v1-motion.json`, `wiese-v1-figures/` (12 anim
 ## 2g. Wiese Albtraum neu "Der Fluch von Lindenbach": `docs/design/export/wiese-albtraum/`
 Delta auf Wiese neu (2f): `wiese-albtraum-scene.svg`, `-motion.json`, `-figures/` (15 Teile), Generator `wiese-albtraum-quelle/` (`nacht.mjs` = Formen des alten Wiese-Albtraums 1:1 aus `nm-maps/meadow.js`, `grade.mjs` = Nachtton, `objekte.mjs`/`rand.mjs` = verfluchte Fassung der Wiese-neu-Bauten); Bauvorlage `elemente/Karte-Wiese-Albtraum-Neu.md` (ersetzt `Karte-Wiese-Albtraum.md` beim Einbau), Brief `briefs/wiese-albtraum-neu.md`; Fläche (Board "Albtraum", Schalter Referenz Normal): https://claude.ai/artifact/8KK54G2m4TJ84E4NYb815h. Neue Teile: `muehlrad-kaputt`, `schaukel-alt`, `fahne-zerfetzt`, `biene-geist`, `blatt-geist`, `augenpaar` (Klasse `blink`), `gluehwuermchen`, `pilzschein`; wiederverwendbar: Spukbaum-Rand (`nm()`/`spukBaum()` mit "lite"), `laterneGeist`, `fensterLicht`, `insel` (kleiner Lichthof), `netz`, `moosFaden`. 17 Hindernis-Kacheln wie Normal, 211 Bauplätze. Einbau offen.
 
+## 2h. Eiswelt neu V1 "Eishafen Frostmark" (B-309): `docs/design/export/eiswelt/`
+Szene `eiswelt-scene.svg`, `eiswelt-motion.json`, `eiswelt-figures/` (6 animierte Teile), Generator `eiswelt-quelle/`; Bauvorlage `elemente/Karte-Eiswelt-Neu.md`; Brief `briefs/eiswelt-neu.md`; Fläche https://claude.ai/artifact/2bbaxss4U98PBuFCGfh3eZ. 38 Hindernis-Kacheln (Alter Berg, Kristallgrotte, Frostbrecher-Schiff, Hafenbucht, Frostfeuer ...), 197 Bauplätze. Neue Teile: `haus`, `schlitten`, `hund`, `robbe`, `eisblock`, `eisglitzer`, `fahne-frost`, Klassen `flacker`/`tauchen`; wiederverwendbar: Küstenwald-Rand, Dorf Frostmark, Eisklippen. Einbau und Logik-Freigabe offen.
+
+## 2i. Eiswelt Albtraum neu "Die Ewige Nacht von Frostmark": `docs/design/export/eiswelt-albtraum/`
+Delta auf 2h: `eiswelt-albtraum-scene.svg`, `-motion.json`, `-figures/` (11 Teile); Bauvorlage `elemente/Karte-Eiswelt-Albtraum-Neu.md`; Fläche (Board "Albtraum", Schalter Referenz Normal) wie 2h. Neue Teile: `statue` (Eingefrorene), Frostportal, `eisgeist`, `fledermaus-eis`, `frostfunke`, `nebel-band-eis`, `augenpaar-eis`, `flamme-kalt`; Nachtgrade `grade.mjs`. Einbau offen.
+
 ## 3. Karten-Referenz (Maßstab): `docs/design/karten-referenz/`
 `STILREGELN.md` + `wiese.jpg`, `wiese-albtraum.jpg`, `nachtfriedhof.jpg`, `grandprix-albtraum.jpg`. Original-HTMLs in Claude Design nie ganz lesen.
 
@@ -56,7 +62,7 @@ Delta auf Wiese neu (2f): `wiese-albtraum-scene.svg`, `-motion.json`, `-figures/
 - Icons (`icons/`): faehigkeit-kaelte, faehigkeit-meteor, faehigkeit-reparatur, hud-gold u. a.
 
 ## 5. Briefs: `docs/design/briefs/`
-Je Karte ein Brief (inkl. Albtraum): bergwerk, bergwerk-albtraum, grandprix-albtraum, kuestenwacht, zangenangriff-erntefest, zangenangriff-erntefest-albtraum, piraten, piraten-albtraum, wiese-neu, wiese-albtraum-neu; `buecher-uebersicht.md`.
+Je Karte ein Brief (inkl. Albtraum): bergwerk, bergwerk-albtraum, grandprix-albtraum, kuestenwacht, zangenangriff-erntefest, zangenangriff-erntefest-albtraum, piraten, piraten-albtraum, wiese-neu, wiese-albtraum-neu, eiswelt-neu; `buecher-uebersicht.md`.
 
 ## 6. Bauvorlagen (Elemente): `docs/design/elemente/<ID>.md`
 Format: `.claude/skills/design/bauvorlage-format.md`. Eine Zeile je Datei (Überschrift gekürzt); ähnliche Karte = Ausgangspunkt für das Delta.
@@ -116,6 +122,8 @@ Format: `.claude/skills/design/bauvorlage-format.md`. Eine Zeile je Datei (Über
 | Karte-Rennstrecke | Karte-Rennstrecke: neue Karte `race`, Grand-Prix-Ring: Asphaltstrecke mit Curbs, Startaufstellung und Zielbogen auf dem Wiesenboden, Tribüne |
 | Karte-Vulkan-Albtraum | (B-199): Vulkan im Albtraum: Verbrannte Erde mit viel Lava (Stil B): schwarzrote Kruste, Lavaseen, Lavafall und Lavast |
 | Karte-Wellenfahne | (Rest von G5): Wellenzahl auf der Fahne, Fahne klickbar |
+| Karte-Eiswelt-Neu | Eiswelt als kalter Tag im "Eishafen Frostmark": 38 Hindernis-Kacheln, Eisstraße, Frostmark-Tor, 197 Bauplätze |
+| Karte-Eiswelt-Albtraum-Neu | Eiswelt im Albtraum "Die Ewige Nacht von Frostmark": Delta auf Eiswelt neu, Eingefrorene, Frostportal, Geisterfeuer |
 | Karte-Wiese-Albtraum-Neu | Wiese im Albtraum "Der Fluch von Lindenbach": Mondnacht im Nebelmoor, Delta auf Wiese neu, 17 Hindernis-Kacheln verfallen/verflucht, Spukbaum-Rand, Leuchtfeuer am Lindentor, 211 Bauplätze |
 | Karte-Wiese-Albtraum | (B-195, wird durch Karte-Wiese-Albtraum-Neu ersetzt): Wiese im Albtraum: Verfluchter Wald (Stil A) mit verdrehten Spukbäumen, Augenbüschen, Leuchtpilzen, Mondlicht  |
 | Karte-Zangenangriff-Erntefest | Zangenangriff als Herbstdorf im Erntefest, zwei Varianten (A zurückhaltend, B mutig) |

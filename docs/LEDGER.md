@@ -1117,3 +1117,7 @@ Nachtrag: Beide Albtraum-Entwürfe als Design-Artefakt (https://claude.ai/artifa
 - Rolle orchestrator: /grillme zur Eiswelt; Brief `docs/design/briefs/eiswelt-neu.md`, Idee B-309 in IDEEN.md (vorschlag).
 - Entscheidungen: Optik neu bei gleichem Weg, Normal + Albtraum, Stimmung Eisige Nordsee, kalter Tag, mutig, nur V1.
 - Nächster Schritt: /design nach Brief, nur Testserver.
+
+## Eiswelt neu: Design Normal + Albtraum (Branch agent/design-eiswelt-neu, 11.12.)
+- Rolle designer: V1 "Eishafen Frostmark" und Albtraum "Die Ewige Nacht von Frostmark", Szene-SVG, Motion, Figuren, Bauvorlagen, Index 2h/2i; Fläche https://claude.ai/artifact/2bbaxss4U98PBuFCGfh3eZ.
+- 38 Hindernis-Kacheln (vorher 3), 197 Bauplätze; Logik und Balancing erst nach Spieltest (Mensch). Mensch hat das Design abgenommen; Einbau durch developer in neuer Sitzung, nur Testserver.
