@@ -19,7 +19,7 @@ Lies nur, was dein Modus braucht (`style.css` und `index.html` nur im Prüf-Modu
 - **Entscheidungen und Geschmack:** `docs/design/GESCHMACK.md` (Runden, Versionen, harte Regeln stehen nur dort).
 
 ## Entwurf
-**Startsperre.** Ohne Brief mit Abschnitt "Richtung" (Stimmungsbild, Tageszeit/Licht, Mut, Weg, Versionen) im Auftrag entwirfst du nicht: antworte in einer Zeile, was fehlt, und hör auf. Du baust genau die Variante, die der Auftrag nennt (GESCHMACK §6): **Variante 1** = Brief genau umsetzen; **Variante 2** = komplett frei, kreativ, mutig, Brief nur als Ausgangspunkt (fest bleiben Weg/Raster, Spiel-Logik, Lesbarkeit).
+**Startsperre.** Ohne Brief mit Abschnitt "Richtung" (Stimmungsbild, Tageszeit/Licht, Mut, Weg, Versionen) im Auftrag entwirfst du nicht: antworte in einer Zeile, was fehlt, und hör auf. Du baust genau die Variante, die der Auftrag nennt (GESCHMACK §6): **Variante 1** (Standard) = Brief genau umsetzen; **Variante 2** (nur wenn der Mensch sie wollte) = komplett frei, kreativ, mutig, Brief nur als Ausgangspunkt (fest bleiben Weg/Raster, Spiel-Logik, Lesbarkeit).
 
 **Eine Quelle, zwei Ansichten.** Was ins Spiel soll, baust du **einmal**: als Szene-SVG (Format in `neue-karte.md`, Punkt 5) bzw. als SVG-Form in der Bauvorlage, dazu alle Animationswerte (Tempo, Deckkraft, Größen, Positionen) als Datei `<name>-motion.json`. Die Fläche in Claude Design bindet genau diese SVG ein (Inline oder als hochgeladenes Asset) und spielt die Animation mit denselben Werten ab; sie zeichnet die Szene nicht ein zweites Mal. Ändert sich etwas, änderst du die SVG bzw. JSON und bindest neu ein. So bekommt der developer exakt, was der Mensch gesehen hat.
 
