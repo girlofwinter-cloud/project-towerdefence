@@ -11,7 +11,7 @@ Zweck: Der designer ist der teuerste Schritt. Alles, was sich vorher klären, me
 6. **Maßstab:** 2 bis 3 Referenzbilder aus `docs/design/karten-referenz/` (Pfade), die Niveau und Machart vorgeben.
 7. **Anker und Maße für Skins:** Tabelle je Gegnertyp (Anker, Größe, Zeichenfläche), erzeugt aus dem Baukasten (B-300), nicht vom designer erfunden.
 8. **Abnahmeliste mit messbaren Punkten** (Checkliste unten); der designer prüft sie selbst, bevor er meldet.
-9. **Variante im Auftrag:** jeder Auftrag nennt, welche Variante er baut (GESCHMACK §6): Variante 1 nach Brief (Standard), Variante 2 frei und mutig von einem zweiten designer (nur wenn der Mensch sie wollte). Für Variante 2 nennt der Auftrag nur, was **fest** bleibt (Weg/Raster, Spiel-Logik, Lesbarkeit); alles andere ist frei.
+9. **Variante im Auftrag:** jeder Auftrag nennt, welche Variante er baut (GESCHMACK §6): Variante 1 nach Brief, aber mutig und kreativ (Standard), Variante 2 frei und mutig von einem zweiten designer (nur wenn der Mensch sie wollte). Für Variante 2 nennt der Auftrag nur, was **fest** bleibt (Weg/Raster, Spiel-Logik, Lesbarkeit); alles andere ist frei.
 10. **Liefer-Format:** eine Szene-SVG plus `-motion.json` je Version (einzige Quelle, die Fläche bindet sie ein) plus eine Skin-SVG; Ziel, Dateinamen, Kürzungen im Bericht (höchstens 30 Zeilen).
 
 ## Abnahme-Checkliste (messbar, vom designer vor der Meldung abgehakt, vom Orchestrator stichprobenartig gegengeprüft)

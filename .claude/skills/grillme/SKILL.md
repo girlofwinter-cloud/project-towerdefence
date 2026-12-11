@@ -21,7 +21,7 @@ Ziel: geteiltes Verständnis, bevor irgendwer zeichnet oder baut. Kein Code, kei
    - **Modus/Mechanik:** Regeln, Zusammenspiel mit Türmen/Gegnern/Albtraum, Balancing-Ziel, wie wird es gemessen?
    - **Richtung (Pflicht bei Karte und Optik, vor allem anderen Optischen; Lehre Weihnachtsdorf 08.12.: 4 Runden, weil die Richtung erst nach den Entwürfen klar wurde):**
      - **Stimmungsbild aus Vorhandenem:** "Welches vorhandene Bild trifft die Stimmung?" Optionen aus bestehenden Karten, Albtraum-Entwürfen und `docs/design/karten-referenz/` (z. B. "Nacht wie Geisterflotte, Stil wie Pirateninseln"). Kein neues Zeichnen dafür.
-     - **Eckdaten fest:** Tageszeit und Licht, Mut (große Elemente im Feld ja/nein, Richtwert Bauplätze), Wegform (immer als Bild zeigen), Farbrichtung fest oder frei.
+     - **Eckdaten fest:** Tageszeit und Licht, Mut (Standard mutig: große Elemente und Hindernisse im Feld erlaubt; nur nachfragen, ob der Mensch es ausnahmsweise ruhig will; Richtwert ca. 150 Bauplätze), Wegform (immer als Bild zeigen), Farbrichtung fest oder frei.
      - **Richtung:** So genau wie möglich festhalten; sie gilt für Variante 1. Zum Schluss fragen: "Willst du zusätzlich Variante 2 (zweiter designer, komplett frei und mutig)?" (GESCHMACK §6).
    - **Optik:** Referenzen (Karten-Referenz, Stil 1, Design-System "Gemalt und warm"), Desktop und Handy, was soll man auf den ersten Blick sehen?
    - **Erfolg:** Woran erkennen wir, dass es gelungen ist? Was ist die kleinste Version, die man ausprobieren kann?
