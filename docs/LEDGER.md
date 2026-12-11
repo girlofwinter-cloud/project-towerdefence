@@ -1074,6 +1074,15 @@ Nachtrag: Beide Albtraum-Entwürfe als Design-Artefakt (https://claude.ai/artifa
 - Ergebnis: Brief `docs/design/briefs/zangenangriff-erntefest.md`, Idee B-307 in `docs/IDEEN.md`; Theme-Pflicht für neue Karten festgehalten.
 - Entscheidungen: Erntefest mitten im Angriff, goldener Nachmittag, zwei Varianten (A logik-gleich, B mutig mit freien Hindernissen), Albtraum später mitmalen.
 - Grenzen: nur Doku, kein Code, kein designer-Aufruf.
+
+## 2026-12-11 · Entwurf Zangenangriff-Albtraum "Fest verwüstet" (entwurf, orchestrator)
+- Ergebnis: Brief-Protokoll `docs/design/briefs/zangenangriff-erntefest-albtraum.md` mit 6 Textkarten, Farbvorschau-Presets `docs/design/farbvorschau-zangenangriff-b.json` (3 Bilder im Scratchpad), Empfehlung Mondnacht.
+- Offen: Richtungswahl durch den Menschen, danach 1 designer-Ausarbeitung, Bauvorlage und Index-Einträge.
+- Grenzen: nur Doku, kein Code, kein designer-Aufruf (0 Agent-Läufe).
+- Nachtrag Ausarbeitung: Richtung 1 (Mondnacht mit Kürbislaternen) gewählt; 1 designer-Lauf (Sonnet, 93 Tool-Aufrufe laut Meldung, Bericht nannte ca. 70, 290 k Tokens, 14 min), Szene `zangenangriff-b-albtraum-scene.svg` (489 KB, 3874 Elemente), Bauvorlage `Karte-Zangenangriff-Erntefest-Albtraum.md`, Index 2e, IDEEN B-307 ergänzt.
+- Offen: Einbau erst nach Normal-B-Logikfreigabe; Szene nur 11 KB unter 500-KB-Limit.
+- Runde 2 (selbst, ohne designer): Weg abgedunkelt (lib-b.mjs pathF u. a.), Szene neu erzeugt (488,7 KB). Vorschau-PNGs in vorschau-b-albtraum/ und die Fläche im Artefakt zeigen noch den hellen Weg.
+
 ## 2026-12-11 · Regel · Designer immer zwei Varianten
 - Ergebnis: fertig, Branch agent/regel-zwei-designer
 - Tests: keine (nur Regeln/Doku)

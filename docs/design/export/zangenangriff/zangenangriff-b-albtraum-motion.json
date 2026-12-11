@@ -1,0 +1,658 @@
+{
+ "hinweis": "Albtraum \"Fest verwüstet\" (Mondnacht) zu Zangenangriff Variante B. Koordinaten in Rahmen-px des Spiels (Feldursprung 50,50; Kachel 40), Figur-Ursprung (0,0) = Anker, optional scale. Phase = negative Verzögerung (phase_s). Eintrag \"periode\" überschreibt die Klassenperiode (nur Mühlenflügel: 18 s statt 6 s, \"dreht langsam\"). Klasse walk entfällt (Dorfbewohner geflohen). prefers-reduced-motion: alle stehen in der Anfangslage.",
+ "szene": "zangenangriff-b-albtraum-scene.svg",
+ "viewBox": "-340 -10 1580 680",
+ "basis": "zangenangriff-b-scene.svg (Normal-B)",
+ "klassen": {
+  "wave": {
+   "periode": 1.2,
+   "bewegung": "Maßstab (1,1) -> (0.9,1.08), hin und zurück",
+   "pivot": "linke Kante, Mitte der Tuchhöhe (0, h/2)",
+   "quelle": "wiederverwendet: Küstenwacht animationen.json, Klasse wave"
+  },
+  "spin": {
+   "periode": 6,
+   "bewegung": "360 Grad linear",
+   "pivot": "Mitte des jeweiligen Auges: eye0 (-6.8,-4.4), eye1 (6.8,-4.4)",
+   "quelle": "wiederverwendet: Küstenwacht animationen.json, Klasse spin"
+  },
+  "rise": {
+   "periode": 6,
+   "bewegung": "linear: Deckkraft 0 -> 0.9 (bei 15 %) -> 0; Verschiebung (0,0) -> (40,-60) px; Maßstab 0.6 -> 1.5",
+   "pivot": "Mitte",
+   "quelle": "wiederverwendet: Küstenwacht animationen.json, Klasse rise"
+  },
+  "flick": {
+   "periode": 0.5,
+   "bewegung": "Maßstab (1,1) <-> (0.88,1.14), hin und zurück",
+   "pivot": "Fuß Mitte (50 % 100 %)",
+   "quelle": "wiederverwendet: Küstenwacht animationen.json, Klasse flick"
+  },
+  "curl": {
+   "periode": 3.2,
+   "bewegung": "x: -2 -> +2 px, hin und zurück",
+   "phasen_s": [
+    0,
+    -1.1,
+    -2.2
+   ],
+   "quelle": "wiederverwendet: Küstenwacht animationen.json, Klasse curl"
+  },
+  "gull": {
+   "periode": 9,
+   "bewegung": "linear, Schleife: (-40,6) -> (0,-8) -> (40,6) px",
+   "quelle": "wiederverwendet: Küstenwacht animationen.json, Klasse gull"
+  }
+ },
+ "figuren": {
+  "muehlenfluegel-nacht": {
+   "datei": "zangenangriff-b-albtraum-figures/muehlenfluegel-nacht.svg",
+   "herkunft": "abgeleitet aus -b-figures/muehlenfluegel.svg (Nachtfarben, ein Segel abgerissen)",
+   "anker": "Nabe (0,0)",
+   "klasse": "spin"
+  },
+  "lampion-nacht": {
+   "datei": "zangenangriff-b-albtraum-figures/lampion-nacht.svg",
+   "herkunft": "abgeleitet aus -b-figures/lampion.svg (leuchtend, kleine Höfe)",
+   "anker": "Aufhängung (0,0)",
+   "klasse": "curl"
+  },
+  "rauch-faden-nacht": {
+   "datei": "zangenangriff-b-albtraum-figures/rauch-faden-nacht.svg",
+   "herkunft": "abgeleitet aus Index 2 rauch-faden (kühles Grau, dünner)",
+   "anker": "Schornsteinmündung",
+   "klasse": "rise"
+  },
+  "fahne-zerfetzt": {
+   "datei": "zangenangriff-b-albtraum-figures/fahne-zerfetzt.svg",
+   "herkunft": "abgeleitet aus Index 2 fahne-2 (Zackenkante, Fetzen fehlt)",
+   "anker": "Mastspitze",
+   "klasse": "wave"
+  },
+  "flamme": {
+   "datei": "zangenangriff-b-figures/flamme.svg",
+   "herkunft": "Index 2 flamme, unverändert (-b-figures)",
+   "anker": "Fuß der Flamme",
+   "klasse": "flick"
+  },
+  "kraehe": {
+   "datei": "zangenangriff-b-albtraum-figures/kraehe.svg",
+   "herkunft": "abgeleitet aus Index 2 moewe (dunkle Krähe mit heller Kante)",
+   "anker": "Mitte",
+   "klasse": "gull"
+  }
+ },
+ "positionen": [
+  {
+   "figur": "kraehe",
+   "x": -150,
+   "y": 60,
+   "klasse": "gull",
+   "phase_s": -1.2,
+   "scale": 1.2
+  },
+  {
+   "figur": "kraehe",
+   "x": -40,
+   "y": 38,
+   "klasse": "gull",
+   "phase_s": -4
+  },
+  {
+   "figur": "kraehe",
+   "x": 30,
+   "y": 255,
+   "klasse": "gull",
+   "phase_s": -6.5,
+   "scale": 1.1
+  },
+  {
+   "figur": "lampion-nacht",
+   "x": 463,
+   "y": 88.6,
+   "klasse": "curl",
+   "phase_s": -1.1
+  },
+  {
+   "figur": "lampion-nacht",
+   "x": 536.7,
+   "y": 85.6,
+   "klasse": "curl",
+   "phase_s": -1.3000000000000007
+  },
+  {
+   "figur": "lampion-nacht",
+   "x": 618.8,
+   "y": 83.2,
+   "klasse": "curl",
+   "phase_s": -1.1
+  },
+  {
+   "figur": "lampion-nacht",
+   "x": 690,
+   "y": 69.6,
+   "klasse": "curl",
+   "phase_s": -1.3000000000000007
+  },
+  {
+   "figur": "flamme",
+   "x": 352,
+   "y": 631.3,
+   "klasse": "flick",
+   "scale": 0.45,
+   "phase_s": -0.21000000000000002
+  },
+  {
+   "figur": "rauch-faden-nacht",
+   "x": 1103.3,
+   "y": 13,
+   "klasse": "rise",
+   "phase_s": -2
+  },
+  {
+   "figur": "fahne-zerfetzt",
+   "x": 1010,
+   "y": 168,
+   "klasse": "wave",
+   "scale": 1.3
+  },
+  {
+   "figur": "flamme",
+   "x": 1022,
+   "y": 257.9,
+   "klasse": "flick",
+   "scale": 0.45,
+   "phase_s": -0.07
+  },
+  {
+   "figur": "rauch-faden-nacht",
+   "x": 951.9,
+   "y": 251,
+   "klasse": "rise",
+   "phase_s": -1
+  },
+  {
+   "figur": "flamme",
+   "x": 902,
+   "y": 231,
+   "klasse": "flick",
+   "scale": 0.62,
+   "phase_s": -0.3
+  },
+  {
+   "figur": "fahne-zerfetzt",
+   "x": 876,
+   "y": 475,
+   "klasse": "wave",
+   "scale": 1.6
+  },
+  {
+   "figur": "fahne-zerfetzt",
+   "x": 948,
+   "y": 475,
+   "klasse": "wave",
+   "scale": 1.6
+  },
+  {
+   "figur": "flamme",
+   "x": 904,
+   "y": 576.8,
+   "klasse": "flick",
+   "scale": 0.45,
+   "phase_s": -0.07
+  },
+  {
+   "figur": "flamme",
+   "x": 924,
+   "y": 577.9,
+   "klasse": "flick",
+   "scale": 0.45,
+   "phase_s": -0.42000000000000004
+  },
+  {
+   "figur": "muehlenfluegel-nacht",
+   "x": 570,
+   "y": 76,
+   "klasse": "spin",
+   "phase_s": -1,
+   "periode": 18
+  },
+  {
+   "figur": "fahne-zerfetzt",
+   "x": 390,
+   "y": 38,
+   "klasse": "wave",
+   "scale": 1.4
+  },
+  {
+   "figur": "flamme",
+   "x": 430,
+   "y": 127.1,
+   "klasse": "flick",
+   "scale": 0.45,
+   "phase_s": -0.35000000000000003
+  },
+  {
+   "figur": "flamme",
+   "x": 130,
+   "y": 364.2,
+   "klasse": "flick",
+   "scale": 0.45,
+   "phase_s": 0
+  },
+  {
+   "figur": "flamme",
+   "x": 552,
+   "y": 219.9,
+   "klasse": "flick",
+   "scale": 0.45,
+   "phase_s": -0.14
+  },
+  {
+   "figur": "fahne-zerfetzt",
+   "x": 550,
+   "y": 141,
+   "klasse": "wave",
+   "scale": 1.5
+  },
+  {
+   "figur": "lampion-nacht",
+   "x": 505,
+   "y": 184,
+   "klasse": "curl",
+   "phase_s": -0.4
+  },
+  {
+   "figur": "lampion-nacht",
+   "x": 595,
+   "y": 184,
+   "klasse": "curl",
+   "phase_s": -1.6
+  },
+  {
+   "figur": "flamme",
+   "x": 559,
+   "y": 260.2,
+   "klasse": "flick",
+   "scale": 0.45,
+   "phase_s": 0
+  },
+  {
+   "figur": "flamme",
+   "x": 320,
+   "y": 349.5,
+   "klasse": "flick",
+   "scale": 0.45,
+   "phase_s": -0.14
+  },
+  {
+   "figur": "flamme",
+   "x": 380,
+   "y": 349.5,
+   "klasse": "flick",
+   "scale": 0.45,
+   "phase_s": 0
+  },
+  {
+   "figur": "lampion-nacht",
+   "x": 318.8,
+   "y": 329.9,
+   "klasse": "curl",
+   "phase_s": -1.1
+  },
+  {
+   "figur": "lampion-nacht",
+   "x": 381.2,
+   "y": 329.9,
+   "klasse": "curl",
+   "phase_s": -0.20000000000000018
+  },
+  {
+   "figur": "rauch-faden-nacht",
+   "x": 627.1,
+   "y": 449,
+   "klasse": "rise",
+   "phase_s": -2
+  },
+  {
+   "figur": "flamme",
+   "x": 641,
+   "y": 529.1,
+   "klasse": "flick",
+   "scale": 0.45,
+   "phase_s": -0.28
+  },
+  {
+   "figur": "flamme",
+   "x": 270,
+   "y": 550.2,
+   "klasse": "flick",
+   "scale": 0.45,
+   "phase_s": -0.28
+  },
+  {
+   "figur": "flamme",
+   "x": 298,
+   "y": 551.9,
+   "klasse": "flick",
+   "scale": 0.45,
+   "phase_s": -0.42000000000000004
+  },
+  {
+   "figur": "flamme",
+   "x": 412,
+   "y": 551.9,
+   "klasse": "flick",
+   "scale": 0.45,
+   "phase_s": -0.35000000000000003
+  },
+  {
+   "figur": "flamme",
+   "x": 434,
+   "y": 550.2,
+   "klasse": "flick",
+   "scale": 0.45,
+   "phase_s": -0.42000000000000004
+  },
+  {
+   "figur": "flamme",
+   "x": 322,
+   "y": 575.8,
+   "klasse": "flick",
+   "scale": 0.45,
+   "phase_s": -0.28
+  },
+  {
+   "figur": "flamme",
+   "x": 378,
+   "y": 574.6,
+   "klasse": "flick",
+   "scale": 0.45,
+   "phase_s": -0.21000000000000002
+  },
+  {
+   "figur": "flamme",
+   "x": 264,
+   "y": 594.1,
+   "klasse": "flick",
+   "scale": 0.45,
+   "phase_s": -0.14
+  },
+  {
+   "figur": "flamme",
+   "x": 346,
+   "y": 597.6,
+   "klasse": "flick",
+   "scale": 0.45,
+   "phase_s": 0
+  },
+  {
+   "figur": "flamme",
+   "x": 418,
+   "y": 595.9,
+   "klasse": "flick",
+   "scale": 0.45,
+   "phase_s": -0.28
+  },
+  {
+   "figur": "flamme",
+   "x": 690,
+   "y": 526.1,
+   "klasse": "flick",
+   "scale": 0.45,
+   "phase_s": -0.07
+  }
+ ],
+ "hindernisse": {
+  "Windmühle": [
+   [
+    12,
+    0
+   ],
+   [
+    13,
+    0
+   ],
+   [
+    12,
+    1
+   ],
+   [
+    13,
+    1
+   ]
+  ],
+  "Festscheune": [
+   [
+    7,
+    0
+   ],
+   [
+    8,
+    0
+   ],
+   [
+    9,
+    0
+   ],
+   [
+    7,
+    1
+   ],
+   [
+    8,
+    1
+   ],
+   [
+    9,
+    1
+   ]
+  ],
+  "Eichen (Hain)": [
+   [
+    5,
+    0
+   ],
+   [
+    6,
+    0
+   ]
+  ],
+  "Strohballen-Turm": [
+   [
+    2,
+    0
+   ],
+   [
+    3,
+    0
+   ]
+  ],
+  "Fachwerkhaus": [
+   [
+    16,
+    0
+   ],
+   [
+    17,
+    0
+   ],
+   [
+    18,
+    0
+   ]
+  ],
+  "Garbenfeld mit Vogelscheuche": [
+   [
+    0,
+    6
+   ],
+   [
+    1,
+    6
+   ],
+   [
+    2,
+    6
+   ],
+   [
+    0,
+    7
+   ],
+   [
+    1,
+    7
+   ],
+   [
+    2,
+    7
+   ],
+   [
+    0,
+    8
+   ],
+   [
+    1,
+    8
+   ],
+   [
+    2,
+    8
+   ]
+  ],
+  "Festbühne (Pavillon)": [
+   [
+    11,
+    3
+   ],
+   [
+    12,
+    3
+   ],
+   [
+    13,
+    3
+   ],
+   [
+    11,
+    4
+   ],
+   [
+    12,
+    4
+   ],
+   [
+    13,
+    4
+   ]
+  ],
+  "Festtafeln": [
+   [
+    12,
+    5
+   ],
+   [
+    13,
+    5
+   ]
+  ],
+  "Marktplatz (Stand, Brunnen, Stand)": [
+   [
+    6,
+    7
+   ],
+   [
+    7,
+    7
+   ],
+   [
+    8,
+    7
+   ]
+  ],
+  "Apfelbaum": [
+   [
+    1,
+    9
+   ]
+  ],
+  "Kürbisfeld": [
+   [
+    5,
+    12
+   ],
+   [
+    6,
+    12
+   ],
+   [
+    7,
+    12
+   ],
+   [
+    8,
+    12
+   ],
+   [
+    9,
+    12
+   ],
+   [
+    5,
+    13
+   ],
+   [
+    6,
+    13
+   ],
+   [
+    7,
+    13
+   ],
+   [
+    8,
+    13
+   ],
+   [
+    9,
+    13
+   ]
+  ],
+  "Bauernhof": [
+   [
+    12,
+    10
+   ],
+   [
+    13,
+    10
+   ],
+   [
+    14,
+    10
+   ],
+   [
+    12,
+    11
+   ],
+   [
+    13,
+    11
+   ],
+   [
+    14,
+    11
+   ]
+  ],
+  "Heuwagen": [
+   [
+    15,
+    12
+   ],
+   [
+    16,
+    12
+   ]
+  ]
+ }
+}
