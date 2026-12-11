@@ -1,0 +1,40 @@
+// Baut die Fläche (Main.dc.html + canvas.json) für Claude Design aus Szene, Positionen und Asset-URLs. node build-dc.mjs <ausgabeordner/project>
+import fs from 'node:fs';
+import { OBST, pathSet, blockedSet, lavaTiles } from './boden.mjs';
+const outDir = process.argv[2];
+const ids = { scene: '16a9ba28e789ebf34c0672233e5b4674', ref: '71576b915161949cf9be690cccb5ddd0', 'drache-koerper': '67940e6f8067400f7ebfa52c3fa8214e', 'drache-kopf': 'da45eb3093b6bbed740f67801fd23488', 'drache-schwanz': 'ffa54115037f3e0b4c5d632452897a87', 'drache-fluegel': '80c58bb67559dfe8a0dd3669ad6dfcb9', 'feuer-stoss': '0dff900b6bde5fd8076c41d6bc2b20fe', 'rauch-puff': '79ed9740ea264bc4319b0558dc3ff387', 'rauch-faden': '66c2e5261e31e06f815e8fd0bca4ef4a', 'gold-glanz': '8dda575db76e287536ccf7ffd83f86c5', 'glut-funke': 'a90802292210ca36dcd28e66c092c356' };
+const url = Object.fromEntries(Object.entries(ids).map(([k, v]) => [k, '/_blob/' + v]));
+const P = pathSet(), B = blockedSet(), LV = lavaTiles().map((p) => p.join(',')), free = 280 - P.size - B.size - LV.length - 1;
+const M = JSON.parse(fs.readFileSync(new URL('../vulkan-motion.json', import.meta.url), 'utf8'));
+const D = { path: [...P], obst: OBST, lava: LV, bridge: ['13,11'], flags: ['0,9'], url, pos: M.positionen.map((p) => ({ figur: p.figur, x: p.x, y: p.y, klasse: p.klasse, scale: p.scale, rot: p.rot, phase_s: p.phase_s, periode_s: p.periode_s })) };
+const KEYF = `@keyframes rise{0%{opacity:0;transform:translate(0,0) scale(0.6)}15%{opacity:0.9}100%{opacity:0;transform:translate(40px,-60px) scale(1.5)}}
+@keyframes glitzer{0%{opacity:0.1}50%{opacity:1}100%{opacity:0.1}}
+@keyframes funke{0%{opacity:0;transform:translate(0,0)}20%{opacity:1}100%{opacity:0;transform:translate(10px,-34px)}}
+@keyframes atmen{0%{transform:scale(1,1)}100%{transform:scale(0.99,1.035)}}
+@keyframes kopf{0%{transform:rotate(0deg)}4%{transform:rotate(0deg)}8%{transform:rotate(-9deg)}28%{transform:rotate(-9deg)}38%{transform:rotate(1deg)}60%{transform:rotate(-2deg)}80%{transform:rotate(2deg)}100%{transform:rotate(0deg)}}
+@keyframes schwanz{0%{transform:rotate(-7deg)}100%{transform:rotate(7deg)}}
+@keyframes fluegel{0%{transform:rotate(0deg)}40%{transform:rotate(-7deg)}75%{transform:rotate(3deg)}100%{transform:rotate(0deg)}}
+@keyframes feuerstoss{0%,6%{opacity:0;transform:scale(0.2)}20%{opacity:1;transform:scale(1)}25%{transform:scale(1.06)}30%{opacity:1;transform:scale(1)}40%{opacity:0;transform:scale(0.8)}100%{opacity:0;transform:scale(0.8)}}
+@keyframes puff{0%,5%{opacity:0;transform:translate(0,0) scale(0.6)}6%{opacity:0.9}45%{opacity:0;transform:translate(14px,-34px) scale(1.5)}100%{opacity:0}}
+.a-rise{animation:rise 6s linear infinite}
+.a-glitzer{animation:glitzer 3s ease-in-out infinite}
+.a-funke{animation:funke 4s linear infinite}
+.a-atmen{animation:atmen 3.6s ease-in-out infinite alternate;transform-origin:50% 69%}
+.a-kopf{animation:kopf 10s ease-in-out infinite;transform-origin:50% 50%}
+.a-schwanz{animation:schwanz 3.4s ease-in-out infinite alternate;transform-origin:50% 50%}
+.a-fluegel{animation:fluegel 5s ease-in-out infinite;transform-origin:50% 50%}
+.a-feuerstoss{animation:feuerstoss 10s linear infinite;transform-origin:50% 50%}
+.a-puff{animation:puff 10s linear infinite;transform-origin:50% 50%}
+@media (prefers-reduced-motion: reduce){img{animation:none !important}}`;
+const info = `Raster: blau = Weg (${P.size} Kacheln), rot = die ${B.size} Hindernis-Kacheln (Glutberg [5..8,0..1], Ruine der Aschenwacht [0..1,2..3], Drachenrippen [6..8,4..5], Alter Brandbaum [1,8], Basaltsäulen [14..15,5..6], Glutkristalle [11..12,9..10], Obsidianspitzen [17..18,0..1], Der Hort [18..19,4..5], Wächterfels [18,8], Drachennest [0..1,12..13], Ruine der Aschenesse [5..7,12..13]), orange = Lava (${LV.length} Kacheln: Fluss und 4 Tümpel, Brücke [13,11] ist Weg), magenta = Wellenfahne [0,9]. ${free} freie Bauplätze. Weg, Lava, Brücke und Fahne unverändert; die Hindernis-Kacheln sind ein Vorschlag, der Mensch entscheidet die Logik nach dem Spieltest.`;
+const story = 'Der Drachenhort von Glutfels: Im Glutabend liegt der alte Feuerberg still, nur seine Lava rinnt. Hier hortet der Drache Glimmer seinen Schatz; er liegt auf dem Goldhaufen neben dem Tor in den Berg und speit alle zehn Sekunden Feuer und Rauch. Von Westen ziehen Plünderer über den Ascheweg heran, vorbei an den Resten einer alten Wachburg, den Rippen eines Urdrachen und einer eingestürzten Schmiede. Wo ein Drache wohnt, steht kein Haus: nur Ruinen. Wer den Hort hält, hält den Schatz.';
+let t = fs.readFileSync(new URL('./dc-template.html', import.meta.url), 'utf8');
+const rep = (s, a, b) => { if (!s.includes(a)) throw new Error('fehlt: ' + a); return s.replace(a, b); };
+t = rep(t, '__KEYF__', KEYF);
+t = rep(t, '__STORY__', story.replace(/'/g, '&#39;'));
+t = rep(t, '__INFO__', info.replace(/'/g, '&#39;'));
+t = rep(t, '__DATA__', JSON.stringify(D));
+fs.mkdirSync(outDir, { recursive: true });
+fs.writeFileSync(outDir + '/Main.dc.html', t);
+fs.writeFileSync(outDir + '/canvas.json', JSON.stringify({ v: 3, createdOnFiles: { v: 1, at: new Date().toISOString() }, title: 'Karte-Vulkan-Neu', launch: { view: 'canvas' }, pages: [], boards: { 'Main.dc.html': { x: 0, y: 0, w: 1280, h: 1010, title: 'Vulkan neu, Variante 1: Der Drachenhort von Glutfels', is_interactive: true } }, order: ['Main.dc.html'], notes: {}, designSystems: [] }, null, 1));
+console.log('Weg', P.size, 'Bauplätze', free, 'Pos', D.pos.length, 'bytes', t.length);

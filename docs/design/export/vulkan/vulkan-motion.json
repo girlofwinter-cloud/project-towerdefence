@@ -1,0 +1,1633 @@
+{
+ "hinweis": "Vulkan neu, Variante 1 \"Der Drachenhort von Glutfels\" (Glutabend). Koordinaten in Rahmen-px des Spiels (Feldursprung 50,50; Kachel 40), Figur-Ursprung (0,0) = Anker, optional scale und rot (Grad); Figur-Kantenlänge 140 px bei scale 1. Phase = negative Verzögerung (phase_s). Klassen aus der Küstenwacht unverändert, neue Klassen stehen mit Bewegung dabei. Zeichenreihenfolge: Szene, Figuren (in Listenreihenfolge), dann Türme, Gegner, Lebensbalken, Bauvorschau. prefers-reduced-motion: Figuren stehen in der Anfangslage, Funken, Glitzer, Feuerstoss, Rauch entfallen. Handy 844: Funken und Glitzer jede zweite Position. Keine Häuser, keine Fenster- oder Laternenlichter (Mensch 11.12.).",
+ "szene": "vulkan-scene.svg",
+ "viewBox": "-340 -10 1580 680",
+ "klassen": {
+  "rise": {
+   "periode": 6,
+   "bewegung": "linear: Deckkraft 0 -> 0.9 (bei 15 %) -> 0; Verschiebung (0,0) -> (40,-60) px; Maßstab 0.6 -> 1.5",
+   "pivot": "Mitte",
+   "quelle": "wiederverwendet: Küstenwacht animationen.json, Klasse rise"
+  },
+  "glitzer": {
+   "periode": 3,
+   "bewegung": "Deckkraft 0.1 -> 1 -> 0.1",
+   "quelle": "wiederverwendet: Küstenwacht animationen.json, Klasse glitzer"
+  },
+  "funke": {
+   "periode": 4,
+   "bewegung": "linear: Deckkraft 0 -> 1 (bei 20 %) -> 0; Verschiebung (0,0) -> (10,-34) px; leichtes Schwingen x +-3 px",
+   "pivot": "Mitte",
+   "quelle": "NEU: Glutfunke steigt von der Lava auf"
+  },
+  "atmen": {
+   "periode": 3.6,
+   "bewegung": "Maßstab y 1 -> 1.035 und x 1 -> 0.99, hin und zurück, ease-in-out",
+   "pivot": "Unterkante der Figur (0,26)",
+   "quelle": "NEU: Drache atmet"
+  },
+  "kopf": {
+   "periode": 10,
+   "bewegung": "Drehung um den Halsansatz (0,0): 0 % 0 Grad; 4 % 0; 8 % -9 (Kopf hebt sich); 28 % -9; 38 % +1; 60 % -2; 80 % +2; 100 % 0; ease-in-out",
+   "pivot": "Halsansatz (0,0)",
+   "quelle": "NEU: Kopf hebt sich vor dem Feuerstoss und senkt sich danach"
+  },
+  "schwanz": {
+   "periode": 3.4,
+   "bewegung": "Drehung um die Wurzel (0,0): -7 Grad -> +7 Grad, hin und zurück, ease-in-out",
+   "pivot": "Schwanzwurzel (0,0)",
+   "quelle": "NEU: Schwanz schwingt"
+  },
+  "fluegel": {
+   "periode": 5,
+   "bewegung": "Drehung um die Schulter (0,0): 0 -> -7 -> +3 -> 0 Grad (langsames Anheben und Falten), ease-in-out",
+   "pivot": "Schulter (0,0)",
+   "quelle": "NEU: Flügel hebt sich leicht"
+  },
+  "feuerstoss": {
+   "periode": 10,
+   "bewegung": "Schleife: 0-6 % Deckkraft 0, Maßstab 0.2; 6-20 % Deckkraft 1, Maßstab 0.2 -> 1; 20-30 % Maßstab 1 <-> 1.06 (flackern), Deckkraft 1; 30-40 % Deckkraft 1 -> 0, Maßstab 1 -> 0.8; 40-100 % Deckkraft 0. Figur wird um Winkel `rot` gedreht (Grad, im Uhrzeigersinn)",
+   "pivot": "Mund (0,0)",
+   "quelle": "NEU: Feuerstoss des Drachen alle 10 s, ca. 3 s sichtbar"
+  },
+  "puff": {
+   "periode": 10,
+   "bewegung": "Schleife: 0-5 % Deckkraft 0; 5 % Deckkraft 0.9; 5-45 % linear Verschiebung (0,0) -> (14,-34) px, Maßstab 0.6 -> 1.5, Deckkraft 0.9 -> 0; 45-100 % Deckkraft 0. phase_s versetzt zweite Wolke (4,5 s)",
+   "pivot": "Nüster (0,0)",
+   "quelle": "NEU: Rauchwölkchen aus den Nüstern nach dem Feuerstoss und dazwischen"
+  }
+ },
+ "figuren": {
+  "rauch-faden": {
+   "datei": "vulkan-figures/rauch-faden.svg",
+   "herkunft": "Index 2 (Küstenwacht figures/rauch-faden.svg)",
+   "anker": "Kraterrand / Schlot (0,0)",
+   "klasse": "rise"
+  },
+  "gold-glanz": {
+   "datei": "vulkan-figures/gold-glanz.svg",
+   "herkunft": "neu (gelber Vierzack, Hof, wie eisglitzer 2h in Gold)",
+   "anker": "Mitte",
+   "klasse": "glitzer"
+  },
+  "drache-schwanz": {
+   "datei": "vulkan-figures/drache-schwanz.svg",
+   "herkunft": "neu",
+   "anker": "Schwanzwurzel (0,0)",
+   "klasse": "schwanz"
+  },
+  "drache-fluegel": {
+   "datei": "vulkan-figures/drache-fluegel.svg",
+   "herkunft": "neu",
+   "anker": "Schulter (0,0)",
+   "klasse": "fluegel"
+  },
+  "drache-koerper": {
+   "datei": "vulkan-figures/drache-koerper.svg",
+   "herkunft": "neu",
+   "anker": "Körpermitte (0,0), Unterkante y 26",
+   "klasse": "atmen"
+  },
+  "drache-kopf": {
+   "datei": "vulkan-figures/drache-kopf.svg",
+   "herkunft": "neu",
+   "anker": "Halsansatz (0,0)",
+   "klasse": "kopf"
+  },
+  "feuer-stoss": {
+   "datei": "vulkan-figures/feuer-stoss.svg",
+   "herkunft": "neu",
+   "anker": "Mund (0,0), Flamme zeigt nach +x",
+   "klasse": "feuerstoss"
+  },
+  "rauch-puff": {
+   "datei": "vulkan-figures/rauch-puff.svg",
+   "herkunft": "neu",
+   "anker": "Nüster (0,0)",
+   "klasse": "puff"
+  },
+  "glut-funke": {
+   "datei": "vulkan-figures/glut-funke.svg",
+   "herkunft": "neu (Glutpunkt mit Hof)",
+   "anker": "Mitte",
+   "klasse": "funke"
+  }
+ },
+ "positionen": [
+  {
+   "figur": "rauch-faden",
+   "x": 962,
+   "y": 18,
+   "klasse": "rise",
+   "phase_s": 0.6,
+   "periode_s": 6,
+   "scale": 1.3
+  },
+  {
+   "figur": "rauch-faden",
+   "x": 980,
+   "y": 18,
+   "klasse": "rise",
+   "phase_s": 3.6,
+   "periode_s": 6,
+   "scale": 1.3
+  },
+  {
+   "figur": "gold-glanz",
+   "x": 906,
+   "y": 196,
+   "klasse": "glitzer",
+   "phase_s": 0.3,
+   "periode_s": 2.4
+  },
+  {
+   "figur": "gold-glanz",
+   "x": 916,
+   "y": 204,
+   "klasse": "glitzer",
+   "phase_s": 1.5,
+   "periode_s": 2.9
+  },
+  {
+   "figur": "rauch-faden",
+   "x": 322,
+   "y": 12,
+   "klasse": "rise",
+   "phase_s": 0,
+   "periode_s": 6
+  },
+  {
+   "figur": "rauch-faden",
+   "x": 336,
+   "y": 12,
+   "klasse": "rise",
+   "phase_s": 3,
+   "periode_s": 6,
+   "scale": 1.2
+  },
+  {
+   "figur": "rauch-faden",
+   "x": 797,
+   "y": 121,
+   "klasse": "rise",
+   "phase_s": 1.2,
+   "periode_s": 6,
+   "scale": 0.9
+  },
+  {
+   "figur": "gold-glanz",
+   "x": 800,
+   "y": 250,
+   "klasse": "glitzer",
+   "phase_s": 0,
+   "periode_s": 2.6
+  },
+  {
+   "figur": "gold-glanz",
+   "x": 822,
+   "y": 244,
+   "klasse": "glitzer",
+   "phase_s": 1.1,
+   "periode_s": 2.7
+  },
+  {
+   "figur": "gold-glanz",
+   "x": 814,
+   "y": 270,
+   "klasse": "glitzer",
+   "phase_s": 2,
+   "periode_s": 2.6
+  },
+  {
+   "figur": "gold-glanz",
+   "x": 790,
+   "y": 278,
+   "klasse": "glitzer",
+   "phase_s": 0.6,
+   "periode_s": 3.2
+  },
+  {
+   "figur": "gold-glanz",
+   "x": 834,
+   "y": 262,
+   "klasse": "glitzer",
+   "phase_s": 1.7,
+   "periode_s": 3.3
+  },
+  {
+   "figur": "gold-glanz",
+   "x": 802,
+   "y": 396,
+   "klasse": "glitzer",
+   "phase_s": 0.9,
+   "periode_s": 3.1
+  },
+  {
+   "figur": "gold-glanz",
+   "x": 100,
+   "y": 566,
+   "klasse": "glitzer",
+   "phase_s": 0.4,
+   "periode_s": 3.3
+  },
+  {
+   "figur": "gold-glanz",
+   "x": 74,
+   "y": 566,
+   "klasse": "glitzer",
+   "phase_s": 1.8,
+   "periode_s": 2.9
+  },
+  {
+   "figur": "drache-schwanz",
+   "x": 837,
+   "y": 302,
+   "klasse": "schwanz",
+   "phase_s": 0,
+   "periode_s": 3.4
+  },
+  {
+   "figur": "drache-fluegel",
+   "x": 862,
+   "y": 282,
+   "klasse": "fluegel",
+   "phase_s": 0.5,
+   "periode_s": 5
+  },
+  {
+   "figur": "drache-koerper",
+   "x": 867,
+   "y": 298,
+   "klasse": "atmen",
+   "phase_s": 0,
+   "periode_s": 3.6
+  },
+  {
+   "figur": "drache-kopf",
+   "x": 887,
+   "y": 284,
+   "klasse": "kopf",
+   "phase_s": 0,
+   "periode_s": 10
+  },
+  {
+   "figur": "feuer-stoss",
+   "x": 947,
+   "y": 249,
+   "klasse": "feuerstoss",
+   "phase_s": 0,
+   "periode_s": 10,
+   "rot": -55
+  },
+  {
+   "figur": "rauch-puff",
+   "x": 942,
+   "y": 245,
+   "klasse": "puff",
+   "phase_s": 0,
+   "periode_s": 10
+  },
+  {
+   "figur": "rauch-puff",
+   "x": 942,
+   "y": 245,
+   "klasse": "puff",
+   "phase_s": 4.5,
+   "periode_s": 10,
+   "scale": 0.8
+  },
+  {
+   "figur": "gold-glanz",
+   "x": 1000,
+   "y": 288,
+   "klasse": "glitzer",
+   "phase_s": 0.2,
+   "periode_s": 2.8
+  },
+  {
+   "figur": "gold-glanz",
+   "x": 940,
+   "y": 312,
+   "klasse": "glitzer",
+   "phase_s": 1.3,
+   "periode_s": 2.8
+  },
+  {
+   "figur": "gold-glanz",
+   "x": 1016,
+   "y": 296,
+   "klasse": "glitzer",
+   "phase_s": 2.1,
+   "periode_s": 2.8
+  },
+  {
+   "figur": "gold-glanz",
+   "x": 980,
+   "y": 322,
+   "klasse": "glitzer",
+   "phase_s": 0.9,
+   "periode_s": 2.8
+  },
+  {
+   "figur": "glut-funke",
+   "x": 585,
+   "y": 40,
+   "klasse": "funke",
+   "phase_s": 0,
+   "periode_s": 4
+  },
+  {
+   "figur": "glut-funke",
+   "x": 596,
+   "y": 40,
+   "klasse": "funke",
+   "phase_s": 1.8,
+   "periode_s": 5
+  },
+  {
+   "figur": "glut-funke",
+   "x": 585,
+   "y": 200,
+   "klasse": "funke",
+   "phase_s": 0,
+   "periode_s": 4
+  },
+  {
+   "figur": "glut-funke",
+   "x": 596,
+   "y": 200,
+   "klasse": "funke",
+   "phase_s": 1.8,
+   "periode_s": 5
+  },
+  {
+   "figur": "glut-funke",
+   "x": 545,
+   "y": 330,
+   "klasse": "funke",
+   "phase_s": 0,
+   "periode_s": 4
+  },
+  {
+   "figur": "glut-funke",
+   "x": 556,
+   "y": 330,
+   "klasse": "funke",
+   "phase_s": 1.8,
+   "periode_s": 5
+  },
+  {
+   "figur": "glut-funke",
+   "x": 585,
+   "y": 470,
+   "klasse": "funke",
+   "phase_s": 0,
+   "periode_s": 4
+  },
+  {
+   "figur": "glut-funke",
+   "x": 596,
+   "y": 470,
+   "klasse": "funke",
+   "phase_s": 1.8,
+   "periode_s": 5
+  },
+  {
+   "figur": "glut-funke",
+   "x": 585,
+   "y": 600,
+   "klasse": "funke",
+   "phase_s": 0,
+   "periode_s": 4
+  },
+  {
+   "figur": "glut-funke",
+   "x": 596,
+   "y": 600,
+   "klasse": "funke",
+   "phase_s": 1.8,
+   "periode_s": 5
+  },
+  {
+   "figur": "glut-funke",
+   "x": 226,
+   "y": 318,
+   "klasse": "funke",
+   "phase_s": 3.6,
+   "periode_s": 4
+  },
+  {
+   "figur": "glut-funke",
+   "x": 237,
+   "y": 318,
+   "klasse": "funke",
+   "phase_s": 0.9,
+   "periode_s": 5
+  },
+  {
+   "figur": "glut-funke",
+   "x": 423,
+   "y": 384,
+   "klasse": "funke",
+   "phase_s": 1.8,
+   "periode_s": 4
+  },
+  {
+   "figur": "glut-funke",
+   "x": 434,
+   "y": 384,
+   "klasse": "funke",
+   "phase_s": 3.6,
+   "periode_s": 5
+  },
+  {
+   "figur": "glut-funke",
+   "x": 746,
+   "y": 342,
+   "klasse": "funke",
+   "phase_s": 2.7,
+   "periode_s": 4
+  },
+  {
+   "figur": "glut-funke",
+   "x": 757,
+   "y": 342,
+   "klasse": "funke",
+   "phase_s": 0,
+   "periode_s": 5
+  },
+  {
+   "figur": "glut-funke",
+   "x": 967,
+   "y": 18,
+   "klasse": "funke",
+   "phase_s": 0,
+   "periode_s": 4
+  },
+  {
+   "figur": "glut-funke",
+   "x": 978,
+   "y": 18,
+   "klasse": "funke",
+   "phase_s": 1.8,
+   "periode_s": 5
+  },
+  {
+   "figur": "glut-funke",
+   "x": 325,
+   "y": 8,
+   "klasse": "funke",
+   "phase_s": 2.7,
+   "periode_s": 4
+  },
+  {
+   "figur": "glut-funke",
+   "x": 336,
+   "y": 8,
+   "klasse": "funke",
+   "phase_s": 0,
+   "periode_s": 5
+  },
+  {
+   "figur": "glut-funke",
+   "x": 1125,
+   "y": 540,
+   "klasse": "funke",
+   "phase_s": 0,
+   "periode_s": 4
+  },
+  {
+   "figur": "glut-funke",
+   "x": 1136,
+   "y": 540,
+   "klasse": "funke",
+   "phase_s": 1.8,
+   "periode_s": 5
+  },
+  {
+   "figur": "glut-funke",
+   "x": 1005,
+   "y": 560,
+   "klasse": "funke",
+   "phase_s": 0,
+   "periode_s": 4
+  },
+  {
+   "figur": "glut-funke",
+   "x": 1016,
+   "y": 560,
+   "klasse": "funke",
+   "phase_s": 1.8,
+   "periode_s": 5
+  }
+ ],
+ "drache": {
+  "name": "Glimmer",
+  "hinweis": "Teile in dieser Reihenfolge zeichnen: schwanz, fluegel, koerper, kopf, feuer-stoss, rauch-puff (Positionen oben). Feuer-Takt 10 s: Kopf hebt sich (Klasse kopf), Feuerstoss 0,6 s bis 3 s (feuerstoss), Rauch (puff). Alles im Rand rechts neben dem Tor (x 825..1010, y 190..335), nie über Bauplätzen (Bauplatz [19,5] endet bei x 850, Hindernis Hort).",
+  "mundPunkt": [
+   947,
+   249
+  ],
+  "feuerRichtungGrad": -55,
+  "feuerLaengePx": 70
+ },
+ "lichter": {
+  "fackeln": [],
+  "hinweis_fackeln": "keine Fackeln, Fenster oder Laternen (Drachenhort, nur Ruinen)",
+  "lava": [
+   {
+    "x": 972,
+    "y": 25,
+    "r": 36,
+    "was": "Krater Feuerberg"
+   },
+   {
+    "x": 1150,
+    "y": 580,
+    "r": 120,
+    "was": "Glutsee (nur Rand)"
+   },
+   {
+    "x": 328,
+    "y": 19,
+    "r": 28,
+    "was": "Krater Glutberg"
+   }
+  ],
+  "schatzGlanz": [
+   {
+    "x": 906,
+    "y": 200,
+    "r": 24,
+    "was": "Drachenhort-Tor, Schatz im Berg"
+   },
+   {
+    "x": 812,
+    "y": 250,
+    "r": 36,
+    "was": "Der Hort"
+   },
+   {
+    "x": 960,
+    "y": 300,
+    "r": 40,
+    "was": "Goldhaufen am Tor"
+   }
+  ],
+  "feuer": [
+   {
+    "x": 947,
+    "y": 249,
+    "r": 20,
+    "was": "Mund des Drachen, nur waehrend des Feuerstosses (Klasse feuerstoss)"
+   }
+  ],
+  "hinweis": "Lichter nur als kleine Stimmung (Radius r in px, Deckkraft <= 0.12) um Lava und Schatz; kein Flächenlicht über Bauplätzen"
+ },
+ "effekte": {
+  "lavaGlint": {
+   "hinweis": "träge fließende Lava: je Strähne eine offene Linie (Rahmen-px), gestrichelt (strich = [Strich, Lücke] px) gezeichnet, Strichversatz wandert in Fließrichtung (Norden nach Süden) mit tempo_px_s; Linien liegen innerhalb der Lavabreite (Versatz +-8 px), nie über Weg oder Nachbarkacheln. prefers-reduced-motion: Linien stehen still.",
+   "straehnen": [
+    {
+     "punkte": [
+      [
+       595,
+       55.5
+      ],
+      [
+       595,
+       73
+      ],
+      [
+       596.1,
+       90.5
+      ],
+      [
+       597.9,
+       108.4
+      ],
+      [
+       599.1,
+       126.6
+      ],
+      [
+       599,
+       145
+      ],
+      [
+       597.6,
+       163.3
+      ],
+      [
+       595.9,
+       181.1
+      ],
+      [
+       594.9,
+       198.5
+      ],
+      [
+       595.1,
+       215.9
+      ],
+      [
+       596.5,
+       233.5
+      ],
+      [
+       598.2,
+       251.6
+      ],
+      [
+       595.6,
+       266.3
+      ],
+      [
+       584.3,
+       275.5
+      ],
+      [
+       568.4,
+       277
+      ],
+      [
+       560.4,
+       277.4
+      ],
+      [
+       558.3,
+       280
+      ],
+      [
+       556.3,
+       288.8
+      ],
+      [
+       555,
+       306.3
+      ],
+      [
+       554.9,
+       323.8
+      ],
+      [
+       556.1,
+       341.4
+      ],
+      [
+       557.8,
+       359.4
+      ],
+      [
+       559.2,
+       374.9
+      ],
+      [
+       561.7,
+       380.6
+      ],
+      [
+       566.8,
+       382.8
+      ],
+      [
+       580.1,
+       383
+      ],
+      [
+       591.1,
+       387.9
+      ],
+      [
+       595.6,
+       399.4
+      ],
+      [
+       595.2,
+       414.4
+      ],
+      [
+       594.8,
+       431.9
+      ],
+      [
+       595.8,
+       449.6
+      ],
+      [
+       597.5,
+       467.5
+      ],
+      [
+       598.9,
+       485.9
+      ],
+      [
+       599.1,
+       504.5
+      ],
+      [
+       597.9,
+       523
+      ],
+      [
+       596.2,
+       541.1
+      ],
+      [
+       595,
+       558.8
+      ],
+      [
+       595,
+       576.3
+      ],
+      [
+       596.2,
+       594
+      ],
+      [
+       598,
+       612.1
+      ],
+      [
+       599.1,
+       630.5
+      ],
+      [
+       598.9,
+       649.1
+      ]
+     ],
+     "breite": 1.6,
+     "strich": [
+      9,
+      26
+     ],
+     "tempo_px_s": 9,
+     "farbe": "#ffe58a",
+     "deckkraft": 0.85
+    },
+    {
+     "punkte": [
+      [
+       588,
+       55.3
+      ],
+      [
+       588,
+       73.2
+      ],
+      [
+       589.2,
+       91.1
+      ],
+      [
+       590.9,
+       109
+      ],
+      [
+       592.1,
+       126.9
+      ],
+      [
+       592,
+       144.7
+      ],
+      [
+       590.7,
+       162.6
+      ],
+      [
+       589,
+       180.5
+      ],
+      [
+       587.9,
+       198.4
+      ],
+      [
+       588.1,
+       216.2
+      ],
+      [
+       589.5,
+       234.1
+      ],
+      [
+       591.2,
+       252
+      ],
+      [
+       589.4,
+       263
+      ],
+      [
+       582.1,
+       268.9
+      ],
+      [
+       568.4,
+       270
+      ],
+      [
+       557.3,
+       271.1
+      ],
+      [
+       552,
+       277
+      ],
+      [
+       549.3,
+       288
+      ],
+      [
+       548,
+       306
+      ],
+      [
+       547.9,
+       324
+      ],
+      [
+       549.1,
+       342
+      ],
+      [
+       550.9,
+       360
+      ],
+      [
+       552.3,
+       376.2
+      ],
+      [
+       556.7,
+       385.5
+      ],
+      [
+       565.7,
+       389.7
+      ],
+      [
+       579.8,
+       390
+      ],
+      [
+       585.8,
+       392.5
+      ],
+      [
+       588.6,
+       400.1
+      ],
+      [
+       588.2,
+       414
+      ],
+      [
+       587.8,
+       432.1
+      ],
+      [
+       588.8,
+       450.1
+      ],
+      [
+       590.5,
+       468.2
+      ],
+      [
+       591.9,
+       486.3
+      ],
+      [
+       592.1,
+       504.3
+      ],
+      [
+       591,
+       522.4
+      ],
+      [
+       589.2,
+       540.4
+      ],
+      [
+       588,
+       558.5
+      ],
+      [
+       588,
+       576.6
+      ],
+      [
+       589.3,
+       594.6
+      ],
+      [
+       591,
+       612.7
+      ],
+      [
+       592.1,
+       630.7
+      ],
+      [
+       591.9,
+       648.8
+      ]
+     ],
+     "breite": 2.2,
+     "strich": [
+      14,
+      40
+     ],
+     "tempo_px_s": 7,
+     "farbe": "#fff0b0",
+     "deckkraft": 0.9
+    },
+    {
+     "punkte": [
+      [
+       582,
+       55.2
+      ],
+      [
+       582,
+       73.4
+      ],
+      [
+       583.2,
+       91.6
+      ],
+      [
+       584.9,
+       109.5
+      ],
+      [
+       586.1,
+       127.1
+      ],
+      [
+       586,
+       144.5
+      ],
+      [
+       584.7,
+       162.1
+      ],
+      [
+       583,
+       180
+      ],
+      [
+       581.9,
+       198.2
+      ],
+      [
+       582.1,
+       216.5
+      ],
+      [
+       583.5,
+       234.7
+      ],
+      [
+       585.2,
+       252.3
+      ],
+      [
+       584.1,
+       260.1
+      ],
+      [
+       580.2,
+       263.2
+      ],
+      [
+       568.4,
+       264
+      ],
+      [
+       554.6,
+       265.8
+      ],
+      [
+       546.5,
+       274.5
+      ],
+      [
+       543.4,
+       287.3
+      ],
+      [
+       542,
+       305.7
+      ],
+      [
+       541.9,
+       324.2
+      ],
+      [
+       543.2,
+       342.5
+      ],
+      [
+       544.9,
+       360.5
+      ],
+      [
+       546.4,
+       377.3
+      ],
+      [
+       552.4,
+       389.7
+      ],
+      [
+       564.8,
+       395.7
+      ],
+      [
+       579.6,
+       396
+      ],
+      [
+       581.3,
+       396.5
+      ],
+      [
+       582.6,
+       400.8
+      ],
+      [
+       582.2,
+       413.7
+      ],
+      [
+       581.8,
+       432.2
+      ],
+      [
+       582.8,
+       450.6
+      ],
+      [
+       584.6,
+       468.8
+      ],
+      [
+       585.9,
+       486.5
+      ],
+      [
+       586.1,
+       504.1
+      ],
+      [
+       585,
+       521.9
+      ],
+      [
+       583.2,
+       539.9
+      ],
+      [
+       582,
+       558.3
+      ],
+      [
+       582,
+       576.8
+      ],
+      [
+       583.3,
+       595.2
+      ],
+      [
+       585,
+       613.2
+      ],
+      [
+       586.1,
+       630.9
+      ],
+      [
+       585.9,
+       648.5
+      ]
+     ],
+     "breite": 1.5,
+     "strich": [
+      7,
+      30
+     ],
+     "tempo_px_s": 11,
+     "farbe": "#ffe58a",
+     "deckkraft": 0.8
+    },
+    {
+     "punkte": [
+      [
+       590,
+       55.4
+      ],
+      [
+       590,
+       73.2
+      ],
+      [
+       591.2,
+       90.9
+      ],
+      [
+       592.9,
+       108.8
+      ],
+      [
+       594.1,
+       126.8
+      ],
+      [
+       594,
+       144.8
+      ],
+      [
+       592.7,
+       162.8
+      ],
+      [
+       590.9,
+       180.7
+      ],
+      [
+       589.9,
+       198.4
+      ],
+      [
+       590.1,
+       216.1
+      ],
+      [
+       591.5,
+       233.9
+      ],
+      [
+       593.2,
+       251.9
+      ],
+      [
+       591.2,
+       263.9
+      ],
+      [
+       582.7,
+       270.8
+      ],
+      [
+       568.4,
+       272
+      ],
+      [
+       558.2,
+       272.9
+      ],
+      [
+       553.8,
+       277.9
+      ],
+      [
+       551.3,
+       288.2
+      ],
+      [
+       550,
+       306.1
+      ],
+      [
+       549.9,
+       323.9
+      ],
+      [
+       551.1,
+       341.8
+      ],
+      [
+       552.9,
+       359.8
+      ],
+      [
+       554.2,
+       375.9
+      ],
+      [
+       558.1,
+       384.1
+      ],
+      [
+       566,
+       387.7
+      ],
+      [
+       579.9,
+       388
+      ],
+      [
+       587.3,
+       391.2
+      ],
+      [
+       590.6,
+       399.9
+      ],
+      [
+       590.2,
+       414.1
+      ],
+      [
+       589.8,
+       432
+      ],
+      [
+       590.8,
+       450
+      ],
+      [
+       592.5,
+       468
+      ],
+      [
+       593.9,
+       486.2
+      ],
+      [
+       594.1,
+       504.4
+      ],
+      [
+       593,
+       522.6
+      ],
+      [
+       591.2,
+       540.6
+      ],
+      [
+       590,
+       558.6
+      ],
+      [
+       590,
+       576.5
+      ],
+      [
+       591.3,
+       594.4
+      ],
+      [
+       593,
+       612.5
+      ],
+      [
+       594.1,
+       630.7
+      ],
+      [
+       593.9,
+       648.9
+      ]
+     ],
+     "breite": 1.2,
+     "strich": [
+      5,
+      22
+     ],
+     "tempo_px_s": 14,
+     "farbe": "#ffffff",
+     "deckkraft": 0.55
+    }
+   ]
+  },
+  "glut": {
+   "hinweis": "Glut-Funken als Figur glut-funke an den Positionen (Klasse funke), zusätzlich optional Partikel aus fx-system (Funken) an den Kraterrändern",
+   "farbe": "#ffb02a"
+  },
+  "asche": {
+   "hinweis": "optional sehr wenig Ascheflocken: Farbe #8a7c78, Größe 2 bis 3,5, 8 bis 12 Stück, Tempo 6 bis 10 px/s, Deckkraft 0.35, nur im Außenrand-Bereich oben und rechts, entfällt bei reduced-motion"
+  }
+ },
+ "hindernisse": {
+  "Der Glutberg (Vulkankegel mit Krater)": [
+   [
+    5,
+    0
+   ],
+   [
+    6,
+    0
+   ],
+   [
+    7,
+    0
+   ],
+   [
+    8,
+    0
+   ],
+   [
+    5,
+    1
+   ],
+   [
+    6,
+    1
+   ],
+   [
+    7,
+    1
+   ],
+   [
+    8,
+    1
+   ]
+  ],
+  "Ruine der Aschenwacht": [
+   [
+    0,
+    2
+   ],
+   [
+    1,
+    2
+   ],
+   [
+    0,
+    3
+   ],
+   [
+    1,
+    3
+   ]
+  ],
+  "Drachenrippen (Skelett des Alten Drachen)": [
+   [
+    6,
+    4
+   ],
+   [
+    7,
+    4
+   ],
+   [
+    8,
+    4
+   ],
+   [
+    6,
+    5
+   ],
+   [
+    7,
+    5
+   ],
+   [
+    8,
+    5
+   ]
+  ],
+  "Der Alte Brandbaum": [
+   [
+    1,
+    8
+   ]
+  ],
+  "Basaltsäulen": [
+   [
+    14,
+    5
+   ],
+   [
+    15,
+    5
+   ],
+   [
+    14,
+    6
+   ],
+   [
+    15,
+    6
+   ]
+  ],
+  "Glutkristalle": [
+   [
+    11,
+    9
+   ],
+   [
+    12,
+    9
+   ],
+   [
+    11,
+    10
+   ],
+   [
+    12,
+    10
+   ]
+  ],
+  "Obsidianspitzen mit Schlot": [
+   [
+    17,
+    0
+   ],
+   [
+    18,
+    0
+   ],
+   [
+    17,
+    1
+   ],
+   [
+    18,
+    1
+   ]
+  ],
+  "Der Hort (Schatzhügel)": [
+   [
+    18,
+    4
+   ],
+   [
+    19,
+    4
+   ],
+   [
+    18,
+    5
+   ],
+   [
+    19,
+    5
+   ]
+  ],
+  "Wächterfels mit Kiste": [
+   [
+    18,
+    8
+   ]
+  ],
+  "Drachennest": [
+   [
+    0,
+    12
+   ],
+   [
+    1,
+    12
+   ],
+   [
+    0,
+    13
+   ],
+   [
+    1,
+    13
+   ]
+  ],
+  "Ruine der Aschenesse": [
+   [
+    5,
+    12
+   ],
+   [
+    6,
+    12
+   ],
+   [
+    7,
+    12
+   ],
+   [
+    5,
+    13
+   ],
+   [
+    6,
+    13
+   ],
+   [
+    7,
+    13
+   ]
+  ]
+ },
+ "lavaFlussKacheln": [
+  [
+   13,
+   0
+  ],
+  [
+   13,
+   1
+  ],
+  [
+   13,
+   2
+  ],
+  [
+   13,
+   3
+  ],
+  [
+   13,
+   4
+  ],
+  [
+   13,
+   5
+  ],
+  [
+   12,
+   5
+  ],
+  [
+   12,
+   6
+  ],
+  [
+   12,
+   7
+  ],
+  [
+   12,
+   8
+  ],
+  [
+   13,
+   8
+  ],
+  [
+   13,
+   9
+  ],
+  [
+   13,
+   10
+  ],
+  [
+   13,
+   11
+  ],
+  [
+   13,
+   12
+  ],
+  [
+   13,
+   13
+  ]
+ ],
+ "lavaTuempel": [
+  [
+   4,
+   6
+  ],
+  [
+   4,
+   7
+  ],
+  [
+   9,
+   8
+  ],
+  [
+   17,
+   7
+  ]
+ ],
+ "bruecken": [
+  [
+   13,
+   11
+  ]
+ ],
+ "fahnenKacheln": [
+  [
+   0,
+   9
+  ]
+ ],
+ "bauplaetze": 168,
+ "hideReduced": [
+  "funke",
+  "gold-glanz",
+  "glut-funke",
+  "feuer-stoss",
+  "rauch-puff"
+ ]
+}

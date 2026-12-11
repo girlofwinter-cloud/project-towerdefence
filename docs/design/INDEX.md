@@ -53,6 +53,9 @@ Szene `eiswelt-scene.svg`, `eiswelt-motion.json`, `eiswelt-figures/` (6 animiert
 ## 2i. Eiswelt Albtraum neu "Die Ewige Nacht von Frostmark": `docs/design/export/eiswelt-albtraum/`
 Delta auf 2h: `eiswelt-albtraum-scene.svg`, `-motion.json`, `-figures/` (11 Teile); Bauvorlage `elemente/Karte-Eiswelt-Albtraum-Neu.md`; Fläche (Board "Albtraum", Schalter Referenz Normal) wie 2h. Neue Teile: `statue` (Eingefrorene), Frostportal, `eisgeist`, `fledermaus-eis`, `frostfunke`, `nebel-band-eis`, `augenpaar-eis`, `flamme-kalt`; Nachtgrade `grade.mjs`. Einbau offen.
 
+## 2j. Vulkan neu V1 "Der Drachenhort von Glutfels" (Normal, Glutabend): `docs/design/export/vulkan/`
+Szene `vulkan-scene.svg`, `vulkan-motion.json`, `vulkan-figures/` (9 animierte Teile), Generator `vulkan-quelle/`, Vorschauen `vulkan-vorschau/`; Bauvorlage `elemente/Karte-Vulkan-Neu.md`; Fläche https://claude.ai/artifact/XYfiBhvRN18gHe6QBL1FUo. 46 Hindernis-Kacheln (Glutberg, Drachenrippen, Hort, Drachennest, Ruinen ...), 168 Bauplätze, Lava/Brücke/Weg unverändert. Neue Teile: lebendiger Drache "Glimmer" (`drache-koerper/-kopf/-schwanz/-fluegel`, `feuer-stoss`, `rauch-puff`, Klassen `atmen`/`kopf`/`schwanz`/`fluegel`/`feuerstoss`/`puff`), `glut-funke`, `gold-glanz`, Drachenmaul-Tor, Hort, Drachennest, Rippen, Basaltsäulen, Obsidianspitzen, Ruinen; Bausteine `blob`, `rpoly`, `brocken`, `muenzen`, `kiste`, `gem`. Regel: keine Häuser, nur Ruinen (Mensch 11.12.). Einbau und Logik-Freigabe offen; Albtraum folgt.
+
 ## 3. Karten-Referenz (Maßstab): `docs/design/karten-referenz/`
 `STILREGELN.md` + `wiese.jpg`, `wiese-albtraum.jpg`, `nachtfriedhof.jpg`, `grandprix-albtraum.jpg`. Original-HTMLs in Claude Design nie ganz lesen.
 
@@ -123,6 +126,7 @@ Format: `.claude/skills/design/bauvorlage-format.md`. Eine Zeile je Datei (Über
 | Karte-Vulkan-Albtraum | (B-199): Vulkan im Albtraum: Verbrannte Erde mit viel Lava (Stil B): schwarzrote Kruste, Lavaseen, Lavafall und Lavast |
 | Karte-Wellenfahne | (Rest von G5): Wellenzahl auf der Fahne, Fahne klickbar |
 | Karte-Eiswelt-Neu | Eiswelt als kalter Tag im "Eishafen Frostmark": 38 Hindernis-Kacheln, Eisstraße, Frostmark-Tor, 197 Bauplätze |
+| Karte-Vulkan-Neu | Vulkan als "Drachenhort von Glutfels" im Glutabend: lebendiger Drache mit Feuer/Rauch-Takt, 46 Hindernis-Kacheln (nur Ruinen, keine Häuser), Lava gemalt, 168 Bauplätze |
 | Karte-Eiswelt-Albtraum-Neu | Eiswelt im Albtraum "Die Ewige Nacht von Frostmark": Delta auf Eiswelt neu, Eingefrorene, Frostportal, Geisterfeuer |
 | Karte-Wiese-Albtraum-Neu | Wiese im Albtraum "Der Fluch von Lindenbach": Mondnacht im Nebelmoor, Delta auf Wiese neu, 17 Hindernis-Kacheln verfallen/verflucht, Spukbaum-Rand, Leuchtfeuer am Lindentor, 211 Bauplätze |
 | Karte-Wiese-Albtraum | (B-195, wird durch Karte-Wiese-Albtraum-Neu ersetzt): Wiese im Albtraum: Verfluchter Wald (Stil A) mit verdrehten Spukbäumen, Augenbüschen, Leuchtpilzen, Mondlicht  |
