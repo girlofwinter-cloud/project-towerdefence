@@ -1089,3 +1089,8 @@ Nachtrag: Beide Albtraum-Entwürfe als Design-Artefakt (https://claude.ai/artifa
 - Entscheidungen/Abweichungen: Mensch-Wunsch: immer 2 Varianten, V1 nach Brief/grillme, V2 von zweitem designer komplett frei und mutig. Quelle GESCHMACK §6; grillme, design-Skill, designer.md, designer-paket.md nachgezogen. /entwurf (3 eigene Varianten) unverändert.
 - Korrektur Mensch (gleicher Tag): Standard doch nur Variante 1; Orchestrator fragt vor dem designer-Auftrag, ob zusätzlich Variante 2 (zweiter designer, frei) gewünscht ist.
 - Ergänzung Mensch: Variante 1 schon mutig und kreativ (freie Variante war oft besser), Hindernisse/große Elemente im Feld erlaubt (GESCHMACK §2 gelockert, Welle-20-perfekt bleibt).
+
+## 2026-12-11 · Brief Wiese neu (grillme, orchestrator)
+- Ergebnis: Brief `docs/design/briefs/wiese-neu.md`, Idee B-308 in `docs/IDEEN.md`.
+- Entscheidungen: Frühlingsmorgen, Stimmungsbild heutige Wiese, Story frei (designer), Weg und Wasser gleich, Hindernisse frei, eine Variante, Albtraum später.
+- Tests: keine (nur Doku).
