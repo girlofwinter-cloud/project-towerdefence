@@ -33,9 +33,8 @@ test('Hindernis-Art: deterministisch, nur tree/rock, beide kommen vor', () => {
   assert.equal(kinds.size, 2);
 });
 
-test('Zangenangriff/Zwei Fronten: Modifikatoren wie gemessen (B-099)', () => {
+test('Zangenangriff: Modifikatoren wie gemessen (B-099)', () => {
   assert.deepEqual(MAPS.fork.modifiers, { towerDamage: { cannon: 0.92 } });
-  assert.deepEqual(MAPS.twin.modifiers, { enemySpeed: 0.9 });
 });
 
 test('Eis: Balancing und Logik unveraendert (Modifikatoren, Hindernisse aus B-103, alles bebaubar ausser Weg, Hindernis und Fahnen-Kachel)', () => {

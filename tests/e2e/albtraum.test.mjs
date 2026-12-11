@@ -49,7 +49,7 @@ test('B-184 1280x800: Umschalter, Slots, Albtraum-Knopf und Gold-Chip in Sollgr�
   const { ctx, page, errors } = await open({ width: 1280, height: 800 });
   assert.equal(await page.locator('#start-screen').getAttribute('class'), 'nightmare');
   assert.equal(await page.locator('.start-mode [data-mode="nightmare"]').getAttribute('aria-checked'), 'true');
-  assert.equal(await page.locator('.badge-count').getAttribute('aria-label'), 'Abzeichen 5 / 30'); // B-299: 10 Karten mit Albtraum
+  assert.equal(await page.locator('.badge-count').getAttribute('aria-label'), 'Abzeichen 5 / 27'); // B-299: 10 Karten mit Albtraum
   // B-284 Teil B: im Buch sind nur die Register Normal | Albtraum sichtbar (132 / 150 breit)
   for (const b of await page.locator('.start-mode button:visible').all()) { const r = await b.boundingBox(); assert.ok(r.width >= 130 && r.height >= 44); }
   // B-253/B-284 Teil B: Albtraum-Buch 1140 x 708, in der gewählten Zeile drei Abzeichen 24 statt Sternen
@@ -172,13 +172,13 @@ test('B-193 1280x800: Wiese im Albtraum mit Moos-Holz und Deko, Gold verpasst oh
 
 test('B-193 1920x1080: Albtraum-Plakette 180 x 56 neben dem HUD, Boss-Leiste mit Prozentzahl und Krone', async () => {
   const { ctx, page, errors } = await openTest({ width: 1920, height: 1080 });
-  await page.selectOption('#map-select', 'twin:nightmare');
+  await page.selectOption('#map-select', 'graveyard:nightmare');
   await page.waitForSelector('#nm-plaque:not([hidden])');
   const plq = await box(page, '#nm-plaque');
   assert.deepEqual([Math.round(plq.width), Math.round(plq.height)], [180, 56]);
   for (const sel of ['#gold-goal', '#hud-bar', '.top-buttons']) assert.equal(overlap(plq, await box(page, sel)), false, `überlappt ${sel} nicht`);
   assert.match(await page.locator('#nm-plaque').getAttribute('aria-label'), /^Albtraum-Modus, bestes Abzeichen /);
-  // Eisenbänder (Zwei Fronten) liegen auf den Trennern
+  // Eisenbänder (Nachtfriedhof) liegen auf den Trennern
   const straps = await page.evaluate(() => {
     const seps = [...document.querySelectorAll('#hud-bar > .sep')].map((s) => { const r = s.getBoundingClientRect(); return r.left + r.width / 2; });
     const bands = [...document.querySelectorAll('#hud-bar .nm-strap')].map((s) => { const r = s.getBoundingClientRect(); return r.left + r.width / 2; });

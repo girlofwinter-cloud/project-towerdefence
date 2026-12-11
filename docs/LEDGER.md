@@ -1064,3 +1064,8 @@ Nachtrag: Beide Albtraum-Entwürfe als Design-Artefakt (https://claude.ai/artifa
 - Variante A (Lichterband, Wandschild/Siegel, Kartenhinweis); Weihnachtsdorf immer mit Weihnachts-Skin (MAP_SKINS); Event-Musik nur im Startmenü; neues Event-Buch „Weihnachten" (immer offen, ausserhalb Kapitelkette, schmaler als die 3 Kapitelbücher).
 - npm test grün (1081). e2e nach Löschen nicht neu gelaufen; 7 e2e-Tests mit Freigabe des Menschen gelöscht (Event-Fenster bis 06.01.), Mensch prüft nach Weihnachten. Offen: Schild/Siegel bei 845–1279 px, Titelcheck bei 667.
 - fx-Timing-Test flaky unter Last (einzeln grün).
+
+## 2026-12-11 · Zwei Fronten entfernt (Mensch: "zwei fronten kann man löschen", orchestrator)
+- Ergebnis: Karte `twin` samt Albtraum-Szene (`nm-maps/twin.js`), Karteninfo, Musik `music-twin`, Gold-Bedingung und Holz-/Stilzuordnung entfernt; Kapitel 2 „Umzingelt“ hat nur noch Nachtfriedhof und Zangenangriff. Alte Spielstände laden weiter (unbekannte Karte wird beim Laden verworfen).
+- Tests: Karten-spezifische Tests (Weggeometrie Zwei Fronten, Albtraum-Teile `twin`) gelöscht, übrige auf `fork`/`volcano`/`graveyard` oder Testkarten (`newEnemyScale`, Fahne unter dem Weg) umgestellt; Zähler 10 auf 9 Albtraum-Karten (Abzeichen 27). `npm test` 1080, `test:balance` 34, e2e (vier Zahlen angepasst) grün.
+- Entscheidungen/Abweichungen: Albtraum-Menütitel bleibt (`music-nightmare-twin`), jetzt als `SOUND.music.nightmare.menuTrack` statt über die Karte; Balancing-Skript `GOLD_STRATEGY.twin` und Tests Endlos (abgeschaltet) nicht angefasst.

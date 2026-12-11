@@ -984,7 +984,7 @@ test('Wellenfahne: flagBoxes liefert je Eingang eine Box im Rand', async () => {
   const meadow = flagBoxes(createGame({ mapId: 'meadow' }));
   assert.equal(meadow.length, 1);
   assert.ok(meadow[0].box[0] < 0, 'Wiese: Fahne links außerhalb des Feldes');
-  for (const id of ['fork', 'twin']) assert.equal(flagBoxes(createGame({ mapId: id })).length, 2, id);
+  for (const id of ['fork']) assert.equal(flagBoxes(createGame({ mapId: id })).length, 2, id);
   // Zwischengespeichert: gleiche Liste beim zweiten Aufruf
   assert.equal(flagBoxes(createGame({ mapId: 'meadow' })), meadow);
 });
@@ -1513,7 +1513,7 @@ test('B-190: nmColor nach Formel, NM_KEEP bleibt, Augen in Stilfarbe', async () 
 test('B-190: Stil je Karte, Lebensbalken bleibt an der Figur', async () => {
   const { nmEnemyStyle } = await import('../src/render-enemies.js');
   assert.equal(nmEnemyStyle('meadow', false), null);
-  assert.deepEqual(['meadow', 'ice', 'fork', 'twin', 'volcano'].map((m) => nmEnemyStyle(m, true)), ['A', 'C', 'B', 'C', 'B']);
+  assert.deepEqual(['meadow', 'ice', 'fork', 'volcano'].map((m) => nmEnemyStyle(m, true)), ['A', 'C', 'B', 'B']);
   assert.equal(nmEnemyStyle('unbekannt', true), 'A');
   const { enemyFigure } = await import('../src/figures.js');
   const n = enemyFigure('tank', false), f = enemyFigure('tank', false, undefined, 'A');
@@ -1550,7 +1550,7 @@ test('B-190: Render im Albtraum zeichnet alle Typen ohne Fehler', async () => {
 test('B-193 nmWoodDeco: SVG ohne NaN für alle 5 Holzarten, Eisenband je Trenner, Zuordnung Karte -> Holz', async () => {
   const { nmWoodDeco, nmWoodKind, NM_WOOD_OF_MAP, NM_WOOD_KINDS, NM_WOOD_OVERHANG, NM_STYLE_NAME } = await import('../src/nm-wood.js');
   const { MAP_ORDER } = await import('../src/progress.js');
-  assert.deepEqual(NM_WOOD_OF_MAP, { meadow: 'moss', ice: 'ice', fork: 'rust', twin: 'iron', volcano: 'ember', graveyard: 'iron', race: 'iron', mine: 'iron', pirates: 'ice', coast: 'iron' }); // B-287a: Bergwerk, B-291: Pirateninseln
+  assert.deepEqual(NM_WOOD_OF_MAP, { meadow: 'moss', ice: 'ice', fork: 'rust', volcano: 'ember', graveyard: 'iron', race: 'iron', mine: 'iron', pirates: 'ice', coast: 'iron' }); // B-287a: Bergwerk, B-291: Pirateninseln
   for (const id of MAP_ORDER.filter((m) => !MAPS[m].noNightmare)) { // B-266: jede Karte mit Albtraum
     assert.ok(NM_WOOD_KINDS.includes(nmWoodKind(id, true)), `Holz für ${id}`);
     assert.ok(NM_STYLE_NAME[id], `Stilname für ${id}`);
@@ -1930,7 +1930,7 @@ test('B-261 Tageseffekte: jede Karte hat Teilchen, Handy höchstens maxCompact, 
   const { NM_MOTION, NM_FLOW } = await import('../src/config.js');
   const { NM_MAPS } = await import('../src/nm-maps/index.js');
   const marks = { stone: [[100, 100], [200, 120]] };
-  for (const id of ['meadow', 'ice', 'fork', 'twin', 'volcano', 'graveyard']) {
+  for (const id of ['meadow', 'ice', 'fork', 'volcano', 'graveyard']) {
     const day = NM_MAPS[id].day;
     assert.ok(Array.isArray(day) && day.length > 0, `${id}: Tagesliste`);
     assert.ok(day.every((m) => m.kind !== 'blink' && NM_MOTION[m.kind]), `${id}: nur bekannte Arten, keine Augen`);
@@ -1968,7 +1968,7 @@ test('B-261 Tageseffekte: jede Karte hat Teilchen, Handy höchstens maxCompact, 
 test('B-261 Albtraum-Teilchen unverändert, Glut und warmes Licht nur im Albtraum', async () => {
   const { motionParticles, drawNightmareMotion } = await import('../src/render-nightmare.js');
   // Anzahl vor B-261 (ohne Augen und Marken): Desktop, Handy
-  const before = { meadow: [40, 19], ice: [57, 28], fork: [40, 18], twin: [31, 16], volcano: [49, 23], graveyard: [40, 18] };
+  const before = { meadow: [40, 19], ice: [57, 28], fork: [40, 18], volcano: [49, 23], graveyard: [40, 18] };
   for (const [id, [d, h]] of Object.entries(before)) {
     assert.deepEqual([motionParticles(id, false).length, motionParticles(id, true).length], [d, h], `${id}: Albtraum unverändert`);
   }

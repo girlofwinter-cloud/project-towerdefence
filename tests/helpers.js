@@ -121,4 +121,4 @@ export const onlyKnown = (list, known) => list.filter((id) => known.includes(id)
 
 // B-292: die neun Karten, deren Werte in Tests eingefroren sind (Kartenreihenfolge siehe progress.test.js). Neue Karten
 // stehen nicht hier: Prüfungen mit festen Zahlen je Karte überspringen sie, die allgemeinen Prüfungen über MAPS gelten für sie.
-export const LEGACY_MAPS = ['meadow', 'ice', 'fork', 'twin', 'volcano', 'pirates', 'graveyard', 'race', 'mine'];
+export const LEGACY_MAPS = ['meadow', 'ice', 'fork', 'volcano', 'pirates', 'graveyard', 'race', 'mine'];

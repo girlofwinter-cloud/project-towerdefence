@@ -18,7 +18,7 @@ import { meteorLife } from '../../src/game.js';
 import { meteorDamage, meteorText, FX_STYLE } from '../../src/config.js';
 import { AUTO_WAVE_DELAY } from '../../src/config.js';
 import { createSoundTracker, detectStateEvents } from '../../src/sound-events.js';
-import { rankedSpots, playDt, MIX_CANNON, MIX_ARROW, playTracked, strategyCache, strategyRun, MIX_WEAK, LATE_PROGRESS, mapRun, oneSideRun, MIX_LIGHTNING, PERFECT_ORDER, PERFECT_ORDER_VOLCANO, PERFECT_ORDER_TWIN, bestCoolSpot, perfectRun } from './sim.js';
+import { rankedSpots, playDt, MIX_CANNON, MIX_ARROW, playTracked, strategyCache, strategyRun, MIX_WEAK, LATE_PROGRESS, mapRun, oneSideRun, MIX_LIGHTNING, PERFECT_ORDER, PERFECT_ORDER_VOLCANO, bestCoolSpot, perfectRun } from './sim.js';
 
 // B-125: Der Blitz-Mix gewann früher Wiese und Eiswelt; seit der stärkeren Spätphase hält er ohne Fähigkeiten
 // bis mindestens Welle 15 und ist weiterhin nicht leichter als der Kanonen-Mix.
@@ -37,18 +37,6 @@ test('Strategie (B-125): Blitz-Mix hält auf Wiese und Eiswelt bis zur Spätphas
 });
 
 // ---------- B-038: Fähigkeiten ----------
-
-// B-124: Seit den asynchronen Schüben reicht der Kanonen-Mix ohne Fähigkeiten auf Zwei Fronten nicht mehr
-// (früher: Sieg mit 1-9 Leben); er hält aber bis in die Spätphase und verliert in Welle 1-8 keine Leben.
-// Mit Meteor und Kälteschock gewinnt er ohne Lebensverlust (siehe „Perfektes Spiel möglich“).
-test('Zwei Fronten (B-124): Kanonen-Mix ohne Fähigkeiten verliert erst in der Spätphase (dt 1/30, 1/60)', () => {
-  for (const dt of [1 / 30, 1 / 60]) {
-    const { state: s, lost } = strategyRun(MIX_CANNON, dt, 'twin');
-    assert.equal(s.status, 'lost', `dt=${dt}: Status ${s.status} mit ${s.lives} Leben`);
-    assert.ok(s.wave >= 13, `dt=${dt}: verloren schon in Welle ${s.wave}`); // 27.11.: 15 -> 13 (Entscheidung des Menschen, härtere Spätphase)
-    assert.equal(lost.slice(0, 8).reduce((a, b) => a + b, 0), 0, `dt=${dt}: Leben vor Welle 9 verloren`);
-  }
-});
 
 test('Simulation: Fortschrittsmessung ändert den Spielverlauf nicht (gleiches Ergebnis wie playDt)', () => {
   const ref = playDt(MIX_CANNON, 1 / 30);

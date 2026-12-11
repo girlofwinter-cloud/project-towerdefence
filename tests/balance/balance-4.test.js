@@ -18,7 +18,7 @@ import { meteorLife } from '../../src/game.js';
 import { meteorDamage, meteorText, FX_STYLE } from '../../src/config.js';
 import { AUTO_WAVE_DELAY } from '../../src/config.js';
 import { createSoundTracker, detectStateEvents } from '../../src/sound-events.js';
-import { rankedSpots, playDt, MIX_CANNON, MIX_ARROW, playTracked, strategyCache, strategyRun, MIX_WEAK, LATE_PROGRESS, mapRun, oneSideRun, MIX_LIGHTNING, PERFECT_ORDER, PERFECT_ORDER_VOLCANO, PERFECT_ORDER_TWIN, bestCoolSpot, perfectRun, MIX_CANNON_FROST, balanceMaps } from './sim.js';
+import { rankedSpots, playDt, MIX_CANNON, MIX_ARROW, playTracked, strategyCache, strategyRun, MIX_WEAK, LATE_PROGRESS, mapRun, oneSideRun, MIX_LIGHTNING, PERFECT_ORDER, PERFECT_ORDER_VOLCANO, bestCoolSpot, perfectRun, MIX_CANNON_FROST, balanceMaps } from './sim.js';
 
 // B-125: Eiswelt bleibt fordernder als die Wiese. Ohne Fähigkeiten scheitern beide robusten Reihenfolgen,
 // aber erst in der Spätphase (ab Welle 15) und mit höchstens 1 verlorenen Leben vor Welle 10.
@@ -65,8 +65,8 @@ test('Schwierigkeit: die schwächere Strategie a>a>c>f verliert (dt 1/30, 1/60)'
   }
 });
 
-test('Feste Seiten: nur oben bauen verliert auf Zangenangriff (vor Welle 18) und Zwei Fronten (vor Welle 5)', () => {
-  for (const [mapId, maxWave] of [['fork', 18], ['twin', 5]]) {
+test('Feste Seiten: nur oben bauen verliert auf Zangenangriff (vor Welle 18)', () => {
+  for (const [mapId, maxWave] of [['fork', 18]]) {
     const s = oneSideRun(mapId, 1 / 30);
     assert.equal(s.status, 'lost', `${mapId}: ${s.status} mit ${s.lives} Leben`);
     assert.ok(s.wave < maxWave, `${mapId}: verloren erst in Welle ${s.wave}`);
@@ -87,7 +87,7 @@ test('B-171: nur Kanone + Frost schafft Welle 20 auf keiner Karte ohne Lebensver
 
 // B-171: Die perfekten Reihenfolgen enthalten Pfeil oder Blitz (Luftabwehr gegen Fledermäuse).
 test('B-171: jede perfekte Reihenfolge enthält Pfeil oder Blitz', () => {
-  for (const order of [PERFECT_ORDER, PERFECT_ORDER_VOLCANO, PERFECT_ORDER_TWIN]) {
+  for (const order of [PERFECT_ORDER, PERFECT_ORDER_VOLCANO]) {
     assert.ok(order.includes('arrow') || order.includes('lightning'), order.join(','));
   }
 });
