@@ -789,3 +789,9 @@ Freigegeben am 28.11.2026: als B-249 bis B-252 in `docs/BACKLOG.md` (umnummerier
 - Idee: Eiswelt (`ice`) komplett neu gemalt, Stimmung Pirateninseln "Eisige Nordsee", kalter Tag, mutig; Weg/Bauplätze/Balancing bleiben, Story vom designer, Albtraum frei als schwerere Version. Brief: `docs/design/briefs/eiswelt-neu.md`.
 - Akzeptanz: Eingang, Ziel und Weg auf den ersten Blick klar; Qualität wie Wiese neu; geprüft bei 1280/1920/2560/844; Welle 20 ohne Lebensverlust möglich, Mensch entscheidet nach Spieltest.
 - Tests: keine (nur Doku/Export).
+
+### B-310: Vulkan neu malen mit Theme (Normal + Albtraum)
+- Status: vorschlag
+- Idee: Vulkan (`volcano`) komplett neu gemalt, Thema Feuerdrachen, Lava und Schatz, Stimmung wie heutiger Vulkan, Licht designer frei, mutig; Weg/Bauplätze/Balancing bleiben, Story vom designer, Albtraum frei als schwerere Version. Brief: `docs/design/briefs/vulkan-neu.md`.
+- Akzeptanz: Eingang, Ziel und Weg auf den ersten Blick klar; Qualität wie Eiswelt neu; geprüft bei 1280/1920/2560/844; Welle 20 ohne Lebensverlust möglich, Mensch entscheidet nach Spieltest.
+- Tests: keine (nur Doku/Export).

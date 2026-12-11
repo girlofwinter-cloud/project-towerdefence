@@ -1127,6 +1127,10 @@ Nachtrag: Beide Albtraum-Entwürfe als Design-Artefakt (https://claude.ai/artifa
 - Angepasste Optik-/Zähltests (alte Albtraum-Rand-Deko, See, Reserve entfallen): nm-maps-k2 (neu geschrieben), render (B-261 ice raus, B-194 Nebel auf graveyard, B-262/See/B-286 durch einen Eiswelt-neu-Test ersetzt), painted (Cache-Tests und drawSceneOn auf race/volcano, Bauplätze 197), screens (Thumb volcano), game/decor (38 Hindernisse, Ausnahme Tor [19,3]/[19,5]).
 - Offen: test:balance rot für Eiswelt (Albtraum Gold-Spiel Welle 20 verloren; Normal-Strategie Pfeil/Kanone/Frost verliert schon in Welle 14); Entscheidung Mensch. Nur Testserver, nicht mergen.
 
+## Brief Vulkan neu (Branch agent/brief-vulkan-neu, 11.12.)
+- Rolle orchestrator: /grillme mit Mensch, Brief `docs/design/briefs/vulkan-neu.md`, Idee B-310 (Status vorschlag).
+- Eckdaten: Feuerdrachen/Lava/Schatz, Licht frei, mutig, Weg bleibt, nur V1, Albtraum frei. Weitere Karten (Zangenangriff, Nachtfriedhof, Zwei Fronten) je eigene Sitzung.
+
 ### 2026-12-11 Wiese neu: Grün abgedunkelt
 - Grundgrün und helle Lichtflecken der Wiese-Szene um 5 bis 8 Prozentpunkte dunkler (Mitte 59 → 53 %, Rand 52 → 48 %, alt 47 bis 51 %); nur Farbwerte in `meadow-scene.js` und Entwurfs-SVG.
 - `npm test` grün (1093), keine Logik berührt.
