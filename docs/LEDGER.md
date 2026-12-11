@@ -1130,3 +1130,7 @@ Nachtrag: Beide Albtraum-Entwürfe als Design-Artefakt (https://claude.ai/artifa
 ## Vulkan neu: Design Normal (Branch agent/design-vulkan-neu, 11.12.)
 - Rolle designer: V1 "Der Drachenhort von Glutfels", Szene-SVG (1927 Elemente), Motion, 9 Figuren (Drache Glimmer mit Feuer-/Rauch-Takt alle 10 s), Bauvorlage `elemente/Karte-Vulkan-Neu.md`, Index 2j; Fläche https://claude.ai/artifact/XYfiBhvRN18gHe6QBL1FUo. Auflagen Mensch: lebendiger Drache mit Feuer/Rauch, keine Häuser, nur Ruinen.
 - 46 Hindernis-Kacheln (vorher 3), 19 Lava, 168 Bauplätze; Logik und Balancing erst nach Spieltest (Mensch). Offen: Albtraum-Auftrag, Einbau durch developer (nur Testserver), Abnahme durch Mensch.
+
+## Vulkan neu: Albtraum "Der Drache ist erwacht" (Branch agent/design-vulkan-neu, 11.12.)
+- Rolle designer: Delta auf Normal (Glutnacht-Grade, dunkelroter Drache mit Glutaugen, Fluchgold, brennende Ruinen, Gerippe/Schädel im Rand, Aschenregen), Export `export/vulkan-albtraum/`, Bauvorlage `elemente/Karte-Vulkan-Albtraum-Neu.md`, Index 2k; Fläche um Board "Albtraum" erweitert.
+- Normal nachgebessert nach Mensch-Auflagen: Weg natürlich ohne Mittellinie, Glutsee im Feld (54 Hindernisse, 160 Bauplätze), Lavastrom in See, Brücke über Fließanimation. Einbau offen (developer, nur Testserver), Logik Mensch.

@@ -26,7 +26,7 @@ __KEYF__
   </div>
   <div style="position: relative; overflow: hidden; margin: 0 auto; background: #5d4640; width: {{ stage.w }}px; height: {{ stage.h }}px">
     <img src="{{ sceneUrl }}" alt="Szene Vulkan neu" style="position: absolute; max-width: none; left: {{ scene.left }}px; top: {{ scene.top }}px; width: {{ scene.w }}px; height: {{ scene.h }}px">
-    <img src="{{ refUrl }}" alt="Referenz: Vulkan heute im Spiel" style="position: absolute; max-width: none; left: 0px; top: 0px; width: {{ refW }}px; display: {{ refShow }}">
+    <img src="{{ refUrl }}" alt="Referenz: Vulkan heute im Spiel" style="position: absolute; max-width: none; left: {{ ref.left }}px; top: {{ ref.top }}px; width: {{ ref.w }}px; height: {{ ref.h }}; display: {{ refShow }}">
     <svg width="{{ stage.w }}" height="{{ stage.h }}" aria-hidden="true" style="position: absolute; left: 0px; top: 0px; pointer-events: none; display: {{ glintShow }}">
       <sc-for list="{{ glints }}" as="g" hint-placeholder-count="3">
         <path class="a-dash" d="{{ g.d }}" fill="none" stroke="{{ g.c }}" stroke-width="{{ g.w }}" stroke-linecap="round" stroke-dasharray="{{ g.da }}" opacity="{{ g.o }}" style="--per: {{ g.per }}; animation-duration: {{ g.dur }}; animation-play-state: {{ g.play }}"></path>
@@ -69,7 +69,7 @@ class Component extends DCLogic {
       { label: 'Raster', on: st.grid, pick: () => this.setState({ grid: !st.grid }) },
       { label: 'Türme', on: st.towers, pick: () => this.setState({ towers: !st.towers }) },
       { label: 'Bewegung', on: st.motion, pick: () => this.setState({ motion: !st.motion }) },
-      { label: 'Referenz heute', on: st.ref, pick: () => this.setState({ ref: !st.ref }) },
+      { label: D.refLabel, on: st.ref, pick: () => this.setState({ ref: !st.ref }) },
     ].map((t) => ({ label: t.label + (t.on ? ': an' : ': aus'), bg: t.on ? '#4e6a30' : '#fff', color: t.on ? '#fff' : '#2b1a10', pick: t.pick }));
     const blocked = new Set(Object.values(D.obst).flat().map((p) => p[0] + ',' + p[1]));
     const tiles = [], towers = [], dots = [];
@@ -86,9 +86,9 @@ class Component extends DCLogic {
       }
     }
     const glints = D.glint.map((g) => { const per = g.da[0] + g.da[1]; return { d: g.pts.map((p, i) => (i ? 'L' : 'M') + (sx(p[0])).toFixed(1) + ' ' + (sy(p[1])).toFixed(1)).join(''), c: g.c, w: (g.w * k).toFixed(2), o: g.o, da: g.da.map((v) => (v * k).toFixed(1)).join(' '), per: (-per * k).toFixed(1) + 'px', dur: (per / g.tempo).toFixed(2) + 's', play: st.motion ? 'running' : 'paused' }; });
-    const periods = { ringe: 3, rise: 6, glitzer: 3, funke: 4, atmen: 3.6, kopf: 10, schwanz: 3.4, fluegel: 5, feuerstoss: 10, puff: 10 };
+    const periods = { blink: 5, fall: 9, flacker: 0.9, ringe: 3, rise: 6, glitzer: 3, funke: 4, atmen: 3.6, kopf: 10, schwanz: 3.4, fluegel: 5, feuerstoss: 10, puff: 10 };
     const figs = D.pos.map((p) => { const s = p.scale || 1, w = 140 * s * k; return { src: D.url[p.figur], cls: 'a-' + p.klasse, w, l: sx(p.x) - w / 2, t: sy(p.y) - w / 2, rot: p.rot || 0, delay: '-' + (p.phase_s || 0) + 's', dur: (p.periode_s || periods[p.klasse] || 3) + 's', play: st.motion ? 'running' : 'paused' }; });
-    return { glints, glintShow: st.ref ? 'none' : 'block', stage, scene, modes, toggles, tiles, towers, dots, figsShown: st.ref ? [] : figs, sceneUrl: D.url.scene, brueckeUrl: D.url.bruecke, refUrl: D.url.ref, refW: stage.w, refShow: st.ref ? 'block' : 'none', info: '__INFO__' };
+    return { glints, glintShow: st.ref ? 'none' : 'block', stage, scene, modes, toggles, tiles, towers, dots, figsShown: st.ref ? [] : figs, sceneUrl: D.url.scene, brueckeUrl: D.url.bruecke, refUrl: D.url.ref, ref: D.refScene ? { left: scene.left, top: scene.top, w: scene.w, h: scene.h + 'px' } : { left: 0, top: 0, w: stage.w, h: 'auto' }, refShow: st.ref ? 'block' : 'none', info: '__INFO__' };
   }
 }
 </script>

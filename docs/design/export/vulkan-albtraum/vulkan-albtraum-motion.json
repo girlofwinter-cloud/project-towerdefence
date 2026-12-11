@@ -1,0 +1,3604 @@
+{
+ "hinweis": "Vulkan Albtraum \"Der Drache ist erwacht\": Delta auf vulkan-motion.json (gleicher Rahmen, gleiche Positionen, Glutnacht-Grade). Alle Figuren liegen in vulkan-albtraum-figures/. Vulkan neu, Variante 1 \"Der Drachenhort von Glutfels\" (Glutabend). Koordinaten in Rahmen-px des Spiels (Feldursprung 50,50; Kachel 40), Figur-Ursprung (0,0) = Anker, optional scale und rot (Grad); Figur-Kantenlänge 140 px bei scale 1. Phase = negative Verzögerung (phase_s). Klassen aus der Küstenwacht unverändert, neue Klassen stehen mit Bewegung dabei. Zeichenreihenfolge: Szene, Figuren (in Listenreihenfolge), dann Türme, Gegner, Lebensbalken, Bauvorschau. prefers-reduced-motion: Figuren stehen in der Anfangslage, Funken, Glitzer, Feuerstoss, Rauch entfallen. Handy 844: Funken und Glitzer jede zweite Position. Keine Häuser, keine Fenster- oder Laternenlichter (Mensch 11.12.).",
+ "szene": "vulkan-albtraum-scene.svg",
+ "bruecke": "vulkan-albtraum-bruecke.svg",
+ "ebenen": "Zeichenreihenfolge von unten: (1) vulkan-albtraum-scene.svg (Szene inkl. Lava, Brücke), (2) Fließanimation lavaGlint (straehnen, lavaBaender, einlauf), (3) vulkan-albtraum-bruecke.svg (gleiche Viewbox und Lage, deckt die Brückenkachel [13,11] samt Geländern über der Animation: Bänder laufen sichtbar UNTER der Brücke durch), (4) Figuren (Drache, Funken, Ringe), (5) Türme, Gegner, Balken, Bauvorschau. Die Animation wird nirgends sonst ausgespart; Brücke immer als eigene Ebene über lavaGlint.",
+ "viewBox": "-340 -10 1580 680",
+ "klassen": {
+  "rise": {
+   "periode": 6,
+   "bewegung": "wie Normal, Rauch dunkler und höher: Verschiebung (0,0) -> (50,-90) px",
+   "pivot": "Mitte",
+   "quelle": "wiederverwendet: Küstenwacht animationen.json, Klasse rise"
+  },
+  "glitzer": {
+   "periode": 3,
+   "bewegung": "Deckkraft 0.1 -> 1 -> 0.1",
+   "quelle": "wiederverwendet: Küstenwacht animationen.json, Klasse glitzer"
+  },
+  "funke": {
+   "periode": 3,
+   "bewegung": "linear: Deckkraft 0 -> 1 (bei 20 %) -> 0; Verschiebung (0,0) -> (10,-34) px; leichtes Schwingen x +-3 px",
+   "pivot": "Mitte",
+   "quelle": "NEU: Glutfunke steigt von der Lava auf"
+  },
+  "atmen": {
+   "periode": 3.6,
+   "bewegung": "Maßstab y 1 -> 1.035 und x 1 -> 0.99, hin und zurück, ease-in-out",
+   "pivot": "Unterkante der Figur (0,26)",
+   "quelle": "NEU: Drache atmet"
+  },
+  "kopf": {
+   "periode": 10,
+   "bewegung": "Drehung um den Halsansatz (0,0): 0 % 0 Grad; 4 % 0; 8 % -9 (Kopf hebt sich); 28 % -9; 38 % +1; 60 % -2; 80 % +2; 100 % 0; ease-in-out",
+   "pivot": "Halsansatz (0,0)",
+   "quelle": "NEU: Kopf hebt sich vor dem Feuerstoss und senkt sich danach"
+  },
+  "schwanz": {
+   "periode": 3.4,
+   "bewegung": "Drehung um die Wurzel (0,0): -7 Grad -> +7 Grad, hin und zurück, ease-in-out",
+   "pivot": "Schwanzwurzel (0,0)",
+   "quelle": "NEU: Schwanz schwingt"
+  },
+  "fluegel": {
+   "periode": 5,
+   "bewegung": "Drehung um die Schulter (0,0): 0 -> -7 -> +3 -> 0 Grad (langsames Anheben und Falten), ease-in-out",
+   "pivot": "Schulter (0,0)",
+   "quelle": "NEU: Flügel hebt sich leicht"
+  },
+  "feuerstoss": {
+   "periode": 10,
+   "bewegung": "Schleife: 0-6 % Deckkraft 0, Maßstab 0.2; 6-20 % Deckkraft 1, Maßstab 0.2 -> 1; 20-30 % Maßstab 1 <-> 1.06 (flackern), Deckkraft 1; 30-40 % Deckkraft 1 -> 0, Maßstab 1 -> 0.8; 40-100 % Deckkraft 0. Figur wird um Winkel `rot` gedreht (Grad, im Uhrzeigersinn)",
+   "pivot": "Mund (0,0)",
+   "quelle": "NEU: Feuerstoss des Drachen alle 10 s, ca. 3 s sichtbar"
+  },
+  "ringe": {
+   "periode": 3,
+   "bewegung": "Schleife: Maßstab 0.3 -> 2.4 und Deckkraft 0.9 -> 0, linear; drei Ringe mit phase_s 0, 1, 2 (negative Verzögerung) ergeben ständig ausbreitende Ringe am Einlauf",
+   "pivot": "Mitte (0,0)",
+   "quelle": "NEU: Glutringe breiten sich am Stromeinlauf im See aus"
+  },
+  "puff": {
+   "periode": 10,
+   "bewegung": "Schleife: 0-5 % Deckkraft 0; 5 % Deckkraft 0.9; 5-45 % linear Verschiebung (0,0) -> (14,-34) px, Maßstab 0.6 -> 1.5, Deckkraft 0.9 -> 0; 45-100 % Deckkraft 0. phase_s versetzt zweite Wolke (4,5 s)",
+   "pivot": "Nüster (0,0)",
+   "quelle": "NEU: Rauchwölkchen aus den Nüstern nach dem Feuerstoss und dazwischen"
+  },
+  "blink": {
+   "periode": 5,
+   "bewegung": "Deckkraft 1 (0 bis 86 %), 0 (89 bis 92 %), 1; Augen blinzeln selten, je Paar eigene phase_s",
+   "pivot": "Mitte",
+   "quelle": "wiederverwendet: augenpaar (Eiswelt-Albtraum 2i), Amber statt Eisblau"
+  },
+  "fall": {
+   "periode": 9,
+   "bewegung": "linear: Deckkraft 0 -> 0.8 (bei 12 %) -> 0.8 (80 %) -> 0; Verschiebung (0,-34) -> (10,52) px; Drehung 0 -> 160 Grad",
+   "pivot": "Mitte",
+   "quelle": "NEU: Ascheregen im Außenrand (nur x<30 oder x>880, nie über dem Feld)"
+  },
+  "flacker": {
+   "periode": 0.9,
+   "bewegung": "Maßstab y 0.9 -> 1.12 -> 0.95 -> 1.05, x 1 -> 0.94 -> 1.04, Deckkraft 0.85 -> 1, ease-in-out",
+   "pivot": "Unterkante (0,10)",
+   "quelle": "wiederverwendet: flamme-kalt (Eiswelt-Albtraum 2i), Glutfarben"
+  }
+ },
+ "figuren": {
+  "rauch-faden": {
+   "datei": "vulkan-albtraum-figures/rauch-faden.svg",
+   "herkunft": "Index 2 (Küstenwacht figures/rauch-faden.svg)",
+   "anker": "Kraterrand / Schlot (0,0)",
+   "klasse": "rise"
+  },
+  "gold-glanz": {
+   "datei": "vulkan-albtraum-figures/gold-glanz.svg",
+   "herkunft": "neu (gelber Vierzack, Hof, wie eisglitzer 2h in Gold)",
+   "anker": "Mitte",
+   "klasse": "glitzer"
+  },
+  "glut-ring": {
+   "datei": "vulkan-albtraum-figures/glut-ring.svg",
+   "herkunft": "neu (Ellipse 14x6, Linie hell)",
+   "anker": "Mitte (0,0)",
+   "klasse": "ringe"
+  },
+  "drache-schwanz": {
+   "datei": "vulkan-albtraum-figures/drache-schwanz.svg",
+   "herkunft": "neu",
+   "anker": "Schwanzwurzel (0,0)",
+   "klasse": "schwanz"
+  },
+  "drache-fluegel": {
+   "datei": "vulkan-albtraum-figures/drache-fluegel.svg",
+   "herkunft": "neu",
+   "anker": "Schulter (0,0)",
+   "klasse": "fluegel"
+  },
+  "drache-koerper": {
+   "datei": "vulkan-albtraum-figures/drache-koerper.svg",
+   "herkunft": "neu",
+   "anker": "Körpermitte (0,0), Unterkante y 26",
+   "klasse": "atmen"
+  },
+  "drache-kopf": {
+   "datei": "vulkan-albtraum-figures/drache-kopf.svg",
+   "herkunft": "neu",
+   "anker": "Halsansatz (0,0)",
+   "klasse": "kopf"
+  },
+  "feuer-stoss": {
+   "datei": "vulkan-albtraum-figures/feuer-stoss.svg",
+   "herkunft": "neu",
+   "anker": "Mund (0,0), Flamme zeigt nach +x",
+   "klasse": "feuerstoss"
+  },
+  "rauch-puff": {
+   "datei": "vulkan-albtraum-figures/rauch-puff.svg",
+   "herkunft": "neu",
+   "anker": "Nüster (0,0)",
+   "klasse": "puff"
+  },
+  "glut-funke": {
+   "datei": "vulkan-albtraum-figures/glut-funke.svg",
+   "herkunft": "neu (Glutpunkt mit Hof)",
+   "anker": "Mitte",
+   "klasse": "funke"
+  },
+  "augenpaar-glut": {
+   "datei": "vulkan-albtraum-figures/augenpaar-glut.svg",
+   "herkunft": "neu (Glutaugen, wie augenpaar-eis 2i in Amber)",
+   "anker": "Mitte (0,0)",
+   "klasse": "blink"
+  },
+  "asche-flocke": {
+   "datei": "vulkan-albtraum-figures/asche-flocke.svg",
+   "herkunft": "neu (Ascheflocke, fällt)",
+   "anker": "Mitte (0,0)",
+   "klasse": "fall"
+  },
+  "flamme-glut": {
+   "datei": "vulkan-albtraum-figures/flamme-glut.svg",
+   "herkunft": "neu (brennende Ruine, wie flamme-kalt 2i in Glut)",
+   "anker": "Fußpunkt (0,0) = Mitte unten",
+   "klasse": "flacker"
+  }
+ },
+ "positionen": [
+  {
+   "figur": "rauch-faden",
+   "x": 962,
+   "y": 18,
+   "klasse": "rise",
+   "phase_s": 0.6,
+   "periode_s": 6,
+   "scale": 1.63
+  },
+  {
+   "figur": "rauch-faden",
+   "x": 980,
+   "y": 18,
+   "klasse": "rise",
+   "phase_s": 3.6,
+   "periode_s": 6,
+   "scale": 1.63
+  },
+  {
+   "figur": "gold-glanz",
+   "x": 906,
+   "y": 196,
+   "klasse": "glitzer",
+   "phase_s": 0.3,
+   "periode_s": 2.4
+  },
+  {
+   "figur": "gold-glanz",
+   "x": 916,
+   "y": 204,
+   "klasse": "glitzer",
+   "phase_s": 1.5,
+   "periode_s": 2.9
+  },
+  {
+   "figur": "glut-ring",
+   "x": 951,
+   "y": 558,
+   "klasse": "ringe",
+   "phase_s": 0,
+   "periode_s": 3
+  },
+  {
+   "figur": "glut-ring",
+   "x": 951,
+   "y": 558,
+   "klasse": "ringe",
+   "phase_s": 1,
+   "periode_s": 3
+  },
+  {
+   "figur": "glut-ring",
+   "x": 951,
+   "y": 558,
+   "klasse": "ringe",
+   "phase_s": 2,
+   "periode_s": 3
+  },
+  {
+   "figur": "gold-glanz",
+   "x": 764,
+   "y": 512,
+   "klasse": "glitzer",
+   "phase_s": 0.7,
+   "periode_s": 3.1
+  },
+  {
+   "figur": "gold-glanz",
+   "x": 920,
+   "y": 516,
+   "klasse": "glitzer",
+   "phase_s": 1.9,
+   "periode_s": 2.7
+  },
+  {
+   "figur": "rauch-faden",
+   "x": 322,
+   "y": 12,
+   "klasse": "rise",
+   "phase_s": 0,
+   "periode_s": 6,
+   "scale": 1.25
+  },
+  {
+   "figur": "rauch-faden",
+   "x": 336,
+   "y": 12,
+   "klasse": "rise",
+   "phase_s": 3,
+   "periode_s": 6,
+   "scale": 1.5
+  },
+  {
+   "figur": "rauch-faden",
+   "x": 797,
+   "y": 121,
+   "klasse": "rise",
+   "phase_s": 1.2,
+   "periode_s": 6,
+   "scale": 1.13
+  },
+  {
+   "figur": "gold-glanz",
+   "x": 800,
+   "y": 250,
+   "klasse": "glitzer",
+   "phase_s": 0,
+   "periode_s": 2.6
+  },
+  {
+   "figur": "gold-glanz",
+   "x": 822,
+   "y": 244,
+   "klasse": "glitzer",
+   "phase_s": 1.1,
+   "periode_s": 2.7
+  },
+  {
+   "figur": "gold-glanz",
+   "x": 814,
+   "y": 270,
+   "klasse": "glitzer",
+   "phase_s": 2,
+   "periode_s": 2.6
+  },
+  {
+   "figur": "gold-glanz",
+   "x": 790,
+   "y": 278,
+   "klasse": "glitzer",
+   "phase_s": 0.6,
+   "periode_s": 3.2
+  },
+  {
+   "figur": "gold-glanz",
+   "x": 834,
+   "y": 262,
+   "klasse": "glitzer",
+   "phase_s": 1.7,
+   "periode_s": 3.3
+  },
+  {
+   "figur": "gold-glanz",
+   "x": 802,
+   "y": 396,
+   "klasse": "glitzer",
+   "phase_s": 0.9,
+   "periode_s": 3.1
+  },
+  {
+   "figur": "gold-glanz",
+   "x": 100,
+   "y": 566,
+   "klasse": "glitzer",
+   "phase_s": 0.4,
+   "periode_s": 3.3
+  },
+  {
+   "figur": "gold-glanz",
+   "x": 74,
+   "y": 566,
+   "klasse": "glitzer",
+   "phase_s": 1.8,
+   "periode_s": 2.9
+  },
+  {
+   "figur": "drache-schwanz",
+   "x": 837,
+   "y": 302,
+   "klasse": "schwanz",
+   "phase_s": 0,
+   "periode_s": 3.4,
+   "scale": 1.12
+  },
+  {
+   "figur": "drache-fluegel",
+   "x": 862,
+   "y": 282,
+   "klasse": "fluegel",
+   "phase_s": 0.5,
+   "periode_s": 5,
+   "scale": 1.12
+  },
+  {
+   "figur": "drache-koerper",
+   "x": 867,
+   "y": 298,
+   "klasse": "atmen",
+   "phase_s": 0,
+   "periode_s": 3.6,
+   "scale": 1.12
+  },
+  {
+   "figur": "drache-kopf",
+   "x": 887,
+   "y": 284,
+   "klasse": "kopf",
+   "phase_s": 0,
+   "periode_s": 10,
+   "scale": 1.12
+  },
+  {
+   "figur": "feuer-stoss",
+   "x": 947,
+   "y": 249,
+   "klasse": "feuerstoss",
+   "phase_s": 0,
+   "periode_s": 10,
+   "rot": -80,
+   "scale": 0.95
+  },
+  {
+   "figur": "rauch-puff",
+   "x": 942,
+   "y": 245,
+   "klasse": "puff",
+   "phase_s": 0,
+   "periode_s": 10,
+   "scale": 1.2
+  },
+  {
+   "figur": "rauch-puff",
+   "x": 942,
+   "y": 245,
+   "klasse": "puff",
+   "phase_s": 4.5,
+   "periode_s": 10,
+   "scale": 0.96
+  },
+  {
+   "figur": "gold-glanz",
+   "x": 1126,
+   "y": 288,
+   "klasse": "glitzer",
+   "phase_s": 0.2,
+   "periode_s": 2.8
+  },
+  {
+   "figur": "gold-glanz",
+   "x": 940,
+   "y": 312,
+   "klasse": "glitzer",
+   "phase_s": 1.3,
+   "periode_s": 2.8
+  },
+  {
+   "figur": "gold-glanz",
+   "x": 1142,
+   "y": 296,
+   "klasse": "glitzer",
+   "phase_s": 2.1,
+   "periode_s": 2.8
+  },
+  {
+   "figur": "gold-glanz",
+   "x": 1104,
+   "y": 322,
+   "klasse": "glitzer",
+   "phase_s": 0.9,
+   "periode_s": 2.8
+  },
+  {
+   "figur": "glut-funke",
+   "x": 585,
+   "y": 40,
+   "klasse": "funke",
+   "phase_s": 0,
+   "periode_s": 4
+  },
+  {
+   "figur": "glut-funke",
+   "x": 596,
+   "y": 40,
+   "klasse": "funke",
+   "phase_s": 1.8,
+   "periode_s": 5
+  },
+  {
+   "figur": "glut-funke",
+   "x": 585,
+   "y": 200,
+   "klasse": "funke",
+   "phase_s": 0,
+   "periode_s": 4
+  },
+  {
+   "figur": "glut-funke",
+   "x": 596,
+   "y": 200,
+   "klasse": "funke",
+   "phase_s": 1.8,
+   "periode_s": 5
+  },
+  {
+   "figur": "glut-funke",
+   "x": 545,
+   "y": 330,
+   "klasse": "funke",
+   "phase_s": 0,
+   "periode_s": 4
+  },
+  {
+   "figur": "glut-funke",
+   "x": 556,
+   "y": 330,
+   "klasse": "funke",
+   "phase_s": 1.8,
+   "periode_s": 5
+  },
+  {
+   "figur": "glut-funke",
+   "x": 585,
+   "y": 470,
+   "klasse": "funke",
+   "phase_s": 0,
+   "periode_s": 4
+  },
+  {
+   "figur": "glut-funke",
+   "x": 596,
+   "y": 470,
+   "klasse": "funke",
+   "phase_s": 1.8,
+   "periode_s": 5
+  },
+  {
+   "figur": "glut-funke",
+   "x": 585,
+   "y": 600,
+   "klasse": "funke",
+   "phase_s": 0,
+   "periode_s": 4
+  },
+  {
+   "figur": "glut-funke",
+   "x": 596,
+   "y": 600,
+   "klasse": "funke",
+   "phase_s": 1.8,
+   "periode_s": 5
+  },
+  {
+   "figur": "glut-funke",
+   "x": 226,
+   "y": 318,
+   "klasse": "funke",
+   "phase_s": 3.6,
+   "periode_s": 4
+  },
+  {
+   "figur": "glut-funke",
+   "x": 237,
+   "y": 318,
+   "klasse": "funke",
+   "phase_s": 0.9,
+   "periode_s": 5
+  },
+  {
+   "figur": "glut-funke",
+   "x": 423,
+   "y": 384,
+   "klasse": "funke",
+   "phase_s": 1.8,
+   "periode_s": 4
+  },
+  {
+   "figur": "glut-funke",
+   "x": 434,
+   "y": 384,
+   "klasse": "funke",
+   "phase_s": 3.6,
+   "periode_s": 5
+  },
+  {
+   "figur": "glut-funke",
+   "x": 746,
+   "y": 342,
+   "klasse": "funke",
+   "phase_s": 2.7,
+   "periode_s": 4
+  },
+  {
+   "figur": "glut-funke",
+   "x": 757,
+   "y": 342,
+   "klasse": "funke",
+   "phase_s": 0,
+   "periode_s": 5
+  },
+  {
+   "figur": "glut-funke",
+   "x": 967,
+   "y": 18,
+   "klasse": "funke",
+   "phase_s": 0,
+   "periode_s": 4
+  },
+  {
+   "figur": "glut-funke",
+   "x": 978,
+   "y": 18,
+   "klasse": "funke",
+   "phase_s": 1.8,
+   "periode_s": 5
+  },
+  {
+   "figur": "glut-funke",
+   "x": 325,
+   "y": 8,
+   "klasse": "funke",
+   "phase_s": 2.7,
+   "periode_s": 4
+  },
+  {
+   "figur": "glut-funke",
+   "x": 336,
+   "y": 8,
+   "klasse": "funke",
+   "phase_s": 0,
+   "periode_s": 5
+  },
+  {
+   "figur": "glut-funke",
+   "x": 1125,
+   "y": 540,
+   "klasse": "funke",
+   "phase_s": 0,
+   "periode_s": 4
+  },
+  {
+   "figur": "glut-funke",
+   "x": 1136,
+   "y": 540,
+   "klasse": "funke",
+   "phase_s": 1.8,
+   "periode_s": 5
+  },
+  {
+   "figur": "glut-funke",
+   "x": 1005,
+   "y": 560,
+   "klasse": "funke",
+   "phase_s": 0,
+   "periode_s": 4
+  },
+  {
+   "figur": "glut-funke",
+   "x": 1016,
+   "y": 560,
+   "klasse": "funke",
+   "phase_s": 1.8,
+   "periode_s": 5
+  },
+  {
+   "figur": "augenpaar-glut",
+   "x": -190,
+   "y": 300,
+   "klasse": "blink",
+   "phase_s": 1,
+   "periode_s": 5,
+   "scale": 0.7
+  },
+  {
+   "figur": "augenpaar-glut",
+   "x": -100,
+   "y": 105,
+   "klasse": "blink",
+   "phase_s": 3.2,
+   "periode_s": 5,
+   "scale": 0.7
+  },
+  {
+   "figur": "augenpaar-glut",
+   "x": -250,
+   "y": 480,
+   "klasse": "blink",
+   "phase_s": 2.2,
+   "periode_s": 5,
+   "scale": 0.7
+  },
+  {
+   "figur": "augenpaar-glut",
+   "x": 905,
+   "y": 425,
+   "klasse": "blink",
+   "phase_s": 2.8,
+   "periode_s": 5,
+   "scale": 0.7
+  },
+  {
+   "figur": "augenpaar-glut",
+   "x": 1120,
+   "y": 250,
+   "klasse": "blink",
+   "phase_s": 0,
+   "periode_s": 5,
+   "scale": 0.7
+  },
+  {
+   "figur": "augenpaar-glut",
+   "x": 215,
+   "y": 640,
+   "klasse": "blink",
+   "phase_s": 3.3,
+   "periode_s": 5,
+   "scale": 0.7
+  },
+  {
+   "figur": "augenpaar-glut",
+   "x": 470,
+   "y": -35,
+   "klasse": "blink",
+   "phase_s": 0,
+   "periode_s": 5,
+   "scale": 0.7
+  },
+  {
+   "figur": "augenpaar-glut",
+   "x": 1010,
+   "y": 620,
+   "klasse": "blink",
+   "phase_s": 0.4,
+   "periode_s": 5,
+   "scale": 0.7
+  },
+  {
+   "figur": "augenpaar-glut",
+   "x": -60,
+   "y": 570,
+   "klasse": "blink",
+   "phase_s": 1.6,
+   "periode_s": 5,
+   "scale": 0.7
+  },
+  {
+   "figur": "augenpaar-glut",
+   "x": 1150,
+   "y": 560,
+   "klasse": "blink",
+   "phase_s": 2.7,
+   "periode_s": 5,
+   "scale": 0.7
+  },
+  {
+   "figur": "augenpaar-glut",
+   "x": 350,
+   "y": -70,
+   "klasse": "blink",
+   "phase_s": 1.5,
+   "periode_s": 5,
+   "scale": 0.7
+  },
+  {
+   "figur": "augenpaar-glut",
+   "x": 760,
+   "y": -20,
+   "klasse": "blink",
+   "phase_s": 0.3,
+   "periode_s": 5,
+   "scale": 0.7
+  },
+  {
+   "figur": "augenpaar-glut",
+   "x": 330,
+   "y": 80,
+   "klasse": "blink",
+   "phase_s": 1.4,
+   "periode_s": 5,
+   "scale": 0.6,
+   "hinweis": "auf Hindernis (Glutberg, Basaltsäulen), kein Bauplatz"
+  },
+  {
+   "figur": "augenpaar-glut",
+   "x": 660,
+   "y": 300,
+   "klasse": "blink",
+   "phase_s": 2.9,
+   "periode_s": 5,
+   "scale": 0.6,
+   "hinweis": "auf Hindernis (Glutberg, Basaltsäulen), kein Bauplatz"
+  },
+  {
+   "figur": "flamme-glut",
+   "x": 80,
+   "y": 215,
+   "klasse": "flacker",
+   "phase_s": 1,
+   "periode_s": 0.9,
+   "scale": 0.8,
+   "hinweis": "brennende Ruine (Hindernis)"
+  },
+  {
+   "figur": "flamme-glut",
+   "x": 118,
+   "y": 196,
+   "klasse": "flacker",
+   "phase_s": 0.8,
+   "periode_s": 0.9,
+   "scale": 0.8,
+   "hinweis": "brennende Ruine (Hindernis)"
+  },
+  {
+   "figur": "flamme-glut",
+   "x": 300,
+   "y": 600,
+   "klasse": "flacker",
+   "phase_s": 1.8,
+   "periode_s": 0.9,
+   "scale": 0.8,
+   "hinweis": "brennende Ruine (Hindernis)"
+  },
+  {
+   "figur": "flamme-glut",
+   "x": 340,
+   "y": 588,
+   "klasse": "flacker",
+   "phase_s": 3.1,
+   "periode_s": 0.9,
+   "scale": 0.8,
+   "hinweis": "brennende Ruine (Hindernis)"
+  },
+  {
+   "figur": "asche-flocke",
+   "x": -51,
+   "y": 182,
+   "klasse": "fall",
+   "phase_s": 2.2,
+   "periode_s": 9,
+   "scale": 0.9
+  },
+  {
+   "figur": "asche-flocke",
+   "x": 992,
+   "y": 238,
+   "klasse": "fall",
+   "phase_s": 3.1,
+   "periode_s": 9,
+   "scale": 0.9
+  },
+  {
+   "figur": "asche-flocke",
+   "x": 21,
+   "y": 310,
+   "klasse": "fall",
+   "phase_s": 1,
+   "periode_s": 9,
+   "scale": 0.9
+  },
+  {
+   "figur": "asche-flocke",
+   "x": 1020,
+   "y": 149,
+   "klasse": "fall",
+   "phase_s": 1.8,
+   "periode_s": 9,
+   "scale": 0.9
+  },
+  {
+   "figur": "asche-flocke",
+   "x": -22,
+   "y": 243,
+   "klasse": "fall",
+   "phase_s": 1.2,
+   "periode_s": 9,
+   "scale": 0.9
+  },
+  {
+   "figur": "asche-flocke",
+   "x": 919,
+   "y": 399,
+   "klasse": "fall",
+   "phase_s": 1.6,
+   "periode_s": 9,
+   "scale": 0.9
+  },
+  {
+   "figur": "asche-flocke",
+   "x": 10,
+   "y": 140,
+   "klasse": "fall",
+   "phase_s": 3.3,
+   "periode_s": 9,
+   "scale": 0.9
+  },
+  {
+   "figur": "asche-flocke",
+   "x": 953,
+   "y": 355,
+   "klasse": "fall",
+   "phase_s": 2.8,
+   "periode_s": 9,
+   "scale": 0.9
+  },
+  {
+   "figur": "asche-flocke",
+   "x": -11,
+   "y": 184,
+   "klasse": "fall",
+   "phase_s": 2.4,
+   "periode_s": 9,
+   "scale": 0.9
+  },
+  {
+   "figur": "asche-flocke",
+   "x": 993,
+   "y": 276,
+   "klasse": "fall",
+   "phase_s": 0.6,
+   "periode_s": 9,
+   "scale": 0.9
+  },
+  {
+   "figur": "asche-flocke",
+   "x": -122,
+   "y": 376,
+   "klasse": "fall",
+   "phase_s": 4,
+   "periode_s": 9,
+   "scale": 0.9
+  },
+  {
+   "figur": "asche-flocke",
+   "x": 961,
+   "y": 194,
+   "klasse": "fall",
+   "phase_s": 2.9,
+   "periode_s": 9,
+   "scale": 0.9
+  },
+  {
+   "figur": "asche-flocke",
+   "x": -2,
+   "y": 300,
+   "klasse": "fall",
+   "phase_s": 2.8,
+   "periode_s": 9,
+   "scale": 0.9
+  },
+  {
+   "figur": "asche-flocke",
+   "x": 921,
+   "y": 427,
+   "klasse": "fall",
+   "phase_s": 2.5,
+   "periode_s": 9,
+   "scale": 0.9
+  },
+  {
+   "figur": "asche-flocke",
+   "x": -10,
+   "y": 118,
+   "klasse": "fall",
+   "phase_s": 3,
+   "periode_s": 9,
+   "scale": 0.9
+  },
+  {
+   "figur": "asche-flocke",
+   "x": 897,
+   "y": 183,
+   "klasse": "fall",
+   "phase_s": 2.5,
+   "periode_s": 9,
+   "scale": 0.9
+  },
+  {
+   "figur": "glut-funke",
+   "x": 950,
+   "y": 508,
+   "klasse": "funke",
+   "phase_s": 1.5,
+   "periode_s": 3,
+   "scale": 1
+  },
+  {
+   "figur": "glut-funke",
+   "x": 960,
+   "y": 470,
+   "klasse": "funke",
+   "phase_s": 1.3,
+   "periode_s": 3,
+   "scale": 1
+  },
+  {
+   "figur": "glut-funke",
+   "x": 990,
+   "y": 380,
+   "klasse": "funke",
+   "phase_s": 3.4,
+   "periode_s": 3,
+   "scale": 1
+  },
+  {
+   "figur": "glut-funke",
+   "x": 1000,
+   "y": 260,
+   "klasse": "funke",
+   "phase_s": 0.3,
+   "periode_s": 3,
+   "scale": 1
+  },
+  {
+   "figur": "glut-funke",
+   "x": 930,
+   "y": 600,
+   "klasse": "funke",
+   "phase_s": 3.1,
+   "periode_s": 3,
+   "scale": 1
+  },
+  {
+   "figur": "glut-funke",
+   "x": 700,
+   "y": 560,
+   "klasse": "funke",
+   "phase_s": 0.1,
+   "periode_s": 3,
+   "scale": 1
+  },
+  {
+   "figur": "glut-funke",
+   "x": 790,
+   "y": 620,
+   "klasse": "funke",
+   "phase_s": 2.3,
+   "periode_s": 3,
+   "scale": 1
+  },
+  {
+   "figur": "glut-funke",
+   "x": 1040,
+   "y": 150,
+   "klasse": "funke",
+   "phase_s": 2.2,
+   "periode_s": 3,
+   "scale": 1
+  }
+ ],
+ "drache": {
+  "name": "Glimmer",
+  "hinweis": "Glimmer ist erwacht: Teile 12 % größer, dunkles Glutrot, Glutbauch, gelbe Augen; Feuerstoss Maßstab 0.95 (Richtung -80 Grad, Mund unverändert, bei 1280 voll sichtbar), Rauch dunkler. Teile in dieser Reihenfolge zeichnen: schwanz, fluegel, koerper, kopf, feuer-stoss, rauch-puff (Positionen oben). Feuer-Takt 10 s: Kopf hebt sich (Klasse kopf), Feuerstoss 0,6 s bis 3 s (feuerstoss), Rauch (puff). Alles im Rand rechts neben dem Tor (x 825..1010, y 190..335), nie über Bauplätzen (Bauplatz [19,5] endet bei x 850, Hindernis Hort).",
+  "mundPunkt": [
+   947,
+   249
+  ],
+  "feuerRichtungGrad": -80,
+  "feuerLaengePx": 56
+ },
+ "lichter": {
+  "fackeln": [],
+  "hinweis_fackeln": "keine Fackeln, Fenster oder Laternen (Drachenhort, nur Ruinen)",
+  "lava": [
+   {
+    "x": 972,
+    "y": 25,
+    "r": 36,
+    "was": "Krater Feuerberg"
+   },
+   {
+    "x": 852,
+    "y": 576,
+    "r": 90,
+    "was": "Glutsee (Hindernis-See)"
+   },
+   {
+    "x": 328,
+    "y": 19,
+    "r": 28,
+    "was": "Krater Glutberg"
+   }
+  ],
+  "schatzGlanz": [
+   {
+    "x": 906,
+    "y": 200,
+    "r": 24,
+    "was": "Drachenhort-Tor, Schatz im Berg"
+   },
+   {
+    "x": 812,
+    "y": 250,
+    "r": 36,
+    "was": "Der Hort"
+   },
+   {
+    "x": 960,
+    "y": 300,
+    "r": 40,
+    "was": "Goldhaufen am Tor"
+   }
+  ],
+  "feuer": [
+   {
+    "x": 947,
+    "y": 249,
+    "r": 20,
+    "was": "Mund des Drachen, nur waehrend des Feuerstosses (Klasse feuerstoss)"
+   }
+  ],
+  "hinweis": "Nur kleine Stimmung; Albtraum: flache Glut-Höfe in der Szene (Deckkraft 0.1, unter Weg und Objekten, kein Flächenlicht über Bauplätzen)."
+ },
+ "effekte": {
+  "lavaGlint": {
+   "hinweis": "Wie Normal (straehnen, lavaBaender, einlauf unverändert), Lava heißer: Bänderfarbe #fff4c0, Deckkraft zusätzlich +0.05; Brücke vulkan-albtraum-bruecke.svg liegt ÜBER der Fließanimation.",
+   "straehnen": [
+    {
+     "name": "Lavastrom Feuerberg zum Glutsee",
+     "punkte": [
+      [
+       990,
+       30
+      ],
+      [
+       997.2,
+       43.2
+      ],
+      [
+       1004.4,
+       56.4
+      ],
+      [
+       1008.6,
+       69.4
+      ],
+      [
+       1006.8,
+       82
+      ],
+      [
+       999.2,
+       94.6
+      ],
+      [
+       989.7,
+       107.8
+      ],
+      [
+       984,
+       120.1
+      ],
+      [
+       984.5,
+       132.7
+      ],
+      [
+       990.5,
+       145.1
+      ],
+      [
+       997.5,
+       156.9
+      ],
+      [
+       1004.9,
+       169.4
+      ],
+      [
+       1012.4,
+       182.4
+      ],
+      [
+       1019.7,
+       195.5
+      ],
+      [
+       1027.6,
+       209.8
+      ],
+      [
+       1033.9,
+       223.3
+      ],
+      [
+       1035,
+       236.4
+      ],
+      [
+       1030.6,
+       249.6
+      ],
+      [
+       1024,
+       262
+      ],
+      [
+       1017.4,
+       274.4
+      ],
+      [
+       1010.2,
+       287.5
+      ],
+      [
+       1002.5,
+       300.4
+      ],
+      [
+       994.6,
+       313
+      ],
+      [
+       986.6,
+       325.4
+      ],
+      [
+       981.7,
+       337.9
+      ],
+      [
+       982.7,
+       350.4
+      ],
+      [
+       989.4,
+       363
+      ],
+      [
+       997.4,
+       375.4
+      ],
+      [
+       1002.3,
+       387.9
+      ],
+      [
+       1001,
+       400.3
+      ],
+      [
+       993.9,
+       412.8
+      ],
+      [
+       985.2,
+       425.5
+      ],
+      [
+       976.8,
+       437.8
+      ],
+      [
+       968.2,
+       450.1
+      ],
+      [
+       959.3,
+       462.6
+      ],
+      [
+       951.1,
+       474.5
+      ],
+      [
+       946.9,
+       485.7
+      ],
+      [
+       946.1,
+       499
+      ],
+      [
+       947.7,
+       512.6
+      ],
+      [
+       949.1,
+       523.8
+      ],
+      [
+       950.2,
+       535.2
+      ],
+      [
+       951,
+       548
+      ],
+      [
+       951.8,
+       561.5
+      ]
+     ],
+     "breite": 2.6,
+     "strich": [
+      14,
+      22
+     ],
+     "tempo_px_s": 26,
+     "farbe": "#fff0b0",
+     "deckkraft": 0.95
+    },
+    {
+     "name": "Lavastrom Feuerberg zum Glutsee",
+     "punkte": [
+      [
+       987.9,
+       31.1
+      ],
+      [
+       995.1,
+       44.4
+      ],
+      [
+       1002.3,
+       57.5
+      ],
+      [
+       1006.2,
+       69.6
+      ],
+      [
+       1004.6,
+       81.2
+      ],
+      [
+       997.2,
+       93.2
+      ],
+      [
+       987.7,
+       106.4
+      ],
+      [
+       981.6,
+       119.6
+      ],
+      [
+       982.2,
+       133.3
+      ],
+      [
+       988.5,
+       146.3
+      ],
+      [
+       995.4,
+       158.1
+      ],
+      [
+       1002.8,
+       170.6
+      ],
+      [
+       1010.3,
+       183.6
+      ],
+      [
+       1017.6,
+       196.7
+      ],
+      [
+       1025.5,
+       210.9
+      ],
+      [
+       1031.6,
+       223.9
+      ],
+      [
+       1032.6,
+       236.1
+      ],
+      [
+       1028.4,
+       248.6
+      ],
+      [
+       1021.9,
+       260.9
+      ],
+      [
+       1015.3,
+       273.2
+      ],
+      [
+       1008.1,
+       286.3
+      ],
+      [
+       1000.5,
+       299.1
+      ],
+      [
+       992.5,
+       311.7
+      ],
+      [
+       984.6,
+       324.2
+      ],
+      [
+       979.3,
+       337.5
+      ],
+      [
+       980.4,
+       351.2
+      ],
+      [
+       987.4,
+       364.3
+      ],
+      [
+       995.3,
+       376.7
+      ],
+      [
+       999.9,
+       388.2
+      ],
+      [
+       998.7,
+       399.5
+      ],
+      [
+       991.9,
+       411.4
+      ],
+      [
+       983.3,
+       424.1
+      ],
+      [
+       974.8,
+       436.5
+      ],
+      [
+       966.2,
+       448.7
+      ],
+      [
+       957.4,
+       461.2
+      ],
+      [
+       949,
+       473.3
+      ],
+      [
+       944.6,
+       485.3
+      ],
+      [
+       943.7,
+       499.1
+      ],
+      [
+       945.3,
+       512.9
+      ],
+      [
+       946.7,
+       524
+      ],
+      [
+       947.8,
+       535.4
+      ],
+      [
+       948.6,
+       548.1
+      ],
+      [
+       949.4,
+       561.6
+      ]
+     ],
+     "breite": 1.6,
+     "strich": [
+      8,
+      20
+     ],
+     "tempo_px_s": 34,
+     "farbe": "#ffe58a",
+     "deckkraft": 0.85
+    },
+    {
+     "punkte": [
+      [
+       595,
+       55.5
+      ],
+      [
+       595,
+       73
+      ],
+      [
+       596.1,
+       90.5
+      ],
+      [
+       597.9,
+       108.4
+      ],
+      [
+       599.1,
+       126.6
+      ],
+      [
+       599,
+       145
+      ],
+      [
+       597.6,
+       163.3
+      ],
+      [
+       595.9,
+       181.1
+      ],
+      [
+       594.9,
+       198.5
+      ],
+      [
+       595.1,
+       215.9
+      ],
+      [
+       596.5,
+       233.5
+      ],
+      [
+       598.2,
+       251.6
+      ],
+      [
+       595.6,
+       266.3
+      ],
+      [
+       584.3,
+       275.5
+      ],
+      [
+       568.4,
+       277
+      ],
+      [
+       560.4,
+       277.4
+      ],
+      [
+       558.3,
+       280
+      ],
+      [
+       556.3,
+       288.8
+      ],
+      [
+       555,
+       306.3
+      ],
+      [
+       554.9,
+       323.8
+      ],
+      [
+       556.1,
+       341.4
+      ],
+      [
+       557.8,
+       359.4
+      ],
+      [
+       559.2,
+       374.9
+      ],
+      [
+       561.7,
+       380.6
+      ],
+      [
+       566.8,
+       382.8
+      ],
+      [
+       580.1,
+       383
+      ],
+      [
+       591.1,
+       387.9
+      ],
+      [
+       595.6,
+       399.4
+      ],
+      [
+       595.2,
+       414.4
+      ],
+      [
+       594.8,
+       431.9
+      ],
+      [
+       595.8,
+       449.6
+      ],
+      [
+       597.5,
+       467.5
+      ],
+      [
+       598.9,
+       485.9
+      ],
+      [
+       599.1,
+       504.5
+      ],
+      [
+       597.9,
+       523
+      ],
+      [
+       596.2,
+       541.1
+      ],
+      [
+       595,
+       558.8
+      ],
+      [
+       595,
+       576.3
+      ],
+      [
+       596.2,
+       594
+      ],
+      [
+       598,
+       612.1
+      ],
+      [
+       599.1,
+       630.5
+      ],
+      [
+       598.9,
+       649.1
+      ]
+     ],
+     "breite": 2.4,
+     "strich": [
+      14,
+      26
+     ],
+     "tempo_px_s": 22,
+     "farbe": "#ffe58a",
+     "deckkraft": 0.9
+    },
+    {
+     "punkte": [
+      [
+       588,
+       55.3
+      ],
+      [
+       588,
+       73.2
+      ],
+      [
+       589.2,
+       91.1
+      ],
+      [
+       590.9,
+       109
+      ],
+      [
+       592.1,
+       126.9
+      ],
+      [
+       592,
+       144.7
+      ],
+      [
+       590.7,
+       162.6
+      ],
+      [
+       589,
+       180.5
+      ],
+      [
+       587.9,
+       198.4
+      ],
+      [
+       588.1,
+       216.2
+      ],
+      [
+       589.5,
+       234.1
+      ],
+      [
+       591.2,
+       252
+      ],
+      [
+       589.4,
+       263
+      ],
+      [
+       582.1,
+       268.9
+      ],
+      [
+       568.4,
+       270
+      ],
+      [
+       557.3,
+       271.1
+      ],
+      [
+       552,
+       277
+      ],
+      [
+       549.3,
+       288
+      ],
+      [
+       548,
+       306
+      ],
+      [
+       547.9,
+       324
+      ],
+      [
+       549.1,
+       342
+      ],
+      [
+       550.9,
+       360
+      ],
+      [
+       552.3,
+       376.2
+      ],
+      [
+       556.7,
+       385.5
+      ],
+      [
+       565.7,
+       389.7
+      ],
+      [
+       579.8,
+       390
+      ],
+      [
+       585.8,
+       392.5
+      ],
+      [
+       588.6,
+       400.1
+      ],
+      [
+       588.2,
+       414
+      ],
+      [
+       587.8,
+       432.1
+      ],
+      [
+       588.8,
+       450.1
+      ],
+      [
+       590.5,
+       468.2
+      ],
+      [
+       591.9,
+       486.3
+      ],
+      [
+       592.1,
+       504.3
+      ],
+      [
+       591,
+       522.4
+      ],
+      [
+       589.2,
+       540.4
+      ],
+      [
+       588,
+       558.5
+      ],
+      [
+       588,
+       576.6
+      ],
+      [
+       589.3,
+       594.6
+      ],
+      [
+       591,
+       612.7
+      ],
+      [
+       592.1,
+       630.7
+      ],
+      [
+       591.9,
+       648.8
+      ]
+     ],
+     "breite": 3,
+     "strich": [
+      20,
+      40
+     ],
+     "tempo_px_s": 18,
+     "farbe": "#fff0b0",
+     "deckkraft": 0.95
+    },
+    {
+     "punkte": [
+      [
+       582,
+       55.2
+      ],
+      [
+       582,
+       73.4
+      ],
+      [
+       583.2,
+       91.6
+      ],
+      [
+       584.9,
+       109.5
+      ],
+      [
+       586.1,
+       127.1
+      ],
+      [
+       586,
+       144.5
+      ],
+      [
+       584.7,
+       162.1
+      ],
+      [
+       583,
+       180
+      ],
+      [
+       581.9,
+       198.2
+      ],
+      [
+       582.1,
+       216.5
+      ],
+      [
+       583.5,
+       234.7
+      ],
+      [
+       585.2,
+       252.3
+      ],
+      [
+       584.1,
+       260.1
+      ],
+      [
+       580.2,
+       263.2
+      ],
+      [
+       568.4,
+       264
+      ],
+      [
+       554.6,
+       265.8
+      ],
+      [
+       546.5,
+       274.5
+      ],
+      [
+       543.4,
+       287.3
+      ],
+      [
+       542,
+       305.7
+      ],
+      [
+       541.9,
+       324.2
+      ],
+      [
+       543.2,
+       342.5
+      ],
+      [
+       544.9,
+       360.5
+      ],
+      [
+       546.4,
+       377.3
+      ],
+      [
+       552.4,
+       389.7
+      ],
+      [
+       564.8,
+       395.7
+      ],
+      [
+       579.6,
+       396
+      ],
+      [
+       581.3,
+       396.5
+      ],
+      [
+       582.6,
+       400.8
+      ],
+      [
+       582.2,
+       413.7
+      ],
+      [
+       581.8,
+       432.2
+      ],
+      [
+       582.8,
+       450.6
+      ],
+      [
+       584.6,
+       468.8
+      ],
+      [
+       585.9,
+       486.5
+      ],
+      [
+       586.1,
+       504.1
+      ],
+      [
+       585,
+       521.9
+      ],
+      [
+       583.2,
+       539.9
+      ],
+      [
+       582,
+       558.3
+      ],
+      [
+       582,
+       576.8
+      ],
+      [
+       583.3,
+       595.2
+      ],
+      [
+       585,
+       613.2
+      ],
+      [
+       586.1,
+       630.9
+      ],
+      [
+       585.9,
+       648.5
+      ]
+     ],
+     "breite": 2.2,
+     "strich": [
+      10,
+      30
+     ],
+     "tempo_px_s": 26,
+     "farbe": "#ffe58a",
+     "deckkraft": 0.9
+    },
+    {
+     "punkte": [
+      [
+       590,
+       55.4
+      ],
+      [
+       590,
+       73.2
+      ],
+      [
+       591.2,
+       90.9
+      ],
+      [
+       592.9,
+       108.8
+      ],
+      [
+       594.1,
+       126.8
+      ],
+      [
+       594,
+       144.8
+      ],
+      [
+       592.7,
+       162.8
+      ],
+      [
+       590.9,
+       180.7
+      ],
+      [
+       589.9,
+       198.4
+      ],
+      [
+       590.1,
+       216.1
+      ],
+      [
+       591.5,
+       233.9
+      ],
+      [
+       593.2,
+       251.9
+      ],
+      [
+       591.2,
+       263.9
+      ],
+      [
+       582.7,
+       270.8
+      ],
+      [
+       568.4,
+       272
+      ],
+      [
+       558.2,
+       272.9
+      ],
+      [
+       553.8,
+       277.9
+      ],
+      [
+       551.3,
+       288.2
+      ],
+      [
+       550,
+       306.1
+      ],
+      [
+       549.9,
+       323.9
+      ],
+      [
+       551.1,
+       341.8
+      ],
+      [
+       552.9,
+       359.8
+      ],
+      [
+       554.2,
+       375.9
+      ],
+      [
+       558.1,
+       384.1
+      ],
+      [
+       566,
+       387.7
+      ],
+      [
+       579.9,
+       388
+      ],
+      [
+       587.3,
+       391.2
+      ],
+      [
+       590.6,
+       399.9
+      ],
+      [
+       590.2,
+       414.1
+      ],
+      [
+       589.8,
+       432
+      ],
+      [
+       590.8,
+       450
+      ],
+      [
+       592.5,
+       468
+      ],
+      [
+       593.9,
+       486.2
+      ],
+      [
+       594.1,
+       504.4
+      ],
+      [
+       593,
+       522.6
+      ],
+      [
+       591.2,
+       540.6
+      ],
+      [
+       590,
+       558.6
+      ],
+      [
+       590,
+       576.5
+      ],
+      [
+       591.3,
+       594.4
+      ],
+      [
+       593,
+       612.5
+      ],
+      [
+       594.1,
+       630.7
+      ],
+      [
+       593.9,
+       648.9
+      ]
+     ],
+     "breite": 1.6,
+     "strich": [
+      7,
+      22
+     ],
+     "tempo_px_s": 32,
+     "farbe": "#ffffff",
+     "deckkraft": 0.7
+    }
+   ],
+   "lavaBaender": [
+    {
+     "name": "Lavastrom Feuerberg zum Glutsee",
+     "punkte": [
+      [
+       990,
+       30
+      ],
+      [
+       992.4,
+       34.4
+      ],
+      [
+       994.8,
+       38.8
+      ],
+      [
+       997.2,
+       43.2
+      ],
+      [
+       999.6,
+       47.6
+      ],
+      [
+       1002,
+       52
+      ],
+      [
+       1004.4,
+       56.4
+      ],
+      [
+       1006.5,
+       60.8
+      ],
+      [
+       1007.9,
+       65.1
+      ],
+      [
+       1008.6,
+       69.4
+      ],
+      [
+       1008.7,
+       73.7
+      ],
+      [
+       1008.1,
+       77.9
+      ],
+      [
+       1006.8,
+       82
+      ],
+      [
+       1004.9,
+       86.2
+      ],
+      [
+       1002.3,
+       90.2
+      ],
+      [
+       999.2,
+       94.6
+      ],
+      [
+       996,
+       99
+      ],
+      [
+       992.8,
+       103.4
+      ],
+      [
+       989.7,
+       107.8
+      ],
+      [
+       987.1,
+       111.8
+      ],
+      [
+       985.2,
+       115.9
+      ],
+      [
+       984,
+       120.1
+      ],
+      [
+       983.5,
+       124.2
+      ],
+      [
+       983.6,
+       128.4
+      ],
+      [
+       984.5,
+       132.7
+      ],
+      [
+       986,
+       136.9
+      ],
+      [
+       988.2,
+       141.2
+      ],
+      [
+       990.5,
+       145.1
+      ],
+      [
+       992.8,
+       149
+      ],
+      [
+       995.2,
+       153
+      ],
+      [
+       997.5,
+       156.9
+      ],
+      [
+       999.8,
+       160.8
+      ],
+      [
+       1002.3,
+       165.1
+      ],
+      [
+       1004.9,
+       169.4
+      ],
+      [
+       1007.4,
+       173.7
+      ],
+      [
+       1009.9,
+       178.1
+      ],
+      [
+       1012.4,
+       182.4
+      ],
+      [
+       1014.8,
+       186.8
+      ],
+      [
+       1017.3,
+       191.1
+      ],
+      [
+       1019.7,
+       195.5
+      ],
+      [
+       1022.4,
+       200.2
+      ],
+      [
+       1025,
+       205
+      ],
+      [
+       1027.6,
+       209.8
+      ],
+      [
+       1030.3,
+       214.5
+      ],
+      [
+       1032.4,
+       218.9
+      ],
+      [
+       1033.9,
+       223.3
+      ],
+      [
+       1034.9,
+       227.7
+      ],
+      [
+       1035.2,
+       232
+      ],
+      [
+       1035,
+       236.4
+      ],
+      [
+       1034.1,
+       240.8
+      ],
+      [
+       1032.6,
+       245.2
+      ],
+      [
+       1030.6,
+       249.6
+      ],
+      [
+       1028.4,
+       253.8
+      ],
+      [
+       1026.2,
+       257.9
+      ],
+      [
+       1024,
+       262
+      ],
+      [
+       1021.8,
+       266.1
+      ],
+      [
+       1019.6,
+       270.2
+      ],
+      [
+       1017.4,
+       274.4
+      ],
+      [
+       1015,
+       278.8
+      ],
+      [
+       1012.6,
+       283.1
+      ],
+      [
+       1010.2,
+       287.5
+      ],
+      [
+       1007.7,
+       291.8
+      ],
+      [
+       1005.1,
+       296.1
+      ],
+      [
+       1002.5,
+       300.4
+      ],
+      [
+       999.9,
+       304.6
+      ],
+      [
+       997.2,
+       308.8
+      ],
+      [
+       994.6,
+       313
+      ],
+      [
+       991.9,
+       317.1
+      ],
+      [
+       989.3,
+       321.3
+      ],
+      [
+       986.6,
+       325.4
+      ],
+      [
+       984.3,
+       329.6
+      ],
+      [
+       982.6,
+       333.7
+      ],
+      [
+       981.7,
+       337.9
+      ],
+      [
+       981.3,
+       342.1
+      ],
+      [
+       981.7,
+       346.2
+      ],
+      [
+       982.7,
+       350.4
+      ],
+      [
+       984.4,
+       354.6
+      ],
+      [
+       986.8,
+       358.8
+      ],
+      [
+       989.4,
+       363
+      ],
+      [
+       992.1,
+       367.1
+      ],
+      [
+       994.7,
+       371.3
+      ],
+      [
+       997.4,
+       375.4
+      ],
+      [
+       999.7,
+       379.6
+      ],
+      [
+       1001.3,
+       383.7
+      ],
+      [
+       1002.3,
+       387.9
+      ],
+      [
+       1002.5,
+       392
+      ],
+      [
+       1002.1,
+       396.1
+      ],
+      [
+       1001,
+       400.3
+      ],
+      [
+       999.2,
+       404.4
+      ],
+      [
+       996.8,
+       408.5
+      ],
+      [
+       993.9,
+       412.8
+      ],
+      [
+       991,
+       417
+      ],
+      [
+       988.1,
+       421.2
+      ],
+      [
+       985.2,
+       425.5
+      ],
+      [
+       982.4,
+       429.6
+      ],
+      [
+       979.6,
+       433.7
+      ],
+      [
+       976.8,
+       437.8
+      ],
+      [
+       973.9,
+       441.9
+      ],
+      [
+       971,
+       446
+      ],
+      [
+       968.2,
+       450.1
+      ],
+      [
+       965.3,
+       454.2
+      ],
+      [
+       962.4,
+       458.3
+      ],
+      [
+       959.3,
+       462.6
+      ],
+      [
+       956.3,
+       466.8
+      ],
+      [
+       953.2,
+       471.1
+      ],
+      [
+       951.1,
+       474.5
+      ],
+      [
+       949.3,
+       478
+      ],
+      [
+       948,
+       481.8
+      ],
+      [
+       946.9,
+       485.7
+      ],
+      [
+       946.3,
+       489.9
+      ],
+      [
+       946,
+       494.4
+      ],
+      [
+       946.1,
+       499
+      ],
+      [
+       946.6,
+       503.8
+      ],
+      [
+       947.2,
+       508.2
+      ],
+      [
+       947.7,
+       512.6
+      ],
+      [
+       948.3,
+       516.9
+      ],
+      [
+       948.7,
+       520.3
+      ],
+      [
+       949.1,
+       523.8
+      ],
+      [
+       949.5,
+       527.4
+      ],
+      [
+       949.8,
+       531.2
+      ],
+      [
+       950.2,
+       535.2
+      ],
+      [
+       950.5,
+       539.3
+      ],
+      [
+       950.7,
+       543.6
+      ],
+      [
+       951,
+       548
+      ],
+      [
+       951.3,
+       552.5
+      ],
+      [
+       951.5,
+       557
+      ],
+      [
+       951.8,
+       561.5
+      ],
+      [
+       952,
+       566
+      ]
+     ],
+     "laenge_px": 56,
+     "abstand_px": 150,
+     "tempo_px_s": 30,
+     "breite_px": 4,
+     "farbe": "#fff4c0",
+     "deckkraft": 0.95,
+     "hinweis": "ca. 6 Bänder gleichzeitig, bis in den See hinein"
+    },
+    {
+     "name": "Lavafluss Spiel-Lava",
+     "punkte": [
+      [
+       588,
+       55.3
+      ],
+      [
+       587.8,
+       61.3
+      ],
+      [
+       587.8,
+       67.3
+      ],
+      [
+       588,
+       73.2
+      ],
+      [
+       588.2,
+       79.2
+      ],
+      [
+       588.7,
+       85.1
+      ],
+      [
+       589.2,
+       91.1
+      ],
+      [
+       589.7,
+       97.1
+      ],
+      [
+       590.3,
+       103
+      ],
+      [
+       590.9,
+       109
+      ],
+      [
+       591.4,
+       114.9
+      ],
+      [
+       591.8,
+       120.9
+      ],
+      [
+       592.1,
+       126.9
+      ],
+      [
+       592.2,
+       132.8
+      ],
+      [
+       592.2,
+       138.8
+      ],
+      [
+       592,
+       144.7
+      ],
+      [
+       591.6,
+       150.7
+      ],
+      [
+       591.2,
+       156.7
+      ],
+      [
+       590.7,
+       162.6
+      ],
+      [
+       590.1,
+       168.6
+      ],
+      [
+       589.5,
+       174.5
+      ],
+      [
+       589,
+       180.5
+      ],
+      [
+       588.5,
+       186.4
+      ],
+      [
+       588.1,
+       192.4
+      ],
+      [
+       587.9,
+       198.4
+      ],
+      [
+       587.8,
+       204.3
+      ],
+      [
+       587.9,
+       210.3
+      ],
+      [
+       588.1,
+       216.2
+      ],
+      [
+       588.5,
+       222.2
+      ],
+      [
+       588.9,
+       228.2
+      ],
+      [
+       589.5,
+       234.1
+      ],
+      [
+       590.1,
+       240.1
+      ],
+      [
+       590.7,
+       246
+      ],
+      [
+       591.2,
+       252
+      ],
+      [
+       591.2,
+       256.2
+      ],
+      [
+       590.6,
+       259.9
+      ],
+      [
+       589.4,
+       263
+      ],
+      [
+       587.6,
+       265.5
+      ],
+      [
+       585.1,
+       267.5
+      ],
+      [
+       582.1,
+       268.9
+      ],
+      [
+       578.4,
+       269.7
+      ],
+      [
+       574.1,
+       270
+      ],
+      [
+       568.4,
+       270
+      ],
+      [
+       562.5,
+       270
+      ],
+      [
+       559.7,
+       270.3
+      ],
+      [
+       557.3,
+       271.1
+      ],
+      [
+       555.2,
+       272.5
+      ],
+      [
+       553.4,
+       274.5
+      ],
+      [
+       552,
+       277
+      ],
+      [
+       550.8,
+       280.1
+      ],
+      [
+       549.9,
+       283.8
+      ],
+      [
+       549.3,
+       288
+      ],
+      [
+       548.8,
+       294
+      ],
+      [
+       548.3,
+       300
+      ],
+      [
+       548,
+       306
+      ],
+      [
+       547.8,
+       312
+      ],
+      [
+       547.8,
+       318
+      ],
+      [
+       547.9,
+       324
+      ],
+      [
+       548.2,
+       330
+      ],
+      [
+       548.6,
+       336
+      ],
+      [
+       549.1,
+       342
+      ],
+      [
+       549.7,
+       348
+      ],
+      [
+       550.3,
+       354
+      ],
+      [
+       550.9,
+       360
+      ],
+      [
+       551.4,
+       366
+      ],
+      [
+       551.8,
+       372
+      ],
+      [
+       552.3,
+       376.2
+      ],
+      [
+       553.2,
+       379.9
+      ],
+      [
+       554.7,
+       383
+      ],
+      [
+       556.7,
+       385.5
+      ],
+      [
+       559.2,
+       387.5
+      ],
+      [
+       562.2,
+       388.9
+      ],
+      [
+       565.7,
+       389.7
+      ],
+      [
+       569.7,
+       390
+      ],
+      [
+       574.8,
+       390
+      ],
+      [
+       579.8,
+       390
+      ],
+      [
+       582.2,
+       390.3
+      ],
+      [
+       584.2,
+       391.1
+      ],
+      [
+       585.8,
+       392.5
+      ],
+      [
+       587.1,
+       394.5
+      ],
+      [
+       588.1,
+       397
+      ],
+      [
+       588.6,
+       400.1
+      ],
+      [
+       588.8,
+       403.8
+      ],
+      [
+       588.6,
+       408
+      ],
+      [
+       588.2,
+       414
+      ],
+      [
+       587.9,
+       420
+      ],
+      [
+       587.8,
+       426.1
+      ],
+      [
+       587.8,
+       432.1
+      ],
+      [
+       588,
+       438.1
+      ],
+      [
+       588.4,
+       444.1
+      ],
+      [
+       588.8,
+       450.1
+      ],
+      [
+       589.4,
+       456.2
+      ],
+      [
+       590,
+       462.2
+      ],
+      [
+       590.5,
+       468.2
+      ],
+      [
+       591.1,
+       474.2
+      ],
+      [
+       591.6,
+       480.2
+      ],
+      [
+       591.9,
+       486.3
+      ],
+      [
+       592.1,
+       492.3
+      ],
+      [
+       592.2,
+       498.3
+      ],
+      [
+       592.1,
+       504.3
+      ],
+      [
+       591.8,
+       510.3
+      ],
+      [
+       591.5,
+       516.4
+      ],
+      [
+       591,
+       522.4
+      ],
+      [
+       590.4,
+       528.4
+      ],
+      [
+       589.8,
+       534.4
+      ],
+      [
+       589.2,
+       540.4
+      ],
+      [
+       588.7,
+       546.5
+      ],
+      [
+       588.3,
+       552.5
+      ],
+      [
+       588,
+       558.5
+      ],
+      [
+       587.8,
+       564.5
+      ],
+      [
+       587.8,
+       570.5
+      ],
+      [
+       588,
+       576.6
+      ],
+      [
+       588.3,
+       582.6
+      ],
+      [
+       588.7,
+       588.6
+      ],
+      [
+       589.3,
+       594.6
+      ],
+      [
+       589.8,
+       600.6
+      ],
+      [
+       590.4,
+       606.7
+      ],
+      [
+       591,
+       612.7
+      ],
+      [
+       591.5,
+       618.7
+      ],
+      [
+       591.9,
+       624.7
+      ],
+      [
+       592.1,
+       630.7
+      ],
+      [
+       592.2,
+       636.8
+      ],
+      [
+       592.1,
+       642.8
+      ],
+      [
+       591.9,
+       648.8
+      ],
+      [
+       591.5,
+       654.8
+      ]
+     ],
+     "laenge_px": 64,
+     "abstand_px": 170,
+     "tempo_px_s": 22,
+     "breite_px": 5,
+     "farbe": "#fff4c0",
+     "deckkraft": 0.85,
+     "hinweis": "nur Optik auf der Lava, Logik unverändert"
+    }
+   ],
+   "einlauf": {
+    "mitte": [
+     951,
+     558
+    ],
+    "hinweis": "Stromeinlauf in den Glutsee: Figur glut-ring (3 Positionen, Klasse ringe) breitet Ringe aus; dazu leichtes Glutkräuseln durch die Bänder, die im See auslaufen"
+   }
+  },
+  "glut": {
+   "hinweis": "Glut-Funken als Figur glut-funke an den Positionen (Klasse funke), zusätzlich optional Partikel aus fx-system (Funken) an den Kraterrändern",
+   "farbe": "#ffb02a"
+  },
+  "asche": {
+   "hinweis": "Aschenregen: Figur asche-flocke (Klasse fall), 16 Positionen nur im Außenrand links/rechts; Handy 844: jede zweite. entfällt bei reduced-motion",
+   "farbe": "#a89a98"
+  }
+ },
+ "hindernisse": {
+  "Der Glutberg (Vulkankegel mit Krater)": [
+   [
+    5,
+    0
+   ],
+   [
+    6,
+    0
+   ],
+   [
+    7,
+    0
+   ],
+   [
+    8,
+    0
+   ],
+   [
+    5,
+    1
+   ],
+   [
+    6,
+    1
+   ],
+   [
+    7,
+    1
+   ],
+   [
+    8,
+    1
+   ]
+  ],
+  "Ruine der Aschenwacht": [
+   [
+    0,
+    2
+   ],
+   [
+    1,
+    2
+   ],
+   [
+    0,
+    3
+   ],
+   [
+    1,
+    3
+   ]
+  ],
+  "Drachenrippen (Skelett des Alten Drachen)": [
+   [
+    6,
+    4
+   ],
+   [
+    7,
+    4
+   ],
+   [
+    8,
+    4
+   ],
+   [
+    6,
+    5
+   ],
+   [
+    7,
+    5
+   ],
+   [
+    8,
+    5
+   ]
+  ],
+  "Der Alte Brandbaum": [
+   [
+    1,
+    8
+   ]
+  ],
+  "Basaltsäulen": [
+   [
+    14,
+    5
+   ],
+   [
+    15,
+    5
+   ],
+   [
+    14,
+    6
+   ],
+   [
+    15,
+    6
+   ]
+  ],
+  "Glutkristalle": [
+   [
+    11,
+    9
+   ],
+   [
+    12,
+    9
+   ],
+   [
+    11,
+    10
+   ],
+   [
+    12,
+    10
+   ]
+  ],
+  "Obsidianspitzen mit Schlot": [
+   [
+    17,
+    0
+   ],
+   [
+    18,
+    0
+   ],
+   [
+    17,
+    1
+   ],
+   [
+    18,
+    1
+   ]
+  ],
+  "Der Hort (Schatzhügel)": [
+   [
+    18,
+    4
+   ],
+   [
+    19,
+    4
+   ],
+   [
+    18,
+    5
+   ],
+   [
+    19,
+    5
+   ]
+  ],
+  "Wächterfels mit Kiste": [
+   [
+    18,
+    8
+   ]
+  ],
+  "Drachennest": [
+   [
+    0,
+    12
+   ],
+   [
+    1,
+    12
+   ],
+   [
+    0,
+    13
+   ],
+   [
+    1,
+    13
+   ]
+  ],
+  "Glutsee (Hindernis-See, keine Spiel-Lava)": [
+   [
+    18,
+    11
+   ],
+   [
+    19,
+    11
+   ],
+   [
+    17,
+    12
+   ],
+   [
+    18,
+    12
+   ],
+   [
+    19,
+    12
+   ],
+   [
+    17,
+    13
+   ],
+   [
+    18,
+    13
+   ],
+   [
+    19,
+    13
+   ]
+  ],
+  "Ruine der Aschenesse": [
+   [
+    5,
+    12
+   ],
+   [
+    6,
+    12
+   ],
+   [
+    7,
+    12
+   ],
+   [
+    5,
+    13
+   ],
+   [
+    6,
+    13
+   ],
+   [
+    7,
+    13
+   ]
+  ]
+ },
+ "seeHindernis": {
+  "name": "Glutsee (Hindernis-See, keine Spiel-Lava)",
+  "kacheln": [
+   [
+    18,
+    11
+   ],
+   [
+    19,
+    11
+   ],
+   [
+    17,
+    12
+   ],
+   [
+    18,
+    12
+   ],
+   [
+    19,
+    12
+   ],
+   [
+    17,
+    13
+   ],
+   [
+    18,
+    13
+   ],
+   [
+    19,
+    13
+   ]
+  ],
+  "hinweis": "nur Zeichnung und Hindernis, kein Lava-Schaden; Logik entscheidet der Mensch (evtl. später echte Lava)"
+ },
+ "lavaFlussKacheln": [
+  [
+   13,
+   0
+  ],
+  [
+   13,
+   1
+  ],
+  [
+   13,
+   2
+  ],
+  [
+   13,
+   3
+  ],
+  [
+   13,
+   4
+  ],
+  [
+   13,
+   5
+  ],
+  [
+   12,
+   5
+  ],
+  [
+   12,
+   6
+  ],
+  [
+   12,
+   7
+  ],
+  [
+   12,
+   8
+  ],
+  [
+   13,
+   8
+  ],
+  [
+   13,
+   9
+  ],
+  [
+   13,
+   10
+  ],
+  [
+   13,
+   11
+  ],
+  [
+   13,
+   12
+  ],
+  [
+   13,
+   13
+  ]
+ ],
+ "lavaTuempel": [
+  [
+   4,
+   6
+  ],
+  [
+   4,
+   7
+  ],
+  [
+   9,
+   8
+  ],
+  [
+   17,
+   7
+  ]
+ ],
+ "bruecken": [
+  [
+   13,
+   11
+  ]
+ ],
+ "fahnenKacheln": [
+  [
+   0,
+   9
+  ]
+ ],
+ "bauplaetze": 160,
+ "hideReduced": [
+  "funke",
+  "gold-glanz",
+  "glut-funke",
+  "feuer-stoss",
+  "rauch-puff",
+  "asche-flocke",
+  "flamme-glut"
+ ]
+}

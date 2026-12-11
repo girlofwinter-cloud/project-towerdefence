@@ -56,6 +56,10 @@ Delta auf 2h: `eiswelt-albtraum-scene.svg`, `-motion.json`, `-figures/` (11 Teil
 ## 2j. Vulkan neu V1 "Der Drachenhort von Glutfels" (Normal, Glutabend): `docs/design/export/vulkan/`
 Szene `vulkan-scene.svg`, `vulkan-motion.json`, `vulkan-figures/` (9 animierte Teile), Generator `vulkan-quelle/`, Vorschauen `vulkan-vorschau/`; Bauvorlage `elemente/Karte-Vulkan-Neu.md`; Fläche https://claude.ai/artifact/XYfiBhvRN18gHe6QBL1FUo. 54 Hindernis-Kacheln (Glutberg, Drachenrippen, Hort, Drachennest, Ruinen, Glutsee als Hindernis-See ohne Spiel-Lava ...), 160 Bauplätze, Lava/Brücke/Weg unverändert. Neue Teile: lebendiger Drache "Glimmer" (`drache-koerper/-kopf/-schwanz/-fluegel`, `feuer-stoss`, `rauch-puff`, Klassen `atmen`/`kopf`/`schwanz`/`fluegel`/`feuerstoss`/`puff`), `glut-funke`, `gold-glanz`, Drachenmaul-Tor, Hort, Drachennest, Rippen, Basaltsäulen, Obsidianspitzen, Ruinen; Bausteine `blob`, `rpoly`, `brocken`, `muenzen`, `kiste`, `gem`. Regel: keine Häuser, nur Ruinen (Mensch 11.12.). Einbau und Logik-Freigabe offen; Albtraum folgt.
 
+
+## 2k. Vulkan Albtraum neu "Der Drache ist erwacht": `docs/design/export/vulkan-albtraum/`
+Delta auf 2j: `vulkan-albtraum-scene.svg`, `-bruecke.svg` (eigene Ebene über der Fließanimation), `-motion.json`, `-figures/` (13 Teile), Generator `vulkan-albtraum-quelle/` (`albtraum.mjs` Nachtgrade + Delta-Marken M0/M1/M2, `motion.mjs`), Vorschauen `vulkan-vorschau/`; Bauvorlage `elemente/Karte-Vulkan-Albtraum-Neu.md`; Fläche: Board "Albtraum" in https://claude.ai/artifact/XYfiBhvRN18gHe6QBL1FUo (Schalter Referenz Normal). Hindernisse (54) und Bauplätze (160) wie Normal. Neue Teile: `augenpaar-glut`, `asche-flocke` (Ascheregen), `flamme-glut` (brennende Ruinen), Risse (`crack`), Schädel, Knochen, Ritter-Gerippe, Fluchgold-Glut; Nachtgrade `nacht()` (Glutnacht). Einbau offen.
+
 ## 3. Karten-Referenz (Maßstab): `docs/design/karten-referenz/`
 `STILREGELN.md` + `wiese.jpg`, `wiese-albtraum.jpg`, `nachtfriedhof.jpg`, `grandprix-albtraum.jpg`. Original-HTMLs in Claude Design nie ganz lesen.
 
@@ -127,6 +131,7 @@ Format: `.claude/skills/design/bauvorlage-format.md`. Eine Zeile je Datei (Über
 | Karte-Wellenfahne | (Rest von G5): Wellenzahl auf der Fahne, Fahne klickbar |
 | Karte-Eiswelt-Neu | Eiswelt als kalter Tag im "Eishafen Frostmark": 38 Hindernis-Kacheln, Eisstraße, Frostmark-Tor, 197 Bauplätze |
 | Karte-Vulkan-Neu | Vulkan als "Drachenhort von Glutfels" im Glutabend: lebendiger Drache mit Feuer/Rauch-Takt, 54 Hindernis-Kacheln (nur Ruinen, keine Häuser, Glutsee rechts unten im Feld), Lava gemalt, 160 Bauplätze |
+| Karte-Vulkan-Albtraum-Neu | Vulkan Albtraum "Der Drache ist erwacht": Delta auf 2j (Glutnacht-Grade, größerer Drache mit Glutaugen, Fluchgold, Gerippe, Schädel, Augenpaare, Aschenregen, brennende Ruinen, sparsame Risse), Bauplätze 160 wie Normal | 2k | `elemente/Karte-Vulkan-Albtraum-Neu.md` |
 | Karte-Eiswelt-Albtraum-Neu | Eiswelt im Albtraum "Die Ewige Nacht von Frostmark": Delta auf Eiswelt neu, Eingefrorene, Frostportal, Geisterfeuer |
 | Karte-Wiese-Albtraum-Neu | Wiese im Albtraum "Der Fluch von Lindenbach": Mondnacht im Nebelmoor, Delta auf Wiese neu, 17 Hindernis-Kacheln verfallen/verflucht, Spukbaum-Rand, Leuchtfeuer am Lindentor, 211 Bauplätze |
 | Karte-Wiese-Albtraum | (B-195, wird durch Karte-Wiese-Albtraum-Neu ersetzt): Wiese im Albtraum: Verfluchter Wald (Stil A) mit verdrehten Spukbäumen, Augenbüschen, Leuchtpilzen, Mondlicht  |
