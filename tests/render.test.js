@@ -1933,7 +1933,8 @@ test('B-261 Tageseffekte: jede Karte hat Teilchen, Handy höchstens maxCompact, 
   // fork (Erntefest) hat seit 11.12. eine fertige Szene mit eigener Bewegung (painted-fork.js) statt Tageseffekten
   // meadow (Wiese neu) hat wie fork seit 11.12. eine fertige Szene mit eigener Bewegung (painted-meadow.js)
   // ice (Eiswelt neu) hat wie meadow und fork eine fertige Szene mit eigener Bewegung (painted-ice.js)
-  for (const id of ['volcano', 'graveyard']) {
+  // volcano (Vulkan neu) ebenso (painted-volcano.js)
+  for (const id of ['graveyard']) {
     const day = NM_MAPS[id].day;
     assert.ok(Array.isArray(day) && day.length > 0, `${id}: Tagesliste`);
     assert.ok(day.every((m) => m.kind !== 'blink' && NM_MOTION[m.kind]), `${id}: nur bekannte Arten, keine Augen`);
@@ -1953,34 +1954,23 @@ test('B-261 Tageseffekte: jede Karte hat Teilchen, Handy höchstens maxCompact, 
     assert.deepEqual(rec(0, true), rec(3, true), `${id}: reduced motion steht still`);
     assert.notDeepEqual(rec(0, false), rec(0.7, false), `${id}: bewegt sich`);
   }
-  // Strömung: Flüsse mit 2 bis 3 parallelen, versetzten Linien; Wasser zügig, Lava träge
-  for (const [id, style] of [['volcano', 'lava']]) {
-    const flow = NM_MAPS[id].day.filter((m) => m.kind === 'glint');
-    assert.ok(flow.length >= 2 && flow.length <= 3, `${id}: ${flow.length} Linien`);
-    assert.ok(flow.every((m) => m.speed === NM_FLOW[style].speed), `${id}: Tempo ${style}`);
-    assert.equal(new Set(flow.map((m) => m.shift)).size, flow.length, `${id}: Striche versetzt`);
-  }
+  // Strömung der Lava: Vulkan neu zeichnet sie als Fließanimation der Szene (painted-volcano.js, Test in tests/volcano-glutfels.test.js)
   assert.ok(NM_FLOW.lava.speed < NM_FLOW.water.speed, 'Lava träger als Wasser');
-  // Lava-Strömung läuft nicht über die Brücke
-  const [bc, br] = MAPS.volcano.bridges[0];
-  for (const m of NM_MAPS.volcano.day.filter((e) => e.kind === 'glint')) {
-    assert.ok(m.points.every((q) => !q || !(q[0] > bc * TILE && q[0] < (bc + 1) * TILE && q[1] > br * TILE && q[1] < (br + 1) * TILE)), 'Lücke an der Brücke');
-  }
 });
 
 test('B-261 Albtraum-Teilchen unverändert, Glut und warmes Licht nur im Albtraum', async () => {
   const { motionParticles, drawNightmareMotion } = await import('../src/render-nightmare.js');
   // Anzahl vor B-261 (ohne Augen und Marken): Desktop, Handy
-  const before = { volcano: [49, 23], graveyard: [40, 18] };
+  const before = { graveyard: [40, 18] }; // Vulkan neu: volcano hat keine Albtraum-Teilchen der allgemeinen Schicht mehr
   for (const [id, [d, h]] of Object.entries(before)) {
     assert.deepEqual([motionParticles(id, false).length, motionParticles(id, true).length], [d, h], `${id}: Albtraum unverändert`);
   }
   // Glanzlinien im Albtraum ohne Versatz (gleiches Bild wie vorher)
   assert.ok(motionParticles('meadow', false).filter((p) => p.kind === 'glint').every((p) => p.shift === 0));
-  // Vulkan Normal-Look: keine Glut am Weg (Albtraum zeichnet mehr Bögen)
-  const s = createGame({ mapId: 'volcano' });
+  // Normal-Look: keine Glut am Weg (Albtraum zeichnet mehr Bögen); Vulkan neu: vorher volcano, jetzt graveyard
+  const s = createGame({ mapId: 'graveyard' });
   const count = (look) => { const m = mockCtx(); drawNightmareMotion(m.ctx, s, 0, true, false, [], {}, look); return m.counts.arc || 0; };
-  const nm = createGame({ mapId: 'volcano', mode: 'nightmare' });
+  const nm = createGame({ mapId: 'graveyard', mode: 'nightmare' });
   const m2 = mockCtx(); drawNightmareMotion(m2.ctx, nm, 0, true, false, [], {}, 'nightmare');
   assert.ok(count('normal') < (m2.counts.arc || 0), 'keine Glut im Normal-Look');
 });

@@ -132,10 +132,12 @@ function flagParts(fl) {
 // Fahne am Eingang: über oder unter dem Weg, je nachdem, wo das Tuch weniger Bauplätze verdeckt (gleich viele: oben).
 // Oben nur, wenn sie dort mit Abstand flagTopGap zur Canvas-Oberkante passt (Zwei Fronten: Eingang in Zeile 1).
 // free(c, r): Kachel wäre ohne Fahne bebaubar
-function flagAt(edge, free) {
+// side 'above' (theme.painted.flagSide): Fahne immer über dem Weg, auch wenn die Kachel darunter ein Hindernis ist (Vulkan neu: Nest [0,12])
+function flagAt(edge, free, side) {
   const above = landmark('flag', FLAG, P.flagScale, edge);
   const below = landmark('flag', FLAG, P.flagScale, edge, true);
   if (edge.side !== 'left' && edge.side !== 'right') return above;
+  if (side === 'above') return above;
   const cost = (fl) => flagTilesOf({ flags: [fl] }).filter(([c, r]) => free(c, r)).length;
   const fits = above.box[1] >= -MU + P.flagTopGap;
   return fits && cost(above) <= cost(below) ? above : below;
@@ -262,7 +264,7 @@ export function buildPaintedScene(state, look = 'normal') {
     // B-282: Wege mit gemeinsamem Eingang (Bergwerk): eine Fahne; Burgen je Ausgang wie bisher (gleicher Ausgang: eine)
     const startKey = `${start.side},${start.x},${start.y}`;
     // B-282: Bergwerk: Bronzegong im oberen Rand statt Fahne, Zwergenfestung statt Burg (painted-mine.js)
-    if (!starts.has(startKey)) scene.flags.push(scene.mine ? scene.mine.gong : pal.gong ? gongFlag(pal.gong) : flagAt(start, (c, r) => ![blocked, obstacles, water, lavaTiles].some((set) => set.has(`${c},${r}`))));
+    if (!starts.has(startKey)) scene.flags.push(scene.mine ? scene.mine.gong : pal.gong ? gongFlag(pal.gong) : flagAt(start, (c, r) => ![blocked, obstacles, water, lavaTiles].some((set) => set.has(`${c},${r}`)), pal.flagSide));
     starts.add(startKey);
     // Mehrere Wege mit gemeinsamem Ausgang (Zangenangriff, Zwei Fronten): eine Burg
     const castle = scene.mine ? fortressAt(end) : landmark('castle', CASTLE, P.castleScale, end);

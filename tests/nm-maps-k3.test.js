@@ -1,65 +1,14 @@
-// B-199 Vulkan im Albtraum und B-194 Lichtinsel unter Türmen (nur Optik)
+// B-194 Lichtinsel unter Türmen (nur Optik). Die Tests B-199/B-203 (Vulkan-Albtraum mit Rand-Deko, Rissen, Rand-Lava) entfallen mit Vulkan neu
+// (Brief vulkan-neu, B-310): die Szene malt Boden, Lava und Bewegung selbst, siehe tests/volcano-glutfels.test.js.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createGame, buildTower } from '../src/game.js';
-import { MAPS, TILE, COLS, ROWS, NM_WARM_LIGHT, PAINTED_STYLE } from '../src/config.js';
-import { buildPaintedScene, buildPaintedSvg, toGame } from '../src/render-painted.js';
+import { MAPS, TILE, COLS, ROWS, NM_WARM_LIGHT } from '../src/config.js';
+import { buildPaintedSvg } from '../src/render-painted.js';
 import { motionParticles, drawWarmLights } from '../src/render-nightmare.js';
-import volcano, { crackEdges } from '../src/nm-maps/volcano.js';
-import { pathTiles } from '../src/path.js';
 import { mockCtx } from './helpers.js';
 
 const nmGame = () => createGame({ mapId: 'volcano', mode: 'nightmare' });
-
-test('B-199: Vulkan-Albtraum-SVG mit nm-char, Rand-Lava und Rissen, ohne Vignette, deterministisch', () => {
-  const st = nmGame();
-  const a = buildPaintedSvg(st, { look: 'nightmare' });
-  assert.equal(a, buildPaintedSvg(nmGame(), { look: 'nightmare' }), 'deterministisch');
-  for (const part of ['nm-char', 'nm-rand-lava', 'nm-cracks', 'class="charTree"']) assert.ok(a.includes(part), part);
-  assert.ok(!a.includes('id="vignette'), 'keine Vignette');
-  const normal = buildPaintedSvg(st);
-  assert.ok(!normal.includes('nm-rand-lava') && !normal.includes('id="vignette'), 'Normalmodus ohne Lava und (seit 30.11.) ohne Vignette');
-});
-
-test('B-199: Risse nur auf Kanten zwischen zwei freien Bauplätzen, Hindernisse als verkohlter Baum', () => {
-  const m = MAPS.volcano;
-  const used = new Set([...pathTiles(m.waypoints), ...[...m.lavaRiver, ...m.lava, ...m.obstacles, ...m.flagTiles].map(([c, r]) => `${c},${r}`)]);
-  const edges = crackEdges('volcano');
-  assert.ok(edges.length > 10, 'genug Risse');
-  for (const e of edges) {
-    const [c2, r2] = e.vertical ? [e.c + 1, e.r] : [e.c, e.r + 1];
-    assert.ok(c2 < COLS && r2 < ROWS && !used.has(`${e.c},${e.r}`) && !used.has(`${c2},${r2}`), `Kante ${e.c},${e.r}`);
-  }
-  const sc = buildPaintedScene(nmGame(), 'nightmare');
-  assert.equal(sc.trees.filter((t) => t.kind === 'charTreeCold').length, m.obstacles.length);
-});
-
-test('B-199: keine Rand-Deko auf Rand-Lava, keine Deko-Box mehr als maxOverhang über einer bebaubaren Kachel', () => {
-  const sc = buildPaintedScene(nmGame(), 'nightmare');
-  const hit = (a, b) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
-  const obst = new Set(MAPS.volcano.obstacles.map(([c, r]) => `${c},${r}`));
-  const over = PAINTED_STYLE.maxOverhang * TILE;
-  for (const t of sc.trees) {
-    if (t.kind === 'charTreeCold') continue;
-    assert.ok(!volcano.reserve.some((r) => hit(r, t.box)), `${t.kind} auf Rand-Lava`);
-    const [x0, y0, x1, y1] = toGame(t.box);
-    const inner = [over, over, COLS * TILE - over, ROWS * TILE - over];
-    if (hit([x0, y0, x1, y1], inner)) {
-      const c = Math.floor((x0 + x1) / 2 / TILE), r = Math.floor(y1 / TILE);
-      assert.ok(obst.has(`${c},${r}`), `${t.kind} ragt ins Feld`);
-    }
-  }
-});
-
-test('B-199: Bewegung Vulkan im Rahmen, Glanz auf dem Lavafluss', () => {
-  const d = motionParticles('volcano'), h = motionParticles('volcano', true);
-  // B-194 Nachtrag: Puls (Tümpel, Risse) und Rauch dazu; Schlot-Rauch nur mit Szenen-Marken.
-  // Kein Puls mehr an den Rand-Seen (lagen außerhalb des Felds, hart abgeschnitten): 51 -> 49
-  assert.equal(d.length, 49);
-  assert.equal(h.length, 23);
-  assert.ok(d.length <= 60 && h.length <= 28);
-  assert.equal(d.filter((p) => p.kind === 'glint').length, 2);
-});
 
 test('B-194: Lichtinsel unter jedem Turm, nur im Albtraum', async () => {
   const st = nmGame();
@@ -79,20 +28,6 @@ test('B-194: Lichtinsel unter jedem Turm, nur im Albtraum', async () => {
   const without = count(normal, {});
   const withNight = count(normal, { night: true, reducedMotion: true });
   assert.ok(withNight >= without + 1, 'Nacht-Look zeichnet die Lichtinsel');
-});
-
-// B-203: Bodenrisse halbiert und gedämpft, Rand-Lava unverändert
-const CRACKS_BEFORE_B203 = 68; // Rissstriche vor B-203 (Chance 0,2)
-test('B-203: höchstens halb so viele Bodenrisse wie vorher, Glühen gedämpft, Rand-Lava unverändert', () => {
-  assert.ok(crackEdges('volcano').length <= CRACKS_BEFORE_B203 / 2, `${crackEdges('volcano').length} Risse`);
-  const a = buildPaintedSvg(nmGame(), { look: 'nightmare' });
-  const cracks = a.match(/<g id="nm-cracks".*?<\/g>/)[0];
-  assert.ok(!cracks.includes('opacity=".55"'), 'Riss-Glühen gedämpft');
-  const lava = a.match(/<g id="nm-rand-lava">.*?<\/g>/)[0];
-  // Stand vor B-203: 38 Pfade, 5 Ellipsen, 7 Glühflächen .38
-  assert.equal((lava.match(/<path/g) || []).length, 38);
-  assert.equal((lava.match(/<ellipse/g) || []).length, 5);
-  assert.equal((lava.match(/opacity="\.38"/g) || []).length, 7);
 });
 
 // ---------- B-287a: Bergwerk-Albtraum, Nachtpalette ----------
