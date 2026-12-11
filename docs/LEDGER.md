@@ -1094,3 +1094,8 @@ Nachtrag: Beide Albtraum-Entwürfe als Design-Artefakt (https://claude.ai/artifa
 - Ergebnis: Brief `docs/design/briefs/wiese-neu.md`, Idee B-308 in `docs/IDEEN.md`.
 - Entscheidungen: Frühlingsmorgen, Stimmungsbild heutige Wiese, Story frei (designer), Weg und Wasser gleich, Hindernisse frei, eine Variante, Albtraum später.
 - Tests: keine (nur Doku).
+
+## 2026-12-11 · Wiese neu V1 (designer, orchestrator)
+- Ergebnis: Szene, Bewegung, 12 Figuren, Generator unter `docs/design/export/wiese/`, Bauvorlage `elemente/Karte-Wiese-Neu.md`, Index 2f. Story "Aufbruch in Lindenbach". 17 Hindernis-Kacheln (vorher 2), 211 Bauplätze (vorher 225).
+- Entscheidungen: eine Runde, eine Variante (designer Sonnet, 81 Tool-Aufrufe, ca. 300 k Tokens, 16 min). Einbau und Hindernis-Logik offen, Mensch entscheidet nach Spieltest.
+- Tests: keine (nur Doku/Export).
