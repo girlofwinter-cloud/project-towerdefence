@@ -208,7 +208,7 @@ export const MAPS = {
     // Burg und Fahnenmast malt die Szene (noCastle); die Palette ist nur Rückfall
     theme: { painted: { scene: 'meadow', noCastle: true } },
   },
-  // Eiswelt (B-029, Glatteis): Gegner rutschen schneller, Kanone und Frost sind schwächer. Modifikatoren (enemySpeed, towerDamage je Typ, slowStrength; enemyHp = Faktor auf Gegner-Leben, B-282) und kühles Farbschema (theme).
+  // Eiswelt (B-029, Glatteis): Gegner normal schnell (Mensch 11.12.: kein Tempo-Aufschlag mehr), Kanone und Frost sind schwächer. Modifikatoren (enemySpeed, towerDamage je Typ, slowStrength; enemyHp = Faktor auf Gegner-Leben, B-282) und kühles Farbschema (theme).
   ice: {
     name: 'Eiswelt',
     // B-171: Eiswelt-Schwerpunkt Fledermäuse (doppelt), halb so viele Irrlichter, keine Panzerkäfer. Gemessen ohne
@@ -226,7 +226,7 @@ export const MAPS = {
       [17, 4],
       [20, 4],
     ],
-    modifiers: { enemySpeed: 1.14, towerDamage: { cannon: 0.95, frost: 0.7 }, slowStrength: 0.85 },
+    modifiers: { enemySpeed: 1, towerDamage: { cannon: 0.95, frost: 0.7 }, slowStrength: 0.85 },
     // Eiswelt neu: 38 Kacheln große Bauten, Fels, Wald und Hafenbucht (vorher B-103: [2,2], [9,12], [16,12]) - Ausnahme von "2 bis 4 Hindernisse"
     obstacleGroups: ICE_OBSTACLE_GROUPS,
     obstacles: Object.values(ICE_OBSTACLE_GROUPS).flat(),

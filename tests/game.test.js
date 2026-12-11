@@ -951,12 +951,12 @@ test('Modifikatoren: Karten ohne modifiers bleiben unverändert', () => {
   assert.equal(f.p.damage, TOWER_TYPES.frost.damage);
 });
 
-test('Modifikatoren: Eiswelt (Glatteis) beschleunigt Gegner, schwächt Kanone und Frost', () => {
+test('Modifikatoren: Eiswelt (Glatteis) Gegner normal schnell (Mensch 11.12.), schwächt Kanone und Frost', () => {
   const m = MAPS.ice.modifiers;
   assert.deepEqual(mapModifiers('ice'), { enemySpeed: m.enemySpeed, towerDamage: m.towerDamage, slowStrength: m.slowStrength, enemyHp: 1 });
   const s = createGame({ mapId: 'ice' });
   spawnEnemy(s, 'grunt', 1);
-  assert.ok(s.enemies[0].speed > ENEMY_TYPES.grunt.speed);
+  assert.equal(s.enemies[0].speed, ENEMY_TYPES.grunt.speed); // kein Tempo-Aufschlag mehr
   assert.equal(s.enemies[0].speed, ENEMY_TYPES.grunt.speed * m.enemySpeed);
   const c = shootAt('ice', 'cannon');
   assert.ok(c.p.damage < TOWER_TYPES.cannon.damage);
@@ -4553,7 +4553,7 @@ test('B-297: Wellen-Vorlage: ähnlichste Karte nach Weglänge, Tempo skaliert mi
   assert.notEqual(ref, 'fork');
   assert.ok(!MAPS[ref].balanceSkip?.includes('perfect'));
   const t = waveTemplate('fork', 'ice');
-  assert.equal(t.enemySpeed, Math.round(1.14 * (pathTiles20('fork') / pathTiles20('ice')) * 100) / 100);
+  assert.equal(t.enemySpeed, Math.round(1 * (pathTiles20('fork') / pathTiles20('ice')) * 100) / 100);
   assert.equal(t.enemyHp, 1);
   assert.equal(waveTemplate('mine', 'mine').enemySpeed, 0.8); // gleiche Karte: Werte bleiben
   assert.equal(waveTemplate('mine', 'mine').enemyHp, 0.8);
