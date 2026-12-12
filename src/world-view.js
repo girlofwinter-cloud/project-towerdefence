@@ -1,7 +1,7 @@
 // B-311c: Weltkarte, reine Ansichtsdaten (ohne DOM, in Node testbar): Zustand je Ort, Lage auf dem Bildschirm, Ort-Tafel.
 // Maße aus WORLD_VIEW (config.js), Bauvorlage docs/design/elemente/Start-Weltkarte.md.
 import { WORLD_ROUTE, WORLD_FREE, WORLD_VIEW, MAPS, MAX_WAVES, STAR_LIVES_SHARE, BADGE_TIERS } from './config.js';
-import { mapProgress, isSiteOpen, nextSite, routeStars, isNightmareUnlocked, nightmareProgress, endlessUnlocked, badgeCount, BADGE_MAX, NIGHTMARE_MAP_ORDER, ENDLESS_MAP_ORDER } from './progress.js';
+import { mapProgress, isSiteOpen, nextSite, routeStars, isNightmareUnlocked, nightmareProgress, endlessUnlocked, badgeCount, BADGE_MAX, NIGHTMARE_MAP_ORDER, ENDLESS_MAP_ORDER, hasPlayedAny } from './progress.js';
 import { WORLD_STORY } from './world-story.js';
 
 const MAX_STARS = STAR_LIVES_SHARE.length;
@@ -18,12 +18,13 @@ const firstSentence = (text) => String(text ?? '').match(/^.*?[.!?](?=\s|$)/)?.[
 export function worldView(progress, { allOpen = false, route = WORLD_ROUTE, act = 1 } = {}) {
   if (act === 2) return nightView(progress, { allOpen, route });
   const next = nextSite(progress, route, allOpen);
+  const nextTag = hasPlayedAny(progress) ? 'Weiter hier' : 'Hier starten'; // B-314
   const places = route.map((site) => {
     const id = site.map;
     const stars = mapProgress(progress, id).stars;
     const open = isSiteOpen(progress, id, route, allOpen);
     const status = !open ? 'locked' : site.type === 'event' ? 'event' : site.type === 'special' ? 'bonus' : stars > 0 ? 'done' : 'open';
-    const tag = id === next ? 'Weiter hier' : site.type === 'event' ? 'Event · immer offen'
+    const tag = id === next ? nextTag : site.type === 'event' ? 'Event · immer offen'
       : site.type === 'special' ? (open ? 'Bonus' : `Nach ${site.bonusAfter} Siegen`) : null;
     const name = MAPS[id].name;
     const label = status === 'locked' ? (site.type === 'special' ? `${name}, gesperrt, öffnet nach ${site.bonusAfter} Siegen` : `${name}, gesperrt, noch im Nebel`)
