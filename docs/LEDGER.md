@@ -1195,3 +1195,9 @@ Nachtrag: Beide Albtraum-Entwürfe als Design-Artefakt (https://claude.ai/artifa
 ## 12.12. Balancing-Tests entfernt (agent/perfektes-spiel-test-weg)
 - Ergebnis: alle Balancing-Tests gelöscht (Entscheidung Mensch: Schaffbarkeit per Spieltest), `test:balance` und Verweise entfernt; `sim.js` und Endlos-Tests bleiben.
 - Offen: Balance-Job in `ci.yml` zeigt auf gelöschte Dateien, entfernen kann ihn nur der Mensch.
+
+## 2026-12-12 · Vulkan · Rote Balancing-Tests gelöscht
+- Ergebnis: fertig, Branch agent/vulkan-teststrategie
+- Tests: test:balance 31 grün, 2 todo, 0 rot
+- Entscheidungen: Mensch 12.12.: gelöscht sind "Perfektes Spiel möglich" (ganzer Test, alle Karten), "Vulkan: perfektes Spiel möglich" und die Vulkan-Gold-Prüfung im Albtraum; Vulkan selbst durchgespielt, schaffbar.
+- Offen: kein automatischer Test prüft mehr, ob die Karten ohne Lebensverlust schaffbar sind.
