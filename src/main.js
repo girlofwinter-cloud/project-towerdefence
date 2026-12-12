@@ -1,5 +1,5 @@
 // Verbindet Spiel-Logik, Rendering und Bedienung (DOM, Maus, Tastatur).
-import { SNOW_LIGHT, BADGE_TIERS, BOSS_BAR, TILE, FRAME_MARGIN, VIEW_WIDTH, VIEW_HEIGHT, PAINTED_STYLE, FIGURE_STYLE, SHOP_CARD, TOWER_TYPES, MAX_WAVES, MAPS, SPEED_STEPS, TARGET_MODES, MAX_SUBSTEP, LOW_LIVES, ABILITIES, ICON, VIEW_FIT, COIN_BURST, HUD_BAR, SOUND, meteorText, ENDLESS_RELEASED, ALL_MAPS_OPEN, SKIN_SWITCH, MAP_SKINS } from './config.js';
+import { SNOW_LIGHT, BADGE_TIERS, BOSS_BAR, TILE, FRAME_MARGIN, VIEW_WIDTH, VIEW_HEIGHT, PAINTED_STYLE, FIGURE_STYLE, SHOP_CARD, TOWER_TYPES, MAX_WAVES, MAPS, SPEED_STEPS, TARGET_MODES, MAX_SUBSTEP, LOW_LIVES, ABILITIES, ICON, VIEW_FIT, COIN_BURST, HUD_BAR, SOUND, meteorText, ENDLESS_RELEASED, ALL_MAPS_OPEN, SKIN_SWITCH, MAP_SKINS, WORLD_ROUTE } from './config.js';
 import {
   createGame, stepGame, togglePause, buildTower, upgradeTower, sellTower, setTargetMode, startWave, setAutoWave,
   useAbility, abilityCooldownLeft, abilityMaxUses, canBuild, towerAt, towerStats, masterInfo, checkGoldCondition, maxLives,
@@ -16,7 +16,7 @@ import { unlockAudio, setSoundOn, setVolumes, playSound, updateMusic } from './a
 import { createKeyCode, createTapCode, loadSecretOpen, saveSecretOpen } from './secret.js';
 import { setEnemySkin, skinSet } from './skins.js';
 import { inSkinWindow, availableSkins, unlockSkinsForWin, nextSkin, chosenSkin, saveChosenSkin } from './skin-switch.js';
-import { setNightmareOpenAll, loadProgress, saveProgress, recordResult, isMapOpen, isNightmareUnlocked, nightmareResultLines, nightmareProgress, mapProgress, starText, resultLines, startMap, mapAfterResult, starsFor, MAP_ORDER, endlessProgress, endlessUnlocked, recordEndlessBadge } from './progress.js';
+import { setNightmareOpenAll, loadProgress, saveProgress, recordResult, isSiteOpen, newlyOpenedSites, isNightmareUnlocked, nightmareResultLines, nightmareProgress, mapProgress, starText, resultLines, siteStartMap, siteAfterResult, starsFor, MAP_ORDER, endlessProgress, endlessUnlocked, recordEndlessBadge } from './progress.js';
 import { saveRun, loadRun, clearRun, hasRun, markWaveStarted } from './endless-save.js';
 import { mountStartScreen, mountCosmeticsMenu, endView, starsHtml, STAR_COUNT, nightmareWinView, nightmareLoseView, loseRingSvg, mapSelectOptions, mapSelectValue, parseMapSelectValue, endlessResultLines, endlessMilestoneText, confirmLeaveText } from './screens.js';
 import { activeCosmetics } from './cosmetics.js';
@@ -190,10 +190,10 @@ const progress = loadProgress(getStorage());
 // Geheimer Code: alle Karten offen (gespeichert, Wirkung nach Neuladen)
 const MAPS_OPEN = ALL_MAPS_OPEN || loadSecretOpen(getStorage());
 setNightmareOpenAll(loadSecretOpen(getStorage())); // Code öffnet auch den Albtraum
-const mapOpen = (id) => TEST_MODE || isMapOpen(progress, id, MAPS_OPEN);
+const mapOpen = (id) => TEST_MODE || isSiteOpen(progress, id, WORLD_ROUTE, MAPS_OPEN);
 // Startkarte merken (B-101): zuletzt gewählte bzw. neueste freigeschaltete Karte. Testmodus bleibt bei der ersten.
 if (!TEST_MODE) {
-  mapId = startMap(progress);
+  mapId = siteStartMap(progress, MAPS_OPEN);
   state = createGame({ mapId });
 }
 // ---------- Ton (B-113) ----------
@@ -643,10 +643,10 @@ const startScreen = mountStartScreen($('start-screen'), {
   allOpen: TEST_MODE,
   mapsOpen: MAPS_OPEN,
   endlessReady: ENDLESS_READY,
-  currentMap: () => (TEST_MODE ? state.mapId : startMap(progress)),
+  currentMap: () => (TEST_MODE ? state.mapId : siteStartMap(progress, MAPS_OPEN)),
   // Rückfrage nur, wenn schon gespielt wurde und das Spiel noch läuft
   confirmLeave: () => state.status !== 'playing' || state.wave === 0 || window.confirm(confirmLeaveText(state.mode)),
-  // Buch im Regal aufschlagen: eigener Klang für Normal und Albtraum
+  // Ort-Tafel aufschlagen bzw. Albtraum starten: eigener Klang
   onBookOpen: (v) => { if (ui.soundOn) playSound({ kind: v === 'nightmare' ? 'bookOpenNm' : 'bookOpen' }); },
   currentMode: () => mode, // B-184: nach einem Albtraum-Spiel öffnet die Kartenauswahl in der Albtraum-Ansicht
   // B-235: gespeicherte Endlos-Läufe je Karte (Welle, 0 = keiner)
@@ -664,7 +664,7 @@ const startScreen = mountStartScreen($('start-screen'), {
 });
 $('to-maps').addEventListener('click', () => startScreen.show(true));
 // Kartenauswahl aus dem HUD (Home-Knopf, pausiert ein laufendes Spiel); „Zurück zum Spiel“ oder Esc kehrt ins pausierte Spiel zurück
-// Öffnet das Regal im Modus der gespielten Karte (Normal oder Albtraum)
+// Öffnet die Weltkarte
 $('menu-maps').addEventListener('click', () => {
   if (state.status === 'playing' && !state.paused) doTogglePause();
   startScreen.show(true, { atShelf: true });
@@ -943,7 +943,7 @@ function toggleSecret() {
   location.reload();
 }
 $('start-screen').addEventListener('click', (ev) => {
-  if (ev.target.closest?.('.start-title') && tapCode.tap(performance.now())) toggleSecret();
+  if (ev.target.closest?.('.start-title, .world-banner') && tapCode.tap(performance.now())) toggleSecret();
 });
 window.addEventListener('keydown', (ev) => {
   if (startScreen.isOpen() && keyCode.feed(ev.key)) { toggleSecret(); return; }
@@ -1292,6 +1292,7 @@ function saveResult() {
   const badgeInfo = state.mode === 'nightmare'
     ? { goldOk: checkGoldCondition(state, state.mapId).ok, maxLives: maxLives(state), noLoss: !(state.track?.livesLost > 0) }
     : {};
+  const snapshot = structuredClone(progress); // B-311c: für „neu aufgegangene Orte“ (recordResult verändert progress)
   const res = recordResult(progress, { mapId: state.mapId, status: state.status, wave: state.wave, lives: state.lives, mode: state.mode, ...badgeInfo });
   skinReward = '';
   if (state.status === 'won') { // B-305: Skin-Satz freischalten (nur im Zeitfenster), danach für immer; gespeichert mit saveProgress unten
@@ -1308,14 +1309,14 @@ function saveResult() {
     return;
   }
   // Nach einem Sieg die nächste Karte vorwählen: „Neues Spiel“ startet dort, gemerkt auch fürs nächste Öffnen.
-  mapId = mapAfterResult(progress, state.mapId, state.status);
+  mapId = siteAfterResult(progress, state.mapId, state.status, MAPS_OPEN);
   if (mapId !== state.mapId) progress.lastMap = mapId;
   saveProgress(getStorage(), progress);
   refreshMapOptions();
   winView = null;
   loseView = null;
   $('to-maps').textContent = 'Karten';
-  resultText = resultLines(progress, state.mapId, res, before, { mapsOpen: MAPS_OPEN });
+  resultText = resultLines(progress, state.mapId, res, before, { mapsOpen: MAPS_OPEN, opened: newlyOpenedSites(snapshot, progress, WORLD_ROUTE, MAPS_OPEN) });
   $('restart').textContent = mapId !== state.mapId ? `Weiter: ${MAPS[mapId].name}` : 'Neues Spiel';
 }
 

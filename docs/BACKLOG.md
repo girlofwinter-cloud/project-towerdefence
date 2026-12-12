@@ -359,7 +359,7 @@ Sieg auf der Event-Karte im Zeitfenster schaltet den Satz dauerhaft frei (`SKIN_
 - Entschieden (Mensch 12.12., für B-311b/c): Sternzähler zählt nur die Hauptroute (x / 24), Grand-Prix-Insel und Weihnachtsdorf zählen nicht.
 
 ### B-311c: Weltkarte: Startbildschirm Akt 1 (UI, nur Testserver)
-- Status: offen, Reihenfolge 3 (nach B-311b und B-311f)
+- Status: fertig (12.12., Mensch-Freigabe), dazu auf Wunsch die Albtraum-Ansicht (Umschalter Akt I | Akt II, Freischaltung weiter über 3 Sterne)
 - Aus B-311b: hier von der Kapitel- auf die Ort-Freischaltung umschalten (`isSiteOpen`, `nextSite`, `routeStars`, `newlyOpenedSites` mit `structuredClone` vor `recordResult`); Kapitel-Tests in progress/screens dann nur nach Rückfrage ändern (Regel 2).
 - Aufwand: L
 - Idee: Weltkarte nach Bauvorlage `docs/design/elemente/Start-Weltkarte.md` ersetzt das Regal in `screens.js`: Szene `weltkarte-scene.svg`, Plaketten mit Sternen/Medaille, "Weiter hier", Wolkenbänke mit Namen und Schloss, Siegesfahnen, Planwagen, Goldring, Sternezähler, Akt-Banner, Event-Ort Weihnachtsdorf; Ort-Tafel mit "Spielen"; Handy 844/667 kleine Schilder; Animationen aus `weltkarte-motion.json` (Drache in Akt 1 nur als Schatten).
@@ -372,7 +372,7 @@ Sieg auf der Event-Karte im Zeitfenster schaltet den Satz dauerhaft frei (`SKIN_
 - Akzeptanzkriterien: Tafel erscheint je Ort nur einmal automatisch (Test); überspringbar per Klick und Taste; alte Spielstände laden.
 
 ### B-311e: Weltkarte: Akt 2 (Albtraum-Weg, Drache Glimmer)
-- Status: offen, Reihenfolge 5 (eigene Sitzung; Spiel-Logik: Mensch entscheidet)
+- Status: offen, Reihenfolge 5 (eigene Sitzung; Spiel-Logik: Mensch entscheidet). Nachtkarte und Umschalter seit B-311c da; offen: Wende-Tafel, Freischaltung Ort für Ort, Umschalter entfällt ggf.
 - Aufwand: L
 - Idee: Nach dem Sieg am letzten Ort von Akt 1 Wende-Tafel, Land verdunkelt (`weltkarte-akt2-delta.svg`, Fluchwolken, Leuchtfeuer, Fackelweg), Albtraum-Weg öffnet Ort für Ort ab Wiese; Drache kreist und speit Feuer im 10-s-Takt (Werte in motion.json); 3-Sterne-Regel und Umschalter Normal|Albtraum entfallen.
 - Akzeptanzkriterien: Freischaltung Akt 2 per Node-Test, alte Albtraum-Fortschritte bleiben offen; Feuer kein Flächenlicht über Plaketten; nur Testserver, Mensch entscheidet Live.

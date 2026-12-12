@@ -1210,3 +1210,146 @@ test('B-306 Event-Buch im Regal: viertes Buch mit Lesezeichen Weihnachtsdorf, im
   assert.ok(!/Kapitel 4/.test(html));
   assert.equal(v.books[2].maps.length, 4, 'Kapitel 3 hat wieder vier Karten');
 });
+
+// ---------- B-311c: Weltkarte als Startbildschirm ----------
+import { worldView, worldBadges, worldLayout, placeBox, cardPosition, cardView, WORLD_SUB } from '../src/world-view.js';
+import { worldPlaceHtml, worldCardHtml } from '../src/screens.js';
+import { siteStartMap, siteAfterResult, resultLines } from '../src/progress.js';
+import { WORLD_ROUTE, WORLD_VIEW } from '../src/config.js';
+
+const wonMaps = (...ids) => ({ maps: Object.fromEntries(ids.map((id) => [id, { bestWave: MAX_WAVES, stars: 2 }])) });
+const ROUTE = WORLD_ROUTE.filter((s) => s.type === 'route').map((s) => s.map);
+const statusOf = (p, id, opts) => worldView(p, opts).places.find((x) => x.id === id).status;
+const WINDOWS = [[1280, 800], [844, 390], [667, 375], [1920, 1080], [2560, 1440]];
+
+test('B-311c worldView: Route hat 8 Orte, Grand-Prix und Event nicht darin, Zähler x / 24', () => {
+  const v = worldView(emptyProgress());
+  assert.equal(ROUTE.length, 8);
+  assert.ok(!ROUTE.includes('race') && !ROUTE.includes('xmas'));
+  assert.equal(v.segments.length, 7);
+  assert.deepEqual(v.stars, { sum: 0, max: 24 });
+  assert.equal(worldView({ maps: { meadow: { bestWave: 20, stars: 3 }, xmas: { bestWave: 20, stars: 3 }, race: { bestWave: 20, stars: 3 } } }).stars.sum, 3);
+  for (const s of WORLD_ROUTE) assert.ok(WORLD_SUB[s.map], `Untertitel fehlt: ${s.map}`);
+});
+
+test('B-311c worldView: 4 Siege -> Orte 1-4 geschafft, Ort 5 Goldring, 6-8 im Nebel, Grand-Prix offen', () => {
+  const v = worldView(wonMaps(...ROUTE.slice(0, 4)));
+  const route = v.places.filter((p) => p.type === 'route');
+  assert.deepEqual(route.map((p) => p.status), ['done', 'done', 'done', 'done', 'open', 'locked', 'locked', 'locked']);
+  assert.equal(v.next, ROUTE[4]);
+  assert.equal(route[4].tag, 'Weiter hier');
+  assert.deepEqual(v.segments, ['done', 'done', 'done', 'open', 'locked', 'locked', 'locked']);
+  assert.equal(v.places.find((p) => p.id === 'race').status, 'bonus');
+  assert.equal(v.places.find((p) => p.id === 'xmas').status, 'event');
+});
+
+test('B-311c worldView: alter Spielstand mit gewonnener Karte 3 öffnet Orte 1 bis 4', () => {
+  const p = wonMaps(...ROUTE.slice(0, 3));
+  assert.deepEqual(ROUTE.map((id) => statusOf(p, id) !== 'locked'), [true, true, true, true, false, false, false, false]);
+});
+
+test('B-311c worldView: Special zu bei 2, offen bei 3 Siegen', () => {
+  const two = wonMaps(ROUTE[0], ROUTE[1]);
+  assert.equal(statusOf(two, 'race'), 'locked');
+  assert.equal(worldView(two).places.find((p) => p.id === 'race').tag, 'Nach 3 Siegen');
+  assert.equal(statusOf(wonMaps(...ROUTE.slice(0, 3)), 'race'), 'bonus');
+  assert.equal(statusOf(emptyProgress(), 'race', { allOpen: true }), 'bonus');
+});
+
+test('B-311c worldView: ein zusätzlicher Ort bricht keinen alten Spielstand', () => {
+  const p = wonMaps(...ROUTE);
+  const route = [...WORLD_ROUTE, { map: 'twofronts', type: 'route', at: [1505, 440], patch: [118, 56], scale: 1 }];
+  MAPS.twofronts = { ...MAPS.meadow, name: 'Neu' };
+  try {
+    const v = worldView(p, { route });
+    assert.ok(ROUTE.every((id) => v.places.find((x) => x.id === id).status === 'done'));
+  } finally { delete MAPS.twofronts; }
+});
+
+test('B-311c Ort-Tafel: jeder offene Ort hat „Spielen“ (2 Klicks: Ort, Spielen), gesperrte „Gesperrt“', () => {
+  const p = wonMaps(...ROUTE.slice(0, 2));
+  for (const place of worldView(p).places) {
+    const card = cardView(p, place.id);
+    const html = worldCardHtml(card);
+    assert.match(html, /class="wbtn wbtn-gold book-play"/);
+    assert.equal(card.play, place.status === 'locked' ? 'Gesperrt' : 'Spielen');
+    assert.equal(/book-play" disabled/.test(html), place.status === 'locked');
+  }
+  assert.match(cardView(p, 'graveyard').line, /Gewinne Vulkan|Gewinne /);
+  assert.equal(cardView(p, 'race').state, 'Öffnet nach 3 Siegen');
+  assert.equal(cardView(p, 'graveyard').state, 'Noch im Nebel');
+});
+
+test('B-311c Ort-Tafel: Albtraum erst mit 3 Sternen, Endlos nur freigegeben und gewonnen', () => {
+  const p = { maps: { meadow: { bestWave: MAX_WAVES, stars: 3 }, ice: { bestWave: MAX_WAVES, stars: 2 } } };
+  assert.ok(cardView(p, 'meadow').nightmare);
+  assert.equal(cardView(p, 'ice').nightmare, null);
+  assert.match(worldCardHtml(cardView(p, 'meadow')), /world-nightmare/);
+  assert.doesNotMatch(worldCardHtml(cardView(p, 'ice')), /world-nightmare/);
+  assert.equal(cardView(p, 'meadow').endless, null, 'Endlos gesperrt, solange nicht freigegeben');
+  assert.deepEqual(cardView(p, 'meadow', { endlessReady: true, runs: { meadow: 7 } }).endless, { resume: 7 });
+  assert.equal(worldBadges(emptyProgress()), null);
+  assert.equal(worldBadges(p).have, 0);
+});
+
+test('B-311c worldPlaceHtml: Knopf mit Name, Sternen und Schloss nur bei gesperrt', () => {
+  const v = worldView(wonMaps(ROUTE[0]));
+  const L = worldLayout(1280, 800);
+  const html = (id) => { const p = v.places.find((x) => x.id === id); return worldPlaceHtml(p, placeBox(L, p)); };
+  assert.match(html('meadow'), /data-map="meadow"/);
+  assert.doesNotMatch(html('meadow'), /wp-lock/);
+  assert.match(html('volcano'), /wp-lockbox/);
+  assert.match(html('volcano'), /aria-label="Vulkan, gesperrt, noch im Nebel"/);
+  assert.match(html('ice'), /Weiter hier/);
+});
+
+test('B-311c Lage: sichere Zone ganz im Fenster, Orte mindestens 44 px und im Fenster, Tafel unter der Oberleiste', () => {
+  const v = worldView(wonMaps(...ROUTE.slice(0, 4)));
+  for (const [w, h] of WINDOWS) {
+    const L = worldLayout(w, h);
+    assert.ok(L.x(400) >= -0.5 && L.x(2000) <= w + 0.5 && L.y(0) >= -0.5 && L.y(1000) <= h + 0.5, `sichere Zone ${w}x${h}`);
+    for (const p of v.places) {
+      const b = placeBox(L, p);
+      assert.ok(b.w >= 44 && b.h >= 44, `${p.id} Tippziel ${w}x${h}`);
+      assert.ok(b.left >= 0 && b.top >= 0 && b.left + b.w <= w && b.top + b.h <= h + 0.5, `${p.id} im Fenster ${w}x${h}: ${JSON.stringify(b)}`);
+      const c = cardPosition(L, p, L.card, 260);
+      assert.ok(c.left >= 0 && c.left + L.card <= w && c.top >= L.chrome.pad + L.chrome.bar, `Tafel ${p.id} ${w}x${h}`);
+    }
+  }
+  assert.equal(worldLayout(844, 390).size, 'quer');
+  assert.equal(worldLayout(667, 375).size, 'klein');
+  assert.equal(worldLayout(1280, 800).k, 1);
+  assert.equal(worldLayout(844, 390).k, WORLD_VIEW.sizes.quer.k);
+});
+
+test('B-311c Start- und Folgekarte nach Orten; Meldung nennt den neuen Ort', () => {
+  assert.equal(siteStartMap(emptyProgress(), false), 'meadow');
+  assert.equal(siteStartMap(wonMaps('meadow'), false), 'ice');
+  assert.equal(siteStartMap({ ...wonMaps('meadow'), lastMap: 'meadow' }, false), 'meadow');
+  assert.equal(siteStartMap({ ...wonMaps('meadow'), lastMap: 'volcano' }, false), 'ice', 'gesperrte lastMap');
+  assert.equal(siteStartMap(wonMaps(...ROUTE), false), ROUTE.at(-1));
+  assert.equal(siteAfterResult(wonMaps('meadow'), 'meadow', 'won', false), 'ice');
+  assert.equal(siteAfterResult(emptyProgress(), 'meadow', 'lost', false), 'meadow');
+  assert.equal(siteAfterResult(wonMaps('xmas'), 'xmas', 'won', false), 'xmas');
+  const lines = resultLines(wonMaps('meadow'), 'meadow', { unlockedMap: null }, undefined, { opened: ['ice'] });
+  assert.ok(lines.includes('Neuer Ort freigeschaltet: Eiswelt'), lines.join('|'));
+});
+
+test('B-311c Akt II: ansehbar ohne Fortschritt, Albtraum nur mit 3 Sternen, „Spielen“ im Nacht-Stil', () => {
+  const fresh = worldView(emptyProgress(), { act: 2 });
+  assert.equal(fresh.places.length, WORLD_ROUTE.length);
+  assert.ok(fresh.places.every((p) => p.status === 'locked'));
+  assert.equal(fresh.places.find((p) => p.id === 'meadow').tag, '3 Sterne nötig');
+  assert.equal(fresh.places.find((p) => p.id === 'xmas').tag, 'Kein Albtraum');
+  assert.equal(cardView(emptyProgress(), 'meadow', { act: 2 }).play, 'Gesperrt');
+  const p = { maps: { meadow: { bestWave: MAX_WAVES, stars: 3 }, ice: { bestWave: MAX_WAVES, stars: 2 } }, nightmare: { meadow: { bestWave: 9, badge: 1 } } };
+  assert.equal(statusOf(p, 'meadow', { act: 2 }), 'done');
+  assert.equal(statusOf(p, 'ice', { act: 2 }), 'locked');
+  const card = cardView(p, 'meadow', { act: 2 });
+  assert.equal(card.play, 'Spielen');
+  assert.match(worldCardHtml(card), /wbtn-night book-play/);
+  assert.doesNotMatch(worldCardHtml(card), /world-nightmare|wc-goals-stars/);
+  const all = worldView(emptyProgress(), { act: 2, allOpen: true });
+  assert.ok(all.places.filter((x) => x.id !== 'xmas').every((x) => x.status === 'open'));
+  assert.equal(all.places.find((x) => x.id === 'xmas').status, 'locked');
+});

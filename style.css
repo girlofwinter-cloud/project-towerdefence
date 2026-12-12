@@ -1459,3 +1459,137 @@ body.on-start:has(#start-screen.nightmare:not([hidden])) .top-buttons .rb { back
 
 /* B-306 Event-Buch: schmaler als die Kapitelbücher, der lange Titel „Weihnachten“ bekommt eine kleinere Schrift */
 .shelf-book.ev .sb-content { padding: 0 4px; } .shelf-view[data-size="D"] .shelf-book.ev .sb-title { font-size: 28px; }
+
+/* ---------- B-311c: Weltkarte als Startbildschirm (Bauvorlage docs/design/elemente/Start-Weltkarte.md) ----------
+   Maße je Fenster setzt screens.js als --w-* am Startbildschirm (world-view.js worldLayout). */
+#start-screen { --world-sea: #a6c9bd; display: block; padding: 0; overflow: hidden; background: var(--world-sea); color: var(--ink); font-family: var(--display); user-select: none; }
+#start-screen[hidden] { display: none; }
+#start-screen::before, #start-screen::after { content: none; }
+#world, .world-base, .world-fx, .world-places { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+.world-fx { pointer-events: none; }
+.world-place { position: absolute; display: block; margin: 0; padding: 0; border: 0; background: transparent; cursor: pointer; font-family: var(--display); color: var(--ink); }
+.world-place:focus-visible { outline: 3px solid var(--cream); outline-offset: 2px; border-radius: 12px; }
+.wp-ring { position: absolute; box-sizing: border-box; border: calc(3.5px * var(--w-k)) solid transparent; border-radius: 50%; pointer-events: none; }
+.wp-ring.next, .wp-ring.sel, .wp-ring.special { background: rgba(255,226,122,.25); }
+.wp-ring.next { border-color: #ffd45a; animation: world-pulse 1.8s ease-in-out infinite; }
+.wp-ring.sel { border-color: var(--cream); }
+.wp-ring.special { border-color: #ffe27a; }
+@keyframes world-pulse { 0%, 100% { opacity: .55; transform: scale(1); } 50% { opacity: 1; transform: scale(1.05); } }
+.wp-plate { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: max(1px, calc(2px * var(--w-k)));
+  box-sizing: border-box; padding: max(2px, calc(4px * var(--w-k))) max(6px, calc(11px * var(--w-k))); border: max(2px, calc(3px * var(--w-k))) solid var(--ink);
+  border-radius: calc(11px * var(--w-k) + 2px); background: linear-gradient(var(--paper-a), var(--paper-b)); box-shadow: 0 max(2px, calc(3px * var(--w-k))) 0 rgba(30,15,5,.45);
+  line-height: 1.1; white-space: nowrap; transition: transform .15s; }
+.world-place:hover .wp-plate { transform: translate(-50%, -2px); }
+.world-place.next .wp-plate { border-color: #e08a1c; }
+.world-place.ev .wp-plate { background: linear-gradient(#e8604e, #a82a1e); color: var(--cream); }
+.world-place.st-locked .wp-plate { background: linear-gradient(#8a7a64, #6a5a48); color: var(--cream); }
+.wp-tag { font-size: max(9.5px, calc(11px * var(--w-k))); line-height: 1; padding: 2px 8px 3px; border: 2px solid var(--ink); border-radius: 999px; background: #2a6ab0; color: var(--cream); }
+.world-place.next .wp-tag { background: #ffd45a; color: var(--ink); }
+.world-place.st-locked .wp-tag { background: var(--paper-a); color: var(--ink); }
+.wp-name { display: flex; align-items: center; gap: 4px; }
+.wp-name .bm-medal { position: static; width: calc(20px * var(--w-k)); height: calc(20px * var(--w-k)); margin: -3px 0; }
+.wp-stars { display: flex; gap: max(1px, calc(2px * var(--w-k))); line-height: 0; }
+.world-place.st-locked .wp-stars { opacity: .45; }
+.wp-lockbox { position: absolute; left: 50%; width: max(24px, calc(26px * var(--w-k))); transform: translateX(-50%); pointer-events: none; line-height: 0; }
+.wp-lockbox svg { width: 100%; height: auto; }
+
+/* Oberleiste: links Zurück, Titel, Aussehen; rechts Sterne und Abzeichen */
+#start-screen .start-head { position: absolute; left: var(--w-pad); top: var(--w-pad); display: flex; align-items: center; gap: calc(8px * var(--w-k)); width: auto; height: auto; max-width: none;
+  padding: 0; border: 0; background: none; box-shadow: none; }
+#start-screen .start-head .start-titles { flex: none; display: flex; flex-direction: column; justify-content: center; height: var(--w-bar); box-sizing: border-box; padding: 0 calc(14px * var(--w-k)); }
+#start-screen .start-title { font-size: calc(20px * var(--w-k)); line-height: 1.05; text-shadow: none; }
+#start-screen .start-sub { margin: 0; font: max(11px, calc(13px * var(--w-k)))/1.1 var(--display); color: #ffe27a; }
+#start-screen .start-head :is(.cos-open, .start-back) { position: static; flex: none; width: auto; height: var(--w-rb); min-width: var(--w-rb); padding: 0 14px; border-radius: 999px; font-size: 17px; gap: 6px; }
+#start-screen .start-head .start-back[hidden] { display: none; }
+#start-screen .start-back .wt { display: none; }
+#start-screen .start-back { padding: 0; width: var(--w-rb); }
+#start-screen:is([data-size="quer"], [data-size="klein"]) .start-titles { display: none; }
+#start-screen:is([data-size="quer"], [data-size="klein"]) .cos-open { width: var(--w-rb); padding: 0; }
+#start-screen:is([data-size="quer"], [data-size="klein"]) .cos-open .wt { display: none; }
+.world-score { position: absolute; right: var(--w-pad); top: var(--w-pad); display: flex; flex-direction: column; align-items: flex-end; gap: 6px; pointer-events: none; }
+#start-screen .world-score :is(.badge-count.badge-count, .world-nm) { display: flex; align-items: center; gap: calc(6px * var(--w-k)); width: auto; height: max(40px, var(--w-bar)); box-sizing: border-box; margin: 0;
+  padding: 0 calc(14px * var(--w-k)); border-radius: 999px; font: var(--w-stars)/1 var(--display); color: var(--cream); white-space: nowrap; }
+#start-screen .world-score .world-nm { height: 34px; font-size: 15px; }
+#start-screen .world-score .world-nm[hidden] { display: none; }
+#start-screen .world-score svg { flex: none; }
+.world-banner { position: absolute; left: 50%; top: var(--w-pad); transform: translateX(-50%); margin: 0; height: var(--w-ribbon); box-sizing: border-box; display: flex; align-items: center;
+  padding: 0 calc(18px * var(--w-k)); border: 3px solid var(--ink); border-radius: 8px; background: linear-gradient(#e0553f, #a82a1e); box-shadow: 0 3px 0 rgba(30,15,5,.45);
+  font-size: var(--w-ribbonfont); color: var(--cream); white-space: nowrap; }
+.world-hint { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); margin: 0; padding: 4px 14px; border: 2px solid var(--ink); border-radius: 999px; background: var(--paper-a);
+  color: var(--paper-text); font: 14px/1.3 var(--font-body); white-space: nowrap; pointer-events: none; }
+#start-screen:is([data-size="quer"], [data-size="klein"]) .world-hint, #start-screen.has-card .world-hint { display: none; }
+
+/* Ort-Tafel */
+#world-card { position: absolute; z-index: 2; box-sizing: border-box; overflow-y: auto; padding: 18px; border: 4px solid var(--ink); border-radius: 18px; background: linear-gradient(var(--paper-a), var(--paper-b));
+  box-shadow: 0 6px 0 rgba(30,15,5,.45); color: var(--ink); }
+#world-card[hidden] { display: none; }
+#world-card p { margin: 0; font-family: var(--font-body); }
+#world-card .book-name { position: static; display: block; margin: 0; padding-right: 44px; font: 28px/1.05 var(--display); color: var(--ink); text-shadow: none; }
+#world-card .wc-close { position: absolute; right: 6px; top: 6px; width: 44px; height: 44px; }
+#world-card .wc-sub { margin-top: 2px; font-size: 14px; opacity: .8; }
+#world-card .wc-state { display: flex; align-items: center; flex-wrap: wrap; gap: 2px 8px; margin: 8px 0; font-size: 14px; font-weight: 700; }
+#world-card .book-rating { display: inline-flex; gap: 4px; line-height: 0; }
+#world-card .wc-line { font-size: 15px; line-height: 1.38; color: var(--paper-text); }
+#world-card .wc-facts { margin-top: 4px; font-size: 13px; line-height: 1.3; color: var(--paper-text); opacity: .85; }
+#world-card .wc-goals { list-style: none; margin: 8px 0 0; padding: 0; font: 13px/1.3 var(--font-body); color: var(--paper-text); }
+#world-card .wc-goals + .wc-goals { margin-top: 4px; }
+#world-card .wc-goals li { display: flex; align-items: center; gap: 6px; }
+#world-card .wc-goals .wc-stars { display: inline-flex; flex: none; width: 36px; line-height: 0; }
+#world-card .wc-goals svg { flex: none; }
+#world-card .wc-goals .goal-ok { width: 13px; height: 13px; color: var(--ink); }
+#world-card .xmas-ribbon { position: relative; left: 0; top: 0; transform: none; width: 100%; max-width: 280px; height: 40px; margin: 8px auto 0; }
+#world-card .wc-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 14px; }
+#world-card .wc-actions .wbtn { height: 54px; padding: 0 20px; gap: 8px; border-radius: 999px; font-size: 20px; }
+#world-card .wc-actions .book-play { width: auto; border-width: 4px; padding: 0 28px; font-size: 24px; }
+#world-card .book-play:disabled { filter: none; opacity: .5; }
+[data-size="breit"] #world-card .book-name { font-size: 32px; }
+[data-size="breit"] #world-card .wc-line { font-size: 16px; }
+:is([data-size="quer"], [data-size="klein"]) #world-card { padding: 10px 12px; }
+:is([data-size="quer"], [data-size="klein"]) #world-card .book-name { font-size: 22px; }
+:is([data-size="quer"], [data-size="klein"]) #world-card :is(.wc-sub, .wc-state) { font-size: 12px; }
+:is(#start-screen[data-size="quer"], #start-screen[data-size="klein"]) #world-card :is(.wc-sub, .wc-line) { display: none; }
+:is(#start-screen[data-size="quer"], #start-screen[data-size="klein"]) #world-card .wc-goals { margin-top: 4px; font-size: 11.5px; line-height: 1.25; }
+:is([data-size="quer"], [data-size="klein"]) #world-card .wc-state { margin: 4px 0; }
+:is([data-size="quer"], [data-size="klein"]) #world-card .wc-line { font-size: 12.5px; }
+:is([data-size="quer"], [data-size="klein"]) #world-card .wc-facts { font-size: 11.5px; }
+:is([data-size="quer"], [data-size="klein"]) #world-card .wc-actions { margin-top: 8px; gap: 6px; }
+:is([data-size="quer"], [data-size="klein"]) #world-card .wc-actions .wbtn { height: 44px; padding: 0 9px; gap: 4px; border-width: 3px; font-size: 15px; }
+:is(#start-screen[data-size="quer"], #start-screen[data-size="klein"]) #world-card .wc-actions .book-play { padding: 0 12px; font-size: 17px; }
+
+/* Ton, Hilfe, Vollbild: auf der Weltkarte unten links, am Handy als Spalte rechts unter dem Sternzähler */
+body.on-start .top-buttons { z-index: 41; position: fixed; display: flex; width: auto; gap: 8px; top: auto; right: auto; left: 12px; bottom: 12px; }
+body.on-start .sound-pop { top: auto; right: auto; left: 0; bottom: calc(100% + 8px); width: 270px; }
+body.on-start .help-pop { top: auto; right: auto; left: 0; bottom: 58px; }
+@media (max-height: 519.98px) and (orientation: landscape) {
+  body.on-start .top-buttons { flex-direction: column; left: auto; bottom: auto; right: 8px; top: 56px; }
+  body.on-start .top-buttons .rb { width: 44px; height: 44px; }
+  body.on-start .sound-pop { left: auto; right: calc(100% + 8px); top: 0; bottom: auto; }
+  body.on-start .help-pop { left: auto; right: calc(100% + 8px); top: 0; bottom: auto; }
+}
+@media (prefers-reduced-motion: reduce) { .wp-ring.next { animation: none; } .wp-plate { transition: none; } }
+:is(#start-screen[data-size="quer"], #start-screen[data-size="klein"]) .world-score { flex-direction: row; }
+#world-card .xmas-ribbon .long { display: none; }
+#world-card .xmas-ribbon .short { display: inline; }
+#world-card .xmas-ribbon .xr-text { font-size: 14px; }
+
+/* Umschalter Akt I | Akt II in der Oberleiste (rechts neben Titel und Aussehen) */
+.world-acts { order: 3; display: flex; flex: none; gap: 3px; padding: 3px; border-radius: 999px; background: var(--ink); }
+.world-acts button { min-width: 52px; height: max(44px, calc(var(--w-rb) - 6px)); padding: 0 8px; border: 0; border-radius: 999px; background: transparent; color: var(--cream); font: 15px/1 var(--display); white-space: nowrap; cursor: pointer; }
+.world-acts button[aria-checked="true"] { background: linear-gradient(var(--gold-btn-a), var(--gold-btn-b)); color: var(--ink); }
+.act2 .world-acts button[aria-checked="true"] { background: linear-gradient(var(--nightmare-btn-a), var(--nightmare-btn-b)); color: var(--cream); }
+@media (max-width: 1199.98px) { #start-screen .cos-open { width: var(--w-rb); padding: 0; } #start-screen .cos-open .wt { display: none; } }
+/* Akt II: Nachtfarben (Bauvorlage: nm-wood, nm-paper, violettes Band) */
+#start-screen.act2 { background: #4b5878; }
+#start-screen.act2 .start-head :is(.start-titles, .cos-open, .start-back), #start-screen.act2 .world-score .badge-count, .act2 .wp-plate { background: linear-gradient(#5e4e66, #30263a); color: var(--cream); }
+#start-screen.act2 .start-sub { color: #d8b8ff; }
+.act2 .world-banner { background: linear-gradient(#7a3ab0, #3a1a6a); }
+.act2 .world-place.ev .wp-plate { background: linear-gradient(#5e4e66, #30263a); }
+.act2 .world-place.st-locked .wp-plate { background: linear-gradient(#2c2640, #1c1830); }
+.act2 .world-place.st-locked .wp-tag { background: #3b2f4a; color: var(--cream); }
+.act2 .world-place.st-locked .wp-stars { opacity: .6; }
+.act2 #world-card { background: linear-gradient(#3b2f4a, #33283f); color: var(--cream); }
+.act2 #world-card .book-name { color: var(--cream); }
+.act2 #world-card :is(.wc-line, .wc-facts, .wc-goals) { color: #e6d8f0; }
+.act2 #world-card .wc-goals .goal-ok { color: var(--cream); }
+/* Handy: verdeckte Orte in Akt II ohne leere Abzeichen-Reihe, sonst stoßen die Schilder aneinander */
+:is(#start-screen[data-size="quer"], #start-screen[data-size="klein"]).act2 .world-place.st-locked .wp-stars { display: none; }
