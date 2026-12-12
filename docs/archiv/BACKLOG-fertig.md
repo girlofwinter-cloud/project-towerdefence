@@ -649,3 +649,7 @@ Reihenfolge: B-287a, dann B-287b und B-287c (ein Block möglich). Bauvorlage: `d
 - Aufwand: M
 - Idee: `WORLD_ROUTE` in `config.js` (Wiese → Eiswelt → Vulkan → Nachtfriedhof → Erntefest → Zwergenmine → Küstenwache → Pirateninseln; Specials abseits: Weihnachtsdorf immer offen, Grand-Prix-Insel als Bonus-Karte nach 3 gewonnenen Orten (Mensch 12.12., Zahl in `config.js`); Mensch 12.12.: Grand-Prix passt nicht in die Story). Erweiterbar: Orte mit Typ (Route, Nebenweg, Special), freie Anker aus der Szene ersetzt die Kapitel aus `MAP_BOOKS`; `progress.js` öffnet den nächsten Ort nach einem Sieg; Code-Schalter/Testseite öffnen weiter alles.
 - Akzeptanzkriterien: Node-Tests für Freischaltung und Spielstand-Übernahme (alte Stände: gewonnene Orte offen, nächster Ort offen; ein zusätzlicher Ort in `WORLD_ROUTE` bricht keinen alten Spielstand; Grand-Prix-Insel zu bei 2, offen bei 3 Siegen, alte Stände mit Grand-Prix-Sieg: offen); Schwierigkeitssprung Erntefest → Zwergenmine prüfen (Mensch entscheidet); Albtraum bleibt bis B-311e auf dem bisherigen Weg erreichbar.
+
+### B-312a: SVG-Szenen als PNG exportieren
+- Status: fertig (12.12.2026), Teil von B-312.
+- Gemeinsames snap.mjs mit README, optionalem Ausschnitt und Skalierung. Eiswelt vollständig und im vergrößerten Ausschnitt bytegleich mit dem bisherigen Export.
