@@ -169,11 +169,10 @@ test('Küstenwache: Landungen: beide Stege je Welle, zeitversetzt, mit Zufall au
   assert.ok(base.every((e) => e.at <= maxAt + 1e-9));
 });
 
-test('Küstenwache: Karten-Flags: nur Testserver-Stand (kein Albtraum, kein Endlos), Balancing nur über Flags', () => {
+test('Küstenwache: Karten-Flags: nur Testserver-Stand (kein Albtraum, kein Endlos)', () => {
   assert.ok(!M.noNightmare, 'Albtraum Geisterflotte (B-299)');
   assert.equal(M.noEndless, true);
   assert.equal(M.boatWater, true);
-  assert.ok(Array.isArray(M.balanceSkip ?? []));
 });
 
 test('Küstenwache: Vorstadt = Spalten 16 bis 19, bebaubar außer Weg und Hindernis; zwei Tore am Rand mindestens 6 Zeilen auseinander; Baufläche 45 bis 55 %', () => {

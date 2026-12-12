@@ -1192,6 +1192,10 @@ Nachtrag: Beide Albtraum-Entwürfe als Design-Artefakt (https://claude.ai/artifa
 - Tests: npm test 1106 grün (nur ergänzt), kein e2e/Balancing (nichts verdrahtet)
 - Entscheidungen: additiv statt Kapitel ersetzen, damit das Live-Regal bis B-311c unverändert bleibt; Sprung Erntefest → Zwergenmine ok (Mensch). Angespielte, nie gewonnene Karten bleiben nach dem Umschalten nur offen, wenn die Route sie öffnet.
 
+## 12.12. Balancing-Tests entfernt (agent/perfektes-spiel-test-weg)
+- Ergebnis: alle Balancing-Tests gelöscht (Entscheidung Mensch: Schaffbarkeit per Spieltest), `test:balance` und Verweise entfernt; `sim.js` und Endlos-Tests bleiben.
+- Offen: Balance-Job in `ci.yml` zeigt auf gelöschte Dateien, entfernen kann ihn nur der Mensch.
+
 ## 2026-12-12 · Vulkan · Rote Balancing-Tests gelöscht
 - Ergebnis: fertig, Branch agent/vulkan-teststrategie
 - Tests: test:balance 31 grün, 2 todo, 0 rot
@@ -1202,3 +1206,5 @@ Nachtrag: Beide Albtraum-Entwürfe als Design-Artefakt (https://claude.ai/artifa
 - Weltkarte ersetzt das Regal, Freischaltung Ort für Ort, Umschalter Akt I | Akt II (Albtraum-Ansicht), Ziele in der Ort-Tafel.
 - Mensch freigegeben: Regal-e2e ersetzt (regal-waechst entfällt), progress/buttons auf Ort-Freischaltung umgestellt; Merge bei grüner CI.
 - Lehre: bricht ein Umbau alte e2e absehbar, keine volle Suite verlangen (teuer durch Zeitgrenzen).
+## 12.12. Reste der Balancing-Tests (agent/balance-reste)
+- Ergebnis: `balanceSkip` und `balanceMaps` entfernt, zugehörige Prüfungen in `game.test.js` und `coast.test.js` gestrichen (Freigabe Mensch), Idee B-220 bereinigt, gemergte Branches gelöscht.

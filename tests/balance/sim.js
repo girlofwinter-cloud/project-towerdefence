@@ -201,7 +201,7 @@ export const MIX_LIGHTNING = ['cannon', 'arrow', 'lightning', 'frost'];
 // B-171: nur Kanone und Frost (keine Luftabwehr). Vor den neuen Gegnern gewann sie Wiese, Eiswelt und Zangenangriff
 // ohne Lebensverlust (10 Leben, dt 1/30 und 1/60).
 export const MIX_CANNON_FROST = ['cannon', 'cannon', 'frost', 'cannon'];
-// Perfektes Spiel (Vorgabe: auf jeder Karte muss ein ganzer Durchlauf ohne Lebensverlust möglich sein).
+// Perfektes Spiel: stärkstes Skript, dient als Messwert (kein Pflicht-Test mehr, Mensch 12.12.).
 // Optimierte, aber nachvollziehbare Strategie: Türme nur auf Plätze ohne Überhitzung, jeweils der Platz mit der besten
 // Wegabdeckung für den Turmtyp; erst Kanone und Pfeil, dann früh Scharfschützen gegen Bosse und Trolle, dazu Frost und
 // Blitz; mit Restgold das billigste Upgrade. Meteor auf den vordersten Gegner, sobald er die letzten 12 Kacheln erreicht,
@@ -380,15 +380,9 @@ export function maxFirstRun(order, dt, mapId = 'meadow', base = 5) {
   return s;
 }
 
-// B-292: Karten für eine Balancing-Simulation: alle Karten aus MAPS ohne die, die sie per MAPS.<id>.balanceSkip auslassen.
-// ids: Ausgangsliste (Standard: alle Karten).
-export function balanceMaps(key, ids = Object.keys(MAPS)) {
-  return ids.filter((id) => !MAPS[id].balanceSkip?.includes(key));
-}
-
 // B-297: Wellen-Vorlage für eine neue Karte. Alle Karten teilen dieselben Wellen (waveFor); die Karte unterscheidet sich
 // durch Weglänge und die Modifikatoren enemySpeed/enemyHp. Die Vorlage nimmt die Karte mit der ähnlichsten Weglänge
-// (ohne balanceSkip 'perfect') und skaliert deren Gegnertempo mit dem Längenverhältnis, damit die Laufzeit über den Weg
+// und skaliert deren Gegnertempo mit dem Längenverhältnis, damit die Laufzeit über den Weg
 // gleich bleibt; enemyHp wird übernommen. Nur ein Startwert: der Spieltest des Menschen bleibt der Maßstab.
 //
 // Nutzung (neue Karte erst mit einfachem Weg in MAPS eintragen, dann):
@@ -400,7 +394,7 @@ export function balanceMaps(key, ids = Object.keys(MAPS)) {
 // in config.js anpassen und erneut messen.
 export const WAVE_SEGMENTS = [[1, 5], [6, 10], [11, 15], [16, 20]];
 export const pathTiles20 = (mapId) => Math.round((createGame({ mapId }).path.length / TILE) * 10) / 10;
-export function similarMap(mapId, ids = balanceMaps('perfect')) {
+export function similarMap(mapId, ids = Object.keys(MAPS)) {
   const len = pathTiles20(mapId);
   const dist = (id) => Math.abs(Math.log(pathTiles20(id) / len));
   return ids.filter((id) => id !== mapId).reduce((best, id) => (best === null || dist(id) < dist(best) ? id : best), null);

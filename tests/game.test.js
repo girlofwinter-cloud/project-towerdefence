@@ -4555,7 +4555,6 @@ test('B-297: Wellen-Vorlage: ähnlichste Karte nach Weglänge, Tempo skaliert mi
   const { similarMap, waveTemplate, sumSegments, pathTiles20, formatWaveReport } = await import('./balance/sim.js');
   const ref = similarMap('fork');
   assert.notEqual(ref, 'fork');
-  assert.ok(!MAPS[ref].balanceSkip?.includes('perfect'));
   const t = waveTemplate('fork', 'ice');
   assert.equal(t.enemySpeed, Math.round(1 * (pathTiles20('fork') / pathTiles20('ice')) * 100) / 100);
   assert.equal(t.enemyHp, 1);
@@ -4566,19 +4565,11 @@ test('B-297: Wellen-Vorlage: ähnlichste Karte nach Weglänge, Tempo skaliert mi
   assert.match(text, /1-5\s+0\s+2\s+\+2/);
 });
 
-test('B-292: Karten-Flags: balanceSkip nennt nur bekannte Simulationen, balanceLike eine andere Karte, Ausnahmen wie bisher', async () => {
-  const SIMS = ['perfect', 'mixMax', 'cannonFrost', 'nightmareCannon', 'nightmareGold'];
+test('B-292: Karten-Flags: balanceLike nennt eine andere Karte, Flags wie bisher', async () => {
   for (const [id, m] of Object.entries(MAPS)) {
-    for (const k of m.balanceSkip ?? []) assert.ok(SIMS.includes(k), `${id}: unbekannte Simulation ${k}`);
     if (m.balanceLike !== undefined) assert.ok(MAPS[m.balanceLike] && m.balanceLike !== id, `${id}: balanceLike ${m.balanceLike}`);
   }
-  // heutige Ausnahmen (vorher als Kartennamen in den Balancing-Tests)
-  assert.deepEqual(MAPS.pirates.balanceSkip, ['perfect', 'mixMax', 'nightmareCannon', 'nightmareGold']);
-  assert.deepEqual(MAPS.graveyard.balanceSkip, ['cannonFrost', 'nightmareCannon']);
-  assert.deepEqual(MAPS.mine.balanceSkip, ['nightmareCannon', 'nightmareGold']);
-  const { balanceMaps, profileOf } = await import('./balance/sim.js');
-  assert.ok(!balanceMaps('perfect').includes('pirates') && balanceMaps('perfect').includes('mine'));
-  assert.deepEqual(balanceMaps('cannonFrost', ['graveyard', 'meadow']), ['meadow']);
+  const { profileOf } = await import('./balance/sim.js');
   assert.equal(profileOf('meadow'), 'meadow');
   // Bauen nur auf Inseln, Stollen, Lava, Endlos: Flags liegen an den Karten, die es heute gibt
   const withFlag = (flag) => LEGACY_MAPS.filter((id) => MAPS[id][flag]); // B-292: neue Karten setzen ihre Flags selbst

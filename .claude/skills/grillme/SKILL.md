@@ -17,7 +17,7 @@ Ziel: geteiltes Verständnis, bevor irgendwer zeichnet oder baut. Kein Code, kei
    - **Kern:** Was ist die Idee in einem Satz? Welches Spielgefühl / welche Stimmung soll entstehen? Warum jetzt, was fehlt bisher?
    - **Spieler-Erlebnis:** Was macht der Spieler anders als auf bestehenden Karten/Modi? Was ist die eine neue Entscheidung oder Herausforderung?
    - **Abgrenzung:** Was gehört ausdrücklich NICHT dazu? Was bleibt wie es ist (Spielfeld 20x14, freies Raster, Handy quer, keine Vignette …)?
-   - **Karte:** Thema, Weg(e) und Länge, Hindernisse (wenige), besondere Effekte, welche vorhandenen Effekte wiederverwendet werden, Schwierigkeit im Vergleich zu den anderen Karten, perfektes Spiel bis Welle 20 möglich?
+   - **Karte:** Thema, Weg(e) und Länge, Hindernisse (wenige), besondere Effekte, welche vorhandenen Effekte wiederverwendet werden, Schwierigkeit im Vergleich zu den anderen Karten?
    - **Modus/Mechanik:** Regeln, Zusammenspiel mit Türmen/Gegnern/Albtraum, Balancing-Ziel, wie wird es gemessen?
    - **Richtung (Pflicht bei Karte und Optik, vor allem anderen Optischen; Lehre Weihnachtsdorf 08.12.: 4 Runden, weil die Richtung erst nach den Entwürfen klar wurde):**
      - **Stimmungsbild aus Vorhandenem:** "Welches vorhandene Bild trifft die Stimmung?" Optionen aus bestehenden Karten, Albtraum-Entwürfen und `docs/design/karten-referenz/` (z. B. "Nacht wie Geisterflotte, Stil wie Pirateninseln"). Kein neues Zeichnen dafür.
