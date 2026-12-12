@@ -23,7 +23,7 @@ Der designer darf Landschaft, Orte zwischen den Karten, Wegdetails (Brücken, We
 - Entfällt: Bücherregal, `MAP_BOOKS` als Kapitel, 3-Sterne-Regel für Albtraum (ersetzt durch Akt 2), Umschalter Normal|Albtraum (sobald Akt 2 fertig).
 
 ## Details
-- Ein Land: Wiese/Dorf in der Mitte, Gebirge mit Eiswelt und Vulkan, Küste mit Pirateninseln und Küstenwache, Nachtfriedhof im dunklen Wald, Grand-Prix-Ring und Zwergenmine als Orte im Land; Zwei Fronten passend dazu.
+- Ein Land: Wiese/Dorf in der Mitte, Gebirge mit Eiswelt und Vulkan, Küste mit Pirateninseln und Küstenwache, Nachtfriedhof im dunklen Wald, Erntefest (`fork`, früher Zangenangriff), Grand-Prix-Ring und Zwergenmine als Orte im Land. Zwei Fronten gibt es nicht mehr (Mensch 12.12.).
 - Reihenfolge nach Geografie (designer legt fest), **Wiese bleibt Start** (Mensch 12.12.). Schwierigkeitskurve danach prüfen.
 - Akt 2 beginnt nach dem Sieg am letzten Ort von Akt 1: Story-Wende, Land verdunkelt sich, Albtraum-Weg öffnet Ort für Ort ab dem Start.
 - Ganze Karte ohne Scrollen sichtbar; sie wächst: neue Karten kommen in freie Nebelgebiete.
@@ -38,6 +38,9 @@ Der designer darf Landschaft, Orte zwischen den Karten, Wegdetails (Brücken, We
 ## Offene Fragen
 - Genaue Route und damit Schwierigkeitskurve (nach Entwurf prüfen).
 - Wie der Albtraum in der kleinsten Version erreichbar bleibt (Umschalter auf der Weltkarte oder am Ort).
+
+## Entwürfe (12.12.)
+- Fläche mit beiden Varianten: https://claude.ai/artifact/BcMUdU6WWFHdhrKGBWgWhN (V1 nach Brief: Pergament-Landkarte mit Plaketten; V2 frei: gemalte Insel im Meer mit Wolkenbänken). Wahl durch den Menschen offen.
 
 ## Nächster Schritt
 `/design` mit diesem Brief: Zielbild V1 (nach Brief) und V2 (frei, mutig), Desktop und Handy, Akt 1 und Akt-2-Stimmung.
