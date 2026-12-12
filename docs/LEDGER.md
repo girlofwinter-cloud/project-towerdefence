@@ -1182,3 +1182,7 @@ Nachtrag: Beide Albtraum-Entwürfe als Design-Artefakt (https://claude.ai/artifa
 ## 2026-12-12 · B-311f Entwurf
 - designer (Sonnet): Fläche Reihe V3b, Grand-Prix-Insel, freie Gebiete und Inselplätze, Miniaturen als `orte/*.svg`; Bauvorlage und Index nachgezogen (Branch agent/weltkarte-v3b, nur docs).
 - Offen: Abnahme; Sternzähler zählt nur die Route (x / 24).
+
+## 2026-12-12 · B-311f abgenommen
+- Mensch nimmt V3b ab: freie Gebiete nur Dunst und "?"-Schild; Sternzähler zählt nur die Hauptroute.
+- Nächstes: B-311b (Logik), dann B-311c (Startbildschirm, nur Testserver), neue Sitzung.
