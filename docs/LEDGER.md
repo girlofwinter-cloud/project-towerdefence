@@ -1171,3 +1171,10 @@ Nachtrag: Beide Albtraum-Entwürfe als Design-Artefakt (https://claude.ai/artifa
 ## Weltkarte V3 abgenommen, Übergabe Einbau (Branch agent/weltkarte-abnahme, 12.12.)
 - Rolle orchestrator: Mensch "variante 3 gefällt mir sehr gut", Einbau in neuer Sitzung. Quellen nach docs/design/export/weltkarte/, Bauvorlage elemente/Start-Weltkarte.md, INDEX 2l + Zeile Start-Weltkarte, Brief freigegeben.
 - Backlog B-311a bis B-311e (Texte, Logik, UI Akt 1, Story-Tafeln, Akt 2), nur Testserver.
+
+## 2026-12-12 · B-311a, B-311f · Weltkarte: Story Akt 1, Grand-Prix als Special, Karte erweiterbar
+- Ergebnis: fertig, Branch agent/weltkarte-story-akt1 (PR folgt)
+- Tests: npm test 1099 grün (neu tests/world-story.test.js)
+- Entscheidungen: Rolle orchestrator schreibt Texte (src/world-story.js, Rote Krähen + Glutsiegel), Mensch gibt frei. Mensch: Grand-Prix passt nicht in die Story, wird Special-Insel; Route 8 Orte. Mensch: Karte muss künftige Karten aufnehmen, dafür B-311f (designer-Runde 3).
+- Offen: B-311f designer, danach B-311b/c.
+- Nachtrag: Mensch "grand prix ... bonus map ... wenn man z.b. 3 maps gespielt hat": Grand-Prix-Insel öffnet nach 3 gewonnenen Orten (B-311b, B-311f).
