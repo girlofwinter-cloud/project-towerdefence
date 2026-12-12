@@ -1191,3 +1191,9 @@ Nachtrag: Beide Albtraum-Entwürfe als Design-Artefakt (https://claude.ai/artifa
 - Ergebnis: fertig, Branch agent/weltkarte-route, PR #329 (offen: CI rot, 3 Vulkan-Balancing-Tests schon auf main seit #321); `WORLD_ROUTE` und vier Funktionen in `progress.js`, noch nicht verdrahtet. Tool-Aufrufe: {"main":3,"developer":8}
 - Tests: npm test 1106 grün (nur ergänzt), kein e2e/Balancing (nichts verdrahtet)
 - Entscheidungen: additiv statt Kapitel ersetzen, damit das Live-Regal bis B-311c unverändert bleibt; Sprung Erntefest → Zwergenmine ok (Mensch). Angespielte, nie gewonnene Karten bleiben nach dem Umschalten nur offen, wenn die Route sie öffnet.
+
+## 2026-12-12 · Vulkan · Rote Balancing-Tests gelöscht
+- Ergebnis: fertig, Branch agent/vulkan-teststrategie
+- Tests: test:balance 31 grün, 2 todo, 0 rot
+- Entscheidungen: Mensch 12.12.: gelöscht sind "Perfektes Spiel möglich" (ganzer Test, alle Karten), "Vulkan: perfektes Spiel möglich" und die Vulkan-Gold-Prüfung im Albtraum; Vulkan selbst durchgespielt, schaffbar.
+- Offen: kein automatischer Test prüft mehr, ob die Karten ohne Lebensverlust schaffbar sind.

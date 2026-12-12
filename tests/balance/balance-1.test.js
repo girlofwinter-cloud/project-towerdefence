@@ -20,19 +20,6 @@ import { AUTO_WAVE_DELAY } from '../../src/config.js';
 import { createSoundTracker, detectStateEvents } from '../../src/sound-events.js';
 import { rankedSpots, playDt, MIX_CANNON, MIX_ARROW, playTracked, strategyCache, strategyRun, MIX_WEAK, LATE_PROGRESS, mapRun, oneSideRun, MIX_LIGHTNING, PERFECT_ORDER, PERFECT_ORDER_VOLCANO, bestCoolSpot, perfectRun, balanceMaps } from './sim.js';
 
-test('Perfektes Spiel möglich: optimierte Strategie gewinnt Welle 20 auf jeder Karte ohne Lebensverlust (dt 1/30, 1/60)', async () => {
-  const { MAP_ORDER } = await import('../../src/progress.js');
-  assert.deepEqual([...MAP_ORDER].sort(), Object.keys(MAPS).sort(), 'alle Karten');
-  for (const mapId of balanceMaps('perfect', MAP_ORDER)) { // B-289/B-292: Ausnahmen (pirates: Balancing am Ende, Mensch 05.12.) stehen als MAPS.<id>.balanceSkip
-    for (const dt of [1 / 30, 1 / 60]) {
-      const { state, lost } = perfectRun(mapId, dt);
-      assert.equal(state.status, 'won', `${mapId} dt=${dt}: Status ${state.status} in Welle ${state.wave}`);
-      assert.equal(state.lives, START_LIVES, `${mapId} dt=${dt}: ${state.lives} von ${START_LIVES} Leben`);
-      assert.equal(lost, 0, `${mapId} dt=${dt}: ${lost} Leben verloren`);
-    }
-  }
-});
-
 test('Vulkan: Platzwahl nur nach Abdeckung (Kanonen-Mix, schwache Strategie) und nur Pfeiltürme verlieren (dt 1/30, 1/60)', () => {
   for (const dt of [1 / 30, 1 / 60]) {
     for (const mix of [MIX_CANNON, MIX_WEAK, 'arrowOnly']) {
