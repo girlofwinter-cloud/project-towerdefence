@@ -1204,3 +1204,8 @@ Nachtrag: Beide Albtraum-Entwürfe als Design-Artefakt (https://claude.ai/artifa
 
 ## 12.12. Reste der Balancing-Tests (agent/balance-reste)
 - Ergebnis: `balanceSkip` und `balanceMaps` entfernt, zugehörige Prüfungen in `game.test.js` und `coast.test.js` gestrichen (Freigabe Mensch), Idee B-220 bereinigt, gemergte Branches gelöscht.
+
+## 2026-12-12 · B-312a · SVG-Export
+- Developer und Orchestrator haben den PNG-Export aus B-312 vereinheitlicht. Die restlichen Werkzeuge und Props bleiben offen.
+- 1109 Unit-Tests grün. Eiswelt und Ausschnitt bei Faktor 2 mit altem Export bytegleich.
+- Tool-Aufrufe und Ersparnis ungemessen, kein Auditprotokoll im Worktree.
