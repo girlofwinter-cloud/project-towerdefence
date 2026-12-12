@@ -362,6 +362,8 @@ Sieg auf der Event-Karte im Zeitfenster schaltet den Satz dauerhaft frei (`SKIN_
 - Idee: Auf Basis V3 (`docs/design/export/weltkarte/`): Grand-Prix-Ring aus dem Land nehmen (Weg dorthin entfällt, Route 8 Orte), als Special auf eine Insel im Meer (gesperrt: im Dunst mit Schloss, Hinweis "Nach 3 Siegen"); 2–3 weitere freie Inselplätze für künftige Specials; 3–4 freie Gebiete im Land unter Wolkenbänken "Unerforscht" mit vorbereiteter Weg-Abzweigung; Ortsminiaturen aus der Szene lösen, je Ort eigene SVG mit Anker in `data.json`/`weltkarte-motion.json` (auch für die freien Plätze).
 - Akzeptanzkriterien: Fläche Reihe V3b neben V3, Bauvorlage `Start-Weltkarte.md` und INDEX nachgezogen; Szene ohne Miniaturen + 10 Einzel-SVG prüft `parseFigure`; Handy 844/667 weiter ohne Scrollen.
 
+- Entschieden (Mensch 12.12., für B-311b/c): Sternzähler zählt nur die Hauptroute (x / 24), Grand-Prix-Insel und Weihnachtsdorf zählen nicht.
+
 ### B-311c: Weltkarte: Startbildschirm Akt 1 (UI, nur Testserver)
 - Status: offen, Reihenfolge 3 (nach B-311b und B-311f)
 - Aufwand: L
