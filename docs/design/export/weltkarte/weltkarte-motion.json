@@ -1,5 +1,5 @@
 {
- "hinweis": "Weltkarte V1 \"Das Lindenreich\". Koordinaten in Szene-Einheiten, viewBox 0 -100 2400 1200; sichere Zone 400..2000 x 0..1000 (alle Orte, Wege, Beschriftung). Skalierung s = min(W/1600, H/1000), die Szene wird mittig auf (1200,500) gelegt. Animationen: Klassen wie Wiese/Küstenwacht (spin, rise, flame, flag, bob), neu: cloud, fogdrift, march. prefers-reduced-motion: alle stehen.",
+ "hinweis": "Weltkarte V3b \"Das Lindenreich\" (erweiterbar). Ebenen: Szene, Miniaturen nach y sortiert (orte[id].datei am Anker, Massstab), Delta (Akt 2), Nacht-Aufsaetze (orte[id].nachtDatei), Wege/Animationen/Fahnen, Wolken/Dunst, Schilder. Koordinaten in Szene-Einheiten, viewBox 0 -100 2400 1200; sichere Zone 400..2000 x 0..1000 (alle Orte, Wege, Beschriftung). Skalierung s = min(W/1600, H/1000), die Szene wird mittig auf (1200,500) gelegt. Animationen: Klassen wie Wiese/Küstenwacht (spin, rise, flame, flag, bob), neu: cloud, fogdrift, march. prefers-reduced-motion: alle stehen.",
  "szene": "weltkarte-scene.svg",
  "delta": "weltkarte-akt2-delta.svg",
  "viewBox": [
@@ -51,96 +51,709 @@
    "quelle": "neu"
   }
  },
+ "miniaturViewBox": [
+  -180,
+  -170,
+  360,
+  260
+ ],
  "orte": {
   "meadow": {
    "x": 1180,
    "y": 540,
    "name": "Wiese",
+   "typ": "route",
    "patch": [
     118,
     56
+   ],
+   "massstab": 1,
+   "datei": "orte/meadow.svg",
+   "nachtDatei": "orte/meadow-nacht.svg",
+   "nebel": null,
+   "animationen": [
+    {
+     "kind": "spin",
+     "x": -59,
+     "y": -52,
+     "dur": 14,
+     "parts": [
+      {
+       "d": "M0 0L-4 -40L4 -40Z M0 0L40 -4L40 4Z M0 0L4 40L-4 40Z M0 0L-40 4L-40 -4Z",
+       "f": "#fff3d2",
+       "s": "#2b1a10",
+       "w": 2.5,
+       "o": 1
+      },
+      {
+       "d": "M-1.5 -40H1.5V-6H-1.5Z M-40 -1.5V1.5H-6V-1.5Z M-1.5 6H1.5V40H-1.5Z M6 -1.5V1.5H40V-1.5Z",
+       "f": "#2b1a10",
+       "s": "none",
+       "w": 0,
+       "o": 1
+      }
+     ],
+     "s": 1,
+     "delay": 0
+    },
+    {
+     "kind": "rise",
+     "x": 2,
+     "y": -39.44,
+     "parts": [
+      {
+       "d": "M-7 0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0Z M3 -7a5 5 0 1 0 10 0a5 5 0 1 0 -10 0Z",
+       "f": "#e9e0d0",
+       "s": "none",
+       "w": 0,
+       "o": 0.9
+      }
+     ],
+     "s": 1,
+     "dur": 4.5,
+     "delay": -0.7
+    }
+   ],
+   "lichter": [
+    [
+     -18,
+     -16.7,
+     "win"
+    ],
+    [
+     1,
+     -16.7,
+     "win"
+    ],
+    [
+     27,
+     -1.8,
+     "win"
+    ],
+    [
+     40,
+     -1.8,
+     "win"
+    ]
    ]
   },
   "ice": {
    "x": 860,
    "y": 270,
    "name": "Eiswelt",
+   "typ": "route",
    "patch": [
     118,
     56
+   ],
+   "massstab": 1,
+   "datei": "orte/ice.svg",
+   "nachtDatei": "orte/ice-nacht.svg",
+   "nebel": "nebel-ice.svg",
+   "animationen": [],
+   "lichter": [
+    [
+     52,
+     27,
+     "win"
+    ]
    ]
   },
   "volcano": {
    "x": 1390,
    "y": 200,
    "name": "Vulkan",
+   "typ": "route",
    "patch": [
     118,
     56
+   ],
+   "massstab": 1,
+   "datei": "orte/volcano.svg",
+   "nachtDatei": "orte/volcano-nacht.svg",
+   "nebel": "nebel-volcano.svg",
+   "animationen": [
+    {
+     "kind": "rise",
+     "x": 0,
+     "y": -108,
+     "big": 1,
+     "parts": [
+      {
+       "d": "M-7 0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0Z M3 -7a5 5 0 1 0 10 0a5 5 0 1 0 -10 0Z",
+       "f": "#8a7a70",
+       "s": "none",
+       "w": 0,
+       "o": 0.9
+      }
+     ],
+     "s": 2.4,
+     "dur": 4.5,
+     "delay": 0
+    },
+    {
+     "kind": "rise",
+     "x": -36,
+     "y": 8,
+     "small": 1,
+     "parts": [
+      {
+       "d": "M-7 0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0Z M3 -7a5 5 0 1 0 10 0a5 5 0 1 0 -10 0Z",
+       "f": "#e9e0d0",
+       "s": "none",
+       "w": 0,
+       "o": 0.9
+      }
+     ],
+     "s": 0.7,
+     "dur": 4.5,
+     "delay": -0.7
+    }
+   ],
+   "lichter": [
+    [
+     -12,
+     -8,
+     "win"
+    ]
    ]
   },
   "graveyard": {
    "x": 1790,
    "y": 340,
    "name": "Nachtfriedhof",
+   "typ": "route",
    "patch": [
     118,
     56
+   ],
+   "massstab": 1,
+   "datei": "orte/graveyard.svg",
+   "nachtDatei": "orte/graveyard-nacht.svg",
+   "nebel": "nebel-graveyard.svg",
+   "animationen": [
+    {
+     "kind": "rise",
+     "x": 44,
+     "y": 12,
+     "ghost": 1,
+     "parts": [
+      {
+       "d": "M-7 0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0Z M3 -7a5 5 0 1 0 10 0a5 5 0 1 0 -10 0Z",
+       "f": "#d8ffd0",
+       "s": "none",
+       "w": 0,
+       "o": 0.7
+      }
+     ],
+     "s": 1,
+     "dur": 4.5,
+     "delay": 0
+    }
+   ],
+   "lichter": [
+    [
+     6,
+     -60,
+     "green"
+    ],
+    [
+     4,
+     -14,
+     "green"
+    ],
+    [
+     -12,
+     6,
+     "green"
+    ]
    ]
   },
   "fork": {
    "x": 1760,
    "y": 650,
    "name": "Erntefest",
+   "typ": "route",
    "patch": [
     118,
     56
-   ]
-  },
-  "race": {
-   "x": 1470,
-   "y": 800,
-   "name": "Grand-Prix-Ring",
-   "patch": [
-    118,
-    56
+   ],
+   "massstab": 1,
+   "datei": "orte/fork.svg",
+   "nachtDatei": "orte/fork-nacht.svg",
+   "nebel": "nebel-fork.svg",
+   "animationen": [
+    {
+     "kind": "flag",
+     "x": 0,
+     "y": -81,
+     "parts": [
+      {
+       "d": "M0 0L18 5L0 12Z",
+       "f": "#ff8a2a",
+       "s": "#2b1a10",
+       "w": 2.2,
+       "o": 1
+      }
+     ],
+     "s": 1,
+     "dur": 1.4,
+     "delay": 0
+    },
+    {
+     "kind": "rise",
+     "x": -67.5,
+     "y": -19.68,
+     "parts": [
+      {
+       "d": "M-7 0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0Z M3 -7a5 5 0 1 0 10 0a5 5 0 1 0 -10 0Z",
+       "f": "#e9e0d0",
+       "s": "none",
+       "w": 0,
+       "o": 0.9
+      }
+     ],
+     "s": 1,
+     "dur": 4.5,
+     "delay": -0.7
+    }
+   ],
+   "lichter": [
+    [
+     -30,
+     -22,
+     "win"
+    ],
+    [
+     30,
+     -22,
+     "win"
+    ],
+    [
+     -83,
+     0.2,
+     "win"
+    ],
+    [
+     -70,
+     0.2,
+     "win"
+    ],
+    [
+     72,
+     5.6,
+     "win"
+    ],
+    [
+     83,
+     5.6,
+     "win"
+    ]
    ]
   },
   "mine": {
    "x": 1030,
    "y": 790,
    "name": "Zwergenmine",
+   "typ": "route",
    "patch": [
     118,
     56
+   ],
+   "massstab": 1,
+   "datei": "orte/mine.svg",
+   "nachtDatei": "orte/mine-nacht.svg",
+   "nebel": "nebel-mine.svg",
+   "animationen": [
+    {
+     "kind": "spin",
+     "x": 66,
+     "y": -42,
+     "dur": 8,
+     "parts": [
+      {
+       "d": "M-8 -1.5H8V1.5H-8Z M-1.5 -8H1.5V8H-1.5Z",
+       "f": "#2b1a10",
+       "s": "none",
+       "w": 0,
+       "o": 1
+      }
+     ],
+     "s": 1,
+     "delay": 0
+    }
+   ],
+   "lichter": [
+    [
+     -20,
+     -6,
+     "win"
+    ]
    ]
   },
   "coast": {
    "x": 700,
    "y": 600,
    "name": "Küstenwache",
+   "typ": "route",
    "patch": [
     118,
     56
+   ],
+   "massstab": 1,
+   "datei": "orte/coast.svg",
+   "nachtDatei": "orte/coast-nacht.svg",
+   "nebel": "nebel-coast.svg",
+   "animationen": [
+    {
+     "kind": "bob",
+     "x": -96,
+     "y": 44,
+     "parts": [
+      {
+       "d": "M-16 0Q0 12 16 0L12 -4H-12Z",
+       "f": "#fff3d2",
+       "s": "#2b1a10",
+       "w": 2.5,
+       "o": 1
+      },
+      {
+       "d": "M-1 -4V-30L12 -6Z",
+       "f": "#c2352b",
+       "s": "#2b1a10",
+       "w": 2.5,
+       "o": 1
+      },
+      {
+       "d": "M-2 -4V-32",
+       "f": "none",
+       "s": "#2b1a10",
+       "w": 2.5,
+       "o": 1
+      }
+     ],
+     "s": 1,
+     "dur": 4.2,
+     "delay": 0
+    },
+    {
+     "kind": "flag",
+     "x": 60,
+     "y": -26,
+     "c": "#2a6ab0",
+     "parts": [
+      {
+       "d": "M0 0L18 5L0 12Z",
+       "f": "#2a6ab0",
+       "s": "#2b1a10",
+       "w": 2.2,
+       "o": 1
+      }
+     ],
+     "s": 1,
+     "dur": 1.4,
+     "delay": -0.7
+    }
+   ],
+   "lichter": [
+    [
+     16,
+     -104,
+     "beam"
+    ],
+    [
+     -39,
+     5,
+     "win"
+    ],
+    [
+     -30,
+     5,
+     "win"
+    ]
    ]
   },
   "pirates": {
    "x": 520,
    "y": 320,
    "name": "Pirateninseln",
+   "typ": "route",
    "patch": [
     96,
     46
+   ],
+   "massstab": 1,
+   "datei": "orte/pirates.svg",
+   "nachtDatei": "orte/pirates-nacht.svg",
+   "nebel": "nebel-pirates.svg",
+   "animationen": [
+    {
+     "kind": "flag",
+     "x": 36,
+     "y": -42,
+     "c": "#2a2a34",
+     "parts": [
+      {
+       "d": "M0 0L18 5L0 12Z",
+       "f": "#2a2a34",
+       "s": "#2b1a10",
+       "w": 2.2,
+       "o": 1
+      }
+     ],
+     "s": 1,
+     "dur": 1.4,
+     "delay": 0
+    },
+    {
+     "kind": "flag",
+     "x": -12,
+     "y": -22,
+     "c": "#2a2a34",
+     "parts": [
+      {
+       "d": "M0 0L18 5L0 12Z",
+       "f": "#2a2a34",
+       "s": "#2b1a10",
+       "w": 2.2,
+       "o": 1
+      }
+     ],
+     "s": 1,
+     "dur": 1.4,
+     "delay": -0.7
+    },
+    {
+     "kind": "bob",
+     "x": 96,
+     "y": 40,
+     "parts": [
+      {
+       "d": "M-10 0Q-2 -6 -4 -22Q10 -8 14 0Z",
+       "f": "#8a96a8",
+       "s": "#2b1a10",
+       "w": 2.5,
+       "o": 1
+      },
+      {
+       "d": "M-18 3Q-8 0 -2 3M6 3Q14 0 22 3",
+       "f": "none",
+       "s": "#ffffff",
+       "w": 2,
+       "o": 1
+      }
+     ],
+     "s": 1,
+     "dur": 4.2,
+     "delay": -1.4
+    }
+   ],
+   "lichter": []
+  },
+  "race": {
+   "x": 1888,
+   "y": 848,
+   "name": "Grand-Prix-Insel",
+   "typ": "special",
+   "patch": [
+    92,
+    44
+   ],
+   "massstab": 0.76,
+   "datei": "orte/race.svg",
+   "nachtDatei": "orte/race-nacht.svg",
+   "nebel": null,
+   "animationen": [
+    {
+     "kind": "flag",
+     "x": 0,
+     "y": -80,
+     "parts": [
+      {
+       "d": "M0 0L18 5L0 12Z",
+       "f": "#ff8a2a",
+       "s": "#2b1a10",
+       "w": 2.2,
+       "o": 1
+      }
+     ],
+     "s": 1,
+     "dur": 1.4,
+     "delay": 0
+    }
+   ],
+   "lichter": [
+    [
+     -76,
+     -46,
+     "win"
+    ],
+    [
+     76,
+     -46,
+     "win"
+    ],
+    [
+     88,
+     4,
+     "win"
+    ],
+    [
+     -40,
+     -38,
+     "win"
+    ],
+    [
+     40,
+     -38,
+     "win"
+    ]
    ]
   },
   "xmas": {
    "x": 500,
    "y": 740,
    "name": "Weihnachtsdorf",
+   "typ": "event",
    "patch": [
     86,
     40
+   ],
+   "massstab": 1,
+   "datei": "orte/xmas.svg",
+   "nachtDatei": "orte/xmas-nacht.svg",
+   "nebel": null,
+   "animationen": [
+    {
+     "kind": "rise",
+     "x": -30,
+     "y": -21.9,
+     "parts": [
+      {
+       "d": "M-7 0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0Z M3 -7a5 5 0 1 0 10 0a5 5 0 1 0 -10 0Z",
+       "f": "#e9e0d0",
+       "s": "none",
+       "w": 0,
+       "o": 0.9
+      }
+     ],
+     "s": 1,
+     "dur": 4.5,
+     "delay": 0
+    }
+   ],
+   "lichter": [
+    [
+     -44,
+     -1.8,
+     "win"
+    ],
+    [
+     -33,
+     -1.8,
+     "win"
+    ],
+    [
+     42,
+     3.6,
+     "win"
+    ],
+    [
+     49,
+     3.6,
+     "win"
+    ],
+    [
+     4,
+     -60,
+     "star"
+    ]
    ]
+  },
+  "frei-nw": {
+   "x": 478,
+   "y": 150,
+   "typ": "frei-insel",
+   "patch": [
+    72,
+    36
+   ],
+   "massstab": 0.62,
+   "datei": "orte/frei-insel.svg"
+  },
+  "frei-no": {
+   "x": 1944,
+   "y": 196,
+   "typ": "frei-insel",
+   "patch": [
+    56,
+    30
+   ],
+   "massstab": 0.5,
+   "datei": "orte/frei-insel.svg"
+  },
+  "frei-sw": {
+   "x": 650,
+   "y": 896,
+   "typ": "frei-insel",
+   "patch": [
+    68,
+    34
+   ],
+   "massstab": 0.58,
+   "datei": "orte/frei-insel.svg"
+  }
+ },
+ "freieGebiete": {
+  "frei-ost": {
+   "x": 1505,
+   "y": 440,
+   "typ": "frei-land",
+   "patch": [
+    118,
+    56
+   ],
+   "datei": "orte/frei-insel.svg",
+   "massstab": 0.8,
+   "nebel": "nebel-frei-ost.svg",
+   "fluch": "fluch-frei-ost.svg",
+   "abzweigung": "M1506.8 258.7C1502 268.9 1476.8 300.1 1478 320C1479.2 339.9 1509.5 358 1514 378C1518.5 398 1506.5 429.7 1505 440"
+  },
+  "frei-sued": {
+   "x": 1515,
+   "y": 718,
+   "typ": "frei-land",
+   "patch": [
+    118,
+    56
+   ],
+   "datei": "orte/frei-insel.svg",
+   "massstab": 0.8,
+   "nebel": "nebel-frei-sued.svg",
+   "fluch": "fluch-frei-sued.svg",
+   "abzweigung": "M1613.7 835.7C1612.1 827.4 1613.6 799.3 1604 786C1594.4 772.7 1570.8 767.3 1556 756C1541.2 744.7 1521.8 724.3 1515 718"
+  },
+  "frei-west": {
+   "x": 935,
+   "y": 545,
+   "typ": "frei-land",
+   "patch": [
+    118,
+    56
+   ],
+   "datei": "orte/frei-insel.svg",
+   "massstab": 0.8,
+   "nebel": "nebel-frei-west.svg",
+   "fluch": "fluch-frei-west.svg",
+   "abzweigung": "M842 690C849 682.7 878 662.7 884 646C890 629.3 869.5 606.8 878 590C886.5 573.2 925.5 552.5 935 545"
+  }
+ },
+ "specials": {
+  "race": {
+   "bonusNachSiegen": 3,
+   "hinweisGesperrt": "Nach 3 Siegen",
+   "dunst": "dunst-insel.svg",
+   "dunstNacht": "dunst-insel-nacht.svg"
   }
  },
  "route": [
@@ -258,51 +871,44 @@
   },
   {
    "von": "fork",
-   "nach": "race",
-   "d": "M1719.3 708.5C1716.4 712.1 1707.5 723.8 1701.7 730.3C1695.8 736.7 1690.1 741.9 1684.3 747C1678.5 752 1672.8 756.4 1666.9 760.6C1661 764.8 1655 768.7 1648.8 772.3C1642.5 775.8 1636.1 779.1 1629.2 782C1622.4 784.9 1614 787.8 1607.7 789.8C1601.4 791.8 1594.3 793.2 1591.6 793.9",
-   "von_punkt": [
-    1719.3,
-    708.5
-   ],
-   "nach_punkt": [
-    1591.6,
-    793.9
-   ],
-   "wagen": [
-    1629.2,
-    782
-   ],
-   "fackeln": [
-    [
-     1642.5,
-     755.1
-    ]
-   ]
-  },
-  {
-   "von": "race",
    "nach": "mine",
-   "d": "M1395.9 847.4C1390.7 849.7 1374.8 858.3 1364.7 861.5C1354.7 864.6 1345.3 866.3 1335.4 866.5C1325.4 866.6 1315.2 864.6 1304.9 862.3C1294.6 859.9 1283.8 856.1 1273.4 852.5C1263 848.9 1252.5 844.4 1242.5 840.7C1232.6 837.1 1222.8 833.3 1213.8 830.5C1204.8 827.7 1196.5 825.9 1188.4 824C1180.3 822 1172.7 820.3 1165.3 818.7C1157.9 817.1 1147.6 814.9 1144 814.2",
+   "d": "M1732.4 713.9C1729.8 718.8 1722.6 734.1 1717.2 743.1C1711.9 752.1 1706.2 760.4 1700 768C1693.8 775.6 1687.1 781.9 1680 788.5C1672.8 795.1 1665 801.5 1657.1 807.5C1649.2 813.5 1640.7 819.2 1632.4 824.5C1624 829.9 1615.4 834.9 1606.9 839.4C1598.4 844 1590.1 848.1 1581.6 851.9C1573 855.6 1564.3 859 1555.5 862C1546.7 865 1537.7 867.6 1528.7 869.9C1519.7 872.1 1510.6 874 1501.6 875.6C1492.6 877.2 1483.6 878.4 1474.8 879.2C1466 880.1 1457.3 880.6 1448.7 880.6C1440.1 880.6 1431.8 880.1 1423.3 879.4C1414.9 878.6 1406.6 877.4 1398 876.1C1389.5 874.8 1381 873.1 1372.1 871.4C1363.3 869.7 1354.4 868 1345 866C1335.6 864 1325.7 861.7 1315.5 859.2C1305.4 856.6 1294.7 853.5 1284.2 850.6C1273.8 847.6 1263 844.3 1252.8 841.4C1242.6 838.4 1232.4 835.4 1223.1 832.8C1213.7 830.2 1204.9 828 1196.6 825.9C1188.2 823.9 1180.4 822.1 1172.8 820.4C1165.2 818.7 1155.7 816.7 1150.9 815.6C1146.1 814.6 1145.2 814.4 1144 814.2",
    "von_punkt": [
-    1395.9,
-    847.4
+    1732.4,
+    713.9
    ],
    "nach_punkt": [
     1144,
     814.2
    ],
    "wagen": [
-    1242.5,
-    840.7
+    1632.4,
+    824.5
    ],
    "fackeln": [
     [
-     1308.8,
-     844.7
+     1664.3,
+     778.4
     ],
     [
-     1219.3,
-     813.3
+     1590.2,
+     827.9
+    ],
+    [
+     1507,
+     856.3
+    ],
+    [
+     1420.9,
+     861.1
+    ],
+    [
+     1329.7,
+     844.1
+    ],
+    [
+     1237.7,
+     818.2
     ]
    ]
   },
@@ -385,7 +991,7 @@
     }
    ],
    "dur": 0.9,
-   "delay": -0.8
+   "delay": -2.2
   },
   {
    "id": "a1",
@@ -404,7 +1010,7 @@
    ],
    "s": 1,
    "dur": 4.5,
-   "delay": -0.4
+   "delay": -3.9
   },
   {
    "id": "a2",
@@ -429,7 +1035,7 @@
     }
    ],
    "dur": 0.9,
-   "delay": -2.2
+   "delay": -2.5
   },
   {
    "id": "a3",
@@ -448,7 +1054,7 @@
    ],
    "s": 1,
    "dur": 4.5,
-   "delay": -3.9
+   "delay": 0
   },
   {
    "id": "a4",
@@ -473,7 +1079,7 @@
     }
    ],
    "dur": 0.9,
-   "delay": -2.5
+   "delay": -2.1
   },
   {
    "id": "a5",
@@ -492,7 +1098,7 @@
     }
    ],
    "dur": 1.4,
-   "delay": 0
+   "delay": -0.4
   },
   {
    "id": "a6",
@@ -517,7 +1123,7 @@
     }
    ],
    "dur": 0.9,
-   "delay": -2.1
+   "delay": -2.2
   },
   {
    "id": "a7",
@@ -536,7 +1142,7 @@
     }
    ],
    "dur": 1.4,
-   "delay": -0.4
+   "delay": -3.4
   },
   {
    "id": "a8",
@@ -561,7 +1167,7 @@
     }
    ],
    "dur": 0.9,
-   "delay": -2.2
+   "delay": -0.4
   },
   {
    "id": "a9",
@@ -586,7 +1192,7 @@
     }
    ],
    "dur": 0.9,
-   "delay": -3.4
+   "delay": -3.7
   },
   {
    "id": "a10",
@@ -632,7 +1238,7 @@
     }
    ],
    "dur": 4.2,
-   "delay": -0.4
+   "delay": -2.6
   },
   {
    "id": "a11",
@@ -678,7 +1284,7 @@
     }
    ],
    "dur": 4.2,
-   "delay": -3.7
+   "delay": -0.4
   },
   {
    "id": "a12",
@@ -770,7 +1376,7 @@
     }
    ],
    "dur": 4.2,
-   "delay": -0.4
+   "delay": -3.7
   },
   {
    "id": "a14",
@@ -816,7 +1422,7 @@
     }
    ],
    "dur": 4.2,
-   "delay": -2.6
+   "delay": -1.1
   },
   {
    "id": "a15",
@@ -862,7 +1468,7 @@
     }
    ],
    "dur": 4.2,
-   "delay": -3.7
+   "delay": -2.6
   },
   {
    "id": "a16",
@@ -908,7 +1514,7 @@
     }
    ],
    "dur": 4.2,
-   "delay": -1.1
+   "delay": -3.2
   },
   {
    "id": "a17",
@@ -927,329 +1533,10 @@
    ],
    "s": 1,
    "dur": 4.5,
-   "delay": -2.6
+   "delay": -1.8
   },
   {
    "id": "a18",
-   "kind": "spin",
-   "x": 1121,
-   "y": 488,
-   "dur": 14,
-   "parts": [
-    {
-     "d": "M0 0L-4 -40L4 -40Z M0 0L40 -4L40 4Z M0 0L4 40L-4 40Z M0 0L-40 4L-40 -4Z",
-     "f": "#fff3d2",
-     "s": "#2b1a10",
-     "w": 2.5,
-     "o": 1
-    },
-    {
-     "d": "M-1.5 -40H1.5V-6H-1.5Z M-40 -1.5V1.5H-6V-1.5Z M-1.5 6H1.5V40H-1.5Z M6 -1.5V1.5H40V-1.5Z",
-     "f": "#2b1a10",
-     "s": "none",
-     "w": 0,
-     "o": 1
-    }
-   ],
-   "place": "meadow",
-   "s": 1,
-   "delay": -3.2
-  },
-  {
-   "id": "a19",
-   "kind": "rise",
-   "x": 1182,
-   "y": 500.6,
-   "place": "meadow",
-   "parts": [
-    {
-     "d": "M-7 0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0Z M3 -7a5 5 0 1 0 10 0a5 5 0 1 0 -10 0Z",
-     "f": "#e9e0d0",
-     "s": "none",
-     "w": 0,
-     "o": 0.9
-    }
-   ],
-   "s": 1,
-   "dur": 4.5,
-   "delay": -1.8
-  },
-  {
-   "id": "a20",
-   "kind": "rise",
-   "x": 1390,
-   "y": 92,
-   "big": 1,
-   "place": "volcano",
-   "parts": [
-    {
-     "d": "M-7 0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0Z M3 -7a5 5 0 1 0 10 0a5 5 0 1 0 -10 0Z",
-     "f": "#8a7a70",
-     "s": "none",
-     "w": 0,
-     "o": 0.9
-    }
-   ],
-   "s": 2.4,
-   "dur": 4.5,
-   "delay": -0.8
-  },
-  {
-   "id": "a21",
-   "kind": "rise",
-   "x": 1354,
-   "y": 208,
-   "small": 1,
-   "place": "volcano",
-   "parts": [
-    {
-     "d": "M-7 0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0Z M3 -7a5 5 0 1 0 10 0a5 5 0 1 0 -10 0Z",
-     "f": "#e9e0d0",
-     "s": "none",
-     "w": 0,
-     "o": 0.9
-    }
-   ],
-   "s": 0.7,
-   "dur": 4.5,
-   "delay": -0.5
-  },
-  {
-   "id": "a22",
-   "kind": "rise",
-   "x": 1834,
-   "y": 352,
-   "ghost": 1,
-   "place": "graveyard",
-   "parts": [
-    {
-     "d": "M-7 0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0Z M3 -7a5 5 0 1 0 10 0a5 5 0 1 0 -10 0Z",
-     "f": "#d8ffd0",
-     "s": "none",
-     "w": 0,
-     "o": 0.7
-    }
-   ],
-   "s": 1,
-   "dur": 4.5,
-   "delay": -1.8
-  },
-  {
-   "id": "a23",
-   "kind": "flag",
-   "x": 1760,
-   "y": 569,
-   "place": "fork",
-   "parts": [
-    {
-     "d": "M0 0L18 5L0 12Z",
-     "f": "#ff8a2a",
-     "s": "#2b1a10",
-     "w": 2.2,
-     "o": 1
-    }
-   ],
-   "s": 1,
-   "dur": 1.4,
-   "delay": -2.2
-  },
-  {
-   "id": "a24",
-   "kind": "rise",
-   "x": 1692.5,
-   "y": 630.3,
-   "place": "fork",
-   "parts": [
-    {
-     "d": "M-7 0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0Z M3 -7a5 5 0 1 0 10 0a5 5 0 1 0 -10 0Z",
-     "f": "#e9e0d0",
-     "s": "none",
-     "w": 0,
-     "o": 0.9
-    }
-   ],
-   "s": 1,
-   "dur": 4.5,
-   "delay": -1.5
-  },
-  {
-   "id": "a25",
-   "kind": "flag",
-   "x": 1470,
-   "y": 720,
-   "place": "race",
-   "parts": [
-    {
-     "d": "M0 0L18 5L0 12Z",
-     "f": "#ff8a2a",
-     "s": "#2b1a10",
-     "w": 2.2,
-     "o": 1
-    }
-   ],
-   "s": 1,
-   "dur": 1.4,
-   "delay": -3.1
-  },
-  {
-   "id": "a26",
-   "kind": "spin",
-   "x": 1096,
-   "y": 748,
-   "dur": 8,
-   "parts": [
-    {
-     "d": "M-8 -1.5H8V1.5H-8Z M-1.5 -8H1.5V8H-1.5Z",
-     "f": "#2b1a10",
-     "s": "none",
-     "w": 0,
-     "o": 1
-    }
-   ],
-   "place": "mine",
-   "s": 1,
-   "delay": -0.6
-  },
-  {
-   "id": "a27",
-   "kind": "bob",
-   "x": 604,
-   "y": 644,
-   "parts": [
-    {
-     "d": "M-16 0Q0 12 16 0L12 -4H-12Z",
-     "f": "#fff3d2",
-     "s": "#2b1a10",
-     "w": 2.5,
-     "o": 1
-    },
-    {
-     "d": "M-1 -4V-30L12 -6Z",
-     "f": "#c2352b",
-     "s": "#2b1a10",
-     "w": 2.5,
-     "o": 1
-    },
-    {
-     "d": "M-2 -4V-32",
-     "f": "none",
-     "s": "#2b1a10",
-     "w": 2.5,
-     "o": 1
-    }
-   ],
-   "place": "coast",
-   "s": 1,
-   "dur": 4.2,
-   "delay": -1.1
-  },
-  {
-   "id": "a28",
-   "kind": "flag",
-   "x": 760,
-   "y": 574,
-   "c": "#2a6ab0",
-   "place": "coast",
-   "parts": [
-    {
-     "d": "M0 0L18 5L0 12Z",
-     "f": "#2a6ab0",
-     "s": "#2b1a10",
-     "w": 2.2,
-     "o": 1
-    }
-   ],
-   "s": 1,
-   "dur": 1.4,
-   "delay": -3.2
-  },
-  {
-   "id": "a29",
-   "kind": "flag",
-   "x": 556,
-   "y": 278,
-   "c": "#2a2a34",
-   "place": "pirates",
-   "parts": [
-    {
-     "d": "M0 0L18 5L0 12Z",
-     "f": "#2a2a34",
-     "s": "#2b1a10",
-     "w": 2.2,
-     "o": 1
-    }
-   ],
-   "s": 1,
-   "dur": 1.4,
-   "delay": -3.1
-  },
-  {
-   "id": "a30",
-   "kind": "flag",
-   "x": 508,
-   "y": 298,
-   "c": "#2a2a34",
-   "place": "pirates",
-   "parts": [
-    {
-     "d": "M0 0L18 5L0 12Z",
-     "f": "#2a2a34",
-     "s": "#2b1a10",
-     "w": 2.2,
-     "o": 1
-    }
-   ],
-   "s": 1,
-   "dur": 1.4,
-   "delay": -0.8
-  },
-  {
-   "id": "a31",
-   "kind": "bob",
-   "x": 616,
-   "y": 360,
-   "parts": [
-    {
-     "d": "M-10 0Q-2 -6 -4 -22Q10 -8 14 0Z",
-     "f": "#8a96a8",
-     "s": "#2b1a10",
-     "w": 2.5,
-     "o": 1
-    },
-    {
-     "d": "M-18 3Q-8 0 -2 3M6 3Q14 0 22 3",
-     "f": "none",
-     "s": "#ffffff",
-     "w": 2,
-     "o": 1
-    }
-   ],
-   "place": "pirates",
-   "s": 1,
-   "dur": 4.2,
-   "delay": -0.3
-  },
-  {
-   "id": "a32",
-   "kind": "rise",
-   "x": 470,
-   "y": 718.1,
-   "place": "xmas",
-   "parts": [
-    {
-     "d": "M-7 0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0Z M3 -7a5 5 0 1 0 10 0a5 5 0 1 0 -10 0Z",
-     "f": "#e9e0d0",
-     "s": "none",
-     "w": 0,
-     "o": 0.9
-    }
-   ],
-   "s": 1,
-   "dur": 4.5,
-   "delay": -1.6
-  },
-  {
-   "id": "a33",
    "kind": "cloud",
    "x": 560,
    "y": 60,
@@ -1272,7 +1559,7 @@
    }
   },
   {
-   "id": "a34",
+   "id": "a19",
    "kind": "cloud",
    "x": 1700,
    "y": 30,
@@ -1295,7 +1582,7 @@
    }
   },
   {
-   "id": "a35",
+   "id": "a20",
    "kind": "cloud",
    "x": 250,
    "y": 560,
@@ -1318,7 +1605,7 @@
    }
   },
   {
-   "id": "a36",
+   "id": "a21",
    "kind": "cloud",
    "x": 2200,
    "y": 150,
@@ -1341,7 +1628,7 @@
    }
   },
   {
-   "id": "a37",
+   "id": "a22",
    "kind": "cloud",
    "x": 330,
    "y": 980,
@@ -1364,7 +1651,7 @@
    }
   },
   {
-   "id": "a38",
+   "id": "a23",
    "kind": "cloud",
    "x": 2150,
    "y": 470,
@@ -1387,7 +1674,7 @@
    }
   },
   {
-   "id": "a39",
+   "id": "a24",
    "kind": "cloud",
    "x": 1000,
    "y": 1040,
@@ -1410,7 +1697,7 @@
    }
   },
   {
-   "id": "a40",
+   "id": "a25",
    "kind": "cloud",
    "x": 2050,
    "y": 1000,
@@ -1521,7 +1808,7 @@
   "wagen": "v2 figures/wagen.svg, Fuß (44,70) von 108x80, Maßstab 0.85, wippt 3 px / 0.6 s",
   "leuchtfeuer": "v2 figures/leuchtfeuer.svg, Fuß (62,96) von 124x100, Maßstab 0.8 (Akt 2 statt Fahne)"
  },
- "nebel_dateien": "out/nebel-<ort>.svg und fluch-<ort>.svg (Wolkenbank, ink-Kontur), Drift dx 14 in 22 s, je Ort +2.6 s Versatz",
+ "nebel_dateien": "nebel-<anker>.svg und fluch-<anker>.svg (Wolkenbank, ink-Kontur, absolute Szene-Koordinaten), Drift dx 14 in 22 s, je Anker +2.6 s Versatz; Dunst-Dateien (Anker-Koordinaten) gleiche Drift",
  "weg_stil": {
   "fertig": "Rand ink 10, Linie #d8362b 6, Strichfolge 16 11, runde Enden",
   "naechster": "wie fertig, Striche laufen (march), Goldglanz um das Ziel",

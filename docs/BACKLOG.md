@@ -357,10 +357,12 @@ Sieg auf der Event-Karte im Zeitfenster schaltet den Satz dauerhaft frei (`SKIN_
 - Akzeptanzkriterien: Node-Tests für Freischaltung und Spielstand-Übernahme (alte Stände: gewonnene Orte offen, nächster Ort offen; ein zusätzlicher Ort in `WORLD_ROUTE` bricht keinen alten Spielstand; Grand-Prix-Insel zu bei 2, offen bei 3 Siegen, alte Stände mit Grand-Prix-Sieg: offen); Schwierigkeitssprung Erntefest → Zwergenmine prüfen (Mensch entscheidet); Albtraum bleibt bis B-311e auf dem bisherigen Weg erreichbar.
 
 ### B-311f: Weltkarte: Designer-Runde 3 Erweiterbarkeit und Grand-Prix-Insel
-- Status: offen (Mensch 12.12. "mach das so"), Reihenfolge 2b, vor B-311c
+- Status: fertig, V3b vom Menschen abgenommen (12.12.)
 - Aufwand: M (designer, Sonnet)
 - Idee: Auf Basis V3 (`docs/design/export/weltkarte/`): Grand-Prix-Ring aus dem Land nehmen (Weg dorthin entfällt, Route 8 Orte), als Special auf eine Insel im Meer (gesperrt: im Dunst mit Schloss, Hinweis "Nach 3 Siegen"); 2–3 weitere freie Inselplätze für künftige Specials; 3–4 freie Gebiete im Land unter Wolkenbänken "Unerforscht" mit vorbereiteter Weg-Abzweigung; Ortsminiaturen aus der Szene lösen, je Ort eigene SVG mit Anker in `data.json`/`weltkarte-motion.json` (auch für die freien Plätze).
 - Akzeptanzkriterien: Fläche Reihe V3b neben V3, Bauvorlage `Start-Weltkarte.md` und INDEX nachgezogen; Szene ohne Miniaturen + 10 Einzel-SVG prüft `parseFigure`; Handy 844/667 weiter ohne Scrollen.
+
+- Entschieden (Mensch 12.12., für B-311b/c): Sternzähler zählt nur die Hauptroute (x / 24), Grand-Prix-Insel und Weihnachtsdorf zählen nicht.
 
 ### B-311c: Weltkarte: Startbildschirm Akt 1 (UI, nur Testserver)
 - Status: offen, Reihenfolge 3 (nach B-311b und B-311f)

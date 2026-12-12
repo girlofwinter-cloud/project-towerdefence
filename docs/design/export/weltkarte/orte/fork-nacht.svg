@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-180 -170 360 260" width="360" height="260">
+<ellipse cx="0" cy="6" rx="138" ry="74" fill="#ffb347" opacity="0.1"/>
+<ellipse cx="0" cy="6" rx="70.8" ry="33.6" fill="#ffb347" opacity="0.1"/>
+<circle cx="-30" cy="-22" r="12" fill="#ffb84a" opacity="0.22"/>
+<circle cx="-30" cy="-22" r="4.5" fill="#ffd45a"/>
+<circle cx="30" cy="-22" r="12" fill="#ffb84a" opacity="0.22"/>
+<circle cx="30" cy="-22" r="4.5" fill="#ffd45a"/>
+<circle cx="-83" cy="0.2" r="12" fill="#ffb84a" opacity="0.22"/>
+<circle cx="-83" cy="0.2" r="4.5" fill="#ffd45a"/>
+<circle cx="-70" cy="0.2" r="12" fill="#ffb84a" opacity="0.22"/>
+<circle cx="-70" cy="0.2" r="4.5" fill="#ffd45a"/>
+<circle cx="72" cy="5.6" r="12" fill="#ffb84a" opacity="0.22"/>
+<circle cx="72" cy="5.6" r="4.5" fill="#ffd45a"/>
+<circle cx="83" cy="5.6" r="12" fill="#ffb84a" opacity="0.22"/>
+<circle cx="83" cy="5.6" r="4.5" fill="#ffd45a"/>
+<ellipse cx="0" cy="6" rx="124" ry="52" fill="#7a2ab8" opacity="0.16"/>
+</svg>

@@ -1178,3 +1178,11 @@ Nachtrag: Beide Albtraum-Entwürfe als Design-Artefakt (https://claude.ai/artifa
 - Entscheidungen: Rolle orchestrator schreibt Texte (src/world-story.js, Rote Krähen + Glutsiegel), Mensch gibt frei. Mensch: Grand-Prix passt nicht in die Story, wird Special-Insel; Route 8 Orte. Mensch: Karte muss künftige Karten aufnehmen, dafür B-311f (designer-Runde 3).
 - Offen: B-311f designer, danach B-311b/c.
 - Nachtrag: Mensch "grand prix ... bonus map ... wenn man z.b. 3 maps gespielt hat": Grand-Prix-Insel öffnet nach 3 gewonnenen Orten (B-311b, B-311f).
+
+## 2026-12-12 · B-311f Entwurf
+- designer (Sonnet): Fläche Reihe V3b, Grand-Prix-Insel, freie Gebiete und Inselplätze, Miniaturen als `orte/*.svg`; Bauvorlage und Index nachgezogen (Branch agent/weltkarte-v3b, nur docs).
+- Offen: Abnahme; Sternzähler zählt nur die Route (x / 24).
+
+## 2026-12-12 · B-311f abgenommen
+- Mensch nimmt V3b ab: freie Gebiete nur Dunst und "?"-Schild; Sternzähler zählt nur die Hauptroute.
+- Nächstes: B-311b (Logik), dann B-311c (Startbildschirm, nur Testserver), neue Sitzung.
