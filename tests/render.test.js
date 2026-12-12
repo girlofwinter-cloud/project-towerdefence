@@ -2695,3 +2695,28 @@ test('B-313 Hinweis zeichnen: Text, save/restore ausgeglichen, reduced motion oh
   assert.equal(m.depth, 0);
 });
 
+test('B-315 Schleier: eigene Ebene, schwach und vor den Miniaturen aufgetragen; ohne Canvas-Fabrik kein Fehler', () => {
+  const L = worldLayout(1280, 800);
+  const draw = (view, makeCanvas) => {
+    const log = [];
+    const ctx = new Proxy({}, { get: (_, k) => (...a) => { log.push(String(k)); return { addColorStop() {} }; }, set: (_, k, v) => { log.push(`${String(k)}=${v}`); return true; } });
+    drawWorldBase(ctx, L, view, 1, makeCanvas);
+    return log;
+  };
+  const layer = mockCtx();
+  const make = () => ({ getContext: () => layer.ctx });
+  const log = draw(worldView({ maps: { meadow: { bestWave: 1, stars: 0 } } }), make);
+  const at = log.indexOf('drawImage');
+  assert.ok(at > 0 && log.slice(at).includes('fill'), 'Miniaturen liegen darüber');
+  assert.ok(log.slice(0, at).includes(`globalAlpha=${WORLD_VEIL.alpha}`));
+  assert.ok(WORLD_VEIL.alpha <= 0.14);
+  assert.equal(layer.depth, 0);
+  assert.equal(layer.counts.createRadialGradient, WORLD_ROUTE_ALL.length, 'je Ort eine Ellipse: Schleier oder Freiräumen');
+  assert.equal(layer.props.globalCompositeOperation, 'destination-out');
+  assert.ok(!draw(worldView({ maps: {} }, { act: 2 }), make).includes('drawImage'), 'Akt II ohne Schleier');
+  assert.doesNotThrow(() => draw(worldView({ maps: {} }), null));
+  assert.doesNotThrow(() => draw(worldView({ maps: {} }), undefined));
+});
+import { WORLD_VIEW as WORLD_CFG, WORLD_ROUTE as WORLD_ROUTE_ALL } from '../src/config.js';
+const WORLD_VEIL = WORLD_CFG.veil;
+

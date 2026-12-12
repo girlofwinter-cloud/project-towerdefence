@@ -1362,3 +1362,10 @@ test('B-314 worldView: „Hier starten“ nur vor dem ersten Spiel, danach „We
   assert.equal(next({ maps: { [ROUTE[0]]: { bestWave: 0, stars: 0 } } }).tag, 'Weiter hier');
 });
 
+test('B-315 worldView: Schleier nur an nie gespielten Orten (auch Event/Special), nie in Akt II', () => {
+  assert.ok(worldView(emptyProgress()).places.every((p) => p.veil));
+  const v = worldView({ maps: { meadow: { bestWave: 0, stars: 0 } }, nightmare: { race: { bestWave: 2 } }, endless: { xmas: { bestWave: 2 } } });
+  assert.deepEqual(v.places.filter((p) => !p.veil).map((p) => p.id).sort(), ['meadow', 'race', 'xmas']);
+  assert.ok(worldView(emptyProgress(), { act: 2 }).places.every((p) => !p.veil));
+});
+

@@ -1,7 +1,7 @@
 // B-311c: Weltkarte zeichnen (nur Zeichnen, keine Logik). Ebenen unten nach oben: Meer, Szene, Miniaturen (nach y),
 // darüber je Frame: Bewegung, Reiseweg, Fahnen, Planwagen, Wolkenbänke, Dunst, Drachenschatten. Plaketten sind HTML.
 import { WORLD_VIEW } from './config.js';
-import { parseFigure, drawElements, boxOf } from './svg-figure.js';
+import { parseFigure, drawElements, boxOf, withAlpha } from './svg-figure.js';
 import { WORLD_SCENE, WORLD_PLACES, WORLD_CLOUDS, WORLD_HAZE, WORLD_MIST_ISLE, WORLD_FIGURES, WORLD_NIGHT, WORLD_WAYS, WORLD_ANIMS } from './scenes/world-scene.js';
 
 export const WORLD_SEA = '#a6c9bd';   // world-sea
@@ -43,8 +43,44 @@ function stamp(ctx, els, x, y, scale = 1, extra = null) {
   ctx.restore();
 }
 
-// Standbild: Meer, Szene und Miniaturen (Orte und freie Plätze, nach y sortiert)
-export function drawWorldBase(ctx, L, view, dpr = 1) {
+// B-315: dünner Schleier über nie gespielten Orten. Die weichen Ellipsen liegen deckend auf einer eigenen Ebene, die als
+// Ganzes schwach aufgetragen wird (keine doppelte Deckung, keine Kanten); gespielte Orte werden daraus freigeräumt.
+// makeCanvas fehlt (Node ohne document): kein Schleier.
+function drawVeil(ctx, L, view, dpr, makeCanvas) {
+  if (!makeCanvas || !view.places.some((p) => p.veil)) return;
+  const V = WORLD_VIEW.veil;
+  const layer = makeCanvas();
+  layer.width = Math.ceil(L.w * dpr);
+  layer.height = Math.ceil(L.h * dpr);
+  const g = layer.getContext('2d');
+  if (!g) return;
+  place(g, L, dpr);
+  const blob = (p, size) => {
+    g.save();
+    g.translate(p.at[0], p.at[1] + V.dy);
+    g.scale(V.rx * p.scale * size, V.ry * p.scale * size);
+    const grad = g.createRadialGradient(0, 0, 0, 0, 0, 1);
+    grad.addColorStop(0, V.color);
+    grad.addColorStop(V.core, V.color);
+    grad.addColorStop(1, withAlpha(V.color, 0));
+    g.fillStyle = grad;
+    g.fillRect(-1, -1, 2, 2);
+    g.restore();
+  };
+  for (const p of view.places) if (p.veil) blob(p, 1);
+  g.globalCompositeOperation = 'destination-out';
+  for (const p of view.places) if (!p.veil) blob(p, V.clear);
+  ctx.save();
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.globalAlpha = V.alpha;
+  ctx.drawImage(layer, 0, 0);
+  ctx.restore();
+}
+
+const domCanvas = typeof document === 'undefined' ? null : () => document.createElement('canvas');
+
+// Standbild: Meer, Szene, Schleier und Miniaturen (Orte und freie Plätze, nach y sortiert)
+export function drawWorldBase(ctx, L, view, dpr = 1, makeCanvas = domCanvas) {
   const a = worldArt();
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   const night = view.act === 2;
@@ -52,6 +88,7 @@ export function drawWorldBase(ctx, L, view, dpr = 1) {
   ctx.fillRect(0, 0, Math.ceil(L.w * dpr), Math.ceil(L.h * dpr));
   place(ctx, L, dpr);
   drawElements(ctx, a.scene);
+  drawVeil(ctx, L, view, dpr, makeCanvas); // unter den Miniaturen, Plaketten (HTML) und Wolken bleiben klar
   const minis = [
     ...view.places.map((p) => ({ els: a.places[p.id], at: p.at, scale: p.scale })),
     ...view.free.map((f) => ({ els: a.places['frei-insel'], at: f.at, scale: f.scale })),

@@ -1604,6 +1604,10 @@ export const WORLD_VIEW = {
   hitW: 240, hitMinW: 50, hitMinH: 60, // Treffer eines Orts: Breite in Szene-Einheiten, Mindestmaße in px
   flag: { dx: -112, dy: 10, scale: 0.8, deg: 4, period: 1.8 }, // Siegesfahne an geschafften Orten
   wagon: { scale: 0.85, lift: 3, period: 0.6 }, // Planwagen vor dem offenen Ort
+  // B-315: Pergament-Dunst über noch nie gespielten Orten (Akt I). alpha = Deckkraft der ganzen Ebene; rx/ry/dy = Ellipse
+  // um den Ort (Szene-Einheiten, mal Maßstab des Orts); core = voll deckender Anteil des Radius; clear = Anteil, den
+  // ein gespielter Ort aus den Nachbar-Schleiern freiräumt.
+  veil: { color: '#f6efdc', alpha: 0.14, rx: 280, ry: 200, dy: -30, core: 0.4, clear: 0.8 },
   beacon: { dx: -112, dy: 10, scale: 0.8 }, // Akt II: Leuchtfeuer statt Fahne an befreiten Orten
   torch: { flicker: 0.9 }, // Akt II: Fackelweg
   // Akt II: Drache Glimmer kreist über dem Vulkan und speit Feuer (keys: Anteil des Takts -> [Deckkraft, Maßstab])

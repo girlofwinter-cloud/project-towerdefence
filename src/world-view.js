@@ -1,7 +1,7 @@
 // B-311c: Weltkarte, reine Ansichtsdaten (ohne DOM, in Node testbar): Zustand je Ort, Lage auf dem Bildschirm, Ort-Tafel.
 // Maße aus WORLD_VIEW (config.js), Bauvorlage docs/design/elemente/Start-Weltkarte.md.
 import { WORLD_ROUTE, WORLD_FREE, WORLD_VIEW, MAPS, MAX_WAVES, STAR_LIVES_SHARE, BADGE_TIERS } from './config.js';
-import { mapProgress, isSiteOpen, nextSite, routeStars, isNightmareUnlocked, nightmareProgress, endlessUnlocked, badgeCount, BADGE_MAX, NIGHTMARE_MAP_ORDER, ENDLESS_MAP_ORDER, hasPlayedAny } from './progress.js';
+import { mapProgress, isSiteOpen, nextSite, routeStars, isNightmareUnlocked, nightmareProgress, endlessUnlocked, badgeCount, BADGE_MAX, NIGHTMARE_MAP_ORDER, ENDLESS_MAP_ORDER, hasPlayed, hasPlayedAny } from './progress.js';
 import { WORLD_STORY } from './world-story.js';
 
 const MAX_STARS = STAR_LIVES_SHARE.length;
@@ -29,7 +29,7 @@ export function worldView(progress, { allOpen = false, route = WORLD_ROUTE, act 
     const name = MAPS[id].name;
     const label = status === 'locked' ? (site.type === 'special' ? `${name}, gesperrt, öffnet nach ${site.bonusAfter} Siegen` : `${name}, gesperrt, noch im Nebel`)
       : `${name}, ${stars} von ${MAX_STARS} Sternen${tag ? `, ${tag}` : ''}`;
-    return { id, name, type: site.type, at: site.at, patch: site.patch, scale: site.scale, status, stars, next: id === next, medal: open && stars >= MAX_STARS, tag, label };
+    return { id, name, type: site.type, at: site.at, patch: site.patch, scale: site.scale, status, stars, next: id === next, medal: open && stars >= MAX_STARS, tag, label, veil: !hasPlayed(progress, id) };
   });
   const main = places.filter((p) => p.type === 'route');
   // Wegabschnitt i führt vom Ort i zum Ort i + 1
