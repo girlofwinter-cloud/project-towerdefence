@@ -1221,3 +1221,7 @@ Nachtrag: Beide Albtraum-Entwürfe als Design-Artefakt (https://claude.ai/artifa
 ### 2026-12-12 · orchestrator · Das Lindenreich und mobiler Einstieg
 - Spielname im Browser, App-Manifest und auf der Testseite angepasst. Das mobile Titelbild verwendet den vorhandenen Entwurf „Aufbruch in Lindenbach“.
 - Drehhinweis als Text gesetzt und Vollbild-Start als einzige Schaltfläche geprüft. Ansichten bei 320×568, 390×844 und 667×375 in Chromium geprüft.
+
+## 2026-12-13 · B-313 bis B-315 · Erststart ins Backlog
+- Ergebnis: nur Doku, Branch agent/backlog-erststart. Erststart am Desktop durchgespielt: Turmbau wird nirgends erklärt.
+- Entscheidungen Mensch: B-313/B-314 eintragen, dazu dünner Schleier vor dem ersten Spiel (B-315); Schleier im Dauerzustand verworfen.

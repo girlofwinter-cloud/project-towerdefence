@@ -377,3 +377,27 @@ Sieg auf der Event-Karte im Zeitfenster schaltet den Satz dauerhaft frei (`SKIN_
 - Aufwand: L
 - Idee: Nach dem Sieg am letzten Ort von Akt 1 Wende-Tafel, Land verdunkelt (`weltkarte-akt2-delta.svg`, Fluchwolken, Leuchtfeuer, Fackelweg), Albtraum-Weg öffnet Ort für Ort ab Wiese; Drache kreist und speit Feuer im 10-s-Takt (Werte in motion.json); 3-Sterne-Regel und Umschalter Normal|Albtraum entfallen.
 - Akzeptanzkriterien: Freischaltung Akt 2 per Node-Test, alte Albtraum-Fortschritte bleiben offen; Feuer kein Flächenlicht über Plaketten; nur Testserver, Mensch entscheidet Live.
+
+### B-313: Erststart: Hinweis, wie man einen Turm baut
+- Status: offen
+- Aufwand: S
+- Idee: Beim allerersten Spiel sieht man nur "Welle 1 starten", die Türme erscheinen erst nach einem Klick auf die Wiese. Ein pulsierender Bauplatz mit "Hier tippen und Turm bauen" zeigt den Weg; kein ganzes Tutorial.
+- Akzeptanzkriterien:
+  - Hinweis erscheint nur, solange noch nie ein Turm gebaut wurde, und verschwindet nach dem ersten Turm dauerhaft (Test).
+  - Er verhindert weder Bauen noch Wellenstart; alte Spielstände mit Fortschritt sehen ihn nicht.
+  - Desktop und Handy quer (844x390) lesbar; reduced motion ohne Pulsieren.
+
+### B-314: Weltkarte: "Hier starten" beim ersten Mal
+- Status: offen
+- Aufwand: S
+- Idee: Solange noch nichts gespielt wurde, steht an der Wiese "Hier starten" statt "Weiter hier".
+- Akzeptanzkriterien:
+  - Leerer Spielstand: "Hier starten"; sobald etwas gespielt wurde: "Weiter hier" (Test).
+
+### B-315: Weltkarte: dünner Schleier über dem Land vor dem ersten Spiel
+- Status: offen
+- Aufwand: S
+- Idee: Wer noch nie ein Gebiet gespielt hat, sieht einen sehr dünnen Schleier über dem Land; Orte, Plaketten und Wolken bleiben klar darüber. Nach dem ersten Spiel ist er weg. Nur sehr schwach: 0,18 Deckkraft hat dem Menschen schon zu stark verblasst (13.12.).
+- Akzeptanzkriterien:
+  - Schleier nur bei leerem Spielstand und nur in Akt I (Test).
+  - Mensch nimmt die Stärke vor dem Merge am Bild ab.
