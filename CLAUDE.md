@@ -6,10 +6,10 @@ Zweck des Repos: Lernprojekt für agentische Entwicklung mit Claude Code. Siehe 
 ## Befehle
 - `npm start` – lokaler Server auf http://localhost:8080
 - `npm test` – Unit-Tests (ca. 2 s, immer vor Abschluss ausführen)
-- `npm run test:balance` – Balancing-Simulationen (ca. 10 s, bei Balancing- oder `game.js`-Änderungen; die CI nur bei Änderungen an `src/game.js`, `path.js`, `config.js`, `hud.js`, `sound-events.js`, `fx-system.js`, `tests/balance/`, `tests/helpers.js`, `package.json` oder `ci.yml`)
-- `npm run test:endless` – alle Endlos-Tests (Unit `tests/endless/`, Messungen `tests/balance/endless*`, e2e `tests/e2e/endlos/`); seit 30.11. abgeschaltet: nicht in `npm test`, `test:balance`, `test:e2e` und CI. Endlos ist für Spieler gesperrt (`ENDLESS_RELEASED`), keine neuen Endlos-Tests schreiben, nicht darauf balancieren
+- `npm run test:endless` – alle Endlos-Tests (Unit `tests/endless/`, Messungen `tests/balance/endless*`, e2e `tests/e2e/endlos/`); seit 30.11. abgeschaltet: nicht in `npm test`, `test:e2e` und CI. Endlos ist für Spieler gesperrt (`ENDLESS_RELEASED`), keine neuen Endlos-Tests schreiben, nicht darauf balancieren
 - `npm run test:e2e` – Browser-Test mit Playwright (CI nur bei Änderungen an `src/`, `index.html`, `style.css`, `assets/`, `tests/e2e/`, `package.json` oder `ci.yml`)
-- CI: Unit-Tests immer, Balancing und e2e als eigene Jobs nur bei passenden Änderungen; übersprungene Jobs zählen als grün
+- CI: Unit-Tests immer, e2e als eigener Job nur bei passenden Änderungen; übersprungene Jobs zählen als grün
+- Keine Balancing-Tests (Mensch 12.12.): ob eine Karte schaffbar und schwer genug ist, entscheidet der Spieltest des Menschen
 
 ## Architektur (bitte einhalten)
 - `src/config.js` – ALLE Balancing-Zahlen (Türme, Gegner, Wellen). Keine Magic Numbers anderswo.
@@ -34,7 +34,7 @@ Zweck des Repos: Lernprojekt für agentische Entwicklung mit Claude Code. Siehe 
 
 ## Regeln für alle Agenten
 1. Kleine Änderungen: ein Feature oder ein Fix pro Eintrag. Mehrere zusammengehörige Einträge dürfen als Block (ein Branch, ein PR) laufen, siehe Pipeline.
-2. Neue Logik braucht einen Test in `tests/` (passende Datei nach Modul: `game`, `decor`, `render`, `fx`, `input`; Strategie-Simulationen über viele Wellen in `tests/balance/`; gemeinsame Helfer in `tests/helpers.js` und `tests/balance/sim.js`). Tests nie löschen oder abschwächen, um grün zu werden. Ausnahme ohne Rückfrage: reine Optik-Zähltests (Partikel, Formen, Zeichenaufrufe) dürfen angepasst werden, wenn die Optik absichtlich geändert wurde; im PR steht dann, welcher Test wie und warum. Tests zu Spiel-Logik, Balancing, perfektem Spiel und Eingabe sowie jedes Löschen oder Abschwächen einer Prüfung entscheidet der Mensch.
+2. Neue Logik braucht einen Test in `tests/` (passende Datei nach Modul: `game`, `decor`, `render`, `fx`, `input`; gemeinsame Helfer in `tests/helpers.js`; `tests/balance/sim.js` sind Messwerkzeuge, keine Pflicht-Tests). Tests nie löschen oder abschwächen, um grün zu werden. Ausnahme ohne Rückfrage: reine Optik-Zähltests (Partikel, Formen, Zeichenaufrufe) dürfen angepasst werden, wenn die Optik absichtlich geändert wurde; im PR steht dann, welcher Test wie und warum. Tests zu Spiel-Logik, Balancing und Eingabe sowie jedes Löschen oder Abschwächen einer Prüfung entscheidet der Mensch.
 3. Nie direkt auf `main` pushen. Immer Branch `agent/<kurzname>`, Änderung per Pull Request.
 4. Geschützte Dateien (`.claude/settings.json`, `.claude/hooks/`, `.github/workflows/`) ändern nur Menschen.
 5. Keine neuen Abhängigkeiten ohne Rückfrage.

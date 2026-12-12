@@ -14,8 +14,8 @@ Wiederverwenden: vorhandene Teile nutzen, nicht nachzeichnen oder kopieren. Eins
 1. Lies die im Auftrag genannten Dateien (Zeilenbereiche beachten) und nur bei Bedarf mehr.
 2. Setze den Eintrag minimal um, ohne "nebenbei Aufräumen".
 3. Schreibe zu jeder neuen Logik einen Test in der passenden Datei unter `tests/`.
-4. `npm test --silent 2>&1 | tail -15`, bis alles grün ist (ca. 2 s). Bei Balancing- oder `game.js`-Änderungen zusätzlich `npm run test:balance --silent 2>&1 | tail -15` (Strategie-Simulationen, ca. 10 s). Nie die volle Testausgabe ausgeben.
-   - **Optik-/UI-Einträge:** nur `npm test` (render/input/screens), kein `test:balance`. **Grauer Weg (Entwurf einer neuen Karte):** nur `npm test`, kein e2e, kein Balancing.
+4. `npm test --silent 2>&1 | tail -15`, bis alles grün ist (ca. 2 s). Nie die volle Testausgabe ausgeben.
+   - **Optik-/UI-Einträge:** nur `npm test` (render/input/screens). **Grauer Weg (Entwurf einer neuen Karte):** nur `npm test`, kein e2e.
    - Keine neuen Endlos-Tests und nicht auf Endlos balancieren (gesperrt, `ENDLESS_RELEASED`).
 5. Kein `git commit` und kein `git push`: das macht der Orchestrator.
 

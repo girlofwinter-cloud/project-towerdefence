@@ -1352,14 +1352,14 @@ export const PLAIN_BOSS_WAVES = [10];
 // hpSteps (B-189): Gegner-Leben ab Welle from mal factor (siehe nightmareHpFactor).
 // B-186 (28.11., grob, Feinabstimmung macht der Mensch): vorher goldFactor 0.7, rewardFactor 0.8, hpGrowthLate 1.18,
 // eliteEarlier 2. Damit scheiterten Kanonen-Mix und perfektes Spiel schon in Welle 2-10 (Start-Gold reichte nicht).
-// Jetzt (tests/balance/albtraum.test.js, dt 1/30): Kanonen-Mix scheitert in Welle 10-16 (normal 16-20), perfektes Spiel
+// Damals gemessen (dt 1/30): Kanonen-Mix scheitert in Welle 10-16 (normal 16-20), perfektes Spiel
 // erreicht Welle 19-20 (meist knapp verloren, Zangenangriff ohne Lebensverlust); Start-Gold kürzen kippt Eiswelt und
 // Zwei Fronten schon in Welle 2-3.
 // B-189 (28.11., Entscheidung des Menschen „deutlich“ nach eigenem Spiel: Albtraum war leicht): Elite ab Welle 8
 // (eliteEarlier 0 -> 2) mit einem mehr (eliteBonus 1 -> 2); hpSteps neu (Gegner-Leben gestuft, auch Bosse und Elite;
 // Lava und Meteor wachsen nicht mit). Erster Versuch (hpFactor 1.4 ab Welle 1, rewardFactor 0.8) war im Spieltest des
 // Menschen zu schwer (verloren in Welle 1-5); jetzt Wellen 1-7 und Gold wie bisher, ab Welle 12 +40 %, dazwischen +20 %
-// (rewardFactor 0.9 -> 1). Messwerte in tests/balance/albtraum.test.js.
+// (rewardFactor 0.9 -> 1).
 export const NIGHTMARE = {
   goldFactor: 1, rewardFactor: 1, lives: 5, repairUses: 1, hpGrowthLate: 1.16, eliteBonus: 1, eliteEarlier: 2,
   hpSteps: [{ from: 8, factor: 1.2 }, { from: 12, factor: 1.3 }],
