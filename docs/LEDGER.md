@@ -1188,6 +1188,6 @@ Nachtrag: Beide Albtraum-Entwürfe als Design-Artefakt (https://claude.ai/artifa
 - Nächstes: B-311b (Logik), dann B-311c (Startbildschirm, nur Testserver), neue Sitzung.
 
 ## 2026-12-12 · B-311b · Weltkarte: Freischaltung Ort für Ort (Logik)
-- Ergebnis: fertig, Branch agent/weltkarte-route; `WORLD_ROUTE` und vier Funktionen in `progress.js`, noch nicht verdrahtet. Tool-Aufrufe: {"main":3,"developer":8}
+- Ergebnis: fertig, Branch agent/weltkarte-route, PR #329 (offen: CI rot, 3 Vulkan-Balancing-Tests schon auf main seit #321); `WORLD_ROUTE` und vier Funktionen in `progress.js`, noch nicht verdrahtet. Tool-Aufrufe: {"main":3,"developer":8}
 - Tests: npm test 1106 grün (nur ergänzt), kein e2e/Balancing (nichts verdrahtet)
 - Entscheidungen: additiv statt Kapitel ersetzen, damit das Live-Regal bis B-311c unverändert bleibt; Sprung Erntefest → Zwergenmine ok (Mensch). Angespielte, nie gewonnene Karten bleiben nach dem Umschalten nur offen, wenn die Route sie öffnet.
