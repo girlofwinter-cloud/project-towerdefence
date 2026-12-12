@@ -13,6 +13,7 @@ export const TYPES = {
   '.json': 'application/json',
   '.webmanifest': 'application/manifest+json',
   '.png': 'image/png',
+  '.webp': 'image/webp',
   '.svg': 'image/svg+xml',
   '.m4a': 'audio/mp4',
   '.ttf': 'font/ttf',

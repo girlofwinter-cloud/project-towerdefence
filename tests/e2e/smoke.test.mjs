@@ -31,7 +31,7 @@ after(async () => {
 });
 
 test('Seite lädt ohne Fehler', async () => {
-  assert.equal(await page.title(), 'Project TowerDefence');
+  assert.equal(await page.title(), 'Das Lindenreich');
   assert.equal(await page.locator('#shop .tower-btn').count(), Object.keys(TOWER_TYPES).length);
   assert.deepEqual(errors, []);
 });
