@@ -377,3 +377,28 @@ Sieg auf der Event-Karte im Zeitfenster schaltet den Satz dauerhaft frei (`SKIN_
 - Aufwand: L
 - Idee: Nach dem Sieg am letzten Ort von Akt 1 Wende-Tafel, Land verdunkelt (`weltkarte-akt2-delta.svg`, Fluchwolken, Leuchtfeuer, Fackelweg), Albtraum-Weg öffnet Ort für Ort ab Wiese; Drache kreist und speit Feuer im 10-s-Takt (Werte in motion.json); 3-Sterne-Regel und Umschalter Normal|Albtraum entfallen.
 - Akzeptanzkriterien: Freischaltung Akt 2 per Node-Test, alte Albtraum-Fortschritte bleiben offen; Feuer kein Flächenlicht über Plaketten; nur Testserver, Mensch entscheidet Live.
+
+### B-313: Erststart: Hinweis, wie man einen Turm baut
+- Status: offen
+- Aufwand: S
+- Idee: Beim allerersten Spiel sieht man nur "Welle 1 starten", die Türme erscheinen erst nach einem Klick auf die Wiese. Ein pulsierender Bauplatz mit "Hier tippen und Turm bauen" zeigt den Weg; kein ganzes Tutorial.
+- Akzeptanzkriterien:
+  - Hinweis erscheint nur, solange noch nie ein Turm gebaut wurde, und verschwindet nach dem ersten Turm dauerhaft (Test).
+  - Er verhindert weder Bauen noch Wellenstart; alte Spielstände mit Fortschritt sehen ihn nicht.
+  - Desktop und Handy quer (844x390) lesbar; reduced motion ohne Pulsieren.
+
+### B-314: Weltkarte: "Hier starten" beim ersten Mal
+- Status: offen
+- Aufwand: S
+- Idee: Solange noch nichts gespielt wurde, steht an der Wiese "Hier starten" statt "Weiter hier".
+- Akzeptanzkriterien:
+  - Leerer Spielstand: "Hier starten"; sobald etwas gespielt wurde: "Weiter hier" (Test).
+
+### B-315: Weltkarte: dünner Schleier über jedem noch nicht gespielten Gebiet
+- Status: offen
+- Aufwand: M
+- Idee: Jedes Gebiet, das noch nie gespielt wurde, behält seinen eigenen dünnen Schleier über dem Land ringsum; beim gespielten Gebiet ist das Land klar. Ortsbilder, Plaketten und Wolken bleiben klar darüber. Nur sehr schwach: 0,18 Deckkraft über alles hat dem Menschen schon zu stark verblasst (13.12.).
+- Akzeptanzkriterien:
+  - Schleier je Ort, nur solange dort noch nie gespielt wurde (auch ohne Sieg zählt als gespielt), nur in Akt I (Test).
+  - Weiche Ränder, keine sichtbaren Kreise oder Kanten zwischen den Gebieten.
+  - Mensch nimmt Stärke und Ausdehnung vor dem Merge am Bild ab.
