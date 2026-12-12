@@ -2663,3 +2663,35 @@ test('B-311c Akt II zeichnen: save/restore ausgeglichen; reduced motion steht st
   drawWorldFx(m.ctx, L, view, 2);
   assert.equal(m.depth, 0);
 });
+
+// ---------- B-313: Erststart-Hinweis ----------
+import { drawTowerHint, TOWER_HINT_TEXT } from '../src/render.js';
+import { towerHintTile } from '../src/hud.js';
+import { createGame as hintGame, canBuild as hintCanBuild } from '../src/game.js';
+import { MAPS as HINT_MAPS } from '../src/config.js';
+
+test('B-313 Bauplatz des Hinweises ist auf jeder Karte frei und direkt am Weg', () => {
+  for (const mapId of Object.keys(HINT_MAPS)) {
+    const state = hintGame({ mapId });
+    const { col, row } = towerHintTile(state);
+    assert.ok(hintCanBuild(state, col, row).ok, mapId);
+    assert.ok([[1, 0], [-1, 0], [0, 1], [0, -1]].some(([c, r]) => state.blocked.has(`${col + c},${row + r}`)), mapId);
+  }
+});
+
+test('B-313 Hinweis zeichnen: Text, save/restore ausgeglichen, reduced motion ohne Pulsieren', () => {
+  const state = hintGame();
+  const calls = (time, reducedMotion) => {
+    const log = [];
+    const ctx = new Proxy({}, { get: (_, k) => (...a) => { log.push(`${String(k)}:${a.join(',')}`); }, set: () => true });
+    drawTowerHint(ctx, state, { reducedMotion }, time);
+    return log;
+  };
+  assert.ok(calls(0, false).some((c) => c.startsWith(`fillText:${TOWER_HINT_TEXT}`)));
+  assert.notDeepEqual(calls(0, false), calls(0.7, false));
+  assert.deepEqual(calls(0, true), calls(0.7, true));
+  const m = mockCtx();
+  drawTowerHint(m.ctx, state, {});
+  assert.equal(m.depth, 0);
+});
+

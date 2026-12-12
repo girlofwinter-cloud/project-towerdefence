@@ -1,5 +1,6 @@
 // Zeichnet den Spielzustand auf ein Canvas. Keine Spiel-Logik hier!
-import { COAST_GREY, COLS, ROWS, TILE, WIDTH, HEIGHT, FRAME_MARGIN, VIEW_WIDTH, VIEW_HEIGHT, TOWER_TYPES, MAPS, MAX_WAVES, PAINTED_STYLE, ABILITIES, RANGE_STYLE, SNOW_LIGHT, PIRATE_MOTION, RING_MENU, SELECT_RING, WATER_STYLE, LAVA_STYLE, ENEMY_STYLE, NM_ENEMY_STYLE, TUNNEL_STYLE } from './config.js';
+import { COAST_GREY, COLS, ROWS, TILE, WIDTH, HEIGHT, FRAME_MARGIN, VIEW_WIDTH, VIEW_HEIGHT, TOWER_TYPES, MAPS, MAX_WAVES, PAINTED_STYLE, ABILITIES, RANGE_STYLE, SNOW_LIGHT, PIRATE_MOTION, RING_MENU, SELECT_RING, WATER_STYLE, LAVA_STYLE, ENEMY_STYLE, NM_ENEMY_STYLE, TUNNEL_STYLE, TOWER_HINT } from './config.js';
+import { towerHintTile } from './hud.js';
 import { towerStats, enemyPath, tunnelExitWarnings, inBoatWater } from './game.js';
 import { shd } from './draw-utils.js';
 import { buildPaintedSvg, buildPaintedScene, rasterizePainted, canRasterize, extentOf, paletteFor } from './render-painted.js';
@@ -363,6 +364,7 @@ export function render(ctx, state, ui) {
   drawParticles(ctx);
   for (const fx of state.effects) drawEffectOver(ctx, fx, reduced, wailGlow);
   drawMasterOver(ctx, state, reduced); // Gewitter, Aufstieg, Treffer-Sterne, Zielstrahl, Marken
+  if (ui?.towerHint) drawTowerHint(ctx, state, ui); // B-313: über allem, nur Zeichnung (blockiert nichts)
   if (shaking) ctx.restore();
 }
 
@@ -636,6 +638,54 @@ function drawTunnelPlain(ctx, spans) {
 // An im Albtraum oder mit ui.night (Nacht-Look, B-185 schaltet ihn im Normalmodus als Belohnung ein).
 export function nightOn(state, ui) {
   return state?.mode === 'nightmare' || !!ui?.night;
+}
+
+// B-313: Erststart-Hinweis: pulsierender Bauplatz mit Pergament-Schild darüber (bei Platzmangel darunter)
+export const TOWER_HINT_TEXT = 'Hier tippen und Turm bauen';
+export function drawTowerHint(ctx, state, ui, time = now() / 1000) {
+  const tile = towerHintTile(state);
+  if (!tile) return;
+  const H = TOWER_HINT;
+  const x = (tile.col + 0.5) * TILE;
+  const y = (tile.row + 0.5) * TILE;
+  const wave = ui.reducedMotion ? 0 : (1 - Math.cos((time / H.period) * Math.PI * 2)) / 2;
+  const size = TILE * (1 + H.pulse * wave);
+  ctx.save();
+  ctx.fillStyle = H.fill;
+  ctx.fillRect(x - size / 2, y - size / 2, size, size);
+  ctx.lineJoin = 'round';
+  for (const [color, width] of [[H.ink, H.ring + 2 * H.line], [H.mark, H.ring]]) {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    ctx.strokeRect(x - size / 2, y - size / 2, size, size);
+  }
+  const font = ui.compactMotion ? H.fontCompact : H.font;
+  ctx.font = `${font}px "Lilita One", "Trebuchet MS", sans-serif`;
+  const w = (ctx.measureText(TOWER_HINT_TEXT)?.width ?? TOWER_HINT_TEXT.length * font * 0.5) + 2 * H.pad;
+  const h = font + 2 * H.pad;
+  const above = y - TILE / 2 - H.gap - h >= 0;
+  const top = above ? y - TILE / 2 - H.gap - h : y + TILE / 2 + H.gap;
+  const left = Math.max(0, Math.min(WIDTH - w, x - w / 2));
+  const edge = above ? top + h : top; // Kante zum Bauplatz hin, dort sitzt die Spitze
+  const tip = edge + (above ? H.tail : -H.tail);
+  ctx.fillStyle = H.paper;
+  ctx.strokeStyle = H.ink;
+  ctx.lineWidth = H.line;
+  ctx.beginPath();
+  ctx.roundRect(left, top, w, h, H.radius);
+  ctx.fill();
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(x - H.tail, edge);
+  ctx.lineTo(x, tip);
+  ctx.lineTo(x + H.tail, edge);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = H.ink;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(TOWER_HINT_TEXT, left + w / 2, top + h / 2);
+  ctx.restore();
 }
 
 function drawHover(ctx, state, ui) {

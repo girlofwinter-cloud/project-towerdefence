@@ -1585,6 +1585,12 @@ export const WORLD_FREE = [
   { id: 'frei-sued', at: [1515, 718], scale: 0.8, haze: true },
   { id: 'frei-west', at: [935, 545], scale: 0.8, haze: true },
 ];
+// B-313: Erststart-Hinweis am Bauplatz (reine Optik, Maße in Canvas-px; fontCompact für Touch, dort ist der Canvas verkleinert)
+export const TOWER_HINT = {
+  font: 20, fontCompact: 28, pad: 12, gap: 14, radius: 12, line: 3, tail: 9,
+  ring: 4, pulse: 0.14, period: 1.4, // Markierung: Strichbreite, Anteil des Pulsierens, Takt in s
+  paper: '#f6e7c3', ink: '#2b1a10', mark: '#ffe266', fill: 'rgba(255,226,102,0.35)', // paper-a, ink, hl
+};
 // B-311c: Maße der Weltkarte (reine Optik). safe = Szene-Ausschnitt, der immer ganz ins Fenster passt (Mitte = center),
 // yOff = Versatz der viewBox (0 -100 2400 1200). sizes je Gerät: k = Schild-Maßstab, card = Breite der Ort-Tafel (px).
 export const WORLD_VIEW = {
