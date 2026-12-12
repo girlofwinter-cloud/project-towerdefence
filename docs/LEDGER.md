@@ -1235,3 +1235,8 @@ Nachtrag: Beide Albtraum-Entwürfe als Design-Artefakt (https://claude.ai/artifa
 ## 2026-12-12 · Codex-Modellverteilung
 - Sol 6.2 für Orchestrator, Entwicklung, Review und Ideen. Terra 6.1 für Tests, Astra 6.3 für Design.
 - Denkstufe Medium für Orchestrator, Review und Design, sonst Light. Credit-Ersparnis im Projekt ungemessen.
+
+## 2026-12-12 · Codex-Rollen gestrafft
+- Orchestrator übernimmt /ideen. Reviewer prüft Risiko nach Auswirkung, Tester bekommt gezielte Prüfaufträge.
+- Testausgaben behalten den Exit-Code. Designer arbeitet im Scratchpad, der Orchestrator übernimmt die Bereitstellung.
+- 1125 Unit-Tests grün, Fehlerstatus in Bash und Zsh geprüft. Credit-Ersparnis ungemessen.

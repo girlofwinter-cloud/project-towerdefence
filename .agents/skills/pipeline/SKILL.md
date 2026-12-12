@@ -11,9 +11,11 @@ Du bist der **Orchestrator**. Du schreibst selbst keinen Spielcode, du koordinie
 1. **Auswählen:** `grep -n "^### \|Status" docs/BACKLOG.md`, dann nur die gewählten Einträge lesen. Die Pipeline nimmt nur `offen`, von oben nach unten. Ist nichts offen: `/ideen` vorschlagen und stoppen (Ideen stehen in `docs/IDEEN.md`, freigeben tut der Mensch).
 2. **Block bilden:** 3 bis 4 zusammengehörige Einträge (reine UI-, Text- oder Doku-Kleinigkeiten: bis 6) auf einem Branch `agent/<kurzname>` von `origin/main`, höchstens ca. 1000 geänderte Zeilen. **Risiko-Einträge** (Spiel-Logik, Balancing, Eingabe, Layout) laufen einzeln. **Parallele Spuren:** Unabhängige Blöcke (z. B. UI und Logik, keine gemeinsamen Dateien) dürfen gleichzeitig in eigenen Worktrees laufen, je ein Branch und ein PR.
 3. **Entwickeln:** pro Eintrag der `developer` mit vollständigem Auftrag (Akzeptanzkriterien, betroffene Dateien, Funktionen und Zeilenbereiche, passende Testdatei). Diese Stellen suchst du vorher selbst per `grep -n`, damit der developer nicht breit sucht. Lokal nur `npm test`; e2e nicht pro Eintrag. Ein Commit pro Eintrag. BACKLOG, IDEEN und LEDGER fasst er nicht an.
-4. **Prüfen am Ende des Blocks** (langsame Tests nur hier, einmal: e2e bei UI/Eingabe/Layout): `git diff --stat origin/main` und `git diff --name-only origin/main`.
-   - **Risiko** (Diff berührt `src/game.js`, `src/path.js`, `src/input.js`, `src/main.js`, `src/hud.js`, Balancing-Zahlen in `src/config.js`, `index.html`, `style.css`, oder ändert bestehende Tests über bloßes Ergänzen hinaus): `tester` und `reviewer` **einmal** über den ganzen Diff. Ist der Diff klein (höchstens ca. 50 Zeilen), nur der `reviewer` mit dem Zusatz "ohne Tester".
-   - **Sonst** (nur Zeichnen, Doku, neue Tests): kein Tester, kein Reviewer. Du prüfst selbst `npm test`, den Diff und dass kein Test gelöscht oder abgeschwächt wurde.
+4. **Prüfen am Ende des Blocks:** Diff mit dem Auftrag abgleichen und nach Auswirkung einstufen.
+   - **Risiko:** Änderungen an Spielzustand, Pfad, Balancing, Eingabe, Bedienbarkeit, Layout, Fortschritt, Speicherdaten oder bestehenden Prüfungen über bloße Ergänzungen hinaus. Bei Risiko den `reviewer` einmal über den Block hinzuziehen. Die Zahl der Zeilen entscheidet nicht über das Risiko.
+   - **Gezielte Testaufgabe:** Den `tester` vor dem Review hinzuziehen, wenn ein konkreter Randfall, ein schwer reproduzierbarer Fehler oder neues Browserverhalten unabhängig geprüft werden soll. Szenario und gewünschten Nachweis in den Auftrag schreiben. Ergänzende Tests gehören in den Diff für das Review.
+   - **Routine:** Bei Dokumentation, ergänzenden Tests oder Zeichnen ohne Auswirkung auf Bedienung oder Zustand prüft der Orchestrator den Diff selbst.
+   - UI, Eingabe und Layout einmal am Blockende lokal im Browser prüfen. Einen passenden Lauf des Testers am selben Stand übernehmen.
 5. **Muss-Punkte:** nur bei verletztem Kriterium, gebrochener Regel oder klar beeinträchtigter Spielbarkeit oder Testverlässlichkeit. Eine Nachbesserung durch den `developer`, die du selbst prüfst (tester und reviewer laufen nicht erneut). Bleibt danach etwas offen: Status `blockiert`, Ledger-Eintrag, Mensch fragen. Hinweise ohne Muss-Charakter kommen nur dann nach `docs/IDEEN.md`, wenn sie wirklich etwas ändern würden.
 6. **Abschluss:** Erledigte Einträge nach `docs/archiv/BACKLOG-fertig.md` verschieben. Ein Ledger-Eintrag für den Block, angehängt ohne die Datei zu lesen (`cat >> docs/LEDGER.md <<'EOF'`, Format im Kopf von `docs/LEDGER.md`). `npm test` selbst, committen (nie `git add -A`, Diff vorher prüfen), pushen, PR anlegen.
    Fehlt das Auditprotokoll, Tool-Aufrufe als ungemessen kennzeichnen.
@@ -32,9 +34,9 @@ Checkliste (Musik, Regal, Karten-Flags, Balancing-Flags, Turmlicht, Außenrand-K
 
 ## Token sparen
 - Verwende die konfigurierten Codex-Rollen.
-- Subagents sehen dieses Gespräch nicht: vollständiger Auftrag im Prompt (Akzeptanzkriterien, Dateien, Zeilenbereiche, `git diff --name-only`/`--stat`), bei Design der Verweis auf `docs/design/INDEX.md`.
-- Großer Eintrag in Teilen: Folgeteile per `followup_task` an **denselben** developer. e2e einmal am Ende des Blocks; tester und reviewer einmal über den ganzen Block. Kein zweiter developer parallel auf denselben Dateien.
+- Starte Subagenten ohne Gesprächshistorie und gib ihnen einen vollständigen Auftrag (Akzeptanzkriterien, Dateien, Zeilenbereiche, `git diff --name-only`/`--stat`), bei Design der Verweis auf `docs/design/INDEX.md`.
+- Großer Eintrag in Teilen: Folgeteile per `followup_task` an **denselben** developer. E2E, Tester und Reviewer nach Schritt 4 einplanen. Kein zweiter developer parallel auf denselben Dateien.
 - Berichte sind begrenzt (developer 10, tester 12, reviewer 15, designer 30 bzw. 60 Zeilen).
-- Große Dateien nie ganz lesen: Backlog, Ideen, Ledger per `grep "^### "`/`"^## "`, Tokens per `grep <name> docs/design/system/TOKENS.md`. Testausgaben kürzen: `npm test --silent 2>&1 | tail -15`.
+- Große Dateien nie ganz lesen: Backlog, Ideen, Ledger per `grep "^### "`/`"^## "`, Tokens per `grep <name> docs/design/system/TOKENS.md`. Testausgaben kürzen: `(set -o pipefail; npm test --silent 2>&1 | tail -15)`.
 - CI-Auslöser für e2e stehen in `AGENTS.md`; übersprungene Jobs zählen als grün.
 - Abschlussberichten nicht blind vertrauen: `git diff --stat` und `npm test` selbst prüfen. Bei Unklarheit fragen, nicht raten (Regeln dazu in `AGENTS.md`).
