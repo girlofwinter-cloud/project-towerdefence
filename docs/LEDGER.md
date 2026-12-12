@@ -1221,3 +1221,8 @@ Nachtrag: Beide Albtraum-Entwürfe als Design-Artefakt (https://claude.ai/artifa
 ### 2026-12-12 · orchestrator · Das Lindenreich und mobiler Einstieg
 - Spielname im Browser, App-Manifest und auf der Testseite angepasst. Das mobile Titelbild verwendet den vorhandenen Entwurf „Aufbruch in Lindenbach“.
 - Drehhinweis als Text gesetzt und Vollbild-Start als einzige Schaltfläche geprüft. Ansichten bei 320×568, 390×844 und 667×375 in Chromium geprüft.
+
+## 2026-12-12 · designer · Grand-Prix-Ring Normal als Inselpokal
+- Eine gemalte Normal-Variante mit Küstenkulisse, unverändertem grauem Kurs und bedienbarem Formelrennen mit sechs Wagen.
+- Boxengasse und Pokal belegen im Entwurf 24 zusätzliche Kacheln. 182 Bauplätze bleiben frei.
+- Entwurf im privaten Design Studio zur Abnahme. Zielankunft, Pause, Neustart, Raster und Größen bis 844 × 390 geprüft.
