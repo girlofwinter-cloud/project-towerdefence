@@ -1,0 +1,6 @@
+# Projektweite Codex-Konfiguration. Codex lädt sie nach Freigabe des Projekts.
+
+[mcp_servers.playwright]
+command = "npx"
+args = ["-y", "@playwright/mcp@latest"]
+startup_timeout_sec = 20

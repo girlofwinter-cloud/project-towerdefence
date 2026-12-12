@@ -1204,3 +1204,8 @@ Nachtrag: Beide Albtraum-Entwürfe als Design-Artefakt (https://claude.ai/artifa
 
 ## 12.12. Reste der Balancing-Tests (agent/balance-reste)
 - Ergebnis: `balanceSkip` und `balanceMaps` entfernt, zugehörige Prüfungen in `game.test.js` und `coast.test.js` gestrichen (Freigabe Mensch), Idee B-220 bereinigt, gemergte Branches gelöscht.
+
+## 2026-12-12 · Codex-Projektsetup
+- Rolle: orchestrator
+- Codex-Hooks, Playwright-MCP, Rollen- und Skillpfade eingerichtet.
+- Prüfung: Hook-Konfiguration und Skriptsyntax gültig; npm test: 1105/1106, ein Performance-Fuzz-Ausreißer.

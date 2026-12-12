@@ -12,3 +12,6 @@ test-results/
 # Rand-Kontaktbogen (tools/kontaktbogen.mjs), entsteht lokal
 kontaktbogen/
 farbvorschau/
+
+# Codex audit log is local; docs/LEDGER.md is versioned.
+.codex/ledger/
