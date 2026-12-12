@@ -1201,3 +1201,6 @@ Nachtrag: Beide Albtraum-Entwürfe als Design-Artefakt (https://claude.ai/artifa
 - Tests: test:balance 31 grün, 2 todo, 0 rot
 - Entscheidungen: Mensch 12.12.: gelöscht sind "Perfektes Spiel möglich" (ganzer Test, alle Karten), "Vulkan: perfektes Spiel möglich" und die Vulkan-Gold-Prüfung im Albtraum; Vulkan selbst durchgespielt, schaffbar.
 - Offen: kein automatischer Test prüft mehr, ob die Karten ohne Lebensverlust schaffbar sind.
+
+## 12.12. Reste der Balancing-Tests (agent/balance-reste)
+- Ergebnis: `balanceSkip` und `balanceMaps` entfernt, zugehörige Prüfungen in `game.test.js` und `coast.test.js` gestrichen (Freigabe Mensch), Idee B-220 bereinigt, gemergte Branches gelöscht.

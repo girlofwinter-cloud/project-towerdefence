@@ -621,8 +621,7 @@ Freigegeben am 28.11.2026: als B-249 bis B-252 in `docs/BACKLOG.md` (umnummerier
 - Aufwand: S
 - Idee: Nach B-217 schafft "nur Kanone + Frost" Welle 20 mit 9 Leben, weil Fledermäuse rotiert sind. Mensch entschied: erst spielen, dann nachstellen. Optionen: Totengräber stärker (hp 240, Werte-Test anpassen), wenige Fledermäuse zurück, oder Trupps (GRAVEYARD) dichter. Dazu: Simulation "ohne Türme an den Nebenwegen" fehlt.
 - Akzeptanzkriterien:
-  - Kanone + Frost verliert auf graveyard klar Leben; perfektes Spiel weiter W20 ohne Lebensverlust.
-  - Nachtfriedhof wieder in den Test „nur Kanone + Frost schafft Welle 20 auf keiner Karte ohne Lebensverlust“ aufnehmen (`CANNON_FROST_SKIP` in tests/balance/balance-4.test.js leeren; vorläufig ausgenommen seit Welle 15 nur eine Nekromantin hat, 28.11., OK des Menschen).
+  - Kanone + Frost verliert auf graveyard klar Leben.
 
 ### B-240: Kartentisch: gewählte Kachel ohne Anheben
 - Status: überholt (B-245 Kartenreihe ersetzt den Kartentisch)
