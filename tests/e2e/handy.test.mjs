@@ -178,6 +178,8 @@ test('B-137 Hochformat 390x844: Hinweis "Bitte Handy drehen" schon auf dem Start
   await page.waitForSelector('#start-screen:not([hidden])'); // B-284: Regal steht unter dem Drehhinweis
   const hint = page.locator('#rotate-hint');
   assert.ok(await hint.isVisible(), 'Hinweis sichtbar');
+  assert.equal(await hint.getByRole('heading', { level: 1 }).textContent(), 'Das Lindenreich');
+  assert.ok(await hint.locator('#fs-start').isHidden(), 'Drehhinweis ohne zusätzlichen Knopf');
   assert.match(await hint.innerText(), /Bitte Handy drehen/);
   assert.equal(await hint.locator('svg').count(), 1, 'mit Symbol');
   const top = await page.evaluate(() => document.getElementById('rotate-hint').contains(document.elementFromPoint(innerWidth / 2, innerHeight - 20)));
@@ -291,7 +293,7 @@ test('Pflicht-Start: Knopf im Hochformat, bleibt nach dem Drehen, Tippen startet
   await page.setViewportSize({ width: 844, height: 390 });
   await page.waitForTimeout(300);
   assert.ok(await btn.isVisible(), 'Knopf bleibt quer');
-  assert.ok(await page.locator('#rotate-hint .plq').isHidden(), 'quer kein "Bitte drehen"');
+  assert.ok(await page.locator('#rotate-hint .rotate-copy').isHidden(), 'quer kein "Bitte drehen"');
   assert.equal(await page.evaluate(() => document.getElementById('app').inert), true, 'Spiel gesperrt bis zum Tippen');
   const b = await btn.boundingBox();
   assert.ok(b.height >= MIN_TOUCH && b.y >= 0 && b.y + b.height <= 390, `Knopf im Bild: ${JSON.stringify(b)}`);

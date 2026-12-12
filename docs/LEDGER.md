@@ -1217,3 +1217,7 @@ Nachtrag: Beide Albtraum-Entwürfe als Design-Artefakt (https://claude.ai/artifa
 ### 2026-12-12 Weltkarte: Flüsse (Rückmeldung Mensch)
 - Flüsse entspringen im Gebirge, werden breiter, münden an der Küste, eigene Uferfarbe; Nordfluss entfällt (designer geprüft).
 - Lehre: RIV im Generator steuert auch die Deko-Verteilung, daher eigener Zeichenverlauf RIV_BILD.
+
+### 2026-12-12 · orchestrator · Das Lindenreich und mobiler Einstieg
+- Spielname im Browser, App-Manifest und auf der Testseite angepasst. Das mobile Titelbild verwendet den vorhandenen Entwurf „Aufbruch in Lindenbach“.
+- Drehhinweis als Text gesetzt und Vollbild-Start als einzige Schaltfläche geprüft. Ansichten bei 320×568, 390×844 und 667×375 in Chromium geprüft.
