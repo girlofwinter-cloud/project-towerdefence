@@ -1,5 +1,5 @@
 # Brief: Weltkarte mit Kampagne
-Stand: 12.12.2026 · Status: vorschlag
+Stand: 12.12.2026 · Status: freigegeben (V3 abgenommen 12.12.)
 
 ## Kern
 Eine gemalte Landkarte eines zusammenhängenden Reichs ersetzt das Bücherregal als Startbildschirm; der Spieler reist Ort für Ort über einen sichtbaren Weg, eine kurze rote Linie verbindet die Karten. · Stimmung: Abenteuerreise auf alter Pergament-Landkarte, gemalt und warm · Warum: Gefühl von Fortschritt und stärkerer erster Eindruck (kommerzieller Erfolg); bisher nur Sterne, Kapitel-Bücher und Kosmetik.
@@ -44,4 +44,4 @@ Der designer darf Landschaft, Orte zwischen den Karten, Wegdetails (Brücken, We
 - Variante 3 (Runde 2, Sonnet, Reihe 3 der Fläche): Basis Karte und Meer von V1 (Mensch: "am land ist es klar welche elemente da sind und auch das meer ist schöner"), ausgedünnt; aus V2 Wolkenbänke mit Namen und Schloss, Siegesfahnen, Planwagen, Goldring, Gebirgslicht; Drache Glimmer schläft in Akt 1 am Vulkan (Schatten als Vorbote), kreist in Akt 2 und speit Feuer (Mensch: Drache fliegt und speit Feuer).
 
 ## Nächster Schritt
-`/design` mit diesem Brief: Zielbild V1 (nach Brief) und V2 (frei, mutig), Desktop und Handy, Akt 1 und Akt-2-Stimmung.
+Einbau in neuer Sitzung nach BACKLOG B-311a bis B-311e (nur Testserver). Alt: `/design` mit diesem Brief: Zielbild V1 (nach Brief) und V2 (frei, mutig), Desktop und Handy, Akt 1 und Akt-2-Stimmung.

@@ -343,3 +343,33 @@ Sieg auf der Event-Karte im Zeitfenster schaltet den Satz dauerhaft frei (`SKIN_
   - `tools/design-kit/` mit README (ein Aufruf je Schritt); mindestens eine vorhandene Szene (z. B. Eiswelt) baut damit unverändert (Screenshot-Vergleich).
   - Neue Props mit Tag-/Nacht-Farbsatz, Abgleich SVG ↔ `src/props.js` per Test in `tests/` (wie B-294).
   - Ersparnis messen: Tool-Aufrufe/Tokens der nächsten Karte gegen bisherige Läufe (audit.jsonl, Ledger), sonst "ungemessen".
+
+### B-311a: Weltkarte: Story-Texte Akt 1 und Wende (Orchestrator)
+- Status: offen (Mensch 12.12.: "du schreibst die texte"), Reihenfolge 1, parallel zu B-311b möglich
+- Aufwand: S (nur Text)
+- Idee: Je Ort 2–3 Sätze vor dem ersten Start und nach dem ersten Sieg, rote Linie "Fluch breitet sich aus" (Horde fällt ein, Spur bis zur Quelle Pirateninseln, Wende: Drache Glimmer erwacht am Glutfels). Route aus `docs/design/elemente/Start-Weltkarte.md`. Ersetzt die Platzhalter in `docs/design/export/weltkarte/data.json`.
+- Akzeptanzkriterien: Texte als Daten (config.js oder eigene Datei), Mensch gibt frei; deutsch, je Tafel höchstens 3 Sätze.
+
+### B-311b: Weltkarte: Route und Freischaltung Ort für Ort (Logik)
+- Status: offen, Reihenfolge 2 (Spiel-Logik: Mensch entscheidet)
+- Aufwand: M
+- Idee: `WORLD_ROUTE` in `config.js` (Wiese → Eiswelt → Vulkan → Nachtfriedhof → Erntefest → Grand-Prix-Ring → Zwergenmine → Küstenwache → Pirateninseln; Weihnachtsdorf abseits, immer offen) ersetzt die Kapitel aus `MAP_BOOKS`; `progress.js` öffnet den nächsten Ort nach einem Sieg; Code-Schalter/Testseite öffnen weiter alles.
+- Akzeptanzkriterien: Node-Tests für Freischaltung und Spielstand-Übernahme (alte Stände: gewonnene Orte offen, nächster Ort offen); Albtraum bleibt bis B-311e auf dem bisherigen Weg erreichbar.
+
+### B-311c: Weltkarte: Startbildschirm Akt 1 (UI, nur Testserver)
+- Status: offen, Reihenfolge 3 (nach B-311b)
+- Aufwand: L
+- Idee: Weltkarte nach Bauvorlage `docs/design/elemente/Start-Weltkarte.md` ersetzt das Regal in `screens.js`: Szene `weltkarte-scene.svg`, Plaketten mit Sternen/Medaille, "Weiter hier", Wolkenbänke mit Namen und Schloss, Siegesfahnen, Planwagen, Goldring, Sternezähler, Akt-Banner, Event-Ort Weihnachtsdorf; Ort-Tafel mit "Spielen"; Handy 844/667 kleine Schilder; Animationen aus `weltkarte-motion.json` (Drache in Akt 1 nur als Schatten).
+- Akzeptanzkriterien: ganze Karte ohne Scrollen bei 1280x800, 844x390, 667x375, breite Fenster ohne leere Ränder; höchstens 2 Klicks bis "Spielen"; reduced motion stoppt Animationen; Screenshot neben Fläche V3. e2e zu Regal/Kartenblatt müssen umgestellt werden: vorher Mensch fragen (Regel 2).
+
+### B-311d: Weltkarte: Story-Tafeln im Spielablauf
+- Status: offen, Reihenfolge 4 (nach B-311a und B-311c)
+- Aufwand: M
+- Idee: Story-Tafel (Bild + Text, "Weiter"/"Überspringen") beim ersten Start eines Orts und nach dem ersten Sieg; am Ort über "Geschichte lesen" nachlesbar; gesehen-Status im Fortschritt.
+- Akzeptanzkriterien: Tafel erscheint je Ort nur einmal automatisch (Test); überspringbar per Klick und Taste; alte Spielstände laden.
+
+### B-311e: Weltkarte: Akt 2 (Albtraum-Weg, Drache Glimmer)
+- Status: offen, Reihenfolge 5 (eigene Sitzung; Spiel-Logik: Mensch entscheidet)
+- Aufwand: L
+- Idee: Nach dem Sieg am letzten Ort von Akt 1 Wende-Tafel, Land verdunkelt (`weltkarte-akt2-delta.svg`, Fluchwolken, Leuchtfeuer, Fackelweg), Albtraum-Weg öffnet Ort für Ort ab Wiese; Drache kreist und speit Feuer im 10-s-Takt (Werte in motion.json); 3-Sterne-Regel und Umschalter Normal|Albtraum entfallen.
+- Akzeptanzkriterien: Freischaltung Akt 2 per Node-Test, alte Albtraum-Fortschritte bleiben offen; Feuer kein Flächenlicht über Plaketten; nur Testserver, Mensch entscheidet Live.

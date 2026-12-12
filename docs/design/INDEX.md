@@ -60,6 +60,9 @@ Szene `vulkan-scene.svg`, `vulkan-motion.json`, `vulkan-figures/` (9 animierte T
 ## 2k. Vulkan Albtraum neu "Der Drache ist erwacht": `docs/design/export/vulkan-albtraum/`
 Delta auf 2j (Verbrannte Erde und Asche, Drache aufgerichtet +35 %, Riesenfeuer): `vulkan-albtraum-scene.svg`, `-bruecke.svg` (eigene Ebene über der Fließanimation), `-motion.json`, `-figures/` (18 Teile), Generator `vulkan-albtraum-quelle/` (`albtraum.mjs` Nachtgrade + Delta-Marken M0/M1/M2, `motion.mjs`), Vorschauen `vulkan-vorschau/`; Bauvorlage `elemente/Karte-Vulkan-Albtraum-Neu.md`; Fläche: Board "Albtraum" in https://claude.ai/artifact/XYfiBhvRN18gHe6QBL1FUo (Schalter Referenz Normal). Hindernisse (54) und Bauplätze (160) wie Normal. Neue Teile: `drache-albtraum-*` (Körper, Kopf, 2 Flügel, Schwanz), `feuer-stoss` (3 Zungen), `feuerball`, `funkenflug`, `glutwolke`, `maul-flamme`, `asche-band`, `augenpaar-glut`, `asche-flocke` (Ascheregen), `flamme-glut` (große Ruinenflammen), Aschehaufen, Stümpfe, Risse (`crack`), Schädel, Knochen, Ritter-Gerippe, Fluchgold-Glut; Nachtgrade `nacht()` (Glutnacht). Einbau offen.
 
+## 2l. Weltkarte "Das Lindenreich" V3 (B-311, Startbildschirm statt Regal): `docs/design/export/weltkarte/`
+Szene `weltkarte-scene.svg` (Akt 1), Delta `weltkarte-akt2-delta.svg` (Akt 2 Nacht/Fluch), Wolkenbänke `nebel-<ort>.svg`/`fluch-<ort>.svg`, `feuer-stoss.svg`, `weltkarte-motion.json` (Orte, Weg, Animationen, Drache Glimmer), `data.json`, `figures/` (siegesfahne, wagen, leuchtfeuer, drache, rauch), Generator `weltkarte-quelle/` (Pfade zeigen noch auf den Scratchpad), Zeichenflächen `flaeche/`; Bauvorlage `elemente/Start-Weltkarte.md`; Fläche https://claude.ai/artifact/BcMUdU6WWFHdhrKGBWgWhN (Reihe 3 = V3, abgenommen 12.12.).
+
 ## 3. Karten-Referenz (Maßstab): `docs/design/karten-referenz/`
 `STILREGELN.md` + `wiese.jpg`, `wiese-albtraum.jpg`, `nachtfriedhof.jpg`, `grandprix-albtraum.jpg`. Original-HTMLs in Claude Design nie ganz lesen.
 
@@ -149,6 +152,7 @@ Format: `.claude/skills/design/bauvorlage-format.md`. Eine Zeile je Datei (Über
 | README | Bauvorlagen Stil 1 |
 | Seite-Styleguide | (B-164): Testseite mit allen Bauteilen des Spiels auf einen Blick |
 | Start-Buecherregal | (B-284): Regal mit drei Kapitelbüchern, die Karten stecken als Lesezeichen im Fächer, vor dem Kartenblatt (B-253) |
+| Start-Weltkarte | (B-311): Weltkarte „Das Lindenreich“ als Startbildschirm, Ort für Ort, Wolkenbänke, Akt 2 mit Drache; ersetzt Start-Buecherregal |
 | Start-EndlosHintergrund | (B-264): eigener Hintergrund der Kartenauswahl im Modus Endlos (Abenddämmerung zum Horizont) |
 | Start-Kartenwahl | (C5): Startbildschirm mit Kartenkarten |
 | Start-Regal-Normal-Deko | (B-285): warmes Gegenstück zur Albtraum-Stimmung im Normal-Regal: Kleinkram in den Buchlücken, Messing und Goldprägu |

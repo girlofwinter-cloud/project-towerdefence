@@ -797,7 +797,7 @@ Freigegeben am 28.11.2026: als B-249 bis B-252 in `docs/BACKLOG.md` (umnummerier
 - Tests: keine (nur Doku/Export).
 
 ### B-311: Weltkarte mit Kampagne statt Bücherregal
-- Status: vorschlag
+- Status: freigegeben, ins Backlog (B-311a bis B-311e, 12.12.)
 - Idee: Gemalte Pergament-Landkarte eines Reichs ersetzt das Bücherregal; Weg Ort für Ort freigeschaltet (Wiese Start), kurze Story-Tafeln (rote Linie „Fluch breitet sich aus“), Event-Ort abseits, Albtraum als Akt 2. Brief: `docs/design/briefs/weltkarte-kampagne.md`.
 - Akzeptanz: alle Orte ohne Scrollen bei 1280x800/844x390/667x375; höchstens 2 Klicks bis „Spielen“; alte Spielstände laden, gewonnene Orte offen (Test); kleinste Version Akt 1 komplett.
 - Tests: Freischaltung und Spielstand-Übernahme in Node (progress), Layout per e2e.
