@@ -24,7 +24,7 @@ test('Kartenauswahl mitten im Spiel: zurück behält das Spiel, neue Karte fragt
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
   await page.goto(url);
-  await openSheet(page); // B-284: über das Regal
+  await openSheet(page);
   await page.click('.book-play');
   await page.waitForSelector('#start-screen', { state: 'hidden' });
   await page.click('#start-wave');
@@ -69,9 +69,9 @@ test('Home-Knopf im HUD: im laufenden Spiel sichtbar, Klick pausiert und öffnet
   await page.click('#menu-maps');
   await page.waitForSelector('#start-screen', { state: 'visible' });
   assert.equal(await page.evaluate(() => window.__game().paused), true);
-  // Home führt zum Regal (Normal), nicht ins Buch
-  assert.equal(await page.isVisible('.shelf-view'), true);
-  assert.equal(await page.locator('.shelf-view').evaluate((el) => el.classList.contains('nm')), false);
+  // Home führt zur Weltkarte (Akt I), ohne offene Ort-Tafel
+  assert.equal(await page.isVisible('#world-card'), false);
+  assert.equal(await page.locator('.world-acts [data-act="1"]').getAttribute('aria-checked'), 'true');
   assert.deepEqual(errors, []);
   await ctx.close();
 });

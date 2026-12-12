@@ -4,7 +4,7 @@ import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { createServer } from '../../scripts/serve.mjs';
-import { PROGRESS_KEY, START_LIVES, MAX_WAVES, MAP_BOOKS } from '../../src/config.js';
+import { PROGRESS_KEY, START_LIVES, MAX_WAVES } from '../../src/config.js';
 import { MAP_ORDER } from '../../src/progress.js';
 import { enterGame, build, openTower } from './tile.mjs';
 
@@ -38,17 +38,18 @@ after(async () => {
 
 const optionDisabled = (id) => page.locator(`#map-select option[value="${id}"]`).evaluate((o) => o.disabled);
 
-test('Fortschritt: frisch ist nur Kapitel 1 offen (Kapitel-Freischaltung)', async () => {
-  for (const id of MAP_ORDER) assert.equal(await optionDisabled(id), !(MAP_BOOKS[0].maps.includes(id) || id === 'xmas'), id); // B-306: Event-Buch immer offen
+test('Fortschritt: frisch sind nur Wiese und Weihnachtsdorf offen (Ort-Freischaltung)', async () => {
+  for (const id of MAP_ORDER) assert.equal(await optionDisabled(id), !(id === 'meadow' || id === 'xmas'), id); // B-311c: Ort für Ort; B-306: Event immer offen
 });
 
-test('Fortschritt: Sieg führt zur nächsten Karte, ohne Freischalt-Meldung, bleibt nach Neuladen', async () => {
+test('Fortschritt: Sieg öffnet den nächsten Ort mit Meldung, bleibt nach Neuladen', async () => {
   // Sieg direkt im Spielzustand setzen (das normale Spiel speichert das Ergebnis beim nächsten HUD-Update)
   await page.evaluate(([lives, wave]) => { const s = window.__game(); s.lives = lives; s.wave = wave; s.status = 'won'; }, [START_LIVES, MAX_WAVES]);
   await page.waitForSelector('#overlay:not([hidden]) .result-highlight');
   const lines = await page.locator('#overlay-progress .result-line').allTextContents();
   assert.ok(lines.includes('Neue Sterne!'), lines.join(' | '));
-  assert.ok(!lines.some((l) => l.startsWith('Neues Kapitel')), 'Kapitel 1 noch nicht komplett: keine Freischalt-Meldung');
+  assert.ok(lines.includes('Neuer Ort freigeschaltet: Eiswelt'), lines.join(' | '));
+  assert.ok(!lines.some((l) => l.startsWith('Neues Kapitel')), 'keine Kapitel-Meldung mehr');
   assert.ok(!lines.includes('Neuer Rekord!'), 'Erstes Ergebnis: keine Rekordmeldung');
   assert.equal(await optionDisabled('ice'), false);
   assert.ok(await page.evaluate((k) => localStorage.getItem(k), PROGRESS_KEY));
@@ -61,7 +62,7 @@ test('Fortschritt: Sieg führt zur nächsten Karte, ohne Freischalt-Meldung, ble
   await enterGame(page);
   await page.waitForSelector('#shop .tower-btn', { state: 'attached' });
   assert.equal(await optionDisabled('ice'), false);
-  assert.equal(await optionDisabled('fork'), true, 'Kapitel 2 bleibt zu');
+  assert.equal(await optionDisabled('volcano'), true, 'Vulkan bleibt zu');
   assert.deepEqual(errors, []);
 });
 

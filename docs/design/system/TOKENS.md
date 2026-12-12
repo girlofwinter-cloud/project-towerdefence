@@ -853,3 +853,12 @@ Farbsätze der Prop-Bibliothek (src/props.js, PROP_PALETTES in src/config.js). W
 | `book-ev-a` | `#2f6b45` | Bücher-Regal (B-306): Leder Event-Buch „Weihnachten“ hell. |
 | `book-ev-b` | `#1f4a30` | Bücher-Regal (B-306): Leder Event-Buch dunkel. |
 | `xmas-*` | siehe `docs/design/export/weihnachtsdorf/start-promo-INDEX-VORSCHLAG.md` | Weihnachts-Promo (B-306): xmas-fir-a/b, xmas-snow, xmas-snow-shade, xmas-ok-dark, xmas-bulb-1..4. |
+
+## Weltkarte (B-311)
+
+| Name | Wert | Zweck |
+|---|---|---|
+| `world-sea` / `world-sea-night` | `#a6c9bd` / `#4b5878` | Meer hinter der Szene, Akt I / II |
+| `world-route` / `world-route-nm` | `#d8362b` / `#c080ff` | Reiseweg, Akt I / II |
+
+Weitere Weltkarten-Farben (Dunst, Wolken, Fluch) und Maße: `../elemente/Start-Weltkarte.md`.

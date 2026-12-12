@@ -193,72 +193,29 @@
     </div>
 
     <!-- C5: Startbildschirm mit Kartenkarten (screens.js baut die Karten) -->
+    <!-- B-311c: Startbildschirm = Weltkarte (screens.js baut Orte und Tafel, render-world.js zeichnet die Canvas-Ebenen) -->
     <section id="start-screen" aria-labelledby="start-title" hidden>
-      <!-- B-191: Kopf-Plakette mit Symbol, Titel und Untertitel, Umschalter Normal/Albtraum (B-235: /Endlos) und Zähler (screens.js füllt) -->
-      <div class="start-head plq">
-        <span class="start-sym" aria-hidden="true"></span>
-        <div class="start-titles">
-          <h1 id="start-title" class="start-title">Project TowerDefence</h1>
-          <p class="start-sub">Hol 3 Sterne, um den Albtraum zu öffnen</p>
-        </div>
-        <div class="start-mode" role="radiogroup" aria-label="Spielmodus">
-          <button type="button" role="radio" data-mode="normal" aria-checked="true">Normal</button>
-          <button type="button" role="radio" data-mode="nightmare" aria-checked="false"><svg class="moon" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3 A9 9 0 1 0 21 14 A7 7 0 1 1 14 3 Z" fill="var(--cream)" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round"/></svg>Albtraum</button>
-          <!-- B-235: Endlos-Modus (schmal nur das Zeichen) -->
-          <button type="button" role="radio" data-mode="endless" aria-checked="false" aria-label="Endlos"><svg class="inf" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12 C9.5 7.5 3 7.5 3 12 C3 16.5 9.5 16.5 12 12 C14.5 7.5 21 7.5 21 12 C21 16.5 14.5 16.5 12 12 Z" fill="none" stroke="var(--ink)" stroke-width="5" stroke-linejoin="round"/><path d="M12 12 C9.5 7.5 3 7.5 3 12 C3 16.5 9.5 16.5 12 12 C14.5 7.5 21 7.5 21 12 C21 16.5 14.5 16.5 12 12 Z" fill="none" stroke="var(--cream)" stroke-width="2.2" stroke-linejoin="round"/></svg><span class="mode-text">Endlos</span></button>
-        </div>
-        <span class="badge-count" role="status"></span>
-        <!-- B-284: im Buch oben links „Zurück zum Regal“ (auch Esc) und der Hinweis, wenn das Register Albtraum gesperrt ist -->
-        <button type="button" id="book-back" class="wbtn" aria-label="Zurück zum Regal" title="Zurück zum Regal"><svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><path class="roof" d="M6 20 L20 7 L34 20" fill="none" stroke="#2b1a10" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 18 V33 H17 V25 H23 V33 H30 V18" fill="#fff3d2" stroke="#2b1a10" stroke-width="3" stroke-linejoin="round"/></svg></button>
-        <p class="ob-hint" role="status" hidden></p>
-        <!-- B-185/B-191: Menü „Aussehen“ (Kosmetik-Belohnungen), unten links -->
-        <button type="button" class="wbtn start-back" hidden><svg class="back-ico" width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><path d="M11 7 L5 13 L11 19 M5 13 H18 Q24 13 24 19 V21" fill="none" stroke="var(--ink)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M11 7 L5 13 L11 19 M5 13 H18 Q24 13 24 19 V21" fill="none" stroke="var(--cream)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Zurück zum Spiel</button>
-        <button type="button" class="wbtn cos-open" aria-haspopup="dialog" aria-controls="cosmetics"><svg width="26" height="26" viewBox="0 0 28 28" aria-hidden="true"><path d="M12 17 L23 5" stroke="var(--ink)" stroke-width="6" stroke-linecap="round"/><path d="M12 17 L23 5" stroke="var(--path-mid)" stroke-width="3" stroke-linecap="round"/><path d="M6 22 Q4 16 10 15 L14 19 Q13 25 6 22 Z" fill="var(--flag-red)" stroke="var(--ink)" stroke-width="2.4" stroke-linejoin="round"/></svg>Aussehen</button>
+      <div id="world">
+        <canvas class="world-base" role="img" aria-label="Gemalte Landkarte des Lindenreichs"></canvas>
+        <canvas class="world-fx" aria-hidden="true"></canvas>
+        <div class="world-places" role="navigation" aria-label="Orte"></div>
       </div>
-      <!-- B-284: Regal mit Kapitelbüchern, Karten als Lesezeichen im Fächer (screens.js shelfHtml füllt es; Bauvorlage Start-Buecherregal) -->
-      <div class="shelf-view" role="navigation" aria-label="Kapitel" hidden></div>
-      <!-- B-253/B-284 Teil B: Buch offen (Bauvorlage Start-Buecherregal „Buch offen“): Einband auf dem Holztisch, links die Zeilen der
-           Karten des Kapitels (.map-tab), rechts Vorschau, Name, Beschreibung, Ziele und Goldknopf. Register = .start-mode im Kopf. -->
-      <div class="map-book-wrap">
-        <div class="map-book">
-          <span class="book-mark" aria-hidden="true"></span><!-- Lesebändchen -->
-          <div class="book-pages">
-            <section class="page-l">
-              <p class="ob-chap"></p>
-              <h2 class="ob-title"></h2>
-              <!-- Zeile je Karte (screens.js rowHtml): <button class="map-tab ob-row" aria-pressed>Name, Punktlinie, Sterne/Abzeichen/Schloss</button> -->
-              <div class="map-tabs ob-rows" role="group" aria-label="Karten des Kapitels"></div>
-              <p class="ob-sum"></p>
-            </section>
-            <section class="page-r">
-              <div class="book-thumb"><canvas class="book-preview" width="420" height="283"></canvas><!-- LOCK_SVG wenn gesperrt --></div>
-              <h2 class="book-name"></h2>
-              <p class="book-desc ob-desc"></p>
-              <ul class="book-goals ob-goals"></ul>
-              <!-- Endlos statt Zielen: Leiste 0–75, Marken <span class="track-mark" style="left: n%">Medaille<span class="track-label">25</span></span> -->
-              <div class="book-track" hidden><div class="track-bar"><div class="track-fill"></div></div><span class="track-rec"></span></div>
-              <p class="book-hint" hidden></p>
-              <div class="book-act">
-                <button type="button" class="book-play"><svg width="24" height="26" viewBox="0 0 20 22" aria-hidden="true"><path d="M3 2 L18 11 L3 20Z" fill="currentColor" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round"/></svg><span class="long">Spielen</span><span class="short">Spielen</span></button>
-                <button type="button" class="book-new" data-run="new" hidden><span class="long">Neuer Lauf</span><span class="short">Neu</span></button>
-              </div>
-              <!-- Vorleser-Text (nicht sichtbar): Nummer, Bewertung und Stand, „Als Nächstes“, Merkmale; Band (Endlos) -->
-              <div class="ob-sr">
-                <p class="book-no"></p>
-                <div class="book-rs"><span class="book-rating"></span><span class="book-status"></span></div>
-                <div class="book-next"><b>Als Nächstes:</b> <span class="book-next-text"></span><span class="book-next-sub"></span></div>
-                <h3 class="book-goals-head">Ziele</h3>
-                <ul class="book-facts"></ul>
-                <div class="book-ribbon"></div>
-              </div>
-            </section>
-          </div>
+      <div class="start-head">
+        <button type="button" class="wbtn start-back" aria-label="Zurück zum Spiel" title="Zurück zum Spiel" hidden><svg class="back-ico" width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><path d="M11 7 L5 13 L11 19 M5 13 H18 Q24 13 24 19 V21" fill="none" stroke="var(--ink)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M11 7 L5 13 L11 19 M5 13 H18 Q24 13 24 19 V21" fill="none" stroke="var(--cream)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="wt">Zurück zum Spiel</span></button>
+        <div class="world-acts" role="radiogroup" aria-label="Akt">
+          <button type="button" role="radio" data-act="1" aria-checked="true">Akt I</button>
+          <button type="button" role="radio" data-act="2" aria-checked="false">Akt II</button>
         </div>
+        <div class="start-titles plq"><h1 id="start-title" class="start-title">Das Lindenreich</h1><p class="start-sub">Akt I · Die Horde</p></div>
+        <button type="button" class="wbtn cos-open" aria-haspopup="dialog" aria-controls="cosmetics" aria-label="Aussehen" title="Aussehen"><svg width="26" height="26" viewBox="0 0 28 28" aria-hidden="true"><path d="M12 17 L23 5" stroke="var(--ink)" stroke-width="6" stroke-linecap="round"/><path d="M12 17 L23 5" stroke="var(--path-mid)" stroke-width="3" stroke-linecap="round"/><path d="M6 22 Q4 16 10 15 L14 19 Q13 25 6 22 Z" fill="var(--flag-red)" stroke="var(--ink)" stroke-width="2.4" stroke-linejoin="round"/></svg><span class="wt">Aussehen</span></button>
       </div>
-      <div class="start-foot">
-        <p class="start-hint">Zeile wählt die Karte, „Spielen“ startet</p>
-        <p class="start-keys key"><kbd>↑</kbd> <kbd>↓</kbd> Karte · <kbd>←</kbd> <kbd>→</kbd> Modus · <kbd>Enter</kbd> spielen · Im Spiel: <kbd>1</kbd>–<kbd>5</kbd> Türme, <kbd>Leertaste</kbd> Welle, <kbd>P</kbd> Pause · alle Tasten unter ? oben rechts</p>
+      <div class="world-score">
+        <div class="badge-count plq" role="img"></div>
+        <div class="world-nm plq" role="img" hidden></div>
       </div>
+      <p class="world-banner">AKT I · DIE HORDE FÄLLT EIN</p>
+      <p class="world-hint">Ort antippen, dann auf Spielen tippen</p>
+      <div id="world-card" role="dialog" aria-labelledby="world-card-name" hidden></div>
     </section>
     <!-- B-185: Menü „Aussehen“ (screens.js baut die Zeilen aus cosmetics.js) -->
     <div id="cosmetics" role="dialog" aria-modal="true" aria-labelledby="cos-title" hidden>

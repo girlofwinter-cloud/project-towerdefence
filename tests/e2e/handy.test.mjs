@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { createServer } from '../../scripts/serve.mjs';
 import { tileCenter, enterGame, openRing, ringSettled, openSheet } from './tile.mjs';
-import { TILE, FRAME_MARGIN, VIEW_WIDTH, COLS, ROWS, MAP_BOOKS } from '../../src/config.js';
+import { TILE, FRAME_MARGIN, VIEW_WIDTH, COLS, ROWS, WORLD_ROUTE } from '../../src/config.js';
 import { MAP_ORDER } from '../../src/progress.js';
 
 const require = createRequire(import.meta.url);
@@ -214,21 +214,20 @@ test('B-137 Drehen 844x390 -> 390x844 -> zurück: Spiel pausiert mit Hinweis und
 });
 
 for (const [width, height] of [[844, 390], [932, 430], [740, 360]]) {
-  test(`Startbildschirm ${width}x${height}: ohne Scrollen, Buch, alle Reiter und Goldknopf im Fenster`, async () => {
+  test(`Startbildschirm ${width}x${height}: ohne Scrollen, alle Orte, Tafel und „Spielen“ im Fenster`, async () => {
     const ctx = await browser.newContext({ viewport: { width, height }, hasTouch: true, isMobile: true });
     const page = await ctx.newPage();
     await page.goto(url);
-    await openSheet(page); // B-284: über das Regal
+    await openSheet(page);
     const r = await page.evaluate(() => {
       const s = document.getElementById('start-screen');
-      return { sh: s.scrollHeight, ch: s.clientHeight, n: document.querySelectorAll('.map-tab').length, cur: document.querySelector('.map-tab.current')?.dataset.map,
-        cards: [...document.querySelectorAll('.map-tab, .map-book, .book-play, .start-title, #sound, .tabs-up:not([hidden]), .tabs-down:not([hidden])')]
-          .filter((e) => { const w = document.querySelector('.tabs-col.paged .map-tabs')?.getBoundingClientRect(), r = e.getBoundingClientRect(); return !w || !e.classList.contains('map-tab') || (r.bottom > w.top + 1 && r.top < w.bottom - 1); }) // B-266: nur Reiter im Blätterfenster
-          .map((e) => e.getBoundingClientRect().toJSON()) };
+      return { sh: s.scrollHeight, ch: s.clientHeight, n: document.querySelectorAll('.world-place').length,
+        cards: [...document.querySelectorAll('.wp-plate, #world-card, .book-play, .start-titles, .world-acts, #sound')]
+          .filter((e) => e.checkVisibility()).map((e) => e.getBoundingClientRect().toJSON()) };
     });
     assert.ok(r.sh <= r.ch, `Startbild scrollt: ${r.sh} > ${r.ch}`);
-    assert.equal(r.n, MAP_BOOKS.find((bk) => bk.maps.includes(r.cur)).maps.length, 'B-253: ein Reiter je Karte (B-284: des Buchs)');
-    for (const b of r.cards) assert.ok(b.left >= 0 && b.top >= 0 && b.right <= width && b.bottom <= height, JSON.stringify(b));
+    assert.equal(r.n, WORLD_ROUTE.length, 'ein Ort je Karte');
+    for (const b of r.cards) assert.ok(b.left >= -0.5 && b.top >= -0.5 && b.right <= width + 0.5 && b.bottom <= height + 0.5, JSON.stringify(b));
     await ctx.close();
   });
 }
