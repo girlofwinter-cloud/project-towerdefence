@@ -1568,6 +1568,21 @@ export const MAP_BOOKS = [
 ];
 export const MAP_BOOK_MAX = 5; // ist ein Buch voll, beginnt ein neues
 
+// B-311b: Orte der Weltkarte; Freischaltung Ort für Ort (progress.js: isSiteOpen), noch nicht verdrahtet (B-311c).
+// type 'route' = Hauptweg in dieser Reihenfolge, 'event' = immer offen, 'special' = offen ab bonusAfter gewonnenen Route-Orten.
+export const WORLD_ROUTE = [
+  { map: 'meadow', type: 'route' },
+  { map: 'ice', type: 'route' },
+  { map: 'volcano', type: 'route' },
+  { map: 'graveyard', type: 'route' },
+  { map: 'fork', type: 'route' },
+  { map: 'mine', type: 'route' },
+  { map: 'coast', type: 'route' },
+  { map: 'pirates', type: 'route' },
+  { map: 'xmas', type: 'event' },
+  { map: 'race', type: 'special', bonusAfter: 3 }, // Grand-Prix-Insel
+];
+
 // B-284: Regal-Maße der Bauvorlage Start-Buecherregal (Stufen D = Desktop, Q = Handy quer, K = Handy klein), Werte in CSS-px.
 // Reine Optik-Maße (keine Balancing-Zahlen); shelfLayout in screens.js rechnet daraus Bücher und Lesezeichen.
 // boardBottom: Abstand der Brett-Oberkante vom unteren Rand (D höchstens bei y boardY).

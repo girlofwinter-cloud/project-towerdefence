@@ -6,6 +6,8 @@ import {
   emptyProgress, loadProgress, saveProgress, recordResult, starsFor, isUnlocked, isMapOpen, mapProgress, starText, resultLines, MAP_ORDER, PLAY_ORDER, startMap, isBookUnlocked, bookIndexOf, missingForBook, sanitizeProgress, mapAfterResult,
 } from '../src/progress.js';
 import { endlessProgress, endlessUnlocked } from '../src/progress.js'; // B-233
+import { isSiteOpen, nextSite, routeStars, newlyOpenedSites } from '../src/progress.js'; // B-311b
+import { WORLD_ROUTE } from '../src/config.js'; // B-311b
 
 // Einfacher Fake-Speicher mit getItem/setItem wie localStorage.
 function fakeStorage(initial = {}) {
@@ -803,4 +805,80 @@ test('B-306 alter Spielstand verliert nichts: Sterne auf xmas, lastMap und Kapit
   assert.equal(startMap(p), 'xmas');
   saveProgress(store, p);
   assert.deepEqual(loadProgress(store).maps, p.maps);
+});
+
+// B-311b: Freischaltung Ort für Ort (Weltkarte)
+const MAIN_ROUTE = ['meadow', 'ice', 'volcano', 'graveyard', 'fork', 'mine', 'coast', 'pirates'];
+const wonSites = (...ids) => ({ maps: Object.fromEntries(ids.map((id) => [id, { bestWave: MAX_WAVES, stars: 1 }])) });
+const openSites = (p, route = WORLD_ROUTE) => route.map((s) => s.map).filter((id) => isSiteOpen(p, id, route, false));
+const win = (p, mapId, status = 'won') => recordResult(p, { mapId, status, wave: MAX_WAVES, lives: START_LIVES });
+
+test('B-311b WORLD_ROUTE: jede Karte aus MAPS genau einmal, Hauptweg in Reihenfolge', () => {
+  assert.deepEqual(WORLD_ROUTE.map((s) => s.map).sort(), Object.keys(MAPS).sort());
+  assert.deepEqual(WORLD_ROUTE.filter((s) => s.type === 'route').map((s) => s.map), MAIN_ROUTE);
+});
+
+test('B-311b frischer Stand: nur Wiese und Weihnachtsdorf offen', () => {
+  const p = emptyProgress();
+  assert.deepEqual(openSites(p), ['meadow', 'xmas']);
+  assert.equal(nextSite(p, WORLD_ROUTE, false), 'meadow');
+});
+
+test('B-311b Sieg öffnet genau den nächsten Ort, Niederlage nichts', () => {
+  const p = emptyProgress();
+  let before = structuredClone(p);
+  win(p, 'meadow', 'lost');
+  assert.deepEqual(newlyOpenedSites(before, p, WORLD_ROUTE, false), []);
+  before = structuredClone(p);
+  win(p, 'meadow');
+  assert.deepEqual(newlyOpenedSites(before, p, WORLD_ROUTE, false), ['ice']);
+  assert.equal(nextSite(p, WORLD_ROUTE, false), 'ice');
+  before = structuredClone(p);
+  win(p, 'meadow');
+  assert.deepEqual(newlyOpenedSites(before, p, WORLD_ROUTE, false), []);
+});
+
+test('B-311b alte Stände: gewonnene Orte offen, nach jedem gewonnenen der nächste', () => {
+  const p = wonSites('meadow', 'ice', 'volcano');
+  assert.equal(isSiteOpen(p, 'graveyard', WORLD_ROUTE, false), true);
+  assert.equal(isSiteOpen(p, 'fork', WORLD_ROUTE, false), false);
+  assert.equal(nextSite(p, WORLD_ROUTE, false), 'graveyard');
+  // Lücken (Kapitel-Stände): gewonnen bleibt offen, dahinter geht der nächste auf
+  const gaps = wonSites('volcano', 'coast');
+  assert.deepEqual(openSites(gaps), ['meadow', 'volcano', 'graveyard', 'coast', 'pirates', 'xmas']);
+  assert.equal(nextSite(gaps, WORLD_ROUTE, false), 'meadow');
+  assert.equal(nextSite(wonSites(...MAIN_ROUTE), WORLD_ROUTE, false), null);
+});
+
+test('B-311b Grand-Prix: offen ab 3 Route-Siegen oder mit eigenem Stern', () => {
+  assert.equal(isSiteOpen(wonSites('meadow', 'ice'), 'race', WORLD_ROUTE, false), false);
+  assert.equal(isSiteOpen(wonSites('meadow', 'ice', 'xmas'), 'race', WORLD_ROUTE, false), false);
+  const p = wonSites('meadow', 'ice');
+  const before = structuredClone(p);
+  win(p, 'volcano');
+  assert.deepEqual(newlyOpenedSites(before, p, WORLD_ROUTE, false), ['graveyard', 'race']);
+  assert.equal(isSiteOpen(wonSites('race'), 'race', WORLD_ROUTE, false), true);
+  // der Grand-Prix zählt nicht selbst für die 3 (zweiter Spezial-Ort in eigener Route)
+  const route = [...WORLD_ROUTE.filter((s) => s.map !== 'xmas'), { map: 'xmas', type: 'special', bonusAfter: 3 }];
+  assert.equal(isSiteOpen(wonSites('meadow', 'ice', 'race'), 'xmas', route, false), false);
+});
+
+test('B-311b neuer Ort in der Route sperrt keinen gewonnenen Ort', () => {
+  const p = wonSites(...MAIN_ROUTE.slice(0, 5));
+  const extra = { map: 'neu', type: 'route' }; // nicht in MAPS: selbst zu
+  const main = WORLD_ROUTE.filter((s) => s.type === 'route');
+  for (const route of [[...main.slice(0, 2), extra, ...main.slice(2)], [...main, extra]]) {
+    for (const id of MAIN_ROUTE.slice(0, 5)) assert.equal(isSiteOpen(p, id, route, false), true, id);
+    assert.equal(isSiteOpen(p, 'neu', route, false), false);
+    assert.equal(nextSite(p, route, false), 'mine');
+  }
+});
+
+test('B-311b Sternzähler zählt nur den Hauptweg, allOpen öffnet alle Orte', () => {
+  assert.deepEqual(routeStars(emptyProgress()), { sum: 0, max: 24 });
+  assert.deepEqual(routeStars(wonSites('meadow', 'ice', 'xmas', 'race')), { sum: 2, max: 24 });
+  assert.deepEqual(openSites(emptyProgress()).length, 2);
+  for (const { map } of WORLD_ROUTE) assert.equal(isSiteOpen(emptyProgress(), map, WORLD_ROUTE, true), true, map);
+  assert.equal(isSiteOpen(emptyProgress(), 'gibtsnicht', WORLD_ROUTE, true), false);
+  assert.equal(isSiteOpen(wonSites('meadow'), 'ice', [], false), false);
 });

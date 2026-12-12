@@ -350,12 +350,6 @@ Sieg auf der Event-Karte im Zeitfenster schaltet den Satz dauerhaft frei (`SKIN_
 - Idee: Je Ort 2–3 Sätze vor dem ersten Start und nach dem ersten Sieg, rote Linie "Fluch breitet sich aus" (Horde fällt ein, Spur bis zur Quelle Pirateninseln, Wende: Drache Glimmer erwacht am Glutfels). Route aus `docs/design/elemente/Start-Weltkarte.md`. Ersetzt die Platzhalter in `docs/design/export/weltkarte/data.json`.
 - Akzeptanzkriterien: Texte als Daten (config.js oder eigene Datei), Mensch gibt frei; deutsch, je Tafel höchstens 3 Sätze.
 
-### B-311b: Weltkarte: Route und Freischaltung Ort für Ort (Logik)
-- Status: offen, Reihenfolge 2 (Spiel-Logik: Mensch entscheidet)
-- Aufwand: M
-- Idee: `WORLD_ROUTE` in `config.js` (Wiese → Eiswelt → Vulkan → Nachtfriedhof → Erntefest → Zwergenmine → Küstenwache → Pirateninseln; Specials abseits: Weihnachtsdorf immer offen, Grand-Prix-Insel als Bonus-Karte nach 3 gewonnenen Orten (Mensch 12.12., Zahl in `config.js`); Mensch 12.12.: Grand-Prix passt nicht in die Story). Erweiterbar: Orte mit Typ (Route, Nebenweg, Special), freie Anker aus der Szene ersetzt die Kapitel aus `MAP_BOOKS`; `progress.js` öffnet den nächsten Ort nach einem Sieg; Code-Schalter/Testseite öffnen weiter alles.
-- Akzeptanzkriterien: Node-Tests für Freischaltung und Spielstand-Übernahme (alte Stände: gewonnene Orte offen, nächster Ort offen; ein zusätzlicher Ort in `WORLD_ROUTE` bricht keinen alten Spielstand; Grand-Prix-Insel zu bei 2, offen bei 3 Siegen, alte Stände mit Grand-Prix-Sieg: offen); Schwierigkeitssprung Erntefest → Zwergenmine prüfen (Mensch entscheidet); Albtraum bleibt bis B-311e auf dem bisherigen Weg erreichbar.
-
 ### B-311f: Weltkarte: Designer-Runde 3 Erweiterbarkeit und Grand-Prix-Insel
 - Status: fertig, V3b vom Menschen abgenommen (12.12.)
 - Aufwand: M (designer, Sonnet)
@@ -366,6 +360,7 @@ Sieg auf der Event-Karte im Zeitfenster schaltet den Satz dauerhaft frei (`SKIN_
 
 ### B-311c: Weltkarte: Startbildschirm Akt 1 (UI, nur Testserver)
 - Status: offen, Reihenfolge 3 (nach B-311b und B-311f)
+- Aus B-311b: hier von der Kapitel- auf die Ort-Freischaltung umschalten (`isSiteOpen`, `nextSite`, `routeStars`, `newlyOpenedSites` mit `structuredClone` vor `recordResult`); Kapitel-Tests in progress/screens dann nur nach Rückfrage ändern (Regel 2).
 - Aufwand: L
 - Idee: Weltkarte nach Bauvorlage `docs/design/elemente/Start-Weltkarte.md` ersetzt das Regal in `screens.js`: Szene `weltkarte-scene.svg`, Plaketten mit Sternen/Medaille, "Weiter hier", Wolkenbänke mit Namen und Schloss, Siegesfahnen, Planwagen, Goldring, Sternezähler, Akt-Banner, Event-Ort Weihnachtsdorf; Ort-Tafel mit "Spielen"; Handy 844/667 kleine Schilder; Animationen aus `weltkarte-motion.json` (Drache in Akt 1 nur als Schatten).
 - Akzeptanzkriterien: ganze Karte ohne Scrollen bei 1280x800, 844x390, 667x375, breite Fenster ohne leere Ränder; höchstens 2 Klicks bis "Spielen"; reduced motion stoppt Animationen; Screenshot neben Fläche V3. e2e zu Regal/Kartenblatt müssen umgestellt werden: vorher Mensch fragen (Regel 2).
