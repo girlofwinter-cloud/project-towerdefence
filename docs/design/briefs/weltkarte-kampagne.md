@@ -41,6 +41,7 @@ Der designer darf Landschaft, Orte zwischen den Karten, Wegdetails (Brücken, We
 
 ## Entwürfe (12.12.)
 - Fläche mit beiden Varianten: https://claude.ai/artifact/BcMUdU6WWFHdhrKGBWgWhN (V1 nach Brief: Pergament-Landkarte mit Plaketten; V2 frei: gemalte Insel im Meer mit Wolkenbänken). Wahl durch den Menschen offen.
+- Variante 3 (Runde 2, Sonnet, Reihe 3 der Fläche): Basis Karte und Meer von V1 (Mensch: "am land ist es klar welche elemente da sind und auch das meer ist schöner"), ausgedünnt; aus V2 Wolkenbänke mit Namen und Schloss, Siegesfahnen, Planwagen, Goldring, Gebirgslicht; Drache Glimmer schläft in Akt 1 am Vulkan (Schatten als Vorbote), kreist in Akt 2 und speit Feuer (Mensch: Drache fliegt und speit Feuer).
 
 ## Nächster Schritt
 `/design` mit diesem Brief: Zielbild V1 (nach Brief) und V2 (frei, mutig), Desktop und Handy, Akt 1 und Akt-2-Stimmung.
