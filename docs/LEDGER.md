@@ -1162,3 +1162,8 @@ Nachtrag: Beide Albtraum-Entwürfe als Design-Artefakt (https://claude.ai/artifa
 - Rolle designer x2 parallel in einer Fläche (https://claude.ai/artifact/BcMUdU6WWFHdhrKGBWgWhN): V1 Sonnet nach Brief (Pergament, Plaketten, Akt 2 lila Fluchnebel), V2 Opus frei (Insel im Meer, Wolkenbänke, Fahnen, Planwagen, Fluchadern). Je 1 Runde.
 - Verbrauch laut Agent-Abschluss: V1 Sonnet 297.438 Tokens, 82 Tool-Aufrufe, 20,4 min; V2 Opus 296.985 Tokens, 79 Tool-Aufrufe, 19,8 min.
 - Brief korrigiert: Erntefest statt Zangenangriff, Zwei Fronten gelöscht. Wahl der Variante beim Menschen; Quellen im Scratchpad (weltkarte/v1, weltkarte/v2), Übernahme nach docs/design/export/ nach der Wahl.
+
+## Weltkarte Variante 3 (Branch agent/design-weltkarte-v3, 12.12.)
+- Rolle designer (Sonnet), Runde 2 (letzte): Austausch V1/V2 (je ca. 5k Tokens), dann V3 auf V1-Karte mit V2-Elementen, Drache fliegt und speit Feuer (Takt aus VOLCANO_MOTION).
+- Verbrauch Bau V3 laut Agent-Abschluss: ca. 176k Tokens (478.484 kumuliert minus 302.787), 44 Tool-Aufrufe, 12,4 min.
+- Offen: .dc.html nur im Mini-Renderer geprüft; Quellen im Scratchpad (weltkarte/v3), Übernahme nach docs/design/export/ nach Abnahme.
