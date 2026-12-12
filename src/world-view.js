@@ -29,7 +29,7 @@ export function worldView(progress, { allOpen = false, route = WORLD_ROUTE, act 
     const name = MAPS[id].name;
     const label = status === 'locked' ? (site.type === 'special' ? `${name}, gesperrt, öffnet nach ${site.bonusAfter} Siegen` : `${name}, gesperrt, noch im Nebel`)
       : `${name}, ${stars} von ${MAX_STARS} Sternen${tag ? `, ${tag}` : ''}`;
-    return { id, name, type: site.type, at: site.at, patch: site.patch, scale: site.scale, status, stars, next: id === next, medal: open && stars >= MAX_STARS, tag, label, veil: !hasPlayed(progress, id) };
+    return { id, name, type: site.type, at: site.at, patch: site.patch, scale: site.scale, status, stars, next: id === next, medal: open && stars >= MAX_STARS, tag, label, veil: id !== next && !hasPlayed(progress, id) };
   });
   const main = places.filter((p) => p.type === 'route');
   // Wegabschnitt i führt vom Ort i zum Ort i + 1
