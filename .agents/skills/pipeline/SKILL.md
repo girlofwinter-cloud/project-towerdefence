@@ -16,6 +16,7 @@ Du bist der **Orchestrator**. Du schreibst selbst keinen Spielcode, du koordinie
    - **Sonst** (nur Zeichnen, Doku, neue Tests): kein Tester, kein Reviewer. Du prüfst selbst `npm test`, den Diff und dass kein Test gelöscht oder abgeschwächt wurde.
 5. **Muss-Punkte:** nur bei verletztem Kriterium, gebrochener Regel oder klar beeinträchtigter Spielbarkeit oder Testverlässlichkeit. Eine Nachbesserung durch den `developer`, die du selbst prüfst (tester und reviewer laufen nicht erneut). Bleibt danach etwas offen: Status `blockiert`, Ledger-Eintrag, Mensch fragen. Hinweise ohne Muss-Charakter kommen nur dann nach `docs/IDEEN.md`, wenn sie wirklich etwas ändern würden.
 6. **Abschluss:** Erledigte Einträge nach `docs/archiv/BACKLOG-fertig.md` verschieben. Ein Ledger-Eintrag für den Block, angehängt ohne die Datei zu lesen (`cat >> docs/LEDGER.md <<'EOF'`, Format im Kopf von `docs/LEDGER.md`). `npm test` selbst, committen (nie `git add -A`, Diff vorher prüfen), pushen, PR anlegen.
+   Fehlt das Auditprotokoll, Tool-Aufrufe als ungemessen kennzeichnen.
    **Messung (eine Zeile im Ledger-Eintrag):** Tool-Aufrufe je Agent seit Blockbeginn, damit Ersparnis später belegbar ist (Token selbst werden nicht geloggt): `node -e "const fs=require('fs');const c={};for(const l of fs.readFileSync('.codex/ledger/audit.jsonl','utf8').split('\\n')){if(!l)continue;let e;try{e=JSON.parse(l)}catch{continue}if(e.event==='PostToolUse'&&e.ts>=process.argv[1])c[e.agent]=(c[e.agent]||0)+1}console.log(JSON.stringify(c))" <Startzeit-ISO>`. Bei Design-Aufträgen dazu: Anteil Teile mit Index-ID statt "neu" aus dem designer-Bericht.
 7. **Merge:** Du mergst selbst (`gh pr merge --merge`, nie `--admin`, nie Force), wenn **alle** Bedingungen gelten: CI grün; der PR ändert nicht `.codex/`, `.github/`, `package.json`, `package-lock.json`; kein Test gelöscht oder abgeschwächt (angepasste Optik-Zähltests nach AGENTS.md Regel 2 sind erlaubt, wenn der PR sie nennt); bei Risiko liegt ein `APPROVE` ohne Muss-Punkte vor; keine Spiel-Logik- oder Balancing-Änderung, die der Mensch nicht freigegeben hat. Sonst bleibt der PR offen und du nennst dem Menschen den Grund in einer Zeile.
 8. **Nach dem Merge:** lokales `main` aktualisieren, kurz melden (PR-Nummer, was neu ist). Live geht es über die Pages-Pipeline.
@@ -30,9 +31,9 @@ Checkliste (Musik, Regal, Karten-Flags, Balancing-Flags, Turmlicht, Außenrand-K
 - Alles, was `blockiert` ist oder bei dem ein Muss-Punkt bleibt.
 
 ## Token sparen
-- Modelle: Subagents laufen mit Sonnet (Frontmatter). **Nie Opus**, auch nicht per Override. Haiku nur für reine Text-/Doku-Einträge ohne Code. Ledger und Archiv erledigst du selbst per `grep`/`cat >>`.
+- Verwende die konfigurierten Codex-Rollen.
 - Subagents sehen dieses Gespräch nicht: vollständiger Auftrag im Prompt (Akzeptanzkriterien, Dateien, Zeilenbereiche, `git diff --name-only`/`--stat`), bei Design der Verweis auf `docs/design/INDEX.md`.
-- Großer Eintrag in Teilen: Folgeteile per `SendMessage` an **denselben** developer. e2e einmal am Ende des Blocks; tester und reviewer einmal über den ganzen Block. Kein zweiter developer parallel auf denselben Dateien.
+- Großer Eintrag in Teilen: Folgeteile per `followup_task` an **denselben** developer. e2e einmal am Ende des Blocks; tester und reviewer einmal über den ganzen Block. Kein zweiter developer parallel auf denselben Dateien.
 - Berichte sind begrenzt (developer 10, tester 12, reviewer 15, designer 30 bzw. 60 Zeilen).
 - Große Dateien nie ganz lesen: Backlog, Ideen, Ledger per `grep "^### "`/`"^## "`, Tokens per `grep <name> docs/design/system/TOKENS.md`. Testausgaben kürzen: `npm test --silent 2>&1 | tail -15`.
 - CI-Auslöser für e2e stehen in `AGENTS.md`; übersprungene Jobs zählen als grün.
