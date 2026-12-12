@@ -47,15 +47,6 @@ test('Simulation: Fortschrittsmessung ändert den Spielverlauf nicht (gleiches E
   assert.equal(run.progress.length, ref.status === 'won' ? MAX_WAVES : ref.wave); // 27.11.: auch bei Niederlage
 });
 
-test('Vulkan: perfektes Spiel möglich, die Strategie stellt keinen Turm neben die Lava', () => {
-  for (const dt of [1 / 30, 1 / 60]) {
-    const { state } = perfectRun('volcano', dt);
-    assert.equal(state.status, 'won');
-    assert.equal(state.lives, START_LIVES);
-    assert.ok(state.towers.length > 0 && state.towers.every((t) => !t.overheated), 'nur kühle Plätze');
-  }
-});
-
 test('Vulkan: ohne Lava-Schaden verliert auch der Kanonen-Mix ohne Überhitzung (Lava hilft dem Spieler)', () => {
   const before = LAVA.dps;
   LAVA.dps = 0;

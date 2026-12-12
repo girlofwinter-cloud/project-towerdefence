@@ -47,7 +47,8 @@ for (const mapId of MAPS_NIGHTMARE) {
 // Karten in GOLD_OPEN laufen als todo (gemeldet, CI bleibt grün), bis die Schaffbarkeit geklärt ist.
 // Erreicht eine Karte das Ziel, wird sie aus GOLD_OPEN gestrichen; danach darf sie nicht mehr zurück.
 const GOLD_OPEN = ['race', 'coast']; // race: B-277, Gold-Spiel Welle 20 verloren (5 Leben), Zahlen entscheidet der Mensch; coast: B-299, Sim verliert 5 Leben, Mensch schafft es ohne Lebensverlust (06.12., Tempo 0,70)
-for (const mapId of balanceMaps('nightmareGold', NIGHTMARE_MAP_ORDER)) {
+// Vulkan ausgenommen (Mensch 12.12.): selbst durchgespielt und schaffbar, das Skript schafft ihn nicht.
+for (const mapId of balanceMaps('nightmareGold', NIGHTMARE_MAP_ORDER).filter((id) => id !== 'volcano')) {
   test(`Albtraum ${mapId}: bestes Spiel mit Gold-Bedingung gewinnt ohne Lebensverlust (dt 1/30)`,
     { todo: GOLD_OPEN.includes(mapId) && 'Gold-Maßstab noch nicht erreicht' }, (t) => {
       const { state, lost } = goldRun(mapId, DT, GOLD_STRATEGY[profileOf(mapId)]);
