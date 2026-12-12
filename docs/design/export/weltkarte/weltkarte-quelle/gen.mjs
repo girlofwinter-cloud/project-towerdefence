@@ -117,8 +117,35 @@ const RIV = [
   [[820, 345], [765, 380], [690, 400], [600, 425], [500, 450]],
   [[1540, 150], [1560, 100], [1570, 60], [1575, 0]],
 ];
+// Gezeichnet wird ein eigener Verlauf; RIV bleibt für Abstände und Brücken, damit die übrige Deko gleich bleibt
+const RIV_BILD = [
+  [[1296, 312], [1326, 372], [1275, 480], [1335, 620], [1300, 720], [1350, 830], [1335, 935], [1330, 1010]],
+  [[722, 268], [768, 352], [690, 400], [600, 425], [500, 450]],
+];
 const rivers = RIV.map((pts) => smooth(pts));
-rivers.forEach((d) => { L.push(path(d, 'none', { stroke: INK, 'stroke-width': 17, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' })); L.push(path(d, 'none', { stroke: '#7fd0e6', 'stroke-width': 11, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' })); L.push(path(d, 'none', { stroke: '#dff6fb', 'stroke-width': 3, 'stroke-linecap': 'round', opacity: 0.8, 'stroke-dasharray': '16 22' })); });
+// Flüsse werden zur Mündung breiter und enden genau an der Küste; der Anfang liegt unter einem Berg.
+// Eigene Wasserfarbe und Uferlinie, damit sie nicht wie Wege aussehen.
+const WASSER = '#6cc4e0', UFER = '#2a6780';
+RIV_BILD.forEach((pts) => {
+  const pl = sample(pts, false, 40), out = pl.findIndex(([x, y]) => !inside(landPoly, x, y));
+  const run = out < 0 ? pl : pl.slice(0, out), [ex, ey] = run[run.length - 1];
+  const q = run.findLast(([x, y]) => Math.hypot(x - ex, y - ey) > 34) ?? run[0];
+  const len = Math.hypot(ex - q[0], ey - q[1]) || 1, ux = (ex - q[0]) / len, uy = (ey - q[1]) / len;
+  const P = (along, side) => `${f(ex + ux * along - uy * side)} ${f(ey + uy * along + ux * side)}`;
+  const body = run.filter(([x, y]) => Math.hypot(x - ex, y - ey) > 24);
+  const bank = (sign) => body.map(([x, y], i) => {
+    const [ax, ay] = body[Math.max(0, i - 1)], [bx, by] = body[Math.min(body.length - 1, i + 1)];
+    const l = Math.hypot(bx - ax, by - ay) || 1, h = (2.5 + 6.5 * i / (body.length - 1)) * sign;
+    return `${f(x - (by - ay) / l * h)} ${f(y + (bx - ax) / l * h)}`;
+  });
+  const li = bank(1), re = bank(-1), rund = { stroke: UFER, 'stroke-width': 3, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' };
+  L.push(path(`M${[...li, ...[...re].reverse()].join('L')}Z`, WASSER));
+  L.push(path(`M${li.join('L')}`, 'none', rund), path(`M${re.join('L')}`, 'none', rund));
+  L.push(path('M' + body.map(([x, y]) => `${f(x)} ${f(y)}`).join('L'), 'none', { stroke: '#dff6fb', 'stroke-width': 2.5, 'stroke-linecap': 'round', opacity: 0.8, 'stroke-dasharray': '5 48' }));
+  const bankA = `M${P(-30, 9)}Q${P(-9, 10)} ${P(2, 21)}`, bankB = `M${P(-30, -9)}Q${P(-9, -10)} ${P(2, -21)}`;
+  L.push(path(`${bankA}Q${P(9, 0)} ${P(2, -21)}Q${P(-9, -10)} ${P(-30, -9)}Z`, WASSER));
+  L.push(path(bankA, 'none', rund), path(bankB, 'none', rund), path(`M${P(-4, 6)}Q${P(3, 0)} ${P(-4, -6)}`, 'none', { stroke: '#dff6fb', 'stroke-width': 2.5, 'stroke-linecap': 'round' }));
+});
 const trimNeu = ROUTE_NEU.map((seg, i) => {
   const [a, b] = [ORDER_NEU[i], ORDER_NEU[i + 1]]; const pl = sample(seg, false, 14);
   const outside = pl.filter(([x, y]) => [a, b].every((id) => { const [px, py] = P[id], [rx, ry] = patchR(id); return ((x - px) / rx) ** 2 + ((y - py) / ry) ** 2 > 1; }));

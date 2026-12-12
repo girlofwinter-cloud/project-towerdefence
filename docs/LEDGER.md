@@ -1213,3 +1213,7 @@ Nachtrag: Beide Albtraum-Entwürfe als Design-Artefakt (https://claude.ai/artifa
 - Developer und Orchestrator haben den PNG-Export aus B-312 vereinheitlicht. Die restlichen Werkzeuge und Props bleiben offen.
 - 1109 Unit-Tests grün. Eiswelt und Ausschnitt bei Faktor 2 mit altem Export bytegleich.
 - Tool-Aufrufe und Ersparnis ungemessen, kein Auditprotokoll im Worktree.
+
+### 2026-12-12 Weltkarte: Flüsse (Rückmeldung Mensch)
+- Flüsse entspringen im Gebirge, werden breiter, münden an der Küste, eigene Uferfarbe; Nordfluss entfällt (designer geprüft).
+- Lehre: RIV im Generator steuert auch die Deko-Verteilung, daher eigener Zeichenverlauf RIV_BILD.
