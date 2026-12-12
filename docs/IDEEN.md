@@ -795,3 +795,9 @@ Freigegeben am 28.11.2026: als B-249 bis B-252 in `docs/BACKLOG.md` (umnummerier
 - Idee: Vulkan (`volcano`) komplett neu gemalt, Thema Feuerdrachen, Lava und Schatz, Stimmung wie heutiger Vulkan, Licht designer frei, mutig; Weg/Bauplätze/Balancing bleiben, Story vom designer, Albtraum frei als schwerere Version. Brief: `docs/design/briefs/vulkan-neu.md`.
 - Akzeptanz: Eingang, Ziel und Weg auf den ersten Blick klar; Qualität wie Eiswelt neu; geprüft bei 1280/1920/2560/844; Welle 20 ohne Lebensverlust möglich, Mensch entscheidet nach Spieltest.
 - Tests: keine (nur Doku/Export).
+
+### B-311: Weltkarte mit Kampagne statt Bücherregal
+- Status: vorschlag
+- Idee: Gemalte Pergament-Landkarte eines Reichs ersetzt das Bücherregal; Weg Ort für Ort freigeschaltet (Wiese Start), kurze Story-Tafeln (rote Linie „Fluch breitet sich aus“), Event-Ort abseits, Albtraum als Akt 2. Brief: `docs/design/briefs/weltkarte-kampagne.md`.
+- Akzeptanz: alle Orte ohne Scrollen bei 1280x800/844x390/667x375; höchstens 2 Klicks bis „Spielen“; alte Spielstände laden, gewonnene Orte offen (Test); kleinste Version Akt 1 komplett.
+- Tests: Freischaltung und Spielstand-Übernahme in Node (progress), Layout per e2e.

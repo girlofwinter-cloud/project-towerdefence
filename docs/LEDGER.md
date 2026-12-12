@@ -1147,3 +1147,8 @@ Nachtrag: Beide Albtraum-Entwürfe als Design-Artefakt (https://claude.ai/artifa
 - Rolle developer: Szenen aus Export erzeugt (tools/gen-vulkan-scene.mjs -> src/scenes/volcano*-scene.js), Bewegung src/painted-volcano.js (Lava-Fließen, Brücke als eigene Ebene, Drache mit Feuer-Takt 10 s), config.js (54 Hindernisse, Albtraum +4 Drachenlager, VOLCANO_MOTION), flagSide 'above' für die Fahne, Lava-Glühen und nm-maps/volcano.js der allgemeinen Schicht entfallen.
 - Angepasste Optik-/Zähltests (alte Albtraum-Deko, Risse, Tageseffekte entfallen): nm-maps-k3 (B-199/B-203 entfernt), render (volcano aus B-261-Listen), painted (160 Bauplätze, Cache-/Szenen-Tests auf mine/graveyard), screens (Thumb graveyard); game (54 Hindernisse, Ausnahme Tornähe, Meldung); neu tests/volcano-glutfels.test.js.
 - Offen: test:balance rot für Vulkan (Albtraum Gold-Spiel, Perfektes Spiel Welle 20 mit 8 von 10 Leben, Strategie ohne Turm an Lava); nicht abgeschwächt, Entscheidung Mensch. Nur Testserver, nicht mergen.
+
+## Brief Weltkarte mit Kampagne (Branch agent/brief-weltkarte, 12.12.)
+- Rolle orchestrator: /grillme, Brief `docs/design/briefs/weltkarte-kampagne.md`, IDEEN B-311 (vorschlag).
+- Entscheidungen Mensch 12.12.: Weltkarte ersetzt Regal, Ort für Ort, ein Land, Reihenfolge nach Geografie mit Wiese als Start, Albtraum als Akt 2 nach Akt-1-Ende, Event-Ort abseits, Pergament-Look, V1 + V2, Texte vom Orchestrator.
+- Nur Doku, keine Tests nötig.
