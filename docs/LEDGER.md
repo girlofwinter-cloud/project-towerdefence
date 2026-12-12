@@ -1202,6 +1202,10 @@ Nachtrag: Beide Albtraum-Entwürfe als Design-Artefakt (https://claude.ai/artifa
 - Entscheidungen: Mensch 12.12.: gelöscht sind "Perfektes Spiel möglich" (ganzer Test, alle Karten), "Vulkan: perfektes Spiel möglich" und die Vulkan-Gold-Prüfung im Albtraum; Vulkan selbst durchgespielt, schaffbar.
 - Offen: kein automatischer Test prüft mehr, ob die Karten ohne Lebensverlust schaffbar sind.
 
+### 2026-12-12 B-311c Weltkarte als Startbildschirm
+- Weltkarte ersetzt das Regal, Freischaltung Ort für Ort, Umschalter Akt I | Akt II (Albtraum-Ansicht), Ziele in der Ort-Tafel.
+- Mensch freigegeben: Regal-e2e ersetzt (regal-waechst entfällt), progress/buttons auf Ort-Freischaltung umgestellt; Merge bei grüner CI.
+- Lehre: bricht ein Umbau alte e2e absehbar, keine volle Suite verlangen (teuer durch Zeitgrenzen).
 ## 12.12. Reste der Balancing-Tests (agent/balance-reste)
 - Ergebnis: `balanceSkip` und `balanceMaps` entfernt, zugehörige Prüfungen in `game.test.js` und `coast.test.js` gestrichen (Freigabe Mensch), Idee B-220 bereinigt, gemergte Branches gelöscht.
 
@@ -1209,6 +1213,10 @@ Nachtrag: Beide Albtraum-Entwürfe als Design-Artefakt (https://claude.ai/artifa
 - Developer und Orchestrator haben den PNG-Export aus B-312 vereinheitlicht. Die restlichen Werkzeuge und Props bleiben offen.
 - 1109 Unit-Tests grün. Eiswelt und Ausschnitt bei Faktor 2 mit altem Export bytegleich.
 - Tool-Aufrufe und Ersparnis ungemessen, kein Auditprotokoll im Worktree.
+
+### 2026-12-12 Weltkarte: Flüsse (Rückmeldung Mensch)
+- Flüsse entspringen im Gebirge, werden breiter, münden an der Küste, eigene Uferfarbe; Nordfluss entfällt (designer geprüft).
+- Lehre: RIV im Generator steuert auch die Deko-Verteilung, daher eigener Zeichenverlauf RIV_BILD.
 ## 2026-12-12 · Codex-Projektsetup
 - Rolle: orchestrator
 - Codex-Hooks, Playwright-MCP, Rollen- und Skillpfade eingerichtet.

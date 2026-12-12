@@ -100,11 +100,11 @@ test('B-096 Desktop 1280x800: Turmkarten-Kürzel und "P drücken" sichtbar, kein
   assert.equal(kbdVisible, await page.locator('.tower-btn').count());
   assert.match(text, /P drücken/);
   assert.doesNotMatch(text, /Tippe/);
-  // Sichtbare Spiel-UI ohne Emoji; Kartenliste frisch: Kapitel 2 und 3 gesperrt (8 Karten, B-298: Küstenwache in Kapitel 3, B-302: Weihnachtsdorf)
+  // Sichtbare Spiel-UI ohne Emoji; Kartenliste frisch: nur Wiese und Weihnachtsdorf offen (B-311c: Ort-Freischaltung)
   const ui = await page.evaluate(() => document.querySelector('#app').innerText
     + [...document.querySelectorAll('#map-select option')].map((o) => o.textContent).join(' '));
   assert.doesNotMatch(ui, /\p{Extended_Pictographic}/u);
   const locked = await page.$$eval('#map-select option', (os) => os.filter((o) => /\(gesperrt\)/.test(o.textContent)).length);
-  assert.equal(locked, 6); // Zwei Fronten entfallen; B-306: Weihnachtsdorf (Event-Buch) ist immer offen
+  assert.equal(locked, 8); // 10 Karten, offen: Wiese (Start) und Weihnachtsdorf (Event)
   await ctx.close();
 });

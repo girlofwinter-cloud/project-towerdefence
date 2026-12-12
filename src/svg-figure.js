@@ -58,9 +58,9 @@ export function withAlpha(color, a) {
 }
 
 // ---------- Pfad-Leser (SVG path d -> absolute Befehle) ----------
-// Unterstützt M L H V Q C A Z (groß und klein), wie sie im Entwurf vorkommen.
+// Unterstützt M L H V Q T C A Z (groß und klein), wie sie im Entwurf vorkommen.
 export function parsePathD(d) {
-  const tok = d.match(/[MLHVQCAZmlhvqcaz]|-?(?:\d+\.?\d*|\.\d+)(?:e-?\d+)?/g) || [];
+  const tok = d.match(/[MLHVQTCAZmlhvqtcaz]|-?(?:\d+\.?\d*|\.\d+)(?:e-?\d+)?/g) || [];
   const out = [];
   let i = 0, cmd = '', x = 0, y = 0, sx = 0, sy = 0;
   const num = () => parseFloat(tok[i++]);
@@ -85,6 +85,11 @@ export function parsePathD(d) {
       const ox = rel ? x : 0, oy = rel ? y : 0;
       const x1 = ox + num(), y1 = oy + num();
       x = ox + num(); y = oy + num(); out.push(['Q', x1, y1, x, y]);
+    } else if (C === 'T') {
+      // Fortsetzung einer Q-Kurve: Steuerpunkt am vorigen gespiegelt (ohne vorige Q: aktueller Punkt)
+      const last = out.at(-1);
+      const x1 = last?.[0] === 'Q' ? 2 * x - last[1] : x, y1 = last?.[0] === 'Q' ? 2 * y - last[2] : y;
+      x = (rel ? x : 0) + num(); y = (rel ? y : 0) + num(); out.push(['Q', x1, y1, x, y]);
     } else if (C === 'C') {
       const ox = rel ? x : 0, oy = rel ? y : 0;
       const x1 = ox + num(), y1 = oy + num(), x2 = ox + num(), y2 = oy + num();

@@ -256,6 +256,22 @@ export function newlyOpenedSites(before, after, route = WORLD_ROUTE, allOpen = A
   return route.map((s) => s.map).filter((id) => isSiteOpen(after, id, route, allOpen) && !isSiteOpen(before, id, route, allOpen));
 }
 
+// B-311c: wie startMap, aber mit der Freischaltung Ort für Ort: zuletzt gewählte Karte, falls ihr Ort offen ist;
+// sonst der nächste Ort des Hauptwegs, sind alle gewonnen der letzte offene.
+export function siteStartMap(progress, allOpen = ALL_MAPS_OPEN, route = WORLD_ROUTE) {
+  const p = progress ?? emptyProgress();
+  if (isSiteOpen(p, p.lastMap, route, allOpen)) return p.lastMap;
+  return nextSite(p, route, allOpen) ?? routeSites(route).filter((s) => isSiteOpen(p, s.map, route, allOpen)).at(-1).map;
+}
+
+// B-311c: wie mapAfterResult: nach einem Sieg auf dem Hauptweg der folgende Ort, falls offen; sonst bleibt die Karte.
+export function siteAfterResult(progress, mapId, status, allOpen = ALL_MAPS_OPEN, route = WORLD_ROUTE) {
+  const main = routeSites(route);
+  const i = main.findIndex((s) => s.map === mapId);
+  const next = i >= 0 ? main[i + 1]?.map : null;
+  return status === 'won' && next && isSiteOpen(progress, next, route, allOpen) ? next : mapId;
+}
+
 // Karte beim Öffnen des Spiels (B-101): zuletzt gewählte, falls freigeschaltet;
 // sonst die erste offene Karte ohne Stern in PLAY_ORDER, sind alle gewonnen die letzte offene.
 export function startMap(progress) {
@@ -351,12 +367,15 @@ function recordEndless(progress, mapId, wave, retried) {
 // Texte fürs Overlay am Spielende (B-094): erste Zeile Rekord und Sterne, danach Hervorhebungen.
 // before = Stand der Karte vor recordResult. Beim ersten Ergebnis ist jeder Rekord „neu“: keine Meldung.
 // mapsOpen (ALL_MAPS_OPEN): alle Karten sind ohnehin offen, also keine Freischalt-Meldung.
-export function resultLines(progress, mapId, res, before = { bestWave: 0, stars: 0 }, { mapsOpen = false } = {}) {
+export function resultLines(progress, mapId, res, before = { bestWave: 0, stars: 0 }, { mapsOpen = false, opened } = {}) {
   const p = mapProgress(progress, mapId);
   const lines = [`Rekord: Welle ${p.bestWave} · ${starText(p.stars)}`];
   if (res.newRecord && before.bestWave > 0) lines.push('Neuer Rekord!');
   if (res.newStars) lines.push('Neue Sterne!');
-  if (res.unlockedMap && !mapsOpen) {
+  // B-311c: opened = neu aufgegangene Orte (newlyOpenedSites); dann ersetzt das die Kapitel-Meldung
+  if (opened) {
+    if (!mapsOpen) for (const id of opened) lines.push(`Neuer Ort freigeschaltet: ${MAPS[id].name}`);
+  } else if (res.unlockedMap && !mapsOpen) {
     const b = MAP_BOOKS[bookIndexOf(res.unlockedMap)];
     lines.push(b ? `Neues Kapitel freigeschaltet: Kapitel ${bookIndexOf(res.unlockedMap) + 1} „${b.title}“` : `Neue Karte freigeschaltet: ${MAPS[res.unlockedMap].name}`);
   }

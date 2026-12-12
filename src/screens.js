@@ -12,6 +12,9 @@ import { createGame } from './game.js';
 import { drawTowerFigure, towerFootY } from './render-towers.js';
 import { buildPaintedSvg, rasterizePainted, paletteFor } from './render-painted.js';
 import { rasterizeSceneThumb, sceneGround, sceneFor } from './painted-pirates.js'; // B-289: Karten mit fertiger Szene-SVG
+import { worldView, worldBadges, worldLayout, placeBox, cardPosition, cardView } from './world-view.js'; // B-311c
+import { drawWorldBase, drawWorldFx } from './render-world.js';
+import { WORLD_ACT1_TITLE, WORLD_ACT2_TITLE } from './world-story.js';
 
 export const STAR_COUNT = STAR_LIVES_SHARE.length;
 
@@ -891,466 +894,252 @@ export function endlessTrackView(bestWave, badge = 0) {
 
 // ---------- Startbildschirm (DOM): Buch mit Reitern (B-253) ----------
 // Ein Reiter wählt die Karte, der Goldknopf führt bookView.primary aus, Doppelklick auf einen offenen Reiter startet.
-export function mountStartScreen(root, opts) {
-  const tabs = root.querySelector('.map-tabs');
-  const book = root.querySelector('.map-book');
-  const pagesEl = root.querySelector('.book-pages');
-  const q = (sel) => book?.querySelector(sel);
-  const playBtn = q('.book-play');
-  const newBtn = q('.book-new');
-  const ribbonEl = q('.book-ribbon');
-  const modeBar = root.querySelector('.start-mode');
-  const counter = root.querySelector('.badge-count');
-  const endlessBtn = modeBar?.querySelector('button[data-mode="endless"]');
-  if (endlessBtn && !(opts.endlessReady ?? true)) {
-    endlessBtn.setAttribute('aria-disabled', 'true');
-    endlessBtn.setAttribute('aria-label', 'Endlos, kommt bald');
-    endlessBtn.title = ENDLESS_SOON;
-    endlessBtn.classList.add('soon');
-  }
-  // Knopf „Zurück zum Spiel“: nur sichtbar, wenn die Auswahl aus einem Spiel heraus geöffnet wurde
-  const back = root.querySelector('.start-back');
-  back?.addEventListener('click', () => close());
-  let closable = false;
-  let cards = [];
-  let ecards = []; // B-235: Karten der Endlos-Ansicht
-  let progress = null;
-  let selected = null; // gewählte Karte (.current); bleibt beim Moduswechsel
-  let view = 'normal'; // B-184: Ansicht Normal oder Albtraum (B-235: oder Endlos)
-  // B-284: Regal (Kapitelbücher) vor dem Kartenblatt; bookId = aufgeschlagenes Buch, dessen Karten die Reiter sind
-  const shelf = root.querySelector('.shelf-view');
-  // B-284 Teil C: Eisenecken am Einband (nur im Albtraum sichtbar)
-  if (shelf) root.querySelector('.map-book')?.insertAdjacentHTML('afterbegin', `<span class="ob-nm" aria-hidden="true">${ironCornersHtml()}</span>`);
-  const wrap = root.querySelector('.map-book-wrap');
-  // B-306: Weihnachts-Aktion (Zeitfenster, Modus Normal, Freischaltung); Datum für Tests über opts.now
-  const promo = () => xmasPromoState(progress, view, (opts.now ?? (() => new Date()))());
-  if (!root.querySelector('#xmas-defs')) root.insertAdjacentHTML('afterbegin', xmasDefsHtml());
-  const bookBack = root.querySelector('#book-back');
-  let bookId = MAP_BOOKS[0]?.id ?? null;
-  let onShelf = !!shelf;
-  // B-266: in der Albtraum-Ansicht nur Karten mit Albtraum. B-284: mit Regal zeigt das Buch alle seine Karten,
-  // eine Karte ohne Albtraum ist dort eine gesperrte Zeile „nur Normal“ (Wechsel behält die gewählte Karte)
-  const modeCards = () => (view === 'endless' ? ecards : view === 'nightmare' && !shelf ? cards.filter((c) => NIGHTMARE_MAP_ORDER.includes(c.id)) : cards);
-  // B-284: nur die Karten des aufgeschlagenen Buchs, in dessen Reihenfolge (leer: alle, z. B. Buch ohne Karte im Modus)
-  const viewCards = () => {
-    const all = modeCards();
-    if (!shelf) return all;
-    const inBook = bookMaps(bookId).map((id) => all.find((c) => c.id === id)).filter(Boolean);
-    return inBook.length ? inBook : all;
-  };
-  const cardOf = (id) => viewCards().find((c) => c.id === id) ?? viewCards()[0];
-  // Endlos noch nicht fertig: Knopf bleibt sichtbar, aber ausgegraut und ohne Wirkung (Testseite: offen)
-  const endlessReady = opts.endlessReady ?? true;
-  const bookOpts = { endlessReady, mapsOpen: !!opts.mapsOpen };
-  const currentView = () => bookView(cardOf(selected), view, progress, {}, bookOpts);
-  const tabBtn = (id) => tabs?.querySelector(`.map-tab[data-map="${id}"]`);
-  // B-266: Blätterleisten ab 7 Karten (tabPager); tabOff = erster sichtbarer Reiter im Fenster .map-tabs
-  const col = root.querySelector('.tabs-col');
-  const upBtn = root.querySelector('.tabs-up');
-  const downBtn = root.querySelector('.tabs-down');
-  let tabOff = 0;
-  const phone = () => !!window.matchMedia?.('(orientation: landscape) and (max-height: 519.98px)').matches;
-  // Abstand zweier Reiter im Fenster (0 = nicht messbar, z. B. verborgen)
-  function tabStep() {
-    const list = tabs?.querySelectorAll('.map-tab') ?? [];
-    return list.length > 1 ? list[1].offsetTop - list[0].offsetTop : 0;
-  }
-  // Reiter, die ganz ins Fenster passen; ohne Messung der Richtwert SCREENS.tabsPerPage
-  function tabsPer() {
-    const step = tabStep(), first = tabs?.querySelector('.map-tab');
-    if (!step || !tabs.clientHeight) return SCREENS.tabsPerPage[phone() ? 'phone' : 'desktop'];
-    const cs = getComputedStyle(tabs);
-    const inner = tabs.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
-    return Math.max(1, Math.floor((inner + step - first.offsetHeight + 1) / step));
-  }
-  function scrollTabsTo(off) {
-    const step = tabStep();
-    if (!tabs || !step) return;
-    const n = viewCards().length;
-    tabs.scrollTop = off >= n - tabsPer() ? tabs.scrollHeight : off * step; // letztes Fenster: ganz nach unten
-  }
-  // Leisten beschriften; ensure: gewählte Karte ins Fenster holen; scroll: Fenster auf tabOff stellen
-  function updatePager({ ensure = false, scroll = true } = {}) {
-    const list = viewCards();
-    const paged = list.length > SCREENS.tabsMax;
-    col?.classList.toggle('paged', paged);
-    if (upBtn) upBtn.hidden = !paged;
-    if (downBtn) downBtn.hidden = !paged;
-    if (!paged) { tabOff = 0; if (tabs) tabs.scrollTop = 0; return; }
-    const short = phone();
-    let pg = tabPager(list.length, tabsPer(), tabOff, { short });
-    const i = list.findIndex((c) => c.id === selected);
-    if (ensure && i >= 0) pg = tabPager(list.length, pg.per, tabOffFor(i, pg.off, pg.per), { short });
-    tabOff = pg.off;
-    if (scroll) scrollTabsTo(tabOff);
-    for (const [btn, bar, dir] of [[upBtn, pg.up, 'oben'], [downBtn, pg.down, 'unten']]) {
-      if (!btn) continue;
-      btn.querySelector('.tabs-label').textContent = bar.text;
-      btn.disabled = bar.disabled;
-      btn.dataset.off = String(bar.off);
-      btn.setAttribute('aria-label', `Karten nach ${dir} blättern, ${short && !bar.disabled ? `Karten ${bar.text}` : bar.text}`);
-    }
-    const mark = downBtn?.querySelector('.tabs-new');
-    if (mark) mark.hidden = !newBelow(list, pg.off, pg.per);
-  }
-  for (const btn of [upBtn, downBtn]) {
-    btn?.addEventListener('click', () => {
-      if (btn.disabled) return;
-      tabOff = Number(btn.dataset.off) || 0;
-      updatePager();
-    });
-  }
-  // Mausrad und Wischen scrollen nativ (Einrasten); die Leisten folgen
-  tabs?.addEventListener('scroll', () => {
-    const step = tabStep();
-    if (!step || !col?.classList.contains('paged')) return;
-    const atEnd = tabs.scrollTop >= tabs.scrollHeight - tabs.clientHeight - 1;
-    tabOff = atEnd ? viewCards().length : Math.round(tabs.scrollTop / step); // am Ende: tabPager klemmt auf n - per
-    updatePager({ scroll: false });
-  }, { passive: true });
-  window.addEventListener?.('resize', () => { if (!root.hidden) updatePager({ ensure: true }); });
 
-  const sym = root.querySelector('.start-sym');
-  const title = root.querySelector('.start-title');
-  const sub = root.querySelector('.start-sub');
+// ---------- B-311c: Startbildschirm = Weltkarte (Bauvorlage Start-Weltkarte). Orte sind Knöpfe über zwei Canvas-Ebenen
+// (render-world.js); ein Klick öffnet die Ort-Tafel, dort startet „Spielen“ (höchstens 2 Klicks). Zustand aus world-view.js.
+const WORLD_ICONS = {
+  lock: '<svg class="wp-lock" viewBox="0 0 26 26" aria-hidden="true"><path d="M7 12V9a6 6 0 0 1 12 0v3" fill="none" stroke="#2b1a10" stroke-width="5"/><path d="M7 12V9a6 6 0 0 1 12 0v3" fill="none" stroke="#fff3d2" stroke-width="2.2"/><rect x="4" y="11" width="18" height="13" rx="3" fill="#c9a86c" stroke="#2b1a10" stroke-width="2.5"/><circle cx="13" cy="17" r="2.2" fill="#2b1a10"/></svg>',
+  close: '<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4L16 16M16 4L4 16" stroke="var(--ink)" stroke-width="6" stroke-linecap="round"/><path d="M4 4L16 16M16 4L4 16" stroke="var(--cream)" stroke-width="2.6" stroke-linecap="round"/></svg>',
+};
+
+// HTML eines Orts: Ring, Plakette (Marke, Name, Sterne) und Schloss
+export function worldPlaceHtml(place, box, { current = false, picked = false, night = false } = {}) {
+  const locked = place.status === 'locked';
+  const ring = picked ? 'sel' : place.next ? 'next' : place.status === 'event' || place.status === 'bonus' ? 'special' : '';
+  const stars = Array.from({ length: STAR_COUNT }, (_, i) => (night ? nmSlotSvg(!locked && i < place.stars ? i + 1 : 0, box.star) : starSvg(!locked && i < place.stars, box.star))).join('');
+  const cls = `world-place map-tab st-${place.status}${place.type === 'event' ? ' ev' : ''}${place.next ? ' next' : ''}${current ? ' current' : ''}`;
+  const style = `left:${box.left.toFixed(1)}px;top:${box.top.toFixed(1)}px;width:${box.w.toFixed(1)}px;height:${box.h.toFixed(1)}px`;
+  const ringStyle = `left:${(box.w / 2 - box.rx).toFixed(1)}px;top:${(box.anchorY - box.ry).toFixed(1)}px;width:${(2 * box.rx).toFixed(1)}px;height:${(2 * box.ry).toFixed(1)}px`;
+  return `<button type="button" class="${cls}" data-map="${place.id}" style="${style}" aria-label="${place.label}" aria-pressed="${current}">`
+    + `<span class="wp-ring ${ring}" style="${ringStyle}"></span>`
+    + `<span class="wp-plate" style="font-size:${box.nameSize}px">${place.tag ? `<span class="wp-tag">${place.tag}</span>` : ''}`
+    + `<span class="wp-name">${place.name}${place.medal ? MEDAL_SVG : ''}</span><span class="wp-stars">${stars}</span></span>`
+    + `${locked ? `<span class="wp-lockbox" style="top:${Math.max(2, box.anchorY - 13).toFixed(1)}px">${WORLD_ICONS.lock}</span>` : ''}</button>`;
+}
+
+// Inhalt der Ort-Tafel; promo = xmasPromoState (nur für das Weihnachtsdorf)
+export function worldCardHtml(card, promo = null) {
+  const facts = MAP_INFO[card.id]?.facts ?? [];
+  const locked = !card.open;
+  const night = card.act === 2; // Akt II: Abzeichen statt Sterne, „Spielen“ startet den Albtraum
+  const stars = Array.from({ length: STAR_COUNT }, (_, i) => (night ? nmSlotSvg(card.stars > i ? i + 1 : 0, 22) : starSvg(!locked && i < card.stars, 22))).join('');
+  const nm = card.nightmare;
+  const en = card.endless;
+  // Stern-Ziele immer, Abzeichen-Bedingungen (mit Gold-Bedingung) bei offenem Albtraum
+  const goal = (icon, text, done) => `<li${done ? ' class="done"' : ''}>${icon}<span>${text}</span>${done ? CHECK_SVG : ''}</li>`;
+  const starGoals = STAR_LIVES_SHARE.map((share, k) => {
+    const done = !locked && card.stars > k;
+    return goal(`<span class="wc-stars">${Array.from({ length: k + 1 }, () => starSvg(done, 12)).join('')}</span>`, starGoalText(share), done);
+  }).join('');
+  const badgeGoals = nm ? badgeConditions(card.id).map((cond, k) => goal(nmSlotSvg(nm.badge > k ? k + 1 : 0, 14), `${BADGE_TIERS[k]}: ${cond}`, nm.badge > k)).join('') : '';
+  return `<button type="button" class="wc-close rb" aria-label="Tafel schließen">${WORLD_ICONS.close}</button>`
+    + `<h2 class="book-name" id="world-card-name">${card.name}</h2><p class="wc-sub">${card.sub}</p>`
+    + `<p class="wc-state"><span class="book-rating">${stars}</span><span class="book-status">${card.state}</span></p>`
+    + `<p class="wc-line book-desc">${card.line}</p>`
+    + (facts.length ? `<p class="wc-facts">${facts.join(' · ')}</p>` : '')
+    + (night ? '' : `<ul class="wc-goals wc-goals-stars" aria-label="Stern-Ziele">${starGoals}</ul>`)
+    + (nm ? `<ul class="wc-goals wc-goals-badges" aria-label="Abzeichen im Albtraum${nm.bestWave > 0 ? `, beste Welle ${nm.bestWave}` : ''}">${badgeGoals}</ul>` : '')
+    + (card.id === XMAS_PROMO.map ? xmasRibbonHtml(promo) : '')
+    + `<div class="wc-actions"><button type="button" class="wbtn ${night ? 'wbtn-night' : 'wbtn-gold'} book-play"${locked ? ' disabled' : ''}>${locked ? '' : PLAY_SVG}${card.play}</button>`
+    + (nm && !night ? `<button type="button" class="wbtn wbtn-night world-nightmare">${MOON_SVG(20)}Albtraum</button>` : '')
+    + (en ? `<button type="button" class="wbtn book-endless">${INF_SVG(20)}${en.resume ? `Fortsetzen (Welle ${en.resume})` : 'Endlos'}</button>` : '')
+    + (en?.resume ? '<button type="button" class="wbtn book-new" data-run="new">Neuer Lauf</button>' : '')
+    + '</div>';
+}
+
+export function mountStartScreen(root, opts) {
+  const base = root.querySelector('.world-base');
+  const fx = root.querySelector('.world-fx');
+  const placesEl = root.querySelector('.world-places');
+  const cardEl = root.querySelector('#world-card');
+  const counter = root.querySelector('.badge-count');
+  const nmCounter = root.querySelector('.world-nm');
+  const back = root.querySelector('.start-back'); // nur sichtbar, wenn die Karte aus einem Spiel heraus geöffnet wurde
+  back?.addEventListener('click', () => close());
+  const media = (q) => window.matchMedia?.(q);
+  const stillQuery = media('(prefers-reduced-motion: reduce)');
+  const open = !!(opts.allOpen || opts.mapsOpen); // Testseite bzw. Code-Schalter
+  const viewOpts = { allOpen: open };
+  const endlessReady = opts.endlessReady ?? true;
+  let closable = false;
+  let progress = null;
+  let world = null;
+  let layout = null;
+  let selected = null;
+  let cardOpen = false;
+  let raf = 0;
+  let act = 1; // 1 = Tag, 2 = Albtraum-Karte
+  const actBtns = [...root.querySelectorAll('.world-acts button')];
+  let lockedSeen = null; // gesperrte Orte beim letzten Aufbau: neu offene lösen ihre Wolke auf
+  const dissolve = new Map();
+  const cache = new Map();
+  const promo = () => xmasPromoState(progress, 'normal', (opts.now ?? (() => new Date()))());
+  const cardOf = (id) => cardView(progress, id, { ...viewOpts, endlessReady, runs: opts.getRuns?.() ?? {}, act });
+  const placeBtn = (id) => placesEl.querySelector(`.world-place[data-map="${id}"]`);
+  if (!root.querySelector('#xmas-defs')) root.insertAdjacentHTML('afterbegin', xmasDefsHtml());
+
   function build() {
     progress = opts.getProgress();
-    cards = mapCards(progress, { allOpen: opts.allOpen, mapsOpen: opts.mapsOpen });
-    ecards = endlessCards(progress, opts.getRuns?.() ?? {}, { allOpen: opts.allOpen });
-    if (!cards.some((c) => c.id === selected)) selected = cards[0]?.id ?? null;
-    const nm = view === 'nightmare';
-    const en = view === 'endless'; // B-235
-    root.classList.toggle('nightmare', nm);
-    root.classList.toggle('endless', en);
-    for (const b of modeBar?.querySelectorAll('button') ?? []) b.setAttribute('aria-checked', String(b.dataset.mode === view));
-    // B-191: Kopf (Symbol, Titel, Untertitel) und Zähler je Ansicht
-    const hv = startHeadView(view);
-    if (title) title.textContent = hv.title;
-    if (sub) sub.textContent = hv.sub;
-    if (sym) sym.innerHTML = nm ? badgeSvg(60, 3) : en ? INF_SVG(60) : FLAG_SVG;
+    world = worldView(progress, { ...viewOpts, act });
+    const night = act === 2;
+    root.classList.toggle('act2', night);
+    for (const b of actBtns) b.setAttribute('aria-checked', String(Number(b.dataset.act) === act));
+    const set = (sel, text) => { const el = root.querySelector(sel); if (el) el.textContent = text; };
+    set('.start-sub', night ? 'Akt II · Der Fluch' : 'Akt I · Die Horde');
+    set('.world-banner', night ? WORLD_ACT2_TITLE : WORLD_ACT1_TITLE);
+    if (!world.places.some((p) => p.id === selected)) selected = world.next ?? world.places[0].id;
+    const now = performance.now() / 1000;
+    const locked = new Set(world.places.filter((p) => p.status === 'locked').map((p) => p.id));
+    for (const id of lockedSeen ?? []) if (!locked.has(id)) dissolve.set(id, now);
+    lockedSeen = locked;
     if (counter) {
-      const text = nm ? badgeCounterText(progress) : en ? endlessCounterText(progress) : starCounterText(progress);
-      const main = text.split(' · ')[0]; // B-237: Endlos-Abzeichen folgen als Mini-Abzeichen mit Zahl
-      const [word, num] = [main.slice(0, main.indexOf(' ')), main.slice(main.indexOf(' ') + 1)];
-      const enBadges = en ? endlessBadgeCount(progress) : 0;
-      const extra = enBadges > 0 ? `${badgeSvg(20, endlessBestTier(progress))}<span class="bc-num" aria-hidden="true">${enBadges}</span>` : '';
-      counter.setAttribute('aria-label', text);
-      counter.innerHTML = `${nm ? badgeSvg(38, 3) : en ? INF_SVG(36) : starSvg(true, 36)}<span aria-hidden="true"><span class="bc-word">${word} </span><span class="bc-num">${num}</span></span>${extra}`;
+      const text = night ? `${badgeCount(progress)} / ${BADGE_MAX}` : `${world.stars.sum} / ${world.stars.max}`;
+      counter.setAttribute('aria-label', `${night ? 'Abzeichen' : 'Sterne'} ${text}`);
+      counter.innerHTML = `${night ? badgeSvg(24, 3) : starSvg(true, 24)}<span class="bc-num" aria-hidden="true">${text}</span>`;
     }
-    if (tabs) {
-      tabs.innerHTML = viewCards().map((c) => rowHtml(c, view, progress, 24, promo())).join('');
-    }
-    fillChapter();
-    markTabs();
-    updatePager({ ensure: true }); // B-266
-    fillBook();
-    renderShelf();
-  }
-  // B-284 Teil B: Kopf und Summe der linken Buchseite, Farbe des Einbands, Albtraum-Kennung (.nm; Look folgt in Teil C)
-  function fillChapter() {
-    if (!book || !shelf) return;
-    const c = chapterView(bookId, view, progress, { allOpen: opts.allOpen, mapsOpen: opts.mapsOpen });
-    if (!c) return;
-    const k = c.event ? 'ev' : Math.min(c.n, 3);
-    book.style.setProperty('--book-a', `var(--book-${k}-a)`);
-    book.style.setProperty('--book-b', `var(--book-${k}-b)`);
-    book.classList.toggle('nm', view === 'nightmare');
-    if (nmReg) { // B-284 Teil C: Sperre gilt im Regal und im Buch; Schloss im Knopf
-      const locked = nmLocked();
-      if (locked) nmReg.setAttribute('aria-disabled', 'true');
-      else nmReg.removeAttribute('aria-disabled');
-      nmReg.classList.toggle('locked', locked);
-      if (locked && !nmReg.querySelector('.mode-lock')) nmReg.insertAdjacentHTML('beforeend', `<span class="mode-lock">${SMALL_LOCK}</span>`);
-      nmReg.setAttribute('aria-label', locked ? `Albtraum, gesperrt: ${NM_REG_LOCKED}` : 'Albtraum');
-    }
-    const set = (sel, v) => { const el = book.querySelector(sel); if (el) el.innerHTML = v; };
-    set('.ob-chap', c.chap);
-    set('.ob-title', c.title);
-    const sumEl = book.querySelector('.ob-sum');
-    if (sumEl) {
-      sumEl.innerHTML = `${view === 'nightmare' ? badgeSvg(20, 3) : starSvg(true, 20)}<span>${c.sum} / ${c.max}</span>`;
-      sumEl.setAttribute('aria-label', c.sumLabel);
-    }
-  }
-  // Hinweis neben dem Zurück-Knopf (Register Albtraum gesperrt); leer = aus
-  const hintBox = root.querySelector('.ob-hint');
-  const nmReg = modeBar?.querySelector('button[data-mode="nightmare"]');
-  // B-284 Teil C: Albtraum bleibt zu, solange keine Karte 3 Sterne hat (Regal, Register und ←/→)
-  const nmLocked = () => !!shelf && view !== 'nightmare' && !cards.some((c) => c.nightmare);
-  // Moduswechsel mit Sperre: gesperrter Albtraum zeigt nur den Hinweis, der Modus bleibt
-  function tryView(v) {
-    if (v === 'nightmare' && nmLocked()) { showHint(NM_REG_LOCKED); return; }
-    showHint();
-    setView(v);
-  }
-  function showHint(text = '') {
-    if (!hintBox) return;
-    hintBox.textContent = text;
-    hintBox.hidden = !text;
-  }
-  // B-284: Regal neu zeichnen (Lage aus shelfLayout für die aktuelle Fenstergröße)
-  function renderShelf() {
-    if (!shelf || !progress) return;
-    const L = shelfLayout(window.innerWidth, window.innerHeight);
-    shelf.dataset.size = L.size;
-    shelf.classList.toggle('nm', view === 'nightmare'); // B-284 Teil C: Regal bei Nacht
-    shelf.dataset.map = selected ?? ''; // vorgewählte Karte (Enter öffnet ihr Buch)
-    shelf.innerHTML = shelfHtml(shelfView(progress, view, { allOpen: opts.allOpen, mapsOpen: opts.mapsOpen }), L, promo());
-    for (const b of shelf.querySelectorAll('.shelf-bm[data-map]')) paintThumb(b.querySelector('canvas'), b.dataset.map, { night: view === 'nightmare' });
-    fitShelfNames(shelf); // B-293
-    document.fonts?.ready.then(() => { if (!root.hidden && onShelf) fitShelfNames(shelf); }); // nach dem Laden der Schrift neu messen
-  }
-  // Regal zeigen; focusBook: Fokus auf dieses Buch (Rückkehr aus dem Kartenblatt)
-  function showShelf(focusBook = null) {
-    if (!shelf) return;
-    onShelf = true;
-    showHint();
-    root.classList.add('shelf');
-    document.body.classList.remove('on-book');
-    document.body.classList.add('on-shelf');
-    shelf.hidden = false;
-    if (wrap) wrap.hidden = true;
-    renderShelf();
-    if (focusBook) shelf.querySelector(`.shelf-book[data-book="${focusBook}"]`)?.focus({ preventScroll: true });
-  }
-  // Buch aufschlagen: Kartenblatt mit den Karten des Buchs, mapId gewählt (sonst die erste Karte des Buchs)
-  function openBook(id, mapId = null) {
-    if (!shelf) return;
-    bookId = id;
-    onShelf = false;
-    showHint();
-    root.classList.remove('shelf');
-    document.body.classList.remove('on-shelf');
-    document.body.classList.add('on-book');
-    shelf.hidden = true;
-    if (wrap) wrap.hidden = false;
-    const list = viewCards();
-    selected = list.find((c) => c.id === mapId)?.id ?? list[0]?.id ?? selected;
-    build();
-    updatePager({ ensure: true });
-    tabBtn(selected)?.focus({ preventScroll: true });
-  }
-  // Buch im Regal aufschlagen: Ton, Deckel klappt auf (CSS .opening), danach das offene Buch mit Einblenden (.book-enter)
-  let opening = null;
-  function openBookAnimated(id, mapId = null) {
-    if (!shelf || !id || opening) return;
-    opts.onBookOpen?.(view);
-    const el = shelf.querySelector(`.shelf-book[data-book="${id}"]`);
-    const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    const done = () => {
-      opening = null;
-      shelf.classList.remove('opening-book');
-      el?.classList.remove('opening');
-      if (root.hidden || !onShelf) return; // inzwischen geschlossen
-      openBook(id, mapId);
-      if (still || !wrap) return;
-      wrap.classList.remove('book-enter');
-      void wrap.offsetWidth; // Animation neu starten
-      wrap.classList.add('book-enter');
-    };
-    if (still || !el) { done(); return; }
-    el.classList.add('opening');
-    shelf.classList.add('opening-book');
-    opening = setTimeout(done, SCREENS.bookOpenMs);
-  }
-  wrap?.addEventListener('animationend', (ev) => { if (ev.animationName === 'book-enter') wrap.classList.remove('book-enter'); });
-  shelf?.addEventListener('click', (ev) => {
-    const t = ev.target instanceof Element ? ev.target : null;
-    if (t?.closest('[data-xmas-go]')) { // B-306: Schild-Knopf bzw. Siegel: vor dem Sieg die Karte ansehen, danach spielen
-      if (promo()?.unlocked) pick(XMAS_PROMO.map);
-      else openBookAnimated(XMAS_PROMO.book, XMAS_PROMO.map);
-      return;
-    }
-    const bm = t?.closest('.shelf-bm');
-    if (bm) { openBookAnimated(bm.dataset.book ?? bookOf(bm.dataset.map)?.id, bm.dataset.map); return; }
-    const bk = t?.closest('.shelf-book');
-    if (bk) openBookAnimated(bk.dataset.book);
-  });
-  bookBack?.addEventListener('click', () => showShelf(bookId));
-  window.addEventListener?.('resize', () => { if (root.hidden) return; if (onShelf) renderShelf(); else fitBook(); });
-  document.fonts?.ready.then(() => { if (!root.hidden && !onShelf) fitBook(); }); // nach dem Laden der Schrift neu messen
-  function markTabs() {
-    for (const b of tabs?.querySelectorAll('.map-tab') ?? []) {
-      const on = b.dataset.map === cardOf(selected)?.id; // B-284: Karte ohne Zeile in diesem Modus (z. B. ohne Albtraum): die Zeile, die das Buch zeigt
-      b.classList.toggle('current', on);
-      b.setAttribute('aria-pressed', String(on)); // B-284 Teil B: Zeilen sind Knöpfe
-    }
-  }
-  // Buchinhalt aus bookView zur gewählten Karte
-  function fillBook() {
-    if (!book) return;
-    const card = cardOf(selected);
-    if (!card) return;
-    const v = bookView(card, view, progress, {}, bookOpts);
-    for (const k of pagesEl?.querySelectorAll(':scope > * > *') ?? []) k.style.opacity = '';
-    const locked = v.primary.kind !== 'play';
-    const en = view === 'endless';
-    book.classList.toggle('locked', locked);
-    const thumb = q('.book-thumb');
-    if (thumb) {
-      for (const el of thumb.querySelectorAll('.map-lock')) el.remove();
-      thumb.insertAdjacentHTML('beforeend', bookThumbExtraHtml(card.id, view, locked));
-      const page = thumb.parentElement;
-      for (const el of page.querySelectorAll('.xmas-ribbon')) el.remove();
-      if (card.id === XMAS_PROMO.map && view === 'normal') page.insertAdjacentHTML('beforeend', xmasRibbonHtml(promo())); // B-306: Band „Sieg schaltet den Skin frei“
-      const cv = thumb.querySelector('canvas');
-      if (cv) paintThumb(cv, card.id, { night: view === 'nightmare' });
-    }
-    const info = MAP_INFO[card.id];
-    q('.book-desc').textContent = info?.desc ?? '';
-    q('.book-facts').innerHTML = (info?.facts ?? []).map((f) => `<li>${FACT_SVG}${f}</li>`).join('');
-    if (ribbonEl) ribbonEl.innerHTML = ribbonHtml(v.ribbon, view);
-    q('.book-no').textContent = `Karte ${viewCards().indexOf(card) + 1} von ${viewCards().length}`;
-    q('.book-name').innerHTML = `${locked ? LOCK_SVG : ''}<span class="bn-text">${v.name}</span>`;
-    q('.book-rating').innerHTML = ratingHtml(card, view, progress, 40);
-    q('.book-status').textContent = v.status;
-    q('.book-next b').textContent = `${v.nextHead}:`;
-    q('.book-next-text').textContent = v.next;
-    q('.book-next-sub').textContent = v.nextSub;
-    q('.book-goals-head').textContent = en ? 'Meilensteine' : 'Ziele';
-    const goals = q('.book-goals');
-    goals.innerHTML = goalsHtml(view, v.goals);
-    goals.hidden = en;
-    const track = q('.book-track');
-    track.hidden = !en;
-    if (en) {
-      const tv = endlessTrackView(card.bestWave ?? 0, card.badge ?? 0);
-      track.querySelector('.track-fill').style.width = `${tv.fill}%`;
-      track.querySelector('.track-rec').textContent = `Rekord ${card.bestWave ?? 0}`;
-      for (const el of track.querySelectorAll('.track-mark')) el.remove();
-      track.insertAdjacentHTML('beforeend', tv.marks.map((m) => `<span class="track-mark" style="left: ${m.left}%">${badgeSvg(26, m.tier)}<span class="track-label">${m.wave}</span></span>`).join(''));
-    }
-    const hintEl = q('.book-hint');
-    hintEl.hidden = !v.hint;
-    hintEl.textContent = v.hint ?? '';
-    if (playBtn) playBtn.innerHTML = `${v.primary.kind === 'play' ? PLAY_SVG : GO_SVG}<span class="long">${v.primary.text}</span><span class="short">${v.primary.short}</span>`;
-    if (newBtn) {
-      newBtn.hidden = !v.second;
-      if (v.second) {
-        newBtn.querySelector('.long').textContent = v.second.text;
-        newBtn.querySelector('.short').textContent = v.second.short;
-        newBtn.setAttribute('aria-label', `${v.name}: neuen Endlos-Lauf starten`);
+    if (nmCounter) {
+      const b = night ? null : worldBadges(progress, viewOpts);
+      nmCounter.hidden = !b;
+      if (b) {
+        nmCounter.setAttribute('aria-label', `Abzeichen ${b.have} / ${b.max}`);
+        nmCounter.innerHTML = `${badgeSvg(24, 3)}<span aria-hidden="true">${b.have} / ${b.max}</span>`;
       }
     }
-    fitBook(); // B-293
+    draw();
   }
-  // B-293: lange Kartennamen in Zeilen und Titel des Buchs einpassen (Messung nur bei sichtbarem Buch)
-  function fitBook() {
-    if (!book || !wrap || wrap.hidden) return;
-    for (const el of book.querySelectorAll('.ob-name, .bn-text, .book-play > span, .book-new > span')) fitText(el, { minRatio: SHELF.fitBookRatio });
-    revealRow(selected);
-  }
-  // gewählte Zeile in der scrollbaren Liste sichtbar halten (Liste ist ab etwa 5 Karten höher als die Buchseite)
-  function revealRow(id) {
-    const b = tabBtn(id);
-    if (!tabs || !b) return;
-    const t = tabs.getBoundingClientRect(), r = b.getBoundingClientRect();
-    if (r.top < t.top) tabs.scrollTop -= t.top - r.top;
-    else if (r.bottom > t.bottom) tabs.scrollTop += r.bottom - t.bottom;
-  }
-  // Wechsel der gewählten Karte: Inhalt wird sofort neu gefüllt (Zustand, Goldknopf und Vorleser stimmen gleich)
-  // und blendet 120 ms ein (Übergang in style.css); reduced motion ohne Blende
-  function fadeFill() {
-    fillBook();
-    const kids = [...(pagesEl?.querySelectorAll(':scope > * > *') ?? [])];
-    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    if (reduce || root.hidden || !kids.length) return;
-    kids.forEach((k) => { k.style.transition = 'none'; k.style.opacity = '0'; });
-    void pagesEl.offsetWidth; // Startwert 0 festschreiben, damit der Übergang läuft
-    kids.forEach((k) => { k.style.transition = ''; k.style.opacity = ''; });
-  }
-  function select(id) {
-    if (!id || id === selected) return;
-    // B-284: Karte aus einem anderen Buch (z. B. Goldknopf „Zur Karte …“): dieses Buch aufschlagen
-    if (shelf && !onShelf && !viewCards().some((c) => c.id === id) && bookOf(id)) { openBook(bookOf(id).id, id); return; }
-    selected = id;
-    markTabs();
-    updatePager({ ensure: true }); // B-266: gewählte Karte im Fenster
-    fadeFill();
-  }
-  function setView(v) {
-    if (v === view || (v === 'endless' && !endlessReady)) return;
-    const tabFocus = !!tabs?.contains(document.activeElement);
-    view = v;
-    build(); // gewählte Karte bleibt
-    if (tabFocus) tabBtn(selected)?.focus({ preventScroll: true });
-  }
-  // Goldknopf: play startet (Endlos setzt einen gespeicherten Lauf fort), goto wählt die Zielkarte, mode wechselt den Modus
-  function runPrimary() {
-    const p = currentView().primary;
-    if (p.kind === 'play') pick(p.target, view);
-    else if (p.kind === 'goto') select(p.target);
-    else if (p.kind === 'mode') setView(p.target);
-  }
-  modeBar?.addEventListener('click', (ev) => {
-    const b = ev.target instanceof Element ? ev.target.closest('button[data-mode]') : null;
-    if (!b) return;
-    tryView(['nightmare', 'endless'].includes(b.dataset.mode) ? b.dataset.mode : 'normal');
-  });
-  tabs?.addEventListener('click', (ev) => {
-    const b = ev.target instanceof Element ? ev.target.closest('.map-tab') : null;
-    if (b) select(b.dataset.map);
-  });
-  // Doppelklick auf einen offenen Reiter startet direkt
-  tabs?.addEventListener('dblclick', (ev) => {
-    const b = ev.target instanceof Element ? ev.target.closest('.map-tab') : null;
-    if (!b || b.classList.contains('locked')) return;
-    select(b.dataset.map);
-    pick(b.dataset.map, view);
-  });
-  // Fokus = gewählt (auch per Tab, auch auf gesperrte Reiter)
-  tabs?.addEventListener('focusin', (ev) => {
-    const b = ev.target instanceof Element ? ev.target.closest('.map-tab') : null;
-    if (b) select(b.dataset.map);
-  });
-  playBtn?.addEventListener('click', runPrimary);
-  // B-235: „Neuer Lauf“ (nur mit gespeichertem Lauf)
-  newBtn?.addEventListener('click', () => pick(selected, 'endless', { resume: false }));
-  // Band links: „Umschalten“ wechselt den Modus
-  ribbonEl?.addEventListener('click', (ev) => {
-    const b = ev.target instanceof Element ? ev.target.closest('button[data-mode-to]') : null;
-    if (b) setView(b.dataset.modeTo);
-  });
-  // B-235: Endlos: extra.resume (Fortsetzen); ohne Angabe setzt die Karte einen gespeicherten Lauf fort
-  function pick(id, mode = 'normal', extra) {
-    if (mode === 'endless') {
-      if (!endlessReady) return;
-      const ec = ecards.find((c) => c.id === id);
-      if (!ec?.open) return;
-      extra = { resume: extra?.resume ?? ec.resumeWave > 0 };
-    } else {
-      const card = cards.find((c) => c.id === id);
-      if (!card?.open || (mode === 'nightmare' && !card.nightmare)) return;
+
+  // Maße, Canvas, Orte und Tafel neu aufbauen
+  function draw() {
+    if (!world) return;
+    const w = window.innerWidth, h = window.innerHeight;
+    layout = worldLayout(w, h);
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    for (const cv of [base, fx]) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+    cache.clear();
+    const st = root.style;
+    const C = layout.chrome;
+    root.dataset.size = layout.size;
+    for (const [name, v] of Object.entries({ pad: C.pad, rb: C.rb, bar: C.bar, stars: C.stars, ribbon: C.ribbon, ribbonfont: C.ribbonFont, k: layout.k })) {
+      st.setProperty(`--w-${name}`, name === 'k' ? String(v) : `${v}px`);
     }
+    drawWorldBase(base.getContext('2d'), layout, world, dpr);
+    const focused = placesEl.contains(document.activeElement) ? document.activeElement.dataset.map : null;
+    placesEl.innerHTML = world.places.map((p) => worldPlaceHtml(p, placeBox(layout, p), { current: p.id === selected, picked: cardOpen && p.id === selected, night: act === 2 })).join('');
+    if (focused) placeBtn(focused)?.focus({ preventScroll: true });
+    drawCard();
+    animate();
+  }
+
+  function drawCard() {
+    const card = cardOpen ? cardOf(selected) : null;
+    cardEl.hidden = !card;
+    root.classList.toggle('has-card', !!card);
+    if (!card) return;
+    cardEl.innerHTML = worldCardHtml(card, promo());
+    const place = world.places.find((p) => p.id === selected);
+    cardEl.style.width = `${layout.card}px`;
+    cardEl.style.maxHeight = 'none';
+    const pos = cardPosition(layout, place, layout.card, cardEl.offsetHeight);
+    cardEl.style.left = `${pos.left}px`;
+    cardEl.style.top = `${pos.top}px`;
+    cardEl.style.maxHeight = `${pos.maxHeight}px`;
+  }
+
+  // Bewegte Ebene; reduced motion: ein Standbild
+  function animate() {
+    cancelAnimationFrame(raf);
+    const ctx = fx.getContext('2d');
+    const dpr = fx.width / layout.w;
+    const frame = (ms) => {
+      if (root.hidden) return;
+      const reduced = !!stillQuery?.matches;
+      drawWorldFx(ctx, layout, world, ms / 1000, { dpr, reduced, dissolve, cache, makeCanvas: () => document.createElement('canvas') });
+      if (!reduced) raf = requestAnimationFrame(frame);
+    };
+    raf = requestAnimationFrame(frame);
+  }
+  stillQuery?.addEventListener?.('change', () => { if (!root.hidden && layout) animate(); });
+  window.addEventListener?.('resize', () => { if (!root.hidden) draw(); });
+
+  // Umschalter Akt I | Akt II: die Nachtkarte ist immer ansehbar, eine offene Tafel schließt
+  function setAct(n) {
+    if (n === act) return;
+    act = n;
+    cardOpen = false;
+    lockedSeen = null;
+    dissolve.clear();
+    build();
+  }
+  for (const b of actBtns) b.addEventListener('click', () => setAct(Number(b.dataset.act)));
+  function mark() {
+    for (const b of placesEl.querySelectorAll('.world-place')) {
+      const on = b.dataset.map === selected;
+      const p = world.places.find((x) => x.id === b.dataset.map);
+      b.classList.toggle('current', on);
+      b.setAttribute('aria-pressed', String(on));
+      const ring = b.querySelector('.wp-ring');
+      ring.className = `wp-ring ${on && cardOpen ? 'sel' : p.next ? 'next' : p.status === 'event' || p.status === 'bonus' ? 'special' : ''}`;
+    }
+  }
+  function openCard(id) {
+    selected = id;
+    cardOpen = true;
+    mark();
+    drawCard();
+    (cardEl.querySelector('.book-play:not(:disabled)') ?? cardEl.querySelector('.wc-close')).focus({ preventScroll: true });
+  }
+  function closeCard({ focus = true } = {}) {
+    cardOpen = false;
+    mark();
+    drawCard();
+    if (focus) placeBtn(selected)?.focus({ preventScroll: true });
+  }
+  placesEl.addEventListener('click', (ev) => {
+    const b = ev.target instanceof Element ? ev.target.closest('.world-place') : null;
+    if (!b) return;
+    if (cardOpen && b.dataset.map === selected) { closeCard(); return; }
+    opts.onBookOpen?.(act === 2 ? 'nightmare' : 'normal');
+    openCard(b.dataset.map);
+  });
+  cardEl.addEventListener('click', (ev) => {
+    const t = ev.target instanceof Element ? ev.target.closest('button') : null;
+    if (!t) return;
+    if (t.matches('.wc-close')) closeCard();
+    else if (t.matches('.book-play')) pick(selected, act === 2 ? 'nightmare' : 'normal');
+    else if (t.matches('.world-nightmare')) { opts.onBookOpen?.('nightmare'); pick(selected, 'nightmare'); }
+    else if (t.matches('.book-endless')) pick(selected, 'endless', { resume: !!cardOf(selected)?.endless?.resume });
+    else if (t.matches('.book-new')) pick(selected, 'endless', { resume: false });
+  });
+
+  function pick(id, mode, extra) {
+    const card = cardOf(id);
+    if (!card?.open || (mode === 'nightmare' && !card.nightmare) || (mode === 'endless' && !card.endless)) return;
     if (closable && opts.confirmLeave && !opts.confirmLeave()) return; // laufendes Spiel nicht ungefragt verwerfen
     hide();
     if (mode === 'endless') opts.onPick(id, mode, extra);
     else opts.onPick(id, mode);
   }
-  // atShelf: auch aus dem Spiel heraus das Regal statt des Buchs (Home-Knopf im HUD)
+  // atShelf: aus dem Spiel nur die Karte zeigen (Home-Knopf); sonst liegt vom Spielende her gleich die Tafel des Orts offen
   function show(canClose = false, { atShelf = false } = {}) {
     closable = canClose;
     if (back) back.hidden = !canClose;
-    view = ['nightmare', 'endless'].includes(opts.currentMode?.()) ? opts.currentMode() : 'normal';
-    if (view === 'endless' && !endlessReady) view = 'normal';
     selected = opts.currentMap();
-    bookId = bookOf(selected)?.id ?? bookId;
-    build();
-    root.hidden = false;
+    cardOpen = canClose && !atShelf;
+    act = opts.currentMode?.() === 'nightmare' ? 2 : 1;
+    lockedSeen = null;
+    root.hidden = false; // vor dem Aufbau: die Tafel wird gemessen
     document.body.classList.add('on-start');
-    // B-284: beim Laden und über den Home-Knopf das Regal (im Modus der Karte, Fokus auf ihr Buch), vom Spielende gleich das Buch
-    if (shelf && !canClose) showShelf();
-    else if (shelf && atShelf) showShelf(bookId);
-    else if (shelf) openBook(bookId, selected);
-    updatePager({ ensure: true }); // B-266: erst jetzt messbar
+    build();
     root.scrollTop = 0;
-    if (!onShelf) tabBtn(selected)?.focus({ preventScroll: true });
+    if (cardOpen) openCard(selected);
   }
   function hide() {
+    cancelAnimationFrame(raf);
     root.hidden = true;
-    document.body.classList.remove('on-start', 'on-shelf', 'on-book');
+    cardOpen = false;
+    dissolve.clear();
+    document.body.classList.remove('on-start');
   }
-  const MODES = ['normal', 'nightmare', 'endless'];
   function handleKey(ev) {
     if (root.hidden) return false;
     const key = ev.key;
@@ -1358,42 +1147,26 @@ export function mountStartScreen(root, opts) {
     const onTopButton = ev.target instanceof Element && ev.target.closest('.top-buttons');
     if (key.toLowerCase() === 'm') return false;
     if (onTopButton && (key === 'Enter' || key === ' ')) return true; // Knopf löst selbst aus, Spiel bekommt die Taste nicht
-    // Eigene Knöpfe lösen selbst aus (Umschalter, „Aussehen“, „Zurück“, Buch-Knöpfe, Band)
-    const ownButton = ev.target instanceof Element && ev.target.closest('.start-mode, .cos-open, .start-back, .book-play, .book-new, .book-ribbon, .shelf-view button, #book-back');
-    if (ownButton && (key === 'Enter' || key === ' ')) return true;
-    // B-284: im Regal wählen Buch und Lesezeichen (Tab, Enter); ←/→ wechselt den Modus, Esc schließt wie bisher
-    if (onShelf && shelf) {
-      if (key === 'ArrowLeft' || key === 'ArrowRight') {
-        ev.preventDefault();
-        const i = MODES.indexOf(view) + (key === 'ArrowLeft' ? -1 : 1);
-        tryView(MODES[Math.max(0, Math.min(MODES.length - 1, i))]);
-      } else if (key === 'Enter' || key === ' ') {
-        ev.preventDefault();
-        openBookAnimated(bookOf(selected)?.id ?? bookId, selected);
-      } else if (key === 'Escape') close();
-      return true;
-    }
-    if (key === 'Escape' && shelf) { showShelf(bookId); return true; } // Kartenblatt: Esc zurück zum Regal
-    if (key === 'ArrowUp' || key === 'ArrowDown') {
-      // ↑/↓: voriger/nächster Reiter, auch gesperrte
+    // Eigene Knöpfe (Orte, Tafel, „Aussehen“, „Zurück“) lösen selbst aus
+    if (ev.target instanceof Element && ev.target.closest('#start-screen button') && (key === 'Enter' || key === ' ')) return true;
+    if (key === 'Escape') { if (cardOpen) closeCard(); else close(); return true; }
+    const step = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }[key];
+    if (step) {
       ev.preventDefault();
-      const all = viewCards().map((c) => ({ ...c, open: true }));
-      select(moveFocus(all, selected, key === 'ArrowUp' ? -1 : 1));
-      tabBtn(selected)?.focus({ preventScroll: true });
-    } else if (key === 'ArrowLeft' || key === 'ArrowRight') {
-      // ←/→: Modus wechseln, Karte bleibt
-      ev.preventDefault();
-      const i = MODES.indexOf(view) + (key === 'ArrowLeft' ? -1 : 1);
-      tryView(MODES[Math.max(0, Math.min(MODES.length - 1, i))]); // B-284 Teil C: gleiche Sperre wie der Klick
+      const ids = world.places.map((p) => p.id);
+      const next = ids[(ids.indexOf(selected) + step + ids.length) % ids.length];
+      if (cardOpen) openCard(next);
+      else { selected = next; mark(); placeBtn(next)?.focus({ preventScroll: true }); }
     } else if (key === 'Enter' || key === ' ') {
       ev.preventDefault();
-      runPrimary();
-    } else if (key === 'Escape') close();
+      if (cardOpen) pick(selected, act === 2 ? 'nightmare' : 'normal');
+      else openCard(selected);
+    }
     return true; // alle Spieltasten sind gesperrt (Tab bewegt weiter den Fokus, main.js nutzt Tab nicht)
   }
   function close() { if (closable) hide(); }
-  // B-284: view() = aktuelle Ansicht ('normal' | 'nightmare' | 'endless'), z. B. für die Menümusik
-  return { show, hide, handleKey, isOpen: () => !root.hidden, view: () => view };
+  // view(): Ansicht für die Menümusik (Akt II ist Albtraum)
+  return { show, hide, handleKey, isOpen: () => !root.hidden, view: () => (act === 2 ? 'nightmare' : 'normal') };
 }
 
 // ---------- B-185: Menü „Aussehen“ (Bauvorlage docs/design/elemente/Kosmetik-Aussehen.md) ----------

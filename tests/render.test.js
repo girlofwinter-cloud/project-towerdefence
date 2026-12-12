@@ -2596,3 +2596,70 @@ test('B-289 Hai-Biss: Ereignis sharkBite -> Hai springt zum Gegner (Höhepunkt b
   assert.ok(m.calls.some(([k, a, b]) => k === 'translate' && Math.abs(a - (330 + FRAME_MARGIN)) < 1e-6 && Math.abs(b - (420 + FRAME_MARGIN + S.biteDy)) < 1e-6));
   assert.ok(m.calls.some(([k, a, b]) => k === 'scale' && a === S.scale && b === S.scale));
 });
+
+// ---------- B-311c: Weltkarte ----------
+import fsWorld from 'node:fs';
+import { parseFigure as parseWorld } from '../src/svg-figure.js';
+import { drawWorldBase, drawWorldFx, worldArt } from '../src/render-world.js';
+import { worldView, worldLayout } from '../src/world-view.js';
+
+const WORLD_DIR = new URL('../docs/design/export/weltkarte/', import.meta.url);
+const worldFiles = [...fsWorld.readdirSync(WORLD_DIR).filter((f) => f.endsWith('.svg')), ...fsWorld.readdirSync(new URL('orte/', WORLD_DIR)).map((f) => `orte/${f}`)];
+const finiteEls = (els) => els.every((e) => e.box.every(Number.isFinite));
+
+test('B-311c parseFigure liest Szene, Delta und jede orte/*.svg ohne NaN', () => {
+  assert.ok(worldFiles.includes('weltkarte-scene.svg') && worldFiles.includes('weltkarte-akt2-delta.svg'));
+  for (const f of worldFiles) {
+    const els = parseWorld(fsWorld.readFileSync(new URL(f, WORLD_DIR), 'utf8')).all;
+    assert.ok(els.length > 0 && finiteEls(els), f);
+  }
+  const delta = parseWorld(fsWorld.readFileSync(new URL('weltkarte-akt2-delta.svg', WORLD_DIR), 'utf8')).groups.map((g) => g.name);
+  for (const part of ['props-nacht', 'wash', 'lichter', 'fluch']) assert.ok(delta.includes(part), part);
+});
+
+test('B-311c Datenmodul world-scene: Anzahl Elemente wie im Export (Generator nachgezogen), alle endlich', () => {
+  const art = worldArt();
+  const count = (f) => parseWorld(fsWorld.readFileSync(new URL(f, WORLD_DIR), 'utf8')).all.length;
+  assert.equal(art.scene.length, count('weltkarte-scene.svg'));
+  assert.equal(art.places.meadow.length, count('orte/meadow.svg'));
+  assert.equal(art.clouds.ice.length, count('nebel-ice.svg'));
+  assert.equal(art.ways.length, 7);
+  for (const els of [art.scene, ...Object.values(art.places), ...Object.values(art.clouds), ...Object.values(art.haze), ...art.anims.map((a) => a.els)]) assert.ok(finiteEls(els));
+});
+
+test('B-311c Weltkarte zeichnen: save/restore ausgeglichen; reduced motion steht still', () => {
+  const view = worldView({ maps: { meadow: { bestWave: 20, stars: 2 } } });
+  const L = worldLayout(1280, 800);
+  const base = mockCtx();
+  drawWorldBase(base.ctx, L, view);
+  assert.equal(base.depth, 0);
+  const calls = (t, reduced) => {
+    const log = [];
+    const ctx = new Proxy({}, { get: (_, k) => (...a) => { log.push(`${String(k)}:${a.join(',')}`); return { addColorStop() {} }; }, set: (_, k, v) => { log.push(`${String(k)}=${v}`); return true; } });
+    drawWorldFx(ctx, L, view, t, { reduced });
+    return log;
+  };
+  assert.deepEqual(calls(1, true), calls(17, true));
+  assert.notDeepEqual(calls(1, false), calls(17, false));
+  const fx = mockCtx();
+  drawWorldFx(fx.ctx, L, view, 3);
+  assert.equal(fx.depth, 0);
+});
+
+test('B-311c Akt II zeichnen: save/restore ausgeglichen; reduced motion steht still (Drache ohne Feuer)', () => {
+  const view = worldView({ maps: { meadow: { bestWave: 20, stars: 3 }, ice: { bestWave: 20, stars: 3 } }, nightmare: { meadow: { bestWave: 20, badge: 1 } } }, { act: 2 });
+  const L = worldLayout(1280, 800);
+  const calls = (t, reduced) => {
+    const log = [];
+    const ctx = new Proxy({}, { get: (_, k) => (...a) => { log.push(`${String(k)}:${a.join(',')}`); return { addColorStop() {} }; }, set: (_, k, v) => { if (typeof v !== 'object') log.push(`${String(k)}=${v}`); return true; } });
+    drawWorldFx(ctx, L, view, t, { reduced });
+    return log;
+  };
+  assert.deepEqual(calls(2, true), calls(17, true));
+  assert.ok(calls(2, false).some((c) => c.startsWith('createRadialGradient')), 'Feuerstoß bei t = 2 s');
+  assert.ok(!calls(2, true).some((c) => c.startsWith('createRadialGradient')));
+  const m = mockCtx();
+  drawWorldBase(m.ctx, L, view);
+  drawWorldFx(m.ctx, L, view, 2);
+  assert.equal(m.depth, 0);
+});

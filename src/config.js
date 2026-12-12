@@ -1561,20 +1561,53 @@ export const MAP_BOOKS = [
 ];
 export const MAP_BOOK_MAX = 5; // ist ein Buch voll, beginnt ein neues
 
-// B-311b: Orte der Weltkarte; Freischaltung Ort für Ort (progress.js: isSiteOpen), noch nicht verdrahtet (B-311c).
+// B-311b: Orte der Weltkarte; Freischaltung Ort für Ort (progress.js: isSiteOpen).
 // type 'route' = Hauptweg in dieser Reihenfolge, 'event' = immer offen, 'special' = offen ab bonusAfter gewonnenen Route-Orten.
+// B-311c (Bauvorlage Start-Weltkarte): at = Anker in Szene-Koordinaten, patch = Plattenradius [rx, ry], scale = Maßstab der Miniatur.
 export const WORLD_ROUTE = [
-  { map: 'meadow', type: 'route' },
-  { map: 'ice', type: 'route' },
-  { map: 'volcano', type: 'route' },
-  { map: 'graveyard', type: 'route' },
-  { map: 'fork', type: 'route' },
-  { map: 'mine', type: 'route' },
-  { map: 'coast', type: 'route' },
-  { map: 'pirates', type: 'route' },
-  { map: 'xmas', type: 'event' },
-  { map: 'race', type: 'special', bonusAfter: 3 }, // Grand-Prix-Insel
+  { map: 'meadow', type: 'route', at: [1180, 540], patch: [118, 56], scale: 1 },
+  { map: 'ice', type: 'route', at: [860, 270], patch: [118, 56], scale: 1 },
+  { map: 'volcano', type: 'route', at: [1390, 200], patch: [118, 56], scale: 1 },
+  { map: 'graveyard', type: 'route', at: [1790, 340], patch: [118, 56], scale: 1 },
+  { map: 'fork', type: 'route', at: [1760, 650], patch: [118, 56], scale: 1 },
+  { map: 'mine', type: 'route', at: [1030, 790], patch: [118, 56], scale: 1 },
+  { map: 'coast', type: 'route', at: [700, 600], patch: [118, 56], scale: 1 },
+  { map: 'pirates', type: 'route', at: [520, 320], patch: [96, 46], scale: 1 },
+  { map: 'xmas', type: 'event', at: [500, 740], patch: [86, 40], scale: 1 },
+  { map: 'race', type: 'special', bonusAfter: 3, at: [1888, 848], patch: [92, 44], scale: 0.76 }, // Grand-Prix-Insel
 ];
+// B-311c: freie Plätze ohne Karte (nur „?“-Schild, nicht klickbar); haze = freies Gebiet im Land mit dünnem Dunst
+export const WORLD_FREE = [
+  { id: 'frei-nw', at: [478, 150], scale: 0.62 },
+  { id: 'frei-no', at: [1944, 196], scale: 0.5 },
+  { id: 'frei-sw', at: [650, 896], scale: 0.58 },
+  { id: 'frei-ost', at: [1505, 440], scale: 0.8, haze: true },
+  { id: 'frei-sued', at: [1515, 718], scale: 0.8, haze: true },
+  { id: 'frei-west', at: [935, 545], scale: 0.8, haze: true },
+];
+// B-311c: Maße der Weltkarte (reine Optik). safe = Szene-Ausschnitt, der immer ganz ins Fenster passt (Mitte = center),
+// yOff = Versatz der viewBox (0 -100 2400 1200). sizes je Gerät: k = Schild-Maßstab, card = Breite der Ort-Tafel (px).
+export const WORLD_VIEW = {
+  safe: [1600, 1000], center: [1200, 500], yOff: 100,
+  phoneMaxH: 519.98, kleinMaxW: 739.98, breitMinW: 1600, xlMinW: 2400, xlMinH: 1300,
+  sizes: {
+    desktop: { k: 1, card: 320 }, breit: { k: 1.2, card: 380 }, xl: { k: 1.5, card: 420 },
+    quer: { k: 0.68, card: 262 }, klein: { k: 0.64, card: 270 }, // 270 statt 244: Spielen und Albtraum in einer Zeile
+  },
+  sideCol: 60, // Handy: rechte Spalte mit Ton und Vollbild, die Tafel bleibt links davon
+  hitW: 240, hitMinW: 50, hitMinH: 60, // Treffer eines Orts: Breite in Szene-Einheiten, Mindestmaße in px
+  flag: { dx: -112, dy: 10, scale: 0.8, deg: 4, period: 1.8 }, // Siegesfahne an geschafften Orten
+  wagon: { scale: 0.85, lift: 3, period: 0.6 }, // Planwagen vor dem offenen Ort
+  beacon: { dx: -112, dy: 10, scale: 0.8 }, // Akt II: Leuchtfeuer statt Fahne an befreiten Orten
+  torch: { flicker: 0.9 }, // Akt II: Fackelweg
+  // Akt II: Drache Glimmer kreist über dem Vulkan und speit Feuer (keys: Anteil des Takts -> [Deckkraft, Maßstab])
+  dragon: { x: 1330, y: 330, rx: 340, ry: 70, period: 20, scale: 1.5, bob: 3, bobPeriod: 1.2,
+    mouth: [86, 4], fireScale: 1.8, takt: 10, glow: 64,
+    keys: [[0, 0, 0.2], [0.06, 0, 0.2], [0.2, 1, 1], [0.25, 1, 1.06], [0.3, 1, 1], [0.4, 0, 0.8], [1, 0, 0.8]] },
+  cloud: { drift: 14, period: 22, stagger: 2.6, dissolve: 1.6, rise: 40 }, // Wolkenbänke (Szene-Einheiten, s)
+  march: { period: 1.2, step: 27 }, // laufende Wegstriche
+  shadow: { from: 700, to: 2100, y: 330, scale: 0.9, alpha: 0.14, period: 50, fade: 0.08 }, // Drachenschatten (Akt 1)
+};
 
 // B-284: Regal-Maße der Bauvorlage Start-Buecherregal (Stufen D = Desktop, Q = Handy quer, K = Handy klein), Werte in CSS-px.
 // Reine Optik-Maße (keine Balancing-Zahlen); shelfLayout in screens.js rechnet daraus Bücher und Lesezeichen.

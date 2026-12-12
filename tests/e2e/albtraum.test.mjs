@@ -1,10 +1,10 @@
-// Browser-Test B-184: Albtraum-Optik (Kartenauswahl mit Umschalter und Abzeichen, Gold-Anzeige im HUD, Siegbildschirm).
+// Browser-Test B-184: Albtraum-Optik (Weltkarte Akt II mit Abzeichen, Gold-Anzeige im HUD, Siegbildschirm).
 // Ausführen: npm run test:e2e   (braucht Playwright)
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { createServer } from '../../scripts/serve.mjs';
-import { PROGRESS_KEY, MAX_WAVES, MAP_BOOKS } from '../../src/config.js';
+import { PROGRESS_KEY, MAX_WAVES } from '../../src/config.js';
 import { MAP_ORDER, NIGHTMARE_MAP_ORDER } from '../../src/progress.js';
 import { selectMap, openSheet } from './tile.mjs';
 
@@ -33,41 +33,33 @@ async function open(viewport) {
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto(url);
-  await openSheet(page); // B-284: über das Regal
-  await page.click('.start-mode [data-mode="nightmare"]');
+  await page.waitForSelector('#start-screen:not([hidden]) .world-place.current');
+  await page.click(AKT2); // B-311c: Akt II = Albtraum-Karte
   return { ctx, page, errors };
 }
+const AKT2 = '.world-acts [data-act="2"]';
+const current = (page) => page.locator('.world-place.current').getAttribute('data-map');
 const box = (page, sel) => page.locator(sel).first().boundingBox();
-// B-253: Karte im Albtraum starten: Reiter wählen, dann Goldknopf im Buch
+// Karte im Albtraum starten: Ort antippen, dann „Spielen“ in der Ort-Tafel
 const startNm = async (page, id) => {
   await selectMap(page, id);
   await page.click('.book-play');
 };
 const overlap = (a, b) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
 
-test('B-184 1280x800: Umschalter, Slots, Albtraum-Knopf und Gold-Chip in Sollgröße, Sieg mit Medaille', async () => {
+test('B-184 1280x800: Umschalter, Abzeichen, Albtraum-Start und Gold-Chip in Sollgröße, Sieg mit Medaille', async () => {
   const { ctx, page, errors } = await open({ width: 1280, height: 800 });
-  assert.equal(await page.locator('#start-screen').getAttribute('class'), 'nightmare');
-  assert.equal(await page.locator('.start-mode [data-mode="nightmare"]').getAttribute('aria-checked'), 'true');
+  assert.match(await page.locator('#start-screen').getAttribute('class'), /act2/);
+  assert.equal(await page.locator(AKT2).getAttribute('aria-checked'), 'true');
   assert.equal(await page.locator('.badge-count').getAttribute('aria-label'), 'Abzeichen 5 / 27'); // B-299: 10 Karten mit Albtraum
-  // B-284 Teil B: im Buch sind nur die Register Normal | Albtraum sichtbar (132 / 150 breit)
-  for (const b of await page.locator('.start-mode button:visible').all()) { const r = await b.boundingBox(); assert.ok(r.width >= 130 && r.height >= 44); }
-  // B-253/B-284 Teil B: Albtraum-Buch 1140 x 708, in der gewählten Zeile drei Abzeichen 24 statt Sternen
-  const nm = await box(page, '.map-book');
-  assert.deepEqual([Math.round(nm.width), Math.round(nm.height)], [1140, 708]);
-  // B-284: gewählt ist die Zwergenmine, die Abzeichen stehen in den offenen Zeilen des Buchs
-  // B-287a: Zwergenmine hat Albtraum, beide Zeilen von Kapitel 3 (Ring, Zwergenmine) offen mit je drei Abzeichen
-  // B-291: Pirateninseln haben Albtraum, drei offene Zeilen mit je drei Abzeichen
-  // B-299: Küstenwache hat Albtraum, vier offene Zeilen mit je drei Abzeichen
-  assert.equal(await page.locator('.map-tab:not(.locked) .ob-rating svg').count(), 12, 'viermal drei Abzeichen');
-  const slot = await box(page, '.map-tab:not(.locked) .ob-rating svg');
-  assert.deepEqual([Math.round(slot.width), Math.round(slot.height)], [24, 24]);
+  for (const b of await page.locator('.world-acts button').all()) { const r = await b.boundingBox(); assert.ok(r.width >= 44 && r.height >= 44); }
+  assert.equal(await page.locator('.world-place:not(.st-locked)').count(), NIGHTMARE_MAP_ORDER.length, 'jeder Albtraum offen');
+  assert.equal(await page.locator('.world-place:not(.st-locked) .wp-stars svg').count(), NIGHTMARE_MAP_ORDER.length * 3, 'je Ort drei Abzeichen');
   assert.ok(await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight), 'kein Scrollen');
-  // B-253: die Bedingungen der Abzeichen stehen als Ziele im Buch (ersetzt den Hover-Hinweis, auch auf Touch lesbar)
+  // B-253: die Bedingungen der Abzeichen stehen als Ziele in der Ort-Tafel (auch auf Touch lesbar)
   await selectMap(page, M0);
-  assert.equal(await page.locator('.book-goals li').count(), 3, 'drei Abzeichen-Ziele');
-  assert.match(await page.locator('.book-goals').innerText(), /ohne Fähigkeiten/);
-  assert.equal(await page.locator('.book-goals').isVisible(), true);
+  assert.equal(await page.locator('.wc-goals-badges li').count(), 3, 'drei Abzeichen-Ziele');
+  assert.match(await page.locator('.wc-goals-badges').innerText(), /ohne Fähigkeiten/);
   // Albtraum auf der letzten Karte (ohne Abzeichen): Gold-Chip rechts der Leben, ohne Überlappung
   await startNm(page, LAST);
   await page.waitForSelector('#start-screen', { state: 'hidden' });
@@ -93,7 +85,7 @@ test('B-184 1280x800: Umschalter, Slots, Albtraum-Knopf und Gold-Chip in Sollgr�
 test('B-184 844x390: Kartenauswahl ohne Scrollen, Tippziele >= 44, Gold-Zeichen 24, Sieg ohne Überlappung', async () => {
   const { ctx, page, errors } = await open({ width: 844, height: 390 });
   assert.ok(await page.evaluate(() => document.querySelector('#start-screen').scrollHeight <= innerHeight), 'kein Scrollen');
-  for (const c of await page.locator('.map-tab, .map-book').all()) { const r = await c.boundingBox(); assert.ok(r.y + r.height <= 390, 'Unterkante <= 390'); }
+  for (const c of await page.locator('.wp-plate').all()) { const r = await c.boundingBox(); assert.ok(r.y + r.height <= 390.5, 'Unterkante <= 390'); }
   const heights = await page.evaluate(() => [...document.querySelectorAll('#start-screen button')].filter((b) => b.offsetParent).map((b) => b.getBoundingClientRect().height));
   assert.ok(heights.length > 0 && heights.every((h) => h >= 44), `Tippziele: ${heights}`);
   await startNm(page, LAST);
@@ -208,42 +200,9 @@ test('B-193 1920x1080: Albtraum-Plakette 180 x 56 neben dem HUD, Boss-Leiste mit
   await ctx.close();
 });
 
-// ---------- B-191/B-253: Kartenauswahl im Albtraum (Kartenblatt; Lernzeile/Lockplakette wandern ins Band links im Buch) ----------
-test('B-191/B-253 1280x800: Albtraum-Buch 1140 x 708 mit Zeilen 56 und Lücke 8, Register ohne Überlappung; 1366x768 kein Scrollen', async () => {
-  const { ctx, page, errors } = await open({ width: 1280, height: 800 });
-  const book = await box(page, '.map-book');
-  // B-284 Teil B: Einband 1140 x 708, Zeilen 56 hoch mit Lücke 8 auf der linken Seite
-  assert.ok(Math.abs(book.width - 1140) <= 1 && Math.abs(book.height - 708) <= 1, `Buch ${book.width} x ${book.height}`);
-  const tabs = await page.$$eval('.map-tab', (bs) => bs.map((b) => ({ cur: b.classList.contains('current'), ...b.getBoundingClientRect().toJSON() })));
-  // B-266: Reiter je Karte mit Albtraum; B-284: nur die des aufgeschlagenen Buchs
-  const curMap = await page.locator('.map-tab').first().getAttribute('data-map');
-  // B-284: im Albtraum alle Karten des Buchs, Karten ohne Albtraum als gesperrte Zeile „nur Normal“
-  assert.equal(tabs.length, MAP_BOOKS.find((bk) => bk.maps.includes(curMap)).maps.length);
-  const leftPage = await box(page, '.page-l');
-  for (const r of tabs) assert.ok(Math.abs(r.height - 56) <= 1 && r.x >= leftPage.x && r.right <= leftPage.x + leftPage.width, `Zeile ${r.width} x ${r.height}`);
-  for (let i = 1; i < tabs.length; i++) assert.ok(Math.abs(tabs[i].top - tabs[i - 1].bottom - 8) <= 1, 'Lücke 8');
-  assert.equal(new Set(tabs.map((r) => Math.round(r.x))).size, 1, 'eine Spalte');
-  // B-284 Teil B: das Band entfällt (Text bleibt für fillBook im Dokument); die Register am Einbandrand überlappen weder Goldknopf noch „Aussehen“
-  assert.match(await page.locator('.book-ribbon').innerText(), /Endlos kommt bald/);
-  for (const m of ['normal', 'nightmare']) {
-    const reg = await box(page, `.start-mode [data-mode="${m}"]`);
-    for (const sel of ['.book-play', '.cos-open', '#book-back']) assert.equal(overlap(reg, await box(page, sel)), false, `Register ${m} überlappt ${sel}`);
-  }
-  assert.ok(await page.evaluate(() => document.scrollingElement.scrollHeight <= innerHeight && document.getElementById('start-screen').scrollHeight <= innerHeight));
-  await page.setViewportSize({ width: 1366, height: 768 });
-  assert.ok(await page.evaluate(() => document.scrollingElement.scrollHeight <= innerHeight && document.getElementById('start-screen').scrollHeight <= innerHeight), 'kein Scrollen');
-  // Normal: B-284 Teil B: das Register Albtraum (statt Band „Umschalten“) führt in den Albtraum
-  await page.click('.start-mode [data-mode="normal"]');
-  assert.match(await page.locator('.book-ribbon').innerText(), /Albtraum offen auf \d+ Karten/);
-  await page.click('.start-mode [data-mode="nightmare"]');
-  assert.equal(await page.locator('#start-screen').getAttribute('class'), 'nightmare');
-  assert.deepEqual(errors, []);
-  await ctx.close();
-});
-
 // ---------- B-192: Sieg und Niederlage im Albtraum ----------
 const endIn = async (page, mapId, patch) => {
-  await startNm(page, mapId); // B-253: Reiter wählen, Goldknopf startet den Albtraum
+  await startNm(page, mapId);
   await page.waitForSelector('#start-screen', { state: 'hidden' });
   await page.evaluate(([w, p]) => { const s = window.__game(); s.wave = w; Object.assign(s, p.state); if (p.lost) s.track = { towerTypes: [], sells: 0, ...s.track, livesLost: 1 }; s.status = p.status; }, [MAX_WAVES, patch]);
 };
@@ -264,7 +223,7 @@ test('B-192 1280x800: Gold mit Bedingungen, Belohnung und „Aussehen“, Silber
   assert.equal(await page.isVisible('#overlay'), true, 'Menü zu, Siegbildschirm bleibt');
   // Silber ohne neues Abzeichen (Leben verloren): nächstes Ziel Gold, keine Belohnung
   await page.click('#to-maps');
-  await page.click('.start-mode [data-mode="nightmare"]');
+  await page.click(AKT2);
   await endIn(page, M1, { state: { lives: 4 }, status: 'won', lost: true });
   await page.waitForFunction(() => !document.getElementById('end-next').hidden);
   assert.match(await page.locator('#end-next').textContent(), /^Nächstes Ziel: Gold/);
@@ -272,7 +231,7 @@ test('B-192 1280x800: Gold mit Bedingungen, Belohnung und „Aussehen“, Silber
   assert.equal(await page.isVisible('#end-look'), false);
   // Niederlage
   await page.click('#to-maps');
-  await page.click('.start-mode [data-mode="nightmare"]');
+  await page.click(AKT2);
   await endIn(page, M1, { state: { wave: 9, lives: 0 }, status: 'lost' });
   await page.waitForSelector('#overlay.nightmare-lose');
   assert.equal(await page.locator('#overlay-title').textContent(), 'Der Albtraum war stärker');
@@ -325,8 +284,11 @@ test('Tester 844x390: Albtraum-Kartenauswahl und Gold-Sieg mit „Aussehen“ oh
   const sel = await visibleBoxes(page, '#start-screen button');
   assert.ok(sel.length > 0);
   for (const b of sel) assert.ok(b.height >= 44 && b.width >= 44 && b.x >= 0 && b.y >= 0 && b.x + b.width <= 844 && b.y + b.height <= 390, `Knopf ${b.id}: ${JSON.stringify(b)}`);
-  noOverlap(sel, 'Kartenauswahl');
-  noOverlap(await visibleBoxes(page, '.map-book, .map-tab'), 'Buch und Reiter');
+  // B-311c: die Tippflächen der Orte reichen über das Gemalte und dürfen sich am Rand berühren;
+  // es zählt, dass die Schilder frei stehen und der Tipp in die Mitte den Ort selbst trifft
+  for (const b of sel) assert.ok(b.hit, `Tipp auf ${b.id} trifft etwas anderes`);
+  noOverlap(sel.filter((b) => !String(b.id).startsWith('world-place')), 'Kartenauswahl');
+  noOverlap(await visibleBoxes(page, '.wp-plate'), 'Ortsschilder');
   await endIn(page, LAST, { state: { lives: 5 }, status: 'won' });
   await page.waitForSelector('#overlay.nightmare-win');
   assert.equal(await page.isVisible('#end-look'), true, 'Gold: Knopf „Aussehen“');
@@ -343,7 +305,7 @@ test('Tester 844x390: Albtraum-Kartenauswahl und Gold-Sieg mit „Aussehen“ oh
 // ---------- B-277: Albtraum auf dem Grand-Prix-Ring ----------
 test('B-277 1280x800: Albtraum auf dem Ring wählbar und startbar, Nachtbild ohne Fehler', async () => {
   const { ctx, page, errors } = await open({ width: 1280, height: 800 });
-  assert.equal(await page.locator('.map-tab[data-map="race"]').count(), 1, 'Reiter des Rings im Albtraum');
+  assert.equal(await page.locator('.world-place[data-map="race"]:not(.st-locked)').count(), 1, 'Ring in Akt II offen');
   await startNm(page, 'race');
   await page.waitForSelector('#start-screen', { state: 'hidden' });
   assert.deepEqual(await page.evaluate(() => [window.__game().mapId, window.__game().mode]), ['race', 'nightmare']);
@@ -353,14 +315,14 @@ test('B-277 1280x800: Albtraum auf dem Ring wählbar und startbar, Nachtbild ohn
   await ctx.close();
 });
 
-test('Home-Knopf im Albtraum-Spiel: öffnet das Albtraum-Regal, „Zurück zum Spiel“ kehrt zurück', async () => {
+test('Home-Knopf im Albtraum-Spiel: öffnet die Weltkarte in Akt II, „Zurück zum Spiel“ kehrt zurück', async () => {
   const { ctx, page, errors } = await open({ width: 1280, height: 800 });
   await startNm(page, M0);
   await page.waitForSelector('#start-screen', { state: 'hidden' });
   await page.click('#menu-maps');
-  await page.waitForSelector('#start-screen .shelf-view:not([hidden])');
-  assert.equal(await page.locator('.shelf-view').evaluate((el) => el.classList.contains('nm')), true);
-  assert.equal(await page.locator('.shelf-view').getAttribute('data-map'), M0);
+  await page.waitForSelector('#start-screen:not([hidden]) .world-place.current');
+  assert.equal(await page.locator(AKT2).getAttribute('aria-checked'), 'true');
+  assert.equal(await current(page), M0);
   await page.click('.start-back');
   await page.waitForSelector('#start-screen', { state: 'hidden' });
   assert.equal(await page.evaluate(() => window.__game().mode), 'nightmare');
