@@ -1177,3 +1177,4 @@ Nachtrag: Beide Albtraum-Entwürfe als Design-Artefakt (https://claude.ai/artifa
 - Tests: npm test 1099 grün (neu tests/world-story.test.js)
 - Entscheidungen: Rolle orchestrator schreibt Texte (src/world-story.js, Rote Krähen + Glutsiegel), Mensch gibt frei. Mensch: Grand-Prix passt nicht in die Story, wird Special-Insel; Route 8 Orte. Mensch: Karte muss künftige Karten aufnehmen, dafür B-311f (designer-Runde 3).
 - Offen: B-311f designer, danach B-311b/c.
+- Nachtrag: Mensch "grand prix ... bonus map ... wenn man z.b. 3 maps gespielt hat": Grand-Prix-Insel öffnet nach 3 gewonnenen Orten (B-311b, B-311f).
