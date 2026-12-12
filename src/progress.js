@@ -1,6 +1,6 @@
 // Fortschritt (B-093): Rekorde, Sterne und freigeschaltete Karten.
 // Reine Logik ohne DOM und ohne window: der Speicher wird als Objekt mit getItem/setItem übergeben.
-import { MAPS, START_LIVES, PROGRESS_KEY, STAR_LIVES_SHARE, BADGE_TIERS, NIGHTMARE, ENDLESS, ALL_MAPS_OPEN, MAP_BOOKS } from './config.js';
+import { MAPS, START_LIVES, PROGRESS_KEY, STAR_LIVES_SHARE, BADGE_TIERS, NIGHTMARE, ENDLESS, ALL_MAPS_OPEN, MAP_BOOKS, WORLD_ROUTE } from './config.js';
 
 // Alle Karten in der Reihenfolge von MAPS (Albtraum-, Endlos- und Kosmetik-Listen bauen darauf auf).
 export const MAP_ORDER = Object.keys(MAPS);
@@ -217,6 +217,43 @@ export function isUnlocked(progress, mapId) {
 // sonst nur Karten offener Kapitel (isUnlocked).
 export function isMapOpen(progress, mapId, allOpen = ALL_MAPS_OPEN) {
   return MAP_ORDER.includes(mapId) && (allOpen || isUnlocked(progress, mapId));
+}
+
+// B-311b: Freischaltung Ort für Ort für die Weltkarte (WORLD_ROUTE). Ersetzt die Kapitel-Freischaltung erst mit B-311c.
+// Alles wird aus den Sternen berechnet, alte Spielstände brauchen keine Umstellung.
+const hasStar = (progress, mapId) => mapProgress(progress, mapId).stars > 0;
+const routeSites = (route) => route.filter((s) => s.type === 'route');
+
+// Hauptweg: erster Ort, selbst gewonnen oder Vorgänger gewonnen. Ein eigener Stern hält den Ort immer offen,
+// damit später eingefügte Orte nichts wieder sperren.
+export function isSiteOpen(progress, mapId, route = WORLD_ROUTE, allOpen = ALL_MAPS_OPEN) {
+  const site = route.find((s) => s.map === mapId);
+  if (!site || !MAP_ORDER.includes(mapId)) return false;
+  if (allOpen || site.type === 'event') return true;
+  if (site.type === 'special') {
+    return hasStar(progress, mapId) || routeSites(route).filter((s) => hasStar(progress, s.map)).length >= site.bonusAfter;
+  }
+  if (site.type !== 'route') return false;
+  const main = routeSites(route);
+  const i = main.indexOf(site);
+  return i === 0 || hasStar(progress, mapId) || hasStar(progress, main[i - 1].map);
+}
+
+// "Weiter hier": erster offene Ort des Hauptwegs ohne Stern; null, wenn alle gewonnen sind
+export function nextSite(progress, route = WORLD_ROUTE, allOpen = ALL_MAPS_OPEN) {
+  return routeSites(route).find((s) => !hasStar(progress, s.map) && isSiteOpen(progress, s.map, route, allOpen))?.map ?? null;
+}
+
+// Sternzähler: nur der Hauptweg zählt
+export function routeStars(progress, route = WORLD_ROUTE) {
+  const main = routeSites(route);
+  return { sum: main.reduce((sum, s) => sum + mapProgress(progress, s.map).stars, 0), max: main.length * STAR_LIVES_SHARE.length };
+}
+
+// Orte, die zwischen zwei Ständen aufgegangen sind (in Routen-Reihenfolge). before muss eine Kopie sein,
+// denn recordResult verändert progress.
+export function newlyOpenedSites(before, after, route = WORLD_ROUTE, allOpen = ALL_MAPS_OPEN) {
+  return route.map((s) => s.map).filter((id) => isSiteOpen(after, id, route, allOpen) && !isSiteOpen(before, id, route, allOpen));
 }
 
 // Karte beim Öffnen des Spiels (B-101): zuletzt gewählte, falls freigeschaltet;
