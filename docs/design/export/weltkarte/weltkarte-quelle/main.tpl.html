@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<title>Weltkarte Lindenreich V3</title>
+<title>Weltkarte Lindenreich V3b</title>
 <script src="./support.js"></script>
 </head>
 <body>
@@ -64,7 +64,9 @@ body{margin:0}
 
   <div style="position: absolute; left: 0; top: 0; width: 2400px; height: 1200px; transform-origin: 0 0; transform: translate({{ tx }}px, {{ ty }}px) scale({{ s }})">
     <img src="__SCENE__" alt="Gemalte Landkarte des Lindenreichs" style="position: absolute; left: 0; top: 0; width: 2400px; height: 1200px; display: block">
+    <sc-for list="{{ minis }}" as="m" hint-placeholder-count="10"><img src="{{ m.src }}" alt="" style="position: absolute; left: {{ m.l }}px; top: {{ m.t }}px; width: {{ m.w }}px; height: {{ m.h }}px; max-width: none; pointer-events: none"></sc-for>
     <img src="__DELTA__" alt="" style="position: absolute; left: 0; top: 0; width: 2400px; height: 1200px; display: block; opacity: {{ deltaOp }}">
+    <sc-for list="{{ nachts }}" as="m" hint-placeholder-count="10"><img src="{{ m.src }}" alt="" style="position: absolute; left: {{ m.l }}px; top: {{ m.t }}px; width: {{ m.w }}px; height: {{ m.h }}px; max-width: none; pointer-events: none"></sc-for>
 
     <sc-for list="{{ anims }}" as="a" hint-placeholder-count="3">
       <svg class="an" width="1" height="1" style="left: {{ a.x }}px; top: {{ a.y }}px; opacity: {{ a.op }}">
@@ -97,6 +99,7 @@ body{margin:0}
     <sc-for list="{{ clouds }}" as="n" hint-placeholder-count="6">
       <img src="{{ n.src }}" alt="" style="position: absolute; left: 0; top: 0; width: 2400px; height: 1200px; max-width: none; pointer-events: none; animation: wkcl 22s ease-in-out {{ n.delay }}s infinite">
     </sc-for>
+    <sc-for list="{{ dunst }}" as="m" hint-placeholder-count="1"><img src="{{ m.src }}" alt="" style="position: absolute; left: {{ m.l }}px; top: {{ m.t }}px; width: {{ m.w }}px; height: {{ m.h }}px; max-width: none; pointer-events: none; animation: wkcl 22s ease-in-out -5s infinite"></sc-for>
     <sc-for list="{{ schatten }}" as="h" hint-placeholder-count="1">
       <div style="position: absolute; left: {{ h.cx }}px; top: {{ h.cy }}px; width: 0; height: 0; pointer-events: none"><div class="drsh">
         <img src="{{ h.src }}" alt="" style="position: absolute; left: {{ h.l }}px; top: {{ h.t }}px; width: {{ h.w }}px; height: {{ h.h }}px; max-width: none; filter: brightness(0); opacity: 0.14">
@@ -116,6 +119,8 @@ body{margin:0}
       </div>
     </sc-for>
   </div>
+
+  <sc-for list="{{ frei }}" as="f" hint-placeholder-count="3"><div style="position: absolute; left: {{ f.x }}px; top: {{ f.y }}px; transform: translate(-50%,-50%); white-space: nowrap; pointer-events: none; font-size: {{ f.fs }}px; letter-spacing: 1.5px; color: {{ f.c }}">Unerforscht</div></sc-for>
 
   <sc-for list="{{ places }}" as="p" hint-placeholder-count="10">
     <button class="pl" aria-label="{{ p.aria }}" onClick="{{ p.pick }}" style="left: {{ p.bx }}px; top: {{ p.by }}px; width: {{ p.bw }}px; height: {{ p.bh }}px">
@@ -189,6 +194,7 @@ body{margin:0}
         <div style="position: relative; flex: none; width: {{ y.iw }}px; height: {{ y.ih }}px; overflow: hidden; border: 4px solid #2b1a10; border-radius: 12px; background: #9bcdc4">
           <img src="__SCENE__" alt="" style="position: absolute; width: {{ y.z }}px; height: {{ y.zh }}px; left: {{ y.il }}px; top: {{ y.it }}px; max-width: none; display: block">
           <img src="__DELTA__" alt="" style="position: absolute; width: {{ y.z }}px; height: {{ y.zh }}px; left: {{ y.il }}px; top: {{ y.it }}px; max-width: none; display: block; opacity: {{ y.night }}">
+          <sc-for list="{{ y.minis }}" as="m" hint-placeholder-count="3"><img src="{{ m.src }}" alt="" style="position: absolute; left: {{ m.l }}px; top: {{ m.t }}px; width: {{ m.w }}px; height: {{ m.h }}px; max-width: none"></sc-for>
         </div>
         <div style="display: flex; flex-direction: column; flex: 1; min-width: 0">
           <div style="font-size: {{ y.kfs }}px; color: {{ y.kc }}; letter-spacing: 1px">{{ y.kicker }}</div>
@@ -205,11 +211,13 @@ body{margin:0}
   </sc-for>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"device":{"editor":"enum","options":["desktop","quer","klein","breit"],"default":"desktop"},"act":{"editor":"enum","options":["1","2"],"default":"1"},"story":{"editor":"boolean","default":false},"sel":{"editor":"text","default":""},"$preview":{"width":1280,"height":800}}'>
+<script type="text/x-dc" data-dc-script data-props='{"device":{"editor":"enum","options":["desktop","quer","klein","breit"],"default":"desktop"},"act":{"editor":"enum","options":["1","2"],"default":"1"},"story":{"editor":"boolean","default":false},"sel":{"editor":"text","default":""},"siege":{"editor":"enum","options":["1","4"],"default":"4"},"$preview":{"width":1280,"height":800}}'>
 const D = __DATA__;
-const DEV = { desktop: [1280, 800, 1], quer: [844, 390, 0.68], klein: [667, 375, 0.64], breit: [1920, 1080, 1.2] };
+const DEV = { desktop: [1280, 800, 1], quer: [844, 390, 0.68], klein: [667, 375, 0.64], breit: [1920, 1080, 1.2], xl: [2560, 1440, 1.5] };
 const STAR_ON = '#f2c14e', STAR_OFF = 'rgba(43,26,16,.28)';
 const PROG = { 1: { done: 4, stars: { meadow: 3, ice: 3, volcano: 2, graveyard: 1 } }, 2: { done: 2, stars: { meadow: 3, ice: 2 } } };
+const PROG_START = { done: 1, stars: { meadow: 2 } };
+const BONUS_SIEGE = 3;
 class Component extends DCLogic {
   renderVals() {
     const dev = DEV[this.props.device] ? this.props.device : 'desktop';
@@ -225,30 +233,32 @@ class Component extends DCLogic {
     const s = Math.min(W / 1600, H / 1000);
     const tx = W / 2 - 1200 * s, ty = H / 2 - 600 * s;
     const X = (u) => tx + u * s, Y = (u) => ty + (u + 100) * s;
-    const prog = PROG[act];
+    const wins = String(this.props.siege ?? '4') === '1' ? 1 : 4;
+    const prog = act === 1 && wins === 1 ? PROG_START : PROG[act];
+    const gpOpen = act === 2 || prog.done >= BONUS_SIEGE;
     const open = D.order[prog.done];
-    const stat = (id) => { const i = D.order.indexOf(id); if (id === 'xmas') return 'event'; return i < prog.done ? 'done' : (i === prog.done ? 'open' : 'locked'); };
+    const stat = (id) => { const i = D.order.indexOf(id); if (id === 'xmas') return 'event'; if (id === 'race') return gpOpen ? 'bonus' : 'locked'; return i < prog.done ? 'done' : (i === prog.done ? 'open' : 'locked'); };
     const PAL = n2
       ? { wood: 'linear-gradient(#5e4e66,#30263a)', btn: '#4a3a5e', rib: 'linear-gradient(#7a3ab0,#3a1a6a)', t2: '#d8b8ff', paperBg: 'linear-gradient(#3b2f4a,#33283f)', paperTx: '#fff3d2', body: '#e6d8f0', link: '#d8b8ff', sea: '#4b5878', plq: 'linear-gradient(#5e4e66,#30263a)', plqTx: '#fff3d2', plqB: '#2b1a10' }
       : { wood: 'linear-gradient(#a4672f,#7a4520)', btn: '#b97a3e', rib: 'linear-gradient(#e0553f,#a82a1e)', t2: '#ffe27a', paperBg: 'linear-gradient(#f6e7c3,#efdcae)', paperTx: '#2b1a10', body: '#5a3a22', link: '#7a4520', sea: '#a6c9bd', plq: 'linear-gradient(#f6e7c3,#efdcae)', plqTx: '#2b1a10', plqB: '#2b1a10' };
     // Ort-Plaketten
     const nfs = Math.round(15 * k * 10) / 10, ssz = Math.round(15 * k);
-    const places = [...D.order, 'xmas'].map((id) => {
+    const places = [...D.order, 'race', 'xmas'].map((id) => {
       const o = D.orte[id], status = stat(id), ev0 = id === 'xmas';
       const n = prog.stars[id] || 0;
-      const pw = o.patch[0] * s, ph = o.patch[1] * s;
-      const bw = Math.max(50, 240 * s, 0), top = Y(o.y - 112), plaqueH = Math.round(nfs * 1.1 + ssz + 12 * k + 8 + ((status === 'open' || ev0) ? 11 * k + 8 : 0));
-      const bh = Math.max(60, (Y(o.y + 58) - top) + plaqueH);
+      const pw = o.patch[0] * s, ph = o.patch[1] * s, bonus = status === 'bonus', gp = id === 'race';
+      const bw = Math.max(50, 240 * s, 0), top = Y(o.y - 112), plaqueH = Math.round(nfs * 1.1 + ssz + 12 * k + 8 + ((status === 'open' || ev0 || gp) ? 11 * k + 8 : 0));
+      const bh = Math.max(60, (Y(o.y + (gp ? (compact ? 14 : 38) : 58)) - top) + plaqueH);
       const bx = X(o.x) - bw / 2;
       const locked = status === 'locked', isOpen = status === 'open', isSel = sel === id, ev = status === 'event';
       const stars = [0, 1, 2].map((i) => ({ f: locked ? (n2 ? 'rgba(255,243,210,.18)' : 'rgba(43,26,16,.2)') : (i < n ? STAR_ON : (n2 ? 'rgba(255,243,210,.32)' : STAR_OFF)), s: locked ? (n2 ? 'rgba(255,243,210,.35)' : 'rgba(43,26,16,.35)') : '#2b1a10' }));
       const lockedBg = n2 ? 'linear-gradient(#2c2640,#1c1830)' : 'linear-gradient(#8a7a64,#6a5a48)';
-      const ringOn = isOpen || isSel || ev;
+      const ringOn = isOpen || isSel || ev || bonus;
       const medal = (!locked && n === 3) ? [n2 ? { rib: '#b060ff', f: '#e8d8ff', f2: '#8a4ad0' } : { rib: '#c2352b', f: '#ffd45a', f2: '#e08a1c' }] : [];
-      const rcol = isSel ? '#fff3d2' : (isOpen ? '#ffd45a' : (ev ? '#ffe27a' : 'transparent'));
+      const rcol = isSel ? '#fff3d2' : (isOpen ? '#ffd45a' : ((ev || bonus) ? '#ffe27a' : 'transparent'));
       const msz = Math.round(24 * k);
       return {
-        aria: o.name + (locked ? ', im Nebel' : ', ' + n + ' von 3 Sternen'),
+        aria: o.name + (locked ? (gp ? ', gesperrt, nach 3 Siegen' : ', im Nebel') : ', ' + n + ' von 3 Sternen'),
         pick: () => this.setState({ sel: isSel ? '' : id }),
         bx, by: top, bw, bh,
         rx: bw / 2 - pw - 4 * k, ry: Y(o.y) - top - ph - 4 * k, rw: 2 * pw + 8 * k, rh: 2 * ph + 8 * k, rb: Math.max(2.5, 3.5 * k), rc: rcol, rbg: ringOn ? (n2 ? 'rgba(176,96,255,.18)' : 'rgba(255,226,122,.25)') : 'transparent', ro: ringOn ? 1 : 0, rcls: isOpen ? 'pulse' : '',
@@ -257,7 +267,7 @@ class Component extends DCLogic {
         sgap: Math.max(1, 2 * k), ssz, stars: locked ? stars : stars,
         medal, msz, mr: -msz * 0.45, mb: plaqueH - msz * 0.62,
         lock: locked ? [{}] : [], lsz: Math.round(26 * Math.max(k, 0.9)), lty: Math.max(2, (Y(o.y) - top) - 26 * Math.max(k, 0.9) / 2 - 12 * s), ltx: -13 * Math.max(k, 0.9),
-        pos: 'bottom: 0', tag: isOpen ? [{ text: 'Weiter hier', bg: '#ffd45a', c: '#2b1a10' }] : (ev ? [{ text: 'Event · immer offen', bg: '#2a6ab0', c: '#fff3d2' }] : []),
+        pos: 'bottom: 0', tag: isOpen ? [{ text: 'Weiter hier', bg: '#ffd45a', c: '#2b1a10' }] : (ev ? [{ text: 'Event · immer offen', bg: '#2a6ab0', c: '#fff3d2' }] : (gp ? [locked ? { text: 'Nach 3 Siegen', bg: '#f6e7c3', c: '#2b1a10' } : { text: 'Bonus', bg: '#2a6ab0', c: '#fff3d2' }] : [])),
         tfs: Math.max(9.5, 11 * k),
       };
     });
@@ -278,12 +288,21 @@ class Component extends DCLogic {
     });
     if (!n2 && prog.done > 0 && prog.done < D.order.length) { const p = D.route[prog.done - 1].von; flags.push({ src: U.wagen, l: p[0] - 37.4, t: p[1] + 100 - 59.5, w: 92, h: 68, ox: 37.4, oy: 59.5, anim: 'wkwagen .6s ease-in-out infinite' }); }
     const clouds = []; D.order.forEach((id, i) => { if (i > prog.done && D.U[n2 ? 'fluch' : 'nebel'][id]) clouds.push({ src: D.U[n2 ? 'fluch' : 'nebel'][id], delay: -(i * 2.6) }); });
+    D.freiLand.forEach((g, i) => clouds.push({ src: D.U[n2 ? 'fluch' : 'nebel'][g.id], delay: -(i * 3.4 + 1) }));
+    const VB = D.vb;
+    const box = (src, x, y, m) => ({ src, l: x + VB[0] * m, t: y + 100 + VB[1] * m, w: VB[2] * m, h: VB[3] * m });
+    const sorted = Object.entries(D.orte).concat(D.inseln.map((o, i) => ['insel' + i, o])).sort((a, b) => a[1].y - b[1].y);
+    const minis = sorted.map(([id, o]) => box(U.orte[o.mini ?? id], o.x, o.y, o.massstab));
+    const nachts = n2 ? sorted.filter(([id]) => U.nacht[id]).map(([id, o]) => box(U.nacht[id], o.x, o.y, o.massstab)) : [];
+    const dunst = gpOpen ? [] : [box(U.dunst[n2 ? 1 : 0], D.orte.race.x, D.orte.race.y, 1)];
+    const frei = D.freiLand.map((g) => ({ x: X(g.x), y: Y(g.y + 4), fs: Math.max(10, Math.round(15 * k)), c: n2 ? '#fff3d2' : '#2b1a10' }));
     const torches = []; if (n2) D.route.forEach((r, i) => { if (i + 1 <= prog.done) r.fackeln.forEach(([x, y], k) => torches.push({ x, y, d: -((i + k) % 4) * 0.2 })); });
     const SC = 1.5, reduced = false;
     const drache = n2 ? [{ cx: 1330, cy: 430, op: 1, play: 'running', l: -100 * SC, t: -76 * SC, w: 214 * SC, h: 96 * SC, filter: 'none', src: U.drache, fx: 86 * SC, fy: 4 * SC, fireOn: 'block', gl: -1, gt: -64, gw: 128, fl: -126, fw: 252, fire: U.feuerstoss }] : [];
     const schatten = !n2 ? [{ cx: 1400, cy: 430, src: U.drache, w: 214 * 0.9, h: 96 * 0.9, l: -100 * 0.9, t: -76 * 0.9 }] : [];
     // Animationen
-    const anims = D.anim.filter((a) => !(n2 && a.kind === 'cloud')).map((a) => {
+    const alle = D.anim.concat(...Object.values(D.orte).map((o) => (o.anims || []).map((a) => ({ ...a, x: o.x + a.x * o.massstab, y: o.y + a.y * o.massstab, s: a.s * o.massstab }))));
+    const anims = alle.filter((a) => !(n2 && a.kind === 'cloud')).map((a) => {
       const p = (i) => a.parts[i] ? { d: a.parts[i].d, f: a.parts[i].f, s: a.parts[i].s, w: a.parts[i].w, o: a.parts[i].o } : { d: '', f: 'none', s: 'none', w: 0, o: 0 };
       const parts = a.shade ? [{ d: a.shade.d, f: a.shade.f, s: 'none', w: 0, o: a.shade.o }, ...a.parts.map((q) => ({ d: q.d, f: q.f, s: q.s, w: q.w, o: q.o }))] : a.parts;
       const q = (i) => parts[i] ? { d: parts[i].d, f: parts[i].f, s: parts[i].s, w: parts[i].w, o: parts[i].o } : { d: '', f: 'none', s: 'none', w: 0, o: 0 };
@@ -294,7 +313,7 @@ class Component extends DCLogic {
       pad: Math.round(12 * (compact ? 0.7 : 1) * (dev === 'breit' ? 1.3 : 1)), gap: 8 * k, rb: Math.max(44, Math.round(46 * k)), ri: Math.round(24 * Math.max(k, 0.9)), btnBg: PAL.btn,
       bar: Math.round(52 * k * (dev === 'breit' ? 0.95 : 1)) < 40 ? 40 : Math.round(52 * k), woodBg: PAL.wood, tpad: 14 * k, t1: Math.round(20 * k), t2: Math.max(11, Math.round(13 * k)), t2c: PAL.t2,
       showTitle: dev === 'desktop' || dev === 'breit', actName: n2 ? 'Akt II · Der Fluch' : 'Akt I · Die Horde',
-      sgap: 6 * k, spad: 14 * k, sfs: Math.max(15, Math.round(22 * k)), si: Math.max(16, Math.round(24 * k)), starsText: total + ' / 27',
+      sgap: 6 * k, spad: 14 * k, sfs: Math.max(15, Math.round(22 * k)), si: Math.max(16, Math.round(24 * k)), starsText: total + ' / 24',
       showRibbon: true, ribbon: n2 ? 'AKT II · DER FLUCH ERWACHT' : 'AKT I · DIE HORDE FÄLLT EIN', ribbonBg: PAL.rib, rtop: Math.round(14 * (compact ? 0.7 : 1) * (dev === 'breit' ? 1.3 : 1)), rh: Math.max(26, Math.round(36 * k)), rpad: Math.round(18 * k), rfs: Math.max(12, Math.round(18 * k)),
       showHint: dev === 'desktop' || dev === 'breit', hintBg: n2 ? '#3b2f4a' : '#f6e7c3', hintC: n2 ? '#fff3d2' : '#5a3a22',
     };
@@ -303,7 +322,8 @@ class Component extends DCLogic {
     if (sel && !storyOn) {
       const id = sel, o = D.orte[id], status = stat(id), n = prog.stars[id] || 0;
       const cw = dev === 'desktop' ? 320 : dev === 'breit' ? 380 : dev === 'quer' ? 262 : 244;
-      const ch = dev === 'desktop' ? 268 : dev === 'breit' ? 318 : dev === 'quer' ? 196 : 188;
+      const txt = (n2 && o.line2) ? o.line2 : o.line, lfs = compact ? 12.5 : (dev === 'breit' ? 16 : 15), zeilen = Math.ceil(txt.length * lfs * 0.49 / (cw - (compact ? 32 : 44)));
+      const ch = (compact ? 160 : dev === 'breit' ? 232 : 206) + zeilen * lfs * 1.38;
       const ax = X(o.x), ay = Y(o.y);
       const right = ax < W * 0.52;
       let cx2 = right ? ax + 125 * s + 12 : ax - 125 * s - 12 - cw;
@@ -313,7 +333,7 @@ class Component extends DCLogic {
       tafel.push({
         x: cx2, y: cy2, w: cw, pad: compact ? 12 : 18, rad: 18, bg: PAL.paperBg, tx: PAL.paperTx, close: () => this.setState({ sel: '' }), cx: 6, cb: 44, ci: 20, btnBg: PAL.btn,
         name: o.name, sub: o.sub, tfs: dev === 'desktop' ? 28 : dev === 'breit' ? 32 : 22, stars: [0, 1, 2].map((i) => ({ f: status === 'locked' ? 'rgba(43,26,16,.2)' : (i < n ? STAR_ON : (n2 ? 'rgba(255,243,210,.3)' : STAR_OFF)), s: '#2b1a10' })), ssz: compact ? 20 : 26, mg: compact ? 4 : 8,
-        status: status === 'locked' ? 'Noch im Nebel' : (status === 'open' ? 'Noch nicht gespielt' : (status === 'event' ? 'Event, immer offen' : (n === 3 ? 'Medaille!' : n + ' von 3 Sternen'))), sfs: compact ? 12 : 14,
+        status: status === 'locked' ? (id === 'race' ? 'Öffnet nach 3 Siegen' : 'Noch im Nebel') : (status === 'bonus' ? 'Bonus-Karte' : (status === 'open' ? 'Noch nicht gespielt' : (status === 'event' ? 'Event, immer offen' : (n === 3 ? 'Medaille!' : n + ' von 3 Sternen')))), sfs: compact ? 12 : 14,
         line, bfs: compact ? 12.5 : (dev === 'breit' ? 16 : 15), body: PAL.body, mg2: compact ? 8 : 14,
         play: () => {}, playText: status === 'locked' ? 'Gesperrt' : 'Spielen', pbh: compact ? 46 : (dev === 'breit' ? 60 : 54), pbp: compact ? 18 : 28, pbf: compact ? 18 : (dev === 'breit' ? 26 : 24), pop: status === 'locked' ? 0.5 : 1,
         read: () => this.setState({ story: true, storyId: id, page: 0 }), rfs: compact ? 12 : 14, link: PAL.link,
@@ -332,14 +352,14 @@ class Component extends DCLogic {
       const zoom = (dev === 'breit' ? 2.0 : compact ? 1.3 : 1.7);
       story.push({
         dir: 'row', gap: compact ? 14 : 22, w, pad: compact ? 14 : 22, rad: 22, bg: S.night ? 'linear-gradient(#3b2f4a,#33283f)' : 'linear-gradient(#f6e7c3,#efdcae)', tx: S.night ? '#fff3d2' : '#2b1a10',
-        iw, ih, z: 2400 * zoom, zh: 1200 * zoom, il: -(pl.x * zoom - iw / 2) - 4, it: -((pl.y - 20 + 100) * zoom - ih / 2) - 4, night: S.night || n2 ? 1 : 0,
+        iw, ih, z: 2400 * zoom, zh: 1200 * zoom, il: -(pl.x * zoom - iw / 2) - 4, it: -((pl.y - 20 + 100) * zoom - ih / 2) - 4, night: S.night || n2 ? 1 : 0, minis: sorted.filter(([, q]) => Math.abs(q.x - pl.x) < 420 && Math.abs(q.y - pl.y) < 330).map(([id, q]) => { const b = box(U.orte[q.mini ?? id], q.x, q.y, q.massstab); return { src: b.src, l: b.l * zoom - (pl.x * zoom - iw / 2) - 4, t: b.t * zoom - ((pl.y - 20 + 100) * zoom - ih / 2) - 4, w: b.w * zoom, h: b.h * zoom }; }),
         kicker: S.kicker, kfs: compact ? 12 : 15, kc: S.night ? '#d8b8ff' : '#c2352b', title: S.title, tfs: dev === 'desktop' ? 34 : dev === 'breit' ? 44 : (dev === 'quer' ? 26 : 22), mg: compact ? 6 : 10,
         text: pages[page], bfs: compact ? 13 : (dev === 'breit' ? 19 : 17), body: S.night ? '#e6d8f0' : '#5a3a22', link: S.night ? '#d8b8ff' : '#7a4520', sfs: compact ? 12 : 14,
         skip: () => this.setState({ story: false }), next: () => { if (last) this.setState({ story: false, page: 0 }); else this.setState({ page: page + 1 }); },
         pageText: (page + 1) + ' / ' + pages.length, nextText: last ? 'Zur Karte' : 'Weiter', bh: compact ? 46 : 54, bp: compact ? 20 : 30, bf: compact ? 18 : 24,
       });
     }
-    return { W, H, s, tx, ty, deltaOp: n2 ? 1 : 0, seaBg: PAL.sea, anims, segs, flags, clouds, torches, drache, schatten, places, u, tafel, story };
+    return { W, H, s, tx, ty, deltaOp: n2 ? 1 : 0, seaBg: PAL.sea, minis, nachts, dunst, frei, anims, segs, flags, clouds, torches, drache, schatten, places, u, tafel, story };
   }
 }
 </script>

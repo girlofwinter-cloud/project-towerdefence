@@ -1,5 +1,5 @@
 // Hilfen für die Weltkarte (Scratchpad, nicht im Repo)
-import { propSvg, moveElements, PROPS } from '/Users/yuki/project-towerdefence/src/props.js';
+import { propSvg, moveElements, PROPS } from '../../../../../src/props.js';
 export const INK = '#2b1a10';
 export const f = (n) => Math.round(n * 10) / 10;
 export function rng(seed) { let s = seed >>> 0; return () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }

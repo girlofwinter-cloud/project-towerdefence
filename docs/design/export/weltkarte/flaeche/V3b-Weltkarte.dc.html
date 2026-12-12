@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Weltkarte Lindenreich V3b</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&amp;display=swap">
+<style>
+body{margin:0}
+.wk{font-family:'Lilita One','Trebuchet MS','Segoe UI',system-ui,sans-serif;color:#2b1a10;user-select:none}
+.wk button{font-family:inherit}
+.an{position:absolute;overflow:visible;pointer-events:none}
+.an .spin{animation:wkspin 6s linear infinite}
+.an .rise{animation:wkrise 4.5s linear infinite}
+.an .flame{animation:wkflame .9s ease-in-out infinite}
+.an .flag{animation:wkflag 1.4s ease-in-out infinite}
+.an .bob{animation:wkbob 4.2s ease-in-out infinite}
+.an .cloud{animation:wkcloud 60s ease-in-out infinite alternate}
+.fg{animation:wkdrift 9s ease-in-out infinite}
+.march{animation:wkmarch 1.2s linear infinite}
+.pulse{animation:wkpulse 1.8s ease-in-out infinite}
+.pl{position:absolute;border:0;padding:0;margin:0;background:transparent;cursor:pointer;display:block}
+.pl:hover .plq{transform:translateY(-2px)}
+.pl:focus-visible{outline:3px solid #fff3d2;outline-offset:2px;border-radius:12px}
+.plq{transition:transform .15s}
+.gbtn{border:4px solid #2b1a10;background:linear-gradient(#ffd45a,#e08a1c);color:#2b1a10;cursor:pointer;box-shadow:0 4px 0 rgba(30,15,5,.45);border-radius:999px;transition:transform .12s}
+.gbtn:hover{transform:translateY(-2px)}
+.gbtn:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(30,15,5,.45)}
+.tbtn{border:0;background:transparent;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.rbtn{border:3px solid #2b1a10;cursor:pointer;box-shadow:0 3px 0 rgba(30,15,5,.45);border-radius:50%;padding:0;display:flex;align-items:center;justify-content:center}
+@keyframes wkcl{0%,100%{transform:translateX(-14px)}50%{transform:translateX(14px)}}
+.drx{animation:drx 10s cubic-bezier(.37,0,.63,1) infinite alternate}
+.dry{animation:dry 10s cubic-bezier(.37,0,.63,1) -15s infinite alternate}
+.drf{animation:drf 20s step-end infinite}
+.drsh{animation:drshadow 50s linear infinite}
+.drw{animation:drbob 1.2s ease-in-out infinite}
+.drfl,.drglow{animation:drfire 10s linear infinite;transform-origin:50% 50%}
+.drglow{transform-origin:50% 50%}
+@keyframes drx{from{transform:translateX(-340px)}to{transform:translateX(340px)}}
+@keyframes dry{from{transform:translateY(-70px)}to{transform:translateY(70px)}}
+@keyframes drf{0%{transform:scaleX(1)}50%{transform:scaleX(-1)}}
+@keyframes drbob{0%,100%{transform:translateY(-3px)}50%{transform:translateY(3px)}}
+@keyframes drfire{0%,6%{opacity:0;transform:scale(.2)}20%{opacity:1;transform:scale(1)}25%{opacity:1;transform:scale(1.06)}30%{opacity:1;transform:scale(1)}40%,100%{opacity:0;transform:scale(.8)}}
+@keyframes drshadow{0%{transform:translateX(-700px);opacity:0}8%{opacity:1}92%{opacity:1}100%{transform:translateX(700px);opacity:0}}
+@keyframes wkfahne{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+@keyframes wkwagen{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@keyframes wkspin{to{transform:rotate(360deg)}}
+@keyframes wkrise{0%{opacity:0;transform:translate(0,0) scale(.6)}15%{opacity:.9}100%{opacity:0;transform:translate(6px,-40px) scale(1.6)}}
+@keyframes wkflame{0%,100%{transform:scale(1,1)}33%{transform:scale(.85,1.2)}66%{transform:scale(1.1,.9)}}
+@keyframes wkflag{0%,100%{transform:scale(1,1)}50%{transform:scale(.88,1.12)}}
+@keyframes wkbob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(4px) rotate(2deg)}}
+@keyframes wkcloud{0%{transform:translateX(-60px)}100%{transform:translateX(60px)}}
+@keyframes wkdrift{0%,100%{transform:translateX(-10px)}50%{transform:translateX(10px)}}
+@keyframes wkmarch{to{stroke-dashoffset:-27}}
+@keyframes wkpulse{0%,100%{opacity:.55;transform:scale(1)}50%{opacity:1;transform:scale(1.05)}}
+@media (prefers-reduced-motion:reduce){.an *,.fg,.march,.pulse,.drx,.dry,.drf,.drw,.drfl,.drglow,.drfire,.drsh{animation:none!important}.drsh{display:none!important}.drfire{display:none!important}}
+</style>
+</helmet>
+<div class="wk" style="position: relative; overflow: hidden; width: {{ W }}px; height: {{ H }}px; background: {{ seaBg }}">
+
+  <div style="position: absolute; left: 0; top: 0; width: 2400px; height: 1200px; transform-origin: 0 0; transform: translate({{ tx }}px, {{ ty }}px) scale({{ s }})">
+    <img src="/_blob/95bae12e51d064f9c5bbbaa60f0ba26a" alt="Gemalte Landkarte des Lindenreichs" style="position: absolute; left: 0; top: 0; width: 2400px; height: 1200px; display: block">
+    <sc-for list="{{ minis }}" as="m" hint-placeholder-count="10"><img src="{{ m.src }}" alt="" style="position: absolute; left: {{ m.l }}px; top: {{ m.t }}px; width: {{ m.w }}px; height: {{ m.h }}px; max-width: none; pointer-events: none"></sc-for>
+    <img src="/_blob/15abea7bac72bd1fc96ccaf5447e7dad" alt="" style="position: absolute; left: 0; top: 0; width: 2400px; height: 1200px; display: block; opacity: {{ deltaOp }}">
+    <sc-for list="{{ nachts }}" as="m" hint-placeholder-count="10"><img src="{{ m.src }}" alt="" style="position: absolute; left: {{ m.l }}px; top: {{ m.t }}px; width: {{ m.w }}px; height: {{ m.h }}px; max-width: none; pointer-events: none"></sc-for>
+
+    <sc-for list="{{ anims }}" as="a" hint-placeholder-count="3">
+      <svg class="an" width="1" height="1" style="left: {{ a.x }}px; top: {{ a.y }}px; opacity: {{ a.op }}">
+        <g transform="{{ a.tf }}"><g class="{{ a.cls }}" style="animation-duration: {{ a.dur }}s; animation-delay: {{ a.delay }}s">
+          <path d="{{ a.p0.d }}" fill="{{ a.p0.f }}" fill-opacity="{{ a.p0.o }}" stroke="{{ a.p0.s }}" stroke-width="{{ a.p0.w }}" stroke-linejoin="round" stroke-linecap="round"></path>
+          <path d="{{ a.p1.d }}" fill="{{ a.p1.f }}" fill-opacity="{{ a.p1.o }}" stroke="{{ a.p1.s }}" stroke-width="{{ a.p1.w }}" stroke-linejoin="round" stroke-linecap="round"></path>
+          <path d="{{ a.p2.d }}" fill="{{ a.p2.f }}" fill-opacity="{{ a.p2.o }}" stroke="{{ a.p2.s }}" stroke-width="{{ a.p2.w }}" stroke-linejoin="round" stroke-linecap="round"></path>
+        </g></g>
+      </svg>
+    </sc-for>
+
+    <svg width="2400" height="1200" viewBox="0 -100 2400 1200" style="position: absolute; left: 0; top: 0; pointer-events: none">
+      <sc-for list="{{ segs }}" as="g" hint-placeholder-count="8">
+        <path d="{{ g.d }}" fill="none" stroke="{{ g.c1 }}" stroke-width="{{ g.w1 }}" stroke-linecap="round" stroke-dasharray="{{ g.da1 }}" stroke-opacity="{{ g.o1 }}" class="{{ g.cls }}"></path>
+        <path d="{{ g.d }}" fill="none" stroke="{{ g.c2 }}" stroke-width="{{ g.w2 }}" stroke-linecap="round" stroke-dasharray="{{ g.da2 }}" stroke-dashoffset="{{ g.off }}" stroke-opacity="{{ g.o2 }}" class="{{ g.cls }}"></path>
+      </sc-for>
+      <sc-for list="{{ torches }}" as="q" hint-placeholder-count="10">
+        <g transform="translate({{ q.x }} {{ q.y }})">
+          <circle cx="0" cy="-24" r="18" fill="#ffb347" fill-opacity="0.22"></circle>
+          <path d="M0 2V-20" stroke="#2b1a10" stroke-width="4.4" stroke-linecap="round"></path>
+          <path d="M0 2V-20" stroke="#a8703a" stroke-width="1.8" stroke-linecap="round"></path>
+          <g transform="translate(0 -20)"><g style="animation: wkflame .9s ease-in-out {{ q.d }}s infinite"><path d="M0 0Q-7 -6 -2 -17Q0 -10 5 -12Q8 -4 0 0Z" fill="#ff8a2a" stroke="#2b1a10" stroke-width="2" stroke-linejoin="round"></path><path d="M0 -1Q-3 -4 -1 -9Q1 -6 3 -7Q3 -2 0 -1Z" fill="#ffd45a"></path></g></g>
+        </g>
+      </sc-for>
+    </svg>
+
+    <sc-for list="{{ flags }}" as="g" hint-placeholder-count="4">
+      <img src="{{ g.src }}" alt="" style="position: absolute; left: {{ g.l }}px; top: {{ g.t }}px; width: {{ g.w }}px; height: {{ g.h }}px; max-width: none; transform-origin: {{ g.ox }}px {{ g.oy }}px; animation: {{ g.anim }}; pointer-events: none">
+    </sc-for>
+    <sc-for list="{{ clouds }}" as="n" hint-placeholder-count="6">
+      <img src="{{ n.src }}" alt="" style="position: absolute; left: 0; top: 0; width: 2400px; height: 1200px; max-width: none; pointer-events: none; animation: wkcl 22s ease-in-out {{ n.delay }}s infinite">
+    </sc-for>
+    <sc-for list="{{ dunst }}" as="m" hint-placeholder-count="1"><img src="{{ m.src }}" alt="" style="position: absolute; left: {{ m.l }}px; top: {{ m.t }}px; width: {{ m.w }}px; height: {{ m.h }}px; max-width: none; pointer-events: none; animation: wkcl 22s ease-in-out -5s infinite"></sc-for>
+    <sc-for list="{{ schatten }}" as="h" hint-placeholder-count="1">
+      <div style="position: absolute; left: {{ h.cx }}px; top: {{ h.cy }}px; width: 0; height: 0; pointer-events: none"><div class="drsh">
+        <img src="{{ h.src }}" alt="" style="position: absolute; left: {{ h.l }}px; top: {{ h.t }}px; width: {{ h.w }}px; height: {{ h.h }}px; max-width: none; filter: brightness(0); opacity: 0.14">
+      </div></div>
+    </sc-for>
+    <sc-for list="{{ drache }}" as="d" hint-placeholder-count="1">
+      <div style="position: absolute; left: {{ d.cx }}px; top: {{ d.cy }}px; width: 0; height: 0; pointer-events: none; opacity: {{ d.op }}">
+        <div class="drx" style="animation-play-state: {{ d.play }}"><div class="dry" style="animation-play-state: {{ d.play }}"><div class="drf" style="animation-play-state: {{ d.play }}">
+          <div class="drw" style="position: absolute; left: {{ d.l }}px; top: {{ d.t }}px; width: {{ d.w }}px; height: {{ d.h }}px; filter: {{ d.filter }}">
+            <img src="{{ d.src }}" alt="Der fliegende Drache Glimmer" style="display: block; width: 100%; height: 100%; max-width: none">
+          </div>
+          <div class="drfire" style="position: absolute; left: {{ d.fx }}px; top: {{ d.fy }}px; width: 0; height: 0; display: {{ d.fireOn }}">
+            <div class="drglow" style="position: absolute; left: {{ d.gl }}px; top: {{ d.gt }}px; width: {{ d.gw }}px; height: {{ d.gw }}px; border-radius: 50%; background: radial-gradient(circle, rgba(255,170,60,.55), rgba(255,120,30,0) 70%)"></div>
+            <img class="drfl" src="{{ d.fire }}" alt="" style="position: absolute; left: {{ d.fl }}px; top: {{ d.fl }}px; width: {{ d.fw }}px; height: {{ d.fw }}px; max-width: none">
+          </div>
+        </div></div></div>
+      </div>
+    </sc-for>
+  </div>
+
+  <sc-for list="{{ frei }}" as="f" hint-placeholder-count="3"><div style="position: absolute; left: {{ f.x }}px; top: {{ f.y }}px; transform: translate(-50%,-50%); white-space: nowrap; pointer-events: none; font-size: {{ f.fs }}px; letter-spacing: 1.5px; color: {{ f.c }}">Unerforscht</div></sc-for>
+
+  <sc-for list="{{ places }}" as="p" hint-placeholder-count="10">
+    <button class="pl" aria-label="{{ p.aria }}" onClick="{{ p.pick }}" style="left: {{ p.bx }}px; top: {{ p.by }}px; width: {{ p.bw }}px; height: {{ p.bh }}px">
+      <span style="position: absolute; left: {{ p.rx }}px; top: {{ p.ry }}px; width: {{ p.rw }}px; height: {{ p.rh }}px; border-radius: 50%; border: {{ p.rb }}px solid {{ p.rc }}; box-sizing: border-box; background: {{ p.rbg }}; opacity: {{ p.ro }}" class="{{ p.rcls }}"></span>
+      <span class="plq" style="position: absolute; left: 50%; transform: translateX(-50%); {{ p.pos }}; display: flex; flex-direction: column; align-items: center; gap: {{ p.gap }}px; box-sizing: border-box; padding: {{ p.padY }}px {{ p.padX }}px; border: {{ p.pb }}px solid {{ p.pc }}; border-radius: {{ p.pr }}px; background: {{ p.pbg }}; box-shadow: 0 {{ p.psh }}px 0 rgba(30,15,5,.45); white-space: nowrap">
+        <sc-for list="{{ p.tag }}" as="t" hint-placeholder-count="1"><span style="font-size: {{ p.tfs }}px; line-height: 1; padding: 2px 8px 3px; border-radius: 999px; border: 2px solid #2b1a10; background: {{ t.bg }}; color: {{ t.c }}">{{ t.text }}</span></sc-for>
+        <span style="font-size: {{ p.nfs }}px; line-height: 1.1; color: {{ p.ntx }}; display: flex; align-items: center; gap: 4px">{{ p.name }}<sc-for list="{{ p.medal }}" as="m" hint-placeholder-count="1"><svg width="{{ p.msz }}" height="{{ p.msz }}" viewBox="0 0 24 28" aria-label="Medaille"><path d="M6 1L10 12H14L18 1Z" fill="{{ m.rib }}" stroke="#2b1a10" stroke-width="1.8" stroke-linejoin="round"></path><circle cx="12" cy="18" r="8" fill="{{ m.f }}" stroke="#2b1a10" stroke-width="2.4"></circle><path d="M12 12.5L13.5 16.2L17.5 16.5L14.4 19L15.4 22.8L12 20.6L8.6 22.8L9.6 19L6.5 16.5L10.5 16.2Z" fill="{{ m.f2 }}" stroke="#2b1a10" stroke-width="1" stroke-linejoin="round"></path></svg></sc-for></span>
+        <span style="display: flex; align-items: center; gap: {{ p.sgap }}px">
+          <sc-for list="{{ p.stars }}" as="st" hint-placeholder-count="3">
+            <svg width="{{ p.ssz }}" height="{{ p.ssz }}" viewBox="0 0 20 20"><path d="M10 1.5L12.6 7.2L18.8 7.9L14.2 12.1L15.5 18.3L10 15.2L4.5 18.3L5.8 12.1L1.2 7.9L7.4 7.2Z" fill="{{ st.f }}" stroke="{{ st.s }}" stroke-width="1.8" stroke-linejoin="round"></path></svg>
+          </sc-for>
+        </span>
+      </span>
+      <sc-for list="{{ p.lock }}" as="l" hint-placeholder-count="1">
+        <span style="position: absolute; left: 50%; top: {{ p.lty }}px; margin-left: {{ p.ltx }}px">
+          <svg width="{{ p.lsz }}" height="{{ p.lsz }}" viewBox="0 0 24 24"><path d="M7 11V8Q7 3 12 3Q17 3 17 8V11" fill="none" stroke="#2b1a10" stroke-width="3.4" stroke-linecap="round"></path><path d="M7 11V8Q7 3 12 3Q17 3 17 8V11" fill="none" stroke="#fff3d2" stroke-width="1.6" stroke-linecap="round"></path><rect x="4" y="10.5" width="16" height="11" rx="2.5" fill="#a4672f" stroke="#2b1a10" stroke-width="2.4"></rect><circle cx="12" cy="15.5" r="1.8" fill="#2b1a10"></circle></svg>
+        </span>
+      </sc-for>
+    </button>
+  </sc-for>
+
+  <div style="position: absolute; left: {{ u.pad }}px; top: {{ u.pad }}px; display: flex; align-items: center; gap: {{ u.gap }}px">
+    <button class="rbtn" aria-label="Zurück zum Menü" style="width: {{ u.rb }}px; height: {{ u.rb }}px; background: {{ u.btnBg }}">
+      <svg width="{{ u.ri }}" height="{{ u.ri }}" viewBox="0 0 24 24"><path d="M15 4L7 12L15 20" fill="none" stroke="#fff3d2" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+    </button>
+    <sc-if value="{{ u.showTitle }}" hint-placeholder-val="{{ true }}">
+      <div style="display: flex; flex-direction: column; justify-content: center; height: {{ u.bar }}px; box-sizing: border-box; padding: 0 {{ u.tpad }}px; border: 3px solid #2b1a10; border-radius: 14px; background: {{ u.woodBg }}; box-shadow: 0 4px 0 rgba(30,15,5,.45); color: #fff3d2">
+        <span style="font-size: {{ u.t1 }}px; line-height: 1.05">Das Lindenreich</span>
+        <span style="font-size: {{ u.t2 }}px; line-height: 1.1; color: {{ u.t2c }}">{{ u.actName }}</span>
+      </div>
+    </sc-if>
+  </div>
+
+  <div style="position: absolute; right: {{ u.pad }}px; top: {{ u.pad }}px; display: flex; align-items: center; gap: {{ u.sgap }}px; height: {{ u.bar }}px; box-sizing: border-box; padding: 0 {{ u.spad }}px; border: 3px solid #2b1a10; border-radius: 999px; background: {{ u.woodBg }}; box-shadow: 0 4px 0 rgba(30,15,5,.45); color: #fff3d2; font-size: {{ u.sfs }}px">
+    <svg width="{{ u.si }}" height="{{ u.si }}" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.5L12.6 7.2L18.8 7.9L14.2 12.1L15.5 18.3L10 15.2L4.5 18.3L5.8 12.1L1.2 7.9L7.4 7.2Z" fill="#f2c14e" stroke="#2b1a10" stroke-width="1.6" stroke-linejoin="round"></path></svg>
+    <span>{{ u.starsText }}</span>
+  </div>
+
+  <sc-if value="{{ u.showRibbon }}" hint-placeholder-val="{{ true }}">
+    <div style="position: absolute; left: 50%; top: {{ u.rtop }}px; transform: translateX(-50%); white-space: nowrap; box-sizing: border-box; padding: 0 {{ u.rpad }}px; height: {{ u.rh }}px; display: flex; align-items: center; border: 3px solid #2b1a10; border-radius: 8px; background: {{ u.ribbonBg }}; box-shadow: 0 4px 0 rgba(30,15,5,.45); color: #fff3d2; font-size: {{ u.rfs }}px; letter-spacing: 0.5px">{{ u.ribbon }}</div>
+  </sc-if>
+
+  <sc-if value="{{ u.showHint }}" hint-placeholder-val="{{ true }}">
+    <div style="position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); white-space: nowrap; font-family: 'Trebuchet MS','Segoe UI',system-ui,sans-serif; font-size: 14px; padding: 7px 16px; border-radius: 999px; border: 3px solid #2b1a10; background: {{ u.hintBg }}; color: {{ u.hintC }}; box-shadow: 0 3px 0 rgba(30,15,5,.4)">Ort antippen, dann auf Spielen tippen</div>
+  </sc-if>
+
+  <sc-for list="{{ tafel }}" as="c" hint-placeholder-count="1">
+    <div style="position: absolute; left: {{ c.x }}px; top: {{ c.y }}px; width: {{ c.w }}px; box-sizing: border-box; padding: {{ c.pad }}px; border: 4px solid #2b1a10; border-radius: {{ c.rad }}px; background: {{ c.bg }}; box-shadow: 0 6px 0 rgba(30,15,5,.45); color: {{ c.tx }}">
+      <button class="rbtn" aria-label="Tafel schließen" onClick="{{ c.close }}" style="position: absolute; right: {{ c.cx }}px; top: {{ c.cx }}px; width: {{ c.cb }}px; height: {{ c.cb }}px; background: {{ c.btnBg }}">
+        <svg width="{{ c.ci }}" height="{{ c.ci }}" viewBox="0 0 24 24"><path d="M6 6L18 18M18 6L6 18" stroke="#fff3d2" stroke-width="3.6" stroke-linecap="round"></path></svg>
+      </button>
+      <div style="font-size: {{ c.tfs }}px; line-height: 1.05; padding-right: {{ c.cb }}px">{{ c.name }}</div>
+      <div style="font-family: 'Trebuchet MS','Segoe UI',system-ui,sans-serif; font-size: {{ c.sfs }}px; opacity: 0.8; margin-top: 2px">{{ c.sub }}</div>
+      <div style="display: flex; align-items: center; gap: 6px; margin: {{ c.mg }}px 0">
+        <sc-for list="{{ c.stars }}" as="st" hint-placeholder-count="3">
+          <svg width="{{ c.ssz }}" height="{{ c.ssz }}" viewBox="0 0 20 20"><path d="M10 1.5L12.6 7.2L18.8 7.9L14.2 12.1L15.5 18.3L10 15.2L4.5 18.3L5.8 12.1L1.2 7.9L7.4 7.2Z" fill="{{ st.f }}" stroke="{{ st.s }}" stroke-width="1.8" stroke-linejoin="round"></path></svg>
+        </sc-for>
+        <span style="font-family: 'Trebuchet MS','Segoe UI',system-ui,sans-serif; font-size: {{ c.sfs }}px; font-weight: 700; margin-left: 4px">{{ c.status }}</span>
+      </div>
+      <div style="font-family: 'Trebuchet MS','Segoe UI',system-ui,sans-serif; font-size: {{ c.bfs }}px; line-height: 1.38; color: {{ c.body }}">{{ c.line }}</div>
+      <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: {{ c.mg2 }}px">
+        <button class="gbtn" onClick="{{ c.play }}" style="height: {{ c.pbh }}px; padding: 0 {{ c.pbp }}px; font-size: {{ c.pbf }}px; opacity: {{ c.pop }}">{{ c.playText }}</button>
+        <button class="tbtn" onClick="{{ c.read }}" style="min-height: 44px; font-family: 'Trebuchet MS','Segoe UI',system-ui,sans-serif; font-size: {{ c.rfs }}px; font-weight: 700; color: {{ c.link }}">Geschichte lesen</button>
+      </div>
+    </div>
+  </sc-for>
+
+  <sc-for list="{{ story }}" as="y" hint-placeholder-count="1">
+    <div style="position: absolute; left: 0; top: 0; right: 0; bottom: 0; background: rgba(30,15,5,.58); display: flex; align-items: center; justify-content: center">
+      <div style="position: relative; display: flex; flex-direction: {{ y.dir }}; gap: {{ y.gap }}px; width: {{ y.w }}px; box-sizing: border-box; padding: {{ y.pad }}px; border: 4px solid #2b1a10; border-radius: {{ y.rad }}px; background: {{ y.bg }}; box-shadow: 0 8px 0 rgba(30,15,5,.5); color: {{ y.tx }}">
+        <div style="position: relative; flex: none; width: {{ y.iw }}px; height: {{ y.ih }}px; overflow: hidden; border: 4px solid #2b1a10; border-radius: 12px; background: #9bcdc4">
+          <img src="/_blob/95bae12e51d064f9c5bbbaa60f0ba26a" alt="" style="position: absolute; width: {{ y.z }}px; height: {{ y.zh }}px; left: {{ y.il }}px; top: {{ y.it }}px; max-width: none; display: block">
+          <img src="/_blob/15abea7bac72bd1fc96ccaf5447e7dad" alt="" style="position: absolute; width: {{ y.z }}px; height: {{ y.zh }}px; left: {{ y.il }}px; top: {{ y.it }}px; max-width: none; display: block; opacity: {{ y.night }}">
+          <sc-for list="{{ y.minis }}" as="m" hint-placeholder-count="3"><img src="{{ m.src }}" alt="" style="position: absolute; left: {{ m.l }}px; top: {{ m.t }}px; width: {{ m.w }}px; height: {{ m.h }}px; max-width: none"></sc-for>
+        </div>
+        <div style="display: flex; flex-direction: column; flex: 1; min-width: 0">
+          <div style="font-size: {{ y.kfs }}px; color: {{ y.kc }}; letter-spacing: 1px">{{ y.kicker }}</div>
+          <div style="font-size: {{ y.tfs }}px; line-height: 1.05; margin: 2px 0 {{ y.mg }}px">{{ y.title }}</div>
+          <div style="font-family: 'Trebuchet MS','Segoe UI',system-ui,sans-serif; font-size: {{ y.bfs }}px; line-height: 1.45; color: {{ y.body }}; flex: 1">{{ y.text }}</div>
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: {{ y.mg }}px">
+            <button class="tbtn" onClick="{{ y.skip }}" style="min-height: 44px; font-family: 'Trebuchet MS','Segoe UI',system-ui,sans-serif; font-size: {{ y.sfs }}px; font-weight: 700; color: {{ y.link }}">Überspringen</button>
+            <span style="font-family: 'Trebuchet MS','Segoe UI',system-ui,sans-serif; font-size: {{ y.sfs }}px; color: {{ y.link }}">{{ y.pageText }}</span>
+            <button class="gbtn" onClick="{{ y.next }}" style="height: {{ y.bh }}px; padding: 0 {{ y.bp }}px; font-size: {{ y.bf }}px">{{ y.nextText }}</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"device":{"editor":"enum","options":["desktop","quer","klein","breit"],"default":"desktop"},"act":{"editor":"enum","options":["1","2"],"default":"1"},"story":{"editor":"boolean","default":false},"sel":{"editor":"text","default":""},"siege":{"editor":"enum","options":["1","4"],"default":"4"},"$preview":{"width":1280,"height":800}}'>
+const D = {"order":["meadow","ice","volcano","graveyard","fork","mine","coast","pirates"],"orte":{"meadow":{"x":1180,"y":540,"massstab":1,"patch":[118,56],"name":"Wiese","sub":"Lindenbach","line":"Frühling im Lindenreich: In Lindenbach steht die erste Karawane des Jahres am Lindentor bereit.","line2":"Lindenbach im Zwielicht: Die Linden tragen Augen, der Fluch ist schon hier.","anims":[{"kind":"spin","x":-59,"y":-52,"dur":14,"parts":[{"d":"M0 0L-4 -40L4 -40Z M0 0L40 -4L40 4Z M0 0L4 40L-4 40Z M0 0L-40 4L-40 -4Z","f":"#fff3d2","s":"#2b1a10","w":2.5,"o":1},{"d":"M-1.5 -40H1.5V-6H-1.5Z M-40 -1.5V1.5H-6V-1.5Z M-1.5 6H1.5V40H-1.5Z M6 -1.5V1.5H40V-1.5Z","f":"#2b1a10","s":"none","w":0,"o":1}],"s":1,"delay":0},{"kind":"rise","x":2,"y":-39.44,"parts":[{"d":"M-7 0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0Z M3 -7a5 5 0 1 0 10 0a5 5 0 1 0 -10 0Z","f":"#e9e0d0","s":"none","w":0,"o":0.9}],"s":1,"dur":4.5,"delay":-0.7}]},"ice":{"x":860,"y":270,"massstab":1,"patch":[118,56],"name":"Eiswelt","sub":"Eishafen Frostmark","line":"Im Eishafen Frostmark steckt die Frostbrecher im Packeis fest.","line2":"Das Eis ist schwarz geworden und knackt, als würde es atmen.","anims":[]},"volcano":{"x":1390,"y":200,"massstab":1,"patch":[118,56],"name":"Vulkan","sub":"Drachenhort von Glutfels","line":"Am Glutfels schläft Glimmer auf seinem Hort und schnaubt im Traum Funken.","line2":"Glimmer ist erwacht. Glut und Fluch fließen von hier ins ganze Land.","anims":[{"kind":"rise","x":0,"y":-108,"big":1,"parts":[{"d":"M-7 0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0Z M3 -7a5 5 0 1 0 10 0a5 5 0 1 0 -10 0Z","f":"#8a7a70","s":"none","w":0,"o":0.9}],"s":2.4,"dur":4.5,"delay":0},{"kind":"rise","x":-36,"y":8,"small":1,"parts":[{"d":"M-7 0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0Z M3 -7a5 5 0 1 0 10 0a5 5 0 1 0 -10 0Z","f":"#e9e0d0","s":"none","w":0,"o":0.9}],"s":0.7,"dur":4.5,"delay":-0.7}]},"graveyard":{"x":1790,"y":340,"massstab":1,"patch":[118,56],"name":"Nachtfriedhof","sub":"Im Dunkelwald","line":"Im dunklen Wald stehen heute Nacht die Toten auf.","line2":"Die Toten stehen nicht mehr still. Der Fluch hat den Friedhof geweckt.","anims":[{"kind":"rise","x":44,"y":12,"ghost":1,"parts":[{"d":"M-7 0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0Z M3 -7a5 5 0 1 0 10 0a5 5 0 1 0 -10 0Z","f":"#d8ffd0","s":"none","w":0,"o":0.7}],"s":1,"dur":4.5,"delay":0}]},"fork":{"x":1760,"y":650,"massstab":1,"patch":[118,56],"name":"Erntefest","sub":"Dorf Goldähr","line":"Kürbisse, Laternen, Musik: Das Dorf feiert die Ernte, als die Horde von zwei Seiten zugleich angreift.","line2":"Das Fest ist längst vorbei, nur die Lampions glimmen noch violett.","anims":[{"kind":"flag","x":0,"y":-81,"parts":[{"d":"M0 0L18 5L0 12Z","f":"#ff8a2a","s":"#2b1a10","w":2.2,"o":1}],"s":1,"dur":1.4,"delay":0},{"kind":"rise","x":-67.5,"y":-19.68,"parts":[{"d":"M-7 0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0Z M3 -7a5 5 0 1 0 10 0a5 5 0 1 0 -10 0Z","f":"#e9e0d0","s":"none","w":0,"o":0.9}],"s":1,"dur":4.5,"delay":-0.7}]},"mine":{"x":1030,"y":790,"massstab":1,"patch":[118,56],"name":"Zwergenmine","sub":"Im Grauen Hochland","line":"Tief im Berg schürfen die Zwerge Erz und mischen ihr berühmtes Sprengpulver.","line2":"Aus dem Stollen glimmt ein fremdes Licht. Die Zwerge sind verschwunden.","anims":[{"kind":"spin","x":66,"y":-42,"dur":8,"parts":[{"d":"M-8 -1.5H8V1.5H-8Z M-1.5 -8H1.5V8H-1.5Z","f":"#2b1a10","s":"none","w":0,"o":1}],"s":1,"delay":0}]},"coast":{"x":700,"y":600,"massstab":1,"patch":[118,56],"name":"Küstenwache","sub":"Burg am Kap","line":"Die Burg der Küstenwache ist das letzte Bollwerk vor dem Meer.","line2":"Eine Geisterflotte kreuzt vor der Küste, das Leuchtfeuer brennt violett.","anims":[{"kind":"bob","x":-96,"y":44,"parts":[{"d":"M-16 0Q0 12 16 0L12 -4H-12Z","f":"#fff3d2","s":"#2b1a10","w":2.5,"o":1},{"d":"M-1 -4V-30L12 -6Z","f":"#c2352b","s":"#2b1a10","w":2.5,"o":1},{"d":"M-2 -4V-32","f":"none","s":"#2b1a10","w":2.5,"o":1}],"s":1,"dur":4.2,"delay":0},{"kind":"flag","x":60,"y":-26,"c":"#2a6ab0","parts":[{"d":"M0 0L18 5L0 12Z","f":"#2a6ab0","s":"#2b1a10","w":2.2,"o":1}],"s":1,"dur":1.4,"delay":-0.7}]},"pirates":{"x":520,"y":320,"massstab":1,"patch":[96,46],"name":"Pirateninseln","sub":"Vor der Westküste","line":"Hier liegt das Nest der Roten Krähen, wo Piraten, Kobolde und Oger unter einem Banner stehen.","line2":"Die Inseln versinken im kalten Licht des Fluchs.","anims":[{"kind":"flag","x":36,"y":-42,"c":"#2a2a34","parts":[{"d":"M0 0L18 5L0 12Z","f":"#2a2a34","s":"#2b1a10","w":2.2,"o":1}],"s":1,"dur":1.4,"delay":0},{"kind":"flag","x":-12,"y":-22,"c":"#2a2a34","parts":[{"d":"M0 0L18 5L0 12Z","f":"#2a2a34","s":"#2b1a10","w":2.2,"o":1}],"s":1,"dur":1.4,"delay":-0.7},{"kind":"bob","x":96,"y":40,"parts":[{"d":"M-10 0Q-2 -6 -4 -22Q10 -8 14 0Z","f":"#8a96a8","s":"#2b1a10","w":2.5,"o":1},{"d":"M-18 3Q-8 0 -2 3M6 3Q14 0 22 3","f":"none","s":"#ffffff","w":2,"o":1}],"s":1,"dur":4.2,"delay":-1.4}]},"race":{"x":1888,"y":848,"massstab":0.76,"patch":[92,44],"name":"Grand-Prix-Insel","sub":"Bonus-Karte im Südmeer","line":"Weit draußen im Meer taucht manchmal eine seltsame Insel auf, mit Tribünen, Lichtern und einer Rennstrecke wie aus einer anderen Welt.","anims":[{"kind":"flag","x":0,"y":-80,"parts":[{"d":"M0 0L18 5L0 12Z","f":"#ff8a2a","s":"#2b1a10","w":2.2,"o":1}],"s":1,"dur":1.4,"delay":0}]},"xmas":{"x":500,"y":740,"massstab":1,"patch":[86,40],"name":"Weihnachtsdorf","sub":"Insel Tannenlicht","line":"Abseits aller Wege liegt ein verschneites Dorf mit warm erleuchteten Fenstern.","anims":[{"kind":"rise","x":-30,"y":-21.9,"parts":[{"d":"M-7 0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0Z M3 -7a5 5 0 1 0 10 0a5 5 0 1 0 -10 0Z","f":"#e9e0d0","s":"none","w":0,"o":0.9}],"s":1,"dur":4.5,"delay":0}]}},"inseln":[{"x":478,"y":150,"massstab":0.62,"patch":[72,36],"mini":"frei-insel"},{"x":1944,"y":196,"massstab":0.5,"patch":[56,30],"mini":"frei-insel"},{"x":650,"y":896,"massstab":0.58,"patch":[68,34],"mini":"frei-insel"}],"freiLand":[{"id":"frei-ost","x":1505,"y":440},{"id":"frei-sued","x":1515,"y":718},{"id":"frei-west","x":935,"y":545}],"vb":[-180,-170,360,260],"route":[{"d":"M1117.6 491.7C1114.1 488.9 1102.9 480.2 1096.3 475C1089.7 469.8 1084 465.2 1078 460.4C1072 455.6 1066.3 450.9 1060.5 446.2C1054.7 441.5 1049.1 436.9 1043.4 432.2C1037.8 427.6 1032.2 423 1026.6 418.5C1021.1 414 1015.5 409.4 1010 405C1004.5 400.6 999 396.3 993.6 392.1C988.2 387.9 982.8 383.8 977.5 379.7C972.2 375.6 966.9 371.6 961.6 367.3C956.3 363.1 951 358.9 945.7 354.3C940.3 349.7 935.2 345.2 929.5 339.9C923.8 334.6 914.4 325.4 911.4 322.5","von":[1026.6,418.5],"nach":[911.4,322.5],"fackeln":[[1054.8,418.3],[980.5,359.3]]},{"d":"M942.2 224.9C947 223.4 962 217.2 971.1 215.9C980.3 214.6 988.5 215.1 997 217C1005.5 219 1013.8 223.3 1022.2 227.4C1030.7 231.6 1039 237.3 1047.5 241.9C1056 246.5 1064.5 251.8 1073.3 255.2C1082 258.5 1091 261.1 1100 262C1109 262.9 1118.3 261.9 1127.6 260.7C1136.9 259.5 1146.2 257.1 1155.8 254.6C1165.3 252.2 1174.9 248.9 1184.7 246C1194.5 243.1 1204.3 239.8 1214.5 237.1C1224.7 234.3 1236.6 231.8 1245.8 229.7C1255 227.6 1265.7 225.5 1269.7 224.7","von":[1073.3,255.2],"nach":[1269.7,224.7],"fackeln":[[1021.8,247.6],[1119.7,279.7],[1214.5,255.7]]},{"d":"M1469 243.1C1474.3 245.4 1490.8 253.4 1500.8 256.7C1510.8 260.1 1519.8 262.4 1528.9 263C1538.1 263.7 1546.9 262.3 1555.7 260.8C1564.6 259.3 1573.5 256.3 1582.2 253.9C1590.9 251.6 1599.5 248.5 1607.8 246.9C1616.2 245.3 1624.3 243.8 1632.2 244.2C1640.1 244.6 1647.7 246.6 1655.2 249.2C1662.8 251.8 1670.2 255.9 1677.4 259.9C1684.6 264 1691.7 269 1698.4 273.7C1705.1 278.4 1713.5 284.8 1717.7 287.9C1722 291 1722.7 291.6 1723.7 292.3","von":[1607.8,246.9],"nach":[1723.7,292.3],"fackeln":[[1563.7,277.6],[1646.3,265.2]]},{"d":"M1840.6 399.6C1843.2 403.7 1852.4 416.4 1856.2 424.4C1860 432.4 1862.1 439.8 1863.3 447.5C1864.4 455.2 1864 462.7 1863.2 470.4C1862.3 478.2 1860.5 486.1 1858.3 493.9C1856 501.7 1853 509.6 1849.9 517.3C1846.8 525.1 1843.4 532.7 1839.6 540.5C1835.8 548.2 1832.1 555.7 1827.1 563.8C1822.1 571.9 1813.5 583.4 1809.4 589.1C1805.4 594.7 1804 596.1 1802.9 597.5","von":[1849.9,517.3],"nach":[1802.9,597.5],"fackeln":[[1842.8,482],[1806.3,562.5]]},{"d":"M1732.4 713.9C1729.8 718.8 1722.6 734.1 1717.2 743.1C1711.9 752.1 1706.2 760.4 1700 768C1693.8 775.6 1687.1 781.9 1680 788.5C1672.8 795.1 1665 801.5 1657.1 807.5C1649.2 813.5 1640.7 819.2 1632.4 824.5C1624 829.9 1615.4 834.9 1606.9 839.4C1598.4 844 1590.1 848.1 1581.6 851.9C1573 855.6 1564.3 859 1555.5 862C1546.7 865 1537.7 867.6 1528.7 869.9C1519.7 872.1 1510.6 874 1501.6 875.6C1492.6 877.2 1483.6 878.4 1474.8 879.2C1466 880.1 1457.3 880.6 1448.7 880.6C1440.1 880.6 1431.8 880.1 1423.3 879.4C1414.9 878.6 1406.6 877.4 1398 876.1C1389.5 874.8 1381 873.1 1372.1 871.4C1363.3 869.7 1354.4 868 1345 866C1335.6 864 1325.7 861.7 1315.5 859.2C1305.4 856.6 1294.7 853.5 1284.2 850.6C1273.8 847.6 1263 844.3 1252.8 841.4C1242.6 838.4 1232.4 835.4 1223.1 832.8C1213.7 830.2 1204.9 828 1196.6 825.9C1188.2 823.9 1180.4 822.1 1172.8 820.4C1165.2 818.7 1155.7 816.7 1150.9 815.6C1146.1 814.6 1145.2 814.4 1144 814.2","von":[1632.4,824.5],"nach":[1144,814.2],"fackeln":[[1664.3,778.4],[1590.2,827.9],[1507,856.3],[1420.9,861.1],[1329.7,844.1],[1237.7,818.2]]},{"d":"M952.4 744.4C948.7 742.3 937 735.7 930 732C923 728.3 916.7 725.2 910.2 722.1C903.7 719 897.3 716.2 891 713.3C884.7 710.4 878.5 707.8 872.3 704.9C866.2 702.1 860.1 699.3 854 696.3C848 693.2 842 690 836 686.7C830 683.3 824 679.6 818 676C812.1 672.4 806.2 668.6 800.4 664.9C794.6 661.2 788 656.8 783.3 653.8C778.7 650.8 774.2 647.9 772.4 646.7","von":[854,696.3],"nach":[772.4,646.7],"fackeln":[[876.8,687.2],[798.4,642.1]]},{"d":"M645 548.5C642 545.4 632.4 535.8 627.1 529.9C621.7 523.9 617.3 518.4 612.8 512.7C608.2 507.1 604.1 501.7 600 496.1C595.9 490.4 592 484.9 588.1 478.9C584.3 473 580.6 467 576.9 460.5C573.3 454 569.7 447.7 566 440C562.3 432.3 558.5 423.7 554.7 414.5C550.8 405.3 545.7 391.4 543.2 384.8C540.6 378.2 540.1 376.4 539.5 374.8","von":[576.9,460.5],"nach":[539.5,374.8],"fackeln":[[601.4,466.2],[561.5,382.3]]}],"anim":[{"id":"a0","kind":"flame","x":1092,"y":461,"s":0.5,"parts":[{"d":"M0 0Q-9 -8 -3 -22Q0 -13 6 -16Q11 -6 0 0Z","f":"#ff8a2a","s":"#2b1a10","w":2.4,"o":1},{"d":"M0 -1Q-4 -5 -1 -12Q2 -8 4 -9Q5 -3 0 -1Z","f":"#ffd45a","s":"none","w":0,"o":1}],"dur":0.9,"delay":-2.2},{"id":"a1","kind":"rise","x":1091,"y":444,"dark":1,"parts":[{"d":"M-7 0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0Z M3 -7a5 5 0 1 0 10 0a5 5 0 1 0 -10 0Z","f":"#4a4040","s":"none","w":0,"o":0.9}],"s":1,"dur":4.5,"delay":-3.9},{"id":"a2","kind":"flame","x":1667,"y":751,"s":0.5,"parts":[{"d":"M0 0Q-9 -8 -3 -22Q0 -13 6 -16Q11 -6 0 0Z","f":"#ff8a2a","s":"#2b1a10","w":2.4,"o":1},{"d":"M0 -1Q-4 -5 -1 -12Q2 -8 4 -9Q5 -3 0 -1Z","f":"#ffd45a","s":"none","w":0,"o":1}],"dur":0.9,"delay":-2.5},{"id":"a3","kind":"rise","x":1666,"y":734,"dark":1,"parts":[{"d":"M-7 0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0Z M3 -7a5 5 0 1 0 10 0a5 5 0 1 0 -10 0Z","f":"#4a4040","s":"none","w":0,"o":0.9}],"s":1,"dur":4.5,"delay":0},{"id":"a4","kind":"flame","x":1634,"y":312,"s":0.45,"parts":[{"d":"M0 0Q-9 -8 -3 -22Q0 -13 6 -16Q11 -6 0 0Z","f":"#ff8a2a","s":"#2b1a10","w":2.4,"o":1},{"d":"M0 -1Q-4 -5 -1 -12Q2 -8 4 -9Q5 -3 0 -1Z","f":"#ffd45a","s":"none","w":0,"o":1}],"dur":0.9,"delay":-2.1},{"id":"a5","kind":"flag","x":1600,"y":276,"c":"#3d6a1a","s":0.9,"parts":[{"d":"M0 0L18 5L0 12Z","f":"#3d6a1a","s":"#2b1a10","w":2.2,"o":1}],"dur":1.4,"delay":-0.4},{"id":"a6","kind":"flame","x":1284,"y":712,"s":0.45,"parts":[{"d":"M0 0Q-9 -8 -3 -22Q0 -13 6 -16Q11 -6 0 0Z","f":"#ff8a2a","s":"#2b1a10","w":2.4,"o":1},{"d":"M0 -1Q-4 -5 -1 -12Q2 -8 4 -9Q5 -3 0 -1Z","f":"#ffd45a","s":"none","w":0,"o":1}],"dur":0.9,"delay":-2.2},{"id":"a7","kind":"flag","x":1250,"y":676,"c":"#3d6a1a","s":0.9,"parts":[{"d":"M0 0L18 5L0 12Z","f":"#3d6a1a","s":"#2b1a10","w":2.2,"o":1}],"dur":1.4,"delay":-3.4},{"id":"a8","kind":"flame","x":1132,"y":242,"s":0.6,"parts":[{"d":"M0 0Q-9 -8 -3 -22Q0 -13 6 -16Q11 -6 0 0Z","f":"#ff8a2a","s":"#2b1a10","w":2.4,"o":1},{"d":"M0 -1Q-4 -5 -1 -12Q2 -8 4 -9Q5 -3 0 -1Z","f":"#ffd45a","s":"none","w":0,"o":1}],"dur":0.9,"delay":-0.4},{"id":"a9","kind":"flame","x":1815,"y":480,"s":0.6,"parts":[{"d":"M0 0Q-9 -8 -3 -22Q0 -13 6 -16Q11 -6 0 0Z","f":"#ff8a2a","s":"#2b1a10","w":2.4,"o":1},{"d":"M0 -1Q-4 -5 -1 -12Q2 -8 4 -9Q5 -3 0 -1Z","f":"#ffd45a","s":"none","w":0,"o":1}],"dur":0.9,"delay":-3.7},{"id":"a10","kind":"bob","x":330,"y":640,"s":0.9,"parts":[{"d":"M-30 0Q0 22 30 0L24 -8H-24Z","f":"#8a5326","s":"#2b1a10","w":3,"o":1},{"d":"M-1 -8V-58","f":"none","s":"#2b1a10","w":3.5,"o":1},{"d":"M-1 -54Q24 -42 22 -16H-1Z","f":"#fff3d2","s":"#2b1a10","w":2.8,"o":1},{"d":"M-1 -50Q-22 -40 -20 -18H-1Z","f":"#fff3d2","s":"#2b1a10","w":2.8,"o":1},{"d":"M-1 -58L-14 -62L-1 -66Z","f":"#c2352b","s":"#2b1a10","w":2,"o":1}],"dur":4.2,"delay":-2.6},{"id":"a11","kind":"bob","x":420,"y":560,"s":0.85,"parts":[{"d":"M-30 0Q0 22 30 0L24 -8H-24Z","f":"#8a5326","s":"#2b1a10","w":3,"o":1},{"d":"M-1 -8V-58","f":"none","s":"#2b1a10","w":3.5,"o":1},{"d":"M-1 -54Q24 -42 22 -16H-1Z","f":"#fff3d2","s":"#2b1a10","w":2.8,"o":1},{"d":"M-1 -50Q-22 -40 -20 -18H-1Z","f":"#fff3d2","s":"#2b1a10","w":2.8,"o":1},{"d":"M-1 -58L-14 -62L-1 -66Z","f":"#c2352b","s":"#2b1a10","w":2,"o":1}],"dur":4.2,"delay":-0.4},{"id":"a12","kind":"bob","x":2160,"y":780,"s":1,"parts":[{"d":"M-30 0Q0 22 30 0L24 -8H-24Z","f":"#8a5326","s":"#2b1a10","w":3,"o":1},{"d":"M-1 -8V-58","f":"none","s":"#2b1a10","w":3.5,"o":1},{"d":"M-1 -54Q24 -42 22 -16H-1Z","f":"#fff3d2","s":"#2b1a10","w":2.8,"o":1},{"d":"M-1 -50Q-22 -40 -20 -18H-1Z","f":"#fff3d2","s":"#2b1a10","w":2.8,"o":1},{"d":"M-1 -58L-14 -62L-1 -66Z","f":"#c2352b","s":"#2b1a10","w":2,"o":1}],"dur":4.2,"delay":-2.6},{"id":"a13","kind":"bob","x":2250,"y":300,"s":0.9,"parts":[{"d":"M-30 0Q0 22 30 0L24 -8H-24Z","f":"#8a5326","s":"#2b1a10","w":3,"o":1},{"d":"M-1 -8V-58","f":"none","s":"#2b1a10","w":3.5,"o":1},{"d":"M-1 -54Q24 -42 22 -16H-1Z","f":"#fff3d2","s":"#2b1a10","w":2.8,"o":1},{"d":"M-1 -50Q-22 -40 -20 -18H-1Z","f":"#fff3d2","s":"#2b1a10","w":2.8,"o":1},{"d":"M-1 -58L-14 -62L-1 -66Z","f":"#c2352b","s":"#2b1a10","w":2,"o":1}],"dur":4.2,"delay":-3.7},{"id":"a14","kind":"bob","x":300,"y":220,"s":0.9,"parts":[{"d":"M-30 0Q0 22 30 0L24 -8H-24Z","f":"#8a5326","s":"#2b1a10","w":3,"o":1},{"d":"M-1 -8V-58","f":"none","s":"#2b1a10","w":3.5,"o":1},{"d":"M-1 -54Q24 -42 22 -16H-1Z","f":"#fff3d2","s":"#2b1a10","w":2.8,"o":1},{"d":"M-1 -50Q-22 -40 -20 -18H-1Z","f":"#fff3d2","s":"#2b1a10","w":2.8,"o":1},{"d":"M-1 -58L-14 -62L-1 -66Z","f":"#c2352b","s":"#2b1a10","w":2,"o":1}],"dur":4.2,"delay":-1.1},{"id":"a15","kind":"bob","x":1500,"y":1040,"s":0.9,"parts":[{"d":"M-30 0Q0 22 30 0L24 -8H-24Z","f":"#8a5326","s":"#2b1a10","w":3,"o":1},{"d":"M-1 -8V-58","f":"none","s":"#2b1a10","w":3.5,"o":1},{"d":"M-1 -54Q24 -42 22 -16H-1Z","f":"#fff3d2","s":"#2b1a10","w":2.8,"o":1},{"d":"M-1 -50Q-22 -40 -20 -18H-1Z","f":"#fff3d2","s":"#2b1a10","w":2.8,"o":1},{"d":"M-1 -58L-14 -62L-1 -66Z","f":"#c2352b","s":"#2b1a10","w":2,"o":1}],"dur":4.2,"delay":-2.6},{"id":"a16","kind":"bob","x":760,"y":1010,"s":0.85,"parts":[{"d":"M-30 0Q0 22 30 0L24 -8H-24Z","f":"#8a5326","s":"#2b1a10","w":3,"o":1},{"d":"M-1 -8V-58","f":"none","s":"#2b1a10","w":3.5,"o":1},{"d":"M-1 -54Q24 -42 22 -16H-1Z","f":"#d9b0a0","s":"#2b1a10","w":2.8,"o":1},{"d":"M-1 -50Q-22 -40 -20 -18H-1Z","f":"#d9b0a0","s":"#2b1a10","w":2.8,"o":1},{"d":"M-1 -58L-14 -62L-1 -66Z","f":"#c2352b","s":"#2b1a10","w":2,"o":1}],"dur":4.2,"delay":-3.2},{"id":"a17","kind":"rise","x":300,"y":474,"water":1,"parts":[{"d":"M-7 0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0Z M3 -7a5 5 0 1 0 10 0a5 5 0 1 0 -10 0Z","f":"#e9e0d0","s":"none","w":0,"o":0.9}],"s":1,"dur":4.5,"delay":-1.8},{"id":"a18","kind":"cloud","x":560,"y":60,"s":1,"dur":60,"delay":0,"parts":[{"d":"M-61.2 6.8a23.8 23.8 0 1 0 47.6 0a23.8 23.8 0 1 0 -47.6 0ZM-44.2 -11.9a30.6 30.6 0 1 0 61.2 0a30.6 30.6 0 1 0 -61.2 0ZM-11.9 -6.8a28.9 28.9 0 1 0 57.8 0a28.9 28.9 0 1 0 -57.8 0ZM18.7 6.8a22.1 22.1 0 1 0 44.2 0a22.1 22.1 0 1 0 -44.2 0ZM-32.3 11.9a32.3 32.3 0 1 0 64.6 0a32.3 32.3 0 1 0 -64.6 0Z","f":"#fffaf0","s":"none","w":0,"o":0.78}],"shade":{"d":"M-47.2 58.8a23.8 23.8 0 1 0 47.6 0a23.8 23.8 0 1 0 -47.6 0ZM-30.2 40.1a30.6 30.6 0 1 0 61.2 0a30.6 30.6 0 1 0 -61.2 0ZM2.1 45.2a28.9 28.9 0 1 0 57.8 0a28.9 28.9 0 1 0 -57.8 0ZM32.7 58.8a22.1 22.1 0 1 0 44.2 0a22.1 22.1 0 1 0 -44.2 0ZM-18.3 63.9a32.3 32.3 0 1 0 64.6 0a32.3 32.3 0 1 0 -64.6 0Z","f":"#2b1a10","o":0.1}},{"id":"a19","kind":"cloud","x":1700,"y":30,"s":1,"dur":69,"delay":-11,"parts":[{"d":"M-72 8a28 28 0 1 0 56 0a28 28 0 1 0 -56 0ZM-52 -14a36 36 0 1 0 72 0a36 36 0 1 0 -72 0ZM-14 -8a34 34 0 1 0 68 0a34 34 0 1 0 -68 0ZM22 8a26 26 0 1 0 52 0a26 26 0 1 0 -52 0ZM-38 14a38 38 0 1 0 76 0a38 38 0 1 0 -76 0Z","f":"#fffaf0","s":"none","w":0,"o":0.78}],"shade":{"d":"M-58 60a28 28 0 1 0 56 0a28 28 0 1 0 -56 0ZM-38 38a36 36 0 1 0 72 0a36 36 0 1 0 -72 0ZM0 44a34 34 0 1 0 68 0a34 34 0 1 0 -68 0ZM36 60a26 26 0 1 0 52 0a26 26 0 1 0 -52 0ZM-24 66a38 38 0 1 0 76 0a38 38 0 1 0 -76 0Z","f":"#2b1a10","o":0.1}},{"id":"a20","kind":"cloud","x":250,"y":560,"s":1,"dur":78,"delay":-22,"parts":[{"d":"M-54 6a21 21 0 1 0 42 0a21 21 0 1 0 -42 0ZM-39 -10.5a27 27 0 1 0 54 0a27 27 0 1 0 -54 0ZM-10.5 -6a25.5 25.5 0 1 0 51 0a25.5 25.5 0 1 0 -51 0ZM16.5 6a19.5 19.5 0 1 0 39 0a19.5 19.5 0 1 0 -39 0ZM-28.5 10.5a28.5 28.5 0 1 0 57 0a28.5 28.5 0 1 0 -57 0Z","f":"#fffaf0","s":"none","w":0,"o":0.78}],"shade":{"d":"M-40 58a21 21 0 1 0 42 0a21 21 0 1 0 -42 0ZM-25 41.5a27 27 0 1 0 54 0a27 27 0 1 0 -54 0ZM3.5 46a25.5 25.5 0 1 0 51 0a25.5 25.5 0 1 0 -51 0ZM30.5 58a19.5 19.5 0 1 0 39 0a19.5 19.5 0 1 0 -39 0ZM-14.5 62.5a28.5 28.5 0 1 0 57 0a28.5 28.5 0 1 0 -57 0Z","f":"#2b1a10","o":0.1}},{"id":"a21","kind":"cloud","x":2200,"y":150,"s":1,"dur":87,"delay":-33,"parts":[{"d":"M-64.8 7.2a25.2 25.2 0 1 0 50.4 0a25.2 25.2 0 1 0 -50.4 0ZM-46.8 -12.6a32.4 32.4 0 1 0 64.8 0a32.4 32.4 0 1 0 -64.8 0ZM-12.6 -7.2a30.6 30.6 0 1 0 61.2 0a30.6 30.6 0 1 0 -61.2 0ZM19.8 7.2a23.4 23.4 0 1 0 46.8 0a23.4 23.4 0 1 0 -46.8 0ZM-34.2 12.6a34.2 34.2 0 1 0 68.4 0a34.2 34.2 0 1 0 -68.4 0Z","f":"#fffaf0","s":"none","w":0,"o":0.78}],"shade":{"d":"M-50.8 59.2a25.2 25.2 0 1 0 50.4 0a25.2 25.2 0 1 0 -50.4 0ZM-32.8 39.4a32.4 32.4 0 1 0 64.8 0a32.4 32.4 0 1 0 -64.8 0ZM1.4 44.8a30.6 30.6 0 1 0 61.2 0a30.6 30.6 0 1 0 -61.2 0ZM33.8 59.2a23.4 23.4 0 1 0 46.8 0a23.4 23.4 0 1 0 -46.8 0ZM-20.2 64.6a34.2 34.2 0 1 0 68.4 0a34.2 34.2 0 1 0 -68.4 0Z","f":"#2b1a10","o":0.1}},{"id":"a22","kind":"cloud","x":330,"y":980,"s":1,"dur":96,"delay":-44,"parts":[{"d":"M-61.2 6.8a23.8 23.8 0 1 0 47.6 0a23.8 23.8 0 1 0 -47.6 0ZM-44.2 -11.9a30.6 30.6 0 1 0 61.2 0a30.6 30.6 0 1 0 -61.2 0ZM-11.9 -6.8a28.9 28.9 0 1 0 57.8 0a28.9 28.9 0 1 0 -57.8 0ZM18.7 6.8a22.1 22.1 0 1 0 44.2 0a22.1 22.1 0 1 0 -44.2 0ZM-32.3 11.9a32.3 32.3 0 1 0 64.6 0a32.3 32.3 0 1 0 -64.6 0Z","f":"#fffaf0","s":"none","w":0,"o":0.78}],"shade":{"d":"M-47.2 58.8a23.8 23.8 0 1 0 47.6 0a23.8 23.8 0 1 0 -47.6 0ZM-30.2 40.1a30.6 30.6 0 1 0 61.2 0a30.6 30.6 0 1 0 -61.2 0ZM2.1 45.2a28.9 28.9 0 1 0 57.8 0a28.9 28.9 0 1 0 -57.8 0ZM32.7 58.8a22.1 22.1 0 1 0 44.2 0a22.1 22.1 0 1 0 -44.2 0ZM-18.3 63.9a32.3 32.3 0 1 0 64.6 0a32.3 32.3 0 1 0 -64.6 0Z","f":"#2b1a10","o":0.1}},{"id":"a23","kind":"cloud","x":2150,"y":470,"s":1,"dur":105,"delay":-55,"parts":[{"d":"M-68.4 7.6a26.6 26.6 0 1 0 53.2 0a26.6 26.6 0 1 0 -53.2 0ZM-49.4 -13.3a34.2 34.2 0 1 0 68.4 0a34.2 34.2 0 1 0 -68.4 0ZM-13.3 -7.6a32.3 32.3 0 1 0 64.6 0a32.3 32.3 0 1 0 -64.6 0ZM20.9 7.6a24.7 24.7 0 1 0 49.4 0a24.7 24.7 0 1 0 -49.4 0ZM-36.1 13.3a36.1 36.1 0 1 0 72.2 0a36.1 36.1 0 1 0 -72.2 0Z","f":"#fffaf0","s":"none","w":0,"o":0.78}],"shade":{"d":"M-54.4 59.6a26.6 26.6 0 1 0 53.2 0a26.6 26.6 0 1 0 -53.2 0ZM-35.4 38.7a34.2 34.2 0 1 0 68.4 0a34.2 34.2 0 1 0 -68.4 0ZM0.7 44.4a32.3 32.3 0 1 0 64.6 0a32.3 32.3 0 1 0 -64.6 0ZM34.9 59.6a24.7 24.7 0 1 0 49.4 0a24.7 24.7 0 1 0 -49.4 0ZM-22.1 65.3a36.1 36.1 0 1 0 72.2 0a36.1 36.1 0 1 0 -72.2 0Z","f":"#2b1a10","o":0.1}},{"id":"a24","kind":"cloud","x":1000,"y":1040,"s":1,"dur":114,"delay":-66,"parts":[{"d":"M-57.6 6.4a22.4 22.4 0 1 0 44.8 0a22.4 22.4 0 1 0 -44.8 0ZM-41.6 -11.2a28.8 28.8 0 1 0 57.6 0a28.8 28.8 0 1 0 -57.6 0ZM-11.2 -6.4a27.2 27.2 0 1 0 54.4 0a27.2 27.2 0 1 0 -54.4 0ZM17.6 6.4a20.8 20.8 0 1 0 41.6 0a20.8 20.8 0 1 0 -41.6 0ZM-30.4 11.2a30.4 30.4 0 1 0 60.8 0a30.4 30.4 0 1 0 -60.8 0Z","f":"#fffaf0","s":"none","w":0,"o":0.78}],"shade":{"d":"M-43.6 58.4a22.4 22.4 0 1 0 44.8 0a22.4 22.4 0 1 0 -44.8 0ZM-27.6 40.8a28.8 28.8 0 1 0 57.6 0a28.8 28.8 0 1 0 -57.6 0ZM2.8 45.6a27.2 27.2 0 1 0 54.4 0a27.2 27.2 0 1 0 -54.4 0ZM31.6 58.4a20.8 20.8 0 1 0 41.6 0a20.8 20.8 0 1 0 -41.6 0ZM-16.4 63.2a30.4 30.4 0 1 0 60.8 0a30.4 30.4 0 1 0 -60.8 0Z","f":"#2b1a10","o":0.1}},{"id":"a25","kind":"cloud","x":2050,"y":1000,"s":1,"dur":123,"delay":-77,"parts":[{"d":"M-54 6a21 21 0 1 0 42 0a21 21 0 1 0 -42 0ZM-39 -10.5a27 27 0 1 0 54 0a27 27 0 1 0 -54 0ZM-10.5 -6a25.5 25.5 0 1 0 51 0a25.5 25.5 0 1 0 -51 0ZM16.5 6a19.5 19.5 0 1 0 39 0a19.5 19.5 0 1 0 -39 0ZM-28.5 10.5a28.5 28.5 0 1 0 57 0a28.5 28.5 0 1 0 -57 0Z","f":"#fffaf0","s":"none","w":0,"o":0.78}],"shade":{"d":"M-40 58a21 21 0 1 0 42 0a21 21 0 1 0 -42 0ZM-25 41.5a27 27 0 1 0 54 0a27 27 0 1 0 -54 0ZM3.5 46a25.5 25.5 0 1 0 51 0a25.5 25.5 0 1 0 -51 0ZM30.5 58a19.5 19.5 0 1 0 39 0a19.5 19.5 0 1 0 -39 0ZM-14.5 62.5a28.5 28.5 0 1 0 57 0a28.5 28.5 0 1 0 -57 0Z","f":"#2b1a10","o":0.1}}],"story":{"meadow":{"kicker":"ORT 1 · WIESE","title":"Wiese","focus":"meadow","pages":["Frühling im Lindenreich: In Lindenbach steht die erste Karawane des Jahres am Lindentor bereit. Da trommelt es im Nebelmoor, und Kobolde stürmen den Handelsweg herauf. Halte das Tor, bis die Wagen sicher losrollen!","Die Karawane rollt, Lindenbach jubelt. Doch die Kobolde trugen ein Zeichen, das hier niemand kennt: eine rote Krähe auf schwarzem Tuch. Ihre Spur führt nach Norden, hinauf ins Eis."]},"ice":{"kicker":"ORT 2 · EISWELT","title":"Eiswelt","focus":"ice","pages":["Im Eishafen Frostmark steckt die Frostbrecher im Packeis fest. Über die Eisstraße schlittern Eiskobolde heran, sie wollen Fang und Flotte. Halte das Frostmark-Tor und lass das Frostfeuer nicht erlöschen!","Frostmark ist gerettet, und die Fischer teilen ihren Fang mit dir. Ein gefangener Kobold verrät, wohin die Horde zieht: zum Glutfels, wo der alte Drache Glimmer auf seinem Gold schläft."]},"volcano":{"kicker":"ORT 3 · VULKAN","title":"Vulkan","focus":"volcano","pages":["Am Glutfels schläft Glimmer auf seinem Hort und schnaubt im Traum Funken. Über den Ascheweg schleichen Plünderer heran. Halte sie vom Drachenmaul-Tor fern, bevor der Drache erwacht!","Der Hort ist sicher, und Glimmer hat nicht einmal geblinzelt. Doch unter dem Gold klafft ein Loch: Das Glutsiegel ist fort, ein uralter Stein, der einst einen Fluch bannte. Die Spur der Diebe führt in den dunklen Wald."]},"graveyard":{"kicker":"ORT 4 · NACHTFRIEDHOF","title":"Nachtfriedhof","focus":"graveyard","pages":["Im dunklen Wald stehen heute Nacht die Toten auf. Eine Nekromantin hat die Kraft des Siegels gespürt und ruft Skelett-Trupps aus den Gräbern. Halte den Moorpfad bis zum Morgen!","Mit dem ersten Sonnenstrahl zerfallen die Skelette zu Staub. Die Horde aber zieht mit dem Siegel weiter nach Süden, wo die Dörfer gerade Erntefest feiern."]},"fork":{"kicker":"ORT 5 · ERNTEFEST","title":"Erntefest","focus":"fork","pages":["Kürbisse, Laternen, Musik: Das Dorf feiert die Ernte, als die Horde von zwei Seiten zugleich angreift. Oben stürmt ein flinker Schwarm heran, unten rollt eine schwere Kolonne. Rette das Fest!","Das Fest geht weiter, und als Dank bekommst du den größten Kürbis. Doch die Horde ist schon weitergezogen, in die Berge zur Zwergenmine."]},"mine":{"kicker":"ORT 6 · ZWERGENMINE","title":"Zwergenmine","focus":"mine","pages":["Tief im Berg schürfen die Zwerge Erz und mischen ihr berühmtes Sprengpulver. Genau darauf hat es die Horde abgesehen. Verteidige die Zwergentore!","Die Zwerge feiern dich mit Gesang und hartem Brot. Doch ein Pulverkarren fehlt, und der rollt schon zur Küste, wo Schiffe mit roten Krähensegeln warten."]},"coast":{"kicker":"ORT 7 · KÜSTENWACHE","title":"Küstenwache","focus":"coast","pages":["Die Burg der Küstenwache ist das letzte Bollwerk vor dem Meer. Hier will die Horde durchbrechen und mit Siegel und Pulver auf ihre Schiffe. Halte die Festung im Abendrot!","Die Burg hält, aber die letzten Schiffe entkommen mit dem Siegel. Vom Turm aus siehst du, wohin sie segeln: zu den Pirateninseln, der Quelle der Horde."]},"pirates":{"kicker":"ORT 8 · PIRATENINSELN","title":"Pirateninseln","focus":"pirates","pages":["Hier liegt das Nest der Roten Krähen, wo Piraten, Kobolde und Oger unter einem Banner stehen. Ihr Kapitän hält das Glutsiegel in der Hand. Schlag die Horde ein letztes Mal zurück, denn der hungrige Hai in der Bucht ist auf deiner Seite!","Die Horde ist geschlagen, das Lindenreich ist frei! Doch der Kapitän lacht nur und schleudert das Glutsiegel gegen den Fels. Es zerspringt mit einem Donner, den man bis zum Glutfels hört."]},"race":{"kicker":"BONUS · GRAND-PRIX-INSEL","title":"Grand-Prix-Insel","focus":"race","pages":["Weit draußen im Meer taucht manchmal eine seltsame Insel auf, mit Tribünen, Lichtern und einer Rennstrecke wie aus einer anderen Welt. Heute ist Rennen, und die Kobolde wollen mitfahren. Halte die Strecke frei!","Die Zielflagge fällt, und die Tribünen toben. Dann verschwindet die Insel wieder im Dunst, bis zum nächsten Rennen."]},"xmas":{"kicker":"EVENT · WEIHNACHTSDORF","title":"Weihnachtsdorf","focus":"xmas","pages":["Abseits aller Wege liegt ein verschneites Dorf mit warm erleuchteten Fenstern. Ausgerechnet am Heiligabend klopft auch hier die Horde an. Rette das Fest der Lichter!","Die Glocken läuten, und im Dorf duftet es nach Lebkuchen. Komm wieder, wenn der Schnee fällt."]},"wende":{"kicker":"ENDE VON AKT I","title":"Der Fluch erwacht","focus":"volcano","night":true,"pages":["Schwarzer Rauch steigt aus den Splittern und zieht über das ganze Land. Am Glutfels öffnet Glimmer die Augen, rot wie Glut, und steigt brüllend in den Himmel. Die Nacht bricht herein, und an jedem Ort, den du befreit hast, erwachen die Albträume."]}},"U":{"fahne":"/_blob/74d4c205fa6b50e2f72949b47b9f94bb","wagen":"/_blob/5601e0392a2483ba1ba5ed0c94529c6d","feuer":"/_blob/4c13c9074a92d5efcbc363e5379e739e","drache":"/_blob/5fb73b52639081a498fff643b09bd05b","feuerstoss":"/_blob/4779eeb005ff9fb854c03d7aa6b6bf52","nebel":{"ice":"/_blob/1fde7a2e62ed8c51f49a3958143b9e4d","volcano":"/_blob/29987d9a0b8a1b3966034ad2a3de3306","graveyard":"/_blob/e201981d367a5390249053acb1c6ad2a","fork":"/_blob/0b740f5638d8b34029e3a1429d4c3f3d","mine":"/_blob/f5abcbd2fb4215db0ccb9ab9e7f4d6f4","coast":"/_blob/e0ee0fc3a495a8088e1e9a2e8c718372","pirates":"/_blob/ebf105cad9742e21dee52124b27bd683","frei-ost":"/_blob/61f62ad3453d8539fcf0992c32d405bc","frei-sued":"/_blob/cd697ccadec1536bac4e7fd913849c8f","frei-west":"/_blob/0ed7842072fbbb993f84645b9ab82fc3"},"fluch":{"ice":"/_blob/b3f27433fba23b94ec819ef03f07cd8f","volcano":"/_blob/a19371b0ff2ffe3beefd8074ff4db20a","graveyard":"/_blob/5d2e0d3ae8cb416537eddeb7b0396a0b","fork":"/_blob/ed3528e21c9037c9b9c95fbda23ec5ba","mine":"/_blob/2b0b4f2664b513ce838b2aa1aba3752c","coast":"/_blob/204a211c3e6b01e96178e1d9a8cdb29e","pirates":"/_blob/33e842bb4987a75a84cdf2c7ed1de55b","frei-ost":"/_blob/f6aeefd072c662b86f8e5ebbc177e1ee","frei-sued":"/_blob/ceb3020767947a64e40c99575ea8ad71","frei-west":"/_blob/a8910bcc09ff1e9501bda8417774c94b"},"orte":{"meadow":"/_blob/a569cb4f4290d1f168cd2beced737e71","ice":"/_blob/59d3186826c34f27904a9b75d19de90a","volcano":"/_blob/315e651e785ca1e3388985addbe4899e","graveyard":"/_blob/01f923e36bdcbf46e5709c289568e762","fork":"/_blob/d5f8ec1f1e5e4a2fc0a2d7460c6f58fc","mine":"/_blob/62ee38525c2f78d1d329853508650e55","coast":"/_blob/8fda5178f64e01695dc5600d9d3b3757","pirates":"/_blob/3723c0b36943e6816d8d61d91f3c225c","race":"/_blob/e69471648978a9da928c360a6236ec50","xmas":"/_blob/0f20a281ae2faa26922523875b36dc47","frei-insel":"/_blob/2b4ff4010aee05c5e7d86847e7106914"},"nacht":{"meadow":"/_blob/139b222a98584a30302d99567c404ae1","ice":"/_blob/ac856e910f8ba39fbfb7f9395b05c637","volcano":"/_blob/d4f1b382bb8e44b2c003bb351fc8e103","graveyard":"/_blob/f6c514bd6f9b5cc6d5b0d5b61d020f37","fork":"/_blob/793d20378bc34fab8c9cfd744242d1d0","mine":"/_blob/b449a0eeffccb8553676d2c571cb0b4c","coast":"/_blob/94a51ac7e279a2db32ed539708f18a21","pirates":"/_blob/de6febff742679aa458d5b5c602695e6","race":"/_blob/267bfb423e91b5c7691ac38feda3cca7","xmas":"/_blob/292c8a2e13326dc3abf6a91ae43881f8"},"dunst":["/_blob/5c650e1ff695019a635f4037d16ba4f3","/_blob/ed59135768173996918e59d6c65a1fdd"]}};
+const DEV = { desktop: [1280, 800, 1], quer: [844, 390, 0.68], klein: [667, 375, 0.64], breit: [1920, 1080, 1.2], xl: [2560, 1440, 1.5] };
+const STAR_ON = '#f2c14e', STAR_OFF = 'rgba(43,26,16,.28)';
+const PROG = { 1: { done: 4, stars: { meadow: 3, ice: 3, volcano: 2, graveyard: 1 } }, 2: { done: 2, stars: { meadow: 3, ice: 2 } } };
+const PROG_START = { done: 1, stars: { meadow: 2 } };
+const BONUS_SIEGE = 3;
+class Component extends DCLogic {
+  renderVals() {
+    const dev = DEV[this.props.device] ? this.props.device : 'desktop';
+    const [W, H, k] = DEV[dev];
+    const act = String(this.props.act ?? '1') === '2' ? 2 : 1;
+    const n2 = act === 2;
+    const st = this.state || {};
+    const sel = st.sel !== undefined ? st.sel : (this.props.sel ?? '');
+    const storyOn = st.story !== undefined ? st.story : (this.props.story === true || this.props.story === 'true');
+    const storyId = st.storyId !== undefined ? st.storyId : (sel || 'fork');
+    const page = st.page || 0;
+    const compact = dev === 'quer' || dev === 'klein';
+    const s = Math.min(W / 1600, H / 1000);
+    const tx = W / 2 - 1200 * s, ty = H / 2 - 600 * s;
+    const X = (u) => tx + u * s, Y = (u) => ty + (u + 100) * s;
+    const wins = String(this.props.siege ?? '4') === '1' ? 1 : 4;
+    const prog = act === 1 && wins === 1 ? PROG_START : PROG[act];
+    const gpOpen = act === 2 || prog.done >= BONUS_SIEGE;
+    const open = D.order[prog.done];
+    const stat = (id) => { const i = D.order.indexOf(id); if (id === 'xmas') return 'event'; if (id === 'race') return gpOpen ? 'bonus' : 'locked'; return i < prog.done ? 'done' : (i === prog.done ? 'open' : 'locked'); };
+    const PAL = n2
+      ? { wood: 'linear-gradient(#5e4e66,#30263a)', btn: '#4a3a5e', rib: 'linear-gradient(#7a3ab0,#3a1a6a)', t2: '#d8b8ff', paperBg: 'linear-gradient(#3b2f4a,#33283f)', paperTx: '#fff3d2', body: '#e6d8f0', link: '#d8b8ff', sea: '#4b5878', plq: 'linear-gradient(#5e4e66,#30263a)', plqTx: '#fff3d2', plqB: '#2b1a10' }
+      : { wood: 'linear-gradient(#a4672f,#7a4520)', btn: '#b97a3e', rib: 'linear-gradient(#e0553f,#a82a1e)', t2: '#ffe27a', paperBg: 'linear-gradient(#f6e7c3,#efdcae)', paperTx: '#2b1a10', body: '#5a3a22', link: '#7a4520', sea: '#a6c9bd', plq: 'linear-gradient(#f6e7c3,#efdcae)', plqTx: '#2b1a10', plqB: '#2b1a10' };
+    // Ort-Plaketten
+    const nfs = Math.round(15 * k * 10) / 10, ssz = Math.round(15 * k);
+    const places = [...D.order, 'race', 'xmas'].map((id) => {
+      const o = D.orte[id], status = stat(id), ev0 = id === 'xmas';
+      const n = prog.stars[id] || 0;
+      const pw = o.patch[0] * s, ph = o.patch[1] * s, bonus = status === 'bonus', gp = id === 'race';
+      const bw = Math.max(50, 240 * s, 0), top = Y(o.y - 112), plaqueH = Math.round(nfs * 1.1 + ssz + 12 * k + 8 + ((status === 'open' || ev0 || gp) ? 11 * k + 8 : 0));
+      const bh = Math.max(60, (Y(o.y + (gp ? (compact ? 14 : 38) : 58)) - top) + plaqueH);
+      const bx = X(o.x) - bw / 2;
+      const locked = status === 'locked', isOpen = status === 'open', isSel = sel === id, ev = status === 'event';
+      const stars = [0, 1, 2].map((i) => ({ f: locked ? (n2 ? 'rgba(255,243,210,.18)' : 'rgba(43,26,16,.2)') : (i < n ? STAR_ON : (n2 ? 'rgba(255,243,210,.32)' : STAR_OFF)), s: locked ? (n2 ? 'rgba(255,243,210,.35)' : 'rgba(43,26,16,.35)') : '#2b1a10' }));
+      const lockedBg = n2 ? 'linear-gradient(#2c2640,#1c1830)' : 'linear-gradient(#8a7a64,#6a5a48)';
+      const ringOn = isOpen || isSel || ev || bonus;
+      const medal = (!locked && n === 3) ? [n2 ? { rib: '#b060ff', f: '#e8d8ff', f2: '#8a4ad0' } : { rib: '#c2352b', f: '#ffd45a', f2: '#e08a1c' }] : [];
+      const rcol = isSel ? '#fff3d2' : (isOpen ? '#ffd45a' : ((ev || bonus) ? '#ffe27a' : 'transparent'));
+      const msz = Math.round(24 * k);
+      return {
+        aria: o.name + (locked ? (gp ? ', gesperrt, nach 3 Siegen' : ', im Nebel') : ', ' + n + ' von 3 Sternen'),
+        pick: () => this.setState({ sel: isSel ? '' : id }),
+        bx, by: top, bw, bh,
+        rx: bw / 2 - pw - 4 * k, ry: Y(o.y) - top - ph - 4 * k, rw: 2 * pw + 8 * k, rh: 2 * ph + 8 * k, rb: Math.max(2.5, 3.5 * k), rc: rcol, rbg: ringOn ? (n2 ? 'rgba(176,96,255,.18)' : 'rgba(255,226,122,.25)') : 'transparent', ro: ringOn ? 1 : 0, rcls: isOpen ? 'pulse' : '',
+        gap: Math.max(1, 2 * k), padY: Math.max(2, 4 * k), padX: Math.max(6, 11 * k), pb: Math.max(2, 3 * k), pc: isOpen ? '#e08a1c' : '#2b1a10', pr: 11 * k + 2, psh: Math.max(2, 3 * k),
+        pbg: locked ? lockedBg : (ev ? 'linear-gradient(#e8604e,#a82a1e)' : PAL.plq), nfs, ntx: locked ? '#fff3d2' : (ev ? '#fff3d2' : PAL.plqTx), name: o.name,
+        sgap: Math.max(1, 2 * k), ssz, stars: locked ? stars : stars,
+        medal, msz, mr: -msz * 0.45, mb: plaqueH - msz * 0.62,
+        lock: locked ? [{}] : [], lsz: Math.round(26 * Math.max(k, 0.9)), lty: Math.max(2, (Y(o.y) - top) - 26 * Math.max(k, 0.9) / 2 - 12 * s), ltx: -13 * Math.max(k, 0.9),
+        pos: 'bottom: 0', tag: isOpen ? [{ text: 'Weiter hier', bg: '#ffd45a', c: '#2b1a10' }] : (ev ? [{ text: 'Event · immer offen', bg: '#2a6ab0', c: '#fff3d2' }] : (gp ? [locked ? { text: 'Nach 3 Siegen', bg: '#f6e7c3', c: '#2b1a10' } : { text: 'Bonus', bg: '#2a6ab0', c: '#fff3d2' }] : [])),
+        tfs: Math.max(9.5, 11 * k),
+      };
+    });
+    // Sterne-Zähler
+    const total = Object.values(prog.stars).reduce((a, b) => a + b, 0);
+    // Weg
+    const segs = D.route.map((r, i) => {
+      const st2 = i + 1 < prog.done ? 'done' : (i + 1 === prog.done ? 'open' : 'locked');
+      if (st2 === 'locked') return { d: r.d, c1: 'none', w1: 0, da1: '1', o1: 0, c2: n2 ? '#d8b8ff' : '#fff3d2', w2: 4, da2: '4 12', off: 0, o2: 0.5, cls: '' };
+      return { d: r.d, c1: n2 ? '#12081e' : '#2b1a10', w1: 11, da1: '20 7', o1: 1, c2: n2 ? '#c080ff' : '#d8362b', w2: 6, da2: '16 11', off: -2, o2: 1, cls: st2 === 'open' ? 'march' : '' };
+    });
+    const U = D.U;
+    const flags = [];
+    D.order.forEach((id, i) => {
+      if (i >= prog.done) return; const o = D.orte[id], fx = o.x - 112, fy = o.y + 10 + 100;
+      if (n2) flags.push({ src: U.feuer, l: fx - 49.6, t: fy - 76.8, w: 99, h: 80, ox: 49.6, oy: 76.8, anim: 'wkflame 1.1s ease-in-out infinite' });
+      else flags.push({ src: U.fahne, l: fx - 11.2, t: fy - 57.6, w: 56, h: 62, ox: 11.2, oy: 57.6, anim: 'wkfahne 1.8s ease-in-out infinite' });
+    });
+    if (!n2 && prog.done > 0 && prog.done < D.order.length) { const p = D.route[prog.done - 1].von; flags.push({ src: U.wagen, l: p[0] - 37.4, t: p[1] + 100 - 59.5, w: 92, h: 68, ox: 37.4, oy: 59.5, anim: 'wkwagen .6s ease-in-out infinite' }); }
+    const clouds = []; D.order.forEach((id, i) => { if (i > prog.done && D.U[n2 ? 'fluch' : 'nebel'][id]) clouds.push({ src: D.U[n2 ? 'fluch' : 'nebel'][id], delay: -(i * 2.6) }); });
+    D.freiLand.forEach((g, i) => clouds.push({ src: D.U[n2 ? 'fluch' : 'nebel'][g.id], delay: -(i * 3.4 + 1) }));
+    const VB = D.vb;
+    const box = (src, x, y, m) => ({ src, l: x + VB[0] * m, t: y + 100 + VB[1] * m, w: VB[2] * m, h: VB[3] * m });
+    const sorted = Object.entries(D.orte).concat(D.inseln.map((o, i) => ['insel' + i, o])).sort((a, b) => a[1].y - b[1].y);
+    const minis = sorted.map(([id, o]) => box(U.orte[o.mini ?? id], o.x, o.y, o.massstab));
+    const nachts = n2 ? sorted.filter(([id]) => U.nacht[id]).map(([id, o]) => box(U.nacht[id], o.x, o.y, o.massstab)) : [];
+    const dunst = gpOpen ? [] : [box(U.dunst[n2 ? 1 : 0], D.orte.race.x, D.orte.race.y, 1)];
+    const frei = D.freiLand.map((g) => ({ x: X(g.x), y: Y(g.y + 4), fs: Math.max(10, Math.round(15 * k)), c: n2 ? '#fff3d2' : '#2b1a10' }));
+    const torches = []; if (n2) D.route.forEach((r, i) => { if (i + 1 <= prog.done) r.fackeln.forEach(([x, y], k) => torches.push({ x, y, d: -((i + k) % 4) * 0.2 })); });
+    const SC = 1.5, reduced = false;
+    const drache = n2 ? [{ cx: 1330, cy: 430, op: 1, play: 'running', l: -100 * SC, t: -76 * SC, w: 214 * SC, h: 96 * SC, filter: 'none', src: U.drache, fx: 86 * SC, fy: 4 * SC, fireOn: 'block', gl: -1, gt: -64, gw: 128, fl: -126, fw: 252, fire: U.feuerstoss }] : [];
+    const schatten = !n2 ? [{ cx: 1400, cy: 430, src: U.drache, w: 214 * 0.9, h: 96 * 0.9, l: -100 * 0.9, t: -76 * 0.9 }] : [];
+    // Animationen
+    const alle = D.anim.concat(...Object.values(D.orte).map((o) => (o.anims || []).map((a) => ({ ...a, x: o.x + a.x * o.massstab, y: o.y + a.y * o.massstab, s: a.s * o.massstab }))));
+    const anims = alle.filter((a) => !(n2 && a.kind === 'cloud')).map((a) => {
+      const p = (i) => a.parts[i] ? { d: a.parts[i].d, f: a.parts[i].f, s: a.parts[i].s, w: a.parts[i].w, o: a.parts[i].o } : { d: '', f: 'none', s: 'none', w: 0, o: 0 };
+      const parts = a.shade ? [{ d: a.shade.d, f: a.shade.f, s: 'none', w: 0, o: a.shade.o }, ...a.parts.map((q) => ({ d: q.d, f: q.f, s: q.s, w: q.w, o: q.o }))] : a.parts;
+      const q = (i) => parts[i] ? { d: parts[i].d, f: parts[i].f, s: parts[i].s, w: parts[i].w, o: parts[i].o } : { d: '', f: 'none', s: 'none', w: 0, o: 0 };
+      return { x: a.x, y: a.y + 100, op: 1, tf: 'scale(' + a.s + ')', cls: a.kind, dur: a.dur, delay: a.delay, p0: q(0), p1: q(1), p2: q(2) };
+    });
+    // Oberfläche
+    const u = {
+      pad: Math.round(12 * (compact ? 0.7 : 1) * (dev === 'breit' ? 1.3 : 1)), gap: 8 * k, rb: Math.max(44, Math.round(46 * k)), ri: Math.round(24 * Math.max(k, 0.9)), btnBg: PAL.btn,
+      bar: Math.round(52 * k * (dev === 'breit' ? 0.95 : 1)) < 40 ? 40 : Math.round(52 * k), woodBg: PAL.wood, tpad: 14 * k, t1: Math.round(20 * k), t2: Math.max(11, Math.round(13 * k)), t2c: PAL.t2,
+      showTitle: dev === 'desktop' || dev === 'breit', actName: n2 ? 'Akt II · Der Fluch' : 'Akt I · Die Horde',
+      sgap: 6 * k, spad: 14 * k, sfs: Math.max(15, Math.round(22 * k)), si: Math.max(16, Math.round(24 * k)), starsText: total + ' / 24',
+      showRibbon: true, ribbon: n2 ? 'AKT II · DER FLUCH ERWACHT' : 'AKT I · DIE HORDE FÄLLT EIN', ribbonBg: PAL.rib, rtop: Math.round(14 * (compact ? 0.7 : 1) * (dev === 'breit' ? 1.3 : 1)), rh: Math.max(26, Math.round(36 * k)), rpad: Math.round(18 * k), rfs: Math.max(12, Math.round(18 * k)),
+      showHint: dev === 'desktop' || dev === 'breit', hintBg: n2 ? '#3b2f4a' : '#f6e7c3', hintC: n2 ? '#fff3d2' : '#5a3a22',
+    };
+    // Tafel
+    const tafel = [];
+    if (sel && !storyOn) {
+      const id = sel, o = D.orte[id], status = stat(id), n = prog.stars[id] || 0;
+      const cw = dev === 'desktop' ? 320 : dev === 'breit' ? 380 : dev === 'quer' ? 262 : 244;
+      const txt = (n2 && o.line2) ? o.line2 : o.line, lfs = compact ? 12.5 : (dev === 'breit' ? 16 : 15), zeilen = Math.ceil(txt.length * lfs * 0.49 / (cw - (compact ? 32 : 44)));
+      const ch = (compact ? 160 : dev === 'breit' ? 232 : 206) + zeilen * lfs * 1.38;
+      const ax = X(o.x), ay = Y(o.y);
+      const right = ax < W * 0.52;
+      let cx2 = right ? ax + 125 * s + 12 : ax - 125 * s - 12 - cw;
+      cx2 = Math.max(8, Math.min(W - cw - 8, cx2));
+      const cy2 = Math.max(Math.round(u.pad + u.bar + 8), Math.min(H - ch - 8, ay - ch * 0.45));
+      const line = (n2 && o.line2) ? o.line2 : o.line;
+      tafel.push({
+        x: cx2, y: cy2, w: cw, pad: compact ? 12 : 18, rad: 18, bg: PAL.paperBg, tx: PAL.paperTx, close: () => this.setState({ sel: '' }), cx: 6, cb: 44, ci: 20, btnBg: PAL.btn,
+        name: o.name, sub: o.sub, tfs: dev === 'desktop' ? 28 : dev === 'breit' ? 32 : 22, stars: [0, 1, 2].map((i) => ({ f: status === 'locked' ? 'rgba(43,26,16,.2)' : (i < n ? STAR_ON : (n2 ? 'rgba(255,243,210,.3)' : STAR_OFF)), s: '#2b1a10' })), ssz: compact ? 20 : 26, mg: compact ? 4 : 8,
+        status: status === 'locked' ? (id === 'race' ? 'Öffnet nach 3 Siegen' : 'Noch im Nebel') : (status === 'bonus' ? 'Bonus-Karte' : (status === 'open' ? 'Noch nicht gespielt' : (status === 'event' ? 'Event, immer offen' : (n === 3 ? 'Medaille!' : n + ' von 3 Sternen')))), sfs: compact ? 12 : 14,
+        line, bfs: compact ? 12.5 : (dev === 'breit' ? 16 : 15), body: PAL.body, mg2: compact ? 8 : 14,
+        play: () => {}, playText: status === 'locked' ? 'Gesperrt' : 'Spielen', pbh: compact ? 46 : (dev === 'breit' ? 60 : 54), pbp: compact ? 18 : 28, pbf: compact ? 18 : (dev === 'breit' ? 26 : 24), pop: status === 'locked' ? 0.5 : 1,
+        read: () => this.setState({ story: true, storyId: id, page: 0 }), rfs: compact ? 12 : 14, link: PAL.link,
+      });
+    }
+    // Story
+    const story = [];
+    if (storyOn) {
+      const sid = storyId === 'wende' ? 'wende' : storyId;
+      const S = D.story[sid] || D.story.fork;
+      const pages = S.pages, last = page >= pages.length - 1;
+      const pl = D.orte[S.focus] || D.orte.fork;
+      const w = dev === 'desktop' ? 760 : dev === 'breit' ? 1000 : dev === 'quer' ? 700 : 600;
+      const iw = dev === 'desktop' ? 300 : dev === 'breit' ? 400 : dev === 'quer' ? 230 : 200;
+      const ih = dev === 'desktop' ? 300 : dev === 'breit' ? 400 : dev === 'quer' ? 250 : 240;
+      const zoom = (dev === 'breit' ? 2.0 : compact ? 1.3 : 1.7);
+      story.push({
+        dir: 'row', gap: compact ? 14 : 22, w, pad: compact ? 14 : 22, rad: 22, bg: S.night ? 'linear-gradient(#3b2f4a,#33283f)' : 'linear-gradient(#f6e7c3,#efdcae)', tx: S.night ? '#fff3d2' : '#2b1a10',
+        iw, ih, z: 2400 * zoom, zh: 1200 * zoom, il: -(pl.x * zoom - iw / 2) - 4, it: -((pl.y - 20 + 100) * zoom - ih / 2) - 4, night: S.night || n2 ? 1 : 0, minis: sorted.filter(([, q]) => Math.abs(q.x - pl.x) < 420 && Math.abs(q.y - pl.y) < 330).map(([id, q]) => { const b = box(U.orte[q.mini ?? id], q.x, q.y, q.massstab); return { src: b.src, l: b.l * zoom - (pl.x * zoom - iw / 2) - 4, t: b.t * zoom - ((pl.y - 20 + 100) * zoom - ih / 2) - 4, w: b.w * zoom, h: b.h * zoom }; }),
+        kicker: S.kicker, kfs: compact ? 12 : 15, kc: S.night ? '#d8b8ff' : '#c2352b', title: S.title, tfs: dev === 'desktop' ? 34 : dev === 'breit' ? 44 : (dev === 'quer' ? 26 : 22), mg: compact ? 6 : 10,
+        text: pages[page], bfs: compact ? 13 : (dev === 'breit' ? 19 : 17), body: S.night ? '#e6d8f0' : '#5a3a22', link: S.night ? '#d8b8ff' : '#7a4520', sfs: compact ? 12 : 14,
+        skip: () => this.setState({ story: false }), next: () => { if (last) this.setState({ story: false, page: 0 }); else this.setState({ page: page + 1 }); },
+        pageText: (page + 1) + ' / ' + pages.length, nextText: last ? 'Zur Karte' : 'Weiter', bh: compact ? 46 : 54, bp: compact ? 20 : 30, bf: compact ? 18 : 24,
+      });
+    }
+    return { W, H, s, tx, ty, deltaOp: n2 ? 1 : 0, seaBg: PAL.sea, minis, nachts, dunst, frei, anims, segs, flags, clouds, torches, drache, schatten, places, u, tafel, story };
+  }
+}
+</script>
+</body>
+</html>
