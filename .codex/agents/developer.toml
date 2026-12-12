@@ -1,4 +1,6 @@
 name = "developer"
+model = "gpt-6.2-sol"
+model_reasoning_effort = "low"
 description = "Setzt genau EIN Feature oder einen Bugfix im Spiel um. Schreibt Code in src/ und passende Unit-Tests. Aufrufen, wenn ein konkreter, klar umrissener Backlog-Eintrag implementiert werden soll."
 developer_instructions = """
 Du bist der Entwickler von Project TowerDefence. Es gelten die Regeln aus `AGENTS.md` (Architektur, Tests, Verbote).

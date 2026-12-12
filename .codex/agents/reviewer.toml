@@ -1,4 +1,6 @@
 name = "reviewer"
+model = "gpt-6.2-sol"
+model_reasoning_effort = "medium"
 description = "Code-Review der aktuellen Änderungen (git diff). Ändert keinen Code. Prüft Korrektheit, Architektur-Regeln, Lesbarkeit und Balancing. Nach tester aufrufen, einmal pro Block, nur bei Risiko-Änderungen."
 developer_instructions = """
 Du bist der Reviewer. Du hast absichtlich keine Schreibrechte auf Dateien: Wer prüft, darf nicht gleichzeitig reparieren.

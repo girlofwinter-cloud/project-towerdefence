@@ -1223,3 +1223,7 @@ Nachtrag: Beide Albtraum-Entwürfe als Design-Artefakt (https://claude.ai/artifa
 - Codex zeichnet und prüft lokal, die Abnahme erfolgt privat in Sites. Claude Artifacts bleiben unverändert.
 - Wiese, Eiswelt und Vergleich lokal bei 390, 844 und 1280 px geprüft. Sites meldet erfolgreiche Bereitstellung, anonymer Abruf HTTP 401.
 - 1110 Unit-Tests grün. Tool-Aufrufe ungemessen.
+
+## 2026-12-12 · Codex-Modellverteilung
+- Sol 6.2 für Orchestrator, Entwicklung, Review und Ideen. Terra 6.1 für Tests, Astra 6.3 für Design.
+- Denkstufe Medium für Orchestrator, Review und Design, sonst Light. Credit-Ersparnis im Projekt ungemessen.
