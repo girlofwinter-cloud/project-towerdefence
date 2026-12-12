@@ -121,7 +121,7 @@ Beides ist **append-only**: Es wird nur angehängt, nie überschrieben. So kanns
 
 ## 6. Qualitätstore
 
-- **Stop-Hook** (`test-gate.mjs`): Claude kann nicht „fertig“ sagen, solange `npm test` rot ist (nur wenn Code oder Tests geändert sind). Die Balancing-Simulationen (`npm run test:balance`) laufen in der CI.
+- **Stop-Hook** (`test-gate.mjs`): Claude kann nicht „fertig“ sagen, solange `npm test` rot ist (nur wenn Code oder Tests geändert sind).
 - **CI** (`ci.yml`): GitHub führt bei jedem Pull Request alle Tests aus.
 - **Reviewer-Agent:** inhaltliche Prüfung, wenn ein Block Risiko-Dateien oder bestehende Tests berührt (Abschnitt 3).
 - **Merge-Bedingungen:** Der Orchestrator mergt selbst, aber nur, wenn alle Bedingungen aus Abschnitt 3 erfüllt sind. Sonst bleibt der PR offen.
@@ -164,7 +164,6 @@ Was hinter den Befehlen steckt, die in diesem Leitfaden ständig vorkommen.
 |---|---|---|
 | `npm start` | `node scripts/serve.mjs` | Startet einen kleinen Webserver auf http://localhost:8080 |
 | `npm test` | `node --test tests/*.test.js` | Unit-Tests der Spiel-Logik, ohne Browser (ca. 2 s) |
-| `npm run test:balance` | `node --test tests/balance/balance-*.test.js tests/balance/albtraum.test.js` | Balancing-Simulationen über alle Wellen, Normal und Albtraum (ca. 10 s) |
 | `npm run test:endless` | `node --test tests/balance/endless*.test.js` | Endlos-Messungen, nicht Teil des Balancings (Mensch 30.11.: Endlos wird neu balanciert) |
 | `npm run test:e2e` | `node --test tests/e2e/*.test.mjs` | Unsichtbarer Chrome klickt das Spiel durch (Playwright) |
 

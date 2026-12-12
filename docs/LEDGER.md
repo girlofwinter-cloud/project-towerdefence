@@ -1191,3 +1191,7 @@ Nachtrag: Beide Albtraum-Entwürfe als Design-Artefakt (https://claude.ai/artifa
 - Ergebnis: fertig, Branch agent/weltkarte-route, PR #329 (offen: CI rot, 3 Vulkan-Balancing-Tests schon auf main seit #321); `WORLD_ROUTE` und vier Funktionen in `progress.js`, noch nicht verdrahtet. Tool-Aufrufe: {"main":3,"developer":8}
 - Tests: npm test 1106 grün (nur ergänzt), kein e2e/Balancing (nichts verdrahtet)
 - Entscheidungen: additiv statt Kapitel ersetzen, damit das Live-Regal bis B-311c unverändert bleibt; Sprung Erntefest → Zwergenmine ok (Mensch). Angespielte, nie gewonnene Karten bleiben nach dem Umschalten nur offen, wenn die Route sie öffnet.
+
+## 12.12. Balancing-Tests entfernt (agent/perfektes-spiel-test-weg)
+- Ergebnis: alle Balancing-Tests gelöscht (Entscheidung Mensch: Schaffbarkeit per Spieltest), `test:balance` und Verweise entfernt; `sim.js` und Endlos-Tests bleiben.
+- Offen: Balance-Job in `ci.yml` zeigt auf gelöschte Dateien, entfernen kann ihn nur der Mensch.

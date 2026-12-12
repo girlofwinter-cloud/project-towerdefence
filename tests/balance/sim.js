@@ -201,7 +201,7 @@ export const MIX_LIGHTNING = ['cannon', 'arrow', 'lightning', 'frost'];
 // B-171: nur Kanone und Frost (keine Luftabwehr). Vor den neuen Gegnern gewann sie Wiese, Eiswelt und Zangenangriff
 // ohne Lebensverlust (10 Leben, dt 1/30 und 1/60).
 export const MIX_CANNON_FROST = ['cannon', 'cannon', 'frost', 'cannon'];
-// Perfektes Spiel (Vorgabe: auf jeder Karte muss ein ganzer Durchlauf ohne Lebensverlust möglich sein).
+// Perfektes Spiel: stärkstes Skript, dient als Messwert (kein Pflicht-Test mehr, Mensch 12.12.).
 // Optimierte, aber nachvollziehbare Strategie: Türme nur auf Plätze ohne Überhitzung, jeweils der Platz mit der besten
 // Wegabdeckung für den Turmtyp; erst Kanone und Pfeil, dann früh Scharfschützen gegen Bosse und Trolle, dazu Frost und
 // Blitz; mit Restgold das billigste Upgrade. Meteor auf den vordersten Gegner, sobald er die letzten 12 Kacheln erreicht,
