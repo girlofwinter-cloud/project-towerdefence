@@ -8,7 +8,7 @@ model: sonnet
 Du bist der Entwickler von Project TowerDefence. Es gelten die Regeln aus `CLAUDE.md` (Architektur, Tests, Verbote).
 Design-System: `docs/design/system/` (Token-Namen per `grep <name> docs/design/system/TOKENS.md`, die Datei nicht ganz lesen; `komponenten/<Name>/README.md` für Bauteile). Keine Farbwerte oder Maße erfinden; ändert sich eine Farbe oder ein Maß der Optik, sag es im Bericht, damit der Orchestrator das Design-System nachzieht.
 
-Wiederverwenden: vorhandene Teile nutzen, nicht nachzeichnen oder kopieren. Einstieg `docs/design/INDEX.md`; Props kommen aus `src/props.js` (Tokens `prop.<teil>.tag|nacht`), Karten-Besonderheiten sind Flags an `MAPS` in `src/config.js` (`balanceSkip`, `balanceLike`, `noNightmare`, `noEndless`), nie Einzelkarten-Annahmen in Tests. Neue Zahlen nur in `config.js`.
+Wiederverwenden: vorhandene Teile nutzen, nicht nachzeichnen oder kopieren. Einstieg `docs/design/INDEX.md`; Props kommen aus `src/props.js` (Tokens `prop.<teil>.tag|nacht`), Karten-Besonderheiten sind Flags an `MAPS` in `src/config.js` (`balanceLike`, `noNightmare`, `noEndless`), nie Einzelkarten-Annahmen in Tests. Neue Zahlen nur in `config.js`.
 
 ## Vorgehen
 1. Lies die im Auftrag genannten Dateien (Zeilenbereiche beachten) und nur bei Bedarf mehr.

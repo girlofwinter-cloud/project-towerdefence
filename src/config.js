@@ -194,8 +194,6 @@ const VOLCANO_NM_OBSTACLES = [[19, 6], [19, 7], [19, 8], [19, 9]];
 //   islands          Bauen nur auf Inseln (alles andere Wasser)
 //   tunnels          Stollen im Weg (Gegner im Stollen unsichtbar)
 //   lava, hazards    Lava im Feld bzw. Gefahr (Hai) auf Brückenkacheln
-//   balanceSkip      Namen der Balancing-Simulationen, die die Karte auslassen: 'perfect' (perfektes Spiel Welle 20),
-//                    'mixMax' (stärkste Strategie), 'cannonFrost' (nur Kanone + Frost), 'nightmareCannon', 'nightmareGold'
 //   obstacleGroups   benannte Hindernisgruppen (große Bauten der Szene, Weihnachtsdorf), obstacles = Vereinigung plus Einzelne
 //   balanceLike      Karte, deren Skript-Werte in den Balancing-Simulationen mitgelten (z. B. für eine Kopie, tests/balance/sim.js)
 export const MAPS = {
@@ -378,7 +376,6 @@ export const MAPS = {
   pirates: {
     name: 'Pirateninseln',
     // B-292: Balancing-Ausnahme (B-289, Mensch 05.12.): Balancing am Ende, bis dahin nicht in diesen Strategie-Simulationen
-    balanceSkip: ['perfect', 'mixMax', 'nightmareCannon', 'nightmareGold'],
     waypoints: [[-1, 3], [4, 3], [4, 6], [2, 6], [2, 10], [10, 10], [10, 7], [16, 7], [16, 11], [18, 11], [18, 3], [20, 3]],
     islands: PIRATE_ISLANDS,
     bridges: PIRATE_BRIDGES, // Steg am Schiff (0,3), Brücke West-Mitte (7–8,10), Brücke Mitte-Schatzinsel (13,7)
@@ -404,7 +401,6 @@ export const MAPS = {
   // Schnee-Palette der Eiswelt, Skins und Szene kommen später.
   xmas: {
     name: 'Weihnachtsdorf',
-    balanceSkip: ['perfect', 'mixMax', 'nightmareCannon', 'nightmareGold'], // Balancing später
     // Mensch 08.12.: Tempo 0,7 (bei 1,0 bis 0,8 verlieren alle Skripte vor Welle 20; bei 0,7 schafft goldSearch Welle 20 ohne Verlust)
     modifiers: { enemySpeed: 0.7 },
     waypoints: [[-1, 2], [7, 2], [7, 5], [12, 5], [12, 2], [20, 2]],
@@ -425,7 +421,6 @@ export const MAPS = {
   // kurze Nebenwege in den Hauptweg (B-210). Optik: B-246 (Gräberallee, Moorpfad), gezeichnet in src/painted-graveyard.js.
   graveyard: {
     name: 'Nachtfriedhof',
-    balanceSkip: ['cannonFrost', 'nightmareCannon'], // B-292: wie bisher ausgenommen (seit Welle 15 nur eine Nekromantin; B-217)
     waypoints: [[-1, 1], [9, 1], [9, 4], [3, 4], [3, 11], [10, 11], [10, 8], [16, 8], [16, 12], [20, 12]],
     graveyards: [
       { tiles: [[12, 2], [13, 2], [14, 2], [12, 3], [13, 3], [14, 3], [12, 4], [13, 4], [14, 4]], waypoints: [[12, 3], [9, 3]] },
@@ -522,7 +517,6 @@ export const MAPS = {
   // Gegner dort sind unsichtbar und nicht treffbar (game.js inTunnel).
   mine: {
     name: 'Zwergenmine',
-    balanceSkip: ['nightmareCannon', 'nightmareGold'], // B-292: Albtraum-Balancing hat eine eigene Datei (balance-albtraum-mine.test.js)
     waypoints: [[9, -1], [9, 3], [4, 3], [4, 7], [9, 7], [16, 7], [16, 11], [20, 11]],
     tunnels: [[4, 5]], // Ast zur Burg rechts: (9,7) -> (16,7)
     extraPaths: [[[9, -1], [9, 3], [4, 3], [4, 7], [9, 7], [9, 10], [4, 10], [4, 12], [-1, 12]]],
@@ -594,7 +588,6 @@ export const MAPS = {
     water: COAST_WATER,
     sea: COAST_SEA, // Boote fahren auf den Meer-Kacheln (inBoatWater); Weg-Kacheln darin sind Wasserweg
     boatWater: true,
-    balanceSkip: ['perfect'], // Mensch 06.12.: Sim-Strategie kennt die Küste nicht (nur Kanonen treffen Boote), Mensch hat die Karte mit 3 Sternen ohne Fähigkeiten gespielt
     city: [16, 0, 19, 13], // Vorstadt: ganzer rechter Rand (Spalten c0..c1, Zeilen r0..r1), bebaubar außer Weg und Hindernisse; die Tore liegen an ihrem Rand (Spalte 16)
     flagTiles: [], // Wellenanzeige als Schiffsglocke am Holzgalgen im oberen Rand (theme.painted.gong), keine Fahne
     theme: { painted: { scene: 'coast',
