@@ -1218,3 +1218,8 @@ Nachtrag: Beide Albtraum-Entwürfe als Design-Artefakt (https://claude.ai/artifa
 - Lokales Entwurfsbuch für Claude und Codex, Designer-Rolle und Skills angepasst. Unit-Test vergleicht AGENTS.md mit CLAUDE.md.
 - 1110 Unit-Tests grün, Tastaturwechsel und Einzelansicht bei 1280×800 und 844×390 geprüft.
 - App-Server meldet alle vier Hooks als aktiviert und freigegeben. Automatische Auslösung unbestätigt, Tool-Aufrufe ungemessen.
+
+## 2026-12-12 · Privates TowerDefence Design Studio
+- Codex zeichnet und prüft lokal, die Abnahme erfolgt privat in Sites. Claude Artifacts bleiben unverändert.
+- Wiese, Eiswelt und Vergleich lokal bei 390, 844 und 1280 px geprüft. Sites meldet erfolgreiche Bereitstellung, anonymer Abruf HTTP 401.
+- 1110 Unit-Tests grün. Tool-Aufrufe ungemessen.
