@@ -1224,4 +1224,4 @@ Nachtrag: Beide Albtraum-Entwürfe als Design-Artefakt (https://claude.ai/artifa
 
 ## 2026-12-13 · B-313 bis B-315 · Erststart ins Backlog
 - Ergebnis: nur Doku, Branch agent/backlog-erststart. Erststart am Desktop durchgespielt: Turmbau wird nirgends erklärt.
-- Entscheidungen Mensch: B-313/B-314 eintragen, dazu dünner Schleier vor dem ersten Spiel (B-315); Schleier im Dauerzustand verworfen.
+- Entscheidungen Mensch: B-313/B-314 eintragen, dazu dünner Schleier je noch nicht gespieltem Gebiet (B-315); Schleier im Dauerzustand verworfen.

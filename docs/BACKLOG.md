@@ -394,10 +394,11 @@ Sieg auf der Event-Karte im Zeitfenster schaltet den Satz dauerhaft frei (`SKIN_
 - Akzeptanzkriterien:
   - Leerer Spielstand: "Hier starten"; sobald etwas gespielt wurde: "Weiter hier" (Test).
 
-### B-315: Weltkarte: dünner Schleier über dem Land vor dem ersten Spiel
+### B-315: Weltkarte: dünner Schleier über jedem noch nicht gespielten Gebiet
 - Status: offen
-- Aufwand: S
-- Idee: Wer noch nie ein Gebiet gespielt hat, sieht einen sehr dünnen Schleier über dem Land; Orte, Plaketten und Wolken bleiben klar darüber. Nach dem ersten Spiel ist er weg. Nur sehr schwach: 0,18 Deckkraft hat dem Menschen schon zu stark verblasst (13.12.).
+- Aufwand: M
+- Idee: Jedes Gebiet, das noch nie gespielt wurde, behält seinen eigenen dünnen Schleier über dem Land ringsum; beim gespielten Gebiet ist das Land klar. Ortsbilder, Plaketten und Wolken bleiben klar darüber. Nur sehr schwach: 0,18 Deckkraft über alles hat dem Menschen schon zu stark verblasst (13.12.).
 - Akzeptanzkriterien:
-  - Schleier nur bei leerem Spielstand und nur in Akt I (Test).
-  - Mensch nimmt die Stärke vor dem Merge am Bild ab.
+  - Schleier je Ort, nur solange dort noch nie gespielt wurde (auch ohne Sieg zählt als gespielt), nur in Akt I (Test).
+  - Weiche Ränder, keine sichtbaren Kreise oder Kanten zwischen den Gebieten.
+  - Mensch nimmt Stärke und Ausdehnung vor dem Merge am Bild ab.
