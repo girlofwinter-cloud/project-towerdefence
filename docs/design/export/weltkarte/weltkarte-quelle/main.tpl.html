@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Weltkarte Lindenreich V3</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&amp;display=swap">
+<style>
+body{margin:0}
+.wk{font-family:'Lilita One','Trebuchet MS','Segoe UI',system-ui,sans-serif;color:#2b1a10;user-select:none}
+.wk button{font-family:inherit}
+.an{position:absolute;overflow:visible;pointer-events:none}
+.an .spin{animation:wkspin 6s linear infinite}
+.an .rise{animation:wkrise 4.5s linear infinite}
+.an .flame{animation:wkflame .9s ease-in-out infinite}
+.an .flag{animation:wkflag 1.4s ease-in-out infinite}
+.an .bob{animation:wkbob 4.2s ease-in-out infinite}
+.an .cloud{animation:wkcloud 60s ease-in-out infinite alternate}
+.fg{animation:wkdrift 9s ease-in-out infinite}
+.march{animation:wkmarch 1.2s linear infinite}
+.pulse{animation:wkpulse 1.8s ease-in-out infinite}
+.pl{position:absolute;border:0;padding:0;margin:0;background:transparent;cursor:pointer;display:block}
+.pl:hover .plq{transform:translateY(-2px)}
+.pl:focus-visible{outline:3px solid #fff3d2;outline-offset:2px;border-radius:12px}
+.plq{transition:transform .15s}
+.gbtn{border:4px solid #2b1a10;background:linear-gradient(#ffd45a,#e08a1c);color:#2b1a10;cursor:pointer;box-shadow:0 4px 0 rgba(30,15,5,.45);border-radius:999px;transition:transform .12s}
+.gbtn:hover{transform:translateY(-2px)}
+.gbtn:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(30,15,5,.45)}
+.tbtn{border:0;background:transparent;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.rbtn{border:3px solid #2b1a10;cursor:pointer;box-shadow:0 3px 0 rgba(30,15,5,.45);border-radius:50%;padding:0;display:flex;align-items:center;justify-content:center}
+@keyframes wkcl{0%,100%{transform:translateX(-14px)}50%{transform:translateX(14px)}}
+.drx{animation:drx 10s cubic-bezier(.37,0,.63,1) infinite alternate}
+.dry{animation:dry 10s cubic-bezier(.37,0,.63,1) -15s infinite alternate}
+.drf{animation:drf 20s step-end infinite}
+.drsh{animation:drshadow 50s linear infinite}
+.drw{animation:drbob 1.2s ease-in-out infinite}
+.drfl,.drglow{animation:drfire 10s linear infinite;transform-origin:50% 50%}
+.drglow{transform-origin:50% 50%}
+@keyframes drx{from{transform:translateX(-340px)}to{transform:translateX(340px)}}
+@keyframes dry{from{transform:translateY(-70px)}to{transform:translateY(70px)}}
+@keyframes drf{0%{transform:scaleX(1)}50%{transform:scaleX(-1)}}
+@keyframes drbob{0%,100%{transform:translateY(-3px)}50%{transform:translateY(3px)}}
+@keyframes drfire{0%,6%{opacity:0;transform:scale(.2)}20%{opacity:1;transform:scale(1)}25%{opacity:1;transform:scale(1.06)}30%{opacity:1;transform:scale(1)}40%,100%{opacity:0;transform:scale(.8)}}
+@keyframes drshadow{0%{transform:translateX(-700px);opacity:0}8%{opacity:1}92%{opacity:1}100%{transform:translateX(700px);opacity:0}}
+@keyframes wkfahne{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+@keyframes wkwagen{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@keyframes wkspin{to{transform:rotate(360deg)}}
+@keyframes wkrise{0%{opacity:0;transform:translate(0,0) scale(.6)}15%{opacity:.9}100%{opacity:0;transform:translate(6px,-40px) scale(1.6)}}
+@keyframes wkflame{0%,100%{transform:scale(1,1)}33%{transform:scale(.85,1.2)}66%{transform:scale(1.1,.9)}}
+@keyframes wkflag{0%,100%{transform:scale(1,1)}50%{transform:scale(.88,1.12)}}
+@keyframes wkbob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(4px) rotate(2deg)}}
+@keyframes wkcloud{0%{transform:translateX(-60px)}100%{transform:translateX(60px)}}
+@keyframes wkdrift{0%,100%{transform:translateX(-10px)}50%{transform:translateX(10px)}}
+@keyframes wkmarch{to{stroke-dashoffset:-27}}
+@keyframes wkpulse{0%,100%{opacity:.55;transform:scale(1)}50%{opacity:1;transform:scale(1.05)}}
+@media (prefers-reduced-motion:reduce){.an *,.fg,.march,.pulse,.drx,.dry,.drf,.drw,.drfl,.drglow,.drfire,.drsh{animation:none!important}.drsh{display:none!important}.drfire{display:none!important}}
+</style>
+</helmet>
+<div class="wk" style="position: relative; overflow: hidden; width: {{ W }}px; height: {{ H }}px; background: {{ seaBg }}">
+
+  <div style="position: absolute; left: 0; top: 0; width: 2400px; height: 1200px; transform-origin: 0 0; transform: translate({{ tx }}px, {{ ty }}px) scale({{ s }})">
+    <img src="__SCENE__" alt="Gemalte Landkarte des Lindenreichs" style="position: absolute; left: 0; top: 0; width: 2400px; height: 1200px; display: block">
+    <img src="__DELTA__" alt="" style="position: absolute; left: 0; top: 0; width: 2400px; height: 1200px; display: block; opacity: {{ deltaOp }}">
+
+    <sc-for list="{{ anims }}" as="a" hint-placeholder-count="3">
+      <svg class="an" width="1" height="1" style="left: {{ a.x }}px; top: {{ a.y }}px; opacity: {{ a.op }}">
+        <g transform="{{ a.tf }}"><g class="{{ a.cls }}" style="animation-duration: {{ a.dur }}s; animation-delay: {{ a.delay }}s">
+          <path d="{{ a.p0.d }}" fill="{{ a.p0.f }}" fill-opacity="{{ a.p0.o }}" stroke="{{ a.p0.s }}" stroke-width="{{ a.p0.w }}" stroke-linejoin="round" stroke-linecap="round"></path>
+          <path d="{{ a.p1.d }}" fill="{{ a.p1.f }}" fill-opacity="{{ a.p1.o }}" stroke="{{ a.p1.s }}" stroke-width="{{ a.p1.w }}" stroke-linejoin="round" stroke-linecap="round"></path>
+          <path d="{{ a.p2.d }}" fill="{{ a.p2.f }}" fill-opacity="{{ a.p2.o }}" stroke="{{ a.p2.s }}" stroke-width="{{ a.p2.w }}" stroke-linejoin="round" stroke-linecap="round"></path>
+        </g></g>
+      </svg>
+    </sc-for>
+
+    <svg width="2400" height="1200" viewBox="0 -100 2400 1200" style="position: absolute; left: 0; top: 0; pointer-events: none">
+      <sc-for list="{{ segs }}" as="g" hint-placeholder-count="8">
+        <path d="{{ g.d }}" fill="none" stroke="{{ g.c1 }}" stroke-width="{{ g.w1 }}" stroke-linecap="round" stroke-dasharray="{{ g.da1 }}" stroke-opacity="{{ g.o1 }}" class="{{ g.cls }}"></path>
+        <path d="{{ g.d }}" fill="none" stroke="{{ g.c2 }}" stroke-width="{{ g.w2 }}" stroke-linecap="round" stroke-dasharray="{{ g.da2 }}" stroke-dashoffset="{{ g.off }}" stroke-opacity="{{ g.o2 }}" class="{{ g.cls }}"></path>
+      </sc-for>
+      <sc-for list="{{ torches }}" as="q" hint-placeholder-count="10">
+        <g transform="translate({{ q.x }} {{ q.y }})">
+          <circle cx="0" cy="-24" r="18" fill="#ffb347" fill-opacity="0.22"></circle>
+          <path d="M0 2V-20" stroke="#2b1a10" stroke-width="4.4" stroke-linecap="round"></path>
+          <path d="M0 2V-20" stroke="#a8703a" stroke-width="1.8" stroke-linecap="round"></path>
+          <g transform="translate(0 -20)"><g style="animation: wkflame .9s ease-in-out {{ q.d }}s infinite"><path d="M0 0Q-7 -6 -2 -17Q0 -10 5 -12Q8 -4 0 0Z" fill="#ff8a2a" stroke="#2b1a10" stroke-width="2" stroke-linejoin="round"></path><path d="M0 -1Q-3 -4 -1 -9Q1 -6 3 -7Q3 -2 0 -1Z" fill="#ffd45a"></path></g></g>
+        </g>
+      </sc-for>
+    </svg>
+
+    <sc-for list="{{ flags }}" as="g" hint-placeholder-count="4">
+      <img src="{{ g.src }}" alt="" style="position: absolute; left: {{ g.l }}px; top: {{ g.t }}px; width: {{ g.w }}px; height: {{ g.h }}px; max-width: none; transform-origin: {{ g.ox }}px {{ g.oy }}px; animation: {{ g.anim }}; pointer-events: none">
+    </sc-for>
+    <sc-for list="{{ clouds }}" as="n" hint-placeholder-count="6">
+      <img src="{{ n.src }}" alt="" style="position: absolute; left: 0; top: 0; width: 2400px; height: 1200px; max-width: none; pointer-events: none; animation: wkcl 22s ease-in-out {{ n.delay }}s infinite">
+    </sc-for>
+    <sc-for list="{{ schatten }}" as="h" hint-placeholder-count="1">
+      <div style="position: absolute; left: {{ h.cx }}px; top: {{ h.cy }}px; width: 0; height: 0; pointer-events: none"><div class="drsh">
+        <img src="{{ h.src }}" alt="" style="position: absolute; left: {{ h.l }}px; top: {{ h.t }}px; width: {{ h.w }}px; height: {{ h.h }}px; max-width: none; filter: brightness(0); opacity: 0.14">
+      </div></div>
+    </sc-for>
+    <sc-for list="{{ drache }}" as="d" hint-placeholder-count="1">
+      <div style="position: absolute; left: {{ d.cx }}px; top: {{ d.cy }}px; width: 0; height: 0; pointer-events: none; opacity: {{ d.op }}">
+        <div class="drx" style="animation-play-state: {{ d.play }}"><div class="dry" style="animation-play-state: {{ d.play }}"><div class="drf" style="animation-play-state: {{ d.play }}">
+          <div class="drw" style="position: absolute; left: {{ d.l }}px; top: {{ d.t }}px; width: {{ d.w }}px; height: {{ d.h }}px; filter: {{ d.filter }}">
+            <img src="{{ d.src }}" alt="Der fliegende Drache Glimmer" style="display: block; width: 100%; height: 100%; max-width: none">
+          </div>
+          <div class="drfire" style="position: absolute; left: {{ d.fx }}px; top: {{ d.fy }}px; width: 0; height: 0; display: {{ d.fireOn }}">
+            <div class="drglow" style="position: absolute; left: {{ d.gl }}px; top: {{ d.gt }}px; width: {{ d.gw }}px; height: {{ d.gw }}px; border-radius: 50%; background: radial-gradient(circle, rgba(255,170,60,.55), rgba(255,120,30,0) 70%)"></div>
+            <img class="drfl" src="{{ d.fire }}" alt="" style="position: absolute; left: {{ d.fl }}px; top: {{ d.fl }}px; width: {{ d.fw }}px; height: {{ d.fw }}px; max-width: none">
+          </div>
+        </div></div></div>
+      </div>
+    </sc-for>
+  </div>
+
+  <sc-for list="{{ places }}" as="p" hint-placeholder-count="10">
+    <button class="pl" aria-label="{{ p.aria }}" onClick="{{ p.pick }}" style="left: {{ p.bx }}px; top: {{ p.by }}px; width: {{ p.bw }}px; height: {{ p.bh }}px">
+      <span style="position: absolute; left: {{ p.rx }}px; top: {{ p.ry }}px; width: {{ p.rw }}px; height: {{ p.rh }}px; border-radius: 50%; border: {{ p.rb }}px solid {{ p.rc }}; box-sizing: border-box; background: {{ p.rbg }}; opacity: {{ p.ro }}" class="{{ p.rcls }}"></span>
+      <span class="plq" style="position: absolute; left: 50%; transform: translateX(-50%); {{ p.pos }}; display: flex; flex-direction: column; align-items: center; gap: {{ p.gap }}px; box-sizing: border-box; padding: {{ p.padY }}px {{ p.padX }}px; border: {{ p.pb }}px solid {{ p.pc }}; border-radius: {{ p.pr }}px; background: {{ p.pbg }}; box-shadow: 0 {{ p.psh }}px 0 rgba(30,15,5,.45); white-space: nowrap">
+        <sc-for list="{{ p.tag }}" as="t" hint-placeholder-count="1"><span style="font-size: {{ p.tfs }}px; line-height: 1; padding: 2px 8px 3px; border-radius: 999px; border: 2px solid #2b1a10; background: {{ t.bg }}; color: {{ t.c }}">{{ t.text }}</span></sc-for>
+        <span style="font-size: {{ p.nfs }}px; line-height: 1.1; color: {{ p.ntx }}; display: flex; align-items: center; gap: 4px">{{ p.name }}<sc-for list="{{ p.medal }}" as="m" hint-placeholder-count="1"><svg width="{{ p.msz }}" height="{{ p.msz }}" viewBox="0 0 24 28" aria-label="Medaille"><path d="M6 1L10 12H14L18 1Z" fill="{{ m.rib }}" stroke="#2b1a10" stroke-width="1.8" stroke-linejoin="round"></path><circle cx="12" cy="18" r="8" fill="{{ m.f }}" stroke="#2b1a10" stroke-width="2.4"></circle><path d="M12 12.5L13.5 16.2L17.5 16.5L14.4 19L15.4 22.8L12 20.6L8.6 22.8L9.6 19L6.5 16.5L10.5 16.2Z" fill="{{ m.f2 }}" stroke="#2b1a10" stroke-width="1" stroke-linejoin="round"></path></svg></sc-for></span>
+        <span style="display: flex; align-items: center; gap: {{ p.sgap }}px">
+          <sc-for list="{{ p.stars }}" as="st" hint-placeholder-count="3">
+            <svg width="{{ p.ssz }}" height="{{ p.ssz }}" viewBox="0 0 20 20"><path d="M10 1.5L12.6 7.2L18.8 7.9L14.2 12.1L15.5 18.3L10 15.2L4.5 18.3L5.8 12.1L1.2 7.9L7.4 7.2Z" fill="{{ st.f }}" stroke="{{ st.s }}" stroke-width="1.8" stroke-linejoin="round"></path></svg>
+          </sc-for>
+        </span>
+      </span>
+      <sc-for list="{{ p.lock }}" as="l" hint-placeholder-count="1">
+        <span style="position: absolute; left: 50%; top: {{ p.lty }}px; margin-left: {{ p.ltx }}px">
+          <svg width="{{ p.lsz }}" height="{{ p.lsz }}" viewBox="0 0 24 24"><path d="M7 11V8Q7 3 12 3Q17 3 17 8V11" fill="none" stroke="#2b1a10" stroke-width="3.4" stroke-linecap="round"></path><path d="M7 11V8Q7 3 12 3Q17 3 17 8V11" fill="none" stroke="#fff3d2" stroke-width="1.6" stroke-linecap="round"></path><rect x="4" y="10.5" width="16" height="11" rx="2.5" fill="#a4672f" stroke="#2b1a10" stroke-width="2.4"></rect><circle cx="12" cy="15.5" r="1.8" fill="#2b1a10"></circle></svg>
+        </span>
+      </sc-for>
+    </button>
+  </sc-for>
+
+  <div style="position: absolute; left: {{ u.pad }}px; top: {{ u.pad }}px; display: flex; align-items: center; gap: {{ u.gap }}px">
+    <button class="rbtn" aria-label="Zurück zum Menü" style="width: {{ u.rb }}px; height: {{ u.rb }}px; background: {{ u.btnBg }}">
+      <svg width="{{ u.ri }}" height="{{ u.ri }}" viewBox="0 0 24 24"><path d="M15 4L7 12L15 20" fill="none" stroke="#fff3d2" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+    </button>
+    <sc-if value="{{ u.showTitle }}" hint-placeholder-val="{{ true }}">
+      <div style="display: flex; flex-direction: column; justify-content: center; height: {{ u.bar }}px; box-sizing: border-box; padding: 0 {{ u.tpad }}px; border: 3px solid #2b1a10; border-radius: 14px; background: {{ u.woodBg }}; box-shadow: 0 4px 0 rgba(30,15,5,.45); color: #fff3d2">
+        <span style="font-size: {{ u.t1 }}px; line-height: 1.05">Das Lindenreich</span>
+        <span style="font-size: {{ u.t2 }}px; line-height: 1.1; color: {{ u.t2c }}">{{ u.actName }}</span>
+      </div>
+    </sc-if>
+  </div>
+
+  <div style="position: absolute; right: {{ u.pad }}px; top: {{ u.pad }}px; display: flex; align-items: center; gap: {{ u.sgap }}px; height: {{ u.bar }}px; box-sizing: border-box; padding: 0 {{ u.spad }}px; border: 3px solid #2b1a10; border-radius: 999px; background: {{ u.woodBg }}; box-shadow: 0 4px 0 rgba(30,15,5,.45); color: #fff3d2; font-size: {{ u.sfs }}px">
+    <svg width="{{ u.si }}" height="{{ u.si }}" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.5L12.6 7.2L18.8 7.9L14.2 12.1L15.5 18.3L10 15.2L4.5 18.3L5.8 12.1L1.2 7.9L7.4 7.2Z" fill="#f2c14e" stroke="#2b1a10" stroke-width="1.6" stroke-linejoin="round"></path></svg>
+    <span>{{ u.starsText }}</span>
+  </div>
+
+  <sc-if value="{{ u.showRibbon }}" hint-placeholder-val="{{ true }}">
+    <div style="position: absolute; left: 50%; top: {{ u.rtop }}px; transform: translateX(-50%); white-space: nowrap; box-sizing: border-box; padding: 0 {{ u.rpad }}px; height: {{ u.rh }}px; display: flex; align-items: center; border: 3px solid #2b1a10; border-radius: 8px; background: {{ u.ribbonBg }}; box-shadow: 0 4px 0 rgba(30,15,5,.45); color: #fff3d2; font-size: {{ u.rfs }}px; letter-spacing: 0.5px">{{ u.ribbon }}</div>
+  </sc-if>
+
+  <sc-if value="{{ u.showHint }}" hint-placeholder-val="{{ true }}">
+    <div style="position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); white-space: nowrap; font-family: 'Trebuchet MS','Segoe UI',system-ui,sans-serif; font-size: 14px; padding: 7px 16px; border-radius: 999px; border: 3px solid #2b1a10; background: {{ u.hintBg }}; color: {{ u.hintC }}; box-shadow: 0 3px 0 rgba(30,15,5,.4)">Ort antippen, dann auf Spielen tippen</div>
+  </sc-if>
+
+  <sc-for list="{{ tafel }}" as="c" hint-placeholder-count="1">
+    <div style="position: absolute; left: {{ c.x }}px; top: {{ c.y }}px; width: {{ c.w }}px; box-sizing: border-box; padding: {{ c.pad }}px; border: 4px solid #2b1a10; border-radius: {{ c.rad }}px; background: {{ c.bg }}; box-shadow: 0 6px 0 rgba(30,15,5,.45); color: {{ c.tx }}">
+      <button class="rbtn" aria-label="Tafel schließen" onClick="{{ c.close }}" style="position: absolute; right: {{ c.cx }}px; top: {{ c.cx }}px; width: {{ c.cb }}px; height: {{ c.cb }}px; background: {{ c.btnBg }}">
+        <svg width="{{ c.ci }}" height="{{ c.ci }}" viewBox="0 0 24 24"><path d="M6 6L18 18M18 6L6 18" stroke="#fff3d2" stroke-width="3.6" stroke-linecap="round"></path></svg>
+      </button>
+      <div style="font-size: {{ c.tfs }}px; line-height: 1.05; padding-right: {{ c.cb }}px">{{ c.name }}</div>
+      <div style="font-family: 'Trebuchet MS','Segoe UI',system-ui,sans-serif; font-size: {{ c.sfs }}px; opacity: 0.8; margin-top: 2px">{{ c.sub }}</div>
+      <div style="display: flex; align-items: center; gap: 6px; margin: {{ c.mg }}px 0">
+        <sc-for list="{{ c.stars }}" as="st" hint-placeholder-count="3">
+          <svg width="{{ c.ssz }}" height="{{ c.ssz }}" viewBox="0 0 20 20"><path d="M10 1.5L12.6 7.2L18.8 7.9L14.2 12.1L15.5 18.3L10 15.2L4.5 18.3L5.8 12.1L1.2 7.9L7.4 7.2Z" fill="{{ st.f }}" stroke="{{ st.s }}" stroke-width="1.8" stroke-linejoin="round"></path></svg>
+        </sc-for>
+        <span style="font-family: 'Trebuchet MS','Segoe UI',system-ui,sans-serif; font-size: {{ c.sfs }}px; font-weight: 700; margin-left: 4px">{{ c.status }}</span>
+      </div>
+      <div style="font-family: 'Trebuchet MS','Segoe UI',system-ui,sans-serif; font-size: {{ c.bfs }}px; line-height: 1.38; color: {{ c.body }}">{{ c.line }}</div>
+      <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: {{ c.mg2 }}px">
+        <button class="gbtn" onClick="{{ c.play }}" style="height: {{ c.pbh }}px; padding: 0 {{ c.pbp }}px; font-size: {{ c.pbf }}px; opacity: {{ c.pop }}">{{ c.playText }}</button>
+        <button class="tbtn" onClick="{{ c.read }}" style="min-height: 44px; font-family: 'Trebuchet MS','Segoe UI',system-ui,sans-serif; font-size: {{ c.rfs }}px; font-weight: 700; color: {{ c.link }}">Geschichte lesen</button>
+      </div>
+    </div>
+  </sc-for>
+
+  <sc-for list="{{ story }}" as="y" hint-placeholder-count="1">
+    <div style="position: absolute; left: 0; top: 0; right: 0; bottom: 0; background: rgba(30,15,5,.58); display: flex; align-items: center; justify-content: center">
+      <div style="position: relative; display: flex; flex-direction: {{ y.dir }}; gap: {{ y.gap }}px; width: {{ y.w }}px; box-sizing: border-box; padding: {{ y.pad }}px; border: 4px solid #2b1a10; border-radius: {{ y.rad }}px; background: {{ y.bg }}; box-shadow: 0 8px 0 rgba(30,15,5,.5); color: {{ y.tx }}">
+        <div style="position: relative; flex: none; width: {{ y.iw }}px; height: {{ y.ih }}px; overflow: hidden; border: 4px solid #2b1a10; border-radius: 12px; background: #9bcdc4">
+          <img src="__SCENE__" alt="" style="position: absolute; width: {{ y.z }}px; height: {{ y.zh }}px; left: {{ y.il }}px; top: {{ y.it }}px; max-width: none; display: block">
+          <img src="__DELTA__" alt="" style="position: absolute; width: {{ y.z }}px; height: {{ y.zh }}px; left: {{ y.il }}px; top: {{ y.it }}px; max-width: none; display: block; opacity: {{ y.night }}">
+        </div>
+        <div style="display: flex; flex-direction: column; flex: 1; min-width: 0">
+          <div style="font-size: {{ y.kfs }}px; color: {{ y.kc }}; letter-spacing: 1px">{{ y.kicker }}</div>
+          <div style="font-size: {{ y.tfs }}px; line-height: 1.05; margin: 2px 0 {{ y.mg }}px">{{ y.title }}</div>
+          <div style="font-family: 'Trebuchet MS','Segoe UI',system-ui,sans-serif; font-size: {{ y.bfs }}px; line-height: 1.45; color: {{ y.body }}; flex: 1">{{ y.text }}</div>
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: {{ y.mg }}px">
+            <button class="tbtn" onClick="{{ y.skip }}" style="min-height: 44px; font-family: 'Trebuchet MS','Segoe UI',system-ui,sans-serif; font-size: {{ y.sfs }}px; font-weight: 700; color: {{ y.link }}">Überspringen</button>
+            <span style="font-family: 'Trebuchet MS','Segoe UI',system-ui,sans-serif; font-size: {{ y.sfs }}px; color: {{ y.link }}">{{ y.pageText }}</span>
+            <button class="gbtn" onClick="{{ y.next }}" style="height: {{ y.bh }}px; padding: 0 {{ y.bp }}px; font-size: {{ y.bf }}px">{{ y.nextText }}</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"device":{"editor":"enum","options":["desktop","quer","klein","breit"],"default":"desktop"},"act":{"editor":"enum","options":["1","2"],"default":"1"},"story":{"editor":"boolean","default":false},"sel":{"editor":"text","default":""},"$preview":{"width":1280,"height":800}}'>
+const D = __DATA__;
+const DEV = { desktop: [1280, 800, 1], quer: [844, 390, 0.68], klein: [667, 375, 0.64], breit: [1920, 1080, 1.2] };
+const STAR_ON = '#f2c14e', STAR_OFF = 'rgba(43,26,16,.28)';
+const PROG = { 1: { done: 4, stars: { meadow: 3, ice: 3, volcano: 2, graveyard: 1 } }, 2: { done: 2, stars: { meadow: 3, ice: 2 } } };
+class Component extends DCLogic {
+  renderVals() {
+    const dev = DEV[this.props.device] ? this.props.device : 'desktop';
+    const [W, H, k] = DEV[dev];
+    const act = String(this.props.act ?? '1') === '2' ? 2 : 1;
+    const n2 = act === 2;
+    const st = this.state || {};
+    const sel = st.sel !== undefined ? st.sel : (this.props.sel ?? '');
+    const storyOn = st.story !== undefined ? st.story : (this.props.story === true || this.props.story === 'true');
+    const storyId = st.storyId !== undefined ? st.storyId : (sel || 'fork');
+    const page = st.page || 0;
+    const compact = dev === 'quer' || dev === 'klein';
+    const s = Math.min(W / 1600, H / 1000);
+    const tx = W / 2 - 1200 * s, ty = H / 2 - 600 * s;
+    const X = (u) => tx + u * s, Y = (u) => ty + (u + 100) * s;
+    const prog = PROG[act];
+    const open = D.order[prog.done];
+    const stat = (id) => { const i = D.order.indexOf(id); if (id === 'xmas') return 'event'; return i < prog.done ? 'done' : (i === prog.done ? 'open' : 'locked'); };
+    const PAL = n2
+      ? { wood: 'linear-gradient(#5e4e66,#30263a)', btn: '#4a3a5e', rib: 'linear-gradient(#7a3ab0,#3a1a6a)', t2: '#d8b8ff', paperBg: 'linear-gradient(#3b2f4a,#33283f)', paperTx: '#fff3d2', body: '#e6d8f0', link: '#d8b8ff', sea: '#4b5878', plq: 'linear-gradient(#5e4e66,#30263a)', plqTx: '#fff3d2', plqB: '#2b1a10' }
+      : { wood: 'linear-gradient(#a4672f,#7a4520)', btn: '#b97a3e', rib: 'linear-gradient(#e0553f,#a82a1e)', t2: '#ffe27a', paperBg: 'linear-gradient(#f6e7c3,#efdcae)', paperTx: '#2b1a10', body: '#5a3a22', link: '#7a4520', sea: '#a6c9bd', plq: 'linear-gradient(#f6e7c3,#efdcae)', plqTx: '#2b1a10', plqB: '#2b1a10' };
+    // Ort-Plaketten
+    const nfs = Math.round(15 * k * 10) / 10, ssz = Math.round(15 * k);
+    const places = [...D.order, 'xmas'].map((id) => {
+      const o = D.orte[id], status = stat(id), ev0 = id === 'xmas';
+      const n = prog.stars[id] || 0;
+      const pw = o.patch[0] * s, ph = o.patch[1] * s;
+      const bw = Math.max(50, 240 * s, 0), top = Y(o.y - 112), plaqueH = Math.round(nfs * 1.1 + ssz + 12 * k + 8 + ((status === 'open' || ev0) ? 11 * k + 8 : 0));
+      const bh = Math.max(60, (Y(o.y + 58) - top) + plaqueH);
+      const bx = X(o.x) - bw / 2;
+      const locked = status === 'locked', isOpen = status === 'open', isSel = sel === id, ev = status === 'event';
+      const stars = [0, 1, 2].map((i) => ({ f: locked ? (n2 ? 'rgba(255,243,210,.18)' : 'rgba(43,26,16,.2)') : (i < n ? STAR_ON : (n2 ? 'rgba(255,243,210,.32)' : STAR_OFF)), s: locked ? (n2 ? 'rgba(255,243,210,.35)' : 'rgba(43,26,16,.35)') : '#2b1a10' }));
+      const lockedBg = n2 ? 'linear-gradient(#2c2640,#1c1830)' : 'linear-gradient(#8a7a64,#6a5a48)';
+      const ringOn = isOpen || isSel || ev;
+      const medal = (!locked && n === 3) ? [n2 ? { rib: '#b060ff', f: '#e8d8ff', f2: '#8a4ad0' } : { rib: '#c2352b', f: '#ffd45a', f2: '#e08a1c' }] : [];
+      const rcol = isSel ? '#fff3d2' : (isOpen ? '#ffd45a' : (ev ? '#ffe27a' : 'transparent'));
+      const msz = Math.round(24 * k);
+      return {
+        aria: o.name + (locked ? ', im Nebel' : ', ' + n + ' von 3 Sternen'),
+        pick: () => this.setState({ sel: isSel ? '' : id }),
+        bx, by: top, bw, bh,
+        rx: bw / 2 - pw - 4 * k, ry: Y(o.y) - top - ph - 4 * k, rw: 2 * pw + 8 * k, rh: 2 * ph + 8 * k, rb: Math.max(2.5, 3.5 * k), rc: rcol, rbg: ringOn ? (n2 ? 'rgba(176,96,255,.18)' : 'rgba(255,226,122,.25)') : 'transparent', ro: ringOn ? 1 : 0, rcls: isOpen ? 'pulse' : '',
+        gap: Math.max(1, 2 * k), padY: Math.max(2, 4 * k), padX: Math.max(6, 11 * k), pb: Math.max(2, 3 * k), pc: isOpen ? '#e08a1c' : '#2b1a10', pr: 11 * k + 2, psh: Math.max(2, 3 * k),
+        pbg: locked ? lockedBg : (ev ? 'linear-gradient(#e8604e,#a82a1e)' : PAL.plq), nfs, ntx: locked ? '#fff3d2' : (ev ? '#fff3d2' : PAL.plqTx), name: o.name,
+        sgap: Math.max(1, 2 * k), ssz, stars: locked ? stars : stars,
+        medal, msz, mr: -msz * 0.45, mb: plaqueH - msz * 0.62,
+        lock: locked ? [{}] : [], lsz: Math.round(26 * Math.max(k, 0.9)), lty: Math.max(2, (Y(o.y) - top) - 26 * Math.max(k, 0.9) / 2 - 12 * s), ltx: -13 * Math.max(k, 0.9),
+        pos: 'bottom: 0', tag: isOpen ? [{ text: 'Weiter hier', bg: '#ffd45a', c: '#2b1a10' }] : (ev ? [{ text: 'Event · immer offen', bg: '#2a6ab0', c: '#fff3d2' }] : []),
+        tfs: Math.max(9.5, 11 * k),
+      };
+    });
+    // Sterne-Zähler
+    const total = Object.values(prog.stars).reduce((a, b) => a + b, 0);
+    // Weg
+    const segs = D.route.map((r, i) => {
+      const st2 = i + 1 < prog.done ? 'done' : (i + 1 === prog.done ? 'open' : 'locked');
+      if (st2 === 'locked') return { d: r.d, c1: 'none', w1: 0, da1: '1', o1: 0, c2: n2 ? '#d8b8ff' : '#fff3d2', w2: 4, da2: '4 12', off: 0, o2: 0.5, cls: '' };
+      return { d: r.d, c1: n2 ? '#12081e' : '#2b1a10', w1: 11, da1: '20 7', o1: 1, c2: n2 ? '#c080ff' : '#d8362b', w2: 6, da2: '16 11', off: -2, o2: 1, cls: st2 === 'open' ? 'march' : '' };
+    });
+    const U = D.U;
+    const flags = [];
+    D.order.forEach((id, i) => {
+      if (i >= prog.done) return; const o = D.orte[id], fx = o.x - 112, fy = o.y + 10 + 100;
+      if (n2) flags.push({ src: U.feuer, l: fx - 49.6, t: fy - 76.8, w: 99, h: 80, ox: 49.6, oy: 76.8, anim: 'wkflame 1.1s ease-in-out infinite' });
+      else flags.push({ src: U.fahne, l: fx - 11.2, t: fy - 57.6, w: 56, h: 62, ox: 11.2, oy: 57.6, anim: 'wkfahne 1.8s ease-in-out infinite' });
+    });
+    if (!n2 && prog.done > 0 && prog.done < D.order.length) { const p = D.route[prog.done - 1].von; flags.push({ src: U.wagen, l: p[0] - 37.4, t: p[1] + 100 - 59.5, w: 92, h: 68, ox: 37.4, oy: 59.5, anim: 'wkwagen .6s ease-in-out infinite' }); }
+    const clouds = []; D.order.forEach((id, i) => { if (i > prog.done && D.U[n2 ? 'fluch' : 'nebel'][id]) clouds.push({ src: D.U[n2 ? 'fluch' : 'nebel'][id], delay: -(i * 2.6) }); });
+    const torches = []; if (n2) D.route.forEach((r, i) => { if (i + 1 <= prog.done) r.fackeln.forEach(([x, y], k) => torches.push({ x, y, d: -((i + k) % 4) * 0.2 })); });
+    const SC = 1.5, reduced = false;
+    const drache = n2 ? [{ cx: 1330, cy: 430, op: 1, play: 'running', l: -100 * SC, t: -76 * SC, w: 214 * SC, h: 96 * SC, filter: 'none', src: U.drache, fx: 86 * SC, fy: 4 * SC, fireOn: 'block', gl: -1, gt: -64, gw: 128, fl: -126, fw: 252, fire: U.feuerstoss }] : [];
+    const schatten = !n2 ? [{ cx: 1400, cy: 430, src: U.drache, w: 214 * 0.9, h: 96 * 0.9, l: -100 * 0.9, t: -76 * 0.9 }] : [];
+    // Animationen
+    const anims = D.anim.filter((a) => !(n2 && a.kind === 'cloud')).map((a) => {
+      const p = (i) => a.parts[i] ? { d: a.parts[i].d, f: a.parts[i].f, s: a.parts[i].s, w: a.parts[i].w, o: a.parts[i].o } : { d: '', f: 'none', s: 'none', w: 0, o: 0 };
+      const parts = a.shade ? [{ d: a.shade.d, f: a.shade.f, s: 'none', w: 0, o: a.shade.o }, ...a.parts.map((q) => ({ d: q.d, f: q.f, s: q.s, w: q.w, o: q.o }))] : a.parts;
+      const q = (i) => parts[i] ? { d: parts[i].d, f: parts[i].f, s: parts[i].s, w: parts[i].w, o: parts[i].o } : { d: '', f: 'none', s: 'none', w: 0, o: 0 };
+      return { x: a.x, y: a.y + 100, op: 1, tf: 'scale(' + a.s + ')', cls: a.kind, dur: a.dur, delay: a.delay, p0: q(0), p1: q(1), p2: q(2) };
+    });
+    // Oberfläche
+    const u = {
+      pad: Math.round(12 * (compact ? 0.7 : 1) * (dev === 'breit' ? 1.3 : 1)), gap: 8 * k, rb: Math.max(44, Math.round(46 * k)), ri: Math.round(24 * Math.max(k, 0.9)), btnBg: PAL.btn,
+      bar: Math.round(52 * k * (dev === 'breit' ? 0.95 : 1)) < 40 ? 40 : Math.round(52 * k), woodBg: PAL.wood, tpad: 14 * k, t1: Math.round(20 * k), t2: Math.max(11, Math.round(13 * k)), t2c: PAL.t2,
+      showTitle: dev === 'desktop' || dev === 'breit', actName: n2 ? 'Akt II · Der Fluch' : 'Akt I · Die Horde',
+      sgap: 6 * k, spad: 14 * k, sfs: Math.max(15, Math.round(22 * k)), si: Math.max(16, Math.round(24 * k)), starsText: total + ' / 27',
+      showRibbon: true, ribbon: n2 ? 'AKT II · DER FLUCH ERWACHT' : 'AKT I · DIE HORDE FÄLLT EIN', ribbonBg: PAL.rib, rtop: Math.round(14 * (compact ? 0.7 : 1) * (dev === 'breit' ? 1.3 : 1)), rh: Math.max(26, Math.round(36 * k)), rpad: Math.round(18 * k), rfs: Math.max(12, Math.round(18 * k)),
+      showHint: dev === 'desktop' || dev === 'breit', hintBg: n2 ? '#3b2f4a' : '#f6e7c3', hintC: n2 ? '#fff3d2' : '#5a3a22',
+    };
+    // Tafel
+    const tafel = [];
+    if (sel && !storyOn) {
+      const id = sel, o = D.orte[id], status = stat(id), n = prog.stars[id] || 0;
+      const cw = dev === 'desktop' ? 320 : dev === 'breit' ? 380 : dev === 'quer' ? 262 : 244;
+      const ch = dev === 'desktop' ? 268 : dev === 'breit' ? 318 : dev === 'quer' ? 196 : 188;
+      const ax = X(o.x), ay = Y(o.y);
+      const right = ax < W * 0.52;
+      let cx2 = right ? ax + 125 * s + 12 : ax - 125 * s - 12 - cw;
+      cx2 = Math.max(8, Math.min(W - cw - 8, cx2));
+      const cy2 = Math.max(Math.round(u.pad + u.bar + 8), Math.min(H - ch - 8, ay - ch * 0.45));
+      const line = (n2 && o.line2) ? o.line2 : o.line;
+      tafel.push({
+        x: cx2, y: cy2, w: cw, pad: compact ? 12 : 18, rad: 18, bg: PAL.paperBg, tx: PAL.paperTx, close: () => this.setState({ sel: '' }), cx: 6, cb: 44, ci: 20, btnBg: PAL.btn,
+        name: o.name, sub: o.sub, tfs: dev === 'desktop' ? 28 : dev === 'breit' ? 32 : 22, stars: [0, 1, 2].map((i) => ({ f: status === 'locked' ? 'rgba(43,26,16,.2)' : (i < n ? STAR_ON : (n2 ? 'rgba(255,243,210,.3)' : STAR_OFF)), s: '#2b1a10' })), ssz: compact ? 20 : 26, mg: compact ? 4 : 8,
+        status: status === 'locked' ? 'Noch im Nebel' : (status === 'open' ? 'Noch nicht gespielt' : (status === 'event' ? 'Event, immer offen' : (n === 3 ? 'Medaille!' : n + ' von 3 Sternen'))), sfs: compact ? 12 : 14,
+        line, bfs: compact ? 12.5 : (dev === 'breit' ? 16 : 15), body: PAL.body, mg2: compact ? 8 : 14,
+        play: () => {}, playText: status === 'locked' ? 'Gesperrt' : 'Spielen', pbh: compact ? 46 : (dev === 'breit' ? 60 : 54), pbp: compact ? 18 : 28, pbf: compact ? 18 : (dev === 'breit' ? 26 : 24), pop: status === 'locked' ? 0.5 : 1,
+        read: () => this.setState({ story: true, storyId: id, page: 0 }), rfs: compact ? 12 : 14, link: PAL.link,
+      });
+    }
+    // Story
+    const story = [];
+    if (storyOn) {
+      const sid = storyId === 'wende' ? 'wende' : storyId;
+      const S = D.story[sid] || D.story.fork;
+      const pages = S.pages, last = page >= pages.length - 1;
+      const pl = D.orte[S.focus] || D.orte.fork;
+      const w = dev === 'desktop' ? 760 : dev === 'breit' ? 1000 : dev === 'quer' ? 700 : 600;
+      const iw = dev === 'desktop' ? 300 : dev === 'breit' ? 400 : dev === 'quer' ? 230 : 200;
+      const ih = dev === 'desktop' ? 300 : dev === 'breit' ? 400 : dev === 'quer' ? 250 : 240;
+      const zoom = (dev === 'breit' ? 2.0 : compact ? 1.3 : 1.7);
+      story.push({
+        dir: 'row', gap: compact ? 14 : 22, w, pad: compact ? 14 : 22, rad: 22, bg: S.night ? 'linear-gradient(#3b2f4a,#33283f)' : 'linear-gradient(#f6e7c3,#efdcae)', tx: S.night ? '#fff3d2' : '#2b1a10',
+        iw, ih, z: 2400 * zoom, zh: 1200 * zoom, il: -(pl.x * zoom - iw / 2) - 4, it: -((pl.y - 20 + 100) * zoom - ih / 2) - 4, night: S.night || n2 ? 1 : 0,
+        kicker: S.kicker, kfs: compact ? 12 : 15, kc: S.night ? '#d8b8ff' : '#c2352b', title: S.title, tfs: dev === 'desktop' ? 34 : dev === 'breit' ? 44 : (dev === 'quer' ? 26 : 22), mg: compact ? 6 : 10,
+        text: pages[page], bfs: compact ? 13 : (dev === 'breit' ? 19 : 17), body: S.night ? '#e6d8f0' : '#5a3a22', link: S.night ? '#d8b8ff' : '#7a4520', sfs: compact ? 12 : 14,
+        skip: () => this.setState({ story: false }), next: () => { if (last) this.setState({ story: false, page: 0 }); else this.setState({ page: page + 1 }); },
+        pageText: (page + 1) + ' / ' + pages.length, nextText: last ? 'Zur Karte' : 'Weiter', bh: compact ? 46 : 54, bp: compact ? 20 : 30, bf: compact ? 18 : 24,
+      });
+    }
+    return { W, H, s, tx, ty, deltaOp: n2 ? 1 : 0, seaBg: PAL.sea, anims, segs, flags, clouds, torches, drache, schatten, places, u, tafel, story };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,219 @@
+{
+ "viewBox": [
+  0,
+  -100,
+  2400,
+  1200
+ ],
+ "places": {
+  "meadow": [
+   1180,
+   540
+  ],
+  "ice": [
+   860,
+   270
+  ],
+  "volcano": [
+   1390,
+   200
+  ],
+  "graveyard": [
+   1790,
+   340
+  ],
+  "fork": [
+   1760,
+   650
+  ],
+  "race": [
+   1470,
+   800
+  ],
+  "mine": [
+   1030,
+   790
+  ],
+  "coast": [
+   700,
+   600
+  ],
+  "pirates": [
+   520,
+   320
+  ],
+  "xmas": [
+   500,
+   740
+  ]
+ },
+ "order": [
+  "meadow",
+  "ice",
+  "volcano",
+  "graveyard",
+  "fork",
+  "race",
+  "mine",
+  "coast",
+  "pirates"
+ ],
+ "names": {
+  "meadow": "Wiese",
+  "ice": "Eiswelt",
+  "volcano": "Vulkan",
+  "graveyard": "Nachtfriedhof",
+  "fork": "Erntefest",
+  "race": "Grand-Prix-Ring",
+  "mine": "Zwergenmine",
+  "coast": "Küstenwache",
+  "pirates": "Pirateninseln",
+  "xmas": "Weihnachtsdorf"
+ },
+ "lights": {
+  "meadow": [
+   [
+    1162,
+    523.3,
+    "win"
+   ],
+   [
+    1181,
+    523.3,
+    "win"
+   ],
+   [
+    1207,
+    538.2,
+    "win"
+   ],
+   [
+    1220,
+    538.2,
+    "win"
+   ]
+  ],
+  "ice": [
+   [
+    912,
+    297,
+    "win"
+   ]
+  ],
+  "volcano": [
+   [
+    1378,
+    192,
+    "win"
+   ]
+  ],
+  "graveyard": [
+   [
+    1796,
+    280,
+    "green"
+   ],
+   [
+    1794,
+    326,
+    "green"
+   ],
+   [
+    1778,
+    346,
+    "green"
+   ]
+  ],
+  "fork": [
+   [
+    1730,
+    628,
+    "win"
+   ],
+   [
+    1790,
+    628,
+    "win"
+   ],
+   [
+    1677,
+    650.2,
+    "win"
+   ],
+   [
+    1690,
+    650.2,
+    "win"
+   ],
+   [
+    1832,
+    655.6,
+    "win"
+   ],
+   [
+    1843,
+    655.6,
+    "win"
+   ]
+  ],
+  "race": [],
+  "mine": [
+   [
+    1010,
+    784,
+    "win"
+   ]
+  ],
+  "coast": [
+   [
+    716,
+    496,
+    "beam"
+   ],
+   [
+    661,
+    605,
+    "win"
+   ],
+   [
+    670,
+    605,
+    "win"
+   ]
+  ],
+  "pirates": [],
+  "xmas": [
+   [
+    456,
+    738.2,
+    "win"
+   ],
+   [
+    467,
+    738.2,
+    "win"
+   ],
+   [
+    542,
+    743.6,
+    "win"
+   ],
+   [
+    549,
+    743.6,
+    "win"
+   ],
+   [
+    504,
+    680,
+    "star"
+   ]
+  ]
+ },
+ "bridges": [
+  [
+   1345,
+   866
+  ]
+ ]
+}

@@ -1167,3 +1167,7 @@ Nachtrag: Beide Albtraum-Entwürfe als Design-Artefakt (https://claude.ai/artifa
 - Rolle designer (Sonnet), Runde 2 (letzte): Austausch V1/V2 (je ca. 5k Tokens), dann V3 auf V1-Karte mit V2-Elementen, Drache fliegt und speit Feuer (Takt aus VOLCANO_MOTION).
 - Verbrauch Bau V3 laut Agent-Abschluss: ca. 176k Tokens (478.484 kumuliert minus 302.787), 44 Tool-Aufrufe, 12,4 min.
 - Offen: .dc.html nur im Mini-Renderer geprüft; Quellen im Scratchpad (weltkarte/v3), Übernahme nach docs/design/export/ nach Abnahme.
+
+## Weltkarte V3 abgenommen, Übergabe Einbau (Branch agent/weltkarte-abnahme, 12.12.)
+- Rolle orchestrator: Mensch "variante 3 gefällt mir sehr gut", Einbau in neuer Sitzung. Quellen nach docs/design/export/weltkarte/, Bauvorlage elemente/Start-Weltkarte.md, INDEX 2l + Zeile Start-Weltkarte, Brief freigegeben.
+- Backlog B-311a bis B-311e (Texte, Logik, UI Akt 1, Story-Tafeln, Akt 2), nur Testserver.
