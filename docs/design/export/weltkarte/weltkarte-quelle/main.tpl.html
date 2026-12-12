@@ -120,8 +120,6 @@ body{margin:0}
     </sc-for>
   </div>
 
-  <sc-for list="{{ frei }}" as="f" hint-placeholder-count="3"><div style="position: absolute; left: {{ f.x }}px; top: {{ f.y }}px; transform: translate(-50%,-50%); white-space: nowrap; pointer-events: none; font-size: {{ f.fs }}px; letter-spacing: 1.5px; color: {{ f.c }}">Unerforscht</div></sc-for>
-
   <sc-for list="{{ places }}" as="p" hint-placeholder-count="10">
     <button class="pl" aria-label="{{ p.aria }}" onClick="{{ p.pick }}" style="left: {{ p.bx }}px; top: {{ p.by }}px; width: {{ p.bw }}px; height: {{ p.bh }}px">
       <span style="position: absolute; left: {{ p.rx }}px; top: {{ p.ry }}px; width: {{ p.rw }}px; height: {{ p.rh }}px; border-radius: 50%; border: {{ p.rb }}px solid {{ p.rc }}; box-sizing: border-box; background: {{ p.rbg }}; opacity: {{ p.ro }}" class="{{ p.rcls }}"></span>
@@ -291,11 +289,11 @@ class Component extends DCLogic {
     D.freiLand.forEach((g, i) => clouds.push({ src: D.U[n2 ? 'fluch' : 'nebel'][g.id], delay: -(i * 3.4 + 1) }));
     const VB = D.vb;
     const box = (src, x, y, m) => ({ src, l: x + VB[0] * m, t: y + 100 + VB[1] * m, w: VB[2] * m, h: VB[3] * m });
-    const sorted = Object.entries(D.orte).concat(D.inseln.map((o, i) => ['insel' + i, o])).sort((a, b) => a[1].y - b[1].y);
+    const sorted = Object.entries(D.orte).concat(D.inseln.map((o, i) => ['insel' + i, o]), D.freiLand.map((g, i) => ['frei' + i, { x: g.x, y: g.y, massstab: 0.8, mini: 'frei-insel' }])).sort((a, b) => a[1].y - b[1].y);
     const minis = sorted.map(([id, o]) => box(U.orte[o.mini ?? id], o.x, o.y, o.massstab));
     const nachts = n2 ? sorted.filter(([id]) => U.nacht[id]).map(([id, o]) => box(U.nacht[id], o.x, o.y, o.massstab)) : [];
     const dunst = gpOpen ? [] : [box(U.dunst[n2 ? 1 : 0], D.orte.race.x, D.orte.race.y, 1)];
-    const frei = D.freiLand.map((g) => ({ x: X(g.x), y: Y(g.y + 4), fs: Math.max(10, Math.round(15 * k)), c: n2 ? '#fff3d2' : '#2b1a10' }));
+    
     const torches = []; if (n2) D.route.forEach((r, i) => { if (i + 1 <= prog.done) r.fackeln.forEach(([x, y], k) => torches.push({ x, y, d: -((i + k) % 4) * 0.2 })); });
     const SC = 1.5, reduced = false;
     const drache = n2 ? [{ cx: 1330, cy: 430, op: 1, play: 'running', l: -100 * SC, t: -76 * SC, w: 214 * SC, h: 96 * SC, filter: 'none', src: U.drache, fx: 86 * SC, fy: 4 * SC, fireOn: 'block', gl: -1, gt: -64, gw: 128, fl: -126, fw: 252, fire: U.feuerstoss }] : [];
@@ -359,7 +357,7 @@ class Component extends DCLogic {
         pageText: (page + 1) + ' / ' + pages.length, nextText: last ? 'Zur Karte' : 'Weiter', bh: compact ? 46 : 54, bp: compact ? 20 : 30, bf: compact ? 18 : 24,
       });
     }
-    return { W, H, s, tx, ty, deltaOp: n2 ? 1 : 0, seaBg: PAL.sea, minis, nachts, dunst, frei, anims, segs, flags, clouds, torches, drache, schatten, places, u, tafel, story };
+    return { W, H, s, tx, ty, deltaOp: n2 ? 1 : 0, seaBg: PAL.sea, minis, nachts, dunst, anims, segs, flags, clouds, torches, drache, schatten, places, u, tafel, story };
   }
 }
 </script>

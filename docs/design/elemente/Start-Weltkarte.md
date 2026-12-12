@@ -1,11 +1,11 @@
 # Start-Weltkarte (B-311, V3b "Das Lindenreich", erweiterbar): gemalte Weltkarte ersetzt das Bücherregal als Startbildschirm, Akt 1 bei Tag, Akt 2 als verfluchtes Land bei Nacht
 Fläche: https://claude.ai/artifact/BcMUdU6WWFHdhrKGBWgWhN, Reihe V3b: #artboard-V3b-Weltkarte (Akt 1, 4 Siege), -Start (1 Sieg, Insel gesperrt), -Tafel, -Story, -Akt2, -Quer, -Klein, -Breit; Tweak `siege` 1|4. Reihe V3 bleibt als Vorgänger. Backlog: B-311 (B-311f). Stand: V3b (Runde 3), baut auf der abgenommenen V3 auf: gleiches Bild, gleicher Stil.
-Dateien (Quelle, `docs/design/export/weltkarte/`): `weltkarte-scene.svg` (Land, Meer, Wege, Abzweigungen, Inselflächen, **ohne Ortsminiaturen**, 1497 Elemente), `orte/<id>.svg` (11 Miniaturen: meadow, ice, volcano, graveyard, fork, mine, coast, pirates, race, xmas, frei-insel), `orte/<id>-nacht.svg` (10 Nacht-Aufsätze), `weltkarte-akt2-delta.svg` (Nacht ohne Ortslichter, 466 Elemente), `nebel-<anker>.svg`/`fluch-<anker>.svg` (7 Route + 3 freie Gebiete), `dunst-insel.svg`/`dunst-insel-nacht.svg`, `feuer-stoss.svg`, `weltkarte-motion.json`, `data.json`, `figures/` unverändert. Generator: `weltkarte-quelle/` (`node gen.mjs`, dann `node mk.mjs`; Pfade relativ). Alle SVG prüft `parseFigure` (45 Dateien, kein NaN).
+Dateien (Quelle, `docs/design/export/weltkarte/`): `weltkarte-scene.svg` (Land, Meer, Wege, Abzweigungen, Inselflächen, **ohne Ortsminiaturen**, 1497 Elemente), `orte/<id>.svg` (11 Miniaturen: meadow, ice, volcano, graveyard, fork, mine, coast, pirates, race, xmas, frei-insel), `orte/<id>-nacht.svg` (10 Nacht-Aufsätze), `weltkarte-akt2-delta.svg` (Nacht ohne Ortslichter, 466 Elemente), `nebel-<anker>.svg`/`fluch-<anker>.svg` (Wolkenbänke der 7 gesperrten Route-Orte; `-frei-ost|sued|west` sind nur dünner Dunst der freien Gebiete), `dunst-insel.svg`/`dunst-insel-nacht.svg`, `feuer-stoss.svg`, `weltkarte-motion.json`, `data.json`, `figures/` unverändert. Generator: `weltkarte-quelle/` (`node gen.mjs`, dann `node mk.mjs`; Pfade relativ). Alle SVG prüft `parseFigure` (45 Dateien, kein NaN).
 
 ## Erweiterbarkeit (neuer Ort, ohne die Szene neu zu malen)
 | Fall | Schritte |
 |---|---|
-| Ort im Land | `orte/<id>.svg` zeichnen (Ursprung = Anker, Bodenplatte rx 118, ry 56, Inhalt y -112..+58), Anker `frei-ost`, `frei-sued` oder `frei-west` in `WORLD_ROUTE` belegen (Nebenweg); gesperrt: `nebel-frei-x.svg` + Schloss, offen: Wolke weg, die Abzweigung führt schon zum Anker |
+| Ort im Land | `orte/<id>.svg` zeichnen (Ursprung = Anker, Bodenplatte rx 118, ry 56, Inhalt y -112..+58), Anker `frei-ost`, `frei-sued` oder `frei-west` in `WORLD_ROUTE` belegen (Nebenweg); Dunst `nebel-`/`fluch-frei-x.svg` und das Schild `orte/frei-insel.svg` entfallen; gesperrt: eigene Wolkenbank (Generator `wolkenbank(id)`) + Schloss; offen: die Abzweigung führt schon zum Anker |
 | Special auf Insel | Miniatur zeichnen, Anker `frei-nw`, `frei-no`, `frei-sw` belegen (Maßstab 0,62 / 0,5 / 0,58); `orte/frei-insel.svg` dort nicht mehr zeichnen |
 Akt 1 und Wende bleiben unverändert. Ein neuer Ort braucht zusätzlich `orte/<id>-nacht.svg` und Story-Texte (`src/world-story.js`).
 
@@ -20,7 +20,7 @@ Szene-Koordinaten (Einheiten, E): viewBox `0 -100 2400 1200`. **Sichere Zone** x
 - **Route (8 Orte):** Wiese → Eiswelt → Vulkan → Nachtfriedhof → Erntefest → Zwergenmine → Küstenwache → Pirateninseln (Schiffsweg). Erntefest → Mine läuft südlich (y bis 880) über die vorhandene Brücke. Abschnitte in `weltkarte-motion.json` (`route[7]`, Weg `d` am Plattenrand gekappt).
 - Ort-Knopf (Treffer): Breite `max(50, 240 s)`, Höhe von y-112 bis Plakette unten, mindestens 60 px; bei 844x390 sind das ca. 94 x 96 px, bei 667x375 ca. 90 x 90 px (≥ 44).
 - Grand-Prix-Plakette: Knopf-Unterkante = y(Anker.y + 38) + Plakettenhöhe, bei Handy y(Anker.y + 14) + Höhe (sonst bei 844x390 und 667x375 unten abgeschnitten); Tag „Nach 3 Siegen“ (`paper-a`) bzw. „Bonus“ (#2a6ab0, `cream`).
-- „Unerforscht“: HTML-Text mittig auf der Wolke bei Anker (y + 4), `display` max(10, 15 k) px, Sperrung 1,5 px, Tag `ink`, Akt 2 `cream`; keine Plakette, kein Schloss, nicht klickbar.
+- **Freie Gebiete treten zurück** (Mensch 12.12.): keine Wolkenbank, keine Schrift, keine Plakette, kein Schloss, nicht klickbar. Nur (1) Dunst `nebel-frei-x.svg` / Akt 2 `fluch-frei-x.svg` (6 Ellipsen rx 22..96, Deckkraft 0,24..0,34, 3 Wellenstriche 3 E; ohne `ink`, ohne Schatten; Drift wie die Wolken ±14 E / 22 s) und (2) das Schild mit „?“ `orte/frei-insel.svg` am Anker, Maßstab 0,8, in der Miniaturen-Ebene (Akt 2 vom `wash` abgedunkelt, kein Nacht-Aufsatz). Gleiches Zeichen wie auf den freien Inseln.
 - Tafelhöhe nach Textlänge: Zeilen = aufrunden(Zeichen · Schrift · 0,49 / Textbreite), Höhe = 206 (Handy 160, breit 232) + Zeilen · Schrift · 1,38; damit liegt die Tafel ganz im Fenster.
 - Sternzähler: nur Route, „x / 24“ (die Bonus-Karte zählt nicht mit).
 - Plakette (unter der Bodenplatte): Name `nfs = 15 k` px, Sterne `15 k` px, k = 1 (Desktop), 1,2 (1920), 0,74 (844 quer), 0,7 (667); Innenabstand 4 k / 11 k, Rand 3 k, Rundung 11 k + 2.
@@ -40,7 +40,7 @@ Szene-Koordinaten (Einheiten, E): viewBox `0 -100 2400 1200`. **Sichere Zone** x
 | Akt 2 Papier | `nm-paper-a/b` | #3b2f4a, #33283f |
 - neu: `world-sea` = #a6c9bd (Meer Tag), `world-sea-night` = #4b5878 (Meer mit Akt-2-Wash), Zweck: Hintergrund der Weltkarte hinter der SVG.
 - neu: `world-route` = #d8362b (Reiseweg, Rand ink 11, Linie 6, Strichfolge 16 11), `world-route-nm` = #c080ff (Akt 2).
-- neu: `world-fog-free` = #f4efe0 / #e2dac4 (Wolke über freien Gebieten, Akt 2 wie Fluchwolke ohne rote Augen, Größe 0,7).
+- neu: `world-fog-free` = #f6efdc (Dunst freie Gebiete, Deckkraft 0,24..0,34, Wellenstriche #ffffff 0,6), `world-fog-free-nm` = #b9a8e0 (Akt 2, Deckkraft x 0,62, Striche #d8ccf4 0,37).
 - neu: `world-fog` = #f6efdc (Nebel Tag), `world-fog-nm` = #4a3d7a, Deckkraft je Ellipse 0,62..0,95 (Akt 2 x 0,66).
 - neu: `world-curse` = #b060ff (Fluchadern, Glut #ff7a1f), `world-wash` = #1a1650 Deckkraft 0,58 (Nachtschleier).
 - Schrift: `display` (Lilita One, wie im Spiel), Fließtext Trebuchet MS.
@@ -65,7 +65,7 @@ Animationen (Klassen wie Wiese/Küstenwacht, Werte in der JSON): `spin` Windmüh
 - Ort **offen (nächster)**: Goldring pulsiert, Zusatz „Weiter hier“, Planwagen am Wegbeginn, Weg dorthin läuft (march).
 - Ort **gesperrt**: Nebel über Ort und Weg, Schloss-Symbol, Plakette dunkel/grau, Sterne blass, „Noch im Nebel“ in der Tafel, „Gesperrt“ im Knopf (Opazität 0,5). Information nie nur über Farbe: Schloss und Text.
 - **Grand-Prix-Insel gesperrt** (< 3 Siege): `dunst-insel.svg` über der Miniatur (Drift wie Wolken), Schloss, dunkle Plakette mit Tag „Nach 3 Siegen“, Tafel „Öffnet nach 3 Siegen“, Knopf „Gesperrt“. **Offen:** Dunst weg, heller Ring (kein Puls, „Weiter hier“ bleibt der Route), Tag „Bonus“, Tafel „Bonus-Karte“. Dunst löst sich beim Freischalten wie die Wolken (1,6 s).
-- **Unerforscht:** immer unter Wolke mit Schrift, bis ein Ort den Anker belegt.
+- **Frei (noch ohne Karte):** dünner Dunst und „?“-Schild, bis ein Ort den Anker belegt; optisch klar hinter gesperrten Orten.
 - **Event (Weihnachtsdorf)**: immer offen, rote Plakette mit blauem „Event · immer offen“; abseits des Wegs, nicht Teil der Route.
 - **Gewählt**: heller Ring, Tafel. **Hover**: Plakette -2 px. **Fokus**: 3 px cream-Rahmen. **Tafel zu**: Kreuz (44 px) oder erneut klicken.
 - **Story-Tafel**: beim ersten Start eines Orts und nach dem ersten Sieg; „Weiter“ (letzte Seite „Zur Karte“), „Überspringen“, nachlesbar über „Geschichte lesen“ in der Ort-Tafel. Wende am Ende von Akt 1: Tafel „Der Fluch erwacht“ (Bild nachts am Vulkan), danach Wechsel zu Akt 2 (Weg beginnt wieder an der Wiese, Fluchadern, Vulkan im Glut).
@@ -75,7 +75,7 @@ Animationen (Klassen wie Wiese/Küstenwacht, Werte in der JSON): `spin` Windmüh
 ## Betroffene Dateien
 | Datei | Änderung |
 |---|---|
-| `src/screens.js` | Startbildschirm Weltkarte; Orte als Knöpfe; Tafel; Story-Tafel; Akt-Wechsel; Special gesperrt/offen; „Unerforscht“ |
+| `src/screens.js` | Startbildschirm Weltkarte; Orte als Knöpfe; Tafel; Story-Tafel; Akt-Wechsel; Special gesperrt/offen |
 | `src/render-world.js` (neu) | Ebenen wie unter Maße; Szene, Delta, `orte/*.svg` per `parseFigure` einmal laden und als Bild cachen; Wege, Wolken, Dunst, Animationen nach `weltkarte-motion.json` |
 | `src/config.js` | `WORLD_ROUTE` (id, Typ route/special/event, Anker, Plattenradius, Maßstab), Bonus-Schwelle 3 |
 | `src/progress.js` | Freischaltung Ort für Ort aus bestehenden Siegen, Special nach 3 Siegen, Akt 2 aus Albtraum-Siegen |
@@ -90,7 +90,7 @@ IDs und Klassen: bestehende Start-IDs für Spielen und Code-Schalter (e2e); neu 
 - `document.documentElement.scrollWidth/Height` gleich Fenstergröße bei 1280x800, 844x390, 667x375, 1920x1080, 2560x1440; Szene deckt das Fenster (kein Rand sichtbar).
 - Jeder Ort-Knopf misst ≥ 44 x 44 px (`getBoundingClientRect`) bei 844x390 und 667x375; „Spielen“ und Kreuz der Tafel ≥ 44 px hoch.
 - Orte, Plaketten, Oberleiste und Tafel überlappen sich nicht mit dem Zähler/Zurück-Knopf (Rechteckprüfung); Plaketten liegen ganz im Fenster (bei 1280x800 alle, auch Weihnachtsdorf und Pirateninseln).
-- Mit 4 gewonnenen Orten: Orte 1 bis 4 Plakette Papier mit Sternen, Ort 5 Goldring, Orte 6 bis 8 im Nebel mit Schloss; Weg 1→4 durchgezogen; Grand-Prix-Insel offen; drei Wolken „Unerforscht“ ohne Schloss.
+- Mit 4 gewonnenen Orten: Orte 1 bis 4 Plakette Papier mit Sternen, Ort 5 Goldring, Orte 6 bis 8 im Nebel mit Schloss; Weg 1→4 durchgezogen; Grand-Prix-Insel offen; die drei freien Gebiete zeigen nur Dunst und „?“-Schild (keine Wolkenbank, keine Schrift, kein Knopf).
 - Mit 1 Sieg: Grand-Prix-Insel im Dunst mit Schloss und „Nach 3 Siegen“.
 - Plaketten überlappen sich bei 1280x800, 844x390, 667x375, 1920x1080, 2560x1440 nicht und liegen ganz im Fenster.
 - Screenshot bei 1280x800 weicht von der Zeichenfläche `#artboard-V3b-Weltkarte` nur in Kantenglättung und Animationsphase ab.

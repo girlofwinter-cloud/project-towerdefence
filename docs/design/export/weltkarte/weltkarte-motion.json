@@ -713,7 +713,8 @@
     118,
     56
    ],
-   "beschriftung": "Unerforscht",
+   "datei": "orte/frei-insel.svg",
+   "massstab": 0.8,
    "nebel": "nebel-frei-ost.svg",
    "fluch": "fluch-frei-ost.svg",
    "abzweigung": "M1506.8 258.7C1502 268.9 1476.8 300.1 1478 320C1479.2 339.9 1509.5 358 1514 378C1518.5 398 1506.5 429.7 1505 440"
@@ -726,7 +727,8 @@
     118,
     56
    ],
-   "beschriftung": "Unerforscht",
+   "datei": "orte/frei-insel.svg",
+   "massstab": 0.8,
    "nebel": "nebel-frei-sued.svg",
    "fluch": "fluch-frei-sued.svg",
    "abzweigung": "M1613.7 835.7C1612.1 827.4 1613.6 799.3 1604 786C1594.4 772.7 1570.8 767.3 1556 756C1541.2 744.7 1521.8 724.3 1515 718"
@@ -739,7 +741,8 @@
     118,
     56
    ],
-   "beschriftung": "Unerforscht",
+   "datei": "orte/frei-insel.svg",
+   "massstab": 0.8,
    "nebel": "nebel-frei-west.svg",
    "fluch": "fluch-frei-west.svg",
    "abzweigung": "M842 690C849 682.7 878 662.7 884 646C890 629.3 869.5 606.8 878 590C886.5 573.2 925.5 552.5 935 545"
