@@ -1152,3 +1152,8 @@ Nachtrag: Beide Albtraum-Entwürfe als Design-Artefakt (https://claude.ai/artifa
 - Rolle orchestrator: /grillme, Brief `docs/design/briefs/weltkarte-kampagne.md`, IDEEN B-311 (vorschlag).
 - Entscheidungen Mensch 12.12.: Weltkarte ersetzt Regal, Ort für Ort, ein Land, Reihenfolge nach Geografie mit Wiese als Start, Albtraum als Akt 2 nach Akt-1-Ende, Event-Ort abseits, Pergament-Look, V1 + V2, Texte vom Orchestrator.
 - Nur Doku, keine Tests nötig.
+
+## Design-Werkzeugkasten freigegeben (Branch agent/design-kit, 12.12.)
+- Rolle orchestrator: B-312 ins Backlog (Mensch 12.12.: Bibliothek wächst mit, plus Werkzeugkasten); Regel in `.claude/agents/designer.md` (Werkzeugkasten/Props nutzen, neue Teile als Prop vorschlagen).
+- Befund: 6 fast gleiche Skriptsätze in docs/design/export, props.js wird genutzt, wächst aber nicht mit.
+- Nur Doku/Regeln, Bau später über die Pipeline (developer).

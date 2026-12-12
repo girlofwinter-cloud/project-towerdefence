@@ -334,3 +334,12 @@ Sieg auf der Event-Karte im Zeitfenster schaltet den Satz dauerhaft frei (`SKIN_
 - Idee: Im Zeitfenster `SKIN_WINDOWS.weihnacht` (Modus Normal) bekommt das Start-Regal Weihnachtsdeko, Wandschild (Handy: Siegel) und Kartenhinweis „Sieg schaltet den Weihnachts-Skin frei“ (nach Freischaltung grün mit Haken; nach Fensterende verschwindet der Hinweis). Außerhalb des Fensters normales Regal. Karte `xmas` spielt immer mit Skin (`MAP_SKINS`, schon umgesetzt).
 - Vorlagen: `docs/design/export/weihnachtsdorf/vorlagen/Start-Weihnachts-Regal.md` und `...-Kartenhinweis.md` (nur Variante A), SVG-Teile in `start-promo/`, Bewegung `start-promo-motion.json`. Prototyp: https://claude.ai/artifact/AAzG1vpxAUczoxwWqVYP73
 - Akzeptanzkriterien: Screenshot gleicht Variante A bei 844/1280; reduced motion stoppt Animationen; Zeitfenster und Freischaltzustand per Test (Logik in skin-switch.js nutzen); nur UI-Tests (render/input/screens + e2e).
+
+### B-312: Design-Werkzeugkasten und mitwachsende Prop-Bibliothek
+- Status: offen (Mensch 12.12.)
+- Aufwand: M (nur Werkzeuge und Doku, keine Spiel-Logik)
+- Idee: Die je Karte neu geschriebenen Hilfsskripte in `docs/design/export/*/…-quelle/` (`shoot`, `snap`, `check`, `build-dc`, `export`, 6 fast gleiche Sätze) einmal allgemein nach `tools/design-kit/` übernehmen, dazu eine gemeinsame Mal-Bibliothek (Kontur `ink`, Bodenschatten, Pinselstrich, Palette aus Tokens) aus den besten `lib.mjs`/`lib-b.mjs`. Bibliothek wächst mit: neue Teile der letzten Karten (z. B. Lampion, Fahne, Rauchfaden vom Erntefest, Drachenteile vom Vulkan) als Props nach `docs/design/system/props/` und `src/props.js`; künftig übernimmt der Orchestrator Prop-Vorschläge des designers beim Einbau jeder Karte. Regel für den designer steht schon in `.claude/agents/designer.md`.
+- Akzeptanzkriterien:
+  - `tools/design-kit/` mit README (ein Aufruf je Schritt); mindestens eine vorhandene Szene (z. B. Eiswelt) baut damit unverändert (Screenshot-Vergleich).
+  - Neue Props mit Tag-/Nacht-Farbsatz, Abgleich SVG ↔ `src/props.js` per Test in `tests/` (wie B-294).
+  - Ersparnis messen: Tool-Aufrufe/Tokens der nächsten Karte gegen bisherige Läufe (audit.jsonl, Ledger), sonst "ungemessen".
