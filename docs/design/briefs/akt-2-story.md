@@ -43,12 +43,21 @@ Je Tafel eine Stimme, höchstens 3 Sätze.
 | Pirateninseln | nachher | Alva | Du bist wirklich gekommen. Sie hat gesagt, du hättest mich vergessen, aber ich habe jede Nacht auf deine Türme gehört. Schau, die Sonne geht auf. |
 | Abschluss | | Glimmer | Mmh … das Siegel ist heil, nur ein kleiner Riss ist geblieben. Hörst du das Klopfen unter dem Berg? Was besser schläft, ist vielleicht schon wach. |
 
+## Endboss: die Nachtkastellanin (vom Menschen bestätigt, 14.12.)
+Die wahre Gestalt der Nekromantin: riesig, in der alten, zerschlissenen Rüstung der Hüterin von Lindenbach, die Splitter als Krone, Alvas Licht in einem Käfig am Stab. Sie kommt auf den Pirateninseln (Albtraum) in der letzten Welle.
+
+1. **Die Freunde:** Sie ruft die Toten, auch einen Geister-Oger.
+2. **Die Nacht:** Sie löscht immer wieder für einige Sekunden einen Turm.
+3. **Glimmer:** Bei wenig Leben speit er einmal Feuer über den Weg, der Käfig zerbricht, Alva ist frei.
+
+Eigener Eintrag nach den Akt-II-Texten: Zeichnung (designer), neue Spiel-Logik, alle Zahlen in `config.js`, Spieltest durch den Menschen. Offen: Schwellen der Phasen, Dauer und Takt des Löschens, ob Glimmers Feuer von selbst kommt oder ausgelöst wird.
+
 ## Solange Alva fehlt
 - Betrifft nur Akt II; in Akt I bleibt alles wie bisher.
 - Vorschlag: Auf der Ergebniskarte in Akt II steht statt Alva ihre Laterne, ebenso bei Gegner-Erklärungen.
 
 ## Nicht dazu
-Splitter-Zähler auf der Weltkarte, neue Karten, neue Sprecher, Balancing, Inhalt von Akt III.
+Splitter-Zähler auf der Weltkarte, neue Karten, neue Sprecher, Inhalt von Akt III.
 
 ## Offene Fragen
 - Texte freigeben oder ändern.

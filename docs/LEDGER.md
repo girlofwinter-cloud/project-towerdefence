@@ -1482,3 +1482,6 @@ npm test: 1187 grün.
 ## 2026-12-14 · Brief Story Akt II
 - `docs/design/briefs/akt-2-story.md`: Alva verschwindet, Glimmer verflucht und befreit, Karawanenführerin als Verräterin, Nekromantin frühere Kastellanin, Faden für Akt III.
 - Texte zur Freigabe, noch kein Einbau (B-311e). Nur Doku, keine Tests.
+
+## 2026-12-14 · Brief Akt II: Endboss
+- Nachtkastellanin mit drei Phasen (Tote rufen, Turm löschen, Glimmers Feuer) in `briefs/akt-2-story.md`; noch kein Einbau, nur Doku.
