@@ -24,7 +24,7 @@ Technik und Stil sind 1:1 die der Pirateninseln-Seeschlacht (`Main.dc.html`, Abe
 | Teil | Token | Wert |
 |---|---|---|
 | Konturen | `ink` | #2b1a10 |
-| Weg (wie Pirateninseln) | `path-edge`, `path-earth`, `path-mid`, `path-dot` | #8f5f34, #d5a566, #e8c185, #fff2c8 |
+| Weg (seit 13.12. Trampelpfad: unregelmäßiger Rand, Spurrillen, Kiesel, Grasbüschel, keine Mittellinie) | Erdtöne | #8f6436, #bd8a50, #d3a466, #8a5a30 |
 | Holz, Stege, Boote | `wood-a`, `wood-b`, `wood-fig-a`, `wood-fig-b`, `map-pirate-plank-light` | #a4672f, #7a4520, #c88a4c, #8a5326, #e7b77a |
 | Fahnen, Dächer | `flag-red`, `gold`, `gold-light`, `cream` | #c4452f, #f2c14e, #ffe27a, #fff3d2 |
 | Fels | `pirate-rock`, `pirate-rock-dark` | #9aa3a8, #6f787e |

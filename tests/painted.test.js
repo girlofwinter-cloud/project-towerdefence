@@ -1218,11 +1218,11 @@ test('B-291 Nordsee-Fahne: im Albtraum statt Standard-Fahne, Tuch weht um pivot 
 });
 
 // ---------- B-298: Küstenwache, Szene als fertige SVG (Bauvorlage Karte-Kuestenwacht.md) ----------
-test('B-298 Küstenwache: Szene-SVG liest 1540 Elemente, nur Verlauf coast-sea, keine NaN-Box; alle Figuren lesbar', async () => {
+test('B-298 Küstenwache: Szene-SVG liest 2143 Elemente, nur Verlauf coast-sea, keine NaN-Box; alle Figuren lesbar', async () => {
   const { parseFigure, GRADIENTS } = await import('../src/svg-figure.js');
   const { COAST_SCENE, COAST_FIGURES } = await import('../src/scenes/coast-scene.js');
   const els = parseFigure(COAST_SCENE).all;
-  assert.equal(els.length, 1540); // Export 06.12.: mit Wellenanzeige (Galgen, Steg, leere Scheibe, Laterne), ohne Wellenfahne
+  assert.equal(els.length, 2143); // Export 06.12. (Wellenanzeige, ohne Wellenfahne), seit 13.12. Weg als Trampelpfad
   assert.equal(els[0].grad, 'coast-sea', 'Meer als erstes rect mit Verlauf');
   for (const el of els) {
     if (el.grad) assert.equal(el.grad, 'coast-sea');
