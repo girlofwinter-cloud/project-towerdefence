@@ -1478,3 +1478,7 @@ npm test: 1187 grün.
 ### 2026-12-13 · Brief zum Übergang in Akt II (B-330)
 - Rolle orchestrator. Kriterien für den Abschluss von Akt I, die Wende und die Freischaltung der Albtraum-Karten mit dem Menschen abgestimmt.
 - Brief in `docs/design/briefs/akt-2-freischaltung.md`, Vorschlag in `docs/IDEEN.md`. Umsetzung nach Freigabe von B-311e.
+
+## 2026-12-14 · Brief Story Akt II
+- `docs/design/briefs/akt-2-story.md`: Alva verschwindet, Glimmer verflucht und befreit, Karawanenführerin als Verräterin, Nekromantin frühere Kastellanin, Faden für Akt III.
+- Texte zur Freigabe, noch kein Einbau (B-311e). Nur Doku, keine Tests.

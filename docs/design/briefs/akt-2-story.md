@@ -1,0 +1,58 @@
+# Brief: Story Akt II "Der Fluch erwacht"
+Stand: 13.12.2026 · Status: Richtung und Wendungen vom Menschen bestätigt, Texte zur Freigabe
+
+Ergänzt [akt-2-freischaltung.md](akt-2-freischaltung.md) (Ablauf) und [story-stimmen.md](story-stimmen.md) (Sprecher).
+
+## Kern
+Düster und dramatisch: Alles, was der Spieler in Akt I besiegt hat, steht in der Nacht der Nekromantin wieder auf. Alva verschwindet und kommt erst am Ende von Akt II zurück. Glimmer hilft bei ihrer Rettung. Die Karawanenführerin ist eine Verräterin, die Nekromantin war früher eine Kastellanin von Lindenbach. Am Ende bleibt ein Faden für Akt III.
+
+## Vom Menschen bestätigt
+- Alva verschwindet während Akt II und kehrt erst mit dessen Abschluss zurück.
+- Sie wird gerettet, Glimmer hilft dabei.
+- Glimmer wird böse, aber nicht freiwillig: am Vulkan verflucht, an der Küstenwache befreit, auf den Pirateninseln Helfer.
+- Verrat: Die Karawanenführerin arbeitet für die Nekromantin, die ihr den toten Bruder versprochen hat. Schon in Akt I hat sie die Fährte gelegt ("Ihre Spur führt hinauf ins Eis").
+- Die Nekromantin war Kastellanin von Lindenbach und Hüterin des Siegels, blieb allein zurück und will Alva als Nachfolgerin und Tochter.
+- Es bleibt Platz für Akt III.
+
+## Vorschlag (mit den Texten freizugeben)
+- Das Glutsiegel ist in acht Splitter zerbrochen, an jedem Ort liegt einer.
+- Alva verschwindet nach dem Sieg auf dem Nachtfriedhof (Mitte des Akts).
+- Akt III: Glimmers Warnung aus Akt I (\"weckt, was besser schläft\") meinte nicht ihn selbst. Das Siegel behält einen Riss, unter dem Berg klopft es weiter. Wer dort liegt, bleibt offen.
+- Nach der Rettung geht die Sonne auf, und Glimmer legt sich wieder schlafen.
+
+## Texte
+Je Tafel eine Stimme, höchstens 3 Sätze.
+
+| Ort | Wann | Sprecher | Text |
+|---|---|---|---|
+| Wiese | vorher | Alva | Ich habe die Glocke geläutet, dreimal, und niemand ist gekommen. Lindenbach ist leer, am Tor brennt ein grünes Feuer. Bitte sag mir, dass du noch da bist. |
+| Wiese | nachher | Karawanenführerin | Wir sind nie losgefahren, die Pferde wollten nicht in diese Nacht. Hier, das lag im Brunnen: ein Stück vom Siegel. Such die anderen, bevor es für uns alle zu spät ist. |
+| Eiswelt | vorher | Oger-König | König hat gerufen, und Leute sind gekommen. Aber Leute hören nicht mehr. Leute haben kalte Augen. |
+| Eiswelt | nachher | Alva | Zwei Splitter, und jeder ist warm wie ein kleines Herz. Die Sonne ist seit Tagen nicht aufgegangen. Weiter zum Glutfels, solange ich noch Mut habe. |
+| Vulkan | vorher | Glimmer | Wer bist du? Alles brennt in meinem Kopf, und eine Stimme sagt, du bist der Dieb. Lauf, kleines Tor … |
+| Vulkan | nachher | Glimmer | Mmh … ich kenne dich. Du hast mein Gold bewacht. Sie ruft mich wieder, ich kann nicht bleiben. |
+| Nachtfriedhof | vorher | Alva | Hier wohnt sie. Sie hat mir im Traum meinen Namen zugeflüstert. Bleib dicht bei mir, ja? |
+| Nachtfriedhof | nachher | Nekromantin | Du suchst deine kleine Freundin? Alle meine Freunde sind irgendwann gegangen, diese eine behalte ich. Ihre Laterne darfst du haben. |
+| Erntefest | vorher | Oger-König | König hat keine Leute mehr. Kleine Freundin hat König mal Suppe gegeben. König hilft suchen. |
+| Erntefest | nachher | Nekromantin | Sie fragt jede Stunde nach dir. Ich habe ihr gesagt, du hättest sie vergessen. Noch glaubt sie mir nicht. |
+| Zwergenmine | vorher | Zwergenmeister | Die Karawanenführerin sagt, der Splitter liegt ganz hinten im tiefsten Stollen. Keiner bleibt im Dunkeln, auch eure Alva nicht. Aber etwas klopft da unten, und es ist kein Zwerg. |
+| Zwergenmine | nachher | Karawanenführerin | Es gab nie eine Krähe, die ich nicht selbst gemalt habe. Sie hat mir meinen Bruder versprochen. Es tut mir leid, hinter dir ist das Tor schon zu. |
+| Küstenwache | vorher | Karawanenführerin | Er ist zurückgekommen, aber er kennt meinen Namen nicht. Das ist nicht mein Bruder. Lass mich helfen, ich weiß, wo ihr Schiff liegt. |
+| Küstenwache | nachher | Glimmer | Die Stimme ist still, die Splitter singen lauter. Ich habe ihr Schiff gesehen, mit einem kleinen Licht an Bord. Steig auf, wir holen sie. |
+| Pirateninseln | vorher | Nekromantin | Ich habe das Siegel gehütet, als alle anderen Lindenbach verließen, und keiner kam zurück. Jetzt habe ich eine Tochter, die bleibt. Und du nimmst sie mir nicht. |
+| Pirateninseln | nachher | Alva | Du bist wirklich gekommen. Sie hat gesagt, du hättest mich vergessen, aber ich habe jede Nacht auf deine Türme gehört. Schau, die Sonne geht auf. |
+| Abschluss | | Glimmer | Mmh … das Siegel ist heil, nur ein kleiner Riss ist geblieben. Hörst du das Klopfen unter dem Berg? Was besser schläft, ist vielleicht schon wach. |
+
+## Solange Alva fehlt
+- Betrifft nur Akt II; in Akt I bleibt alles wie bisher.
+- Vorschlag: Auf der Ergebniskarte in Akt II steht statt Alva ihre Laterne, ebenso bei Gegner-Erklärungen.
+
+## Nicht dazu
+Splitter-Zähler auf der Weltkarte, neue Karten, neue Sprecher, Balancing, Inhalt von Akt III.
+
+## Offene Fragen
+- Texte freigeben oder ändern.
+- Zeichnungen (designer): Alvas Laterne und ein zweiter, ernster Ausdruck der Karawanenführerin (bisher nur fröhlich).
+
+## Nächster Schritt
+Nach der Freigabe Einbau mit B-311e.
