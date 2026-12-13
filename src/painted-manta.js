@@ -4,6 +4,7 @@
 import { PAINTED_STYLE, MANTA_TRACK } from './config.js';
 import { raceScene, raceSvg } from './painted-race.js';
 import { bayKit, smoothPath, COAST, MANTA_MOTION } from './painted-manta-bucht.js';
+import { lagerSvg } from './painted-manta-lager.js';
 
 export { MANTA_MOTION };
 
@@ -216,6 +217,7 @@ export function mantaScene(map, paths, c, box, motion = false, split = null) {
     txt(-11, 2.4, num, 7, white);
     end();
   };
+  add(lagerSvg()); // Fahrerlager links oben (B-328)
   const tarmac = 'M-3000 514H336L360 540L346 632H-3000Z';
   p(tarmac, url('tarmac'), ink, 3);
   p(tarmac, url('pavers'));
@@ -380,7 +382,7 @@ export function mantaScene(map, paths, c, box, motion = false, split = null) {
     anim('flag', -300, 692, () => bay.flag(-300, 692, gold, 0.9));
     anim('bob', -250, 842, () => bay.barge(-250, 842, -8, car));
     anim('bob', -60, 824, () => bay.speedboat(-60, 824, 62, 0.75, coral));
-    anim('drift', -96, 142, () => bay.turtle(-96, 142, 30, 0.85));
+    anim('drift', -124, 56, () => bay.turtle(-124, 56, 30, 0.85));
     anim('drift', -378, 180, () => bay.turtle(-378, 180, -40, 1));
     bay.sandbar(-420, 884, 70, 40); grove(-420, 872, 0.75); bay.umbrella(-372, 892, coral, 0.8);
     bay.sandbar(-455, 60, 48, 28); grove(-455, 50, 0.65);

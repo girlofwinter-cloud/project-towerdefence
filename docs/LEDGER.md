@@ -1356,6 +1356,18 @@ Erststart-Hinweis auf /test.html abgeschaltet. Offen: Probespiel, echtes Handy; 
 - Ergebnis: Brief aus /grillme, Branch agent/brief-manta-albtraum. Nur Doku.
 - Entscheidungen (Mensch): echtes Nachtrennen mit Gala-Rahmen, Gold/Türkis/Pink, nur Optik, eine Variante; frühere Entscheidung „kein Albtraum“ aufgehoben.
 
+## 2026-12-13 · B-326 · Entwurf Manta Bay Albtraum (designer)
+- Ergebnis: Nachtrennen mit Scheinwerfer-Leuten, Fahrerlager links oben (auch Normal, B-328). Fläche https://claude.ai/artifact/U3tYdT6Y5Yc11Jm9tAYqBc
+- Aufwand: designer 275.627 Tokens (Richtwert 200.000; vier Nachträge während des Laufs).
+- Offen: Abnahme durch den Menschen, 8 neue Hindernisse, Leistung des Kegelschattens am Handy ungemessen. Kein Code.
+
+## 2026-12-13 · B-328 · Manta Bay Fahrerlager (orchestrator)
+- Ergebnis: Fahrerlager links oben in der Normal-Karte, Schildkröte ins Wasser, 8 Kacheln gesperrt (Mensch; Test 61 -> 69). npm test 1177, e2e 189 grün.
+- Offen: Abnahme im Spiel; Albtraum (B-326) noch nicht eingebaut.
+
+## 2026-12-13 · B-326 · Entwurf abgenommen (orchestrator)
+- Mensch: Licht nach vier Korrekturen abgenommen (Fläche https://claude.ai/artifact/U3tYdT6Y5Yc11Jm9tAYqBc). Einbau in neuer Sitzung, nur Testserver.
+
 ## 2026-12-13 · B-327: Nächste Welle auch im Handy-Querformat (orchestrator)
 - Ergebnis: Plakette rechts zeigt auch normale Wellen; Home-Knopf neben Auto-Start, unter 340 px Höhe ohne Beschriftung und mit kleinerem Wellenknopf.
 - npm test und e2e grün. Alt: Ankündigungen laufen bei 360 px Höhe teils seitlich über (schon vor diesem Stand).
