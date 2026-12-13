@@ -824,3 +824,8 @@ Freigegeben am 28.11.2026: als B-249 bis B-252 in `docs/BACKLOG.md` (umnummerier
 - Idee: Das Himmelsfernrohr verfolgt in der blauen Stunde eine Spur des Fluchs. Die Horde kommt auf zwei getrennten Wegen: kurz über die steile Treppe und lang um die niedrige Außenmauer. Beide treffen erst vor der Kuppel zusammen. Der Spieler entscheidet, wie viel Verteidigung der kurze Zugang sofort braucht und wie viel er am gemeinsamen Ende bündeln kann. Braucht /grillme.
 - Aufwand (ungemessene Schätzung): L. Zwei feste Wege mit gemeinsamem letzten Abschnitt auf 20×14 Feldern. Risiko: Ein zu starker Sammelpunkt macht die getrennte Verteidigung überflüssig.
 - Akzeptanz: Beide Eingänge, ihr gemeinsamer Zielabschnitt und der kürzere Zugang sind auf Handy quer ablesbar. Im menschlichen Spieltest verändert ein früher Turm am kurzen Weg den Verlauf gegenüber einem Aufbau nur am Treffpunkt.
+
+### B-326: Manta Bay im Albtraum (Nachtrennen an der Bucht)
+- Status: vorschlag
+- Idee: Nachtrennen am Meer mit Neon, Leuchten und Gala-Glamour, ohne Grusel. Brief: `docs/design/briefs/manta-bay-albtraum.md`.
+- Akzeptanz: Albtraum auf Manta Bay wählbar; auf den ersten Blick ein Nachtrennen am Meer; Einheiten auf Desktop und Handy quer gut lesbar; Schwierigkeit per menschlichem Spieltest.
