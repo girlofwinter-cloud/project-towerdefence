@@ -89,7 +89,7 @@ for (const size of Object.keys(SIZES)) {
     assert.deepEqual(await page.evaluate(() => [!!window.__ui.ring, window.__game().towers.length]), [true, 0]);
     await act('#shop .tower-btn[data-type="arrow"]');
     // 2
-    await textIs(page, 'Kobolde');
+    await textIs(page, 'Goblins');
     await settle(page);
     await freeTarget(page, '2');
     await act('#start-wave');
@@ -134,3 +134,24 @@ for (const size of Object.keys(SIZES)) {
     await ctx.close();
   });
 }
+
+test('B-329b: nach der Führung erklärt Alva den Flitzer, Countdown steht; Schalter im Menü gespeichert', async () => {
+  const { ctx, page, errors } = await open('844x390');
+  await textIs(page, 'Willkommen');
+  await page.keyboard.press('Escape');
+  await page.evaluate(() => { const s = window.__game(); s.wave = 2; s.autoWaveIn = 3; }); // nächste Welle bringt Flitzer
+  await textIs(page, 'Seht, Flitzer');
+  const countdown = await page.evaluate(() => window.__game().autoWaveIn);
+  await page.keyboard.press('2');
+  await page.waitForTimeout(300);
+  assert.deepEqual(await page.evaluate(() => [window.__game().autoWaveIn, window.__ui.buildType]), [countdown, null]);
+  await page.locator('.alva-next').tap();
+  await page.waitForSelector('.alva', { state: 'detached' });
+  await page.locator('#sound').tap();
+  await page.locator('#alva-toggle').tap();
+  const [, y, , h] = await rect(page, '#alva-toggle');
+  assert.ok(y + h <= 390, 'Schalter im Bild');
+  assert.equal(await page.evaluate(() => localStorage.getItem('td-alva')), '0');
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});

@@ -27,6 +27,7 @@ import { createBossBars } from './boss-bar.js';
 import { nmWoodKind, nmWoodDeco, nmPlaquePlacement } from './nm-wood.js';
 import { tutorialEligible, tutorialActive, startTutorial, endTutorial, advanceTutorial, tutorialAllows, tutorialLine, tutorialTarget } from './tutorial.js'; // B-329a
 import { mountTutorialView, preloadFigures } from './tutorial-view.js';
+import { openTalk, nextTalkPage, closeTalk, talkLine, loadAlvaOn, saveAlvaOn } from './alva-talk.js'; // B-329b
 import { ringRadius, tileCenterPx, ringCenter, infoOnLeft, pickTower, buildRingView, towerRingView } from './ring-menu.js';
 
 const canvas = document.getElementById('game');
@@ -221,6 +222,7 @@ ui.soundOn = loadSoundOn(soundStorage());
 setSoundOn(ui.soundOn);
 // B-188: Lautstärke Musik und Effekte (gespeichert wie der Ton)
 ui.volume = loadVolumes(soundStorage());
+ui.alvaOn = loadAlvaOn(soundStorage()); // B-329b
 setVolumes(ui.volume);
 // Schalter Auto-Start: Spieler-Wahl gilt für jedes neue Spiel (gespeichert wie der Ton)
 ui.autoWave = loadAutoWave(soundStorage());
@@ -248,14 +250,53 @@ const [TUT_COL, TUT_ROW] = TUTORIAL.tile;
 let tutorial = null;
 let tutorialStep = ''; // zuletzt gezeigter Schritt (Fokus nur beim Wechsel)
 const tutorialView = mountTutorialView(document.getElementById('app'), {
-  onSkip: () => finishTutorial(),
-  onNext: () => { finishTutorial(); canvas.focus({ preventScroll: true }); },
+  onSkip: () => (talk ? endTalk() : finishTutorial()),
+  onNext: () => {
+    if (talk) { if (nextTalkPage(talk)) syncTutorial(); else endTalk(); return; }
+    finishTutorial();
+    if (!talk) canvas.focus({ preventScroll: true });
+  },
   reducedMotion: () => !!ui.reducedMotion,
 });
+// B-329b: Alva erklärt neue Gegner zwischen den Wellen (wie die Führung: automatisiert und Testseite nur mit ?fuehrung)
+const TALK_ALLOWED = FORCE_TUTORIAL || (!navigator.webdriver && !TEST_MODE);
+let talk = null;
+let talkWave = null; // Lücke, in der schon nachgesehen wurde
+let talkFocus = false;
+function syncTalk(covered) {
+  if (talk && state.status !== 'playing') { closeTalk(talk, state, progress, false); talk = null; }
+  if (talk || covered || !TALK_ALLOWED || !ui.alvaOn || tutorialActive(tutorial) || state.waveActive || talkWave === state.wave) return;
+  talkWave = state.wave;
+  talk = openTalk(state, progress);
+  if (!talk) return;
+  preloadFigures();
+  closeRings();
+  Object.assign(ui, { aiming: false, buildType: null, hover: null });
+  talkFocus = true;
+  refreshUI();
+}
+// „Weiter“ auf der letzten Seite, „Überspringen“ oder Esc: alle Seiten gelten als gesehen
+function endTalk(seen = true) {
+  if (!talk) return;
+  if (closeTalk(talk, state, progress, seen)) saveProgress(getStorage(), progress);
+  talk = null;
+  syncTutorial();
+  refreshUI();
+  canvas.focus({ preventScroll: true });
+}
+function toggleAlva() {
+  ui.alvaOn = !ui.alvaOn;
+  saveAlvaOn(soundStorage(), ui.alvaOn);
+  talkWave = null;
+  if (!ui.alvaOn) endTalk(false);
+  refreshUI();
+}
 // Neues Spiel: Einstieg starten, falls er zu Karte, Modus und Spielstand passt
 function newTutorial() {
   tutorialView.hide();
   tutorialStep = '';
+  talk = null;
+  talkWave = null;
   const on = tutorialEligible({ mapId: state.mapId, mode: state.mode, progress, force: FORCE_TUTORIAL, automated: !!navigator.webdriver, testMode: TEST_MODE });
   tutorial = on ? startTutorial(state) : null;
   if (on) preloadFigures();
@@ -274,6 +315,7 @@ function finishTutorial() {
 }
 // Vor jeder gesperrten Aktion: false = gesperrt, das Ziel stupst einmal
 function allowed(action, detail) {
+  if (talk) return false; // B-329b: Eingaben hinter dem Gespräch sind gesperrt
   if (tutorialAllows(tutorial, action, detail)) return true;
   tutorialView.nudge(targetElement());
   return false;
@@ -334,13 +376,15 @@ function syncTutorial(dt = 0) {
       refreshUI();
     }
   }
+  syncTalk(covered);
   const on = tutorialActive(tutorial);
   const visible = on && !covered;
   document.body.classList.toggle('tut-aktiv', on);
   ui.tutorialGhost = visible && tutorial.step === 'tile' ? { col: TUT_COL, row: TUT_ROW, type: TUTORIAL.tower } : null;
   if (!visible) {
     if (covered) tutorialView.hide();
-    else { tutorialView.showLine(null); tutorialView.showMarks(null, null); }
+    else { tutorialView.showLine(talk ? talkLine(talk) : null); tutorialView.showMarks(null, null); }
+    if (talk && talkFocus && !covered) { talkFocus = false; tutorialView.nextButton()?.focus({ preventScroll: true }); }
     if (tutorialStep) { tutorialStep = ''; applyTutorialLocks(); }
     return;
   }
@@ -358,11 +402,7 @@ function tutorialTap(ev) {
   const c = tileCenterPx(TUT_COL, TUT_ROW, cr.width);
   const half = Math.max(TUTORIAL.hitMin, (cr.width / VIEW_WIDTH) * TILE) / 2;
   const hit = Math.abs(ev.clientX - cr.left - c.x) <= half && Math.abs(ev.clientY - cr.top - c.y) <= half;
-  if (!tutorialTarget(tutorial) || !allowed('tile', hit)) {
-    if (tutorialTarget(tutorial) && tutorialTarget(tutorial) !== 'tile') tutorialView.nudge(targetElement());
-    return;
-  }
-  openTarget();
+  if (tutorialTarget(tutorial) && allowed('tile', hit)) openTarget();
 }
 // Zielkachel auslösen: Bau-Ring (1a) bzw. Turm-Ring (3a)
 function openTarget() {
@@ -658,6 +698,7 @@ function overFlag(ev) {
   return !t.inField && flagBoxes(state).some((f) => p.x >= f.box[0] * K - pad && p.x <= f.box[2] * K + pad && p.y >= f.box[1] * K - pad && p.y <= f.box[3] * K + pad);
 }
 canvas.addEventListener('click', (ev) => {
+  if (talk) return;
   if (tutorialActive(tutorial)) { tutorialTap(ev); return; }
   if (!ui.aiming && !ui.buildType && overFlag(ev)) { doStartWave(); return; }
   if (ui.aiming && !tileFromEvent(ev).inField) return; // Meteor nur aufs Feld, im Rand bleibt der Zielmodus
@@ -897,6 +938,7 @@ function setSoundPop(open) {
 }
 $('sound').addEventListener('click', () => setSoundPop(soundPop.hidden));
 $('sound-toggle').addEventListener('click', toggleSound);
+$('alva-toggle').addEventListener('click', toggleAlva);
 for (const kind of ['music', 'sfx']) {
   const input = $(`vol-${kind}`);
   input.step = String(SOUND.volumeStep * 100);
@@ -1079,6 +1121,7 @@ function restart({ resume = false } = {}) {
 // Leertaste bleibt Wellenstart. Liefert true, wenn die Taste verbraucht ist.
 function fieldKey(ev) {
   if (ev.target !== canvas || state.status !== 'playing') return false;
+  if (talk && (ev.key === 'Enter' || moveFocusTile(null, ev.key))) { ev.preventDefault(); return true; }
   if (tutorialActive(tutorial)) { // Kachelcursor bleibt auf dem Ziel, Enter löst aus
     if (ev.key !== 'Enter' && !moveFocusTile(null, ev.key)) return false;
     ev.preventDefault();
@@ -1137,6 +1180,7 @@ window.addEventListener('keydown', (ev) => {
   if (bonusKey?.pick) { ev.preventDefault(); doChooseBonus(bonusKey.pick); return; }
   if (bonusKey?.block) return;
   if (ev.key === 'Escape' && !soundPop.hidden) { setSoundPop(false); $('sound').focus(); return; } // B-188
+  if (ev.key === 'Escape' && talk) { endTalk(); return; } // B-329b
   if (ev.key === 'Escape' && tutorialActive(tutorial)) { finishTutorial(); return; } // B-329a: Überspringen
   if (fieldKey(ev)) return;
   const key = String(ev.key ?? '').toLowerCase(); // manche Ereignisse (Autofill) haben kein key
@@ -1431,6 +1475,9 @@ function refreshUI(warn = waveWarningView(state)) {
     if (Number($(`vol-${kind}`).value) !== pct) $(`vol-${kind}`).value = String(pct);
     $(`vol-${kind}-out`).textContent = `${pct} %`;
   }
+  $('alva-toggle').dataset.on = String(ui.alvaOn);
+  $('alva-toggle').setAttribute('aria-pressed', String(ui.alvaOn));
+  $('alva-toggle-label').textContent = ui.alvaOn ? 'Alva an' : 'Alva aus';
   $('auto-wave').setAttribute('aria-pressed', String(ui.autoWave));
   $('auto-wave-label').textContent = ui.autoWave ? 'Auto-Start an' : 'Auto-Start aus';
   mapSelect.disabled = state.wave !== 0 || state.waveActive;

@@ -5,6 +5,7 @@ import { TUTORIAL, START_LIVES } from '../src/config.js';
 import { createGame, stepGame, buildTower, upgradeTower, upgradeCost, startWave } from '../src/game.js';
 import { tutorialEligible, tutorialActive, startTutorial, endTutorial, advanceTutorial, tutorialAllows, tutorialLine } from '../src/tutorial.js';
 import { emptyProgress, markTutorialDone, sanitizeProgress } from '../src/progress.js';
+import { openTalk, closeTalk } from '../src/alva-talk.js';
 
 const [COL, ROW] = TUTORIAL.tile;
 const newGame = () => createGame({ mapId: 'meadow', seed: 1 });
@@ -75,4 +76,28 @@ test('Welle 1 im Einstieg: mit dem einen Pfeilturm kommt nichts durch, Gold reic
   for (let i = 0; state.waveActive && i < 6000; i++) stepGame(state, 0.05);
   assert.equal(state.lives, START_LIVES);
   assert.ok(state.gold >= upgradeCost(state.towers[0]));
+});
+
+test('B-329b: neue Typen der nächsten Welle, je Spielstand einmal, nie während der Welle', () => {
+  const state = createGame({ mapId: 'meadow', seed: 1 });
+  const progress = emptyProgress();
+  assert.equal(openTalk(state, progress), null); // Welle 1: nur Goblins
+  state.wave = 2;
+  state.waveActive = true;
+  assert.equal(openTalk(state, progress), null);
+  state.waveActive = false;
+  const talk = openTalk(state, progress);
+  assert.deepEqual(talk.pages, ['runner']);
+  assert.equal(closeTalk(talk, state, progress), true);
+  assert.equal(openTalk(state, sanitizeProgress(progress)), null);
+});
+
+test('B-329b: solange Alva spricht, steht der Auto-Start-Countdown', () => {
+  const state = createGame({ mapId: 'meadow', seed: 1 });
+  state.wave = 2;
+  state.autoWaveIn = 3;
+  openTalk(state, emptyProgress());
+  stepGame(state, 0.05);
+  assert.equal(state.autoWaveIn, 3);
+  assert.equal(state.autoWave, true);
 });

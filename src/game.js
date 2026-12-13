@@ -769,7 +769,7 @@ function abilityPauseStep(state, dt) {
 
 // B-121: Countdown nach Wellenende; bei 0 startet die nächste Welle. Läuft in Spielzeit (Pause hält an, Tempo gilt).
 function autoWaveStep(state, dt) {
-  if (state.autoWaveIn === null) return;
+  if (state.autoWaveIn === null || state.talking) return; // B-329b: Countdown steht, solange Alva erklärt
   state.autoWaveIn -= dt;
   if (state.autoWaveIn <= 1e-9) startWave(state);
 }
