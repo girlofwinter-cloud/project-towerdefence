@@ -1302,3 +1302,7 @@ Erststart-Hinweis auf /test.html abgeschaltet. Offen: Probespiel, echtes Handy; 
 ### 2026-12-13 · B-317 bis B-319 · Neue Orte für das Lindenreich (orchestrator)
 - Ergebnis: Salzterrassen, Glockengießerei und Sternwarte als Vorschläge in docs/IDEEN.md, zugeordnet zu den freien Abzweigungen Süd, West und Ost.
 - Entscheidung offen: Welcher Ort bekommt mit /grillme einen Design-Brief?
+
+### 2026-12-13 · B-317 · Salzterrassen-Brief (orchestrator)
+- Ergebnis: Bestätigter Brief und Wegbild, ein Eingang und zwei Ausgänge mit Gruppenwechsel, Pflichtstation vor der Zwergenmine.
+- Zwei Designvarianten mit freier Platzierung zusätzlicher Hindernisse, jeweils mindestens 150 Bauplätze. Danach graue Normal-Spielprobe auf Zuruf.
