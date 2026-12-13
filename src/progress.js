@@ -47,6 +47,12 @@ export function markTowerBuilt(progress) {
   progress.towerBuilt = true;
   return true;
 }
+// B-329a: geführter Einstieg beendet oder übersprungen. Rückgabe wie markPlayed.
+export function markTutorialDone(progress) {
+  if (progress.tutorialDone === true) return false;
+  progress.tutorialDone = true;
+  return true;
+}
 // Alte Spielstände mit Fortschritt (ohne towerBuilt) brauchen den Hinweis nicht.
 export function needsTowerHint(progress) {
   return progress.towerBuilt === false || (progress.towerBuilt === undefined && !hasPlayedAny(progress));
@@ -63,6 +69,7 @@ export function sanitizeProgress(raw) {
   const isObj = raw && typeof raw === 'object' && !Array.isArray(raw);
   if (isObj && MAP_ORDER.includes(raw.lastMap)) progress.lastMap = raw.lastMap;
   if (isObj && typeof raw.towerBuilt === 'boolean') progress.towerBuilt = raw.towerBuilt; // B-313
+  if (isObj && raw.tutorialDone === true) progress.tutorialDone = true; // B-329a
   const maps = isObj ? raw.maps : null;
   if (!maps || typeof maps !== 'object' || Array.isArray(maps)) return progress;
   for (const id of MAP_ORDER) {

@@ -1,7 +1,7 @@
 // Spiel-Logik: kompletter Zustand + update(). Kein DOM, kein Canvas -> in Node testbar.
 import {
   TILE, COLS, ROWS, START_GOLD, START_LIVES, maxWavesFor, SELL_RATIO, MAX_LEVEL, MAX_SUBSTEP, TARGET_MODES,
-  MAPS, DEFAULT_MAP_ID, LANE_ASYNC, BOAT_CANNON_BONUS, TOWER_TYPES, ABILITIES, WIDTH, HEIGHT, ENEMY_TYPES, LAVA, FX_STYLE, AUTO_WAVE_DELAY, earlyStartBonus, PLAIN_BOSS_WAVES, waveFor, hordeSupply, waveBonus, hpScale, nightmareHpFactor, meteorDamage, isBoss,
+  MAPS, DEFAULT_MAP_ID, LANE_ASYNC, BOAT_CANNON_BONUS, TOWER_TYPES, ABILITIES, WIDTH, HEIGHT, ENEMY_TYPES, LAVA, FX_STYLE, AUTO_WAVE_DELAY, earlyStartBonus, PLAIN_BOSS_WAVES, TUTORIAL, waveFor, hordeSupply, waveBonus, hpScale, nightmareHpFactor, meteorDamage, isBoss,
 } from './config.js';
 import { buildPath, pointAt, pathTiles, distanceAt, visiblePathTiles, tunnelSpans } from './path.js';
 import { TUNNEL } from './config.js'; // B-282: Tunnel (Bergwerk)
@@ -518,7 +518,9 @@ export function startWave(state) {
     state.waveTime = 0;
     for (const g of state.graveyards || []) { g.timer = graveyardInterval(state); g.queue = []; } // B-210: Takt je Welle neu
     for (const m of state.graveMounds || []) Object.assign(m, { state: 'closed', by: null, openedAt: null }); // B-213: Hügel wieder zu
-    state.spawnQueue = planLanes(state, waveList(state, wave), wave).map((e) => ({ ...e, wave }));
+    // B-329a: nur Welle 1 im Einstieg ist leichter; der Faktor hängt an den Einträgen (Überspringen ändert die Welle nicht mehr)
+    const easy = state.tutorial && wave === 1 ? { hpFactor: TUTORIAL.wave1Hp } : null;
+    state.spawnQueue = planLanes(state, waveList(state, wave), wave).map((e) => ({ ...e, wave, ...easy }));
     return { ok: true, wave, bonus: 0 };
   }
   const offset = state.waveTime;
@@ -585,14 +587,14 @@ function planLandings(state, list, wave, count) {
   return out.sort((a, b) => a.at - b.at);
 }
 
-export function spawnEnemy(state, type, wave = state.wave, lane = null, elite = null) {
+export function spawnEnemy(state, type, wave = state.wave, lane = null, elite = null, hpFactor = 1) {
   const def = ENEMY_TYPES[type];
   // B-189: gestufter Leben-Faktor (Albtraum) nur auf die Gegner-Leben, nicht auf Lava- und Meteor-Schaden
   // Elite höchstens mal specialHpCap (Elite wie bei makeElite unten), Bosse voller Faktor
   const special = Boolean(elite && ELITE[elite]);
   const stage = stageOf(state, wave); // B-233: im Endlos-Modus die Stufe der Welle
   const hp = Math.round(def.hp * hpScale(Math.max(1, stage), state.modifiers?.hpGrowthLate) * nightmareHpFactor(stage, state.modifiers, special, type)
-    * (state.modifiers?.enemyHp ?? 1)); // B-282: Leben-Faktor der Karte
+    * (state.modifiers?.enemyHp ?? 1) * hpFactor); // B-282: Leben-Faktor der Karte; B-329a: Einstieg-Welle
   const paths = state.paths || [state.path];
   // B-124: vorgeplante Seite aus der Spawn-Liste, sonst Wechsel wie bisher
   if (!(Number.isInteger(lane) && lane >= 0 && lane < paths.length)) lane = laneFor(state, type, state.entranceCount ?? paths.length);
@@ -777,7 +779,7 @@ function spawnStep(state, dt) {
   state.waveTime += dt;
   while (state.spawnQueue.length && state.spawnQueue[0].at <= state.waveTime) {
     const next = state.spawnQueue.shift();
-    spawnEnemy(state, next.type, next.wave ?? state.wave, next.lane ?? null, next.elite ?? null); // HP-Skalierung der eigenen Welle, B-124: geplante Seite, B-179: Elite
+    spawnEnemy(state, next.type, next.wave ?? state.wave, next.lane ?? null, next.elite ?? null, next.hpFactor ?? 1); // HP-Skalierung der eigenen Welle, B-124: geplante Seite, B-179: Elite
   }
 }
 

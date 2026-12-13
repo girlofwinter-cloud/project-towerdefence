@@ -1735,3 +1735,70 @@ body.on-start .help-pop { top: auto; right: auto; left: 0; bottom: 58px; }
 .act2 #world-card .wc-goals .goal-ok { color: var(--cream); }
 /* Handy: verdeckte Orte in Akt II ohne leere Abzeichen-Reihe, sonst stoßen die Schilder aneinander */
 :is(#start-screen[data-size="quer"], #start-screen[data-size="klein"]).act2 .world-place.st-locked .wp-stars { display: none; }
+
+/* ---------- B-329a: geführter Einstieg (docs/design/export/einstieg/einstieg.css, unverändert) ---------- */
+/* Sprachbox und Führung (B-329). Tokens: --ink --cream --paper-a --paper-b --wood-a --wood-b --gold --hl --display */
+.alva { --a: clamp(1px, min(.125vh, .078125vw), 1.35px); --fh: calc(300 * var(--a)); --fl: calc(12 * var(--a));
+  position: fixed; z-index: 18; isolation: isolate; pointer-events: none; animation: alva-box .22s ease-out .06s both; }
+.alva[data-mode="fuehrung"] { left: calc(20 * var(--a)); bottom: calc(76 * var(--a)); width: calc(500 * var(--a)); }
+.alva[data-mode="gespraech"] { --fh: calc(500 * var(--a)); --fl: calc(16 * var(--a)); bottom: calc(16 * var(--a));
+  width: min(calc(1120 * var(--a)), calc(100vw - 64px)); left: 0; right: 0; margin-inline: auto; }
+.alva-fig { position: absolute; z-index: -1; left: var(--fl); height: var(--fh); width: calc(var(--fh) * 660 / 760);
+  bottom: calc(100% - var(--fh) * .12); filter: drop-shadow(0 4px 0 rgba(30,15,5,.35)); animation: alva-fig .28s ease-out both; }
+.alva-box { position: relative; pointer-events: auto; box-sizing: border-box; min-height: calc(100 * var(--a));
+  padding: calc(24 * var(--a)) calc(22 * var(--a)) calc(14 * var(--a));
+  background: linear-gradient(var(--paper-a), var(--paper-b)); border: 3px solid var(--ink); border-radius: 18px;
+  box-shadow: inset 0 0 0 2px var(--gold), 0 6px 0 rgba(30,15,5,.45); }
+.alva-name { position: absolute; top: -21px; left: calc(var(--fl) + var(--fh) * .80); height: 38px; box-sizing: border-box; padding: 0 18px;
+  display: flex; align-items: center; transform: rotate(-2deg);
+  font: calc(22 * var(--a))/1 var(--display); color: var(--cream); text-shadow: -2px 0 var(--ink), 2px 0 var(--ink), 0 -2px var(--ink), 0 2px var(--ink);
+  background: linear-gradient(var(--wood-a), var(--wood-b)); border: 3px solid var(--ink); border-radius: 12px;
+  box-shadow: inset 0 2px 0 rgba(255,220,160,.55), 0 3px 0 rgba(30,15,5,.45); }
+.alva-text { margin: 0; font: calc(20 * var(--a))/1.4 'Trebuchet MS', 'Segoe UI', sans-serif; color: var(--ink); text-wrap: pretty; }
+.alva .alva-skip { position: absolute; top: -24px; right: 14px; min-height: 44px; padding: 0 16px; font: 15px/1 var(--display); color: var(--cream); cursor: pointer;
+  background: var(--ink); border: 3px solid var(--ink); border-radius: 22px; box-shadow: 0 0 0 2px var(--gold), 0 3px 0 2px rgba(30,15,5,.45); text-shadow: none; }
+.alva-actions { display: flex; justify-content: flex-end; margin-top: calc(6 * var(--a)); }
+.alva .alva-next { min-height: 46px; min-width: 140px; padding: 0 24px; border-radius: 23px; font-size: 22px; }
+.alva[data-mode="fuehrung"] .alva-actions { display: none; }
+
+/* Zeiger und Zielmarken */
+.tut-arrow { position: fixed; z-index: 19; width: 52px; height: 62px; margin: -68px 0 0 -26px; pointer-events: none; animation: tut-bob .9s ease-in-out infinite; }
+.tut-arrow svg { display: block; width: 100%; height: 100%; }
+.tut-ring { position: fixed; z-index: 17; box-sizing: border-box; pointer-events: none; border: 4px solid var(--hl);
+  box-shadow: 0 0 0 3px var(--ink), inset 0 0 0 3px var(--ink); }
+.tut-ring::after { content: ''; position: absolute; inset: -4px; border: 4px solid var(--hl); border-radius: inherit; animation: tut-ripple 1.4s ease-out infinite; }
+.tut-ring.tile { background: none; border-radius: 999px; }
+body.tut-aktiv .ring-info { display: none; }
+body.tut-aktiv #message { display: none; }
+.tut-ring.round { border-radius: 999px; }
+.tut-locked { filter: grayscale(.85) brightness(.82) !important; box-shadow: none !important; animation: none !important; cursor: default !important; }
+
+@media (max-height: 519.98px) and (orientation: landscape) {
+  .alva { --a: 1px; }
+  .alva[data-mode="fuehrung"] { --fh: 44vh; --fl: 4px; left: max(8px, env(safe-area-inset-left, 0px)); bottom: max(8px, env(safe-area-inset-bottom, 0px)); width: min(360px, 50vw); }
+  .alva[data-mode="gespraech"] { --fh: 54vh; --fl: 112px; bottom: max(8px, env(safe-area-inset-bottom, 0px)); width: calc(100vw - 16px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)); }
+  .alva-box { min-height: 76px; padding: 18px 14px 10px; border-radius: 14px; }
+  .alva-name { top: -18px; height: 32px; padding: 0 12px; font-size: 18px; }
+  .alva-text { font-size: 16px; line-height: 1.35; }
+  .alva .alva-skip { top: -30px; right: 8px; font-size: 13px; padding: 0 12px; }
+  .alva[data-mode="fuehrung"] .alva-skip { top: auto; bottom: calc(100% - 14px); }
+  .alva[data-mode="gespraech"] .alva-next { min-width: 120px; min-height: 44px; font-size: 18px; }
+  .alva[data-mode="gespraech"] .alva-actions { margin-top: 4px; }
+  body.tut-aktiv #abilities, body:has(.alva) #abilities { visibility: hidden; }
+  .tut-arrow.from-left { margin: -24px 0 0 -54px; transform: rotate(-90deg); animation-name: tut-bob-x; }
+  .tut-arrow { width: 40px; height: 48px; margin: -52px 0 0 -20px; }
+}
+.alva.is-leaving { animation: alva-out .18s ease-in forwards; }
+@keyframes alva-box { from { opacity: 0; transform: translateY(16px); } }
+@keyframes alva-fig { from { opacity: 0; transform: translateX(-24px); } }
+@keyframes alva-out { to { opacity: 0; transform: translateY(12px); } }
+@keyframes tut-bob { 50% { transform: translateY(-9px); } }
+@keyframes tut-bob-x { 0%, 100% { transform: rotate(-90deg); } 50% { transform: translateX(-9px) rotate(-90deg); } }
+@keyframes tut-ripple { from { opacity: .9; transform: scale(1); } to { opacity: 0; transform: scale(1.6); } }
+@keyframes alva-fade { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .alva, .alva-fig { animation: alva-fade .15s linear both; }
+  .alva.is-leaving { animation: alva-fade .15s linear reverse forwards; }
+  .tut-arrow { animation: none; }
+  .tut-ring::after { animation: none; opacity: 0; }
+}

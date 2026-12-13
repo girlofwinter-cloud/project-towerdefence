@@ -1,0 +1,78 @@
+// B-329a: geführter Einstieg (Schrittfolge tutorial.js, leichte Welle 1, Speichern).
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { TUTORIAL, START_LIVES } from '../src/config.js';
+import { createGame, stepGame, buildTower, upgradeTower, upgradeCost, startWave } from '../src/game.js';
+import { tutorialEligible, tutorialActive, startTutorial, endTutorial, advanceTutorial, tutorialAllows, tutorialLine } from '../src/tutorial.js';
+import { emptyProgress, markTutorialDone, sanitizeProgress } from '../src/progress.js';
+
+const [COL, ROW] = TUTORIAL.tile;
+const newGame = () => createGame({ mapId: 'meadow', seed: 1 });
+const ui = () => ({ ring: null, selectedTowerId: null });
+const on = { mapId: 'meadow', mode: 'normal' };
+
+test('Einstieg nur auf der ungewonnenen Wiese; ?fuehrung erzwingt ihn; Erledigt wird gespeichert', () => {
+  const progress = emptyProgress();
+  assert.equal(tutorialEligible({ ...on, progress }), true);
+  assert.equal(tutorialEligible({ mapId: 'meadow', mode: 'nightmare', progress }), false);
+  assert.equal(tutorialEligible({ ...on, progress, automated: true }), false);
+  assert.equal(tutorialEligible({ ...on, progress, testMode: true }), false);
+  const won = { maps: { meadow: { bestWave: 12, stars: 1 } } };
+  assert.equal(tutorialEligible({ ...on, progress: won }), false);
+  assert.equal(tutorialEligible({ ...on, progress: won, automated: true, force: true }), true);
+  markTutorialDone(progress);
+  assert.equal(tutorialEligible({ ...on, progress: sanitizeProgress(progress) }), false);
+});
+
+test('Schrittfolge von 1a bis fertig', () => {
+  const state = createGame({ mapId: 'meadow', seed: 1 });
+  const u = { ring: null, selectedTowerId: null };
+  const tut = startTutorial(state);
+  const step = (want, dt) => { advanceTutorial(tut, state, u, dt); assert.equal(tut.step, want); };
+  u.ring = { col: COL, row: ROW };
+  step('pick');
+  buildTower(state, TUTORIAL.tower, COL, ROW);
+  u.ring = null;
+  step('start');
+  startWave(state);
+  step('wave');
+  assert.equal(tutorialLine(tut), null);
+  for (let i = 0; state.waveActive && i < 6000; i++) stepGame(state, 0.05);
+  step('tower', TUTORIAL.waveEndDelay);
+  u.selectedTowerId = state.towers[0].id;
+  step('upgrade');
+  upgradeTower(state, u.selectedTowerId);
+  step('finish');
+  assert.equal(tutorialLine(tut).mode, 'gespraech');
+});
+
+test('Erlaubte Aktionen je Schritt', () => {
+  const actions = [['tile', true], ['tile', false], ['build', 'arrow'], ['build', 'cannon'], ['startWave'], ['upgrade'], ['ability'], ['sell']];
+  const allowed = {
+    tile: [['tile', true]], pick: [['build', 'arrow']], start: [['startWave']], wave: [],
+    tower: [['tile', true]], upgrade: [['upgrade']], finish: [], off: actions,
+  };
+  for (const [step, list] of Object.entries(allowed)) {
+    assert.deepEqual(actions.filter(([a, d]) => tutorialAllows({ step }, a, d)), list, step);
+  }
+});
+
+test('Überspringen: alles frei, Auto-Start-Wahl bleibt', () => {
+  const state = createGame({ mapId: 'meadow', autoWave: true });
+  const tut = startTutorial(state);
+  assert.equal(state.autoWave, false);
+  endTutorial(tut, state, true);
+  assert.equal(state.autoWave, true);
+  assert.equal(state.tutorial, false);
+  assert.equal(tutorialActive(tut), false);
+});
+
+test('Welle 1 im Einstieg: mit dem einen Pfeilturm kommt nichts durch, Gold reicht für den Ausbau', () => {
+  const state = createGame({ mapId: 'meadow', seed: 1 });
+  startTutorial(state);
+  buildTower(state, TUTORIAL.tower, COL, ROW);
+  startWave(state);
+  for (let i = 0; state.waveActive && i < 6000; i++) stepGame(state, 0.05);
+  assert.equal(state.lives, START_LIVES);
+  assert.ok(state.gold >= upgradeCost(state.towers[0]));
+});

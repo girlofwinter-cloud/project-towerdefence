@@ -1996,6 +1996,14 @@ export const WORLD_FREE = [
   { id: 'frei-west', at: [935, 545], scale: 0.8, haze: true },
 ];
 // B-313: Erststart-Hinweis am Bauplatz (reine Optik, Maße in Canvas-px; fontCompact für Touch, dort ist der Canvas verkleinert)
+// B-329a: geführter Einstieg mit Alvas Sprachbox (Bauvorlage Overlay-Einstieg-Sprachbox). wave1Hp: Leben-Faktor nur für
+// Welle 1 im Einstieg, damit der eine Pfeilturm auf tile alles hält; waveEndDelay: Pause nach Welle 1 in s;
+// hitMin/ringMin: kleinste Trefferzone bzw. kleinster Zielring in px, ringTiles/arrowTiles in Kacheln, ringPad um Knöpfe in px
+export const TUTORIAL = {
+  mapId: 'meadow', tile: [12, 5], tower: 'arrow', upgradeLevel: 2, wave1Hp: 0.9, waveEndDelay: 0.6,
+  ghostAlpha: 0.85, hitMin: 44, ringMin: 44, ringTiles: 1.35, ringPad: 6, arrowTiles: 1.3,
+  swapMs: 150, leaveMs: 180, nudgeMs: 400, nudgeScale: 1.25,
+};
 export const TOWER_HINT = {
   font: 20, fontCompact: 28, pad: 12, gap: 14, radius: 12, line: 3, tail: 9,
   ring: 4, pulse: 0.14, period: 1.4, // Markierung: Strichbreite, Anteil des Pulsierens, Takt in s

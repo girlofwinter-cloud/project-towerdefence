@@ -1,5 +1,5 @@
 // Verbindet Spiel-Logik, Rendering und Bedienung (DOM, Maus, Tastatur).
-import { SNOW_LIGHT, BADGE_TIERS, BOSS_BAR, TILE, FRAME_MARGIN, VIEW_WIDTH, VIEW_HEIGHT, PAINTED_STYLE, FIGURE_STYLE, SHOP_CARD, TOWER_TYPES, MAX_WAVES, MAPS, SPEED_STEPS, TARGET_MODES, MAX_SUBSTEP, LOW_LIVES, ABILITIES, ICON, VIEW_FIT, COIN_BURST, HUD_BAR, SOUND, meteorText, ENDLESS_RELEASED, ALL_MAPS_OPEN, SKIN_SWITCH, MAP_SKINS, WORLD_ROUTE, TOP_BAR } from './config.js';
+import { SNOW_LIGHT, BADGE_TIERS, BOSS_BAR, TILE, FRAME_MARGIN, VIEW_WIDTH, VIEW_HEIGHT, PAINTED_STYLE, FIGURE_STYLE, SHOP_CARD, TOWER_TYPES, MAX_WAVES, MAPS, SPEED_STEPS, TARGET_MODES, MAX_SUBSTEP, LOW_LIVES, ABILITIES, ICON, VIEW_FIT, COIN_BURST, HUD_BAR, SOUND, meteorText, ENDLESS_RELEASED, ALL_MAPS_OPEN, TUTORIAL, SKIN_SWITCH, MAP_SKINS, WORLD_ROUTE, TOP_BAR } from './config.js';
 import {
   createGame, stepGame, togglePause, buildTower, upgradeTower, sellTower, setTargetMode, startWave, setAutoWave,
   useAbility, abilityCooldownLeft, abilityMaxUses, canBuild, towerAt, towerStats, masterInfo, checkGoldCondition, maxLives,
@@ -17,7 +17,7 @@ import { unlockAudio, setSoundOn, setVolumes, playSound, updateMusic } from './a
 import { createKeyCode, createTapCode, loadSecretOpen, saveSecretOpen } from './secret.js';
 import { setEnemySkin, skinSet } from './skins.js';
 import { inSkinWindow, availableSkins, unlockSkinsForWin, nextSkin, chosenSkin, saveChosenSkin } from './skin-switch.js';
-import { setNightmareOpenAll, loadProgress, saveProgress, recordResult, isSiteOpen, newlyOpenedSites, isNightmareUnlocked, nightmareResultLines, nightmareProgress, mapProgress, starText, resultLines, siteStartMap, siteAfterResult, starsFor, MAP_ORDER, endlessProgress, endlessUnlocked, recordEndlessBadge, markPlayed, markTowerBuilt, towerHintVisible } from './progress.js';
+import { setNightmareOpenAll, loadProgress, saveProgress, recordResult, isSiteOpen, newlyOpenedSites, isNightmareUnlocked, nightmareResultLines, nightmareProgress, mapProgress, starText, resultLines, siteStartMap, siteAfterResult, starsFor, MAP_ORDER, endlessProgress, endlessUnlocked, recordEndlessBadge, markPlayed, markTowerBuilt, towerHintVisible, markTutorialDone } from './progress.js';
 import { saveRun, loadRun, clearRun, hasRun, markWaveStarted } from './endless-save.js';
 import { mountStartScreen, mountCosmeticsMenu, endView, starsHtml, STAR_COUNT, nightmareWinView, nightmareLoseView, loseRingSvg, mapSelectOptions, mapSelectValue, parseMapSelectValue, endlessResultLines, endlessMilestoneText, confirmLeaveText } from './screens.js';
 import { activeCosmetics } from './cosmetics.js';
@@ -25,6 +25,8 @@ import { badgeSvg } from './badge-art.js';
 import { fullscreenControl } from './fullscreen.js';
 import { createBossBars } from './boss-bar.js';
 import { nmWoodKind, nmWoodDeco, nmPlaquePlacement } from './nm-wood.js';
+import { tutorialEligible, tutorialActive, startTutorial, endTutorial, advanceTutorial, tutorialAllows, tutorialLine, tutorialTarget } from './tutorial.js'; // B-329a
+import { mountTutorialView, preloadFigures } from './tutorial-view.js';
 import { ringRadius, tileCenterPx, ringCenter, infoOnLeft, pickTower, buildRingView, towerRingView } from './ring-menu.js';
 
 const canvas = document.getElementById('game');
@@ -239,6 +241,138 @@ const GG_MARK = {
   broken: '<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13" fill="var(--message-bad)" stroke="var(--ink)" stroke-width="3"/><path d="M11 11 L21 21 M21 11 L11 21" fill="none" stroke="var(--cream)" stroke-width="3.5" stroke-linecap="round"/></svg>',
 };
 
+// ---------- B-329a: geführter Einstieg (Logik tutorial.js, DOM tutorial-view.js) ----------
+// Im automatisierten Browser und auf der Testseite nur mit ?fuehrung
+const FORCE_TUTORIAL = new URLSearchParams(location.search).has('fuehrung');
+const [TUT_COL, TUT_ROW] = TUTORIAL.tile;
+let tutorial = null;
+let tutorialStep = ''; // zuletzt gezeigter Schritt (Fokus nur beim Wechsel)
+const tutorialView = mountTutorialView(document.getElementById('app'), {
+  onSkip: () => finishTutorial(),
+  onNext: () => { finishTutorial(); canvas.focus({ preventScroll: true }); },
+  reducedMotion: () => !!ui.reducedMotion,
+});
+// Neues Spiel: Einstieg starten, falls er zu Karte, Modus und Spielstand passt
+function newTutorial() {
+  tutorialView.hide();
+  tutorialStep = '';
+  const on = tutorialEligible({ mapId: state.mapId, mode: state.mode, progress, force: FORCE_TUTORIAL, automated: !!navigator.webdriver, testMode: TEST_MODE });
+  tutorial = on ? startTutorial(state) : null;
+  if (on) preloadFigures();
+  document.body.classList.toggle('tut-aktiv', on);
+}
+function saveTutorialDone() {
+  if (markTutorialDone(progress)) saveProgress(getStorage(), progress);
+}
+// Überspringen oder „Weiter“: Sperren und Marken sofort weg, als erledigt speichern
+function finishTutorial() {
+  if (!tutorialActive(tutorial)) return;
+  endTutorial(tutorial, state, ui.autoWave);
+  saveTutorialDone();
+  syncTutorial();
+  refreshUI();
+}
+// Vor jeder gesperrten Aktion: false = gesperrt, das Ziel stupst einmal
+function allowed(action, detail) {
+  if (tutorialAllows(tutorial, action, detail)) return true;
+  tutorialView.nudge(targetElement());
+  return false;
+}
+function targetElement() {
+  const target = tutorialTarget(tutorial);
+  if (target === 'build') return shop.querySelector(`.tower-btn[data-type="${TUTORIAL.tower}"]`);
+  if (target === 'startWave') return $('start-wave');
+  if (target === 'upgrade') return $('upgrade');
+  return null;
+}
+// Gesperrte Knöpfe grau (.tut-locked); Auto-Start bleibt unverändert (sähe sonst aus wie „aus“)
+function applyTutorialLocks() {
+  const on = tutorialActive(tutorial);
+  const lock = (node, action, detail) => node.classList.toggle('tut-locked', on && !tutorialAllows(tutorial, action, detail));
+  for (const btn of shop.querySelectorAll('.tower-btn')) lock(btn, 'build', btn.dataset.type);
+  for (const btn of Object.values(abilityBtns)) lock(btn, 'ability');
+  lock($('start-wave'), 'startWave');
+  lock($('upgrade'), 'upgrade');
+  lock($('target-mode'), 'target');
+  lock($('sell'), 'sell');
+  lock($('ti-close'), 'close');
+}
+// Zielring und Pfeil an das Ziel legen (Kachel wie placeRing über das Canvas-Rechteck, Knöpfe über ihr Rechteck)
+function tutorialMarks() {
+  const target = tutorialTarget(tutorial);
+  if (!target) return [null, null];
+  if (target === 'tile') {
+    const cr = canvas.getBoundingClientRect();
+    if (!(cr.width > 0)) return [null, null];
+    const tile = (cr.width / VIEW_WIDTH) * TILE, c = tileCenterPx(TUT_COL, TUT_ROW, cr.width);
+    const x = cr.left + c.x, y = cr.top + c.y, d = Math.max(TUTORIAL.ringMin, TUTORIAL.ringTiles * tile);
+    return [{ kind: 'tile', left: x - d / 2, top: y - d / 2, width: d, height: d }, { x, y: y - TUTORIAL.arrowTiles * tile }];
+  }
+  const node = targetElement();
+  const r = node?.getBoundingClientRect();
+  if (!r || !(r.width > 0)) return [null, null];
+  const p = TUTORIAL.ringPad;
+  const fromLeft = target === 'startWave' && landscapeQuery.matches; // Handy quer: Home und Auto-Start bleiben frei
+  return [{ kind: 'round', left: r.left - p, top: r.top - p, width: r.width + 2 * p, height: r.height + 2 * p },
+    fromLeft ? { x: r.left, y: r.top + r.height / 2, fromLeft } : { x: r.left + r.width / 2, y: r.top }];
+}
+// Tastatur: der Fokus liegt auf dem Ziel des Schritts
+function focusTutorialTarget() {
+  if (tutorialTarget(tutorial) === 'tile') {
+    ui.hover = { col: TUT_COL, row: TUT_ROW, ok: true };
+    canvas.focus({ preventScroll: true });
+  } else if (tutorial.step === 'finish') tutorialView.nextButton()?.focus({ preventScroll: true });
+  else targetElement()?.focus({ preventScroll: true });
+}
+// Jeden Frame: Schritt weiterschalten, Box, Marken und Sperren nachführen. Hinter Menü und Spielende unsichtbar.
+function syncTutorial(dt = 0) {
+  const covered = !$('start-screen').hidden || !$('overlay').hidden;
+  if (tutorialActive(tutorial) && !covered) {
+    if (state.status !== 'playing') endTutorial(tutorial, state, ui.autoWave);
+    else if (advanceTutorial(tutorial, state, ui, dt)) {
+      if (tutorial.step === 'finish') { closeRings(); saveTutorialDone(); }
+      refreshUI();
+    }
+  }
+  const on = tutorialActive(tutorial);
+  const visible = on && !covered;
+  document.body.classList.toggle('tut-aktiv', on);
+  ui.tutorialGhost = visible && tutorial.step === 'tile' ? { col: TUT_COL, row: TUT_ROW, type: TUTORIAL.tower } : null;
+  if (!visible) {
+    if (covered) tutorialView.hide();
+    else { tutorialView.showLine(null); tutorialView.showMarks(null, null); }
+    if (tutorialStep) { tutorialStep = ''; applyTutorialLocks(); }
+    return;
+  }
+  tutorialView.showLine(tutorialLine(tutorial));
+  tutorialView.showMarks(...tutorialMarks());
+  if (tutorialStep !== tutorial.step) {
+    tutorialStep = tutorial.step;
+    applyTutorialLocks();
+    focusTutorialTarget();
+  }
+}
+// Tipp aufs Feld im Einstieg: nur die Zielkachel wirkt (Trefferzone mindestens TUTORIAL.hitMin px)
+function tutorialTap(ev) {
+  const cr = canvas.getBoundingClientRect();
+  const c = tileCenterPx(TUT_COL, TUT_ROW, cr.width);
+  const half = Math.max(TUTORIAL.hitMin, (cr.width / VIEW_WIDTH) * TILE) / 2;
+  const hit = Math.abs(ev.clientX - cr.left - c.x) <= half && Math.abs(ev.clientY - cr.top - c.y) <= half;
+  if (!tutorialTarget(tutorial) || !allowed('tile', hit)) {
+    if (tutorialTarget(tutorial) && tutorialTarget(tutorial) !== 'tile') tutorialView.nudge(targetElement());
+    return;
+  }
+  openTarget();
+}
+// Zielkachel auslösen: Bau-Ring (1a) bzw. Turm-Ring (3a)
+function openTarget() {
+  const tower = towerAt(state, TUT_COL, TUT_ROW);
+  if (tower) Object.assign(ui, { selectedTowerId: tower.id, buildType: null, pending: null, ring: null, ringPreview: null });
+  else openBuildRing(TUT_COL, TUT_ROW);
+  refreshUI();
+  syncTutorial();
+}
+
 // Für Tests und Neugierige: im Browser-Konsole `__game` eintippen.
 window.__game = () => state;
 window.__ui = ui;
@@ -371,7 +505,7 @@ for (const [id, def] of Object.entries(ABILITIES)) {
 
 // Meteor braucht ein Ziel (Zielmodus), die anderen lösen sofort aus.
 function doAbility(id) {
-  if (state.status !== 'playing') return;
+  if (state.status !== 'playing' || !allowed('ability')) return;
   if (id === 'meteor') {
     ui.aiming = aimStep(ui.aiming, 'key').aiming;
     if (ui.aiming) { ui.buildType = null; ui.selectedTowerId = null; ui.pending = null; }
@@ -411,6 +545,7 @@ $('bonus-cards').addEventListener('click', (ev) => {
 });
 
 function selectBuild(type) {
+  if (!allowed('select')) return;
   ui.aiming = false;
   ui.buildType = ui.buildType === type ? null : type;
   ui.selectedTowerId = null;
@@ -433,7 +568,7 @@ function rememberTower() {
 }
 // Bau-Ring: Turm des Typs auf der Ringkachel bauen. Zu teuer: Meldung, Ring bleibt offen.
 function buildFromRing(type) {
-  if (!ui.ring) return;
+  if (!ui.ring || !allowed('build', type)) return;
   const res = buildTower(state, type, ui.ring.col, ui.ring.row);
   if (!res.ok) flash(res.reason);
   else {
@@ -445,6 +580,7 @@ function buildFromRing(type) {
   }
   refreshUI();
   keepFocus();
+  syncTutorial();
 }
 // Ring an die Kachel (col,row) legen: ganz im sichtbaren Teil des Canvas, nicht über HUD-Leiste und runden Knöpfen.
 function placeRing(el, col, row) {
@@ -522,6 +658,7 @@ function overFlag(ev) {
   return !t.inField && flagBoxes(state).some((f) => p.x >= f.box[0] * K - pad && p.x <= f.box[2] * K + pad && p.y >= f.box[1] * K - pad && p.y <= f.box[3] * K + pad);
 }
 canvas.addEventListener('click', (ev) => {
+  if (tutorialActive(tutorial)) { tutorialTap(ev); return; }
   if (!ui.aiming && !ui.buildType && overFlag(ev)) { doStartWave(); return; }
   if (ui.aiming && !tileFromEvent(ev).inField) return; // Meteor nur aufs Feld, im Rand bleibt der Zielmodus
   const aim = aimStep(ui.aiming, 'click');
@@ -581,6 +718,7 @@ canvas.addEventListener('click', (ev) => {
 });
 canvas.addEventListener('contextmenu', (ev) => {
   ev.preventDefault();
+  if (!allowed('close')) return;
   ui.aiming = false;
   ui.buildType = null;
   closeRings();
@@ -588,10 +726,10 @@ canvas.addEventListener('contextmenu', (ev) => {
 });
 // Rechtsklick auf einen Ring schließt ihn ebenfalls; Tipp/Klick außerhalb von Ring und Spielfeld schließt
 for (const el of [shop, $('tower-info')]) {
-  el.addEventListener('contextmenu', (ev) => { ev.preventDefault(); closeRings(); refreshUI(); });
+  el.addEventListener('contextmenu', (ev) => { ev.preventDefault(); if (!allowed('close')) return; closeRings(); refreshUI(); });
 }
 document.addEventListener('pointerdown', (ev) => {
-  if (!ui.ring && ui.selectedTowerId === null) return;
+  if (tutorialActive(tutorial) || (!ui.ring && ui.selectedTowerId === null)) return;
   if (ev.target === canvas || ev.target.closest?.('.ring, #test-panel')) return;
   closeRings();
   refreshUI();
@@ -644,6 +782,7 @@ for (const [evName, on] of [['pointerenter', true], ['pointerleave', false], ['f
   $('upgrade').addEventListener(evName, () => { ui.upgradeHover = on; refreshUI(); });
 }
 $('ti-close').addEventListener('click', () => {
+  if (!allowed('close')) return;
   closeRings();
   refreshUI();
   keepFocus(); // Fokus aufs Spielfeld, nicht verloren auf body
@@ -812,6 +951,7 @@ fullscreen.onChange(() => {
 });
 
 function toggleAutoWave() {
+  if (!allowed('auto')) return;
   ui.autoWave = setAutoWave(state, !ui.autoWave);
   saveAutoWave(soundStorage(), ui.autoWave);
   flash(ui.autoWave ? 'Auto-Start an: nächste Welle startet von selbst' : 'Auto-Start aus: Welle selbst starten', 'info');
@@ -826,6 +966,7 @@ function toggleSound() {
 }
 
 function doStartWave() {
+  if (!allowed('startWave')) return;
   const res = startWave(state);
   if (!res.ok) flash(res.reason);
   // B-313 bis B-315: ab dem ersten Wellenstart gilt die Karte als gespielt (Auto-Start folgt erst danach)
@@ -835,6 +976,7 @@ function doStartWave() {
     flash(`Frühstart-Bonus: +${res.bonus} Gold`, 'info');
   }
   refreshUI();
+  syncTutorial();
 }
 // B-123: Münzen explodieren aus der Goldanzeige in alle Richtungen und fallen, dazu „+Betrag“ und Münzklang.
 // Bahnen per CSS-Variablen (Animation in style.css, ohne Bewegung bei reduced motion).
@@ -877,21 +1019,22 @@ function toggleSpeed() {
   refreshUI();
 }
 function doUpgrade() {
-  if (!ui.selectedTowerId) return;
+  if (!ui.selectedTowerId || !allowed('upgrade')) return;
   const res = upgradeTower(state, ui.selectedTowerId);
   if (!res.ok) flash(res.reason);
   refreshUI();
+  syncTutorial();
 }
 function doCycleTarget() {
   const t = state.towers.find((x) => x.id === ui.selectedTowerId);
-  if (!t) return;
+  if (!t || !allowed('target')) return;
   const next = TARGET_MODES[(TARGET_MODES.indexOf(t.targetMode) + 1) % TARGET_MODES.length];
   const res = setTargetMode(state, t.id, next);
   if (!res.ok) flash(res.reason);
   refreshUI();
 }
 function doSell() {
-  if (!ui.selectedTowerId) return;
+  if (!ui.selectedTowerId || !allowed('sell')) return;
   sellTower(state, ui.selectedTowerId);
   ui.selectedTowerId = null;
   refreshUI();
@@ -928,6 +1071,7 @@ function restart({ resume = false } = {}) {
   refreshSkins(); // Karten mit festem Skin (Weihnachtsdorf)
   applyMapHints(true);
   Object.assign(ui, { buildType: null, selectedTowerId: null, pending: null, aiming: false, hoverPx: null, speed: SPEED_STEPS[0], ring: null, ringPreview: null, upgradeHover: false, upgradePreview: null });
+  newTutorial();
   refreshUI();
 }
 
@@ -935,6 +1079,14 @@ function restart({ resume = false } = {}) {
 // Leertaste bleibt Wellenstart. Liefert true, wenn die Taste verbraucht ist.
 function fieldKey(ev) {
   if (ev.target !== canvas || state.status !== 'playing') return false;
+  if (tutorialActive(tutorial)) { // Kachelcursor bleibt auf dem Ziel, Enter löst aus
+    if (ev.key !== 'Enter' && !moveFocusTile(null, ev.key)) return false;
+    ev.preventDefault();
+    if (ev.key !== 'Enter' || tutorialTarget(tutorial) !== 'tile') { tutorialView.nudge(targetElement()); return true; }
+    openTarget();
+    (tutorial.step === 'upgrade' ? $('upgrade') : targetElement())?.focus({ preventScroll: true });
+    return true;
+  }
   const base = ui.hover ?? ui.ring ?? (ui.selectedTowerId !== null ? state.towers.find((x) => x.id === ui.selectedTowerId) : null);
   const next = moveFocusTile(base ? { col: base.col, row: base.row } : null, ev.key);
   if (next) {
@@ -985,10 +1137,11 @@ window.addEventListener('keydown', (ev) => {
   if (bonusKey?.pick) { ev.preventDefault(); doChooseBonus(bonusKey.pick); return; }
   if (bonusKey?.block) return;
   if (ev.key === 'Escape' && !soundPop.hidden) { setSoundPop(false); $('sound').focus(); return; } // B-188
+  if (ev.key === 'Escape' && tutorialActive(tutorial)) { finishTutorial(); return; } // B-329a: Überspringen
   if (fieldKey(ev)) return;
   const key = String(ev.key ?? '').toLowerCase(); // manche Ereignisse (Autofill) haben kein key
   // Enter/Leertaste auf einem Ringknopf löst den Knopf aus (nicht den Wellenstart)
-  if ((key === ' ' || key === 'enter') && ev.target.closest?.('.ring, #sound-pop')) return;
+  if ((key === ' ' || key === 'enter') && ev.target.closest?.('.ring, .alva, #sound-pop')) return;
   const type = Object.keys(TOWER_TYPES).find((t) => TOWER_TYPES[t].key === key);
   const ability = Object.keys(ABILITIES).find((a) => ABILITIES[a].key === key);
   if (type && ui.ring) buildFromRing(type); // C4: Bau-Ring offen -> diesen Typ auf der Ringkachel bauen
@@ -1402,6 +1555,7 @@ function refreshUI(warn = waveWarningView(state)) {
   $('overlay-stats').textContent = `Welle ${state.wave} · ${state.kills} Gegner besiegt`;
   if (state.status !== 'playing' && !resultSaved) saveResult();
   renderResultLines($('overlay-progress'), resultText);
+  applyTutorialLocks();
   renderNightmareEnd(state.status !== 'playing' ? winView : null, state.status !== 'playing' ? loseView : null);
 }
 
@@ -1597,7 +1751,8 @@ function frame(now) {
   const warn = waveWarningView(state);
   ui.banner = waveBannerStep(ui.banner, warn, state, dt); // B-317
   ctx.setTransform(view.sx, 0, 0, view.sy, 0, 0); // HiDPI: Canvas-Einheiten (VIEW_WIDTH x VIEW_HEIGHT) -> Geräte-px
-  ui.towerHint = !TEST_MODE && towerHintVisible(progress, state, ui); // B-313; Testseite hat immer leeren Spielstand
+  syncTutorial(dt); // B-329a
+  ui.towerHint = !TEST_MODE && !tutorialActive(tutorial) && towerHintVisible(progress, state, ui); // B-313; Testseite hat immer leeren Spielstand
   renderView(ctx, state, ui);
   drawBackdrop();
   hudTimer -= dt;
@@ -1606,6 +1761,7 @@ function frame(now) {
 }
 // Start im Hochformat: Hinweis erst hier anwenden, wenn alles initialisiert ist (vorher brach das Laden ab, z. B. ohne Vollbild-Knopf)
 if (rotateQuery.matches || fsGate) applyRotateHint();
+newTutorial(); // B-329a: erstes Spiel (auch Testseite ohne Startbildschirm)
 refreshUI();
 requestAnimationFrame(frame);
 
