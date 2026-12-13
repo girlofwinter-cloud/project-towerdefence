@@ -1225,3 +1225,9 @@ Nachtrag: Beide Albtraum-Entwürfe als Design-Artefakt (https://claude.ai/artifa
 ## 2026-12-13 · B-313 bis B-315 · Erststart ins Backlog
 - Ergebnis: nur Doku, Branch agent/backlog-erststart. Erststart am Desktop durchgespielt: Turmbau wird nirgends erklärt.
 - Entscheidungen Mensch: B-313/B-314 eintragen, dazu dünner Schleier je noch nicht gespieltem Gebiet (B-315); Schleier im Dauerzustand verworfen.
+
+## 2026-12-13 · B-313 bis B-315 · Erststart: Bau-Hinweis, "Hier starten", Schleier
+- Ergebnis: fertig, Branch agent/erststart, ein Block (Wunsch Mensch, trotz Risiko-Einträgen).
+- Tests: npm test 1133 grün, e2e 162 grün, neu tests/e2e/erststart.test.mjs 2 grün. reviewer APPROVE, tester PASS.
+- Entscheidungen Mensch: nächster Ort ohne Schleier (weicht von "je ungespieltem Gebiet" ab), Deckkraft 0,14 am Bild abgenommen. "Gespielt" = ab dem ersten Wellenstart.
+- Messung Tool-Aufrufe: main 19 + Abschluss, developer 15, tester 24, reviewer 7.

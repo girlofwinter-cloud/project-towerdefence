@@ -16,7 +16,7 @@ import { unlockAudio, setSoundOn, setVolumes, playSound, updateMusic } from './a
 import { createKeyCode, createTapCode, loadSecretOpen, saveSecretOpen } from './secret.js';
 import { setEnemySkin, skinSet } from './skins.js';
 import { inSkinWindow, availableSkins, unlockSkinsForWin, nextSkin, chosenSkin, saveChosenSkin } from './skin-switch.js';
-import { setNightmareOpenAll, loadProgress, saveProgress, recordResult, isSiteOpen, newlyOpenedSites, isNightmareUnlocked, nightmareResultLines, nightmareProgress, mapProgress, starText, resultLines, siteStartMap, siteAfterResult, starsFor, MAP_ORDER, endlessProgress, endlessUnlocked, recordEndlessBadge } from './progress.js';
+import { setNightmareOpenAll, loadProgress, saveProgress, recordResult, isSiteOpen, newlyOpenedSites, isNightmareUnlocked, nightmareResultLines, nightmareProgress, mapProgress, starText, resultLines, siteStartMap, siteAfterResult, starsFor, MAP_ORDER, endlessProgress, endlessUnlocked, recordEndlessBadge, markPlayed, markTowerBuilt, towerHintVisible } from './progress.js';
 import { saveRun, loadRun, clearRun, hasRun, markWaveStarted } from './endless-save.js';
 import { mountStartScreen, mountCosmeticsMenu, endView, starsHtml, STAR_COUNT, nightmareWinView, nightmareLoseView, loseRingSvg, mapSelectOptions, mapSelectValue, parseMapSelectValue, endlessResultLines, endlessMilestoneText, confirmLeaveText } from './screens.js';
 import { activeCosmetics } from './cosmetics.js';
@@ -413,6 +413,10 @@ function closeRings() {
 function openBuildRing(col, row) {
   Object.assign(ui, { ring: { col, row }, ringPreview: null, selectedTowerId: null, buildType: null, pending: null });
 }
+// B-313: erster Turm, Erststart-Hinweis nie wieder zeigen (Testseite: kein Speicher)
+function rememberTower() {
+  if (markTowerBuilt(progress)) saveProgress(getStorage(), progress);
+}
 // Bau-Ring: Turm des Typs auf der Ringkachel bauen. Zu teuer: Meldung, Ring bleibt offen.
 function buildFromRing(type) {
   if (!ui.ring) return;
@@ -420,6 +424,7 @@ function buildFromRing(type) {
   if (!res.ok) flash(res.reason);
   else {
     if (res.tower.overheated) flash(`${overheatNote(res.tower)} (neben Lava)`, 'info'); // B-030
+    rememberTower();
     ui.ring = null;
     ui.ringPreview = null;
     if (lastPointerType !== 'mouse') ui.hover = null;
@@ -542,6 +547,7 @@ canvas.addEventListener('click', (ev) => {
       const res = buildTower(state, ui.buildType, col, row);
       if (!res.ok) flash(res.reason);
       else if (res.tower.overheated) flash(`${overheatNote(res.tower)} (neben Lava)`, 'info'); // B-030
+      if (res.ok) rememberTower();
       if (touch) ui.hover = null;
     }
   } else if (check.ok && ui.selectedTowerId !== null) {
@@ -800,6 +806,8 @@ function toggleSound() {
 function doStartWave() {
   const res = startWave(state);
   if (!res.ok) flash(res.reason);
+  // B-313 bis B-315: ab dem ersten Wellenstart gilt die Karte als gespielt (Auto-Start folgt erst danach)
+  else if (markPlayed(progress, state.mapId)) saveProgress(getStorage(), progress);
   if (res.ok && res.bonus > 0) {
     coinBurst(res.bonus);
     flash(`Frühstart-Bonus: +${res.bonus} Gold`, 'info');
@@ -1368,6 +1376,7 @@ function frame(now) {
   updateMusic({ status: state.status, paused: state.paused, mapId: state.mapId, mode: state.mode, menu, event: inSkinWindow('weihnacht') }); // Event: Weihnachtsmusik im Startmenü
   ui.messageTtl -= dt;
   ctx.setTransform(view.sx, 0, 0, view.sy, 0, 0); // HiDPI: Canvas-Einheiten (VIEW_WIDTH x VIEW_HEIGHT) -> Geräte-px
+  ui.towerHint = towerHintVisible(progress, state, ui); // B-313
   renderView(ctx, state, ui);
   drawBackdrop();
   hudTimer -= dt;

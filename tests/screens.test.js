@@ -1353,3 +1353,22 @@ test('B-311c Akt II: ansehbar ohne Fortschritt, Albtraum nur mit 3 Sternen, „S
   assert.ok(all.places.filter((x) => x.id !== 'xmas').every((x) => x.status === 'open'));
   assert.equal(all.places.find((x) => x.id === 'xmas').status, 'locked');
 });
+
+test('B-314 worldView: „Hier starten“ nur vor dem ersten Spiel, danach „Weiter hier“', () => {
+  const next = (p) => { const v = worldView(p); return v.places.find((x) => x.id === v.next); };
+  assert.equal(next(emptyProgress()).tag, 'Hier starten');
+  assert.match(next(emptyProgress()).label, /Hier starten$/);
+  assert.equal(next({ maps: {}, lastMap: ROUTE[0] }).tag, 'Hier starten', 'Auswählen zählt nicht');
+  assert.equal(next({ maps: { [ROUTE[0]]: { bestWave: 0, stars: 0 } } }).tag, 'Weiter hier');
+});
+
+test('B-315 worldView: Schleier nur an nie gespielten Orten (auch Event/Special) außer dem nächsten, nie in Akt II', () => {
+  const fresh = worldView(emptyProgress());
+  assert.deepEqual(fresh.places.filter((p) => !p.veil).map((p) => p.id), [fresh.next]);
+  const v = worldView({ maps: { meadow: { bestWave: 0, stars: 0 } }, nightmare: { race: { bestWave: 2 } }, endless: { xmas: { bestWave: 2 } } });
+  assert.deepEqual(v.places.filter((p) => !p.veil).map((p) => p.id).sort(), [...new Set(['meadow', 'race', 'xmas', v.next])].sort());
+  const later = worldView(wonMaps(ROUTE[0]));
+  assert.equal(later.places.find((p) => p.id === later.next).veil, false, 'nächster Ort ohne Schleier, auch ungespielt');
+  assert.ok(worldView(emptyProgress(), { act: 2 }).places.every((p) => !p.veil));
+});
+

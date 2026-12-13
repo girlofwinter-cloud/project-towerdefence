@@ -653,3 +653,28 @@ Reihenfolge: B-287a, dann B-287b und B-287c (ein Block möglich). Bauvorlage: `d
 ### B-312a: SVG-Szenen als PNG exportieren
 - Status: fertig (12.12.2026), Teil von B-312.
 - Gemeinsames snap.mjs mit README, optionalem Ausschnitt und Skalierung. Eiswelt vollständig und im vergrößerten Ausschnitt bytegleich mit dem bisherigen Export.
+
+### B-313: Erststart: Hinweis, wie man einen Turm baut
+- Status: fertig (13.12.2026)
+- Aufwand: S
+- Idee: Beim allerersten Spiel sieht man nur "Welle 1 starten", die Türme erscheinen erst nach einem Klick auf die Wiese. Ein pulsierender Bauplatz mit "Hier tippen und Turm bauen" zeigt den Weg; kein ganzes Tutorial.
+- Akzeptanzkriterien:
+  - Hinweis erscheint nur, solange noch nie ein Turm gebaut wurde, und verschwindet nach dem ersten Turm dauerhaft (Test).
+  - Er verhindert weder Bauen noch Wellenstart; alte Spielstände mit Fortschritt sehen ihn nicht.
+  - Desktop und Handy quer (844x390) lesbar; reduced motion ohne Pulsieren.
+
+### B-314: Weltkarte: "Hier starten" beim ersten Mal
+- Status: fertig (13.12.2026)
+- Aufwand: S
+- Idee: Solange noch nichts gespielt wurde, steht an der Wiese "Hier starten" statt "Weiter hier".
+- Akzeptanzkriterien:
+  - Leerer Spielstand: "Hier starten"; sobald etwas gespielt wurde: "Weiter hier" (Test).
+
+### B-315: Weltkarte: dünner Schleier über jedem noch nicht gespielten Gebiet
+- Status: fertig (13.12.2026); der nächste Ort bleibt ohne Schleier, Deckkraft 0,14 am Bild abgenommen (Mensch 13.12.)
+- Aufwand: M
+- Idee: Jedes Gebiet, das noch nie gespielt wurde, behält seinen eigenen dünnen Schleier über dem Land ringsum; beim gespielten Gebiet ist das Land klar. Ortsbilder, Plaketten und Wolken bleiben klar darüber. Nur sehr schwach: 0,18 Deckkraft über alles hat dem Menschen schon zu stark verblasst (13.12.).
+- Akzeptanzkriterien:
+  - Schleier je Ort, nur solange dort noch nie gespielt wurde (auch ohne Sieg zählt als gespielt), nur in Akt I (Test).
+  - Weiche Ränder, keine sichtbaren Kreise oder Kanten zwischen den Gebieten.
+  - Mensch nimmt Stärke und Ausdehnung vor dem Merge am Bild ab.

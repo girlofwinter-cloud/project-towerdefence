@@ -1585,6 +1585,12 @@ export const WORLD_FREE = [
   { id: 'frei-sued', at: [1515, 718], scale: 0.8, haze: true },
   { id: 'frei-west', at: [935, 545], scale: 0.8, haze: true },
 ];
+// B-313: Erststart-Hinweis am Bauplatz (reine Optik, Maße in Canvas-px; fontCompact für Touch, dort ist der Canvas verkleinert)
+export const TOWER_HINT = {
+  font: 20, fontCompact: 28, pad: 12, gap: 14, radius: 12, line: 3, tail: 9,
+  ring: 4, pulse: 0.14, period: 1.4, // Markierung: Strichbreite, Anteil des Pulsierens, Takt in s
+  paper: '#f6e7c3', ink: '#2b1a10', mark: '#ffe266', fill: 'rgba(255,226,102,0.35)', // paper-a, ink, hl
+};
 // B-311c: Maße der Weltkarte (reine Optik). safe = Szene-Ausschnitt, der immer ganz ins Fenster passt (Mitte = center),
 // yOff = Versatz der viewBox (0 -100 2400 1200). sizes je Gerät: k = Schild-Maßstab, card = Breite der Ort-Tafel (px).
 export const WORLD_VIEW = {
@@ -1598,6 +1604,10 @@ export const WORLD_VIEW = {
   hitW: 240, hitMinW: 50, hitMinH: 60, // Treffer eines Orts: Breite in Szene-Einheiten, Mindestmaße in px
   flag: { dx: -112, dy: 10, scale: 0.8, deg: 4, period: 1.8 }, // Siegesfahne an geschafften Orten
   wagon: { scale: 0.85, lift: 3, period: 0.6 }, // Planwagen vor dem offenen Ort
+  // B-315: Pergament-Dunst über noch nie gespielten Orten (Akt I). alpha = Deckkraft der ganzen Ebene; rx/ry/dy = Ellipse
+  // um den Ort (Szene-Einheiten, mal Maßstab des Orts); core = voll deckender Anteil des Radius; clear = Anteil, den
+  // ein gespielter Ort aus den Nachbar-Schleiern freiräumt.
+  veil: { color: '#f6efdc', alpha: 0.14, rx: 280, ry: 200, dy: -30, core: 0.4, clear: 0.8 },
   beacon: { dx: -112, dy: 10, scale: 0.8 }, // Akt II: Leuchtfeuer statt Fahne an befreiten Orten
   torch: { flicker: 0.9 }, // Akt II: Fackelweg
   // Akt II: Drache Glimmer kreist über dem Vulkan und speit Feuer (keys: Anteil des Takts -> [Deckkraft, Maßstab])
