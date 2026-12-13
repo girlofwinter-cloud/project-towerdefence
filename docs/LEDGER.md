@@ -1427,3 +1427,7 @@ npm test: 1187 grün.
 ## 2026-12-13 · B-329 · Alva am Spielende (designer, developer, reviewer)
 - Ergebnis: Alva mit 10 abgenommenen Sätzen neben der Ergebniskarte (Sieg und Niederlage), Boss-Marke in der Logik, Drittel-Grenzen; Merge bei grüner CI freigegeben (Mensch).
 - Tests: npm test 1196/1196, e2e 194/194; Reviewer APPROVE. Offen: Skin-Hinweis beim Normal-Sieg unsichtbar (eigene Sitzung vorgeschlagen).
+
+## 2026-12-13 · B-311d · Alvas Story-Tafeln (Orchestrator)
+- Ergebnis: vor dem ersten Start und nach dem ersten Sieg erzählt Alva auf der Weltkarte (vorhandene Sprachbox), "Geschichte lesen" in der Ort-Tafel; "Alva aus" schaltet das Automatische ab; im automatisierten Browser nur mit ?geschichte.
+- Tests: npm test 1199/1199, e2e 194/194, Screenshots 1280x800 und 667x375. Offen: Spieltest und Merge (Mensch); Sternziel zeigt "Welle undefined" (Altfehler).

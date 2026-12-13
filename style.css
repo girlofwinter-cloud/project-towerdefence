@@ -1738,6 +1738,13 @@ body.on-start .help-pop { top: auto; right: auto; left: 0; bottom: 58px; }
 /* Handy: verdeckte Orte in Akt II ohne leere Abzeichen-Reihe, sonst stoßen die Schilder aneinander */
 :is(#start-screen[data-size="quer"], #start-screen[data-size="klein"]).act2 .world-place.st-locked .wp-stars { display: none; }
 
+/* B-311d: Story-Tafel über der Weltkarte (Ebene fängt Klicks ab, kein Abdunkeln) und „Geschichte lesen“ */
+#world-story { position: fixed; inset: 0; z-index: 30; }
+#world-story[hidden] { display: none; }
+body:has(#world-story:not([hidden])) .top-buttons { visibility: hidden; } /* lägen sonst auf der Sprachbox */
+#world-card .wc-story { display: inline-flex; align-items: center; min-height: 44px; padding: 0 2px; border: 0; background: none; cursor: pointer;
+  font: 15px/1 var(--display); color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+
 /* ---------- B-329a: geführter Einstieg (docs/design/export/einstieg/einstieg.css, unverändert) ---------- */
 /* Sprachbox und Führung (B-329). Tokens: --ink --cream --paper-a --paper-b --wood-a --wood-b --gold --hl --display */
 .alva { --a: clamp(1px, min(.125vh, .078125vw), 1.35px); --fh: calc(300 * var(--a)); --fl: calc(12 * var(--a));

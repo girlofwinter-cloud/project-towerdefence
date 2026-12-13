@@ -368,7 +368,7 @@ Sieg auf der Event-Karte im Zeitfenster schaltet den Satz dauerhaft frei (`SKIN_
 - Akzeptanzkriterien: ganze Karte ohne Scrollen bei 1280x800, 844x390, 667x375, breite Fenster ohne leere Ränder; höchstens 2 Klicks bis "Spielen"; reduced motion stoppt Animationen; Screenshot neben Fläche V3. e2e zu Regal/Kartenblatt müssen umgestellt werden: vorher Mensch fragen (Regel 2).
 
 ### B-311d: Weltkarte: Story-Tafeln im Spielablauf
-- Status: offen, Reihenfolge 4 (nach B-311a und B-311c)
+- Status: im PR (13.12.), Spieltest und Merge-Entscheidung beim Menschen. Umgesetzt mit Alvas Sprachbox statt gemalter Story-Tafel mit Bild; die Wende-Tafel bleibt bei B-311e.
 - Aufwand: M
 - Idee: Story-Tafel (Bild + Text, "Weiter"/"Überspringen") beim ersten Start eines Orts und nach dem ersten Sieg; am Ort über "Geschichte lesen" nachlesbar; gesehen-Status im Fortschritt.
 - Zusatz (Mensch 13.12.): Erzählerin ist Alva (B-329, `docs/design/export/erzaehlerin/`), große Halbfigur mit Sprachbox auf dem Startbildschirm.

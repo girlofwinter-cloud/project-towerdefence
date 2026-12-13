@@ -60,6 +60,19 @@ export function markEnemiesSeen(progress, types) {
   progress.seenEnemies = [...(progress.seenEnemies ?? []), ...fresh];
   return true;
 }
+// B-311d: Story-Tafeln. storyDue = Ort, dessen Tafel nach dem ersten Sieg noch aussteht. Rückgabe wie markPlayed.
+export const storySeen = (progress, id, moment) => !!progress.seenStory?.includes(`${id}:${moment}`);
+export function markStoryDue(progress, id) {
+  if (storySeen(progress, id, 'after') || progress.storyDue === id) return false;
+  progress.storyDue = id;
+  return true;
+}
+export function markStorySeen(progress, id, moment) {
+  if (moment === 'after' && progress.storyDue === id) delete progress.storyDue;
+  if (storySeen(progress, id, moment)) return false;
+  progress.seenStory = [...(progress.seenStory ?? []), `${id}:${moment}`];
+  return true;
+}
 // Alte Spielstände mit Fortschritt (ohne towerBuilt) brauchen den Hinweis nicht.
 export function needsTowerHint(progress) {
   return progress.towerBuilt === false || (progress.towerBuilt === undefined && !hasPlayedAny(progress));
@@ -81,6 +94,11 @@ export function sanitizeProgress(raw) {
     const seen = Object.keys(ENEMY_TYPES).filter((type) => raw.seenEnemies.includes(type));
     if (seen.length) progress.seenEnemies = seen;
   }
+  if (isObj && Array.isArray(raw.seenStory)) { // B-311d
+    const seen = MAP_ORDER.flatMap((id) => [`${id}:before`, `${id}:after`]).filter((key) => raw.seenStory.includes(key));
+    if (seen.length) progress.seenStory = seen;
+  }
+  if (isObj && MAP_ORDER.includes(raw.storyDue)) progress.storyDue = raw.storyDue;
   const maps = isObj ? raw.maps : null;
   if (!maps || typeof maps !== 'object' || Array.isArray(maps)) return progress;
   for (const id of MAP_ORDER) {
