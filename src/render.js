@@ -1,5 +1,6 @@
 // Zeichnet den Spielzustand auf ein Canvas. Keine Spiel-Logik hier!
-import { COAST_GREY, COLS, ROWS, TILE, WIDTH, HEIGHT, FRAME_MARGIN, VIEW_WIDTH, VIEW_HEIGHT, TOWER_TYPES, MAPS, MAX_WAVES, PAINTED_STYLE, ABILITIES, RANGE_STYLE, SNOW_LIGHT, PIRATE_MOTION, RING_MENU, SELECT_RING, WATER_STYLE, LAVA_STYLE, ENEMY_STYLE, NM_ENEMY_STYLE, TUNNEL_STYLE } from './config.js';
+import { COAST_GREY, GREY_GRAVEL, GREY_PIT, COLS, ROWS, TILE, WIDTH, HEIGHT, FRAME_MARGIN, VIEW_WIDTH, VIEW_HEIGHT, TOWER_TYPES, MAPS, MAX_WAVES, PAINTED_STYLE, ABILITIES, RANGE_STYLE, SNOW_LIGHT, PIRATE_MOTION, RING_MENU, SELECT_RING, WATER_STYLE, LAVA_STYLE, ENEMY_STYLE, NM_ENEMY_STYLE, TUNNEL_STYLE, TOWER_HINT } from './config.js';
+import { towerHintTile } from './hud.js';
 import { towerStats, enemyPath, tunnelExitWarnings, inBoatWater } from './game.js';
 import { shd } from './draw-utils.js';
 import { buildPaintedSvg, buildPaintedScene, rasterizePainted, canRasterize, extentOf, paletteFor } from './render-painted.js';
@@ -18,6 +19,7 @@ import { withAlpha } from './svg-figure.js';
 import { lavaGeometry, lavaGlowSpots, drawLavaGlow } from './render-lava.js';
 import { drawXmasMotion } from './painted-weihnacht.js';
 import { drawForkMotion } from './painted-fork.js';
+import { buildMantaSprites, drawMantaMotion } from './painted-manta-motion.js';
 import { drawMeadowMotion } from './painted-meadow.js';
 import { drawIceMotion } from './painted-ice.js';
 import { drawVolcanoMotion } from './painted-volcano.js';
@@ -229,6 +231,7 @@ export function drawSideMotion(ctx, state, ui) {
     }
     drawPirateMotion(ctx, now() / 1000, !!(ui && ui.reducedMotion), sharkBiteOf(state), look); // B-289: Kringel im Rand
   }
+  if (painted?.status === 'ready' && painted.sprites) drawMantaMotion(ctx, painted.sprites, now() / 1000, !!(ui && ui.reducedMotion)); // Manta Bay im Rand
   if (MAPS[state.mapId]?.theme?.painted?.scene === 'coast' && painted?.status === 'ready') drawCoastMotion(ctx, now() / 1000, !!(ui && ui.reducedMotion), look === 'nightmare'); // B-298: Boote, Möwen, Rauch im Rand
   if (MAPS[state.mapId]?.theme?.painted?.scene === 'fork' && painted?.status === 'ready') drawForkMotion(ctx, now() / 1000, !!(ui && ui.reducedMotion), look === 'nightmare'); // Erntefest: Mühle, Rauch, Fahnen, Lampions im Rand
   if (MAPS[state.mapId]?.theme?.painted?.scene === 'meadow' && painted?.status === 'ready') drawMeadowMotion(ctx, now() / 1000, !!(ui && ui.reducedMotion), look === 'nightmare', !!ui?.compactMotion); // Wiese neu: Mühlrad, Schaukel, Falter, Glitzer im Rand
@@ -281,12 +284,23 @@ function paintedFor(state, ctx) {
       // B-289: Karten mit fertiger Szene-SVG (theme.painted.scene) zeichnen diese direkt, sonst gebaute Szene als Bild
       const sceneName = MAPS[id].theme.painted.scene && sceneFor(MAPS[id].theme.painted.scene, e.look); // B-291: Albtraum-Szene
       const full = { width: w + x.l + x.r, height: h + x.t + x.b };
+      const split = MAPS[id].theme.painted.builder === 'manta' ? { sprites: [], top: '', defs: '', shared: '' } : null; // Manta Bay: bewegliche Teile getrennt
+      const svgExt = { l: x.l * kx, t: x.t * ky, r: x.r * kx, b: x.b * ky };
+      let sprites = null;
       (sceneName ? rasterizeScene(sceneName, full, size, e.scene.flags)
-        : rasterizePainted(buildPaintedSvg(state, { scene: e.scene, ext: { l: x.l * kx, t: x.t * ky, r: x.r * kx, b: x.b * ky } }), full))
+        : rasterizePainted(buildPaintedSvg(state, { scene: e.scene, ext: svgExt, split }), full))
+        .then(async (cv) => {
+          if (split && cv) {
+            const k = 57 / TILE; // Spiel-px -> Entwurfs-px
+            const view = { x: -(FRAME_MARGIN + svgExt.l) * k, y: -(FRAME_MARGIN + svgExt.t) * k, w: (VIEW_WIDTH + svgExt.l + svgExt.r) * k, h: (VIEW_HEIGHT + svgExt.t + svgExt.b) * k };
+            sprites = await buildMantaSprites(split, view, cv);
+          }
+          return cv;
+        })
         .then((cv) => {
           if (e.loading !== key) return; // inzwischen andere Größe angefordert
           e.loading = null;
-          if (cv) { e.canvas = cv; e.key = key; e.size = size; e.status = 'ready'; e.failedKey = null; } else { e.failedKey = key; if (!e.canvas) e.status = 'failed'; }
+          if (cv) { e.sprites = sprites; e.canvas = cv; e.key = key; e.size = size; e.status = 'ready'; e.failedKey = null; } else { e.failedKey = key; if (!e.canvas) e.status = 'failed'; }
         })
         .catch(() => { if (e.loading !== key) return; e.loading = null; e.failedKey = key; if (!e.canvas) e.status = 'failed'; });
     }
@@ -363,6 +377,7 @@ export function render(ctx, state, ui) {
   drawParticles(ctx);
   for (const fx of state.effects) drawEffectOver(ctx, fx, reduced, wailGlow);
   drawMasterOver(ctx, state, reduced); // Gewitter, Aufstieg, Treffer-Sterne, Zielstrahl, Marken
+  if (ui?.towerHint) drawTowerHint(ctx, state, ui); // B-313: über allem, nur Zeichnung (blockiert nichts)
   if (shaking) ctx.restore();
 }
 
@@ -377,6 +392,12 @@ function glowSpotsFor(state) {
   return glowCache.get(state.mapId);
 }
 
+// Ruhige Fläche statt Ersatzzeichnung, solange das gemalte Bild lädt (nur Karten mit theme.painted.loading);
+// schlägt das Laden fehl, zeichnet die Ersatzzeichnung, damit man Weg und Hindernisse sieht.
+export function loadingFill(mapId, status) {
+  return status === 'loading' ? MAPS[mapId]?.theme?.painted?.loading ?? null : null;
+}
+
 function drawGround(ctx, state, reduced = false, compact = false) {
   const painted = paintedFor(state, ctx);
   if (painted) {
@@ -385,7 +406,11 @@ function drawGround(ctx, state, reduced = false, compact = false) {
     if (pirates && hasUnderlay(pirates)) drawUnderlay(ctx, pirates, now() / 1000, reduced);
     drawPainted(ctx, painted); // Bild enthält Feld und Rand (HiDPI: in Geräte-px gerastert)
     if (!reduced && state.lava?.size && !MAPS[state.mapId]?.theme?.painted?.scene) drawLavaGlow(ctx, glowSpotsFor(state), (typeof performance !== 'undefined' ? performance.now() : 0) / 1000);
-  } else drawGroundPlain(ctx, state);
+  } else {
+    const fill = loadingFill(state.mapId, paintedStatus(state.mapId));
+    if (fill) { ctx.fillStyle = fill; ctx.fillRect(-FRAME_MARGIN, -FRAME_MARGIN, VIEW_WIDTH, VIEW_HEIGHT); } else drawGroundPlain(ctx, state);
+  }
+  if (painted?.sprites) drawMantaMotion(ctx, painted.sprites, now() / 1000, reduced); // Manta Bay: Meer, Palmen, Fahnen
   if (MAPS[state.mapId]?.theme?.painted?.scene === 'coast') { if (painted) drawCoastMotion(ctx, now() / 1000, reduced); else drawCoastGrey(ctx, state); } // B-298: Szene mit Figuren, solange sie lädt grauer Rückfall
   if (MAPS[state.mapId]?.theme?.painted?.scene === 'fork' && painted) drawForkMotion(ctx, now() / 1000, reduced, paintLook === 'nightmare'); // Erntefest: Figuren über der Szene
   if (MAPS[state.mapId]?.theme?.painted?.scene === 'meadow' && painted) drawMeadowMotion(ctx, now() / 1000, reduced, paintLook === 'nightmare', compact); // Wiese neu: Figuren über der Szene
@@ -477,8 +502,38 @@ function drawGroundPlain(ctx, state) {
   };
   tiles(state.water, WATER_STYLE.water);
   tiles(state.lava, LAVA_STYLE.lava);
-  tiles(state.blocked, pal.path[3]);
+  tiles(state.gravel, GREY_GRAVEL);
+  tiles(state.blocked, MAPS[state.mapId]?.greyPath ?? pal.path[3]);
   tiles(state.obstacles, pal.rock[0]);
+  const pit = MAPS[state.mapId]?.pit;
+  if (pit) drawPitGrey(ctx, pit);
+}
+
+// Graue Boxengasse: Gasse parallel zur Geraden darüber mit schräger Ein- und Ausfahrt, darunter eine Box je Kachel
+function drawPitGrey(ctx, { row, from, to }) {
+  const x0 = from * TILE, x1 = (to + 1) * TILE, y = row * TILE;
+  ctx.save();
+  ctx.fillStyle = GREY_PIT.lane;
+  ctx.beginPath();
+  ctx.moveTo(x0 - TILE, y);
+  ctx.lineTo(x1 + TILE, y);
+  ctx.lineTo(x1, y + TILE);
+  ctx.lineTo(x0, y + TILE);
+  ctx.fill();
+  ctx.strokeStyle = GREY_PIT.line;
+  ctx.lineWidth = GREY_PIT.width;
+  ctx.beginPath();
+  ctx.moveTo(x0, y);
+  ctx.lineTo(x1, y);
+  ctx.stroke();
+  ctx.fillStyle = GREY_PIT.box;
+  for (let c = from; c <= to; c++) ctx.fillRect(c * TILE + TILE * 0.1, y + TILE * 1.15, TILE * 0.8, TILE * 0.7);
+  ctx.fillStyle = GREY_PIT.line;
+  ctx.font = `${Math.round(GREY_PIT.font * TILE)}px "Lilita One", sans-serif`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('BOXENGASSE', (x0 + x1) / 2, y + TILE / 2);
+  ctx.restore();
 }
 
 // ---------- B-282: Tunnel ----------
@@ -636,6 +691,54 @@ function drawTunnelPlain(ctx, spans) {
 // An im Albtraum oder mit ui.night (Nacht-Look, B-185 schaltet ihn im Normalmodus als Belohnung ein).
 export function nightOn(state, ui) {
   return state?.mode === 'nightmare' || !!ui?.night;
+}
+
+// B-313: Erststart-Hinweis: pulsierender Bauplatz mit Pergament-Schild darüber (bei Platzmangel darunter)
+export const TOWER_HINT_TEXT = 'Hier tippen und Turm bauen';
+export function drawTowerHint(ctx, state, ui, time = now() / 1000) {
+  const tile = towerHintTile(state);
+  if (!tile) return;
+  const H = TOWER_HINT;
+  const x = (tile.col + 0.5) * TILE;
+  const y = (tile.row + 0.5) * TILE;
+  const wave = ui.reducedMotion ? 0 : (1 - Math.cos((time / H.period) * Math.PI * 2)) / 2;
+  const size = TILE * (1 + H.pulse * wave);
+  ctx.save();
+  ctx.fillStyle = H.fill;
+  ctx.fillRect(x - size / 2, y - size / 2, size, size);
+  ctx.lineJoin = 'round';
+  for (const [color, width] of [[H.ink, H.ring + 2 * H.line], [H.mark, H.ring]]) {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    ctx.strokeRect(x - size / 2, y - size / 2, size, size);
+  }
+  const font = ui.compactMotion ? H.fontCompact : H.font;
+  ctx.font = `${font}px "Lilita One", "Trebuchet MS", sans-serif`;
+  const w = (ctx.measureText(TOWER_HINT_TEXT)?.width ?? TOWER_HINT_TEXT.length * font * 0.5) + 2 * H.pad;
+  const h = font + 2 * H.pad;
+  const above = y - TILE / 2 - H.gap - h >= 0;
+  const top = above ? y - TILE / 2 - H.gap - h : y + TILE / 2 + H.gap;
+  const left = Math.max(0, Math.min(WIDTH - w, x - w / 2));
+  const edge = above ? top + h : top; // Kante zum Bauplatz hin, dort sitzt die Spitze
+  const tip = edge + (above ? H.tail : -H.tail);
+  ctx.fillStyle = H.paper;
+  ctx.strokeStyle = H.ink;
+  ctx.lineWidth = H.line;
+  ctx.beginPath();
+  ctx.roundRect(left, top, w, h, H.radius);
+  ctx.fill();
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(x - H.tail, edge);
+  ctx.lineTo(x, tip);
+  ctx.lineTo(x + H.tail, edge);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = H.ink;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(TOWER_HINT_TEXT, left + w / 2, top + h / 2);
+  ctx.restore();
 }
 
 function drawHover(ctx, state, ui) {

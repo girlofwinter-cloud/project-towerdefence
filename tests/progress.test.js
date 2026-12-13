@@ -882,3 +882,46 @@ test('B-311b Sternzähler zählt nur den Hauptweg, allOpen öffnet alle Orte', (
   assert.equal(isSiteOpen(emptyProgress(), 'gibtsnicht', WORLD_ROUTE, true), false);
   assert.equal(isSiteOpen(wonSites('meadow'), 'ice', [], false), false);
 });
+
+// ---------- B-313: Erststart ----------
+import { hasPlayed, hasPlayedAny, markPlayed, markTowerBuilt, needsTowerHint, towerHintVisible, sanitizeProgress as clean } from '../src/progress.js';
+
+test('B-313 gespielt: Eintrag in maps, nightmare oder endless zählt, lastMap nicht', () => {
+  assert.equal(hasPlayedAny({ maps: {}, lastMap: 'meadow' }), false);
+  assert.equal(hasPlayed({ maps: {}, lastMap: 'meadow' }, 'meadow'), false);
+  for (const p of [{ maps: { ice: {} } }, { maps: {}, nightmare: { ice: {} } }, { maps: {}, endless: { ice: {} } }]) {
+    assert.ok(hasPlayed(p, 'ice') && hasPlayedAny(p) && !hasPlayed(p, 'meadow'));
+  }
+});
+
+test('B-313 Wellenstart zählt als gespielt und übersteht das Bereinigen; der Turm-Hinweis bleibt bis zum ersten Turm', () => {
+  const p = { maps: {} };
+  assert.equal(needsTowerHint(p), true);
+  assert.equal(markPlayed(p, 'meadow'), true);
+  assert.equal(markPlayed(p, 'meadow'), false, 'kein zweites Speichern');
+  const loaded = clean(JSON.parse(JSON.stringify(p)));
+  assert.ok(hasPlayed(loaded, 'meadow'));
+  assert.equal(needsTowerHint(loaded), true, 'noch nie gebaut: auch nach dem Neuladen');
+  assert.equal(markTowerBuilt(loaded), true);
+  assert.equal(needsTowerHint(clean(JSON.parse(JSON.stringify(loaded)))), false, 'dauerhaft weg');
+});
+
+test('B-313 towerBuilt bleibt auch ohne maps erhalten; alte Spielstände sehen keinen Hinweis', () => {
+  assert.equal(clean({ towerBuilt: true }).towerBuilt, true);
+  assert.equal(needsTowerHint(clean({ towerBuilt: true })), false);
+  assert.equal(needsTowerHint(clean({ maps: { meadow: { bestWave: 3, stars: 0 } } })), false);
+  const old = clean({ maps: { meadow: { bestWave: 3, stars: 0 } } });
+  markPlayed(old, 'ice');
+  assert.equal(needsTowerHint(old), false);
+});
+
+test('B-313 Sichtbarkeit: nicht bei offenem Ring, Spielende oder stehendem Turm', () => {
+  const state = { status: 'playing', towers: [] };
+  const ui = { ring: null, selectedTowerId: null };
+  assert.equal(towerHintVisible({ maps: {} }, state, ui), true);
+  assert.equal(towerHintVisible({ maps: {} }, state, { ...ui, ring: { col: 1, row: 1 } }), false);
+  assert.equal(towerHintVisible({ maps: {} }, { ...state, status: 'lost' }, ui), false);
+  assert.equal(towerHintVisible({ maps: {} }, { ...state, towers: [{}] }, ui), false);
+  assert.equal(towerHintVisible({ maps: {}, towerBuilt: true }, state, ui), false);
+});
+

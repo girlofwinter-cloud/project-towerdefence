@@ -1,7 +1,7 @@
 // B-311c: Weltkarte, reine Ansichtsdaten (ohne DOM, in Node testbar): Zustand je Ort, Lage auf dem Bildschirm, Ort-Tafel.
 // Maße aus WORLD_VIEW (config.js), Bauvorlage docs/design/elemente/Start-Weltkarte.md.
 import { WORLD_ROUTE, WORLD_FREE, WORLD_VIEW, MAPS, MAX_WAVES, STAR_LIVES_SHARE, BADGE_TIERS } from './config.js';
-import { mapProgress, isSiteOpen, nextSite, routeStars, isNightmareUnlocked, nightmareProgress, endlessUnlocked, badgeCount, BADGE_MAX, NIGHTMARE_MAP_ORDER, ENDLESS_MAP_ORDER } from './progress.js';
+import { mapProgress, isSiteOpen, nextSite, routeStars, isNightmareUnlocked, nightmareProgress, endlessUnlocked, badgeCount, BADGE_MAX, NIGHTMARE_MAP_ORDER, ENDLESS_MAP_ORDER, hasPlayed, hasPlayedAny } from './progress.js';
 import { WORLD_STORY } from './world-story.js';
 
 const MAX_STARS = STAR_LIVES_SHARE.length;
@@ -9,7 +9,7 @@ const MAX_STARS = STAR_LIVES_SHARE.length;
 export const WORLD_SUB = {
   meadow: 'Lindenbach', ice: 'Eishafen Frostmark', volcano: 'Drachenhort von Glutfels', graveyard: 'Im Dunkelwald',
   fork: 'Dorf Goldähr', mine: 'Im Grauen Hochland', coast: 'Burg am Kap', pirates: 'Vor der Westküste',
-  xmas: 'Insel Tannenlicht', race: 'Bonus-Karte im Südmeer',
+  xmas: 'Insel Tannenlicht', race: 'Bonus-Karte im Südmeer', manta: 'Bonus-Karte in der Mantabucht',
 };
 const firstSentence = (text) => String(text ?? '').match(/^.*?[.!?](?=\s|$)/)?.[0] ?? '';
 
@@ -18,17 +18,18 @@ const firstSentence = (text) => String(text ?? '').match(/^.*?[.!?](?=\s|$)/)?.[
 export function worldView(progress, { allOpen = false, route = WORLD_ROUTE, act = 1 } = {}) {
   if (act === 2) return nightView(progress, { allOpen, route });
   const next = nextSite(progress, route, allOpen);
+  const nextTag = hasPlayedAny(progress) ? 'Weiter hier' : 'Hier starten'; // B-314
   const places = route.map((site) => {
     const id = site.map;
     const stars = mapProgress(progress, id).stars;
     const open = isSiteOpen(progress, id, route, allOpen);
     const status = !open ? 'locked' : site.type === 'event' ? 'event' : site.type === 'special' ? 'bonus' : stars > 0 ? 'done' : 'open';
-    const tag = id === next ? 'Weiter hier' : site.type === 'event' ? 'Event · immer offen'
+    const tag = id === next ? nextTag : site.type === 'event' ? 'Event · immer offen'
       : site.type === 'special' ? (open ? 'Bonus' : `Nach ${site.bonusAfter} Siegen`) : null;
     const name = MAPS[id].name;
     const label = status === 'locked' ? (site.type === 'special' ? `${name}, gesperrt, öffnet nach ${site.bonusAfter} Siegen` : `${name}, gesperrt, noch im Nebel`)
       : `${name}, ${stars} von ${MAX_STARS} Sternen${tag ? `, ${tag}` : ''}`;
-    return { id, name, type: site.type, at: site.at, patch: site.patch, scale: site.scale, status, stars, next: id === next, medal: open && stars >= MAX_STARS, tag, label };
+    return { id, name, type: site.type, at: site.at, keepPlate: site.keepPlate, patch: site.patch, scale: site.scale, status, stars, next: id === next, medal: open && stars >= MAX_STARS, tag, label, veil: id !== next && !hasPlayed(progress, id) };
   });
   const main = places.filter((p) => p.type === 'route');
   // Wegabschnitt i führt vom Ort i zum Ort i + 1
@@ -49,7 +50,7 @@ function nightView(progress, { allOpen, route }) {
     const badge = open ? nightmareProgress(progress, id).badge ?? 0 : 0;
     const tag = open ? null : NIGHTMARE_MAP_ORDER.includes(id) ? `${MAX_STARS} Sterne nötig` : 'Kein Albtraum';
     const label = open ? `${name}, Albtraum, ${badge > 0 ? `Abzeichen ${BADGE_TIERS[badge - 1]}` : 'noch kein Abzeichen'}` : `${name}, verdeckt, ${tag}`;
-    return { id, name, type: site.type, at: site.at, patch: site.patch, scale: site.scale, status: !open ? 'locked' : badge > 0 ? 'done' : 'open', stars: badge, next: false, medal: false, tag, label };
+    return { id, name, type: site.type, at: site.at, keepPlate: site.keepPlate, patch: site.patch, scale: site.scale, status: !open ? 'locked' : badge > 0 ? 'done' : 'open', stars: badge, next: false, medal: false, tag, label };
   });
   const main = places.filter((p) => p.type === 'route');
   // Fackelweg nur zwischen zwei offenen Albträumen
@@ -93,7 +94,7 @@ export function placeBox(L, place) {
   const w = Math.max(V.hitMinW, Math.min(V.hitW * L.s, 2 * L.x(x), 2 * (L.w - L.x(x))));
   // nie über den unteren Fensterrand (die Plakette hängt an der Unterkante)
   const h = Math.min(L.h - top, Math.max(V.hitMinH, L.y(y + (special ? (L.compact ? 14 : 38) : 58)) - top + plaque));
-  return { left: L.x(x) - w / 2, top, w, h, anchorY: L.y(y) - top, rx: place.patch[0] * L.s, ry: place.patch[1] * L.s, nameSize, star, plaque };
+  return { left: L.x(x) - w / 2, top, w, h, anchorY: L.y(y) - top, plateDx: place.keepPlate ? Math.min(0, L.w - (L.compact ? V.sideCol : 8) - V.plateHalf * L.k - L.x(x)) : 0, rx: place.patch[0] * L.s, ry: place.patch[1] * L.s, nameSize, star, plaque };
 }
 
 // Ort-Tafel: rechts bzw. links neben dem Ort, nie über der Oberleiste, ganz im Fenster

@@ -1,7 +1,8 @@
 // Reine Darstellungs-Helfer fürs HUD (kein DOM).
 import { START_LIVES, MAX_WAVES, ENEMY_TYPES, BOSS_BAR, AUTO_WAVE_SETTING, isBoss, waveSummary, endlessPreview } from './config.js';
 import { ENDLESS } from './config.js'; // B-236: Bonus-Wahl
-import { earlyStartPreview } from './game.js';
+import { earlyStartPreview, canBuild } from './game.js';
+import { COLS, ROWS } from './config.js'; // B-313
 
 // Herzreihe als Liste: true = verbleibendes Leben, false = verlorenes (nie negativ, gekappt).
 export function heartStates(lives, max = START_LIVES) {
@@ -201,4 +202,20 @@ export function endlessWaveEndText({ milestone = '', interest = 0, record = fals
   if (interest > 0) parts.push(`Zinsen +${interest}`);
   if (!parts.length) return null;
   return { text: parts.join(' · '), ttl: milestone ? 3 : 2 };
+}
+
+// B-313: Bauplatz für den Erststart-Hinweis: freie Wiese direkt am Weg, möglichst mittig. null, wenn nichts frei ist.
+export function towerHintTile(state) {
+  let best = null;
+  let bestScore = Infinity;
+  for (let row = 0; row < ROWS; row++) {
+    for (let col = 0; col < COLS; col++) {
+      if (!canBuild(state, col, row).ok) continue;
+      const nearPath = [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dc, dr]) => state.blocked.has(`${col + dc},${row + dr}`));
+      const dist = Math.hypot(col - (COLS - 1) / 2, row - (ROWS - 1) / 2);
+      const score = dist + (nearPath ? 0 : COLS + ROWS); // Plätze am Weg haben immer Vorrang
+      if (score < bestScore) { best = { col, row }; bestScore = score; }
+    }
+  }
+  return best;
 }

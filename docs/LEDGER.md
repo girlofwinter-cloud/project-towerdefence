@@ -1217,6 +1217,29 @@ Nachtrag: Beide Albtraum-Entwürfe als Design-Artefakt (https://claude.ai/artifa
 ### 2026-12-12 Weltkarte: Flüsse (Rückmeldung Mensch)
 - Flüsse entspringen im Gebirge, werden breiter, münden an der Küste, eigene Uferfarbe; Nordfluss entfällt (designer geprüft).
 - Lehre: RIV im Generator steuert auch die Deko-Verteilung, daher eigener Zeichenverlauf RIV_BILD.
+## 2026-12-12 · Codex-Projektsetup
+- Rolle: orchestrator
+- Codex-Hooks, Playwright-MCP, Rollen- und Skillpfade eingerichtet.
+- Prüfung: Hook-Konfiguration und Skriptsyntax gültig; npm test: 1105/1106, ein Performance-Fuzz-Ausreißer.
+
+## 2026-12-12 · Codex-Integration und Regelabgleich
+- Lokales Entwurfsbuch für Claude und Codex, Designer-Rolle und Skills angepasst. Unit-Test vergleicht AGENTS.md mit CLAUDE.md.
+- 1110 Unit-Tests grün, Tastaturwechsel und Einzelansicht bei 1280×800 und 844×390 geprüft.
+- App-Server meldet alle vier Hooks als aktiviert und freigegeben. Automatische Auslösung unbestätigt, Tool-Aufrufe ungemessen.
+
+## 2026-12-12 · Privates TowerDefence Design Studio
+- Codex zeichnet und prüft lokal, die Abnahme erfolgt privat in Sites. Claude Artifacts bleiben unverändert.
+- Wiese, Eiswelt und Vergleich lokal bei 390, 844 und 1280 px geprüft. Sites meldet erfolgreiche Bereitstellung, anonymer Abruf HTTP 401.
+- 1110 Unit-Tests grün. Tool-Aufrufe ungemessen.
+
+## 2026-12-12 · Codex-Modellverteilung
+- Sol 6.2 für Orchestrator, Entwicklung, Review und Ideen. Terra 6.1 für Tests, Astra 6.3 für Design.
+- Denkstufe Medium für Orchestrator, Review und Design, sonst Light. Credit-Ersparnis im Projekt ungemessen.
+
+## 2026-12-12 · Codex-Rollen gestrafft
+- Orchestrator übernimmt /ideen. Reviewer prüft Risiko nach Auswirkung, Tester bekommt gezielte Prüfaufträge.
+- Testausgaben behalten den Exit-Code. Designer arbeitet im Scratchpad, der Orchestrator übernimmt die Bereitstellung.
+- 1125 Unit-Tests grün, Fehlerstatus in Bash und Zsh geprüft. Credit-Ersparnis ungemessen.
 
 ### 2026-12-12 · orchestrator · Das Lindenreich und mobiler Einstieg
 - Spielname im Browser, App-Manifest und auf der Testseite angepasst. Das mobile Titelbild verwendet den vorhandenen Entwurf „Aufbruch in Lindenbach“.
@@ -1231,3 +1254,33 @@ Nachtrag: Beide Albtraum-Entwürfe als Design-Artefakt (https://claude.ai/artifa
 - Derselbe Kreativ-Brief für zwei statische Normal-Entwürfe einer heutigen Formelrennanlage. In beiden Entwürfen bleiben Start und Ziel auf Land, der graue Kurs stammt unverändert aus dem Spiel.
 - Bewertung im lokalen Vergleich nach Eigenständigkeit, heutiger Motorsport-Optik und Lesbarkeit am Handy. Tokenverbrauch für beide Durchläufe aus den Sitzungsprotokollen erfasst.
 - Der vorherige Entwurf „Inselpokal“ wurde vor der Studio-Veröffentlichung gestoppt. Spielcode und Design-Studio bleiben auf dem vorherigen Stand.
+## 2026-12-13 · B-313 bis B-315 · Erststart ins Backlog
+- Ergebnis: nur Doku, Branch agent/backlog-erststart. Erststart am Desktop durchgespielt: Turmbau wird nirgends erklärt.
+- Entscheidungen Mensch: B-313/B-314 eintragen, dazu dünner Schleier je noch nicht gespieltem Gebiet (B-315); Schleier im Dauerzustand verworfen.
+
+## 2026-12-13 · B-313 bis B-315 · Erststart: Bau-Hinweis, "Hier starten", Schleier
+- Ergebnis: fertig, Branch agent/erststart, ein Block (Wunsch Mensch, trotz Risiko-Einträgen).
+- Tests: npm test 1133 grün, e2e 162 grün, neu tests/e2e/erststart.test.mjs 2 grün. reviewer APPROVE, tester PASS.
+- Entscheidungen Mensch: nächster Ort ohne Schleier (weicht von "je ungespieltem Gebiet" ab), Deckkraft 0,14 am Bild abgenommen. "Gespielt" = ab dem ersten Wellenstart.
+- Messung Tool-Aufrufe: main 19 + Abschluss, developer 15, tester 24, reviewer 7.
+
+### 2026-12-13 · orchestrator · Manta Bay grauer Weg (agent/mantabay-weg)
+- Zweite Grand-Prix-Strecke als Probestrecke DRAFT_MAPS.manta, nur auf der Testseite wählbar: Boxengasse an der Startgeraden, Haarnadel, zwei Schikanen, Weg 42 Kacheln, Kies auf den stärksten Turmplätzen.
+- Schwierigkeit nur geometrisch verglichen, Spieltest des Menschen steht aus. Keine Optik, nicht gemergt.
+- Gemalte Optik nach Entwurf B (src/painted-manta.js), nur Testserver. Offen: designer ergänzt Wasser am Rand (Wunsch des Menschen), Kies-Formen und Leitplanken prüfen, Handy-Ansicht.
+
+## 2026-12-13 · orchestrator · Manta Bay: Insel in der Bucht im Spiel (Testserver)
+designer-Entwurf eingebaut: neue Küste, Tribünen an der Strecke, Animationen (painted-manta-motion.js), Kacheln folgen dem Bild (152 Bauplätze).
+Erststart-Hinweis auf /test.html abgeschaltet. Offen: Probespiel, echtes Handy; nicht gemergt (nur Testserver).
+
+### 2026-12-13 · orchestrator · Manta Bay: Tribünen im Turm-Maßstab, Merge
+- Drei große Tribünen statt vier kleiner (waren unter den Türmen verdeckt), Zelte und Lkw aus dem Feld, Kacheln neu; 136 Bauplätze (canBuild).
+- Lehre: Gestaltung vor dem Einbau mit gesetzten Türmen ansehen; Manta Bay bleibt nur auf der Testseite, Spieltest des Menschen offen.
+
+### 2026-12-13 · orchestrator · Manta Bay live (agent/mantabay-live)
+- Manta Bay ist eine echte Karte: Bonus-Insel oben rechts auf der Weltkarte, offen nach 6 gewonnenen Orten (Mensch), Buch „Wundersam“; kein Albtraum, kein Endlos, Musik vorerst Grand-Prix.
+- Tests an die elfte Karte angepasst (Hindernis-Zahl, Buchgröße, gesperrte Karten, Akt II), zwei neue Prüfungen. Spieltest zur Schwierigkeit steht aus.
+
+### 2026-12-13 · orchestrator · Manta Bay: kein grauer Weg mehr beim Laden (Live-Fehler)
+- Solange das gemalte Bild lud, zeichnete das Spiel die graue Probestrecke; jetzt ruhige Wasserfläche in Feld und Rändern (loadingFill), nur bei Ladefehler die Ersatzzeichnung.
+- Lehre: beim Livegang auch den Lade-Zustand ansehen. Neue Designer-Regeln (Maßstab, Turm-Probe) mit PR 343.
