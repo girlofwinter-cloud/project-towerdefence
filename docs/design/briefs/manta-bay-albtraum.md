@@ -38,3 +38,6 @@ Die große Renngala läuft: Nachtrennen, Yachten in der Bucht, Feuerwerk, volle 
 
 ## Nächster Schritt
 `/design`: Zielbild mit diesem Brief. Danach Einbau nur auf dem Testserver; Live entscheidet der Mensch.
+
+## Nachtrag 13.12.2026 (Mensch, überstimmt oben)
+- Entwurf abgenommen („passt so, ist sehr gut“). Flutlichtmasten sind erlaubt: Strecke wie im Stadion ausgeleuchtet, gedämpft hell; abseits dunkel; Leute nur im Kegel hell; keine Lichtkreise am Kegelende.

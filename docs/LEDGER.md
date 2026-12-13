@@ -1364,3 +1364,6 @@ Erststart-Hinweis auf /test.html abgeschaltet. Offen: Probespiel, echtes Handy; 
 ## 2026-12-13 · B-327 · Manta Bay Fahrerlager (orchestrator)
 - Ergebnis: Fahrerlager links oben in der Normal-Karte, Schildkröte ins Wasser, 8 Kacheln gesperrt (Mensch; Test 61 -> 69). npm test 1177, e2e 189 grün.
 - Offen: Abnahme im Spiel; Albtraum (B-326) noch nicht eingebaut.
+
+## 2026-12-13 · B-326 · Entwurf abgenommen (orchestrator)
+- Mensch: Licht nach vier Korrekturen abgenommen (Fläche https://claude.ai/artifact/U3tYdT6Y5Yc11Jm9tAYqBc). Einbau in neuer Sitzung, nur Testserver.
