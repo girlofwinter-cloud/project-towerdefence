@@ -1245,6 +1245,15 @@ Nachtrag: Beide Albtraum-Entwürfe als Design-Artefakt (https://claude.ai/artifa
 - Spielname im Browser, App-Manifest und auf der Testseite angepasst. Das mobile Titelbild verwendet den vorhandenen Entwurf „Aufbruch in Lindenbach“.
 - Drehhinweis als Text gesetzt und Vollbild-Start als einzige Schaltfläche geprüft. Ansichten bei 320×568, 390×844 und 667×375 in Chromium geprüft.
 
+## 2026-12-12 · designer · Grand-Prix-Ring Normal als Inselpokal
+- Eine gemalte Normal-Variante mit Küstenkulisse, unverändertem grauem Kurs und bedienbarem Formelrennen mit sechs Wagen.
+- Boxengasse und Pokal belegen im Entwurf 24 zusätzliche Kacheln. 182 Bauplätze bleiben frei.
+- Entwurf im privaten Design Studio zur Abnahme. Zielankunft, Pause, Neustart, Raster und Größen bis 844 × 390 geprüft.
+
+## 2026-12-12 · orchestrator · Grand-Prix-Ring im Blindvergleich
+- Derselbe Kreativ-Brief für zwei statische Normal-Entwürfe einer heutigen Formelrennanlage. In beiden Entwürfen bleiben Start und Ziel auf Land, der graue Kurs stammt unverändert aus dem Spiel.
+- Bewertung im lokalen Vergleich nach Eigenständigkeit, heutiger Motorsport-Optik und Lesbarkeit am Handy. Tokenverbrauch für beide Durchläufe aus den Sitzungsprotokollen erfasst.
+- Der vorherige Entwurf „Inselpokal“ wurde vor der Studio-Veröffentlichung gestoppt. Spielcode und Design-Studio bleiben auf dem vorherigen Stand.
 ## 2026-12-13 · B-313 bis B-315 · Erststart ins Backlog
 - Ergebnis: nur Doku, Branch agent/backlog-erststart. Erststart am Desktop durchgespielt: Turmbau wird nirgends erklärt.
 - Entscheidungen Mensch: B-313/B-314 eintragen, dazu dünner Schleier je noch nicht gespieltem Gebiet (B-315); Schleier im Dauerzustand verworfen.
