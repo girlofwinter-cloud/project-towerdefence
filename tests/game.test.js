@@ -20,6 +20,10 @@ import { AUTO_WAVE_DELAY } from '../src/config.js';
 import { createSoundTracker, detectStateEvents } from '../src/sound-events.js';
 import { rankedSpots } from './balance/sim.js';
 
+// Wiese im Normalmodus: Einstiegs-Erleichterung als Faktor und als Vergleichsspiel ohne sie (Grundwert)
+const MEADOW_HP = MAPS.meadow.normalEnemyHp;
+const meadowBase = () => createGame({ mapId: 'meadow', modifiers: mapModifiers('meadow') });
+
 test('Pfad: Länge und Positionen', () => {
   const path = buildPath([[0, 0], [3, 0], [3, 2]], 10);
   assert.equal(path.length, 50);
@@ -946,7 +950,7 @@ function shootAt(mapId, type) {
 test('Modifikatoren: Karten ohne modifiers bleiben unverändert', () => {
   for (const id of ['meadow']) {
     const s = createGame({ mapId: id });
-    assert.deepEqual(s.modifiers, { enemySpeed: 1, towerDamage: {}, slowStrength: 1, enemyHp: 1 });
+    assert.deepEqual(s.modifiers, { enemySpeed: 1, towerDamage: {}, slowStrength: 1, enemyHp: MEADOW_HP });
     spawnEnemy(s, 'grunt', 1);
     assert.equal(s.enemies[0].speed, ENEMY_TYPES.grunt.speed);
   }
@@ -1034,7 +1038,7 @@ test('Eiswelt: Slowfaktor in (0,1), Upgrade-Stufen und Kanonen-Splash skalieren 
 // ohne schnellere Gegner (bewusste Balancing-Änderung, siehe docs/LEDGER.md).
 test('Modifikatoren: Wiese hat keine, Zangenangriff schwächere Kanone', () => {
   assert.equal(MAPS.meadow.modifiers, undefined);
-  assert.deepEqual(createGame({ mapId: 'meadow' }).modifiers, { enemySpeed: 1, towerDamage: {}, slowStrength: 1, enemyHp: 1 });
+  assert.deepEqual(createGame({ mapId: 'meadow' }).modifiers, { enemySpeed: 1, towerDamage: {}, slowStrength: 1, enemyHp: MEADOW_HP });
   assert.ok(MAPS.fork.modifiers.towerDamage.cannon < 1);
   for (const id of ['fork']) {
     const s = createGame({ mapId: id });
@@ -2443,7 +2447,7 @@ test('B-005: Zwei Wellen parallel spawnen relativ zum Start ihrer Welle, Gegner 
   }
   assert.ok(already > 0);
   assert.equal(seen.length, w1.length + w2.length);
-  const hp = (type, w) => Math.round(ENEMY_TYPES[type].hp * hpScale(w));
+  const hp = (type, w) => Math.round(ENEMY_TYPES[type].hp * hpScale(w) * MEADOW_HP);
   // Erwartete Spawns beider Wellen, nach Zeit sortiert (Welle 1 absolut, Welle 2 ab ihrem Start)
   const expected = [
     ...w1.map((e) => ({ at: e.at, type: e.type, maxHp: hp(e.type, 1) })),
@@ -2470,7 +2474,7 @@ test('B-005: Gegner einer früheren Welle behalten ihre HP-Skalierung, auch nach
   run(s, 2);
   const g = s.enemies.find((e) => e.type === 'grunt');
   assert.ok(g);
-  assert.equal(g.maxHp, Math.round(ENEMY_TYPES.grunt.hp * hpScale(5)));
+  assert.equal(g.maxHp, Math.round(ENEMY_TYPES.grunt.hp * hpScale(5) * MEADOW_HP));
 });
 
 test("B-005: 'won' erst, wenn alle Wellen gespawnt und alle Gegner besiegt sind; kein Start über MAX_WAVES", () => {
@@ -2858,7 +2862,7 @@ test('B-123: earlyStartRisk = HP auf dem Feld / HP der laufenden Welle', () => {
   s.spawnQueue = [];
   assert.equal(earlyStartRisk(s), 0, 'leeres Feld');
   for (const e of waveFor(1)) spawnEnemy(s, e.type, 1);
-  assert.equal(waveHp(1), s.enemies.reduce((a, e) => a + e.hp, 0));
+  assert.equal(waveHp(1, 'meadow', undefined, MEADOW_HP), s.enemies.reduce((a, e) => a + e.hp, 0));
   assert.equal(earlyStartRisk(s), 1, 'ganze Welle unverletzt');
   for (const e of s.enemies) e.hp = e.maxHp / 2;
   assert.ok(Math.abs(earlyStartRisk(s) - 0.5) < 1e-9, 'halbe HP');
@@ -3010,7 +3014,7 @@ test('B-127: Nekromantin beschwört im Takt summonCount Skelette summonBehind Ka
   for (let t = 0; t < 0.1; t += step) update(s, step);
   const sk = s.enemies.filter((e) => e.type === def.summonType);
   assert.equal(sk.length, def.summonCount);
-  const hp = Math.round(ENEMY_TYPES.skeleton.hp * hpScale(10));
+  const hp = Math.round(ENEMY_TYPES.skeleton.hp * hpScale(10) * MEADOW_HP);
   for (const [k, e] of sk.entries()) {
     assert.equal(e.lane, n.lane);
     assert.equal(e.maxHp, hp, 'HP-Skalierung der Welle der Nekromantin');
@@ -3758,10 +3762,10 @@ describe('B-182: Albtraum-Modus', () => {
       assert.equal(s.mode, 'normal');
       assert.equal(s.gold, START_GOLD);
       assert.equal(s.lives, START_LIVES);
-      assert.deepEqual(s.modifiers, mapModifiers('meadow'));
+      assert.deepEqual(s.modifiers, { ...mapModifiers('meadow'), enemyHp: MEADOW_HP });
       assert.equal(abilityMaxUses(s, 'repair'), ABILITIES.repair.maxUses);
       assert.equal(spawnEnemy(s, 'grunt', 15).reward, ENEMY_TYPES.grunt.reward);
-      assert.equal(spawnEnemy(s, 'grunt', 15).maxHp, Math.round(ENEMY_TYPES.grunt.hp * hpScale(15)));
+      assert.equal(spawnEnemy(s, 'grunt', 15).maxHp, Math.round(ENEMY_TYPES.grunt.hp * hpScale(15) * MEADOW_HP));
     }
     assert.deepEqual(modeModifiers('normal'), {});
   });
@@ -3822,13 +3826,13 @@ describe('B-182: Albtraum-Modus', () => {
     for (const [type, wave] of [['grunt', 5], ['grunt', 12], ['boss', 5], ['boss', 15]]) {
       const n = spawnEnemy(normal, type, wave);
       const a = spawnEnemy(nm, type, wave);
-      assert.equal(n.maxHp, Math.round(ENEMY_TYPES[type].hp * hpScale(wave)), `${type} ${wave} normal`);
+      assert.equal(n.maxHp, Math.round(ENEMY_TYPES[type].hp * hpScale(wave) * MEADOW_HP), `${type} ${wave} normal`);
       assert.equal(a.maxHp, Math.round(ENEMY_TYPES[type].hp * hpScale(wave, NIGHTMARE.hpGrowthLate) * nightmareHpFactor(wave, mods, false, type)), `${type} ${wave} Albtraum`);
       assert.equal(a.hp, a.maxHp);
     }
     // 30.11.: Trolle ohne Typ-Faktor, vor Welle 8 wie normal
-    assert.equal(spawnEnemy(nm, 'tank', 5).maxHp, spawnEnemy(normal, 'tank', 5).maxHp, 'vor Welle 8 wie normal');
-    assert.ok(spawnEnemy(nm, 'boss', 15).maxHp >= spawnEnemy(normal, 'boss', 15).maxHp, 'Boss ab Welle 12 mindestens so zäh wie normal');
+    assert.equal(spawnEnemy(nm, 'tank', 5).maxHp, spawnEnemy(meadowBase(), 'tank', 5).maxHp, 'vor Welle 8 wie normal');
+    assert.ok(spawnEnemy(nm, 'boss', 15).maxHp >= spawnEnemy(meadowBase(), 'boss', 15).maxHp, 'Boss ab Welle 12 mindestens so zäh wie normal');
   });
 
   // B-189: Frühstart-Risiko nutzt dieselben Leben wie der Spawn (frische Welle 12 = Risiko 1)
@@ -4037,7 +4041,7 @@ describe('B-189: gestufte Albtraum-Leben im echten Spawn-Ablauf', () => {
       const a = spawnWave('nightmare', wave);
       const f = wave >= 12 ? 1.3 : wave >= 8 ? 1.2 : 1;
       for (const e of n.enemies) {
-        assert.equal(e.maxHp, Math.round(ENEMY_TYPES[e.type].hp * hpScale(wave)), `normal ${e.type}`);
+        assert.equal(e.maxHp, Math.round(ENEMY_TYPES[e.type].hp * hpScale(wave) * MEADOW_HP), `normal ${e.type}`);
       }
       for (const e of a.enemies) {
         // Elite gedeckelt, Bosse nicht; 30.11.: Trolle (HEAVY_TYPES) höchstens heavyHpCap; mal Typ-Faktor
@@ -4049,7 +4053,7 @@ describe('B-189: gestufte Albtraum-Leben im echten Spawn-Ablauf', () => {
         const nb = n.enemies.find((e) => isBoss(e));
         const ab = a.enemies.find((e) => isBoss(e));
         assert.ok(nb && ab, 'Boss in Welle 5');
-        assert.equal(ab.maxHp, nb.maxHp, 'Boss in Welle 5 wie normal (30.11.: ohne Typ-Faktor)');
+        assert.equal(ab.maxHp, Math.round(ENEMY_TYPES[nb.type].hp * hpScale(wave)), 'Boss in Welle 5 wie normal (30.11.: ohne Typ-Faktor)');
       }
       // Kopfgeld im Albtraum wie normal (rewardFactor 1)
       for (const e of a.enemies.filter((x) => !x.elite)) assert.equal(e.reward, ENEMY_TYPES[e.type].reward, `Kopfgeld ${e.type}`);
@@ -4107,14 +4111,14 @@ test('Albtraum: Leben-Faktor je Gegnertyp (typeHp)', () => {
   assert.ok(nightmareHpFactor(15, mods, true, 'grunt') >= nightmareHpFactor(15, mods, true), 'Elite-Grunzer nicht schwächer');
   assert.equal(nightmareHpFactor(15, createGame().modifiers, false, 'grunt'), 1, 'Normalmodus');
   const nm = createGame({ mapId: 'meadow', mode: 'nightmare' });
-  const n = createGame({ mapId: 'meadow' });
+  const n = meadowBase();
   assert.equal(spawnEnemy(nm, 'runner', 3).maxHp, Math.round(spawnEnemy(n, 'runner', 3).maxHp * NIGHTMARE.typeHp.runner));
 });
 
 // 30.11. (Entscheidung des Menschen): Albtraum nie leichter als Normal, je Gegnertyp und Welle (auch Elite)
 test('Albtraum: jeder Gegnertyp in jeder Welle mindestens so viele Leben wie normal', () => {
   const nm = createGame({ mapId: 'meadow', mode: 'nightmare' });
-  const n = createGame({ mapId: 'meadow' });
+  const n = meadowBase();
   for (let w = 1; w <= MAX_WAVES; w++) {
     for (const type of Object.keys(ENEMY_TYPES)) {
       for (const elite of [null, ...ELITE.traits]) {
@@ -4405,7 +4409,7 @@ test('B-289 Pirateninseln: Bauen nur auf Inseln, Wasser abgelehnt, Baufläche mi
 test('B-289 Pirateninseln: Gegner haben 10 % mehr Leben als auf der Wiese (Spieltest Mensch 05.12.)', () => {
   assert.equal(mapModifiers('pirates').enemyHp, 1.1);
   for (const type of ['grunt', 'tank', 'boss']) {
-    const a = spawnEnemy(createGame({ mapId: 'meadow' }), type, 10, 0);
+    const a = spawnEnemy(meadowBase(), type, 10, 0);
     const b = spawnEnemy(createGame({ mapId: 'pirates' }), type, 10, 0);
     assert.ok(Math.abs(b.maxHp - a.maxHp * 1.1) <= 1, `${type}: ${b.maxHp} vs ${a.maxHp}`); // Rundung
     assert.equal(b.speed, a.speed, type);
