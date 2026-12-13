@@ -1143,7 +1143,12 @@ export function mountStartScreen(root, opts) {
   storyEl.setAttribute('aria-label', 'Geschichte');
   const storyView = mountTutorialView(storyEl, {
     onSkip: () => endStory(),
-    onNext: () => (nextStoryPage(story) ? storyView.showLine(storyLine(story)) : endStory()),
+    onNext: () => {
+      if (nextStoryPage(story)) { storyView.showLine(storyLine(story)); return; }
+      const toMap = story.done === 'Zur Karte';
+      endStory();
+      if (toMap) closeCard(); // der Knopf verspricht die Karte: Ortstafel mit schließen
+    },
     reducedMotion: () => !!stillQuery?.matches,
   });
   // Klick neben die Sprachbox (auf den Schleier) schließt wie "Überspringen"

@@ -1459,3 +1459,7 @@ npm test: 1187 grün.
 ### 2026-12-13 · orchestrator · Story-Tafel: Klick daneben schließt, Schleier
 - Klick außerhalb der Sprachbox wirkt wie "Überspringen"; der Rest der Weltkarte wird leicht abgedunkelt.
 - Dabei behoben: Ort-Tafel zeigte "Welle undefined schaffen". Neuer e2e-Fall in tests/e2e/screens.test.mjs.
+
+### 13.12. Story-Tafel: „Zur Karte“ zeigt die Karte
+- Der Knopf schloss nur die Sprachbox, die Ortstafel blieb offen; jetzt schließt er beides (`src/screens.js`).
+- Geprüft mit `npm test`; lokal nicht im Browser nachgestellt, e2e läuft in der CI.
