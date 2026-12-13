@@ -1145,9 +1145,12 @@ export function mountStartScreen(root, opts) {
     onSkip: () => endStory(),
     onNext: () => {
       if (nextStoryPage(story)) { storyView.showLine(storyLine(story)); return; }
-      const toMap = story.done === 'Zur Karte';
+      const { id, moment, done } = story;
       endStory();
-      if (toMap) closeCard(); // der Knopf verspricht die Karte: Ortstafel mit schließen
+      if (moment === 'read') {
+        opts.onStorySeen?.({ id, moment: 'before' }); // gerade gelesen: die Anfangs-Tafel nicht gleich nochmal
+        pick(id, 'normal');
+      } else if (done === 'Zur Karte') closeCard(); // der Knopf verspricht die Karte: Ortstafel mit schließen
     },
     reducedMotion: () => !!stillQuery?.matches,
   });

@@ -104,3 +104,9 @@ test('Story nach dem Sieg führt zum nächsten Ort, ohne Folgeort zur Weltkarte'
   const last = won('meadow', 'ice', 'volcano', 'graveyard', 'fork', 'mine', 'coast', 'pirates');
   assert.deepEqual([last.nextMap, last.done], [undefined, 'Zur Karte']);
 });
+
+test('„Geschichte lesen“ bietet am Ende „Spielen“, auch nach dem Sieg', () => {
+  const p = emptyProgress();
+  p.maps.meadow = { bestWave: 12, stars: 3 };
+  assert.equal(readStory(p, 'meadow').done, 'Spielen');
+});

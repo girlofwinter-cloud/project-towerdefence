@@ -48,7 +48,7 @@ export function readStory(progress, id) {
   const won = mapProgress(progress, id).stars > 0;
   const boards = [board(id, 'before'), ...(won ? [board(id, 'after')] : [])];
   const all = { pages: boards.flatMap((b) => b.pages), voices: boards.flatMap((b) => b.voices) };
-  return story(id, 'read', all, 'Zur Karte');
+  return story(id, 'read', all, 'Spielen'); // der Knopf startet die Karte, auch nach dem Sieg
 }
 // Blättert weiter; false = das war die letzte Seite
 export function nextStoryPage(talk) {

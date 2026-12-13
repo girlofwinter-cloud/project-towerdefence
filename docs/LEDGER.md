@@ -1463,3 +1463,6 @@ npm test: 1187 grün.
 ### 13.12. Story-Tafel nach dem Sieg: direkt zur nächsten Karte
 - Knopf heißt „Nächste Karte“ und startet den folgenden Ort (mit dessen Anfangs-Tafel); ohne Folgeort und bei „Geschichte lesen“ führt „Zur Karte“ auf die Weltkarte, Ortstafel zu.
 - Geprüft mit `npm test`; lokal nicht im Browser nachgestellt, e2e läuft in der CI.
+
+### 13.12. „Geschichte lesen“ endet mit „Spielen“
+- Der letzte Knopf startet die Karte, auch nach dem Sieg; „Überspringen“/Esc/Klick daneben schließen nur.
