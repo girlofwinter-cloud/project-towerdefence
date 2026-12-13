@@ -35,4 +35,4 @@ Nur wenn die vier fertig und gut sind:
 Nach `farbvorschau/akt2-grafik/abgabe/`: die SVG-Dateien und `uebersicht.png` (neue Figuren neben ihren Vorlagen). Sonst nichts ändern, nichts veröffentlichen, kein Commit. Bericht höchstens 8 Zeilen, ehrlich.
 
 ## Später, nicht Teil dieses Auftrags
-Spielfigur der Nachtkastellanin auf der Vulkankarte (Bewegung und Kampfphasen), sobald die Spiel-Logik geklärt ist.
+Spielfigur der Nachtkastellanin auf der Vulkankarte (Bewegung und Kampfphasen): macht Claude (designer), nicht Codex (Mensch 14.12.). Grundlage ist die abgenommene Halbfigur `nachtkastellanin.svg`.
