@@ -1494,3 +1494,6 @@ npm test: 1187 grün.
 
 ## 2026-12-14 · Brief Akt II: Versöhnung
 - Weg der Karawanenführerin mit Begründung je Schritt, zwei neue Tafeln (`briefs/akt-2-story.md`). Nur Doku.
+
+## 2026-12-14 · Brief Akt II: verschlankt, Finale am Vulkan
+- Nur Alva wird geholt (sie trägt das Licht), Nachtburg entfällt, Vulkan ist in Akt II der letzte Ort. Texte neu (`briefs/akt-2-story.md`, Reihenfolge in `akt-2-freischaltung.md`). Nur Doku.

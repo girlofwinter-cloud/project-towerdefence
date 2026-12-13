@@ -12,6 +12,7 @@ Das Ende von Akt I löst den Fluch aus. Die Nekromantin kündigt die Wende an, b
 - Bis zum Abschluss zeigt die Weltkarte nur Akt I. Albtraum-Karten sind über alle regulären Einstiege gesperrt.
 - Nach dem Abschluss läuft einmal der vorhandene Dialog „Der Fluch erwacht“ mit der Nekromantin. Bestehende Spielstände mit abgeschlossenem Akt I sehen ihn beim nächsten Besuch der Weltkarte.
 - Nach dem Dialog öffnet die Nachtkarte mit der Wiese als erstem Hauptort. Ab dann sind beide Akte über den Umschalter erreichbar.
+- Reihenfolge in Akt II: wie Akt I, aber der Vulkan kommt zuletzt ([akt-2-story.md](akt-2-story.md), 14.12.).
 - Jeder Sieg auf einem Albtraum-Hauptort öffnet den nächsten Albtraum-Hauptort. Die Drei-Sterne-Regel entfällt.
 - Bonuskarten mit Albtraum öffnen nach dem Dialog sofort, sofern die jeweilige Bonuskarte in Akt I offen ist. Das gilt auch für Bonuskarten, die erst später in Akt I geöffnet werden.
 - Gespeicherte Albtraum-Ergebnisse und Abzeichen bleiben erhalten. Vor dem Übergang sind auch bereits gespielte Albtraum-Karten gesperrt. Danach bleiben bereits gewonnene Albtraum-Orte zugänglich und ihre Siege zählen für die weitere Freischaltung.
