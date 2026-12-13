@@ -179,5 +179,7 @@ Format: `.claude/skills/design/bauvorlage-format.md`. Eine Zeile je Datei (Über
 - Bauvorlage `elemente/Overlay-Story-Sprecher.md`, Brief `briefs/story-stimmen.md`, Fläche https://claude.ai/artifact/QppomRJs5rwr5tcmgBR2VM. Sprachbox = `UI-Sprachbox` (unverändert). Eingebaut.
 - Dazu von Codex, je ein Ausdruck: `glimmer-schlaefrig`, `karawanenfuehrerin-froh`, `bauer-froh`, `zwergenmeister-herzlich` (ohne Generator, die SVG ist die Quelle).
 
-## 2o. App-Icon "Wächterlinde": `docs/design/export/logo/`
-- Bauvorlage `elemente/UI-App-Icon.md`, Fläche https://claude.ai/artifact/NZQoWdrgLtQAhirkjjDJpU. Groß- und Kleinform als SVG, Teil `UI-App-Icon`. Eingebaut.
+## 2o. App-Icons "Turm" (Tab) und "Lindenblatt-Wappen" (Handy): `docs/design/export/logo/`
+- Tab und Lesezeichen: weißer Turm auf Rot (#d9412f), `favicon.svg` und `icon-32`; bei 16 px lesbar.
+- Handy und später Store: `logo-wappen.svg` als 180/192/512, vollflächig (Wahl Mensch 13.12.). Eingebaut.
+- Frühere "Wächterlinde" (`logo-a-waechterlinde*.svg`) ist abgelöst.
