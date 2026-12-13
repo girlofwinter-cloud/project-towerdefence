@@ -1293,3 +1293,8 @@ Erststart-Hinweis auf /test.html abgeschaltet. Offen: Probespiel, echtes Handy; 
 ### 2026-12-13 · Weltkarten-Musik lauter (agent/weltkarte-musik-lauter)
 - The Bard’s Tale im normalen Menü nach Rückmeldung um rund 6 dB angehoben (Titel-Faktor 1,08 → 2,16).
 - npm test: 1139 grün. Playwright bestätigt den höheren Zielpegel der laufenden Menüschleife.
+
+## 2026-12-13 · B-316 · Brief "Eigene Horde je Karte" (orchestrator)
+- Ergebnis: fertig (nur Doku), Branch agent/brief-karten-horden
+- Tests: keine (nur Doku)
+- Entscheidungen/Abweichungen: Mensch per /grillme: eigene Horde je Karte aus vorhandenen Gegnern, deutlich, feste Sonderwellen, Bosse gemischt, Albtraum gleich, Pilot Eiswelt und Vulkan.
