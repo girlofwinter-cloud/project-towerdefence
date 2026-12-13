@@ -18,7 +18,7 @@ Ergänzt [akt-2-freischaltung.md](akt-2-freischaltung.md) (Ablauf) und [story-st
 ## Ablauf
 - Von Anfang an kreist der verfluchte Glimmer über dem Land, der Vulkan glüht in der Ferne: Das Finale kündigt sich an.
 - Akt II ist der Rückweg (Mensch 14.12.): Pirateninseln, Küstenwache, Zwergenmine, Erntefest, Nachtfriedhof, Wiese, Eiswelt, **Vulkan**. Akt I bleibt unverändert.
-- In Akt II gibt es keine Bauern und keine Zwerge mehr, auch nicht beim Fest (Mensch 14.12.).
+- In Akt II sind Bauern und Zwerge gefangen: unterwegs fehlen sie, beim Fest am Ende kehren sie zurück (Mensch 14.12.).
 - Sieben Orte geben je einen Splitter, den achten trägt die Nachtkastellanin in ihrer Krone.
 
 | Ort | Wendepunkt |
@@ -52,7 +52,7 @@ Je Tafel eine Stimme, höchstens 3 Sätze.
 | Vulkan | vorher | Nekromantin | Ich blieb, als alle anderen gingen, und keiner kam zurück. Jetzt bleibt ihr Licht bei mir. Und du nimmst es mir nicht. |
 | Vulkan | nachher | Alva | Du bist wirklich gekommen. Sie hat gesagt, du hättest mich vergessen, aber ich habe jede Nacht auf deine Türme gehört. Schau, die Sonne geht auf. |
 | Abschluss | | Glimmer | Mmh … danke, kleines Tor, das war ein böser Traum. Das Siegel ist heil, nur ein kleiner Riss ist geblieben. Hörst du das Klopfen auch, Alva? |
-| Fest | | Oger-König | Tisch ist voll, und kleine Freundin lacht wieder. König frisst für alle, die fehlen. Komm, dein Platz ist frei. |
+| Fest | | Bauer | Wir waren alle im Berg gefangen, und jetzt fehlt keiner mehr! Der Zwerg tanzt, der Oger frisst, und die Alva lacht. Komm, dein Platz ist frei. |
 | Fest | danach | Alva | Du stehst ja ganz allein da hinten. Du hast die Krähe gemalt, jetzt mal uns eine Fahne fürs Fest. Und setz dich zu uns. |
 
 ## Endboss: die Nachtkastellanin

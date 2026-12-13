@@ -146,7 +146,7 @@ export const WORLD_STORY_ACT2 = {
     after: [
       { speaker: 'alva', text: 'Du bist wirklich gekommen. Sie hat gesagt, du hättest mich vergessen, aber ich habe jede Nacht auf deine Türme gehört. Schau, die Sonne geht auf.' },
       { speaker: 'glimmer', mood: 'schlaefrig', text: 'Mmh … danke, kleines Tor, das war ein böser Traum. Das Siegel ist heil, nur ein kleiner Riss ist geblieben. Hörst du das Klopfen auch, Alva?' },
-      { speaker: 'oger', mood: 'gemuetlich', text: 'Tisch ist voll, und kleine Freundin lacht wieder. König frisst für alle, die fehlen. Komm, dein Platz ist frei.' },
+      { speaker: 'bauer', mood: 'froh', text: 'Wir waren alle im Berg gefangen, und jetzt fehlt keiner mehr! Der Zwerg tanzt, der Oger frisst, und die Alva lacht. Komm, dein Platz ist frei.' },
       { speaker: 'alva', text: 'Du stehst ja ganz allein da hinten. Du hast die Krähe gemalt, jetzt mal uns eine Fahne fürs Fest. Und setz dich zu uns.' },
     ],
   },
