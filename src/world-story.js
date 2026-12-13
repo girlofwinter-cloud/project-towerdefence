@@ -1,45 +1,66 @@
 // Story-Texte der Weltkarte (B-311a, Mensch-Freigabe 12.12.2026). Nur Daten, keine Logik.
 // Rote Linie Akt 1: Die Horde der Roten Krähen stiehlt am Glutfels das Glutsiegel und trägt es bis zu den
-// Pirateninseln; dort zerschlägt ihr Kapitän das Siegel, der Fluch erwacht (Wende zu Akt 2).
+// Pirateninseln; dort zerbricht die Nekromantin das Siegel, der Fluch erwacht (Wende zu Akt 2).
 // Schlüssel = Karten-IDs aus MAPS. before: vor dem ersten Start, after: nach dem ersten Sieg; je Tafel höchstens 3 Sätze.
 // Specials (Weihnachtsdorf, Grand-Prix-Insel) liegen abseits der Route und haben eine eigene, abgeschlossene Geschichte.
+// voices: wer eine Tafel spricht, wenn nicht Alva (mood = Ausdruck des Sprechers); Sprecher siehe SPEAKERS.
 // Neue Orte bekommen hier einen eigenen Eintrag (Nebenweg oder Special), Akt 1 und die Wende bleiben unverändert.
 
 export const WORLD_ACT1_TITLE = 'AKT I · DIE HORDE FÄLLT EIN';
 export const WORLD_ACT2_TITLE = 'AKT II · DER FLUCH ERWACHT';
 
+// Sprecher der Story-Tafeln. Ohne figures: nur Namensschild und Text; ein Bild kommt durch Datei plus figures-Eintrag dazu.
+const figures = (path, moods) => Object.fromEntries(moods.map((mood) => [mood, `assets/${path}-${mood}.svg`]));
+export const SPEAKERS = {
+  alva: { name: 'Alva', figures: figures('alva/alva', ['freundlich', 'besorgt', 'jubelnd']) },
+  oger: { name: 'Oger-König', figures: figures('sprecher/oger', ['gemuetlich', 'boese']) },
+  nekromantin: { name: 'Nekromantin', figures: figures('sprecher/nekromantin', ['hoeflich', 'bedrohlich']) },
+  karawane: { name: 'Karawanenführerin' },
+  glimmer: { name: 'Glimmer' },
+  baeuerin: { name: 'Bäuerin' },
+  zwergenmeister: { name: 'Zwergenmeister' },
+};
+
 export const WORLD_STORY = {
   meadow: {
-    before: 'Frühling im Lindenreich: In Lindenbach steht die erste Karawane des Jahres am Lindentor bereit. Da trommelt es im Nebelmoor, und Kobolde stürmen den Handelsweg herauf. Halte das Tor, bis die Wagen sicher losrollen!',
-    after: 'Die Karawane rollt, Lindenbach jubelt. Doch die Kobolde trugen ein Zeichen, das hier niemand kennt: eine rote Krähe auf schwarzem Tuch. Ihre Spur führt nach Norden, hinauf ins Eis.',
+    before: 'Frühling in Lindenbach, und am Lindentor wartet die erste Karawane des Jahres. Hörst du die Trommeln im Nebelmoor? Kobolde kommen, also halte das Tor, bis die Wagen rollen!',
+    after: 'Die Wagen rollen, dank dir! Aber die Kerle trugen eine rote Krähe auf schwarzem Tuch, die habe ich noch nie gesehen. Ihre Spur führt hinauf ins Eis.',
+    voices: { after: { speaker: 'karawane' } },
   },
   ice: {
-    before: 'Im Eishafen Frostmark steckt die Frostbrecher im Packeis fest. Über die Eisstraße schlittern Eiskobolde heran, sie wollen Fang und Flotte. Halte das Frostmark-Tor und lass das Frostfeuer nicht erlöschen!',
-    after: 'Frostmark ist gerettet, und die Fischer teilen ihren Fang mit dir. Ein gefangener Kobold verrät, wohin die Horde zieht: zum Glutfels, wo der alte Drache Glimmer auf seinem Gold schläft.',
+    before: 'Hallo, kleines Tor! König hat gehört, hier gibt Fisch. König holt nur bisschen, vielleicht alles.',
+    after: 'Frostmark ist gerettet, und die Fischer teilen ihren Fang mit dir! Ein gefangener Kobold hat geplaudert: Die Horde zieht zum Glutfels. Dort schläft der alte Drache Glimmer auf seinem Gold.',
+    voices: { before: { speaker: 'oger', mood: 'gemuetlich' } },
   },
   volcano: {
-    before: 'Am Glutfels schläft Glimmer auf seinem Hort und schnaubt im Traum Funken. Über den Ascheweg schleichen Plünderer heran. Halte sie vom Drachenmaul-Tor fern, bevor der Drache erwacht!',
-    after: 'Der Hort ist sicher, und Glimmer hat nicht einmal geblinzelt. Doch unter dem Gold klafft ein Loch: Das Glutsiegel ist fort, ein uralter Stein, der einst einen Fluch bannte. Die Spur der Diebe führt in den dunklen Wald.',
+    before: 'Am Glutfels schnaubt Glimmer im Traum Funken. Plünderer schleichen über den Ascheweg zu seinem Hort. Halte sie auf, bevor er aufwacht!',
+    after: 'Mmh … mein Gold ist noch da. Aber wo ist der Stein, der darunter lag? Wer das Glutsiegel in den dunklen Wald trägt, weckt, was besser schläft.',
+    voices: { after: { speaker: 'glimmer' } },
   },
   graveyard: {
-    before: 'Im dunklen Wald stehen heute Nacht die Toten auf. Eine Nekromantin hat die Kraft des Siegels gespürt und ruft Skelett-Trupps aus den Gräbern. Halte den Moorpfad bis zum Morgen!',
-    after: 'Mit dem ersten Sonnenstrahl zerfallen die Skelette zu Staub. Die Horde aber zieht mit dem Siegel weiter nach Süden, wo die Dörfer gerade Erntefest feiern.',
+    before: 'Ein Gast, wie schön. Meine Freunde stehen gerade erst auf, sei also leise. Oder bleib für immer bei ihnen.',
+    after: 'Die Sonne geht auf, und die Skelette zerfallen zu Staub. Du hast die ganze Nacht durchgehalten! Die Horde zieht nach Süden, wo gerade Erntefest gefeiert wird.',
+    voices: { before: { speaker: 'nekromantin', mood: 'hoeflich' } },
   },
   fork: {
-    before: 'Kürbisse, Laternen, Musik: Das Dorf feiert die Ernte, als die Horde von zwei Seiten zugleich angreift. Oben stürmt ein flinker Schwarm heran, unten rollt eine schwere Kolonne. Rette das Fest!',
-    after: 'Das Fest geht weiter, und als Dank bekommst du den größten Kürbis. Doch die Horde ist schon weitergezogen, in die Berge zur Zwergenmine.',
+    before: 'Kürbisse, Laternen, Musik: Das Dorf feiert die Ernte. Doch die Horde kommt von zwei Seiten, oben schnell, unten schwer. Rette das Fest!',
+    after: 'Es wird weitergetanzt, und der größte Kürbis gehört dir! Die anderen sind Richtung Berge gelaufen. Zur Zwergenmine, wenn du mich fragst.',
+    voices: { after: { speaker: 'baeuerin' } },
   },
   mine: {
-    before: 'Tief im Berg schürfen die Zwerge Erz und mischen ihr berühmtes Sprengpulver. Genau darauf hat es die Horde abgesehen. Verteidige die Zwergentore!',
-    after: 'Die Zwerge feiern dich mit Gesang und hartem Brot. Doch ein Pulverkarren fehlt, und der rollt schon zur Küste, wo Schiffe mit roten Krähensegeln warten.',
+    before: 'Willkommen im Berg, hier gibt es Erz und hartes Brot! Die Halunken wollen unser Sprengpulver. Halt mit uns die Tore!',
+    after: 'Du hast Könige Leute gehauen. König hat trotzdem Pulverkarren, ätsch. König jetzt nicht mehr nett.',
+    voices: { before: { speaker: 'zwergenmeister' }, after: { speaker: 'oger', mood: 'boese' } },
   },
   coast: {
-    before: 'Die Burg der Küstenwache ist das letzte Bollwerk vor dem Meer. Hier will die Horde durchbrechen und mit Siegel und Pulver auf ihre Schiffe. Halte die Festung im Abendrot!',
-    after: 'Die Burg hält, aber die letzten Schiffe entkommen mit dem Siegel. Vom Turm aus siehst du, wohin sie segeln: zu den Pirateninseln, der Quelle der Horde.',
+    before: 'Die Burg der Küstenwache ist das letzte Bollwerk vor dem Meer. Die Horde will mit Siegel und Pulver auf ihre Schiffe. Halte die Festung!',
+    after: 'Du hast deine Mauern behalten, ich behalte das Siegel. Meine Segel fahren zu den Pirateninseln. Komm nur, ich warte.',
+    voices: { after: { speaker: 'nekromantin', mood: 'hoeflich' } },
   },
   pirates: {
-    before: 'Hier liegt das Nest der Roten Krähen, wo Piraten, Kobolde und Oger unter einem Banner stehen. Ihr Kapitän hält das Glutsiegel in der Hand. Schlag die Horde ein letztes Mal zurück, denn der hungrige Hai in der Bucht ist auf deiner Seite!',
-    after: 'Die Horde ist geschlagen, das Lindenreich ist frei! Doch der Kapitän lacht nur und schleudert das Glutsiegel gegen den Fels. Es zerspringt mit einem Donner, den man bis zum Glutfels hört.',
+    before: 'Danke, dass du mir bis hierher gefolgt bist. So viele Siege, so viel Mut. Es wäre schade, wenn er umsonst war.',
+    after: 'Du hast es geschafft, die Horde ist geschlagen! Das Lindenreich ist frei, und ich war noch nie so stolz auf dich.',
+    voices: { before: { speaker: 'nekromantin', mood: 'hoeflich' } },
   },
   // Specials abseits der Route
   xmas: {
@@ -59,5 +80,7 @@ export const WORLD_STORY = {
 // Wende am Ende von Akt 1 (nach dem ersten Sieg auf den Pirateninseln), Bild: Glutfels bei Nacht
 export const WORLD_TURN = {
   title: 'Der Fluch erwacht',
-  text: 'Schwarzer Rauch steigt aus den Splittern und zieht über das ganze Land. Am Glutfels öffnet Glimmer die Augen, rot wie Glut, und steigt brüllend in den Himmel. Die Nacht bricht herein, und an jedem Ort, den du befreit hast, erwachen die Albträume.',
+  text: 'Freut euch ruhig. Das Siegel ist zerbrochen, und Glimmer öffnet die Augen. An jedem Ort, den du befreit hast, beginnt jetzt meine Nacht.',
+  speaker: 'nekromantin',
+  mood: 'bedrohlich',
 };

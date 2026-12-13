@@ -2,9 +2,9 @@
 // Keine Spiel-Logik (die liegt in tutorial.js); main.js liefert Zeile und Zielrechtecke.
 import { TUTORIAL } from './config.js';
 import { TUTORIAL_TEXTS } from './texts.js';
+import { SPEAKERS } from './world-story.js';
+import { speakerView } from './story-talk.js';
 
-const MOODS = ['freundlich', 'besorgt', 'jubelnd'];
-const figureSrc = (mood) => `assets/alva/alva-${mood}.svg`;
 // Zeigepfeil: docs/design/export/einstieg/zeigepfeil.svg
 const ARROW_SVG = '<svg viewBox="0 0 52 62" aria-hidden="true">'
   + '<path d="M17 5 Q26 2 35 5 Q37 18 35 29 Q42 28 48 31 Q39 46 28 58 Q26 60 24 58 Q13 46 4 31 Q10 28 17 29 Q15 17 17 5 Z" fill="#f2c14e" stroke="#2b1a10" stroke-width="4" stroke-linejoin="round"/>'
@@ -13,19 +13,19 @@ const ARROW_SVG = '<svg viewBox="0 0 52 62" aria-hidden="true">'
 
 let preloaded = null;
 export function preloadFigures() {
-  preloaded ??= MOODS.map((mood) => Object.assign(new Image(), { src: figureSrc(mood) }));
+  preloaded ??= Object.values(SPEAKERS).flatMap((s) => Object.values(s.figures ?? {})).map((src) => Object.assign(new Image(), { src }));
 }
 
 const el = (tag, className, text = '') => Object.assign(document.createElement(tag), { className, textContent: text });
 const px = (v) => `${Math.round(v * 10) / 10}px`;
 
-function figure(name) {
+function figure({ name, src }) {
   const img = el('img', 'alva-fig');
-  img.alt = 'Alva';
-  img.src = figureSrc(name);
+  img.alt = name;
+  img.src = src;
   return img;
 }
-function nameTag() { return el('span', 'alva-name', TUTORIAL_TEXTS.name); }
+function nameTag(name = TUTORIAL_TEXTS.name) { return el('span', 'alva-name', name); }
 function textLine(text = '') {
   const p = el('p', 'alva-text', text);
   p.setAttribute('aria-live', 'polite');
@@ -36,12 +36,12 @@ export function endAlva(line) {
   const box = el('div', 'alva alva-end');
   const panel = el('div', 'alva-box');
   panel.append(nameTag(), textLine(line.text));
-  box.append(figure(line.mood), panel);
+  box.append(figure(speakerView('alva', line.mood)), panel);
   return box;
 }
 
 export function mountTutorialView(root, { onSkip, onNext, reducedMotion }) {
-  let box = null, ring = null, arrow = null, mood = '';
+  let box = null, ring = null, arrow = null, shown = '';
 
   function build() {
     box = el('div', 'alva');
@@ -56,21 +56,28 @@ export function mountTutorialView(root, { onSkip, onNext, reducedMotion }) {
     panel.append(nameTag(), skip, textLine(), actions);
     box.append(panel);
     root.append(box);
-    mood = '';
+    shown = '';
   }
-  // Ausdruckwechsel: neues Bild deckungsgleich darüber einblenden, danach das alte entfernen
-  function setMood(name) {
-    if (name === mood) return;
+  // Ausdruck- oder Sprecherwechsel: neues Bild deckungsgleich darüber einblenden, danach das alte entfernen
+  function setSpeaker(view) {
+    box.querySelector('.alva-name').textContent = view.name;
+    box.classList.toggle('no-fig', !view.src);
+    if (!view.src) {
+      for (const node of box.querySelectorAll('.alva-fig')) node.remove();
+      shown = '';
+      return;
+    }
+    if (view.src === shown) return;
     const old = box.querySelector('.alva-fig');
-    const img = figure(name);
+    const img = figure(view);
     if (old) {
       img.style.animation = `alva-fade ${TUTORIAL.swapMs}ms linear both`;
       setTimeout(() => old.remove(), TUTORIAL.swapMs);
     }
     box.prepend(img);
-    mood = name;
+    shown = view.src;
   }
-  // line: { mode, mood, text, next? } oder null; instant: ohne Ausblenden entfernen
+  // line: { mode, speaker? (Standard Alva), mood, text, next? } oder null; instant: ohne Ausblenden entfernen
   function showLine(line, instant = false) {
     if (!line) {
       if (!box) return;
@@ -83,7 +90,7 @@ export function mountTutorialView(root, { onSkip, onNext, reducedMotion }) {
     }
     if (!box) build();
     if (box.dataset.mode !== line.mode) box.dataset.mode = line.mode;
-    setMood(line.mood);
+    setSpeaker(speakerView(line.speaker, line.mood));
     const text = box.querySelector('.alva-text');
     if (text.textContent !== line.text) text.textContent = line.text;
     box.querySelector('.alva-next').textContent = line.next ?? TUTORIAL_TEXTS.next;

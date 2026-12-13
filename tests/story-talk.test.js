@@ -1,8 +1,9 @@
 import { test } from 'node:test';
+import fs from 'node:fs';
 import assert from 'node:assert/strict';
-import { storyPages, beforeStory, dueStory, readStory, nextStoryPage, storyLine } from '../src/story-talk.js';
+import { storyPages, beforeStory, dueStory, readStory, nextStoryPage, storyLine, speakerView } from '../src/story-talk.js';
 import { emptyProgress, sanitizeProgress, markStoryDue, markStorySeen } from '../src/progress.js';
-import { WORLD_STORY } from '../src/world-story.js';
+import { SPEAKERS, WORLD_STORY, WORLD_TURN } from '../src/world-story.js';
 import { ALVA } from '../src/config.js';
 
 test('B-311d: jeder Text passt satzweise auf Seiten, nichts geht verloren', () => {
@@ -38,4 +39,49 @@ test('B-311d: alte Spielstände laden, gespielte Orte erzählen nichts automatis
   assert.equal(dueStory(old), null);
   assert.equal(readStory(old, 'meadow').pages.join(' '), `${WORLD_STORY.meadow.before} ${WORLD_STORY.meadow.after}`);
   assert.equal(readStory(old, 'ice').pages.join(' '), WORLD_STORY.ice.before);
+});
+
+const ROOT = new URL('..', import.meta.url);
+const speakersOf = (talk) => talk.pages.map((_, page) => storyLine({ ...talk, page }).speaker);
+
+test('Story-Stimmen: jede Tafel hat genau einen Sprecher, die Verteilung stimmt, Bilddateien sind da', () => {
+  const route = ['meadow', 'ice', 'volcano', 'graveyard', 'fork', 'mine', 'coast', 'pirates'];
+  const told = route.map((id) => ['before', 'after'].map((m) => WORLD_STORY[id].voices?.[m]?.speaker ?? 'alva'));
+  assert.deepEqual(told, [['alva', 'karawane'], ['oger', 'alva'], ['alva', 'glimmer'], ['nekromantin', 'alva'],
+    ['alva', 'baeuerin'], ['zwergenmeister', 'oger'], ['alva', 'nekromantin'], ['nekromantin', 'alva']]);
+  for (const id of Object.keys(WORLD_STORY)) {
+    for (const moment of ['before', 'after']) {
+      const p = emptyProgress();
+      markStoryDue(p, id);
+      const real = moment === 'before' ? beforeStory(emptyProgress(), id) : dueStory(p);
+      assert.deepEqual(real.pages, storyPages(WORLD_STORY[id][moment]));
+      assert.equal(new Set(speakersOf(real)).size, 1, `${id} ${moment}`);
+      const line = storyLine(real);
+      const { name, src } = speakerView(line.speaker, line.mood);
+      assert.equal(name, SPEAKERS[line.speaker].name);
+      if (SPEAKERS[line.speaker].figures) assert.ok(fs.existsSync(new URL(src, ROOT)), `${src} fehlt`);
+      else assert.equal(src, null, `${id} ${moment}: ohne Bild, nie Alva`);
+    }
+  }
+  for (const s of Object.values(SPEAKERS)) for (const src of Object.values(s.figures ?? {})) assert.ok(fs.existsSync(new URL(src, ROOT)), src);
+});
+
+test('Story-Stimmen: Ausdruck je Anlass', () => {
+  const after = (id) => { const p = emptyProgress(); markStoryDue(p, id); return storyLine(dueStory(p)); };
+  const before = (id) => storyLine(beforeStory(emptyProgress(), id));
+  assert.equal(before('ice').mood, 'gemuetlich');
+  assert.equal(after('mine').mood, 'boese');
+  for (const line of [before('graveyard'), after('coast'), before('pirates')]) assert.equal(line.mood, 'hoeflich');
+  assert.equal(before('meadow').mood, ALVA.story.mood.before);
+  assert.equal(after('pirates').mood, ALVA.story.mood.after);
+  assert.equal(speakerView(WORLD_TURN.speaker, WORLD_TURN.mood).src, 'assets/sprecher/nekromantin-bedrohlich.svg');
+});
+
+test('Story-Stimmen: „Geschichte lesen“ wechselt die Sprecher wie die Tafeln, Alva bleibt freundlich', () => {
+  const p = sanitizeProgress({ maps: { ice: { bestWave: 20, stars: 1 } } });
+  const talk = readStory(p, 'ice');
+  const first = storyPages(WORLD_STORY.ice.before).length;
+  assert.deepEqual(speakersOf(talk), talk.pages.map((_, i) => (i < first ? 'oger' : 'alva')));
+  assert.equal(storyLine(talk).mood, 'gemuetlich');
+  assert.equal(storyLine({ ...talk, page: first }).mood, ALVA.story.mood.read);
 });

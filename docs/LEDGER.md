@@ -1439,3 +1439,7 @@ npm test: 1187 grün.
 ## 2026-12-13 · designer · Sprecher Oger-König und Nekromantin
 - Ergebnis: je zwei Ausdrücke unter `docs/design/export/sprecher/`, vom Menschen abgenommen (Arme unter Rüstung bzw. Umhang, geschlossene Hände). Kein Spielcode, keine Tests.
 - Offen: Einbau in die Sprachbox; die vier übrigen Sprecher gibt der Mensch selbst an Codex.
+
+## 2026-12-13 · developer · Story-Tafeln mit mehreren Sprechern
+- Ergebnis: neue Texte mit Sprechern, Bilder für Oger-König und Nekromantin, übrige vorerst nur mit Namen. PR offen, Merge entscheidet der Mensch.
+- Tests: npm test 1202/1202, e2e 194/194. Offen: Ort-Tafel zeigt den ersten Satz ohne Sprecher; vier Porträts; Wende (B-311e) noch ohne Anzeige.
