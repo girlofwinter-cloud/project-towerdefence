@@ -275,3 +275,21 @@ test('C5 Testseite (?test): kein Startbild, direkt im Spiel', async () => {
   assert.equal(await page.locator('#start-screen').isHidden(), true);
   await ctx.close();
 });
+
+test('Story-Tafel: Klick in die Sprachbox lässt sie offen, Klick daneben schließt; Sterne-Ziel nennt die Welle', async () => {
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  const page = await ctx.newPage();
+  await page.goto(`${url}?geschichte`);
+  await page.waitForSelector('#start-screen:not([hidden])');
+  await page.click(`#start-screen [data-map="${M0}"]`);
+  assert.doesNotMatch(await page.locator('#start-screen').innerText(), /undefined/);
+  await page.click('#start-screen .book-play');
+  const story = page.locator('#world-story');
+  await story.waitFor({ state: 'visible' });
+  assert.notEqual(await story.evaluate((n) => getComputedStyle(n).backgroundColor), 'rgba(0, 0, 0, 0)', 'Schleier');
+  await page.click('#world-story .alva-text');
+  assert.equal(await story.isVisible(), true, 'Klick in die Box');
+  await page.mouse.click(1200, 40);
+  await story.waitFor({ state: 'hidden' });
+  await ctx.close();
+});

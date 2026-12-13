@@ -1455,3 +1455,7 @@ npm test: 1187 grün.
 ### 2026-12-13 · orchestrator · Neues App-Icon "Wächterlinde"
 - designer: drei Linden-Logos, der Mensch wählte A. PNG 180/192/512 ersetzt, favicon.svg und icon-32 neu, Icon-Links in index.html.
 - Der Spielname "Das Lindenreich" war schon live; ein altes Lesezeichen zeigt noch den früheren Titel.
+
+### 2026-12-13 · orchestrator · Story-Tafel: Klick daneben schließt, Schleier
+- Klick außerhalb der Sprachbox wirkt wie "Überspringen"; der Rest der Weltkarte wird leicht abgedunkelt.
+- Dabei behoben: Ort-Tafel zeigte "Welle undefined schaffen". Neuer e2e-Fall in tests/e2e/screens.test.mjs.
