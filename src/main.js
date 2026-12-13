@@ -1308,13 +1308,17 @@ function refreshUI(warn = waveWarningView(state)) {
     setHtml(ggEl.querySelector('.gg-mark'), GG_MARK[gg.ok ? 'ok' : 'broken']);
     // B-193: verpasst = „Gold verpasst“ (.gg-state) + nur die Bedingung, kein Durchstreichen
     ggEl.querySelector('.gg-text').textContent = gg.ok ? gg.text : gg.text.replace(/^Gold: /, '');
-    if (state.status === 'playing') {
-      if (first && landscapeQuery.matches) flash(gg.text, 'info');
-      else if (wasOk && !gg.ok) flash(goldMissedText(state), 'error', 2.5); // B-193: Meldung auf allen Geräten, 2,5 s
-    }
+    if (first) ggEl.dataset.told = ''; // neue Bedingung: Startmeldung nach fitTopBar
+    if (state.status === 'playing' && wasOk && !gg.ok) flash(goldMissedText(state), 'error', 2.5); // B-193: Meldung auf allen Geräten, 2,5 s
   }
   applyNmWood(nmWoodKind(state.mapId, state.mode === 'nightmare' || !!ui.night)); // B-193
   fitTopBar();
+  // Ist die Bedingung nur ein Zeichen (Handy quer, enge Holzleiste), kommt ihr Text einmal als Meldung
+  const iconOnly = landscapeQuery.matches || $('hud-bar').classList.contains('tight');
+  if (!gg.hidden && iconOnly && state.status === 'playing' && ggEl.dataset.told !== gg.text && !document.body.classList.contains('on-start')) {
+    ggEl.dataset.told = gg.text;
+    flash(gg.text, 'info');
+  }
   refreshNmPlaque();
 
   for (const [id, def] of Object.entries(ABILITIES)) {

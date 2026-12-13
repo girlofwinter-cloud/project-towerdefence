@@ -94,3 +94,30 @@ for (const [width, height] of SIZES) {
     await page.close();
   });
 }
+
+// Enge Holzleiste: die Gold-Bedingung ist nur ein Zeichen, dafür Startmeldung und Hinweis beim Darüberfahren
+test('Albtraum in der engen Leiste: Gold-Bedingung als Startmeldung und Tooltip erreichbar', async () => {
+  for (const [viewport, tight] of [[{ width: 800, height: 600 }, true], [{ width: 1280, height: 720 }, false]]) {
+    const page = await browser.newPage({ viewport });
+    await page.goto(url);
+    await enterGame(page);
+    await page.evaluate(async () => {
+      const { createGame } = await import('/src/game.js');
+      Object.assign(window.__game(), createGame({ mapId: 'meadow', mode: 'nightmare', seed: 1 }), { autoWave: false });
+    });
+    await page.waitForTimeout(500);
+    const chip = page.locator('#gold-goal');
+    assert.equal(await page.locator('#hud-bar').evaluate((e) => e.classList.contains('tight')), tight);
+    const condition = await chip.getAttribute('title');
+    const message = await page.locator('#message').textContent();
+    if (tight) {
+      assert.ok(message.startsWith('Gold:'), `Startmeldung fehlt: „${message}“ (${condition})`);
+      const hit = await chip.locator('.gg-mark').evaluate((e) => {
+        const r = e.getBoundingClientRect();
+        return Boolean(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)?.closest('#gold-goal'));
+      });
+      assert.ok(hit, 'Zeichen nimmt den Zeiger an (Tooltip)');
+    } else assert.equal(message, '', 'mit sichtbarem Text keine zusätzliche Meldung');
+    await page.close();
+  }
+});

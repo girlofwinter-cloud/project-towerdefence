@@ -160,7 +160,7 @@ canvas#game.over-flag { cursor: pointer; } /* Maus über der Wellenfahne */
 .hud.tight .hud-ico { width: 30px; height: 30px; }
 .hud.tight #gold { min-width: 52px; }
 .hud.tight #wave { min-width: 54px; }
-.hud.tight .gold-goal { margin-left: 0; padding: 0 1px; gap: 0; }
+.hud.tight .gold-goal { margin-left: 0; padding: 0 1px; gap: 0; pointer-events: auto; } /* Tooltip nennt die Bedingung */
 .hud.tight .gold-goal :is(.gg-text, .gg-state) { display: none; }
 /* B-184/B-193: Gold-Anzeige im Albtraum (Bauvorlage Albtraum-Gold-Anzeige): Holz-Chip mit Zeichen; verpasst = dunkles Holz, Kreuz, „Gold verpasst“ + Bedingung */
 .gold-goal { position: relative; display: inline-flex; flex-direction: row-reverse; align-items: center; gap: 8px; height: 36px; max-width: 320px; padding: 0 14px 0 4px; margin-left: -6px;
