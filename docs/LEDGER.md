@@ -1348,3 +1348,6 @@ Erststart-Hinweis auf /test.html abgeschaltet. Offen: Probespiel, echtes Handy; 
 - Ergebnis: Turm-Panel zeigt Kurztexte (Langtext beim Drüberfahren); `window.confirm` durch Dialog im Spiel ersetzt, damit das Vollbild bleibt.
 - e2e `menue-knopf` klickt jetzt die Dialog-Knöpfe statt den Browser-Dialog zu bedienen (gleiche Prüfungen, eine zusätzlich). npm test und e2e grün.
 - B-325: „Zurück zum Spiel“ war ein leerer Kreis; jetzt goldener Knopf mit Text unten in der Mitte, auf kleinen Schirmen runder Pfeil.
+
+### 2026-12-13 · orchestrator · Manta Bay: Kiesbett bebaubar (agent/manta-kiesbett)
+- Mensch: Karte zu schwer; einzige Änderung: auf dem Kiesbett darf gebaut werden (gravelBuildable), Optik unverändert. Grand-Prix-Ring bleibt gesperrt.

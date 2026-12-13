@@ -5238,3 +5238,8 @@ test('B-323: Turm-Info hat je Turm Kurztexte (Spezial und Stufe 3), deutlich kü
     assert.equal(masterInfo({ type, level: 2 }, true), `Auf Stufe 3: ${d.master.short}`);
   }
 });
+
+test('Manta Bay: auf dem Kiesbett darf gebaut werden', () => {
+  const s = createGame({ mapId: 'manta' });
+  for (const [c, r] of MAPS.manta.gravel) assert.ok(canBuild(s, c, r).ok, `(${c},${r}) Kies`);
+});
