@@ -15,6 +15,8 @@ import { rasterizeSceneThumb, sceneGround, sceneFor } from './painted-pirates.js
 import { worldView, worldBadges, worldLayout, placeBox, cardPosition, cardView } from './world-view.js'; // B-311c
 import { drawWorldBase, drawWorldFx } from './render-world.js';
 import { WORLD_ACT1_TITLE, WORLD_ACT2_TITLE } from './world-story.js';
+import { mountTutorialView, preloadFigures } from './tutorial-view.js'; // B-311d: Alvas Sprachbox
+import { beforeStory, dueStory, readStory, nextStoryPage, storyLine } from './story-talk.js';
 
 export const STAR_COUNT = STAR_LIVES_SHARE.length;
 
@@ -940,6 +942,7 @@ export function worldCardHtml(card, promo = null) {
     + `<h2 class="book-name" id="world-card-name">${card.name}</h2><p class="wc-sub">${card.sub}</p>`
     + `<p class="wc-state"><span class="book-rating">${stars}</span><span class="book-status">${card.state}</span></p>`
     + `<p class="wc-line book-desc">${card.line}</p>`
+    + (card.open && !night ? '<button type="button" class="wc-story">Geschichte lesen</button>' : '')
     + (facts.length ? `<p class="wc-facts">${facts.join(' · ')}</p>` : '')
     + (night ? '' : `<ul class="wc-goals wc-goals-stars" aria-label="Stern-Ziele">${starGoals}</ul>`)
     + (nm ? `<ul class="wc-goals wc-goals-badges" aria-label="Abzeichen im Albtraum${nm.bestWave > 0 ? `, beste Welle ${nm.bestWave}` : ''}">${badgeGoals}</ul>` : '')
@@ -1110,6 +1113,7 @@ export function mountStartScreen(root, opts) {
     if (!t) return;
     if (t.matches('.wc-close')) closeCard();
     else if (t.matches('.book-play')) pick(selected, act === 2 ? 'nightmare' : 'normal');
+    else if (t.matches('.wc-story')) tell(readStory(progress, selected), () => cardEl.querySelector('.wc-story')?.focus({ preventScroll: true }));
     else if (t.matches('.world-nightmare')) { opts.onBookOpen?.('nightmare'); pick(selected, 'nightmare'); }
     else if (t.matches('.book-endless')) pick(selected, 'endless', { resume: !!cardOf(selected)?.endless?.resume });
     else if (t.matches('.book-new')) pick(selected, 'endless', { resume: false });
@@ -1118,13 +1122,56 @@ export function mountStartScreen(root, opts) {
   function pick(id, mode, extra) {
     const card = cardOf(id);
     if (!card?.open || (mode === 'nightmare' && !card.nightmare) || (mode === 'endless' && !card.endless)) return;
-    const go = () => {
+    const start = () => {
       hide();
       if (mode === 'endless') opts.onPick(id, mode, extra);
       else opts.onPick(id, mode);
     };
+    // B-311d: vor dem ersten Start eines Orts erzählt Alva
+    const go = () => {
+      const intro = mode === 'normal' && opts.storyAllowed?.() ? beforeStory(progress, id) : null;
+      if (intro) tell(intro, start);
+      else start();
+    };
     if (closable && opts.confirmLeave) opts.confirmLeave(go); // laufendes Spiel nicht ungefragt verwerfen
     else go();
+  }
+  // B-311d: Story-Tafel über der Karte; dahinter ist alles gesperrt (inert), ohne Abdunkeln
+  const storyEl = root.appendChild(Object.assign(document.createElement('div'), { id: 'world-story', hidden: true }));
+  storyEl.setAttribute('role', 'dialog');
+  storyEl.setAttribute('aria-modal', 'true');
+  storyEl.setAttribute('aria-label', 'Geschichte');
+  const storyView = mountTutorialView(storyEl, {
+    onSkip: () => endStory(),
+    onNext: () => (nextStoryPage(story) ? storyView.showLine(storyLine(story)) : endStory()),
+    reducedMotion: () => !!stillQuery?.matches,
+  });
+  let story = null;
+  let storyDone = null;
+  const setInert = (on) => { for (const node of root.children) if (node !== storyEl) node.inert = on; };
+  function tell(next, done) {
+    if (!next) return;
+    story = next;
+    storyDone = done;
+    preloadFigures();
+    storyEl.hidden = false;
+    setInert(true);
+    storyView.showLine(storyLine(story));
+    storyView.nextButton()?.focus({ preventScroll: true });
+  }
+  function clearStory() {
+    story = storyDone = null;
+    storyView.hide();
+    storyEl.hidden = true;
+    setInert(false);
+  }
+  // letzte Seite, "Überspringen" oder Esc: gesehen, danach geht es weiter
+  function endStory() {
+    const told = story;
+    const done = storyDone;
+    clearStory();
+    if (told.moment !== 'read') opts.onStorySeen?.(told);
+    done?.();
   }
   // atShelf: aus dem Spiel nur die Karte zeigen (Home-Knopf); sonst liegt vom Spielende her gleich die Tafel des Orts offen
   function show(canClose = false, { atShelf = false } = {}) {
@@ -1139,8 +1186,11 @@ export function mountStartScreen(root, opts) {
     build();
     root.scrollTop = 0;
     if (cardOpen) openCard(selected);
+    const due = opts.storyAllowed?.() ? dueStory(progress) : null;
+    if (due) tell(due, () => (cardEl.querySelector('.book-play:not(:disabled)') ?? placeBtn(selected))?.focus({ preventScroll: true }));
   }
   function hide() {
+    clearStory();
     cancelAnimationFrame(raf);
     root.hidden = true;
     cardOpen = false;
@@ -1153,6 +1203,11 @@ export function mountStartScreen(root, opts) {
     // Ton (M) und Bedienung oben rechts bleiben erreichbar
     const onTopButton = ev.target instanceof Element && ev.target.closest('.top-buttons');
     if (key.toLowerCase() === 'm') return false;
+    if (story) { // Story-Tafel offen: Knöpfe lösen selbst aus, Esc überspringt, sonst geht nichts dahinter
+      if (key === 'Escape') endStory();
+      else if ((key === 'Enter' || key === ' ') && !storyEl.contains(ev.target)) { ev.preventDefault(); storyView.nextButton()?.click(); }
+      return true;
+    }
     if (onTopButton && (key === 'Enter' || key === ' ')) return true; // Knopf löst selbst aus, Spiel bekommt die Taste nicht
     // Eigene Knöpfe (Orte, Tafel, „Aussehen“, „Zurück“) lösen selbst aus
     if (ev.target instanceof Element && ev.target.closest('#start-screen button') && (key === 'Enter' || key === ' ')) return true;

@@ -70,7 +70,7 @@ export function mountTutorialView(root, { onSkip, onNext, reducedMotion }) {
     box.prepend(img);
     mood = name;
   }
-  // line: { mode, mood, text } oder null; instant: ohne Ausblenden entfernen
+  // line: { mode, mood, text, next? } oder null; instant: ohne Ausblenden entfernen
   function showLine(line, instant = false) {
     if (!line) {
       if (!box) return;
@@ -86,6 +86,7 @@ export function mountTutorialView(root, { onSkip, onNext, reducedMotion }) {
     setMood(line.mood);
     const text = box.querySelector('.alva-text');
     if (text.textContent !== line.text) text.textContent = line.text;
+    box.querySelector('.alva-next').textContent = line.next ?? TUTORIAL_TEXTS.next;
   }
   // ringBox: { left, top, width, height, kind: 'tile' | 'round' }; point: { x, y, fromLeft } (Pfeilanker); null = weg
   function showMarks(ringBox, point) {

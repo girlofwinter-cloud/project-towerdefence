@@ -17,7 +17,8 @@ import { unlockAudio, setSoundOn, setVolumes, playSound, updateMusic } from './a
 import { createKeyCode, createTapCode, loadSecretOpen, saveSecretOpen } from './secret.js';
 import { setEnemySkin, skinSet } from './skins.js';
 import { inSkinWindow, availableSkins, unlockSkinsForWin, nextSkin, chosenSkin, saveChosenSkin } from './skin-switch.js';
-import { setNightmareOpenAll, loadProgress, saveProgress, recordResult, isSiteOpen, newlyOpenedSites, isNightmareUnlocked, nightmareResultLines, nightmareProgress, mapProgress, starText, resultLines, siteStartMap, siteAfterResult, starsFor, MAP_ORDER, endlessProgress, endlessUnlocked, recordEndlessBadge, markPlayed, markTowerBuilt, towerHintVisible, markTutorialDone } from './progress.js';
+import { setNightmareOpenAll, loadProgress, saveProgress, recordResult, isSiteOpen, newlyOpenedSites, isNightmareUnlocked, nightmareResultLines, nightmareProgress, mapProgress, starText, resultLines, siteStartMap, siteAfterResult, starsFor, MAP_ORDER, endlessProgress, endlessUnlocked, recordEndlessBadge, markPlayed, markTowerBuilt, towerHintVisible, markTutorialDone, markStorySeen, markStoryDue } from './progress.js';
+import { dueStory } from './story-talk.js'; // B-311d
 import { saveRun, loadRun, clearRun, hasRun, markWaveStarted } from './endless-save.js';
 import { mountStartScreen, mountCosmeticsMenu, endView, starsHtml, STAR_COUNT, nightmareWinView, nightmareLoseView, loseRingSvg, mapSelectOptions, mapSelectValue, parseMapSelectValue, endlessResultLines, endlessMilestoneText, confirmLeaveText } from './screens.js';
 import { activeCosmetics } from './cosmetics.js';
@@ -261,6 +262,9 @@ const tutorialView = mountTutorialView(document.getElementById('app'), {
 });
 // B-329b: Alva erklärt neue Gegner zwischen den Wellen (wie die Führung: automatisiert und Testseite nur mit ?fuehrung)
 const TALK_ALLOWED = FORCE_TUTORIAL || (!navigator.webdriver && !TEST_MODE);
+// B-311d: Story-Tafeln auf der Weltkarte, gleiche Regel mit eigenem Schalter ?geschichte; „Alva aus“ schaltet sie ab
+const STORY_ALLOWED = new URLSearchParams(location.search).has('geschichte') || (!navigator.webdriver && !TEST_MODE);
+const storyAllowed = () => STORY_ALLOWED && ui.alvaOn;
 let talk = null;
 let talkWave = null; // Lücke, in der schon nachgesehen wurde
 let talkFocus = false;
@@ -846,7 +850,6 @@ if (typeof ResizeObserver === 'function') {
     document.documentElement.style.setProperty('--tower-info-h', `${Math.ceil(towerInfo.getBoundingClientRect().height)}px`);
   }).observe(towerInfo);
 }
-$('restart').addEventListener('click', restart);
 const leaveDialog = $('leave-confirm');
 $('leave-cancel').addEventListener('click', () => leaveDialog.close());
 // ---------- C5: Startbildschirm (screens.js) ----------
@@ -856,6 +859,8 @@ const startScreen = mountStartScreen($('start-screen'), {
   allOpen: TEST_MODE,
   mapsOpen: MAPS_OPEN,
   endlessReady: ENDLESS_READY,
+  storyAllowed, // B-311d
+  onStorySeen: (told) => { if (markStorySeen(progress, told.id, told.moment)) saveProgress(getStorage(), progress); },
   currentMap: () => (TEST_MODE ? state.mapId : siteStartMap(progress, MAPS_OPEN)),
   // Rückfrage nur, wenn schon gespielt wurde und das Spiel noch läuft
   // B-324: eigener Dialog statt window.confirm (der Browser-Dialog beendet das Vollbild)
@@ -882,6 +887,11 @@ const startScreen = mountStartScreen($('start-screen'), {
   },
 });
 $('to-maps').addEventListener('click', () => startScreen.show(true));
+// B-311d: steht nach dem ersten Sieg eine Story-Tafel aus, führt „Weiter“ über die Weltkarte
+$('restart').addEventListener('click', () => {
+  if (state.status === 'won' && state.mode === 'normal' && storyAllowed() && dueStory(progress)) startScreen.show(true);
+  else restart();
+});
 // Kartenauswahl aus dem HUD (Home-Knopf, pausiert ein laufendes Spiel); „Zurück zum Spiel“ oder Esc kehrt ins pausierte Spiel zurück
 // Öffnet die Weltkarte
 $('menu-maps').addEventListener('click', () => {
@@ -1751,6 +1761,7 @@ function saveResult() {
     return;
   }
   // Nach einem Sieg die nächste Karte vorwählen: „Neues Spiel“ startet dort, gemerkt auch fürs nächste Öffnen.
+  if (state.status === 'won' && !(before.stars > 0)) markStoryDue(progress, state.mapId); // B-311d: erster Sieg
   mapId = siteAfterResult(progress, state.mapId, state.status, MAPS_OPEN);
   if (mapId !== state.mapId) progress.lastMap = mapId;
   saveProgress(getStorage(), progress);
