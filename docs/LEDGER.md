@@ -1475,6 +1475,28 @@ npm test: 1187 grün.
 - Straßen-Ebenen beider Szenen ersetzt (unregelmäßiger Rand, Spurrillen, Kiesel, Grasbüschel, keine Mittellinie); Verlauf und Logik unverändert.
 - Optik-Zähltest `tests/painted.test.js`: Szene 1540 -> 2143 Elemente. npm test und e2e grün.
 
+### 2026-12-13 · Brief zum Übergang in Akt II (B-330)
+- Rolle orchestrator. Kriterien für den Abschluss von Akt I, die Wende und die Freischaltung der Albtraum-Karten mit dem Menschen abgestimmt.
+- Brief in `docs/design/briefs/akt-2-freischaltung.md`, Vorschlag in `docs/IDEEN.md`. Umsetzung nach Freigabe von B-311e.
+
+## 2026-12-14 · Brief Story Akt II
+- `docs/design/briefs/akt-2-story.md`: Alva verschwindet, Glimmer verflucht und befreit, Karawanenführerin als Verräterin, Nekromantin frühere Kastellanin, Faden für Akt III.
+- Texte zur Freigabe, noch kein Einbau (B-311e). Nur Doku, keine Tests.
+
+## 2026-12-14 · Brief Akt II: Endboss
+- Nachtkastellanin mit drei Phasen (Tote rufen, Turm löschen, Glimmers Feuer) in `briefs/akt-2-story.md`; noch kein Einbau, nur Doku.
+
+## 2026-12-14 · Brief Akt II: Verschwinden
+- Alva, Bauer und Zwergenmeister werden nach und nach geholt, am Ende Fest mit allen (`briefs/akt-2-story.md`). Nur Doku.
+
+## 2026-12-14 · Brief Akt II: Nachtburg
+- Finale und Endboss in neuer neunter Karte „Nachtburg“ statt Pirateninseln; Texte angepasst (`briefs/akt-2-story.md`). Nur Doku.
+
+## 2026-12-14 · Brief Akt II: Versöhnung
+- Weg der Karawanenführerin mit Begründung je Schritt, zwei neue Tafeln (`briefs/akt-2-story.md`). Nur Doku.
+
+## 2026-12-14 · Brief Akt II: verschlankt, Finale am Vulkan
+- Nur Alva wird geholt (sie trägt das Licht), Nachtburg entfällt, Vulkan ist in Akt II der letzte Ort. Texte neu (`briefs/akt-2-story.md`, Reihenfolge in `akt-2-freischaltung.md`). Nur Doku.
 ### 2026-12-14 · B-311e · Akt II nach der Wende
 - Rollen orchestrator, developer, tester, reviewer. Der Hauptweg in Akt I und der einmalige Dialog der Nekromantin öffnen Akt II. Albtraum-Siege öffnen den Folgeort, alte Abzeichen bleiben erhalten.
 - 1.208 Unit-Tests grün. Browser-Tests für den letzten Sieg, alte Spielstände und beide Akte auf Desktop und Handy. Review APPROVE, Spieltest und Freigabe für Live beim Menschen.
