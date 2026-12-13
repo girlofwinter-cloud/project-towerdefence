@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { createServer } from '../../scripts/serve.mjs';
 import { enterGame } from './tile.mjs';
-import { TILE, FRAME_MARGIN, VIEW_WIDTH, PAINTED_STYLE, MAPS } from '../../src/config.js';
+import { TILE, FRAME_MARGIN, VIEW_WIDTH, PAINTED_STYLE, MAPS, maxWavesFor } from '../../src/config.js';
 import { createGame } from '../../src/game.js';
 import { flagBoxes } from '../../src/render.js';
 
@@ -73,7 +73,7 @@ test('C2 Holzleiste: Gold mit Tausenderpunkt, Welle mit Gesamtzahl, Schrift Lili
   const { ctx, page } = await openPage({ width: 1280, height: 800 });
   await page.evaluate(() => { window.__game().gold = 1240; });
   await page.waitForFunction(() => document.getElementById('gold').textContent === '1.240');
-  assert.match(await page.locator('#wave').innerText(), /^0\s*\/\s*20$/);
+  assert.match(await page.locator('#wave').innerText(), new RegExp(`^0\\s*/\\s*${maxWavesFor('meadow')}$`));
   assert.ok(await page.evaluate(async () => { await document.fonts.ready; return document.fonts.check('28px "Lilita One"'); }));
   await ctx.close();
 });

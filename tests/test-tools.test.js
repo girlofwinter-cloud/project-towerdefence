@@ -2,8 +2,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createGame, startWave, stepGame, buildTower } from '../src/game.js';
-import { MAX_WAVES, START_LIVES, TEST_TOOLS, MAPS, waveFor, waveBonus, ENEMY_TYPES } from '../src/config.js';
+import { MAX_WAVES, START_LIVES, TEST_TOOLS, MAPS, waveFor, waveBonus, ENEMY_TYPES, maxWavesFor } from '../src/config.js';
 import { clampWave, prepareWave, clearEnemies, applyCheats, resetCooldowns, forceEnd, waveGold } from '../src/test-tools.js';
+import { onLongMap, LONG_MAP } from './helpers.js';
 
 test('Testseite: clampWave begrenzt auf 1..MAX_WAVES, ungültig ergibt 1', () => {
   assert.equal(clampWave(5), 5);
@@ -17,33 +18,36 @@ test('Testseite: clampWave begrenzt auf 1..MAX_WAVES, ungültig ergibt 1', () =>
   assert.equal(clampWave(Infinity), 1);
 });
 
-test('Testseite: prepareWave setzt vor Welle n, nächster Start ist Welle n, Türme bleiben', () => {
+test('Testseite: prepareWave setzt vor Welle n, nächster Start ist Welle n, Türme bleiben', () => onLongMap(() => {
   for (const mapId of Object.keys(MAPS)) {
     const s = createGame({ mapId });
+    const n = Math.min(15, maxWavesFor(mapId));
     s.gold = 10000;
     const tower = s.towers.length;
     startWave(s);
     stepGame(s, 3);
-    assert.equal(prepareWave(s, 15), 15);
-    assert.equal(s.wave, 14);
+    assert.equal(prepareWave(s, 15), n);
+    assert.equal(s.wave, n - 1);
     assert.equal(s.waveActive, false);
     assert.deepEqual([s.enemies.length, s.spawnQueue.length, s.projectiles.length], [0, 0, 0]);
     assert.equal(s.towers.length, tower);
     const res = startWave(s);
     assert.equal(res.ok, true);
-    assert.equal(res.wave, 15);
+    assert.equal(res.wave, n);
     assert.ok(s.spawnQueue.length > 0);
   }
-});
+}));
 
-test('Testseite: prepareWave auf letzte Welle, Sieg danach möglich', () => {
-  const s = createGame();
-  prepareWave(s, MAX_WAVES);
-  assert.equal(startWave(s).wave, MAX_WAVES);
-  clearEnemies(s);
-  stepGame(s, 0.1);
-  assert.equal(s.status, 'won');
-});
+test('Testseite: prepareWave auf letzte Welle, Sieg danach möglich', () => onLongMap(() => {
+  for (const [mapId, last] of [['meadow', maxWavesFor('meadow')], [LONG_MAP, MAX_WAVES]]) {
+    const s = createGame({ mapId });
+    prepareWave(s, last);
+    assert.equal(startWave(s).wave, last, mapId);
+    clearEnemies(s);
+    stepGame(s, 0.1);
+    assert.equal(s.status, 'won', mapId);
+  }
+}));
 
 test('Testseite: prepareWave nach Spielende macht das Spiel wieder spielbar', () => {
   const s = createGame();
@@ -149,20 +153,25 @@ test('B-189: applyCheats Gold-Schalter aus/an/aus', () => {
 });
 
 // Testseite: Gold bis Welle n (Startgold + Kopfgeld der geplanten Gegner + Wellenboni), ohne den Spielzustand zu ändern
-test('Testseite: waveGold = eingenommenes Gold bis zum Start von Welle n', () => {
-  const s = createGame({ mapId: 'meadow' });
+test('Testseite: waveGold = eingenommenes Gold bis zum Start von Welle n', () => onLongMap(() => {
+  const s = createGame({ mapId: LONG_MAP });
   assert.equal(waveGold(s, 1), s.gold, 'Welle 1: Startgold');
   // Welle 3 im Normalmodus von Hand: Kopfgeld der Wellen 1 und 2 plus Boni
   let want = s.gold;
-  for (const w of [1, 2]) want += waveFor(w, 'meadow').reduce((sum, e) => sum + ENEMY_TYPES[e.type].reward, 0) + waveBonus(w);
+  for (const w of [1, 2]) want += waveFor(w, LONG_MAP).reduce((sum, e) => sum + ENEMY_TYPES[e.type].reward, 0) + waveBonus(w);
   assert.equal(waveGold(s, 3), want);
   for (let w = 2; w <= MAX_WAVES; w++) assert.ok(waveGold(s, w) > waveGold(s, w - 1), `Welle ${w} mehr als davor`);
   assert.equal(waveGold(s, MAX_WAVES + 5), waveGold(s, MAX_WAVES), 'Welle begrenzt');
   // Albtraum: Elite-Gegner bringen mehr Gold
-  const nm = createGame({ mapId: 'meadow', mode: 'nightmare' });
+  const nm = createGame({ mapId: LONG_MAP, mode: 'nightmare' });
   assert.ok(waveGold(nm, 15) > waveGold(s, 15));
   // Zustand unverändert
   const before = JSON.stringify([s.gold, s.enemies.length, s.nextId, s.wave]);
   waveGold(s, 12);
   assert.equal(JSON.stringify([s.gold, s.enemies.length, s.nextId, s.wave]), before);
-});
+  // Wiese: begrenzt auf ihre eigene letzte Welle
+  const m = createGame({ mapId: 'meadow' });
+  const last = maxWavesFor('meadow');
+  for (let w = 2; w <= last; w++) assert.ok(waveGold(m, w) > waveGold(m, w - 1), `Wiese Welle ${w}`);
+  assert.equal(waveGold(m, last + 5), waveGold(m, last));
+}));

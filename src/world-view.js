@@ -1,6 +1,6 @@
 // B-311c: Weltkarte, reine Ansichtsdaten (ohne DOM, in Node testbar): Zustand je Ort, Lage auf dem Bildschirm, Ort-Tafel.
 // Maße aus WORLD_VIEW (config.js), Bauvorlage docs/design/elemente/Start-Weltkarte.md.
-import { WORLD_ROUTE, WORLD_FREE, WORLD_VIEW, MAPS, MAX_WAVES, STAR_LIVES_SHARE, BADGE_TIERS } from './config.js';
+import { WORLD_ROUTE, WORLD_FREE, WORLD_VIEW, MAPS, MAX_WAVES, maxWavesFor, STAR_LIVES_SHARE, BADGE_TIERS } from './config.js';
 import { mapProgress, isSiteOpen, nextSite, routeStars, isNightmareUnlocked, nightmareProgress, endlessUnlocked, badgeCount, BADGE_MAX, NIGHTMARE_MAP_ORDER, ENDLESS_MAP_ORDER, hasPlayed, hasPlayedAny } from './progress.js';
 import { WORLD_STORY } from './world-story.js';
 
@@ -123,10 +123,12 @@ export function cardView(progress, id, { allOpen = false, endlessReady = false, 
       nightmare: open ? { badge: stars, bestWave: nm.bestWave } : null, endless: null };
   }
   const { bestWave } = mapProgress(progress, id);
+  const last = maxWavesFor(id);
+  const best = Math.min(bestWave, last);
   const starsText = stars >= MAX_STARS ? 'Medaille!' : `${stars} von ${MAX_STARS} Sternen`;
   const state = !open ? (place.type === 'special' ? place.label.split(', ').at(-1).replace('öffnet', 'Öffnet') : 'Noch im Nebel')
-    : status === 'done' ? `${starsText} · Beste Welle ${bestWave} / ${MAX_WAVES}`
-      : bestWave > 0 ? `Beste Welle ${bestWave} / ${MAX_WAVES}${stars > 0 ? ` · ${starsText}` : ''}`
+    : status === 'done' ? `${starsText} · Beste Welle ${best} / ${last}`
+      : bestWave > 0 ? `Beste Welle ${best} / ${last}${stars > 0 ? ` · ${starsText}` : ''}`
         : status === 'bonus' ? 'Bonus-Karte' : status === 'event' ? 'Event, immer offen' : 'Noch nicht gespielt';
   const main = world.places.filter((p) => p.type === 'route');
   const before = main[main.indexOf(place) - 1];

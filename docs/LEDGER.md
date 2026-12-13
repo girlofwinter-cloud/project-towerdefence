@@ -1400,5 +1400,13 @@ Erststart-Hinweis auf /test.html abgeschaltet. Offen: Probespiel, echtes Handy; 
 ## 2026-12-13 · B-329 · Tutorial auf der Wiese, keine Lernkarte (orchestrator)
 - Entschieden (Mensch): Tutorial läuft in den ersten Runden der Wiese; die Wiese wird für alle leichter. Grauer Weg Burghof verworfen.
 
+2026-12-13 developer: Wiese Normalmodus 12 statt 20 Wellen (MAPS.meadow.normalWaves, maxWavesFor); Albtraum, Endlos, andere Karten unverändert.
+Welle 12 hat keinen Boss und kein Finale (offen). tests/meadow-waves.test.js neu.
+npm test: 22 alte Tests rot (nehmen 20 Wellen auf der Wiese an), unverändert gelassen; Mensch entscheidet.
+
+2026-12-13 developer: Wiese Normalmodus mit Nekromantin als Endboss in Welle 12 (Banner "Das große Finale"); waveMods reicht bossBuff durch, damit der Albtraum keinen Zusatzboss bekommt.
+26 rote Tests mit Zustimmung des Menschen umgestellt: Wiese auf maxWavesFor, späte Wellen auf Testkarte LONG_MAP (Wiese ohne normalWaves, tests/helpers.js); keine Prüfung gestrichen.
+npm test: 1187 grün.
+
 ## 2026-12-13 · B-329 · Alva erklärt neue Gegner (orchestrator)
 - Entschieden (Mensch): Alva erklärt neue Gegner und Bosse (was er kann, was hilft), zwischen den Wellen. Brief ergänzt.

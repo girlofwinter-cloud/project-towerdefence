@@ -2,7 +2,15 @@
 import assert from 'node:assert/strict';
 import { update, canBuild } from '../src/game.js';
 import { buildPath } from '../src/path.js';
-import { WAYPOINTS, TILE, ENEMY_TYPES, FIGURE_STYLE } from '../src/config.js';
+import { WAYPOINTS, TILE, ENEMY_TYPES, FIGURE_STYLE, MAPS } from '../src/config.js';
+
+// Testkarte mit allen MAX_WAVES Wellen: die Wiese ohne ihre Verkürzung (normalWaves), für Regeln zu den späten Wellen.
+// Nur während fn angemeldet, damit Tests über alle Karten sie nicht sehen; fn bekommt die Karten-Id.
+export const LONG_MAP = '__long';
+export function onLongMap(fn) {
+  MAPS[LONG_MAP] = { ...MAPS.meadow, normalWaves: undefined };
+  try { return fn(LONG_MAP); } finally { delete MAPS[LONG_MAP]; }
+}
 
 
 // Hilfsfunktion: Spiel n Sekunden in kleinen Schritten laufen lassen

@@ -1,5 +1,5 @@
 // Reine Darstellungs-Helfer fürs HUD (kein DOM).
-import { START_LIVES, MAX_WAVES, ENEMY_TYPES, BOSS_BAR, AUTO_WAVE_SETTING, isBoss, waveSummary, endlessPreview, hordeWave, hordeSupply, WAVE_BANNER, HORDE, WIDTH, BOSS_ANNOUNCE, TOP_BAR } from './config.js';
+import { START_LIVES, maxWavesFor, ENEMY_TYPES, BOSS_BAR, AUTO_WAVE_SETTING, isBoss, waveSummary, endlessPreview, hordeWave, hordeSupply, WAVE_BANNER, HORDE, WIDTH, BOSS_ANNOUNCE, TOP_BAR } from './config.js';
 import { ENDLESS } from './config.js'; // B-236: Bonus-Wahl
 import { earlyStartPreview, canBuild } from './game.js';
 import { COLS, ROWS } from './config.js'; // B-313
@@ -65,11 +65,11 @@ export function contrastRatio(a, b) {
 export function startButtonView(state) {
   const spawning = state.waveActive && state.spawnQueue.length > 0;
   const endless = state.mode === 'endless'; // B-235: keine letzte Welle
-  const canStart = state.status === 'playing' && (endless || state.wave < MAX_WAVES) && !spawning;
+  const canStart = state.status === 'playing' && (endless || state.wave < maxWavesFor(state.mapId, state.mode)) && !spawning;
   const next = state.wave + 1;
   let label = `Welle ${next} starten`;
   if (state.waveActive) {
-    if (!endless && state.wave >= MAX_WAVES) label = 'Letzte Welle läuft…';
+    if (!endless && state.wave >= maxWavesFor(state.mapId, state.mode)) label = 'Letzte Welle läuft…';
     else label = spawning ? 'Welle läuft…' : `Nächste Welle +${earlyStartPreview(state)}`;
   } else if (canStart && state.autoWaveIn != null) {
     // B-121: Countdown bis zum automatischen Start (ganze Sekunden, aufgerundet); Klick startet sofort
@@ -81,7 +81,7 @@ export function startButtonView(state) {
 // B-235: Wellenanzeige im HUD: Zahl und kleiner Zusatz („ / 20“, im Endlos-Modus „Rekord N“).
 // record = Rekord vor dem Lauf; überholt die aktuelle Welle ihn, zählt sie als Rekord.
 export function waveHudView(state, record = 0) {
-  if (state.mode !== 'endless') return { wave: state.wave, small: ` / ${MAX_WAVES}` };
+  if (state.mode !== 'endless') return { wave: state.wave, small: ` / ${maxWavesFor(state.mapId, state.mode)}` };
   return { wave: state.wave, small: ` Rekord ${Math.max(record, state.wave)}` };
 }
 
@@ -89,7 +89,7 @@ export function waveHudView(state, record = 0) {
 // Endlos-Modus: mit Themenname der Welle (endlessPreview). B-316: Sonderwellen der Karten-Horde mit Namen.
 export function wavePreviewText(state) {
   const endless = state.mode === 'endless';
-  if (state.waveActive || state.status !== 'playing' || (!endless && state.wave >= MAX_WAVES)) return null;
+  if (state.waveActive || state.status !== 'playing' || (!endless && state.wave >= maxWavesFor(state.mapId, state.mode))) return null;
   const n = state.wave + 1;
   const p = endless ? endlessPreview(n, state.mapId, state.seed) : null;
   const special = p ? null : hordeWave(n, state.mapId, state.hordeSeed);
@@ -111,14 +111,15 @@ function enemyList(summary, bySize) {
 export function waveWarningView(state) {
   if (state.mode === 'endless' || state.status !== 'playing') return null;
   const near = [];
-  for (let w = state.wave + 1; w <= Math.min(MAX_WAVES, state.wave + HORDE.warnAhead); w++) near.push(w);
+  const last = maxWavesFor(state.mapId, state.mode);
+  for (let w = state.wave + 1; w <= Math.min(last, state.wave + HORDE.warnAhead); w++) near.push(w);
   const specialOf = (w) => (HORDE.slots.includes(w) ? hordeWave(w, state.mapId, state.hordeSeed) : null);
   const bossesOf = (w) => foeList(waveSummary(w, state.mapId, state.modifiers, state.hordeSeed)).filter((f) => isBoss(f.type));
-  const n = near.find((w) => w === MAX_WAVES || specialOf(w) || bossesOf(w).length);
+  const n = near.find((w) => specialOf(w) || bossesOf(w).length);
   if (n === undefined) return null;
   const special = specialOf(n);
   const bosses = bossesOf(n);
-  const finale = n === MAX_WAVES;
+  const finale = n === last;
   const lead = bosses.find((f) => f.type === 'necro') ?? bosses[0];
   // der Nachschub gehört zur Sonderwelle im Vorlauf, auch wenn davor noch eine Boss-Welle angekündigt wird
   const supplyWave = near.find((w) => specialOf(w) && hordeSupply(w, state.mapId) > 0);
@@ -157,7 +158,7 @@ const foeText = (foes) => foes.map((f) => `${f.count}× ${f.name}`).join(', ');
 // foes sind die übrigen Gegner der nächsten Welle; later = die Ankündigung meint eine spätere. label = Volltext für title/aria-label.
 export function wavePlaqueView(state, warn = waveWarningView(state)) {
   const endless = state.mode === 'endless';
-  if (!warn && (state.waveActive || state.status !== 'playing' || (!endless && state.wave >= MAX_WAVES))) return null;
+  if (!warn && (state.waveActive || state.status !== 'playing' || (!endless && state.wave >= maxWavesFor(state.mapId, state.mode)))) return null;
   const n = state.wave + 1;
   const p = endless ? endlessPreview(n, state.mapId, state.seed) : null;
   const all = foeList(p ? p.summary : waveSummary(n, state.mapId, state.modifiers, state.hordeSeed));
