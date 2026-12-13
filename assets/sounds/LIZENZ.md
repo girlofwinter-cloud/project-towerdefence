@@ -63,6 +63,13 @@ Bearbeitung: von Ogg Vorbis bzw. WAV nach AAC (.m4a, mono, 48 kbit/s) umgewandel
 
 Laut OpenGameArt-Seite (veröffentlicht am 26.08.2018): „My CC0 track available in full and loop version, you can freely use for any purpose!“
 
+## Weltkarte und Musikvorrat
+
+| Datei | Einsatz | Titel | Autor | Quelle | Lizenz | Bearbeitung |
+|---|---|---|---|---|---|---|
+| ../music/music-bards-tale.m4a | Weltkarten-Menü (normal) | Medieval: The Bard’s Tale | RandomMind | https://opengameart.org/content/medieval-the-bards-tale | CC0 | Vollversion The_Bards_Tale.mp3 als AAC (.m4a, Stereo, 96 kbit/s) |
+| ../music/music-harvest-season.m4a | Vorrat für später | Medieval: Harvest Season | RandomMind | https://opengameart.org/content/medieval-harvest-season | CC0 | harvestseason.mp3 als AAC (.m4a, Stereo, 80 kbit/s) |
+
 ## Musik je Welt (B-118)
 
 Die Lizenz CC0 hat der Mensch am 26.11.2026 auf den jeweiligen OpenGameArt-Seiten geprüft. Bearbeitung bei allen: nach AAC (.m4a, Stereo, 96 kbit/s) umgewandelt. Unterschiedliche Lautstärken gleicht `SOUND.music.byMap[..].gain` in `src/config.js` aus, die Dateien selbst sind nicht verändert.

@@ -308,8 +308,9 @@ export function musicGainFactor(url, cfg = SOUND.music) {
   for (const [id, entry] of Object.entries(cfg.byMap || {})) {
     if (musicUrl(cfg, id) === url && Number.isFinite(entry.gain) && entry.gain >= 0) return entry.gain;
   }
-  const mt = cfg.nightmare?.menuTrack; // Menütitel der Albtraum-Ansicht (gehört zu keiner Karte)
-  if (mt?.file && menuTrackUrl(cfg) === url && Number.isFinite(mt.gain) && mt.gain >= 0) return mt.gain;
+  for (const track of [cfg.menuTrack, cfg.nightmare?.menuTrack]) {
+    if (track?.file && menuTrackUrl(cfg, track) === url && Number.isFinite(track.gain) && track.gain >= 0) return track.gain;
+  }
   return 1;
 }
 
@@ -320,25 +321,23 @@ export function nightmareMusicUrl(cfg = SOUND.music, mapId) {
   return name ? `${cfg.base}${name}.m4a` : null;
 }
 
-// URL des Albtraum-Menütitels (nightmare.menuTrack); ohne Eintrag oder Datei -> null
-export function menuTrackUrl(cfg = SOUND.music) {
-  const name = cfg.nightmare?.menuTrack?.file;
+// URL eines Menütitels; ohne Datei -> null
+export function menuTrackUrl(cfg = SOUND.music, track = cfg.nightmare?.menuTrack) {
+  const name = track?.file;
   return name ? `${cfg.base}${name}.m4a` : null;
 }
 
 // B-118: welcher Titel laufen soll. failed: URLs, deren Laden gescheitert ist.
 // Kartentitel gescheitert -> Rückfalltitel; auch der gescheitert -> null (keine Musik).
 // B-187: mode 'nightmare' -> zuerst der Albtraum-Titel dieser Karte (falls konfiguriert), dann wie oben.
-// B-284: menu 'nightmare' (Startbildschirm offen in der Albtraum-Ansicht) -> zuerst der Menütitel (nightmare.menuTrack).
-// menu 'normal' (Startbildschirm in der Normal-Ansicht) -> zuerst der Kartentitel von cfg.menu (Wiese).
+// Auf dem Startbildschirm hat der Menütitel der jeweiligen Ansicht Vorrang.
 export function pickMusicUrl(mapId, failed = [], cfg = SOUND.music, mode = 'normal', menu = null, event = false) {
   const bad = new Set(failed);
-  // Event-Zeitfenster: nur im Startmenü (Normal-Ansicht) läuft der Titel der Eventkarte (cfg.eventMap); auf den Karten gelten die eigenen Titel
-  const ev = event && cfg.eventMap != null && menu === 'normal' ? musicUrl(cfg, cfg.eventMap) : null;
-  const nm = mode === 'nightmare' ? nightmareMusicUrl(cfg, mapId) : null;
+  const eventUrl = event && cfg.eventMap != null && menu === 'normal' ? musicUrl(cfg, cfg.eventMap) : null;
+  const normalMenu = menu === 'normal' ? menuTrackUrl(cfg, cfg.menuTrack ?? null) : null;
   const nmMenu = menu === 'nightmare' ? menuTrackUrl(cfg) : null;
-  const normalMenu = menu === 'normal' && cfg.menu != null ? musicUrl(cfg, cfg.menu) : null;
-  for (const url of [ev, nmMenu, normalMenu, nm, musicUrl(cfg, mapId), musicUrl(cfg)]) if (url && !bad.has(url)) return url;
+  const nm = mode === 'nightmare' ? nightmareMusicUrl(cfg, mapId) : null;
+  for (const url of [normalMenu, nmMenu, eventUrl, nm, musicUrl(cfg, mapId), musicUrl(cfg)]) if (url && !bad.has(url)) return url;
   return null;
 }
 

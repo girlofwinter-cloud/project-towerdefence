@@ -1284,3 +1284,8 @@ Erststart-Hinweis auf /test.html abgeschaltet. Offen: Probespiel, echtes Handy; 
 ### 2026-12-13 · orchestrator · Manta Bay: kein grauer Weg mehr beim Laden (Live-Fehler)
 - Solange das gemalte Bild lud, zeichnete das Spiel die graue Probestrecke; jetzt ruhige Wasserfläche in Feld und Rändern (loadingFill), nur bei Ladefehler die Ersatzzeichnung.
 - Lehre: beim Livegang auch den Lade-Zustand ansehen. Neue Designer-Regeln (Maßstab, Turm-Probe) mit PR 343.
+
+### 2026-12-13 · Musik für die Weltkarte (agent/weltkarte-menue-musik)
+- The Bard’s Tale von RandomMind spielt im normalen Weltkarten-Menü auch im Weihnachtsfenster. Der Weihnachtstitel dient dort als Rückfall.
+- Harvest Season liegt als Reserve in assets/music/. Beide Titel sind in assets/sounds/LIZENZ.md als CC0 dokumentiert.
+- npm test: 1139 grün. Playwright: Menütitel im Weihnachtsfenster geladen, dekodiert und als Schleife gestartet.
