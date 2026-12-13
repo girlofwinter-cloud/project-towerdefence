@@ -282,7 +282,7 @@ function endTalk(seen = true) {
   talk = null;
   syncTutorial();
   refreshUI();
-  canvas.focus({ preventScroll: true });
+  if (seen) canvas.focus({ preventScroll: true }); // beim Ausschalten bleibt der Fokus im Ton-Feld
 }
 function toggleAlva() {
   ui.alvaOn = !ui.alvaOn;

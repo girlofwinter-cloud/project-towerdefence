@@ -145,10 +145,10 @@ test('B-329b: nach der Führung erklärt Alva den Flitzer, Countdown steht; Scha
   await page.keyboard.press('2');
   await page.waitForTimeout(300);
   assert.deepEqual(await page.evaluate(() => [window.__game().autoWaveIn, window.__ui.buildType]), [countdown, null]);
-  await page.locator('.alva-next').tap();
-  await page.waitForSelector('.alva', { state: 'detached' });
   await page.locator('#sound').tap();
-  await page.locator('#alva-toggle').tap();
+  await page.locator('#alva-toggle').tap(); // bei offener Box ausschalten
+  await page.waitForSelector('.alva', { state: 'detached' });
+  assert.equal(await page.isVisible('#sound-pop'), true, 'Ton-Feld bleibt offen');
   const [, y, , h] = await rect(page, '#alva-toggle');
   assert.ok(y + h <= 390, 'Schalter im Bild');
   assert.equal(await page.evaluate(() => localStorage.getItem('td-alva')), '0');
