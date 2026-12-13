@@ -1334,3 +1334,8 @@ Erststart-Hinweis auf /test.html abgeschaltet. Offen: Probespiel, echtes Handy; 
 ### 2026-12-13 · Tokenvorgabe für Kartenentwürfe (orchestrator)
 - Mensch bestätigt 200.000 frische Eingabe- und Ausgabetokens je fertiger Designvariante. Gecachte Eingabe bleibt separat erfasst.
 - Designer-Paket nennt Zwischenprüfung bei 150.000 und Meldeschwelle bei absehbar mehr als 250.000 Tokens. Konzept, Animation und Sichtprüfung bleiben Teil der Abnahme.
+
+## 2026-12-13 · Überlappende Knöpfe in schmalen Desktopfenstern (orchestrator)
+- Ergebnis: ab 760 px Breite überdecken sich Leiste, Knöpfe, Fähigkeiten und Vorschau nicht mehr, Branch agent/knoepfe-800.
+- Tests: npm test grün, test:e2e 189/189, neu tests/e2e/wave-row.test.mjs.
+- Abweichungen: unter etwa 800 px keine Kartenwahl vor Welle 1 (Home-Knopf); Kartenwahl ohne sichtbare Beschriftung. Review-Muss (Gold-Bedingung nur als Zeichen) behoben. Offen: Design-System (schmale Holzleiste, Kartenwahl) nachziehen.
