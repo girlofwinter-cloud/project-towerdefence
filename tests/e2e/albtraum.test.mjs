@@ -51,7 +51,7 @@ test('B-184 1280x800: Umschalter, Abzeichen, Albtraum-Start und Gold-Chip in Sol
   const { ctx, page, errors } = await open({ width: 1280, height: 800 });
   assert.match(await page.locator('#start-screen').getAttribute('class'), /act2/);
   assert.equal(await page.locator(AKT2).getAttribute('aria-checked'), 'true');
-  assert.equal(await page.locator('.badge-count').getAttribute('aria-label'), 'Abzeichen 5 / 27'); // B-299: 10 Karten mit Albtraum
+  assert.equal(await page.locator('.badge-count').getAttribute('aria-label'), 'Abzeichen 5 / 30'); // B-326: 10 Karten mit Albtraum
   for (const b of await page.locator('.world-acts button').all()) { const r = await b.boundingBox(); assert.ok(r.width >= 44 && r.height >= 44); }
   assert.equal(await page.locator('.world-place:not(.st-locked)').count(), NIGHTMARE_MAP_ORDER.length, 'jeder Albtraum offen');
   assert.equal(await page.locator('.world-place:not(.st-locked) .wp-stars svg').count(), NIGHTMARE_MAP_ORDER.length * 3, 'je Ort drei Abzeichen');

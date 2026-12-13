@@ -294,6 +294,18 @@ Erzeugt aus `tokens.json` mit `node scripts/design-tokens.mjs`. Nicht von Hand �
 | `race-night-lamp-hi` | `#ffd0c8` | Karte Grand-Prix-Ring Albtraum (B-279): Glanzpunkt der Ampel-Lampen. |
 | `race-night-haze` | `#d8e0e8` | Karte Grand-Prix-Ring Albtraum (B-280): Dunstb채nke im Flutlicht (Bewegung fog, Deckkraft 0,10 bis 0,16). |
 | `race-night-halo` | `rgba(255,243,210,0.55)` | Karte Grand-Prix-Ring Albtraum (B-280): Randschein um T체rme und Gegner (cream, Deckkraft 0,55), vorberechnet je Sprite. |
+| `manta-night-ground` | `#0f2140` | Karte Manta Bay Albtraum (B-326): Boden (Wiese dar체ber #1d4558, #163650, #102842). |
+| `manta-night-water` | `#0b2a4a` | Karte Manta Bay Albtraum (B-326): Wasser (Verlauf #0c3a62, #081d38). |
+| `manta-night-asphalt` | `#2f3557` | Karte Manta Bay Albtraum (B-326): Untergrund der Fahrbahn (im Lichtkorridor zeigt sie die Tagfarbe). |
+| `manta-night-gold` | `#ffbd36` | Karte Manta Bay Albtraum (B-326): Gold der Lichter, Ketten, Feuerwerk. |
+| `manta-night-teal` | `#4de6cb` | Karte Manta Bay Albtraum (B-326): Neon-Kanten und Lichter T체rkis (Meeresleuchten #35f0d8). |
+| `manta-night-pink` | `#ff4fa3` | Karte Manta Bay Albtraum (B-326): Neon und Lichter Pink. |
+| `manta-night-light` | `#fff8dc` | Karte Manta Bay Albtraum (B-326): Lampenkern, Blitze, Scheinwerfer. |
+| `manta-night-ink` | `#0a1226` | Karte Manta Bay Albtraum (B-326): Kontur. |
+| `manta-night-shade` | `#02040f` | Karte Manta Bay Albtraum (B-326): Schatten 체ber dem gemalten Bild (0,56; Leute-Zonen zus채tzlich 0,18; Loch 0,96). |
+| `manta-night-flood` | `#fff1c4` | Karte Manta Bay Albtraum (B-326): Strahl der Flutlichtmasten und Leute-Kegel. |
+| `manta-night-wash` | `#fff3d2` | Karte Manta Bay Albtraum (B-326): Waschlicht auf Fahrbahn (0,015) und Boxengasse (0,02). |
+| `manta-night-surf` | `#8ff7ea` | Karte Manta Bay Albtraum (B-326): Brandungsstriche (Meeresleuchten, ersetzt #fffef1). |
 | `nm-graveyard-mud-core` | `#1a0e14` | Karte Nachtfriedhof B (B-246): Albtraum: Moorweg Fl채che (Entwurf #2a1a20, dunkler gesetzt: Kontrast zu nm-graveyard-2 1,51:1). |
 | `nm-graveyard-mud-wet` | `#0c060a` | Karte Nachtfriedhof B (B-246): Albtraum: nasse Spurrinnen. |
 | `nm-graveyard-mud-clod` | `#5a3a40` | Karte Nachtfriedhof B (B-246): Albtraum: Erdklumpen-Striche. |
