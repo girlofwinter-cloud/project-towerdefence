@@ -1399,3 +1399,6 @@ Erststart-Hinweis auf /test.html abgeschaltet. Offen: Probespiel, echtes Handy; 
 
 ## 2026-12-13 · B-329 · Tutorial auf der Wiese, keine Lernkarte (orchestrator)
 - Entschieden (Mensch): Tutorial läuft in den ersten Runden der Wiese; die Wiese wird für alle leichter. Grauer Weg Burghof verworfen.
+
+## 2026-12-13 · B-329 · Alva erklärt neue Gegner (orchestrator)
+- Entschieden (Mensch): Alva erklärt neue Gegner (was er kann, was hilft), zwischen den Wellen. Brief ergänzt.
