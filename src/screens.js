@@ -935,7 +935,7 @@ export function worldCardHtml(card, promo = null) {
   const goal = (icon, text, done) => `<li${done ? ' class="done"' : ''}>${icon}<span>${text}</span>${done ? CHECK_SVG : ''}</li>`;
   const starGoals = STAR_LIVES_SHARE.map((share, k) => {
     const done = !locked && card.stars > k;
-    return goal(`<span class="wc-stars">${Array.from({ length: k + 1 }, () => starSvg(done, 12)).join('')}</span>`, starGoalText(share), done);
+    return goal(`<span class="wc-stars">${Array.from({ length: k + 1 }, () => starSvg(done, 12)).join('')}</span>`, starGoalText(share, maxWavesFor(card.id)), done);
   }).join('');
   const badgeGoals = nm ? badgeConditions(card.id).map((cond, k) => goal(nmSlotSvg(nm.badge > k ? k + 1 : 0, 14), `${BADGE_TIERS[k]}: ${cond}`, nm.badge > k)).join('') : '';
   return `<button type="button" class="wc-close rb" aria-label="Tafel schließen">${WORLD_ICONS.close}</button>`
@@ -1146,6 +1146,11 @@ export function mountStartScreen(root, opts) {
     onNext: () => (nextStoryPage(story) ? storyView.showLine(storyLine(story)) : endStory()),
     reducedMotion: () => !!stillQuery?.matches,
   });
+  // Klick neben die Sprachbox (auf den Schleier) schließt wie "Überspringen"
+  storyEl.addEventListener('click', (ev) => {
+    ev.stopPropagation();
+    if (story && !ev.target.closest('.alva-box')) endStory();
+  });
   let story = null;
   let storyDone = null;
   const setInert = (on) => { for (const node of root.children) if (node !== storyEl) node.inert = on; };
@@ -1165,7 +1170,7 @@ export function mountStartScreen(root, opts) {
     storyEl.hidden = true;
     setInert(false);
   }
-  // letzte Seite, "Überspringen" oder Esc: gesehen, danach geht es weiter
+  // letzte Seite, "Überspringen", Esc oder Klick daneben: gesehen, danach geht es weiter
   function endStory() {
     const told = story;
     const done = storyDone;

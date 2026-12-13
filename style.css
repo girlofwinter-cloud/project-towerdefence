@@ -1739,7 +1739,7 @@ body.on-start .help-pop { top: auto; right: auto; left: 0; bottom: 58px; }
 :is(#start-screen[data-size="quer"], #start-screen[data-size="klein"]).act2 .world-place.st-locked .wp-stars { display: none; }
 
 /* B-311d: Story-Tafel über der Weltkarte (Ebene fängt Klicks ab, kein Abdunkeln) und „Geschichte lesen“ */
-#world-story { position: fixed; inset: 0; z-index: 30; }
+#world-story { position: fixed; inset: 0; z-index: 30; background: rgba(30, 15, 5, .45); animation: alva-fade .22s ease-out both; }
 #world-story[hidden] { display: none; }
 body:has(#world-story:not([hidden])) .top-buttons { visibility: hidden; } /* lägen sonst auf der Sprachbox */
 #world-card .wc-story { display: inline-flex; align-items: center; min-height: 44px; padding: 0 2px; border: 0; background: none; cursor: pointer;
