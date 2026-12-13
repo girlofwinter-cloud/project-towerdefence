@@ -31,7 +31,7 @@ Der Spieler ist der neue Feldherr des Lindenreichs. Alva ist Kastellanin der Bur
 - **Geführter Teil (Lernkarte):** 1. Bogenturm setzen, 2. Welle starten, 3. Turm ausbauen. Pfeil oder Leuchten zeigt auf den Schritt, alles andere ist so lange gesperrt. Danach spielt man frei.
 - **Lernkarte:** kurzer, klarer Weg, ca. 6 Wellen, nur Goblins und Flitzer, kaum zu verlieren. Sie liegt vor der Wiese auf der Weltkarte.
 - **Momente:** je Spielstand nur einmal (neuer Gegnertyp, erster Boss, neue Turmsorte, Fähigkeit), immer zwischen den Wellen (z. B. Ankündigung vor der Welle), dazu immer Sieg und Niederlage. Im Menü abschaltbar.
-- **Story-Tafeln:** vorhandene Texte aus `src/world-story.js`, leicht umformuliert in ihre Stimme.
+- **Story-Tafeln:** Alva erscheint nicht nur im Tutorial. Ist eine Karte geschafft und die Story geht weiter, kommt sie auf dem Startbildschirm (Weltkarte) mit dem nächsten Teil der Geschichte (Mensch 13.12.). Grundlage ist B-311d (Tafeln beim ersten Start eines Orts und nach dem ersten Sieg); Texte aus `src/world-story.js`, leicht umformuliert in ihre Stimme.
 - **Texte:** alle neuen Texte von Anfang an in einer Textdatei statt fest im Code, als Vorbereitung für Englisch.
 
 ## Erfolg

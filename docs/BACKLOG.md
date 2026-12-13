@@ -371,6 +371,7 @@ Sieg auf der Event-Karte im Zeitfenster schaltet den Satz dauerhaft frei (`SKIN_
 - Status: offen, Reihenfolge 4 (nach B-311a und B-311c)
 - Aufwand: M
 - Idee: Story-Tafel (Bild + Text, "Weiter"/"Überspringen") beim ersten Start eines Orts und nach dem ersten Sieg; am Ort über "Geschichte lesen" nachlesbar; gesehen-Status im Fortschritt.
+- Zusatz (Mensch 13.12.): Erzählerin ist Alva (B-329, `docs/design/export/erzaehlerin/`), große Halbfigur mit Sprachbox auf dem Startbildschirm.
 - Akzeptanzkriterien: Tafel erscheint je Ort nur einmal automatisch (Test); überspringbar per Klick und Taste; alte Spielstände laden.
 
 ### B-311e: Weltkarte: Akt 2 (Albtraum-Weg, Drache Glimmer)

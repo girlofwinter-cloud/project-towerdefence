@@ -1388,3 +1388,6 @@ Erststart-Hinweis auf /test.html abgeschaltet. Offen: Probespiel, echtes Handy; 
 
 ## 2026-12-13 · B-329 · Alva nicht während Wellen (orchestrator)
 - Entschieden (Mensch): Alva erscheint nie während laufender Wellen; Momente kommen zwischen den Wellen. Brief angepasst.
+
+## 2026-12-13 · B-311d/B-329 · Alva erzählt die Story (orchestrator)
+- Entschieden (Mensch): Nach geschaffter Karte erscheint Alva auf dem Startbildschirm mit der Story. In Brief und B-311d eingetragen.
