@@ -1506,3 +1506,6 @@ npm test: 1187 grün.
 - Rollen orchestrator, developer, tester, reviewer (APPROVE, keine Muss-Punkte). Reihenfolge Pirateninseln bis Vulkan, Story-Tafeln, Alva fehlt nach dem Nachtfriedhof. Grafiken und Endboss folgen.
 - Angepasste Tests nur für die neue Reihenfolge. 1.218 Unit-Tests grün; e2e voll 200/200 vor der Nachbesserung, danach akt2-story und screens grün.
 - Tool-Aufrufe: {"main":2,"developer":31,"reviewer":6,"tester":12} (laut audit.jsonl im Hauptordner, vermutlich unvollständig).
+
+### 2026-12-14 · B-332 · Alva ab Akt-II-Beginn weg
+- Die Nekromantin holt sie auf den Pirateninseln, "Alvas Laterne" spricht (ohne Bild, bis Codex liefert). Bauern und Zwerge kehren erst beim Fest zurück. Nachbesserung nach dem Review; npm test und e2e akt2-story grün.
