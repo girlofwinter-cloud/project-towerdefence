@@ -1451,3 +1451,7 @@ npm test: 1187 grün.
 ## 13.12.2026 · Glimmer spricht auch vor dem Vulkan (agent/glimmer-vorher)
 - Neuer Text vor dem Start (Mensch-Wahl 13.12.), Sprecher Glimmer statt Alva.
 - Test tests/story-talk.test.js: erwarteter Sprecher vor dem Vulkan alva -> glimmer, keine Prüfung abgeschwächt.
+
+### 2026-12-13 · orchestrator · Neues App-Icon "Wächterlinde"
+- designer: drei Linden-Logos, der Mensch wählte A. PNG 180/192/512 ersetzt, favicon.svg und icon-32 neu, Icon-Links in index.html.
+- Der Spielname "Das Lindenreich" war schon live; ein altes Lesezeichen zeigt noch den früheren Titel.
