@@ -49,10 +49,25 @@ Je Tafel eine Stimme, höchstens 3 Sätze.
 | Küstenwache | nachher | Glimmer | Die Stimme ist still, die Splitter singen lauter. Den letzten hat sie auf ihrem Schiff. Hol ihn, dann fliege ich dich zu ihr. |
 | Pirateninseln | vorher | Nekromantin | Acht Siege, und jeder hat mir neue Freunde gebracht. Nimm den letzten Splitter, wenn du kannst. Du findest mich trotzdem nie. |
 | Pirateninseln | nachher | Glimmer | Mmh … alle acht Splitter. Ihre Burg steigt aus dem Nebel, und darin brennt ein kleines Licht. Steig auf, wir holen sie. |
+| Nachtburg | am Tor | Karawanenführerin | Sie glaubt noch, ich gehöre zu ihr, darum lässt mich das Tor ein. Wenn das Siegel heil wird, muss mein Bruder wieder gehen. Ich öffne trotzdem. |
 | Nachtburg | vorher | Nekromantin | Ich habe das Siegel gehütet, als alle anderen Lindenbach verließen, und keiner kam zurück. Jetzt habe ich eine Tochter, die bleibt. Und du nimmst sie mir nicht. |
 | Nachtburg | nachher | Alva | Du bist wirklich gekommen. Sie hat gesagt, du hättest mich vergessen, aber ich habe jede Nacht auf deine Türme gehört. Schau, die Sonne geht auf. |
 | Abschluss | | Glimmer | Mmh … das Siegel ist heil, nur ein kleiner Riss ist geblieben. Hörst du das Klopfen unter dem Berg? Was besser schläft, ist vielleicht schon wach. |
 | Fest | | Bauer | Die Tische sind wieder voll, und diesmal fehlt keiner! Der Zwerg tanzt, der Oger frisst, und die Alva lacht. Komm, dein Platz ist frei. |
+| Fest | danach | Alva | Du stehst ja ganz allein da hinten. Du hast die Krähe gemalt, jetzt mal uns eine Fahne fürs Fest. Und setz dich zu uns. |
+
+## Die Karawanenführerin (vom Menschen bestätigt: Versöhnung, 14.12.)
+Jeder Schritt braucht einen Grund:
+
+| Schritt | Was sie tut | Warum |
+|---|---|---|
+| Akt I, Wiese | schickt den Spieler mit der selbst gemalten Krähe ins Eis | Die Nekromantin hat ihr den toten Bruder versprochen |
+| Akt II, Wiese | übergibt den ersten Splitter | Köder, um Vertrauen zu gewinnen; die anderen sieben fehlen noch |
+| Zwergenmine | lockt in den tiefsten Stollen | Die Falle gilt dem Spieler; der Zwergenmeister bleibt am Tor zurück und wird geholt |
+| Küstenwache | wechselt die Seite und verrät, wo das Schiff liegt | Der Bruder kommt zurück, erkennt sie aber nicht |
+| Nachtburg | öffnet das Tor | Die Nekromantin hält sie noch für ihre Helferin |
+| Ende | lässt den Bruder gehen | Mit heilem Siegel ruhen die Toten; das ist ihr Preis |
+| Fest | steht abseits, Alva holt sie an den Tisch | Alva hat selbst erlebt, wie die Einsamkeit die Nekromantin gemacht hat |
 
 ## Finale: die Nachtburg (vom Menschen bestätigt, 14.12.)
 Neue neunte Karte, nur in Akt II: die alte Burg der Hüterin, die nach dem Sieg auf den Pirateninseln aus dem Nebel steigt. Dort sind Alva, der Bauer und der Zwergenmeister gefangen, nach dem Sieg wird die Burg zum Festplatz. Akt I endet weiter auf den Pirateninseln.

@@ -1491,3 +1491,6 @@ npm test: 1187 grün.
 
 ## 2026-12-14 · Brief Akt II: Nachtburg
 - Finale und Endboss in neuer neunter Karte „Nachtburg“ statt Pirateninseln; Texte angepasst (`briefs/akt-2-story.md`). Nur Doku.
+
+## 2026-12-14 · Brief Akt II: Versöhnung
+- Weg der Karawanenführerin mit Begründung je Schritt, zwei neue Tafeln (`briefs/akt-2-story.md`). Nur Doku.
