@@ -1447,3 +1447,7 @@ npm test: 1187 grün.
 ## 13.12.2026 · Story-Figuren von Codex eingebaut (agent/sprecher-figuren)
 - Glimmer, Karawanenführerin, Bauer und Zwergenmeister haben jetzt ein Bild in der Sprachbox; "Bäuerin" heißt passend zum Bild "Bauer".
 - Test tests/story-talk.test.js: nur die Sprecher-ID baeuerin -> bauer angepasst, keine Prüfung geändert.
+
+## 13.12.2026 · Glimmer spricht auch vor dem Vulkan (agent/glimmer-vorher)
+- Neuer Text vor dem Start (Mensch-Wahl 13.12.), Sprecher Glimmer statt Alva.
+- Test tests/story-talk.test.js: erwarteter Sprecher vor dem Vulkan alva -> glimmer, keine Prüfung abgeschwächt.
