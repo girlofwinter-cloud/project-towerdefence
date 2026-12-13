@@ -1624,8 +1624,17 @@ body.on-start:has(#start-screen.nightmare:not([hidden])) .top-buttons .rb { back
 #start-screen .start-sub { margin: 0; font: max(11px, calc(13px * var(--w-k)))/1.1 var(--display); color: #ffe27a; }
 #start-screen .start-head :is(.cos-open, .start-back) { position: static; flex: none; width: auto; height: var(--w-rb); min-width: var(--w-rb); padding: 0 14px; border-radius: 999px; font-size: 17px; gap: 6px; }
 #start-screen .start-head .start-back[hidden] { display: none; }
+/* B-325: „Zurück zum Spiel“ war ein leerer Kreis. Jetzt golden mit Pfeil und Text unten in der Mitte
+   (oben liegt das Akt-Banner), statt des Hinweises; kleine Ansichten: runder Pfeil oben links. */
+#start-screen .start-head .start-back { background: linear-gradient(#ffd45a, #e08a1c); color: var(--ink); text-shadow: none; }
+#start-screen .start-back .back-ico { display: block; flex: none; }
+#start-screen .start-head .start-back { padding: 0; width: var(--w-rb); }
 #start-screen .start-back .wt { display: none; }
-#start-screen .start-back { padding: 0; width: var(--w-rb); }
+@media (min-width: 760px) {
+  #start-screen:not([data-size="quer"], [data-size="klein"]) .start-head .start-back { position: fixed; left: 0; right: 0; bottom: 14px; margin: 0 auto; width: max-content; height: 52px; padding: 0 22px; font-size: 20px; z-index: 3; }
+  #start-screen:not([data-size="quer"], [data-size="klein"]) .start-back .wt { display: inline; }
+  #start-screen:has(.start-back:not([hidden])) .world-hint { display: none; }
+}
 #start-screen:is([data-size="quer"], [data-size="klein"]) .start-titles { display: none; }
 #start-screen:is([data-size="quer"], [data-size="klein"]) .cos-open { width: var(--w-rb); padding: 0; }
 #start-screen:is([data-size="quer"], [data-size="klein"]) .cos-open .wt { display: none; }
