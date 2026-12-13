@@ -264,10 +264,6 @@ export function mantaScene(map, paths, c, box) {
     end();
   };
   board(560, -52, 0.95);
-  g(690, 690, -12, 0.9, 0.42);
-  use('ray', 0, 0, 0, 0.89);
-  line('M-52 -27A57 57 0 0 1 54 -25M-56 14Q-41 46 -16 50M15 50Q47 39 56 13', cream, 6);
-  end();
   for (const [col, row] of map.obstacles.slice(-2)) {
     g((col + 0.5) * U, (row + 0.5) * U, -14, 1.2);
     for (const [dx, dy] of [[-10, -6], [6, -8], [-8, 8], [8, 8], [0, -1]]) use('tyre', dx, dy);
