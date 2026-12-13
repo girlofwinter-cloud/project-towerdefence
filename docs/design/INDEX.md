@@ -174,3 +174,6 @@ Format: `.claude/skills/design/bauvorlage-format.md`. Eine Zeile je Datei (Über
 | Tuerme-Koenigsjaeger | (B-257): Pfeilturm als „Jäger“: Stufe 1–2 mit Giftköcher, Höchststufe „Königsjäger“ (neue Figur statt Adlerhorst, Mehrf |
 | Tuerme-Pfeil | (B-172): Stufe 3 „Adlerhorst“ als eigene Figur des Turms Pfeil |
 | Tuerme-Scharfschuetze | (B-172): Stufe 3 „Falkenauge“ als eigene Figur des Turms Scharfschütze |
+## 2n. Sprecher Oger-König und Nekromantin (Story-Tafeln): `docs/design/export/sprecher/`
+- Halbfiguren, Arme unter Rüstung bzw. Umhang, geschlossene ruhige Hände, viewBox wie Alva, je zwei Ausdrücke (`oger-gemuetlich|boese`, `nekromantin-hoeflich|bedrohlich`), Formen 1:1 aus den Gegnerfiguren; Generator `quelle/`.
+- Bauvorlage `elemente/Overlay-Story-Sprecher.md`, Brief `briefs/story-stimmen.md`, Fläche https://claude.ai/artifact/QppomRJs5rwr5tcmgBR2VM. Sprachbox = `UI-Sprachbox` (unverändert). Einbau offen.

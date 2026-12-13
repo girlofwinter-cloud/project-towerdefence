@@ -1435,3 +1435,7 @@ npm test: 1187 grün.
 ## 2026-12-13 · Story mit mehreren Stimmen (Orchestrator)
 - Entschieden (Mensch): Alva wechselt sich auf den Story-Tafeln mit Bewohnern, Oger-König und Nekromantin ab; kein Kapitän als Sprecher; Gegner anfangs nett, dann bedrohlich.
 - Ergebnis: Brief `docs/design/briefs/story-stimmen.md`, noch keine Spieländerung. Offen: Texte, Porträts, Wende durch die Nekromantin.
+
+## 2026-12-13 · designer · Sprecher Oger-König und Nekromantin
+- Ergebnis: je zwei Ausdrücke unter `docs/design/export/sprecher/`, vom Menschen abgenommen (Arme unter Rüstung bzw. Umhang, geschlossene Hände). Kein Spielcode, keine Tests.
+- Offen: Einbau in die Sprachbox; die vier übrigen Sprecher gibt der Mensch selbst an Codex.
