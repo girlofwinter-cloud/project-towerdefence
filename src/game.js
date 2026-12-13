@@ -1,7 +1,7 @@
 // Spiel-Logik: kompletter Zustand + update(). Kein DOM, kein Canvas -> in Node testbar.
 import {
   TILE, COLS, ROWS, START_GOLD, START_LIVES, MAX_WAVES, SELL_RATIO, MAX_LEVEL, MAX_SUBSTEP, TARGET_MODES,
-  MAPS, DEFAULT_MAP_ID, LANE_ASYNC, BOAT_CANNON_BONUS, TOWER_TYPES, ABILITIES, WIDTH, HEIGHT, ENEMY_TYPES, LAVA, FX_STYLE, AUTO_WAVE_DELAY, earlyStartBonus, PLAIN_BOSS_WAVES, waveFor, waveBonus, hpScale, nightmareHpFactor, meteorDamage, isBoss,
+  MAPS, DEFAULT_MAP_ID, LANE_ASYNC, BOAT_CANNON_BONUS, TOWER_TYPES, ABILITIES, WIDTH, HEIGHT, ENEMY_TYPES, LAVA, FX_STYLE, AUTO_WAVE_DELAY, earlyStartBonus, PLAIN_BOSS_WAVES, waveFor, hordeSupply, waveBonus, hpScale, nightmareHpFactor, meteorDamage, isBoss,
 } from './config.js';
 import { buildPath, pointAt, pathTiles, distanceAt, visiblePathTiles, tunnelSpans } from './path.js';
 import { TUNNEL } from './config.js'; // B-282: Tunnel (Bergwerk)
@@ -498,7 +498,10 @@ export function startWave(state) {
   if (early && state.spawnQueue.length) return { ok: false, reason: 'Gegner der laufenden Welle kommen noch' };
   // B-123: Risiko vor dem Start messen (danach zählt state.wave schon die neue Welle)
   const risk = early ? earlyStartRisk(state) : 0;
-  if (early) state.gold += waveBonus(stageOf(state));
+  if (early) {
+    state.gold += waveBonus(stageOf(state));
+    paySupply(state); // B-317: die laufende Welle gilt damit als beendet
+  }
   state.autoWaveIn = null; // B-121: ein Start (manuell oder automatisch) beendet den Countdown
   state.wave += 1;
   const wave = state.wave;
@@ -1646,12 +1649,23 @@ function addInterest(state) {
   state.effects.push({ kind: 'coin', x: pos.x, y: pos.y, text: `+${amount} Zinsen`, ttl: 0.8, max: 0.8 });
 }
 
+// B-317: Gold-Nachschub vor einer Sonderwelle. Wird genau einmal je Welle gerufen, wenn die Welle davor endet
+// (waveEndCheck) oder durch den Frühstart abgelöst wird (startWave).
+function paySupply(state) {
+  const amount = state.mode === 'endless' ? 0 : hordeSupply(state.wave + 1, state.mapId);
+  if (!amount) return;
+  state.gold += amount;
+  const pos = pointAt(state.path, TILE);
+  state.effects.push({ kind: 'coin', x: pos.x, y: pos.y, text: `+${amount} Nachschub`, ttl: 0.8, max: 0.8 });
+}
+
 function waveEndCheck(state) {
   if (!state.waveActive || state.spawnQueue.length || state.enemies.length) return;
   if (state.graveyards && state.graveyards.some((g) => g.queue.length)) return; // B-210: Trupp noch unterwegs
   state.waveActive = false;
   if (state.mode === 'endless') addInterest(state); // B-238: vor dem Wellenbonus, nur am echten Wellenende
   state.gold += waveBonus(stageOf(state));
+  paySupply(state);
   if (state.wave >= MAX_WAVES && state.mode !== 'endless') state.status = 'won'; // B-233: Endlos-Modus nie gewonnen
   else if (offerBonus(state)) state.autoWaveIn = null; // B-236: Countdown erst nach der Bonus-Wahl
   else if (state.autoWave) state.autoWaveIn = AUTO_WAVE_DELAY; // B-121: nach Welle 20 kein Countdown

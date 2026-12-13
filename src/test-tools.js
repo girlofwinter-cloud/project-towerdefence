@@ -1,6 +1,6 @@
 // Werkzeuge der Testseite: reine Logik ohne DOM, verändern nur den Spielzustand.
 // Nicht für das normale Spiel gedacht; die Testseite (src/test-page.js) ruft sie auf.
-import { MAX_WAVES, TEST_TOOLS, waveFor, waveBonus } from './config.js';
+import { MAX_WAVES, TEST_TOOLS, waveFor, waveBonus, hordeSupply } from './config.js';
 import { maxLives, createGame, spawnEnemy } from './game.js';
 
 // Gewünschte Welle auf 1..MAX_WAVES begrenzen (ungültige Eingaben ergeben Welle 1).
@@ -42,6 +42,7 @@ export function waveGold(state, n) {
     for (const e of waveFor(w, scratch.mapId, scratch.modifiers)) gold += spawnEnemy(scratch, e.type, w, null, e.elite ?? null).reward;
     scratch.enemies = [];
     gold += waveBonus(w);
+    if (scratch.mode !== 'endless') gold += hordeSupply(w + 1, scratch.mapId); // B-317
   }
   return gold;
 }

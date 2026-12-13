@@ -4764,3 +4764,70 @@ describe('B-316 Karten-Horde: Randfälle', () => {
     }
   });
 });
+
+// ---------- B-317: Warnung vor Sonderwellen, Gold-Nachschub in der Eiswelt ----------
+import { waveWarningView } from '../src/hud.js';
+describe('B-317 Nachschub und Warnung', () => {
+  const SUPPLY = { 7: 80, 11: 120, 14: 150, 18: 200 };
+  // Welle n-1 läuft, alle Gegner sind gespawnt und weg
+  const running = (opts, n) => {
+    const s = createGame(opts);
+    s.wave = n - 2;
+    startWave(s);
+    s.spawnQueue = [];
+    return s;
+  };
+
+  test('genau einmal am Ende der Welle davor, Normal und Albtraum, nur Eiswelt', () => {
+    for (const mode of ['normal', 'nightmare']) {
+      for (let n = 2; n <= MAX_WAVES; n++) {
+        const s = running({ mapId: 'ice', mode }, n);
+        const gold = s.gold;
+        update(s, 0.016);
+        assert.equal(s.gold - gold, waveBonus(n - 1) + (SUPPLY[n] ?? 0), `${mode} vor Welle ${n}`);
+        startWave(s); // Start nach der Pause zahlt nichts dazu
+        assert.equal(s.gold - gold, waveBonus(n - 1) + (SUPPLY[n] ?? 0), `${mode} Start Welle ${n}`);
+      }
+    }
+    const v = running({ mapId: 'volcano' }, 7);
+    const gold = v.gold;
+    update(v, 0.016);
+    assert.equal(v.gold - gold, waveBonus(6));
+  });
+
+  test('frühes Rufen zahlt den Nachschub der gerufenen Welle einmal', () => {
+    for (const [n, amount] of Object.entries(SUPPLY).map(([w, a]) => [Number(w), a])) {
+      const s = running({ mapId: 'ice' }, n);
+      const gold = s.gold;
+      const res = startWave(s);
+      assert.equal(s.gold - gold, waveBonus(n - 1) + res.bonus + amount, `Welle ${n}`);
+      s.spawnQueue = [];
+      const before = s.gold;
+      update(s, 0.016);
+      assert.equal(s.gold - before, waveBonus(n), `Welle ${n}: am Ende nichts doppelt`);
+    }
+  });
+
+  test('Warnung nur in der Pause vor einer Sonderwelle, mit Name und Nachschub', () => {
+    const s = createGame({ mapId: 'ice' });
+    for (let n = 1; n <= MAX_WAVES; n++) {
+      s.wave = n - 1;
+      const w = waveWarningView(s);
+      assert.equal(w !== null, n in SUPPLY, `Welle ${n}`);
+      if (w) {
+        assert.equal(w.title, `Schwere Welle: ${hordeWave(n, 'ice').name}`);
+        assert.equal(w.supply, SUPPLY[n]);
+        assert.ok(wavePreviewText(s).endsWith(w.list));
+      }
+    }
+    s.wave = 6;
+    assert.equal(waveWarningView({ ...s, waveActive: true }), null);
+    assert.equal(waveWarningView({ ...s, status: 'lost' }), null);
+    const v = createGame({ mapId: 'volcano' });
+    v.wave = 6;
+    assert.equal(waveWarningView(v).supply, 0);
+    const m = createGame({ mapId: 'meadow' });
+    m.wave = 6;
+    assert.equal(waveWarningView(m), null);
+  });
+});

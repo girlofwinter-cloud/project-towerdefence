@@ -1,5 +1,5 @@
 // Reine Darstellungs-Helfer fürs HUD (kein DOM).
-import { START_LIVES, MAX_WAVES, ENEMY_TYPES, BOSS_BAR, AUTO_WAVE_SETTING, isBoss, waveSummary, endlessPreview, hordeWave } from './config.js';
+import { START_LIVES, MAX_WAVES, ENEMY_TYPES, BOSS_BAR, AUTO_WAVE_SETTING, isBoss, waveSummary, endlessPreview, hordeWave, hordeSupply } from './config.js';
 import { ENDLESS } from './config.js'; // B-236: Bonus-Wahl
 import { earlyStartPreview, canBuild } from './game.js';
 import { COLS, ROWS } from './config.js'; // B-313
@@ -93,11 +93,30 @@ export function wavePreviewText(state) {
   const n = state.wave + 1;
   const p = endless ? endlessPreview(n, state.mapId, state.seed) : null;
   const special = p ? null : hordeWave(n, state.mapId);
-  const entries = Object.entries(p ? p.summary : waveSummary(n, state.mapId, state.modifiers));
-  if (special) entries.sort((a, b) => b[1] - a[1]); // Schwerpunkt zuerst, die Zeile wird hinten abgeschnitten
-  const parts = entries.map(([type, k]) => `${k}× ${ENEMY_TYPES[type].name}`);
-  if (p) return `Kommt: ${p.name} – ${parts.join(', ')}`;
-  return `${special ? `Sonderwelle ${special.name}` : 'Kommt'}: ${parts.join(', ')}`;
+  const list = enemyList(p ? p.summary : waveSummary(n, state.mapId, state.modifiers), Boolean(special));
+  if (p) return `Kommt: ${p.name} – ${list}`;
+  return `${special ? `Sonderwelle ${special.name}` : 'Kommt'}: ${list}`;
+}
+
+// „3× Goblin, …“; bySize: größte Gruppe zuerst (Sonderwellen: Schwerpunkt vorn, die Zeile wird hinten abgeschnitten)
+function enemyList(summary, bySize) {
+  const entries = Object.entries(summary);
+  if (bySize) entries.sort((a, b) => b[1] - a[1]);
+  return entries.map(([type, k]) => `${k}× ${ENEMY_TYPES[type].name}`).join(', ');
+}
+
+// B-317: Warnung in der Pause vor einer Sonderwelle: { name, title, supply (Gold-Nachschub oder 0), list } oder null.
+export function waveWarningView(state) {
+  if (state.mode === 'endless' || state.waveActive || state.status !== 'playing' || state.wave >= MAX_WAVES) return null;
+  const n = state.wave + 1;
+  const special = hordeWave(n, state.mapId);
+  if (!special) return null;
+  return {
+    name: special.name,
+    title: `Schwere Welle: ${special.name}`,
+    supply: hordeSupply(n, state.mapId),
+    list: enemyList(waveSummary(n, state.mapId, state.modifiers), true),
+  };
 }
 
 // C-Abnahme 5: Fortschritt der laufenden Welle für die Füllung im Wellenknopf (nur Anzeige).

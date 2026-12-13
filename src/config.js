@@ -193,7 +193,10 @@ const MANTA_PIT = { row: 9, from: 0, to: 5 };
 // Kolonne laufen; mixed: Typen, die gleichmäßig in dieser Kolonne mitlaufen; bossGap: Sekunden zwischen Bossen einer eigenen
 // Boss-Liste (Nekromantin nach Oger-König zusätzlich FINAL_NECRO_DELAY). hpBand: Gesamt-HP der Horden-Welle im Verhältnis zur
 // unveränderten Welle; minGap: Mindestabstand der normalen Gegner in Sekunden.
-export const HORDE = { from: 6, heavy: ['tank', 'shielded'], mixed: ['healer', 'beetle'], bossGap: 3, hpBand: [0.9, 1.15], minGap: 0.25 };
+export const HORDE = {
+  from: 6, heavy: ['tank', 'shielded'], mixed: ['healer', 'beetle'], bossGap: 3, hpBand: [0.9, 1.15], minGap: 0.25,
+  slots: [7, 11, 14, 18], // Wellen mit Sonderwelle
+};
 
 // Eiswelt "Panzerkolonne" (Werte ungetestet, Spieltest des Menschen)
 const ICE_HORDE = {
@@ -202,6 +205,7 @@ const ICE_HORDE = {
     factors: { grunt: 0.65, runner: 0.6, shielded: 2.5, tank: 1.05 }, atLeast: { shielded: 4 },
     fill: ['shielded', 'tank'], trim: ['grunt', 'runner'],
   },
+  supply: [80, 120, 150, 200], // B-317: Gold-Nachschub vor den Sonderwellen (ungetestet)
   waves: {
     7: { name: 'Schildwall', factors: { grunt: 0.25, runner: 0.2, bat: 0.5 }, atLeast: { shielded: 15 }, fill: ['shielded'], trim: ['grunt', 'runner', 'tank'] },
     11: { name: 'Käferpanzer', factors: { grunt: 0.2, runner: 0.2, tank: 0.5 }, atLeast: { beetle: 22 }, fill: ['beetle'], trim: ['grunt', 'runner', 'tank'] },
@@ -242,7 +246,8 @@ const VOLCANO_HORDE = {
 //   lava, hazards    Lava im Feld bzw. Gefahr (Hai) auf Brückenkacheln
 //   obstacleGroups   benannte Hindernisgruppen (große Bauten der Szene, Weihnachtsdorf), obstacles = Vereinigung plus Einzelne
 //   horde            eigene Horde ab HORDE.from (B-316): newEnemyScale (ersetzt den der Karte, nicht im Endlos-Modus), normal und
-//                    waves[n] (Sonderwelle mit name) wie ein Wellen-Thema (factors, atLeast, fill, trim), bosses[n] = Boss-Liste
+//                    waves[n] (Sonderwelle mit name) wie ein Wellen-Thema (factors, atLeast, fill, trim), bosses[n] = Boss-Liste,
+//                    supply = Gold-Nachschub je Sonderwellen-Platz HORDE.slots (B-317)
 //   balanceLike      Karte, deren Skript-Werte in den Balancing-Simulationen mitgelten (z. B. für eine Kopie, tests/balance/sim.js)
 export const MAPS = {
   meadow: {
@@ -1581,6 +1586,11 @@ function baseWaveFor(wave, mapId, mods = {}, scales = MAPS[mapId]?.newEnemyScale
 // B-316: Sonderwelle der Karten-Horde ({ name, factors, ... }) oder null
 export function hordeWave(wave, mapId) {
   return MAPS[mapId]?.horde?.waves[wave] ?? null;
+}
+
+// B-317: Gold-Nachschub vor der Sonderwelle `wave` (0, wenn keine oder die Karte keinen hat). Hängt am Platz, nicht an der Welle.
+export function hordeSupply(wave, mapId) {
+  return MAPS[mapId]?.horde?.supply?.[HORDE.slots.indexOf(wave)] ?? 0;
 }
 
 // B-316: Reihenfolge der normalen Gegner einer Horden-Welle: je Typ eine Gruppe wie in der Grundwelle; die HORDE.heavy-Typen

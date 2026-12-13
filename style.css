@@ -339,6 +339,12 @@ kbd { font: 12px/1.4 ui-monospace, monospace; color: var(--cream); background: r
   border-radius: 17px; font: 15px/28px var(--display); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 #wave-preview[hidden] { display: none; }
+/* B-317: Warnung vor einer Sonderwelle: dunkles Holz, zwei Zeilen (Kopf und Gegner), fängt keine Klicks */
+#wave-preview.heavy { height: 46px; padding: 0 12px; pointer-events: none; font: 15px/20px var(--display);
+  background: linear-gradient(var(--darkwood-a), var(--darkwood-b)); }
+#wave-preview.heavy .ww-label, #wave-preview.heavy .ww-colon, #wave-preview.heavy .ww-name { color: var(--bad); }
+#wave-preview.heavy .ww-supply { color: var(--gold); }
+#wave-preview.heavy :is(.ww-supply, .ww-gap, .ww-list) { font-size: 13px; line-height: 18px; }
 /* Schalter Auto-Start: links neben dem Wellenknopf; aus = Symbol durchgestrichen, an = Leuchtring */
 #auto-wave { grid-column: 1; justify-self: end; width: 44px; height: 44px; } /* size-touch-min */
 #auto-wave > svg { width: 34px; height: 34px; }
@@ -1160,6 +1166,14 @@ body.fs-gate #rotate-hint { display: grid; }
   .wave-btn::after { left: 18px; bottom: 14px; width: calc((100% - 36px) * var(--wave-fill, 0)); }
   #auto-wave { position: absolute; right: 0; bottom: calc(min(104px, calc(var(--side) - var(--safe-r))) + 8px); }
   #wave-preview, .map-pick { display: none; }
+  /* B-317: Warnung rechts zwischen Menüknopf und Auto-Start, dreizeilig, ohne Gegnerliste */
+  #wave-preview.heavy:not([hidden]) { display: block; position: fixed; z-index: 9; right: var(--safe-r); height: auto; padding: 0 2px; border-radius: 12px;
+    bottom: calc(var(--safe-b) + min(104px, calc(var(--side) - var(--safe-r))) + 8px + 44px + 2px);
+    width: min(132px, calc(var(--side) - var(--safe-r))); max-width: none; font: 12px/14px var(--display); text-align: center; white-space: normal; }
+  #wave-preview.heavy span { display: block; white-space: nowrap; }
+  #wave-preview.heavy :is(.ww-label, .ww-name, .ww-supply) { font-size: 12px; line-height: 14px; }
+  #wave-preview.heavy .ww-supply .ww-word { display: inline; }
+  #wave-preview.heavy :is(br, .ww-colon, .ww-gap, .ww-list) { display: none; }
   /* Turm-Ring bleibt ein Ring (Knöpfe 48), Info-Plakette nur bei Bedarf rechts zwischen Knöpfen und Wellenknopf */
   .rbtn { width: 48px; height: 48px; left: -24px; top: -24px; } .rbtn > svg { width: 30px; height: 30px; }
   .rbtn-small { width: 44px; height: 44px; left: -22px; top: -22px; }
@@ -1282,6 +1296,7 @@ body.fs-gate #rotate-hint { display: grid; }
   body.on-start.on-shelf .top-buttons { top: 7px; bottom: auto; right: 10px; }
 }
 @media (max-height: 519.98px) and (orientation: landscape) and (max-width: 700px) {
+  #wave-preview.heavy .ww-supply .ww-word { display: none; } /* B-317: schmale Seitenspalte */
   #start-screen.shelf .start-head { top: 11px; height: 36px; padding-left: 8px; }
   #start-screen.shelf .start-titles { padding: 0 12px; }
   #start-screen.shelf .start-title { font-size: 16px; }

@@ -6,7 +6,7 @@ import {
 } from './game.js';
 import { chooseBonus, abilityCooldown } from './game.js'; // B-236: Bonus-Wahl im Endlos-Modus
 import { onSnow, renderView, drawTower, paintedStatus, paintedImage, setPaintedExtent, flagBoxes, drawSideMotion, setFlagCompact, loadingFill } from './render.js';
-import { abilityView, overheatNote, startButtonView, waveHudView, wavePreviewText, waveProgress, loadAutoWave, saveAutoWave, goldGoalView, goldMissedText } from './hud.js';
+import { abilityView, overheatNote, startButtonView, waveHudView, wavePreviewText, waveWarningView, waveProgress, loadAutoWave, saveAutoWave, goldGoalView, goldMissedText } from './hud.js';
 import { bonusCardsView } from './hud.js'; // B-236
 import { endlessWaveEndText } from './hud.js'; // B-251
 import { drawIcon } from './render-icons.js';
@@ -1094,9 +1094,23 @@ function refreshUI() {
 
   // Vorschau der nächsten Welle (nur solange keine Welle läuft)
   // B-235: im Endlos-Modus mit Themenname (wavePreviewText)
+  // B-317: vor einer Sonderwelle wird aus der Vorschau eine Warnung (auch am Handy quer sichtbar)
   const preview = wavePreviewText(state);
-  $('wave-preview').hidden = preview === null;
-  if (preview !== null) $('wave-preview').textContent = preview;
+  const warn = waveWarningView(state);
+  const wpEl = $('wave-preview');
+  wpEl.hidden = preview === null;
+  wpEl.classList.toggle('heavy', warn !== null);
+  const key = warn ? `${warn.title}|${warn.supply}|${warn.list}` : preview ?? '';
+  if (wpEl.dataset.key !== key) {
+    wpEl.dataset.key = key;
+    if (warn) {
+      const part = (cls, text) => Object.assign(document.createElement('span'), { className: cls, textContent: text });
+      const supply = part('ww-supply', warn.supply ? `+${warn.supply} Gold` : '');
+      if (warn.supply) supply.append(part('ww-word', ' Nachschub'));
+      wpEl.replaceChildren(part('ww-label', 'Schwere Welle'), part('ww-colon', ': '), part('ww-name', warn.name), document.createElement('br'),
+        supply, part('ww-gap', warn.supply ? ' · ' : ''), part('ww-list', warn.list));
+    } else wpEl.textContent = preview ?? '';
+  }
 
   // B-183: Gold-Bedingung im Albtraum (erfüllt oder verletzt)
   const gg = goldGoalView(state.mode, checkGoldCondition(state, state.mapId));
