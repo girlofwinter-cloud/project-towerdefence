@@ -102,7 +102,7 @@ export function stageOf(state, wave = state.wave) {
 // B-233: Gegnerliste einer Welle (Endlos-Modus mit Thema und Seed)
 function waveList(state, wave) {
   if (state.mode === 'endless') return endlessWaveFor(wave, state.mapId, waveMods(state), state.seed);
-  return waveFor(wave, state.mapId, waveMods(state));
+  return waveFor(wave, state.mapId, waveMods(state), state.hordeSeed);
 }
 // Elite-Felder für waveFor (leer im Normalmodus)
 function waveMods(state) {
@@ -142,6 +142,7 @@ export function createGame({ mapId, mode, seed, ...overrides } = {}) {
     paused: false, // Pause: update() ändert nichts, Bauen bleibt erlaubt
     kills: 0,
     time: 0,
+    hordeSeed: Number.isInteger(seed) ? seed >>> 0 : undefined, // B-318: Ziehung der Sonderwellen (ohne Seed Standardfolge)
     abilities: Object.fromEntries(Object.keys(ABILITIES).map((id) => [id, { readyAt: 0, uses: 0 }])),
     nextId: 1,
     healAt: ENEMY_TYPES.healer.healInterval, // Zeitpunkt (state.time) des nächsten Heilimpulses
@@ -461,9 +462,9 @@ export { earlyStartBonus };
 // B-123: Gesamt-HP einer Welle beim Spawn (ohne Heilung), Grundlage fürs Frühstart-Risiko.
 // lateGrowth (B-182): spätes HP-Wachstum des Modus (Standard HP_GROWTH.late); hpFactor (B-189): Leben-Faktor des Modus für diese Welle
 // B-282: Leben-Faktor der Karte (modifiers.enemyHp) wie in spawnEnemy
-export function waveHp(wave, mapId, lateGrowth, hpFactor = 1) {
+export function waveHp(wave, mapId, lateGrowth, hpFactor = 1, seed) {
   const mapHp = mapModifiers(mapId).enemyHp;
-  return waveFor(wave, mapId).reduce((sum, e) => sum + Math.round(ENEMY_TYPES[e.type].hp * hpScale(Math.max(1, wave), lateGrowth) * hpFactor * mapHp), 0);
+  return waveFor(wave, mapId, {}, seed).reduce((sum, e) => sum + Math.round(ENEMY_TYPES[e.type].hp * hpScale(Math.max(1, wave), lateGrowth) * hpFactor * mapHp), 0);
 }
 
 // B-123: Risiko eines Frühstarts = Gegner-HP auf dem Feld (alle Wellen) im Verhältnis zur HP der laufenden Welle,
@@ -473,7 +474,7 @@ export function earlyStartRisk(state) {
   // Albtraum: Faktor je Gegner (Elite gedeckelt, specialHpCap), wie in spawnEnemy
   const mods = state.modifiers;
   const stage = stageOf(state); // B-233: im Endlos-Modus die Stufe
-  const list = state.mode === 'endless' ? waveList(state, state.wave) : waveFor(state.wave, state.mapId, mods);
+  const list = state.mode === 'endless' ? waveList(state, state.wave) : waveFor(state.wave, state.mapId, mods, state.hordeSeed);
   const total = list.reduce((sum, e) => sum + Math.round(ENEMY_TYPES[e.type].hp
     * hpScale(stage, mods?.hpGrowthLate) * nightmareHpFactor(stage, mods, Boolean(e.elite && ELITE[e.elite]), e.type) * (mods?.enemyHp ?? 1)), 0); // B-282
   const alive = state.enemies.reduce((sum, e) => sum + Math.max(0, e.hp), 0);

@@ -4831,3 +4831,89 @@ describe('B-317 Nachschub und Warnung', () => {
     assert.equal(waveWarningView(m), null);
   });
 });
+
+// ---------- B-318: Sonderwellen je Spiel aus einem Vorrat ----------
+import { hordeDraw, hordeSupply } from '../src/config.js';
+import { waveGold } from '../src/test-tools.js';
+describe('B-318 Sonderwellen-Vorrat', () => {
+  const names = (id, seed) => hordeDraw(id, seed).map((e) => e.name);
+  const HORDE_MAPS = Object.keys(MAPS).filter((id) => MAPS[id].horde);
+  const FOCUS = { Schamanenzug: ['healer'], Irrlichtreigen: ['wisp'], Eilangriff: ['runner'], Aschepriester: ['mage', 'healer'] };
+
+  test('mindestens 6 je Karte, ohne Seed die ersten vier in Reihenfolge', () => {
+    for (const id of HORDE_MAPS) {
+      assert.ok(MAPS[id].horde.pool.length >= 6, id);
+      assert.deepEqual(names(id), MAPS[id].horde.pool.slice(0, 4).map((e) => e.name));
+    }
+  });
+
+  test('gleicher Seed gleiche Folge, keine Wiederholung, jede Sonderwelle kommt vor', () => {
+    for (const id of HORDE_MAPS) {
+      const seen = new Set();
+      for (let seed = 0; seed < 100; seed++) {
+        const draw = names(id, seed);
+        assert.deepEqual(draw, names(id, seed));
+        assert.equal(new Set(draw).size, HORDE.slots.length, `${id} Seed ${seed}`);
+        draw.forEach((n) => seen.add(n));
+      }
+      assert.equal(seen.size, MAPS[id].horde.pool.length, id);
+    }
+  });
+
+  test('neue Sonderwellen: Schwerpunkt ist auf jedem Platz die größte Gruppe', () => {
+    const NM = { eliteBonus: NIGHTMARE.eliteBonus, eliteEarlier: NIGHTMARE.eliteEarlier, weakCount: NIGHTMARE.weakCount };
+    for (const id of HORDE_MAPS) {
+      const found = new Set();
+      for (let seed = 0; seed < 100; seed++) {
+        for (const [slot, entry] of hordeDraw(id, seed).entries()) {
+          const focus = FOCUS[entry.name];
+          const w = HORDE.slots[slot];
+          if (!focus || found.has(`${entry.name}${w}`)) continue;
+          found.add(`${entry.name}${w}`);
+          for (const mods of [{}, NM]) {
+            const summary = waveSummary(w, id, mods, seed);
+            const n = focus.reduce((s, t) => s + (summary[t] || 0), 0);
+            for (const [type, k] of Object.entries(summary)) if (!focus.includes(type)) assert.ok(n > k, `${entry.name} Welle ${w}: ${n} gegen ${k} ${type}`);
+          }
+        }
+      }
+      assert.equal(found.size, 2 * HORDE.slots.length, id);
+    }
+  });
+
+  test('Vorschau, Warnung, Spawns und frühes Rufen sehen dieselbe Ziehung', () => {
+    for (const id of HORDE_MAPS) {
+      for (const mode of ['normal', 'nightmare']) {
+        const seed = Array.from({ length: 100 }, (_, i) => i).find((s) => names(id, s)[0] !== names(id)[0]);
+        for (const [slot, w] of HORDE.slots.entries()) {
+          const s = createGame({ mapId: id, mode, seed });
+          s.wave = w - 1;
+          const name = names(id, seed)[slot];
+          assert.equal(waveWarningView(s).name, name);
+          assert.ok(wavePreviewText(s).startsWith(`Sonderwelle ${name}: `));
+          startWave(s);
+          const spawned = {};
+          for (const e of s.spawnQueue) spawned[e.type] = (spawned[e.type] || 0) + 1;
+          assert.deepEqual(spawned, waveSummary(w, id, s.modifiers, seed));
+          const early = createGame({ mapId: id, mode, seed });
+          early.wave = w - 2;
+          startWave(early);
+          early.spawnQueue = [];
+          startWave(early);
+          assert.equal(early.spawnQueue.length, s.spawnQueue.length, `${id} ${w}: früh`);
+        }
+      }
+    }
+  });
+
+  test('Testseite: Gold bis Welle n rechnet mit derselben Ziehung', () => {
+    const seed = 3;
+    const s = createGame({ mapId: 'ice', seed });
+    let gold = s.gold;
+    for (let w = 1; w < 12; w++) {
+      for (const e of waveFor(w, 'ice', s.modifiers, seed)) gold += spawnEnemy(s, e.type, w, null, e.elite ?? null).reward;
+      gold += waveBonus(w) + hordeSupply(w + 1, 'ice');
+    }
+    assert.equal(waveGold(createGame({ mapId: 'ice', seed }), 12), gold);
+  });
+});

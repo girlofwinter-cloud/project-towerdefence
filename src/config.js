@@ -193,9 +193,12 @@ const MANTA_PIT = { row: 9, from: 0, to: 5 };
 // Kolonne laufen; mixed: Typen, die gleichmäßig in dieser Kolonne mitlaufen; bossGap: Sekunden zwischen Bossen einer eigenen
 // Boss-Liste (Nekromantin nach Oger-König zusätzlich FINAL_NECRO_DELAY). hpBand: Gesamt-HP der Horden-Welle im Verhältnis zur
 // unveränderten Welle; minGap: Mindestabstand der normalen Gegner in Sekunden.
+// B-318: slots = Wellen mit Sonderwelle; je Spiel kommen verschiedene Einträge aus horde.pool (per Seed, ohne Seed die ersten in
+// Reihenfolge). slotSize: Größe je Platz; atLeast eines Eintrags gilt auf seinem Stamm-Platz home und wird sonst im Verhältnis
+// der Größen umgerechnet.
 export const HORDE = {
   from: 6, heavy: ['tank', 'shielded'], mixed: ['healer', 'beetle'], bossGap: 3, hpBand: [0.9, 1.15], minGap: 0.25,
-  slots: [7, 11, 14, 18], // Wellen mit Sonderwelle
+  slots: [7, 11, 14, 18], slotSize: [0.65, 1, 1.15, 1.45],
 };
 
 // Eiswelt "Panzerkolonne" (Werte ungetestet, Spieltest des Menschen)
@@ -206,18 +209,26 @@ const ICE_HORDE = {
     fill: ['shielded', 'tank'], trim: ['grunt', 'runner'],
   },
   supply: [80, 120, 150, 200], // B-317: Gold-Nachschub vor den Sonderwellen (ungetestet)
-  waves: {
-    7: { name: 'Schildwall', factors: { grunt: 0.25, runner: 0.2, bat: 0.5 }, atLeast: { shielded: 15 }, fill: ['shielded'], trim: ['grunt', 'runner', 'tank'] },
-    11: { name: 'Käferpanzer', factors: { grunt: 0.2, runner: 0.2, tank: 0.5 }, atLeast: { beetle: 22 }, fill: ['beetle'], trim: ['grunt', 'runner', 'tank'] },
-    14: {
-      name: 'Trollmarsch', factors: { grunt: 0.15, runner: 0.15, tank: 1.6, shielded: 2 },
+  pool: [
+    { home: 7, name: 'Schildwall', factors: { grunt: 0.25, runner: 0.2, bat: 0.5 }, atLeast: { shielded: 15 }, fill: ['shielded'], trim: ['grunt', 'runner', 'tank'] },
+    { home: 11, name: 'Käferpanzer', factors: { grunt: 0.2, runner: 0.2, tank: 0.5 }, atLeast: { beetle: 22 }, fill: ['beetle'], trim: ['grunt', 'runner', 'tank'] },
+    {
+      home: 14, name: 'Trollmarsch', factors: { grunt: 0.15, runner: 0.15, tank: 1.6, shielded: 2 },
       fill: ['tank'], trim: ['grunt', 'runner', 'bat'],
     },
-    18: {
-      name: 'Eiserne Kolonne', factors: { grunt: 0.25, runner: 0.2, tank: 0.85, shielded: 3, beetle: 2.5 },
-      fill: ['shielded', 'beetle'], trim: ['grunt', 'runner', 'tank'],
+    {
+      home: 18, name: 'Eiserne Kolonne', factors: { grunt: 0.25, runner: 0.2, tank: 0.85, shielded: 3, beetle: 2.5 },
+      atLeast: { shielded: 15 }, fill: ['shielded', 'beetle'], trim: ['grunt', 'runner', 'tank'],
     },
-  },
+    {
+      home: 11, name: 'Schamanenzug', factors: { grunt: 0.15, runner: 0.15, bat: 0.5, healer: 3 },
+      atLeast: { healer: 16 }, fill: ['healer', 'healer', 'tank'], trim: ['grunt', 'runner', 'tank'],
+    },
+    {
+      home: 11, name: 'Irrlichtreigen', factors: { grunt: 0.15, runner: 0.15, bat: 0.5, mage: 2 },
+      atLeast: { wisp: 22 }, fill: ['wisp'], trim: ['grunt', 'runner', 'tank'],
+    },
+  ],
   bosses: { 15: ['boss', 'boss'] }, // zwei Oger-Könige statt der Nekromantin
 };
 
@@ -228,12 +239,20 @@ const VOLCANO_HORDE = {
     factors: { grunt: 0.65, runner: 1.25, ember: 3, tank: 0.9 }, atLeast: { ember: 5 },
     fill: ['ember', 'runner'], trim: ['grunt', 'tank'],
   },
-  waves: {
-    7: { name: 'Glutregen', factors: { grunt: 0.3, runner: 0.5, tank: 0.75 }, atLeast: { ember: 14 }, fill: ['ember'], trim: ['grunt', 'runner', 'tank'] },
-    11: { name: 'Aschenflug', factors: { grunt: 0.2, ember: 0.5, runner: 1.6, bat: 4 }, atLeast: { bat: 20 }, fill: ['bat', 'runner'], trim: ['grunt'] },
-    14: { name: 'Lavasturm', factors: { grunt: 0.2, runner: 0.6, tank: 0.8, ember: 6 }, atLeast: { ember: 26 }, fill: ['ember'], trim: ['grunt', 'runner', 'tank'] },
-    18: { name: 'Feuerwalze', factors: { grunt: 0.2, runner: 0.45, tank: 0.9, ember: 9 }, atLeast: { ember: 40 }, fill: ['ember'], trim: ['grunt', 'runner', 'tank'] },
-  },
+  pool: [
+    { home: 7, name: 'Glutregen', factors: { grunt: 0.3, runner: 0.5, tank: 0.75 }, atLeast: { ember: 14 }, fill: ['ember'], trim: ['grunt', 'runner', 'tank'] },
+    { home: 11, name: 'Aschenflug', factors: { grunt: 0.2, ember: 0.5, runner: 1.6, bat: 4 }, atLeast: { bat: 20 }, fill: ['bat', 'runner'], trim: ['grunt'] },
+    { home: 14, name: 'Lavasturm', factors: { grunt: 0.2, runner: 0.6, tank: 0.8, ember: 6 }, atLeast: { ember: 26 }, fill: ['ember'], trim: ['grunt', 'runner', 'tank'] },
+    { home: 18, name: 'Feuerwalze', factors: { grunt: 0.2, runner: 0.45, tank: 0.9, ember: 9 }, atLeast: { ember: 40 }, fill: ['ember'], trim: ['grunt', 'runner', 'tank'] },
+    {
+      home: 11, name: 'Eilangriff', factors: { grunt: 0.15, tank: 0.8, ember: 0.5, runner: 1.6 },
+      atLeast: { runner: 45 }, fill: ['runner', 'ember', 'tank'], trim: ['grunt', 'tank'],
+    },
+    {
+      home: 11, name: 'Aschepriester', factors: { grunt: 0.15, runner: 0.3, tank: 0.8, ember: 0.5 },
+      atLeast: { mage: 14, healer: 6 }, fill: ['mage', 'ember', 'tank'], trim: ['grunt', 'runner', 'tank'],
+    },
+  ],
   bosses: { 10: ['boss', 'necro'] }, // ein Oger-König und eine Nekromantin
 };
 
@@ -246,8 +265,8 @@ const VOLCANO_HORDE = {
 //   lava, hazards    Lava im Feld bzw. Gefahr (Hai) auf Brückenkacheln
 //   obstacleGroups   benannte Hindernisgruppen (große Bauten der Szene, Weihnachtsdorf), obstacles = Vereinigung plus Einzelne
 //   horde            eigene Horde ab HORDE.from (B-316): newEnemyScale (ersetzt den der Karte, nicht im Endlos-Modus), normal und
-//                    waves[n] (Sonderwelle mit name) wie ein Wellen-Thema (factors, atLeast, fill, trim), bosses[n] = Boss-Liste,
-//                    supply = Gold-Nachschub je Sonderwellen-Platz HORDE.slots (B-317)
+//                    pool (Vorrat an Sonderwellen mit name und home) wie Wellen-Themen (factors, atLeast, fill, trim),
+//                    bosses[n] = Boss-Liste, supply = Gold-Nachschub je Sonderwellen-Platz (B-317)
 //   balanceLike      Karte, deren Skript-Werte in den Balancing-Simulationen mitgelten (z. B. für eine Kopie, tests/balance/sim.js)
 export const MAPS = {
   meadow: {
@@ -1583,9 +1602,26 @@ function baseWaveFor(wave, mapId, mods = {}, scales = MAPS[mapId]?.newEnemyScale
   return list;
 }
 
-// B-316: Sonderwelle der Karten-Horde ({ name, factors, ... }) oder null
-export function hordeWave(wave, mapId) {
-  return MAPS[mapId]?.horde?.waves[wave] ?? null;
+// B-318: die Sonderwellen eines Spiels in der Reihenfolge der HORDE.slots (ohne Seed die ersten aus dem Vorrat, mit Seed
+// verschiedene per Fisher-Yates gezogen).
+export function hordeDraw(mapId, seed) {
+  const pool = [...(MAPS[mapId]?.horde?.pool ?? [])];
+  if (Number.isInteger(seed)) {
+    const rand = mulberry32((seed ^ 0x318) >>> 0);
+    for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+  }
+  return pool.slice(0, HORDE.slots.length);
+}
+
+// B-316: Sonderwelle der Karten-Horde ({ name, factors, ... }) oder null. seed (B-318): Ziehung des Spiels.
+export function hordeWave(wave, mapId, seed) {
+  const slot = HORDE.slots.indexOf(wave);
+  const entry = slot < 0 ? null : hordeDraw(mapId, seed)[slot];
+  if (!entry) return null;
+  const home = HORDE.slots.indexOf(entry.home);
+  if (slot === home) return entry;
+  const scale = HORDE.slotSize[slot] / HORDE.slotSize[home];
+  return { ...entry, atLeast: Object.fromEntries(Object.entries(entry.atLeast || {}).map(([type, n]) => [type, Math.round(n * scale)])) };
 }
 
 // B-317: Gold-Nachschub vor der Sonderwelle `wave` (0, wenn keine oder die Karte keinen hat). Hängt am Platz, nicht an der Welle.
@@ -1641,20 +1677,20 @@ function applyHorde(reference, source, theme, bossList, wave, mods) {
 
 // Erzeugt die Spawn-Liste einer Welle: [{ type, at, elite? }] (at = Sekunden nach Wellenstart).
 // mapId (B-171): kartenabhängige Anzahl der neuen Gegner und eigene Horde (B-316, Wellen HORDE.from bis MAX_WAVES).
-// mods (B-182): Elite-Felder und weakCount des Albtraum-Modus.
-export function waveFor(wave, mapId, mods = {}) {
+// mods (B-182): Elite-Felder und weakCount des Albtraum-Modus. seed (B-318): Ziehung der Sonderwellen.
+export function waveFor(wave, mapId, mods = {}, seed) {
   const base = baseWaveFor(wave, mapId, mods);
   const horde = MAPS[mapId]?.horde;
   if (!horde || wave < HORDE.from || wave > MAX_WAVES) return base;
   const source = baseWaveFor(wave, mapId, mods, horde.newEnemyScale);
-  return applyHorde(base, source, horde.waves[wave] ?? horde.normal, horde.bosses?.[wave], wave, mods);
+  return applyHorde(base, source, hordeWave(wave, mapId, seed) ?? horde.normal, horde.bosses?.[wave], wave, mods);
 }
 
 // Zusammenfassung einer Welle: Anzahl pro Gegnertyp, z. B. { grunt: 8, runner: 3 }
 // mods: Modifikatoren des Spiels (Albtraum ändert die Boss-Anzahl einzelner Wellen)
-export function waveSummary(wave, mapId, mods = {}) {
+export function waveSummary(wave, mapId, mods = {}, seed) {
   const summary = {};
-  for (const { type } of waveFor(wave, mapId, mods)) summary[type] = (summary[type] || 0) + 1;
+  for (const { type } of waveFor(wave, mapId, mods, seed)) summary[type] = (summary[type] || 0) + 1;
   return summary;
 }
 

@@ -207,7 +207,7 @@ const mapOpen = (id) => TEST_MODE || isSiteOpen(progress, id, WORLD_ROUTE, MAPS_
 // Startkarte merken (B-101): zuletzt gewählte bzw. neueste freigeschaltete Karte. Testmodus bleibt bei der ersten.
 if (!TEST_MODE) {
   mapId = siteStartMap(progress, MAPS_OPEN);
-  state = createGame({ mapId });
+  state = createGame({ mapId, seed: Math.floor(Math.random() * 2 ** 31) }); // B-318: auch das erste Spiel zieht Sonderwellen
 }
 // ---------- Ton (B-113) ----------
 // Eigener Speicherzugriff: die Ton-Wahl gilt auch auf der Testseite (kein Spielfortschritt).

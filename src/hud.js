@@ -92,8 +92,8 @@ export function wavePreviewText(state) {
   if (state.waveActive || state.status !== 'playing' || (!endless && state.wave >= MAX_WAVES)) return null;
   const n = state.wave + 1;
   const p = endless ? endlessPreview(n, state.mapId, state.seed) : null;
-  const special = p ? null : hordeWave(n, state.mapId);
-  const list = enemyList(p ? p.summary : waveSummary(n, state.mapId, state.modifiers), Boolean(special));
+  const special = p ? null : hordeWave(n, state.mapId, state.hordeSeed);
+  const list = enemyList(p ? p.summary : waveSummary(n, state.mapId, state.modifiers, state.hordeSeed), Boolean(special));
   if (p) return `Kommt: ${p.name} – ${list}`;
   return `${special ? `Sonderwelle ${special.name}` : 'Kommt'}: ${list}`;
 }
@@ -109,13 +109,13 @@ function enemyList(summary, bySize) {
 export function waveWarningView(state) {
   if (state.mode === 'endless' || state.waveActive || state.status !== 'playing' || state.wave >= MAX_WAVES) return null;
   const n = state.wave + 1;
-  const special = hordeWave(n, state.mapId);
+  const special = hordeWave(n, state.mapId, state.hordeSeed);
   if (!special) return null;
   return {
     name: special.name,
     title: `Schwere Welle: ${special.name}`,
     supply: hordeSupply(n, state.mapId),
-    list: enemyList(waveSummary(n, state.mapId, state.modifiers), true),
+    list: enemyList(waveSummary(n, state.mapId, state.modifiers, state.hordeSeed), true),
   };
 }
 

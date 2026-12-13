@@ -36,10 +36,10 @@ export function prepareWave(state, n) {
 // (Nekromantin, Friedhof, Totengräber) und Frühstart-Boni zählen nicht mit, der Wert ist also eher etwas knapp.
 export function waveGold(state, n) {
   const wave = clampWave(n);
-  const scratch = createGame({ mapId: state.mapId, mode: state.mode, seed: state.seed });
+  const scratch = createGame({ mapId: state.mapId, mode: state.mode, seed: state.seed ?? state.hordeSeed });
   let gold = scratch.gold;
   for (let w = 1; w < wave; w++) {
-    for (const e of waveFor(w, scratch.mapId, scratch.modifiers)) gold += spawnEnemy(scratch, e.type, w, null, e.elite ?? null).reward;
+    for (const e of waveFor(w, scratch.mapId, scratch.modifiers, scratch.hordeSeed)) gold += spawnEnemy(scratch, e.type, w, null, e.elite ?? null).reward;
     scratch.enemies = [];
     gold += waveBonus(w);
     if (scratch.mode !== 'endless') gold += hordeSupply(w + 1, scratch.mapId); // B-317
