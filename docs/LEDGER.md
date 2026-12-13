@@ -1501,3 +1501,8 @@ npm test: 1187 grün.
 - Rollen orchestrator, developer, tester, reviewer. Der Hauptweg in Akt I und der einmalige Dialog der Nekromantin öffnen Akt II. Albtraum-Siege öffnen den Folgeort, alte Abzeichen bleiben erhalten.
 - 1.208 Unit-Tests grün. Browser-Tests für den letzten Sieg, alte Spielstände und beide Akte auf Desktop und Handy. Review APPROVE, Spieltest und Freigabe für Live beim Menschen.
 - Tool-Aufrufe bis zum Review-Abschluss: {"main":42,"developer":18,"tester":25,"reviewer":19}.
+
+### 2026-12-14 · B-331/B-332 · Akt II als Rückweg mit Story
+- Rollen orchestrator, developer, tester, reviewer (APPROVE, keine Muss-Punkte). Reihenfolge Pirateninseln bis Vulkan, Story-Tafeln, Alva fehlt nach dem Nachtfriedhof. Grafiken und Endboss folgen.
+- Angepasste Tests nur für die neue Reihenfolge. 1.218 Unit-Tests grün; e2e voll 200/200 vor der Nachbesserung, danach akt2-story und screens grün.
+- Tool-Aufrufe: {"main":2,"developer":31,"reviewer":6,"tester":12} (laut audit.jsonl im Hauptordner, vermutlich unvollständig).
