@@ -1231,3 +1231,7 @@ Nachtrag: Beide Albtraum-Entwürfe als Design-Artefakt (https://claude.ai/artifa
 - Tests: npm test 1133 grün, e2e 162 grün, neu tests/e2e/erststart.test.mjs 2 grün. reviewer APPROVE, tester PASS.
 - Entscheidungen Mensch: nächster Ort ohne Schleier (weicht von "je ungespieltem Gebiet" ab), Deckkraft 0,14 am Bild abgenommen. "Gespielt" = ab dem ersten Wellenstart.
 - Messung Tool-Aufrufe: main 19 + Abschluss, developer 15, tester 24, reviewer 7.
+
+### 2026-12-13 · orchestrator · Manta Bay grauer Weg (agent/mantabay-weg)
+- Zweite Grand-Prix-Strecke als Probestrecke DRAFT_MAPS.manta, nur auf der Testseite wählbar: Boxengasse an der Startgeraden, Haarnadel, zwei Schikanen, Weg 42 Kacheln, Kies auf den stärksten Turmplätzen.
+- Schwierigkeit nur geometrisch verglichen, Spieltest des Menschen steht aus. Keine Optik, nicht gemergt.

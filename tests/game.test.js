@@ -4577,3 +4577,22 @@ test('B-292: Karten-Flags: balanceLike nennt eine andere Karte, Flags wie bisher
   assert.deepEqual(withFlag('noEndless'), ['pirates', 'race', 'mine']);
   assert.deepEqual(withFlag('noNightmare'), []);
 });
+
+test('Probestrecke Manta Bay: nicht in MAPS, Weg frei von Hindernissen, Kies und Lagune sperren', async () => {
+  const { MAPS, DRAFT_MAPS } = await import('../src/config.js');
+  assert.equal(MAPS.manta, undefined);
+  MAPS.manta = DRAFT_MAPS.manta;
+  try {
+    const s = createGame({ mapId: 'manta' });
+    assert.equal(s.mapId, 'manta');
+    const sets = [s.gravel, s.water, s.obstacles];
+    const all = sets.flatMap((set) => [...set]);
+    assert.equal(new Set(all).size, all.length, 'keine Kachel doppelt gesperrt');
+    for (const k of all) {
+      assert.ok(!s.blocked.has(k), `${k} nicht auf dem Weg`);
+      assert.equal(canBuild(s, ...k.split(',').map(Number)).ok, false, k);
+    }
+  } finally {
+    delete MAPS.manta;
+  }
+});

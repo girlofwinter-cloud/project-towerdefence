@@ -931,6 +931,36 @@ export const BOAT_CANNON_BONUS = 0.2;
 export const COAST_GREY = { sea: '#4f8fc7', seaPathAlpha: 0.55, land: '#e6e6e3', coastLine: '#2f2f2f', coastWidth: 2, dock: '#8a5a2b', dockThick: 0.34,
   gate: '#b0402f', gateThick: 0.3, city: 'rgba(255, 224, 140, 0.2)', cityEdge: '#8a6d1f', label: '#1f1f1f', font: 0.42 };
 
+export const GREY_GRAVEL = '#dcc9a0'; // Kiesbett auf grauen Teststrecken (race-gravel)
+// Boxengasse auf grauen Teststrecken: Gasse, Boxen, Randlinie, Beschriftung
+export const GREY_PIT = { lane: '#7b808a', box: '#ddd5c4', line: '#f6f1e4', width: 3, font: 0.45 };
+
+// Probestrecken zum Spielen: nur die Testseite hängt sie an MAPS (kein Menü, keine Weltkarte, kein Fortschritt).
+// Boxengasse der Probestrecke: entlang der Startgeraden, Gasse in Zeile row, Boxen darunter (beide nicht bebaubar)
+const MANTA_PIT = { row: 9, from: 0, to: 5 };
+export const DRAFT_MAPS = {
+  // Manta Bay: zweite Grand-Prix-Strecke, grauer Weg zum Probespielen (nur Testserver), Optik folgt.
+  // Lange Startgerade mit Boxengasse (darunter Lagune, später mit Manta-Dach), enge Haarnadel, zwei Schikanen;
+  // das Kiesbett liegt auf den stärksten Turmplätzen.
+  manta: {
+    name: 'Manta Bay (grau)',
+    waypoints: [[-1, 8], [7, 8], [7, 1], [9, 1], [9, 8], [12, 8], [12, 7], [14, 7], [14, 8], [16, 8], [16, 4], [17, 4], [17, -1]],
+    pit: MANTA_PIT,
+    obstacles: [
+      ...[MANTA_PIT.row, MANTA_PIT.row + 1].flatMap((r) => Array.from({ length: MANTA_PIT.to - MANTA_PIT.from + 1 }, (_, i) => [MANTA_PIT.from + i, r])),
+      [18, 8], [9, 12], // Reifenstapel
+    ],
+    obstacleReason: 'Hier ist kein Platz (Boxengasse oder Reifenstapel)',
+    gravel: [[8, 2], [6, 3], [8, 3], [8, 4], [6, 5], [8, 5], [10, 5], [15, 5], [6, 6], [8, 6], [10, 6], [11, 6], [14, 6], [15, 6],
+      [6, 7], [8, 7], [10, 7], [11, 7], [15, 7], [8, 8]],
+    water: [11, 12, 13].flatMap((r) => [1, 2, 3, 4, 5, 6].map((c) => [c, r])), // Lagune
+    noEndless: true,
+    noNightmare: true,
+    modifiers: { enemySpeed: 1.25 }, // wie der Grand-Prix-Ring
+    greyPath: '#5a5e68', // Weg asphaltgrau wie der Grand-Prix-Ring (nur graue Probestrecken)
+  },
+};
+
 // B-298 Teil B: Bewegung der Küstenwache (Bauvorlage Karte-Kuestenwacht.md, animationen.json), nur Optik. Zeiten in s
 // (period = voller Hin-und-zurück-Zyklus), Wege in Rahmen-px. prefers-reduced-motion: alles in Anfangslage, rise steht mit
 // still, ember, leap, flash, puffa, ball und splash unsichtbar. Schlüssel [Anteil, Wert ...] linear dazwischen.

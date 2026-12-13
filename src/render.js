@@ -1,5 +1,5 @@
 // Zeichnet den Spielzustand auf ein Canvas. Keine Spiel-Logik hier!
-import { COAST_GREY, COLS, ROWS, TILE, WIDTH, HEIGHT, FRAME_MARGIN, VIEW_WIDTH, VIEW_HEIGHT, TOWER_TYPES, MAPS, MAX_WAVES, PAINTED_STYLE, ABILITIES, RANGE_STYLE, SNOW_LIGHT, PIRATE_MOTION, RING_MENU, SELECT_RING, WATER_STYLE, LAVA_STYLE, ENEMY_STYLE, NM_ENEMY_STYLE, TUNNEL_STYLE, TOWER_HINT } from './config.js';
+import { COAST_GREY, GREY_GRAVEL, GREY_PIT, COLS, ROWS, TILE, WIDTH, HEIGHT, FRAME_MARGIN, VIEW_WIDTH, VIEW_HEIGHT, TOWER_TYPES, MAPS, MAX_WAVES, PAINTED_STYLE, ABILITIES, RANGE_STYLE, SNOW_LIGHT, PIRATE_MOTION, RING_MENU, SELECT_RING, WATER_STYLE, LAVA_STYLE, ENEMY_STYLE, NM_ENEMY_STYLE, TUNNEL_STYLE, TOWER_HINT } from './config.js';
 import { towerHintTile } from './hud.js';
 import { towerStats, enemyPath, tunnelExitWarnings, inBoatWater } from './game.js';
 import { shd } from './draw-utils.js';
@@ -479,8 +479,38 @@ function drawGroundPlain(ctx, state) {
   };
   tiles(state.water, WATER_STYLE.water);
   tiles(state.lava, LAVA_STYLE.lava);
-  tiles(state.blocked, pal.path[3]);
+  tiles(state.gravel, GREY_GRAVEL);
+  tiles(state.blocked, MAPS[state.mapId]?.greyPath ?? pal.path[3]);
   tiles(state.obstacles, pal.rock[0]);
+  const pit = MAPS[state.mapId]?.pit;
+  if (pit) drawPitGrey(ctx, pit);
+}
+
+// Graue Boxengasse: Gasse parallel zur Geraden darüber mit schräger Ein- und Ausfahrt, darunter eine Box je Kachel
+function drawPitGrey(ctx, { row, from, to }) {
+  const x0 = from * TILE, x1 = (to + 1) * TILE, y = row * TILE;
+  ctx.save();
+  ctx.fillStyle = GREY_PIT.lane;
+  ctx.beginPath();
+  ctx.moveTo(x0 - TILE, y);
+  ctx.lineTo(x1 + TILE, y);
+  ctx.lineTo(x1, y + TILE);
+  ctx.lineTo(x0, y + TILE);
+  ctx.fill();
+  ctx.strokeStyle = GREY_PIT.line;
+  ctx.lineWidth = GREY_PIT.width;
+  ctx.beginPath();
+  ctx.moveTo(x0, y);
+  ctx.lineTo(x1, y);
+  ctx.stroke();
+  ctx.fillStyle = GREY_PIT.box;
+  for (let c = from; c <= to; c++) ctx.fillRect(c * TILE + TILE * 0.1, y + TILE * 1.15, TILE * 0.8, TILE * 0.7);
+  ctx.fillStyle = GREY_PIT.line;
+  ctx.font = `${Math.round(GREY_PIT.font * TILE)}px "Lilita One", sans-serif`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('BOXENGASSE', (x0 + x1) / 2, y + TILE / 2);
+  ctx.restore();
 }
 
 // ---------- B-282: Tunnel ----------
