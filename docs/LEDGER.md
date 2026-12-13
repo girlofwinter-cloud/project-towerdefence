@@ -1351,3 +1351,7 @@ Erststart-Hinweis auf /test.html abgeschaltet. Offen: Probespiel, echtes Handy; 
 
 ### 2026-12-13 · orchestrator · Manta Bay: Kiesbett bebaubar (agent/manta-kiesbett)
 - Mensch: Karte zu schwer; einzige Änderung: auf dem Kiesbett darf gebaut werden (gravelBuildable), Optik unverändert. Grand-Prix-Ring bleibt gesperrt.
+
+## 2026-12-13 · B-326 · Brief Manta Bay im Albtraum (orchestrator)
+- Ergebnis: Brief aus /grillme, Branch agent/brief-manta-albtraum. Nur Doku.
+- Entscheidungen (Mensch): echtes Nachtrennen mit Gala-Rahmen, Gold/Türkis/Pink, nur Optik, eine Variante; frühere Entscheidung „kein Albtraum“ aufgehoben.
