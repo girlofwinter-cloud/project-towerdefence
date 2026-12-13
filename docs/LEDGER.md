@@ -1289,3 +1289,7 @@ Erststart-Hinweis auf /test.html abgeschaltet. Offen: Probespiel, echtes Handy; 
 - The Bard’s Tale von RandomMind spielt im normalen Weltkarten-Menü auch im Weihnachtsfenster. Der Weihnachtstitel dient dort als Rückfall.
 - Harvest Season liegt als Reserve in assets/music/. Beide Titel sind in assets/sounds/LIZENZ.md als CC0 dokumentiert.
 - npm test: 1139 grün. Playwright: Menütitel im Weihnachtsfenster geladen, dekodiert und als Schleife gestartet.
+
+### 2026-12-13 · Weltkarten-Musik lauter (agent/weltkarte-musik-lauter)
+- The Bard’s Tale im normalen Menü nach Rückmeldung um rund 6 dB angehoben (Titel-Faktor 1,08 → 2,16).
+- npm test: 1139 grün. Playwright bestätigt den höheren Zielpegel der laufenden Menüschleife.

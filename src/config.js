@@ -2559,7 +2559,7 @@ export const SOUND = {
     },
     // Im Weihnachtsfenster dient der Event-Titel im normalen Menü als Rückfall.
     eventMap: 'xmas',
-    menuTrack: { file: 'music-bards-tale', gain: 1.08 }, // RMS 0,089 (bisheriger Menütitel 0,096)
+    menuTrack: { file: 'music-bards-tale', gain: 2.16 }, // Weltkarten-Menü auf Wunsch 6 dB lauter.
     // B-187: eigener Titel je Karte im Albtraum-Modus (Vorrang vor dem Kartentitel). Format wie byMap;
     // file: null = kein eigener Albtraum-Titel -> Kartentitel, dann Rückfall file. gain wie bei byMap.
     nightmare: {
