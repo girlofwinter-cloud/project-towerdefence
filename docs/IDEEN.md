@@ -802,7 +802,7 @@ Freigegeben am 28.11.2026: als B-249 bis B-252 in `docs/BACKLOG.md` (umnummerier
 - Tests: Freischaltung und Spielstand-Übernahme in Node (progress), Layout per e2e.
 
 ### B-316: Eigene Horde je Karte (Pilot: Eiswelt und Vulkan)
-- Status: vorschlag
+- Status: freigegeben, ins Backlog (13.12.)
 - Idee: Jede Karte bekommt einen deutlichen Gegner-Schwerpunkt und 3 bis 4 angekündigte Sonderwellen aus vorhandenen Gegnern, auch im Albtraum. Brief: `docs/design/briefs/karten-horden.md`.
 - Akzeptanz: gewohnter Aufbau verliert auf den Pilotkarten Leben, mit angepasstem Aufbau Welle 20 schaffbar; beide Karten spielen sich klar verschieden (Spieltest); übrige Karten unverändert.
 - Tests: Unit-Tests für die Wellen je Karte (Sonderwellen an den festen Stellen, Vorschau passt zu den Spawns); keine Balancing-Tests.

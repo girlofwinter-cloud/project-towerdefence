@@ -377,3 +377,11 @@ Sieg auf der Event-Karte im Zeitfenster schaltet den Satz dauerhaft frei (`SKIN_
 - Aufwand: L
 - Idee: Nach dem Sieg am letzten Ort von Akt 1 Wende-Tafel, Land verdunkelt (`weltkarte-akt2-delta.svg`, Fluchwolken, Leuchtfeuer, Fackelweg), Albtraum-Weg öffnet Ort für Ort ab Wiese; Drache kreist und speit Feuer im 10-s-Takt (Werte in motion.json); 3-Sterne-Regel und Umschalter Normal|Albtraum entfallen.
 - Akzeptanzkriterien: Freischaltung Akt 2 per Node-Test, alte Albtraum-Fortschritte bleiben offen; Feuer kein Flächenlicht über Plaketten; nur Testserver, Mensch entscheidet Live.
+
+## Eigene Horde je Karte (freigegeben 2026-12-13, Brief `docs/design/briefs/karten-horden.md`; Balancing: nicht selbst mergen, Mensch testet auf dem Testserver)
+
+### B-316: Eigene Horde je Karte, Pilot Eiswelt und Vulkan
+- Status: offen
+- Idee: Eiswelt "Panzerkolonne" (Schildträger, Trolle, Panzerkäfer), Vulkan "Glutsturm" (Glutlinge, Flitzer). Je Karte 4 feste Sonderwellen (7, 11, 14, 18), in der Wellen-Vorschau mit Namen angekündigt, weniger Goblins ab Welle 6, Bosse bleiben mit passendem Begleittrupp und leicht anderer Zusammenstellung. Albtraum gleicher Charakter. Endlos und übrige Karten unverändert.
+- Akzeptanz: gewohnter Aufbau verliert auf den Pilotkarten Leben, mit angepasstem Aufbau Welle 20 schaffbar; beide Karten spielen sich klar verschieden (Spieltest des Menschen); übrige Karten unverändert.
+- Tests: Unit-Tests für die Wellen je Karte; keine Balancing-Tests.
