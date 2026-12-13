@@ -16,7 +16,7 @@ Diese Ordner ist die **Kopie des Design-Systems im Projekt**, lesbar für alle R
 | `props/*.svg`, `props/README.md` | Prop-Bibliothek: wiederkehrende Formen (Bäume, Fels, Palme, Laterne, Eis-Teile ...), Tag-/Nacht-Farbsätze als Tokens `prop.<teil>.tag/.nacht` |
 | `vorschau.html` | alle Bauteile auf einer Seite: `npm start`, dann http://localhost:8080/docs/design/system/vorschau.html |
 
-Bauteile: HudBar (Holzleiste), RoundButton (runder Knopf), AbilityButton (Fähigkeitsknopf), WaveButton (Wellenknopf), PriceTag (Preisschild), LevelBadge (Stufenmarke), Plaque (Plakette), RingMenu (Ringmenü), MapCard (Kartenkarte), EndCard (Spielende-Plakette).
+Bauteile: HudBar (Holzleiste), RoundButton (runder Knopf), AbilityButton (Fähigkeitsknopf), WaveButton (Wellenknopf), PriceTag (Preisschild), LevelBadge (Stufenmarke), Plaque (Plakette), RingMenu (Ringmenü), MapCard (Kartenkarte), EndCard (Spielende-Plakette), Sprachbox (Alva mit Zielring, Zeigepfeil, Sperr-Optik).
 
 ## Wer es wie nutzt
 - **designer:** Zeichenflächen und Bauvorlagen nur aus diesen Tokens und Bauteilen; Prüfungen nennen Abweichungen vom System mit Token-Namen. Ein fehlender Token wird als Vorschlag gemeldet.

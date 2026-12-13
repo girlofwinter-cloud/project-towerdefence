@@ -4,7 +4,7 @@
   "next": "Weiter",
   "schritt1a": { "ausdruck": "freundlich", "text": "Willkommen, Feldherr! Tippt auf die leuchtende Stelle." },
   "schritt1b": { "ausdruck": "freundlich", "text": "Sehr gut. Wählt nun den Pfeilturm." },
-  "schritt2": { "ausdruck": "besorgt", "text": "Kobolde voraus! Ruft sie herbei, wir sind bereit." },
+  "schritt2": { "ausdruck": "besorgt", "text": "Goblins voraus! Ruft sie herbei, wir sind bereit." },
   "schritt3a": { "ausdruck": "freundlich", "text": "Wohl gehalten! Tippt auf Euren Turm." },
   "schritt3b": { "ausdruck": "freundlich", "text": "Baut ihn aus. So schießt er härter." },
   "fertig": { "ausdruck": "jubelnd", "text": "Prächtig, Feldherr! Ab hier befehligt Ihr allein. Haltet das Lindentor!" },

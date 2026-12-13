@@ -1,5 +1,5 @@
 // Zeichnet den Spielzustand auf ein Canvas. Keine Spiel-Logik hier!
-import { COAST_GREY, GREY_GRAVEL, GREY_PIT, COLS, ROWS, TILE, WIDTH, HEIGHT, FRAME_MARGIN, VIEW_WIDTH, VIEW_HEIGHT, TOWER_TYPES, MAPS, maxWavesFor, PAINTED_STYLE, ABILITIES, RANGE_STYLE, SNOW_LIGHT, PIRATE_MOTION, RING_MENU, SELECT_RING, WATER_STYLE, LAVA_STYLE, ENEMY_STYLE, NM_ENEMY_STYLE, TUNNEL_STYLE, TOWER_HINT } from './config.js';
+import { COAST_GREY, GREY_GRAVEL, GREY_PIT, COLS, ROWS, TILE, WIDTH, HEIGHT, FRAME_MARGIN, VIEW_WIDTH, VIEW_HEIGHT, TOWER_TYPES, MAPS, maxWavesFor, PAINTED_STYLE, ABILITIES, RANGE_STYLE, SNOW_LIGHT, PIRATE_MOTION, RING_MENU, TUTORIAL, SELECT_RING, WATER_STYLE, LAVA_STYLE, ENEMY_STYLE, NM_ENEMY_STYLE, TUNNEL_STYLE, TOWER_HINT } from './config.js';
 import { towerHintTile } from './hud.js';
 import { towerStats, enemyPath, tunnelExitWarnings, inBoatWater } from './game.js';
 import { shd } from './draw-utils.js';
@@ -765,6 +765,7 @@ function drawHover(ctx, state, ui) {
   const ringType = ring && Object.hasOwn(TOWER_TYPES, ui.ringPreview) ? ui.ringPreview : null;
   const type = ringType || ui.buildType;
   const tile = ring ? { col: ring.col, row: ring.row, ok: true } : ui.hover;
+  if (ui.tutorialGhost && !ring) drawTutorialGhost(ctx, state, ui);
   if (!tile || !(type || ring)) return;
   const { col, row, ok } = tile;
   const x = (col + 0.5) * TILE;
@@ -779,6 +780,19 @@ function drawHover(ctx, state, ui) {
     drawTowerFigure(ctx, { type: ringType, x, y, level: 1, angle: -Math.PI / 4 }, 0, undefined, false, 1, ui.goldTowers ? GOLD_OPT : null);
     ctx.restore();
   }
+}
+
+// B-329a: Geistturm mit Reichweite auf der Zielkachel des Einstiegs (ohne offenes Ringmenü)
+function drawTutorialGhost(ctx, state, ui) {
+  const { col, row, type } = ui.tutorialGhost;
+  const x = (col + 0.5) * TILE;
+  const y = (row + 0.5) * TILE;
+  const snow = snowRange(state);
+  rangeCircle(ctx, x, y, TOWER_TYPES[type].range * TILE, rangeFill(snow), snow);
+  ctx.save();
+  ctx.globalAlpha *= TUTORIAL.ghostAlpha;
+  drawTowerFigure(ctx, { type, x, y, level: 1, angle: -Math.PI / 4 }, 0, undefined, false, 1, ui.goldTowers ? GOLD_OPT : null);
+  ctx.restore();
 }
 
 // B-291: Reichweite auf Schnee (Pirateninseln im Albtraum): weißer Ring wäre unsichtbar, darum RANGE_STYLE.snow

@@ -1,6 +1,6 @@
 // Fortschritt (B-093): Rekorde, Sterne und freigeschaltete Karten.
 // Reine Logik ohne DOM und ohne window: der Speicher wird als Objekt mit getItem/setItem übergeben.
-import { MAPS, START_LIVES, PROGRESS_KEY, STAR_LIVES_SHARE, BADGE_TIERS, NIGHTMARE, ENDLESS, ALL_MAPS_OPEN, MAP_BOOKS, WORLD_ROUTE, maxWavesFor } from './config.js';
+import { MAPS, ENEMY_TYPES, START_LIVES, PROGRESS_KEY, STAR_LIVES_SHARE, BADGE_TIERS, NIGHTMARE, ENDLESS, ALL_MAPS_OPEN, MAP_BOOKS, WORLD_ROUTE, maxWavesFor } from './config.js';
 
 // Alle Karten in der Reihenfolge von MAPS (Albtraum-, Endlos- und Kosmetik-Listen bauen darauf auf).
 export const MAP_ORDER = Object.keys(MAPS);
@@ -47,6 +47,19 @@ export function markTowerBuilt(progress) {
   progress.towerBuilt = true;
   return true;
 }
+// B-329a: geführter Einstieg beendet oder übersprungen. Rückgabe wie markPlayed.
+export function markTutorialDone(progress) {
+  if (progress.tutorialDone === true) return false;
+  progress.tutorialDone = true;
+  return true;
+}
+// B-329b: von Alva erklärte Gegnertypen. Rückgabe wie markPlayed.
+export function markEnemiesSeen(progress, types) {
+  const fresh = types.filter((type) => !progress.seenEnemies?.includes(type));
+  if (!fresh.length) return false;
+  progress.seenEnemies = [...(progress.seenEnemies ?? []), ...fresh];
+  return true;
+}
 // Alte Spielstände mit Fortschritt (ohne towerBuilt) brauchen den Hinweis nicht.
 export function needsTowerHint(progress) {
   return progress.towerBuilt === false || (progress.towerBuilt === undefined && !hasPlayedAny(progress));
@@ -63,6 +76,11 @@ export function sanitizeProgress(raw) {
   const isObj = raw && typeof raw === 'object' && !Array.isArray(raw);
   if (isObj && MAP_ORDER.includes(raw.lastMap)) progress.lastMap = raw.lastMap;
   if (isObj && typeof raw.towerBuilt === 'boolean') progress.towerBuilt = raw.towerBuilt; // B-313
+  if (isObj && raw.tutorialDone === true) progress.tutorialDone = true; // B-329a
+  if (isObj && Array.isArray(raw.seenEnemies)) { // B-329b
+    const seen = Object.keys(ENEMY_TYPES).filter((type) => raw.seenEnemies.includes(type));
+    if (seen.length) progress.seenEnemies = seen;
+  }
   const maps = isObj ? raw.maps : null;
   if (!maps || typeof maps !== 'object' || Array.isArray(maps)) return progress;
   for (const id of MAP_ORDER) {

@@ -1418,3 +1418,8 @@ npm test: 1187 grün.
 - Ergebnis: fertig, Branch agent/alva-einstieg. Eine Variante (Mensch 13.12.), nur Doku und Entwurfsdateien, kein Spielcode.
 - Tests: keine (kein Code). Screenshots vom Orchestrator stichprobenartig angesehen.
 - Offen: Abnahme durch den Menschen; 2 verlorene Leben in Welle 1 mit einem Pfeilturm; Einstieg in e2e nur mit ?fuehrung.
+
+## 2026-12-13 · B-329a/b · Geführter Einstieg und Gegner-Erklärungen mit Alva (developer, reviewer, tester)
+- Ergebnis: PR offen, nicht gemergt (neue Mechanik). Einstieg in 3 Schritten auf der Wiese (Welle 1 nur dort HP x0,9); Alva erklärt neue Gegner und Bosse zwischen den Wellen, Schalter "Alva an/aus".
+- Tests: npm test 1194/1194, e2e/einstieg 3/3. Tester PASS für B-329a; Reviewer: zwei Befunde an B-329b, behoben.
+- Offen: Spieltest und Live-Entscheidung (Mensch); Sieg/Niederlage-Sätze, Story-Tafeln (B-311d).
