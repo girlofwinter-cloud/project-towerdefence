@@ -92,3 +92,15 @@ test('Story-Stimmen: die Vorschau der Ort-Tafel nennt die Stimme', () => {
   assert.equal(line('ice'), 'Oger-König: Hallo, kleines Tor!');
   assert.ok(line('meadow').startsWith('Alva: '));
 });
+
+test('Story nach dem Sieg führt zum nächsten Ort, ohne Folgeort zur Weltkarte', () => {
+  const won = (...ids) => {
+    const p = emptyProgress();
+    for (const id of ids) p.maps[id] = { bestWave: 20, stars: 3 };
+    markStoryDue(p, ids.at(-1));
+    return dueStory(p, false);
+  };
+  assert.deepEqual([won('meadow').nextMap, won('meadow').done], ['ice', 'Nächste Karte']);
+  const last = won('meadow', 'ice', 'volcano', 'graveyard', 'fork', 'mine', 'coast', 'pirates');
+  assert.deepEqual([last.nextMap, last.done], [undefined, 'Zur Karte']);
+});
