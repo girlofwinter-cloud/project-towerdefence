@@ -392,6 +392,12 @@ function glowSpotsFor(state) {
   return glowCache.get(state.mapId);
 }
 
+// Ruhige Fläche statt Ersatzzeichnung, solange das gemalte Bild lädt (nur Karten mit theme.painted.loading);
+// schlägt das Laden fehl, zeichnet die Ersatzzeichnung, damit man Weg und Hindernisse sieht.
+export function loadingFill(mapId, status) {
+  return status === 'loading' ? MAPS[mapId]?.theme?.painted?.loading ?? null : null;
+}
+
 function drawGround(ctx, state, reduced = false, compact = false) {
   const painted = paintedFor(state, ctx);
   if (painted) {
@@ -400,7 +406,10 @@ function drawGround(ctx, state, reduced = false, compact = false) {
     if (pirates && hasUnderlay(pirates)) drawUnderlay(ctx, pirates, now() / 1000, reduced);
     drawPainted(ctx, painted); // Bild enthält Feld und Rand (HiDPI: in Geräte-px gerastert)
     if (!reduced && state.lava?.size && !MAPS[state.mapId]?.theme?.painted?.scene) drawLavaGlow(ctx, glowSpotsFor(state), (typeof performance !== 'undefined' ? performance.now() : 0) / 1000);
-  } else drawGroundPlain(ctx, state);
+  } else {
+    const fill = loadingFill(state.mapId, paintedStatus(state.mapId));
+    if (fill) { ctx.fillStyle = fill; ctx.fillRect(-FRAME_MARGIN, -FRAME_MARGIN, VIEW_WIDTH, VIEW_HEIGHT); } else drawGroundPlain(ctx, state);
+  }
   if (painted?.sprites) drawMantaMotion(ctx, painted.sprites, now() / 1000, reduced); // Manta Bay: Meer, Palmen, Fahnen
   if (MAPS[state.mapId]?.theme?.painted?.scene === 'coast') { if (painted) drawCoastMotion(ctx, now() / 1000, reduced); else drawCoastGrey(ctx, state); } // B-298: Szene mit Figuren, solange sie lädt grauer Rückfall
   if (MAPS[state.mapId]?.theme?.painted?.scene === 'fork' && painted) drawForkMotion(ctx, now() / 1000, reduced, paintLook === 'nightmare'); // Erntefest: Figuren über der Szene

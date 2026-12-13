@@ -2843,6 +2843,7 @@ MAPS.manta.theme = {
   painted: {
     ...MAPS.race.theme.painted,
     builder: 'manta', // eigenes Bild (painted-manta.js) statt der gebauten Szene
+    loading: '#2a9fae', // Buchtwasser, solange das Bild lädt (statt grauem Ersatzweg)
     flagSide: 'below',
     obstacleShapes: {},
   },

@@ -1248,3 +1248,7 @@ Erststart-Hinweis auf /test.html abgeschaltet. Offen: Probespiel, echtes Handy; 
 ### 2026-12-13 · orchestrator · Manta Bay live (agent/mantabay-live)
 - Manta Bay ist eine echte Karte: Bonus-Insel oben rechts auf der Weltkarte, offen nach 6 gewonnenen Orten (Mensch), Buch „Wundersam“; kein Albtraum, kein Endlos, Musik vorerst Grand-Prix.
 - Tests an die elfte Karte angepasst (Hindernis-Zahl, Buchgröße, gesperrte Karten, Akt II), zwei neue Prüfungen. Spieltest zur Schwierigkeit steht aus.
+
+### 2026-12-13 · orchestrator · Manta Bay: kein grauer Weg mehr beim Laden (Live-Fehler)
+- Solange das gemalte Bild lud, zeichnete das Spiel die graue Probestrecke; jetzt ruhige Wasserfläche in Feld und Rändern (loadingFill), nur bei Ladefehler die Ersatzzeichnung.
+- Lehre: beim Livegang auch den Lade-Zustand ansehen. Neue Designer-Regeln (Maßstab, Turm-Probe) mit PR 343.

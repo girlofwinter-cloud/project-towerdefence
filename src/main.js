@@ -5,7 +5,7 @@ import {
   useAbility, abilityCooldownLeft, abilityMaxUses, canBuild, towerAt, towerStats, masterInfo, checkGoldCondition, maxLives,
 } from './game.js';
 import { chooseBonus, abilityCooldown } from './game.js'; // B-236: Bonus-Wahl im Endlos-Modus
-import { onSnow, renderView, drawTower, paintedStatus, paintedImage, setPaintedExtent, flagBoxes, drawSideMotion, setFlagCompact } from './render.js';
+import { onSnow, renderView, drawTower, paintedStatus, paintedImage, setPaintedExtent, flagBoxes, drawSideMotion, setFlagCompact, loadingFill } from './render.js';
 import { abilityView, overheatNote, startButtonView, waveHudView, wavePreviewText, waveProgress, loadAutoWave, saveAutoWave, goldGoalView, goldMissedText } from './hud.js';
 import { bonusCardsView } from './hud.js'; // B-236
 import { endlessWaveEndText } from './hud.js'; // B-251
@@ -84,7 +84,20 @@ function measureExtent() {
 }
 function drawBackdrop() {
   const img = paintedImage(state.mapId);
-  if (!img) return;
+  if (!img) {
+    // Manta Bay lädt: Ränder in derselben Farbe, sonst bliebe die vorige Karte stehen
+    const fill = loadingFill(state.mapId, paintedStatus(state.mapId));
+    if (!fill || backdropFor === fill) return;
+    backdropFor = fill;
+    sideFor = null;
+    sideMotion.width = sideMotion.width; // leert die Bewegung der vorigen Karte
+    backdrop.removeAttribute('style');
+    backdrop.width = backdrop.height = 1;
+    const b = backdrop.getContext('2d');
+    b.fillStyle = fill;
+    b.fillRect(0, 0, 1, 1);
+    return;
+  }
   const compact = !paintedSides();
   const key = `${img.key}|${compact}|${window.innerWidth}x${window.innerHeight}`;
   if (backdropFor === key) { drawSideZoneMotion(); return; }

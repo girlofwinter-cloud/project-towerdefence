@@ -2720,3 +2720,11 @@ test('B-315 Schleier: eigene Ebene, schwach und vor den Miniaturen aufgetragen; 
 import { WORLD_VIEW as WORLD_CFG, WORLD_ROUTE as WORLD_ROUTE_ALL } from '../src/config.js';
 const WORLD_VEIL = WORLD_CFG.veil;
 
+
+test('Manta Bay: beim Laden ruhige Wasserfläche statt grauem Ersatzweg, bei Ladefehler Ersatzzeichnung', async () => {
+  const { loadingFill } = await import('../src/render.js');
+  assert.match(loadingFill('manta', 'loading'), /^#/);
+  assert.equal(loadingFill('manta', 'failed'), null);
+  assert.equal(loadingFill('manta', 'ready'), null);
+  assert.equal(loadingFill('race', 'loading'), null);
+});
