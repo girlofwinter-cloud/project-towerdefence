@@ -239,7 +239,8 @@ test('B-282 Zwei Burgen: Durchbruch an beiden Ausgängen kostet dieselben Leben'
 // B-282 Nachtrag (Spieltest): Bergwerk hat langsamere Gegner mit weniger Leben; andere Karten unverändert
 test('Bergwerk: Gegner mit 0.8x Leben und 0.8x Tempo gegenüber der Wiese', () => {
   for (const type of ['grunt', 'tank', 'runner']) {
-    const a = spawnEnemy(createGame({ mapId: 'meadow' }), type, 10, 0);
+    // Wiese ohne die Einstiegs-Erleichterung (normalEnemyHp) als Grundwert
+    const a = spawnEnemy(createGame({ mapId: 'meadow', modifiers: mapModifiers('meadow') }), type, 10, 0);
     const b = spawnEnemy(createGame({ mapId: 'mine' }), type, 10, 0);
     assert.ok(Math.abs(b.maxHp - a.maxHp * 0.8) <= 1, type); // Rundung
     assert.ok(Math.abs(b.speed - a.speed * 0.8) < 1e-9, type);

@@ -1392,5 +1392,10 @@ Erststart-Hinweis auf /test.html abgeschaltet. Offen: Probespiel, echtes Handy; 
 ## 2026-12-13 · B-311d/B-329 · Alva erzählt die Story (orchestrator)
 - Entschieden (Mensch): Nach geschaffter Karte erscheint Alva auf dem Startbildschirm mit der Story. In Brief und B-311d eingetragen.
 
+## 2026-12-13 · Wiese leichter (developer)
+- Regler `MAPS.meadow.normalEnemyHp: 0.75` (nur Normalmodus; Albtraum, Endlos, andere Karten unverändert), Spieltest offen.
+- 16 alte Tests rot (nehmen Wiese-HP als Grundwert), nicht geändert: Entscheidung Mensch.
+- Nachtrag (Mensch: "ja stell die tests um"): Tests rechnen normalEnemyHp ein bzw. vergleichen mit der Wiese ohne Erleichterung; npm test 1180 grün.
+
 ## 2026-12-13 · B-329 · Tutorial auf der Wiese, keine Lernkarte (orchestrator)
 - Entschieden (Mensch): Tutorial läuft in den ersten Runden der Wiese; die Wiese wird für alle leichter. Grauer Weg Burghof verworfen.

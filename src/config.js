@@ -462,6 +462,9 @@ export const MAPS = {
     // Wiese neu: gemalte Szene src/scenes/meadow-scene.js (Albtraum meadow-nm, Bewegung src/painted-meadow.js); Fluss, See, Brücke,
     // Burg und Fahnenmast malt die Szene (noCastle); die Palette ist nur Rückfall
     theme: { painted: { scene: 'meadow', noCastle: true } },
+    // Mensch 13.12.: erste Karte für neue Spieler - Gegner-Leben mal normalEnemyHp, nur im Normalmodus
+    // (nicht Albtraum, nicht Endlos). Regler für den Spieltest.
+    normalEnemyHp: 0.75,
   },
   // Eiswelt (B-029, Glatteis): Gegner normal schnell (Mensch 11.12.: kein Tempo-Aufschlag mehr), Kanone und Frost sind schwächer. Modifikatoren (enemySpeed, towerDamage je Typ, slowStrength; enemyHp = Faktor auf Gegner-Leben, B-282) und kühles Farbschema (theme).
   ice: {
