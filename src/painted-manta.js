@@ -1,14 +1,17 @@
-// Manta Bay, gemalte Szene nach Entwurf B (Riff-Insel, Boxengasse an der Startgeraden, Manta-Dach über der Lagune).
+// Manta Bay, gemalte Szene nach Entwurf B: Insel in der Bucht, Boxengasse an der Startgeraden, Manta-Dach am Ufer.
 // Reine Funktionen (kein DOM), Lagen in Entwurfs-px (Kachel = 57, Feld ab 0,0). Große Deko nur auf gesperrten Kacheln
-// (Boxen, Lagune, Kies, Reifen) und außerhalb des Felds, damit jeder Bauplatz frei sichtbar bleibt.
+// Gestaltung frei von den Spiel-Kacheln (13.12.): die Sperrkacheln folgen beim Einbau dieser Zeichnung.
 import { PAINTED_STYLE, MANTA_TRACK } from './config.js';
 import { raceScene, raceSvg } from './painted-race.js';
+import { bayKit, smoothPath, COAST, MANTA_MOTION } from './painted-manta-bucht.js';
+
+export { MANTA_MOTION };
 
 const U = PAINTED_STYLE.unit;
 const ink = '#193542', dark = '#112b39', cream = '#fff8dc', white = '#fffef1';
 const coral = '#f04931', gold = '#ffbd36', mint = '#4de6cb';
 
-export function mantaScene(map, paths, c, box) {
+export function mantaScene(map, paths, c, box, motion = false, split = null) {
   let seed = 291;
   const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
   const u = (a, b) => a + (b - a) * rnd();
@@ -85,49 +88,80 @@ export function mantaScene(map, paths, c, box) {
   sym('tyre');
   el(2, 3, 10, 9, '#362f29', 'none', 1, 0.54); el(0, 0, 9, 8, '#292930', '#171b23', 2); el(0, 0, 6.6, 6, '#343441', gold, 1.2); el(0, 0, 4, 3.8, '#090e18');
   end();
+  // split: { sprites: [], top: '', defs: '' } wird gefüllt; bewegliche Gruppen fehlen dann im Standbild
+  const cut = split && { mark: () => v.length, take: (from) => v.splice(from).join('') };
+  const bay = bayKit({ add, p, line, rect, el, g, end, use, url, n, u, ri, pick, split, cut }, motion);
+  const { anim } = bay;
+  bay.defs();
   add('</defs>');
 
-  // ---------- Meer und Riff ----------
+  // ---------- Meer ----------
+  add('<radialGradient id="mb-shoal">' + [[0, '51dac1', 1], [0.34, '16b7ad', 1], [0.68, '077f93', 0.85], [1, '065779', 0]].map(([o, c, a]) => `<stop offset="${o}" stop-color="#${c}" stop-opacity="${a}"/>`).join('') + '</radialGradient>');
   add(`<rect ${all} fill="${url('deep')}"/>`);
-  el(1100, 300, 510, 900, url('reef')); el(534, 852, 683, 267, url('reef')); el(412, -15, 743, 253, url('reef'));
+  el(1100, 380, 560, 900, url('shoal')); el(30, 420, 520, 720, url('shoal')); el(534, 852, 760, 300, url('shoal')); el(412, -15, 820, 280, url('shoal'));
   add(`<rect ${all} fill="${url('ripples')}"/>`);
+  for (const [x, y, k] of [[-330, 40, 1], [-140, 240, 0.8], [-380, 250, 1.1], [-330, 790, 0.9], [-110, 880, 0.8], [-300, 930, 1.2], [200, -130, 0.9], [760, -110, 0.8], [1330, -60, 1], [1470, 140, 1.2],
+    [1330, 330, 0.8], [1470, 520, 1], [1250, 700, 0.8], [1400, 880, 1.2], [380, 960, 1], [880, 990, 1.1], [-480, 160, 1.2], [-500, 770, 1], [1580, 320, 1], [1540, 800, 1.1], [-260, 90, 0.9], [1320, 700, 1]]) anim('drift', x, y, () => bay.swell(x, y, k));
+  for (const [x, y, k] of [[-160, 70, 0.9], [-270, 250, 1.1], [-120, 300, 0.7], [-350, 870, 1], [-90, 900, 0.8], [330, 925, 0.9], [1330, 100, 1], [1280, 570, 0.8], [1360, 850, 1.1], [620, -110, 0.9], [-440, 750, 1], [1500, 420, 1]]) bay.reef(x, y, k);
 
-  // ---------- Insel: Küste liegt ganz außerhalb des Felds ----------
-  const left = n(box.x - 80);
-  const coast = `M${left} -92Q-200 -118 0 -84Q180 -60 330 -88Q470 -108 560 -66Q640 -40 720 -78Q860 -112 1000 -82Q1150 -96 1196 -20`
-    + `C1218 70 1176 130 1208 220Q1226 300 1186 380C1170 450 1224 500 1196 590Q1180 660 1210 730Q1214 850 1090 858`
-    + `C960 852 900 892 780 866Q680 846 590 872Q500 902 390 892C250 906 120 896 0 880Q-150 900 ${left} 872Z`;
-  for (const [col, w, o] of [['#6dffdc', 92, 0.12], ['#60ffe8', 66, 0.26], ['#bcffe3', 48, 0.45], ['#ffffe9', 34, 0.57], ['#379e9f', 25, 0.45], ['#e6ffff', 18, 0.92], ['#dfad68', 10, 1]]) line(coast, col, w, o);
-  p(coast, url('sand'));
-  line(coast, white, 7, 0.95, 'stroke-dasharray="53 6 3 8 24 11 2 2 9 2"');
-  const turf = `M${left} -38Q-150 -62 30 -28Q200 -8 360 -30Q520 -52 660 -18Q800 -44 940 -24Q1080 -40 1148 6`
-    + `C1166 100 1142 170 1160 260Q1170 330 1146 410C1140 500 1172 560 1148 640Q1140 720 1158 790Q1100 828 990 812`
-    + `Q860 798 760 822Q640 806 540 820Q470 850 390 858Q250 872 110 856Q-60 842 ${left} 836Z`;
-  p(turf, url('lawn'), '#b6b954', 12);
-  p(turf, url('cut'));
-
-  // ---------- Kiesbett (nicht bebaubar) als zusammenhängende Flächen ----------
-  const gravel = map.gravel || [];
-  const has = new Set(gravel.map((t) => t.join()));
-  const bed = (grow, fill) => {
-    for (const [col, row] of gravel) {
-      rect(col * U + 3 - grow, row * U + 3 - grow, U - 6 + 2 * grow, U - 6 + 2 * grow, fill, 18);
-      if (has.has(`${col + 1},${row}`)) rect((col + 0.5) * U, row * U + 3 - grow, U, U - 6 + 2 * grow, fill);
-      if (has.has(`${col},${row + 1}`)) rect(col * U + 3 - grow, (row + 0.5) * U, U - 6 + 2 * grow, U, fill);
-      if (has.has(`${col + 1},${row}`) && has.has(`${col},${row + 1}`) && has.has(`${col + 1},${row + 1}`)) rect((col + 0.5) * U, (row + 0.5) * U, U, U, fill);
-    }
+  // ---------- Insel: unregelmäßige Küste, das Meer greift hinein ----------
+  const user = (id, x1, y1, x2, y2, colors) => add(`<linearGradient id="mb-${id}" gradientUnits="userSpaceOnUse" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}">`
+    + colors.split(' ').map((col, j, a) => `<stop offset="${n(j / (a.length - 1))}" stop-color="#${col}"/>`).join('') + '</linearGradient>');
+  add('<defs>');
+  user('beach', 0, 0, 500, 900, 'fff0b5 f5cc80 e5a563');
+  user('meadow', 0, 0, 500, 900, 'cee16c 9ec859 78ae51');
+  add(`<clipPath id="mb-isle"><path d="${COAST}"/></clipPath></defs>`);
+  bay.shelf(COAST);
+  p(COAST, url('meadow'));
+  add(`<g clip-path="url(#mb-isle)">`);
+  p(COAST, url('cut'));
+  const blob = (x, y, rx, ry, fill, o = 1, edge = 'none') => {
+    const pts = Array.from({ length: 9 }, (_, i) => { const a = (i / 9) * 6.283, k = u(0.72, 1.2); return [n(x + Math.cos(a) * rx * k), n(y + Math.sin(a) * ry * k)]; });
+    p(smoothPath(pts), fill, edge, 2, o);
   };
-  bed(3, '#8a7a55');
-  bed(0, url('gravel'));
+  for (const [x, y, rx, ry] of [[60, 270, 110, 70], [330, 60, 70, 60], [650, 250, 70, 120], [860, 90, 60, 80], [760, 610, 160, 50], [240, 320, 130, 40], [1090, 420, 60, 140], [960, 630, 90, 60], [520, 640, 70, 60]]) blob(x, y, rx, ry, '#4f8f3c', 0.3);
+  for (const [x, y, rx, ry] of [[150, 260, 90, 34], [780, 290, 90, 60], [1110, 190, 30, 80], [590, 660, 80, 30], [880, 640, 90, 30], [360, 30, 60, 26], [860, 380, 40, 40]]) blob(x, y, rx, ry, '#e6f08a', 0.32);
+  line(COAST, '#8fae48', 62, 0.75);
+  line(COAST, url('beach'), 46);
+  for (const [x, y, rx, ry] of [[208, 80, 90, 18], [712, 778, 100, 22], [456, 728, 24, 80], [1140, 700, 34, 40], [-40, 130, 40, 70], [1190, 530, 40, 44], [736, 14, 70, 16]]) blob(x, y, rx, ry, url('beach'));
+  add('</g>');
+  bay.foam(COAST);
 
-  // ---------- Lagune mit Mantas ----------
-  const pool = `M${left} 646Q-200 626 -20 640Q180 632 330 642Q420 640 418 706C408 750 430 810 360 836Q260 858 140 838Q40 826 -90 842Q-200 856 ${left} 834Z`;
-  line(pool, '#9baf4c', 22); line(pool, '#f1cb7f', 16); line(pool, '#ffecaf', 9);
-  p(pool, url('pool'), '#fffddf', 5);
-  p(pool, url('ripples'));
-  for (const [x, y, k, r] of [[52, 712, 0.78, -43], [-96, 756, 1, 29], [386, 776, 0.5, 66]]) { use('ray', x + 5, y + 7, r, k, 0.2); use('ray', x, y, r, k, 0.85); }
+  // ---------- Manta Bay: offenes Meer, Mantas ziehen herein ----------
+  el(190, 790, 250, 130, url('shoal'), 'none', 1, 0.7);
+  for (const [x, y, k] of [[20, 730, 0.6], [330, 840, 0.75], [130, 890, 0.9]]) bay.reef(x, y, k);
+  anim('drift', 352, 800, () => bay.turtle(352, 800, -150, 0.8));
+  for (const [x, y, k, r] of [[96, 716, 0.66, -43], [368, 764, 0.55, 66], [30, 808, 0.75, 62], [200, 868, 0.55, 80]]) anim('glide', x, y, () => { use('ray', x + 5, y + 7, r, k, 0.2); use('ray', x, y, r, k, 0.85); });
+  anim('drift', 260, 862, () => bay.school(260, 862, 160, 9));
 
-  // ---------- Grün, Felsen und Mantas am Rand ----------
+  // ---------- Sandwege und Flaches ----------
+  const trail = (d) => { line(d, '#8f9d4a', 19, 0.45); line(d, '#e9d199', 14, 0.95); line(d, '#c9a96c', 3, 0.8, 'stroke-dasharray="2 17"'); };
+  trail('M-60 340C10 330 40 250 110 236C190 220 200 290 268 300C330 310 360 340 340 388');
+  trail('M268 300C300 240 320 180 310 110C306 60 330 30 380 18');
+  trail('M690 250C720 260 730 310 790 322C850 336 850 380 880 420');
+  trail('M786 190C820 160 830 90 880 60C900 44 920 40 946 46');
+  trail('M680 616C690 640 760 640 800 628C860 610 900 668 964 660C1000 655 1020 620 1070 600C1120 580 1150 560 1140 500');
+  trail('M556 580C520 600 500 640 512 700C520 750 490 790 500 830');
+  trail('M1130 326C1150 250 1130 160 1124 80');
+
+  // Kiesbetten an den äußeren Kurven (geschwungen wie im Entwurf, nicht in Kacheln)
+  const runoff = (x, y, sx, sy, k = 1) => p(`M${n(x - sx * 96 * k)} ${n(y + sy * 34)}C${n(x - sx * 40)} ${n(y + sy * 90 * k)} ${n(x + sx * 90 * k)} ${n(y + sy * 90 * k)} ${n(x + sx * 90 * k)} ${n(y - sy * 40)}C${n(x + sx * 88 * k)} ${n(y - sy * 80 * k)} ${n(x + sx * 40)} ${n(y - sy * 96 * k)} ${n(x + sx * 34)} ${n(y - sy * 96 * k)}L${n(x)} ${n(y)}Z`, url('gravel'), '#8a7a55', 3);
+  runoff(427, 85, -1, -1, 0.85); runoff(541, 85, 1, -1); runoff(541, 484, -1, 1, 0.9); runoff(940, 484, 1, 1);
+
+  // Blumen, Kiesel, Seesterne
+  for (const [x, y] of [[20, 190], [190, 290], [70, 390], [356, 260], [380, 100], [636, 410], [840, 260], [880, 180], [1070, 40], [1110, 440], [1000, 570], [850, 560], [540, 560], [470, 620], [690, 640], [930, 740], [1040, 610], [-90, 380], [-240, 640]]) {
+    const col = pick([cream, gold, coral, cream]);
+    for (let j = 0; j < 9; j++) { const fx = x + u(-22, 22), fy = y + u(-13, 13); el(fx, fy, 2.6, 2.6, col, '#4c7a3a', 1); if (j % 3 === 0) el(fx, fy, 0.9, 0.9, '#c2761f'); }
+  }
+  for (const [x, y] of [[224, 90], [1064, 668], [-30, 180], [500, 850]]) p(`M${x} ${y - 5}L${x + 1.5} ${y - 1.5}L${x + 5} ${y - 1.5}L${x + 2} ${y + 1.5}L${x + 3.5} ${y + 5}L${x} ${y + 3}L${x - 3.5} ${y + 5}L${x - 2} ${y + 1.5}L${x - 5} ${y - 1.5}L${x - 1.5} ${y - 1.5}Z`, coral, '#9b3a2c', 1);
+  // Zuschauer auf Picknickdecken
+  for (const [x, y, r, col] of [[60, 330, -16, coral], [366, 216, 12, '#2886b9'], [712, 396, -8, gold], [884, 250, 18, coral], [870, 690, 8, '#2886b9'], [1010, 560, -20, gold]]) {
+    bay.towel(x, y, r + 90, col);
+    for (const [dx, dy] of [[-17, -7], [15, 9], [2, -13]]) bay.fan(x + dx, y + dy, pick([coral, gold, mint, white]));
+  }
+
+  // ---------- Grün und Felsen ----------
+  const stones = (x, y, count = 3, k = 0.85) => { for (let j = 0; j < count; j++) use('rock', x + ri(-24, 25), y + ri(-12, 13), ri(0, 180), n(u(0.55, 1.05) * k)); };
   const grove = (x, y, k = 1) => {
     for (let j = 0; j < 14; j++) {
       g(x + ri(-46, 47) * k, y + ri(-18, 19) * k, ri(0, 360), k * u(0.4, 0.9));
@@ -135,16 +169,28 @@ export function mantaScene(map, paths, c, box) {
       for (let h = ri(0, 3); h > 0; h--) el(ri(-9, 9), ri(-9, 9), 3, 3, pick([gold, coral, cream]));
       end();
     }
-    for (const [dx, dy, kk] of [[-30, -6, 0.55], [26, -8, 0.7], [-1, 5, 0.95]]) use(`palm${ri(0, 3)}`, x + dx * k, y + dy * k, dx, kk * k);
+    anim('sway', x, y + 10 * k, () => { for (const [dx, dy, kk] of [[-30, -6, 0.55], [26, -8, 0.7], [-1, 5, 0.95]]) use(`palm${ri(0, 3)}`, x + dx * k, y + dy * k, dx, kk * k); });
   };
-  for (const [x, y] of [[1166, 40], [1180, 300], [1172, 700], [1010, 838], [560, 842], [120, -62], [640, -58], [-200, 40], [-210, 300]]) {
-    for (let j = 0; j < 3; j++) use('rock', x + ri(-34, 35), y + ri(-16, 17), ri(0, 180), n(u(0.5, 1.2)));
-  }
-  for (const [x, y, k] of [[-190, -40, 1.3], [-30, -68, 0.9], [330, -66, 0.8], [840, -62, 0.95], [1090, -46, 1.1], [1180, 120, 0.85], [1180, 470, 0.8], [1190, 640, 0.95],
-    [1100, 840, 0.9], [870, 846, 0.75], [470, 860, 0.7], [-200, 170, 1.1], [-190, 390, 1], [-215, 620, 1.2]]) grove(x, y, k);
-  for (const [x, y, k, r] of [[505, -160, 0.8, 128], [720, 952, 0.8, -26], [1290, 231, 1.4, 26], [1310, 520, 0.8, 15]]) use('ray', x, y, r, k, 0.38);
+  // Felsgruppen
+  for (const [x, y, c, k] of [[838, 44, 4, 1.05], [876, 366, 3, 0.9], [1150, 372, 4, 1], [996, 692, 5, 1.2], [478, 780, 3, 0.9],
+    [1220, 160, 3, 0.85], [1232, 488, 3, 0.85], [1166, 618, 3, 0.8], [1010, 866, 3, 0.9], [-190, 404, 3, 0.8], [-330, 652, 3, 0.8], [1074, -120, 3, 0.8], [806, -30, 3, 0.8]]) stones(x, y, c, k);
+  // Palmenhaine
+  for (const [x, y, k] of [
+    // Nordwesten
+    [-22, 112, 0.7], [320, 46, 1], [330, -4, 0.7],
+    // Nordosten
+    [864, 20, 1], [866, 392, 0.8], [700, 350, 0.62],
+    // Süden
+    [880, 570, 0.9], [1010, 800, 1.05], [930, 816, 0.8], [806, 800, 0.7],
+    // Osten
+    [1128, 6, 0.85], [1194, 404, 0.8], [1180, 250, 0.75], [1184, 472, 0.75],
+    // Ufer und Landzungen
+    [-58, 110, 0.55], [-30, 330, 0.66], [-200, 414, 0.62], [-320, 402, 0.55], [-440, 420, 0.66], [-120, 646, 0.6], [-380, 646, 0.66], [928, -110, 0.6], [1070, -40, 0.55], [920, -250, 0.7], [1072, -220, 0.66], [930, -420, 0.8], [1064, -380, 0.7]]) grove(x, y, k);
+  for (const [x, y, k, r] of [[505, -150, 0.8, 128], [720, 970, 0.8, -26], [1375, 190, 1.4, 26], [1335, 520, 0.8, 15], [-240, 260, 1.1, -70], [-250, 810, 0.8, 40], [150, -90, 0.6, 150]]) anim('glide', x, y, () => use('ray', x, y, r, k, 0.42));
 
-  // ---------- Boxenanlage entlang der Startgeraden ----------
+  // Ab hier bis zu den Autos liegt alles über Hainen und Meeresleben (Maske für deren Bildchen)
+  const topFrom = v.length, spritesBelowTop = split?.sprites.length ?? 0;
+  // ---------- Boxengasse entlang der Startgeraden (auf Land bis zum Bildrand) ----------
   const crew = (x, y, r, col) => {
     g(x, y, r);
     el(2, 3, 6, 6, ink, 'none', 1, 0.5);
@@ -170,14 +216,14 @@ export function mantaScene(map, paths, c, box) {
     txt(-11, 2.4, num, 7, white);
     end();
   };
-  const tarmac = `M${left} 514H336L360 540L346 632H${left}Z`;
+  const tarmac = 'M-3000 514H336L360 540L346 632H-3000Z';
   p(tarmac, url('tarmac'), ink, 3);
   p(tarmac, url('pavers'));
-  line(`M${left} 548H342`, white, 2);
-  line(`M${left} 543H352`, gold, 2);
-  for (let i = -2; i <= 3; i++) {
+  line('M-3000 548H342', white, 2);
+  line('M-3000 543H352', gold, 2);
+  for (let i = 0; i <= 3; i++) {
     const x = i * 90 + 24;
-    const [col, c2, num] = [[coral, gold, 7], [ink, mint, 4], ['#125489', gold, 9]][((i % 3) + 3) % 3];
+    const [col, c2, num] = [[coral, gold, 7], [ink, mint, 4], ['#125489', gold, 9]][i % 3];
     rect(x - 42, 550, 84, 42, '#2c3638', 3, 'none', 1, 0.24);
     rect(x - 42, 600, 84, 30, ink, 3, dark, 2);
     rect(x - 40, 601, 80, 6, col);
@@ -192,8 +238,13 @@ export function mantaScene(map, paths, c, box) {
     }
   }
 
-  // ---------- Freitragendes Mantadach über der Lagune ----------
-  g(200, 668, 0, 0.82);
+  // Fahrerlager auf der verlängerten Boxengasse (flach abgestellt, nur links vom Feld)
+  bay.truck(-112, 570, 0, coral, gold); bay.truck(-236, 608, 0, '#125489', mint); bay.truck(-372, 572, 180, gold, coral);
+  for (const [x, y] of [[-176, 564], [-304, 604]]) for (let j = 0; j < 3; j++) use('tyre', x + j * 11, y, 0, 0.55);
+  for (const [x, y, col] of [[-164, 600, coral], [-42, 590, gold], [-298, 566, mint], [-430, 608, coral]]) crew(x, y, u(0, 360), col);
+
+  // ---------- Manta-Dach: Pavillon am Ufer der Bucht (auf Pfählen) ----------
+  g(228, 668, 0, 0.7);
   for (const x of [-176, -91, 0, 91, 176]) { el(x + 4, 67, 13, 9, ink, 'none', 1, 0.6); rect(x - 7, 1, 14, 66, url('wing'), 3, ink, 2); }
   const shape = 'M-243 110Q-212 -2 -82 -8Q-46 -16 -22 5L22 5Q46 -16 82 -8Q212 -2 243 110C147 70 115 108 62 116Q18 121 4 169L0 191L-4 169Q-18 121 -62 116C-115 108 -147 70 -243 110Z';
   p(shape, '#092834', 'none', 1, 0.55, 'transform="translate(9 26)"');
@@ -220,7 +271,7 @@ export function mantaScene(map, paths, c, box) {
   txt(1, 34, 'MANTA BAY', 24, cream);
   end();
 
-  // ---------- Tribünen mit Sonnensegeln (nur außerhalb des Felds) ----------
+  // ---------- Tribünen: an Land, direkt an der Strecke ----------
   const stand = (x, y, num, r, k) => {
     g(x, y, r, k);
     const L = num * 66;
@@ -248,11 +299,13 @@ export function mantaScene(map, paths, c, box) {
     }
     end();
   };
-  stand(150, -96, 6, 0, 0.9);
-  stand(1236, 150, 5, 90, 0.95);
-  stand(1010, 898, 5, 180, 0.95);
-
-  // ---------- Anzeige, Rasenzeichen, Reifen ----------
+  stand(112 + 5 * 66 * 0.66, 352 + 82 * 0.66, 5, 180, 0.66); // Startgerade, Zuschauer schauen nach Süden
+  stand(604, 150 + 4 * 66 * 0.68, 4, -90, 0.68);             // innen rechts der Haarnadel, schaut nach Westen
+  stand(566, 548, 4, 0, 0.72);                               // unter der Mittelschleife, schaut nach Norden
+  stand(1062, 58 + 4 * 66 * 0.66, 4, -90, 0.66);             // an der Zielgeraden
+  for (const [x, y, col] of [[104, 408, coral], [340, 408, mint], [606, 146, gold], [560, 606, coral], [770, 606, mint], [1064, 56, coral]]) anim('flag', x, y, () => bay.flag(x, y, col, 0.85));
+  
+  // Anzeigetafel, Helikopterplatz, Fahrerlager, Siegerpodest, Strandbar
   const board = (x, y, k) => {
     g(x, y, 0, k);
     rect(-48, -14, 105, 47, '#273d32', 5, 'none', 1, 0.48);
@@ -263,14 +316,16 @@ export function mantaScene(map, paths, c, box) {
     line('M-3 -12V13', coral, 2);
     end();
   };
-  board(560, -52, 0.95);
-  for (const [col, row] of map.obstacles.slice(-2)) {
-    g((col + 0.5) * U, (row + 0.5) * U, -14, 1.2);
-    for (const [dx, dy] of [[-10, -6], [6, -8], [-8, 8], [8, 8], [0, -1]]) use('tyre', dx, dy);
-    end();
-  }
+  board(640, 108, 0.75);
+  bay.helipad(784, 196);
+  bay.tent(252, 232, 6, '#125489'); bay.tent(150, 326, 4, gold);
+  bay.truck(248, 300, -12, coral, mint);
+  for (const [x, y] of [[206, 290], [224, 266], [196, 340], [280, 262], [128, 296]]) anim('hop', x, y, () => bay.fan(x, y, pick([coral, gold, mint])));
+  bay.podium(902, 668);
+  for (const [x, y, col] of [[676, 740, coral], [724, 752, gold], [770, 736, '#2886b9'], [640, 728, mint]]) { bay.umbrella(x, y, col, 0.9); bay.fan(x + 24, y + 10, col); bay.fan(x - 20, y + 14, cream); }
+  for (const [x, y] of [[360, 396], [644, 420], [1112, 300], [880, 520]]) { g(x, y, 0, 0.85); for (const [dx, dy] of [[-10, -6], [6, -8], [-8, 8], [8, 8], [0, -1]]) use('tyre', dx, dy); end(); }
 
-  // ---------- Katamarane, Bojen, Gischt ----------
+  // ---------- Katamarane, Bojen ----------
   const boat = (x, y, r, k, col) => {
     g(x, y, r, k);
     for (const dx of [-18, 18]) {
@@ -290,23 +345,75 @@ export function mantaScene(map, paths, c, box) {
     crew(9, 17, 5, col);
     end();
   };
-  boat(1300, 606, 21, 1.2, coral); boat(1262, 772, 32, 0.84, gold); boat(1360, 420, 11, 0.7, mint); boat(770, 946, 73, 0.9, coral);
-  for (const [x, y] of [[1244, 30], [1250, 68], [1240, 106], [1248, 300], [1252, 338], [330, 944], [364, 940], [398, 948]]) use('buoy', x, y);
+  for (const [x, y, r, k, col] of [[1318, 610, 21, 1.15, coral], [1262, 786, 32, 0.84, gold], [1366, 420, 11, 0.7, mint], [790, 974, 73, 0.9, coral], [1300, 250, -8, 0.8, gold]]) anim('bob', x, y, () => boat(x, y, r, k, col));
+  for (const [x, y] of [[1244, 30], [1262, 70], [1300, 106], [1300, 330], [1302, 368], [360, 916], [396, 910], [432, 914], [-140, 340], [-262, 930]]) anim('bob', x, y, () => use('buoy', x, y));
+  seaLife();
 
   // ---------- Fahrbahn (wie Grand-Prix-Ring), Leitplanken, Rennwagen ----------
   const guard = (d) => {
     for (const [col, w] of [[ink, 8], ['#a3b2ac', 5], [cream, 2]]) line(d, col, w);
     line(d, ink, 6, 0.75, 'stroke-dasharray="1 19"');
   };
-  guard(`M${left} 424H352Q368 424 370 404V210`);
+  guard('M-3000 424H86'); guard('M352 424Q368 424 370 404V210');
   guard('M430 22H566Q590 24 592 50V300');
-  guard('M1046 8V190M1058 290V452Q1056 516 990 530H760');
+  guard('M1046 -3000V8V190'); guard('M1058 290V452Q1056 516 990 530H790');
   add(raceSvg(raceScene(map, MANTA_TRACK), paths, c));
   car(-58, 484.5, 0, coral, gold, 7, 1);
   car(997.5, 300, -90, ink, mint, 4, 1);
+  if (split) { split.top = v.slice(topFrom).join(''); for (const sp of split.sprites.slice(0, spritesBelowTop)) sp.below = true; }
+
+  // ---------- Bucht-Leben auf dem Wasser ----------
+  function seaLife() {
+    // Westen: Leuchtturm, springender Manta, Zuschauerboote
+    bay.sandbar(-258, 126, 62, 34);
+    for (let j = 0; j < 4; j++) use('rock', -266 + ri(-40, 40), 134 + ri(-10, 18), ri(0, 180), n(u(0.6, 1.1)));
+    grove(-298, 112, 0.55);
+    bay.lighthouse(-236, 118, 1.05);
+    anim('ring', -236, 17, () => el(-236, 17, 9, 9, '#fff6b8', 'none', 1, 0.45));
+    bay.jetty(-196, 138, -120, 168, 14);
+    anim('bob', -132, 196, () => bay.yacht(-132, 196, 118, 0.62, mint));
+    bay.leap(-122, 262, -18, 0.82);
+    for (const [x, y, r, k] of [[-372, 250, -18, 0.95], [-336, 278, -10, 0.72]]) anim('jump', x, y, () => bay.dolphin(x, y, r, k));
+    for (const [x, y, r, k, col] of [[-236, 344, 82, 0.78, coral], [-340, 350, 104, 0.6, gold]]) anim('bob', x, y, () => { bay.yacht(x, y, r, k, col); for (const [dx, dy] of [[-8, -2], [6, 3], [18, -1]]) bay.fan(x + dx * k, y + dy, pick([coral, gold, mint, white])); });
+    anim('drift', -330, 790, () => bay.school(-330, 790, 24)); anim('drift', -120, 900, () => bay.school(-120, 900, -12, 7));
+    // Steg am Südufer der Landzunge (Boote, keine Tribüne)
+    bay.jetty(-60, 694, -300, 694, 22); bay.jetty(-60, 654, -60, 694, 18);
+    for (const [x, col] of [[-96, coral], [-182, gold], [-268, mint]]) { bay.jetty(x, 702, x, 762, 14); anim('bob', x + 30, 742, () => bay.yacht(x + 30, 742, 180, 0.6, col)); }
+    anim('flag', -300, 692, () => bay.flag(-300, 692, gold, 0.9));
+    anim('bob', -250, 842, () => bay.barge(-250, 842, -8, car));
+    anim('bob', -60, 824, () => bay.speedboat(-60, 824, 62, 0.75, coral));
+    anim('drift', -96, 142, () => bay.turtle(-96, 142, 30, 0.85));
+    anim('drift', -378, 180, () => bay.turtle(-378, 180, -40, 1));
+    bay.sandbar(-420, 884, 70, 40); grove(-420, 872, 0.75); bay.umbrella(-372, 892, coral, 0.8);
+    bay.sandbar(-455, 60, 48, 28); grove(-455, 50, 0.65);
+    // Buchten im Norden und Süden
+    bay.jetty(152, 84, 156, 40, 14); anim('bob', 190, 22, () => bay.yacht(190, 22, 26, 0.55, coral));
+    anim('drift', 150, -24, () => bay.school(150, -24, 70, 5));
+    anim('bob', 666, 836, () => bay.speedboat(666, 830, 76, 0.55, gold)); anim('drift', 620, 872, () => bay.turtle(620, 872, 30, 0.7));
+    anim('drift', 746, -50, () => bay.turtle(746, -50, 120, 0.55));
+    // Osten
+    bay.sandbar(1390, 36, 74, 40); grove(1424, 14, 0.7);
+    for (const [x, y, col] of [[1342, 30, coral], [1380, 56, '#2886b9']]) bay.umbrella(x, y, col, 0.9);
+    bay.towel(1362, 58, -24, coral); bay.towel(1406, 52, 18, '#2886b9');
+    for (const [x, y, col] of [[1330, 46, gold], [1356, 26, white], [1398, 30, coral], [1420, 50, mint]]) anim('hop', x, y, () => bay.fan(x, y, col));
+    anim('flag', 1326, 32, () => bay.flag(1326, 32, gold, 0.9)); anim('flag', 1446, 44, () => bay.flag(1446, 44, coral, 0.9));
+    bay.blimp(1400, 190, -152, 0.88);
+    for (const [x, y, r, k] of [[1350, 320, 196, 0.9], [1404, 350, 204, 0.66]]) anim('jump', x, y, () => bay.dolphin(x, y, r, k));
+    anim('bob', 1420, 500, () => bay.speedboat(1420, 500, -28, 0.8, gold));
+    anim('drift', 1232, 578, () => bay.turtle(1232, 578, 150, 0.9));
+    anim('drift', 1290, 700, () => bay.school(1290, 700, 150, 10));
+    bay.sandbar(1440, 748, 56, 34); grove(1428, 732, 0.62); bay.umbrella(1466, 764, gold, 0.75); bay.towel(1444, 772, 30, coral);
+    bay.sandbar(1220, 964, 60, 32); grove(1220, 952, 0.7);
+    anim('bob', 486, 918, () => bay.speedboat(486, 918, 84, 0.6, mint));
+    // Strandgäste
+    for (const [x, y, col] of [[262, 84, coral], [690, 764, '#2886b9'], [1228, 140, coral], [1206, 522, gold], [1052, 858, gold]]) bay.umbrella(x, y, col, 0.6);
+    for (const [x, y] of [[236, 94], [284, 76], [716, 766], [664, 768], [1244, 176], [1190, 508], [-36, 150], [-50, 136], [760, 64], [712, 72]]) bay.fan(x, y, pick([coral, gold, mint, white]));
+    for (const [x, y, k, r] of [[-210, 48, 0.9, -8], [-182, 66, 0.65, 6], [40, 784, 0.8, 14], [1310, 138, 0.8, -12], [1340, 156, 0.6, 8], [720, -80, 0.6, 0], [-350, 450, 0.9, 10]]) anim('orbit', x, y, () => bay.gull(x, y, r, k));
+  }
 
   // Licht wie auf den anderen Karten
   add(`<rect ${all} fill="url(#p-sun)"/>`);
   add(`<rect ${all} filter="url(#p-grain)" opacity="${c.grainOpacity}"/>`);
+  if (split) split.defs = [...v.join('').matchAll(/<defs>[\s\S]*?<\/defs>|<radialGradient[\s\S]*?<\/radialGradient>/g)].map((m) => m[0]).join('');
   return v.join('');
 }

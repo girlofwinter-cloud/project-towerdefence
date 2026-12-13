@@ -19,6 +19,7 @@ import { withAlpha } from './svg-figure.js';
 import { lavaGeometry, lavaGlowSpots, drawLavaGlow } from './render-lava.js';
 import { drawXmasMotion } from './painted-weihnacht.js';
 import { drawForkMotion } from './painted-fork.js';
+import { buildMantaSprites, drawMantaMotion } from './painted-manta-motion.js';
 import { drawMeadowMotion } from './painted-meadow.js';
 import { drawIceMotion } from './painted-ice.js';
 import { drawVolcanoMotion } from './painted-volcano.js';
@@ -230,6 +231,7 @@ export function drawSideMotion(ctx, state, ui) {
     }
     drawPirateMotion(ctx, now() / 1000, !!(ui && ui.reducedMotion), sharkBiteOf(state), look); // B-289: Kringel im Rand
   }
+  if (painted?.status === 'ready' && painted.sprites) drawMantaMotion(ctx, painted.sprites, now() / 1000, !!(ui && ui.reducedMotion)); // Manta Bay im Rand
   if (MAPS[state.mapId]?.theme?.painted?.scene === 'coast' && painted?.status === 'ready') drawCoastMotion(ctx, now() / 1000, !!(ui && ui.reducedMotion), look === 'nightmare'); // B-298: Boote, Möwen, Rauch im Rand
   if (MAPS[state.mapId]?.theme?.painted?.scene === 'fork' && painted?.status === 'ready') drawForkMotion(ctx, now() / 1000, !!(ui && ui.reducedMotion), look === 'nightmare'); // Erntefest: Mühle, Rauch, Fahnen, Lampions im Rand
   if (MAPS[state.mapId]?.theme?.painted?.scene === 'meadow' && painted?.status === 'ready') drawMeadowMotion(ctx, now() / 1000, !!(ui && ui.reducedMotion), look === 'nightmare', !!ui?.compactMotion); // Wiese neu: Mühlrad, Schaukel, Falter, Glitzer im Rand
@@ -282,12 +284,23 @@ function paintedFor(state, ctx) {
       // B-289: Karten mit fertiger Szene-SVG (theme.painted.scene) zeichnen diese direkt, sonst gebaute Szene als Bild
       const sceneName = MAPS[id].theme.painted.scene && sceneFor(MAPS[id].theme.painted.scene, e.look); // B-291: Albtraum-Szene
       const full = { width: w + x.l + x.r, height: h + x.t + x.b };
+      const split = MAPS[id].theme.painted.builder === 'manta' ? { sprites: [], top: '', defs: '' } : null; // Manta Bay: bewegliche Teile getrennt
+      const svgExt = { l: x.l * kx, t: x.t * ky, r: x.r * kx, b: x.b * ky };
+      let sprites = null;
       (sceneName ? rasterizeScene(sceneName, full, size, e.scene.flags)
-        : rasterizePainted(buildPaintedSvg(state, { scene: e.scene, ext: { l: x.l * kx, t: x.t * ky, r: x.r * kx, b: x.b * ky } }), full))
+        : rasterizePainted(buildPaintedSvg(state, { scene: e.scene, ext: svgExt, split }), full))
+        .then(async (cv) => {
+          if (split && cv) {
+            const k = 57 / TILE; // Spiel-px -> Entwurfs-px
+            const view = { x: -(FRAME_MARGIN + svgExt.l) * k, y: -(FRAME_MARGIN + svgExt.t) * k, w: (VIEW_WIDTH + svgExt.l + svgExt.r) * k, h: (VIEW_HEIGHT + svgExt.t + svgExt.b) * k };
+            sprites = await buildMantaSprites(split, view, full.width / view.w);
+          }
+          return cv;
+        })
         .then((cv) => {
           if (e.loading !== key) return; // inzwischen andere Größe angefordert
           e.loading = null;
-          if (cv) { e.canvas = cv; e.key = key; e.size = size; e.status = 'ready'; e.failedKey = null; } else { e.failedKey = key; if (!e.canvas) e.status = 'failed'; }
+          if (cv) { e.sprites = sprites; e.canvas = cv; e.key = key; e.size = size; e.status = 'ready'; e.failedKey = null; } else { e.failedKey = key; if (!e.canvas) e.status = 'failed'; }
         })
         .catch(() => { if (e.loading !== key) return; e.loading = null; e.failedKey = key; if (!e.canvas) e.status = 'failed'; });
     }
@@ -388,6 +401,7 @@ function drawGround(ctx, state, reduced = false, compact = false) {
     drawPainted(ctx, painted); // Bild enthält Feld und Rand (HiDPI: in Geräte-px gerastert)
     if (!reduced && state.lava?.size && !MAPS[state.mapId]?.theme?.painted?.scene) drawLavaGlow(ctx, glowSpotsFor(state), (typeof performance !== 'undefined' ? performance.now() : 0) / 1000);
   } else drawGroundPlain(ctx, state);
+  if (painted?.sprites) drawMantaMotion(ctx, painted.sprites, now() / 1000, reduced); // Manta Bay: Meer, Palmen, Fahnen
   if (MAPS[state.mapId]?.theme?.painted?.scene === 'coast') { if (painted) drawCoastMotion(ctx, now() / 1000, reduced); else drawCoastGrey(ctx, state); } // B-298: Szene mit Figuren, solange sie lädt grauer Rückfall
   if (MAPS[state.mapId]?.theme?.painted?.scene === 'fork' && painted) drawForkMotion(ctx, now() / 1000, reduced, paintLook === 'nightmare'); // Erntefest: Figuren über der Szene
   if (MAPS[state.mapId]?.theme?.painted?.scene === 'meadow' && painted) drawMeadowMotion(ctx, now() / 1000, reduced, paintLook === 'nightmare', compact); // Wiese neu: Figuren über der Szene

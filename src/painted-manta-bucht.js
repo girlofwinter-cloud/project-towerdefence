@@ -83,17 +83,19 @@ function smil(kind, M) {
 }
 
 export function bayKit(h, motion = false) {
-  const { add, p, line, rect, el, g, end, use, url, n, u, ri, pick } = h;
+  const { add, p, line, rect, el, g, end, use, url, n, u, ri, pick, split, cut } = h;
   const M = MANTA_MOTION;
   let count = 0;
   // Bewegliche Gruppe mit Drehpunkt (x, y). Ohne motion nur markiert (data-mb), mit motion mit SMIL (Vorschau).
   const anim = (kind, x, y, draw) => {
     const phase = n((count++ * 0.77) % M[kind].dur);
+    const from = split ? cut.mark() : 0;
     add(`<g transform="translate(${n(x)} ${n(y)})"><g class="mb-anim" data-mb="${kind}" data-x="${n(x)}" data-y="${n(y)}" data-phase="${phase}">`);
     if (motion) add(smil(kind, M).replace(/dur="/g, `begin="-${phase}s" dur="`));
     add(`<g transform="translate(${n(-x)} ${n(-y)})">`);
     draw();
     add('</g></g></g>');
+    if (split) split.sprites.push({ kind, x, y, phase, svg: cut.take(from), below: false });
   };
 
   // ---------- Formen ----------
@@ -122,6 +124,7 @@ export function bayKit(h, motion = false) {
   const foam = (d) => {
     const s = M.surf, w = M.swell;
     add(`<path d="${d}" fill="none" stroke="${white}" stroke-width="${w.width[0]}" opacity="${w.alpha[0]}" data-mb="swell">${motion ? `<animate attributeName="stroke-width" values="${w.width[0]};${w.width[1]};${w.width[0]}" dur="${w.dur}s" repeatCount="indefinite"/><animate attributeName="opacity" values="${w.alpha[0]};${w.alpha[1]};${w.alpha[0]}" dur="${w.dur}s" repeatCount="indefinite"/>` : ''}</path>`);
+    if (split) return;
     add(`<path d="${d}" fill="none" stroke="${white}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="53 6 3 8 24 11 2 2 9 2" opacity="0.95" data-mb="surf">${motion ? `<animate attributeName="stroke-dashoffset" values="0;-${s.dash}" dur="${s.dur}s" repeatCount="indefinite"/>` : ''}</path>`);
   };
   const reef = (x, y, k = 1) => {
