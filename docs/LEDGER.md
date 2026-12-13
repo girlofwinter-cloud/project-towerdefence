@@ -1298,3 +1298,7 @@ Erststart-Hinweis auf /test.html abgeschaltet. Offen: Probespiel, echtes Handy; 
 - Ergebnis: fertig (nur Doku), Branch agent/brief-karten-horden
 - Tests: keine (nur Doku)
 - Entscheidungen/Abweichungen: Mensch per /grillme: eigene Horde je Karte aus vorhandenen Gegnern, deutlich, feste Sonderwellen, Bosse gemischt, Albtraum gleich, Pilot Eiswelt und Vulkan.
+
+### 2026-12-13 · B-317 bis B-319 · Neue Orte für das Lindenreich (orchestrator)
+- Ergebnis: Salzterrassen, Glockengießerei und Sternwarte als Vorschläge in docs/IDEEN.md, zugeordnet zu den freien Abzweigungen Süd, West und Ost.
+- Entscheidung offen: Welcher Ort bekommt mit /grillme einen Design-Brief?
