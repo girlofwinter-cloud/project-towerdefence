@@ -946,12 +946,7 @@ export const DRAFT_MAPS = {
     name: 'Manta Bay',
     waypoints: [[-1, 8], [7, 8], [7, 1], [9, 1], [9, 8], [12, 8], [12, 7], [14, 7], [14, 8], [16, 8], [16, 4], [17, 4], [17, -1]],
     pit: MANTA_PIT,
-    // Kacheln folgen der gemalten Szene (painted-manta.js): Tribünen, Palmen, Felsen, Zelte, Reifen, Boxengasse
-    // Kacheln folgen der gemalten Szene (painted-manta.js): Tribünen, Palmen, Felsen, Zelte, Reifen, Boxengasse
-    // Kacheln folgen der gemalten Szene (painted-manta.js): Tribünen, Palmen, Felsen, Zelte, Reifen, Boxengasse
-    // Kacheln folgen der gemalten Szene (painted-manta.js): Tribünen, Palmen, Felsen, Zelte, Reifen, Boxengasse
-    // Kacheln folgen der gemalten Szene (painted-manta.js): Tribünen, Palmen, Felsen, Zelte, Reifen, Boxengasse
-    // Kacheln folgen der gemalten Szene (painted-manta.js): Tribünen, Palmen, Felsen, Zelte, Reifen, Boxengasse
+    // Kacheln folgen der gemalten Szene (painted-manta.js): Tribünen, Palmen, Felsen, Reifen, Boxengasse
     obstacles: [[5, 0], [6, 0], [14, 0], [15, 0], [19, 0], [5, 1], [10, 1], [11, 1], [13, 2], [10, 3], [11, 3], [13, 3], [14, 3], [10, 4], [11, 4], [10, 5], [11, 5], [19, 5], [3, 6], [4, 6], [5, 6], [6, 6], [10, 6], [11, 6], [3, 7], [4, 7], [5, 7], [6, 7], [10, 7], [11, 7], [0, 9], [1, 9], [2, 9], [3, 9], [4, 9], [5, 9], [10, 9], [11, 9], [12, 9], [13, 9], [0, 10], [1, 10], [2, 10], [3, 10], [4, 10], [5, 10], [10, 10], [11, 10], [12, 10], [13, 10], [10, 11], [11, 11], [12, 11], [13, 11], [15, 11], [16, 11], [15, 12], [17, 12], [8, 13], [14, 13], [17, 13], [18, 13]],
     obstacleReason: 'Hier ist kein Platz (Tribüne, Palmen oder Boxengasse)',
     gravel: [[7, 0], [8, 0], [9, 0], [6, 1], [6, 2], [10, 2], [8, 7], [17, 7], [8, 8], [17, 8], [9, 9], [15, 9], [16, 9]],
