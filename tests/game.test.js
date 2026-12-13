@@ -5243,3 +5243,18 @@ test('Manta Bay: auf dem Kiesbett darf gebaut werden', () => {
   const s = createGame({ mapId: 'manta' });
   for (const [c, r] of MAPS.manta.gravel) assert.ok(canBuild(s, c, r).ok, `(${c},${r}) Kies`);
 });
+
+test('normalEnemyHp: Wiese im Normalmodus mit weniger Gegner-Leben, Albtraum, Endlos und andere Karten unverändert', () => {
+  const f = MAPS.meadow.normalEnemyHp;
+  assert.ok(f > 0 && f < 1);
+  const s = createGame({ mapId: 'meadow' });
+  for (const type of ['grunt', 'boss']) {
+    assert.equal(spawnEnemy(s, type, 15).maxHp, Math.round(ENEMY_TYPES[type].hp * hpScale(15) * f), type);
+  }
+  for (const mode of ['nightmare', 'endless']) {
+    assert.equal(createGame({ mapId: 'meadow', mode }).modifiers.enemyHp ?? 1, 1, mode);
+  }
+  for (const id of Object.keys(MAPS).filter((m) => m !== 'meadow')) {
+    assert.equal(createGame({ mapId: id }).modifiers.enemyHp, mapModifiers(id).enemyHp, id);
+  }
+});

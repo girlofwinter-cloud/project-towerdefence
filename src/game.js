@@ -28,7 +28,11 @@ export function mapModifiers(mapId) {
 export const MODES = ['normal', 'nightmare', 'endless'];
 export function modeModifiers(mode, mapId) {
   if (mode === 'endless') return { endless: true };
-  if (mode !== 'nightmare') return {};
+  if (mode !== 'nightmare') {
+    // Karten-eigener Leben-Faktor nur im Normalmodus (MAPS[id].normalEnemyHp), mal Karten-Faktor
+    const hp = mapId && Object.hasOwn(MAPS, mapId) ? MAPS[mapId].normalEnemyHp : null;
+    return hp ? { enemyHp: mapModifiers(mapId).enemyHp * hp } : {};
+  }
   const { rewardFactor, lives: maxLives, repairUses, hpGrowthLate, eliteBonus, eliteEarlier, hpSteps, specialHpCap, heavyHpCap, typeHp, normalHp, weakCount, bossBuff, elite } = NIGHTMARE;
   const out = { rewardFactor, maxLives, repairUses, hpGrowthLate, eliteBonus, eliteEarlier, hpSteps, specialHpCap, heavyHpCap, typeHp, normalHp, weakCount, bossBuff, elite };
   // B-281: Karten-eigener Albtraum-Faktor für einzelne Gegnertypen in frühen Wellen (MAPS[id].nightmareEarlyHp)
