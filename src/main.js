@@ -26,8 +26,8 @@ import { fullscreenControl } from './fullscreen.js';
 import { createBossBars } from './boss-bar.js';
 import { nmWoodKind, nmWoodDeco, nmPlaquePlacement } from './nm-wood.js';
 import { tutorialEligible, tutorialActive, startTutorial, endTutorial, advanceTutorial, tutorialAllows, tutorialLine, tutorialTarget } from './tutorial.js'; // B-329a
-import { mountTutorialView, preloadFigures } from './tutorial-view.js';
-import { openTalk, nextTalkPage, closeTalk, talkLine, loadAlvaOn, saveAlvaOn } from './alva-talk.js'; // B-329b
+import { mountTutorialView, preloadFigures, endAlva } from './tutorial-view.js';
+import { openTalk, nextTalkPage, closeTalk, talkLine, loadAlvaOn, saveAlvaOn, endLine } from './alva-talk.js'; // B-329b
 import { ringRadius, tileCenterPx, ringCenter, infoOnLeft, pickTower, buildRingView, towerRingView } from './ring-menu.js';
 
 const canvas = document.getElementById('game');
@@ -237,6 +237,7 @@ let skinReward = ''; // B-305: Hinweis „Skin freigeschaltet“ fürs Siegesove
 let resultText = []; // Zeilen fürs Overlay (resultLines)
 let winView = null; // B-184: Albtraum-Sieg (nightmareWinView), sonst null
 let loseView = null; // B-192: Albtraum-Niederlage (nightmareLoseView), sonst null
+let endWords = null; // B-329: Alvas Satz zum Spielende (endLine, einmal je Spielende)
 // B-184: Zeichen der Gold-Anzeige (erfüllt: Haken, verletzt: Kreuz), Bauvorlage Albtraum-Gold-Anzeige
 const GG_MARK = {
   ok: '<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13" fill="var(--message-info)" stroke="var(--ink)" stroke-width="3"/><path d="M9 16.5 L14 21 L23 11" fill="none" stroke="var(--cream)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
@@ -290,6 +291,15 @@ function toggleAlva() {
   talkWave = null;
   if (!ui.alvaOn) endTalk(false);
   refreshUI();
+}
+// B-329: Alva neben der Ergebniskarte; ohne Spielende, mit „Alva aus“ oder im Endlos-Modus nicht im DOM
+function syncEndAlva() {
+  const over = $('overlay');
+  const show = state.status !== 'playing' && !!endWords && ui.alvaOn && TALK_ALLOWED;
+  over.classList.toggle('has-alva', show);
+  const node = over.querySelector(':scope > .alva-end');
+  if (!show) node?.remove();
+  else if (!node) over.append(endAlva(endWords));
 }
 // Neues Spiel: Einstieg starten, falls er zu Karte, Modus und Spielstand passt
 function newTutorial() {
@@ -369,9 +379,10 @@ function focusTutorialTarget() {
 // Jeden Frame: Schritt weiterschalten, Box, Marken und Sperren nachführen. Hinter Menü und Spielende unsichtbar.
 function syncTutorial(dt = 0) {
   const covered = !$('start-screen').hidden || !$('overlay').hidden;
+  // B-329: am Spielende endet der Einstieg auch hinter dem Endbild (sonst blieben Sperren und tut-aktiv stehen)
+  if (tutorialActive(tutorial) && state.status !== 'playing') endTutorial(tutorial, state, ui.autoWave);
   if (tutorialActive(tutorial) && !covered) {
-    if (state.status !== 'playing') endTutorial(tutorial, state, ui.autoWave);
-    else if (advanceTutorial(tutorial, state, ui, dt)) {
+    if (advanceTutorial(tutorial, state, ui, dt)) {
       if (tutorial.step === 'finish') { closeRings(); saveTutorialDone(); }
       refreshUI();
     }
@@ -1110,6 +1121,7 @@ function restart({ resume = false } = {}) {
   skinReward = '';
   winView = null;
   loseView = null;
+  endWords = null;
   refreshSkins(); // Karten mit festem Skin (Weihnachtsdorf)
   applyMapHints(true);
   Object.assign(ui, { buildType: null, selectedTowerId: null, pending: null, aiming: false, hoverPx: null, speed: SPEED_STEPS[0], ring: null, ringPreview: null, upgradeHover: false, upgradePreview: null });
@@ -1604,6 +1616,7 @@ function refreshUI(warn = waveWarningView(state)) {
   renderResultLines($('overlay-progress'), resultText);
   applyTutorialLocks();
   renderNightmareEnd(state.status !== 'playing' ? winView : null, state.status !== 'playing' ? loseView : null);
+  syncEndAlva();
 }
 
 // B-184/B-192: Sieg- und Niederlagebildschirm im Albtraum (Bauvorlage Albtraum-Sieg). v = nightmareWinView, lose = nightmareLoseView, sonst null.
@@ -1702,6 +1715,7 @@ function renderResultLines(el, lines) {
 // Genau einmal pro Spielende: Ergebnis eintragen, speichern und Overlay-Text bauen.
 function saveResult() {
   resultSaved = true;
+  endWords = endLine(state);
   if (state.mode === 'endless') { // B-235: Lauf vorbei, Rekord eintragen, gespeicherten Lauf löschen
     const before = { ...endlessProgress(progress, state.mapId), badge: run.badge }; // B-237: Abzeichen im Lauf schon gespeichert
     recordResult(progress, { mapId: state.mapId, status: state.status, wave: state.wave, lives: state.lives, mode: 'endless', retried: !!state.retried });

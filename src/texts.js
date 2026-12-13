@@ -29,3 +29,21 @@ export const ENEMY_TEXTS = {
   wail: 'Der Klagegeist lähmt mit seinem Jammern nahe Türme. Stellt nicht alle dicht beisammen.',
   digger: 'Ein Totengräber! Erreicht er einen Grabhügel, holt er Skelette hervor. Trefft ihn, ehe er fertig ist.',
 };
+
+// B-329: Alvas Satz am Spielende, aus docs/design/export/einstieg/ende-texte.json.
+export const END_TEXTS = {
+  sieg: {
+    makellos: { ausdruck: 'jubelnd', text: 'Nicht einer kam durch! Davon wird man noch lange singen, Feldherr.' },
+    normalA: { ausdruck: 'jubelnd', text: 'Der Sieg ist Euer! Gönnt Euch eine Rast, Ihr habt sie verdient.' },
+    normalB: { ausdruck: 'jubelnd', text: 'Gut gefochten, Feldherr! Die Kobolde werden es sich zweimal überlegen.' },
+    knapp: { ausdruck: 'jubelnd', text: 'Puh, das war knapp! Aber gewonnen ist gewonnen. Jetzt atme ich erst einmal aus.' },
+    albtraum: { ausdruck: 'jubelnd', text: 'Selbst der Albtraum weicht vor Euch. Ich gestehe: Kurz hatte ich gezweifelt.' },
+  },
+  niederlage: {
+    frueh: { ausdruck: 'besorgt', text: 'Kein Grund zu verzagen. Stellt die ersten Türme dorthin, wo der Weg oft an ihnen vorbeiführt.' },
+    mitte: { ausdruck: 'besorgt', text: 'Sie sind durchgebrochen. Versucht andere Türme, jeder Gegner hat seine Schwäche.' },
+    spaet: { ausdruck: 'besorgt', text: 'So nah am Ziel! Noch einmal, Feldherr, diesmal halten wir stand.' },
+    boss: { ausdruck: 'besorgt', text: 'Der große Brocken kam durch. Baut früher aus und haltet einen Scharfschützen bereit.' },
+    albtraum: { ausdruck: 'besorgt', text: 'Der Albtraum ist zäh. Atmet durch, und dann zahlen wir es ihm heim.' },
+  },
+};

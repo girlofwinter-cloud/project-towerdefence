@@ -69,6 +69,7 @@ Szene `weltkarte-scene.svg` (ohne Miniaturen; 3 Abzweigungen, 4 Inselplätze), O
 ## 2m. Erzählerin Alva (B-329, Halbfigur für Gespräche): `docs/design/export/erzaehlerin/`
 - Drei Ausdrücke (`alva-freundlich|besorgt|jubelnd.svg`), Proben im Spiel.
 - Sprachbox und geführter Einstieg: `docs/design/export/einstieg/`, Bauvorlage `elemente/Overlay-Einstieg-Sprachbox.md`, Fläche https://claude.ai/artifact/6Frkt6HCvBEGFn8wqBEzc4. Teile `UI-Sprachbox` (Box, Namensschild, Überspringen), `UI-Zeigepfeil-Zielring`, `UI-Sperroptik`.
+- Alva auf dem Endbildschirm (Sieg/Niederlage, Normal und Albtraum): `export/einstieg/ende.css`, `ende-texte.json`, Bauvorlage `elemente/Overlay-Ende-Alva.md`, Fläche https://claude.ai/artifact/1GLmUAJ8er4594yiwDiQq9.
 
 ## 3. Karten-Referenz (Maßstab): `docs/design/karten-referenz/`
 `STILREGELN.md` + `wiese.jpg`, `wiese-albtraum.jpg`, `nachtfriedhof.jpg`, `grandprix-albtraum.jpg`. Original-HTMLs in Claude Design nie ganz lesen.
@@ -155,6 +156,7 @@ Format: `.claude/skills/design/bauvorlage-format.md`. Eine Zeile je Datei (Über
 | Layout-Vollbild | (C1) |
 | Menue-Ring-Bauen | (C4): Turm auf freier Kachel bauen |
 | Menue-Ring-Turm | (C4): Verbessern, Verkaufen, Zielwahl |
+| Overlay-Ende-Alva | (B-329): Alva mit Sprachbox neben der Ergebniskarte bei Sieg und Niederlage, Desktop und Handy quer |
 | Overlay-Spielende | (C5): Gewonnen / Verloren als Plakette, Pause-Banner |
 | README | Bauvorlagen Stil 1 |
 | Seite-Styleguide | (B-164): Testseite mit allen Bauteilen des Spiels auf einen Blick |

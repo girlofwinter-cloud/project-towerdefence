@@ -4028,6 +4028,18 @@ test('B-183: Reparatur merkt fehlende Leben als verloren', () => {
   assert.ok(s.track.livesLost >= 1);
 });
 
+test('B-329: Boss-Marke nur, wenn ein Boss Leben kostet', () => {
+  for (const type of Object.keys(ENEMY_TYPES)) {
+    const s = createGame({ mapId: 'fork' });
+    spawnEnemy(s, type);
+    assert.equal(s.track?.bossLeaked ?? false, false);
+    s.enemies[0].dist = enemyPath(s, s.enemies[0]).length;
+    update(s, 0.001);
+    assert.ok(s.track.livesLost > 0, type);
+    assert.equal(!!s.track.bossLeaked, isBoss(type), type);
+  }
+});
+
 // ---------- B-189 (Tester): Albtraum gestuft über den echten Spawn-Ablauf, Normalmodus unverändert ----------
 describe('B-189: gestufte Albtraum-Leben im echten Spawn-Ablauf', () => {
   // Spawnt die komplette Welle `wave` über startWave + Warteschlange (wie im Spiel)

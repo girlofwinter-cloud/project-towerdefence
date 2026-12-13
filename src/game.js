@@ -904,6 +904,7 @@ function moveEnemies(state, dt) {
   // B-183: verlorene Leben mitzählen (Silber/Gold verlangen „ohne Lebensverlust“, auch wenn die Reparatur sie zurückholt)
   state.track ??= { towerTypes: [], sells: 0 };
   state.track.livesLost = (state.track.livesLost ?? 0) + leaked.reduce((sum, e) => sum + e.leak, 0);
+  if (leaked.some(isBoss)) state.track.bossLeaked = true; // B-329: Alva nennt den Boss am Spielende
   if (state.lives <= 0) {
     state.lives = 0;
     state.status = 'lost';
