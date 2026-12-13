@@ -1196,8 +1196,11 @@ export function mountStartScreen(root, opts) {
     build();
     root.scrollTop = 0;
     if (cardOpen) openCard(selected);
-    const due = opts.storyAllowed?.() ? dueStory(progress) : null;
-    if (due) tell(due, () => (cardEl.querySelector('.book-play:not(:disabled)') ?? placeBtn(selected))?.focus({ preventScroll: true }));
+    const due = opts.storyAllowed?.() ? dueStory(progress, viewOpts.allOpen) : null;
+    if (due) tell(due, () => {
+      if (due.nextMap) pick(due.nextMap, 'normal'); // direkt weiter zur nächsten Karte (mit deren Anfangs-Tafel)
+      else (cardEl.querySelector('.book-play:not(:disabled)') ?? placeBtn(selected))?.focus({ preventScroll: true });
+    });
   }
   function hide() {
     clearStory();

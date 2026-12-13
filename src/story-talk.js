@@ -2,7 +2,7 @@
 // Start und nach dem ersten Sieg; "Geschichte lesen" zeigt beides jederzeit wieder. Texte: world-story.js.
 import { ALVA } from './config.js';
 import { SPEAKERS, WORLD_STORY } from './world-story.js';
-import { mapProgress, storySeen } from './progress.js';
+import { mapProgress, storySeen, siteAfterResult } from './progress.js';
 
 // Satzweise auf Seiten, die in die Sprachbox passen (ein zu langer Satz bekommt seine eigene Seite)
 export function storyPages(text, max = ALVA.story.pageMax) {
@@ -35,11 +35,13 @@ export function beforeStory(progress, id) {
   if (storySeen(progress, id, 'before') || bestWave > 0 || stars > 0) return null;
   return story(id, 'before', board(id, 'before'), 'Spielen');
 }
-// Nach dem ersten Sieg: nur, was progress.storyDue vormerkt
-export function dueStory(progress) {
+// Nach dem ersten Sieg: nur, was progress.storyDue vormerkt. Gibt es einen folgenden Ort, führt die Tafel dorthin (nextMap).
+export function dueStory(progress, allOpen) {
   const id = progress.storyDue;
   if (!id || storySeen(progress, id, 'after')) return null;
-  return story(id, 'after', board(id, 'after'), 'Zur Karte');
+  const talk = story(id, 'after', board(id, 'after'), 'Zur Karte');
+  const nextMap = siteAfterResult(progress, id, 'won', allOpen);
+  return talk && nextMap !== id ? { ...talk, done: 'Nächste Karte', nextMap } : talk;
 }
 // "Geschichte lesen": Anfang, nach einem Sieg auch das Ende
 export function readStory(progress, id) {
