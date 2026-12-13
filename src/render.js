@@ -1,5 +1,5 @@
 // Zeichnet den Spielzustand auf ein Canvas. Keine Spiel-Logik hier!
-import { COAST_GREY, GREY_GRAVEL, GREY_PIT, COLS, ROWS, TILE, WIDTH, HEIGHT, FRAME_MARGIN, VIEW_WIDTH, VIEW_HEIGHT, TOWER_TYPES, MAPS, MAX_WAVES, PAINTED_STYLE, ABILITIES, RANGE_STYLE, SNOW_LIGHT, PIRATE_MOTION, RING_MENU, SELECT_RING, WATER_STYLE, LAVA_STYLE, ENEMY_STYLE, NM_ENEMY_STYLE, TUNNEL_STYLE, TOWER_HINT } from './config.js';
+import { COAST_GREY, GREY_GRAVEL, GREY_PIT, COLS, ROWS, TILE, WIDTH, HEIGHT, FRAME_MARGIN, VIEW_WIDTH, VIEW_HEIGHT, TOWER_TYPES, MAPS, maxWavesFor, PAINTED_STYLE, ABILITIES, RANGE_STYLE, SNOW_LIGHT, PIRATE_MOTION, RING_MENU, SELECT_RING, WATER_STYLE, LAVA_STYLE, ENEMY_STYLE, NM_ENEMY_STYLE, TUNNEL_STYLE, TOWER_HINT } from './config.js';
 import { towerHintTile } from './hud.js';
 import { towerStats, enemyPath, tunnelExitWarnings, inBoatWater } from './game.js';
 import { shd } from './draw-utils.js';
@@ -65,7 +65,7 @@ function compactGong(fl, G) {
 // Zahl der kommenden bzw. laufenden Welle auf der Fahne (Entwurf Z.117: x 50, y 45, 30 px, Kontur 5)
 function drawFlagNumbers(ctx, state) {
   if (!paintedFor(state, ctx)) return;
-  const n = String(Math.min(state.waveActive ? state.wave : state.wave + 1, MAX_WAVES));
+  const n = String(Math.min(state.waveActive ? state.wave : state.wave + 1, maxWavesFor(state.mapId, state.mode)));
   const k = TILE / PAINTED_STYLE.unit;
   const disc = MAPS[state.mapId]?.theme?.painted?.pathKind === 'asphalt';
   for (const fl of flagBoxes(state)) {

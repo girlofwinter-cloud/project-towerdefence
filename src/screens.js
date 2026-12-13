@@ -1,7 +1,7 @@
 // Startbildschirm mit Kartenkarten und Spielende-Plakette (Stil 1, C5).
 // Reine Funktionen (mapCards, endView, starSvg) sind in Node testbar; mountStartScreen braucht das DOM
 // und wird nur von main.js aufgerufen. Fortschritt wird hier nur gelesen, nie gespeichert.
-import { MAPS, MAX_WAVES, ENDLESS, STAR_LIVES_SHARE, START_LIVES, VIEW_WIDTH, VIEW_HEIGHT, FRAME_MARGIN, SCREENS, MAP_BOOKS, MAP_BOOK_MAX, SHELF, XMAS_PROMO, BADGE_TIERS, GOLD_CONDITIONS, COSMETICS, TOWER_TYPES } from './config.js';
+import { MAPS, MAX_WAVES, maxWavesFor, ENDLESS, STAR_LIVES_SHARE, START_LIVES, VIEW_WIDTH, VIEW_HEIGHT, FRAME_MARGIN, SCREENS, MAP_BOOKS, MAP_BOOK_MAX, SHELF, XMAS_PROMO, BADGE_TIERS, GOLD_CONDITIONS, COSMETICS, TOWER_TYPES } from './config.js';
 import { skinSet } from './skins.js';
 import { xmasPromoState, xmasDefsHtml, xmasShelfHtml, xmasPillHtml, xmasRibbonHtml, xmasRowLabel, XMAS_MEDAL_SVG } from './xmas-promo.js'; // B-306
 import { NM_WOOD_OF_MAP } from './nm-wood.js';
@@ -44,10 +44,12 @@ export function mapCards(progress, { allOpen = false, mapsOpen = false } = {}) {
     const open = allOpen || isMapOpen(progress, id, mapsOpen);
     const { bestWave, stars } = mapProgress(progress, id);
     const lockedBy = open ? null : chapterNeed(bookIndexOf(id));
-    const best = bestWave > 0 ? `Beste Welle ${bestWave} / ${MAX_WAVES}` : 'Noch nicht gespielt';
+    const last = maxWavesFor(id);
+    const shown = Math.min(bestWave, last); // alte Spielstände: Rekord über der letzten Welle nur gekappt anzeigen
+    const best = bestWave > 0 ? `Beste Welle ${shown} / ${last}` : 'Noch nicht gespielt';
     const line = open ? best : lockedBy;
     const label = open
-      ? `${name}, ${stars} von ${STAR_COUNT} Sternen, ${bestWave > 0 ? `beste Welle ${bestWave}` : 'noch nicht gespielt'}`
+      ? `${name}, ${stars} von ${STAR_COUNT} Sternen, ${bestWave > 0 ? `beste Welle ${shown}` : 'noch nicht gespielt'}`
       : `${name}, gesperrt: ${lockedBy}`;
     const nightmare = open && NIGHTMARE_MAP_ORDER.includes(id) && (allOpen || isNightmareUnlocked(progress, id)); // B-182: Knopf „Albtraum“ (B-266: nicht auf Karten ohne Albtraum)
     return { id, name, open, stars, bestWave, line, label, nightmare };
@@ -294,8 +296,8 @@ export const ENDLESS_SOON = 'Endlos kommt bald'; // Knopf ausgegraut, solange En
 export const ENDLESS_NEED = 'Erst Normal gewinnen'; // B-253: Nebenzeile des Reiters und Kasten, Endlos gesperrt
 
 // Text eines Stern-Ziels aus dem Lebensanteil (0 = nur gewinnen, 1 = ohne Lebensverlust)
-function starGoalText(share) {
-  if (share <= 0) return `Welle ${MAX_WAVES} schaffen`;
+function starGoalText(share, last) {
+  if (share <= 0) return `Welle ${last} schaffen`;
   if (share >= 1) return 'ohne ein Leben zu verlieren';
   return `mit mindestens ${Math.ceil(share * START_LIVES)} von ${START_LIVES} Leben`;
 }
@@ -363,7 +365,7 @@ export function bookView(card, view, progress, runs = {}, { endlessReady = true,
       primary: { kind: 'play', text: 'Albtraum spielen', short: 'Albtraum spielen', target: id }, ribbon };
   }
   const { bestWave, stars } = mapProgress(progress, id);
-  const goals = STAR_LIVES_SHARE.map((share, k) => ({ text: starGoalText(share), done: card.open && stars > k }));
+  const goals = STAR_LIVES_SHARE.map((share, k) => ({ text: starGoalText(share, maxWavesFor(id)), done: card.open && stars > k }));
   if (!card.open) {
     // Kapitel gesperrt: Weg zur ersten Karte des vorigen Kapitels, die noch keinen Stern hat
     const bi = bookIndexOf(id);
@@ -376,7 +378,8 @@ export function bookView(card, view, progress, runs = {}, { endlessReady = true,
       goals, primary: { kind: 'goto', text: `Zu ${prev}`, short: `Zu ${prev}`, target: prevId }, ribbon };
   }
   const starText = stars >= STAR_COUNT ? `alle ${STAR_COUNT} Sterne` : `${stars} von ${STAR_COUNT} Sternen`;
-  const status = bestWave > 0 ? `Beste Welle ${bestWave} / ${MAX_WAVES} · ${starText}` : 'Noch nicht gespielt';
+  const last = maxWavesFor(id);
+  const status = bestWave > 0 ? `Beste Welle ${Math.min(bestWave, last)} / ${last} · ${starText}` : 'Noch nicht gespielt';
   // Ein Sieg hier öffnet das nächste Kapitel, wenn diese Karte die letzte ohne Stern im Kapitel ist
   const bi = bookIndexOf(id);
   const nb = chainNext(bi); // B-306: Event-Bücher zählen nicht als nächstes Kapitel
@@ -385,7 +388,7 @@ export function bookView(card, view, progress, runs = {}, { endlessReady = true,
   const nm = NIGHTMARE_MAP_ORDER.includes(id); // B-266: Karte ohne Albtraum bzw. ohne Endlos: kein Hinweis darauf
   const en = endlessReady && ENDLESS_MAP_ORDER.includes(id);
   const boxes = [
-    [`Welle ${MAX_WAVES} schaffen`, opensNext ? `Ein Sieg öffnet Kapitel ${nb + 1}` : en ? 'Ein Sieg öffnet den Endlos-Modus' : 'Der erste Stern'],
+    [`Welle ${last} schaffen`, opensNext ? `Ein Sieg öffnet Kapitel ${nb + 1}` : en ? 'Ein Sieg öffnet den Endlos-Modus' : 'Der erste Stern'],
     [`2. Stern: mit ${Math.ceil(STAR_LIVES_SHARE[1] * START_LIVES)} Leben gewinnen`, en ? 'Ein Sieg öffnet auch den Endlos-Modus' : nm ? 'Ein Schritt zum Albtraum' : 'Fast perfekt'],
     ['3. Stern: ohne Lebensverlust', nm ? 'Öffnet den Albtraum' : 'Das perfekte Spiel'],
     nm ? ['Albtraum-Bronze holen', `Welle ${MAX_WAVES} im Albtraum schaffen`] : ['Alle Sterne geholt', 'Kein Albtraum auf dieser Karte'],

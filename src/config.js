@@ -424,6 +424,7 @@ const MANTA_HORDE = {
 // B-292: Karten-Flags (alle optional; Tests laufen über MAPS und lesen sie, eine neue Karte braucht keine Test-Änderung):
 //   noNightmare      kein Albtraum (zählt nicht für Abzeichen, Kosmetik, Albtraum-Tests)
 //   noEndless        nicht im Endlos-Modus
+//   normalWaves      Wellen im Normalmodus, falls weniger als MAX_WAVES (Albtraum und Endlos unberührt)
 //   nightmareObstacles  zusätzliche Hindernisse [[spalte, zeile], …] nur im Albtraum-Modus (B-299)
 //   islands          Bauen nur auf Inseln (alles andere Wasser)
 //   tunnels          Stollen im Weg (Gegner im Stollen unsichtbar)
@@ -465,6 +466,8 @@ export const MAPS = {
     // Mensch 13.12.: erste Karte für neue Spieler - Gegner-Leben mal normalEnemyHp, nur im Normalmodus
     // (nicht Albtraum, nicht Endlos). Regler für den Spieltest.
     normalEnemyHp: 0.75,
+    // Mensch 13.12.: erste Karte und Tutorial - im Normalmodus nur 12 Wellen (Sieg nach Welle 12, siehe maxWavesFor)
+    normalWaves: 12,
   },
   // Eiswelt (B-029, Glatteis): Gegner normal schnell (Mensch 11.12.: kein Tempo-Aufschlag mehr), Kanone und Frost sind schwächer. Modifikatoren (enemySpeed, towerDamage je Typ, slowStrength; enemyHp = Faktor auf Gegner-Leben, B-282) und kühles Farbschema (theme).
   ice: {
@@ -946,6 +949,11 @@ export const PIRATE_MOTION = {
   },
 };
 export const DEFAULT_MAP_ID = 'meadow';
+
+// Letzte Welle eines Spiels: im Normalmodus MAPS.<id>.normalWaves, sonst (auch Albtraum, Endlos) MAX_WAVES.
+export function maxWavesFor(mapId, mode = 'normal') {
+  return (mode === 'normal' && MAPS[mapId]?.normalWaves) || MAX_WAVES;
+}
 
 // B-093: Fortschritt im localStorage (Schlüssel mit Version, damit spätere Formate sauber neu beginnen).
 export const PROGRESS_KEY = 'td-progress-v1';

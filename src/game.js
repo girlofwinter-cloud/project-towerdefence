@@ -1,6 +1,6 @@
 // Spiel-Logik: kompletter Zustand + update(). Kein DOM, kein Canvas -> in Node testbar.
 import {
-  TILE, COLS, ROWS, START_GOLD, START_LIVES, MAX_WAVES, SELL_RATIO, MAX_LEVEL, MAX_SUBSTEP, TARGET_MODES,
+  TILE, COLS, ROWS, START_GOLD, START_LIVES, maxWavesFor, SELL_RATIO, MAX_LEVEL, MAX_SUBSTEP, TARGET_MODES,
   MAPS, DEFAULT_MAP_ID, LANE_ASYNC, BOAT_CANNON_BONUS, TOWER_TYPES, ABILITIES, WIDTH, HEIGHT, ENEMY_TYPES, LAVA, FX_STYLE, AUTO_WAVE_DELAY, earlyStartBonus, PLAIN_BOSS_WAVES, waveFor, hordeSupply, waveBonus, hpScale, nightmareHpFactor, meteorDamage, isBoss,
 } from './config.js';
 import { buildPath, pointAt, pathTiles, distanceAt, visiblePathTiles, tunnelSpans } from './path.js';
@@ -499,7 +499,7 @@ export function earlyStartPreview(state) {
 // die zuletzt gestartete beim Ende aller Wellen (waveEndCheck), jede frühere beim Frühstart ihrer Nachfolgerin.
 export function startWave(state) {
   if (state.status !== 'playing') return { ok: false, reason: 'Spiel ist vorbei' };
-  if (state.wave >= MAX_WAVES && state.mode !== 'endless') return { ok: false, reason: 'Alle Wellen geschafft' }; // B-233
+  if (state.wave >= maxWavesFor(state.mapId, state.mode) && state.mode !== 'endless') return { ok: false, reason: 'Alle Wellen geschafft' }; // B-233
   if (state.bonusOffer) return { ok: false, reason: 'Erst einen Bonus wählen' }; // B-236
   const early = state.waveActive;
   if (early && state.spawnQueue.length) return { ok: false, reason: 'Gegner der laufenden Welle kommen noch' };
@@ -1673,9 +1673,9 @@ function waveEndCheck(state) {
   if (state.mode === 'endless') addInterest(state); // B-238: vor dem Wellenbonus, nur am echten Wellenende
   state.gold += waveBonus(stageOf(state));
   paySupply(state);
-  if (state.wave >= MAX_WAVES && state.mode !== 'endless') state.status = 'won'; // B-233: Endlos-Modus nie gewonnen
+  if (state.wave >= maxWavesFor(state.mapId, state.mode) && state.mode !== 'endless') state.status = 'won'; // B-233: Endlos-Modus nie gewonnen
   else if (offerBonus(state)) state.autoWaveIn = null; // B-236: Countdown erst nach der Bonus-Wahl
-  else if (state.autoWave) state.autoWaveIn = AUTO_WAVE_DELAY; // B-121: nach Welle 20 kein Countdown
+  else if (state.autoWave) state.autoWaveIn = AUTO_WAVE_DELAY; // B-121: nach der letzten Welle kein Countdown
 }
 
 // Schalter Auto-Start: aus beendet einen laufenden Countdown; an startet ihn neu, wenn gerade zwischen zwei Wellen
@@ -1683,7 +1683,7 @@ function waveEndCheck(state) {
 export function setAutoWave(state, on) {
   state.autoWave = Boolean(on);
   if (!state.autoWave) state.autoWaveIn = null;
-  else if (state.autoWaveIn === null && state.status === 'playing' && state.wave >= 1 && (state.wave < MAX_WAVES || state.mode === 'endless') && !state.waveActive && !state.bonusOffer) {
+  else if (state.autoWaveIn === null && state.status === 'playing' && state.wave >= 1 && (state.wave < maxWavesFor(state.mapId, state.mode) || state.mode === 'endless') && !state.waveActive && !state.bonusOffer) {
     state.autoWaveIn = AUTO_WAVE_DELAY;
   }
   return state.autoWave;

@@ -1399,3 +1399,7 @@ Erststart-Hinweis auf /test.html abgeschaltet. Offen: Probespiel, echtes Handy; 
 
 ## 2026-12-13 · B-329 · Tutorial auf der Wiese, keine Lernkarte (orchestrator)
 - Entschieden (Mensch): Tutorial läuft in den ersten Runden der Wiese; die Wiese wird für alle leichter. Grauer Weg Burghof verworfen.
+
+2026-12-13 developer: Wiese Normalmodus 12 statt 20 Wellen (MAPS.meadow.normalWaves, maxWavesFor); Albtraum, Endlos, andere Karten unverändert.
+Welle 12 hat keinen Boss und kein Finale (offen). tests/meadow-waves.test.js neu.
+npm test: 22 alte Tests rot (nehmen 20 Wellen auf der Wiese an), unverändert gelassen; Mensch entscheidet.

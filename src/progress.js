@@ -1,6 +1,6 @@
 // Fortschritt (B-093): Rekorde, Sterne und freigeschaltete Karten.
 // Reine Logik ohne DOM und ohne window: der Speicher wird als Objekt mit getItem/setItem übergeben.
-import { MAPS, START_LIVES, PROGRESS_KEY, STAR_LIVES_SHARE, BADGE_TIERS, NIGHTMARE, ENDLESS, ALL_MAPS_OPEN, MAP_BOOKS, WORLD_ROUTE } from './config.js';
+import { MAPS, START_LIVES, PROGRESS_KEY, STAR_LIVES_SHARE, BADGE_TIERS, NIGHTMARE, ENDLESS, ALL_MAPS_OPEN, MAP_BOOKS, WORLD_ROUTE, maxWavesFor } from './config.js';
 
 // Alle Karten in der Reihenfolge von MAPS (Albtraum-, Endlos- und Kosmetik-Listen bauen darauf auf).
 export const MAP_ORDER = Object.keys(MAPS);
@@ -401,7 +401,7 @@ function recordEndless(progress, mapId, wave, retried) {
 // mapsOpen (ALL_MAPS_OPEN): alle Karten sind ohnehin offen, also keine Freischalt-Meldung.
 export function resultLines(progress, mapId, res, before = { bestWave: 0, stars: 0 }, { mapsOpen = false, opened } = {}) {
   const p = mapProgress(progress, mapId);
-  const lines = [`Rekord: Welle ${p.bestWave} · ${starText(p.stars)}`];
+  const lines = [`Rekord: Welle ${Math.min(p.bestWave, maxWavesFor(mapId))} · ${starText(p.stars)}`];
   if (res.newRecord && before.bestWave > 0) lines.push('Neuer Rekord!');
   if (res.newStars) lines.push('Neue Sterne!');
   // B-311c: opened = neu aufgegangene Orte (newlyOpenedSites); dann ersetzt das die Kapitel-Meldung

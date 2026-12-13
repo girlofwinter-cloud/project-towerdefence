@@ -1,13 +1,13 @@
 // Werkzeuge der Testseite: reine Logik ohne DOM, verändern nur den Spielzustand.
 // Nicht für das normale Spiel gedacht; die Testseite (src/test-page.js) ruft sie auf.
-import { MAX_WAVES, TEST_TOOLS, waveFor, waveBonus, hordeSupply } from './config.js';
+import { MAX_WAVES, maxWavesFor, TEST_TOOLS, waveFor, waveBonus, hordeSupply } from './config.js';
 import { maxLives, createGame, spawnEnemy } from './game.js';
 
-// Gewünschte Welle auf 1..MAX_WAVES begrenzen (ungültige Eingaben ergeben Welle 1).
-export function clampWave(n) {
+// Gewünschte Welle auf 1..max (letzte Welle des Spiels) begrenzen (ungültige Eingaben ergeben Welle 1).
+export function clampWave(n, max = MAX_WAVES) {
   const w = Math.floor(Number(n));
   if (!Number.isFinite(w)) return 1;
-  return Math.max(1, Math.min(MAX_WAVES, w));
+  return Math.max(1, Math.min(max, w));
 }
 
 // Entfernt alle Gegner, Geschosse und noch nicht gespawnte Gegner der laufenden Welle.
@@ -19,7 +19,7 @@ export function clearEnemies(state) {
 
 // Setzt das Spiel direkt vor Welle n: der nächste Wellenstart startet Welle n. Türme bleiben stehen.
 export function prepareWave(state, n) {
-  const wave = clampWave(n);
+  const wave = clampWave(n, maxWavesFor(state.mapId, state.mode));
   clearEnemies(state);
   state.wave = wave - 1;
   state.waveActive = false;
@@ -35,7 +35,7 @@ export function prepareWave(state, n) {
 // Wellen davor (mit Modus-, Karten- und Elite-Faktoren wie im Spiel) und die Wellenboni. Beschworene Gegner
 // (Nekromantin, Friedhof, Totengräber) und Frühstart-Boni zählen nicht mit, der Wert ist also eher etwas knapp.
 export function waveGold(state, n) {
-  const wave = clampWave(n);
+  const wave = clampWave(n, maxWavesFor(state.mapId, state.mode));
   const scratch = createGame({ mapId: state.mapId, mode: state.mode, seed: state.seed ?? state.hordeSeed });
   let gold = scratch.gold;
   for (let w = 1; w < wave; w++) {
