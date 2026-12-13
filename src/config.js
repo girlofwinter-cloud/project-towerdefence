@@ -869,7 +869,6 @@ export const MAPS = {
     gravel: [[7, 0], [8, 0], [9, 0], [6, 1], [6, 2], [10, 2], [8, 7], [17, 7], [8, 8], [17, 8], [9, 9], [15, 9], [16, 9]],
     water: [[1, 0], [2, 0], [3, 0], [4, 0], [0, 11], [1, 11], [2, 11], [3, 11], [4, 11], [5, 11], [6, 11], [0, 12], [1, 12], [2, 12], [3, 12], [4, 12], [5, 12], [6, 12], [7, 12], [0, 13], [1, 13], [2, 13], [3, 13], [4, 13], [5, 13], [6, 13], [7, 13]],
     noEndless: true,
-    noNightmare: true,
     modifiers: { enemySpeed: 1.25 }, // wie der Grand-Prix-Ring
     greyPath: '#5a5e68', // Weg asphaltgrau, bis das gemalte Bild geladen ist
     gravelBuildable: true, // Kiesbett ist nur Optik, Türme dürfen darauf
@@ -2943,6 +2942,7 @@ export const SOUND = {
         race:    { file: 'music-nightmare-race', gain: 0.46 }, // Hyper Ultra-Racing (Mensch 05.12.), RMS 0,385; +3 dB (Mensch: zu leise)
         mine:    { file: null, gain: 1 }, // B-287a: Albtraum-Musik offen (Brief), bis dahin Kartentitel
         coast: { file: null, gain: 1 }, // B-299: Albtraum-Musik offen (Mensch lädt), bis dahin Kartentitel
+        manta:   { file: null, gain: 1 }, // B-326: kein eigener Albtraum-Titel, Kartentitel
         pirates: { file: null, gain: 1 }, // B-291: Albtraum-Musik offen, bis dahin Kartentitel
       },
       // B-284: Startbildschirm in der Albtraum-Ansicht spielt diesen Titel (gehörte zur Karte Zwei Fronten, die entfallen ist; Mensch 05.12.)
@@ -2972,6 +2972,7 @@ export const GOLD_CONDITIONS = {
   mine:    { kind: 'noAbilities', label: 'ohne Fähigkeiten' }, // B-287a: Bergwerk-Albtraum, Regel wie überall (Brief)
   pirates: { kind: 'noAbilities', label: 'ohne Fähigkeiten' }, // B-291: Pirateninseln-Albtraum, Regel wie überall
   coast:   { kind: 'noAbilities', label: 'ohne Fähigkeiten' }, // B-299: Küstenwache-Albtraum (Geisterflotte), Regel wie überall
+  manta:   { kind: 'noAbilities', label: 'ohne Fähigkeiten' }, // B-326: Manta-Bay-Albtraum, Regel wie überall
 };
 
 // B-183: Albtraum-Abzeichen je Karte, Index + 1 = Stufe (1 Bronze: Welle 20 geschafft, 2 Silber: ohne Lebensverlust,
@@ -3197,6 +3198,12 @@ export const XMAS_PROMO = {
     bandBefore: 'Sieg schaltet den Weihnachts-Skin frei', bandBeforeShort: 'Sieg = Weihnachts-Skin',
     bandAfter: 'Weihnachts-Skin freigeschaltet', bandAfterShort: 'Weihnachts-Skin frei',
   },
+};
+
+// B-326: Farben des Albtraums auf Manta Bay (Tokens manta-night-*, gezeichnet in src/painted-manta-nacht.js)
+export const MANTA_NIGHT = {
+  ground: '#0f2140', water: '#0b2a4a', asphalt: '#2f3557', gold: '#ffbd36', teal: '#4de6cb', pink: '#ff4fa3',
+  light: '#fff8dc', ink: '#0a1226', shade: '#02040f', flood: '#fff1c4', wash: '#fff3d2', surf: '#8ff7ea',
 };
 
 // Manta Bay: Fahrbahn wie der Grand-Prix-Ring, eigene Lage von Startaufstellung und Schrift; kleinerer Eckenradius,

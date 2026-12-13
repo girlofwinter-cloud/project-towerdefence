@@ -12,6 +12,7 @@ import { nightmareOf } from './nm-maps/index.js';
 import { graveyardScene, graveyardDefs, yardsSvg, mudSvg, fenceSvg, yardFigSvg, GNARL, CHAPEL } from './painted-graveyard.js';
 import { raceScene, raceSvg, TIRES } from './painted-race.js';
 import { mantaScene } from './painted-manta.js';
+import { mantaNachtSvg } from './painted-manta-nacht.js';
 import { mineScene, gongFlag, fortressAt, mineDefs, mineGroundSvg, railPathSvg, mineOverSvg, frameGroup } from './painted-mine.js';
 import { ROCK, PINE, ROUND, BARE, bridgeSvg } from './props.js';
 
@@ -544,11 +545,13 @@ export function buildPaintedSvg(state, opts = {}) {
   // Manta Bay: eigene Szene (Boden, Deko, Fahrbahn), nur die Wellenfahne kommt wie überall obendrauf
   if (c.builder === 'manta') {
     if (opts.split) opts.split.shared = out[1]; // gemeinsame defs, auch für die Bildchen der Bewegung
-    out.push(mantaScene(MAPS[sc.mapId], sc.paths.map((pts) => extendEnds(pts, far)), c, box, false, opts.split || null));
+    const ways = sc.paths.map((pts) => extendEnds(pts, far));
+    out.push(mantaScene(MAPS[sc.mapId], ways, c, box, false, opts.split || null));
     const cloth = FLAG.svg.replace('fill="#c4452f"', 'fill="url(#p-karo)"').replace(/<path d="M22 18 H86"[^>]*\/>/, '');
     for (const fl of sc.flags) out.push(`<g class="flag" transform="translate(${fl.tx} ${fl.ty}) scale(${fl.s})">${cloth}</g>`);
     out.push('</g></svg>');
-    return out.join('');
+    // B-326: Albtraum "Nachtrennen an der Bucht" als Delta auf die Normal-Szene
+    return look === 'nightmare' ? mantaNachtSvg(out.join(''), { paths: ways, far, box, split: opts.split || null }) : out.join('');
   }
   // Boden (Z.50–52)
   out.push(`<rect id="ground" ${all} fill="url(#p-gr)"/>`, `<rect ${all} filter="url(#p-mot)" opacity="${c.mottleOpacity}"/>`, `<rect ${all} filter="url(#p-lit)" opacity="${c.litOpacity}"/>`);

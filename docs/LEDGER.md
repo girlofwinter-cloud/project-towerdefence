@@ -1371,3 +1371,8 @@ Erststart-Hinweis auf /test.html abgeschaltet. Offen: Probespiel, echtes Handy; 
 ## 2026-12-13 · B-327: Nächste Welle auch im Handy-Querformat (orchestrator)
 - Ergebnis: Plakette rechts zeigt auch normale Wellen; Home-Knopf neben Auto-Start, unter 340 px Höhe ohne Beschriftung und mit kleinerem Wellenknopf.
 - npm test und e2e grün. Alt: Ankündigungen laufen bei 360 px Höhe teils seitlich über (schon vor diesem Stand).
+
+## 2026-12-13 · B-326 · Manta Bay Albtraum eingebaut (developer, orchestrator)
+- Ergebnis: Nachtrennen im Spiel, `noNightmare` entfällt, Gold ohne Fähigkeiten; Abzeichen-Maximum 27 -> 30. npm test 1179, e2e 189 grün.
+- Optik-Tests für die eigene Szene (builder) umgestellt, Zählwerte auf 10 Albtraum-Karten; Rand-Deko-Prüfung gilt für Manta nicht.
+- Offen: Spieltest des Menschen (Testserver), Frame-Zeit auf echtem Handy (nur Software-Rendering langsamer: ca. 24 statt 33-40 fps); developer 224.184 Tokens.

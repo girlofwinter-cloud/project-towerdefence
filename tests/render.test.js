@@ -1238,6 +1238,9 @@ test('B-194 Bewegung: Teilchen je Karte höchstens 60 (Handy 28), reduced motion
     // B-291: Pirateninseln bewegen sich in der fertigen Szene (Polarlicht, Schnee, Orca: src/painted-pirates.js), nicht
     // in dieser Schicht; Ersatz: Test „B-291 Bewegung“ in tests/painted.test.js (reduced motion still, Teilchenzahl)
     if (MAPS[id].theme?.painted?.scene) { assert.deepEqual(motionParticles(id, false, eyes), [], 'pirates: keine doppelte Bewegung'); continue; }
+    // B-326: eigene gemalte Szene (builder, Manta Bay) bewegt sich in painted-manta-motion.js, ebenfalls nicht in dieser
+    // Schicht; Ersatz: Test „B-326 Bewegung“ unten (reduced motion still, Figurenzahl)
+    if (MAPS[id].theme?.painted?.builder) { assert.deepEqual(motionParticles(id, false, eyes), [], `${id}: keine doppelte Bewegung`); continue; }
     const d = motionParticles(id, false, eyes), h = motionParticles(id, true, eyes);
     assert.ok(d.length > 0 && d.length <= NM_MOTION.maxDesktop, `${id}: ${d.length} Teilchen`);
     assert.ok(h.length <= NM_MOTION.maxCompact && h.length <= d.length, `${id}: Handy ${h.length}`);
@@ -1550,7 +1553,7 @@ test('B-190: Render im Albtraum zeichnet alle Typen ohne Fehler', async () => {
 test('B-193 nmWoodDeco: SVG ohne NaN für alle 5 Holzarten, Eisenband je Trenner, Zuordnung Karte -> Holz', async () => {
   const { nmWoodDeco, nmWoodKind, NM_WOOD_OF_MAP, NM_WOOD_KINDS, NM_WOOD_OVERHANG, NM_STYLE_NAME } = await import('../src/nm-wood.js');
   const { MAP_ORDER } = await import('../src/progress.js');
-  assert.deepEqual(NM_WOOD_OF_MAP, { meadow: 'moss', ice: 'ice', fork: 'rust', volcano: 'ember', graveyard: 'iron', race: 'iron', mine: 'iron', pirates: 'ice', coast: 'iron' }); // B-287a: Bergwerk, B-291: Pirateninseln
+  assert.deepEqual(NM_WOOD_OF_MAP, { meadow: 'moss', ice: 'ice', fork: 'rust', volcano: 'ember', graveyard: 'iron', race: 'iron', mine: 'iron', pirates: 'ice', coast: 'iron', manta: 'iron' }); // B-287a: Bergwerk, B-291: Pirateninseln, B-326: Manta Bay
   for (const id of MAP_ORDER.filter((m) => !MAPS[m].noNightmare)) { // B-266: jede Karte mit Albtraum
     assert.ok(NM_WOOD_KINDS.includes(nmWoodKind(id, true)), `Holz für ${id}`);
     assert.ok(NM_STYLE_NAME[id], `Stilname für ${id}`);
@@ -2727,4 +2730,44 @@ test('Manta Bay: beim Laden ruhige Wasserfläche statt grauem Ersatzweg, bei Lad
   assert.equal(loadingFill('manta', 'failed'), null);
   assert.equal(loadingFill('manta', 'ready'), null);
   assert.equal(loadingFill('race', 'loading'), null);
+});
+
+// ---------- B-326: Manta Bay im Albtraum ----------
+test('B-326 Manta-Nacht: ohne Sonnenlicht, mit Neon-Manta, ohne NaN; Bootslicht an 20 Booten', async () => {
+  const { buildPaintedSvg } = await import('../src/render-painted.js');
+  const N = await import('../src/painted-manta-nacht.js');
+  const s = createGame({ mapId: 'manta', mode: 'nightmare' });
+  const svg = buildPaintedSvg(s, { look: 'nightmare', ext: { l: 220, t: 90, r: 220, b: 90 } });
+  assert.doesNotMatch(svg, /url\(#p-sun\)/);
+  assert.match(svg, /id="neon-manta"/);
+  assert.doesNotMatch(svg, /NaN|undefined/);
+  const tag = N.nachtFarben(buildPaintedSvg(createGame({ mapId: 'manta' })));
+  assert.equal(N.mitBootslicht(tag + N.GALA.map(N.galaYacht).join('')).count, 20);
+  // Spiel: Bewegliches und schwenkende Kegel fehlen im Standbild und liegen für die Bewegung bereit
+  const split = { sprites: [], top: '', defs: '', shared: '' };
+  const bild = buildPaintedSvg(s, { look: 'nightmare', split });
+  assert.doesNotMatch(bild, /class="mb-anim"|NaN|undefined/);
+  assert.equal(split.night.kegel.length, 2);
+  assert.equal(split.sprites.filter((sp) => sp.svg.includes('mb-anim')).length, split.sprites.length);
+  for (const teil of ['shadow', 'open', 'hell', 'licht']) assert.doesNotMatch(split.night[teil], /NaN|undefined/, teil);
+});
+
+test('B-326 Bewegung: reduced motion steht still (Blitze aus), höchstens 124 Figuren je Frame', async () => {
+  const { drawMantaNacht, nachtFigur, kegelWinkel } = await import('../src/painted-manta-motion.js');
+  const N = await import('../src/painted-manta-nacht.js');
+  const plaetze = N.figurenPlaetze();
+  const figs = Object.fromEntries(Object.keys(N.FIGUREN).map((n) => [n, { r: 16, canvas: {} }]));
+  const view = { x: -700, y: -300, w: 2600, h: 1500 };
+  const zeichne = (t, reduced) => {
+    const calls = [];
+    drawMantaNacht({ drawImage: (_, ...a) => calls.push(a), globalAlpha: 1 }, { figs, kegel: [], ...plaetze }, view, t, reduced);
+    return calls;
+  };
+  for (let t = 0; t < 8; t += 0.05) assert.ok(zeichne(t, false).length <= 124);
+  assert.deepEqual(zeichne(0.01, true), zeichne(3.3, true));
+  for (let t = 0; t < 3; t += 0.01) assert.equal(nachtFigur('blitz', t, true).alpha, 0);
+  assert.deepEqual(nachtFigur('firework', 1.7, true), { alpha: 0.7, scale: 0.8 });
+  const k = N.KEGEL.find((x) => x.sweep);
+  assert.equal(kegelWinkel(k, 2, true), 0);
+  assert.equal(kegelWinkel(k, 0), -k.sweep);
 });
