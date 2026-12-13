@@ -1470,3 +1470,7 @@ npm test: 1187 grün.
 ### 13.12. Neue Icons: Turm im Tab, Wappen am Handy
 - Tab: weißer Turm auf Rot, weil die Wächterlinde bei 16 px verschwamm. Handy-Icon: Lindenblatt-Wappen aus dem alten Entwurf (Wahl Mensch).
 - Offen: Bild- und Markenrecherche (Google Lens, TMview) vor dem Steam-Start.
+
+## 2026-12-13 · orchestrator · Küstenwache: Weg als Trampelpfad (Normal + Albtraum)
+- Straßen-Ebenen beider Szenen ersetzt (unregelmäßiger Rand, Spurrillen, Kiesel, Grasbüschel, keine Mittellinie); Verlauf und Logik unverändert.
+- Optik-Zähltest `tests/painted.test.js`: Szene 1540 -> 2143 Elemente. npm test und e2e grün.
