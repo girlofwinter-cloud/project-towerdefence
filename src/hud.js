@@ -1,5 +1,5 @@
 // Reine Darstellungs-Helfer fürs HUD (kein DOM).
-import { START_LIVES, MAX_WAVES, ENEMY_TYPES, BOSS_BAR, AUTO_WAVE_SETTING, isBoss, waveSummary, endlessPreview } from './config.js';
+import { START_LIVES, MAX_WAVES, ENEMY_TYPES, BOSS_BAR, AUTO_WAVE_SETTING, isBoss, waveSummary, endlessPreview, hordeWave, hordeSupply, WAVE_BANNER, HORDE, WIDTH, BOSS_ANNOUNCE } from './config.js';
 import { ENDLESS } from './config.js'; // B-236: Bonus-Wahl
 import { earlyStartPreview, canBuild } from './game.js';
 import { COLS, ROWS } from './config.js'; // B-313
@@ -86,14 +86,133 @@ export function waveHudView(state, record = 0) {
 }
 
 // B-235: Vorschau der nächsten Welle („Kommt: …“) oder null, solange eine Welle läuft bzw. keine mehr kommt.
-// Endlos-Modus: mit Themenname der Welle (endlessPreview).
+// Endlos-Modus: mit Themenname der Welle (endlessPreview). B-316: Sonderwellen der Karten-Horde mit Namen.
 export function wavePreviewText(state) {
   const endless = state.mode === 'endless';
   if (state.waveActive || state.status !== 'playing' || (!endless && state.wave >= MAX_WAVES)) return null;
   const n = state.wave + 1;
   const p = endless ? endlessPreview(n, state.mapId, state.seed) : null;
-  const parts = Object.entries(p ? p.summary : waveSummary(n, state.mapId, state.modifiers)).map(([type, k]) => `${k}× ${ENEMY_TYPES[type].name}`);
-  return p ? `Kommt: ${p.name} – ${parts.join(', ')}` : `Kommt: ${parts.join(', ')}`;
+  const special = p ? null : hordeWave(n, state.mapId, state.hordeSeed);
+  const list = enemyList(p ? p.summary : waveSummary(n, state.mapId, state.modifiers, state.hordeSeed), Boolean(special));
+  if (p) return `Kommt: ${p.name} – ${list}`;
+  return `${special ? `Sonderwelle ${special.name}` : 'Kommt'}: ${list}`;
+}
+
+// „3× Goblin, …“; bySize: größte Gruppe zuerst (Sonderwellen: Schwerpunkt vorn)
+function enemyList(summary, bySize) {
+  const entries = Object.entries(summary);
+  if (bySize) entries.sort((a, b) => b[1] - a[1]);
+  return entries.map(([type, k]) => `${k}× ${ENEMY_TYPES[type].name}`).join(', ');
+}
+
+// B-317: Ankündigung der nächsten noch nicht gestarteten schweren Welle (Sonderwelle der Karte oder Welle mit Boss laut
+// Spawn-Liste), ab Start der Welle HORDE.warnAhead davor: { wave, ahead, when, name, title, finale, tip, icon,
+// bosses (Liste wie foeList), supply (Gold-Nachschub oder 0), supplyWave (Welle, vor der er kommt) } oder null.
+export function waveWarningView(state) {
+  if (state.mode === 'endless' || state.status !== 'playing') return null;
+  const near = [];
+  for (let w = state.wave + 1; w <= Math.min(MAX_WAVES, state.wave + HORDE.warnAhead); w++) near.push(w);
+  const specialOf = (w) => (HORDE.slots.includes(w) ? hordeWave(w, state.mapId, state.hordeSeed) : null);
+  const bossesOf = (w) => foeList(waveSummary(w, state.mapId, state.modifiers, state.hordeSeed)).filter((f) => isBoss(f.type));
+  const n = near.find((w) => w === MAX_WAVES || specialOf(w) || bossesOf(w).length);
+  if (n === undefined) return null;
+  const special = specialOf(n);
+  const bosses = bossesOf(n);
+  const finale = n === MAX_WAVES;
+  const lead = bosses.find((f) => f.type === 'necro') ?? bosses[0];
+  // der Nachschub gehört zur Sonderwelle im Vorlauf, auch wenn davor noch eine Boss-Welle angekündigt wird
+  const supplyWave = near.find((w) => specialOf(w) && hordeSupply(w, state.mapId) > 0);
+  const ahead = n - state.wave;
+  const when = ahead === 1 ? 'Nächste Welle' : `In ${ahead} Wellen`;
+  const name = special?.name ?? (finale ? BOSS_ANNOUNCE.finale : BOSS_ANNOUNCE.name);
+  return {
+    wave: n,
+    ahead,
+    when,
+    name,
+    title: `${when}: ${name}`,
+    finale,
+    tip: special?.tip ?? BOSS_ANNOUNCE.tips[lead?.type === 'necro' ? 'necro' : 'boss'],
+    icon: special?.icon ?? lead?.type ?? 'boss',
+    bosses,
+    supply: supplyWave ? hordeSupply(supplyWave, state.mapId) : 0,
+    supplyWave: supplyWave ?? null,
+  };
+}
+
+// Nachschub-Text: gehört er nicht zur angekündigten Welle, nennt er seine
+export function supplyText(warn) {
+  if (!warn?.supply) return '';
+  return `+${warn.supply} Gold ${warn.supplyWave === warn.wave ? 'Nachschub' : `vor Welle ${warn.supplyWave}`}`;
+}
+
+// Gegner einer Zusammenfassung als Liste { type, count, name }, größte Gruppe zuerst
+function foeList(summary) {
+  return Object.entries(summary).sort((a, b) => b[1] - a[1]).map(([type, count]) => ({ type, count, name: ENEMY_TYPES[type].name }));
+}
+const foeText = (foes) => foes.map((f) => `${f.count}× ${f.name}`).join(', ');
+
+// B-317: Inhalt der Wellen-Plakette (jede Vorschau) oder null:
+// { heavy, finale, when, name, icon, bosses, supply, supplyText, later, foes, label }. bosses stehen neben der Überschrift,
+// foes sind die übrigen Gegner der nächsten Welle; later = die Ankündigung meint eine spätere. label = Volltext für title/aria-label.
+export function wavePlaqueView(state, warn = waveWarningView(state)) {
+  const endless = state.mode === 'endless';
+  if (!warn && (state.waveActive || state.status !== 'playing' || (!endless && state.wave >= MAX_WAVES))) return null;
+  const n = state.wave + 1;
+  const p = endless ? endlessPreview(n, state.mapId, state.seed) : null;
+  const all = foeList(p ? p.summary : waveSummary(n, state.mapId, state.modifiers, state.hordeSeed));
+  const when = warn ? warn.when : 'Nächste Welle';
+  const name = warn ? warn.name : p?.name ?? '';
+  const later = Boolean(warn) && warn.ahead > 1;
+  const supply = supplyText(warn);
+  const label = [
+    name ? `${when}: ${name}` : `${when}: ${foeText(all)}`,
+    later ? ` (${foeText(foeList(waveSummary(warn.wave, state.mapId, state.modifiers, state.hordeSeed)))}). Nächste Welle: ${foeText(all)}`
+      : name ? `: ${foeText(all)}` : '',
+    supply ? `. ${supply}${warn.supplyWave === warn.wave ? ' davor' : ''}` : '',
+    warn?.tip ? `. ${warn.tip}` : '',
+  ].join('');
+  return {
+    heavy: Boolean(warn), finale: Boolean(warn?.finale), when, name, icon: warn?.icon ?? null, bosses: warn?.bosses ?? [],
+    supply: warn?.supply ?? 0, supplyText: supply, later,
+    foes: warn && !later ? all.filter((f) => !isBoss(f.type)) : all, label,
+  };
+}
+
+// B-317: Anzeigedauer des großen Banners. prev = { state, wave, ttl } oder null, warn = waveWarningView, dt in s.
+// Startet je Spiel und Sonderwelle einmal; während der Pause läuft die Zeit nicht ab.
+export function waveBannerStep(prev, warn, state, dt) {
+  if (!warn) return prev && { ...prev, ttl: 0 };
+  if (!prev || prev.state !== state || prev.wave !== warn.wave) return { state, wave: warn.wave, ttl: WAVE_BANNER.seconds };
+  return { ...prev, ttl: state.paused ? prev.ttl : Math.max(0, prev.ttl - dt) };
+}
+
+// B-317: Seitenränder, in denen die Banner-Karte liegen darf: neben dem Feld (Rechteck in Fenster-px), abzüglich des
+// seitlichen Turm-Überstands. Zu schmale Ränder fallen weg; width = Kartenbreite.
+export function bannerAreas(field, viewport) {
+  const over = WAVE_BANNER.towerOverhang * (field.right - field.left) / WIDTH;
+  return [
+    { left: 0, top: 0, right: field.left - over, bottom: viewport.height },
+    { left: field.right + over, top: 0, right: viewport.width, bottom: viewport.height },
+  ].filter((a) => a.right - a.left >= WAVE_BANNER.minWidth)
+    .map((a) => ({ ...a, width: Math.min(WAVE_BANNER.maxWidth, Math.floor(a.right - a.left) - 6) }));
+}
+
+// B-317: freier Platz für das Banner: erste Lage (von oben, je Höhe von der Mitte aus) innerhalb area, an der eine Fläche
+// size = { width, height } keines der Rechtecke in blocked berührt; { left, top } oder null. Rechtecke in Fenster-px.
+export function bannerSpot(area, size, blocked, pad = 2, step = 4) {
+  const minX = area.left + pad;
+  const maxX = area.right - pad - size.width;
+  const maxY = area.bottom - pad - size.height;
+  if (maxX < minX || maxY < area.top + pad) return null;
+  const mid = (minX + maxX) / 2;
+  const xs = [mid];
+  for (let d = step; d <= mid - minX + step; d += step) xs.push(Math.max(minX, mid - d), Math.min(maxX, mid + d));
+  const hits = (x, y) => blocked.some((r) => x < r.right + pad && r.left - pad < x + size.width && y < r.bottom + pad && r.top - pad < y + size.height);
+  for (let y = area.top + pad; y <= maxY; y += step) {
+    for (const x of xs) if (!hits(x, y)) return { left: x, top: y };
+  }
+  return null;
 }
 
 // C-Abnahme 5: Fortschritt der laufenden Welle für die Füllung im Wellenknopf (nur Anzeige).

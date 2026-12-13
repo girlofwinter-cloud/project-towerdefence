@@ -11,3 +11,9 @@ Die Plakette ist die Holzfläche für alles, was über dem Spiel schwebt: Hilfe,
 **Kontrast:** cream auf wood-b 7,0:1; muted auf wood-b 5,3:1; cream auf message-bad 4,9:1; cream auf message-info 3,8:1 (unter 4,5: Lücke aus dem Code übernommen, Vorschlag B-163).
 
 Bauvorlagen: `Overlay-Spielende.md`, `HUD-Knoepfe.md` (Hilfe).
+
+## Wellen-Plakette und Ankündigungs-Banner (B-317)
+**Wellen-Plakette** (`#wave-preview`, jede Vorschau): Pergament `paper-a` → `paper-b`, Rand `stroke-ui` `ink`, Ecken 14, Höhe 46, Schrift Lilita 15 `ink`. Oben die Überschrift, darunter Gegner-Zeichen 22 px mit Anzahl (größte Gruppen zuerst, Rest „+N“ in `paper-text`). Volltext in `title`/`aria-label`.
+**Ankündigung** (`.heavy`): zusätzlich Innenring 2 px `gold`, Gegner-Zeichen 32 px links, Nachschub als Pille (`gold`, Ecken 9). Handy quer: dreizeilig ohne Gegnerzeile, Zeichen 16 px (bis 700 px Breite keines).
+**Boss-Wellen:** dieselbe Ankündigung mit Boss-Zeichen und Anzahl (Plakette 18 px neben der Überschrift, Banner 28 px, Handy 14 px). Das Finale (`.finale`) hat den Verlauf `paper-a` → `gold`, die Pille dann `paper-a`.
+**Banner** (`#wave-banner`): Karte 150–220 px breit nur im Seitenrand neben dem Spielfeld, Pergament wie oben mit Goldring, Ecken 14, Zeichen 56 px; ohne Platz leuchtet stattdessen die Plakette.

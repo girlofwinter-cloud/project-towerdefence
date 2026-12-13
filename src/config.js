@@ -189,6 +189,238 @@ const VOLCANO_NM_OBSTACLES = [[19, 6], [19, 7], [19, 8], [19, 9]];
 
 // Manta Bay, Boxengasse: entlang der Startgeraden, Gasse in Zeile row, Boxen darunter (beide nicht bebaubar)
 const MANTA_PIT = { row: 9, from: 0, to: 5 };
+// B-316: eigene Horde je Karte (MAPS.<id>.horde). from: erste Welle der Horde (davor unverändert); heavy: Typen, die als eine
+// Kolonne laufen; mixed: Typen, die gleichmäßig in dieser Kolonne mitlaufen; bossGap: Sekunden zwischen Bossen einer eigenen
+// Boss-Liste (Nekromantin nach Oger-König zusätzlich FINAL_NECRO_DELAY). hpBand: Gesamt-HP der Horden-Welle im Verhältnis zur
+// unveränderten Welle; minGap: Mindestabstand der normalen Gegner in Sekunden.
+// B-318: slots = Wellen mit Sonderwelle; je Spiel kommen verschiedene Einträge aus horde.pool (per Seed, ohne Seed die ersten in
+// Reihenfolge). slotSize: Größe je Platz; atLeast eines Eintrags gilt auf seinem Stamm-Platz home und wird sonst im Verhältnis
+// der Größen umgerechnet.
+export const HORDE = {
+  from: 6, heavy: ['tank', 'shielded'], mixed: ['healer', 'beetle'], bossGap: 3, hpBand: [0.9, 1.15], minGap: 0.25,
+  slots: [7, 11, 14, 18], slotSize: [0.65, 1, 1.15, 1.45],
+  warnAhead: 2, // B-317: Ankündigung ab Start der Welle so viele Wellen vor der Sonderwelle
+};
+
+// B-317: Tipp je Sonderwelle fürs Banner (tip), sachlich nach den Turmwerten; icon = Gegner-Zeichen der Welle
+const TIP = {
+  shields: 'Blitz bricht Schilde, Kanonen schlagen durch.',
+  shells: 'Blitz knackt die Käferschalen.',
+  armor: 'Blitz bricht Schilde und Schalen.',
+  trolls: 'Scharfschützen treffen Trolle härter.',
+  healers: 'Giftpfeile stoppen die Heilung.',
+  wisps: 'Irrlichter weichen Kanone und Frost meist aus.',
+  embers: 'Glutlinge sind gegen Frost immun.',
+  flyers: 'Kanone und Frost treffen keine Flieger.',
+  runners: 'Frost bremst die Flitzer.',
+  sprint: 'Frost bremst Flitzer, aber keine Glutlinge.',
+  priests: 'Blitz löscht Magier-Schilde, Gift stoppt Heilung.',
+  mages: 'Blitz löscht Magier-Schilde.',
+  masses: 'Flächenschaden hilft gegen die Masse.',
+};
+
+// B-317/B-319: Gold-Nachschub je Sonderwellen-Platz für Karten mit schwerem Schwerpunkt (ungetestet)
+const HEAVY_SUPPLY = [80, 120, 150, 200];
+
+// Eiswelt "Panzerkolonne" (Werte ungetestet, Spieltest des Menschen)
+const ICE_HORDE = {
+  newEnemyScale: { wisp: 0.5 }, // Panzerkäfer wieder dabei, Fledermäuse nicht mehr doppelt
+  normal: {
+    factors: { grunt: 0.65, runner: 0.6, shielded: 2.5, tank: 1.05 }, atLeast: { shielded: 4 },
+    fill: ['shielded', 'tank'], trim: ['grunt', 'runner'],
+  },
+  focus: 'shielded',
+  supply: HEAVY_SUPPLY, // B-317: Gold-Nachschub vor den Sonderwellen
+  pool: [
+    { home: 7, name: 'Schildwall', icon: 'shielded', tip: TIP.shields, factors: { grunt: 0.25, runner: 0.2, bat: 0.5 }, atLeast: { shielded: 15 }, fill: ['shielded'], trim: ['grunt', 'runner', 'tank'] },
+    { home: 11, name: 'Käferpanzer', icon: 'beetle', tip: TIP.shells, factors: { grunt: 0.2, runner: 0.2, tank: 0.5 }, atLeast: { beetle: 22 }, fill: ['beetle'], trim: ['grunt', 'runner', 'tank'] },
+    {
+      home: 14, name: 'Trollmarsch', icon: 'tank', tip: TIP.trolls, factors: { grunt: 0.15, runner: 0.15, tank: 1.6, shielded: 2 },
+      fill: ['tank'], trim: ['grunt', 'runner', 'bat'],
+    },
+    {
+      home: 18, name: 'Eiserne Kolonne', icon: 'shielded', tip: TIP.armor, factors: { grunt: 0.25, runner: 0.2, tank: 0.85, shielded: 3, beetle: 2.5 },
+      atLeast: { shielded: 15 }, fill: ['shielded', 'beetle'], trim: ['grunt', 'runner', 'tank'],
+    },
+    {
+      home: 11, name: 'Schamanenzug', icon: 'healer', tip: TIP.healers, factors: { grunt: 0.15, runner: 0.15, bat: 0.5, healer: 3 },
+      atLeast: { healer: 16 }, fill: ['healer', 'healer', 'tank'], trim: ['grunt', 'runner', 'tank'],
+    },
+    {
+      home: 11, name: 'Irrlichtreigen', icon: 'wisp', tip: TIP.wisps, factors: { grunt: 0.15, runner: 0.15, bat: 0.5, mage: 2 },
+      atLeast: { wisp: 22 }, fill: ['wisp'], trim: ['grunt', 'runner', 'tank'],
+    },
+  ],
+  bosses: { 15: ['boss', 'boss'] }, // zwei Oger-Könige statt der Nekromantin
+};
+
+// Vulkan "Glutsturm" (Werte ungetestet, Spieltest des Menschen)
+const VOLCANO_HORDE = {
+  focus: 'ember',
+  newEnemyScale: { bat: 0.9 },
+  normal: {
+    factors: { grunt: 0.65, runner: 1.25, ember: 3, tank: 0.9 }, atLeast: { ember: 5 },
+    fill: ['ember', 'runner'], trim: ['grunt', 'tank'],
+  },
+  pool: [
+    { home: 7, name: 'Glutregen', icon: 'ember', tip: TIP.embers, factors: { grunt: 0.3, runner: 0.5, tank: 0.75 }, atLeast: { ember: 14 }, fill: ['ember'], trim: ['grunt', 'runner', 'tank'] },
+    { home: 11, name: 'Aschenflug', icon: 'bat', tip: TIP.flyers, factors: { grunt: 0.2, ember: 0.5, runner: 1.6, bat: 4 }, atLeast: { bat: 20 }, fill: ['bat', 'runner'], trim: ['grunt'] },
+    { home: 14, name: 'Lavasturm', icon: 'ember', tip: TIP.embers, factors: { grunt: 0.2, runner: 0.6, tank: 0.8, ember: 6 }, atLeast: { ember: 26 }, fill: ['ember'], trim: ['grunt', 'runner', 'tank'] },
+    { home: 18, name: 'Feuerwalze', icon: 'ember', tip: TIP.embers, factors: { grunt: 0.2, runner: 0.45, tank: 0.9, ember: 9 }, atLeast: { ember: 40 }, fill: ['ember'], trim: ['grunt', 'runner', 'tank'] },
+    {
+      home: 11, name: 'Eilangriff', icon: 'runner', tip: TIP.runners, factors: { grunt: 0.15, tank: 0.8, ember: 0.5, runner: 1.6 },
+      atLeast: { runner: 45 }, fill: ['runner', 'ember', 'tank'], trim: ['grunt', 'tank'],
+    },
+    {
+      home: 11, name: 'Aschepriester', icon: 'mage', tip: TIP.priests, factors: { grunt: 0.15, runner: 0.3, tank: 0.8, ember: 0.5 },
+      atLeast: { mage: 14, healer: 6 }, fill: ['mage', 'ember', 'tank'], trim: ['grunt', 'runner', 'tank'],
+    },
+  ],
+  bosses: { 10: ['boss', 'necro'] }, // ein Oger-König und eine Nekromantin
+};
+
+// B-319: Horden der übrigen Karten (Werte ungetestet, Spieltest des Menschen). Die Wiese bleibt klassisch ohne Horde (Mensch 13.12.). focus: Schwerpunkt der Karte, je Karte ein anderer.
+// Erntefest "Käferplage": Panzerkäfer in der schweren Kolonne unten (lanes)
+const FORK_HORDE = {
+  focus: 'beetle',
+  normal: {
+    factors: { grunt: 0.7, runner: 0.8, tank: 0.8, beetle: 2 }, atLeast: { beetle: 4 },
+    fill: ['beetle', 'grunt'], trim: ['grunt', 'tank', 'runner'],
+  },
+  supply: HEAVY_SUPPLY, // schwerer Schwerpunkt: Nachschub wie in der Eiswelt
+  pool: [
+    { home: 7, name: 'Käferplage', icon: 'beetle', tip: TIP.shells, factors: { grunt: 0.3, runner: 0.4, tank: 0.5 }, atLeast: { beetle: 16 }, fill: ['beetle'], trim: ['grunt', 'runner', 'tank'] },
+    { home: 11, name: 'Maisdiebe', icon: 'runner', tip: TIP.runners, factors: { grunt: 0.3, runner: 2, tank: 0.5 }, atLeast: { runner: 36 }, fill: ['runner', 'tank'], trim: ['grunt', 'tank'] },
+    { home: 14, name: 'Scheunentrolle', icon: 'tank', tip: TIP.trolls, factors: { grunt: 0.15, runner: 0.15, tank: 1.6 }, atLeast: { tank: 11 }, fill: ['tank'], trim: ['grunt', 'runner', 'bat'] },
+    { home: 18, name: 'Kartoffelkäfer', icon: 'beetle', tip: TIP.shells, factors: { grunt: 0.2, runner: 0.2, tank: 0.6, beetle: 3 }, atLeast: { beetle: 36 }, fill: ['beetle'], trim: ['grunt', 'runner', 'tank'] },
+    { home: 11, name: 'Strohschilde', icon: 'shielded', tip: TIP.shields, factors: { grunt: 0.25, runner: 0.25, tank: 0.6, shielded: 3 }, atLeast: { shielded: 16 }, fill: ['shielded'], trim: ['grunt', 'runner', 'tank'] },
+    { home: 11, name: 'Krähenschwarm', icon: 'bat', tip: TIP.flyers, factors: { grunt: 0.25, runner: 0.25, bat: 5 }, atLeast: { bat: 30 }, fill: ['bat', 'beetle'], trim: ['grunt', 'runner'] },
+  ],
+};
+
+// Pirateninseln "Seehexen": Magier schirmen die Mannschaft ab
+const PIRATE_HORDE = {
+  focus: 'mage',
+  normal: {
+    factors: { grunt: 0.8, runner: 0.8, tank: 0.9, mage: 3 }, atLeast: { mage: 4 },
+    fill: ['grunt', 'mage'], trim: ['grunt', 'tank'],
+  },
+  bosses: { 15: ['boss', 'necro'] }, // ein Oger-König zur Nekromantin
+  pool: [
+    { home: 7, name: 'Seehexen', icon: 'mage', tip: TIP.mages, factors: { grunt: 0.3, runner: 0.3, tank: 0.6 }, atLeast: { mage: 14 }, fill: ['mage', 'grunt', 'tank'], trim: ['grunt', 'runner', 'tank'] },
+    { home: 11, name: 'Entermannschaft', icon: 'grunt', tip: TIP.masses, factors: { grunt: 1.6, runner: 0.6, tank: 0.5 }, atLeast: { grunt: 45 }, fill: ['grunt'], trim: ['runner', 'tank'] },
+    { home: 14, name: 'Beutezug', icon: 'runner', tip: TIP.runners, factors: { grunt: 0.2, runner: 2.2, tank: 0.5 }, atLeast: { runner: 50 }, fill: ['runner', 'tank'], trim: ['grunt', 'tank'] },
+    { home: 18, name: 'Voodoozauber', icon: 'mage', tip: TIP.priests, factors: { grunt: 0.2, runner: 0.2, tank: 0.8, mage: 4, healer: 2 }, atLeast: { mage: 18, healer: 6 }, fill: ['mage', 'healer', 'tank'], trim: ['grunt', 'runner', 'tank'] },
+    { home: 11, name: 'Kielholer', icon: 'tank', tip: TIP.trolls, factors: { grunt: 0.15, runner: 0.15, tank: 1.6 }, atLeast: { tank: 11 }, fill: ['tank'], trim: ['grunt', 'runner', 'bat'] },
+    { home: 11, name: 'Papageienschwarm', icon: 'bat', tip: TIP.flyers, factors: { grunt: 0.25, runner: 0.25, bat: 5 }, atLeast: { bat: 30 }, fill: ['bat', 'tank'], trim: ['grunt', 'runner'] },
+  ],
+};
+
+// Weihnachtsdorf "Lichterzauber": Irrlichter
+const XMAS_HORDE = {
+  focus: 'wisp',
+  normal: {
+    factors: { grunt: 0.7, runner: 0.8, wisp: 3 }, atLeast: { wisp: 4 },
+    fill: ['wisp', 'grunt'], trim: ['grunt', 'tank'],
+  },
+  pool: [
+    { home: 7, name: 'Lichterzauber', icon: 'wisp', tip: TIP.wisps, factors: { grunt: 0.2, runner: 0.2, tank: 0.8 }, atLeast: { wisp: 20 }, fill: ['wisp', 'tank'], trim: ['grunt', 'runner', 'tank'] },
+    { home: 11, name: 'Geschenkediebe', icon: 'runner', tip: TIP.runners, factors: { grunt: 0.2, runner: 2, tank: 0.5 }, atLeast: { runner: 36 }, fill: ['runner', 'tank'], trim: ['grunt', 'tank'] },
+    { home: 14, name: 'Schneetrolle', icon: 'tank', tip: TIP.trolls, factors: { grunt: 0.15, runner: 0.15, tank: 1.6 }, atLeast: { tank: 11 }, fill: ['tank'], trim: ['grunt', 'runner', 'bat'] },
+    { home: 18, name: 'Sternschnuppen', icon: 'wisp', tip: TIP.wisps, factors: { grunt: 0.2, runner: 1.2, tank: 0.6, wisp: 4 }, atLeast: { wisp: 30, runner: 30 }, fill: ['wisp', 'runner', 'tank'], trim: ['grunt', 'tank'] },
+    { home: 11, name: 'Lebkuchenheer', icon: 'grunt', tip: TIP.masses, factors: { grunt: 1.6, runner: 0.5, tank: 0.5 }, atLeast: { grunt: 45 }, fill: ['grunt'], trim: ['runner', 'tank'] },
+    { home: 11, name: 'Nussknackergarde', icon: 'shielded', tip: TIP.shields, factors: { grunt: 0.25, runner: 0.25, tank: 0.6, shielded: 3 }, atLeast: { shielded: 16 }, fill: ['shielded'], trim: ['grunt', 'runner', 'tank'] },
+  ],
+};
+
+// Nachtfriedhof "Untote Scharen": viele Goblins; Klagegeister und Totengräber kommen in ihrer üblichen Anzahl (applyHorde)
+const GRAVEYARD_HORDE = {
+  focus: 'grunt',
+  normal: {
+    factors: { grunt: 1.5, runner: 0.6, tank: 0.9 }, atLeast: { wisp: 3 },
+    fill: ['grunt'], trim: ['runner', 'tank'],
+  },
+  bosses: { 10: ['boss', 'necro'] }, // ein Oger-König und eine Nekromantin
+  pool: [
+    { home: 7, name: 'Auferstandene', icon: 'grunt', tip: TIP.masses, factors: { grunt: 2, runner: 0.2, tank: 0.5 }, atLeast: { grunt: 40 }, fill: ['grunt'], trim: ['runner', 'tank'] },
+    { home: 11, name: 'Leichenzug', icon: 'healer', tip: TIP.healers, factors: { grunt: 0.2, runner: 0.2, tank: 0.7, healer: 3 }, atLeast: { healer: 16 }, fill: ['healer', 'healer', 'tank'], trim: ['grunt', 'runner', 'tank'] },
+    { home: 14, name: 'Moorleichen', icon: 'tank', tip: TIP.trolls, factors: { grunt: 0.15, runner: 0.15, tank: 1.6 }, atLeast: { tank: 11 }, fill: ['tank'], trim: ['grunt', 'runner'] },
+    { home: 18, name: 'Geisterstunde', icon: 'wisp', tip: TIP.wisps, factors: { grunt: 0.2, runner: 0.2, tank: 0.7, wisp: 5 }, atLeast: { wisp: 30 }, fill: ['wisp', 'tank'], trim: ['grunt', 'runner', 'tank'] },
+    { home: 11, name: 'Totenwache', icon: 'shielded', tip: TIP.shields, factors: { grunt: 0.25, runner: 0.25, tank: 0.6, shielded: 3 }, atLeast: { shielded: 16 }, fill: ['shielded'], trim: ['grunt', 'runner', 'tank'] },
+    { home: 11, name: 'Hexensabbat', icon: 'mage', tip: TIP.mages, factors: { grunt: 0.25, runner: 0.25, tank: 0.8, mage: 3 }, atLeast: { mage: 14 }, fill: ['mage', 'tank'], trim: ['grunt', 'runner'] },
+  ],
+};
+
+// Grand-Prix-Ring "Vollgas": Flitzer
+const RACE_HORDE = {
+  focus: 'runner',
+  normal: {
+    factors: { grunt: 0.5, runner: 1.7, tank: 0.8 },
+    fill: ['runner', 'tank'], trim: ['grunt', 'tank'],
+  },
+  pool: [
+    { home: 7, name: 'Startfeld', icon: 'runner', tip: TIP.runners, factors: { grunt: 0.2, runner: 2, tank: 0.5 }, atLeast: { runner: 36 }, fill: ['runner', 'tank'], trim: ['grunt', 'tank'] },
+    { home: 11, name: 'Windschatten', icon: 'runner', tip: TIP.runners, factors: { grunt: 0.2, runner: 2.4, tank: 0.6 }, atLeast: { runner: 60 }, fill: ['runner', 'tank'], trim: ['grunt', 'tank'] },
+    { home: 14, name: 'Schwertransport', icon: 'tank', tip: TIP.trolls, factors: { grunt: 0.15, runner: 0.15, tank: 1.6 }, atLeast: { tank: 11 }, fill: ['tank'], trim: ['grunt', 'runner', 'bat'] },
+    { home: 18, name: 'Schlussspurt', icon: 'runner', tip: TIP.sprint, factors: { grunt: 0.2, runner: 2, tank: 0.8, ember: 4 }, atLeast: { runner: 70, ember: 16 }, fill: ['runner', 'ember', 'tank'], trim: ['grunt'] },
+    { home: 11, name: 'Leitplanken', icon: 'shielded', tip: TIP.shields, factors: { grunt: 0.25, runner: 0.25, tank: 0.6, shielded: 3 }, atLeast: { shielded: 16 }, fill: ['shielded'], trim: ['grunt', 'runner', 'tank'] },
+    { home: 11, name: 'Abgaswolke', icon: 'bat', tip: TIP.flyers, factors: { grunt: 0.25, runner: 0.25, bat: 5 }, atLeast: { bat: 30 }, fill: ['bat', 'tank'], trim: ['grunt', 'runner'] },
+  ],
+};
+
+// Zwergenmine "Trollstollen": Trolle
+const MINE_HORDE = {
+  focus: 'tank',
+  normal: {
+    factors: { grunt: 0.6, runner: 0.6, tank: 1.4 },
+    fill: ['tank', 'grunt'], trim: ['grunt', 'runner'],
+  },
+  supply: HEAVY_SUPPLY,
+  bosses: { 15: ['boss', 'boss'] }, // zwei Oger-Könige statt der Nekromantin
+  pool: [
+    { home: 7, name: 'Trollstollen', icon: 'tank', tip: TIP.trolls, factors: { grunt: 0.15, runner: 0.15, tank: 1.7 }, atLeast: { tank: 7 }, fill: ['tank'], trim: ['grunt', 'runner', 'bat', 'tank'] },
+    { home: 11, name: 'Grubenwache', icon: 'shielded', tip: TIP.shields, factors: { grunt: 0.25, runner: 0.25, tank: 0.8, shielded: 3 }, atLeast: { shielded: 16 }, fill: ['shielded', 'tank'], trim: ['grunt', 'runner'] },
+    { home: 14, name: 'Stollenkäfer', icon: 'beetle', tip: TIP.shells, factors: { grunt: 0.25, runner: 0.25, tank: 0.7, beetle: 3 }, atLeast: { beetle: 24 }, fill: ['beetle', 'tank'], trim: ['grunt', 'runner'] },
+    { home: 18, name: 'Bergrutsch', icon: 'tank', tip: TIP.trolls, factors: { grunt: 0.15, runner: 0.15, tank: 1.5 }, atLeast: { tank: 18 }, fill: ['tank'], trim: ['grunt', 'runner', 'bat', 'tank'] },
+    { home: 11, name: 'Grubengeister', icon: 'wisp', tip: TIP.wisps, factors: { grunt: 0.25, runner: 0.25, tank: 0.7, wisp: 5 }, atLeast: { wisp: 24 }, fill: ['wisp', 'tank'], trim: ['grunt', 'runner'] },
+    { home: 11, name: 'Höhlenflatterer', icon: 'bat', tip: TIP.flyers, factors: { grunt: 0.25, runner: 0.25, bat: 5 }, atLeast: { bat: 30 }, fill: ['bat', 'tank'], trim: ['grunt', 'runner'] },
+  ],
+};
+
+// Küstenwache "Lazarettflotte": Schamanen heilen die Landungstrupps (Landungen bleiben)
+const COAST_HORDE = {
+  focus: 'healer',
+  normal: {
+    factors: { grunt: 0.9, runner: 0.8, healer: 3 }, atLeast: { healer: 6 },
+    fill: ['grunt', 'healer'], trim: ['grunt', 'runner'],
+  },
+  pool: [
+    { home: 7, name: 'Lazarettschiffe', icon: 'healer', tip: TIP.healers, factors: { grunt: 0.4, runner: 0.3, tank: 0.8 }, atLeast: { healer: 14 }, fill: ['healer', 'healer', 'tank'], trim: ['grunt', 'runner', 'tank'] },
+    { home: 11, name: 'Sturmflut', icon: 'grunt', tip: TIP.masses, factors: { grunt: 1.6, runner: 0.6, tank: 0.5 }, atLeast: { grunt: 45 }, fill: ['grunt'], trim: ['runner', 'tank'] },
+    { home: 14, name: 'Kaperfahrt', icon: 'runner', tip: TIP.runners, factors: { grunt: 0.2, runner: 2.2, tank: 0.5 }, atLeast: { runner: 50 }, fill: ['runner', 'tank'], trim: ['grunt', 'tank'] },
+    { home: 18, name: 'Rettungsflotte', icon: 'healer', tip: TIP.healers, factors: { grunt: 0.3, runner: 0.2, tank: 0.8, healer: 5 }, atLeast: { healer: 26 }, fill: ['healer', 'healer', 'tank'], trim: ['grunt', 'runner', 'tank'] },
+    { home: 11, name: 'Rammböcke', icon: 'tank', tip: TIP.trolls, factors: { grunt: 0.15, runner: 0.15, tank: 1.6 }, atLeast: { tank: 11 }, fill: ['tank'], trim: ['grunt', 'runner', 'bat'] },
+    { home: 11, name: 'Nebelzauberer', icon: 'mage', tip: TIP.mages, factors: { grunt: 0.25, runner: 0.25, tank: 0.8, mage: 3 }, atLeast: { mage: 14 }, fill: ['mage', 'tank'], trim: ['grunt', 'runner'] },
+  ],
+};
+
+// Manta Bay "Schwingen über der Bucht": Fledermäuse
+const MANTA_HORDE = {
+  focus: 'bat',
+  normal: {
+    factors: { grunt: 0.7, runner: 0.6, bat: 3 }, atLeast: { bat: 10 },
+    fill: ['bat', 'grunt'], trim: ['grunt', 'runner', 'tank'],
+  },
+  pool: [
+    { home: 7, name: 'Möwenschreck', icon: 'bat', tip: TIP.flyers, factors: { grunt: 0.2, runner: 0.2, tank: 0.6 }, atLeast: { bat: 30 }, fill: ['bat', 'tank'], trim: ['grunt', 'runner'] },
+    { home: 11, name: 'Brandungstrolle', icon: 'tank', tip: TIP.trolls, factors: { grunt: 0.15, runner: 0.15, tank: 1.6 }, atLeast: { tank: 11 }, fill: ['tank'], trim: ['grunt', 'runner', 'bat'] },
+    { home: 14, name: 'Rochenflug', icon: 'bat', tip: TIP.flyers, factors: { grunt: 0.2, runner: 1.4, bat: 5 }, atLeast: { bat: 40, runner: 25 }, fill: ['bat', 'runner', 'tank'], trim: ['grunt', 'tank'] },
+    { home: 18, name: 'Flughundwolke', icon: 'bat', tip: TIP.flyers, factors: { grunt: 0.2, runner: 0.2, bat: 8 }, atLeast: { bat: 80 }, fill: ['bat', 'tank'], trim: ['grunt', 'runner'] },
+    { home: 11, name: 'Krabbenmarsch', icon: 'beetle', tip: TIP.shells, factors: { grunt: 0.25, runner: 0.25, tank: 0.7, beetle: 3 }, atLeast: { beetle: 22 }, fill: ['beetle'], trim: ['grunt', 'runner', 'tank'] },
+    { home: 11, name: 'Strandpiraten', icon: 'grunt', tip: TIP.masses, factors: { grunt: 1.6, runner: 0.6, tank: 0.5 }, atLeast: { grunt: 45 }, fill: ['grunt'], trim: ['runner', 'tank'] },
+  ],
+};
+
 // B-292: Karten-Flags (alle optional; Tests laufen über MAPS und lesen sie, eine neue Karte braucht keine Test-Änderung):
 //   noNightmare      kein Albtraum (zählt nicht für Abzeichen, Kosmetik, Albtraum-Tests)
 //   noEndless        nicht im Endlos-Modus
@@ -197,6 +429,9 @@ const MANTA_PIT = { row: 9, from: 0, to: 5 };
 //   tunnels          Stollen im Weg (Gegner im Stollen unsichtbar)
 //   lava, hazards    Lava im Feld bzw. Gefahr (Hai) auf Brückenkacheln
 //   obstacleGroups   benannte Hindernisgruppen (große Bauten der Szene, Weihnachtsdorf), obstacles = Vereinigung plus Einzelne
+//   horde            eigene Horde ab HORDE.from (B-316): focus (Schwerpunkt), newEnemyScale (ersetzt den der Karte, nicht im Endlos-Modus), normal und
+//                    pool (Vorrat an Sonderwellen mit name, home, icon und tip) wie Wellen-Themen (factors, atLeast, fill, trim),
+//                    bosses[n] = Boss-Liste, supply = Gold-Nachschub je Sonderwellen-Platz (B-317)
 //   balanceLike      Karte, deren Skript-Werte in den Balancing-Simulationen mitgelten (z. B. für eine Kopie, tests/balance/sim.js)
 export const MAPS = {
   meadow: {
@@ -233,7 +468,9 @@ export const MAPS = {
     name: 'Eiswelt',
     // B-171: Eiswelt-Schwerpunkt Fledermäuse (doppelt), halb so viele Irrlichter, keine Panzerkäfer. Gemessen ohne
     // Fähigkeiten: Pfeil-Mix verliert in Welle 17/18, Kanonen-Mix in Welle 18 (mit allen neuen Gegnern: Pfeil-Mix schon Welle 11).
-    newEnemyScale: { wisp: 0.5, beetle: 0, bat: 2 },
+    newEnemyScale: { wisp: 0.5, beetle: 0, bat: 2 }, // seit B-316 nur noch Maß für Endlos und das HP-Band der Horde
+    // B-316 "Panzerkolonne": Schildträger, Trolle, Panzerkäfer (hier wieder dabei), wenig Goblins/Flitzer, Fledermäuse einfach
+    horde: ICE_HORDE,
     waypoints: [
       [-1, 12],
       [4, 12],
@@ -268,6 +505,7 @@ export const MAPS = {
   // Schamane), damit man auf beiden Seiten unterschiedlich bauen muss.
   fork: {
     name: 'Zangenangriff',
+    horde: FORK_HORDE, // B-319
     // B-171: Fledermaus und Glutling laufen mit dem schnellen Schwarm oben, Panzerkäfer mit der schweren Kolonne unten.
     lanes: { runner: 0, tank: 1, shielded: 1, healer: 1, mage: 1, bat: 0, ember: 0, beetle: 1 },
     waypoints: [
@@ -344,6 +582,7 @@ export const MAPS = {
     // Nicht ahnungslos ändern.
     modifiers: { enemySpeed: 1.15 },
     newEnemyScale: { bat: 0.9 }, // etwas weniger Fledermäuse (Balancing 27.11.)
+    horde: VOLCANO_HORDE, // B-316 "Glutsturm": viele Glutlinge (frostimmun) und Flitzer, weniger Goblins und Trolle
     lavaRiver: VOLCANO_LAVA_RIVER,
     lavaPools: VOLCANO_LAVA_POOLS,
     bridges: VOLCANO_BRIDGES,
@@ -377,6 +616,7 @@ export const MAPS = {
   // Brücken sind Wegkacheln über dem Wasser (wie Wiese/Vulkan). Optik, Albtraum und Endlos folgen später.
   pirates: {
     name: 'Pirateninseln',
+    horde: PIRATE_HORDE, // B-319
     // B-292: Balancing-Ausnahme (B-289, Mensch 05.12.): Balancing am Ende, bis dahin nicht in diesen Strategie-Simulationen
     waypoints: [[-1, 3], [4, 3], [4, 6], [2, 6], [2, 10], [10, 10], [10, 7], [16, 7], [16, 11], [18, 11], [18, 3], [20, 3]],
     islands: PIRATE_ISLANDS,
@@ -403,6 +643,7 @@ export const MAPS = {
   // Schnee-Palette der Eiswelt, Skins und Szene kommen später.
   xmas: {
     name: 'Weihnachtsdorf',
+    horde: XMAS_HORDE, // B-319
     // Mensch 08.12.: Tempo 0,7 (bei 1,0 bis 0,8 verlieren alle Skripte vor Welle 20; bei 0,7 schafft goldSearch Welle 20 ohne Verlust)
     modifiers: { enemySpeed: 0.7 },
     waypoints: [[-1, 2], [7, 2], [7, 5], [12, 5], [12, 2], [20, 2]],
@@ -423,6 +664,7 @@ export const MAPS = {
   // kurze Nebenwege in den Hauptweg (B-210). Optik: B-246 (Gräberallee, Moorpfad), gezeichnet in src/painted-graveyard.js.
   graveyard: {
     name: 'Nachtfriedhof',
+    horde: GRAVEYARD_HORDE, // B-319
     waypoints: [[-1, 1], [9, 1], [9, 4], [3, 4], [3, 11], [10, 11], [10, 8], [16, 8], [16, 12], [20, 12]],
     graveyards: [
       { tiles: [[12, 2], [13, 2], [14, 2], [12, 3], [13, 3], [14, 3], [12, 4], [13, 4], [14, 4]], waypoints: [[12, 3], [9, 3]] },
@@ -464,6 +706,7 @@ export const MAPS = {
   // (B-267 bis B-269). Albtraum seit B-277 mit den normalen NIGHTMARE-Regeln (Nachtfärbung in src/nm-maps/race.js).
   race: {
     name: 'Grand-Prix-Ring',
+    horde: RACE_HORDE, // B-319
     waypoints: [[-1, 2], [5, 2], [5, 5], [11, 5], [11, 2], [17, 2], [17, 10], [12, 10], [12, 8], [6, 8], [6, 11], [-1, 11]],
     obstacles: [[18, 1], [11, 11]], // außen an den Kurven (17,2) und (12,10)
     obstacleReason: 'Hier liegen Reifenstapel', // Meldung beim Bauen auf einem Hindernis (Standard OBSTACLE_REASON)
@@ -519,6 +762,7 @@ export const MAPS = {
   // Gegner dort sind unsichtbar und nicht treffbar (game.js inTunnel).
   mine: {
     name: 'Zwergenmine',
+    horde: MINE_HORDE, // B-319
     waypoints: [[9, -1], [9, 3], [4, 3], [4, 7], [9, 7], [16, 7], [16, 11], [20, 11]],
     tunnels: [[4, 5]], // Ast zur Burg rechts: (9,7) -> (16,7)
     extraPaths: [[[9, -1], [9, 3], [4, 3], [4, 7], [9, 7], [9, 10], [4, 10], [4, 12], [-1, 12]]],
@@ -580,6 +824,7 @@ export const MAPS = {
   // (aus seed und Welle, planLandings). Optik, Musik, Regal-Eintrag, Albtraum und Endlos folgen (Teil B).
   coast: {
     name: 'Küstenwache',
+    horde: COAST_HORDE, // B-319
     // Hinweis im Spiel (main.js applyMapHints): steht an der Kanone im Bauring und erscheint beim Kartenstart
     towerHint: { cannon: 'Trifft als einziger Turm Boote im Wasser, mit 20 % mehr Schaden.' },
     startHint: 'Boote im Wasser trifft nur die Kanone (+20 % Schaden). Baue sie an der Küste.',
@@ -615,6 +860,7 @@ export const MAPS = {
   // das Kiesbett liegt auf den stärksten Turmplätzen.
   manta: {
     name: 'Manta Bay',
+    horde: MANTA_HORDE, // B-319
     waypoints: [[-1, 8], [7, 8], [7, 1], [9, 1], [9, 8], [12, 8], [12, 7], [14, 7], [14, 8], [16, 8], [16, 4], [17, 4], [17, -1]],
     pit: MANTA_PIT,
     // Kacheln folgen der gemalten Szene (painted-manta.js): Tribünen, Palmen, Felsen, Reifen, Boxengasse
@@ -1093,6 +1339,16 @@ export const AUTO_WAVE_DELAY = 5;
 // Schalter Auto-Start: localStorage-Schlüssel ('1' an, '0' aus) und Standard ohne gespeicherte Wahl.
 export const AUTO_WAVE_SETTING = { storageKey: 'td-auto-wave', defaultOn: true };
 
+// Ankündigung schwerer Boss-Wellen (alle Karten, auch ohne Horde): Namen und sachlicher Tipp; necro, sobald eine Nekromantin dabei ist
+export const BOSS_ANNOUNCE = {
+  name: 'Boss-Welle', finale: 'Das große Finale',
+  tips: { boss: 'Bosse lassen sich nicht einfrieren.', necro: 'Die Nekromantin beschwört Skelette.' },
+};
+// B-317: großes Banner beim ersten Erscheinen der Sonderwellen-Warnung, so viele Sekunden (ohne Pausenzeit)
+// Karte nur im Seitenrand neben dem Feld (min/maxWidth in Fenster-px); towerOverhang: so weit ragen Türme seitlich über ihr
+// Feld hinaus (Feld-px bei 1x), diesen Streifen lässt die Karte frei
+export const WAVE_BANNER = { seconds: 5, towerOverhang: 16, minWidth: 150, maxWidth: 220 };
+
 // B-123: Münz-Explosion an der Goldanzeige beim Frühstart-Bonus (Darstellung, in CSS-px und Sekunden)
 export const COIN_BURST = { count: 12, minDist: 35, maxDist: 75, fall: 40, duration: 1.0, stagger: 0.25 };
 
@@ -1188,7 +1444,7 @@ export function endlessStage(n) {
 // B-232: mit seed (Zahl je Lauf) verändert das Thema endlessTheme(n, seed) die Liste; ohne seed wie bisher.
 export function endlessWaveFor(n, mapId, mods = {}, seed) {
   const stage = endlessStage(n);
-  const base = waveFor(stage, mapId, mods);
+  const base = baseWaveFor(stage, mapId, mods); // B-316: Endlos ohne Karten-Horde
   if (seed === undefined) return base;
   return applyTheme(base, endlessTheme(n, seed), stage, mods);
 }
@@ -1221,29 +1477,23 @@ export function endlessTheme(n, seed) {
 
 const listHp = (counts) => Object.entries(counts).reduce((s, [type, c]) => s + ENEMY_TYPES[type].hp * c, 0);
 
-// B-232: wendet ein Thema auf die Spawn-Liste an. Normale Gegner werden je Typ gruppiert (Reihenfolge des ersten
-// Auftretens, neue Typen dahinter) gleichmäßig über die bisherige Dauer verteilt, Bosse danach im Abstand
-// ENDLESS.boss.gap. Eliten werden nach dem Umbau mit markElites neu verteilt (gleiche Anzahl wie vorher).
-export function applyTheme(base, themeId, stage, mods) {
-  const theme = ENDLESS.themes[themeId];
-  if (themeId === 'mixed' || !theme) return base;
-  const normals = base.filter((e) => !isBoss(e));
-  const bosses = base.filter((e) => isBoss(e)).map((e) => e.type);
+// B-232/B-316: Anzahl je normalem Gegnertyp nach Thema (factors, atLeast, fill, trim). reference: unveränderte Welle, deren
+// Gesamt-HP das Band band ([unten, oben] als Faktor) vorgibt; bosses: Boss-Typen der neuen Welle. order: Typen in Reihenfolge des Auftretens.
+function themeCounts(reference, normals, bosses, theme, band) {
   const order = [];
   const counts = {};
   for (const { type } of normals) {
     if (!(type in counts)) order.push(type);
     counts[type] = (counts[type] || 0) + 1;
   }
-  const target = listHp(counts) + bosses.reduce((s, type) => s + ENEMY_TYPES[type].hp, 0);
+  const target = reference.reduce((s, e) => s + ENEMY_TYPES[e.type].hp, 0);
   for (const type of order) counts[type] = Math.round(counts[type] * (theme.factors[type] ?? 1));
   for (const [type, min] of Object.entries(theme.atLeast || {})) {
     if (!(type in counts)) order.push(type);
     counts[type] = Math.max(counts[type] || 0, min);
   }
-  for (let i = 0; i < (theme.extraBosses || 0); i++) bosses.push((stage + bosses.length) % 2 ? 'necro' : 'boss');
   const bossHp = bosses.reduce((s, type) => s + ENEMY_TYPES[type].hp, 0);
-  const [low, high] = ENDLESS.themeHpBand;
+  const [low, high] = band;
   const fill = theme.fill || [];
   for (let i = 0; fill.length && listHp(counts) + bossHp < target * low; i++) {
     const type = fill[i % fill.length];
@@ -1255,6 +1505,19 @@ export function applyTheme(base, themeId, stage, mods) {
     const type = trim[i % trim.length];
     if (counts[type] > 0) { counts[type]--; misses = 0; } else misses++;
   }
+  return { order, counts };
+}
+
+// B-232: wendet ein Thema auf die Spawn-Liste an. Normale Gegner werden je Typ gruppiert (Reihenfolge des ersten
+// Auftretens, neue Typen dahinter) gleichmäßig über die bisherige Dauer verteilt, Bosse danach im Abstand
+// ENDLESS.boss.gap. Eliten werden nach dem Umbau mit markElites neu verteilt (gleiche Anzahl wie vorher).
+export function applyTheme(base, themeId, stage, mods) {
+  const theme = ENDLESS.themes[themeId];
+  if (themeId === 'mixed' || !theme) return base;
+  const normals = base.filter((e) => !isBoss(e));
+  const bosses = base.filter((e) => isBoss(e)).map((e) => e.type);
+  for (let i = 0; i < (theme.extraBosses || 0); i++) bosses.push((stage + bosses.length) % 2 ? 'necro' : 'boss');
+  const { order, counts } = themeCounts(base, normals, bosses, theme, ENDLESS.themeHpBand);
   const total = order.reduce((s, type) => s + counts[type], 0);
   // Dauer aus dem spätesten Zeitpunkt (die Liste muss nicht nach at sortiert sein)
   const duration = Math.max(normals.reduce((m, e) => Math.max(m, e.at), 0), (total - 1) * ENDLESS.themeMinGap);
@@ -1326,11 +1589,11 @@ export const NEW_ENEMY_WAVES = {
 
 // B-171: Anzahl eines neuen Gegnertyps in Welle `wave` (0 vor seiner ersten Welle). Karten können die Anzahl über
 // MAPS.<id>.newEnemyScale[type] (Faktor, abgerundet, mindestens 1) dämpfen oder verstärken.
-export function newEnemyCount(type, wave, mapId) {
+export function newEnemyCount(type, wave, mapId, scales = MAPS[mapId]?.newEnemyScale) {
   const w = NEW_ENEMY_WAVES[type];
   if (!w || wave < w.from || (w.maps && !w.maps.includes(mapId)) || MAPS[mapId]?.excludeEnemies?.includes(type)) return 0;
   const n = Math.min(w.max, w.count + Math.floor((wave - w.from) * w.perWave));
-  const scale = MAPS[mapId]?.newEnemyScale?.[type] ?? 1;
+  const scale = scales?.[type] ?? 1;
   return scale === 1 ? n : scale <= 0 ? 0 : Math.max(1, Math.floor(n * scale));
 }
 
@@ -1453,10 +1716,10 @@ function markElites(list, wave, mods) {
   for (let i = 0; i < k; i++) pool[Math.floor(((i + 0.5) * pool.length) / k)].elite = ELITE.traits[(wave + i) % ELITE.traits.length];
 }
 
-// Erzeugt die Spawn-Liste einer Welle: [{ type, at, elite? }] (at = Sekunden nach Wellenstart).
-// mapId (B-171) nur für die kartenabhängige Anzahl der neuen Gegner. mods (B-182): Elite-Felder des Albtraum-Modus.
+// Spawn-Liste einer Welle ohne Karten-Horde (Grundwelle; auch Grundlage des Endlos-Modus).
+// scales: Faktoren der neuen Gegner (Standard: MAPS.<id>.newEnemyScale).
 // B-230: Wellen über MAX_WAVES: normale Gruppen wie in Welle MAX_WAVES (gedeckelt), dazu Bosse nach endlessBossCount.
-export function waveFor(wave, mapId, mods = {}) {
+function baseWaveFor(wave, mapId, mods = {}, scales = MAPS[mapId]?.newEnemyScale) {
   const endless = wave > MAX_WAVES;
   const endlessWave = wave;
   if (endless) wave = MAX_WAVES; // normale Gruppen auf dem Stand der letzten Welle
@@ -1480,7 +1743,7 @@ export function waveFor(wave, mapId, mods = {}) {
   add('grunt', weak(6 + wave * 3), Math.max(0.3, 0.9 - wave * 0.04));
   if (wave >= 3) add('runner', weak(3 + wave * 2 + lateRunners), 0.35);
   const extra = (type) => {
-    const n = newEnemyCount(type, wave, mapId);
+    const n = newEnemyCount(type, wave, mapId, scales);
     if (n) add(type, n, NEW_ENEMY_WAVES[type].gap);
   };
   extra('bat');
@@ -1488,7 +1751,7 @@ export function waveFor(wave, mapId, mods = {}) {
   const tankStart = t;
   if (wave >= 5) add('tank', Math.floor(wave / 2) + 1 + lateTanks + (extras.tank || 0) + endlessTanks, 1.0);
   // B-171: Panzerkäfer laufen zwischen den Trollen mit (verlängern die Welle nicht)
-  const beetles = newEnemyCount('beetle', wave, mapId);
+  const beetles = newEnemyCount('beetle', wave, mapId, scales);
   for (let i = 0; i < beetles; i++) list.push({ type: 'beetle', at: tankStart + NEW_ENEMY_WAVES.beetle.offset + i * NEW_ENEMY_WAVES.beetle.gap });
   if (beetles) list.sort((a, b) => a.at - b.at);
   add('shielded', (wave >= 9 ? 1 + Math.floor((wave - 9) / 2) : 0) + (extras.shielded || 0), 1.0);
@@ -1522,11 +1785,97 @@ export function waveFor(wave, mapId, mods = {}) {
   return list;
 }
 
+// B-318: die Sonderwellen eines Spiels in der Reihenfolge der HORDE.slots (ohne Seed die ersten aus dem Vorrat, mit Seed
+// verschiedene per Fisher-Yates gezogen).
+export function hordeDraw(mapId, seed) {
+  const pool = [...(MAPS[mapId]?.horde?.pool ?? [])];
+  if (Number.isInteger(seed)) {
+    const rand = mulberry32((seed ^ 0x318) >>> 0);
+    for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+  }
+  return pool.slice(0, HORDE.slots.length);
+}
+
+// B-316: Sonderwelle der Karten-Horde ({ name, factors, ... }) oder null. seed (B-318): Ziehung des Spiels.
+export function hordeWave(wave, mapId, seed) {
+  const slot = HORDE.slots.indexOf(wave);
+  const entry = slot < 0 ? null : hordeDraw(mapId, seed)[slot];
+  if (!entry) return null;
+  const home = HORDE.slots.indexOf(entry.home);
+  if (slot === home) return entry;
+  const scale = HORDE.slotSize[slot] / HORDE.slotSize[home];
+  return { ...entry, atLeast: Object.fromEntries(Object.entries(entry.atLeast || {}).map(([type, n]) => [type, Math.round(n * scale)])) };
+}
+
+// B-317: Gold-Nachschub vor der Sonderwelle `wave` (0, wenn keine oder die Karte keinen hat). Hängt am Platz, nicht an der Welle.
+export function hordeSupply(wave, mapId) {
+  return MAPS[mapId]?.horde?.supply?.[HORDE.slots.indexOf(wave)] ?? 0;
+}
+
+// B-316: Reihenfolge der normalen Gegner einer Horden-Welle: je Typ eine Gruppe wie in der Grundwelle; die HORDE.heavy-Typen
+// bilden zusammen eine Kolonne, in der die HORDE.mixed-Typen gleichmäßig verteilt mitlaufen.
+function hordeOrder(order, counts) {
+  const group = (type) => Array(counts[type] || 0).fill(type);
+  const spread = (list) => list.map((type, i) => ({ type, key: (i + 0.5) / list.length }));
+  const column = [...spread(HORDE.heavy.flatMap(group)), ...HORDE.mixed.flatMap((type) => spread(group(type)))]
+    .sort((a, b) => a.key - b.key)
+    .map((e) => e.type);
+  const inColumn = (type) => HORDE.heavy.includes(type) || HORDE.mixed.includes(type);
+  const out = [];
+  let placed = false;
+  for (const type of order) {
+    if (!inColumn(type)) out.push(...group(type));
+    else if (!placed && HORDE.heavy.includes(type)) { out.push(...column); placed = true; }
+  }
+  if (!placed) out.push(...column);
+  return out;
+}
+
+// B-316: baut die Horden-Welle. reference = unveränderte Welle der Karte (HP-Band, Dauer, Boss-Abstände), source = Welle
+// mit den Faktoren der Horde, theme = Sonderwelle oder horde.normal, bossList = eigene Boss-Liste oder undefined.
+function applyHorde(reference, source, theme, bossList, wave, mods) {
+  const normals = (list) => list.filter((e) => !isBoss(e));
+  const bosses = bossList ?? source.filter((e) => isBoss(e)).map((e) => e.type);
+  const { order, counts } = themeCounts(reference, normals(source), bosses, theme, HORDE.hpBand);
+  // kartenexklusive Typen (Klagegeister, Totengräber) behalten exakt ihre Anzahl aus newEnemyCount, auch in Sonderwellen
+  for (const type of order) if (NEW_ENEMY_WAVES[type]?.maps) counts[type] = source.filter((e) => e.type === type).length;
+  const types = hordeOrder(order, counts);
+  const lastAt = (list) => normals(list).reduce((m, e) => Math.max(m, e.at), 0);
+  const duration = Math.max(lastAt(reference), (types.length - 1) * HORDE.minGap);
+  const step = types.length > 1 ? duration / (types.length - 1) : 0;
+  const list = types.map((type, i) => ({ type, at: i * step }));
+  const end = list.length ? list[list.length - 1].at : 0;
+  if (!bossList) {
+    // Bosse wie in der Grundwelle, nur hinter die neue Kolonne verschoben
+    for (const e of source) if (isBoss(e)) list.push({ type: e.type, at: end + e.at - lastAt(source) });
+  } else {
+    const first = reference.find((e) => isBoss(e));
+    let t = end + (first ? first.at - lastAt(reference) : HORDE.bossGap);
+    bossList.forEach((type, i) => {
+      if (i) t += HORDE.bossGap + (type === 'necro' && bossList[i - 1] !== 'necro' ? FINAL_NECRO_DELAY : 0);
+      list.push({ type, at: t });
+    });
+  }
+  markElites(list, wave, mods);
+  return list;
+}
+
+// Erzeugt die Spawn-Liste einer Welle: [{ type, at, elite? }] (at = Sekunden nach Wellenstart).
+// mapId (B-171): kartenabhängige Anzahl der neuen Gegner und eigene Horde (B-316, Wellen HORDE.from bis MAX_WAVES).
+// mods (B-182): Elite-Felder und weakCount des Albtraum-Modus. seed (B-318): Ziehung der Sonderwellen.
+export function waveFor(wave, mapId, mods = {}, seed) {
+  const base = baseWaveFor(wave, mapId, mods);
+  const horde = MAPS[mapId]?.horde;
+  if (!horde || wave < HORDE.from || wave > MAX_WAVES) return base;
+  const source = baseWaveFor(wave, mapId, mods, horde.newEnemyScale);
+  return applyHorde(base, source, hordeWave(wave, mapId, seed) ?? horde.normal, horde.bosses?.[wave], wave, mods);
+}
+
 // Zusammenfassung einer Welle: Anzahl pro Gegnertyp, z. B. { grunt: 8, runner: 3 }
 // mods: Modifikatoren des Spiels (Albtraum ändert die Boss-Anzahl einzelner Wellen)
-export function waveSummary(wave, mapId, mods = {}) {
+export function waveSummary(wave, mapId, mods = {}, seed) {
   const summary = {};
-  for (const { type } of waveFor(wave, mapId, mods)) summary[type] = (summary[type] || 0) + 1;
+  for (const { type } of waveFor(wave, mapId, mods, seed)) summary[type] = (summary[type] || 0) + 1;
   return summary;
 }
 

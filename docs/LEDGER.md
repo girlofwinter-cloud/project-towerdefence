@@ -1299,9 +1299,24 @@ Erststart-Hinweis auf /test.html abgeschaltet. Offen: Probespiel, echtes Handy; 
 - Tests: keine (nur Doku)
 - Entscheidungen/Abweichungen: Mensch per /grillme: eigene Horde je Karte aus vorhandenen Gegnern, deutlich, feste Sonderwellen, Bosse gemischt, Albtraum gleich, Pilot Eiswelt und Vulkan.
 
+## 2026-12-13 · B-316 · Eigene Horde je Karte, Pilot Eiswelt und Vulkan
+- Ergebnis: fertig, offen bis zum Spieltest (nicht gemergt), Branch agent/karten-horden
+- Tests: npm test 1148 grün; e2e 165/165 (Tester, vor der Nachbesserung)
+- Entscheidungen/Abweichungen: Bosse Eiswelt W15 zwei Oger, Vulkan W10 Oger + Nekromantin; Zahlen ungetestet. Review: ein Muss (neuer Endlos-Test, entfernt). Handy quer ohne Ankündigung (Vorschau dort ausgeblendet), offen.
+- Messung (Tool-Aufrufe): developer 22, tester 8, reviewer 5
+
+## 2026-12-13 · B-317 bis B-319 · Ankündigung, Nachschub, Sonderwellen-Vorrat, Horden aller Karten
+- Ergebnis: fertig, offen bis zum Spieltest (nicht gemergt), Branch agent/karten-horden
+- Tests: npm test 1170 grün, test:e2e 172/172 (Endlos-e2e ist abgeschaltet und prüft noch den alten „Kommt:“-Text)
+- Entscheidungen/Abweichungen: Wiese bleibt klassisch; Ankündigung zwei Wellen vorher als Pergament-Plakette mit Gegner-Zeichen, Banner nur im Seitenrand (Handy: Leuchten). Zahlen ungetestet.
+
 ### 2026-12-13 · B-317 bis B-319 · Neue Orte für das Lindenreich (orchestrator)
 - Ergebnis: Salzterrassen, Glockengießerei und Sternwarte als Vorschläge in docs/IDEEN.md, zugeordnet zu den freien Abzweigungen Süd, West und Ost.
 - Entscheidung offen: Welcher Ort bekommt mit /grillme einen Design-Brief?
+
+### 2026-12-13 orchestrator: B-316 bis B-319 abgeschlossen
+- Plakette für alle Wellen, Boss- und Finale-Ankündigung; Review-Muss (Plakette bei schmalerem Fenster) behoben.
+- Mensch hat auf dem Testserver abgenommen und den Merge freigegeben (PR #348). Schwierigkeit über Welle 20 hinaus nicht separat rückgemeldet.
 
 ### 2026-12-13 · B-317 · Salzterrassen-Brief (orchestrator)
 - Ergebnis: Bestätigter Brief und Wegbild, ein Eingang und zwei Ausgänge mit Gruppenwechsel, Pflichtstation vor der Zwergenmine.

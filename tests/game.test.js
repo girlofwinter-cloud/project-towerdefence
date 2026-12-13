@@ -4628,3 +4628,589 @@ test('Manta Bay: bewegliche Teile werden fürs Spiel aus dem Standbild gelöst, 
     assert.equal(mantaPose('leap', 4).alpha, 0, 'abgetaucht');
   }
 });
+
+// ---------- B-316: eigene Horde je Karte (Pilot Eiswelt und Vulkan) ----------
+import { HORDE, FINAL_NECRO_DELAY, hordeWave } from '../src/config.js';
+import { wavePreviewText } from '../src/hud.js';
+// Karten mit Horde (alle außer der Wiese, Mensch 13.12.)
+const HORDE_IDS = Object.keys(MAPS).filter((id) => MAPS[id].horde);
+// Sonderwelle -> Typen, die unter den normalen Gegnern zusammen die größte Gruppe bilden
+const WAVE_FOCUS = {
+  Schildwall: ['shielded'], 'Käferpanzer': ['beetle'], Trollmarsch: ['tank'], 'Eiserne Kolonne': ['shielded', 'tank', 'beetle'],
+  Schamanenzug: ['healer'], Irrlichtreigen: ['wisp'],
+  Glutregen: ['ember'], Aschenflug: ['bat', 'runner'], Lavasturm: ['ember'], Feuerwalze: ['ember'], Eilangriff: ['runner'], Aschepriester: ['mage', 'healer'],
+  'Käferplage': ['beetle'], Maisdiebe: ['runner'], Scheunentrolle: ['tank'], 'Kartoffelkäfer': ['beetle'], Strohschilde: ['shielded'], 'Krähenschwarm': ['bat'],
+  Seehexen: ['mage'], Entermannschaft: ['grunt'], Beutezug: ['runner'], Voodoozauber: ['mage', 'healer'], Kielholer: ['tank'], Papageienschwarm: ['bat'],
+  Lichterzauber: ['wisp'], Geschenkediebe: ['runner'], Schneetrolle: ['tank'], Sternschnuppen: ['wisp', 'runner'], Lebkuchenheer: ['grunt'], Nussknackergarde: ['shielded'],
+  Auferstandene: ['grunt'], Leichenzug: ['healer'], Moorleichen: ['tank'], Geisterstunde: ['wisp'], Totenwache: ['shielded'], Hexensabbat: ['mage'],
+  Startfeld: ['runner'], Windschatten: ['runner'], Schwertransport: ['tank'], Schlussspurt: ['runner', 'ember'], Leitplanken: ['shielded'], Abgaswolke: ['bat'],
+  Trollstollen: ['tank'], Grubenwache: ['shielded'], 'Stollenkäfer': ['beetle'], Bergrutsch: ['tank'], Grubengeister: ['wisp'], 'Höhlenflatterer': ['bat'],
+  Lazarettschiffe: ['healer'], Sturmflut: ['grunt'], Kaperfahrt: ['runner'], Rettungsflotte: ['healer'], 'Rammböcke': ['tank'], Nebelzauberer: ['mage'],
+  'Möwenschreck': ['bat'], Brandungstrolle: ['tank'], Rochenflug: ['bat', 'runner'], Flughundwolke: ['bat'], Krabbenmarsch: ['beetle'], Strandpiraten: ['grunt'],
+};
+
+describe('B-316 Karten-Horde', () => {
+  const NM = { eliteBonus: NIGHTMARE.eliteBonus, eliteEarlier: NIGHTMARE.eliteEarlier, weakCount: NIGHTMARE.weakCount };
+  const MODES = { normal: {}, nightmare: NM };
+  // Standardfolge (ohne Seed) je Karte: Welle -> [Name, Schwerpunkt-Typen]
+  const SPECIAL = Object.fromEntries(HORDE_IDS.map((id) => [id, Object.fromEntries(
+    hordeDraw(id).map((e, slot) => [HORDE.slots[slot], [e.name, WAVE_FOCUS[e.name]]]))]));
+  // Welle derselben Karte ohne Horde
+  const without = (id, fn) => {
+    const horde = MAPS[id].horde;
+    delete MAPS[id].horde;
+    try { return fn(); } finally { MAPS[id].horde = horde; }
+  };
+  const count = (list, types) => list.filter((e) => types.includes(e.type)).length;
+
+  test('alle Karten außer der Wiese haben eine Horde', () => {
+    assert.deepEqual(Object.keys(MAPS).filter((id) => !MAPS[id].horde), ['meadow']);
+  });
+
+  for (const [mode, mods] of Object.entries(MODES)) {
+    test(`Sonderwellen 7/11/14/18 werden vom Kartentyp dominiert (${mode})`, () => {
+      for (const [id, waves] of Object.entries(SPECIAL)) {
+        for (const [w, [name, types]] of Object.entries(waves)) {
+          assert.equal(hordeWave(Number(w), id).name, name);
+          const list = waveFor(Number(w), id, mods).filter((e) => !isBoss(e));
+          const n = count(list, types);
+          // größte Gruppe: mehr als jeder andere einzelne Typ
+          for (const other of new Set(list.map((e) => e.type))) {
+            if (!types.includes(other)) assert.ok(n > count(list, [other]), `${id} ${name}: ${n} gegen ${count(list, [other])} ${other}`);
+          }
+          assert.ok(n > count(without(id, () => waveFor(Number(w), id, mods)), types), `${id} ${name}: mehr als ohne Horde`);
+        }
+      }
+    });
+  }
+
+  test('Wellen 1-5 und Karten ohne Horde unverändert', () => {
+    for (const mods of Object.values(MODES)) {
+      for (const id of HORDE_IDS) {
+        for (let w = 1; w < HORDE.from; w++) assert.deepEqual(waveFor(w, id, mods), without(id, () => waveFor(w, id, mods)), `${id} Welle ${w}`);
+      }
+      // Wiese hat weder Horde noch Faktoren: wie die Welle ohne Karte
+      for (let w = 1; w <= MAX_WAVES; w++) assert.deepEqual(waveFor(w, 'meadow', mods), waveFor(w, undefined, mods), `Welle ${w}`);
+    }
+  });
+
+  test('Bosse: Eiswelt Welle 15 zwei Oger-Könige, Vulkan Welle 10 Oger-König und danach Nekromantin, sonst wie bisher', () => {
+    const bosses = (w, id) => waveFor(w, id).filter((e) => isBoss(e)).map((e) => e.type);
+    assert.deepEqual(bosses(15, 'ice'), ['boss', 'boss']);
+    assert.deepEqual(bosses(10, 'volcano'), ['boss', 'necro']);
+    for (const w of [5, 10, 20]) assert.deepEqual(bosses(w, 'ice'), bosses(w), `Eiswelt Welle ${w}`);
+    for (const w of [5, 15, 20]) assert.deepEqual(bosses(w, 'volcano'), bosses(w), `Vulkan Welle ${w}`);
+    const [ogre, necro] = waveFor(10, 'volcano').filter((e) => isBoss(e));
+    assert.ok(necro.at - ogre.at >= FINAL_NECRO_DELAY);
+  });
+
+  test('Spawns sortiert, nicht länger als ohne Horde, Heiler und Käfer in der schweren Kolonne', () => {
+    for (const mods of Object.values(MODES)) {
+      for (const id of HORDE_IDS) {
+        for (let w = HORDE.from; w <= MAX_WAVES; w++) {
+          const list = waveFor(w, id, mods);
+          assert.ok(list.every((e, i) => i === 0 || list[i - 1].at <= e.at), `${id} Welle ${w}: sortiert`);
+          const end = (l) => Math.max(...l.filter((e) => !isBoss(e)).map((e) => e.at));
+          const n = list.filter((e) => !isBoss(e)).length;
+          const limit = Math.max(end(without(id, () => waveFor(w, id, mods))), (n - 1) * HORDE.minGap);
+          assert.ok(end(list) <= limit + 1e-9, `${id} Welle ${w}: Dauer`);
+          // ab dem ersten Heiler/Käfer bis zum letzten nur Kolonne, keine eigene Gruppe hinterher
+          const column = [...HORDE.heavy, ...HORDE.mixed];
+          const idx = list.map((e, i) => (column.includes(e.type) ? i : -1)).filter((i) => i >= 0);
+          assert.equal(idx[idx.length - 1] - idx[0] + 1, idx.length, `${id} Welle ${w}: eine Kolonne`);
+          assert.ok(HORDE.heavy.includes(list[idx[0]].type) || count(list, HORDE.mixed) >= count(list, HORDE.heavy), `${id} Welle ${w}: Kolonne beginnt schwer`);
+        }
+      }
+    }
+  });
+
+  test('Vorschau nennt die Sonderwelle und passt zu den Spawns', () => {
+    for (const [id, waves] of Object.entries(SPECIAL)) {
+      for (const mode of Object.keys(MODES)) {
+        for (let w = 1; w <= MAX_WAVES; w++) {
+          const s = createGame({ mapId: id, mode });
+          s.wave = w - 1;
+          const text = wavePreviewText(s);
+          assert.ok(text.startsWith(waves[w] ? `Sonderwelle ${waves[w][0]}: ` : 'Kommt: '), `${id} Welle ${w}: ${text}`);
+          startWave(s);
+          const spawned = {};
+          for (const e of s.spawnQueue) spawned[e.type] = (spawned[e.type] || 0) + 1;
+          for (const [type, k] of Object.entries(spawned)) assert.ok(text.includes(`${k}× ${ENEMY_TYPES[type].name}`), `${id} Welle ${w}: ${type}`);
+        }
+      }
+    }
+  });
+});
+
+// B-316 Tester: Zeiten, Eliten und frühes Rufen mit Karten-Horde
+describe('B-316 Karten-Horde: Randfälle', () => {
+  const NM = { eliteBonus: NIGHTMARE.eliteBonus, eliteEarlier: NIGHTMARE.eliteEarlier, weakCount: NIGHTMARE.weakCount };
+
+  test('Zeiten endlich und nicht negativ, Eliten wie ohne Horde, Bosse nach der Kolonne', () => {
+    for (const mods of [{}, NM]) {
+      for (const id of HORDE_IDS) {
+        for (let w = HORDE.from; w <= MAX_WAVES; w++) {
+          const list = waveFor(w, id, mods);
+          assert.ok(list.every((e) => Number.isFinite(e.at) && e.at >= 0 && ENEMY_TYPES[e.type]), `${id} ${w}`);
+          const horde = MAPS[id].horde;
+          delete MAPS[id].horde;
+          let base;
+          try { base = waveFor(w, id, mods); } finally { MAPS[id].horde = horde; }
+          assert.equal(list.filter((e) => e.elite).length, base.filter((e) => e.elite).length, `${id} ${w}: Eliten`);
+          const lastNormal = Math.max(...list.filter((e) => !isBoss(e)).map((e) => e.at));
+          assert.ok(list.filter((e) => isBoss(e)).every((e) => e.at > lastNormal), `${id} ${w}: Bosse`);
+        }
+      }
+    }
+  });
+
+  test('frühes Rufen mischt die Sonderwelle sortiert in die laufende Spawn-Liste', () => {
+    for (const id of HORDE_IDS) {
+      for (const mode of ['normal', 'nightmare']) {
+        const s = createGame({ mapId: id, mode });
+        s.wave = 5;
+        startWave(s); // Welle 6
+        s.spawnQueue = [];
+        s.waveTime = 12;
+        assert.ok(startWave(s).ok, `${id} ${mode}`); // Welle 7 früh
+        assert.equal(s.spawnQueue.length, waveFor(7, id, s.modifiers).length);
+        assert.ok(s.spawnQueue.every((e, i) => e.wave === 7 && e.at >= 12 && (i === 0 || s.spawnQueue[i - 1].at <= e.at)));
+      }
+    }
+  });
+});
+
+// ---------- B-317: Warnung vor Sonderwellen, Gold-Nachschub in der Eiswelt ----------
+import { waveWarningView, wavePlaqueView, supplyText, waveBannerStep, bannerSpot, bannerAreas } from '../src/hud.js';
+import { WAVE_BANNER } from '../src/config.js';
+describe('B-317 Nachschub und Warnung', () => {
+  test('Banner: einmal je Spiel und Sonderwelle, läuft ab, steht in der Pause', () => {
+    const state = createGame({ mapId: 'ice' });
+    const warn = { wave: 7 };
+    let b = waveBannerStep(null, null, state, 1);
+    assert.equal(b, null);
+    b = waveBannerStep(b, warn, state, 1);
+    assert.equal(b.ttl, WAVE_BANNER.seconds);
+    b = waveBannerStep(b, warn, { ...state, paused: true }, 1);
+    assert.equal(b.ttl, WAVE_BANNER.seconds, 'neues Spiel: neu');
+    state.paused = true;
+    b = waveBannerStep(null, warn, state, 1);
+    assert.equal(waveBannerStep(b, warn, state, 1).ttl, WAVE_BANNER.seconds);
+    state.paused = false;
+    b = waveBannerStep(b, warn, state, WAVE_BANNER.seconds + 1);
+    assert.equal(b.ttl, 0);
+    assert.equal(waveBannerStep(b, warn, state, 1).ttl, 0, 'kommt nicht wieder');
+    assert.equal(waveBannerStep(b, null, state, 1).ttl, 0);
+    assert.equal(waveBannerStep(b, { wave: 11 }, state, 1).ttl, WAVE_BANNER.seconds);
+  });
+
+  const SUPPLY = { 7: 80, 11: 120, 14: 150, 18: 200 };
+  // Welle n-1 läuft, alle Gegner sind gespawnt und weg
+  const running = (opts, n) => {
+    const s = createGame(opts);
+    s.wave = n - 2;
+    startWave(s);
+    s.spawnQueue = [];
+    return s;
+  };
+
+  // schwerer Schwerpunkt: Eiswelt, Zangenangriff, Bergwerk
+  const HEAVY_MAPS = ['ice', 'fork', 'mine'];
+
+  test('genau einmal am Ende der Welle davor, Normal und Albtraum, nur bei schwerem Schwerpunkt', () => {
+    for (const id of Object.keys(MAPS)) {
+      for (const mode of ['normal', 'nightmare']) {
+        for (let n = 2; n <= MAX_WAVES; n++) {
+          const s = running({ mapId: id, mode }, n);
+          const gold = s.gold;
+          const amount = HEAVY_MAPS.includes(id) ? SUPPLY[n] ?? 0 : 0;
+          update(s, 0.016);
+          assert.equal(s.gold - gold, waveBonus(n - 1) + amount, `${id} ${mode} vor Welle ${n}`);
+          startWave(s); // Start nach der Pause zahlt nichts dazu
+          assert.equal(s.gold - gold, waveBonus(n - 1) + amount, `${id} ${mode} Start Welle ${n}`);
+        }
+      }
+    }
+  });
+
+  test('frühes Rufen zahlt den Nachschub der gerufenen Welle einmal', () => {
+    for (const [n, amount] of Object.entries(SUPPLY).map(([w, a]) => [Number(w), a])) {
+      for (const id of HEAVY_MAPS) {
+        const s = running({ mapId: id }, n);
+        const gold = s.gold;
+        const res = startWave(s);
+        assert.equal(s.gold - gold, waveBonus(n - 1) + res.bonus + amount, `${id} Welle ${n}`);
+        s.spawnQueue = [];
+        const before = s.gold;
+        update(s, 0.016);
+        assert.equal(s.gold - before, waveBonus(n), `${id} Welle ${n}: am Ende nichts doppelt`);
+      }
+    }
+  });
+
+  test('Ankündigung ab zwei Wellen vorher bis zum Start der Sonderwelle, mit Name, Nachschub, Zeichen und Tipp', () => {
+    assert.equal(HORDE.warnAhead, 2);
+    const s = createGame({ mapId: 'ice' });
+    for (let cur = 0; cur <= MAX_WAVES; cur++) {
+      s.wave = cur;
+      const n = Object.keys(SUPPLY).map(Number).find((w) => w > cur && w - cur <= 2);
+      for (const waveActive of [false, true]) {
+        const w = waveWarningView({ ...s, waveActive });
+        // Boss-Wellen (jede 5.) werden genauso angekündigt; die nähere schwere Welle gewinnt, der Nachschub bleibt
+        const boss = [cur + 1, cur + 2].find((x) => x % 5 === 0 && x <= MAX_WAVES);
+        if (boss !== undefined && (n === undefined || boss < n)) {
+          assert.deepEqual([w.wave, w.supply], [boss, n === undefined ? 0 : SUPPLY[n]], `Welle ${cur}`);
+          continue;
+        }
+        if (n === undefined) { assert.equal(w, null, `Welle ${cur}`); continue; }
+        const special = hordeWave(n, 'ice');
+        assert.equal(w.wave, n);
+        assert.equal(w.title, `${n - cur === 1 ? 'Nächste Welle' : 'In 2 Wellen'}: ${special.name}`);
+        assert.equal(w.supply, SUPPLY[n]);
+        assert.equal(w.tip, special.tip);
+        assert.equal(w.icon, special.icon);
+      }
+    }
+    assert.equal(waveWarningView({ ...s, status: 'lost' }), null);
+    assert.equal(waveWarningView({ ...createGame({ mapId: 'volcano' }), wave: 6 }).supply, 0);
+    assert.equal(waveWarningView({ ...createGame({ mapId: 'meadow' }), wave: 6 }), null);
+  });
+
+  test('Plakette: jede Vorschau nennt die Gegner der nächsten Welle, größte Gruppe zuerst, Volltext im Label', () => {
+    const s = createGame({ mapId: 'ice' });
+    const plain = wavePlaqueView(s);
+    assert.deepEqual([plain.heavy, plain.when, plain.name, plain.icon, plain.supply], [false, 'Nächste Welle', '', null, 0]);
+    s.wave = 5;
+    const two = wavePlaqueView(s);
+    const special = waveWarningView(s);
+    assert.deepEqual([two.heavy, two.later, two.when, two.name, two.supply], [true, true, special.when, special.name, special.supply]);
+    const summary = waveSummary(6, 'ice', s.modifiers, s.hordeSeed);
+    assert.deepEqual(Object.fromEntries(two.foes.map((f) => [f.type, f.count])), summary);
+    assert.ok(two.foes.every((f, i) => !i || two.foes[i - 1].count >= f.count));
+    for (const f of two.foes) assert.ok(two.label.includes(`${f.count}× ${f.name}`), two.label);
+    assert.ok(two.label.includes(special.tip) && two.label.includes('Nachschub'), two.label);
+    s.wave = 6;
+    assert.equal(wavePlaqueView(s).later, false);
+    s.waveActive = true;
+    assert.ok(wavePlaqueView({ ...s, wave: 6 }), 'Ankündigung auch während der Welle davor');
+    assert.equal(wavePlaqueView({ ...s, wave: 1 }), null, 'sonst keine Vorschau während einer Welle');
+    assert.equal(wavePlaqueView({ ...s, wave: MAX_WAVES, waveActive: false }), null);
+    assert.equal(wavePlaqueView({ ...s, status: 'lost' }), null);
+  });
+
+  test('Boss-Wellen auf allen Karten zwei Wellen vorher, laut Spawn-Liste; Welle 20 ist das Finale', () => {
+    for (const mapId of Object.keys(MAPS)) {
+      for (const mode of ['normal', 'nightmare']) {
+        const s = createGame({ mapId, mode, seed: 3 });
+        for (let w = 0; w < MAX_WAVES; w++) {
+          s.wave = w;
+          const bosses = (n) => waveFor(n, mapId, s.modifiers, s.hordeSeed).filter((e) => isBoss(e)).length;
+          const heavy = (n) => n <= MAX_WAVES && (bosses(n) > 0 || (HORDE.slots.includes(n) && hordeWave(n, mapId, s.hordeSeed)));
+          const next = [w + 1, w + 2].find(heavy) ?? null;
+          const warn = waveWarningView(s);
+          assert.equal(warn?.wave ?? null, next, `${mapId} ${mode} ${w}`);
+          if (!warn) continue;
+          assert.equal(warn.bosses.reduce((sum, b) => sum + b.count, 0), bosses(warn.wave), `${mapId} ${w}: Boss-Anzahl`);
+          assert.equal(warn.finale, warn.wave === MAX_WAVES);
+          if (warn.finale) assert.equal(warn.title, `${warn.when}: Das große Finale`);
+          else if (!HORDE.slots.includes(warn.wave)) assert.equal(warn.name, 'Boss-Welle');
+          assert.ok(warn.tip);
+          if (!warn.tip.includes('Skelette')) assert.ok(warn.bosses.every((b) => b.type !== 'necro') || HORDE.slots.includes(warn.wave));
+        }
+      }
+    }
+    assert.equal(waveWarningView({ ...createGame({ mapId: 'meadow' }), wave: MAX_WAVES }), null);
+  });
+
+  test('Nachschub bleibt bei der Sonderwelle, auch wenn davor eine Boss-Welle angekündigt wird', () => {
+    const s = createGame({ mapId: 'ice', seed: 1 });
+    s.wave = 9; // Welle 10 Boss, Welle 11 Sonderwelle mit Nachschub
+    const warn = waveWarningView(s);
+    assert.deepEqual([warn.wave, warn.name, warn.supplyWave, warn.supply], [10, 'Boss-Welle', 11, hordeSupply(11, 'ice')]);
+    assert.equal(supplyText(warn), `+${warn.supply} Gold vor Welle 11`);
+    assert.ok(wavePlaqueView(s).label.includes('vor Welle 11'));
+    s.wave = 10;
+    assert.equal(supplyText(waveWarningView(s)), `+${hordeSupply(11, 'ice')} Gold Nachschub`);
+  });
+
+  test('Boss-Zeichen stehen neben der Überschrift und nicht noch einmal in der Gegnerzeile', () => {
+    const s = createGame({ mapId: 'ice' });
+    s.wave = MAX_WAVES - 1;
+    const view = wavePlaqueView(s);
+    assert.ok(view.finale && view.bosses.length);
+    assert.ok(view.foes.every((f) => !isBoss(f.type)));
+    for (const b of view.bosses) assert.ok(view.label.includes(`${b.count}× ${b.name}`), view.label);
+  });
+
+  test('Banner-Platz: nur innerhalb der Fläche und ohne Berührung mit Bedienung, sonst null', () => {
+    const area = { left: 0, top: 0, right: 400, bottom: 40 };
+    const blocked = [{ left: 0, top: 0, right: 100, bottom: 40 }, { left: 300, top: 0, right: 400, bottom: 40 }];
+    const spot = bannerSpot(area, { width: 150, height: 30 }, blocked);
+    assert.ok(spot.left >= 100 && spot.left + 150 <= 300 && spot.top >= 0 && spot.top + 30 <= 40, JSON.stringify(spot));
+    assert.equal(bannerSpot(area, { width: 250, height: 30 }, blocked), null, 'zu breit');
+    assert.equal(bannerSpot(area, { width: 150, height: 50 }, []), null, 'zu hoch');
+  });
+
+  test('Banner nur im Seitenrand: Turm-Überstand bleibt frei, schmale Ränder (Handy) fallen weg', () => {
+    const desktop = bannerAreas({ left: 209, right: 1071 }, { width: 1280, height: 720 });
+    assert.equal(desktop.length, 2);
+    assert.ok(desktop[0].right < 209 - 14 && desktop[1].left > 1071 + 14);
+    assert.ok(desktop.every((a) => a.width >= 144 && a.width <= 220));
+    assert.deepEqual(bannerAreas({ left: 112, right: 555 }, { width: 667, height: 375 }), []);
+    assert.deepEqual(bannerAreas({ left: 143, right: 701 }, { width: 844, height: 390 }), []);
+  });
+
+  test('jede Sonderwelle hat ein Zeichen ihres Schwerpunkts und einen kurzen Tipp', () => {
+    for (const map of Object.values(MAPS)) {
+      for (const e of map.horde?.pool ?? []) {
+        assert.ok(Object.hasOwn(ENEMY_TYPES, e.icon), e.name);
+        assert.ok(e.tip && e.tip.length <= 50, e.name);
+      }
+    }
+  });
+});
+
+// ---------- B-318: Sonderwellen je Spiel aus einem Vorrat ----------
+import { hordeDraw, hordeSupply } from '../src/config.js';
+import { waveGold } from '../src/test-tools.js';
+describe('B-318 Sonderwellen-Vorrat', () => {
+  const names = (id, seed) => hordeDraw(id, seed).map((e) => e.name);
+  const HORDE_MAPS = Object.keys(MAPS).filter((id) => MAPS[id].horde);
+
+  test('mindestens 6 je Karte, ohne Seed die ersten vier in Reihenfolge', () => {
+    for (const id of HORDE_MAPS) {
+      assert.ok(MAPS[id].horde.pool.length >= 6, id);
+      assert.deepEqual(names(id), MAPS[id].horde.pool.slice(0, 4).map((e) => e.name));
+    }
+  });
+
+  test('gleicher Seed gleiche Folge, keine Wiederholung, jede Sonderwelle kommt vor', () => {
+    for (const id of HORDE_MAPS) {
+      const seen = new Set();
+      for (let seed = 0; seed < 100; seed++) {
+        const draw = names(id, seed);
+        assert.deepEqual(draw, names(id, seed));
+        assert.equal(new Set(draw).size, HORDE.slots.length, `${id} Seed ${seed}`);
+        draw.forEach((n) => seen.add(n));
+      }
+      assert.equal(seen.size, MAPS[id].horde.pool.length, id);
+    }
+  });
+
+  test('jede Sonderwelle: Schwerpunkt ist auf jedem Platz die größte Gruppe', () => {
+    const NM = { eliteBonus: NIGHTMARE.eliteBonus, eliteEarlier: NIGHTMARE.eliteEarlier, weakCount: NIGHTMARE.weakCount };
+    for (const id of HORDE_MAPS) {
+      const found = new Set();
+      for (let seed = 0; seed < 200; seed++) {
+        for (const [slot, entry] of hordeDraw(id, seed).entries()) {
+          const focus = WAVE_FOCUS[entry.name];
+          const w = HORDE.slots[slot];
+          assert.ok(focus, `${entry.name}: Schwerpunkt fehlt in der Tabelle`);
+          if (found.has(`${entry.name}${w}`)) continue;
+          found.add(`${entry.name}${w}`);
+          for (const mods of [{}, NM]) {
+            const summary = waveSummary(w, id, mods, seed);
+            const n = focus.reduce((s, t) => s + (summary[t] || 0), 0);
+            for (const [type, k] of Object.entries(summary)) if (!focus.includes(type)) assert.ok(n > k, `${entry.name} Welle ${w}: ${n} gegen ${k} ${type}`);
+          }
+        }
+      }
+      assert.equal(found.size, MAPS[id].horde.pool.length * HORDE.slots.length, id);
+    }
+  });
+
+  test('Vorschau, Warnung, Spawns und frühes Rufen sehen dieselbe Ziehung', () => {
+    for (const id of HORDE_MAPS) {
+      for (const mode of ['normal', 'nightmare']) {
+        const seed = Array.from({ length: 100 }, (_, i) => i).find((s) => names(id, s)[0] !== names(id)[0]);
+        for (const [slot, w] of HORDE.slots.entries()) {
+          const s = createGame({ mapId: id, mode, seed });
+          s.wave = w - 1;
+          const name = names(id, seed)[slot];
+          assert.equal(waveWarningView(s).name, name);
+          assert.ok(wavePreviewText(s).startsWith(`Sonderwelle ${name}: `));
+          startWave(s);
+          const spawned = {};
+          for (const e of s.spawnQueue) spawned[e.type] = (spawned[e.type] || 0) + 1;
+          assert.deepEqual(spawned, waveSummary(w, id, s.modifiers, seed));
+          const early = createGame({ mapId: id, mode, seed });
+          early.wave = w - 2;
+          startWave(early);
+          early.spawnQueue = [];
+          startWave(early);
+          assert.equal(early.spawnQueue.length, s.spawnQueue.length, `${id} ${w}: früh`);
+        }
+      }
+    }
+  });
+
+  test('Testseite: Gold bis Welle n rechnet mit derselben Ziehung', () => {
+    const seed = 3;
+    const s = createGame({ mapId: 'ice', seed });
+    let gold = s.gold;
+    for (let w = 1; w < 12; w++) {
+      for (const e of waveFor(w, 'ice', s.modifiers, seed)) gold += spawnEnemy(s, e.type, w, null, e.elite ?? null).reward;
+      gold += waveBonus(w) + hordeSupply(w + 1, 'ice');
+    }
+    assert.equal(waveGold(createGame({ mapId: 'ice', seed }), 12), gold);
+  });
+});
+
+// ---------- B-319: eigene Horde für alle Karten ----------
+import { NEW_ENEMY_WAVES, newEnemyCount } from '../src/config.js';
+
+describe('B-319 Horden aller Karten', () => {
+  const ids = HORDE_IDS;
+  const NM = { eliteBonus: NIGHTMARE.eliteBonus, eliteEarlier: NIGHTMARE.eliteEarlier, weakCount: NIGHTMARE.weakCount };
+  const without = (id, fn) => {
+    const horde = MAPS[id].horde;
+    delete MAPS[id].horde;
+    try { return fn(); } finally { MAPS[id].horde = horde; }
+  };
+  // jeder Vorrats-Eintrag einmal auf jedem Platz, auf dem er vorkommen kann (über Seeds gezogen)
+  const forEachSpecial = (id, fn) => {
+    const seen = new Set();
+    for (let seed = 0; seed < 200; seed++) {
+      for (const [slot, entry] of hordeDraw(id, seed).entries()) {
+        const key = `${entry.name} ${HORDE.slots[slot]}`;
+        if (!seen.has(key)) { seen.add(key); fn(entry, HORDE.slots[slot], seed); }
+      }
+    }
+    return seen;
+  };
+
+  test('jede Karte hat eigenen Schwerpunkt und mindestens 6 Sonderwellen mit eindeutigen Namen', () => {
+    for (const id of ids) {
+      assert.ok(MAPS[id].horde, id);
+      assert.ok(Object.hasOwn(ENEMY_TYPES, MAPS[id].horde.focus), id);
+      assert.ok(MAPS[id].horde.pool.length >= 6, id);
+    }
+    assert.equal(new Set(ids.map((id) => MAPS[id].horde.focus)).size, ids.length, 'Schwerpunkte doppelt');
+    const names = ids.flatMap((id) => MAPS[id].horde.pool.map((e) => e.name));
+    assert.equal(new Set(names).size, names.length, 'Namen doppelt');
+  });
+
+  test('Schwerpunkt ist in den normalen Wellen ab 6 häufiger als ohne Horde', () => {
+    for (const id of ids) {
+      const { focus } = MAPS[id].horde;
+      const sum = () => {
+        let n = 0;
+        for (let w = HORDE.from; w <= MAX_WAVES; w++) if (!HORDE.slots.includes(w)) n += waveSummary(w, id)[focus] || 0;
+        return n;
+      };
+      assert.ok(sum() > without(id, sum), `${id}: ${focus}`);
+    }
+  });
+
+  test('Wellen 1-5 unverändert, auch im Albtraum und mit Seed', () => {
+    for (const id of ids) {
+      for (const mods of [{}, NM]) {
+        for (let w = 1; w < HORDE.from; w++) assert.deepEqual(waveFor(w, id, mods, 7), without(id, () => waveFor(w, id, mods)), `${id} ${w}`);
+      }
+    }
+  });
+
+  test('jede Sonderwelle auf jedem Platz: sortierte Spawns, Karteneigenheiten erhalten', () => {
+    for (const id of ids) {
+      const seen = forEachSpecial(id, (entry, w, seed) => {
+        for (const mods of [{}, NM]) {
+          const list = waveFor(w, id, mods, seed);
+          const where = `${id} ${entry.name} ${w}`;
+          assert.ok(list.length && list.every((e, i) => Number.isFinite(e.at) && e.at >= 0 && (i === 0 || list[i - 1].at <= e.at)), where);
+          assert.notDeepEqual(list, without(id, () => waveFor(w, id, mods)), where);
+          for (const type of ['wail', 'digger']) assert.equal(list.filter((e) => e.type === type).length, newEnemyCount(type, w, id), `${where}: ${type}`);
+          for (const { type } of list) {
+            assert.ok(!MAPS[id].excludeEnemies?.includes(type), `${where}: ${type} ausgeschlossen`);
+            const intro = NEW_ENEMY_WAVES[type];
+            if (intro?.maps) assert.ok(intro.maps.includes(id) && w >= intro.from, `${where}: ${type} zu früh oder falsche Karte`);
+          }
+        }
+      });
+      assert.equal(new Set([...seen].map((k) => k.slice(0, k.lastIndexOf(' ')))).size, MAPS[id].horde.pool.length, id);
+    }
+  });
+
+  test('Nachschub nur bei schwerem Schwerpunkt', () => {
+    for (const id of ids) {
+      const heavy = ['tank', 'shielded', 'beetle'].includes(MAPS[id].horde.focus);
+      assert.deepEqual(HORDE.slots.map((w) => hordeSupply(w, id)), heavy ? [80, 120, 150, 200] : [0, 0, 0, 0], id);
+    }
+  });
+
+  test('eigene Boss-Listen gelten, sonst Bosse wie ohne Horde', () => {
+    for (const id of ids) {
+      const bosses = (w) => waveFor(w, id).filter((e) => isBoss(e)).map((e) => e.type);
+      for (let w = HORDE.from; w <= MAX_WAVES; w++) {
+        assert.deepEqual(bosses(w), MAPS[id].horde.bosses?.[w] ?? without(id, () => bosses(w)), `${id} ${w}`);
+      }
+    }
+  });
+});
+
+// ---------- B-317 bis B-319 Tester: Randfälle ----------
+describe('B-317/B-319 Randfälle (Tester)', () => {
+  const NM = { eliteBonus: NIGHTMARE.eliteBonus, eliteEarlier: NIGHTMARE.eliteEarlier, weakCount: NIGHTMARE.weakCount };
+
+  test('ganzes Spiel mit parallelen Wellen: jeder Nachschub genau einmal, nach Sieg nichts mehr', () => {
+    for (const id of HORDE_IDS) {
+      for (const parallel of [1, 2, 3, MAX_WAVES]) {
+        const s = createGame({ mapId: id, seed: 5 });
+        let expected = s.gold;
+        while (s.status === 'playing') {
+          // bis zu `parallel` Wellen direkt hintereinander rufen, dann gemeinsam enden lassen
+          for (let k = 0; k < parallel && s.wave < MAX_WAVES; k++) {
+            const early = s.waveActive;
+            const before = s.wave;
+            const res = startWave(s);
+            assert.ok(res.ok, `${id}: ${res.reason}`);
+            if (early) expected += waveBonus(before) + res.bonus + hordeSupply(before + 1, id);
+            s.spawnQueue = [];
+          }
+          update(s, 0.016);
+          expected += waveBonus(s.wave) + hordeSupply(s.wave + 1, id);
+        }
+        assert.equal(s.status, 'won', id);
+        assert.equal(s.gold, expected, `${id} parallel ${parallel}`);
+        update(s, 1);
+        assert.equal(startWave(s).ok, false);
+        assert.equal(s.gold, expected, `${id}: nach dem Sieg`);
+      }
+    }
+  });
+
+  test('jede Sonderwelle auf jedem Platz hält das HP-Band, Normal und Albtraum', () => {
+    const hp = (list) => list.reduce((sum, e) => sum + ENEMY_TYPES[e.type].hp, 0);
+    const [low, high] = HORDE.hpBand;
+    for (const id of HORDE_IDS) {
+      for (let seed = 0; seed < 60; seed++) {
+        for (const w of HORDE.slots) {
+          for (const mods of [{}, NM]) {
+            const horde = MAPS[id].horde;
+            delete MAPS[id].horde;
+            let base;
+            try { base = waveFor(w, id, mods); } finally { MAPS[id].horde = horde; }
+            const ratio = hp(waveFor(w, id, mods, seed)) / hp(base);
+            assert.ok(ratio >= low - 1e-9 && ratio <= high + 1e-9, `${id} ${hordeWave(w, id, seed).name} ${w}: ${ratio}`);
+          }
+        }
+      }
+    }
+  });
+
+  test('jede Welle ab 6 bekommt auf Karten mit mehreren Eingängen gültige Seiten (Gassen, Landungen, Stollen)', () => {
+    for (const id of HORDE_IDS) {
+      for (const mode of ['normal', 'nightmare']) {
+        for (let seed = 0; seed < 8; seed++) {
+          for (let w = HORDE.from; w <= MAX_WAVES; w++) {
+            const s = createGame({ mapId: id, mode, seed });
+            s.wave = w - 1;
+            startWave(s);
+            const n = s.entranceCount ?? (s.paths || [s.path]).length;
+            assert.ok(s.spawnQueue.length, `${id} ${w}`);
+            if (n > 1) assert.ok(s.spawnQueue.every((e) => Number.isInteger(e.lane) && e.lane >= 0 && e.lane < n && Number.isFinite(e.at)), `${id} ${w}`);
+          }
+        }
+      }
+    }
+  });
+});

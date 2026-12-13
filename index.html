@@ -82,6 +82,8 @@
         <div class="ring-info plq"><h3 id="ti-name"></h3><p id="ti-stats"></p><p id="ti-special"></p></div>
       </div>
       <p id="message" role="status"></p>
+      <!-- B-317: großes Banner beim ersten Erscheinen der Sonderwellen-Warnung (main.js, nicht anklickbar) -->
+      <div id="wave-banner" role="status" hidden><canvas class="wb-icon" aria-hidden="true"></canvas><span class="wb-title">Bald wird's knifflig</span><span class="wb-name"><span class="wb-when"></span> <span class="wb-what"></span></span><span class="wb-bosses"></span><span class="wb-supply"></span><span class="wb-tip"></span></div>
       <div id="pause-banner" hidden>PAUSE<span class="key"> – P drücken zum Fortsetzen</span><span class="touch-hint">Tippe auf Weiter</span></div>
     </div>
 
@@ -189,7 +191,7 @@
         <span class="sr" id="auto-wave-label">Auto-Start an</span><span class="key sr">(A)</span>
       </button>
       <button id="start-wave" class="wave-btn" title="Nächste Welle starten (Leertaste)"><span id="start-label">Welle 1 starten</span> <span class="key" id="start-key">(Leertaste)</span></button>
-      <p id="wave-preview" class="plq"></p>
+      <p id="wave-preview" class="plq" role="img"></p>
     </div>
 
     <!-- C5: Startbildschirm mit Kartenkarten (screens.js baut die Karten) -->

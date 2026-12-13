@@ -377,3 +377,4 @@ Sieg auf der Event-Karte im Zeitfenster schaltet den Satz dauerhaft frei (`SKIN_
 - Aufwand: L
 - Idee: Nach dem Sieg am letzten Ort von Akt 1 Wende-Tafel, Land verdunkelt (`weltkarte-akt2-delta.svg`, Fluchwolken, Leuchtfeuer, Fackelweg), Albtraum-Weg öffnet Ort für Ort ab Wiese; Drache kreist und speit Feuer im 10-s-Takt (Werte in motion.json); 3-Sterne-Regel und Umschalter Normal|Albtraum entfallen.
 - Akzeptanzkriterien: Freischaltung Akt 2 per Node-Test, alte Albtraum-Fortschritte bleiben offen; Feuer kein Flächenlicht über Plaketten; nur Testserver, Mensch entscheidet Live.
+

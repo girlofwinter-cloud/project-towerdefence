@@ -678,3 +678,31 @@ Reihenfolge: B-287a, dann B-287b und B-287c (ein Block möglich). Bauvorlage: `d
   - Schleier je Ort, nur solange dort noch nie gespielt wurde (auch ohne Sieg zählt als gespielt), nur in Akt I (Test).
   - Weiche Ränder, keine sichtbaren Kreise oder Kanten zwischen den Gebieten.
   - Mensch nimmt Stärke und Ausdehnung vor dem Merge am Bild ab.
+
+## Eigene Horde je Karte (freigegeben 2026-12-13, Brief `docs/design/briefs/karten-horden.md`; Balancing: nicht selbst mergen, Mensch testet auf dem Testserver)
+
+### B-316: Eigene Horde je Karte, Pilot Eiswelt und Vulkan
+- Status: fertig (13.12., Mensch: Testserver abgenommen, Merge freigegeben)
+- Idee: Eiswelt "Panzerkolonne" (Schildträger, Trolle, Panzerkäfer), Vulkan "Glutsturm" (Glutlinge, Flitzer). Je Karte 4 feste Sonderwellen (7, 11, 14, 18), in der Wellen-Vorschau mit Namen angekündigt, weniger Goblins ab Welle 6, Bosse bleiben mit passendem Begleittrupp und leicht anderer Zusammenstellung. Albtraum gleicher Charakter. Endlos und übrige Karten unverändert.
+- Akzeptanz: gewohnter Aufbau verliert auf den Pilotkarten Leben, mit angepasstem Aufbau Welle 20 schaffbar; beide Karten spielen sich klar verschieden (Spieltest des Menschen); übrige Karten unverändert.
+- Tests: Unit-Tests für die Wellen je Karte; keine Balancing-Tests.
+
+### B-317: Warnung vor schweren Wellen, Gold-Nachschub in der Eiswelt
+- Status: fertig (13.12., Mensch: Testserver abgenommen, Merge freigegeben)
+- Idee: Mensch 13.12. nach Spieltest: Eiswelt viel schwerer, mehr Gold nötig; schwere Wellen ankündigen. Vor jeder Sonderwelle sichtbare Warnung (Desktop und Handy quer); Eiswelt zahlt davor einen Gold-Nachschub (80/120/150/200, Werte ungetestet).
+- Akzeptanz: Warnung erscheint in der Pause vor jeder Sonderwelle mit Namen (und Nachschub), auch bei 667x375, verdeckt keine Bedienung; Nachschub genau einmal je Sonderwelle.
+- Ergänzt 13.12. (Mensch): Pergament-Plakette für jede Wellen-Vorschau; Boss-Wellen und Finale auf allen Karten zwei Wellen vorher.
+- Tests: Nachschub in game, Text in hud, Layout e2e.
+
+### B-318: Sonderwellen je Spiel aus einem Vorrat
+- Status: fertig (13.12., Mensch: Testserver abgenommen, Merge freigegeben)
+- Idee: Mensch 13.12.: "Jedes Spiel etwas anders". Je Karte mindestens 6 Sonderwellen; je Spiel werden 4 verschiedene per Seed auf die Wellen 7/11/14/18 gezogen, vorher angekündigt.
+- Akzeptanz: gleicher Seed gleiche Folge; Vorschau, Warnung und Spawns passen zusammen; Endlos unverändert.
+- Tests: Ziehung deterministisch, keine Wiederholung im Spiel.
+
+### B-319: Eigene Horde für alle Karten
+- Status: fertig (13.12., Mensch: Testserver abgenommen, Merge freigegeben)
+- Idee: Mensch 13.12.: alle übrigen Karten bekommen Schwerpunkt, Sonderwellen-Vorrat und angepasste Bosse wie in B-316, auch im Albtraum.
+- Akzeptanz: jede Karte klar eigener Charakter; Wellen 1-5 unverändert; Mensch testet.
+- Wiese bleibt klassisch (Mensch 13.12.).
+- Tests: je Karte per Schleife über MAPS.

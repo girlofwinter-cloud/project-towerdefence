@@ -1,6 +1,6 @@
 // Werkzeuge der Testseite: reine Logik ohne DOM, verändern nur den Spielzustand.
 // Nicht für das normale Spiel gedacht; die Testseite (src/test-page.js) ruft sie auf.
-import { MAX_WAVES, TEST_TOOLS, waveFor, waveBonus } from './config.js';
+import { MAX_WAVES, TEST_TOOLS, waveFor, waveBonus, hordeSupply } from './config.js';
 import { maxLives, createGame, spawnEnemy } from './game.js';
 
 // Gewünschte Welle auf 1..MAX_WAVES begrenzen (ungültige Eingaben ergeben Welle 1).
@@ -36,12 +36,13 @@ export function prepareWave(state, n) {
 // (Nekromantin, Friedhof, Totengräber) und Frühstart-Boni zählen nicht mit, der Wert ist also eher etwas knapp.
 export function waveGold(state, n) {
   const wave = clampWave(n);
-  const scratch = createGame({ mapId: state.mapId, mode: state.mode, seed: state.seed });
+  const scratch = createGame({ mapId: state.mapId, mode: state.mode, seed: state.seed ?? state.hordeSeed });
   let gold = scratch.gold;
   for (let w = 1; w < wave; w++) {
-    for (const e of waveFor(w, scratch.mapId, scratch.modifiers)) gold += spawnEnemy(scratch, e.type, w, null, e.elite ?? null).reward;
+    for (const e of waveFor(w, scratch.mapId, scratch.modifiers, scratch.hordeSeed)) gold += spawnEnemy(scratch, e.type, w, null, e.elite ?? null).reward;
     scratch.enemies = [];
     gold += waveBonus(w);
+    if (scratch.mode !== 'endless') gold += hordeSupply(w + 1, scratch.mapId); // B-317
   }
   return gold;
 }

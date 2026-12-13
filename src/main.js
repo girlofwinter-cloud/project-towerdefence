@@ -6,7 +6,8 @@ import {
 } from './game.js';
 import { chooseBonus, abilityCooldown } from './game.js'; // B-236: Bonus-Wahl im Endlos-Modus
 import { onSnow, renderView, drawTower, paintedStatus, paintedImage, setPaintedExtent, flagBoxes, drawSideMotion, setFlagCompact, loadingFill } from './render.js';
-import { abilityView, overheatNote, startButtonView, waveHudView, wavePreviewText, waveProgress, loadAutoWave, saveAutoWave, goldGoalView, goldMissedText } from './hud.js';
+import { drawEnemyIcon } from './render-enemies.js';
+import { abilityView, overheatNote, startButtonView, waveHudView, waveWarningView, wavePlaqueView, supplyText, waveBannerStep, bannerSpot, bannerAreas, waveProgress, loadAutoWave, saveAutoWave, goldGoalView, goldMissedText } from './hud.js';
 import { bonusCardsView } from './hud.js'; // B-236
 import { endlessWaveEndText } from './hud.js'; // B-251
 import { drawIcon } from './render-icons.js';
@@ -174,7 +175,7 @@ compactQuery.addEventListener('change', measureExtent);
 landscapeQuery.addEventListener('change', measureExtent);
 
 const $ = (id) => document.getElementById(id);
-const ui = { hudDim: false, buildType: null, selectedTowerId: null, ring: null, ringPreview: null, upgradeHover: false, upgradePreview: null, hover: null, pending: null, aiming: false, hoverPx: null, speed: SPEED_STEPS[0], message: '', messageKind: 'error', messageTtl: 0 };
+const ui = { hudDim: false, buildType: null, selectedTowerId: null, ring: null, ringPreview: null, upgradeHover: false, upgradePreview: null, hover: null, pending: null, aiming: false, hoverPx: null, speed: SPEED_STEPS[0], message: '', messageKind: 'error', messageTtl: 0, banner: null };
 let mapId;
 let mode = 'normal'; // B-182: Spielmodus ('normal' | 'nightmare' | 'endless'), bleibt beim Neustart erhalten
 // B-235: Endlos-Lauf: Rekord vor dem Lauf, Meldung „Neuer Rekord!“ schon gezeigt, zuletzt gesehene Welle (Speichern)
@@ -207,7 +208,7 @@ const mapOpen = (id) => TEST_MODE || isSiteOpen(progress, id, WORLD_ROUTE, MAPS_
 // Startkarte merken (B-101): zuletzt gewählte bzw. neueste freigeschaltete Karte. Testmodus bleibt bei der ersten.
 if (!TEST_MODE) {
   mapId = siteStartMap(progress, MAPS_OPEN);
-  state = createGame({ mapId });
+  state = createGame({ mapId, seed: Math.floor(Math.random() * 2 ** 31) }); // B-318: auch das erste Spiel zieht Sonderwellen
 }
 // ---------- Ton (B-113) ----------
 // Eigener Speicherzugriff: die Ton-Wahl gilt auch auf der Testseite (kein Spielfortschritt).
@@ -1048,7 +1049,159 @@ function refreshNmPlaque() {
   plq.setAttribute('aria-label', `Albtraum-Modus, bestes Abzeichen ${tier ? BADGE_TIERS[tier - 1] : 'keins'}`);
   setHtml(plq.querySelector('.nmp-badge'), badgeSvg(46, tier));
 }
-function refreshUI() {
+// B-317: Gegner-Zeichen (CSS-Größe size) auf ein kleines Canvas malen, scharf auch auf HiDPI
+function paintWaveIcon(canvasEl, type, size) {
+  const dpr = window.devicePixelRatio || 1;
+  canvasEl.width = canvasEl.height = Math.round(size * dpr);
+  const c = canvasEl.getContext('2d');
+  c.setTransform(dpr, 0, 0, dpr, 0, 0);
+  c.clearRect(0, 0, size, size);
+  drawEnemyIcon(c, type, size);
+}
+
+// B-317: Banner nur als Karte im Seitenrand außerhalb des Spielfelds (verdeckt weder Türme noch den Bauhinweis). Ist dort
+// kein Platz (Handy), hebt stattdessen die Plakette kurz hervor.
+const BANNER_BLOCKERS = ['#hud-bar', '#menu-maps', '#nm-plaque', '#gold-goal', '.top-buttons', '#fullscreen', '#abilities .ab', '#start-wave',
+  '#auto-wave', '#wave-preview', '#boss-bars', '#message', '.map-pick', '#tower-info:not([hidden]) .ring-info'];
+
+function fieldRect() {
+  const r = canvas.getBoundingClientRect();
+  const kx = r.width / VIEW_WIDTH, ky = r.height / VIEW_HEIGHT;
+  return { left: r.left + FRAME_MARGIN * kx, top: r.top + FRAME_MARGIN * ky, right: r.right - FRAME_MARGIN * kx, bottom: r.bottom - FRAME_MARGIN * ky };
+}
+
+function placeBanner(el) {
+  const blocked = BANNER_BLOCKERS.flatMap((sel) => [...document.querySelectorAll(sel)])
+    .filter((e) => e.checkVisibility()).map((e) => e.getBoundingClientRect()).filter((r) => r.width > 0 && r.height > 0);
+  for (const area of bannerAreas(fieldRect(), { width: window.innerWidth, height: window.innerHeight })) {
+    el.style.width = `${area.width}px`;
+    // offsetWidth/Height statt getBoundingClientRect: unabhängig von der Einblende-Bewegung
+    const spot = bannerSpot(area, { width: el.offsetWidth, height: el.offsetHeight }, blocked);
+    if (spot) {
+      el.style.left = `${Math.round(spot.left)}px`;
+      el.style.top = `${Math.round(spot.top)}px`;
+      return true;
+    }
+  }
+  return false;
+}
+
+const span = (cls, text = '') => Object.assign(document.createElement('span'), { className: cls, textContent: text });
+
+// Boss-Zeichen mit Anzahl (Plakette und Banner)
+function bossChips(cls, bosses, size) {
+  const box = span(cls);
+  for (const b of bosses) {
+    const item = span('boss-chip');
+    item.append(waveIcon('boss-fig', b.type, size), `${b.count}×`);
+    box.append(item);
+  }
+  return box;
+}
+
+function waveIcon(cls, type, size) {
+  const el = Object.assign(document.createElement('canvas'), { className: cls });
+  el.setAttribute('aria-hidden', 'true');
+  paintWaveIcon(el, type, size);
+  return el;
+}
+
+function refreshWavePlaque(warn) {
+  const el = $('wave-preview');
+  const view = wavePlaqueView(state, warn);
+  el.hidden = !view;
+  el.classList.toggle('heavy', Boolean(view?.heavy));
+  el.classList.toggle('finale', Boolean(view?.finale));
+  if (!view) { el.dataset.key = ''; return; }
+  // neu aufbauen (und neu einpassen), wenn sich Inhalt oder verfügbarer Platz ändern
+  const key = `${JSON.stringify(view)}|${window.innerWidth}x${window.innerHeight}|${el.parentElement.clientWidth}|${$('start-wave').offsetWidth}|${document.fonts?.status}|${landscapeQuery.matches}`;
+  if (el.dataset.key === key) return;
+  el.dataset.key = key;
+  el.title = view.label;
+  el.setAttribute('aria-label', view.label);
+  el.classList.remove('noicon', 'tight');
+
+  const head = span('ww-head');
+  head.append(span('ww-label', view.when));
+  if (view.name) head.append(span('ww-colon', ': '), span('ww-name', view.name));
+  const row = span('ww-row');
+  if (view.bosses.length) head.append(bossChips('ww-bosses', view.bosses, 18));
+  if (view.supply) {
+    // „Nachschub“ darf bei Platznot weg, „vor Welle N“ nicht (schmales Handy lässt dann „Gold“ weg)
+    const supply = span('ww-supply', `+${view.supply}`);
+    const rest = view.supplyText.replace(/^\+\d+ Gold /, '');
+    supply.append(span('ww-gold', ' Gold'), span(rest === 'Nachschub' ? 'ww-word' : 'ww-later', ` ${rest}`));
+    row.append(supply);
+  }
+  if (view.later) row.append(span('ww-next', 'Nächste:'));
+  for (const foe of view.foes) {
+    const item = span('ww-foe');
+    item.dataset.n = foe.count;
+    item.append(waveIcon('ww-fig', foe.type, 22), String(foe.count));
+    row.append(item);
+  }
+  const more = span('ww-more');
+  more.hidden = true;
+  row.append(more);
+  el.replaceChildren(...(view.icon ? [waveIcon('ww-icon', view.icon, 32)] : []), head, row);
+  if (!landscapeQuery.matches) fitWavePlaque(el); // Handy quer: feste Seitenspalte ohne Gegnerzeile
+}
+
+// nichts abschneiden: kleinste Gruppen wandern nach „+N“, dann fällt das große Zeichen weg, zuletzt kleinere Schrift
+function fitWavePlaque(el) {
+  const foes = [...el.querySelectorAll('.ww-foe')];
+  const more = el.querySelector('.ww-more');
+  let rest = 0;
+  const over = () => el.scrollWidth > el.clientWidth;
+  const drop = (keep) => {
+    while (over() && foes.length > keep) {
+      const item = foes.pop();
+      rest += Number(item.dataset.n);
+      item.remove();
+      more.textContent = `+${rest}`;
+      more.hidden = false;
+    }
+  };
+  if (over()) el.querySelector('.ww-word')?.remove();
+  drop(1);
+  if (over()) el.classList.add('noicon');
+  if (over()) el.classList.add('tight');
+  const bosses = el.querySelector('.ww-bosses');
+  if (bosses && over()) el.querySelector('.ww-row').prepend(bosses); // lange Überschrift: Boss-Zeichen in die zweite Zeile
+  drop(0);
+  if (over()) el.querySelector('.ww-next')?.remove();
+}
+
+function refreshWaveBanner(warn) {
+  const el = $('wave-banner');
+  const active = Boolean(warn) && ui.banner?.ttl > 0 && !state.paused;
+  el.hidden = !active;
+  let placed = false;
+  if (active) {
+    el.querySelector('.wb-when').textContent = warn.title.slice(0, warn.title.indexOf(':') + 1);
+    el.querySelector('.wb-what').textContent = warn.name;
+    el.querySelector('.wb-supply').textContent = warn.supply ? `${supplyText(warn)}${warn.supplyWave === warn.wave ? ' davor' : ''}` : '';
+    el.classList.toggle('finale', warn.finale);
+    el.querySelector('.wb-title').textContent = warn.finale ? 'Gleich geht\'s ums Ganze' : 'Bald wird\'s knifflig';
+    const chips = el.querySelector('.wb-bosses');
+    const bossKey = warn.bosses.map((b) => `${b.type}${b.count}`).join();
+    if (chips.dataset.key !== bossKey) {
+      chips.dataset.key = bossKey;
+      chips.replaceChildren(...bossChips('', warn.bosses, 28).children);
+    }
+    el.querySelector('.wb-tip').textContent = warn.tip;
+    if (el.dataset.icon !== warn.icon) {
+      el.dataset.icon = warn.icon;
+      paintWaveIcon(el.querySelector('.wb-icon'), warn.icon, 56);
+    }
+    placed = placeBanner(el);
+    el.hidden = !placed;
+  }
+  $('wave-preview').classList.toggle('pulse', active && !placed);
+}
+
+// warn: in frame() schon berechnet, sonst hier
+function refreshUI(warn = waveWarningView(state)) {
   applyCosmetics(); // B-185: folgt Karte und Auswahl
   if (state.status !== 'playing' || state.paused) ui.aiming = false; // Zielmodus nur im laufenden Spiel
   updateBossBars(state, ui, performance.now() / 1000);
@@ -1092,11 +1245,9 @@ function refreshUI() {
   $('start-wave').classList.toggle('running', state.waveActive);
   $('start-wave').style.setProperty('--wave-fill', wp.fill.toFixed(3));
 
-  // Vorschau der nächsten Welle (nur solange keine Welle läuft)
-  // B-235: im Endlos-Modus mit Themenname (wavePreviewText)
-  const preview = wavePreviewText(state);
-  $('wave-preview').hidden = preview === null;
-  if (preview !== null) $('wave-preview').textContent = preview;
+  // B-317: Wellen-Plakette (nächste Welle bzw. Ankündigung einer Sonderwelle, auch während der Welle davor)
+  refreshWavePlaque(warn);
+  refreshWaveBanner(warn);
 
   // B-183: Gold-Bedingung im Albtraum (erfüllt oder verletzt)
   const gg = goldGoalView(state.mode, checkGoldCondition(state, state.mapId));
@@ -1388,12 +1539,14 @@ function frame(now) {
   const menu = !startScreen.isOpen() ? null : startScreen.view() === 'nightmare' ? 'nightmare' : 'normal';
   updateMusic({ status: state.status, paused: state.paused, mapId: state.mapId, mode: state.mode, menu, event: inSkinWindow('weihnacht') });
   ui.messageTtl -= dt;
+  const warn = waveWarningView(state);
+  ui.banner = waveBannerStep(ui.banner, warn, state, dt); // B-317
   ctx.setTransform(view.sx, 0, 0, view.sy, 0, 0); // HiDPI: Canvas-Einheiten (VIEW_WIDTH x VIEW_HEIGHT) -> Geräte-px
   ui.towerHint = !TEST_MODE && towerHintVisible(progress, state, ui); // B-313; Testseite hat immer leeren Spielstand
   renderView(ctx, state, ui);
   drawBackdrop();
   hudTimer -= dt;
-  if (hudTimer <= 0) { refreshUI(); hudTimer = 0.1; }
+  if (hudTimer <= 0) { refreshUI(warn); hudTimer = 0.1; }
   requestAnimationFrame(frame);
 }
 // Start im Hochformat: Hinweis erst hier anwenden, wenn alles initialisiert ist (vorher brach das Laden ab, z. B. ohne Vollbild-Knopf)
