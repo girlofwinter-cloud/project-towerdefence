@@ -1401,4 +1401,4 @@ Erststart-Hinweis auf /test.html abgeschaltet. Offen: Probespiel, echtes Handy; 
 - Entschieden (Mensch): Tutorial läuft in den ersten Runden der Wiese; die Wiese wird für alle leichter. Grauer Weg Burghof verworfen.
 
 ## 2026-12-13 · B-329 · Alva erklärt neue Gegner (orchestrator)
-- Entschieden (Mensch): Alva erklärt neue Gegner (was er kann, was hilft), zwischen den Wellen. Brief ergänzt.
+- Entschieden (Mensch): Alva erklärt neue Gegner und Bosse (was er kann, was hilft), zwischen den Wellen. Brief ergänzt.
