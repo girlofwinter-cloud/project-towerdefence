@@ -1499,7 +1499,7 @@ function refreshUI(warn = waveWarningView(state)) {
   }
   $('alva-toggle').dataset.on = String(ui.alvaOn);
   $('alva-toggle').setAttribute('aria-pressed', String(ui.alvaOn));
-  $('alva-toggle-label').textContent = ui.alvaOn ? 'Alva an' : 'Alva aus';
+  $('alva-toggle-label').textContent = ui.alvaOn ? 'Storymodus an' : 'Storymodus aus';
   $('auto-wave').setAttribute('aria-pressed', String(ui.autoWave));
   $('auto-wave-label').textContent = ui.autoWave ? 'Auto-Start an' : 'Auto-Start aus';
   mapSelect.disabled = state.wave !== 0 || state.waveActive;

@@ -1466,3 +1466,7 @@ npm test: 1187 grün.
 
 ### 13.12. „Geschichte lesen“ endet mit „Spielen“
 - Der letzte Knopf startet die Karte, auch nach dem Sieg; „Überspringen“/Esc/Klick daneben schließen nur.
+
+### 13.12. Schalter „Storymodus an/aus“
+- Im Ton-Menü heißt „Alva an/aus“ jetzt „Storymodus an/aus“, Knopfbuchstabe „S“ (Wunsch Mensch). Wirkung unverändert.
+- npm test und e2e einstieg grün.
