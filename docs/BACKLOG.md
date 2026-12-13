@@ -381,3 +381,15 @@ Sieg auf der Event-Karte im Zeitfenster schaltet den Satz dauerhaft frei (`SKIN_
 - Freischaltung: Albtraum-Siege öffnen den jeweils nächsten Hauptort. Bereits erspielte Abzeichen zählen weiter. Bonusorte mit Albtraum sind nach der Wende spielbar, sobald sie in Akt I offen sind. Die Drei-Sterne-Regel entfällt.
 - Akzeptanzkriterien: Akt II bleibt bis zum Dialog verborgen und gesperrt. Der Übergang wird gespeichert. Freischaltung und alte Spielstände per Node- und Browser-Test prüfen. Spieltest auf dem Testserver, Mensch entscheidet Live.
 
+
+### B-331: Akt II: Vulkan ist der letzte Ort
+- Status: offen (Mensch 14.12.), Spiel-Logik
+- Aufwand: S
+- Idee: Reihenfolge in Akt II wie Akt I, nur der Vulkan zuletzt (`docs/design/briefs/akt-2-story.md`). Akt I unverändert.
+- Akzeptanzkriterien: Freischaltung und Wegzeichnung in Akt II folgen der neuen Reihenfolge (Node-Test); bereits gewonnene Albtraum-Orte bleiben offen.
+
+### B-332: Akt II: Story-Tafeln, Alva fehlt
+- Status: offen (Mensch 14.12.), neue Grafiken und Endboss folgen später
+- Aufwand: M
+- Idee: Texte aus `docs/design/briefs/akt-2-story.md` als Tafeln in Akt II (vor dem ersten Albtraum-Start, nach dem ersten Albtraum-Sieg, Abschluss und Fest nach dem Vulkan). Alva fehlt nach dem Nachtfriedhof bis zum Vulkansieg.
+- Akzeptanzkriterien: jede Tafel nur einmal automatisch, gespeichert, überspringbar, am Ort nachlesbar (Node-Test); alte Spielstände laden; keine Ersatzbilder mit falschem Ausdruck.
