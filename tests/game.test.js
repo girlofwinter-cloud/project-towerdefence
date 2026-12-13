@@ -4917,3 +4917,93 @@ describe('B-318 Sonderwellen-Vorrat', () => {
     assert.equal(waveGold(createGame({ mapId: 'ice', seed }), 12), gold);
   });
 });
+
+// ---------- B-319: eigene Horde für alle Karten ----------
+import { NEW_ENEMY_WAVES } from '../src/config.js';
+
+describe('B-319 Horden aller Karten', () => {
+  const ids = Object.keys(MAPS);
+  const NM = { eliteBonus: NIGHTMARE.eliteBonus, eliteEarlier: NIGHTMARE.eliteEarlier, weakCount: NIGHTMARE.weakCount };
+  const without = (id, fn) => {
+    const horde = MAPS[id].horde;
+    delete MAPS[id].horde;
+    try { return fn(); } finally { MAPS[id].horde = horde; }
+  };
+  // jeder Vorrats-Eintrag einmal auf jedem Platz, auf dem er vorkommen kann (über Seeds gezogen)
+  const forEachSpecial = (id, fn) => {
+    const seen = new Set();
+    for (let seed = 0; seed < 200; seed++) {
+      for (const [slot, entry] of hordeDraw(id, seed).entries()) {
+        const key = `${entry.name} ${HORDE.slots[slot]}`;
+        if (!seen.has(key)) { seen.add(key); fn(entry, HORDE.slots[slot], seed); }
+      }
+    }
+    return seen;
+  };
+
+  test('jede Karte hat eigenen Schwerpunkt und mindestens 6 Sonderwellen mit eindeutigen Namen', () => {
+    for (const id of ids) {
+      assert.ok(MAPS[id].horde, id);
+      assert.ok(Object.hasOwn(ENEMY_TYPES, MAPS[id].horde.focus), id);
+      assert.ok(MAPS[id].horde.pool.length >= 6, id);
+    }
+    assert.equal(new Set(ids.map((id) => MAPS[id].horde.focus)).size, ids.length, 'Schwerpunkte doppelt');
+    const names = ids.flatMap((id) => MAPS[id].horde.pool.map((e) => e.name));
+    assert.equal(new Set(names).size, names.length, 'Namen doppelt');
+  });
+
+  test('Schwerpunkt ist in den normalen Wellen ab 6 häufiger als ohne Horde', () => {
+    for (const id of ids) {
+      const { focus } = MAPS[id].horde;
+      const sum = () => {
+        let n = 0;
+        for (let w = HORDE.from; w <= MAX_WAVES; w++) if (!HORDE.slots.includes(w)) n += waveSummary(w, id)[focus] || 0;
+        return n;
+      };
+      assert.ok(sum() > without(id, sum), `${id}: ${focus}`);
+    }
+  });
+
+  test('Wellen 1-5 unverändert, auch im Albtraum und mit Seed', () => {
+    for (const id of ids) {
+      for (const mods of [{}, NM]) {
+        for (let w = 1; w < HORDE.from; w++) assert.deepEqual(waveFor(w, id, mods, 7), without(id, () => waveFor(w, id, mods)), `${id} ${w}`);
+      }
+    }
+  });
+
+  test('jede Sonderwelle auf jedem Platz: sortierte Spawns, Karteneigenheiten erhalten', () => {
+    for (const id of ids) {
+      const seen = forEachSpecial(id, (entry, w, seed) => {
+        for (const mods of [{}, NM]) {
+          const list = waveFor(w, id, mods, seed);
+          const where = `${id} ${entry.name} ${w}`;
+          assert.ok(list.length && list.every((e, i) => Number.isFinite(e.at) && e.at >= 0 && (i === 0 || list[i - 1].at <= e.at)), where);
+          assert.notDeepEqual(list, without(id, () => waveFor(w, id, mods)), where);
+          for (const { type } of list) {
+            assert.ok(!MAPS[id].excludeEnemies?.includes(type), `${where}: ${type} ausgeschlossen`);
+            const intro = NEW_ENEMY_WAVES[type];
+            if (intro?.maps) assert.ok(intro.maps.includes(id) && w >= intro.from, `${where}: ${type} zu früh oder falsche Karte`);
+          }
+        }
+      });
+      assert.equal(new Set([...seen].map((k) => k.slice(0, k.lastIndexOf(' ')))).size, MAPS[id].horde.pool.length, id);
+    }
+  });
+
+  test('Nachschub nur bei schwerem Schwerpunkt', () => {
+    for (const id of ids) {
+      const heavy = ['tank', 'shielded', 'beetle'].includes(MAPS[id].horde.focus);
+      assert.deepEqual(HORDE.slots.map((w) => hordeSupply(w, id)), heavy ? [80, 120, 150, 200] : [0, 0, 0, 0], id);
+    }
+  });
+
+  test('eigene Boss-Listen gelten, sonst Bosse wie ohne Horde', () => {
+    for (const id of ids) {
+      const bosses = (w) => waveFor(w, id).filter((e) => isBoss(e)).map((e) => e.type);
+      for (let w = HORDE.from; w <= MAX_WAVES; w++) {
+        assert.deepEqual(bosses(w), MAPS[id].horde.bosses?.[w] ?? without(id, () => bosses(w)), `${id} ${w}`);
+      }
+    }
+  });
+});
