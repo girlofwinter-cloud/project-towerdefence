@@ -1413,3 +1413,8 @@ npm test: 1187 grün.
 
 ## 2026-12-13 · designer · Alva: drei Ausdrücke fertig (B-329)
 - Endfassung von Codex gesichert: freundlich und besorgt mit Hand am Gürtel, jubelnd mit erhobener Hand. Kein Spielcode.
+
+## 2026-12-13 · B-329 · Bauvorlage für Sprachbox und geführten Einstieg (designer, orchestrator)
+- Ergebnis: fertig, Branch agent/alva-einstieg. Eine Variante (Mensch 13.12.), nur Doku und Entwurfsdateien, kein Spielcode.
+- Tests: keine (kein Code). Screenshots vom Orchestrator stichprobenartig angesehen.
+- Offen: Abnahme durch den Menschen; 2 verlorene Leben in Welle 1 mit einem Pfeilturm; Einstieg in e2e nur mit ?fuehrung.
