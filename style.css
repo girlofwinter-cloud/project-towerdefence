@@ -339,34 +339,25 @@ kbd { font: 12px/1.4 ui-monospace, monospace; color: var(--cream); background: r
   border-radius: 17px; font: 15px/28px var(--display); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 #wave-preview[hidden] { display: none; }
-/* B-317: Banner zur Sonderwellen-Ankündigung: helles Pergament, goldener Rand, weich eingeblendet; liegt nur außerhalb des
-   Spielfelds (main.js placeBanner setzt Lage und data-layout) und fängt keine Klicks */
+/* B-317: Banner zur Sonderwellen-Ankündigung: Pergament-Karte mit goldenem Rand, weich eingeblendet; liegt nur im
+   Seitenrand neben dem Spielfeld (main.js placeBanner setzt Lage und Breite) und fängt keine Klicks */
 #wave-banner {
   position: fixed; left: 0; top: 0; z-index: 13; pointer-events: none; box-sizing: border-box;
-  display: flex; align-items: center; gap: 8px; width: max-content; padding: 2px 12px 2px 8px; white-space: nowrap;
+  display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 8px; text-align: center;
   font: 15px/18px var(--display); color: var(--ink);
   background: linear-gradient(var(--paper-a), var(--paper-b)); border: 3px solid var(--ink); border-radius: 14px;
   box-shadow: inset 0 0 0 2px var(--gold), 0 3px 0 rgba(30,15,5,.45);
   animation: wb-in .5s ease-out;
 }
 @keyframes wb-in { from { opacity: 0; transform: translateY(-6px); } }
-#wave-banner[hidden] { display: none !important; } /* sonst gewinnt das display der Lagen */
-#wave-banner .wb-icon { flex: none; width: 24px; height: 24px; }
+#wave-banner[hidden] { display: none; }
+#wave-banner .wb-icon { flex: none; width: 56px; height: 56px; }
 #wave-banner .wb-title, #wave-banner .wb-tip { color: var(--paper-text); }
+#wave-banner .wb-name { font-size: 20px; line-height: 24px; }
+#wave-banner .wb-what { display: block; }
 #wave-banner .wb-supply { padding: 0 6px; border-radius: 9px; background: var(--gold); }
 #wave-banner .wb-supply:empty { display: none; }
 #wave-banner .wb-tip { font: 13px/16px var(--font-body); }
-#wave-banner[data-layout="strip"] .wb-tip, #wave-banner:is([data-layout="mini"], [data-layout="stack"]) :is(.wb-title, .wb-tip) { display: none; }
-#wave-banner[data-layout="wide"] { display: grid; grid-template-columns: auto auto auto auto; row-gap: 2px; justify-items: start; }
-#wave-banner[data-layout="wide"] .wb-icon { grid-row: 1 / span 2; width: 36px; height: 36px; }
-#wave-banner[data-layout="wide"] .wb-tip { grid-column: 2 / -1; }
-#wave-banner[data-layout="stack"] { display: grid; grid-template-columns: auto auto; row-gap: 0; column-gap: 8px; justify-items: start; font-size: 14px; line-height: 15px; }
-#wave-banner[data-layout="stack"] .wb-icon { grid-row: 1 / span 2; }
-#wave-banner[data-layout="stack"] .wb-what { display: block; }
-#wave-banner[data-layout="card"] { flex-direction: column; gap: 4px; padding: 10px 8px; white-space: normal; text-align: center; }
-#wave-banner[data-layout="card"] .wb-icon { width: 56px; height: 56px; }
-#wave-banner[data-layout="card"] .wb-name { font-size: 20px; line-height: 24px; }
-#wave-banner[data-layout="card"] .wb-what { display: block; }
 /* B-317: Ankündigung in der Vorschau-Plakette: Pergament mit goldenem Rand, zwei Zeilen, Gegner-Zeichen links, fängt keine Klicks */
 #wave-preview.heavy { position: relative; height: 46px; padding: 0 12px 0 44px; pointer-events: none; font: 15px/20px var(--display);
   color: var(--ink); background: linear-gradient(var(--paper-a), var(--paper-b)); box-shadow: inset 0 0 0 2px var(--gold), 0 4px 0 rgba(30,15,5,.45);
@@ -1210,8 +1201,6 @@ body.fs-gate #rotate-hint { display: grid; }
   #wave-preview.heavy .ww-word { display: inline; }
   #wave-preview.heavy .ww-before { display: none; }
   #wave-preview.heavy .ww-icon { left: 3px; top: 0; width: 16px; height: 16px; }
-  #wave-banner { font-size: 13px; line-height: 16px; gap: 6px; border-radius: 12px; padding: 1px 8px 1px 4px; }
-  #wave-banner .wb-icon { width: 18px; height: 18px; }
   #wave-preview.heavy :is(br, .ww-colon, .ww-gap, .ww-list) { display: none; }
   /* Turm-Ring bleibt ein Ring (Knöpfe 48), Info-Plakette nur bei Bedarf rechts zwischen Knöpfen und Wellenknopf */
   .rbtn { width: 48px; height: 48px; left: -24px; top: -24px; } .rbtn > svg { width: 30px; height: 30px; }

@@ -1,5 +1,5 @@
 // Reine Darstellungs-Helfer fürs HUD (kein DOM).
-import { START_LIVES, MAX_WAVES, ENEMY_TYPES, BOSS_BAR, AUTO_WAVE_SETTING, isBoss, waveSummary, endlessPreview, hordeWave, hordeSupply, WAVE_BANNER, HORDE } from './config.js';
+import { START_LIVES, MAX_WAVES, ENEMY_TYPES, BOSS_BAR, AUTO_WAVE_SETTING, isBoss, waveSummary, endlessPreview, hordeWave, hordeSupply, WAVE_BANNER, HORDE, WIDTH } from './config.js';
 import { ENDLESS } from './config.js'; // B-236: Bonus-Wahl
 import { earlyStartPreview, canBuild } from './game.js';
 import { COLS, ROWS } from './config.js'; // B-313
@@ -134,6 +134,17 @@ export function waveBannerStep(prev, warn, state, dt) {
   if (!warn) return prev && { ...prev, ttl: 0 };
   if (!prev || prev.state !== state || prev.wave !== warn.wave) return { state, wave: warn.wave, ttl: WAVE_BANNER.seconds };
   return { ...prev, ttl: state.paused ? prev.ttl : Math.max(0, prev.ttl - dt) };
+}
+
+// B-317: Seitenränder, in denen die Banner-Karte liegen darf: neben dem Feld (Rechteck in Fenster-px), abzüglich des
+// seitlichen Turm-Überstands. Zu schmale Ränder fallen weg; width = Kartenbreite.
+export function bannerAreas(field, viewport) {
+  const over = WAVE_BANNER.towerOverhang * (field.right - field.left) / WIDTH;
+  return [
+    { left: 0, top: 0, right: field.left - over, bottom: viewport.height },
+    { left: field.right + over, top: 0, right: viewport.width, bottom: viewport.height },
+  ].filter((a) => a.right - a.left >= WAVE_BANNER.minWidth)
+    .map((a) => ({ ...a, width: Math.min(WAVE_BANNER.maxWidth, Math.floor(a.right - a.left) - 6) }));
 }
 
 // B-317: freier Platz für das Banner: erste Lage (von oben, je Höhe von der Mitte aus) innerhalb area, an der eine Fläche

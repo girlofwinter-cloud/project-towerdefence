@@ -27,10 +27,9 @@ after(async () => {
 const cut = (a, b) => a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5;
 
 const CASES = [
-  { name: 'Desktop 1280x720', viewport: { width: 1280, height: 720 }, mobile: false, banner: true, bannerWithBoss: true },
-  { name: 'Handy quer 844x390', viewport: { width: 844, height: 390 }, mobile: true, banner: false, bannerWithBoss: false },
-  { name: 'Handy quer 667x375', viewport: { width: 667, height: 375 }, mobile: true, banner: true, bannerWithBoss: false // die Boss-Leiste belegt dort den einzigen freien Streifen
-    },
+  { name: 'Desktop 1280x720', viewport: { width: 1280, height: 720 }, mobile: false, banner: true },
+  { name: 'Handy quer 844x390', viewport: { width: 844, height: 390 }, mobile: true, banner: false },
+  { name: 'Handy quer 667x375', viewport: { width: 667, height: 375 }, mobile: true, banner: false },
 ];
 
 for (const c of CASES) {
@@ -76,8 +75,8 @@ for (const c of CASES) {
       const r = await page.locator(sel).evaluate((e) => e.getBoundingClientRect().toJSON());
       assert.ok(!r.width || !cut(r, field), `${sel} über dem Spielfeld: ${JSON.stringify(r)}`);
     }
-    const checkBanner = async (expected) => {
-      if (!expected) {
+    const checkBanner = async () => {
+      if (!c.banner) {
         assert.equal(await banner.isVisible(), false, 'kein Banner ohne Platz');
         assert.ok(await warn.evaluate((e) => e.classList.contains('pulse')), 'Plakette hervorgehoben');
         return;
@@ -93,7 +92,7 @@ for (const c of CASES) {
         for (const r of rects) assert.ok(!cut(b, r), `Banner verdeckt ${sel}`);
       }
     };
-    await checkBanner(c.banner);
+    await checkBanner();
     await banner.waitFor({ state: 'hidden', timeout: 10000 });
     // während der Welle davor (Welle 6 läuft) steht die Warnung schon, mit Boss-Leiste darüber kein Überlappen
     await page.evaluate(async () => {
@@ -109,10 +108,67 @@ for (const c of CASES) {
     assert.ok((await warn.textContent()).includes('In 2 Wellen'));
     assert.ok(await warn.evaluate((e) => e.scrollWidth <= e.clientWidth), 'Plakette schneidet nichts ab');
     await page.waitForTimeout(400); // Boss-Leiste eingeblendet
-    await checkBanner(c.bannerWithBoss);
+    await checkBanner();
     await page.evaluate(() => { window.__game().paused = true; });
     await banner.waitFor({ state: 'hidden' });
     assert.deepEqual(errors, []);
     await ctx.close();
+  });
+}
+
+// Banner-Karte gegen jede bebaubare Kachel (samt Turm-Überstand) aller Karten mit Horde
+for (const viewport of [{ width: 1280, height: 720 }, { width: 1920, height: 1080 }]) {
+  test(`Sonderwellen-Banner ${viewport.width}x${viewport.height}: über keiner bebaubaren Kachel`, async () => {
+    const page = await browser.newPage({ viewport });
+    await page.goto(url);
+    await enterGame(page);
+    const maps = await page.evaluate(async () => {
+      const { MAPS } = await import('/src/config.js');
+      return Object.keys(MAPS).filter((id) => MAPS[id].horde);
+    });
+    for (const mapId of maps) {
+      // erst eine andere Ankündigung (Welle 11), dann Welle 7: so erscheint das Banner je Karte neu
+      for (const wave of [9, 5]) {
+        await page.evaluate(async ([id, w]) => {
+          const { createGame } = await import('/src/game.js');
+          Object.assign(window.__game(), createGame({ mapId: id, seed: 1 }), { wave: w });
+        }, [mapId, wave]);
+        await page.waitForTimeout(250);
+      }
+      await page.locator('#wave-banner').waitFor({ state: 'visible' });
+      await page.waitForTimeout(600);
+      const hits = await page.evaluate(async () => {
+        const C = await import('/src/config.js');
+        const { canBuild } = await import('/src/game.js');
+        const s = window.__game();
+        const r = document.getElementById('game').getBoundingClientRect();
+        const k = r.width / C.VIEW_WIDTH;
+        const b = document.getElementById('wave-banner').getBoundingClientRect();
+        const out = [];
+        for (let col = 0; col < C.COLS; col++) for (let row = 0; row < C.ROWS; row++) {
+          if (!canBuild(s, col, row).ok) continue;
+          const left = r.left + (C.FRAME_MARGIN + col * C.TILE - C.WAVE_BANNER.towerOverhang) * k;
+          const right = left + (C.TILE + 2 * C.WAVE_BANNER.towerOverhang) * k;
+          const bottom = r.top + (C.FRAME_MARGIN + (row + 1) * C.TILE) * k;
+          const top = r.top + (C.FRAME_MARGIN + (row - 1) * C.TILE) * k; // Turm ragt nach oben
+          if (b.left < right && left < b.right && b.top < bottom && top < b.bottom) out.push(`${col},${row}`);
+        }
+        return out;
+      });
+      assert.deepEqual(hits, [], mapId);
+    }
+    if (process.env.BANNER_SHOT) {
+      await page.evaluate(async () => {
+        const { createGame, buildTower } = await import('/src/game.js');
+        const s = window.__game();
+        Object.assign(s, createGame({ mapId: 'volcano', seed: 1 }), { gold: 1e5, wave: 9 });
+        await new Promise((r) => setTimeout(r, 250));
+        s.wave = 5;
+        for (const col of [0, 1, 19]) for (let row = 0; row < 14; row++) buildTower(s, 'arrow', col, row);
+      });
+      await page.waitForTimeout(900);
+      await page.screenshot({ path: `${process.env.BANNER_SHOT}/rand-${viewport.width}-volcano.png` });
+    }
+    await page.close();
   });
 }

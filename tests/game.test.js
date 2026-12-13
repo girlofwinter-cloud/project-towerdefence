@@ -4781,7 +4781,7 @@ describe('B-316 Karten-Horde: Randfälle', () => {
 });
 
 // ---------- B-317: Warnung vor Sonderwellen, Gold-Nachschub in der Eiswelt ----------
-import { waveWarningView, waveBannerStep, bannerSpot } from '../src/hud.js';
+import { waveWarningView, waveBannerStep, bannerSpot, bannerAreas } from '../src/hud.js';
 import { WAVE_BANNER } from '../src/config.js';
 describe('B-317 Nachschub und Warnung', () => {
   test('Banner: einmal je Spiel und Sonderwelle, läuft ab, steht in der Pause', () => {
@@ -4888,6 +4888,15 @@ describe('B-317 Nachschub und Warnung', () => {
     assert.ok(spot.left >= 100 && spot.left + 150 <= 300 && spot.top >= 0 && spot.top + 30 <= 40, JSON.stringify(spot));
     assert.equal(bannerSpot(area, { width: 250, height: 30 }, blocked), null, 'zu breit');
     assert.equal(bannerSpot(area, { width: 150, height: 50 }, []), null, 'zu hoch');
+  });
+
+  test('Banner nur im Seitenrand: Turm-Überstand bleibt frei, schmale Ränder (Handy) fallen weg', () => {
+    const desktop = bannerAreas({ left: 209, right: 1071 }, { width: 1280, height: 720 });
+    assert.equal(desktop.length, 2);
+    assert.ok(desktop[0].right < 209 - 14 && desktop[1].left > 1071 + 14);
+    assert.ok(desktop.every((a) => a.width >= 144 && a.width <= 220));
+    assert.deepEqual(bannerAreas({ left: 112, right: 555 }, { width: 667, height: 375 }), []);
+    assert.deepEqual(bannerAreas({ left: 143, right: 701 }, { width: 844, height: 390 }), []);
   });
 
   test('jede Sonderwelle hat ein Zeichen ihres Schwerpunkts und einen kurzen Tipp', () => {

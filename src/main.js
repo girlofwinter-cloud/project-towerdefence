@@ -7,7 +7,7 @@ import {
 import { chooseBonus, abilityCooldown } from './game.js'; // B-236: Bonus-Wahl im Endlos-Modus
 import { onSnow, renderView, drawTower, paintedStatus, paintedImage, setPaintedExtent, flagBoxes, drawSideMotion, setFlagCompact, loadingFill } from './render.js';
 import { drawEnemyIcon } from './render-enemies.js';
-import { abilityView, overheatNote, startButtonView, waveHudView, wavePreviewText, waveWarningView, waveBannerStep, bannerSpot, waveProgress, loadAutoWave, saveAutoWave, goldGoalView, goldMissedText } from './hud.js';
+import { abilityView, overheatNote, startButtonView, waveHudView, wavePreviewText, waveWarningView, waveBannerStep, bannerSpot, bannerAreas, waveProgress, loadAutoWave, saveAutoWave, goldGoalView, goldMissedText } from './hud.js';
 import { bonusCardsView } from './hud.js'; // B-236
 import { endlessWaveEndText } from './hud.js'; // B-251
 import { drawIcon } from './render-icons.js';
@@ -1059,9 +1059,8 @@ function paintWaveIcon(canvasEl, type, size) {
   drawEnemyIcon(c, type, size);
 }
 
-// B-317: Banner nur außerhalb des Spielfelds (verdeckt weder Türme noch den Bauhinweis). Varianten in dieser Reihenfolge:
-// niedrig und breit im oberen Band, sonst als Karte im Seitenrand. Passt keine, hebt stattdessen die Plakette kurz hervor.
-const BANNER_LAYOUTS = [['wide', 'top'], ['strip', 'top'], ['card', 'left'], ['card', 'right'], ['mini', 'top'], ['stack', 'top']];
+// B-317: Banner nur als Karte im Seitenrand außerhalb des Spielfelds (verdeckt weder Türme noch den Bauhinweis). Ist dort
+// kein Platz (Handy), hebt stattdessen die Plakette kurz hervor.
 const BANNER_BLOCKERS = ['#hud-bar', '#menu-maps', '#nm-plaque', '#gold-goal', '.top-buttons', '#fullscreen', '#abilities .ab', '#start-wave',
   '#auto-wave', '#wave-preview', '#boss-bars', '#message', '.map-pick', '#tower-info:not([hidden]) .ring-info'];
 
@@ -1072,20 +1071,10 @@ function fieldRect() {
 }
 
 function placeBanner(el) {
-  const field = fieldRect();
-  const vw = window.innerWidth, vh = window.innerHeight;
-  const areas = {
-    top: { left: 0, top: 0, right: vw, bottom: field.top },
-    left: { left: 0, top: 0, right: field.left, bottom: vh },
-    right: { left: field.right, top: 0, right: vw, bottom: vh },
-  };
   const blocked = BANNER_BLOCKERS.flatMap((sel) => [...document.querySelectorAll(sel)])
     .filter((e) => e.checkVisibility()).map((e) => e.getBoundingClientRect()).filter((r) => r.width > 0 && r.height > 0);
-  for (const [layout, side] of BANNER_LAYOUTS) {
-    const area = areas[side];
-    if (layout === 'card' && area.right - area.left < 150) continue;
-    el.dataset.layout = layout;
-    el.style.width = layout === 'card' ? `${Math.min(220, Math.floor(area.right - area.left) - 6)}px` : '';
+  for (const area of bannerAreas(fieldRect(), { width: window.innerWidth, height: window.innerHeight })) {
+    el.style.width = `${area.width}px`;
     // offsetWidth/Height statt getBoundingClientRect: unabhängig von der Einblende-Bewegung
     const spot = bannerSpot(area, { width: el.offsetWidth, height: el.offsetHeight }, blocked);
     if (spot) {

@@ -1340,7 +1340,9 @@ export const AUTO_WAVE_DELAY = 5;
 export const AUTO_WAVE_SETTING = { storageKey: 'td-auto-wave', defaultOn: true };
 
 // B-317: großes Banner beim ersten Erscheinen der Sonderwellen-Warnung, so viele Sekunden (ohne Pausenzeit)
-export const WAVE_BANNER = { seconds: 5 };
+// Karte nur im Seitenrand neben dem Feld (min/maxWidth in Fenster-px); towerOverhang: so weit ragen Türme seitlich über ihr
+// Feld hinaus (Feld-px bei 1x), diesen Streifen lässt die Karte frei
+export const WAVE_BANNER = { seconds: 5, towerOverhang: 16, minWidth: 150, maxWidth: 220 };
 
 // B-123: Münz-Explosion an der Goldanzeige beim Frühstart-Bonus (Darstellung, in CSS-px und Sekunden)
 export const COIN_BURST = { count: 12, minDist: 35, maxDist: 75, fall: 40, duration: 1.0, stagger: 0.25 };
