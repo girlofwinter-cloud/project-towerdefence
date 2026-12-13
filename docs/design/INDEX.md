@@ -67,7 +67,7 @@ Delta auf 2j (Verbrannte Erde und Asche, Drache aufgerichtet +35 %, Riesenfeuer)
 Szene `weltkarte-scene.svg` (ohne Miniaturen; 3 Abzweigungen, 4 Inselplätze), Ortsminiaturen `orte/<id>.svg` + `orte/<id>-nacht.svg` (meadow, ice, volcano, graveyard, fork, mine, coast, pirates, race = Grand-Prix-Insel, xmas, frei-insel), Delta `weltkarte-akt2-delta.svg`, Wolkenbänke `nebel-`/`fluch-<anker>.svg` (bei `frei-ost|sued|west` nur dünner Dunst, dazu "?"-Schild `orte/frei-insel.svg`), Dunst `dunst-insel(-nacht).svg`, `feuer-stoss.svg`, `weltkarte-motion.json`, `data.json`, `figures/` (siegesfahne, wagen, leuchtfeuer, drache, rauch), Generator `weltkarte-quelle/`, Zeichenflächen `flaeche/`; Bauvorlage `elemente/Start-Weltkarte.md`; Fläche https://claude.ai/artifact/BcMUdU6WWFHdhrKGBWgWhN (Reihe V3 abgenommen 12.12., Reihe V3b = Erweiterbarkeit, wartet auf Abnahme). Neuer Ort: Abschnitt "Erweiterbarkeit" der Bauvorlage.
 
 ## 2m. Erzählerin Alva (B-329, Halbfigur für Gespräche): `docs/design/export/erzaehlerin/`
-- `alva-freundlich.svg`, Proben im Spiel, Auftrag für weitere Ausdrücke.
+- Drei Ausdrücke (`alva-freundlich|besorgt|jubelnd.svg`), Proben im Spiel.
 
 ## 3. Karten-Referenz (Maßstab): `docs/design/karten-referenz/`
 `STILREGELN.md` + `wiese.jpg`, `wiese-albtraum.jpg`, `nachtfriedhof.jpg`, `grandprix-albtraum.jpg`. Original-HTMLs in Claude Design nie ganz lesen.

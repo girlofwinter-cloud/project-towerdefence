@@ -1410,3 +1410,6 @@ npm test: 1187 grün.
 
 ## 2026-12-13 · B-329 · Alva erklärt neue Gegner (orchestrator)
 - Entschieden (Mensch): Alva erklärt neue Gegner und Bosse (was er kann, was hilft), zwischen den Wellen. Brief ergänzt.
+
+## 2026-12-13 · designer · Alva: drei Ausdrücke fertig (B-329)
+- Endfassung von Codex gesichert: freundlich und besorgt mit Hand am Gürtel, jubelnd mit erhobener Hand. Kein Spielcode.
