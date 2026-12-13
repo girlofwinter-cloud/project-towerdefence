@@ -1,7 +1,7 @@
 // Manta Bay Albtraum "Nachtrennen an der Bucht": Delta auf die Normal-Szene. Reine Funktionen (kein DOM), Entwurfs-px.
 // 1) nachtFarben: alle Farben der Normal-Szene in die Nacht. 2) Lichtebenen an festen Ankern einfügen. 3) Bewegtes als Figuren.
 import { LAGER } from './links-oben.mjs';
-export const P = { boden: '#0f2140', wasser: '#0b2a4a', asphalt: '#363d62', gold: '#ffbd36', tuerkis: '#4de6cb', pink: '#ff4fa3', licht: '#fff8dc', ink: '#0a1226' };
+export const P = { boden: '#0f2140', wasser: '#0b2a4a', asphalt: '#2f3557', gold: '#ffbd36', tuerkis: '#4de6cb', pink: '#ff4fa3', licht: '#fff8dc', ink: '#0a1226' };
 const n = (v) => Math.round(v * 10) / 10;
 
 // ---------- Farben ----------
@@ -270,7 +270,7 @@ for (const [i, src, aim, w] of [[1, [316, 44], [478, 112], 82], [2, [462, 624], 
   [4, [870, 312], [770, 446], 84], [5, [1098, 584], [942, 452], 84], [6, [1104, 196], [996, 96], 76]]) KEGEL.push({ id: `mast-${i}`, src, aim, w, col: '#fff1c4', mast: true });
 export const SCHATTEN = { farbe: '#02040f', grund: 0.56, leute: 0.18, loch: 0.96 };
 // Korridor entlang der Fahrbahn (voll hell) und Boxengasse; weich = halbdunkler Saum
-export const STRECKE = { breit: 90, saum: 126, wasch: 0.04, box: 'M-700 512H348L372 540L356 636H-700Z' };
+export const STRECKE = { breit: 90, saum: 126, wasch: 0.015, box: 'M-700 512H348L372 540L356 636H-700Z' };
 const keil = ({ src: [sx, sy], aim: [ax, ay], w }) => {
   const l = Math.hypot(ax - sx, ay - sy), nx = -(ay - sy) / l, ny = (ax - sx) / l, e = 1.08;
   const bx = sx + (ax - sx) * e, by = sy + (ay - sy) * e;
@@ -328,15 +328,15 @@ export function scheinwerferEbene({ pre = 'nk', dreh = () => '', box = [-700, -3
   const bew = (k, body) => (k.sweep ? `<g ${dreh(k)}>${body}</g>` : body);
   let defs = `<radialGradient id="${pre}-loch"><stop offset="0" stop-color="#000"/><stop offset="0.6" stop-color="#000" stop-opacity="0.9"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>`;
   KEGEL.forEach((k, i) => {
-    defs += `<linearGradient id="${pre}-k${i}" gradientUnits="userSpaceOnUse" x1="${k.src[0]}" y1="${k.src[1]}" x2="${k.aim[0]}" y2="${k.aim[1]}"><stop offset="0" stop-color="${k.col}" stop-opacity="${k.mast ? 0.42 : 0.5}"/><stop offset="1" stop-color="${k.col}" stop-opacity="0.07"/></linearGradient>`;
+    defs += `<linearGradient id="${pre}-k${i}" gradientUnits="userSpaceOnUse" x1="${k.src[0]}" y1="${k.src[1]}" x2="${k.aim[0]}" y2="${k.aim[1]}"><stop offset="0" stop-color="${k.col}" stop-opacity="${k.mast ? 0.34 : 0.5}"/><stop offset="1" stop-color="${k.col}" stop-opacity="0.07"/></linearGradient>`;
   });
   const korr = (col, saum, kern) => `<path d="${strecke}" fill="none" stroke="${col}" stroke-width="${STRECKE.saum}" stroke-linejoin="round" opacity="${saum}"/><path d="${strecke}" fill="none" stroke="${col}" stroke-width="${STRECKE.breit}" stroke-linejoin="round" opacity="${kern}"/>`
     + `<path d="${STRECKE.box}" fill="${col}" opacity="${kern}"/>`;
-  const hole = korr('#000', 0.25, 0.66) + `<ellipse cx="228" cy="724" rx="230" ry="110" fill="url(#${pre}-loch)" opacity="0.6"/>` + KEGEL.map((k) => bew(k, `<path d="${keil(k)}" fill="#000" opacity="0.55"/>` + fleck(k, `url(#${pre}-loch)`, 1, SCHATTEN.loch))).join('')
+  const hole = korr('#000', 0.18, 0.5) + `<ellipse cx="228" cy="724" rx="230" ry="110" fill="url(#${pre}-loch)" opacity="0.6"/>` + KEGEL.map((k) => bew(k, `<path d="${keil(k)}" fill="#000" opacity="0.55"/>` + fleck(k, `url(#${pre}-loch)`, 1, SCHATTEN.loch))).join('')
     + BOOTE_HELL.map(([bx, by, r]) => `<circle cx="${bx}" cy="${by}" r="${r}" fill="url(#${pre}-loch)"/>`).join('');
   defs += `<mask id="${pre}-m" maskUnits="userSpaceOnUse" ${all}><rect ${all} fill="#fff"/>${hole}</mask>`;
   defs += `<radialGradient id="${pre}-licht"><stop offset="0" stop-color="#fff"/><stop offset="0.68" stop-color="#fff" stop-opacity="0.92"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>`;
-  defs += `<mask id="${pre}-h" maskUnits="userSpaceOnUse" ${all}><rect ${all} fill="#000"/>` + (strecke ? korr('#fff', 0.15, 0.5) : '') + KEGEL.map((k) => bew(k, `<path d="${keil(k)}" fill="#fff" opacity="0.28"/>` + fleck(k, `url(#${pre}-licht)`, 0.96))).join('') + '</mask>';
+  defs += `<mask id="${pre}-h" maskUnits="userSpaceOnUse" ${all}><rect ${all} fill="#000"/>` + (strecke ? korr('#fff', 0.1, 0.36) : '') + KEGEL.map((k) => bew(k, `<path d="${keil(k)}" fill="#fff" opacity="0.28"/>` + fleck(k, `url(#${pre}-licht)`, 0.96))).join('') + '</mask>';
   if (hell) defs += hell.defs;
   const licht = hell ? `<g class="nk-hell" mask="url(#${pre}-h)">${hell.koerper}</g>` : '';
   const schatten = `<g mask="url(#${pre}-m)"><rect ${all} fill="${SCHATTEN.farbe}" opacity="${SCHATTEN.grund}"/>`
