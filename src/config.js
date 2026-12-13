@@ -261,24 +261,7 @@ const VOLCANO_HORDE = {
   bosses: { 10: ['boss', 'necro'] }, // ein Oger-König und eine Nekromantin
 };
 
-// B-319: Horden der übrigen Karten (Werte ungetestet, Spieltest des Menschen). focus: Schwerpunkt der Karte, je Karte ein anderer.
-// Wiese "Räuberbande": viele Goblins
-const MEADOW_HORDE = {
-  focus: 'grunt',
-  normal: {
-    factors: { grunt: 1.5, runner: 0.6, tank: 0.9, shielded: 0.5 },
-    fill: ['grunt'], trim: ['runner', 'tank'],
-  },
-  pool: [
-    { home: 7, name: 'Goblinheer', factors: { grunt: 2, runner: 0.2, tank: 0.5 }, atLeast: { grunt: 40 }, fill: ['grunt'], trim: ['runner', 'tank'] },
-    { home: 11, name: 'Räuberbande', factors: { grunt: 1.4, runner: 1.2, tank: 0.5 }, atLeast: { grunt: 45 }, fill: ['grunt', 'grunt', 'runner'], trim: ['tank'] },
-    { home: 14, name: 'Trollbrücke', factors: { grunt: 0.2, runner: 0.2, tank: 1.6 }, atLeast: { tank: 9 }, fill: ['tank'], trim: ['grunt', 'runner', 'bat'] },
-    { home: 18, name: 'Fledermausnacht', factors: { grunt: 0.25, runner: 0.25, bat: 5 }, atLeast: { bat: 45 }, fill: ['bat', 'tank'], trim: ['grunt', 'runner'] },
-    { home: 11, name: 'Dorfsturm', factors: { grunt: 1.3, runner: 0.2, tank: 0.5, shielded: 2 }, atLeast: { grunt: 30, shielded: 8 }, fill: ['grunt', 'shielded'], trim: ['runner', 'tank'] },
-    { home: 11, name: 'Kräuterhexen', factors: { grunt: 0.4, runner: 0.2, tank: 0.7, healer: 3 }, atLeast: { healer: 14 }, fill: ['healer', 'healer', 'tank'], trim: ['grunt', 'runner', 'tank'] },
-  ],
-};
-
+// B-319: Horden der übrigen Karten (Werte ungetestet, Spieltest des Menschen). Die Wiese bleibt klassisch ohne Horde (Mensch 13.12.). focus: Schwerpunkt der Karte, je Karte ein anderer.
 // Erntefest "Käferplage": Panzerkäfer in der schweren Kolonne unten (lanes)
 const FORK_HORDE = {
   focus: 'beetle',
@@ -290,7 +273,7 @@ const FORK_HORDE = {
   pool: [
     { home: 7, name: 'Käferplage', factors: { grunt: 0.3, runner: 0.4, tank: 0.5 }, atLeast: { beetle: 16 }, fill: ['beetle'], trim: ['grunt', 'runner', 'tank'] },
     { home: 11, name: 'Maisdiebe', factors: { grunt: 0.3, runner: 2, tank: 0.5 }, atLeast: { runner: 36 }, fill: ['runner', 'tank'], trim: ['grunt', 'tank'] },
-    { home: 14, name: 'Scheunentrolle', factors: { grunt: 0.2, runner: 0.2, tank: 1.6 }, atLeast: { tank: 11 }, fill: ['tank'], trim: ['grunt', 'runner', 'bat'] },
+    { home: 14, name: 'Scheunentrolle', factors: { grunt: 0.15, runner: 0.15, tank: 1.6 }, atLeast: { tank: 11 }, fill: ['tank'], trim: ['grunt', 'runner', 'bat'] },
     { home: 18, name: 'Kartoffelkäfer', factors: { grunt: 0.2, runner: 0.2, tank: 0.6, beetle: 3 }, atLeast: { beetle: 36 }, fill: ['beetle'], trim: ['grunt', 'runner', 'tank'] },
     { home: 11, name: 'Strohschilde', factors: { grunt: 0.25, runner: 0.25, tank: 0.6, shielded: 3 }, atLeast: { shielded: 16 }, fill: ['shielded'], trim: ['grunt', 'runner', 'tank'] },
     { home: 11, name: 'Krähenschwarm', factors: { grunt: 0.25, runner: 0.25, bat: 5 }, atLeast: { bat: 30 }, fill: ['bat', 'beetle'], trim: ['grunt', 'runner'] },
@@ -310,7 +293,7 @@ const PIRATE_HORDE = {
     { home: 11, name: 'Entermannschaft', factors: { grunt: 1.6, runner: 0.6, tank: 0.5 }, atLeast: { grunt: 45 }, fill: ['grunt'], trim: ['runner', 'tank'] },
     { home: 14, name: 'Beutezug', factors: { grunt: 0.2, runner: 2.2, tank: 0.5 }, atLeast: { runner: 50 }, fill: ['runner', 'tank'], trim: ['grunt', 'tank'] },
     { home: 18, name: 'Voodoozauber', factors: { grunt: 0.2, runner: 0.2, tank: 0.8, mage: 4, healer: 2 }, atLeast: { mage: 18, healer: 6 }, fill: ['mage', 'healer', 'tank'], trim: ['grunt', 'runner', 'tank'] },
-    { home: 11, name: 'Kielholer', factors: { grunt: 0.2, runner: 0.2, tank: 1.6 }, atLeast: { tank: 11 }, fill: ['tank'], trim: ['grunt', 'runner', 'bat'] },
+    { home: 11, name: 'Kielholer', factors: { grunt: 0.15, runner: 0.15, tank: 1.6 }, atLeast: { tank: 11 }, fill: ['tank'], trim: ['grunt', 'runner', 'bat'] },
     { home: 11, name: 'Papageienschwarm', factors: { grunt: 0.25, runner: 0.25, bat: 5 }, atLeast: { bat: 30 }, fill: ['bat', 'tank'], trim: ['grunt', 'runner'] },
   ],
 };
@@ -325,26 +308,25 @@ const XMAS_HORDE = {
   pool: [
     { home: 7, name: 'Lichterzauber', factors: { grunt: 0.2, runner: 0.2, tank: 0.8 }, atLeast: { wisp: 20 }, fill: ['wisp', 'tank'], trim: ['grunt', 'runner', 'tank'] },
     { home: 11, name: 'Geschenkediebe', factors: { grunt: 0.2, runner: 2, tank: 0.5 }, atLeast: { runner: 36 }, fill: ['runner', 'tank'], trim: ['grunt', 'tank'] },
-    { home: 14, name: 'Schneetrolle', factors: { grunt: 0.2, runner: 0.2, tank: 1.6 }, atLeast: { tank: 11 }, fill: ['tank'], trim: ['grunt', 'runner', 'bat'] },
+    { home: 14, name: 'Schneetrolle', factors: { grunt: 0.15, runner: 0.15, tank: 1.6 }, atLeast: { tank: 11 }, fill: ['tank'], trim: ['grunt', 'runner', 'bat'] },
     { home: 18, name: 'Sternschnuppen', factors: { grunt: 0.2, runner: 1.2, tank: 0.6, wisp: 4 }, atLeast: { wisp: 30, runner: 30 }, fill: ['wisp', 'runner', 'tank'], trim: ['grunt', 'tank'] },
     { home: 11, name: 'Lebkuchenheer', factors: { grunt: 1.6, runner: 0.5, tank: 0.5 }, atLeast: { grunt: 45 }, fill: ['grunt'], trim: ['runner', 'tank'] },
     { home: 11, name: 'Nussknackergarde', factors: { grunt: 0.25, runner: 0.25, tank: 0.6, shielded: 3 }, atLeast: { shielded: 16 }, fill: ['shielded'], trim: ['grunt', 'runner', 'tank'] },
   ],
 };
 
-// Nachtfriedhof "Totenklage": Klagegeister und Totengräber (keine Glutlinge und Fledermäuse, excludeEnemies)
+// Nachtfriedhof "Untote Scharen": viele Goblins; Klagegeister und Totengräber kommen in ihrer üblichen Anzahl (applyHorde)
 const GRAVEYARD_HORDE = {
-  focus: 'wail',
-  // ohne atLeast für Klagegeister und Totengräber: sie kommen weiter erst ab ihrer Startwelle (NEW_ENEMY_WAVES)
+  focus: 'grunt',
   normal: {
-    factors: { grunt: 0.8, runner: 0.8, wail: 2, digger: 1.5 }, atLeast: { wisp: 3 },
-    fill: ['grunt', 'wisp'], trim: ['grunt', 'tank'],
+    factors: { grunt: 1.5, runner: 0.6, tank: 0.9 }, atLeast: { wisp: 3 },
+    fill: ['grunt'], trim: ['runner', 'tank'],
   },
   bosses: { 10: ['boss', 'necro'] }, // ein Oger-König und eine Nekromantin
   pool: [
-    { home: 7, name: 'Grabräuber', factors: { grunt: 0.3, runner: 0.3, tank: 0.6 }, atLeast: { digger: 9 }, fill: ['digger', 'grunt'], trim: ['runner', 'tank', 'grunt'] },
-    { home: 11, from: 11, name: 'Klagechor', factors: { grunt: 0.15, runner: 0.15, tank: 0.8 }, atLeast: { wail: 10 }, fill: ['tank'], trim: ['grunt', 'runner', 'tank'] },
-    { home: 14, name: 'Moorleichen', factors: { grunt: 0.2, runner: 0.2, tank: 1.6 }, atLeast: { tank: 11 }, fill: ['tank'], trim: ['grunt', 'runner'] },
+    { home: 7, name: 'Auferstandene', factors: { grunt: 2, runner: 0.2, tank: 0.5 }, atLeast: { grunt: 40 }, fill: ['grunt'], trim: ['runner', 'tank'] },
+    { home: 11, name: 'Leichenzug', factors: { grunt: 0.2, runner: 0.2, tank: 0.7, healer: 3 }, atLeast: { healer: 16 }, fill: ['healer', 'healer', 'tank'], trim: ['grunt', 'runner', 'tank'] },
+    { home: 14, name: 'Moorleichen', factors: { grunt: 0.15, runner: 0.15, tank: 1.6 }, atLeast: { tank: 11 }, fill: ['tank'], trim: ['grunt', 'runner'] },
     { home: 18, name: 'Geisterstunde', factors: { grunt: 0.2, runner: 0.2, tank: 0.7, wisp: 5 }, atLeast: { wisp: 30 }, fill: ['wisp', 'tank'], trim: ['grunt', 'runner', 'tank'] },
     { home: 11, name: 'Totenwache', factors: { grunt: 0.25, runner: 0.25, tank: 0.6, shielded: 3 }, atLeast: { shielded: 16 }, fill: ['shielded'], trim: ['grunt', 'runner', 'tank'] },
     { home: 11, name: 'Hexensabbat', factors: { grunt: 0.25, runner: 0.25, tank: 0.8, mage: 3 }, atLeast: { mage: 14 }, fill: ['mage', 'tank'], trim: ['grunt', 'runner'] },
@@ -361,7 +343,7 @@ const RACE_HORDE = {
   pool: [
     { home: 7, name: 'Startfeld', factors: { grunt: 0.2, runner: 2, tank: 0.5 }, atLeast: { runner: 36 }, fill: ['runner', 'tank'], trim: ['grunt', 'tank'] },
     { home: 11, name: 'Windschatten', factors: { grunt: 0.2, runner: 2.4, tank: 0.6 }, atLeast: { runner: 60 }, fill: ['runner', 'tank'], trim: ['grunt', 'tank'] },
-    { home: 14, name: 'Schwertransport', factors: { grunt: 0.2, runner: 0.2, tank: 1.6 }, atLeast: { tank: 11 }, fill: ['tank'], trim: ['grunt', 'runner', 'bat'] },
+    { home: 14, name: 'Schwertransport', factors: { grunt: 0.15, runner: 0.15, tank: 1.6 }, atLeast: { tank: 11 }, fill: ['tank'], trim: ['grunt', 'runner', 'bat'] },
     { home: 18, name: 'Schlussspurt', factors: { grunt: 0.2, runner: 2, tank: 0.8, ember: 4 }, atLeast: { runner: 70, ember: 16 }, fill: ['runner', 'ember', 'tank'], trim: ['grunt'] },
     { home: 11, name: 'Leitplanken', factors: { grunt: 0.25, runner: 0.25, tank: 0.6, shielded: 3 }, atLeast: { shielded: 16 }, fill: ['shielded'], trim: ['grunt', 'runner', 'tank'] },
     { home: 11, name: 'Abgaswolke', factors: { grunt: 0.25, runner: 0.25, bat: 5 }, atLeast: { bat: 30 }, fill: ['bat', 'tank'], trim: ['grunt', 'runner'] },
@@ -378,10 +360,10 @@ const MINE_HORDE = {
   supply: HEAVY_SUPPLY,
   bosses: { 15: ['boss', 'boss'] }, // zwei Oger-Könige statt der Nekromantin
   pool: [
-    { home: 7, name: 'Trollstollen', factors: { grunt: 0.2, runner: 0.2, tank: 1.7 }, atLeast: { tank: 7 }, fill: ['tank'], trim: ['grunt', 'runner', 'bat', 'tank'] },
+    { home: 7, name: 'Trollstollen', factors: { grunt: 0.15, runner: 0.15, tank: 1.7 }, atLeast: { tank: 7 }, fill: ['tank'], trim: ['grunt', 'runner', 'bat', 'tank'] },
     { home: 11, name: 'Grubenwache', factors: { grunt: 0.25, runner: 0.25, tank: 0.8, shielded: 3 }, atLeast: { shielded: 16 }, fill: ['shielded', 'tank'], trim: ['grunt', 'runner'] },
     { home: 14, name: 'Stollenkäfer', factors: { grunt: 0.25, runner: 0.25, tank: 0.7, beetle: 3 }, atLeast: { beetle: 24 }, fill: ['beetle', 'tank'], trim: ['grunt', 'runner'] },
-    { home: 18, name: 'Bergrutsch', factors: { grunt: 0.2, runner: 0.2, tank: 1.5 }, atLeast: { tank: 18 }, fill: ['tank'], trim: ['grunt', 'runner', 'bat', 'tank'] },
+    { home: 18, name: 'Bergrutsch', factors: { grunt: 0.15, runner: 0.15, tank: 1.5 }, atLeast: { tank: 18 }, fill: ['tank'], trim: ['grunt', 'runner', 'bat', 'tank'] },
     { home: 11, name: 'Grubengeister', factors: { grunt: 0.25, runner: 0.25, tank: 0.7, wisp: 5 }, atLeast: { wisp: 24 }, fill: ['wisp', 'tank'], trim: ['grunt', 'runner'] },
     { home: 11, name: 'Höhlenflatterer', factors: { grunt: 0.25, runner: 0.25, bat: 5 }, atLeast: { bat: 30 }, fill: ['bat', 'tank'], trim: ['grunt', 'runner'] },
   ],
@@ -399,7 +381,7 @@ const COAST_HORDE = {
     { home: 11, name: 'Sturmflut', factors: { grunt: 1.6, runner: 0.6, tank: 0.5 }, atLeast: { grunt: 45 }, fill: ['grunt'], trim: ['runner', 'tank'] },
     { home: 14, name: 'Kaperfahrt', factors: { grunt: 0.2, runner: 2.2, tank: 0.5 }, atLeast: { runner: 50 }, fill: ['runner', 'tank'], trim: ['grunt', 'tank'] },
     { home: 18, name: 'Rettungsflotte', factors: { grunt: 0.3, runner: 0.2, tank: 0.8, healer: 5 }, atLeast: { healer: 26 }, fill: ['healer', 'healer', 'tank'], trim: ['grunt', 'runner', 'tank'] },
-    { home: 11, name: 'Rammböcke', factors: { grunt: 0.2, runner: 0.2, tank: 1.6 }, atLeast: { tank: 11 }, fill: ['tank'], trim: ['grunt', 'runner', 'bat'] },
+    { home: 11, name: 'Rammböcke', factors: { grunt: 0.15, runner: 0.15, tank: 1.6 }, atLeast: { tank: 11 }, fill: ['tank'], trim: ['grunt', 'runner', 'bat'] },
     { home: 11, name: 'Nebelzauberer', factors: { grunt: 0.25, runner: 0.25, tank: 0.8, mage: 3 }, atLeast: { mage: 14 }, fill: ['mage', 'tank'], trim: ['grunt', 'runner'] },
   ],
 };
@@ -413,7 +395,7 @@ const MANTA_HORDE = {
   },
   pool: [
     { home: 7, name: 'Möwenschreck', factors: { grunt: 0.2, runner: 0.2, tank: 0.6 }, atLeast: { bat: 30 }, fill: ['bat', 'tank'], trim: ['grunt', 'runner'] },
-    { home: 11, name: 'Brandungstrolle', factors: { grunt: 0.2, runner: 0.2, tank: 1.6 }, atLeast: { tank: 11 }, fill: ['tank'], trim: ['grunt', 'runner', 'bat'] },
+    { home: 11, name: 'Brandungstrolle', factors: { grunt: 0.15, runner: 0.15, tank: 1.6 }, atLeast: { tank: 11 }, fill: ['tank'], trim: ['grunt', 'runner', 'bat'] },
     { home: 14, name: 'Rochenflug', factors: { grunt: 0.2, runner: 1.4, bat: 5 }, atLeast: { bat: 40, runner: 25 }, fill: ['bat', 'runner', 'tank'], trim: ['grunt', 'tank'] },
     { home: 18, name: 'Flughundwolke', factors: { grunt: 0.2, runner: 0.2, bat: 8 }, atLeast: { bat: 80 }, fill: ['bat', 'tank'], trim: ['grunt', 'runner'] },
     { home: 11, name: 'Krabbenmarsch', factors: { grunt: 0.25, runner: 0.25, tank: 0.7, beetle: 3 }, atLeast: { beetle: 22 }, fill: ['beetle'], trim: ['grunt', 'runner', 'tank'] },
@@ -430,13 +412,12 @@ const MANTA_HORDE = {
 //   lava, hazards    Lava im Feld bzw. Gefahr (Hai) auf Brückenkacheln
 //   obstacleGroups   benannte Hindernisgruppen (große Bauten der Szene, Weihnachtsdorf), obstacles = Vereinigung plus Einzelne
 //   horde            eigene Horde ab HORDE.from (B-316): focus (Schwerpunkt), newEnemyScale (ersetzt den der Karte, nicht im Endlos-Modus), normal und
-//                    pool (Vorrat an Sonderwellen mit name, home und optional from = früheste Welle) wie Wellen-Themen (factors, atLeast, fill, trim),
+//                    pool (Vorrat an Sonderwellen mit name und home) wie Wellen-Themen (factors, atLeast, fill, trim),
 //                    bosses[n] = Boss-Liste, supply = Gold-Nachschub je Sonderwellen-Platz (B-317)
 //   balanceLike      Karte, deren Skript-Werte in den Balancing-Simulationen mitgelten (z. B. für eine Kopie, tests/balance/sim.js)
 export const MAPS = {
   meadow: {
     name: 'Wiese',
-    horde: MEADOW_HORDE, // B-319
     waypoints: [
       [-1, 2],
       [5, 2],
@@ -1784,13 +1765,7 @@ export function hordeDraw(mapId, seed) {
     const rand = mulberry32((seed ^ 0x318) >>> 0);
     for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
   }
-  const draw = pool.slice(0, HORDE.slots.length);
-  // from: früheste Welle des Eintrags; liegt der erste Platz davor, tauscht er mit dem nächsten Eintrag ohne solche Grenze
-  if (draw[0]?.from > HORDE.slots[0]) {
-    const i = draw.findIndex((e) => !(e.from > HORDE.slots[0]));
-    [draw[0], draw[i]] = [draw[i], draw[0]];
-  }
-  return draw;
+  return pool.slice(0, HORDE.slots.length);
 }
 
 // B-316: Sonderwelle der Karten-Horde ({ name, factors, ... }) oder null. seed (B-318): Ziehung des Spiels.
@@ -1834,6 +1809,8 @@ function applyHorde(reference, source, theme, bossList, wave, mods) {
   const normals = (list) => list.filter((e) => !isBoss(e));
   const bosses = bossList ?? source.filter((e) => isBoss(e)).map((e) => e.type);
   const { order, counts } = themeCounts(reference, normals(source), bosses, theme, HORDE.hpBand);
+  // kartenexklusive Typen (Klagegeister, Totengräber) behalten exakt ihre Anzahl aus newEnemyCount, auch in Sonderwellen
+  for (const type of order) if (NEW_ENEMY_WAVES[type]?.maps) counts[type] = source.filter((e) => e.type === type).length;
   const types = hordeOrder(order, counts);
   const lastAt = (list) => normals(list).reduce((m, e) => Math.max(m, e.at), 0);
   const duration = Math.max(lastAt(reference), (types.length - 1) * HORDE.minGap);

@@ -402,4 +402,5 @@ Sieg auf der Event-Karte im Zeitfenster schaltet den Satz dauerhaft frei (`SKIN_
 - Status: offen (nach B-318)
 - Idee: Mensch 13.12.: alle übrigen Karten bekommen Schwerpunkt, Sonderwellen-Vorrat und angepasste Bosse wie in B-316, auch im Albtraum.
 - Akzeptanz: jede Karte klar eigener Charakter; Wellen 1-5 unverändert; Mensch testet.
+- Wiese bleibt klassisch (Mensch 13.12.).
 - Tests: je Karte per Schleife über MAPS.
