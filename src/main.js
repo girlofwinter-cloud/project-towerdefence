@@ -1384,7 +1384,7 @@ function frame(now) {
   // Töne: Ereignisse immer erkennen (sonst käme nach dem Einschalten ein Schwall), nur bei Ton an abspielen
   for (const ev of collectSounds(soundTracker, state, now / 1000)) if (ui.soundOn) playSound(ev);
   // B-116/B-118: Musik der Karte laden/starten und je nach Spielstatus ein- oder ausblenden
-  // B-284: Startbildschirm offen in der Albtraum-Ansicht -> düstere Menümusik, sonst Titel der Wiese
+  // Auf dem Startbildschirm bestimmt die Ansicht, welche Menümusik läuft.
   const menu = !startScreen.isOpen() ? null : startScreen.view() === 'nightmare' ? 'nightmare' : 'normal';
   updateMusic({ status: state.status, paused: state.paused, mapId: state.mapId, mode: state.mode, menu, event: inSkinWindow('weihnacht') });
   ui.messageTtl -= dt;
