@@ -27,9 +27,10 @@ after(async () => {
 const cut = (a, b) => a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5;
 
 const CASES = [
-  { name: 'Desktop 1280x720', viewport: { width: 1280, height: 720 }, mobile: false },
-  { name: 'Handy quer 844x390', viewport: { width: 844, height: 390 }, mobile: true },
-  { name: 'Handy quer 667x375', viewport: { width: 667, height: 375 }, mobile: true },
+  { name: 'Desktop 1280x720', viewport: { width: 1280, height: 720 }, mobile: false, banner: true, bannerWithBoss: true },
+  { name: 'Handy quer 844x390', viewport: { width: 844, height: 390 }, mobile: true, banner: false, bannerWithBoss: false },
+  { name: 'Handy quer 667x375', viewport: { width: 667, height: 375 }, mobile: true, banner: true, bannerWithBoss: false // die Boss-Leiste belegt dort den einzigen freien Streifen
+    },
 ];
 
 for (const c of CASES) {
@@ -48,7 +49,7 @@ for (const c of CASES) {
     const warn = page.locator('#wave-preview.heavy');
     await warn.waitFor({ state: 'visible' });
     const text = await warn.textContent();
-    for (const part of ['schwer', 'Eiserne Kolonne', '+200 Gold']) assert.ok(text.includes(part), text);
+    for (const part of ['Nächste Welle', 'Eiserne Kolonne', '+200 Gold']) assert.ok(text.includes(part), text);
     const box = await warn.evaluate((e) => e.getBoundingClientRect().toJSON());
     assert.ok(box.left >= 0 && box.top >= 0 && box.right <= c.viewport.width && box.bottom <= c.viewport.height, 'im Fenster');
     assert.equal(await warn.evaluate((e) => getComputedStyle(e).pointerEvents), 'none', 'fängt keine Klicks');
@@ -61,33 +62,54 @@ for (const c of CASES) {
       const r = await page.locator(`#wave-preview ${sel}`).evaluate((e) => e.getBoundingClientRect().toJSON());
       assert.ok(r.left >= box.left - 0.5 && r.right <= box.right + 0.5, `${sel} abgeschnitten`);
     }
-    // Banner: oben mittig, keine Klicks, verschwindet wieder
+    assert.ok(await warn.evaluate((e) => e.scrollWidth <= e.clientWidth), 'Plakette schneidet nichts ab');
+    // Banner: nie über dem Spielfeld und über keiner Bedienung; ist außen kein Platz, pulsiert die Plakette
     const banner = page.locator('#wave-banner');
-    await banner.waitFor({ state: 'visible' });
-    const b = await banner.evaluate((e) => e.getBoundingClientRect().toJSON());
-    assert.ok(b.left >= 0 && b.right <= c.viewport.width && b.top >= 0 && b.bottom < c.viewport.height / 2, `Banner oben: ${b.top}..${b.bottom}`);
-    assert.equal(await banner.evaluate((e) => getComputedStyle(e).pointerEvents), 'none');
-    for (const sel of CONTROLS) {
-      const rects = await page.$$eval(sel, (list) => list.filter((e) => e.checkVisibility()).map((e) => e.getBoundingClientRect().toJSON()));
-      for (const r of rects) assert.ok(!cut(b, r), `Banner verdeckt ${sel}`);
+    const field = await page.evaluate(async () => {
+      const { FRAME_MARGIN, VIEW_WIDTH, VIEW_HEIGHT } = await import('/src/config.js');
+      const r = document.getElementById('game').getBoundingClientRect();
+      const kx = r.width / VIEW_WIDTH, ky = r.height / VIEW_HEIGHT;
+      return { left: r.left + FRAME_MARGIN * kx, top: r.top + FRAME_MARGIN * ky, right: r.right - FRAME_MARGIN * kx, bottom: r.bottom - FRAME_MARGIN * ky };
+    });
+    // Plakette samt Zeichen liegt außerhalb des Spielfelds
+    for (const sel of ['#wave-preview', '#wave-preview .ww-icon']) {
+      const r = await page.locator(sel).evaluate((e) => e.getBoundingClientRect().toJSON());
+      assert.ok(!r.width || !cut(r, field), `${sel} über dem Spielfeld: ${JSON.stringify(r)}`);
     }
+    const checkBanner = async (expected) => {
+      if (!expected) {
+        assert.equal(await banner.isVisible(), false, 'kein Banner ohne Platz');
+        assert.ok(await warn.evaluate((e) => e.classList.contains('pulse')), 'Plakette hervorgehoben');
+        return;
+      }
+      await banner.waitFor({ state: 'visible' });
+      await page.waitForTimeout(600); // Einblende-Bewegung vorbei
+      const b = await banner.evaluate((e) => e.getBoundingClientRect().toJSON());
+      assert.ok(b.left >= 0 && b.top >= 0 && b.right <= c.viewport.width && b.bottom <= c.viewport.height, 'im Fenster');
+      assert.ok(!cut(b, field), `Banner über dem Spielfeld: ${JSON.stringify(b)}`);
+      assert.equal(await banner.evaluate((e) => getComputedStyle(e).pointerEvents), 'none');
+      for (const sel of [...CONTROLS, '#wave-preview', '#boss-bars']) {
+        const rects = await page.$$eval(sel, (list) => list.filter((e) => e.checkVisibility()).map((e) => e.getBoundingClientRect().toJSON()));
+        for (const r of rects) assert.ok(!cut(b, r), `Banner verdeckt ${sel}`);
+      }
+    };
+    await checkBanner(c.banner);
     await banner.waitFor({ state: 'hidden', timeout: 10000 });
     // während der Welle davor (Welle 6 läuft) steht die Warnung schon, mit Boss-Leiste darüber kein Überlappen
     await page.evaluate(async () => {
       const { createGame, startWave, spawnEnemy } = await import('/src/game.js');
       const s = window.__game();
-      Object.assign(s, createGame({ mapId: 'ice' }), { wave: 9, lives: 999 });
-      startWave(s); // Welle 10 läuft, Welle 11 ist eine Sonderwelle
-      s.enemies.push(spawnEnemy(s, 'boss', 10));
+      Object.assign(s, createGame({ mapId: 'ice' }), { wave: 8, lives: 999 });
+      startWave(s); // Welle 9 läuft, Welle 11 ist eine Sonderwelle: zwei Wellen vorher
+      s.enemies.push(spawnEnemy(s, 'boss', 9));
     });
-    await banner.waitFor({ state: 'visible' });
     await page.locator('#boss-bars').waitFor({ state: 'visible' });
     assert.ok(await page.evaluate(() => window.__game().waveActive));
-    assert.ok(await warn.isVisible(), 'Warnung bei laufender Welle');
-    await page.waitForTimeout(400); // Boss-Leiste eingeblendet, Banner nachgerückt
-    const bars = await page.locator('#boss-bars').evaluate((e) => e.getBoundingClientRect().toJSON());
-    const moved = await banner.evaluate((e) => e.getBoundingClientRect().toJSON());
-    assert.ok(!cut(moved, bars), 'Banner verdeckt die Boss-Leiste');
+    assert.ok(await warn.isVisible(), 'Ankündigung bei laufender Welle');
+    assert.ok((await warn.textContent()).includes('In 2 Wellen'));
+    assert.ok(await warn.evaluate((e) => e.scrollWidth <= e.clientWidth), 'Plakette schneidet nichts ab');
+    await page.waitForTimeout(400); // Boss-Leiste eingeblendet
+    await checkBanner(c.bannerWithBoss);
     await page.evaluate(() => { window.__game().paused = true; });
     await banner.waitFor({ state: 'hidden' });
     assert.deepEqual(errors, []);

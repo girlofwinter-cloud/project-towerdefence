@@ -199,6 +199,24 @@ const MANTA_PIT = { row: 9, from: 0, to: 5 };
 export const HORDE = {
   from: 6, heavy: ['tank', 'shielded'], mixed: ['healer', 'beetle'], bossGap: 3, hpBand: [0.9, 1.15], minGap: 0.25,
   slots: [7, 11, 14, 18], slotSize: [0.65, 1, 1.15, 1.45],
+  warnAhead: 2, // B-317: Ankündigung ab Start der Welle so viele Wellen vor der Sonderwelle
+};
+
+// B-317: Tipp je Sonderwelle fürs Banner (tip), sachlich nach den Turmwerten; icon = Gegner-Zeichen der Welle
+const TIP = {
+  shields: 'Blitz bricht Schilde, Kanonen schlagen durch.',
+  shells: 'Blitz knackt die Käferschalen.',
+  armor: 'Blitz bricht Schilde und Schalen.',
+  trolls: 'Scharfschützen treffen Trolle härter.',
+  healers: 'Giftpfeile stoppen die Heilung.',
+  wisps: 'Irrlichter weichen Kanone und Frost meist aus.',
+  embers: 'Glutlinge sind gegen Frost immun.',
+  flyers: 'Kanone und Frost treffen keine Flieger.',
+  runners: 'Frost bremst die Flitzer.',
+  sprint: 'Frost bremst Flitzer, aber keine Glutlinge.',
+  priests: 'Blitz löscht Magier-Schilde, Gift stoppt Heilung.',
+  mages: 'Blitz löscht Magier-Schilde.',
+  masses: 'Flächenschaden hilft gegen die Masse.',
 };
 
 // B-317/B-319: Gold-Nachschub je Sonderwellen-Platz für Karten mit schwerem Schwerpunkt (ungetestet)
@@ -214,22 +232,22 @@ const ICE_HORDE = {
   focus: 'shielded',
   supply: HEAVY_SUPPLY, // B-317: Gold-Nachschub vor den Sonderwellen
   pool: [
-    { home: 7, name: 'Schildwall', factors: { grunt: 0.25, runner: 0.2, bat: 0.5 }, atLeast: { shielded: 15 }, fill: ['shielded'], trim: ['grunt', 'runner', 'tank'] },
-    { home: 11, name: 'Käferpanzer', factors: { grunt: 0.2, runner: 0.2, tank: 0.5 }, atLeast: { beetle: 22 }, fill: ['beetle'], trim: ['grunt', 'runner', 'tank'] },
+    { home: 7, name: 'Schildwall', icon: 'shielded', tip: TIP.shields, factors: { grunt: 0.25, runner: 0.2, bat: 0.5 }, atLeast: { shielded: 15 }, fill: ['shielded'], trim: ['grunt', 'runner', 'tank'] },
+    { home: 11, name: 'Käferpanzer', icon: 'beetle', tip: TIP.shells, factors: { grunt: 0.2, runner: 0.2, tank: 0.5 }, atLeast: { beetle: 22 }, fill: ['beetle'], trim: ['grunt', 'runner', 'tank'] },
     {
-      home: 14, name: 'Trollmarsch', factors: { grunt: 0.15, runner: 0.15, tank: 1.6, shielded: 2 },
+      home: 14, name: 'Trollmarsch', icon: 'tank', tip: TIP.trolls, factors: { grunt: 0.15, runner: 0.15, tank: 1.6, shielded: 2 },
       fill: ['tank'], trim: ['grunt', 'runner', 'bat'],
     },
     {
-      home: 18, name: 'Eiserne Kolonne', factors: { grunt: 0.25, runner: 0.2, tank: 0.85, shielded: 3, beetle: 2.5 },
+      home: 18, name: 'Eiserne Kolonne', icon: 'shielded', tip: TIP.armor, factors: { grunt: 0.25, runner: 0.2, tank: 0.85, shielded: 3, beetle: 2.5 },
       atLeast: { shielded: 15 }, fill: ['shielded', 'beetle'], trim: ['grunt', 'runner', 'tank'],
     },
     {
-      home: 11, name: 'Schamanenzug', factors: { grunt: 0.15, runner: 0.15, bat: 0.5, healer: 3 },
+      home: 11, name: 'Schamanenzug', icon: 'healer', tip: TIP.healers, factors: { grunt: 0.15, runner: 0.15, bat: 0.5, healer: 3 },
       atLeast: { healer: 16 }, fill: ['healer', 'healer', 'tank'], trim: ['grunt', 'runner', 'tank'],
     },
     {
-      home: 11, name: 'Irrlichtreigen', factors: { grunt: 0.15, runner: 0.15, bat: 0.5, mage: 2 },
+      home: 11, name: 'Irrlichtreigen', icon: 'wisp', tip: TIP.wisps, factors: { grunt: 0.15, runner: 0.15, bat: 0.5, mage: 2 },
       atLeast: { wisp: 22 }, fill: ['wisp'], trim: ['grunt', 'runner', 'tank'],
     },
   ],
@@ -245,16 +263,16 @@ const VOLCANO_HORDE = {
     fill: ['ember', 'runner'], trim: ['grunt', 'tank'],
   },
   pool: [
-    { home: 7, name: 'Glutregen', factors: { grunt: 0.3, runner: 0.5, tank: 0.75 }, atLeast: { ember: 14 }, fill: ['ember'], trim: ['grunt', 'runner', 'tank'] },
-    { home: 11, name: 'Aschenflug', factors: { grunt: 0.2, ember: 0.5, runner: 1.6, bat: 4 }, atLeast: { bat: 20 }, fill: ['bat', 'runner'], trim: ['grunt'] },
-    { home: 14, name: 'Lavasturm', factors: { grunt: 0.2, runner: 0.6, tank: 0.8, ember: 6 }, atLeast: { ember: 26 }, fill: ['ember'], trim: ['grunt', 'runner', 'tank'] },
-    { home: 18, name: 'Feuerwalze', factors: { grunt: 0.2, runner: 0.45, tank: 0.9, ember: 9 }, atLeast: { ember: 40 }, fill: ['ember'], trim: ['grunt', 'runner', 'tank'] },
+    { home: 7, name: 'Glutregen', icon: 'ember', tip: TIP.embers, factors: { grunt: 0.3, runner: 0.5, tank: 0.75 }, atLeast: { ember: 14 }, fill: ['ember'], trim: ['grunt', 'runner', 'tank'] },
+    { home: 11, name: 'Aschenflug', icon: 'bat', tip: TIP.flyers, factors: { grunt: 0.2, ember: 0.5, runner: 1.6, bat: 4 }, atLeast: { bat: 20 }, fill: ['bat', 'runner'], trim: ['grunt'] },
+    { home: 14, name: 'Lavasturm', icon: 'ember', tip: TIP.embers, factors: { grunt: 0.2, runner: 0.6, tank: 0.8, ember: 6 }, atLeast: { ember: 26 }, fill: ['ember'], trim: ['grunt', 'runner', 'tank'] },
+    { home: 18, name: 'Feuerwalze', icon: 'ember', tip: TIP.embers, factors: { grunt: 0.2, runner: 0.45, tank: 0.9, ember: 9 }, atLeast: { ember: 40 }, fill: ['ember'], trim: ['grunt', 'runner', 'tank'] },
     {
-      home: 11, name: 'Eilangriff', factors: { grunt: 0.15, tank: 0.8, ember: 0.5, runner: 1.6 },
+      home: 11, name: 'Eilangriff', icon: 'runner', tip: TIP.runners, factors: { grunt: 0.15, tank: 0.8, ember: 0.5, runner: 1.6 },
       atLeast: { runner: 45 }, fill: ['runner', 'ember', 'tank'], trim: ['grunt', 'tank'],
     },
     {
-      home: 11, name: 'Aschepriester', factors: { grunt: 0.15, runner: 0.3, tank: 0.8, ember: 0.5 },
+      home: 11, name: 'Aschepriester', icon: 'mage', tip: TIP.priests, factors: { grunt: 0.15, runner: 0.3, tank: 0.8, ember: 0.5 },
       atLeast: { mage: 14, healer: 6 }, fill: ['mage', 'ember', 'tank'], trim: ['grunt', 'runner', 'tank'],
     },
   ],
@@ -271,12 +289,12 @@ const FORK_HORDE = {
   },
   supply: HEAVY_SUPPLY, // schwerer Schwerpunkt: Nachschub wie in der Eiswelt
   pool: [
-    { home: 7, name: 'Käferplage', factors: { grunt: 0.3, runner: 0.4, tank: 0.5 }, atLeast: { beetle: 16 }, fill: ['beetle'], trim: ['grunt', 'runner', 'tank'] },
-    { home: 11, name: 'Maisdiebe', factors: { grunt: 0.3, runner: 2, tank: 0.5 }, atLeast: { runner: 36 }, fill: ['runner', 'tank'], trim: ['grunt', 'tank'] },
-    { home: 14, name: 'Scheunentrolle', factors: { grunt: 0.15, runner: 0.15, tank: 1.6 }, atLeast: { tank: 11 }, fill: ['tank'], trim: ['grunt', 'runner', 'bat'] },
-    { home: 18, name: 'Kartoffelkäfer', factors: { grunt: 0.2, runner: 0.2, tank: 0.6, beetle: 3 }, atLeast: { beetle: 36 }, fill: ['beetle'], trim: ['grunt', 'runner', 'tank'] },
-    { home: 11, name: 'Strohschilde', factors: { grunt: 0.25, runner: 0.25, tank: 0.6, shielded: 3 }, atLeast: { shielded: 16 }, fill: ['shielded'], trim: ['grunt', 'runner', 'tank'] },
-    { home: 11, name: 'Krähenschwarm', factors: { grunt: 0.25, runner: 0.25, bat: 5 }, atLeast: { bat: 30 }, fill: ['bat', 'beetle'], trim: ['grunt', 'runner'] },
+    { home: 7, name: 'Käferplage', icon: 'beetle', tip: TIP.shells, factors: { grunt: 0.3, runner: 0.4, tank: 0.5 }, atLeast: { beetle: 16 }, fill: ['beetle'], trim: ['grunt', 'runner', 'tank'] },
+    { home: 11, name: 'Maisdiebe', icon: 'runner', tip: TIP.runners, factors: { grunt: 0.3, runner: 2, tank: 0.5 }, atLeast: { runner: 36 }, fill: ['runner', 'tank'], trim: ['grunt', 'tank'] },
+    { home: 14, name: 'Scheunentrolle', icon: 'tank', tip: TIP.trolls, factors: { grunt: 0.15, runner: 0.15, tank: 1.6 }, atLeast: { tank: 11 }, fill: ['tank'], trim: ['grunt', 'runner', 'bat'] },
+    { home: 18, name: 'Kartoffelkäfer', icon: 'beetle', tip: TIP.shells, factors: { grunt: 0.2, runner: 0.2, tank: 0.6, beetle: 3 }, atLeast: { beetle: 36 }, fill: ['beetle'], trim: ['grunt', 'runner', 'tank'] },
+    { home: 11, name: 'Strohschilde', icon: 'shielded', tip: TIP.shields, factors: { grunt: 0.25, runner: 0.25, tank: 0.6, shielded: 3 }, atLeast: { shielded: 16 }, fill: ['shielded'], trim: ['grunt', 'runner', 'tank'] },
+    { home: 11, name: 'Krähenschwarm', icon: 'bat', tip: TIP.flyers, factors: { grunt: 0.25, runner: 0.25, bat: 5 }, atLeast: { bat: 30 }, fill: ['bat', 'beetle'], trim: ['grunt', 'runner'] },
   ],
 };
 
@@ -289,12 +307,12 @@ const PIRATE_HORDE = {
   },
   bosses: { 15: ['boss', 'necro'] }, // ein Oger-König zur Nekromantin
   pool: [
-    { home: 7, name: 'Seehexen', factors: { grunt: 0.3, runner: 0.3, tank: 0.6 }, atLeast: { mage: 14 }, fill: ['mage', 'grunt', 'tank'], trim: ['grunt', 'runner', 'tank'] },
-    { home: 11, name: 'Entermannschaft', factors: { grunt: 1.6, runner: 0.6, tank: 0.5 }, atLeast: { grunt: 45 }, fill: ['grunt'], trim: ['runner', 'tank'] },
-    { home: 14, name: 'Beutezug', factors: { grunt: 0.2, runner: 2.2, tank: 0.5 }, atLeast: { runner: 50 }, fill: ['runner', 'tank'], trim: ['grunt', 'tank'] },
-    { home: 18, name: 'Voodoozauber', factors: { grunt: 0.2, runner: 0.2, tank: 0.8, mage: 4, healer: 2 }, atLeast: { mage: 18, healer: 6 }, fill: ['mage', 'healer', 'tank'], trim: ['grunt', 'runner', 'tank'] },
-    { home: 11, name: 'Kielholer', factors: { grunt: 0.15, runner: 0.15, tank: 1.6 }, atLeast: { tank: 11 }, fill: ['tank'], trim: ['grunt', 'runner', 'bat'] },
-    { home: 11, name: 'Papageienschwarm', factors: { grunt: 0.25, runner: 0.25, bat: 5 }, atLeast: { bat: 30 }, fill: ['bat', 'tank'], trim: ['grunt', 'runner'] },
+    { home: 7, name: 'Seehexen', icon: 'mage', tip: TIP.mages, factors: { grunt: 0.3, runner: 0.3, tank: 0.6 }, atLeast: { mage: 14 }, fill: ['mage', 'grunt', 'tank'], trim: ['grunt', 'runner', 'tank'] },
+    { home: 11, name: 'Entermannschaft', icon: 'grunt', tip: TIP.masses, factors: { grunt: 1.6, runner: 0.6, tank: 0.5 }, atLeast: { grunt: 45 }, fill: ['grunt'], trim: ['runner', 'tank'] },
+    { home: 14, name: 'Beutezug', icon: 'runner', tip: TIP.runners, factors: { grunt: 0.2, runner: 2.2, tank: 0.5 }, atLeast: { runner: 50 }, fill: ['runner', 'tank'], trim: ['grunt', 'tank'] },
+    { home: 18, name: 'Voodoozauber', icon: 'mage', tip: TIP.priests, factors: { grunt: 0.2, runner: 0.2, tank: 0.8, mage: 4, healer: 2 }, atLeast: { mage: 18, healer: 6 }, fill: ['mage', 'healer', 'tank'], trim: ['grunt', 'runner', 'tank'] },
+    { home: 11, name: 'Kielholer', icon: 'tank', tip: TIP.trolls, factors: { grunt: 0.15, runner: 0.15, tank: 1.6 }, atLeast: { tank: 11 }, fill: ['tank'], trim: ['grunt', 'runner', 'bat'] },
+    { home: 11, name: 'Papageienschwarm', icon: 'bat', tip: TIP.flyers, factors: { grunt: 0.25, runner: 0.25, bat: 5 }, atLeast: { bat: 30 }, fill: ['bat', 'tank'], trim: ['grunt', 'runner'] },
   ],
 };
 
@@ -306,12 +324,12 @@ const XMAS_HORDE = {
     fill: ['wisp', 'grunt'], trim: ['grunt', 'tank'],
   },
   pool: [
-    { home: 7, name: 'Lichterzauber', factors: { grunt: 0.2, runner: 0.2, tank: 0.8 }, atLeast: { wisp: 20 }, fill: ['wisp', 'tank'], trim: ['grunt', 'runner', 'tank'] },
-    { home: 11, name: 'Geschenkediebe', factors: { grunt: 0.2, runner: 2, tank: 0.5 }, atLeast: { runner: 36 }, fill: ['runner', 'tank'], trim: ['grunt', 'tank'] },
-    { home: 14, name: 'Schneetrolle', factors: { grunt: 0.15, runner: 0.15, tank: 1.6 }, atLeast: { tank: 11 }, fill: ['tank'], trim: ['grunt', 'runner', 'bat'] },
-    { home: 18, name: 'Sternschnuppen', factors: { grunt: 0.2, runner: 1.2, tank: 0.6, wisp: 4 }, atLeast: { wisp: 30, runner: 30 }, fill: ['wisp', 'runner', 'tank'], trim: ['grunt', 'tank'] },
-    { home: 11, name: 'Lebkuchenheer', factors: { grunt: 1.6, runner: 0.5, tank: 0.5 }, atLeast: { grunt: 45 }, fill: ['grunt'], trim: ['runner', 'tank'] },
-    { home: 11, name: 'Nussknackergarde', factors: { grunt: 0.25, runner: 0.25, tank: 0.6, shielded: 3 }, atLeast: { shielded: 16 }, fill: ['shielded'], trim: ['grunt', 'runner', 'tank'] },
+    { home: 7, name: 'Lichterzauber', icon: 'wisp', tip: TIP.wisps, factors: { grunt: 0.2, runner: 0.2, tank: 0.8 }, atLeast: { wisp: 20 }, fill: ['wisp', 'tank'], trim: ['grunt', 'runner', 'tank'] },
+    { home: 11, name: 'Geschenkediebe', icon: 'runner', tip: TIP.runners, factors: { grunt: 0.2, runner: 2, tank: 0.5 }, atLeast: { runner: 36 }, fill: ['runner', 'tank'], trim: ['grunt', 'tank'] },
+    { home: 14, name: 'Schneetrolle', icon: 'tank', tip: TIP.trolls, factors: { grunt: 0.15, runner: 0.15, tank: 1.6 }, atLeast: { tank: 11 }, fill: ['tank'], trim: ['grunt', 'runner', 'bat'] },
+    { home: 18, name: 'Sternschnuppen', icon: 'wisp', tip: TIP.wisps, factors: { grunt: 0.2, runner: 1.2, tank: 0.6, wisp: 4 }, atLeast: { wisp: 30, runner: 30 }, fill: ['wisp', 'runner', 'tank'], trim: ['grunt', 'tank'] },
+    { home: 11, name: 'Lebkuchenheer', icon: 'grunt', tip: TIP.masses, factors: { grunt: 1.6, runner: 0.5, tank: 0.5 }, atLeast: { grunt: 45 }, fill: ['grunt'], trim: ['runner', 'tank'] },
+    { home: 11, name: 'Nussknackergarde', icon: 'shielded', tip: TIP.shields, factors: { grunt: 0.25, runner: 0.25, tank: 0.6, shielded: 3 }, atLeast: { shielded: 16 }, fill: ['shielded'], trim: ['grunt', 'runner', 'tank'] },
   ],
 };
 
@@ -324,12 +342,12 @@ const GRAVEYARD_HORDE = {
   },
   bosses: { 10: ['boss', 'necro'] }, // ein Oger-König und eine Nekromantin
   pool: [
-    { home: 7, name: 'Auferstandene', factors: { grunt: 2, runner: 0.2, tank: 0.5 }, atLeast: { grunt: 40 }, fill: ['grunt'], trim: ['runner', 'tank'] },
-    { home: 11, name: 'Leichenzug', factors: { grunt: 0.2, runner: 0.2, tank: 0.7, healer: 3 }, atLeast: { healer: 16 }, fill: ['healer', 'healer', 'tank'], trim: ['grunt', 'runner', 'tank'] },
-    { home: 14, name: 'Moorleichen', factors: { grunt: 0.15, runner: 0.15, tank: 1.6 }, atLeast: { tank: 11 }, fill: ['tank'], trim: ['grunt', 'runner'] },
-    { home: 18, name: 'Geisterstunde', factors: { grunt: 0.2, runner: 0.2, tank: 0.7, wisp: 5 }, atLeast: { wisp: 30 }, fill: ['wisp', 'tank'], trim: ['grunt', 'runner', 'tank'] },
-    { home: 11, name: 'Totenwache', factors: { grunt: 0.25, runner: 0.25, tank: 0.6, shielded: 3 }, atLeast: { shielded: 16 }, fill: ['shielded'], trim: ['grunt', 'runner', 'tank'] },
-    { home: 11, name: 'Hexensabbat', factors: { grunt: 0.25, runner: 0.25, tank: 0.8, mage: 3 }, atLeast: { mage: 14 }, fill: ['mage', 'tank'], trim: ['grunt', 'runner'] },
+    { home: 7, name: 'Auferstandene', icon: 'grunt', tip: TIP.masses, factors: { grunt: 2, runner: 0.2, tank: 0.5 }, atLeast: { grunt: 40 }, fill: ['grunt'], trim: ['runner', 'tank'] },
+    { home: 11, name: 'Leichenzug', icon: 'healer', tip: TIP.healers, factors: { grunt: 0.2, runner: 0.2, tank: 0.7, healer: 3 }, atLeast: { healer: 16 }, fill: ['healer', 'healer', 'tank'], trim: ['grunt', 'runner', 'tank'] },
+    { home: 14, name: 'Moorleichen', icon: 'tank', tip: TIP.trolls, factors: { grunt: 0.15, runner: 0.15, tank: 1.6 }, atLeast: { tank: 11 }, fill: ['tank'], trim: ['grunt', 'runner'] },
+    { home: 18, name: 'Geisterstunde', icon: 'wisp', tip: TIP.wisps, factors: { grunt: 0.2, runner: 0.2, tank: 0.7, wisp: 5 }, atLeast: { wisp: 30 }, fill: ['wisp', 'tank'], trim: ['grunt', 'runner', 'tank'] },
+    { home: 11, name: 'Totenwache', icon: 'shielded', tip: TIP.shields, factors: { grunt: 0.25, runner: 0.25, tank: 0.6, shielded: 3 }, atLeast: { shielded: 16 }, fill: ['shielded'], trim: ['grunt', 'runner', 'tank'] },
+    { home: 11, name: 'Hexensabbat', icon: 'mage', tip: TIP.mages, factors: { grunt: 0.25, runner: 0.25, tank: 0.8, mage: 3 }, atLeast: { mage: 14 }, fill: ['mage', 'tank'], trim: ['grunt', 'runner'] },
   ],
 };
 
@@ -341,12 +359,12 @@ const RACE_HORDE = {
     fill: ['runner', 'tank'], trim: ['grunt', 'tank'],
   },
   pool: [
-    { home: 7, name: 'Startfeld', factors: { grunt: 0.2, runner: 2, tank: 0.5 }, atLeast: { runner: 36 }, fill: ['runner', 'tank'], trim: ['grunt', 'tank'] },
-    { home: 11, name: 'Windschatten', factors: { grunt: 0.2, runner: 2.4, tank: 0.6 }, atLeast: { runner: 60 }, fill: ['runner', 'tank'], trim: ['grunt', 'tank'] },
-    { home: 14, name: 'Schwertransport', factors: { grunt: 0.15, runner: 0.15, tank: 1.6 }, atLeast: { tank: 11 }, fill: ['tank'], trim: ['grunt', 'runner', 'bat'] },
-    { home: 18, name: 'Schlussspurt', factors: { grunt: 0.2, runner: 2, tank: 0.8, ember: 4 }, atLeast: { runner: 70, ember: 16 }, fill: ['runner', 'ember', 'tank'], trim: ['grunt'] },
-    { home: 11, name: 'Leitplanken', factors: { grunt: 0.25, runner: 0.25, tank: 0.6, shielded: 3 }, atLeast: { shielded: 16 }, fill: ['shielded'], trim: ['grunt', 'runner', 'tank'] },
-    { home: 11, name: 'Abgaswolke', factors: { grunt: 0.25, runner: 0.25, bat: 5 }, atLeast: { bat: 30 }, fill: ['bat', 'tank'], trim: ['grunt', 'runner'] },
+    { home: 7, name: 'Startfeld', icon: 'runner', tip: TIP.runners, factors: { grunt: 0.2, runner: 2, tank: 0.5 }, atLeast: { runner: 36 }, fill: ['runner', 'tank'], trim: ['grunt', 'tank'] },
+    { home: 11, name: 'Windschatten', icon: 'runner', tip: TIP.runners, factors: { grunt: 0.2, runner: 2.4, tank: 0.6 }, atLeast: { runner: 60 }, fill: ['runner', 'tank'], trim: ['grunt', 'tank'] },
+    { home: 14, name: 'Schwertransport', icon: 'tank', tip: TIP.trolls, factors: { grunt: 0.15, runner: 0.15, tank: 1.6 }, atLeast: { tank: 11 }, fill: ['tank'], trim: ['grunt', 'runner', 'bat'] },
+    { home: 18, name: 'Schlussspurt', icon: 'runner', tip: TIP.sprint, factors: { grunt: 0.2, runner: 2, tank: 0.8, ember: 4 }, atLeast: { runner: 70, ember: 16 }, fill: ['runner', 'ember', 'tank'], trim: ['grunt'] },
+    { home: 11, name: 'Leitplanken', icon: 'shielded', tip: TIP.shields, factors: { grunt: 0.25, runner: 0.25, tank: 0.6, shielded: 3 }, atLeast: { shielded: 16 }, fill: ['shielded'], trim: ['grunt', 'runner', 'tank'] },
+    { home: 11, name: 'Abgaswolke', icon: 'bat', tip: TIP.flyers, factors: { grunt: 0.25, runner: 0.25, bat: 5 }, atLeast: { bat: 30 }, fill: ['bat', 'tank'], trim: ['grunt', 'runner'] },
   ],
 };
 
@@ -360,12 +378,12 @@ const MINE_HORDE = {
   supply: HEAVY_SUPPLY,
   bosses: { 15: ['boss', 'boss'] }, // zwei Oger-Könige statt der Nekromantin
   pool: [
-    { home: 7, name: 'Trollstollen', factors: { grunt: 0.15, runner: 0.15, tank: 1.7 }, atLeast: { tank: 7 }, fill: ['tank'], trim: ['grunt', 'runner', 'bat', 'tank'] },
-    { home: 11, name: 'Grubenwache', factors: { grunt: 0.25, runner: 0.25, tank: 0.8, shielded: 3 }, atLeast: { shielded: 16 }, fill: ['shielded', 'tank'], trim: ['grunt', 'runner'] },
-    { home: 14, name: 'Stollenkäfer', factors: { grunt: 0.25, runner: 0.25, tank: 0.7, beetle: 3 }, atLeast: { beetle: 24 }, fill: ['beetle', 'tank'], trim: ['grunt', 'runner'] },
-    { home: 18, name: 'Bergrutsch', factors: { grunt: 0.15, runner: 0.15, tank: 1.5 }, atLeast: { tank: 18 }, fill: ['tank'], trim: ['grunt', 'runner', 'bat', 'tank'] },
-    { home: 11, name: 'Grubengeister', factors: { grunt: 0.25, runner: 0.25, tank: 0.7, wisp: 5 }, atLeast: { wisp: 24 }, fill: ['wisp', 'tank'], trim: ['grunt', 'runner'] },
-    { home: 11, name: 'Höhlenflatterer', factors: { grunt: 0.25, runner: 0.25, bat: 5 }, atLeast: { bat: 30 }, fill: ['bat', 'tank'], trim: ['grunt', 'runner'] },
+    { home: 7, name: 'Trollstollen', icon: 'tank', tip: TIP.trolls, factors: { grunt: 0.15, runner: 0.15, tank: 1.7 }, atLeast: { tank: 7 }, fill: ['tank'], trim: ['grunt', 'runner', 'bat', 'tank'] },
+    { home: 11, name: 'Grubenwache', icon: 'shielded', tip: TIP.shields, factors: { grunt: 0.25, runner: 0.25, tank: 0.8, shielded: 3 }, atLeast: { shielded: 16 }, fill: ['shielded', 'tank'], trim: ['grunt', 'runner'] },
+    { home: 14, name: 'Stollenkäfer', icon: 'beetle', tip: TIP.shells, factors: { grunt: 0.25, runner: 0.25, tank: 0.7, beetle: 3 }, atLeast: { beetle: 24 }, fill: ['beetle', 'tank'], trim: ['grunt', 'runner'] },
+    { home: 18, name: 'Bergrutsch', icon: 'tank', tip: TIP.trolls, factors: { grunt: 0.15, runner: 0.15, tank: 1.5 }, atLeast: { tank: 18 }, fill: ['tank'], trim: ['grunt', 'runner', 'bat', 'tank'] },
+    { home: 11, name: 'Grubengeister', icon: 'wisp', tip: TIP.wisps, factors: { grunt: 0.25, runner: 0.25, tank: 0.7, wisp: 5 }, atLeast: { wisp: 24 }, fill: ['wisp', 'tank'], trim: ['grunt', 'runner'] },
+    { home: 11, name: 'Höhlenflatterer', icon: 'bat', tip: TIP.flyers, factors: { grunt: 0.25, runner: 0.25, bat: 5 }, atLeast: { bat: 30 }, fill: ['bat', 'tank'], trim: ['grunt', 'runner'] },
   ],
 };
 
@@ -377,12 +395,12 @@ const COAST_HORDE = {
     fill: ['grunt', 'healer'], trim: ['grunt', 'runner'],
   },
   pool: [
-    { home: 7, name: 'Lazarettschiffe', factors: { grunt: 0.4, runner: 0.3, tank: 0.8 }, atLeast: { healer: 14 }, fill: ['healer', 'healer', 'tank'], trim: ['grunt', 'runner', 'tank'] },
-    { home: 11, name: 'Sturmflut', factors: { grunt: 1.6, runner: 0.6, tank: 0.5 }, atLeast: { grunt: 45 }, fill: ['grunt'], trim: ['runner', 'tank'] },
-    { home: 14, name: 'Kaperfahrt', factors: { grunt: 0.2, runner: 2.2, tank: 0.5 }, atLeast: { runner: 50 }, fill: ['runner', 'tank'], trim: ['grunt', 'tank'] },
-    { home: 18, name: 'Rettungsflotte', factors: { grunt: 0.3, runner: 0.2, tank: 0.8, healer: 5 }, atLeast: { healer: 26 }, fill: ['healer', 'healer', 'tank'], trim: ['grunt', 'runner', 'tank'] },
-    { home: 11, name: 'Rammböcke', factors: { grunt: 0.15, runner: 0.15, tank: 1.6 }, atLeast: { tank: 11 }, fill: ['tank'], trim: ['grunt', 'runner', 'bat'] },
-    { home: 11, name: 'Nebelzauberer', factors: { grunt: 0.25, runner: 0.25, tank: 0.8, mage: 3 }, atLeast: { mage: 14 }, fill: ['mage', 'tank'], trim: ['grunt', 'runner'] },
+    { home: 7, name: 'Lazarettschiffe', icon: 'healer', tip: TIP.healers, factors: { grunt: 0.4, runner: 0.3, tank: 0.8 }, atLeast: { healer: 14 }, fill: ['healer', 'healer', 'tank'], trim: ['grunt', 'runner', 'tank'] },
+    { home: 11, name: 'Sturmflut', icon: 'grunt', tip: TIP.masses, factors: { grunt: 1.6, runner: 0.6, tank: 0.5 }, atLeast: { grunt: 45 }, fill: ['grunt'], trim: ['runner', 'tank'] },
+    { home: 14, name: 'Kaperfahrt', icon: 'runner', tip: TIP.runners, factors: { grunt: 0.2, runner: 2.2, tank: 0.5 }, atLeast: { runner: 50 }, fill: ['runner', 'tank'], trim: ['grunt', 'tank'] },
+    { home: 18, name: 'Rettungsflotte', icon: 'healer', tip: TIP.healers, factors: { grunt: 0.3, runner: 0.2, tank: 0.8, healer: 5 }, atLeast: { healer: 26 }, fill: ['healer', 'healer', 'tank'], trim: ['grunt', 'runner', 'tank'] },
+    { home: 11, name: 'Rammböcke', icon: 'tank', tip: TIP.trolls, factors: { grunt: 0.15, runner: 0.15, tank: 1.6 }, atLeast: { tank: 11 }, fill: ['tank'], trim: ['grunt', 'runner', 'bat'] },
+    { home: 11, name: 'Nebelzauberer', icon: 'mage', tip: TIP.mages, factors: { grunt: 0.25, runner: 0.25, tank: 0.8, mage: 3 }, atLeast: { mage: 14 }, fill: ['mage', 'tank'], trim: ['grunt', 'runner'] },
   ],
 };
 
@@ -394,12 +412,12 @@ const MANTA_HORDE = {
     fill: ['bat', 'grunt'], trim: ['grunt', 'runner', 'tank'],
   },
   pool: [
-    { home: 7, name: 'Möwenschreck', factors: { grunt: 0.2, runner: 0.2, tank: 0.6 }, atLeast: { bat: 30 }, fill: ['bat', 'tank'], trim: ['grunt', 'runner'] },
-    { home: 11, name: 'Brandungstrolle', factors: { grunt: 0.15, runner: 0.15, tank: 1.6 }, atLeast: { tank: 11 }, fill: ['tank'], trim: ['grunt', 'runner', 'bat'] },
-    { home: 14, name: 'Rochenflug', factors: { grunt: 0.2, runner: 1.4, bat: 5 }, atLeast: { bat: 40, runner: 25 }, fill: ['bat', 'runner', 'tank'], trim: ['grunt', 'tank'] },
-    { home: 18, name: 'Flughundwolke', factors: { grunt: 0.2, runner: 0.2, bat: 8 }, atLeast: { bat: 80 }, fill: ['bat', 'tank'], trim: ['grunt', 'runner'] },
-    { home: 11, name: 'Krabbenmarsch', factors: { grunt: 0.25, runner: 0.25, tank: 0.7, beetle: 3 }, atLeast: { beetle: 22 }, fill: ['beetle'], trim: ['grunt', 'runner', 'tank'] },
-    { home: 11, name: 'Strandpiraten', factors: { grunt: 1.6, runner: 0.6, tank: 0.5 }, atLeast: { grunt: 45 }, fill: ['grunt'], trim: ['runner', 'tank'] },
+    { home: 7, name: 'Möwenschreck', icon: 'bat', tip: TIP.flyers, factors: { grunt: 0.2, runner: 0.2, tank: 0.6 }, atLeast: { bat: 30 }, fill: ['bat', 'tank'], trim: ['grunt', 'runner'] },
+    { home: 11, name: 'Brandungstrolle', icon: 'tank', tip: TIP.trolls, factors: { grunt: 0.15, runner: 0.15, tank: 1.6 }, atLeast: { tank: 11 }, fill: ['tank'], trim: ['grunt', 'runner', 'bat'] },
+    { home: 14, name: 'Rochenflug', icon: 'bat', tip: TIP.flyers, factors: { grunt: 0.2, runner: 1.4, bat: 5 }, atLeast: { bat: 40, runner: 25 }, fill: ['bat', 'runner', 'tank'], trim: ['grunt', 'tank'] },
+    { home: 18, name: 'Flughundwolke', icon: 'bat', tip: TIP.flyers, factors: { grunt: 0.2, runner: 0.2, bat: 8 }, atLeast: { bat: 80 }, fill: ['bat', 'tank'], trim: ['grunt', 'runner'] },
+    { home: 11, name: 'Krabbenmarsch', icon: 'beetle', tip: TIP.shells, factors: { grunt: 0.25, runner: 0.25, tank: 0.7, beetle: 3 }, atLeast: { beetle: 22 }, fill: ['beetle'], trim: ['grunt', 'runner', 'tank'] },
+    { home: 11, name: 'Strandpiraten', icon: 'grunt', tip: TIP.masses, factors: { grunt: 1.6, runner: 0.6, tank: 0.5 }, atLeast: { grunt: 45 }, fill: ['grunt'], trim: ['runner', 'tank'] },
   ],
 };
 
@@ -412,7 +430,7 @@ const MANTA_HORDE = {
 //   lava, hazards    Lava im Feld bzw. Gefahr (Hai) auf Brückenkacheln
 //   obstacleGroups   benannte Hindernisgruppen (große Bauten der Szene, Weihnachtsdorf), obstacles = Vereinigung plus Einzelne
 //   horde            eigene Horde ab HORDE.from (B-316): focus (Schwerpunkt), newEnemyScale (ersetzt den der Karte, nicht im Endlos-Modus), normal und
-//                    pool (Vorrat an Sonderwellen mit name und home) wie Wellen-Themen (factors, atLeast, fill, trim),
+//                    pool (Vorrat an Sonderwellen mit name, home, icon und tip) wie Wellen-Themen (factors, atLeast, fill, trim),
 //                    bosses[n] = Boss-Liste, supply = Gold-Nachschub je Sonderwellen-Platz (B-317)
 //   balanceLike      Karte, deren Skript-Werte in den Balancing-Simulationen mitgelten (z. B. für eine Kopie, tests/balance/sim.js)
 export const MAPS = {
@@ -1322,7 +1340,7 @@ export const AUTO_WAVE_DELAY = 5;
 export const AUTO_WAVE_SETTING = { storageKey: 'td-auto-wave', defaultOn: true };
 
 // B-317: großes Banner beim ersten Erscheinen der Sonderwellen-Warnung, so viele Sekunden (ohne Pausenzeit)
-export const WAVE_BANNER = { seconds: 4 };
+export const WAVE_BANNER = { seconds: 5 };
 
 // B-123: Münz-Explosion an der Goldanzeige beim Frühstart-Bonus (Darstellung, in CSS-px und Sekunden)
 export const COIN_BURST = { count: 12, minDist: 35, maxDist: 75, fall: 40, duration: 1.0, stagger: 0.25 };

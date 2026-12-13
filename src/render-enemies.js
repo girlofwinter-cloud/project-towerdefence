@@ -70,6 +70,19 @@ export function drawWardBubble(ctx, e, time) {
   ctx.restore();
 }
 
+// B-317: ruhendes Gegner-Zeichen für Ankündigungen: Figur in ein Quadrat der Kantenlänge size eingepasst (Fußpunkt unten).
+export function drawEnemyIcon(ctx, type, size) {
+  const f = enemyFigure(type, false);
+  if (!f) return;
+  const k = size / Math.max(f.w, f.h);
+  ctx.save();
+  ctx.translate(size / 2, size);
+  ctx.scale(k, k);
+  ctx.translate(-f.w / 2, -f.h);
+  paintFigure(ctx, f);
+  ctx.restore();
+}
+
 // Figur zeichnen (Sprite, sonst direkt); eingefroren: Eis-Überzug über der Figur (Z.111)
 function paintFigure(c, f) {
   if (f.glow) iceLayer(c, f, f.glow);

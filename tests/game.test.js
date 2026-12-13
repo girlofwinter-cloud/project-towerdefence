@@ -4781,7 +4781,7 @@ describe('B-316 Karten-Horde: Randfälle', () => {
 });
 
 // ---------- B-317: Warnung vor Sonderwellen, Gold-Nachschub in der Eiswelt ----------
-import { waveWarningView, waveBannerStep } from '../src/hud.js';
+import { waveWarningView, waveBannerStep, bannerSpot } from '../src/hud.js';
 import { WAVE_BANNER } from '../src/config.js';
 describe('B-317 Nachschub und Warnung', () => {
   test('Banner: einmal je Spiel und Sonderwelle, läuft ab, steht in der Pause', () => {
@@ -4848,30 +4848,55 @@ describe('B-317 Nachschub und Warnung', () => {
     }
   });
 
-  test('Warnung vor einer Sonderwelle, auch während der Welle davor, mit Name und Nachschub', () => {
+  test('Ankündigung ab zwei Wellen vorher bis zum Start der Sonderwelle, mit Name, Nachschub, Zeichen und Tipp', () => {
+    assert.equal(HORDE.warnAhead, 2);
     const s = createGame({ mapId: 'ice' });
-    for (let n = 1; n <= MAX_WAVES; n++) {
-      s.wave = n - 1;
-      const w = waveWarningView(s);
-      assert.equal(w !== null, n in SUPPLY, `Welle ${n}`);
-      if (w) {
-        assert.equal(w.title, `Nächste Welle schwer: ${hordeWave(n, 'ice').name}`);
+    for (let cur = 0; cur <= MAX_WAVES; cur++) {
+      s.wave = cur;
+      const n = Object.keys(SUPPLY).map(Number).find((w) => w > cur && w - cur <= 2);
+      for (const waveActive of [false, true]) {
+        const w = waveWarningView({ ...s, waveActive });
+        if (n === undefined) { assert.equal(w, null, `Welle ${cur}`); continue; }
+        const special = hordeWave(n, 'ice');
         assert.equal(w.wave, n);
-        assert.deepEqual(waveWarningView({ ...s, waveActive: true }), w, `Welle ${n}: während der Welle davor`);
+        assert.equal(w.title, `${n - cur === 1 ? 'Nächste Welle' : 'In 2 Wellen'}: ${special.name}`);
         assert.equal(w.supply, SUPPLY[n]);
-        assert.ok(wavePreviewText(s).endsWith(w.list));
+        assert.equal(w.tip, special.tip);
+        assert.equal(w.icon, special.icon);
       }
     }
-    s.wave = 6;
-    assert.equal(waveWarningView({ ...s, waveActive: true }).name, hordeWave(7, 'ice').name);
-    assert.equal(waveWarningView({ ...s, wave: 7, waveActive: true }), null, 'Sonderwelle läuft');
     assert.equal(waveWarningView({ ...s, status: 'lost' }), null);
-    const v = createGame({ mapId: 'volcano' });
-    v.wave = 6;
-    assert.equal(waveWarningView(v).supply, 0);
-    const m = createGame({ mapId: 'meadow' });
-    m.wave = 6;
-    assert.equal(waveWarningView(m), null);
+    assert.equal(waveWarningView({ ...createGame({ mapId: 'volcano' }), wave: 6 }).supply, 0);
+    assert.equal(waveWarningView({ ...createGame({ mapId: 'meadow' }), wave: 6 }), null);
+  });
+
+  test('Listen nennen nur die zwei größten Gruppen; in zwei Wellen zusätzlich die der nächsten Welle', () => {
+    const s = createGame({ mapId: 'ice' });
+    s.wave = 5;
+    const two = waveWarningView(s);
+    assert.equal(two.list.split(', ').length, 2);
+    assert.equal(two.next.split(', ').length, 2);
+    s.wave = 6;
+    assert.equal(waveWarningView(s).next, null);
+    assert.ok(wavePreviewText(s).includes(waveWarningView(s).list));
+  });
+
+  test('Banner-Platz: nur innerhalb der Fläche und ohne Berührung mit Bedienung, sonst null', () => {
+    const area = { left: 0, top: 0, right: 400, bottom: 40 };
+    const blocked = [{ left: 0, top: 0, right: 100, bottom: 40 }, { left: 300, top: 0, right: 400, bottom: 40 }];
+    const spot = bannerSpot(area, { width: 150, height: 30 }, blocked);
+    assert.ok(spot.left >= 100 && spot.left + 150 <= 300 && spot.top >= 0 && spot.top + 30 <= 40, JSON.stringify(spot));
+    assert.equal(bannerSpot(area, { width: 250, height: 30 }, blocked), null, 'zu breit');
+    assert.equal(bannerSpot(area, { width: 150, height: 50 }, []), null, 'zu hoch');
+  });
+
+  test('jede Sonderwelle hat ein Zeichen ihres Schwerpunkts und einen kurzen Tipp', () => {
+    for (const map of Object.values(MAPS)) {
+      for (const e of map.horde?.pool ?? []) {
+        assert.ok(Object.hasOwn(ENEMY_TYPES, e.icon), e.name);
+        assert.ok(e.tip && e.tip.length <= 50, e.name);
+      }
+    }
   });
 });
 

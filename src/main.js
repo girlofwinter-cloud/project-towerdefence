@@ -6,7 +6,8 @@ import {
 } from './game.js';
 import { chooseBonus, abilityCooldown } from './game.js'; // B-236: Bonus-Wahl im Endlos-Modus
 import { onSnow, renderView, drawTower, paintedStatus, paintedImage, setPaintedExtent, flagBoxes, drawSideMotion, setFlagCompact, loadingFill } from './render.js';
-import { abilityView, overheatNote, startButtonView, waveHudView, wavePreviewText, waveWarningView, waveBannerStep, waveProgress, loadAutoWave, saveAutoWave, goldGoalView, goldMissedText } from './hud.js';
+import { drawEnemyIcon } from './render-enemies.js';
+import { abilityView, overheatNote, startButtonView, waveHudView, wavePreviewText, waveWarningView, waveBannerStep, bannerSpot, waveProgress, loadAutoWave, saveAutoWave, goldGoalView, goldMissedText } from './hud.js';
 import { bonusCardsView } from './hud.js'; // B-236
 import { endlessWaveEndText } from './hud.js'; // B-251
 import { drawIcon } from './render-icons.js';
@@ -1048,18 +1049,86 @@ function refreshNmPlaque() {
   plq.setAttribute('aria-label', `Albtraum-Modus, bestes Abzeichen ${tier ? BADGE_TIERS[tier - 1] : 'keins'}`);
   setHtml(plq.querySelector('.nmp-badge'), badgeSvg(46, tier));
 }
-// B-317: Banner oben mittig im Feld, unter Meldung und Boss-Leisten; in der Pause ausgeblendet (PAUSE-Banner).
+// B-317: Gegner-Zeichen (CSS-Größe size) auf ein kleines Canvas malen, scharf auch auf HiDPI
+function paintWaveIcon(canvasEl, type, size) {
+  const dpr = window.devicePixelRatio || 1;
+  canvasEl.width = canvasEl.height = Math.round(size * dpr);
+  const c = canvasEl.getContext('2d');
+  c.setTransform(dpr, 0, 0, dpr, 0, 0);
+  c.clearRect(0, 0, size, size);
+  drawEnemyIcon(c, type, size);
+}
+
+// B-317: Banner nur außerhalb des Spielfelds (verdeckt weder Türme noch den Bauhinweis). Varianten in dieser Reihenfolge:
+// niedrig und breit im oberen Band, sonst als Karte im Seitenrand. Passt keine, hebt stattdessen die Plakette kurz hervor.
+const BANNER_LAYOUTS = [['wide', 'top'], ['strip', 'top'], ['card', 'left'], ['card', 'right'], ['mini', 'top'], ['stack', 'top']];
+const BANNER_BLOCKERS = ['#hud-bar', '#menu-maps', '#nm-plaque', '#gold-goal', '.top-buttons', '#fullscreen', '#abilities .ab', '#start-wave',
+  '#auto-wave', '#wave-preview', '#boss-bars', '#message', '.map-pick', '#tower-info:not([hidden]) .ring-info'];
+
+function fieldRect() {
+  const r = canvas.getBoundingClientRect();
+  const kx = r.width / VIEW_WIDTH, ky = r.height / VIEW_HEIGHT;
+  return { left: r.left + FRAME_MARGIN * kx, top: r.top + FRAME_MARGIN * ky, right: r.right - FRAME_MARGIN * kx, bottom: r.bottom - FRAME_MARGIN * ky };
+}
+
+function placeBanner(el) {
+  const field = fieldRect();
+  const vw = window.innerWidth, vh = window.innerHeight;
+  const areas = {
+    top: { left: 0, top: 0, right: vw, bottom: field.top },
+    left: { left: 0, top: 0, right: field.left, bottom: vh },
+    right: { left: field.right, top: 0, right: vw, bottom: vh },
+  };
+  const blocked = BANNER_BLOCKERS.flatMap((sel) => [...document.querySelectorAll(sel)])
+    .filter((e) => e.checkVisibility()).map((e) => e.getBoundingClientRect()).filter((r) => r.width > 0 && r.height > 0);
+  for (const [layout, side] of BANNER_LAYOUTS) {
+    const area = areas[side];
+    if (layout === 'card' && area.right - area.left < 150) continue;
+    el.dataset.layout = layout;
+    el.style.width = layout === 'card' ? `${Math.min(220, Math.floor(area.right - area.left) - 6)}px` : '';
+    // offsetWidth/Height statt getBoundingClientRect: unabhängig von der Einblende-Bewegung
+    const spot = bannerSpot(area, { width: el.offsetWidth, height: el.offsetHeight }, blocked);
+    if (spot) {
+      el.style.left = `${Math.round(spot.left)}px`;
+      el.style.top = `${Math.round(spot.top)}px`;
+      return true;
+    }
+  }
+  return false;
+}
+
+// zweite Zeile der Plakette passend kürzen statt abschneiden: erst „davor“, dann nur die größte Gruppe, zuletzt keine Liste
+function fitWarnLine(el) {
+  const list = el.querySelector('.ww-list');
+  const cuts = [
+    () => el.querySelector('.ww-before')?.remove(),
+    () => { list.textContent = list.textContent.split(', ')[0]; },
+    () => { list.textContent = ''; el.querySelector('.ww-gap').textContent = ''; },
+  ];
+  for (const cut of cuts) {
+    if (el.scrollWidth <= el.clientWidth) return;
+    cut();
+  }
+}
+
 function refreshWaveBanner(warn) {
   const el = $('wave-banner');
-  el.hidden = !warn || !(ui.banner?.ttl > 0) || state.paused;
-  if (el.hidden) return;
-  el.querySelector('.wb-name').textContent = warn.name;
-  el.querySelector('.wb-supply').textContent = warn.supply ? `+${warn.supply} Gold Nachschub` : '';
-  el.style.top = ''; // Grundlage aus style.css
-  const bars = $('boss-bars');
-  if (bars.hidden) return;
-  const below = bars.getBoundingClientRect().bottom + 8 - el.getBoundingClientRect().top;
-  if (below > 0) el.style.top = `${el.offsetTop + below}px`;
+  const active = Boolean(warn) && ui.banner?.ttl > 0 && !state.paused;
+  el.hidden = !active;
+  let placed = false;
+  if (active) {
+    el.querySelector('.wb-when').textContent = warn.title.slice(0, warn.title.indexOf(':') + 1);
+    el.querySelector('.wb-what').textContent = warn.name;
+    el.querySelector('.wb-supply').textContent = warn.supply ? `+${warn.supply} Gold Nachschub davor` : '';
+    el.querySelector('.wb-tip').textContent = warn.tip;
+    if (el.dataset.icon !== warn.icon) {
+      el.dataset.icon = warn.icon;
+      paintWaveIcon(el.querySelector('.wb-icon'), warn.icon, 56);
+    }
+    placed = placeBanner(el);
+    el.hidden = !placed;
+  }
+  $('wave-preview').classList.toggle('pulse', active && !placed);
 }
 
 function refreshUI() {
@@ -1114,17 +1183,21 @@ function refreshUI() {
   const wpEl = $('wave-preview');
   wpEl.hidden = preview === null && warn === null; // Warnung auch während der Welle davor
   wpEl.classList.toggle('heavy', warn !== null);
-  const key = warn ? `${warn.title}|${warn.supply}|${warn.list}` : preview ?? '';
+  // Zweite Zeile: in zwei Wellen weiter die Gegner der nächsten Welle, sonst die der Sonderwelle
+  const tail = warn && (warn.next ? `Kommt: ${warn.next}` : warn.list);
+  const key = warn ? `${warn.title}|${warn.supply}|${warn.icon}|${tail}` : preview ?? '';
   if (wpEl.dataset.key !== key) {
     wpEl.dataset.key = key;
     if (warn) {
       const part = (cls, text) => Object.assign(document.createElement('span'), { className: cls, textContent: text });
+      const icon = Object.assign(document.createElement('canvas'), { className: 'ww-icon' });
+      icon.setAttribute('aria-hidden', 'true');
+      paintWaveIcon(icon, warn.icon, 32);
       const supply = part('ww-supply', warn.supply ? `+${warn.supply} Gold` : '');
-      if (warn.supply) supply.append(part('ww-word', ' Nachschub'));
-      const label = part('ww-label', 'Nächste ');
-      label.append(part('ww-word', 'Welle '), 'schwer');
-      wpEl.replaceChildren(label, part('ww-colon', ': '), part('ww-name', warn.name), document.createElement('br'),
-        supply, part('ww-gap', warn.supply ? ' · ' : ''), part('ww-list', warn.list));
+      if (warn.supply) supply.append(part('ww-word', ' Nachschub'), part('ww-before', ' davor'));
+      wpEl.replaceChildren(icon, part('ww-label', warn.title.slice(0, warn.title.indexOf(':'))), part('ww-colon', ': '), part('ww-name', warn.name),
+        document.createElement('br'), supply, part('ww-gap', warn.supply ? ' · ' : ''), part('ww-list', tail));
+      fitWarnLine(wpEl);
     } else wpEl.textContent = preview ?? '';
   }
   refreshWaveBanner(warn);
