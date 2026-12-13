@@ -4781,8 +4781,29 @@ describe('B-316 Karten-Horde: Randfälle', () => {
 });
 
 // ---------- B-317: Warnung vor Sonderwellen, Gold-Nachschub in der Eiswelt ----------
-import { waveWarningView } from '../src/hud.js';
+import { waveWarningView, waveBannerStep } from '../src/hud.js';
+import { WAVE_BANNER } from '../src/config.js';
 describe('B-317 Nachschub und Warnung', () => {
+  test('Banner: einmal je Spiel und Sonderwelle, läuft ab, steht in der Pause', () => {
+    const state = createGame({ mapId: 'ice' });
+    const warn = { wave: 7 };
+    let b = waveBannerStep(null, null, state, 1);
+    assert.equal(b, null);
+    b = waveBannerStep(b, warn, state, 1);
+    assert.equal(b.ttl, WAVE_BANNER.seconds);
+    b = waveBannerStep(b, warn, { ...state, paused: true }, 1);
+    assert.equal(b.ttl, WAVE_BANNER.seconds, 'neues Spiel: neu');
+    state.paused = true;
+    b = waveBannerStep(null, warn, state, 1);
+    assert.equal(waveBannerStep(b, warn, state, 1).ttl, WAVE_BANNER.seconds);
+    state.paused = false;
+    b = waveBannerStep(b, warn, state, WAVE_BANNER.seconds + 1);
+    assert.equal(b.ttl, 0);
+    assert.equal(waveBannerStep(b, warn, state, 1).ttl, 0, 'kommt nicht wieder');
+    assert.equal(waveBannerStep(b, null, state, 1).ttl, 0);
+    assert.equal(waveBannerStep(b, { wave: 11 }, state, 1).ttl, WAVE_BANNER.seconds);
+  });
+
   const SUPPLY = { 7: 80, 11: 120, 14: 150, 18: 200 };
   // Welle n-1 läuft, alle Gegner sind gespawnt und weg
   const running = (opts, n) => {
@@ -4827,20 +4848,23 @@ describe('B-317 Nachschub und Warnung', () => {
     }
   });
 
-  test('Warnung nur in der Pause vor einer Sonderwelle, mit Name und Nachschub', () => {
+  test('Warnung vor einer Sonderwelle, auch während der Welle davor, mit Name und Nachschub', () => {
     const s = createGame({ mapId: 'ice' });
     for (let n = 1; n <= MAX_WAVES; n++) {
       s.wave = n - 1;
       const w = waveWarningView(s);
       assert.equal(w !== null, n in SUPPLY, `Welle ${n}`);
       if (w) {
-        assert.equal(w.title, `Schwere Welle: ${hordeWave(n, 'ice').name}`);
+        assert.equal(w.title, `Nächste Welle schwer: ${hordeWave(n, 'ice').name}`);
+        assert.equal(w.wave, n);
+        assert.deepEqual(waveWarningView({ ...s, waveActive: true }), w, `Welle ${n}: während der Welle davor`);
         assert.equal(w.supply, SUPPLY[n]);
         assert.ok(wavePreviewText(s).endsWith(w.list));
       }
     }
     s.wave = 6;
-    assert.equal(waveWarningView({ ...s, waveActive: true }), null);
+    assert.equal(waveWarningView({ ...s, waveActive: true }).name, hordeWave(7, 'ice').name);
+    assert.equal(waveWarningView({ ...s, wave: 7, waveActive: true }), null, 'Sonderwelle läuft');
     assert.equal(waveWarningView({ ...s, status: 'lost' }), null);
     const v = createGame({ mapId: 'volcano' });
     v.wave = 6;

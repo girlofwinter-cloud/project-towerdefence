@@ -1,5 +1,5 @@
 // Reine Darstellungs-Helfer fürs HUD (kein DOM).
-import { START_LIVES, MAX_WAVES, ENEMY_TYPES, BOSS_BAR, AUTO_WAVE_SETTING, isBoss, waveSummary, endlessPreview, hordeWave, hordeSupply } from './config.js';
+import { START_LIVES, MAX_WAVES, ENEMY_TYPES, BOSS_BAR, AUTO_WAVE_SETTING, isBoss, waveSummary, endlessPreview, hordeWave, hordeSupply, WAVE_BANNER } from './config.js';
 import { ENDLESS } from './config.js'; // B-236: Bonus-Wahl
 import { earlyStartPreview, canBuild } from './game.js';
 import { COLS, ROWS } from './config.js'; // B-313
@@ -105,18 +105,28 @@ function enemyList(summary, bySize) {
   return entries.map(([type, k]) => `${k}× ${ENEMY_TYPES[type].name}`).join(', ');
 }
 
-// B-317: Warnung in der Pause vor einer Sonderwelle: { name, title, supply (Gold-Nachschub oder 0), list } oder null.
+// B-317: Warnung vor einer Sonderwelle, schon während die Welle davor läuft und bis zum Start der Sonderwelle:
+// { wave, name, title, supply (Gold-Nachschub oder 0), list } oder null.
 export function waveWarningView(state) {
-  if (state.mode === 'endless' || state.waveActive || state.status !== 'playing' || state.wave >= MAX_WAVES) return null;
+  if (state.mode === 'endless' || state.status !== 'playing' || state.wave >= MAX_WAVES) return null;
   const n = state.wave + 1;
   const special = hordeWave(n, state.mapId, state.hordeSeed);
   if (!special) return null;
   return {
+    wave: n,
     name: special.name,
-    title: `Schwere Welle: ${special.name}`,
+    title: `Nächste Welle schwer: ${special.name}`,
     supply: hordeSupply(n, state.mapId),
     list: enemyList(waveSummary(n, state.mapId, state.modifiers, state.hordeSeed), true),
   };
+}
+
+// B-317: Anzeigedauer des großen Banners. prev = { state, wave, ttl } oder null, warn = waveWarningView, dt in s.
+// Startet je Spiel und Sonderwelle einmal; während der Pause läuft die Zeit nicht ab.
+export function waveBannerStep(prev, warn, state, dt) {
+  if (!warn) return prev && { ...prev, ttl: 0 };
+  if (!prev || prev.state !== state || prev.wave !== warn.wave) return { state, wave: warn.wave, ttl: WAVE_BANNER.seconds };
+  return { ...prev, ttl: state.paused ? prev.ttl : Math.max(0, prev.ttl - dt) };
 }
 
 // C-Abnahme 5: Fortschritt der laufenden Welle für die Füllung im Wellenknopf (nur Anzeige).
