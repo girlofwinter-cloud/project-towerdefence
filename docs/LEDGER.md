@@ -1485,3 +1485,6 @@ npm test: 1187 grün.
 
 ## 2026-12-14 · Brief Akt II: Endboss
 - Nachtkastellanin mit drei Phasen (Tote rufen, Turm löschen, Glimmers Feuer) in `briefs/akt-2-story.md`; noch kein Einbau, nur Doku.
+
+## 2026-12-14 · Brief Akt II: Verschwinden
+- Alva, Bauer und Zwergenmeister werden nach und nach geholt, am Ende Fest mit allen (`briefs/akt-2-story.md`). Nur Doku.
