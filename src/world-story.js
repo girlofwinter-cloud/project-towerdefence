@@ -19,6 +19,7 @@ export const SPEAKERS = {
   nekromantin: { name: 'Nekromantin', figures: figures('sprecher/nekromantin', ['hoeflich', 'bedrohlich']) },
   karawane: { name: 'Karawanenführerin', figures: figures('sprecher/karawanenfuehrerin', ['froh']) },
   glimmer: { name: 'Glimmer', figures: figures('sprecher/glimmer', ['schlaefrig']) },
+  laterne: { name: 'Alvas Laterne' }, // B-332: spricht in Akt II mit Alvas Stimme; Zeichnung folgt
   bauer: { name: 'Bauer', figures: figures('sprecher/bauer', ['froh']) },
   zwergenmeister: { name: 'Zwergenmeister', figures: figures('sprecher/zwergenmeister', ['herzlich']) },
 };
@@ -84,10 +85,11 @@ export const WORLD_STORY = {
 export const WORLD_STORY_ACT2 = {
   pirates: {
     before: [
-      { speaker: 'alva', mood: 'besorgt', text: 'Die Sonne ist mitten am Tag untergegangen, und drüben brennt kein einziges Licht. Ich habe Angst um alle zu Hause. Wir müssen zurück, bleibst du bei mir?' },
+      { speaker: 'nekromantin', mood: 'hoeflich', text: 'Deine kleine Freundin nehme ich mit, ich brauche ihr Licht. Die Laterne darfst du behalten.' },
+      { speaker: 'laterne', text: '… hörst du mich? Es ist so dunkel hier. Komm mich holen, bitte.' },
     ],
     after: [
-      { speaker: 'karawane', mood: NO_FIGURE, text: 'Ich habe ein Schiff, ich bringe euch zurück. Hier, das lag am Strand: ein Stück vom Siegel. Such die anderen, bevor es für uns alle zu spät ist.' },
+      { speaker: 'karawane', mood: NO_FIGURE, text: 'Ich habe ein Schiff, ich bringe dich zurück. Hier, das lag am Strand: ein Stück vom Siegel. Such die anderen, bevor es für uns alle zu spät ist.' },
     ],
   },
   coast: {
@@ -95,12 +97,12 @@ export const WORLD_STORY_ACT2 = {
       { speaker: 'oger', mood: 'gemuetlich', text: 'König hat gerufen, und Leute sind gekommen. Aber Leute hören nicht mehr. Leute haben kalte Augen.' },
     ],
     after: [
-      { speaker: 'alva', mood: 'besorgt', text: 'Zwei Splitter, und mir wird immer banger. Siehst du das Glühen dort hinten? Über dem Glutfels kreist Glimmer, und er kreist nicht, um zu schlafen.' },
+      { speaker: 'laterne', text: 'Zwei Splitter, ich spüre sie. Über dem Glutfels kreist Glimmer. Pass auf dich auf, von hier kann ich dich nicht warnen.' },
     ],
   },
   mine: {
     before: [
-      { speaker: 'alva', mood: 'besorgt', text: 'Die Stollen sind leer, nicht ein Zwerg ist mehr da. Die Karawanenführerin sagt, der Splitter liegt ganz hinten, und das gefällt mir nicht. Hörst du das Klopfen da unten?' },
+      { speaker: 'laterne', text: 'Kein einziger Zwerg mehr, oder? Trau dem tiefen Stollen nicht. Hörst du das Klopfen da unten?' },
     ],
     after: [
       { speaker: 'karawane', mood: NO_FIGURE, text: 'Es gab nie eine Krähe, die ich nicht selbst gemalt habe. Sie hat mir meinen Bruder versprochen. Hinter dir fällt jetzt das Gitter, es tut mir leid.' },
@@ -108,7 +110,7 @@ export const WORLD_STORY_ACT2 = {
   },
   fork: {
     before: [
-      { speaker: 'alva', mood: 'besorgt', text: 'Die Tische sind gedeckt, aber alle Bauern sind weg. Hier habe ich immer getanzt. Ich fürchte, wir kommen zu spät.' },
+      { speaker: 'laterne', text: 'Sind alle Bauern fort? Dort habe ich immer getanzt. Vergiss nicht, wie es da geklungen hat.' },
     ],
     after: [
       { speaker: 'karawane', mood: NO_FIGURE, text: 'Er ist zurückgekommen, aber er kennt meinen Namen nicht. Das ist nicht mein Bruder. Was habe ich getan?' },
@@ -116,10 +118,10 @@ export const WORLD_STORY_ACT2 = {
   },
   graveyard: {
     before: [
-      { speaker: 'alva', mood: 'besorgt', text: 'Hier wohnt sie, und mir zittern die Knie. Im Traum hat sie gesagt, ich trage das Licht, das dem Siegel fehlt. Bleib dicht bei mir, bitte.' },
+      { speaker: 'laterne', text: 'Ich glaube, du bist ganz nah. Sie sagt, ohne mein Licht wird das Siegel nie heil. Bleib nicht stehen.' },
     ],
     after: [
-      { speaker: 'nekromantin', mood: 'hoeflich', text: 'Du suchst deine kleine Freundin? Ohne ihr Licht wird dein Siegel nie wieder ganz. Ihre Laterne darfst du haben.' },
+      { speaker: 'nekromantin', mood: 'hoeflich', text: 'Du hast ihr Flüstern gehört? Genieße es, ihr Licht wird schwächer. Bald hört sie nur noch mich.' },
     ],
   },
   meadow: {

@@ -109,9 +109,9 @@ for (const viewport of [{ width: 1280, height: 800 }, { width: 844, height: 390 
 }
 
 test('B-332 Ergebniskarte: ohne Alva solange sie fehlt, im Normalmodus und nach dem Vulkan mit ihr', async () => {
-  const { from, until } = ALVA.away;
-  const { ctx, page, errors } = await open({ width: 1280, height: 800 }, save(NIGHT.slice(0, NIGHT.indexOf(from) + 1)));
-  const id = NIGHT[NIGHT.indexOf(from) + 1];
+  const { until } = ALVA.away;
+  const { ctx, page, errors } = await open({ width: 1280, height: 800 }, save());
+  const id = NIGHT[0];
   await startNight(page, id);
   await page.click('#world-story .alva-skip');
   await page.waitForSelector('#start-screen', { state: 'hidden' });

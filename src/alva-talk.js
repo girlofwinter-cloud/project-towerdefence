@@ -43,12 +43,8 @@ export function closeTalk(talk, state, progress, seen = true) {
 // away (B-332): Alva fehlt, der Text bleibt ohne Figur und Namensschild
 export const talkLine = (talk, away = false) => ({ mode: 'gespraech', mood: ALVA.mood, text: ENEMY_TEXTS[talk.pages[talk.page]], ...(away && { away }) });
 
-// B-332: In Albtraum-Spielen fehlt Alva zwischen ihrer Entführung und ihrer Rettung (ALVA.away)
-export const alvaAway = (progress, mode) => mode === 'nightmare'
-  && hasNightmareWin(progress, ALVA.away.from) && !hasNightmareWin(progress, ALVA.away.until);
-
-// Bis zur Rettung schaut Alva in Albtraum-Spielen besorgt, sonst wie vom Anlass vorgegeben
-export const alvaMood = (progress, mode, mood) => (mode === 'nightmare' && !hasNightmareWin(progress, ALVA.away.until) ? ALVA.away.mood : mood);
+// B-332: In Albtraum-Spielen fehlt Alva bis zu ihrer Rettung (ALVA.away)
+export const alvaAway = (progress, mode) => mode === 'nightmare' && !hasNightmareWin(progress, ALVA.away.until);
 
 // Schalter „Alva“ im Menü (schaltet nur die Erklärungen ab, nicht die Führung)
 export function loadAlvaOn(storage) {

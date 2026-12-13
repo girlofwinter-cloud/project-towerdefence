@@ -2010,8 +2010,8 @@ export const ALVA = { mood: 'besorgt', storageKey: 'td-alva', defaultOn: true,
   end: { closeLives: 3, earlyShare: 1 / 3, lateShare: 2 / 3 },
   // B-311d Story-Tafeln: höchstens pageMax Zeichen je Seite (Sprachbox), Ausdruck je Anlass
   story: { pageMax: 200, mood: { before: 'besorgt', after: 'jubelnd', read: 'freundlich' } },
-  // B-332: Akt II, Alva fehlt nach dem Albtraum-Sieg auf from bis zum Albtraum-Sieg auf until
-  away: { from: 'graveyard', until: 'volcano', mood: 'besorgt' } }; // mood: ihr Ausdruck im Albtraum bis zur Rettung
+  // B-332: Akt II, Alva fehlt von Anfang an bis zum Albtraum-Sieg auf until
+  away: { until: 'volcano' } };
 // B-313: Erststart-Hinweis am Bauplatz (reine Optik, Maße in Canvas-px; fontCompact für Touch, dort ist der Canvas verkleinert)
 export const TOWER_HINT = {
   font: 20, fontCompact: 28, pad: 12, gap: 14, radius: 12, line: 3, tail: 9,

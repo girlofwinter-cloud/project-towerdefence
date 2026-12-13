@@ -7,7 +7,7 @@ Ergänzt [akt-2-freischaltung.md](akt-2-freischaltung.md) (Ablauf) und [story-st
 **Die Nekromantin holt Alva, weil Alva das Licht trägt. Der Spieler sammelt das Siegel, befreit Glimmer und holt sie zurück.** Düster und dramatisch: Alles, was in Akt I besiegt wurde, steht in ihrer Nacht wieder auf.
 
 ## Vom Menschen bestätigt
-- Alva wird während Akt II geholt und kommt erst mit dessen Abschluss zurück. Nur sie wird entführt.
+- Alva wird gleich zu Beginn von Akt II geholt und kommt erst mit dem Sieg am Vulkan zurück. Nur sie wird entführt. Ihre Laterne bleibt und spricht mit Alvas Stimme.
 - **Alva trägt das Licht:** Ohne sie wird das Siegel nie wieder ganz, und nur sie hört, was darunter liegt. In künftigen Akten spielt sie dadurch eine besondere Rolle. Keine Verwandtschaft mit der Nekromantin.
 - Glimmer wird böse, aber nicht freiwillig, und hilft am Ende.
 - Die Karawanenführerin verrät den Spieler, bereut und öffnet am Ende den Weg.
@@ -19,14 +19,14 @@ Ergänzt [akt-2-freischaltung.md](akt-2-freischaltung.md) (Ablauf) und [story-st
 - Von Anfang an kreist der verfluchte Glimmer über dem Land, der Vulkan glüht in der Ferne: Das Finale kündigt sich an.
 - Akt II ist der Rückweg (Mensch 14.12.): Pirateninseln, Küstenwache, Zwergenmine, Erntefest, Nachtfriedhof, Wiese, Eiswelt, **Vulkan**. Akt I bleibt unverändert.
 - In Akt II sind Bauern und Zwerge gefangen: unterwegs fehlen sie, beim Fest am Ende kehren sie zurück (Mensch 14.12.).
-- Alva ist in Akt II bis zur Rettung besorgt (Tafeln, Ergebniskarte, Gegner-Erklärungen); froh erst wieder ab dem Sieg am Vulkan (Mensch 14.12.).
 - Sieben Orte geben je einen Splitter, den achten trägt die Nachtkastellanin in ihrer Krone.
 
 | Ort | Wendepunkt |
 |---|---|
+| Pirateninseln | Alva wird geholt, es bleibt ihre Laterne |
 | Zwergenmine | Verrat der Karawanenführerin |
 | Erntefest | Reue: Der versprochene Bruder kommt zurück, erkennt sie aber nicht |
-| Nachtfriedhof | Alva wird geholt, es bleibt ihre Laterne |
+| Nachtfriedhof | Alva ist ganz nah, ihr Licht wird schwächer |
 | Vulkan | Sie öffnet den Weg in den Berg, Endkampf, Glimmer erwacht aus dem Fluch |
 | Fest | Sie steht abseits, Alva holt sie an den Tisch |
 
@@ -35,16 +35,17 @@ Je Tafel eine Stimme, höchstens 3 Sätze.
 
 | Ort | Wann | Sprecher | Text |
 |---|---|---|---|
-| Pirateninseln | vorher | Alva | Die Sonne ist mitten am Tag untergegangen, und drüben brennt kein einziges Licht. Ich habe Angst um alle zu Hause. Wir müssen zurück, bleibst du bei mir? |
-| Pirateninseln | nachher | Karawanenführerin | Ich habe ein Schiff, ich bringe euch zurück. Hier, das lag am Strand: ein Stück vom Siegel. Such die anderen, bevor es für uns alle zu spät ist. |
+| Pirateninseln | vorher | Nekromantin | Deine kleine Freundin nehme ich mit, ich brauche ihr Licht. Die Laterne darfst du behalten. |
+| Pirateninseln | vorher | Alvas Laterne | … hörst du mich? Es ist so dunkel hier. Komm mich holen, bitte. |
+| Pirateninseln | nachher | Karawanenführerin | Ich habe ein Schiff, ich bringe dich zurück. Hier, das lag am Strand: ein Stück vom Siegel. Such die anderen, bevor es für uns alle zu spät ist. |
 | Küstenwache | vorher | Oger-König | König hat gerufen, und Leute sind gekommen. Aber Leute hören nicht mehr. Leute haben kalte Augen. |
-| Küstenwache | nachher | Alva | Zwei Splitter, und mir wird immer banger. Siehst du das Glühen dort hinten? Über dem Glutfels kreist Glimmer, und er kreist nicht, um zu schlafen. |
-| Zwergenmine | vorher | Alva | Die Stollen sind leer, nicht ein Zwerg ist mehr da. Die Karawanenführerin sagt, der Splitter liegt ganz hinten, und das gefällt mir nicht. Hörst du das Klopfen da unten? |
+| Küstenwache | nachher | Alvas Laterne | Zwei Splitter, ich spüre sie. Über dem Glutfels kreist Glimmer. Pass auf dich auf, von hier kann ich dich nicht warnen. |
+| Zwergenmine | vorher | Alvas Laterne | Kein einziger Zwerg mehr, oder? Trau dem tiefen Stollen nicht. Hörst du das Klopfen da unten? |
 | Zwergenmine | nachher | Karawanenführerin | Es gab nie eine Krähe, die ich nicht selbst gemalt habe. Sie hat mir meinen Bruder versprochen. Hinter dir fällt jetzt das Gitter, es tut mir leid. |
-| Erntefest | vorher | Alva | Die Tische sind gedeckt, aber alle Bauern sind weg. Hier habe ich immer getanzt. Ich fürchte, wir kommen zu spät. |
+| Erntefest | vorher | Alvas Laterne | Sind alle Bauern fort? Dort habe ich immer getanzt. Vergiss nicht, wie es da geklungen hat. |
 | Erntefest | nachher | Karawanenführerin | Er ist zurückgekommen, aber er kennt meinen Namen nicht. Das ist nicht mein Bruder. Was habe ich getan? |
-| Nachtfriedhof | vorher | Alva | Hier wohnt sie, und mir zittern die Knie. Im Traum hat sie gesagt, ich trage das Licht, das dem Siegel fehlt. Bleib dicht bei mir, bitte. |
-| Nachtfriedhof | nachher | Nekromantin | Du suchst deine kleine Freundin? Ohne ihr Licht wird dein Siegel nie wieder ganz. Ihre Laterne darfst du haben. |
+| Nachtfriedhof | vorher | Alvas Laterne | Ich glaube, du bist ganz nah. Sie sagt, ohne mein Licht wird das Siegel nie heil. Bleib nicht stehen. |
+| Nachtfriedhof | nachher | Nekromantin | Du hast ihr Flüstern gehört? Genieße es, ihr Licht wird schwächer. Bald hört sie nur noch mich. |
 | Wiese | vorher | Karawanenführerin | Lindenbach ist leer, am Tor brennt ein grünes Feuer. Ich weiß, du traust mir nicht mehr. Lass mich trotzdem helfen. |
 | Wiese | nachher | Oger-König | Böse Frau ist am Feuerberg, kleine Freundin auch. Kleine Freundin hat König mal Suppe gegeben. König kommt mit. |
 | Eiswelt | vorher | Oger-König | König kennt Eis, König war hier. Fisch ist weg, Fischer sind weg. König friert, aber König geht weiter. |
@@ -67,13 +68,15 @@ Eigener Eintrag nach den Akt-II-Texten: Zeichnung (designer), neue Spiel-Logik, 
 
 ## Solange Alva fehlt
 - Betrifft nur Akt II; in Akt I bleibt alles wie bisher.
-- Vorschlag: Auf der Ergebniskarte und bei Gegner-Erklärungen steht statt Alva ihre Laterne.
+- Von Beginn von Akt II bis zum Sieg am Vulkan (Mensch 14.12.).
+- Auf den Tafeln spricht statt Alva ihre Laterne (ohne Bild, Zeichnung folgt).
+- Vorläufig: Die Ergebniskarte bleibt ohne Alva, Gegner-Erklärungen zeigen nur den Text ohne Figur und Namen.
 
 ## Akt III
 Unter dem Berg klopft es weiter (Glimmers Warnung aus Akt I: "weckt, was besser schläft"). Nur Alva hört es deutlich. Inhalt offen.
 
 ## Nicht dazu
-Neue Karten, neue Sprecher, Splitter-Zähler auf der Weltkarte.
+Neue Karten, neue Sprecher außer Alvas Laterne, Splitter-Zähler auf der Weltkarte.
 
 ## Offene Fragen
 - Texte freigeben oder ändern.

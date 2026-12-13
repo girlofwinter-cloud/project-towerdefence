@@ -6,7 +6,7 @@ import {
   actTwoTurnPending, canEnterActTwo, isNightmareUnlocked, markActTwoSeen, nextNightmareSite,
   markStoryDue, markStorySeen, nightmareRoute, recordResult, sanitizeProgress,
 } from '../src/progress.js';
-import { alvaAway, alvaMood, talkLine } from '../src/alva-talk.js';
+import { alvaAway, talkLine } from '../src/alva-talk.js';
 import { beforeStory, dueStory, nextStoryPage, readStory, speakerView, storyLine, turnStory } from '../src/story-talk.js';
 import { NO_FIGURE, SPEAKERS, WORLD_STORY_ACT2, WORLD_TURN } from '../src/world-story.js';
 import { cardView, worldBadges, worldView } from '../src/world-view.js';
@@ -168,7 +168,7 @@ test('B-332 Daten: jeder Ort von Akt II hat Tafeln vorher und nachher mit passen
     if (moods[speaker]) assert.ok(moods[speaker].includes(mood), `${speaker} ${mood}`);
     assert.ok(text.match(/[.!?](?=\s|$)/g).length <= 3, `höchstens 3 Sätze: ${text}`);
     const { src } = speakerView(speaker, mood);
-    if (mood === NO_FIGURE) assert.equal(src, null);
+    if (mood === NO_FIGURE || !SPEAKERS[speaker].figures) assert.equal(src, null);
     else assert.ok(fs.existsSync(new URL(`../${src}`, import.meta.url)), src);
   }
 });
@@ -219,31 +219,22 @@ test('B-332 mehrere Tafeln eines Zeitpunkts laufen nacheinander mit eigener Stim
   }
 });
 
-test('B-332 Alva fehlt nur in Albtraum-Spielen zwischen den beiden Daten-Orten', () => {
-  const { from, until } = ALVA.away;
-  assert.equal(alvaAway(nightWins(), 'nightmare'), false);
-  assert.equal(alvaAway(nightWins(from), 'nightmare'), true);
-  assert.equal(alvaAway(nightWins(from), 'normal'), false);
-  assert.equal(alvaAway(nightWins(from, until), 'nightmare'), false);
+test('B-332 Alva fehlt in Albtraum-Spielen von Anfang an bis zur Rettung', () => {
+  const { until } = ALVA.away;
+  assert.equal(alvaAway(nightWins(), 'nightmare'), true);
+  assert.equal(alvaAway(nightWins(...NIGHT.filter((id) => id !== until)), 'nightmare'), true);
+  assert.equal(alvaAway(nightWins(until), 'nightmare'), false);
+  assert.equal(alvaAway(nightWins(), 'normal'), false);
   const talk = { pages: ['runner'], page: 0 };
   assert.equal(talkLine(talk, true).away, true);
   assert.equal('away' in talkLine(talk), false);
 });
 
-test('B-332 Alva schaut in Akt II bis zur Rettung besorgt, danach wieder froh', () => {
+test('B-332 bis zur Rettung spricht keine Tafel Alva, sondern ihre Laterne (ohne Bild)', () => {
   const rescue = ALVA.away.until;
-  const moods = (talk) => talkPages(talk).filter((l) => l.speaker === 'alva').map((l) => l.mood);
-  for (const id of NIGHT) {
-    const won = nightWins(id);
-    const talks = [readStory({}, id, 2), ...(id === rescue ? [] : [readStory(won, id, 2)])];
-    for (const talk of talks) assert.ok(moods(talk).every((m) => m === ALVA.away.mood), id);
-  }
-  const progress = {};
-  markStoryDue(progress, rescue, 2);
-  const after = moods(dueStory(progress, false, 2));
-  assert.ok(after.length > 0 && after.every((m) => m === 'jubelnd'));
-  assert.equal(alvaMood(nightWins(), 'nightmare', 'jubelnd'), ALVA.away.mood);
-  assert.equal(alvaMood(nightWins(rescue), 'nightmare', 'jubelnd'), 'jubelnd');
-  assert.equal(alvaMood(nightWins(), 'normal', 'jubelnd'), 'jubelnd');
-  assert.equal(talkLine({ pages: ['runner'], page: 0 }).mood, ALVA.away.mood);
+  const before = Object.entries(WORLD_STORY_ACT2).flatMap(([id, e]) => [...e.before, ...(id === rescue ? [] : e.after)]);
+  assert.equal(before.some((t) => t.speaker === 'alva'), false);
+  assert.ok(before.some((t) => t.speaker === 'laterne'));
+  assert.ok(WORLD_STORY_ACT2[rescue].after.some((t) => t.speaker === 'alva'), 'nach der Rettung spricht sie wieder');
+  assert.deepEqual(speakerView('laterne'), { name: 'Alvas Laterne', src: null });
 });
