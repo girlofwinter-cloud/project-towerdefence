@@ -1376,3 +1376,8 @@ Erststart-Hinweis auf /test.html abgeschaltet. Offen: Probespiel, echtes Handy; 
 - Ergebnis: Nachtrennen im Spiel, `noNightmare` entfällt, Gold ohne Fähigkeiten; Abzeichen-Maximum 27 -> 30. npm test 1179, e2e 189 grün.
 - Optik-Tests für die eigene Szene (builder) umgestellt, Zählwerte auf 10 Albtraum-Karten; Rand-Deko-Prüfung gilt für Manta nicht.
 - Offen: Spieltest des Menschen (Testserver), Frame-Zeit auf echtem Handy (nur Software-Rendering langsamer: ca. 24 statt 33-40 fps); developer 224.184 Tokens.
+
+## 2026-12-13 · B-329 · Brief Kastellan-Einstieg (orchestrator)
+- Ergebnis: Poki-Analyse (abgelehnt wegen Exklusivität, Ziel Steam); drei Grundlagen: Einstieg, leichte erste Karte, Englisch.
+- /grillme: Brief `docs/design/briefs/kastellan-einstieg.md`, Idee B-329 in IDEEN.md, V2 als Frau.
+- Offen: /design Figur V1+V2, danach grauer Weg der Lernkarte.

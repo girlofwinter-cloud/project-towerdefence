@@ -835,3 +835,13 @@ Freigegeben am 28.11.2026: als B-249 bis B-252 in `docs/BACKLOG.md` (umnummerier
 - Idee: Transporter, zwei Zelte und Vorführ-Rund auf der leeren Wiese links oben, Schildkröte ins Wasser. Bauvorlage `docs/design/elemente/Karte-Manta-Bay-Albtraum.md`.
 - Entschieden 13.12. (Mensch): 8 Kacheln gesperrt; Fahrerlager Normal gebaut (`src/painted-manta-lager.js`).
 - Akzeptanz: Fläche links oben gefüllt; keine Türme auf Zelten oder Transporter, falls gesperrt.
+
+### B-329: Kastellan als Erzähler und geführter Einstieg (Lernkarte)
+- Status: vorschlag
+- Aufwand: L
+- Idee: Ein alter Kastellan (V2: eine jüngere, hübsche Frau) begleitet den Spieler durchs ganze Spiel und bringt ihm auf einer neuen, kurzen Lernkarte das Spielen bei, ohne Erklärtexte. Brief: `docs/design/briefs/kastellan-einstieg.md`.
+- Akzeptanzkriterien:
+  - Ein neuer Spieler setzt in unter 30 Sekunden ohne Lesen seinen ersten Turm.
+  - Er gewinnt die Lernkarte beim ersten Versuch und spielt danach die Wiese (Spieltest mit einer fremden Person).
+  - Kleinste Version: Porträt mit Sprechblase und die drei geführten Schritte (setzen, Welle, ausbauen) auf grauem Weg.
+  - Neue Texte stehen in einer Textdatei (Vorbereitung Englisch).
