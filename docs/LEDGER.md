@@ -1298,3 +1298,7 @@ Erststart-Hinweis auf /test.html abgeschaltet. Offen: Probespiel, echtes Handy; 
 - Ergebnis: fertig (nur Doku), Branch agent/brief-karten-horden
 - Tests: keine (nur Doku)
 - Entscheidungen/Abweichungen: Mensch per /grillme: eigene Horde je Karte aus vorhandenen Gegnern, deutlich, feste Sonderwellen, Bosse gemischt, Albtraum gleich, Pilot Eiswelt und Vulkan.
+
+## 2026-12-13 · orchestrator · Kartenstil im Codex-Designer
+- Aktuelle Spielbilder von Lindenbach in Normal und Albtraum als Stilmaßstab ergänzt, frühere Wiese als historische Referenz eingeordnet.
+- Design-Index und Designer-Paket verknüpfen Claude-Exporte, Bildvergleich und die Turmprobe mit echten Türmen.
