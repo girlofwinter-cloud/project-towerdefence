@@ -1236,3 +1236,7 @@ Nachtrag: Beide Albtraum-Entwürfe als Design-Artefakt (https://claude.ai/artifa
 - Zweite Grand-Prix-Strecke als Probestrecke DRAFT_MAPS.manta, nur auf der Testseite wählbar: Boxengasse an der Startgeraden, Haarnadel, zwei Schikanen, Weg 42 Kacheln, Kies auf den stärksten Turmplätzen.
 - Schwierigkeit nur geometrisch verglichen, Spieltest des Menschen steht aus. Keine Optik, nicht gemergt.
 - Gemalte Optik nach Entwurf B (src/painted-manta.js), nur Testserver. Offen: designer ergänzt Wasser am Rand (Wunsch des Menschen), Kies-Formen und Leitplanken prüfen, Handy-Ansicht.
+
+## 2026-12-13 · orchestrator · Manta Bay: Insel in der Bucht im Spiel (Testserver)
+designer-Entwurf eingebaut: neue Küste, Tribünen an der Strecke, Animationen (painted-manta-motion.js), Kacheln folgen dem Bild (152 Bauplätze).
+Erststart-Hinweis auf /test.html abgeschaltet. Offen: Probespiel, echtes Handy; nicht gemergt (nur Testserver).

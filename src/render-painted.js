@@ -542,6 +542,7 @@ export function buildPaintedSvg(state, opts = {}) {
   out.push(`<g transform="translate(${FRAME_MARGIN} ${FRAME_MARGIN}) scale(${f(K * 10000) / 10000})">`);
   // Manta Bay: eigene Szene (Boden, Deko, Fahrbahn), nur die Wellenfahne kommt wie überall obendrauf
   if (c.builder === 'manta') {
+    if (opts.split) opts.split.shared = out[1]; // gemeinsame defs, auch für die Bildchen der Bewegung
     out.push(mantaScene(MAPS[sc.mapId], sc.paths.map((pts) => extendEnds(pts, far)), c, box, false, opts.split || null));
     const cloth = FLAG.svg.replace('fill="#c4452f"', 'fill="url(#p-karo)"').replace(/<path d="M22 18 H86"[^>]*\/>/, '');
     for (const fl of sc.flags) out.push(`<g class="flag" transform="translate(${fl.tx} ${fl.ty}) scale(${fl.s})">${cloth}</g>`);

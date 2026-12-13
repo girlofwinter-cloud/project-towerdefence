@@ -284,7 +284,7 @@ function paintedFor(state, ctx) {
       // B-289: Karten mit fertiger Szene-SVG (theme.painted.scene) zeichnen diese direkt, sonst gebaute Szene als Bild
       const sceneName = MAPS[id].theme.painted.scene && sceneFor(MAPS[id].theme.painted.scene, e.look); // B-291: Albtraum-Szene
       const full = { width: w + x.l + x.r, height: h + x.t + x.b };
-      const split = MAPS[id].theme.painted.builder === 'manta' ? { sprites: [], top: '', defs: '' } : null; // Manta Bay: bewegliche Teile getrennt
+      const split = MAPS[id].theme.painted.builder === 'manta' ? { sprites: [], top: '', defs: '', shared: '' } : null; // Manta Bay: bewegliche Teile getrennt
       const svgExt = { l: x.l * kx, t: x.t * ky, r: x.r * kx, b: x.b * ky };
       let sprites = null;
       (sceneName ? rasterizeScene(sceneName, full, size, e.scene.flags)
@@ -293,7 +293,7 @@ function paintedFor(state, ctx) {
           if (split && cv) {
             const k = 57 / TILE; // Spiel-px -> Entwurfs-px
             const view = { x: -(FRAME_MARGIN + svgExt.l) * k, y: -(FRAME_MARGIN + svgExt.t) * k, w: (VIEW_WIDTH + svgExt.l + svgExt.r) * k, h: (VIEW_HEIGHT + svgExt.t + svgExt.b) * k };
-            sprites = await buildMantaSprites(split, view, full.width / view.w);
+            sprites = await buildMantaSprites(split, view, cv);
           }
           return cv;
         })

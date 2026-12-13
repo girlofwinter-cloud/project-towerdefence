@@ -303,7 +303,7 @@ export function mantaScene(map, paths, c, box, motion = false, split = null) {
   stand(604, 150 + 4 * 66 * 0.68, 4, -90, 0.68);             // innen rechts der Haarnadel, schaut nach Westen
   stand(566, 548, 4, 0, 0.72);                               // unter der Mittelschleife, schaut nach Norden
   stand(1062, 58 + 4 * 66 * 0.66, 4, -90, 0.66);             // an der Zielgeraden
-  for (const [x, y, col] of [[104, 408, coral], [340, 408, mint], [606, 146, gold], [560, 606, coral], [770, 606, mint], [1064, 56, coral]]) anim('flag', x, y, () => bay.flag(x, y, col, 0.85));
+  for (const [x, y, col] of [[104, 408, coral], [340, 408, mint], [606, 338, gold], [560, 606, coral], [770, 606, mint], [1064, 56, coral]]) anim('flag', x, y, () => bay.flag(x, y, col, 0.85));
   
   // Anzeigetafel, Helikopterplatz, Fahrerlager, Siegerpodest, Strandbar
   const board = (x, y, k) => {

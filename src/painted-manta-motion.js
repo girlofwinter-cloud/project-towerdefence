@@ -59,13 +59,14 @@ const svgImage = async (body, box, w, h) => {
   }
 };
 
-// Bildchen bauen. split: von mantaScene gefüllt; view: sichtbarer Ausschnitt { x, y, w, h } in Entwurfs-px;
-// scale: Geräte-px je Entwurfs-px. Haine und Meeresleben unter Strecke/Tribünen werden dort ausgestanzt.
-export async function buildMantaSprites(split, view, scale) {
-  const ns = 'http://www.w3.org/2000/svg';
-  const probe = document.createElementNS(ns, 'svg');
+// Bildchen bauen. split: von mantaScene und buildPaintedSvg gefüllt; view: sichtbarer Ausschnitt { x, y, w, h } in
+// Entwurfs-px; base: fertiges Standbild desselben Ausschnitts. top: daraus ausgeschnitten, was über Hainen und
+// Meeresleben liegt (Strecke, Tribünen, Dach), und wird pro Frame wieder darüber gelegt.
+export async function buildMantaSprites(split, view, base) {
+  const defs = split.shared + split.defs, scale = base.width / view.w;
+  const probe = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   probe.setAttribute('style', 'position:absolute;width:0;height:0;overflow:hidden');
-  probe.innerHTML = split.defs + split.sprites.map((s) => `<g>${s.svg}</g>`).join('');
+  probe.innerHTML = defs + split.sprites.map((s) => `<g>${s.svg}</g>`).join('');
   document.body.appendChild(probe);
   const boxes = [...probe.children].slice(-split.sprites.length).map((el) => el.getBBox());
   probe.remove();
@@ -74,21 +75,18 @@ export async function buildMantaSprites(split, view, scale) {
     const s = split.sprites[i], b = boxes[i];
     const x = b.x - PAD, y = b.y - PAD, w = b.width + 2 * PAD, h = b.height + 2 * PAD;
     if (x > view.x + view.w + 60 || y > view.y + view.h + 60 || x + w < view.x - 60 || y + h < view.y - 60) continue;
-    list.push({ kind: s.kind, px: s.x, py: s.y, phase: +s.phase, below: s.below, x, y, w, h });
-    const e = list[list.length - 1], pw = Math.max(1, Math.ceil(w * scale)), ph = Math.max(1, Math.ceil(h * scale));
-    e.canvas = await svgImage(split.defs + s.svg, [x, y, w, h], pw, ph);
-    if (s.below) {
-      const mask = await svgImage(split.defs + split.top, [x, y, w, h], pw, ph);
-      const c = e.canvas.getContext('2d');
-      c.globalCompositeOperation = 'destination-out';
-      c.drawImage(mask, 0, 0);
-    }
+    const canvas = await svgImage(defs + s.svg, [x, y, w, h], Math.max(1, Math.ceil(w * scale)), Math.max(1, Math.ceil(h * scale)));
+    list.push({ kind: s.kind, px: s.x, py: s.y, phase: +s.phase, below: s.below, x, y, w, h, canvas });
   }
-  return list;
+  const top = await svgImage(defs + split.top, [view.x, view.y, view.w, view.h], base.width, base.height);
+  const c = top.getContext('2d');
+  c.globalCompositeOperation = 'source-in';
+  c.drawImage(base, 0, 0);
+  return { list, top, view };
 }
 
-// Dort, wo Dach und Stege über der Küste liegen, keine Schaumstriche (Entwurfs-px x, y, w, h)
-const NO_SURF = [[90, 636, 320, 140], [-316, 646, 272, 62], [136, 30, 70, 108]];
+// Dort, wo Stege über der Küste liegen, keine Schaumstriche (Entwurfs-px x, y, w, h)
+const NO_SURF = [[-316, 646, 272, 62], [136, 30, 70, 108]];
 let coastPath = null, noSurf = null;
 function drawSurf(ctx, t, reduced) {
   if (typeof Path2D !== 'function') return;
@@ -111,22 +109,27 @@ function drawSurf(ctx, t, reduced) {
   ctx.restore();
 }
 
-// ctx steht im Feld (0,0 = Feldecke, Spiel-px)
+function drawSprite(ctx, s, t, reduced) {
+  const P = mantaPose(s.kind, t + s.phase, reduced);
+  if (P.alpha <= 0.01) return;
+  ctx.save();
+  ctx.globalAlpha = P.alpha;
+  ctx.translate(s.px + P.dx, s.py + P.dy);
+  if (P.rot) ctx.rotate(P.rot * RAD);
+  if (P.sx !== 1 || P.sy !== 1) ctx.scale(P.sx, P.sy);
+  ctx.drawImage(s.canvas, s.x - s.px, s.y - s.py, s.w, s.h);
+  ctx.restore();
+}
+
+// ctx steht im Feld (0,0 = Feldecke, Spiel-px). Reihenfolge: Brandung und Haine/Meer, dann Strecke und Bauten, dann der Rest.
 export function drawMantaMotion(ctx, sprites, t, reduced = false) {
   if (!sprites) return;
+  const { list, top, view } = sprites;
   ctx.save();
   ctx.scale(K, K);
   drawSurf(ctx, t, reduced);
-  for (const s of sprites) {
-    const P = mantaPose(s.kind, t + s.phase, reduced);
-    if (P.alpha <= 0.01) continue;
-    ctx.save();
-    ctx.globalAlpha = P.alpha;
-    ctx.translate(s.px + P.dx, s.py + P.dy);
-    if (P.rot) ctx.rotate(P.rot * RAD);
-    if (P.sx !== 1 || P.sy !== 1) ctx.scale(P.sx, P.sy);
-    ctx.drawImage(s.canvas, s.x - s.px, s.y - s.py, s.w, s.h);
-    ctx.restore();
-  }
+  for (const s of list) if (s.below) drawSprite(ctx, s, t, reduced);
+  ctx.drawImage(top, view.x, view.y, view.w, view.h);
+  for (const s of list) if (!s.below) drawSprite(ctx, s, t, reduced);
   ctx.restore();
 }
