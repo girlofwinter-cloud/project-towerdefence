@@ -1,11 +1,12 @@
 // B-329a: geführter Einstieg (Schrittfolge tutorial.js, leichte Welle 1, Speichern).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { TUTORIAL, START_LIVES } from '../src/config.js';
+import { TUTORIAL, START_LIVES, ALVA, maxWavesFor } from '../src/config.js';
 import { createGame, stepGame, buildTower, upgradeTower, upgradeCost, startWave } from '../src/game.js';
 import { tutorialEligible, tutorialActive, startTutorial, endTutorial, advanceTutorial, tutorialAllows, tutorialLine } from '../src/tutorial.js';
 import { emptyProgress, markTutorialDone, sanitizeProgress } from '../src/progress.js';
-import { openTalk, closeTalk } from '../src/alva-talk.js';
+import { openTalk, closeTalk, endLine } from '../src/alva-talk.js';
+import { END_TEXTS } from '../src/texts.js';
 
 const [COL, ROW] = TUTORIAL.tile;
 const newGame = () => createGame({ mapId: 'meadow', seed: 1 });
@@ -100,4 +101,28 @@ test('B-329b: solange Alva spricht, steht der Auto-Start-Countdown', () => {
   stepGame(state, 0.05);
   assert.equal(state.autoWaveIn, 3);
   assert.equal(state.autoWave, true);
+});
+
+test('B-329: endLine wählt je Spielende einen der 10 Sätze, Endlos keinen', () => {
+  const max = maxWavesFor('meadow');
+  const end = (status, extra) => ({ mapId: 'meadow', mode: 'normal', status, lives: 0, kills: 0, wave: max, ...extra });
+  const won = (extra) => end('won', { lives: 8, track: { livesLost: 2 }, ...extra });
+  const lost = (wave, extra) => end('lost', { wave, ...extra });
+  const early = Math.floor(max * ALVA.end.earlyShare), late = Math.floor(max * ALVA.end.lateShare);
+  const cases = [
+    [won({ mode: 'nightmare' }), END_TEXTS.sieg.albtraum],
+    [won({ track: undefined }), END_TEXTS.sieg.makellos],
+    [won({ lives: ALVA.end.closeLives }), END_TEXTS.sieg.knapp],
+    [won({ lives: ALVA.end.closeLives + 1, kills: 4 }), END_TEXTS.sieg.normalA],
+    [won({ kills: 5 }), END_TEXTS.sieg.normalB],
+    [lost(early, { mode: 'nightmare', track: { bossLeaked: true } }), END_TEXTS.niederlage.albtraum],
+    [lost(early, { track: { bossLeaked: true } }), END_TEXTS.niederlage.boss],
+    [lost(early), END_TEXTS.niederlage.frueh],
+    [lost(early + 1), END_TEXTS.niederlage.mitte],
+    [lost(late), END_TEXTS.niederlage.mitte],
+    [lost(late + 1), END_TEXTS.niederlage.spaet],
+  ];
+  for (const [state, want] of cases) assert.deepEqual(endLine(state), { mood: want.ausdruck, text: want.text });
+  assert.equal(new Set(cases.map(([, want]) => want)).size, 10);
+  assert.equal(endLine(won({ mode: 'endless' })), null);
 });

@@ -19,15 +19,30 @@ export function preloadFigures() {
 const el = (tag, className, text = '') => Object.assign(document.createElement(tag), { className, textContent: text });
 const px = (v) => `${Math.round(v * 10) / 10}px`;
 
+function figure(name) {
+  const img = el('img', 'alva-fig');
+  img.alt = 'Alva';
+  img.src = figureSrc(name);
+  return img;
+}
+function nameTag() { return el('span', 'alva-name', TUTORIAL_TEXTS.name); }
+function textLine(text = '') {
+  const p = el('p', 'alva-text', text);
+  p.setAttribute('aria-live', 'polite');
+  return p;
+}
+// B-329: Alva am Spielende (ohne data-mode und Knöpfe), line = { mood, text }
+export function endAlva(line) {
+  const box = el('div', 'alva alva-end');
+  const panel = el('div', 'alva-box');
+  panel.append(nameTag(), textLine(line.text));
+  box.append(figure(line.mood), panel);
+  return box;
+}
+
 export function mountTutorialView(root, { onSkip, onNext, reducedMotion }) {
   let box = null, ring = null, arrow = null, mood = '';
 
-  function figure(name) {
-    const img = el('img', 'alva-fig');
-    img.alt = 'Alva';
-    img.src = figureSrc(name);
-    return img;
-  }
   function build() {
     box = el('div', 'alva');
     const panel = el('div', 'alva-box');
@@ -36,11 +51,9 @@ export function mountTutorialView(root, { onSkip, onNext, reducedMotion }) {
     skip.type = next.type = 'button';
     skip.addEventListener('click', onSkip);
     next.addEventListener('click', onNext);
-    const text = el('p', 'alva-text');
-    text.setAttribute('aria-live', 'polite');
     const actions = el('div', 'alva-actions');
     actions.append(next);
-    panel.append(el('span', 'alva-name', TUTORIAL_TEXTS.name), skip, text, actions);
+    panel.append(nameTag(), skip, textLine(), actions);
     box.append(panel);
     root.append(box);
     mood = '';

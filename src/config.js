@@ -2004,7 +2004,9 @@ export const TUTORIAL = {
   swapMs: 150, leaveMs: 180, nudgeMs: 400, nudgeScale: 1.25,
 };
 // B-329b: Alva erklärt neue Gegner; Ausdruck und Schalter im Menü ('1' an, '0' aus)
-export const ALVA = { mood: 'besorgt', storageKey: 'td-alva', defaultOn: true };
+export const ALVA = { mood: 'besorgt', storageKey: 'td-alva', defaultOn: true,
+  // Spielende (Textwahl): Sieg „knapp“ bis closeLives Leben; Niederlage früh bis earlyShare der Wellen, spät über lateShare
+  end: { closeLives: 3, earlyShare: 1 / 3, lateShare: 2 / 3 } };
 // B-313: Erststart-Hinweis am Bauplatz (reine Optik, Maße in Canvas-px; fontCompact für Touch, dort ist der Canvas verkleinert)
 export const TOWER_HINT = {
   font: 20, fontCompact: 28, pad: 12, gap: 14, radius: 12, line: 3, tail: 9,

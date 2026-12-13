@@ -155,3 +155,26 @@ test('B-329b: nach der Führung erklärt Alva den Flitzer, Countdown steht; Scha
   assert.deepEqual(errors, []);
   await ctx.close();
 });
+
+// B-329: Albtraum-Sieg mit Alva, Box und Figur decken weder Karte noch Band, Medaille oder Titel
+for (const size of ['1280x800', '667x375']) {
+  test(`B-329: Alva am Spielende bei ${size} ohne Überschneidung, beim Neustart weg`, async () => {
+    const { ctx, page, errors } = await open(size);
+    await textIs(page, 'Willkommen'); // Niederlage oder Sieg während der Führung: Führung endet
+    await page.evaluate(() => { const s = window.__game(); Object.assign(s, { mode: 'nightmare', wave: 20, lives: 5, status: 'won' }); });
+    await page.waitForSelector('#overlay.nightmare-win.has-alva .alva-end');
+    await page.waitForFunction(() => document.querySelectorAll('.alva').length === 1 && !document.body.classList.contains('tut-aktiv'));
+    await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running'
+      || a.effect.getTiming().iterations === Infinity || a.animationName === 'spin'));
+    for (const mine of ['.alva-end .alva-box', '.alva-end .alva-fig']) {
+      for (const other of ['.end-card', '#end-ribbon-band', '#end-badge', '.end-band-text']) {
+        assert.ok(!overlaps(await rect(page, mine), await rect(page, other)), `${mine} über ${other}`);
+      }
+    }
+    await page.locator('#restart').click();
+    await page.waitForSelector('.alva-end', { state: 'detached' });
+    assert.equal(await page.locator('#overlay.has-alva').count(), 0);
+    assert.deepEqual(errors, []);
+    await ctx.close();
+  });
+}

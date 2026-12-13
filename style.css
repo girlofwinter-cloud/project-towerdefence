@@ -1804,3 +1804,50 @@ body.tut-aktiv #message { display: none; }
   .tut-arrow { animation: none; }
   .tut-ring::after { animation: none; opacity: 0; }
 }
+
+/* ---------- B-329: Alva am Spielende (docs/design/export/einstieg/ende.css, unverändert) ---------- */
+/* Alva auf dem Endbildschirm (B-329). Gehört nach style.css HINTER einstieg.css und die Regeln für #overlay.
+   Aufbau: #overlay.has-alva, darin als letztes Kind .alva.alva-end (ohne data-mode, ohne Knöpfe).
+   Ohne .has-alva (Alva aus, Endlos) greift keine Regel: das Overlay sieht aus wie bisher. */
+#overlay.has-alva { --a: clamp(1px, min(.125vh, .078125vw), 1.35px); --end-g: 560px;
+  --end-w: min(calc(440 * var(--a)), calc(100vw - var(--end-g) - 160px)); }
+/* Albtraum-Overlay füllt das ganze Fenster, das normale nur die Spielfläche (daher 160 bzw. 56 px Reserve) */
+#overlay.has-alva:is(.nightmare-win, .nightmare-lose) { --end-g: 700px;
+  --end-w: min(calc(440 * var(--a)), calc(100vw - var(--end-g) - 56px)); }
+/* Ergebniskarte rückt um die halbe Alva-Spalte nach rechts, Inhalt und Maße der Karte bleiben */
+#overlay.has-alva .end-card { translate: calc((var(--end-w) + 24px) / 2) 0; }
+#overlay .alva.alva-end { --a: inherit; --fh: min(calc(400 * var(--a)), calc(var(--end-w) * .95)); --fl: calc(12 * var(--a)); --bh: calc(128 * var(--a));
+  position: absolute; z-index: 4; width: var(--end-w);
+  left: calc(50% - (var(--end-w) + 24px + var(--end-g)) / 2);
+  bottom: calc(50% - (var(--fh) * .88 + var(--bh)) / 2); }
+#overlay .alva-end .alva-box { min-height: var(--bh); text-align: left; display: flex; align-items: center; }
+#overlay .alva-end .alva-text { width: 100%; font-size: min(calc(20 * var(--a)), calc(var(--end-w) * .056)); }
+
+/* Schmales Fenster ohne Platz neben der Karte: ohne Alva */
+@media (max-width: 999.98px) and (min-height: 520px) {
+  #overlay.has-alva .end-card { translate: none; }
+  #overlay .alva.alva-end { display: none; }
+}
+
+/* Handy quer: Alva in einer 208 px breiten Spalte links, Karte rechts daneben */
+@media (max-height: 519.98px) and (orientation: landscape) {
+  #overlay.has-alva, #overlay.has-alva:is(.nightmare-win, .nightmare-lose) { --a: 1px; --end-w: 208px; }
+  #overlay.has-alva .end-card { translate: none; }
+  #overlay .alva.alva-end { --top: 8px; --bh: 116px; --fl: 4px;
+    --fh: min(54vh, calc((100vh - var(--bh) - var(--top) - 8px) / .88));
+    left: max(8px, env(safe-area-inset-left, 0px)); bottom: max(8px, env(safe-area-inset-bottom, 0px)); }
+  #overlay .alva-end .alva-box { padding: 16px 10px 8px; }
+  #overlay .alva-end .alva-text { font-size: 15px; line-height: 1.33; }
+  #overlay .alva-end .alva-name { left: auto; right: 6px; }
+
+  /* Normal: Karte rechtsbündig, 8 px Luft rechts vom Band */
+  #overlay.has-alva:not(.nightmare-win, .nightmare-lose) .end-card { align-self: flex-end; flex: none;
+    width: min(520px, calc(100vw - 272px)); margin-right: calc(28px + env(safe-area-inset-right, 0px)); }
+
+  /* Albtraum: Karte bleibt ab x 224; Medaille 76 und Titel wandern in eine Zeile über Alva */
+  #overlay.has-alva:is(.nightmare-win, .nightmare-lose) .alva.alva-end { --top: 98px; }
+  #overlay.has-alva:is(.nightmare-win, .nightmare-lose) .end-badge { left: -220px; top: 2px; width: 76px; height: 76px; }
+  #overlay.has-alva:is(.nightmare-win, .nightmare-lose) .end-band-text { left: -140px; top: 2px; width: 132px; height: 76px;
+    display: flex; align-items: center; justify-content: center; font-size: 19px; }
+  #overlay.has-alva.nightmare-win.fresh .end-rays { width: 200px; height: 200px; left: -282px; top: -60px; }
+}

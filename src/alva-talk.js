@@ -1,7 +1,7 @@
 // B-329b: Alva erklärt neue Gegner und Bosse (reine Logik, kein DOM). Immer zwischen den Wellen, je Spielstand einmal je Typ;
 // solange das Gespräch offen ist, steht der Auto-Start-Countdown (state.talking, game.js).
 import { ALVA, GRAVEYARD, MAPS, maxWavesFor, waveSummary } from './config.js';
-import { ENEMY_TEXTS } from './texts.js';
+import { ENEMY_TEXTS, END_TEXTS } from './texts.js';
 import { markEnemiesSeen } from './progress.js';
 
 // Noch nie erklärte Typen aus der nächsten Welle, samt früherer Wellen (früh gerufen, es gab keine Lücke).
@@ -53,4 +53,25 @@ export function loadAlvaOn(storage) {
 }
 export function saveAlvaOn(storage, on) {
   try { storage?.setItem(ALVA.storageKey, on ? '1' : '0'); } catch { /* Speicher voll oder gesperrt */ }
+}
+
+// Satz am Spielende: { mood, text }, im Endlos-Modus null. Einmal je Spielende aufrufen.
+export function endLine(state) {
+  if (state.mode === 'endless') return null;
+  const won = state.status === 'won';
+  const texts = won ? END_TEXTS.sieg : END_TEXTS.niederlage;
+  let key = 'albtraum';
+  if (state.mode !== 'nightmare') {
+    if (won) {
+      if (!(state.track?.livesLost > 0)) key = 'makellos';
+      else if (state.lives <= ALVA.end.closeLives) key = 'knapp';
+      else key = state.kills % 2 ? 'normalB' : 'normalA';
+    } else {
+      const max = maxWavesFor(state.mapId, state.mode);
+      if (state.track?.bossLeaked) key = 'boss';
+      else if (state.wave <= max * ALVA.end.earlyShare) key = 'frueh';
+      else key = state.wave > max * ALVA.end.lateShare ? 'spaet' : 'mitte';
+    }
+  }
+  return { mood: texts[key].ausdruck, text: texts[key].text };
 }
