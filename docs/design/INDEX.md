@@ -13,6 +13,7 @@ Nicht in Props (Bewegungsschichten, Canvas): Nebel, Rauch, Glut, Schneefall, Pol
 Noch eingebrannt (nicht wiederverwendbar): `src/scenes/pirates-scene.js`, `pirates-nightmare-scene.js`, `coast-scene.js`; Albtraum-Kopien in `src/nm-maps/*.js` (Inventur: `docs/design/prop-inventur.md`). Die Küstenwacht (`src/painted-coast.js`) nutzt `props.js` bisher nicht.
 `src/painted-manta-bucht.js` (Manta Bay): Küstenkontur, Ufer- und Meeresleben (Leuchtturm, Delfin, Schildkröte, Möwe, Steg, Boote, Zeppelin, Zelte, Trucks), Bewegungswerte `MANTA_MOTION`; Zeichnen der Bewegung `src/painted-manta-motion.js`.
 Weltkarte-Ort Manta Bay (Inselbild Tag und Nacht): `docs/design/export/weltkarte/orte/manta.svg`, `manta-nacht.svg`.
+Manta Bay Albtraum "Nachtrennen an der Bucht" (B-326) und Fahrerlager links oben (Normal): `docs/design/export/manta-albtraum/`, Bauvorlage `elemente/Karte-Manta-Bay-Albtraum.md`, Fläche https://claude.ai/artifact/U3tYdT6Y5Yc11Jm9tAYqBc. Wiederverwendbar: Scheinwerfer-Leute (`quelle/nacht.mjs`, `scheinwerferEbene`/`hellTeile`), Feuerwerk/Blitz (`manta-albtraum-figures/`).
 
 ## 1b. Werkzeuge ohne designer
 `tools/farbvorschau.mjs` färbt eine Normal-Szene (SVG) nach Presets um und rendert sie als Stimmungsvorschau (Beispiel `docs/design/farbvorschau-kuestenwache.json`); `tools/kontaktbogen.mjs` Außenrand-Bogen einer Karte.

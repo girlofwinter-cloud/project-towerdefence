@@ -1355,3 +1355,8 @@ Erststart-Hinweis auf /test.html abgeschaltet. Offen: Probespiel, echtes Handy; 
 ## 2026-12-13 · B-326 · Brief Manta Bay im Albtraum (orchestrator)
 - Ergebnis: Brief aus /grillme, Branch agent/brief-manta-albtraum. Nur Doku.
 - Entscheidungen (Mensch): echtes Nachtrennen mit Gala-Rahmen, Gold/Türkis/Pink, nur Optik, eine Variante; frühere Entscheidung „kein Albtraum“ aufgehoben.
+
+## 2026-12-13 · B-326 · Entwurf Manta Bay Albtraum (designer)
+- Ergebnis: Nachtrennen mit Scheinwerfer-Leuten, Fahrerlager links oben (auch Normal, B-327). Fläche https://claude.ai/artifact/U3tYdT6Y5Yc11Jm9tAYqBc
+- Aufwand: designer 275.627 Tokens (Richtwert 200.000; vier Nachträge während des Laufs).
+- Offen: Abnahme durch den Menschen, 8 neue Hindernisse, Leistung des Kegelschattens am Handy ungemessen. Kein Code.

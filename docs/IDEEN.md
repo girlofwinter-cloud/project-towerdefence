@@ -829,3 +829,9 @@ Freigegeben am 28.11.2026: als B-249 bis B-252 in `docs/BACKLOG.md` (umnummerier
 - Status: vorschlag
 - Idee: Nachtrennen am Meer mit Neon, Leuchten und Gala-Glamour, ohne Grusel. Brief: `docs/design/briefs/manta-bay-albtraum.md`.
 - Akzeptanz: Albtraum auf Manta Bay wählbar; auf den ersten Blick ein Nachtrennen am Meer; Einheiten auf Desktop und Handy quer gut lesbar; Schwierigkeit per menschlichem Spieltest.
+
+### B-327: Manta Bay, Fahrerlager links oben (Normal und Albtraum)
+- Status: vorschlag
+- Idee: Transporter, zwei Zelte und Vorführ-Rund auf der leeren Wiese links oben, Schildkröte ins Wasser. Bauvorlage `docs/design/elemente/Karte-Manta-Bay-Albtraum.md`.
+- Offen (Mensch): 8 Kacheln unter Zelten und Transporter sperren (Bauplätze 149 -> 141, `tests/game.test.js` erwartet dann 69 statt 61 Hindernisse).
+- Akzeptanz: Fläche links oben gefüllt; keine Türme auf Zelten oder Transporter, falls gesperrt.
