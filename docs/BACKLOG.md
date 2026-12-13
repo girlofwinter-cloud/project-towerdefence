@@ -385,3 +385,21 @@ Sieg auf der Event-Karte im Zeitfenster schaltet den Satz dauerhaft frei (`SKIN_
 - Idee: Eiswelt "Panzerkolonne" (Schildträger, Trolle, Panzerkäfer), Vulkan "Glutsturm" (Glutlinge, Flitzer). Je Karte 4 feste Sonderwellen (7, 11, 14, 18), in der Wellen-Vorschau mit Namen angekündigt, weniger Goblins ab Welle 6, Bosse bleiben mit passendem Begleittrupp und leicht anderer Zusammenstellung. Albtraum gleicher Charakter. Endlos und übrige Karten unverändert.
 - Akzeptanz: gewohnter Aufbau verliert auf den Pilotkarten Leben, mit angepasstem Aufbau Welle 20 schaffbar; beide Karten spielen sich klar verschieden (Spieltest des Menschen); übrige Karten unverändert.
 - Tests: Unit-Tests für die Wellen je Karte; keine Balancing-Tests.
+
+### B-317: Warnung vor schweren Wellen, Gold-Nachschub in der Eiswelt
+- Status: offen
+- Idee: Mensch 13.12. nach Spieltest: Eiswelt viel schwerer, mehr Gold nötig; schwere Wellen ankündigen. Vor jeder Sonderwelle sichtbare Warnung (Desktop und Handy quer); Eiswelt zahlt davor einen Gold-Nachschub (80/120/150/200, Werte ungetestet).
+- Akzeptanz: Warnung erscheint in der Pause vor jeder Sonderwelle mit Namen (und Nachschub), auch bei 667x375, verdeckt keine Bedienung; Nachschub genau einmal je Sonderwelle.
+- Tests: Nachschub in game, Text in hud, Layout e2e.
+
+### B-318: Sonderwellen je Spiel aus einem Vorrat
+- Status: offen
+- Idee: Mensch 13.12.: "Jedes Spiel etwas anders". Je Karte mindestens 6 Sonderwellen; je Spiel werden 4 verschiedene per Seed auf die Wellen 7/11/14/18 gezogen, vorher angekündigt.
+- Akzeptanz: gleicher Seed gleiche Folge; Vorschau, Warnung und Spawns passen zusammen; Endlos unverändert.
+- Tests: Ziehung deterministisch, keine Wiederholung im Spiel.
+
+### B-319: Eigene Horde für alle Karten
+- Status: offen (nach B-318)
+- Idee: Mensch 13.12.: alle übrigen Karten bekommen Schwerpunkt, Sonderwellen-Vorrat und angepasste Bosse wie in B-316, auch im Albtraum.
+- Akzeptanz: jede Karte klar eigener Charakter; Wellen 1-5 unverändert; Mensch testet.
+- Tests: je Karte per Schleife über MAPS.
