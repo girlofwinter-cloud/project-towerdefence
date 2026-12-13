@@ -656,6 +656,8 @@ if (typeof ResizeObserver === 'function') {
   }).observe(towerInfo);
 }
 $('restart').addEventListener('click', restart);
+const leaveDialog = $('leave-confirm');
+$('leave-cancel').addEventListener('click', () => leaveDialog.close());
 // ---------- C5: Startbildschirm (screens.js) ----------
 // Bei jedem Laden (außer Testseite) und über "Karten" am Spielende. Wahl = Karte merken und neu starten.
 const startScreen = mountStartScreen($('start-screen'), {
@@ -665,7 +667,13 @@ const startScreen = mountStartScreen($('start-screen'), {
   endlessReady: ENDLESS_READY,
   currentMap: () => (TEST_MODE ? state.mapId : siteStartMap(progress, MAPS_OPEN)),
   // Rückfrage nur, wenn schon gespielt wurde und das Spiel noch läuft
-  confirmLeave: () => state.status !== 'playing' || state.wave === 0 || window.confirm(confirmLeaveText(state.mode)),
+  // B-324: eigener Dialog statt window.confirm (der Browser-Dialog beendet das Vollbild)
+  confirmLeave: (proceed) => {
+    if (state.status !== 'playing' || state.wave === 0) { proceed(); return; }
+    $('leave-text').textContent = confirmLeaveText(state.mode);
+    $('leave-ok').onclick = () => { leaveDialog.close(); proceed(); };
+    leaveDialog.showModal();
+  },
   // Ort-Tafel aufschlagen bzw. Albtraum starten: eigener Klang
   onBookOpen: (v) => { if (ui.soundOn) playSound({ kind: v === 'nightmare' ? 'bookOpenNm' : 'bookOpen' }); },
   currentMode: () => mode, // B-184: nach einem Albtraum-Spiel öffnet die Kartenauswahl in der Albtraum-Ansicht
@@ -968,6 +976,7 @@ $('start-screen').addEventListener('click', (ev) => {
   if (ev.target.closest?.('.start-title, .world-banner') && tapCode.tap(performance.now())) toggleSecret();
 });
 window.addEventListener('keydown', (ev) => {
+  if (leaveDialog.open) return; // B-324: der Dialog bedient Enter, Tab und Escape selbst
   if (startScreen.isOpen() && keyCode.feed(ev.key)) { toggleSecret(); return; }
   if (cosMenu.handleKey(ev)) return; // B-185: Menü „Aussehen“ offen
   if (startScreen.handleKey(ev)) return; // C5: Startbildschirm offen (hat Vorrang vor dem Ton-Feld)
@@ -1361,7 +1370,8 @@ function refreshUI(warn = waveWarningView(state)) {
     $('ti-name').textContent = v.name;
     const heat = overheatNote(t); // B-030: steht in der Werte-Zeile, damit es auch auf dem Handy sichtbar bleibt
     $('ti-stats').textContent = `Schaden ${Math.round(s.damage)} · Reichweite ${s.range.toFixed(1)} · ${(1 / s.rate).toFixed(1)} Schuss/s${heat ? ` · ${heat}` : ''}`;
-    $('ti-special').textContent = [s.special?.text, masterInfo(t)].filter(Boolean).join(' '); // B-175: Stufe 3 (Vorschau ab Stufe 2)
+    $('ti-special').textContent = [s.special?.short, masterInfo(t, true)].filter(Boolean).join(' '); // B-175: Stufe 3 (Vorschau ab Stufe 2)
+    $('ti-special').title = [s.special?.text, masterInfo(t)].filter(Boolean).join(' '); // B-323: Langtext beim Drüberfahren
     // Knöpfe: Symbol und Preis bzw. Regel; der zugängliche Name bleibt vollständig (aria-label mit Kürzel)
     setHtml($('upgrade'), v.upgrade.max ? `${RING_SVG.max}<span class="cap">Max.</span>` : `${RING_SVG.upgrade}<span class="cap act-cost">${v.upgrade.cost} ${COIN()}</span>`);
     $('upgrade').setAttribute('aria-label', v.upgrade.label);

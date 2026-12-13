@@ -39,13 +39,14 @@ test('Kartenauswahl mitten im Spiel: zurück behält das Spiel, neue Karte fragt
   // Neue Karte: Rückfrage abgelehnt -> Spiel bleibt, Auswahl bleibt offen
   await page.click('#menu-maps');
   await openSheet(page); // Home-Knopf öffnet das Regal, Buch der Karte aufschlagen
-  page.once('dialog', (d) => d.dismiss());
   await page.click('.book-play');
+  await page.click('#leave-cancel');
+  assert.equal(await page.isVisible('#leave-confirm'), false);
   assert.equal(await page.isVisible('#start-screen'), true);
   assert.equal(await page.evaluate(() => window.__game().wave), 1);
   // Rückfrage bestätigt -> neues Spiel
-  page.once('dialog', (d) => d.accept());
   await page.click('.book-play');
+  await page.click('#leave-ok');
   await page.waitForSelector('#start-screen', { state: 'hidden' });
   assert.equal(await page.evaluate(() => window.__game().wave), 0);
   assert.deepEqual(errors, []);

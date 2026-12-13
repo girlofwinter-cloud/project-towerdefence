@@ -1343,3 +1343,7 @@ Erststart-Hinweis auf /test.html abgeschaltet. Offen: Probespiel, echtes Handy; 
 ## 2026-12-13 · Design-System: schmale Holzleiste (orchestrator)
 - Ergebnis: HudBar/README beschreibt die Stufen in schmalen Desktopfenstern, `.hud.tight`, Kartenwahl und Gold-Bedingung.
 - Nur Doku, Branch agent/design-holzleiste.
+
+## 2026-12-13 · B-323/B-324: kurze Turm-Info, eigene Rückfrage beim Kartenwechsel (orchestrator)
+- Ergebnis: Turm-Panel zeigt Kurztexte (Langtext beim Drüberfahren); `window.confirm` durch Dialog im Spiel ersetzt, damit das Vollbild bleibt.
+- e2e `menue-knopf` klickt jetzt die Dialog-Knöpfe statt den Browser-Dialog zu bedienen (gleiche Prüfungen, eine zusätzlich). npm test und e2e grün.

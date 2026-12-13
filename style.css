@@ -1329,6 +1329,13 @@ body.fs-gate #rotate-hint { display: grid; }
   .ab-num { font-size: 19px; }
 }
 
+/* B-324: Rückfrage beim Kartenwechsel */
+#leave-confirm { width: min(380px, calc(100% - 32px)); box-sizing: border-box; padding: 18px; border-radius: 18px; text-align: center; color: var(--cream); }
+#leave-confirm::backdrop { background: rgba(16,28,14,.7); }
+#leave-confirm p { margin: 0 0 16px; font: 17px/1.35 var(--font-body); }
+.leave-actions { display: flex; justify-content: center; gap: 12px; }
+.leave-actions .wbtn { min-height: 44px; padding: 0 18px; border-radius: 22px; font-size: 18px; }
+
 /* B-236: Bonus-Wahl im Endlos-Modus: Plakette (Overlay-Variante) mit drei Holz-Textknöpfen als Karten */
 #bonus-pick { position: absolute; inset: 0; z-index: 19; display: flex; align-items: center; justify-content: center; background: rgba(16,28,14,.7); }
 #bonus-pick[hidden] { display: none; }
