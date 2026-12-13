@@ -833,5 +833,5 @@ Freigegeben am 28.11.2026: als B-249 bis B-252 in `docs/BACKLOG.md` (umnummerier
 ### B-327: Manta Bay, Fahrerlager links oben (Normal und Albtraum)
 - Status: vorschlag
 - Idee: Transporter, zwei Zelte und Vorführ-Rund auf der leeren Wiese links oben, Schildkröte ins Wasser. Bauvorlage `docs/design/elemente/Karte-Manta-Bay-Albtraum.md`.
-- Offen (Mensch): 8 Kacheln unter Zelten und Transporter sperren (Bauplätze 149 -> 141, `tests/game.test.js` erwartet dann 69 statt 61 Hindernisse).
+- Entschieden 13.12. (Mensch): 8 Kacheln gesperrt; Fahrerlager Normal gebaut (`src/painted-manta-lager.js`).
 - Akzeptanz: Fläche links oben gefüllt; keine Türme auf Zelten oder Transporter, falls gesperrt.

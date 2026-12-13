@@ -892,8 +892,8 @@ test('B-103: jede Karte hat 2 bis 4 Hindernisse, nie auf Weg/Tor/Ziel, canBuild 
     // Wiese neu (Brief wiese-neu): 17 Kacheln (Findling, Mühle, Linde, Bienenstand, Kirschbaum, Koppel, Torturm, Wachhaus)
     // Vulkan neu (Brief vulkan-neu, B-310): 54 Kacheln (Glutberg, Ruine, Rippen, Brandbaum, Basalt, Kristalle, Obsidian, Hort, Wächterfels, Nest, Esse, Glutsee)
     // Eiswelt neu (Brief eiswelt-neu): 38 Kacheln (Berg, Grotte, Hain, Hütte, Robbenfelsen, Schlittenstation, Schiff, Fässer, Eisernte, Bucht, Frostfeuer, Wachhütte)
-    // Manta Bay (Mensch 13.12.): 61 Kacheln (Tribünen, Palmen, Felsen, Reifen, Boxengasse)
-    else if (id === 'manta') assert.equal(m.obstacles.length, 61, `${id}: Kacheln der gemalten Szene`);
+    // Manta Bay (Mensch 13.12.): 69 Kacheln (Tribünen, Palmen, Felsen, Reifen, Boxengasse, Fahrerlager B-327)
+    else if (id === 'manta') assert.equal(m.obstacles.length, 69, `${id}: Kacheln der gemalten Szene`);
     else if (m.obstacleGroups) assert.equal(m.obstacles.length, { fork: 56, meadow: 17, ice: 38, volcano: 54 }[id] ?? 34, `${id}: Kacheln der großen Bauten`);
     else assert.ok(m.obstacles.length >= 2 && m.obstacles.length <= 4, `${id}: ${m.obstacles.length} Hindernisse`);
     const s = createGame({ mapId: id });

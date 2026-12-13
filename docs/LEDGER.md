@@ -1360,3 +1360,7 @@ Erststart-Hinweis auf /test.html abgeschaltet. Offen: Probespiel, echtes Handy; 
 - Ergebnis: Nachtrennen mit Scheinwerfer-Leuten, Fahrerlager links oben (auch Normal, B-327). Fläche https://claude.ai/artifact/U3tYdT6Y5Yc11Jm9tAYqBc
 - Aufwand: designer 275.627 Tokens (Richtwert 200.000; vier Nachträge während des Laufs).
 - Offen: Abnahme durch den Menschen, 8 neue Hindernisse, Leistung des Kegelschattens am Handy ungemessen. Kein Code.
+
+## 2026-12-13 · B-327 · Manta Bay Fahrerlager (orchestrator)
+- Ergebnis: Fahrerlager links oben in der Normal-Karte, Schildkröte ins Wasser, 8 Kacheln gesperrt (Mensch; Test 61 -> 69). npm test 1177, e2e 189 grün.
+- Offen: Abnahme im Spiel; Albtraum (B-326) noch nicht eingebaut.
