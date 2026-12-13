@@ -2557,9 +2557,9 @@ export const SOUND = {
       xmas:    { file: 'music-xmas', gain: 1.4 }, // B-303b: Wintery Loop (OpenGameArt, CC0, Mensch 08.12.), RMS 0,144 (0,21 / 0,144 = 1,46, abgerundet wie Ring)
       mine:    { file: 'music-mine', gain: 1 }, // King's Feast (Mensch 05.12.), RMS 0,187; +3,5 dB (Mensch: zu leise)
     },
-    // Event-Musik: im Zeitfenster SKIN_WINDOWS.weihnacht läuft nur im Startmenü (Normal-Ansicht) der Titel dieser Karte
+    // Im Weihnachtsfenster dient der Event-Titel im normalen Menü als Rückfall.
     eventMap: 'xmas',
-    menu: 'meadow', // Startbildschirm in der Normal-Ansicht spielt den Titel dieser Karte (Mensch 05.12.: Wiese, nicht Eiswelt)
+    menuTrack: { file: 'music-bards-tale', gain: 1.08 }, // RMS 0,089 (bisheriger Menütitel 0,096)
     // B-187: eigener Titel je Karte im Albtraum-Modus (Vorrang vor dem Kartentitel). Format wie byMap;
     // file: null = kein eigener Albtraum-Titel -> Kartentitel, dann Rückfall file. gain wie bei byMap.
     nightmare: {

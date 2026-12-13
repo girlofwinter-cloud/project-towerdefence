@@ -1665,21 +1665,23 @@ test('B-284: Albtraum-Startbildschirm (menu nightmare) spielt den Menütitel, au
   assert.equal(musicLevel({ soundOn: true, status: 'won', paused: false, url: menuUrl, menu: null }), 0, 'ohne Menü wie bisher');
 });
 
-test('Normal-Startbildschirm (menu normal) spielt den Titel der Wiese, nicht den der zuletzt gespielten Karte', () => {
+test('Normal-Startbildschirm spielt The Bard’s Tale unabhängig von der zuletzt gespielten Karte', () => {
   const M = SOUND.music;
-  const meadowUrl = pickMusicUrl('meadow', [], M, 'normal');
-  assert.equal(M.menu, 'meadow');
-  assert.equal(pickMusicUrl('ice', [], M, 'normal', 'normal'), meadowUrl);
-  assert.equal(pickMusicUrl('volcano', [], M, 'nightmare', 'normal'), meadowUrl);
+  const menuUrl = `${M.base}music-bards-tale.m4a`;
+  assert.ok(fs.existsSync(new URL(`../${menuUrl}`, import.meta.url)), 'Datei vorhanden');
+  assert.equal(musicGainFactor(menuUrl), M.menuTrack.gain, 'Faktor des Menütitels');
+  assert.equal(pickMusicUrl('ice', [], M, 'normal', 'normal'), menuUrl);
+  assert.equal(pickMusicUrl('volcano', [], M, 'nightmare', 'normal'), menuUrl);
+  assert.equal(pickMusicUrl('meadow'), `${M.base}music-old-tower-inn.m4a`);
   // Albtraum-Ansicht behält ihren Menütitel
-  assert.notEqual(pickMusicUrl('ice', [], M, 'normal', 'nightmare'), meadowUrl);
+  assert.equal(pickMusicUrl('ice', [], M, 'normal', 'nightmare'), `${M.base}music-nightmare-twin.m4a`);
   // Ladefehler: Rückfall auf den Kartentitel wie gewohnt
-  assert.equal(pickMusicUrl('ice', [meadowUrl], M, 'normal', 'normal'), pickMusicUrl('ice', [], M, 'normal'));
+  assert.equal(pickMusicUrl('ice', [menuUrl], M, 'normal', 'normal'), pickMusicUrl('ice', [], M, 'normal'));
 });
 
 test('Normal-Startbildschirm (menu normal): Musik läuft immer, auch nach Spielende und in der Pause', () => {
   const M = SOUND.music;
-  const url = pickMusicUrl('meadow', [], M, 'normal');
+  const url = pickMusicUrl('meadow', [], M, 'normal', 'normal');
   const full = M.gain * musicGainFactor(url, M);
   for (const status of ['playing', 'won', 'lost']) for (const paused of [false, true]) {
     assert.equal(musicLevel({ soundOn: true, status, paused, url, menu: 'normal' }), full, `${status} paused=${paused}`);
@@ -1758,11 +1760,16 @@ test('B-289: Hai-Biss-Ton einmal je Zuschnappen (sharkSnap), nicht schon beim Sp
   assert.equal(n, 1);
 });
 
-test('Event-Musik: im Zeitfenster nur im Normal-Menü Weihnachtstitel, auf Karten die eigenen Titel', () => {
-  const xmas = musicUrl(SOUND.music, 'xmas');
-  assert.equal(pickMusicUrl('meadow', [], SOUND.music, 'normal', 'normal', true), xmas);
-  assert.equal(pickMusicUrl('ice', [], SOUND.music, 'normal', null, true), musicUrl(SOUND.music, 'ice'));
-  assert.notEqual(pickMusicUrl('ice', [], SOUND.music, 'normal', 'nightmare', true), xmas);
-  assert.equal(pickMusicUrl('meadow', [], SOUND.music, 'normal', 'normal', false), musicUrl(SOUND.music, 'meadow'));
-  assert.equal(pickMusicUrl('meadow', [xmas], SOUND.music, 'normal', 'normal', true), musicUrl(SOUND.music, 'meadow'));
+test('Event-Musik: im Weihnachtsfenster dient der Weihnachtstitel als Rückfall im Normal-Menü', () => {
+  const M = SOUND.music;
+  const xmas = musicUrl(M, 'xmas');
+  const menuUrl = `${M.base}music-bards-tale.m4a`;
+  const meadowUrl = musicUrl(M, 'meadow');
+  assert.equal(pickMusicUrl('meadow', [], M, 'normal', 'normal', true), menuUrl);
+  assert.equal(pickMusicUrl('meadow', [menuUrl], M, 'normal', 'normal', true), xmas);
+  assert.equal(pickMusicUrl('meadow', [menuUrl], M, 'normal', 'normal', false), meadowUrl);
+  assert.equal(pickMusicUrl('meadow', [menuUrl, xmas], M, 'normal', 'normal', true), meadowUrl);
+  assert.equal(pickMusicUrl('ice', [], M, 'normal', null, true), musicUrl(M, 'ice'));
+  assert.equal(pickMusicUrl('xmas', [], M, 'normal', null, true), xmas);
+  assert.equal(pickMusicUrl('ice', [], M, 'normal', 'nightmare', true), `${M.base}music-nightmare-twin.m4a`);
 });
