@@ -61,16 +61,21 @@ export function markEnemiesSeen(progress, types) {
   return true;
 }
 // B-311d: Story-Tafeln. storyDue = Ort, dessen Tafel nach dem ersten Sieg noch aussteht. Rückgabe wie markPlayed.
-export const storySeen = (progress, id, moment) => !!progress.seenStory?.includes(`${id}:${moment}`);
-export function markStoryDue(progress, id) {
-  if (storySeen(progress, id, 'after') || progress.storyDue === id) return false;
-  progress.storyDue = id;
+// B-332: Akt II (act 2) merkt sich seine Tafeln getrennt.
+const STORY_KEYS = { 1: { seen: 'seenStory', due: 'storyDue' }, 2: { seen: 'seenNightStory', due: 'nightStoryDue' } };
+export const storyDueSite = (progress, act = 1) => progress[STORY_KEYS[act].due];
+export const storySeen = (progress, id, moment, act = 1) => !!progress[STORY_KEYS[act].seen]?.includes(`${id}:${moment}`);
+export function markStoryDue(progress, id, act = 1) {
+  const { due } = STORY_KEYS[act];
+  if (storySeen(progress, id, 'after', act) || progress[due] === id) return false;
+  progress[due] = id;
   return true;
 }
-export function markStorySeen(progress, id, moment) {
-  if (moment === 'after' && progress.storyDue === id) delete progress.storyDue;
-  if (storySeen(progress, id, moment)) return false;
-  progress.seenStory = [...(progress.seenStory ?? []), `${id}:${moment}`];
+export function markStorySeen(progress, id, moment, act = 1) {
+  const { seen, due } = STORY_KEYS[act];
+  if (moment === 'after' && progress[due] === id) delete progress[due];
+  if (storySeen(progress, id, moment, act)) return false;
+  progress[seen] = [...(progress[seen] ?? []), `${id}:${moment}`];
   return true;
 }
 // Alte Spielstände mit Fortschritt (ohne towerBuilt) brauchen den Hinweis nicht.
@@ -95,11 +100,13 @@ export function sanitizeProgress(raw) {
     const seen = Object.keys(ENEMY_TYPES).filter((type) => raw.seenEnemies.includes(type));
     if (seen.length) progress.seenEnemies = seen;
   }
-  if (isObj && Array.isArray(raw.seenStory)) { // B-311d
-    const seen = MAP_ORDER.flatMap((id) => [`${id}:before`, `${id}:after`]).filter((key) => raw.seenStory.includes(key));
-    if (seen.length) progress.seenStory = seen;
+  for (const { seen: seenKey, due } of Object.values(STORY_KEYS)) { // B-311d, B-332
+    if (isObj && Array.isArray(raw[seenKey])) {
+      const seen = MAP_ORDER.flatMap((id) => [`${id}:before`, `${id}:after`]).filter((key) => raw[seenKey].includes(key));
+      if (seen.length) progress[seenKey] = seen;
+    }
+    if (isObj && MAP_ORDER.includes(raw[due])) progress[due] = raw[due];
   }
-  if (isObj && MAP_ORDER.includes(raw.storyDue)) progress.storyDue = raw.storyDue;
   const maps = isObj ? raw.maps : null;
   if (!maps || typeof maps !== 'object' || Array.isArray(maps)) return progress;
   for (const id of MAP_ORDER) {
@@ -312,10 +319,10 @@ export function hasNightmareWin(progress, mapId) {
   return won === true || badge > 0;
 }
 
-// Hauptweg von Akt II (B-331): Reihenfolge wie in Akt I, Orte mit nightLast kommen zuletzt.
+// Hauptweg von Akt II (B-331): Orte mit Albtraum, sortiert nach night; ohne Angabe hinten in Akt-I-Folge.
 export function nightmareRoute(route = WORLD_ROUTE) {
-  const main = routeSites(route).filter((s) => NIGHTMARE_MAP_ORDER.includes(s.map));
-  return [...main.filter((s) => !s.nightLast), ...main.filter((s) => s.nightLast)];
+  const rank = (s) => s.night ?? Number.MAX_SAFE_INTEGER;
+  return routeSites(route).filter((s) => NIGHTMARE_MAP_ORDER.includes(s.map)).sort((a, b) => rank(a) - rank(b));
 }
 
 export function isNightmareUnlocked(progress, mapId, route = WORLD_ROUTE, allOpen = ALL_MAPS_OPEN) {

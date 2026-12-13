@@ -2,7 +2,7 @@
 // solange das Gespräch offen ist, steht der Auto-Start-Countdown (state.talking, game.js).
 import { ALVA, GRAVEYARD, MAPS, maxWavesFor, waveSummary } from './config.js';
 import { ENEMY_TEXTS, END_TEXTS } from './texts.js';
-import { markEnemiesSeen } from './progress.js';
+import { markEnemiesSeen, hasNightmareWin } from './progress.js';
 
 // Noch nie erklärte Typen aus der nächsten Welle, samt früherer Wellen (früh gerufen, es gab keine Lücke).
 // Der Goblin hat keinen Text (er kommt in der Führung vor).
@@ -40,7 +40,12 @@ export function closeTalk(talk, state, progress, seen = true) {
   return seen && markEnemiesSeen(progress, talk.pages);
 }
 
-export const talkLine = (talk) => ({ mode: 'gespraech', mood: ALVA.mood, text: ENEMY_TEXTS[talk.pages[talk.page]] });
+// away (B-332): Alva fehlt, der Text bleibt ohne Figur und Namensschild
+export const talkLine = (talk, away = false) => ({ mode: 'gespraech', mood: ALVA.mood, text: ENEMY_TEXTS[talk.pages[talk.page]], ...(away && { away }) });
+
+// B-332: In Albtraum-Spielen fehlt Alva zwischen ihrer Entführung und ihrer Rettung (ALVA.away)
+export const alvaAway = (progress, mode) => mode === 'nightmare'
+  && hasNightmareWin(progress, ALVA.away.from) && !hasNightmareWin(progress, ALVA.away.until);
 
 // Schalter „Alva“ im Menü (schaltet nur die Erklärungen ab, nicht die Führung)
 export function loadAlvaOn(storage) {

@@ -1,17 +1,20 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { MAPS, WORLD_ROUTE, maxWavesFor } from '../src/config.js';
+import fs from 'node:fs';
+import { ALVA, MAPS, WORLD_ROUTE, maxWavesFor } from '../src/config.js';
 import {
   actTwoTurnPending, canEnterActTwo, isNightmareUnlocked, markActTwoSeen, nextNightmareSite,
   markStoryDue, markStorySeen, nightmareRoute, recordResult, sanitizeProgress,
 } from '../src/progress.js';
-import { dueStory, nextStoryPage, storyLine, turnStory } from '../src/story-talk.js';
-import { WORLD_TURN } from '../src/world-story.js';
+import { alvaAway, talkLine } from '../src/alva-talk.js';
+import { beforeStory, dueStory, nextStoryPage, readStory, speakerView, storyLine, turnStory } from '../src/story-talk.js';
+import { NO_FIGURE, SPEAKERS, WORLD_STORY_ACT2, WORLD_TURN } from '../src/world-story.js';
 import { cardView, worldBadges, worldView } from '../src/world-view.js';
 
 const route = WORLD_ROUTE.filter((site) => site.type === 'route');
 const first = route[0].map;
 const second = route[1].map;
+const [nightFirst, nightSecond] = nightmareRoute().map((s) => s.map);
 const last = route.at(-1).map;
 const actOneWins = () => ({ maps: Object.fromEntries(route.map(({ map }) => [map, { stars: 1 }])) });
 
@@ -40,26 +43,26 @@ test('Akt II öffnet nach einem Sieg je Hauptort und der einmaligen Wende', () =
   const loaded = sanitizeProgress(progress);
   assert.equal(turnStory(loaded), null);
   assert.equal(canEnterActTwo(loaded), true);
-  assert.equal(nextNightmareSite(loaded), first);
+  assert.equal(nextNightmareSite(loaded), nightFirst);
 });
 
 test('Nur ein Albtraum-Sieg öffnet den folgenden Hauptort', () => {
   const progress = actOneWins();
   markActTwoSeen(progress);
-  const result = { mode: 'nightmare', mapId: first, wave: maxWavesFor(first) };
+  const result = { mode: 'nightmare', mapId: nightFirst, wave: maxWavesFor(first) };
   recordResult(progress, { ...result, status: 'lost' });
-  assert.equal(isNightmareUnlocked(progress, second), false);
-  const blocked = cardView(progress, second, { act: 2 });
-  assert.match(blocked.state, new RegExp(MAPS[first].name));
+  assert.equal(isNightmareUnlocked(progress, nightSecond), false);
+  const blocked = cardView(progress, nightSecond, { act: 2 });
+  assert.match(blocked.state, new RegExp(MAPS[nightFirst].name));
 
   recordResult(progress, { ...result, status: 'won' });
   const loaded = sanitizeProgress(progress);
-  assert.equal(isNightmareUnlocked(loaded, second), true);
+  assert.equal(isNightmareUnlocked(loaded, nightSecond), true);
   const world = worldView(loaded, { act: 2 });
-  assert.equal(world.next, second);
-  assert.equal(world.places.find(({ id }) => id === first).status, 'done');
-  assert.equal(cardView(loaded, second, { act: 2 }).line, '');
-  assert.equal(cardView(loaded, first).nightmare, null);
+  assert.equal(world.next, nightSecond);
+  assert.equal(world.places.find(({ id }) => id === nightFirst).status, 'done');
+  assert.equal(cardView(loaded, nightSecond, { act: 2 }).line, '');
+  assert.equal(cardView(loaded, nightFirst).nightmare, null);
 });
 
 test('Alte Abzeichen bleiben erhalten und öffnen nach der Wende den gewonnenen Ort und seinen Nachfolger', () => {
@@ -87,43 +90,129 @@ test('Alte Abzeichen bleiben erhalten und öffnen nach der Wende den gewonnenen 
   }
 });
 
-// ---------- B-331: Reihenfolge in Akt II ----------
-const NIGHT = ['meadow', 'ice', 'graveyard', 'fork', 'mine', 'coast', 'pirates', 'volcano'];
+// ---------- B-331: Reihenfolge in Akt II (Daten: night an WORLD_ROUTE) ----------
+const NIGHT = nightmareRoute().map((s) => s.map);
 const nightWins = (...ids) => ({
   ...actOneWins(), actTwoSeen: true,
   nightmare: Object.fromEntries(ids.map((id) => [id, { bestWave: maxWavesFor(id), badge: 1, won: true }])),
 });
-const openNight = (progress) => NIGHT.filter((id) => isNightmareUnlocked(progress, id, WORLD_ROUTE, false));
+const openNight = (progress, sites = WORLD_ROUTE) => nightmareRoute(sites).map((s) => s.map)
+  .filter((id) => isNightmareUnlocked(progress, id, sites, false));
+// feste Testfolge: order[i] ist der i-te Ort von Akt II, unabhängig von der Folge in config.js
+const withNight = (order) => WORLD_ROUTE.map((s) => (s.type === 'route' ? { ...s, night: order.indexOf(s.map) } : s));
+const ROADS = route.map((s) => s.map);
 
-test('B-331 Akt II: Albträume öffnen in neuer Reihenfolge, der Vulkan zuletzt; Akt I bleibt', () => {
-  assert.deepEqual(nightmareRoute().map((s) => s.map), NIGHT);
-  assert.deepEqual(route.map((s) => s.map),
-    ['meadow', 'ice', 'volcano', 'graveyard', 'fork', 'mine', 'coast', 'pirates']);
+test('B-331 Akt II: Albträume öffnen in der Folge der Daten, Akt I bleibt', () => {
+  assert.deepEqual([...NIGHT].sort(), [...ROADS].sort());
+  assert.equal(new Set(route.map((s) => s.night)).size, route.length, 'jeder Platz genau einmal');
+  assert.deepEqual(ROADS, ['meadow', 'ice', 'volcano', 'graveyard', 'fork', 'mine', 'coast', 'pirates']);
   NIGHT.forEach((id, i) => {
     const progress = nightWins(...NIGHT.slice(0, i));
     assert.equal(nextNightmareSite(progress, WORLD_ROUTE, false), id);
     assert.deepEqual(openNight(progress), NIGHT.slice(0, i + 1));
-    if (i > 0) return;
-    for (let k = 1; k < NIGHT.length; k++) {
-      assert.equal(cardView(progress, NIGHT[k], { act: 2 }).state, `Gewinne den Albtraum auf ${MAPS[NIGHT[k - 1]].name}.`);
+    if (i + 1 < NIGHT.length) {
+      assert.equal(cardView(progress, NIGHT[i + 1], { act: 2 }).state, `Gewinne den Albtraum auf ${MAPS[id].name}.`);
     }
   });
 });
 
 test('B-331 alter Spielstand: gewonnene Albträume bleiben offen', () => {
-  const progress = sanitizeProgress(nightWins('meadow', 'ice', 'volcano', 'graveyard'));
-  assert.deepEqual(openNight(progress), ['meadow', 'ice', 'graveyard', 'fork', 'volcano']);
-  assert.equal(nextNightmareSite(progress, WORLD_ROUTE, false), 'fork');
+  const won = [ROADS[0], ROADS[2], ROADS[5]];
+  const open = openNight(sanitizeProgress(nightWins(...won)));
+  assert.ok(won.every((id) => open.includes(id)));
 });
 
-test('B-331 Fackelweg folgt Akt II auf den vorhandenen Wegstücken', () => {
-  // Wegstücke der Szene in Akt-I-Folge: 0 Wiese-Eis, 1 Eis-Vulkan, 2 Vulkan-Friedhof, ... 6 Küste-Piraten
-  const at = (...won) => worldView(nightWins(...won), { act: 2 }).segments;
+test('B-331 Fackelweg nutzt nur die vorhandenen Wegstücke', () => {
+  // Stück i verbindet ROADS[i] und ROADS[i + 1]; die Testfolge geht vor, weit zurück, vor und zum Nachbarn zurück
+  const order = [0, 3, 4, 1, 2, 7, 6, 5].map((i) => ROADS[i]);
+  const sites = withNight(order);
+  const view = (count) => worldView(nightWins(...order.slice(0, count)), { act: 2, route: sites });
+  const at = (count) => view(count).segments;
   const L = 'locked', D = 'done', O = 'open';
-  assert.deepEqual(at(), [L, L, L, L, L, L, L]);
-  assert.deepEqual(at('meadow'), [O, L, L, L, L, L, L]);
-  assert.deepEqual(at('meadow', 'ice'), [D, O, O, L, L, L, L], 'am Vulkan vorbei zum Friedhof');
-  assert.deepEqual(at(...NIGHT.slice(0, 6)), [D, D, D, D, D, D, O]);
-  assert.deepEqual(at(...NIGHT.slice(0, 7)), [D, O, D, D, D, D, D], 'letzte Etappe: Zufahrt zum Vulkan');
-  assert.deepEqual(at(...NIGHT), [D, D, D, D, D, D, D]);
+  assert.deepEqual(at(0), [L, L, L, L, L, L, L]);
+  assert.deepEqual(at(1), [O, O, O, L, L, L, L], 'vorwärts über alle Stücke dazwischen');
+  assert.equal(view(1).back, false);
+  assert.deepEqual(at(3), [D, O, O, O, L, L, L], 'zurück über alle Stücke dazwischen');
+  assert.equal(view(3).back, true, 'Striche laufen rückwärts');
+  assert.deepEqual(at(8), [D, D, D, D, D, D, D]);
+});
+
+// ---------- B-332: Story-Tafeln in Akt II ----------
+const talkPages = (talk) => talk.pages.map((text, page) => {
+  const line = storyLine({ ...talk, page });
+  return { ...line, text };
+});
+const figureOf = (line) => speakerView(line.speaker, line.mood).src;
+
+const allTiles = () => Object.values(WORLD_STORY_ACT2).flatMap((e) => [...e.before, ...e.after]);
+
+test('B-332 Daten: jeder Ort von Akt II hat Tafeln vorher und nachher mit passendem Sprecher und Bild', () => {
+  for (const id of NIGHT) for (const moment of ['before', 'after']) assert.ok(WORLD_STORY_ACT2[id]?.[moment]?.length, `${id} ${moment}`);
+  // Ausdruck je Sprecher in Akt II (Bauvorgabe): Karawanenführerin ohne Bild, Glimmer nie verflucht mit Bild
+  const moods = { karawane: [NO_FIGURE], glimmer: [NO_FIGURE, 'schlaefrig'], oger: ['gemuetlich'], nekromantin: ['hoeflich', 'bedrohlich'] };
+  for (const { speaker, mood, text } of allTiles()) {
+    assert.ok(SPEAKERS[speaker], speaker);
+    if (moods[speaker]) assert.ok(moods[speaker].includes(mood), `${speaker} ${mood}`);
+    assert.ok(text.match(/[.!?](?=\s|$)/g).length <= 3, `höchstens 3 Sätze: ${text}`);
+    const { src } = speakerView(speaker, mood);
+    if (mood === NO_FIGURE) assert.equal(src, null);
+    else assert.ok(fs.existsSync(new URL(`../${src}`, import.meta.url)), src);
+  }
+});
+
+test('B-332 Tafeln: je Ort einmal, getrennt von Akt I, auch nach dem Laden', () => {
+  const progress = { ...actOneWins(), actTwoSeen: true };
+  for (const id of NIGHT) {
+    markStorySeen(progress, id, 'before');
+    const intro = beforeStory(progress, id, 2);
+    assert.equal(intro.done, 'Spielen');
+    assert.equal(markStorySeen(progress, id, 'before', intro.act), true);
+    assert.equal(beforeStory(progress, id, 2), null);
+    assert.equal(markStoryDue(progress, id, 2), true);
+    const due = dueStory(progress, false, 2);
+    assert.equal(due.done, 'Zur Karte');
+    assert.equal(due.nextMap, undefined);
+    assert.equal(dueStory(progress), null);
+    markStorySeen(progress, id, 'after', 2);
+    assert.equal(dueStory(progress, false, 2), null);
+    assert.equal(markStoryDue(progress, id, 2), false);
+  }
+  const loaded = sanitizeProgress(progress);
+  assert.deepEqual([...loaded.seenNightStory].sort(), [...progress.seenNightStory].sort());
+  assert.equal(markStoryDue(loaded, first), true, 'Akt I bleibt unabhängig');
+  assert.equal(sanitizeProgress({ nightStoryDue: first }).nightStoryDue, first);
+  assert.equal(sanitizeProgress({ nightStoryDue: 'mars' }).nightStoryDue, undefined);
+});
+
+test('B-332 alter Stand: gespielte Albträume ohne Vorher-Tafel, Lesen geht immer', () => {
+  const played = sanitizeProgress({ ...actOneWins(), actTwoSeen: true, nightmare: { [first]: { bestWave: 3 }, [nightSecond]: { bestWave: 0, badge: 1 } } });
+  assert.equal(beforeStory(played, first, 2), null);
+  assert.equal(beforeStory(played, nightSecond, 2), null);
+  assert.equal(dueStory(played, false, 2), null);
+  assert.equal(readStory(played, first, 2).pages.join(' '), WORLD_STORY_ACT2[first].before[0].text);
+  assert.ok(readStory(played, nightSecond, 2).pages.join(' ').endsWith(WORLD_STORY_ACT2[nightSecond].after[0].text));
+});
+
+test('B-332 mehrere Tafeln eines Zeitpunkts laufen nacheinander mit eigener Stimme', () => {
+  const multi = NIGHT.filter((id) => WORLD_STORY_ACT2[id].after.length > 1);
+  assert.ok(multi.length);
+  for (const id of multi) {
+    const progress = {};
+    markStoryDue(progress, id, 2);
+    const lines = talkPages(dueStory(progress, false, 2));
+    assert.deepEqual(lines.map((l) => l.speaker).filter((s, i, all) => s !== all[i - 1]),
+      WORLD_STORY_ACT2[id].after.map((t) => t.speaker).filter((s, i, all) => s !== all[i - 1]));
+    assert.equal(lines.map((l) => l.text).join(' '), WORLD_STORY_ACT2[id].after.map((t) => t.text).join(' '));
+  }
+});
+
+test('B-332 Alva fehlt nur in Albtraum-Spielen zwischen den beiden Daten-Orten', () => {
+  const { from, until } = ALVA.away;
+  assert.equal(alvaAway(nightWins(), 'nightmare'), false);
+  assert.equal(alvaAway(nightWins(from), 'nightmare'), true);
+  assert.equal(alvaAway(nightWins(from), 'normal'), false);
+  assert.equal(alvaAway(nightWins(from, until), 'nightmare'), false);
+  const talk = { pages: ['runner'], page: 0 };
+  assert.equal(talkLine(talk, true).away, true);
+  assert.equal('away' in talkLine(talk), false);
 });

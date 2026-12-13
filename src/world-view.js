@@ -53,21 +53,23 @@ function nightmareLock(progress, site, route, allOpen) {
 }
 
 // Fackelweg der Nacht auf dem Sandweg der Szene: Wegstück i führt wie in Akt I vom Ort i zum Ort i + 1.
-// Eine Etappe von Akt II leuchtet nur zwischen zwei offenen Albträumen. Vorwärts nimmt sie alle Stücke dazwischen
-// (Eiswelt - Nachtfriedhof führt am Vulkan vorbei), zurück (zum Vulkan) nur das Stück, das am Ziel ankommt.
+// Eine Etappe von Akt II leuchtet nur zwischen zwei offenen Albträumen und nimmt alle Stücke zwischen den beiden Orten,
+// vorwärts wie zurück. back: die offene Etappe läuft entgegen Akt I (dann laufen auch die Striche rückwärts).
 function nightSegments(places, route) {
   const roads = places.filter((p) => p.type === 'route').map((p) => p.id);
   const segments = roads.slice(1).map(() => 'locked');
+  let back = false;
   const legs = nightmareRoute(route).map((s) => places.find((p) => p.id === s.map));
   legs.slice(1).forEach((to, i) => {
     const from = legs[i];
     if (from.status === 'locked' || to.status === 'locked') return;
     const a = roads.indexOf(from.id), b = roads.indexOf(to.id);
-    for (let road = a < b ? a : b - 1; road < b; road++) {
+    if (to.next) back = b < a;
+    for (let road = Math.min(a, b); road < Math.max(a, b); road++) {
       if (segments[road] !== 'open') segments[road] = to.next ? 'open' : 'done';
     }
   });
-  return segments;
+  return { segments, back };
 }
 
 // Akt II: die Nachtkarte folgt den Siegen auf dem Hauptweg. stars = Abzeichen-Stufe.
@@ -86,8 +88,8 @@ function nightView(progress, { allOpen, route }) {
     return { id, name, type: site.type, at: site.at, keepPlate: site.keepPlate, patch: site.patch, scale: site.scale,
       status: !open ? 'locked' : hasNightmareWin(progress, id) ? 'done' : 'open', stars: badge, next: id === next, medal: false, tag, label, lock };
   });
-  const segments = nightSegments(places, route);
-  return { act: 2, places, free: WORLD_FREE, segments, next, stars: routeStars(progress, route) };
+  const { segments, back } = nightSegments(places, route);
+  return { act: 2, places, free: WORLD_FREE, segments, back, next, stars: routeStars(progress, route) };
 }
 
 // Zähler der Albtraum-Abzeichen ab Akt II.

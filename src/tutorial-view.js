@@ -60,7 +60,9 @@ export function mountTutorialView(root, { onSkip, onNext, reducedMotion }) {
   }
   // Ausdruck- oder Sprecherwechsel: neues Bild deckungsgleich darüber einblenden, danach das alte entfernen
   function setSpeaker(view) {
-    box.querySelector('.alva-name').textContent = view.name;
+    const tag = box.querySelector('.alva-name');
+    tag.textContent = view.name;
+    tag.hidden = !view.name;
     box.classList.toggle('no-fig', !view.src);
     if (!view.src) {
       for (const node of box.querySelectorAll('.alva-fig')) node.remove();
@@ -77,7 +79,7 @@ export function mountTutorialView(root, { onSkip, onNext, reducedMotion }) {
     box.prepend(img);
     shown = view.src;
   }
-  // line: { mode, speaker? (Standard Alva), mood, text, next? } oder null; instant: ohne Ausblenden entfernen
+  // line: { mode, speaker? (Standard Alva), mood, text, next?, away? (ohne Figur und Namen) } oder null; instant: ohne Ausblenden entfernen
   function showLine(line, instant = false) {
     if (!line) {
       if (!box) return;
@@ -90,7 +92,7 @@ export function mountTutorialView(root, { onSkip, onNext, reducedMotion }) {
     }
     if (!box) build();
     if (box.dataset.mode !== line.mode) box.dataset.mode = line.mode;
-    setSpeaker(speakerView(line.speaker, line.mood));
+    setSpeaker(line.away ? { name: '', src: null } : speakerView(line.speaker, line.mood));
     const text = box.querySelector('.alva-text');
     if (text.textContent !== line.text) text.textContent = line.text;
     box.querySelector('.alva-next').textContent = line.next ?? TUTORIAL_TEXTS.next;

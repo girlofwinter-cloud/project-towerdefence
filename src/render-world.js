@@ -132,7 +132,7 @@ function drawAnim(ctx, a, t) {
 }
 
 // Reiseweg über dem Sandweg der Szene: fertig/nächster Abschnitt rot gestrichelt (nächster läuft), gesperrt blass
-function drawRoute(ctx, ways, segments, t, night = false) {
+function drawRoute(ctx, ways, segments, t, night = false, back = false) {
   const M = WORLD_VIEW.march;
   ctx.save();
   ctx.lineCap = 'round';
@@ -152,7 +152,7 @@ function drawRoute(ctx, ways, segments, t, night = false) {
       ctx.stroke();
     };
     if (state === 'locked') { ctx.globalAlpha = 0.5; stroke(night ? '#d8b8ff' : '#fff3d2', 4, [4, 12], 0); ctx.globalAlpha = 1; return; }
-    const move = state === 'open' ? -M.step * frac(t / M.period) : 0;
+    const move = state === 'open' ? (back ? M.step : -M.step) * frac(t / M.period) : 0;
     stroke(night ? '#12081e' : INK, 11, [20, 7], move);
     stroke(night ? WORLD_ROUTE_NM : WORLD_ROUTE_RED, 6, [16, 11], move - 2);
   });
@@ -189,7 +189,7 @@ export function drawWorldFx(ctx, L, view, t, { dpr = 1, reduced = false, dissolv
   place(ctx, L, dpr);
   const night = view.act === 2;
   for (const anim of a.anims) if (!night || anim.kind !== 'cloud') drawAnim(ctx, anim, time);
-  drawRoute(ctx, a.ways, view.segments, time, night);
+  drawRoute(ctx, a.ways, view.segments, time, night, view.back);
   if (night) { drawNightFx(ctx, a, view, t, { dpr, reduced, cache, makeCanvas, L }); return; }
   for (const p of view.places) {
     if (p.type !== 'route' || p.status !== 'done') continue;
