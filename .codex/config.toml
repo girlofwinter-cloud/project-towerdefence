@@ -1,0 +1,9 @@
+# Projektweite Codex-Konfiguration. Codex lädt sie nach Freigabe des Projekts.
+
+model = "gpt-6.2-sol"
+model_reasoning_effort = "medium"
+
+[mcp_servers.playwright]
+command = "npx"
+args = ["-y", "@playwright/mcp@latest"]
+startup_timeout_sec = 20
