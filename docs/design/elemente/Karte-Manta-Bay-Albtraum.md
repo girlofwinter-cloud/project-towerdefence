@@ -17,14 +17,14 @@ Exporte (liegen neben dieser Datei): `manta-albtraum-scene.svg`, `manta-albtraum
 |---|---|---|
 | Boden | neu: `manta-night-ground` | #0f2140 (Wiese #1d4558/#163650/#102842) |
 | Wasser | neu: `manta-night-water` | #0b2a4a (#0c3a62/#081d38) |
-| Asphalt | neu: `manta-night-asphalt` | #424970 (heller als Brief #2a2f45, damit Weg sichtbar) |
+| Asphalt | neu: `manta-night-asphalt` | #363d62 (heller als Brief #2a2f45, damit Weg sichtbar) |
 | Gold | neu: `manta-night-gold` | #ffbd36 |
 | Türkis | neu: `manta-night-teal` | #4de6cb (Meeresleuchten #35f0d8) |
 | Pink | neu: `manta-night-pink` | #ff4fa3 |
 | Licht | neu: `manta-night-light` | #fff8dc |
 | Kontur | neu: `manta-night-ink` | #0a1226 |
 | Schatten | neu: `manta-night-shade` | #02040f (0,56; Leute-Zonen +0,18) |
-| Flutlicht | neu: `manta-night-flood` | #fff1c4 (Strahl), #fff3d2 (Waschlicht 0,13) |
+| Flutlicht | neu: `manta-night-flood` | #fff1c4 (Strahl), #fff3d2 (Waschlicht 0,04) |
 Farbumsetzung: `nachtFarben(svg)` in nacht.mjs (Tabelle `FIX` plus HSL-Regeln; `<text>` und `<mask>` bleiben unverändert). Die Fahrbahn zeigt im Korridor die Tagfarbe (#5a5e68/#6c707a, aufgehellt); der Boden daneben liegt nach dem Schatten bei etwa #0c1a28. `manta-night-asphalt` wirkt nur noch als Untergrund.
 
 ## Formen/SVG
@@ -40,8 +40,8 @@ Keine neuen Abhängigkeiten. Schatten/Kegel nutzen SVG-Masken; die neuen Lichteb
 ## Scheinwerfer (Stadion-Flutlicht an der Strecke, Korrektur des Menschen; ersetzt "keine Masten" im Brief)
 - Ziel: Fahrbahn, Curbs und Boxengasse durchgehend hell; abseits der Kegel deutlich dunkler; Tribünen und Leute nur im Kegel hell. Werte: `KEGEL`, `STRECKE`, `SCHATTEN` (nacht.mjs, auch in motion.json).
 - Schatten #02040f: überall 0,56, zusätzlich 0,18 auf den Leute-Zonen; Loch 0,96.
-- Strecke (`STRECKE`): Korridor entlang der Mittellinie (Eckradius 28) Breite 90 voll offen, Saum 126 zu 0,45; dazu das Rechteck der Boxengasse. Im Korridor liegt das Tagbild (Fahrbahn, Curbs, zwei Wagen, Boxengasse; ohne `p-wob` und Asphaltkörnung) plus Waschlicht #fff3d2 0,13 (Breite 74), Boxengasse 0,07.
-- 6 Masten (Quelle → Ziel, halbe Breite): (316,44)→(478,112) 82; (462,624)→(318,492) 78; (716,92)→(560,140) 74; (870,312)→(770,446) 84; (1098,584)→(942,452) 84; (1104,196)→(996,96) 76. Mast = kurzer Gitterfuß plus Lampenbank mit 3 Lampen, zum Ziel gedreht. Strahl 0,62 an der Lampe bis 0,07 am Ziel. Masten sind Deko, keine Hindernisse; Türme werden darüber gezeichnet.
+- Strecke (`STRECKE`): Korridor entlang der Mittellinie (Eckradius 28) Breite 90 zu 0,66 offen, Saum 126 zu 0,25 (Hell-Bild 0,5 / 0,15); dazu das Rechteck der Boxengasse. Im Korridor liegt das Tagbild (Fahrbahn, Curbs, zwei Wagen, Boxengasse; ohne `p-wob` und Asphaltkörnung) plus Waschlicht #fff3d2 0,04 (Breite 74), Boxengasse 0,02.
+- 6 Masten (Quelle → Ziel, halbe Breite): (316,44)→(478,112) 82; (462,624)→(318,492) 78; (716,92)→(560,140) 74; (870,312)→(770,446) 84; (1098,584)→(942,452) 84; (1104,196)→(996,96) 76. Mast = kurzer Gitterfuß plus Lampenbank mit 3 Lampen, zum Ziel gedreht. Strahl 0,42 an der Lampe bis 0,07 am Ziel. Masten sind Deko, keine Hindernisse; Türme werden darüber gezeichnet.
 - 7 Leute-Kegel wie zuvor: Tribüne A (158,372)→(284,398) 60; B (716,188)→(632,294) 60; C (814,534)→(688,576) 60; Strandbar (604,700)→(724,750) 60; Podest (990,612)→(904,668) 40; bewegt: Fahrerlager (36,92)→(152,270) 62, ±15°, 9 s; Yacht (34,738)→(196,536) 48, ±17°, 11 s. θ(t) = −sweep·cos(2πt/dur); reduced motion 0°.
 - `hellTeile(normalSvg, lagerSvg())`: Boxengasse, Fahrbahn, Fahrerlager, Tribünen, Podest, Schirme, Teppich, Gäste in Tagfarben, sichtbar nur durch Korridor und Lichtflecken (Maske `nk-h`). Ellipse an der Bucht (228,724) öffnet den Schatten am Manta zu 0,6.
 - Canvas: Schatten auf eigenem Canvas, Korridor und Flecken mit `destination-out`; Hell-Bild auf zweitem Canvas mit derselben Maske `destination-in`. Reihenfolge: Grund + Bildchen → Schatten → Hell → Waschlicht → Strahlen/Masten → Lichter-Bild → Figuren → Spielobjekte. Korridor und Masten sind fest (einmal rastern), nur 2 Kegel je Frame.
