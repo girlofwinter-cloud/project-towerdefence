@@ -38,3 +38,26 @@ Alva führt ein, erklärt neue Gegner und Bosse und erscheint auf der Ergebniska
 
 ## Nächster Schritt
 Orchestrator schreibt die Texte (je Tafel höchstens 3 Sätze, später auch Englisch), Mensch gibt sie frei; danach designer für die Sprecher-Darstellung.
+
+## Texte (Mensch-Freigabe 13.12.)
+Ersetzen beim Einbau die Texte in `src/world-story.js`. Die Nekromantin zerbricht das Glutsiegel (damit bestätigt).
+
+| Ort | Wann | Sprecher | Text |
+|---|---|---|---|
+| Wiese | vorher | Alva | Frühling in Lindenbach, und am Lindentor wartet die erste Karawane des Jahres. Hörst du die Trommeln im Nebelmoor? Kobolde kommen, also halte das Tor, bis die Wagen rollen! |
+| Wiese | nachher | Karawanenführerin | Die Wagen rollen, dank dir! Aber die Kerle trugen eine rote Krähe auf schwarzem Tuch, die habe ich noch nie gesehen. Ihre Spur führt hinauf ins Eis. |
+| Eiswelt | vorher | Oger-König | Hallo, kleines Tor! König hat gehört, hier gibt Fisch. König holt nur bisschen, vielleicht alles. |
+| Eiswelt | nachher | Alva | Frostmark ist gerettet, und die Fischer teilen ihren Fang mit dir! Ein gefangener Kobold hat geplaudert: Die Horde zieht zum Glutfels. Dort schläft der alte Drache Glimmer auf seinem Gold. |
+| Vulkan | vorher | Alva | Am Glutfels schnaubt Glimmer im Traum Funken. Plünderer schleichen über den Ascheweg zu seinem Hort. Halte sie auf, bevor er aufwacht! |
+| Vulkan | nachher | Glimmer | Mmh … mein Gold ist noch da. Aber wo ist der Stein, der darunter lag? Wer das Glutsiegel in den dunklen Wald trägt, weckt, was besser schläft. |
+| Nachtfriedhof | vorher | Nekromantin | Ein Gast, wie schön. Meine Freunde stehen gerade erst auf, sei also leise. Oder bleib für immer bei ihnen. |
+| Nachtfriedhof | nachher | Alva | Die Sonne geht auf, und die Skelette zerfallen zu Staub. Du hast die ganze Nacht durchgehalten! Die Horde zieht nach Süden, wo gerade Erntefest gefeiert wird. |
+| Erntefest | vorher | Alva | Kürbisse, Laternen, Musik: Das Dorf feiert die Ernte. Doch die Horde kommt von zwei Seiten, oben schnell, unten schwer. Rette das Fest! |
+| Erntefest | nachher | Bäuerin | Es wird weitergetanzt, und der größte Kürbis gehört dir! Die anderen sind Richtung Berge gelaufen. Zur Zwergenmine, wenn du mich fragst. |
+| Zwergenmine | vorher | Zwergenmeister | Willkommen im Berg, hier gibt es Erz und hartes Brot! Die Halunken wollen unser Sprengpulver. Halt mit uns die Tore! |
+| Zwergenmine | nachher | Oger-König | Du hast Könige Leute gehauen. König hat trotzdem Pulverkarren, ätsch. König jetzt nicht mehr nett. |
+| Küstenwache | vorher | Alva | Die Burg der Küstenwache ist das letzte Bollwerk vor dem Meer. Die Horde will mit Siegel und Pulver auf ihre Schiffe. Halte die Festung! |
+| Küstenwache | nachher | Nekromantin | Du hast deine Mauern behalten, ich behalte das Siegel. Meine Segel fahren zu den Pirateninseln. Komm nur, ich warte. |
+| Pirateninseln | vorher | Nekromantin | Danke, dass du mir bis hierher gefolgt bist. So viele Siege, so viel Mut. Es wäre schade, wenn er umsonst war. |
+| Pirateninseln | nachher | Alva | Du hast es geschafft, die Horde ist geschlagen! Das Lindenreich ist frei, und ich war noch nie so stolz auf dich. |
+| Wende "Der Fluch erwacht" | | Nekromantin | Freut euch ruhig. Das Siegel ist zerbrochen, und Glimmer öffnet die Augen. An jedem Ort, den du befreit hast, beginnt jetzt meine Nacht. |
