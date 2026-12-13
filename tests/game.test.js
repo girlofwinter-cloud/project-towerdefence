@@ -4606,7 +4606,8 @@ test('Manta Bay gemalt: Bild enthält Boxengasse-Szene und Fahrbahn, Fahnen-Kach
     const scene = buildPaintedScene(s);
     assert.deepEqual([...flagTilesOf(scene)].map(String).sort(), [...s.flagTiles].sort());
     const svg = buildPaintedSvg(s, { scene });
-    for (const part of ['MANTA BAY', 'SCHIKANE', 'class="path"', 'class="flag"']) assert.ok(svg.includes(part), part);
+    for (const part of ['MANTA BAY', '>START<', '>ZIEL<', 'class="path"', 'class="flag"']) assert.ok(svg.includes(part), part);
+    assert.ok(!svg.includes('SCHIKANE'), 'nur Start und Ziel auf der Strecke');
     assert.ok(!/NaN|undefined/.test(svg), 'keine kaputten Werte');
   } finally {
     delete MAPS.manta;

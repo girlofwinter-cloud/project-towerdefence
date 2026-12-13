@@ -943,7 +943,7 @@ export const DRAFT_MAPS = {
   // Lange Startgerade mit Boxengasse (darunter Lagune, später mit Manta-Dach), enge Haarnadel, zwei Schikanen;
   // das Kiesbett liegt auf den stärksten Turmplätzen.
   manta: {
-    name: 'Manta Bay (grau)',
+    name: 'Manta Bay',
     waypoints: [[-1, 8], [7, 8], [7, 1], [9, 1], [9, 8], [12, 8], [12, 7], [14, 7], [14, 8], [16, 8], [16, 4], [17, 4], [17, -1]],
     pit: MANTA_PIT,
     obstacles: [
@@ -2839,7 +2839,7 @@ export const MANTA_TRACK = {
   grid: { ...RACE_TRACK.grid, slots: [[67, 464], [25, 479], [-17, 464]] },
   startLine: [108, 463.5, 120, 505.5], finishLine: [976.5, 36, 1018.5, 48],
   labels: [['START', 185, 493, 0], ['ZIEL', 1007, 140, -90]],
-  curveLabels: [['SCHIKANE', [[9, 8], [12, 8], [12, 7], [14, 7]]]],
+  curveLabels: [], // keine Schrift auf der Strecke außer Start und Ziel (Mensch, 13.12.)
   runoff: { ...RACE_TRACK.runoff, corners: [] },
 };
 DRAFT_MAPS.manta.theme = {
