@@ -1231,3 +1231,16 @@ Nachtrag: Beide Albtraum-Entwürfe als Design-Artefakt (https://claude.ai/artifa
 - Tests: npm test 1133 grün, e2e 162 grün, neu tests/e2e/erststart.test.mjs 2 grün. reviewer APPROVE, tester PASS.
 - Entscheidungen Mensch: nächster Ort ohne Schleier (weicht von "je ungespieltem Gebiet" ab), Deckkraft 0,14 am Bild abgenommen. "Gespielt" = ab dem ersten Wellenstart.
 - Messung Tool-Aufrufe: main 19 + Abschluss, developer 15, tester 24, reviewer 7.
+
+### 2026-12-13 · orchestrator · Manta Bay grauer Weg (agent/mantabay-weg)
+- Zweite Grand-Prix-Strecke als Probestrecke DRAFT_MAPS.manta, nur auf der Testseite wählbar: Boxengasse an der Startgeraden, Haarnadel, zwei Schikanen, Weg 42 Kacheln, Kies auf den stärksten Turmplätzen.
+- Schwierigkeit nur geometrisch verglichen, Spieltest des Menschen steht aus. Keine Optik, nicht gemergt.
+- Gemalte Optik nach Entwurf B (src/painted-manta.js), nur Testserver. Offen: designer ergänzt Wasser am Rand (Wunsch des Menschen), Kies-Formen und Leitplanken prüfen, Handy-Ansicht.
+
+## 2026-12-13 · orchestrator · Manta Bay: Insel in der Bucht im Spiel (Testserver)
+designer-Entwurf eingebaut: neue Küste, Tribünen an der Strecke, Animationen (painted-manta-motion.js), Kacheln folgen dem Bild (152 Bauplätze).
+Erststart-Hinweis auf /test.html abgeschaltet. Offen: Probespiel, echtes Handy; nicht gemergt (nur Testserver).
+
+### 2026-12-13 · orchestrator · Manta Bay: Tribünen im Turm-Maßstab, Merge
+- Drei große Tribünen statt vier kleiner (waren unter den Türmen verdeckt), Zelte und Lkw aus dem Feld, Kacheln neu; 136 Bauplätze (canBuild).
+- Lehre: Gestaltung vor dem Einbau mit gesetzten Türmen ansehen; Manta Bay bleibt nur auf der Testseite, Spieltest des Menschen offen.

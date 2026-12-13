@@ -4577,3 +4577,62 @@ test('B-292: Karten-Flags: balanceLike nennt eine andere Karte, Flags wie bisher
   assert.deepEqual(withFlag('noEndless'), ['pirates', 'race', 'mine']);
   assert.deepEqual(withFlag('noNightmare'), []);
 });
+
+test('Probestrecke Manta Bay: nicht in MAPS, Weg frei von Hindernissen, Kies und Lagune sperren', async () => {
+  const { MAPS, DRAFT_MAPS } = await import('../src/config.js');
+  assert.equal(MAPS.manta, undefined);
+  MAPS.manta = DRAFT_MAPS.manta;
+  try {
+    const s = createGame({ mapId: 'manta' });
+    assert.equal(s.mapId, 'manta');
+    const sets = [s.gravel, s.water, s.obstacles];
+    const all = sets.flatMap((set) => [...set]);
+    assert.equal(new Set(all).size, all.length, 'keine Kachel doppelt gesperrt');
+    for (const k of all) {
+      assert.ok(!s.blocked.has(k), `${k} nicht auf dem Weg`);
+      assert.equal(canBuild(s, ...k.split(',').map(Number)).ok, false, k);
+    }
+  } finally {
+    delete MAPS.manta;
+  }
+});
+
+test('Manta Bay gemalt: Bild enthält Boxengasse-Szene und Fahrbahn, Fahnen-Kachel passt', async () => {
+  const { MAPS, DRAFT_MAPS } = await import('../src/config.js');
+  const { buildPaintedScene, buildPaintedSvg, flagTilesOf } = await import('../src/render-painted.js');
+  MAPS.manta = DRAFT_MAPS.manta;
+  try {
+    const s = createGame({ mapId: 'manta' });
+    const scene = buildPaintedScene(s);
+    assert.deepEqual([...flagTilesOf(scene)].map(String).sort(), [...s.flagTiles].sort());
+    const svg = buildPaintedSvg(s, { scene });
+    for (const part of ['MANTA BAY', '>START<', '>ZIEL<', 'class="path"', 'class="flag"']) assert.ok(svg.includes(part), part);
+    assert.ok(!svg.includes('SCHIKANE'), 'nur Start und Ziel auf der Strecke');
+    assert.ok(!/NaN|undefined/.test(svg), 'keine kaputten Werte');
+  } finally {
+    delete MAPS.manta;
+  }
+});
+
+test('Manta Bay: bewegliche Teile werden fürs Spiel aus dem Standbild gelöst, Ruhelage ohne Bewegung', async () => {
+  const { MAPS, DRAFT_MAPS } = await import('../src/config.js');
+  const { buildPaintedSvg } = await import('../src/render-painted.js');
+  const { mantaPose } = await import('../src/painted-manta-motion.js');
+  MAPS.manta = DRAFT_MAPS.manta;
+  try {
+    const state = createGame({ mapId: 'manta' });
+    const still = buildPaintedSvg(state);
+    const split = { sprites: [], top: '', defs: '', shared: '' };
+    const base = buildPaintedSvg(state, { split });
+    assert.match(still, /class="mb-anim"/);
+    assert.doesNotMatch(base, /class="mb-anim"|data-mb="surf"/);
+    assert.ok(split.sprites.some((s) => s.below) && split.sprites.some((s) => !s.below), 'unter und über der Strecke');
+    assert.ok(split.top.includes('START') && !/NaN|undefined/.test(split.top + base));
+    for (const s of split.sprites) assert.ok(Number.isFinite(s.x + s.y + Number(s.phase)) && s.svg.includes('mb-anim'));
+    assert.deepEqual(mantaPose('bob', 0.65, true), mantaPose('bob', 0, true));
+    assert.notEqual(mantaPose('bob', 0.65).dy, 0);
+    assert.equal(mantaPose('leap', 4).alpha, 0, 'abgetaucht');
+  } finally {
+    delete MAPS.manta;
+  }
+});

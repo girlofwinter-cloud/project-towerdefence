@@ -931,6 +931,34 @@ export const BOAT_CANNON_BONUS = 0.2;
 export const COAST_GREY = { sea: '#4f8fc7', seaPathAlpha: 0.55, land: '#e6e6e3', coastLine: '#2f2f2f', coastWidth: 2, dock: '#8a5a2b', dockThick: 0.34,
   gate: '#b0402f', gateThick: 0.3, city: 'rgba(255, 224, 140, 0.2)', cityEdge: '#8a6d1f', label: '#1f1f1f', font: 0.42 };
 
+export const GREY_GRAVEL = '#dcc9a0'; // Kiesbett auf grauen Teststrecken (race-gravel)
+// Boxengasse auf grauen Teststrecken: Gasse, Boxen, Randlinie, Beschriftung
+export const GREY_PIT = { lane: '#7b808a', box: '#ddd5c4', line: '#f6f1e4', width: 3, font: 0.45 };
+
+// Probestrecken zum Spielen: nur die Testseite hängt sie an MAPS (kein Menü, keine Weltkarte, kein Fortschritt).
+// Boxengasse der Probestrecke: entlang der Startgeraden, Gasse in Zeile row, Boxen darunter (beide nicht bebaubar)
+const MANTA_PIT = { row: 9, from: 0, to: 5 };
+export const DRAFT_MAPS = {
+  // Manta Bay: zweite Grand-Prix-Strecke, grauer Weg zum Probespielen (nur Testserver), Optik folgt.
+  // Lange Startgerade mit Boxengasse (darunter Lagune, später mit Manta-Dach), enge Haarnadel, zwei Schikanen;
+  // das Kiesbett liegt auf den stärksten Turmplätzen.
+  manta: {
+    name: 'Manta Bay',
+    waypoints: [[-1, 8], [7, 8], [7, 1], [9, 1], [9, 8], [12, 8], [12, 7], [14, 7], [14, 8], [16, 8], [16, 4], [17, 4], [17, -1]],
+    pit: MANTA_PIT,
+    // Kacheln folgen der gemalten Szene (painted-manta.js): Tribünen, Palmen, Felsen, Reifen, Boxengasse
+    obstacles: [[5, 0], [6, 0], [14, 0], [15, 0], [19, 0], [5, 1], [10, 1], [11, 1], [13, 2], [10, 3], [11, 3], [13, 3], [14, 3], [10, 4], [11, 4], [10, 5], [11, 5], [19, 5], [3, 6], [4, 6], [5, 6], [6, 6], [10, 6], [11, 6], [3, 7], [4, 7], [5, 7], [6, 7], [10, 7], [11, 7], [0, 9], [1, 9], [2, 9], [3, 9], [4, 9], [5, 9], [10, 9], [11, 9], [12, 9], [13, 9], [0, 10], [1, 10], [2, 10], [3, 10], [4, 10], [5, 10], [10, 10], [11, 10], [12, 10], [13, 10], [10, 11], [11, 11], [12, 11], [13, 11], [15, 11], [16, 11], [15, 12], [17, 12], [8, 13], [14, 13], [17, 13], [18, 13]],
+    obstacleReason: 'Hier ist kein Platz (Tribüne, Palmen oder Boxengasse)',
+    gravel: [[7, 0], [8, 0], [9, 0], [6, 1], [6, 2], [10, 2], [8, 7], [17, 7], [8, 8], [17, 8], [9, 9], [15, 9], [16, 9]],
+    water: [[1, 0], [2, 0], [3, 0], [4, 0], [0, 11], [1, 11], [2, 11], [3, 11], [4, 11], [5, 11], [6, 11], [0, 12], [1, 12], [2, 12], [3, 12], [4, 12], [5, 12], [6, 12], [7, 12], [0, 13], [1, 13], [2, 13], [3, 13], [4, 13], [5, 13], [6, 13], [7, 13]],
+    noEndless: true,
+    noNightmare: true,
+    modifiers: { enemySpeed: 1.25 }, // wie der Grand-Prix-Ring
+    greyPath: '#5a5e68', // Weg asphaltgrau, bis das gemalte Bild geladen ist
+    flagTiles: [[0, 9]], // Wellenfahne unter dem Eingang (liegt in der Boxengasse)
+  },
+};
+
 // B-298 Teil B: Bewegung der Küstenwache (Bauvorlage Karte-Kuestenwacht.md, animationen.json), nur Optik. Zeiten in s
 // (period = voller Hin-und-zurück-Zyklus), Wege in Rahmen-px. prefers-reduced-motion: alles in Anfangslage, rise steht mit
 // still, ember, leap, flash, puffa, ball und splash unsichtbar. Schlüssel [Anteil, Wert ...] linear dazwischen.
@@ -2797,5 +2825,24 @@ export const XMAS_PROMO = {
     pillBefore: 'Event', pillAfter: 'Skin frei', pillShortAfter: 'Frei',
     bandBefore: 'Sieg schaltet den Weihnachts-Skin frei', bandBeforeShort: 'Sieg = Weihnachts-Skin',
     bandAfter: 'Weihnachts-Skin freigeschaltet', bandAfterShort: 'Weihnachts-Skin frei',
+  },
+};
+
+// Manta Bay: Fahrbahn wie der Grand-Prix-Ring, eigene Lage von Startaufstellung und Schrift; kleinerer Eckenradius,
+// weil die Schikanen nur eine Kachel versetzen. Das Kiesbett malt painted-manta.js aus MAPS.manta.gravel.
+export const MANTA_TRACK = {
+  ...RACE_TRACK,
+  radius: 28,
+  grid: { ...RACE_TRACK.grid, slots: [[67, 464], [25, 479], [-17, 464]] },
+  startLine: [108, 463.5, 120, 505.5], finishLine: [976.5, 36, 1018.5, 48],
+  labels: [['START', 185, 493, 0], ['ZIEL', 1007, 140, -90]],
+  curveLabels: [], // keine Schrift auf der Strecke außer Start und Ziel (Mensch, 13.12.)
+  runoff: { ...RACE_TRACK.runoff, corners: [] },
+};
+DRAFT_MAPS.manta.theme = {
+  painted: {
+    ...MAPS.race.theme.painted,
+    builder: 'manta', // eigenes Bild (painted-manta.js) statt der gebauten Szene
+    obstacleShapes: {},
   },
 };

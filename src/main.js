@@ -1376,7 +1376,7 @@ function frame(now) {
   updateMusic({ status: state.status, paused: state.paused, mapId: state.mapId, mode: state.mode, menu, event: inSkinWindow('weihnacht') }); // Event: Weihnachtsmusik im Startmenü
   ui.messageTtl -= dt;
   ctx.setTransform(view.sx, 0, 0, view.sy, 0, 0); // HiDPI: Canvas-Einheiten (VIEW_WIDTH x VIEW_HEIGHT) -> Geräte-px
-  ui.towerHint = towerHintVisible(progress, state, ui); // B-313
+  ui.towerHint = !TEST_MODE && towerHintVisible(progress, state, ui); // B-313; Testseite hat immer leeren Spielstand
   renderView(ctx, state, ui);
   drawBackdrop();
   hudTimer -= dt;

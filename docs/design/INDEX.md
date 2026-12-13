@@ -11,6 +11,7 @@ Tabelle mit Maßen, Fußpunkt, Varianten und Tokens: `docs/design/system/props/R
 IDs: tanne, tanne@schnee, laubbaum, kahlbaum, kahlbaum@augen, fels, fels@schnee, palme, busch, farn, laterne, zaun, kristall, wellenkringel, bruecke, schneeinsel, eisscholle, eisschiff, eisloch, orca.
 Nicht in Props (Bewegungsschichten, Canvas): Nebel, Rauch, Glut, Schneefall, Polarlicht.
 Noch eingebrannt (nicht wiederverwendbar): `src/scenes/pirates-scene.js`, `pirates-nightmare-scene.js`, `coast-scene.js`; Albtraum-Kopien in `src/nm-maps/*.js` (Inventur: `docs/design/prop-inventur.md`). Die Küstenwacht (`src/painted-coast.js`) nutzt `props.js` bisher nicht.
+`src/painted-manta-bucht.js` (Manta Bay, nur Testserver): Küstenkontur, Ufer- und Meeresleben (Leuchtturm, Delfin, Schildkröte, Möwe, Steg, Boote, Zeppelin, Zelte, Trucks), Bewegungswerte `MANTA_MOTION`; Zeichnen der Bewegung `src/painted-manta-motion.js`.
 
 ## 1b. Werkzeuge ohne designer
 `tools/farbvorschau.mjs` färbt eine Normal-Szene (SVG) nach Presets um und rendert sie als Stimmungsvorschau (Beispiel `docs/design/farbvorschau-kuestenwache.json`); `tools/kontaktbogen.mjs` Außenrand-Bogen einer Karte.

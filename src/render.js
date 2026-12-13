@@ -1,5 +1,5 @@
 // Zeichnet den Spielzustand auf ein Canvas. Keine Spiel-Logik hier!
-import { COAST_GREY, COLS, ROWS, TILE, WIDTH, HEIGHT, FRAME_MARGIN, VIEW_WIDTH, VIEW_HEIGHT, TOWER_TYPES, MAPS, MAX_WAVES, PAINTED_STYLE, ABILITIES, RANGE_STYLE, SNOW_LIGHT, PIRATE_MOTION, RING_MENU, SELECT_RING, WATER_STYLE, LAVA_STYLE, ENEMY_STYLE, NM_ENEMY_STYLE, TUNNEL_STYLE, TOWER_HINT } from './config.js';
+import { COAST_GREY, GREY_GRAVEL, GREY_PIT, COLS, ROWS, TILE, WIDTH, HEIGHT, FRAME_MARGIN, VIEW_WIDTH, VIEW_HEIGHT, TOWER_TYPES, MAPS, MAX_WAVES, PAINTED_STYLE, ABILITIES, RANGE_STYLE, SNOW_LIGHT, PIRATE_MOTION, RING_MENU, SELECT_RING, WATER_STYLE, LAVA_STYLE, ENEMY_STYLE, NM_ENEMY_STYLE, TUNNEL_STYLE, TOWER_HINT } from './config.js';
 import { towerHintTile } from './hud.js';
 import { towerStats, enemyPath, tunnelExitWarnings, inBoatWater } from './game.js';
 import { shd } from './draw-utils.js';
@@ -19,6 +19,7 @@ import { withAlpha } from './svg-figure.js';
 import { lavaGeometry, lavaGlowSpots, drawLavaGlow } from './render-lava.js';
 import { drawXmasMotion } from './painted-weihnacht.js';
 import { drawForkMotion } from './painted-fork.js';
+import { buildMantaSprites, drawMantaMotion } from './painted-manta-motion.js';
 import { drawMeadowMotion } from './painted-meadow.js';
 import { drawIceMotion } from './painted-ice.js';
 import { drawVolcanoMotion } from './painted-volcano.js';
@@ -230,6 +231,7 @@ export function drawSideMotion(ctx, state, ui) {
     }
     drawPirateMotion(ctx, now() / 1000, !!(ui && ui.reducedMotion), sharkBiteOf(state), look); // B-289: Kringel im Rand
   }
+  if (painted?.status === 'ready' && painted.sprites) drawMantaMotion(ctx, painted.sprites, now() / 1000, !!(ui && ui.reducedMotion)); // Manta Bay im Rand
   if (MAPS[state.mapId]?.theme?.painted?.scene === 'coast' && painted?.status === 'ready') drawCoastMotion(ctx, now() / 1000, !!(ui && ui.reducedMotion), look === 'nightmare'); // B-298: Boote, Möwen, Rauch im Rand
   if (MAPS[state.mapId]?.theme?.painted?.scene === 'fork' && painted?.status === 'ready') drawForkMotion(ctx, now() / 1000, !!(ui && ui.reducedMotion), look === 'nightmare'); // Erntefest: Mühle, Rauch, Fahnen, Lampions im Rand
   if (MAPS[state.mapId]?.theme?.painted?.scene === 'meadow' && painted?.status === 'ready') drawMeadowMotion(ctx, now() / 1000, !!(ui && ui.reducedMotion), look === 'nightmare', !!ui?.compactMotion); // Wiese neu: Mühlrad, Schaukel, Falter, Glitzer im Rand
@@ -282,12 +284,23 @@ function paintedFor(state, ctx) {
       // B-289: Karten mit fertiger Szene-SVG (theme.painted.scene) zeichnen diese direkt, sonst gebaute Szene als Bild
       const sceneName = MAPS[id].theme.painted.scene && sceneFor(MAPS[id].theme.painted.scene, e.look); // B-291: Albtraum-Szene
       const full = { width: w + x.l + x.r, height: h + x.t + x.b };
+      const split = MAPS[id].theme.painted.builder === 'manta' ? { sprites: [], top: '', defs: '', shared: '' } : null; // Manta Bay: bewegliche Teile getrennt
+      const svgExt = { l: x.l * kx, t: x.t * ky, r: x.r * kx, b: x.b * ky };
+      let sprites = null;
       (sceneName ? rasterizeScene(sceneName, full, size, e.scene.flags)
-        : rasterizePainted(buildPaintedSvg(state, { scene: e.scene, ext: { l: x.l * kx, t: x.t * ky, r: x.r * kx, b: x.b * ky } }), full))
+        : rasterizePainted(buildPaintedSvg(state, { scene: e.scene, ext: svgExt, split }), full))
+        .then(async (cv) => {
+          if (split && cv) {
+            const k = 57 / TILE; // Spiel-px -> Entwurfs-px
+            const view = { x: -(FRAME_MARGIN + svgExt.l) * k, y: -(FRAME_MARGIN + svgExt.t) * k, w: (VIEW_WIDTH + svgExt.l + svgExt.r) * k, h: (VIEW_HEIGHT + svgExt.t + svgExt.b) * k };
+            sprites = await buildMantaSprites(split, view, cv);
+          }
+          return cv;
+        })
         .then((cv) => {
           if (e.loading !== key) return; // inzwischen andere Größe angefordert
           e.loading = null;
-          if (cv) { e.canvas = cv; e.key = key; e.size = size; e.status = 'ready'; e.failedKey = null; } else { e.failedKey = key; if (!e.canvas) e.status = 'failed'; }
+          if (cv) { e.sprites = sprites; e.canvas = cv; e.key = key; e.size = size; e.status = 'ready'; e.failedKey = null; } else { e.failedKey = key; if (!e.canvas) e.status = 'failed'; }
         })
         .catch(() => { if (e.loading !== key) return; e.loading = null; e.failedKey = key; if (!e.canvas) e.status = 'failed'; });
     }
@@ -388,6 +401,7 @@ function drawGround(ctx, state, reduced = false, compact = false) {
     drawPainted(ctx, painted); // Bild enthält Feld und Rand (HiDPI: in Geräte-px gerastert)
     if (!reduced && state.lava?.size && !MAPS[state.mapId]?.theme?.painted?.scene) drawLavaGlow(ctx, glowSpotsFor(state), (typeof performance !== 'undefined' ? performance.now() : 0) / 1000);
   } else drawGroundPlain(ctx, state);
+  if (painted?.sprites) drawMantaMotion(ctx, painted.sprites, now() / 1000, reduced); // Manta Bay: Meer, Palmen, Fahnen
   if (MAPS[state.mapId]?.theme?.painted?.scene === 'coast') { if (painted) drawCoastMotion(ctx, now() / 1000, reduced); else drawCoastGrey(ctx, state); } // B-298: Szene mit Figuren, solange sie lädt grauer Rückfall
   if (MAPS[state.mapId]?.theme?.painted?.scene === 'fork' && painted) drawForkMotion(ctx, now() / 1000, reduced, paintLook === 'nightmare'); // Erntefest: Figuren über der Szene
   if (MAPS[state.mapId]?.theme?.painted?.scene === 'meadow' && painted) drawMeadowMotion(ctx, now() / 1000, reduced, paintLook === 'nightmare', compact); // Wiese neu: Figuren über der Szene
@@ -479,8 +493,38 @@ function drawGroundPlain(ctx, state) {
   };
   tiles(state.water, WATER_STYLE.water);
   tiles(state.lava, LAVA_STYLE.lava);
-  tiles(state.blocked, pal.path[3]);
+  tiles(state.gravel, GREY_GRAVEL);
+  tiles(state.blocked, MAPS[state.mapId]?.greyPath ?? pal.path[3]);
   tiles(state.obstacles, pal.rock[0]);
+  const pit = MAPS[state.mapId]?.pit;
+  if (pit) drawPitGrey(ctx, pit);
+}
+
+// Graue Boxengasse: Gasse parallel zur Geraden darüber mit schräger Ein- und Ausfahrt, darunter eine Box je Kachel
+function drawPitGrey(ctx, { row, from, to }) {
+  const x0 = from * TILE, x1 = (to + 1) * TILE, y = row * TILE;
+  ctx.save();
+  ctx.fillStyle = GREY_PIT.lane;
+  ctx.beginPath();
+  ctx.moveTo(x0 - TILE, y);
+  ctx.lineTo(x1 + TILE, y);
+  ctx.lineTo(x1, y + TILE);
+  ctx.lineTo(x0, y + TILE);
+  ctx.fill();
+  ctx.strokeStyle = GREY_PIT.line;
+  ctx.lineWidth = GREY_PIT.width;
+  ctx.beginPath();
+  ctx.moveTo(x0, y);
+  ctx.lineTo(x1, y);
+  ctx.stroke();
+  ctx.fillStyle = GREY_PIT.box;
+  for (let c = from; c <= to; c++) ctx.fillRect(c * TILE + TILE * 0.1, y + TILE * 1.15, TILE * 0.8, TILE * 0.7);
+  ctx.fillStyle = GREY_PIT.line;
+  ctx.font = `${Math.round(GREY_PIT.font * TILE)}px "Lilita One", sans-serif`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('BOXENGASSE', (x0 + x1) / 2, y + TILE / 2);
+  ctx.restore();
 }
 
 // ---------- B-282: Tunnel ----------
