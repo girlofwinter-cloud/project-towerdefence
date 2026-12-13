@@ -341,8 +341,7 @@ export function scheinwerferEbene({ pre = 'nk', dreh = () => '', box = [-700, -3
   const licht = hell ? `<g class="nk-hell" mask="url(#${pre}-h)">${hell.koerper}</g>` : '';
   const schatten = `<g mask="url(#${pre}-m)"><rect ${all} fill="${SCHATTEN.farbe}" opacity="${SCHATTEN.grund}"/>`
     + leuteZonen().map((d) => `<path d="${d}" fill="${SCHATTEN.farbe}" opacity="${SCHATTEN.leute}"/>`).join('') + '</g>';
-  const strahlen = KEGEL.map((k, i) => bew(k, `<path d="${keil(k)}" fill="url(#${pre}-k${i})"/>` + fleck(k, k.col, 0.8, 0.07)
-    + `<ellipse cx="${k.aim[0]}" cy="${k.aim[1]}" rx="${n(k.w * 1.2)}" ry="${n(k.w * 0.96)}" fill="none" stroke="${k.col}" stroke-width="1.6" opacity="0.22"/>`)).join('');
+  const strahlen = KEGEL.map((k, i) => bew(k, `<path d="${keil(k)}" fill="url(#${pre}-k${i})"/>`)).join(''); // ohne Lichtkreis am Ziel (Mensch 13.12.)
   // schlanke Lampen an der Quelle (steht fest, nur der Strahl schwenkt)
   const mast = (k) => { const a = Math.atan2(k.aim[1] - k.src[1], k.aim[0] - k.src[0]) * 180 / Math.PI + 90;
     return `<g transform="translate(${k.src[0]} ${k.src[1]})"><ellipse cx="10" cy="13" rx="16" ry="9" fill="#020512" opacity="0.6"/><path d="M-7 16L-3 0M7 16L3 0M-6 11L5 6M-5 6L6 11" stroke="#0a1226" stroke-width="4.6" stroke-linecap="round"/><path d="M-7 16L-3 0M7 16L3 0M-6 11L5 6M-5 6L6 11" stroke="#8f9ac4" stroke-width="2" stroke-linecap="round"/>`
