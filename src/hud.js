@@ -1,5 +1,5 @@
 // Reine Darstellungs-Helfer fürs HUD (kein DOM).
-import { START_LIVES, MAX_WAVES, ENEMY_TYPES, BOSS_BAR, AUTO_WAVE_SETTING, isBoss, waveSummary, endlessPreview, hordeWave, hordeSupply, WAVE_BANNER, HORDE, WIDTH, BOSS_ANNOUNCE } from './config.js';
+import { START_LIVES, MAX_WAVES, ENEMY_TYPES, BOSS_BAR, AUTO_WAVE_SETTING, isBoss, waveSummary, endlessPreview, hordeWave, hordeSupply, WAVE_BANNER, HORDE, WIDTH, BOSS_ANNOUNCE, TOP_BAR } from './config.js';
 import { ENDLESS } from './config.js'; // B-236: Bonus-Wahl
 import { earlyStartPreview, canBuild } from './game.js';
 import { COLS, ROWS } from './config.js'; // B-313
@@ -337,4 +337,15 @@ export function towerHintTile(state) {
     }
   }
   return best;
+}
+
+// Leiste oben (Desktop): wohin Holzleiste (linke Kante) und Knöpfe (Abstand rechts) rücken müssen, damit sich samt
+// Kartenwahl (pickW, 0 = keine) nichts überdeckt. Ausgangslage hudLeft/btnRight bleibt, solange sie reicht; sonst rücken
+// erst die Knöpfe nach rechts, dann die Leiste nach links. fits = passt in width.
+export function topBarLayout({ width, hudLeft, btnRight, hudW, btnW, pickW = 0 }) {
+  const need = hudW + TOP_BAR.gap + (pickW ? pickW + TOP_BAR.pickGap : 0) + btnW;
+  const start = Math.max(TOP_BAR.menuRoom, hudLeft);
+  const right = Math.max(TOP_BAR.edge, Math.min(btnRight, width - start - need));
+  const left = Math.max(TOP_BAR.menuRoom, Math.min(start, width - right - need));
+  return { hudLeft: left, btnRight: right, fits: left + need + right <= width };
 }

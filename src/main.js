@@ -1,5 +1,5 @@
 // Verbindet Spiel-Logik, Rendering und Bedienung (DOM, Maus, Tastatur).
-import { SNOW_LIGHT, BADGE_TIERS, BOSS_BAR, TILE, FRAME_MARGIN, VIEW_WIDTH, VIEW_HEIGHT, PAINTED_STYLE, FIGURE_STYLE, SHOP_CARD, TOWER_TYPES, MAX_WAVES, MAPS, SPEED_STEPS, TARGET_MODES, MAX_SUBSTEP, LOW_LIVES, ABILITIES, ICON, VIEW_FIT, COIN_BURST, HUD_BAR, SOUND, meteorText, ENDLESS_RELEASED, ALL_MAPS_OPEN, SKIN_SWITCH, MAP_SKINS, WORLD_ROUTE } from './config.js';
+import { SNOW_LIGHT, BADGE_TIERS, BOSS_BAR, TILE, FRAME_MARGIN, VIEW_WIDTH, VIEW_HEIGHT, PAINTED_STYLE, FIGURE_STYLE, SHOP_CARD, TOWER_TYPES, MAX_WAVES, MAPS, SPEED_STEPS, TARGET_MODES, MAX_SUBSTEP, LOW_LIVES, ABILITIES, ICON, VIEW_FIT, COIN_BURST, HUD_BAR, SOUND, meteorText, ENDLESS_RELEASED, ALL_MAPS_OPEN, SKIN_SWITCH, MAP_SKINS, WORLD_ROUTE, TOP_BAR } from './config.js';
 import {
   createGame, stepGame, togglePause, buildTower, upgradeTower, sellTower, setTargetMode, startWave, setAutoWave,
   useAbility, abilityCooldownLeft, abilityMaxUses, canBuild, towerAt, towerStats, masterInfo, checkGoldCondition, maxLives,
@@ -7,7 +7,7 @@ import {
 import { chooseBonus, abilityCooldown } from './game.js'; // B-236: Bonus-Wahl im Endlos-Modus
 import { onSnow, renderView, drawTower, paintedStatus, paintedImage, setPaintedExtent, flagBoxes, drawSideMotion, setFlagCompact, loadingFill } from './render.js';
 import { drawEnemyIcon } from './render-enemies.js';
-import { abilityView, overheatNote, startButtonView, waveHudView, waveWarningView, wavePlaqueView, supplyText, waveBannerStep, bannerSpot, bannerAreas, waveProgress, loadAutoWave, saveAutoWave, goldGoalView, goldMissedText } from './hud.js';
+import { abilityView, overheatNote, startButtonView, waveHudView, waveWarningView, wavePlaqueView, supplyText, topBarLayout, waveBannerStep, bannerSpot, bannerAreas, waveProgress, loadAutoWave, saveAutoWave, goldGoalView, goldMissedText } from './hud.js';
 import { bonusCardsView } from './hud.js'; // B-236
 import { endlessWaveEndText } from './hud.js'; // B-251
 import { drawIcon } from './render-icons.js';
@@ -1172,6 +1172,46 @@ function fitWavePlaque(el) {
   if (over()) el.querySelector('.ww-next')?.remove();
 }
 
+// Leiste oben in schmalen Desktopfenstern: nichts überdeckt sich. Stufen: Kartenwahl ohne Beschriftung, Knöpfe und Leiste an
+// den Rand, Holzleiste enger (Gold-Bedingung nur als Zeichen), zuletzt ohne Kartenwahl (Karten über den Home-Knopf)
+const topBarQuery = window.matchMedia('(min-width: 760px) and (min-height: 520px), (min-width: 760px) and (orientation: portrait)');
+const TOP_STEPS = [{ pick: 'full' }, { pick: 'compact' }, { pick: 'compact', tight: true }, { pick: 'none' }, { pick: 'none', tight: true }];
+let topKey = '';
+function fitTopBar() {
+  const hud = $('hud-bar');
+  const buttons = document.querySelector('.top-buttons');
+  const pick = document.querySelector('.map-pick');
+  const key = [window.innerWidth, window.innerHeight, hud.textContent, $('gold-goal').hidden, mapSelect.disabled, document.body.className,
+    $('fullscreen').hidden, document.fonts?.status].join('|');
+  if (key === topKey) return;
+  topKey = key;
+  const reset = () => { hud.style.left = buttons.style.right = pick.style.right = ''; hud.classList.remove('tight'); pick.classList.remove('compact', 'nofit'); };
+  reset();
+  // Startbildschirm: die Knöpfe haben dort eigene Plätze
+  if (!topBarQuery.matches || document.body.classList.contains('on-start')) return;
+  for (const [i, step] of TOP_STEPS.entries()) {
+    reset();
+    hud.classList.toggle('tight', Boolean(step.tight));
+    pick.classList.toggle('compact', step.pick === 'compact');
+    pick.classList.toggle('nofit', step.pick === 'none');
+    const h = hud.getBoundingClientRect();
+    const b = buttons.getBoundingClientRect();
+    const p = pick.getBoundingClientRect();
+    const inTop = p.width > 0 && p.top < b.bottom; // Testseite im Albtraum: Kartenwahl steht unten
+    const width = document.documentElement.clientWidth;
+    const start = { hudLeft: h.left, btnRight: width - b.right };
+    const layout = topBarLayout({ width, ...start, hudW: h.width, btnW: b.width, pickW: inTop ? p.width : 0 });
+    const moved = layout.hudLeft !== start.hudLeft || layout.btnRight !== start.btnRight;
+    if (i < TOP_STEPS.length - 1 && (!layout.fits || (i === 0 && moved))) continue;
+    if (moved) {
+      hud.style.left = `${layout.hudLeft}px`;
+      buttons.style.right = `${layout.btnRight}px`;
+    }
+    if (inTop) pick.style.right = `${layout.btnRight + b.width + TOP_BAR.pickGap}px`;
+    return;
+  }
+}
+
 function refreshWaveBanner(warn) {
   const el = $('wave-banner');
   const active = Boolean(warn) && ui.banner?.ttl > 0 && !state.paused;
@@ -1268,12 +1308,17 @@ function refreshUI(warn = waveWarningView(state)) {
     setHtml(ggEl.querySelector('.gg-mark'), GG_MARK[gg.ok ? 'ok' : 'broken']);
     // B-193: verpasst = „Gold verpasst“ (.gg-state) + nur die Bedingung, kein Durchstreichen
     ggEl.querySelector('.gg-text').textContent = gg.ok ? gg.text : gg.text.replace(/^Gold: /, '');
-    if (state.status === 'playing') {
-      if (first && landscapeQuery.matches) flash(gg.text, 'info');
-      else if (wasOk && !gg.ok) flash(goldMissedText(state), 'error', 2.5); // B-193: Meldung auf allen Geräten, 2,5 s
-    }
+    if (first) ggEl.dataset.told = ''; // neue Bedingung: Startmeldung nach fitTopBar
+    if (state.status === 'playing' && wasOk && !gg.ok) flash(goldMissedText(state), 'error', 2.5); // B-193: Meldung auf allen Geräten, 2,5 s
   }
   applyNmWood(nmWoodKind(state.mapId, state.mode === 'nightmare' || !!ui.night)); // B-193
+  fitTopBar();
+  // Ist die Bedingung nur ein Zeichen (Handy quer, enge Holzleiste), kommt ihr Text einmal als Meldung
+  const iconOnly = landscapeQuery.matches || $('hud-bar').classList.contains('tight');
+  if (!gg.hidden && iconOnly && state.status === 'playing' && ggEl.dataset.told !== gg.text && !document.body.classList.contains('on-start')) {
+    ggEl.dataset.told = gg.text;
+    flash(gg.text, 'info');
+  }
   refreshNmPlaque();
 
   for (const [id, def] of Object.entries(ABILITIES)) {

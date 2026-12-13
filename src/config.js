@@ -1339,6 +1339,10 @@ export const AUTO_WAVE_DELAY = 5;
 // Schalter Auto-Start: localStorage-Schlüssel ('1' an, '0' aus) und Standard ohne gespeicherte Wahl.
 export const AUTO_WAVE_SETTING = { storageKey: 'td-auto-wave', defaultOn: true };
 
+// Leiste oben in schmalen Desktopfenstern (CSS-px): menuRoom = Platz links für den Home-Knopf, gap = Abstand Holzleiste zu
+// den Knöpfen, pickGap = Abstand der Kartenwahl zu den Knöpfen, edge = kleinster Abstand zum Fensterrand
+export const TOP_BAR = { menuRoom: 60, gap: 8, pickGap: 16, edge: 4 };
+
 // Ankündigung schwerer Boss-Wellen (alle Karten, auch ohne Horde): Namen und sachlicher Tipp; necro, sobald eine Nekromantin dabei ist
 export const BOSS_ANNOUNCE = {
   name: 'Boss-Welle', finale: 'Das große Finale',
