@@ -1474,3 +1474,7 @@ npm test: 1187 grün.
 ## 2026-12-13 · orchestrator · Küstenwache: Weg als Trampelpfad (Normal + Albtraum)
 - Straßen-Ebenen beider Szenen ersetzt (unregelmäßiger Rand, Spurrillen, Kiesel, Grasbüschel, keine Mittellinie); Verlauf und Logik unverändert.
 - Optik-Zähltest `tests/painted.test.js`: Szene 1540 -> 2143 Elemente. npm test und e2e grün.
+
+### 2026-12-13 · Brief zum Übergang in Akt II (B-330)
+- Rolle orchestrator. Kriterien für den Abschluss von Akt I, die Wende und die Freischaltung der Albtraum-Karten mit dem Menschen abgestimmt.
+- Brief in `docs/design/briefs/akt-2-freischaltung.md`, Vorschlag in `docs/IDEEN.md`. Umsetzung nach Freigabe von B-311e.
