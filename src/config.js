@@ -189,6 +189,49 @@ const VOLCANO_NM_OBSTACLES = [[19, 6], [19, 7], [19, 8], [19, 9]];
 
 // Manta Bay, Boxengasse: entlang der Startgeraden, Gasse in Zeile row, Boxen darunter (beide nicht bebaubar)
 const MANTA_PIT = { row: 9, from: 0, to: 5 };
+// B-316: eigene Horde je Karte (MAPS.<id>.horde). from: erste Welle der Horde (davor unverändert); heavy: Typen, die als eine
+// Kolonne laufen; mixed: Typen, die gleichmäßig in dieser Kolonne mitlaufen; bossGap: Sekunden zwischen Bossen einer eigenen
+// Boss-Liste (Nekromantin nach Oger-König zusätzlich FINAL_NECRO_DELAY).
+export const HORDE = { from: 6, heavy: ['tank', 'shielded'], mixed: ['healer', 'beetle'], bossGap: 3 };
+
+// Eiswelt "Panzerkolonne" (Werte ungetestet, Spieltest des Menschen)
+const ICE_HORDE = {
+  newEnemyScale: { wisp: 0.5 }, // Panzerkäfer wieder dabei, Fledermäuse nicht mehr doppelt
+  normal: {
+    factors: { grunt: 0.65, runner: 0.6, shielded: 2.5, tank: 1.05 }, atLeast: { shielded: 4 },
+    fill: ['shielded', 'tank'], trim: ['grunt', 'runner'],
+  },
+  waves: {
+    7: { name: 'Schildwall', factors: { grunt: 0.25, runner: 0.2, bat: 0.5 }, atLeast: { shielded: 15 }, fill: ['shielded'], trim: ['grunt', 'runner', 'tank'] },
+    11: { name: 'Käferpanzer', factors: { grunt: 0.2, runner: 0.2, tank: 0.5 }, atLeast: { beetle: 22 }, fill: ['beetle'], trim: ['grunt', 'runner', 'tank'] },
+    14: {
+      name: 'Trollmarsch', factors: { grunt: 0.15, runner: 0.15, tank: 1.6, shielded: 2 },
+      fill: ['tank'], trim: ['grunt', 'runner', 'bat'],
+    },
+    18: {
+      name: 'Eiserne Kolonne', factors: { grunt: 0.25, runner: 0.2, tank: 0.85, shielded: 3, beetle: 2.5 },
+      fill: ['shielded', 'beetle'], trim: ['grunt', 'runner', 'tank'],
+    },
+  },
+  bosses: { 15: ['boss', 'boss'] }, // zwei Oger-Könige statt der Nekromantin
+};
+
+// Vulkan "Glutsturm" (Werte ungetestet, Spieltest des Menschen)
+const VOLCANO_HORDE = {
+  newEnemyScale: { bat: 0.9 },
+  normal: {
+    factors: { grunt: 0.65, runner: 1.25, ember: 3, tank: 0.9 }, atLeast: { ember: 5 },
+    fill: ['ember', 'runner'], trim: ['grunt', 'tank'],
+  },
+  waves: {
+    7: { name: 'Glutregen', factors: { grunt: 0.3, runner: 0.5, tank: 0.75 }, atLeast: { ember: 14 }, fill: ['ember'], trim: ['grunt', 'runner', 'tank'] },
+    11: { name: 'Aschenflug', factors: { grunt: 0.2, ember: 0.5, runner: 1.6, bat: 4 }, atLeast: { bat: 20 }, fill: ['bat', 'runner'], trim: ['grunt'] },
+    14: { name: 'Lavasturm', factors: { grunt: 0.2, runner: 0.6, tank: 0.8, ember: 6 }, atLeast: { ember: 26 }, fill: ['ember'], trim: ['grunt', 'runner', 'tank'] },
+    18: { name: 'Feuerwalze', factors: { grunt: 0.2, runner: 0.45, tank: 0.9, ember: 9 }, atLeast: { ember: 40 }, fill: ['ember'], trim: ['grunt', 'runner', 'tank'] },
+  },
+  bosses: { 10: ['boss', 'necro'] }, // ein Oger-König und eine Nekromantin
+};
+
 // B-292: Karten-Flags (alle optional; Tests laufen über MAPS und lesen sie, eine neue Karte braucht keine Test-Änderung):
 //   noNightmare      kein Albtraum (zählt nicht für Abzeichen, Kosmetik, Albtraum-Tests)
 //   noEndless        nicht im Endlos-Modus
@@ -197,6 +240,8 @@ const MANTA_PIT = { row: 9, from: 0, to: 5 };
 //   tunnels          Stollen im Weg (Gegner im Stollen unsichtbar)
 //   lava, hazards    Lava im Feld bzw. Gefahr (Hai) auf Brückenkacheln
 //   obstacleGroups   benannte Hindernisgruppen (große Bauten der Szene, Weihnachtsdorf), obstacles = Vereinigung plus Einzelne
+//   horde            eigene Horde ab HORDE.from (B-316): newEnemyScale (ersetzt den der Karte, nicht im Endlos-Modus), normal und
+//                    waves[n] (Sonderwelle mit name) wie ein Wellen-Thema (factors, atLeast, fill, trim), bosses[n] = Boss-Liste
 //   balanceLike      Karte, deren Skript-Werte in den Balancing-Simulationen mitgelten (z. B. für eine Kopie, tests/balance/sim.js)
 export const MAPS = {
   meadow: {
@@ -233,7 +278,9 @@ export const MAPS = {
     name: 'Eiswelt',
     // B-171: Eiswelt-Schwerpunkt Fledermäuse (doppelt), halb so viele Irrlichter, keine Panzerkäfer. Gemessen ohne
     // Fähigkeiten: Pfeil-Mix verliert in Welle 17/18, Kanonen-Mix in Welle 18 (mit allen neuen Gegnern: Pfeil-Mix schon Welle 11).
-    newEnemyScale: { wisp: 0.5, beetle: 0, bat: 2 },
+    newEnemyScale: { wisp: 0.5, beetle: 0, bat: 2 }, // seit B-316 nur noch Maß für Endlos und das HP-Band der Horde
+    // B-316 "Panzerkolonne": Schildträger, Trolle, Panzerkäfer (hier wieder dabei), wenig Goblins/Flitzer, Fledermäuse einfach
+    horde: ICE_HORDE,
     waypoints: [
       [-1, 12],
       [4, 12],
@@ -344,6 +391,7 @@ export const MAPS = {
     // Nicht ahnungslos ändern.
     modifiers: { enemySpeed: 1.15 },
     newEnemyScale: { bat: 0.9 }, // etwas weniger Fledermäuse (Balancing 27.11.)
+    horde: VOLCANO_HORDE, // B-316 "Glutsturm": viele Glutlinge (frostimmun) und Flitzer, weniger Goblins und Trolle
     lavaRiver: VOLCANO_LAVA_RIVER,
     lavaPools: VOLCANO_LAVA_POOLS,
     bridges: VOLCANO_BRIDGES,
@@ -1188,7 +1236,7 @@ export function endlessStage(n) {
 // B-232: mit seed (Zahl je Lauf) verändert das Thema endlessTheme(n, seed) die Liste; ohne seed wie bisher.
 export function endlessWaveFor(n, mapId, mods = {}, seed) {
   const stage = endlessStage(n);
-  const base = waveFor(stage, mapId, mods);
+  const base = baseWaveFor(stage, mapId, mods); // B-316: Endlos ohne Karten-Horde
   if (seed === undefined) return base;
   return applyTheme(base, endlessTheme(n, seed), stage, mods);
 }
@@ -1221,27 +1269,21 @@ export function endlessTheme(n, seed) {
 
 const listHp = (counts) => Object.entries(counts).reduce((s, [type, c]) => s + ENEMY_TYPES[type].hp * c, 0);
 
-// B-232: wendet ein Thema auf die Spawn-Liste an. Normale Gegner werden je Typ gruppiert (Reihenfolge des ersten
-// Auftretens, neue Typen dahinter) gleichmäßig über die bisherige Dauer verteilt, Bosse danach im Abstand
-// ENDLESS.boss.gap. Eliten werden nach dem Umbau mit markElites neu verteilt (gleiche Anzahl wie vorher).
-export function applyTheme(base, themeId, stage, mods) {
-  const theme = ENDLESS.themes[themeId];
-  if (themeId === 'mixed' || !theme) return base;
-  const normals = base.filter((e) => !isBoss(e));
-  const bosses = base.filter((e) => isBoss(e)).map((e) => e.type);
+// B-232/B-316: Anzahl je normalem Gegnertyp nach Thema (factors, atLeast, fill, trim). reference: unveränderte Welle, deren
+// Gesamt-HP das Band ENDLESS.themeHpBand vorgibt; bosses: Boss-Typen der neuen Welle. order: Typen in Reihenfolge des Auftretens.
+function themeCounts(reference, normals, bosses, theme) {
   const order = [];
   const counts = {};
   for (const { type } of normals) {
     if (!(type in counts)) order.push(type);
     counts[type] = (counts[type] || 0) + 1;
   }
-  const target = listHp(counts) + bosses.reduce((s, type) => s + ENEMY_TYPES[type].hp, 0);
+  const target = reference.reduce((s, e) => s + ENEMY_TYPES[e.type].hp, 0);
   for (const type of order) counts[type] = Math.round(counts[type] * (theme.factors[type] ?? 1));
   for (const [type, min] of Object.entries(theme.atLeast || {})) {
     if (!(type in counts)) order.push(type);
     counts[type] = Math.max(counts[type] || 0, min);
   }
-  for (let i = 0; i < (theme.extraBosses || 0); i++) bosses.push((stage + bosses.length) % 2 ? 'necro' : 'boss');
   const bossHp = bosses.reduce((s, type) => s + ENEMY_TYPES[type].hp, 0);
   const [low, high] = ENDLESS.themeHpBand;
   const fill = theme.fill || [];
@@ -1255,6 +1297,19 @@ export function applyTheme(base, themeId, stage, mods) {
     const type = trim[i % trim.length];
     if (counts[type] > 0) { counts[type]--; misses = 0; } else misses++;
   }
+  return { order, counts };
+}
+
+// B-232: wendet ein Thema auf die Spawn-Liste an. Normale Gegner werden je Typ gruppiert (Reihenfolge des ersten
+// Auftretens, neue Typen dahinter) gleichmäßig über die bisherige Dauer verteilt, Bosse danach im Abstand
+// ENDLESS.boss.gap. Eliten werden nach dem Umbau mit markElites neu verteilt (gleiche Anzahl wie vorher).
+export function applyTheme(base, themeId, stage, mods) {
+  const theme = ENDLESS.themes[themeId];
+  if (themeId === 'mixed' || !theme) return base;
+  const normals = base.filter((e) => !isBoss(e));
+  const bosses = base.filter((e) => isBoss(e)).map((e) => e.type);
+  for (let i = 0; i < (theme.extraBosses || 0); i++) bosses.push((stage + bosses.length) % 2 ? 'necro' : 'boss');
+  const { order, counts } = themeCounts(base, normals, bosses, theme);
   const total = order.reduce((s, type) => s + counts[type], 0);
   // Dauer aus dem spätesten Zeitpunkt (die Liste muss nicht nach at sortiert sein)
   const duration = Math.max(normals.reduce((m, e) => Math.max(m, e.at), 0), (total - 1) * ENDLESS.themeMinGap);
@@ -1326,11 +1381,11 @@ export const NEW_ENEMY_WAVES = {
 
 // B-171: Anzahl eines neuen Gegnertyps in Welle `wave` (0 vor seiner ersten Welle). Karten können die Anzahl über
 // MAPS.<id>.newEnemyScale[type] (Faktor, abgerundet, mindestens 1) dämpfen oder verstärken.
-export function newEnemyCount(type, wave, mapId) {
+export function newEnemyCount(type, wave, mapId, scales = MAPS[mapId]?.newEnemyScale) {
   const w = NEW_ENEMY_WAVES[type];
   if (!w || wave < w.from || (w.maps && !w.maps.includes(mapId)) || MAPS[mapId]?.excludeEnemies?.includes(type)) return 0;
   const n = Math.min(w.max, w.count + Math.floor((wave - w.from) * w.perWave));
-  const scale = MAPS[mapId]?.newEnemyScale?.[type] ?? 1;
+  const scale = scales?.[type] ?? 1;
   return scale === 1 ? n : scale <= 0 ? 0 : Math.max(1, Math.floor(n * scale));
 }
 
@@ -1453,10 +1508,10 @@ function markElites(list, wave, mods) {
   for (let i = 0; i < k; i++) pool[Math.floor(((i + 0.5) * pool.length) / k)].elite = ELITE.traits[(wave + i) % ELITE.traits.length];
 }
 
-// Erzeugt die Spawn-Liste einer Welle: [{ type, at, elite? }] (at = Sekunden nach Wellenstart).
-// mapId (B-171) nur für die kartenabhängige Anzahl der neuen Gegner. mods (B-182): Elite-Felder des Albtraum-Modus.
+// Spawn-Liste einer Welle ohne Karten-Horde (Grundwelle; auch Grundlage des Endlos-Modus).
+// scales: Faktoren der neuen Gegner (Standard: MAPS.<id>.newEnemyScale).
 // B-230: Wellen über MAX_WAVES: normale Gruppen wie in Welle MAX_WAVES (gedeckelt), dazu Bosse nach endlessBossCount.
-export function waveFor(wave, mapId, mods = {}) {
+function baseWaveFor(wave, mapId, mods = {}, scales = MAPS[mapId]?.newEnemyScale) {
   const endless = wave > MAX_WAVES;
   const endlessWave = wave;
   if (endless) wave = MAX_WAVES; // normale Gruppen auf dem Stand der letzten Welle
@@ -1480,7 +1535,7 @@ export function waveFor(wave, mapId, mods = {}) {
   add('grunt', weak(6 + wave * 3), Math.max(0.3, 0.9 - wave * 0.04));
   if (wave >= 3) add('runner', weak(3 + wave * 2 + lateRunners), 0.35);
   const extra = (type) => {
-    const n = newEnemyCount(type, wave, mapId);
+    const n = newEnemyCount(type, wave, mapId, scales);
     if (n) add(type, n, NEW_ENEMY_WAVES[type].gap);
   };
   extra('bat');
@@ -1488,7 +1543,7 @@ export function waveFor(wave, mapId, mods = {}) {
   const tankStart = t;
   if (wave >= 5) add('tank', Math.floor(wave / 2) + 1 + lateTanks + (extras.tank || 0) + endlessTanks, 1.0);
   // B-171: Panzerkäfer laufen zwischen den Trollen mit (verlängern die Welle nicht)
-  const beetles = newEnemyCount('beetle', wave, mapId);
+  const beetles = newEnemyCount('beetle', wave, mapId, scales);
   for (let i = 0; i < beetles; i++) list.push({ type: 'beetle', at: tankStart + NEW_ENEMY_WAVES.beetle.offset + i * NEW_ENEMY_WAVES.beetle.gap });
   if (beetles) list.sort((a, b) => a.at - b.at);
   add('shielded', (wave >= 9 ? 1 + Math.floor((wave - 9) / 2) : 0) + (extras.shielded || 0), 1.0);
@@ -1520,6 +1575,68 @@ export function waveFor(wave, mapId, mods = {}) {
   add('necro', finalNecros, 3);
   markElites(list, wave, mods);
   return list;
+}
+
+// B-316: Sonderwelle der Karten-Horde ({ name, factors, ... }) oder null
+export function hordeWave(wave, mapId) {
+  return MAPS[mapId]?.horde?.waves[wave] ?? null;
+}
+
+// B-316: Reihenfolge der normalen Gegner einer Horden-Welle: je Typ eine Gruppe wie in der Grundwelle; die HORDE.heavy-Typen
+// bilden zusammen eine Kolonne, in der die HORDE.mixed-Typen gleichmäßig verteilt mitlaufen.
+function hordeOrder(order, counts) {
+  const group = (type) => Array(counts[type] || 0).fill(type);
+  const spread = (list) => list.map((type, i) => ({ type, key: (i + 0.5) / list.length }));
+  const column = [...spread(HORDE.heavy.flatMap(group)), ...HORDE.mixed.flatMap((type) => spread(group(type)))]
+    .sort((a, b) => a.key - b.key)
+    .map((e) => e.type);
+  const inColumn = (type) => HORDE.heavy.includes(type) || HORDE.mixed.includes(type);
+  const out = [];
+  let placed = false;
+  for (const type of order) {
+    if (!inColumn(type)) out.push(...group(type));
+    else if (!placed && HORDE.heavy.includes(type)) { out.push(...column); placed = true; }
+  }
+  if (!placed) out.push(...column);
+  return out;
+}
+
+// B-316: baut die Horden-Welle. reference = unveränderte Welle der Karte (HP-Band, Dauer, Boss-Abstände), source = Welle
+// mit den Faktoren der Horde, theme = Sonderwelle oder horde.normal, bossList = eigene Boss-Liste oder undefined.
+function applyHorde(reference, source, theme, bossList, wave, mods) {
+  const normals = (list) => list.filter((e) => !isBoss(e));
+  const bosses = bossList ?? source.filter((e) => isBoss(e)).map((e) => e.type);
+  const { order, counts } = themeCounts(reference, normals(source), bosses, theme);
+  const types = hordeOrder(order, counts);
+  const lastAt = (list) => normals(list).reduce((m, e) => Math.max(m, e.at), 0);
+  const duration = Math.max(lastAt(reference), (types.length - 1) * ENDLESS.themeMinGap);
+  const step = types.length > 1 ? duration / (types.length - 1) : 0;
+  const list = types.map((type, i) => ({ type, at: i * step }));
+  const end = list.length ? list[list.length - 1].at : 0;
+  if (!bossList) {
+    // Bosse wie in der Grundwelle, nur hinter die neue Kolonne verschoben
+    for (const e of source) if (isBoss(e)) list.push({ type: e.type, at: end + e.at - lastAt(source) });
+  } else {
+    const first = reference.find((e) => isBoss(e));
+    let t = end + (first ? first.at - lastAt(reference) : HORDE.bossGap);
+    bossList.forEach((type, i) => {
+      if (i) t += HORDE.bossGap + (type === 'necro' && bossList[i - 1] !== 'necro' ? FINAL_NECRO_DELAY : 0);
+      list.push({ type, at: t });
+    });
+  }
+  markElites(list, wave, mods);
+  return list;
+}
+
+// Erzeugt die Spawn-Liste einer Welle: [{ type, at, elite? }] (at = Sekunden nach Wellenstart).
+// mapId (B-171): kartenabhängige Anzahl der neuen Gegner und eigene Horde (B-316, Wellen HORDE.from bis MAX_WAVES).
+// mods (B-182): Elite-Felder und weakCount des Albtraum-Modus.
+export function waveFor(wave, mapId, mods = {}) {
+  const base = baseWaveFor(wave, mapId, mods);
+  const horde = MAPS[mapId]?.horde;
+  if (!horde || wave < HORDE.from || wave > MAX_WAVES) return base;
+  const source = baseWaveFor(wave, mapId, mods, horde.newEnemyScale);
+  return applyHorde(base, source, horde.waves[wave] ?? horde.normal, horde.bosses?.[wave], wave, mods);
 }
 
 // Zusammenfassung einer Welle: Anzahl pro Gegnertyp, z. B. { grunt: 8, runner: 3 }

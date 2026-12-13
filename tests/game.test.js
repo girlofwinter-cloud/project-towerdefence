@@ -4628,3 +4628,111 @@ test('Manta Bay: bewegliche Teile werden fürs Spiel aus dem Standbild gelöst, 
     assert.equal(mantaPose('leap', 4).alpha, 0, 'abgetaucht');
   }
 });
+
+// ---------- B-316: eigene Horde je Karte (Pilot Eiswelt und Vulkan) ----------
+import { HORDE, ENDLESS, FINAL_NECRO_DELAY, hordeWave, endlessWaveFor } from '../src/config.js';
+import { wavePreviewText } from '../src/hud.js';
+describe('B-316 Karten-Horde', () => {
+  const NM = { eliteBonus: NIGHTMARE.eliteBonus, eliteEarlier: NIGHTMARE.eliteEarlier, weakCount: NIGHTMARE.weakCount };
+  const MODES = { normal: {}, nightmare: NM };
+  // Sonderwelle -> Typen, die unter den normalen Gegnern dominieren
+  const SPECIAL = {
+    ice: { 7: ['Schildwall', ['shielded']], 11: ['Käferpanzer', ['beetle']], 14: ['Trollmarsch', ['tank']], 18: ['Eiserne Kolonne', ['shielded', 'tank', 'beetle']] },
+    volcano: { 7: ['Glutregen', ['ember']], 11: ['Aschenflug', ['bat', 'runner']], 14: ['Lavasturm', ['ember']], 18: ['Feuerwalze', ['ember']] },
+  };
+  // Welle derselben Karte ohne Horde
+  const without = (id, fn) => {
+    const horde = MAPS[id].horde;
+    delete MAPS[id].horde;
+    try { return fn(); } finally { MAPS[id].horde = horde; }
+  };
+  const count = (list, types) => list.filter((e) => types.includes(e.type)).length;
+
+  test('nur Eiswelt und Vulkan haben eine Horde', () => {
+    assert.deepEqual(Object.keys(MAPS).filter((id) => MAPS[id].horde).sort(), ['ice', 'volcano']);
+  });
+
+  for (const [mode, mods] of Object.entries(MODES)) {
+    test(`Sonderwellen 7/11/14/18 werden vom Kartentyp dominiert (${mode})`, () => {
+      for (const [id, waves] of Object.entries(SPECIAL)) {
+        for (const [w, [name, types]] of Object.entries(waves)) {
+          assert.equal(hordeWave(Number(w), id).name, name);
+          const list = waveFor(Number(w), id, mods).filter((e) => !isBoss(e));
+          const n = count(list, types);
+          // größte Gruppe: mehr als jeder andere einzelne Typ
+          for (const other of new Set(list.map((e) => e.type))) {
+            if (!types.includes(other)) assert.ok(n > count(list, [other]), `${id} ${name}: ${n} gegen ${count(list, [other])} ${other}`);
+          }
+          assert.ok(n > count(without(id, () => waveFor(Number(w), id, mods)), types), `${id} ${name}: mehr als ohne Horde`);
+        }
+      }
+    });
+  }
+
+  test('Wellen 1-5 und Karten ohne Horde unverändert', () => {
+    for (const mods of Object.values(MODES)) {
+      for (const id of ['ice', 'volcano']) {
+        for (let w = 1; w < HORDE.from; w++) assert.deepEqual(waveFor(w, id, mods), without(id, () => waveFor(w, id, mods)), `${id} Welle ${w}`);
+      }
+      // Wiese hat weder Horde noch Faktoren: wie die Welle ohne Karte
+      for (let w = 1; w <= MAX_WAVES; w++) assert.deepEqual(waveFor(w, 'meadow', mods), waveFor(w, undefined, mods), `Welle ${w}`);
+    }
+  });
+
+  test('Bosse: Eiswelt Welle 15 zwei Oger-Könige, Vulkan Welle 10 Oger-König und danach Nekromantin, sonst wie bisher', () => {
+    const bosses = (w, id) => waveFor(w, id).filter((e) => isBoss(e)).map((e) => e.type);
+    assert.deepEqual(bosses(15, 'ice'), ['boss', 'boss']);
+    assert.deepEqual(bosses(10, 'volcano'), ['boss', 'necro']);
+    for (const w of [5, 10, 20]) assert.deepEqual(bosses(w, 'ice'), bosses(w), `Eiswelt Welle ${w}`);
+    for (const w of [5, 15, 20]) assert.deepEqual(bosses(w, 'volcano'), bosses(w), `Vulkan Welle ${w}`);
+    const [ogre, necro] = waveFor(10, 'volcano').filter((e) => isBoss(e));
+    assert.ok(necro.at - ogre.at >= FINAL_NECRO_DELAY);
+  });
+
+  test('Spawns sortiert, nicht länger als ohne Horde, Heiler und Käfer in der schweren Kolonne', () => {
+    for (const mods of Object.values(MODES)) {
+      for (const id of ['ice', 'volcano']) {
+        for (let w = HORDE.from; w <= MAX_WAVES; w++) {
+          const list = waveFor(w, id, mods);
+          assert.ok(list.every((e, i) => i === 0 || list[i - 1].at <= e.at), `${id} Welle ${w}: sortiert`);
+          const end = (l) => Math.max(...l.filter((e) => !isBoss(e)).map((e) => e.at));
+          const n = list.filter((e) => !isBoss(e)).length;
+          const limit = Math.max(end(without(id, () => waveFor(w, id, mods))), (n - 1) * ENDLESS.themeMinGap);
+          assert.ok(end(list) <= limit + 1e-9, `${id} Welle ${w}: Dauer`);
+          // ab dem ersten Heiler/Käfer bis zum letzten nur Kolonne, keine eigene Gruppe hinterher
+          const column = [...HORDE.heavy, ...HORDE.mixed];
+          const idx = list.map((e, i) => (column.includes(e.type) ? i : -1)).filter((i) => i >= 0);
+          assert.equal(idx[idx.length - 1] - idx[0] + 1, idx.length, `${id} Welle ${w}: eine Kolonne`);
+          assert.ok(HORDE.heavy.includes(list[idx[0]].type) || count(list, HORDE.mixed) >= count(list, HORDE.heavy), `${id} Welle ${w}: Kolonne beginnt schwer`);
+        }
+      }
+    }
+  });
+
+  test('Vorschau nennt die Sonderwelle und passt zu den Spawns', () => {
+    for (const [id, waves] of Object.entries(SPECIAL)) {
+      for (const mode of Object.keys(MODES)) {
+        for (let w = 1; w <= MAX_WAVES; w++) {
+          const s = createGame({ mapId: id, mode });
+          s.wave = w - 1;
+          const text = wavePreviewText(s);
+          assert.ok(text.startsWith(waves[w] ? `Sonderwelle ${waves[w][0]}: ` : 'Kommt: '), `${id} Welle ${w}: ${text}`);
+          startWave(s);
+          const spawned = {};
+          for (const e of s.spawnQueue) spawned[e.type] = (spawned[e.type] || 0) + 1;
+          for (const [type, k] of Object.entries(spawned)) assert.ok(text.includes(`${k}× ${ENEMY_TYPES[type].name}`), `${id} Welle ${w}: ${type}`);
+        }
+      }
+    }
+  });
+
+  test('Endlos bleibt ohne Horde', () => {
+    for (const id of ['ice', 'volcano']) {
+      for (const n of [1, 5, 9, 13, 18, 25]) {
+        for (const seed of [undefined, 42]) {
+          assert.deepEqual(endlessWaveFor(n, id, {}, seed), without(id, () => endlessWaveFor(n, id, {}, seed)), `${id} ${n}`);
+        }
+      }
+    }
+  });
+});

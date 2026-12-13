@@ -1,5 +1,5 @@
 // Reine Darstellungs-Helfer fürs HUD (kein DOM).
-import { START_LIVES, MAX_WAVES, ENEMY_TYPES, BOSS_BAR, AUTO_WAVE_SETTING, isBoss, waveSummary, endlessPreview } from './config.js';
+import { START_LIVES, MAX_WAVES, ENEMY_TYPES, BOSS_BAR, AUTO_WAVE_SETTING, isBoss, waveSummary, endlessPreview, hordeWave } from './config.js';
 import { ENDLESS } from './config.js'; // B-236: Bonus-Wahl
 import { earlyStartPreview, canBuild } from './game.js';
 import { COLS, ROWS } from './config.js'; // B-313
@@ -86,14 +86,18 @@ export function waveHudView(state, record = 0) {
 }
 
 // B-235: Vorschau der nächsten Welle („Kommt: …“) oder null, solange eine Welle läuft bzw. keine mehr kommt.
-// Endlos-Modus: mit Themenname der Welle (endlessPreview).
+// Endlos-Modus: mit Themenname der Welle (endlessPreview). B-316: Sonderwellen der Karten-Horde mit Namen.
 export function wavePreviewText(state) {
   const endless = state.mode === 'endless';
   if (state.waveActive || state.status !== 'playing' || (!endless && state.wave >= MAX_WAVES)) return null;
   const n = state.wave + 1;
   const p = endless ? endlessPreview(n, state.mapId, state.seed) : null;
-  const parts = Object.entries(p ? p.summary : waveSummary(n, state.mapId, state.modifiers)).map(([type, k]) => `${k}× ${ENEMY_TYPES[type].name}`);
-  return p ? `Kommt: ${p.name} – ${parts.join(', ')}` : `Kommt: ${parts.join(', ')}`;
+  const special = p ? null : hordeWave(n, state.mapId);
+  const entries = Object.entries(p ? p.summary : waveSummary(n, state.mapId, state.modifiers));
+  if (special) entries.sort((a, b) => b[1] - a[1]); // Schwerpunkt zuerst, die Zeile wird hinten abgeschnitten
+  const parts = entries.map(([type, k]) => `${k}× ${ENEMY_TYPES[type].name}`);
+  if (p) return `Kommt: ${p.name} – ${parts.join(', ')}`;
+  return `${special ? `Sonderwelle ${special.name}` : 'Kommt'}: ${parts.join(', ')}`;
 }
 
 // C-Abnahme 5: Fortschritt der laufenden Welle für die Füllung im Wellenknopf (nur Anzeige).
