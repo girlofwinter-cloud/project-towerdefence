@@ -22,6 +22,12 @@ Zweck: Der designer ist der teuerste Schritt. Alles, was sich vorher klären, me
 - Skins: jeder Aufsatz sitzt am Anker, Gegner bleibt in Größe und Lesbarkeit gleich.
 - Zeichnung gibt keine Logik vor: Kachelformen folgen der Zeichnung nicht, der Weg bleibt fest.
 
+## Tokenvorgabe für Kartenentwürfe
+
+- **200.000 Tokens pro fertiger Variante** als Richtwert. Zwei Varianten ergeben ein Planungsbudget von **400.000 Tokens**. Frische Eingabe und Ausgabe zählen zusammen. Gecachte Eingabe separat erfassen. Der Orchestrator nennt den Richtwert vor dem Start im Auftrag.
+- **Bei 150.000 Tokens** prüft der Orchestrator, ob Szene und Hauptanimationen stehen und welche Arbeiten bis zur Abnahme fehlen.
+- **Bei absehbar mehr als 250.000 Tokens** meldet der Orchestrator vor der nächsten größeren Überarbeitung, was noch fehlt und weshalb sich der Mehraufwand lohnt. Die Schwelle dient der Meldung. Konzept, Animationen und Sichtprüfung gehören zur Abnahme.
+
 ## Kontext und Sichtprüfung
 
 - Jeden Designer mit einem frischen Kontext starten. Der Auftrag enthält den bestätigten Brief, das Wegbild, die passenden Referenzen, die Abnahmekriterien und die jüngsten Korrekturen des Menschen. Für eine freie Variante gelten die vereinbarten Leitplanken. Szene und Bewegung bleiben Gestaltungsaufgaben des jeweiligen Designers.

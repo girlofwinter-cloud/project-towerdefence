@@ -1330,3 +1330,7 @@ Erststart-Hinweis auf /test.html abgeschaltet. Offen: Probespiel, echtes Handy; 
 ### 2026-12-13 · Design-Kontext und Tokenvergleich (orchestrator)
 - Designer-Paket ergänzt: frischer Kontext mit bestätigtem Auftrag, Kontaktbogen und gezielte Sichtprüfung in Originalgröße.
 - Salzterrassen-Tokenzahlen als Vergleichswert festgehalten. Gemeinsamer Studio-Viewer als Ausbauidee bei B-312 notiert.
+
+### 2026-12-13 · Tokenvorgabe für Kartenentwürfe (orchestrator)
+- Mensch bestätigt 200.000 frische Eingabe- und Ausgabetokens je fertiger Designvariante. Gecachte Eingabe bleibt separat erfasst.
+- Designer-Paket nennt Zwischenprüfung bei 150.000 und Meldeschwelle bei absehbar mehr als 250.000 Tokens. Konzept, Animation und Sichtprüfung bleiben Teil der Abnahme.
