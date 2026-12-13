@@ -331,18 +331,6 @@ export function bayKit(h, motion = false) {
     el(x - 2, y - 2, 5, 5, gold, ink, 1.6);
   };
   // Teamzelt als Spitzdach (Pagode): zwei Licht- und zwei Schattenflächen, Volant, Wimpel auf der Spitze
-  const tent = (x, y, r, col) => {
-    g(x, y, r);
-    p('M-22 -14L34 -8L40 30L-18 32Z', dark, 'none', 1, 0.28);
-    p('M-27 -25Q0 -18 27 -25Q20 0 27 25Q0 18 -27 25Q-20 0 -27 -25Z', col, ink, 2.6);
-    p('M-27 -25Q0 -18 27 -25L0 -3Z', cream, 'none', 1, 0.82);
-    p('M-27 -25Q-20 0 -27 25L0 -3Z', cream, 'none', 1, 0.45);
-    p('M27 -25Q20 0 27 25L0 -3Z', ink, 'none', 1, 0.2);
-    line('M-27 -25L0 -3L27 -25M-27 25L0 -3L27 25', ink, 1.2, 0.55);
-    line('M0 -3V-22', ink, 2.6);
-    p('M0 -22L14 -18L0 -13Z', gold, ink, 1.4);
-    end();
-  };
   const truck = (x, y, r, col, c2) => {
     g(x, y, r);
     rect(-42, -9, 96, 32, dark, 4, 'none', 1, 0.3);
@@ -366,5 +354,5 @@ export function bayKit(h, motion = false) {
     }
     for (let i = 0; i < 26; i++) rect(x + u(-64, 64), y + u(-34, 40), 4, 4, pick([coral, gold, mint, white]), 1);
   };
-  return { anim, defs, shelf, foam, reef, swell, ripple, dolphin, turtle, school, gull, leap, umbrella, towel, fan, flag, bunting, jetty, yacht, speedboat, lighthouse, barge, blimp, sandbar, helipad, tent, truck, podium };
+  return { anim, defs, shelf, foam, reef, swell, ripple, dolphin, turtle, school, gull, leap, umbrella, towel, fan, flag, bunting, jetty, yacht, speedboat, lighthouse, barge, blimp, sandbar, helipad, truck, podium };
 }

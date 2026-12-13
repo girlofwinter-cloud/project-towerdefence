@@ -1240,3 +1240,7 @@ Nachtrag: Beide Albtraum-Entwürfe als Design-Artefakt (https://claude.ai/artifa
 ## 2026-12-13 · orchestrator · Manta Bay: Insel in der Bucht im Spiel (Testserver)
 designer-Entwurf eingebaut: neue Küste, Tribünen an der Strecke, Animationen (painted-manta-motion.js), Kacheln folgen dem Bild (152 Bauplätze).
 Erststart-Hinweis auf /test.html abgeschaltet. Offen: Probespiel, echtes Handy; nicht gemergt (nur Testserver).
+
+### 2026-12-13 · orchestrator · Manta Bay: Tribünen im Turm-Maßstab, Merge
+- Drei große Tribünen statt vier kleiner (waren unter den Türmen verdeckt), Zelte und Lkw aus dem Feld, Kacheln neu; 136 Bauplätze (canBuild).
+- Lehre: Gestaltung vor dem Einbau mit gesetzten Türmen ansehen; Manta Bay bleibt nur auf der Testseite, Spieltest des Menschen offen.

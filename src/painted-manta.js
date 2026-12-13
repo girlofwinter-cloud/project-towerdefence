@@ -172,21 +172,21 @@ export function mantaScene(map, paths, c, box, motion = false, split = null) {
     anim('sway', x, y + 10 * k, () => { for (const [dx, dy, kk] of [[-30, -6, 0.55], [26, -8, 0.7], [-1, 5, 0.95]]) use(`palm${ri(0, 3)}`, x + dx * k, y + dy * k, dx, kk * k); });
   };
   // Felsgruppen
-  for (const [x, y, c, k] of [[838, 44, 4, 1.05], [876, 366, 3, 0.9], [1150, 372, 4, 1], [996, 692, 5, 1.2], [478, 780, 3, 0.9],
+  for (const [x, y, c, k] of [[838, 44, 4, 1.05], [1150, 372, 4, 1], [996, 692, 5, 1.2], [478, 780, 3, 0.9],
     [1220, 160, 3, 0.85], [1232, 488, 3, 0.85], [1166, 618, 3, 0.8], [1010, 866, 3, 0.9], [-190, 404, 3, 0.8], [-330, 652, 3, 0.8], [1074, -120, 3, 0.8], [806, -30, 3, 0.8]]) stones(x, y, c, k);
   // Palmenhaine
   for (const [x, y, k] of [
     // Nordwesten
     [-22, 112, 0.7], [320, 46, 1], [330, -4, 0.7],
     // Nordosten
-    [864, 20, 1], [866, 392, 0.8], [700, 350, 0.62],
+    [864, 20, 1], 
     // Süden
-    [880, 570, 0.9], [1010, 800, 1.05], [930, 816, 0.8], [806, 800, 0.7],
+    [1010, 800, 1.05], [930, 816, 0.8], [806, 800, 0.7],
     // Osten
     [1128, 6, 0.85], [1194, 404, 0.8], [1180, 250, 0.75], [1184, 472, 0.75],
     // Ufer und Landzungen
     [-58, 110, 0.55], [-30, 330, 0.66], [-200, 414, 0.62], [-320, 402, 0.55], [-440, 420, 0.66], [-120, 646, 0.6], [-380, 646, 0.66], [928, -110, 0.6], [1070, -40, 0.55], [920, -250, 0.7], [1072, -220, 0.66], [930, -420, 0.8], [1064, -380, 0.7]]) grove(x, y, k);
-  for (const [x, y, k, r] of [[505, -150, 0.8, 128], [720, 970, 0.8, -26], [1375, 190, 1.4, 26], [1335, 520, 0.8, 15], [-240, 260, 1.1, -70], [-250, 810, 0.8, 40], [150, -90, 0.6, 150]]) anim('glide', x, y, () => use('ray', x, y, r, k, 0.42));
+  for (const [x, y, k, r] of [[505, -150, 0.8, 128], [720, 970, 0.8, -26], [1375, 190, 1.4, 26], [1335, 520, 0.8, 15], [-430, 180, 1.1, -70], [-250, 810, 0.8, 40], [150, -90, 0.6, 150]]) anim('glide', x, y, () => use('ray', x, y, r, k, 0.42));
 
   // Ab hier bis zu den Autos liegt alles über Hainen und Meeresleben (Maske für deren Bildchen)
   const topFrom = v.length, spritesBelowTop = split?.sprites.length ?? 0;
@@ -299,12 +299,12 @@ export function mantaScene(map, paths, c, box, motion = false, split = null) {
     }
     end();
   };
-  stand(112 + 5 * 66 * 0.66, 352 + 82 * 0.66, 5, 180, 0.66); // Startgerade, Zuschauer schauen nach Süden
-  stand(604, 150 + 4 * 66 * 0.68, 4, -90, 0.68);             // innen rechts der Haarnadel, schaut nach Westen
-  stand(566, 548, 4, 0, 0.72);                               // unter der Mittelschleife, schaut nach Norden
-  stand(1062, 58 + 4 * 66 * 0.66, 4, -90, 0.66);             // an der Zielgeraden
-  for (const [x, y, col] of [[104, 408, coral], [340, 408, mint], [606, 338, gold], [560, 606, coral], [770, 606, mint], [1064, 56, coral]]) anim('flag', x, y, () => bay.flag(x, y, col, 0.85));
-  
+  // Drei große Tribünen (Türme sind ca. 1,5 Kacheln hoch, kleinere gehen darunter verloren)
+  stand(376, 430, 3, 180, 1); // Startgerade, Zuschauer schauen nach Süden
+  stand(592, 394, 3, -90, 1); // innen rechts der Haarnadel, schaut nach Westen
+  stand(584, 540, 3, 0, 1);   // unter der Mittelschleife, schaut nach Norden
+  for (const [x, y, col] of [[160, 346, coral], [380, 338, mint], [690, 190, gold], [576, 634, coral], [802, 634, mint]]) anim('flag', x, y, () => bay.flag(x, y, col, 0.85));
+
   // Anzeigetafel, Helikopterplatz, Fahrerlager, Siegerpodest, Strandbar
   const board = (x, y, k) => {
     g(x, y, 0, k);
@@ -316,14 +316,12 @@ export function mantaScene(map, paths, c, box, motion = false, split = null) {
     line('M-3 -12V13', coral, 2);
     end();
   };
-  board(640, 108, 0.75);
+  board(640, 88, 0.9);
   bay.helipad(784, 196);
-  bay.tent(252, 232, 6, '#125489'); bay.tent(150, 326, 4, gold);
-  bay.truck(248, 300, -12, coral, mint);
-  for (const [x, y] of [[206, 290], [224, 266], [196, 340], [280, 262], [128, 296]]) anim('hop', x, y, () => bay.fan(x, y, pick([coral, gold, mint])));
+  for (const [x, y] of [[606, 752], [652, 770], [704, 778], [752, 766], [796, 752]]) anim('hop', x, y, () => bay.fan(x, y, pick([coral, gold, mint])));
   bay.podium(902, 668);
   for (const [x, y, col] of [[676, 740, coral], [724, 752, gold], [770, 736, '#2886b9'], [640, 728, mint]]) { bay.umbrella(x, y, col, 0.9); bay.fan(x + 24, y + 10, col); bay.fan(x - 20, y + 14, cream); }
-  for (const [x, y] of [[360, 396], [644, 420], [1112, 300], [880, 520]]) { g(x, y, 0, 0.85); for (const [dx, dy] of [[-10, -6], [6, -8], [-8, 8], [8, 8], [0, -1]]) use('tyre', dx, dy); end(); }
+  for (const [x, y] of [[1112, 300]]) { g(x, y, 0, 0.85); for (const [dx, dy] of [[-10, -6], [6, -8], [-8, 8], [8, 8], [0, -1]]) use('tyre', dx, dy); end(); }
 
   // ---------- Katamarane, Bojen ----------
   const boat = (x, y, r, k, col) => {
@@ -354,8 +352,8 @@ export function mantaScene(map, paths, c, box, motion = false, split = null) {
     for (const [col, w] of [[ink, 8], ['#a3b2ac', 5], [cream, 2]]) line(d, col, w);
     line(d, ink, 6, 0.75, 'stroke-dasharray="1 19"');
   };
-  guard('M-3000 424H86'); guard('M352 424Q368 424 370 404V210');
-  guard('M430 22H566Q590 24 592 50V300');
+  guard('M-3000 424H80'); guard('M370 316V210');
+  guard('M430 22H566Q590 24 592 50V166');
   guard('M1046 -3000V8V190'); guard('M1058 290V452Q1056 516 990 530H790');
   add(raceSvg(raceScene(map, MANTA_TRACK), paths, c));
   car(-58, 484.5, 0, coral, gold, 7, 1);
