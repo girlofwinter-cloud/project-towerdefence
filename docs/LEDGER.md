@@ -1443,3 +1443,7 @@ npm test: 1187 grün.
 ## 2026-12-13 · developer · Story-Tafeln mit mehreren Sprechern
 - Ergebnis: neue Texte mit Sprechern, Bilder für Oger-König und Nekromantin, übrige vorerst nur mit Namen. PR offen, Merge entscheidet der Mensch.
 - Tests: npm test 1202/1202, e2e 194/194. Offen: Ort-Tafel zeigt den ersten Satz ohne Sprecher; vier Porträts; Wende (B-311e) noch ohne Anzeige.
+
+## 13.12.2026 · Story-Figuren von Codex eingebaut (agent/sprecher-figuren)
+- Glimmer, Karawanenführerin, Bauer und Zwergenmeister haben jetzt ein Bild in der Sprachbox; "Bäuerin" heißt passend zum Bild "Bauer".
+- Test tests/story-talk.test.js: nur die Sprecher-ID baeuerin -> bauer angepasst, keine Prüfung geändert.

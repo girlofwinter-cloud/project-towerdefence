@@ -49,7 +49,7 @@ test('Story-Stimmen: jede Tafel hat genau einen Sprecher, die Verteilung stimmt,
   const route = ['meadow', 'ice', 'volcano', 'graveyard', 'fork', 'mine', 'coast', 'pirates'];
   const told = route.map((id) => ['before', 'after'].map((m) => WORLD_STORY[id].voices?.[m]?.speaker ?? 'alva'));
   assert.deepEqual(told, [['alva', 'karawane'], ['oger', 'alva'], ['alva', 'glimmer'], ['nekromantin', 'alva'],
-    ['alva', 'baeuerin'], ['zwergenmeister', 'oger'], ['alva', 'nekromantin'], ['nekromantin', 'alva']]);
+    ['alva', 'bauer'], ['zwergenmeister', 'oger'], ['alva', 'nekromantin'], ['nekromantin', 'alva']]);
   for (const id of Object.keys(WORLD_STORY)) {
     for (const moment of ['before', 'after']) {
       const p = emptyProgress();
