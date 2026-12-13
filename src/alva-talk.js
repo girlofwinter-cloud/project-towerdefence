@@ -47,6 +47,9 @@ export const talkLine = (talk, away = false) => ({ mode: 'gespraech', mood: ALVA
 export const alvaAway = (progress, mode) => mode === 'nightmare'
   && hasNightmareWin(progress, ALVA.away.from) && !hasNightmareWin(progress, ALVA.away.until);
 
+// Bis zur Rettung schaut Alva in Albtraum-Spielen besorgt, sonst wie vom Anlass vorgegeben
+export const alvaMood = (progress, mode, mood) => (mode === 'nightmare' && !hasNightmareWin(progress, ALVA.away.until) ? ALVA.away.mood : mood);
+
 // Schalter „Alva“ im Menü (schaltet nur die Erklärungen ab, nicht die Führung)
 export function loadAlvaOn(storage) {
   try {

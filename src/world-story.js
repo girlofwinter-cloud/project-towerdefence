@@ -84,7 +84,7 @@ export const WORLD_STORY = {
 export const WORLD_STORY_ACT2 = {
   pirates: {
     before: [
-      { speaker: 'alva', text: 'Die Sonne ist mitten am Tag untergegangen, und drüben auf dem Festland brennt kein einziges Licht. Wir müssen zurück, den ganzen Weg. Bist du bei mir?' },
+      { speaker: 'alva', mood: 'besorgt', text: 'Die Sonne ist mitten am Tag untergegangen, und drüben brennt kein einziges Licht. Ich habe Angst um alle zu Hause. Wir müssen zurück, bleibst du bei mir?' },
     ],
     after: [
       { speaker: 'karawane', mood: NO_FIGURE, text: 'Ich habe ein Schiff, ich bringe euch zurück. Hier, das lag am Strand: ein Stück vom Siegel. Such die anderen, bevor es für uns alle zu spät ist.' },
@@ -95,12 +95,12 @@ export const WORLD_STORY_ACT2 = {
       { speaker: 'oger', mood: 'gemuetlich', text: 'König hat gerufen, und Leute sind gekommen. Aber Leute hören nicht mehr. Leute haben kalte Augen.' },
     ],
     after: [
-      { speaker: 'alva', text: 'Zwei Splitter, und jeder ist warm wie ein kleines Herz. Siehst du das Glühen dort hinten? Über dem Glutfels kreist Glimmer, und er kreist nicht, um zu schlafen.' },
+      { speaker: 'alva', mood: 'besorgt', text: 'Zwei Splitter, und mir wird immer banger. Siehst du das Glühen dort hinten? Über dem Glutfels kreist Glimmer, und er kreist nicht, um zu schlafen.' },
     ],
   },
   mine: {
     before: [
-      { speaker: 'alva', text: 'Die Stollen sind leer, es gibt keinen einzigen Zwerg mehr. Die Karawanenführerin sagt, der Splitter liegt ganz hinten. Hörst du das Klopfen da unten?' },
+      { speaker: 'alva', mood: 'besorgt', text: 'Die Stollen sind leer, nicht ein Zwerg ist mehr da. Die Karawanenführerin sagt, der Splitter liegt ganz hinten, und das gefällt mir nicht. Hörst du das Klopfen da unten?' },
     ],
     after: [
       { speaker: 'karawane', mood: NO_FIGURE, text: 'Es gab nie eine Krähe, die ich nicht selbst gemalt habe. Sie hat mir meinen Bruder versprochen. Hinter dir fällt jetzt das Gitter, es tut mir leid.' },
@@ -108,7 +108,7 @@ export const WORLD_STORY_ACT2 = {
   },
   fork: {
     before: [
-      { speaker: 'alva', text: 'Die Tische sind gedeckt, aber alle Bauern sind weg. Hier habe ich immer getanzt. Gut, dass wenigstens du da bist.' },
+      { speaker: 'alva', mood: 'besorgt', text: 'Die Tische sind gedeckt, aber alle Bauern sind weg. Hier habe ich immer getanzt. Ich fürchte, wir kommen zu spät.' },
     ],
     after: [
       { speaker: 'karawane', mood: NO_FIGURE, text: 'Er ist zurückgekommen, aber er kennt meinen Namen nicht. Das ist nicht mein Bruder. Was habe ich getan?' },
@@ -116,7 +116,7 @@ export const WORLD_STORY_ACT2 = {
   },
   graveyard: {
     before: [
-      { speaker: 'alva', text: 'Hier wohnt sie. Im Traum hat sie gesagt, ich trage das Licht, das dem Siegel fehlt. Bleib dicht bei mir, ja?' },
+      { speaker: 'alva', mood: 'besorgt', text: 'Hier wohnt sie, und mir zittern die Knie. Im Traum hat sie gesagt, ich trage das Licht, das dem Siegel fehlt. Bleib dicht bei mir, bitte.' },
     ],
     after: [
       { speaker: 'nekromantin', mood: 'hoeflich', text: 'Du suchst deine kleine Freundin? Ohne ihr Licht wird dein Siegel nie wieder ganz. Ihre Laterne darfst du haben.' },

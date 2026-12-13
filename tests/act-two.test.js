@@ -6,7 +6,7 @@ import {
   actTwoTurnPending, canEnterActTwo, isNightmareUnlocked, markActTwoSeen, nextNightmareSite,
   markStoryDue, markStorySeen, nightmareRoute, recordResult, sanitizeProgress,
 } from '../src/progress.js';
-import { alvaAway, talkLine } from '../src/alva-talk.js';
+import { alvaAway, alvaMood, talkLine } from '../src/alva-talk.js';
 import { beforeStory, dueStory, nextStoryPage, readStory, speakerView, storyLine, turnStory } from '../src/story-talk.js';
 import { NO_FIGURE, SPEAKERS, WORLD_STORY_ACT2, WORLD_TURN } from '../src/world-story.js';
 import { cardView, worldBadges, worldView } from '../src/world-view.js';
@@ -228,4 +228,22 @@ test('B-332 Alva fehlt nur in Albtraum-Spielen zwischen den beiden Daten-Orten',
   const talk = { pages: ['runner'], page: 0 };
   assert.equal(talkLine(talk, true).away, true);
   assert.equal('away' in talkLine(talk), false);
+});
+
+test('B-332 Alva schaut in Akt II bis zur Rettung besorgt, danach wieder froh', () => {
+  const rescue = ALVA.away.until;
+  const moods = (talk) => talkPages(talk).filter((l) => l.speaker === 'alva').map((l) => l.mood);
+  for (const id of NIGHT) {
+    const won = nightWins(id);
+    const talks = [readStory({}, id, 2), ...(id === rescue ? [] : [readStory(won, id, 2)])];
+    for (const talk of talks) assert.ok(moods(talk).every((m) => m === ALVA.away.mood), id);
+  }
+  const progress = {};
+  markStoryDue(progress, rescue, 2);
+  const after = moods(dueStory(progress, false, 2));
+  assert.ok(after.length > 0 && after.every((m) => m === 'jubelnd'));
+  assert.equal(alvaMood(nightWins(), 'nightmare', 'jubelnd'), ALVA.away.mood);
+  assert.equal(alvaMood(nightWins(rescue), 'nightmare', 'jubelnd'), 'jubelnd');
+  assert.equal(alvaMood(nightWins(), 'normal', 'jubelnd'), 'jubelnd');
+  assert.equal(talkLine({ pages: ['runner'], page: 0 }).mood, ALVA.away.mood);
 });

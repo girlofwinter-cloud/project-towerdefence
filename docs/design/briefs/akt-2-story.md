@@ -19,6 +19,7 @@ Ergänzt [akt-2-freischaltung.md](akt-2-freischaltung.md) (Ablauf) und [story-st
 - Von Anfang an kreist der verfluchte Glimmer über dem Land, der Vulkan glüht in der Ferne: Das Finale kündigt sich an.
 - Akt II ist der Rückweg (Mensch 14.12.): Pirateninseln, Küstenwache, Zwergenmine, Erntefest, Nachtfriedhof, Wiese, Eiswelt, **Vulkan**. Akt I bleibt unverändert.
 - In Akt II sind Bauern und Zwerge gefangen: unterwegs fehlen sie, beim Fest am Ende kehren sie zurück (Mensch 14.12.).
+- Alva ist in Akt II bis zur Rettung besorgt (Tafeln, Ergebniskarte, Gegner-Erklärungen); froh erst wieder ab dem Sieg am Vulkan (Mensch 14.12.).
 - Sieben Orte geben je einen Splitter, den achten trägt die Nachtkastellanin in ihrer Krone.
 
 | Ort | Wendepunkt |
@@ -34,15 +35,15 @@ Je Tafel eine Stimme, höchstens 3 Sätze.
 
 | Ort | Wann | Sprecher | Text |
 |---|---|---|---|
-| Pirateninseln | vorher | Alva | Die Sonne ist mitten am Tag untergegangen, und drüben auf dem Festland brennt kein einziges Licht. Wir müssen zurück, den ganzen Weg. Bist du bei mir? |
+| Pirateninseln | vorher | Alva | Die Sonne ist mitten am Tag untergegangen, und drüben brennt kein einziges Licht. Ich habe Angst um alle zu Hause. Wir müssen zurück, bleibst du bei mir? |
 | Pirateninseln | nachher | Karawanenführerin | Ich habe ein Schiff, ich bringe euch zurück. Hier, das lag am Strand: ein Stück vom Siegel. Such die anderen, bevor es für uns alle zu spät ist. |
 | Küstenwache | vorher | Oger-König | König hat gerufen, und Leute sind gekommen. Aber Leute hören nicht mehr. Leute haben kalte Augen. |
-| Küstenwache | nachher | Alva | Zwei Splitter, und jeder ist warm wie ein kleines Herz. Siehst du das Glühen dort hinten? Über dem Glutfels kreist Glimmer, und er kreist nicht, um zu schlafen. |
-| Zwergenmine | vorher | Alva | Die Stollen sind leer, es gibt keinen einzigen Zwerg mehr. Die Karawanenführerin sagt, der Splitter liegt ganz hinten. Hörst du das Klopfen da unten? |
+| Küstenwache | nachher | Alva | Zwei Splitter, und mir wird immer banger. Siehst du das Glühen dort hinten? Über dem Glutfels kreist Glimmer, und er kreist nicht, um zu schlafen. |
+| Zwergenmine | vorher | Alva | Die Stollen sind leer, nicht ein Zwerg ist mehr da. Die Karawanenführerin sagt, der Splitter liegt ganz hinten, und das gefällt mir nicht. Hörst du das Klopfen da unten? |
 | Zwergenmine | nachher | Karawanenführerin | Es gab nie eine Krähe, die ich nicht selbst gemalt habe. Sie hat mir meinen Bruder versprochen. Hinter dir fällt jetzt das Gitter, es tut mir leid. |
-| Erntefest | vorher | Alva | Die Tische sind gedeckt, aber alle Bauern sind weg. Hier habe ich immer getanzt. Gut, dass wenigstens du da bist. |
+| Erntefest | vorher | Alva | Die Tische sind gedeckt, aber alle Bauern sind weg. Hier habe ich immer getanzt. Ich fürchte, wir kommen zu spät. |
 | Erntefest | nachher | Karawanenführerin | Er ist zurückgekommen, aber er kennt meinen Namen nicht. Das ist nicht mein Bruder. Was habe ich getan? |
-| Nachtfriedhof | vorher | Alva | Hier wohnt sie. Im Traum hat sie gesagt, ich trage das Licht, das dem Siegel fehlt. Bleib dicht bei mir, ja? |
+| Nachtfriedhof | vorher | Alva | Hier wohnt sie, und mir zittern die Knie. Im Traum hat sie gesagt, ich trage das Licht, das dem Siegel fehlt. Bleib dicht bei mir, bitte. |
 | Nachtfriedhof | nachher | Nekromantin | Du suchst deine kleine Freundin? Ohne ihr Licht wird dein Siegel nie wieder ganz. Ihre Laterne darfst du haben. |
 | Wiese | vorher | Karawanenführerin | Lindenbach ist leer, am Tor brennt ein grünes Feuer. Ich weiß, du traust mir nicht mehr. Lass mich trotzdem helfen. |
 | Wiese | nachher | Oger-König | Böse Frau ist am Feuerberg, kleine Freundin auch. Kleine Freundin hat König mal Suppe gegeben. König kommt mit. |

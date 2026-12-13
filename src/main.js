@@ -28,7 +28,7 @@ import { createBossBars } from './boss-bar.js';
 import { nmWoodKind, nmWoodDeco, nmPlaquePlacement } from './nm-wood.js';
 import { tutorialEligible, tutorialActive, startTutorial, endTutorial, advanceTutorial, tutorialAllows, tutorialLine, tutorialTarget } from './tutorial.js'; // B-329a
 import { mountTutorialView, preloadFigures, endAlva } from './tutorial-view.js';
-import { openTalk, nextTalkPage, closeTalk, talkLine, loadAlvaOn, saveAlvaOn, endLine, alvaAway } from './alva-talk.js'; // B-329b
+import { openTalk, nextTalkPage, closeTalk, talkLine, loadAlvaOn, saveAlvaOn, endLine, alvaAway, alvaMood } from './alva-talk.js'; // B-329b
 import { ringRadius, tileCenterPx, ringCenter, infoOnLeft, pickTower, buildRingView, towerRingView } from './ring-menu.js';
 
 const canvas = document.getElementById('game');
@@ -304,7 +304,7 @@ function syncEndAlva() {
   over.classList.toggle('has-alva', show);
   const node = over.querySelector(':scope > .alva-end');
   if (!show) node?.remove();
-  else if (!node) over.append(endAlva(endWords));
+  else if (!node) over.append(endAlva({ ...endWords, mood: alvaMood(progress, state.mode, endWords.mood) }));
 }
 // Neues Spiel: Einstieg starten, falls er zu Karte, Modus und Spielstand passt
 function newTutorial() {
