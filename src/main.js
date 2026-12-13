@@ -1114,7 +1114,7 @@ function refreshWavePlaque(warn) {
   el.classList.toggle('finale', Boolean(view?.finale));
   if (!view) { el.dataset.key = ''; return; }
   // neu aufbauen (und neu einpassen), wenn sich Inhalt oder verfügbarer Platz ändern
-  const key = `${JSON.stringify(view)}|${el.parentElement.clientWidth}|${$('start-wave').offsetWidth}|${document.fonts?.status}|${landscapeQuery.matches}`;
+  const key = `${JSON.stringify(view)}|${window.innerWidth}x${window.innerHeight}|${el.parentElement.clientWidth}|${$('start-wave').offsetWidth}|${document.fonts?.status}|${landscapeQuery.matches}`;
   if (el.dataset.key === key) return;
   el.dataset.key = key;
   el.title = view.label;

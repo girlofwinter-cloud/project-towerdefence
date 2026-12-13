@@ -1339,14 +1339,14 @@ export const AUTO_WAVE_DELAY = 5;
 // Schalter Auto-Start: localStorage-Schlüssel ('1' an, '0' aus) und Standard ohne gespeicherte Wahl.
 export const AUTO_WAVE_SETTING = { storageKey: 'td-auto-wave', defaultOn: true };
 
-// B-317: großes Banner beim ersten Erscheinen der Sonderwellen-Warnung, so viele Sekunden (ohne Pausenzeit)
-// Karte nur im Seitenrand neben dem Feld (min/maxWidth in Fenster-px); towerOverhang: so weit ragen Türme seitlich über ihr
-// Feld hinaus (Feld-px bei 1x), diesen Streifen lässt die Karte frei
 // Ankündigung schwerer Boss-Wellen (alle Karten, auch ohne Horde): Namen und sachlicher Tipp; necro, sobald eine Nekromantin dabei ist
 export const BOSS_ANNOUNCE = {
   name: 'Boss-Welle', finale: 'Das große Finale',
   tips: { boss: 'Bosse lassen sich nicht einfrieren.', necro: 'Die Nekromantin beschwört Skelette.' },
 };
+// B-317: großes Banner beim ersten Erscheinen der Sonderwellen-Warnung, so viele Sekunden (ohne Pausenzeit)
+// Karte nur im Seitenrand neben dem Feld (min/maxWidth in Fenster-px); towerOverhang: so weit ragen Türme seitlich über ihr
+// Feld hinaus (Feld-px bei 1x), diesen Streifen lässt die Karte frei
 export const WAVE_BANNER = { seconds: 5, towerOverhang: 16, minWidth: 150, maxWidth: 220 };
 
 // B-123: Münz-Explosion an der Goldanzeige beim Frühstart-Bonus (Darstellung, in CSS-px und Sekunden)
