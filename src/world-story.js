@@ -33,9 +33,9 @@ export const WORLD_STORY = {
     voices: { before: { speaker: 'oger', mood: 'gemuetlich' } },
   },
   volcano: {
-    before: 'Am Glutfels schnaubt Glimmer im Traum Funken. Plünderer schleichen über den Ascheweg zu seinem Hort. Halte sie auf, bevor er aufwacht!',
+    before: 'Mmh … wer trappelt da über meinen Ascheweg? Plünderer, und ich bin doch so müde. Halte sie von meinem Gold fern, ja?',
     after: 'Mmh … mein Gold ist noch da. Aber wo ist der Stein, der darunter lag? Wer das Glutsiegel in den dunklen Wald trägt, weckt, was besser schläft.',
-    voices: { after: { speaker: 'glimmer' } },
+    voices: { before: { speaker: 'glimmer' }, after: { speaker: 'glimmer' } },
   },
   graveyard: {
     before: 'Ein Gast, wie schön. Meine Freunde stehen gerade erst auf, sei also leise. Oder bleib für immer bei ihnen.',

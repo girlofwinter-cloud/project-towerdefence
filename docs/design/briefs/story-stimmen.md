@@ -16,7 +16,7 @@ Nicht nur Alva erzählt die Story-Tafeln: Bewohner der Orte, Oger-König und Nek
 |---|---|---|
 | Wiese | Alva | Karawanenführerin |
 | Eiswelt | Oger-König (noch nett) | Alva |
-| Vulkan | Alva | Glimmer, der Drache |
+| Vulkan | Glimmer, der Drache | Glimmer |
 | Nachtfriedhof | Nekromantin | Alva |
 | Erntefest | Alva | Bauer |
 | Zwergenmine | Zwergenmeister | Oger-König (nicht mehr nett) |
@@ -48,7 +48,7 @@ Ersetzen beim Einbau die Texte in `src/world-story.js`. Die Nekromantin zerbrich
 | Wiese | nachher | Karawanenführerin | Die Wagen rollen, dank dir! Aber die Kerle trugen eine rote Krähe auf schwarzem Tuch, die habe ich noch nie gesehen. Ihre Spur führt hinauf ins Eis. |
 | Eiswelt | vorher | Oger-König | Hallo, kleines Tor! König hat gehört, hier gibt Fisch. König holt nur bisschen, vielleicht alles. |
 | Eiswelt | nachher | Alva | Frostmark ist gerettet, und die Fischer teilen ihren Fang mit dir! Ein gefangener Kobold hat geplaudert: Die Horde zieht zum Glutfels. Dort schläft der alte Drache Glimmer auf seinem Gold. |
-| Vulkan | vorher | Alva | Am Glutfels schnaubt Glimmer im Traum Funken. Plünderer schleichen über den Ascheweg zu seinem Hort. Halte sie auf, bevor er aufwacht! |
+| Vulkan | vorher | Glimmer | Mmh … wer trappelt da über meinen Ascheweg? Plünderer, und ich bin doch so müde. Halte sie von meinem Gold fern, ja? |
 | Vulkan | nachher | Glimmer | Mmh … mein Gold ist noch da. Aber wo ist der Stein, der darunter lag? Wer das Glutsiegel in den dunklen Wald trägt, weckt, was besser schläft. |
 | Nachtfriedhof | vorher | Nekromantin | Ein Gast, wie schön. Meine Freunde stehen gerade erst auf, sei also leise. Oder bleib für immer bei ihnen. |
 | Nachtfriedhof | nachher | Alva | Die Sonne geht auf, und die Skelette zerfallen zu Staub. Du hast die ganze Nacht durchgehalten! Die Horde zieht nach Süden, wo gerade Erntefest gefeiert wird. |
