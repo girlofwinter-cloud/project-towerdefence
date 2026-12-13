@@ -217,7 +217,7 @@ export function mantaScene(map, paths, c, box, motion = false, split = null) {
     txt(-11, 2.4, num, 7, white);
     end();
   };
-  add(lagerSvg()); // Fahrerlager links oben (B-327)
+  add(lagerSvg()); // Fahrerlager links oben (B-328)
   const tarmac = 'M-3000 514H336L360 540L346 632H-3000Z';
   p(tarmac, url('tarmac'), ink, 3);
   p(tarmac, url('pavers'));

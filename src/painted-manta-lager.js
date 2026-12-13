@@ -1,4 +1,4 @@
-// Manta Bay: Fahrerlager links oben (B-327), nur Zeichnen. Entwurfs-px (Kachel 57, Feld ab 0,0).
+// Manta Bay: Fahrerlager links oben (B-328), nur Zeichnen. Entwurfs-px (Kachel 57, Feld ab 0,0).
 // Transporter und Zelte stehen auf gesperrten Kacheln (MAPS.manta.obstacles), alles andere ist flach und bebaubar.
 // Nutzt die Verläufe und Formen mb-pearl, mb-glass, mb-ray und mb-tyre aus den Szene-Defs von painted-manta.js.
 const ink = '#193542', dark = '#112b39', cream = '#fff8dc', white = '#fffef1', coral = '#f04931', gold = '#ffbd36', mint = '#4de6cb';

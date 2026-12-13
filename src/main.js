@@ -1153,7 +1153,7 @@ function refreshWavePlaque(warn) {
   more.hidden = true;
   row.append(more);
   el.replaceChildren(...(view.icon ? [waveIcon('ww-icon', view.icon, 32)] : []), head, row);
-  if (!landscapeQuery.matches) fitWavePlaque(el); // Handy quer: feste Seitenspalte ohne Gegnerzeile
+  if (!landscapeQuery.matches) fitWavePlaque(el); // Handy quer: feste Seitenspalte, CSS bricht um
 }
 
 // nichts abschneiden: kleinste Gruppen wandern nach „+N“, dann fällt das große Zeichen weg, zuletzt kleinere Schrift
