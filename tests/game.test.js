@@ -4630,7 +4630,7 @@ test('Manta Bay: bewegliche Teile werden fürs Spiel aus dem Standbild gelöst, 
 });
 
 // ---------- B-316: eigene Horde je Karte (Pilot Eiswelt und Vulkan) ----------
-import { HORDE, ENDLESS, FINAL_NECRO_DELAY, hordeWave, endlessWaveFor } from '../src/config.js';
+import { HORDE, FINAL_NECRO_DELAY, hordeWave } from '../src/config.js';
 import { wavePreviewText } from '../src/hud.js';
 describe('B-316 Karten-Horde', () => {
   const NM = { eliteBonus: NIGHTMARE.eliteBonus, eliteEarlier: NIGHTMARE.eliteEarlier, weakCount: NIGHTMARE.weakCount };
@@ -4697,7 +4697,7 @@ describe('B-316 Karten-Horde', () => {
           assert.ok(list.every((e, i) => i === 0 || list[i - 1].at <= e.at), `${id} Welle ${w}: sortiert`);
           const end = (l) => Math.max(...l.filter((e) => !isBoss(e)).map((e) => e.at));
           const n = list.filter((e) => !isBoss(e)).length;
-          const limit = Math.max(end(without(id, () => waveFor(w, id, mods))), (n - 1) * ENDLESS.themeMinGap);
+          const limit = Math.max(end(without(id, () => waveFor(w, id, mods))), (n - 1) * HORDE.minGap);
           assert.ok(end(list) <= limit + 1e-9, `${id} Welle ${w}: Dauer`);
           // ab dem ersten Heiler/Käfer bis zum letzten nur Kolonne, keine eigene Gruppe hinterher
           const column = [...HORDE.heavy, ...HORDE.mixed];
@@ -4725,13 +4725,41 @@ describe('B-316 Karten-Horde', () => {
       }
     }
   });
+});
 
-  test('Endlos bleibt ohne Horde', () => {
-    for (const id of ['ice', 'volcano']) {
-      for (const n of [1, 5, 9, 13, 18, 25]) {
-        for (const seed of [undefined, 42]) {
-          assert.deepEqual(endlessWaveFor(n, id, {}, seed), without(id, () => endlessWaveFor(n, id, {}, seed)), `${id} ${n}`);
+// B-316 Tester: Zeiten, Eliten und frühes Rufen mit Karten-Horde
+describe('B-316 Karten-Horde: Randfälle', () => {
+  const NM = { eliteBonus: NIGHTMARE.eliteBonus, eliteEarlier: NIGHTMARE.eliteEarlier, weakCount: NIGHTMARE.weakCount };
+
+  test('Zeiten endlich und nicht negativ, Eliten wie ohne Horde, Bosse nach der Kolonne', () => {
+    for (const mods of [{}, NM]) {
+      for (const id of ['ice', 'volcano']) {
+        for (let w = HORDE.from; w <= MAX_WAVES; w++) {
+          const list = waveFor(w, id, mods);
+          assert.ok(list.every((e) => Number.isFinite(e.at) && e.at >= 0 && ENEMY_TYPES[e.type]), `${id} ${w}`);
+          const horde = MAPS[id].horde;
+          delete MAPS[id].horde;
+          let base;
+          try { base = waveFor(w, id, mods); } finally { MAPS[id].horde = horde; }
+          assert.equal(list.filter((e) => e.elite).length, base.filter((e) => e.elite).length, `${id} ${w}: Eliten`);
+          const lastNormal = Math.max(...list.filter((e) => !isBoss(e)).map((e) => e.at));
+          assert.ok(list.filter((e) => isBoss(e)).every((e) => e.at > lastNormal), `${id} ${w}: Bosse`);
         }
+      }
+    }
+  });
+
+  test('frühes Rufen mischt die Sonderwelle sortiert in die laufende Spawn-Liste', () => {
+    for (const id of ['ice', 'volcano']) {
+      for (const mode of ['normal', 'nightmare']) {
+        const s = createGame({ mapId: id, mode });
+        s.wave = 5;
+        startWave(s); // Welle 6
+        s.spawnQueue = [];
+        s.waveTime = 12;
+        assert.ok(startWave(s).ok, `${id} ${mode}`); // Welle 7 früh
+        assert.equal(s.spawnQueue.length, waveFor(7, id, s.modifiers).length);
+        assert.ok(s.spawnQueue.every((e, i) => e.wave === 7 && e.at >= 12 && (i === 0 || s.spawnQueue[i - 1].at <= e.at)));
       }
     }
   });

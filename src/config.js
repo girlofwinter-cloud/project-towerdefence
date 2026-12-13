@@ -191,8 +191,9 @@ const VOLCANO_NM_OBSTACLES = [[19, 6], [19, 7], [19, 8], [19, 9]];
 const MANTA_PIT = { row: 9, from: 0, to: 5 };
 // B-316: eigene Horde je Karte (MAPS.<id>.horde). from: erste Welle der Horde (davor unverändert); heavy: Typen, die als eine
 // Kolonne laufen; mixed: Typen, die gleichmäßig in dieser Kolonne mitlaufen; bossGap: Sekunden zwischen Bossen einer eigenen
-// Boss-Liste (Nekromantin nach Oger-König zusätzlich FINAL_NECRO_DELAY).
-export const HORDE = { from: 6, heavy: ['tank', 'shielded'], mixed: ['healer', 'beetle'], bossGap: 3 };
+// Boss-Liste (Nekromantin nach Oger-König zusätzlich FINAL_NECRO_DELAY). hpBand: Gesamt-HP der Horden-Welle im Verhältnis zur
+// unveränderten Welle; minGap: Mindestabstand der normalen Gegner in Sekunden.
+export const HORDE = { from: 6, heavy: ['tank', 'shielded'], mixed: ['healer', 'beetle'], bossGap: 3, hpBand: [0.9, 1.15], minGap: 0.25 };
 
 // Eiswelt "Panzerkolonne" (Werte ungetestet, Spieltest des Menschen)
 const ICE_HORDE = {
@@ -1270,8 +1271,8 @@ export function endlessTheme(n, seed) {
 const listHp = (counts) => Object.entries(counts).reduce((s, [type, c]) => s + ENEMY_TYPES[type].hp * c, 0);
 
 // B-232/B-316: Anzahl je normalem Gegnertyp nach Thema (factors, atLeast, fill, trim). reference: unveränderte Welle, deren
-// Gesamt-HP das Band ENDLESS.themeHpBand vorgibt; bosses: Boss-Typen der neuen Welle. order: Typen in Reihenfolge des Auftretens.
-function themeCounts(reference, normals, bosses, theme) {
+// Gesamt-HP das Band band ([unten, oben] als Faktor) vorgibt; bosses: Boss-Typen der neuen Welle. order: Typen in Reihenfolge des Auftretens.
+function themeCounts(reference, normals, bosses, theme, band) {
   const order = [];
   const counts = {};
   for (const { type } of normals) {
@@ -1285,7 +1286,7 @@ function themeCounts(reference, normals, bosses, theme) {
     counts[type] = Math.max(counts[type] || 0, min);
   }
   const bossHp = bosses.reduce((s, type) => s + ENEMY_TYPES[type].hp, 0);
-  const [low, high] = ENDLESS.themeHpBand;
+  const [low, high] = band;
   const fill = theme.fill || [];
   for (let i = 0; fill.length && listHp(counts) + bossHp < target * low; i++) {
     const type = fill[i % fill.length];
@@ -1309,7 +1310,7 @@ export function applyTheme(base, themeId, stage, mods) {
   const normals = base.filter((e) => !isBoss(e));
   const bosses = base.filter((e) => isBoss(e)).map((e) => e.type);
   for (let i = 0; i < (theme.extraBosses || 0); i++) bosses.push((stage + bosses.length) % 2 ? 'necro' : 'boss');
-  const { order, counts } = themeCounts(base, normals, bosses, theme);
+  const { order, counts } = themeCounts(base, normals, bosses, theme, ENDLESS.themeHpBand);
   const total = order.reduce((s, type) => s + counts[type], 0);
   // Dauer aus dem spätesten Zeitpunkt (die Liste muss nicht nach at sortiert sein)
   const duration = Math.max(normals.reduce((m, e) => Math.max(m, e.at), 0), (total - 1) * ENDLESS.themeMinGap);
@@ -1606,10 +1607,10 @@ function hordeOrder(order, counts) {
 function applyHorde(reference, source, theme, bossList, wave, mods) {
   const normals = (list) => list.filter((e) => !isBoss(e));
   const bosses = bossList ?? source.filter((e) => isBoss(e)).map((e) => e.type);
-  const { order, counts } = themeCounts(reference, normals(source), bosses, theme);
+  const { order, counts } = themeCounts(reference, normals(source), bosses, theme, HORDE.hpBand);
   const types = hordeOrder(order, counts);
   const lastAt = (list) => normals(list).reduce((m, e) => Math.max(m, e.at), 0);
-  const duration = Math.max(lastAt(reference), (types.length - 1) * ENDLESS.themeMinGap);
+  const duration = Math.max(lastAt(reference), (types.length - 1) * HORDE.minGap);
   const step = types.length > 1 ? duration / (types.length - 1) : 0;
   const list = types.map((type, i) => ({ type, at: i * step }));
   const end = list.length ? list[list.length - 1].at : 0;
