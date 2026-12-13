@@ -10,6 +10,7 @@ Stimmungsbild: Stil "Gemalt und warm" (Design-System), Story-Welt Lindenreich wi
 ## Entschieden (Mensch, 13.12.)
 - Erzählerin ist Alva in der Fassung von Codex: `docs/design/export/erzaehlerin/alva-freundlich.svg`. Alter Kastellan und kleine Cartoon-Porträts sind verworfen.
 - Große gezeichnete Halbfigur mit Sprachbox, nur in Gesprächen. Hände sichtbar.
+- Während laufender Wellen erscheint Alva nicht, auch nicht klein. Kein Umbau der Fähigkeiten-Knöpfe.
 
 ## Theme/Story
 Der Spieler ist der neue Feldherr des Lindenreichs. Alva ist Kastellanin der Burg Lindenbach, kennt jede Mauer und jeden Kobold-Trick. Auf der Lernkarte zeigt sie dem neuen Feldherrn im Vorhof, wie man Türme stellt, bevor die Kobolde am Lindentor (Wiese) wirklich angreifen. Danach begleitet sie ihn auf allen Karten. Erzählendes auf der Lernkarte darf der designer dazudesignen.
@@ -29,7 +30,7 @@ Der Spieler ist der neue Feldherr des Lindenreichs. Alva ist Kastellanin der Bur
 - **Darstellung:** in Gesprächen große Halbfigur links mit breiter Sprachbox darunter. Ausdrücke: freundlich, besorgt, jubelnd.
 - **Geführter Teil (Lernkarte):** 1. Bogenturm setzen, 2. Welle starten, 3. Turm ausbauen. Pfeil oder Leuchten zeigt auf den Schritt, alles andere ist so lange gesperrt. Danach spielt man frei.
 - **Lernkarte:** kurzer, klarer Weg, ca. 6 Wellen, nur Goblins und Flitzer, kaum zu verlieren. Sie liegt vor der Wiese auf der Weltkarte.
-- **Momente:** je Spielstand nur einmal (neuer Gegnertyp, erster Boss, neue Turmsorte, Fähigkeit bereit), dazu immer Sieg und Niederlage. Die Blase verschwindet von selbst, das Spiel pausiert nicht. Im Menü abschaltbar.
+- **Momente:** je Spielstand nur einmal (neuer Gegnertyp, erster Boss, neue Turmsorte, Fähigkeit), immer zwischen den Wellen (z. B. Ankündigung vor der Welle), dazu immer Sieg und Niederlage. Im Menü abschaltbar.
 - **Story-Tafeln:** vorhandene Texte aus `src/world-story.js`, leicht umformuliert in ihre Stimme.
 - **Texte:** alle neuen Texte von Anfang an in einer Textdatei statt fest im Code, als Vorbereitung für Englisch.
 
@@ -41,7 +42,6 @@ Der Spieler ist der neue Feldherr des Lindenreichs. Alva ist Kastellanin der Bur
 
 ## Offene Fragen
 - Bestehende Spielstände: Vorschlag ist, dass die Lernkarte für sie offen ist, aber keine Pflicht.
-- Momente während laufender Wellen: kleines Gesicht oder gar keine Figur? Am Handy reicht links der Platz nicht, die Fähigkeiten-Knöpfe müssten umgestellt werden.
 - Thema der Lernkarte: Vorhof von Burg Lindenbach ist nur ein Vorschlag.
 
 ## Nächster Schritt

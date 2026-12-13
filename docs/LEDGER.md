@@ -1385,3 +1385,6 @@ Erststart-Hinweis auf /test.html abgeschaltet. Offen: Probespiel, echtes Handy; 
 ## 2026-12-13 · designer · Erzählerin gewählt (B-329)
 - Sechs Entwürfe in Claude Design; kleine Porträts und alter Kastellan verworfen. Gewählt: Alva von Codex (neue Fassung), Hände und Malweise klar am besten.
 - Gesichert in `docs/design/export/erzaehlerin/`, Brief, Ideen und Index angepasst. Kein Spielcode. Offen: Ausdrücke besorgt/jubelnd, Gesicht während Wellen.
+
+## 2026-12-13 · B-329 · Alva nicht während Wellen (orchestrator)
+- Entschieden (Mensch): Alva erscheint nie während laufender Wellen; Momente kommen zwischen den Wellen. Brief angepasst.
