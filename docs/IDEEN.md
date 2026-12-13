@@ -800,3 +800,9 @@ Freigegeben am 28.11.2026: als B-249 bis B-252 in `docs/BACKLOG.md` (umnummerier
 - Idee: Gemalte Pergament-Landkarte eines Reichs ersetzt das Bücherregal; Weg Ort für Ort freigeschaltet (Wiese Start), kurze Story-Tafeln (rote Linie „Fluch breitet sich aus“), Event-Ort abseits, Albtraum als Akt 2. Brief: `docs/design/briefs/weltkarte-kampagne.md`.
 - Akzeptanz: alle Orte ohne Scrollen bei 1280x800/844x390/667x375; höchstens 2 Klicks bis „Spielen“; alte Spielstände laden, gewonnene Orte offen (Test); kleinste Version Akt 1 komplett.
 - Tests: Freischaltung und Spielstand-Übernahme in Node (progress), Layout per e2e.
+
+### B-316: Eigene Horde je Karte (Pilot: Eiswelt und Vulkan)
+- Status: vorschlag
+- Idee: Jede Karte bekommt einen deutlichen Gegner-Schwerpunkt und 3 bis 4 angekündigte Sonderwellen aus vorhandenen Gegnern, auch im Albtraum. Brief: `docs/design/briefs/karten-horden.md`.
+- Akzeptanz: gewohnter Aufbau verliert auf den Pilotkarten Leben, mit angepasstem Aufbau Welle 20 schaffbar; beide Karten spielen sich klar verschieden (Spieltest); übrige Karten unverändert.
+- Tests: Unit-Tests für die Wellen je Karte (Sonderwellen an den festen Stellen, Vorschau passt zu den Spawns); keine Balancing-Tests.
