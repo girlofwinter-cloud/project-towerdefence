@@ -382,10 +382,10 @@ Sieg auf der Event-Karte im Zeitfenster schaltet den Satz dauerhaft frei (`SKIN_
 - Akzeptanzkriterien: Akt II bleibt bis zum Dialog verborgen und gesperrt. Der Übergang wird gespeichert. Freischaltung und alte Spielstände per Node- und Browser-Test prüfen. Spieltest auf dem Testserver, Mensch entscheidet Live.
 
 
-### B-331: Akt II: Vulkan ist der letzte Ort
+### B-331: Akt II ist der Rückweg
 - Status: offen (Mensch 14.12.), Spiel-Logik
 - Aufwand: S
-- Idee: Reihenfolge in Akt II wie Akt I, nur der Vulkan zuletzt (`docs/design/briefs/akt-2-story.md`). Akt I unverändert.
+- Idee: Akt II läuft den Weg zurück: Pirateninseln, Küstenwache, Zwergenmine, Erntefest, Nachtfriedhof, Wiese, Eiswelt, Vulkan (`docs/design/briefs/akt-2-story.md`). Akt I unverändert.
 - Akzeptanzkriterien: Freischaltung und Wegzeichnung in Akt II folgen der neuen Reihenfolge (Node-Test); bereits gewonnene Albtraum-Orte bleiben offen.
 
 ### B-332: Akt II: Story-Tafeln, Alva fehlt

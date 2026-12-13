@@ -116,6 +116,10 @@ test('B-331 Akt II: Albträume öffnen in der Folge der Daten, Akt I bleibt', ()
   });
 });
 
+test('B-331 Akt II ist der Rückweg (Mensch 14.12.)', () => {
+  assert.deepEqual(NIGHT, ['pirates', 'coast', 'mine', 'fork', 'graveyard', 'meadow', 'ice', 'volcano']);
+});
+
 test('B-331 alter Spielstand: gewonnene Albträume bleiben offen', () => {
   const won = [ROADS[0], ROADS[2], ROADS[5]];
   const open = openNight(sanitizeProgress(nightWins(...won)));
@@ -152,6 +156,7 @@ test('B-332 Daten: jeder Ort von Akt II hat Tafeln vorher und nachher mit passen
   const moods = { karawane: [NO_FIGURE], glimmer: [NO_FIGURE, 'schlaefrig'], oger: ['gemuetlich'], nekromantin: ['hoeflich', 'bedrohlich'] };
   for (const { speaker, mood, text } of allTiles()) {
     assert.ok(SPEAKERS[speaker], speaker);
+    assert.ok(!['bauer', 'zwergenmeister'].includes(speaker), 'in Akt II fehlen Bauern und Zwerge');
     if (moods[speaker]) assert.ok(moods[speaker].includes(mood), `${speaker} ${mood}`);
     assert.ok(text.match(/[.!?](?=\s|$)/g).length <= 3, `höchstens 3 Sätze: ${text}`);
     const { src } = speakerView(speaker, mood);

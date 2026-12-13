@@ -18,6 +18,7 @@ Ergänzt [akt-2-freischaltung.md](akt-2-freischaltung.md) (Ablauf) und [story-st
 ## Ablauf
 - Von Anfang an kreist der verfluchte Glimmer über dem Land, der Vulkan glüht in der Ferne: Das Finale kündigt sich an.
 - Akt II ist der Rückweg (Mensch 14.12.): Pirateninseln, Küstenwache, Zwergenmine, Erntefest, Nachtfriedhof, Wiese, Eiswelt, **Vulkan**. Akt I bleibt unverändert.
+- In Akt II gibt es keine Bauern und keine Zwerge mehr, auch nicht beim Fest (Mensch 14.12.).
 - Sieben Orte geben je einen Splitter, den achten trägt die Nachtkastellanin in ihrer Krone.
 
 | Ort | Wendepunkt |
@@ -37,9 +38,9 @@ Je Tafel eine Stimme, höchstens 3 Sätze.
 | Pirateninseln | nachher | Karawanenführerin | Ich habe ein Schiff, ich bringe euch zurück. Hier, das lag am Strand: ein Stück vom Siegel. Such die anderen, bevor es für uns alle zu spät ist. |
 | Küstenwache | vorher | Oger-König | König hat gerufen, und Leute sind gekommen. Aber Leute hören nicht mehr. Leute haben kalte Augen. |
 | Küstenwache | nachher | Alva | Zwei Splitter, und jeder ist warm wie ein kleines Herz. Siehst du das Glühen dort hinten? Über dem Glutfels kreist Glimmer, und er kreist nicht, um zu schlafen. |
-| Zwergenmine | vorher | Zwergenmeister | Die Karawanenführerin sagt, der Splitter liegt ganz hinten im tiefsten Stollen. Also gehen wir hin. Aber etwas klopft da unten, und es ist kein Zwerg. |
+| Zwergenmine | vorher | Alva | Die Stollen sind leer, es gibt keinen einzigen Zwerg mehr. Die Karawanenführerin sagt, der Splitter liegt ganz hinten. Hörst du das Klopfen da unten? |
 | Zwergenmine | nachher | Karawanenführerin | Es gab nie eine Krähe, die ich nicht selbst gemalt habe. Sie hat mir meinen Bruder versprochen. Hinter dir fällt jetzt das Gitter, es tut mir leid. |
-| Erntefest | vorher | Bauer | Die Tische sind gedeckt, aber keinem ist nach Tanzen. Die Alva hat hier immer gelacht. Schön, dass ihr zurück seid. |
+| Erntefest | vorher | Alva | Die Tische sind gedeckt, aber alle Bauern sind weg. Hier habe ich immer getanzt. Gut, dass wenigstens du da bist. |
 | Erntefest | nachher | Karawanenführerin | Er ist zurückgekommen, aber er kennt meinen Namen nicht. Das ist nicht mein Bruder. Was habe ich getan? |
 | Nachtfriedhof | vorher | Alva | Hier wohnt sie. Im Traum hat sie gesagt, ich trage das Licht, das dem Siegel fehlt. Bleib dicht bei mir, ja? |
 | Nachtfriedhof | nachher | Nekromantin | Du suchst deine kleine Freundin? Ohne ihr Licht wird dein Siegel nie wieder ganz. Ihre Laterne darfst du haben. |
@@ -51,7 +52,7 @@ Je Tafel eine Stimme, höchstens 3 Sätze.
 | Vulkan | vorher | Nekromantin | Ich blieb, als alle anderen gingen, und keiner kam zurück. Jetzt bleibt ihr Licht bei mir. Und du nimmst es mir nicht. |
 | Vulkan | nachher | Alva | Du bist wirklich gekommen. Sie hat gesagt, du hättest mich vergessen, aber ich habe jede Nacht auf deine Türme gehört. Schau, die Sonne geht auf. |
 | Abschluss | | Glimmer | Mmh … danke, kleines Tor, das war ein böser Traum. Das Siegel ist heil, nur ein kleiner Riss ist geblieben. Hörst du das Klopfen auch, Alva? |
-| Fest | | Bauer | Die Tische sind wieder voll, und diesmal fehlt keiner! Der Zwerg tanzt, der Oger frisst, und die Alva lacht. Komm, dein Platz ist frei. |
+| Fest | | Oger-König | Tisch ist voll, und kleine Freundin lacht wieder. König frisst für alle, die fehlen. Komm, dein Platz ist frei. |
 | Fest | danach | Alva | Du stehst ja ganz allein da hinten. Du hast die Krähe gemalt, jetzt mal uns eine Fahne fürs Fest. Und setz dich zu uns. |
 
 ## Endboss: die Nachtkastellanin

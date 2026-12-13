@@ -1078,7 +1078,10 @@ export function mountStartScreen(root, opts) {
     lockedSeen = null;
     dissolve.clear();
     build();
-    if (act === 2) showNightDue();
+    if (act !== 2) return;
+    selected = world.next ?? selected; // Akt II beginnt nicht am ersten Ort von Akt I
+    mark();
+    showNightDue();
   }
   // B-332: ausstehende Tafel aus Akt II (nach dem ersten Albtraum-Sieg), danach bleibt die Karte
   function showNightDue() {
@@ -1214,8 +1217,6 @@ export function mountStartScreen(root, opts) {
     const turn = canEnterActTwo(progress, open) ? null : turnStory(progress);
     const showTurn = () => tell(turn, () => {
       setAct(2);
-      selected = world.next ?? selected; // Akt II beginnt nicht am ersten Ort von Akt I
-      mark();
       placeBtn(selected)?.focus({ preventScroll: true });
     });
     const due = opts.storyAllowed?.() ? dueStory(progress, viewOpts.allOpen) : null;

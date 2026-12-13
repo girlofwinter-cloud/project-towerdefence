@@ -100,7 +100,7 @@ export const WORLD_STORY_ACT2 = {
   },
   mine: {
     before: [
-      { speaker: 'zwergenmeister', mood: 'herzlich', text: 'Die Karawanenführerin sagt, der Splitter liegt ganz hinten im tiefsten Stollen. Also gehen wir hin. Aber etwas klopft da unten, und es ist kein Zwerg.' },
+      { speaker: 'alva', text: 'Die Stollen sind leer, es gibt keinen einzigen Zwerg mehr. Die Karawanenführerin sagt, der Splitter liegt ganz hinten. Hörst du das Klopfen da unten?' },
     ],
     after: [
       { speaker: 'karawane', mood: NO_FIGURE, text: 'Es gab nie eine Krähe, die ich nicht selbst gemalt habe. Sie hat mir meinen Bruder versprochen. Hinter dir fällt jetzt das Gitter, es tut mir leid.' },
@@ -108,7 +108,7 @@ export const WORLD_STORY_ACT2 = {
   },
   fork: {
     before: [
-      { speaker: 'bauer', mood: 'froh', text: 'Die Tische sind gedeckt, aber keinem ist nach Tanzen. Die Alva hat hier immer gelacht. Schön, dass ihr zurück seid.' },
+      { speaker: 'alva', text: 'Die Tische sind gedeckt, aber alle Bauern sind weg. Hier habe ich immer getanzt. Gut, dass wenigstens du da bist.' },
     ],
     after: [
       { speaker: 'karawane', mood: NO_FIGURE, text: 'Er ist zurückgekommen, aber er kennt meinen Namen nicht. Das ist nicht mein Bruder. Was habe ich getan?' },
@@ -146,7 +146,7 @@ export const WORLD_STORY_ACT2 = {
     after: [
       { speaker: 'alva', text: 'Du bist wirklich gekommen. Sie hat gesagt, du hättest mich vergessen, aber ich habe jede Nacht auf deine Türme gehört. Schau, die Sonne geht auf.' },
       { speaker: 'glimmer', mood: 'schlaefrig', text: 'Mmh … danke, kleines Tor, das war ein böser Traum. Das Siegel ist heil, nur ein kleiner Riss ist geblieben. Hörst du das Klopfen auch, Alva?' },
-      { speaker: 'bauer', mood: 'froh', text: 'Die Tische sind wieder voll, und diesmal fehlt keiner! Der Zwerg tanzt, der Oger frisst, und die Alva lacht. Komm, dein Platz ist frei.' },
+      { speaker: 'oger', mood: 'gemuetlich', text: 'Tisch ist voll, und kleine Freundin lacht wieder. König frisst für alle, die fehlen. Komm, dein Platz ist frei.' },
       { speaker: 'alva', text: 'Du stehst ja ganz allein da hinten. Du hast die Krähe gemalt, jetzt mal uns eine Fahne fürs Fest. Und setz dich zu uns.' },
     ],
   },
