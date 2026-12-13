@@ -806,3 +806,21 @@ Freigegeben am 28.11.2026: als B-249 bis B-252 in `docs/BACKLOG.md` (umnummerier
 - Idee: Jede Karte bekommt einen deutlichen Gegner-Schwerpunkt und 3 bis 4 angekündigte Sonderwellen aus vorhandenen Gegnern, auch im Albtraum. Brief: `docs/design/briefs/karten-horden.md`.
 - Akzeptanz: gewohnter Aufbau verliert auf den Pilotkarten Leben, mit angepasstem Aufbau Welle 20 schaffbar; beide Karten spielen sich klar verschieden (Spieltest); übrige Karten unverändert.
 - Tests: Unit-Tests für die Wellen je Karte (Sonderwellen an den festen Stellen, Vorschau passt zu den Spawns); keine Balancing-Tests.
+
+### B-317: Salzterrassen am Südabzweig
+- Status: vorschlag
+- Idee: Die Salzarbeiter sichern bei Sonnenuntergang ihre letzte Ernte. Zwischen rosafarbenen Salzbecken verläuft ein einziger Weg auf zwei langen, gegenläufigen Dämmen. Auf dem breiten Außenland ist früh viel Platz. Ein schmaler Baukorridor zwischen den Dämmen erreicht beide Wegabschnitte. Der Spieler entscheidet, ob er früh am Eingang investiert oder zuerst die wenigen doppelt wirksamen Plätze besetzt. Braucht /grillme.
+- Aufwand (ungemessene Schätzung): M. Ein Weg mit festen Hindernissen auf 20×14 Feldern. Risiko: Wenn zu viele Plätze beide Dämme erreichen, ist der Aufbau schnell vorgegeben.
+- Akzeptanz: Auf Handy quer sind die Laufrichtung und die Bauflächen zwischen den Becken vor der ersten Welle erkennbar. Im menschlichen Spieltest ergeben früher Ausbau am Eingang und konzentrierter Ausbau an den Dämmen spürbar verschiedene Verläufe.
+
+### B-318: Glockengießerei am Westabzweig
+- Status: vorschlag
+- Idee: Die neue Glocke hängt noch am hölzernen Kran, als die Horde durch den Werkhof zieht. Ein Weg führt erst an der offenen Gießhalle entlang, dann auf der Rückseite wieder vorbei. Die Halle nimmt das Zentrum ein. Breite Bauflächen an beiden Enden geben die Wahl zwischen einem ersten Ausbau am Werkstor und einem Schwerpunkt an der Rückkehr zur Glocke. Braucht /grillme.
+- Aufwand (ungemessene Schätzung): M. Ein Weg, feste Bauhindernisse und wenige große Motive. Risiko: Das Hallendach kann Weg und Randkacheln optisch verdecken.
+- Akzeptanz: Der Weg bleibt rund um die Halle auf Handy quer erkennbar. Im menschlichen Spieltest lohnen sich Bauplätze an beiden Hallenenden zu unterschiedlichen Zeitpunkten.
+
+### B-319: Sternwarte am Ostabzweig
+- Status: vorschlag
+- Idee: Das Himmelsfernrohr verfolgt in der blauen Stunde eine Spur des Fluchs. Die Horde kommt auf zwei getrennten Wegen: kurz über die steile Treppe und lang um die niedrige Außenmauer. Beide treffen erst vor der Kuppel zusammen. Der Spieler entscheidet, wie viel Verteidigung der kurze Zugang sofort braucht und wie viel er am gemeinsamen Ende bündeln kann. Braucht /grillme.
+- Aufwand (ungemessene Schätzung): L. Zwei feste Wege mit gemeinsamem letzten Abschnitt auf 20×14 Feldern. Risiko: Ein zu starker Sammelpunkt macht die getrennte Verteidigung überflüssig.
+- Akzeptanz: Beide Eingänge, ihr gemeinsamer Zielabschnitt und der kürzere Zugang sind auf Handy quer ablesbar. Im menschlichen Spieltest verändert ein früher Turm am kurzen Weg den Verlauf gegenüber einem Aufbau nur am Treffpunkt.
