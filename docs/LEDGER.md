@@ -1407,3 +1407,6 @@ npm test: 22 alte Tests rot (nehmen 20 Wellen auf der Wiese an), unverändert ge
 2026-12-13 developer: Wiese Normalmodus mit Nekromantin als Endboss in Welle 12 (Banner "Das große Finale"); waveMods reicht bossBuff durch, damit der Albtraum keinen Zusatzboss bekommt.
 26 rote Tests mit Zustimmung des Menschen umgestellt: Wiese auf maxWavesFor, späte Wellen auf Testkarte LONG_MAP (Wiese ohne normalWaves, tests/helpers.js); keine Prüfung gestrichen.
 npm test: 1187 grün.
+
+## 2026-12-13 · B-329 · Alva erklärt neue Gegner (orchestrator)
+- Entschieden (Mensch): Alva erklärt neue Gegner und Bosse (was er kann, was hilft), zwischen den Wellen. Brief ergänzt.
