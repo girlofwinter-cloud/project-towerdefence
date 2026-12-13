@@ -51,7 +51,8 @@ Am besten gefallen: **Pirateninseln** (kreativ umgesetzt), **Küstenwache**, **N
 Im Normalfall wählt der **Mensch** die beste Richtung; der Orchestrator gibt nur eine begründete Empfehlung. Nur auf ausdrückliche Anweisung "komplette Entwicklung übernehmen" wählt der Orchestrator selbst und arbeitet bis zum Testserver durch.
 
 ## 9. Für alle neuen Karten (Lehren Weihnachtsdorf, Mensch 08.12.)
-- **Wege sind Pfade, keine Straßen:** ausgetreten, unregelmäßig, weiche Ränder, wechselnde Breite; kein Pflasterraster, kein Mittelstreifen (Vorbild `karten-referenz/wiese.jpg`).
+- **Natürliche Pfade** haben ausgetretene Beläge, weiche und leicht wellige Ränder und eine wechselnde Breite. Unregelmäßige Bodenflecken, Kies und Fußspuren geben Struktur. Gerade Linien auf der Oberfläche, ob durchgezogen oder gestrichelt, entfallen. Vorbild ist `karten-referenz/wiese.jpg`.
+- **Festland reicht über die Spielfläche hinaus.** Gelände und Wege setzen sich über den Rand fort. Eine umlaufende Inselkulisse gehört zu Karten mit ausdrücklichem Inselthema.
 - **Nacht heißt Nacht:** dunkler Grund, warme Lichtinseln aus sichtbaren Quellen; Türme und Gegner bleiben lesbar. Vorbild Stimmung: Albtraum B Geisterflotte.
 - **Themenkarten mit Mut:** große Elemente auch im Feld erlaubt (lockert Abschnitt 2), Richtwert mindestens ca. 150 Bauplätze; verdeckte Kacheln werden Hindernisse (Mensch entscheidet, Welle 20 perfekt bleibt möglich).
 - **Zwei Versionen = zwei verschiedene Welten**, nicht dasselbe Feld mit anderem Rand; nur wenn die Richtung offen ist.

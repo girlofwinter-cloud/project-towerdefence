@@ -20,6 +20,7 @@ Claude verwendet weiterhin Claude Artifacts. Codex zeichnet die Entwürfe selbst
 prüft sie im lokalen Entwurfsbuch. Für die Abnahme dient die bestehende ChatGPT Site
 **TowerDefence Design Studio** (Slug `towerdefence-design-studio`).
 
+- Codex-Kartenentwürfe erscheinen in der privaten Studio-Galerie mit dem Kartenkonzept, der animierten Vorschau und Direktlinks zu den Varianten.
 - Der Designer liefert die Varianten, Interaktionen und geprüften Bilder. Der
   Orchestrator stellt sie gesammelt bereit. Die Spielquellen bleiben im Projekt.
 - Vor jedem Upload in Sites die bestehende Site und ihre Zugriffsrechte prüfen.

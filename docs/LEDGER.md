@@ -1321,3 +1321,8 @@ Erststart-Hinweis auf /test.html abgeschaltet. Offen: Probespiel, echtes Handy; 
 ### 2026-12-13 · B-317 · Salzterrassen-Brief (orchestrator)
 - Ergebnis: Bestätigter Brief und Wegbild, ein Eingang und zwei Ausgänge mit Gruppenwechsel, Pflichtstation vor der Zwergenmine.
 - Zwei Designvarianten mit freier Platzierung zusätzlicher Hindernisse, jeweils mindestens 150 Bauplätze. Danach graue Normal-Spielprobe auf Zuruf.
+
+### 2026-12-13 · B-320 · Salzterrassen im Design Studio (orchestrator)
+- Varianten „Die letzte Salzernte“ (151 Bauplätze) und „Windsaline“ (156 Bauplätze) mit animierter Horde, Raster und Albtraum auf vier Fenstergrößen geprüft. Private Studio-Bereitstellung gestartet.
+- Dauerhafte Vorgaben für natürliche Pfade ohne Linienmarkierung, fortlaufende Festland-Ränder und Konzeptvorschauen im privaten Studio festgehalten.
+- Die drei Kartenideen belegen B-320 bis B-322, nachdem der parallele Horden-Block B-317 bis B-319 verwendet hat. Graue Spielprobe folgt auf Zuruf.

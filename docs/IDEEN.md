@@ -807,19 +807,19 @@ Freigegeben am 28.11.2026: als B-249 bis B-252 in `docs/BACKLOG.md` (umnummerier
 - Akzeptanz: gewohnter Aufbau verliert auf den Pilotkarten Leben, mit angepasstem Aufbau Welle 20 schaffbar; beide Karten spielen sich klar verschieden (Spieltest); übrige Karten unverändert.
 - Tests: Unit-Tests für die Wellen je Karte (Sonderwellen an den festen Stellen, Vorschau passt zu den Spawns); keine Balancing-Tests.
 
-### B-317: Salzterrassen am Südabzweig
+### B-320: Salzterrassen am Südabzweig
 - Status: vorschlag
 - Idee: Pflichtstation zwischen Zangenangriff und Zwergenmine. Die Horde kommt durch einen Eingang und nimmt in abwechselnden Gruppen einen der beiden Dämme zum Salzlager oder zum Verladetor. Zwei Bauinseln erreichen beide Dämme. Die Arbeiter verladen ihre letzte Salzernte im Abendlicht. Zwei Designvarianten mit mindestens 150 Bauplätzen. [Design-Brief und Wegbild](design/briefs/salzterrassen.md).
 - Aufwand (ungemessene Schätzung): M. Zwei feste Routen mit gemeinsamem Eingang. Der graue Spieltest zeigt, ob die Inseln und der Eingang mehrere sinnvolle Aufbauten erlauben.
 - Akzeptanz: Beide Ausgänge werden in der Welle genutzt. Bauflächen, Gabelung und Tore sind auf Handy quer klar ablesbar. Der Mensch prüft Schwierigkeit und Bauentscheidungen im Spieltest.
 
-### B-318: Glockengießerei am Westabzweig
+### B-321: Glockengießerei am Westabzweig
 - Status: vorschlag
 - Idee: Die neue Glocke hängt noch am hölzernen Kran, als die Horde durch den Werkhof zieht. Ein Weg führt erst an der offenen Gießhalle entlang, dann auf der Rückseite wieder vorbei. Die Halle nimmt das Zentrum ein. Breite Bauflächen an beiden Enden geben die Wahl zwischen einem ersten Ausbau am Werkstor und einem Schwerpunkt an der Rückkehr zur Glocke. Braucht /grillme.
 - Aufwand (ungemessene Schätzung): M. Ein Weg, feste Bauhindernisse und wenige große Motive. Risiko: Das Hallendach kann Weg und Randkacheln optisch verdecken.
 - Akzeptanz: Der Weg bleibt rund um die Halle auf Handy quer erkennbar. Im menschlichen Spieltest lohnen sich Bauplätze an beiden Hallenenden zu unterschiedlichen Zeitpunkten.
 
-### B-319: Sternwarte am Ostabzweig
+### B-322: Sternwarte am Ostabzweig
 - Status: vorschlag
 - Idee: Das Himmelsfernrohr verfolgt in der blauen Stunde eine Spur des Fluchs. Die Horde kommt auf zwei getrennten Wegen: kurz über die steile Treppe und lang um die niedrige Außenmauer. Beide treffen erst vor der Kuppel zusammen. Der Spieler entscheidet, wie viel Verteidigung der kurze Zugang sofort braucht und wie viel er am gemeinsamen Ende bündeln kann. Braucht /grillme.
 - Aufwand (ungemessene Schätzung): L. Zwei feste Wege mit gemeinsamem letzten Abschnitt auf 20×14 Feldern. Risiko: Ein zu starker Sammelpunkt macht die getrennte Verteidigung überflüssig.

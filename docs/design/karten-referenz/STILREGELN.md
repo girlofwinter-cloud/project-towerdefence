@@ -10,8 +10,8 @@ Bilder (vom Menschen am 30.11.2026 als Maßstab gewählt):
 
 ## Weg
 - Ein Band in Kachelbreite mit **dicker dunkler Kontur (`ink`) auf BEIDEN Kanten**, gleich stark auf jeder Seite, in jeder Geraden und Kurve. Nie eine Kante ohne Kontur, nie ein Schatten statt Kontur.
-- Belag mit eigener Textur (Erde mit Wurzeln, Pfützen, Grasfransen; Steinplatten; Kies) und einer feinen gestrichelten Mittelspur. Die Textur liegt ganz innerhalb der Kontur.
-- Ecken rechtwinklig mit leicht gerundeter Außenkante, Innenecke sauber. Keine schrägen Abkürzungen.
+- Natürliche Pfade haben ausgetretenen Belag mit unregelmäßigen Flecken, Kies, Fußspuren oder Wurzeln. Die Textur bleibt innerhalb der Kontur. Gerade Linien, auch durchgezogene oder gestrichelte Mittelspuren, entfallen auf dem gemalten Weg.
+- Die Wegführung folgt dem Raster. Gemalte Ränder sind leicht wellig und unterschiedlich breit, Ecken haben eine gerundete Außenkante und eine saubere Innenkante.
 - Ein- und Ausgang laufen gerade über den Feldrand hinaus bis an den Bildrand. Keine Endkappe, keine Sackgasse im Bild. Der Ausgang endet an der Burg.
 - Brücken und Übergänge (Holzsteg, Torbogen mit Laternen) sitzen quer auf dem Weg, mit eigener Kontur.
 
@@ -22,6 +22,7 @@ Bilder (vom Menschen am 30.11.2026 als Maßstab gewählt):
 
 ## Rand und Deko
 - Großes (Bäume, Kapellen, Gräberfelder, Zäune, Gebäude) steht im Rand oder in Ecken, angeschnitten vom Bildrand. So wirkt die Welt größer als das Feld.
+- Festlandkarten setzen Gelände und Wege über die Spielfläche hinaus fort. Eine umschlossene Inselkulisse gehört zu ausdrücklich als Insel angelegten Karten.
 - Rand dicht und gruppiert (Baumgruppen, Gräberreihen, Büsche mit Augen), die Feldmitte bleibt luftig.
 - Jedes Objekt hat dieselbe Machart: flache Farben, 1 Schatten-/Lichtton, dicke `ink`-Kontur, weiche Bodenschatten.
 - Höchstens 2–3 Hindernisse im Feld, jedes füllt eine ganze Kachel (Fels, Grabhügel, Reifenstapel).
