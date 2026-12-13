@@ -1221,7 +1221,7 @@ body.fs-gate #rotate-hint { display: grid; }
   .help { display: none; }
   #speed { grid-area: 1 / 1; } #pause { grid-area: 1 / 2; }
   #sound { grid-area: 2 / 2; width: 44px; height: 44px; } #sound > svg { width: 32px; height: 32px; }
-  /* B-200/B-326: Home neben dem Auto-Start (rechts unten), damit darüber Platz für die Wellen-Plakette bleibt */
+  /* B-200/B-327: Home neben dem Auto-Start (rechts unten), damit darüber Platz für die Wellen-Plakette bleibt */
   #menu-maps { position: fixed; left: auto; top: auto; right: calc(var(--safe-r) + 44px + 8px); bottom: calc(var(--safe-b) + min(var(--wave-d-max, 104px), calc(var(--side) - var(--safe-r))) + 8px); width: 44px; height: 44px; } #menu-maps > svg { width: 32px; height: 32px; }
   #fullscreen { grid-area: 2 / 1; width: 44px; height: 44px; } #fullscreen > svg { width: 32px; height: 32px; } /* B-178: freie Ecke links neben Ton */
   .sound-pop { right: calc(100% + 8px); top: 0; } /* B-188: links neben den Knöpfen, ganz über dem Feldrand */
@@ -1236,7 +1236,7 @@ body.fs-gate #rotate-hint { display: grid; }
   .wave-btn::after { left: 18px; bottom: 14px; width: calc((100% - 36px) * var(--wave-fill, 0)); }
   #auto-wave { position: absolute; right: 0; bottom: calc(min(var(--wave-d-max, 104px), calc(var(--side) - var(--safe-r))) + 8px); }
   #wave-preview, .map-pick { display: none; }
-  /* B-317/B-326: Plakette rechts zwischen Menüknopf und Auto-Start (nie ins Feld). Ankündigung: dreizeilig, ohne Gegnerzeile,
+  /* B-317/B-327: Plakette rechts zwischen Menüknopf und Auto-Start (nie ins Feld). Ankündigung: dreizeilig, ohne Gegnerzeile,
      Zeichen klein neben der ersten Zeile. Normale Welle: „Nächste Welle“ und die Gegner, bei Bedarf umbrochen. */
   #wave-preview:not(.heavy) .ww-label { font-size: 12px; line-height: 14px; white-space: nowrap; }
   #wave-preview:not(.heavy) .ww-row { flex-wrap: wrap; justify-content: center; height: auto; gap: 0 5px; font-size: 12px; line-height: 15px; }
@@ -1384,7 +1384,7 @@ body.fs-gate #rotate-hint { display: grid; }
   body.on-start.on-shelf .top-buttons { top: 7px; bottom: auto; right: 10px; }
 }
 @media (max-height: 339.98px) and (orientation: landscape) {
-  #wave-preview:not(.heavy) .ww-label { display: none; } /* B-326: sehr niedrig, nur die Gegner */
+  #wave-preview:not(.heavy) .ww-label { display: none; } /* B-327: sehr niedrig, nur die Gegner */
   :root { --wave-d-max: 80px; } /* kleinerer Wellenknopf, damit die Plakette unter den Ton-Knopf passt */
   .wave-btn { font-size: 15px; }
 }

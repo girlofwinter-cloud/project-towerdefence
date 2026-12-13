@@ -857,7 +857,7 @@ export const MAPS = {
   },
   // Manta Bay: zweite Grand-Prix-Strecke, öffnet nach 6 gewonnenen Orten (Mensch 13.12.).
   // Lange Startgerade mit Boxengasse (darunter Lagune, später mit Manta-Dach), enge Haarnadel, zwei Schikanen;
-  // das Kiesbett liegt auf den stärksten Turmplätzen.
+  // das Kiesbett liegt auf den stärksten Turmplätzen und ist hier bebaubar (gravelBuildable, Mensch 13.12.).
   manta: {
     name: 'Manta Bay',
     horde: MANTA_HORDE, // B-319
@@ -872,6 +872,7 @@ export const MAPS = {
     noNightmare: true,
     modifiers: { enemySpeed: 1.25 }, // wie der Grand-Prix-Ring
     greyPath: '#5a5e68', // Weg asphaltgrau, bis das gemalte Bild geladen ist
+    gravelBuildable: true, // Kiesbett ist nur Optik, Türme dürfen darauf
     flagTiles: [[0, 9]], // Wellenfahne unter dem Eingang (liegt in der Boxengasse)
   },
 };
