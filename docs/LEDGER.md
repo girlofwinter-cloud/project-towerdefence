@@ -1431,3 +1431,7 @@ npm test: 1187 grün.
 ## 2026-12-13 · B-311d · Alvas Story-Tafeln (Orchestrator)
 - Ergebnis: vor dem ersten Start und nach dem ersten Sieg erzählt Alva auf der Weltkarte (vorhandene Sprachbox), "Geschichte lesen" in der Ort-Tafel; "Alva aus" schaltet das Automatische ab; im automatisierten Browser nur mit ?geschichte.
 - Tests: npm test 1199/1199, e2e 194/194, Screenshots 1280x800 und 667x375. Offen: Spieltest und Merge (Mensch); Sternziel zeigt "Welle undefined" (Altfehler).
+
+## 2026-12-13 · Story mit mehreren Stimmen (Orchestrator)
+- Entschieden (Mensch): Alva wechselt sich auf den Story-Tafeln mit Bewohnern, Oger-König und Nekromantin ab; kein Kapitän als Sprecher; Gegner anfangs nett, dann bedrohlich.
+- Ergebnis: Brief `docs/design/briefs/story-stimmen.md`, noch keine Spieländerung. Offen: Texte, Porträts, Wende durch die Nekromantin.
