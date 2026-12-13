@@ -836,12 +836,12 @@ Freigegeben am 28.11.2026: als B-249 bis B-252 in `docs/BACKLOG.md` (umnummerier
 - Entschieden 13.12. (Mensch): 8 Kacheln gesperrt; Fahrerlager Normal gebaut (`src/painted-manta-lager.js`).
 - Akzeptanz: Fläche links oben gefüllt; keine Türme auf Zelten oder Transporter, falls gesperrt.
 
-### B-329: Alva als Erzählerin und geführter Einstieg (Lernkarte)
+### B-329: Alva als Erzählerin und geführter Einstieg (Wiese)
 - Status: vorschlag
 - Aufwand: L
-- Idee: Alva, eine junge Kastellanin, begleitet den Spieler durchs ganze Spiel und bringt ihm auf einer neuen, kurzen Lernkarte das Spielen bei, ohne Erklärtexte. Figur gewählt (13.12.): `docs/design/export/erzaehlerin/`. Brief: `docs/design/briefs/kastellan-einstieg.md`.
+- Idee: Alva, eine junge Kastellanin, begleitet den Spieler durchs ganze Spiel und bringt ihm in den ersten Runden auf der Wiese das Spielen bei, ohne Erklärtexte. Figur gewählt (13.12.): `docs/design/export/erzaehlerin/`. Brief: `docs/design/briefs/kastellan-einstieg.md`.
 - Akzeptanzkriterien:
   - Ein neuer Spieler setzt in unter 30 Sekunden ohne Lesen seinen ersten Turm.
-  - Er gewinnt die Lernkarte beim ersten Versuch und spielt danach die Wiese (Spieltest mit einer fremden Person).
-  - Kleinste Version: Alva mit Sprachbox und die drei geführten Schritte (setzen, Welle, ausbauen) auf grauem Weg.
+  - Er gewinnt die Wiese beim ersten Versuch (Spieltest mit einer fremden Person).
+  - Kleinste Version: Alva mit Sprachbox und die drei geführten Schritte (setzen, Welle, ausbauen) auf der Wiese.
   - Neue Texte stehen in einer Textdatei (Vorbereitung Englisch).
