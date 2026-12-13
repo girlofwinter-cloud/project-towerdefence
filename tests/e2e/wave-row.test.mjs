@@ -56,3 +56,41 @@ for (const [width, height] of SIZES) {
     await page.close();
   });
 }
+
+const TOP = ['#menu-maps', '#hud-bar', '.help > summary', '#sound', '#fullscreen', '#speed', '#pause', '.map-pick', '#nm-plaque'];
+// [Name, Karte, Modus, Welle, Gold]: vor Welle 1 steht die Kartenwahl, im Albtraum die Gold-Bedingung in der Leiste
+const TOP_STATES = [['vor Welle 1', 'meadow', 'normal', 0, 99999], ['große Werte', 'ice', 'normal', 17, 99999],
+  ['Albtraum', 'meadow', 'nightmare', 17, 99999], ['Albtraum vor Welle 1', 'ice', 'nightmare', 0, 99999]];
+
+for (const [width, height] of SIZES) {
+  test(`Leiste oben ${width}x${height}: kein Knopf über Leiste oder Knopf, alles im Fenster`, async () => {
+    const page = await browser.newPage({ viewport: { width, height } });
+    await page.goto(url);
+    await enterGame(page);
+    for (const [name, mapId, mode, wave, gold] of TOP_STATES) {
+      await page.evaluate(async ([m, md, w, g]) => {
+        const { createGame } = await import('/src/game.js');
+        Object.assign(window.__game(), createGame({ mapId: m, mode: md, seed: 1 }), { wave: w, gold: g, lives: 999, autoWave: false });
+      }, [mapId, mode, wave, gold]);
+      await page.waitForTimeout(500);
+      assert.equal(await page.locator('#lives').textContent(), '999');
+      const rects = await page.evaluate((list) => list.map((sel) => {
+        const e = document.querySelector(sel);
+        return e && e.checkVisibility() ? { sel, ...e.getBoundingClientRect().toJSON() } : null;
+      }).filter(Boolean), TOP);
+      assert.ok(rects.length >= 6, `${name}: ${rects.length} Teile sichtbar`);
+      for (const [i, a] of rects.entries()) {
+        assert.ok(a.left >= 0 && a.top >= 0 && a.right <= width && a.bottom <= height, `${name}: ${a.sel} ragt aus dem Fenster`);
+        for (const b of rects.slice(i + 1)) assert.ok(!cut(a, b), `${name}: ${a.sel} (bis ${Math.round(a.right)}) über ${b.sel} (ab ${Math.round(b.left)})`);
+      }
+      // der Inhalt der Holzleiste ragt nicht aus ihr heraus
+      const out = await page.locator('#hud-bar').evaluate((hud) => {
+        const h = hud.getBoundingClientRect();
+        return [...hud.querySelectorAll('.hud-item, .gold-goal')].filter((e) => e.checkVisibility())
+          .filter((e) => { const r = e.getBoundingClientRect(); return r.right > h.right + 0.5 || r.left < h.left - 0.5; }).map((e) => e.id);
+      });
+      assert.deepEqual(out, [], name);
+    }
+    await page.close();
+  });
+}

@@ -154,6 +154,14 @@ canvas#game.over-flag { cursor: pointer; } /* Maus über der Wellenfahne */
 /* B-123: Münzen aus der Goldanzeige (unverändert übernommen) */
 .hud-item.gold-gain > b { animation: gold-gain .6s ease-out; }
 @keyframes gold-gain { 30% { transform: scale(1.35); color: #fff6c2; } }
+/* Leiste oben in schmalen Desktopfenstern (main.js fitTopBar): Holzleiste enger, Kartenwahl ohne sichtbare Beschriftung */
+.hud.tight { gap: 6px; padding: 0 10px 0 6px; }
+.hud.tight .num { font-size: 22px; }
+.hud.tight .hud-ico { width: 30px; height: 30px; }
+.hud.tight #gold { min-width: 52px; }
+.hud.tight #wave { min-width: 54px; }
+.hud.tight .gold-goal { margin-left: 0; padding: 0 1px; gap: 0; }
+.hud.tight .gold-goal :is(.gg-text, .gg-state) { display: none; }
 /* B-184/B-193: Gold-Anzeige im Albtraum (Bauvorlage Albtraum-Gold-Anzeige): Holz-Chip mit Zeichen; verpasst = dunkles Holz, Kreuz, „Gold verpasst“ + Bedingung */
 .gold-goal { position: relative; display: inline-flex; flex-direction: row-reverse; align-items: center; gap: 8px; height: 36px; max-width: 320px; padding: 0 14px 0 4px; margin-left: -6px;
   border: 3px solid var(--ink); border-radius: 18px; background: linear-gradient(var(--wood-a), var(--wood-b)); box-shadow: 0 3px 0 rgba(30,15,5,0.45);
@@ -410,6 +418,12 @@ kbd { font: 12px/1.4 ui-monospace, monospace; color: var(--cream); background: r
 body:has(#fullscreen:not([hidden])) .map-pick { right: calc(var(--fr) + 5 * 48px + 4 * 8px + 16px); } /* B-178: fünfter Knopf (Vollbild) */
 .map-pick select { font: 15px var(--display); color: var(--ink); background: #fff3d2; border: 2px solid var(--ink); border-radius: 12px; padding: 3px 6px; max-width: 170px; min-height: 44px; box-sizing: border-box; } /* Tippziel: size-touch-min */
 .map-pick:has(select:disabled) { display: none; } /* nur vor Welle 1 wählbar */
+.map-pick.compact { padding: 0 4px; gap: 0; }
+.map-pick.compact > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.map-pick.compact select { max-width: 138px; }
+.map-pick.nofit { display: none; }
+/* Holzleiste behält ihre Breite, auch wenn sie nach links oder rechts rückt */
+@media (min-width: 760px) and (min-height: 520px), (min-width: 760px) and (orientation: portrait) { #hud-bar { width: max-content; } }
 body.mode-nightmare .map-pick { display: none; } /* B-184: im Albtraum steht dort die Gold-Anzeige; Karte über die Kartenauswahl */
 /* B-185: Testseite: Kartenwahl auch im Albtraum (zurück auf Normal), dann unten rechts statt neben der Gold-Anzeige. Handy quer bleibt ohne. */
 @media (min-height: 520px), (orientation: portrait) {

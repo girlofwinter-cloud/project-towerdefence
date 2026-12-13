@@ -4781,7 +4781,7 @@ describe('B-316 Karten-Horde: Randfälle', () => {
 });
 
 // ---------- B-317: Warnung vor Sonderwellen, Gold-Nachschub in der Eiswelt ----------
-import { waveWarningView, wavePlaqueView, supplyText, waveBannerStep, bannerSpot, bannerAreas } from '../src/hud.js';
+import { topBarLayout, waveWarningView, wavePlaqueView, supplyText, waveBannerStep, bannerSpot, bannerAreas } from '../src/hud.js';
 import { WAVE_BANNER } from '../src/config.js';
 describe('B-317 Nachschub und Warnung', () => {
   test('Banner: einmal je Spiel und Sonderwelle, läuft ab, steht in der Pause', () => {
@@ -4971,7 +4971,7 @@ describe('B-317 Nachschub und Warnung', () => {
 });
 
 // ---------- B-318: Sonderwellen je Spiel aus einem Vorrat ----------
-import { hordeDraw, hordeSupply } from '../src/config.js';
+import { hordeDraw, hordeSupply, TOP_BAR } from '../src/config.js';
 import { waveGold } from '../src/test-tools.js';
 describe('B-318 Sonderwellen-Vorrat', () => {
   const names = (id, seed) => hordeDraw(id, seed).map((e) => e.name);
@@ -5212,5 +5212,20 @@ describe('B-317/B-319 Randfälle (Tester)', () => {
         }
       }
     }
+  });
+});
+
+describe('Leiste oben in schmalen Fenstern (topBarLayout)', () => {
+  const base = { width: 1280, hudLeft: 209, btnRight: 209, hudW: 421, btnW: 272 };
+
+  test('mit genug Platz bleibt alles stehen', () => {
+    assert.deepEqual(topBarLayout(base), { hudLeft: 209, btnRight: 209, fits: true });
+  });
+
+  test('erst rücken die Knöpfe nach rechts, dann die Leiste nach links, nie unter den Platz des Home-Knopfs', () => {
+    assert.deepEqual(topBarLayout({ ...base, width: 1000, hudLeft: 150, btnRight: 150 }), { hudLeft: 150, btnRight: 149, fits: true });
+    assert.deepEqual(topBarLayout({ ...base, width: 800, hudLeft: 100, btnRight: 100 }), { hudLeft: 95, btnRight: TOP_BAR.edge, fits: true });
+    const full = topBarLayout({ ...base, width: 760, hudLeft: 100, btnRight: 100, pickW: 152 });
+    assert.deepEqual(full, { hudLeft: TOP_BAR.menuRoom, btnRight: TOP_BAR.edge, fits: false });
   });
 });
