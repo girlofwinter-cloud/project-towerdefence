@@ -5,6 +5,7 @@ import { storyPages, beforeStory, dueStory, readStory, nextStoryPage, storyLine,
 import { emptyProgress, sanitizeProgress, markStoryDue, markStorySeen } from '../src/progress.js';
 import { SPEAKERS, WORLD_STORY, WORLD_TURN } from '../src/world-story.js';
 import { ALVA } from '../src/config.js';
+import { cardView } from '../src/world-view.js';
 
 test('B-311d: jeder Text passt satzweise auf Seiten, nichts geht verloren', () => {
   for (const [id, texts] of Object.entries(WORLD_STORY)) {
@@ -84,4 +85,10 @@ test('Story-Stimmen: „Geschichte lesen“ wechselt die Sprecher wie die Tafeln
   assert.deepEqual(speakersOf(talk), talk.pages.map((_, i) => (i < first ? 'oger' : 'alva')));
   assert.equal(storyLine(talk).mood, 'gemuetlich');
   assert.equal(storyLine({ ...talk, page: first }).mood, ALVA.story.mood.read);
+});
+
+test('Story-Stimmen: die Vorschau der Ort-Tafel nennt die Stimme', () => {
+  const line = (id) => cardView(emptyProgress(), id, { allOpen: true }).line;
+  assert.equal(line('ice'), 'Oger-König: Hallo, kleines Tor!');
+  assert.ok(line('meadow').startsWith('Alva: '));
 });

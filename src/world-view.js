@@ -3,6 +3,7 @@
 import { WORLD_ROUTE, WORLD_FREE, WORLD_VIEW, MAPS, MAX_WAVES, maxWavesFor, STAR_LIVES_SHARE, BADGE_TIERS } from './config.js';
 import { mapProgress, isSiteOpen, nextSite, routeStars, isNightmareUnlocked, nightmareProgress, endlessUnlocked, badgeCount, BADGE_MAX, NIGHTMARE_MAP_ORDER, ENDLESS_MAP_ORDER, hasPlayed, hasPlayedAny } from './progress.js';
 import { WORLD_STORY } from './world-story.js';
+import { speakerView } from './story-talk.js';
 
 const MAX_STARS = STAR_LIVES_SHARE.length;
 // Untertitel der Ort-Tafel (UI-Text)
@@ -12,6 +13,11 @@ export const WORLD_SUB = {
   xmas: 'Insel Tannenlicht', race: 'Bonus-Karte im Südmeer', manta: 'Bonus-Karte in der Mantabucht',
 };
 const firstSentence = (text) => String(text ?? '').match(/^.*?[.!?](?=\s|$)/)?.[0] ?? '';
+// Vorschau der Ort-Tafel: erster Satz mit dem Namen der Stimme davor
+const teaser = (id) => {
+  const sentence = firstSentence(WORLD_STORY[id]?.before);
+  return sentence && `${speakerView(WORLD_STORY[id].voices?.before?.speaker).name}: ${sentence}`;
+};
 
 // Alle Orte mit Zustand: status 'done' | 'open' | 'locked' (Hauptweg), 'event', 'bonus' | 'locked' (Special).
 // allOpen: Testseite bzw. Code-Schalter (alles offen).
@@ -117,7 +123,7 @@ export function cardView(progress, id, { allOpen = false, endlessReady = false, 
   if (act === 2) {
     const nm = nightmareProgress(progress, id);
     const state = !open ? place.tag : nm.bestWave > 0 ? `Beste Welle ${nm.bestWave} / ${MAX_WAVES}` : 'Noch nicht gespielt';
-    const line = open ? firstSentence(WORLD_STORY[id]?.before)
+    const line = open ? teaser(id)
       : NIGHTMARE_MAP_ORDER.includes(id) ? `Hol in Akt I ${MAX_STARS} Sterne auf ${name}, dann weicht der Fluch.` : `${name} hat keinen Albtraum.`;
     return { act, id, name, sub: WORLD_SUB[id] ?? '', stars, status, state, line, open, play: open ? 'Spielen' : 'Gesperrt',
       nightmare: open ? { badge: stars, bestWave: nm.bestWave } : null, endless: null };
@@ -132,7 +138,7 @@ export function cardView(progress, id, { allOpen = false, endlessReady = false, 
         : status === 'bonus' ? 'Bonus-Karte' : status === 'event' ? 'Event, immer offen' : 'Noch nicht gespielt';
   const main = world.places.filter((p) => p.type === 'route');
   const before = main[main.indexOf(place) - 1];
-  const line = !open && before ? `Gewinne ${before.name}, dann lichtet sich der Nebel.` : firstSentence(WORLD_STORY[id]?.before);
+  const line = !open && before ? `Gewinne ${before.name}, dann lichtet sich der Nebel.` : teaser(id);
   let nightmare = null;
   if (open && NIGHTMARE_MAP_ORDER.includes(id) && (allOpen || isNightmareUnlocked(progress, id))) {
     const nm = nightmareProgress(progress, id);
