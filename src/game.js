@@ -155,7 +155,7 @@ export function createGame({ mapId, mode, seed, ...overrides } = {}) {
     obstacles: new Set([...(MAPS[id].obstacles || []), ...(nightmare ? MAPS[id].nightmareObstacles || [] : [])].map(([c, r]) => `${c},${r}`)), // B-299: nightmareObstacles nur im Albtraum; Bäume/Felsen (kein Weg)
     water: new Set((MAPS[id].water || []).map(([c, r]) => `${c},${r}`)), // B-104: Fluss und See (nicht bebaubar)
     lava: new Set((MAPS[id].lava || []).map(([c, r]) => `${c},${r}`)), // B-030: Lavafluss und Lavatümpel (nicht bebaubar)
-    gravel: new Set((MAPS[id].gravel || []).map(([c, r]) => `${c},${r}`)), // Kiesbett der Rennstrecke (nicht bebaubar)
+    gravel: new Set(((!MAPS[id].gravelBuildable && MAPS[id].gravel) || []).map(([c, r]) => `${c},${r}`)), // Kiesbett der Rennstrecke (nicht bebaubar, außer gravelBuildable)
     flagTiles: new Set((MAPS[id].flagTiles || []).map(([c, r]) => `${c},${r}`)), // Wellenfahne ragt ins Feld (nicht bebaubar)
     sea: new Set((MAPS[id].sea || []).map(([c, r]) => `${c},${r}`)), // B-298: Meer der Küstenwache (Boote)
     boatWater: !!MAPS[id].boatWater, // B-298: Gegner im Wasser nur für Türme mit hitsWater
