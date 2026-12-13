@@ -1381,3 +1381,7 @@ Erststart-Hinweis auf /test.html abgeschaltet. Offen: Probespiel, echtes Handy; 
 - Ergebnis: Poki-Analyse (abgelehnt wegen Exklusivität, Ziel Steam); drei Grundlagen: Einstieg, leichte erste Karte, Englisch.
 - /grillme: Brief `docs/design/briefs/kastellan-einstieg.md`, Idee B-329 in IDEEN.md, V2 als Frau.
 - Offen: /design Figur V1+V2, danach grauer Weg der Lernkarte.
+
+## 2026-12-13 · designer · Erzählerin gewählt (B-329)
+- Sechs Entwürfe in Claude Design; kleine Porträts und alter Kastellan verworfen. Gewählt: Alva von Codex (neue Fassung), Hände und Malweise klar am besten.
+- Gesichert in `docs/design/export/erzaehlerin/`, Brief, Ideen und Index angepasst. Kein Spielcode. Offen: Ausdrücke besorgt/jubelnd, Gesicht während Wellen.
