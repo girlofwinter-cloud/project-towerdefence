@@ -47,4 +47,4 @@ Der Spieler ist der neue Feldherr des Lindenreichs. Alva ist Kastellanin der Bur
 - Bestehende Spielstände: Vorschlag ist, die Führung nur zu zeigen, wenn die Wiese noch nie gewonnen wurde.
 
 ## Nächster Schritt
-Geführter Einstieg auf der Wiese, zuerst die Bauvorlage für die Sprachbox. Figur mit drei Ausdrücken liegt in `docs/design/export/erzaehlerin/`; die Wiese ist leichter und hat 12 Wellen (PR #369, #371).
+Geführter Einstieg auf der Wiese nach `docs/design/elemente/Overlay-Einstieg-Sprachbox.md` (Bauvorlage für die Sprachbox liegt vor). Figur mit drei Ausdrücken liegt in `docs/design/export/erzaehlerin/`; die Wiese ist leichter und hat 12 Wellen (PR #369, #371).

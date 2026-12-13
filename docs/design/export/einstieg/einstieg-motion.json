@@ -1,0 +1,10 @@
+{
+  "boxEin": { "dauerS": 0.22, "verzoegerungS": 0.06, "vonY": 16, "vonDeckkraft": 0, "easing": "ease-out" },
+  "figurEin": { "dauerS": 0.28, "vonX": -24, "vonDeckkraft": 0, "easing": "ease-out" },
+  "aus": { "dauerS": 0.18, "nachY": 12, "nachDeckkraft": 0, "easing": "ease-in" },
+  "ausdruckWechsel": { "dauerS": 0.15, "art": "Ueberblenden zweier deckungsgleicher img" },
+  "pfeil": { "breite": 52, "hoehe": 62, "handy": [40, 48], "abstandZielPx": 6, "hubPx": 9, "periodeS": 0.9 },
+  "welle": { "periodeS": 1.4, "skalaVon": 1, "skalaBis": 1.6, "deckkraftVon": 0.9, "deckkraftBis": 0 },
+  "anstupser": { "dauerS": 0.4, "skala": 1.25, "ausloeser": "Tipp auf Gesperrtes" },
+  "reducedMotion": { "einAusDauerS": 0.15, "nurDeckkraft": true, "pfeil": "steht", "welle": "aus" }
+}
