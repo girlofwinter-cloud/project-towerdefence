@@ -24,7 +24,8 @@ const [M0, M1] = MAP_ORDER;
 const LAST = NIGHTMARE_MAP_ORDER.at(-1); // B-266: letzte Karte mit Albtraum (seit B-277 der Ring)
 const PROGRESS = {
   maps: Object.fromEntries(MAP_ORDER.map((id) => [id, { bestWave: MAX_WAVES, stars: 3 }])),
-  nightmare: { [M0]: { bestWave: MAX_WAVES, badge: 3 }, [M1]: { bestWave: MAX_WAVES, badge: 2 } },
+  actTwoSeen: true,
+  nightmare: Object.fromEntries(NIGHTMARE_MAP_ORDER.slice(0, -1).map((id, i) => [id, { bestWave: MAX_WAVES, badge: i === 1 ? 2 : 3 }])),
 };
 async function open(viewport) {
   const ctx = await browser.newContext({ viewport, reducedMotion: 'reduce' });
@@ -51,7 +52,7 @@ test('B-184 1280x800: Umschalter, Abzeichen, Albtraum-Start und Gold-Chip in Sol
   const { ctx, page, errors } = await open({ width: 1280, height: 800 });
   assert.match(await page.locator('#start-screen').getAttribute('class'), /act2/);
   assert.equal(await page.locator(AKT2).getAttribute('aria-checked'), 'true');
-  assert.equal(await page.locator('.badge-count').getAttribute('aria-label'), 'Abzeichen 5 / 30'); // B-326: 10 Karten mit Albtraum
+  assert.equal(await page.locator('.badge-count').getAttribute('aria-label'), `Abzeichen ${(NIGHTMARE_MAP_ORDER.length - 1) * 3 - 1} / 30`); // B-326: 10 Karten mit Albtraum
   for (const b of await page.locator('.world-acts button').all()) { const r = await b.boundingBox(); assert.ok(r.width >= 44 && r.height >= 44); }
   assert.equal(await page.locator('.world-place:not(.st-locked)').count(), NIGHTMARE_MAP_ORDER.length, 'jeder Albtraum offen');
   assert.equal(await page.locator('.world-place:not(.st-locked) .wp-stars svg').count(), NIGHTMARE_MAP_ORDER.length * 3, 'je Ort drei Abzeichen');

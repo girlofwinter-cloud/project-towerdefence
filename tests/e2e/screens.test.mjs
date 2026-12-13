@@ -45,7 +45,7 @@ const game = (page) => page.evaluate(() => { const s = window.__game(); return {
 
 // Wiese mit 2 Sternen: Eiswelt offen (und vorgewählt), der Ort dahinter verdeckt, Albtraum überall gesperrt
 const TWO_STARS = { maps: { meadow: { bestWave: MAX_WAVES, stars: 2 } } };
-const ALL_WON = { maps: Object.fromEntries(MAP_ORDER.map((id) => [id, { bestWave: MAX_WAVES, stars: 3 }])) };
+const ALL_WON = { maps: Object.fromEntries(MAP_ORDER.map((id) => [id, { bestWave: MAX_WAVES, stars: 3 }])), actTwoSeen: true };
 const place = (id) => `.world-place[data-map="${id}"]`;
 const current = (page) => page.locator('.world-place.current').getAttribute('data-map');
 const shown = (page) => page.isVisible('#start-screen');
@@ -98,7 +98,7 @@ test('B-311c Start: alle Orte, HUD verborgen, Ton erreichbar, Esc schließt das 
 
 for (const [w, h, touch] of [[1280, 800, false], [1366, 768, false], [1024, 768, false], [844, 390, true], [740, 360, true], [667, 375, true]]) {
   test(`B-311c ${w}x${h}: Orte und Kopf im Fenster ohne Überlappung, Tippziele >= 44, kein Scrollen, Tafel passt (Akt I und II)`, async () => {
-    const { ctx, page, errors } = await open({ width: w, height: h }, TWO_STARS, touch ? { hasTouch: true, isMobile: true } : {}, { card: false });
+    const { ctx, page, errors } = await open({ width: w, height: h }, ALL_WON, touch ? { hasTouch: true, isMobile: true } : {}, { card: false });
     for (const act of [1, 2]) {
       await page.click(`.world-acts [data-act="${act}"]`);
       assert.deepEqual(await audit(page), [], `Akt ${act}`);
@@ -146,30 +146,85 @@ test('B-311c Goldverlauf nur am „Spielen“-Knopf und am gewählten Akt (Akt I
   await ctx.close();
 });
 
-test('B-311c Akt II ohne Fortschritt ansehbar: alle Orte verdeckt und nicht startbar, Hinweis „3 Sterne nötig“, zurück zu Akt I', async () => {
-  const { ctx, page, errors } = await open(undefined, null, {}, { card: false });
+for (const [width, height] of [[1280, 800], [844, 390]]) {
+  test(`Akt II bleibt bei unvollständiger Kampagne verborgen (${width}x${height})`, async () => {
+    const progress = { maps: { meadow: { bestWave: MAX_WAVES, stars: 3 } } };
+    const { ctx, page, errors } = await open({ width, height }, progress, {}, { card: false });
+    assert.equal(await page.locator('.world-acts [data-act="2"]').isVisible(), false);
+    assert.equal(await page.getByRole('dialog', { name: 'Der Fluch erwacht' }).isVisible(), false);
+    assert.deepEqual(errors, []);
+    await ctx.close();
+  });
+
+  test(`Abschluss der alten Kampagne zeigt den Übergang und öffnet Akt II dauerhaft (${width}x${height})`, async () => {
+    const { ctx, page, errors } = await open({ width, height }, { maps: ALL_WON.maps }, {}, { card: false });
+    const dialog = page.getByRole('dialog', { name: 'Der Fluch erwacht' });
+    await dialog.waitFor({ state: 'visible' });
+    // Der Übergang muss durch seine Schritte gehen, bevor Akt II erscheint.
+    for (let i = 0; i < 20 && await dialog.isVisible(); i++) {
+      const finish = dialog.getByRole('button', { name: 'Zu Akt II' });
+      if (await finish.isVisible()) await finish.click();
+      else await dialog.locator('button').last().click();
+    }
+    assert.equal(await dialog.isVisible(), false);
+    assert.equal(await page.locator('.world-acts [data-act="2"]').getAttribute('aria-checked'), 'true');
+    assert.equal(await page.locator(`${place(M0)}.st-locked`).count(), 0);
+    assert.equal(await page.locator(`${place(M1)}.st-locked`).count(), 1);
+    for (const bonus of WORLD_ROUTE.filter((entry) => entry.type === 'special' && entry.bonusAfter)) {
+      assert.equal(await page.locator(`${place(bonus.map)}.st-locked`).count(), 0, `Bonusort ${bonus.map} durch normale Siege offen`);
+    }
+    assert.equal(await page.evaluate((k) => JSON.parse(localStorage.getItem(k)).actTwoSeen, PROGRESS_KEY), true);
+    await page.click('.world-acts [data-act="1"]');
+    await page.click('.world-acts [data-act="2"]');
+    await page.reload();
+    await page.waitForSelector('#start-screen:not([hidden]) .world-place.current');
+    assert.equal(await dialog.isVisible(), false, 'Szene erscheint nach Neuladen nicht erneut');
+    assert.equal(await page.locator('.world-acts [data-act="2"]').isVisible(), true);
+    assert.deepEqual(errors, []);
+    await ctx.close();
+  });
+}
+
+test('Akt II: Wiese startet im Albtraum, nächster Ort bleibt gesperrt', async () => {
+  const { ctx, page, errors } = await open(undefined, ALL_WON, {}, { card: false });
   await page.click('.world-acts [data-act="2"]');
-  assert.equal(await page.locator('.world-acts [data-act="2"]').getAttribute('aria-checked'), 'true');
-  assert.equal(await page.locator('.world-place.st-locked').count(), WORLD_ROUTE.length);
-  await page.click(place(M0));
-  await page.waitForSelector('#world-card:not([hidden])');
-  assert.equal(await page.locator('.book-play').isDisabled(), true);
-  assert.match(await text(page, '#world-card'), /3 Sterne nötig/);
-  await page.keyboard.press('Enter');
-  assert.equal(await shown(page), true, 'startet nicht');
-  await page.click('.world-acts [data-act="1"]');
-  assert.equal(await page.locator('#world-card').isVisible(), false);
-  assert.equal(await page.locator(`${place(M0)}.st-locked`).count(), 0);
+  assert.equal(await page.locator(`${place(M1)}.st-locked`).count(), 1);
+  await enterGame(page, M0);
+  assert.deepEqual(await game(page), { mapId: M0, wave: 0, status: 'playing', mode: 'nightmare' });
   assert.deepEqual(errors, []);
   await ctx.close();
 });
 
-test('B-311c Akt II: mit 3 Sternen startet „Spielen“ den Albtraum, andere Orte bleiben verdeckt', async () => {
-  const { ctx, page, errors } = await open(undefined, { maps: { meadow: { bestWave: MAX_WAVES, stars: 3 } } }, {}, { card: false });
+test('Letzter Sieg der normalen Route erzählt erst den Sieg und dann die Wende', async () => {
+  const route = WORLD_ROUTE.filter((entry) => entry.type === 'route');
+  const last = route.at(-1).map;
+  const maps = Object.fromEntries(route.slice(0, -1).map(({ map }) => [map, { bestWave: MAX_WAVES, stars: 1 }]));
+  const { ctx, page, errors } = await open(undefined, { maps, seenStory: [`${last}:before`] }, {}, { card: false });
+  await page.goto(new URL('?geschichte', url).href);
+  await enterGame(page, last);
+  await page.evaluate((wave) => { Object.assign(window.__game(), { wave, lives: 5, status: 'won' }); }, maxWavesFor(last));
+  await page.waitForSelector('#overlay:not([hidden]) .end-card');
+  assert.equal(await page.locator('#restart').textContent(), 'Weiter');
+  await page.click('#restart');
+  const victory = page.getByRole('dialog', { name: 'Geschichte', exact: true });
+  await victory.waitFor({ state: 'visible' });
+  assert.equal(await page.locator('.world-acts').isVisible(), false);
+  await victory.locator('.alva-skip').click();
+  await page.getByRole('dialog', { name: 'Der Fluch erwacht' }).waitFor({ state: 'visible' });
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test('Akt II: alte Abzeichen öffnen die Route und Bonusorte, letzte Welle ohne Abzeichen ist kein Sieg', async () => {
+  const route = WORLD_ROUTE.filter((entry) => entry.type === 'route');
+  const bonus = WORLD_ROUTE.find((entry) => entry.type === 'special' && entry.bonusAfter === 3);
+  const nightmare = Object.fromEntries(route.slice(0, 3).map(({ map }) => [map, { bestWave: MAX_WAVES, badge: 1 }]));
+  nightmare[route[3].map] = { bestWave: MAX_WAVES, badge: 0 };
+  const { ctx, page, errors } = await open(undefined, { ...ALL_WON, nightmare }, {}, { card: false });
   await page.click('.world-acts [data-act="2"]');
-  assert.equal(await page.locator(`${place('ice')}.st-locked`).count(), 1);
-  await enterGame(page, M0);
-  assert.deepEqual(await game(page), { mapId: M0, wave: 0, status: 'playing', mode: 'nightmare' });
+  assert.equal(await page.locator(`${place(route[3].map)}.st-locked`).count(), 0, 'nächster Ort offen');
+  assert.equal(await page.locator(`${place(route[4].map)}.st-locked`).count(), 1, 'letzte Welle ohne Abzeichen zählt nicht als Sieg');
+  assert.equal(await page.locator(`${place(bonus.map)}.st-locked`).count(), 0, 'Bonus nach drei Siegen offen');
   assert.deepEqual(errors, []);
   await ctx.close();
 });
@@ -200,7 +255,7 @@ test('B-311c Tastatur: Pfeile wählen den Ort, Enter öffnet die Tafel und start
 
 test('B-311c Öffnen: zuletzt gespielter 6. Ort ist vorgewählt und im Fenster, der Aktwechsel behält ihn', async () => {
   const last = MAP_ORDER[5];
-  const { ctx, page, errors } = await open(undefined, { ...ALL_WON, lastMap: last });
+  const { ctx, page, errors } = await open(undefined, { ...ALL_WON, lastMap: last, nightmare: Object.fromEntries(MAP_ORDER.map((id) => [id, { bestWave: MAX_WAVES, badge: 1 }])) });
   assert.equal(await current(page), last);
   assert.ok(inView(await rect(page, `${place(last)} .wp-plate`), 1280, 800));
   await page.click('.world-acts [data-act="2"]');
@@ -210,7 +265,7 @@ test('B-311c Öffnen: zuletzt gespielter 6. Ort ist vorgewählt und im Fenster, 
 });
 
 test('B-311c reduced motion: Ring am nächsten Ort pulsiert nicht, Effektebene steht', async () => {
-  const { ctx, page, errors } = await open(undefined, TWO_STARS, { reducedMotion: 'reduce' }, { card: false });
+  const { ctx, page, errors } = await open(undefined, ALL_WON, { reducedMotion: 'reduce' }, { card: false });
   const frame = () => page.locator('.world-fx').evaluate((c) => c.toDataURL());
   for (const act of [1, 2]) {
     await page.click(`.world-acts [data-act="${act}"]`);

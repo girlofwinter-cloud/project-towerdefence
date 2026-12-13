@@ -89,6 +89,7 @@ export function sanitizeProgress(raw) {
   const isObj = raw && typeof raw === 'object' && !Array.isArray(raw);
   if (isObj && MAP_ORDER.includes(raw.lastMap)) progress.lastMap = raw.lastMap;
   if (isObj && typeof raw.towerBuilt === 'boolean') progress.towerBuilt = raw.towerBuilt; // B-313
+  if (isObj && raw.actTwoSeen === true) progress.actTwoSeen = true;
   if (isObj && raw.tutorialDone === true) progress.tutorialDone = true; // B-329a
   if (isObj && Array.isArray(raw.seenEnemies)) { // B-329b
     const seen = Object.keys(ENEMY_TYPES).filter((type) => raw.seenEnemies.includes(type));
@@ -145,6 +146,7 @@ function sanitizeNightmare(raw, progress) {
     // B-183: Abzeichen auf 0..3 begrenzen, ungültige Werte zählen als keins
     const badge = isCount(entry.badge) ? Math.min(BADGE_TIERS.length, Math.floor(entry.badge)) : 0;
     if (badge > 0) progress.nightmare[id].badge = badge;
+    if (entry.won === true) progress.nightmare[id].won = true;
   }
 }
 
@@ -245,9 +247,6 @@ export function endlessUnlocked(progress, mapId) {
 // Geheimer Code (secret.js): setNightmareOpenAll(true) öffnet den Albtraum aller Karten, ohne den Fortschritt zu ändern.
 let nightmareOpenAll = false;
 export function setNightmareOpenAll(on) { nightmareOpenAll = !!on; }
-export function isNightmareUnlocked(progress, mapId) {
-  return NIGHTMARE_MAP_ORDER.includes(mapId) && (nightmareOpenAll || mapProgress(progress, mapId).stars >= STAR_LIVES_SHARE.length);
-}
 
 // Kapitel-Freischaltung (05.12.): Kapitel 1 ist immer offen, jedes weitere, sobald jede Karte des vorigen Kapitels
 // im Normalmodus mindestens 1 Stern hat. Im offenen Kapitel sind alle Karten frei. bookIndex zählt ab 0.
@@ -291,6 +290,45 @@ export function isMapOpen(progress, mapId, allOpen = ALL_MAPS_OPEN) {
 // Alles wird aus den Sternen berechnet, alte Spielstände brauchen keine Umstellung.
 const hasStar = (progress, mapId) => mapProgress(progress, mapId).stars > 0;
 const routeSites = (route) => route.filter((s) => s.type === 'route');
+
+export function canEnterActTwo(progress, allOpen = ALL_MAPS_OPEN) {
+  return allOpen || nightmareOpenAll || progress.actTwoSeen === true;
+}
+
+export function actTwoTurnPending(progress, route = WORLD_ROUTE) {
+  const main = routeSites(route);
+  return progress.actTwoSeen !== true && main.length > 0 && main.every((s) => hasStar(progress, s.map));
+}
+
+export function markActTwoSeen(progress) {
+  if (!actTwoTurnPending(progress)) return false;
+  progress.actTwoSeen = true;
+  return true;
+}
+
+// Alte Abzeichen belegen einen Sieg. Ein Wellenrekord kann auch aus einer Niederlage stammen.
+export function hasNightmareWin(progress, mapId) {
+  const { won, badge } = nightmareProgress(progress, mapId);
+  return won === true || badge > 0;
+}
+
+const nightmareRoute = (route) => routeSites(route).filter((s) => NIGHTMARE_MAP_ORDER.includes(s.map));
+
+export function isNightmareUnlocked(progress, mapId, route = WORLD_ROUTE, allOpen = ALL_MAPS_OPEN) {
+  if (!NIGHTMARE_MAP_ORDER.includes(mapId) || !canEnterActTwo(progress, allOpen)) return false;
+  if (allOpen || nightmareOpenAll) return true;
+  const site = route.find((s) => s.map === mapId);
+  if (!site) return false;
+  if (site.type !== 'route') return isSiteOpen(progress, mapId, route, allOpen);
+  const main = nightmareRoute(route);
+  const i = main.indexOf(site);
+  return i === 0 || hasNightmareWin(progress, mapId) || hasNightmareWin(progress, main[i - 1].map);
+}
+
+export function nextNightmareSite(progress, route = WORLD_ROUTE, allOpen = ALL_MAPS_OPEN) {
+  return nightmareRoute(route).find((s) => !hasNightmareWin(progress, s.map)
+    && isNightmareUnlocked(progress, s.map, route, allOpen))?.map ?? null;
+}
 
 // Hauptweg: erster Ort, selbst gewonnen oder Vorgänger gewonnen. Ein eigener Stern hält den Ort immer offen,
 // damit später eingefügte Orte nichts wieder sperren.
@@ -376,7 +414,7 @@ export const BADGE_MAX = NIGHTMARE_MAP_ORDER.length * BADGE_TIERS.length;
 // Trägt ein Spielende ein (verändert progress). Rekord und Sterne werden nie schlechter.
 // Rückgabe: newRecord (Wellenrekord verbessert), newStars (Sterne verbessert), unlockedMap (erste Karte eines neu
 // freigeschalteten Kapitels oder null), unlockedBook (Index dieses Kapitels, nur wenn eins neu offen ist).
-// mode 'nightmare' (B-182): nur der Albtraum-Rekord zählt; keine Sterne, keine Freischaltung, Normal-Stand bleibt.
+// mode 'nightmare' (B-182): Rekorde und Siege zählen getrennt vom Normalmodus.
 // B-183: mit goldOk (true/false, Ergebnis von checkGoldCondition) wird im Albtraum auch das Abzeichen bewertet;
 // maxLives = Höchstleben des Spiels (Standard NIGHTMARE.lives), noLoss = kein Leben im Spiel verloren (optional).
 // Rückgabe dann zusätzlich newBadge (neu erreichte Stufe oder 0).
@@ -387,7 +425,7 @@ export function recordResult(progress, { mapId, status, wave, lives, mode, goldO
   if (mode === 'endless') return recordEndless(progress, mapId, wave, retried === true);
   if (mode === 'nightmare') {
     const badge = typeof goldOk === 'boolean' ? nightmareBadgeFor(status, lives, maxLives, goldOk, noLoss) : null;
-    return recordNightmare(progress, mapId, wave, badge);
+    return recordNightmare(progress, mapId, wave, badge, status === 'won');
   }
   const old = mapProgress(progress, mapId);
   const nextBook = chainNext(bookIndexOf(mapId)) ?? BOOK_MAPS.length; // Event-Karte oder letztes Kapitel: kein nächstes
@@ -405,12 +443,13 @@ export function recordResult(progress, { mapId, status, wave, lives, mode, goldO
 }
 
 // badge: Stufe dieses Spiels (B-183) oder null (nicht bewertet); das gespeicherte Abzeichen wird nie schlechter.
-function recordNightmare(progress, mapId, wave, badge) {
+function recordNightmare(progress, mapId, wave, badge, won) {
   const old = nightmareProgress(progress, mapId);
   const reached = isCount(wave) ? Math.floor(wave) : 0;
   const entry = { ...old, bestWave: Math.max(old.bestWave, reached) };
   const oldBadge = old.badge ?? 0;
   if (badge > oldBadge) entry.badge = badge;
+  if (won && !entry.badge) entry.won = true;
   progress.nightmare ??= {};
   progress.nightmare[mapId] = entry;
   const res = { newRecord: entry.bestWave > old.bestWave, newStars: false, unlockedMap: null };

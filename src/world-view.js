@@ -1,7 +1,7 @@
 // B-311c: Weltkarte, reine Ansichtsdaten (ohne DOM, in Node testbar): Zustand je Ort, Lage auf dem Bildschirm, Ort-Tafel.
 // Maße aus WORLD_VIEW (config.js), Bauvorlage docs/design/elemente/Start-Weltkarte.md.
 import { WORLD_ROUTE, WORLD_FREE, WORLD_VIEW, MAPS, MAX_WAVES, maxWavesFor, STAR_LIVES_SHARE, BADGE_TIERS } from './config.js';
-import { mapProgress, isSiteOpen, nextSite, routeStars, isNightmareUnlocked, nightmareProgress, endlessUnlocked, badgeCount, BADGE_MAX, NIGHTMARE_MAP_ORDER, ENDLESS_MAP_ORDER, hasPlayed, hasPlayedAny } from './progress.js';
+import { mapProgress, isSiteOpen, nextSite, routeStars, canEnterActTwo, isNightmareUnlocked, nextNightmareSite, hasNightmareWin, nightmareProgress, endlessUnlocked, badgeCount, BADGE_MAX, NIGHTMARE_MAP_ORDER, ENDLESS_MAP_ORDER, hasPlayed, hasPlayedAny } from './progress.js';
 import { WORLD_STORY } from './world-story.js';
 import { speakerView } from './story-talk.js';
 
@@ -43,32 +43,43 @@ export function worldView(progress, { allOpen = false, route = WORLD_ROUTE, act 
   return { act: 1, places, free: WORLD_FREE, segments, next, stars: routeStars(progress, route) };
 }
 
-// Ob der Albtraum eines Orts startbar ist (Regel wie bisher: Ort offen und isNightmareUnlocked)
-const nightOpen = (progress, id, route, allOpen) => NIGHTMARE_MAP_ORDER.includes(id)
-  && (allOpen || (isSiteOpen(progress, id, route, allOpen) && isNightmareUnlocked(progress, id)));
+function nightmareLock(progress, site, route, allOpen) {
+  if (!NIGHTMARE_MAP_ORDER.includes(site.map)) return { tag: 'Kein Albtraum', line: `${MAPS[site.map].name} hat keinen Albtraum.` };
+  if (!canEnterActTwo(progress, allOpen)) return { tag: 'Akt II gesperrt', line: 'Schließe den Hauptweg von Akt I ab und erlebe die Wende.' };
+  if (site.type === 'special') return { tag: 'Bonus gesperrt', line: `Öffnet nach ${site.bonusAfter} Siegen auf dem Hauptweg in Akt I.` };
+  const main = route.filter((s) => s.type === 'route' && NIGHTMARE_MAP_ORDER.includes(s.map));
+  const previous = main[main.indexOf(site) - 1];
+  return { tag: 'Noch im Fluchnebel', line: previous ? `Gewinne den Albtraum auf ${MAPS[previous.map].name}.` : 'Noch gesperrt.' };
+}
 
-// Akt II: ganze Nachtkarte immer ansehbar, verdeckt sind nur die Karten ohne offenen Albtraum. stars = Abzeichen-Stufe.
+// Akt II: die Nachtkarte folgt den Siegen auf dem Hauptweg. stars = Abzeichen-Stufe.
 function nightView(progress, { allOpen, route }) {
+  const next = nextNightmareSite(progress, route, allOpen);
   const places = route.map((site) => {
     const id = site.map;
     const name = MAPS[id].name;
-    const open = nightOpen(progress, id, route, allOpen);
+    const open = isNightmareUnlocked(progress, id, route, allOpen);
     const badge = open ? nightmareProgress(progress, id).badge ?? 0 : 0;
-    const tag = open ? null : NIGHTMARE_MAP_ORDER.includes(id) ? `${MAX_STARS} Sterne nötig` : 'Kein Albtraum';
-    const label = open ? `${name}, Albtraum, ${badge > 0 ? `Abzeichen ${BADGE_TIERS[badge - 1]}` : 'noch kein Abzeichen'}` : `${name}, verdeckt, ${tag}`;
-    return { id, name, type: site.type, at: site.at, keepPlate: site.keepPlate, patch: site.patch, scale: site.scale, status: !open ? 'locked' : badge > 0 ? 'done' : 'open', stars: badge, next: false, medal: false, tag, label };
+    const lock = open ? null : nightmareLock(progress, site, route, allOpen);
+    const tag = lock?.tag ?? (id === next ? 'Weiter hier' : null);
+    const label = open
+      ? `${name}, Albtraum, ${badge > 0 ? `Abzeichen ${BADGE_TIERS[badge - 1]}` : 'noch kein Abzeichen'}${tag ? `, ${tag}` : ''}`
+      : `${name}, verdeckt, ${lock.line}`;
+    return { id, name, type: site.type, at: site.at, keepPlate: site.keepPlate, patch: site.patch, scale: site.scale,
+      status: !open ? 'locked' : hasNightmareWin(progress, id) ? 'done' : 'open', stars: badge, next: id === next, medal: false, tag, label, lock };
   });
   const main = places.filter((p) => p.type === 'route');
   // Fackelweg nur zwischen zwei offenen Albträumen
-  const segments = main.slice(1).map((to, i) => (to.status !== 'locked' && main[i].status !== 'locked' ? 'done' : 'locked'));
-  return { act: 2, places, free: WORLD_FREE, segments, next: null, stars: routeStars(progress, route) };
+  const segments = main.slice(1).map((to, i) => {
+    if (to.status === 'locked' || main[i].status === 'locked') return 'locked';
+    return to.next ? 'open' : 'done';
+  });
+  return { act: 2, places, free: WORLD_FREE, segments, next, stars: routeStars(progress, route) };
 }
 
-// Zähler der Albtraum-Abzeichen; null, solange keiner offen und keins geholt ist
+// Zähler der Albtraum-Abzeichen ab Akt II.
 export function worldBadges(progress, { allOpen = false } = {}) {
-  const have = badgeCount(progress);
-  const open = allOpen || NIGHTMARE_MAP_ORDER.some((id) => isNightmareUnlocked(progress, id));
-  return have > 0 || open ? { have, max: BADGE_MAX } : null;
+  return canEnterActTwo(progress, allOpen) ? { have: badgeCount(progress), max: BADGE_MAX } : null;
 }
 
 // Lage im Fenster: Maßstab auf der sicheren Zone, Szene mittig. Bildschirm-px = x(Szene-x), y(Szene-y).
@@ -122,9 +133,8 @@ export function cardView(progress, id, { allOpen = false, endlessReady = false, 
   const open = status !== 'locked';
   if (act === 2) {
     const nm = nightmareProgress(progress, id);
-    const state = !open ? place.tag : nm.bestWave > 0 ? `Beste Welle ${nm.bestWave} / ${MAX_WAVES}` : 'Noch nicht gespielt';
-    const line = open ? teaser(id)
-      : NIGHTMARE_MAP_ORDER.includes(id) ? `Hol in Akt I ${MAX_STARS} Sterne auf ${name}, dann weicht der Fluch.` : `${name} hat keinen Albtraum.`;
+    const state = !open ? place.lock.line : nm.bestWave > 0 ? `Beste Welle ${nm.bestWave} / ${MAX_WAVES}` : 'Noch nicht gespielt';
+    const line = '';
     return { act, id, name, sub: WORLD_SUB[id] ?? '', stars, status, state, line, open, play: open ? 'Spielen' : 'Gesperrt',
       nightmare: open ? { badge: stars, bestWave: nm.bestWave } : null, endless: null };
   }
@@ -140,7 +150,7 @@ export function cardView(progress, id, { allOpen = false, endlessReady = false, 
   const before = main[main.indexOf(place) - 1];
   const line = !open && before ? `Gewinne ${before.name}, dann lichtet sich der Nebel.` : teaser(id);
   let nightmare = null;
-  if (open && NIGHTMARE_MAP_ORDER.includes(id) && (allOpen || isNightmareUnlocked(progress, id))) {
+  if (open && allOpen && isNightmareUnlocked(progress, id, route, allOpen)) {
     const nm = nightmareProgress(progress, id);
     const badge = nm.badge ?? 0;
     nightmare = { badge, bestWave: nm.bestWave };
