@@ -1355,3 +1355,7 @@ Erststart-Hinweis auf /test.html abgeschaltet. Offen: Probespiel, echtes Handy; 
 ## 2026-12-13 · B-326 · Brief Manta Bay im Albtraum (orchestrator)
 - Ergebnis: Brief aus /grillme, Branch agent/brief-manta-albtraum. Nur Doku.
 - Entscheidungen (Mensch): echtes Nachtrennen mit Gala-Rahmen, Gold/Türkis/Pink, nur Optik, eine Variante; frühere Entscheidung „kein Albtraum“ aufgehoben.
+
+## 2026-12-13 · B-327: Nächste Welle auch im Handy-Querformat (orchestrator)
+- Ergebnis: Plakette rechts zeigt auch normale Wellen; Home-Knopf neben Auto-Start, unter 340 px Höhe ohne Beschriftung und mit kleinerem Wellenknopf.
+- npm test und e2e grün. Alt: Ankündigungen laufen bei 360 px Höhe teils seitlich über (schon vor diesem Stand).
