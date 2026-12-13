@@ -5,7 +5,7 @@ import { MAPS, MAX_WAVES, maxWavesFor, ENDLESS, STAR_LIVES_SHARE, START_LIVES, V
 import { skinSet } from './skins.js';
 import { xmasPromoState, xmasDefsHtml, xmasShelfHtml, xmasPillHtml, xmasRibbonHtml, xmasRowLabel, XMAS_MEDAL_SVG } from './xmas-promo.js'; // B-306
 import { NM_WOOD_OF_MAP } from './nm-wood.js';
-import { MAP_ORDER, NIGHTMARE_MAP_ORDER, ENDLESS_MAP_ORDER, mapProgress, isUnlocked, bookIndexOf, chainNext, isBookUnlocked, missingForBook, isMapOpen, isNightmareUnlocked, nightmareProgress, badgeCount, BADGE_MAX, endlessProgress, endlessUnlocked, endlessBadgeCount, nextEndlessMilestone } from './progress.js';
+import { MAP_ORDER, NIGHTMARE_MAP_ORDER, ENDLESS_MAP_ORDER, mapProgress, isUnlocked, bookIndexOf, chainNext, isBookUnlocked, missingForBook, isMapOpen, canEnterActTwo, isNightmareUnlocked, nightmareProgress, badgeCount, BADGE_MAX, endlessProgress, endlessUnlocked, endlessBadgeCount, nextEndlessMilestone } from './progress.js';
 import { isGoldTowersUnlocked, isNightUnlocked, goldMapsProgress, nightLookChosen, goldTowersChosen, setNightLook, setGoldTowers } from './cosmetics.js';
 import { badgeSvg, HORN_L, HORN_R, FACE, EYE_L, EYE_R } from './badge-art.js';
 import { createGame } from './game.js';
@@ -16,7 +16,7 @@ import { worldView, worldBadges, worldLayout, placeBox, cardPosition, cardView }
 import { drawWorldBase, drawWorldFx } from './render-world.js';
 import { WORLD_ACT1_TITLE, WORLD_ACT2_TITLE } from './world-story.js';
 import { mountTutorialView, preloadFigures } from './tutorial-view.js'; // B-311d: Alvas Sprachbox
-import { beforeStory, dueStory, readStory, nextStoryPage, storyLine } from './story-talk.js';
+import { beforeStory, dueStory, turnStory, readStory, nextStoryPage, storyLine } from './story-talk.js';
 
 export const STAR_COUNT = STAR_LIVES_SHARE.length;
 
@@ -941,7 +941,7 @@ export function worldCardHtml(card, promo = null) {
   return `<button type="button" class="wc-close rb" aria-label="Tafel schließen">${WORLD_ICONS.close}</button>`
     + `<h2 class="book-name" id="world-card-name">${card.name}</h2><p class="wc-sub">${card.sub}</p>`
     + `<p class="wc-state"><span class="book-rating">${stars}</span><span class="book-status">${card.state}</span></p>`
-    + `<p class="wc-line book-desc">${card.line}</p>`
+    + (card.line ? `<p class="wc-line book-desc">${card.line}</p>` : '')
     + (card.open && !night ? '<button type="button" class="wc-story">Geschichte lesen</button>' : '')
     + (facts.length ? `<p class="wc-facts">${facts.join(' · ')}</p>` : '')
     + (night ? '' : `<ul class="wc-goals wc-goals-stars" aria-label="Stern-Ziele">${starGoals}</ul>`)
@@ -976,6 +976,7 @@ export function mountStartScreen(root, opts) {
   let cardOpen = false;
   let raf = 0;
   let act = 1; // 1 = Tag, 2 = Albtraum-Karte
+  const actTabs = root.querySelector('.world-acts');
   const actBtns = [...root.querySelectorAll('.world-acts button')];
   let lockedSeen = null; // gesperrte Orte beim letzten Aufbau: neu offene lösen ihre Wolke auf
   const dissolve = new Map();
@@ -990,6 +991,7 @@ export function mountStartScreen(root, opts) {
     world = worldView(progress, { ...viewOpts, act });
     const night = act === 2;
     root.classList.toggle('act2', night);
+    if (actTabs) actTabs.hidden = !canEnterActTwo(progress, open);
     for (const b of actBtns) b.setAttribute('aria-checked', String(Number(b.dataset.act) === act));
     const set = (sel, text) => { const el = root.querySelector(sel); if (el) el.textContent = text; };
     set('.start-sub', night ? 'Akt II · Der Fluch' : 'Akt I · Die Horde');
@@ -1068,9 +1070,9 @@ export function mountStartScreen(root, opts) {
   stillQuery?.addEventListener?.('change', () => { if (!root.hidden && layout) animate(); });
   window.addEventListener?.('resize', () => { if (!root.hidden) draw(); });
 
-  // Umschalter Akt I | Akt II: die Nachtkarte ist immer ansehbar, eine offene Tafel schließt
+  // Beim Aktwechsel schließt eine offene Ortstafel.
   function setAct(n) {
-    if (n === act) return;
+    if (n === act || (n === 2 && !canEnterActTwo(progress, open))) return;
     act = n;
     cardOpen = false;
     lockedSeen = null;
@@ -1140,17 +1142,17 @@ export function mountStartScreen(root, opts) {
   const storyEl = root.appendChild(Object.assign(document.createElement('div'), { id: 'world-story', hidden: true }));
   storyEl.setAttribute('role', 'dialog');
   storyEl.setAttribute('aria-modal', 'true');
-  storyEl.setAttribute('aria-label', 'Geschichte');
   const storyView = mountTutorialView(storyEl, {
     onSkip: () => endStory(),
     onNext: () => {
       if (nextStoryPage(story)) { storyView.showLine(storyLine(story)); return; }
       const { id, moment, done } = story;
+      if (done === 'Zur Karte') closeCard({ focus: false }); // der Knopf verspricht die Karte
       endStory();
       if (moment === 'read') {
         opts.onStorySeen?.({ id, moment: 'before' }); // gerade gelesen: die Anfangs-Tafel nicht gleich nochmal
         pick(id, 'normal');
-      } else if (done === 'Zur Karte') closeCard(); // der Knopf verspricht die Karte: Ortstafel mit schließen
+      }
     },
     reducedMotion: () => !!stillQuery?.matches,
   });
@@ -1166,6 +1168,7 @@ export function mountStartScreen(root, opts) {
     if (!next) return;
     story = next;
     storyDone = done;
+    storyEl.setAttribute('aria-label', story.title ?? 'Geschichte');
     preloadFigures();
     storyEl.hidden = false;
     setInert(true);
@@ -1183,27 +1186,38 @@ export function mountStartScreen(root, opts) {
     const told = story;
     const done = storyDone;
     clearStory();
-    if (told.moment !== 'read') opts.onStorySeen?.(told);
+    if (told.moment === 'turn') opts.onActTwoSeen?.();
+    else if (told.moment !== 'read') opts.onStorySeen?.(told);
     done?.();
   }
   // atShelf: aus dem Spiel nur die Karte zeigen (Home-Knopf); sonst liegt vom Spielende her gleich die Tafel des Orts offen
   function show(canClose = false, { atShelf = false } = {}) {
     closable = canClose;
     if (back) back.hidden = !canClose;
-    selected = opts.currentMap();
+    progress = opts.getProgress();
+    act = opts.currentMode?.() === 'nightmare' && canEnterActTwo(progress, open) ? 2 : 1;
+    selected = opts.currentMap(act);
     cardOpen = canClose && !atShelf;
-    act = opts.currentMode?.() === 'nightmare' ? 2 : 1;
     lockedSeen = null;
     root.hidden = false; // vor dem Aufbau: die Tafel wird gemessen
     document.body.classList.add('on-start');
     build();
     root.scrollTop = 0;
     if (cardOpen) openCard(selected);
+    if (act === 2) return;
+    const turn = canEnterActTwo(progress, open) ? null : turnStory(progress);
+    const showTurn = () => tell(turn, () => {
+      selected = world.places.find((place) => place.type === 'route').id;
+      setAct(2);
+      placeBtn(selected)?.focus({ preventScroll: true });
+    });
     const due = opts.storyAllowed?.() ? dueStory(progress, viewOpts.allOpen) : null;
     if (due) tell(due, () => {
-      if (due.nextMap) pick(due.nextMap, 'normal'); // direkt weiter zur nächsten Karte (mit deren Anfangs-Tafel)
+      if (turn) showTurn();
+      else if (due.nextMap) pick(due.nextMap, 'normal'); // direkt weiter zur nächsten Karte (mit deren Anfangs-Tafel)
       else (cardEl.querySelector('.book-play:not(:disabled)') ?? placeBtn(selected))?.focus({ preventScroll: true });
     });
+    else if (turn) showTurn();
   }
   function hide() {
     clearStory();

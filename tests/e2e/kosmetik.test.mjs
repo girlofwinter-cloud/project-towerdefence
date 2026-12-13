@@ -26,6 +26,7 @@ after(async () => {
 
 // Alle Karten mit drei Sternen, Gold im Albtraum auf den Karten goldIds; cosmetics optional
 const seed = (goldIds, cosmetics) => JSON.stringify({
+  actTwoSeen: true,
   maps: Object.fromEntries(MAP_ORDER.map((id) => [id, { bestWave: MAX_WAVES, stars: 3 }])),
   nightmare: Object.fromEntries(goldIds.map((id) => [id, { bestWave: MAX_WAVES, badge: BADGE_TIERS.length }])),
   ...(cosmetics ? { cosmetics } : {}),

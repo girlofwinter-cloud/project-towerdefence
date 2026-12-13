@@ -1474,3 +1474,8 @@ npm test: 1187 grün.
 ## 2026-12-13 · orchestrator · Küstenwache: Weg als Trampelpfad (Normal + Albtraum)
 - Straßen-Ebenen beider Szenen ersetzt (unregelmäßiger Rand, Spurrillen, Kiesel, Grasbüschel, keine Mittellinie); Verlauf und Logik unverändert.
 - Optik-Zähltest `tests/painted.test.js`: Szene 1540 -> 2143 Elemente. npm test und e2e grün.
+
+### 2026-12-14 · B-311e · Akt II nach der Wende
+- Rollen orchestrator, developer, tester, reviewer. Der Hauptweg in Akt I und der einmalige Dialog der Nekromantin öffnen Akt II. Albtraum-Siege öffnen den Folgeort, alte Abzeichen bleiben erhalten.
+- 1.208 Unit-Tests grün. Browser-Tests für den letzten Sieg, alte Spielstände und beide Akte auf Desktop und Handy. Review APPROVE, Spieltest und Freigabe für Live beim Menschen.
+- Tool-Aufrufe bis zum Review-Abschluss: {"main":42,"developer":18,"tester":25,"reviewer":19}.

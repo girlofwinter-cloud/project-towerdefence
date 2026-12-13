@@ -374,9 +374,10 @@ Sieg auf der Event-Karte im Zeitfenster schaltet den Satz dauerhaft frei (`SKIN_
 - Zusatz (Mensch 13.12.): Erzählerin ist Alva (B-329, `docs/design/export/erzaehlerin/`), große Halbfigur mit Sprachbox auf dem Startbildschirm.
 - Akzeptanzkriterien: Tafel erscheint je Ort nur einmal automatisch (Test); überspringbar per Klick und Taste; alte Spielstände laden.
 
-### B-311e: Weltkarte: Akt 2 (Albtraum-Weg, Drache Glimmer)
-- Status: offen, Reihenfolge 5 (eigene Sitzung; Spiel-Logik: Mensch entscheidet). Nachtkarte und Umschalter seit B-311c da; offen: Wende-Tafel, Freischaltung Ort für Ort, Umschalter entfällt ggf.
+### B-311e: Weltkarte: Übergang zu Akt II und Albtraum-Weg
+- Status: im PR (14.12.), Spieltest und Freigabe für Live beim Menschen.
 - Aufwand: L
-- Idee: Nach dem Sieg am letzten Ort von Akt 1 Wende-Tafel, Land verdunkelt (`weltkarte-akt2-delta.svg`, Fluchwolken, Leuchtfeuer, Fackelweg), Albtraum-Weg öffnet Ort für Ort ab Wiese; Drache kreist und speit Feuer im 10-s-Takt (Werte in motion.json); 3-Sterne-Regel und Umschalter Normal|Albtraum entfallen.
-- Akzeptanzkriterien: Freischaltung Akt 2 per Node-Test, alte Albtraum-Fortschritte bleiben offen; Feuer kein Flächenlicht über Plaketten; nur Testserver, Mensch entscheidet Live.
+- Ablauf: Ein Sieg an jedem Hauptort von Akt I bis zu den Pirateninseln schließt den Akt ab. Danach öffnet der Dialog der Nekromantin die Nachtkarte bei der Wiese und den Umschalter. Wer den Hauptweg bereits abgeschlossen hat, holt den Dialog beim nächsten Weltkartenbesuch nach.
+- Freischaltung: Albtraum-Siege öffnen den jeweils nächsten Hauptort. Bereits erspielte Abzeichen zählen weiter. Bonusorte mit Albtraum sind nach der Wende spielbar, sobald sie in Akt I offen sind. Die Drei-Sterne-Regel entfällt.
+- Akzeptanzkriterien: Akt II bleibt bis zum Dialog verborgen und gesperrt. Der Übergang wird gespeichert. Freischaltung und alte Spielstände per Node- und Browser-Test prüfen. Spieltest auf dem Testserver, Mensch entscheidet Live.
 

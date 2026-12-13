@@ -17,7 +17,7 @@ import { unlockAudio, setSoundOn, setVolumes, playSound, updateMusic } from './a
 import { createKeyCode, createTapCode, loadSecretOpen, saveSecretOpen } from './secret.js';
 import { setEnemySkin, skinSet } from './skins.js';
 import { inSkinWindow, availableSkins, unlockSkinsForWin, nextSkin, chosenSkin, saveChosenSkin } from './skin-switch.js';
-import { setNightmareOpenAll, loadProgress, saveProgress, recordResult, isSiteOpen, newlyOpenedSites, isNightmareUnlocked, nightmareResultLines, nightmareProgress, mapProgress, starText, resultLines, siteStartMap, siteAfterResult, starsFor, MAP_ORDER, endlessProgress, endlessUnlocked, recordEndlessBadge, markPlayed, markTowerBuilt, towerHintVisible, markTutorialDone, markStorySeen, markStoryDue } from './progress.js';
+import { setNightmareOpenAll, loadProgress, saveProgress, recordResult, isSiteOpen, newlyOpenedSites, isNightmareUnlocked, canEnterActTwo, actTwoTurnPending, markActTwoSeen, nightmareResultLines, nightmareProgress, mapProgress, starText, resultLines, siteStartMap, siteAfterResult, starsFor, MAP_ORDER, endlessProgress, endlessUnlocked, recordEndlessBadge, markPlayed, markTowerBuilt, towerHintVisible, markTutorialDone, markStorySeen, markStoryDue } from './progress.js';
 import { dueStory } from './story-talk.js'; // B-311d
 import { saveRun, loadRun, clearRun, hasRun, markWaveStarted } from './endless-save.js';
 import { mountStartScreen, mountCosmeticsMenu, endView, starsHtml, STAR_COUNT, nightmareWinView, nightmareLoseView, loseRingSvg, mapSelectOptions, mapSelectValue, parseMapSelectValue, endlessResultLines, endlessMilestoneText, confirmLeaveText } from './screens.js';
@@ -820,7 +820,8 @@ refreshMapOptions();
 mapSelect.value = mapSelectCurrent();
 mapSelect.addEventListener('change', () => {
   const picked = parseMapSelectValue(mapSelect.value);
-  if (state.wave !== 0 || state.waveActive || !mapOpen(picked.mapId)) { mapSelect.value = mapSelectCurrent(); return; }
+  if (state.wave !== 0 || state.waveActive || !mapOpen(picked.mapId)
+      || (mode === 'nightmare' && !TEST_MODE && !isNightmareUnlocked(progress, picked.mapId, WORLD_ROUTE, MAPS_OPEN))) { mapSelect.value = mapSelectCurrent(); return; }
   mapId = picked.mapId;
   if (TEST_MODE) mode = picked.mode;
   // Gewählte Karte merken (B-101); im Testmodus gibt es keinen Speicher.
@@ -861,7 +862,8 @@ const startScreen = mountStartScreen($('start-screen'), {
   endlessReady: ENDLESS_READY,
   storyAllowed, // B-311d
   onStorySeen: (told) => { if (markStorySeen(progress, told.id, told.moment)) saveProgress(getStorage(), progress); },
-  currentMap: () => (TEST_MODE ? state.mapId : siteStartMap(progress, MAPS_OPEN)),
+  onActTwoSeen: () => { if (markActTwoSeen(progress)) saveProgress(getStorage(), progress); },
+  currentMap: (act) => (TEST_MODE || act === 2 ? state.mapId : siteStartMap(progress, MAPS_OPEN)),
   // Rückfrage nur, wenn schon gespielt wurde und das Spiel noch läuft
   // B-324: eigener Dialog statt window.confirm (der Browser-Dialog beendet das Vollbild)
   confirmLeave: (proceed) => {
@@ -876,6 +878,7 @@ const startScreen = mountStartScreen($('start-screen'), {
   // B-235: gespeicherte Endlos-Läufe je Karte (Welle, 0 = keiner)
   getRuns: () => Object.fromEntries(MAP_ORDER.map((id) => [id, hasRun(getStorage(), id)])),
   onPick: (id, pickedMode = 'normal', extra = {}) => {
+    if (pickedMode === 'nightmare' && !TEST_MODE && !isNightmareUnlocked(progress, id, WORLD_ROUTE, MAPS_OPEN)) return;
     mapId = id;
     mode = pickedMode;
     progress.lastMap = id;
@@ -889,7 +892,8 @@ const startScreen = mountStartScreen($('start-screen'), {
 $('to-maps').addEventListener('click', () => startScreen.show(true));
 // B-311d: steht nach dem ersten Sieg eine Story-Tafel aus, führt „Weiter“ über die Weltkarte
 $('restart').addEventListener('click', () => {
-  if (state.status === 'won' && state.mode === 'normal' && storyAllowed() && dueStory(progress)) startScreen.show(true);
+  if (state.status === 'won' && state.mode === 'normal'
+      && ((!canEnterActTwo(progress, MAPS_OPEN) && actTwoTurnPending(progress)) || (storyAllowed() && dueStory(progress)))) startScreen.show(true);
   else restart();
 });
 // Kartenauswahl aus dem HUD (Home-Knopf, pausiert ein laufendes Spiel); „Zurück zum Spiel“ oder Esc kehrt ins pausierte Spiel zurück
@@ -1033,7 +1037,7 @@ function doStartWave() {
   const res = startWave(state);
   if (!res.ok) flash(res.reason);
   // B-313 bis B-315: ab dem ersten Wellenstart gilt die Karte als gespielt (Auto-Start folgt erst danach)
-  else if (markPlayed(progress, state.mapId)) saveProgress(getStorage(), progress);
+  else if (state.mode !== 'nightmare' && markPlayed(progress, state.mapId)) saveProgress(getStorage(), progress);
   if (res.ok && res.bonus > 0) {
     coinBurst(res.bonus);
     flash(`Frühstart-Bonus: +${res.bonus} Gold`, 'info');
@@ -1107,8 +1111,7 @@ function doSell() {
 function restart({ resume = false } = {}) {
   // Gesperrte Karte: auf die erste Karte zurückfallen.
   if (mapId !== undefined && !mapOpen(mapId)) mapId = MAP_ORDER[0];
-  // B-182: Albtraum nur auf Karten mit allen Sternen (Testseite: immer)
-  if (mode === 'nightmare' && !TEST_MODE && !isNightmareUnlocked(progress, mapId)) mode = 'normal';
+  if (mode === 'nightmare' && !TEST_MODE && !isNightmareUnlocked(progress, mapId, WORLD_ROUTE, MAPS_OPEN)) mode = 'normal';
   // B-235: Endlos nur auf im Normalmodus gewonnenen Karten (Testseite: immer)
   if (mode === 'endless' && !TEST_MODE && !endlessUnlocked(progress, mapId ?? state.mapId)) mode = 'normal';
   if (mode === 'endless' && !ENDLESS_READY) mode = 'normal';
@@ -1770,7 +1773,8 @@ function saveResult() {
   loseView = null;
   $('to-maps').textContent = 'Karten';
   resultText = resultLines(progress, state.mapId, res, before, { mapsOpen: MAPS_OPEN, opened: newlyOpenedSites(snapshot, progress, WORLD_ROUTE, MAPS_OPEN) });
-  $('restart').textContent = mapId !== state.mapId ? `Weiter: ${MAPS[mapId].name}` : 'Neues Spiel';
+  const turn = state.status === 'won' && !canEnterActTwo(progress, MAPS_OPEN) && actTwoTurnPending(progress);
+  $('restart').textContent = turn ? 'Weiter' : mapId !== state.mapId ? `Weiter: ${MAPS[mapId].name}` : 'Neues Spiel';
 }
 
 // B-235: Endlos-Lauf speichern: Welle beginnt (auch Auto-Start und Frühstart) -> markWaveStarted,
