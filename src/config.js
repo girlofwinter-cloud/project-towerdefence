@@ -957,7 +957,8 @@ export const DRAFT_MAPS = {
     noEndless: true,
     noNightmare: true,
     modifiers: { enemySpeed: 1.25 }, // wie der Grand-Prix-Ring
-    greyPath: '#5a5e68', // Weg asphaltgrau wie der Grand-Prix-Ring (nur graue Probestrecken)
+    greyPath: '#5a5e68', // Weg asphaltgrau, bis das gemalte Bild geladen ist
+    flagTiles: [[0, 9]], // Wellenfahne unter dem Eingang (liegt in der Boxengasse)
   },
 };
 
@@ -2827,5 +2828,24 @@ export const XMAS_PROMO = {
     pillBefore: 'Event', pillAfter: 'Skin frei', pillShortAfter: 'Frei',
     bandBefore: 'Sieg schaltet den Weihnachts-Skin frei', bandBeforeShort: 'Sieg = Weihnachts-Skin',
     bandAfter: 'Weihnachts-Skin freigeschaltet', bandAfterShort: 'Weihnachts-Skin frei',
+  },
+};
+
+// Manta Bay: Fahrbahn wie der Grand-Prix-Ring, eigene Lage von Startaufstellung und Schrift; kleinerer Eckenradius,
+// weil die Schikanen nur eine Kachel versetzen. Das Kiesbett malt painted-manta.js aus MAPS.manta.gravel.
+export const MANTA_TRACK = {
+  ...RACE_TRACK,
+  radius: 28,
+  grid: { ...RACE_TRACK.grid, slots: [[67, 464], [25, 479], [-17, 464]] },
+  startLine: [108, 463.5, 120, 505.5], finishLine: [976.5, 36, 1018.5, 48],
+  labels: [['START', 185, 493, 0], ['ZIEL', 1007, 140, -90]],
+  curveLabels: [['SCHIKANE', [[9, 8], [12, 8], [12, 7], [14, 7]]]],
+  runoff: { ...RACE_TRACK.runoff, corners: [] },
+};
+DRAFT_MAPS.manta.theme = {
+  painted: {
+    ...MAPS.race.theme.painted,
+    builder: 'manta', // eigenes Bild (painted-manta.js) statt der gebauten Szene
+    obstacleShapes: {},
   },
 };

@@ -4596,3 +4596,19 @@ test('Probestrecke Manta Bay: nicht in MAPS, Weg frei von Hindernissen, Kies und
     delete MAPS.manta;
   }
 });
+
+test('Manta Bay gemalt: Bild enthält Boxengasse-Szene und Fahrbahn, Fahnen-Kachel passt', async () => {
+  const { MAPS, DRAFT_MAPS } = await import('../src/config.js');
+  const { buildPaintedScene, buildPaintedSvg, flagTilesOf } = await import('../src/render-painted.js');
+  MAPS.manta = DRAFT_MAPS.manta;
+  try {
+    const s = createGame({ mapId: 'manta' });
+    const scene = buildPaintedScene(s);
+    assert.deepEqual([...flagTilesOf(scene)].map(String).sort(), [...s.flagTiles].sort());
+    const svg = buildPaintedSvg(s, { scene });
+    for (const part of ['MANTA BAY', 'SCHIKANE', 'class="path"', 'class="flag"']) assert.ok(svg.includes(part), part);
+    assert.ok(!/NaN|undefined/.test(svg), 'keine kaputten Werte');
+  } finally {
+    delete MAPS.manta;
+  }
+});

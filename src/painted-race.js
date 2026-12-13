@@ -57,9 +57,10 @@ function rotRect([x0, y0, x1, y1], cx, cy, deg) {
 }
 
 // Szene: Ecken, Curbs, Markierungen. marks/curbs in Spiel-px (Test), draw in Entwurfs-px (SVG).
-export function raceScene(map) {
+export function raceScene(map, track = RT) {
+  const T = track;
   const wp = (map.waypoints || []).map(([c, r]) => [(c + 0.5) * U, (r + 0.5) * U]);
-  const R = RT.radius, [curbIn, curbOut] = RT.curb, [bFar, bNear, bSide, bW] = RT.brake;
+  const R = T.radius, [curbIn, curbOut] = T.curb, [bFar, bNear, bSide, bW] = T.brake;
   const corners = [], curbs = [], marks = [], brakes = [], labels = [];
   for (let i = 1; i < wp.length - 1; i++) {
     const p = wp[i], d1 = unit(wp[i - 1], p), d2 = unit(p, wp[i + 1]);
@@ -77,33 +78,33 @@ export function raceScene(map) {
       marks.push({ kind: 'brake', corner: toGame(p), rect: toGame(r) });
     }
   }
-  const g = RT.grid;
+  const g = T.grid;
   g.slots.forEach(([x, y], i) => marks.push({ kind: 'slot', n: i + 1, rect: toGame([x, y, x + g.size[0], y + g.size[1]]) }));
-  marks.push({ kind: 'start', rect: toGame(RT.startLine) }, { kind: 'finish', rect: toGame(RT.finishLine) });
-  for (const [text, x, y, rot] of RT.labels) {
-    const w = text.length * RT.charW;
+  marks.push({ kind: 'start', rect: toGame(T.startLine) }, { kind: 'finish', rect: toGame(T.finishLine) });
+  for (const [text, x, y, rot] of T.labels) {
+    const w = text.length * T.charW;
     // y ist die Grundlinie: Großbuchstaben reichen ca. 0,8 Schriftgröße darüber, 0,2 darunter
-    const rect = rotRect([-w / 2, -RT.textH * 0.8, w / 2, RT.textH * 0.2], x, y, rot);
+    const rect = rotRect([-w / 2, -T.textH * 0.8, w / 2, T.textH * 0.2], x, y, rot);
     labels.push({ text, x, y, rot, w, rect });
     marks.push({ kind: 'label', text, rect: toGame(rect) });
   }
   // Kurvenschrift: mittig auf dem Stück, Lage der Zeichen als Punkte auf der Mittellinie (Test: liegt auf dem Weg)
-  for (const [text, tiles] of RT.curveLabels) {
+  for (const [text, tiles] of T.curveLabels) {
     const cp = tiles.map(([c, r]) => [(c + 0.5) * U, (r + 0.5) * U]);
-    const sm = roundedSampler(cp, R), w = text.length * RT.charW, s0 = (sm.total - w) / 2;
+    const sm = roundedSampler(cp, R), w = text.length * T.charW, s0 = (sm.total - w) / 2;
     const pts = Array.from({ length: text.length + 1 }, (_, i) => sm.at(s0 + (i * w) / text.length));
     const xs = pts.map((q) => q[0]), ys = pts.map((q) => q[1]);
     const rect = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
     labels.push({ text, curve: roundedPath(cp, R), offset: sm.total / 2, w, rect });
     marks.push({ kind: 'label', text, curve: true, pts: pts.map(toGame), rect: toGame(rect) });
   }
-  return { corners, curbs, marks, runoffs: raceRunoffs(wp), draw: { brakes, labels } };
+  return { track: T, corners, curbs, marks, runoffs: raceRunoffs(wp, T), draw: { brakes, labels } };
 }
 
-// B-270: Kiesbett-Auslaufzonen (RT.runoff) als geschlossene Umrisse in Entwurfs-px; pts zusätzlich in Spiel-px (Test).
+// B-270: Kiesbett-Auslaufzonen (T.runoff) als geschlossene Umrisse in Entwurfs-px; pts zusätzlich in Spiel-px (Test).
 // Fächer um den Bogenmittelpunkt C = P - d1*R + d2*R, außen von Richtung -d2 (Einlauf) bis d1 (Auslauf).
-function raceRunoffs(wp) {
-  const R = RT.radius, ro = RT.runoff, ri = ro.inner, [e0, e1] = ro.entry;
+function raceRunoffs(wp, T) {
+  const R = T.radius, ro = T.runoff, ri = ro.inner, [e0, e1] = ro.entry;
   const out = [];
   for (const [col, row, rOut, exit] of ro.corners) {
     const i = wp.findIndex((p) => p[0] === (col + 0.5) * U && p[1] === (row + 0.5) * U);
@@ -131,7 +132,8 @@ function raceRunoffs(wp) {
 
 // Aussparungen der Mittellinie (Entwurfs-px): Startgerade und je gap vor/nach jedem Schriftzug, quer über die ganze Fahrbahn
 function lineGaps(rs, pts) {
-  const half = RT.widths[1] / 2, gap = RT.line.gap, [s0, s1] = RT.line.start, y = pts[1]?.[1] ?? 0;
+  const T = rs.track;
+  const half = T.widths[1] / 2, gap = T.line.gap, [s0, s1] = T.line.start, y = pts[1]?.[1] ?? 0;
   const out = [[s0, y - half, s1, y + half]];
   for (const l of rs.draw.labels) {
     const [x0, y0, x1, y1] = l.rect, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
@@ -145,10 +147,11 @@ const rect = ([x0, y0, x1, y1], attrs) => `<rect x="${f(x0)}" y="${f(y0)}" width
 
 // Asphaltweg als SVG: rs = raceScene, paths = Wege in Entwurfs-px (Enden schon über den Bildrand verlängert), c = Palette
 export function raceSvg(rs, paths, c) {
-  const C = c.race, [groove, rim, edge, asphalt, mid] = c.path, [wG, wK, wL, wC, wA, wM] = RT.widths;
-  const d = paths.map((pts) => roundedPath(pts, RT.radius)).join(' ');
+  const T = rs.track;
+  const C = c.race, [groove, rim, edge, asphalt, mid] = c.path, [wG, wK, wL, wC, wA, wM] = T.widths;
+  const d = paths.map((pts) => roundedPath(pts, T.radius)).join(' ');
   const curbD = rs.curbs.map((cb) => cb.d).join(' ');
-  const k = RT.karo;
+  const k = T.karo;
   // Schichten 2–7: gleiche d, kein transform, butt, round (beide Kanten gleich)
   const layer = (stroke, w, extra = '') => `<path class="race-layer" d="${d}" fill="none" stroke="${stroke}" stroke-width="${w}" stroke-linecap="butt" stroke-linejoin="round"${extra}/>`;
   const defs = '<defs>'
@@ -158,7 +161,7 @@ export function raceSvg(rs, paths, c) {
     + `<mask id="p-race-mid" maskUnits="userSpaceOnUse" x="${-BIG}" y="${-BIG}" width="${2 * BIG}" height="${2 * BIG}"><rect x="${-BIG}" y="${-BIG}" width="${2 * BIG}" height="${2 * BIG}" fill="#fff"/>`
     + lineGaps(rs, paths[0] || []).map((r) => rect(r, 'fill="#000"')).join('') + '</mask></defs>';
   // B-270: Kiesbett unter dem ganzen Weg (also unter den Curbs), über Gras und Mähmuster
-  const ro = RT.runoff, gv = C.gravel, gs = ro.grain;
+  const ro = T.runoff, gv = C.gravel, gs = ro.grain;
   const runoff = rs.runoffs?.length ? `<g class="race-runoff" opacity="${ro.alpha}"><defs><pattern id="p-race-gravel" width="${gs}" height="${gs}" patternUnits="userSpaceOnUse">`
     + `<rect width="${gs}" height="${gs}" fill="${gv[0]}"/>${ro.dots.map(([x, y, r, k]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${gv[1 + k]}"/>`).join('')}</pattern></defs>`
     + `<path d="${rs.runoffs.map((z) => z.d).join(' ')}" fill="url(#p-race-gravel)" stroke="${OL}" stroke-opacity="${ro.outline[0]}" stroke-width="${ro.outline[1]}" stroke-linejoin="round"/></g>` : '';
@@ -166,30 +169,30 @@ export function raceSvg(rs, paths, c) {
     `<path d="${d}" fill="none" stroke="${groove}" stroke-width="${wG}" stroke-linecap="butt" stroke-linejoin="round" filter="url(#p-wob)"/>`,
     layer(rim, wK), layer(edge, wL),
     `<path class="curb" d="${curbD}" fill="none" stroke="${C.line}" stroke-width="${wC}" stroke-linecap="butt" stroke-linejoin="round"/>`,
-    `<path class="curb" d="${curbD}" fill="none" stroke="${C.red}" stroke-width="${wC}" stroke-dasharray="${RT.curbDash.join(' ')}" stroke-linecap="butt" stroke-linejoin="round"/>`,
-    layer(asphalt, wA), layer(mid, wM, ` opacity="${RT.midAlpha}"`),
-    layer('#000', wA, ` filter="url(#p-race-grain)" opacity="${RT.grainAlpha}"`)];
+    `<path class="curb" d="${curbD}" fill="none" stroke="${C.red}" stroke-width="${wC}" stroke-dasharray="${T.curbDash.join(' ')}" stroke-linecap="butt" stroke-linejoin="round"/>`,
+    layer(asphalt, wA), layer(mid, wM, ` opacity="${T.midAlpha}"`),
+    layer('#000', wA, ` filter="url(#p-race-grain)" opacity="${T.grainAlpha}"`)];
   // Mittellinie (gestrichelt, Aussparungen per Maske)
-  out.push(`<path class="race-mid" d="${d}" fill="none" stroke="${C.line}" stroke-width="${RT.line.w}" stroke-dasharray="${RT.line.dash.join(' ')}" stroke-linecap="butt" opacity="${RT.line.alpha}" mask="url(#p-race-mid)"/>`);
+  out.push(`<path class="race-mid" d="${d}" fill="none" stroke="${C.line}" stroke-width="${T.line.w}" stroke-dasharray="${T.line.dash.join(' ')}" stroke-linecap="butt" opacity="${T.line.alpha}" mask="url(#p-race-mid)"/>`);
   // Bremsspuren
-  out.push(`<path class="race-brake" d="${rs.draw.brakes.map(([a, b]) => `M${pt(a)} L${pt(b)}`).join(' ')}" stroke="${C.rubber}" stroke-width="${RT.brake[3]}" stroke-linecap="round" fill="none"/>`);
+  out.push(`<path class="race-brake" d="${rs.draw.brakes.map(([a, b]) => `M${pt(a)} L${pt(b)}`).join(' ')}" stroke="${C.rubber}" stroke-width="${T.brake[3]}" stroke-linecap="round" fill="none"/>`);
   // Startaufstellung: geschlossene Kästen, Ziffer mittig
-  const g = RT.grid, [sw, sh] = g.size;
+  const g = T.grid, [sw, sh] = g.size;
   out.push(...g.slots.map(([x, y], i) => rect([x, y, x + sw, y + sh], `rx="2" fill="none" stroke="${C.line}" stroke-width="${g.w}"`)
     + `<text x="${f(x + sw / 2)}" y="${f(y + sh / 2 + g.digit * 0.36)}" text-anchor="middle" font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="${g.digit}" fill="${C.line}">${i + 1}</text>`));
   // Start- und Ziellinie (Karo)
-  for (const [x0, y0, x1, y1] of [RT.startLine, RT.finishLine]) out.push(`<g transform="translate(${x0} ${y0})">${rect([0, 0, x1 - x0, y1 - y0], 'fill="url(#p-karo)"')}</g>`);
+  for (const [x0, y0, x1, y1] of [T.startLine, T.finishLine]) out.push(`<g transform="translate(${x0} ${y0})">${rect([0, 0, x1 - x0, y1 - y0], 'fill="url(#p-karo)"')}</g>`);
   // Schriftzüge
-  const lstyle = `font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="${RT.font}" letter-spacing="${RT.spacing}" fill="${C.line}" stroke="${OL}" stroke-width="${RT.outline}" stroke-linejoin="round" paint-order="stroke"`;
+  const lstyle = `font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="${T.font}" letter-spacing="${T.spacing}" fill="${C.line}" stroke="${OL}" stroke-width="${T.outline}" stroke-linejoin="round" paint-order="stroke"`;
   rs.draw.labels.forEach((l, i) => {
     if (!l.curve) return;
     // Kurvenschrift: senkrecht mittig auf der Mittellinie (dy = halbe Versalhöhe)
     out.push(`<path id="race-curve-${i}" d="${l.curve}" fill="none"/>`
-      + `<text class="race-label" dy="${f(RT.font * 0.36)}" text-anchor="middle" ${lstyle}><textPath href="#race-curve-${i}" startOffset="${f(l.offset)}">${l.text}</textPath></text>`);
+      + `<text class="race-label" dy="${f(T.font * 0.36)}" text-anchor="middle" ${lstyle}><textPath href="#race-curve-${i}" startOffset="${f(l.offset)}">${l.text}</textPath></text>`);
   });
   for (const l of rs.draw.labels) {
     if (l.curve) continue;
-    out.push(`<text class="race-label" x="${l.x}" y="${l.y}"${l.rot ? ` transform="rotate(${l.rot} ${l.x} ${l.y})"` : ''} text-anchor="middle" font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="${RT.font}" letter-spacing="${RT.spacing}" textLength="${l.w}" lengthAdjust="spacingAndGlyphs" fill="${C.line}" stroke="${OL}" stroke-width="${RT.outline}" stroke-linejoin="round" paint-order="stroke">${l.text}</text>`);
+    out.push(`<text class="race-label" x="${l.x}" y="${l.y}"${l.rot ? ` transform="rotate(${l.rot} ${l.x} ${l.y})"` : ''} text-anchor="middle" font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="${T.font}" letter-spacing="${T.spacing}" textLength="${l.w}" lengthAdjust="spacingAndGlyphs" fill="${C.line}" stroke="${OL}" stroke-width="${T.outline}" stroke-linejoin="round" paint-order="stroke">${l.text}</text>`);
   }
   out.push('</g>');
   return out.join('');

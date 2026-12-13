@@ -1235,3 +1235,4 @@ Nachtrag: Beide Albtraum-Entwürfe als Design-Artefakt (https://claude.ai/artifa
 ### 2026-12-13 · orchestrator · Manta Bay grauer Weg (agent/mantabay-weg)
 - Zweite Grand-Prix-Strecke als Probestrecke DRAFT_MAPS.manta, nur auf der Testseite wählbar: Boxengasse an der Startgeraden, Haarnadel, zwei Schikanen, Weg 42 Kacheln, Kies auf den stärksten Turmplätzen.
 - Schwierigkeit nur geometrisch verglichen, Spieltest des Menschen steht aus. Keine Optik, nicht gemergt.
+- Gemalte Optik nach Entwurf B (src/painted-manta.js), nur Testserver. Offen: designer ergänzt Wasser am Rand (Wunsch des Menschen), Kies-Formen und Leitplanken prüfen, Handy-Ansicht.
