@@ -312,7 +312,11 @@ export function hasNightmareWin(progress, mapId) {
   return won === true || badge > 0;
 }
 
-const nightmareRoute = (route) => routeSites(route).filter((s) => NIGHTMARE_MAP_ORDER.includes(s.map));
+// Hauptweg von Akt II (B-331): Reihenfolge wie in Akt I, Orte mit nightLast kommen zuletzt.
+export function nightmareRoute(route = WORLD_ROUTE) {
+  const main = routeSites(route).filter((s) => NIGHTMARE_MAP_ORDER.includes(s.map));
+  return [...main.filter((s) => !s.nightLast), ...main.filter((s) => s.nightLast)];
+}
 
 export function isNightmareUnlocked(progress, mapId, route = WORLD_ROUTE, allOpen = ALL_MAPS_OPEN) {
   if (!NIGHTMARE_MAP_ORDER.includes(mapId) || !canEnterActTwo(progress, allOpen)) return false;

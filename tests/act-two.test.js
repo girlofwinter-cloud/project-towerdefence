@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { MAPS, WORLD_ROUTE, maxWavesFor } from '../src/config.js';
 import {
   actTwoTurnPending, canEnterActTwo, isNightmareUnlocked, markActTwoSeen, nextNightmareSite,
-  markStoryDue, markStorySeen, recordResult, sanitizeProgress,
+  markStoryDue, markStorySeen, nightmareRoute, recordResult, sanitizeProgress,
 } from '../src/progress.js';
 import { dueStory, nextStoryPage, storyLine, turnStory } from '../src/story-talk.js';
 import { WORLD_TURN } from '../src/world-story.js';
@@ -85,4 +85,45 @@ test('Alte Abzeichen bleiben erhalten und öffnen nach der Wende den gewonnenen 
   for (const { map, type } of WORLD_ROUTE) {
     if (type !== 'route') assert.equal(isNightmareUnlocked(progress, map), !MAPS[map].noNightmare);
   }
+});
+
+// ---------- B-331: Reihenfolge in Akt II ----------
+const NIGHT = ['meadow', 'ice', 'graveyard', 'fork', 'mine', 'coast', 'pirates', 'volcano'];
+const nightWins = (...ids) => ({
+  ...actOneWins(), actTwoSeen: true,
+  nightmare: Object.fromEntries(ids.map((id) => [id, { bestWave: maxWavesFor(id), badge: 1, won: true }])),
+});
+const openNight = (progress) => NIGHT.filter((id) => isNightmareUnlocked(progress, id, WORLD_ROUTE, false));
+
+test('B-331 Akt II: Albträume öffnen in neuer Reihenfolge, der Vulkan zuletzt; Akt I bleibt', () => {
+  assert.deepEqual(nightmareRoute().map((s) => s.map), NIGHT);
+  assert.deepEqual(route.map((s) => s.map),
+    ['meadow', 'ice', 'volcano', 'graveyard', 'fork', 'mine', 'coast', 'pirates']);
+  NIGHT.forEach((id, i) => {
+    const progress = nightWins(...NIGHT.slice(0, i));
+    assert.equal(nextNightmareSite(progress, WORLD_ROUTE, false), id);
+    assert.deepEqual(openNight(progress), NIGHT.slice(0, i + 1));
+    if (i > 0) return;
+    for (let k = 1; k < NIGHT.length; k++) {
+      assert.equal(cardView(progress, NIGHT[k], { act: 2 }).state, `Gewinne den Albtraum auf ${MAPS[NIGHT[k - 1]].name}.`);
+    }
+  });
+});
+
+test('B-331 alter Spielstand: gewonnene Albträume bleiben offen', () => {
+  const progress = sanitizeProgress(nightWins('meadow', 'ice', 'volcano', 'graveyard'));
+  assert.deepEqual(openNight(progress), ['meadow', 'ice', 'graveyard', 'fork', 'volcano']);
+  assert.equal(nextNightmareSite(progress, WORLD_ROUTE, false), 'fork');
+});
+
+test('B-331 Fackelweg folgt Akt II auf den vorhandenen Wegstücken', () => {
+  // Wegstücke der Szene in Akt-I-Folge: 0 Wiese-Eis, 1 Eis-Vulkan, 2 Vulkan-Friedhof, ... 6 Küste-Piraten
+  const at = (...won) => worldView(nightWins(...won), { act: 2 }).segments;
+  const L = 'locked', D = 'done', O = 'open';
+  assert.deepEqual(at(), [L, L, L, L, L, L, L]);
+  assert.deepEqual(at('meadow'), [O, L, L, L, L, L, L]);
+  assert.deepEqual(at('meadow', 'ice'), [D, O, O, L, L, L, L], 'am Vulkan vorbei zum Friedhof');
+  assert.deepEqual(at(...NIGHT.slice(0, 6)), [D, D, D, D, D, D, O]);
+  assert.deepEqual(at(...NIGHT.slice(0, 7)), [D, O, D, D, D, D, D], 'letzte Etappe: Zufahrt zum Vulkan');
+  assert.deepEqual(at(...NIGHT), [D, D, D, D, D, D, D]);
 });

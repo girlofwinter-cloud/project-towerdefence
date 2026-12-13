@@ -1973,11 +1973,12 @@ export const MAP_BOOK_MAX = 5; // ist ein Buch voll, beginnt ein neues
 // B-311b: Orte der Weltkarte; Freischaltung Ort für Ort (progress.js: isSiteOpen).
 // type 'route' = Hauptweg in dieser Reihenfolge, 'event' = immer offen, 'special' = offen ab bonusAfter gewonnenen Route-Orten.
 // keepPlate = Schild rückt nach innen, wenn es sonst über den rechten Rand oder die Knopfspalte (sideCol) ragt.
+// nightLast (B-331): in Akt II rückt der Ort ans Ende des Hauptwegs; Akt I behält die Reihenfolge unten.
 // B-311c (Bauvorlage Start-Weltkarte): at = Anker in Szene-Koordinaten, patch = Plattenradius [rx, ry], scale = Maßstab der Miniatur.
 export const WORLD_ROUTE = [
   { map: 'meadow', type: 'route', at: [1180, 540], patch: [118, 56], scale: 1 },
   { map: 'ice', type: 'route', at: [860, 270], patch: [118, 56], scale: 1 },
-  { map: 'volcano', type: 'route', at: [1390, 200], patch: [118, 56], scale: 1 },
+  { map: 'volcano', type: 'route', nightLast: true, at: [1390, 200], patch: [118, 56], scale: 1 },
   { map: 'graveyard', type: 'route', at: [1790, 340], patch: [118, 56], scale: 1 },
   { map: 'fork', type: 'route', at: [1760, 650], patch: [118, 56], scale: 1 },
   { map: 'mine', type: 'route', at: [1030, 790], patch: [118, 56], scale: 1 },

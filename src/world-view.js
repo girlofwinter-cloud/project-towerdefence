@@ -1,7 +1,7 @@
 // B-311c: Weltkarte, reine Ansichtsdaten (ohne DOM, in Node testbar): Zustand je Ort, Lage auf dem Bildschirm, Ort-Tafel.
 // Maße aus WORLD_VIEW (config.js), Bauvorlage docs/design/elemente/Start-Weltkarte.md.
 import { WORLD_ROUTE, WORLD_FREE, WORLD_VIEW, MAPS, MAX_WAVES, maxWavesFor, STAR_LIVES_SHARE, BADGE_TIERS } from './config.js';
-import { mapProgress, isSiteOpen, nextSite, routeStars, canEnterActTwo, isNightmareUnlocked, nextNightmareSite, hasNightmareWin, nightmareProgress, endlessUnlocked, badgeCount, BADGE_MAX, NIGHTMARE_MAP_ORDER, ENDLESS_MAP_ORDER, hasPlayed, hasPlayedAny } from './progress.js';
+import { mapProgress, isSiteOpen, nextSite, routeStars, canEnterActTwo, isNightmareUnlocked, nightmareRoute, nextNightmareSite, hasNightmareWin, nightmareProgress, endlessUnlocked, badgeCount, BADGE_MAX, NIGHTMARE_MAP_ORDER, ENDLESS_MAP_ORDER, hasPlayed, hasPlayedAny } from './progress.js';
 import { WORLD_STORY } from './world-story.js';
 import { speakerView } from './story-talk.js';
 
@@ -47,9 +47,27 @@ function nightmareLock(progress, site, route, allOpen) {
   if (!NIGHTMARE_MAP_ORDER.includes(site.map)) return { tag: 'Kein Albtraum', line: `${MAPS[site.map].name} hat keinen Albtraum.` };
   if (!canEnterActTwo(progress, allOpen)) return { tag: 'Akt II gesperrt', line: 'Schließe den Hauptweg von Akt I ab und erlebe die Wende.' };
   if (site.type === 'special') return { tag: 'Bonus gesperrt', line: `Öffnet nach ${site.bonusAfter} Siegen auf dem Hauptweg in Akt I.` };
-  const main = route.filter((s) => s.type === 'route' && NIGHTMARE_MAP_ORDER.includes(s.map));
+  const main = nightmareRoute(route);
   const previous = main[main.indexOf(site) - 1];
   return { tag: 'Noch im Fluchnebel', line: previous ? `Gewinne den Albtraum auf ${MAPS[previous.map].name}.` : 'Noch gesperrt.' };
+}
+
+// Fackelweg der Nacht auf dem Sandweg der Szene: Wegstück i führt wie in Akt I vom Ort i zum Ort i + 1.
+// Eine Etappe von Akt II leuchtet nur zwischen zwei offenen Albträumen. Vorwärts nimmt sie alle Stücke dazwischen
+// (Eiswelt - Nachtfriedhof führt am Vulkan vorbei), zurück (zum Vulkan) nur das Stück, das am Ziel ankommt.
+function nightSegments(places, route) {
+  const roads = places.filter((p) => p.type === 'route').map((p) => p.id);
+  const segments = roads.slice(1).map(() => 'locked');
+  const legs = nightmareRoute(route).map((s) => places.find((p) => p.id === s.map));
+  legs.slice(1).forEach((to, i) => {
+    const from = legs[i];
+    if (from.status === 'locked' || to.status === 'locked') return;
+    const a = roads.indexOf(from.id), b = roads.indexOf(to.id);
+    for (let road = a < b ? a : b - 1; road < b; road++) {
+      if (segments[road] !== 'open') segments[road] = to.next ? 'open' : 'done';
+    }
+  });
+  return segments;
 }
 
 // Akt II: die Nachtkarte folgt den Siegen auf dem Hauptweg. stars = Abzeichen-Stufe.
@@ -68,12 +86,7 @@ function nightView(progress, { allOpen, route }) {
     return { id, name, type: site.type, at: site.at, keepPlate: site.keepPlate, patch: site.patch, scale: site.scale,
       status: !open ? 'locked' : hasNightmareWin(progress, id) ? 'done' : 'open', stars: badge, next: id === next, medal: false, tag, label, lock };
   });
-  const main = places.filter((p) => p.type === 'route');
-  // Fackelweg nur zwischen zwei offenen Albträumen
-  const segments = main.slice(1).map((to, i) => {
-    if (to.status === 'locked' || main[i].status === 'locked') return 'locked';
-    return to.next ? 'open' : 'done';
-  });
+  const segments = nightSegments(places, route);
   return { act: 2, places, free: WORLD_FREE, segments, next, stars: routeStars(progress, route) };
 }
 
