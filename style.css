@@ -1075,22 +1075,46 @@ body.on-start.on-shelf .top-buttons { bottom: 14px; }
   #ti-special { display: none; }
   #tower-info .ring-acts { grid-area: acts; display: flex; gap: 6px; } #tower-info .ring-acts .rbtn { flex: 1 1 0; min-width: 0; }
 }
-/* ---------- B-137 Handy: Querformat ist das Handy-Layout, Hochformat zeigt nur den Drehhinweis (Bauvorlage Handy-Quer.md, Handy-Hoch.md) ---------- */
-#rotate-hint { display: none; }
+/* ---------- Mobiles Titelbild mit Drehhinweis (B-137) ---------- */
+#rotate-hint {
+  display: none; position: fixed; inset: 0; z-index: 60; box-sizing: border-box;
+  grid-template-rows: auto 1fr auto; justify-items: center;
+  padding: max(45px, calc(env(safe-area-inset-top, 0px) + 22px))
+    max(20px, env(safe-area-inset-right, 0px))
+    max(34px, calc(env(safe-area-inset-bottom, 0px) + 18px))
+    max(20px, env(safe-area-inset-left, 0px));
+  background:
+    linear-gradient(180deg, rgba(43,26,16,.91), rgba(43,26,16,.68) 18%, transparent 42%, transparent 67%, rgba(43,26,16,.96) 95%),
+    var(--ink) url('assets/lindenbach-titel.webp') 88% center / cover no-repeat;
+  color: var(--cream); text-align: center;
+}
+#mobile-title {
+  margin: 0; font: clamp(36px, 12vw, 66px)/1 var(--display);
+  text-shadow: 0 3px 0 var(--ink), 0 6px 16px var(--ink);
+}
+#mobile-title span {
+  display: block; margin-bottom: 4px; color: var(--gold);
+  font: 700 16px/1.2 var(--font-body); text-transform: uppercase; letter-spacing: .18em;
+}
+.mobile-start-actions { grid-row: 3; display: grid; justify-items: center; gap: 12px; }
+.rotate-copy {
+  display: flex; align-items: center; gap: 9px; margin: 0;
+  font: 700 16px/1.25 var(--font-body); text-shadow: 0 2px 6px var(--ink);
+}
+.rotate-copy svg { flex: none; }
 @media (max-width: 759.98px) and (orientation: portrait) and (pointer: coarse) {
-  /* Vollbild-Hinweis über allem (auch Startbild und Spielende); main.js pausiert solange (rotatePauseStep in input.js) */
-  #rotate-hint { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
-    padding: env(safe-area-inset-top, 0px) 24px env(safe-area-inset-bottom, 0px); background: #1d3a1f; text-align: center; }
-  #rotate-hint .plq { padding: 10px 22px; border-radius: 18px; font: 28px/1.1 var(--display); text-shadow: 0 3px 0 var(--ink); margin: 0; }
+  #rotate-hint { display: grid; }
   html, body { overflow: hidden; height: 100%; }
 }
-/* Pflicht-Start im Vollbild (main.js, fullscreenGate): Knopf im Drehhinweis; der Hinweis bleibt auch quer, bis getippt wurde.
-   Quer nur der Knopf (kein "Bitte drehen"). Goldknopf .wbtn-gold, Schrift wie wave-button (display 22). */
-.fs-start { display: none; min-height: 52px; padding: 0 26px; border-radius: 26px; font-size: 22px; }
-body.fs-gate .fs-start { display: inline-flex; }
-body.fs-gate #rotate-hint { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
-  padding: env(safe-area-inset-top, 0px) 24px env(safe-area-inset-bottom, 0px); background: #1d3a1f; text-align: center; }
-@media (orientation: landscape) { body.fs-gate #rotate-hint > svg, body.fs-gate #rotate-hint > .plq { display: none; } }
+/* Falls der Browser einen Tipp für den Vollbildmodus braucht, bleibt das Titelbild auch quer sichtbar. */
+#rotate-hint .fs-start { display: none; min-height: 52px; padding: 0 24px; border-radius: 26px; font-size: 20px; }
+body.fs-gate #rotate-hint .fs-start { display: inline-flex; }
+body.fs-gate #rotate-hint { display: grid; }
+@media (orientation: landscape) {
+  #rotate-hint { padding-block: max(20px, env(safe-area-inset-top, 0px)) max(20px, env(safe-area-inset-bottom, 0px)); background-position: center; }
+  #rotate-hint .rotate-copy { display: none; }
+  #mobile-title { font-size: clamp(36px, 12vh, 60px); }
+}
 
 /* Querformat: Feld (20 x 14) in voller Höhe mittig, Lage wie im Vollbild aus --u. Links und rechts malt #backdrop die Landschaft
    bis an den Rand (main.js, wie die Seitenzonen im Vollbild). Bedienung schwebt in den Ecken, außerhalb der Safe-Area (--safe-*). */

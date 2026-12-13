@@ -25,12 +25,44 @@ export function emptyProgress() {
 
 const isCount = (v) => Number.isFinite(v) && v >= 0;
 
+// ---------- B-313 bis B-315: Erststart ----------
+// „Gespielt“ = es gibt einen Eintrag für den Ort (normal, Albtraum oder Endlos); bloßes Auswählen (lastMap) zählt nicht.
+export function hasPlayed(progress, id) {
+  return [progress.maps, progress.nightmare, progress.endless].some((area) => !!area && Object.hasOwn(area, id));
+}
+export function hasPlayedAny(progress) {
+  return [progress.maps, progress.nightmare, progress.endless].some((area) => !!area && Object.keys(area).length > 0);
+}
+// Erfolgreicher Wellenstart: Karte gilt als gespielt. Rückgabe: true, wenn sich etwas geändert hat (speichern).
+export function markPlayed(progress, id) {
+  if (!MAP_ORDER.includes(id) || progress.maps[id]) return false;
+  // Neuer Spielstand: merken, dass noch kein Turm gebaut wurde (sonst sähe er nach dem Neuladen wie ein alter aus)
+  if (!hasPlayedAny(progress)) progress.towerBuilt ??= false;
+  progress.maps[id] = { bestWave: 0, stars: 0 };
+  return true;
+}
+// B-313: erster gebauter Turm; der Hinweis kommt danach nie wieder. Rückgabe wie markPlayed.
+export function markTowerBuilt(progress) {
+  if (progress.towerBuilt === true) return false;
+  progress.towerBuilt = true;
+  return true;
+}
+// Alte Spielstände mit Fortschritt (ohne towerBuilt) brauchen den Hinweis nicht.
+export function needsTowerHint(progress) {
+  return progress.towerBuilt === false || (progress.towerBuilt === undefined && !hasPlayedAny(progress));
+}
+// Sichtbarkeit: nur im laufenden Spiel, ohne offenes Ringmenü und solange kein Turm steht
+export function towerHintVisible(progress, state, ui) {
+  return needsTowerHint(progress) && state.status === 'playing' && !state.towers.length && !ui.ring && ui.selectedTowerId === null;
+}
+
 // Bereinigt beliebige Daten zu gültigem Fortschritt: unbekannte Karten und falsche Typen fallen weg.
 // lastMap (B-101, zuletzt gewählte Karte) bleibt nur, wenn es eine bekannte Karten-ID ist.
 export function sanitizeProgress(raw) {
   const progress = emptyProgress();
   const isObj = raw && typeof raw === 'object' && !Array.isArray(raw);
   if (isObj && MAP_ORDER.includes(raw.lastMap)) progress.lastMap = raw.lastMap;
+  if (isObj && typeof raw.towerBuilt === 'boolean') progress.towerBuilt = raw.towerBuilt; // B-313
   const maps = isObj ? raw.maps : null;
   if (!maps || typeof maps !== 'object' || Array.isArray(maps)) return progress;
   for (const id of MAP_ORDER) {

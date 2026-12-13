@@ -50,7 +50,7 @@
    478,
    150
   ],
-  "frei-no": [
+  "manta": [
    1944,
    196
   ],
@@ -83,6 +83,7 @@
  ],
  "specials": [
   "race",
+  "manta",
   "xmas"
  ],
  "frei": {
@@ -93,7 +94,6 @@
   ],
   "inseln": [
    "frei-nw",
-   "frei-no",
    "frei-sw"
   ]
  },

@@ -105,6 +105,6 @@ test('B-096 Desktop 1280x800: Turmkarten-Kürzel und "P drücken" sichtbar, kein
     + [...document.querySelectorAll('#map-select option')].map((o) => o.textContent).join(' '));
   assert.doesNotMatch(ui, /\p{Extended_Pictographic}/u);
   const locked = await page.$$eval('#map-select option', (os) => os.filter((o) => /\(gesperrt\)/.test(o.textContent)).length);
-  assert.equal(locked, 8); // 10 Karten, offen: Wiese (Start) und Weihnachtsdorf (Event)
+  assert.equal(locked, 9); // 11 Karten, offen: Wiese (Start) und Weihnachtsdorf (Event)
   await ctx.close();
 });

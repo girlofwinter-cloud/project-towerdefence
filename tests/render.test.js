@@ -2663,3 +2663,68 @@ test('B-311c Akt II zeichnen: save/restore ausgeglichen; reduced motion steht st
   drawWorldFx(m.ctx, L, view, 2);
   assert.equal(m.depth, 0);
 });
+
+// ---------- B-313: Erststart-Hinweis ----------
+import { drawTowerHint, TOWER_HINT_TEXT } from '../src/render.js';
+import { towerHintTile } from '../src/hud.js';
+import { createGame as hintGame, canBuild as hintCanBuild } from '../src/game.js';
+import { MAPS as HINT_MAPS } from '../src/config.js';
+
+test('B-313 Bauplatz des Hinweises ist auf jeder Karte frei und direkt am Weg', () => {
+  for (const mapId of Object.keys(HINT_MAPS)) {
+    const state = hintGame({ mapId });
+    const { col, row } = towerHintTile(state);
+    assert.ok(hintCanBuild(state, col, row).ok, mapId);
+    assert.ok([[1, 0], [-1, 0], [0, 1], [0, -1]].some(([c, r]) => state.blocked.has(`${col + c},${row + r}`)), mapId);
+  }
+});
+
+test('B-313 Hinweis zeichnen: Text, save/restore ausgeglichen, reduced motion ohne Pulsieren', () => {
+  const state = hintGame();
+  const calls = (time, reducedMotion) => {
+    const log = [];
+    const ctx = new Proxy({}, { get: (_, k) => (...a) => { log.push(`${String(k)}:${a.join(',')}`); }, set: () => true });
+    drawTowerHint(ctx, state, { reducedMotion }, time);
+    return log;
+  };
+  assert.ok(calls(0, false).some((c) => c.startsWith(`fillText:${TOWER_HINT_TEXT}`)));
+  assert.notDeepEqual(calls(0, false), calls(0.7, false));
+  assert.deepEqual(calls(0, true), calls(0.7, true));
+  const m = mockCtx();
+  drawTowerHint(m.ctx, state, {});
+  assert.equal(m.depth, 0);
+});
+
+test('B-315 Schleier: eigene Ebene, schwach und vor den Miniaturen aufgetragen; ohne Canvas-Fabrik kein Fehler', () => {
+  const L = worldLayout(1280, 800);
+  const draw = (view, makeCanvas) => {
+    const log = [];
+    const ctx = new Proxy({}, { get: (_, k) => (...a) => { log.push(String(k)); return { addColorStop() {} }; }, set: (_, k, v) => { log.push(`${String(k)}=${v}`); return true; } });
+    drawWorldBase(ctx, L, view, 1, makeCanvas);
+    return log;
+  };
+  const layer = mockCtx();
+  const make = () => ({ getContext: () => layer.ctx });
+  const log = draw(worldView({ maps: { meadow: { bestWave: 1, stars: 0 } } }), make);
+  const at = log.indexOf('drawImage');
+  assert.ok(at > 0 && log.slice(at).includes('fill'), 'Miniaturen liegen darüber');
+  assert.ok(log.slice(0, at).includes(`globalAlpha=${WORLD_VEIL.alpha}`));
+  assert.ok(WORLD_VEIL.alpha <= 0.14);
+  assert.equal(layer.depth, 0);
+  assert.equal(layer.counts.createRadialGradient, WORLD_ROUTE_ALL.length, 'je Ort eine Ellipse: Schleier oder Freiräumen');
+  assert.equal(layer.props.globalCompositeOperation, 'destination-out');
+  assert.ok(!draw(worldView({ maps: {} }, { act: 2 }), make).includes('drawImage'), 'Akt II ohne Schleier');
+  assert.doesNotThrow(() => draw(worldView({ maps: {} }), null));
+  assert.doesNotThrow(() => draw(worldView({ maps: {} }), undefined));
+});
+import { WORLD_VIEW as WORLD_CFG, WORLD_ROUTE as WORLD_ROUTE_ALL } from '../src/config.js';
+const WORLD_VEIL = WORLD_CFG.veil;
+
+
+test('Manta Bay: beim Laden ruhige Wasserfläche statt grauem Ersatzweg, bei Ladefehler Ersatzzeichnung', async () => {
+  const { loadingFill } = await import('../src/render.js');
+  assert.match(loadingFill('manta', 'loading'), /^#/);
+  assert.equal(loadingFill('manta', 'failed'), null);
+  assert.equal(loadingFill('manta', 'ready'), null);
+  assert.equal(loadingFill('race', 'loading'), null);
+});
