@@ -139,6 +139,7 @@ function flagAt(edge, free, side) {
   const below = landmark('flag', FLAG, P.flagScale, edge, true);
   if (edge.side !== 'left' && edge.side !== 'right') return above;
   if (side === 'above') return above;
+  if (side === 'below') return below; // Manta Bay: die Fahne steht in der Boxengasse
   const cost = (fl) => flagTilesOf({ flags: [fl] }).filter(([c, r]) => free(c, r)).length;
   const fits = above.box[1] >= -MU + P.flagTopGap;
   return fits && cost(above) <= cost(below) ? above : below;

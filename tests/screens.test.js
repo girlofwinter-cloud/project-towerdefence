@@ -1208,7 +1208,7 @@ test('B-306 Event-Buch im Regal: viertes Buch mit Lesezeichen Weihnachtsdorf, im
   const html = shelfHtml(v, shelfLayout(1280, 800));
   assert.match(html, /<span class="sb-chap">Event<\/span>/);
   assert.ok(!/Kapitel 4/.test(html));
-  assert.equal(v.books[2].maps.length, 4, 'Kapitel 3 hat wieder vier Karten');
+  assert.equal(v.books[2].maps.length, 5, 'Kapitel 3 mit Manta Bay');
 });
 
 // ---------- B-311c: Weltkarte als Startbildschirm ----------
@@ -1350,7 +1350,8 @@ test('B-311c Akt II: ansehbar ohne Fortschritt, Albtraum nur mit 3 Sternen, „S
   assert.match(worldCardHtml(card), /wbtn-night book-play/);
   assert.doesNotMatch(worldCardHtml(card), /world-nightmare|wc-goals-stars/);
   const all = worldView(emptyProgress(), { act: 2, allOpen: true });
-  assert.ok(all.places.filter((x) => x.id !== 'xmas').every((x) => x.status === 'open'));
+  assert.ok(all.places.filter((x) => x.id !== 'xmas' && x.id !== 'manta').every((x) => x.status === 'open'));
+  assert.equal(all.places.find((x) => x.id === 'manta').tag, 'Kein Albtraum');
   assert.equal(all.places.find((x) => x.id === 'xmas').status, 'locked');
 });
 
@@ -1372,3 +1373,12 @@ test('B-315 worldView: Schleier nur an nie gespielten Orten (auch Event/Special)
   assert.ok(worldView(emptyProgress(), { act: 2 }).places.every((p) => !p.veil));
 });
 
+
+test('Manta Bay: offen ab 6 gewonnenen Route-Orten, Schild bleibt links vom rechten Rand bzw. der Knopfspalte', () => {
+  const won = (n) => ({ maps: Object.fromEntries(ROUTE.slice(0, n).map((id) => [id, { bestWave: MAX_WAVES, stars: 1 }])) });
+  assert.equal(statusOf(won(5), 'manta'), 'locked');
+  assert.equal(statusOf(won(6), 'manta'), 'bonus');
+  const place = worldView(emptyProgress()).places.find((p) => p.id === 'manta');
+  assert.ok(placeBox(worldLayout(667, 375), place).plateDx < 0, 'Handy: Schild rückt nach innen');
+  assert.equal(placeBox(worldLayout(1920, 1080), place).plateDx, 0, 'breites Fenster: Schild bleibt mittig');
+});

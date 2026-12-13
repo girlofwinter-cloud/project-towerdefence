@@ -892,6 +892,8 @@ test('B-103: jede Karte hat 2 bis 4 Hindernisse, nie auf Weg/Tor/Ziel, canBuild 
     // Wiese neu (Brief wiese-neu): 17 Kacheln (Findling, Mühle, Linde, Bienenstand, Kirschbaum, Koppel, Torturm, Wachhaus)
     // Vulkan neu (Brief vulkan-neu, B-310): 54 Kacheln (Glutberg, Ruine, Rippen, Brandbaum, Basalt, Kristalle, Obsidian, Hort, Wächterfels, Nest, Esse, Glutsee)
     // Eiswelt neu (Brief eiswelt-neu): 38 Kacheln (Berg, Grotte, Hain, Hütte, Robbenfelsen, Schlittenstation, Schiff, Fässer, Eisernte, Bucht, Frostfeuer, Wachhütte)
+    // Manta Bay (Mensch 13.12.): 61 Kacheln (Tribünen, Palmen, Felsen, Reifen, Boxengasse)
+    else if (id === 'manta') assert.equal(m.obstacles.length, 61, `${id}: Kacheln der gemalten Szene`);
     else if (m.obstacleGroups) assert.equal(m.obstacles.length, { fork: 56, meadow: 17, ice: 38, volcano: 54 }[id] ?? 34, `${id}: Kacheln der großen Bauten`);
     else assert.ok(m.obstacles.length >= 2 && m.obstacles.length <= 4, `${id}: ${m.obstacles.length} Hindernisse`);
     const s = createGame({ mapId: id });
@@ -905,7 +907,8 @@ test('B-103: jede Karte hat 2 bis 4 Hindernisse, nie auf Weg/Tor/Ziel, canBuild 
       // Eiswelt neu: Frostfeuer [19,3] und Wachhütte [19,5] stehen neben dem Ausgang [19,4] (Brief eiswelt-neu, Mensch-Freigabe)
       // Vulkan neu: Hort [18..19,4] am Ziel [19,3] und Drachennest [0..1,12] am Eingang [0,11] (Brief vulkan-neu, Mensch-Freigabe)
       const torNah = (id === 'meadow' && c === 19 && (r === 10 || r === 12)) || (id === 'ice' && c === 19 && (r === 3 || r === 5))
-        || (id === 'volcano' && ((c >= 18 && r === 4) || (c <= 1 && r === 12)));
+        || (id === 'volcano' && ((c >= 18 && r === 4) || (c <= 1 && r === 12)))
+        || (id === 'manta' && r === 9 && c <= 5); // Boxengasse liegt direkt unter dem Eingang
       if (!torNah) for (const [ec, er] of ends) assert.ok(Math.max(Math.abs(ec - c), Math.abs(er - r)) > 1, `${id} ${c},${r} an Tor/Ziel ${ec},${er}`);
       const res = canBuild(s, c, r);
       assert.equal(res.ok, false, `${id} ${c},${r} bebaubar`);
@@ -4578,11 +4581,10 @@ test('B-292: Karten-Flags: balanceLike nennt eine andere Karte, Flags wie bisher
   assert.deepEqual(withFlag('noNightmare'), []);
 });
 
-test('Probestrecke Manta Bay: nicht in MAPS, Weg frei von Hindernissen, Kies und Lagune sperren', async () => {
-  const { MAPS, DRAFT_MAPS } = await import('../src/config.js');
-  assert.equal(MAPS.manta, undefined);
-  MAPS.manta = DRAFT_MAPS.manta;
-  try {
+test('Manta Bay: Sonderort ab 6 Siegen, Weg frei von Hindernissen, Kies und Lagune sperren', async () => {
+  const { WORLD_ROUTE } = await import('../src/config.js');
+  assert.equal(WORLD_ROUTE.find((x) => x.map === 'manta').bonusAfter, 6);
+  {
     const s = createGame({ mapId: 'manta' });
     assert.equal(s.mapId, 'manta');
     const sets = [s.gravel, s.water, s.obstacles];
@@ -4592,16 +4594,12 @@ test('Probestrecke Manta Bay: nicht in MAPS, Weg frei von Hindernissen, Kies und
       assert.ok(!s.blocked.has(k), `${k} nicht auf dem Weg`);
       assert.equal(canBuild(s, ...k.split(',').map(Number)).ok, false, k);
     }
-  } finally {
-    delete MAPS.manta;
   }
 });
 
 test('Manta Bay gemalt: Bild enthält Boxengasse-Szene und Fahrbahn, Fahnen-Kachel passt', async () => {
-  const { MAPS, DRAFT_MAPS } = await import('../src/config.js');
   const { buildPaintedScene, buildPaintedSvg, flagTilesOf } = await import('../src/render-painted.js');
-  MAPS.manta = DRAFT_MAPS.manta;
-  try {
+  {
     const s = createGame({ mapId: 'manta' });
     const scene = buildPaintedScene(s);
     assert.deepEqual([...flagTilesOf(scene)].map(String).sort(), [...s.flagTiles].sort());
@@ -4609,17 +4607,13 @@ test('Manta Bay gemalt: Bild enthält Boxengasse-Szene und Fahrbahn, Fahnen-Kach
     for (const part of ['MANTA BAY', '>START<', '>ZIEL<', 'class="path"', 'class="flag"']) assert.ok(svg.includes(part), part);
     assert.ok(!svg.includes('SCHIKANE'), 'nur Start und Ziel auf der Strecke');
     assert.ok(!/NaN|undefined/.test(svg), 'keine kaputten Werte');
-  } finally {
-    delete MAPS.manta;
   }
 });
 
 test('Manta Bay: bewegliche Teile werden fürs Spiel aus dem Standbild gelöst, Ruhelage ohne Bewegung', async () => {
-  const { MAPS, DRAFT_MAPS } = await import('../src/config.js');
   const { buildPaintedSvg } = await import('../src/render-painted.js');
   const { mantaPose } = await import('../src/painted-manta-motion.js');
-  MAPS.manta = DRAFT_MAPS.manta;
-  try {
+  {
     const state = createGame({ mapId: 'manta' });
     const still = buildPaintedSvg(state);
     const split = { sprites: [], top: '', defs: '', shared: '' };
@@ -4632,7 +4626,5 @@ test('Manta Bay: bewegliche Teile werden fürs Spiel aus dem Standbild gelöst, 
     assert.deepEqual(mantaPose('bob', 0.65, true), mantaPose('bob', 0, true));
     assert.notEqual(mantaPose('bob', 0.65).dy, 0);
     assert.equal(mantaPose('leap', 4).alpha, 0, 'abgetaucht');
-  } finally {
-    delete MAPS.manta;
   }
 });
