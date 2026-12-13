@@ -68,6 +68,10 @@
   --fw: calc(var(--u) * var(--field-w)); --fh: calc(var(--u) * var(--field-h));
   --fx: calc(var(--cx) + var(--u) * var(--frame)); --fy: calc(var(--cy) + var(--u) * var(--frame));
   --fr: var(--fx); --fb: var(--fy); /* symmetrisch */
+  /* Leiste unten (Desktop): Fähigkeiten stehen 8px im Feld; ist das Feld schmaler als 840px, rücken sie so weit nach links
+     wie nötig (höchstens bis 4px an den Fensterrand). Breite: 3 x 52 + 2 x 14 Abstand + 2 x 14 innen + 2 x 3 Rand. */
+  --ab-w: 218px;
+  --ab-left: max(4px, calc(var(--fx) + 8px - max(0px, (840px - var(--fw)) / 2)));
 }
 @supports (height: 100dvh) { :root { --vh: 100dvh; } }
 * { box-sizing: border-box; }
@@ -277,7 +281,7 @@ kbd { font: 12px/1.4 ui-monospace, monospace; color: var(--cream); background: r
 
 /* ---------- C3 Fähigkeiten (Z.164–167), C-Abnahme 2: waagerecht unten links im unteren Band ---------- */
 .abilities {
-  position: absolute; z-index: 10; left: calc(var(--fx) + 8px); bottom: max(0px, calc((var(--fb) - 58px) / 2)); top: auto; transform: none;
+  position: absolute; z-index: 10; left: var(--ab-left); bottom: max(0px, calc((var(--fb) - 58px) / 2)); top: auto; transform: none;
   width: auto; height: 58px; padding: 0 14px; border-radius: 29px; display: flex; flex-direction: row; align-items: center; gap: 14px;
 }
 .ab { /* Z.19 */
@@ -313,7 +317,8 @@ kbd { font: 12px/1.4 ui-monospace, monospace; color: var(--cream); background: r
 .wave-row {
   position: absolute; z-index: 10; left: var(--fx); width: var(--fw);
   bottom: max(4px, calc((var(--fb) - 46px) / 2)); height: 46px; pointer-events: none;
-  display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 12px; align-items: center;
+  /* erste Spalte mindestens so breit, dass der Auto-Start-Knopf (44px, 8px Abstand) rechts neben den Fähigkeiten steht */
+  display: grid; grid-template-columns: minmax(calc(var(--ab-left) + var(--ab-w) + 52px - var(--fx)), 1fr) auto minmax(0, 1fr); gap: 12px; align-items: center;
 }
 .wave-row > * { pointer-events: auto; }
 .wave-btn {
