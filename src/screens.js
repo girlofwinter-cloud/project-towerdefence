@@ -287,6 +287,7 @@ export const MAP_INFO = {
   xmas: { desc: 'Ein verschneites Dorf: Der Weg schlängelt sich zwischen den Häusern zum Weihnachtsbaum auf dem Marktplatz.', facts: ['1 Eingang, langer Weg', 'Schneemänner und Geschenke im Weg'] }, // B-302
   graveyard: { desc: 'Ein Schlangenweg zur Burg. Aus zwei Friedhöfen kriechen Skelett-Trupps über Nebenwege dazu.', facts: ['2 Friedhöfe, Skelett-Trupps', 'Gräber nicht bebaubar'] },
   race: { desc: `Ein langer Rundkurs mit Haarnadel und Serpentine. Gegner sind hier schneller (Rennstrecke): ${speedText('race')}.`, facts: ['1 Eingang, sehr langer Weg', `Gegner ${speedText('race')} schneller`] },
+  manta: { desc: `Die zweite Rennstrecke, auf einer Insel in der Bucht: enge Haarnadel und zwei Schikanen. Gegner sind hier schneller: ${speedText('manta')}.`, facts: ['1 Eingang, Haarnadel und Schikanen', `Gegner ${speedText('manta')} schneller`] },
   mine: { desc: 'Gegner verschwinden in zwei Stollen und tauchen auf der anderen Seite wieder auf. Im Stollen trifft sie nichts, leuchtende Augen am Tor kündigen sie an.', facts: ['2 Stollen, Gegner unsichtbar', 'Berg und Stollen nicht bebaubar'] },
 };
 export const ENDLESS_SOON = 'Endlos kommt bald'; // Knopf ausgegraut, solange Endlos nicht fertig ist (ENDLESS_RELEASED)
@@ -912,7 +913,7 @@ export function worldPlaceHtml(place, box, { current = false, picked = false, ni
   const ringStyle = `left:${(box.w / 2 - box.rx).toFixed(1)}px;top:${(box.anchorY - box.ry).toFixed(1)}px;width:${(2 * box.rx).toFixed(1)}px;height:${(2 * box.ry).toFixed(1)}px`;
   return `<button type="button" class="${cls}" data-map="${place.id}" style="${style}" aria-label="${place.label}" aria-pressed="${current}">`
     + `<span class="wp-ring ${ring}" style="${ringStyle}"></span>`
-    + `<span class="wp-plate" style="font-size:${box.nameSize}px">${place.tag ? `<span class="wp-tag">${place.tag}</span>` : ''}`
+    + `<span class="wp-plate" style="font-size:${box.nameSize}px${box.plateDx ? `;margin-left:${box.plateDx.toFixed(1)}px` : ''}">${place.tag ? `<span class="wp-tag">${place.tag}</span>` : ''}`
     + `<span class="wp-name">${place.name}${place.medal ? MEDAL_SVG : ''}</span><span class="wp-stars">${stars}</span></span>`
     + `${locked ? `<span class="wp-lockbox" style="top:${Math.max(2, box.anchorY - 13).toFixed(1)}px">${WORLD_ICONS.lock}</span>` : ''}</button>`;
 }

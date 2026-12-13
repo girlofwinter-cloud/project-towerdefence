@@ -1,6 +1,6 @@
 // Testseite: Werkzeug-Panel für manuelles Testen (Karte, Welle, Gold, Tempo, Spielende).
 // Wird von main.js nur im Testmodus geladen (test.html bzw. index.html?test).
-import { MAPS, DRAFT_MAPS, MAX_WAVES, TEST_TOOLS } from './config.js';
+import { MAPS, MAX_WAVES, TEST_TOOLS } from './config.js';
 import { setEnemySkin } from './skins.js';
 import { prepareWave, clearEnemies, applyCheats, resetCooldowns, forceEnd, clampWave, waveGold } from './test-tools.js';
 
@@ -39,8 +39,6 @@ export function mountTestPanel(api) {
 
   const $ = (id) => panel.querySelector(`#${id}`);
   const mapSel = $('tp-map');
-  Object.assign(MAPS, DRAFT_MAPS); // graue Probestrecken nur hier
-  for (const [id, def] of Object.entries(DRAFT_MAPS)) document.getElementById('map-select')?.add(new Option(def.name, id));
   for (const [id, def] of Object.entries(MAPS)) mapSel.add(new Option(def.name, id));
   mapSel.value = api.getState().mapId;
 

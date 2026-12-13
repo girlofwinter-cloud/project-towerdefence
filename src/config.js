@@ -187,6 +187,8 @@ const VOLCANO_OBSTACLE_GROUPS = {
 // Albtraum "Der Drache ist erwacht": der Drache steht über [19,6..9]; Vorschlag der Bauvorlage "Drachenlager" (Hort nach unten verlängert), 156 Bauplätze
 const VOLCANO_NM_OBSTACLES = [[19, 6], [19, 7], [19, 8], [19, 9]];
 
+// Manta Bay, Boxengasse: entlang der Startgeraden, Gasse in Zeile row, Boxen darunter (beide nicht bebaubar)
+const MANTA_PIT = { row: 9, from: 0, to: 5 };
 // B-292: Karten-Flags (alle optional; Tests laufen über MAPS und lesen sie, eine neue Karte braucht keine Test-Änderung):
 //   noNightmare      kein Albtraum (zählt nicht für Abzeichen, Kosmetik, Albtraum-Tests)
 //   noEndless        nicht im Endlos-Modus
@@ -608,6 +610,24 @@ export const MAPS = {
     // Der Spieltest des Menschen ist der Maßstab.
     modifiers: { enemySpeed: 0.55 },
   },
+  // Manta Bay: zweite Grand-Prix-Strecke, öffnet nach 6 gewonnenen Orten (Mensch 13.12.).
+  // Lange Startgerade mit Boxengasse (darunter Lagune, später mit Manta-Dach), enge Haarnadel, zwei Schikanen;
+  // das Kiesbett liegt auf den stärksten Turmplätzen.
+  manta: {
+    name: 'Manta Bay',
+    waypoints: [[-1, 8], [7, 8], [7, 1], [9, 1], [9, 8], [12, 8], [12, 7], [14, 7], [14, 8], [16, 8], [16, 4], [17, 4], [17, -1]],
+    pit: MANTA_PIT,
+    // Kacheln folgen der gemalten Szene (painted-manta.js): Tribünen, Palmen, Felsen, Reifen, Boxengasse
+    obstacles: [[5, 0], [6, 0], [14, 0], [15, 0], [19, 0], [5, 1], [10, 1], [11, 1], [13, 2], [10, 3], [11, 3], [13, 3], [14, 3], [10, 4], [11, 4], [10, 5], [11, 5], [19, 5], [3, 6], [4, 6], [5, 6], [6, 6], [10, 6], [11, 6], [3, 7], [4, 7], [5, 7], [6, 7], [10, 7], [11, 7], [1, 9], [2, 9], [3, 9], [4, 9], [5, 9], [10, 9], [11, 9], [12, 9], [13, 9], [0, 10], [1, 10], [2, 10], [3, 10], [4, 10], [5, 10], [10, 10], [11, 10], [12, 10], [13, 10], [10, 11], [11, 11], [12, 11], [13, 11], [15, 11], [16, 11], [15, 12], [17, 12], [8, 13], [14, 13], [17, 13], [18, 13]],
+    obstacleReason: 'Hier ist kein Platz (Tribüne, Palmen, Felsen oder Boxengasse)',
+    gravel: [[7, 0], [8, 0], [9, 0], [6, 1], [6, 2], [10, 2], [8, 7], [17, 7], [8, 8], [17, 8], [9, 9], [15, 9], [16, 9]],
+    water: [[1, 0], [2, 0], [3, 0], [4, 0], [0, 11], [1, 11], [2, 11], [3, 11], [4, 11], [5, 11], [6, 11], [0, 12], [1, 12], [2, 12], [3, 12], [4, 12], [5, 12], [6, 12], [7, 12], [0, 13], [1, 13], [2, 13], [3, 13], [4, 13], [5, 13], [6, 13], [7, 13]],
+    noEndless: true,
+    noNightmare: true,
+    modifiers: { enemySpeed: 1.25 }, // wie der Grand-Prix-Ring
+    greyPath: '#5a5e68', // Weg asphaltgrau, bis das gemalte Bild geladen ist
+    flagTiles: [[0, 9]], // Wellenfahne unter dem Eingang (liegt in der Boxengasse)
+  },
 };
 // B-282: Tunnel. warnTime = Sekunden vor dem Austritt, ab denen der Ausgang den Gegner ankündigt (tunnelExitWarnings).
 export const TUNNEL = { warnTime: 0.6 };
@@ -935,29 +955,6 @@ export const GREY_GRAVEL = '#dcc9a0'; // Kiesbett auf grauen Teststrecken (race-
 // Boxengasse auf grauen Teststrecken: Gasse, Boxen, Randlinie, Beschriftung
 export const GREY_PIT = { lane: '#7b808a', box: '#ddd5c4', line: '#f6f1e4', width: 3, font: 0.45 };
 
-// Probestrecken zum Spielen: nur die Testseite hängt sie an MAPS (kein Menü, keine Weltkarte, kein Fortschritt).
-// Boxengasse der Probestrecke: entlang der Startgeraden, Gasse in Zeile row, Boxen darunter (beide nicht bebaubar)
-const MANTA_PIT = { row: 9, from: 0, to: 5 };
-export const DRAFT_MAPS = {
-  // Manta Bay: zweite Grand-Prix-Strecke, grauer Weg zum Probespielen (nur Testserver), Optik folgt.
-  // Lange Startgerade mit Boxengasse (darunter Lagune, später mit Manta-Dach), enge Haarnadel, zwei Schikanen;
-  // das Kiesbett liegt auf den stärksten Turmplätzen.
-  manta: {
-    name: 'Manta Bay',
-    waypoints: [[-1, 8], [7, 8], [7, 1], [9, 1], [9, 8], [12, 8], [12, 7], [14, 7], [14, 8], [16, 8], [16, 4], [17, 4], [17, -1]],
-    pit: MANTA_PIT,
-    // Kacheln folgen der gemalten Szene (painted-manta.js): Tribünen, Palmen, Felsen, Reifen, Boxengasse
-    obstacles: [[5, 0], [6, 0], [14, 0], [15, 0], [19, 0], [5, 1], [10, 1], [11, 1], [13, 2], [10, 3], [11, 3], [13, 3], [14, 3], [10, 4], [11, 4], [10, 5], [11, 5], [19, 5], [3, 6], [4, 6], [5, 6], [6, 6], [10, 6], [11, 6], [3, 7], [4, 7], [5, 7], [6, 7], [10, 7], [11, 7], [0, 9], [1, 9], [2, 9], [3, 9], [4, 9], [5, 9], [10, 9], [11, 9], [12, 9], [13, 9], [0, 10], [1, 10], [2, 10], [3, 10], [4, 10], [5, 10], [10, 10], [11, 10], [12, 10], [13, 10], [10, 11], [11, 11], [12, 11], [13, 11], [15, 11], [16, 11], [15, 12], [17, 12], [8, 13], [14, 13], [17, 13], [18, 13]],
-    obstacleReason: 'Hier ist kein Platz (Tribüne, Palmen oder Boxengasse)',
-    gravel: [[7, 0], [8, 0], [9, 0], [6, 1], [6, 2], [10, 2], [8, 7], [17, 7], [8, 8], [17, 8], [9, 9], [15, 9], [16, 9]],
-    water: [[1, 0], [2, 0], [3, 0], [4, 0], [0, 11], [1, 11], [2, 11], [3, 11], [4, 11], [5, 11], [6, 11], [0, 12], [1, 12], [2, 12], [3, 12], [4, 12], [5, 12], [6, 12], [7, 12], [0, 13], [1, 13], [2, 13], [3, 13], [4, 13], [5, 13], [6, 13], [7, 13]],
-    noEndless: true,
-    noNightmare: true,
-    modifiers: { enemySpeed: 1.25 }, // wie der Grand-Prix-Ring
-    greyPath: '#5a5e68', // Weg asphaltgrau, bis das gemalte Bild geladen ist
-    flagTiles: [[0, 9]], // Wellenfahne unter dem Eingang (liegt in der Boxengasse)
-  },
-};
 
 // B-298 Teil B: Bewegung der Küstenwache (Bauvorlage Karte-Kuestenwacht.md, animationen.json), nur Optik. Zeiten in s
 // (period = voller Hin-und-zurück-Zyklus), Wege in Rahmen-px. prefers-reduced-motion: alles in Anfangslage, rise steht mit
@@ -1583,7 +1580,7 @@ export const SCREENS = { thumb: { width: 344, height: 240 }, pageSize: 5, tabsMa
 export const MAP_BOOKS = [
   { id: 'k1', title: 'Aufbruch',    maps: ['meadow', 'ice', 'volcano'],  emblem: 'leaf' },
   { id: 'k2', title: 'Umzingelt',   maps: ['graveyard', 'fork'], emblem: 'arrows' },
-  { id: 'k3', title: 'Wundersam', maps: ['race', 'mine', 'pirates', 'coast'], emblem: 'sparkle' }, // B-298: Küstenwache
+  { id: 'k3', title: 'Wundersam', maps: ['race', 'mine', 'pirates', 'coast', 'manta'], emblem: 'sparkle' }, // B-298: Küstenwache
   // B-306: Event-Buch (Mensch 08.12.): immer offen, nicht in der Kapitelkette und nicht in PLAY_ORDER, bleibt auch nach dem Event im Regal
   { id: 'ev', title: 'Weihnachten', maps: ['xmas'], emblem: 'sparkle', event: true },
 ];
@@ -1591,6 +1588,7 @@ export const MAP_BOOK_MAX = 5; // ist ein Buch voll, beginnt ein neues
 
 // B-311b: Orte der Weltkarte; Freischaltung Ort für Ort (progress.js: isSiteOpen).
 // type 'route' = Hauptweg in dieser Reihenfolge, 'event' = immer offen, 'special' = offen ab bonusAfter gewonnenen Route-Orten.
+// keepPlate = Schild rückt nach innen, wenn es sonst über den rechten Rand oder die Knopfspalte (sideCol) ragt.
 // B-311c (Bauvorlage Start-Weltkarte): at = Anker in Szene-Koordinaten, patch = Plattenradius [rx, ry], scale = Maßstab der Miniatur.
 export const WORLD_ROUTE = [
   { map: 'meadow', type: 'route', at: [1180, 540], patch: [118, 56], scale: 1 },
@@ -1603,11 +1601,11 @@ export const WORLD_ROUTE = [
   { map: 'pirates', type: 'route', at: [520, 320], patch: [96, 46], scale: 1 },
   { map: 'xmas', type: 'event', at: [500, 740], patch: [86, 40], scale: 1 },
   { map: 'race', type: 'special', bonusAfter: 3, at: [1888, 848], patch: [92, 44], scale: 0.76 }, // Grand-Prix-Insel
+  { map: 'manta', type: 'special', bonusAfter: 6, at: [1944, 196], keepPlate: true, patch: [44, 24], scale: 0.62 }, // Manta-Bucht im Nordosten
 ];
 // B-311c: freie Plätze ohne Karte (nur „?“-Schild, nicht klickbar); haze = freies Gebiet im Land mit dünnem Dunst
 export const WORLD_FREE = [
   { id: 'frei-nw', at: [478, 150], scale: 0.62 },
-  { id: 'frei-no', at: [1944, 196], scale: 0.5 },
   { id: 'frei-sw', at: [650, 896], scale: 0.58 },
   { id: 'frei-ost', at: [1505, 440], scale: 0.8, haze: true },
   { id: 'frei-sued', at: [1515, 718], scale: 0.8, haze: true },
@@ -1623,6 +1621,7 @@ export const TOWER_HINT = {
 // yOff = Versatz der viewBox (0 -100 2400 1200). sizes je Gerät: k = Schild-Maßstab, card = Breite der Ort-Tafel (px).
 export const WORLD_VIEW = {
   safe: [1600, 1000], center: [1200, 500], yOff: 100,
+  plateHalf: 76, // halbe Schildbreite bei k = 1, für keepPlate
   phoneMaxH: 519.98, kleinMaxW: 739.98, breitMinW: 1600, xlMinW: 2400, xlMinH: 1300,
   sizes: {
     desktop: { k: 1, card: 320 }, breit: { k: 1.2, card: 380 }, xl: { k: 1.5, card: 420 },
@@ -2553,6 +2552,7 @@ export const SOUND = {
       coast:   { file: 'music-coast', gain: 1 }, // Pirate Adventure (Mensch 06.12.), RMS 0,21 wie Pirateninseln
       pirates: { file: 'music-pirates', gain: 1 }, // Treasure Hunter (Mensch 05.12.), RMS 0,235; +3 dB (Mensch: lauter)
       graveyard: { file: 'music-graveyard', gain: 0.6 }, // eigener Titel (Mensch 04.12.), RMS 0,201
+      manta:   { file: 'music-race', gain: 1.4 }, // vorerst der Grand-Prix-Titel
       race:    { file: 'music-race', gain: 1.4 }, // eigener Titel (Mensch 05.12.), RMS 0,124; +3 dB (Mensch: zu leise)
       xmas:    { file: 'music-xmas', gain: 1.4 }, // B-303b: Wintery Loop (OpenGameArt, CC0, Mensch 08.12.), RMS 0,144 (0,21 / 0,144 = 1,46, abgerundet wie Ring)
       mine:    { file: 'music-mine', gain: 1 }, // King's Feast (Mensch 05.12.), RMS 0,187; +3,5 dB (Mensch: zu leise)
@@ -2839,10 +2839,11 @@ export const MANTA_TRACK = {
   curveLabels: [], // keine Schrift auf der Strecke außer Start und Ziel (Mensch, 13.12.)
   runoff: { ...RACE_TRACK.runoff, corners: [] },
 };
-DRAFT_MAPS.manta.theme = {
+MAPS.manta.theme = {
   painted: {
     ...MAPS.race.theme.painted,
     builder: 'manta', // eigenes Bild (painted-manta.js) statt der gebauten Szene
+    flagSide: 'below',
     obstacleShapes: {},
   },
 };

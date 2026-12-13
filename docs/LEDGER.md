@@ -1244,3 +1244,7 @@ Erststart-Hinweis auf /test.html abgeschaltet. Offen: Probespiel, echtes Handy; 
 ### 2026-12-13 · orchestrator · Manta Bay: Tribünen im Turm-Maßstab, Merge
 - Drei große Tribünen statt vier kleiner (waren unter den Türmen verdeckt), Zelte und Lkw aus dem Feld, Kacheln neu; 136 Bauplätze (canBuild).
 - Lehre: Gestaltung vor dem Einbau mit gesetzten Türmen ansehen; Manta Bay bleibt nur auf der Testseite, Spieltest des Menschen offen.
+
+### 2026-12-13 · orchestrator · Manta Bay live (agent/mantabay-live)
+- Manta Bay ist eine echte Karte: Bonus-Insel oben rechts auf der Weltkarte, offen nach 6 gewonnenen Orten (Mensch), Buch „Wundersam“; kein Albtraum, kein Endlos, Musik vorerst Grand-Prix.
+- Tests an die elfte Karte angepasst (Hindernis-Zahl, Buchgröße, gesperrte Karten, Akt II), zwei neue Prüfungen. Spieltest zur Schwierigkeit steht aus.
