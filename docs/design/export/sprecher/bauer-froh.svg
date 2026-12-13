@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="660" height="760" viewBox="0 0 660 760" stroke-linecap="round" stroke-linejoin="round">
+<title>Der Bauer vom Erntefest, herzlich lachend</title>
+<defs>
+<linearGradient id="haut" x1=".11" x2=".82" y2="1"><stop stop-color="#ffe4b9"/><stop offset=".45" stop-color="#edb589"/><stop offset="1" stop-color="#c47958"/></linearGradient>
+<linearGradient id="gesicht" x1=".16" x2=".84" y2=".87"><stop stop-color="#cb865f"/><stop offset=".35" stop-color="#f8c99a"/><stop offset=".65" stop-color="#ffd9ad"/><stop offset="1" stop-color="#d3966e"/></linearGradient>
+<linearGradient id="haar" x2=".9" y2=".9"><stop stop-color="#a6603c"/><stop offset=".44" stop-color="#805038"/><stop offset="1" stop-color="#4f2c2d"/></linearGradient>
+<linearGradient id="stroh" x2=".71" y2="1"><stop stop-color="#ffe3a1"/><stop offset=".48" stop-color="#d7a665"/><stop offset="1" stop-color="#936440"/></linearGradient>
+<linearGradient id="leinen" x2=".91" y2=".74"><stop stop-color="#fff1ce"/><stop offset=".5" stop-color="#ddd0a6"/><stop offset="1" stop-color="#a5916c"/></linearGradient>
+<linearGradient id="weste" x2=".94" y2=".9"><stop stop-color="#9d9a61"/><stop offset=".36" stop-color="#6f744b"/><stop offset="1" stop-color="#364436"/></linearGradient>
+<linearGradient id="tuch" x2=".95" y2=".9"><stop stop-color="#db8e70"/><stop offset=".52" stop-color="#b35c4f"/><stop offset="1" stop-color="#753b3b"/></linearGradient>
+<linearGradient id="kuerbis" x1=".18" x2=".7" y2="1"><stop stop-color="#ffd57e"/><stop offset=".29" stop-color="#f8a344"/><stop offset=".72" stop-color="#d97234"/><stop offset="1" stop-color="#aa472d"/></linearGradient>
+<linearGradient id="spalte" x1=".04" y1=".46" x2=".92" y2=".61"><stop stop-color="#b7532e"/><stop offset=".32" stop-color="#f39b45"/><stop offset=".52" stop-color="#ffbf5d"/><stop offset="1" stop-color="#c55a2d"/></linearGradient>
+<linearGradient id="stiel" x2=".92" y2=".88"><stop stop-color="#c6bd79"/><stop offset=".55" stop-color="#838651"/><stop offset="1" stop-color="#484d36"/></linearGradient>
+<radialGradient id="rot"><stop stop-color="#d77354" stop-opacity=".67"/><stop offset="1" stop-color="#d77354" stop-opacity="0"/></radialGradient>
+<radialGradient id="warm"><stop stop-color="#ffe4a0" stop-opacity=".58"/><stop offset="1" stop-color="#ffe4a0" stop-opacity="0"/></radialGradient>
+<pattern id="gewebe" width="12" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(-8)"><path d="M1 1l4 4m2-4 4 4M2 5l2 2m4-2 2 2" fill="none" stroke="#7e4c34" stroke-width=".8" opacity=".39"/></pattern>
+</defs>
+<!-- Leinenhemd und Weste -->
+<path d="M142 761L155 697Q119 688 106 648Q93 606 110 548Q117 479 148 437Q183 397 266 383L372 383Q441 385 481 424Q525 471 544 555Q566 636 527 674Q505 698 465 707L477 761Z" fill="url(#leinen)" stroke="#4b352d" stroke-width="4"/>
+<path d="M119 561Q111 613 124 649Q149 681 184 668Q157 666 155 637Q137 613 144 571L161 501Q130 524 119 561ZM481 445Q515 497 524 541Q530 586 510 604Q536 603 544 581Q537 507 504 463Z" fill="#9a7e61" opacity=".55"/>
+<path d="M196 407Q159 460 176 518Q189 560 181 623Q165 704 157 761H297Q276 687 284 585Q280 465 267 384ZM381 382Q371 460 371 510Q386 635 367 761H475Q463 713 464 671Q480 577 456 505Q454 425 432 399Z" fill="url(#weste)" stroke="#474032" stroke-width="3.7"/>
+<path d="M203 418Q175 468 191 510Q208 545 190 596Q215 573 215 525Q212 484 244 405ZM409 398Q404 438 423 473Q440 503 442 559Q458 506 436 472Q424 447 428 409Z" fill="#c6ba7c" opacity=".38"/>
+<path d="M202 417Q176 463 190 506M384 402Q374 460 381 505M180 704q-7 32-8 48m266-45q5 24 6 48" fill="none" stroke="#e0ca91" stroke-width="2.1" stroke-dasharray="4 5"/>
+<path d="M119 556q11-34 25-42m-30 82q24-32 44-34m-29 85q9 14 29 16m349-154q13 28 17 51m-22-29q12 18 13 40" fill="none" stroke="#fff1cf" stroke-width="2.8" opacity=".78"/>
+<path d="M268 303Q284 342 253 386L318 431L393 391Q364 364 367 308Z" fill="url(#haut)" stroke="#774638" stroke-width="3.2"/>
+<path d="M271 316Q313 351 367 319L366 343Q319 370 279 339Z" fill="#a9614e" opacity=".57"/>
+<path d="M254 366Q277 388 326 377Q362 374 374 353L391 373Q392 396 364 415Q338 432 320 429Q287 425 249 399Q239 384 254 366Z" fill="url(#tuch)" stroke="#693b35" stroke-width="3"/>
+<path d="M253 380Q281 407 328 400Q364 398 384 376M259 395Q296 422 332 415" fill="none" stroke="#edaa81" stroke-width="2.3" opacity=".8"/>
+<path d="M318 408Q333 405 349 413Q349 433 362 450Q336 452 319 469L305 435Z" fill="url(#tuch)" stroke="#693b35" stroke-width="2.7"/>
+<path d="M322 421l9 23m4-26 10 24m-26 15 5 7m5-12 5 6" fill="none" stroke="#df9679" stroke-width="1.8"/>
+<!-- Ärmel und Kürbis -->
+<path d="M123 581Q150 555 181 569Q213 595 244 610L245 656Q182 700 139 671Q108 653 111 624Z" fill="url(#leinen)" stroke="#62503a" stroke-width="3.3"/>
+<path d="M127 604q25-30 48-27m-46 51q8 17 30 21m17 16q17 0 37-9" fill="none" stroke="#f8eaca" stroke-width="2.5"/>
+<path d="M492 556Q522 557 537 584Q550 612 531 646Q507 687 461 697L427 657Q460 615 466 572Z" fill="url(#leinen)" stroke="#62503a" stroke-width="3.3"/>
+<path d="M507 569Q536 587 532 611Q526 639 499 655Q511 635 512 619Q515 599 499 585Z" fill="#fff0cb" opacity=".49"/>
+<path d="M217 598Q237 608 249 610Q253 628 242 660L217 674Q225 639 207 608Z" fill="url(#leinen)" stroke="#71604a" stroke-width="2.9"/>
+<path d="M466 634Q485 643 498 677Q480 689 461 697L435 661Z" fill="url(#leinen)" stroke="#71604a" stroke-width="2.9"/>
+<path d="M211 612q13 27 9 44m11-47q15 24 8 41m209 7q16 12 23 32m-10-37q19 15 23 31" fill="none" stroke="#fff0c9" stroke-width="2.2"/>
+<path d="M346 525Q365 513 359 488Q355 471 369 458L391 465Q374 480 382 495Q385 511 369 530Z" fill="url(#stiel)" stroke="#514833" stroke-width="3"/>
+<path d="M371 465Q362 481 371 491Q380 513 364 524m14-56q-12 13-6 21" fill="none" stroke="#d4c987" stroke-width="1.8"/>
+<path d="M224 595Q230 540 275 532Q299 507 330 520Q351 508 375 522Q411 507 438 538Q481 547 486 586Q500 643 460 678Q431 706 389 701Q367 719 334 709Q299 713 279 696Q235 688 220 654Q210 627 224 595Z" fill="url(#kuerbis)" stroke="#723d30" stroke-width="3.8"/>
+<path d="M275 533Q249 555 246 603Q244 661 279 696Q258 689 244 670Q215 627 237 568Q254 540 275 533ZM439 539Q466 538 481 577Q509 642 462 675Q447 690 424 698Q466 662 465 615Q463 569 439 539Z" fill="#b75730" opacity=".58"/>
+<path d="M330 520Q293 531 286 567Q266 620 283 664Q294 698 334 708Q305 675 307 619Q308 555 330 520Z" fill="url(#spalte)"/>
+<path d="M376 522Q413 524 429 566Q453 618 431 666Q415 693 390 701Q419 655 410 599Q405 549 376 522Z" fill="url(#spalte)"/>
+<path d="M331 521Q307 552 306 620Q306 679 334 708M376 522Q404 550 411 613Q418 668 391 701M275 533Q246 554 245 604Q245 661 280 696M437 540Q463 561 468 610Q474 658 433 694" fill="none" stroke="#a85533" stroke-width="2.3"/>
+<ellipse cx="333" cy="574" rx="96" ry="43" fill="url(#warm)"/>
+<path d="M317 560Q307 585 310 610M382 541Q397 560 401 586M257 573q-9 24-7 44m184-54q15 24 14 50" fill="none" stroke="#ffce71" stroke-width="2.3" opacity=".78"/>
+<path d="M399 529Q438 524 447 508Q455 495 444 493Q431 499 447 510Q465 522 485 509" fill="none" stroke="#65734a" stroke-width="2.5"/>
+<!-- Die Finger bleiben an beiden Händen geschlossen -->
+<g transform="translate(221 643) scale(1.25 1.17) translate(-221 -643)">
+<path d="M207 618Q230 608 242 604Q260 598 268 604Q272 609 263 614L254 618Q269 614 278 619Q290 627 280 642Q268 656 240 658L210 662Q213 642 207 618Z" fill="url(#haut)" stroke="#805043" stroke-width="2.7"/>
+<path d="M243 619q5-1 11-1m4 10 22-5m-18 12 21-5m-19 13 13-5" fill="none" stroke="#a65f4c" stroke-width="1.55"/>
+<path d="M228 620q16-10 34-13" fill="none" stroke="#ffe0ad" stroke-width="2.2"/>
+</g>
+<g transform="translate(465 668) scale(1.22 1.17) translate(-465 -668)">
+<path d="M454 651Q446 644 444 633Q441 621 433 623Q427 626 429 637L430 644Q411 640 405 650Q400 660 407 672Q418 687 448 680L481 676Q472 660 454 651Z" fill="url(#haut)" stroke="#805043" stroke-width="2.7"/>
+<path d="M406 653q11-3 23 0m-23 8q12-1 21 1m-15 9q8-1 16 1m6-36 3 10" fill="none" stroke="#a65f4c" stroke-width="1.55"/>
+<path d="M411 648q10-2 16 0m15 30q12 0 20-5" fill="none" stroke="#ffe0ad" stroke-width="2.1"/>
+</g>
+<!-- Die vorderen Manschettenkanten liegen über den Handgelenken. -->
+<path d="M203 607Q211 605 217 610Q225 634 222 662Q215 667 207 667Q210 642 200 616Z" fill="url(#leinen)" stroke="#79654e" stroke-width="2.4"/>
+<path d="M207 615Q215 637 213 661" fill="none" stroke="#fff0cc" stroke-width="2"/>
+<path d="M452 649Q463 646 470 651Q482 660 488 674Q483 683 471 685Q465 667 451 657Z" fill="url(#leinen)" stroke="#79654e" stroke-width="2.4"/>
+<path d="M458 653Q473 665 477 678" fill="none" stroke="#fff0cc" stroke-width="2"/>
+<!-- Lachendes Gesicht, Stoppeln und Strohhut -->
+<path d="M214 160Q222 109 286 99Q355 88 393 124Q414 148 412 201Q432 198 435 216Q437 238 416 250Q404 289 373 316Q347 339 323 338Q286 333 250 306Q223 285 218 252Q195 252 192 226Q191 205 210 203Z" fill="url(#gesicht)" stroke="#4e332e" stroke-width="3.7"/>
+<path d="M217 175Q250 135 289 131Q257 161 250 201Q235 236 248 268Q258 303 305 323L324 332Q279 332 246 299Q225 273 219 246L204 215Z" fill="#ad694e" opacity=".39"/>
+<path d="M224 228Q212 206 202 220Q200 235 215 242Q222 248 227 241M412 222Q424 208 427 218Q430 230 414 240" fill="url(#haut)" stroke="#9e6248" stroke-width="2"/>
+<ellipse cx="269" cy="252" rx="43" ry="25" fill="url(#rot)"/><ellipse cx="385" cy="246" rx="34" ry="25" fill="url(#rot)"/>
+<path d="M247 205Q258 191 281 191Q295 192 304 200Q304 205 297 204Q267 194 247 208ZM354 198Q372 181 390 185Q402 186 405 193Q381 187 361 201Z" fill="#67402f"/>
+<path d="M248 226Q272 201 298 223Q269 213 251 230Z M354 218Q376 196 401 216Q379 208 356 222Z" fill="#624133"/>
+<path d="M244 234q13-8 26-7m113-3q10-2 18 3m-146 14 7-5m131 1-7-5m-60-23q-3 13-6 21q-4 8 0 13q10 9 22 0" fill="none" stroke="#a05c46" stroke-width="2"/>
+<path d="M321 237q6 4 14 2" fill="none" stroke="#ffe1af" stroke-width="2.7"/>
+<path d="M275 252Q291 245 310 249Q326 253 337 248Q357 241 376 246Q364 257 347 261Q312 269 275 252Z" fill="url(#haar)" stroke="#8f5840" stroke-width="1.4"/>
+<path d="M281 258Q310 267 335 261Q358 260 373 249Q367 277 350 290Q314 316 283 268Z" fill="#6a3332" stroke="#894a3e" stroke-width="2.1"/>
+<path d="M285 259Q328 271 369 252Q360 265 345 272Q314 283 290 268Z" fill="#fff0d2"/>
+<path d="M312 292Q326 282 348 283Q338 297 320 296Z" fill="#c8796a"/>
+<path d="M310 311q15 4 30-4m-62-44q-3-7 3-13m94 2q2-6-4-10" fill="none" stroke="#b17054" stroke-width="2.1"/>
+<path d="M258 279l4 3m2 6 4 2m-11-18 4 2m14 21 4 3m9 6 4 2m3 5 4 1m10 4 4 1m37-5 4-2m4-5 5-2m5-7 4-3m4-8 4-4m5-6 3-4m-126-8 4 1m8-1 3 1m98-9 3-1m7 4 3-1m-126-15 1 1m12 0 1 1m112-6 1 1m8-4 1 1" fill="none" stroke="#935a46" stroke-width="1.5"/>
+<path d="M210 213Q188 180 216 145Q238 115 289 111L376 105Q414 123 423 158Q430 189 406 219Q406 186 383 169Q372 163 359 142Q320 157 281 154Q256 175 232 182L219 217Z" fill="url(#haar)" stroke="#58382f" stroke-width="3.1"/>
+<path d="M219 194q13-27 53-51m124 14q15 19 15 36" fill="none" stroke="#b27550" stroke-width="2.5"/>
+<path d="M193 135Q184 97 202 71Q214 50 249 49Q273 54 293 44Q356 21 391 60Q412 78 414 118Z" fill="url(#stroh)" stroke="#634632" stroke-width="3.8"/>
+<path d="M193 135Q184 97 202 71Q214 50 249 49Q273 54 293 44Q356 21 391 60Q412 78 414 118Z" fill="url(#gewebe)"/>
+<path d="M204 93Q224 69 248 69Q270 74 298 59Q340 42 367 56M207 103Q229 83 255 83Q278 88 304 73Q343 56 376 70M200 119Q245 92 298 98Q337 83 390 85" fill="none" stroke="#fff0ac" stroke-width="2.4" opacity=".69"/>
+<path d="M192 116Q224 102 274 98Q339 89 409 101L416 123Q332 102 197 141Z" fill="url(#tuch)" stroke="#764336" stroke-width="2.7"/>
+<path d="M199 123Q291 94 404 107" fill="none" stroke="#f2ad82" stroke-width="2.1"/>
+<path d="M142 150Q157 133 204 125Q305 99 419 112Q456 116 476 137Q472 161 420 166Q391 167 377 151Q349 130 285 147Q240 158 210 174Q183 187 153 170Q141 165 142 150Z" fill="url(#stroh)" stroke="#634632" stroke-width="3.7"/>
+<path d="M142 150Q157 133 204 125Q305 99 419 112Q456 116 476 137Q472 161 420 166Q391 167 377 151Q349 130 285 147Q240 158 210 174Q183 187 153 170Q141 165 142 150Z" fill="url(#gewebe)"/>
+<path d="M147 158Q175 178 210 160Q317 115 373 135Q406 157 438 151Q457 148 471 139M151 148Q205 122 281 117Q374 107 425 119M164 151Q233 124 297 123Q361 113 399 126" fill="none" stroke="#fce1a1" stroke-width="2.1" opacity=".8"/>
+<path d="M218 128Q196 109 172 107m40 20q-13-23-20-30m13 22q-9-21-26-29" fill="none" stroke="#866247" stroke-width="2.1"/>
+<path d="M181 108Q164 110 158 100Q172 98 181 108ZM194 102Q181 98 179 87Q194 89 194 102ZM203 114Q194 110 191 99Q202 101 203 114Z" fill="#e2bb72" stroke="#8a613e" stroke-width="1.4"/>
+</svg>

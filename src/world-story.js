@@ -9,16 +9,16 @@
 export const WORLD_ACT1_TITLE = 'AKT I · DIE HORDE FÄLLT EIN';
 export const WORLD_ACT2_TITLE = 'AKT II · DER FLUCH ERWACHT';
 
-// Sprecher der Story-Tafeln. Ohne figures: nur Namensschild und Text; ein Bild kommt durch Datei plus figures-Eintrag dazu.
+// Sprecher der Story-Tafeln. Ohne figures gäbe es nur Namensschild und Text.
 const figures = (path, moods) => Object.fromEntries(moods.map((mood) => [mood, `assets/${path}-${mood}.svg`]));
 export const SPEAKERS = {
   alva: { name: 'Alva', figures: figures('alva/alva', ['freundlich', 'besorgt', 'jubelnd']) },
   oger: { name: 'Oger-König', figures: figures('sprecher/oger', ['gemuetlich', 'boese']) },
   nekromantin: { name: 'Nekromantin', figures: figures('sprecher/nekromantin', ['hoeflich', 'bedrohlich']) },
-  karawane: { name: 'Karawanenführerin' },
-  glimmer: { name: 'Glimmer' },
-  baeuerin: { name: 'Bäuerin' },
-  zwergenmeister: { name: 'Zwergenmeister' },
+  karawane: { name: 'Karawanenführerin', figures: figures('sprecher/karawanenfuehrerin', ['froh']) },
+  glimmer: { name: 'Glimmer', figures: figures('sprecher/glimmer', ['schlaefrig']) },
+  bauer: { name: 'Bauer', figures: figures('sprecher/bauer', ['froh']) },
+  zwergenmeister: { name: 'Zwergenmeister', figures: figures('sprecher/zwergenmeister', ['herzlich']) },
 };
 
 export const WORLD_STORY = {
@@ -45,7 +45,7 @@ export const WORLD_STORY = {
   fork: {
     before: 'Kürbisse, Laternen, Musik: Das Dorf feiert die Ernte. Doch die Horde kommt von zwei Seiten, oben schnell, unten schwer. Rette das Fest!',
     after: 'Es wird weitergetanzt, und der größte Kürbis gehört dir! Die anderen sind Richtung Berge gelaufen. Zur Zwergenmine, wenn du mich fragst.',
-    voices: { after: { speaker: 'baeuerin' } },
+    voices: { after: { speaker: 'bauer' } },
   },
   mine: {
     before: 'Willkommen im Berg, hier gibt es Erz und hartes Brot! Die Halunken wollen unser Sprengpulver. Halt mit uns die Tore!',

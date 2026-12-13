@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="660" height="760" viewBox="0 0 660 760" stroke-linecap="round" stroke-linejoin="round">
+<title>Glimmer, schläfrig und ein wenig besorgt</title>
+<defs>
+<linearGradient id="haut" x2=".92" y2=".84"><stop stop-color="#f9986e"/><stop offset=".38" stop-color="#df6348"/><stop offset=".74" stop-color="#b74438"/><stop offset="1" stop-color="#732b30"/></linearGradient>
+<linearGradient id="hals" x1=".12" x2=".9" y2=".87"><stop stop-color="#da654d"/><stop offset=".38" stop-color="#ba493b"/><stop offset=".73" stop-color="#9a3634"/><stop offset="1" stop-color="#692832"/></linearGradient>
+<linearGradient id="bauch" x2=".44" y2=".95"><stop stop-color="#ffe2a6"/><stop offset=".45" stop-color="#eab67d"/><stop offset="1" stop-color="#a86649"/></linearGradient>
+<linearGradient id="horn" x2=".2" y2="1"><stop stop-color="#fff5ce"/><stop offset=".53" stop-color="#e8c591"/><stop offset="1" stop-color="#996548"/></linearGradient>
+<linearGradient id="fluegel" x2=".8" y2=".9"><stop stop-color="#ef8f6c"/><stop offset=".53" stop-color="#b85648"/><stop offset="1" stop-color="#6c2d38"/></linearGradient>
+<radialGradient id="glanz"><stop stop-color="#ffcd91" stop-opacity=".68"/><stop offset="1" stop-color="#ffc38d" stop-opacity="0"/></radialGradient>
+<linearGradient id="auge" x2=".15" y2="1"><stop stop-color="#96613f"/><stop offset="1" stop-color="#ffd47a"/></linearGradient>
+<pattern id="schuppen" width="38" height="35" patternUnits="userSpaceOnUse" patternTransform="rotate(-21)"><path d="M5 8Q13 17 20 9M24 25q7 8 13 0" fill="none" stroke="#632d32" stroke-opacity=".34" stroke-width="1.8"/><path d="M7 5q5 4 9 2m10 15q4 4 8 2" fill="none" stroke="#ffad7b" stroke-opacity=".33" stroke-width="1.5"/></pattern>
+</defs>
+<!-- Gefalteter Flügel und Nackenkamm -->
+<path d="M291 691Q118 655 93 505L79 371Q128 395 158 446L164 348Q218 378 235 442L264 375Q319 448 316 527Z" fill="url(#fluegel)" stroke="#4b2730" stroke-width="4"/>
+<path d="M94 391Q139 434 160 473Q153 431 168 363Q211 401 228 461Q237 421 263 393Q290 441 299 501L280 572Q225 461 198 477Q173 483 184 539Q150 485 121 480Z" fill="#fd9c72" opacity=".33"/>
+<path d="M85 379Q162 469 257 619M168 359Q201 451 267 589M264 385Q253 468 281 558" fill="none" stroke="#773b3c" stroke-width="6"/>
+<path d="M92 393Q141 451 162 481M173 376Q196 441 216 469M264 418Q261 459 266 474" fill="none" stroke="#ffbd91" stroke-width="2.4" opacity=".73"/>
+<path d="M199 430Q165 405 146 357Q195 359 225 379Q195 346 180 306Q219 309 251 336Q231 293 226 263Q268 270 295 296L299 370Z" fill="url(#horn)" stroke="#593333" stroke-width="3.3"/>
+<path d="M152 361q38 14 56 40m-23-90q39 16 53 43m-7-84q28 15 46 41" fill="none" stroke="#fff1ba" stroke-width="2.8" opacity=".78"/>
+<!-- Hals und Bauchpanzer -->
+<path d="M127 762Q130 703 163 656Q190 617 191 559Q187 465 211 393Q235 310 294 264L412 276Q442 342 397 425Q343 511 378 579Q404 632 460 665Q507 697 514 762Z" fill="url(#hals)" stroke="#4b2730" stroke-width="4.3"/>
+<path d="M127 762Q130 703 163 656Q190 617 191 559Q187 465 211 393Q235 310 294 264L412 276Q442 342 397 425Q343 511 378 579Q404 632 460 665Q507 697 514 762Z" fill="url(#schuppen)" opacity=".72"/>
+<path d="M410 295Q442 342 397 425Q343 511 378 579Q404 632 460 665Q507 697 514 762H317Q275 719 268 645Q253 570 278 490Q300 424 350 350Z" fill="url(#bauch)" stroke="#783e35" stroke-width="3.4"/>
+<path d="M290 457Q332 471 381 451M277 495Q318 515 369 487M266 539Q309 561 366 536M262 587Q316 608 379 580M267 635Q331 657 402 619M280 689Q355 714 442 654M302 738Q403 762 486 688" fill="none" stroke="#8f503c" stroke-width="3.2"/>
+<path d="M294 465Q329 479 371 465M280 505Q321 526 363 501M270 549Q316 569 363 550M266 596Q322 618 377 592M273 645Q329 666 401 630M288 698Q357 720 438 666M312 748Q412 767 478 700" fill="none" stroke="#ffe0a6" stroke-width="2.5" opacity=".76"/>
+<path d="M208 408Q187 497 201 553Q204 570 197 592Q228 564 222 516Q218 450 250 388Z" fill="#f17458" opacity=".44"/>
+<path d="M153 711Q169 673 189 648M195 606Q217 570 207 538M221 440Q225 417 242 387" fill="none" stroke="#ff956e" stroke-width="3" opacity=".59"/>
+<!-- Hörner, Kopf und Unterkiefer -->
+<path d="M315 186Q264 160 246 112Q236 86 237 64Q255 99 288 121Q322 141 342 156Z" fill="url(#horn)" stroke="#563031" stroke-width="3.4"/>
+<path d="M270 202Q229 187 207 161Q181 133 172 83Q190 113 225 127Q271 144 304 176Z" fill="url(#horn)" stroke="#563031" stroke-width="3.8"/>
+<path d="M185 116Q224 161 280 183M229 134q7 23 25 36m-4-25q8 20 29 31m-69-42q9 21 21 29m31-59q16 25 39 40" fill="none" stroke="#98694e" stroke-width="2.4"/>
+<path d="M182 107Q214 143 249 152M251 99q22 28 57 43" fill="none" stroke="#fff1bc" stroke-width="2.3"/>
+<path d="M237 235Q231 211 250 190Q287 152 338 156L365 161Q398 166 410 197L432 226Q448 249 477 250L512 249Q533 252 544 268Q551 287 535 316L491 334Q469 357 430 367Q376 381 326 366Q287 354 270 315Q244 281 237 235Z" fill="url(#haut)" stroke="#4b2730" stroke-width="4.4"/>
+<path d="M268 284Q292 331 340 338Q384 354 431 344Q464 338 485 320L520 317Q494 349 455 361Q409 382 350 372Q288 362 268 315Z" fill="#823639" opacity=".69"/>
+<path d="M287 321Q304 346 342 355Q390 373 435 356Q465 347 485 331L505 331Q478 355 440 365Q392 380 344 368Q306 356 287 321Z" fill="#dd8660"/>
+<path d="M277 192Q331 165 368 179Q394 191 410 215Q371 199 342 203Q300 203 259 224Z" fill="#ffc48b" opacity=".58"/>
+<ellipse cx="474" cy="275" rx="60" ry="25" fill="url(#glanz)"/>
+<path d="M290 288Q311 308 346 300Q344 316 321 319Q302 317 290 307Z" fill="#922e34" opacity=".55"/>
+<path d="M301 284q9 10 21 10m-13-20q15 9 30 3m-44 27q9 11 25 13m-43-72q7 16 22 17m60 22q17 4 31-4m-34 34q11 6 22 1" fill="none" stroke="#783637" stroke-width="2.5" opacity=".85"/>
+<path d="M463 284Q489 269 510 278Q520 285 516 293Q500 300 488 291Z" fill="#9d4238" opacity=".7"/>
+<path d="M486 282q15-9 24 2q-10 5-24-2Z" fill="#542731"/>
+<path d="M470 274q13-8 26-7m-31 13-9 3m60 8q9 1 11-6" fill="none" stroke="#ffb584" stroke-width="2.4"/>
+<path d="M138 470Q168 513 177 556M151 480Q173 515 182 538M116 480Q124 509 150 544M245 436Q226 475 223 520M211 606Q210 628 188 662M191 673Q181 689 172 715" fill="none" stroke="#ffaf7c" stroke-width="1.5" opacity=".42"/>
+<path d="M264 215q8 2 14-1m5-12q10 3 19-2m24-10q10 3 19 1m11-4q7 4 15 3m-7 12q12 5 24 6m-130 40q9 8 15 8m5 7q8 9 14 8m24 37q12 6 22 4m26-32q12 0 18-4m-21 17q14 1 24-5m17-35q9 1 14 4m-9 9q10 1 15 5" fill="none" stroke="#803c39" stroke-width="1.4" opacity=".58"/>
+<!-- Müdes Auge und Mundwinkel -->
+<path d="M301 222Q335 196 375 218Q390 224 400 240Q367 223 335 237Q315 244 301 238Z" fill="#96383a"/>
+<path d="M303 222Q334 204 356 213Q373 215 388 226" fill="none" stroke="#ffb186" stroke-width="3.6"/>
+<path d="M311 249Q339 258 370 244Q380 241 392 242Q379 258 355 264Q327 270 311 249Z" fill="url(#auge)" stroke="#582c32" stroke-width="2.6"/>
+<path d="M348 252l13-5q1 10-6 15q-6-2-7-10" fill="#38272a"/>
+<path d="M314 250Q342 256 371 244Q382 239 392 242" fill="none" stroke="#512a30" stroke-width="4"/>
+<path d="M308 261Q323 276 345 274M298 242q6 5 13 6M383 263q9-4 14-10" fill="none" stroke="#883e3a" stroke-width="2.3"/>
+<path d="M361 325Q379 336 406 335Q446 333 477 322Q503 314 526 315" fill="none" stroke="#532b30" stroke-width="4"/>
+<path d="M450 331q4 12 9 14q4-6 6-18m15-4q4 8 7 9q4-5 5-13" fill="url(#horn)" stroke="#774332" stroke-width="1.6"/>
+<path d="M353 328q1-9 12-13m26 36q22 2 41-4m-56-26q12 4 24 4" fill="none" stroke="#f8a779" stroke-width="2.3"/>
+<path d="M247 231q-8-28 14-41m54-13q23-7 46-1m27 16q11 10 17 22m-139 64q7 20 19 30m115-60q23 2 42 17" fill="none" stroke="#ffb07d" stroke-width="2" opacity=".76"/>
+<path d="M271 220q5 7 10 2m-11 13q7 10 15 6m5-36q8 5 12 0m-55 43q3 10 8 11m158 13q4 4 8 3m5 7q5 6 10 2m-94 17q8 5 14 0m-27 21q7 7 12 5" fill="none" stroke="#983e38" stroke-width="1.8"/>
+</svg>

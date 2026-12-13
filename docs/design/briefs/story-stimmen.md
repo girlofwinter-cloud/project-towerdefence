@@ -18,7 +18,7 @@ Nicht nur Alva erzählt die Story-Tafeln: Bewohner der Orte, Oger-König und Nek
 | Eiswelt | Oger-König (noch nett) | Alva |
 | Vulkan | Alva | Glimmer, der Drache |
 | Nachtfriedhof | Nekromantin | Alva |
-| Erntefest | Alva | Bäuerin |
+| Erntefest | Alva | Bauer |
 | Zwergenmine | Zwergenmeister | Oger-König (nicht mehr nett) |
 | Küstenwache | Alva | Nekromantin |
 | Pirateninseln | Nekromantin | Alva, danach die Wende durch die Nekromantin |
@@ -53,7 +53,7 @@ Ersetzen beim Einbau die Texte in `src/world-story.js`. Die Nekromantin zerbrich
 | Nachtfriedhof | vorher | Nekromantin | Ein Gast, wie schön. Meine Freunde stehen gerade erst auf, sei also leise. Oder bleib für immer bei ihnen. |
 | Nachtfriedhof | nachher | Alva | Die Sonne geht auf, und die Skelette zerfallen zu Staub. Du hast die ganze Nacht durchgehalten! Die Horde zieht nach Süden, wo gerade Erntefest gefeiert wird. |
 | Erntefest | vorher | Alva | Kürbisse, Laternen, Musik: Das Dorf feiert die Ernte. Doch die Horde kommt von zwei Seiten, oben schnell, unten schwer. Rette das Fest! |
-| Erntefest | nachher | Bäuerin | Es wird weitergetanzt, und der größte Kürbis gehört dir! Die anderen sind Richtung Berge gelaufen. Zur Zwergenmine, wenn du mich fragst. |
+| Erntefest | nachher | Bauer | Es wird weitergetanzt, und der größte Kürbis gehört dir! Die anderen sind Richtung Berge gelaufen. Zur Zwergenmine, wenn du mich fragst. |
 | Zwergenmine | vorher | Zwergenmeister | Willkommen im Berg, hier gibt es Erz und hartes Brot! Die Halunken wollen unser Sprengpulver. Halt mit uns die Tore! |
 | Zwergenmine | nachher | Oger-König | Du hast Könige Leute gehauen. König hat trotzdem Pulverkarren, ätsch. König jetzt nicht mehr nett. |
 | Küstenwache | vorher | Alva | Die Burg der Küstenwache ist das letzte Bollwerk vor dem Meer. Die Horde will mit Siegel und Pulver auf ihre Schiffe. Halte die Festung! |

@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="660" height="760" viewBox="0 0 660 760" stroke-linecap="round" stroke-linejoin="round">
+<title>Der Zwergenmeister, herzlich-brummig zur Begrüßung</title>
+<defs>
+<linearGradient id="haut" x1=".1" x2=".8" y2=".88"><stop stop-color="#f8cb9f"/><stop offset=".48" stop-color="#dd9a74"/><stop offset="1" stop-color="#a76450"/></linearGradient>
+<linearGradient id="nase" x2=".86" y2="1"><stop stop-color="#ffdfae"/><stop offset=".55" stop-color="#e7a081"/><stop offset="1" stop-color="#b66a58"/></linearGradient>
+<linearGradient id="bart" x1=".17" y1=".1" x2=".92" y2=".88"><stop stop-color="#dfceb0"/><stop offset=".28" stop-color="#ae9581"/><stop offset=".6" stop-color="#837170"/><stop offset="1" stop-color="#51434b"/></linearGradient>
+<linearGradient id="zopf" x1=".02" y1=".25" x2=".92" y2=".72"><stop stop-color="#66515a"/><stop offset=".39" stop-color="#d8c5a6"/><stop offset=".67" stop-color="#a68b7c"/><stop offset="1" stop-color="#5a4955"/></linearGradient>
+<linearGradient id="stahl" x1=".1" x2=".88" y2=".88"><stop stop-color="#c1c7bb"/><stop offset=".31" stop-color="#8f9e9c"/><stop offset=".64" stop-color="#616d70"/><stop offset="1" stop-color="#40474f"/></linearGradient>
+<linearGradient id="messing" x1=".1" x2=".8" y2=".91"><stop stop-color="#f7db9e"/><stop offset=".4" stop-color="#c49154"/><stop offset=".72" stop-color="#966337"/><stop offset="1" stop-color="#684438"/></linearGradient>
+<linearGradient id="rock" x2=".82" y2=".96"><stop stop-color="#79919c"/><stop offset=".39" stop-color="#566f85"/><stop offset=".71" stop-color="#3e546b"/><stop offset="1" stop-color="#303747"/></linearGradient>
+<linearGradient id="leder" x1=".15" x2=".88" y2="1"><stop stop-color="#b07c55"/><stop offset=".41" stop-color="#805239"/><stop offset=".77" stop-color="#5d4035"/><stop offset="1" stop-color="#473338"/></linearGradient>
+<linearGradient id="bernstein" x2=".7" y2=".93"><stop stop-color="#ffdf94"/><stop offset=".44" stop-color="#efad54"/><stop offset="1" stop-color="#985039"/></linearGradient>
+<radialGradient id="rot"><stop stop-color="#c86b56" stop-opacity=".66"/><stop offset="1" stop-color="#c86b56" stop-opacity="0"/></radialGradient>
+<g id="niet"><circle r="5" fill="#79563c" stroke="#483635" stroke-width="1"/><path d="M-2 2Q-4-1-1-3Q2-4 3-2" fill="none" stroke="#fce4a8" stroke-width="1.05"/></g>
+<g id="auge">
+<path d="M-23 2Q-11-11 3-8Q16-9 22 2Q8 10-4 9Q-14 8-23 2Z" fill="#f3e5ce" stroke="#82574e" stroke-width="1.5"/>
+<path d="M-20 1Q-9-11 4-8Q16-8 21 1Q5-5-7-2Z" fill="#b68e78"/>
+<ellipse cx="4" cy=".2" rx="8" ry="7.5" fill="#607b79" stroke="#455452" stroke-width="1.2"/><circle cx="4.5" cy="-.6" r="4" fill="#2f2c33"/><circle cx="2" cy="-3" r="2" fill="#fff5df"/>
+<path d="M-23 2Q-13-10 3-8Q16-8 22 2" fill="none" stroke="#583f3b" stroke-width="2.9"/>
+<path d="M-16 12q11 6 22 2" fill="none" stroke="#a56b58" stroke-width="1.7"/>
+</g>
+</defs>
+<!-- Wollrock und Lederbrustschutz -->
+<path d="M92 762Q97 726 95 691Q71 664 79 609Q85 532 127 472Q164 411 227 402L403 400Q475 404 511 464Q557 523 564 608Q575 673 540 701L544 762Z" fill="url(#rock)" stroke="#362e38" stroke-width="4.3"/>
+<path d="M107 581Q135 515 169 494Q145 535 147 559Q124 602 137 638Q113 651 105 676Q83 644 107 581Z M503 493Q534 537 542 602Q534 640 508 657Q519 594 495 560Z" fill="#b0b7ad" opacity=".3"/>
+<path d="M98 704Q117 686 140 693Q134 724 150 760H104ZM495 646Q532 637 551 616Q557 676 527 687L529 760H491Q510 713 495 646Z" fill="#363d51"/>
+<path d="M109 607Q118 576 142 553M112 646Q129 617 150 606M508 515Q527 541 538 581M518 592Q532 615 517 636" fill="none" stroke="#a7b3b0" stroke-width="2.5"/>
+<path d="M175 457Q239 425 303 469L395 454Q455 432 485 463Q444 521 453 577Q461 641 505 688L488 762H150Q177 706 150 658Q195 591 181 542Z" fill="url(#leder)" stroke="#483035" stroke-width="4"/>
+<path d="M179 485Q239 476 258 504Q222 569 213 628Q212 664 183 685Q193 629 177 613Q203 538 179 485ZM416 489Q438 474 460 481Q431 556 452 616L431 630Q396 583 416 489Z" fill="#ca9567" opacity=".38"/>
+<path d="M192 527Q224 557 209 597M183 654Q222 638 241 658M423 509Q415 566 434 603M164 741Q169 720 168 713m294 5q12 19 14 34" fill="none" stroke="#cd996b" stroke-width="2.3" opacity=".67"/>
+<path d="M156 665Q318 696 498 661L508 714Q338 748 144 714Z" fill="url(#leder)" stroke="#3f2d34" stroke-width="3.5"/>
+<path d="M157 677Q330 708 500 672M150 706Q329 738 503 705" fill="none" stroke="#d8a477" stroke-width="1.9" stroke-dasharray="4 5"/>
+<path d="M285 680Q315 686 349 679L355 726Q319 740 284 729Z" fill="url(#messing)" stroke="#4d3735" stroke-width="3.5"/>
+<path d="M296 692Q321 695 341 691L343 718Q319 726 296 720Z" fill="#624132" stroke="#f1ca8c" stroke-width="1.7"/>
+<path d="M285 707Q302 709 322 706" fill="none" stroke="#f4d398" stroke-width="4"/>
+<path d="M233 592Q315 621 405 587L404 633Q320 674 232 635Z" fill="url(#leder)" stroke="#593d38" stroke-width="3"/>
+<path d="M240 608Q322 635 397 601M245 633Q320 655 394 625" fill="none" stroke="#c28c61" stroke-width="1.8" stroke-dasharray="3 5"/>
+<!-- Schulterschutz aus Messing und Stahl -->
+<path d="M207 416Q169 404 135 429Q109 446 95 490L96 536Q139 547 192 518Q207 476 232 452Z" fill="url(#stahl)" stroke="#413639" stroke-width="4"/>
+<path d="M96 490Q145 505 201 481L195 506Q147 530 95 516Z" fill="url(#messing)" stroke="#5b4239" stroke-width="3"/>
+<path d="M111 475Q139 431 182 432Q147 444 127 469Z" fill="#e1dcc1" opacity=".62"/>
+<path d="M106 498Q147 511 192 492M111 527Q153 536 185 519" fill="none" stroke="#ead6a6" stroke-width="2.4"/>
+<path d="M422 416Q466 400 503 427Q538 449 549 489L551 523Q504 548 454 525Q443 479 402 450Z" fill="url(#stahl)" stroke="#413639" stroke-width="4"/>
+<path d="M445 482Q502 509 547 483L552 508Q506 536 452 506Z" fill="url(#messing)" stroke="#5b4239" stroke-width="3"/>
+<path d="M449 426Q500 423 526 471Q500 449 469 445Z" fill="#e1dcc1" opacity=".54"/>
+<path d="M458 492Q500 513 542 492M462 523Q505 538 540 520" fill="none" stroke="#ead6a6" stroke-width="2.4"/>
+<use href="#niet" x="125" y="505"/><use href="#niet" x="171" y="501"/><use href="#niet" x="478" y="506"/><use href="#niet" x="524" y="506"/>
+<!-- Haare, Kopf und Bart -->
+<path d="M200 205Q176 248 185 313Q173 345 195 383Q204 420 258 429L399 424Q446 402 450 370Q474 340 456 305Q462 242 441 194Z" fill="url(#bart)" stroke="#46363c" stroke-width="3.6"/>
+<path d="M206 188Q221 143 296 137Q373 125 423 170Q444 197 435 246Q464 241 461 268Q451 293 432 295Q420 337 375 365Q334 396 288 374Q231 354 211 297Q190 297 184 269Q180 247 204 243Z" fill="url(#haut)" stroke="#543a37" stroke-width="3.7"/>
+<path d="M212 198Q280 155 407 180L425 214Q357 198 317 217Q255 228 229 263L211 256Z" fill="#905344" opacity=".51"/>
+<path d="M193 262Q207 248 217 273Q206 271 203 278M437 273Q444 251 454 260Q454 269 443 280" fill="none" stroke="#995c4d" stroke-width="2.2"/>
+<ellipse cx="259" cy="285" rx="43" ry="23" fill="url(#rot)"/><ellipse cx="414" cy="279" rx="38" ry="25" fill="url(#rot)"/>
+<path d="M214 338Q202 321 209 288Q236 300 254 290Q288 289 321 307Q353 292 386 286Q412 297 439 277Q449 297 443 319Q465 345 451 378Q463 424 425 449Q421 475 398 497Q372 524 332 540Q309 535 287 518Q246 516 223 484Q200 464 204 426Q182 405 196 373Z" fill="url(#bart)" stroke="#4f3d41" stroke-width="4"/>
+<path d="M216 322Q221 352 256 361Q226 381 237 416Q252 460 277 476Q247 467 228 443Q210 423 219 395Q206 366 216 322ZM359 353Q417 334 439 315Q429 374 412 398Q412 438 388 467Q370 493 332 520Q349 481 350 455Q372 409 359 353Z" fill="#ead6b0" opacity=".38"/>
+<path d="M265 356Q272 385 259 417Q247 451 283 483M291 364Q305 391 286 430Q267 471 304 511M319 365Q331 393 311 424Q290 463 316 519M348 367Q357 408 329 439Q309 467 331 503M392 352Q403 390 381 420Q369 437 371 460M423 330Q435 359 415 382M229 377Q215 399 234 428M208 395Q207 419 221 431" fill="none" stroke="#685056" stroke-width="2.2" opacity=".84"/>
+<path d="M238 359Q248 378 235 401M265 376Q266 397 254 413M289 390Q291 409 274 440M318 397Q316 413 301 440M339 420Q317 448 320 473M395 382Q392 408 379 420M421 351Q420 369 408 380M225 439Q234 459 255 470M292 486Q300 499 315 508M355 468Q352 484 342 497" fill="none" stroke="#edd8b6" stroke-width="2.3" opacity=".78"/>
+<path d="M399 374Q432 379 431 411Q426 435 440 459Q445 486 426 507Q427 532 404 556Q388 556 378 542Q397 511 392 488Q376 464 388 441Q371 418 387 396Z" fill="url(#zopf)" stroke="#57434a" stroke-width="3.3"/>
+<path d="M388 397Q405 392 429 412Q419 428 388 439Q407 440 438 458Q428 475 394 484Q414 488 430 506Q415 521 387 526M398 404Q423 414 397 423M396 449Q424 458 406 471M405 497Q422 505 408 515" fill="none" stroke="#786063" stroke-width="2.1"/>
+<path d="M383 528Q400 537 419 534L410 552Q388 555 376 542Z" fill="url(#messing)" stroke="#5b4238" stroke-width="2.7"/>
+<path d="M385 534Q397 542 413 540" fill="none" stroke="#efd398" stroke-width="2"/>
+<path d="M271 309Q294 323 325 319Q358 320 386 303Q384 327 357 345Q323 366 292 344Q279 337 271 309Z" fill="#663a3a" stroke="#784d43" stroke-width="2.6"/>
+<path d="M279 313Q327 332 381 307Q365 327 342 331Q309 339 286 324Z" fill="#f4dfbb"/>
+<path d="M308 348Q326 335 354 340Q337 353 322 352Z" fill="#c28073"/>
+<path d="M329 281Q311 269 288 278Q261 289 245 280Q242 296 259 309Q283 328 310 308Q328 299 335 304Q363 316 384 310Q411 304 419 282Q399 289 383 276Q363 266 345 281Z" fill="url(#zopf)" stroke="#705758" stroke-width="2.8"/>
+<path d="M252 284Q279 303 309 285M258 297Q279 311 307 296M349 289Q382 278 408 289M352 297Q383 304 401 295" fill="none" stroke="#eddbb9" stroke-width="2.1"/>
+<use href="#auge" transform="translate(269 251) rotate(5)"/><use href="#auge" transform="translate(389 246) rotate(-8) scale(.91 .95)"/>
+<path d="M237 233Q260 212 292 224L299 237Q278 231 255 237Q244 240 237 233ZM358 223Q378 208 406 217L416 228Q395 225 375 231Q361 236 358 223Z" fill="url(#bart)" stroke="#785c55" stroke-width="2"/>
+<path d="M249 229Q269 218 287 226M367 225Q384 216 404 221M238 253l-8 3m11 7-7 5m175-12 8 3m-9 5 5 2" fill="none" stroke="#f0d7b2" stroke-width="1.8"/>
+<path d="M319 235Q316 245 309 253Q298 267 309 278Q321 293 346 285Q365 278 359 264Q355 256 346 254Q342 246 342 237" fill="url(#nase)" stroke="#a16051" stroke-width="2.7"/>
+<path d="M311 275q7-4 14 4m15-1q7-5 12-4" fill="none" stroke="#923f43" stroke-width="1.9"/>
+<path d="M320 260q12-8 23 0" fill="none" stroke="#ffe0b5" stroke-width="2.7"/>
+<path d="M242 213q19-7 37-6m87 0q20-6 38 0m-86 7q9 5 20-1m-83 57q12 6 20 4m105-5q12 2 21-4" fill="none" stroke="#aa705d" stroke-width="1.35" opacity=".82"/>
+<path d="M205 348q-3 17 2 26m35-17q9 10 5 21m33-12q6 17 1 34m14 43q-8 24 3 43m47-38q-17 19-12 35m28-53q13-20 14-42m20-39q4 17-1 35m-166 41q9 25 27 32m109-4q-6 17-18 27" fill="none" stroke="#f1ddba" stroke-width="1.2" opacity=".47"/>
+<path d="M137 456l6-3m8-5 9-4m304-9 11 2m18 10 7 5m-362 79 5 2m387-12 3 1" fill="none" stroke="#4c575c" stroke-width="1.55" opacity=".75"/>
+<!-- Bergmannshelm mit gefasstem Bernstein -->
+<path d="M184 194Q181 126 222 94Q253 64 313 65Q383 58 423 101Q457 136 456 194Z" fill="url(#stahl)" stroke="#43373a" stroke-width="4.1"/>
+<path d="M192 177Q203 114 254 93Q292 75 330 79Q277 98 253 123Q235 146 228 172Z" fill="#d2cdb2" opacity=".56"/>
+<path d="M352 78Q417 94 439 152L435 180Q412 140 398 135Q377 101 352 78Z" fill="#4a545c" opacity=".84"/>
+<path d="M244 88Q264 107 258 143M390 83Q380 108 399 135M211 115Q223 101 239 95M408 105Q426 121 433 144" fill="none" stroke="#4f5c64" stroke-width="2.3"/>
+<path d="M180 169Q225 149 281 152Q327 165 354 152Q415 142 454 166L463 199Q464 214 447 216Q418 201 383 199Q349 195 323 212Q296 200 265 202Q215 204 189 222Q174 216 175 201Z" fill="url(#messing)" stroke="#493638" stroke-width="4"/>
+<path d="M185 176Q219 160 273 160M376 158Q418 151 448 172M183 207Q218 189 259 192M382 190Q419 190 451 206" fill="none" stroke="#ffe1a0" stroke-width="2.6"/>
+<path d="M273 134Q291 111 318 91Q347 110 367 136L354 169L323 193L290 171Z" fill="url(#messing)" stroke="#4b3938" stroke-width="3.6"/>
+<path d="M293 137L320 108L348 137L342 158L323 176L302 159Z" fill="url(#bernstein)" stroke="#6b4c37" stroke-width="2.7"/>
+<path d="M298 138L320 114L328 138L323 171L309 152Z" fill="#ffd185" opacity=".83"/><path d="M328 138L344 137L341 155L323 171Z" fill="#b86940"/><path d="M303 138l15-17l5 14Z" fill="#fff2b6" opacity=".88"/>
+<path d="M280 133l33-35m-28 43 11 25m44 6 9-9" fill="none" stroke="#ffe2a4" stroke-width="1.9"/>
+<use href="#niet" x="200" y="190"/><use href="#niet" x="237" y="180"/><use href="#niet" x="267" y="178"/><use href="#niet" x="379" y="175"/><use href="#niet" x="408" y="177"/><use href="#niet" x="438" y="185"/>
+</svg>
