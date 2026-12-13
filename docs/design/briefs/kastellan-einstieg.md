@@ -23,7 +23,7 @@ Der Spieler ist der neue Feldherr des Lindenreichs. Alva ist Kastellanin der Bur
 
 ## Umfang
 - Dazu: Alva (drei Ausdrücke), Sprachbox, geführter Einstieg auf der Wiese, leichtere Wiese, Alva spricht die Story-Tafeln, einmalige "Momente", Spruch bei Sieg und Niederlage, Schalter im Menü zum Abschalten.
-- Nicht dazu: Sprachausgabe, Albtraum-Version der Lernkarte, eine neue Karte, Änderung der Schwierigkeit anderer Karten und des Wiese-Albtraums.
+- Nicht dazu: Sprachausgabe, eine neue Karte, Änderung der Schwierigkeit anderer Karten und des Wiese-Albtraums.
 - Bleibt: Spielfeld 20x14, freies Raster, Handy im Querformat, alle bestehenden Karten und Wellen.
 
 ## Details
