@@ -1,5 +1,5 @@
 # Brief: Salzterrassen
-Stand: 2026-12-13 · Status: vorschlag · B-317
+Stand: 2026-12-13 · Status: vorschlag · B-320
 
 ## Kern
 
@@ -8,6 +8,8 @@ Auf den Salzterrassen teilt sich die Horde kurz nach dem gemeinsamen Eingang in 
 ## Richtung
 
 - **Stimmung und Licht.** Warm und belebt wie das Erntefest im Zangenangriff. Tief stehende Sonne, rosafarbene Salzbecken, warme Kies- und Holztöne. Die übrige Palette ist frei. Stil „Gemalt und warm“, mit der Küstenwache als Maßstab für Wasser und Abendlicht. Referenzen im [Design-Index](../INDEX.md).
+- **Wege.** Beide Dämme sind ausgetretene Pfade mit organischen Konturen, wechselnder Breite und unregelmäßigem Kies. Durchgezogene und gestrichelte Linien auf dem Belag entfallen.
+- **Außenrand.** Die Salzterrassen liegen auf dem Festland. Boden, Gelände und Wege setzen sich über die Spielfläche hinaus fort. Die zwei kleinen Bauinseln im Salzbecken gehören zum Bauraster.
 - **Variante 1.** Die letzte Salzernte im Abendlicht, mit großen, eigenständigen Motiven im Feld und am Rand.
 - **Variante 2.** Zweiter, freier Entwurf auf demselben Raster, mit demselben Weg, denselben zwei Ausgängen und denselben zwei Bauinseln. Stimmung, Palette und erzählerische Ausgestaltung sind frei.
 - **Hindernisse.** In beiden Varianten darf der Designer zusätzliche Hindernisse frei platzieren, auch große erzählerische Motive. Die Außenränder bieten dafür besonders viel Spielraum. Jede Variante lässt **mindestens 150 tatsächlich bebaubare Felder** auf dem 20×14-Raster, einschließlich der beiden Bauinseln. Wege, Salzbecken, Fahnenkacheln und Hindernisse zählen bei der Ermittlung als belegte Felder. Blockierte Kacheln und verbleibende Bauplätze in der Bauvorlage ausweisen.

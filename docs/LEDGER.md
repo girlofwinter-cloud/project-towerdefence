@@ -1321,3 +1321,16 @@ Erststart-Hinweis auf /test.html abgeschaltet. Offen: Probespiel, echtes Handy; 
 ### 2026-12-13 · B-317 · Salzterrassen-Brief (orchestrator)
 - Ergebnis: Bestätigter Brief und Wegbild, ein Eingang und zwei Ausgänge mit Gruppenwechsel, Pflichtstation vor der Zwergenmine.
 - Zwei Designvarianten mit freier Platzierung zusätzlicher Hindernisse, jeweils mindestens 150 Bauplätze. Danach graue Normal-Spielprobe auf Zuruf.
+
+### 2026-12-13 · B-320 · Salzterrassen im Design Studio (orchestrator)
+- Varianten „Die letzte Salzernte“ (151 Bauplätze) und „Windsaline“ (156 Bauplätze) mit animierter Horde, Raster und Albtraum auf vier Fenstergrößen geprüft. Private Studio-Bereitstellung gestartet.
+- Dauerhafte Vorgaben für natürliche Pfade ohne Linienmarkierung, fortlaufende Festland-Ränder und Konzeptvorschauen im privaten Studio festgehalten.
+- Die drei Kartenideen belegen B-320 bis B-322, nachdem der parallele Horden-Block B-317 bis B-319 verwendet hat. Graue Spielprobe folgt auf Zuruf.
+
+### 2026-12-13 · Design-Kontext und Tokenvergleich (orchestrator)
+- Designer-Paket ergänzt: frischer Kontext mit bestätigtem Auftrag, Kontaktbogen und gezielte Sichtprüfung in Originalgröße.
+- Salzterrassen-Tokenzahlen als Vergleichswert festgehalten. Gemeinsamer Studio-Viewer als Ausbauidee bei B-312 notiert.
+
+### 2026-12-13 · Tokenvorgabe für Kartenentwürfe (orchestrator)
+- Mensch bestätigt 200.000 frische Eingabe- und Ausgabetokens je fertiger Designvariante. Gecachte Eingabe bleibt separat erfasst.
+- Designer-Paket nennt Zwischenprüfung bei 150.000 und Meldeschwelle bei absehbar mehr als 250.000 Tokens. Konzept, Animation und Sichtprüfung bleiben Teil der Abnahme.

@@ -22,5 +22,22 @@ Zweck: Der designer ist der teuerste Schritt. Alles, was sich vorher klären, me
 - Skins: jeder Aufsatz sitzt am Anker, Gegner bleibt in Größe und Lesbarkeit gleich.
 - Zeichnung gibt keine Logik vor: Kachelformen folgen der Zeichnung nicht, der Weg bleibt fest.
 
+## Tokenvorgabe für Kartenentwürfe
+
+- **200.000 Tokens pro fertiger Variante** als Richtwert. Zwei Varianten ergeben ein Planungsbudget von **400.000 Tokens**. Frische Eingabe und Ausgabe zählen zusammen. Gecachte Eingabe separat erfassen. Der Orchestrator nennt den Richtwert vor dem Start im Auftrag.
+- **Bei 150.000 Tokens** prüft der Orchestrator, ob Szene und Hauptanimationen stehen und welche Arbeiten bis zur Abnahme fehlen.
+- **Bei absehbar mehr als 250.000 Tokens** meldet der Orchestrator vor der nächsten größeren Überarbeitung, was noch fehlt und weshalb sich der Mehraufwand lohnt. Die Schwelle dient der Meldung. Konzept, Animationen und Sichtprüfung gehören zur Abnahme.
+
+## Kontext und Sichtprüfung
+
+- Jeden Designer mit einem frischen Kontext starten. Der Auftrag enthält den bestätigten Brief, das Wegbild, die passenden Referenzen, die Abnahmekriterien und die jüngsten Korrekturen des Menschen. Für eine freie Variante gelten die vereinbarten Leitplanken. Szene und Bewegung bleiben Gestaltungsaufgaben des jeweiligen Designers.
+- Alle vorgesehenen Ansichten rendern. Für den Vergleich im Modellkontext die Bilder auf einem Kontaktbogen bündeln. Tore, Weganschlüsse und Lesbarkeit zusätzlich in Originalgröße prüfen. Das private Design Studio zeigt weiterhin das Kartenkonzept und die vollständige animierte Vorschau.
+- Die nächste Karte gegen die Salzterrassen messen. Frische Eingabe, gecachte Eingabe und Ausgabe pro Designer-Lauf getrennt erfassen. Ausgangswerte aus den Codex-Sitzungsprotokollen vom 13.12.2026.
+
+| Variante | Frische Eingabe | Gecachte Eingabe | Ausgabe |
+|---|---:|---:|---:|
+| Die letzte Salzernte | 246.150 | 8.776.704 | 42.342 |
+| Windsaline | 131.076 | 7.042.944 | 44.484 |
+
 ## Wer macht was (billig zuerst)
 Orchestrator: Paket, Farbvorschau, Wiederverwendungsliste per `grep` im Index. developer: grauer Weg und Baukasten vor dem designer. designer: nur das, was nur er kann, in einer Runde. Runden nach `GESCHMACK.md` §6; Fehler stehen dann als Liste (Punkt, Ort, Soll), kein „sieht nicht gut aus".
