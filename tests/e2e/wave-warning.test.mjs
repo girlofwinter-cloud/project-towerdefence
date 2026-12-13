@@ -96,12 +96,12 @@ for (const c of CASES) {
     };
     await checkBanner();
     await banner.waitFor({ state: 'hidden', timeout: 10000 });
-    // während der Welle davor (Welle 6 läuft) steht die Warnung schon, mit Boss-Leiste darüber kein Überlappen
+    // während der Welle davor steht die Warnung schon, mit Boss-Leiste darüber kein Überlappen
     await page.evaluate(async () => {
       const { createGame, startWave, spawnEnemy } = await import('/src/game.js');
       const s = window.__game();
-      Object.assign(s, createGame({ mapId: 'ice' }), { wave: 8, lives: 999 });
-      startWave(s); // Welle 9 läuft, Welle 11 ist eine Sonderwelle: zwei Wellen vorher
+      Object.assign(s, createGame({ mapId: 'ice' }), { wave: 11, lives: 999 });
+      startWave(s); // Welle 12 läuft, Welle 14 ist eine Sonderwelle: zwei Wellen vorher
       s.enemies.push(spawnEnemy(s, 'boss', 9));
     });
     await page.locator('#boss-bars').waitFor({ state: 'visible' });

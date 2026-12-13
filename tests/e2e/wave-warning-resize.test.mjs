@@ -60,3 +60,17 @@ test('Plakette nach dem Vergrößern wieder vollständig', async () => {
   await page.close();
   assert.equal(text, full);
 });
+
+test('Finale in schmalen Fenstern: lange Überschrift und Boss-Zeichen nicht abgeschnitten', async () => {
+  for (const viewport of [{ width: 800, height: 600 }, NARROW]) {
+    const page = await announced(viewport);
+    for (const wave of [18, 19]) {
+      await page.evaluate((w) => { window.__game().wave = w; }, wave);
+      await page.waitForTimeout(400);
+      const { over, text } = await plaque(page);
+      assert.ok(over <= 0 && text.includes('Das große Finale'), `${viewport.width} Welle ${wave + 1}: ${over} px: ${text}`);
+      assert.equal(await page.locator('#wave-preview .boss-chip').count() > 0, true);
+    }
+    await page.close();
+  }
+});

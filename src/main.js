@@ -7,7 +7,7 @@ import {
 import { chooseBonus, abilityCooldown } from './game.js'; // B-236: Bonus-Wahl im Endlos-Modus
 import { onSnow, renderView, drawTower, paintedStatus, paintedImage, setPaintedExtent, flagBoxes, drawSideMotion, setFlagCompact, loadingFill } from './render.js';
 import { drawEnemyIcon } from './render-enemies.js';
-import { abilityView, overheatNote, startButtonView, waveHudView, waveWarningView, wavePlaqueView, waveBannerStep, bannerSpot, bannerAreas, waveProgress, loadAutoWave, saveAutoWave, goldGoalView, goldMissedText } from './hud.js';
+import { abilityView, overheatNote, startButtonView, waveHudView, waveWarningView, wavePlaqueView, supplyText, waveBannerStep, bannerSpot, bannerAreas, waveProgress, loadAutoWave, saveAutoWave, goldGoalView, goldMissedText } from './hud.js';
 import { bonusCardsView } from './hud.js'; // B-236
 import { endlessWaveEndText } from './hud.js'; // B-251
 import { drawIcon } from './render-icons.js';
@@ -1088,6 +1088,17 @@ function placeBanner(el) {
 
 const span = (cls, text = '') => Object.assign(document.createElement('span'), { className: cls, textContent: text });
 
+// Boss-Zeichen mit Anzahl (Plakette und Banner)
+function bossChips(cls, bosses, size) {
+  const box = span(cls);
+  for (const b of bosses) {
+    const item = span('boss-chip');
+    item.append(waveIcon('boss-fig', b.type, size), `${b.count}×`);
+    box.append(item);
+  }
+  return box;
+}
+
 function waveIcon(cls, type, size) {
   const el = Object.assign(document.createElement('canvas'), { className: cls });
   el.setAttribute('aria-hidden', 'true');
@@ -1100,6 +1111,7 @@ function refreshWavePlaque(warn) {
   const view = wavePlaqueView(state, warn);
   el.hidden = !view;
   el.classList.toggle('heavy', Boolean(view?.heavy));
+  el.classList.toggle('finale', Boolean(view?.finale));
   if (!view) { el.dataset.key = ''; return; }
   // neu aufbauen (und neu einpassen), wenn sich Inhalt oder verfügbarer Platz ändern
   const key = `${JSON.stringify(view)}|${el.parentElement.clientWidth}|${$('start-wave').offsetWidth}|${document.fonts?.status}|${landscapeQuery.matches}`;
@@ -1113,9 +1125,12 @@ function refreshWavePlaque(warn) {
   head.append(span('ww-label', view.when));
   if (view.name) head.append(span('ww-colon', ': '), span('ww-name', view.name));
   const row = span('ww-row');
+  if (view.bosses.length) head.append(bossChips('ww-bosses', view.bosses, 18));
   if (view.supply) {
-    const supply = span('ww-supply', `+${view.supply} Gold`);
-    supply.append(span('ww-word', ' Nachschub'));
+    // „Nachschub“ darf bei Platznot weg, „vor Welle N“ nicht (schmales Handy lässt dann „Gold“ weg)
+    const supply = span('ww-supply', `+${view.supply}`);
+    const rest = view.supplyText.replace(/^\+\d+ Gold /, '');
+    supply.append(span('ww-gold', ' Gold'), span(rest === 'Nachschub' ? 'ww-word' : 'ww-later', ` ${rest}`));
     row.append(supply);
   }
   if (view.later) row.append(span('ww-next', 'Nächste:'));
@@ -1151,6 +1166,8 @@ function fitWavePlaque(el) {
   drop(1);
   if (over()) el.classList.add('noicon');
   if (over()) el.classList.add('tight');
+  const bosses = el.querySelector('.ww-bosses');
+  if (bosses && over()) el.querySelector('.ww-row').prepend(bosses); // lange Überschrift: Boss-Zeichen in die zweite Zeile
   drop(0);
   if (over()) el.querySelector('.ww-next')?.remove();
 }
@@ -1163,7 +1180,15 @@ function refreshWaveBanner(warn) {
   if (active) {
     el.querySelector('.wb-when').textContent = warn.title.slice(0, warn.title.indexOf(':') + 1);
     el.querySelector('.wb-what').textContent = warn.name;
-    el.querySelector('.wb-supply').textContent = warn.supply ? `+${warn.supply} Gold Nachschub davor` : '';
+    el.querySelector('.wb-supply').textContent = warn.supply ? `${supplyText(warn)}${warn.supplyWave === warn.wave ? ' davor' : ''}` : '';
+    el.classList.toggle('finale', warn.finale);
+    el.querySelector('.wb-title').textContent = warn.finale ? 'Gleich geht\'s ums Ganze' : 'Bald wird\'s knifflig';
+    const chips = el.querySelector('.wb-bosses');
+    const bossKey = warn.bosses.map((b) => `${b.type}${b.count}`).join();
+    if (chips.dataset.key !== bossKey) {
+      chips.dataset.key = bossKey;
+      chips.replaceChildren(...bossChips('', warn.bosses, 28).children);
+    }
     el.querySelector('.wb-tip').textContent = warn.tip;
     if (el.dataset.icon !== warn.icon) {
       el.dataset.icon = warn.icon;

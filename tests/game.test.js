@@ -4781,7 +4781,7 @@ describe('B-316 Karten-Horde: Randfälle', () => {
 });
 
 // ---------- B-317: Warnung vor Sonderwellen, Gold-Nachschub in der Eiswelt ----------
-import { waveWarningView, wavePlaqueView, waveBannerStep, bannerSpot, bannerAreas } from '../src/hud.js';
+import { waveWarningView, wavePlaqueView, supplyText, waveBannerStep, bannerSpot, bannerAreas } from '../src/hud.js';
 import { WAVE_BANNER } from '../src/config.js';
 describe('B-317 Nachschub und Warnung', () => {
   test('Banner: einmal je Spiel und Sonderwelle, läuft ab, steht in der Pause', () => {
@@ -4856,6 +4856,12 @@ describe('B-317 Nachschub und Warnung', () => {
       const n = Object.keys(SUPPLY).map(Number).find((w) => w > cur && w - cur <= 2);
       for (const waveActive of [false, true]) {
         const w = waveWarningView({ ...s, waveActive });
+        // Boss-Wellen (jede 5.) werden genauso angekündigt; die nähere schwere Welle gewinnt, der Nachschub bleibt
+        const boss = [cur + 1, cur + 2].find((x) => x % 5 === 0 && x <= MAX_WAVES);
+        if (boss !== undefined && (n === undefined || boss < n)) {
+          assert.deepEqual([w.wave, w.supply], [boss, n === undefined ? 0 : SUPPLY[n]], `Welle ${cur}`);
+          continue;
+        }
         if (n === undefined) { assert.equal(w, null, `Welle ${cur}`); continue; }
         const special = hordeWave(n, 'ice');
         assert.equal(w.wave, n);
@@ -4890,6 +4896,50 @@ describe('B-317 Nachschub und Warnung', () => {
     assert.equal(wavePlaqueView({ ...s, wave: 1 }), null, 'sonst keine Vorschau während einer Welle');
     assert.equal(wavePlaqueView({ ...s, wave: MAX_WAVES, waveActive: false }), null);
     assert.equal(wavePlaqueView({ ...s, status: 'lost' }), null);
+  });
+
+  test('Boss-Wellen auf allen Karten zwei Wellen vorher, laut Spawn-Liste; Welle 20 ist das Finale', () => {
+    for (const mapId of Object.keys(MAPS)) {
+      for (const mode of ['normal', 'nightmare']) {
+        const s = createGame({ mapId, mode, seed: 3 });
+        for (let w = 0; w < MAX_WAVES; w++) {
+          s.wave = w;
+          const bosses = (n) => waveFor(n, mapId, s.modifiers, s.hordeSeed).filter((e) => isBoss(e)).length;
+          const heavy = (n) => n <= MAX_WAVES && (bosses(n) > 0 || (HORDE.slots.includes(n) && hordeWave(n, mapId, s.hordeSeed)));
+          const next = [w + 1, w + 2].find(heavy) ?? null;
+          const warn = waveWarningView(s);
+          assert.equal(warn?.wave ?? null, next, `${mapId} ${mode} ${w}`);
+          if (!warn) continue;
+          assert.equal(warn.bosses.reduce((sum, b) => sum + b.count, 0), bosses(warn.wave), `${mapId} ${w}: Boss-Anzahl`);
+          assert.equal(warn.finale, warn.wave === MAX_WAVES);
+          if (warn.finale) assert.equal(warn.title, `${warn.when}: Das große Finale`);
+          else if (!HORDE.slots.includes(warn.wave)) assert.equal(warn.name, 'Boss-Welle');
+          assert.ok(warn.tip);
+          if (!warn.tip.includes('Skelette')) assert.ok(warn.bosses.every((b) => b.type !== 'necro') || HORDE.slots.includes(warn.wave));
+        }
+      }
+    }
+    assert.equal(waveWarningView({ ...createGame({ mapId: 'meadow' }), wave: MAX_WAVES }), null);
+  });
+
+  test('Nachschub bleibt bei der Sonderwelle, auch wenn davor eine Boss-Welle angekündigt wird', () => {
+    const s = createGame({ mapId: 'ice', seed: 1 });
+    s.wave = 9; // Welle 10 Boss, Welle 11 Sonderwelle mit Nachschub
+    const warn = waveWarningView(s);
+    assert.deepEqual([warn.wave, warn.name, warn.supplyWave, warn.supply], [10, 'Boss-Welle', 11, hordeSupply(11, 'ice')]);
+    assert.equal(supplyText(warn), `+${warn.supply} Gold vor Welle 11`);
+    assert.ok(wavePlaqueView(s).label.includes('vor Welle 11'));
+    s.wave = 10;
+    assert.equal(supplyText(waveWarningView(s)), `+${hordeSupply(11, 'ice')} Gold Nachschub`);
+  });
+
+  test('Boss-Zeichen stehen neben der Überschrift und nicht noch einmal in der Gegnerzeile', () => {
+    const s = createGame({ mapId: 'ice' });
+    s.wave = MAX_WAVES - 1;
+    const view = wavePlaqueView(s);
+    assert.ok(view.finale && view.bosses.length);
+    assert.ok(view.foes.every((f) => !isBoss(f.type)));
+    for (const b of view.bosses) assert.ok(view.label.includes(`${b.count}× ${b.name}`), view.label);
   });
 
   test('Banner-Platz: nur innerhalb der Fläche und ohne Berührung mit Bedienung, sonst null', () => {
