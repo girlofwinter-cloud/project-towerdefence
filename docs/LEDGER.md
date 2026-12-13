@@ -1501,3 +1501,8 @@ npm test: 1187 grün.
 - Rollen orchestrator, developer, tester, reviewer. Der Hauptweg in Akt I und der einmalige Dialog der Nekromantin öffnen Akt II. Albtraum-Siege öffnen den Folgeort, alte Abzeichen bleiben erhalten.
 - 1.208 Unit-Tests grün. Browser-Tests für den letzten Sieg, alte Spielstände und beide Akte auf Desktop und Handy. Review APPROVE, Spieltest und Freigabe für Live beim Menschen.
 - Tool-Aufrufe bis zum Review-Abschluss: {"main":42,"developer":18,"tester":25,"reviewer":19}.
+
+### 2026-12-14 – Designprüfung Pirateninseln in Akt II (designer)
+- Die „Eisige Nordsee“ im Akt-II-Story-Stand auf Desktop und Handy quer geprüft und mit der Tagfassung verglichen.
+- Vorschlag in `docs/IDEEN.md`: dunkles Meer, blaugrauer Schnee und warmes Laternenlicht; Eisrisse am Strudel als stärkere Variante.
+- Spielcode unberührt; 1208 Unit-Tests grün.

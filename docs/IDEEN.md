@@ -851,3 +851,12 @@ Freigegeben am 28.11.2026: als B-249 bis B-252 in `docs/BACKLOG.md` (umnummerier
 - Aufwand: L
 - Idee: Akt II beginnt nach allen Hauptsiegen in Akt I mit dem Dialog der Nekromantin. Danach öffnet der Albtraum Ort für Ort. Details im Brief `docs/design/briefs/akt-2-freischaltung.md`.
 - Akzeptanzkriterien: Akt II bleibt bis zum Übergang verborgen und gesperrt. Der Dialog erscheint bei alten abgeschlossenen Spielständen beim nächsten Weltkartenbesuch. Albtraum-Ergebnisse bleiben gespeichert. Bonuskarten öffnen nach dem Dialog, sofern sie in Akt I offen sind.
+
+### Pirateninseln in Akt II bei Nacht
+- Status: vorschlag
+- Grundlage: `Karte-Pirateninseln-Albtraum` (B-291, „Eisige Nordsee“). Der Story-Stand `agent/akt-2-story` setzt die Pirateninseln an den Anfang von Akt II.
+- Befund (1280×800 und 844×390): Fast weiße Schneeflächen, helle Eissäume, breite pastellige Polarlichtbänder und der goldgelbe Weg ergeben eine helle Winterkarte. Auf dem Handy liegen Schiff und Schatz teilweise unter der Spieloberfläche.
+- Farb- und Lichtstimmung (S, empfohlen): Meer tief indigoblau, Schnee blaugrau, Eisränder schmal und kühl, Polarlicht schwach übers Wasser. Den Weg als matten, helleren Streifen führen und die Brücken mit warmen Lichtpunkten markieren.
+- Licht als Teil der Geschichte (S, mit der Farb- und Lichtstimmung kombinierbar): Alvas zurückgelassene Laterne am letzten Wegknick vor der Truhe als kleines Bernsteinlicht zeigen. Der Lichtpunkt bleibt auch auf dem Handy außerhalb der Bedienelemente sichtbar und verdeckt weder Weg noch Bauplätze.
+- Kälte aus dem Eisloch (M, dramatischere Variante): Feine grünviolette Risse vom vorhandenen Eisloch übers Wasser laufen lassen und stellenweise Sand unter dem frischen Schnee zeigen. Ursprung und Verlauf der Risse bleiben im Standbild erkennbar, die Brücken bleiben frei.
+- Akzeptanzkriterien: Die Albtraum-Fassung ist beim Kartenstart auf Desktop (1280×800) und Handy quer (844×390) als Nacht erkennbar. Weg, Brücken, bebaubare Inseln, Orca und Eisloch sind in Ruhe und während einer Welle auf Anhieb unterscheidbar. Die Reichweitenanzeige bleibt auf Schnee und Wasser lesbar. Anpassung auf die Optik der Albtraum-Szene begrenzen.
