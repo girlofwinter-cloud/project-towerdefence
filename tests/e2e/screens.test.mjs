@@ -4,7 +4,7 @@ import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { createServer } from '../../scripts/serve.mjs';
-import { PROGRESS_KEY, START_LIVES, MAX_WAVES, MAPS, WORLD_ROUTE } from '../../src/config.js';
+import { PROGRESS_KEY, START_LIVES, MAX_WAVES, MAPS, WORLD_ROUTE, maxWavesFor } from '../../src/config.js';
 import { MAP_ORDER } from '../../src/progress.js';
 import { enterGame, openSheet, selectMap } from './tile.mjs';
 
@@ -183,7 +183,7 @@ test('B-311c Tastatur: Pfeile wählen den Ort, Enter öffnet die Tafel und start
   assert.equal(await page.evaluate(() => document.activeElement?.dataset.map), M0, 'Fokus = gewählter Ort');
   await page.keyboard.press('Enter');
   await page.waitForSelector('#world-card:not([hidden])');
-  assert.match(await text(page, '.book-status'), new RegExp(`Beste Welle ${MAX_WAVES} / ${MAX_WAVES}`));
+  assert.match(await text(page, '.book-status'), new RegExp(`Beste Welle ${maxWavesFor(M0)} / ${maxWavesFor(M0)}`));
   await page.keyboard.press('Enter');
   await page.waitForSelector('#start-screen', { state: 'hidden' });
   assert.equal((await game(page)).mapId, M0);
