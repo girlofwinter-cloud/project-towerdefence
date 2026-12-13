@@ -1391,3 +1391,6 @@ Erststart-Hinweis auf /test.html abgeschaltet. Offen: Probespiel, echtes Handy; 
 
 ## 2026-12-13 · B-311d/B-329 · Alva erzählt die Story (orchestrator)
 - Entschieden (Mensch): Nach geschaffter Karte erscheint Alva auf dem Startbildschirm mit der Story. In Brief und B-311d eingetragen.
+
+## 2026-12-13 · B-329 · Tutorial auf der Wiese, keine Lernkarte (orchestrator)
+- Entschieden (Mensch): Tutorial läuft in den ersten Runden der Wiese; die Wiese wird für alle leichter. Grauer Weg Burghof verworfen.
