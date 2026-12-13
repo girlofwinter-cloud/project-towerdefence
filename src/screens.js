@@ -1115,10 +1115,13 @@ export function mountStartScreen(root, opts) {
   function pick(id, mode, extra) {
     const card = cardOf(id);
     if (!card?.open || (mode === 'nightmare' && !card.nightmare) || (mode === 'endless' && !card.endless)) return;
-    if (closable && opts.confirmLeave && !opts.confirmLeave()) return; // laufendes Spiel nicht ungefragt verwerfen
-    hide();
-    if (mode === 'endless') opts.onPick(id, mode, extra);
-    else opts.onPick(id, mode);
+    const go = () => {
+      hide();
+      if (mode === 'endless') opts.onPick(id, mode, extra);
+      else opts.onPick(id, mode);
+    };
+    if (closable && opts.confirmLeave) opts.confirmLeave(go); // laufendes Spiel nicht ungefragt verwerfen
+    else go();
   }
   // atShelf: aus dem Spiel nur die Karte zeigen (Home-Knopf); sonst liegt vom Spielende her gleich die Tafel des Orts offen
   function show(canClose = false, { atShelf = false } = {}) {

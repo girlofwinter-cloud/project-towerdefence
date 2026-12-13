@@ -1,7 +1,7 @@
 // Unit-Tests der Spiel-Logik (game.js, path.js, config.js). Ausführen: npm test
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { createGame, mapModifiers, update, buildTower, upgradeTower, sellTower, startWave, planLanes, earlyStartBonus, earlyStartRisk, earlyStartPreview, waveHp, spawnEnemy, canBuild, towerStats, upgradeCost, togglePause, stepGame, setTargetMode, pickTarget, enemyPath, chainTargets, laneFor, nearLava } from '../src/game.js';
+import { createGame, mapModifiers, update, buildTower, upgradeTower, sellTower, startWave, planLanes, earlyStartBonus, earlyStartRisk, earlyStartPreview, waveHp, spawnEnemy, canBuild, towerStats, upgradeCost, togglePause, stepGame, setTargetMode, pickTarget, enemyPath, chainTargets, laneFor, nearLava, masterInfo, } from '../src/game.js';
 
 import { livesText, startButtonView } from '../src/hud.js';
 
@@ -5228,4 +5228,13 @@ describe('Leiste oben in schmalen Fenstern (topBarLayout)', () => {
     const full = topBarLayout({ ...base, width: 760, hudLeft: 100, btnRight: 100, pickW: 152 });
     assert.deepEqual(full, { hudLeft: TOP_BAR.menuRoom, btnRight: TOP_BAR.edge, fits: false });
   });
+});
+
+test('B-323: Turm-Info hat je Turm Kurztexte (Spezial und Stufe 3), deutlich kürzer als der Langtext', () => {
+  for (const [type, d] of Object.entries(TOWER_TYPES)) {
+    assert.ok(d.special.short.length <= 90 && d.special.short.length < d.special.text.length, type);
+    assert.ok(d.master.short.startsWith(`${d.master.name}: `) && d.master.short.length <= 60, type);
+    assert.equal(masterInfo({ type, level: 1 }, true), '');
+    assert.equal(masterInfo({ type, level: 2 }, true), `Auf Stufe 3: ${d.master.short}`);
+  }
 });

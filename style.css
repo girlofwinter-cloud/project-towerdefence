@@ -1329,6 +1329,13 @@ body.fs-gate #rotate-hint { display: grid; }
   .ab-num { font-size: 19px; }
 }
 
+/* B-324: Rückfrage beim Kartenwechsel */
+#leave-confirm { width: min(380px, calc(100% - 32px)); box-sizing: border-box; padding: 18px; border-radius: 18px; text-align: center; color: var(--cream); }
+#leave-confirm::backdrop { background: rgba(16,28,14,.7); }
+#leave-confirm p { margin: 0 0 16px; font: 17px/1.35 var(--font-body); }
+.leave-actions { display: flex; justify-content: center; gap: 12px; }
+.leave-actions .wbtn { min-height: 44px; padding: 0 18px; border-radius: 22px; font-size: 18px; }
+
 /* B-236: Bonus-Wahl im Endlos-Modus: Plakette (Overlay-Variante) mit drei Holz-Textknöpfen als Karten */
 #bonus-pick { position: absolute; inset: 0; z-index: 19; display: flex; align-items: center; justify-content: center; background: rgba(16,28,14,.7); }
 #bonus-pick[hidden] { display: none; }
@@ -1617,8 +1624,17 @@ body.on-start:has(#start-screen.nightmare:not([hidden])) .top-buttons .rb { back
 #start-screen .start-sub { margin: 0; font: max(11px, calc(13px * var(--w-k)))/1.1 var(--display); color: #ffe27a; }
 #start-screen .start-head :is(.cos-open, .start-back) { position: static; flex: none; width: auto; height: var(--w-rb); min-width: var(--w-rb); padding: 0 14px; border-radius: 999px; font-size: 17px; gap: 6px; }
 #start-screen .start-head .start-back[hidden] { display: none; }
+/* B-325: „Zurück zum Spiel“ war ein leerer Kreis. Jetzt golden mit Pfeil und Text unten in der Mitte
+   (oben liegt das Akt-Banner), statt des Hinweises; kleine Ansichten: runder Pfeil oben links. */
+#start-screen .start-head .start-back { background: linear-gradient(#ffd45a, #e08a1c); color: var(--ink); text-shadow: none; }
+#start-screen .start-back .back-ico { display: block; flex: none; }
+#start-screen .start-head .start-back { padding: 0; width: var(--w-rb); }
 #start-screen .start-back .wt { display: none; }
-#start-screen .start-back { padding: 0; width: var(--w-rb); }
+@media (min-width: 760px) {
+  #start-screen:not([data-size="quer"], [data-size="klein"]) .start-head .start-back { position: fixed; left: 0; right: 0; bottom: 14px; margin: 0 auto; width: max-content; height: 52px; padding: 0 22px; font-size: 20px; z-index: 3; }
+  #start-screen:not([data-size="quer"], [data-size="klein"]) .start-back .wt { display: inline; }
+  #start-screen:has(.start-back:not([hidden])) .world-hint { display: none; }
+}
 #start-screen:is([data-size="quer"], [data-size="klein"]) .start-titles { display: none; }
 #start-screen:is([data-size="quer"], [data-size="klein"]) .cos-open { width: var(--w-rb); padding: 0; }
 #start-screen:is([data-size="quer"], [data-size="klein"]) .cos-open .wt { display: none; }

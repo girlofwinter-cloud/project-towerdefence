@@ -340,10 +340,12 @@ export function masterOf(tower) {
 }
 
 // B-175: Text der Stufe-3-Fähigkeit für die Turm-Info; auf Stufe 2 als Vorschau, auf Stufe 1 leer.
-export function masterInfo(tower) {
+// B-323: short = Kurzfassung für das Panel neben dem Turm.
+export function masterInfo(tower, short = false) {
   const m = TOWER_TYPES[tower.type]?.master;
   if (!m || tower.level < MAX_LEVEL - 1) return '';
-  return tower.level >= MAX_LEVEL ? `Stufe 3: ${m.text}` : `Auf Stufe 3: ${m.text}`;
+  const text = short ? m.short : m.text;
+  return tower.level >= MAX_LEVEL ? `Stufe 3: ${text}` : `Auf Stufe 3: ${text}`;
 }
 
 export function upgradeCost(tower) {

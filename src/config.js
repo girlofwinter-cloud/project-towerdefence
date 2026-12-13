@@ -1083,6 +1083,21 @@ const SPECIAL_TEXTS = {
   lightning: (s, d) => `Schutzbrecher: Jeder Kettentreffer löscht Magier-Schilde, knackt eine Käferschale, bricht Elite-Schilde und nimmt Schildträgern ${num(s.armorBreak)} s lang die Rüstung (dann treffen alle Türme voll). Springt auf bis zu ${d.chainCount} weitere Gegner im Umkreis von ${num(d.chainRange)} Kacheln, jeder Sprung mit ${pct(d.chainFalloff)} des vorigen Schadens.`,
   sniper: (s) => `Rüstungsbrecher: Gegen zähe Gegner (ab ${s.bonusMinHp} Basis-HP) ${pct(s.bonusDamage - 1)} mehr Schaden, Rüstung wird ignoriert.`,
 };
+// B-323: Kurzfassungen für die Turm-Info neben dem Turm (verdeckt sonst Bauplätze). Langtext bleibt im Tooltip.
+const SPECIAL_SHORTS = {
+  arrow: () => 'Giftpfeile: Gift über Zeit, stoppt Heilung.',
+  cannon: () => 'Rückstoß: wirft Gegner zurück.',
+  frost: (s) => `Jeder ${s.freezeEvery}. Treffer friert ein.`,
+  lightning: (s, d) => `Bricht Schilde und Rüstung, springt auf ${d.chainCount} Gegner.`,
+  sniper: (s) => `${pct(s.bonusDamage - 1)} mehr gegen zähe Gegner, ignoriert Rüstung.`,
+};
+const MASTER_SHORTS = {
+  arrow: (m) => `${m.multiTargets} Ziele, Fangnetz`,
+  cannon: () => 'Boden brennt',
+  frost: () => 'Eisfläche bremst',
+  sniper: (m) => `Ziel nimmt ${pct(m.markBonus)} mehr Schaden`,
+  lightning: () => 'Gewitter und Überladung',
+};
 // B-175: Stufe-3-Fähigkeiten (master.text), ebenfalls aus den Werten gebaut.
 const MASTER_TEXTS = {
   arrow: (m) => `${m.name}, Mehrfachschuss und Fangnetz: bis zu ${m.multiTargets} Giftpfeile auf verschiedene Ziele (Nebenziele ${pct(m.extraDamage)}); nach ${m.net.every} Salven fliegt ein Netz auf Flieger, Irrlicht, Glutling oder Boss: Flieger ${num(m.net.flyerGround)} s am Boden, Irrlicht ${num(m.net.wispNoDodge)} s ohne Ausweichen, Glutling ${num(m.net.emberHold)} s festgehalten, Boss ${num(m.net.bossSlowDuration)} s um ${pct(1 - m.net.bossSlow)} gebremst.`,
@@ -1092,10 +1107,12 @@ const MASTER_TEXTS = {
   lightning: (m) => `${m.name}, Gewitter: Alle ${num(m.stormEvery)} s schlägt ein Blitz bevorzugt bei geschützten Gegnern und Zauberern ein und bricht Schutz im Umkreis (${pct(m.stormDamage)} des Turmschadens im Umkreis von ${num(m.stormRadius)} Kacheln, auch Flieger). Die Kette verliert je Sprung nur ${pct(1 - m.chainFalloff)}. Überladung: Das erste Ziel verliert zusätzlich ${num(m.overload * 100)} % seiner aktuellen HP.`,
 };
 for (const [type, build] of Object.entries(MASTER_TEXTS)) TOWER_TYPES[type].master.text = build(TOWER_TYPES[type].master);
+for (const [type, build] of Object.entries(MASTER_SHORTS)) TOWER_TYPES[type].master.short = `${TOWER_TYPES[type].master.name}: ${build(TOWER_TYPES[type].master)}.`;
 // B-167: dazu je Turm ein Satz, ob er Flieger trifft (Tooltip und Turm-Info).
 const airText = (d) => (d.hitsAir ? 'Trifft Flieger.' : 'Trifft keine Flieger.');
 for (const [type, build] of Object.entries(SPECIAL_TEXTS)) {
   TOWER_TYPES[type].special.text = `${build(TOWER_TYPES[type].special, TOWER_TYPES[type])} ${airText(TOWER_TYPES[type])}`;
+  TOWER_TYPES[type].special.short = `${SPECIAL_SHORTS[type](TOWER_TYPES[type].special, TOWER_TYPES[type])} ${airText(TOWER_TYPES[type])}`;
 }
 
 // Aktive Fähigkeiten (B-038): lange Abklingzeiten, damit das Spiel nicht leichter wird.
