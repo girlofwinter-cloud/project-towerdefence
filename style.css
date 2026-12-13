@@ -1833,6 +1833,8 @@ body.tut-aktiv #message { display: none; }
   bottom: calc(50% - (var(--fh) * .88 + var(--bh)) / 2); }
 #overlay .alva-end .alva-box { min-height: var(--bh); text-align: left; display: flex; align-items: center; }
 #overlay .alva-end .alva-text { width: 100%; font-size: min(calc(20 * var(--a)), calc(var(--end-w) * .056)); }
+/* B-332: langes Namensschild (Alvas Laterne) rechtsbündig und einzeilig, wie am Handy */
+#overlay .alva-end .alva-name { left: auto; right: 6px; white-space: nowrap; }
 
 /* Schmales Fenster ohne Platz neben der Karte: ohne Alva */
 @media (max-width: 999.98px) and (min-height: 520px) {

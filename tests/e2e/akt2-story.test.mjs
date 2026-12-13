@@ -1,4 +1,4 @@
-// Browser-Test B-332: Story-Tafeln in Akt II (Verdrahtung in main.js/screens.js) und Ergebniskarte ohne Alva.
+// Browser-Test B-332: Story-Tafeln in Akt II (Verdrahtung in main.js/screens.js) und Ergebniskarte mit Alvas Laterne.
 // Ausführen: npm run test:e2e   (braucht Playwright)
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
@@ -108,7 +108,7 @@ for (const viewport of [{ width: 1280, height: 800 }, { width: 844, height: 390 
   });
 }
 
-test('B-332 Ergebniskarte: ohne Alva solange sie fehlt, im Normalmodus und nach dem Vulkan mit ihr', async () => {
+test('B-332 Ergebniskarte: Alvas Laterne solange sie fehlt, im Normalmodus und nach dem Vulkan mit ihr', async () => {
   const { until } = ALVA.away;
   const { ctx, page, errors } = await open({ width: 1280, height: 800 }, save());
   const id = NIGHT[0];
@@ -118,7 +118,9 @@ test('B-332 Ergebniskarte: ohne Alva solange sie fehlt, im Normalmodus und nach 
   await finish(page, 'lost');
   await page.waitForSelector('#overlay:not([hidden]) #restart');
   await page.waitForFunction(() => document.getElementById('restart').textContent === 'Nochmal versuchen');
-  assert.equal(await page.locator('.alva-end').count(), 0);
+  await page.waitForSelector('.alva-end');
+  assert.equal(await page.textContent('.alva-end .alva-name'), SPEAKERS.laterne.name);
+  assert.equal(await page.getAttribute('.alva-end .alva-fig', 'src'), SPEAKERS.laterne.figures.verlassen);
   // dasselbe Ende im Normalmodus: Alva ist da
   await page.click('#to-maps');
   await page.click('[data-act="1"]');
@@ -129,6 +131,7 @@ test('B-332 Ergebniskarte: ohne Alva solange sie fehlt, im Normalmodus und nach 
   await page.waitForSelector('#start-screen', { state: 'hidden' });
   await finish(page, 'lost');
   await page.waitForSelector('.alva-end');
+  assert.equal(await page.textContent('.alva-end .alva-name'), SPEAKERS.alva.name);
   assert.deepEqual(errors, []);
   await ctx.close();
 

@@ -40,8 +40,9 @@ export function closeTalk(talk, state, progress, seen = true) {
   return seen && markEnemiesSeen(progress, talk.pages);
 }
 
-// away (B-332): Alva fehlt, der Text bleibt ohne Figur und Namensschild
-export const talkLine = (talk, away = false) => ({ mode: 'gespraech', mood: ALVA.mood, text: ENEMY_TEXTS[talk.pages[talk.page]], ...(away && { away }) });
+// B-332: solange Alva fehlt (away), spricht ihre Laterne ihre Sätze
+export const alvaVoice = (away) => (away ? 'laterne' : 'alva');
+export const talkLine = (talk, away = false) => ({ mode: 'gespraech', speaker: alvaVoice(away), mood: ALVA.mood, text: ENEMY_TEXTS[talk.pages[talk.page]] });
 
 // B-332: In Albtraum-Spielen fehlt Alva bis zu ihrer Rettung (ALVA.away)
 export const alvaAway = (progress, mode) => mode === 'nightmare' && !hasNightmareWin(progress, ALVA.away.until);

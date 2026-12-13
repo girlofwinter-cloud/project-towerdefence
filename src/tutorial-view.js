@@ -31,12 +31,13 @@ function textLine(text = '') {
   p.setAttribute('aria-live', 'polite');
   return p;
 }
-// B-329: Alva am Spielende (ohne data-mode und Knöpfe), line = { mood, text }
+// B-329: Alva am Spielende (ohne data-mode und Knöpfe), line = { speaker? (Standard Alva), mood, text }
 export function endAlva(line) {
   const box = el('div', 'alva alva-end');
   const panel = el('div', 'alva-box');
-  panel.append(nameTag(), textLine(line.text));
-  box.append(figure(speakerView('alva', line.mood)), panel);
+  const view = speakerView(line.speaker, line.mood);
+  panel.append(nameTag(view.name), textLine(line.text));
+  box.append(figure(view), panel);
   return box;
 }
 
@@ -79,7 +80,7 @@ export function mountTutorialView(root, { onSkip, onNext, reducedMotion }) {
     box.prepend(img);
     shown = view.src;
   }
-  // line: { mode, speaker? (Standard Alva), mood, text, next?, away? (ohne Figur und Namen) } oder null; instant: ohne Ausblenden entfernen
+  // line: { mode, speaker? (Standard Alva), mood, text, next? } oder null; instant: ohne Ausblenden entfernen
   function showLine(line, instant = false) {
     if (!line) {
       if (!box) return;
@@ -92,7 +93,7 @@ export function mountTutorialView(root, { onSkip, onNext, reducedMotion }) {
     }
     if (!box) build();
     if (box.dataset.mode !== line.mode) box.dataset.mode = line.mode;
-    setSpeaker(line.away ? { name: '', src: null } : speakerView(line.speaker, line.mood));
+    setSpeaker(speakerView(line.speaker, line.mood));
     const text = box.querySelector('.alva-text');
     if (text.textContent !== line.text) text.textContent = line.text;
     box.querySelector('.alva-next').textContent = line.next ?? TUTORIAL_TEXTS.next;

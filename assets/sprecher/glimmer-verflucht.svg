@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="660" height="760" viewBox="0 0 660 760" stroke-linecap="round" stroke-linejoin="round">
+<title>Glimmer von Glutfels, unter dem Fluch der Nachtkastellanin</title>
+<defs>
+<linearGradient id="schuppen" x1=".2" y1="0" x2=".42" y2="1"><stop stop-color="#f9854b"/><stop offset=".31" stop-color="#e8582e"/><stop offset=".7" stop-color="#d3482b"/><stop offset="1" stop-color="#a83329"/></linearGradient>
+<linearGradient id="rumpf" x1=".05" y1=".1" x2=".92" y2=".92"><stop stop-color="#fb8950"/><stop offset=".34" stop-color="#e8582e"/><stop offset=".72" stop-color="#c74128"/><stop offset="1" stop-color="#9c3025"/></linearGradient>
+<linearGradient id="ruecken" x1=".22" y1="0" x2=".72" y2=".86"><stop stop-color="#d95230"/><stop offset=".5" stop-color="#b43224"/><stop offset="1" stop-color="#6e2225"/></linearGradient>
+<linearGradient id="fluegel" x1=".25" y1=".16" x2=".85" y2=".8"><stop stop-color="#e87848"/><stop offset=".54" stop-color="#c84a33"/><stop offset="1" stop-color="#9b322c"/></linearGradient>
+<linearGradient id="bauch" x1=".2" y1="0" x2=".75" y2=".96"><stop stop-color="#ffc269"/><stop offset=".55" stop-color="#ffa52e"/><stop offset="1" stop-color="#bc5827"/></linearGradient>
+<linearGradient id="horn" x1=".17" y1=".07" x2=".88" y2=".8"><stop stop-color="#fff3d2"/><stop offset=".57" stop-color="#e8dcc2"/><stop offset="1" stop-color="#95816c"/></linearGradient>
+<linearGradient id="rachen" x1=".03" y1=".1" x2=".9" y2=".8"><stop stop-color="#6e2721"/><stop offset=".55" stop-color="#ef7729"/><stop offset="1" stop-color="#ffad3d"/></linearGradient>
+<linearGradient id="iris" x1=".14" y1=".12" x2=".83" y2=".88"><stop stop-color="#e4ffbd"/><stop offset=".54" stop-color="#7dff9a"/><stop offset="1" stop-color="#53ba77"/></linearGradient>
+<radialGradient id="augenschein"><stop stop-color="#7dff9a" stop-opacity=".58"/><stop offset="1" stop-color="#7dff9a" stop-opacity="0"/></radialGradient>
+<linearGradient id="rauch" gradientUnits="userSpaceOnUse" x1="552" y1="234" x2="599" y2="119"><stop stop-color="#ad775e" stop-opacity=".63"/><stop offset=".52" stop-color="#8f7771" stop-opacity=".67"/><stop offset="1" stop-color="#857779" stop-opacity="0"/></linearGradient>
+</defs>
+<!-- Brust und Fledermausflügel der Vulkanfigur -->
+<g transform="translate(-13 -20)">
+<g transform="translate(405 460) rotate(-5) scale(3.55)">
+<path d="M2.88 2 L20.16 -22 L47.519999999999996 -40.8 Q41.76 -18.799999999999997 46.08 -4 Q41.76 14 33.12 16 Q28.799999999999997 24 15.84 24 Q10.08 18 2.88 2 Z" fill="url(#ruecken)" stroke="#140809" stroke-width="2.6" stroke-linejoin="round"/>
+<path d="M20.16 -22 L46.08 -4 L33.12 16 L15.84 24 L2.88 2 Z" fill="#7a1a1c" opacity="0.55"/>
+<path d="M20.16 -22 L47.519999999999996 -40.8" fill="none" stroke="#ffd8b0" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>
+<path d="M20.16 -22 L46.08 -4" fill="none" stroke="#ffd8b0" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>
+<path d="M20.16 -22 L33.12 16" fill="none" stroke="#ffd8b0" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>
+<path d="M20.16 -22 L15.84 24" fill="none" stroke="#ffd8b0" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>
+<path d="M2.88 2 L20.16 -22 L47.519999999999996 -40.8" fill="none" stroke="#ffb472" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity="1"/>
+<path d="M2.88 2 L20.16 -22 L47.519999999999996 -40.8" fill="none" stroke="#140809" stroke-width="0.8" stroke-linecap="round" stroke-linejoin="round" opacity="0.6"/>
+<path d="M47.519999999999996 -40.8 l4.32 -7 l-1.44 9 Z" fill="#e8dcc2" stroke="#140809" stroke-width="1.2"/>
+</g>
+<g transform="translate(321 643) scale(5.3)">
+<path d="M-40 0 L-50 -17 L-31 -8 Z" fill="#7a1a1c" stroke="#140809" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-30 -14 L-38 -32 L-21 -22 Z" fill="#7a1a1c" stroke="#140809" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-16 -23 L-20 -43 L-7 -31 Z" fill="#7a1a1c" stroke="#140809" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-3 -33 L-6 -53 L6 -41 Z" fill="#7a1a1c" stroke="#140809" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M4 -46 L2 -66 L13 -54 Z" fill="#7a1a1c" stroke="#140809" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-40 22 C-46 0 -38 -22 -16 -30 C-4 -34 2 -44 6 -58 L22 -54 C20 -40 28 -30 32 -18 C36 -2 30 18 18 26 L-6 30 L-30 30 C-38 30 -40 26 -40 22 Z" fill="url(#rumpf)" stroke="#140809" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-36 16 C-38 -4 -20 -10 -8 0 C0 10 -2 24 -12 28 C-24 32 -34 28 -36 16 Z" fill="url(#ruecken)" stroke="#140809" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M22 -53 C21 -38 30 -28 33 -16 C36 0 31 18 19 25 L11 22 C22 14 26 -2 22 -16 C19 -28 14 -40 14 -52 Z" fill="url(#bauch)" stroke="#140809" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M17 -40 L25 -41" fill="none" stroke="#140809" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" opacity="0.7"/>
+<path d="M17 -30 L25 -31" fill="none" stroke="#140809" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" opacity="0.7"/>
+<path d="M21 -20 L31 -21" fill="none" stroke="#140809" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" opacity="0.7"/>
+<path d="M21 -10 L31 -11" fill="none" stroke="#140809" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" opacity="0.7"/>
+<path d="M21 0 L31 -1" fill="none" stroke="#140809" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" opacity="0.7"/>
+<path d="M21 10 L31 9" fill="none" stroke="#140809" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" opacity="0.7"/>
+<path d="M24 -12 C32 -22 40 -32 50 -30 L53 -23 C45 -21 38 -12 30 -2 Z" fill="url(#rumpf)" stroke="#140809" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M50 -30 L58 -37 L56 -28 Z M53 -24 L62 -27 L55 -20 Z M46 -31 L50 -40 L51 -30 Z" fill="#e8dcc2" stroke="#140809" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-20 28 C-16 24 -2 24 8 28 L10 33 L-22 33 Z" fill="url(#ruecken)" stroke="#140809" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M8 28 L16 31 L8 33 Z M3 29 L10 36 L1 33 Z M-3 29 L2 37 L-6 33 Z" fill="#e8dcc2" stroke="#140809" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-43 8 C-46 -12 -36 -26 -16 -33 C-4 -37 2 -47 6 -58" fill="none" stroke="#ffb472" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.95"/>
+<path d="M32 -18 C28 -28 21 -38 22 -53" fill="none" stroke="#ffb472" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" opacity="0.6"/>
+<circle cx="-6" cy="-12" r="1.6" fill="#ffd45c" opacity="0.8"/>
+<circle cx="2" cy="-4" r="1.6" fill="#ffd45c" opacity="0.8"/>
+<circle cx="-12" cy="6" r="1.6" fill="#ffd45c" opacity="0.8"/>
+</g>
+<g transform="translate(273 507) rotate(23) scale(3.68)">
+<path d="M-4 2 L-28 -22 L-66 -34 Q-58 -12 -64 -4 Q-58 14 -46 16 Q-40 24 -22 24 Q-14 18 -4 2 Z" fill="url(#fluegel)" stroke="#140809" stroke-width="2.6" stroke-linejoin="round"/>
+<path d="M-28 -22 L-64 -4 L-46 16 L-22 24 L-4 2 Z" fill="#b43224" opacity="0.55"/>
+<path d="M-28 -22 L-66 -34" fill="none" stroke="#ffd8b0" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>
+<path d="M-28 -22 L-64 -4" fill="none" stroke="#ffd8b0" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>
+<path d="M-28 -22 L-46 16" fill="none" stroke="#ffd8b0" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>
+<path d="M-28 -22 L-22 24" fill="none" stroke="#ffd8b0" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>
+<path d="M-4 2 L-28 -22 L-66 -34" fill="none" stroke="#ffb472" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity="1"/>
+<path d="M-4 2 L-28 -22 L-66 -34" fill="none" stroke="#140809" stroke-width="0.8" stroke-linecap="round" stroke-linejoin="round" opacity="0.6"/>
+<path d="M-66 -34 l-6 -7 l2 9 Z" fill="#e8dcc2" stroke="#140809" stroke-width="1.2"/>
+</g>
+<g transform="translate(347 373) rotate(-38) scale(4.5)">
+<!-- Breiter Oberkiefer und helle, nach hinten gerichtete Hörner -->
+<path d="M0 -12L-16 -12Q-27 -9 -32 2L-32 19Q-19 18 -13 14L0 16Z" fill="url(#schuppen)" stroke="#201014" stroke-width="2.45"/>
+<path d="M-29 1Q-21 -10 -10 -9" fill="none" stroke="#ffac6e" stroke-width="1.5"/>
+<path d="M3 0L64 -6L65 27Z" fill="url(#rachen)"/>
+<path d="M20 3L60 1L58 21Z" fill="#ffde75"/>
+<path d="M8 5L58 31C64 33 68 28 64 24L24 6Z" fill="url(#ruecken)" stroke="#201014" stroke-width="2.6"/>
+<path d="M20 10Q41 18 59 28" fill="none" stroke="#f17649" stroke-width="1.25"/>
+<path d="M40 17l3 -7l3 9M48 21l3 -7l3 9M56 25l3 -6l2 8" fill="#fff1d2" stroke="#201014" stroke-width="1.15"/>
+<path d="M-6 -12C2 -27 22 -31 40 -25L62 -15C68 -12 68 -5 63 -3L30 -2L6 5C-4 7 -9 -2 -6 -12Z" fill="url(#schuppen)" stroke="#201014" stroke-width="2.65"/>
+<path d="M-3 -18Q9 -31 30 -26Q42 -24 53 -19Q28 -26 12 -18L2 -12Z" fill="#f98f54"/>
+<path d="M0 -22C10 -29 28 -30 40 -24L62 -15" fill="none" stroke="#ffb472" stroke-width="1.8"/>
+<path d="M57 -4l2 9l4 -9M47 -3l2 8l3 -8M37 -3l2 7l3 -7" fill="#fff1d2" stroke="#201014" stroke-width="1.15"/>
+<path d="M-2 -23C-14 -35 -26 -36 -36 -48C-22 -45 -10 -41 4 -27Z" fill="url(#horn)" stroke="#201014" stroke-width="2.15"/>
+<path d="M6 -24C0 -34 -6 -40 -8 -50C0 -44 8 -38 14 -27Z" fill="url(#horn)" stroke="#201014" stroke-width="2"/>
+<path d="M-30 -44Q-16 -38 -3 -28M-4 -44Q4 -36 10 -28" fill="none" stroke="#fff0d4" stroke-width="1.05"/>
+<path d="M-8 -8L-18 -14L-10 -2Z M-12 0L-22 -2L-12 8Z" fill="#7a1a1c" stroke="#201014" stroke-width="1.6"/>
+<ellipse cx="27" cy="-16" rx="16" ry="12" fill="url(#augenschein)"/>
+<path d="M17 -17Q22 -23 29 -21Q35 -19 37 -15Q31 -9 24 -10Q19 -11 17 -17Z" fill="url(#iris)" stroke="#201014" stroke-width="1.55"/>
+<path d="M27 -22Q33 -16 28 -10Q24 -14 27 -22Z" fill="#301b1b"/>
+<circle cx="24" cy="-17.5" r="1.15" fill="#fff5d4"/>
+<path d="M12 -26Q23 -23 36 -15" fill="none" stroke="#271419" stroke-width="3.65"/><path d="M16 -29Q26 -26 33 -21" fill="none" stroke="#ffab66" stroke-width="0.95"/>
+<ellipse cx="59" cy="-10" rx="2.4" ry="1.3" fill="#883729"/>
+<circle cx="61" cy="-11" r="1.4" fill="#ffd45c"/>
+<path d="M13 -8Q19 -6 22 -7M9 -5Q15 -4 17 -5" fill="none" stroke="#a63c2b" stroke-width="1.05"/>
+<circle cx="13" cy="-6" r="1.1" fill="#ffb35a"/>
+<circle cx="8" cy="-4" r="0.75" fill="#f28a50"/>
+</g>
+
+<!-- Rauch und einzelne Funken am Maul -->
+<path d="M553 233Q572 209 560 192Q540 166 562 145Q575 130 572 118Q595 131 587 154Q577 174 586 188Q601 214 566 232Q582 209 571 198Q574 218 553 233Z" fill="url(#rauch)"/>
+<path d="M584 205Q615 180 605 158Q601 147 608 137Q627 155 622 179Q617 199 584 205Z" fill="url(#rauch)" opacity=".65"/>
+<path d="M559 224Q577 199 563 182Q555 172 562 159" fill="none" stroke="url(#rauch)" stroke-width="4"/>
+<circle cx="552" cy="214" r="3.1" fill="#ffb355"/><circle cx="579" cy="187" r="2.2" fill="#ffc670"/>
+
+</g>
+</svg>

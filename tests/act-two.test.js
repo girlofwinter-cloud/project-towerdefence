@@ -161,8 +161,8 @@ const allTiles = () => Object.values(WORLD_STORY_ACT2).flatMap((e) => [...e.befo
 
 test('B-332 Daten: jeder Ort von Akt II hat Tafeln vorher und nachher mit passendem Sprecher und Bild', () => {
   for (const id of NIGHT) for (const moment of ['before', 'after']) assert.ok(WORLD_STORY_ACT2[id]?.[moment]?.length, `${id} ${moment}`);
-  // Ausdruck je Sprecher in Akt II (Bauvorgabe): Karawanenführerin ohne Bild, Glimmer nie verflucht mit Bild
-  const moods = { karawane: [NO_FIGURE], glimmer: [NO_FIGURE, 'schlaefrig'], oger: ['gemuetlich'], nekromantin: ['hoeflich', 'bedrohlich'] };
+  // Ausdruck je Sprecher in Akt II (Bauvorgabe)
+  const moods = { karawane: ['ernst'], glimmer: ['verflucht', 'schlaefrig'], oger: ['gemuetlich', 'traurig'], nekromantin: ['hoeflich'], kastellanin: ['bedrohlich'] };
   for (const { speaker, mood, text } of allTiles()) {
     assert.ok(SPEAKERS[speaker], speaker);
     if (moods[speaker]) assert.ok(moods[speaker].includes(mood), `${speaker} ${mood}`);
@@ -226,15 +226,30 @@ test('B-332 Alva fehlt in Albtraum-Spielen von Anfang an bis zur Rettung', () =>
   assert.equal(alvaAway(nightWins(until), 'nightmare'), false);
   assert.equal(alvaAway(nightWins(), 'normal'), false);
   const talk = { pages: ['runner'], page: 0 };
-  assert.equal(talkLine(talk, true).away, true);
-  assert.equal('away' in talkLine(talk), false);
+  assert.equal(talkLine(talk, true).speaker, 'laterne');
+  assert.equal(talkLine(talk).speaker, 'alva');
 });
 
-test('B-332 bis zur Rettung spricht keine Tafel Alva, sondern ihre Laterne (ohne Bild)', () => {
+test('B-332 bis zur Rettung spricht keine Tafel Alva, sondern ihre Laterne', () => {
   const rescue = ALVA.away.until;
   const before = Object.entries(WORLD_STORY_ACT2).flatMap(([id, e]) => [...e.before, ...(id === rescue ? [] : e.after)]);
   assert.equal(before.some((t) => t.speaker === 'alva'), false);
   assert.ok(before.some((t) => t.speaker === 'laterne'));
   assert.ok(WORLD_STORY_ACT2[rescue].after.some((t) => t.speaker === 'alva'), 'nach der Rettung spricht sie wieder');
-  assert.deepEqual(speakerView('laterne'), { name: 'Alvas Laterne', src: null });
+  assert.deepEqual(speakerView('laterne'), { name: 'Alvas Laterne', src: 'assets/sprecher/alva-laterne.svg' });
+});
+
+test('B-332 Figuren in Akt II: je Ort die vorgesehene Zeichnung, Akt I unverändert', () => {
+  const file = (t) => speakerView(t.speaker, t.mood).src.replace('assets/sprecher/', '').replace('.svg', '');
+  const of = (id, moment) => WORLD_STORY_ACT2[id][moment].map(file);
+  assert.equal(of('volcano', 'before').at(-1), 'nachtkastellanin');
+  assert.equal(speakerView('kastellanin').name, 'Nachtkastellanin');
+  assert.deepEqual(of('coast', 'before'), ['oger-traurig']);
+  assert.deepEqual(of('ice', 'before'), ['oger-traurig']);
+  assert.deepEqual(of('meadow', 'after'), ['oger-gemuetlich']);
+  assert.deepEqual(of('ice', 'after'), ['glimmer-verflucht']);
+  assert.ok(of('volcano', 'after').includes('glimmer-schlaefrig'));
+  for (const t of allTiles()) if (t.speaker === 'karawane') assert.equal(file(t), 'karawanenfuehrerin-ernst');
+  assert.equal(speakerView('karawane').src, 'assets/sprecher/karawanenfuehrerin-froh.svg');
+  assert.equal(speakerView('glimmer').src, 'assets/sprecher/glimmer-schlaefrig.svg');
 });

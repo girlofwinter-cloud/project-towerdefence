@@ -51,7 +51,7 @@ Je Tafel eine Stimme, höchstens 3 Sätze.
 | Eiswelt | vorher | Oger-König | König kennt Eis, König war hier. Fisch ist weg, Fischer sind weg. König friert, aber König geht weiter. |
 | Eiswelt | nachher | Glimmer | Alles brennt in meinem Kopf, und eine Stimme sagt, du bist der Dieb. Komm nur zu meinem Berg. Dann verbrennst du. |
 | Vulkan | am Tor | Karawanenführerin | Sie glaubt noch, ich gehöre zu ihr, darum lässt mich der Berg ein. Wenn das Siegel heil wird, muss mein Bruder wieder gehen. Ich öffne trotzdem. |
-| Vulkan | vorher | Nekromantin | Ich blieb, als alle anderen gingen, und keiner kam zurück. Jetzt bleibt ihr Licht bei mir. Und du nimmst es mir nicht. |
+| Vulkan | vorher | Nachtkastellanin | Ich blieb, als alle anderen gingen, und keiner kam zurück. Jetzt bleibt ihr Licht bei mir. Und du nimmst es mir nicht. |
 | Vulkan | nachher | Alva | Du bist wirklich gekommen. Sie hat gesagt, du hättest mich vergessen, aber ich habe jede Nacht auf deine Türme gehört. Schau, die Sonne geht auf. |
 | Abschluss | | Glimmer | Mmh … danke, kleines Tor, das war ein böser Traum. Das Siegel ist heil, nur ein kleiner Riss ist geblieben. Hörst du das Klopfen auch, Alva? |
 | Fest | | Bauer | Wir waren alle im Berg gefangen, und jetzt fehlt keiner mehr! Der Zwerg tanzt, der Oger frisst, und die Alva lacht. Komm, dein Platz ist frei. |
@@ -69,8 +69,8 @@ Eigener Eintrag nach den Akt-II-Texten: Zeichnung (designer), neue Spiel-Logik, 
 ## Solange Alva fehlt
 - Betrifft nur Akt II; in Akt I bleibt alles wie bisher.
 - Von Beginn von Akt II bis zum Sieg am Vulkan (Mensch 14.12.).
-- Auf den Tafeln spricht statt Alva ihre Laterne (ohne Bild, Zeichnung folgt).
-- Vorläufig: Die Ergebniskarte bleibt ohne Alva, Gegner-Erklärungen zeigen nur den Text ohne Figur und Namen.
+- Auf den Tafeln spricht statt Alva ihre Laterne.
+- Auch auf der Albtraum-Ergebniskarte und bei den Gegner-Erklärungen spricht ihre Laterne, mit Alvas bisherigen Sätzen.
 
 ## Akt III
 Unter dem Berg klopft es weiter (Glimmers Warnung aus Akt I: "weckt, was besser schläft"). Nur Alva hört es deutlich. Inhalt offen.

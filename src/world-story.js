@@ -15,11 +15,13 @@ export const NO_FIGURE = 'ohne-bild';
 const figures = (path, moods) => Object.fromEntries(moods.map((mood) => [mood, `assets/${path}-${mood}.svg`]));
 export const SPEAKERS = {
   alva: { name: 'Alva', figures: figures('alva/alva', ['freundlich', 'besorgt', 'jubelnd']) },
-  oger: { name: 'Oger-König', figures: figures('sprecher/oger', ['gemuetlich', 'boese']) },
+  oger: { name: 'Oger-König', figures: figures('sprecher/oger', ['gemuetlich', 'boese', 'traurig']) },
   nekromantin: { name: 'Nekromantin', figures: figures('sprecher/nekromantin', ['hoeflich', 'bedrohlich']) },
-  karawane: { name: 'Karawanenführerin', figures: figures('sprecher/karawanenfuehrerin', ['froh']) },
-  glimmer: { name: 'Glimmer', figures: figures('sprecher/glimmer', ['schlaefrig']) },
-  laterne: { name: 'Alvas Laterne' }, // B-332: spricht in Akt II mit Alvas Stimme; Zeichnung folgt
+  karawane: { name: 'Karawanenführerin', figures: figures('sprecher/karawanenfuehrerin', ['froh', 'ernst']) },
+  glimmer: { name: 'Glimmer', figures: figures('sprecher/glimmer', ['schlaefrig', 'verflucht']) },
+  // B-332: Endboss, wahre Gestalt der Nekromantin
+  kastellanin: { name: 'Nachtkastellanin', figures: { bedrohlich: 'assets/sprecher/nachtkastellanin.svg' } },
+  laterne: { name: 'Alvas Laterne', figures: { verlassen: 'assets/sprecher/alva-laterne.svg' } }, // B-332: spricht in Akt II mit Alvas Stimme
   bauer: { name: 'Bauer', figures: figures('sprecher/bauer', ['froh']) },
   zwergenmeister: { name: 'Zwergenmeister', figures: figures('sprecher/zwergenmeister', ['herzlich']) },
 };
@@ -89,12 +91,12 @@ export const WORLD_STORY_ACT2 = {
       { speaker: 'laterne', text: '… hörst du mich? Es ist so dunkel hier. Komm mich holen, bitte.' },
     ],
     after: [
-      { speaker: 'karawane', mood: NO_FIGURE, text: 'Ich habe ein Schiff, ich bringe dich zurück. Hier, das lag am Strand: ein Stück vom Siegel. Such die anderen, bevor es für uns alle zu spät ist.' },
+      { speaker: 'karawane', mood: 'ernst', text: 'Ich habe ein Schiff, ich bringe dich zurück. Hier, das lag am Strand: ein Stück vom Siegel. Such die anderen, bevor es für uns alle zu spät ist.' },
     ],
   },
   coast: {
     before: [
-      { speaker: 'oger', mood: 'gemuetlich', text: 'König hat gerufen, und Leute sind gekommen. Aber Leute hören nicht mehr. Leute haben kalte Augen.' },
+      { speaker: 'oger', mood: 'traurig', text: 'König hat gerufen, und Leute sind gekommen. Aber Leute hören nicht mehr. Leute haben kalte Augen.' },
     ],
     after: [
       { speaker: 'laterne', text: 'Zwei Splitter, ich spüre sie. Über dem Glutfels kreist Glimmer. Pass auf dich auf, von hier kann ich dich nicht warnen.' },
@@ -105,7 +107,7 @@ export const WORLD_STORY_ACT2 = {
       { speaker: 'laterne', text: 'Kein einziger Zwerg mehr, oder? Trau dem tiefen Stollen nicht. Hörst du das Klopfen da unten?' },
     ],
     after: [
-      { speaker: 'karawane', mood: NO_FIGURE, text: 'Es gab nie eine Krähe, die ich nicht selbst gemalt habe. Sie hat mir meinen Bruder versprochen. Hinter dir fällt jetzt das Gitter, es tut mir leid.' },
+      { speaker: 'karawane', mood: 'ernst', text: 'Es gab nie eine Krähe, die ich nicht selbst gemalt habe. Sie hat mir meinen Bruder versprochen. Hinter dir fällt jetzt das Gitter, es tut mir leid.' },
     ],
   },
   fork: {
@@ -113,7 +115,7 @@ export const WORLD_STORY_ACT2 = {
       { speaker: 'laterne', text: 'Sind alle Bauern fort? Dort habe ich immer getanzt. Vergiss nicht, wie es da geklungen hat.' },
     ],
     after: [
-      { speaker: 'karawane', mood: NO_FIGURE, text: 'Er ist zurückgekommen, aber er kennt meinen Namen nicht. Das ist nicht mein Bruder. Was habe ich getan?' },
+      { speaker: 'karawane', mood: 'ernst', text: 'Er ist zurückgekommen, aber er kennt meinen Namen nicht. Das ist nicht mein Bruder. Was habe ich getan?' },
     ],
   },
   graveyard: {
@@ -126,7 +128,7 @@ export const WORLD_STORY_ACT2 = {
   },
   meadow: {
     before: [
-      { speaker: 'karawane', mood: NO_FIGURE, text: 'Lindenbach ist leer, am Tor brennt ein grünes Feuer. Ich weiß, du traust mir nicht mehr. Lass mich trotzdem helfen.' },
+      { speaker: 'karawane', mood: 'ernst', text: 'Lindenbach ist leer, am Tor brennt ein grünes Feuer. Ich weiß, du traust mir nicht mehr. Lass mich trotzdem helfen.' },
     ],
     after: [
       { speaker: 'oger', mood: 'gemuetlich', text: 'Böse Frau ist am Feuerberg, kleine Freundin auch. Kleine Freundin hat König mal Suppe gegeben. König kommt mit.' },
@@ -134,16 +136,16 @@ export const WORLD_STORY_ACT2 = {
   },
   ice: {
     before: [
-      { speaker: 'oger', mood: 'gemuetlich', text: 'König kennt Eis, König war hier. Fisch ist weg, Fischer sind weg. König friert, aber König geht weiter.' },
+      { speaker: 'oger', mood: 'traurig', text: 'König kennt Eis, König war hier. Fisch ist weg, Fischer sind weg. König friert, aber König geht weiter.' },
     ],
     after: [
-      { speaker: 'glimmer', mood: NO_FIGURE, text: 'Alles brennt in meinem Kopf, und eine Stimme sagt, du bist der Dieb. Komm nur zu meinem Berg. Dann verbrennst du.' },
+      { speaker: 'glimmer', mood: 'verflucht', text: 'Alles brennt in meinem Kopf, und eine Stimme sagt, du bist der Dieb. Komm nur zu meinem Berg. Dann verbrennst du.' },
     ],
   },
   volcano: {
     before: [
-      { speaker: 'karawane', mood: NO_FIGURE, text: 'Sie glaubt noch, ich gehöre zu ihr, darum lässt mich der Berg ein. Wenn das Siegel heil wird, muss mein Bruder wieder gehen. Ich öffne trotzdem.' },
-      { speaker: 'nekromantin', mood: 'bedrohlich', text: 'Ich blieb, als alle anderen gingen, und keiner kam zurück. Jetzt bleibt ihr Licht bei mir. Und du nimmst es mir nicht.' },
+      { speaker: 'karawane', mood: 'ernst', text: 'Sie glaubt noch, ich gehöre zu ihr, darum lässt mich der Berg ein. Wenn das Siegel heil wird, muss mein Bruder wieder gehen. Ich öffne trotzdem.' },
+      { speaker: 'kastellanin', mood: 'bedrohlich', text: 'Ich blieb, als alle anderen gingen, und keiner kam zurück. Jetzt bleibt ihr Licht bei mir. Und du nimmst es mir nicht.' },
     ],
     after: [
       { speaker: 'alva', text: 'Du bist wirklich gekommen. Sie hat gesagt, du hättest mich vergessen, aber ich habe jede Nacht auf deine Türme gehört. Schau, die Sonne geht auf.' },
