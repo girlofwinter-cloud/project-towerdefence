@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createGame, buildTower, sellTower, useAbility, checkGoldCondition, maxLives } from '../src/game.js';
-import { NIGHTMARE, GOLD_CONDITIONS, PROGRESS_KEY, MAX_WAVES, SOUND } from '../src/config.js';
+import { NIGHTMARE, GOLD_CONDITIONS, PROGRESS_KEY, MAX_WAVES, SOUND, WORLD_ROUTE } from '../src/config.js';
 import {
   loadProgress, sanitizeProgress, recordResult, isNightmareUnlocked, nightmareProgress, mapProgress, badgeCount, BADGE_MAX, MAP_ORDER,
 } from '../src/progress.js';
@@ -38,10 +38,13 @@ test('Randfall: alte und kaputte Spielstände laden ohne Fehler', () => {
   assert.equal(Object.prototype.bestWave, undefined, 'kein Prototyp-Verschmutzen');
 });
 
-test('Randfall: Albtraum-Freischaltung genau bei allen Sternen, unbekannte Karte nie', () => {
-  const p = { maps: { meadow: { bestWave: 20, stars: 2 } } };
+test('Randfall: selbst nach dem Aktwechsel bleibt eine unbekannte Karte gesperrt', () => {
+  const main = WORLD_ROUTE.filter(({ type }) => type === 'route');
+  const p = {
+    maps: Object.fromEntries(main.map(({ map }) => [map, { bestWave: MAX_WAVES, stars: 1 }])),
+  };
   assert.equal(isNightmareUnlocked(p, 'meadow'), false);
-  p.maps.meadow.stars = 3;
+  p.actTwoSeen = true;
   assert.equal(isNightmareUnlocked(p, 'meadow'), true);
   assert.equal(isNightmareUnlocked(p, 'mars'), false);
   assert.equal(isNightmareUnlocked(p, '__proto__'), false);

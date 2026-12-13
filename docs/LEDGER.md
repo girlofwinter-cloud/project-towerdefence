@@ -1497,3 +1497,7 @@ npm test: 1187 grün.
 
 ## 2026-12-14 · Brief Akt II: verschlankt, Finale am Vulkan
 - Nur Alva wird geholt (sie trägt das Licht), Nachtburg entfällt, Vulkan ist in Akt II der letzte Ort. Texte neu (`briefs/akt-2-story.md`, Reihenfolge in `akt-2-freischaltung.md`). Nur Doku.
+### 2026-12-14 · B-311e · Akt II nach der Wende
+- Rollen orchestrator, developer, tester, reviewer. Der Hauptweg in Akt I und der einmalige Dialog der Nekromantin öffnen Akt II. Albtraum-Siege öffnen den Folgeort, alte Abzeichen bleiben erhalten.
+- 1.208 Unit-Tests grün. Browser-Tests für den letzten Sieg, alte Spielstände und beide Akte auf Desktop und Handy. Review APPROVE, Spieltest und Freigabe für Live beim Menschen.
+- Tool-Aufrufe bis zum Review-Abschluss: {"main":42,"developer":18,"tester":25,"reviewer":19}.

@@ -1,8 +1,8 @@
 // B-311d: Story-Tafeln der Weltkarte, erzählt von Alva und anderen Stimmen (reine Logik, kein DOM). Automatisch je Ort einmal vor dem ersten
 // Start und nach dem ersten Sieg; "Geschichte lesen" zeigt beides jederzeit wieder. Texte: world-story.js.
 import { ALVA } from './config.js';
-import { SPEAKERS, WORLD_STORY } from './world-story.js';
-import { mapProgress, storySeen, siteAfterResult } from './progress.js';
+import { SPEAKERS, WORLD_STORY, WORLD_TURN } from './world-story.js';
+import { mapProgress, storySeen, siteAfterResult, actTwoTurnPending } from './progress.js';
 
 // Satzweise auf Seiten, die in die Sprachbox passen (ein zu langer Satz bekommt seine eigene Seite)
 export function storyPages(text, max = ALVA.story.pageMax) {
@@ -43,6 +43,15 @@ export function dueStory(progress, allOpen) {
   const nextMap = siteAfterResult(progress, id, 'won', allOpen);
   return talk && nextMap !== id ? { ...talk, done: 'Nächste Karte', nextMap } : talk;
 }
+// Nach allen Siegen auf dem Hauptweg führt die Nekromantin zu Akt II.
+export function turnStory(progress) {
+  if (!actTwoTurnPending(progress)) return null;
+  const { title, text, speaker, mood } = WORLD_TURN;
+  const pages = storyPages(text);
+  const talk = story(null, 'turn', { pages, voices: pages.map(() => ({ speaker, mood })) }, 'Zu Akt II');
+  return talk && { ...talk, title };
+}
+
 // "Geschichte lesen": Anfang, nach einem Sieg auch das Ende
 export function readStory(progress, id) {
   const won = mapProgress(progress, id).stars > 0;

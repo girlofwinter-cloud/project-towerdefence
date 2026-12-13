@@ -1718,6 +1718,7 @@ body.on-start .help-pop { top: auto; right: auto; left: 0; bottom: 58px; }
 
 /* Umschalter Akt I | Akt II in der Oberleiste (rechts neben Titel und Aussehen) */
 .world-acts { order: 3; display: flex; flex: none; gap: 3px; padding: 3px; border-radius: 999px; background: var(--ink); }
+.world-acts[hidden] { display: none; }
 .world-acts button { min-width: 52px; height: max(44px, calc(var(--w-rb) - 6px)); padding: 0 8px; border: 0; border-radius: 999px; background: transparent; color: var(--cream); font: 15px/1 var(--display); white-space: nowrap; cursor: pointer; }
 .world-acts button[aria-checked="true"] { background: linear-gradient(var(--gold-btn-a), var(--gold-btn-b)); color: var(--ink); }
 .act2 .world-acts button[aria-checked="true"] { background: linear-gradient(var(--nightmare-btn-a), var(--nightmare-btn-b)); color: var(--cream); }

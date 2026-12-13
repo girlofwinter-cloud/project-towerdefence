@@ -360,14 +360,14 @@ test('mapAfterResult: Sieg → nächste Karte, sonst gleiche Karte', () => {
 // ---------- B-182: Albtraum-Modus ----------
 import { isNightmareUnlocked, nightmareProgress, nightmareResultLines } from '../src/progress.js';
 
-test('B-182: Albtraum erst bei allen Sternen im Normalmodus', () => {
+test('B-311e: Normal-Sterne allein öffnen den Albtraum nicht', () => {
   const p = emptyProgress();
   assert.equal(isNightmareUnlocked(p, 'meadow'), false);
   recordResult(p, { mapId: 'meadow', status: 'won', wave: MAX_WAVES, lives: 1 });
-  assert.equal(isNightmareUnlocked(p, 'meadow'), false, 'weniger als alle Sterne');
+  assert.equal(isNightmareUnlocked(p, 'meadow'), false);
   recordResult(p, { mapId: 'meadow', status: 'won', wave: MAX_WAVES, lives: START_LIVES });
   assert.equal(mapProgress(p, 'meadow').stars, STAR_LIVES_SHARE.length);
-  assert.equal(isNightmareUnlocked(p, 'meadow'), true);
+  assert.equal(isNightmareUnlocked(p, 'meadow'), false);
   assert.equal(isNightmareUnlocked(p, 'ice'), false);
   assert.equal(isNightmareUnlocked(p, 'mond'), false);
 });
@@ -380,7 +380,7 @@ test('B-182: Albtraum-Ergebnisse überschreiben keine Normal-Rekorde oder -Stern
   assert.deepEqual(p.maps, normal);
   assert.deepEqual(r, { newRecord: true, newStars: false, unlockedMap: null });
   assert.equal(isUnlocked(p, 'graveyard'), false, 'kein Freischalten über den Albtraum');
-  assert.deepEqual(nightmareProgress(p, 'meadow'), { bestWave: MAX_WAVES });
+  assert.deepEqual(nightmareProgress(p, 'meadow'), { bestWave: MAX_WAVES, won: true });
   // Rekord wird nie schlechter
   assert.equal(recordResult(p, { mapId: 'meadow', status: 'lost', wave: 3, lives: 0, mode: 'nightmare' }).newRecord, false);
   assert.equal(nightmareProgress(p, 'meadow').bestWave, MAX_WAVES);
@@ -391,7 +391,7 @@ test('B-182: alte Spielstände ohne Albtraum laden weiter, Albtraum-Bereich übe
   const old = fakeStorage({ [PROGRESS_KEY]: JSON.stringify({ maps: { meadow: { bestWave: 20, stars: 3 } } }) });
   const p = loadProgress(old);
   assert.deepEqual(p, { maps: { meadow: { bestWave: 20, stars: 3 } } });
-  assert.equal(isNightmareUnlocked(p, 'meadow'), true);
+  assert.equal(isNightmareUnlocked(p, 'meadow'), false);
   recordResult(p, { mapId: 'meadow', status: 'lost', wave: 7, lives: 0, mode: 'nightmare' });
   const s = fakeStorage();
   saveProgress(s, p);
