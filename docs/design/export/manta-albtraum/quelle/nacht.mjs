@@ -265,7 +265,12 @@ export const KEGEL = [
   { id: 'fahrerlager', src: [36, 92], aim: [152, 270], w: 62, col: '#fff1c4', sweep: 15, dur: 9 },
   { id: 'yacht', src: [34, 738], aim: [196, 536], w: 48, col: '#cdf8ff', sweep: 17, dur: 11 },
 ];
-export const SCHATTEN = { farbe: '#030716', grund: 0.26, leute: 0.4, loch: 0.96 };
+// Flutlicht an der Strecke (Stadion-Look): Masten, die die Fahrbahn anstrahlen
+for (const [i, src, aim, w] of [[1, [316, 44], [478, 112], 82], [2, [462, 624], [318, 492], 78], [3, [716, 92], [560, 140], 74],
+  [4, [870, 312], [770, 446], 84], [5, [1098, 584], [942, 452], 84], [6, [1104, 196], [996, 96], 76]]) KEGEL.push({ id: `mast-${i}`, src, aim, w, col: '#fff1c4', mast: true });
+export const SCHATTEN = { farbe: '#02040f', grund: 0.56, leute: 0.18, loch: 0.96 };
+// Korridor entlang der Fahrbahn (voll hell) und Boxengasse; weich = halbdunkler Saum
+export const STRECKE = { breit: 90, saum: 126, wasch: 0.13, box: 'M-700 512H348L372 540L356 636H-700Z' };
 const keil = ({ src: [sx, sy], aim: [ax, ay], w }) => {
   const l = Math.hypot(ax - sx, ay - sy), nx = -(ay - sy) / l, ny = (ax - sx) / l, e = 1.08;
   const bx = sx + (ax - sx) * e, by = sy + (ay - sy) * e;
@@ -299,7 +304,12 @@ export function hellTeile(normal, lager) {
   const schirme = [[676, 740], [724, 752], [770, 736], [640, 728]].map(([x, y]) => ab(`<g transform="translate(${x} ${y}) `)).join('');
   const a = normal.indexOf('<ellipse cx="907" cy="684"'), b = normal.indexOf('<g transform="translate(676 740) ');
   if (a < 0 || b < a) throw new Error('Podest fehlt');
-  let koerper = lager + tribuenen + normal.slice(a, b) + schirme + teppichEbene().replace('id="nacht-teppich"', 'id="nacht-teppich-hell"') + gaeste();
+  const t0 = normal.indexOf('<path d="M-3000 514H336'), t1 = normal.indexOf('<g transform="translate(228 668)');
+  if (t0 < 0 || t1 < t0) throw new Error('Boxengasse fehlt');
+  const bahnTag = (ab('<g class="path">') + ab('<g transform="translate(-58 484.5)') + ab('<g transform="translate(997.5 300)'))
+    .replace(/<path class="race-layer"[^>]*filter="url\(#p-race-grain\)"[^>]*\/>/, '').replace(/ filter="url\(#p-wob\)"/g, '')
+    .replace(/(url\(#|id=")(p-(?:karo|race-[a-z]+))/g, '$1$2-hell');
+  let koerper = normal.slice(t0, t1) + bahnTag + lager + tribuenen + normal.slice(a, b) + schirme + teppichEbene().replace('id="nacht-teppich"', 'id="nacht-teppich-hell"') + gaeste();
   const defs = new Map(), sammle = (s) => {
     for (const [, id] of s.matchAll(/(?:url\(#|href="#)(mb-[\w-]+)/g)) {
       if (defs.has(id)) continue;
@@ -313,18 +323,20 @@ export function hellTeile(normal, lager) {
   return { defs: [...defs.values()].map(um).join(''), koerper: um(koerper), gaeste: gaeste() };
 }
 // pre: ID-Vorsatz; dreh(k): Attribute der bewegten Gruppe (z. B. class für CSS); box: abzudunkelnde Fläche
-export function scheinwerferEbene({ pre = 'nk', dreh = () => '', box = [-700, -300, 2600, 1500], hell = null } = {}) {
+export function scheinwerferEbene({ pre = 'nk', dreh = () => '', box = [-700, -300, 2600, 1500], hell = null, strecke = '' } = {}) {
   const [x, y, w, h] = box, all = `x="${x}" y="${y}" width="${w}" height="${h}"`;
   const bew = (k, body) => (k.sweep ? `<g ${dreh(k)}>${body}</g>` : body);
   let defs = `<radialGradient id="${pre}-loch"><stop offset="0" stop-color="#000"/><stop offset="0.6" stop-color="#000" stop-opacity="0.9"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>`;
   KEGEL.forEach((k, i) => {
-    defs += `<linearGradient id="${pre}-k${i}" gradientUnits="userSpaceOnUse" x1="${k.src[0]}" y1="${k.src[1]}" x2="${k.aim[0]}" y2="${k.aim[1]}"><stop offset="0" stop-color="${k.col}" stop-opacity="0.5"/><stop offset="1" stop-color="${k.col}" stop-opacity="0.07"/></linearGradient>`;
+    defs += `<linearGradient id="${pre}-k${i}" gradientUnits="userSpaceOnUse" x1="${k.src[0]}" y1="${k.src[1]}" x2="${k.aim[0]}" y2="${k.aim[1]}"><stop offset="0" stop-color="${k.col}" stop-opacity="${k.mast ? 0.62 : 0.5}"/><stop offset="1" stop-color="${k.col}" stop-opacity="0.07"/></linearGradient>`;
   });
-  const hole = KEGEL.map((k) => bew(k, `<path d="${keil(k)}" fill="#000" opacity="0.55"/>` + fleck(k, `url(#${pre}-loch)`, 1, SCHATTEN.loch))).join('')
+  const korr = (col, saum, kern) => `<path d="${strecke}" fill="none" stroke="${col}" stroke-width="${STRECKE.saum}" stroke-linejoin="round" opacity="${saum}"/><path d="${strecke}" fill="none" stroke="${col}" stroke-width="${STRECKE.breit}" stroke-linejoin="round" opacity="${kern}"/>`
+    + `<path d="${STRECKE.box}" fill="${col}" opacity="${kern}"/>`;
+  const hole = korr('#000', 0.45, 1) + `<ellipse cx="228" cy="724" rx="230" ry="110" fill="url(#${pre}-loch)" opacity="0.6"/>` + KEGEL.map((k) => bew(k, `<path d="${keil(k)}" fill="#000" opacity="0.55"/>` + fleck(k, `url(#${pre}-loch)`, 1, SCHATTEN.loch))).join('')
     + BOOTE_HELL.map(([bx, by, r]) => `<circle cx="${bx}" cy="${by}" r="${r}" fill="url(#${pre}-loch)"/>`).join('');
   defs += `<mask id="${pre}-m" maskUnits="userSpaceOnUse" ${all}><rect ${all} fill="#fff"/>${hole}</mask>`;
   defs += `<radialGradient id="${pre}-licht"><stop offset="0" stop-color="#fff"/><stop offset="0.68" stop-color="#fff" stop-opacity="0.92"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>`;
-  defs += `<mask id="${pre}-h" maskUnits="userSpaceOnUse" ${all}><rect ${all} fill="#000"/>` + KEGEL.map((k) => bew(k, `<path d="${keil(k)}" fill="#fff" opacity="0.28"/>` + fleck(k, `url(#${pre}-licht)`, 0.96))).join('') + '</mask>';
+  defs += `<mask id="${pre}-h" maskUnits="userSpaceOnUse" ${all}><rect ${all} fill="#000"/>` + (strecke ? korr('#fff', 0.3, 1) : '') + KEGEL.map((k) => bew(k, `<path d="${keil(k)}" fill="#fff" opacity="0.28"/>` + fleck(k, `url(#${pre}-licht)`, 0.96))).join('') + '</mask>';
   if (hell) defs += hell.defs;
   const licht = hell ? `<g class="nk-hell" mask="url(#${pre}-h)">${hell.koerper}</g>` : '';
   const schatten = `<g mask="url(#${pre}-m)"><rect ${all} fill="${SCHATTEN.farbe}" opacity="${SCHATTEN.grund}"/>`
@@ -332,6 +344,10 @@ export function scheinwerferEbene({ pre = 'nk', dreh = () => '', box = [-700, -3
   const strahlen = KEGEL.map((k, i) => bew(k, `<path d="${keil(k)}" fill="url(#${pre}-k${i})"/>` + fleck(k, k.col, 0.8, 0.07)
     + `<ellipse cx="${k.aim[0]}" cy="${k.aim[1]}" rx="${n(k.w * 1.2)}" ry="${n(k.w * 0.96)}" fill="none" stroke="${k.col}" stroke-width="1.6" opacity="0.22"/>`)).join('');
   // schlanke Lampen an der Quelle (steht fest, nur der Strahl schwenkt)
-  const lampen = KEGEL.map((k) => `<ellipse cx="${k.src[0] + 3}" cy="${k.src[1] + 5}" rx="9" ry="6" fill="#020512" opacity="0.6"/><circle cx="${k.src[0]}" cy="${k.src[1]}" r="7.5" fill="#39406a" stroke="#0a1226" stroke-width="2.4"/>` + lamp(k.src[0], k.src[1], k.col === '#fff1c4' ? '#ffe9a0' : k.col, 4)).join('');
-  return `<defs>${defs}</defs><g class="nk-schatten">${schatten}</g>${licht}<g class="nk-strahl">${strahlen}</g><g class="nk-lampen">${lampen}</g>`;
+  const mast = (k) => { const a = Math.atan2(k.aim[1] - k.src[1], k.aim[0] - k.src[0]) * 180 / Math.PI + 90;
+    return `<g transform="translate(${k.src[0]} ${k.src[1]})"><ellipse cx="10" cy="13" rx="16" ry="9" fill="#020512" opacity="0.6"/><path d="M-7 16L-3 0M7 16L3 0M-6 11L5 6M-5 6L6 11" stroke="#0a1226" stroke-width="4.6" stroke-linecap="round"/><path d="M-7 16L-3 0M7 16L3 0M-6 11L5 6M-5 6L6 11" stroke="#8f9ac4" stroke-width="2" stroke-linecap="round"/>`
+      + `<g transform="rotate(${n(a)})"><rect x="-17" y="-8" width="34" height="14" rx="3" fill="#39406a" stroke="#0a1226" stroke-width="2.4"/>${lamp(-10, -2, '#ffe9a0', 3.6)}${lamp(0, -2, '#ffe9a0', 3.6)}${lamp(10, -2, '#ffe9a0', 3.6)}</g></g>`; };
+  const lampen = KEGEL.map((k) => k.mast ? mast(k) : `<ellipse cx="${k.src[0] + 3}" cy="${k.src[1] + 5}" rx="9" ry="6" fill="#020512" opacity="0.6"/><circle cx="${k.src[0]}" cy="${k.src[1]}" r="7.5" fill="#39406a" stroke="#0a1226" stroke-width="2.4"/>` + lamp(k.src[0], k.src[1], k.col === '#fff1c4' ? '#ffe9a0' : k.col, 4)).join('');
+  const wasch = strecke ? `<g class="nk-strecke"><path d="${strecke}" fill="none" stroke="#fff3d2" stroke-width="74" stroke-linejoin="round" opacity="${STRECKE.wasch}"/><path d="${STRECKE.box}" fill="#fff3d2" opacity="0.07"/></g>` : '';
+  return `<defs>${defs}</defs><g class="nk-schatten">${schatten}</g>${licht}${wasch}<g class="nk-strahl">${strahlen}</g><g class="nk-lampen">${lampen}</g>`;
 }

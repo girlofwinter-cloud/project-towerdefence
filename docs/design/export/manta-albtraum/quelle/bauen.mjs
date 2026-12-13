@@ -1,6 +1,5 @@
 // Erzeugt manta-albtraum-scene.svg, -motion.json, -figures/, manta-normal-links-oben.svg und manta-normal-neu.svg.
 import { writeFileSync } from 'node:fs';
-import { lagerSvg, LAGER_DEFS, LAGER } from './links-oben.mjs';
 import * as N from './nacht.mjs';
 const WT = '/private/tmp/claude-501/s/220407900980/scratchpad/wt';
 const { buildPaintedSvg, buildPaintedScene } = await import(WT + '/src/render-painted.js');
@@ -15,14 +14,10 @@ const vor = (s, at, add) => { const i = must(s, at); return s.slice(0, i) + add 
 const TARMAC = '<path d="M-3000 514H336L360 540L346 632H-3000Z"';
 
 // Normal: Fahrerlager links oben unter der Boxengasse/Tribünen-Ebene
-const normalAlt = buildPaintedSvg(st, { ext: EXT });
-// Schildkröte aus den Palmen ins Wasser (Lagekorrektur: painted-manta.js anim('drift', -96, 142) -> (-124, 56))
-const TURTLE = /<g transform="translate\(-96 142\)"><g class="mb-anim" data-mb="drift" data-x="-96" data-y="142"/;
-if (!TURTLE.test(normalAlt)) throw new Error('Schildkröte fehlt');
-const normalNeu = vor(normalAlt.replace(TURTLE, '<g transform="translate(-124 56)"><g class="mb-anim" data-mb="drift" data-x="-124" data-y="56"'), TARMAC, lagerSvg());
-writeFileSync(OUT + '../normal-alt.svg', normalAlt);
+// Fahrerlager und Schildkröte stecken inzwischen in src (painted-manta.js, painted-manta-lager.js)
+const { lagerSvg } = await import(WT + '/src/painted-manta-lager.js');
+const normalNeu = buildPaintedSvg(st, { ext: EXT });
 writeFileSync(OUT + 'manta-normal-neu.svg', normalNeu);
-writeFileSync(OUT + 'manta-normal-links-oben.svg', `<svg xmlns="http://www.w3.org/2000/svg" width="360" height="300" viewBox="30 70 360 300">${LAGER_DEFS}${lagerSvg()}</svg>`);
 
 // Küstenpunkte mit Außennormale (für Plankton)
 const pts = [];
@@ -52,7 +47,8 @@ const wege = buildPaintedScene(st, 'normal').paths.map((p) => p.map((q) => [...q
 wege[0][0][0] = -700; wege[0].at(-1)[1] = -700;
 const grain = s.match(/<rect [^>]*filter="url\(#p-grain\)"[^>]*\/>/)[0];
 const hell = N.hellTeile(normalNeu, lagerSvg());
-const kegelSvg = N.scheinwerferEbene({ hell });
+const strecke = wege.map((p) => 'M' + N.bahn(p, MANTA_TRACK.radius).out.map(([x, y]) => `${Math.round(x)} ${Math.round(y)}`).join('L')).join('');
+const kegelSvg = N.scheinwerferEbene({ hell, strecke });
 // Gäste auch im Schatten (umgefärbt), damit der Kegel nur aufhellt
 s = vor(s, grain, N.nachtFarben(hell.gaeste));
 // Reihenfolge: Gemaltes -> Schatten mit Kegeln -> alle Lichter (bleiben voll hell)
@@ -84,6 +80,6 @@ for (const [name, body] of Object.entries(N.FIGUREN)) {
 writeFileSync(OUT + 'manta-albtraum-motion.json', JSON.stringify({
   einheit: 'Entwurfs-px (Kachel 57, Feld ab 0,0), Sekunden', frameMargin: FRAME_MARGIN, tile: TILE,
   bestand: 'MANTA_MOTION unverändert (painted-manta-bucht.js)', MANTA_MOTION,
-  NB_MOTION: N.NB_MOTION, KEGEL: N.KEGEL, SCHATTEN: N.SCHATTEN, feuerwerk: N.FEUERWERK, blitze, funkel, galaYachten: N.GALA,
+  NB_MOTION: N.NB_MOTION, KEGEL: N.KEGEL, SCHATTEN: N.SCHATTEN, STRECKE: N.STRECKE, strecke, feuerwerk: N.FEUERWERK, blitze, funkel, galaYachten: N.GALA,
 }, null, 1));
 console.log('boote', boote.count, 'blitze', blitze.length, 'funkel', funkel.length, 'bytes', s.length, /NaN|undefined/.test(s), /NaN|undefined/.test(normalNeu));

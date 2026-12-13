@@ -13,7 +13,7 @@ crop('../ebene-grund.svg', 'bg-albtraum.svg'); crop('../ebene-hell.svg', 'bg-hel
 // Schatten und Kegel als Inline-SVG: die beweglichen Gruppen schwenken per CSS um ihre Lampe
 function kegelInline(url) {
   const hell = { defs: '', koerper: `<image href="${url.hell}" x="${X0.toFixed(2)}" y="0" width="${W.toFixed(2)}" height="798"/>` };
-  const svg = scheinwerferEbene({ pre: 'kb', hell, dreh: (k) => `class="kg-${k.id}"` });
+  const svg = scheinwerferEbene({ pre: 'kb', hell, dreh: (k) => `class="kg-${k.id}"`, strecke: M.strecke });
   return `<svg width="1280" height="800" viewBox="${X0.toFixed(2)} 0 ${W.toFixed(2)} 798" style="position:absolute;left:0;top:0">${svg}</svg>`;
 }
 const kegelCss = KEGEL.filter((k) => k.sweep).map((k) => `.kg-${k.id}{transform-origin:${k.src[0]}px ${k.src[1]}px;animation:sw-${k.id} ${k.dur / 2}s ease-in-out infinite alternate}

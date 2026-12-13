@@ -16,7 +16,7 @@ await page.route('http://probe/**', (r) => {
   return r.fulfill({ contentType: 'image/svg+xml', body: readFileSync(OUT + u.slice(1), 'utf8') });
 });
 await page.goto('http://probe/');
-const HOCH = [[1, 1], [2, 1], [1, 2], [2, 2], [3, 2], [1, 3], [2, 3], [3, 3]];
+const HOCH = []; // entschieden: Zelte/Transporter sind jetzt Hindernisse in config.js
 const TOWERS = [[0, 4], [1, 4], [3, 4], [2, 5], [4, 5], [1, 6], [4, 2], [5, 3], [4, 4], [6, 4], [0, 2], [4, 1], [0, 1], [6, 2], [8, 3], [8, 6], [8, 9], [13, 6], [15, 2], [15, 6], [18, 3], [7, 10], [14, 10], [9, 0], [3, 12], [17, 9]];
 async function shot(scene, file, W, H, { raster = false, crop = null, units = true } = {}) {
   await page.setViewportSize({ width: W, height: H });
@@ -76,7 +76,7 @@ await page.setViewportSize({ width: 1620, height: 900 });
 await page.setContent(`<body style="margin:0;background:#111;color:#eee;font:15px Arial;padding:10px;display:flex;flex-wrap:wrap;gap:12px;width:1600px;align-items:flex-start">`
   + cell('ansicht-1280x800.png', 'Albtraum 1280x800', 790) + cell('ansicht-1920x1080.png', 'Albtraum 1920x1080', 790)
   + cell('ansicht-2560x1440.png', 'Albtraum 2560x1440', 790) + cell('ansicht-844x390.png', 'Albtraum 844x390', 790)
-  + cell('turm-probe-albtraum.png', 'Turm-Probe Albtraum, Raster, rot = vorgeschlagene Hindernisse', 790) + cell('turm-probe-normal.png', 'Turm-Probe Normal (neuer Stand)', 790)
-  + cell('turm-probe-lager-nacht.png', 'Fahrerlager nachts, Türme auf Zelten/Transporter/Matte', 790) + cell('turm-probe-lager-tag.png', 'Fahrerlager Tag', 790) + '</body>');
+  + cell('turm-probe-albtraum.png', 'Turm-Probe Albtraum, Raster', 790) + cell('turm-probe-normal.png', 'Turm-Probe Normal (neuer Stand)', 790)
+  + cell('turm-probe-lager-nacht.png', 'Fahrerlager nachts', 790) + cell('turm-probe-lager-tag.png', 'Fahrerlager Tag', 790) + '</body>');
 await page.screenshot({ path: OUT + 'kontaktbogen.png', fullPage: true });
 await b.close();
