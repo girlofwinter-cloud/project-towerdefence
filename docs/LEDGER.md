@@ -1488,3 +1488,6 @@ npm test: 1187 grün.
 
 ## 2026-12-14 · Brief Akt II: Verschwinden
 - Alva, Bauer und Zwergenmeister werden nach und nach geholt, am Ende Fest mit allen (`briefs/akt-2-story.md`). Nur Doku.
+
+## 2026-12-14 · Brief Akt II: Nachtburg
+- Finale und Endboss in neuer neunter Karte „Nachtburg“ statt Pirateninseln; Texte angepasst (`briefs/akt-2-story.md`). Nur Doku.

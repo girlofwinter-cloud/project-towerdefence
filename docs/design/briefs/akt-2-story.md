@@ -9,7 +9,7 @@ Düster und dramatisch: Alles, was der Spieler in Akt I besiegt hat, steht in de
 ## Vom Menschen bestätigt
 - Alva verschwindet während Akt II und kehrt erst mit dessen Abschluss zurück.
 - Sie wird gerettet, Glimmer hilft dabei.
-- Glimmer wird böse, aber nicht freiwillig: am Vulkan verflucht, an der Küstenwache befreit, auf den Pirateninseln Helfer.
+- Glimmer wird böse, aber nicht freiwillig: am Vulkan verflucht, an der Küstenwache befreit, danach Helfer.
 - Verrat: Die Karawanenführerin arbeitet für die Nekromantin, die ihr den toten Bruder versprochen hat. Schon in Akt I hat sie die Fährte gelegt ("Ihre Spur führt hinauf ins Eis").
 - Die Nekromantin war Kastellanin von Lindenbach und Hüterin des Siegels, blieb allein zurück und will Alva als Nachfolgerin und Tochter.
 - Es bleibt Platz für Akt III.
@@ -46,14 +46,21 @@ Je Tafel eine Stimme, höchstens 3 Sätze.
 | Zwergenmine | vorher | Zwergenmeister | Die Karawanenführerin sagt, der Splitter liegt ganz hinten im tiefsten Stollen. Keiner bleibt im Dunkeln, auch eure Alva nicht. Aber etwas klopft da unten, und es ist kein Zwerg. |
 | Zwergenmine | nachher | Karawanenführerin | Es gab nie eine Krähe, die ich nicht selbst gemalt habe. Sie hat mir meinen Bruder versprochen. Hinter dem Tor liegt nur noch seine Spitzhacke, es tut mir so leid. |
 | Küstenwache | vorher | Karawanenführerin | Er ist zurückgekommen, aber er kennt meinen Namen nicht. Das ist nicht mein Bruder. Lass mich helfen, ich weiß, wo ihr Schiff liegt. |
-| Küstenwache | nachher | Glimmer | Die Stimme ist still, die Splitter singen lauter. Ich habe ihr Schiff gesehen, mit einem kleinen Licht an Bord. Steig auf, wir holen sie. |
-| Pirateninseln | vorher | Nekromantin | Ich habe das Siegel gehütet, als alle anderen Lindenbach verließen, und keiner kam zurück. Jetzt habe ich eine Tochter, die bleibt. Und du nimmst sie mir nicht. |
-| Pirateninseln | nachher | Alva | Du bist wirklich gekommen. Sie hat gesagt, du hättest mich vergessen, aber ich habe jede Nacht auf deine Türme gehört. Schau, die Sonne geht auf. |
+| Küstenwache | nachher | Glimmer | Die Stimme ist still, die Splitter singen lauter. Den letzten hat sie auf ihrem Schiff. Hol ihn, dann fliege ich dich zu ihr. |
+| Pirateninseln | vorher | Nekromantin | Acht Siege, und jeder hat mir neue Freunde gebracht. Nimm den letzten Splitter, wenn du kannst. Du findest mich trotzdem nie. |
+| Pirateninseln | nachher | Glimmer | Mmh … alle acht Splitter. Ihre Burg steigt aus dem Nebel, und darin brennt ein kleines Licht. Steig auf, wir holen sie. |
+| Nachtburg | vorher | Nekromantin | Ich habe das Siegel gehütet, als alle anderen Lindenbach verließen, und keiner kam zurück. Jetzt habe ich eine Tochter, die bleibt. Und du nimmst sie mir nicht. |
+| Nachtburg | nachher | Alva | Du bist wirklich gekommen. Sie hat gesagt, du hättest mich vergessen, aber ich habe jede Nacht auf deine Türme gehört. Schau, die Sonne geht auf. |
 | Abschluss | | Glimmer | Mmh … das Siegel ist heil, nur ein kleiner Riss ist geblieben. Hörst du das Klopfen unter dem Berg? Was besser schläft, ist vielleicht schon wach. |
 | Fest | | Bauer | Die Tische sind wieder voll, und diesmal fehlt keiner! Der Zwerg tanzt, der Oger frisst, und die Alva lacht. Komm, dein Platz ist frei. |
 
+## Finale: die Nachtburg (vom Menschen bestätigt, 14.12.)
+Neue neunte Karte, nur in Akt II: die alte Burg der Hüterin, die nach dem Sieg auf den Pirateninseln aus dem Nebel steigt. Dort sind Alva, der Bauer und der Zwergenmeister gefangen, nach dem Sieg wird die Burg zum Festplatz. Akt I endet weiter auf den Pirateninseln.
+
+Eigener Brief für die Karte, dann grauer Weg zur Freigabe, designer, Einbau (nur Testserver), Spieltest durch den Menschen.
+
 ## Endboss: die Nachtkastellanin (vom Menschen bestätigt, 14.12.)
-Die wahre Gestalt der Nekromantin: riesig, in der alten, zerschlissenen Rüstung der Hüterin von Lindenbach, die Splitter als Krone, Alvas Licht in einem Käfig am Stab. Sie kommt auf den Pirateninseln (Albtraum) in der letzten Welle.
+Die wahre Gestalt der Nekromantin: riesig, in der alten, zerschlissenen Rüstung der Hüterin von Lindenbach, die Splitter als Krone, Alvas Licht in einem Käfig am Stab. Sie kommt in der Nachtburg in der letzten Welle.
 
 1. **Die Freunde:** Sie ruft die Toten, auch einen Geister-Oger.
 2. **Die Nacht:** Sie löscht immer wieder für einige Sekunden einen Turm.
@@ -66,7 +73,7 @@ Eigener Eintrag nach den Akt-II-Texten: Zeichnung (designer), neue Spiel-Logik, 
 - Vorschlag: Auf der Ergebniskarte in Akt II steht statt Alva ihre Laterne, ebenso bei Gegner-Erklärungen.
 
 ## Nicht dazu
-Splitter-Zähler auf der Weltkarte, neue Karten, neue Sprecher, Inhalt von Akt III.
+Splitter-Zähler auf der Weltkarte, neue Sprecher, Inhalt von Akt III.
 
 ## Offene Fragen
 - Texte freigeben oder ändern.
