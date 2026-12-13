@@ -1304,3 +1304,8 @@ Erststart-Hinweis auf /test.html abgeschaltet. Offen: Probespiel, echtes Handy; 
 - Tests: npm test 1148 grün; e2e 165/165 (Tester, vor der Nachbesserung)
 - Entscheidungen/Abweichungen: Bosse Eiswelt W15 zwei Oger, Vulkan W10 Oger + Nekromantin; Zahlen ungetestet. Review: ein Muss (neuer Endlos-Test, entfernt). Handy quer ohne Ankündigung (Vorschau dort ausgeblendet), offen.
 - Messung (Tool-Aufrufe): developer 22, tester 8, reviewer 5
+
+## 2026-12-13 · B-317 bis B-319 · Ankündigung, Nachschub, Sonderwellen-Vorrat, Horden aller Karten
+- Ergebnis: fertig, offen bis zum Spieltest (nicht gemergt), Branch agent/karten-horden
+- Tests: npm test 1170 grün, test:e2e 172/172 (Endlos-e2e ist abgeschaltet und prüft noch den alten „Kommt:“-Text)
+- Entscheidungen/Abweichungen: Wiese bleibt klassisch; Ankündigung zwei Wellen vorher als Pergament-Plakette mit Gegner-Zeichen, Banner nur im Seitenrand (Handy: Leuchten). Zahlen ungetestet.

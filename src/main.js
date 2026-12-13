@@ -7,7 +7,7 @@ import {
 import { chooseBonus, abilityCooldown } from './game.js'; // B-236: Bonus-Wahl im Endlos-Modus
 import { onSnow, renderView, drawTower, paintedStatus, paintedImage, setPaintedExtent, flagBoxes, drawSideMotion, setFlagCompact, loadingFill } from './render.js';
 import { drawEnemyIcon } from './render-enemies.js';
-import { abilityView, overheatNote, startButtonView, waveHudView, wavePreviewText, waveWarningView, waveBannerStep, bannerSpot, bannerAreas, waveProgress, loadAutoWave, saveAutoWave, goldGoalView, goldMissedText } from './hud.js';
+import { abilityView, overheatNote, startButtonView, waveHudView, waveWarningView, wavePlaqueView, waveBannerStep, bannerSpot, bannerAreas, waveProgress, loadAutoWave, saveAutoWave, goldGoalView, goldMissedText } from './hud.js';
 import { bonusCardsView } from './hud.js'; // B-236
 import { endlessWaveEndText } from './hud.js'; // B-251
 import { drawIcon } from './render-icons.js';
@@ -1086,18 +1086,73 @@ function placeBanner(el) {
   return false;
 }
 
-// zweite Zeile der Plakette passend kürzen statt abschneiden: erst „davor“, dann nur die größte Gruppe, zuletzt keine Liste
-function fitWarnLine(el) {
-  const list = el.querySelector('.ww-list');
-  const cuts = [
-    () => el.querySelector('.ww-before')?.remove(),
-    () => { list.textContent = list.textContent.split(', ')[0]; },
-    () => { list.textContent = ''; el.querySelector('.ww-gap').textContent = ''; },
-  ];
-  for (const cut of cuts) {
-    if (el.scrollWidth <= el.clientWidth) return;
-    cut();
+const span = (cls, text = '') => Object.assign(document.createElement('span'), { className: cls, textContent: text });
+
+function waveIcon(cls, type, size) {
+  const el = Object.assign(document.createElement('canvas'), { className: cls });
+  el.setAttribute('aria-hidden', 'true');
+  paintWaveIcon(el, type, size);
+  return el;
+}
+
+function refreshWavePlaque(warn) {
+  const el = $('wave-preview');
+  const view = wavePlaqueView(state, warn);
+  el.hidden = !view;
+  el.classList.toggle('heavy', Boolean(view?.heavy));
+  if (!view) { el.dataset.key = ''; return; }
+  // neu aufbauen (und neu einpassen), wenn sich Inhalt oder verfügbarer Platz ändern
+  const key = `${JSON.stringify(view)}|${el.parentElement.clientWidth}|${$('start-wave').offsetWidth}|${document.fonts?.status}|${landscapeQuery.matches}`;
+  if (el.dataset.key === key) return;
+  el.dataset.key = key;
+  el.title = view.label;
+  el.setAttribute('aria-label', view.label);
+  el.classList.remove('noicon', 'tight');
+
+  const head = span('ww-head');
+  head.append(span('ww-label', view.when));
+  if (view.name) head.append(span('ww-colon', ': '), span('ww-name', view.name));
+  const row = span('ww-row');
+  if (view.supply) {
+    const supply = span('ww-supply', `+${view.supply} Gold`);
+    supply.append(span('ww-word', ' Nachschub'));
+    row.append(supply);
   }
+  if (view.later) row.append(span('ww-next', 'Nächste:'));
+  for (const foe of view.foes) {
+    const item = span('ww-foe');
+    item.dataset.n = foe.count;
+    item.append(waveIcon('ww-fig', foe.type, 22), String(foe.count));
+    row.append(item);
+  }
+  const more = span('ww-more');
+  more.hidden = true;
+  row.append(more);
+  el.replaceChildren(...(view.icon ? [waveIcon('ww-icon', view.icon, 32)] : []), head, row);
+  if (!landscapeQuery.matches) fitWavePlaque(el); // Handy quer: feste Seitenspalte ohne Gegnerzeile
+}
+
+// nichts abschneiden: kleinste Gruppen wandern nach „+N“, dann fällt das große Zeichen weg, zuletzt kleinere Schrift
+function fitWavePlaque(el) {
+  const foes = [...el.querySelectorAll('.ww-foe')];
+  const more = el.querySelector('.ww-more');
+  let rest = 0;
+  const over = () => el.scrollWidth > el.clientWidth;
+  const drop = (keep) => {
+    while (over() && foes.length > keep) {
+      const item = foes.pop();
+      rest += Number(item.dataset.n);
+      item.remove();
+      more.textContent = `+${rest}`;
+      more.hidden = false;
+    }
+  };
+  if (over()) el.querySelector('.ww-word')?.remove();
+  drop(1);
+  if (over()) el.classList.add('noicon');
+  if (over()) el.classList.add('tight');
+  drop(0);
+  if (over()) el.querySelector('.ww-next')?.remove();
 }
 
 function refreshWaveBanner(warn) {
@@ -1120,7 +1175,8 @@ function refreshWaveBanner(warn) {
   $('wave-preview').classList.toggle('pulse', active && !placed);
 }
 
-function refreshUI() {
+// warn: in frame() schon berechnet, sonst hier
+function refreshUI(warn = waveWarningView(state)) {
   applyCosmetics(); // B-185: folgt Karte und Auswahl
   if (state.status !== 'playing' || state.paused) ui.aiming = false; // Zielmodus nur im laufenden Spiel
   updateBossBars(state, ui, performance.now() / 1000);
@@ -1164,31 +1220,8 @@ function refreshUI() {
   $('start-wave').classList.toggle('running', state.waveActive);
   $('start-wave').style.setProperty('--wave-fill', wp.fill.toFixed(3));
 
-  // Vorschau der nächsten Welle (nur solange keine Welle läuft)
-  // B-235: im Endlos-Modus mit Themenname (wavePreviewText)
-  // B-317: vor einer Sonderwelle wird aus der Vorschau eine Warnung (auch am Handy quer sichtbar)
-  const preview = wavePreviewText(state);
-  const warn = waveWarningView(state);
-  const wpEl = $('wave-preview');
-  wpEl.hidden = preview === null && warn === null; // Warnung auch während der Welle davor
-  wpEl.classList.toggle('heavy', warn !== null);
-  // Zweite Zeile: in zwei Wellen weiter die Gegner der nächsten Welle, sonst die der Sonderwelle
-  const tail = warn && (warn.next ? `Kommt: ${warn.next}` : warn.list);
-  const key = warn ? `${warn.title}|${warn.supply}|${warn.icon}|${tail}` : preview ?? '';
-  if (wpEl.dataset.key !== key) {
-    wpEl.dataset.key = key;
-    if (warn) {
-      const part = (cls, text) => Object.assign(document.createElement('span'), { className: cls, textContent: text });
-      const icon = Object.assign(document.createElement('canvas'), { className: 'ww-icon' });
-      icon.setAttribute('aria-hidden', 'true');
-      paintWaveIcon(icon, warn.icon, 32);
-      const supply = part('ww-supply', warn.supply ? `+${warn.supply} Gold` : '');
-      if (warn.supply) supply.append(part('ww-word', ' Nachschub'), part('ww-before', ' davor'));
-      wpEl.replaceChildren(icon, part('ww-label', warn.title.slice(0, warn.title.indexOf(':'))), part('ww-colon', ': '), part('ww-name', warn.name),
-        document.createElement('br'), supply, part('ww-gap', warn.supply ? ' · ' : ''), part('ww-list', tail));
-      fitWarnLine(wpEl);
-    } else wpEl.textContent = preview ?? '';
-  }
+  // B-317: Wellen-Plakette (nächste Welle bzw. Ankündigung einer Sonderwelle, auch während der Welle davor)
+  refreshWavePlaque(warn);
   refreshWaveBanner(warn);
 
   // B-183: Gold-Bedingung im Albtraum (erfüllt oder verletzt)
@@ -1481,13 +1514,14 @@ function frame(now) {
   const menu = !startScreen.isOpen() ? null : startScreen.view() === 'nightmare' ? 'nightmare' : 'normal';
   updateMusic({ status: state.status, paused: state.paused, mapId: state.mapId, mode: state.mode, menu, event: inSkinWindow('weihnacht') });
   ui.messageTtl -= dt;
-  ui.banner = waveBannerStep(ui.banner, waveWarningView(state), state, dt); // B-317
+  const warn = waveWarningView(state);
+  ui.banner = waveBannerStep(ui.banner, warn, state, dt); // B-317
   ctx.setTransform(view.sx, 0, 0, view.sy, 0, 0); // HiDPI: Canvas-Einheiten (VIEW_WIDTH x VIEW_HEIGHT) -> Geräte-px
   ui.towerHint = !TEST_MODE && towerHintVisible(progress, state, ui); // B-313; Testseite hat immer leeren Spielstand
   renderView(ctx, state, ui);
   drawBackdrop();
   hudTimer -= dt;
-  if (hudTimer <= 0) { refreshUI(); hudTimer = 0.1; }
+  if (hudTimer <= 0) { refreshUI(warn); hudTimer = 0.1; }
   requestAnimationFrame(frame);
 }
 // Start im Hochformat: Hinweis erst hier anwenden, wenn alles initialisiert ist (vorher brach das Laden ab, z. B. ohne Vollbild-Knopf)

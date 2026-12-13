@@ -98,34 +98,59 @@ export function wavePreviewText(state) {
   return `${special ? `Sonderwelle ${special.name}` : 'Kommt'}: ${list}`;
 }
 
-// „3× Goblin, …“; bySize: größte Gruppe zuerst (Sonderwellen: Schwerpunkt vorn); max: höchstens so viele Gruppen
-function enemyList(summary, bySize, max = Infinity) {
-  let entries = Object.entries(summary);
+// „3× Goblin, …“; bySize: größte Gruppe zuerst (Sonderwellen: Schwerpunkt vorn)
+function enemyList(summary, bySize) {
+  const entries = Object.entries(summary);
   if (bySize) entries.sort((a, b) => b[1] - a[1]);
-  entries = entries.slice(0, max);
   return entries.map(([type, k]) => `${k}× ${ENEMY_TYPES[type].name}`).join(', ');
 }
 
 // B-317: Ankündigung einer Sonderwelle, ab Start der Welle HORDE.warnAhead davor bis zum Start der Sonderwelle:
-// { wave, ahead, name, title, supply (Gold-Nachschub oder 0), tip, icon, list, next } oder null. list/next: die zwei größten
-// Gruppen der Sonderwelle bzw. der nächsten Welle (next nur, wenn das eine andere ist).
+// { wave, ahead, when, name, title, supply (Gold-Nachschub oder 0), tip, icon } oder null.
 export function waveWarningView(state) {
   if (state.mode === 'endless' || state.status !== 'playing') return null;
   const n = HORDE.slots.find((w) => w > state.wave && w - state.wave <= HORDE.warnAhead);
   const special = n === undefined ? null : hordeWave(n, state.mapId, state.hordeSeed);
   if (!special) return null;
   const ahead = n - state.wave;
+  const when = ahead === 1 ? 'Nächste Welle' : `In ${ahead} Wellen`;
   return {
     wave: n,
     ahead,
+    when,
     name: special.name,
-    title: `${ahead === 1 ? 'Nächste Welle' : `In ${ahead} Wellen`}: ${special.name}`,
+    title: `${when}: ${special.name}`,
     supply: hordeSupply(n, state.mapId),
     tip: special.tip,
     icon: special.icon,
-    list: enemyList(waveSummary(n, state.mapId, state.modifiers, state.hordeSeed), true, 2),
-    next: ahead > 1 ? enemyList(waveSummary(state.wave + 1, state.mapId, state.modifiers, state.hordeSeed), true, 2) : null,
   };
+}
+
+// Gegner einer Zusammenfassung als Liste { type, count, name }, größte Gruppe zuerst
+function foeList(summary) {
+  return Object.entries(summary).sort((a, b) => b[1] - a[1]).map(([type, count]) => ({ type, count, name: ENEMY_TYPES[type].name }));
+}
+const foeText = (foes) => foes.map((f) => `${f.count}× ${f.name}`).join(', ');
+
+// B-317: Inhalt der Wellen-Plakette (jede Vorschau) oder null: { heavy, when, name, icon, supply, later, foes, label }.
+// foes sind die Gegner der nächsten Welle; later = die Ankündigung meint eine spätere. label = Volltext für title/aria-label.
+export function wavePlaqueView(state, warn = waveWarningView(state)) {
+  const endless = state.mode === 'endless';
+  if (!warn && (state.waveActive || state.status !== 'playing' || (!endless && state.wave >= MAX_WAVES))) return null;
+  const n = state.wave + 1;
+  const p = endless ? endlessPreview(n, state.mapId, state.seed) : null;
+  const foes = foeList(p ? p.summary : waveSummary(n, state.mapId, state.modifiers, state.hordeSeed));
+  const when = warn ? warn.when : 'Nächste Welle';
+  const name = warn ? warn.name : p?.name ?? '';
+  const later = Boolean(warn) && warn.ahead > 1;
+  const label = [
+    name ? `${when}: ${name}` : `${when}: ${foeText(foes)}`,
+    later ? ` (${foeText(foeList(waveSummary(warn.wave, state.mapId, state.modifiers, state.hordeSeed)))}). Nächste Welle: ${foeText(foes)}`
+      : name ? `: ${foeText(foes)}` : '',
+    warn?.supply ? `. +${warn.supply} Gold Nachschub davor` : '',
+    warn?.tip ? `. ${warn.tip}` : '',
+  ].join('');
+  return { heavy: Boolean(warn), when, name, icon: warn?.icon ?? null, supply: warn?.supply ?? 0, later, foes, label };
 }
 
 // B-317: Anzeigedauer des großen Banners. prev = { state, wave, ttl } oder null, warn = waveWarningView, dt in s.

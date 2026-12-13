@@ -51,7 +51,9 @@ for (const c of CASES) {
     for (const part of ['Nächste Welle', 'Eiserne Kolonne', '+200 Gold']) assert.ok(text.includes(part), text);
     const box = await warn.evaluate((e) => e.getBoundingClientRect().toJSON());
     assert.ok(box.left >= 0 && box.top >= 0 && box.right <= c.viewport.width && box.bottom <= c.viewport.height, 'im Fenster');
-    assert.equal(await warn.evaluate((e) => getComputedStyle(e).pointerEvents), 'none', 'fängt keine Klicks');
+    // Desktop: Zeiger erlaubt (title-Hinweis), die Plakette liegt unter dem Feld; Handy: fängt keine Klicks
+    if (c.mobile) assert.equal(await warn.evaluate((e) => getComputedStyle(e).pointerEvents), 'none', 'fängt keine Klicks');
+    assert.ok((await warn.getAttribute('aria-label')).includes('Eiserne Kolonne'));
     for (const sel of CONTROLS) {
       const rects = await page.$$eval(sel, (list) => list.filter((e) => e.checkVisibility()).map((e) => e.getBoundingClientRect().toJSON()));
       for (const r of rects) assert.ok(!cut(box, r), `verdeckt ${sel}`);
