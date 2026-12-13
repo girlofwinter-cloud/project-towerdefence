@@ -1317,3 +1317,7 @@ Erststart-Hinweis auf /test.html abgeschaltet. Offen: Probespiel, echtes Handy; 
 ### 2026-12-13 orchestrator: B-316 bis B-319 abgeschlossen
 - Plakette für alle Wellen, Boss- und Finale-Ankündigung; Review-Muss (Plakette bei schmalerem Fenster) behoben.
 - Mensch hat auf dem Testserver abgenommen und den Merge freigegeben (PR #348). Schwierigkeit über Welle 20 hinaus nicht separat rückgemeldet.
+
+### 2026-12-13 · B-317 · Salzterrassen-Brief (orchestrator)
+- Ergebnis: Bestätigter Brief und Wegbild, ein Eingang und zwei Ausgänge mit Gruppenwechsel, Pflichtstation vor der Zwergenmine.
+- Zwei Designvarianten mit freier Platzierung zusätzlicher Hindernisse, jeweils mindestens 150 Bauplätze. Danach graue Normal-Spielprobe auf Zuruf.

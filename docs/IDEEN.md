@@ -809,9 +809,9 @@ Freigegeben am 28.11.2026: als B-249 bis B-252 in `docs/BACKLOG.md` (umnummerier
 
 ### B-317: Salzterrassen am Südabzweig
 - Status: vorschlag
-- Idee: Die Salzarbeiter sichern bei Sonnenuntergang ihre letzte Ernte. Zwischen rosafarbenen Salzbecken verläuft ein einziger Weg auf zwei langen, gegenläufigen Dämmen. Auf dem breiten Außenland ist früh viel Platz. Ein schmaler Baukorridor zwischen den Dämmen erreicht beide Wegabschnitte. Der Spieler entscheidet, ob er früh am Eingang investiert oder zuerst die wenigen doppelt wirksamen Plätze besetzt. Braucht /grillme.
-- Aufwand (ungemessene Schätzung): M. Ein Weg mit festen Hindernissen auf 20×14 Feldern. Risiko: Wenn zu viele Plätze beide Dämme erreichen, ist der Aufbau schnell vorgegeben.
-- Akzeptanz: Auf Handy quer sind die Laufrichtung und die Bauflächen zwischen den Becken vor der ersten Welle erkennbar. Im menschlichen Spieltest ergeben früher Ausbau am Eingang und konzentrierter Ausbau an den Dämmen spürbar verschiedene Verläufe.
+- Idee: Pflichtstation zwischen Zangenangriff und Zwergenmine. Die Horde kommt durch einen Eingang und nimmt in abwechselnden Gruppen einen der beiden Dämme zum Salzlager oder zum Verladetor. Zwei Bauinseln erreichen beide Dämme. Die Arbeiter verladen ihre letzte Salzernte im Abendlicht. Zwei Designvarianten mit mindestens 150 Bauplätzen. [Design-Brief und Wegbild](design/briefs/salzterrassen.md).
+- Aufwand (ungemessene Schätzung): M. Zwei feste Routen mit gemeinsamem Eingang. Der graue Spieltest zeigt, ob die Inseln und der Eingang mehrere sinnvolle Aufbauten erlauben.
+- Akzeptanz: Beide Ausgänge werden in der Welle genutzt. Bauflächen, Gabelung und Tore sind auf Handy quer klar ablesbar. Der Mensch prüft Schwierigkeit und Bauentscheidungen im Spieltest.
 
 ### B-318: Glockengießerei am Westabzweig
 - Status: vorschlag
