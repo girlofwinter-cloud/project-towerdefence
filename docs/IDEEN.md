@@ -839,7 +839,7 @@ Freigegeben am 28.11.2026: als B-249 bis B-252 in `docs/BACKLOG.md` (umnummerier
 ### B-329: Kastellan als Erzähler und geführter Einstieg (Lernkarte)
 - Status: vorschlag
 - Aufwand: L
-- Idee: Ein alter Kastellan (V2: eine Frau) begleitet den Spieler durchs ganze Spiel und bringt ihm auf einer neuen, kurzen Lernkarte das Spielen bei, ohne Erklärtexte. Brief: `docs/design/briefs/kastellan-einstieg.md`.
+- Idee: Ein alter Kastellan (V2: eine jüngere, hübsche Frau) begleitet den Spieler durchs ganze Spiel und bringt ihm auf einer neuen, kurzen Lernkarte das Spielen bei, ohne Erklärtexte. Brief: `docs/design/briefs/kastellan-einstieg.md`.
 - Akzeptanzkriterien:
   - Ein neuer Spieler setzt in unter 30 Sekunden ohne Lesen seinen ersten Turm.
   - Er gewinnt die Lernkarte beim ersten Versuch und spielt danach die Wiese (Spieltest mit einer fremden Person).
