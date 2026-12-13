@@ -1339,3 +1339,7 @@ Erststart-Hinweis auf /test.html abgeschaltet. Offen: Probespiel, echtes Handy; 
 - Ergebnis: ab 760 px Breite überdecken sich Leiste, Knöpfe, Fähigkeiten und Vorschau nicht mehr, Branch agent/knoepfe-800.
 - Tests: npm test grün, test:e2e 189/189, neu tests/e2e/wave-row.test.mjs.
 - Abweichungen: unter etwa 800 px keine Kartenwahl vor Welle 1 (Home-Knopf); Kartenwahl ohne sichtbare Beschriftung. Review-Muss (Gold-Bedingung nur als Zeichen) behoben. Offen: Design-System (schmale Holzleiste, Kartenwahl) nachziehen.
+
+## 2026-12-13 · Design-System: schmale Holzleiste (orchestrator)
+- Ergebnis: HudBar/README beschreibt die Stufen in schmalen Desktopfenstern, `.hud.tight`, Kartenwahl und Gold-Bedingung.
+- Nur Doku, Branch agent/design-holzleiste.
