@@ -1298,3 +1298,9 @@ Erststart-Hinweis auf /test.html abgeschaltet. Offen: Probespiel, echtes Handy; 
 - Ergebnis: fertig (nur Doku), Branch agent/brief-karten-horden
 - Tests: keine (nur Doku)
 - Entscheidungen/Abweichungen: Mensch per /grillme: eigene Horde je Karte aus vorhandenen Gegnern, deutlich, feste Sonderwellen, Bosse gemischt, Albtraum gleich, Pilot Eiswelt und Vulkan.
+
+## 2026-12-13 · B-316 · Eigene Horde je Karte, Pilot Eiswelt und Vulkan
+- Ergebnis: fertig, offen bis zum Spieltest (nicht gemergt), Branch agent/karten-horden
+- Tests: npm test 1148 grün; e2e 165/165 (Tester, vor der Nachbesserung)
+- Entscheidungen/Abweichungen: Bosse Eiswelt W15 zwei Oger, Vulkan W10 Oger + Nekromantin; Zahlen ungetestet. Review: ein Muss (neuer Endlos-Test, entfernt). Handy quer ohne Ankündigung (Vorschau dort ausgeblendet), offen.
+- Messung (Tool-Aufrufe): developer 22, tester 8, reviewer 5
