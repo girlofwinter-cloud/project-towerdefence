@@ -1466,3 +1466,7 @@ npm test: 1187 grün.
 
 ### 13.12. „Geschichte lesen“ endet mit „Spielen“
 - Der letzte Knopf startet die Karte, auch nach dem Sieg; „Überspringen“/Esc/Klick daneben schließen nur.
+
+### 13.12. Neues Icon: schlichter Turm
+- Weißer Turm auf Rot ersetzt die Wächterlinde (Tab und App-Icon), weil diese in Lesezeichengröße verschwamm (Wahl Mensch).
+- Offen: Bild- und Markenrecherche (Google Lens, TMview) vor dem Steam-Start.
