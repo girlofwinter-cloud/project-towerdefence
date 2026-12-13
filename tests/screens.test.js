@@ -1,7 +1,7 @@
 // Tests für Startbildschirm und Spielende-Plakette (C5): reine Funktionen aus screens.js.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { MAPS, MAX_WAVES, BADGE_TIERS, GOLD_CONDITIONS, SCREENS, MAP_BOOKS, MAP_BOOK_MAX, SHELF } from '../src/config.js';
+import { MAPS, MAX_WAVES, maxWavesFor, BADGE_TIERS, GOLD_CONDITIONS, SCREENS, MAP_BOOKS, MAP_BOOK_MAX, SHELF } from '../src/config.js';
 import { shelfView, shelfLayout, bookOf, bookMaps, bmOverlap, rowView, rowHtml, chapterView, NM_ONLY_NORMAL, NM_REG_LOCKED, NM_LOCK_SHORT, shelfMood, nmSlotSvg, shelfHtml } from '../src/screens.js';
 import { emptyProgress, bookIndexOf, MAP_ORDER, NIGHTMARE_MAP_ORDER, ENDLESS_MAP_ORDER, isNightmareUnlocked, badgeCount, BADGE_MAX } from '../src/progress.js';
 import { onlyKnown } from './helpers.js';
@@ -25,11 +25,11 @@ test('mapCards: frisch nur Kapitel 1 offen, gesperrte nennen das Kapitel davor',
 });
 
 test('mapCards: Sterne und beste Welle aus dem Fortschritt, Sieg schaltet die nächste Karte frei', () => {
-  const p = { maps: { [M0]: { bestWave: MAX_WAVES, stars: 2 }, [M1]: { bestWave: 14, stars: 0 } } };
+  const p = { maps: { [M0]: { bestWave: maxWavesFor(M0), stars: 2 }, [M1]: { bestWave: 14, stars: 0 } } };
   const [a, b, c] = mapCards(p);
-  assert.deepEqual([a.stars, a.bestWave, a.open], [2, MAX_WAVES, true]);
-  assert.equal(a.line, `Beste Welle ${MAX_WAVES} / ${MAX_WAVES}`);
-  assert.equal(a.label, `${MAPS[M0].name}, 2 von ${STAR_COUNT} Sternen, beste Welle ${MAX_WAVES}`);
+  assert.deepEqual([a.stars, a.bestWave, a.open], [2, maxWavesFor(M0), true]);
+  assert.equal(a.line, `Beste Welle ${maxWavesFor(M0)} / ${maxWavesFor(M0)}`);
+  assert.equal(a.label, `${MAPS[M0].name}, 2 von ${STAR_COUNT} Sternen, beste Welle ${maxWavesFor(M0)}`);
   assert.deepEqual([b.open, b.line], [true, `Beste Welle 14 / ${MAX_WAVES}`]);
   assert.deepEqual([c.id, c.open], [M2, false], 'Kapitel 2 bleibt zu, solange Kapitel 1 nicht überall einen Stern hat');
 });
@@ -260,7 +260,7 @@ test('B-191/B-253 Normal im Kartenblatt: Bestwert, Band „Albtraum offen“ bzw
   const p = threeStars();
   const cards = mapCards(p);
   const open = bView(cards[0], 'normal', p);
-  assert.match(open.status, /^Beste Welle 20 \/ 20/);
+  assert.match(open.status, new RegExp(`^Beste Welle ${maxWavesFor(cards[0].id)} / ${maxWavesFor(cards[0].id)}`));
   assert.match(open.ribbon.text, /^Albtraum offen/);
   assert.equal(open.ribbon.switchTo, 'nightmare');
   assert.equal(bookThumbExtraHtml(cards[0].id, 'normal', false), '', 'Normal: kein Stil-Schild');
@@ -469,7 +469,8 @@ test('B-253 tabHtml: Reiter mit Sternen 19 bzw. Abzeichen 19, Nebenzeile; gesper
   assert.match(t, /^<button type="button" class="map-tab" role="tab" aria-selected="false" data-map="[^"]+" aria-label="[^"]+">/);
   assert.match(t, /class="tab-name">[^<]+<\/span><span class="tab-sub">3 von 3 Sternen<\/span>/);
   assert.equal((t.match(/<svg width="19"/g) ?? []).length, STAR_COUNT);
-  assert.match(bookB(cards[0], 'normal', p).status, /^Beste Welle 20 \/ 20/);
+  assert.match(bookB(cards[0], 'normal', p).status, new RegExp(`^Beste Welle ${maxWavesFor(cards[0].id)} / ${maxWavesFor(cards[0].id)}`));
+  assert.match(bookB(cards[1], 'normal', p).status, /^Beste Welle 20 \/ 20/);
   assert.doesNotMatch(t, /map-lock|map-style|disabled/);
   assert.equal(bookB(last, 'normal', p).nextSub, 'Öffnet den Albtraum');
   // Albtraum: drei Abzeichen 19; gesperrt .locked statt disabled, Schloss, „3 Sterne nötig“
@@ -563,28 +564,33 @@ test('B-253 MAP_INFO: jede Karte aus MAP_ORDER hat Beschreibung und zwei Merkmal
 test('B-253 bookView Normal offen: Status, Kasten je Sternzahl, drei Ziele, Spielen', () => {
   const [A, B] = MAP_ORDER;
   const p = emptyProgress();
+  const last = maxWavesFor(A);
   let v = bookView(mCards(p)[0], 'normal', p);
   assert.equal(v.status, 'Noch nicht gespielt');
-  assert.deepEqual([v.next, v.nextSub], [`Welle ${MAX_WAVES} schaffen`, 'Ein Sieg öffnet den Endlos-Modus']);
+  assert.deepEqual([v.next, v.nextSub], [`Welle ${last} schaffen`, 'Ein Sieg öffnet den Endlos-Modus']);
   // letzte Karte ohne Stern im Kapitel: Sieg öffnet das nächste Kapitel
   const q = { maps: { ice: { bestWave: MAX_WAVES, stars: 1 }, volcano: { bestWave: MAX_WAVES, stars: 1 } } };
   assert.equal(bookView(mCards(q)[0], 'normal', q).nextSub, 'Ein Sieg öffnet Kapitel 2');
   assert.equal(bookView(mCards(q)[0], 'normal', q, {}, { mapsOpen: true }).nextSub, 'Ein Sieg öffnet den Endlos-Modus');
-  assert.deepEqual(v.goals.map((g) => g.text), [`Welle ${MAX_WAVES} schaffen`, 'mit mindestens 5 von 10 Leben', 'ohne ein Leben zu verlieren']);
+  assert.deepEqual(v.goals.map((g) => g.text), [`Welle ${last} schaffen`, 'mit mindestens 5 von 10 Leben', 'ohne ein Leben zu verlieren']);
   assert.ok(v.goals.every((g) => !g.done));
   assert.deepEqual(v.primary, { kind: 'play', text: 'Spielen', short: 'Spielen', target: A });
   assert.deepEqual(v.ribbon, { text: 'Albtraum öffnet mit 3 Sternen', switchTo: null });
-  p.maps[A] = { bestWave: MAX_WAVES, stars: 1 };
+  p.maps[A] = { bestWave: last, stars: 1 };
   v = bookView(mCards(p)[0], 'normal', p);
-  assert.equal(v.status, `Beste Welle ${MAX_WAVES} / ${MAX_WAVES} · 1 von 3 Sternen`);
+  assert.equal(v.status, `Beste Welle ${last} / ${last} · 1 von 3 Sternen`);
   assert.equal(v.next, '2. Stern: mit 5 Leben gewinnen');
   assert.deepEqual(v.goals.map((g) => g.done), [true, false, false]);
   p.maps[A].stars = 2;
   assert.deepEqual([bookView(mCards(p)[0], 'normal', p).next, bookView(mCards(p)[0], 'normal', p).nextSub], ['3. Stern: ohne Lebensverlust', 'Öffnet den Albtraum']);
   p.maps[A].stars = 3;
   v = bookView(mCards(p)[0], 'normal', p);
-  assert.equal(v.status, `Beste Welle ${MAX_WAVES} / ${MAX_WAVES} · alle 3 Sterne`);
+  assert.equal(v.status, `Beste Welle ${last} / ${last} · alle 3 Sterne`);
   assert.equal(v.next, 'Albtraum-Bronze holen');
+  // Karte mit allen Wellen: Ziel und Bestwert nennen MAX_WAVES
+  const long = bookView(mCards(q)[1], 'normal', q);
+  assert.equal(long.goals[0].text, `Welle ${MAX_WAVES} schaffen`);
+  assert.equal(long.status, `Beste Welle ${MAX_WAVES} / ${MAX_WAVES} · 1 von 3 Sternen`);
   assert.deepEqual(v.ribbon, { text: 'Albtraum offen auf 1 Karte', switchTo: 'nightmare' });
 });
 
@@ -823,7 +829,7 @@ test('mapCards mapsOpen: frisch alle normalen Karten offen, Albtraum weiter gesp
 test('bookView mapsOpen: kein „Ein Sieg öffnet …“ im Kasten', () => {
   const p = emptyProgress();
   const v = bookView(mCards(p, { mapsOpen: true })[0], 'normal', p, {}, { mapsOpen: true, endlessReady: false });
-  assert.deepEqual([v.next, v.nextSub], [`Welle ${MAX_WAVES} schaffen`, 'Der erste Stern']);
+  assert.deepEqual([v.next, v.nextSub], [`Welle ${maxWavesFor(MAP_ORDER[0])} schaffen`, 'Der erste Stern']);
 });
 
 // ---------- B-284: Regal mit Kapitelbüchern (Bauvorlage Start-Buecherregal) ----------

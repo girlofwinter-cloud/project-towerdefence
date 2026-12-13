@@ -1,7 +1,7 @@
 // Tests für den gespeicherten Fortschritt (B-093): Sterne, Rekorde, Freischalten, Laden/Speichern.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { START_LIVES, PROGRESS_KEY, STAR_LIVES_SHARE, MAX_WAVES, ALL_MAPS_OPEN } from '../src/config.js';
+import { START_LIVES, PROGRESS_KEY, STAR_LIVES_SHARE, MAX_WAVES, ALL_MAPS_OPEN, maxWavesFor } from '../src/config.js';
 import {
   emptyProgress, loadProgress, saveProgress, recordResult, starsFor, isUnlocked, isMapOpen, mapProgress, starText, resultLines, MAP_ORDER, PLAY_ORDER, startMap, isBookUnlocked, bookIndexOf, missingForBook, sanitizeProgress, mapAfterResult,
 } from '../src/progress.js';
@@ -215,8 +215,8 @@ test('resultLines: späteres besseres Ergebnis meldet „Neuer Rekord!“, gleic
 
 test('resultLines: erster Sieg meldet Sterne und Freischaltung, ohne „Neuer Rekord!“', () => {
   const p = emptyProgress();
-  assert.deepEqual(play(p, { mapId: 'meadow', status: 'won', wave: MAX_WAVES, lives: 1 }), [
-    `Rekord: Welle ${MAX_WAVES} · ★☆☆`, 'Neue Sterne!',
+  assert.deepEqual(play(p, { mapId: 'meadow', status: 'won', wave: maxWavesFor('meadow'), lives: 1 }), [
+    `Rekord: Welle ${maxWavesFor('meadow')} · ★☆☆`, 'Neue Sterne!',
   ]);
   // letzte Karte ohne Stern im Kapitel: Meldung des neuen Kapitels
   play(p, { mapId: 'ice', status: 'won', wave: MAX_WAVES, lives: 1 });
@@ -227,12 +227,12 @@ test('resultLines: erster Sieg meldet Sterne und Freischaltung, ohne „Neuer Re
 
 test('resultLines: mehr Sterne bei gleichem Rekord melden nur „Neue Sterne“', () => {
   const p = emptyProgress();
-  play(p, { mapId: 'meadow', status: 'won', wave: MAX_WAVES, lives: 1 });
-  assert.deepEqual(play(p, { mapId: 'meadow', status: 'won', wave: MAX_WAVES, lives: START_LIVES }), [
-    `Rekord: Welle ${MAX_WAVES} · ★★★`, 'Neue Sterne!',
+  play(p, { mapId: 'meadow', status: 'won', wave: maxWavesFor('meadow'), lives: 1 });
+  assert.deepEqual(play(p, { mapId: 'meadow', status: 'won', wave: maxWavesFor('meadow'), lives: START_LIVES }), [
+    `Rekord: Welle ${maxWavesFor('meadow')} · ★★★`, 'Neue Sterne!',
   ]);
   // Weniger Sterne als bisher: keine Meldung, Bestwert bleibt
-  assert.deepEqual(play(p, { mapId: 'meadow', status: 'won', wave: MAX_WAVES, lives: 1 }), [`Rekord: Welle ${MAX_WAVES} · ★★★`]);
+  assert.deepEqual(play(p, { mapId: 'meadow', status: 'won', wave: maxWavesFor('meadow'), lives: 1 }), [`Rekord: Welle ${maxWavesFor('meadow')} · ★★★`]);
 });
 
 test('resultLines: Niederlage nach Rekord aus früherem Spiel meldet Rekord, ohne Vorher-Stand keine Rekordmeldung', () => {
@@ -735,8 +735,8 @@ test('isMapOpen: Kapitel-Freischaltung, mit allOpen (ALL_MAPS_OPEN) alle Karten 
 
 test('resultLines mapsOpen: keine Freischalt-Meldung, wenn alle Karten offen sind', () => {
   const p = emptyProgress();
-  const res = recordResult(p, { mapId: 'meadow', status: 'won', wave: MAX_WAVES, lives: 1 });
-  assert.deepEqual(resultLines(p, 'meadow', res, undefined, { mapsOpen: true }), [`Rekord: Welle ${MAX_WAVES} · ★☆☆`, 'Neue Sterne!']);
+  const res = recordResult(p, { mapId: 'meadow', status: 'won', wave: maxWavesFor('meadow'), lives: 1 });
+  assert.deepEqual(resultLines(p, 'meadow', res, undefined, { mapsOpen: true }), [`Rekord: Welle ${maxWavesFor('meadow')} · ★☆☆`, 'Neue Sterne!']);
 });
 
 // B-292: festgehaltene Reihenfolge der bisherigen Karten (neue Karten werden mit onlyKnown ausgeblendet)

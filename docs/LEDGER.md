@@ -1403,3 +1403,7 @@ Erststart-Hinweis auf /test.html abgeschaltet. Offen: Probespiel, echtes Handy; 
 2026-12-13 developer: Wiese Normalmodus 12 statt 20 Wellen (MAPS.meadow.normalWaves, maxWavesFor); Albtraum, Endlos, andere Karten unverändert.
 Welle 12 hat keinen Boss und kein Finale (offen). tests/meadow-waves.test.js neu.
 npm test: 22 alte Tests rot (nehmen 20 Wellen auf der Wiese an), unverändert gelassen; Mensch entscheidet.
+
+2026-12-13 developer: Wiese Normalmodus mit Nekromantin als Endboss in Welle 12 (Banner "Das große Finale"); waveMods reicht bossBuff durch, damit der Albtraum keinen Zusatzboss bekommt.
+26 rote Tests mit Zustimmung des Menschen umgestellt: Wiese auf maxWavesFor, späte Wellen auf Testkarte LONG_MAP (Wiese ohne normalWaves, tests/helpers.js); keine Prüfung gestrichen.
+npm test: 1187 grün.

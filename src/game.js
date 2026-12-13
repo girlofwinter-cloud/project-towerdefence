@@ -114,6 +114,7 @@ function waveMods(state) {
   const w = {};
   if (m.eliteBonus || m.eliteEarlier) Object.assign(w, { eliteBonus: m.eliteBonus, eliteEarlier: m.eliteEarlier });
   if (m.weakCount && m.weakCount !== 1) w.weakCount = m.weakCount; // Albtraum: mehr Goblins und Flitzer
+  if (m.bossBuff) w.bossBuff = m.bossBuff; // waveFor erkennt daran den Albtraum (dort kein Endboss in Welle 12)
   return w;
 }
 

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { MAPS, MAX_WAVES, maxWavesFor } from '../src/config.js';
-import { createGame, startWave, update } from '../src/game.js';
+import { MAPS, MAX_WAVES, FINAL_NECRO_DELAY, NIGHTMARE, ENEMY_TYPES, maxWavesFor, waveFor, endlessWaveFor, endlessStage } from '../src/config.js';
+import { createGame, startWave, update, spawnEnemy } from '../src/game.js';
 import { waveHudView, startButtonView, wavePreviewText, waveWarningView, wavePlaqueView } from '../src/hud.js';
 import { mapCards, bookView } from '../src/screens.js';
 import { recordResult, emptyProgress, sanitizeProgress, resultLines, isNightmareUnlocked, mapProgress } from '../src/progress.js';
@@ -44,9 +44,45 @@ test('Wiese: HUD zeigt x / 12, nach Welle 12 keine Vorschau und kein Start', () 
   assert.equal(startWave(s).ok, false);
   assert.equal(wavePreviewText(s), null);
   assert.equal(wavePlaqueView(s), null);
-  // Welle 12 hat keinen Boss: keine Finale-Ankündigung
-  s.wave = LAST - 1;
-  assert.equal(waveWarningView(s), null);
+  // Zwei Wellen vorher wird das Finale mit der Nekromantin angekündigt
+  s.wave = LAST - 2;
+  const warn = waveWarningView(s);
+  assert.equal(warn.wave, LAST);
+  assert.equal(warn.finale, true);
+  assert.deepEqual(warn.bosses.map((b) => [b.type, b.count]), [['necro', 1]]);
+});
+
+test('Wiese: genau eine Nekromantin als Endboss in Welle 12, nur im Normalmodus', () => {
+  const bosses = (list) => list.filter((e) => e.type === 'necro' || e.type === 'boss').map((e) => e.type);
+  const list = waveFor(LAST, 'meadow');
+  assert.deepEqual(bosses(list), ['necro']);
+  assert.equal(list.at(-1).type, 'necro');
+  assert.ok(list.at(-1).at - list.at(-2).at >= FINAL_NECRO_DELAY);
+  assert.deepEqual(bosses(waveFor(LAST, 'meadow', createGame({ mapId: 'meadow' }).modifiers)), ['necro']);
+  assert.deepEqual(bosses(waveFor(LAST, 'meadow', createGame({ mapId: 'meadow', mode: 'nightmare' }).modifiers)), []);
+  assert.deepEqual(bosses(waveFor(LAST, 'meadow', NIGHTMARE)), []);
+  assert.deepEqual(bosses(waveFor(LAST, 'meadow', { endless: true })), []);
+  assert.deepEqual(bosses(endlessWaveFor(LAST - endlessStage(0), 'meadow')), []); // Endlos-Welle der Stufe 12
+  for (const id of Object.keys(MAPS)) if (id !== 'meadow') assert.ok(!bosses(waveFor(LAST, id)).includes('necro'), id);
+});
+
+test('Wiese: die gespielte Welle 12 hat die Nekromantin nur im Normalmodus', () => {
+  for (const [mode, n] of [['normal', 1], ['nightmare', 0]]) {
+    const s = createGame({ mapId: 'meadow', mode });
+    s.wave = LAST - 1;
+    startWave(s);
+    assert.equal(s.spawnQueue.filter((e) => e.type === 'necro').length, n, mode);
+  }
+});
+
+test('Wiese: Nekromantin beschwört Skelette ohne Grabhügel', () => {
+  const s = createGame({ mapId: 'meadow' });
+  const necro = spawnEnemy(s, 'necro', LAST);
+  s.waveActive = true;
+  s.wave = LAST;
+  for (let t = 0; t <= ENEMY_TYPES.necro.summonInterval; t += 0.1) update(s, 0.1);
+  assert.equal(s.enemies.filter((e) => e.type === 'skeleton').length, ENEMY_TYPES.necro.summonCount);
+  assert.ok(s.enemies.includes(necro));
 });
 
 test('Wiese: Sterne und Albtraum-Freischaltung nach 12 Wellen, alte Spielstände laden', () => {

@@ -6,9 +6,9 @@ import { createGame, mapModifiers, update, buildTower, upgradeTower, sellTower, 
 import { livesText, startButtonView } from '../src/hud.js';
 
 import { buildPath, pointAt, pathTiles } from '../src/path.js';
-import { TOWER_TYPES, MAX_WAVES, START_GOLD, START_LIVES, LOW_LIVES, WAYPOINTS, MAPS, DEFAULT_MAP_ID, TILE, COLS, ROWS, TARGET_MODES, EARLY_START_MAX, LANE_ASYNC, waveFor, waveBonus, waveSummary, hpScale, ENEMY_TYPES, SPEED_STEPS, MAX_SUBSTEP, isBoss, NECRO_WAVE, NECRO_WAVE_COUNT } from '../src/config.js';
+import { TOWER_TYPES, MAX_WAVES, START_GOLD, START_LIVES, LOW_LIVES, WAYPOINTS, MAPS, DEFAULT_MAP_ID, TILE, COLS, ROWS, TARGET_MODES, EARLY_START_MAX, LANE_ASYNC, waveFor, waveBonus, waveSummary, hpScale, ENEMY_TYPES, SPEED_STEPS, MAX_SUBSTEP, isBoss, NECRO_WAVE, NECRO_WAVE_COUNT, maxWavesFor } from '../src/config.js';
 
-import { run, freeTileNearPath, mockCtx, LEGACY_MAPS } from './helpers.js';
+import { run, freeTileNearPath, mockCtx, LEGACY_MAPS, onLongMap, LONG_MAP } from './helpers.js';
 
 import { useAbility, abilityCooldownLeft } from '../src/game.js';
 import { ABILITIES, WIDTH, HEIGHT, LEVEL_DAMAGE } from '../src/config.js';
@@ -155,12 +155,14 @@ test('Welle endet mit Bonus-Gold', () => {
 });
 
 test('Letzte Welle geschafft -> gewonnen', () => {
-  const s = createGame({ wave: MAX_WAVES - 1 });
-  startWave(s);
-  s.spawnQueue = [];
-  update(s, 0.016);
-  assert.equal(s.status, 'won');
-  assert.equal(startWave(s).ok, false);
+  for (const [mapId, last] of [['meadow', maxWavesFor('meadow')], ['volcano', MAX_WAVES]]) {
+    const s = createGame({ mapId, wave: last - 1 });
+    startWave(s);
+    s.spawnQueue = [];
+    update(s, 0.016);
+    assert.equal(s.status, 'won', mapId);
+    assert.equal(startWave(s).ok, false, mapId);
+  }
 });
 
 test('Wellen: jede 5. Welle hat einen Boss, Wellen werden größer', () => {
@@ -202,12 +204,15 @@ test('B-171: waveFor enthält die neuen Gegner erst ab ihrer Startwelle, Wellen 
 
 test('B-171: Karten-Faktor newEnemyScale: Karte ohne Panzerkäfer, Spiel und Vorschau nutzen die Karte', () => {
   // Zwei Fronten (die diesen Faktor nutzte) ist entfallen: Mechanik an einer Testkarte prüfen
-  MAPS.__scale = { ...MAPS.meadow, newEnemyScale: { beetle: 0 } };
+  MAPS.__scale = { ...MAPS.meadow, normalWaves: undefined, newEnemyScale: { beetle: 0 } };
   try {
     assert.ok(waveSummary(12).beetle >= 3);
     assert.equal(waveSummary(12, '__scale').beetle, undefined);
     assert.equal(waveSummary(12, '__scale').bat, waveSummary(12).bat);
-    assert.deepEqual(waveFor(12, 'meadow'), waveFor(12));
+    assert.deepEqual(waveFor(11, 'meadow'), waveFor(11));
+    // Welle 12 der Wiese: wie ohne Karte, nur mit der Nekromantin als Endboss dahinter
+    assert.deepEqual(waveFor(12, 'meadow').slice(0, -1), waveFor(12));
+    assert.equal(waveFor(12, 'meadow').at(-1).type, 'necro');
     const s = createGame({ mapId: '__scale' });
     s.wave = 11;
     startWave(s);
@@ -312,7 +317,7 @@ test('Schwierigkeit: Boss-Wellen sind effektiv nicht schwächer als vor B-008 (H
 // (siehe Test "nur Pfeiltürme"), also wird hier nur die Schildträger-Gruppe der Wellen 11-14 isoliert (B-046: in 9-12 leckt mit den stärkeren Fähigkeiten keiner der beiden Aufbauten mehr) gegen zwei
 // Aufbauten mit gleich vielen Türmen (je 6, Stufe 2, gleiche Plätze) gespielt, die sich nur durch Kanonen unterscheiden.
 function shieldedTrial(types, wave, dt) {
-  const s = createGame({ gold: 1e9, wave: wave - 1 });
+  const s = createGame({ mapId: LONG_MAP, gold: 1e9, wave: wave - 1 });
   const spots = rankedSpots(s, TOWER_TYPES.cannon.range);
   types.forEach((type, i) => {
     buildTower(s, type, spots[i].c, spots[i].r);
@@ -331,7 +336,7 @@ function shieldedTrial(types, wave, dt) {
 
 // Mindestvorsprung ohne Kanonen (Kanonen-Reichweite 3,4: gemessen min. 0,03 in Welle 9; vorher 0,05).
 const SHIELD_MARGIN = 0.02;
-test('Schildträger: ohne Kanonen kommen sie in den Wellen 11-14 weiter und kosten mehr Leben als mit Kanonen (Wellen 11-14)', () => {
+test('Schildträger: ohne Kanonen kommen sie in den Wellen 11-14 weiter und kosten mehr Leben als mit Kanonen (Wellen 11-14)', () => onLongMap(() => {
   const noCannon = ['arrow', 'arrow', 'frost', 'arrow', 'arrow', 'frost'];
   const withCannon = ['arrow', 'cannon', 'frost', 'arrow', 'cannon', 'frost'];
   for (const dt of [1 / 30, 1 / 60]) {
@@ -348,7 +353,7 @@ test('Schildträger: ohne Kanonen kommen sie in den Wellen 11-14 weiter und kost
     }
     assert.ok(lostNo > lostWith, `dt=${dt}: verlorene Leben ohne Kanonen ${lostNo}, mit ${lostWith}`);
   }
-});
+}));
 
 test('Schildträger: stärker als vor B-013 (mehr HP, ab Welle 11 mindestens zwei pro Welle)', () => {
   assert.ok(ENEMY_TYPES.shielded.hp > 60);
@@ -2477,8 +2482,8 @@ test('B-005: Gegner einer früheren Welle behalten ihre HP-Skalierung, auch nach
   assert.equal(g.maxHp, Math.round(ENEMY_TYPES.grunt.hp * hpScale(5) * MEADOW_HP));
 });
 
-test("B-005: 'won' erst, wenn alle Wellen gespawnt und alle Gegner besiegt sind; kein Start über MAX_WAVES", () => {
-  const s = createGame({ wave: MAX_WAVES - 2 });
+test("B-005: 'won' erst, wenn alle Wellen gespawnt und alle Gegner besiegt sind; kein Start über MAX_WAVES", () => onLongMap(() => {
+  const s = createGame({ mapId: LONG_MAP, wave: MAX_WAVES - 2 });
   startWave(s);
   s.spawnQueue = [];
   assert.ok(startWave(s).ok, 'letzte Welle vorzeitig');
@@ -2497,7 +2502,7 @@ test("B-005: 'won' erst, wenn alle Wellen gespawnt und alle Gegner besiegt sind;
   s.spawnQueue = [];
   update(s, 0.016);
   assert.equal(s.status, 'won');
-});
+}));
 
 test('B-005: HUD-Knopf während der Welle erst nach vollständigem Spawn bedienbar, zeigt dann den Frühstart-Bonus', () => {
   const s = createGame();
@@ -2511,7 +2516,7 @@ test('B-005: HUD-Knopf während der Welle erst nach vollständigem Spawn bedienb
   assert.ok(preview > 0);
   assert.equal(preview, earlyStartBonus(2, earlyStartRisk(s)));
   assert.deepEqual(startButtonView(s), { disabled: false, label: `Nächste Welle +${preview}`, showKey: true });
-  const last = createGame({ wave: MAX_WAVES - 1 });
+  const last = createGame({ wave: maxWavesFor('meadow') - 1 });
   startWave(last);
   assert.deepEqual(startButtonView(last), { disabled: true, label: 'Letzte Welle läuft…', showKey: false });
   last.status = 'lost';
@@ -2546,8 +2551,8 @@ test('B-005 Rand: Frühstart in der Pause ist möglich, Spawns warten auf das En
   assert.ok(s.enemies.length > n);
 });
 
-test('B-005 Rand: direkter zweiter Start abgelehnt; frühestmöglicher Frühstart bis 20 spawnt alles genau einmal, won erst am Ende', () => {
-  const s = createGame();
+test('B-005 Rand: direkter zweiter Start abgelehnt; frühestmöglicher Frühstart bis 20 spawnt alles genau einmal, won erst am Ende', () => onLongMap(() => {
+  const s = createGame({ mapId: LONG_MAP });
   const gold0 = s.gold;
   startWave(s);
   const g = s.gold;
@@ -2555,7 +2560,7 @@ test('B-005 Rand: direkter zweiter Start abgelehnt; frühestmöglicher Frühstar
   assert.equal(s.gold, g, 'kein Gold beim abgelehnten Start');
   assert.equal(s.wave, 1);
   let expected = 0;
-  for (let w = 1; w <= MAX_WAVES; w++) expected += waveFor(w).length;
+  for (let w = 1; w <= MAX_WAVES; w++) expected += waveFor(w, LONG_MAP).length;
   // Jeweils frühestmöglich rufen, nie Leben verlieren, Gegner nie töten (keine Türme, also kein Kill-Gold)
   s.lives = 1e9;
   let spawned = 0, summoned = 0, bonus = 0, earlyBonuses = 0;
@@ -2580,10 +2585,10 @@ test('B-005 Rand: direkter zweiter Start abgelehnt; frühestmöglicher Frühstar
   assert.ok(earlyBonuses > 0);
   assert.equal(bonus, earlyBonuses);
   assert.equal(s.gold, gold0 + waveBonuses + earlyBonuses, 'jeder Wellenbonus genau einmal');
-});
+}));
 
-test('B-005 Rand: Frühstart 19 -> 20, won nicht, solange Gegner von Welle 19 leben', () => {
-  const s = createGame();
+test('B-005 Rand: Frühstart 19 -> 20, won nicht, solange Gegner von Welle 19 leben', () => onLongMap(() => {
+  const s = createGame({ mapId: LONG_MAP });
   s.wave = 18;
   startWave(s);
   spawnAll(s);
@@ -2598,7 +2603,7 @@ test('B-005 Rand: Frühstart 19 -> 20, won nicht, solange Gegner von Welle 19 le
   update(s, 0.016);
   assert.equal(s.status, 'won');
   assert.equal(s.gold, g + waveBonus(20));
-});
+}));
 
 // ---------- B-121: Nächste Welle startet automatisch ----------
 
@@ -2679,8 +2684,8 @@ test('B-121: Frühstart während laufender Welle bleibt unverändert und setzt k
   assert.equal(s.autoWaveIn, null);
 });
 
-test('B-121: kein Countdown nach Welle 20 (Sieg) und nach Niederlage', () => {
-  const s = createGame({ wave: MAX_WAVES - 1 });
+test('B-121: kein Countdown nach der letzten Welle (Sieg) und nach Niederlage', () => {
+  const s = createGame({ wave: maxWavesFor('meadow') - 1 });
   startWave(s);
   finishWave(s);
   assert.equal(s.status, 'won');
@@ -2742,13 +2747,13 @@ test('B-121 Rand: kein Lebensverlust und keine Gegner während des Countdowns', 
   assert.equal(s.enemies.length, 0);
 });
 
-test('B-121 Rand: Countdown nach Welle 19 startet Welle 20, danach Sieg ohne Countdown', () => {
-  const s = createGame({ wave: MAX_WAVES - 2 });
+test('B-121 Rand: Countdown nach der vorletzten Welle startet die letzte, danach Sieg ohne Countdown', () => {
+  const s = createGame({ wave: maxWavesFor('meadow') - 2 });
   startWave(s);
   finishWave(s);
   assert.equal(s.autoWaveIn, AUTO_WAVE_DELAY);
   run(s, AUTO_WAVE_DELAY + 0.1);
-  assert.equal(s.wave, MAX_WAVES);
+  assert.equal(s.wave, maxWavesFor('meadow'));
   finishWave(s);
   assert.equal(s.status, 'won');
   assert.equal(s.autoWaveIn, null);
@@ -4243,9 +4248,9 @@ test('Elite: Normalmodus viel leichter (kleiner Schild, schwache Heilung mit Pau
   }
 });
 
-test('Welle 15 bringt in beiden Modi nur eine Nekromantin (NECRO_WAVE_COUNT)', () => {
+test('Welle 15 bringt in beiden Modi nur eine Nekromantin (NECRO_WAVE_COUNT)', () => onLongMap(() => {
   for (const mode of ['normal', 'nightmare']) {
-    const s = createGame({ mode });
+    const s = createGame({ mapId: LONG_MAP, mode });
     s.wave = NECRO_WAVE - 1;
     startWave(s);
     assert.equal(s.spawnQueue.filter((e) => e.type === 'necro').length, NECRO_WAVE_COUNT, mode);
@@ -4253,7 +4258,7 @@ test('Welle 15 bringt in beiden Modi nur eine Nekromantin (NECRO_WAVE_COUNT)', (
     assert.equal(waveSummary(NECRO_WAVE, s.mapId, s.modifiers).necro, NECRO_WAVE_COUNT, mode);
   }
   assert.equal(NECRO_WAVE_COUNT, 1);
-});
+}));
 
 
 test('B-257: Abklingzeit nimmt den Rest des Teilschritts mit, ohne Schüsse nachzuholen; bereiter Turm startet voll', () => {
@@ -4688,15 +4693,21 @@ describe('B-316 Karten-Horde', () => {
     });
   }
 
-  test('Wellen 1-5 und Karten ohne Horde unverändert', () => {
+  test('Wellen 1-5 und Karten ohne Horde unverändert', () => onLongMap(() => {
     for (const mods of Object.values(MODES)) {
       for (const id of HORDE_IDS) {
         for (let w = 1; w < HORDE.from; w++) assert.deepEqual(waveFor(w, id, mods), without(id, () => waveFor(w, id, mods)), `${id} Welle ${w}`);
       }
       // Wiese hat weder Horde noch Faktoren: wie die Welle ohne Karte
-      for (let w = 1; w <= MAX_WAVES; w++) assert.deepEqual(waveFor(w, 'meadow', mods), waveFor(w, undefined, mods), `Welle ${w}`);
+      for (let w = 1; w <= MAX_WAVES; w++) {
+        assert.deepEqual(waveFor(w, LONG_MAP, mods), waveFor(w, undefined, mods), `Welle ${w}`);
+        const list = waveFor(w, 'meadow', mods);
+        const boss = w === maxWavesFor('meadow') && !mods.bossBuff; // Endboss der Wiese nur außerhalb des Albtraums
+        if (boss) assert.equal(list.at(-1).type, 'necro', `Wiese Welle ${w}`);
+        assert.deepEqual(boss ? list.slice(0, -1) : list, waveFor(w, undefined, mods), `Wiese Welle ${w}`);
+      }
     }
-  });
+  }));
 
   test('Bosse: Eiswelt Welle 15 zwei Oger-Könige, Vulkan Welle 10 Oger-König und danach Nekromantin, sonst wie bisher', () => {
     const bosses = (w, id) => waveFor(w, id).filter((e) => isBoss(e)).map((e) => e.type);
@@ -4821,10 +4832,10 @@ describe('B-317 Nachschub und Warnung', () => {
   // schwerer Schwerpunkt: Eiswelt, Zangenangriff, Bergwerk
   const HEAVY_MAPS = ['ice', 'fork', 'mine'];
 
-  test('genau einmal am Ende der Welle davor, Normal und Albtraum, nur bei schwerem Schwerpunkt', () => {
+  test('genau einmal am Ende der Welle davor, Normal und Albtraum, nur bei schwerem Schwerpunkt', () => onLongMap(() => {
     for (const id of Object.keys(MAPS)) {
       for (const mode of ['normal', 'nightmare']) {
-        for (let n = 2; n <= MAX_WAVES; n++) {
+        for (let n = 2; n <= maxWavesFor(id, mode); n++) {
           const s = running({ mapId: id, mode }, n);
           const gold = s.gold;
           const amount = HEAVY_MAPS.includes(id) ? SUPPLY[n] ?? 0 : 0;
@@ -4835,7 +4846,7 @@ describe('B-317 Nachschub und Warnung', () => {
         }
       }
     }
-  });
+  }));
 
   test('frühes Rufen zahlt den Nachschub der gerufenen Welle einmal', () => {
     for (const [n, amount] of Object.entries(SUPPLY).map(([w, a]) => [Number(w), a])) {
@@ -4902,20 +4913,21 @@ describe('B-317 Nachschub und Warnung', () => {
     assert.equal(wavePlaqueView({ ...s, status: 'lost' }), null);
   });
 
-  test('Boss-Wellen auf allen Karten zwei Wellen vorher, laut Spawn-Liste; Welle 20 ist das Finale', () => {
+  test('Boss-Wellen auf allen Karten zwei Wellen vorher, laut Spawn-Liste; die letzte Welle ist das Finale', () => onLongMap(() => {
     for (const mapId of Object.keys(MAPS)) {
       for (const mode of ['normal', 'nightmare']) {
         const s = createGame({ mapId, mode, seed: 3 });
-        for (let w = 0; w < MAX_WAVES; w++) {
+        const last = maxWavesFor(mapId, mode);
+        for (let w = 0; w < last; w++) {
           s.wave = w;
           const bosses = (n) => waveFor(n, mapId, s.modifiers, s.hordeSeed).filter((e) => isBoss(e)).length;
-          const heavy = (n) => n <= MAX_WAVES && (bosses(n) > 0 || (HORDE.slots.includes(n) && hordeWave(n, mapId, s.hordeSeed)));
+          const heavy = (n) => n <= last && (bosses(n) > 0 || (HORDE.slots.includes(n) && hordeWave(n, mapId, s.hordeSeed)));
           const next = [w + 1, w + 2].find(heavy) ?? null;
           const warn = waveWarningView(s);
           assert.equal(warn?.wave ?? null, next, `${mapId} ${mode} ${w}`);
           if (!warn) continue;
           assert.equal(warn.bosses.reduce((sum, b) => sum + b.count, 0), bosses(warn.wave), `${mapId} ${w}: Boss-Anzahl`);
-          assert.equal(warn.finale, warn.wave === MAX_WAVES);
+          assert.equal(warn.finale, warn.wave === last);
           if (warn.finale) assert.equal(warn.title, `${warn.when}: Das große Finale`);
           else if (!HORDE.slots.includes(warn.wave)) assert.equal(warn.name, 'Boss-Welle');
           assert.ok(warn.tip);
@@ -4923,8 +4935,9 @@ describe('B-317 Nachschub und Warnung', () => {
         }
       }
     }
-    assert.equal(waveWarningView({ ...createGame({ mapId: 'meadow' }), wave: MAX_WAVES }), null);
-  });
+    assert.equal(waveWarningView({ ...createGame({ mapId: 'meadow' }), wave: maxWavesFor('meadow') }), null);
+    assert.equal(waveWarningView({ ...createGame({ mapId: LONG_MAP }), wave: MAX_WAVES }), null);
+  }));
 
   test('Nachschub bleibt bei der Sonderwelle, auch wenn davor eine Boss-Welle angekündigt wird', () => {
     const s = createGame({ mapId: 'ice', seed: 1 });

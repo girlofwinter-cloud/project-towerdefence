@@ -1751,7 +1751,7 @@ function markElites(list, wave, mods) {
 // Spawn-Liste einer Welle ohne Karten-Horde (Grundwelle; auch Grundlage des Endlos-Modus).
 // scales: Faktoren der neuen Gegner (Standard: MAPS.<id>.newEnemyScale).
 // B-230: Wellen über MAX_WAVES: normale Gruppen wie in Welle MAX_WAVES (gedeckelt), dazu Bosse nach endlessBossCount.
-function baseWaveFor(wave, mapId, mods = {}, scales = MAPS[mapId]?.newEnemyScale) {
+function baseWaveFor(wave, mapId, mods = {}, scales = MAPS[mapId]?.newEnemyScale, shortFinal = false) {
   const endless = wave > MAX_WAVES;
   const endlessWave = wave;
   if (endless) wave = MAX_WAVES; // normale Gruppen auf dem Stand der letzten Welle
@@ -1808,7 +1808,7 @@ function baseWaveFor(wave, mapId, mods = {}, scales = MAPS[mapId]?.newEnemyScale
     markElites(list, endlessWave, mods);
     return list;
   }
-  const finalNecros = wave === MAX_WAVES ? FINAL_WAVE_NECROS : 0;
+  const finalNecros = wave === MAX_WAVES || shortFinal ? FINAL_WAVE_NECROS : 0;
   const bosses = wave === NECRO_WAVE ? NECRO_WAVE_COUNT : Math.floor(wave / 10) + 1 - finalNecros;
   if (wave % 5 === 0) add(wave === NECRO_WAVE ? 'necro' : 'boss', bosses, 3);
   if (finalNecros) t += FINAL_NECRO_DELAY;
@@ -1896,7 +1896,10 @@ function applyHorde(reference, source, theme, bossList, wave, mods) {
 // mapId (B-171): kartenabhängige Anzahl der neuen Gegner und eigene Horde (B-316, Wellen HORDE.from bis MAX_WAVES).
 // mods (B-182): Elite-Felder und weakCount des Albtraum-Modus. seed (B-318): Ziehung der Sonderwellen.
 export function waveFor(wave, mapId, mods = {}, seed) {
-  const base = baseWaveFor(wave, mapId, mods);
+  // Mensch 13.12.: auf Karten mit normalWaves bringt die letzte Welle des Normalmodus die Nekromantin als Endboss
+  // (Albtraum erkennbar an mods.bossBuff, Endlos an mods.endless)
+  const shortFinal = !mods?.bossBuff && !mods?.endless && wave < MAX_WAVES && wave === maxWavesFor(mapId);
+  const base = baseWaveFor(wave, mapId, mods, undefined, shortFinal);
   const horde = MAPS[mapId]?.horde;
   if (!horde || wave < HORDE.from || wave > MAX_WAVES) return base;
   const source = baseWaveFor(wave, mapId, mods, horde.newEnemyScale);
