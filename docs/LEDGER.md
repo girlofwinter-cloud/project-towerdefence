@@ -1523,3 +1523,6 @@ npm test: 1187 grün.
 
 ### 2026-12-14 · B-333 · Entwurf Pirateninseln Akt II
 - Rollen orchestrator, designer. "Die Nacht der Entführung": Geisterschiff trägt Alva im Käfig vor dem Mond, 4 neue Hindernisse. Verbrauch designer 317.634 Tokens (Richtwert 200.000). Wartet auf Abnahme.
+
+### 2026-12-14 · B-333 · Entwurf abgenommen
+- Rolle orchestrator. Alvas Laterne an den Haken gehängt, Fläche aktualisiert; Einbau als offener Backlog-Eintrag.

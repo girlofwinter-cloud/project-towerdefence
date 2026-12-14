@@ -160,6 +160,13 @@ S.push(E(876,128,15,5,'#05071a','opacity="0.45"'),
   P('M899 68L899 76','none',st(INK,2.4)), P('M895 76Q899 74 903 76Q904 81 899 82Q895 82 895 79','none',st(INK,2.4)),
   P('M874 92Q862 96 856 108Q852 118 858 126Q860 118 864 112Q868 122 866 130Q874 122 874 108Q877 102 880 100Z','#2f7a62',st(INK,2.4)),
   P('M871 94L881 93L881 101L871 102Z','#3f9478',st(INK,2)), P('M858 116L863 108','none',st('#f2c14e',1.6)));
+// Alvas Laterne hängt am Haken (flach nach assets/sprecher/alva-laterne.svg): Bügel, Messingdach, grünes Glas, Restflamme, Boden
+S.push(C(899,97,19,'#ffd395','opacity="0.12"'), C(899,97,12,'#ffd395','opacity="0.18"'),
+  P('M893 87Q891 76 899 76Q907 76 905 87','none',st(INK,3.6)), P('M893 87Q891 76 899 76Q907 76 905 87','none',st('#c49354',1.6)),
+  P('M891 91L907 91L906 106Q899 109 892 106Z','#3e6661',st(INK,2.2)),
+  E(899,100,5,6,'#f8b86c','opacity="0.6"'), P('M899 95Q903 100 901 103Q897 104 897 100Z','#ffe27a',''),
+  P('M888 92Q890 87 895 86Q899 83 903 86Q908 87 910 92Q899 95 888 92Z','#c49354',st(INK,2)),
+  P('M889 106Q899 110 909 106L908 110Q899 114 890 110Z','#a96b40',st(INK,2)));
 // "Alvas Haarblume" liegt am Ufer der Westinsel (verloren beim Fortgehen)
 S.push(...[0,1,2,3,4].map(i=>{const a=i*Math.PI*2/5; return E(316+Math.cos(a)*4.4,352+Math.sin(a)*4.4,3.4,3.4,COL.gold,st(INK,1.2));}), C(316,352,2.4,'#2f7a62',st(INK,1)));
 

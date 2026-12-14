@@ -853,6 +853,6 @@ Freigegeben am 28.11.2026: als B-249 bis B-252 in `docs/BACKLOG.md` (umnummerier
 - Akzeptanzkriterien: Akt II bleibt bis zum Übergang verborgen und gesperrt. Der Dialog erscheint bei alten abgeschlossenen Spielständen beim nächsten Weltkartenbesuch. Albtraum-Ergebnisse bleiben gespeichert. Bonuskarten öffnen nach dem Dialog, sofern sie in Akt I offen sind.
 
 ### B-333: Akt II: Pirateninseln als Nacht der Entführung
-- Status: vorschlag
+- Status: Entwurf abgenommen 14.12., Einbau siehe BACKLOG
 - Idee: Die Akt-II-Fassung der Pirateninseln ersetzt die "Eisige Nordsee": Nacht und Geister im Stil der Geisterflotte, ein Geisterschiff trägt Alvas Licht fort. Brief: `docs/design/briefs/piraten-akt2.md`.
 - Akzeptanzkriterien: Wendung auf den ersten Blick spürbar; Wegverlauf und Akt I unverändert; 3 bis 4 neue Hindernisse nur in Akt II; lesbar bei 1280/1920/2560/844; nicht mit der Küstenwache zu verwechseln; Schwierigkeit entscheidet der Spieltest.
