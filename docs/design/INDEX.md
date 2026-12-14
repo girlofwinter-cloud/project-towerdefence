@@ -183,3 +183,7 @@ Format: `.claude/skills/design/bauvorlage-format.md`. Eine Zeile je Datei (Über
 - Tab und Lesezeichen: weißer Turm auf Rot (#d9412f), `favicon.svg` und `icon-32`; bei 16 px lesbar.
 - Handy und später Store: `logo-wappen.svg` als 180/192/512, vollflächig (Wahl Mensch 13.12.). Eingebaut.
 - Frühere "Wächterlinde" (`logo-a-waechterlinde*.svg`) ist abgelöst.
+
+## 2p. Pirateninseln Akt II "Die Nacht der Entführung" (B-333, Entwurf, noch nicht abgenommen): `docs/design/export/piraten-akt2/`
+- Wiederverwendbar: nachtfaehre, alva-kaefig, knochenhai, seelenstrudel, leerer Haken, Grabstein, Küsten-/Wegband-/Steg-Generator (`quelle/gen.mjs`).
+- Bauvorlage `elemente/Karte-Pirateninseln-Akt2.md`; Fläche https://claude.ai/artifact/EYNBSEuCrJ76Evu68u6ZvX

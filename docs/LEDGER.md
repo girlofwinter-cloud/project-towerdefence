@@ -1520,3 +1520,6 @@ npm test: 1187 grün.
 
 ### 2026-12-14 · B-333 · Brief Pirateninseln Akt II
 - Rolle orchestrator. Nacht, Geister, Geisterschiff mit Alvas Licht statt "Eisige Nordsee"; Weg bleibt, 3 bis 4 Hindernisse nur Akt II. Nur Doku.
+
+### 2026-12-14 · B-333 · Entwurf Pirateninseln Akt II
+- Rollen orchestrator, designer. "Die Nacht der Entführung": Geisterschiff trägt Alva im Käfig vor dem Mond, 4 neue Hindernisse. Verbrauch designer 317.634 Tokens (Richtwert 200.000). Wartet auf Abnahme.
