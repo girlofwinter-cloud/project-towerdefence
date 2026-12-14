@@ -1,0 +1,3 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-10 -10 20 20" width="20" height="20"><!-- Ursprung (0,0) = Anker; alva-funke -->
+<circle cx="0" cy="0" r="4.6" fill="#f2c14e" opacity="0.3"/><circle cx="0" cy="0" r="2.3" fill="#ffe27a" stroke="#2b1a10" stroke-width="0.8" stroke-linejoin="round" stroke-linecap="round" />
+</svg>
