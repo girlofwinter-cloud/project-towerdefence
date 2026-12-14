@@ -1513,3 +1513,7 @@ npm test: 1187 grün.
 ### 2026-12-14 · B-332 · Figuren für Akt II eingebaut
 - Von Codex (KI): Nachtkastellanin, Alvas Laterne (Tafeln, Ergebniskarte, Gegner-Erklärungen), Karawanenführerin ernst, Glimmer verflucht, Oger traurig. Akt I unverändert.
 - Tests nur auf neue Figuren/Namen angepasst (act-two, e2e akt2-story). npm test 1220, e2e 203 grün; Desktop und Handy angesehen. Offen: Alva-Sätze in Ihr-Anrede passen nicht zur Laterne.
+
+### 2026-12-14 · B-332 · Keine Gegner-Erklärungen in Akt II
+- Mensch: Alles ist schon bekannt. Im Albtraum erklärt niemand mehr Gegner; die Führung lief dort ohnehin nie. Die Nachtkastellanin als neuer Gegner kommt noch.
+- Test zur Laterne in der Erklärung durch "keine Erklärung im Albtraum" ersetzt. npm test 1221, e2e 203 grün.

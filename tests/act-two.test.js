@@ -6,7 +6,8 @@ import {
   actTwoTurnPending, canEnterActTwo, isNightmareUnlocked, markActTwoSeen, nextNightmareSite,
   markStoryDue, markStorySeen, nightmareRoute, recordResult, sanitizeProgress,
 } from '../src/progress.js';
-import { alvaAway, talkLine } from '../src/alva-talk.js';
+import { alvaAway, openTalk } from '../src/alva-talk.js';
+import { createGame } from '../src/game.js';
 import { beforeStory, dueStory, nextStoryPage, readStory, speakerView, storyLine, turnStory } from '../src/story-talk.js';
 import { NO_FIGURE, SPEAKERS, WORLD_STORY_ACT2, WORLD_TURN } from '../src/world-story.js';
 import { cardView, worldBadges, worldView } from '../src/world-view.js';
@@ -225,9 +226,14 @@ test('B-332 Alva fehlt in Albtraum-Spielen von Anfang an bis zur Rettung', () =>
   assert.equal(alvaAway(nightWins(...NIGHT.filter((id) => id !== until)), 'nightmare'), true);
   assert.equal(alvaAway(nightWins(until), 'nightmare'), false);
   assert.equal(alvaAway(nightWins(), 'normal'), false);
-  const talk = { pages: ['runner'], page: 0 };
-  assert.equal(talkLine(talk, true).speaker, 'laterne');
-  assert.equal(talkLine(talk).speaker, 'alva');
+});
+
+test('B-332 in Akt II (Albtraum) werden keine neuen Gegner erklärt', () => {
+  const state = createGame({ mapId: 'meadow', seed: 1, mode: 'nightmare' });
+  state.wave = 2;
+  assert.equal(openTalk(state, nightWins()), null);
+  assert.equal(openTalk(state, nightWins(ALVA.away.until)), null, 'auch nach der Rettung');
+  assert.ok(!state.talking);
 });
 
 test('B-332 bis zur Rettung spricht keine Tafel Alva, sondern ihre Laterne', () => {

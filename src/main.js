@@ -398,7 +398,7 @@ function syncTutorial(dt = 0) {
   ui.tutorialGhost = visible && tutorial.step === 'tile' ? { col: TUT_COL, row: TUT_ROW, type: TUTORIAL.tower } : null;
   if (!visible) {
     if (covered) tutorialView.hide();
-    else { tutorialView.showLine(talk ? talkLine(talk, alvaAway(progress, state.mode)) : null); tutorialView.showMarks(null, null); }
+    else { tutorialView.showLine(talk ? talkLine(talk) : null); tutorialView.showMarks(null, null); }
     if (talk && talkFocus && !covered) { talkFocus = false; tutorialView.nextButton()?.focus({ preventScroll: true }); }
     if (tutorialStep) { tutorialStep = ''; applyTutorialLocks(); }
     return;

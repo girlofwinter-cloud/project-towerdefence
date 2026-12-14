@@ -18,9 +18,9 @@ export function unseenEnemies(state, progress) {
   return out;
 }
 
-// Gespräch mit einer Seite je Typ, oder null (laufende Welle, Spielende, Endlos, nichts Neues)
+// Gespräch mit einer Seite je Typ, oder null (laufende Welle, Spielende, Endlos, Albtraum = Akt II, nichts Neues)
 export function openTalk(state, progress) {
-  if (state.status !== 'playing' || state.waveActive || state.mode === 'endless') return null;
+  if (state.status !== 'playing' || state.waveActive || state.mode === 'endless' || state.mode === 'nightmare') return null;
   const pages = unseenEnemies(state, progress);
   if (!pages.length) return null;
   state.talking = true;
@@ -40,9 +40,9 @@ export function closeTalk(talk, state, progress, seen = true) {
   return seen && markEnemiesSeen(progress, talk.pages);
 }
 
-// B-332: solange Alva fehlt (away), spricht ihre Laterne ihre Sätze
+// B-332: solange Alva fehlt (away), spricht ihre Laterne ihren Satz am Spielende
 export const alvaVoice = (away) => (away ? 'laterne' : 'alva');
-export const talkLine = (talk, away = false) => ({ mode: 'gespraech', speaker: alvaVoice(away), mood: ALVA.mood, text: ENEMY_TEXTS[talk.pages[talk.page]] });
+export const talkLine = (talk) => ({ mode: 'gespraech', mood: ALVA.mood, text: ENEMY_TEXTS[talk.pages[talk.page]] });
 
 // B-332: In Albtraum-Spielen fehlt Alva bis zu ihrer Rettung (ALVA.away)
 export const alvaAway = (progress, mode) => mode === 'nightmare' && !hasNightmareWin(progress, ALVA.away.until);

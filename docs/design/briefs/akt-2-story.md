@@ -70,7 +70,8 @@ Eigener Eintrag nach den Akt-II-Texten: Zeichnung (designer), neue Spiel-Logik, 
 - Betrifft nur Akt II; in Akt I bleibt alles wie bisher.
 - Von Beginn von Akt II bis zum Sieg am Vulkan (Mensch 14.12.).
 - Auf den Tafeln spricht statt Alva ihre Laterne.
-- Auch auf der Albtraum-Ergebniskarte und bei den Gegner-Erklärungen spricht ihre Laterne, mit Alvas bisherigen Sätzen.
+- Auch auf der Albtraum-Ergebniskarte spricht ihre Laterne, mit Alvas bisherigen Sätzen.
+- In Akt II gibt es keine Gegner-Erklärungen (Mensch 14.12.).
 
 ## Akt III
 Unter dem Berg klopft es weiter (Glimmers Warnung aus Akt I: "weckt, was besser schläft"). Nur Alva hört es deutlich. Inhalt offen.
