@@ -1509,3 +1509,7 @@ npm test: 1187 grün.
 
 ### 2026-12-14 · B-332 · Alva ab Akt-II-Beginn weg
 - Die Nekromantin holt sie auf den Pirateninseln, "Alvas Laterne" spricht (ohne Bild, bis Codex liefert). Bauern und Zwerge kehren erst beim Fest zurück. Nachbesserung nach dem Review; npm test und e2e akt2-story grün.
+
+### 2026-12-14 · B-332 · Figuren für Akt II eingebaut
+- Von Codex (KI): Nachtkastellanin, Alvas Laterne (Tafeln, Ergebniskarte, Gegner-Erklärungen), Karawanenführerin ernst, Glimmer verflucht, Oger traurig. Akt I unverändert.
+- Tests nur auf neue Figuren/Namen angepasst (act-two, e2e akt2-story). npm test 1220, e2e 203 grün; Desktop und Handy angesehen. Offen: Alva-Sätze in Ihr-Anrede passen nicht zur Laterne.
