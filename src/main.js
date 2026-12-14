@@ -151,16 +151,14 @@ function darkenSides(b, { l, t, w, h, W, H, dark }) {
   side(0, t, 0, 0, l, 0, w, t);
   side(0, t + h, 0, H, l, t + h, w, H - t - h);
 }
-// Bewegung (Fahnen, Publikum, Rotor …) auch in den Seitenzonen zeichnen; unter dem Canvas verdeckt, daher nur die Ränder leeren
+// Bewegung (Fahnen, Publikum, Rotor …) auch in den Seitenzonen zeichnen. Die ganze Ebene leeren, auch unter dem Canvas:
+// sonst summieren sich dort durchsichtige Figuren (Nebel) von Frame zu Frame und bluten an der Canvas-Kante als Naht durch
 function drawSideZoneMotion() {
   const S = sideFor;
   if (!S) return;
   const b = sideMotion.getContext('2d');
   b.setTransform(1, 0, 0, 1, 0, 0);
-  b.clearRect(0, 0, S.W, S.t);
-  b.clearRect(0, S.t + S.h, S.W, S.H - S.t - S.h);
-  b.clearRect(0, S.t, S.l, S.h);
-  b.clearRect(S.l + S.w, S.t, S.W - S.l - S.w, S.h);
+  b.clearRect(0, 0, S.W, S.H);
   const k = S.w / VIEW_WIDTH; // Geräte-px je Canvas-Einheit
   b.setTransform(k, 0, 0, S.h / VIEW_HEIGHT, S.l + FRAME_MARGIN * k, S.t + FRAME_MARGIN * (S.h / VIEW_HEIGHT));
   b.save();
