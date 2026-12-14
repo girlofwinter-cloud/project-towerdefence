@@ -1517,3 +1517,6 @@ npm test: 1187 grün.
 ### 2026-12-14 · B-332 · Keine Gegner-Erklärungen in Akt II
 - Mensch: Alles ist schon bekannt. Im Albtraum erklärt niemand mehr Gegner; die Führung lief dort ohnehin nie. Die Nachtkastellanin als neuer Gegner kommt noch.
 - Test zur Laterne in der Erklärung durch "keine Erklärung im Albtraum" ersetzt. npm test 1221, e2e 203 grün.
+
+### 2026-12-14 · B-333 · Brief Pirateninseln Akt II
+- Rolle orchestrator. Nacht, Geister, Geisterschiff mit Alvas Licht statt "Eisige Nordsee"; Weg bleibt, 3 bis 4 Hindernisse nur Akt II. Nur Doku.
