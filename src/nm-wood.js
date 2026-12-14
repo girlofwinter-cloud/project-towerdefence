@@ -6,7 +6,7 @@
 export const NM_WOOD_OF_MAP = { meadow: 'moss', ice: 'ice', fork: 'rust', volcano: 'ember', graveyard: 'iron', race: 'iron', mine: 'iron', pirates: 'ice', coast: 'iron', manta: 'iron' }; // coast B-299
 export const NM_WOOD_KINDS = ['moss', 'ice', 'rust', 'iron', 'ember'];
 // Stilname je Karte für die Albtraum-Plakette (Karten-Bauvorlagen)
-export const NM_STYLE_NAME = { meadow: 'Verfluchter Wald', ice: 'Düstere Magie', fork: 'Verbrannte Steppe', volcano: 'Verbrannte Erde', graveyard: 'Verfluchter Friedhof', race: 'Geisterrennen', mine: 'Verlassene Mine', pirates: 'Eisige Nordsee', coast: 'Geisterflotte', manta: 'Nachtrennen' }; // race vorläufig (B-277), mine vorläufig (B-287a), pirates B-291
+export const NM_STYLE_NAME = { meadow: 'Verfluchter Wald', ice: 'Düstere Magie', fork: 'Verbrannte Steppe', volcano: 'Verbrannte Erde', graveyard: 'Verfluchter Friedhof', race: 'Geisterrennen', mine: 'Verlassene Mine', pirates: 'Die Nacht der Entführung', coast: 'Geisterflotte', manta: 'Nachtrennen' }; // race vorläufig (B-277), mine vorläufig (B-287a), pirates B-291
 // Überstand der Deko unter der Plakette in px (Höhe des SVG = Plakettenhöhe + Überstand)
 export const NM_WOOD_OVERHANG = { moss: 30, ice: 22, rust: 0, iron: 12, ember: 0 };
 

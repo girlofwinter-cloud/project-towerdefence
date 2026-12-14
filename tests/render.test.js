@@ -584,13 +584,10 @@ test('B-082: Reichweitenkreis ist Ring mit dezenter Fläche', async () => {
   assert.ok(strokes.some(([c, w]) => c === `rgba(255,255,255,${RANGE_STYLE.ringAlpha})` && w === RANGE_STYLE.ringWidth), 'Ring gezeichnet');
 });
 
-// B-291: auf Schnee (Pirateninseln im Albtraum) Ring und Fläche in ink, Ring gestrichelt; Normal-Look weiß wie bisher
-test('B-291: Reichweite im Albtraum der Pirateninseln dunkel gestrichelt (gewählter Turm und Bauvorschau), im Normal-Look weiß', async () => {
+// B-333: Akt II der Pirateninseln hat keinen Schnee mehr: Reichweite weiß wie auf allen Karten (ersetzt B-291 „dunkel gestrichelt“)
+test('B-333: Reichweite in Akt II der Pirateninseln weiß und durchgezogen (gewählter Turm und Bauvorschau), wie im Normal-Look', async () => {
   const { RANGE_STYLE } = await import('../src/config.js');
-  const { render } = await import('../src/render.js?reichweite-schnee');
-  const S = RANGE_STYLE.snow;
-  assert.deepEqual([S.ring, S.fill, S.dash], ['#2b1a10', '#2b1a10', [6, 5]]); // ink
-  assert.ok(S.fillAlpha <= RANGE_STYLE.maxFillAlpha);
+  const { render } = await import('../src/render.js?reichweite-akt2');
   const ink = `rgba(43,26,16,${RANGE_STYLE.ringAlpha})`;
   const draw = (mode, ui) => {
     const s = createGame({ mapId: 'pirates', mode });
@@ -611,35 +608,24 @@ test('B-291: Reichweite im Albtraum der Pirateninseln dunkel gestrichelt (gewäh
     return { strokes, fills };
   };
   const sel = (tower) => ({ selectedTowerId: tower.id });
-  const nm = draw('nightmare', sel);
-  assert.ok(nm.strokes.some(([c, w, d]) => c === ink && w === RANGE_STYLE.ringWidth && d.join() === '6,5'), 'Ring ink gestrichelt');
-  assert.ok(nm.fills.includes(`rgba(43,26,16,${S.fillAlpha})`), 'Fläche ink');
-  assert.ok(!nm.strokes.some(([c]) => c === `rgba(255,255,255,${RANGE_STYLE.ringAlpha})`), 'kein weißer Ring');
-  const prev = draw('nightmare', { hover: { col: 9, row: 6, ok: true }, buildType: 'arrow' });
-  assert.ok(prev.strokes.some(([c, , d]) => c === ink && d.join() === '6,5'), 'Bauvorschau ink gestrichelt');
-  const normal = draw('normal', sel);
-  assert.ok(normal.strokes.some(([c, w, d]) => c === `rgba(255,255,255,${RANGE_STYLE.ringAlpha})` && w === RANGE_STYLE.ringWidth && !d.length), 'Normal-Look weiß');
-  assert.ok(!normal.strokes.some(([c]) => c === ink));
+  const white = `rgba(255,255,255,${RANGE_STYLE.ringAlpha})`;
+  for (const [name, r] of [['gewählt', draw('nightmare', sel)], ['Bauvorschau', draw('nightmare', { hover: { col: 9, row: 6, ok: true }, buildType: 'arrow' })], ['Akt I', draw('normal', sel)]]) {
+    assert.ok(r.strokes.some(([c, w, d]) => c === white && w === RANGE_STYLE.ringWidth && !d.length), `${name}: Ring weiß`);
+    assert.ok(!r.strokes.some(([c]) => c === ink), `${name}: kein ink-Ring`);
+  }
+  assert.ok(draw('nightmare', sel).fills.includes(`rgba(255,255,255,${RANGE_STYLE.fillAlpha})`), 'Fläche weiß');
 });
 
-// B-291: auf Schnee helles Turmlicht (SNOW_LIGHT), Wellenzahl auf der Nordsee-Fahne; andere Karten unverändert
-test('B-291: Turmlicht auf Schnee hell (SNOW_LIGHT), onSnow nur Pirateninseln im Albtraum/Nacht-Look', async () => {
-  const { SNOW_LIGHT, NM_WARM_LIGHT } = await import('../src/config.js');
-  const { drawWarmLights } = await import('../src/render-nightmare.js');
-  const { onSnow } = await import('../src/render.js?schnee-licht');
-  assert.ok(onSnow(createGame({ mapId: 'pirates', mode: 'nightmare' }), {}));
-  assert.ok(onSnow(createGame({ mapId: 'pirates' }), { night: true }));
-  assert.ok(!onSnow(createGame({ mapId: 'pirates' }), {}));
-  assert.ok(!onSnow(createGame({ mapId: 'ice', mode: 'nightmare' }), {}));
-  assert.notEqual(SNOW_LIGHT.color, NM_WARM_LIGHT.color);
-  // drawWarmLights: Farbe übergeben, sonst wie bisher
-  const fills = (color) => {
-    const m = mockCtx();
-    drawWarmLights(m.ctx, [{ x: 100, y: 100 }], color);
-    return m.props.fillStyle;
-  };
-  assert.equal(fills(), NM_WARM_LIGHT.color);
-  assert.equal(fills(SNOW_LIGHT.color), SNOW_LIGHT.color);
+// B-333: Turmlicht in Akt II der Pirateninseln warm wie auf den anderen Albtraum-Karten (ersetzt B-291 „heller auf Schnee“)
+test('B-333: Turmlicht in Akt II der Pirateninseln NM_WARM_LIGHT', async () => {
+  const { NM_WARM_LIGHT } = await import('../src/config.js');
+  const { render } = await import('../src/render.js?akt2-licht');
+  const s = createGame({ mapId: 'pirates', mode: 'nightmare' });
+  s.gold = 9999;
+  assert.ok(buildTower(s, 'cannon', 3, 9).tower);
+  const m = logCtx();
+  render(m.ctx, s, {});
+  assert.ok(m.calls.some(([k, v]) => k === '=fillStyle' && v === NM_WARM_LIGHT.color));
 });
 
 test('Tester B-082/B-117: Rand-Turm, Hover null/Rand, Meteor-Zielkreis und Kartenwechsel crashen nicht; keine Inseln auf allen Karten', async () => {
@@ -1235,8 +1221,8 @@ test('B-194 Bewegung: Teilchen je Karte höchstens 60 (Handy 28), reduced motion
   const eyes = Array.from({ length: 40 }, (_, i) => ({ x: -20, y: i * 10 }));
   for (const id of Object.keys(MAPS).filter((m) => !MAPS[m].noNightmare)) { // B-266: jede Karte mit Albtraum
     assert.ok(NM_MAPS[id], `${id}: eigene Albtraum-Datei`);
-    // B-291: Pirateninseln bewegen sich in der fertigen Szene (Polarlicht, Schnee, Orca: src/painted-pirates.js), nicht
-    // in dieser Schicht; Ersatz: Test „B-291 Bewegung“ in tests/painted.test.js (reduced motion still, Teilchenzahl)
+    // B-333: Pirateninseln bewegen sich in der fertigen Szene (Nachtfähre, Irrlichter, Hai: src/painted-pirates.js), nicht
+    // in dieser Schicht; Ersatz: Test „B-333 Bewegung“ in tests/painted.test.js (reduced motion still)
     if (MAPS[id].theme?.painted?.scene) { assert.deepEqual(motionParticles(id, false, eyes), [], 'pirates: keine doppelte Bewegung'); continue; }
     // B-326: eigene gemalte Szene (builder, Manta Bay) bewegt sich in painted-manta-motion.js, ebenfalls nicht in dieser
     // Schicht; Ersatz: Test „B-326 Bewegung“ unten (reduced motion still, Figurenzahl)
@@ -1639,18 +1625,17 @@ test('Tester: reduced motion im ganzen render() steht still (alle Karten, Albtra
 
 test('Tester: Normalmodus ohne Nacht-Look zeichnet keine Albtraum-Lichtinsel und keine Albtraum-Gegner (alle Karten)', async () => {
   const { render } = await import('../src/render.js?tester-normal');
-  const { NM_WARM_LIGHT, SNOW_LIGHT } = await import('../src/config.js');
+  const { NM_WARM_LIGHT } = await import('../src/config.js');
   const { nmEnemyStyle } = await import('../src/render-enemies.js');
   for (const id of Object.keys(MAPS)) {
-    const light = MAPS[id].theme?.painted?.scene === 'pirates' ? SNOW_LIGHT.color : NM_WARM_LIGHT.color; // B-291: auf Schnee heller Schein (B-298: die Küstenwache hat eine Szene, aber keinen Schnee)
     assert.equal(nmEnemyStyle(id, false), null, `${id}: Gegner normal`);
     const s = withEnemies(id);
     const m = logCtx();
     render(m.ctx, s, {});
-    assert.ok(!m.calls.some(([k, v]) => k === '=fillStyle' && (v === NM_WARM_LIGHT.color || v === SNOW_LIGHT.color)), `${id}: keine Lichtinsel im Normalmodus`);
+    assert.ok(!m.calls.some(([k, v]) => k === '=fillStyle' && v === NM_WARM_LIGHT.color), `${id}: keine Lichtinsel im Normalmodus`);
     const n = logCtx();
     render(n.ctx, s, { night: true });
-    assert.ok(n.calls.some(([k, v]) => k === '=fillStyle' && v === light), `${id}: Gegenprobe Nacht-Look`);
+    assert.ok(n.calls.some(([k, v]) => k === '=fillStyle' && v === NM_WARM_LIGHT.color), `${id}: Gegenprobe Nacht-Look`);
   }
 });
 

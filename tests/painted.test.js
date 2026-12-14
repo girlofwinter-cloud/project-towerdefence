@@ -1056,165 +1056,119 @@ test('B-289 Pirateninseln: drawSceneOn füllt erst das Meer über die ganze Flä
   assert.equal(Object.keys(n.counts).length, 0);
 });
 
-// ---------- B-291: Pirateninseln im Albtraum „Eisige Nordsee“ (Bauvorlage Karte-Pirateninseln-Albtraum.md) ----------
-test('B-291 (a) Nordsee-SVGs lesen verlustfrei: Szene 917 (944 minus Palmeninselchen, Mensch 05.12.), Meer 1, Polarlicht 60/36, Orca 10 mit spout, Eisloch 15 mit Augen, Flocke 1, Fahne 9', async () => {
+// ---------- B-333: Pirateninseln Akt II „Die Nacht der Entführung“ (Bauvorlage Karte-Pirateninseln-Akt2.md) ----------
+// Regel 2: ersetzt die Optik-Tests der „Eisigen Nordsee“ (B-291)
+test('B-333 SVGs: Szene 1215 Elemente mit Meer-Verlauf pirate-ghost-sea, 23 Figuren ohne NaN, Gruppen für Hai, Strudel und Fahne', async () => {
   const { parseFigure, GRADIENTS } = await import('../src/svg-figure.js');
-  const S = await import('../src/scenes/pirates-nightmare-scene.js');
-  const want = { PIRATES_NM_SCENE: 917, PIRATES_NM_SEA: 1, PIRATES_NM_AURORA: 60, PIRATES_NM_AURORA_SKY: 36, PIRATES_NM_ORCA: 10, PIRATES_NM_ORCA_BITE: 10,
-    PIRATES_NM_WHIRL: 15, PIRATES_NM_CURL: 1, PIRATES_NM_FLAKE: 1, PIRATES_NM_FLAG: 9 };
-  for (const [k, n] of Object.entries(want)) {
-    const els = parseFigure(S[k]).all;
-    assert.equal(els.length, n, k);
+  const { PIRATES_NM_SCENE, PIRATES_NM_FIGURES } = await import('../src/scenes/pirates-nightmare-scene.js');
+  const scene = parseFigure(PIRATES_NM_SCENE).all;
+  assert.equal(scene.length, 1215);
+  assert.equal(scene[0].grad, 'pirate-ghost-sea', 'Meer als erstes rect mit Verlauf');
+  assert.deepEqual(GRADIENTS['pirate-ghost-sea'].stops, [[0, '#1b1544'], [0.55, '#0e1236'], [1, '#060a22']]); // map-pirate-ghost-sea-1..3
+  assert.equal(Object.keys(PIRATES_NM_FIGURES).length, 23);
+  for (const [name, svg] of [['Szene', PIRATES_NM_SCENE], ...Object.entries(PIRATES_NM_FIGURES)]) {
+    const els = parseFigure(svg).all;
+    assert.ok(els.length >= 1, `${name}: Elemente`);
     for (const el of els) {
-      if (el.grad) assert.ok(GRADIENTS[el.grad], `${k}: Verlauf ${el.grad} bekannt`);
-      assert.ok(el.box.every(Number.isFinite), `${k}: Box endlich`);
+      if (el.grad) assert.ok(GRADIENTS[el.grad], `${name}: Verlauf ${el.grad} bekannt`);
+      assert.ok(el.box.every(Number.isFinite), `${name}: Box endlich`);
     }
   }
-  assert.equal(parseFigure(S.PIRATES_NM_SEA).all[0].grad, 'pirate-sea-nm');
-  assert.deepEqual(GRADIENTS['pirate-sea-nm'].stops, [[0, '#4a90b8'], [1, '#235a86']]); // map-pirate-nm-sea-1 -> -2
-  assert.ok(parseFigure(S.PIRATES_NM_SCENE).all.every((e) => !e.grad), 'Szene ohne Meerfläche (Wasser durchsichtig)');
-  assert.deepEqual(parseFigure(S.PIRATES_NM_ORCA).groups.map((g) => [g.name, g.els.length]), [['main', 7], ['spout', 3]]);
-  assert.deepEqual([...new Set(parseFigure(S.PIRATES_NM_WHIRL).groups.map((g) => g.name))], ['main', 'eye0', 'eye1']);
-  assert.ok(parseFigure(S.PIRATES_NM_AURORA_SKY).all.some((e) => e.grad === 'pirate-aurora-sky') && parseFigure(S.PIRATES_NM_AURORA_SKY).all.some((e) => e.grad === 'pirate-aurora-veil'));
+  const parts = (k) => [...new Set(parseFigure(PIRATES_NM_FIGURES[k]).groups.map((g) => g.name))];
+  assert.ok(parts('knochenhai').includes('spout'));
+  assert.ok(parts('seelenstrudel').includes('eye0') && parts('seelenstrudel').includes('eye1'));
+  assert.deepEqual(parts('fahne-nacht'), ['pole', 'cloth']);
 });
 
-test('B-291 (b) keine Scholle sieht wie Insel aus: kein flächiges Element in Schnee-Weiß nur über Wasserkacheln des Felds', async () => {
-  const { parseFigure } = await import('../src/svg-figure.js');
-  const { PIRATES_NM_SCENE } = await import('../src/scenes/pirates-nightmare-scene.js');
-  const s = createGame({ mapId: 'pirates' });
-  const SNOW = '#f5f8fc'; // map-pirate-nm-snow
-  // Kleinste Scholle: Radius 13 (Bauvorlage), also 26 px; kleiner sind Schneemützen auf Palmen, Felsen und Tieren im Wasser
-  const MIN = 26;
-  let snow = 0;
-  for (const e of parseFigure(PIRATES_NM_SCENE).all.filter((el) => el.fill === SNOW)) {
-    snow++;
-    const [x0, y0, x1, y1] = e.box;
-    let field = false, land = false;
-    for (let c = 0; c < COLS; c++) for (let r = 0; r < ROWS; r++) {
-      const tx = FRAME_MARGIN + TILE * c, ty = FRAME_MARGIN + TILE * r;
-      if (x1 <= tx || x0 >= tx + TILE || y1 <= ty || y0 >= ty + TILE) continue;
-      field = true;
-      if (!s.water.has(`${c},${r}`)) land = true;
-    }
-    if (field && !land) assert.ok(x1 - x0 < MIN || y1 - y0 < MIN, `Schneefläche ${e.box.map(Math.round)} nur über Wasser`);
-  }
-  assert.ok(snow > 50, 'Inseln in Schnee-Weiß');
-});
-
-test('B-291 (c) Schnee: 40 Flocken im Rahmen -190…1090 × -10…670, bleiben beim Fallen darin; reduced motion = Startlage', async () => {
-  const { PIRATES_NM_FLAKES } = await import('../src/scenes/pirates-nightmare-scene.js');
-  const { flakePos } = await import('../src/painted-pirates.js');
-  const inside = ([x, y]) => x >= -190 && x <= 1090 && y >= -10 && y <= 670;
-  assert.equal(PIRATES_NM_FLAKES.length, 40);
-  for (const f of PIRATES_NM_FLAKES) {
-    assert.ok(inside(f), `Flocke ${f}`);
-    assert.ok([0, 1].includes(f[3]) && f[2] >= 0.7 && f[2] <= 1.4);
-    assert.deepEqual(flakePos(f, 0), [f[0], f[1]]);
-    assert.deepEqual(flakePos(f, 5, true), [f[0], f[1]], 'reduced motion: Startlage');
-    for (const t of [1, 7.3, 13.9, 19.5, 100]) assert.ok(inside(flakePos(f, t)), `Flocke ${f} bei ${t} s`);
-  }
-  // Ebene 0 fällt in 14 s einmal um 680 px (y wieder am Start) und 30 px nach rechts
-  const f0 = PIRATES_NM_FLAKES.find((f) => f[3] === 0);
-  const [x7, y7] = flakePos(f0, 7);
-  assert.ok(Math.abs(x7 - f0[0]) > 1 || Math.abs(y7 - f0[1]) > 1, 'bewegt sich');
-  const [x14, y14] = flakePos(f0, 14);
-  assert.ok(Math.abs(y14 - f0[1]) < 1e-6 && Math.abs(x14 - (f0[0] + 30)) < 1e-6, 'nach 14 s eine Höhe tiefer, 30 px rechts');
-});
-
-test('B-291 Bewegung: Fontäne, Polarlicht und Schnee nach figures.json; reduced motion zeichnet t = 0 und t = 3 gleich', async () => {
-  const { spoutPose, auroraPose, drawPirateMotion, drawShark } = await import('../src/painted-pirates.js');
+test('B-333 Platzierung: jede Figur bekannt und in der viewBox, Hindernisse auf ihrer Kachel, Fähre, Hai und Strudel über Wasser', async () => {
+  const { parseFigure, boxOf } = await import('../src/svg-figure.js');
+  const { PIRATES_NM_FIGURES, PIRATES_NM_POSITIONS } = await import('../src/scenes/pirates-nightmare-scene.js');
   const { PIRATE_MOTION } = await import('../src/config.js');
-  const N = PIRATE_MOTION.nm;
-  // Fontäne: 0 % unsichtbar und klein, 10 % voll, ab 35 % weg; reduced unsichtbar
-  assert.deepEqual(spoutPose(0), { alpha: 0, sx: 0.3, sy: 0.3 });
-  const peak = spoutPose(0.1 * N.spout.period);
-  assert.ok(Math.abs(peak.alpha - 1) < 1e-9 && Math.abs(peak.sx - 1) < 1e-9);
-  assert.equal(spoutPose(0.5 * N.spout.period).alpha, 0);
-  assert.equal(spoutPose(1.1 * N.spout.period).alpha, spoutPose(0.1 * N.spout.period).alpha, 'periodisch');
-  assert.equal(spoutPose(1, true).alpha, 0);
-  // Polarlicht: Start alpha[0] ohne Versatz, nach period s (eine Richtung) alpha[1] mit vollem Versatz; reduced still
-  for (const def of [N.aurora, N.sky]) {
-    assert.deepEqual(auroraPose(def, 0), { alpha: def.alpha[0], dx: 0, dy: 0 });
-    const end = auroraPose(def, def.period);
-    assert.ok(Math.abs(end.alpha - def.alpha[1]) < 1e-9 && Math.abs(end.dx - def.shift[0]) < 1e-9 && Math.abs(end.dy - def.shift[1]) < 1e-9);
-    assert.deepEqual(auroraPose(def, 2.5, true), { alpha: N.stillAlpha, dx: 0, dy: 0 });
+  for (const [name, x, y] of PIRATES_NM_POSITIONS) {
+    assert.ok(PIRATES_NM_FIGURES[name], `${name}: Figur vorhanden`);
+    assert.ok(x >= -190 && x <= 1090 && y >= -10 && y <= 670, `${name} bei ${x},${y}`);
   }
-  assert.deepEqual([N.aurora.shift, N.sky.shift, N.snow.periods], [[-26, 4], [30, 0], [14, 20]]);
-  // reduced motion: alles steht
+  const tile = (x, y) => `${Math.floor((x - FRAME_MARGIN) / TILE)},${Math.floor((y - FRAME_MARGIN) / TILE)}`;
+  const spots = PIRATES_NM_POSITIONS.filter(([n]) => n.startsWith('hindernis-')).map(([, x, y]) => tile(x, y)).sort();
+  assert.deepEqual(spots, MAPS.pirates.nightmareObstacles.map(([c, r]) => `${c},${r}`).sort());
+  const onIsland = new Set(MAPS.pirates.islands.flat().map(([c, r]) => `${c},${r}`));
+  for (const anchor of [PIRATE_MOTION.shark.anchor, PIRATE_MOTION.whirl.anchor]) assert.ok(!onIsland.has(tile(...anchor)), `${anchor} über Wasser`);
+  const [, sx, sy] = PIRATES_NM_POSITIONS.find(([n]) => n === 'nachtfaehre');
+  const [x0, y0, x1, y1] = boxOf(parseFigure(PIRATES_NM_FIGURES.nachtfaehre).all);
+  const PAD = 5; // boxOf zählt die Stützpunkte der Kurven mit (etwas größer als die Zeichnung)
+  for (const t of onIsland) {
+    const [c, r] = t.split(',').map(Number), tx = FRAME_MARGIN + TILE * c, ty = FRAME_MARGIN + TILE * r;
+    assert.ok(sx + x1 - PAD <= tx || sx + x0 + PAD >= tx + TILE || sy + y1 - PAD <= ty || sy + y0 + PAD >= ty + TILE, `Nachtfähre nicht über Insel ${t}`);
+  }
+});
+
+test('B-333 Bewegung: Lichtschein wippt mit Schiff und Käfig, Geisterhauch; reduced motion zeichnet t = 0 und t = 3 gleich', async () => {
+  const { spoutPose, drawPirateMotion, drawShark } = await import('../src/painted-pirates.js');
+  const { coastPose } = await import('../src/painted-coast.js');
+  const { PIRATE_MOTION, COAST_MOTION } = await import('../src/config.js');
+  const { PIRATES_NM_POSITIONS } = await import('../src/scenes/pirates-nightmare-scene.js');
+  const coupled = PIRATES_NM_POSITIONS.filter(([n]) => ['nachtfaehre', 'alva-schein', 'alva-kaefig'].includes(n));
+  assert.deepEqual(coupled.map((p) => p[4]), [0, 0, 0], 'gleiche Phase');
+  const L = COAST_MOTION.licht;
+  for (const t of [0, 0.7, 1.2, 2.9]) assert.equal(coastPose('licht', t).dy, coastPose('bob', t).dy, 'wippt wie bob');
+  assert.equal(coastPose('licht', 0).alpha, L.alpha[0]);
+  assert.ok(Math.abs(coastPose('licht', L.period / 2).alpha - L.alpha[1]) < 1e-9);
+  assert.deepEqual([coastPose('licht', 1.3, true).alpha, coastPose('licht', 1.3, true).dy + 0], [L.still, 0]);
+  assert.equal(coastPose('ember', 1, true), null, 'ember unsichtbar');
+  // Geisterhauch: 0 % unsichtbar und klein, 10 % voll, ab 35 % weg; reduced unsichtbar
+  const P = PIRATE_MOTION.nm.spout;
+  assert.deepEqual(spoutPose(0), { alpha: 0, sx: 0.3, sy: 0.3 });
+  assert.ok(Math.abs(spoutPose(0.1 * P.period).alpha - 1) < 1e-9);
+  assert.equal(spoutPose(0.5 * P.period).alpha, 0);
+  assert.equal(spoutPose(1, true).alpha, 0);
   const grad = { addColorStop() {} }; // ein Verlauf für alle Aufrufe (vergleichbar)
-  const rec = (t, look) => {
+  const rec = (t, reduced, look = 'nightmare') => {
     const calls = [];
     const ctx = new Proxy({}, { get: (_, k) => (...a) => { calls.push([k, ...a]); return grad; }, set: (_, k, v) => { calls.push(['=' + String(k), v]); return true; } });
-    drawPirateMotion(ctx, t, true, null, look);
+    drawPirateMotion(ctx, t, reduced, null, look);
     return calls;
   };
-  assert.deepEqual(rec(0, 'nightmare'), rec(3, 'nightmare'));
-  assert.notDeepEqual(rec(0, 'nightmare'), rec(0, 'normal'), 'Albtraum zeichnet andere Figuren');
-  // ohne reduced: Flocken (40 Kreise) und Polarlicht-Saum kommen dazu, Normal-Look unverändert ohne
-  const m = mockCtx(), n = mockCtx();
+  assert.deepEqual(rec(0, true), rec(3, true));
+  assert.notDeepEqual(rec(0, false), rec(3, false), 'bewegt sich');
+  assert.notDeepEqual(rec(0, true), rec(0, true, 'normal'), 'Akt II zeichnet andere Figuren');
+  const m = mockCtx();
   drawPirateMotion(m.ctx, 1.3, false, null, 'nightmare');
-  drawPirateMotion(n.ctx, 1.3, false, null, 'normal');
-  assert.ok((m.counts.fill ?? 0) >= (n.counts.fill ?? 0) + 40, 'Schnee gezeichnet (40 Flocken)');
-  // Orca mit Fontäne (bei 10 %) zeichnet mehr als ohne (bei 50 %)
-  const a = mockCtx(), b = mockCtx();
-  drawShark(a.ctx, 0.1 * N.spout.period, false, null, 'nightmare');
-  drawShark(b.ctx, 0.5 * N.spout.period, false, null, 'nightmare');
-  assert.ok(a.counts.fill > b.counts.fill, 'Fontäne sichtbar');
   assert.equal(m.depth, 0);
+  const a = mockCtx(), b = mockCtx();
+  drawShark(a.ctx, 0.1 * P.period, false, null, 'nightmare');
+  drawShark(b.ctx, 0.5 * P.period, false, null, 'nightmare');
+  assert.ok(a.counts.fill > b.counts.fill, 'Geisterhauch sichtbar');
 });
 
-test('B-291 Szene mit eigenem Meer: sceneFor/hasUnderlay, Raster ohne Meer (durchsichtig), Vorschau mit Meer; Normal-Look unverändert', async () => {
-  const { sceneFor, hasUnderlay, drawSceneOn, drawUnderlay, sceneGround } = await import('../src/painted-pirates.js');
+test('B-333 Szene: sceneFor, Meer im Bild wie bei den anderen Karten; Akt I unverändert', async () => {
+  const { sceneFor, drawSceneOn, sceneGround } = await import('../src/painted-pirates.js');
   assert.equal(sceneFor('pirates', 'nightmare'), 'pirates-nm');
   assert.equal(sceneFor('pirates', 'normal'), 'pirates');
   assert.equal(sceneFor('pirates'), 'pirates');
-  assert.ok(hasUnderlay('pirates-nm') && !hasUnderlay('pirates'));
-  assert.equal(sceneGround('pirates-nm'), '#4a90b8');
+  assert.equal(sceneGround('pirates-nm'), '#1b1544');
   assert.equal(sceneGround('pirates'), '#6fdbe0');
-  // Raster (water false): kein Meer-Verlauf, kein fillRect; Vorschau (water true): Meer und Polarlicht darunter
-  const r = mockCtx();
-  assert.equal(drawSceneOn(r.ctx, 'pirates-nm', [-300, -100, 1200, 800], [], { water: false }), true);
-  assert.equal(r.counts.createLinearGradient, undefined, 'kein Meer im Raster');
-  assert.equal(r.counts.fillRect, undefined);
   const v = mockCtx();
-  drawSceneOn(v.ctx, 'pirates-nm', [0, 0, VIEW_WIDTH, VIEW_HEIGHT]);
-  assert.ok(v.counts.fillRect >= 1 && v.counts.fill > r.counts.fill, 'Meer und Polarlicht in der Vorschau');
-  // Normal-Look: water false ändert nichts (Meer bleibt im Bild)
-  const p1 = mockCtx(), p2 = mockCtx();
-  drawSceneOn(p1.ctx, 'pirates', [0, 0, 1, 1]);
-  drawSceneOn(p2.ctx, 'pirates', [0, 0, 1, 1], [], { water: false });
-  assert.deepEqual(p1.counts, p2.counts);
-  // Unterlage pro Frame: Meer über den ganzen Canvas, dann Polarlicht; ohne sea nur das Polarlicht
-  const u = mockCtx(), w = mockCtx();
-  assert.equal(drawUnderlay(u.ctx, 'pirates-nm', 2), true);
-  drawUnderlay(w.ctx, 'pirates-nm', 2, false, { sea: false });
-  assert.equal(u.counts.fillRect, 1);
-  assert.equal(w.counts.fillRect, undefined);
-  assert.equal(drawUnderlay(mockCtx().ctx, 'pirates', 2), false);
+  assert.equal(drawSceneOn(v.ctx, 'pirates-nm', [-300, -100, 1200, 800]), true);
+  assert.equal(v.counts.fillRect, 1, 'Meer über die ganze Fläche');
 });
 
-test('B-291 Nordsee-Fahne: im Albtraum statt Standard-Fahne, Tuch weht um pivot (1,2 s je Richtung), reduced steht; Normal unverändert', async () => {
+test('B-333 zerfetzte Fahne: in Akt II statt der Standard-Fahne, Tuch weht um pivot (1,2 s je Richtung); Akt I unverändert', async () => {
   const { drawSceneOn, drawPirateMotion, flagClothScale } = await import('../src/painted-pirates.js');
   const { PIRATE_MOTION } = await import('../src/config.js');
   const F = PIRATE_MOTION.nm.flag;
-  assert.deepEqual([F.foot, F.pivot, F.period, F.scale], [[70, 128], [2, -32], 1.2, [0.9, 1.08]]); // figures.json
+  assert.deepEqual([F.foot, F.pivot, F.period, F.scale, F.number], [[70, 128], [2, -32], 1.2, [0.9, 1.08], [15, -25, 16]]);
   assert.deepEqual(flagClothScale(0), [1, 1]);
   flagClothScale(F.period).forEach((v, i) => assert.ok(Math.abs(v - F.scale[i]) < 1e-9));
-  // Raster der Albtraum-Szene ohne Standard-Fahne; normale Szene mit
   const flags = buildPaintedScene(createGame({ mapId: 'pirates' })).flags;
   const a = mockCtx(), b = mockCtx();
-  drawSceneOn(a.ctx, 'pirates-nm', [0, 0, 1, 1], [], { water: false });
-  drawSceneOn(b.ctx, 'pirates-nm', [0, 0, 1, 1], flags, { water: false });
-  assert.deepEqual(a.counts, b.counts, 'keine Standard-Fahne im Albtraum-Raster');
-  // Bewegung: Albtraum zeichnet die Fahne (Tuch skaliert), reduced zu jeder Zeit gleich
+  drawSceneOn(a.ctx, 'pirates-nm', [0, 0, 1, 1]);
+  drawSceneOn(b.ctx, 'pirates-nm', [0, 0, 1, 1], flags);
+  assert.deepEqual(a.counts, b.counts, 'keine Standard-Fahne in Akt II');
   const scales = [];
   const m = mockCtx();
   const spy = new Proxy(m.ctx, { get: (t, k) => (k === 'scale' ? (x, y) => scales.push([x, y]) : t[k]), set: (t, k, v) => { t[k] = v; return true; } });
   drawPirateMotion(spy, F.period, false, null, 'nightmare');
   assert.ok(scales.some(([x, y]) => Math.abs(x - 0.9) < 1e-9 && Math.abs(y - 1.08) < 1e-9), 'Tuch weht');
-  const n = mockCtx();
-  drawPirateMotion(n.ctx, F.period, false, null, 'normal');
-  assert.ok(m.counts.fill > n.counts.fill);
 });
 
 // ---------- B-298: Küstenwache, Szene als fertige SVG (Bauvorlage Karte-Kuestenwacht.md) ----------

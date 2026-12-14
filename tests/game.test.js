@@ -4423,6 +4423,22 @@ test('B-289 Pirateninseln: Bauen nur auf Inseln, Wasser abgelehnt, Baufläche mi
   }
 });
 
+test('B-333 Pirateninseln Akt II: vier neue Hindernisse auf Inselkacheln, nicht auf Weg/Brücke/Fahne; nur im Albtraum gesperrt', () => {
+  const M = MAPS.pirates;
+  assert.deepEqual(M.nightmareObstacles, [[5, 8], [11, 12], [15, 4], [15, 12]]);
+  const nm = createGame({ mapId: 'pirates', mode: 'nightmare' });
+  const normal = createGame({ mapId: 'pirates' });
+  normal.gold = nm.gold = 9999;
+  for (const [c, r] of M.nightmareObstacles) {
+    const k = `${c},${r}`;
+    assert.ok(M.islands.some((i) => i.some(([a, b]) => a === c && b === r)), `${k} auf einer Insel`);
+    assert.ok(!normal.blocked.has(k) && !normal.flagTiles.has(k) && !M.bridges.some(([a, b]) => a === c && b === r), `${k} nicht auf Weg, Brücke, Fahne`);
+    assert.ok(canBuild(normal, c, r).ok, `${k} im Normalmodus bebaubar`);
+    assert.equal(canBuild(nm, c, r).ok, false, `${k} im Albtraum gesperrt`);
+  }
+  assert.equal(nm.obstacles.size, normal.obstacles.size + 4);
+});
+
 test('B-289 Pirateninseln: Gegner haben 10 % mehr Leben als auf der Wiese (Spieltest Mensch 05.12.)', () => {
   assert.equal(mapModifiers('pirates').enemyHp, 1.1);
   for (const type of ['grunt', 'tank', 'boss']) {

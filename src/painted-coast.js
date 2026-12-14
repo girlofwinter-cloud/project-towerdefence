@@ -107,6 +107,10 @@ export function coastPose(klass, tt, reduced = false, schaumDir = 0) {
     }
     case 'swing': P.rot = reduced ? 0 : -M.swing.deg + 2 * M.swing.deg * swing01(t, M.swing.period); return P;
     case 'walk': P.dy = M.walk.shift * swing01(t, M.walk.period); return P;
+    case 'licht': // B-333: Alvas Lichtschein pulsiert und wippt mit Käfig und Schiff (bob)
+      P.dy = -M.bob.amp * swing01(t, M.bob.period);
+      P.alpha = reduced ? M.licht.still : lerp(M.licht.alpha[0], M.licht.alpha[1], swing01(t, M.licht.period));
+      return P;
     default: return P; // 'static'
   }
 }
@@ -131,7 +135,9 @@ function figures() {
 // Eine Figur mit Lage P zeichnen: Ursprung der Figur bei (x, y) plus Versatz, dann Drehung/Spiegelung/Skala der Platzierung
 // (rot, mirror, scale), dann die Bewegung um pivot (Figurkoordinaten)
 function drawPosed(ctx, name, x, y, rot, mirror, scale, P, pivot = [0, 0]) {
-  const els = figures().els[name];
+  drawElsPosed(ctx, figures().els[name], x, y, rot, mirror, scale, P, pivot);
+}
+function drawElsPosed(ctx, els, x, y, rot, mirror, scale, P, pivot) {
   if (!els || !(P.alpha > 0)) return;
   ctx.save();
   ctx.translate(x + P.dx, y + P.dy);
@@ -152,6 +158,22 @@ function pivotOf(klass, name) {
   return [0, 0];
 }
 
+// Figuren der Liste [Figur, x, y, Klasse, Phase, Drehung, spiegeln, Skala] in ihrer Reihenfolge; ctx in Rahmen-px
+function drawList(ctx, elsOf, positions, t, reduced, pivot) {
+  for (const [name, x, y, klass, phase, rot, mirror, scale] of positions) {
+    const P = coastPose(klass, t - phase, reduced, rot);
+    if (P && name.startsWith('nebel-band')) P.alpha *= reduced ? M.atem.still : lerp(M.atem.alpha[0], 1, swing01(t - phase, M.atem.period)); // Nebelbänder atmen
+    if (P) drawElsPosed(ctx, elsOf(name), x, y, rot, mirror, scale, P, pivot(klass, name));
+  }
+}
+// B-333: dieselben Klassen für andere Szenen (Pirateninseln Akt II); ctx steht im Feld, elsOf(Figur) liefert die Elemente
+export function drawPlacements(ctx, elsOf, positions, t, reduced = false) {
+  ctx.save();
+  ctx.translate(-FRAME_MARGIN, -FRAME_MARGIN);
+  drawList(ctx, elsOf, positions, t, reduced, () => [0, 0]);
+  ctx.restore();
+}
+
 // Alle Figuren über der Szene in der Reihenfolge der Liste (Boote, Galeone, Möwen stehen am Ende); ctx steht im Feld.
 // t in s, reduced: Anfangslage (prefers-reduced-motion)
 // look: Geisterflotte (Albtraum) oder Normal; ohne Angabe der mit setCoastGhost gesetzte
@@ -160,11 +182,7 @@ export function drawCoastMotion(ctx, t, reduced = false, look = ghost) {
   ghost = !!look;
   ctx.save();
   ctx.translate(-FRAME_MARGIN, -FRAME_MARGIN);
-  for (const [name, x, y, klass, phase, rot, mirror, scale] of ghost ? COAST_GHOST_POSITIONS : COAST_POSITIONS) {
-    const P = coastPose(klass, t - phase, reduced, rot);
-    if (P && name.startsWith('nebel-band')) P.alpha *= reduced ? M.atem.still : lerp(M.atem.alpha[0], 1, swing01(t - phase, M.atem.period)); // Nebelbänder atmen
-    if (P) drawPosed(ctx, name, x, y, rot, mirror, scale, P, pivotOf(klass, name));
-  }
+  drawList(ctx, (name) => figures().els[name], ghost ? COAST_GHOST_POSITIONS : COAST_POSITIONS, t, reduced, pivotOf);
   ctx.restore();
   ghost = before;
 }
