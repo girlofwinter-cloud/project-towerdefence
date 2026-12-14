@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { createServer } from '../../scripts/serve.mjs';
 import { PROGRESS_KEY, START_LIVES, MAX_WAVES, MAPS, WORLD_ROUTE, maxWavesFor } from '../../src/config.js';
-import { MAP_ORDER } from '../../src/progress.js';
+import { MAP_ORDER, nightmareRoute } from '../../src/progress.js';
 import { enterGame, openSheet, selectMap } from './tile.mjs';
 
 const [M0, M1] = MAP_ORDER;
@@ -45,6 +45,7 @@ const game = (page) => page.evaluate(() => { const s = window.__game(); return {
 
 // Wiese mit 2 Sternen: Eiswelt offen (und vorgewählt), der Ort dahinter verdeckt, Albtraum überall gesperrt
 const TWO_STARS = { maps: { meadow: { bestWave: MAX_WAVES, stars: 2 } } };
+const NIGHT = nightmareRoute().map((s) => s.map); // Hauptweg von Akt II
 const ALL_WON = { maps: Object.fromEntries(MAP_ORDER.map((id) => [id, { bestWave: MAX_WAVES, stars: 3 }])), actTwoSeen: true };
 const place = (id) => `.world-place[data-map="${id}"]`;
 const current = (page) => page.locator('.world-place.current').getAttribute('data-map');
@@ -168,8 +169,8 @@ for (const [width, height] of [[1280, 800], [844, 390]]) {
     }
     assert.equal(await dialog.isVisible(), false);
     assert.equal(await page.locator('.world-acts [data-act="2"]').getAttribute('aria-checked'), 'true');
-    assert.equal(await page.locator(`${place(M0)}.st-locked`).count(), 0);
-    assert.equal(await page.locator(`${place(M1)}.st-locked`).count(), 1);
+    assert.equal(await page.locator(`${place(NIGHT[0])}.st-locked`).count(), 0);
+    assert.equal(await page.locator(`${place(NIGHT[1])}.st-locked`).count(), 1);
     for (const bonus of WORLD_ROUTE.filter((entry) => entry.type === 'special' && entry.bonusAfter)) {
       assert.equal(await page.locator(`${place(bonus.map)}.st-locked`).count(), 0, `Bonusort ${bonus.map} durch normale Siege offen`);
     }
@@ -185,12 +186,12 @@ for (const [width, height] of [[1280, 800], [844, 390]]) {
   });
 }
 
-test('Akt II: Wiese startet im Albtraum, nächster Ort bleibt gesperrt', async () => {
+test('Akt II: erster Ort startet im Albtraum, nächster Ort bleibt gesperrt', async () => {
   const { ctx, page, errors } = await open(undefined, ALL_WON, {}, { card: false });
   await page.click('.world-acts [data-act="2"]');
-  assert.equal(await page.locator(`${place(M1)}.st-locked`).count(), 1);
-  await enterGame(page, M0);
-  assert.deepEqual(await game(page), { mapId: M0, wave: 0, status: 'playing', mode: 'nightmare' });
+  assert.equal(await page.locator(`${place(NIGHT[1])}.st-locked`).count(), 1);
+  await enterGame(page, NIGHT[0]);
+  assert.deepEqual(await game(page), { mapId: NIGHT[0], wave: 0, status: 'playing', mode: 'nightmare' });
   assert.deepEqual(errors, []);
   await ctx.close();
 });
@@ -216,7 +217,7 @@ test('Letzter Sieg der normalen Route erzählt erst den Sieg und dann die Wende'
 });
 
 test('Akt II: alte Abzeichen öffnen die Route und Bonusorte, letzte Welle ohne Abzeichen ist kein Sieg', async () => {
-  const route = WORLD_ROUTE.filter((entry) => entry.type === 'route');
+  const route = nightmareRoute();
   const bonus = WORLD_ROUTE.find((entry) => entry.type === 'special' && entry.bonusAfter === 3);
   const nightmare = Object.fromEntries(route.slice(0, 3).map(({ map }) => [map, { bestWave: MAX_WAVES, badge: 1 }]));
   nightmare[route[3].map] = { bestWave: MAX_WAVES, badge: 0 };

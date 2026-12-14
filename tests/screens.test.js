@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { MAPS, MAX_WAVES, maxWavesFor, BADGE_TIERS, GOLD_CONDITIONS, SCREENS, MAP_BOOKS, MAP_BOOK_MAX, SHELF } from '../src/config.js';
 import { shelfView, shelfLayout, bookOf, bookMaps, bmOverlap, rowView, rowHtml, chapterView, NM_ONLY_NORMAL, NM_REG_LOCKED, NM_LOCK_SHORT, shelfMood, nmSlotSvg, shelfHtml } from '../src/screens.js';
-import { emptyProgress, bookIndexOf, MAP_ORDER, NIGHTMARE_MAP_ORDER, ENDLESS_MAP_ORDER, isNightmareUnlocked, badgeCount, BADGE_MAX } from '../src/progress.js';
+import { emptyProgress, bookIndexOf, MAP_ORDER, NIGHTMARE_MAP_ORDER, ENDLESS_MAP_ORDER, isNightmareUnlocked, nightmareRoute, badgeCount, BADGE_MAX } from '../src/progress.js';
 import { onlyKnown } from './helpers.js';
 import { mapCards, moveFocus, endView, starsHtml, STAR_COUNT, mapSelectOptions, mapSelectValue, parseMapSelectValue, cosmeticsView, cosmeticsHtml, toggleCosmetic, COS_LOCKED_NIGHT, COS_LOCKED_GOLD, tabHtml, ratingHtml, bookThumbExtraHtml, bookView as bView, starCounterText, startHeadView, cosPreviewView, skinRowView, COS_SKIN_NAME, COS_SKIN_HINT, NM_NEED, nightmareWinView, nightmareLoseView, NM_TIPS, loseRingSvg, endlessCards, endlessCounterText, endlessResultLines, ENDLESS_LOCKED, confirmLeaveText, tabHtml as endlessTab, ratingHtml as endlessRating, bookView as endlessBook, ENDLESS_NEED as EN_NEED, tabHtml as tabHtmlB, ratingHtml as ratingB, bookView as bookB, pageCount, pageOf, moveFocus as moveFocusPages, endlessMilestoneText, bookView, tabView, MAP_INFO, ENDLESS_NEED, badgeConditions, endlessCards as eCards, mapCards as mCards, goalShort, goalsHtml, ribbonHtml, endlessTrackView, ENDLESS_SOON, chapterNeed, chapterUnlockText } from '../src/screens.js';
 import { activeCosmetics } from '../src/cosmetics.js';
@@ -109,9 +109,8 @@ test('B-311e: mapCards übernimmt die Akt-II-Freischaltung, Testseite kann alle 
   const p = { maps: { [M0]: { bestWave: MAX_WAVES, stars: STAR_COUNT }, [M1]: { bestWave: MAX_WAVES, stars: STAR_COUNT - 1 } } };
   assert.equal(mapCards(p)[0].nightmare, false);
   const cards = mapCards(withActTwo(p));
-  assert.equal(cards[0].nightmare, true);
-  assert.equal(cards[1].nightmare, false);
-  assert.equal(cards[2].nightmare, false);
+  const main = nightmareRoute().map((s) => s.map);
+  for (const id of main) assert.equal(cards.find((c) => c.id === id).nightmare, id === main[0], id);
   assert.ok(mapCards(emptyProgress(), { allOpen: true }).every((c) => c.nightmare === NIGHTMARE_MAP_ORDER.includes(c.id)));
 });
 
@@ -226,7 +225,7 @@ test('B-185 toggleCosmetic: schaltet um, gesperrt/unbekannt bleibt unverändert'
 
 // ---------- B-191: Kartenauswahl und Menü „Aussehen“ im Albtraum ----------
 const NM_LAST = NIGHTMARE_MAP_ORDER.at(-1);
-const LOCKED_MAIN = 'pirates';
+const LOCKED_MAIN = nightmareRoute().at(-1).map; // letzter Hauptort von Akt II
 
 function withActTwo(progress = emptyProgress()) {
   const wins = Object.fromEntries(WORLD_ROUTE.filter(({ type }) => type === 'route')
@@ -672,8 +671,10 @@ test('B-253 tabView: Nebenzeile und gesperrt je Modus', () => {
   assert.equal(tabView(mCards(p)[0], 'normal').sub, '2 von 3 Sternen');
   assert.deepEqual([tabView(mCards(p)[0], 'nightmare', p).sub, tabView(mCards(p)[0], 'nightmare', p).locked], [NM_NEED, true]);
   const opened = withActTwo(p);
-  opened.nightmare = { [A]: { bestWave: 9 } };
-  assert.deepEqual([tabView(mCards(opened)[0], 'nightmare', opened).sub, tabView(mCards(opened)[0], 'nightmare', opened).locked], [`Beste Welle 9 / ${MAX_WAVES}`, false]);
+  const start = nightmareRoute()[0].map;
+  opened.nightmare = { [start]: { bestWave: 9 } };
+  const card = mCards(opened).find((c) => c.id === start);
+  assert.deepEqual([tabView(card, 'nightmare', opened).sub, tabView(card, 'nightmare', opened).locked], [`Beste Welle 9 / ${MAX_WAVES}`, false]);
   p.endless = { [A]: { bestWave: 44 } };
   assert.equal(tabView(eCards(p)[0], 'endless').sub, 'Rekord Welle 44');
   assert.deepEqual([tabView(eCards(p)[1], 'endless').sub, tabView(eCards(p)[1], 'endless').locked, tabView(eCards(p)[1], 'endless').id], ['Erst Normal gewinnen', true, B]);
@@ -1030,7 +1031,9 @@ test('B-284 Teil C shelfView Albtraum: Abzeichen-Summe nur über Karten mit Albt
   assert.deepEqual([v.sum, v.max], [2, 30]);
   assert.match(k1.label, /2 von 9 Abzeichen/);
   const [meadow, ice, volcano] = k1.maps;
-  assert.deepEqual([meadow.nmLock, ice.nmLock, volcano.nmLock, k3.maps[1].nmLock], [null, null, NM_LOCK_SHORT, NM_LOCK_SHORT]);
+  const night = nightmareRoute().map((s) => s.map);
+  const opensIce = night[night.indexOf('meadow') + 1] === 'ice'; // der Sieg auf der Wiese öffnet den Nachfolger
+  assert.deepEqual([meadow.nmLock, ice.nmLock, volcano.nmLock, k3.maps[1].nmLock], [null, opensIce ? null : NM_LOCK_SHORT, NM_LOCK_SHORT, NM_LOCK_SHORT]);
   // B-287a: Karte ohne Albtraum (künstlich gesetzte Flag) zählt nicht und zeigt „nur Normal“
   withoutNightmare('mine', () => {
     const w = shelfView(opened, 'nightmare', { mapsOpen: true });
@@ -1350,18 +1353,19 @@ test('B-311c Start- und Folgekarte nach Orten; Meldung nennt den neuen Ort', () 
   assert.ok(lines.includes('Neuer Ort freigeschaltet: Eiswelt'), lines.join('|'));
 });
 
-test('B-311e Akt II: Wiese öffnet zuerst, ein Sieg öffnet die Eiswelt, „Spielen“ im Nacht-Stil', () => {
+test('B-311e Akt II: der erste Ort ist offen, ein Sieg öffnet den nächsten Ort, „Spielen“ im Nacht-Stil', () => {
   const p = withActTwo();
   const first = worldView(p, { act: 2 });
   assert.equal(first.places.length, WORLD_ROUTE.length);
-  assert.equal(first.places.find((place) => place.id === 'meadow').status, 'open');
+  const [start, second, third] = nightmareRoute().map((s) => s.map);
+  assert.equal(first.places.find((place) => place.id === start).status, 'open');
   assert.equal(first.places.find((place) => place.id === 'xmas').tag, 'Kein Albtraum');
-  assert.equal(cardView(p, 'ice', { act: 2 }).play, 'Gesperrt');
-  p.nightmare = { meadow: { bestWave: MAX_WAVES, badge: 1 } };
-  assert.equal(statusOf(p, 'meadow', { act: 2 }), 'done');
-  assert.equal(statusOf(p, 'ice', { act: 2 }), 'open');
-  assert.equal(statusOf(p, 'volcano', { act: 2 }), 'locked');
-  const card = cardView(p, 'meadow', { act: 2 });
+  assert.equal(cardView(p, second, { act: 2 }).play, 'Gesperrt');
+  p.nightmare = { [start]: { bestWave: MAX_WAVES, badge: 1 } };
+  assert.equal(statusOf(p, start, { act: 2 }), 'done');
+  assert.equal(statusOf(p, second, { act: 2 }), 'open');
+  assert.equal(statusOf(p, third, { act: 2 }), 'locked');
+  const card = cardView(p, start, { act: 2 });
   assert.equal(card.play, 'Spielen');
   assert.match(worldCardHtml(card), /wbtn-night book-play/);
   assert.doesNotMatch(worldCardHtml(card), /world-nightmare|wc-goals-stars/);

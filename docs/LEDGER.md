@@ -1501,3 +1501,19 @@ npm test: 1187 grün.
 - Rollen orchestrator, developer, tester, reviewer. Der Hauptweg in Akt I und der einmalige Dialog der Nekromantin öffnen Akt II. Albtraum-Siege öffnen den Folgeort, alte Abzeichen bleiben erhalten.
 - 1.208 Unit-Tests grün. Browser-Tests für den letzten Sieg, alte Spielstände und beide Akte auf Desktop und Handy. Review APPROVE, Spieltest und Freigabe für Live beim Menschen.
 - Tool-Aufrufe bis zum Review-Abschluss: {"main":42,"developer":18,"tester":25,"reviewer":19}.
+
+### 2026-12-14 · B-331/B-332 · Akt II als Rückweg mit Story
+- Rollen orchestrator, developer, tester, reviewer (APPROVE, keine Muss-Punkte). Reihenfolge Pirateninseln bis Vulkan, Story-Tafeln, Alva fehlt nach dem Nachtfriedhof. Grafiken und Endboss folgen.
+- Angepasste Tests nur für die neue Reihenfolge. 1.218 Unit-Tests grün; e2e voll 200/200 vor der Nachbesserung, danach akt2-story und screens grün.
+- Tool-Aufrufe: {"main":2,"developer":31,"reviewer":6,"tester":12} (laut audit.jsonl im Hauptordner, vermutlich unvollständig).
+
+### 2026-12-14 · B-332 · Alva ab Akt-II-Beginn weg
+- Die Nekromantin holt sie auf den Pirateninseln, "Alvas Laterne" spricht (ohne Bild, bis Codex liefert). Bauern und Zwerge kehren erst beim Fest zurück. Nachbesserung nach dem Review; npm test und e2e akt2-story grün.
+
+### 2026-12-14 · B-332 · Figuren für Akt II eingebaut
+- Von Codex (KI): Nachtkastellanin, Alvas Laterne (Tafeln, Ergebniskarte, Gegner-Erklärungen), Karawanenführerin ernst, Glimmer verflucht, Oger traurig. Akt I unverändert.
+- Tests nur auf neue Figuren/Namen angepasst (act-two, e2e akt2-story). npm test 1220, e2e 203 grün; Desktop und Handy angesehen. Offen: Alva-Sätze in Ihr-Anrede passen nicht zur Laterne.
+
+### 2026-12-14 · B-332 · Keine Gegner-Erklärungen in Akt II
+- Mensch: Alles ist schon bekannt. Im Albtraum erklärt niemand mehr Gegner; die Führung lief dort ohnehin nie. Die Nachtkastellanin als neuer Gegner kommt noch.
+- Test zur Laterne in der Erklärung durch "keine Erklärung im Albtraum" ersetzt. npm test 1221, e2e 203 grün.

@@ -14,7 +14,7 @@ import { buildPaintedSvg, rasterizePainted, paletteFor } from './render-painted.
 import { rasterizeSceneThumb, sceneGround, sceneFor } from './painted-pirates.js'; // B-289: Karten mit fertiger Szene-SVG
 import { worldView, worldBadges, worldLayout, placeBox, cardPosition, cardView } from './world-view.js'; // B-311c
 import { drawWorldBase, drawWorldFx } from './render-world.js';
-import { WORLD_ACT1_TITLE, WORLD_ACT2_TITLE } from './world-story.js';
+import { WORLD_ACT1_TITLE, WORLD_ACT2_TITLE, WORLD_STORY_ACT2 } from './world-story.js';
 import { mountTutorialView, preloadFigures } from './tutorial-view.js'; // B-311d: Alvas Sprachbox
 import { beforeStory, dueStory, turnStory, readStory, nextStoryPage, storyLine } from './story-talk.js';
 
@@ -942,7 +942,7 @@ export function worldCardHtml(card, promo = null) {
     + `<h2 class="book-name" id="world-card-name">${card.name}</h2><p class="wc-sub">${card.sub}</p>`
     + `<p class="wc-state"><span class="book-rating">${stars}</span><span class="book-status">${card.state}</span></p>`
     + (card.line ? `<p class="wc-line book-desc">${card.line}</p>` : '')
-    + (card.open && !night ? '<button type="button" class="wc-story">Geschichte lesen</button>' : '')
+    + (card.open && (!night || WORLD_STORY_ACT2[card.id]) ? '<button type="button" class="wc-story">Geschichte lesen</button>' : '')
     + (facts.length ? `<p class="wc-facts">${facts.join(' · ')}</p>` : '')
     + (night ? '' : `<ul class="wc-goals wc-goals-stars" aria-label="Stern-Ziele">${starGoals}</ul>`)
     + (nm ? `<ul class="wc-goals wc-goals-badges" aria-label="Abzeichen im Albtraum${nm.bestWave > 0 ? `, beste Welle ${nm.bestWave}` : ''}">${badgeGoals}</ul>` : '')
@@ -1078,6 +1078,15 @@ export function mountStartScreen(root, opts) {
     lockedSeen = null;
     dissolve.clear();
     build();
+    if (act !== 2) return;
+    selected = world.next ?? selected; // Akt II beginnt nicht am ersten Ort von Akt I
+    mark();
+    showNightDue();
+  }
+  // B-332: ausstehende Tafel aus Akt II (nach dem ersten Albtraum-Sieg), danach bleibt die Karte
+  function showNightDue() {
+    const due = opts.storyAllowed?.() ? dueStory(progress, viewOpts.allOpen, 2) : null;
+    if (due) tell(due, () => placeBtn(selected)?.focus({ preventScroll: true }));
   }
   for (const b of actBtns) b.addEventListener('click', () => setAct(Number(b.dataset.act)));
   function mark() {
@@ -1115,7 +1124,7 @@ export function mountStartScreen(root, opts) {
     if (!t) return;
     if (t.matches('.wc-close')) closeCard();
     else if (t.matches('.book-play')) pick(selected, act === 2 ? 'nightmare' : 'normal');
-    else if (t.matches('.wc-story')) tell(readStory(progress, selected), () => cardEl.querySelector('.wc-story')?.focus({ preventScroll: true }));
+    else if (t.matches('.wc-story')) tell(readStory(progress, selected, act), () => cardEl.querySelector('.wc-story')?.focus({ preventScroll: true }));
     else if (t.matches('.world-nightmare')) { opts.onBookOpen?.('nightmare'); pick(selected, 'nightmare'); }
     else if (t.matches('.book-endless')) pick(selected, 'endless', { resume: !!cardOf(selected)?.endless?.resume });
     else if (t.matches('.book-new')) pick(selected, 'endless', { resume: false });
@@ -1129,9 +1138,9 @@ export function mountStartScreen(root, opts) {
       if (mode === 'endless') opts.onPick(id, mode, extra);
       else opts.onPick(id, mode);
     };
-    // B-311d: vor dem ersten Start eines Orts erzählt Alva
+    // B-311d: vor dem ersten Start eines Orts die Story-Tafel (B-332: auch vor dem ersten Albtraum)
     const go = () => {
-      const intro = mode === 'normal' && opts.storyAllowed?.() ? beforeStory(progress, id) : null;
+      const intro = mode !== 'endless' && opts.storyAllowed?.() ? beforeStory(progress, id, mode === 'nightmare' ? 2 : 1) : null;
       if (intro) tell(intro, start);
       else start();
     };
@@ -1146,12 +1155,12 @@ export function mountStartScreen(root, opts) {
     onSkip: () => endStory(),
     onNext: () => {
       if (nextStoryPage(story)) { storyView.showLine(storyLine(story)); return; }
-      const { id, moment, done } = story;
+      const { id, moment, done, act: storyAct } = story;
       if (done === 'Zur Karte') closeCard({ focus: false }); // der Knopf verspricht die Karte
       endStory();
       if (moment === 'read') {
-        opts.onStorySeen?.({ id, moment: 'before' }); // gerade gelesen: die Anfangs-Tafel nicht gleich nochmal
-        pick(id, 'normal');
+        opts.onStorySeen?.({ id, moment: 'before', act: storyAct }); // gerade gelesen: die Anfangs-Tafel nicht gleich nochmal
+        pick(id, storyAct === 2 ? 'nightmare' : 'normal');
       }
     },
     reducedMotion: () => !!stillQuery?.matches,
@@ -1204,10 +1213,9 @@ export function mountStartScreen(root, opts) {
     build();
     root.scrollTop = 0;
     if (cardOpen) openCard(selected);
-    if (act === 2) return;
+    if (act === 2) { showNightDue(); return; }
     const turn = canEnterActTwo(progress, open) ? null : turnStory(progress);
     const showTurn = () => tell(turn, () => {
-      selected = world.places.find((place) => place.type === 'route').id;
       setAct(2);
       placeBtn(selected)?.focus({ preventScroll: true });
     });

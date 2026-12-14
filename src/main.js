@@ -17,7 +17,7 @@ import { unlockAudio, setSoundOn, setVolumes, playSound, updateMusic } from './a
 import { createKeyCode, createTapCode, loadSecretOpen, saveSecretOpen } from './secret.js';
 import { setEnemySkin, skinSet } from './skins.js';
 import { inSkinWindow, availableSkins, unlockSkinsForWin, nextSkin, chosenSkin, saveChosenSkin } from './skin-switch.js';
-import { setNightmareOpenAll, loadProgress, saveProgress, recordResult, isSiteOpen, newlyOpenedSites, isNightmareUnlocked, canEnterActTwo, actTwoTurnPending, markActTwoSeen, nightmareResultLines, nightmareProgress, mapProgress, starText, resultLines, siteStartMap, siteAfterResult, starsFor, MAP_ORDER, endlessProgress, endlessUnlocked, recordEndlessBadge, markPlayed, markTowerBuilt, towerHintVisible, markTutorialDone, markStorySeen, markStoryDue } from './progress.js';
+import { setNightmareOpenAll, loadProgress, saveProgress, recordResult, isSiteOpen, newlyOpenedSites, isNightmareUnlocked, canEnterActTwo, actTwoTurnPending, markActTwoSeen, nightmareResultLines, nightmareProgress, mapProgress, starText, resultLines, siteStartMap, siteAfterResult, starsFor, MAP_ORDER, endlessProgress, endlessUnlocked, recordEndlessBadge, markPlayed, markTowerBuilt, towerHintVisible, markTutorialDone, markStorySeen, hasNightmareWin, markStoryDue } from './progress.js';
 import { dueStory } from './story-talk.js'; // B-311d
 import { saveRun, loadRun, clearRun, hasRun, markWaveStarted } from './endless-save.js';
 import { mountStartScreen, mountCosmeticsMenu, endView, starsHtml, STAR_COUNT, nightmareWinView, nightmareLoseView, loseRingSvg, mapSelectOptions, mapSelectValue, parseMapSelectValue, endlessResultLines, endlessMilestoneText, confirmLeaveText } from './screens.js';
@@ -28,7 +28,7 @@ import { createBossBars } from './boss-bar.js';
 import { nmWoodKind, nmWoodDeco, nmPlaquePlacement } from './nm-wood.js';
 import { tutorialEligible, tutorialActive, startTutorial, endTutorial, advanceTutorial, tutorialAllows, tutorialLine, tutorialTarget } from './tutorial.js'; // B-329a
 import { mountTutorialView, preloadFigures, endAlva } from './tutorial-view.js';
-import { openTalk, nextTalkPage, closeTalk, talkLine, loadAlvaOn, saveAlvaOn, endLine } from './alva-talk.js'; // B-329b
+import { openTalk, nextTalkPage, closeTalk, talkLine, loadAlvaOn, saveAlvaOn, endLine, alvaAway, alvaVoice } from './alva-talk.js'; // B-329b
 import { ringRadius, tileCenterPx, ringCenter, infoOnLeft, pickTower, buildRingView, towerRingView } from './ring-menu.js';
 
 const canvas = document.getElementById('game');
@@ -303,7 +303,7 @@ function syncEndAlva() {
   over.classList.toggle('has-alva', show);
   const node = over.querySelector(':scope > .alva-end');
   if (!show) node?.remove();
-  else if (!node) over.append(endAlva(endWords));
+  else if (!node) over.append(endAlva({ ...endWords, speaker: alvaVoice(alvaAway(progress, state.mode)) })); // B-332
 }
 // Neues Spiel: Einstieg starten, falls er zu Karte, Modus und Spielstand passt
 function newTutorial() {
@@ -861,7 +861,7 @@ const startScreen = mountStartScreen($('start-screen'), {
   mapsOpen: MAPS_OPEN,
   endlessReady: ENDLESS_READY,
   storyAllowed, // B-311d
-  onStorySeen: (told) => { if (markStorySeen(progress, told.id, told.moment)) saveProgress(getStorage(), progress); },
+  onStorySeen: (told) => { if (markStorySeen(progress, told.id, told.moment, told.act)) saveProgress(getStorage(), progress); },
   onActTwoSeen: () => { if (markActTwoSeen(progress)) saveProgress(getStorage(), progress); },
   currentMap: (act) => (TEST_MODE || act === 2 ? state.mapId : siteStartMap(progress, MAPS_OPEN)),
   // Rückfrage nur, wenn schon gespielt wurde und das Spiel noch läuft
@@ -890,10 +890,13 @@ const startScreen = mountStartScreen($('start-screen'), {
   },
 });
 $('to-maps').addEventListener('click', () => startScreen.show(true));
+// B-332: nach einem Albtraum-Sieg steht eine Tafel aus Akt II aus
+const nightStoryWaits = () => state.mode === 'nightmare' && storyAllowed() && !!dueStory(progress, MAPS_OPEN, 2);
 // B-311d: steht nach dem ersten Sieg eine Story-Tafel aus, führt „Weiter“ über die Weltkarte
 $('restart').addEventListener('click', () => {
-  if (state.status === 'won' && state.mode === 'normal'
-      && ((!canEnterActTwo(progress, MAPS_OPEN) && actTwoTurnPending(progress)) || (storyAllowed() && dueStory(progress)))) startScreen.show(true);
+  if (state.status === 'won' && ((state.mode === 'normal'
+      && ((!canEnterActTwo(progress, MAPS_OPEN) && actTwoTurnPending(progress)) || (storyAllowed() && dueStory(progress))))
+      || nightStoryWaits())) startScreen.show(true);
   else restart();
 });
 // Kartenauswahl aus dem HUD (Home-Knopf, pausiert ein laufendes Spiel); „Zurück zum Spiel“ oder Esc kehrt ins pausierte Spiel zurück
@@ -1747,6 +1750,7 @@ function saveResult() {
   const badgeInfo = state.mode === 'nightmare'
     ? { goldOk: checkGoldCondition(state, state.mapId).ok, maxLives: maxLives(state), noLoss: !(state.track?.livesLost > 0) }
     : {};
+  const firstNightWin = state.mode === 'nightmare' && state.status === 'won' && !hasNightmareWin(progress, state.mapId);
   const snapshot = structuredClone(progress); // B-311c: für „neu aufgegangene Orte“ (recordResult verändert progress)
   const res = recordResult(progress, { mapId: state.mapId, status: state.status, wave: state.wave, lives: state.lives, mode: state.mode, ...badgeInfo });
   skinReward = '';
@@ -1755,11 +1759,12 @@ function saveResult() {
     if (fresh.length) { skinReward = `Neue Belohnung freigeschaltet: Gegner-Skins${fresh.length === 1 ? ` „${skinSet(fresh[0])?.name ?? fresh[0]}“` : ''}`; refreshSkins(); }
   }
   if (state.mode === 'nightmare') { // B-182: Albtraum bleibt auf der Karte, Normal-Stand unberührt
+    if (firstNightWin) markStoryDue(progress, state.mapId, 2); // B-332
     saveProgress(getStorage(), progress);
     resultText = nightmareResultLines(progress, state.mapId, res, nightmareBefore);
     winView = state.status === 'won' ? nightmareWinView(progress, state.mapId, res) : null; // B-184
     loseView = state.status === 'lost' ? nightmareLoseView(progress, state.mapId, { wave: state.wave, lives: state.lives, maxLives: maxLives(state) }) : null; // B-192
-    $('restart').textContent = loseView ? 'Nochmal versuchen' : 'Neues Spiel';
+    $('restart').textContent = loseView ? 'Nochmal versuchen' : nightStoryWaits() ? 'Weiter' : 'Neues Spiel';
     $('to-maps').textContent = winView || loseView ? 'Kartenauswahl' : 'Karten';
     return;
   }

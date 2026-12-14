@@ -381,3 +381,15 @@ Sieg auf der Event-Karte im Zeitfenster schaltet den Satz dauerhaft frei (`SKIN_
 - Freischaltung: Albtraum-Siege öffnen den jeweils nächsten Hauptort. Bereits erspielte Abzeichen zählen weiter. Bonusorte mit Albtraum sind nach der Wende spielbar, sobald sie in Akt I offen sind. Die Drei-Sterne-Regel entfällt.
 - Akzeptanzkriterien: Akt II bleibt bis zum Dialog verborgen und gesperrt. Der Übergang wird gespeichert. Freischaltung und alte Spielstände per Node- und Browser-Test prüfen. Spieltest auf dem Testserver, Mensch entscheidet Live.
 
+
+### B-331: Akt II ist der Rückweg
+- Status: im PR (14.12.), Spieltest und Freigabe für Live beim Menschen.
+- Aufwand: S
+- Idee: Akt II läuft den Weg zurück: Pirateninseln, Küstenwache, Zwergenmine, Erntefest, Nachtfriedhof, Wiese, Eiswelt, Vulkan (`docs/design/briefs/akt-2-story.md`). Akt I unverändert.
+- Akzeptanzkriterien: Freischaltung und Wegzeichnung in Akt II folgen der neuen Reihenfolge (Node-Test); bereits gewonnene Albtraum-Orte bleiben offen.
+
+### B-332: Akt II: Story-Tafeln, Alva fehlt
+- Status: im PR (14.12.), Spieltest und Freigabe für Live beim Menschen.
+- Aufwand: M
+- Idee: Texte aus `docs/design/briefs/akt-2-story.md` als Tafeln in Akt II (vor dem ersten Albtraum-Start, nach dem ersten Albtraum-Sieg, Abschluss und Fest nach dem Vulkan). Alva fehlt nach dem Nachtfriedhof bis zum Vulkansieg.
+- Akzeptanzkriterien: jede Tafel nur einmal automatisch, gespeichert, überspringbar, am Ort nachlesbar (Node-Test); alte Spielstände laden; keine Ersatzbilder mit falschem Ausdruck.

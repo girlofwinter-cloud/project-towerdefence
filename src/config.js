@@ -1973,16 +1973,17 @@ export const MAP_BOOK_MAX = 5; // ist ein Buch voll, beginnt ein neues
 // B-311b: Orte der Weltkarte; Freischaltung Ort für Ort (progress.js: isSiteOpen).
 // type 'route' = Hauptweg in dieser Reihenfolge, 'event' = immer offen, 'special' = offen ab bonusAfter gewonnenen Route-Orten.
 // keepPlate = Schild rückt nach innen, wenn es sonst über den rechten Rand oder die Knopfspalte (sideCol) ragt.
+// night (B-331): Platz des Orts auf dem Hauptweg von Akt II (kleinste Zahl zuerst); Akt I läuft in der Reihenfolge unten.
 // B-311c (Bauvorlage Start-Weltkarte): at = Anker in Szene-Koordinaten, patch = Plattenradius [rx, ry], scale = Maßstab der Miniatur.
 export const WORLD_ROUTE = [
-  { map: 'meadow', type: 'route', at: [1180, 540], patch: [118, 56], scale: 1 },
-  { map: 'ice', type: 'route', at: [860, 270], patch: [118, 56], scale: 1 },
-  { map: 'volcano', type: 'route', at: [1390, 200], patch: [118, 56], scale: 1 },
-  { map: 'graveyard', type: 'route', at: [1790, 340], patch: [118, 56], scale: 1 },
-  { map: 'fork', type: 'route', at: [1760, 650], patch: [118, 56], scale: 1 },
-  { map: 'mine', type: 'route', at: [1030, 790], patch: [118, 56], scale: 1 },
-  { map: 'coast', type: 'route', at: [700, 600], patch: [118, 56], scale: 1 },
-  { map: 'pirates', type: 'route', at: [520, 320], patch: [96, 46], scale: 1 },
+  { map: 'meadow', type: 'route', night: 6, at: [1180, 540], patch: [118, 56], scale: 1 },
+  { map: 'ice', type: 'route', night: 7, at: [860, 270], patch: [118, 56], scale: 1 },
+  { map: 'volcano', type: 'route', night: 8, at: [1390, 200], patch: [118, 56], scale: 1 },
+  { map: 'graveyard', type: 'route', night: 5, at: [1790, 340], patch: [118, 56], scale: 1 },
+  { map: 'fork', type: 'route', night: 4, at: [1760, 650], patch: [118, 56], scale: 1 },
+  { map: 'mine', type: 'route', night: 3, at: [1030, 790], patch: [118, 56], scale: 1 },
+  { map: 'coast', type: 'route', night: 2, at: [700, 600], patch: [118, 56], scale: 1 },
+  { map: 'pirates', type: 'route', night: 1, at: [520, 320], patch: [96, 46], scale: 1 },
   { map: 'xmas', type: 'event', at: [500, 740], patch: [86, 40], scale: 1 },
   { map: 'race', type: 'special', bonusAfter: 3, at: [1888, 848], patch: [92, 44], scale: 0.76 }, // Grand-Prix-Insel
   { map: 'manta', type: 'special', bonusAfter: 6, at: [1944, 196], keepPlate: true, patch: [44, 24], scale: 0.62 }, // Manta-Bucht im Nordosten
@@ -2008,7 +2009,9 @@ export const ALVA = { mood: 'besorgt', storageKey: 'td-alva', defaultOn: true,
   // Spielende (Textwahl): Sieg „knapp“ bis closeLives Leben; Niederlage früh bis earlyShare der Wellen, spät über lateShare
   end: { closeLives: 3, earlyShare: 1 / 3, lateShare: 2 / 3 },
   // B-311d Story-Tafeln: höchstens pageMax Zeichen je Seite (Sprachbox), Ausdruck je Anlass
-  story: { pageMax: 200, mood: { before: 'besorgt', after: 'jubelnd', read: 'freundlich' } } };
+  story: { pageMax: 200, mood: { before: 'besorgt', after: 'jubelnd', read: 'freundlich' } },
+  // B-332: Akt II, Alva fehlt von Anfang an bis zum Albtraum-Sieg auf until
+  away: { until: 'volcano' } };
 // B-313: Erststart-Hinweis am Bauplatz (reine Optik, Maße in Canvas-px; fontCompact für Touch, dort ist der Canvas verkleinert)
 export const TOWER_HINT = {
   font: 20, fontCompact: 28, pad: 12, gap: 14, radius: 12, line: 3, tail: 9,
