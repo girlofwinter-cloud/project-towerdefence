@@ -1,11 +1,11 @@
 // Verbindet Spiel-Logik, Rendering und Bedienung (DOM, Maus, Tastatur).
-import { SNOW_LIGHT, BADGE_TIERS, BOSS_BAR, TILE, FRAME_MARGIN, VIEW_WIDTH, VIEW_HEIGHT, PAINTED_STYLE, FIGURE_STYLE, SHOP_CARD, TOWER_TYPES, MAX_WAVES, MAPS, SPEED_STEPS, TARGET_MODES, MAX_SUBSTEP, LOW_LIVES, ABILITIES, ICON, VIEW_FIT, COIN_BURST, HUD_BAR, SOUND, meteorText, ENDLESS_RELEASED, ALL_MAPS_OPEN, TUTORIAL, SKIN_SWITCH, MAP_SKINS, WORLD_ROUTE, TOP_BAR } from './config.js';
+import { BADGE_TIERS, BOSS_BAR, TILE, FRAME_MARGIN, VIEW_WIDTH, VIEW_HEIGHT, PAINTED_STYLE, FIGURE_STYLE, SHOP_CARD, TOWER_TYPES, MAX_WAVES, MAPS, SPEED_STEPS, TARGET_MODES, MAX_SUBSTEP, LOW_LIVES, ABILITIES, ICON, VIEW_FIT, COIN_BURST, HUD_BAR, SOUND, meteorText, ENDLESS_RELEASED, ALL_MAPS_OPEN, TUTORIAL, SKIN_SWITCH, MAP_SKINS, WORLD_ROUTE, TOP_BAR } from './config.js';
 import {
   createGame, stepGame, togglePause, buildTower, upgradeTower, sellTower, setTargetMode, startWave, setAutoWave,
   useAbility, abilityCooldownLeft, abilityMaxUses, canBuild, towerAt, towerStats, masterInfo, checkGoldCondition, maxLives,
 } from './game.js';
 import { chooseBonus, abilityCooldown } from './game.js'; // B-236: Bonus-Wahl im Endlos-Modus
-import { onSnow, renderView, drawTower, paintedStatus, paintedImage, setPaintedExtent, flagBoxes, drawSideMotion, setFlagCompact, loadingFill } from './render.js';
+import { renderView, drawTower, paintedStatus, paintedImage, setPaintedExtent, flagBoxes, drawSideMotion, setFlagCompact, loadingFill } from './render.js';
 import { drawEnemyIcon } from './render-enemies.js';
 import { abilityView, overheatNote, startButtonView, waveHudView, waveWarningView, wavePlaqueView, supplyText, topBarLayout, waveBannerStep, bannerSpot, bannerAreas, waveProgress, loadAutoWave, saveAutoWave, goldGoalView, goldMissedText } from './hud.js';
 import { bonusCardsView } from './hud.js'; // B-236
@@ -119,7 +119,6 @@ function drawBackdrop() {
   }
   const W = img.canvas.width, H = img.canvas.height;
   backdrop.width = W; backdrop.height = H;
-  if (img.under) img.under(b); // B-291: Szene mit eigenem Meer (Wasser im Bild durchsichtig)
   b.drawImage(img.canvas, 0, 0);
   // Nach außen leicht dunkler: ab der Canvas-Kante von 0 bis sideZone.darken am Bildrand
   const dark = img.look === 'nightmare' ? 0 : PAINTED_STYLE.sideZone.darken; // B-194: im Albtraum keine Abdunklung
@@ -152,16 +151,14 @@ function darkenSides(b, { l, t, w, h, W, H, dark }) {
   side(0, t, 0, 0, l, 0, w, t);
   side(0, t + h, 0, H, l, t + h, w, H - t - h);
 }
-// Bewegung (Fahnen, Publikum, Rotor …) auch in den Seitenzonen zeichnen; unter dem Canvas verdeckt, daher nur die Ränder leeren
+// Bewegung (Fahnen, Publikum, Rotor …) auch in den Seitenzonen zeichnen. Die ganze Ebene leeren, auch unter dem Canvas:
+// sonst summieren sich dort durchsichtige Figuren (Nebel) von Frame zu Frame und bluten an der Canvas-Kante als Naht durch
 function drawSideZoneMotion() {
   const S = sideFor;
   if (!S) return;
   const b = sideMotion.getContext('2d');
   b.setTransform(1, 0, 0, 1, 0, 0);
-  b.clearRect(0, 0, S.W, S.t);
-  b.clearRect(0, S.t + S.h, S.W, S.H - S.t - S.h);
-  b.clearRect(0, S.t, S.l, S.h);
-  b.clearRect(S.l + S.w, S.t, S.W - S.l - S.w, S.h);
+  b.clearRect(0, 0, S.W, S.H);
   const k = S.w / VIEW_WIDTH; // Geräte-px je Canvas-Einheit
   b.setTransform(k, 0, 0, S.h / VIEW_HEIGHT, S.l + FRAME_MARGIN * k, S.t + FRAME_MARGIN * (S.h / VIEW_HEIGHT));
   b.save();
@@ -665,8 +662,6 @@ function placeRing(el, col, row) {
   el.style.setProperty('--dx', px(p.x - c.x));
   el.style.setProperty('--dy', px(p.y - c.y));
   el.classList.toggle('info-left', infoOnLeft(c.x, bounds.left, bounds.right));
-  // B-291: auf Schnee heller Hof statt ink (sieht sonst wie Schmutz aus)
-  if (onSnow(state, ui)) el.style.setProperty('--ring-yard', SNOW_LIGHT.ringYard); else el.style.removeProperty('--ring-yard');
 }
 
 function flash(msg, kind = 'error', ttl = 2) {

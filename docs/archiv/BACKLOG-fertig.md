@@ -706,3 +706,8 @@ Reihenfolge: B-287a, dann B-287b und B-287c (ein Block möglich). Bauvorlage: `d
 - Akzeptanz: jede Karte klar eigener Charakter; Wellen 1-5 unverändert; Mensch testet.
 - Wiese bleibt klassisch (Mensch 13.12.).
 - Tests: je Karte per Schleife über MAPS.
+
+### B-333: Akt II: Pirateninseln "Die Nacht der Entführung" einbauen
+- Status: fertig (14.12.; Mensch: merge bei grüner CI ohne vorherigen Testserver-Spieltest)
+- Idee: Bauvorlage `docs/design/elemente/Karte-Pirateninseln-Akt2.md`, Export `docs/design/export/piraten-akt2/` ersetzen die "Eisige Nordsee"; neue Hindernisse (5,8), (11,12), (15,4), (15,12) als `nightmareObstacles`.
+- Akzeptanzkriterien: Akt II zeigt die neue Szene mit Bewegung; Akt I unverändert; die Nordsee-Zähltests in `tests/painted.test.js` werden ersetzt (im PR genannt); Desktop und Handy angesehen; Spieltest auf dem Testserver, Mensch entscheidet Live.

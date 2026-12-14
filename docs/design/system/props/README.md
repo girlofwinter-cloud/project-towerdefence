@@ -29,8 +29,8 @@ Wiederkehrende Formen der Karten als benannte Teile. Quelle im Spiel: `src/props
 | `schneeinsel` | 0 0 120 76 | 60 60 | - | `ice`, `pebble` | neu, Eis-Gruppe (Insel mit Kiesel-Ring) |
 | `eisscholle` | 0 0 70 44 | 35 34 | - | `ice` | Eis-Gruppe, Muster der Eisplatten aus der Pirateninseln-Albtraum-Szene |
 | `eisschiff` | 0 0 120 100 | 60 88 | - | `ice`, `bridge` | neu, Eis-Gruppe (festgefroren) |
-| `eisloch` | -28 -22 56 44 | 0 0 (Mitte) | - | `ice`, `deep` | PIRATES_NM_WHIRL (Augen ohne Drehung) |
-| `orca` | -30 -30 60 50 | 0 0 (Anker) | - | `orca`, `ice` | PIRATES_NM_ORCA (ohne Fontäne) |
+| `eisloch` | -28 -22 56 44 | 0 0 (Mitte) | - | `ice`, `deep` | früheres PIRATES_NM_WHIRL (B-291, durch B-333 abgelöst) |
+| `orca` | -30 -30 60 50 | 0 0 (Anker) | - | `orca`, `ice` | früheres PIRATES_NM_ORCA (B-291, durch B-333 abgelöst) |
 
 Die Pirateninseln-Szenen (`src/scenes/pirates*.js`) bleiben unverändert eingebrannt; Palme, Kringel und Eis-Teile sind zusätzliche Symbole für neue Karten.
 Nutzen für die Eiswelt: `tanne@schnee`, `fels@schnee` und `kristall` sind dieselben Zeichnungen wie dort (PINE/ROCK mit Schnee), nur Palette; `schneeinsel`, `eisscholle`, `eisschiff`, `eisloch`, `orca` sind für künftige Eis-Karten.

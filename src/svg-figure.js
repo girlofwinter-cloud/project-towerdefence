@@ -30,11 +30,8 @@ export const GRADIENTS = {
   // B-298: Meer der Küstenwache oben -> unten im Abendrot (map-dusk-sea-1 -> -2 bei 55 % -> -3)
   'coast-sea': { type: 'linear', x1: 0, y1: 0, x2: 0, y2: 1, stops: [[0, '#f9a64e'], [0.55, '#e0683e'], [1, '#b3353c']] },
   'coast-sea-ghost': { type: 'linear', x1: 0, y1: 0, x2: 0, y2: 1, stops: [[0, '#0d3440'], [0.55, '#082436'], [1, '#040f22']] }, // B-299 Geisterflotte (map-ghost-sea)
-  // B-291: Pirateninseln im Albtraum: Meer (map-pirate-nm-sea-1 -> map-pirate-nm-sea-2), Polarlicht-Saum oben
-  // (map-pirate-nm-aurora-1 -> -3 -> -2) und Schleier (map-pirate-nm-aurora-2)
-  'pirate-sea-nm': { type: 'linear', x1: 0, y1: 0, x2: 0, y2: 1, stops: [[0, '#4a90b8'], [1, '#235a86']] },
-  'pirate-aurora-sky': { type: 'linear', x1: 0, y1: 1, x2: 0, y2: 0, stops: [[0, 'rgba(142,255,192,0.95)'], [0.5, 'rgba(111,224,208,0.45)'], [1, 'rgba(208,164,255,0)']] },
-  'pirate-aurora-veil': { type: 'linear', x1: 0, y1: 1, x2: 0, y2: 0, stops: [[0, 'rgba(208,164,255,0.9)'], [1, 'rgba(208,164,255,0)']] },
+  // B-333: Meer der Pirateninseln in Akt II oben -> unten (map-pirate-ghost-sea-1 -> -2 bei 55 % -> -3)
+  'pirate-ghost-sea': { type: 'linear', x1: 0, y1: 0, x2: 0, y2: 1, stops: [[0, '#1b1544'], [0.55, '#0e1236'], [1, '#060a22']] },
   // B-185: goldene Türme (Werte in GOLD_TOWER_STYLE, config.js), Tausch per GOLD_TOWER_STYLE.grads
   ...GOLD_TOWER_STYLE.gradients,
   // B-190: Randlicht hinter Gegnern im Albtraum, je Stil (Farbe nm-rim-<stil>, Werte in config.js)

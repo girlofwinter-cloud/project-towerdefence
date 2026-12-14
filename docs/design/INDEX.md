@@ -134,7 +134,7 @@ Format: `.claude/skills/design/bauvorlage-format.md`. Eine Zeile je Datei (Über
 | Karte-Nachtfriedhof-Albtraum | (B-216): Albtraum-Optik für `graveyard`, glühende Gruft-Tore, rote Augen im Wald, Glutrisse, violetter Nebel |
 | Karte-Nachtfriedhof-B | (Variante B "Gräberallee, Moorpfad"): Neugestaltung von `graveyard` normal und Albtraum, nur Zeichnen |
 | Karte-Nachtfriedhof | (B-212): neue Karte `graveyard`, dunkles Moor bei Nacht mit zwei Friedhöfen, aus denen Skelett-Trupps kommen |
-| Karte-Pirateninseln-Albtraum | (B-291): Pirateninseln im Albtraum, Variante B „Eisige Nordsee“, als fertige Szene-SVG plus bewegte Figuren |
+| Karte-Pirateninseln-Albtraum | ABGELÖST durch B-333 (Karte-Pirateninseln-Akt2). (B-291): Pirateninseln im Albtraum, Variante B „Eisige Nordsee“, als fertige Szene-SVG plus bewegte Figuren |
 | Karte-Pirateninseln | (B-289): gemalter Look der Karte Pirateninseln, Stil A "Comic, verspielt", als fertige Szene-SVG |
 | Karte-Rennstrecke-Rennleitung | Karte-Rennstrecke-Rennleitung: Rennleitung im rechten Rand des Grand-Prix-Rings neu gezeichnet; Leitplanken rechts und unten entfallen |
 | Karte-Rennstrecke | Karte-Rennstrecke: neue Karte `race`, Grand-Prix-Ring: Asphaltstrecke mit Curbs, Startaufstellung und Zielbogen auf dem Wiesenboden, Tribüne |

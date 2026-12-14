@@ -2,7 +2,7 @@
 
 Erzeugt aus `tokens.json` mit `node scripts/design-tokens.mjs`. Nicht von Hand ändern.
 
-## Farben (664)
+## Farben (660)
 
 | Token | Wert | Verwendung |
 |---|---|---|
@@ -294,18 +294,6 @@ Erzeugt aus `tokens.json` mit `node scripts/design-tokens.mjs`. Nicht von Hand �
 | `race-night-lamp-hi` | `#ffd0c8` | Karte Grand-Prix-Ring Albtraum (B-279): Glanzpunkt der Ampel-Lampen. |
 | `race-night-haze` | `#d8e0e8` | Karte Grand-Prix-Ring Albtraum (B-280): Dunstbänke im Flutlicht (Bewegung fog, Deckkraft 0,10 bis 0,16). |
 | `race-night-halo` | `rgba(255,243,210,0.55)` | Karte Grand-Prix-Ring Albtraum (B-280): Randschein um Türme und Gegner (cream, Deckkraft 0,55), vorberechnet je Sprite. |
-| `manta-night-ground` | `#0f2140` | Karte Manta Bay Albtraum (B-326): Boden (Wiese darüber #1d4558, #163650, #102842). |
-| `manta-night-water` | `#0b2a4a` | Karte Manta Bay Albtraum (B-326): Wasser (Verlauf #0c3a62, #081d38). |
-| `manta-night-asphalt` | `#2f3557` | Karte Manta Bay Albtraum (B-326): Untergrund der Fahrbahn (im Lichtkorridor zeigt sie die Tagfarbe). |
-| `manta-night-gold` | `#ffbd36` | Karte Manta Bay Albtraum (B-326): Gold der Lichter, Ketten, Feuerwerk. |
-| `manta-night-teal` | `#4de6cb` | Karte Manta Bay Albtraum (B-326): Neon-Kanten und Lichter Türkis (Meeresleuchten #35f0d8). |
-| `manta-night-pink` | `#ff4fa3` | Karte Manta Bay Albtraum (B-326): Neon und Lichter Pink. |
-| `manta-night-light` | `#fff8dc` | Karte Manta Bay Albtraum (B-326): Lampenkern, Blitze, Scheinwerfer. |
-| `manta-night-ink` | `#0a1226` | Karte Manta Bay Albtraum (B-326): Kontur. |
-| `manta-night-shade` | `#02040f` | Karte Manta Bay Albtraum (B-326): Schatten über dem gemalten Bild (0,56; Leute-Zonen zusätzlich 0,18; Loch 0,96). |
-| `manta-night-flood` | `#fff1c4` | Karte Manta Bay Albtraum (B-326): Strahl der Flutlichtmasten und Leute-Kegel. |
-| `manta-night-wash` | `#fff3d2` | Karte Manta Bay Albtraum (B-326): Waschlicht auf Fahrbahn (0,015) und Boxengasse (0,02). |
-| `manta-night-surf` | `#8ff7ea` | Karte Manta Bay Albtraum (B-326): Brandungsstriche (Meeresleuchten, ersetzt #fffef1). |
 | `nm-graveyard-mud-core` | `#1a0e14` | Karte Nachtfriedhof B (B-246): Albtraum: Moorweg Fläche (Entwurf #2a1a20, dunkler gesetzt: Kontrast zu nm-graveyard-2 1,51:1). |
 | `nm-graveyard-mud-wet` | `#0c060a` | Karte Nachtfriedhof B (B-246): Albtraum: nasse Spurrinnen. |
 | `nm-graveyard-mud-clod` | `#5a3a40` | Karte Nachtfriedhof B (B-246): Albtraum: Erdklumpen-Striche. |
@@ -637,18 +625,18 @@ Erzeugt aus `tokens.json` mit `node scripts/design-tokens.mjs`. Nicht von Hand �
 | `pirate-star` | `#ff9a5a` | Karte Pirateninseln (B-289, Szene src/scenes/pirates-scene.js): Seestern. |
 | `pirate-bottle` | `#9fd8c4` | Karte Pirateninseln (B-289, Szene src/scenes/pirates-scene.js): Flaschenpost. |
 | `pirate-flower` | `#ffd36a` | Karte Pirateninseln (B-289, Szene src/scenes/pirates-scene.js): Blüten auf den Inseln. |
-| `map-pirate-nm-sea-1` | `#4a90b8` | Karte Pirateninseln im Albtraum (B-291, Szene src/scenes/pirates-nightmare-scene.js): Meer oben (Verlauf pirate-sea-nm, src/svg-figure.js). |
-| `map-pirate-nm-sea-2` | `#235a86` | Karte Pirateninseln im Albtraum (B-291, Szene src/scenes/pirates-nightmare-scene.js): Meer unten (Verlauf pirate-sea-nm). |
-| `map-pirate-nm-snow` | `#f5f8fc` | Karte Pirateninseln im Albtraum (B-291, Szene src/scenes/pirates-nightmare-scene.js): Schnee auf den Inseln (statt map-meadow-2), verschneite Palmen und Büsche, Orca-Fleck. |
-| `map-pirate-nm-snow-shadow` | `#d2e2ef` | Karte Pirateninseln im Albtraum (B-291, Szene src/scenes/pirates-nightmare-scene.js): Schneeschatten-Flecken (statt map-meadow-1). |
-| `map-pirate-nm-tuft` | `#7f9bb3` | Karte Pirateninseln im Albtraum (B-291, Szene src/scenes/pirates-nightmare-scene.js): Halme/Palmwedel-Linien (statt map-meadow-3), Kontur der Schneeflocken. |
-| `map-pirate-nm-shore` | `#9fadba` | Karte Pirateninseln im Albtraum (B-291, Szene src/scenes/pirates-nightmare-scene.js): Kiesel-Ufer (statt water-sand): bebaubar = weiß mit grauem Kiesel-Ring. |
-| `map-pirate-nm-shore-light` | `#c4ced8` | Karte Pirateninseln im Albtraum (B-291, Szene src/scenes/pirates-nightmare-scene.js): helle Kiesel (statt map-pirate-sand-light). |
-| `map-pirate-nm-ice` | `#eef8fd` | Karte Pirateninseln im Albtraum (B-291, Szene src/scenes/pirates-nightmare-scene.js): Eis-Oberseite, Eissaum (statt map-pirate-shallow), Eiszapfen. |
-| `map-pirate-nm-ice-edge` | `#8cc0da` | Karte Pirateninseln im Albtraum (B-291, Szene src/scenes/pirates-nightmare-scene.js): Schollenkante/Dicke. |
-| `map-pirate-nm-ice-shade` | `#a9d2e6` | Karte Pirateninseln im Albtraum (B-291, Szene src/scenes/pirates-nightmare-scene.js): Risse, Schattenfacette der Schollen. |
-| `map-pirate-nm-snow-ground-shadow` | `#9ab8d0` | Karte Pirateninseln im Albtraum (B-291, Szene src/scenes/pirates-nightmare-scene.js): Bodenschatten von Schneemann und Iglu. |
-| `map-pirate-nm-whirl` | `#1c4a6e` | Karte Pirateninseln im Albtraum (B-291, Szene src/scenes/pirates-nightmare-scene.js): Eisloch-Strudel, Iglu-Tür, Fahnentuch. |
+| `map-pirate-ghost-sea-1` | `#1b1544` | Karte Pirateninseln Akt II "Die Nacht der Entführung" (B-333, Szene src/scenes/pirates-nightmare-scene.js): Meer oben (Verlauf pirate-ghost-sea, src/svg-figure.js). |
+| `map-pirate-ghost-sea-2` | `#0e1236` | Karte Pirateninseln Akt II "Die Nacht der Entführung" (B-333, Szene src/scenes/pirates-nightmare-scene.js): Meer Mitte. |
+| `map-pirate-ghost-sea-3` | `#060a22` | Karte Pirateninseln Akt II "Die Nacht der Entführung" (B-333, Szene src/scenes/pirates-nightmare-scene.js): Meer unten. |
+| `map-pirate-ghost-foam` | `#cbd2ff` | Karte Pirateninseln Akt II "Die Nacht der Entführung" (B-333, Szene src/scenes/pirates-nightmare-scene.js): Brandung. |
+| `map-pirate-ghost-shallow` | `#2c3270` | Karte Pirateninseln Akt II "Die Nacht der Entführung" (B-333, Szene src/scenes/pirates-nightmare-scene.js): Flachwasser. |
+| `map-pirate-ghost-rim` | `#3a4256` | Karte Pirateninseln Akt II "Die Nacht der Entführung" (B-333, Szene src/scenes/pirates-nightmare-scene.js): Inselrand. |
+| `map-pirate-ghost-land` | `#1e2a34` | Karte Pirateninseln Akt II "Die Nacht der Entführung" (B-333, Szene src/scenes/pirates-nightmare-scene.js): Land. |
+| `map-pirate-ghost-mott` | `#2a3846` | Karte Pirateninseln Akt II "Die Nacht der Entführung" (B-333, Szene src/scenes/pirates-nightmare-scene.js): helle Landflecken. |
+| `map-pirate-ghost-mott-dark` | `#17222c` | Karte Pirateninseln Akt II "Die Nacht der Entführung" (B-333, Szene src/scenes/pirates-nightmare-scene.js): dunkle Landflecken. |
+| `map-pirate-ghost-path` | `#6d6654` | Karte Pirateninseln Akt II "Die Nacht der Entführung" (B-333, Szene src/scenes/pirates-nightmare-scene.js): Wegband. |
+| `map-pirate-ghost-path-light` | `#827c66` | Karte Pirateninseln Akt II "Die Nacht der Entführung" (B-333, Szene src/scenes/pirates-nightmare-scene.js): helle Wegsteine. |
+| `map-pirate-ghost-path-edge` | `#3a3428` | Karte Pirateninseln Akt II "Die Nacht der Entführung" (B-333, Szene src/scenes/pirates-nightmare-scene.js): Wegrand. |
 | `pirate-nm-monster` | `#86bfd0` | Karte Pirateninseln im Albtraum (B-291, Szene src/scenes/pirates-nightmare-scene.js): Seeungeheuer im Eis. |
 | `pirate-orca` | `#1f2630` | Karte Pirateninseln im Albtraum (B-291, Szene src/scenes/pirates-nightmare-scene.js): Orca (statt Hai) und Papageitaucher. |
 | `pirate-walrus` | `#a07a62` | Karte Pirateninseln im Albtraum (B-291, Szene src/scenes/pirates-nightmare-scene.js): Walross. |
@@ -656,10 +644,6 @@ Erzeugt aus `tokens.json` mit `node scripts/design-tokens.mjs`. Nicht von Hand �
 | `pirate-walrus-dark` | `#7a5a46` | Karte Pirateninseln im Albtraum (B-291, Szene src/scenes/pirates-nightmare-scene.js): Walross dunkel. |
 | `pirate-seal` | `#8f9fae` | Karte Pirateninseln im Albtraum (B-291, Szene src/scenes/pirates-nightmare-scene.js): Robbe. |
 | `pirate-seal-dark` | `#7a8a99` | Karte Pirateninseln im Albtraum (B-291, Szene src/scenes/pirates-nightmare-scene.js): Robbe dunkel. |
-| `map-pirate-nm-aurora-1` | `#8effc0` | Karte Pirateninseln im Albtraum (B-291, Szene src/scenes/pirates-nightmare-scene.js): Polarlicht grün (Spiegelung im Wasser, Saum oben; Verlauf pirate-aurora-sky). |
-| `map-pirate-nm-aurora-2` | `#d0a4ff` | Karte Pirateninseln im Albtraum (B-291, Szene src/scenes/pirates-nightmare-scene.js): Polarlicht violett (Verläufe pirate-aurora-sky, pirate-aurora-veil). |
-| `map-pirate-nm-aurora-3` | `#6fe0d0` | Karte Pirateninseln im Albtraum (B-291, Szene src/scenes/pirates-nightmare-scene.js): Polarlicht türkis (Verlauf pirate-aurora-sky). |
-| `range-ring-snow` | `{ink} = #2b1a10` | Reichweitenkreis auf Schnee (B-291, nur Pirateninseln im Albtraum): Ring ink mit Alpha RANGE_STYLE.ringAlpha, gestrichelt [6, 5], Füllung ink 0,06 (RANGE_STYLE.snow, config.js); Weiß wäre auf map-pirate-nm-snow unsichtbar. |
 | `map-dusk-sea-1` | `#f9a64e` | Karte Küstenwacht (B-298, Szene src/scenes/coast-scene.js, Abendrot): Meer oben (Verlauf coast-sea, src/svg-figure.js) |
 | `map-dusk-sea-2` | `#e0683e` | Karte Küstenwacht (B-298, Szene src/scenes/coast-scene.js, Abendrot): Meer Mitte (Verlauf coast-sea, bei 55 %) |
 | `map-dusk-sea-3` | `#b3353c` | Karte Küstenwacht (B-298, Szene src/scenes/coast-scene.js, Abendrot): Meer unten (Verlauf coast-sea) |
@@ -862,15 +846,3 @@ Farbsätze der Prop-Bibliothek (src/props.js, PROP_PALETTES in src/config.js). W
 | `prop.eisloch.nacht` | `ice=#8cc0da #eef8fd #a9d2e6 #ffffff; deep=#1c4a6e` | Farbsatz Nacht für eisloch (props/eisloch.svg). |
 | `prop.orca.tag` | `orca=#1f2630 #f5f8fc; ice=#8cc0da #eef8fd #a9d2e6 #ffffff` | Farbsatz Tag für orca (props/orca.svg). |
 | `prop.orca.nacht` | `orca=#1f2630 #f5f8fc; ice=#8cc0da #eef8fd #a9d2e6 #ffffff` | Farbsatz Nacht für orca (props/orca.svg). |
-| `book-ev-a` | `#2f6b45` | Bücher-Regal (B-306): Leder Event-Buch „Weihnachten“ hell. |
-| `book-ev-b` | `#1f4a30` | Bücher-Regal (B-306): Leder Event-Buch dunkel. |
-| `xmas-*` | siehe `docs/design/export/weihnachtsdorf/start-promo-INDEX-VORSCHLAG.md` | Weihnachts-Promo (B-306): xmas-fir-a/b, xmas-snow, xmas-snow-shade, xmas-ok-dark, xmas-bulb-1..4. |
-
-## Weltkarte (B-311)
-
-| Name | Wert | Zweck |
-|---|---|---|
-| `world-sea` / `world-sea-night` | `#a6c9bd` / `#4b5878` | Meer hinter der Szene, Akt I / II |
-| `world-route` / `world-route-nm` | `#d8362b` / `#c080ff` | Reiseweg, Akt I / II |
-
-Weitere Weltkarten-Farben (Dunst, Wolken, Fluch) und Maße: `../elemente/Start-Weltkarte.md`.
