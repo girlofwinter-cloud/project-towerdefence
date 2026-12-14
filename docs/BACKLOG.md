@@ -393,8 +393,3 @@ Sieg auf der Event-Karte im Zeitfenster schaltet den Satz dauerhaft frei (`SKIN_
 - Aufwand: M
 - Idee: Texte aus `docs/design/briefs/akt-2-story.md` als Tafeln in Akt II (vor dem ersten Albtraum-Start, nach dem ersten Albtraum-Sieg, Abschluss und Fest nach dem Vulkan). Alva fehlt nach dem Nachtfriedhof bis zum Vulkansieg.
 - Akzeptanzkriterien: jede Tafel nur einmal automatisch, gespeichert, überspringbar, am Ort nachlesbar (Node-Test); alte Spielstände laden; keine Ersatzbilder mit falschem Ausdruck.
-
-### B-333: Akt II: Pirateninseln "Die Nacht der Entführung" einbauen
-- Status: offen (Entwurf vom Menschen abgenommen 14.12., nur Testserver)
-- Idee: Bauvorlage `docs/design/elemente/Karte-Pirateninseln-Akt2.md`, Export `docs/design/export/piraten-akt2/` ersetzen die "Eisige Nordsee"; neue Hindernisse (5,8), (11,12), (15,4), (15,12) als `nightmareObstacles`.
-- Akzeptanzkriterien: Akt II zeigt die neue Szene mit Bewegung; Akt I unverändert; die Nordsee-Zähltests in `tests/painted.test.js` werden ersetzt (im PR genannt); Desktop und Handy angesehen; Spieltest auf dem Testserver, Mensch entscheidet Live.

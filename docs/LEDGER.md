@@ -1526,3 +1526,7 @@ npm test: 1187 grün.
 
 ### 2026-12-14 · B-333 · Entwurf abgenommen
 - Rolle orchestrator. Alvas Laterne an den Haken gehängt, Fläche aktualisiert; Einbau als offener Backlog-Eintrag.
+
+### 2026-12-14 · B-333 · Einbau Pirateninseln Akt II
+- Rollen orchestrator, developer, tester, reviewer. "Die Nacht der Entführung" ersetzt die Eisige Nordsee, 4 Hindernisse nur Albtraum; Naht in der Seitenebene (alle Karten) behoben. Tester PASS, Reviewer APPROVE; Merge auf Wunsch des Menschen ohne Testserver-Spieltest.
+- Messung Tool-Aufrufe: {"main":14,"developer":40,"reviewer":9,"tester":18}
