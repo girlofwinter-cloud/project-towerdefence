@@ -20,7 +20,7 @@ Das Geisterschiff der Nekromantin trägt Alvas Licht von den Pirateninseln fort.
 
 ## Details
 - Außenrand für breite Fenster gehört in den Entwurf; statische Optik als SVG-Szene, Bewegtes als Figuren.
-- Teile der Geisterflotte wiederverwenden, wo es passt (Index 2c in `docs/design/INDEX.md`).
+- **Wiederverwenden, was geht** (Mensch 14.12.): zuerst Teile der Geisterflotte (Index 2c in `docs/design/INDEX.md`), der heutigen Pirateninseln-Szenen (Inseln, Brücken, Schiff, Palmen, Hai, Strudel), `src/props.js` und vorhandene Effekte. Neu gezeichnet wird nur, was es nicht gibt; der designer nennt je Teil "Index-ID oder neu".
 - Türme, Gegner, Lebensbalken, Reichweiten und Bauvorschau bleiben gut lesbar.
 
 ## Erfolg
