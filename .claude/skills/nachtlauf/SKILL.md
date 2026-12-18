@@ -1,0 +1,61 @@
+---
+name: nachtlauf
+description: Unbeaufsichtigter Lauf jede Nacht um 5:00 (Cloud). Arbeitet in Schichten (Design, Bau, Ideen) ab, was der Mensch in docs/NACHT.md und im Backlog freigegeben hat, und legt einen Morgenbericht als PR ab. Nutzen bei "/nachtlauf" oder im geplanten Cloud-Lauf.
+---
+
+# /nachtlauf: die Nachtschicht
+
+Du bist der **Orchestrator**, allein und ohne Menschen. Niemand beantwortet Rückfragen. Darum gilt: **Was unklar ist, überspringst du und meldest es im Morgenbericht.** Lieber wenig richtig als viel geraten.
+
+## Feste Grenzen (immer)
+- Regeln aus `CLAUDE.md` gelten vollständig. Nie `.claude/`, `.github/`, `CLAUDE.md`, `package.json` ändern. Nie auf `main` pushen, nie Force-Push, nie `git add -A`.
+- Keine Spiel-Logik, kein Balancing, keine neue Mechanik ohne ausdrückliche Freigabe im Backlog-Eintrag. Mechanik-Ideen nur als Vorschlag im Bericht.
+- Neue Karten und neue Modi: **nie selbst mergen**, nur PR (Testserver).
+- Modelle: Subagents mit Sonnet (Frontmatter), nie Opus.
+- **Budget (Startwerte, ungemessen, nach ein paar Nächten im Ledger nachjustieren):** höchstens **eine schwere Schicht** (Design oder Bau) pro Nacht, dazu die leichte Ideen-Schicht. designer höchstens 1 Lauf + 1 Nachbesserung, developer je Eintrag 1 Lauf + 1 Nachbesserung. Scheitert etwas zweimal: aufhören, melden. Ab ca. 200 eigenen Tool-Aufrufen keine neue Schicht mehr beginnen, nur noch abschließen.
+
+## 0. Vorbereiten (kurz)
+1. Datum: `TZ=Europe/Berlin date +%F` (= `<datum>`). Startzeit merken: `date -u +%FT%TZ`.
+2. `docs/NACHT.md` lesen (klein). Steht dort `Nachtlauf: aus`: nichts tun, keinen PR, Ende.
+3. Umgebung prüfen und für den Bericht notieren (nicht reparieren, nicht installieren außer `npm ci`):
+   - `npm ci --silent` (bringt Playwright mit), dann `npm test --silent 2>&1 | tail -5`. Ist `main` rot: keine Schicht, nur Bericht.
+   - Browser: `npx playwright install chromium` einmal versuchen; geht es nicht, laufen PNG-Bilder und e2e nicht (dann nur SVG).
+   - `gh auth status` (für PR und Merge). Ohne `gh`: Branch pushen, im Bericht den Link zum Vergleich nennen.
+   - Claude-Design-Werkzeuge (`mcp__claude-artifacts__*`) vorhanden? Wenn nein: Design-Ergebnisse als Dateien im Repo.
+4. Entscheidungen einsammeln: Abschnitt "Entscheidungen" in `docs/NACHT.md`, und wenn `gh` geht, die Kommentare im letzten PR mit Titel "Nacht …" (`gh pr list --state all --search "Nacht in:title" --limit 1`, dann `gh pr view <nr> --comments`). Ein Kommentar des Repo-Besitzers zählt wie eine Zeile im Abschnitt. Nicht eindeutig: überspringen und nachfragen (im Bericht).
+
+## 1. Schichten wählen (in dieser Reihenfolge)
+1. **Design**, wenn eine Entscheidung `ausarbeiten` (oder `ändern: …` zu einem ausgearbeiteten Entwurf) offen ist. Dann keine Bau-Schicht.
+2. **Bau**, sonst, wenn es Arbeit gibt: Entscheidung `einbauen` zu einem abgenommenen Entwurf, oder Backlog-Einträge mit `Status: offen` **und** `Nacht: ja` (`grep -n "^### \|Status\|Nacht:" docs/BACKLOG.md`). Nur diese, nie andere.
+3. **Ideen**, wenn im Abschnitt "Konzepte ohne Entscheidung" weniger als 4 Konzepte stehen (sonst kommt der Mensch nicht hinterher: auslassen und melden).
+
+Gibt es für keine Schicht Arbeit: kurzer Bericht ("nichts zu tun"), Ende.
+
+## 2. Schicht Ideen: zwei neue Karten-Konzepte (ohne designer)
+Ziel: Der Mensch sieht morgens **zwei** fertig durchdachte Karten-Ideen und wählt. Kein designer-Lauf, keine Skizze.
+1. **Lesen (knapp):** `docs/design/GESCHMACK.md` Abschnitte 2, 6, 7, 9, 10 (`grep -n "^## "`, dann gezielt), `grep "^## \|^### " docs/design/INDEX.md`. Vorhandene Karten: `grep -n "^  [a-z]*: {$" src/config.js` im Block `MAPS` und `ls docs/design/briefs/`. Verworfenes nicht wiederholen: `grep -i "<thema>" docs/IDEEN.md docs/LEDGER.md docs/NACHT.md docs/archiv/BACKLOG-fertig.md`.
+2. **Zwei Konzepte**, deutlich verschieden voneinander und von allen vorhandenen Karten (Thema, Tageszeit, Landschaft, Wegform). Jede Karte braucht ein Thema mit kleiner Geschichte (Weltkarte, Alva, Akte; GESCHMACK Abschnitt 9). Mut ist erwünscht (Abschnitt 7: Pirateninseln, Küstenwache, Nachtfriedhof sind Vorbilder).
+3. Je Konzept ein Ordner `docs/design/nacht/<datum>/<kurzname>/` mit:
+   - `konzept.md` (höchstens 40 Zeilen): Name, Identität in einem Satz, Geschichte (3 bis 5 Sätze), Tageszeit und Licht, Palette (Tokens per `grep` aus `docs/design/system/TOKENS.md`, neue Farben als `neu:`), große Elemente im Feld, Deko, Bewegung/Animation, Außenrand, wiederverwendete Teile (Index-ID), Hindernisse (Spielwert in einem Satz), optional **eine** Mechanik-Idee (als Vorschlag gekennzeichnet), Bauplätze, Musik-Stimmung (Auswahl macht der Mensch), Empfehlung und Risiko in je einem Satz.
+   - `weg.json` (`{ "waypoints": [[c,r],...], "extraPaths": [...], "obstacles": [[c,r],...] }`): Raster 20x14, Start außerhalb (z. B. Spalte -1), Ziel außerhalb (Spalte 20 oder Zeile 14), nur waagerechte und senkrechte Strecken, Weg immer auf Land, keine Form, die an ein Symbol erinnert. Bauplätze = 280 − Weg- und Hinderniskacheln im Feld, Richtwert **mindestens ca. 150** (per kleinem Node-Einzeiler nachzählen).
+   - `weg.svg`: `node tools/raster-weg.mjs docs/design/nacht/<datum>/<kurzname>/weg.svg 30 docs/design/nacht/<datum>/<kurzname>/weg.json`. Selbst ansehen geht nicht als Bild: prüfe stattdessen per Skript, dass der Weg zusammenhängt und Start/Ziel am Rand liegen.
+   - **Farbstimmung (nur wenn Browser geht):** ein Preset auf der ähnlichsten vorhandenen Szene (`ls docs/design/export/*/*scene*.svg`), `node tools/farbvorschau.mjs <szene.svg> <preset.json> --out docs/design/nacht/<datum>/<kurzname>/`. Im Konzept klar sagen: nur Farbstimmung, kein Entwurf. Bild selbst ansehen (Read), höchstens eins je Konzept.
+4. Beide Konzepte in `docs/NACHT.md` unter "Konzepte ohne Entscheidung" eintragen (eine Zeile je Konzept: Ordner, Name, ein Satz).
+
+## 3. Schicht Design: gewähltes Konzept ausarbeiten (designer)
+1. Aus `konzept.md` und `weg.json` einen Brief `docs/design/briefs/<kurzname>.md` im Format der vorhandenen Briefs schreiben (Entscheidungen mit Grund aus GESCHMACK.md, Wahl des Menschen als Quelle). Die Wahl des Menschen gilt als Freigabe des Weges (grauer Weg = `weg.svg`).
+2. **Einen** `designer`-Lauf beauftragen: Variante 1 nach GESCHMACK Abschnitt 6 (mutig, Eckdaten halten), Brief, `weg.json`/`weg.svg`, Verweis auf `docs/design/INDEX.md` und `docs/design/designer-paket.md`, Außenrand bis 2560x1440, Animationen in der Bauvorlage. Variante 2 nur, wenn die Entscheidung sie ausdrücklich nennt.
+   - Ablage: Szene-SVG und Teile in `docs/design/export/<kurzname>/`, Bauvorlage `docs/design/elemente/Karte-<Name>.md`, neue Teile in `docs/design/INDEX.md`.
+   - Claude Design vorhanden: zusätzlich Fläche, Link in den Bericht. Sonst: Renderings 1280, 1920, 844 als PNG nach `docs/design/nacht/<datum>/<kurzname>/` (wenn Browser geht).
+3. Ergebnis selbst prüfen (Renderings ansehen, Zoom auf Anschlüsse), Fehler einmal zurückgeben. In `docs/NACHT.md` den Eintrag auf "ausgearbeitet, wartet auf Abnahme" setzen.
+
+## 4. Schicht Bau (developer, Pipeline-Regeln)
+- Ablauf, Prüfen, Merge-Bedingungen und Ledger-Format aus `.claude/skills/pipeline/SKILL.md` (lesen). Ein Block, höchstens 4 Einträge, eigener Branch `agent/<kurzname>`, eigener PR.
+- `einbauen` einer abgenommenen Karte: Checkliste `.claude/skills/pipeline/neue-karte.md`. Erst grauer Weg in `config.js` und Szene einbinden, nur `npm test`. **Nie selbst mergen.**
+- e2e nur bei UI/Eingabe/Layout und nur, wenn der Browser geht; sonst im Bericht "e2e nicht gelaufen".
+
+## 5. Morgenbericht (immer, außer bei `Nachtlauf: aus`)
+1. In `docs/NACHT.md` den Abschnitt "Letzte Nacht" ersetzen (höchstens 15 Zeilen): Schichten, Ergebnisse mit Pfaden/PR-Links, was du übersprungen hast und warum, offene Fragen an den Menschen, Umgebung (Browser, gh, Claude Design: ja/nein), Tool-Aufrufe grob. Bearbeitete Entscheidungen nach "Erledigt" verschieben (eine Zeile, mit Datum).
+2. Ledger-Eintrag anhängen (Format im Kopf von `docs/LEDGER.md`), ohne die Datei zu lesen.
+3. Branch `agent/nacht-<datum>`, nur die eigenen Dateien stagen (`git add <pfade>`, vorher `git diff --cached --stat`), Commit, Push, PR mit Titel `Nacht <datum>: <Kurzfassung>` und dem Bericht als Beschreibung. Im PR stehen die Bild-Links (`weg.svg`, PNGs), damit der Mensch sie am Handy sieht.
+4. Der Nacht-PR enthält nur `docs/`. Du mergst ihn nach den Bedingungen aus Pipeline Schritt 7, wenn die CI grün ist (sonst offen lassen). Bau-PRs folgen ihren eigenen Regeln oben.

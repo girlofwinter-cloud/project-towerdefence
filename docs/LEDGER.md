@@ -1534,3 +1534,9 @@ npm test: 1187 grün.
 ### 2026-12-19 · B-334–B-339 · Neue Ideen
 - Rollen orchestrator, ideator. Sechs Vorschläge in IDEEN.md: Abdeckungs-Vorschau, Goldkobold, Gegner-Buch, Schadenszahlen, Englisch, Lehrling-Hilfe. Empfehlung: B-334 zuerst, B-335 nach /grillme, B-338 früh einplanen.
 - Nebenbefund: Backlog-Status teils veraltet (B-285 laut Ledger fertig, B-291 durch B-333 ersetzt).
+
+## 2026-12-19 · Ablauf · Nachtlauf (Software-Factory, erste Stufe)
+- Ergebnis: fertig, Branch agent/nachtlauf. Neuer Skill `.claude/skills/nachtlauf/SKILL.md` (Schichten Ideen/Design/Bau, Budget, Morgenbericht als PR), Übergabe `docs/NACHT.md`, Backlog-Feld `Nacht: ja`, Zeile in CLAUDE.md. `tools/raster-weg.mjs` ohne feste Pfade, nimmt auch `weg.json` und schreibt SVG ohne Browser.
+- Tests: npm test grün; raster-weg lokal mit Karte (PNG) und JSON (SVG) geprüft.
+- Entscheidungen: Mensch 19.12. "leg alles an": täglich 5:00 Cloud-Lauf, Sonnet, Kosten begrenzt; 2 Karten-Konzepte pro Nacht ohne designer, Ausarbeitung erst nach Wahl. Budget-Werte sind Startwerte (ungemessen).
+- Offen: PR mergen (ändert .claude/, Mensch). Probelauf zeigt, ob Browser, gh und Claude Design in der Cloud gehen.

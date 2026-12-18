@@ -9,6 +9,7 @@ Ideen mit Status `vorschlag` stehen in `docs/IDEEN.md`. Zum Freigeben den Eintra
 ### B-<nr>: <Titel>
 - Status: offen
 - Aufwand: S | M | L
+- Nacht: ja   (optional: darf der Nachtlauf allein bauen; nur ohne Spiel-Logik, Balancing, Mechanik, Design)
 - Idee: ...
 - Akzeptanzkriterien:
   - ...
