@@ -9,6 +9,7 @@ Zum Pausieren oben `aus` eintragen.
 Eine Zeile je Entscheidung. Statt hier zu schreiben, geht auch ein Kommentar im letzten Nacht-PR.
 Format: `- <ordner>: ausarbeiten | verwerfen | einbauen | ändern: <was>`
 Beispiel: `- nacht/2026-12-20/kirschbluete: ausarbeiten`
+- nacht/2026-12-19/karawanserei: ausarbeiten (Kommentar im PR #399, 19.12.)
 
 ## Konzepte ohne Entscheidung (pflegt der Nachtlauf)
 - nacht/2026-12-19/karawanserei: Karawanserei "Der letzte Brunnen", Wüsten-Oase im Mittagslicht, 216 Bauplätze.
