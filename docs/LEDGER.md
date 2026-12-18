@@ -1566,3 +1566,6 @@ npm test: 1187 grün.
 - Ergebnis: fertig (Branch agent/nacht-autofreigabe). Skill 2d: Bei leerem Backlog gibt der Nachtlauf bis zu 2 Einträge je Nacht aus den geprüften ideator-Vorschlägen selbst frei, nur durch mechanisches Tor (keine Risiko-Dateien game/path/input/main/hud/config/index/style, kein Balancing, keine Mechanik, S oder M, Unit-Test genannt, höchstens 3 offene Nacht-PRs). Verteilung per `Bearbeiter: claude|codex`; Claude baut höchstens 1 je Nacht ohne e2e, Codex den Rest. PRs `Auto B-<nr>` nie selbst gemergt.
 - Entscheidungen: Mensch 19.12. "ideator gibt selbst frei, Claude und Codex arbeiten ab". Merge bleibt beim Menschen (nicht angeordnet, bewusst eng gehalten). Fehler behoben: Starter-Vorprüfung las das Formatbeispiel im Backlog als Eintrag (hätte Codex jede Nacht grundlos gestartet); jetzt nur unterhalb der Linie `---`.
 - Offen: PR mergen (ändert .claude/ und CLAUDE.md, Mensch); `Auto-Freigabe: aus` in docs/NACHT.md pausiert nur dieses Verhalten.
+
+## 19.12. Englisch für die Nacht (orchestrator)
+- B-338a (Text-Schicht, Sprachschalter, Schicht 1) mit `Status: offen`, `Nacht: ja` in docs/BACKLOG.md; Eltern-Eintrag B-338 bleibt in IDEEN. Nur Doku.
