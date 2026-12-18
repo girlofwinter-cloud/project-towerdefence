@@ -20,9 +20,9 @@ Du bist der **Orchestrator**, allein und ohne Menschen. Niemand beantwortet Rüc
 3. Umgebung prüfen und für den Bericht notieren (nicht reparieren, nicht installieren außer `npm ci`):
    - `npm ci --silent` (bringt Playwright mit), dann `npm test --silent 2>&1 | tail -5`. Ist `main` rot: keine Schicht, nur Bericht.
    - Browser: `npx playwright install chromium` einmal versuchen; geht es nicht, laufen PNG-Bilder und e2e nicht (dann nur SVG).
-   - `gh auth status` (für PR und Merge). Ohne `gh`: Branch pushen, im Bericht den Link zum Vergleich nennen.
+   - GitHub: In der Cloud ist GraphQL gesperrt, `gh auth status`, `gh pr list/view` scheitern. Nur REST nutzen: `gh api repos/girlofwinter-cloud/project-towerdefence/...` (PRs, Kommentare, Check-Runs, Merge per `PUT .../pulls/<nr>/merge` mit `merge_method=merge`). PR anlegen: Branch pushen, dann `POST .../pulls`.
    - Claude-Design-Werkzeuge (`mcp__claude-artifacts__*`) vorhanden? Wenn nein: Design-Ergebnisse als Dateien im Repo.
-4. Entscheidungen einsammeln: Abschnitt "Entscheidungen" in `docs/NACHT.md`, und wenn `gh` geht, die Kommentare im letzten PR mit Titel "Nacht …" (`gh pr list --state all --search "Nacht in:title" --limit 1`, dann `gh pr view <nr> --comments`). Ein Kommentar des Repo-Besitzers zählt wie eine Zeile im Abschnitt. Nicht eindeutig: überspringen und nachfragen (im Bericht).
+4. Entscheidungen einsammeln: Abschnitt "Entscheidungen" in `docs/NACHT.md`, und wenn `gh` geht, die Kommentare im letzten PR mit Titel "Nacht …" (`gh api "repos/girlofwinter-cloud/project-towerdefence/pulls?state=all&per_page=10"`, den neuesten mit Titel "Nacht …", dann `.../issues/<nr>/comments`). Ein Kommentar des Repo-Besitzers zählt wie eine Zeile im Abschnitt. Nicht eindeutig: überspringen und nachfragen (im Bericht).
 
 ## 1. Schichten wählen (in dieser Reihenfolge)
 1. **Design**, wenn eine Entscheidung `ausarbeiten` (oder `ändern: …` zu einem ausgearbeiteten Entwurf) offen ist. Dann keine Bau-Schicht.
