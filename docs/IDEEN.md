@@ -927,13 +927,15 @@ Freigegeben am 28.11.2026: als B-249 bis B-252 in `docs/BACKLOG.md` (umnummerier
 - Nacht-geeignet: nein (Idee und Brief erst mit dem Menschen; danach Nachtlauf-Schicht Design möglich)
 
 ### B-341: Neue Karte "Jahrmarkt: Das Fest der letzten Lichter"
-- Status: vorschlag (neue Karte: erst `/grillme` und Brief, dann grauer Weg, dann designer; nur Testserver)
+- Status: vorschlag (Brief fertig: `docs/design/briefs/jahrmarkt.md`; als Nächstes grauer Weg, dann designer; nur Testserver)
 - Aufwand: L
 - Spaß: hoch
 - Idee: Freundlichste Karte, Abend mit Lichterketten, Riesenrad als großes Feldelement, Zelte und Karussell als Hindernisse. Gegenpol zu Friedhof und Mine. Geschichte: das letzte Fest vor dem Winter, die Gegner stören die Lichter. Albtraum später: verlassener Rummel.
 - Gibt es schon: Erntefest (Fest-Stimmung, `docs/design/export/zangenangriff/`), Lichter und Laternen in `src/props.js`, Weihnachtsdorf (Lichterketten). Kein Jahrmarkt in Karten und Briefs (grep 19.12.).
 - Fehlt: Brief, Weg, Entwurf (Riesenrad, Zelte, Karussell mit Bewegung), Story-Text.
-- Nacht-geeignet: nein (wie B-340)
+- Idee (geschärft 19.12.): Jahrmarkt als Falle der Gegner, Abenddämmerung, Weg als Schleife um das Riesenrad, mutiges Feld, nur Optik und Story. Details im Brief.
+- Akzeptanzkriterien: Riesenrad und Lichterketten auf den ersten Blick; ca. 150+ Bauplätze; Abnahme bei 1280/1920/2560/844.
+- Nacht-geeignet: nein (grauer Weg und Entwurf nach Freigabe; Karten-Schichten nie selbst mergen)
 
 ### B-342: Turm-Skins (Jahreszeiten) im Menü "Aussehen"
 - Status: vorschlag (Optik und Kosmetik, Aufwand je nach Zuschnitt)
