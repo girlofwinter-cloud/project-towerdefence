@@ -34,9 +34,176 @@ Erledigte Einträge (`fertig`) liegen in `docs/archiv/BACKLOG-fertig.md`.
   - Bauplätze = 280 minus Weg- und Hinderniskacheln, nicht unter ca. 150 (Test).
   - `npm test` grün; nur Testserver, nie selbst mergen.
 
+## Steam – zuerst eine offline spielbare Windows-Demo
+
+B-344 bis B-351 sind unabhängige Doku-Aufträge für den Nachtlauf. B-352 bis B-361 sind gesperrte Etappen. Vor dem Öffnen Voraussetzungen prüfen und größere Etappen in einzelne Änderungen aufteilen. Optionale Funktionen sind keine Release-Bedingung.
+
+### B-344: Steam – Desktop und Offline-Betrieb prüfen
+- Status: offen
+- Aufwand: M
+- Nacht: ja
+- Bearbeiter: codex
+- Idee: In docs/STEAM-AUDIT.md Startpfad, Netzwerkzugriffe, Assets, Vollbild und Testwerkzeuge mit Codefundstellen erfassen.
+- Akzeptanzkriterien:
+  - Je Befund vorhandene Funktion, Lücke und reproduzierbaren Prüfschritt angeben. Ungetestetes kennzeichnen.
+
+### B-345: Steam – Windows-Technik auswählen helfen
+- Status: offen
+- Aufwand: M
+- Nacht: ja
+- Bearbeiter: codex
+- Idee: In docs/STEAM.md Electron und mindestens eine Alternative für das bestehende Canvas-Spiel vergleichen.
+- Akzeptanzkriterien:
+  - Offline-Start, Browser-Parität, Build auf Mac/Windows, Updates, Steam-Anbindung und neue Abhängigkeiten mit Quellen dokumentieren. Entscheidungsvorlage ohne Installation.
+
+### B-346: Steam – Spielstände absichern helfen
+- Status: offen
+- Aufwand: M
+- Nacht: ja
+- Bearbeiter: codex
+- Idee: In docs/STEAM-SAVES.md Speicherorte, Schlüssel und Fehlerfälle von Fortschritt, Kosmetik und Einstellungen erfassen.
+- Akzeptanzkriterien:
+  - Testfälle für Neustart, Update, beschädigte Daten, Sicherung und Cloud-Konflikt angeben. Keine echten Speicherstände ändern.
+
+### B-347: Steam – Weg zur Demo planen
+- Status: offen
+- Aufwand: M
+- Nacht: ja
+- Bearbeiter: codex
+- Idee: In docs/STEAM-ROADMAP.md die folgenden Etappen über B-Nummern verknüpfen, auch wenn sie bereits archiviert sind.
+- Akzeptanzkriterien:
+  - Für Windows-Demo, Steam-Test und Veröffentlichung jeweils Voraussetzungen, Abnahmekriterien und Entscheidungen des Menschen nennen.
+
+### B-348: Steam – Erste Spielrunde prüfen
+- Status: offen
+- Aufwand: M
+- Nacht: ja
+- Bearbeiter: codex
+- Idee: In docs/STEAM-PLAYTEST.md den Weg vom frischen Profil über die Wiese bis zur nächsten Karte dokumentieren.
+- Akzeptanzkriterien:
+  - Tutorial, Menüs, Fortschritt, Gegner- und Turmtexte, Lesbarkeit und Barrieren prüfen. Beobachtungen von offenen menschlichen Spieltests trennen.
+
+### B-349: Steam – Englisch vorbereiten
+- Status: offen
+- Aufwand: M
+- Nacht: ja
+- Bearbeiter: codex
+- Idee: Für B-338 in docs/STEAM-TEXTE.md sichtbare Texte nach Modul und Bildschirm inventarisieren.
+- Akzeptanzkriterien:
+  - Dynamische Texte, Platzhalter und mögliche Überläufe mit Beispielen und Testgrößen aufführen. Übersetzungsumfang bleibt offen.
+
+### B-350: Steam – Rechtenachweise sammeln
+- Status: offen
+- Aufwand: M
+- Nacht: ja
+- Bearbeiter: codex
+- Idee: In docs/STEAM-ASSETS.md Bilder, Musik, Sounds und Schriften mit vorhandenen Herkunftsbelegen erfassen.
+- Akzeptanzkriterien:
+  - Unbekannte Rechte, KI-Anteile sowie offene Bild- und Markenrecherche markieren. Keine Freigaben vermuten oder Dateien hochladen.
+
+### B-351: Steam – Store und Release vorbereiten
+- Status: offen
+- Aufwand: M
+- Nacht: ja
+- Bearbeiter: codex
+- Idee: In docs/STEAM-RELEASE.md anhand aktueller Steamworks-Quellen eine Checkliste mit Prüfdatum erstellen.
+- Akzeptanzkriterien:
+  - Konto, Inhaltsfragebogen inklusive KI, Demo, Store-Grafiken, Trailer, Screenshots, Systemanforderungen, Build und beide Reviews abdecken. Keine Einreichung.
+
+### B-352: Steam – Offline-Windows-Build
+- Status: blockiert
+- Aufwand: L
+- Nacht: nein
+- Bearbeiter: codex
+- Idee: Nach menschlicher Technikwahl und Freigabe der Abhängigkeiten aus B-345 ein reproduzierbares Paket bauen.
+- Akzeptanzkriterien:
+  - Start auf sauberem Windows ohne Entwicklungsumgebung und Internet nachweisen. Testseite und interne Werkzeuge ausschließen, Browser-Version prüfen.
+
+### B-353: Steam – Desktop-Bedienung
+- Status: blockiert
+- Aufwand: L
+- Nacht: nein
+- Bearbeiter: codex
+- Idee: Nach B-352 Fenster, Vollbild, Auflösung, Grafikoptionen, Pause, Fortsetzen und Beenden gegen den Bestand prüfen und Lücken einzeln umsetzen.
+- Akzeptanzkriterien:
+  - Wechsel während einer Partie, Fokusverlust und Neustart mit gespeicherten Einstellungen testen.
+
+### B-354: Steam – Lokale Spielstände
+- Status: blockiert
+- Aufwand: L
+- Nacht: nein
+- Bearbeiter: codex
+- Idee: Nach B-346 und B-352 Speicherformat und Migration abstimmen, Sicherung und Wiederherstellung einbauen.
+- Akzeptanzkriterien:
+  - Fortschritt nach Update und Wiederherstellung anhand von Testprofilen belegen.
+
+### B-355: Steam – Demo abnehmen
+- Status: blockiert
+- Aufwand: L
+- Nacht: nein
+- Bearbeiter: codex
+- Idee: Nach B-348 und B-352 bis B-354 Demo-Umfang festlegen und Befunde einzeln abarbeiten. Englisch über B-338 nach /grillme.
+- Akzeptanzkriterien:
+  - Externen Erstspieltest und Leistung bei großen Wellen mit Hardwareangaben dokumentieren. Blockierende Fehler vor Demo-Freigabe beheben.
+
+### B-356: Steam – Steam-Start und Overlay
+- Status: blockiert
+- Aufwand: L
+- Nacht: nein
+- Bearbeiter: codex
+- Idee: Nach Demo-Abnahme, App-ID und Freigabe der Integration einen privaten Testbuild vorbereiten.
+- Akzeptanzkriterien:
+  - Installation, Start, Overlay, Offline-Verhalten und Update über Steam protokollieren.
+
+### B-357: Steam – Steam Cloud
+- Status: blockiert
+- Aufwand: L
+- Nacht: nein
+- Bearbeiter: codex
+- Idee: Nach B-354 und B-356 synchronisierte Dateien und Konfliktverhalten abstimmen.
+- Akzeptanzkriterien:
+  - Zwei Geräte, Offline-Fortschritt und Konflikt mit gesicherten Testprofilen prüfen.
+
+### B-358: Steam – Erfolge und Langzeitziele
+- Status: blockiert
+- Aufwand: L
+- Nacht: nein
+- Bearbeiter: codex
+- Idee: Nach /grillme Herausforderungen, Meisterschaftsziele, Geheimnisse, Belohnungen und besondere Modi priorisieren. B-336, B-342 und B-343 einbeziehen.
+- Akzeptanzkriterien:
+  - Optionale Ideen getrennt festhalten. Für gewählte Steam-Erfolge Auslöser und einmalige Vergabe definieren, Umsetzung separat freigeben.
+
+### B-359: Steam – Controller und Steam Deck
+- Status: blockiert
+- Aufwand: L
+- Nacht: nein
+- Bearbeiter: codex
+- Idee: Nach B-356 Zielgeräte festlegen und Bedienung prüfen.
+- Akzeptanzkriterien:
+  - Menüs, Turmplatzierung, Fähigkeiten, Pause und Lesbarkeit auf Zielgerät dokumentieren. Ranglisten und Workshop separat als spätere Optionen bewerten.
+
+### B-360: Steam – Store-Auftritt
+- Status: blockiert
+- Aufwand: L
+- Nacht: nein
+- Bearbeiter: codex
+- Idee: Nach B-350 und B-351 Name und Positionierung abstimmen, Texte DE/EN, Icon, Kapselgrafiken, Spielszenen und Trailer vorbereiten.
+- Akzeptanzkriterien:
+  - Nur belegte Funktionen zeigen, Material und Rechte vom Menschen abnehmen lassen. Gestaltung nach Brief.
+
+### B-361: Steam – Veröffentlichung
+- Status: blockiert
+- Aufwand: L
+- Nacht: nein
+- Bearbeiter: codex
+- Idee: Nach B-355, B-356 und B-360 die Checkliste B-351 mit dem Menschen durchgehen.
+- Akzeptanzkriterien:
+  - Systemanforderungen durch Messungen belegen, zugesagte Funktionen prüfen, Store- und Build-Freigabe dokumentieren. Preis, Konto und Veröffentlichung entscheidet der Mensch.
+
 ### B-338a: Englisch, Teil 1: Text-Schicht und Sprachschalter (Nachtlauf, Mensch 19.12.)
 - Status: offen
 - Nacht: ja
+- Bearbeiter: codex
 - Aufwand: M
 - Idee: Erster Schnitt von B-338 (Steam-Grundlage 1). Neue `src/texts.js` mit `de`/`en` und `t('key')` (Rückfall auf Deutsch), Sprache in `progress` gespeichert, Standard nach `navigator.language`, Schalter im Menü. Übersetzt wird nur Schicht 1: HUD, Turm-Panel, Ringmenü (`TARGET_MODE_NAMES`, Turmnamen aus `TOWER_TYPES`), Pausen- und Hauptmenü. Alva-Sätze, Story-Tafeln, Gegner-Erklärungen, Karten-Texte folgen als B-338b ff. (nicht Teil dieses Eintrags). Keine Spiel-Logik, kein Balancing; nur Text-Aufrufe ersetzen.
 - Akzeptanzkriterien:
@@ -50,6 +217,7 @@ Erledigte Einträge (`fertig`) liegen in `docs/archiv/BACKLOG-fertig.md`.
 ### B-338b: Englisch, Teil 2: Einstieg und Erzählerin Alva (Nachtlauf, nach B-338a)
 - Status: offen (erst nach B-338a auf main)
 - Nacht: ja
+- Bearbeiter: codex
 - Aufwand: M
 - Idee: Texte aus `src/alva-talk.js`, `src/story-talk.js`, `src/tutorial.js`, `src/tutorial-view.js` (Einstieg, Erststart-Hinweise, Gegner-Erklärungen) nach `texts.js` (`de`/`en`). Englischer Ton: warm, kurz, Alva bleibt die Erzählerin; Ihr/Euch wird "you". Keine Logik ändern.
 - Akzeptanzkriterien:
@@ -60,6 +228,7 @@ Erledigte Einträge (`fertig`) liegen in `docs/archiv/BACKLOG-fertig.md`.
 ### B-338c: Englisch, Teil 3: Karten, Gegner und Menüs (Nachtlauf, nach B-338b)
 - Status: offen (erst nach B-338b auf main)
 - Nacht: ja
+- Bearbeiter: codex
 - Aufwand: M
 - Idee: Kartennamen, Gegner- und Turm-Beschreibungen, Fähigkeiten (`ABILITIES`), Wellen-Hinweise (`TIP`), Siegel-/Niederlage-Texte, Kartenbuch und Startbildschirm in `src/screens.js` nach `texts.js`. Namen aus `config.js` über Schlüssel statt fester Strings; Werte und Balancing bleiben unberührt.
 - Akzeptanzkriterien:
@@ -69,6 +238,7 @@ Erledigte Einträge (`fertig`) liegen in `docs/archiv/BACKLOG-fertig.md`.
 ### B-338d: Englisch, Teil 4: Story-Tafeln Akt I und II, Weltkarte (Nachtlauf, nach B-338c)
 - Status: offen (erst nach B-338c auf main)
 - Nacht: ja
+- Bearbeiter: codex
 - Aufwand: M
 - Idee: `src/world-story.js` (`WORLD_STORY`, `WORLD_STORY_ACT2`, `WORLD_TURN`, Aktentitel, `SPEAKERS`) und Weltkarten-Beschriftungen nach `texts.js`. Ton und Figuren wie im deutschen Text (Briefe `docs/design/briefs/akt-2-story.md`, `story-stimmen.md`); Eigennamen (Lindenbach, Frostmark, Alva) bleiben.
 - Akzeptanzkriterien:
