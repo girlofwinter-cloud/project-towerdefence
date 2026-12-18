@@ -1530,3 +1530,7 @@ npm test: 1187 grün.
 ### 2026-12-14 · B-333 · Einbau Pirateninseln Akt II
 - Rollen orchestrator, developer, tester, reviewer. "Die Nacht der Entführung" ersetzt die Eisige Nordsee, 4 Hindernisse nur Albtraum; Naht in der Seitenebene (alle Karten) behoben. Tester PASS, Reviewer APPROVE; Merge auf Wunsch des Menschen ohne Testserver-Spieltest.
 - Messung Tool-Aufrufe: {"main":14,"developer":40,"reviewer":9,"tester":18}
+
+### 2026-12-19 · B-334–B-339 · Neue Ideen
+- Rollen orchestrator, ideator. Sechs Vorschläge in IDEEN.md: Abdeckungs-Vorschau, Goldkobold, Gegner-Buch, Schadenszahlen, Englisch, Lehrling-Hilfe. Empfehlung: B-334 zuerst, B-335 nach /grillme, B-338 früh einplanen.
+- Nebenbefund: Backlog-Status teils veraltet (B-285 laut Ledger fertig, B-291 durch B-333 ersetzt).
