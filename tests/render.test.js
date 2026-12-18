@@ -2824,3 +2824,22 @@ test('B-334: Plakette liegt bei offenem Ringmenü außerhalb des Ringradius', as
   const d = Math.hypot(Math.max(l - ringArea.x, 0, ringArea.x - (l + w)), Math.max(t - ringArea.y, 0, ringArea.y - (t + h)));
   assert.ok(d >= ringArea.r, 'Plakette außerhalb des Rings');
 });
+
+test('B-334 (tester): veraltetes ringArea ohne offenen Ring wird ignoriert, Plakette bleibt im Feld (alle Ecken)', async () => {
+  const { COVERAGE_PREVIEW: C, WIDTH: W, HEIGHT: H, COLS: CO, ROWS: RO } = await import('../src/config.js');
+  const { render } = await import('../src/render.js?abdeckung-ecken');
+  const s = createGame({ mapId: 'meadow' });
+  for (const [col, row] of [[0, 0], [CO - 1, 0], [0, RO - 1], [CO - 1, RO - 1]]) {
+    const boxes = [];
+    const m = mockCtx();
+    const spy = new Proxy(m.ctx, { get(t, k) {
+      if (k === 'roundRect') return (...a) => { if (m.props.fillStyle === C.plaqueFill) boxes.push(a); };
+      if (k === 'measureText') return (txt) => ({ width: txt.length * 8 });
+      return t[k];
+    }, set(t, k, v) { t[k] = v; return true; } });
+    render(spy, s, { buildType: 'cannon', hover: { col, row, ok: true }, ringArea: { x: 0, y: 0, r: 2000 } });
+    assert.equal(boxes.length, 1, `Ecke ${col},${row}`);
+    const [l, t, w, h] = boxes[0];
+    assert.ok(l >= 0 && t >= 0 && l + w <= W && t + h <= H, `Plakette im Feld bei ${col},${row}`);
+  }
+});

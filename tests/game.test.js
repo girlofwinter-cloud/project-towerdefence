@@ -5334,3 +5334,17 @@ test('B-334: Friedhoffläche zählt nicht als Wegfeld', async () => {
     assert.ok(!(x > g.area[0] && x < g.area[2] && y > g.area[1] && y < g.area[3]), 'keine Friedhofkachel');
   }
 });
+
+test('B-334 (tester): coveredPathTiles auf allen Karten nur aus blocked, mit Albtraum, ohne Mutation', async () => {
+  const { coveredPathTiles } = await import('../src/game.js');
+  for (const id of Object.keys(MAPS)) {
+    const s = createGame({ mapId: id });
+    const before = s.blocked.size;
+    for (const [c, r] of [[0, 0], [19, 13], [10, 7]]) {
+      const keys = coveredPathTiles(s, c, r, TOWER_TYPES.cannon.range);
+      assert.equal(new Set(keys).size, keys.length, `${id}: keine Doppelten`);
+      for (const k of keys) assert.ok(s.blocked.has(k), `${id}: ${k} ist Wegkachel`);
+    }
+    assert.equal(s.blocked.size, before, `${id}: blocked unverändert`);
+  }
+});
