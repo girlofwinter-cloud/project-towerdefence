@@ -29,12 +29,12 @@ fi
 # aus: schnell beenden, ohne Codex zu starten (spart Kontingent)
 if grep -q '^Nachtlauf: aus' docs/NACHT.md; then echo "Nachtlauf: aus"; exit 0; fi
 
-# Vorprüfung ohne KI (spart Kontingent): gibt es einen Eintrag mit Status offen UND Nacht: ja?
-if ! awk '/^### B-[0-9]/{st="";na=0} /^- Status: offen/{st=1} /^- Nacht: ja/{na=1} st&&na{f=1} END{exit !f}' docs/BACKLOG.md; then
+# Vorprüfung ohne KI (spart Kontingent): gibt es unter der Linie --- einen Eintrag mit Status offen UND Nacht: ja (nicht Bearbeiter: claude)?
+if ! awk 'function chk(){ if(st&&na&&!bc) f=1 } /^---$/{on=1;next} !on{next} /^### B-/{chk();st=0;na=0;bc=0} /^- Status: offen/{st=1} /^- Nacht: ja/{na=1} /^- Bearbeiter: claude/{bc=1} END{chk();exit !f}' docs/BACKLOG.md; then
   echo "kein Eintrag mit Nacht: ja und offen, Ende ohne Codex"; exit 0
 fi
 
-PROMPT='Du bist die Codex-Bau-Schicht des Nachtlaufs (unbeaufsichtigt, niemand beantwortet Rückfragen). Lies .agents/skills/nachtlauf/SKILL.md und AGENTS.md. Führe NUR die Schicht Bau aus (Codex-Lauf). Quelle der Arbeit: Backlog-Einträge mit Status offen UND Nacht: ja. Gibt es keine, beende sofort mit einem Satz, ohne PR und ohne Ledger-Eintrag. Pipeline-Regeln aus .agents/skills/pipeline/SKILL.md gelten, aber nie selbst mergen: nur PR. GitHub: /opt/homebrew/bin/gh funktioniert. Arbeite nur in diesem Ordner.'
+PROMPT='Du bist die Codex-Bau-Schicht des Nachtlaufs (unbeaufsichtigt, niemand beantwortet Rückfragen). Lies .agents/skills/nachtlauf/SKILL.md und AGENTS.md. Führe NUR die Schicht Bau aus (Codex-Lauf). Quelle der Arbeit: Backlog-Einträge unterhalb der Linie --- mit Status offen UND Nacht: ja, ohne Bearbeiter: claude. Auto-freigegebene PRs heißen Auto B-<nr>: <Titel> (Branch agent/auto-<kurzname>). Gibt es keine, beende sofort mit einem Satz, ohne PR und ohne Ledger-Eintrag. Pipeline-Regeln aus .agents/skills/pipeline/SKILL.md gelten, aber nie selbst mergen: nur PR. GitHub: /opt/homebrew/bin/gh funktioniert. Arbeite nur in diesem Ordner.'
 
 # macOS hat kein timeout; perl-Alarm als Obergrenze (150 Minuten)
 perl -e 'alarm 9000; exec @ARGV' codex exec --trust --sandbox workspace-write \
