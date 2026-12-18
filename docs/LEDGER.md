@@ -1577,3 +1577,8 @@ npm test: 1187 grün.
 - Ergebnis: fertig (Branch agent/nacht-autofreigabe). Skill 2d: Bei leerem Backlog gibt der Nachtlauf bis zu 2 Einträge je Nacht aus den geprüften ideator-Vorschlägen selbst frei, nur durch mechanisches Tor (keine Risiko-Dateien game/path/input/main/hud/config/index/style, kein Balancing, keine Mechanik, S oder M, Unit-Test genannt, höchstens 3 offene Nacht-PRs). Verteilung per `Bearbeiter: claude|codex`; Claude baut höchstens 1 je Nacht ohne e2e, Codex den Rest. PRs `Auto B-<nr>` nie selbst gemergt.
 - Entscheidungen: Mensch 19.12. "ideator gibt selbst frei, Claude und Codex arbeiten ab". Merge bleibt beim Menschen (nicht angeordnet, bewusst eng gehalten). Fehler behoben: Starter-Vorprüfung las das Formatbeispiel im Backlog als Eintrag (hätte Codex jede Nacht grundlos gestartet); jetzt nur unterhalb der Linie `---`.
 - Offen: PR mergen (ändert .claude/ und CLAUDE.md, Mensch); `Auto-Freigabe: aus` in docs/NACHT.md pausiert nur dieses Verhalten.
+
+## 2026-12-19 · Steam im Backlog (orchestrator)
+- B-344 bis B-351 für die Codex-Nachtschicht offen, B-352 bis B-361 bis zur Klärung der Voraussetzungen blockiert.
+- npm test 1228 grün. Nur Dokumentation.
+- Messung bis zur Testauswertung laut Audit ab 23:54:25 UTC am 18.12. main 7 Tool-Aufrufe.
