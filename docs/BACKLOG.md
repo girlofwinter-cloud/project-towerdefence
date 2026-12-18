@@ -24,9 +24,10 @@ Erledigte Einträge (`fertig`) liegen in `docs/archiv/BACKLOG-fertig.md`.
 ---
 
 
-### B-341: Karte Jahrmarkt "Das Fest der letzten Lichter": grauer Weg (Nachtlauf, Mensch 19.12.)
-- Status: offen
-- Nacht: ja
+### B-341: Karte Jahrmarkt "Das Fest der letzten Lichter": grauer Weg (manuell, Mensch 19.12.)
+- Status: blockiert
+- Nacht: nein
+- Grund: Der Mensch übernimmt den Jahrmarkt selbst.
 - Aufwand: M
 - Idee: Teil A nach Brief `docs/design/briefs/jahrmarkt.md`: Weg als Schleife um die Mitte (Riesenrad), im Raster, Hindernisse für Zelte/Karussell, mindestens ca. 150 Bauplätze, grauer Weg ohne Optik. Checkliste `.claude/skills/pipeline/neue-karte.md`. Danach Freigabe durch den Menschen, dann designer (nicht Teil dieses Eintrags). Kein Balancing, kein e2e.
 - Akzeptanzkriterien:

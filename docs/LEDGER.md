@@ -1586,3 +1586,7 @@ npm test: 1187 grün.
 - B-344 bis B-351 für die Codex-Nachtschicht offen, B-352 bis B-361 bis zur Klärung der Voraussetzungen blockiert.
 - npm test 1228 grün. Nur Dokumentation.
 - Messung bis zur Testauswertung laut Audit ab 23:54:25 UTC am 18.12. main 7 Tool-Aufrufe.
+
+## 2026-12-19 · B-341 · Jahrmarkt manuell
+- Der Mensch übernimmt die Karte. B-341 für die Pipeline blockiert und aus dem Nachtlauf genommen.
+- Messung laut Audit bis zur Bestandsprüfung ab 23:59 UTC am 18.12. main 2 Tool-Aufrufe.
