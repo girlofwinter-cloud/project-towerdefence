@@ -856,3 +856,75 @@ Freigegeben am 28.11.2026: als B-249 bis B-252 in `docs/BACKLOG.md` (umnummerier
 - Status: Entwurf abgenommen 14.12., Einbau siehe BACKLOG
 - Idee: Die Akt-II-Fassung der Pirateninseln ersetzt die "Eisige Nordsee": Nacht und Geister im Stil der Geisterflotte, ein Geisterschiff trägt Alvas Licht fort. Brief: `docs/design/briefs/piraten-akt2.md`.
 - Akzeptanzkriterien: Wendung auf den ersten Blick spürbar; Wegverlauf und Akt I unverändert; 3 bis 4 neue Hindernisse nur in Akt II; lesbar bei 1280/1920/2560/844; nicht mit der Küstenwache zu verwechseln; Schwierigkeit entscheidet der Spieltest.
+
+### B-334: Abdeckungs-Vorschau beim Platzieren
+- Status: vorschlag
+- Aufwand: S
+- Spaß: hoch
+- Idee: Der Geisterturm vor dem Bauen zeigt neben dem Reichweitenring die Wegstücke in Reichweite als goldene Kacheln und eine kleine Plakette "12 Wegfelder". So sieht man auf dem freien Raster sofort den besten Platz, auch ohne Vorwissen. Hilft dem Einstieg ohne Erklären, ändert nichts am Balancing.
+- Gibt es schon: Reichweitenring (`RANGE_STYLE`), Bau-Hinweis (B-313); B-108 (alle Reichweiten per Taste R) ist etwas anderes. Abdeckungszahl/Weg-Hervorhebung nicht gefunden.
+- Akzeptanzkriterien:
+  - Reine Funktion in `game.js` oder `path.js` liefert die Wegkacheln im Radius, ohne DOM testbar (Test mit zwei bekannten Positionen).
+  - `render.js` zeichnet die Kacheln nur im Bau-Modus, Farben und Maße aus Tokens oder `config.js`.
+  - Auf dem Handy ist die Plakette nicht vom Finger verdeckt (e2e 844x390).
+  - Spielstand und Balancing unverändert.
+
+### B-335: Goldkobold (Bonus-Gegner, der flieht)
+- Status: vorschlag (braucht /grillme, neuer Gegnertyp mit eigener Regel)
+- Aufwand: M
+- Spaß: hoch
+- Idee: Ab und zu läuft ein schneller Kobold mit Goldsack über den Weg. Er macht keinen Schaden; bei Treffern verliert er Münzen, kommt er durch, ist das Gold weg. Ein Jagd-Moment, bei dem Fähigkeiten und Zielmodus zählen.
+- Gibt es schon: Sonderwellen (B-318, `WAVE_EXTRAS`), Horden je Karte (B-316, `HORDE`), `COIN_BURST`. Kein Beute-Gegner.
+- Akzeptanzkriterien:
+  - Neuer Eintrag in `ENEMY_TYPES`, alle Werte aus config.js, Lebensschaden 0.
+  - Test: kommt er durch, bleiben die Leben gleich; besiegt, steigt das Gold um den config-Betrag.
+  - Höchstens einmal je Karte und Welle (Vorrat wie B-318).
+  - Skin im Stil "Gemalt und warm", Sound-Eintrag in `sound-events.js`.
+
+### B-336: Gegner-Buch (Bestiarium) im Menü
+- Status: vorschlag
+- Aufwand: M
+- Spaß: mittel
+- Idee: Ein Buchrücken im Menü zeigt jeden schon getroffenen Gegner als gemaltes Kärtchen mit Namen, Schwäche und Tipp; nicht gesehene als Schattenriss. Nachschlagen plus Sammelspaß, ohne Schwierigkeitsänderung.
+- Gibt es schon: Alvas Gegner-Erklärungen beim ersten Auftreten (B-329), Regal/Bücher (`SHELF`, `MAP_BOOKS`), `progress.js`. Zum Nachschlagen nichts.
+- Akzeptanzkriterien:
+  - `progress.js` merkt sich gesehene Gegnertypen (Test Speichern/Laden).
+  - Liste aus `ENEMY_TYPES` und Texten, neue Gegner erscheinen ohne weiteren Code.
+  - Desktop und 667x375 ohne Scrollen und Abschneiden (e2e).
+  - Alte Spielstände bleiben gültig (fehlendes Feld = leer).
+
+### B-337: Schadenszahlen und Wellen-Kurzbericht (Option)
+- Status: vorschlag
+- Aufwand: S
+- Spaß: mittel
+- Idee: Einstellung "Zahlen" blendet kleine gemalte Schadenszahlen ein (Kritisch/Gift goldener). Nach jeder Welle 3 Sekunden "Beste Turmart: Kanone, 40 %". Macht Wirkung spürbar.
+- Gibt es schon: B-105 (Statistik je Turm, Vorschlag in IDEEN.md) verwandt; Treffer-Effekte in `FX_STYLE`. Schadenszahlen/Wellenbericht nicht.
+- Akzeptanzkriterien:
+  - Standard AUS, gespeichert wie `AUTO_WAVE_SETTING`.
+  - Höchstens 30 Zahlen gleichzeitig, Test auf die Obergrenze in `fx`.
+  - Zählung je Turm in `game.js`, ohne DOM testbar.
+  - Bericht verdeckt weder Vorschau noch Start-Knopf.
+
+### B-338: Englisch als zweite Sprache (Text-Schicht)
+- Status: vorschlag (braucht /grillme für den Umfang, Steam-Grundlage 1)
+- Aufwand: L
+- Spaß: niedrig (kommerziell Pflicht)
+- Idee: UI-Texte, Alva-Sätze, Gegner- und Turmnamen wandern in `src/texts.js` mit `de`/`en`, Sprachschalter im Menü, Standard nach `navigator.language`. Erst Menü, HUD, Turm-Panel, Einstieg; Story-Tafeln danach.
+- Gibt es schon: nichts gefunden; Texte verstreut, auch in config.js (`TOWER_TYPES`-Namen, `TARGET_MODE_NAMES`).
+- Akzeptanzkriterien:
+  - `t('key')` mit Rückfall auf Deutsch; Test: `de` und `en` haben dieselben Schlüssel.
+  - Wächter-Test meldet neue deutsche Literale in Schicht 1 (Menü, HUD, Panel).
+  - Sprachschalter gespeichert, Wechsel ohne Neuladen.
+  - Englische Texte auf 667x375 nicht abgeschnitten (e2e).
+
+### B-339: Lehrling-Hilfe für die erste Karte (Option)
+- Status: vorschlag (Spiel-Logik und Balancing, entscheidet der Mensch)
+- Aufwand: M
+- Spaß: mittel
+- Idee: Nach zwei Niederlagen auf derselben Karte bietet Alva einmal "Lehrling-Hilfe" an: mehr Start-Leben, keine Sterne, kein Abzeichen. Normal und Albtraum bleiben "recht schwer", Einsteiger scheitern nicht an Karte 1 (Steam-Grundlage "leichte erste Karte").
+- Gibt es schon: geführter Einstieg (B-329), Erststart-Hinweis (B-313), Sterne über `STAR_LIVES_SHARE`. Kein Hilfe-Schalter.
+- Akzeptanzkriterien:
+  - Wert aus `config.js`; Test: mit Hilfe ist `START_LIVES` höher, ohne unverändert.
+  - Mit Hilfe kein Stern, kein Abzeichen (Test in `progress`).
+  - Angebot nur auf Karte 1, einmal je Spielstand.
+  - Kein Einfluss auf Albtraum-Karten.
