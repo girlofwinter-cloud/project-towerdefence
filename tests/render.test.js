@@ -8,7 +8,7 @@ import { recoilOffset } from '../src/tower-fx.js';
 import { TOWER_TYPES, TILE, COLS, ROWS, MAPS } from '../src/config.js';
 
 import { liveParticles, SHAKE_MAX } from '../src/fx-system.js';
-import { mockCtx, withoutRandom, minBuildMs } from './helpers.js';
+import { mockCtx, freeTileNearPath, withoutRandom, minBuildMs } from './helpers.js';
 
 test('Render: laeuft in Node ohne document/OffscreenCanvas, Zustaende ohne Fehler', async () => {
   assert.equal(typeof document, 'undefined');
@@ -476,6 +476,7 @@ test('Stil 1: Türme Stufe 1-3 unterscheiden sich (Goldband auf Stufe 2, Stufe 3
     const counts = {};
     const m = mockCtx(counts);
     let gold = 0;
+    const boxes = [];
     const ctx = new Proxy(m.ctx, {
       get: (t, k) => (k === 'stroke' ? (...a) => { if (m.props.strokeStyle === FIGURE_STYLE.trim.color) gold++; return t[k](...a); } : t[k]),
       set: (t, k, v) => { t[k] = v; return true; },
@@ -2755,4 +2756,90 @@ test('B-326 Bewegung: reduced motion steht still (Blitze aus), höchstens 124 Fi
   const k = N.KEGEL.find((x) => x.sweep);
   assert.equal(kegelWinkel(k, 2, true), 0);
   assert.equal(kegelWinkel(k, 0), -k.sweep);
+});
+
+test('B-334: Bau-Vorschau zeichnet goldene Wegkacheln und Plakette "<n> Wegfelder"', async () => {
+  const { COVERAGE_PREVIEW: C } = await import('../src/config.js');
+  const { coveredPathTiles } = await import('../src/game.js');
+  const { render } = await import('../src/render.js?abdeckung');
+  const s = createGame({ mapId: 'meadow' });
+  const [col, row] = freeTileNearPath(s);
+  const n = coveredPathTiles(s, col, row, TOWER_TYPES.cannon.range).length;
+  assert.ok(n > 1);
+  const draw = (ui) => {
+    const texts = [];
+    let gold = 0;
+    const m = mockCtx();
+    const spy = new Proxy(m.ctx, { get(t, k) {
+      if (k === 'fillText') return (txt) => texts.push(txt);
+      if (k === 'roundRect') return (...a) => { if (m.props.fillStyle === C.tileFill) gold++; };
+      if (k === 'fillText') return (txt) => texts.push(txt);
+      if (k === 'measureText') return (txt) => ({ width: txt.length * 8 });
+      return t[k];
+    }, set(t, k, v) { t[k] = v; return true; } });
+    render(spy, s, ui);
+    return { texts, gold };
+  };
+  const on = draw({ buildType: 'cannon', hover: { col, row, ok: true } });
+  assert.equal(on.gold, n, 'eine Goldkachel je Wegfeld');
+  assert.ok(on.texts.includes(C.textMany(n)), 'Plakette mit Zahl');
+  const off = draw({ hover: { col, row, ok: true } });
+  assert.equal(off.gold, 0);
+  assert.ok(!off.texts.some((t) => String(t).includes('Wegfeld')));
+  assert.ok(!draw({ buildType: 'cannon', hover: { col, row, ok: false } }).texts.some((t) => String(t).includes('Wegfeld')), 'ungültig: keine Plakette');
+  assert.equal(C.textOne, '1 Wegfeld');
+});
+
+test('B-334: Plakette weicht bei Turm in Reihe 0 unter den Reichweitenkreis aus', async () => {
+  const { COVERAGE_PREVIEW: C, TOWER_TYPES: T, TILE: TL } = await import('../src/config.js');
+  const { render } = await import('../src/render.js?abdeckung0');
+  const s = createGame({ mapId: 'meadow' });
+  const boxes = [];
+  const m = mockCtx();
+  const spy = new Proxy(m.ctx, { get(t, k) {
+    if (k === 'roundRect') return (...a) => { if (m.props.fillStyle === C.plaqueFill) boxes.push(a); };
+    if (k === 'measureText') return (txt) => ({ width: txt.length * 8 });
+    return t[k];
+  }, set(t, k, v) { t[k] = v; return true; } });
+  render(spy, s, { buildType: 'cannon', hover: { col: 4, row: 0, ok: true } });
+  assert.equal(boxes.length, 1);
+  assert.ok(boxes[0][1] >= (0.5 * TL) + T.cannon.range * TL, 'Plakette unterhalb des Kreises');
+});
+
+test('B-334: Plakette liegt bei offenem Ringmenü außerhalb des Ringradius', async () => {
+  const { COVERAGE_PREVIEW: C, TILE: TL } = await import('../src/config.js');
+  const { render } = await import('../src/render.js?abdeckung-ring');
+  const s = createGame({ mapId: 'meadow' });
+  const ringArea = { x: 4.5 * TL, y: 0.5 * TL + 60, r: 150 }; // Ring größer als die Kanonen-Reichweite, nach unten geschoben
+  const boxes = [];
+  const m = mockCtx();
+  const spy = new Proxy(m.ctx, { get(t, k) {
+    if (k === 'roundRect') return (...a) => { if (m.props.fillStyle === C.plaqueFill) boxes.push(a); };
+    if (k === 'measureText') return (txt) => ({ width: txt.length * 8 });
+    return t[k];
+  }, set(t, k, v) { t[k] = v; return true; } });
+  render(spy, s, { ring: { col: 4, row: 0 }, ringPreview: 'cannon', ringArea });
+  assert.equal(boxes.length, 1);
+  const [l, t, w, h] = boxes[0];
+  const d = Math.hypot(Math.max(l - ringArea.x, 0, ringArea.x - (l + w)), Math.max(t - ringArea.y, 0, ringArea.y - (t + h)));
+  assert.ok(d >= ringArea.r, 'Plakette außerhalb des Rings');
+});
+
+test('B-334 (tester): veraltetes ringArea ohne offenen Ring wird ignoriert, Plakette bleibt im Feld (alle Ecken)', async () => {
+  const { COVERAGE_PREVIEW: C, WIDTH: W, HEIGHT: H, COLS: CO, ROWS: RO } = await import('../src/config.js');
+  const { render } = await import('../src/render.js?abdeckung-ecken');
+  const s = createGame({ mapId: 'meadow' });
+  for (const [col, row] of [[0, 0], [CO - 1, 0], [0, RO - 1], [CO - 1, RO - 1]]) {
+    const boxes = [];
+    const m = mockCtx();
+    const spy = new Proxy(m.ctx, { get(t, k) {
+      if (k === 'roundRect') return (...a) => { if (m.props.fillStyle === C.plaqueFill) boxes.push(a); };
+      if (k === 'measureText') return (txt) => ({ width: txt.length * 8 });
+      return t[k];
+    }, set(t, k, v) { t[k] = v; return true; } });
+    render(spy, s, { buildType: 'cannon', hover: { col, row, ok: true }, ringArea: { x: 0, y: 0, r: 2000 } });
+    assert.equal(boxes.length, 1, `Ecke ${col},${row}`);
+    const [l, t, w, h] = boxes[0];
+    assert.ok(l >= 0 && t >= 0 && l + w <= W && t + h <= H, `Plakette im Feld bei ${col},${row}`);
+  }
 });

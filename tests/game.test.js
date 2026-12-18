@@ -5303,3 +5303,48 @@ test('normalEnemyHp: Wiese im Normalmodus mit weniger Gegner-Leben, Albtraum, En
     assert.equal(createGame({ mapId: id }).modifiers.enemyHp, mapModifiers(id).enemyHp, id);
   }
 });
+
+test('B-334: coveredPathTiles zählt Wegkacheln im Radius (Kachelmitten, wie die Zielwahl)', async () => {
+  const { coveredPathTiles } = await import('../src/game.js');
+  const s = createGame({ mapId: 'meadow' });
+  const [c, r] = freeTileNearPath(s);
+  const near = coveredPathTiles(s, c, r, TOWER_TYPES.cannon.range);
+  assert.ok(near.length > 0, 'neben dem Weg mindestens eine Wegkachel');
+  for (const k of near) {
+    const [pc, pr] = k.split(',').map(Number);
+    assert.ok(s.blocked.has(k));
+    assert.ok(Math.hypot((pc - c) * TILE, (pr - r) * TILE) <= TOWER_TYPES.cannon.range * TILE);
+  }
+  assert.ok(coveredPathTiles(s, c, r, 0.5).length <= 1, 'sehr kleiner Radius: nur die Nachbarkachel');
+  assert.equal(coveredPathTiles(s, c, r, 100).length, s.blocked.size, 'riesiger Radius: alle Wegkacheln');
+  assert.equal(coveredPathTiles(s, 1000, 1000, TOWER_TYPES.cannon.range).length, 0, 'weit weg: 0');
+  assert.deepEqual(coveredPathTiles(s, c, r, 3), coveredPathTiles(s, c, r, 3), 'rein');
+});
+
+test('B-334: Friedhoffläche zählt nicht als Wegfeld', async () => {
+  const { coveredPathTiles } = await import('../src/game.js');
+  const id = Object.keys(MAPS).find((k) => (MAPS[k].graveyards || []).some((g) => g.tiles?.length));
+  if (!id) return;
+  const s = createGame({ mapId: id });
+  const g = s.graveyards.find((x) => x.area);
+  const [col, row] = [Math.floor(g.area[0] / TILE), Math.floor(g.area[1] / TILE)];
+  for (const k of coveredPathTiles(s, col, row, 100)) {
+    const [pc, pr] = k.split(',').map(Number);
+    const x = (pc + 0.5) * TILE, y = (pr + 0.5) * TILE;
+    assert.ok(!(x > g.area[0] && x < g.area[2] && y > g.area[1] && y < g.area[3]), 'keine Friedhofkachel');
+  }
+});
+
+test('B-334 (tester): coveredPathTiles auf allen Karten nur aus blocked, mit Albtraum, ohne Mutation', async () => {
+  const { coveredPathTiles } = await import('../src/game.js');
+  for (const id of Object.keys(MAPS)) {
+    const s = createGame({ mapId: id });
+    const before = s.blocked.size;
+    for (const [c, r] of [[0, 0], [19, 13], [10, 7]]) {
+      const keys = coveredPathTiles(s, c, r, TOWER_TYPES.cannon.range);
+      assert.equal(new Set(keys).size, keys.length, `${id}: keine Doppelten`);
+      for (const k of keys) assert.ok(s.blocked.has(k), `${id}: ${k} ist Wegkachel`);
+    }
+    assert.equal(s.blocked.size, before, `${id}: blocked unverändert`);
+  }
+});

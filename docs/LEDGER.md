@@ -1535,6 +1535,11 @@ npm test: 1187 grün.
 - Rollen orchestrator, ideator. Sechs Vorschläge in IDEEN.md: Abdeckungs-Vorschau, Goldkobold, Gegner-Buch, Schadenszahlen, Englisch, Lehrling-Hilfe. Empfehlung: B-334 zuerst, B-335 nach /grillme, B-338 früh einplanen.
 - Nebenbefund: Backlog-Status teils veraltet (B-285 laut Ledger fertig, B-291 durch B-333 ersetzt).
 
+### 2026-12-19 · B-334 · Abdeckungs-Vorschau beim Platzieren
+- Rollen orchestrator, developer, tester, reviewer. Beim Bauen zeigen goldene, abgerundete Kacheln die Wegfelder in Reichweite, dazu eine Plakette "<n> Wegfelder", die Reichweitenkreis und Ringmenü ausweicht. Zwei Nachbesserungen nach Screenshots des Orchestrators (Plakette über Ringknöpfen, Kacheln zu blass).
+- Tester PASS (1228 Unit, 34 e2e), Reviewer APPROVE. Offen für den Menschen: Anzeige "0 Wegfelder" bei Plätzen ohne Weg in Reichweite (gewollt als Warnung?).
+- Messung Tool-Aufrufe: {"main":22,"developer":22,"reviewer":3,"tester":5}
+
 ## 2026-12-19 · Ablauf · Nachtlauf (Software-Factory, erste Stufe)
 - Ergebnis: fertig, Branch agent/nachtlauf. Neuer Skill `.claude/skills/nachtlauf/SKILL.md` (Schichten Ideen/Design/Bau, Budget, Morgenbericht als PR), Übergabe `docs/NACHT.md`, Backlog-Feld `Nacht: ja`, Zeile in CLAUDE.md. `tools/raster-weg.mjs` ohne feste Pfade, nimmt auch `weg.json` und schreibt SVG ohne Browser.
 - Tests: npm test grün; raster-weg lokal mit Karte (PNG) und JSON (SVG) geprüft.
