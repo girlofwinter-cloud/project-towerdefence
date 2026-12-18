@@ -1547,3 +1547,6 @@ npm test: 1187 grün.
 ## 19.12. Brief Jahrmarkt (orchestrator)
 - /grillme B-341: Brief `docs/design/briefs/jahrmarkt.md` (Falle der Gegner, Abenddämmerung, Schleife um Riesenrad, mutig, nur Optik/Story, V1); B-341 in IDEEN.md verlinkt.
 - Nur Doku. Branch baut auf PR #401 (B-341 steht dort).
+
+## 19.12. Jahrmarkt für die Nacht (orchestrator)
+- B-341 (grauer Weg) mit `Status: offen`, `Nacht: ja` in docs/BACKLOG.md; Brief: docs/design/briefs/jahrmarkt.md. Nur Doku.
