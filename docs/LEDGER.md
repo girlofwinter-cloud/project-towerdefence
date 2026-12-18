@@ -1556,3 +1556,8 @@ npm test: 1187 grün.
 - Ergebnis: fertig (Branch agent/nachtlauf, PR #398). Alter Backlog (396 Zeilen, viele veraltete Einträge, z. B. Regal gibt es nicht mehr) unverändert nach `docs/archiv/BACKLOG-alt-2026-12-19.md`; neues `docs/BACKLOG.md` enthält nur Kopf und Format.
 - Entscheidungen: Mensch 19.12. "backlog löschen und ganz neu". Kein Test und kein Werkzeug las den Inhalt; Skills nutzen nur das Format (bleibt erhalten).
 - Offen: neue Einträge füllen (Mensch gibt aus `docs/IDEEN.md` frei); Pflege-Schicht im Nachtlauf noch nicht eingebaut.
+
+## 2026-12-19 · Ablauf · Nachtlauf: Schicht Features (ideator) und Pflege
+- Ergebnis: fertig (Branch agent/nachtlauf, PR #398). Neue Schichten im Skill: 2b Features (ideator, 3 bis 5 Vorschläge, jede "gibt es schon/fehlt"-Aussage vom Orchestrator per grep belegt, Zeilen `Nacht-geeignet` und `Nacht-Vorschlag`, Sperre bei 5 unentschiedenen), 2c Pflege montags (höchstens 10 alte Einträge, nur Liste in docs/NACHT.md). Entscheidungen des Menschen per Zeile `freigeben:`, `verwerfen:`, `streichen:` in docs/NACHT.md.
+- Entscheidungen: Mensch 19.12. "ideator als Nachtschicht". Hintergrund: Backlog und Ideen oft veraltet (Regal ersetzt durch Weltkarte), darum Belegpflicht per grep.
+- Offen: Spiegel `.agents/skills/nachtlauf/` identisch erzeugt; Wirkung erst nach einigen Nächten beurteilbar (Qualität der Vorschläge, Verbrauch).

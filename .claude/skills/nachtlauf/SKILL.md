@@ -17,7 +17,7 @@ Du bist der **Orchestrator**, allein und ohne Menschen. Niemand beantwortet Rüc
 - Keine Spiel-Logik, kein Balancing, keine neue Mechanik ohne ausdrückliche Freigabe im Backlog-Eintrag. Mechanik-Ideen nur als Vorschlag im Bericht.
 - Neue Karten und neue Modi: **nie selbst mergen**, nur PR (Testserver).
 - Modelle: Subagents mit Sonnet (Frontmatter), nie Opus.
-- **Budget (Startwerte, ungemessen, nach ein paar Nächten im Ledger nachjustieren):** pro Lauf höchstens **eine schwere Schicht** (Claude: Design; Codex: ein Bau-Block), dazu bei Claude die leichte Ideen-Schicht. designer höchstens 1 Lauf + 1 Nachbesserung, developer je Eintrag 1 Lauf + 1 Nachbesserung. Scheitert etwas zweimal: aufhören, melden. Ab ca. 200 eigenen Tool-Aufrufen keine neue Schicht mehr beginnen, nur noch abschließen.
+- **Budget (Startwerte, ungemessen, nach ein paar Nächten im Ledger nachjustieren):** pro Lauf höchstens **eine schwere Schicht** (Claude: Design; Codex: ein Bau-Block), dazu bei Claude die leichten Schichten Ideen, Features und Pflege. designer höchstens 1 Lauf + 1 Nachbesserung, developer je Eintrag 1 Lauf + 1 Nachbesserung. Scheitert etwas zweimal: aufhören, melden. Ab ca. 200 eigenen Tool-Aufrufen keine neue Schicht mehr beginnen, nur noch abschließen.
 
 ## 0. Vorbereiten (kurz)
 1. Datum: `TZ=Europe/Berlin date +%F` (= `<datum>`). Startzeit merken: `date -u +%FT%TZ`.
@@ -33,9 +33,10 @@ Du bist der **Orchestrator**, allein und ohne Menschen. Niemand beantwortet Rüc
 ## 1. Schichten wählen (in dieser Reihenfolge)
 1. **Design** (Claude), wenn eine Entscheidung `ausarbeiten` (oder `ändern: …` zu einem ausgearbeiteten Entwurf) offen ist.
 2. **Bau** (nur Codex), wenn es Arbeit gibt: Entscheidung `einbauen` zu einem abgenommenen Entwurf, oder Backlog-Einträge mit `Status: offen` **und** `Nacht: ja` (`grep -n "^### \|Status\|Nacht:" docs/BACKLOG.md`). Nur diese, nie andere.
-3. **Ideen** (Claude), wenn im Abschnitt "Konzepte ohne Entscheidung" weniger als 4 Konzepte stehen (sonst kommt der Mensch nicht hinterher: auslassen und melden).
+3. **Features** (Claude, Schicht 2b), wenn `Nacht-Vorschlag: offen` unter 5 liegt. Montags zusätzlich **Pflege** (2c).
+4. **Ideen** (Claude), wenn im Abschnitt "Konzepte ohne Entscheidung" weniger als 4 Konzepte stehen (sonst kommt der Mensch nicht hinterher: auslassen und melden).
 
-Claude räumt außerdem auf: `einbauen`-Entscheidungen, zu denen ein Codex-PR existiert, kommen mit PR-Nummer nach "Erledigt". Codex prüft vor einem `einbauen`, ob schon ein offener PR dafür existiert (dann überspringen).
+Claude setzt außerdem Entscheidungen um: `freigeben: B-<nr>` (nach `docs/BACKLOG.md`), `verwerfen: B-<nr>` und `streichen: B-<nr>` (nach Archiv, siehe 2b und 2c). Danach räumt er auf: `einbauen`-Entscheidungen, zu denen ein Codex-PR existiert, kommen mit PR-Nummer nach "Erledigt". Codex prüft vor einem `einbauen`, ob schon ein offener PR dafür existiert (dann überspringen).
 Gibt es für keine Schicht Arbeit: kurzer Bericht ("nichts zu tun"), Ende.
 
 ## 2. Schicht Ideen: zwei neue Karten-Konzepte (ohne designer)
@@ -48,6 +49,20 @@ Ziel: Der Mensch sieht morgens **zwei** fertig durchdachte Karten-Ideen und wäh
    - `weg.svg`: `node tools/raster-weg.mjs docs/design/nacht/<datum>/<kurzname>/weg.svg 30 docs/design/nacht/<datum>/<kurzname>/weg.json`. Selbst ansehen geht nicht als Bild: prüfe stattdessen per Skript, dass der Weg zusammenhängt und Start/Ziel am Rand liegen.
    - **Farbstimmung (nur wenn Browser geht):** ein Preset auf der ähnlichsten vorhandenen Szene (`ls docs/design/export/*/*scene*.svg`), `node tools/farbvorschau.mjs <szene.svg> <preset.json> --out docs/design/nacht/<datum>/<kurzname>/`. Im Konzept klar sagen: nur Farbstimmung, kein Entwurf. Bild selbst ansehen (Read), höchstens eins je Konzept.
 4. Beide Konzepte in `docs/NACHT.md` unter "Konzepte ohne Entscheidung" eintragen (eine Zeile je Konzept: Ordner, Name, ein Satz).
+
+## 2b. Schicht Features: frische, geprüfte Vorschläge (ideator)
+Ziel: Der Mensch findet morgens 3 bis 5 **bauklare** Vorschläge und gibt mit einer Zeile frei. Backlog und Ideen waren oft veraltet (Mensch 19.12.): **Jede Aussage "gibt es schon / fehlt" wird vor dem Eintragen am Code belegt.**
+1. **Bedarf:** `grep -c "^- Nacht-Vorschlag: offen" docs/IDEEN.md`. Sind es 5 oder mehr: Schicht auslassen und melden (der Mensch kommt nicht hinterher).
+2. **Ideator** (`ideator`-Subagent, Sonnet) mit diesem Auftrag im Prompt: 5 Ideen nach seinem Vorgehen, dazu: nur Qualität-des-Spiels-Ideen aus den Bereichen Bedienung, Anzeige, Fortschritt, Kosmetik, Texte, Töne, Werkzeuge; Spiel-Logik, Balancing und neue Mechanik nur als Zweizeiler "braucht /grillme"; keine neuen Karten (das macht die Schicht Ideen); nichts zu Endlos, Regal oder festen Bauplätzen; Aufwand höchstens M; jede Idee nennt die betroffenen Dateien. Die Weltkarte hat das Regal abgelöst: Idee muss zum heutigen Spiel passen.
+3. **Gegenprüfung (du selbst, per grep, kein Subagent):** je Idee die genannten Dateien und Funktionen suchen (`grep -n` in `src/`, `tests/`), Überschriften in `docs/archiv/BACKLOG-fertig.md`, `docs/LEDGER.md`, `docs/IDEEN.md` und `docs/archiv/BACKLOG-alt-2026-12-19.md` nach dem Thema. Existiert es schon, nennt ein Satz die Stelle, oder die Idee fällt weg. Bezieht sie sich auf etwas, das es nicht mehr gibt, fällt sie weg. Ein Vorschlag ohne Beleg wird nicht eingetragen.
+4. **Eintragen** an `docs/IDEEN.md` (`cat >>`, Format aus `docs/BACKLOG.md`, nächste freie `B-<nr>` per `grep -ho "B-[0-9]*" docs/*.md docs/archiv/*.md | sort -t- -k2 -n | tail -1`), Status `vorschlag`, dazu die Zeilen:
+   - `- Gibt es schon: <Beleg mit Pfad> / Fehlt: <was>`
+   - `- Nacht-geeignet: ja | nein (<Grund>)` ("ja" nur ohne Spiel-Logik, Balancing, Mechanik, Layout-Umbau; Dateien und Test klar)
+   - `- Nacht-Vorschlag: offen`
+5. In `docs/NACHT.md` unter "Vorschläge ohne Entscheidung" je Vorschlag eine Zeile (ID, Titel, `Nacht-geeignet`). Bei jeder Entscheidung wird in IDEEN die Zeile `Nacht-Vorschlag: offen` zu `Nacht-Vorschlag: entschieden` (sonst zählt sie weiter). Entscheidung des Menschen: `- freigeben: B-<nr>` (kommt mit `Status: offen` und, wenn geeignet, `Nacht: ja` nach `docs/BACKLOG.md`) oder `- verwerfen: B-<nr>` (Eintrag in IDEEN auf `abgelehnt`, mit Grund).
+
+## 2c. Pflege (nur montags, höchstens 10 Einträge je Lauf)
+Prüft die ältesten Einträge mit Status `vorschlag` in `docs/IDEEN.md` (und `offen` in `docs/BACKLOG.md`) auf Überholtes: ID im Ledger oder Archiv als fertig, genannte Datei oder Funktion fehlt, Thema ersetzt (z. B. Regal durch Weltkarte). Ergebnis nur als Liste in `docs/NACHT.md` ("Pflege: vermutlich erledigt / überholt / stimmt", je Zeile mit Beleg). Der Lauf ändert keinen Eintrag selbst; der Mensch entscheidet `streichen: B-<nr>`, das setzt die nächste Nacht um (Eintrag nach Archiv).
 
 ## 3. Schicht Design: gewähltes Konzept ausarbeiten (designer)
 1. Aus `konzept.md` und `weg.json` einen Brief `docs/design/briefs/<kurzname>.md` im Format der vorhandenen Briefs schreiben (Entscheidungen mit Grund aus GESCHMACK.md, Wahl des Menschen als Quelle). Die Wahl des Menschen gilt als Freigabe des Weges (grauer Weg = `weg.svg`).

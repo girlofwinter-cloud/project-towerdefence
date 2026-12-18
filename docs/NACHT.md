@@ -9,9 +9,14 @@ Zum Pausieren oben `aus` eintragen.
 ## Entscheidungen (schreibt der Mensch)
 Eine Zeile je Entscheidung. Statt hier zu schreiben, geht auch ein Kommentar im letzten Nacht-PR.
 Format: `- <ordner>: ausarbeiten | verwerfen | einbauen | ändern: <was>`
+Vorschläge: `- freigeben: B-<nr>` | `- verwerfen: B-<nr>` | `- streichen: B-<nr>` (Pflege-Liste)
 Beispiel: `- nacht/2026-12-20/kirschbluete: ausarbeiten`
 
 ## Konzepte ohne Entscheidung (pflegt der Nachtlauf)
+
+## Vorschläge ohne Entscheidung (pflegt der Nachtlauf, Schicht Features)
+
+## Pflege-Liste (montags, pflegt der Nachtlauf)
 
 ## Erledigt (pflegt der Nachtlauf)
 
