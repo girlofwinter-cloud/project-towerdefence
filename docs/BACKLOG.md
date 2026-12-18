@@ -36,3 +36,32 @@ Erledigte Einträge (`fertig`) liegen in `docs/archiv/BACKLOG-fertig.md`.
   - Neue Texte nur in `texts.js`; Kommentare bleiben Deutsch, Bezeichner Englisch.
   - `npm test` grün; e2e nur wenn UI-Layout berührt, englische Texte auf 667x375 nicht abgeschnitten.
   - Nie selbst mergen, wenn Einstellungen oder Menü-Layout sich sichtbar ändern (PR zeigen).
+
+### B-338b: Englisch, Teil 2: Einstieg und Erzählerin Alva (Nachtlauf, nach B-338a)
+- Status: offen (erst nach B-338a auf main)
+- Nacht: ja
+- Aufwand: M
+- Idee: Texte aus `src/alva-talk.js`, `src/story-talk.js`, `src/tutorial.js`, `src/tutorial-view.js` (Einstieg, Erststart-Hinweise, Gegner-Erklärungen) nach `texts.js` (`de`/`en`). Englischer Ton: warm, kurz, Alva bleibt die Erzählerin; Ihr/Euch wird "you". Keine Logik ändern.
+- Akzeptanzkriterien:
+  - Schlüsselgleichheit `de`/`en` (Test), Rückfall Deutsch; deutsche Texte unverändert.
+  - Bestehende Einstieg- und Tutorial-Tests grün, unverändert.
+  - Englische Sprechblasen auf 667x375 nicht abgeschnitten (e2e nur bei Layoutänderung).
+
+### B-338c: Englisch, Teil 3: Karten, Gegner und Menüs (Nachtlauf, nach B-338b)
+- Status: offen (erst nach B-338b auf main)
+- Nacht: ja
+- Aufwand: M
+- Idee: Kartennamen, Gegner- und Turm-Beschreibungen, Fähigkeiten (`ABILITIES`), Wellen-Hinweise (`TIP`), Siegel-/Niederlage-Texte, Kartenbuch und Startbildschirm in `src/screens.js` nach `texts.js`. Namen aus `config.js` über Schlüssel statt fester Strings; Werte und Balancing bleiben unberührt.
+- Akzeptanzkriterien:
+  - Schlüsselgleichheit `de`/`en`; Wächter-Test: keine neuen deutschen Literale in `screens.js` und `config.js`-Namen.
+  - `npm test` grün, keine Tests abgeschwächt; Kartenbuch bei 667x375 nicht abgeschnitten.
+
+### B-338d: Englisch, Teil 4: Story-Tafeln Akt I und II, Weltkarte (Nachtlauf, nach B-338c)
+- Status: offen (erst nach B-338c auf main)
+- Nacht: ja
+- Aufwand: M
+- Idee: `src/world-story.js` (`WORLD_STORY`, `WORLD_STORY_ACT2`, `WORLD_TURN`, Aktentitel, `SPEAKERS`) und Weltkarten-Beschriftungen nach `texts.js`. Ton und Figuren wie im deutschen Text (Briefe `docs/design/briefs/akt-2-story.md`, `story-stimmen.md`); Eigennamen (Lindenbach, Frostmark, Alva) bleiben.
+- Akzeptanzkriterien:
+  - Schlüsselgleichheit `de`/`en`; jede Tafel nur einmal automatisch, wie bisher; deutsche Texte unverändert.
+  - Längste englische Tafel bei 667x375 lesbar (e2e).
+  - Danach B-338 in IDEEN auf `fertig` (Rest: Audio-Sprecher/Store-Texte offen, nicht Teil dieser Einträge).

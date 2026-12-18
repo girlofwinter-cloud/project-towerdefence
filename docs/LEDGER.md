@@ -1569,3 +1569,4 @@ npm test: 1187 grün.
 
 ## 19.12. Englisch für die Nacht (orchestrator)
 - B-338a (Text-Schicht, Sprachschalter, Schicht 1) mit `Status: offen`, `Nacht: ja` in docs/BACKLOG.md; Eltern-Eintrag B-338 bleibt in IDEEN. Nur Doku.
+- B-338b bis B-338d (Englisch Teil 2 bis 4) mit `Nacht: ja` angelegt; jeweils erst nach dem Vorgänger auf main. Nur Doku.
