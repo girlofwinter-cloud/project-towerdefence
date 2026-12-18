@@ -1543,3 +1543,30 @@ npm test: 1187 grün.
 ## 19.12. Ideen B-340 bis B-343 (Orchestrator)
 - Vier Vorschläge in docs/IDEEN.md: Irrlichtmoor, Jahrmarkt, Turm-Skins, Postkarten (alle Status vorschlag, vorher per grep gegen Backlog/Archiv/Ideen geprüft).
 - Nur Doku, keine Tests nötig; Branch/PR noch offen.
+
+## 2026-12-19 · Ablauf · Nachtlauf (Software-Factory, erste Stufe)
+- Ergebnis: fertig, Branch agent/nachtlauf. Neuer Skill `.claude/skills/nachtlauf/SKILL.md` (Schichten Ideen/Design/Bau, Budget, Morgenbericht als PR), Übergabe `docs/NACHT.md`, Backlog-Feld `Nacht: ja`, Zeile in CLAUDE.md. `tools/raster-weg.mjs` ohne feste Pfade, nimmt auch `weg.json` und schreibt SVG ohne Browser.
+- Tests: npm test grün; raster-weg lokal mit Karte (PNG) und JSON (SVG) geprüft.
+- Entscheidungen: Mensch 19.12. "leg alles an": täglich 5:00 Cloud-Lauf, Sonnet, Kosten begrenzt; 2 Karten-Konzepte pro Nacht ohne designer, Ausarbeitung erst nach Wahl. Budget-Werte sind Startwerte (ungemessen).
+- Offen: PR mergen (ändert .claude/, Mensch). Probelauf zeigt, ob Browser, gh und Claude Design in der Cloud gehen.
+
+## 2026-12-19 · Ablauf · Nachtlauf: Codex-Bau-Schicht auf dem Mac
+- Ergebnis: fertig (Branch agent/nachtlauf, PR #398). Aufteilung: Claude (Cloud 5:00) Ideen und Design, Codex (Mac 5:15, launchd) Bau. Eigener Klon `~/td-codex-bau`, Starter `scripts/nachtlauf-codex.sh` mit Vorprüfung ohne KI (kein Codex-Start ohne `Nacht: ja`), Obergrenze 150 Minuten, Sperre gegen Doppelstart.
+- Messung: Probelauf Claude-Cloud 3 Minuten, 18 Schritte, PR #399. Codex-Leerlauf ohne Vorprüfung 28.700 Token, mit Vorprüfung 0.
+- Entscheidungen: Mensch 19.12.: inaktiv 5 bis 8 Uhr, Wochenlimit nicht auf einmal verbrauchen. Mac muss um 5:15 wach sein (`sudo pmset repeat wakeorpoweron MTWRFSU 05:10:00` macht der Mensch).
+- Offen: Kandidaten für `Nacht: ja` freigeben (Mensch); nach einer Woche Verbrauch am Wochenlimit ablesen und Läufe nachstellen.
+
+## 2026-12-19 · Ablauf · Backlog neu angelegt
+- Ergebnis: fertig (Branch agent/nachtlauf, PR #398). Alter Backlog (396 Zeilen, viele veraltete Einträge, z. B. Regal gibt es nicht mehr) unverändert nach `docs/archiv/BACKLOG-alt-2026-12-19.md`; neues `docs/BACKLOG.md` enthält nur Kopf und Format.
+- Entscheidungen: Mensch 19.12. "backlog löschen und ganz neu". Kein Test und kein Werkzeug las den Inhalt; Skills nutzen nur das Format (bleibt erhalten).
+- Offen: neue Einträge füllen (Mensch gibt aus `docs/IDEEN.md` frei); Pflege-Schicht im Nachtlauf noch nicht eingebaut.
+
+## 2026-12-19 · Ablauf · Nachtlauf: Schicht Features (ideator) und Pflege
+- Ergebnis: fertig (Branch agent/nachtlauf, PR #398). Neue Schichten im Skill: 2b Features (ideator, 3 bis 5 Vorschläge, jede "gibt es schon/fehlt"-Aussage vom Orchestrator per grep belegt, Zeilen `Nacht-geeignet` und `Nacht-Vorschlag`, Sperre bei 5 unentschiedenen), 2c Pflege montags (höchstens 10 alte Einträge, nur Liste in docs/NACHT.md). Entscheidungen des Menschen per Zeile `freigeben:`, `verwerfen:`, `streichen:` in docs/NACHT.md.
+- Entscheidungen: Mensch 19.12. "ideator als Nachtschicht". Hintergrund: Backlog und Ideen oft veraltet (Regal ersetzt durch Weltkarte), darum Belegpflicht per grep.
+- Offen: Spiegel `.agents/skills/nachtlauf/` identisch erzeugt; Wirkung erst nach einigen Nächten beurteilbar (Qualität der Vorschläge, Verbrauch).
+
+## 2026-12-19 · Ablauf · Nachtlauf: Auto-Freigabe bei leerem Vorrat
+- Ergebnis: fertig (Branch agent/nacht-autofreigabe). Skill 2d: Bei leerem Backlog gibt der Nachtlauf bis zu 2 Einträge je Nacht aus den geprüften ideator-Vorschlägen selbst frei, nur durch mechanisches Tor (keine Risiko-Dateien game/path/input/main/hud/config/index/style, kein Balancing, keine Mechanik, S oder M, Unit-Test genannt, höchstens 3 offene Nacht-PRs). Verteilung per `Bearbeiter: claude|codex`; Claude baut höchstens 1 je Nacht ohne e2e, Codex den Rest. PRs `Auto B-<nr>` nie selbst gemergt.
+- Entscheidungen: Mensch 19.12. "ideator gibt selbst frei, Claude und Codex arbeiten ab". Merge bleibt beim Menschen (nicht angeordnet, bewusst eng gehalten). Fehler behoben: Starter-Vorprüfung las das Formatbeispiel im Backlog als Eintrag (hätte Codex jede Nacht grundlos gestartet); jetzt nur unterhalb der Linie `---`.
+- Offen: PR mergen (ändert .claude/ und CLAUDE.md, Mensch); `Auto-Freigabe: aus` in docs/NACHT.md pausiert nur dieses Verhalten.
