@@ -4,7 +4,7 @@ Neu angelegt am 19.12.2026 (Mensch: der alte war oft veraltet). Der alte Stand l
 
 Status: `offen` (Mensch hat freigegeben) → `fertig` / `blockiert`. Die Pipeline nimmt Einträge von oben nach unten.
 Ideen mit Status `vorschlag` stehen in `docs/IDEEN.md`. Zum Freigeben den Eintrag hierher verschieben und `offen` setzen.
-Nur der Mensch gibt frei. Wird ein Eintrag gebaut, danach nach `docs/archiv/BACKLOG-fertig.md` verschieben. Einträge, die länger als zwei Wochen `offen` stehen, prüft die Pflege-Schicht des Nachtlaufs gegen Code und Ledger.
+Der Mensch gibt frei. Ausnahme (Mensch 19.12.): Der Nachtlauf gibt bei leerem Vorrat bis zu 2 Einträge je Nacht selbst frei, nur durch das mechanische Tor in `.claude/skills/nachtlauf/SKILL.md` (2d); solche Einträge tragen `Freigabe: automatisch`. Wird ein Eintrag gebaut, danach nach `docs/archiv/BACKLOG-fertig.md` verschieben. Einträge, die länger als zwei Wochen `offen` stehen, prüft die Pflege-Schicht des Nachtlaufs gegen Code und Ledger.
 
 ## Format
 ```
@@ -12,7 +12,8 @@ Nur der Mensch gibt frei. Wird ein Eintrag gebaut, danach nach `docs/archiv/BACK
 ### B-<nr>: <Titel>
 - Status: offen
 - Aufwand: S | M | L
-- Nacht: ja   (optional: darf der Nachtlauf (Codex) allein bauen; nur ohne Spiel-Logik, Balancing, Mechanik, Design)
+- Nacht: ja   (optional: darf der Nachtlauf allein bauen; nur ohne Spiel-Logik, Balancing, Mechanik, Design)
+- Bearbeiter: codex | claude   (optional; ohne Angabe: codex)
 - Idee: ...
 - Akzeptanzkriterien:
   - ...
