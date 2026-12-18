@@ -711,3 +711,15 @@ Reihenfolge: B-287a, dann B-287b und B-287c (ein Block möglich). Bauvorlage: `d
 - Status: fertig (14.12.; Mensch: merge bei grüner CI ohne vorherigen Testserver-Spieltest)
 - Idee: Bauvorlage `docs/design/elemente/Karte-Pirateninseln-Akt2.md`, Export `docs/design/export/piraten-akt2/` ersetzen die "Eisige Nordsee"; neue Hindernisse (5,8), (11,12), (15,4), (15,12) als `nightmareObstacles`.
 - Akzeptanzkriterien: Akt II zeigt die neue Szene mit Bewegung; Akt I unverändert; die Nordsee-Zähltests in `tests/painted.test.js` werden ersetzt (im PR genannt); Desktop und Handy angesehen; Spieltest auf dem Testserver, Mensch entscheidet Live.
+
+### B-334: Abdeckungs-Vorschau beim Platzieren
+- Status: fertig (19.12., Abdeckungs-Vorschau)
+- Aufwand: S
+- Spaß: hoch
+- Idee: Der Geisterturm vor dem Bauen zeigt neben dem Reichweitenring die Wegstücke in Reichweite als goldene Kacheln und eine kleine Plakette "12 Wegfelder". So sieht man auf dem freien Raster sofort den besten Platz, auch ohne Vorwissen. Hilft dem Einstieg ohne Erklären, ändert nichts am Balancing.
+- Gibt es schon: Reichweitenring (`RANGE_STYLE`), Bau-Hinweis (B-313); B-108 (alle Reichweiten per Taste R) ist etwas anderes. Abdeckungszahl/Weg-Hervorhebung nicht gefunden.
+- Akzeptanzkriterien:
+  - Reine Funktion in `game.js` oder `path.js` liefert die Wegkacheln im Radius, ohne DOM testbar (Test mit zwei bekannten Positionen).
+  - `render.js` zeichnet die Kacheln nur im Bau-Modus, Farben und Maße aus Tokens oder `config.js`.
+  - Auf dem Handy ist die Plakette nicht vom Finger verdeckt (e2e 844x390).
+  - Spielstand und Balancing unverändert.
