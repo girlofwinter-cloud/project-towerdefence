@@ -780,16 +780,27 @@ function drawCoverage(ctx, state, col, row, type, x, y, ui) {
   ctx.lineWidth = C.tileLineWidth;
   for (const k of keys) {
     const [kc, kr] = k.split(',').map(Number);
-    ctx.fillRect(kc * TILE + C.tileInset, kr * TILE + C.tileInset, TILE - 2 * C.tileInset, TILE - 2 * C.tileInset);
-    ctx.strokeRect(kc * TILE + C.tileInset, kr * TILE + C.tileInset, TILE - 2 * C.tileInset, TILE - 2 * C.tileInset);
+    ctx.beginPath();
+    ctx.roundRect(kc * TILE + C.tileInset, kr * TILE + C.tileInset, TILE - 2 * C.tileInset, TILE - 2 * C.tileInset, C.tileRadius);
+    ctx.fill();
+    ctx.stroke();
   }
   const text = keys.length === 1 ? C.textOne : C.textMany(keys.length);
   const font = ui.compactMotion ? C.fontCompact : C.font;
   ctx.font = `${font}px "Lilita One", "Trebuchet MS", sans-serif`;
   const w = (ctx.measureText(text)?.width ?? text.length * font * 0.5) + 2 * C.pad;
   const h = font + 2 * C.pad;
-  const left = Math.max(0, Math.min(WIDTH - w, x - w / 2));
-  const top = Math.max(0, Math.min(HEIGHT - h, y - TOWER_TYPES[type].range * TILE - C.gap - h));
+  // Platz außerhalb des Reichweitenkreises (und damit der Ringknöpfe): erst oben, dann unten, dann seitlich
+  const R = TOWER_TYPES[type].range * TILE;
+  let left = Math.max(0, Math.min(WIDTH - w, x - w / 2));
+  let top = y - R - C.gap - h;
+  if (top < 0) {
+    top = y + R + C.gap;
+    if (top + h > HEIGHT) {
+      top = Math.max(0, Math.min(HEIGHT - h, y - h / 2));
+      left = x + R + C.gap + w <= WIDTH ? x + R + C.gap : Math.max(0, x - R - C.gap - w);
+    }
+  }
   ctx.fillStyle = C.plaqueFill;
   ctx.strokeStyle = C.plaqueLine;
   ctx.lineWidth = C.lineWidth;

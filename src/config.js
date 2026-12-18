@@ -2441,9 +2441,10 @@ export const RANGE_STYLE = {
 // B-334 Abdeckungs-Vorschau: Wegkacheln in Reichweite beim Bauen golden, kleine Plakette mit der Zahl (reine Optik).
 // Farben aus den Tokens gold (#f2c14e), gold-light (#ffe27a), ink (#2b1a10).
 export const COVERAGE_PREVIEW = {
-  tileFill: 'rgba(242,193,78,0.38)',   // gold
-  tileLine: 'rgba(242,193,78,0.9)',    // gold
+  tileFill: 'rgba(242,193,78,0.5)',    // gold
+  tileLine: '#ffe27a',                 // gold-light
   tileLineWidth: 2,
+  tileRadius: 10,                      // abgerundete Kacheln (gemalter Stil)
   tileInset: 3,                        // Abstand der Goldkachel zum Kachelrand in px
   plaqueFill: '#2b1a10',               // ink
   plaqueText: '#ffe27a',               // gold-light

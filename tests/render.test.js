@@ -476,6 +476,7 @@ test('Stil 1: Türme Stufe 1-3 unterscheiden sich (Goldband auf Stufe 2, Stufe 3
     const counts = {};
     const m = mockCtx(counts);
     let gold = 0;
+    const boxes = [];
     const ctx = new Proxy(m.ctx, {
       get: (t, k) => (k === 'stroke' ? (...a) => { if (m.props.strokeStyle === FIGURE_STYLE.trim.color) gold++; return t[k](...a); } : t[k]),
       set: (t, k, v) => { t[k] = v; return true; },
@@ -2771,7 +2772,8 @@ test('B-334: Bau-Vorschau zeichnet goldene Wegkacheln und Plakette "<n> Wegfelde
     const m = mockCtx();
     const spy = new Proxy(m.ctx, { get(t, k) {
       if (k === 'fillText') return (txt) => texts.push(txt);
-      if (k === 'fillRect') return () => { if (m.props.fillStyle === C.tileFill) gold++; };
+      if (k === 'roundRect') return (...a) => { if (m.props.fillStyle === C.tileFill) gold++; };
+      if (k === 'fillText') return (txt) => texts.push(txt);
       if (k === 'measureText') return (txt) => ({ width: txt.length * 8 });
       return t[k];
     }, set(t, k, v) { t[k] = v; return true; } });
@@ -2786,4 +2788,20 @@ test('B-334: Bau-Vorschau zeichnet goldene Wegkacheln und Plakette "<n> Wegfelde
   assert.ok(!off.texts.some((t) => String(t).includes('Wegfeld')));
   assert.ok(!draw({ buildType: 'cannon', hover: { col, row, ok: false } }).texts.some((t) => String(t).includes('Wegfeld')), 'ungültig: keine Plakette');
   assert.equal(C.textOne, '1 Wegfeld');
+});
+
+test('B-334: Plakette weicht bei Turm in Reihe 0 unter den Reichweitenkreis aus', async () => {
+  const { COVERAGE_PREVIEW: C, TOWER_TYPES: T, TILE: TL } = await import('../src/config.js');
+  const { render } = await import('../src/render.js?abdeckung0');
+  const s = createGame({ mapId: 'meadow' });
+  const boxes = [];
+  const m = mockCtx();
+  const spy = new Proxy(m.ctx, { get(t, k) {
+    if (k === 'roundRect') return (...a) => { if (m.props.fillStyle === C.plaqueFill) boxes.push(a); };
+    if (k === 'measureText') return (txt) => ({ width: txt.length * 8 });
+    return t[k];
+  }, set(t, k, v) { t[k] = v; return true; } });
+  render(spy, s, { buildType: 'cannon', hover: { col: 4, row: 0, ok: true } });
+  assert.equal(boxes.length, 1);
+  assert.ok(boxes[0][1] >= (0.5 * TL) + T.cannon.range * TL, 'Plakette unterhalb des Kreises');
 });
