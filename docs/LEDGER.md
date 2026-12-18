@@ -1551,3 +1551,8 @@ npm test: 1187 grün.
 - Messung: Probelauf Claude-Cloud 3 Minuten, 18 Schritte, PR #399. Codex-Leerlauf ohne Vorprüfung 28.700 Token, mit Vorprüfung 0.
 - Entscheidungen: Mensch 19.12.: inaktiv 5 bis 8 Uhr, Wochenlimit nicht auf einmal verbrauchen. Mac muss um 5:15 wach sein (`sudo pmset repeat wakeorpoweron MTWRFSU 05:10:00` macht der Mensch).
 - Offen: Kandidaten für `Nacht: ja` freigeben (Mensch); nach einer Woche Verbrauch am Wochenlimit ablesen und Läufe nachstellen.
+
+## 2026-12-19 · Ablauf · Backlog neu angelegt
+- Ergebnis: fertig (Branch agent/nachtlauf, PR #398). Alter Backlog (396 Zeilen, viele veraltete Einträge, z. B. Regal gibt es nicht mehr) unverändert nach `docs/archiv/BACKLOG-alt-2026-12-19.md`; neues `docs/BACKLOG.md` enthält nur Kopf und Format.
+- Entscheidungen: Mensch 19.12. "backlog löschen und ganz neu". Kein Test und kein Werkzeug las den Inhalt; Skills nutzen nur das Format (bleibt erhalten).
+- Offen: neue Einträge füllen (Mensch gibt aus `docs/IDEEN.md` frei); Pflege-Schicht im Nachtlauf noch nicht eingebaut.
