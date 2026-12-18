@@ -1544,6 +1544,10 @@ npm test: 1187 grün.
 - Vier Vorschläge in docs/IDEEN.md: Irrlichtmoor, Jahrmarkt, Turm-Skins, Postkarten (alle Status vorschlag, vorher per grep gegen Backlog/Archiv/Ideen geprüft).
 - Nur Doku, keine Tests nötig; Branch/PR noch offen.
 
+## 19.12. Brief Jahrmarkt (orchestrator)
+- /grillme B-341: Brief `docs/design/briefs/jahrmarkt.md` (Falle der Gegner, Abenddämmerung, Schleife um Riesenrad, mutig, nur Optik/Story, V1); B-341 in IDEEN.md verlinkt.
+- Nur Doku. Branch baut auf PR #401 (B-341 steht dort).
+
 ## 2026-12-19 · Ablauf · Nachtlauf (Software-Factory, erste Stufe)
 - Ergebnis: fertig, Branch agent/nachtlauf. Neuer Skill `.claude/skills/nachtlauf/SKILL.md` (Schichten Ideen/Design/Bau, Budget, Morgenbericht als PR), Übergabe `docs/NACHT.md`, Backlog-Feld `Nacht: ja`, Zeile in CLAUDE.md. `tools/raster-weg.mjs` ohne feste Pfade, nimmt auch `weg.json` und schreibt SVG ohne Browser.
 - Tests: npm test grün; raster-weg lokal mit Karte (PNG) und JSON (SVG) geprüft.
