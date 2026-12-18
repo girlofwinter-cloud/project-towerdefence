@@ -1540,6 +1540,10 @@ npm test: 1187 grün.
 - Tester PASS (1228 Unit, 34 e2e), Reviewer APPROVE. Offen für den Menschen: Anzeige "0 Wegfelder" bei Plätzen ohne Weg in Reichweite (gewollt als Warnung?).
 - Messung Tool-Aufrufe: {"main":22,"developer":22,"reviewer":3,"tester":5}
 
+## 19.12. Ideen B-340 bis B-343 (Orchestrator)
+- Vier Vorschläge in docs/IDEEN.md: Irrlichtmoor, Jahrmarkt, Turm-Skins, Postkarten (alle Status vorschlag, vorher per grep gegen Backlog/Archiv/Ideen geprüft).
+- Nur Doku, keine Tests nötig; Branch/PR noch offen.
+
 ## 2026-12-19 · Ablauf · Nachtlauf (Software-Factory, erste Stufe)
 - Ergebnis: fertig, Branch agent/nachtlauf. Neuer Skill `.claude/skills/nachtlauf/SKILL.md` (Schichten Ideen/Design/Bau, Budget, Morgenbericht als PR), Übergabe `docs/NACHT.md`, Backlog-Feld `Nacht: ja`, Zeile in CLAUDE.md. `tools/raster-weg.mjs` ohne feste Pfade, nimmt auch `weg.json` und schreibt SVG ohne Browser.
 - Tests: npm test grün; raster-weg lokal mit Karte (PNG) und JSON (SVG) geprüft.
