@@ -1539,3 +1539,7 @@ npm test: 1187 grün.
 - Rollen orchestrator, developer, tester, reviewer. Beim Bauen zeigen goldene, abgerundete Kacheln die Wegfelder in Reichweite, dazu eine Plakette "<n> Wegfelder", die Reichweitenkreis und Ringmenü ausweicht. Zwei Nachbesserungen nach Screenshots des Orchestrators (Plakette über Ringknöpfen, Kacheln zu blass).
 - Tester PASS (1228 Unit, 34 e2e), Reviewer APPROVE. Offen für den Menschen: Anzeige "0 Wegfelder" bei Plätzen ohne Weg in Reichweite (gewollt als Warnung?).
 - Messung Tool-Aufrufe: {"main":22,"developer":22,"reviewer":3,"tester":5}
+
+### Nachtlauf 2026-12-19
+- Schicht: nur Ideen (keine Entscheidungen, kein Nacht-Backlog). Ergebnis: zwei Karten-Konzepte karawanserei und kirschhain in docs/design/nacht/2026-12-19/.
+- Umgebung: Browser ja, gh nur REST, Claude Design nein. npm test grün. Kein Code geändert.
