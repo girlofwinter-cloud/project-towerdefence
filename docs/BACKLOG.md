@@ -393,3 +393,17 @@ Sieg auf der Event-Karte im Zeitfenster schaltet den Satz dauerhaft frei (`SKIN_
 - Aufwand: M
 - Idee: Texte aus `docs/design/briefs/akt-2-story.md` als Tafeln in Akt II (vor dem ersten Albtraum-Start, nach dem ersten Albtraum-Sieg, Abschluss und Fest nach dem Vulkan). Alva fehlt nach dem Nachtfriedhof bis zum Vulkansieg.
 - Akzeptanzkriterien: jede Tafel nur einmal automatisch, gespeichert, überspringbar, am Ort nachlesbar (Node-Test); alte Spielstände laden; keine Ersatzbilder mit falschem Ausdruck.
+
+## Abdeckungs-Vorschau (freigegeben 2026-12-19)
+### B-334: Abdeckungs-Vorschau beim Platzieren
+- Status: offen (Mensch 19.12.)
+- Aufwand: S
+- Spaß: hoch
+- Idee: Der Geisterturm vor dem Bauen zeigt neben dem Reichweitenring die Wegstücke in Reichweite als goldene Kacheln und eine kleine Plakette "12 Wegfelder". So sieht man auf dem freien Raster sofort den besten Platz, auch ohne Vorwissen. Hilft dem Einstieg ohne Erklären, ändert nichts am Balancing.
+- Gibt es schon: Reichweitenring (`RANGE_STYLE`), Bau-Hinweis (B-313); B-108 (alle Reichweiten per Taste R) ist etwas anderes. Abdeckungszahl/Weg-Hervorhebung nicht gefunden.
+- Akzeptanzkriterien:
+  - Reine Funktion in `game.js` oder `path.js` liefert die Wegkacheln im Radius, ohne DOM testbar (Test mit zwei bekannten Positionen).
+  - `render.js` zeichnet die Kacheln nur im Bau-Modus, Farben und Maße aus Tokens oder `config.js`.
+  - Auf dem Handy ist die Plakette nicht vom Finger verdeckt (e2e 844x390).
+  - Spielstand und Balancing unverändert.
+
