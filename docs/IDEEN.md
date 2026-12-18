@@ -857,18 +857,6 @@ Freigegeben am 28.11.2026: als B-249 bis B-252 in `docs/BACKLOG.md` (umnummerier
 - Idee: Die Akt-II-Fassung der Pirateninseln ersetzt die "Eisige Nordsee": Nacht und Geister im Stil der Geisterflotte, ein Geisterschiff trägt Alvas Licht fort. Brief: `docs/design/briefs/piraten-akt2.md`.
 - Akzeptanzkriterien: Wendung auf den ersten Blick spürbar; Wegverlauf und Akt I unverändert; 3 bis 4 neue Hindernisse nur in Akt II; lesbar bei 1280/1920/2560/844; nicht mit der Küstenwache zu verwechseln; Schwierigkeit entscheidet der Spieltest.
 
-### B-334: Abdeckungs-Vorschau beim Platzieren
-- Status: vorschlag
-- Aufwand: S
-- Spaß: hoch
-- Idee: Der Geisterturm vor dem Bauen zeigt neben dem Reichweitenring die Wegstücke in Reichweite als goldene Kacheln und eine kleine Plakette "12 Wegfelder". So sieht man auf dem freien Raster sofort den besten Platz, auch ohne Vorwissen. Hilft dem Einstieg ohne Erklären, ändert nichts am Balancing.
-- Gibt es schon: Reichweitenring (`RANGE_STYLE`), Bau-Hinweis (B-313); B-108 (alle Reichweiten per Taste R) ist etwas anderes. Abdeckungszahl/Weg-Hervorhebung nicht gefunden.
-- Akzeptanzkriterien:
-  - Reine Funktion in `game.js` oder `path.js` liefert die Wegkacheln im Radius, ohne DOM testbar (Test mit zwei bekannten Positionen).
-  - `render.js` zeichnet die Kacheln nur im Bau-Modus, Farben und Maße aus Tokens oder `config.js`.
-  - Auf dem Handy ist die Plakette nicht vom Finger verdeckt (e2e 844x390).
-  - Spielstand und Balancing unverändert.
-
 ### B-335: Goldkobold (Bonus-Gegner, der flieht)
 - Status: vorschlag (braucht /grillme, neuer Gegnertyp mit eigener Regel)
 - Aufwand: M
