@@ -1,7 +1,7 @@
 // Zeichnet den Spielzustand auf ein Canvas. Keine Spiel-Logik hier!
-import { COAST_GREY, GREY_GRAVEL, GREY_PIT, COLS, ROWS, TILE, WIDTH, HEIGHT, FRAME_MARGIN, VIEW_WIDTH, VIEW_HEIGHT, TOWER_TYPES, MAPS, maxWavesFor, PAINTED_STYLE, ABILITIES, RANGE_STYLE, PIRATE_MOTION, RING_MENU, TUTORIAL, SELECT_RING, WATER_STYLE, LAVA_STYLE, ENEMY_STYLE, NM_ENEMY_STYLE, TUNNEL_STYLE, TOWER_HINT } from './config.js';
+import { COAST_GREY, GREY_GRAVEL, GREY_PIT, COLS, ROWS, TILE, WIDTH, HEIGHT, FRAME_MARGIN, VIEW_WIDTH, VIEW_HEIGHT, TOWER_TYPES, MAPS, maxWavesFor, PAINTED_STYLE, ABILITIES, RANGE_STYLE, COVERAGE_PREVIEW, PIRATE_MOTION, RING_MENU, TUTORIAL, SELECT_RING, WATER_STYLE, LAVA_STYLE, ENEMY_STYLE, NM_ENEMY_STYLE, TUNNEL_STYLE, TOWER_HINT } from './config.js';
 import { towerHintTile } from './hud.js';
-import { towerStats, enemyPath, tunnelExitWarnings, inBoatWater } from './game.js';
+import { towerStats, coveredPathTiles, enemyPath, tunnelExitWarnings, inBoatWater } from './game.js';
 import { shd } from './draw-utils.js';
 import { buildPaintedSvg, buildPaintedScene, rasterizePainted, canRasterize, extentOf, paletteFor } from './render-painted.js';
 import { drawTowerFigure, drawTowerBadge, towerFootY } from './render-towers.js';
@@ -755,12 +755,53 @@ function drawHover(ctx, state, ui) {
   ctx.fillRect(col * TILE, row * TILE, TILE, TILE);
   if (!ok || !Object.hasOwn(TOWER_TYPES, type)) return;
   rangeCircle(ctx, x, y, TOWER_TYPES[type].range * TILE, RANGE_FILL);
+  drawCoverage(ctx, state, col, row, type, x, y, ui);
   if (ringType) {
     ctx.save();
     ctx.globalAlpha *= RING_MENU.ghostAlpha;
     drawTowerFigure(ctx, { type: ringType, x, y, level: 1, angle: -Math.PI / 4 }, 0, undefined, false, 1, ui.goldTowers ? GOLD_OPT : null);
     ctx.restore();
   }
+}
+
+// B-334: Wegkacheln in Reichweite golden und Plakette "<n> Wegfelder" am oberen Rand des Reichweitenkreises
+// (geklemmt ins Feld; liegt nie unter dem Finger und nicht bei den Ringmenü-Knöpfen). Cache je Kachel/Typ/Zustand.
+let coverageCache = { state: null, col: -1, row: -1, type: '', keys: [] };
+function drawCoverage(ctx, state, col, row, type, x, y, ui) {
+  const C = COVERAGE_PREVIEW;
+  const c = coverageCache;
+  if (c.state !== state || c.col !== col || c.row !== row || c.type !== type || c.blocked !== state.blocked.size) {
+    coverageCache = { state, col, row, type, blocked: state.blocked.size, keys: coveredPathTiles(state, col, row, TOWER_TYPES[type].range) };
+  }
+  const keys = coverageCache.keys;
+  ctx.save();
+  ctx.fillStyle = C.tileFill;
+  ctx.strokeStyle = C.tileLine;
+  ctx.lineWidth = C.tileLineWidth;
+  for (const k of keys) {
+    const [kc, kr] = k.split(',').map(Number);
+    ctx.fillRect(kc * TILE + C.tileInset, kr * TILE + C.tileInset, TILE - 2 * C.tileInset, TILE - 2 * C.tileInset);
+    ctx.strokeRect(kc * TILE + C.tileInset, kr * TILE + C.tileInset, TILE - 2 * C.tileInset, TILE - 2 * C.tileInset);
+  }
+  const text = keys.length === 1 ? C.textOne : C.textMany(keys.length);
+  const font = ui.compactMotion ? C.fontCompact : C.font;
+  ctx.font = `${font}px "Lilita One", "Trebuchet MS", sans-serif`;
+  const w = (ctx.measureText(text)?.width ?? text.length * font * 0.5) + 2 * C.pad;
+  const h = font + 2 * C.pad;
+  const left = Math.max(0, Math.min(WIDTH - w, x - w / 2));
+  const top = Math.max(0, Math.min(HEIGHT - h, y - TOWER_TYPES[type].range * TILE - C.gap - h));
+  ctx.fillStyle = C.plaqueFill;
+  ctx.strokeStyle = C.plaqueLine;
+  ctx.lineWidth = C.lineWidth;
+  ctx.beginPath();
+  ctx.roundRect(left, top, w, h, C.radius);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = C.plaqueText;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(text, left + w / 2, top + h / 2);
+  ctx.restore();
 }
 
 // B-329a: Geistturm mit Reichweite auf der Zielkachel des Einstiegs (ohne offenes Ringmenü)

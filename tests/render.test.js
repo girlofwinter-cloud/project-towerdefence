@@ -8,7 +8,7 @@ import { recoilOffset } from '../src/tower-fx.js';
 import { TOWER_TYPES, TILE, COLS, ROWS, MAPS } from '../src/config.js';
 
 import { liveParticles, SHAKE_MAX } from '../src/fx-system.js';
-import { mockCtx, withoutRandom, minBuildMs } from './helpers.js';
+import { mockCtx, freeTileNearPath, withoutRandom, minBuildMs } from './helpers.js';
 
 test('Render: laeuft in Node ohne document/OffscreenCanvas, Zustaende ohne Fehler', async () => {
   assert.equal(typeof document, 'undefined');
@@ -2755,4 +2755,35 @@ test('B-326 Bewegung: reduced motion steht still (Blitze aus), höchstens 124 Fi
   const k = N.KEGEL.find((x) => x.sweep);
   assert.equal(kegelWinkel(k, 2, true), 0);
   assert.equal(kegelWinkel(k, 0), -k.sweep);
+});
+
+test('B-334: Bau-Vorschau zeichnet goldene Wegkacheln und Plakette "<n> Wegfelder"', async () => {
+  const { COVERAGE_PREVIEW: C } = await import('../src/config.js');
+  const { coveredPathTiles } = await import('../src/game.js');
+  const { render } = await import('../src/render.js?abdeckung');
+  const s = createGame({ mapId: 'meadow' });
+  const [col, row] = freeTileNearPath(s);
+  const n = coveredPathTiles(s, col, row, TOWER_TYPES.cannon.range).length;
+  assert.ok(n > 1);
+  const draw = (ui) => {
+    const texts = [];
+    let gold = 0;
+    const m = mockCtx();
+    const spy = new Proxy(m.ctx, { get(t, k) {
+      if (k === 'fillText') return (txt) => texts.push(txt);
+      if (k === 'fillRect') return () => { if (m.props.fillStyle === C.tileFill) gold++; };
+      if (k === 'measureText') return (txt) => ({ width: txt.length * 8 });
+      return t[k];
+    }, set(t, k, v) { t[k] = v; return true; } });
+    render(spy, s, ui);
+    return { texts, gold };
+  };
+  const on = draw({ buildType: 'cannon', hover: { col, row, ok: true } });
+  assert.equal(on.gold, n, 'eine Goldkachel je Wegfeld');
+  assert.ok(on.texts.includes(C.textMany(n)), 'Plakette mit Zahl');
+  const off = draw({ hover: { col, row, ok: true } });
+  assert.equal(off.gold, 0);
+  assert.ok(!off.texts.some((t) => String(t).includes('Wegfeld')));
+  assert.ok(!draw({ buildType: 'cannon', hover: { col, row, ok: false } }).texts.some((t) => String(t).includes('Wegfeld')), 'ungültig: keine Plakette');
+  assert.equal(C.textOne, '1 Wegfeld');
 });

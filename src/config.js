@@ -2438,6 +2438,21 @@ export const RANGE_STYLE = {
   maxFillAlpha: 0.1,      // Obergrenze (Test)
 };
 
+// B-334 Abdeckungs-Vorschau: Wegkacheln in Reichweite beim Bauen golden, kleine Plakette mit der Zahl (reine Optik).
+// Farben aus den Tokens gold (#f2c14e), gold-light (#ffe27a), ink (#2b1a10).
+export const COVERAGE_PREVIEW = {
+  tileFill: 'rgba(242,193,78,0.38)',   // gold
+  tileLine: 'rgba(242,193,78,0.9)',    // gold
+  tileLineWidth: 2,
+  tileInset: 3,                        // Abstand der Goldkachel zum Kachelrand in px
+  plaqueFill: '#2b1a10',               // ink
+  plaqueText: '#ffe27a',               // gold-light
+  plaqueLine: '#f2c14e',               // gold
+  font: 16, fontCompact: 24, pad: 8, radius: 9, lineWidth: 2, gap: 8,
+  textOne: '1 Wegfeld',
+  textMany: (n) => `${n} Wegfelder`,
+};
+
 // C4 Ringmenü (docs/design/elemente/Menue-Ring-Bauen.md, Menue-Ring-Turm.md). Maße in CSS-px, Winkel in Grad.
 // Radius = max(minRadius, radiusTiles Kacheln), kompakt (Handy) fest compactRadius. edge = Abstand über den Radius
 // hinaus bis zur Außenkante (halber Knopf + Preisschild); so bleibt der Ring ganz im sichtbaren Bereich.

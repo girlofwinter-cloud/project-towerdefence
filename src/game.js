@@ -1134,6 +1134,24 @@ export function chainTargets(enemies, first, chainCount, chainRange) {
   return chain;
 }
 
+// B-334: Wegkacheln ("col,row"-Schlüssel) in Reichweite eines Turms auf (col,row). Gleiche Abstandsregel wie die Zielwahl
+// (Kachelmitten, Abstand <= range * TILE). Quelle ist state.blocked ohne die Friedhoffläche (area): der Friedhof ist
+// kein Laufweg und zählt nicht als "Wegfeld". Tunnelkacheln stehen nicht in blocked. Rein, ohne DOM.
+export function coveredPathTiles(state, col, row, rangeTiles) {
+  const out = [];
+  const cx = (col + 0.5) * TILE;
+  const cy = (row + 0.5) * TILE;
+  for (const key of state.blocked) {
+    const [c, r] = key.split(',').map(Number);
+    const x = (c + 0.5) * TILE;
+    const y = (r + 0.5) * TILE;
+    if (Math.hypot(x - cx, y - cy) > rangeTiles * TILE) continue;
+    if ((state.graveyards || []).some((g) => g.area && x > g.area[0] && x < g.area[2] && y > g.area[1] && y < g.area[3])) continue;
+    out.push(key);
+  }
+  return out;
+}
+
 // B-175 Gewitter: Gegner in Reichweite (Pixel) mit den meisten Nachbarn im Umkreis radius (Pixel, sich selbst mitgezählt);
 // seine Position ist das Zentrum des Einschlags. Gleichstand: erster in Listenreihenfolge. Ohne Gegner null. Rein.
 export function densestCluster(enemies, tower, range, radius) {
