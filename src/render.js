@@ -790,17 +790,23 @@ function drawCoverage(ctx, state, col, row, type, x, y, ui) {
   ctx.font = `${font}px "Lilita One", "Trebuchet MS", sans-serif`;
   const w = (ctx.measureText(text)?.width ?? text.length * font * 0.5) + 2 * C.pad;
   const h = font + 2 * C.pad;
-  // Platz außerhalb des Reichweitenkreises (und damit der Ringknöpfe): erst oben, dann unten, dann seitlich
+  // Platz außerhalb des Reichweitenkreises und, bei offenem Ringmenü, außerhalb des Rings (ui.ringArea, Feld-px):
+  // erst oben, dann unten, dann rechts, dann links; der erste Platz im Feld ohne Überdeckung gewinnt
   const R = TOWER_TYPES[type].range * TILE;
-  let left = Math.max(0, Math.min(WIDTH - w, x - w / 2));
-  let top = y - R - C.gap - h;
-  if (top < 0) {
-    top = y + R + C.gap;
-    if (top + h > HEIGHT) {
-      top = Math.max(0, Math.min(HEIGHT - h, y - h / 2));
-      left = x + R + C.gap + w <= WIDTH ? x + R + C.gap : Math.max(0, x - R - C.gap - w);
-    }
-  }
+  const circles = [{ x, y, r: R }];
+  if (ui.ring && ui.ringArea) circles.push(ui.ringArea);
+  const clampX = (v) => Math.max(0, Math.min(WIDTH - w, v));
+  const clampY = (v) => Math.max(0, Math.min(HEIGHT - h, v));
+  const hit = (b, c) => Math.hypot(Math.max(b.left - c.x, 0, c.x - (b.left + w)), Math.max(b.top - c.y, 0, c.y - (b.top + h))) < c.r;
+  const reachX = Math.max(...circles.map((c) => Math.abs(c.x - x) + c.r));
+  const options = [
+    { left: clampX(x - w / 2), top: Math.min(...circles.map((c) => c.y - c.r)) - C.gap - h },
+    { left: clampX(x - w / 2), top: Math.max(...circles.map((c) => c.y + c.r)) + C.gap },
+    { left: x + reachX + C.gap, top: clampY(y - h / 2) },
+    { left: x - reachX - C.gap - w, top: clampY(y - h / 2) },
+  ];
+  const fits = (o) => o.left >= 0 && o.top >= 0 && o.left + w <= WIDTH && o.top + h <= HEIGHT && !circles.some((c) => hit(o, c));
+  const { left, top } = options.find(fits) || { left: clampX(options[1].left), top: clampY(options[1].top) };
   ctx.fillStyle = C.plaqueFill;
   ctx.strokeStyle = C.plaqueLine;
   ctx.lineWidth = C.lineWidth;

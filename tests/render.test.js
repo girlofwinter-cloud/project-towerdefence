@@ -2805,3 +2805,22 @@ test('B-334: Plakette weicht bei Turm in Reihe 0 unter den Reichweitenkreis aus'
   assert.equal(boxes.length, 1);
   assert.ok(boxes[0][1] >= (0.5 * TL) + T.cannon.range * TL, 'Plakette unterhalb des Kreises');
 });
+
+test('B-334: Plakette liegt bei offenem Ringmenü außerhalb des Ringradius', async () => {
+  const { COVERAGE_PREVIEW: C, TILE: TL } = await import('../src/config.js');
+  const { render } = await import('../src/render.js?abdeckung-ring');
+  const s = createGame({ mapId: 'meadow' });
+  const ringArea = { x: 4.5 * TL, y: 0.5 * TL + 60, r: 150 }; // Ring größer als die Kanonen-Reichweite, nach unten geschoben
+  const boxes = [];
+  const m = mockCtx();
+  const spy = new Proxy(m.ctx, { get(t, k) {
+    if (k === 'roundRect') return (...a) => { if (m.props.fillStyle === C.plaqueFill) boxes.push(a); };
+    if (k === 'measureText') return (txt) => ({ width: txt.length * 8 });
+    return t[k];
+  }, set(t, k, v) { t[k] = v; return true; } });
+  render(spy, s, { ring: { col: 4, row: 0 }, ringPreview: 'cannon', ringArea });
+  assert.equal(boxes.length, 1);
+  const [l, t, w, h] = boxes[0];
+  const d = Math.hypot(Math.max(l - ringArea.x, 0, ringArea.x - (l + w)), Math.max(t - ringArea.y, 0, ringArea.y - (t + h)));
+  assert.ok(d >= ringArea.r, 'Plakette außerhalb des Rings');
+});
