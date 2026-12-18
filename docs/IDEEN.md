@@ -916,3 +916,49 @@ Freigegeben am 28.11.2026: als B-249 bis B-252 in `docs/BACKLOG.md` (umnummerier
   - Mit Hilfe kein Stern, kein Abzeichen (Test in `progress`).
   - Angebot nur auf Karte 1, einmal je Spielstand.
   - Kein Einfluss auf Albtraum-Karten.
+
+### B-340: Neue Karte "Irrlichtmoor" (Sumpf in der Dämmerung)
+- Status: vorschlag (neue Karte: erst `/grillme` und Brief, dann grauer Weg, dann designer; nur Testserver)
+- Aufwand: L
+- Spaß: hoch
+- Idee: Sumpf in der Dämmerung, Nebelbänke, Holzstege, Glühwürmchen und Irrlichter. Der Weg läuft auf Land und Stegen, nie durch Wasser. Kleine Geschichte: Alva warnt vor den Lichtern, die vom Pfad locken. Albtraum später als eigener Brief.
+- Gibt es schon: Gräberallee mit Moorpfad (B-246, `src/painted-graveyard.js`), Gegner `wisp` und `wail` in `ENEMY_TYPES`, Karten-Referenz Runde 2. Kein Sumpf-Thema in Karten und Briefs (grep 19.12.).
+- Fehlt: Brief, Weg (Raster 20x14, ca. 150 Bauplätze oder mehr), Entwurf mit Rand, Story-Text in `src/world-story.js`.
+- Nacht-geeignet: nein (Idee und Brief erst mit dem Menschen; danach Nachtlauf-Schicht Design möglich)
+
+### B-341: Neue Karte "Jahrmarkt: Das Fest der letzten Lichter"
+- Status: vorschlag (Brief fertig: `docs/design/briefs/jahrmarkt.md`; als Nächstes grauer Weg, dann designer; nur Testserver)
+- Aufwand: L
+- Spaß: hoch
+- Idee: Freundlichste Karte, Abend mit Lichterketten, Riesenrad als großes Feldelement, Zelte und Karussell als Hindernisse. Gegenpol zu Friedhof und Mine. Geschichte: das letzte Fest vor dem Winter, die Gegner stören die Lichter. Albtraum später: verlassener Rummel.
+- Gibt es schon: Erntefest (Fest-Stimmung, `docs/design/export/zangenangriff/`), Lichter und Laternen in `src/props.js`, Weihnachtsdorf (Lichterketten). Kein Jahrmarkt in Karten und Briefs (grep 19.12.).
+- Fehlt: Brief, Weg, Entwurf (Riesenrad, Zelte, Karussell mit Bewegung), Story-Text.
+- Idee (geschärft 19.12.): Jahrmarkt als Falle der Gegner, Abenddämmerung, Weg als Schleife um das Riesenrad, mutiges Feld, nur Optik und Story. Details im Brief.
+- Akzeptanzkriterien: Riesenrad und Lichterketten auf den ersten Blick; ca. 150+ Bauplätze; Abnahme bei 1280/1920/2560/844.
+- Nacht-geeignet: nein (grauer Weg und Entwurf nach Freigabe; Karten-Schichten nie selbst mergen)
+
+### B-342: Turm-Skins (Jahreszeiten) im Menü "Aussehen"
+- Status: vorschlag (Optik und Kosmetik, Aufwand je nach Zuschnitt)
+- Aufwand: M
+- Spaß: mittel
+- Idee: Zusätzlich zu den goldenen Türmen Jahreszeiten-Skins für die fünf Turmtypen (Frühlingsblüten, Herbstlaub, Schnee). Freischaltung wie die Gegner-Skins als Belohnung im Zeitfenster. Reine Optik, keine Werte.
+- Gibt es schon: goldene Türme (B-185, `src/cosmetics.js`, `GOLD_OPT` in `src/render.js`), Gegner-Skin-Baukasten (B-300, `src/skins.js`, `src/skins/`), Skin-Schalter und Zeitfenster (B-301, B-305). Kein Turm-Skin-Baukasten (grep 19.12.).
+- Fehlt: Daten-Satz je Skin für Türme, Schalter im Menü, Render-Weg neben `GOLD_OPT`.
+- Akzeptanzkriterien:
+  - Skin-Satz als Daten (wie `src/skins/`), `config.js` für Werte; Test in `tests/render` und `tests/progress`.
+  - Alle 5 Typen und Stufe 1 bis 3 an der Silhouette unterscheidbar, Desktop und Handy.
+  - Gold und Skin schließen sich aus oder haben eine klare Reihenfolge (Mensch entscheidet).
+- Nacht-geeignet: nein (Optik-Entwurf zuerst durch designer, Freischalt-Logik entscheidet der Mensch)
+
+### B-343: Postkarten nach dem Sieg (Sammelalbum)
+- Status: vorschlag (Optik, Kosmetik)
+- Aufwand: M
+- Spaß: mittel
+- Idee: Nach einem Sieg entsteht eine Postkarte: Schnappschuss der Karte mit Rahmen, Kartenname, Datum und einer Alva-Zeile. Sie landet in einem kleinen Album im Menü und lässt sich als Bild speichern.
+- Gibt es schon: Sterne und Abzeichen (`src/progress.js`), Sieg-Bildschirm mit Alva (B-329), Canvas-Rendering in `src/render.js`. Keine Screenshot- oder Albumfunktion für Spieler (grep 19.12.; `toDataURL` nur für Icons in `src/main.js`).
+- Fehlt: Bild aus dem Canvas beim Sieg, Speicherort (localStorage, Größe begrenzen), Album-Ansicht in `src/screens.js`, Rahmen-Design.
+- Akzeptanzkriterien:
+  - Postkarte je Karte höchstens eine (die letzte oder beste); Speichergröße begrenzt, Test in `tests/progress`.
+  - Album zeigt nur gewonnene Karten; Handy-Layout ohne Scrollen der Karte.
+  - Rahmen als SVG vom designer, Texte auf Deutsch.
+- Nacht-geeignet: nein (Rahmen-Design zuerst)
