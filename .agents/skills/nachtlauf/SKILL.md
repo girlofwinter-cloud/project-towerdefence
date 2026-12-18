@@ -1,34 +1,41 @@
 ---
 name: nachtlauf
-description: Unbeaufsichtigter Lauf jede Nacht um 5:00 (Cloud). Arbeitet in Schichten (Design, Bau, Ideen) ab, was der Mensch in docs/NACHT.md und im Backlog freigegeben hat, und legt einen Morgenbericht als PR ab. Nutzen bei "/nachtlauf" oder im geplanten Cloud-Lauf.
+description: Unbeaufsichtigter Lauf jeden Morgen ab 5:00 (Claude in der Cloud: Ideen und Design; Codex auf dem Mac: Bau). Arbeitet in Schichten (Design, Bau, Ideen) ab, was der Mensch in docs/NACHT.md und im Backlog freigegeben hat, und legt einen Morgenbericht als PR ab. Nutzen bei "/nachtlauf" oder im geplanten Cloud-Lauf.
 ---
 
 # /nachtlauf: die Nachtschicht
 
 Du bist der **Orchestrator**, allein und ohne Menschen. Niemand beantwortet Rückfragen. Darum gilt: **Was unklar ist, überspringst du und meldest es im Morgenbericht.** Lieber wenig richtig als viel geraten.
 
+**Zwei Läufe, getrennte Abos (Mensch 19.12.: Abo-Kontingent im inaktiven Fenster 5 bis 8 Uhr nutzen, aber nie das Wochenlimit auf einmal):**
+- **Claude-Lauf** (Cloud, 5:00): Schichten **Design** und **Ideen**. Keine Bau-Schicht.
+- **Codex-Lauf** (Mac, 5:15, Prompt nennt "Codex-Bau-Schicht"): nur Schicht **Bau**. `docs/NACHT.md` fasst er nicht an; sein Bericht steht im PR und im Ledger. Er muss bis 7:45 fertig sein (danach bricht der Starter ab), darum lieber einen Eintrag weniger.
+- Beide Läufe arbeiten auf eigenen Branches. Konflikt beim PR: `origin/main` hineinmergen (nie Rebase, nie Force); im Ledger beide Einträge behalten.
+
 ## Feste Grenzen (immer)
 - Regeln aus `AGENTS.md` gelten vollständig. Nie `.codex/`, `.github/`, `AGENTS.md`, `package.json` ändern. Nie auf `main` pushen, nie Force-Push, nie `git add -A`.
 - Keine Spiel-Logik, kein Balancing, keine neue Mechanik ohne ausdrückliche Freigabe im Backlog-Eintrag. Mechanik-Ideen nur als Vorschlag im Bericht.
 - Neue Karten und neue Modi: **nie selbst mergen**, nur PR (Testserver).
 - Modelle: Subagents mit Sonnet (Frontmatter), nie Opus.
-- **Budget (Startwerte, ungemessen, nach ein paar Nächten im Ledger nachjustieren):** höchstens **eine schwere Schicht** (Design oder Bau) pro Nacht, dazu die leichte Ideen-Schicht. designer höchstens 1 Lauf + 1 Nachbesserung, developer je Eintrag 1 Lauf + 1 Nachbesserung. Scheitert etwas zweimal: aufhören, melden. Ab ca. 200 eigenen Tool-Aufrufen keine neue Schicht mehr beginnen, nur noch abschließen.
+- **Budget (Startwerte, ungemessen, nach ein paar Nächten im Ledger nachjustieren):** pro Lauf höchstens **eine schwere Schicht** (Claude: Design; Codex: ein Bau-Block), dazu bei Claude die leichte Ideen-Schicht. designer höchstens 1 Lauf + 1 Nachbesserung, developer je Eintrag 1 Lauf + 1 Nachbesserung. Scheitert etwas zweimal: aufhören, melden. Ab ca. 200 eigenen Tool-Aufrufen keine neue Schicht mehr beginnen, nur noch abschließen.
 
 ## 0. Vorbereiten (kurz)
 1. Datum: `TZ=Europe/Berlin date +%F` (= `<datum>`). Startzeit merken: `date -u +%FT%TZ`.
 2. `docs/NACHT.md` lesen (klein). Steht dort `Nachtlauf: aus`: nichts tun, keinen PR, Ende.
 3. Umgebung prüfen und für den Bericht notieren (nicht reparieren, nicht installieren außer `npm ci`):
-   - `npm ci --silent` (bringt Playwright mit), dann `npm test --silent 2>&1 | tail -5`. Ist `main` rot: keine Schicht, nur Bericht.
+   - Claude: `npm ci --silent` versuchen (bringt Playwright mit). Codex: nichts installieren, `node_modules` ist im Mac-Klon verlinkt. Dann `npm test --silent 2>&1 | tail -5`. Ist `main` rot: keine Schicht, nur Bericht.
    - Browser: `npx playwright install chromium` einmal versuchen; geht es nicht, laufen PNG-Bilder und e2e nicht (dann nur SVG).
-   - GitHub: In der Cloud ist GraphQL gesperrt, `gh auth status`, `gh pr list/view` scheitern. Nur REST nutzen: `gh api repos/girlofwinter-cloud/project-towerdefence/...` (PRs, Kommentare, Check-Runs, Merge per `PUT .../pulls/<nr>/merge` mit `merge_method=merge`). PR anlegen: Branch pushen, dann `POST .../pulls`.
+   - GitHub auf dem Mac (Codex): `/opt/homebrew/bin/gh` funktioniert normal (auch `gh pr create`, `gh pr merge --merge`).
+   - GitHub in der Cloud (Claude): GraphQL ist gesperrt, `gh auth status`, `gh pr list/view` scheitern. Nur REST nutzen: `gh api repos/girlofwinter-cloud/project-towerdefence/...` (PRs, Kommentare, Check-Runs, Merge per `PUT .../pulls/<nr>/merge` mit `merge_method=merge`). PR anlegen: Branch pushen, dann `POST .../pulls`.
    - Claude-Design-Werkzeuge (`mcp__claude-artifacts__*`) vorhanden? Wenn nein: Design-Ergebnisse als Dateien im Repo.
 4. Entscheidungen einsammeln: Abschnitt "Entscheidungen" in `docs/NACHT.md`, und wenn `gh` geht, die Kommentare im letzten PR mit Titel "Nacht …" (`gh api "repos/girlofwinter-cloud/project-towerdefence/pulls?state=all&per_page=10"`, den neuesten mit Titel "Nacht …", dann `.../issues/<nr>/comments`). Ein Kommentar des Repo-Besitzers zählt wie eine Zeile im Abschnitt. Nicht eindeutig: überspringen und nachfragen (im Bericht).
 
 ## 1. Schichten wählen (in dieser Reihenfolge)
-1. **Design**, wenn eine Entscheidung `ausarbeiten` (oder `ändern: …` zu einem ausgearbeiteten Entwurf) offen ist. Dann keine Bau-Schicht.
-2. **Bau**, sonst, wenn es Arbeit gibt: Entscheidung `einbauen` zu einem abgenommenen Entwurf, oder Backlog-Einträge mit `Status: offen` **und** `Nacht: ja` (`grep -n "^### \|Status\|Nacht:" docs/BACKLOG.md`). Nur diese, nie andere.
-3. **Ideen**, wenn im Abschnitt "Konzepte ohne Entscheidung" weniger als 4 Konzepte stehen (sonst kommt der Mensch nicht hinterher: auslassen und melden).
+1. **Design** (Claude), wenn eine Entscheidung `ausarbeiten` (oder `ändern: …` zu einem ausgearbeiteten Entwurf) offen ist.
+2. **Bau** (nur Codex), wenn es Arbeit gibt: Entscheidung `einbauen` zu einem abgenommenen Entwurf, oder Backlog-Einträge mit `Status: offen` **und** `Nacht: ja` (`grep -n "^### \|Status\|Nacht:" docs/BACKLOG.md`). Nur diese, nie andere.
+3. **Ideen** (Claude), wenn im Abschnitt "Konzepte ohne Entscheidung" weniger als 4 Konzepte stehen (sonst kommt der Mensch nicht hinterher: auslassen und melden).
 
+Claude räumt außerdem auf: `einbauen`-Entscheidungen, zu denen ein Codex-PR existiert, kommen mit PR-Nummer nach "Erledigt". Codex prüft vor einem `einbauen`, ob schon ein offener PR dafür existiert (dann überspringen).
 Gibt es für keine Schicht Arbeit: kurzer Bericht ("nichts zu tun"), Ende.
 
 ## 2. Schicht Ideen: zwei neue Karten-Konzepte (ohne designer)

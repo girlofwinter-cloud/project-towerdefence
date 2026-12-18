@@ -1545,3 +1545,9 @@ npm test: 1187 grün.
 - Tests: npm test grün; raster-weg lokal mit Karte (PNG) und JSON (SVG) geprüft.
 - Entscheidungen: Mensch 19.12. "leg alles an": täglich 5:00 Cloud-Lauf, Sonnet, Kosten begrenzt; 2 Karten-Konzepte pro Nacht ohne designer, Ausarbeitung erst nach Wahl. Budget-Werte sind Startwerte (ungemessen).
 - Offen: PR mergen (ändert .claude/, Mensch). Probelauf zeigt, ob Browser, gh und Claude Design in der Cloud gehen.
+
+## 2026-12-19 · Ablauf · Nachtlauf: Codex-Bau-Schicht auf dem Mac
+- Ergebnis: fertig (Branch agent/nachtlauf, PR #398). Aufteilung: Claude (Cloud 5:00) Ideen und Design, Codex (Mac 5:15, launchd) Bau. Eigener Klon `~/td-codex-bau`, Starter `scripts/nachtlauf-codex.sh` mit Vorprüfung ohne KI (kein Codex-Start ohne `Nacht: ja`), Obergrenze 150 Minuten, Sperre gegen Doppelstart.
+- Messung: Probelauf Claude-Cloud 3 Minuten, 18 Schritte, PR #399. Codex-Leerlauf ohne Vorprüfung 28.700 Token, mit Vorprüfung 0.
+- Entscheidungen: Mensch 19.12.: inaktiv 5 bis 8 Uhr, Wochenlimit nicht auf einmal verbrauchen. Mac muss um 5:15 wach sein (`sudo pmset repeat wakeorpoweron MTWRFSU 05:10:00` macht der Mensch).
+- Offen: Kandidaten für `Nacht: ja` freigeben (Mensch); nach einer Woche Verbrauch am Wochenlimit ablesen und Läufe nachstellen.
