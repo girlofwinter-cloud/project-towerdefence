@@ -1598,3 +1598,6 @@ npm test: 1187 grün.
 ## 2026-12-19 · Brief Stufe-3-Verzweigung (orchestrator)
 - /grillme zu B-039: Brief `docs/design/briefs/stufe3-verzweigung.md`, Eintrag B-362 in IDEEN. Nur Dokumentation.
 - Offen: `/design` für Auswahl-Knöpfe und Pfad-Optik, Werte von Pfad B.
+
+## 2026-12-19 · B-362 für den Nachtlauf freigegeben (orchestrator)
+- Mensch: B-362 mit `Nacht: ja` ins Backlog, obwohl Spiel-Logik und Mechanik (Ausnahme nur für diesen Eintrag). Bau in Teilen durch Codex, PRs merget nur der Mensch.

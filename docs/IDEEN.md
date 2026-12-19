@@ -964,7 +964,7 @@ Freigegeben am 28.11.2026: als B-249 bis B-252 in `docs/BACKLOG.md` (umnummerier
 - Nacht-geeignet: nein (Rahmen-Design zuerst)
 
 ### B-362: Stufe 3 mit Pfadwahl (konkretisiert B-039)
-- Status: vorschlag
+- Status: freigegeben (BACKLOG)
 - Aufwand: L
 - Nacht: nein
 - Idee: Beim Aufrüsten auf Stufe 3 wählt der Spieler zwischen heutiger Fähigkeit (Pfad A) und einem neuen Pfad B, endgültig, für alle fünf Türme. Brief: `docs/design/briefs/stufe3-verzweigung.md`.

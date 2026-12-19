@@ -1,5 +1,5 @@
 # Brief: Verzweigte Upgrades auf Stufe 3
-Stand: 19.12.2026 · Status: vorschlag
+Stand: 19.12.2026 · Status: freigegeben (B-362 im Backlog, Nachtlauf-Ausnahme)
 
 ## Kern
 Beim Aufrüsten auf Stufe 3 wählt der Spieler zwischen zwei Pfaden, die Wahl ist endgültig. Pfad A ist die heutige feste Stufe-3-Fähigkeit (`master`), Pfad B ist neu. Gegensatz: Einzelziel gegen Fläche (Scharfschütze: Fokus gegen Linie).
