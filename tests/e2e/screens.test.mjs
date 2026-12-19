@@ -172,7 +172,7 @@ for (const [width, height] of [[1280, 800], [844, 390]]) {
     assert.equal(await page.locator(`${place(NIGHT[0])}.st-locked`).count(), 0);
     assert.equal(await page.locator(`${place(NIGHT[1])}.st-locked`).count(), 1);
     for (const bonus of WORLD_ROUTE.filter((entry) => entry.type === 'special' && entry.bonusAfter)) {
-      assert.equal(await page.locator(`${place(bonus.map)}.st-locked`).count(), 0, `Bonusort ${bonus.map} durch normale Siege offen`);
+      assert.equal(await page.locator(`${place(bonus.map)}.st-locked`).count(), 1, `Bonusort ${bonus.map} bleibt in Akt II gesperrt, bis genug Albträume gewonnen sind`);
     }
     assert.equal(await page.evaluate((k) => JSON.parse(localStorage.getItem(k)).actTwoSeen, PROGRESS_KEY), true);
     await page.click('.world-acts [data-act="1"]');

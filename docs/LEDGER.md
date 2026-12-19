@@ -1630,3 +1630,10 @@ npm test: 1187 grün.
 ## 2026-12-19 · B-366/B-366b Tageskarte-Abzeichen (orchestrator, developer, tester, reviewer)
 - Teil 1: Laternen-Abzeichen, Wachssiegel, neue Tageskarte. Teil 2: vier Belohnungen (Alva-Tageszeile, Glühwürmchen, Zierwimpel, Mondlicht) im Aussehen-Menü, nur Optik. Reviewer APPROVE; tester fand zwei e2e-Specs (kosmetik) zählten die neuen Schalter mit, Fix im Code (`sw-daily`), Specs unverändert.
 - npm test 1267 grün (1 bekannter todo), e2e 208/208. Abweichung Handy: Karte 555 statt 610 px (Knöpfe oben rechts). Flackern/Glimmen des Mondlicht-Abzeichens nicht gebaut (optional). Merge durch Mensch (neue Effekte).
+- Albtraum-Freischaltung Bonus-Orte (race, manta): Albtraum öffnet in Akt II erst nach `bonusAfter` gewonnenen Albträumen des Hauptwegs (oder eigenem Sieg), nicht mehr durch Akt-I-Sterne (`isNightmareUnlocked`, Sperrtext in `world-view.js`).
+- Tests: neuer Test in `act-two.test.js`; zwei Tests (`act-two`, `screens` race) auf die neue Regel umgestellt (Mensch hat die Regel am 19.12. freigegeben). `npm test` 1259 grün.
+- Offen: Albtraum-Reste im Kartenbuch-Code (`screens.js`, Texte "Öffnet den Albtraum") und Knopf auf der Akt-I-Tafel (nur Testcode) bleiben.
+- Nachtrag: e2e `screens.test.mjs` (Bonusort in Akt II nach der Wende) auf "gesperrt" umgestellt, lokal 23/23 grün; CI-Shard 4 war deswegen rot.
+
+- Albtraum-Reste in Akt I entfernt: Akt-I-Ort-Tafel ohne Albtraum-Knopf/Abzeichen-Ziele (`worldCardHtml`, `cardView`), Kartenbuch-Texte ("Öffnet den Albtraum", "Albtraum öffnet mit 3 Sternen", Kopfzeile) neutral. Albtraum-Ansicht des Kartenbuchs (view 'nightmare') bleibt als toter Code, `src/` nutzt `bookView`/`shelf*` nicht mehr.
+- Tests: 6 Texte in `screens.test.js` auf die neuen Zeilen umgestellt (Mensch 19.12.), 1 neuer Test. `npm test` 1260 grün.

@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import { ALVA, MAPS, WORLD_ROUTE, maxWavesFor } from '../src/config.js';
 import {
   actTwoTurnPending, canEnterActTwo, isNightmareUnlocked, markActTwoSeen, nextNightmareSite,
-  markStoryDue, markStorySeen, nightmareRoute, recordResult, sanitizeProgress,
+  markStoryDue, markStorySeen, nightmareRoute, NIGHTMARE_MAP_ORDER, recordResult, sanitizeProgress,
 } from '../src/progress.js';
 import { alvaAway, openTalk } from '../src/alva-talk.js';
 import { createGame } from '../src/game.js';
@@ -86,8 +86,9 @@ test('Alte Abzeichen bleiben erhalten und öffnen nach der Wende den gewonnenen 
   assert.equal(won.nightmare.badge, 1);
   assert.equal(won.status, 'done');
 
+  // Bonus-Orte öffnen erst nach bonusAfter gewonnenen Albträumen (eigener Test unten), nicht durch Akt-I-Sterne
   for (const { map, type } of WORLD_ROUTE) {
-    if (type !== 'route') assert.equal(isNightmareUnlocked(progress, map), !MAPS[map].noNightmare);
+    if (type !== 'route') assert.equal(isNightmareUnlocked(progress, map), false);
   }
 });
 
@@ -258,4 +259,18 @@ test('B-332 Figuren in Akt II: je Ort die vorgesehene Zeichnung, Akt I unveränd
   for (const t of allTiles()) if (t.speaker === 'karawane') assert.equal(file(t), 'karawanenfuehrerin-ernst');
   assert.equal(speakerView('karawane').src, 'assets/sprecher/karawanenfuehrerin-froh.svg');
   assert.equal(speakerView('glimmer').src, 'assets/sprecher/glimmer-schlaefrig.svg');
+});
+
+test('Bonus-Orte: Albtraum öffnet in Akt II erst nach bonusAfter gewonnenen Albträumen, nicht durch Akt-I-Sterne', () => {
+  const progress = actOneWins();
+  markActTwoSeen(progress);
+  const bonus = WORLD_ROUTE.filter((s) => s.type === 'special' && NIGHTMARE_MAP_ORDER.includes(s.map));
+  assert.ok(bonus.length > 0);
+  const main = nightmareRoute();
+  for (const site of bonus) {
+    assert.equal(isNightmareUnlocked(progress, site.map), false);
+    const p = sanitizeProgress(progress);
+    for (const s of main.slice(0, site.bonusAfter)) p.nightmare = { ...p.nightmare, [s.map]: { bestWave: maxWavesFor(s.map), won: true } };
+    assert.equal(isNightmareUnlocked(p, site.map), true);
+  }
 });

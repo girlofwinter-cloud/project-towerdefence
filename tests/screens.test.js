@@ -262,16 +262,15 @@ test('B-191/B-253 Albtraum im Kartenblatt: kein Stilname,  drei Abzeichen, gespe
   assert.match(bookThumbExtraHtml(locked.id, 'nightmare', true), /class="map-lock"/);
 });
 
-test('B-191/B-253 Normal im Kartenblatt: Bestwert, Band „Albtraum offen“ bzw. Kasten „Öffnet den Albtraum“, kein Stil-Schild; Kopf und Zähler je Ansicht', () => {
+test('B-191/B-253 Normal im Kartenblatt: Bestwert, Band ohne Albtraum bzw. kein Albtraum-Hinweis, kein Stil-Schild; Kopf und Zähler je Ansicht', () => {
   const p = campaignWithStars();
   const cards = mapCards(p);
   const open = bView(cards[0], 'normal', p);
   assert.match(open.status, new RegExp(`^Beste Welle ${maxWavesFor(cards[0].id)} / ${maxWavesFor(cards[0].id)}`));
-  assert.match(open.ribbon.text, /^Albtraum offen/);
-  assert.equal(open.ribbon.switchTo, 'nightmare');
+  assert.deepEqual(open.ribbon, { text: 'Hol Sterne und öffne neue Karten', switchTo: null }, 'Akt I nennt keinen Albtraum');
   assert.equal(bookThumbExtraHtml(cards[0].id, 'normal', false), '', 'Normal: kein Stil-Schild');
   const nmLast = cards.find((c) => c.id === LOCKED_MAIN);
-  assert.deepEqual([bView(nmLast, 'normal', p).next, bView(nmLast, 'normal', p).nextSub], ['3. Stern: ohne Lebensverlust', 'Öffnet den Albtraum']);
+  assert.deepEqual([bView(nmLast, 'normal', p).next, bView(nmLast, 'normal', p).nextSub], ['3. Stern: ohne Lebensverlust', 'Das perfekte Spiel']);
   assert.equal(starCounterText(p), `Sterne ${3 * (MAP_ORDER.length - 1) + 2} / ${MAP_ORDER.length * STAR_COUNT}`);
   assert.equal(starCounterText(emptyProgress()), `Sterne 0 / ${MAP_ORDER.length * STAR_COUNT}`);
   assert.equal(startHeadView('nightmare').title, 'Albtraum');
@@ -478,7 +477,7 @@ test('B-253 tabHtml: Reiter mit Sternen 19 bzw. Abzeichen 19, Nebenzeile; gesper
   assert.match(bookB(cards[0], 'normal', p).status, new RegExp(`^Beste Welle ${maxWavesFor(cards[0].id)} / ${maxWavesFor(cards[0].id)}`));
   assert.match(bookB(cards[1], 'normal', p).status, /^Beste Welle 20 \/ 20/);
   assert.doesNotMatch(t, /map-lock|map-style|disabled/);
-  assert.equal(bookB(last, 'normal', p).nextSub, 'Öffnet den Albtraum');
+  assert.equal(bookB(last, 'normal', p).nextSub, 'Das perfekte Spiel');
   // Albtraum: drei Abzeichen 19; gesperrt .locked statt disabled, Schloss, „3 Sterne nötig“
   const tn = tabHtmlB(cards[0], 'nightmare', p);
   assert.equal((tn.match(/class="badge /g) ?? []).length, 3);
@@ -581,23 +580,23 @@ test('B-253 bookView Normal offen: Status, Kasten je Sternzahl, drei Ziele, Spie
   assert.deepEqual(v.goals.map((g) => g.text), [`Welle ${last} schaffen`, 'mit mindestens 5 von 10 Leben', 'ohne ein Leben zu verlieren']);
   assert.ok(v.goals.every((g) => !g.done));
   assert.deepEqual(v.primary, { kind: 'play', text: 'Spielen', short: 'Spielen', target: A });
-  assert.deepEqual(v.ribbon, { text: 'Albtraum öffnet mit 3 Sternen', switchTo: null });
+  assert.deepEqual(v.ribbon, { text: 'Hol Sterne und öffne neue Karten', switchTo: null });
   p.maps[A] = { bestWave: last, stars: 1 };
   v = bookView(mCards(p)[0], 'normal', p);
   assert.equal(v.status, `Beste Welle ${last} / ${last} · 1 von 3 Sternen`);
   assert.equal(v.next, '2. Stern: mit 5 Leben gewinnen');
   assert.deepEqual(v.goals.map((g) => g.done), [true, false, false]);
   p.maps[A].stars = 2;
-  assert.deepEqual([bookView(mCards(p)[0], 'normal', p).next, bookView(mCards(p)[0], 'normal', p).nextSub], ['3. Stern: ohne Lebensverlust', 'Öffnet den Albtraum']);
+  assert.deepEqual([bookView(mCards(p)[0], 'normal', p).next, bookView(mCards(p)[0], 'normal', p).nextSub], ['3. Stern: ohne Lebensverlust', 'Das perfekte Spiel']);
   p.maps[A].stars = 3;
   v = bookView(mCards(p)[0], 'normal', p);
   assert.equal(v.status, `Beste Welle ${last} / ${last} · alle 3 Sterne`);
-  assert.equal(v.next, 'Albtraum-Bronze holen');
+  assert.equal(v.next, 'Alle Sterne geholt');
   // Karte mit allen Wellen: Ziel und Bestwert nennen MAX_WAVES
   const long = bookView(mCards(q)[1], 'normal', q);
   assert.equal(long.goals[0].text, `Welle ${MAX_WAVES} schaffen`);
   assert.equal(long.status, `Beste Welle ${MAX_WAVES} / ${MAX_WAVES} · 1 von 3 Sternen`);
-  assert.deepEqual(v.ribbon, { text: 'Albtraum öffnet mit 3 Sternen', switchTo: null }, 'drei Sterne allein öffnen Akt II nicht');
+  assert.deepEqual(v.ribbon, { text: 'Hol Sterne und öffne neue Karten', switchTo: null }, 'drei Sterne allein öffnen Akt II nicht');
 });
 
 test('B-253 bookView Normal gesperrt: Goldknopf wählt die erste Karte ohne Stern im Kapitel davor', () => {
@@ -803,9 +802,11 @@ test('B-266 tabOffFor/newBelow: gewählte Karte wird ins Fenster geholt, Marke �
 });
 test('B-266/B-277 race: Albtraum-Knopf, Albtraum-Ansicht und Albtraum-Abzeichen wie andere Karten, nicht im Endlos-Modus', () => {
   const all = withActTwo({ maps: Object.fromEntries(MAP_ORDER.map((id) => [id, { bestWave: MAX_WAVES, stars: 3 }])) });
-  assert.equal(isNightmareUnlocked(all, 'race'), true); // Der Bonusort war schon in Akt I offen.
+  assert.equal(isNightmareUnlocked(all, 'race'), false); // Akt-I-Sterne öffnen den Bonus-Albtraum nicht mehr
+  const nmWins = Object.fromEntries(nightmareRoute().map(({ map }) => [map, { bestWave: MAX_WAVES, won: true }]));
+  assert.equal(isNightmareUnlocked({ ...all, nightmare: nmWins }, 'race'), true); // nach bonusAfter gewonnenen Albträumen
   assert.equal(isNightmareUnlocked({ maps: { race: { bestWave: MAX_WAVES, stars: 2 } } }, 'race'), false);
-  assert.equal(mapCards(all).find((c) => c.id === 'race').nightmare, true);
+  assert.equal(mapCards({ ...all, nightmare: nmWins }).find((c) => c.id === 'race').nightmare, true);
   assert.equal(mapCards(all, { allOpen: true }).find((c) => c.id === 'race').nightmare, true, 'auch auf der Testseite');
   assert.ok(NIGHTMARE_MAP_ORDER.includes('race'));
   assert.ok(mapSelectOptions({ testMode: true }).some((o) => o.mapId === 'race' && o.mode === 'nightmare'));
@@ -817,7 +818,7 @@ test('B-266/B-277 race: Albtraum-Knopf, Albtraum-Ansicht und Albtraum-Abzeichen 
   assert.ok(!endlessCards(all).some((c) => c.id === 'race'));
   const v = bookB(mapCards(all).find((c) => c.id === 'race'), 'normal', all);
   assert.doesNotMatch(`${v.next} ${v.nextSub}`, /öffnet|Endlos/i);
-  assert.match(v.next, /Albtraum-Bronze/); // B-277: nächstes Ziel wie auf den anderen Karten
+  assert.equal(v.next, 'Alle Sterne geholt'); // Akt I nennt keinen Albtraum mehr
 });
 test('B-266 Kartenblatt: race nennt den Tempo-Aufschlag aus MAPS.race.modifiers', async () => {
   const { speedText } = await import('../src/screens.js');
@@ -1437,4 +1438,10 @@ test('B-366b: Menü Aussehen: vier Zeilen Tagesserie, gesperrt mit Tagen, Schalt
   assert.equal(dailyRows(p)[1].on, false);
   assert.equal(toggleCosmetic(p, 'daily:moonlight'), false, 'gesperrt');
   assert.equal(toggleCosmetic(p, 'daily:gibtsnicht'), false);
+});
+
+test('Akt I: Ort-Tafel hat auch mit allOpen keinen Albtraum-Knopf und keine Abzeichen-Ziele', () => {
+  const card = cardView(emptyProgress(), 'meadow', { allOpen: true });
+  assert.equal(card.nightmare, null);
+  assert.doesNotMatch(worldCardHtml(card), /world-nightmare|wc-goals-badges/);
 });
