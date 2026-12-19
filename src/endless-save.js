@@ -14,7 +14,7 @@ const isId = (v) => v === null || v === undefined || isInt(v);
 const isTowerType = (v) => typeof v === 'string' && Object.hasOwn(TOWER_TYPES, v);
 
 // Turmfelder, die das Verhalten bestimmen (x, y und overheated ergeben sich aus der Kachel)
-const TOWER_KEYS = ['id', 'type', 'col', 'row', 'level', 'invested', 'cooldown', 'angle', 'targetMode', 'netCharge', 'hitCount', 'stormAt', 'stormWarned', 'aimId'];
+const TOWER_KEYS = ['id', 'type', 'col', 'row', 'level', 'invested', 'cooldown', 'angle', 'targetMode', 'netCharge', 'hitCount', 'stormAt', 'stormWarned', 'aimId', 'branch'];
 const GROUND_KINDS = ['fire', 'ice'];
 // Felder von Bodenflächen und Geschossen (wie in game.js addGround/shoot); beim Laden wird nur das übernommen
 const GROUND_KEYS = ['kind', 'x', 'y', 'r', 'until', 'dps', 'slow', 'linger', 'towerId', 'born'];
@@ -63,7 +63,7 @@ function validTower(t) {
     && isCount(t.invested) && isCount(t.cooldown) && isNum(t.angle) && TARGET_MODES.includes(t.targetMode)
     // B-257: focusId/focusStacks (altes Aufwärmen) nur noch toleriert, netCharge optional
     && isId(t.focusId) && (t.focusStacks === undefined || isInt(t.focusStacks)) && (t.netCharge === undefined || isInt(t.netCharge))
-    && isInt(t.hitCount) && isId(t.aimId)
+    && isInt(t.hitCount) && isId(t.aimId) && (t.branch === undefined || t.branch === 'a' || t.branch === 'b')
     && (t.stormAt === undefined || isCount(t.stormAt)) && (t.stormWarned === undefined || typeof t.stormWarned === 'boolean');
 }
 

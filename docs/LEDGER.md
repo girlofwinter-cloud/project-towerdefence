@@ -1643,6 +1643,48 @@ npm test: 1187 grün.
 - Offen: Optik je Karte (Frostgeist, Geisterpirat, Nebelschemen) bräuchte eine Bauvorlage vom designer; Skins sind Spieler-Kosmetik, keine Kartenoptik.
 - Kartenbuch-Tests gelöscht (Mensch 19.12.): 39 Tests zu Regal, Kapitel, Reitern, `bookView` u. a. in `screens.test.js` und `xmas-promo.test.js`, drei Zeilen `bookView` in `meadow-waves.test.js`; ungenutzte Imports bereinigt. Das Kartenbuch ist in `src/` nicht mehr eingebunden (Weltkarte), der Code bleibt ungetestet stehen. `npm test` 1221, 0 Fehler.
 
+## 2026-12-19 · B-362 Teil 1: Pfadwahl-Grundgerüst mit Frostturm (developer)
+- `branches` je Turmtyp (config), `branchChoices`/`masterOf`/`upgradeTower(…, branch)` in game.js, zwei Knöpfe im Turm-Menü (#upgrade-b), Pfad B Frostturm "Gletscherherz" (alle drei Treffer 1 s einfrieren, kein Eisboden). Alte Türme ohne `branch` gelten als Pfad A.
+- Tests: `tests/game-branches.test.js`; `npm test` und e2e grün. Offen: Pfad-Merkmal am Turm (Optik), vier weitere Türme (Teile 2–5). Spiel-Logik: PR bleibt für den Menschen.
+
+## 2026-12-19 · B-362 Teile 2–5: Pfad B für Pfeil, Kanone, Scharfschütze, Blitz (developer)
+- Giftmeister (5 Dosen, Einzelziel), Belagerungskanone (+50 % Schaden, Splash 0,7, Rückstoß 1), Durchschlag (`pierceLine`, 3 Gegner, 80 %), Kettenblitz (9 Sprünge, Reichweite 2,8). Werte vorsichtig geschätzt, Spieltest des Menschen entscheidet.
+- Tests in `tests/game-branches.test.js` (alle fünf Türme). Offen: Pfad-Merkmal am Turm und Knopf-Optik, danach `/design`.
+- B-362 Optik Schritt 1: HUD Pfadwahl (Symbole, Chips, Plakette, Handy-Pfadkarten), Stufe 3 Fußring + Chip A/B, Aufstieg je Pfad (Farbe, Teilchen, Pfadname). Fix: A-Knopf wurde bei jedem Refresh doppelt neu gesetzt (Klick ging verloren, ring.test.mjs). Offen: Aufsatz B, Dauer-/Treffer-Effekte (Schritt 2).
+- B-362 Optik Schritt 2: Aufsatz Pfad B je Turm als gemalte Form (`src/render-branch.js`: Giftflasche, Eisenkragen mit Keilen, Kristallherz mit Splittern, drei Ringe, zwei Seitenarme), Dauer-Effekte (Blasen/Tropfen, Glut/Dampf, Herzschlag, wandernde Ringe, Bögen; reduced motion/gelähmt: Endbild, Teilchen im Budget), Schuss/Treffer-Spuren in `render-master.js` (Giftwolke + Dosenpunkte bis 5, Stoßring, Eiskäfig + Rauten, Durchschlag-Strahl, weiße Kettenblitz-Kette mit Sternen). Werte in `MASTER_FX.branch.over/hit`.
+- Neue Effekt-Einträge in `game.js` (nur Darstellung, nur Pfad B): `poisonCloud`, `knockRing`, `iceCount`, `pierceBeam`, `bolt.branch`, Gegnerfeld `poisonCap`. Tests in `tests/fx.test.js` und `tests/render.test.js`. Nicht umgesetzt: dicke Kanonenkugel, Rückflug des Ziels (Logik teleportiert).
+- B-362 Optik Schritt 3 (agent/stufe3-pfadwahl): Pfad B der Stufe 3 hat je Turm eine eigene Figur (src/figures-branch.js, Box 90 x 112, Maßstab towerScale3b); Pfad A unverändert (TOWER_SVG3). Aufsatz render-branch.js samt MASTER_FX.branch.over entfernt, Dauer-Effekte als idleB-Teile in der Figur (Blasen, Fahne, Herzschlag, Spulen, Bögen), Kanone B schlägt entlang des Rohrs zurück und spiegelt zum Ziel, Lanze schwenkt nur nach oben (lanceAim).
+- Tests: tests/render.test.js: die zwei Aufsatz-Zähltests (Aufsatz-Farben, Teilchen-Budget) ersetzt durch Figur-Tests (B-Figur nur Stufe 3 B, Größe/Grenzen, Lanze/Mündung, Rückstoß, kein Budget), da der Aufsatz absichtlich entfällt; tests/fx.test.js: idleB. Chip/Stufenmarke bei B um badgeShiftB nach rechts.
+
+## B-362 Pfad B gleich groß wie A (20.12.)
+- `towerScale3b` je Turm so gesetzt, dass die Höhe (Spitze bis Fußpunkt) gleich Pfad A ist (Pfeil 1,289, Kanone 1,044, Sniper 1,255, Blitz 1,388; Frost 1,321 nur Platzhalter bis zur neuen Figur). Stufenmarke: Lage nach B-Maßstab, Größe wie A.
+- Optik-Zähltest angepasst (render.test.js, B-362 Turmbild): Breitengrenze 2 -> 2,5 Kacheln, weil B-Figuren (Blitz ca. 97 px) jetzt breiter sind; Höhengrenzen unverändert.
+
+### B-362 Frost-B neu (Gletscherherz Stufe 3)
+- Neue Figur des designers in `src/figures-branch.js` (Vollfarben, Quer-Streckung 1,22 in die Pfade eingerechnet, da der Parser nur Uniform-Skalierung kennt); Teile `heart` und neu `mist` (`idleB.frost`), altes `glow` entfällt.
+- `towerScale3b.frost` 1,321 -> 1,286: Höhe wie Frost A (~101 px), Breite 99 Entwurfs-px, Chip/Fußring frei. Eiskäfig/Rauten hängen am Ziel, unverändert. Keine Tests angepasst.
+
+### B-362 Stufe 3 Pfad B kleiner (20.12.)
+- `towerScale3b` verkleinert: Breite höchstens A +5 %, Höhe höchstens A (Frost 0,848, Blitz 0,839, Kanone 0,874, Sniper 0,954, Pfeil 1,226); `badgeShiftB` 6 -> 2.
+- Optik-Zähltest angepasst (render.test.js, Pfad-B-Größe): Mindesthöhe 1,8 -> 1,4 Kacheln, da B nun etwas niedriger als A ist. Sonst keine Prüfung geändert.
+
+## B-362 Spieltest-Nachbesserung Pfad B (20.12.2026, developer)
+- Spiel-Logik auf ausdrücklichen Wunsch des Menschen: Scharfschütze B "Laserlanze" (`pierceLine`: alle Gegner in der Linie vor und hinter dem Ziel, ab Turm bis 8 Kacheln, Breite 0,5, voller Schaden; Strahl bis Linienende). Frost B "Gletscherherz": Schaden x1,5, jeder 2. Treffer, 1,2 s, Flächen-Einfrieren (Radius 0,9, nicht Boss/Flieger/Glutling).
+- Tests angepasst: game-branches (Durchschlag-Tests auf Laser umgeschrieben, Frost B Werte + Flächen-Einfrieren neu), fx.test (Eis-Rauten-Zähltest liest freezeEvery aus config statt fest 3). Werte sind Schätzungen, Balancing macht der Spieltest.
+- Erweiterung (Mensch: "immer Variante A"): Pfad B angehoben. Pfeil B Schaden x1,5, 8 Dosen, Dosis 9/s (A: Netz/Mehrfachschuss, 6/s, 3 Dosen); Kanone B Schaden x2, Splash 0,9 (A: Brandboden 15 %/s je 2 s); Blitz B levelDamage 1,8 (A: 2 plus Gewitter/Überladung), Kette 9 Sprünge. Grobe Rechnung: Pfeil B Gift max. 8x9=72/s statt 3x6=18/s; Kanone B 2x statt Brand +30 % Treffer. Werte Schätzung, Tests game-branches entsprechend umgeschrieben.
+- Giftmeister (Mensch): Prozent-Gift statt festem dps: je Dosis 0,4/0,6/1 % der max. HP je s (Stufe 1-3), 6 s Nachticken, 8 Dosen, Boss x0,3, je Gegner höchstens 6 % max. HP je s. Grundturm und Pfad A unverändert. Test: "Prozent-Gift" in game-branches.
+
+## 2026-12-20 B-362 Pfad B aufgewertet (Pfeil/Blitz) + Alchemistenturm kleiner
+- Giftmeister: damageFactor 3,4, Prozent-Gift 0,1/0,18/0,3 %, neu poison.splash 1 Kachel (Nebenziele bekommen die Dosis, game.js); Kettenblitz: levelDamage 2,1, chainCount 10, chainFalloff 0,95, Überladung 0,0015. Sim (Wellen 1-12): Pfeil B Kills 323 gegen A 331, Blitz B 549 gegen A 538.
+- Alchemistenturm towerScale3b.arrow 1,226 auf 0,92 (Marke folgt dem Maßstab). Tests: Giftmeister/Kettenblitz-Werte in game-branches umgeschrieben (nicht abgeschwächt), neuer Test Gift-Splash in game-master.
+
+## 2026-12-20 B-362 Giftmeister neue Figur und Gift als Hauptwirkung (agent/stufe3-pfadwahl)
+- Pfeil B: neue Figur des designers (Kapuzenmeister), Maßstab 1,22 (ca. 85 % der Höhe von A); idleB `eyes`. Optik-Zähltest render.test.js: Merkmalsfarbe arrow auf #8bd22f.
+- Giftmeister: damageFactor 1,1; Gift 0,6/0,9/1,5 % je Dosis plus Sockel flatPerSec 2/3/5; Weitergabe der halben Dosen beim Tod (spreadOnDeath). Sim Wiese 1-12: Kills A 331 / B 350, Schaden A 66380 / B 118908, Gift ca. 80 % des B-Schadens (Vorher: Kills 323, 77324). Tests in game-branches.test.js.
+
+## 2026-12-20 B-362 Aufstieg Pfad A je Turm (developer)
+- `MASTER_FX.branch.a` (config.js) und `drawBranchBurstA` (render-master.js): Pfad-A-Aufstieg mit eigenen Teilchen je Turm (Fangnetz/Federn, Glut/Rauchring, Eisfläche/Flocken, Fadenkreuz/Falkenfedern, Gewitterwolke/Blitze); Säule und Ring bleiben Gold, Teilchen zählen gegen maxParticles, reduziert nur Text.
+- Neuer Test in tests/fx.test.js (Pfad A je Turm eigen, Obergrenze, reduced motion); kein Zähltest geändert.
 - Kartenbuch-Code gelöscht (Mensch 19.12.): `screens.js` -653 Zeilen (Regal, Kapitel, Reiter, `bookView`, Endlos-Kartenansicht, Zähler, Fokus-Helfer), `SHELF`, `SCREENS`, `MAP_BOOK_MAX` aus `config.js`. `MAP_BOOKS` bleibt (Kapitel-Logik in `progress.js`). Zugehörige Tests (zusätzlich zu PR #419: Endlos-Kartenansicht, Seiten, Zähler, Fokus) gelöscht. `npm test` 1221 grün, e2e lokal grün bis auf zwei Last-Timeouts, einzeln grün.
 - Offen: tote `.shelf-*`/Kartenbuch-Regeln in `style.css` (nicht angefasst).
 

@@ -326,13 +326,16 @@ export function towerStats(tower, modifiers) {
   const dmgMod = modifiers?.towerDamage?.[tower.type] ?? 1;
   const slowMod = modifiers?.slowStrength ?? 1;
   // B-258: Höchststufe kann eigenen Schadensfaktor und Kettenabfall haben (Blitzturm)
-  const master = tower.level === MAX_LEVEL ? base.master : null;
+  const master = masterOf(tower);
   const levelFactor = master?.levelDamage ?? LEVEL_DAMAGE[tower.level] ?? Math.pow(1.5, lvl);
   return {
     ...base,
     ...(base.slow ? { slow: base.slow * slowMod } : {}),
+    ...(master?.special ? { special: { ...base.special, ...master.special } } : {}), // B-362: Pfad B ersetzt Werte
     ...(master?.chainFalloff ? { chainFalloff: master.chainFalloff } : {}),
-    damage: base.damage * levelFactor * dmgMod,
+    ...(master?.chainCount ? { chainCount: master.chainCount, chainRange: master.chainRange } : {}), // B-362 Kettenblitz
+    ...(master?.splash ? { splash: master.splash } : {}), // B-362 Belagerungskanone
+    damage: base.damage * levelFactor * dmgMod * (master?.damageFactor ?? 1),
     range: base.range * Math.pow(1.1, lvl) * (modifiers?.towerRange ?? 1), // B-236: Bonus Reichweite
     // B-030: überhitzter Turm (neben Lava) schießt langsamer
     rate: base.rate * Math.pow(0.92, lvl) * (tower.overheated ? LAVA.overheat : 1),
@@ -340,8 +343,18 @@ export function towerStats(tower, modifiers) {
 }
 
 // B-175/B-176: Stufe-3-Fähigkeit des Turms (TOWER_TYPES[typ].master) oder null, solange er darunter liegt.
+// B-362: Pfad B (tower.branch === 'b') ersetzt die Fähigkeit durch TOWER_TYPES[typ].branches.b; ohne Wahl gilt Pfad A.
 export function masterOf(tower) {
-  return tower.level >= MAX_LEVEL ? TOWER_TYPES[tower.type]?.master || null : null;
+  if (tower.level < MAX_LEVEL) return null;
+  const def = TOWER_TYPES[tower.type];
+  return (tower.branch && def?.branches?.[tower.branch]) || def?.master || null;
+}
+
+// B-362: Auswahl beim Aufrüsten auf Stufe 3: [{ id, name, short, text }] (Pfad A zuerst) oder [] ohne Verzweigung.
+export function branchChoices(tower) {
+  const def = TOWER_TYPES[tower.type];
+  if (!def?.branches || tower.level !== MAX_LEVEL - 1) return [];
+  return [['a', def.master], ...Object.entries(def.branches)].map(([id, m]) => ({ id, name: m.name, short: m.short, text: m.text }));
 }
 
 // B-175: Text der Stufe-3-Fähigkeit für die Turm-Info; auf Stufe 2 als Vorschau, auf Stufe 1 leer.
@@ -410,19 +423,23 @@ export function buildTower(state, type, col, row) {
   return { ok: true, tower };
 }
 
-export function upgradeTower(state, id) {
+// branch (B-362): 'a' oder 'b', nur beim Aufrüsten auf Stufe 3 eines Turms mit Verzweigung; ohne Angabe Pfad A.
+export function upgradeTower(state, id, branch) {
   const tower = state.towers.find((t) => t.id === id);
   if (!tower) return { ok: false, reason: 'Turm nicht gefunden' };
   const cost = upgradeCost(tower);
   if (cost === null) return { ok: false, reason: 'Maximale Stufe erreicht' };
+  const choices = branchChoices(tower);
+  if (choices.length && branch !== undefined && !choices.some((c) => c.id === branch)) return { ok: false, reason: 'Unbekannter Pfad' };
   if (state.gold < cost) return { ok: false, reason: 'Nicht genug Gold' };
   state.gold -= cost;
   tower.level += 1;
+  if (choices.length) tower.branch = branch ?? 'a';
   tower.invested += cost;
   // B-174: Lichtsäule beim Aufstieg auf Stufe 3 (nur Darstellung)
   // Gewitter: erster Einschlag erst nach einem vollen Takt (mit Ankündigung)
   if (tower.level === MAX_LEVEL && masterOf(tower)?.stormEvery) tower.stormAt = state.time + masterOf(tower).stormEvery;
-  if (tower.level === MAX_LEVEL) state.effects.push({ kind: 'ascend', towerId: tower.id, x: tower.x, y: tower.y, ttl: MASTER_FX.ascend.life, max: MASTER_FX.ascend.life });
+  if (tower.level === MAX_LEVEL) state.effects.push({ kind: 'ascend', towerId: tower.id, branch: tower.branch ?? 'a', x: tower.x, y: tower.y, ttl: MASTER_FX.ascend.life, max: MASTER_FX.ascend.life });
   return { ok: true, tower };
 }
 
@@ -934,18 +951,38 @@ function lavaStep(state, dt) {
 // Turmreichweite. Gezählt wird nur der Teil des Schritts vor poisonUntil (Summe unabhängig vom Zeitschritt).
 // Wie Brand (dot): knackt keine Schale, ignoriert Rüstung, der Schild schluckt ihn. Danach fallen die Dosen auf 0.
 // Wer am Gift stirbt, bringt die normale Belohnung (wie Lava).
-function poisonStep(state, dt) {
+export function poisonStep(state, dt) {
   let hit = false;
   for (const e of state.enemies) {
     if (!(e.poisonStacks > 0)) continue;
     const span = Math.min(state.time, e.poisonUntil) - (state.time - dt);
     if (span > 0 && e.hp > 0) {
-      damage(state, e, { damage: e.poisonDps * e.poisonStacks * span, dot: true });
+      // B-362 Giftmeister: Prozent-Gift = Anteil der max. HP je Sekunde und Dosis (Boss nur bossPctFactor, je Gegner höchstens maxTickShare je Sekunde)
+      let perSec = (e.poisonDps || 0) * e.poisonStacks;
+      if (e.poisonPct) perSec += Math.min(e.maxHp * e.poisonPct * e.poisonStacks * (isBoss(e) ? e.poisonBossFactor : 1), e.maxHp * e.poisonMaxShare);
+      damage(state, e, { damage: perSec * span, dot: true });
       hit = true;
+      // B-362: Wer am Gift stirbt, gibt einen Teil der Dosen an Gegner im Umkreis weiter (Giftmeister)
+      if (e.hp <= 0 && e.poisonSpread) spreadPoison(state, e);
     }
     if (state.time >= e.poisonUntil) e.poisonStacks = 0;
   }
   if (hit) removeDead(state);
+}
+function spreadPoison(state, from) {
+  const give = Math.ceil(from.poisonStacks * from.poisonSpreadShare);
+  if (give <= 0) return;
+  for (const e of state.enemies) {
+    if (e === from || e.hp <= 0 || e.shell > 0 || e.hidden || isDodger(e)) continue;
+    if (Math.hypot(e.x - from.x, e.y - from.y) > from.poisonSpread) continue;
+    const active = isPoisoned(state, e) && e.poisonStacks > 0;
+    e.poisonStacks = Math.min(from.poisonCap, Math.max(active ? e.poisonStacks : 0, give));
+    e.poisonDps = Math.max(active ? e.poisonDps || 0 : 0, from.poisonDps || 0);
+    e.poisonPct = Math.max(active ? e.poisonPct || 0 : 0, from.poisonPct || 0);
+    e.poisonBossFactor = from.poisonBossFactor; e.poisonMaxShare = from.poisonMaxShare;
+    e.poisonSpread = from.poisonSpread; e.poisonSpreadShare = from.poisonSpreadShare; e.poisonCap = from.poisonCap;
+    e.poisonUntil = Math.max(active ? e.poisonUntil : 0, from.poisonUntil);
+  }
 }
 const isPoisoned = (state, e) => state.time < (e.poisonUntil || 0);
 
@@ -1295,8 +1332,13 @@ function netHit(state, e, net) {
 function addPoison(state, e, poison) {
   const active = isPoisoned(state, e) && e.poisonStacks > 0;
   e.poisonStacks = Math.min(poison.maxStacks, (active ? e.poisonStacks : 0) + 1);
-  e.poisonDps = active ? Math.max(e.poisonDps || 0, poison.dps) : poison.dps;
+  e.poisonDps = active ? Math.max(e.poisonDps || 0, poison.dps || 0) : (poison.dps || 0);
+  e.poisonPct = active ? Math.max(e.poisonPct || 0, poison.pct || 0) : (poison.pct || 0);
+  e.poisonBossFactor = poison.bossPctFactor ?? 1;
+  e.poisonMaxShare = poison.maxTickShare ?? 1;
   e.poisonUntil = state.time + poison.duration;
+  e.poisonSpread = poison.spreadOnDeath ? poison.splash : 0; e.poisonSpreadShare = poison.spreadOnDeath || 0; // B-362: Weitergabe beim Tod
+  e.poisonCap = poison.maxStacks; // B-362: nur Darstellung (Dosenpunkte bis 5 bei Pfad B)
 }
 
 // Geschoss eines Turms auf target; factor skaliert den Schaden (Nebenziele beim Mehrfachschuss).
@@ -1320,6 +1362,7 @@ function shoot(state, tower, stats, target, factor) {
     knockbackCooldown: sp.knockbackCooldown || 0,
     freezeEvery: sp.freezeEvery || 0,
     freezeDuration: sp.freezeDuration || 0,
+    freezeRadius: sp.freezeRadius ? sp.freezeRadius * TILE : 0, // B-362: Flächen-Einfrieren (Frost Pfad B)
     splash: stats.splash ? stats.splash * TILE : 0,
     slow: stats.slow || 0,
     slowDuration: stats.slowDuration || 0,
@@ -1327,9 +1370,14 @@ function shoot(state, tower, stats, target, factor) {
     side: factor !== 1, // B-173: Nebenziel des Mehrfachschusses (nur Darstellung)
     // B-257: Gift-Dosis je Treffer (feste Werte je Stufe, mit dem Schadens-Modifikator des Turmtyps)
     ...(sp.poison ? { poison: {
-      dps: sp.poison.dps[tower.level - 1] * (state.modifiers?.towerDamage?.[tower.type] ?? 1),
+      dps: (sp.poison.dps ?? sp.poison.flatPerSec) ? (sp.poison.dps ?? sp.poison.flatPerSec)[tower.level - 1] * (state.modifiers?.towerDamage?.[tower.type] ?? 1) : 0, // flatPerSec: Sockel-Tick je Dosis (Giftmeister)
+      pct: sp.poison.pctPerSec ? sp.poison.pctPerSec[tower.level - 1] * (state.modifiers?.towerDamage?.[tower.type] ?? 1) : 0, // B-362 Prozent-Gift
+      bossPctFactor: sp.poison.bossPctFactor,
+      maxTickShare: sp.poison.maxTickShare,
       duration: sp.poison.duration,
       maxStacks: sp.poison.maxStacks,
+      spreadOnDeath: sp.poison.spreadOnDeath || 0,
+      splash: sp.poison.splash ? sp.poison.splash * TILE : 0, // Pfad B: Nebenziele im Radius bekommen die Dosis mit
     } } : {}),
   });
 }
@@ -1386,7 +1434,7 @@ function lightningStrike(state, tower, stats, target) {
     if (extra > 0 && e.hp > 0) damage(state, e, { damage: extra, breaker: true, ignoreArmor: true }, true); // Überladung ohne Rüstung
     breakArmor(state, e);
   });
-  state.effects.push({ kind: 'bolt', points, master: !!masterOf(tower), ttl: stats.boltDuration, max: stats.boltDuration });
+  state.effects.push({ kind: 'bolt', points, master: !!masterOf(tower), branch: tower.level >= MAX_LEVEL && tower.branch === 'b' ? 'b' : 'a', ttl: stats.boltDuration, max: stats.boltDuration }); // B-362: branch nur Darstellung
 }
 
 function projectilesStep(state, dt) {
@@ -1433,6 +1481,38 @@ function dodges(state, target, p) {
 }
 const isDodger = (e) => !!ENEMY_TYPES[e.type]?.dodgeEvery;
 
+// B-362 Laser (Scharfschütze Pfad B): trifft ALLE Gegner in der Schusslinie Turm -> Ziel, vor und hinter dem Ziel
+// (gemessen ab Turm bis pierceLength, Breite pierceWidth in Kacheln, höchstens pierce Treffer inkl. Ziel), jeder mit pierceShare des Schadens
+// (ohne Ausweichen der Irrlichter). Das Ziel selbst trifft der normale Schuss.
+export function pierceLine(state, p, target, m) {
+  const tower = state.towers.find((t) => t.id === p.towerId);
+  if (!tower) return;
+  const dx = target.x - tower.x, dy = target.y - tower.y, len = Math.hypot(dx, dy);
+  if (len < 1) return;
+  const ux = dx / len, uy = dy / len;
+  const found = [];
+  for (const e of state.enemies) {
+    if (e === target || e.hp <= 0 || e.hidden || isDodger(e)) continue;
+    const ex = e.x - tower.x, ey = e.y - tower.y;
+    const along = ex * ux + ey * uy, across = Math.abs(ex * -uy + ey * ux);
+    if (along > 0 && along <= m.pierceLength * TILE && across <= m.pierceWidth * TILE) found.push({ e, along });
+  }
+  found.sort((a, b) => a.along - b.along);
+  const hits = found.slice(0, m.pierce - 1);
+  for (const { e } of hits) damage(state, e, { ...p, damage: p.damage * m.pierceShare }, true);
+  // B-362: Laserlinie vom Turm bis ans Linienende, Ringe je getroffenem Gegner (nur Darstellung)
+  const endX = tower.x + ux * m.pierceLength * TILE, endY = tower.y + uy * m.pierceLength * TILE;
+  const pl = MASTER_FX.branch.hit.pierce.life;
+  state.effects.push({
+    kind: 'pierceBeam', towerId: tower.id,
+    x: target.x, y: target.y,
+    endX, endY,
+    dirX: ux, dirY: uy,
+    hits: [{ x: target.x, y: target.y }, ...hits.map(({ e }) => ({ x: e.x, y: e.y }))],
+    ttl: pl, max: pl,
+  });
+}
+
 function hit(state, p, target) {
   if (p.net) { // B-257: Fangnetz, kein Schaden, kann nicht ausgewichen werden
     const net = TOWER_TYPES[p.towerType]?.master?.net;
@@ -1457,7 +1537,18 @@ function hit(state, p, target) {
   } else if (target && !dodged) {
     const shelled = target.shell > 0; // B-257: die Schale fängt auch das Gift ab
     damage(state, target, p, true);
-    if (p.poison && !shelled) addPoison(state, target, p.poison);
+    if (p.poison && !shelled) {
+      addPoison(state, target, p.poison);
+      if (p.poison.splash) {
+        // Gift-Splash (Pfad B): Gegner im kleinen Radius um das Ziel werden mit vergiftet (kein Schaden, Schale fängt ab, Irrlicht und Tunnel ausgenommen)
+        for (const e of state.enemies) {
+          if (e === target || e.hp <= 0 || e.shell > 0 || e.hidden || isDodger(e)) continue;
+          if (Math.hypot(e.x - target.x, e.y - target.y) <= p.poison.splash) addPoison(state, e, p.poison);
+        }
+      }
+      // B-362: Giftwolke am Ziel (nur Darstellung, Pfad B)
+      if (state.towers.find((t) => t.id === p.towerId)?.branch === 'b') state.effects.push({ kind: 'poisonCloud', x: target.x, y: target.y, ttl: MASTER_FX.branch.hit.poison.life, max: MASTER_FX.branch.hit.poison.life });
+    }
     if (p.master?.multiTargets) {
       // B-173: Treffer-Stern des Mehrfachschusses (nur Darstellung)
       const life = MASTER_FX.multishot.starLife;
@@ -1467,9 +1558,26 @@ function hit(state, p, target) {
     if (tower) {
       tower.hitCount = (tower.hitCount || 0) + 1;
       // B-170: Treffer zählt auch bei Glutlingen, eingefroren werden sie aber nicht
-      if (tower.hitCount % p.freezeEvery === 0 && !isBoss(target) && !isSlowImmune(target)) target.frozenUntil = state.time + p.freezeDuration;
+      const third = tower.hitCount % p.freezeEvery === 0;
+      if (third && !isBoss(target) && !isSlowImmune(target)) target.frozenUntil = state.time + p.freezeDuration;
+      // B-362: Flächen-Einfrieren: auch andere Bodengegner im Radius um das Ziel (kein Boss, Flieger, Glutling)
+      const frozenIn = [];
+      if (third && p.freezeRadius) {
+        for (const e of state.enemies) {
+          if (e === target || e.hp <= 0 || e.hidden || isBoss(e) || isFlying(e) || isSlowImmune(e)) continue;
+          if (Math.hypot(e.x - target.x, e.y - target.y) <= p.freezeRadius) { e.frozenUntil = state.time + p.freezeDuration; frozenIn.push(e); }
+        }
+      }
+      // B-362: Zähl-Rauten und Eiskäfig am Ziel (nur Darstellung)
+      if (tower.branch === 'b') {
+        const cage = third && state.time < (target.frozenUntil || 0);
+        const life = cage ? p.freezeDuration : MASTER_FX.branch.hit.cage.life;
+        state.effects.push({ kind: 'iceCount', x: target.x, y: target.y, n: third ? p.freezeEvery : tower.hitCount % p.freezeEvery, of: p.freezeEvery, cage, ttl: life, max: life });
+        for (const e of frozenIn) state.effects.push({ kind: 'iceCount', x: e.x, y: e.y, n: p.freezeEvery, of: p.freezeEvery, cage: true, ttl: p.freezeDuration, max: p.freezeDuration });
+      }
     }
     const m = p.master;
+    if (m?.pierce) pierceLine(state, p, target, m);
     if (m?.iceDuration) addGround(state, { kind: 'ice', x: p.tx, y: p.ty, r: m.iceRadius * TILE, until: state.time + m.iceDuration, slow: p.slow, linger: m.iceLinger, towerId: p.towerId });
     if (m?.markDuration) {
       if (!(state.time < (target.markedUntil || 0))) target.markedAt = state.time; // B-174: erstes Markieren (Aufploppen), nur Darstellung
@@ -1508,8 +1616,13 @@ function knockBack(state, e, p) {
   if (state.time < (e.knockUntil || 0)) return; // Schutzzeit: kein Dauer-Zurückwerfen
   e.knockUntil = state.time + p.knockbackCooldown;
   const amount = p.knockback * (isBoss(e) ? p.bossKnockbackFactor : 1);
+  const fromX = e.x, fromY = e.y;
   e.dist = Math.max(0, e.dist - amount);
   const pt = pointAt(enemyPath(state, e), e.dist);
+  if (state.towers.find((t) => t.id === p.towerId)?.branch === 'b') { // B-362: Stoßring am Einschlag der Belagerungskanone (nur Darstellung)
+    const kl = MASTER_FX.branch.hit.knock.life;
+    state.effects.push({ kind: 'knockRing', x: fromX, y: fromY, toX: pt.x, toY: pt.y, ttl: kl, max: kl });
+  }
   e.x = pt.x;
   e.y = pt.y;
   updateHidden(state, e); // B-282: zurück in den Tunnel geworfen

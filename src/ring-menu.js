@@ -1,8 +1,8 @@
 // C4 Ringmenü: reine Rechen-Teile (kein DOM). main.js liest Maße und setzt die Ergebnisse als CSS-Variablen.
 // Bau-Ring auf freier Kachel (Menue-Ring-Bauen.md), Turm-Ring auf einem Turm (Menue-Ring-Turm.md).
-import { TILE, FRAME_MARGIN, VIEW_WIDTH, TOWER_TYPES, TARGET_MODE_NAMES, FIGURE_STYLE, RING_MENU } from './config.js';
-import { towerFigure } from './figures.js';
-import { towerStats, upgradeCost, sellValue } from './game.js';
+import { TILE, FRAME_MARGIN, VIEW_WIDTH, TOWER_TYPES, MAX_LEVEL, TARGET_MODE_NAMES, FIGURE_STYLE, RING_MENU } from './config.js';
+import { towerFigure, towerBranchFig } from './figures.js';
+import { towerStats, upgradeCost, sellValue, branchChoices, masterOf } from './game.js';
 
 // Ringradius in CSS-px. tilePx = Kachelgröße in CSS-px, compact = Handy-Layout (fester, kleinerer Radius).
 export function ringRadius(tilePx, compact = false) {
@@ -52,10 +52,11 @@ export function infoOnLeft(centerX, boundsLeft, boundsRight) {
 // Gleiche Lage wie drawTowerFigure (render-towers.js): Fuß unter der Kachelmitte, Box der Figur, seitlich eingerückt.
 export function towerHitBox(t) {
   const level = Math.min(3, Math.max(1, Math.round(t.level) || 1));
-  const f = towerFigure(t.type, level, FIGURE_STYLE.trim);
+  const fb = towerBranchFig(t, level);
+  const f = towerFigure(t.type, level, FIGURE_STYLE.trim, fb);
   const half = TILE / 2;
   if (!f) return { left: t.x - half, right: t.x + half, top: t.y - half, bottom: t.y + half };
-  const k = ((level >= 3 ? FIGURE_STYLE.towerScale3 : FIGURE_STYLE.towerScale)[t.type] ?? 1) * (TILE / FIGURE_STYLE.unit); // Stufe 3: eigenes Gebäude
+  const k = ((level >= 3 ? (fb ? FIGURE_STYLE.towerScale3b : FIGURE_STYLE.towerScale3) : FIGURE_STYLE.towerScale)[t.type] ?? 1) * (TILE / FIGURE_STYLE.unit); // Stufe 3: eigenes Gebäude
   const foot = t.y + FIGURE_STYLE.towerFoot * (TILE / FIGURE_STYLE.unit);
   const left = t.x + (f.box[0] - f.w / 2) * k;
   const right = t.x + (f.box[2] - f.w / 2) * k;
@@ -96,13 +97,15 @@ export function towerRingView(t, gold, modifiers) {
   const sell = sellValue(t);
   const mode = TARGET_MODE_NAMES[t.targetMode] ?? t.targetMode;
   return {
-    name: `${s.name} · Stufe ${t.level}`,
+    name: `${s.name} · Stufe ${t.level}${t.level >= MAX_LEVEL && t.branch === 'b' ? ` · ${masterOf(t).name}` : ''}`,
     upgrade: {
       max: up === null, cost: up, disabled: up === null || !(gold >= up),
       label: up === null ? 'Max. Stufe' : `Verbessern für ${up} Gold (U)`,
     },
     sell: { value: sell, label: `Verkaufen für ${sell} Gold (S)` },
     target: { mode, label: `Ziel: ${mode} (T)` },
+    // B-362: Pfadwahl auf Stufe 2 -> zwei Knöpfe (A = heutige Fähigkeit, B = neuer Pfad), sonst []
+    branches: branchChoices(t).map((c) => ({ ...c, label: `Verbessern für ${up} Gold, Pfad ${c.id.toUpperCase()}: ${c.name}` })),
     upgradeRange: up === null ? null : towerStats({ ...t, level: t.level + 1 }, modifiers).range,
   };
 }

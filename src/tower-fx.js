@@ -18,13 +18,15 @@ const frac01 = (v) => v - Math.floor(v);
 // Rückgabe (out wird wiederverwendet): dx/dy Versatz, sx/sy Maßstab um (ax, ay), skew (rad, um ay), alpha,
 // spark: ob der Funke (Sturmspule) gerade sichtbar ist. reduced oder ungültige Zeit: Grundstellung.
 export function idlePose(cfg, time, reduced, out = {}) {
-  out.dx = 0; out.dy = 0; out.sx = 1; out.sy = 1; out.skew = 0; out.alpha = 1; out.spark = true;
+  out.dx = 0; out.dy = 0; out.sx = 1; out.sy = 1; out.skew = 0; out.skewY = 0; out.alpha = 1; out.spark = true;
   out.ax = cfg?.at ? cfg.at[0] : 0;
   out.ay = cfg?.at ? cfg.at[1] : cfg?.top || 0;
   if (!cfg || reduced || !Number.isFinite(time)) return out;
-  const t = Math.abs(time);
+  const t = Math.abs(time) - (cfg.delay || 0); // delay: versetzter Start (Pfad B, mehrere Teile im Wechsel)
   const wave = (p) => 0.5 - 0.5 * Math.cos((TAU * t) / p); // 0 -> 1 -> 0
-  if (cfg.skew) out.skew = (cfg.skew * Math.PI / 180) * wave(cfg.period);
+  if (cfg.blink) out.alpha = cfg.blink[0] + (cfg.blink[1] - cfg.blink[0]) * wave(cfg.period); // Deckkraft pulsiert von -> bis -> von
+  else if (cfg.skewY) out.skewY = (cfg.skewY * Math.PI / 180) * wave(cfg.period);
+  else if (cfg.skew) out.skew = (cfg.skew * Math.PI / 180) * wave(cfg.period);
   else if (cfg.rise) {
     const u = frac01(t / cfg.period);
     out.dy = -cfg.rise * u;

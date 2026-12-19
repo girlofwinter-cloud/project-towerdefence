@@ -1,4 +1,5 @@
 // Verbindet Spiel-Logik, Rendering und Bedienung (DOM, Maus, Tastatur).
+import { PATH_SVG } from './path-icons.js';
 import { MILESTONES, DAILY_BADGE_NAMES, BADGE_TIERS, BOSS_BAR, TILE, FRAME_MARGIN, VIEW_WIDTH, VIEW_HEIGHT, PAINTED_STYLE, FIGURE_STYLE, SHOP_CARD, TOWER_TYPES, MAX_WAVES, MAPS, SPEED_STEPS, TARGET_MODES, MAX_SUBSTEP, LOW_LIVES, ABILITIES, ICON, VIEW_FIT, COIN_BURST, HUD_BAR, SOUND, meteorText, ENDLESS_RELEASED, ALL_MAPS_OPEN, TUTORIAL, SKIN_SWITCH, MAP_SKINS, WORLD_ROUTE, TOP_BAR, RING_MENU } from './config.js';
 import {
   createGame, stepGame, togglePause, buildTower, upgradeTower, sellTower, setTargetMode, startWave, setAutoWave,
@@ -837,12 +838,19 @@ mapSelect.addEventListener('change', () => {
 });
 $('speed').addEventListener('click', toggleSpeed);
 $('pause').addEventListener('click', doTogglePause);
-$('upgrade').addEventListener('click', doUpgrade);
+$('upgrade').addEventListener('click', () => doUpgrade('a'));
+$('upgrade-b').addEventListener('click', () => doUpgrade('b'));
 $('sell').addEventListener('click', doSell);
 $('target-mode').addEventListener('click', doCycleTarget);
 // C4: Maus über bzw. Fokus auf Verbessern -> Canvas zeigt die Reichweite der nächsten Stufe (refreshUI setzt ui.upgradePreview)
 for (const [evName, on] of [['pointerenter', true], ['pointerleave', false], ['focus', true], ['blur', false]]) {
   $('upgrade').addEventListener(evName, () => { ui.upgradeHover = on; refreshUI(); });
+}
+// B-362: Hover/Fokus auf einem Pfadknopf hebt die passende Zeile der Plakette hervor
+for (const [id, b] of [['upgrade', 'a'], ['upgrade-b', 'b']]) {
+  for (const [evName, on] of [['pointerenter', true], ['pointerleave', false], ['focus', true], ['blur', false]]) {
+    $(id).addEventListener(evName, () => { if (on) $('tower-info').dataset.hl = b; else delete $('tower-info').dataset.hl; });
+  }
 }
 $('ti-close').addEventListener('click', () => {
   if (!allowed('close')) return;
@@ -1134,9 +1142,9 @@ function toggleSpeed() {
   ui.speed = SPEED_STEPS[(SPEED_STEPS.indexOf(ui.speed) + 1) % SPEED_STEPS.length];
   refreshUI();
 }
-function doUpgrade() {
+function doUpgrade(branch) {
   if (!ui.selectedTowerId || !allowed('upgrade')) return;
-  const res = upgradeTower(state, ui.selectedTowerId);
+  const res = upgradeTower(state, ui.selectedTowerId, typeof branch === 'string' ? branch : undefined); // B-362: Klick-Ereignis ist kein Pfad
   if (!res.ok) flash(res.reason);
   refreshUI();
   syncTutorial();
@@ -1645,12 +1653,30 @@ function refreshUI(warn = waveWarningView(state)) {
     $('ti-name').textContent = v.name;
     const heat = overheatNote(t); // B-030: steht in der Werte-Zeile, damit es auch auf dem Handy sichtbar bleibt
     $('ti-stats').textContent = `Schaden ${Math.round(s.damage)} · Reichweite ${s.range.toFixed(1)} · ${(1 / s.rate).toFixed(1)} Schuss/s${heat ? ` · ${heat}` : ''}`;
-    $('ti-special').textContent = [s.special?.short, masterInfo(t, true)].filter(Boolean).join(' '); // B-175: Stufe 3 (Vorschau ab Stufe 2)
-    $('ti-special').title = [s.special?.text, masterInfo(t)].filter(Boolean).join(' '); // B-323: Langtext beim Drüberfahren
+    $('ti-special').textContent = [s.special?.short, v.branches.length ? v.branches.map((c) => `${c.id.toUpperCase()}: ${c.short}`).join(' ') : masterInfo(t, true)].filter(Boolean).join(' '); // B-175: Stufe 3 (Vorschau ab Stufe 2)
+    $('ti-special').title = [s.special?.text, v.branches.length ? v.branches.map((c) => `Pfad ${c.id.toUpperCase()}: ${c.text}`).join(' ') : masterInfo(t)].filter(Boolean).join(' '); // B-323: Langtext beim Drüberfahren
     // Knöpfe: Symbol und Preis bzw. Regel; der zugängliche Name bleibt vollständig (aria-label mit Kürzel)
-    setHtml($('upgrade'), v.upgrade.max ? `${RING_SVG.max}<span class="cap">Max.</span>` : `${RING_SVG.upgrade}<span class="cap act-cost">${v.upgrade.cost} ${COIN()}</span>`);
+    if (!v.branches.length) setHtml($('upgrade'), v.upgrade.max ? `${RING_SVG.max}<span class="cap">Max.</span>` : `${RING_SVG.upgrade}<span class="cap act-cost">${v.upgrade.cost} ${COIN()}</span>`);
     $('upgrade').setAttribute('aria-label', v.upgrade.label);
-    $('upgrade').disabled = v.upgrade.disabled;
+    $('upgrade').disabled = v.upgrade.disabled; // (bei Pfadwahl setzt der Zweig unten Beschriftung und Inhalt, kein doppeltes innerHTML)
+    // B-362: Pfadwahl auf Stufe 2: zwei Knöpfe (A links, B rechts) mit Pfadsymbol und Chip; Namen und Wirkung in der Plakette
+    // (Desktop, Handy quer) bzw. auf den Pfadkarten (Handy hoch, siehe style.css)
+    const [pa, pb] = v.branches;
+    $('tower-info').classList.toggle('branching', !!pa);
+    $('tower-info').dataset.type = t.type;
+    $('upgrade-b').hidden = !pb;
+    if (pa && pb) {
+      const rows = [];
+      for (const [btn, c] of [[$('upgrade'), pa], [$('upgrade-b'), pb]]) {
+        const eff = c.short.slice(c.name.length + 2);
+        setHtml(btn, `${PATH_SVG[t.type][c.id]}<span class="chip chip-${c.id}" aria-hidden="true">${c.id.toUpperCase()}</span><span class="cap act-cost">${v.upgrade.cost} ${COIN()}</span><span class="pc-name">${c.name}</span><span class="pc-eff">${eff}</span>`);
+        btn.setAttribute('aria-label', c.label);
+        btn.title = `${c.name}: ${eff}`;
+        btn.disabled = v.upgrade.disabled;
+        rows.push(`<div class="path-row path-row-${c.id}"><span class="chip chip-${c.id}" aria-hidden="true">${c.id.toUpperCase()}</span><b>${c.name}</b><span class="pr-eff">${eff}</span></div>`);
+      }
+      setHtml($('ti-paths'), rows.join(''));
+    } else { $('upgrade').removeAttribute('title'); setHtml($('ti-paths'), ''); }
     setHtml($('target-mode'), `${RING_SVG.target}<span class="cap">${v.target.mode}</span>`);
     $('target-mode').setAttribute('aria-label', v.target.label);
     setHtml($('sell'), `${RING_SVG.sell}<span class="cap act-cost">+${v.sell.value} ${COIN()}</span>`);

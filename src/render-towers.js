@@ -1,8 +1,8 @@
 // Stil 1 (G6): Türme nach dem Entwurf (Z.105–109). Feste Teile als Sprite je Typ x Stufe x Pixeldichte,
 // drehende Teile (Kanonenrohr um (36,40), Gewehr um (30,22)) live. Fußpunkt 0,39 Kachel unter der Kachelmitte.
 // Stufenmarke (.bd1) zeichnet render.js in einem eigenen Durchgang nach allen Figuren. Nur Darstellung.
-import { TILE, FIGURE_STYLE as S, GOLD_TOWER_STYLE as GOLD, ENEMY_STYLE } from './config.js';
-import { towerFigure } from './figures.js';
+import { TILE, TOWER_TYPES, FIGURE_STYLE as S, GOLD_TOWER_STYLE as GOLD, ENEMY_STYLE } from './config.js';
+import { towerFigure, towerBranchFig } from './figures.js';
 import { drawElements, parseFigure, withAlpha } from './svg-figure.js';
 import { sprite, drawSprite, dprOf, drawHalo } from './sprites.js';
 import { starPath } from './draw-utils.js';
@@ -13,12 +13,33 @@ const FOOT = S.towerFoot * U;
 const TWO_PI = Math.PI * 2;
 
 // Maßstab je Typ und Stufe (Stufe 3 ist ein eigenes Gebäude mit eigener Box, FIGURE_STYLE.towerScale3)
-export function towerScaleOf(type, level) {
-  const tbl = level >= 3 ? S.towerScale3 : S.towerScale;
+export function towerScaleOf(type, level, branch = null) {
+  const tbl = level >= 3 ? (branch === 'b' && Object.hasOwn(S.towerScale3b, type) ? S.towerScale3b : S.towerScale3) : S.towerScale;
   return (Object.hasOwn(tbl, type) ? tbl[type] : 1) * U;
 }
 const levelOf = (level) => Math.min(3, Math.max(1, Math.round(level) || 1));
 const pose = {}; // Ruhe-Animation, je Aufruf überschrieben (keine Allokation pro Bild)
+const poseB = []; // Pfad B: eine Pose je Teil der idleB-Liste
+
+// B-362: Pfad ('a'/'b') eines Stufe-3-Turms mit Verzweigung, sonst null (Stufe 1-2, Turm ohne Verzweigung)
+export function branchOf(t, level = t.level) {
+  return level >= 3 && TOWER_TYPES[t.type]?.branches ? (t.branch === 'b' ? 'b' : 'a') : null;
+}
+// Dauerhafter Fußring unter der Figur: A Gold, B Pfadfarbe (Tuerme-Pfadmerkmal.md)
+function drawBranchRing(ctx, t, br) {
+  const R = S.branch.ring;
+  ctx.save();
+  ctx.translate(t.x, t.y + FOOT);
+  ctx.beginPath();
+  ctx.ellipse(0, 0, R.rx, R.ry, 0, 0, TWO_PI);
+  ctx.strokeStyle = S.badge.ink;
+  ctx.lineWidth = R.inkW;
+  ctx.stroke();
+  ctx.strokeStyle = br === 'b' ? S.branch.colors[t.type] : S.branch.colorA;
+  ctx.lineWidth = R.colorW;
+  ctx.stroke();
+  ctx.restore();
+}
 
 // Fußpunkt (y in Spiel-px) für die Tiefen-Sortierung
 export function towerFootY(t) {
@@ -35,15 +56,31 @@ export function cannonTilt(angle, max = S.cannonTilt) {
   return Math.max(-max, Math.min(max, m));
 }
 
-// Spiegelung der Figur (Scharfschütze blickt nach links)
-const flipOf = (t) => (t.type === 'sniper' && Math.cos(Number.isFinite(t.angle) ? t.angle : 0) < 0 ? -1 : 1);
+// Spiegelung der Figur (Scharfschütze blickt nach links; Belagerungskanone Pfad B: Rohr zeigt im Bild nach links, also rechts spiegeln)
+const flipOf = (t, fb = null) => {
+  const c = Math.cos(Number.isFinite(t.angle) ? t.angle : 0);
+  if (t.type === 'sniper') return c < 0 ? -1 : 1;
+  return fb === 'b' && t.type === 'cannon' && c > 0 ? -1 : 1;
+};
+
+// Winkel der Lanze (Durchschlag, Pfad B) im Bildkoordinatensystem der Figur: nur nach oben (lanceB.min..max), sonst zur näheren Grenze
+export function lanceAim(angle, flip = 1) {
+  const L = S.lanceB;
+  let n = (flip < 0 ? Math.PI - (Number.isFinite(angle) ? angle : 0) : (Number.isFinite(angle) ? angle : 0)) % TWO_PI;
+  if (n > Math.PI) n -= TWO_PI;
+  if (n <= -Math.PI) n += TWO_PI;
+  if (n >= L.min && n <= L.max) return n;
+  const d = (a, b) => { const x = Math.abs(a - b) % TWO_PI; return Math.min(x, TWO_PI - x); };
+  return d(n, L.max) <= d(n, L.min) ? L.max : L.min;
+}
 
 // Punkt (x, y) der ungedrehten Figur in Spiel-px (Stufe level, mit Spiegelung); out wird befüllt
 export function figurePoint(t, level, x, y, out = [0, 0]) {
   const lv = levelOf(level);
-  const f = towerFigure(t.type, lv, S.trim);
-  const k = towerScaleOf(t.type, lv);
-  out[0] = t.x + (x - (f ? f.w / 2 : 0)) * k * flipOf(t);
+  const fb = towerBranchFig(t, lv);
+  const f = towerFigure(t.type, lv, S.trim, fb);
+  const k = towerScaleOf(t.type, lv, fb);
+  out[0] = t.x + (x - (f ? f.w / 2 : 0)) * k * flipOf(t, fb);
   out[1] = t.y + FOOT + (y - (f ? f.h : 0)) * k;
   return out;
 }
@@ -51,21 +88,31 @@ export function figurePoint(t, level, x, y, out = [0, 0]) {
 // B-366b: Spitze der Figur (Mitte oben) in Spiel-px, für den Zierwimpel; ohne Figur die Kachelmitte
 export function towerTop(t, level, out = [0, 0]) {
   const lv = levelOf(level);
-  const f = towerFigure(t.type, lv, S.trim);
+  const fb = towerBranchFig(t, lv);
+  const f = towerFigure(t.type, lv, S.trim, fb);
   out[0] = t.x;
-  out[1] = f ? t.y + FOOT - f.h * towerScaleOf(t.type, lv) : t.y;
+  out[1] = f ? t.y + FOOT - f.h * towerScaleOf(t.type, lv, fb) : t.y;
   return out;
 }
 
 // Mündung des Turms in Spiel-px (drehende Teile folgen t.angle; feste Türme: Leuchtpunkt bzw. Kachelmitte)
 export function towerMuzzle(t, level, out = [0, 0]) {
   const lv = levelOf(level);
-  const f = towerFigure(t.type, lv, S.trim);
+  const fb = towerBranchFig(t, lv);
+  const f = towerFigure(t.type, lv, S.trim, fb);
   if (!f) { out[0] = t.x; out[1] = t.y; return out; }
   if (f.turn.length && f.pivot && f.muzzle && t.type === 'sniper') {
     figurePoint(t, lv, f.pivot[0], f.pivot[1], out);
+    const k = towerScaleOf(t.type, lv, fb);
+    if (fb === 'b') { // Lanze: Länge pivot -> Mündung, Richtung = Schwenkwinkel im Bild (nur nach oben), x mit der Spiegelung
+      const a = lanceAim(t.angle, flipOf(t, fb));
+      const r = Math.hypot(f.muzzle[0] - f.pivot[0], f.muzzle[1] - f.pivot[1]) * k;
+      out[0] += Math.cos(a) * r * flipOf(t, fb);
+      out[1] += Math.sin(a) * r;
+      return out;
+    }
     const a = Number.isFinite(t.angle) ? t.angle : 0;
-    const r = (f.muzzle[0] - f.pivot[0]) * towerScaleOf(t.type, lv);
+    const r = (f.muzzle[0] - f.pivot[0]) * k;
     out[0] += Math.cos(a) * r;
     out[1] += Math.sin(a) * r;
     return out;
@@ -160,7 +207,7 @@ function drawSparkles(ctx, f, k, time, reduced) {
 // Fester Teil als Sprite (oder direkt, wenn kein Canvas verfügbar ist); goldene Figuren eigener Schlüssel
 function drawPart(ctx, f, part, els, k, dpr) {
   if (!els.length) return;
-  const key = `tower:${f.type}:${f.level}${f.gold ? ':gold' : ''}:${part}:${dpr}`;
+  const key = `tower:${f.id}${f.gold ? ':gold' : ''}:${part}:${dpr}`;
   const sp = sprite(key, f.box, k * dpr, (c) => drawElements(c, els));
   drawHalo(ctx, sp, key, dpr); // B-280: Randschein (nur wenn gesetzt)
   if (sp) drawSprite(ctx, sp);
@@ -204,32 +251,47 @@ function drawIdlePart(ctx, layer, cfg, p) {
   if (p.alpha < 1) ctx.globalAlpha = (typeof ctx.globalAlpha === 'number' ? ctx.globalAlpha : 1) * Math.max(0, p.alpha);
   ctx.translate(p.ax + p.dx, p.ay + p.dy);
   if (p.skew) ctx.transform(1, 0, Math.tan(p.skew), 1, 0, 0);
+  if (p.skewY) ctx.transform(1, Math.tan(p.skewY), 0, 1, 0, 0);
   if (p.sx !== 1 || p.sy !== 1) ctx.scale(p.sx, p.sy);
   ctx.translate(-p.ax, -p.ay);
   drawElements(ctx, layer.els);
   ctx.restore();
 }
 
+// Ebene mit Ruhe-Animation: Pfad B (Liste idleB, eine Pose je Teil), sonst Stufe 3 Pfad A (ein Teil)
+function drawIdleLayer(ctx, layer, cfg, cfgsB) {
+  const ci = cfgsB ? cfgsB.findIndex((c) => c.part === layer.name) : -1;
+  if (ci >= 0) drawIdlePart(ctx, layer, cfgsB[ci], poseB[ci]);
+  else if (cfg) drawIdlePart(ctx, layer, cfg, pose);
+  else drawElements(ctx, layer.els);
+}
+
 // Turm ohne Stufenmarke. shot: Anteil des Rückstoßes 0..1 (1 = gerade geschossen).
 // time: Spielzeit für die Ruhe-Animation der Stufe 3, reduced: prefers-reduced-motion (Grundstellung),
 // level: angezeigte Stufe (beim Aufstieg bis zum Figurwechsel noch 2), sonst t.level.
 // opts.gold: goldene Türme (B-185, Kosmetik), gleiche Silhouette mit Gold-Farben und zwei Funkeln.
+// B-362: Stufe 3 Pfad B ist eine eigene Figur (figures-branch.js); gelähmt: Ruhe-Animation steht (Endbild).
 export function drawTowerFigure(ctx, t, shot, time, reduced = false, level = t.level, opts = null) {
   const lv = levelOf(level);
   const gold = !!opts?.gold;
-  const base = towerFigure(t.type, lv, S.trim);
+  const fb = towerBranchFig(t, lv);
+  const base = towerFigure(t.type, lv, S.trim, fb);
   if (!base) return;
   const f = gold ? goldFigure(base) : base;
-  const k = towerScaleOf(t.type, lv);
+  const k = towerScaleOf(t.type, lv, fb);
   const stunned = t.stunned > 0; // B-214: gelähmt (Klagegeist): kein Rückstoß, kein Mündungsfeuer
   const s = !stunned && Number.isFinite(shot) ? Math.max(0, Math.min(1, shot)) : 0;
   const dpr = dprOf(ctx);
   // Scharfschütze blickt nach links: ganze Figur spiegeln (Gewehr bleibt über dem Turm)
   const a = Number.isFinite(t.angle) ? t.angle : 0;
-  const flip = flipOf(t);
-  const cfg = lv >= 3 && Object.hasOwn(S.idle, t.type) ? S.idle[t.type] : null;
+  const flip = flipOf(t, fb);
+  const cfg = lv >= 3 && !fb && Object.hasOwn(S.idle, t.type) ? S.idle[t.type] : null;
   if (cfg) idlePose(cfg, time, reduced, pose);
+  const cfgsB = fb && Object.hasOwn(S.idleB, t.type) ? S.idleB[t.type] : null;
+  if (cfgsB) for (let i = 0; i < cfgsB.length; i++) idlePose(cfgsB[i], time, reduced || stunned, (poseB[i] ??= {}));
   const flash = lv >= 3 ? S.flash3[t.type] || null : f.flash;
+  const br = branchOf(t, lv);
+  if (br) drawBranchRing(ctx, t, br);
   ctx.save();
   ctx.translate(t.x, t.y + FOOT);
   // Feste Türme stauchen sich beim Schuss kurz (Rückmeldung ohne drehenden Teil)
@@ -239,21 +301,33 @@ export function drawTowerFigure(ctx, t, shot, time, reduced = false, level = t.l
   for (let i = 0; i < f.layers.length; i++) {
     const layer = f.layers[i];
     if (layer.name === 'main') { drawPart(ctx, f, `L${i}`, layer.els, k, dpr); continue; }
-    if (layer.name !== 'turn') { if (cfg) drawIdlePart(ctx, layer, cfg, pose); else drawElements(ctx, layer.els); continue; }
+    if (layer.name !== 'turn') {
+      if (!f.follow?.includes(layer.name)) drawIdleLayer(ctx, layer, cfg, cfgsB); // follow: gehört zum drehenden Teil
+      continue;
+    }
     if (!glowDone) { drawShotGlow(ctx, f, t.type, s); glowDone = true; }
     const [px, py] = f.pivot;
-    const rec = s * (S.recoil[t.type] || 0);
+    const rec = s * ((fb ? S.recoilB[t.type] : S.recoil[t.type]) || 0);
     ctx.save();
     ctx.translate(px, py);
-    if (t.type === 'cannon') {
+    if (t.type === 'cannon' && fb) {
+      // Pfad B: Rohr fest, schlägt entlang der Rohrachse (Mündung -> Drehpunkt) zurück
+      const dx = f.pivot[0] - f.muzzle[0], dy = f.pivot[1] - f.muzzle[1], d = Math.hypot(dx, dy) || 1;
+      ctx.translate((dx / d) * rec, (dy / d) * rec);
+    } else if (t.type === 'cannon') {
       ctx.rotate(cannonTilt(t.angle, lv >= 3 ? S.cannonTilt3 : S.cannonTilt));
       ctx.translate(0, rec); // Rohr zeigt nach oben: Rückstoß nach unten
+    } else if (fb) {
+      // Pfad B Lanze: schwenkt nur nach oben (Ruhewinkel lanceB.rest), Rückstoß entlang der Lanze
+      ctx.rotate(lanceAim(a, flip) - S.lanceB.rest);
+      ctx.translate(-Math.cos(S.lanceB.rest) * rec, -Math.sin(S.lanceB.rest) * rec);
     } else {
       ctx.rotate(flip < 0 ? Math.PI - a : a); // in der gespiegelten Figur
       ctx.translate(-rec, 0);
     }
     ctx.translate(-px, -py);
     drawElements(ctx, layer.els);
+    if (f.follow) for (const l of f.layers) if (f.follow.includes(l.name)) drawIdleLayer(ctx, l, cfg, cfgsB);
     if (s > S.muzzle && flash && f.muzzle) drawFlash(ctx, f, flash);
     ctx.restore();
   }
@@ -267,7 +341,7 @@ export function drawTowerFigure(ctx, t, shot, time, reduced = false, level = t.l
 // damit nur die Figur getönt wird). Ohne Sprite-Canvas (Node) kein Überzug; die Plakette zeigt die Lähmung trotzdem.
 function drawStunTint(ctx, f, k, dpr) {
   const W = ENEMY_STYLE.wail;
-  const sp = sprite(`tower-stun:${f.type}:${f.level}${f.gold ? ':gold' : ''}:${dpr}`, f.box, k * dpr, (c) => {
+  const sp = sprite(`tower-stun:${f.id}${f.gold ? ':gold' : ''}:${dpr}`, f.box, k * dpr, (c) => {
     for (const layer of f.layers) if (layer.name !== 'turn') drawElements(c, layer.els);
     c.globalCompositeOperation = 'source-atop';
     c.fillStyle = withAlpha(W.shade, W.tint);
@@ -281,14 +355,18 @@ function drawStunTint(ctx, f, k, dpr) {
 // Stufenmarke (.bd1, Z.15): Kreis mit Ziffer rechts unten am Turm
 export function drawTowerBadge(ctx, t, shown = t.level) {
   const level = levelOf(shown);
-  const f = towerFigure(t.type, level, S.trim);
+  const fb = towerBranchFig(t, level);
+  const f = towerFigure(t.type, level, S.trim, fb);
   if (!f) return;
   const B = S.badge;
-  const k = towerScaleOf(t.type, level);
+  const k = towerScaleOf(t.type, level, fb);
   ctx.save();
   ctx.translate(t.x, t.y + FOOT);
-  ctx.scale(k, k);
-  ctx.translate(f.w / 2 + B.dx, B.dy);
+  const shift = fb ? S.branch.badgeShiftB : 0;
+  // Pfad B: Lage nach dem größeren Maßstab der Figur, Größe der Marke wie bei Pfad A
+  ctx.translate((f.w / 2 + B.dx + shift) * k, B.dy * k);
+  const kb = fb ? towerScaleOf(t.type, level) : k;
+  ctx.scale(kb, kb);
   ctx.beginPath();
   ctx.arc(0, 0, B.r - B.line / 2, 0, TWO_PI);
   ctx.fillStyle = B.colors[level - 1];
@@ -302,4 +380,24 @@ export function drawTowerBadge(ctx, t, shown = t.level) {
   ctx.textBaseline = 'middle';
   ctx.fillText(String(level), 0, B.textDy);
   ctx.restore();
+  // B-362: Chip A/B daneben (Radius in Spiel-px, Versatz mit der Figur skaliert)
+  const br = branchOf(t, level);
+  if (br) {
+    const C = S.branch.chip;
+    ctx.save();
+    ctx.translate(t.x + (f.w / 2 + B.dx + shift + C.dx) * k, t.y + FOOT + (B.dy + C.dy) * k);
+    ctx.beginPath();
+    ctx.arc(0, 0, C.r - C.line / 2, 0, TWO_PI);
+    ctx.fillStyle = br === 'b' ? S.branch.colors[t.type] : S.branch.colorA;
+    ctx.fill();
+    ctx.strokeStyle = C.ink;
+    ctx.lineWidth = C.line;
+    ctx.stroke();
+    ctx.fillStyle = C.ink;
+    ctx.font = C.font;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(br.toUpperCase(), 0, C.textDy);
+    ctx.restore();
+  }
 }

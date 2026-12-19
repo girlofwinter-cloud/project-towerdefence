@@ -891,6 +891,26 @@ body.mode-nightmare #menu-maps { background: linear-gradient(var(--night-card-a)
 .rbtn-small { width: 44px; height: 44px; left: -22px; top: -22px; font: 26px/1 var(--display); color: #fff3d2; background: #2b1a10; border-color: #2b1a10; }
 .rbtn .cap { bottom: -15px; display: inline-flex; align-items: center; gap: 2px; font-size: 15px; line-height: 20px; }
 .rbtn .cap .ico { width: 16px; height: 16px; }
+.rbtn[hidden], #tower-info .rbtn[hidden] { display: none; }
+/* B-362 Pfadwahl (HUD-Pfadwahl.md): Pfadfarben, Chip, Symbol, Preis oben, Plakettenzeilen */
+:root { --branch-arrow: #8bd22f; --branch-cannon: #ff6a4a; --branch-frost: #4fb6ff; --branch-sniper: #38d5d0; --branch-lightning: #ff5fd0; --ring-line: #f0dcb0; }
+#tower-info[data-type="arrow"] { --bc: var(--branch-arrow); } #tower-info[data-type="cannon"] { --bc: var(--branch-cannon); }
+#tower-info[data-type="frost"] { --bc: var(--branch-frost); } #tower-info[data-type="sniper"] { --bc: var(--branch-sniper); }
+#tower-info[data-type="lightning"] { --bc: var(--branch-lightning); }
+.chip { display: inline-grid; place-items: center; box-sizing: border-box; width: 22px; height: 22px; border-radius: 50%; border: 2.5px solid #2b1a10; background: var(--gold, #f2c14e); color: #2b1a10; font: bold 12px/1 'Trebuchet MS', sans-serif; flex: none; }
+.chip-b { background: var(--bc, #f2c14e); }
+.rbtn .chip { position: absolute; left: -6px; top: -6px; }
+.rbtn .pc-name, .rbtn .pc-eff { display: none; }
+#tower-info.branching .rbtn:is(#upgrade, #upgrade-b) > svg { width: 38px; height: 38px; }
+#tower-info.branching .rbtn:is(#upgrade, #upgrade-b) .cap { bottom: auto; top: -20px; font-size: 14px; }
+#ti-paths:empty { display: none; }
+.ti-paths { display: flex; flex-direction: column; gap: 4px; margin-top: 6px; }
+.path-row { display: grid; grid-template-columns: 22px 1fr; column-gap: 6px; padding: 3px 4px; border-radius: 8px; color: var(--ring-line); }
+.path-row .chip { grid-row: 1 / span 2; align-self: start; }
+.path-row b { font: 17px/1.1 var(--display); color: #fff3d2; font-weight: normal; text-shadow: 0 2px 0 #2b1a10; }
+.path-row .pr-eff { font-size: 13px; line-height: 1.25; }
+#tower-info[data-hl="a"] .path-row-a, #tower-info[data-hl="b"] .path-row-b { outline: 3px solid #ffe266; background: rgba(255,226,102,.16); }
+#tower-info.branching #upgrade { --a: -125deg; }
 .rbtn:disabled { filter: grayscale(.85) brightness(.85); cursor: default; }
 .rbtn:disabled .act-cost { color: #ff9e8f; text-decoration: line-through; }
 .rbtn:hover:not(:disabled), .rbtn:focus-visible { box-shadow: 0 0 0 4px #ffe266, 0 4px 0 rgba(30,15,5,.55); outline: none; z-index: 1; }
@@ -914,9 +934,20 @@ body.mode-nightmare #menu-maps { background: linear-gradient(var(--night-card-a)
   #tower-info .ring-info { position: static; grid-area: info; width: auto; padding: 0; background: none; border: 0; box-shadow: none; }
   #tower-info .rbtn { position: static; transform: none; animation: none; width: auto; height: 52px; border-radius: 26px; display: flex; justify-content: center; gap: 4px; }
   #tower-info #ti-close { grid-area: close; width: 44px; height: 44px; }
+  #tower-info .rbtn[hidden] { display: none; }
   #tower-info .rbtn .cap { position: static; transform: none; margin-left: 4px; }
   #tower-info .rbtn svg { width: 32px; height: 32px; flex: none; }
   #ti-special { display: none; }
+  #tower-info.branching #ti-paths { display: none; }
+  #tower-info.branching .ring-acts { flex-wrap: wrap; }
+  #tower-info.branching :is(#upgrade, #upgrade-b) { flex: 1 1 calc(50% - 3px); height: 84px; border-radius: 16px; display: grid; grid-template-columns: 40px 1fr; grid-template-areas: 'ico name' 'ico eff' 'ico cost'; justify-items: start; align-items: center; column-gap: 8px; padding: 4px 8px; text-align: left; }
+  #tower-info.branching :is(#upgrade, #upgrade-b) > svg { grid-area: ico; width: 36px; height: 36px; }
+  #tower-info.branching :is(#upgrade, #upgrade-b) { position: relative; left: 0; top: 0; box-sizing: border-box; min-width: 0; }
+  #tower-info.branching .rbtn .chip { width: 20px; height: 20px; left: -4px; top: -4px; }
+  #tower-info.branching .rbtn .pc-name { display: block; grid-area: name; font: 15px/1.1 var(--display); color: #2b1a10; }
+  #tower-info.branching .rbtn .pc-eff { display: block; grid-area: eff; font-size: 12px; line-height: 1.15; color: #2b1a10; text-align: left; }
+  #tower-info.branching .rbtn .cap { grid-area: cost; position: static; top: auto; margin: 0; font-size: 13px; }
+  #tower-info.branching #target-mode, #tower-info.branching #sell { flex: 1 1 calc(50% - 3px); }
   #tower-info .ring-acts { grid-area: acts; display: flex; gap: 6px; } #tower-info .ring-acts .rbtn { flex: 1 1 0; min-width: 0; }
 }
 /* ---------- Mobiles Titelbild mit Drehhinweis (B-137) ---------- */
@@ -1030,6 +1061,10 @@ body.fs-gate #rotate-hint { display: grid; }
   .ring-tower .ring-info, .ring-tower.info-left .ring-info { position: fixed; left: auto; right: var(--safe-r); top: calc(var(--safe-t) + 112px); z-index: 16;
     width: min(130px, calc(var(--side) - var(--safe-r))); max-height: calc(var(--vh) - var(--safe-t) - var(--safe-b) - 112px - 164px); overflow: hidden; padding: 8px; text-align: center; }
   .ring-info h3 { font-size: 15px; } .ring-info p { font-size: 12px; line-height: 1.25; } #ti-special { display: none; }
+  .rbtn .chip { width: 18px; height: 18px; font-size: 10px; } #tower-info.branching .rbtn:is(#upgrade, #upgrade-b) > svg { width: 30px; height: 30px; }
+  #tower-info.branching .ring-info { width: min(164px, calc(var(--side) - var(--safe-r))); max-height: calc(var(--vh) - var(--safe-t) - var(--safe-b) - 112px - 100px); text-align: left; }
+  #tower-info.branching :is(#ti-name, #ti-stats) { display: none; }
+  .path-row { grid-template-columns: 18px 1fr; } .path-row .chip { width: 18px; height: 18px; } .path-row b { font-size: 14px; } .path-row .pr-eff { font-size: 12px; line-height: 1.2; }
   #message { max-width: calc(var(--fw) - 20px); white-space: normal; text-align: center; }
   #overlay { position: fixed; inset: 0; z-index: 30; background: rgba(16,28,14,.78); overflow: auto; }
   #test-panel { position: fixed; left: var(--side); bottom: 0; width: var(--fw); max-height: 40vh; overflow: auto; z-index: 25; }

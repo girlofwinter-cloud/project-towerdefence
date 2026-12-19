@@ -25,6 +25,11 @@ export const GRADIENTS = {
   's3-darkwood': { type: 'linear', x1: 0, y1: 0, x2: 1, y2: 0, stops: [[0, '#6b4a2e'], [1, '#3a2414']] },
   's3-brass': { type: 'linear', x1: 0, y1: 0, x2: 1, y2: 1, stops: [[0, '#ffe27a'], [0.55, '#d79a2b'], [1, '#8a5a1e']] },
   's3-copper': { type: 'linear', x1: 0, y1: 0, x2: 1, y2: 0, stops: [[0, '#e8a070'], [0.55, '#c9794a'], [1, '#7a3f1e']] },
+  // B-362: Stufe-3-Figuren Pfad B (figures-branch.js)
+  's3-gift': { type: 'linear', x1: 0, y1: 0, x2: 1, y2: 0, stops: [[0, '#7fae6a'], [1, '#3f6a3a']] },
+  's3-steel': { type: 'linear', x1: 0, y1: 0, x2: 1, y2: 0, stops: [[0, '#b8bfcb'], [0.5, '#7d8594'], [1, '#4a5060']] },
+  's3-cyan': { type: 'linear', x1: 0, y1: 0, x2: 1, y2: 1, stops: [[0, '#e6fffd'], [0.5, '#6fe6e0'], [1, '#1f8f9a']] },
+  's3-pink': { type: 'linear', x1: 0, y1: 0, x2: 1, y2: 1, stops: [[0, '#fff0fb'], [0.5, '#ff9ee6'], [1, '#b8369a']] },
   // B-289: Meer der Pirateninseln oben -> unten (map-pirate-sea-1 -> map-pirate-sea-2)
   'pirate-sea': { type: 'linear', x1: 0, y1: 0, x2: 0, y2: 1, stops: [[0, '#6fdbe0'], [1, '#2aa5b8']] },
   // B-298: Meer der Küstenwache oben -> unten im Abendrot (map-dusk-sea-1 -> -2 bei 55 % -> -3)

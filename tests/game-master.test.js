@@ -1156,3 +1156,26 @@ describe('Welle 20 und Boss-Leiste', () => {
     assert.equal(v[0].phase, 2);
   });
 });
+
+describe('Giftmeister: Gift-Splash', () => {
+  const B = TOWER_TYPES.arrow.branches.b.special.poison;
+  function shoot(offsets) {
+    const { s, tower } = lineSetup('arrow');
+    tower.branch = 'b';
+    const main = put(s, 'grunt', 6);
+    const others = offsets.map((d) => put(s, 'grunt', 6 + d));
+    tower.cooldown = 0;
+    for (let i = 0; i < 200 && !main.poisonStacks; i++) update(s, 0.02);
+    return { main, others };
+  }
+  test('Nebenziele im Radius bekommen eine Dosis, weiter entfernte nicht', () => {
+    const { main, others } = shoot([-B.splash * 0.3, -B.splash * 0.6, -B.splash * 2]) // Ziel ist der vorderste Gegner;
+    assert.ok(main.poisonStacks >= 1);
+    assert.ok(others[0].poisonStacks >= 1 && others[1].poisonStacks >= 1, 'Nachbarn vergiftet');
+    assert.ok(!(others[2].poisonStacks > 0), 'außerhalb des Radius kein Gift');
+    assert.equal(others[0].poisonPct, main.poisonPct);
+  });
+  test('Pfad A hat keinen Gift-Splash', () => {
+    assert.equal(TOWER_TYPES.arrow.special.poison.splash, undefined);
+  });
+});

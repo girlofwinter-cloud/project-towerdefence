@@ -1001,6 +1001,10 @@ export const TOWER_TYPES = {
       name: 'Königsjäger', multiTargets: 3, extraDamage: 0.6,
       net: { every: 4, flyerGround: 3, wispNoDodge: 3, emberHold: 1, bossSlow: 0.5, bossSlowDuration: 1, projectileSpeed: 16 },
     },
+    // B-362 Pfad B "Giftmeister": Einzelziel (kein Mehrfachschuss, kein Netz), special ersetzt das Gift des Grundturms:
+    // Gift ist die Hauptwirkung: je Dosis flatPerSec (fester Sockel, HP/s) plus pctPerSec (Anteil der max. HP je Sekunde, Index = Stufe - 1), duration s Nachticken, bis 8 Dosen, spreadOnDeath = Anteil der Dosen, den ein am Gift Gestorbener an Gegner im Umkreis (splash) weitergibt;
+    // Bosse nur bossPctFactor, je Gegner höchstens maxTickShare der max. HP je Sekunde; damageFactor mehr Pfeilschaden.
+    branches: { b: { name: 'Giftmeister', damageFactor: 1.1, special: { poison: { flatPerSec: [2, 3, 5], pctPerSec: [0.006, 0.009, 0.015], spreadOnDeath: 0.5, splash: 1, duration: 6, maxStacks: 8, bossPctFactor: 0.3, maxTickShare: 0.06 } } } },
   },
   cannon: {
     name: 'Kanone',
@@ -1021,6 +1025,8 @@ export const TOWER_TYPES = {
     // B-176 Stufe 3 "Mörserfestung", Brandfläche: die Explosion hinterlässt burnDuration Sekunden brennenden Boden
     // (Radius = Splash), Schaden je Sekunde burnShare (Anteil des Treffers); zählt nicht als Treffer gegen die Schale.
     master: { name: 'Mörserfestung', burnDuration: 2, burnShare: 0.15 },
+    // B-362 Pfad B "Belagerungskanone": damageFactor (mal Stufe-3-Schaden), kleinerer Splash (Kacheln), stärkerer Rückstoß, kein Brandboden.
+    branches: { b: { name: 'Belagerungskanone', damageFactor: 2, splash: 0.9, special: { knockback: 1, bossKnockbackFactor: 0.5, knockbackCooldown: 6 } } },
   },
   frost: {
     name: 'Frostturm',
@@ -1040,6 +1046,10 @@ export const TOWER_TYPES = {
     // B-176 Stufe 3 "Eiszitadelle", Eisboden: am Treffpunkt iceDuration Sekunden eine Eisfläche (Radius iceRadius Kacheln),
     // die Bodengegner darauf wie der Frost verlangsamt; die Wirkung hält iceLinger Sekunden nach (nicht Glutling/Flieger).
     master: { name: 'Eiszitadelle', iceDuration: 3, iceRadius: 0.8, iceLinger: 0.25 },
+    // B-362 Pfad B "Gletscherherz": Einzelziel statt Fläche, kein Eisboden; special ersetzt die Werte des Grundturms
+    // (friert jeden freezeEvery-ten Treffer für freezeDuration Sekunden ein, Boss bleibt immun), damageFactor mehr Schaden;
+    // freezeRadius (Kacheln): beim Einfrieren auch andere Bodengegner im Radius um das Ziel (kein Boss, Flieger, Glutling).
+    branches: { b: { name: 'Gletscherherz', damageFactor: 1.5, special: { freezeEvery: 2, freezeDuration: 1.2, freezeRadius: 0.9 } } },
   },
   sniper: {
     name: 'Scharfschütze',
@@ -1056,6 +1066,9 @@ export const TOWER_TYPES = {
     special: { bonusMinHp: 300, bonusDamage: 1.5, ignoreArmor: true },
     // B-176 Stufe 3 "Falkenauge", Markieren: das getroffene Ziel nimmt markDuration Sekunden lang markBonus (Anteil) mehr Schaden von allen Türmen.
     master: { name: 'Falkenauge', markDuration: 3, markBonus: 0.25 },
+    // B-362 Pfad B "Laserlanze": Laser durch das Ziel, trifft alle Gegner in der Linie vor und hinter dem Ziel
+    // (ab Turm gemessen bis pierceLength Kacheln, Breite pierceWidth, höchstens pierce Treffer); jeder nimmt pierceShare des Schadens, kein Markieren.
+    branches: { b: { name: 'Laserlanze', pierce: 99, pierceLength: 8, pierceWidth: 0.5, pierceShare: 1 } },
   },
   lightning: {
     name: 'Blitzturm',
@@ -1086,6 +1099,9 @@ export const TOWER_TYPES = {
     // zermürbt Bosse und Trolle, wird mit sinkenden HP schwächer (kein Bosskiller). Kettensprünge ohne Überladung.
     master: { name: 'Sturmspule', stormEvery: 2.5, stormRadius: 1.2, stormDamage: 2, protectWeight: 3, levelDamage: 2, chainFalloff: 0.93,
       overload: 0.002 },
+    // B-362 Pfad B "Kettenblitz": längere und breitere Kette (chainCount/chainRange ersetzen den Grundturm), Schaden levelDamage (Pfad A: 2)
+    // statt Stufe-3-Faktor; kein Gewitter, keine Überladung.
+    branches: { b: { name: 'Kettenblitz', levelDamage: 2.1, chainCount: 10, chainRange: 2.8, chainFalloff: 0.95, overload: 0.0015 } },
   },
 };
 
@@ -1122,6 +1138,26 @@ const MASTER_TEXTS = {
   sniper: (m) => `${m.name}, Markieren: Das Ziel nimmt ${num(m.markDuration)} s lang ${pct(m.markBonus)} mehr Schaden von allen Türmen.`,
   lightning: (m) => `${m.name}, Gewitter: Alle ${num(m.stormEvery)} s schlägt ein Blitz bevorzugt bei geschützten Gegnern und Zauberern ein und bricht Schutz im Umkreis (${pct(m.stormDamage)} des Turmschadens im Umkreis von ${num(m.stormRadius)} Kacheln, auch Flieger). Die Kette verliert je Sprung nur ${pct(1 - m.chainFalloff)}. Überladung: Das erste Ziel verliert zusätzlich ${num(m.overload * 100)} % seiner aktuellen HP.`,
 };
+// B-362: Pfad B je Turm (branches.b.text/short), ebenfalls aus den Werten gebaut.
+const BRANCH_TEXTS = {
+  arrow: (b) => `${b.name}, Einzelziel: nur ein Ziel, dafür ${pct(b.damageFactor - 1)} mehr Pfeilschaden und bis zu ${b.special.poison.maxStacks} Giftdosen (Stufe 3: ${num(b.special.poison.pctPerSec[2] * 100)} % der max. HP je Sekunde und Dosis, ${num(b.special.poison.duration)} s lang; Bosse nur ${pct(b.special.poison.bossPctFactor)}); das Gift (Hauptwirkung) springt auf Gegner im Umkreis von ${num(b.special.poison.splash)} Kacheln um das Ziel und geht beim Tod zur Hälfte auf Nachbarn über; kein Mehrfachschuss, kein Fangnetz.`,
+  cannon: (b) => `${b.name}, Einzelziel: ${pct(b.damageFactor - 1)} mehr Schaden, Rückstoß ${num(b.special.knockback)} Kacheln, dafür kleinerer Splash (${num(b.splash)} Kacheln) und kein Brandboden.`,
+  sniper: (b) => `${b.name}: Ein Laser trifft alle Gegner in der Schusslinie (${pct(b.pierceShare)} Schaden je Gegner, bis ${num(b.pierceLength)} Kacheln), dafür kein Markieren.`,
+  lightning: (b) => `${b.name}: Die Kette (${num(b.levelDamage)}-facher Stufe-3-Schaden) springt auf bis zu ${b.chainCount} weitere Gegner im Umkreis von ${num(b.chainRange)} Kacheln, dafür kein Gewitter. Überladung: Das erste Ziel verliert zusätzlich ${num(b.overload * 100)} % seiner aktuellen HP.`,
+  frost: (b) => `${b.name}: Jeder ${b.special.freezeEvery}. Treffer friert ${num(b.special.freezeDuration)} s ein, auch Bodengegner im Umkreis von ${num(b.special.freezeRadius)} Kacheln (Boss immun), ${pct(b.damageFactor - 1)} mehr Schaden, dafür kein Eisboden.`,
+};
+const BRANCH_SHORTS = {
+  arrow: (b) => `Prozent-Gift (${num(b.special.poison.duration)} s), springt auf Nachbarn`,
+  cannon: (b) => `${pct(b.damageFactor - 1)} mehr Schaden, kleiner Splash`,
+  sniper: (b) => `Laser trifft alle Gegner in der Linie`,
+  lightning: (b) => `Kette auf ${b.chainCount} Gegner`,
+  frost: (b) => `Jeder ${b.special.freezeEvery}. Treffer friert ${num(b.special.freezeDuration)} s ein, auch im Umkreis`,
+};
+for (const [type, build] of Object.entries(BRANCH_TEXTS)) {
+  const b = TOWER_TYPES[type].branches.b;
+  b.text = build(b);
+  b.short = `${b.name}: ${BRANCH_SHORTS[type](b)}.`;
+}
 for (const [type, build] of Object.entries(MASTER_TEXTS)) TOWER_TYPES[type].master.text = build(TOWER_TYPES[type].master);
 for (const [type, build] of Object.entries(MASTER_SHORTS)) TOWER_TYPES[type].master.short = `${TOWER_TYPES[type].master.name}: ${build(TOWER_TYPES[type].master)}.`;
 // B-167: dazu je Turm ein Satz, ob er Flieger trifft (Tooltip und Turm-Info).
@@ -2072,6 +2108,13 @@ export const FIGURE_STYLE = {
   towerScale: { arrow: 1.15, cannon: 1.2, frost: 1.15, sniper: 1.08, lightning: 1.15 }, // Scharfschütze 1,2 x 0,9 (Plan)
   // Stufenmarke (.bd1, Z.15): Kreis rechts unten am Turm, Mitte bei (W + dx, H + dy) der Turm-Box
   badge: { colors: ['#d7dde0', '#f2c14e', '#ff8a3d'], r: 11, line: 2.5, dx: -9, dy: -15, ink: '#2b1a10', font: '14px "Lilita One", "Trebuchet MS", sans-serif', textDy: 0.5 },
+  // B-362: Pfadmerkmal der Stufe-3-Türme mit Verzweigung (Tuerme-Pfadmerkmal.md): Fußring (Spiel-px um den Fußpunkt) und Chip A/B an der Stufenmarke
+  branch: {
+    colorA: '#f2c14e', colors: { arrow: '#8bd22f', cannon: '#ff6a4a', frost: '#4fb6ff', sniper: '#38d5d0', lightning: '#ff5fd0' },
+    ring: { rx: 24.8, ry: 8.2, inkW: 6, colorW: 3 },
+    badgeShiftB: 2, // Pfad B: Stufenmarke und Chip um so viele Entwurfs-px nach rechts (die Figur ist breiter, Marke soll nicht auf Rad/Eis liegen)
+    chip: { r: 7.5, line: 2.5, dx: 8, dy: 8, font: 'bold 10.5px "Trebuchet MS", sans-serif', textDy: 0.5, ink: '#2b1a10' },
+  },
   trim: { color: '#f2c14e', ink: '#2b1a10', width: 3, edge: 5 }, // Goldband ab Stufe 2 (Stufe 3: zwei Bänder)
   cannonTilt: 1.25, // größte Neigung des Kanonenrohrs aus der Senkrechten (rad)
   cannonTilt3: 0.5, // Mörser der Mörserfestung (Stufe 3): längeres Rohr, neigt sich weniger, ragt nicht weit zur Seite
@@ -2081,6 +2124,21 @@ export const FIGURE_STYLE = {
   shotGlow: { frost: 'rgba(216,247,255,0.85)', lightning: 'rgba(255,246,168,0.9)', edge: 'rgba(255,255,255,0)', r: 26 }, // Aufleuchten beim Schuss
   // B-173/B-174: Stufe 3 ist ein eigenes Gebäude (Box 80 x 140, docs/design/elemente/Tuerme-*.md)
   towerScale3: { arrow: 1.3, cannon: 1, frost: 1, sniper: 1, lightning: 1 },
+  // B-362 Schritt 3: Pfad B hat je Turm eine eigene Stufe-3-Figur (Box 90 x 112, figures-branch.js), Maßstab je Typ
+  // Breite höchstens Pfad A +5 %, Höhe höchstens Pfad A (B wirkt nie größer; Frost am stärksten verkleinert)
+  towerScale3b: { arrow: 1.22, cannon: 0.874, frost: 0.848, sniper: 0.954, lightning: 0.839 },
+  // Pfad B: Rückstoß des Rohrs der Belagerungskanone (Entwurfs-px, entlang des Rohrs); Lanze: Ruhewinkel im Bild und erlaubter Schwenk (rad, nur nach oben)
+  recoilB: { cannon: 5, sniper: 3 },
+  lanceB: { rest: -1.1317, min: -2.97, max: -0.17 },
+  // Ruhe-Animation Pfad B: je Turm eine Liste benannter Teile (period s, delay s). rise = steigt und verblasst, blink [von, bis] = Deckkraft,
+  // skewY = Fahne wellt (Grad), grow/fade = Herzschlag (Skala 1 + grow)
+  idleB: {
+    arrow: [{ part: 'bub', period: 1.6, rise: 16 }, { part: 'bub2', period: 1.6, rise: 16, delay: 0.8 }, { part: 'eyes', period: 1.8, blink: [0.25, 1] }],
+    cannon: [{ part: 'flag', period: 2, skewY: 6, at: [70, 12] }, { part: 'glow', period: 1.6, blink: [0.25, 1] }],
+    frost: [{ part: 'heart', period: 1.3, grow: 0.07, fade: 0, at: [45, 60] }, { part: 'mist', period: 2.6, blink: [0.25, 1] }],
+    sniper: [{ part: 'eye', period: 1.8, blink: [0.25, 1] }, { part: 'ring1', period: 1.4, blink: [1, 0.45] }, { part: 'ring2', period: 1.4, blink: [1, 0.45], delay: 0.35 }, { part: 'ring3', period: 1.4, blink: [1, 0.45], delay: 0.7 }],
+    lightning: [{ part: 'arc1', period: 0.9, blink: [1, 0.1] }, { part: 'arc2', period: 0.9, blink: [1, 0.1], delay: 0.4 }],
+  },
   // Ruhe-Animation des benannten Teils der Stufe-3-Figur (Entwurfs-px, Sekunden); bei reduced motion aus
   idle: {
     arrow: { part: 'banners', period: 2, skew: 3, top: 39 },              // Banner: skewX 0 <-> 3 Grad um die Aufhängung am Mast (B-257)
@@ -2114,6 +2172,34 @@ export const MASTER_FX = {
     text: 'Stufe 3!', textLife: 1.2, textRise: 16, textLift: 1.2, life: 1.8, fadeFrom: 0.9,
     colors: ['#ffe27a', '#fff3d2', 'rgba(255,243,210,0)'], coreColor: 'rgba(255,255,255,0.55)', ringColor: '#ffe27a', ringW: 4, ringFlat: 0.33,
     font: '30px "Lilita One", "Trebuchet MS", sans-serif', textInk: 6,
+  },
+  // B-362: Aufstieg je Pfad (Tuerme-Pfadmerkmal.md, pfad-motion.json): Säule/Ring in Pfadfarbe, eigene Teilchenform nur für Pfad B (A bleibt Gold mit Funkensternen)
+  branch: {
+    text: (name) => `${name}!`,
+    particles: { arrow: 6, cannon: 6, frost: 6, sniper: 3, lightning: 2 }, // Menge je Pfad B, zählt gegen maxParticles
+    arrow: { rise: 46, r: 5, puddleRx: 40, life: 0.9 },
+    cannon: { w: 4, h: 6, dist: [50, 62], dustRx: 52, life: 0.8 },
+    frost: { w: 9, h: [16, 38], grow: 0.3, life: 1.2 },
+    sniper: { beamW: 5, beamLen: 235, beamLife: 0.5, ringR: 14, ringLife: 0.6 },
+    lightning: { kinks: 5, amp: 9, reach: 36, starR: 5, life: 0.9 },
+    // Pfad A: goldene Säule/Ring bleiben, dazu je Turm eigene Teilchen (Menge zählt gegen maxParticles)
+    a: {
+      particles: { arrow: 6, cannon: 6, frost: 6, sniper: 4, lightning: 3 },
+      gold: '#f0dcb0',
+      arrow: { life: 1.1, netRx: 34, netR: 4, netSpokes: 6, netRings: 2, rope: '#e8c185', feather: '#fff3d2', crown: '#f2c14e', crownAt: 58, rise: 60 },
+      cannon: { life: 1.0, flame: '#ff7a1f', core: '#ffc23a', ember: '#ffe58a', smoke: 'rgba(110,98,88,0.7)', smokeRx: 50, glowRx: 34, flameH: 22, rise: 56 },
+      frost: { life: 1.3, ice: '#8fd8f2', edge: '#3b8fcb', white: '#e8fbff', floorRx: 56, shard: [14, 26], flakeR: 3.5, fall: 50 },
+      sniper: { life: 1.0, ring: '#fff3d2', mark: '#ff4f6e', feather: '#8a5326', reticleR: 20, ringR: 34, tick: 8, drift: 46 },
+      lightning: { life: 1.0, cloud: '#4a4458', bolt: '#fff6a8', spark: '#8fb8ff', cloudLift: 78, boltLen: 80, kinks: 5, amp: 9 },
+    },
+    // Schuss/Treffer-Spuren (pfad-motion.json "treffer"); Zeiten in s, Maße in Spiel-px
+    hit: {
+      poison: { life: 1.3, puffs: [[-6, 2, 5], [5, -1, 6.5], [0, -7, 8], [8, 6, 5.5]], alpha: 0.65, grow: 0.35, dots: 5, dotR: 3.4, dotGap: 9, dotInkW: 1.2, dotAbove: 5, trail: { w: 4, inkW: 6 } },
+      knock: { life: 1.4, rx: 22, ry: 6, ringW: 3, inkW: 5, chevron: 16, chevronW: 3, chevronGap: 10, fade: 0.5 },
+      cage: { spikes: 5, w: 7, h: [24, 36], grow: 0.2, diamondR: 4.5, diamondGap: 11, diamondLift: 14, life: 0.8, inkW: 1.5 },
+      pierce: { life: 0.6, beamLife: 0.25, beamW: 5, inkW: 8, ringR: 14, ringLife: 0.35, ringStagger: 0.1, ringW: 2.5, core: '#e8fffd', coreW: 1.6, ext: 8 },
+      chain: { hold: 0.5, glowAlpha: 0.8, w: 3.4, inkW: 7, color: '#ffffff', glow: '#ff9fe6', starR: 6.5, kinks: 5, amp: 8, flicker: 30, node: '#fff6a8', nodeInkW: 1.5 },
+    },
   },
   // B-257: Giftpfeil-Salve des Königsjägers (Effekte-Mehrfachschuss.md): Spuren in Giftgrün mit ink-Unterlage, Mündung Ballista-Spitze
   multishot: { main: '#a6e22e', glow: 'rgba(200,242,122,0.35)', side: '#c8f27a', ink: 'rgba(43,26,16,0.5)', w: [4, 9, 2.5], trailShare: 0.14, trailMin: 18, star: [11, 8], starMain: '#c8f27a', starSide: '#fff3d2', starLife: 0.25, maxTrails: 24, muzzle: [72, 68] },
