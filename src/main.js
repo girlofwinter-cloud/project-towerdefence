@@ -892,6 +892,7 @@ const startScreen = mountStartScreen($('start-screen'), {
 });
 $('to-maps').addEventListener('click', () => startScreen.show(true));
 // B-363/B-364: Tageskarte (Serie, Tagesquests) einmal pro Sitzung auf der Startseite; Testseite ohne
+const FORCE_DAILY = new URLSearchParams(location.search).has('tageskarte');
 const dailyToday = () => todayString(new Date());
 function dailyEvent(kind, value = 1) { // Tagesquest-Ereignis melden und speichern
   if (TEST_MODE) return;
@@ -900,7 +901,7 @@ function dailyEvent(kind, value = 1) { // Tagesquest-Ereignis melden und speiche
 }
 if (!TEST_MODE) {
   const dailyCard = mountDailyCard($('start-screen'), { getProgress: () => progress, save: () => saveProgress(getStorage(), progress), today: dailyToday });
-  const showDaily = () => { if (!$('start-screen').hidden && tutorialPassed(progress)) dailyCard.show(); }; // neue Spieler erst nach dem Tutorial
+  const showDaily = () => { if (!$('start-screen').hidden && tutorialPassed(progress) && (!navigator.webdriver || FORCE_DAILY)) dailyCard.show(); }; // neue Spieler erst nach dem Tutorial; Browser-Tests ohne Karte (sie verdeckt Klicks), außer mit ?tageskarte
   new MutationObserver(showDaily).observe($('start-screen'), { attributes: true, attributeFilter: ['hidden'] });
   showDaily();
 }

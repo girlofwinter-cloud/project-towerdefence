@@ -952,6 +952,6 @@ test('tutorialPassed: neu nein, nach Tutorial ja, alter Stand mit Sternen ja', (
   markTutT(p);
   assert.equal(tutorialPassed(p), true);
   const old = emptyProgressT();
-  old.maps[Object.keys(old.maps)[0]] = { bestWave: 5, stars: 1 };
+  old.maps[MAP_ORDER[0]] = { bestWave: 5, stars: 1 };
   assert.equal(tutorialPassed(old), true);
 });
