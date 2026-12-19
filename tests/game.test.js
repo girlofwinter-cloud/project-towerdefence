@@ -1216,7 +1216,7 @@ test('Feste Seiten: eine echte Welle verteilt die Typen laut Karte, Anzahl unver
   const total = s.spawnQueue.length;
   const seen = new Map();
   for (let k = 0; k < 60 * 120 && s.waveActive; k++) {
-    for (const e of s.enemies) seen.set(e.id, e);
+    for (const e of s.enemies) if (!e.summoned) seen.set(e.id, e); // B-367: Skelette des Totengräbers zählen nicht zur Welle
     update(s, 1 / 60);
     if (s.lives <= 1) s.lives = 99; // nur Verteilung prüfen, nicht verlieren
   }

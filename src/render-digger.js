@@ -1,7 +1,8 @@
 // B-213: Totengräber und Grabhügel zeichnen (nur Darstellung, Zustände kommen aus game.js).
 // Bauvorlage docs/design/elemente/Gegner-Totengraeber.md. Maße in ENEMY_STYLE.digger.
 import { ENEMY_TYPES, ENEMY_STYLE, FIGURE_STYLE as S, TILE, NM_ENEMY_STYLE } from './config.js';
-import { drawElements } from './svg-figure.js';
+import { drawElements, parseFigure } from './svg-figure.js';
+import { GRAVE_SVG } from './grave-figures.js';
 import { enemyFigure } from './figures.js';
 
 const C = ENEMY_STYLE.digger;
@@ -150,11 +151,18 @@ export function moundPlace(m) {
   return { x: m.x + dx * C.moundOut * TILE, y: m.y + dy * C.moundOut * TILE, rot: SIDE_ROT[side] * DEG };
 }
 
+// B-367: gemalte Grabstellen der Karten (Gruppen closed/digging/open), einmal beim Laden gelesen
+const GRAVE_FIGURES = Object.fromEntries(Object.entries(GRAVE_SVG).map(([id, looks]) => [id,
+  Object.fromEntries(Object.entries(looks).map(([look, svg]) => [look, parseFigure(svg)]))]));
+const graveGroup = (fig, name) => fig.groups.find((g) => g.name === name);
+
 // Ein Hügel: zu ('closed', 'digging'), offen ('open': Grube + Aushub), Schaufel steckt ('stuck').
 // nm: Albtraum-Stil (Grube glimmt innen)
-export function drawGraveMound(ctx, m, nm = null) {
+export function drawGraveMound(ctx, m, nm = null, mapId = null) {
   const { x, y, rot } = moundPlace(m);
   const open = m.state === 'open';
+  const fig = mapId && Object.hasOwn(GRAVE_FIGURES, mapId) ? GRAVE_FIGURES[mapId][nm ? 'nightmare' : 'normal'] : null;
+  if (fig) { drawMapMound(ctx, m, fig, x, y, rot, nm); return; }
   ctx.save();
   ctx.translate(x, y);
   ctx.rotate(rot);
@@ -210,10 +218,34 @@ export function drawGraveMound(ctx, m, nm = null) {
   ctx.restore();
 }
 
+// B-367: Hügel der Karte aus der gemalten Figur; Schaufel steckt = Gruppe closed plus Schaufel wie auf dem Friedhof
+function drawMapMound(ctx, m, fig, x, y, rot, nm) {
+  const g = graveGroup(fig, m.state === 'open' ? 'open' : m.state === 'digging' ? 'digging' : 'closed') || graveGroup(fig, 'closed');
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(rot);
+  ctx.scale(U, U);
+  ctx.translate(-C.moundW / 2, -C.moundH);
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  if (g) drawElements(ctx, g.els);
+  if (m.state === 'stuck') {
+    const f = enemyFigure('digger', false, 0, nm);
+    if (f && f.shovel) {
+      ctx.translate(C.moundW / 2, C.moundH * 0.6);
+      ctx.rotate(C.stuckAngle * DEG);
+      ctx.translate(-C.blade[0], -C.blade[1]);
+      drawElements(ctx, f.shovel);
+    }
+  }
+  ctx.restore();
+}
+
 // Erdklumpen beim Aufsteigen der Skelette: je Skelett clodsPerRise Klumpen aus der Grube (Weltkoordinaten)
-export function drawRiseClods(ctx, m, time, reduced = false) {
+export function drawRiseClods(ctx, m, time, reduced = false, mapId = null, nm = null) {
   if (reduced || m.state !== 'open' || m.openedAt == null || !Number.isFinite(time)) return;
   const { x, y } = moundPlace(m);
+  const cl = mapId && Object.hasOwn(C.mounds, mapId) ? C.mounds[mapId][nm ? 'clodNm' : 'clod'] : [C.soilLight, C.earth];
   const n = ENEMY_TYPES.digger.digCount, r = Math.max(C.clodR[0] * U, C.clodMinPx / screenScale(ctx));
   for (let k = 0; k < n; k++) {
     const t = (time - m.openedAt - k * C.riseGap) / C.riseTime;
@@ -222,7 +254,7 @@ export function drawRiseClods(ctx, m, time, reduced = false) {
       const dir = (j - (C.clodsPerRise - 1) / 2) * 0.9 + k * 0.3;
       ctx.beginPath();
       ctx.arc(x + Math.sin(dir) * C.clodArc * U * t, y - C.moundH * 0.5 * U - C.clodLift * U * Math.sin(Math.PI * t), r, 0, Math.PI * 2);
-      ctx.fillStyle = j % 2 ? C.earth : C.soilLight;
+      ctx.fillStyle = j % 2 ? cl[1] : cl[0];
       ctx.fill();
       ctx.strokeStyle = C.ink;
       ctx.lineWidth = 1;
@@ -234,7 +266,7 @@ export function drawRiseClods(ctx, m, time, reduced = false) {
 // Alle Grabhügel der Karte (über dem Weg, unter den Figuren)
 export function drawGraveMounds(ctx, state, reduced = false, nm = null) {
   for (const m of state.graveMounds || []) {
-    drawGraveMound(ctx, m, nm);
-    drawRiseClods(ctx, m, state.time, reduced);
+    drawGraveMound(ctx, m, nm, state.mapId);
+    drawRiseClods(ctx, m, state.time, reduced, state.mapId, nm);
   }
 }

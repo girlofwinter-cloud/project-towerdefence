@@ -1830,6 +1830,49 @@ test('B-213 Grabhügel: liegen auf Wegkacheln, nicht auf Friedhofkacheln; zu, of
   assert.ok(!r.counts.arc, 'reduced: keine Klumpen');
 });
 
+// ---------- B-367: Grabstellen des Totengräbers auf fünf Karten ----------
+test('B-367 Grabstellen: je Karte und Look drei Zustandsgruppen ohne NaN, Hügel und Klumpen in Kartenfarben, Friedhof unverändert', async () => {
+  const { GRAVE_SVG } = await import('../src/grave-figures.js');
+  const { parseFigure } = await import('../src/svg-figure.js');
+  const { ENEMY_STYLE } = await import('../src/config.js');
+  const watch = (m, fills) => new Proxy(m.ctx, { get: (t, k) => t[k], set: (t, k, v) => { if (k === 'fillStyle') fills.push(v); t[k] = v; return true; } });
+  for (const id of ['mine', 'ice', 'volcano', 'pirates', 'fork']) {
+    const s = createGame({ mapId: id });
+    assert.equal(s.graveMounds.length, 3, id);
+    for (const [look, nm] of [['normal', null], ['nightmare', 'A']]) {
+      const fig = parseFigure(GRAVE_SVG[id][look]);
+      for (const name of ['closed', 'digging', 'open']) {
+        const g = fig.groups.find((x) => x.name === name);
+        assert.ok(g && g.els.length > 3, `${id} ${look} ${name}`);
+        assert.ok(!/NaN|undefined/.test(JSON.stringify(g.els)), `${id} ${look} ${name}: keine NaN`);
+      }
+      for (const state of ['closed', 'digging', 'open', 'stuck']) {
+        const m = mockCtx();
+        drawGraveMound(m.ctx, { ...s.graveMounds[0], state }, nm, id);
+        assert.equal(m.depth, 0, `${id} ${look} ${state}`);
+        assert.ok(m.counts.fill > 3, `${id} ${look} ${state}: zeichnet`);
+      }
+    }
+    // Erdklumpen beim Aufsteigen in Kartenfarben (normal und Albtraum)
+    s.graveMounds[0].state = 'open';
+    s.graveMounds[0].openedAt = 0;
+    s.time = 0.2;
+    for (const [nm, key] of [[null, 'clod'], ['A', 'clodNm']]) {
+      const m = mockCtx();
+      const fills = [];
+      drawGraveMounds(watch(m, fills), s, false, nm);
+      assert.ok(m.counts.arc > 0, `${id} Klumpen`);
+      assert.ok(ENEMY_STYLE.digger.mounds[id][key].some((c) => fills.includes(c)), `${id} Klumpenfarbe ${key}`);
+    }
+  }
+  // Friedhof bleibt bei seinen Pfaden (Erde #5a4630)
+  const y = createGame({ mapId: 'graveyard' });
+  const m = mockCtx();
+  const fills = [];
+  drawGraveMound(watch(m, fills), y.graveMounds[0], null, 'graveyard');
+  assert.ok(fills.includes('#5a4630'));
+});
+
 // ---------- B-257: Königsjäger, Gift und Fangnetz ----------
 test('B-257: Königsjäger-Figur mit Banner in der Box 80 x 140; Stufe 1/2 mit Köcher und Giftfläschchen', async () => {
   const { towerFigure } = await import('../src/figures.js');

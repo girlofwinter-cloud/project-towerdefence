@@ -1,11 +1,13 @@
 // B-213: Totengräber gräbt an Grabhügeln Skelette aus (nur Karte graveyard, ab Welle 7)
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { createGame, spawnEnemy, update, enemyPath } from '../src/game.js';
-import { MAPS, ENEMY_TYPES, TILE, MAX_WAVES, waveFor, newEnemyCount } from '../src/config.js';
+import { createGame, spawnEnemy, update, enemyPath, canBuild } from '../src/game.js';
+import { MAPS, ENEMY_TYPES, NEW_ENEMY_WAVES, TILE, MAX_WAVES, waveFor, newEnemyCount } from '../src/config.js';
 import { pathTiles, distanceAt } from '../src/path.js';
 
 const D = ENEMY_TYPES.digger;
+// B-367: Friedhof plus fünf Karten mit eigenen Grabstellen
+const DIGGER_MAPS = ['graveyard', 'mine', 'ice', 'volcano', 'pirates', 'fork'];
 
 // Spiel auf graveyard ohne Wellengegner und Friedhof-Trupps, ein Totengräber kurz vor dem ersten Hügel
 function withDigger() {
@@ -26,13 +28,13 @@ describe('B-213 Totengräber', () => {
     assert.deepEqual([D.hp, D.speed, D.reward, D.leak, D.digTime, D.digCount], [160, 0.9, 10, 2, 2, 3]);
   });
 
-  test('erscheint nur auf graveyard und erst ab Welle 7', () => {
+  test('erscheint nur auf den Karten aus NEW_ENEMY_WAVES.digger.maps und erst ab Welle 7', () => {
     for (let w = 1; w <= MAX_WAVES; w++) {
       const n = waveFor(w, 'graveyard').filter((x) => x.type === 'digger').length;
       assert.equal(n > 0, w >= 7, `Welle ${w}`);
       assert.equal(n, newEnemyCount('digger', w, 'graveyard'));
       for (const id of Object.keys(MAPS)) {
-        if (id !== 'graveyard') assert.equal(waveFor(w, id).filter((x) => x.type === 'digger').length, 0, `${id} Welle ${w}`);
+        if (!DIGGER_MAPS.includes(id)) assert.equal(waveFor(w, id).filter((x) => x.type === 'digger').length, 0, `${id} Welle ${w}`);
       }
     }
   });
@@ -140,6 +142,61 @@ describe('B-213 Totengräber', () => {
       const sk = skeletons(s);
       assert.equal(sk.length, D.digCount);
       for (const x of sk) assert.ok(Math.abs(x.speed - 0.6 * mod) < 1e-9);
+    }
+  });
+});
+
+describe('B-367 Totengräber auf mehr Karten', () => {
+  const NEW = ['mine', 'ice', 'volcano', 'pirates', 'fork'];
+
+  test('Karten stehen in NEW_ENEMY_WAVES.digger.maps, ab Welle 7 gibt es dort Totengräber', () => {
+    assert.deepEqual([...NEW_ENEMY_WAVES.digger.maps].sort(), [...NEW, 'graveyard'].sort());
+    for (const id of NEW) {
+      assert.equal(waveFor(6, id).filter((x) => x.type === 'digger').length, 0, `${id} Welle 6`);
+      assert.ok(waveFor(MAX_WAVES, id).some((x) => x.type === 'digger'), `${id} Spätwelle`);
+    }
+  });
+
+  test('je Karte 3 Hügel auf dem Hauptweg, Nachbarkachel frei und bebaubar', () => {
+    const SIDE = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
+    for (const id of NEW) {
+      const way = pathTiles(MAPS[id].waypoints);
+      const s = createGame({ mapId: id });
+      assert.equal(MAPS[id].graveMounds.length, 3, id);
+      for (const [c, r, side] of MAPS[id].graveMounds) {
+        assert.ok(way.has(`${c},${r}`), `${id} ${c},${r} auf dem Hauptweg`);
+        const [dx, dy] = SIDE[side];
+        const n = [c + dx, r + dy];
+        assert.ok(!s.blocked.has(`${n}`) && !s.obstacles?.has(`${n}`) && !(s.tunnelTiles?.has?.(`${n}`)), `${id} Nachbar ${n} frei`);
+        assert.equal(s.towers.length, 0);
+      }
+      // Hügel kosten keine Bauplätze: Nachbarkachel bleibt baubar
+      for (const [c, r, side] of MAPS[id].graveMounds) {
+        const [dx, dy] = SIDE[side];
+        assert.ok(canBuild(s, c + dx, r + dy).ok, `${id} Nachbar baubar`);
+      }
+    }
+  });
+
+  test('Totengräber hält an jedem Hügel auf seinem Weg, gräbt 3 Skelette aus', () => {
+    for (const id of NEW) {
+      // Mine: Totengräber fest auf dem Hauptweg (MAPS.mine.lanes), Fork: gemeinsamer Wegabschnitt, beide Wege
+      const lanes = id === 'fork' ? 2 : 1;
+      for (let lane = 0; lane < lanes; lane++) {
+        for (let k = 0; k < 3; k++) {
+          const s = createGame({ mapId: id });
+          s.waveActive = true;
+          s.wave = 7;
+          const e = spawnEnemy(s, 'digger', 7, lane);
+          const m = s.graveMounds[k];
+          e.dist = distanceAt(enemyPath(s, e), m.x, m.y) - 0.2 * TILE;
+          run(s, 0.4);
+          assert.equal(m.state, 'digging', `${id} lane ${lane} Hügel ${k}`);
+          run(s, D.digTime + 0.5);
+          assert.equal(m.state, 'open', `${id} lane ${lane} Hügel ${k} offen`);
+          assert.equal(skeletons(s).filter((x) => x.summoned).length, D.digCount, `${id} lane ${lane} Hügel ${k}`);
+        }
+      }
     }
   });
 });

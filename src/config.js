@@ -475,6 +475,7 @@ export const MAPS = {
     // B-171: Eiswelt-Schwerpunkt Fledermäuse (doppelt), halb so viele Irrlichter, keine Panzerkäfer. Gemessen ohne
     // Fähigkeiten: Pfeil-Mix verliert in Welle 17/18, Kanonen-Mix in Welle 18 (mit allen neuen Gegnern: Pfeil-Mix schon Welle 11).
     newEnemyScale: { wisp: 0.5, beetle: 0, bat: 2, wail: 0.5 }, // seit B-316 nur noch Maß für Endlos und das HP-Band der Horde
+    graveMounds: [[4, 9, 'left'], [9, 4, 'right'], [14, 6, 'left']], // B-367: Grabstellen des Totengräbers (gemalt in src/grave-figures.js)
     // B-316 "Panzerkolonne": Schildträger, Trolle, Panzerkäfer (hier wieder dabei), wenig Goblins/Flitzer, Fledermäuse einfach
     horde: ICE_HORDE,
     waypoints: [
@@ -531,6 +532,7 @@ export const MAPS = {
     // Bei enemySpeed 1,02 verliert auch die Strategie über beide Wege. Nicht ahnungslos ändern.
     modifiers: { towerDamage: { cannon: 0.92 } },
     newEnemyScale: { ember: 0.6, wail: 0.5 }, // etwas weniger Glutlinge (Balancing 27.11., Spätphase 16 %)
+    graveMounds: [[13, 7, 'down'], [15, 4, 'right'], [18, 9, 'left']], // B-367: Grabstellen des Totengräbers (gemalt in src/grave-figures.js)
     // Erntefest (Variante B): große Bauten der Szene sperren 56 Kacheln (vorher B-103: Baum, Fels, Baum, Baum) - Ausnahme von
     // "2 bis 4 Hindernisse" (Test B-103: Karten mit obstacleGroups)
     obstacleGroups: FORK_OBSTACLE_GROUPS,
@@ -588,6 +590,7 @@ export const MAPS = {
     // Nicht ahnungslos ändern.
     modifiers: { enemySpeed: 1.15 },
     newEnemyScale: { bat: 0.9, wail: 0.5 }, // etwas weniger Fledermäuse (Balancing 27.11.)
+    graveMounds: [[7, 2, 'down'], [10, 5, 'left'], [16, 9, 'right']], // B-367: Grabstellen des Totengräbers (gemalt in src/grave-figures.js)
     horde: VOLCANO_HORDE, // B-316 "Glutsturm": viele Glutlinge (frostimmun) und Flitzer, weniger Goblins und Trolle
     lavaRiver: VOLCANO_LAVA_RIVER,
     lavaPools: VOLCANO_LAVA_POOLS,
@@ -623,6 +626,7 @@ export const MAPS = {
   pirates: {
     name: 'Pirateninseln',
     newEnemyScale: { wail: 0.5 }, // Klagegeist gedämpft (höchstens 1 je Welle), Mensch 19.12.
+    graveMounds: [[2, 7, 'left'], [10, 9, 'left'], [18, 6, 'left']], // B-367: Grabstellen des Totengräbers (gemalt in src/grave-figures.js)
     horde: PIRATE_HORDE, // B-319
     // B-292: Balancing-Ausnahme (B-289, Mensch 05.12.): Balancing am Ende, bis dahin nicht in diesen Strategie-Simulationen
     waypoints: [[-1, 3], [4, 3], [4, 6], [2, 6], [2, 10], [10, 10], [10, 7], [16, 7], [16, 11], [18, 11], [18, 3], [20, 3]],
@@ -773,6 +777,8 @@ export const MAPS = {
   mine: {
     name: 'Zwergenmine',
     newEnemyScale: { wail: 0.5 }, // Klagegeist gedämpft (höchstens 1 je Welle), Mensch 19.12.
+    graveMounds: [[7, 3, 'up'], [4, 5, 'left'], [16, 9, 'right']], // B-367: Grabstellen des Totengräbers (gemalt in src/grave-figures.js)
+    lanes: { digger: 0 }, // B-367: Totengräber nur auf dem Hauptweg, dort liegen alle drei Grabstellen (rechte Senkrechte fehlt auf dem Zweitweg)
     horde: MINE_HORDE, // B-319
     waypoints: [[9, -1], [9, 3], [4, 3], [4, 7], [9, 7], [16, 7], [16, 11], [20, 11]],
     tunnels: [[4, 5]], // Ast zur Burg rechts: (9,7) -> (16,7)
@@ -1616,7 +1622,7 @@ export const NEW_ENEMY_WAVES = {
   wisp: { from: 10, count: 1, perWave: 0.2, max: 3, gap: 1.5 },
   // B-214: Klagegeister nur auf den Karten in maps (Werte grob, Feinabstimmung B-217)
   wail: { from: 9, count: 1, perWave: 0.4, max: 3, gap: 1.5, maps: ['graveyard', 'ice', 'fork', 'volcano', 'pirates', 'xmas', 'race', 'mine', 'coast', 'manta'] }, // B-217: perWave 0.2 -> 0.4; alle Karten außer Wiese (Mensch 19.12.), außer Friedhof per newEnemyScale gedämpft
-  digger: { from: 7, count: 1, perWave: 0.2, max: 3, gap: 2.0, maps: ['graveyard'] }, // B-213: nur auf maps
+  digger: { from: 7, count: 1, perWave: 0.2, max: 3, gap: 2.0, maps: ['graveyard', 'mine', 'ice', 'volcano', 'pirates', 'fork'] }, // B-213: nur auf maps; B-367 fünf weitere Karten
 };
 
 // B-171: Anzahl eines neuen Gegnertyps in Welle `wave` (0 vor seiner ersten Welle). Karten können die Anzahl über
@@ -2517,6 +2523,14 @@ export const ENEMY_STYLE = {
     clockRx: 0.45, clockRy: 0.15, clockLine: 2.5, clockInk: 4, clockMinPx: 2, clockAlpha: 0.85,
     moundOut: 0.32, moundW: 40, moundH: 22, moundLine: 2.5, crossInk: 5, crossLine: 2.5, pitLine: 2, pitGlowAlpha: 0.35,
     soil: '#5a4630', soilLight: '#8a7050', earth: '#b0a07e', wood: '#8a5326', pit: '#1a1412', cream: '#fff3d2', ink: '#2b1a10',
+    // B-367: Erdklumpen beim Aufsteigen je Karte [hell, dunkel], normal und Albtraum (Bauvorlage Karte-Totengraeber-Grabstellen)
+    mounds: {
+      mine: { clod: ['#a8583c', '#7a3a26'], clodNm: ['#5a4a6e', '#3a2e4a'] },
+      ice: { clod: ['#ffffff', '#cfe1ee'], clodNm: ['#c8d0ee', '#8a94c4'] },
+      volcano: { clod: ['#5a4a48', '#ffb04a'], clodNm: ['#5e4644', '#ff8a2a'] },
+      pirates: { clod: ['#f6e3a8', '#c9a45e'], clodNm: ['#e4ecf4', '#aeb8c4'] },
+      fork: { clod: ['#8a5a2b', '#6a4426'], clodNm: ['#5a4048', '#3a2a30'] },
+    },
   },
   // B-179 Elite-Abzeichen (Bauvorlage Gegner-Elite): Goldstern mit Zeichen, gestrichelter Fußring. Box 20 x 20 Entwurfs-px.
   elite: {
