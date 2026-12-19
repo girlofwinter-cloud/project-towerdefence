@@ -326,11 +326,12 @@ export function towerStats(tower, modifiers) {
   const dmgMod = modifiers?.towerDamage?.[tower.type] ?? 1;
   const slowMod = modifiers?.slowStrength ?? 1;
   // B-258: Höchststufe kann eigenen Schadensfaktor und Kettenabfall haben (Blitzturm)
-  const master = tower.level === MAX_LEVEL ? base.master : null;
+  const master = masterOf(tower);
   const levelFactor = master?.levelDamage ?? LEVEL_DAMAGE[tower.level] ?? Math.pow(1.5, lvl);
   return {
     ...base,
     ...(base.slow ? { slow: base.slow * slowMod } : {}),
+    ...(master?.special ? { special: { ...base.special, ...master.special } } : {}), // B-362: Pfad B ersetzt Werte
     ...(master?.chainFalloff ? { chainFalloff: master.chainFalloff } : {}),
     damage: base.damage * levelFactor * dmgMod,
     range: base.range * Math.pow(1.1, lvl) * (modifiers?.towerRange ?? 1), // B-236: Bonus Reichweite
@@ -340,8 +341,18 @@ export function towerStats(tower, modifiers) {
 }
 
 // B-175/B-176: Stufe-3-Fähigkeit des Turms (TOWER_TYPES[typ].master) oder null, solange er darunter liegt.
+// B-362: Pfad B (tower.branch === 'b') ersetzt die Fähigkeit durch TOWER_TYPES[typ].branches.b; ohne Wahl gilt Pfad A.
 export function masterOf(tower) {
-  return tower.level >= MAX_LEVEL ? TOWER_TYPES[tower.type]?.master || null : null;
+  if (tower.level < MAX_LEVEL) return null;
+  const def = TOWER_TYPES[tower.type];
+  return (tower.branch && def?.branches?.[tower.branch]) || def?.master || null;
+}
+
+// B-362: Auswahl beim Aufrüsten auf Stufe 3: [{ id, name, short, text }] (Pfad A zuerst) oder [] ohne Verzweigung.
+export function branchChoices(tower) {
+  const def = TOWER_TYPES[tower.type];
+  if (!def?.branches || tower.level !== MAX_LEVEL - 1) return [];
+  return [['a', def.master], ...Object.entries(def.branches)].map(([id, m]) => ({ id, name: m.name, short: m.short, text: m.text }));
 }
 
 // B-175: Text der Stufe-3-Fähigkeit für die Turm-Info; auf Stufe 2 als Vorschau, auf Stufe 1 leer.
@@ -410,14 +421,18 @@ export function buildTower(state, type, col, row) {
   return { ok: true, tower };
 }
 
-export function upgradeTower(state, id) {
+// branch (B-362): 'a' oder 'b', nur beim Aufrüsten auf Stufe 3 eines Turms mit Verzweigung; ohne Angabe Pfad A.
+export function upgradeTower(state, id, branch) {
   const tower = state.towers.find((t) => t.id === id);
   if (!tower) return { ok: false, reason: 'Turm nicht gefunden' };
   const cost = upgradeCost(tower);
   if (cost === null) return { ok: false, reason: 'Maximale Stufe erreicht' };
+  const choices = branchChoices(tower);
+  if (choices.length && branch !== undefined && !choices.some((c) => c.id === branch)) return { ok: false, reason: 'Unbekannter Pfad' };
   if (state.gold < cost) return { ok: false, reason: 'Nicht genug Gold' };
   state.gold -= cost;
   tower.level += 1;
+  if (choices.length) tower.branch = branch ?? 'a';
   tower.invested += cost;
   // B-174: Lichtsäule beim Aufstieg auf Stufe 3 (nur Darstellung)
   // Gewitter: erster Einschlag erst nach einem vollen Takt (mit Ankündigung)

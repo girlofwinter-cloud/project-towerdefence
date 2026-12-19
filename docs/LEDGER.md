@@ -1639,3 +1639,7 @@ npm test: 1187 grün.
 - Tests: 6 Texte in `screens.test.js` auf die neuen Zeilen umgestellt (Mensch 19.12.), 1 neuer Test. `npm test` 1260 grün.
 
 - Kartenbuch-Tests gelöscht (Mensch 19.12.): 39 Tests zu Regal, Kapitel, Reitern, `bookView` u. a. in `screens.test.js` und `xmas-promo.test.js`, drei Zeilen `bookView` in `meadow-waves.test.js`; ungenutzte Imports bereinigt. Das Kartenbuch ist in `src/` nicht mehr eingebunden (Weltkarte), der Code bleibt ungetestet stehen. `npm test` 1221, 0 Fehler.
+
+## 2026-12-19 · B-362 Teil 1: Pfadwahl-Grundgerüst mit Frostturm (developer)
+- `branches` je Turmtyp (config), `branchChoices`/`masterOf`/`upgradeTower(…, branch)` in game.js, zwei Knöpfe im Turm-Menü (#upgrade-b), Pfad B Frostturm "Gletscherherz" (alle drei Treffer 1 s einfrieren, kein Eisboden). Alte Türme ohne `branch` gelten als Pfad A.
+- Tests: `tests/game-branches.test.js`; `npm test` und e2e grün. Offen: Pfad-Merkmal am Turm (Optik), vier weitere Türme (Teile 2–5). Spiel-Logik: PR bleibt für den Menschen.

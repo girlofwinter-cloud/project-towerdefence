@@ -1028,6 +1028,9 @@ export const TOWER_TYPES = {
     // B-176 Stufe 3 "Eiszitadelle", Eisboden: am Treffpunkt iceDuration Sekunden eine Eisfläche (Radius iceRadius Kacheln),
     // die Bodengegner darauf wie der Frost verlangsamt; die Wirkung hält iceLinger Sekunden nach (nicht Glutling/Flieger).
     master: { name: 'Eiszitadelle', iceDuration: 3, iceRadius: 0.8, iceLinger: 0.25 },
+    // B-362 Pfad B "Gletscherherz": Einzelziel statt Fläche, kein Eisboden; special ersetzt die Werte des Grundturms
+    // (friert jeden freezeEvery-ten Treffer für freezeDuration Sekunden ein, Boss bleibt immun).
+    branches: { b: { name: 'Gletscherherz', special: { freezeEvery: 3, freezeDuration: 1 } } },
   },
   sniper: {
     name: 'Scharfschütze',
@@ -1110,6 +1113,18 @@ const MASTER_TEXTS = {
   sniper: (m) => `${m.name}, Markieren: Das Ziel nimmt ${num(m.markDuration)} s lang ${pct(m.markBonus)} mehr Schaden von allen Türmen.`,
   lightning: (m) => `${m.name}, Gewitter: Alle ${num(m.stormEvery)} s schlägt ein Blitz bevorzugt bei geschützten Gegnern und Zauberern ein und bricht Schutz im Umkreis (${pct(m.stormDamage)} des Turmschadens im Umkreis von ${num(m.stormRadius)} Kacheln, auch Flieger). Die Kette verliert je Sprung nur ${pct(1 - m.chainFalloff)}. Überladung: Das erste Ziel verliert zusätzlich ${num(m.overload * 100)} % seiner aktuellen HP.`,
 };
+// B-362: Pfad B je Turm (branches.b.text/short), ebenfalls aus den Werten gebaut.
+const BRANCH_TEXTS = {
+  frost: (b) => `${b.name}, Einzelziel: Jeder ${b.special.freezeEvery}. Treffer friert das Ziel ${num(b.special.freezeDuration)} s ein (Boss immun), dafür kein Eisboden.`,
+};
+const BRANCH_SHORTS = {
+  frost: (b) => `Jeder ${b.special.freezeEvery}. Treffer friert ${num(b.special.freezeDuration)} s ein`,
+};
+for (const [type, build] of Object.entries(BRANCH_TEXTS)) {
+  const b = TOWER_TYPES[type].branches.b;
+  b.text = build(b);
+  b.short = `${b.name}: ${BRANCH_SHORTS[type](b)}.`;
+}
 for (const [type, build] of Object.entries(MASTER_TEXTS)) TOWER_TYPES[type].master.text = build(TOWER_TYPES[type].master);
 for (const [type, build] of Object.entries(MASTER_SHORTS)) TOWER_TYPES[type].master.short = `${TOWER_TYPES[type].master.name}: ${build(TOWER_TYPES[type].master)}.`;
 // B-167: dazu je Turm ein Satz, ob er Flieger trifft (Tooltip und Turm-Info).

@@ -1126,6 +1126,9 @@ body.on-start.on-shelf .top-buttons { bottom: 14px; }
 .rbtn-small { width: 44px; height: 44px; left: -22px; top: -22px; font: 26px/1 var(--display); color: #fff3d2; background: #2b1a10; border-color: #2b1a10; }
 .rbtn .cap { bottom: -15px; display: inline-flex; align-items: center; gap: 2px; font-size: 15px; line-height: 20px; }
 .rbtn .cap .ico { width: 16px; height: 16px; }
+.rbtn[hidden], #tower-info .rbtn[hidden] { display: none; }
+.rbtn .cap-name { display: none; }
+#tower-info.branching #upgrade { --a: -125deg; }
 .rbtn:disabled { filter: grayscale(.85) brightness(.85); cursor: default; }
 .rbtn:disabled .act-cost { color: #ff9e8f; text-decoration: line-through; }
 .rbtn:hover:not(:disabled), .rbtn:focus-visible { box-shadow: 0 0 0 4px #ffe266, 0 4px 0 rgba(30,15,5,.55); outline: none; z-index: 1; }
@@ -1149,9 +1152,14 @@ body.on-start.on-shelf .top-buttons { bottom: 14px; }
   #tower-info .ring-info { position: static; grid-area: info; width: auto; padding: 0; background: none; border: 0; box-shadow: none; }
   #tower-info .rbtn { position: static; transform: none; animation: none; width: auto; height: 52px; border-radius: 26px; display: flex; justify-content: center; gap: 4px; }
   #tower-info #ti-close { grid-area: close; width: 44px; height: 44px; }
+  #tower-info .rbtn[hidden] { display: none; }
   #tower-info .rbtn .cap { position: static; transform: none; margin-left: 4px; }
   #tower-info .rbtn svg { width: 32px; height: 32px; flex: none; }
   #ti-special { display: none; }
+  #tower-info.branching #upgrade svg, #tower-info.branching #upgrade-b svg { display: none; }
+  #tower-info .rbtn .cap-name { display: block; order: -1; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #tower-info.branching #upgrade, #tower-info.branching #upgrade-b { flex-direction: column; gap: 0; height: 52px; }
+  #tower-info.branching .rbtn .cap { margin-left: 0; }
   #tower-info .ring-acts { grid-area: acts; display: flex; gap: 6px; } #tower-info .ring-acts .rbtn { flex: 1 1 0; min-width: 0; }
 }
 /* ---------- Mobiles Titelbild mit Drehhinweis (B-137) ---------- */
