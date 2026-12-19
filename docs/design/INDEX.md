@@ -117,6 +117,7 @@ Format: `.claude/skills/design/bauvorlage-format.md`. Eine Zeile je Datei (Über
 | Gegner-Nekromantin | (G7-Erweiterung): Nekromantin als echter Endboss: neue große Figur mit Umhang, Leuchtstab, Boden-Aura und Phase 2 |
 | Gegner-Panzerkaefer | (G7-Erweiterung): Käfer `beetle`, Radius 12, Schale mit 5 Schichten, die sichtbar zerbricht. |
 | Gegner-Totengraeber | (G7-Erweiterung): Totengräber `digger`, Radius 13, hält 2 s an einem Grabhügel am Weg und gräbt 3 Skelette aus |
+| Grabstelle-Mine/Eis/Vulkan/Piraten/Erntefest | (B-367, nur Entwurf, noch nicht im Spiel): je Karte gemalte Grabstelle für den Totengräber, Zustände `closed`/`digging`/`open`, Normal und Albtraum; `docs/design/export/totengraeber/`, Bauvorlage `elemente/Karte-Totengraeber-Grabstellen.md` |
 | HUD-Albtraum-Holz | (Runde 2): Holz der HUD-Plaketten je Karte im Albtraum (und Nacht-Look) mit Rand-Deko, dazu Albtraum-Plakette und Boss-Lei |
 | HUD-Bossleiste | (C-Erweiterung): Lebensleiste für Bosse oben im freien Stück der Kopfleiste |
 | HUD-Faehigkeiten | (C3): Meteor, Kälte, Reparatur |

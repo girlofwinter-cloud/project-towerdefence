@@ -224,7 +224,7 @@ const HEAVY_SUPPLY = [80, 120, 150, 200];
 
 // Eiswelt "Panzerkolonne" (Werte ungetestet, Spieltest des Menschen)
 const ICE_HORDE = {
-  newEnemyScale: { wisp: 0.5 }, // Panzerkäfer wieder dabei, Fledermäuse nicht mehr doppelt
+  newEnemyScale: { wisp: 0.5, wail: 0.5 }, // Panzerkäfer wieder dabei, Fledermäuse nicht mehr doppelt
   normal: {
     factors: { grunt: 0.65, runner: 0.6, shielded: 2.5, tank: 1.05 }, atLeast: { shielded: 4 },
     fill: ['shielded', 'tank'], trim: ['grunt', 'runner'],
@@ -257,7 +257,7 @@ const ICE_HORDE = {
 // Vulkan "Glutsturm" (Werte ungetestet, Spieltest des Menschen)
 const VOLCANO_HORDE = {
   focus: 'ember',
-  newEnemyScale: { bat: 0.9 },
+  newEnemyScale: { bat: 0.9, wail: 0.5 },
   normal: {
     factors: { grunt: 0.65, runner: 1.25, ember: 3, tank: 0.9 }, atLeast: { ember: 5 },
     fill: ['ember', 'runner'], trim: ['grunt', 'tank'],
@@ -474,7 +474,7 @@ export const MAPS = {
     name: 'Eiswelt',
     // B-171: Eiswelt-Schwerpunkt Fledermäuse (doppelt), halb so viele Irrlichter, keine Panzerkäfer. Gemessen ohne
     // Fähigkeiten: Pfeil-Mix verliert in Welle 17/18, Kanonen-Mix in Welle 18 (mit allen neuen Gegnern: Pfeil-Mix schon Welle 11).
-    newEnemyScale: { wisp: 0.5, beetle: 0, bat: 2 }, // seit B-316 nur noch Maß für Endlos und das HP-Band der Horde
+    newEnemyScale: { wisp: 0.5, beetle: 0, bat: 2, wail: 0.5 }, // seit B-316 nur noch Maß für Endlos und das HP-Band der Horde
     // B-316 "Panzerkolonne": Schildträger, Trolle, Panzerkäfer (hier wieder dabei), wenig Goblins/Flitzer, Fledermäuse einfach
     horde: ICE_HORDE,
     waypoints: [
@@ -530,7 +530,7 @@ export const MAPS = {
     // Pfeil-Mix über beide Wege gewinnt mit 2 bis 8 Leben, nur die obere Seite verteidigt verliert in Welle 13 bis 14.
     // Bei enemySpeed 1,02 verliert auch die Strategie über beide Wege. Nicht ahnungslos ändern.
     modifiers: { towerDamage: { cannon: 0.92 } },
-    newEnemyScale: { ember: 0.6 }, // etwas weniger Glutlinge (Balancing 27.11., Spätphase 16 %)
+    newEnemyScale: { ember: 0.6, wail: 0.5 }, // etwas weniger Glutlinge (Balancing 27.11., Spätphase 16 %)
     // Erntefest (Variante B): große Bauten der Szene sperren 56 Kacheln (vorher B-103: Baum, Fels, Baum, Baum) - Ausnahme von
     // "2 bis 4 Hindernisse" (Test B-103: Karten mit obstacleGroups)
     obstacleGroups: FORK_OBSTACLE_GROUPS,
@@ -587,7 +587,7 @@ export const MAPS = {
     // Perfektes Spiel (10 von 10 Leben) gelingt mit kühlen Plätzen und dem Scharfschützen als drittem Turm (Test in game.test.js).
     // Nicht ahnungslos ändern.
     modifiers: { enemySpeed: 1.15 },
-    newEnemyScale: { bat: 0.9 }, // etwas weniger Fledermäuse (Balancing 27.11.)
+    newEnemyScale: { bat: 0.9, wail: 0.5 }, // etwas weniger Fledermäuse (Balancing 27.11.)
     horde: VOLCANO_HORDE, // B-316 "Glutsturm": viele Glutlinge (frostimmun) und Flitzer, weniger Goblins und Trolle
     lavaRiver: VOLCANO_LAVA_RIVER,
     lavaPools: VOLCANO_LAVA_POOLS,
@@ -622,6 +622,7 @@ export const MAPS = {
   // Brücken sind Wegkacheln über dem Wasser (wie Wiese/Vulkan). Optik, Albtraum und Endlos folgen später.
   pirates: {
     name: 'Pirateninseln',
+    newEnemyScale: { wail: 0.5 }, // Klagegeist gedämpft (höchstens 1 je Welle), Mensch 19.12.
     horde: PIRATE_HORDE, // B-319
     // B-292: Balancing-Ausnahme (B-289, Mensch 05.12.): Balancing am Ende, bis dahin nicht in diesen Strategie-Simulationen
     waypoints: [[-1, 3], [4, 3], [4, 6], [2, 6], [2, 10], [10, 10], [10, 7], [16, 7], [16, 11], [18, 11], [18, 3], [20, 3]],
@@ -650,6 +651,7 @@ export const MAPS = {
   // Schnee-Palette der Eiswelt, Skins und Szene kommen später.
   xmas: {
     name: 'Weihnachtsdorf',
+    newEnemyScale: { wail: 0.5 }, // Klagegeist gedämpft (höchstens 1 je Welle), Mensch 19.12.
     horde: XMAS_HORDE, // B-319
     // Mensch 08.12.: Tempo 0,7 (bei 1,0 bis 0,8 verlieren alle Skripte vor Welle 20; bei 0,7 schafft goldSearch Welle 20 ohne Verlust)
     modifiers: { enemySpeed: 0.7 },
@@ -713,6 +715,7 @@ export const MAPS = {
   // (B-267 bis B-269). Albtraum seit B-277 mit den normalen NIGHTMARE-Regeln (Nachtfärbung in src/nm-maps/race.js).
   race: {
     name: 'Grand-Prix-Ring',
+    newEnemyScale: { wail: 0.5 }, // Klagegeist gedämpft (höchstens 1 je Welle), Mensch 19.12.
     horde: RACE_HORDE, // B-319
     waypoints: [[-1, 2], [5, 2], [5, 5], [11, 5], [11, 2], [17, 2], [17, 10], [12, 10], [12, 8], [6, 8], [6, 11], [-1, 11]],
     obstacles: [[18, 1], [11, 11]], // außen an den Kurven (17,2) und (12,10)
@@ -769,6 +772,7 @@ export const MAPS = {
   // Gegner dort sind unsichtbar und nicht treffbar (game.js inTunnel).
   mine: {
     name: 'Zwergenmine',
+    newEnemyScale: { wail: 0.5 }, // Klagegeist gedämpft (höchstens 1 je Welle), Mensch 19.12.
     horde: MINE_HORDE, // B-319
     waypoints: [[9, -1], [9, 3], [4, 3], [4, 7], [9, 7], [16, 7], [16, 11], [20, 11]],
     tunnels: [[4, 5]], // Ast zur Burg rechts: (9,7) -> (16,7)
@@ -831,6 +835,7 @@ export const MAPS = {
   // (aus seed und Welle, planLandings). Optik, Musik, Regal-Eintrag, Albtraum und Endlos folgen (Teil B).
   coast: {
     name: 'Küstenwache',
+    newEnemyScale: { wail: 0.5 }, // Klagegeist gedämpft (höchstens 1 je Welle), Mensch 19.12.
     horde: COAST_HORDE, // B-319
     // Hinweis im Spiel (main.js applyMapHints): steht an der Kanone im Bauring und erscheint beim Kartenstart
     towerHint: { cannon: 'Trifft als einziger Turm Boote im Wasser, mit 20 % mehr Schaden.' },
@@ -867,6 +872,7 @@ export const MAPS = {
   // das Kiesbett liegt auf den stärksten Turmplätzen und ist hier bebaubar (gravelBuildable, Mensch 13.12.).
   manta: {
     name: 'Manta Bay',
+    newEnemyScale: { wail: 0.5 }, // Klagegeist gedämpft (höchstens 1 je Welle), Mensch 19.12.
     horde: MANTA_HORDE, // B-319
     waypoints: [[-1, 8], [7, 8], [7, 1], [9, 1], [9, 8], [12, 8], [12, 7], [14, 7], [14, 8], [16, 8], [16, 4], [17, 4], [17, -1]],
     pit: MANTA_PIT,
@@ -1645,7 +1651,7 @@ export const NEW_ENEMY_WAVES = {
   beetle: { from: 11, count: 3, perWave: 0.25, max: 5, gap: 1.0, offset: 0.5 }, // offset: Sekunden nach dem ersten Troll
   wisp: { from: 10, count: 1, perWave: 0.2, max: 3, gap: 1.5 },
   // B-214: Klagegeister nur auf den Karten in maps (Werte grob, Feinabstimmung B-217)
-  wail: { from: 9, count: 1, perWave: 0.4, max: 3, gap: 1.5, maps: ['graveyard'] }, // B-217: perWave 0.2 -> 0.4 (Ersatz für fehlenden Luftdruck)
+  wail: { from: 9, count: 1, perWave: 0.4, max: 3, gap: 1.5, maps: ['graveyard', 'ice', 'fork', 'volcano', 'pirates', 'xmas', 'race', 'mine', 'coast', 'manta'] }, // B-217: perWave 0.2 -> 0.4; alle Karten außer Wiese (Mensch 19.12.), außer Friedhof per newEnemyScale gedämpft
   digger: { from: 7, count: 1, perWave: 0.2, max: 3, gap: 2.0, maps: ['graveyard'] }, // B-213: nur auf maps
 };
 
@@ -1983,12 +1989,6 @@ export const ICON = {
 // C2: Holzleiste (HUD) blasst aus, wenn die Maus bis zu dimPad CSS-px um sie herum steht
 export const HUD_BAR = { dimPad: 8 };
 
-// Startbildschirm: Vorschaubild je Kartenkarte (Puffer in px; CSS zeigt es halb so groß, scharf auf HiDPI).
-// Startbildschirm: pageSize Karten je Seite (für die spätere Blätterleiste des Kartenblatts, B-253).
-// B-266: Blätterleiste der Reiter (Bauvorlage Kartenblatt „Mehr als 6 Karten“, Variante 1): bis tabsMax Karten alle Reiter,
-// darüber ein Fenster mit tabsPerPage Reitern (Richtwert; im Browser zählt, was ins Fenster passt).
-export const SCREENS = { thumb: { width: 344, height: 240 }, pageSize: 5, tabsMax: 6, tabsPerPage: { desktop: 5, phone: 4 },
-  bookOpenMs: 380 }; // bookOpenMs: Regal-Buch klappt auf, danach erscheint das offene Buch (passt zu .shelf-book.opening in style.css)
 
 // Kapitel-Bücher im Startmenü (B-284); Reihenfolge der Karten wie hier, nicht MAP_ORDER
 export const MAP_BOOKS = [
@@ -1998,7 +1998,6 @@ export const MAP_BOOKS = [
   // B-306: Event-Buch (Mensch 08.12.): immer offen, nicht in der Kapitelkette und nicht in PLAY_ORDER, bleibt auch nach dem Event im Regal
   { id: 'ev', title: 'Weihnachten', maps: ['xmas'], emblem: 'sparkle', event: true },
 ];
-export const MAP_BOOK_MAX = 5; // ist ein Buch voll, beginnt ein neues
 
 // B-311b: Orte der Weltkarte; Freischaltung Ort für Ort (progress.js: isSiteOpen).
 // type 'route' = Hauptweg in dieser Reihenfolge, 'event' = immer offen, 'special' = offen ab bonusAfter gewonnenen Route-Orten.
@@ -2075,22 +2074,6 @@ export const WORLD_VIEW = {
   cloud: { drift: 14, period: 22, stagger: 2.6, dissolve: 1.6, rise: 40 }, // Wolkenbänke (Szene-Einheiten, s)
   march: { period: 1.2, step: 27 }, // laufende Wegstriche
   shadow: { from: 700, to: 2100, y: 330, scale: 0.9, alpha: 0.14, period: 50, fade: 0.08 }, // Drachenschatten (Akt 1)
-};
-
-// B-284: Regal-Maße der Bauvorlage Start-Buecherregal (Stufen D = Desktop, Q = Handy quer, K = Handy klein), Werte in CSS-px.
-// Reine Optik-Maße (keine Balancing-Zahlen); shelfLayout in screens.js rechnet daraus Bücher und Lesezeichen.
-// boardBottom: Abstand der Brett-Oberkante vom unteren Rand (D höchstens bei y boardY).
-export const SHELF = {
-  D: { m: 28, gap: 24, titleY: 20, titleH: 64, boardH: 44, boardY: 640, boardBottom: 160, spine: 26,
-    bm: { w: 150, band: 6, label: 62, gapT: 4, thumbW: 138, thumbH: 93, cardTop: 112, arc: 14, rot: 6, tuck: 22 } },
-  Q: { m: 10, gap: 14, titleY: 10, titleH: 38, boardH: 24, boardBottom: 36, spine: 14,
-    bm: { w: 100, band: 4, label: 50, gapT: 3, thumbW: 92, thumbH: 62, cardTop: 58, arc: 8, rot: 4, tuck: 6 } },
-  K: { m: 8, gap: 12, titleY: 11, titleH: 36, boardH: 24, boardBottom: 31, spine: 12,
-    bm: { w: 84, band: 4, label: 52, gapT: 3, thumbW: 76, thumbH: 51, cardTop: 56, arc: 8, rot: 4, tuck: 5 } },
-  // B-293: edge = Mindestabstand des gedrehten Lesezeichen-Fächers vom Fensterrand; minStrip = kleinste sichtbare Breite eines Lesezeichens im Fächer (Tippziel); fitMin = kleinste Schrift (px) beim Einpassen
-  // langer Kartennamen (D/Q/K); ab mehr Büchern als weights gilt das letzte Gewicht
-  edge: 1, minStrip: 44, fitMin: { D: 12, Q: 9, K: 9 }, fitBookRatio: 0.6,
-  weights: [3, 3, 2.4], weightsEvent: [3, 3, 3, 2.4], bookShare: 0.94, maxW: 1280, padL: 5, padR: 7, phoneMaxH: 519.98, qMaxW: 900, kMaxW: 700,
 };
 
 // Shop-Karten im Flat-Pop-Stil (B-070): flache Flächen statt Verlauf. main.js setzt die Werte als

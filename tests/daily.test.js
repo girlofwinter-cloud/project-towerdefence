@@ -272,3 +272,19 @@ test('Tageskarte: Abzeichen-Zustände, Hero, Haken, Siegel und Banner', async ()
   assert.ok(!el.innerHTML.includes('dc-pill next'));
   delete globalThis.document;
 });
+
+// Automatisches Öffnen nur, wenn heute noch etwas abzuholen ist
+test('Tageskarte: showIfClaimable öffnet nur bei offenem Abholen', async () => {
+  const { mountDailyCard } = await import('../src/daily-card.js');
+  const el = { hidden: true, innerHTML: '', setAttribute() {}, querySelector: () => ({ addEventListener() {} }) };
+  globalThis.document = { createElement: () => el };
+  const progress = { daily: emptyDaily() };
+  const mk = () => mountDailyCard({ appendChild() {} }, { getProgress: () => progress, save() {}, today: () => '2026-12-01' });
+  mk().showIfClaimable();
+  assert.equal(el.hidden, false, 'offen: Karte erscheint');
+  el.hidden = true;
+  progress.daily.last = '2026-12-01'; progress.daily.streak = 1;
+  mk().showIfClaimable();
+  assert.equal(el.hidden, true, 'schon abgeholt: Karte bleibt zu');
+  delete globalThis.document;
+});
