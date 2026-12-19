@@ -17,9 +17,11 @@ import { unlockAudio, setSoundOn, setVolumes, playSound, updateMusic } from './a
 import { createKeyCode, createTapCode, loadSecretOpen, saveSecretOpen } from './secret.js';
 import { setEnemySkin, skinSet } from './skins.js';
 import { inSkinWindow, availableSkins, unlockSkinsForWin, nextSkin, chosenSkin, saveChosenSkin } from './skin-switch.js';
-import { setNightmareOpenAll, loadProgress, saveProgress, recordResult, isSiteOpen, newlyOpenedSites, isNightmareUnlocked, canEnterActTwo, actTwoTurnPending, markActTwoSeen, nightmareResultLines, nightmareProgress, mapProgress, starText, resultLines, siteStartMap, siteAfterResult, starsFor, MAP_ORDER, endlessProgress, endlessUnlocked, recordEndlessBadge, markPlayed, markTowerBuilt, towerHintVisible, markTutorialDone, markStorySeen, hasNightmareWin, markStoryDue } from './progress.js';
+import { setNightmareOpenAll, loadProgress, saveProgress, recordResult, isSiteOpen, newlyOpenedSites, isNightmareUnlocked, canEnterActTwo, actTwoTurnPending, markActTwoSeen, nightmareResultLines, nightmareProgress, mapProgress, starText, resultLines, siteStartMap, siteAfterResult, starsFor, MAP_ORDER, endlessProgress, endlessUnlocked, recordEndlessBadge, markPlayed, markTowerBuilt, towerHintVisible, markTutorialDone, tutorialPassed, markStorySeen, hasNightmareWin, markStoryDue } from './progress.js';
 import { dueStory } from './story-talk.js'; // B-311d
 import { saveRun, loadRun, clearRun, hasRun, markWaveStarted } from './endless-save.js';
+import { mountDailyCard } from './daily-card.js';
+import { emptyDaily, todayString, recordQuestEvent } from './daily.js';
 import { mountStartScreen, mountCosmeticsMenu, endView, starsHtml, STAR_COUNT, nightmareWinView, nightmareLoseView, loseRingSvg, mapSelectOptions, mapSelectValue, parseMapSelectValue, endlessResultLines, endlessMilestoneText, confirmLeaveText } from './screens.js';
 import { activeCosmetics } from './cosmetics.js';
 import { badgeSvg } from './badge-art.js';
@@ -721,7 +723,7 @@ canvas.addEventListener('click', (ev) => {
     ui.aiming = false;
     const pt = pointFromEvent(ev);
     const res = useAbility(state, 'meteor', pt.x, pt.y);
-    if (!res.ok) flash(res.reason);
+    if (!res.ok) flash(res.reason); else dailyEvent('meteor');
     refreshUI();
     return;
   }
@@ -889,6 +891,20 @@ const startScreen = mountStartScreen($('start-screen'), {
   },
 });
 $('to-maps').addEventListener('click', () => startScreen.show(true));
+// B-363/B-364: Tageskarte (Serie, Tagesquests) einmal pro Sitzung auf der Startseite; Testseite ohne
+const FORCE_DAILY = new URLSearchParams(location.search).has('tageskarte');
+const dailyToday = () => todayString(new Date());
+function dailyEvent(kind, value = 1) { // Tagesquest-Ereignis melden und speichern
+  if (TEST_MODE) return;
+  const r = recordQuestEvent((progress.daily ??= emptyDaily()), dailyToday(), kind, value);
+  if (r.changed) saveProgress(getStorage(), progress);
+}
+if (!TEST_MODE) {
+  const dailyCard = mountDailyCard($('start-screen'), { getProgress: () => progress, save: () => saveProgress(getStorage(), progress), today: dailyToday });
+  const showDaily = () => { if (!$('start-screen').hidden && tutorialPassed(progress) && (!navigator.webdriver || FORCE_DAILY)) dailyCard.show(); }; // neue Spieler erst nach dem Tutorial; Browser-Tests ohne Karte (sie verdeckt Klicks), außer mit ?tageskarte
+  new MutationObserver(showDaily).observe($('start-screen'), { attributes: true, attributeFilter: ['hidden'] });
+  showDaily();
+}
 // B-332: nach einem Albtraum-Sieg steht eine Tafel aus Akt II aus
 const nightStoryWaits = () => state.mode === 'nightmare' && storyAllowed() && !!dueStory(progress, MAPS_OPEN, 2);
 // B-311d: steht nach dem ersten Sieg eine Story-Tafel aus, führt „Weiter“ über die Weltkarte
@@ -1731,6 +1747,7 @@ function renderResultLines(el, lines) {
 function saveResult() {
   resultSaved = true;
   endWords = endLine(state);
+  if (state.mode !== 'endless') { dailyEvent('wave', state.wave); if (state.status === 'won') dailyEvent('win'); } // B-364
   if (state.mode === 'endless') { // B-235: Lauf vorbei, Rekord eintragen, gespeicherten Lauf löschen
     const before = { ...endlessProgress(progress, state.mapId), badge: run.badge }; // B-237: Abzeichen im Lauf schon gespeichert
     recordResult(progress, { mapId: state.mapId, status: state.status, wave: state.wave, lives: state.lives, mode: 'endless', retried: !!state.retried });

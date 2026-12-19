@@ -2,6 +2,8 @@
 // Reine Logik ohne DOM und ohne window: der Speicher wird als Objekt mit getItem/setItem übergeben.
 import { MAPS, ENEMY_TYPES, START_LIVES, PROGRESS_KEY, STAR_LIVES_SHARE, BADGE_TIERS, NIGHTMARE, ENDLESS, ALL_MAPS_OPEN, MAP_BOOKS, WORLD_ROUTE, maxWavesFor } from './config.js';
 
+import { sanitizeDaily } from './daily.js';
+
 // Alle Karten in der Reihenfolge von MAPS (Albtraum-, Endlos- und Kosmetik-Listen bauen darauf auf).
 export const MAP_ORDER = Object.keys(MAPS);
 // Kapitel-Freischaltung (05.12.): Karten je Kapitel wie in MAP_BOOKS; Karten ohne Kapitel bilden ein Kapitel dahinter.
@@ -48,6 +50,10 @@ export function markTowerBuilt(progress) {
   return true;
 }
 // B-329a: geführter Einstieg beendet oder übersprungen. Rückgabe wie markPlayed.
+// Tutorial gilt als vorbei, wenn es abgeschlossen ist oder schon eine Karte Sterne hat (alte Spielstände ohne Merker).
+export function tutorialPassed(progress) {
+  return progress.tutorialDone === true || Object.values(progress.maps ?? {}).some((m) => m.stars > 0);
+}
 export function markTutorialDone(progress) {
   if (progress.tutorialDone === true) return false;
   progress.tutorialDone = true;
@@ -95,6 +101,8 @@ export function sanitizeProgress(raw) {
   if (isObj && MAP_ORDER.includes(raw.lastMap)) progress.lastMap = raw.lastMap;
   if (isObj && typeof raw.towerBuilt === 'boolean') progress.towerBuilt = raw.towerBuilt; // B-313
   if (isObj && raw.actTwoSeen === true) progress.actTwoSeen = true;
+  const daily = isObj ? sanitizeDaily(raw.daily) : undefined; // B-363/B-364: fehlt = keine Serie
+  if (daily) progress.daily = daily;
   if (isObj && raw.tutorialDone === true) progress.tutorialDone = true; // B-329a
   if (isObj && Array.isArray(raw.seenEnemies)) { // B-329b
     const seen = Object.keys(ENEMY_TYPES).filter((type) => raw.seenEnemies.includes(type));
