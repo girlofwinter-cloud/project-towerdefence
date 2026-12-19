@@ -1644,3 +1644,8 @@ npm test: 1187 grün.
 - Offen: tote `.shelf-*`/Kartenbuch-Regeln in `style.css` (nicht angefasst).
 
 - Tote Kartenbuch-CSS gelöscht (Mensch 19.12.): `style.css` 2057 auf 1706 Zeilen. Entfernt wurden Regeln, deren Selektor eine Klasse enthält, die in `src/`, HTML und SVG nirgends mehr vorkommt (Regal `.shelf-*`/`.sb-*`/`.bm-*`, Buch `.map-book`/`.ob-*`, `body.on-book`, `.start-mode` u. a., 374 Regeln) und 9 danach unbenutzte `@keyframes`. Einzige Testanpassung: `xmas-promo.test.js` prüft reduced-motion ohne den Regal-Selektor. `npm test` 1221 und e2e 208 grün.
+
+## 19.12. Tageskarte seltener, Tagessiegel sichtbar
+- Karte „Heute“ öffnet sich nur noch, wenn die Serie abholbar ist (`showIfClaimable`); neuer Test in `tests/daily.test.js`.
+- Dauer-Anzeige auf der Startseite (Ziele x/3, gefülltes Siegel nach Tagessiegel) und Regel-Hinweis in der Karte.
+- Nur `npm test` (1221 grün); e2e und Handy-Layout nicht geprüft.
