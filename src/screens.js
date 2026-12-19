@@ -271,7 +271,7 @@ export function startHeadView(view) {
   if (view === 'endless') return { title: 'Endlos', sub: 'Wie weit kommst du?' };
   return view === 'nightmare'
     ? { title: 'Albtraum', sub: 'Für Profis: jede Karte mit 3 Sternen' }
-    : { title: 'Das Lindenreich', sub: 'Hol 3 Sterne, um den Albtraum zu öffnen' };
+    : { title: 'Das Lindenreich', sub: 'Hol Sterne und öffne neue Karten' };
 }
 
 // ---------- B-253 Kartenblatt (Bauvorlage Startbildschirm-Kartenblatt): Buch mit Reitern ----------
@@ -314,8 +314,7 @@ function ribbonView(view, progress, endlessReady = true) {
     const n = ENDLESS_MAP_ORDER.filter((id) => endlessUnlocked(progress, id)).length;
     return { text: `Endlos offen auf ${cardsWord(n)}`, switchTo: n > 0 ? 'endless' : null };
   }
-  const n = MAP_ORDER.filter((id) => isNightmareUnlocked(progress, id)).length;
-  return n > 0 ? { text: `Albtraum offen auf ${cardsWord(n)}`, switchTo: 'nightmare' } : { text: 'Albtraum öffnet mit 3 Sternen', switchTo: null };
+  return { text: 'Hol Sterne und öffne neue Karten', switchTo: null };
 }
 const toNormal = () => ({ kind: 'mode', text: 'Zu Normal wechseln', short: 'Zu Normal wechseln', target: 'normal' });
 
@@ -387,13 +386,12 @@ export function bookView(card, view, progress, runs = {}, { endlessReady = true,
   const nb = chainNext(bi); // B-306: Event-Bücher zählen nicht als nächstes Kapitel
   const opensNext = !mapsOpen && nb !== null && !isBookUnlocked(progress, nb)
     && missingForBook(progress, nb).length === 1 && missingForBook(progress, nb)[0] === id;
-  const nm = NIGHTMARE_MAP_ORDER.includes(id); // B-266: Karte ohne Albtraum bzw. ohne Endlos: kein Hinweis darauf
   const en = endlessReady && ENDLESS_MAP_ORDER.includes(id);
   const boxes = [
     [`Welle ${last} schaffen`, opensNext ? `Ein Sieg öffnet Kapitel ${nb + 1}` : en ? 'Ein Sieg öffnet den Endlos-Modus' : 'Der erste Stern'],
-    [`2. Stern: mit ${Math.ceil(STAR_LIVES_SHARE[1] * START_LIVES)} Leben gewinnen`, en ? 'Ein Sieg öffnet auch den Endlos-Modus' : nm ? 'Ein Schritt zum Albtraum' : 'Fast perfekt'],
-    ['3. Stern: ohne Lebensverlust', nm ? 'Öffnet den Albtraum' : 'Das perfekte Spiel'],
-    nm ? ['Albtraum-Bronze holen', `Welle ${MAX_WAVES} im Albtraum schaffen`] : ['Alle Sterne geholt', 'Kein Albtraum auf dieser Karte'],
+    [`2. Stern: mit ${Math.ceil(STAR_LIVES_SHARE[1] * START_LIVES)} Leben gewinnen`, en ? 'Ein Sieg öffnet auch den Endlos-Modus' : 'Fast perfekt'],
+    ['3. Stern: ohne Lebensverlust', 'Das perfekte Spiel'],
+    ['Alle Sterne geholt', 'Mehr gibt es hier nicht zu holen'],
   ];
   const [next, nextSub] = boxes[Math.min(stars, STAR_COUNT)];
   return { name, status, nextHead: 'Als Nächstes', next, nextSub, goals,
@@ -948,7 +946,6 @@ export function worldCardHtml(card, promo = null) {
     + (nm ? `<ul class="wc-goals wc-goals-badges" aria-label="Abzeichen im Albtraum${nm.bestWave > 0 ? `, beste Welle ${nm.bestWave}` : ''}">${badgeGoals}</ul>` : '')
     + (card.id === XMAS_PROMO.map ? xmasRibbonHtml(promo) : '')
     + `<div class="wc-actions"><button type="button" class="wbtn ${night ? 'wbtn-night' : 'wbtn-gold'} book-play"${locked ? ' disabled' : ''}>${locked ? '' : PLAY_SVG}${card.play}</button>`
-    + (nm && !night ? `<button type="button" class="wbtn wbtn-night world-nightmare">${MOON_SVG(20)}Albtraum</button>` : '')
     + (en ? `<button type="button" class="wbtn book-endless">${INF_SVG(20)}${en.resume ? `Fortsetzen (Welle ${en.resume})` : 'Endlos'}</button>` : '')
     + (en?.resume ? '<button type="button" class="wbtn book-new" data-run="new">Neuer Lauf</button>' : '')
     + '</div>';
@@ -1125,7 +1122,6 @@ export function mountStartScreen(root, opts) {
     if (t.matches('.wc-close')) closeCard();
     else if (t.matches('.book-play')) pick(selected, act === 2 ? 'nightmare' : 'normal');
     else if (t.matches('.wc-story')) tell(readStory(progress, selected, act), () => cardEl.querySelector('.wc-story')?.focus({ preventScroll: true }));
-    else if (t.matches('.world-nightmare')) { opts.onBookOpen?.('nightmare'); pick(selected, 'nightmare'); }
     else if (t.matches('.book-endless')) pick(selected, 'endless', { resume: !!cardOf(selected)?.endless?.resume });
     else if (t.matches('.book-new')) pick(selected, 'endless', { resume: false });
   });

@@ -164,15 +164,9 @@ export function cardView(progress, id, { allOpen = false, endlessReady = false, 
   const main = world.places.filter((p) => p.type === 'route');
   const before = main[main.indexOf(place) - 1];
   const line = !open && before ? `Gewinne ${before.name}, dann lichtet sich der Nebel.` : teaser(id);
-  let nightmare = null;
-  if (open && allOpen && isNightmareUnlocked(progress, id, route, allOpen)) {
-    const nm = nightmareProgress(progress, id);
-    const badge = nm.badge ?? 0;
-    nightmare = { badge, bestWave: nm.bestWave };
-  }
   let endless = null;
   if (open && endlessReady && ENDLESS_MAP_ORDER.includes(id) && (allOpen || endlessUnlocked(progress, id))) {
     endless = { resume: Number.isInteger(runs[id]) && runs[id] > 0 ? runs[id] : 0 };
   }
-  return { act, id, name, sub: WORLD_SUB[id] ?? '', stars, status, state, line, open, play: open ? 'Spielen' : 'Gesperrt', nightmare, endless };
+  return { act, id, name, sub: WORLD_SUB[id] ?? '', stars, status, state, line, open, play: open ? 'Spielen' : 'Gesperrt', nightmare: null, endless };
 }
