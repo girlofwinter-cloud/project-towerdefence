@@ -2,10 +2,17 @@
 
 Erzeugt aus `tokens.json` mit `node scripts/design-tokens.mjs`. Nicht von Hand ändern.
 
-## Farben (660)
+## Farben (667)
 
 | Token | Wert | Verwendung |
 |---|---|---|
+| `enemy-book-backdrop` | `#1b1410a6` | Abdunklung hinter dem Gegnerbuch. |
+| `enemy-book-shadow` | `#16090188` | Schatten der Buchkanten. |
+| `enemy-book-check` | `#a53220` | Plakette mit Häkchen auf dem ausgewählten Porträt. |
+| `enemy-book-inset` | `#5a3a2222` | Innenschatten der unbekannten Felder. |
+| `enemy-book-portrait-shadow` | `#5a3a2233` | Schatten hinter dem großen Gegnerporträt. |
+| `enemy-book-foot-shadow` | `#7a452022` | Bodenschatten unter dem großen Gegnerporträt. |
+| `enemy-book-paper-shade` | `color-mix(in srgb, var(--paper-fold) 40%, transparent)` | Lasur der Felder mit Schattenriss und des großen Porträts. |
 | `ink` | `#2b1a10` | Kontur überall: Ränder von Knöpfen, Plaketten, Figuren, Textumriss. Grund der Preisschilder und Tasten-Badges. style.css --ink, FIGURE_STYLE.outline. |
 | `cream` | `#fff3d2` | Helle Schrift und Zahlen auf Holz und auf ink (15:1 auf ink). Icons auf Holzknöpfen. Kern der Falkenauge-Schuss-Spur und Einschlag-Blitz. style.css --cream. |
 | `muted` | `#e8d3a8` | Nebentext auf Holz (Turm-Panel p). style.css --muted. |
@@ -776,6 +783,9 @@ Knopf- und Feldgrößen. Tippziel nie unter 44 px.
 
 | Token | Wert | Verwendung |
 |---|---|---|
+| `enemy-book-width` | `min(97vw, 176vh, 1700px)` | Breite der Buchdoppelseite. |
+| `enemy-book-tip-size` | `max(13px, 1.55cqw)` | Schriftgröße für Alvas Rat. |
+| `enemy-book-tip-line` | `1.22` | Zeilenhöhe für Alvas Rat. |
 | `size-touch-min` | `44px` | Mindestgröße jedes Tippziels (e2e buttons). |
 | `size-wbtn-h` | `40px` | Holz-Textknopf Höhe (min-height). |
 | `size-wave-h` | `46px` | Wellenknopf Höhe. |

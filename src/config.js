@@ -3262,3 +3262,6 @@ MAPS.manta.theme = {
     obstacleShapes: {},
   },
 };
+
+// B-336: Raster und Zeichenfläche nach der Bauvorlage fürs Gegnerbuch.
+export const ENEMY_BOOK = { columns: 3, rows: 3, portraitSize: 300, portraitFill: 5 / 6 };

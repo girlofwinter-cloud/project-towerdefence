@@ -230,8 +230,30 @@
       </div>
       <p class="world-banner">AKT I · DIE HORDE FÄLLT EIN</p>
       <p class="world-hint">Ort antippen, dann auf Spielen tippen</p>
+      <button type="button" id="enemy-book-open" class="wbtn" aria-haspopup="dialog" aria-controls="enemy-book" aria-label="Gegnerbuch" title="Gegnerbuch"><img src="assets/buch.svg" alt=""></button>
       <div id="world-card" role="dialog" aria-labelledby="world-card-name" hidden></div>
     </section>
+    <dialog id="enemy-book" aria-labelledby="enemy-book-title">
+      <div class="eb-spread">
+        <section class="eb-index" aria-labelledby="enemy-book-title">
+          <h2 id="enemy-book-title">Gegnerbuch</h2>
+          <div class="eb-discovered"></div>
+          <div class="eb-tiles"></div>
+          <div class="eb-pages">
+            <button type="button" class="wbtn eb-prev" aria-label="Vorige Seite">‹</button>
+            <span class="eb-counter" role="status"></span>
+            <button type="button" class="wbtn eb-next" aria-label="Nächste Seite">›</button>
+          </div>
+        </section>
+        <article class="eb-entry" aria-live="polite">
+          <div class="eb-portrait"></div>
+          <h3></h3>
+          <div class="eb-weak"></div>
+          <aside class="eb-advice"><img src="assets/alva/alva-freundlich.svg" alt=""><span></span><p></p></aside>
+        </article>
+        <button type="button" class="wbtn eb-close" aria-label="Schließen">×</button>
+      </div>
+    </dialog>
     <!-- B-185: Menü „Aussehen“ (screens.js baut die Zeilen aus cosmetics.js) -->
     <div id="cosmetics" role="dialog" aria-modal="true" aria-labelledby="cos-title" hidden>
       <div class="cos-card plq">

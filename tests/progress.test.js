@@ -1,4 +1,5 @@
 // Tests für den gespeicherten Fortschritt (B-093): Sterne, Rekorde, Freischalten, Laden/Speichern.
+import { markEnemiesSeen, markEnemyEncountered } from '../src/progress.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { START_LIVES, PROGRESS_KEY, STAR_LIVES_SHARE, MAX_WAVES, ALL_MAPS_OPEN, maxWavesFor } from '../src/config.js';
@@ -925,3 +926,28 @@ test('B-313 Sichtbarkeit: nicht bei offenem Ring, Spielende oder stehendem Turm'
   assert.equal(towerHintVisible({ maps: {}, towerBuilt: true }, state, ui), false);
 });
 
+
+test('B-336: Alte Alva-Erklärungen werden einmalig ins Gegnerbuch übernommen', () => {
+  const storage = fakeStorage({ [PROGRESS_KEY]: JSON.stringify({ maps: {}, seenEnemies: ['runner', 'runner', 'fremd'] }) });
+  const progress = loadProgress(storage);
+  assert.deepEqual(progress.encounteredEnemies, ['runner']);
+  assert.ok(markEnemiesSeen(progress, ['boss']));
+  assert.ok(saveProgress(storage, progress));
+  const loaded = loadProgress(storage);
+  assert.deepEqual(loaded.encounteredEnemies, ['runner']);
+  assert.deepEqual(loaded.seenEnemies, ['runner', 'boss']);
+});
+
+test('B-336: Neue Profile schalten nur tatsächliche Begegnungen frei', () => {
+  const storage = fakeStorage();
+  const progress = loadProgress(storage);
+  assert.ok(markEnemiesSeen(progress, ['runner']));
+  assert.ok(saveProgress(storage, progress));
+  const loaded = loadProgress(storage);
+  assert.deepEqual(loaded.encounteredEnemies, []);
+  assert.ok(markEnemyEncountered(loaded, 'runner'));
+  assert.equal(markEnemyEncountered(loaded, 'runner'), false);
+  assert.equal(markEnemyEncountered(loaded, 'fremd'), false);
+  assert.ok(saveProgress(storage, loaded));
+  assert.deepEqual(loadProgress(storage).encounteredEnemies, ['runner']);
+});

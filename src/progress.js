@@ -57,7 +57,14 @@ export function markTutorialDone(progress) {
 export function markEnemiesSeen(progress, types) {
   const fresh = types.filter((type) => !progress.seenEnemies?.includes(type));
   if (!fresh.length) return false;
+  progress.encounteredEnemies ??= []; // Der neue Alva-Eintrag ist noch keine Begegnung.
   progress.seenEnemies = [...(progress.seenEnemies ?? []), ...fresh];
+  return true;
+}
+// B-336: Begegnungen fürs Gegnerbuch werden beim Auftauchen erfasst.
+export function markEnemyEncountered(progress, type) {
+  if (!Object.hasOwn(ENEMY_TYPES, type) || progress.encounteredEnemies?.includes(type)) return false;
+  (progress.encounteredEnemies ??= []).push(type);
   return true;
 }
 // B-311d: Story-Tafeln. storyDue = Ort, dessen Tafel nach dem ersten Sieg noch aussteht. Rückgabe wie markPlayed.
@@ -99,6 +106,11 @@ export function sanitizeProgress(raw) {
   if (isObj && Array.isArray(raw.seenEnemies)) { // B-329b
     const seen = Object.keys(ENEMY_TYPES).filter((type) => raw.seenEnemies.includes(type));
     if (seen.length) progress.seenEnemies = seen;
+  }
+  // Nur alte Profile übernehmen Alvas bisherige Erklärungen.
+  if (isObj) {
+    const encountered = Array.isArray(raw.encounteredEnemies) ? raw.encounteredEnemies : progress.seenEnemies;
+    if (encountered) progress.encounteredEnemies = Object.keys(ENEMY_TYPES).filter((type) => encountered.includes(type));
   }
   for (const { seen: seenKey, due } of Object.values(STORY_KEYS)) { // B-311d, B-332
     if (isObj && Array.isArray(raw[seenKey])) {

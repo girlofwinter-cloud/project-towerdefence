@@ -17,7 +17,8 @@ import { unlockAudio, setSoundOn, setVolumes, playSound, updateMusic } from './a
 import { createKeyCode, createTapCode, loadSecretOpen, saveSecretOpen } from './secret.js';
 import { setEnemySkin, skinSet } from './skins.js';
 import { inSkinWindow, availableSkins, unlockSkinsForWin, nextSkin, chosenSkin, saveChosenSkin } from './skin-switch.js';
-import { setNightmareOpenAll, loadProgress, saveProgress, recordResult, isSiteOpen, newlyOpenedSites, isNightmareUnlocked, canEnterActTwo, actTwoTurnPending, markActTwoSeen, nightmareResultLines, nightmareProgress, mapProgress, starText, resultLines, siteStartMap, siteAfterResult, starsFor, MAP_ORDER, endlessProgress, endlessUnlocked, recordEndlessBadge, markPlayed, markTowerBuilt, towerHintVisible, markTutorialDone, markStorySeen, hasNightmareWin, markStoryDue } from './progress.js';
+import { setNightmareOpenAll, loadProgress, saveProgress, recordResult, isSiteOpen, newlyOpenedSites, isNightmareUnlocked, canEnterActTwo, actTwoTurnPending, markActTwoSeen, nightmareResultLines, nightmareProgress, mapProgress, starText, resultLines, siteStartMap, siteAfterResult, starsFor, MAP_ORDER, endlessProgress, endlessUnlocked, recordEndlessBadge, markPlayed, markTowerBuilt, towerHintVisible, markTutorialDone, markStorySeen, hasNightmareWin, markStoryDue, markEnemyEncountered } from './progress.js';
+import { mountEnemyBook } from './enemy-book.js';
 import { dueStory } from './story-talk.js'; // B-311d
 import { saveRun, loadRun, clearRun, hasRun, markWaveStarted } from './endless-save.js';
 import { mountStartScreen, mountCosmeticsMenu, endView, starsHtml, STAR_COUNT, nightmareWinView, nightmareLoseView, loseRingSvg, mapSelectOptions, mapSelectValue, parseMapSelectValue, endlessResultLines, endlessMilestoneText, confirmLeaveText } from './screens.js';
@@ -202,6 +203,9 @@ function getStorage() {
   try { return window.localStorage; } catch { return null; }
 }
 const progress = loadProgress(getStorage());
+function trackEncounter(type) {
+  if (markEnemyEncountered(progress, type)) saveProgress(getStorage(), progress);
+}
 // Geheimer Code: alle Karten offen (gespeichert, Wirkung nach Neuladen)
 const MAPS_OPEN = ALL_MAPS_OPEN || loadSecretOpen(getStorage());
 setNightmareOpenAll(loadSecretOpen(getStorage())); // Code öffnet auch den Albtraum
@@ -211,6 +215,7 @@ if (!TEST_MODE) {
   mapId = siteStartMap(progress, MAPS_OPEN);
   state = createGame({ mapId, seed: Math.floor(Math.random() * 2 ** 31) }); // B-318: auch das erste Spiel zieht Sonderwellen
 }
+state.onEnemySpawn = trackEncounter;
 // ---------- Ton (B-113) ----------
 // Eigener Speicherzugriff: die Ton-Wahl gilt auch auf der Testseite (kein Spielfortschritt).
 function soundStorage() {
@@ -850,6 +855,9 @@ if (typeof ResizeObserver === 'function') {
     document.documentElement.style.setProperty('--tower-info-h', `${Math.ceil(towerInfo.getBoundingClientRect().height)}px`);
   }).observe(towerInfo);
 }
+const enemyBook = $('enemy-book');
+mountEnemyBook(enemyBook, $('enemy-book-open'), () => progress.encounteredEnemies ?? [],
+  () => { if (ui.soundOn) playSound({ kind: 'bookOpen' }); });
 const leaveDialog = $('leave-confirm');
 $('leave-cancel').addEventListener('click', () => leaveDialog.close());
 // ---------- C5: Startbildschirm (screens.js) ----------
@@ -1131,6 +1139,7 @@ function restart({ resume = false } = {}) {
   } else {
     state = createGame({ mapId, mode, autoWave: ui.autoWave, seed: Math.floor(Math.random() * 2 ** 31) }); // B-289: Zufall des Hais
   }
+  if (state.mode !== 'endless') state.onEnemySpawn = trackEncounter;
   resultSaved = false;
   resultText = [];
   skinReward = '';
@@ -1198,7 +1207,7 @@ $('start-screen').addEventListener('click', (ev) => {
   if (ev.target.closest?.('.start-title, .world-banner') && tapCode.tap(performance.now())) toggleSecret();
 });
 window.addEventListener('keydown', (ev) => {
-  if (leaveDialog.open) return; // B-324: der Dialog bedient Enter, Tab und Escape selbst
+  if (leaveDialog.open || enemyBook.open) return; // B-324: der Dialog bedient Enter, Tab und Escape selbst
   if (startScreen.isOpen() && keyCode.feed(ev.key)) { toggleSecret(); return; }
   if (cosMenu.handleKey(ev)) return; // B-185: Menü „Aussehen“ offen
   if (startScreen.handleKey(ev)) return; // C5: Startbildschirm offen (hat Vorrang vor dem Ton-Feld)

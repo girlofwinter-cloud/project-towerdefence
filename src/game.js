@@ -629,6 +629,7 @@ export function spawnEnemy(state, type, wave = state.wave, lane = null, elite = 
   // Schlichter Boss in PLAIN_BOSS_WAVES (Oger-König ohne zweite Phase, Heilung und Magier-Schild), alle Modi
   if (type === 'boss' && PLAIN_BOSS_WAVES.includes(wave)) enemy.plain = true;
   state.enemies.push(enemy);
+  state.onEnemySpawn?.(type);
   return enemy;
 }
 
