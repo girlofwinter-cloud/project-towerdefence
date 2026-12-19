@@ -259,3 +259,41 @@ B-344 bis B-351 sind unabhängige Doku-Aufträge für den Nachtlauf. B-352 bis B
   - Pfadwahl je Turm in Node getestet (ändert Werte, endgültig, Verkaufswert); alte Spielstände laden.
   - Zwei Knöpfe im Turm-Menü, Pfad am Turm sichtbar, Desktop und Handy lesbar (Screenshot, e2e nur wenn der Browser geht).
   - Keine Tests abgeschwächt, `npm test` grün.
+
+### B-363: Tagesbelohnung mit Serie (Idee aus Realm Rewind, Mensch 19.12.)
+- Status: offen
+- Aufwand: S
+- Bearbeiter: claude
+- Freigabe: Mensch 19.12.
+- Idee: Wer das Spiel an einem neuen Tag öffnet, kann einmal "abholen" und erhöht seine Tagesserie. Pro Kalenderwoche wird ein verpasster Tag verziehen (Schutz), eine längere Lücke setzt auf Tag 1 zurück. Meilensteine bei 3, 7, 14 und 30 Tagen als Abzeichen. Bewusst **ohne Spielvorteil** (kein Gold, keine Sterne): reine Sammel- und Rückkehr-Belohnung, damit nichts am Balancing hängt. Vorlage zum Nachlesen: Repo `towerdefence-two`, `sim/meta/daily_rewards.gd` und `docs/DECISIONS.md` ("Daily return loop").
+- Hinweise für den Bau: reine Logik in neuer Datei `src/daily.js` (kein DOM), Datum als UTC-Tag `YYYY-MM-DD` hineinreichen (testbar), Speicherung als neues Feld in `progress.js`. Anzeige schlicht: kleine Karte beim Start der Startseite, einmal pro Sitzung, in `screens.js`.
+- Akzeptanzkriterien:
+  - Abholen zahlt nur, wenn Heute > letzter Tag (Uhr zurückstellen bringt nichts); Test.
+  - Serie: +1 am Folgetag, ein verpasster Tag je Woche verziehen, längere Lücke setzt zurück; Tests.
+  - Alte Spielstände laden (fehlendes Feld = keine Serie); Test Speichern/Laden.
+  - Karte lesbar bei Desktop und 667x375, ohne Scrollen.
+
+### B-364: Tagesquests (Idee aus Realm Rewind, Mensch 19.12.)
+- Status: offen
+- Aufwand: S
+- Bearbeiter: claude
+- Freigabe: Mensch 19.12. (nach B-363, nutzt dessen Datums-Logik)
+- Idee: Je Tag drei kleine Ziele aus einer festen Liste (z. B. "Gewinne eine Karte", "Wirf 5-mal Meteor", "Erreiche Welle 10"). Auswahl deterministisch aus dem Datum. Fortschritt zählt aus vorhandenen Spielereignissen. Belohnung ohne Spielvorteil: ein Tagessiegel je Tag, an dem alle drei erfüllt sind, mit Zähler. Nur Ziele, die ohne Endlos-Modus (gesperrt) und ohne Spiel-Logik-Änderung erreichbar sind.
+- Hinweise für den Bau: Liste `DAILY_QUESTS` in `src/config.js` (nur dieser Eintrag am Balancing-Ort, keine Spielwerte ändern), Zähl-Logik in `src/daily.js`, Ereignisse nur lesen. Keine Änderung an `game.js`; fehlt ein Ereignis, das Ziel weglassen.
+- Akzeptanzkriterien:
+  - Gleiche Datum gleiche Quests, anderes Datum andere; Test.
+  - Fortschritt je Datum gespeichert, am neuen Tag zurückgesetzt; Test Speichern/Laden.
+  - Anzeige der drei Ziele auf derselben Karte wie B-363; lesbar bei Desktop und 667x375.
+
+### B-336: Gegner-Buch (Bestiarium) im Menü (aus IDEEN, Mensch 19.12.)
+- Status: offen
+- Aufwand: M
+- Nacht: ja
+- Bearbeiter: codex
+- Freigabe: Mensch 19.12.
+- Idee: Ein Buchrücken im Menü zeigt jeden schon getroffenen Gegner als gemaltes Kärtchen mit Namen, Schwäche und Tipp; nicht gesehene als Schattenriss. Nachschlagen plus Sammelspaß, ohne Schwierigkeitsänderung. Vorbild: Bestiary in `towerdefence-two` (`game/ui/bestiary.gd`).
+- Hinweise für den Bau: `progress.seenEnemies` gibt es schon (B-329b), also kein neues Feld. Gegnerzeichnung aus vorhandenen Skins/`render-enemies.js` wiederverwenden. Texte aus den Erklärungen von Alva (`alva-talk.js`).
+- Akzeptanzkriterien:
+  - Liste aus `ENEMY_TYPES` und Texten, neue Gegner erscheinen ohne weiteren Code; Test.
+  - Desktop und 667x375 ohne Scrollen und Abschneiden (e2e).
+  - Alte Spielstände bleiben gültig (fehlendes Feld = leer).
