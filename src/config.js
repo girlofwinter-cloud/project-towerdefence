@@ -1947,12 +1947,6 @@ export const ICON = {
 // C2: Holzleiste (HUD) blasst aus, wenn die Maus bis zu dimPad CSS-px um sie herum steht
 export const HUD_BAR = { dimPad: 8 };
 
-// Startbildschirm: Vorschaubild je Kartenkarte (Puffer in px; CSS zeigt es halb so groß, scharf auf HiDPI).
-// Startbildschirm: pageSize Karten je Seite (für die spätere Blätterleiste des Kartenblatts, B-253).
-// B-266: Blätterleiste der Reiter (Bauvorlage Kartenblatt „Mehr als 6 Karten“, Variante 1): bis tabsMax Karten alle Reiter,
-// darüber ein Fenster mit tabsPerPage Reitern (Richtwert; im Browser zählt, was ins Fenster passt).
-export const SCREENS = { thumb: { width: 344, height: 240 }, pageSize: 5, tabsMax: 6, tabsPerPage: { desktop: 5, phone: 4 },
-  bookOpenMs: 380 }; // bookOpenMs: Regal-Buch klappt auf, danach erscheint das offene Buch (passt zu .shelf-book.opening in style.css)
 
 // Kapitel-Bücher im Startmenü (B-284); Reihenfolge der Karten wie hier, nicht MAP_ORDER
 export const MAP_BOOKS = [
@@ -1962,7 +1956,6 @@ export const MAP_BOOKS = [
   // B-306: Event-Buch (Mensch 08.12.): immer offen, nicht in der Kapitelkette und nicht in PLAY_ORDER, bleibt auch nach dem Event im Regal
   { id: 'ev', title: 'Weihnachten', maps: ['xmas'], emblem: 'sparkle', event: true },
 ];
-export const MAP_BOOK_MAX = 5; // ist ein Buch voll, beginnt ein neues
 
 // B-311b: Orte der Weltkarte; Freischaltung Ort für Ort (progress.js: isSiteOpen).
 // type 'route' = Hauptweg in dieser Reihenfolge, 'event' = immer offen, 'special' = offen ab bonusAfter gewonnenen Route-Orten.
@@ -2039,22 +2032,6 @@ export const WORLD_VIEW = {
   cloud: { drift: 14, period: 22, stagger: 2.6, dissolve: 1.6, rise: 40 }, // Wolkenbänke (Szene-Einheiten, s)
   march: { period: 1.2, step: 27 }, // laufende Wegstriche
   shadow: { from: 700, to: 2100, y: 330, scale: 0.9, alpha: 0.14, period: 50, fade: 0.08 }, // Drachenschatten (Akt 1)
-};
-
-// B-284: Regal-Maße der Bauvorlage Start-Buecherregal (Stufen D = Desktop, Q = Handy quer, K = Handy klein), Werte in CSS-px.
-// Reine Optik-Maße (keine Balancing-Zahlen); shelfLayout in screens.js rechnet daraus Bücher und Lesezeichen.
-// boardBottom: Abstand der Brett-Oberkante vom unteren Rand (D höchstens bei y boardY).
-export const SHELF = {
-  D: { m: 28, gap: 24, titleY: 20, titleH: 64, boardH: 44, boardY: 640, boardBottom: 160, spine: 26,
-    bm: { w: 150, band: 6, label: 62, gapT: 4, thumbW: 138, thumbH: 93, cardTop: 112, arc: 14, rot: 6, tuck: 22 } },
-  Q: { m: 10, gap: 14, titleY: 10, titleH: 38, boardH: 24, boardBottom: 36, spine: 14,
-    bm: { w: 100, band: 4, label: 50, gapT: 3, thumbW: 92, thumbH: 62, cardTop: 58, arc: 8, rot: 4, tuck: 6 } },
-  K: { m: 8, gap: 12, titleY: 11, titleH: 36, boardH: 24, boardBottom: 31, spine: 12,
-    bm: { w: 84, band: 4, label: 52, gapT: 3, thumbW: 76, thumbH: 51, cardTop: 56, arc: 8, rot: 4, tuck: 5 } },
-  // B-293: edge = Mindestabstand des gedrehten Lesezeichen-Fächers vom Fensterrand; minStrip = kleinste sichtbare Breite eines Lesezeichens im Fächer (Tippziel); fitMin = kleinste Schrift (px) beim Einpassen
-  // langer Kartennamen (D/Q/K); ab mehr Büchern als weights gilt das letzte Gewicht
-  edge: 1, minStrip: 44, fitMin: { D: 12, Q: 9, K: 9 }, fitBookRatio: 0.6,
-  weights: [3, 3, 2.4], weightsEvent: [3, 3, 3, 2.4], bookShare: 0.94, maxW: 1280, padL: 5, padR: 7, phoneMaxH: 519.98, qMaxW: 900, kMaxW: 700,
 };
 
 // Shop-Karten im Flat-Pop-Stil (B-070): flache Flächen statt Verlauf. main.js setzt die Werte als

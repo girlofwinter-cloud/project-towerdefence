@@ -1639,3 +1639,6 @@ npm test: 1187 grün.
 - Tests: 6 Texte in `screens.test.js` auf die neuen Zeilen umgestellt (Mensch 19.12.), 1 neuer Test. `npm test` 1260 grün.
 
 - Kartenbuch-Tests gelöscht (Mensch 19.12.): 39 Tests zu Regal, Kapitel, Reitern, `bookView` u. a. in `screens.test.js` und `xmas-promo.test.js`, drei Zeilen `bookView` in `meadow-waves.test.js`; ungenutzte Imports bereinigt. Das Kartenbuch ist in `src/` nicht mehr eingebunden (Weltkarte), der Code bleibt ungetestet stehen. `npm test` 1221, 0 Fehler.
+
+- Kartenbuch-Code gelöscht (Mensch 19.12.): `screens.js` -653 Zeilen (Regal, Kapitel, Reiter, `bookView`, Endlos-Kartenansicht, Zähler, Fokus-Helfer), `SHELF`, `SCREENS`, `MAP_BOOK_MAX` aus `config.js`. `MAP_BOOKS` bleibt (Kapitel-Logik in `progress.js`). Zugehörige Tests (zusätzlich zu PR #419: Endlos-Kartenansicht, Seiten, Zähler, Fokus) gelöscht. `npm test` 1221 grün, e2e lokal grün bis auf zwei Last-Timeouts, einzeln grün.
+- Offen: tote `.shelf-*`/Kartenbuch-Regeln in `style.css` (nicht angefasst).
