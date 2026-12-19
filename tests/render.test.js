@@ -2935,7 +2935,7 @@ test('B-362: Pfad B zeichnet seine eigene Figur nur an Stufe 3 B; A bleibt; redu
   const { drawTowerFigure } = await import('../src/render-towers.js');
   const { towerFigure, towerBranchFig } = await import('../src/figures.js');
   // Merkmal je Typ: Füllfarbe, die nur in der B-Figur vorkommt
-  const mark = { arrow: '#3f8a4a', cannon: '#ff6a4a', frost: '#8fd8f2', sniper: '#6fe6e0', lightning: '#d6dae2' };
+  const mark = { arrow: '#8bd22f', cannon: '#ff6a4a', frost: '#8fd8f2', sniper: '#6fe6e0', lightning: '#d6dae2' };
   const fills = (t, level, reduced = false) => {
     const m = mockCtx();
     const seen = new Set();

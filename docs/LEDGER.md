@@ -1674,3 +1674,7 @@ npm test: 1187 grün.
 ## 2026-12-20 B-362 Pfad B aufgewertet (Pfeil/Blitz) + Alchemistenturm kleiner
 - Giftmeister: damageFactor 3,4, Prozent-Gift 0,1/0,18/0,3 %, neu poison.splash 1 Kachel (Nebenziele bekommen die Dosis, game.js); Kettenblitz: levelDamage 2,1, chainCount 10, chainFalloff 0,95, Überladung 0,0015. Sim (Wellen 1-12): Pfeil B Kills 323 gegen A 331, Blitz B 549 gegen A 538.
 - Alchemistenturm towerScale3b.arrow 1,226 auf 0,92 (Marke folgt dem Maßstab). Tests: Giftmeister/Kettenblitz-Werte in game-branches umgeschrieben (nicht abgeschwächt), neuer Test Gift-Splash in game-master.
+
+## 2026-12-20 B-362 Giftmeister neue Figur und Gift als Hauptwirkung (agent/stufe3-pfadwahl)
+- Pfeil B: neue Figur des designers (Kapuzenmeister), Maßstab 1,22 (ca. 85 % der Höhe von A); idleB `eyes`. Optik-Zähltest render.test.js: Merkmalsfarbe arrow auf #8bd22f.
+- Giftmeister: damageFactor 1,1; Gift 0,6/0,9/1,5 % je Dosis plus Sockel flatPerSec 2/3/5; Weitergabe der halben Dosen beim Tod (spreadOnDeath). Sim Wiese 1-12: Kills A 331 / B 350, Schaden A 66380 / B 118908, Gift ca. 80 % des B-Schadens (Vorher: Kills 323, 77324). Tests in game-branches.test.js.

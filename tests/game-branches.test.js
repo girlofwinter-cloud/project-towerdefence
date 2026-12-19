@@ -174,6 +174,32 @@ describe('Prozent-Gift (Giftmeister)', () => {
   });
 });
 
+describe('Giftmeister: Gift ist die Hauptwirkung (Sockel und Weitergabe beim Tod)', () => {
+  const P = TOWER_TYPES.arrow.branches.b.special.poison;
+  test('Pfeilschaden niedrig, fester Sockel je Dosis, Weitergabe konfiguriert', () => {
+    assert.ok(TOWER_TYPES.arrow.branches.b.damageFactor <= 1.2);
+    assert.ok(P.flatPerSec[2] > 0 && P.pctPerSec[2] >= 0.015 && P.spreadOnDeath > 0 && P.spreadOnDeath <= 1);
+  });
+  test('Wer am Gift stirbt, gibt die Hälfte der Dosen an Nachbarn im Umkreis weiter, nicht an ferne', () => {
+    const s = createGame({ mapId: 'meadow' });
+    const mk = (id, x, hp) => ({ id, type: 'grunt', x, y: 0, hp, maxHp: 100, armor: 0, shell: 0, ward: 0, slowUntil: 0, shieldUntil: 0, dist: 0 });
+    const dying = mk(1, 0, 1), near = mk(2, 20, 100), far = mk(3, 400, 100);
+    s.enemies = [dying, near, far];
+    Object.assign(dying, { poisonStacks: 6, poisonDps: 10, poisonPct: 0, poisonBossFactor: 1, poisonMaxShare: 1, poisonUntil: s.time + 5, poisonSpread: P.splash * 40, poisonSpreadShare: 0.5, poisonCap: 8 });
+    s.time += 0.1; stepPoison(s, 0.1);
+    assert.equal(near.poisonStacks, 3);
+    assert.ok(near.poisonUntil > s.time);
+    assert.ok(!(far.poisonStacks > 0));
+  });
+  test('Sockel: feste HP je Sekunde und Dosis, unabhängig von max. HP', () => {
+    const s = createGame({ mapId: 'meadow' });
+    const e = { id: 1, type: 'grunt', x: 0, y: 0, hp: 1000, maxHp: 1000, armor: 0, shell: 0, ward: 0, slowUntil: 0, shieldUntil: 0, dist: 0, poisonStacks: 3, poisonDps: 5, poisonUntil: s.time + 5 };
+    s.enemies = [e];
+    for (let i = 0; i < 10; i++) { s.time += 0.1; stepPoison(s, 0.1); }
+    assert.ok(Math.abs(1000 - e.hp - 15) < 1e-6);
+  });
+});
+
 describe('Laser (Scharfschütze Pfad B)', () => {
   const m = TOWER_TYPES.sniper.branches.b, T = 40;
   const enemy = (id, x, y) => ({ id, type: 'grunt', x, y, hp: 1000, maxHp: 1000, armor: 0, shell: 0, ward: 0, slowUntil: 0, shieldUntil: 0 });

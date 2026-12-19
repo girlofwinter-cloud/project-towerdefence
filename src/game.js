@@ -962,10 +962,27 @@ export function poisonStep(state, dt) {
       if (e.poisonPct) perSec += Math.min(e.maxHp * e.poisonPct * e.poisonStacks * (isBoss(e) ? e.poisonBossFactor : 1), e.maxHp * e.poisonMaxShare);
       damage(state, e, { damage: perSec * span, dot: true });
       hit = true;
+      // B-362: Wer am Gift stirbt, gibt einen Teil der Dosen an Gegner im Umkreis weiter (Giftmeister)
+      if (e.hp <= 0 && e.poisonSpread) spreadPoison(state, e);
     }
     if (state.time >= e.poisonUntil) e.poisonStacks = 0;
   }
   if (hit) removeDead(state);
+}
+function spreadPoison(state, from) {
+  const give = Math.ceil(from.poisonStacks * from.poisonSpreadShare);
+  if (give <= 0) return;
+  for (const e of state.enemies) {
+    if (e === from || e.hp <= 0 || e.shell > 0 || e.hidden || isDodger(e)) continue;
+    if (Math.hypot(e.x - from.x, e.y - from.y) > from.poisonSpread) continue;
+    const active = isPoisoned(state, e) && e.poisonStacks > 0;
+    e.poisonStacks = Math.min(from.poisonCap, Math.max(active ? e.poisonStacks : 0, give));
+    e.poisonDps = Math.max(active ? e.poisonDps || 0 : 0, from.poisonDps || 0);
+    e.poisonPct = Math.max(active ? e.poisonPct || 0 : 0, from.poisonPct || 0);
+    e.poisonBossFactor = from.poisonBossFactor; e.poisonMaxShare = from.poisonMaxShare;
+    e.poisonSpread = from.poisonSpread; e.poisonSpreadShare = from.poisonSpreadShare; e.poisonCap = from.poisonCap;
+    e.poisonUntil = Math.max(active ? e.poisonUntil : 0, from.poisonUntil);
+  }
 }
 const isPoisoned = (state, e) => state.time < (e.poisonUntil || 0);
 
@@ -1320,6 +1337,7 @@ function addPoison(state, e, poison) {
   e.poisonBossFactor = poison.bossPctFactor ?? 1;
   e.poisonMaxShare = poison.maxTickShare ?? 1;
   e.poisonUntil = state.time + poison.duration;
+  e.poisonSpread = poison.spreadOnDeath ? poison.splash : 0; e.poisonSpreadShare = poison.spreadOnDeath || 0; // B-362: Weitergabe beim Tod
   e.poisonCap = poison.maxStacks; // B-362: nur Darstellung (Dosenpunkte bis 5 bei Pfad B)
 }
 
@@ -1352,12 +1370,13 @@ function shoot(state, tower, stats, target, factor) {
     side: factor !== 1, // B-173: Nebenziel des Mehrfachschusses (nur Darstellung)
     // B-257: Gift-Dosis je Treffer (feste Werte je Stufe, mit dem Schadens-Modifikator des Turmtyps)
     ...(sp.poison ? { poison: {
-      dps: sp.poison.dps ? sp.poison.dps[tower.level - 1] * (state.modifiers?.towerDamage?.[tower.type] ?? 1) : 0,
+      dps: (sp.poison.dps ?? sp.poison.flatPerSec) ? (sp.poison.dps ?? sp.poison.flatPerSec)[tower.level - 1] * (state.modifiers?.towerDamage?.[tower.type] ?? 1) : 0, // flatPerSec: Sockel-Tick je Dosis (Giftmeister)
       pct: sp.poison.pctPerSec ? sp.poison.pctPerSec[tower.level - 1] * (state.modifiers?.towerDamage?.[tower.type] ?? 1) : 0, // B-362 Prozent-Gift
       bossPctFactor: sp.poison.bossPctFactor,
       maxTickShare: sp.poison.maxTickShare,
       duration: sp.poison.duration,
       maxStacks: sp.poison.maxStacks,
+      spreadOnDeath: sp.poison.spreadOnDeath || 0,
       splash: sp.poison.splash ? sp.poison.splash * TILE : 0, // Pfad B: Nebenziele im Radius bekommen die Dosis mit
     } } : {}),
   });

@@ -990,9 +990,9 @@ export const TOWER_TYPES = {
       net: { every: 4, flyerGround: 3, wispNoDodge: 3, emberHold: 1, bossSlow: 0.5, bossSlowDuration: 1, projectileSpeed: 16 },
     },
     // B-362 Pfad B "Giftmeister": Einzelziel (kein Mehrfachschuss, kein Netz), special ersetzt das Gift des Grundturms:
-    // Prozent-Gift: je Dosis pctPerSec (Anteil der max. HP je Sekunde, Index = Stufe - 1), duration s Nachticken, bis 8 Dosen;
+    // Gift ist die Hauptwirkung: je Dosis flatPerSec (fester Sockel, HP/s) plus pctPerSec (Anteil der max. HP je Sekunde, Index = Stufe - 1), duration s Nachticken, bis 8 Dosen, spreadOnDeath = Anteil der Dosen, den ein am Gift Gestorbener an Gegner im Umkreis (splash) weitergibt;
     // Bosse nur bossPctFactor, je Gegner höchstens maxTickShare der max. HP je Sekunde; damageFactor mehr Pfeilschaden.
-    branches: { b: { name: 'Giftmeister', damageFactor: 3.4, special: { poison: { pctPerSec: [0.001, 0.0018, 0.003], splash: 1, duration: 6, maxStacks: 8, bossPctFactor: 0.3, maxTickShare: 0.06 } } } },
+    branches: { b: { name: 'Giftmeister', damageFactor: 1.1, special: { poison: { flatPerSec: [2, 3, 5], pctPerSec: [0.006, 0.009, 0.015], spreadOnDeath: 0.5, splash: 1, duration: 6, maxStacks: 8, bossPctFactor: 0.3, maxTickShare: 0.06 } } } },
   },
   cannon: {
     name: 'Kanone',
@@ -1128,7 +1128,7 @@ const MASTER_TEXTS = {
 };
 // B-362: Pfad B je Turm (branches.b.text/short), ebenfalls aus den Werten gebaut.
 const BRANCH_TEXTS = {
-  arrow: (b) => `${b.name}, Einzelziel: nur ein Ziel, dafür ${pct(b.damageFactor - 1)} mehr Pfeilschaden und bis zu ${b.special.poison.maxStacks} Giftdosen (Stufe 3: ${num(b.special.poison.pctPerSec[2] * 100)} % der max. HP je Sekunde und Dosis, ${num(b.special.poison.duration)} s lang; Bosse nur ${pct(b.special.poison.bossPctFactor)}); das Gift springt auf Gegner im Umkreis von ${num(b.special.poison.splash)} Kacheln um das Ziel; kein Mehrfachschuss, kein Fangnetz.`,
+  arrow: (b) => `${b.name}, Einzelziel: nur ein Ziel, dafür ${pct(b.damageFactor - 1)} mehr Pfeilschaden und bis zu ${b.special.poison.maxStacks} Giftdosen (Stufe 3: ${num(b.special.poison.pctPerSec[2] * 100)} % der max. HP je Sekunde und Dosis, ${num(b.special.poison.duration)} s lang; Bosse nur ${pct(b.special.poison.bossPctFactor)}); das Gift (Hauptwirkung) springt auf Gegner im Umkreis von ${num(b.special.poison.splash)} Kacheln um das Ziel und geht beim Tod zur Hälfte auf Nachbarn über; kein Mehrfachschuss, kein Fangnetz.`,
   cannon: (b) => `${b.name}, Einzelziel: ${pct(b.damageFactor - 1)} mehr Schaden, Rückstoß ${num(b.special.knockback)} Kacheln, dafür kleinerer Splash (${num(b.splash)} Kacheln) und kein Brandboden.`,
   sniper: (b) => `${b.name}: Ein Laser trifft alle Gegner in der Schusslinie (${pct(b.pierceShare)} Schaden je Gegner, bis ${num(b.pierceLength)} Kacheln), dafür kein Markieren.`,
   lightning: (b) => `${b.name}: Die Kette (${num(b.levelDamage)}-facher Stufe-3-Schaden) springt auf bis zu ${b.chainCount} weitere Gegner im Umkreis von ${num(b.chainRange)} Kacheln, dafür kein Gewitter. Überladung: Das erste Ziel verliert zusätzlich ${num(b.overload * 100)} % seiner aktuellen HP.`,
@@ -2137,14 +2137,14 @@ export const FIGURE_STYLE = {
   towerScale3: { arrow: 1.3, cannon: 1, frost: 1, sniper: 1, lightning: 1 },
   // B-362 Schritt 3: Pfad B hat je Turm eine eigene Stufe-3-Figur (Box 90 x 112, figures-branch.js), Maßstab je Typ
   // Breite höchstens Pfad A +5 %, Höhe höchstens Pfad A (B wirkt nie größer; Frost am stärksten verkleinert)
-  towerScale3b: { arrow: 0.92, cannon: 0.874, frost: 0.848, sniper: 0.954, lightning: 0.839 },
+  towerScale3b: { arrow: 1.22, cannon: 0.874, frost: 0.848, sniper: 0.954, lightning: 0.839 },
   // Pfad B: Rückstoß des Rohrs der Belagerungskanone (Entwurfs-px, entlang des Rohrs); Lanze: Ruhewinkel im Bild und erlaubter Schwenk (rad, nur nach oben)
   recoilB: { cannon: 5, sniper: 3 },
   lanceB: { rest: -1.1317, min: -2.97, max: -0.17 },
   // Ruhe-Animation Pfad B: je Turm eine Liste benannter Teile (period s, delay s). rise = steigt und verblasst, blink [von, bis] = Deckkraft,
   // skewY = Fahne wellt (Grad), grow/fade = Herzschlag (Skala 1 + grow)
   idleB: {
-    arrow: [{ part: 'bub', period: 1.6, rise: 16 }, { part: 'bub2', period: 1.6, rise: 16, delay: 0.8 }],
+    arrow: [{ part: 'bub', period: 1.6, rise: 16 }, { part: 'bub2', period: 1.6, rise: 16, delay: 0.8 }, { part: 'eyes', period: 1.8, blink: [0.25, 1] }],
     cannon: [{ part: 'flag', period: 2, skewY: 6, at: [70, 12] }, { part: 'glow', period: 1.6, blink: [0.25, 1] }],
     frost: [{ part: 'heart', period: 1.3, grow: 0.07, fade: 0, at: [45, 60] }, { part: 'mist', period: 2.6, blink: [0.25, 1] }],
     sniper: [{ part: 'eye', period: 1.8, blink: [0.25, 1] }, { part: 'ring1', period: 1.4, blink: [1, 0.45] }, { part: 'ring2', period: 1.4, blink: [1, 0.45], delay: 0.35 }, { part: 'ring3', period: 1.4, blink: [1, 0.45], delay: 0.7 }],
