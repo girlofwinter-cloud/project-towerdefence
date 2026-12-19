@@ -1615,3 +1615,7 @@ npm test: 1187 grün.
 
 ## 2026-12-19 · B-366 Tageskarte-Abzeichen (orchestrator)
 - Backlog-Eintrag B-366: Serien-Abzeichen als gemalte Laterne mit Kosmetik-Belohnungen (Vorschläge, Mensch wählt) und Kartenfeinschliff. `Nacht: nein`, daher nur lokal auf `agent/sammel` (Sammel-PR-Regel). Nur Doku.
+
+## 2026-12-19 · B-366 Designer-Auftrag vorbereitet (orchestrator)
+- Auftrag für den designer liegt in `docs/design/briefs/B-366-auftrag-designer.md` (Ist-Screenshots daneben). designer noch NICHT gestartet (Sitzungswechsel). Weiter mit `/design B-366` und diesem Auftrag.
+- `agent/sammel` ist lokal, noch nicht gepusht (Mensch: warten). Nur Doku.
