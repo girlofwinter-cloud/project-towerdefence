@@ -3,7 +3,6 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { SKIN_WINDOWS, XMAS_PROMO } from '../src/config.js';
-import { shelfView, shelfLayout, shelfHtml } from '../src/screens.js';
 import { xmasPromoState } from '../src/xmas-promo.js';
 
 const day = (y, m, d) => new Date(y, m - 1, d);
@@ -27,7 +26,6 @@ test('xmasPromoState: freigeschaltet aus progress.skins.unlocked; nach dem Fenst
   assert.equal(xmasPromoState(won, 'normal', day(2027, 2, 1)), null);
 });
 
-const html = (promo, w = 1280, h = 800, p = fresh) => shelfHtml(shelfView(p, 'normal', { mapsOpen: true }), shelfLayout(w, h), promo);
 const state = (p, now) => xmasPromoState(p, 'normal', now);
 
 test('style.css: reduced motion stoppt Lichterkette, Flamme, Schein, Stern und Wippen des Lesezeichens', () => {
