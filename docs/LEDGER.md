@@ -1626,3 +1626,7 @@ npm test: 1187 grün.
 
 ## 2026-12-19 · B-366 Zielbild fertig (orchestrator, designer)
 - designer lieferte Zielbild (Artefakt 79yuoHi9LTLH85W68RuJLd, Runde 2 mit kräftigerer Gesperrt-Silhouette), Bauvorlage, Export nach `docs/design/export/tageskarte-abzeichen/`. 19 neue Farb-Tokens in `docs/design/system/`, Index-Zeile, Backlog B-366b (Einbau). Nur Doku, lokal auf `agent/sammel`.
+
+## 2026-12-19 · B-366/B-366b Tageskarte-Abzeichen (orchestrator, developer, tester, reviewer)
+- Teil 1: Laternen-Abzeichen, Wachssiegel, neue Tageskarte. Teil 2: vier Belohnungen (Alva-Tageszeile, Glühwürmchen, Zierwimpel, Mondlicht) im Aussehen-Menü, nur Optik. Reviewer APPROVE; tester fand zwei e2e-Specs (kosmetik) zählten die neuen Schalter mit, Fix im Code (`sw-daily`), Specs unverändert.
+- npm test 1267 grün (1 bekannter todo), e2e 208/208. Abweichung Handy: Karte 555 statt 610 px (Knöpfe oben rechts). Flackern/Glimmen des Mondlicht-Abzeichens nicht gebaut (optional). Merge durch Mensch (neue Effekte).
