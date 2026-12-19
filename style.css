@@ -1349,6 +1349,10 @@ body.on-start .help-pop { top: auto; right: auto; left: 0; bottom: 58px; }
 }
 @media (prefers-reduced-motion: reduce) { .wp-ring.next { animation: none; } .wp-plate { transition: none; } }
 :is(#start-screen[data-size="quer"], #start-screen[data-size="klein"]) .world-score { flex-direction: row; }
+/* Handy quer: nur das Siegel (Stand und Regel im Tooltip und in der Karte), damit der Kopf nicht ins Banner ragt */
+:is(#start-screen[data-size="quer"], #start-screen[data-size="klein"]) .world-score .world-daily { padding: 0 5px; }
+:is(#start-screen[data-size="quer"], #start-screen[data-size="klein"]) .world-score .world-daily span { display: none; }
+#start-screen[data-size="klein"] .world-score .world-daily { display: none; } /* kleinstes Handy: kein Platz im Kopf, Stand steht in der Karte */
 #world-card .xmas-ribbon .long { display: none; }
 #world-card .xmas-ribbon .short { display: inline; }
 #world-card .xmas-ribbon .xr-text { font-size: 14px; }
