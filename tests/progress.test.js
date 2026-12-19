@@ -925,3 +925,21 @@ test('B-313 Sichtbarkeit: nicht bei offenem Ring, Spielende oder stehendem Turm'
   assert.equal(towerHintVisible({ maps: {}, towerBuilt: true }, state, ui), false);
 });
 
+
+test('B-363/B-364: Tagesserie und Quests speichern, laden und bereinigen', async () => {
+  const { emptyDaily, claimDaily, recordQuestEvent } = await import('../src/daily.js');
+  const p = emptyProgress();
+  p.daily = emptyDaily();
+  claimDaily(p.daily, '2026-12-01');
+  claimDaily(p.daily, '2026-12-02');
+  recordQuestEvent(p.daily, '2026-12-02', 'meteor');
+  const storage = fakeStorage();
+  assert.equal(saveProgress(storage, p), true);
+  const back = loadProgress(storage);
+  assert.equal(back.daily.streak, 2);
+  assert.equal(back.daily.last, '2026-12-02');
+  assert.deepEqual(back.daily.quest, p.daily.quest);
+  // fehlendes Feld = keine Serie; kaputte Werte fallen weg
+  assert.equal(sanitizeProgress({ maps: {} }).daily, undefined);
+  assert.equal(sanitizeProgress({ daily: { last: 'kaputt', streak: 'x', seals: -1 } }).daily, undefined);
+});
