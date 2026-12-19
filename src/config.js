@@ -257,7 +257,7 @@ const ICE_HORDE = {
 // Vulkan "Glutsturm" (Werte ungetestet, Spieltest des Menschen)
 const VOLCANO_HORDE = {
   focus: 'ember',
-  newEnemyScale: { bat: 0.9 },
+  newEnemyScale: { bat: 0.9, wail: 0.5 },
   normal: {
     factors: { grunt: 0.65, runner: 1.25, ember: 3, tank: 0.9 }, atLeast: { ember: 5 },
     fill: ['ember', 'runner'], trim: ['grunt', 'tank'],
@@ -530,7 +530,7 @@ export const MAPS = {
     // Pfeil-Mix über beide Wege gewinnt mit 2 bis 8 Leben, nur die obere Seite verteidigt verliert in Welle 13 bis 14.
     // Bei enemySpeed 1,02 verliert auch die Strategie über beide Wege. Nicht ahnungslos ändern.
     modifiers: { towerDamage: { cannon: 0.92 } },
-    newEnemyScale: { ember: 0.6 }, // etwas weniger Glutlinge (Balancing 27.11., Spätphase 16 %)
+    newEnemyScale: { ember: 0.6, wail: 0.5 }, // etwas weniger Glutlinge (Balancing 27.11., Spätphase 16 %)
     // Erntefest (Variante B): große Bauten der Szene sperren 56 Kacheln (vorher B-103: Baum, Fels, Baum, Baum) - Ausnahme von
     // "2 bis 4 Hindernisse" (Test B-103: Karten mit obstacleGroups)
     obstacleGroups: FORK_OBSTACLE_GROUPS,
@@ -587,7 +587,7 @@ export const MAPS = {
     // Perfektes Spiel (10 von 10 Leben) gelingt mit kühlen Plätzen und dem Scharfschützen als drittem Turm (Test in game.test.js).
     // Nicht ahnungslos ändern.
     modifiers: { enemySpeed: 1.15 },
-    newEnemyScale: { bat: 0.9 }, // etwas weniger Fledermäuse (Balancing 27.11.)
+    newEnemyScale: { bat: 0.9, wail: 0.5 }, // etwas weniger Fledermäuse (Balancing 27.11.)
     horde: VOLCANO_HORDE, // B-316 "Glutsturm": viele Glutlinge (frostimmun) und Flitzer, weniger Goblins und Trolle
     lavaRiver: VOLCANO_LAVA_RIVER,
     lavaPools: VOLCANO_LAVA_POOLS,
@@ -651,6 +651,7 @@ export const MAPS = {
   // Schnee-Palette der Eiswelt, Skins und Szene kommen später.
   xmas: {
     name: 'Weihnachtsdorf',
+    newEnemyScale: { wail: 0.5 }, // Klagegeist gedämpft (höchstens 1 je Welle), Mensch 19.12.
     horde: XMAS_HORDE, // B-319
     // Mensch 08.12.: Tempo 0,7 (bei 1,0 bis 0,8 verlieren alle Skripte vor Welle 20; bei 0,7 schafft goldSearch Welle 20 ohne Verlust)
     modifiers: { enemySpeed: 0.7 },
@@ -714,6 +715,7 @@ export const MAPS = {
   // (B-267 bis B-269). Albtraum seit B-277 mit den normalen NIGHTMARE-Regeln (Nachtfärbung in src/nm-maps/race.js).
   race: {
     name: 'Grand-Prix-Ring',
+    newEnemyScale: { wail: 0.5 }, // Klagegeist gedämpft (höchstens 1 je Welle), Mensch 19.12.
     horde: RACE_HORDE, // B-319
     waypoints: [[-1, 2], [5, 2], [5, 5], [11, 5], [11, 2], [17, 2], [17, 10], [12, 10], [12, 8], [6, 8], [6, 11], [-1, 11]],
     obstacles: [[18, 1], [11, 11]], // außen an den Kurven (17,2) und (12,10)
@@ -770,6 +772,7 @@ export const MAPS = {
   // Gegner dort sind unsichtbar und nicht treffbar (game.js inTunnel).
   mine: {
     name: 'Zwergenmine',
+    newEnemyScale: { wail: 0.5 }, // Klagegeist gedämpft (höchstens 1 je Welle), Mensch 19.12.
     horde: MINE_HORDE, // B-319
     waypoints: [[9, -1], [9, 3], [4, 3], [4, 7], [9, 7], [16, 7], [16, 11], [20, 11]],
     tunnels: [[4, 5]], // Ast zur Burg rechts: (9,7) -> (16,7)
@@ -869,6 +872,7 @@ export const MAPS = {
   // das Kiesbett liegt auf den stärksten Turmplätzen und ist hier bebaubar (gravelBuildable, Mensch 13.12.).
   manta: {
     name: 'Manta Bay',
+    newEnemyScale: { wail: 0.5 }, // Klagegeist gedämpft (höchstens 1 je Welle), Mensch 19.12.
     horde: MANTA_HORDE, // B-319
     waypoints: [[-1, 8], [7, 8], [7, 1], [9, 1], [9, 8], [12, 8], [12, 7], [14, 7], [14, 8], [16, 8], [16, 4], [17, 4], [17, -1]],
     pit: MANTA_PIT,
@@ -1611,7 +1615,7 @@ export const NEW_ENEMY_WAVES = {
   beetle: { from: 11, count: 3, perWave: 0.25, max: 5, gap: 1.0, offset: 0.5 }, // offset: Sekunden nach dem ersten Troll
   wisp: { from: 10, count: 1, perWave: 0.2, max: 3, gap: 1.5 },
   // B-214: Klagegeister nur auf den Karten in maps (Werte grob, Feinabstimmung B-217)
-  wail: { from: 9, count: 1, perWave: 0.4, max: 3, gap: 1.5, maps: ['graveyard', 'ice', 'pirates', 'coast'] }, // B-217: perWave 0.2 -> 0.4; Eiswelt, Piraten, Küstenwache dazu (Mensch 19.12.), dort per newEnemyScale gedämpft
+  wail: { from: 9, count: 1, perWave: 0.4, max: 3, gap: 1.5, maps: ['graveyard', 'ice', 'fork', 'volcano', 'pirates', 'xmas', 'race', 'mine', 'coast', 'manta'] }, // B-217: perWave 0.2 -> 0.4; alle Karten außer Wiese (Mensch 19.12.), außer Friedhof per newEnemyScale gedämpft
   digger: { from: 7, count: 1, perWave: 0.2, max: 3, gap: 2.0, maps: ['graveyard'] }, // B-213: nur auf maps
 };
 

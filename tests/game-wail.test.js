@@ -87,9 +87,9 @@ test('B-214: toter Klagegeist lähmt nicht', () => {
   assert.ok(!(tIn.stunned > 0));
 });
 
-test('B-214: Klagegeister nur auf Friedhof, Eiswelt, Piraten, Küstenwache und ab Welle 9', () => {
-  const WAIL_MAPS = ['graveyard', 'ice', 'pirates', 'coast'];
-  assert.deepEqual(NEW_ENEMY_WAVES.wail.maps, WAIL_MAPS);
+test('B-214: Klagegeister auf allen Karten außer der Wiese, ab Welle 9', () => {
+  const WAIL_MAPS = Object.keys(MAPS).filter((id) => id !== 'meadow');
+  assert.deepEqual([...NEW_ENEMY_WAVES.wail.maps].sort(), [...WAIL_MAPS].sort());
   assert.equal(NEW_ENEMY_WAVES.wail.from, 9);
   const count = (w, id) => waveFor(w, id).filter((x) => x.type === 'wail').length;
   for (let w = 1; w <= MAX_WAVES; w++) {
@@ -99,6 +99,6 @@ test('B-214: Klagegeister nur auf Friedhof, Eiswelt, Piraten, Küstenwache und a
   }
   assert.equal(count(9, 'graveyard'), 1);
   // auf den neuen Karten gedämpft: höchstens ein Klagegeist je Welle, Friedhof bleibt bei bis zu 3
-  for (let w = 9; w <= MAX_WAVES; w++) for (const id of ['ice', 'pirates', 'coast']) assert.equal(count(w, id), 1, `${id} Welle ${w}`);
+  for (let w = 9; w <= MAX_WAVES; w++) for (const id of WAIL_MAPS.filter((m) => m !== 'graveyard')) assert.equal(count(w, id), 1, `${id} Welle ${w}`);
   assert.equal(count(MAX_WAVES, 'graveyard'), 3);
 });
