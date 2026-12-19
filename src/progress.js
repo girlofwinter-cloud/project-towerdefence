@@ -50,6 +50,10 @@ export function markTowerBuilt(progress) {
   return true;
 }
 // B-329a: geführter Einstieg beendet oder übersprungen. Rückgabe wie markPlayed.
+// Tutorial gilt als vorbei, wenn es abgeschlossen ist oder schon eine Karte Sterne hat (alte Spielstände ohne Merker).
+export function tutorialPassed(progress) {
+  return progress.tutorialDone === true || Object.values(progress.maps ?? {}).some((m) => m.stars > 0);
+}
 export function markTutorialDone(progress) {
   if (progress.tutorialDone === true) return false;
   progress.tutorialDone = true;

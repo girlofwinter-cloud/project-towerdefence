@@ -17,7 +17,7 @@ import { unlockAudio, setSoundOn, setVolumes, playSound, updateMusic } from './a
 import { createKeyCode, createTapCode, loadSecretOpen, saveSecretOpen } from './secret.js';
 import { setEnemySkin, skinSet } from './skins.js';
 import { inSkinWindow, availableSkins, unlockSkinsForWin, nextSkin, chosenSkin, saveChosenSkin } from './skin-switch.js';
-import { setNightmareOpenAll, loadProgress, saveProgress, recordResult, isSiteOpen, newlyOpenedSites, isNightmareUnlocked, canEnterActTwo, actTwoTurnPending, markActTwoSeen, nightmareResultLines, nightmareProgress, mapProgress, starText, resultLines, siteStartMap, siteAfterResult, starsFor, MAP_ORDER, endlessProgress, endlessUnlocked, recordEndlessBadge, markPlayed, markTowerBuilt, towerHintVisible, markTutorialDone, markStorySeen, hasNightmareWin, markStoryDue } from './progress.js';
+import { setNightmareOpenAll, loadProgress, saveProgress, recordResult, isSiteOpen, newlyOpenedSites, isNightmareUnlocked, canEnterActTwo, actTwoTurnPending, markActTwoSeen, nightmareResultLines, nightmareProgress, mapProgress, starText, resultLines, siteStartMap, siteAfterResult, starsFor, MAP_ORDER, endlessProgress, endlessUnlocked, recordEndlessBadge, markPlayed, markTowerBuilt, towerHintVisible, markTutorialDone, tutorialPassed, markStorySeen, hasNightmareWin, markStoryDue } from './progress.js';
 import { dueStory } from './story-talk.js'; // B-311d
 import { saveRun, loadRun, clearRun, hasRun, markWaveStarted } from './endless-save.js';
 import { mountDailyCard } from './daily-card.js';
@@ -900,7 +900,7 @@ function dailyEvent(kind, value = 1) { // Tagesquest-Ereignis melden und speiche
 }
 if (!TEST_MODE) {
   const dailyCard = mountDailyCard($('start-screen'), { getProgress: () => progress, save: () => saveProgress(getStorage(), progress), today: dailyToday });
-  const showDaily = () => { if (!$('start-screen').hidden) dailyCard.show(); };
+  const showDaily = () => { if (!$('start-screen').hidden && tutorialPassed(progress)) dailyCard.show(); }; // neue Spieler erst nach dem Tutorial
   new MutationObserver(showDaily).observe($('start-screen'), { attributes: true, attributeFilter: ['hidden'] });
   showDaily();
 }

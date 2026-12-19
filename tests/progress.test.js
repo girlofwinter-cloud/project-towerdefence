@@ -943,3 +943,15 @@ test('B-363/B-364: Tagesserie und Quests speichern, laden und bereinigen', async
   assert.equal(sanitizeProgress({ maps: {} }).daily, undefined);
   assert.equal(sanitizeProgress({ daily: { last: 'kaputt', streak: 'x', seals: -1 } }).daily, undefined);
 });
+
+// Tageskarte erst nach dem Tutorial (Mensch 19.12.)
+import { tutorialPassed, emptyProgress as emptyProgressT, markTutorialDone as markTutT } from '../src/progress.js';
+test('tutorialPassed: neu nein, nach Tutorial ja, alter Stand mit Sternen ja', () => {
+  const p = emptyProgressT();
+  assert.equal(tutorialPassed(p), false);
+  markTutT(p);
+  assert.equal(tutorialPassed(p), true);
+  const old = emptyProgressT();
+  old.maps[Object.keys(old.maps)[0]] = { bestWave: 5, stars: 1 };
+  assert.equal(tutorialPassed(old), true);
+});
