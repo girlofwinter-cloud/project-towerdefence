@@ -362,9 +362,11 @@ export function drawTowerBadge(ctx, t, shown = t.level) {
   const k = towerScaleOf(t.type, level, fb);
   ctx.save();
   ctx.translate(t.x, t.y + FOOT);
-  ctx.scale(k, k);
   const shift = fb ? S.branch.badgeShiftB : 0;
-  ctx.translate(f.w / 2 + B.dx + shift, B.dy);
+  // Pfad B: Lage nach dem größeren Maßstab der Figur, Größe der Marke wie bei Pfad A
+  ctx.translate((f.w / 2 + B.dx + shift) * k, B.dy * k);
+  const kb = fb ? towerScaleOf(t.type, level) : k;
+  ctx.scale(kb, kb);
   ctx.beginPath();
   ctx.arc(0, 0, B.r - B.line / 2, 0, TWO_PI);
   ctx.fillStyle = B.colors[level - 1];

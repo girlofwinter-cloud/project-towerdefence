@@ -1652,3 +1652,7 @@ npm test: 1187 grün.
 - Neue Effekt-Einträge in `game.js` (nur Darstellung, nur Pfad B): `poisonCloud`, `knockRing`, `iceCount`, `pierceBeam`, `bolt.branch`, Gegnerfeld `poisonCap`. Tests in `tests/fx.test.js` und `tests/render.test.js`. Nicht umgesetzt: dicke Kanonenkugel, Rückflug des Ziels (Logik teleportiert).
 - B-362 Optik Schritt 3 (agent/stufe3-pfadwahl): Pfad B der Stufe 3 hat je Turm eine eigene Figur (src/figures-branch.js, Box 90 x 112, Maßstab towerScale3b); Pfad A unverändert (TOWER_SVG3). Aufsatz render-branch.js samt MASTER_FX.branch.over entfernt, Dauer-Effekte als idleB-Teile in der Figur (Blasen, Fahne, Herzschlag, Spulen, Bögen), Kanone B schlägt entlang des Rohrs zurück und spiegelt zum Ziel, Lanze schwenkt nur nach oben (lanceAim).
 - Tests: tests/render.test.js: die zwei Aufsatz-Zähltests (Aufsatz-Farben, Teilchen-Budget) ersetzt durch Figur-Tests (B-Figur nur Stufe 3 B, Größe/Grenzen, Lanze/Mündung, Rückstoß, kein Budget), da der Aufsatz absichtlich entfällt; tests/fx.test.js: idleB. Chip/Stufenmarke bei B um badgeShiftB nach rechts.
+
+## B-362 Pfad B gleich groß wie A (20.12.)
+- `towerScale3b` je Turm so gesetzt, dass die Höhe (Spitze bis Fußpunkt) gleich Pfad A ist (Pfeil 1,289, Kanone 1,044, Sniper 1,255, Blitz 1,388; Frost 1,321 nur Platzhalter bis zur neuen Figur). Stufenmarke: Lage nach B-Maßstab, Größe wie A.
+- Optik-Zähltest angepasst (render.test.js, B-362 Turmbild): Breitengrenze 2 -> 2,5 Kacheln, weil B-Figuren (Blitz ca. 97 px) jetzt breiter sind; Höhengrenzen unverändert.

@@ -2973,7 +2973,7 @@ test('B-362: Pfad B zeichnet seine eigene Figur nur an Stufe 3 B; A bleibt; redu
   assert.equal(towerBranchFig({ type: 'arrow', branch: 'b' }, 3), 'b');
 });
 
-test('B-362: Pfad B Turmbild bleibt in Größe und Grenzen (Breite höchstens 2 Kacheln samt Kontur, Fuß wie Stufe 1 und 2, Maßstab je Pfad)', async () => {
+test('B-362: Pfad B Turmbild bleibt in Größe und Grenzen (Breite höchstens 2,5 Kacheln samt Kontur, Fuß wie Stufe 1 und 2, Maßstab je Pfad)', async () => {
   const { towerFigure } = await import('../src/figures.js');
   const { towerScaleOf } = await import('../src/render-towers.js');
   for (const type of ['arrow', 'cannon', 'frost', 'sniper', 'lightning']) {
@@ -2983,7 +2983,7 @@ test('B-362: Pfad B Turmbild bleibt in Größe und Grenzen (Breite höchstens 2 
     assert.ok(Math.abs(k - FIGURE_STYLE.towerScale3b[type] * TILE / FIGURE_STYLE.unit) < 1e-9);
     assert.deepEqual([f.w, f.h], [90, 112], `${type}: Box 90 x 112`);
     const [x0, y0, x1, y1] = f.box;
-    assert.ok((x1 - x0) * k <= 2 * TILE, `${type}: Breite ${(x1 - x0) * k}`);
+    assert.ok((x1 - x0) * k <= 2.5 * TILE, `${type}: Breite ${(x1 - x0) * k}`);
     assert.ok(y1 - f.h <= 9, `${type}: Fuß: nur Schatten und Kontur unter dem Fußpunkt (${y1 - f.h})`);
     assert.ok(y0 >= -6, `${type}: Spitze nicht weit über dem Bild (${y0})`);
     assert.ok((f.h - y0) * k <= 2.6 * TILE, `${type}: Höhe ${(f.h - y0) * k}`);

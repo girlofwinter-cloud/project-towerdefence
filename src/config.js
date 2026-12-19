@@ -2134,7 +2134,8 @@ export const FIGURE_STYLE = {
   // B-173/B-174: Stufe 3 ist ein eigenes Gebäude (Box 80 x 140, docs/design/elemente/Tuerme-*.md)
   towerScale3: { arrow: 1.3, cannon: 1, frost: 1, sniper: 1, lightning: 1 },
   // B-362 Schritt 3: Pfad B hat je Turm eine eigene Stufe-3-Figur (Box 90 x 112, figures-branch.js), Maßstab je Typ
-  towerScale3b: { arrow: 1.15, cannon: 1, frost: 1.12, sniper: 1.05, lightning: 1.12 },
+  // Höhe der Figur (Spitze bis Fußpunkt) gleich der von Pfad A; Frost ist Platzhalter bis zur neuen Figur
+  towerScale3b: { arrow: 1.289, cannon: 1.044, frost: 1.321, sniper: 1.255, lightning: 1.388 },
   // Pfad B: Rückstoß des Rohrs der Belagerungskanone (Entwurfs-px, entlang des Rohrs); Lanze: Ruhewinkel im Bild und erlaubter Schwenk (rad, nur nach oben)
   recoilB: { cannon: 5, sniper: 3 },
   lanceB: { rest: -1.1317, min: -2.97, max: -0.17 },
