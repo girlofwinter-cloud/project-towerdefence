@@ -1284,9 +1284,12 @@ body.on-start:has(#start-screen.nightmare:not([hidden])) .top-buttons .rb { back
 #start-screen:is([data-size="quer"], [data-size="klein"]) .cos-open { width: var(--w-rb); padding: 0; }
 #start-screen:is([data-size="quer"], [data-size="klein"]) .cos-open .wt { display: none; }
 .world-score { position: absolute; right: var(--w-pad); top: var(--w-pad); display: flex; flex-direction: column; align-items: flex-end; gap: 6px; pointer-events: none; }
-#start-screen .world-score :is(.badge-count.badge-count, .world-nm) { display: flex; align-items: center; gap: calc(6px * var(--w-k)); width: auto; height: max(40px, var(--w-bar)); box-sizing: border-box; margin: 0;
+#start-screen .world-score :is(.badge-count.badge-count, .world-nm, .world-daily) { display: flex; align-items: center; gap: calc(6px * var(--w-k)); width: auto; height: max(40px, var(--w-bar)); box-sizing: border-box; margin: 0;
   padding: 0 calc(14px * var(--w-k)); border-radius: 999px; font: var(--w-stars)/1 var(--display); color: var(--cream); white-space: nowrap; }
-#start-screen .world-score .world-nm { height: 34px; font-size: 15px; }
+#start-screen .world-score :is(.world-nm, .world-daily) { height: 34px; font-size: 15px; }
+#start-screen .world-score .world-daily { background: var(--ink); }
+#start-screen .world-score .world-daily svg { width: 24px; height: 24px; }
+#daily-card .dc-rule { margin: 0 0 6px; font-size: 14px; font-weight: 700; color: var(--quest-progress); }
 #start-screen .world-score .world-nm[hidden] { display: none; }
 #start-screen .world-score svg { flex: none; }
 .world-banner { position: absolute; left: 50%; top: var(--w-pad); transform: translateX(-50%); margin: 0; height: var(--w-ribbon); box-sizing: border-box; display: flex; align-items: center;
@@ -1643,7 +1646,8 @@ body.tut-aktiv #message { display: none; }
 #daily-card .dc-days { font: 15px/1.1 var(--display); color: var(--ink); }
 #daily-card .dc-bname { font-size: 12px; }
 #daily-card .dc-pill.locked .dc-days, #daily-card .dc-pill.locked .dc-bname { opacity: .65; }
-#daily-card .dc-quests { grid-area: quests; list-style: none; display: grid; gap: 6px; }
+#daily-card .dc-qbox { grid-area: quests; }
+#daily-card .dc-quests { list-style: none; display: grid; gap: 6px; }
 #daily-card .dc-quests li { display: flex; align-items: center; gap: 10px; min-height: 44px; }
 #daily-card .dc-quests .chk { flex: none; box-sizing: border-box; width: 28px; height: 28px; display: grid; place-items: center; border: 3px solid var(--ink); border-radius: 50%; background: rgba(43,26,16,.08); color: var(--cream); font: 18px/1 var(--display); }
 #daily-card .dc-quests li.done .chk { background: var(--message-info); }
