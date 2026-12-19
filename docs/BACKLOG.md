@@ -105,3 +105,12 @@ Erledigte Einträge (`fertig`) liegen in `docs/archiv/BACKLOG-fertig.md`.
   - Zwei Knöpfe im Turm-Menü, Pfad am Turm sichtbar, Desktop und Handy lesbar (Screenshot, e2e nur wenn der Browser geht).
   - Keine Tests abgeschwächt, `npm test` grün.
 
+
+### B-366b: Tageskarte-Abzeichen einbauen (Design fertig, Mensch 19.12.)
+- Status: offen
+- Aufwand: L
+- Nacht: nein
+- Bearbeiter: claude (developer)
+- Freigabe: Mensch 19.12. (Weitermachen nach Zielbild-Abnahme); Annahmen aus dem Design: Wimpel an allen Turmtypen, Glühwürmchen auf Handy halbiert, Hero zeigt das nächste Abzeichen
+- Idee: B-366 nach Bauvorlage `docs/design/elemente/Tageskarte-Abzeichen.md` umsetzen: Abzeichen-Zeichencode aus `docs/design/export/tageskarte-abzeichen/daily-badge-art.mjs` nach `src/badge-art.js`, neue Tageskarte, Tagessiegel, vier Belohnungen als Kosmetik im "Aussehen"-Menü (`cosmetics.js`). Zielbild: https://claude.ai/artifact/79yuoHi9LTLH85W68RuJLd. In Teilen möglich (Abzeichen und Karte, dann je Belohnung).
+- Akzeptanzkriterien: wie B-366 plus Tests aus der Bauvorlage; Wimpelposition am echten Turm messen; Alva-Tageszeilen sind Vorschläge.

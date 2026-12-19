@@ -803,9 +803,11 @@ test('B-266 tabOffFor/newBelow: gewählte Karte wird ins Fenster geholt, Marke �
 });
 test('B-266/B-277 race: Albtraum-Knopf, Albtraum-Ansicht und Albtraum-Abzeichen wie andere Karten, nicht im Endlos-Modus', () => {
   const all = withActTwo({ maps: Object.fromEntries(MAP_ORDER.map((id) => [id, { bestWave: MAX_WAVES, stars: 3 }])) });
-  assert.equal(isNightmareUnlocked(all, 'race'), true); // Der Bonusort war schon in Akt I offen.
+  assert.equal(isNightmareUnlocked(all, 'race'), false); // Akt-I-Sterne öffnen den Bonus-Albtraum nicht mehr
+  const nmWins = Object.fromEntries(nightmareRoute().map(({ map }) => [map, { bestWave: MAX_WAVES, won: true }]));
+  assert.equal(isNightmareUnlocked({ ...all, nightmare: nmWins }, 'race'), true); // nach bonusAfter gewonnenen Albträumen
   assert.equal(isNightmareUnlocked({ maps: { race: { bestWave: MAX_WAVES, stars: 2 } } }, 'race'), false);
-  assert.equal(mapCards(all).find((c) => c.id === 'race').nightmare, true);
+  assert.equal(mapCards({ ...all, nightmare: nmWins }).find((c) => c.id === 'race').nightmare, true);
   assert.equal(mapCards(all, { allOpen: true }).find((c) => c.id === 'race').nightmare, true, 'auch auf der Testseite');
   assert.ok(NIGHTMARE_MAP_ORDER.includes('race'));
   assert.ok(mapSelectOptions({ testMode: true }).some((o) => o.mapId === 'race' && o.mode === 'nightmare'));

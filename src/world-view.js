@@ -46,7 +46,7 @@ export function worldView(progress, { allOpen = false, route = WORLD_ROUTE, act 
 function nightmareLock(progress, site, route, allOpen) {
   if (!NIGHTMARE_MAP_ORDER.includes(site.map)) return { tag: 'Kein Albtraum', line: `${MAPS[site.map].name} hat keinen Albtraum.` };
   if (!canEnterActTwo(progress, allOpen)) return { tag: 'Akt II gesperrt', line: 'Schließe den Hauptweg von Akt I ab und erlebe die Wende.' };
-  if (site.type === 'special') return { tag: 'Bonus gesperrt', line: `Öffnet nach ${site.bonusAfter} Siegen auf dem Hauptweg in Akt I.` };
+  if (site.type === 'special') return { tag: 'Bonus gesperrt', line: `Öffnet nach ${site.bonusAfter} gewonnenen Albträumen auf dem Hauptweg.` };
   const main = nightmareRoute(route);
   const previous = main[main.indexOf(site) - 1];
   return { tag: 'Noch im Fluchnebel', line: previous ? `Gewinne den Albtraum auf ${MAPS[previous.map].name}.` : 'Noch gesperrt.' };

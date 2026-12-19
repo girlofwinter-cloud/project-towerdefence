@@ -89,6 +89,7 @@ Format: `.claude/skills/design/bauvorlage-format.md`. Eine Zeile je Datei (Über
 
 | ID | Inhalt |
 |---|---|
+| Tageskarte-Abzeichen | (B-366): Laternen-Abzeichen Funke/Flamme/Leuchtfeuer/Mondlicht (erreicht/nächstes/gesperrt, 120/44), Wachssiegel, Tageskarte neu, vier Kosmetik-Belohnungen; export/tageskarte-abzeichen/, Fläche 79yuoHi9LTLH85W68RuJLd |
 | Albtraum-Abzeichen | (Runde 2): Medaille mit Oger-Kopf in Bronze, Silber, Gold, dazu offen und gesperrt, in den Größen 200, 120, 64, 44, 40, 3 |
 | Albtraum-Gold-Anzeige | (Runde 2): HUD-Chip mit der Gold-Bedingung der Karte, erfüllt oder verpasst, mit Aufblitzen, Meldung und Handy-Zeichen |
 | Albtraum-Kartenauswahl | (Runde 2): Startbildschirm mit Umschalter Normal/Albtraum, Kartenkarten mit Vorschau im Kartenstil, Abzeichen-Slots,  |
