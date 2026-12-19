@@ -925,3 +925,32 @@ B-344 bis B-351 sind unabhängige Doku-Aufträge für den Nachtlauf. B-352 bis B
 - Akzeptanzkriterien:
   - Systemanforderungen durch Messungen belegen, zugesagte Funktionen prüfen, Store- und Build-Freigabe dokumentieren. Preis, Konto und Veröffentlichung entscheidet der Mensch.
 
+
+### B-366: Tageskarte: Abzeichen mit echter Belohnung und Feinschliff (Mensch 19.12.)
+- Status: fertig (PR B-366b, 19.12.)
+- Aufwand: M
+- Nacht: nein
+- Bearbeiter: claude (designer, dann developer)
+- Freigabe: Mensch 19.12. (Abzeichen sollen "cool" sein, auch ohne Spielvorteil); alle vier Belohnungen unten gewählt (Mensch 19.12.)
+- Idee: Die vier Serien-Abzeichen (3, 7, 14, 30 Tage) werden gemalte Sammelstücke mit Kosmetik-Belohnung im "Aussehen"-Menü, nach dem Muster der Albtraum-Abzeichen (B-184/B-185: Medaille in Bronze, Silber, Gold, Belohnung Nacht-Look und goldene Türme). Keinerlei Spielvorteil.
+- Vorschlag Motiv (Lindenreich, schlicht): eine Laterne, die mit jeder Stufe mehr Licht bekommt: 3 Tage Funke (Bronze), 7 Tage Flamme (Silber), 14 Tage Leuchtfeuer (Gold), 30 Tage Mondlicht-Laterne (Mondsilber mit leichtem Glimmen). Medaillenrahmen und Band aus `src/badge-art.js` wiederverwenden (Index-ID statt neu prüfen), nur die Mitte neu.
+- Belohnungen (nur Optik, alle vier vom Menschen gewählt):
+  - 3 Tage: Alva begrüßt dich mit einer Tageszeile (Text, `alva-talk.js`).
+  - 7 Tage: Glühwürmchen schweben um die Türme und über der Weltkarte (vorhandene Partikel-Effekte, abschaltbar, "Weniger Bewegung" beachten).
+  - 14 Tage: Zierwimpel an den Türmen in wählbarer Farbe (Aussehen-Menü).
+  - 30 Tage: Mondlicht-Stimmung auf der Weltkarte (Laternen leuchten) und das Abzeichen glimmt neben dem Titel.
+- Feinschliff der Karte (aus dem Screenshot-Befund): Pillen werden die Abzeichen selbst (gesperrt als Silhouette, nächstes hervorgehoben, Beschriftung "Tage"); Quest-Kreise mit Häkchen beim Erfüllen deutlich; das Tagessiegel als gemaltes Siegel statt Zahl.
+- Hinweise: Optik und Zielbild zuerst über `/design` (Brief nicht nötig, Eckdaten stehen hier); Freischaltung aus `progress.daily.badges` (steht schon), Auswahl im "Aussehen"-Menü wie `cosmetics.js` (fehlender Eintrag = an). Nie Gold, Sterne, Schaden oder Kosten.
+- Akzeptanzkriterien:
+  - Abzeichen offen, gesperrt und je Stufe gezeichnet (Größen wie die Albtraum-Abzeichen), Desktop und 667x375 lesbar.
+  - Jede Belohnung ist im "Aussehen"-Menü an- und abschaltbar, Standard an; Test Freischaltung nach Serie.
+  - Alte Spielstände und `?tageskarte` unverändert; keine Test abgeschwächt, `npm test` und e2e grün.
+
+### B-366b: Tageskarte-Abzeichen einbauen (Design fertig, Mensch 19.12.)
+- Status: fertig (PR B-366b, 19.12.)
+- Aufwand: L
+- Nacht: nein
+- Bearbeiter: claude (developer)
+- Freigabe: Mensch 19.12. (Weitermachen nach Zielbild-Abnahme); Annahmen aus dem Design: Wimpel an allen Turmtypen, Glühwürmchen auf Handy halbiert, Hero zeigt das nächste Abzeichen
+- Idee: B-366 nach Bauvorlage `docs/design/elemente/Tageskarte-Abzeichen.md` umsetzen: Abzeichen-Zeichencode aus `docs/design/export/tageskarte-abzeichen/daily-badge-art.mjs` nach `src/badge-art.js`, neue Tageskarte, Tagessiegel, vier Belohnungen als Kosmetik im "Aussehen"-Menü (`cosmetics.js`). Zielbild: https://claude.ai/artifact/79yuoHi9LTLH85W68RuJLd. In Teilen möglich (Abzeichen und Karte, dann je Belohnung).
+- Akzeptanzkriterien: wie B-366 plus Tests aus der Bauvorlage; Wimpelposition am echten Turm messen; Alva-Tageszeilen sind Vorschläge.

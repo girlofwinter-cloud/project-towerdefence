@@ -1404,6 +1404,42 @@ test('Manta Bay: offen ab 6 gewonnenen Route-Orten, Schild bleibt links vom rech
   assert.equal(placeBox(worldLayout(1920, 1080), place).plateDx, 0, 'breites Fenster: Schild bleibt mittig');
 });
 
+test('B-366b: dailyBadgeSvg: Zustände, Größen, keine NaN, Funkeln nur groß', async () => {
+  const { dailyBadgeSvg, sealSvg } = await import('../src/badge-art.js');
+  for (const state of ['reached', 'next', 'locked']) for (let tier = 1; tier <= 4; tier++) for (const size of [120, 64, 44]) {
+    const svg = dailyBadgeSvg(size, tier, state, 'x');
+    assert.ok(!/NaN|undefined/.test(svg), `${state} ${tier} ${size}`);
+    assert.ok(svg.includes(`class="badge daily-badge t${tier} ${state}"`));
+    assert.ok(svg.includes(`width="${size}"`) && svg.includes('role="img"'));
+  }
+  assert.ok(dailyBadgeSvg(120, 4).includes('dl-glim'));
+  assert.ok(!dailyBadgeSvg(44, 4).includes('dl-glim'));
+  assert.ok(!dailyBadgeSvg(120, 2).includes('dl-glim'), 'Stufe 2 funkelt nicht');
+  assert.ok(dailyBadgeSvg(64, 1, 'next').includes('dl-next'));
+  assert.ok(!dailyBadgeSvg(64, 1, 'reached').includes('dl-next'));
+  assert.ok(dailyBadgeSvg(64, 1, 'locked').includes('stroke-dasharray'), 'gesperrt: gestrichelter Ring');
+  assert.ok(dailyBadgeSvg(64, 1).includes('aria-hidden') && !dailyBadgeSvg(64, 1, 'reached', 'Funke').includes('aria-hidden'), 'ohne Label versteckt, mit Label benannt');
+  assert.ok(sealSvg(44, true).includes('class="seal"') && sealSvg(44, false).includes('seal empty'));
+  assert.ok(!/NaN|undefined/.test(sealSvg(44) + sealSvg(44, false)));
+});
+
+test('B-366b: Menü Aussehen: vier Zeilen Tagesserie, gesperrt mit Tagen, Schalter und Wimpelfarbe', async () => {
+  const { dailyRows, cosmeticsHtml, toggleCosmetic, cosmeticsView } = await import('../src/screens.js');
+  const p = { maps: {}, daily: { streak: 14, badges: [3, 7, 14], seals: 0 } };
+  const rows = dailyRows(p);
+  assert.deepEqual(rows.map((r) => r.state), ['An', 'An', 'An', 'Gesperrt']);
+  assert.equal(rows[3].sub, 'Gesperrt: 30 Tage Tagesserie');
+  assert.equal(rows[2].pennant, 'rot');
+  const html = cosmeticsHtml({ ...cosmeticsView(p), daily: rows });
+  assert.equal((html.match(/data-key="daily:/g) || []).length, 4);
+  assert.equal((html.match(/class="cos-pen"/g) || []).length, 4, 'vier Wimpelfarben');
+  assert.ok(/data-key="daily:moonlight"[^>]*disabled/.test(html));
+  assert.equal(toggleCosmetic(p, 'daily:fireflies'), true);
+  assert.equal(dailyRows(p)[1].on, false);
+  assert.equal(toggleCosmetic(p, 'daily:moonlight'), false, 'gesperrt');
+  assert.equal(toggleCosmetic(p, 'daily:gibtsnicht'), false);
+});
+
 test('Akt I: Ort-Tafel hat auch mit allOpen keinen Albtraum-Knopf und keine Abzeichen-Ziele', () => {
   const card = cardView(emptyProgress(), 'meadow', { allOpen: true });
   assert.equal(card.nightmare, null);

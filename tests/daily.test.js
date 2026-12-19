@@ -228,3 +228,47 @@ test('Uhr weit vorne: heute wird nicht abgeholt, Serie bleibt unverändert (aktu
   assert.equal(claimDaily(d, '2026-12-19').ok, false);
   assert.equal(d.streak, 5);
 });
+
+// B-366b: Tageskarte mit nachgebautem DOM (nur innerHTML und Klick auf Abholen/Schließen)
+test('Tageskarte: Abzeichen-Zustände, Hero, Haken, Siegel und Banner', async () => {
+  const { mountDailyCard } = await import('../src/daily-card.js');
+  const el = { hidden: true, innerHTML: '', handlers: {}, setAttribute() {} };
+  el.querySelector = (sel) => {
+    const key = sel.slice(1);
+    if (!el.innerHTML.includes(`class="wbtn ${key === 'dc-claim' ? 'wbtn-gold dc-claim' : key}"`)) return null;
+    return { addEventListener: (_, fn) => { el.handlers[key] = fn; } };
+  };
+  globalThis.document = { createElement: () => el };
+  const progress = { daily: emptyDaily() };
+  const day = { d: '2026-12-01' };
+  const card = mountDailyCard({ appendChild() {} }, { getProgress: () => progress, save() {}, today: () => day.d });
+  card.show();
+  assert.equal(el.hidden, false);
+  assert.equal((el.innerHTML.match(/dc-pill locked/g) || []).length, 3, 'Serie 0: drei gesperrt');
+  assert.equal((el.innerHTML.match(/dc-pill next/g) || []).length, 1, 'genau ein nächstes');
+  assert.ok(el.innerHTML.includes('Noch 3 Tage bis zum Abzeichen Funke.'));
+  assert.ok(el.innerHTML.includes('class="seal empty"') && el.innerHTML.includes('×0'));
+  assert.ok(!el.innerHTML.includes('Neues Abzeichen'));
+  el.handlers['dc-claim']();
+  assert.equal(progress.daily.streak, 1);
+  assert.ok(el.innerHTML.includes('Heute abgeholt'));
+  progress.daily.seals = 2; // Siegel kommen aus Tagesquests
+  const cardS = mountDailyCard({ appendChild() {} }, { getProgress: () => progress, save() {}, today: () => day.d });
+  cardS.show();
+  assert.ok(el.innerHTML.includes('class="seal"') && el.innerHTML.includes('×2'));
+  // Serie 2 -> Abholen am dritten Tag bringt das Abzeichen Funke samt Banner
+  progress.daily.streak = 2; progress.daily.last = '2026-12-01'; day.d = '2026-12-02';
+  // Karte neu mounten (show() öffnet nur einmal je Karte)
+  const card2 = mountDailyCard({ appendChild() {} }, { getProgress: () => progress, save() {}, today: () => day.d });
+  card2.show();
+  el.handlers['dc-claim']();
+  assert.ok(el.innerHTML.includes('Neues Abzeichen: Funke!'));
+  assert.equal((el.innerHTML.match(/dc-pill reached/g) || []).length, 1);
+  // alle Abzeichen erreicht: Hero zeigt Mondlicht, kein "nächstes"
+  progress.daily.badges = [3, 7, 14, 30]; progress.daily.streak = 31;
+  const card3 = mountDailyCard({ appendChild() {} }, { getProgress: () => progress, save() {}, today: () => '2027-01-01' });
+  card3.show();
+  assert.ok(el.innerHTML.includes('Alle Abzeichen gesammelt. Euer Licht brennt.'));
+  assert.ok(!el.innerHTML.includes('dc-pill next'));
+  delete globalThis.document;
+});

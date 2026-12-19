@@ -1,13 +1,13 @@
 // Startbildschirm mit Kartenkarten und Spielende-Plakette (Stil 1, C5).
 // Reine Funktionen (mapCards, endView, starSvg) sind in Node testbar; mountStartScreen braucht das DOM
 // und wird nur von main.js aufgerufen. Fortschritt wird hier nur gelesen, nie gespeichert.
-import { MAPS, MAX_WAVES, maxWavesFor, ENDLESS, STAR_LIVES_SHARE, START_LIVES, VIEW_WIDTH, VIEW_HEIGHT, FRAME_MARGIN, SCREENS, MAP_BOOKS, MAP_BOOK_MAX, SHELF, XMAS_PROMO, BADGE_TIERS, GOLD_CONDITIONS, COSMETICS, TOWER_TYPES } from './config.js';
+import { MAPS, MAX_WAVES, maxWavesFor, ENDLESS, STAR_LIVES_SHARE, START_LIVES, VIEW_WIDTH, VIEW_HEIGHT, FRAME_MARGIN, SCREENS, MAP_BOOKS, MAP_BOOK_MAX, SHELF, XMAS_PROMO, BADGE_TIERS, GOLD_CONDITIONS, COSMETICS, TOWER_TYPES, DAILY_REWARDS, DAILY_BADGE_NAMES, PENNANT_COLORS } from './config.js';
 import { skinSet } from './skins.js';
 import { xmasPromoState, xmasDefsHtml, xmasShelfHtml, xmasPillHtml, xmasRibbonHtml, xmasRowLabel, XMAS_MEDAL_SVG } from './xmas-promo.js'; // B-306
 import { NM_WOOD_OF_MAP } from './nm-wood.js';
 import { MAP_ORDER, NIGHTMARE_MAP_ORDER, ENDLESS_MAP_ORDER, mapProgress, isUnlocked, bookIndexOf, chainNext, isBookUnlocked, missingForBook, isMapOpen, canEnterActTwo, isNightmareUnlocked, nightmareProgress, badgeCount, BADGE_MAX, endlessProgress, endlessUnlocked, endlessBadgeCount, nextEndlessMilestone } from './progress.js';
-import { isGoldTowersUnlocked, isNightUnlocked, goldMapsProgress, nightLookChosen, goldTowersChosen, setNightLook, setGoldTowers } from './cosmetics.js';
-import { badgeSvg, HORN_L, HORN_R, FACE, EYE_L, EYE_R } from './badge-art.js';
+import { isGoldTowersUnlocked, isNightUnlocked, goldMapsProgress, nightLookChosen, goldTowersChosen, setNightLook, setGoldTowers, isDailyRewardUnlocked, dailyRewardChosen, setDailyReward, pennantColor, setPennantColor } from './cosmetics.js';
+import { badgeSvg, dailyBadgeSvg, HORN_L, HORN_R, FACE, EYE_L, EYE_R } from './badge-art.js';
 import { createGame } from './game.js';
 import { drawTowerFigure, towerFootY } from './render-towers.js';
 import { buildPaintedSvg, rasterizePainted, paletteFor } from './render-painted.js';
@@ -1059,7 +1059,7 @@ export function mountStartScreen(root, opts) {
     const frame = (ms) => {
       if (root.hidden) return;
       const reduced = !!stillQuery?.matches;
-      drawWorldFx(ctx, layout, world, ms / 1000, { dpr, reduced, dissolve, cache, makeCanvas: () => document.createElement('canvas') });
+      drawWorldFx(ctx, layout, world, ms / 1000, { dpr, reduced, dissolve, cache, makeCanvas: () => document.createElement('canvas'), daily: opts.getDailyFx?.() });
       if (!reduced) raf = requestAnimationFrame(frame);
     };
     raf = requestAnimationFrame(frame);
@@ -1191,7 +1191,8 @@ export function mountStartScreen(root, opts) {
     const told = story;
     const done = storyDone;
     clearStory();
-    if (told.moment === 'turn') opts.onActTwoSeen?.();
+    if (told.moment === 'daily') opts.onDailyLineSeen?.(); // B-366b
+    else if (told.moment === 'turn') opts.onActTwoSeen?.();
     else if (told.moment !== 'read') opts.onStorySeen?.(told);
     done?.();
   }
@@ -1222,6 +1223,7 @@ export function mountStartScreen(root, opts) {
       else (cardEl.querySelector('.book-play:not(:disabled)') ?? placeBtn(selected))?.focus({ preventScroll: true });
     });
     else if (turn) showTurn();
+    else if (opts.storyAllowed?.()) tell(opts.dailyTalk?.(), () => placeBtn(selected)?.focus({ preventScroll: true })); // B-366b: Alvas Tageszeile
   }
   function hide() {
     clearStory();
@@ -1290,6 +1292,27 @@ export function cosmeticsView(progress) {
     done: prog.done, total: prog.total, progressText: `Gold auf ${prog.done} / ${prog.total} Karten` };
   return { night, gold };
 }
+// B-366b: Zeilen der Tagesserie (Belohnungen der Serien-Abzeichen, nur Optik). Gesperrt: Silhouette und Hinweis mit Tagen.
+export function dailyRows(progress) {
+  return DAILY_REWARDS.map((r, i) => {
+    const unlocked = isDailyRewardUnlocked(progress, r.key);
+    const on = unlocked && dailyRewardChosen(progress, r.key);
+    return { key: `daily:${r.key}`, rewardKey: r.key, tier: i + 1, title: r.name, unlocked, on,
+      state: unlocked ? (on ? 'An' : 'Aus') : 'Gesperrt',
+      sub: unlocked ? r.sub : `Gesperrt: ${r.at} Tage Tagesserie`,
+      label: `${r.name}, ${unlocked ? (on ? 'an' : 'aus') : 'gesperrt'}`,
+      pennant: r.key === 'pennant' && unlocked ? pennantColor(progress) : null };
+  });
+}
+function dailyRowHtml(r) {
+  const pens = r.pennant === null ? '' : `<span class="cos-pens" role="group" aria-label="Wimpelfarbe">${Object.entries(PENNANT_COLORS).map(([k, c]) =>
+    `<button type="button" class="cos-pen" data-pennant="${k}" aria-pressed="${r.pennant === k}" aria-label="${c.name}" style="background:${c.color}"></button>`).join('')}</span>`;
+  const badge = dailyBadgeSvg(44, r.tier, r.unlocked ? 'reached' : 'locked', `${DAILY_BADGE_NAMES[r.tier - 1]}, ${r.unlocked ? 'erreicht' : 'gesperrt'}`);
+  return `<div class="cos-row daily${r.unlocked ? '' : ' locked'}" data-row="${r.key}"><span class="cos-thumb daily-thumb">${badge}</span>`
+    + `<span class="cos-text"><span class="cos-name">${r.title}</span><span class="cos-sub">${r.sub}</span></span>${pens}`
+    + `<span class="cos-state">${r.state}</span>`
+    + `<button type="button" class="sw-daily" role="switch" data-key="${r.key}" aria-checked="${r.on}" aria-label="${r.label}"${r.unlocked ? '' : ' disabled'}><span class="knob"></span></button></div>`;
+}
 // Eine Zeile als HTML: Mini-Vorschau (Canvas, main/screens malt), Name mit Unterzeile, Zustandswort, Schalter rechts.
 // name: sichtbarer Name (beim Nacht-Look nur die Karte). Gesperrt: Schloss in Vorschau, Name und Schalter.
 function cosRowHtml(r, name) {
@@ -1332,6 +1355,7 @@ export function cosmeticsHtml(view) {
     + `<span class="cos-medals" aria-hidden="true">${medals}</span></div>`;
   return `<h3 class="cos-sec">${MOON_SEC(22)}${COSMETICS.night.name} je Karte</h3>${view.night.map((r) => cosRowHtml(r, MAPS[r.mapId].name)).join('')}`
     + `<h3 class="cos-sec">${MOON_SEC(22)}${COSMETICS.goldTowers.name}</h3>${cosRowHtml(g, COSMETICS.goldTowers.name)}${prog}`
+    + (view.daily ? `<h3 class="cos-sec">Tagesserie</h3>${view.daily.map(dailyRowHtml).join('')}` : '')
     + (view.skin ? skinSectionHtml(view.skin) : '');
 }
 // B-191: Vorschau rechts (ab 1200 px Breite) für eine Zeile (rein, testbar): Titel, Zustand, Beschriftungen und Freischalt-Kasten.
@@ -1353,6 +1377,10 @@ export function cosPreviewView(view, key) {
 }
 // Schalter umlegen (verändert progress); false, wenn gesperrt oder unbekannt.
 export function toggleCosmetic(progress, key) {
+  if (key.startsWith('daily:')) { // B-366b
+    const r = dailyRows(progress).find((x) => x.key === key);
+    return r ? setDailyReward(progress, r.rewardKey, !r.on) : false;
+  }
   const view = cosmeticsView(progress);
   if (key === 'gold') return setGoldTowers(progress, !view.gold.on);
   const r = view.night.find((x) => x.key === key);
@@ -1389,24 +1417,25 @@ export function mountCosmeticsMenu(root, opts) {
   let lastFocus = null;
   let selected = null; // B-191: gewählte Zeile (Vorschau rechts)
   function build() {
-    const focusedKey = document.activeElement?.closest?.('.sw')?.dataset.key;
+    const focusedKey = document.activeElement?.closest?.('.sw, .sw-daily')?.dataset.key;
     const view = cosmeticsView(opts.getProgress());
     const sk = opts.getSkin?.();
     view.skin = sk ? skinRowView(sk.avail, sk.choice) : null; // B-305
+    view.daily = dailyRows(opts.getProgress()); // B-366b
     const intro = root.querySelector('.cos-intro');
     if (intro) intro.textContent = view.skin ? 'Belohnungen aus dem Albtraum und Gegner-Skins. Nur Optik, keine Spielwerte.' : 'Belohnungen aus dem Albtraum. Nur Optik, keine Spielwerte.';
     body.innerHTML = cosmeticsHtml(view);
     for (const cv of body.querySelectorAll('canvas.cos-mini[data-map]')) paintThumb(cv, cv.dataset.map, { night: true });
     const goldCv = body.querySelector('canvas.cos-mini-gold');
     if (goldCv) paintTowers(goldCv, ['arrow'], true, goldCv.height - 6, 2.4);
-    if (focusedKey) body.querySelector(`.sw[data-key="${focusedKey}"]`)?.focus({ preventScroll: true });
+    if (focusedKey) body.querySelector(`:is(.sw, .sw-daily)[data-key="${focusedKey}"]`)?.focus({ preventScroll: true });
     select(selected ?? view.night[0].key, view);
   }
   // Zeile wählen: Rahmen und Vorschau rechts
   function select(key, view = cosmeticsView(opts.getProgress())) {
     selected = key;
     for (const row of body.querySelectorAll('.cos-row')) row.classList.toggle('chosen', row.dataset.row === key);
-    if (!preview || key === 'skin') return; // Skin-Zeile hat keine Vorschau, die letzte bleibt stehen
+    if (!preview || key === 'skin' || key.startsWith('daily:')) return; // Skin-Zeile hat keine Vorschau, die letzte bleibt stehen
     const v = cosPreviewView(view, key);
     preview.querySelector('.cp-title').textContent = v.title;
     const st = preview.querySelector('.cp-state');
@@ -1426,7 +1455,9 @@ export function mountCosmeticsMenu(root, opts) {
     }
   }
   body.addEventListener('click', (ev) => {
-    const sw = ev.target instanceof Element ? ev.target.closest('.sw') : null;
+    const pen = ev.target instanceof Element ? ev.target.closest('.cos-pen') : null; // B-366b: Wimpelfarbe
+    if (pen) { if (setPennantColor(opts.getProgress(), pen.dataset.pennant)) { opts.onChange(); build(); } return; }
+    const sw = ev.target instanceof Element ? ev.target.closest('.sw, .sw-daily') : null;
     const row = ev.target instanceof Element ? ev.target.closest('.cos-row') : null;
     if (row && !sw) { select(row.dataset.row); return; }
     if (!sw || sw.disabled) return;
@@ -1434,7 +1465,7 @@ export function mountCosmeticsMenu(root, opts) {
     if (toggleCosmetic(opts.getProgress(), sw.dataset.key)) { opts.onChange(); selected = sw.dataset.key; build(); }
   });
   body.addEventListener('focusin', (ev) => { // Tastatur: Fokus auf einem Schalter wählt seine Zeile
-    const sw = ev.target instanceof Element ? ev.target.closest('.sw') : null;
+    const sw = ev.target instanceof Element ? ev.target.closest('.sw, .sw-daily') : null;
     if (sw && sw.dataset.key !== selected) select(sw.dataset.key);
   });
   root.querySelector('.cos-close')?.addEventListener('click', close);

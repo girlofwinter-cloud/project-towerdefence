@@ -2003,7 +2003,7 @@ export const ALVA = { mood: 'besorgt', storageKey: 'td-alva', defaultOn: true,
   // Spielende (Textwahl): Sieg „knapp“ bis closeLives Leben; Niederlage früh bis earlyShare der Wellen, spät über lateShare
   end: { closeLives: 3, earlyShare: 1 / 3, lateShare: 2 / 3 },
   // B-311d Story-Tafeln: höchstens pageMax Zeichen je Seite (Sprachbox), Ausdruck je Anlass
-  story: { pageMax: 200, mood: { before: 'besorgt', after: 'jubelnd', read: 'freundlich' } },
+  story: { pageMax: 200, mood: { before: 'besorgt', after: 'jubelnd', read: 'freundlich', daily: 'freundlich' } },
   // B-332: Akt II, Alva fehlt von Anfang an bis zum Albtraum-Sieg auf until
   away: { until: 'volcano' } };
 // B-313: Erststart-Hinweis am Bauplatz (reine Optik, Maße in Canvas-px; fontCompact für Touch, dort ist der Canvas verkleinert)
@@ -3269,6 +3269,44 @@ export const ENEMY_BOOK = { columns: 3, rows: 3, portraitSize: 300, portraitFill
 // ---------- B-363/B-364: Tagesbelohnung und Tagesquests (nur Anerkennung, kein Spielvorteil) ----------
 // Meilenstein-Abzeichen der Tagesserie (Tage in Folge)
 export const MILESTONES = [3, 7, 14, 30];
+// B-366b: Aussehen der Serien-Abzeichen (Laterne mit wachsendem Licht) und des Tagessiegels, nur Optik.
+// Namen je Stufe (Index = Stufe - 1, passend zu MILESTONES); Farben = Tokens badge-*, seal-*, siehe Bauvorlage Tageskarte-Abzeichen
+// Tageskarte: Größen (px) je Layout [breit, schmal]; schmal gilt bis narrowMax Breite (Handy, zwei Spalten)
+export const DAILY_CARD = { narrowMax: 700, hero: [120, 84], pill: [64, 44], seal: [44, 40] };
+// B-366b Teil 2: Kosmetik-Belohnungen der Tagesserie (nur Aussehen, kein Spielvorteil). at = Serienstufe (MILESTONES),
+// frei, sobald progress.daily.badges sie enthält. Wimpelfarbe: Rot = flag-red, Blau/Gold = pennant-*, Grün = message-info.
+export const DAILY_REWARDS = [
+  { at: MILESTONES[0], key: 'alva', name: 'Alvas Tageszeile', sub: 'Alva begrüßt dich einmal am Tag' },
+  { at: MILESTONES[1], key: 'fireflies', name: 'Glühwürmchen', sub: 'Leises Leuchten um Türme und Weltkarte' },
+  { at: MILESTONES[2], key: 'pennant', name: 'Zierwimpel', sub: 'Ein Wimpel an jedem Turm, Farbe wählbar' },
+  { at: MILESTONES[3], key: 'moonlight', name: 'Mondlicht', sub: 'Laternen leuchten auf der Weltkarte' },
+];
+export const PENNANT_COLORS = { rot: { name: 'Rot', color: '#c4452f' }, blau: { name: 'Blau', color: '#3f7fbf' }, gruen: { name: 'Grün', color: '#4f8a34' }, gold: { name: 'Gold', color: '#e0a31c' } };
+export const PENNANT_DEFAULT = 'rot';
+// Alvas Tageszeilen (Auswahl nach Datum)
+export const DAILY_ALVA_LINES = [
+  'Guten Morgen, Wächter. Das Lindenreich hat Euch vermisst.',
+  'Die Laternen brennen heller, seit Ihr da seid.',
+  'Heute spüre ich Meteore in der Luft.',
+];
+// Bewegung und Maße der Belohnungen (Werte aus tageskarte-abzeichen-motion.json, Maße in Spiel- bzw. Karten-px). Zeiten in s.
+export const DAILY_FX = {
+  fireflies: { towers: 10, world: 8, compactFactor: 0.5, radius: [2, 3.5], core: '#fff6a8', glow: '255,212,90', glowAlpha: 0.55, glowScale: 5,
+    float: [10, 24], period: [5, 9], blink: [1.6, 3.2], alphaMax: 0.9, still: 0.7, orbit: [18, 46], lift: 22 },
+  pennant: { pole: 24, flagW: 22, flagH: 16, poleWidth: 3, flagWidth: 2.4, sway: 2.4, deg: 5, ink: '#2b1a10' },
+  moon: { tint: '207,230,255', tintAlpha: 0.12, lamp: '255,246,168', lampAlpha: 0.85, lampR: 22, lampDy: -26, pulse: 3.0, pulseDepth: 0.15 },
+};
+export const DAILY_BADGE_NAMES = ['Funke', 'Flamme', 'Leuchtfeuer', 'Mondlicht'];
+export const DAILY_BADGE_STYLE = {
+  ink: '#2b1a10', ribbon: '#c4452f', cream: '#fff3d2', muted: '#e8d3a8', // ink, flag-red, cream, muted
+  rim: [['#f0b47a', '#8a4f24'], ['#ffffff', '#8f9aa6'], ['#ffe27a', '#e08a1c'], ['#f4f8ff', '#7f93b8']], // badge-bronze, badge-silver, gold-light->gold-btn-b, badge-moon
+  night: [['#4a2e1c', '#2b1a10'], ['#4a2e1c', '#2b1a10'], ['#523117', '#2b1a10'], ['#2f3d63', '#141c33']], // badge-night-a, Stufe 4 badge-moon-night
+  flame: ['#ffb347', '#ff9a2a', '#ffd45a', '#cfe6ff'], core: ['#fff3c0', '#ffe27a', '#fff6a8', '#ffffff'], // badge-flame-1..4, badge-flame-core-1..4
+  nextRing: '#ffd45a', lockedMetal: '#6f6050', // gold-btn-a, badge-locked-metal
+  nextDisc: '#6e5a45', nextMetal: '#9a8a76', nextGlass: '#1d120a', // Zustand "nächstes": Scheibe, Metall, Glas
+  moon: '#f4f8ff', star: '#fff6a8', // Mondsichel/Glimmen, Stern (bolt)
+  waxA: '#e8644a', waxB: '#8a2a1a', waxShine: '#ff9a82', sealFlame: '#ffe27a', sealEmpty: '#8a6a4a', // seal-wax-a/-b, Siegel
+};
 // Tageszahlen werden in Blöcken dieser Länge gezählt; je Block wird ein verpasster Tag verziehen
 export const DAILY_GRACE_BLOCK_DAYS = 7;
 // Je Tag so viele Ziele aus DAILY_QUESTS (Auswahl deterministisch aus dem Datum)

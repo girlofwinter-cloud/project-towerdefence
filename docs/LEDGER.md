@@ -1613,6 +1613,12 @@ npm test: 1187 grün.
 ## 2026-12-19 · Englisch zurückgestellt (orchestrator)
 - Mensch: Englisch erstmal nicht. B-338a bis B-338d auf `zurückgestellt`, `Nacht: nein`. Nur Doku.
 
+## 2026-12-19 · B-366 Tageskarte-Abzeichen (orchestrator)
+- Backlog-Eintrag B-366: Serien-Abzeichen als gemalte Laterne mit Kosmetik-Belohnungen (Vorschläge, Mensch wählt) und Kartenfeinschliff. `Nacht: nein`, daher nur lokal auf `agent/sammel` (Sammel-PR-Regel). Nur Doku.
+
+## 2026-12-19 · B-366 Designer-Auftrag vorbereitet (orchestrator)
+- Auftrag für den designer liegt in `docs/design/briefs/B-366-auftrag-designer.md` (Ist-Screenshots daneben). designer noch NICHT gestartet (Sitzungswechsel). Weiter mit `/design B-366` und diesem Auftrag.
+- `agent/sammel` ist lokal, noch nicht gepusht (Mensch: warten). Nur Doku.
 ### 2026-12-19 – B-336 Gegnerbuch (agent/b336-gegnerbuch)
 - Rollen orchestrator, designer, developer, tester, reviewer. Grillme-Brief bestätigt, klickbarer Entwurf im privaten Design Studio. Im Spiel öffnet ein dezentes Buchsymbol unten rechts Alvas Feldbuch.
 - Tests: npm test 1236/1236, gezielte e2e 7/7. Aktwähler, lange Texte und Speichermigration geprüft. Review-Befunde nachgebessert.
@@ -1621,6 +1627,9 @@ npm test: 1187 grün.
 ## 2026-12-19 · B-366 Zielbild fertig (orchestrator, designer)
 - designer lieferte Zielbild (Artefakt 79yuoHi9LTLH85W68RuJLd, Runde 2 mit kräftigerer Gesperrt-Silhouette), Bauvorlage, Export nach `docs/design/export/tageskarte-abzeichen/`. 19 neue Farb-Tokens in `docs/design/system/`, Index-Zeile, Backlog B-366b (Einbau). Nur Doku, lokal auf `agent/sammel`.
 
+## 2026-12-19 · B-366/B-366b Tageskarte-Abzeichen (orchestrator, developer, tester, reviewer)
+- Teil 1: Laternen-Abzeichen, Wachssiegel, neue Tageskarte. Teil 2: vier Belohnungen (Alva-Tageszeile, Glühwürmchen, Zierwimpel, Mondlicht) im Aussehen-Menü, nur Optik. Reviewer APPROVE; tester fand zwei e2e-Specs (kosmetik) zählten die neuen Schalter mit, Fix im Code (`sw-daily`), Specs unverändert.
+- npm test 1267 grün (1 bekannter todo), e2e 208/208. Abweichung Handy: Karte 555 statt 610 px (Knöpfe oben rechts). Flackern/Glimmen des Mondlicht-Abzeichens nicht gebaut (optional). Merge durch Mensch (neue Effekte).
 - Albtraum-Freischaltung Bonus-Orte (race, manta): Albtraum öffnet in Akt II erst nach `bonusAfter` gewonnenen Albträumen des Hauptwegs (oder eigenem Sieg), nicht mehr durch Akt-I-Sterne (`isNightmareUnlocked`, Sperrtext in `world-view.js`).
 - Tests: neuer Test in `act-two.test.js`; zwei Tests (`act-two`, `screens` race) auf die neue Regel umgestellt (Mensch hat die Regel am 19.12. freigegeben). `npm test` 1259 grün.
 - Offen: Albtraum-Reste im Kartenbuch-Code (`screens.js`, Texte "Öffnet den Albtraum") und Knopf auf der Akt-I-Tafel (nur Testcode) bleiben.
