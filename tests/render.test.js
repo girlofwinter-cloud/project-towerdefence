@@ -2929,3 +2929,86 @@ test('B-362: Stufe 3 zeichnet Fußring und Chip A/B in Pfadfarbe, Stufe 2 nichts
     assert.deepEqual(lo.text, ['2']);
   }
 });
+
+// B-362 Schritt 2: Aufsatz Pfad B (nur Stufe 3, nur B), bleibt bei reduced motion und gelähmt, Teilchen im Budget
+test('B-362: Aufsatz Pfad B nur an Stufe 3 B; bleibt bei reduced motion und gelähmt', async () => {
+  const { drawTowerFigure } = await import('../src/render-towers.js');
+  const { beginMasterFx } = await import('../src/render-master.js');
+  // Merkmal je Typ: Farbe einer Aufsatz-Füllung bzw. Ellipse des ersten Rings
+  const mark = { arrow: ['fill', '#e4f6d8'], cannon: ['fill', '#6b717f'], frost: ['fill', '#bfeaf8'], lightning: ['fill', '#ffb3ec'], sniper: ['ellipse', 8] };
+  const has = (t, level, reduced = false) => {
+    const m = mockCtx();
+    const hits = { fill: new Set(), ellipse: new Set() };
+    const ctx = new Proxy(m.ctx, {
+      get: (o, k) => (typeof o[k] === 'function' ? (...a) => {
+        if (k === 'fill' && typeof m.props.fillStyle === 'string') hits.fill.add(m.props.fillStyle.toLowerCase());
+        if (k === 'ellipse') hits.ellipse.add(a[2]);
+        return o[k](...a);
+      } : o[k]),
+      set: (o, k, v) => { o[k] = v; return true; },
+    });
+    ctx.canvas = { width: 100, height: 100 };
+    beginMasterFx({ towers: [], enemies: [] });
+    drawTowerFigure(ctx, t, 0, 1.3, reduced, level);
+    assert.equal(m.depth, 0);
+    const [kind, v] = mark[t.type];
+    return hits[kind].has(v);
+  };
+  for (const type of Object.keys(mark)) {
+    const base = { type, x: 100, y: 100, level: 3, cooldown: 0, angle: 0 };
+    assert.equal(has({ ...base, branch: 'b' }, 3), true, `${type}: B zeigt den Aufsatz`);
+    assert.equal(has({ ...base, branch: 'b' }, 3, true), true, `${type}: reduced motion: Aufsatz bleibt`);
+    assert.equal(has({ ...base, branch: 'b', stunned: 2 }, 3), true, `${type}: gelähmt: Aufsatz bleibt`);
+    assert.equal(has({ ...base, branch: 'a' }, 3), false, `${type}: A ohne Aufsatz`);
+    assert.equal(has({ ...base, level: 2, branch: 'b' }, 2), false, `${type}: Stufe 2 ohne Aufsatz`);
+  }
+});
+
+test('B-362: Aufsatz Pfad B bleibt im Turmbild (Sniper-Ringe nicht über den oberen Rand), Teilchen höchstens maxParticles', async () => {
+  const { drawBranchPart } = await import('../src/render-branch.js');
+  const { beginMasterFx, masterBudgetLeft } = await import('../src/render-master.js');
+  const { MASTER_FX } = await import('../src/config.js');
+  // Turmbild 88 x 128: Fußpunkt y = 107,4; alle Punkte der Zeichenaufrufe liegen darin (Rand 0,2 Kachel erlaubt)
+  const lim = 0.2 * TILE;
+  const types = ['arrow', 'cannon', 'frost', 'sniper', 'lightning'];
+  for (const type of types) {
+    const pts = [];
+    const m = mockCtx();
+    let ox = 0, oy = 0;
+    const stack = [];
+    const ctx = new Proxy(m.ctx, {
+      get: (o, k) => (typeof o[k] === 'function' ? (...a) => {
+        if (k === 'translate') { ox += a[0]; oy += a[1]; }
+        if (k === 'save') stack.push([ox, oy]);
+        if (k === 'restore') [ox, oy] = stack.pop();
+        if (k === 'ellipse' || k === 'arc') pts.push([ox + a[0], oy + a[1], a[2], k === 'ellipse' ? a[3] : a[2]]);
+        return o[k](...a);
+      } : o[k]),
+      set: (o, k, v) => { o[k] = v; return true; },
+    });
+    beginMasterFx({ towers: [], enemies: [] });
+    // Endbild (reduced motion): der Aufsatz selbst liegt ganz im Turmbild; laufende Teilchen steigen blass darüber hinaus
+    ox = 0; oy = 0;
+    drawBranchPart(ctx, { type, x: 44, y: 0 }, 107.4, 0, true);
+    for (const [x, y, rx, ry] of pts) assert.ok(y - ry >= -lim, `${type}: Aufsatz über dem oberen Rand (y ${y - ry})`);
+    for (const time of [0, 0.4, 0.9, 1.3, 1.7]) { ox = 0; oy = 0; drawBranchPart(ctx, { type, x: 44, y: 0 }, 107.4, time, false); }
+    for (const [x, y, rx, ry] of pts) {
+      assert.ok(x - rx >= -lim - 40 && x + rx <= 88 + lim + 40, `${type}: Teil seitlich weit draußen`);
+    }
+  }
+  // 60 Türme Pfad B: das Budget reicht nur für maxParticles, danach bleibt der Aufsatz, die Teilchen entfallen
+  const m = mockCtx();
+  m.ctx.canvas = { width: 100, height: 100 };
+  beginMasterFx({ towers: [], enemies: [] });
+  for (let i = 0; i < 60; i++) drawBranchPart(m.ctx, { type: types[i % 5], x: 44 + i, y: 0 }, 107.4, 0.7, false);
+  assert.equal(masterBudgetLeft(), 0);
+  assert.equal(m.depth, 0);
+  // 20 Türme: Verbrauch bleibt unter der Obergrenze
+  beginMasterFx({ towers: [], enemies: [] });
+  for (let i = 0; i < 20; i++) drawBranchPart(m.ctx, { type: types[i % 5], x: 44 + i, y: 0 }, 107.4, 0.7, false);
+  assert.ok(masterBudgetLeft() > 0 && masterBudgetLeft() < MASTER_FX.maxParticles);
+  // reduced motion: keine Teilchen verbraucht
+  beginMasterFx({ towers: [], enemies: [] });
+  for (const type of types) drawBranchPart(m.ctx, { type, x: 44, y: 0 }, 107.4, 0.7, true);
+  assert.equal(masterBudgetLeft(), MASTER_FX.maxParticles);
+});

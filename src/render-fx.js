@@ -478,7 +478,7 @@ export function drawEffectOver(ctx, e, reducedMotion = false, wailGlow = ENEMY_S
     ctx.fillStyle = `rgba(${CHILL.rgb},${CHILL.alpha * a})`;
     ctx.fillRect(0, 0, WIDTH, HEIGHT);
   } else if (e.kind === 'bolt') {
-    drawBolt(ctx, e, a);
+    if (e.branch !== 'b') drawBolt(ctx, e, a); // B-362: Kettenblitz Pfad B zeichnet render-master.js
   } else if (e.kind === 'dodge') {
     drawDodge(ctx, e, reducedMotion);
   } else if (e.kind === 'explosion' && e.meteor) {

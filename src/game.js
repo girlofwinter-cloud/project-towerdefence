@@ -1314,6 +1314,7 @@ function addPoison(state, e, poison) {
   e.poisonStacks = Math.min(poison.maxStacks, (active ? e.poisonStacks : 0) + 1);
   e.poisonDps = active ? Math.max(e.poisonDps || 0, poison.dps) : poison.dps;
   e.poisonUntil = state.time + poison.duration;
+  e.poisonCap = poison.maxStacks; // B-362: nur Darstellung (Dosenpunkte bis 5 bei Pfad B)
 }
 
 // Geschoss eines Turms auf target; factor skaliert den Schaden (Nebenziele beim Mehrfachschuss).
@@ -1403,7 +1404,7 @@ function lightningStrike(state, tower, stats, target) {
     if (extra > 0 && e.hp > 0) damage(state, e, { damage: extra, breaker: true, ignoreArmor: true }, true); // Überladung ohne Rüstung
     breakArmor(state, e);
   });
-  state.effects.push({ kind: 'bolt', points, master: !!masterOf(tower), ttl: stats.boltDuration, max: stats.boltDuration });
+  state.effects.push({ kind: 'bolt', points, master: !!masterOf(tower), branch: tower.level >= MAX_LEVEL && tower.branch === 'b' ? 'b' : 'a', ttl: stats.boltDuration, max: stats.boltDuration }); // B-362: branch nur Darstellung
 }
 
 function projectilesStep(state, dt) {
@@ -1466,7 +1467,19 @@ export function pierceLine(state, p, target, m) {
     if (along > 0 && along <= m.pierceLength * TILE && across <= m.pierceWidth * TILE) found.push({ e, along });
   }
   found.sort((a, b) => a.along - b.along);
-  for (const { e } of found.slice(0, m.pierce - 1)) damage(state, e, { ...p, damage: p.damage * m.pierceShare }, true);
+  const hits = found.slice(0, m.pierce - 1);
+  for (const { e } of hits) damage(state, e, { ...p, damage: p.damage * m.pierceShare }, true);
+  // B-362: Strahl und Ringe je getroffenem Gegner (nur Darstellung): Ende = letzter Treffer, sonst Ende der Linie
+  const ex = hits.length ? hits[hits.length - 1].e : null;
+  const pl = MASTER_FX.branch.hit.pierce.life;
+  state.effects.push({
+    kind: 'pierceBeam', towerId: tower.id,
+    x: target.x, y: target.y,
+    endX: ex ? ex.x : target.x, endY: ex ? ex.y : target.y,
+    dirX: ux, dirY: uy,
+    hits: [{ x: target.x, y: target.y }, ...hits.map(({ e }) => ({ x: e.x, y: e.y }))],
+    ttl: pl, max: pl,
+  });
 }
 
 function hit(state, p, target) {
@@ -1493,7 +1506,11 @@ function hit(state, p, target) {
   } else if (target && !dodged) {
     const shelled = target.shell > 0; // B-257: die Schale fängt auch das Gift ab
     damage(state, target, p, true);
-    if (p.poison && !shelled) addPoison(state, target, p.poison);
+    if (p.poison && !shelled) {
+      addPoison(state, target, p.poison);
+      // B-362: Giftwolke am Ziel (nur Darstellung, Pfad B)
+      if (state.towers.find((t) => t.id === p.towerId)?.branch === 'b') state.effects.push({ kind: 'poisonCloud', x: target.x, y: target.y, ttl: MASTER_FX.branch.hit.poison.life, max: MASTER_FX.branch.hit.poison.life });
+    }
     if (p.master?.multiTargets) {
       // B-173: Treffer-Stern des Mehrfachschusses (nur Darstellung)
       const life = MASTER_FX.multishot.starLife;
@@ -1503,7 +1520,14 @@ function hit(state, p, target) {
     if (tower) {
       tower.hitCount = (tower.hitCount || 0) + 1;
       // B-170: Treffer zählt auch bei Glutlingen, eingefroren werden sie aber nicht
-      if (tower.hitCount % p.freezeEvery === 0 && !isBoss(target) && !isSlowImmune(target)) target.frozenUntil = state.time + p.freezeDuration;
+      const third = tower.hitCount % p.freezeEvery === 0;
+      if (third && !isBoss(target) && !isSlowImmune(target)) target.frozenUntil = state.time + p.freezeDuration;
+      // B-362: Zähl-Rauten und Eiskäfig am Ziel (nur Darstellung)
+      if (tower.branch === 'b') {
+        const cage = third && state.time < (target.frozenUntil || 0);
+        const life = cage ? p.freezeDuration : MASTER_FX.branch.hit.cage.life;
+        state.effects.push({ kind: 'iceCount', x: target.x, y: target.y, n: third ? p.freezeEvery : tower.hitCount % p.freezeEvery, of: p.freezeEvery, cage, ttl: life, max: life });
+      }
     }
     const m = p.master;
     if (m?.pierce) pierceLine(state, p, target, m);
@@ -1545,8 +1569,13 @@ function knockBack(state, e, p) {
   if (state.time < (e.knockUntil || 0)) return; // Schutzzeit: kein Dauer-Zurückwerfen
   e.knockUntil = state.time + p.knockbackCooldown;
   const amount = p.knockback * (isBoss(e) ? p.bossKnockbackFactor : 1);
+  const fromX = e.x, fromY = e.y;
   e.dist = Math.max(0, e.dist - amount);
   const pt = pointAt(enemyPath(state, e), e.dist);
+  if (state.towers.find((t) => t.id === p.towerId)?.branch === 'b') { // B-362: Stoßring am Einschlag der Belagerungskanone (nur Darstellung)
+    const kl = MASTER_FX.branch.hit.knock.life;
+    state.effects.push({ kind: 'knockRing', x: fromX, y: fromY, toX: pt.x, toY: pt.y, ttl: kl, max: kl });
+  }
   e.x = pt.x;
   e.y = pt.y;
   updateHidden(state, e); // B-282: zurück in den Tunnel geworfen

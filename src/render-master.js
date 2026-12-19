@@ -5,7 +5,7 @@
 // Transparenz nur über globalAlpha innerhalb von save/restore.
 import { MASTER_FX as M, TILE, TOWER_TYPES, ENEMY_TYPES, ENEMY_STYLE, FIGURE_STYLE as S, isBoss, POISON_FX } from './config.js';
 import { enemyFigure } from './figures.js';
-import { towerMuzzle, figurePoint, towerFootY, towerScaleOf } from './render-towers.js';
+import { towerMuzzle, figurePoint, towerFootY, towerScaleOf, branchOf } from './render-towers.js';
 import { enemyFootY } from './render-enemies.js';
 import { takeBudget, trailTail, hash01, shownLevel } from './tower-fx.js';
 import { fxBudget as budget, beginPoisonFx, drawHealBlocked, drawNetTorn, netTornAlpha } from './render-poison.js';
@@ -14,7 +14,7 @@ import { drawShieldBreak, shieldBreakAge, drawArmorBroken } from './render-shiel
 
 const TWO_PI = Math.PI * 2;
 const U = TILE / S.unit;
-const BF = M.branch, A = M.ascend, MS = M.multishot, ST = M.storm, SB = M.shieldBreak, BU = M.burn, IC = M.iceFloor, MK = M.mark, NT = M.net;
+const BF = M.branch, H = M.branch.hit, A = M.ascend, MS = M.multishot, ST = M.storm, SB = M.shieldBreak, BU = M.burn, IC = M.iceFloor, MK = M.mark, NT = M.net;
 const pt = [0, 0];
 const towerById = new Map();
 const enemyById = new Map();
@@ -23,6 +23,7 @@ const clamp01 = (v) => (v > 0 ? (v < 1 ? v : 1) : 0);
 const ageOf = (e) => (Number.isFinite(e.max - e.ttl) ? Math.max(0, e.max - e.ttl) : 0);
 const ok = (...v) => v.every(Number.isFinite);
 const P_BLOCK_ABOVE = POISON_FX.block.above;
+const P_DOSE_RING = POISON_FX.bubbles.r.length; // so viele Dosen zeigt der Bodenring; mehr (Pfad B) zeigen die Dosenpunkte
 // 4-Spitzen-Stern der Bauvorlage: Spitzen r, Innenpunkte 0,25 r auf den Diagonalen
 const star4 = (ctx, x, y, r) => starPath(ctx, x, y, r, r * 0.354, 4, -Math.PI / 2);
 
@@ -111,6 +112,11 @@ export function drawMasterOver(ctx, state, reduced = false) {
     else if (e.kind === 'multiHit' && !reduced) drawMultiHit(ctx, e);
     else if (e.kind === 'ascend') drawAscend(ctx, e, reduced);
     else if (e.kind === 'healBlocked' || e.kind === 'netTorn') drawEnemyMark(ctx, e, reduced); // B-257
+    else if (e.kind === 'poisonCloud') drawPoisonCloud(ctx, e, reduced); // B-362 Pfad B
+    else if (e.kind === 'iceCount') { if (e.cage) drawIceCage(ctx, e, reduced); drawIceCount(ctx, e); }
+    else if (e.kind === 'knockRing') drawKnockRing(ctx, e, reduced);
+    else if (e.kind === 'pierceBeam') drawPierceBeam(ctx, e, reduced);
+    else if (e.kind === 'bolt' && e.branch === 'b') drawChainBolt(ctx, e, reduced);
   }
   for (const t of state.towers || []) if (t && t.type === 'arrow' && displayLevel(state, t) >= 3) drawNetCharge(ctx, t, time, reduced);
   drawAimBeams(ctx, state, reduced);
@@ -121,10 +127,12 @@ export function drawMasterOver(ctx, state, reduced = false) {
     if (!flying(e)) for (const g of grounds) if (g && g.kind === 'fire' && inside(e, g)) { burning = true; break; }
     const marked = time < (e.markedUntil || 0);
     const broken = time < (e.armorBrokenUntil || 0); // B-258 Rüstung gebrochen
-    if (!burning && !marked && !broken) continue;
+    const doses = e.poisonCap > P_DOSE_RING && e.poisonStacks > 0 && time < (e.poisonUntil || 0) ? Math.min(e.poisonStacks, H.poison.dots) : 0; // B-362: Pfad B bis 5 Dosen
+    if (!burning && !marked && !broken && !doses) continue;
     const m = enemyMetrics(e);
     if (!m) continue;
     const above = marked ? MK.arrow[1] + MK.arrowGap : 0;
+    if (doses) drawPoisonDots(ctx, e.x, m.bar - H.poison.dotAbove - above, doses);
     if (marked) drawMark(ctx, e, m, time, reduced);
     if (burning && takeBudget(budget, 1)) drawEnemyFlame(ctx, e.x, m.bar - BU.enemyFlame - above, time, reduced, e.id || 0);
     if (broken) drawArmorBroken(ctx, e.x + (burning ? SB.armorMark.size[0] : 0), m.bar - SB.armorMark.lift - above, e.armorBrokenUntil - time, reduced);
@@ -161,6 +169,12 @@ export function drawMasterTrails(ctx, state, reduced = false) {
       line(ctx, tail[0], tail[1], p.x, p.y, MS.ink, w + 1);
       if (!p.side && !reduced) line(ctx, tail[0], tail[1], p.x, p.y, MS.glow, MS.w[1]);
       line(ctx, tail[0], tail[1], p.x, p.y, p.side ? MS.side : MS.main, w);
+    } else if (p.poison && branchOf(t) === 'b') { // B-362: grüne Spur des Giftmeisters von der Ballista-Spitze
+      figurePoint(t, 3, MS.muzzle[0], MS.muzzle[1], pt);
+      const tail = trailTail(pt[0], pt[1], p.x, p.y, p.tx, p.ty, MS.trailShare, MS.trailMin);
+      if (!tail) continue;
+      line(ctx, tail[0], tail[1], p.x, p.y, MS.ink, H.poison.trail.inkW);
+      line(ctx, tail[0], tail[1], p.x, p.y, S.branch.colors.arrow, H.poison.trail.w);
     } else if (p.master.markDuration) {
       towerMuzzle(t, 3, pt);
       // B-259: roter Laser (Schein, kräftig rot, heller Kern)
@@ -843,4 +857,199 @@ function drawBranchBurst(ctx, e, t, age, foot) {
     }
   }
   ctx.lineCap = 'butt';
+}
+
+// ---------- B-362: Schuss/Treffer-Spuren Pfad B (Tuerme-Pfadmerkmal.md, pfad-motion.json "treffer") ----------
+// Dosenpunkte über dem Lebensbalken: bis 5 Kreise, gefüllt je Dosis
+function drawPoisonDots(ctx, x, y, n) {
+  const c = H.poison;
+  if (!ok(x, y)) return;
+  ctx.save();
+  ctx.strokeStyle = M.ink;
+  ctx.lineWidth = c.dotInkW;
+  for (let i = 0; i < c.dots; i++) {
+    const px = x + (i - (c.dots - 1) / 2) * c.dotGap;
+    ctx.beginPath();
+    ctx.arc(px, y, c.dotR, 0, TWO_PI);
+    ctx.fillStyle = S.branch.colors.arrow;
+    ctx.globalAlpha = i < n ? 1 : 0.25;
+    ctx.fill();
+    ctx.globalAlpha = 1;
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+// Giftwolke: vier Kreise wachsen, steigen leicht und verblassen
+function drawPoisonCloud(ctx, e, reduced) {
+  if (!ok(e.x, e.y)) return;
+  const c = H.poison, u = clamp01(ageOf(e) / c.life);
+  const n = takeBudget(budget, c.puffs.length);
+  ctx.save();
+  ctx.fillStyle = S.branch.colors.arrow;
+  ctx.strokeStyle = M.ink;
+  ctx.lineWidth = 1.5;
+  ctx.globalAlpha = c.alpha * (1 - u);
+  for (let i = 0; i < n; i++) {
+    const [dx, dy, r] = c.puffs[i];
+    const g = reduced ? 1 : 0.5 + 0.5 * clamp01(u / c.grow);
+    ctx.beginPath();
+    ctx.arc(e.x + dx, e.y + dy - (reduced ? 0 : u * 8), r * g, 0, TWO_PI);
+    ctx.fill();
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+// Eiskäfig: fünf Spitzen vor dem Ziel, wachsen in kurzer Zeit, verschwinden mit dem Einfrieren
+function drawIceCage(ctx, e, reduced) {
+  if (!ok(e.x, e.y)) return;
+  const c = H.cage, age = ageOf(e), u = clamp01(age / e.max);
+  const foot = e.y + S.enemyFoot * U;
+  ctx.save();
+  ctx.fillStyle = '#bfeaf8';
+  ctx.strokeStyle = M.ink;
+  ctx.lineWidth = c.inkW;
+  ctx.lineJoin = 'round';
+  ctx.globalAlpha = u < 0.85 ? 1 : 1 - (u - 0.85) / 0.15;
+  for (let i = 0; i < c.spikes; i++) {
+    const h = (c.h[0] + (c.h[1] - c.h[0]) * hash01(i, 7)) * (reduced ? 1 : clamp01((age - i * 0.03) / c.grow));
+    const x = e.x + (i - (c.spikes - 1) / 2) * (c.w + 3), y = foot + (i % 2 ? 3 : -2);
+    ctx.beginPath();
+    ctx.moveTo(x - c.w / 2, y);
+    ctx.lineTo(x + (i - 2) * 1.2, y - h);
+    ctx.lineTo(x + c.w / 2, y);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+// Zähl-Rauten über dem Ziel: gefüllt = Treffer seit dem letzten Einfrieren
+function drawIceCount(ctx, e) {
+  if (!ok(e.x, e.y)) return;
+  const c = H.cage, u = clamp01(ageOf(e) / e.max);
+  ctx.save();
+  ctx.strokeStyle = M.ink;
+  ctx.lineWidth = c.inkW;
+  ctx.lineJoin = 'round';
+  ctx.globalAlpha = u < 0.7 ? 1 : 1 - (u - 0.7) / 0.3;
+  for (let i = 0; i < e.of; i++) {
+    const x = e.x + (i - (e.of - 1) / 2) * c.diamondGap, y = e.y - c.diamondLift, r = c.diamondR;
+    ctx.beginPath();
+    ctx.moveTo(x, y - r); ctx.lineTo(x + r * 0.75, y); ctx.lineTo(x, y + r); ctx.lineTo(x - r * 0.75, y); ctx.closePath();
+    ctx.fillStyle = S.branch.colors.frost;
+    ctx.save();
+    ctx.globalAlpha *= i < e.n ? 1 : 0.3;
+    ctx.fill();
+    ctx.restore();
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+// Stoßring der Belagerungskanone am Einschlag, zwei Pfeilspitzen in Stoßrichtung
+function drawKnockRing(ctx, e, reduced) {
+  if (!ok(e.x, e.y, e.toX, e.toY)) return;
+  const c = H.knock, u = clamp01(ageOf(e) / c.life);
+  const foot = e.y + S.enemyFoot * U;
+  ctx.save();
+  ctx.globalAlpha = 1 - u;
+  const k = reduced ? 1 : 0.4 + 0.6 * clamp01(u / c.fade);
+  ctx.beginPath();
+  ctx.ellipse(e.x, foot, c.rx * k, c.ry * k, 0, 0, TWO_PI);
+  ctx.strokeStyle = M.ink;
+  ctx.lineWidth = c.inkW;
+  ctx.stroke();
+  ctx.strokeStyle = S.branch.colors.cannon;
+  ctx.lineWidth = c.ringW;
+  ctx.stroke();
+  const dx = e.toX - e.x, dy = e.toY - e.y, len = Math.hypot(dx, dy);
+  if (len > 1 && u < c.fade) {
+    const ux = dx / len, uy = dy / len, a = c.chevron / 2;
+    ctx.globalAlpha = 1 - u / c.fade;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    for (const col of [[M.ink, c.chevronW + 2], [S.branch.colors.cannon, c.chevronW]]) {
+      ctx.strokeStyle = col[0];
+      ctx.lineWidth = col[1];
+      for (let i = 0; i < 2; i++) {
+        const cx = e.x + ux * (c.chevronGap * (i + 1) + (reduced ? 0 : u * 18)), cy = e.y + uy * (c.chevronGap * (i + 1) + (reduced ? 0 : u * 18));
+        ctx.beginPath();
+        ctx.moveTo(cx - ux * a - uy * a, cy - uy * a + ux * a);
+        ctx.lineTo(cx, cy);
+        ctx.lineTo(cx - ux * a + uy * a, cy - uy * a - ux * a);
+        ctx.stroke();
+      }
+    }
+  }
+  ctx.restore();
+}
+// Durchschlag: Strahl vom Turm durch alle Getroffenen, Ring je Treffer (versetzt)
+function drawPierceBeam(ctx, e, reduced) {
+  const t = towerById.get(e.towerId);
+  if (!t || !ok(e.x, e.y, e.endX, e.endY)) return;
+  const c = H.pierce, age = ageOf(e);
+  const col = S.branch.colors.sniper;
+  ctx.save();
+  if (age < c.beamLife) {
+    towerMuzzle(t, 3, pt);
+    const x1 = e.endX + e.dirX * c.ext, y1 = e.endY + e.dirY * c.ext;
+    ctx.globalAlpha = 1 - (reduced ? 0 : (age / c.beamLife) * 0.6);
+    ctx.lineCap = 'round';
+    for (const [color, w] of [[M.ink, c.inkW], [col, c.beamW], [c.core, c.coreW]]) line(ctx, pt[0], pt[1], x1, y1, color, w);
+  }
+  const n = takeBudget(budget, e.hits.length);
+  for (let i = 0; i < n; i++) {
+    const v = (age - i * c.ringStagger) / c.ringLife;
+    if (v < 0 || v > 1) continue;
+    const r = c.ringR * (reduced ? 1 : 0.5 + v * 0.8);
+    ctx.globalAlpha = 1 - v;
+    ctx.beginPath();
+    ctx.arc(e.hits[i].x, e.hits[i].y, r, 0, TWO_PI);
+    ctx.strokeStyle = M.ink;
+    ctx.lineWidth = c.ringW + 2.5;
+    ctx.stroke();
+    ctx.strokeStyle = col;
+    ctx.lineWidth = c.ringW;
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+// Kettenblitz: weiße Zickzackkette mit rosa Schein über alle Ziele, Stern je Knoten
+function drawChainBolt(ctx, e, reduced) {
+  const pts = e.points;
+  if (!Array.isArray(pts) || pts.length < 2) return;
+  const c = H.chain, a = clamp01(e.ttl / e.max / c.hold); // bleibt voll sichtbar, blendet erst am Ende aus
+  const step = reduced ? 0 : Math.floor((e.ttl || 0) * c.flicker);
+  ctx.save();
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.globalAlpha = a;
+  const path = () => {
+    ctx.beginPath();
+    for (let i = 1; i < pts.length; i++) {
+      const p = pts[i - 1], q = pts[i];
+      if (!ok(p.x, p.y, q.x, q.y)) continue;
+      const dx = q.x - p.x, dy = q.y - p.y, len = Math.hypot(dx, dy) || 1;
+      ctx.moveTo(p.x, p.y);
+      for (let k = 1; k < c.kinks; k++) {
+        const off = (k % 2 ? 1 : -1) * c.amp * (0.5 + 0.5 * hash01(i * 7 + k, step));
+        ctx.lineTo(p.x + (dx * k) / c.kinks - (dy / len) * off, p.y + (dy * k) / c.kinks + (dx / len) * off);
+      }
+      ctx.lineTo(q.x, q.y);
+    }
+  };
+  path(); ctx.strokeStyle = c.glow; ctx.lineWidth = c.inkW + 4; ctx.globalAlpha = a * c.glowAlpha; ctx.stroke();
+  ctx.globalAlpha = a;
+  path(); ctx.strokeStyle = M.ink; ctx.lineWidth = c.inkW; ctx.stroke();
+  path(); ctx.strokeStyle = c.color; ctx.lineWidth = c.w; ctx.stroke();
+  ctx.fillStyle = c.node;
+  ctx.lineWidth = c.nodeInkW;
+  const n = takeBudget(budget, pts.length - 1);
+  for (let i = 1; i <= n; i++) {
+    if (!ok(pts[i].x, pts[i].y)) continue;
+    ctx.beginPath();
+    star4(ctx, pts[i].x, pts[i].y, c.starR);
+    ctx.fill();
+    ctx.stroke();
+  }
+  ctx.restore();
 }

@@ -7,6 +7,7 @@ import { drawElements, parseFigure, withAlpha } from './svg-figure.js';
 import { sprite, drawSprite, dprOf, drawHalo } from './sprites.js';
 import { starPath } from './draw-utils.js';
 import { idlePose } from './tower-fx.js';
+import { drawBranchPart } from './render-branch.js';
 
 const U = TILE / S.unit; // Entwurfs-px -> Spiel-px
 const FOOT = S.towerFoot * U;
@@ -283,6 +284,11 @@ export function drawTowerFigure(ctx, t, shot, time, reduced = false, level = t.l
   if (gold) drawSparkles(ctx, f, k, time, reduced);
   if (stunned) drawStunTint(ctx, f, k, dpr);
   ctx.restore();
+  if (br === 'b') {
+    // B-362: Aufsatz Pfad B, bleibt auch gelähmt (dann ohne Bewegung). Der Kragen sitzt am Schlot und dreht mit dem Rohr
+    const turn = t.type === 'cannon' && f.pivot ? { px: (f.pivot[0] - f.w / 2) * k, py: (f.pivot[1] - f.h) * k, tilt: cannonTilt(t.angle, S.cannonTilt3), rec: s * (S.recoil.cannon || 0) * k } : null;
+    drawBranchPart(ctx, t, t.y + FOOT, time, reduced || stunned, turn);
+  }
 }
 
 // B-214: gelähmter Turm mit enemy-wail-shade α tint überzogen (source-atop auf einem eigenen Sprite der festen Teile,

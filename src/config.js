@@ -2175,6 +2175,23 @@ export const MASTER_FX = {
     frost: { w: 9, h: [16, 38], grow: 0.3, life: 1.2 },
     sniper: { beamW: 5, beamLen: 235, beamLife: 0.5, ringR: 14, ringLife: 0.6 },
     lightning: { kinks: 5, amp: 9, reach: 36, starR: 5, life: 0.9 },
+    // Dauer-Effekte am Aufsatz (Turmbild 88 x 128, Spiel-px, pfad-motion.json "dauer"); Zeiten in s, Lagen = Mitte des Teilchens
+    over: {
+      arrow: { bubbles: { life: 1.8, delays: [0, 0.6, 1.1], rise: 16, r: [2.2, 1.6, 1.8], at: [[75, 24], [70, 24], [80, 22]], inkW: 1, fade: 0.2 }, drop: { life: 1.6, from: -6, fall: 14, at: [75, 50], fade: 0.2 } },
+      cannon: { glow: { life: 1.6, alpha: [0.25, 0.9], at: [44, 23.5], rx: 19, ry: 5, tint: 0.5 }, steam: { life: 2.4, delays: [0, 1.2], rise: 46, r: [3.5, 3], at: [[36, 18], [52, 18]], color: '#e8e2d0', inkW: 1, fade: 0.15 } },
+      frost: { pulse: { life: 1.3, scale: 1.2, at: [44, 70], center: [0, 1.5] }, orbit: { life: 5, center: [0, -8] } },
+      sniper: { rings: { life: 1.8, delays: [0, 0.5, 1], rise: 16, at: [[44, 25], [44, 18], [44, 11]], fade: 0.2 } },
+      lightning: { arcs: { life: 0.9, delays: [0, 0.4], alpha: [0.15, 1] } },
+      staticShare: 0.3, // Endbild bei reduced motion/gelähmt: Anteil des Laufwegs der Teilchen (Dampf bleibt im Turmbild)
+    },
+    // Schuss/Treffer-Spuren (pfad-motion.json "treffer"); Zeiten in s, Maße in Spiel-px
+    hit: {
+      poison: { life: 1.3, puffs: [[-6, 2, 5], [5, -1, 6.5], [0, -7, 8], [8, 6, 5.5]], alpha: 0.65, grow: 0.35, dots: 5, dotR: 3.4, dotGap: 9, dotInkW: 1.2, dotAbove: 5, trail: { w: 4, inkW: 6 } },
+      knock: { life: 1.4, rx: 22, ry: 6, ringW: 3, inkW: 5, chevron: 16, chevronW: 3, chevronGap: 10, fade: 0.5 },
+      cage: { spikes: 5, w: 7, h: [24, 36], grow: 0.2, diamondR: 4.5, diamondGap: 11, diamondLift: 14, life: 0.8, inkW: 1.5 },
+      pierce: { life: 0.6, beamLife: 0.25, beamW: 5, inkW: 8, ringR: 14, ringLife: 0.35, ringStagger: 0.1, ringW: 2.5, core: '#e8fffd', coreW: 1.6, ext: 8 },
+      chain: { hold: 0.5, glowAlpha: 0.8, w: 3.4, inkW: 7, color: '#ffffff', glow: '#ff9fe6', starR: 6.5, kinks: 5, amp: 8, flicker: 30, node: '#fff6a8', nodeInkW: 1.5 },
+    },
   },
   // B-257: Giftpfeil-Salve des Königsjägers (Effekte-Mehrfachschuss.md): Spuren in Giftgrün mit ink-Unterlage, Mündung Ballista-Spitze
   multishot: { main: '#a6e22e', glow: 'rgba(200,242,122,0.35)', side: '#c8f27a', ink: 'rgba(43,26,16,0.5)', w: [4, 9, 2.5], trailShare: 0.14, trailMin: 18, star: [11, 8], starMain: '#c8f27a', starSide: '#fff3d2', starLife: 0.25, maxTrails: 24, muzzle: [72, 68] },
