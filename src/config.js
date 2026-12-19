@@ -3269,6 +3269,21 @@ export const ENEMY_BOOK = { columns: 3, rows: 3, portraitSize: 300, portraitFill
 // ---------- B-363/B-364: Tagesbelohnung und Tagesquests (nur Anerkennung, kein Spielvorteil) ----------
 // Meilenstein-Abzeichen der Tagesserie (Tage in Folge)
 export const MILESTONES = [3, 7, 14, 30];
+// B-366b: Aussehen der Serien-Abzeichen (Laterne mit wachsendem Licht) und des Tagessiegels, nur Optik.
+// Namen je Stufe (Index = Stufe - 1, passend zu MILESTONES); Farben = Tokens badge-*, seal-*, siehe Bauvorlage Tageskarte-Abzeichen
+// Tageskarte: Größen (px) je Layout [breit, schmal]; schmal gilt bis narrowMax Breite (Handy, zwei Spalten)
+export const DAILY_CARD = { narrowMax: 700, hero: [120, 84], pill: [64, 44], seal: [44, 40] };
+export const DAILY_BADGE_NAMES = ['Funke', 'Flamme', 'Leuchtfeuer', 'Mondlicht'];
+export const DAILY_BADGE_STYLE = {
+  ink: '#2b1a10', ribbon: '#c4452f', cream: '#fff3d2', muted: '#e8d3a8', // ink, flag-red, cream, muted
+  rim: [['#f0b47a', '#8a4f24'], ['#ffffff', '#8f9aa6'], ['#ffe27a', '#e08a1c'], ['#f4f8ff', '#7f93b8']], // badge-bronze, badge-silver, gold-light->gold-btn-b, badge-moon
+  night: [['#4a2e1c', '#2b1a10'], ['#4a2e1c', '#2b1a10'], ['#523117', '#2b1a10'], ['#2f3d63', '#141c33']], // badge-night-a, Stufe 4 badge-moon-night
+  flame: ['#ffb347', '#ff9a2a', '#ffd45a', '#cfe6ff'], core: ['#fff3c0', '#ffe27a', '#fff6a8', '#ffffff'], // badge-flame-1..4, badge-flame-core-1..4
+  nextRing: '#ffd45a', lockedMetal: '#6f6050', // gold-btn-a, badge-locked-metal
+  nextDisc: '#6e5a45', nextMetal: '#9a8a76', nextGlass: '#1d120a', // Zustand "nächstes": Scheibe, Metall, Glas
+  moon: '#f4f8ff', star: '#fff6a8', // Mondsichel/Glimmen, Stern (bolt)
+  waxA: '#e8644a', waxB: '#8a2a1a', waxShine: '#ff9a82', sealFlame: '#ffe27a', sealEmpty: '#8a6a4a', // seal-wax-a/-b, Siegel
+};
 // Tageszahlen werden in Blöcken dieser Länge gezählt; je Block wird ein verpasster Tag verziehen
 export const DAILY_GRACE_BLOCK_DAYS = 7;
 // Je Tag so viele Ziele aus DAILY_QUESTS (Auswahl deterministisch aus dem Datum)

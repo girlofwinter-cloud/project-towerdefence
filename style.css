@@ -9,6 +9,8 @@
 :root {
   --ink: #2b1a10;          /* Kontur überall */
   --cream: #fff3d2;        /* Schrift hell */
+  /* B-366b: Tageskarte-Abzeichen (Werte wie docs/design/system/tokens.css) */
+  --quest-progress: #8a2a1a; --seal-wax-a: #e8644a; --seal-wax-b: #8a2a1a; --pennant-blue: #3f7fbf; --pennant-gold: #e0a31c;
   --wood-a: #a4672f;       /* Plakette oben */
   --wood-b: #7a4520;       /* Plakette unten */
   --btn-a: #d79a52;        /* runder Knopf Licht */
@@ -1987,16 +1989,54 @@ body.tut-aktiv #message { display: none; }
   #enemy-book .eb-weak { font-size: 2cqw; }
 }
 
-/* B-363/B-364: Tageskarte auf der Startseite, klein und schlicht (Papier wie #world-card), nur einmal pro Sitzung */
-#daily-card { position: absolute; z-index: 5; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(300px, calc(100% - 24px)); max-height: calc(100% - 16px); overflow-y: auto; box-sizing: border-box; padding: 12px 14px; border: 4px solid var(--ink); border-radius: 18px; background: linear-gradient(var(--paper-a), var(--paper-b)); color: var(--paper-text); font: 14px/1.3 var(--font-body); box-shadow: 0 6px 0 rgba(30,15,5,.45); }
+/* B-363/B-364, B-366b: Tageskarte "Heute" auf der Startseite (Papier wie #world-card), nur einmal pro Sitzung.
+   Breit (> 700 px): eine Spalte, 460 breit. Schmal (<= 700 px, Handy): zwei Spalten, 610 breit. Maße laut Bauvorlage Tageskarte-Abzeichen. */
+#daily-card { position: absolute; z-index: 5; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(460px, calc(100% - 24px)); max-height: calc(100% - 16px); overflow-y: auto; box-sizing: border-box; padding: 18px 22px; border: 4px solid var(--ink); border-radius: 18px; background: linear-gradient(var(--paper-a), var(--paper-b)); color: var(--paper-text); font: 15px/1.3 var(--font-body); box-shadow: 0 6px 0 rgba(30,15,5,.45);
+  display: grid; grid-template-columns: 1fr auto; grid-template-areas: "title seal" "new new" "hero hero" "pills pills" "quests quests" "actions actions"; column-gap: 12px; row-gap: 10px; }
 #daily-card[hidden] { display: none; }
-#daily-card p, #daily-card ul { margin: 0 0 6px; padding: 0; }
-#daily-card .dc-title { margin: 0 0 4px; font: 24px/1.05 var(--display); color: var(--ink); }
-#daily-card .dc-quests { list-style: none; }
-#daily-card .dc-quests li.done { opacity: .65; }
-#daily-card .dc-badges { display: flex; gap: 6px; }
-#daily-card .dc-badge { min-width: 28px; padding: 2px 6px; text-align: center; border: 2px solid var(--ink); border-radius: 999px; background: rgba(43,26,16,.12); color: var(--paper-text); font: 13px/1.2 var(--display); }
-#daily-card .dc-badge.on { background: linear-gradient(#ffd45a, #e08a1c); color: var(--ink); }
-#daily-card .dc-actions { display: flex; align-items: center; gap: 8px; justify-content: flex-end; margin-top: 8px; }
+#daily-card p, #daily-card ul { margin: 0; padding: 0; }
+#daily-card .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+#daily-card .dc-title { grid-area: title; margin: 0; align-self: center; font: 32px/1.05 var(--display); color: var(--ink); }
+#daily-card .dc-seals { grid-area: seal; display: flex; align-items: center; gap: 6px; font: 24px/1 var(--display); color: var(--quest-progress); }
+#daily-card .dc-seals svg { flex: none; }
+#daily-card .dc-new { grid-area: new; justify-self: center; padding: 4px 14px; border: 3px solid var(--ink); border-radius: 999px; background: linear-gradient(var(--gold-btn-a), var(--gold-btn-b)); color: var(--ink); font: 18px/1.2 var(--display); animation: dc-pop .5s ease-out; }
+#daily-card .dc-hero { grid-area: hero; display: flex; align-items: center; gap: 16px; }
+#daily-card .dc-hero-badge { flex: none; display: block; line-height: 0; }
+#daily-card .dc-label { font: 14px/1.2 var(--display); color: var(--paper-text); }
+#daily-card .dc-streak { font: 26px/1 var(--display); color: var(--ink); }
+#daily-card .dc-streak b { font-size: 56px; }
+#daily-card .dc-hint { margin-top: 4px; font-size: 15px; }
+#daily-card .dc-badges { grid-area: pills; display: flex; justify-content: space-between; }
+#daily-card .dc-pill { width: 96px; display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center; line-height: 1.1; }
+#daily-card .dc-pill svg { display: block; }
+#daily-card .dc-days { font: 15px/1.1 var(--display); color: var(--ink); }
+#daily-card .dc-bname { font-size: 12px; }
+#daily-card .dc-pill.locked .dc-days, #daily-card .dc-pill.locked .dc-bname { opacity: .65; }
+#daily-card .dc-quests { grid-area: quests; list-style: none; display: grid; gap: 6px; }
+#daily-card .dc-quests li { display: flex; align-items: center; gap: 10px; min-height: 44px; }
+#daily-card .dc-quests .chk { flex: none; box-sizing: border-box; width: 28px; height: 28px; display: grid; place-items: center; border: 3px solid var(--ink); border-radius: 50%; background: rgba(43,26,16,.08); color: var(--cream); font: 18px/1 var(--display); }
+#daily-card .dc-quests li.done .chk { background: var(--message-info); }
+#daily-card .dc-quests li.done .dc-qtext { font-weight: 700; }
+#daily-card .dc-qtext { flex: 1; }
+#daily-card .dc-qprog { font: 15px/1 var(--display); color: var(--quest-progress); }
+#daily-card .dc-actions { grid-area: actions; display: flex; align-items: center; gap: 8px; justify-content: flex-end; }
 #daily-card .dc-actions .wbtn { min-height: 44px; }
-@media (max-height: 420px) { #daily-card { padding: 8px 12px; font-size: 13px; } #daily-card .dc-title { font-size: 20px; } #daily-card p, #daily-card ul { margin-bottom: 3px; } }
+#daily-card .dc-actions .dc-claim { min-width: 150px; min-height: 48px; }
+.dl-next { animation: pulse 2.2s ease-in-out infinite; }
+.dl-glim { animation: pulse 2.6s ease-in-out infinite; }
+@keyframes dc-pop { 0% { transform: scale(.6); opacity: 0; } 60% { transform: scale(1.12); } 100% { transform: scale(1); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .dl-next, .dl-glim, #daily-card .dc-new { animation: none; } }
+@media (max-width: 700px) {
+  #daily-card { width: min(610px, calc(100% - 112px)); padding: 12px 16px; font-size: 13px; grid-template-columns: 216px 1fr; column-gap: 16px; row-gap: 6px;
+    grid-template-areas: "title quests" "new quests" "hero quests" "pills quests" "pills seal" "pills actions"; }
+  #daily-card .dc-title { font-size: 26px; }
+  #daily-card .dc-hero { gap: 10px; }
+  #daily-card .dc-streak { font-size: 20px; }
+  #daily-card .dc-streak b { font-size: 40px; }
+  #daily-card .dc-hint { font-size: 13px; }
+  #daily-card .dc-pill { width: 54px; }
+  #daily-card .dc-days { font-size: 13px; }
+  #daily-card .dc-bname { display: none; }
+  #daily-card .dc-seals { font-size: 20px; }
+  #daily-card .dc-actions .dc-claim { min-width: 120px; }
+}
