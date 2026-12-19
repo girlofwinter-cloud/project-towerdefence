@@ -228,5 +228,3 @@ test('Uhr weit vorne: heute wird nicht abgeholt, Serie bleibt unverändert (aktu
   assert.equal(claimDaily(d, '2026-12-19').ok, false);
   assert.equal(d.streak, 5);
 });
-  assert.equal(canClaim(d, '2026-12-19'), false);
-});
