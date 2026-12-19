@@ -1664,3 +1664,9 @@ npm test: 1187 grün.
 ### B-362 Stufe 3 Pfad B kleiner (20.12.)
 - `towerScale3b` verkleinert: Breite höchstens A +5 %, Höhe höchstens A (Frost 0,848, Blitz 0,839, Kanone 0,874, Sniper 0,954, Pfeil 1,226); `badgeShiftB` 6 -> 2.
 - Optik-Zähltest angepasst (render.test.js, Pfad-B-Größe): Mindesthöhe 1,8 -> 1,4 Kacheln, da B nun etwas niedriger als A ist. Sonst keine Prüfung geändert.
+
+## B-362 Spieltest-Nachbesserung Pfad B (20.12.2026, developer)
+- Spiel-Logik auf ausdrücklichen Wunsch des Menschen: Scharfschütze B "Laserlanze" (`pierceLine`: alle Gegner in der Linie vor und hinter dem Ziel, ab Turm bis 8 Kacheln, Breite 0,5, voller Schaden; Strahl bis Linienende). Frost B "Gletscherherz": Schaden x1,5, jeder 2. Treffer, 1,2 s, Flächen-Einfrieren (Radius 0,9, nicht Boss/Flieger/Glutling).
+- Tests angepasst: game-branches (Durchschlag-Tests auf Laser umgeschrieben, Frost B Werte + Flächen-Einfrieren neu), fx.test (Eis-Rauten-Zähltest liest freezeEvery aus config statt fest 3). Werte sind Schätzungen, Balancing macht der Spieltest.
+- Erweiterung (Mensch: "immer Variante A"): Pfad B angehoben. Pfeil B Schaden x1,5, 8 Dosen, Dosis 9/s (A: Netz/Mehrfachschuss, 6/s, 3 Dosen); Kanone B Schaden x2, Splash 0,9 (A: Brandboden 15 %/s je 2 s); Blitz B levelDamage 1,8 (A: 2 plus Gewitter/Überladung), Kette 9 Sprünge. Grobe Rechnung: Pfeil B Gift max. 8x9=72/s statt 3x6=18/s; Kanone B 2x statt Brand +30 % Treffer. Werte Schätzung, Tests game-branches entsprechend umgeschrieben.
+- Giftmeister (Mensch): Prozent-Gift statt festem dps: je Dosis 0,4/0,6/1 % der max. HP je s (Stufe 1-3), 6 s Nachticken, 8 Dosen, Boss x0,3, je Gegner höchstens 6 % max. HP je s. Grundturm und Pfad A unverändert. Test: "Prozent-Gift" in game-branches.

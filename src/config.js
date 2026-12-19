@@ -990,8 +990,9 @@ export const TOWER_TYPES = {
       net: { every: 4, flyerGround: 3, wispNoDodge: 3, emberHold: 1, bossSlow: 0.5, bossSlowDuration: 1, projectileSpeed: 16 },
     },
     // B-362 Pfad B "Giftmeister": Einzelziel (kein Mehrfachschuss, kein Netz), special ersetzt das Gift des Grundturms:
-    // bis zu 5 Dosen, Dosis auf Stufe 3 stärker (poison.dps wie beim Grundturm, Index = Stufe - 1).
-    branches: { b: { name: 'Giftmeister', special: { poison: { dps: [3, 4, 7], duration: 3, maxStacks: 5 } } } },
+    // Prozent-Gift: je Dosis pctPerSec (Anteil der max. HP je Sekunde, Index = Stufe - 1), duration s Nachticken, bis 8 Dosen;
+    // Bosse nur bossPctFactor, je Gegner höchstens maxTickShare der max. HP je Sekunde; damageFactor mehr Pfeilschaden.
+    branches: { b: { name: 'Giftmeister', damageFactor: 1.5, special: { poison: { pctPerSec: [0.004, 0.006, 0.01], duration: 6, maxStacks: 8, bossPctFactor: 0.3, maxTickShare: 0.06 } } } },
   },
   cannon: {
     name: 'Kanone',
@@ -1013,7 +1014,7 @@ export const TOWER_TYPES = {
     // (Radius = Splash), Schaden je Sekunde burnShare (Anteil des Treffers); zählt nicht als Treffer gegen die Schale.
     master: { name: 'Mörserfestung', burnDuration: 2, burnShare: 0.15 },
     // B-362 Pfad B "Belagerungskanone": damageFactor (mal Stufe-3-Schaden), kleinerer Splash (Kacheln), stärkerer Rückstoß, kein Brandboden.
-    branches: { b: { name: 'Belagerungskanone', damageFactor: 1.5, splash: 0.7, special: { knockback: 1, bossKnockbackFactor: 0.5, knockbackCooldown: 6 } } },
+    branches: { b: { name: 'Belagerungskanone', damageFactor: 2, splash: 0.9, special: { knockback: 1, bossKnockbackFactor: 0.5, knockbackCooldown: 6 } } },
   },
   frost: {
     name: 'Frostturm',
@@ -1034,8 +1035,9 @@ export const TOWER_TYPES = {
     // die Bodengegner darauf wie der Frost verlangsamt; die Wirkung hält iceLinger Sekunden nach (nicht Glutling/Flieger).
     master: { name: 'Eiszitadelle', iceDuration: 3, iceRadius: 0.8, iceLinger: 0.25 },
     // B-362 Pfad B "Gletscherherz": Einzelziel statt Fläche, kein Eisboden; special ersetzt die Werte des Grundturms
-    // (friert jeden freezeEvery-ten Treffer für freezeDuration Sekunden ein, Boss bleibt immun).
-    branches: { b: { name: 'Gletscherherz', special: { freezeEvery: 3, freezeDuration: 1 } } },
+    // (friert jeden freezeEvery-ten Treffer für freezeDuration Sekunden ein, Boss bleibt immun), damageFactor mehr Schaden;
+    // freezeRadius (Kacheln): beim Einfrieren auch andere Bodengegner im Radius um das Ziel (kein Boss, Flieger, Glutling).
+    branches: { b: { name: 'Gletscherherz', damageFactor: 1.5, special: { freezeEvery: 2, freezeDuration: 1.2, freezeRadius: 0.9 } } },
   },
   sniper: {
     name: 'Scharfschütze',
@@ -1052,9 +1054,9 @@ export const TOWER_TYPES = {
     special: { bonusMinHp: 300, bonusDamage: 1.5, ignoreArmor: true },
     // B-176 Stufe 3 "Falkenauge", Markieren: das getroffene Ziel nimmt markDuration Sekunden lang markBonus (Anteil) mehr Schaden von allen Türmen.
     master: { name: 'Falkenauge', markDuration: 3, markBonus: 0.25 },
-    // B-362 Pfad B "Durchschlag": der Schuss durchbohrt bis zu pierce Gegner in einer Linie hinter dem Ziel
-    // (Länge pierceLength, Breite pierceWidth in Kacheln); weitere Gegner nehmen pierceShare des Schadens, kein Markieren.
-    branches: { b: { name: 'Durchschlag', pierce: 3, pierceLength: 3, pierceWidth: 0.35, pierceShare: 0.8 } },
+    // B-362 Pfad B "Laserlanze": Laser durch das Ziel, trifft alle Gegner in der Linie vor und hinter dem Ziel
+    // (ab Turm gemessen bis pierceLength Kacheln, Breite pierceWidth, höchstens pierce Treffer); jeder nimmt pierceShare des Schadens, kein Markieren.
+    branches: { b: { name: 'Laserlanze', pierce: 99, pierceLength: 8, pierceWidth: 0.5, pierceShare: 1 } },
   },
   lightning: {
     name: 'Blitzturm',
@@ -1085,9 +1087,9 @@ export const TOWER_TYPES = {
     // zermürbt Bosse und Trolle, wird mit sinkenden HP schwächer (kein Bosskiller). Kettensprünge ohne Überladung.
     master: { name: 'Sturmspule', stormEvery: 2.5, stormRadius: 1.2, stormDamage: 2, protectWeight: 3, levelDamage: 2, chainFalloff: 0.93,
       overload: 0.002 },
-    // B-362 Pfad B "Kettenblitz": längere und breitere Kette (chainCount/chainRange ersetzen den Grundturm), Schaden wie Stufe 3
-    // ohne Sonderfaktor; kein Gewitter, keine Überladung.
-    branches: { b: { name: 'Kettenblitz', chainCount: 9, chainRange: 2.8, chainFalloff: 0.93 } },
+    // B-362 Pfad B "Kettenblitz": längere und breitere Kette (chainCount/chainRange ersetzen den Grundturm), Schaden levelDamage (Pfad A: 2)
+    // statt Stufe-3-Faktor; kein Gewitter, keine Überladung.
+    branches: { b: { name: 'Kettenblitz', levelDamage: 1.8, chainCount: 9, chainRange: 2.8, chainFalloff: 0.93 } },
   },
 };
 
@@ -1126,18 +1128,18 @@ const MASTER_TEXTS = {
 };
 // B-362: Pfad B je Turm (branches.b.text/short), ebenfalls aus den Werten gebaut.
 const BRANCH_TEXTS = {
-  arrow: (b) => `${b.name}, Einzelziel: nur ein Ziel, dafür bis zu ${b.special.poison.maxStacks} Giftdosen (Stufe 3: ${b.special.poison.dps[2]} Schaden/s je Dosis); kein Mehrfachschuss, kein Fangnetz.`,
+  arrow: (b) => `${b.name}, Einzelziel: nur ein Ziel, dafür ${pct(b.damageFactor - 1)} mehr Pfeilschaden und bis zu ${b.special.poison.maxStacks} Giftdosen (Stufe 3: ${num(b.special.poison.pctPerSec[2] * 100)} % der max. HP je Sekunde und Dosis, ${num(b.special.poison.duration)} s lang; Bosse nur ${pct(b.special.poison.bossPctFactor)}); kein Mehrfachschuss, kein Fangnetz.`,
   cannon: (b) => `${b.name}, Einzelziel: ${pct(b.damageFactor - 1)} mehr Schaden, Rückstoß ${num(b.special.knockback)} Kacheln, dafür kleinerer Splash (${num(b.splash)} Kacheln) und kein Brandboden.`,
-  sniper: (b) => `${b.name}: Der Schuss durchbohrt bis zu ${b.pierce} Gegner in einer Linie (weitere Treffer mit ${pct(b.pierceShare)} Schaden), dafür kein Markieren.`,
-  lightning: (b) => `${b.name}: Die Kette springt auf bis zu ${b.chainCount} weitere Gegner im Umkreis von ${num(b.chainRange)} Kacheln, dafür kein Gewitter und keine Überladung.`,
-  frost: (b) => `${b.name}, Einzelziel: Jeder ${b.special.freezeEvery}. Treffer friert das Ziel ${num(b.special.freezeDuration)} s ein (Boss immun), dafür kein Eisboden.`,
+  sniper: (b) => `${b.name}: Ein Laser trifft alle Gegner in der Schusslinie (${pct(b.pierceShare)} Schaden je Gegner, bis ${num(b.pierceLength)} Kacheln), dafür kein Markieren.`,
+  lightning: (b) => `${b.name}: Die Kette (${num(b.levelDamage)}-facher Stufe-3-Schaden) springt auf bis zu ${b.chainCount} weitere Gegner im Umkreis von ${num(b.chainRange)} Kacheln, dafür kein Gewitter und keine Überladung.`,
+  frost: (b) => `${b.name}: Jeder ${b.special.freezeEvery}. Treffer friert ${num(b.special.freezeDuration)} s ein, auch Bodengegner im Umkreis von ${num(b.special.freezeRadius)} Kacheln (Boss immun), ${pct(b.damageFactor - 1)} mehr Schaden, dafür kein Eisboden.`,
 };
 const BRANCH_SHORTS = {
-  arrow: (b) => `1 Ziel, bis ${b.special.poison.maxStacks} Giftdosen`,
+  arrow: (b) => `Prozent-Gift (${num(b.special.poison.duration)} s), bis ${b.special.poison.maxStacks} Dosen`,
   cannon: (b) => `${pct(b.damageFactor - 1)} mehr Schaden, kleiner Splash`,
-  sniper: (b) => `durchbohrt bis ${b.pierce} Gegner`,
+  sniper: (b) => `Laser trifft alle Gegner in der Linie`,
   lightning: (b) => `Kette auf ${b.chainCount} Gegner`,
-  frost: (b) => `Jeder ${b.special.freezeEvery}. Treffer friert ${num(b.special.freezeDuration)} s ein`,
+  frost: (b) => `Jeder ${b.special.freezeEvery}. Treffer friert ${num(b.special.freezeDuration)} s ein, auch im Umkreis`,
 };
 for (const [type, build] of Object.entries(BRANCH_TEXTS)) {
   const b = TOWER_TYPES[type].branches.b;

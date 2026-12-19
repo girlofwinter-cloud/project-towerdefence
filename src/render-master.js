@@ -982,7 +982,7 @@ function drawKnockRing(ctx, e, reduced) {
   }
   ctx.restore();
 }
-// Durchschlag: Strahl vom Turm durch alle Getroffenen, Ring je Treffer (versetzt)
+// Laser: Strahl vom Turm bis ans Linienende, Ring je Treffer (versetzt)
 function drawPierceBeam(ctx, e, reduced) {
   const t = towerById.get(e.towerId);
   if (!t || !ok(e.x, e.y, e.endX, e.endY)) return;

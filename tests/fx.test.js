@@ -2596,7 +2596,7 @@ test('B-362: Treffer-Ereignisse nur bei Pfad B (Giftwolke, Stoßring, Zähl-Raut
   assert.equal(la.kinds.bolt?.branch, 'a');
 });
 
-test('B-362: Eis-Rauten zählen 1, 2, 3; der 3. Treffer friert ein (Käfig), vorher kein Käfig', async () => {
+test('B-362: Eis-Rauten zählen bis freezeEvery (Config); der letzte Treffer friert ein (Käfig), vorher kein Käfig', async () => {
   const G = await import('../src/game.js');
   const P = await import('../src/path.js');
   const s = G.createGame({ mapId: 'meadow' });
@@ -2607,15 +2607,15 @@ test('B-362: Eis-Rauten zählen 1, 2, 3; der 3. Treffer friert ein (Käfig), vor
   const t = G.buildTower(s, 'frost', best.c, best.r).tower;
   t.level = 3; t.branch = 'b';
   const e = G.spawnEnemy(s, 'grunt'); e.dist = 500; e.hp = e.maxHp = 1e6;
-  const seen = [];
-  for (let i = 0; i < 400 && seen.length < 3; i++) {
+  const seen = [], N = TOWER_TYPES.frost.branches.b.special.freezeEvery;
+  for (let i = 0; i < 400 && seen.length < N; i++) {
     G.update(s, 0.05);
     e.dist = 500; e.x = mid.x; e.y = mid.y; e.hp = e.maxHp;
     for (const f of s.effects) if (f.kind === 'iceCount' && !seen.includes(f)) seen.push(f);
   }
-  assert.deepEqual(seen.map((f) => f.n), [1, 2, 3]);
-  assert.deepEqual(seen.map((f) => f.cage), [false, false, true]);
-  assert.equal(seen[0].of, 3);
+  assert.deepEqual(seen.map((f) => f.n), Array.from({ length: N }, (_, i) => i + 1));
+  assert.deepEqual(seen.map((f) => f.cage), Array.from({ length: N }, (_, i) => i === N - 1));
+  assert.equal(seen[0].of, N);
 });
 
 test('B-362: Kettenblitz Pfad B: weiße Kette mit Stern je Knoten, alter Blitz fällt weg, Teilchen im Budget', async () => {

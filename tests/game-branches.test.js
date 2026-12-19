@@ -2,7 +2,10 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import { createGame, buildTower, upgradeTower, sellTower, towerStats, masterOf, branchChoices, pierceLine } from '../src/game.js';
-import { TOWER_TYPES, SELL_RATIO } from '../src/config.js';
+import { TOWER_TYPES, SELL_RATIO, TILE } from '../src/config.js';
+import { update, spawnEnemy, enemyPath, poisonStep as stepPoison } from '../src/game.js';
+import { pointAt } from '../src/path.js';
+import { freeTileNearPath } from './helpers.js';
 import { towerRingView } from '../src/ring-menu.js';
 
 function frostAt(level) {
@@ -30,7 +33,12 @@ describe('Pfadwahl Frostturm', () => {
     assert.equal(tower.branch, 'b');
     assert.equal(masterOf(tower).name, 'Gletscherherz');
     const sp = towerStats(tower, state.modifiers).special;
-    assert.equal(sp.freezeEvery, 3);
+    assert.equal(sp.freezeEvery, 2);
+    assert.equal(sp.freezeDuration, 1.2);
+    const aa = frostAt(2);
+    upgradeTower(aa.state, aa.tower.id, 'a');
+    assert.ok(sp.freezeRadius > 0);
+    assert.ok(Math.abs(towerStats(tower, state.modifiers).damage / towerStats(aa.tower, aa.state.modifiers).damage - TOWER_TYPES.frost.branches.b.damageFactor) < 1e-9);
     assert.ok(sp.freezeEvery < base);
     assert.equal(masterOf(tower).iceDuration, undefined);
     const a = frostAt(2);
@@ -111,11 +119,14 @@ describe('Pfadwahl aller Türme', () => {
       assert.equal(b.state.gold - before, Math.floor(b.tower.invested * SELL_RATIO));
     });
   }
-  test('Giftmeister: bis 5 Dosen, kein Mehrfachschuss und kein Netz', () => {
+  test('Giftmeister: bis 8 Dosen, mehr Schaden, kein Mehrfachschuss und kein Netz', () => {
     const { state, tower } = towerAtLevel2('arrow');
     upgradeTower(state, tower.id, 'b');
-    const sp = towerStats(tower, state.modifiers).special.poison;
-    assert.equal(sp.maxStacks, 5);
+    const st = towerStats(tower, state.modifiers), sp = st.special.poison;
+    assert.equal(sp.maxStacks, 8);
+    assert.ok(sp.pctPerSec[2] > 0 && sp.duration > TOWER_TYPES.arrow.special.poison.duration && !sp.dps);
+    const aa = towerAtLevel2('arrow'); upgradeTower(aa.state, aa.tower.id, 'a');
+    assert.ok(Math.abs(st.damage / towerStats(aa.tower, aa.state.modifiers).damage - 1.5) < 1e-9);
     assert.equal(masterOf(tower).multiTargets, undefined);
     assert.equal(masterOf(tower).net, undefined);
   });
@@ -124,7 +135,7 @@ describe('Pfadwahl aller Türme', () => {
     upgradeTower(a.state, a.tower.id, 'a');
     upgradeTower(b.state, b.tower.id, 'b');
     const sa = towerStats(a.tower, a.state.modifiers), sb = towerStats(b.tower, b.state.modifiers);
-    assert.ok(sb.damage > sa.damage);
+    assert.ok(sb.damage > sa.damage * 1.9, 'mindestens doppelter Schaden');
     assert.ok(sb.splash < sa.splash);
     assert.ok(sb.special.knockback > sa.special.knockback);
   });
@@ -133,29 +144,88 @@ describe('Pfadwahl aller Türme', () => {
     upgradeTower(a.state, a.tower.id, 'a');
     upgradeTower(b.state, b.tower.id, 'b');
     assert.ok(towerStats(b.tower, b.state.modifiers).chainCount > towerStats(a.tower, a.state.modifiers).chainCount);
+    const sa = towerStats(a.tower, a.state.modifiers).damage, sb = towerStats(b.tower, b.state.modifiers).damage;
+    assert.ok(sb > sa * 0.85 * 0 + 0 && sb / sa > 0.85 && sb / sa < 1, 'B-Kette schlägt knapp unter A zu, dafür längere Kette');
     assert.equal(b.tower.stormAt, undefined);
     assert.ok(a.tower.stormAt > 0);
   });
 });
 
-describe('Durchschlag (Scharfschütze Pfad B)', () => {
-  const m = TOWER_TYPES.sniper.branches.b;
+describe('Prozent-Gift (Giftmeister)', () => {
+  const P = TOWER_TYPES.arrow.branches.b.special.poison;
+  const mk = (type, maxHp) => ({ id: 1, type, x: 0, y: 0, hp: maxHp, maxHp, armor: 0, shell: 0, ward: 0, slowUntil: 0, shieldUntil: 0, dist: 0 });
+  const run = (type, stacks, seconds) => {
+    const s = createGame({ mapId: 'meadow' });
+    const e = mk(type, 100000); s.enemies = [e];
+    e.poisonStacks = stacks; e.poisonPct = P.pctPerSec[2]; e.poisonBossFactor = P.bossPctFactor; e.poisonMaxShare = P.maxTickShare;
+    e.poisonUntil = s.time + P.duration;
+    for (let i = 0; i < seconds * 10; i++) { s.time += 0.1; stepPoison(s, 0.1); }
+    return 1 - e.hp / e.maxHp;
+  };
+  test('Schaden = Anteil der max. HP je Sekunde und Dosis, endet nach duration', () => {
+    assert.ok(Math.abs(run('grunt', 2, 1) - 2 * P.pctPerSec[2]) < 1e-6);
+    assert.ok(Math.abs(run('grunt', 2, P.duration + 3) - 2 * P.pctPerSec[2] * P.duration) < 1e-6);
+  });
+  test('Bossdeckel und Höchstanteil je Sekunde', () => {
+    assert.ok(Math.abs(run('boss', 2, 1) - 2 * P.pctPerSec[2] * P.bossPctFactor) < 1e-6);
+    assert.ok(Math.abs(run('grunt', 8, 1) - Math.min(8 * P.pctPerSec[2], P.maxTickShare)) < 1e-6);
+  });
+});
+
+describe('Laser (Scharfschütze Pfad B)', () => {
+  const m = TOWER_TYPES.sniper.branches.b, T = 40;
   const enemy = (id, x, y) => ({ id, type: 'grunt', x, y, hp: 1000, maxHp: 1000, armor: 0, shell: 0, ward: 0, slowUntil: 0, shieldUntil: 0 });
   const world = (...es) => ({ time: 0, towers: [{ id: 1, x: 0, y: 0 }], enemies: es, effects: [], kills: 0, gold: 0 });
   const shot = { towerId: 1, damage: 100, towerType: 'sniper' };
 
-  test('trifft höchstens pierce - 1 weitere Gegner hinter dem Ziel, nächste zuerst', () => {
-    const first = enemy(1, 100, 0), a = enemy(2, 120, 0), b = enemy(3, 140, 0), c = enemy(4, 160, 0);
-    pierceLine(world(first, a, b, c), shot, first, m);
+  test('trifft alle Gegner in der Linie, vor und hinter dem Ziel, mit vollem Schaden', () => {
+    const first = enemy(1, 100, 0), before = enemy(2, 60, 0), a = enemy(3, 140, 0), b = enemy(4, 180, 0), c = enemy(5, 220, 0), d = enemy(6, 260, 0);
+    const w = world(first, before, a, b, c, d);
+    pierceLine(w, shot, first, m);
     assert.equal(first.hp, 1000, 'Ziel selbst trifft der normale Schuss');
-    assert.equal(a.hp, 1000 - 100 * m.pierceShare);
-    assert.equal(b.hp, 1000 - 100 * m.pierceShare);
-    assert.equal(c.hp, 1000, 'nur 3 Gegner insgesamt');
+    for (const e of [before, a, b, c, d]) assert.equal(e.hp, 1000 - 100 * m.pierceShare);
+    assert.equal(m.pierceShare, 1);
+    const fx = w.effects[0];
+    assert.equal(fx.hits.length, 6);
+    assert.ok(Math.abs(Math.hypot(fx.endX, fx.endY) - m.pierceLength * T) < 1e-6, 'Strahl läuft bis ans Linienende');
   });
-  test('Gegner daneben, davor oder zu weit hinten bleiben unberührt', () => {
+  test('Gegner daneben oder jenseits der Länge bleiben unberührt', () => {
     const first = enemy(1, 100, 0);
-    const side = enemy(2, 120, 40), before = enemy(3, 60, 0), far = enemy(4, 100 + m.pierceLength * 40 + 50, 0);
-    pierceLine(world(first, side, before, far), shot, first, m);
-    assert.deepEqual([side.hp, before.hp, far.hp], [1000, 1000, 1000]);
+    const side = enemy(2, 120, m.pierceWidth * T + 5), far = enemy(3, m.pierceLength * T + 10, 0), behind = enemy(4, -50, 0), edge = enemy(5, 150, m.pierceWidth * T - 2);
+    pierceLine(world(first, side, far, behind, edge), shot, first, m);
+    assert.deepEqual([side.hp, far.hp, behind.hp], [1000, 1000, 1000]);
+    assert.equal(edge.hp, 900, 'innerhalb der Breite getroffen');
+  });
+});
+
+describe('Gletscherherz: Flächen-Einfrieren (Frost Pfad B)', () => {
+  const setup = () => {
+    const s = createGame({ mapId: 'meadow', gold: 1e9 });
+    const [c, r] = freeTileNearPath(s);
+    const tower = buildTower(s, 'frost', c, r).tower;
+    upgradeTower(s, tower.id); upgradeTower(s, tower.id, 'b');
+    const mk = (type, d) => {
+      const e = spawnEnemy(s, type, 1);
+      e.dist = d; e.speed = 0; e.hp = e.maxHp = 1e9;
+      const p = pointAt(enemyPath(s, e), d); e.x = p.x; e.y = p.y;
+      return e;
+    };
+    return { s, tower, mk };
+  };
+  const fire = (s, tower) => { tower.cooldown = 0; update(s, 0.001); for (let i = 0; i < 300 && s.projectiles.length; i++) update(s, 0.01); };
+  test('jeder 2. Treffer friert Ziel und Bodengegner im Radius, nicht Boss, Flieger, Glutling oder Ferne', () => {
+    const { s, tower, mk } = setup();
+    const sp = towerStats(tower, s.modifiers).special;
+    assert.equal(sp.freezeEvery, 2);
+    const target = mk('grunt', 200), near = mk('grunt', 185), far = mk('grunt', 200 - sp.freezeRadius * TILE - 30);
+    const boss = mk('boss', 190), ember = mk('ember', 195), bat = mk('bat', 192);
+    tower.x = target.x + 20; tower.y = target.y;
+    s.enemies = [target, near, far, boss, ember, bat];
+    fire(s, tower);
+    assert.ok(!(target.frozenUntil > s.time), 'erster Treffer friert nicht');
+    fire(s, tower);
+    assert.ok(target.frozenUntil > s.time, 'zweiter Treffer friert das Ziel');
+    assert.ok(near.frozenUntil > s.time, 'Nachbar im Radius mit eingefroren');
+    for (const e of [far, boss, ember, bat]) assert.ok(!(e.frozenUntil > s.time), `${e.type} bleibt frei`);
   });
 });
