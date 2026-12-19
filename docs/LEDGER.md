@@ -1609,3 +1609,6 @@ npm test: 1187 grün.
 
 ## 2026-12-19 · Steam-Vorbereitung verworfen (orchestrator)
 - Mensch: kein Steam mehr. B-344 bis B-361 nach Archiv als verworfen; Spielstände-Anforderung bleibt als B-365 (Nacht: ja, codex). B-336 auf PR #411 gesetzt, Nacht: nein. Nur Doku.
+
+## 2026-12-19 · Englisch zurückgestellt (orchestrator)
+- Mensch: Englisch erstmal nicht. B-338a bis B-338d auf `zurückgestellt`, `Nacht: nein`. Nur Doku.
