@@ -48,6 +48,15 @@ export function figurePoint(t, level, x, y, out = [0, 0]) {
   return out;
 }
 
+// B-366b: Spitze der Figur (Mitte oben) in Spiel-px, für den Zierwimpel; ohne Figur die Kachelmitte
+export function towerTop(t, level, out = [0, 0]) {
+  const lv = levelOf(level);
+  const f = towerFigure(t.type, lv, S.trim);
+  out[0] = t.x;
+  out[1] = f ? t.y + FOOT - f.h * towerScaleOf(t.type, lv) : t.y;
+  return out;
+}
+
 // Mündung des Turms in Spiel-px (drehende Teile folgen t.angle; feste Türme: Leuchtpunkt bzw. Kachelmitte)
 export function towerMuzzle(t, level, out = [0, 0]) {
   const lv = levelOf(level);

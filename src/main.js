@@ -1,5 +1,5 @@
 // Verbindet Spiel-Logik, Rendering und Bedienung (DOM, Maus, Tastatur).
-import { BADGE_TIERS, BOSS_BAR, TILE, FRAME_MARGIN, VIEW_WIDTH, VIEW_HEIGHT, PAINTED_STYLE, FIGURE_STYLE, SHOP_CARD, TOWER_TYPES, MAX_WAVES, MAPS, SPEED_STEPS, TARGET_MODES, MAX_SUBSTEP, LOW_LIVES, ABILITIES, ICON, VIEW_FIT, COIN_BURST, HUD_BAR, SOUND, meteorText, ENDLESS_RELEASED, ALL_MAPS_OPEN, TUTORIAL, SKIN_SWITCH, MAP_SKINS, WORLD_ROUTE, TOP_BAR, RING_MENU } from './config.js';
+import { MILESTONES, DAILY_BADGE_NAMES, BADGE_TIERS, BOSS_BAR, TILE, FRAME_MARGIN, VIEW_WIDTH, VIEW_HEIGHT, PAINTED_STYLE, FIGURE_STYLE, SHOP_CARD, TOWER_TYPES, MAX_WAVES, MAPS, SPEED_STEPS, TARGET_MODES, MAX_SUBSTEP, LOW_LIVES, ABILITIES, ICON, VIEW_FIT, COIN_BURST, HUD_BAR, SOUND, meteorText, ENDLESS_RELEASED, ALL_MAPS_OPEN, TUTORIAL, SKIN_SWITCH, MAP_SKINS, WORLD_ROUTE, TOP_BAR, RING_MENU } from './config.js';
 import {
   createGame, stepGame, togglePause, buildTower, upgradeTower, sellTower, setTargetMode, startWave, setAutoWave,
   useAbility, abilityCooldownLeft, abilityMaxUses, canBuild, towerAt, towerStats, masterInfo, checkGoldCondition, maxLives,
@@ -24,14 +24,14 @@ import { saveRun, loadRun, clearRun, hasRun, markWaveStarted } from './endless-s
 import { mountDailyCard } from './daily-card.js';
 import { emptyDaily, todayString, recordQuestEvent } from './daily.js';
 import { mountStartScreen, mountCosmeticsMenu, endView, starsHtml, STAR_COUNT, nightmareWinView, nightmareLoseView, loseRingSvg, mapSelectOptions, mapSelectValue, parseMapSelectValue, endlessResultLines, endlessMilestoneText, confirmLeaveText } from './screens.js';
-import { activeCosmetics } from './cosmetics.js';
-import { badgeSvg } from './badge-art.js';
+import { activeCosmetics, activeDailyCosmetics } from './cosmetics.js';
+import { badgeSvg, dailyBadgeSvg } from './badge-art.js';
 import { fullscreenControl } from './fullscreen.js';
 import { createBossBars } from './boss-bar.js';
 import { nmWoodKind, nmWoodDeco, nmPlaquePlacement } from './nm-wood.js';
 import { tutorialEligible, tutorialActive, startTutorial, endTutorial, advanceTutorial, tutorialAllows, tutorialLine, tutorialTarget } from './tutorial.js'; // B-329a
 import { mountTutorialView, preloadFigures, endAlva } from './tutorial-view.js';
-import { openTalk, nextTalkPage, closeTalk, talkLine, loadAlvaOn, saveAlvaOn, endLine, alvaAway, alvaVoice } from './alva-talk.js'; // B-329b
+import { openTalk, nextTalkPage, closeTalk, talkLine, loadAlvaOn, saveAlvaOn, endLine, alvaAway, alvaVoice, dailyLine, markDailyLineSeen } from './alva-talk.js'; // B-329b
 import { ringRadius, tileCenterPx, ringCenter, infoOnLeft, pickTower, buildRingView, towerRingView } from './ring-menu.js';
 
 const canvas = document.getElementById('game');
@@ -872,6 +872,9 @@ const startScreen = mountStartScreen($('start-screen'), {
   storyAllowed, // B-311d
   onStorySeen: (told) => { if (markStorySeen(progress, told.id, told.moment, told.act)) saveProgress(getStorage(), progress); },
   onActTwoSeen: () => { if (markActTwoSeen(progress)) saveProgress(getStorage(), progress); },
+  dailyTalk: () => (TEST_MODE ? null : dailyLine(cosProgress, dailyToday())), // B-366b: Alvas Tageszeile (Belohnung 3 Tage)
+  onDailyLineSeen: () => { if (markDailyLineSeen(cosProgress, dailyToday())) saveProgress(getStorage(), progress); },
+  getDailyFx: () => ({ ...activeDailyCosmetics(cosProgress), compact: ui.compactMotion }), // B-366b: Glühwürmchen, Mondlicht auf der Weltkarte
   currentMap: (act) => (TEST_MODE || act === 2 ? state.mapId : siteStartMap(progress, MAPS_OPEN)),
   // Rückfrage nur, wenn schon gespielt wurde und das Spiel noch läuft
   // B-324: eigener Dialog statt window.confirm (der Browser-Dialog beendet das Vollbild)
@@ -901,15 +904,17 @@ const startScreen = mountStartScreen($('start-screen'), {
 $('to-maps').addEventListener('click', () => startScreen.show(true));
 // B-363/B-364: Tageskarte (Serie, Tagesquests) einmal pro Sitzung auf der Startseite; Testseite ohne
 const FORCE_DAILY = new URLSearchParams(location.search).has('tageskarte');
+let dailyChipRefresh = () => {};
 const dailyToday = () => todayString(new Date());
 function dailyEvent(kind, value = 1) { // Tagesquest-Ereignis melden und speichern
   if (TEST_MODE) return;
   const r = recordQuestEvent((progress.daily ??= emptyDaily()), dailyToday(), kind, value);
-  if (r.changed) saveProgress(getStorage(), progress);
+  if (r.changed) { saveProgress(getStorage(), progress); dailyChipRefresh(); }
 }
 if (!TEST_MODE) {
   const dailyCard = mountDailyCard($('start-screen'), { getProgress: () => progress, save: () => saveProgress(getStorage(), progress), today: dailyToday });
-  const showDaily = () => { if (!$('start-screen').hidden && tutorialPassed(progress) && (!navigator.webdriver || FORCE_DAILY)) dailyCard.show(); }; // neue Spieler erst nach dem Tutorial; Browser-Tests ohne Karte (sie verdeckt Klicks), außer mit ?tageskarte
+  dailyChipRefresh = dailyCard.refreshChip;
+  const showDaily = () => { if (!$('start-screen').hidden && tutorialPassed(progress) && (!navigator.webdriver || FORCE_DAILY)) dailyCard.showIfClaimable(); }; // neue Spieler erst nach dem Tutorial; Browser-Tests ohne Karte (sie verdeckt Klicks), außer mit ?tageskarte
   new MutationObserver(showDaily).observe($('start-screen'), { attributes: true, attributeFilter: ['hidden'] });
   showDaily();
 }
@@ -934,13 +939,31 @@ $('menu-maps').addEventListener('click', () => {
 const cosProgress = TEST_MODE ? testCosmeticsProgress() : progress;
 function testCosmeticsProgress() {
   const nightmare = Object.fromEntries(MAP_ORDER.map((id) => [id, { bestWave: MAX_WAVES, badge: BADGE_TIERS.length }]));
-  return { maps: {}, nightmare, cosmetics: { night: Object.fromEntries(MAP_ORDER.map((id) => [id, false])), goldTowers: false } };
+  return { maps: {}, nightmare, daily: { ...emptyDaily(), badges: [...MILESTONES] }, // B-366b: alle Serien-Abzeichen frei, Belohnungen anfangs aus
+    cosmetics: { night: Object.fromEntries(MAP_ORDER.map((id) => [id, false])), goldTowers: false, daily: { alva: false, fireflies: false, pennant: false, moonlight: false } } };
 }
 // Nacht-Look und goldene Türme fürs Rendering (render.js liest ui.night und ui.goldTowers); reine Optik
 function applyCosmetics() {
   const c = activeCosmetics(cosProgress, state.mapId);
   ui.night = c.night;
   ui.goldTowers = c.goldTowers;
+  const d = activeDailyCosmetics(cosProgress); // B-366b
+  ui.pennant = d.pennant; // Farbschlüssel oder null
+  ui.fireflies = d.fireflies;
+  applyDailyTitle(d);
+}
+// B-366b: Mondlicht-Belohnung (30 Tage): glimmendes Abzeichen links vom Titel „Das Lindenreich“
+function applyDailyTitle(daily) {
+  const box = document.querySelector('#start-screen .start-titles');
+  if (!box) return;
+  let el = box.querySelector('.title-moon');
+  box.classList.toggle('has-moon', !!daily.moonlight);
+  if (!daily.moonlight) { el?.remove(); return; }
+  if (el) return;
+  el = document.createElement('span');
+  el.className = 'title-moon';
+  el.innerHTML = dailyBadgeSvg(44, MILESTONES.length, 'reached', `${DAILY_BADGE_NAMES[MILESTONES.length - 1]}-Abzeichen`);
+  box.prepend(el);
 }
 const cosMenu = mountCosmeticsMenu($('cosmetics'), {
   getProgress: () => cosProgress,

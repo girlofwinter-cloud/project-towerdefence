@@ -2843,3 +2843,53 @@ test('B-334 (tester): veraltetes ringArea ohne offenen Ring wird ignoriert, Plak
     assert.ok(l >= 0 && t >= 0 && l + w <= W && t + h <= H, `Plakette im Feld bei ${col},${row}`);
   }
 });
+
+// ---------- B-366b Teil 2: Glühwürmchen, Zierwimpel, Mondlicht ----------
+test('B-366b: Zierwimpel sitzt auf der Turmspitze jedes Turmtyps und folgt der Farbwahl', async () => {
+  const { drawPennant } = await import('../src/render-daily.js');
+  const { towerTop } = await import('../src/render-towers.js');
+  const { PENNANT_COLORS } = await import('../src/config.js');
+  for (const type of Object.keys(TOWER_TYPES)) for (const level of [1, 3]) {
+    const t = { type, x: 200, y: 200 };
+    const [x, y] = towerTop(t, level);
+    assert.equal(x, 200);
+    assert.ok(y < 200 && y > 200 - 3 * TILE, `${type} ${level}: Spitze über der Kachelmitte (${y})`);
+    const { ctx, props } = mockCtx();
+    const fills = [];
+    const c = new Proxy(ctx, { get: (o, k) => (k === 'fill' ? () => fills.push(props.fillStyle) : o[k]), set: (o, k, v) => { o[k] = v; return true; } });
+    drawPennant(c, t, level, 'blau', 1, false);
+    assert.deepEqual(fills, [PENNANT_COLORS.blau.color]);
+  }
+});
+
+test('B-366b: Glühwürmchen: Anzahl, Handy halbiert, reduced = Standbild, nie ohne Turm', async () => {
+  const { drawTowerFireflies, fireflyCount, fireflyPose, drawWorldFireflies, drawMoonlight } = await import('../src/render-daily.js');
+  const { DAILY_FX } = await import('../src/config.js');
+  assert.equal(fireflyCount(10, false), 10);
+  assert.equal(fireflyCount(10, true), 10 * DAILY_FX.fireflies.compactFactor);
+  assert.equal(fireflyCount(0, true), 0);
+  const towers = [{ x: 100, y: 100 }, { x: 300, y: 200 }];
+  const run = (opts, time = 3) => { const m = mockCtx(); drawTowerFireflies(m.ctx, towers, time, opts); return m.counts.arc ?? 0; };
+  assert.equal(run({}), 20, 'je Glühwürmchen Schein und Kern');
+  assert.equal(run({ compact: true }), 10);
+  const none = mockCtx(); drawTowerFireflies(none.ctx, [], 1); assert.equal(none.counts.arc ?? 0, 0);
+  const a = fireflyPose(2, 1, true, {}), b = fireflyPose(2, 9, true, {});
+  assert.deepEqual(a, b, 'reduced: gleiche Lage zu jeder Zeit');
+  assert.equal(a.alpha, DAILY_FX.fireflies.still);
+  const w = mockCtx(); drawWorldFireflies(w.ctx, [[10, 10]], 1, { reduced: true }); assert.equal(w.counts.arc, 16);
+  const m = mockCtx(); drawMoonlight(m.ctx, 800, 600, [[5, 5], [9, 9]], 1); assert.equal(m.counts.fillRect, 1, 'eine Tönung, kein Abdunkeln'); assert.equal(m.counts.arc, 2);
+  assert.ok(DAILY_FX.moon.tintAlpha <= 0.12);
+});
+
+test('B-366b: drawFigures zeichnet Wimpel und Glühwürmchen nur bei aktiver Belohnung', async () => {
+  const { render } = await import('../src/render.js');
+  const s = createGame({ mapId: 'meadow' });
+  const [c, r] = freeTileNearPath(s);
+  buildTower(s, 'arrow', c, r);
+  const count = (ui) => { const m = mockCtx(); render(m.ctx, s, ui); return m.counts.arc ?? 0; };
+  const base = count({});
+  assert.ok(count({ fireflies: true }) >= base + 20);
+  const m1 = mockCtx(); render(m1.ctx, s, {});
+  const m2 = mockCtx(); render(m2.ctx, s, { pennant: 'gold' });
+  assert.ok((m2.counts.quadraticCurveTo ?? 0) > (m1.counts.quadraticCurveTo ?? 0), 'Wimpel nur mit Farbwahl');
+});

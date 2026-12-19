@@ -5,6 +5,7 @@ import { towerStats, coveredPathTiles, enemyPath, tunnelExitWarnings, inBoatWate
 import { shd } from './draw-utils.js';
 import { buildPaintedSvg, buildPaintedScene, rasterizePainted, canRasterize, extentOf, paletteFor } from './render-painted.js';
 import { drawTowerFigure, drawTowerBadge, towerFootY } from './render-towers.js';
+import { drawPennant, drawTowerFireflies } from './render-daily.js';
 import { recoilOffset } from './tower-fx.js';
 import { drawEnemy, drawHealAura, enemyFootY, nmEnemyStyle } from './render-enemies.js';
 import { drawGraveMounds } from './render-digger.js';
@@ -868,11 +869,15 @@ function drawFigures(ctx, state, ui) {
   if (coast) { trackBoats(state, (e) => enemyPath(state, e)); drawLandedBoats(ctx, state, !!ui.reducedMotion); }
   for (const o of figures) {
     if (coast && o.hp !== undefined && !o.hidden && inBoatWater(state, o)) drawBoatUnder(ctx, o, enemyPath(state, o), state.time, !!ui.reducedMotion);
-    if (o.hp === undefined) drawTower(ctx, o, ui.selectedTowerId === o.id, state.time, !!ui.reducedMotion, displayLevel(state, o), ui.goldTowers ? GOLD_OPT : null);
+    if (o.hp === undefined) {
+      drawTower(ctx, o, ui.selectedTowerId === o.id, state.time, !!ui.reducedMotion, displayLevel(state, o), ui.goldTowers ? GOLD_OPT : null);
+      if (ui.pennant) drawPennant(ctx, o, displayLevel(state, o), ui.pennant, state.time, !!ui.reducedMotion); // B-366b: Zierwimpel
+    }
     else drawEnemy(ctx, o, state.time, enemyPath(state, o), !!ui.reducedMotion, !!ui.bossBarShown, nm); // B-180: Leiste im HUD
   }
   setHalo(null);
   figures.length = 0;
+  if (ui.fireflies) drawTowerFireflies(ctx, state.towers, state.time, { reduced: !!ui.reducedMotion, compact: !!ui.compactMotion }); // B-366b
   if (coast) { trackSplashes(state, !!ui.reducedMotion); drawSplashes(ctx, state); } // B-298: Kanonentreffer im Wasser: Fontäne und Ring
 }
 

@@ -1,6 +1,7 @@
 // B-311c: Weltkarte zeichnen (nur Zeichnen, keine Logik). Ebenen unten nach oben: Meer, Szene, Miniaturen (nach y),
 // darüber je Frame: Bewegung, Reiseweg, Fahnen, Planwagen, Wolkenbänke, Dunst, Drachenschatten. Plaketten sind HTML.
 import { WORLD_VIEW } from './config.js';
+import { drawMoonlight, drawWorldFireflies } from './render-daily.js';
 import { parseFigure, drawElements, boxOf, withAlpha } from './svg-figure.js';
 import { WORLD_SCENE, WORLD_PLACES, WORLD_CLOUDS, WORLD_HAZE, WORLD_MIST_ISLE, WORLD_FIGURES, WORLD_NIGHT, WORLD_WAYS, WORLD_ANIMS } from './scenes/world-scene.js';
 
@@ -180,7 +181,7 @@ function drawBank(ctx, els, dx, dy, res, cache, key, makeCanvas, scale = 1) {
 }
 
 // Bewegte Ebene. t in Sekunden; reduced: alles steht, kein Schatten; dissolve: Map Ort -> Startzeit (Wolke löst sich auf).
-export function drawWorldFx(ctx, L, view, t, { dpr = 1, reduced = false, dissolve = null, cache = null, makeCanvas = null } = {}) {
+export function drawWorldFx(ctx, L, view, t, { dpr = 1, reduced = false, dissolve = null, cache = null, makeCanvas = null, daily = null } = {}) {
   const a = worldArt();
   const V = WORLD_VIEW;
   const time = reduced ? 0 : t;
@@ -224,6 +225,14 @@ export function drawWorldFx(ctx, L, view, t, { dpr = 1, reduced = false, dissolv
     drawBank(ctx, a.shadow, 0, 0, res * S.scale, cache && makeCanvas ? cache : null, 'shadow', makeCanvas, S.scale);
     ctx.restore();
   }
+  if (daily?.moonlight || daily?.fireflies) drawDailyFx(ctx, L, view, t, dpr, reduced, daily); // B-366b
+}
+
+// B-366b: Belohnungen der Tagesserie auf der Karte von Akt I (nur Optik): Mondlicht-Tönung mit Laternen, Glühwürmchen
+function drawDailyFx(ctx, L, view, t, dpr, reduced, daily) {
+  const spots = view.places.filter((p) => p.status !== 'locked').map((p) => p.at);
+  if (daily.moonlight) drawMoonlight(ctx, ctx.canvas?.width ?? Math.ceil(L.w * dpr), ctx.canvas?.height ?? Math.ceil(L.h * dpr), spots, t, reduced);
+  if (daily.fireflies) drawWorldFireflies(ctx, spots, t, { reduced, compact: !!daily.compact });
 }
 
 // Akt II: Fackelweg, Leuchtfeuer an befreiten Orten, Fluchwolken über verdeckten Orten, Drache mit Feuer

@@ -1,8 +1,8 @@
 // Fortschritt (B-093): Rekorde, Sterne und freigeschaltete Karten.
 // Reine Logik ohne DOM und ohne window: der Speicher wird als Objekt mit getItem/setItem übergeben.
-import { MAPS, ENEMY_TYPES, START_LIVES, PROGRESS_KEY, STAR_LIVES_SHARE, BADGE_TIERS, NIGHTMARE, ENDLESS, ALL_MAPS_OPEN, MAP_BOOKS, WORLD_ROUTE, maxWavesFor } from './config.js';
+import { MAPS, ENEMY_TYPES, START_LIVES, PROGRESS_KEY, STAR_LIVES_SHARE, BADGE_TIERS, NIGHTMARE, ENDLESS, ALL_MAPS_OPEN, DAILY_REWARDS, PENNANT_COLORS, MAP_BOOKS, WORLD_ROUTE, maxWavesFor } from './config.js';
 
-import { sanitizeDaily } from './daily.js';
+import { sanitizeDaily, isDateString } from './daily.js';
 
 // Alle Karten in der Reihenfolge von MAPS (Albtraum-, Endlos- und Kosmetik-Listen bauen darauf auf).
 export const MAP_ORDER = Object.keys(MAPS);
@@ -110,6 +110,7 @@ export function sanitizeProgress(raw) {
   if (isObj && raw.actTwoSeen === true) progress.actTwoSeen = true;
   const daily = isObj ? sanitizeDaily(raw.daily) : undefined; // B-363/B-364: fehlt = keine Serie
   if (daily) progress.daily = daily;
+  if (isObj && isDateString(raw.dailyLineSeen)) progress.dailyLineSeen = raw.dailyLineSeen; // B-366b: Alvas Tageszeile heute gezeigt
   if (isObj && raw.tutorialDone === true) progress.tutorialDone = true; // B-329a
   if (isObj && Array.isArray(raw.seenEnemies)) { // B-329b
     const seen = Object.keys(ENEMY_TYPES).filter((type) => raw.seenEnemies.includes(type));
@@ -160,6 +161,14 @@ function sanitizeCosmetics(raw, progress) {
   }
   progress.cosmetics = { night };
   if (typeof raw.goldTowers === 'boolean') progress.cosmetics.goldTowers = raw.goldTowers;
+  // B-366b: Belohnungen der Tagesserie: nur bekannte Schlüssel als Boolean, Wimpelfarbe nur aus der Liste
+  const d = raw.daily;
+  if (d && typeof d === 'object' && !Array.isArray(d)) {
+    const daily = {};
+    for (const { key } of DAILY_REWARDS) if (typeof d[key] === 'boolean') daily[key] = d[key];
+    if (Object.hasOwn(PENNANT_COLORS, d.pennantColor)) daily.pennantColor = d.pennantColor;
+    if (Object.keys(daily).length) progress.cosmetics.daily = daily;
+  }
 }
 
 // B-182: Albtraum-Bereich bereinigen (alte Spielstände ohne Bereich bleiben ohne)

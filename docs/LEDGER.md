@@ -1613,6 +1613,12 @@ npm test: 1187 grün.
 ## 2026-12-19 · Englisch zurückgestellt (orchestrator)
 - Mensch: Englisch erstmal nicht. B-338a bis B-338d auf `zurückgestellt`, `Nacht: nein`. Nur Doku.
 
+## 2026-12-19 · B-366 Tageskarte-Abzeichen (orchestrator)
+- Backlog-Eintrag B-366: Serien-Abzeichen als gemalte Laterne mit Kosmetik-Belohnungen (Vorschläge, Mensch wählt) und Kartenfeinschliff. `Nacht: nein`, daher nur lokal auf `agent/sammel` (Sammel-PR-Regel). Nur Doku.
+
+## 2026-12-19 · B-366 Designer-Auftrag vorbereitet (orchestrator)
+- Auftrag für den designer liegt in `docs/design/briefs/B-366-auftrag-designer.md` (Ist-Screenshots daneben). designer noch NICHT gestartet (Sitzungswechsel). Weiter mit `/design B-366` und diesem Auftrag.
+- `agent/sammel` ist lokal, noch nicht gepusht (Mensch: warten). Nur Doku.
 ### 2026-12-19 – B-336 Gegnerbuch (agent/b336-gegnerbuch)
 - Rollen orchestrator, designer, developer, tester, reviewer. Grillme-Brief bestätigt, klickbarer Entwurf im privaten Design Studio. Im Spiel öffnet ein dezentes Buchsymbol unten rechts Alvas Feldbuch.
 - Tests: npm test 1236/1236, gezielte e2e 7/7. Aktwähler, lange Texte und Speichermigration geprüft. Review-Befunde nachgebessert.
@@ -1621,6 +1627,9 @@ npm test: 1187 grün.
 ## 2026-12-19 · B-366 Zielbild fertig (orchestrator, designer)
 - designer lieferte Zielbild (Artefakt 79yuoHi9LTLH85W68RuJLd, Runde 2 mit kräftigerer Gesperrt-Silhouette), Bauvorlage, Export nach `docs/design/export/tageskarte-abzeichen/`. 19 neue Farb-Tokens in `docs/design/system/`, Index-Zeile, Backlog B-366b (Einbau). Nur Doku, lokal auf `agent/sammel`.
 
+## 2026-12-19 · B-366/B-366b Tageskarte-Abzeichen (orchestrator, developer, tester, reviewer)
+- Teil 1: Laternen-Abzeichen, Wachssiegel, neue Tageskarte. Teil 2: vier Belohnungen (Alva-Tageszeile, Glühwürmchen, Zierwimpel, Mondlicht) im Aussehen-Menü, nur Optik. Reviewer APPROVE; tester fand zwei e2e-Specs (kosmetik) zählten die neuen Schalter mit, Fix im Code (`sw-daily`), Specs unverändert.
+- npm test 1267 grün (1 bekannter todo), e2e 208/208. Abweichung Handy: Karte 555 statt 610 px (Knöpfe oben rechts). Flackern/Glimmen des Mondlicht-Abzeichens nicht gebaut (optional). Merge durch Mensch (neue Effekte).
 - Albtraum-Freischaltung Bonus-Orte (race, manta): Albtraum öffnet in Akt II erst nach `bonusAfter` gewonnenen Albträumen des Hauptwegs (oder eigenem Sieg), nicht mehr durch Akt-I-Sterne (`isNightmareUnlocked`, Sperrtext in `world-view.js`).
 - Tests: neuer Test in `act-two.test.js`; zwei Tests (`act-two`, `screens` race) auf die neue Regel umgestellt (Mensch hat die Regel am 19.12. freigegeben). `npm test` 1259 grün.
 - Offen: Albtraum-Reste im Kartenbuch-Code (`screens.js`, Texte "Öffnet den Albtraum") und Knopf auf der Akt-I-Tafel (nur Testcode) bleiben.
@@ -1632,3 +1641,17 @@ npm test: 1187 grün.
 - Klagegeist auf alle Karten außer Wiese (Mensch 19.12.): `NEW_ENEMY_WAVES.wail.maps` auf alle Karten außer Wiese erweitert (Mensch 19.12.), dort `newEnemyScale.wail 0.5` (Eis auch im Horde-Maß), also genau 1 je Welle ab Welle 9; Friedhof unverändert (bis 3). Gemessen mit `waveSummary`: je Welle +1 Gegner.
 - Test: `game-wail.test.js` (Karten-Liste statt nur graveyard, Obergrenze 1 auf den neuen Karten); Logik-Test, Mensch hat die Änderung beauftragt. `npm test` 1259 grün. Kein Balancing gemessen, Spieltest des Menschen entscheidet.
 - Offen: Optik je Karte (Frostgeist, Geisterpirat, Nebelschemen) bräuchte eine Bauvorlage vom designer; Skins sind Spieler-Kosmetik, keine Kartenoptik.
+- Kartenbuch-Tests gelöscht (Mensch 19.12.): 39 Tests zu Regal, Kapitel, Reitern, `bookView` u. a. in `screens.test.js` und `xmas-promo.test.js`, drei Zeilen `bookView` in `meadow-waves.test.js`; ungenutzte Imports bereinigt. Das Kartenbuch ist in `src/` nicht mehr eingebunden (Weltkarte), der Code bleibt ungetestet stehen. `npm test` 1221, 0 Fehler.
+
+- Kartenbuch-Code gelöscht (Mensch 19.12.): `screens.js` -653 Zeilen (Regal, Kapitel, Reiter, `bookView`, Endlos-Kartenansicht, Zähler, Fokus-Helfer), `SHELF`, `SCREENS`, `MAP_BOOK_MAX` aus `config.js`. `MAP_BOOKS` bleibt (Kapitel-Logik in `progress.js`). Zugehörige Tests (zusätzlich zu PR #419: Endlos-Kartenansicht, Seiten, Zähler, Fokus) gelöscht. `npm test` 1221 grün, e2e lokal grün bis auf zwei Last-Timeouts, einzeln grün.
+- Offen: tote `.shelf-*`/Kartenbuch-Regeln in `style.css` (nicht angefasst).
+
+- Tote Kartenbuch-CSS gelöscht (Mensch 19.12.): `style.css` 2057 auf 1706 Zeilen. Entfernt wurden Regeln, deren Selektor eine Klasse enthält, die in `src/`, HTML und SVG nirgends mehr vorkommt (Regal `.shelf-*`/`.sb-*`/`.bm-*`, Buch `.map-book`/`.ob-*`, `body.on-book`, `.start-mode` u. a., 374 Regeln) und 9 danach unbenutzte `@keyframes`. Einzige Testanpassung: `xmas-promo.test.js` prüft reduced-motion ohne den Regal-Selektor. `npm test` 1221 und e2e 208 grün.
+
+## 19.12. Tageskarte seltener, Tagessiegel sichtbar
+- Karte „Heute“ öffnet sich nur noch, wenn die Serie abholbar ist (`showIfClaimable`); neuer Test in `tests/daily.test.js`.
+- Dauer-Anzeige auf der Startseite (Ziele x/3, gefülltes Siegel nach Tagessiegel) und Regel-Hinweis in der Karte.
+- Nur `npm test` (1221 grün); e2e und Handy-Layout nicht geprüft.
+
+- Rolle orchestrator: /grillme "Totengräber auf mehr Karten" abgeschlossen, Brief `docs/design/briefs/totengraeber-karten.md`, Eintrag B-367 (vorschlag) in `docs/IDEEN.md`. Nur Doku.
+- Nächster Schritt: `/design` mit dem Brief. Klagegeist auf alle Karten außer Wiese separat in PR #424.

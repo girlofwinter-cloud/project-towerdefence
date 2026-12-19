@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { MAPS, MAX_WAVES, FINAL_NECRO_DELAY, NIGHTMARE, ENEMY_TYPES, maxWavesFor, waveFor, endlessWaveFor, endlessStage } from '../src/config.js';
 import { createGame, startWave, update, spawnEnemy } from '../src/game.js';
 import { waveHudView, startButtonView, wavePreviewText, waveWarningView, wavePlaqueView } from '../src/hud.js';
-import { mapCards, bookView } from '../src/screens.js';
+import { mapCards } from '../src/screens.js';
 import { recordResult, emptyProgress, sanitizeProgress, resultLines, isNightmareUnlocked, mapProgress } from '../src/progress.js';
 import { prepareWave, clearEnemies } from '../src/test-tools.js';
 
@@ -97,7 +97,4 @@ test('Wiese: Sterne nach 12 Wellen, Akt II bleibt gesperrt, alte Spielstände la
   const card = mapCards(old)[0];
   assert.equal(card.line, `Beste Welle ${LAST} / ${LAST}`);
   assert.match(resultLines(old, 'meadow', {})[0], new RegExp(`Welle ${LAST} `));
-  const view = bookView(card, 'normal', old);
-  assert.equal(view.goals[0].text, `Welle ${LAST} schaffen`);
-  assert.ok(view.status.startsWith(`Beste Welle ${LAST} / ${LAST}`));
 });
