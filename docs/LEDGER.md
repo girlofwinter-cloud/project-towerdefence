@@ -1638,6 +1638,9 @@ npm test: 1187 grün.
 - Albtraum-Reste in Akt I entfernt: Akt-I-Ort-Tafel ohne Albtraum-Knopf/Abzeichen-Ziele (`worldCardHtml`, `cardView`), Kartenbuch-Texte ("Öffnet den Albtraum", "Albtraum öffnet mit 3 Sternen", Kopfzeile) neutral. Albtraum-Ansicht des Kartenbuchs (view 'nightmare') bleibt als toter Code, `src/` nutzt `bookView`/`shelf*` nicht mehr.
 - Tests: 6 Texte in `screens.test.js` auf die neuen Zeilen umgestellt (Mensch 19.12.), 1 neuer Test. `npm test` 1260 grün.
 
+- Klagegeist auf alle Karten außer Wiese (Mensch 19.12.): `NEW_ENEMY_WAVES.wail.maps` auf alle Karten außer Wiese erweitert (Mensch 19.12.), dort `newEnemyScale.wail 0.5` (Eis auch im Horde-Maß), also genau 1 je Welle ab Welle 9; Friedhof unverändert (bis 3). Gemessen mit `waveSummary`: je Welle +1 Gegner.
+- Test: `game-wail.test.js` (Karten-Liste statt nur graveyard, Obergrenze 1 auf den neuen Karten); Logik-Test, Mensch hat die Änderung beauftragt. `npm test` 1259 grün. Kein Balancing gemessen, Spieltest des Menschen entscheidet.
+- Offen: Optik je Karte (Frostgeist, Geisterpirat, Nebelschemen) bräuchte eine Bauvorlage vom designer; Skins sind Spieler-Kosmetik, keine Kartenoptik.
 - Kartenbuch-Tests gelöscht (Mensch 19.12.): 39 Tests zu Regal, Kapitel, Reitern, `bookView` u. a. in `screens.test.js` und `xmas-promo.test.js`, drei Zeilen `bookView` in `meadow-waves.test.js`; ungenutzte Imports bereinigt. Das Kartenbuch ist in `src/` nicht mehr eingebunden (Weltkarte), der Code bleibt ungetestet stehen. `npm test` 1221, 0 Fehler.
 
 - Kartenbuch-Code gelöscht (Mensch 19.12.): `screens.js` -653 Zeilen (Regal, Kapitel, Reiter, `bookView`, Endlos-Kartenansicht, Zähler, Fokus-Helfer), `SHELF`, `SCREENS`, `MAP_BOOK_MAX` aus `config.js`. `MAP_BOOKS` bleibt (Kapitel-Logik in `progress.js`). Zugehörige Tests (zusätzlich zu PR #419: Endlos-Kartenansicht, Seiten, Zähler, Fokus) gelöscht. `npm test` 1221 grün, e2e lokal grün bis auf zwei Last-Timeouts, einzeln grün.
