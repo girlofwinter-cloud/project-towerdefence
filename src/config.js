@@ -2121,6 +2121,7 @@ export const FIGURE_STYLE = {
   branch: {
     colorA: '#f2c14e', colors: { arrow: '#8bd22f', cannon: '#ff6a4a', frost: '#4fb6ff', sniper: '#38d5d0', lightning: '#ff5fd0' },
     ring: { rx: 24.8, ry: 8.2, inkW: 6, colorW: 3 },
+    badgeShiftB: 6, // Pfad B: Stufenmarke und Chip um so viele Entwurfs-px nach rechts (die Figur ist breiter, Marke soll nicht auf Rad/Eis liegen)
     chip: { r: 7.5, line: 2.5, dx: 8, dy: 8, font: 'bold 10.5px "Trebuchet MS", sans-serif', textDy: 0.5, ink: '#2b1a10' },
   },
   trim: { color: '#f2c14e', ink: '#2b1a10', width: 3, edge: 5 }, // Goldband ab Stufe 2 (Stufe 3: zwei Bänder)
@@ -2132,6 +2133,20 @@ export const FIGURE_STYLE = {
   shotGlow: { frost: 'rgba(216,247,255,0.85)', lightning: 'rgba(255,246,168,0.9)', edge: 'rgba(255,255,255,0)', r: 26 }, // Aufleuchten beim Schuss
   // B-173/B-174: Stufe 3 ist ein eigenes Gebäude (Box 80 x 140, docs/design/elemente/Tuerme-*.md)
   towerScale3: { arrow: 1.3, cannon: 1, frost: 1, sniper: 1, lightning: 1 },
+  // B-362 Schritt 3: Pfad B hat je Turm eine eigene Stufe-3-Figur (Box 90 x 112, figures-branch.js), Maßstab je Typ
+  towerScale3b: { arrow: 1.15, cannon: 1, frost: 1.12, sniper: 1.05, lightning: 1.12 },
+  // Pfad B: Rückstoß des Rohrs der Belagerungskanone (Entwurfs-px, entlang des Rohrs); Lanze: Ruhewinkel im Bild und erlaubter Schwenk (rad, nur nach oben)
+  recoilB: { cannon: 5, sniper: 3 },
+  lanceB: { rest: -1.1317, min: -2.97, max: -0.17 },
+  // Ruhe-Animation Pfad B: je Turm eine Liste benannter Teile (period s, delay s). rise = steigt und verblasst, blink [von, bis] = Deckkraft,
+  // skewY = Fahne wellt (Grad), grow/fade = Herzschlag (Skala 1 + grow)
+  idleB: {
+    arrow: [{ part: 'bub', period: 1.6, rise: 16 }, { part: 'bub2', period: 1.6, rise: 16, delay: 0.8 }],
+    cannon: [{ part: 'flag', period: 2, skewY: 6, at: [70, 12] }, { part: 'glow', period: 1.6, blink: [0.25, 1] }],
+    frost: [{ part: 'heart', period: 1.3, grow: 0.07, fade: 0, at: [45, 60] }],
+    sniper: [{ part: 'eye', period: 1.8, blink: [0.25, 1] }, { part: 'ring1', period: 1.4, blink: [1, 0.45] }, { part: 'ring2', period: 1.4, blink: [1, 0.45], delay: 0.35 }, { part: 'ring3', period: 1.4, blink: [1, 0.45], delay: 0.7 }],
+    lightning: [{ part: 'arc1', period: 0.9, blink: [1, 0.1] }, { part: 'arc2', period: 0.9, blink: [1, 0.1], delay: 0.4 }],
+  },
   // Ruhe-Animation des benannten Teils der Stufe-3-Figur (Entwurfs-px, Sekunden); bei reduced motion aus
   idle: {
     arrow: { part: 'banners', period: 2, skew: 3, top: 39 },              // Banner: skewX 0 <-> 3 Grad um die Aufhängung am Mast (B-257)
@@ -2175,15 +2190,6 @@ export const MASTER_FX = {
     frost: { w: 9, h: [16, 38], grow: 0.3, life: 1.2 },
     sniper: { beamW: 5, beamLen: 235, beamLife: 0.5, ringR: 14, ringLife: 0.6 },
     lightning: { kinks: 5, amp: 9, reach: 36, starR: 5, life: 0.9 },
-    // Dauer-Effekte am Aufsatz (Turmbild 88 x 128, Spiel-px, pfad-motion.json "dauer"); Zeiten in s, Lagen = Mitte des Teilchens
-    over: {
-      arrow: { bubbles: { life: 1.8, delays: [0, 0.6, 1.1], rise: 16, r: [2.2, 1.6, 1.8], at: [[75, 24], [70, 24], [80, 22]], inkW: 1, fade: 0.2 }, drop: { life: 1.6, from: -6, fall: 14, at: [75, 50], fade: 0.2 } },
-      cannon: { glow: { life: 1.6, alpha: [0.25, 0.9], at: [44, 23.5], rx: 19, ry: 5, tint: 0.5 }, steam: { life: 2.4, delays: [0, 1.2], rise: 46, r: [3.5, 3], at: [[36, 18], [52, 18]], color: '#e8e2d0', inkW: 1, fade: 0.15 } },
-      frost: { pulse: { life: 1.3, scale: 1.2, at: [44, 70], center: [0, 1.5] }, orbit: { life: 5, center: [0, -8] } },
-      sniper: { rings: { life: 1.8, delays: [0, 0.5, 1], rise: 16, at: [[44, 25], [44, 18], [44, 11]], fade: 0.2 } },
-      lightning: { arcs: { life: 0.9, delays: [0, 0.4], alpha: [0.15, 1] } },
-      staticShare: 0.3, // Endbild bei reduced motion/gelähmt: Anteil des Laufwegs der Teilchen (Dampf bleibt im Turmbild)
-    },
     // Schuss/Treffer-Spuren (pfad-motion.json "treffer"); Zeiten in s, Maße in Spiel-px
     hit: {
       poison: { life: 1.3, puffs: [[-6, 2, 5], [5, -1, 6.5], [0, -7, 8], [8, 6, 5.5]], alpha: 0.65, grow: 0.35, dots: 5, dotR: 3.4, dotGap: 9, dotInkW: 1.2, dotAbove: 5, trail: { w: 4, inkW: 6 } },

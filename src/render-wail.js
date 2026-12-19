@@ -2,7 +2,7 @@
 // Zerfasern beim Tod und die Lähm-Plakette am Turm. Nur Darstellung; Zeiten und Radien kommen aus dem Spielzustand
 // (e.wailAt, t.stunned, t.stunMax), Maße und Farben aus ENEMY_STYLE.wail (config.js).
 import { ENEMY_TYPES, ENEMY_STYLE, FIGURE_STYLE as S, TILE } from './config.js';
-import { towerFigure } from './figures.js';
+import { towerFigure, towerBranchFig } from './figures.js';
 import { towerScaleOf } from './render-towers.js';
 
 const W = ENEMY_STYLE.wail;
@@ -129,8 +129,9 @@ export function drawWailFade(ctx, fx, reduced = false) {
 // Lage der Plakette über einem gelähmten Turm (Spiel-px): Mitte badgeLift über der Oberkante der Turm-Box
 export function stunBadgeAt(t, level = t.level) {
   const lv = Math.min(3, Math.max(1, Math.round(level) || 1));
-  const f = towerFigure(t.type, lv, S.trim);
-  const top = f ? t.y + FOOT_T + (f.box[1] - f.h) * towerScaleOf(t.type, lv) : t.y - TILE / 2;
+  const fb = towerBranchFig(t, lv);
+  const f = towerFigure(t.type, lv, S.trim, fb);
+  const top = f ? t.y + FOOT_T + (f.box[1] - f.h) * towerScaleOf(t.type, lv, fb) : t.y - TILE / 2;
   return { x: t.x, y: top - W.badgeLift };
 }
 

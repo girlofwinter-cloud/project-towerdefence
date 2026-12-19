@@ -170,7 +170,7 @@ export function drawMasterTrails(ctx, state, reduced = false) {
       if (!p.side && !reduced) line(ctx, tail[0], tail[1], p.x, p.y, MS.glow, MS.w[1]);
       line(ctx, tail[0], tail[1], p.x, p.y, p.side ? MS.side : MS.main, w);
     } else if (p.poison && branchOf(t) === 'b') { // B-362: grüne Spur des Giftmeisters von der Ballista-Spitze
-      figurePoint(t, 3, MS.muzzle[0], MS.muzzle[1], pt);
+      towerMuzzle(t, 3, pt); // eigene Figur Pfad B: Spitze des Giftturms
       const tail = trailTail(pt[0], pt[1], p.x, p.y, p.tx, p.ty, MS.trailShare, MS.trailMin);
       if (!tail) continue;
       line(ctx, tail[0], tail[1], p.x, p.y, MS.ink, H.poison.trail.inkW);
@@ -565,7 +565,7 @@ function drawNetCharge(ctx, t, time, reduced) {
   const raw = Math.floor(t.netCharge);
   const n = raw > 0 ? Math.min(C.dots, raw) : 0;
   const ready = n >= C.dots;
-  const k = towerScaleOf(t.type, 3);
+  const k = towerScaleOf(t.type, 3, branchOf(t, 3) === 'b' ? 'b' : null);
   ctx.save();
   if (ready) {
     figurePoint(t, 3, C.glowAt[0], C.glowAt[1], pt);

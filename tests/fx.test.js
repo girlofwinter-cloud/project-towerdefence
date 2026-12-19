@@ -2667,3 +2667,34 @@ test('B-362: Treffer-Spuren Pfad B zeichnen in Pfadfarbe, bleiben im Budget und 
     assert.ok(mod.masterBudgetLeft() >= 0 && mod.masterBudgetLeft() <= MASTER_FX.maxParticles);
   }
 });
+
+// B-362 Schritt 3: Ruhe-Animation der Pfad-B-Figuren (FIGURE_STYLE.idleB): ruht bei reduced motion, bewegt sich sonst, Versatz je Teil
+test('B-362: idleB: Teile ruhen bei reduced motion, bewegen sich sonst, delay versetzt, blink bleibt im Bereich', async () => {
+  const { idlePose } = await import('../src/tower-fx.js');
+  const { towerFigure } = await import('../src/figures.js');
+  const { FIGURE_STYLE } = await import('../src/config.js');
+  for (const [type, cfgs] of Object.entries(FIGURE_STYLE.idleB)) {
+    const f = towerFigure(type, 3, FIGURE_STYLE.trim, 'b');
+    const names = new Set(f.layers.map((l) => l.name));
+    for (const cfg of cfgs) {
+      assert.ok(names.has(cfg.part), `${type}: Teil ${cfg.part} existiert in der Figur`);
+      const rest = { ...idlePose(cfg, 0.7, true) };
+      assert.equal(rest.alpha, 1, `${type}/${cfg.part}: Endbild voll sichtbar`);
+      assert.deepEqual({ ...idlePose(cfg, NaN, false) }, rest);
+      const moved = [0.2, 0.45, 0.9, 1.3].some((t) => { const p = idlePose(cfg, t, false); return p.dy || p.sx !== 1 || p.skewY || p.alpha !== 1; });
+      assert.ok(moved, `${type}/${cfg.part}: bewegt sich`);
+      if (cfg.blink) {
+        const [a, b] = cfg.blink;
+        for (const t of [0, 0.3, 0.6, 1.1, 2]) { const p = idlePose(cfg, t, false); assert.ok(p.alpha >= Math.min(a, b) - 1e-9 && p.alpha <= Math.max(a, b) + 1e-9, `${type}/${cfg.part}: alpha ${p.alpha}`); }
+      }
+    }
+    // Teile desselben Typs mit delay laufen versetzt
+    const del = cfgs.filter((c) => c.delay);
+    for (const c of del) {
+      const twin = cfgs.find((o) => o.part !== c.part && o.period === c.period && (o.blink || o.rise) && !o.delay);
+      if (twin) assert.notEqual(idlePose(c, 0.1, false).alpha, idlePose(twin, 0.1, false).alpha, `${type}/${c.part}: versetzt`);
+    }
+  }
+  // Pfad A: idle unverändert (Liste nur für B)
+  assert.ok(!Array.isArray(FIGURE_STYLE.idle.arrow));
+});

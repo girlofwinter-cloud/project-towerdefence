@@ -2930,85 +2930,134 @@ test('B-362: Stufe 3 zeichnet Fußring und Chip A/B in Pfadfarbe, Stufe 2 nichts
   }
 });
 
-// B-362 Schritt 2: Aufsatz Pfad B (nur Stufe 3, nur B), bleibt bei reduced motion und gelähmt, Teilchen im Budget
-test('B-362: Aufsatz Pfad B nur an Stufe 3 B; bleibt bei reduced motion und gelähmt', async () => {
+// B-362 Schritt 3: Pfad B hat je Turm eine eigene Stufe-3-Figur (statt Figur + Aufsatz); Pfad A bleibt die heutige Figur
+test('B-362: Pfad B zeichnet seine eigene Figur nur an Stufe 3 B; A bleibt; reduced motion und gelähmt behalten sie', async () => {
   const { drawTowerFigure } = await import('../src/render-towers.js');
-  const { beginMasterFx } = await import('../src/render-master.js');
-  // Merkmal je Typ: Farbe einer Aufsatz-Füllung bzw. Ellipse des ersten Rings
-  const mark = { arrow: ['fill', '#e4f6d8'], cannon: ['fill', '#6b717f'], frost: ['fill', '#bfeaf8'], lightning: ['fill', '#ffb3ec'], sniper: ['ellipse', 8] };
-  const has = (t, level, reduced = false) => {
+  const { towerFigure, towerBranchFig } = await import('../src/figures.js');
+  // Merkmal je Typ: Füllfarbe, die nur in der B-Figur vorkommt
+  const mark = { arrow: '#3f8a4a', cannon: '#ff6a4a', frost: '#8fd8f2', sniper: '#6fe6e0', lightning: '#d6dae2' };
+  const fills = (t, level, reduced = false) => {
     const m = mockCtx();
-    const hits = { fill: new Set(), ellipse: new Set() };
+    const seen = new Set();
     const ctx = new Proxy(m.ctx, {
       get: (o, k) => (typeof o[k] === 'function' ? (...a) => {
-        if (k === 'fill' && typeof m.props.fillStyle === 'string') hits.fill.add(m.props.fillStyle.toLowerCase());
-        if (k === 'ellipse') hits.ellipse.add(a[2]);
+        if (k === 'fill' && typeof m.props.fillStyle === 'string') seen.add(m.props.fillStyle.toLowerCase());
         return o[k](...a);
       } : o[k]),
       set: (o, k, v) => { o[k] = v; return true; },
     });
     ctx.canvas = { width: 100, height: 100 };
-    beginMasterFx({ towers: [], enemies: [] });
     drawTowerFigure(ctx, t, 0, 1.3, reduced, level);
-    assert.equal(m.depth, 0);
-    const [kind, v] = mark[t.type];
-    return hits[kind].has(v);
+    assert.equal(m.depth, 0, 'save/restore ausgewogen');
+    return seen;
   };
   for (const type of Object.keys(mark)) {
-    const base = { type, x: 100, y: 100, level: 3, cooldown: 0, angle: 0 };
-    assert.equal(has({ ...base, branch: 'b' }, 3), true, `${type}: B zeigt den Aufsatz`);
-    assert.equal(has({ ...base, branch: 'b' }, 3, true), true, `${type}: reduced motion: Aufsatz bleibt`);
-    assert.equal(has({ ...base, branch: 'b', stunned: 2 }, 3), true, `${type}: gelähmt: Aufsatz bleibt`);
-    assert.equal(has({ ...base, branch: 'a' }, 3), false, `${type}: A ohne Aufsatz`);
-    assert.equal(has({ ...base, level: 2, branch: 'b' }, 2), false, `${type}: Stufe 2 ohne Aufsatz`);
+    const base = { type, x: 100, y: 100, level: 3, cooldown: 0, angle: -0.5 };
+    assert.equal(fills({ ...base, branch: 'b' }, 3).has(mark[type]), true, `${type}: B zeigt die eigene Figur`);
+    assert.equal(fills({ ...base, branch: 'b' }, 3, true).has(mark[type]), true, `${type}: reduced motion: Figur bleibt`);
+    assert.equal(fills({ ...base, branch: 'b', stunned: 2 }, 3).has(mark[type]), true, `${type}: gelähmt: Figur bleibt`);
+    assert.equal(fills({ ...base, branch: 'a' }, 3).has(mark[type]), false, `${type}: A ohne B-Figur`);
+    assert.equal(fills({ ...base, branch: undefined }, 3).has(mark[type]), false, `${type}: ohne Pfad wie A`);
+    assert.equal(fills({ ...base, level: 2, branch: 'b' }, 2).has(mark[type]), false, `${type}: Stufe 2 ohne B-Figur`);
+    // Figur-Schlüssel: A unverändert (TOWER_SVG3), B eigene
+    const fa = towerFigure(type, 3, FIGURE_STYLE.trim), fb = towerFigure(type, 3, FIGURE_STYLE.trim, 'b');
+    assert.notEqual(fa, fb);
+    assert.equal(fa.branch, null);
+    assert.equal(fb.branch, 'b');
+    assert.equal(towerFigure(type, 3, FIGURE_STYLE.trim, 'b'), fb, 'zwischengespeichert');
+    assert.equal(towerFigure(type, 2, FIGURE_STYLE.trim, 'b').branch, null, 'Stufe 2 ignoriert den Pfad');
+    assert.equal(towerBranchFig({ type, branch: 'b' }, 3), 'b');
+    assert.equal(towerBranchFig({ type, branch: 'a' }, 3), null);
+    assert.equal(towerBranchFig({ type, branch: 'b' }, 2), null);
+  }
+  assert.equal(towerBranchFig({ type: 'arrow', branch: 'b' }, 3), 'b');
+});
+
+test('B-362: Pfad B Turmbild bleibt in Größe und Grenzen (Breite höchstens 2 Kacheln samt Kontur, Fuß wie Stufe 1 und 2, Maßstab je Pfad)', async () => {
+  const { towerFigure } = await import('../src/figures.js');
+  const { towerScaleOf } = await import('../src/render-towers.js');
+  for (const type of ['arrow', 'cannon', 'frost', 'sniper', 'lightning']) {
+    const f = towerFigure(type, 3, FIGURE_STYLE.trim, 'b');
+    const k = towerScaleOf(type, 3, 'b');
+    assert.ok(Math.abs(towerScaleOf(type, 3) - FIGURE_STYLE.towerScale3[type] * TILE / FIGURE_STYLE.unit) < 1e-9, `${type}: A behält seinen Maßstab`);
+    assert.ok(Math.abs(k - FIGURE_STYLE.towerScale3b[type] * TILE / FIGURE_STYLE.unit) < 1e-9);
+    assert.deepEqual([f.w, f.h], [90, 112], `${type}: Box 90 x 112`);
+    const [x0, y0, x1, y1] = f.box;
+    assert.ok((x1 - x0) * k <= 2 * TILE, `${type}: Breite ${(x1 - x0) * k}`);
+    assert.ok(y1 - f.h <= 9, `${type}: Fuß: nur Schatten und Kontur unter dem Fußpunkt (${y1 - f.h})`);
+    assert.ok(y0 >= -6, `${type}: Spitze nicht weit über dem Bild (${y0})`);
+    assert.ok((f.h - y0) * k <= 2.6 * TILE, `${type}: Höhe ${(f.h - y0) * k}`);
+    assert.ok((f.h - y0) * k >= 1.8 * TILE, `${type}: nicht zu klein`);
+  }
+  // Pivot/Mündung der Kanone und der Lanze
+  const c = towerFigure('cannon', 3, FIGURE_STYLE.trim, 'b'), s = towerFigure('sniper', 3, FIGURE_STYLE.trim, 'b');
+  assert.deepEqual([c.pivot, c.muzzle], [[58, 76], [4, 56]]);
+  assert.deepEqual([s.pivot, s.muzzle], [[47, 72], [78, 6]]);
+  assert.ok(c.turn.length > 0 && s.turn.length > 0 && c.follow.includes('glow') && s.follow.includes('tip'));
+  // Ruhewinkel der Lanze = Richtung Drehpunkt -> Mündung
+  assert.ok(Math.abs(Math.atan2(6 - 72, 78 - 47) - FIGURE_STYLE.lanceB.rest) < 1e-3);
+});
+
+test('B-362: Lanze schwenkt nur nach oben, Mündung und Spiegelung folgen; Belagerungskanone blickt zum Ziel', async () => {
+  const { lanceAim, towerMuzzle, figurePoint } = await import('../src/render-towers.js');
+  const L = FIGURE_STYLE.lanceB;
+  for (const a of [0, 0.5, 1.4, 2.6, Math.PI, -0.3, -1.6, -3, 7, NaN]) for (const flip of [1, -1]) {
+    const v = lanceAim(a, flip);
+    assert.ok(v >= L.min - 1e-9 && v <= L.max + 1e-9, `Winkel ${a}/${flip} -> ${v}`);
+  }
+  assert.ok(Math.abs(lanceAim(-0.8, 1) - -0.8) < 1e-9, 'innerhalb: unverändert');
+  assert.equal(lanceAim(0.5, 1), L.max, 'Ziel schräg unten rechts: waagerecht');
+  assert.ok(Math.abs(lanceAim(Math.PI - 0.5, -1) - L.max) < 1e-9, 'gespiegelt gleich');
+  // Mündung: höher als der Drehpunkt, auf der Seite des Ziels
+  const pv = [0, 0];
+  const t = { type: 'sniper', x: 200, y: 200, level: 3, branch: 'b', angle: -0.6 };
+  figurePoint(t, 3, 47, 72, pv);
+  const mR = towerMuzzle(t, 3);
+  assert.ok(mR[0] > pv[0] && mR[1] < pv[1], 'Ziel rechts oben');
+  const mL = towerMuzzle({ ...t, angle: Math.PI + 0.6 }, 3);
+  figurePoint({ ...t, angle: Math.PI + 0.6 }, 3, 47, 72, pv);
+  assert.ok(mL[0] < pv[0] && mL[1] < pv[1], 'Ziel links oben');
+  const mDown = towerMuzzle({ ...t, angle: 1.2 }, 3);
+  figurePoint({ ...t, angle: 1.2 }, 3, 47, 72, pv);
+  assert.ok(mDown[1] <= pv[1], 'Lanze zeigt nie unter den Drehpunkt');
+  // Kanone B: Rohr zeigt im Bild nach links, Figur spiegelt, wenn das Ziel rechts liegt
+  const c = { type: 'cannon', x: 200, y: 200, level: 3, branch: 'b', angle: 0 };
+  const right = towerMuzzle(c, 3), left = towerMuzzle({ ...c, angle: Math.PI }, 3);
+  assert.ok(right[0] > c.x && left[0] < c.x, 'Mündung auf der Seite des Ziels');
+  // Pfad A der Kanone ändert sich nicht
+  assert.equal(towerMuzzle({ ...c, branch: 'a' }, 3)[0], towerMuzzle({ ...c, branch: 'a', angle: Math.PI }, 3)[0]);
+});
+
+test('B-362: Pfad B Rohr und Lanze schlagen beim Schuss zurück, Mündungsfeuer an der Mündung', async () => {
+  const { drawTowerFigure } = await import('../src/render-towers.js');
+  const tr = (t, shot) => {
+    const m = mockCtx();
+    const rec = [];
+    const ctx = new Proxy(m.ctx, {
+      get: (o, k) => (typeof o[k] === 'function' ? (...a) => { if (k === 'translate') rec.push(a.map((v) => +v.toFixed(3)).join(',')); return o[k](...a); } : o[k]),
+      set: (o, k, v) => { o[k] = v; return true; },
+    });
+    ctx.canvas = { width: 100, height: 100 };
+    drawTowerFigure(ctx, t, shot, 0, false, 3);
+    return rec.join('|');
+  };
+  for (const type of ['cannon', 'sniper']) {
+    const t = { type, x: 100, y: 100, level: 3, branch: 'b', angle: -0.6, cooldown: 0 };
+    assert.notEqual(tr(t, 1), tr(t, 0), `${type}: Rückstoß verschiebt das Teil`);
+    assert.equal(tr(t, 1), tr(t, 1));
+    assert.equal(tr({ ...t, stunned: 2 }, 1), tr({ ...t, stunned: 2 }, 0), `${type}: gelähmt ohne Rückstoß`);
   }
 });
 
-test('B-362: Aufsatz Pfad B bleibt im Turmbild (Sniper-Ringe nicht über den oberen Rand), Teilchen höchstens maxParticles', async () => {
-  const { drawBranchPart } = await import('../src/render-branch.js');
+test('B-362: Pfad B Aufsatz entfällt: kein render-branch mehr, Figur braucht keine Teilchen aus dem Budget', async () => {
+  const { drawTowerFigure } = await import('../src/render-towers.js');
   const { beginMasterFx, masterBudgetLeft } = await import('../src/render-master.js');
   const { MASTER_FX } = await import('../src/config.js');
-  // Turmbild 88 x 128: Fußpunkt y = 107,4; alle Punkte der Zeichenaufrufe liegen darin (Rand 0,2 Kachel erlaubt)
-  const lim = 0.2 * TILE;
-  const types = ['arrow', 'cannon', 'frost', 'sniper', 'lightning'];
-  for (const type of types) {
-    const pts = [];
-    const m = mockCtx();
-    let ox = 0, oy = 0;
-    const stack = [];
-    const ctx = new Proxy(m.ctx, {
-      get: (o, k) => (typeof o[k] === 'function' ? (...a) => {
-        if (k === 'translate') { ox += a[0]; oy += a[1]; }
-        if (k === 'save') stack.push([ox, oy]);
-        if (k === 'restore') [ox, oy] = stack.pop();
-        if (k === 'ellipse' || k === 'arc') pts.push([ox + a[0], oy + a[1], a[2], k === 'ellipse' ? a[3] : a[2]]);
-        return o[k](...a);
-      } : o[k]),
-      set: (o, k, v) => { o[k] = v; return true; },
-    });
-    beginMasterFx({ towers: [], enemies: [] });
-    // Endbild (reduced motion): der Aufsatz selbst liegt ganz im Turmbild; laufende Teilchen steigen blass darüber hinaus
-    ox = 0; oy = 0;
-    drawBranchPart(ctx, { type, x: 44, y: 0 }, 107.4, 0, true);
-    for (const [x, y, rx, ry] of pts) assert.ok(y - ry >= -lim, `${type}: Aufsatz über dem oberen Rand (y ${y - ry})`);
-    for (const time of [0, 0.4, 0.9, 1.3, 1.7]) { ox = 0; oy = 0; drawBranchPart(ctx, { type, x: 44, y: 0 }, 107.4, time, false); }
-    for (const [x, y, rx, ry] of pts) {
-      assert.ok(x - rx >= -lim - 40 && x + rx <= 88 + lim + 40, `${type}: Teil seitlich weit draußen`);
-    }
-  }
-  // 60 Türme Pfad B: das Budget reicht nur für maxParticles, danach bleibt der Aufsatz, die Teilchen entfallen
   const m = mockCtx();
   m.ctx.canvas = { width: 100, height: 100 };
   beginMasterFx({ towers: [], enemies: [] });
-  for (let i = 0; i < 60; i++) drawBranchPart(m.ctx, { type: types[i % 5], x: 44 + i, y: 0 }, 107.4, 0.7, false);
-  assert.equal(masterBudgetLeft(), 0);
+  for (let i = 0; i < 20; i++) drawTowerFigure(m.ctx, { type: ['arrow', 'cannon', 'frost', 'sniper', 'lightning'][i % 5], x: 100 + i, y: 100, level: 3, branch: 'b', angle: 0.3, cooldown: 0 }, 0.5, 0.7, false, 3);
+  assert.equal(masterBudgetLeft(), MASTER_FX.maxParticles, '20 Türme B verbrauchen kein Teilchen-Budget');
   assert.equal(m.depth, 0);
-  // 20 Türme: Verbrauch bleibt unter der Obergrenze
-  beginMasterFx({ towers: [], enemies: [] });
-  for (let i = 0; i < 20; i++) drawBranchPart(m.ctx, { type: types[i % 5], x: 44 + i, y: 0 }, 107.4, 0.7, false);
-  assert.ok(masterBudgetLeft() > 0 && masterBudgetLeft() < MASTER_FX.maxParticles);
-  // reduced motion: keine Teilchen verbraucht
-  beginMasterFx({ towers: [], enemies: [] });
-  for (const type of types) drawBranchPart(m.ctx, { type, x: 44, y: 0 }, 107.4, 0.7, true);
-  assert.equal(masterBudgetLeft(), MASTER_FX.maxParticles);
+  assert.equal(MASTER_FX.branch.over, undefined);
 });
