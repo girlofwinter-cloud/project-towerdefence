@@ -145,7 +145,7 @@ test('Randfall: Albtraum-Musik, Eiswelt nutzt Kartentitel, Ladefehler fällt zur
   assert.equal(pickMusicUrl('mars', [], SOUND.music, 'nightmare'), musicUrl(SOUND.music, 'mars'));
 });
 
-// Spieltest 30.11.: NIGHTMARE.normalHp gilt für normale Gegner, nicht für Bosse und HEAVY_TYPES (Trolle)
+// normalHp gilt für gewöhnliche Gegner, ausgenommen Bosse und Trolle.
 test('nightmareHpFactor: normalHp nur für normale Gegner', async () => {
   const { nightmareHpFactor, HEAVY_TYPES } = await import('../src/config.js');
   const mods = { normalHp: 1.5, typeHp: { grunt: 1.2 } };
@@ -172,8 +172,7 @@ test('weakCount: mehr Goblins und Flitzer im Albtraum, andere Gegner unveränder
   assert.equal(createGame({ mapId: 'meadow' }).modifiers.weakCount, undefined);
 });
 
-// Spieltest 30.11.: NIGHTMARE.heavyHpCap deckelt den Stufen-Faktor der Trolle; Bosse und normale Gegner behalten ihn
-test('heavyHpCap: Troll-Leben im Albtraum gedeckelt, Bosse und Goblins nicht', async () => {
+test('heavyHpCap: konfigurierter Deckel gilt für Trolle', async () => {
   const { nightmareHpFactor, HEAVY_TYPES } = await import('../src/config.js');
   const mods = { hpSteps: [{ from: 8, factor: 1.2 }, { from: 12, factor: 1.3 }], heavyHpCap: 1.15 };
   for (const type of HEAVY_TYPES) {
@@ -184,6 +183,6 @@ test('heavyHpCap: Troll-Leben im Albtraum gedeckelt, Bosse und Goblins nicht', a
   assert.equal(nightmareHpFactor(20, mods, false, 'boss'), 1.3);
   assert.equal(nightmareHpFactor(20, mods, false, 'grunt'), 1.3);
   assert.equal(nightmareHpFactor(20, { hpSteps: mods.hpSteps }, false, 'tank'), 1.3, 'ohne Deckel voller Faktor');
-  // Albtraum-Spiel: Troll in Welle 20 mit gedeckeltem Faktor
-  assert.equal(createGame({ mapId: 'meadow', mode: 'nightmare' }).modifiers.heavyHpCap, NIGHTMARE.heavyHpCap);
+  const aktTwo = createGame({ mapId: 'meadow', mode: 'nightmare' });
+  assert.equal(nightmareHpFactor(20, aktTwo.modifiers, false, 'tank'), 1, 'Akt II ohne pauschalen Stufenfaktor');
 });

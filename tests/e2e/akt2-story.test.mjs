@@ -4,7 +4,7 @@ import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { createServer } from '../../scripts/serve.mjs';
-import { PROGRESS_KEY, MAX_WAVES, maxWavesFor, ALVA } from '../../src/config.js';
+import { PROGRESS_KEY, MAX_WAVES, START_LIVES, maxWavesFor, ALVA } from '../../src/config.js';
 import { MAP_ORDER, nightmareRoute, recordResult, sanitizeProgress } from '../../src/progress.js';
 import { WORLD_STORY_ACT2, SPEAKERS } from '../../src/world-story.js';
 import { selectMap } from './tile.mjs';
@@ -29,7 +29,7 @@ after(async () => {
 // Akt I komplett gewonnen, Wende gesehen; dazu die Albträume in nightWon
 function save(nightWon = []) {
   const progress = sanitizeProgress({ maps: Object.fromEntries(MAP_ORDER.map((id) => [id, { bestWave: MAX_WAVES, stars: 3 }])), actTwoSeen: true, tutorialDone: true });
-  for (const id of nightWon) recordResult(progress, { mapId: id, status: 'won', wave: maxWavesFor(id, 'nightmare'), lives: 5, mode: 'nightmare' });
+  for (const id of nightWon) recordResult(progress, { mapId: id, status: 'won', wave: maxWavesFor(id, 'nightmare'), lives: START_LIVES, mode: 'nightmare' });
   return progress;
 }
 async function open(viewport, progress) {
@@ -66,7 +66,7 @@ async function readAll(page) {
 }
 const finish = (page, status) => page.evaluate(([s, waves]) => {
   const game = window.__game();
-  Object.assign(game, { wave: waves, lives: s === 'won' ? 5 : 0, status: s });
+  Object.assign(game, { wave: waves, lives: s === 'won' ? game.lives : 0, status: s });
 }, [status, MAX_WAVES]);
 
 for (const viewport of [{ width: 1280, height: 800 }, { width: 844, height: 390 }]) {

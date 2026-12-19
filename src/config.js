@@ -1574,7 +1574,7 @@ export function endlessBossCount(wave) {
 
 // HP-Multiplikator pro Welle: Gegner werden mit jeder Welle zäher.
 // Welle 1-5 moderat (+15 %), Welle 5-10 steil (+26 %), danach +11 % (B-125: vorher +7 %, Spätphase war zu leicht).
-// B-182: lateGrowth ersetzt HP_GROWTH.late (Albtraum-Modus: NIGHTMARE.hpGrowthLate).
+// lateGrowth überschreibt bei Bedarf HP_GROWTH.late.
 export function hpScale(wave, lateGrowth = HP_GROWTH.late) {
   // B-230: Endlos-Wellen wachsen flacher ab dem Stand der letzten Welle
   if (wave > MAX_WAVES) return hpScale(MAX_WAVES, lateGrowth) * Math.pow(ENDLESS.hpGrowth, wave - MAX_WAVES);
@@ -1652,45 +1652,10 @@ export const ELITE = {
 // Magier-Schild. 30.11.: gilt in allen Modi (Albtraum darf nicht leichter sein als Normal).
 export const PLAIN_BOSS_WAVES = [10];
 
-// B-182: Albtraum-Modus. Gilt zusätzlich zu den Karten-Modifikatoren.
-// goldFactor: mal START_GOLD (gerundet); rewardFactor: mal Kopfgeld (gerundet, mindestens 1); lives: Start- und Höchstleben
-// (auch Grenze der Reparatur); repairUses: Einsätze der Reparatur; hpGrowthLate: ersetzt HP_GROWTH.late;
-// eliteBonus: Elite-Gegner mehr je Welle (auch über ELITE.max hinaus); eliteEarlier: so viele Wellen früher ab ELITE.from;
-// hpSteps (B-189): Gegner-Leben ab Welle from mal factor (siehe nightmareHpFactor).
-// B-186 (28.11., grob, Feinabstimmung macht der Mensch): vorher goldFactor 0.7, rewardFactor 0.8, hpGrowthLate 1.18,
-// eliteEarlier 2. Damit scheiterten Kanonen-Mix und perfektes Spiel schon in Welle 2-10 (Start-Gold reichte nicht).
-// Damals gemessen (dt 1/30): Kanonen-Mix scheitert in Welle 10-16 (normal 16-20), perfektes Spiel
-// erreicht Welle 19-20 (meist knapp verloren, Zangenangriff ohne Lebensverlust); Start-Gold kürzen kippt Eiswelt und
-// Zwei Fronten schon in Welle 2-3.
-// B-189 (28.11., Entscheidung des Menschen „deutlich“ nach eigenem Spiel: Albtraum war leicht): Elite ab Welle 8
-// (eliteEarlier 0 -> 2) mit einem mehr (eliteBonus 1 -> 2); hpSteps neu (Gegner-Leben gestuft, auch Bosse und Elite;
-// Lava und Meteor wachsen nicht mit). Erster Versuch (hpFactor 1.4 ab Welle 1, rewardFactor 0.8) war im Spieltest des
-// Menschen zu schwer (verloren in Welle 1-5); jetzt Wellen 1-7 und Gold wie bisher, ab Welle 12 +40 %, dazwischen +20 %
-// (rewardFactor 0.9 -> 1).
+// Akt II: dieselben Startleben, dieselbe HP-Kurve und Elite-Häufigkeit wie in Akt I.
 export const NIGHTMARE = {
-  goldFactor: 1, rewardFactor: 1, lives: 5, repairUses: 1, hpGrowthLate: 1.16, eliteBonus: 1, eliteEarlier: 2,
-  hpSteps: [{ from: 8, factor: 1.2 }, { from: 12, factor: 1.3 }],
-  // Spieltest 29.11. (kleine Gegner verpuffen sofort, Bosse sind eine plötzliche Wand): Leben je Gegnertyp mal Faktor
-  // (ab Welle 1, zusätzlich zu hpSteps). Trolle schwächer (Spieler-Feedback; in den Simulationen brachen fast nur sie durch).
-  // Aufrüst-Skript 20 Türme ohne/mit Fähigkeiten vorher -> jetzt: Wiese 14/19 -> 15/gewonnen, Eiswelt 17/20 -> 20/gewonnen,
-  // Zangenangriff 18/gewonnen -> 20/gewonnen, Zwei Fronten 10/10 -> 13/18, Vulkan 13/20 -> 18/20; Kanonen-Mix scheitert weiter.
-  // 30.11. (Entscheidung des Menschen: Albtraum darf nirgends leichter sein als Normal): Abschläge für Trolle (0.85) und
-  // Bosse (0.75) gestrichen, Normal bleibt unverändert (gesenkte Grundwerte machten Normal zu leicht, test:balance).
-  typeHp: { grunt: 1.2, runner: 1.2 },
-  // Spieltest 30.11. (Wunsch: normale Gegner stärker): normale Gegner (nicht Bosse, nicht HEAVY_TYPES) mal normalHp
-  normalHp: 1,
-  // Spieltest 30.11. (Vorschlag des Menschen): Anzahl Goblins und Flitzer je Welle mal weakCount (gerundet), mehr Gold
-  // für Trolle und Bosse. 1.5: bestes Gold-Skript (goldSearch) gewinnt ohne Fähigkeiten auf 5 von 6 Karten
-  // (Zwei Fronten Welle 19); 2: alle Karten verlieren Leben; 1: nur Zangenangriff.
-  weakCount: 1.5,
-  // Spieltest 28.11. (Welle 15 zu schwer): Elite höchstens mal specialHpCap; Bosse behalten den vollen Faktor
-  specialHpCap: 1.2,
-  // Spieltest 30.11. (Entscheidung des Menschen: Trollhorde in Welle 20 kaum schaffbar): Trolle (HEAVY_TYPES) höchstens
-  // mal heavyHpCap aus hpSteps (statt 1.3 ab Welle 12)
-  heavyHpCap: 1.15,
-  // Elite im Albtraum (ersetzt ELITE.shield/regen): Heilung immer, auch unter Beschuss (Entscheidung des Menschen 28.11.)
-  // Spieltest 28.11. (Welle 15 kaum schaffbar, Eliten zu stark): Schild 0.3 -> 0.18, Heilung 0.025 -> 0.012 (knapp über Normalmodus), eliteBonus 2 -> 1,
-  // specialHpCap 1.3 -> 1.2, Leben ab Welle 12 mal 1.3 statt 1.4
+  goldFactor: 1, rewardFactor: 1, lives: START_LIVES, repairUses: 1,
+  weakCount: 1.5, // Mehr Goblins und Flitzer je Welle (gerundet).
   elite: { shield: { wardShare: 0.18 }, regen: { healPerSec: 0.012, pauseAfterHit: 0 } },
   // Boss-Verstärkung (Wunsch des Menschen 28.11.): Nekromantin beschwört zusätzlich necroBats Fledermäuse je Beschwörung
   // (in Phase 2 necroBatsP2); Oger-König bekommt eine zweite Phase: bei at * maxHp Schild für shieldDuration s und
@@ -1703,7 +1668,7 @@ export const NIGHTMARE = {
   },
 };
 
-// Spieltest 30.11.: Typen, die für NIGHTMARE.normalHp nicht als „normale Gegner“ zählen (neben den Bossen)
+// Typen, die für mods.normalHp nicht als „normale Gegner“ zählen (neben den Bossen)
 export const HEAVY_TYPES = ['tank'];
 
 // B-189: Leben-Faktor der Gegner in Welle `wave`: factor der letzten Stufe aus mods.hpSteps mit from <= wave, sonst 1

@@ -1594,3 +1594,7 @@ npm test: 1187 grün.
 ## 2026-12-19 · PR-Ablauf auf dem Mac
 - Skript für Commit, Push und PR mit optionalem lokalem Doku-Merge nach CI. GitHub-Einstellungen unverändert.
 - Messung laut Audit bis zur Skripterstellung ab 00:01:45 UTC main 4 Tool-Aufrufe. Zeitgewinn ungemessen.
+
+### 2026-12-19 · Akt II als Story-Kampagne leichter
+- Mensch freigegeben: 10 Startleben, Elite-Häufigkeit wie in Akt I und regulärer Gegner-Lebenszuwachs. Nachtkarten, Bossphasen und kartenspezifische Regeln bleiben erhalten.
+- Unit-Tests an die Kampagnenregeln angepasst und Browser-Szenarien auf volle Startleben umgestellt. 1.230 Unit-Tests grün.

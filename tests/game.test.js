@@ -3757,7 +3757,7 @@ describe('B-178: Effekt-Ereignisse der neuen Gegner', () => {
 });
 
 // ---------- B-182: Albtraum-Modus ----------
-import { NIGHTMARE, HP_GROWTH, nightmareHpFactor, PLAIN_BOSS_WAVES, HEAVY_TYPES } from '../src/config.js';
+import { NIGHTMARE, nightmareHpFactor, PLAIN_BOSS_WAVES } from '../src/config.js';
 import { modeModifiers, abilityMaxUses, maxLives } from '../src/game.js';
 
 describe('B-182: Albtraum-Modus', () => {
@@ -3779,8 +3779,8 @@ describe('B-182: Albtraum-Modus', () => {
     const s = createGame({ mapId: 'ice', mode: 'nightmare' });
     assert.equal(s.mode, 'nightmare');
     assert.equal(s.gold, Math.round(START_GOLD * NIGHTMARE.goldFactor));
-    assert.equal(s.lives, NIGHTMARE.lives);
-    assert.equal(maxLives(s), NIGHTMARE.lives);
+    assert.equal(s.lives, START_LIVES);
+    assert.equal(maxLives(s), START_LIVES);
     assert.equal(s.modifiers.enemySpeed, mapModifiers('ice').enemySpeed, 'Karten-Modifikatoren bleiben');
   });
 
@@ -3807,56 +3807,42 @@ describe('B-182: Albtraum-Modus', () => {
     assert.equal(r.ok, NIGHTMARE.repairUses > 1);
   });
 
-  test('spätes HP-Wachstum hpGrowthLate', () => {
-    const s = createGame({ mode: 'nightmare' });
-    // B-189: dazu mal gestuften Leben-Faktor (nightmareHpFactor)
-    assert.equal(spawnEnemy(s, 'grunt', 10).maxHp, Math.round(ENEMY_TYPES.grunt.hp * hpScale(10) * nightmareHpFactor(10, NIGHTMARE, false, 'grunt')), 'bis Welle 10 gleiches Wachstum (mal Grunzer-Faktor)');
-    assert.equal(spawnEnemy(s, 'grunt', 15).maxHp, Math.round(ENEMY_TYPES.grunt.hp * hpScale(15, NIGHTMARE.hpGrowthLate) * nightmareHpFactor(15, NIGHTMARE, false, 'grunt')));
-    assert.ok(NIGHTMARE.hpGrowthLate > HP_GROWTH.late);
-    assert.ok(hpScale(15, NIGHTMARE.hpGrowthLate) > hpScale(15));
+  test('Akt II verwendet die normale HP-Kurve', () => {
+    const s = createGame({ mapId: 'meadow', mode: 'nightmare' });
+    for (const wave of [1, 8, 12, 15, MAX_WAVES]) {
+      for (const type of ['grunt', 'runner', 'tank', 'boss', 'necro']) {
+        const enemy = spawnEnemy(s, type, wave);
+        assert.equal(enemy.maxHp, Math.round(ENEMY_TYPES[type].hp * hpScale(wave)), `${type}, Welle ${wave}`);
+        assert.equal(enemy.hp, enemy.maxHp);
+      }
+    }
   });
 
-  // B-189: Gegner-Leben im Albtraum gestuft (vor Welle 8 gleich, 8-11 mal 1.2, ab 12 mal 1.3), auch beim Boss;
-  // Normalmodus immer Faktor 1
-  test('nightmareHpFactor: gestufte Gegner-Leben im Albtraum', () => {
-    const mods = modeModifiers('nightmare');
+  test('nightmareHpFactor: Stufen greifen bei konfigurierten Faktoren', () => {
+    const mods = { hpSteps: [{ from: 8, factor: 1.2 }, { from: 12, factor: 1.3 }] };
     for (const [w, f] of [[1, 1], [7, 1], [8, 1.2], [11, 1.2], [12, 1.3], [20, 1.3]]) {
       assert.equal(nightmareHpFactor(w, mods), f, `Welle ${w}`);
-      assert.equal(nightmareHpFactor(w, modeModifiers('normal')), 1, `normal Welle ${w}`);
-      assert.equal(nightmareHpFactor(w, mapModifiers('volcano')), 1, `Karte Welle ${w}`);
+      assert.equal(nightmareHpFactor(w, modeModifiers('nightmare')), 1, `Akt II, Welle ${w}`);
+      assert.equal(nightmareHpFactor(w, modeModifiers('normal')), 1, `Akt I, Welle ${w}`);
+      assert.equal(nightmareHpFactor(w, mapModifiers('volcano')), 1, `Karte, Welle ${w}`);
     }
     assert.equal(nightmareHpFactor(12), 1);
-    const normal = createGame({ mapId: 'meadow' });
-    const nm = createGame({ mapId: 'meadow', mode: 'nightmare' });
-    for (const [type, wave] of [['grunt', 5], ['grunt', 12], ['boss', 5], ['boss', 15]]) {
-      const n = spawnEnemy(normal, type, wave);
-      const a = spawnEnemy(nm, type, wave);
-      assert.equal(n.maxHp, Math.round(ENEMY_TYPES[type].hp * hpScale(wave) * MEADOW_HP), `${type} ${wave} normal`);
-      assert.equal(a.maxHp, Math.round(ENEMY_TYPES[type].hp * hpScale(wave, NIGHTMARE.hpGrowthLate) * nightmareHpFactor(wave, mods, false, type)), `${type} ${wave} Albtraum`);
-      assert.equal(a.hp, a.maxHp);
-    }
-    // 30.11.: Trolle ohne Typ-Faktor, vor Welle 8 wie normal
-    assert.equal(spawnEnemy(nm, 'tank', 5).maxHp, spawnEnemy(meadowBase(), 'tank', 5).maxHp, 'vor Welle 8 wie normal');
-    assert.ok(spawnEnemy(nm, 'boss', 15).maxHp >= spawnEnemy(meadowBase(), 'boss', 15).maxHp, 'Boss ab Welle 12 mindestens so zäh wie normal');
   });
 
-  // B-189: Frühstart-Risiko nutzt dieselben Leben wie der Spawn (frische Welle 12 = Risiko 1)
-  test('earlyStartRisk passt zum gestuften Leben-Faktor', () => {
+  test('earlyStartRisk passt zu den Gegner-Leben in Akt II', () => {
     const s = createGame({ mapId: 'meadow', mode: 'nightmare' });
     s.wave = 11;
     startWave(s);
     for (const e of s.spawnQueue) spawnEnemy(s, e.type, e.wave, e.lane);
     s.spawnQueue = [];
     const alive = s.enemies.reduce((sum, e) => sum + e.hp, 0);
-    // Spieltest 29.11.: Leben je Gegner mal Typ-Faktor (typeHp)
-    assert.equal(alive, waveFor(12, 'meadow', s.modifiers).reduce((sum, e) => sum + Math.round(ENEMY_TYPES[e.type].hp * hpScale(12, NIGHTMARE.hpGrowthLate) * nightmareHpFactor(12, s.modifiers, false, e.type)), 0)); // ohne Elite gespawnt
+    assert.equal(alive, waveFor(12, 'meadow', s.modifiers).reduce((sum, e) => sum + Math.round(ENEMY_TYPES[e.type].hp * hpScale(12)), 0)); // ohne Elite gespawnt
     assert.equal(earlyStartRisk(s), 1);
   });
 
-  // B-186: Lava und Meteor wachsen im Albtraum wie die Gegner-HP (hpGrowthLate), im Normalmodus wie bisher
-  test('Lava und Meteor skalieren mit hpGrowthLate', () => {
+  test('Lava und Meteor skalieren in beiden Akten mit der normalen HP-Kurve', () => {
     const w = 15;
-    const g = NIGHTMARE.hpGrowthLate;
+    const g = 1.16;
     assert.ok(Math.abs(meteorDamage(w, 0, g) - ABILITIES.meteor.damage * hpScale(w, g)) < 1e-6);
     assert.equal(meteorDamage(w, 0.5), meteorDamage(w, 0.5, undefined));
     assert.ok(meteorText(w, g).includes(String(Math.round(meteorDamage(w, 0, g)))));
@@ -3866,7 +3852,7 @@ describe('B-182: Albtraum-Modus', () => {
       const e = enemyAt(s, 'shielded', 300, 300);
       e.hp = 1e6;
       assert.ok(useAbility(s, 'meteor', 300, 300).ok);
-      const want = meteorDamage(w, 0, mode === 'nightmare' ? g : undefined);
+      const want = meteorDamage(w, 0);
       assert.ok(Math.abs(1e6 - e.hp - want) < 1e-6, `${mode}: ${1e6 - e.hp}`);
     }
     // Lava: Gegner steht eine Sekunde auf einer heißen Wegkachel des Vulkans
@@ -3884,25 +3870,16 @@ describe('B-182: Albtraum-Modus', () => {
     const normal = burn('normal');
     const nm = burn('nightmare');
     assert.ok(Math.abs(normal - LAVA.dps * hpScale(w)) < LAVA.dps * hpScale(w) * 0.05, `normal ${normal}`);
-    assert.ok(Math.abs(nm - LAVA.dps * hpScale(w, g)) < LAVA.dps * hpScale(w, g) * 0.05, `Albtraum ${nm}`);
+    assert.ok(Math.abs(nm - LAVA.dps * hpScale(w)) < LAVA.dps * hpScale(w) * 0.05, `Albtraum ${nm}`);
   });
 
-  test('mehr und frühere Elite-Gegner', () => {
-    const mods = { eliteBonus: NIGHTMARE.eliteBonus, eliteEarlier: NIGHTMARE.eliteEarlier };
-    const from = ELITE.from - NIGHTMARE.eliteEarlier;
-    assert.equal(eliteCount(from - 1, mods), 0);
-    assert.equal(eliteCount(from, mods), ELITE.count + NIGHTMARE.eliteBonus);
-    assert.equal(eliteCount(MAX_WAVES, mods), Math.min(ELITE.max + NIGHTMARE.eliteBonus, ELITE.count + NIGHTMARE.eliteBonus + Math.floor((MAX_WAVES - from) / ELITE.every)));
-    for (let w = 1; w <= MAX_WAVES; w++) assert.ok(eliteCount(w, mods) >= eliteCount(w), `Welle ${w}`);
-    // Die Spawn-Liste im Spiel nutzt die Albtraum-Werte
-    const s = createGame({ mode: 'nightmare' });
-    s.wave = from - 1;
-    startWave(s);
-    assert.equal(s.spawnQueue.filter((e) => e.elite).length, eliteCount(from, mods));
-    const n = createGame();
-    n.wave = from - 1;
-    startWave(n);
-    assert.equal(n.spawnQueue.filter((e) => e.elite).length, eliteCount(from));
+  test('Akt II verwendet die normale Elite-Häufigkeit', () => {
+    for (let wave = 1; wave <= MAX_WAVES; wave++) {
+      const s = createGame({ mapId: 'meadow', mode: 'nightmare' });
+      s.wave = wave - 1;
+      startWave(s);
+      assert.equal(s.spawnQueue.filter((e) => e.elite).length, eliteCount(wave), `Welle ${wave}`);
+    }
   });
 });
 
@@ -4040,8 +4017,7 @@ test('B-329: Boss-Marke nur, wenn ein Boss Leben kostet', () => {
   }
 });
 
-// ---------- B-189 (Tester): Albtraum gestuft über den echten Spawn-Ablauf, Normalmodus unverändert ----------
-describe('B-189: gestufte Albtraum-Leben im echten Spawn-Ablauf', () => {
+describe('Akt II: Gegner-Leben und Elite im echten Spawn-Ablauf', () => {
   // Spawnt die komplette Welle `wave` über startWave + Warteschlange (wie im Spiel)
   const spawnWave = (mode, wave, mapId = 'meadow') => {
     const s = createGame({ mapId, mode });
@@ -4056,27 +4032,22 @@ describe('B-189: gestufte Albtraum-Leben im echten Spawn-Ablauf', () => {
     test(`Welle ${wave}: Leben, Kopfgeld und Elite je Modus`, () => {
       const n = spawnWave('normal', wave);
       const a = spawnWave('nightmare', wave);
-      const f = wave >= 12 ? 1.3 : wave >= 8 ? 1.2 : 1;
       for (const e of n.enemies) {
         assert.equal(e.maxHp, Math.round(ENEMY_TYPES[e.type].hp * hpScale(wave) * MEADOW_HP), `normal ${e.type}`);
       }
       for (const e of a.enemies) {
-        // Elite gedeckelt, Bosse nicht; 30.11.: Trolle (HEAVY_TYPES) höchstens heavyHpCap; mal Typ-Faktor
-        const capped = HEAVY_TYPES.includes(e.type) ? Math.min(f, NIGHTMARE.heavyHpCap) : f;
-        const fe = (e.elite ? Math.min(capped, NIGHTMARE.specialHpCap) : capped) * (NIGHTMARE.typeHp[e.type] ?? 1);
-        assert.equal(e.maxHp, Math.round(ENEMY_TYPES[e.type].hp * hpScale(wave, NIGHTMARE.hpGrowthLate) * fe), `Albtraum ${e.type}`);
+        assert.equal(e.maxHp, Math.round(ENEMY_TYPES[e.type].hp * hpScale(wave)), `Akt II: ${e.type}`);
       }
       if (wave === 5) {
         const nb = n.enemies.find((e) => isBoss(e));
         const ab = a.enemies.find((e) => isBoss(e));
         assert.ok(nb && ab, 'Boss in Welle 5');
-        assert.equal(ab.maxHp, Math.round(ENEMY_TYPES[nb.type].hp * hpScale(wave)), 'Boss in Welle 5 wie normal (30.11.: ohne Typ-Faktor)');
+        assert.equal(ab.maxHp, Math.round(ENEMY_TYPES[nb.type].hp * hpScale(wave)), 'Boss in Welle 5 mit regulärer HP-Kurve');
       }
       // Kopfgeld im Albtraum wie normal (rewardFactor 1)
       for (const e of a.enemies.filter((x) => !x.elite)) assert.equal(e.reward, ENEMY_TYPES[e.type].reward, `Kopfgeld ${e.type}`);
-      // Elite: normal erst ab ELITE.from, Albtraum ab Welle 8 mit zwei mehr
       assert.equal(n.enemies.filter((e) => e.elite).length, eliteCount(wave));
-      assert.equal(a.enemies.filter((e) => e.elite).length, wave >= 8 ? eliteCount(wave, { eliteBonus: 1, eliteEarlier: 2 }) : 0);
+      assert.equal(a.enemies.filter((e) => e.elite).length, eliteCount(wave));
       if (wave < ELITE.from) assert.equal(n.enemies.filter((e) => e.elite).length, 0);
       // Frühstart-Risiko: frische Welle = 1, nach Halbierung aller Leben = 0.5 (beide Modi)
       for (const s of [n, a]) {
@@ -4091,57 +4062,59 @@ describe('B-189: gestufte Albtraum-Leben im echten Spawn-Ablauf', () => {
     for (const w of [1, 8, 12, 20]) {
       assert.equal(waveHp(w, 'meadow'), waveHp(w, 'meadow', undefined, 1));
       // Meteor im Albtraum hängt nur an hpGrowthLate, nicht am Stufen-Faktor
-      assert.equal(meteorDamage(w, 0, NIGHTMARE.hpGrowthLate), ABILITIES.meteor.damage * hpScale(w, NIGHTMARE.hpGrowthLate));
+      assert.equal(meteorDamage(w, 0, 1.16), ABILITIES.meteor.damage * hpScale(w, 1.16));
     }
     assert.deepEqual(modeModifiers('normal'), {});
     assert.equal(createGame().modifiers?.hpSteps, undefined);
   });
 });
 
-test('Albtraum: Elite höchstens specialHpCap mehr Leben, Bosse und normale Gegner voller Faktor', () => {
+test('nightmareHpFactor: konfigurierte Obergrenzen für Elite und Trolle', () => {
   const nm = createGame({ mapId: 'meadow', mode: 'nightmare' });
-  const mods = nm.modifiers;
-  assert.equal(nightmareHpFactor(15, mods, true), NIGHTMARE.specialHpCap);
+  const mods = {
+    ...nm.modifiers,
+    hpSteps: [{ from: 8, factor: 1.2 }, { from: 12, factor: 1.3 }],
+    specialHpCap: 1.2,
+    heavyHpCap: 1.15,
+  };
+  nm.modifiers = mods;
+  assert.equal(nightmareHpFactor(15, mods, true), 1.2);
   assert.equal(nightmareHpFactor(9, mods, true), 1.2, 'unter der Grenze unverändert');
   assert.equal(nightmareHpFactor(15, mods), 1.3);
   const g = (type, elite) => spawnEnemy(nm, type, 15, null, elite).maxHp;
-  const base = (type) => ENEMY_TYPES[type].hp * hpScale(15, NIGHTMARE.hpGrowthLate);
+  const base = (type) => ENEMY_TYPES[type].hp * hpScale(15);
   assert.equal(g('boss'), Math.round(base('boss') * 1.3));
-  // 30.11.: Trolle höchstens heavyHpCap (Entscheidung des Menschen), Elite-Troll das Kleinere beider Deckel
-  assert.equal(g('tank', 'regen'), Math.round(base('tank') * Math.min(NIGHTMARE.specialHpCap, NIGHTMARE.heavyHpCap)));
-  assert.equal(g('tank'), Math.round(base('tank') * NIGHTMARE.heavyHpCap));
-  assert.equal(g('shielded'), Math.round(base('shielded') * 1.3), 'normale Gegner voller Faktor');
-  assert.equal(nightmareHpFactor(15, createGame().modifiers, true), 1, 'Normalmodus');
+  assert.equal(g('tank', 'regen'), Math.round(base('tank') * 1.15));
+  assert.equal(g('tank'), Math.round(base('tank') * 1.15));
+  assert.equal(g('shielded'), Math.round(base('shielded') * 1.3));
+  assert.equal(nightmareHpFactor(15, createGame().modifiers, true), 1);
 });
 
-// Spieltest 29.11.: Leben je Gegnertyp im Albtraum (typeHp): kleine Gegner zäher; 30.11.: Abschläge für Trolle und
-// Bosse gestrichen, darum kein Typ-Faktor unter 1 mehr (Albtraum nie leichter als Normal);
-// Typ-Faktor nach der Elite-Grenze, Normalmodus und Typen ohne Eintrag Faktor 1
-test('Albtraum: Leben-Faktor je Gegnertyp (typeHp)', () => {
-  const mods = createGame({ mapId: 'meadow', mode: 'nightmare' }).modifiers;
-  assert.ok(NIGHTMARE.typeHp.grunt > 1 && NIGHTMARE.typeHp.runner > 1, 'kleine Gegner zäher');
-  assert.ok(Object.values(NIGHTMARE.typeHp).every((f) => f >= 1), 'kein Typ-Faktor unter 1');
-  assert.equal(nightmareHpFactor(5, mods, false, 'grunt'), NIGHTMARE.typeHp.grunt);
+test('nightmareHpFactor: Typ-Faktor wird nach der Elite-Grenze angewendet', () => {
+  const nm = createGame({ mapId: 'meadow', mode: 'nightmare' });
+  const mods = {
+    ...nm.modifiers,
+    hpSteps: [{ from: 12, factor: 1.3 }],
+    specialHpCap: 1.2,
+    typeHp: { grunt: 1.2, runner: 1.2 },
+  };
+  nm.modifiers = mods;
+  assert.equal(nightmareHpFactor(5, mods, false, 'grunt'), 1.2);
   assert.equal(nightmareHpFactor(15, mods, false, 'necro'), 1.3);
-  assert.equal(nightmareHpFactor(15, mods, false, 'mage'), 1.3, 'ohne Eintrag Faktor 1');
-  assert.equal(nightmareHpFactor(15, mods, true, 'grunt'), NIGHTMARE.specialHpCap * NIGHTMARE.typeHp.grunt, 'Elite: Grenze, dann Typ-Faktor');
-  assert.ok(nightmareHpFactor(15, mods, true, 'grunt') >= nightmareHpFactor(15, mods, true), 'Elite-Grunzer nicht schwächer');
-  assert.equal(nightmareHpFactor(15, createGame().modifiers, false, 'grunt'), 1, 'Normalmodus');
-  const nm = createGame({ mapId: 'meadow', mode: 'nightmare' });
+  assert.equal(nightmareHpFactor(15, mods, false, 'mage'), 1.3);
+  assert.equal(nightmareHpFactor(15, mods, true, 'grunt'), 1.2 * 1.2);
+  assert.equal(nightmareHpFactor(15, createGame().modifiers, false, 'grunt'), 1);
   const n = meadowBase();
-  assert.equal(spawnEnemy(nm, 'runner', 3).maxHp, Math.round(spawnEnemy(n, 'runner', 3).maxHp * NIGHTMARE.typeHp.runner));
+  assert.equal(spawnEnemy(nm, 'runner', 3).maxHp, Math.round(spawnEnemy(n, 'runner', 3).maxHp * 1.2));
 });
 
-// 30.11. (Entscheidung des Menschen): Albtraum nie leichter als Normal, je Gegnertyp und Welle (auch Elite)
-test('Albtraum: jeder Gegnertyp in jeder Welle mindestens so viele Leben wie normal', () => {
+test('Akt II: keine pauschalen Lebensboni für Gegnertypen oder Elite', () => {
   const nm = createGame({ mapId: 'meadow', mode: 'nightmare' });
-  const n = meadowBase();
   for (let w = 1; w <= MAX_WAVES; w++) {
-    for (const type of Object.keys(ENEMY_TYPES)) {
+    for (const [type, def] of Object.entries(ENEMY_TYPES)) {
       for (const elite of [null, ...ELITE.traits]) {
-        const a = spawnEnemy(nm, type, w, null, elite).maxHp;
-        const b = spawnEnemy(n, type, w, null, elite).maxHp;
-        assert.ok(a >= b, `Welle ${w} ${type} ${elite ?? ''}: Albtraum ${a} < normal ${b}`);
+        const actual = spawnEnemy(nm, type, w, null, elite).maxHp;
+        assert.equal(actual, Math.round(def.hp * hpScale(w)), `Welle ${w}: ${type} ${elite ?? ''}`);
       }
     }
   }
@@ -4687,7 +4660,7 @@ const WAVE_FOCUS = {
 };
 
 describe('B-316 Karten-Horde', () => {
-  const NM = { eliteBonus: NIGHTMARE.eliteBonus, eliteEarlier: NIGHTMARE.eliteEarlier, weakCount: NIGHTMARE.weakCount };
+  const NM = { weakCount: NIGHTMARE.weakCount };
   const MODES = { normal: {}, nightmare: NM };
   // Standardfolge (ohne Seed) je Karte: Welle -> [Name, Schwerpunkt-Typen]
   const SPECIAL = Object.fromEntries(HORDE_IDS.map((id) => [id, Object.fromEntries(
@@ -4787,7 +4760,7 @@ describe('B-316 Karten-Horde', () => {
 
 // B-316 Tester: Zeiten, Eliten und frühes Rufen mit Karten-Horde
 describe('B-316 Karten-Horde: Randfälle', () => {
-  const NM = { eliteBonus: NIGHTMARE.eliteBonus, eliteEarlier: NIGHTMARE.eliteEarlier, weakCount: NIGHTMARE.weakCount };
+  const NM = { weakCount: NIGHTMARE.weakCount };
 
   test('Zeiten endlich und nicht negativ, Eliten wie ohne Horde, Bosse nach der Kolonne', () => {
     for (const mods of [{}, NM]) {
@@ -5043,7 +5016,7 @@ describe('B-318 Sonderwellen-Vorrat', () => {
   });
 
   test('jede Sonderwelle: Schwerpunkt ist auf jedem Platz die größte Gruppe', () => {
-    const NM = { eliteBonus: NIGHTMARE.eliteBonus, eliteEarlier: NIGHTMARE.eliteEarlier, weakCount: NIGHTMARE.weakCount };
+    const NM = { weakCount: NIGHTMARE.weakCount };
     for (const id of HORDE_MAPS) {
       const found = new Set();
       for (let seed = 0; seed < 200; seed++) {
@@ -5106,7 +5079,7 @@ import { NEW_ENEMY_WAVES, newEnemyCount } from '../src/config.js';
 
 describe('B-319 Horden aller Karten', () => {
   const ids = HORDE_IDS;
-  const NM = { eliteBonus: NIGHTMARE.eliteBonus, eliteEarlier: NIGHTMARE.eliteEarlier, weakCount: NIGHTMARE.weakCount };
+  const NM = { weakCount: NIGHTMARE.weakCount };
   const without = (id, fn) => {
     const horde = MAPS[id].horde;
     delete MAPS[id].horde;
@@ -5194,7 +5167,7 @@ describe('B-319 Horden aller Karten', () => {
 
 // ---------- B-317 bis B-319 Tester: Randfälle ----------
 describe('B-317/B-319 Randfälle (Tester)', () => {
-  const NM = { eliteBonus: NIGHTMARE.eliteBonus, eliteEarlier: NIGHTMARE.eliteEarlier, weakCount: NIGHTMARE.weakCount };
+  const NM = { weakCount: NIGHTMARE.weakCount };
 
   test('ganzes Spiel mit parallelen Wellen: jeder Nachschub genau einmal, nach Sieg nichts mehr', () => {
     for (const id of HORDE_IDS) {
