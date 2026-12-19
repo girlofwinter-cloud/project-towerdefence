@@ -972,3 +972,10 @@ Freigegeben am 28.11.2026: als B-249 bis B-252 in `docs/BACKLOG.md` (umnummerier
 - Akzeptanzkriterien:
   - Pfadwahl je Turm in Node getestet (ändert Werte, endgültig, Verkaufswert); alte Spielstände laden.
   - Zwei Knöpfe im Turm-Menü, Pfad am Turm sichtbar, Desktop und Handy lesbar (Screenshot).
+
+### B-367: Totengräber auf Bergwerk, Eiswelt, Vulkan, Piraten/Erntefest
+- Status: vorschlag
+- Idee: Der Totengräber gräbt nicht nur auf dem Friedhof, sondern auf vier weiteren Karten an eigenen gemalten Grabstellen im Karten-Thema (immer 3 Skelette, Figur unverändert, Dosierung wie Friedhof). Brief: `docs/design/briefs/totengraeber-karten.md`. Neue Mechanik, nur Testserver; Mensch entscheidet Live.
+- Akzeptanzkriterien:
+  - Grabstellen je Karte als gemalte Form in der Bauvorlage, lesbar auf Desktop und Handy.
+  - Totengräber gräbt dort, Skelette steigen aus der Stelle auf (Node-Test); Friedhof unverändert.

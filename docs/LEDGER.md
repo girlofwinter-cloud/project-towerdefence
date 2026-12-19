@@ -1649,3 +1649,6 @@ npm test: 1187 grün.
 - Karte „Heute“ öffnet sich nur noch, wenn die Serie abholbar ist (`showIfClaimable`); neuer Test in `tests/daily.test.js`.
 - Dauer-Anzeige auf der Startseite (Ziele x/3, gefülltes Siegel nach Tagessiegel) und Regel-Hinweis in der Karte.
 - Nur `npm test` (1221 grün); e2e und Handy-Layout nicht geprüft.
+
+- Rolle orchestrator: /grillme "Totengräber auf mehr Karten" abgeschlossen, Brief `docs/design/briefs/totengraeber-karten.md`, Eintrag B-367 (vorschlag) in `docs/IDEEN.md`. Nur Doku.
+- Nächster Schritt: `/design` mit dem Brief. Klagegeist auf alle Karten außer Wiese separat in PR #424.
