@@ -1871,6 +1871,14 @@ body.tut-aktiv #message { display: none; }
   width: 44px; height: 44px; padding: 0; border-radius: 50%;
 }
 #enemy-book-open img { width: 1.5em; }
+#enemy-book-open .wt { display: none; }
+/* Desktop: mit Beschriftung in der Knopfreihe unten links (neben Hilfe, Ton, Vollbild), damit das Buch nicht übersehen wird */
+#start-screen:not([data-size="quer"], [data-size="klein"]) #enemy-book-open {
+  left: 200px; bottom: 12px; translate: none; width: auto; height: 48px; padding: 0 18px 0 12px;
+  border-radius: 24px; font-size: 19px; gap: 8px; z-index: 3;
+}
+#start-screen:not([data-size="quer"], [data-size="klein"]) #enemy-book-open img { width: 30px; }
+#start-screen:not([data-size="quer"], [data-size="klein"]) #enemy-book-open .wt { display: inline; }
 #enemy-book {
   --enemy-book-shadow: #16090188;
   --enemy-book-check: #a53220;
