@@ -1620,3 +1620,7 @@ npm test: 1187 grün.
 
 ## 2026-12-19 · B-366 Zielbild fertig (orchestrator, designer)
 - designer lieferte Zielbild (Artefakt 79yuoHi9LTLH85W68RuJLd, Runde 2 mit kräftigerer Gesperrt-Silhouette), Bauvorlage, Export nach `docs/design/export/tageskarte-abzeichen/`. 19 neue Farb-Tokens in `docs/design/system/`, Index-Zeile, Backlog B-366b (Einbau). Nur Doku, lokal auf `agent/sammel`.
+
+- Albtraum-Freischaltung Bonus-Orte (race, manta): Albtraum öffnet in Akt II erst nach `bonusAfter` gewonnenen Albträumen des Hauptwegs (oder eigenem Sieg), nicht mehr durch Akt-I-Sterne (`isNightmareUnlocked`, Sperrtext in `world-view.js`).
+- Tests: neuer Test in `act-two.test.js`; zwei Tests (`act-two`, `screens` race) auf die neue Regel umgestellt (Mensch hat die Regel am 19.12. freigegeben). `npm test` 1259 grün.
+- Offen: Albtraum-Reste im Kartenbuch-Code (`screens.js`, Texte "Öffnet den Albtraum") und Knopf auf der Akt-I-Tafel (nur Testcode) bleiben.

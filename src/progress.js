@@ -350,8 +350,10 @@ export function isNightmareUnlocked(progress, mapId, route = WORLD_ROUTE, allOpe
   if (allOpen || nightmareOpenAll) return true;
   const site = route.find((s) => s.map === mapId);
   if (!site) return false;
-  if (site.type !== 'route') return isSiteOpen(progress, mapId, route, allOpen);
   const main = nightmareRoute(route);
+  // Bonus-Orte: Albtraum öffnet in Akt II nach bonusAfter gewonnenen Albträumen des Hauptwegs, nicht durch Sterne aus Akt I
+  if (site.type === 'special') return hasNightmareWin(progress, mapId) || main.filter((s) => hasNightmareWin(progress, s.map)).length >= site.bonusAfter;
+  if (site.type !== 'route') return false;
   const i = main.indexOf(site);
   return i === 0 || hasNightmareWin(progress, mapId) || hasNightmareWin(progress, main[i - 1].map);
 }
