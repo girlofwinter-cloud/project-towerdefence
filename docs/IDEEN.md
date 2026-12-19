@@ -962,3 +962,13 @@ Freigegeben am 28.11.2026: als B-249 bis B-252 in `docs/BACKLOG.md` (umnummerier
   - Album zeigt nur gewonnene Karten; Handy-Layout ohne Scrollen der Karte.
   - Rahmen als SVG vom designer, Texte auf Deutsch.
 - Nacht-geeignet: nein (Rahmen-Design zuerst)
+
+### B-362: Stufe 3 mit Pfadwahl (konkretisiert B-039)
+- Status: freigegeben (BACKLOG)
+- Aufwand: L
+- Nacht: nein
+- Idee: Beim Aufrüsten auf Stufe 3 wählt der Spieler zwischen heutiger Fähigkeit (Pfad A) und einem neuen Pfad B, endgültig, für alle fünf Türme. Brief: `docs/design/briefs/stufe3-verzweigung.md`.
+- Gibt es schon: feste Stufe-3-Fähigkeiten (`master` in `config.js`, B-175/B-176/B-257/B-258). Fehlt: `branches`, Auswahl-UI, Pfad-Optik, Pfad B.
+- Akzeptanzkriterien:
+  - Pfadwahl je Turm in Node getestet (ändert Werte, endgültig, Verkaufswert); alte Spielstände laden.
+  - Zwei Knöpfe im Turm-Menü, Pfad am Turm sichtbar, Desktop und Handy lesbar (Screenshot).

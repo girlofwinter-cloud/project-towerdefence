@@ -246,3 +246,16 @@ B-344 bis B-351 sind unabhängige Doku-Aufträge für den Nachtlauf. B-352 bis B
   - Schlüsselgleichheit `de`/`en`; jede Tafel nur einmal automatisch, wie bisher; deutsche Texte unverändert.
   - Längste englische Tafel bei 667x375 lesbar (e2e).
   - Danach B-338 in IDEEN auf `fertig` (Rest: Audio-Sprecher/Store-Texte offen, nicht Teil dieser Einträge).
+
+### B-362: Stufe 3 mit Pfadwahl (konkretisiert B-039)
+- Status: offen
+- Aufwand: L
+- Nacht: ja
+- Bearbeiter: codex
+- Freigabe: Mensch 19.12. (Ausnahme: `Nacht: ja` trotz Spiel-Logik/Mechanik, ohne vorheriges `/design`; der Mensch hat die Regel für diesen Eintrag ausdrücklich aufgehoben)
+- Idee: Beim Aufrüsten auf Stufe 3 wählt der Spieler zwischen heutiger Fähigkeit (Pfad A, `master`) und einem neuen Pfad B, endgültig, für alle fünf Türme. Pfad-Paare, Umfang und Grenzen im Brief `docs/design/briefs/stufe3-verzweigung.md`. Auswahl als zwei Knöpfe im Turm-Menü, Pfad am Turm sichtbar, gleiche Kosten, alle Modi gleich.
+- Hinweise für den Bau: Wegen der Größe in Teilen bauen (zuerst Grundgerüst `branches`, Auswahl-Logik und -UI mit einem Turm, dann die übrigen vier; jeder Teil ein eigener PR). Optik des Pfad-Merkmals schlicht aus vorhandenen Aufstiegs-Effekten ableiten, keine neuen Zeichnungen. Werte von Pfad B vorsichtig unter oder gleich Pfad A, Balancing entscheidet der Spieltest des Menschen. Nie selbst mergen: PR bleibt für den Menschen (Spiel-Logik).
+- Akzeptanzkriterien:
+  - Pfadwahl je Turm in Node getestet (ändert Werte, endgültig, Verkaufswert); alte Spielstände laden.
+  - Zwei Knöpfe im Turm-Menü, Pfad am Turm sichtbar, Desktop und Handy lesbar (Screenshot, e2e nur wenn der Browser geht).
+  - Keine Tests abgeschwächt, `npm test` grün.
