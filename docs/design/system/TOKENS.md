@@ -2,10 +2,17 @@
 
 Erzeugt aus `tokens.json` mit `node scripts/design-tokens.mjs`. Nicht von Hand ändern.
 
-## Farben (660)
+## Farben (686)
 
 | Token | Wert | Verwendung |
 |---|---|---|
+| `enemy-book-backdrop` | `#1b1410a6` | Abdunklung hinter dem Gegnerbuch. |
+| `enemy-book-shadow` | `#16090188` | Schatten der Buchkanten. |
+| `enemy-book-check` | `#a53220` | Plakette mit Häkchen auf dem ausgewählten Porträt. |
+| `enemy-book-inset` | `#5a3a2222` | Innenschatten der unbekannten Felder. |
+| `enemy-book-portrait-shadow` | `#5a3a2233` | Schatten hinter dem großen Gegnerporträt. |
+| `enemy-book-foot-shadow` | `#7a452022` | Bodenschatten unter dem großen Gegnerporträt. |
+| `enemy-book-paper-shade` | `color-mix(in srgb, var(--paper-fold) 40%, transparent)` | Lasur der Felder mit Schattenriss und des großen Porträts. |
 | `ink` | `#2b1a10` | Kontur überall: Ränder von Knöpfen, Plaketten, Figuren, Textumriss. Grund der Preisschilder und Tasten-Badges. style.css --ink, FIGURE_STYLE.outline. |
 | `cream` | `#fff3d2` | Helle Schrift und Zahlen auf Holz und auf ink (15:1 auf ink). Icons auf Holzknöpfen. Kern der Falkenauge-Schuss-Spur und Einschlag-Blitz. style.css --cream. |
 | `muted` | `#e8d3a8` | Nebentext auf Holz (Turm-Panel p). style.css --muted. |
@@ -666,6 +673,25 @@ Erzeugt aus `tokens.json` mit `node scripts/design-tokens.mjs`. Nicht von Hand �
 | `coast-terra` | `#b8623a` | Karte Küstenwacht (B-298, Szene src/scenes/coast-scene.js, Abendrot): Terrakotta-Dach |
 | `coast-slate` | `#6a5a78` | Karte Küstenwacht (B-298, Szene src/scenes/coast-scene.js, Abendrot): violettes Dach |
 | `coast-flame` | `#ffb347` | Karte Küstenwacht (B-298, Szene src/scenes/coast-scene.js, Abendrot): Fackel und Feuerschale |
+| `badge-moon-a` | `#f4f8ff` | Tageskarte-Abzeichen (B-366), Bauvorlage elemente/Tageskarte-Abzeichen.md: Mondsilber Licht. |
+| `badge-moon-b` | `#7f93b8` | Tageskarte-Abzeichen (B-366), Bauvorlage elemente/Tageskarte-Abzeichen.md: Mondsilber Schatten. |
+| `badge-moon-night-a` | `#2f3d63` | Tageskarte-Abzeichen (B-366), Bauvorlage elemente/Tageskarte-Abzeichen.md: Innenscheibe Mondlicht hell. |
+| `badge-moon-night-b` | `#141c33` | Tageskarte-Abzeichen (B-366), Bauvorlage elemente/Tageskarte-Abzeichen.md: Innenscheibe Mondlicht dunkel. |
+| `badge-night-a` | `#4a2e1c` | Tageskarte-Abzeichen (B-366), Bauvorlage elemente/Tageskarte-Abzeichen.md: Innenscheibe Nacht. |
+| `badge-flame-1` | `#ffb347` | Tageskarte-Abzeichen (B-366), Bauvorlage elemente/Tageskarte-Abzeichen.md: Flamme Funke. |
+| `badge-flame-2` | `#ff9a2a` | Tageskarte-Abzeichen (B-366), Bauvorlage elemente/Tageskarte-Abzeichen.md: Flamme Flamme. |
+| `badge-flame-3` | `#ffd45a` | Tageskarte-Abzeichen (B-366), Bauvorlage elemente/Tageskarte-Abzeichen.md: Flamme Leuchtfeuer. |
+| `badge-flame-4` | `#cfe6ff` | Tageskarte-Abzeichen (B-366), Bauvorlage elemente/Tageskarte-Abzeichen.md: Flamme Mondlicht (kalt). |
+| `badge-flame-core-1` | `#fff3c0` | Tageskarte-Abzeichen (B-366), Bauvorlage elemente/Tageskarte-Abzeichen.md: Flammenkern Stufe 1. |
+| `badge-flame-core-2` | `#ffe27a` | Tageskarte-Abzeichen (B-366), Bauvorlage elemente/Tageskarte-Abzeichen.md: Flammenkern Stufe 2. |
+| `badge-flame-core-3` | `#fff6a8` | Tageskarte-Abzeichen (B-366), Bauvorlage elemente/Tageskarte-Abzeichen.md: Flammenkern Stufe 3. |
+| `badge-flame-core-4` | `#ffffff` | Tageskarte-Abzeichen (B-366), Bauvorlage elemente/Tageskarte-Abzeichen.md: Flammenkern Stufe 4. |
+| `badge-locked-metal` | `#6f6050` | Tageskarte-Abzeichen (B-366), Bauvorlage elemente/Tageskarte-Abzeichen.md: Gesperrte Silhouette, Metall. |
+| `seal-wax-a` | `#e8644a` | Tageskarte-Abzeichen (B-366), Bauvorlage elemente/Tageskarte-Abzeichen.md: Tagessiegel Wachs hell. |
+| `seal-wax-b` | `#8a2a1a` | Tageskarte-Abzeichen (B-366), Bauvorlage elemente/Tageskarte-Abzeichen.md: Tagessiegel Wachs dunkel. |
+| `quest-progress` | `#8a2a1a` | Tageskarte-Abzeichen (B-366), Bauvorlage elemente/Tageskarte-Abzeichen.md: Quest-Fortschritt. |
+| `pennant-blue` | `#3f7fbf` | Tageskarte-Abzeichen (B-366), Bauvorlage elemente/Tageskarte-Abzeichen.md: Zierwimpel blau. |
+| `pennant-gold` | `#e0a31c` | Tageskarte-Abzeichen (B-366), Bauvorlage elemente/Tageskarte-Abzeichen.md: Zierwimpel gold. |
 
 ## Schrift
 
@@ -776,6 +802,9 @@ Knopf- und Feldgrößen. Tippziel nie unter 44 px.
 
 | Token | Wert | Verwendung |
 |---|---|---|
+| `enemy-book-width` | `min(97vw, 176vh, 1700px)` | Breite der Buchdoppelseite. |
+| `enemy-book-tip-size` | `max(13px, 1.55cqw)` | Schriftgröße für Alvas Rat. |
+| `enemy-book-tip-line` | `1.22` | Zeilenhöhe für Alvas Rat. |
 | `size-touch-min` | `44px` | Mindestgröße jedes Tippziels (e2e buttons). |
 | `size-wbtn-h` | `40px` | Holz-Textknopf Höhe (min-height). |
 | `size-wave-h` | `46px` | Wellenknopf Höhe. |

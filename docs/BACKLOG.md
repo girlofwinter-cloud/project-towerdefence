@@ -125,15 +125,12 @@ Erledigte Einträge (`fertig`) liegen in `docs/archiv/BACKLOG-fertig.md`.
   - Zwei Knöpfe im Turm-Menü, Pfad am Turm sichtbar, Desktop und Handy lesbar (Screenshot, e2e nur wenn der Browser geht).
   - Keine Tests abgeschwächt, `npm test` grün.
 
-### B-336: Gegner-Buch (Bestiarium) im Menü (aus IDEEN, Mensch 19.12.)
-- Status: PR #411 offen, wartet auf den Menschen (19.12.: bereits gebaut)
-- Aufwand: M
+
+### B-366b: Tageskarte-Abzeichen einbauen (Design fertig, Mensch 19.12.)
+- Status: offen
+- Aufwand: L
 - Nacht: nein
-- Bearbeiter: codex
-- Freigabe: Mensch 19.12.
-- Idee: Ein Buchrücken im Menü zeigt jeden schon getroffenen Gegner als gemaltes Kärtchen mit Namen, Schwäche und Tipp; nicht gesehene als Schattenriss. Nachschlagen plus Sammelspaß, ohne Schwierigkeitsänderung. Vorbild: Bestiary in `towerdefence-two` (`game/ui/bestiary.gd`).
-- Hinweise für den Bau: `progress.seenEnemies` gibt es schon (B-329b), also kein neues Feld. Gegnerzeichnung aus vorhandenen Skins/`render-enemies.js` wiederverwenden. Texte aus den Erklärungen von Alva (`alva-talk.js`).
-- Akzeptanzkriterien:
-  - Liste aus `ENEMY_TYPES` und Texten, neue Gegner erscheinen ohne weiteren Code; Test.
-  - Desktop und 667x375 ohne Scrollen und Abschneiden (e2e).
-  - Alte Spielstände bleiben gültig (fehlendes Feld = leer).
+- Bearbeiter: claude (developer)
+- Freigabe: Mensch 19.12. (Weitermachen nach Zielbild-Abnahme); Annahmen aus dem Design: Wimpel an allen Turmtypen, Glühwürmchen auf Handy halbiert, Hero zeigt das nächste Abzeichen
+- Idee: B-366 nach Bauvorlage `docs/design/elemente/Tageskarte-Abzeichen.md` umsetzen: Abzeichen-Zeichencode aus `docs/design/export/tageskarte-abzeichen/daily-badge-art.mjs` nach `src/badge-art.js`, neue Tageskarte, Tagessiegel, vier Belohnungen als Kosmetik im "Aussehen"-Menü (`cosmetics.js`). Zielbild: https://claude.ai/artifact/79yuoHi9LTLH85W68RuJLd. In Teilen möglich (Abzeichen und Karte, dann je Belohnung).
+- Akzeptanzkriterien: wie B-366 plus Tests aus der Bauvorlage; Wimpelposition am echten Turm messen; Alva-Tageszeilen sind Vorschläge.

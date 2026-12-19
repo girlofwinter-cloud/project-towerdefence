@@ -724,6 +724,12 @@ Reihenfolge: B-287a, dann B-287b und B-287c (ein Block möglich). Bauvorlage: `d
   - Auf dem Handy ist die Plakette nicht vom Finger verdeckt (e2e 844x390).
   - Spielstand und Balancing unverändert.
 
+### B-336: Gegnerbuch im Menü
+- Status: fertig (19.12., auf `agent/b336-gegnerbuch`)
+- Brief: `docs/design/briefs/gegnerbuch.md`, Bauvorlage: `docs/design/elemente/Menue-Gegnerbuch.md`.
+- Ein dezentes Buchsymbol öffnet in beiden Akten Alvas Feldbuch mit Porträts, Schattenrissen, Schwächen und Kontertipps.
+- Begegnungen werden beim Auftauchen gespeichert. Bei alten Spielständen übernimmt das Buch Alvas bisherige Erklärungen.
+
 ### B-363: Tagesbelohnung mit Serie (Idee aus Realm Rewind, Mensch 19.12.)
 - Status: fertig (19.12., PR folgt)
 - Aufwand: S

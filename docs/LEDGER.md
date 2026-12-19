@@ -1619,3 +1619,10 @@ npm test: 1187 grün.
 ## 2026-12-19 · B-366 Designer-Auftrag vorbereitet (orchestrator)
 - Auftrag für den designer liegt in `docs/design/briefs/B-366-auftrag-designer.md` (Ist-Screenshots daneben). designer noch NICHT gestartet (Sitzungswechsel). Weiter mit `/design B-366` und diesem Auftrag.
 - `agent/sammel` ist lokal, noch nicht gepusht (Mensch: warten). Nur Doku.
+### 2026-12-19 – B-336 Gegnerbuch (agent/b336-gegnerbuch)
+- Rollen orchestrator, designer, developer, tester, reviewer. Grillme-Brief bestätigt, klickbarer Entwurf im privaten Design Studio. Im Spiel öffnet ein dezentes Buchsymbol unten rechts Alvas Feldbuch.
+- Tests: npm test 1236/1236, gezielte e2e 7/7. Aktwähler, lange Texte und Speichermigration geprüft. Review-Befunde nachgebessert.
+- Tool-Aufrufe je Rolle ungemessen, da kein Auditprotokoll im Worktree vorliegt.
+
+## 2026-12-19 · B-366 Zielbild fertig (orchestrator, designer)
+- designer lieferte Zielbild (Artefakt 79yuoHi9LTLH85W68RuJLd, Runde 2 mit kräftigerer Gesperrt-Silhouette), Bauvorlage, Export nach `docs/design/export/tageskarte-abzeichen/`. 19 neue Farb-Tokens in `docs/design/system/`, Index-Zeile, Backlog B-366b (Einbau). Nur Doku, lokal auf `agent/sammel`.

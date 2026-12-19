@@ -83,10 +83,13 @@ Szene `weltkarte-scene.svg` (ohne Miniaturen; 3 Abzweigungen, 4 Inselplätze), O
 Je Karte ein Brief (inkl. Albtraum): bergwerk, bergwerk-albtraum, grandprix-albtraum, kuestenwacht, zangenangriff-erntefest, zangenangriff-erntefest-albtraum, piraten, piraten-albtraum, wiese-neu, wiese-albtraum-neu, eiswelt-neu; `buecher-uebersicht.md`.
 
 ## 6. Bauvorlagen (Elemente): `docs/design/elemente/<ID>.md`
+
+- [Menue-Gegnerbuch](elemente/Menue-Gegnerbuch.md) (B-336): Alvas Pergament-Doppelseite mit Gegnerporträts, Schattenrissen, Seitenwahl und Kontertipps. [Privater Entwurf](https://towerdefence-design-studio.reflectivespark4.chatgpt.site/gegnerbuch/#buch).
 Format: `.claude/skills/design/bauvorlage-format.md`. Eine Zeile je Datei (Überschrift gekürzt); ähnliche Karte = Ausgangspunkt für das Delta.
 
 | ID | Inhalt |
 |---|---|
+| Tageskarte-Abzeichen | (B-366): Laternen-Abzeichen Funke/Flamme/Leuchtfeuer/Mondlicht (erreicht/nächstes/gesperrt, 120/44), Wachssiegel, Tageskarte neu, vier Kosmetik-Belohnungen; export/tageskarte-abzeichen/, Fläche 79yuoHi9LTLH85W68RuJLd |
 | Albtraum-Abzeichen | (Runde 2): Medaille mit Oger-Kopf in Bronze, Silber, Gold, dazu offen und gesperrt, in den Größen 200, 120, 64, 44, 40, 3 |
 | Albtraum-Gold-Anzeige | (Runde 2): HUD-Chip mit der Gold-Bedingung der Karte, erfüllt oder verpasst, mit Aufblitzen, Meldung und Handy-Zeichen |
 | Albtraum-Kartenauswahl | (Runde 2): Startbildschirm mit Umschalter Normal/Albtraum, Kartenkarten mit Vorschau im Kartenstil, Abzeichen-Slots,  |

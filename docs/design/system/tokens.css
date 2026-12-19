@@ -1,5 +1,12 @@
 /* Gemalt und warm: erzeugt aus tokens.json mit node scripts/design-tokens.mjs. Nicht von Hand ändern. */
 :root {
+  --enemy-book-backdrop: #1b1410a6;
+  --enemy-book-shadow: #16090188;
+  --enemy-book-check: #a53220;
+  --enemy-book-inset: #5a3a2222;
+  --enemy-book-portrait-shadow: #5a3a2233;
+  --enemy-book-foot-shadow: #7a452022;
+  --enemy-book-paper-shade: color-mix(in srgb, var(--paper-fold) 40%, transparent);
   --ink: #2b1a10;
   --cream: #fff3d2;
   --muted: #e8d3a8;
@@ -660,6 +667,25 @@
   --coast-terra: #b8623a;
   --coast-slate: #6a5a78;
   --coast-flame: #ffb347;
+  --badge-moon-a: #f4f8ff;
+  --badge-moon-b: #7f93b8;
+  --badge-moon-night-a: #2f3d63;
+  --badge-moon-night-b: #141c33;
+  --badge-night-a: #4a2e1c;
+  --badge-flame-1: #ffb347;
+  --badge-flame-2: #ff9a2a;
+  --badge-flame-3: #ffd45a;
+  --badge-flame-4: #cfe6ff;
+  --badge-flame-core-1: #fff3c0;
+  --badge-flame-core-2: #ffe27a;
+  --badge-flame-core-3: #fff6a8;
+  --badge-flame-core-4: #ffffff;
+  --badge-locked-metal: #6f6050;
+  --seal-wax-a: #e8644a;
+  --seal-wax-b: #8a2a1a;
+  --quest-progress: #8a2a1a;
+  --pennant-blue: #3f7fbf;
+  --pennant-gold: #e0a31c;
   --font-display: 'Lilita One', 'Trebuchet MS', sans-serif;
   --font-body: 'Trebuchet MS', 'Segoe UI', system-ui, sans-serif;
   --space-hairline: 2px;
@@ -709,6 +735,9 @@
   --stroke-figure-line: 2px;
   --stroke-scene: 4px;
   --text-outline: 2px;
+  --enemy-book-width: min(97vw, 176vh, 1700px);
+  --enemy-book-tip-size: max(13px, 1.55cqw);
+  --enemy-book-tip-line: 1.22;
   --size-touch-min: 44px;
   --size-wbtn-h: 40px;
   --size-wave-h: 46px;

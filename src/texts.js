@@ -47,3 +47,29 @@ export const END_TEXTS = {
     albtraum: { ausdruck: 'besorgt', text: 'Der Albtraum ist zäh. Atmet durch, und dann zahlen wir es ihm heim.' },
   },
 };
+
+// B-336: kurze Schwächen für Alvas Feldbuch.
+export const ENEMY_BOOK_WEAKNESSES = {
+  grunt: 'Wenig Lebenspunkte',
+  runner: 'Anfällig für Frost',
+  tank: 'Präzisionsschüsse',
+  boss: 'Präzisionsschüsse',
+  healer: 'Gift stoppt die Heilung',
+  shielded: 'Blitz bricht den Schild',
+  mage: 'Blitz löscht Zauberschilde',
+  necro: 'Gefolge anfällig für Kanonen',
+  skeleton: 'Einzeln schwach',
+  ember: 'Schnelle Pfeile und Blitze',
+  wisp: 'Pfeile und Blitz treffen es',
+  bat: 'Pfeile und Blitz treffen sie',
+  beetle: 'Blitz knackt den Panzer',
+  wail: 'Türme außerhalb seiner Reichweite',
+  digger: 'Angreifbar beim Graben',
+};
+
+export const ENEMY_BOOK_TIPS = {
+  grunt: 'Stellt Euren Pfeilturm an eine Biegung. So hat er die kleinen Kerle lange im Visier.',
+  boss: 'Baut Eure Türme aus und zielt mit dem Scharfschützen auf ihn. Lasst ihn bloß nicht durch!',
+  necro: 'Haltet Kanone oder Blitzturm bereit. Je schwächer die Nekromantin wird, desto mehr Skelette ruft sie.',
+  ember: 'Frost bremst sie kaum. Haltet sie mit Pfeilen und Blitzen auf, Feldherr!',
+};
