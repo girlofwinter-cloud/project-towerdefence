@@ -1643,3 +1643,7 @@ npm test: 1187 grün.
 ## 2026-12-19 · B-362 Teil 1: Pfadwahl-Grundgerüst mit Frostturm (developer)
 - `branches` je Turmtyp (config), `branchChoices`/`masterOf`/`upgradeTower(…, branch)` in game.js, zwei Knöpfe im Turm-Menü (#upgrade-b), Pfad B Frostturm "Gletscherherz" (alle drei Treffer 1 s einfrieren, kein Eisboden). Alte Türme ohne `branch` gelten als Pfad A.
 - Tests: `tests/game-branches.test.js`; `npm test` und e2e grün. Offen: Pfad-Merkmal am Turm (Optik), vier weitere Türme (Teile 2–5). Spiel-Logik: PR bleibt für den Menschen.
+
+## 2026-12-19 · B-362 Teile 2–5: Pfad B für Pfeil, Kanone, Scharfschütze, Blitz (developer)
+- Giftmeister (5 Dosen, Einzelziel), Belagerungskanone (+50 % Schaden, Splash 0,7, Rückstoß 1), Durchschlag (`pierceLine`, 3 Gegner, 80 %), Kettenblitz (9 Sprünge, Reichweite 2,8). Werte vorsichtig geschätzt, Spieltest des Menschen entscheidet.
+- Tests in `tests/game-branches.test.js` (alle fünf Türme). Offen: Pfad-Merkmal am Turm und Knopf-Optik, danach `/design`.

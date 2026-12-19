@@ -333,7 +333,9 @@ export function towerStats(tower, modifiers) {
     ...(base.slow ? { slow: base.slow * slowMod } : {}),
     ...(master?.special ? { special: { ...base.special, ...master.special } } : {}), // B-362: Pfad B ersetzt Werte
     ...(master?.chainFalloff ? { chainFalloff: master.chainFalloff } : {}),
-    damage: base.damage * levelFactor * dmgMod,
+    ...(master?.chainCount ? { chainCount: master.chainCount, chainRange: master.chainRange } : {}), // B-362 Kettenblitz
+    ...(master?.splash ? { splash: master.splash } : {}), // B-362 Belagerungskanone
+    damage: base.damage * levelFactor * dmgMod * (master?.damageFactor ?? 1),
     range: base.range * Math.pow(1.1, lvl) * (modifiers?.towerRange ?? 1), // B-236: Bonus Reichweite
     // B-030: überhitzter Turm (neben Lava) schießt langsamer
     rate: base.rate * Math.pow(0.92, lvl) * (tower.overheated ? LAVA.overheat : 1),
@@ -1448,6 +1450,25 @@ function dodges(state, target, p) {
 }
 const isDodger = (e) => !!ENEMY_TYPES[e.type]?.dodgeEvery;
 
+// B-362 Durchschlag: Gegner in einer Linie hinter dem Ziel (Richtung Turm -> Ziel, Länge pierceLength, Breite pierceWidth in Kacheln),
+// höchstens pierce - 1 weitere, nächste zuerst; sie nehmen pierceShare des Schadens (ohne Ausweichen der Irrlichter).
+export function pierceLine(state, p, target, m) {
+  const tower = state.towers.find((t) => t.id === p.towerId);
+  if (!tower) return;
+  const dx = target.x - tower.x, dy = target.y - tower.y, len = Math.hypot(dx, dy);
+  if (len < 1) return;
+  const ux = dx / len, uy = dy / len;
+  const found = [];
+  for (const e of state.enemies) {
+    if (e === target || e.hp <= 0 || e.hidden || isDodger(e)) continue;
+    const ex = e.x - target.x, ey = e.y - target.y;
+    const along = ex * ux + ey * uy, across = Math.abs(ex * -uy + ey * ux);
+    if (along > 0 && along <= m.pierceLength * TILE && across <= m.pierceWidth * TILE) found.push({ e, along });
+  }
+  found.sort((a, b) => a.along - b.along);
+  for (const { e } of found.slice(0, m.pierce - 1)) damage(state, e, { ...p, damage: p.damage * m.pierceShare }, true);
+}
+
 function hit(state, p, target) {
   if (p.net) { // B-257: Fangnetz, kein Schaden, kann nicht ausgewichen werden
     const net = TOWER_TYPES[p.towerType]?.master?.net;
@@ -1485,6 +1506,7 @@ function hit(state, p, target) {
       if (tower.hitCount % p.freezeEvery === 0 && !isBoss(target) && !isSlowImmune(target)) target.frozenUntil = state.time + p.freezeDuration;
     }
     const m = p.master;
+    if (m?.pierce) pierceLine(state, p, target, m);
     if (m?.iceDuration) addGround(state, { kind: 'ice', x: p.tx, y: p.ty, r: m.iceRadius * TILE, until: state.time + m.iceDuration, slow: p.slow, linger: m.iceLinger, towerId: p.towerId });
     if (m?.markDuration) {
       if (!(state.time < (target.markedUntil || 0))) target.markedAt = state.time; // B-174: erstes Markieren (Aufploppen), nur Darstellung
