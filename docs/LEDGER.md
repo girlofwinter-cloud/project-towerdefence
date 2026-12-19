@@ -1612,3 +1612,8 @@ npm test: 1187 grün.
 
 ## 2026-12-19 · Englisch zurückgestellt (orchestrator)
 - Mensch: Englisch erstmal nicht. B-338a bis B-338d auf `zurückgestellt`, `Nacht: nein`. Nur Doku.
+
+### 2026-12-19 – B-336 Gegnerbuch (agent/b336-gegnerbuch)
+- Rollen orchestrator, designer, developer, tester, reviewer. Grillme-Brief bestätigt, klickbarer Entwurf im privaten Design Studio. Im Spiel öffnet ein dezentes Buchsymbol unten rechts Alvas Feldbuch.
+- Tests: npm test 1236/1236, gezielte e2e 7/7. Aktwähler, lange Texte und Speichermigration geprüft. Review-Befunde nachgebessert.
+- Tool-Aufrufe je Rolle ungemessen, da kein Auditprotokoll im Worktree vorliegt.

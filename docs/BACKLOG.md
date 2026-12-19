@@ -105,15 +105,3 @@ Erledigte Einträge (`fertig`) liegen in `docs/archiv/BACKLOG-fertig.md`.
   - Zwei Knöpfe im Turm-Menü, Pfad am Turm sichtbar, Desktop und Handy lesbar (Screenshot, e2e nur wenn der Browser geht).
   - Keine Tests abgeschwächt, `npm test` grün.
 
-### B-336: Gegner-Buch (Bestiarium) im Menü (aus IDEEN, Mensch 19.12.)
-- Status: PR #411 offen, wartet auf den Menschen (19.12.: bereits gebaut)
-- Aufwand: M
-- Nacht: nein
-- Bearbeiter: codex
-- Freigabe: Mensch 19.12.
-- Idee: Ein Buchrücken im Menü zeigt jeden schon getroffenen Gegner als gemaltes Kärtchen mit Namen, Schwäche und Tipp; nicht gesehene als Schattenriss. Nachschlagen plus Sammelspaß, ohne Schwierigkeitsänderung. Vorbild: Bestiary in `towerdefence-two` (`game/ui/bestiary.gd`).
-- Hinweise für den Bau: `progress.seenEnemies` gibt es schon (B-329b), also kein neues Feld. Gegnerzeichnung aus vorhandenen Skins/`render-enemies.js` wiederverwenden. Texte aus den Erklärungen von Alva (`alva-talk.js`).
-- Akzeptanzkriterien:
-  - Liste aus `ENEMY_TYPES` und Texten, neue Gegner erscheinen ohne weiteren Code; Test.
-  - Desktop und 667x375 ohne Scrollen und Abschneiden (e2e).
-  - Alte Spielstände bleiben gültig (fehlendes Feld = leer).

@@ -1,5 +1,12 @@
 /* Gemalt und warm: erzeugt aus tokens.json mit node scripts/design-tokens.mjs. Nicht von Hand ändern. */
 :root {
+  --enemy-book-backdrop: #1b1410a6;
+  --enemy-book-shadow: #16090188;
+  --enemy-book-check: #a53220;
+  --enemy-book-inset: #5a3a2222;
+  --enemy-book-portrait-shadow: #5a3a2233;
+  --enemy-book-foot-shadow: #7a452022;
+  --enemy-book-paper-shade: color-mix(in srgb, var(--paper-fold) 40%, transparent);
   --ink: #2b1a10;
   --cream: #fff3d2;
   --muted: #e8d3a8;
@@ -709,6 +716,9 @@
   --stroke-figure-line: 2px;
   --stroke-scene: 4px;
   --text-outline: 2px;
+  --enemy-book-width: min(97vw, 176vh, 1700px);
+  --enemy-book-tip-size: max(13px, 1.55cqw);
+  --enemy-book-tip-line: 1.22;
   --size-touch-min: 44px;
   --size-wbtn-h: 40px;
   --size-wave-h: 46px;

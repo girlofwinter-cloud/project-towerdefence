@@ -83,6 +83,8 @@ Szene `weltkarte-scene.svg` (ohne Miniaturen; 3 Abzweigungen, 4 Inselplätze), O
 Je Karte ein Brief (inkl. Albtraum): bergwerk, bergwerk-albtraum, grandprix-albtraum, kuestenwacht, zangenangriff-erntefest, zangenangriff-erntefest-albtraum, piraten, piraten-albtraum, wiese-neu, wiese-albtraum-neu, eiswelt-neu; `buecher-uebersicht.md`.
 
 ## 6. Bauvorlagen (Elemente): `docs/design/elemente/<ID>.md`
+
+- [Menue-Gegnerbuch](elemente/Menue-Gegnerbuch.md) (B-336): Alvas Pergament-Doppelseite mit Gegnerporträts, Schattenrissen, Seitenwahl und Kontertipps. [Privater Entwurf](https://towerdefence-design-studio.reflectivespark4.chatgpt.site/gegnerbuch/#buch).
 Format: `.claude/skills/design/bauvorlage-format.md`. Eine Zeile je Datei (Überschrift gekürzt); ähnliche Karte = Ausgangspunkt für das Delta.
 
 | ID | Inhalt |

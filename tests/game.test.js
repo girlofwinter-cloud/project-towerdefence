@@ -5348,3 +5348,25 @@ test('B-334 (tester): coveredPathTiles auf allen Karten nur aus blocked, mit Alb
     assert.equal(s.blocked.size, before, `${id}: blocked unverändert`);
   }
 });
+
+test('B-336: Begegnungen werden beim Erzeugen gemeldet, auch bei Beschwörungen im Albtraum', () => {
+  const encounters = [];
+  const state = createGame({ mode: 'nightmare', onEnemySpawn: (type) => encounters.push(type) });
+  assert.deepEqual(encounters, []);
+  const necro = spawnEnemy(state, 'necro');
+  assert.deepEqual(encounters, ['necro']);
+  necro.summonAt = state.time;
+  stepGame(state, MAX_SUBSTEP);
+  assert.equal(encounters.filter((type) => type === ENEMY_TYPES.necro.summonType).length, ENEMY_TYPES.necro.summonCount);
+});
+
+test('B-336: Die geplante Welle zählt erst, wenn ihre Gegner tatsächlich auftauchen', () => {
+  const encounters = [];
+  const state = createGame({ onEnemySpawn: (type) => encounters.push(type) });
+  startWave(state);
+  assert.ok(state.spawnQueue.length > 0);
+  assert.deepEqual(encounters, []);
+  const first = state.spawnQueue[0];
+  stepGame(state, MAX_SUBSTEP);
+  assert.equal(encounters[0], first.type);
+});

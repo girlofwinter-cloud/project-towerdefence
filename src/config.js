@@ -3263,6 +3263,9 @@ MAPS.manta.theme = {
   },
 };
 
+// B-336: Raster und Zeichenfläche nach der Bauvorlage fürs Gegnerbuch.
+export const ENEMY_BOOK = { columns: 3, rows: 3, portraitSize: 300, portraitFill: 5 / 6 };
+
 // ---------- B-363/B-364: Tagesbelohnung und Tagesquests (nur Anerkennung, kein Spielvorteil) ----------
 // Meilenstein-Abzeichen der Tagesserie (Tage in Folge)
 export const MILESTONES = [3, 7, 14, 30];
