@@ -1421,3 +1421,20 @@ test('B-366b: dailyBadgeSvg: Zustände, Größen, keine NaN, Funkeln nur groß',
   assert.ok(sealSvg(44, true).includes('class="seal"') && sealSvg(44, false).includes('seal empty'));
   assert.ok(!/NaN|undefined/.test(sealSvg(44) + sealSvg(44, false)));
 });
+
+test('B-366b: Menü Aussehen: vier Zeilen Tagesserie, gesperrt mit Tagen, Schalter und Wimpelfarbe', async () => {
+  const { dailyRows, cosmeticsHtml, toggleCosmetic, cosmeticsView } = await import('../src/screens.js');
+  const p = { maps: {}, daily: { streak: 14, badges: [3, 7, 14], seals: 0 } };
+  const rows = dailyRows(p);
+  assert.deepEqual(rows.map((r) => r.state), ['An', 'An', 'An', 'Gesperrt']);
+  assert.equal(rows[3].sub, 'Gesperrt: 30 Tage Tagesserie');
+  assert.equal(rows[2].pennant, 'rot');
+  const html = cosmeticsHtml({ ...cosmeticsView(p), daily: rows });
+  assert.equal((html.match(/data-key="daily:/g) || []).length, 4);
+  assert.equal((html.match(/class="cos-pen"/g) || []).length, 4, 'vier Wimpelfarben');
+  assert.ok(/data-key="daily:moonlight"[^>]*disabled/.test(html));
+  assert.equal(toggleCosmetic(p, 'daily:fireflies'), true);
+  assert.equal(dailyRows(p)[1].on, false);
+  assert.equal(toggleCosmetic(p, 'daily:moonlight'), false, 'gesperrt');
+  assert.equal(toggleCosmetic(p, 'daily:gibtsnicht'), false);
+});

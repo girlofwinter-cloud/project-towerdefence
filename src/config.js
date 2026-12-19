@@ -2003,7 +2003,7 @@ export const ALVA = { mood: 'besorgt', storageKey: 'td-alva', defaultOn: true,
   // Spielende (Textwahl): Sieg „knapp“ bis closeLives Leben; Niederlage früh bis earlyShare der Wellen, spät über lateShare
   end: { closeLives: 3, earlyShare: 1 / 3, lateShare: 2 / 3 },
   // B-311d Story-Tafeln: höchstens pageMax Zeichen je Seite (Sprachbox), Ausdruck je Anlass
-  story: { pageMax: 200, mood: { before: 'besorgt', after: 'jubelnd', read: 'freundlich' } },
+  story: { pageMax: 200, mood: { before: 'besorgt', after: 'jubelnd', read: 'freundlich', daily: 'freundlich' } },
   // B-332: Akt II, Alva fehlt von Anfang an bis zum Albtraum-Sieg auf until
   away: { until: 'volcano' } };
 // B-313: Erststart-Hinweis am Bauplatz (reine Optik, Maße in Canvas-px; fontCompact für Touch, dort ist der Canvas verkleinert)
@@ -3273,6 +3273,29 @@ export const MILESTONES = [3, 7, 14, 30];
 // Namen je Stufe (Index = Stufe - 1, passend zu MILESTONES); Farben = Tokens badge-*, seal-*, siehe Bauvorlage Tageskarte-Abzeichen
 // Tageskarte: Größen (px) je Layout [breit, schmal]; schmal gilt bis narrowMax Breite (Handy, zwei Spalten)
 export const DAILY_CARD = { narrowMax: 700, hero: [120, 84], pill: [64, 44], seal: [44, 40] };
+// B-366b Teil 2: Kosmetik-Belohnungen der Tagesserie (nur Aussehen, kein Spielvorteil). at = Serienstufe (MILESTONES),
+// frei, sobald progress.daily.badges sie enthält. Wimpelfarbe: Rot = flag-red, Blau/Gold = pennant-*, Grün = message-info.
+export const DAILY_REWARDS = [
+  { at: MILESTONES[0], key: 'alva', name: 'Alvas Tageszeile', sub: 'Alva begrüßt dich einmal am Tag' },
+  { at: MILESTONES[1], key: 'fireflies', name: 'Glühwürmchen', sub: 'Leises Leuchten um Türme und Weltkarte' },
+  { at: MILESTONES[2], key: 'pennant', name: 'Zierwimpel', sub: 'Ein Wimpel an jedem Turm, Farbe wählbar' },
+  { at: MILESTONES[3], key: 'moonlight', name: 'Mondlicht', sub: 'Laternen leuchten auf der Weltkarte' },
+];
+export const PENNANT_COLORS = { rot: { name: 'Rot', color: '#c4452f' }, blau: { name: 'Blau', color: '#3f7fbf' }, gruen: { name: 'Grün', color: '#4f8a34' }, gold: { name: 'Gold', color: '#e0a31c' } };
+export const PENNANT_DEFAULT = 'rot';
+// Alvas Tageszeilen (Auswahl nach Datum)
+export const DAILY_ALVA_LINES = [
+  'Guten Morgen, Wächter. Das Lindenreich hat Euch vermisst.',
+  'Die Laternen brennen heller, seit Ihr da seid.',
+  'Heute spüre ich Meteore in der Luft.',
+];
+// Bewegung und Maße der Belohnungen (Werte aus tageskarte-abzeichen-motion.json, Maße in Spiel- bzw. Karten-px). Zeiten in s.
+export const DAILY_FX = {
+  fireflies: { towers: 10, world: 8, compactFactor: 0.5, radius: [2, 3.5], core: '#fff6a8', glow: '255,212,90', glowAlpha: 0.55, glowScale: 5,
+    float: [10, 24], period: [5, 9], blink: [1.6, 3.2], alphaMax: 0.9, still: 0.7, orbit: [18, 46], lift: 22 },
+  pennant: { pole: 24, flagW: 22, flagH: 16, poleWidth: 3, flagWidth: 2.4, sway: 2.4, deg: 5, ink: '#2b1a10' },
+  moon: { tint: '207,230,255', tintAlpha: 0.12, lamp: '255,246,168', lampAlpha: 0.85, lampR: 22, lampDy: -26, pulse: 3.0, pulseDepth: 0.15 },
+};
 export const DAILY_BADGE_NAMES = ['Funke', 'Flamme', 'Leuchtfeuer', 'Mondlicht'];
 export const DAILY_BADGE_STYLE = {
   ink: '#2b1a10', ribbon: '#c4452f', cream: '#fff3d2', muted: '#e8d3a8', // ink, flag-red, cream, muted

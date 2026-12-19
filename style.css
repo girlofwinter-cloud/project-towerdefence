@@ -2040,3 +2040,18 @@ body.tut-aktiv #message { display: none; }
   #daily-card .dc-seals { font-size: 20px; }
   #daily-card .dc-actions .dc-claim { min-width: 120px; }
 }
+
+/* B-366b Teil 2: Belohnungen der Tagesserie im Menü "Aussehen" und Mondlicht-Abzeichen am Titel */
+.cos-row.daily { height: 64px; }
+.cos-row.daily .cos-thumb { display: grid; place-items: center; width: 56px; background: none; }
+.cos-pens { display: flex; gap: 4px; flex: none; }
+.cos-pen { width: 44px; height: 44px; box-sizing: border-box; padding: 0; border: 3px solid var(--ink); border-radius: 50%; cursor: pointer; }
+.cos-pen[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--gold-light); }
+.start-titles { position: relative; }
+#start-screen .start-head .start-titles.has-moon { padding-left: calc(14px * var(--w-k) + 46px); }
+.title-moon svg { width: calc(var(--w-bar) - 6px); height: calc(var(--w-bar) - 6px); }
+.title-moon { position: absolute; left: 8px; top: 50%; transform: translateY(-50%); line-height: 0; pointer-events: none; z-index: 2; filter: drop-shadow(0 0 6px rgba(207,230,255,.7)); animation: pulse 3s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .title-moon { animation: none; } }
+
+.cos-row.daily .cos-text { min-width: 0; flex: 1; }
+.cos-row.daily:has(.cos-pens) .cos-state { display: none; } /* Schalter zeigt den Zustand, Platz für vier Farbknöpfe */

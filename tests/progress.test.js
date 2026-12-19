@@ -981,3 +981,63 @@ test('tutorialPassed: neu nein, nach Tutorial ja, alter Stand mit Sternen ja', (
   old.maps[MAP_ORDER[0]] = { bestWave: 5, stars: 1 };
   assert.equal(tutorialPassed(old), true);
 });
+
+// ---------- B-366b Teil 2: Belohnungen der Tagesserie (nur Optik) ----------
+test('B-366b: Belohnung frei erst mit dem Serien-Abzeichen, fehlender Eintrag = an', async () => {
+  const { isDailyRewardUnlocked, dailyRewardChosen, activeDailyCosmetics } = await import('../src/cosmetics.js');
+  const { DAILY_REWARDS } = await import('../src/config.js');
+  assert.deepEqual(DAILY_REWARDS.map((r) => [r.at, r.key]), [[3, 'alva'], [7, 'fireflies'], [14, 'pennant'], [30, 'moonlight']]);
+  const p = { maps: {}, daily: { streak: 7, badges: [3, 7], seals: 0 } };
+  assert.deepEqual(['alva', 'fireflies', 'pennant', 'moonlight'].map((k) => isDailyRewardUnlocked(p, k)), [true, true, false, false]);
+  assert.equal(dailyRewardChosen(p, 'alva'), true, 'kein Eintrag = an');
+  assert.deepEqual(activeDailyCosmetics(p), { alva: true, fireflies: true, pennant: null, moonlight: false });
+  assert.deepEqual(activeDailyCosmetics({ maps: {} }), { alva: false, fireflies: false, pennant: null, moonlight: false }, 'alter Stand ohne daily');
+});
+
+test('B-366b: Schalter nur wenn frei, Aus bleibt aus, Wimpelfarbe wählbar und geprüft', async () => {
+  const { setDailyReward, setPennantColor, pennantColor, activeDailyCosmetics } = await import('../src/cosmetics.js');
+  const p = { maps: {}, daily: { streak: 14, badges: [3, 7, 14], seals: 0 } };
+  assert.equal(setDailyReward(p, 'moonlight', false), false, 'gesperrt');
+  assert.equal(p.cosmetics, undefined);
+  assert.equal(setDailyReward(p, 'fireflies', false), true);
+  assert.equal(activeDailyCosmetics(p).fireflies, false);
+  assert.equal(pennantColor(p), 'rot');
+  assert.equal(activeDailyCosmetics(p).pennant, 'rot');
+  assert.equal(setPennantColor(p, 'blau'), true);
+  assert.equal(setPennantColor(p, 'lila'), false);
+  assert.equal(activeDailyCosmetics(p).pennant, 'blau');
+  assert.equal(setDailyReward(p, 'pennant', false), true);
+  assert.equal(activeDailyCosmetics(p).pennant, null);
+  assert.equal(setPennantColor({ maps: {}, daily: { streak: 3, badges: [3], seals: 0 } }, 'blau'), false, 'Wimpel noch gesperrt');
+});
+
+test('B-366b: Speichern und Laden behält Belohnungs-Auswahl, Müll fällt weg, alte Stände laden', async () => {
+  const { sanitizeProgress } = await import('../src/progress.js');
+  const ok = sanitizeProgress({ maps: {}, cosmetics: { night: {}, daily: { alva: false, fireflies: 'ja', pennantColor: 'blau', x: true } }, dailyLineSeen: '2026-12-19' });
+  assert.deepEqual(ok.cosmetics.daily, { alva: false, pennantColor: 'blau' });
+  assert.equal(ok.dailyLineSeen, '2026-12-19');
+  const bad = sanitizeProgress({ maps: {}, cosmetics: { night: {}, daily: { pennantColor: 'lila' } }, dailyLineSeen: 'gestern' });
+  assert.equal(bad.cosmetics.daily, undefined);
+  assert.equal(bad.dailyLineSeen, undefined);
+  assert.equal(sanitizeProgress({ maps: {} }).cosmetics, undefined, 'alter Stand ohne Bereich');
+});
+
+test('B-366b: Alvas Tageszeile: nur frei und an, einmal je Tag, Text nach Datum, kein Spielwert', async () => {
+  const { dailyLine, markDailyLineSeen } = await import('../src/alva-talk.js');
+  const { setDailyReward } = await import('../src/cosmetics.js');
+  const { DAILY_ALVA_LINES } = await import('../src/config.js');
+  const p = { maps: {}, daily: { streak: 2, badges: [], seals: 0 } };
+  assert.equal(dailyLine(p, '2026-12-19'), null, 'noch gesperrt');
+  p.daily.badges = [3];
+  const a = dailyLine(p, '2026-12-19');
+  assert.equal(a.moment, 'daily');
+  assert.ok(DAILY_ALVA_LINES.includes(a.pages[0]));
+  assert.notEqual(dailyLine(p, '2026-12-20').pages[0], a.pages[0], 'anderer Tag, andere Zeile');
+  assert.equal(dailyLine(p, 'kaputt'), null);
+  assert.equal(markDailyLineSeen(p, '2026-12-19'), true);
+  assert.equal(markDailyLineSeen(p, '2026-12-19'), false);
+  assert.equal(dailyLine(p, '2026-12-19'), null, 'heute schon gezeigt');
+  assert.ok(dailyLine(p, '2026-12-20'));
+  setDailyReward(p, 'alva', false);
+  assert.equal(dailyLine(p, '2026-12-21'), null, 'abgeschaltet');
+});

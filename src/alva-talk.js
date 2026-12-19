@@ -1,6 +1,8 @@
 // B-329b: Alva erklärt neue Gegner und Bosse (reine Logik, kein DOM). Immer zwischen den Wellen, je Spielstand einmal je Typ;
 // solange das Gespräch offen ist, steht der Auto-Start-Countdown (state.talking, game.js).
-import { ALVA, GRAVEYARD, MAPS, maxWavesFor, waveSummary } from './config.js';
+import { ALVA, GRAVEYARD, MAPS, maxWavesFor, waveSummary, DAILY_ALVA_LINES } from './config.js';
+import { dayNumber, isDateString } from './daily.js';
+import { isDailyRewardUnlocked, dailyRewardChosen } from './cosmetics.js';
 import { ENEMY_TEXTS, END_TEXTS } from './texts.js';
 import { markEnemiesSeen, hasNightmareWin } from './progress.js';
 
@@ -79,4 +81,18 @@ export function endLine(state) {
     }
   }
   return { mood: texts[key].ausdruck, text: texts[key].text };
+}
+
+// B-366b: Alvas Tageszeile (Belohnung der 3-Tage-Serie): eine Zeile je Tag nach Datum, höchstens einmal je Tag.
+// Rückgabe im Format der Story-Tafeln (story-talk.js) oder null (nicht frei, abgeschaltet, heute schon gezeigt).
+export function dailyLine(progress, today) {
+  if (!isDailyRewardUnlocked(progress, 'alva') || !dailyRewardChosen(progress, 'alva') || progress.dailyLineSeen === today || !isDateString(today)) return null;
+  const text = DAILY_ALVA_LINES[dayNumber(today) % DAILY_ALVA_LINES.length];
+  return { id: null, moment: 'daily', act: 1, pages: [text], voices: [{ speaker: 'alva' }], done: 'Weiter', page: 0 };
+}
+// Merkt die gezeigte Tageszeile; true = speichern nötig.
+export function markDailyLineSeen(progress, today) {
+  if (progress.dailyLineSeen === today) return false;
+  progress.dailyLineSeen = today;
+  return true;
 }
