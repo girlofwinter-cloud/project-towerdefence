@@ -2193,6 +2193,16 @@ export const MASTER_FX = {
     frost: { w: 9, h: [16, 38], grow: 0.3, life: 1.2 },
     sniper: { beamW: 5, beamLen: 235, beamLife: 0.5, ringR: 14, ringLife: 0.6 },
     lightning: { kinks: 5, amp: 9, reach: 36, starR: 5, life: 0.9 },
+    // Pfad A: goldene Säule/Ring bleiben, dazu je Turm eigene Teilchen (Menge zählt gegen maxParticles)
+    a: {
+      particles: { arrow: 6, cannon: 6, frost: 6, sniper: 4, lightning: 3 },
+      gold: '#f0dcb0',
+      arrow: { life: 1.1, netRx: 34, netR: 4, netSpokes: 6, netRings: 2, rope: '#e8c185', feather: '#fff3d2', crown: '#f2c14e', crownAt: 58, rise: 60 },
+      cannon: { life: 1.0, flame: '#ff7a1f', core: '#ffc23a', ember: '#ffe58a', smoke: 'rgba(110,98,88,0.7)', smokeRx: 50, glowRx: 34, flameH: 22, rise: 56 },
+      frost: { life: 1.3, ice: '#8fd8f2', edge: '#3b8fcb', white: '#e8fbff', floorRx: 56, shard: [14, 26], flakeR: 3.5, fall: 50 },
+      sniper: { life: 1.0, ring: '#fff3d2', mark: '#ff4f6e', feather: '#8a5326', reticleR: 20, ringR: 34, tick: 8, drift: 46 },
+      lightning: { life: 1.0, cloud: '#4a4458', bolt: '#fff6a8', spark: '#8fb8ff', cloudLift: 78, boltLen: 80, kinks: 5, amp: 9 },
+    },
     // Schuss/Treffer-Spuren (pfad-motion.json "treffer"); Zeiten in s, Maße in Spiel-px
     hit: {
       poison: { life: 1.3, puffs: [[-6, 2, 5], [5, -1, 6.5], [0, -7, 8], [8, 6, 5.5]], alpha: 0.65, grow: 0.35, dots: 5, dotR: 3.4, dotGap: 9, dotInkW: 1.2, dotAbove: 5, trail: { w: 4, inkW: 6 } },

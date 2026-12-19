@@ -729,6 +729,7 @@ function drawAscend(ctx, e, reduced) {
     }
     // Funkensterne steigen versetzt (Pfad B: eigene Teilchenform je Turm)
     if (ascendColor(t, e)) drawBranchBurst(ctx, e, t, age, foot);
+    else if (e.branch === 'a' && TOWER_TYPES[t.type]?.branches) drawBranchBurstA(ctx, t, age, foot);
     else drawAscendSparks(ctx, t, age, foot);
   }
   if (age < A.textLife) {
@@ -771,6 +772,111 @@ function drawAscendSparks(ctx, t, age, foot) {
       ctx.stroke();
     }
   }
+}
+
+// Pfad A: je Turm eigene Aufstiegs-Teilchen in goldener Linie (Säule und Ring bleiben Gold); Menge zählt gegen maxParticles
+function drawBranchBurstA(ctx, t, age, foot) {
+  const AA = BF.a, ink = M.ink;
+  const n = takeBudget(budget, AA.particles[t.type] || 0);
+  ctx.lineWidth = 2;
+  ctx.lineJoin = 'round';
+  ctx.lineCap = 'round';
+  ctx.strokeStyle = ink;
+  const fade = (u) => (u < 0.6 ? 1 : 1 - (u - 0.6) / 0.4);
+  if (t.type === 'arrow') { // Fangnetz spannt sich am Boden, goldene Pfeile/Federn steigen, Krone funkelt
+    const c = AA.arrow, u = clamp01(age / c.life), k = Math.min(1, u * 3);
+    ctx.globalAlpha = fade(u);
+    ctx.strokeStyle = c.rope;
+    for (let r = 1; r <= c.netRings; r++) { ctx.beginPath(); ctx.ellipse(t.x, foot, c.netRx * k * r / c.netRings, c.netRx * k * r / c.netRings * A.ringFlat, 0, 0, TWO_PI); ctx.stroke(); }
+    for (let i = 0; i < c.netSpokes; i++) { const a = (i / c.netSpokes) * Math.PI; line(ctx, t.x - Math.cos(a) * c.netRx * k, foot - Math.sin(a) * c.netRx * k * A.ringFlat, t.x + Math.cos(a) * c.netRx * k, foot + Math.sin(a) * c.netRx * k * A.ringFlat, c.rope, 1.5); }
+    ctx.strokeStyle = ink;
+    for (let i = 0; i < n; i++) {
+      const v = (age - i * 0.09) / c.life;
+      if (v < 0 || v > 1) continue;
+      const x = t.x + (i - (n - 1) / 2) * 12, y = foot - v * c.rise;
+      ctx.globalAlpha = 1 - v;
+      ctx.fillStyle = i % 2 ? c.feather : c.crown;
+      ctx.beginPath(); ctx.moveTo(x, y - 8); ctx.lineTo(x + 3.5, y); ctx.lineTo(x, y + 8); ctx.lineTo(x - 3.5, y); ctx.closePath(); ctx.fill(); ctx.stroke();
+    }
+    const tw = 0.5 + 0.5 * Math.sin(age * 14);
+    ctx.globalAlpha = fade(u) * tw; ctx.fillStyle = c.crown;
+    ctx.beginPath(); star4(ctx, t.x, foot - c.crownAt, 7); ctx.fill(); ctx.stroke();
+  } else if (t.type === 'cannon') { // brennender Boden, aufsteigende Flammen/Funken, Rauchring
+    const c = AA.cannon, u = clamp01(age / c.life);
+    ctx.globalAlpha = 0.6 * fade(u);
+    ctx.fillStyle = c.flame;
+    ctx.beginPath(); ctx.ellipse(t.x, foot, c.glowRx, c.glowRx * A.ringFlat, 0, 0, TWO_PI); ctx.fill();
+    ctx.globalAlpha = 0.7 * (1 - u); ctx.strokeStyle = c.smoke; ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.ellipse(t.x, foot, c.smokeRx * Math.min(1, u * 1.6), c.smokeRx * Math.min(1, u * 1.6) * A.ringFlat, 0, 0, TWO_PI); ctx.stroke();
+    ctx.strokeStyle = ink; ctx.lineWidth = 1.5;
+    for (let i = 0; i < n; i++) {
+      const v = (age - i * 0.06) / c.life;
+      if (v < 0 || v > 1) continue;
+      const x = t.x + (i - (n - 1) / 2) * 10 + Math.sin(age * 12 + i) * 2, h = c.flameH * (1 - v * 0.5);
+      ctx.globalAlpha = 1 - v;
+      if (i % 2) { ctx.fillStyle = c.ember; ctx.beginPath(); star4(ctx, x, foot - v * c.rise, 3.5); ctx.fill(); ctx.stroke(); } else {
+        ctx.fillStyle = c.flame; ctx.beginPath(); ctx.moveTo(x - 5, foot - 2); ctx.quadraticCurveTo(x - 3, foot - h * 0.6 - v * 20, x, foot - h - v * 20); ctx.quadraticCurveTo(x + 3, foot - h * 0.6, x + 5, foot - 2); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = c.core; ctx.beginPath(); ctx.arc(x, foot - 5 - v * 8, 2.2, 0, TWO_PI); ctx.fill();
+      }
+    }
+  } else if (t.type === 'frost') { // Eisfläche breitet sich aus, Kristalle sprießen, Flocken fallen
+    const c = AA.frost, u = clamp01(age / c.life), k = Math.min(1, age / 0.4);
+    ctx.globalAlpha = 0.75 * fade(u);
+    ctx.fillStyle = c.white; ctx.strokeStyle = c.edge; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.ellipse(t.x, foot, c.floorRx * k, c.floorRx * k * A.ringFlat, 0, 0, TWO_PI); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = ink; ctx.lineWidth = 1.5;
+    const shards = Math.ceil(n / 2);
+    for (let i = 0; i < shards; i++) {
+      const a = -Math.PI * (0.1 + 0.8 * (i / Math.max(1, shards - 1))), h = (c.shard[0] + (c.shard[1] - c.shard[0]) * hash01(i, t.x)) * k;
+      const x = t.x + Math.cos(a) * c.floorRx * 0.6 * k, y = foot + Math.sin(a) * c.floorRx * 0.2;
+      ctx.globalAlpha = fade(u); ctx.fillStyle = c.ice;
+      ctx.beginPath(); ctx.moveTo(x - 4, y); ctx.lineTo(x, y - h); ctx.lineTo(x + 4, y); ctx.closePath(); ctx.fill(); ctx.stroke();
+    }
+    ctx.fillStyle = c.white;
+    for (let i = shards; i < n; i++) {
+      const v = (age - (i - shards) * 0.1) / c.life;
+      if (v < 0 || v > 1) continue;
+      ctx.globalAlpha = 1 - v;
+      ctx.beginPath(); star4(ctx, t.x + (hash01(i, t.y) - 0.5) * 70 + Math.sin(age * 4 + i) * 4, foot - 60 + v * c.fall, c.flakeR); ctx.fill(); ctx.stroke();
+    }
+  } else if (t.type === 'sniper') { // Fadenkreuz-Auge blinkt, Markierungsring, Falkenfedern
+    const c = AA.sniper, u = clamp01(age / c.life), cy = foot - TILE * 1.1;
+    const blink = Math.floor(age * 8) % 2 === 0 ? 1 : 0.45;
+    ctx.globalAlpha = fade(u) * blink; ctx.strokeStyle = c.ring; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.arc(t.x, cy, c.reticleR, 0, TWO_PI); ctx.stroke();
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) line(ctx, t.x + dx * (c.reticleR - c.tick), cy + dy * (c.reticleR - c.tick), t.x + dx * (c.reticleR + c.tick), cy + dy * (c.reticleR + c.tick), c.ring, 2.5);
+    ctx.fillStyle = c.mark; ctx.beginPath(); ctx.arc(t.x, cy, 3, 0, TWO_PI); ctx.fill();
+    ctx.globalAlpha = 1 - u; ctx.strokeStyle = c.mark; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.ellipse(t.x, foot, c.ringR * (0.4 + u), c.ringR * (0.4 + u) * A.ringFlat, 0, 0, TWO_PI); ctx.stroke();
+    ctx.strokeStyle = ink; ctx.lineWidth = 1.5; ctx.fillStyle = c.feather;
+    for (let i = 0; i < n; i++) {
+      const v = (age - i * 0.1) / c.life;
+      if (v < 0 || v > 1) continue;
+      const x = t.x + (i - (n - 1) / 2) * 16 + v * 10 * (i % 2 ? 1 : -1), y = cy - 20 + v * c.drift;
+      ctx.globalAlpha = 1 - v;
+      ctx.beginPath(); ctx.ellipse(x, y, 3, 8, 0.6 * (i % 2 ? 1 : -1) + v * 2, 0, TWO_PI); ctx.fill(); ctx.stroke();
+    }
+  } else if (t.type === 'lightning') { // Gewitterwolke über dem Turm, Blitze schlagen ein, Funken
+    const c = AA.lightning, u = clamp01(age / c.life), cy = foot - c.cloudLift;
+    ctx.globalAlpha = fade(u); ctx.fillStyle = c.cloud; ctx.lineWidth = 2;
+    for (const [dx, dy, r] of [[-18, 0, 13], [0, -6, 17], [18, 0, 12]]) { ctx.beginPath(); ctx.arc(t.x + dx, cy + dy, r, 0, TWO_PI); ctx.fill(); ctx.stroke(); }
+    const seed = Math.floor(age * 20);
+    for (let b = 0; b < Math.min(2, n); b++) {
+      const bx = t.x + (b ? 14 : -14);
+      const path = () => { ctx.beginPath(); ctx.moveTo(bx, cy + 10); for (let k = 1; k <= c.kinks; k++) ctx.lineTo(bx + (k % 2 ? 1 : -1) * c.amp * hash01(k, b + seed), cy + 10 + (c.boltLen * k) / c.kinks); };
+      ctx.globalAlpha = (0.5 + 0.5 * hash01(seed, b)) * (1 - u);
+      ctx.strokeStyle = ink; ctx.lineWidth = 5; path(); ctx.stroke();
+      ctx.strokeStyle = c.bolt; ctx.lineWidth = 2.5; path(); ctx.stroke();
+    }
+    ctx.fillStyle = c.spark; ctx.strokeStyle = ink; ctx.lineWidth = 1.5;
+    for (let i = 0; i < n; i++) {
+      const v = (age - 0.1 - i * 0.12) / c.life;
+      if (v < 0 || v > 1) continue;
+      ctx.globalAlpha = 1 - v;
+      ctx.beginPath(); star4(ctx, t.x + (i - 1) * 18, foot - 10 - v * 40, 4.5); ctx.fill(); ctx.stroke();
+    }
+  }
+  ctx.lineCap = 'butt';
 }
 
 // B-362: Teilchen des Pfad-B-Aufstiegs, je Turm eigene Form (Tuerme-Pfadmerkmal.md); Menge zählt gegen maxParticles

@@ -1678,3 +1678,7 @@ npm test: 1187 grün.
 ## 2026-12-20 B-362 Giftmeister neue Figur und Gift als Hauptwirkung (agent/stufe3-pfadwahl)
 - Pfeil B: neue Figur des designers (Kapuzenmeister), Maßstab 1,22 (ca. 85 % der Höhe von A); idleB `eyes`. Optik-Zähltest render.test.js: Merkmalsfarbe arrow auf #8bd22f.
 - Giftmeister: damageFactor 1,1; Gift 0,6/0,9/1,5 % je Dosis plus Sockel flatPerSec 2/3/5; Weitergabe der halben Dosen beim Tod (spreadOnDeath). Sim Wiese 1-12: Kills A 331 / B 350, Schaden A 66380 / B 118908, Gift ca. 80 % des B-Schadens (Vorher: Kills 323, 77324). Tests in game-branches.test.js.
+
+## 2026-12-20 B-362 Aufstieg Pfad A je Turm (developer)
+- `MASTER_FX.branch.a` (config.js) und `drawBranchBurstA` (render-master.js): Pfad-A-Aufstieg mit eigenen Teilchen je Turm (Fangnetz/Federn, Glut/Rauchring, Eisfläche/Flocken, Fadenkreuz/Falkenfedern, Gewitterwolke/Blitze); Säule und Ring bleiben Gold, Teilchen zählen gegen maxParticles, reduziert nur Text.
+- Neuer Test in tests/fx.test.js (Pfad A je Turm eigen, Obergrenze, reduced motion); kein Zähltest geändert.

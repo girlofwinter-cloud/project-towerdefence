@@ -2560,6 +2560,34 @@ test('B-362: Aufstieg Pfad B: Pfadname als Text, Säule in Pfadfarbe, Teilchen h
   }
 });
 
+test('Aufstieg Pfad A: je Turm eigene Elemente, Pfadname, Gold bleibt, Teilchen-Obergrenze, reduziert ruhig', async () => {
+  const { MASTER_FX } = await import('../src/config.js');
+  const { masterBudgetLeft } = await import('../src/render-master.js');
+  const sigs = new Set();
+  for (const type of ['arrow', 'cannon', 'frost', 'sniper', 'lightning']) {
+    const s = masterScene();
+    s.towers = [{ id: 1, type, x: 100, y: 300, level: 3, branch: 'a', cooldown: 0, angle: 0, col: 0, row: 0 }];
+    s.enemies = []; s.grounds = []; s.projectiles = [];
+    s.effects = [{ kind: 'ascend', towerId: 1, branch: 'a', x: 100, y: 300, ttl: 1.4, max: 1.8 }];
+    const calls = await colorCalls(s, false, 'drawMasterOver');
+    const name = TOWER_TYPES[type].master.name;
+    assert.ok(calls.some(([k, , , t]) => k === 'fillText' && t === MASTER_FX.branch.text(name)), `${type}: Pfadname`);
+    sigs.add(calls.filter(([k]) => k === 'fill' || k === 'stroke').map(([k, f, st]) => `${f}|${st}`).sort().join(','));
+    const calm = await colorCalls(s, true, 'drawMasterOver');
+    assert.equal(calm.filter(([k]) => k === 'fillRect').length, 0, `${type}: reduziert ohne Säule`);
+    assert.ok(calm.some(([k, , , t]) => k === 'fillText' && t === MASTER_FX.branch.text(name)));
+  }
+  assert.equal(sigs.size, 5, 'jeder Turm hat eigene Farben/Elemente');
+  const s = masterScene();
+  s.towers = []; s.effects = [];
+  for (let i = 0; i < 40; i++) {
+    s.towers.push({ id: 100 + i, type: 'cannon', x: 20 + (i % 20) * 40, y: 100 + Math.floor(i / 20) * 200, level: 3, branch: 'a', cooldown: 0 });
+    s.effects.push({ kind: 'ascend', towerId: 100 + i, branch: 'a', x: 0, y: 0, ttl: 1.4, max: 1.8 });
+  }
+  await colorCalls(s, false, 'drawMasterOver');
+  assert.equal(masterBudgetLeft(), 0, 'Obergrenze ausgeschöpft, nicht überschritten');
+});
+
 // ---------- B-362 Schritt 2: Aufsatz und Schuss/Treffer-Spuren Pfad B ----------
 test('B-362: Treffer-Ereignisse nur bei Pfad B (Giftwolke, Stoßring, Zähl-Rauten, Durchschlag-Strahl, Kettenblitz)', async () => {
   const G = await import('../src/game.js');
