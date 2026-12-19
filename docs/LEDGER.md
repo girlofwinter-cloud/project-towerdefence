@@ -1656,3 +1656,7 @@ npm test: 1187 grün.
 ## B-362 Pfad B gleich groß wie A (20.12.)
 - `towerScale3b` je Turm so gesetzt, dass die Höhe (Spitze bis Fußpunkt) gleich Pfad A ist (Pfeil 1,289, Kanone 1,044, Sniper 1,255, Blitz 1,388; Frost 1,321 nur Platzhalter bis zur neuen Figur). Stufenmarke: Lage nach B-Maßstab, Größe wie A.
 - Optik-Zähltest angepasst (render.test.js, B-362 Turmbild): Breitengrenze 2 -> 2,5 Kacheln, weil B-Figuren (Blitz ca. 97 px) jetzt breiter sind; Höhengrenzen unverändert.
+
+### B-362 Frost-B neu (Gletscherherz Stufe 3)
+- Neue Figur des designers in `src/figures-branch.js` (Vollfarben, Quer-Streckung 1,22 in die Pfade eingerechnet, da der Parser nur Uniform-Skalierung kennt); Teile `heart` und neu `mist` (`idleB.frost`), altes `glow` entfällt.
+- `towerScale3b.frost` 1,321 -> 1,286: Höhe wie Frost A (~101 px), Breite 99 Entwurfs-px, Chip/Fußring frei. Eiskäfig/Rauten hängen am Ziel, unverändert. Keine Tests angepasst.

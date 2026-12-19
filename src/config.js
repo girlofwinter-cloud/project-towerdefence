@@ -2135,7 +2135,7 @@ export const FIGURE_STYLE = {
   towerScale3: { arrow: 1.3, cannon: 1, frost: 1, sniper: 1, lightning: 1 },
   // B-362 Schritt 3: Pfad B hat je Turm eine eigene Stufe-3-Figur (Box 90 x 112, figures-branch.js), Maßstab je Typ
   // Höhe der Figur (Spitze bis Fußpunkt) gleich der von Pfad A; Frost ist Platzhalter bis zur neuen Figur
-  towerScale3b: { arrow: 1.289, cannon: 1.044, frost: 1.321, sniper: 1.255, lightning: 1.388 },
+  towerScale3b: { arrow: 1.289, cannon: 1.044, frost: 1.286, sniper: 1.255, lightning: 1.388 },
   // Pfad B: Rückstoß des Rohrs der Belagerungskanone (Entwurfs-px, entlang des Rohrs); Lanze: Ruhewinkel im Bild und erlaubter Schwenk (rad, nur nach oben)
   recoilB: { cannon: 5, sniper: 3 },
   lanceB: { rest: -1.1317, min: -2.97, max: -0.17 },
@@ -2144,7 +2144,7 @@ export const FIGURE_STYLE = {
   idleB: {
     arrow: [{ part: 'bub', period: 1.6, rise: 16 }, { part: 'bub2', period: 1.6, rise: 16, delay: 0.8 }],
     cannon: [{ part: 'flag', period: 2, skewY: 6, at: [70, 12] }, { part: 'glow', period: 1.6, blink: [0.25, 1] }],
-    frost: [{ part: 'heart', period: 1.3, grow: 0.07, fade: 0, at: [45, 60] }],
+    frost: [{ part: 'heart', period: 1.3, grow: 0.07, fade: 0, at: [45, 60] }, { part: 'mist', period: 2.6, blink: [0.25, 1] }],
     sniper: [{ part: 'eye', period: 1.8, blink: [0.25, 1] }, { part: 'ring1', period: 1.4, blink: [1, 0.45] }, { part: 'ring2', period: 1.4, blink: [1, 0.45], delay: 0.35 }, { part: 'ring3', period: 1.4, blink: [1, 0.45], delay: 0.7 }],
     lightning: [{ part: 'arc1', period: 0.9, blink: [1, 0.1] }, { part: 'arc2', period: 0.9, blink: [1, 0.1], delay: 0.4 }],
   },
