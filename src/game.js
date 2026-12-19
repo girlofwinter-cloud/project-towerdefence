@@ -33,8 +33,8 @@ export function modeModifiers(mode, mapId) {
     const hp = mapId && Object.hasOwn(MAPS, mapId) ? MAPS[mapId].normalEnemyHp : null;
     return hp ? { enemyHp: mapModifiers(mapId).enemyHp * hp } : {};
   }
-  const { rewardFactor, lives: maxLives, repairUses, hpGrowthLate, eliteBonus, eliteEarlier, hpSteps, specialHpCap, heavyHpCap, typeHp, normalHp, weakCount, bossBuff, elite } = NIGHTMARE;
-  const out = { rewardFactor, maxLives, repairUses, hpGrowthLate, eliteBonus, eliteEarlier, hpSteps, specialHpCap, heavyHpCap, typeHp, normalHp, weakCount, bossBuff, elite };
+  const { rewardFactor, lives: maxLives, repairUses, weakCount, bossBuff, elite } = NIGHTMARE;
+  const out = { rewardFactor, maxLives, repairUses, weakCount, bossBuff, elite };
   // B-281: Karten-eigener Albtraum-Faktor für einzelne Gegnertypen in frühen Wellen (MAPS[id].nightmareEarlyHp)
   const early = mapId && Object.hasOwn(MAPS, mapId) ? MAPS[mapId].nightmareEarlyHp : null;
   if (early) out.earlyHp = early;

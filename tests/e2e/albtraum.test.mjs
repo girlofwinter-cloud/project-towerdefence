@@ -4,7 +4,7 @@ import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { createServer } from '../../scripts/serve.mjs';
-import { PROGRESS_KEY, MAX_WAVES } from '../../src/config.js';
+import { PROGRESS_KEY, MAX_WAVES, START_LIVES } from '../../src/config.js';
 import { MAP_ORDER, NIGHTMARE_MAP_ORDER } from '../../src/progress.js';
 import { selectMap, openSheet } from './tile.mjs';
 
@@ -66,11 +66,12 @@ test('B-184 1280x800: Umschalter, Abzeichen, Albtraum-Start und Gold-Chip in Sol
   await page.waitForSelector('#start-screen', { state: 'hidden' });
   const gg = await box(page, '#gold-goal');
   const lives = await box(page, '#lives-box');
+  assert.equal(await page.locator('#lives').textContent(), String(START_LIVES));
   assert.ok(Math.abs(gg.height - 36) <= 1, `Chip 36 hoch (${gg.height})`);
   assert.ok(gg.x >= lives.x + lives.width, 'rechts von den Leben');
   assert.equal(overlap(gg, await box(page, '#start-wave')), false);
   // Sieg mit vollen Leben und erfüllter Bedingung: Gold neu, Medaille 200, Belohnung
-  await page.evaluate(([w]) => { const s = window.__game(); s.wave = w; s.lives = 5; s.status = 'won'; }, [MAX_WAVES]);
+  await page.evaluate((wave) => { Object.assign(window.__game(), { wave, status: 'won' }); }, MAX_WAVES);
   await page.waitForSelector('#overlay.nightmare-win');
   const medal = await box(page, '#end-badge');
   assert.deepEqual([Math.round(medal.width), Math.round(medal.height)], [200, 200]);
@@ -94,7 +95,7 @@ test('B-184 844x390: Kartenauswahl ohne Scrollen, Tippziele >= 44, Gold-Zeichen 
   const mark = await box(page, '#gold-goal');
   assert.deepEqual([Math.round(mark.width), Math.round(mark.height)], [24, 24]);
   assert.ok(mark.x >= 0 && mark.y >= 0 && mark.x + mark.width <= 844, 'Zeichen im Fenster');
-  await page.evaluate(([w]) => { const s = window.__game(); s.wave = w; s.lives = 5; s.status = 'won'; }, [MAX_WAVES]);
+  await page.evaluate((wave) => { Object.assign(window.__game(), { wave, status: 'won' }); }, MAX_WAVES);
   await page.waitForSelector('#overlay.nightmare-win');
   const medal = await box(page, '#end-badge');
   const card = await box(page, '.end-card');
@@ -113,7 +114,7 @@ test('B-184 667x375: Kartenauswahl ohne Scrollen, Sieg-Medaille ganz im Fenster'
   assert.ok(heights.length > 0 && heights.every((h) => h >= 44), `Tippziele: ${heights}`);
   await startNm(page, LAST);
   await page.waitForSelector('#start-screen', { state: 'hidden' });
-  await page.evaluate(([w]) => { const s = window.__game(); s.wave = w; s.lives = 5; s.status = 'won'; }, [MAX_WAVES]);
+  await page.evaluate((wave) => { Object.assign(window.__game(), { wave, status: 'won' }); }, MAX_WAVES);
   await page.waitForSelector('#overlay.nightmare-win');
   const medal = await box(page, '#end-badge');
   const card = await box(page, '.end-card');
@@ -209,7 +210,7 @@ const endIn = async (page, mapId, patch) => {
 };
 test('B-192 1280x800: Gold mit Bedingungen, Belohnung und „Aussehen“, Silber mit nächstem Ziel, Niederlage mit Tipp', async () => {
   const { ctx, page, errors } = await open({ width: 1280, height: 800 });
-  await endIn(page, LAST, { state: { lives: 5 }, status: 'won' });
+  await endIn(page, LAST, { status: 'won' });
   await page.waitForSelector('#overlay.nightmare-win');
   const medal = await box(page, '#end-badge');
   const card = await box(page, '.end-card');
@@ -225,7 +226,7 @@ test('B-192 1280x800: Gold mit Bedingungen, Belohnung und „Aussehen“, Silber
   // Silber ohne neues Abzeichen (Leben verloren): nächstes Ziel Gold, keine Belohnung
   await page.click('#to-maps');
   await page.click(AKT2);
-  await endIn(page, M1, { state: { lives: 4 }, status: 'won', lost: true });
+  await endIn(page, M1, { state: { lives: START_LIVES - 1 }, status: 'won', lost: true });
   await page.waitForFunction(() => !document.getElementById('end-next').hidden);
   assert.match(await page.locator('#end-next').textContent(), /^Nächstes Ziel: Gold/);
   assert.equal(await page.isVisible('#end-reward'), false);
@@ -290,7 +291,7 @@ test('Tester 844x390: Albtraum-Kartenauswahl und Gold-Sieg mit „Aussehen“ oh
   for (const b of sel) assert.ok(b.hit, `Tipp auf ${b.id} trifft etwas anderes`);
   noOverlap(sel.filter((b) => !String(b.id).startsWith('world-place')), 'Kartenauswahl');
   noOverlap(await visibleBoxes(page, '.wp-plate'), 'Ortsschilder');
-  await endIn(page, LAST, { state: { lives: 5 }, status: 'won' });
+  await endIn(page, LAST, { status: 'won' });
   await page.waitForSelector('#overlay.nightmare-win');
   assert.equal(await page.isVisible('#end-look'), true, 'Gold: Knopf „Aussehen“');
   const btns = await visibleBoxes(page, '#overlay button');
