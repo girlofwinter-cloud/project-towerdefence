@@ -1612,3 +1612,6 @@ npm test: 1187 grün.
 
 ## 2026-12-19 · Englisch zurückgestellt (orchestrator)
 - Mensch: Englisch erstmal nicht. B-338a bis B-338d auf `zurückgestellt`, `Nacht: nein`. Nur Doku.
+
+## 2026-12-19 · B-366 Tageskarte-Abzeichen (orchestrator)
+- Backlog-Eintrag B-366: Serien-Abzeichen als gemalte Laterne mit Kosmetik-Belohnungen (Vorschläge, Mensch wählt) und Kartenfeinschliff. `Nacht: nein`, daher nur lokal auf `agent/sammel` (Sammel-PR-Regel). Nur Doku.
