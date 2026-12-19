@@ -1685,7 +1685,6 @@ npm test: 1187 grün.
 ## 2026-12-20 B-362 Aufstieg Pfad A je Turm (developer)
 - `MASTER_FX.branch.a` (config.js) und `drawBranchBurstA` (render-master.js): Pfad-A-Aufstieg mit eigenen Teilchen je Turm (Fangnetz/Federn, Glut/Rauchring, Eisfläche/Flocken, Fadenkreuz/Falkenfedern, Gewitterwolke/Blitze); Säule und Ring bleiben Gold, Teilchen zählen gegen maxParticles, reduziert nur Text.
 - Neuer Test in tests/fx.test.js (Pfad A je Turm eigen, Obergrenze, reduced motion); kein Zähltest geändert.
-=======
 - Kartenbuch-Code gelöscht (Mensch 19.12.): `screens.js` -653 Zeilen (Regal, Kapitel, Reiter, `bookView`, Endlos-Kartenansicht, Zähler, Fokus-Helfer), `SHELF`, `SCREENS`, `MAP_BOOK_MAX` aus `config.js`. `MAP_BOOKS` bleibt (Kapitel-Logik in `progress.js`). Zugehörige Tests (zusätzlich zu PR #419: Endlos-Kartenansicht, Seiten, Zähler, Fokus) gelöscht. `npm test` 1221 grün, e2e lokal grün bis auf zwei Last-Timeouts, einzeln grün.
 - Offen: tote `.shelf-*`/Kartenbuch-Regeln in `style.css` (nicht angefasst).
 
@@ -1701,4 +1700,3 @@ npm test: 1187 grün.
 
 - Rolle designer (B-367): Grabstellen für den Totengräber auf Zwergenmine, Eiswelt, Vulkan, Pirateninseln, Erntefest (`fork`), Variante 1, eine Runde. 10 SVGs (je Karte Normal und Albtraum, Gruppen `closed`/`digging`/`open`), Generator `quelle/gen.mjs`, Bauvorlage `Karte-Totengraeber-Grabstellen.md`, Design-Artefakt https://claude.ai/artifact/YWmBg61RYxWQYMTVTqTKAk.
 - Befunde: Auf dem Handy (844x390) messen die Hügel nur ca. 13x7 px, Hinweisteile verschmelzen; Türme auf der Nachbarkachel verdecken die obere Hälfte; Bauplatz-Zahlen nicht gemessen (Einbau-Test zählt vorher/nachher). Kein Code geändert, kein Test gelaufen.
->>>>>>> origin/main
