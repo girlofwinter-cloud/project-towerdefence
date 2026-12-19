@@ -1315,7 +1315,7 @@ function dailyRowHtml(r) {
   return `<div class="cos-row daily${r.unlocked ? '' : ' locked'}" data-row="${r.key}"><span class="cos-thumb daily-thumb">${badge}</span>`
     + `<span class="cos-text"><span class="cos-name">${r.title}</span><span class="cos-sub">${r.sub}</span></span>${pens}`
     + `<span class="cos-state">${r.state}</span>`
-    + `<button type="button" class="sw" role="switch" data-key="${r.key}" aria-checked="${r.on}" aria-label="${r.label}"${r.unlocked ? '' : ' disabled'}><span class="knob"></span></button></div>`;
+    + `<button type="button" class="sw-daily" role="switch" data-key="${r.key}" aria-checked="${r.on}" aria-label="${r.label}"${r.unlocked ? '' : ' disabled'}><span class="knob"></span></button></div>`;
 }
 // Eine Zeile als HTML: Mini-Vorschau (Canvas, main/screens malt), Name mit Unterzeile, Zustandswort, Schalter rechts.
 // name: sichtbarer Name (beim Nacht-Look nur die Karte). Gesperrt: Schloss in Vorschau, Name und Schalter.
@@ -1421,7 +1421,7 @@ export function mountCosmeticsMenu(root, opts) {
   let lastFocus = null;
   let selected = null; // B-191: gewählte Zeile (Vorschau rechts)
   function build() {
-    const focusedKey = document.activeElement?.closest?.('.sw')?.dataset.key;
+    const focusedKey = document.activeElement?.closest?.('.sw, .sw-daily')?.dataset.key;
     const view = cosmeticsView(opts.getProgress());
     const sk = opts.getSkin?.();
     view.skin = sk ? skinRowView(sk.avail, sk.choice) : null; // B-305
@@ -1432,7 +1432,7 @@ export function mountCosmeticsMenu(root, opts) {
     for (const cv of body.querySelectorAll('canvas.cos-mini[data-map]')) paintThumb(cv, cv.dataset.map, { night: true });
     const goldCv = body.querySelector('canvas.cos-mini-gold');
     if (goldCv) paintTowers(goldCv, ['arrow'], true, goldCv.height - 6, 2.4);
-    if (focusedKey) body.querySelector(`.sw[data-key="${focusedKey}"]`)?.focus({ preventScroll: true });
+    if (focusedKey) body.querySelector(`:is(.sw, .sw-daily)[data-key="${focusedKey}"]`)?.focus({ preventScroll: true });
     select(selected ?? view.night[0].key, view);
   }
   // Zeile wählen: Rahmen und Vorschau rechts
@@ -1461,7 +1461,7 @@ export function mountCosmeticsMenu(root, opts) {
   body.addEventListener('click', (ev) => {
     const pen = ev.target instanceof Element ? ev.target.closest('.cos-pen') : null; // B-366b: Wimpelfarbe
     if (pen) { if (setPennantColor(opts.getProgress(), pen.dataset.pennant)) { opts.onChange(); build(); } return; }
-    const sw = ev.target instanceof Element ? ev.target.closest('.sw') : null;
+    const sw = ev.target instanceof Element ? ev.target.closest('.sw, .sw-daily') : null;
     const row = ev.target instanceof Element ? ev.target.closest('.cos-row') : null;
     if (row && !sw) { select(row.dataset.row); return; }
     if (!sw || sw.disabled) return;
@@ -1469,7 +1469,7 @@ export function mountCosmeticsMenu(root, opts) {
     if (toggleCosmetic(opts.getProgress(), sw.dataset.key)) { opts.onChange(); selected = sw.dataset.key; build(); }
   });
   body.addEventListener('focusin', (ev) => { // Tastatur: Fokus auf einem Schalter wählt seine Zeile
-    const sw = ev.target instanceof Element ? ev.target.closest('.sw') : null;
+    const sw = ev.target instanceof Element ? ev.target.closest('.sw, .sw-daily') : null;
     if (sw && sw.dataset.key !== selected) select(sw.dataset.key);
   });
   root.querySelector('.cos-close')?.addEventListener('click', close);
