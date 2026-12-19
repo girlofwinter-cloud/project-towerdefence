@@ -224,7 +224,7 @@ const HEAVY_SUPPLY = [80, 120, 150, 200];
 
 // Eiswelt "Panzerkolonne" (Werte ungetestet, Spieltest des Menschen)
 const ICE_HORDE = {
-  newEnemyScale: { wisp: 0.5 }, // Panzerkäfer wieder dabei, Fledermäuse nicht mehr doppelt
+  newEnemyScale: { wisp: 0.5, wail: 0.5 }, // Panzerkäfer wieder dabei, Fledermäuse nicht mehr doppelt
   normal: {
     factors: { grunt: 0.65, runner: 0.6, shielded: 2.5, tank: 1.05 }, atLeast: { shielded: 4 },
     fill: ['shielded', 'tank'], trim: ['grunt', 'runner'],
@@ -474,7 +474,7 @@ export const MAPS = {
     name: 'Eiswelt',
     // B-171: Eiswelt-Schwerpunkt Fledermäuse (doppelt), halb so viele Irrlichter, keine Panzerkäfer. Gemessen ohne
     // Fähigkeiten: Pfeil-Mix verliert in Welle 17/18, Kanonen-Mix in Welle 18 (mit allen neuen Gegnern: Pfeil-Mix schon Welle 11).
-    newEnemyScale: { wisp: 0.5, beetle: 0, bat: 2 }, // seit B-316 nur noch Maß für Endlos und das HP-Band der Horde
+    newEnemyScale: { wisp: 0.5, beetle: 0, bat: 2, wail: 0.5 }, // seit B-316 nur noch Maß für Endlos und das HP-Band der Horde
     // B-316 "Panzerkolonne": Schildträger, Trolle, Panzerkäfer (hier wieder dabei), wenig Goblins/Flitzer, Fledermäuse einfach
     horde: ICE_HORDE,
     waypoints: [
@@ -622,6 +622,7 @@ export const MAPS = {
   // Brücken sind Wegkacheln über dem Wasser (wie Wiese/Vulkan). Optik, Albtraum und Endlos folgen später.
   pirates: {
     name: 'Pirateninseln',
+    newEnemyScale: { wail: 0.5 }, // Klagegeist gedämpft (höchstens 1 je Welle), Mensch 19.12.
     horde: PIRATE_HORDE, // B-319
     // B-292: Balancing-Ausnahme (B-289, Mensch 05.12.): Balancing am Ende, bis dahin nicht in diesen Strategie-Simulationen
     waypoints: [[-1, 3], [4, 3], [4, 6], [2, 6], [2, 10], [10, 10], [10, 7], [16, 7], [16, 11], [18, 11], [18, 3], [20, 3]],
@@ -831,6 +832,7 @@ export const MAPS = {
   // (aus seed und Welle, planLandings). Optik, Musik, Regal-Eintrag, Albtraum und Endlos folgen (Teil B).
   coast: {
     name: 'Küstenwache',
+    newEnemyScale: { wail: 0.5 }, // Klagegeist gedämpft (höchstens 1 je Welle), Mensch 19.12.
     horde: COAST_HORDE, // B-319
     // Hinweis im Spiel (main.js applyMapHints): steht an der Kanone im Bauring und erscheint beim Kartenstart
     towerHint: { cannon: 'Trifft als einziger Turm Boote im Wasser, mit 20 % mehr Schaden.' },
@@ -1609,7 +1611,7 @@ export const NEW_ENEMY_WAVES = {
   beetle: { from: 11, count: 3, perWave: 0.25, max: 5, gap: 1.0, offset: 0.5 }, // offset: Sekunden nach dem ersten Troll
   wisp: { from: 10, count: 1, perWave: 0.2, max: 3, gap: 1.5 },
   // B-214: Klagegeister nur auf den Karten in maps (Werte grob, Feinabstimmung B-217)
-  wail: { from: 9, count: 1, perWave: 0.4, max: 3, gap: 1.5, maps: ['graveyard'] }, // B-217: perWave 0.2 -> 0.4 (Ersatz für fehlenden Luftdruck)
+  wail: { from: 9, count: 1, perWave: 0.4, max: 3, gap: 1.5, maps: ['graveyard', 'ice', 'pirates', 'coast'] }, // B-217: perWave 0.2 -> 0.4; Eiswelt, Piraten, Küstenwache dazu (Mensch 19.12.), dort per newEnemyScale gedämpft
   digger: { from: 7, count: 1, perWave: 0.2, max: 3, gap: 2.0, maps: ['graveyard'] }, // B-213: nur auf maps
 };
 
