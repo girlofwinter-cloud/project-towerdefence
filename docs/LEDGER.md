@@ -1606,3 +1606,6 @@ npm test: 1187 grün.
 - Serie mit Schutztag, Meilenstein-Abzeichen, drei Tagesquests, Tagessiegel; ohne Spielvorteil. Karte erst nach dem Tutorial; in Browser-Tests aus (`?tageskarte` zeigt sie), weil sie Klicks verdeckte. npm test 1251 grün, e2e 204 grün; reviewer APPROVE.
 - Offen: ein Datum weit in der Zukunft sperrt das Abholen (Test als todo; Fix kollidiert mit "Uhr zurück zahlt nichts"). B-336 Bestiarium baut Codex nachts.
 - Messung laut Audit ab 19:03 UTC: {"developer":9,"main":32,"reviewer":4,"tester":21}. Laufzeit ungemessen.
+
+## 2026-12-19 · Steam-Vorbereitung verworfen (orchestrator)
+- Mensch: kein Steam mehr. B-344 bis B-361 nach Archiv als verworfen; Spielstände-Anforderung bleibt als B-365 (Nacht: ja, codex). B-336 auf PR #411 gesetzt, Nacht: nein. Nur Doku.
