@@ -3,7 +3,7 @@
 // state.effects ('ascend', 'storm', 'stormWarn', 'multiHit', 'shieldBreak'), Geschosse mit p.master, Markierung am Gegner.
 // Alle Teilchen (Funken, Flämmchen, Glanz, Spuren) teilen sich je Bild MASTER_FX.maxParticles.
 // Transparenz nur über globalAlpha innerhalb von save/restore.
-import { MASTER_FX as M, TILE, ENEMY_TYPES, ENEMY_STYLE, FIGURE_STYLE as S, isBoss, POISON_FX } from './config.js';
+import { MASTER_FX as M, TILE, TOWER_TYPES, ENEMY_TYPES, ENEMY_STYLE, FIGURE_STYLE as S, isBoss, POISON_FX } from './config.js';
 import { enemyFigure } from './figures.js';
 import { towerMuzzle, figurePoint, towerFootY, towerScaleOf } from './render-towers.js';
 import { enemyFootY } from './render-enemies.js';
@@ -14,7 +14,7 @@ import { drawShieldBreak, shieldBreakAge, drawArmorBroken } from './render-shiel
 
 const TWO_PI = Math.PI * 2;
 const U = TILE / S.unit;
-const A = M.ascend, MS = M.multishot, ST = M.storm, SB = M.shieldBreak, BU = M.burn, IC = M.iceFloor, MK = M.mark, NT = M.net;
+const BF = M.branch, A = M.ascend, MS = M.multishot, ST = M.storm, SB = M.shieldBreak, BU = M.burn, IC = M.iceFloor, MK = M.mark, NT = M.net;
 const pt = [0, 0];
 const towerById = new Map();
 const enemyById = new Map();
@@ -669,6 +669,8 @@ function drawMark(ctx, e, m, time, reduced) {
 }
 
 // ---------- Aufstieg (Lichtsäule) ----------
+// B-362: Pfadfarbe des Aufstiegs (nur Pfad B eines Turms mit Verzweigung); sonst null = heutiges Gold
+const ascendColor = (t, e) => (e.branch === 'b' ? S.branch.colors[t.type] || null : null);
 function drawAscendRing(ctx, e) {
   const t = towerById.get(e.towerId);
   if (!t) return;
@@ -679,7 +681,7 @@ function drawAscendRing(ctx, e) {
   const foot = towerFootY(t);
   ctx.save();
   ctx.globalAlpha = 1 - u;
-  ctx.strokeStyle = A.ringColor;
+  ctx.strokeStyle = ascendColor(t, e) || A.ringColor;
   ctx.lineWidth = A.ringW;
   ctx.beginPath();
   ctx.ellipse(t.x, foot, A.width * TILE * k, A.width * TILE * k * A.ringFlat, 0, 0, TWO_PI);
@@ -699,7 +701,8 @@ function drawAscend(ctx, e, reduced) {
     if (grow > 0 && fade > 0) {
       const w = A.width * TILE;
       const g = ctx.createLinearGradient(0, foot, 0, top);
-      g.addColorStop(0, A.colors[0]);
+      const bc = ascendColor(t, e);
+      g.addColorStop(0, bc || A.colors[0]);
       g.addColorStop(0.5, A.colors[1]);
       g.addColorStop(1, A.colors[2]);
       ctx.globalAlpha = fade * 0.85;
@@ -710,7 +713,36 @@ function drawAscend(ctx, e, reduced) {
       const cw = A.core * TILE;
       ctx.fillRect(t.x - cw / 2, top, cw, foot - top);
     }
-    // Funkensterne steigen versetzt
+    // Funkensterne steigen versetzt (Pfad B: eigene Teilchenform je Turm)
+    if (ascendColor(t, e)) drawBranchBurst(ctx, e, t, age, foot);
+    else drawAscendSparks(ctx, t, age, foot);
+  }
+  if (age < A.textLife) {
+    figurePoint(t, 3, 40, 0, pt);
+    const u = age / A.textLife;
+    const y = pt[1] - A.textLift * TILE + (reduced ? 0 : A.textRise * (1 - Math.min(1, u * 3)));
+    ctx.globalAlpha = u < 0.7 ? 1 : 1 - (u - 0.7) / 0.3;
+    ctx.font = A.font;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = A.textInk;
+    ctx.strokeStyle = M.ink;
+    const txt = ascendText(t, e);
+    ctx.strokeText(txt, t.x, Math.max(18, y));
+    ctx.fillStyle = ascendColor(t, e) || A.ringColor;
+    ctx.fillText(txt, t.x, Math.max(18, y));
+  }
+  ctx.restore();
+}
+// Text des Aufstiegs: Pfadname (B-362) statt "Stufe 3!"
+function ascendText(t, e) {
+  const def = TOWER_TYPES[t.type];
+  const m = def?.branches ? (e.branch === 'b' ? def.branches.b : def.master) : null;
+  return m ? BF.text(m.name) : A.text;
+}
+function drawAscendSparks(ctx, t, age, foot) {
+  {
     const n = takeBudget(budget, A.sparks);
     ctx.fillStyle = A.ringColor;
     ctx.strokeStyle = M.ink;
@@ -725,20 +757,90 @@ function drawAscend(ctx, e, reduced) {
       ctx.stroke();
     }
   }
-  if (age < A.textLife) {
-    figurePoint(t, 3, 40, 0, pt);
-    const u = age / A.textLife;
-    const y = pt[1] - A.textLift * TILE + (reduced ? 0 : A.textRise * (1 - Math.min(1, u * 3)));
-    ctx.globalAlpha = u < 0.7 ? 1 : 1 - (u - 0.7) / 0.3;
-    ctx.font = A.font;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.lineJoin = 'round';
-    ctx.lineWidth = A.textInk;
-    ctx.strokeStyle = M.ink;
-    ctx.strokeText(A.text, t.x, Math.max(18, y));
-    ctx.fillStyle = A.ringColor;
-    ctx.fillText(A.text, t.x, Math.max(18, y));
+}
+
+// B-362: Teilchen des Pfad-B-Aufstiegs, je Turm eigene Form (Tuerme-Pfadmerkmal.md); Menge zählt gegen maxParticles
+function drawBranchBurst(ctx, e, t, age, foot) {
+  const col = ascendColor(t, e);
+  const n = takeBudget(budget, BF.particles[t.type] || 0);
+  const ink = M.ink;
+  ctx.lineWidth = 2;
+  ctx.lineJoin = 'round';
+  ctx.strokeStyle = ink;
+  ctx.fillStyle = col;
+  if (t.type === 'arrow') { // Giftdrop steigen, Pfütze am Boden
+    const c = BF.arrow, u0 = clamp01(age / c.life);
+    ctx.globalAlpha = 0.55 * (1 - u0);
+    ctx.beginPath(); ctx.ellipse(t.x, foot, c.puddleRx * Math.min(1, u0 * 3), c.puddleRx * Math.min(1, u0 * 3) * A.ringFlat, 0, 0, TWO_PI); ctx.fill();
+    for (let i = 0; i < n; i++) {
+      const u = (age - i * 0.08) / c.life;
+      if (u < 0 || u > 1) continue;
+      ctx.globalAlpha = 1 - u;
+      ctx.beginPath(); ctx.arc(t.x + (i - (n - 1) / 2) * 9, foot - u * c.rise, c.r * (1 - u * 0.4), 0, TWO_PI); ctx.fill(); ctx.stroke();
+    }
+  } else if (t.type === 'cannon') { // Eisensplitter fliegen, Staubring
+    const c = BF.cannon, u0 = clamp01(age / c.life);
+    ctx.globalAlpha = 0.6 * (1 - u0);
+    ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.ellipse(t.x, foot, c.dustRx * u0, c.dustRx * u0 * A.ringFlat, 0, 0, TWO_PI); ctx.stroke();
+    ctx.lineWidth = 2;
+    for (let i = 0; i < n; i++) {
+      const u = age / c.life;
+      if (u > 1) break;
+      const a = -Math.PI * (0.15 + 0.7 * (i / Math.max(1, n - 1)));
+      const d = (c.dist[0] + (c.dist[1] - c.dist[0]) * hash01(i, t.x)) * Math.min(1, u * 2.2);
+      ctx.globalAlpha = 1 - u;
+      ctx.save(); ctx.translate(t.x + Math.cos(a) * d, foot - 10 + Math.sin(a) * d); ctx.rotate(u * 5 + i);
+      ctx.beginPath(); ctx.rect(-c.w / 2, -c.h / 2, c.w, c.h); ctx.fill(); ctx.stroke(); ctx.restore();
+    }
+  } else if (t.type === 'frost') { // Eisspitzen wachsen aus dem Boden
+    const c = BF.frost;
+    for (let i = 0; i < n; i++) {
+      const u = age / c.life;
+      if (u > 1) break;
+      const h = (c.h[0] + (c.h[1] - c.h[0]) * hash01(i, t.y)) * clamp01((age - i * 0.04) / c.grow);
+      const x = t.x + (i - (n - 1) / 2) * 11, y = foot - 2 + (i % 2) * 4;
+      ctx.globalAlpha = u < 0.6 ? 1 : 1 - (u - 0.6) / 0.4;
+      ctx.beginPath(); ctx.moveTo(x - c.w / 2, y); ctx.lineTo(x, y - h); ctx.lineTo(x + c.w / 2, y); ctx.closePath(); ctx.fill(); ctx.stroke();
+    }
+  } else if (t.type === 'sniper') { // Strahl quer durch das Feld, Ringe
+    const c = BF.sniper, by = foot - TILE * 0.8;
+    const u = clamp01(age / c.beamLife), len = c.beamLen * u;
+    ctx.globalAlpha = 1 - u * u;
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = ink; ctx.lineWidth = c.beamW + 3;
+    ctx.beginPath(); ctx.moveTo(t.x - len / 2, by); ctx.lineTo(t.x + len / 2, by); ctx.stroke();
+    ctx.strokeStyle = col; ctx.lineWidth = c.beamW;
+    ctx.beginPath(); ctx.moveTo(t.x - len / 2, by); ctx.lineTo(t.x + len / 2, by); ctx.stroke();
+    ctx.lineWidth = 2.5;
+    for (let i = 0; i < n; i++) {
+      const v = (age - i * 0.1) / c.ringLife;
+      if (v < 0 || v > 1) continue;
+      ctx.globalAlpha = 1 - v;
+      ctx.beginPath(); ctx.ellipse(t.x, by, c.ringR * (1 + v * 2), c.ringR * (1 + v * 2) * 0.5, 0, 0, TWO_PI); ctx.stroke();
+    }
+  } else if (t.type === 'lightning') { // zwei Zickzack-Ketten um den Turm, Sterne an den Knoten
+    const c = BF.lightning, u = age / c.life;
+    if (u <= 1) {
+      const cy = foot - TILE * 1.1;
+      ctx.globalAlpha = (0.5 + 0.5 * hash01(Math.floor(age * 30), t.x)) * (1 - u);
+      ctx.lineCap = 'round';
+      for (let ch = 0; ch < n; ch++) {
+        const path = () => {
+          ctx.beginPath();
+          for (let k = 0; k <= c.kinks; k++) {
+            const a = (k / c.kinks) * Math.PI * (ch ? 1 : -1) + Math.PI * 0.05;
+            const r = c.reach + (k % 2 ? c.amp : -c.amp) * (0.6 + hash01(k, ch + Math.floor(age * 30)));
+            const px = t.x + Math.cos(a) * r, py = cy + Math.sin(a) * r * 0.9;
+            if (k) ctx.lineTo(px, py); else ctx.moveTo(px, py);
+          }
+        };
+        ctx.strokeStyle = ink; ctx.lineWidth = 5; path(); ctx.stroke();
+        ctx.strokeStyle = col; ctx.lineWidth = 2.5; path(); ctx.stroke();
+      }
+      ctx.fillStyle = '#fff6a8';
+      for (let k = 0; k < 3; k++) { ctx.lineWidth = 1.5; ctx.strokeStyle = ink; ctx.beginPath(); star4(ctx, t.x + (k - 1) * c.reach * 0.9, cy - Math.abs(k - 1) * 12, c.starR); ctx.fill(); ctx.stroke(); }
+    }
   }
-  ctx.restore();
+  ctx.lineCap = 'butt';
 }

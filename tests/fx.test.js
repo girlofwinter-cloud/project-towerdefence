@@ -1958,7 +1958,7 @@ test('Stufe 3 Effekte: reduced motion ohne Säule, ohne Stern, ohne Funken; Bran
   const rects = (c) => c.filter(([k]) => k === 'fillRect').length;
   assert.ok(rects(full) >= 2, 'Säule und Kern');
   assert.equal(rects(calm), 0, 'reduziert: keine Säule');
-  assert.ok(calm.some(([k, , , t]) => k === 'fillText' && t === MASTER_FX.ascend.text), 'Text bleibt');
+  assert.ok(calm.some(([k, , , t]) => k === 'fillText' && t === MASTER_FX.branch.text(TOWER_TYPES.arrow.master.name)), 'Text bleibt (B-362: Pfadname)');
   const star = (c) => c.filter(([k, fill]) => k === 'fill' && fill === MASTER_FX.multishot.starMain).length; // B-257: Sternfarbe starMain
   assert.ok(star(full) >= 1);
   assert.equal(star(calm), 0);
@@ -2541,4 +2541,21 @@ test('B-289 Hai-Biss: Wasserspritzer (Partikel des Frost-Treffers) am Hai, reduc
   observeEffect(b, { kind: 'sharkBite', x: 330, y: 420, ttl: S.biteLife, max: S.biteLife }, 0, true);
   assert.equal(liveParticles(b), S.splashStill);
   for (let i = 0; i < S.splashStill; i++) assert.equal(b.pvx[i] === 0 && b.pvy[i] === 0, true, 'still');
+});
+
+test('B-362: Aufstieg Pfad B: Pfadname als Text, Säule in Pfadfarbe, Teilchen höchstens maxParticles', async () => {
+  const { MASTER_FX, FIGURE_STYLE } = await import('../src/config.js');
+  for (const type of ['arrow', 'cannon', 'frost', 'sniper', 'lightning']) {
+    const s = masterScene();
+    s.towers = [{ id: 1, type, x: 100, y: 300, level: 3, branch: 'b', cooldown: 0, angle: 0, col: 0, row: 0 }];
+    s.enemies = []; s.grounds = []; s.projectiles = [];
+    s.effects = [{ kind: 'ascend', towerId: 1, branch: 'b', x: 100, y: 300, ttl: 1.4, max: 1.8 }];
+    const calls = await colorCalls(s, false, 'drawMasterOver');
+    const name = TOWER_TYPES[type].branches.b.name;
+    assert.ok(calls.some(([k, , , t]) => k === 'fillText' && t === MASTER_FX.branch.text(name)), `${type}: Pfadname`);
+    assert.ok(calls.some(([k, fill]) => k === 'fill' && fill === FIGURE_STYLE.branch.colors[type]) || calls.some(([k, , st]) => k === 'stroke' && st === FIGURE_STYLE.branch.colors[type]), `${type}: Pfadfarbe`);
+    const calm = await colorCalls(s, true, 'drawMasterOver');
+    assert.equal(calm.filter(([k]) => k === 'fillRect').length, 0, `${type}: reduziert ohne Säule`);
+    assert.ok(calm.some(([k, , , t]) => k === 'fillText' && t === MASTER_FX.branch.text(name)));
+  }
 });

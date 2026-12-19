@@ -2117,6 +2117,12 @@ export const FIGURE_STYLE = {
   towerScale: { arrow: 1.15, cannon: 1.2, frost: 1.15, sniper: 1.08, lightning: 1.15 }, // Scharfschütze 1,2 x 0,9 (Plan)
   // Stufenmarke (.bd1, Z.15): Kreis rechts unten am Turm, Mitte bei (W + dx, H + dy) der Turm-Box
   badge: { colors: ['#d7dde0', '#f2c14e', '#ff8a3d'], r: 11, line: 2.5, dx: -9, dy: -15, ink: '#2b1a10', font: '14px "Lilita One", "Trebuchet MS", sans-serif', textDy: 0.5 },
+  // B-362: Pfadmerkmal der Stufe-3-Türme mit Verzweigung (Tuerme-Pfadmerkmal.md): Fußring (Spiel-px um den Fußpunkt) und Chip A/B an der Stufenmarke
+  branch: {
+    colorA: '#f2c14e', colors: { arrow: '#8bd22f', cannon: '#ff6a4a', frost: '#4fb6ff', sniper: '#38d5d0', lightning: '#ff5fd0' },
+    ring: { rx: 24.8, ry: 8.2, inkW: 6, colorW: 3 },
+    chip: { r: 7.5, line: 2.5, dx: 8, dy: 8, font: 'bold 10.5px "Trebuchet MS", sans-serif', textDy: 0.5, ink: '#2b1a10' },
+  },
   trim: { color: '#f2c14e', ink: '#2b1a10', width: 3, edge: 5 }, // Goldband ab Stufe 2 (Stufe 3: zwei Bänder)
   cannonTilt: 1.25, // größte Neigung des Kanonenrohrs aus der Senkrechten (rad)
   cannonTilt3: 0.5, // Mörser der Mörserfestung (Stufe 3): längeres Rohr, neigt sich weniger, ragt nicht weit zur Seite
@@ -2159,6 +2165,16 @@ export const MASTER_FX = {
     text: 'Stufe 3!', textLife: 1.2, textRise: 16, textLift: 1.2, life: 1.8, fadeFrom: 0.9,
     colors: ['#ffe27a', '#fff3d2', 'rgba(255,243,210,0)'], coreColor: 'rgba(255,255,255,0.55)', ringColor: '#ffe27a', ringW: 4, ringFlat: 0.33,
     font: '30px "Lilita One", "Trebuchet MS", sans-serif', textInk: 6,
+  },
+  // B-362: Aufstieg je Pfad (Tuerme-Pfadmerkmal.md, pfad-motion.json): Säule/Ring in Pfadfarbe, eigene Teilchenform nur für Pfad B (A bleibt Gold mit Funkensternen)
+  branch: {
+    text: (name) => `${name}!`,
+    particles: { arrow: 6, cannon: 6, frost: 6, sniper: 3, lightning: 2 }, // Menge je Pfad B, zählt gegen maxParticles
+    arrow: { rise: 46, r: 5, puddleRx: 40, life: 0.9 },
+    cannon: { w: 4, h: 6, dist: [50, 62], dustRx: 52, life: 0.8 },
+    frost: { w: 9, h: [16, 38], grow: 0.3, life: 1.2 },
+    sniper: { beamW: 5, beamLen: 235, beamLife: 0.5, ringR: 14, ringLife: 0.6 },
+    lightning: { kinks: 5, amp: 9, reach: 36, starR: 5, life: 0.9 },
   },
   // B-257: Giftpfeil-Salve des Königsjägers (Effekte-Mehrfachschuss.md): Spuren in Giftgrün mit ink-Unterlage, Mündung Ballista-Spitze
   multishot: { main: '#a6e22e', glow: 'rgba(200,242,122,0.35)', side: '#c8f27a', ink: 'rgba(43,26,16,0.5)', w: [4, 9, 2.5], trailShare: 0.14, trailMin: 18, star: [11, 8], starMain: '#c8f27a', starSide: '#fff3d2', starLife: 0.25, maxTrails: 24, muzzle: [72, 68] },

@@ -1647,3 +1647,4 @@ npm test: 1187 grün.
 ## 2026-12-19 · B-362 Teile 2–5: Pfad B für Pfeil, Kanone, Scharfschütze, Blitz (developer)
 - Giftmeister (5 Dosen, Einzelziel), Belagerungskanone (+50 % Schaden, Splash 0,7, Rückstoß 1), Durchschlag (`pierceLine`, 3 Gegner, 80 %), Kettenblitz (9 Sprünge, Reichweite 2,8). Werte vorsichtig geschätzt, Spieltest des Menschen entscheidet.
 - Tests in `tests/game-branches.test.js` (alle fünf Türme). Offen: Pfad-Merkmal am Turm und Knopf-Optik, danach `/design`.
+- B-362 Optik Schritt 1: HUD Pfadwahl (Symbole, Chips, Plakette, Handy-Pfadkarten), Stufe 3 Fußring + Chip A/B, Aufstieg je Pfad (Farbe, Teilchen, Pfadname). Fix: A-Knopf wurde bei jedem Refresh doppelt neu gesetzt (Klick ging verloren, ring.test.mjs). Offen: Aufsatz B, Dauer-/Treffer-Effekte (Schritt 2).

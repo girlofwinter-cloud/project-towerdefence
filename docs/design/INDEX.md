@@ -159,6 +159,7 @@ Format: `.claude/skills/design/bauvorlage-format.md`. Eine Zeile je Datei (Über
 | Layout-Vollbild | (C1) |
 | Menue-Ring-Bauen | (C4): Turm auf freier Kachel bauen |
 | Menue-Ring-Turm | (C4): Verbessern, Verkaufen, Zielwahl |
+| HUD-Pfadwahl | (B-362): Pfadwahl auf Stufe 2: Knöpfe A/B mit Pfadsymbol und Chip, Plakette mit Kurznamen, Handy-Pfadkarten; Symbole `export/pfadwahl/symbol-*.svg` |
 | Overlay-Ende-Alva | (B-329): Alva mit Sprachbox neben der Ergebniskarte bei Sieg und Niederlage, Desktop und Handy quer |
 | Overlay-Spielende | (C5): Gewonnen / Verloren als Plakette, Pause-Banner |
 | README | Bauvorlagen Stil 1 |
@@ -171,6 +172,7 @@ Format: `.claude/skills/design/bauvorlage-format.md`. Eine Zeile je Datei (Über
 | Startbildschirm-Kartenauswahl-6 | Start-Kartenwahl-6 (C5b): Kartentisch mit Kacheln in zwei Reihen und Detailtafel, für 6 bis 8 Karten (Normal und Albtraum) |
 | Startbildschirm-Kartenblatt | (C5d): Kartenwahl als aufgeschlagenes Buch mit Kartenreitern; Reiter wählt, „Spielen“ im Buch startet |
 | Startbildschirm-Kartenreihe | (C5c): eine Reihe mit 5 großen Kartenkarten je Seite, Blätter-Pfeile und Seitenpunkte; ein Klick startet |
+| Tuerme-Pfadmerkmal | (B-362): Stufe 3 je Pfad erkennbar: Fußring und Chip A/B, Aufsatz B je Turm (`export/pfadwahl/aufsatz-*.svg`, `marker-*`), Aufstiegs-Effekt je Pfad (`pfad-motion.json`) |
 | Tuerme-Blitz | (B-172): Stufe 3 „Sturmspule“ als eigene Figur des Turms Blitz |
 | Tuerme-Frost | (B-172): Stufe 3 „Eiszitadelle“ als eigene Figur des Turms Frost |
 | Tuerme-Kanone | (B-172): Stufe 3 „Mörserfestung“ als eigene Figur des Turms Kanone |

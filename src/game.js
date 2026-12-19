@@ -439,7 +439,7 @@ export function upgradeTower(state, id, branch) {
   // B-174: Lichtsäule beim Aufstieg auf Stufe 3 (nur Darstellung)
   // Gewitter: erster Einschlag erst nach einem vollen Takt (mit Ankündigung)
   if (tower.level === MAX_LEVEL && masterOf(tower)?.stormEvery) tower.stormAt = state.time + masterOf(tower).stormEvery;
-  if (tower.level === MAX_LEVEL) state.effects.push({ kind: 'ascend', towerId: tower.id, x: tower.x, y: tower.y, ttl: MASTER_FX.ascend.life, max: MASTER_FX.ascend.life });
+  if (tower.level === MAX_LEVEL) state.effects.push({ kind: 'ascend', towerId: tower.id, branch: tower.branch ?? 'a', x: tower.x, y: tower.y, ttl: MASTER_FX.ascend.life, max: MASTER_FX.ascend.life });
   return { ok: true, tower };
 }
 

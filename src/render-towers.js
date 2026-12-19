@@ -1,7 +1,7 @@
 // Stil 1 (G6): Türme nach dem Entwurf (Z.105–109). Feste Teile als Sprite je Typ x Stufe x Pixeldichte,
 // drehende Teile (Kanonenrohr um (36,40), Gewehr um (30,22)) live. Fußpunkt 0,39 Kachel unter der Kachelmitte.
 // Stufenmarke (.bd1) zeichnet render.js in einem eigenen Durchgang nach allen Figuren. Nur Darstellung.
-import { TILE, FIGURE_STYLE as S, GOLD_TOWER_STYLE as GOLD, ENEMY_STYLE } from './config.js';
+import { TILE, TOWER_TYPES, FIGURE_STYLE as S, GOLD_TOWER_STYLE as GOLD, ENEMY_STYLE } from './config.js';
 import { towerFigure } from './figures.js';
 import { drawElements, parseFigure, withAlpha } from './svg-figure.js';
 import { sprite, drawSprite, dprOf, drawHalo } from './sprites.js';
@@ -19,6 +19,26 @@ export function towerScaleOf(type, level) {
 }
 const levelOf = (level) => Math.min(3, Math.max(1, Math.round(level) || 1));
 const pose = {}; // Ruhe-Animation, je Aufruf überschrieben (keine Allokation pro Bild)
+
+// B-362: Pfad ('a'/'b') eines Stufe-3-Turms mit Verzweigung, sonst null (Stufe 1-2, Turm ohne Verzweigung)
+export function branchOf(t, level = t.level) {
+  return level >= 3 && TOWER_TYPES[t.type]?.branches ? (t.branch === 'b' ? 'b' : 'a') : null;
+}
+// Dauerhafter Fußring unter der Figur: A Gold, B Pfadfarbe (Tuerme-Pfadmerkmal.md)
+function drawBranchRing(ctx, t, br) {
+  const R = S.branch.ring;
+  ctx.save();
+  ctx.translate(t.x, t.y + FOOT);
+  ctx.beginPath();
+  ctx.ellipse(0, 0, R.rx, R.ry, 0, 0, TWO_PI);
+  ctx.strokeStyle = S.badge.ink;
+  ctx.lineWidth = R.inkW;
+  ctx.stroke();
+  ctx.strokeStyle = br === 'b' ? S.branch.colors[t.type] : S.branch.colorA;
+  ctx.lineWidth = R.colorW;
+  ctx.stroke();
+  ctx.restore();
+}
 
 // Fußpunkt (y in Spiel-px) für die Tiefen-Sortierung
 export function towerFootY(t) {
@@ -230,6 +250,8 @@ export function drawTowerFigure(ctx, t, shot, time, reduced = false, level = t.l
   const cfg = lv >= 3 && Object.hasOwn(S.idle, t.type) ? S.idle[t.type] : null;
   if (cfg) idlePose(cfg, time, reduced, pose);
   const flash = lv >= 3 ? S.flash3[t.type] || null : f.flash;
+  const br = branchOf(t, lv);
+  if (br) drawBranchRing(ctx, t, br);
   ctx.save();
   ctx.translate(t.x, t.y + FOOT);
   // Feste Türme stauchen sich beim Schuss kurz (Rückmeldung ohne drehenden Teil)
@@ -302,4 +324,24 @@ export function drawTowerBadge(ctx, t, shown = t.level) {
   ctx.textBaseline = 'middle';
   ctx.fillText(String(level), 0, B.textDy);
   ctx.restore();
+  // B-362: Chip A/B daneben (Radius in Spiel-px, Versatz mit der Figur skaliert)
+  const br = branchOf(t, level);
+  if (br) {
+    const C = S.branch.chip;
+    ctx.save();
+    ctx.translate(t.x + (f.w / 2 + B.dx + C.dx) * k, t.y + FOOT + (B.dy + C.dy) * k);
+    ctx.beginPath();
+    ctx.arc(0, 0, C.r - C.line / 2, 0, TWO_PI);
+    ctx.fillStyle = br === 'b' ? S.branch.colors[t.type] : S.branch.colorA;
+    ctx.fill();
+    ctx.strokeStyle = C.ink;
+    ctx.lineWidth = C.line;
+    ctx.stroke();
+    ctx.fillStyle = C.ink;
+    ctx.font = C.font;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(br.toUpperCase(), 0, C.textDy);
+    ctx.restore();
+  }
 }

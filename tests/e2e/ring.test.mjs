@@ -228,3 +228,22 @@ test('Touch 844x390 (B-137: Handy quer): Tipp öffnet Ring, Tipp daneben schlie�
   assert.deepEqual(errors, []);
   await ctx.close();
 });
+
+test('B-362: Pfadwahl auf Stufe 2: Symbole, Chips A/B, Plakette mit beiden Namen; Klick auf B wählt Pfad B', async () => {
+  const { ctx, page, errors } = await open();
+  await page.evaluate(() => { window.__game().gold = 5000; });
+  await build(page, 'frost', 4, 0);
+  await openTower(page, 4, 0);
+  await page.locator('#upgrade').click();
+  await page.waitForTimeout(250);
+  assert.equal(await page.locator('#upgrade .chip-a').textContent(), 'A');
+  assert.equal(await page.locator('#upgrade-b .chip-b').textContent(), 'B');
+  assert.ok(await page.locator('#upgrade-b svg').count() > 0);
+  const paths = await page.locator('#ti-paths').textContent();
+  assert.match(paths, /Eiszitadelle/);
+  assert.match(paths, /Gletscherherz/);
+  await page.locator('#upgrade-b').click();
+  assert.equal(await page.evaluate(() => window.__game().towers[0].branch), 'b');
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});

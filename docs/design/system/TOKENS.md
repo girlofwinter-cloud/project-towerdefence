@@ -823,6 +823,12 @@ Knopf- und Feldgrößen. Tippziel nie unter 44 px.
 | `size-ring-btn` | `60px` | Knopf im Ringmenü (Turm im Bau-Ring, Aktion im Turm-Ring); Handy 48 (size-round). |
 | `size-ring-close` | `44px` | Schließen-Knopf im Turm-Ring (ink, ×). |
 | `ring-radius` | `68px` | Mindestradius des Ringmenüs (RING_MENU.minRadius; sonst 1,55 Kacheln, kompakt 62). |
+| `branch-arrow` | `#8bd22f` | Pfad B des Pfeilturms (Giftmeister): Chip, Fußring, Aufstiegs-Säule. B-362. |
+| `branch-cannon` | `#ff6a4a` | Pfad B der Kanone (Belagerungskanone). |
+| `branch-frost` | `#4fb6ff` | Pfad B des Frostturms (Gletscherherz). |
+| `branch-sniper` | `#38d5d0` | Pfad B des Scharfschützen (Durchschlag). |
+| `branch-lightning` | `#ff5fd0` | Pfad B des Blitzturms (Kettenblitz). |
+| `ring-line` | `#f0dcb0` | Zeilentext der Pfadwahl-Plakette (13/12 px auf wood-a/b, Kontrast 5,6:1). |
 | `size-map-card` | `208px x 300px` | Kartenkarte der Kartenreihe (B-245) Desktop 208 x 300, Breite min(208, (100vw - 240) / 5), Höhe (Breite - 12) * 240 / 344 + 163; Handy quer 136 x 176 (Breite min(136, (100vw - Safe-Area - 144) / 5, (100vh - 301) * 344 / 240 + 8), Höhe (Breite - 8) * 240 / 344 + 87). |
 | `size-map-thumb` | `196px x 136px` | Vorschaubild der Kartenkarte (Seitenverhältnis 344:240, cover), Desktop 196 x 136, Handy quer 128 x 88. |
 | `size-book` | `820px x 570px` | Kartenblatt (B-253): aufgeschlagenes Buch Desktop 820 x 570; Handy quer 844: 700 x 310, 667: 523 x 295. |

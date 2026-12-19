@@ -5,7 +5,7 @@ import { createGame, buildTower, towerStats, spawnEnemy } from '../src/game.js';
 
 import { recoilOffset } from '../src/tower-fx.js';
 
-import { TOWER_TYPES, TILE, COLS, ROWS, MAPS } from '../src/config.js';
+import { FIGURE_STYLE, TOWER_TYPES, TILE, COLS, ROWS, MAPS } from '../src/config.js';
 
 import { liveParticles, SHAKE_MAX } from '../src/fx-system.js';
 import { mockCtx, freeTileNearPath, withoutRandom, minBuildMs } from './helpers.js';
@@ -179,7 +179,7 @@ async function outlineExtent(type, level, cooldown, angle) {
         else if (k === 'rotate') { const c = Math.cos(a[0]), sn = Math.sin(a[0]); M = mul(M, [c, sn, -sn, c, 0, 0]); }
         else if (k === 'beginPath') pts = [];
         else if (k === 'arc') { for (let i = 0; i <= 32; i++) { const q = a[3] + (a[4] - a[3]) * i / 32; P(a[0] + a[2] * Math.cos(q), a[1] + a[2] * Math.sin(q)); } }
-        else if (k === 'ellipse') { for (let i = 0; i < 32; i++) { const q = i / 32 * 2 * Math.PI; P(a[0] + a[2] * Math.cos(q), a[1] + a[3] * Math.sin(q)); } }
+        else if (k === 'ellipse') { if (a[2] === FIGURE_STYLE.branch.ring.rx) return; /* B-362: Fußring gehört nicht zur Figur */ for (let i = 0; i < 32; i++) { const q = i / 32 * 2 * Math.PI; P(a[0] + a[2] * Math.cos(q), a[1] + a[3] * Math.sin(q)); } }
         else if (k === 'moveTo' || k === 'lineTo') P(a[0], a[1]);
         else if (k === 'quadraticCurveTo' || k === 'arcTo') { P(a[0], a[1]); P(a[2], a[3]); }
         else if (k === 'stroke' && props.strokeStyle === '#2b1a10') {
@@ -2892,4 +2892,40 @@ test('B-366b: drawFigures zeichnet Wimpel und Glühwürmchen nur bei aktiver Bel
   const m1 = mockCtx(); render(m1.ctx, s, {});
   const m2 = mockCtx(); render(m2.ctx, s, { pennant: 'gold' });
   assert.ok((m2.counts.quadraticCurveTo ?? 0) > (m1.counts.quadraticCurveTo ?? 0), 'Wimpel nur mit Farbwahl');
+});
+
+// B-362: Pfadmerkmal Stufe 3 (Fußring + Chip A/B), Stufe 1-2 nichts
+test('B-362: Stufe 3 zeichnet Fußring und Chip A/B in Pfadfarbe, Stufe 2 nichts', async () => {
+  const { drawTowerFigure, drawTowerBadge } = await import('../src/render-towers.js');
+  const run = (t, level) => {
+    const m = mockCtx();
+    const rec = { ring: [], text: [] };
+    let ring = false;
+    const ctx = new Proxy(m.ctx, {
+      get: (o, k) => (typeof o[k] === 'function' ? (...a) => {
+        if (k === 'ellipse') ring = a[2] === FIGURE_STYLE.branch.ring.rx;
+        if (k === 'stroke' && ring) rec.ring.push(m.props.strokeStyle);
+        if (k === 'restore') ring = false;
+        if (k === 'fillText') rec.text.push(a[0]);
+        return o[k](...a);
+      } : o[k]),
+      set: (o, k, v) => { o[k] = v; return true; },
+    });
+    ctx.canvas = { width: 100, height: 100 };
+    drawTowerFigure(ctx, t, 0, 0, false, level);
+    drawTowerBadge(ctx, t, level);
+    return rec;
+  };
+  const B = FIGURE_STYLE.branch;
+  for (const type of ['arrow', 'cannon', 'frost', 'sniper', 'lightning']) {
+    const base = { type, x: 100, y: 100, level: 3, cooldown: 0, angle: 0 };
+    const a = run({ ...base, branch: 'a' }, 3), b = run({ ...base, branch: 'b' }, 3), lo = run({ ...base, level: 2 }, 2);
+    assert.deepEqual(a.ring.length, 2, `${type}: Fußring A (Kontur + Farbe)`);
+    assert.equal(a.ring[1], B.colorA);
+    assert.equal(b.ring[1], B.colors[type]);
+    assert.deepEqual(a.text, ['3', 'A']);
+    assert.deepEqual(b.text, ['3', 'B']);
+    assert.deepEqual(lo.ring, []);
+    assert.deepEqual(lo.text, ['2']);
+  }
 });
