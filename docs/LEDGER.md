@@ -1590,3 +1590,7 @@ npm test: 1187 grün.
 ## 2026-12-19 · B-341 · Jahrmarkt manuell
 - Der Mensch übernimmt die Karte. B-341 für die Pipeline blockiert und aus dem Nachtlauf genommen.
 - Messung laut Audit bis zur Bestandsprüfung ab 23:59 UTC am 18.12. main 2 Tool-Aufrufe.
+
+## 2026-12-19 · PR-Ablauf auf dem Mac
+- Skript für Commit, Push und PR mit optionalem lokalem Doku-Merge nach CI. GitHub-Einstellungen unverändert.
+- Messung laut Audit bis zur Skripterstellung ab 00:01:45 UTC main 4 Tool-Aufrufe. Zeitgewinn ungemessen.
