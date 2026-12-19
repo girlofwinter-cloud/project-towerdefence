@@ -870,7 +870,7 @@ Freigegeben am 28.11.2026: als B-249 bis B-252 in `docs/BACKLOG.md` (umnummerier
   - Skin im Stil "Gemalt und warm", Sound-Eintrag in `sound-events.js`.
 
 ### B-336: Gegner-Buch (Bestiarium) im Menü
-- Status: vorschlag
+- Status: freigegeben (nach BACKLOG, 19.12.)
 - Aufwand: M
 - Spaß: mittel
 - Idee: Ein Buchrücken im Menü zeigt jeden schon getroffenen Gegner als gemaltes Kärtchen mit Namen, Schwäche und Tipp; nicht gesehene als Schattenriss. Nachschlagen plus Sammelspaß, ohne Schwierigkeitsänderung.
