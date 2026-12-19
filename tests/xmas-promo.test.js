@@ -28,9 +28,9 @@ test('xmasPromoState: freigeschaltet aus progress.skins.unlocked; nach dem Fenst
 
 const state = (p, now) => xmasPromoState(p, 'normal', now);
 
-test('style.css: reduced motion stoppt Lichterkette, Flamme, Schein, Stern und Wippen des Lesezeichens', () => {
+test('style.css: reduced motion stoppt Lichterkette, Flamme, Schein, Stern', () => {
   const css = readFileSync(new URL('../style.css', import.meta.url), 'utf8');
   const block = css.match(/@media \(prefers-reduced-motion: reduce\) \{ \.gl, [^}]*\}/)?.[0] ?? '';
-  for (const sel of ['.gl', '.cgl', '.flame', '.starpulse', '.shelf-bm-wrap.xmas .shelf-bm']) assert.ok(block.includes(sel), sel);
+  for (const sel of ['.gl', '.cgl', '.flame', '.starpulse']) assert.ok(block.includes(sel), sel);
   assert.match(block, /animation: none/);
 });

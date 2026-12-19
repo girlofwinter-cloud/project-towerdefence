@@ -1642,3 +1642,5 @@ npm test: 1187 grün.
 
 - Kartenbuch-Code gelöscht (Mensch 19.12.): `screens.js` -653 Zeilen (Regal, Kapitel, Reiter, `bookView`, Endlos-Kartenansicht, Zähler, Fokus-Helfer), `SHELF`, `SCREENS`, `MAP_BOOK_MAX` aus `config.js`. `MAP_BOOKS` bleibt (Kapitel-Logik in `progress.js`). Zugehörige Tests (zusätzlich zu PR #419: Endlos-Kartenansicht, Seiten, Zähler, Fokus) gelöscht. `npm test` 1221 grün, e2e lokal grün bis auf zwei Last-Timeouts, einzeln grün.
 - Offen: tote `.shelf-*`/Kartenbuch-Regeln in `style.css` (nicht angefasst).
+
+- Tote Kartenbuch-CSS gelöscht (Mensch 19.12.): `style.css` 2057 auf 1706 Zeilen. Entfernt wurden Regeln, deren Selektor eine Klasse enthält, die in `src/`, HTML und SVG nirgends mehr vorkommt (Regal `.shelf-*`/`.sb-*`/`.bm-*`, Buch `.map-book`/`.ob-*`, `body.on-book`, `.start-mode` u. a., 374 Regeln) und 9 danach unbenutzte `@keyframes`. Einzige Testanpassung: `xmas-promo.test.js` prüft reduced-motion ohne den Regal-Selektor. `npm test` 1221 und e2e 208 grün.
