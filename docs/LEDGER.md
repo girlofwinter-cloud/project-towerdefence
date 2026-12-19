@@ -1655,3 +1655,6 @@ npm test: 1187 grün.
 
 - Rolle orchestrator: /grillme "Totengräber auf mehr Karten" abgeschlossen, Brief `docs/design/briefs/totengraeber-karten.md`, Eintrag B-367 (vorschlag) in `docs/IDEEN.md`. Nur Doku.
 - Nächster Schritt: `/design` mit dem Brief. Klagegeist auf alle Karten außer Wiese separat in PR #424.
+
+- Rolle designer (B-367): Grabstellen für den Totengräber auf Zwergenmine, Eiswelt, Vulkan, Pirateninseln, Erntefest (`fork`), Variante 1, eine Runde. 10 SVGs (je Karte Normal und Albtraum, Gruppen `closed`/`digging`/`open`), Generator `quelle/gen.mjs`, Bauvorlage `Karte-Totengraeber-Grabstellen.md`, Design-Artefakt https://claude.ai/artifact/YWmBg61RYxWQYMTVTqTKAk.
+- Befunde: Auf dem Handy (844x390) messen die Hügel nur ca. 13x7 px, Hinweisteile verschmelzen; Türme auf der Nachbarkachel verdecken die obere Hälfte; Bauplatz-Zahlen nicht gemessen (Einbau-Test zählt vorher/nachher). Kein Code geändert, kein Test gelaufen.
