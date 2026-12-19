@@ -1702,6 +1702,7 @@ body.on-start:has(#start-screen.nightmare:not([hidden])) .top-buttons .rb { back
 
 /* Ton, Hilfe, Vollbild: auf der Weltkarte unten links, am Handy als Spalte rechts unter dem Sternzähler */
 body.on-start .top-buttons { z-index: 41; position: fixed; display: flex; width: auto; gap: 8px; top: auto; right: auto; left: 12px; bottom: 12px; }
+body.on-start .top-buttons { pointer-events: none; } body.on-start .top-buttons > * { pointer-events: auto; } /* Rahmen (mit dem verborgenen Tonfeld) ragt sonst über den Gegnerbuch-Knopf daneben */
 body.on-start .sound-pop { top: auto; right: auto; left: 0; bottom: calc(100% + 8px); width: 270px; }
 body.on-start .help-pop { top: auto; right: auto; left: 0; bottom: 58px; }
 @media (max-height: 519.98px) and (orientation: landscape) {
