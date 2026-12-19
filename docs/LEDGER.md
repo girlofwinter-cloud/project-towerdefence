@@ -1660,3 +1660,7 @@ npm test: 1187 grün.
 ### B-362 Frost-B neu (Gletscherherz Stufe 3)
 - Neue Figur des designers in `src/figures-branch.js` (Vollfarben, Quer-Streckung 1,22 in die Pfade eingerechnet, da der Parser nur Uniform-Skalierung kennt); Teile `heart` und neu `mist` (`idleB.frost`), altes `glow` entfällt.
 - `towerScale3b.frost` 1,321 -> 1,286: Höhe wie Frost A (~101 px), Breite 99 Entwurfs-px, Chip/Fußring frei. Eiskäfig/Rauten hängen am Ziel, unverändert. Keine Tests angepasst.
+
+### B-362 Stufe 3 Pfad B kleiner (20.12.)
+- `towerScale3b` verkleinert: Breite höchstens A +5 %, Höhe höchstens A (Frost 0,848, Blitz 0,839, Kanone 0,874, Sniper 0,954, Pfeil 1,226); `badgeShiftB` 6 -> 2.
+- Optik-Zähltest angepasst (render.test.js, Pfad-B-Größe): Mindesthöhe 1,8 -> 1,4 Kacheln, da B nun etwas niedriger als A ist. Sonst keine Prüfung geändert.

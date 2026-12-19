@@ -2121,7 +2121,7 @@ export const FIGURE_STYLE = {
   branch: {
     colorA: '#f2c14e', colors: { arrow: '#8bd22f', cannon: '#ff6a4a', frost: '#4fb6ff', sniper: '#38d5d0', lightning: '#ff5fd0' },
     ring: { rx: 24.8, ry: 8.2, inkW: 6, colorW: 3 },
-    badgeShiftB: 6, // Pfad B: Stufenmarke und Chip um so viele Entwurfs-px nach rechts (die Figur ist breiter, Marke soll nicht auf Rad/Eis liegen)
+    badgeShiftB: 2, // Pfad B: Stufenmarke und Chip um so viele Entwurfs-px nach rechts (die Figur ist breiter, Marke soll nicht auf Rad/Eis liegen)
     chip: { r: 7.5, line: 2.5, dx: 8, dy: 8, font: 'bold 10.5px "Trebuchet MS", sans-serif', textDy: 0.5, ink: '#2b1a10' },
   },
   trim: { color: '#f2c14e', ink: '#2b1a10', width: 3, edge: 5 }, // Goldband ab Stufe 2 (Stufe 3: zwei Bänder)
@@ -2134,8 +2134,8 @@ export const FIGURE_STYLE = {
   // B-173/B-174: Stufe 3 ist ein eigenes Gebäude (Box 80 x 140, docs/design/elemente/Tuerme-*.md)
   towerScale3: { arrow: 1.3, cannon: 1, frost: 1, sniper: 1, lightning: 1 },
   // B-362 Schritt 3: Pfad B hat je Turm eine eigene Stufe-3-Figur (Box 90 x 112, figures-branch.js), Maßstab je Typ
-  // Höhe der Figur (Spitze bis Fußpunkt) gleich der von Pfad A; Frost ist Platzhalter bis zur neuen Figur
-  towerScale3b: { arrow: 1.289, cannon: 1.044, frost: 1.286, sniper: 1.255, lightning: 1.388 },
+  // Breite höchstens Pfad A +5 %, Höhe höchstens Pfad A (B wirkt nie größer; Frost am stärksten verkleinert)
+  towerScale3b: { arrow: 1.226, cannon: 0.874, frost: 0.848, sniper: 0.954, lightning: 0.839 },
   // Pfad B: Rückstoß des Rohrs der Belagerungskanone (Entwurfs-px, entlang des Rohrs); Lanze: Ruhewinkel im Bild und erlaubter Schwenk (rad, nur nach oben)
   recoilB: { cannon: 5, sniper: 3 },
   lanceB: { rest: -1.1317, min: -2.97, max: -0.17 },

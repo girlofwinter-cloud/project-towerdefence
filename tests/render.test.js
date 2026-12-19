@@ -2987,7 +2987,7 @@ test('B-362: Pfad B Turmbild bleibt in Größe und Grenzen (Breite höchstens 2,
     assert.ok(y1 - f.h <= 9, `${type}: Fuß: nur Schatten und Kontur unter dem Fußpunkt (${y1 - f.h})`);
     assert.ok(y0 >= -6, `${type}: Spitze nicht weit über dem Bild (${y0})`);
     assert.ok((f.h - y0) * k <= 2.6 * TILE, `${type}: Höhe ${(f.h - y0) * k}`);
-    assert.ok((f.h - y0) * k >= 1.8 * TILE, `${type}: nicht zu klein`);
+    assert.ok((f.h - y0) * k >= 1.4 * TILE, `${type}: nicht zu klein`);
   }
   // Pivot/Mündung der Kanone und der Lanze
   const c = towerFigure('cannon', 3, FIGURE_STYLE.trim, 'b'), s = towerFigure('sniper', 3, FIGURE_STYLE.trim, 'b');
