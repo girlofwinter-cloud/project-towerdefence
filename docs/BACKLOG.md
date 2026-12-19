@@ -40,10 +40,10 @@ Erledigte Einträge (`fertig`) liegen in `docs/archiv/BACKLOG-fertig.md`.
 - Aufwand: M
 - Nacht: nein
 - Bearbeiter: claude (designer, dann developer)
-- Freigabe: Mensch 19.12. (Abzeichen sollen "cool" sein, auch ohne Spielvorteil); die Wahl der Belohnungen unten trifft der Mensch vor dem Bau
+- Freigabe: Mensch 19.12. (Abzeichen sollen "cool" sein, auch ohne Spielvorteil); alle vier Belohnungen unten gewählt (Mensch 19.12.)
 - Idee: Die vier Serien-Abzeichen (3, 7, 14, 30 Tage) werden gemalte Sammelstücke mit Kosmetik-Belohnung im "Aussehen"-Menü, nach dem Muster der Albtraum-Abzeichen (B-184/B-185: Medaille in Bronze, Silber, Gold, Belohnung Nacht-Look und goldene Türme). Keinerlei Spielvorteil.
 - Vorschlag Motiv (Lindenreich, schlicht): eine Laterne, die mit jeder Stufe mehr Licht bekommt: 3 Tage Funke (Bronze), 7 Tage Flamme (Silber), 14 Tage Leuchtfeuer (Gold), 30 Tage Mondlicht-Laterne (Mondsilber mit leichtem Glimmen). Medaillenrahmen und Band aus `src/badge-art.js` wiederverwenden (Index-ID statt neu prüfen), nur die Mitte neu.
-- Vorschlag Belohnungen (nur Optik, Mensch wählt):
+- Belohnungen (nur Optik, alle vier vom Menschen gewählt):
   - 3 Tage: Alva begrüßt dich mit einer Tageszeile (Text, `alva-talk.js`).
   - 7 Tage: Glühwürmchen schweben um die Türme und über der Weltkarte (vorhandene Partikel-Effekte, abschaltbar, "Weniger Bewegung" beachten).
   - 14 Tage: Zierwimpel an den Türmen in wählbarer Farbe (Aussehen-Menü).
