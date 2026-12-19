@@ -1700,3 +1700,8 @@ npm test: 1187 grün.
 
 - Rolle designer (B-367): Grabstellen für den Totengräber auf Zwergenmine, Eiswelt, Vulkan, Pirateninseln, Erntefest (`fork`), Variante 1, eine Runde. 10 SVGs (je Karte Normal und Albtraum, Gruppen `closed`/`digging`/`open`), Generator `quelle/gen.mjs`, Bauvorlage `Karte-Totengraeber-Grabstellen.md`, Design-Artefakt https://claude.ai/artifact/YWmBg61RYxWQYMTVTqTKAk.
 - Befunde: Auf dem Handy (844x390) messen die Hügel nur ca. 13x7 px, Hinweisteile verschmelzen; Türme auf der Nachbarkachel verdecken die obere Hälfte; Bauplatz-Zahlen nicht gemessen (Einbau-Test zählt vorher/nachher). Kein Code geändert, kein Test gelaufen.
+
+## 2026-12-20 · B-367 Totengräber-Einbau (orchestrator, developer)
+- Totengräber auf mine, ice, volcano, pirates, fork (`NEW_ENEMY_WAVES.digger.maps`), je 3 `graveMounds` laut Bauvorlage; Grabstellen aus den zehn SVGs (`src/grave-figures.js`, Zustände closed/digging/open, Normal und Albtraum), Klumpenfarben je Karte (`ENEMY_STYLE.digger.mounds`). Friedhof unverändert.
+- Mine: `lanes: { digger: 0 }`, weil die rechte Grabstelle nur auf dem Hauptweg liegt. Test "Feste Seiten" (fork) zählt Totengräber-Skelette (`summoned`) nicht mehr mit; Test "nur graveyard" kennt die sechs Karten. Beides durch den Einbau bedingt, Mensch bitte prüfen.
+- `npm test` 1225 grün, e2e 208 grün. Balancing ungemessen (Dosierung wie Friedhof), nur Testserver.
