@@ -126,7 +126,8 @@ describe('Pfadwahl aller Türme', () => {
     assert.equal(sp.maxStacks, 8);
     assert.ok(sp.pctPerSec[2] > 0 && sp.duration > TOWER_TYPES.arrow.special.poison.duration && !sp.dps);
     const aa = towerAtLevel2('arrow'); upgradeTower(aa.state, aa.tower.id, 'a');
-    assert.ok(Math.abs(st.damage / towerStats(aa.tower, aa.state.modifiers).damage - 1.5) < 1e-9);
+    assert.ok(Math.abs(st.damage / towerStats(aa.tower, aa.state.modifiers).damage - TOWER_TYPES.arrow.branches.b.damageFactor) < 1e-9);
+    assert.ok(TOWER_TYPES.arrow.branches.b.damageFactor > 1 && sp.splash > 0);
     assert.equal(masterOf(tower).multiTargets, undefined);
     assert.equal(masterOf(tower).net, undefined);
   });
@@ -145,7 +146,8 @@ describe('Pfadwahl aller Türme', () => {
     upgradeTower(b.state, b.tower.id, 'b');
     assert.ok(towerStats(b.tower, b.state.modifiers).chainCount > towerStats(a.tower, a.state.modifiers).chainCount);
     const sa = towerStats(a.tower, a.state.modifiers).damage, sb = towerStats(b.tower, b.state.modifiers).damage;
-    assert.ok(sb > sa * 0.85 * 0 + 0 && sb / sa > 0.85 && sb / sa < 1, 'B-Kette schlägt knapp unter A zu, dafür längere Kette');
+    assert.ok(sb / sa > 0.85 && sb / sa < 1.25, 'B-Kette schlägt etwa so stark zu wie A, dafür längere Kette');
+    assert.ok(masterOf(b.tower).overload > 0 && masterOf(b.tower).overload <= TOWER_TYPES.lightning.master.overload, 'B hat Überladung, nicht stärker als A');
     assert.equal(b.tower.stormAt, undefined);
     assert.ok(a.tower.stormAt > 0);
   });

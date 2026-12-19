@@ -1670,3 +1670,7 @@ npm test: 1187 grün.
 - Tests angepasst: game-branches (Durchschlag-Tests auf Laser umgeschrieben, Frost B Werte + Flächen-Einfrieren neu), fx.test (Eis-Rauten-Zähltest liest freezeEvery aus config statt fest 3). Werte sind Schätzungen, Balancing macht der Spieltest.
 - Erweiterung (Mensch: "immer Variante A"): Pfad B angehoben. Pfeil B Schaden x1,5, 8 Dosen, Dosis 9/s (A: Netz/Mehrfachschuss, 6/s, 3 Dosen); Kanone B Schaden x2, Splash 0,9 (A: Brandboden 15 %/s je 2 s); Blitz B levelDamage 1,8 (A: 2 plus Gewitter/Überladung), Kette 9 Sprünge. Grobe Rechnung: Pfeil B Gift max. 8x9=72/s statt 3x6=18/s; Kanone B 2x statt Brand +30 % Treffer. Werte Schätzung, Tests game-branches entsprechend umgeschrieben.
 - Giftmeister (Mensch): Prozent-Gift statt festem dps: je Dosis 0,4/0,6/1 % der max. HP je s (Stufe 1-3), 6 s Nachticken, 8 Dosen, Boss x0,3, je Gegner höchstens 6 % max. HP je s. Grundturm und Pfad A unverändert. Test: "Prozent-Gift" in game-branches.
+
+## 2026-12-20 B-362 Pfad B aufgewertet (Pfeil/Blitz) + Alchemistenturm kleiner
+- Giftmeister: damageFactor 3,4, Prozent-Gift 0,1/0,18/0,3 %, neu poison.splash 1 Kachel (Nebenziele bekommen die Dosis, game.js); Kettenblitz: levelDamage 2,1, chainCount 10, chainFalloff 0,95, Überladung 0,0015. Sim (Wellen 1-12): Pfeil B Kills 323 gegen A 331, Blitz B 549 gegen A 538.
+- Alchemistenturm towerScale3b.arrow 1,226 auf 0,92 (Marke folgt dem Maßstab). Tests: Giftmeister/Kettenblitz-Werte in game-branches umgeschrieben (nicht abgeschwächt), neuer Test Gift-Splash in game-master.

@@ -1358,6 +1358,7 @@ function shoot(state, tower, stats, target, factor) {
       maxTickShare: sp.poison.maxTickShare,
       duration: sp.poison.duration,
       maxStacks: sp.poison.maxStacks,
+      splash: sp.poison.splash ? sp.poison.splash * TILE : 0, // Pfad B: Nebenziele im Radius bekommen die Dosis mit
     } } : {}),
   });
 }
@@ -1519,6 +1520,13 @@ function hit(state, p, target) {
     damage(state, target, p, true);
     if (p.poison && !shelled) {
       addPoison(state, target, p.poison);
+      if (p.poison.splash) {
+        // Gift-Splash (Pfad B): Gegner im kleinen Radius um das Ziel werden mit vergiftet (kein Schaden, Schale fängt ab, Irrlicht und Tunnel ausgenommen)
+        for (const e of state.enemies) {
+          if (e === target || e.hp <= 0 || e.shell > 0 || e.hidden || isDodger(e)) continue;
+          if (Math.hypot(e.x - target.x, e.y - target.y) <= p.poison.splash) addPoison(state, e, p.poison);
+        }
+      }
       // B-362: Giftwolke am Ziel (nur Darstellung, Pfad B)
       if (state.towers.find((t) => t.id === p.towerId)?.branch === 'b') state.effects.push({ kind: 'poisonCloud', x: target.x, y: target.y, ttl: MASTER_FX.branch.hit.poison.life, max: MASTER_FX.branch.hit.poison.life });
     }
