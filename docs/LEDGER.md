@@ -1602,6 +1602,10 @@ npm test: 1187 grün.
 ## 2026-12-19 · B-362 für den Nachtlauf freigegeben (orchestrator)
 - Mensch: B-362 mit `Nacht: ja` ins Backlog, obwohl Spiel-Logik und Mechanik (Ausnahme nur für diesen Eintrag). Bau in Teilen durch Codex, PRs merget nur der Mensch.
 
+## 2026-12-19 · B-363, B-364 · Tagesbelohnung und Tagesquests (orchestrator)
+- Serie mit Schutztag, Meilenstein-Abzeichen, drei Tagesquests, Tagessiegel; ohne Spielvorteil. Karte erst nach dem Tutorial; in Browser-Tests aus (`?tageskarte` zeigt sie), weil sie Klicks verdeckte. npm test 1251 grün, e2e 204 grün; reviewer APPROVE.
+- Offen: ein Datum weit in der Zukunft sperrt das Abholen (Test als todo; Fix kollidiert mit "Uhr zurück zahlt nichts"). B-336 Bestiarium baut Codex nachts.
+- Messung laut Audit ab 19:03 UTC: {"developer":9,"main":32,"reviewer":4,"tester":21}. Laufzeit ungemessen.
 ### 2026-12-19 – B-336 Gegnerbuch (agent/b336-gegnerbuch)
 - Rollen orchestrator, designer, developer, tester, reviewer. Grillme-Brief bestätigt, klickbarer Entwurf im privaten Design Studio. Im Spiel öffnet ein dezentes Buchsymbol unten rechts Alvas Feldbuch.
 - Tests: npm test 1236/1236, gezielte e2e 7/7. Aktwähler, lange Texte und Speichermigration geprüft. Review-Befunde nachgebessert.

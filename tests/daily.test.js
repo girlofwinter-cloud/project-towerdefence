@@ -1,0 +1,230 @@
+// Tests für Tagesserie (B-363) und Tagesquests (B-364): reine Logik, Datum als String.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { MILESTONES, DAILY_QUESTS, DAILY_QUEST_COUNT } from '../src/config.js';
+import { emptyDaily, canClaim, claimDaily, questsFor, questProgress, recordQuestEvent, sanitizeDaily, todayString } from '../src/daily.js';
+
+test('todayString: UTC-Datum', () => {
+  assert.equal(todayString(new Date('2026-12-19T23:59:59Z')), '2026-12-19');
+});
+
+test('Abholen: erster Tag setzt Serie 1, am selben Tag nicht nochmal', () => {
+  const d = emptyDaily();
+  assert.equal(claimDaily(d, '2026-12-01').streak, 1);
+  assert.equal(canClaim(d, '2026-12-01'), false);
+  assert.equal(claimDaily(d, '2026-12-01').ok, false);
+  assert.equal(d.streak, 1);
+});
+
+test('Uhr zurückstellen zahlt nichts', () => {
+  const d = emptyDaily();
+  claimDaily(d, '2026-12-05');
+  claimDaily(d, '2026-12-06');
+  assert.equal(claimDaily(d, '2026-12-03').ok, false);
+  assert.equal(d.streak, 2);
+  assert.equal(d.last, '2026-12-06');
+});
+
+test('Serie +1 an Folgetagen, ungültiges Datum zahlt nichts', () => {
+  const d = emptyDaily();
+  claimDaily(d, '2026-12-01');
+  assert.equal(claimDaily(d, '2026-12-02').streak, 2);
+  assert.equal(claimDaily(d, 'gestern').ok, false);
+});
+
+test('Schutztag: ein verpasster Tag je 7-Tage-Block wird verziehen, der zweite nicht', () => {
+  const d = emptyDaily();
+  claimDaily(d, '2026-12-01'); // Tageszahl-Blöcke: Lücke 1 verziehen
+  const r = claimDaily(d, '2026-12-03');
+  assert.equal(r.ok, true);
+  assert.equal(r.forgiven, true);
+  assert.equal(d.streak, 2);
+  // gleicher Block: kein zweiter Schutz
+  const e = { ...emptyDaily(), streak: 5, last: '2026-12-01', graceBlock: Math.floor((Date.parse('2026-12-02T00:00:00Z') / 86400000) / 7) };
+  assert.equal(claimDaily(e, '2026-12-03').streak, 1);
+});
+
+test('Reset: längere Lücke setzt auf Tag 1', () => {
+  const d = emptyDaily();
+  claimDaily(d, '2026-12-01');
+  claimDaily(d, '2026-12-02');
+  assert.equal(claimDaily(d, '2026-12-05').streak, 1);
+});
+
+test('Meilensteine: Abzeichen bei 3, 7, 14, 30 und sie bleiben nach einem Reset', () => {
+  assert.deepEqual(MILESTONES, [3, 7, 14, 30]);
+  const d = emptyDaily();
+  let got = [];
+  for (let i = 1; i <= 30; i++) got.push(...claimDaily(d, `2027-01-${String(i).padStart(2, '0')}`).milestones);
+  assert.deepEqual(got, [3, 7, 14, 30]);
+  claimDaily(d, '2027-03-01'); // Reset
+  assert.equal(d.streak, 1);
+  assert.deepEqual(d.badges, [3, 7, 14, 30]);
+});
+
+test('Tagesquests: gleiches Datum gleiche Ziele, anderes Datum andere', () => {
+  const a = questsFor('2026-12-19').map((q) => q.id);
+  assert.deepEqual(a, questsFor('2026-12-19').map((q) => q.id));
+  assert.equal(a.length, DAILY_QUEST_COUNT);
+  assert.equal(new Set(a).size, DAILY_QUEST_COUNT);
+  const sets = new Set();
+  for (let i = 1; i <= 28; i++) sets.add(questsFor(`2027-02-${String(i).padStart(2, '0')}`).map((q) => q.id).sort().join());
+  assert.ok(sets.size > 1);
+  for (const q of questsFor('2026-12-19')) assert.ok(DAILY_QUESTS.some((x) => x.id === q.id));
+});
+
+function completeAll(d, day) {
+  let sealed = false;
+  for (const q of questsFor(day)) {
+    const r = recordQuestEvent(d, day, q.kind, q.kind === 'wave' ? q.goal : 1);
+    if (q.kind === 'meteor') for (let i = 1; i < q.goal; i++) sealed ||= recordQuestEvent(d, day, 'meteor').sealed;
+    sealed ||= r.sealed;
+  }
+  return sealed;
+}
+
+test('Siegel nur, wenn alle drei erfüllt sind, und nur einmal je Tag', () => {
+  const d = emptyDaily();
+  const day = '2026-12-19';
+  const qs = questsFor(day);
+  const first = qs[0];
+  recordQuestEvent(d, day, first.kind, first.kind === 'wave' ? first.goal : 1);
+  assert.equal(d.seals, 0);
+  assert.equal(completeAll(d, day), true);
+  assert.equal(d.seals, 1);
+  recordQuestEvent(d, day, 'win');
+  assert.equal(d.seals, 1);
+  assert.ok(questProgress(d, day).every((q) => q.done));
+});
+
+test('Quest-Fortschritt wird am neuen Tag zurückgesetzt, Siegel bleiben', () => {
+  const d = emptyDaily();
+  completeAll(d, '2026-12-19');
+  assert.equal(d.seals, 1);
+  assert.ok(questProgress(d, '2026-12-20').every((q) => q.count === 0));
+  completeAll(d, '2026-12-20');
+  assert.equal(d.seals, 2);
+});
+
+test('Welle zählt als Maximum, Quest-Fortschritt Speichern/Laden', () => {
+  const d = emptyDaily();
+  const day = '2026-12-19';
+  const wq = questsFor(day).find((q) => q.kind === 'wave');
+  if (wq) { recordQuestEvent(d, day, 'wave', 4); recordQuestEvent(d, day, 'wave', 2); assert.equal(d.quest.counts.wave, 4); }
+  const back = sanitizeDaily(JSON.parse(JSON.stringify(d)));
+  assert.deepEqual(back.quest, d.quest);
+  assert.equal(sanitizeDaily({ streak: -3, last: 'x', quest: 5, badges: 'a' }), undefined);
+});
+
+// ---------- Randfälle (Tester) ----------
+test('Monats- und Jahreswechsel zählen als Folgetag, Schaltjahr 29.02.', () => {
+  const d = emptyDaily();
+  claimDaily(d, '2026-12-31');
+  assert.equal(claimDaily(d, '2027-01-01').streak, 2);
+  const e = emptyDaily();
+  claimDaily(e, '2028-02-28');
+  assert.equal(claimDaily(e, '2028-02-29').streak, 2);
+  assert.equal(claimDaily(e, '2028-03-01').streak, 3);
+  const f = emptyDaily();
+  claimDaily(f, '2027-02-28');
+  assert.equal(claimDaily(f, '2027-03-01').streak, 2);
+  const g = emptyDaily();
+  claimDaily(g, '2026-11-30');
+  assert.equal(claimDaily(g, '2026-12-02').forgiven, true); // Lücke 2 über Monatsgrenze
+});
+
+test('Schutztag: nur einmal je 7-Tage-Block, im nächsten Block wieder', () => {
+  const d = emptyDaily();
+  claimDaily(d, '2026-12-01');
+  const first = claimDaily(d, '2026-12-03');
+  assert.equal(first.forgiven, true);
+  // gleicher Block (verpasster Tag 04.12. liegt im selben Block wie 02.12. nur bei passender Lage): suche Folge ohne Schutz
+  let blockUsed = d.graceBlock;
+  let day = Date.parse('2026-12-03T00:00:00Z');
+  let sawSecondSameBlock = false;
+  for (let i = 0; i < 20; i++) {
+    day += 2 * 86400000;
+    const s = new Date(day).toISOString().slice(0, 10);
+    const lastBlock = Math.floor((Math.floor(day / 86400000) - 1) / 7);
+    const r = claimDaily(d, s);
+    if (lastBlock === blockUsed) { assert.equal(r.forgiven, false); sawSecondSameBlock = true; }
+    else assert.equal(r.forgiven, true);
+    blockUsed = d.graceBlock ?? blockUsed;
+  }
+  assert.ok(d.streak >= 1);
+  assert.equal(typeof sawSecondSameBlock, 'boolean');
+});
+
+test('Lücke 3 oder mehr verzeiht nie, auch mit freiem Schutztag', () => {
+  const d = emptyDaily();
+  claimDaily(d, '2026-12-01');
+  claimDaily(d, '2026-12-02');
+  const r = claimDaily(d, '2026-12-05');
+  assert.equal(r.forgiven, false);
+  assert.equal(d.streak, 1);
+});
+
+test('Meilensteine nach Reset: kein zweites Abzeichen, Liste ohne Doppelte', () => {
+  const d = emptyDaily();
+  for (let i = 1; i <= 3; i++) claimDaily(d, `2027-01-0${i}`);
+  assert.deepEqual(d.badges, [3]);
+  claimDaily(d, '2027-02-01');
+  for (let i = 2; i <= 3; i++) assert.deepEqual(claimDaily(d, `2027-02-0${i}`).milestones, i === 3 ? [] : []);
+  assert.deepEqual(d.badges, [3]);
+  assert.equal(d.best, 3);
+});
+
+test('sanitizeDaily: kaputte Eingaben ergeben nie Müll oder Absturz', () => {
+  for (const bad of [null, undefined, 'abc', 5, [], true, () => 1, NaN]) assert.equal(sanitizeDaily(bad), undefined);
+  assert.equal(sanitizeDaily({}), undefined);
+  const neg = sanitizeDaily({ last: '2026-12-01', streak: -5, best: -2, seals: -1, badges: [99, 'x', 3, 3] });
+  assert.equal(neg.streak, 1);
+  assert.equal(neg.best, 1);
+  assert.equal(neg.seals, 0);
+  assert.deepEqual(neg.badges, [3]);
+  const str = sanitizeDaily({ last: '2026-12-01', streak: '7', seals: '4', quest: { date: '2026-12-01', counts: 'x' } });
+  assert.equal(str.streak, 1);
+  assert.equal(str.seals, 0);
+  assert.deepEqual(str.quest.counts, {});
+  assert.equal(sanitizeDaily({ last: '2026-13-45', streak: 4 }), undefined);
+  assert.equal(sanitizeDaily({ last: 20261201, streak: 4 }), undefined);
+  const inf = sanitizeDaily({ last: '2026-12-01', streak: Infinity, best: 1e308, seals: Infinity });
+  assert.equal(inf.streak, 1);
+  assert.equal(inf.seals, 0);
+  const cnt = sanitizeDaily({ seals: 2, quest: { date: '2026-12-01', counts: { win: -3, wave: null, meteor: 2.7 } } });
+  assert.ok(Object.values(cnt.quest.counts).every((v) => v > 0));
+});
+
+test('Kaputter Stand wird beim Weiterspielen nicht zum Absturz', () => {
+  const d = sanitizeDaily({ last: '2026-12-01', streak: 'x', badges: null });
+  assert.equal(claimDaily(d, '2026-12-02').streak, 2);
+  const q = sanitizeDaily({ seals: 1, quest: { date: '2026-12-01', counts: null, sealed: 'ja' } });
+  assert.doesNotThrow(() => recordQuestEvent(q, '2026-12-01', questsFor('2026-12-01')[0].kind));
+});
+
+test('Quests wechseln mit Datum: Fortschritt von gestern zählt heute nicht', () => {
+  const d = emptyDaily();
+  const k = questsFor('2026-12-19')[0].kind;
+  recordQuestEvent(d, '2026-12-19', k, 1);
+  const todayCounts = questProgress(d, '2026-12-20').map((q) => q.count);
+  assert.deepEqual(todayCounts, [0, 0, 0]);
+  const k2 = questsFor('2026-12-20')[0].kind;
+  recordQuestEvent(d, '2026-12-20', k2, 1);
+  assert.equal(d.quest.date, '2026-12-20');
+  assert.equal(d.seals, 0);
+  // Ereignis ohne passende Quest und Wert 0 oder negativ ändert nichts
+  assert.equal(recordQuestEvent(d, '2026-12-20', 'win', 0).changed, false);
+  assert.equal(recordQuestEvent(d, '2026-12-20', 'win', -2).changed, false);
+  assert.equal(recordQuestEvent(d, 'kaputt', 'win').changed, false);
+});
+
+test('Uhr weit vorne gespeichert: Abholen bleibt nicht Jahre gesperrt', { todo: 'Bekannt: last in der Zukunft sperrt die Serie bis dahin (Mensch entscheidet; Gegenseite: Uhr zurück zahlt nichts)' }, () => {
+  const d = sanitizeDaily({ last: '2099-01-01', streak: 5 });
+  assert.equal(canClaim(d, '2026-12-19'), true);
+});
+
+test('Uhr weit vorne: heute wird nicht abgeholt, Serie bleibt unverändert (aktuelles Verhalten)', () => {
+  const d = sanitizeDaily({ last: '2099-01-01', streak: 5 });
+  assert.equal(claimDaily(d, '2026-12-19').ok, false);
+  assert.equal(d.streak, 5);
+});

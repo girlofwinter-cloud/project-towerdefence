@@ -3265,3 +3265,19 @@ MAPS.manta.theme = {
 
 // B-336: Raster und Zeichenfläche nach der Bauvorlage fürs Gegnerbuch.
 export const ENEMY_BOOK = { columns: 3, rows: 3, portraitSize: 300, portraitFill: 5 / 6 };
+
+// ---------- B-363/B-364: Tagesbelohnung und Tagesquests (nur Anerkennung, kein Spielvorteil) ----------
+// Meilenstein-Abzeichen der Tagesserie (Tage in Folge)
+export const MILESTONES = [3, 7, 14, 30];
+// Tageszahlen werden in Blöcken dieser Länge gezählt; je Block wird ein verpasster Tag verziehen
+export const DAILY_GRACE_BLOCK_DAYS = 7;
+// Je Tag so viele Ziele aus DAILY_QUESTS (Auswahl deterministisch aus dem Datum)
+export const DAILY_QUEST_COUNT = 3;
+// kind: win = Karte gewinnen (nicht Endlos), meteor = Meteor werfen, wave = Welle erreichen (nicht Endlos)
+export const DAILY_QUESTS = [
+  { id: 'win', kind: 'win', goal: 1, text: 'Gewinne eine Karte' },
+  { id: 'meteor5', kind: 'meteor', goal: 5, text: 'Wirf 5-mal den Meteor' },
+  { id: 'wave5', kind: 'wave', goal: 5, text: 'Erreiche Welle 5' },
+  { id: 'wave10', kind: 'wave', goal: 10, text: 'Erreiche Welle 10' },
+  { id: 'wave15', kind: 'wave', goal: 15, text: 'Erreiche Welle 15' },
+];
