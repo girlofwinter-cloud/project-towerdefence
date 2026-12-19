@@ -1628,3 +1628,5 @@ npm test: 1187 grün.
 
 - Albtraum-Reste in Akt I entfernt: Akt-I-Ort-Tafel ohne Albtraum-Knopf/Abzeichen-Ziele (`worldCardHtml`, `cardView`), Kartenbuch-Texte ("Öffnet den Albtraum", "Albtraum öffnet mit 3 Sternen", Kopfzeile) neutral. Albtraum-Ansicht des Kartenbuchs (view 'nightmare') bleibt als toter Code, `src/` nutzt `bookView`/`shelf*` nicht mehr.
 - Tests: 6 Texte in `screens.test.js` auf die neuen Zeilen umgestellt (Mensch 19.12.), 1 neuer Test. `npm test` 1260 grün.
+
+- Kartenbuch-Tests gelöscht (Mensch 19.12.): 39 Tests zu Regal, Kapitel, Reitern, `bookView` u. a. in `screens.test.js` und `xmas-promo.test.js`, drei Zeilen `bookView` in `meadow-waves.test.js`; ungenutzte Imports bereinigt. Das Kartenbuch ist in `src/` nicht mehr eingebunden (Weltkarte), der Code bleibt ungetestet stehen. `npm test` 1221, 0 Fehler.
