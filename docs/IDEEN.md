@@ -1043,3 +1043,8 @@ Freigegeben am 28.11.2026: als B-249 bis B-252 in `docs/BACKLOG.md` (umnummerier
   - Ab Karawanenrast nur Nyktars Gefolge (Schatten-Fußvolk, Schattenläufer)
   - Nur Testserver, Mensch entscheidet Live und Werte
 - Nacht-geeignet: nein (neue Mechanik)
+
+### B-385: Neue Gegner Akt III (Nyktars Gefolge)
+- Status: vorschlag
+- Idee: Schattenläufer (Licht), Steinsoldat (Stein), Runengeist (Sprung), Nachtharpyie (Last), Schatten-Fußvolk. Brief: `docs/design/briefs/gegner-akt-3.md`
+- Akzeptanz: Fähigkeiten nach Alvas Erklärung erkennbar; kleinste Version Karawanenrast mit Schattenläufer auf Testserver.
