@@ -907,11 +907,18 @@ export const DRAFT_MAPS = {
       [9, 11], [10, 11], [11, 11], [9, 12], [10, 12], // Oase
       [13, 7], [14, 6], [14, 7], [15, 6], [15, 7], [13, 8], [14, 8], [15, 8], [16, 8], // Steinhand
       [14, 5], [15, 5], // Fingerspitzen der Steinhand (Mensch 20.12.)
+      [13, 6], [16, 6], [16, 7], // Steinhand, größer (Entwurf Runde 2)
+      [14, 9], [15, 9], [14, 10], [15, 10], [15, 11], // Unterarm der Steinhand
+      [5, 7], [6, 7], [5, 8], [6, 8], // Riesenkrug
+      [18, 1], [19, 1], [18, 2], [19, 2], // Krebspanzer
+      [18, 12], [19, 12], [18, 13], [19, 13], // gestürzte Riesensäule
+      [9, 1], [10, 1], [9, 2], [10, 2], // Händlerzelt
+      [0, 9], [1, 9], [0, 10], [1, 10], // Riesentreppe
       [0, 5], [1, 5], [0, 6], [1, 6], // Karawanenlager
       [5, 4], [5, 5], // Felsbogen
       [19, 8], [19, 9], // Obelisk
     ],
-    obstacleReason: 'Hier ist kein Platz (Oase, Steinhand, Lager, Fels oder Obelisk)',
+    obstacleReason: 'Hier ist kein Platz (Oase, Steinhand, Lager, Ruinen oder Obelisk)',
     lanterns: [[4, 10], [6, 4], [8, 7], [11, 8], [13, 3], [18, 10]],
     lanternRadius: 2,
     noEndless: true,

@@ -35,8 +35,15 @@ Erledigte Einträge (`fertig`) liegen in `docs/archiv/BACKLOG-fertig.md`.
   - Bauplätze = 280 minus Weg- und Hinderniskacheln, nicht unter ca. 150 (Test).
   - `npm test` grün; nur Testserver, nie selbst mergen.
 
-### B-386: Karawanenrast: grauer Weg mit Steinhand und Laternen-Positionen (Mensch 20.12.)
+### B-387: Karawanenrast: gemalte Karte einbauen (nur Testserver, Mensch 20.12.)
 - Status: offen
+- Nacht: nein
+- Bearbeiter: claude
+- Idee: Abgenommenen Entwurf (2 Runden, https://claude.ai/artifact/49VaEe5jZ6ovaiLAW22F8b) einbauen: Szene-SVG + motion.json aus `docs/design/export/karawanenrast/`, Bauvorlage `docs/design/elemente/Karte-Karawanenrast.md`, Muster wie andere gemalte Karten (`src/render-painted.js`, `src/painted-<karte>.js`). Lichtkreise der Laternen aus `karawanenrast-lichtkreise.svg`. Hindernisse sind schon in `DRAFT_MAPS.caravan`. Karte bleibt nur über /test.html erreichbar. Beim Einbau Krebspanzer (oben rechts) und Riesenkrug lesbarer nachzeichnen lassen, falls nötig.
+- Akzeptanz: Screenshot aus dem Spiel neben dem Entwurf bei 1280/1920/2560/844; Weg, Laternen, Gegner lesbar; npm test und e2e grün.
+
+### B-386: Karawanenrast: grauer Weg mit Steinhand und Laternen-Positionen (Mensch 20.12.)
+- Status: fertig (PR #476, #478)
 - Nacht: nein
 - Bearbeiter: claude
 - Idee: Erste Karte Akt III als grauer Weg (Ablauf "Neue Karte"): Weg aus `docs/design/nacht/2026-12-20/karawanenrast/weg.json`, Hindernisse laut Konzept, aber Sphinxkopf (14..15,7..8) durch größere Steinhand ersetzt (Brief `docs/design/briefs/akt-3.md`, Details). Dazu Laternen-Positionen am Weg als Kartendaten (nur Markierung, keine Mechanik; für Schattenläufer B-385). Nur Testserver.
