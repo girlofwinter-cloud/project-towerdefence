@@ -1402,6 +1402,10 @@ body.on-start .help-pop { top: auto; right: auto; left: 0; bottom: 58px; }
 /* Akt II: Nachtfarben (Bauvorlage: nm-wood, nm-paper, violettes Band) */
 #start-screen.act2 { background: #4b5878; }
 #start-screen.act2 .start-head :is(.start-titles, .cos-open, .start-back), #start-screen.act2 .world-score .badge-count, .act2 .wp-plate { background: linear-gradient(#5e4e66, #30263a); color: var(--cream); }
+/* Reine Anzeigen (Sterne, Medaillen, Tagessiegel) sehen nicht aus wie Knöpfe: flach, halbdurchsichtig, ohne Holz-Kante und Schlagschatten.
+   Anklickbar bleiben nur die erhabenen Holz-Knöpfe (.wbtn, Aussehen, Gegnerbuch). */
+#start-screen .world-score.world-score :is(.badge-count, .world-nm, .world-daily) {
+  background: rgba(30, 20, 14, .55); border: 2px solid rgba(255, 240, 210, .28); box-shadow: none; cursor: default; user-select: none; }
 #start-screen.act2 .start-sub { color: #d8b8ff; }
 .act2 .world-banner { background: linear-gradient(#7a3ab0, #3a1a6a); }
 .act2 .world-place.ev .wp-plate { background: linear-gradient(#5e4e66, #30263a); }
