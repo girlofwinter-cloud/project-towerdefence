@@ -1031,3 +1031,33 @@ Freigegeben am 28.11.2026: als B-249 bis B-252 in `docs/BACKLOG.md` (umnummerier
   - Nächstes Ziel auf den ersten Blick erkennbar; Weiterspielen: 1 Klick (auch bei allem geschafft)
   - Alte Spielstände laden; nur Testserver, Mensch entscheidet Live
 - Nacht-geeignet: nein (Design-Brief, neue Ansicht)
+
+### B-381: Weltebenen Einbau 1: Insel mit Hierarchie (Marker, Zustände, Leiste, Schild, Weiterspielen)
+- Status: vorschlag
+- Aufwand: L
+- Idee: Design aus `docs/design/elemente/Start-Weltebenen.md` (Insel = Variante 1, abgenommen 20.12.) in `src/screens.js`, `src/render-world.js`, `src/world-view.js`, `style.css` einbauen: Ortsmarker/Fähnchen statt Plaketten, vier Ortszustände (unerreicht, nächstes Ziel, geschafft, Sterne sammeln), Sprechblase "Weiter hier!", Weiterspielen-Knopf (global, 1 Klick), ein Fortschrittsschild, feste Leiste unten (Zurück, Aussehen, Gegnerbuch, Hilfe, Ton, Vollbild), Pergamentrahmen, Gebietsnamen als gemalte Schrift. Nächstes Ziel nach `WORLD_ROUTE`; Specials nie Ziel. Brief: `docs/design/briefs/weltebenen.md`. Hängt von B-380 (Brief) ab.
+- Akzeptanzkriterien:
+  - Alle Ansichten ohne Scrollen bei 1280x800, 1920x1080, 844x390, 667x375; Tippziele mindestens 44 px; Grand Prix bei 844 nicht verdeckt
+  - Nächstes Ziel erkennbar, Weiterspielen: 1 Klick, auch bei allem geschafft ("Sterne sammeln") und bei parallelen Zweigen
+  - Akt II (Fluch) in Nachtfassung; alte Spielstände laden; Tests für "nichts gewonnen", "Zwischenstand", "alles geschafft", "alles 3 Sterne"
+  - Nur Testserver, Mensch entscheidet Live
+- Nacht-geeignet: nein (Risiko-Dateien, Layout, Mensch-Abnahme)
+
+### B-382: Weltebenen Einbau 2: Welten-Ebene mit Karte der Welten (ab Akt 3)
+- Status: vorschlag
+- Aufwand: L
+- Idee: Neue Ansicht "Karte der Welten" (Welt-Szene aus Variante 2, UI aus Variante 1; Dateien in `docs/design/export/weltebenen/`, Bauvorlage `docs/design/elemente/Start-Weltebenen.md`): Insel als Miniatur im Meer, Akt 3 als unbekanntes Land im Nebel (Zustände Nebel und Entdeckt), Specials (Weihnachtsdorf, Grand Prix, Manta Bay) als Inseln im Meer, Siegel je Welt (Sterne x/y). Leistenknopf "Karte der Welten" auf der Insel, "Zur Insel" auf der Welten-Ebene, Überblendung 280 ms (ohne bei `prefers-reduced-motion`). Akt II: Lindenreich-Miniatur und Specials in Nachtfassung. Form der Alten Welt: erst nach Wahl des Menschen (Entwurf 1 rund, Entwurf 2 "unbekanntes Land mit Schiff", siehe Bauvorlage und Fläche). Braucht B-381 und den Beginn von Akt 3 (B-379).
+- Akzeptanzkriterien:
+  - Beide Zustände (Nebel, Entdeckt) bei 1280, 1920, 844, 667 ohne Scrollen, nichts unter der Leiste, Plaketten und Siegel überlappen nicht
+  - Wechsel Insel <-> Welten-Ebene per Knopf; Weiterspielen wirkt über Welten hinweg und führt direkt zum Kartenblatt des Ziels
+  - Startansicht bleibt die Welt des Fortschritts; alte Spielstände laden
+  - Nur Testserver, Mensch entscheidet Live
+- Nacht-geeignet: nein (neue Ansicht, Risiko-Dateien)
+
+### B-383: Weltebenen: Tests und Testseite (Zustände, Weiterspielen, Handy-Maße)
+- Status: vorschlag
+- Aufwand: M
+- Idee: Zu B-381/B-382: Unit-Tests für Ortszustände und nächstes Ziel (`WORLD_ROUTE`, Gabelungen, alles geschafft), Tippziele und Layoutmaße (Handy-Budget aus dem Brief), `parseFigure`/NaN-Prüfung der Welt-SVGs; Testseite bekommt Knopf, der den Weltzustand setzt (Nichts gewonnen, Zwischenstand, alles geschafft, Akt 3 entdeckt). Vorbild: B-378.
+- Akzeptanzkriterien:
+  - Tests laufen in `npm test`; Zustandsknöpfe öffnen jede Ansicht auf `/test.html`
+- Nacht-geeignet: nein (Eingabe/Layout, Mensch prüft Tests)
