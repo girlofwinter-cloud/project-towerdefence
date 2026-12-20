@@ -1,5 +1,5 @@
 // Zeichnet den Spielzustand auf ein Canvas. Keine Spiel-Logik hier!
-import { COAST_GREY, GREY_GRAVEL, GREY_PIT, COLS, ROWS, TILE, WIDTH, HEIGHT, FRAME_MARGIN, VIEW_WIDTH, VIEW_HEIGHT, TOWER_TYPES, MAPS, maxWavesFor, PAINTED_STYLE, ABILITIES, RANGE_STYLE, COVERAGE_PREVIEW, PIRATE_MOTION, RING_MENU, TUTORIAL, SELECT_RING, WATER_STYLE, LAVA_STYLE, ENEMY_STYLE, NM_ENEMY_STYLE, TUNNEL_STYLE, TOWER_HINT } from './config.js';
+import { COAST_GREY, GREY_GRAVEL, GREY_LANTERN, GREY_PIT, COLS, ROWS, TILE, WIDTH, HEIGHT, FRAME_MARGIN, VIEW_WIDTH, VIEW_HEIGHT, TOWER_TYPES, MAPS, maxWavesFor, PAINTED_STYLE, ABILITIES, RANGE_STYLE, COVERAGE_PREVIEW, PIRATE_MOTION, RING_MENU, TUTORIAL, SELECT_RING, WATER_STYLE, LAVA_STYLE, ENEMY_STYLE, NM_ENEMY_STYLE, TUNNEL_STYLE, TOWER_HINT } from './config.js';
 import { towerHintTile } from './hud.js';
 import { towerStats, coveredPathTiles, enemyPath, tunnelExitWarnings, inBoatWater } from './game.js';
 import { shd } from './draw-utils.js';
@@ -490,6 +490,33 @@ function drawGroundPlain(ctx, state) {
   tiles(state.obstacles, pal.rock[0]);
   const pit = MAPS[state.mapId]?.pit;
   if (pit) drawPitGrey(ctx, pit);
+  drawLanternsGrey(ctx, MAPS[state.mapId]);
+}
+
+// Graue Laternen: gestrichelter Kreis (Radius lanternRadius Kacheln) mit Punkt auf der Kachel
+function drawLanternsGrey(ctx, map) {
+  if (!map?.lanterns?.length) return;
+  ctx.save();
+  ctx.globalAlpha = GREY_LANTERN.alpha;
+  ctx.strokeStyle = GREY_LANTERN.line;
+  ctx.lineWidth = GREY_LANTERN.width;
+  ctx.setLineDash(GREY_LANTERN.dash);
+  for (const [c, r] of map.lanterns) {
+    const x = (c + 0.5) * TILE, y = (r + 0.5) * TILE;
+    ctx.beginPath();
+    ctx.arc(x, y, (map.lanternRadius ?? 2) * TILE, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+  ctx.setLineDash([]);
+  ctx.fillStyle = GREY_LANTERN.color;
+  ctx.strokeStyle = GREY_LANTERN.line;
+  for (const [c, r] of map.lanterns) {
+    ctx.beginPath();
+    ctx.arc((c + 0.5) * TILE, (r + 0.5) * TILE, TILE * 0.22, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+  }
+  ctx.restore();
 }
 
 // Graue Boxengasse: Gasse parallel zur Geraden darüber mit schräger Ein- und Ausfahrt, darunter eine Box je Kachel

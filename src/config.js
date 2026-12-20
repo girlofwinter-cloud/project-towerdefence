@@ -894,6 +894,29 @@ export const MAPS = {
     flagTiles: [[0, 9]], // Wellenfahne unter dem Eingang (liegt in der Boxengasse)
   },
 };
+// Probestrecken zum Spielen: nur die Testseite hängt sie an MAPS (kein Menü, keine Weltkarte, kein Fortschritt).
+// B-386 Karawanenrast (Akt III, grauer Weg): Weg aus docs/design/nacht/2026-12-20/karawanenrast/weg.json. Hindernisse: Oase (9..11,11..12),
+// Karawanenlager, Felsbogen, Obelisk und statt des Sphinxkopfes eine Steinhand (Handfläche unten, Finger nach oben, Daumen rechts).
+// lanterns: Laternen-Positionen am Weg (nur Markierung, Radius lanternRadius Kacheln; Schattenläufer B-385 später), nicht bebaubar.
+export const GREY_LANTERN = { color: '#ffe27a', line: '#6b5a48', dash: [6, 5], width: 2, alpha: 0.9 }; // Laternen auf grauen Teststrecken
+export const DRAFT_MAPS = {
+  caravan: {
+    name: 'Karawanenrast (grau)',
+    waypoints: [[-1, 12], [3, 12], [3, 2], [7, 2], [7, 9], [12, 9], [12, 4], [17, 4], [17, 14]],
+    obstacles: [
+      [9, 11], [10, 11], [11, 11], [9, 12], [10, 12], // Oase
+      [13, 7], [14, 6], [14, 7], [15, 6], [15, 7], [13, 8], [14, 8], [15, 8], [16, 8], // Steinhand
+      [0, 5], [1, 5], [0, 6], [1, 6], // Karawanenlager
+      [5, 4], [5, 5], // Felsbogen
+      [19, 8], [19, 9], // Obelisk
+    ],
+    obstacleReason: 'Hier ist kein Platz (Oase, Steinhand, Lager, Fels oder Obelisk)',
+    lanterns: [[4, 10], [6, 4], [8, 7], [11, 8], [13, 3], [18, 10]],
+    lanternRadius: 2,
+    noEndless: true,
+    noNightmare: true,
+  },
+};
 // B-282: Tunnel. warnTime = Sekunden vor dem Austritt, ab denen der Ausgang den Gegner ankündigt (tunnelExitWarnings).
 export const TUNNEL = { warnTime: 0.6 };
 // B-282: grauer Bau der Tunnel (nur Optik): Öffnung (ink) mit Rand inset (Anteil Kachel), Verbindung gestrichelt
