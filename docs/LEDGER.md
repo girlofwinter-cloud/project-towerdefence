@@ -1821,3 +1821,8 @@ npm test: 1187 grün.
 ### 20.12. CLAUDE.md: Fixes direkt mergen
 - Neue Zeile in "Arbeitsweise des Orchestrators": Bugfixes und visuelle Fixes mergt der Orchestrator bei grüner CI selbst (Mensch 20.12.)
 - Nur Doku, kein Code
+
+### 20.12. Insel "Die Alte Welt" (Akt III) abgenommen
+- Rolle designer: vier Fassungen (Claude V1 und V1+, Codex V2 und V3), gewählt Codex V3 nach sieben Runden (Schwächen, Animationen, Wolken des Anfangs).
+- Export `docs/design/export/alte-welt/`, Bauvorlage `elemente/Start-Alte-Welt.md`, Index 2l-3; noch kein Einbau.
+- Lehre: Scratchpad wird beim Neustart geleert; Entwürfe sofort sichern (Codex-Stand per Protokoll wiederhergestellt, Claude-Quellen verloren).
