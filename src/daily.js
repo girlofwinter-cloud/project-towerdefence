@@ -1,6 +1,6 @@
 // Tagesbelohnung mit Serie (B-363) und Tagesquests (B-364). Reine Logik ohne DOM und ohne Uhr:
 // das Datum kommt als UTC-String "YYYY-MM-DD" hinein. Kein Spielvorteil, nur Serie, Abzeichen und Siegel.
-import { MILESTONES, DAILY_GRACE_BLOCK_DAYS, DAILY_QUEST_COUNT, DAILY_QUESTS } from './config.js';
+import { MILESTONES, DAILY_GRACE_BLOCK_DAYS, DAILY_FUTURE_LAST_DAYS, DAILY_QUEST_COUNT, DAILY_QUESTS } from './config.js';
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 export const isDateString = (s) => typeof s === 'string' && DATE_RE.test(s) && !Number.isNaN(Date.parse(`${s}T00:00:00Z`));
@@ -13,10 +13,12 @@ export function emptyDaily() {
   return { streak: 0, badges: [], seals: 0 };
 }
 
-// Abholen zahlt nur, wenn heute nach dem letzten Abholtag liegt (Uhr zurückstellen bringt nichts)
+// Abholen zahlt nur, wenn heute nach dem letzten Abholtag liegt (Uhr zurückstellen bringt nichts). Liegt `last` aber
+// mehr als DAILY_FUTURE_LAST_DAYS in der Zukunft (Uhr war weit vorgestellt), ist das ein Uhr-Fehler: Abholen geht
+// wieder, claimDaily startet dann bei Tag 1 (kein Vorteil, Bestwert bleibt).
 export function canClaim(daily, today) {
   if (!isDateString(today)) return false;
-  return !daily?.last || today > daily.last;
+  return !daily?.last || today > daily.last || dayNumber(daily.last) - dayNumber(today) > DAILY_FUTURE_LAST_DAYS;
 }
 
 // Serie fortschreiben. Rückgabe: { ok, streak, forgiven, milestones } oder { ok:false }; verändert daily.
