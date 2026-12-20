@@ -979,3 +979,36 @@ Freigegeben am 28.11.2026: als B-249 bis B-252 in `docs/BACKLOG.md` (umnummerier
 - Akzeptanzkriterien:
   - Grabstellen je Karte als gemalte Form in der Bauvorlage, lesbar auf Desktop und Handy.
   - Totengräber gräbt dort, Skelette steigen aus der Stelle auf (Node-Test); Friedhof unverändert.
+
+### B-376: Weltkarte: Tafel hebt das nächste Stern-Ziel hervor (Nachtlauf 20.12.)
+- Status: vorschlag
+- Aufwand: S
+- Idee: In `worldCardHtml` trägt das erste noch nicht erreichte Stern-Ziel die Klasse `wc-next` (goldener Pfeil), damit man auf dem Handy nicht suchen muss.
+- Akzeptanzkriterien:
+  - Karte mit 1 von 3 Sternen: genau ein Listenpunkt mit `wc-next`, der zweite Stern; bei 3 Sternen keiner (`tests/screens.test.js`)
+  - Darstellung bei Desktop und 667x375 lesbar (Mensch prüft)
+- Gibt es schon: Stern-Ziele mit Haken `src/screens.js` (`starGoals`, `worldCardHtml`), Sterne am Ort (`wp-stars`) / Fehlt: Markierung `wc-next` (grep in `src/`, `style.css` ohne Treffer)
+- Nacht-geeignet: nein (braucht Änderung an `style.css`)
+- Nacht-Vorschlag: offen
+
+### B-377: Weltkarte: Klickton am Ort, dumpfer Ton bei gesperrtem Ort (Nachtlauf 20.12.)
+- Status: vorschlag
+- Aufwand: S
+- Idee: Klick auf einen offenen Ort spielt `worldPick`, auf einen gesperrten `worldLocked`; die Tafel nennt weiter `chapterNeed`.
+- Akzeptanzkriterien:
+  - Offener Ort löst genau ein Ereignis `worldPick` aus, gesperrter genau `worldLocked` ohne Spielstart (`tests/screens.test.js`)
+  - Ereignisse in `src/sound-events.js` eingetragen, vorhandene Töne aus `assets/` wiederverwendet (kein neuer Ton ohne Lizenzfrage)
+- Gibt es schon: `chapterNeed` und Ortsklick in `src/screens.js`, Ereignisliste `src/sound-events.js` / Fehlt: `worldPick`, `worldLocked` (grep in `src/` ohne Treffer)
+- Nacht-geeignet: ja (kein Risiko-File; Prüfung beim Freigeben: `src/main.js` nicht nötig)
+- Nacht-Vorschlag: offen
+
+### B-378: Testseite: Weltkarte-Zustand per Knopf setzen (Nachtlauf 20.12.)
+- Status: vorschlag
+- Aufwand: S
+- Idee: Knöpfe "Alles offen", "Nur Anfang", "Akt II frei" an der Testseite erzeugen den passenden Fortschritt für die Weltkarte.
+- Akzeptanzkriterien:
+  - Helfer "Nur Anfang": `mapCards` meldet genau eine offene Karte; "Alles offen": alle offen (`tests/screens.test.js`)
+  - Knöpfe in `src/test-page.js`, Logik als reine Funktion in `src/test-tools.js`
+- Gibt es schon: Schalter "Alles offen" (`allOpen`, `src/test-page.js` Zeile 18, `src/screens.js` `mapCards`) / Fehlt: Stufen "Nur Anfang" und "Akt II frei"
+- Nacht-geeignet: ja
+- Nacht-Vorschlag: offen
