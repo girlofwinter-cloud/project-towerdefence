@@ -18,8 +18,8 @@ Beispiel: `- nacht/2026-12-20/kirschbluete: ausarbeiten`
 - freigeben: B-376
 - freigeben: B-377
 - freigeben: B-378
-- nacht/2026-12-20/karawanenrast: ändern: gehört zu Akt III (Brief `docs/design/briefs/akt-3.md`, B-379), wartet auf Story-Brief, nicht ausarbeiten
-- nacht/2026-12-20/tempelteich: ändern: gehört zu Akt III (Brief `docs/design/briefs/akt-3.md`, B-379), wartet auf Story-Brief, nicht ausarbeiten
+- nacht/2026-12-20/karawanenrast: ändern: erste Karte von Akt III (Brief `docs/design/briefs/akt-3.md`, B-379), wartet auf grauen Weg mit Steinhand, nicht ausarbeiten
+- nacht/2026-12-20/tempelteich: ändern: für später aufgehoben, gehört nicht zu Akt III (Mensch 20.12.), nicht ausarbeiten
 
 ## Konzepte ohne Entscheidung (pflegt der Nachtlauf)
 - nacht/2026-12-20/karawanenrast: Karawanenrast "Die Oase der letzten Kamele", Wüste im Glutabend, 214 Bauplätze, mutige Farbwelt (Empfehlung).
