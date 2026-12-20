@@ -1004,7 +1004,7 @@ export const PIRATE_MOTION = {
 // wedel: Palmen schwingen +-deg; flackern: Feuer skaliert sx/sy; laterne: Lampen pendeln (Aufhängung = Ursprung);
 // wimpel: Maßstab x und Scherung; kamel: kopf/schwanz (Teile je Figur) drehen um den Pivot, Kopf hebt sich um dy;
 // glanz, funkeln: Deckkraft (funkeln auch Maßstab); dunst: Versatz dx, Deckkraft, Breite. sand: Sandtreiben (Canvas), zwei
-// Tiefen [Anzahl, Länge von bis, Breite, Tempo px/s, Deckkraft-Höhepunkt, Farbe], Richtung dir Grad (zeigt nach rechts oben).
+// Tiefen (Körner), Richtung dir Grad (zeigt nach rechts oben).
 // Handy (compact) und reduced motion: kein Sandtreiben; reduced: Figuren in Grundstellung, Sterne und Dunst aus.
 export const CARAVAN_MOTION = {
   wedel: { deg: 1.6, period: 4.2 },
@@ -1018,11 +1018,33 @@ export const CARAVAN_MOTION = {
   glanz: { alpha: [0.1, 1], period: 3 },
   funkeln: { alpha: [0.25, 1], scale: [0.7, 1.15], period: 2.4 },
   dunst: { dx: 14, alpha: [0.2, 0.55], scaleX: 1.5, period: 8 },
+  lightAlpha: 0.28, // Lichtkreise der Laternen sehr dezent (Mensch 21.12.: störten die Sicht)
+  // Sandsturm (Mensch 21.12.): alle period s zieht er ab start s für length s durch (sanft ein und aus, sin²): Nebel haze-fach
+  // dichter, Körner dichter, schneller (drift) und mit Schweif, dazu ein warmer Schleier tint (Deckkraft) über dem Bild
+  storm: {
+    period: 50, start: 10, length: 16, haze: 2.6, grains: 0.55, drift: 2.2, trail: 2.5, tint: 0.24, tintColor: '226, 150, 84',
+    // Feinsand: im Sturm kommen viele winzige Körner dazu (Anzahl wächst mit der Stärke), fast waagerecht und sehr schnell;
+    // Sandschwaden: breite, flache, schnelle Nebelbänder fegen durchs Bild (n, Radius, Tempo px/s, Deckkraft)
+    fine: { n: 900, size: [0.5, 1.1], speed: 340, dir: -14, wobble: 16, alpha: 0.75, color: '#ffdca0' },
+    sheets: { n: 7, radius: [320, 520], flat: 0.22, speed: 220, alpha: 0.34 },
+  },
+  // Aufklaren (Mensch 21.12.): nach dem Sturm (start s, alle period s, length s lang, sanft ein und aus) lichtet sich der Dunst
+  // um amount (Anteil): Schleier und Nebelschwaden werden dünn, die Wüste ist kurz klar zu sehen
+  clear: { period: 50, start: 36, length: 12, amount: 0.85 },
+  // Sandnebel: weiche Schwaden (Radius px, Höhe als Anteil), treiben mit dem Wind und atmen mit den Böen (gust von sand)
+  haze: {
+    n: 20, radius: [150, 300], flat: 0.5, speed: 14, alpha: 0.3, color: '255, 226, 168',
+    // dauerhafter Dunstschleier (Wüstenluft, Mensch 21.12.): oben (Ferne) dichter als unten, auch auf dem Handy und bei reduced motion
+    veil: { top: 0.2, bottom: 0.05, color: '255, 222, 170' },
+  },
   sand: {
-    dir: -36,
+    // Körner (kleine Punkte, kein Strich) treiben mit dem Wind nach rechts oben, wackeln leicht und werden von Böen
+    // (gust: Periode s, wandert über die Breite) dichter und dünner. size = Radius px, wobble = Querschwingung px
+    dir: -30, gust: 7,
     layers: [
-      { n: 14, len: [8, 14], width: 1.4, speed: 14, alpha: 0.5, color: '#fff0c8' },
-      { n: 8, len: [14, 26], width: 1.8, speed: 30, alpha: 0.6, color: '#ffe9a8' },
+      { n: 220, size: [0.45, 0.9], speed: 40, alpha: 0.5, wobble: 5, color: '#ffe3a8' },
+      { n: 110, size: [0.7, 1.3], speed: 75, alpha: 0.6, wobble: 8, color: '#fff0c8' },
+      { n: 40, size: [1.0, 1.8], speed: 120, alpha: 0.5, wobble: 10, color: '#f5b565' },
     ],
   },
 };

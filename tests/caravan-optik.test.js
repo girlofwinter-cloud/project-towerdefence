@@ -62,18 +62,41 @@ test('B-387 Bewegung: Grundstellung bei reduced motion, Sterne und Dunst aus, Pe
   }
 });
 
+test('B-387 Sandsturm: ruhig vor dem Start, Höhepunkt in der Mitte, kehrt jede Periode wieder, Werte 0..1', async () => {
+  const { stormLevel } = await import('../src/painted-caravan.js');
+  const S = { start: 10, length: 16, period: 50 };
+  assert.equal(stormLevel(0), 0);
+  assert.equal(stormLevel(S.start + S.length + 1), 0);
+  assert.ok(Math.abs(stormLevel(S.start + S.length / 2) - 1) < 1e-9);
+  assert.ok(Math.abs(stormLevel(S.start + S.length / 2 + S.period) - 1) < 1e-9);
+  for (let t = 0; t < 120; t += 0.7) assert.ok(stormLevel(t) >= 0 && stormLevel(t) <= 1);
+  const m = mockCtx();
+  drawCaravanMotion(m.ctx, S.start + S.length / 2, false, false);
+  assert.equal(m.depth, 0);
+  assert.ok(m.counts.stroke > 0 && m.counts.fillRect > 0, 'Sturm zeichnet Schweife und Schleier');
+});
+
+test('B-387 Aufklaren: nach dem Sturm, Dunst dünn auf Höhepunkt, sonst unverändert', async () => {
+  const { clearLevel, stormLevel } = await import('../src/painted-caravan.js');
+  assert.equal(clearLevel(0), 0);
+  assert.ok(Math.abs(clearLevel(36 + 6) - 1) < 1e-9);
+  assert.equal(clearLevel(36 + 12 + 1), 0);
+  assert.ok(Math.abs(clearLevel(42 + 50) - 1) < 1e-9);
+  for (let t = 0; t < 200; t += 0.5) assert.ok(stormLevel(t) === 0 || clearLevel(t) === 0, `Sturm und Aufklaren nie zugleich (${t})`);
+});
+
 test('B-387 Zeichnen auf Mock-Canvas ohne Fehler (normal, reduced, Handy), save und restore im Gleichgewicht', () => {
   for (const [reduced, compact] of [[false, false], [true, false], [false, true]]) {
     const m = mockCtx();
     drawCaravanMotion(m.ctx, 2.5, reduced, compact);
     assert.equal(m.depth, 0);
     assert.ok(m.counts.fill > 0 || m.counts.stroke > 0);
-    if (reduced || compact) assert.ok(!m.counts.lineTo || m.counts.lineTo > 0); // Sandtreiben nur ohne reduced und compact
   }
   const full = mockCtx(), none = mockCtx();
   drawCaravanMotion(full.ctx, 2.5, false, false);
   drawCaravanMotion(none.ctx, 2.5, false, true);
-  assert.ok((full.counts.lineTo || 0) > (none.counts.lineTo || 0), 'Sandtreiben nur auf dem Desktop');
+  assert.ok((full.counts.arc || 0) > (none.counts.arc || 0), 'Sandtreiben nur auf dem Desktop');
+  assert.ok((full.counts.createRadialGradient || 0) >= 10 && !none.counts.createRadialGradient, 'Sandnebel nur auf dem Desktop');
 });
 
 test('B-387 Fahnen-Kachel passt zur gemalten Fahne, Fahne nicht auf einem Hindernis', async () => {
