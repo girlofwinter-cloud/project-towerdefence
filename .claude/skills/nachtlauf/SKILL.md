@@ -33,7 +33,7 @@ Du bist der **Orchestrator**, allein und ohne Menschen. Niemand beantwortet Rüc
 ## 1. Schichten wählen (in dieser Reihenfolge)
 1. **Design** (Claude), wenn eine Entscheidung `ausarbeiten` (oder `ändern: …` zu einem ausgearbeiteten Entwurf) offen ist.
 2. **Bau** (Codex, und Claude für `Bearbeiter: claude`), wenn es Arbeit gibt: Entscheidung `einbauen` zu einem abgenommenen Entwurf, oder Backlog-Einträge mit `Status: offen` **und** `Nacht: ja` unterhalb der Linie `---` (`grep -n "^### \|Status\|Nacht:\|Bearbeiter" docs/BACKLOG.md`). Nur diese, nie andere.
-3. **Features** (Claude, Schicht 2b), wenn `Nacht-Vorschlag: offen` unter 5 liegt. Danach **Auto-Freigabe** (2d), wenn der Vorrat leer ist. Pflege (2c) montags groß, sonst klein.
+3. **Features** (Claude, Schicht 2b), wenn `Nacht-Vorschlag: offen` unter 5 liegt. Danach **Auto-Freigabe** (2d), jede Nacht (Dauerfreigabe). Pflege (2c) montags groß, sonst klein.
 4. **Ideen** (Claude), wenn im Abschnitt "Konzepte ohne Entscheidung" weniger als 4 Konzepte stehen (sonst kommt der Mensch nicht hinterher: auslassen und melden).
 
 Claude setzt außerdem Entscheidungen um: `stoppen: B-<nr>` (Auto-Freigabe zurücknehmen), `freigeben: B-<nr>` (nach `docs/BACKLOG.md`), `verwerfen: B-<nr>` und `streichen: B-<nr>` (nach Archiv, siehe 2b und 2c). Danach räumt er auf: `einbauen`-Entscheidungen, zu denen ein Codex-PR existiert, kommen mit PR-Nummer nach "Erledigt". Codex prüft vor einem `einbauen`, ob schon ein offener PR dafür existiert (dann überspringen).
@@ -61,10 +61,10 @@ Ziel: Der Mensch findet morgens 3 bis 5 **bauklare** Vorschläge und gibt mit ei
    - `- Nacht-Vorschlag: offen`
 5. In `docs/NACHT.md` unter "Vorschläge ohne Entscheidung" je Vorschlag eine Zeile (ID, Titel, `Nacht-geeignet`). Bei jeder Entscheidung wird in IDEEN die Zeile `Nacht-Vorschlag: offen` zu `Nacht-Vorschlag: entschieden` (sonst zählt sie weiter). Entscheidung des Menschen: `- freigeben: B-<nr>` (kommt mit `Status: offen` und, wenn geeignet, `Nacht: ja` nach `docs/BACKLOG.md`) oder `- verwerfen: B-<nr>` (Eintrag in IDEEN auf `abgelehnt`, mit Grund).
 
-## 2d. Auto-Freigabe bei leerem Vorrat (Mensch 19.12.: "ideator gibt selbst Einträge frei, Claude und Codex arbeiten sie ab")
-Läuft nach 2b, wenn der Vorrat leer ist. Ziel: Die Maschine hat immer etwas zu tun, ohne dass der Mensch jeden Eintrag abnimmt. **Das Tor ist mechanisch, nicht Geschmack:**
+## 2d. Auto-Freigabe (Mensch 19.12. bei leerem Vorrat, 20.12. Dauerfreigabe auch bei vollem Vorrat: "ideator gibt selbst Einträge frei, Claude und Codex arbeiten sie ab")
+Läuft nach 2b, in jeder Nacht. Ziel: Die Maschine hat immer etwas zu tun, ohne dass der Mensch jeden Eintrag abnimmt. **Das Tor ist mechanisch, nicht Geschmack:**
 1. **Schalter:** `docs/NACHT.md` enthält nicht `Auto-Freigabe: aus`.
-2. **Vorrat leer:** In `docs/BACKLOG.md` gibt es unterhalb der Linie `---` keinen Eintrag mit `Status: offen` und `Nacht: ja` (Formatbeispiel im Kopf zählt nicht).
+2. **Vorrat:** Er muss nicht leer sein (Mensch 20.12., Dauerfreigabe in `docs/NACHT.md`). Gibt es unterhalb der Linie `---` schon 3 oder mehr Einträge mit `Status: offen` und `Nacht: ja`, wird nichts neu freigegeben (Formatbeispiel im Kopf zählt nicht).
 3. **Nicht stauen:** Offene PRs mit Branch `agent/nacht-*` oder `agent/auto-*` per REST zählen (`gh api "repos/girlofwinter-cloud/project-towerdefence/pulls?state=open&per_page=50"`). Vier oder mehr: nichts freigeben, melden.
 4. **Kandidaten:** Einträge in `docs/IDEEN.md` mit `Nacht-geeignet: ja` und `Nacht-Vorschlag: offen`, höchstens 14 Tage alt. Belege (`Gibt es schon / Fehlt`) vor der Freigabe **erneut per grep** prüfen.
 5. **Tor (alles muss stimmen, sonst bleibt der Eintrag Vorschlag für den Menschen):**
