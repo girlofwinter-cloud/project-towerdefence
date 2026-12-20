@@ -1827,6 +1827,8 @@ npm test: 1187 grün.
 - Export `docs/design/export/alte-welt/`, Bauvorlage `elemente/Start-Alte-Welt.md`, Index 2l-3; noch kein Einbau.
 - Lehre: Scratchpad wird beim Neustart geleert; Entwürfe sofort sichern (Codex-Stand per Protokoll wiederhergestellt, Claude-Quellen verloren).
 
+### 20.12. Story-Brief Akt III
+- Rolle orchestrator: `briefs/akt-3-story.md` mit Ablauf und 13 Tafeltexten (Alva, Karawanenführerin, Oger-König, Orogas), Status zur Freigabe.
 ### 20.12. Brief Akt III: Nyktar und neue Gegner
 - Rolle orchestrator: /grillme, Brief `briefs/akt-3-nyktar.md`, Idee B-384.
 - Endboss Nyktar (Gott der Nacht, versöhnt), Bote Hermion, 5 neue Gegner, Plünderer entfallen.
