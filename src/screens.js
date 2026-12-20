@@ -410,7 +410,7 @@ export function mountStartScreen(root, opts) {
 
   const syncLevel = () => {
     const on = isAtlas();
-    if (!on && island && !island.places.some((p) => p.id === selected)) selected = world.next ?? island.places[0].id;
+    if (!on && island && !island.places.some((p) => p.id === selected)) { selected = world.next ?? island.places[0].id; mark(); }
     atlas.show(on);
     root.classList.toggle('on-atlas', on);
     const label = on ? 'Zur Insel' : 'Karte der Welten';
