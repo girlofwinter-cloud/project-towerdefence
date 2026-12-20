@@ -193,7 +193,8 @@ export function mountWorldsAtlas(root, { tools, onBack, onContinue, onWorld, onS
     plane.style.width = `${A.viewBox[2] * scale}px`;
     plane.style.height = `${A.viewBox[3] * scale}px`;
   };
-  new ResizeObserver(fit).observe(map);
+  if (typeof ResizeObserver === 'function') new ResizeObserver(fit).observe(map);
+  else window.addEventListener('resize', fit); // ältere Browser ohne ResizeObserver
   back.addEventListener('click', onBack);
   next.addEventListener('click', onContinue);
 
