@@ -1,0 +1,94 @@
+{
+ "_info": "Animationswerte Akt-III-Gegner. Zeiten in s, Strecken in Kacheln (Kachel 40 Spiel-px), Winkel in Grad. Dauern von Stein, Abklingzeit, Lichtradius sind Platzhalter bis zum Spieltest des Menschen.",
+ "shade": {
+  "bobPx": 2,
+  "bobS": 0.7,
+  "tiltDeg": 2,
+  "twinkleS": 1.6,
+  "eyePulseS": 2.4,
+  "deathS": 0.5,
+  "deathStars": 5,
+  "deathRisePx": 14
+ },
+ "strider": {
+  "bobPx": 1.5,
+  "bobS": 0.3,
+  "lightRadiusTiles": 2,
+  "litFadeS": 0.25,
+  "hiddenSparkleS": 1.8,
+  "hiddenAlpha": 0.7,
+  "targetRing": {
+   "rPx": 13,
+   "dash": [
+    4,
+    3
+   ],
+   "strokePx": 1.5
+  }
+ },
+ "golem": {
+  "toStoneS": 0.15,
+  "stoneHoldS": 1.2,
+  "thawS": 0.2,
+  "hitFlashS": 0.08,
+  "dustPuffs": 4,
+  "damageTakenWhileStone": "kaum (Spieltest)"
+ },
+ "rune": {
+  "hoverPx": 3,
+  "hoverHz": 1.4,
+  "orbitS": 4,
+  "windupS": 0.12,
+  "dashS": 0.18,
+  "landS": 0.15,
+  "jumpTiles": 2,
+  "cooldownS": 3,
+  "cooldownDim": 0.5,
+  "ringTiles": [
+   0.2,
+   0.6
+  ],
+  "ringLifeS": 0.3
+ },
+ "harpy": {
+  "flapS": 0.28,
+  "bobPx": 4,
+  "flyHeightPx": 17,
+  "loadScale": 0.6,
+  "loadSwayDeg": 6,
+  "loadSwayS": 0.9,
+  "dropS": 0.5,
+  "dropArcPx": 18,
+  "squashS": 0.12,
+  "tumbleDeg": 40,
+  "tumbleS": 0.4
+ },
+ "nyktar": {
+  "breatheS": 2.2,
+  "bossScale": 1,
+  "closeFistS": 0.3,
+  "orbFlightS": 0.6,
+  "snuffS": 0.2,
+  "snuffHoldS": 3,
+  "relightS": 0.3,
+  "badgeRPx": 8,
+  "towerDarkAlpha": 0.45,
+  "smokeRisePx": 14
+ },
+ "lantern": {
+  "lightRadiusTiles": 2,
+  "fill": [
+   "rgba(255,226,150,.10)",
+   "rgba(255,226,150,.12)"
+  ],
+  "innerRatio": 0.62,
+  "ring": {
+   "dash": [
+    7,
+    6
+   ],
+   "strokePx": 2,
+   "color": "rgba(255,236,180,.7)"
+  }
+ }
+}

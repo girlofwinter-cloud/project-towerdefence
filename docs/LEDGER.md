@@ -1847,3 +1847,7 @@ npm test: 1187 grün.
 
 ## 20.12.2026 · orchestrator · Akt III: bekannte Gegner gemischt
 - Briefe akt-3-nyktar.md und gegner-akt-3.md: bekannte Gegner in Wellen gemischt, Farben hell/dunkel.
+
+## 20.12.2026 · designer · Gegner Akt III (B-385)
+- 6 Bauvorlagen Gegner-* und SVGs in docs/design/export/gegner-akt3/, Index ergänzt; 2 Runden (hell/dunkel gemischt).
+- Entwurf abgenommen; nächster Schritt Einbau Karawanenrast (Testserver).
