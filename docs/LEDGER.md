@@ -1794,3 +1794,8 @@ npm test: 1187 grün.
 - Medaillen-Zähler und Tagesserie wandern aus dem Kopf in die untere Leiste (flach ins Holz eingelassen, ohne Rahmen, ohne "Siegel ✔"); Stand steckt im Siegelbild und Tooltip.
 - Handy quer: Leiste voll, Anzeigen bleiben oben rechts (nur Siegel und Zahl).
 - Tests: npm test und e2e screens/layout/handy grün. Nur Optik, keine Logik.
+
+## Tageskarte kleiner (20.12.)
+- Karte "Heute" am Desktop 460 -> 320 px, Schrift/Abzeichen/Siegel kleiner (DAILY_CARD nur Desktop-Werte).
+- Klick außerhalb schließt die Karte (pointerdown auf #start-screen, Chip ausgenommen).
+- npm test grün, nur Optik/Bedienung, kein Spiel-Logik-Eingriff.

@@ -90,6 +90,11 @@ export function mountDailyCard(root, opts) {
     el.querySelector('.dc-close').addEventListener('click', () => { el.hidden = true; });
   }
 
+  // Klick/Tipp außerhalb der Karte schließt sie (der Chip öffnet sie selbst, also ausnehmen)
+  root.addEventListener?.('pointerdown', (e) => {
+    if (!el.hidden && !el.contains(e.target) && !chip.contains(e.target)) el.hidden = true;
+  });
+
   const this_ = {
     refreshChip,
     // Vom Chip: immer öffnen, auch mehrfach pro Sitzung
