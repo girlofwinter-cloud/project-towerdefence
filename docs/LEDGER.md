@@ -1804,3 +1804,7 @@ npm test: 1187 grün.
 - Insel zeigt nur den Hauptweg: Bonus-/Event-Karten (Weihnachtsdorf, Grand-Prix-Ring, Manta Bay), freie „?“-Plätze und alle Gebietsnamen entfernt.
 - Bonus-Karten öffnen ihre Tafel direkt auf der Karte der Welten (zentriert, Klick daneben schließt).
 - Tests angepasst (Absicht geändert): insel-optik (Namen: keine mehr), e2e screens/handy/albtraum/insel-optik und Helfer `selectSpecial` in tile.mjs. Keine Prüfung abgeschwächt, nur Ort der Bonus-Karten verschoben.
+
+### 20.12. Weltkarte: leere Inseln und Sackgassen-Wege entfernt
+- Szene (Export `weltkarte-scene.svg`, Generator neu gelaufen): 9 Zierinseln ohne Karte raus (Pirateninsel-Sand bleibt), 3 Sandwege ohne Ziel raus
+- Reine Optik, `npm test` grün (1296), kein e2e lokal gelaufen
