@@ -1831,3 +1831,9 @@ npm test: 1187 grün.
 - Entdecktes Siegel öffnet die Insel aus Export 2l-3 mit 27 Animationen und Standbild bei reduzierter Bewegung.
 - Sechs gesperrte Orte, Karawanenrast ohne Wolke mit „Bald spielbar“. Götterberg mit versetzter Wolkenbank aus dem Export.
 - Unit-Lauf: 1297 grün, zwei Server-Tests durch Sandbox blockiert. Browserprüfung offen.
+### 20.12. Story-Brief Akt III
+- Rolle orchestrator: `briefs/akt-3-story.md` mit Ablauf und 13 Tafeltexten (Alva, Karawanenführerin, Oger-König, Orogas), Status zur Freigabe.
+### 20.12. Brief Akt III: Nyktar und neue Gegner
+- Rolle orchestrator: /grillme, Brief `briefs/akt-3-nyktar.md`, Idee B-384.
+- Endboss Nyktar (Gott der Nacht, versöhnt), Bote Hermion, 5 neue Gegner, Plünderer entfallen.
+- Nur Doku, kein Code.
