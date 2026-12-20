@@ -91,3 +91,45 @@ Erledigte Einträge (`fertig`) liegen in `docs/archiv/BACKLOG-fertig.md`.
   - Schlüsselgleichheit `de`/`en`; jede Tafel nur einmal automatisch, wie bisher; deutsche Texte unverändert.
   - Längste englische Tafel bei 667x375 lesbar (e2e).
   - Danach B-338 in IDEEN auf `fertig` (Rest: Audio-Sprecher/Store-Texte offen, nicht Teil dieser Einträge).
+
+### B-371: Pfad A und B bei Stufe 3 angleichen (Messung 20.12., Entscheidung Mensch offen)
+- Status: offen
+- Aufwand: M
+- Idee: Schwacher Spieler (ohne Fähigkeiten, 10 Karten × 3 Seeds, Skript, ungemessen als Spieltest): Pfad A überall 12/30 Siege, Pfad B überall 25/30. Wer auf Stufe 3 A wählt, spielt klar schwächer. A anheben oder B zurücknehmen, damit beide eine echte Wahl sind. Zuerst B-372 bis B-374, dann hier den Rest messen.
+- Akzeptanzkriterien:
+  - Messung mit dem Skript vorher/nachher im PR (Siege A überall, B überall, je Turm B allein); Ziel: Abstand A zu B klein, kein Turm mit B allein deutlich über den anderen
+  - Werte nur in `src/config.js`; Tests nach Regel 2, Spiel-Logik-Änderungen entscheidet der Mensch
+  - Spieltest des Menschen ist Maßstab
+
+### B-372: Giftmeister (Pfeil B) weiter abschwächen oder Pfad A stärken
+- Status: offen
+- Aufwand: S
+- Idee: Giftmeister allein hebt den schwachen Spieler von 12 auf 24/30 Siege (stärkster B-Pfad); auf coast, pirates und xmas entscheidet er allein über Sieg oder Niederlage, trotz Commit `ac5b80e`. Hebel: Sockel Stufe 3 (4), Deckel je Gegner (3,5 %/s), Prozentschaden gegen Trolle. Alternativ Pfeil A eine eigene Aufgabe geben (z. B. Flitzer-Jagd).
+- Akzeptanzkriterien:
+  - Giftmeister liegt nach Messung nicht mehr deutlich über Kanone B und Scharfschütze B (Skript, schwacher Spieler)
+  - Werte nur in `src/config.js`
+
+### B-373: Kettenblitz (Blitz B) wieder wählbar machen
+- Status: offen
+- Aufwand: S
+- Idee: Einziger B-Pfad, der schlechter ist als A (8/30 gegen 12/30 Siege; verliert auf mine, manta, pirates, xmas, coast). Commit `a3f92cf` hat ihn gedrückt, vermutlich zu weit. Teilweise zurücknehmen oder dem Pfad einen Einsatz geben, den A nicht hat (z. B. Bonus gegen Gruppen).
+- Akzeptanzkriterien:
+  - Blitz B liegt nach Messung mindestens gleichauf mit Blitz A und unter Giftmeister
+  - Werte nur in `src/config.js`; Mensch entscheidet, ob Rücknahme oder neue Rolle
+
+### B-374: Scharfschütze bekommt eine eigene Rolle (Mechanik, Mensch entscheidet)
+- Status: offen
+- Aufwand: M
+- Idee: Ohne Scharfschütze gewinnt das Skript öfter (15/30 gegen 12/30 mit) und auf 9 von 11 Karten gleich. Rolle suchen, z. B. mehr Schaden gegen Troll und Boss (Troll verursacht 132 von rund 184 Lebensverlusten), eventuell Boss-Eigenschaft (Schild nur für Scharfschütze durchschlagbar). Vorher `/grillme`, da neue Mechanik.
+- Akzeptanzkriterien:
+  - Brief in `docs/design/briefs/` nach `/grillme`
+  - danach Umsetzung mit Test; Messung: ohne Scharfschütze spürbar schlechter auf Karten mit Trollen und Boss
+
+### B-375: Sondergegner-Effekte spürbar machen (Messung 20.12., Entscheidung Mensch offen)
+- Status: offen
+- Aufwand: M
+- Idee: Messung (Skript, schwacher Spieler, 11 Karten × 3 Seeds, ungemessen als Spieltest): Schaltet man den Effekt ab, ändert sich bei Magier, Irrlicht, Panzerkäfer und Totengräber nichts, bei Glutling, Klagegeist, Nekromantin und Schildträger kaum (2 bis 6 von 364 Verlustpunkten). Nur die Schamanen-Heilung wirkt (ohne sie 17/33 statt 15/33 Siege). Den Lebensverlust verursacht fast nur der Troll (132 von rund 184). Effekte verstärken, nicht neue Gegner bauen. Vorschläge: Magier Schutz 5 % anheben, Irrlicht weicht jedem 2. Geschoss aus (dodgeEvery 3 → 2), Panzerkäfer mehr Schalenschichten, Klagegeist längere Lähmung (1,5 → 2,5 s) bei kürzerem Intervall, Totengräber mehr Skelette und schwerer zu töten, Nekromantin Skelette früher/schneller. Jeder Sondergegner bekommt eine eigene Gegenwehr (Irrlicht: schnelle Geschosse, Klagegeist: Fernwaffe, Käfer: viele schwache Treffer), passend zu B-374. Schamane prüfen: wirkt als Einziger, ist er zu stark?
+- Akzeptanzkriterien:
+  - Je Gegner Messung vorher/nachher im PR (Effekt aus gegen an): Effekt ändert Siege oder Verlust spürbar, ohne dass eine Karte unschaffbar wird
+  - Werte nur in `src/config.js`; Tests nach Regel 2, Spiel-Logik und Balancing entscheidet der Mensch
+  - Spieltest des Menschen ist Maßstab; eventuell als Block mit B-374

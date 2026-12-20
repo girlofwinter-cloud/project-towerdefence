@@ -1712,3 +1712,8 @@ npm test: 1187 grün.
 ## Totengräber stärker (20.12.)
 - Branch agent/totengraeber-staerker: HP 200, Schaufel-Schild walkGuard 0,4 (config.js, game.js damage()).
 - Test in tests/game-digger.test.js; npm test grün. Balancing entscheidet der Mensch im Spieltest.
+
+## 20.12. Balancing-Messung (Skript)
+- Sim über 11 Karten, schwacher und starker Spieler, 3 Seeds; Pfad B überall 25/30 Siege gegen A 12/30; Troll = 132 von ca. 184 Lebensverlusten
+- Backlog B-371 bis B-374 angelegt (Pfade angleichen, Giftmeister, Kettenblitz, Scharfschütze); Code unverändert
+- Effekt-Messung Sondergegner (Effekt aus gegen an): nur Schamane wirkt; Backlog B-375 angelegt, Code unverändert
