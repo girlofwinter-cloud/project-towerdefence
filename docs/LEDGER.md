@@ -1767,3 +1767,7 @@ npm test: 1187 grün.
 
 ## 20.12.2026 – B-381 geteilt
 - B-381 in B-381a (Gerüst, claude, M) und B-381b (Optik, claude, M) geteilt; B-382 (codex) braucht nur B-381a und läuft parallel zu B-381b in eigener Datei. Zustandstests von B-383 nach B-381a vorgezogen. Nur Doku, Aufteilung ungemessen.
+
+## 20.12.2026 – Insel-Ansicht: Rahmen, Leiste, Event-Schild
+- Rahmenlücken hinter den Ecken behoben (Clip vor Verschiebung in `drawWorldFrame`); Rahmen endet über der Leiste, Leiste läuft über die volle Breite wie auf der Karte der Welten (nur Desktop, Handy unverändert); Event-Schild "Weihnachtsdorf" nach Abschluss wieder lesbar.
+- Kein neuer Test: reine Optik; `npm test` und e2e (insel-optik, screens, seitenebene, handy) grün. Nicht reproduziert: überlagerte Knöpfe unten links aus dem Nutzer-Screenshot.
