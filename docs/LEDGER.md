@@ -1708,3 +1708,7 @@ npm test: 1187 grün.
 
 ## 2026-12-20 · B-362 ins Archiv (orchestrator)
 - B-362 (Stufe 3 mit Pfadwahl, PR #421 gemergt) von `docs/BACKLOG.md` nach `docs/archiv/BACKLOG-fertig.md` verschoben, Status fertig. Nur Doku, keine Tests nötig.
+
+## Totengräber stärker (20.12.)
+- Branch agent/totengraeber-staerker: HP 200, Schaufel-Schild walkGuard 0,4 (config.js, game.js damage()).
+- Test in tests/game-digger.test.js; npm test grün. Balancing entscheidet der Mensch im Spieltest.
