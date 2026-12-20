@@ -1747,3 +1747,6 @@ npm test: 1187 grün.
 ### 20.12.2026 · designer · Weltebenen Nachträge
 - Leiste: Knopf "Karte der Welten" (Icon aus Codex-Variante) / "Zur Insel" auf der Welten-Ebene, Überblendung 280 ms; Akt II: Lindenreich-Miniatur und Specials in Nachtfassung.
 - Nur Bauvorlage `elemente/Start-Weltebenen.md` aktualisiert, kein Code.
+
+### 20.12.2026 · orchestrator · Weltebenen Einbau als Ideen
+- B-381 (Insel), B-382 (Welten-Ebene), B-383 (Tests) als `vorschlag` in `docs/IDEEN.md`; Freigabe durch den Menschen. Nur Doku.
