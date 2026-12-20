@@ -1841,3 +1841,6 @@ npm test: 1187 grün.
 ## 20.12.2026 · orchestrator · /grillme Gegner Akt III
 - Brief gegner-akt-3.md, Idee B-385; Fähigkeiten der 4 Gegner geklärt, Look nachtblau.
 - Nächster Schritt: /design Gegner.
+
+## 20.12.2026 · orchestrator · Backlog aufgeräumt
+- B-381a/b, B-382, B-383 nach Archiv (fertig, PR #453); B-372, B-373 Bearbeiter codex.
