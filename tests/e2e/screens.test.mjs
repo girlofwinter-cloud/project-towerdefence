@@ -6,7 +6,7 @@ import { createRequire } from 'node:module';
 import { createServer } from '../../scripts/serve.mjs';
 import { PROGRESS_KEY, START_LIVES, MAX_WAVES, MAPS, WORLD_ROUTE, maxWavesFor } from '../../src/config.js';
 import { MAP_ORDER, nightmareRoute } from '../../src/progress.js';
-import { enterGame, openSheet, selectMap } from './tile.mjs';
+import { openIsland, enterGame, openSheet, selectMap } from './tile.mjs';
 
 const [M0, M1] = MAP_ORDER;
 const require = createRequire(import.meta.url);
@@ -38,7 +38,7 @@ async function open(viewport = { width: 1280, height: 800 }, progress = null, op
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
   await page.goto(url);
   if (card) await openSheet(page);
-  else await page.waitForSelector('#start-screen:not([hidden]) .world-place.current');
+  else if (!await page.locator('#world-story:not([hidden])').count()) await openIsland(page);
   return { ctx, page, errors };
 }
 const game = (page) => page.evaluate(() => { const s = window.__game(); return { mapId: s.mapId, wave: s.wave, status: s.status, mode: s.mode }; });
@@ -86,6 +86,8 @@ test('B-311c Start: alle Orte, HUD verborgen, Ton erreichbar, Esc schließt das 
   assert.equal(await page.locator('#sound').isVisible(), true, 'Ton bleibt erreichbar');
   await page.keyboard.press('Escape');
   assert.equal(await shown(page), true, 'Startbild bleibt');
+  await openIsland(page);
+  await page.locator('.world-place.current').focus();
   await page.keyboard.press(' '); // öffnet die Tafel
   await page.waitForSelector('#world-card:not([hidden]) .book-play');
   assert.equal(await text(page, '#world-card-name'), MAPS[M0].name);
@@ -168,6 +170,7 @@ for (const [width, height] of [[1280, 800], [844, 390]]) {
       else await dialog.locator('button').last().click();
     }
     assert.equal(await dialog.isVisible(), false);
+    await openIsland(page);
     assert.equal(await page.locator('.world-acts [data-act="2"]').getAttribute('aria-checked'), 'true');
     assert.equal(await page.locator(`${place(NIGHT[0])}.st-locked`).count(), 0);
     assert.equal(await page.locator(`${place(NIGHT[1])}.st-locked`).count(), 1);
@@ -178,7 +181,7 @@ for (const [width, height] of [[1280, 800], [844, 390]]) {
     await page.click('.world-acts [data-act="1"]');
     await page.click('.world-acts [data-act="2"]');
     await page.reload();
-    await page.waitForSelector('#start-screen:not([hidden]) .world-place.current');
+    await openIsland(page);
     assert.equal(await dialog.isVisible(), false, 'Szene erscheint nach Neuladen nicht erneut');
     assert.equal(await page.locator('.world-acts [data-act="2"]').isVisible(), true);
     assert.deepEqual(errors, []);
@@ -336,8 +339,8 @@ test('Story-Tafel: Klick in die Sprachbox lässt sie offen, Klick daneben schlie
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
   const page = await ctx.newPage();
   await page.goto(`${url}?geschichte`);
-  await page.waitForSelector('#start-screen:not([hidden])');
-  await page.click(`#start-screen [data-map="${M0}"]`);
+  await openIsland(page);
+  await page.click(place(M0));
   assert.doesNotMatch(await page.locator('#start-screen').innerText(), /undefined/);
   await page.click('#start-screen .book-play');
   const story = page.locator('#world-story');

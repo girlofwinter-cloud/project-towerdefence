@@ -109,10 +109,13 @@ export function worldBadges(progress, { allOpen = false } = {}) {
 // Lage im Fenster: Maßstab auf der sicheren Zone, Szene mittig. Bildschirm-px = x(Szene-x), y(Szene-y).
 export function worldLayout(w, h) {
   const V = WORLD_VIEW;
-  const compact = h <= V.phoneMaxH;
+  const compact = h <= V.phoneMaxH || (w <= V.portraitMaxW && w < h);
   const size = compact ? (w <= V.kleinMaxW ? 'klein' : 'quer') : w >= V.xlMinW && h >= V.xlMinH ? 'xl' : w >= V.breitMinW ? 'breit' : 'desktop';
   // B-381b: Karte liegt im Rahmen und über der Leiste; Maßstab und Mitte nach Bauvorlage Start-Weltebenen
-  const F = WORLD_INSEL.devices[size];
+  const device = WORLD_INSEL.devices[size];
+  const stacked = w <= (compact ? WORLD_INSEL.stackedMaxW : WORLD_INSEL.stackedDesktopMaxW);
+  const button = compact || stacked ? WORLD_INSEL.devices.klein.leiste : device.leiste - 8;
+  const F = stacked ? { ...device, leiste: 2 * button } : device;
   const rw = w - 2 * F.rahmen, rh = h - 2 * F.rahmen - F.leiste - F.luecke;
   // Bauvorlage: s = max(min(Rw/1600, Rh/1000), Rw/2400, Rh/1200); bei 844x390 schnitte das 3 px der sicheren Zone ab (Test verlangt sie ganz), daher nur min()
   const s = Math.min(rw / V.safe[0], rh / V.safe[1]);
@@ -126,7 +129,7 @@ export function worldLayout(w, h) {
   };
   // unterer Rand der Karte: darunter liegt die Leiste
   const floor = h - F.rahmen - F.leiste - F.luecke;
-  return { w, h, s, tx, ty, size, compact, k, card: V.sizes[size].card, chrome, frame: F, floor, x: (u) => tx + u * s, y: (v) => ty + (v + V.yOff) * s };
+  return { w, h, s, tx, ty, size, compact, stacked, button, k, card: V.sizes[size].card, chrome, frame: F, floor, x: (u) => tx + u * s, y: (v) => ty + (v + V.yOff) * s };
 }
 
 // Treffer-Kasten eines Orts: Oberkante über der Miniatur, Unterkante = Unterkante der Plakette

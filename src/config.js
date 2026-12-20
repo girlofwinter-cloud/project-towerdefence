@@ -2062,9 +2062,9 @@ export const WORLD_LEVELS = { views: ['insel', 'welten'], defaultView: 'insel', 
 export const WORLDS_ATLAS = {
   worlds: [
     { id: WORLD_LEVELS.defaultWorld, name: 'Das Lindenreich', seal: 'insel', acts: [1, 2], route: WORLD_ROUTE,
-      at: [400, 700], compactAt: [310, 330], titleAt: [815, 225] },
+      at: [400, 700], compactAt: [310, 330], portraitAt: [650, 735], titleAt: [815, 225] },
     { id: 'alte-welt', name: 'Die Alte Welt', unknown: 'Unbekanntes Land', seal: 'akt3', acts: [3], route: [],
-      at: [2000, 700], compactAt: [2080, 520], titleAt: [1670, 210] },
+      at: [2000, 700], compactAt: [2080, 520], portraitAt: [1750, 735], titleAt: [1670, 210] },
   ],
   specials: {
     xmas: { at: [573, 770], scale: 0.82, plaqueY: 52, compactX: -140 },
@@ -2076,8 +2076,8 @@ export const WORLDS_ATLAS = {
   labels: { sea: ['Südmeer', 1260, 980], lake: ['Lindensee', 840, 575] },
   fadeMs: 280, tap: 44, specialHitRise: 35,
   display: {
-    compact: { frame: 4, bar: 44, gap: 4 }, desktop: { frame: 16, bar: 52, gap: 6 },
-    breit: { frame: 20, bar: 60, gap: 8 }, xl: { frame: 26, bar: 68, gap: 10 },
+    compact: { frame: 4, gap: 4 }, desktop: { frame: 16, gap: 6 },
+    breit: { frame: 20, gap: 8 }, xl: { frame: 26, gap: 10 },
   },
   nightWash: 'rgba(38,28,92,0.26)', sea: '#83afa6', nightSea: '#6b8993',
   lockedFilter: 'saturate(.3) sepia(.55)', labelGap: 6,
@@ -2090,6 +2090,7 @@ export const CONTINUE_LABEL = { next: 'Weiterspielen', collect: 'Sterne sammeln'
 export const WORLD_INSEL = {
   devices: { desktop: { rahmen: 16, leiste: 52, luecke: 6 }, breit: { rahmen: 20, leiste: 60, luecke: 8 }, xl: { rahmen: 26, leiste: 68, luecke: 10 },
     quer: { rahmen: 4, leiste: 44, luecke: 4 }, klein: { rahmen: 4, leiste: 44, luecke: 4 } },
+  stackedMaxW: 640, stackedDesktopMaxW: 759,
   frameTile: { kante: 26, ecke: 56 }, // Kachelmaße der Rahmen-SVGs (Höhe der Kante, Seite der Ecke)
   markerScale: { unerreicht: 0.8, ziel: 1, sammeln: 0.8, bonus: 0.9, event: 0.9 },
   marker: {"meadow": [-112, 10], "ice": [-112, 10], "volcano": [-112, 10], "graveyard": [-112, 10], "fork": [-112, 10], "mine": [-112, 10], "coast": [-112, 10], "pirates": [-90, 10], "race": [-82, 10], "xmas": [-80, 10], "manta": [-38, 10]}, // Fuß der Stange relativ zum Ortsanker (Szene-Einheiten)
@@ -2103,7 +2104,7 @@ export const WORLD_INSEL = {
 export const WORLD_VIEW = {
   safe: [1600, 1000], center: [1200, 500], yOff: 100,
   plateHalf: 76, // halbe Schildbreite bei k = 1, für keepPlate
-  phoneMaxH: 519.98, kleinMaxW: 739.98, breitMinW: 1600, xlMinW: 2400, xlMinH: 1300,
+  phoneMaxH: 519.98, portraitMaxW: 520, kleinMaxW: 739.98, breitMinW: 1600, xlMinW: 2400, xlMinH: 1300,
   sizes: {
     desktop: { k: 1, card: 320 }, breit: { k: 1.2, card: 380 }, xl: { k: 1.5, card: 420 },
     quer: { k: 0.68, card: 262 }, klein: { k: 0.64, card: 270 }, // 270 statt 244: Spielen und Albtraum in einer Zeile

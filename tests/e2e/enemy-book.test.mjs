@@ -17,7 +17,7 @@ for (const viewport of [{ width: 1280, height: 800 }, { width: 667, height: 375 
     const types = Object.keys(ENEMY_TYPES);
     await page.addInitScript(([key, enemies]) => localStorage.setItem(key, JSON.stringify({ maps: {}, actTwoSeen: true, encounteredEnemies: enemies })), [PROGRESS_KEY, types]);
     await page.goto(`http://127.0.0.1:${server.address().port}/`);
-    await page.waitForSelector('#start-screen:not([hidden]) .world-place.current');
+    await page.waitForSelector('#worlds-view:not([hidden])');
     for (const act of [1, 2]) {
       if (act === 2) await page.locator(`.world-acts [data-act="${act}"]`).click();
       assert.equal(await page.locator(`.world-acts [data-act="${act}"]`).getAttribute('aria-checked'), 'true');
@@ -60,7 +60,7 @@ test('Unbekannte Gegner bleiben Schattenrisse ohne Namen oder Schwächen', async
   t.after(() => browser.close());
   const page = await browser.newPage();
   await page.goto(`http://127.0.0.1:${server.address().port}/`);
-  await page.waitForSelector('#start-screen:not([hidden]) .world-place.current');
+  await page.waitForSelector('#worlds-view:not([hidden])');
   await page.locator('#enemy-book-open').click();
   const dialog = page.locator('#enemy-book');
   assert.equal(await dialog.locator('.eb-tiles button').first().getAttribute('aria-label'), 'Unbekannter Gegner');
