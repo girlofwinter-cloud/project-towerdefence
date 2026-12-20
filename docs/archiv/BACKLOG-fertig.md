@@ -967,3 +967,55 @@ B-344 bis B-351 sind unabhängige Doku-Aufträge für den Nachtlauf. B-352 bis B
   - Pfadwahl je Turm in Node getestet (ändert Werte, endgültig, Verkaufswert); alte Spielstände laden.
   - Zwei Knöpfe im Turm-Menü, Pfad am Turm sichtbar, Desktop und Handy lesbar (Screenshot, e2e nur wenn der Browser geht).
   - Keine Tests abgeschwächt, `npm test` grün.
+
+### B-381a: Weltebenen Gerüst: Ortszustände, nächstes Ziel, Leiste, Weltzustand
+- Status: fertig (PR #453, 20.12.)
+- Bearbeiter: claude
+- Freigabe: Mensch 20.12.
+- Aufwand: M
+- Idee: Erster, kleiner Teil von B-381 (geteilt 20.12., damit Codex mit B-382 früher beginnen kann). Nur Gerüst, noch keine neue Optik: (1) reine Logik in `src/world-view.js` (kein DOM): vier Ortszustände (unerreicht, nächstes Ziel, geschafft, Sterne sammeln), nächstes Ziel nach `WORLD_ROUTE` (Gabelungen, Specials nie Ziel, alles geschafft), Weiterspielen-Ziel; (2) feste Leiste unten (Zurück, Aussehen, Gegnerbuch, Hilfe, Ton, Vollbild) und Leistenknopf "Karte der Welten" als Einstieg, der noch auf eine leere Ansicht zeigt; (3) Weltzustand (welche Welt ist aktiv, Ansicht Insel/Welten-Ebene) in `src/screens.js`, den B-381b und B-382 nutzen. Bauvorlage `docs/design/elemente/Start-Weltebenen.md`, Brief `docs/design/briefs/weltebenen.md`.
+- Hinweis: Reihenfolge: zuerst, kleiner PR. Danach laufen B-381b (claude) und B-382 (codex) parallel. Schnittstelle (Funktionsnamen, Zustandsform) im PR-Text nennen. Die Unit-Tests für Ortszustände und nächstes Ziel gehören hierher (aus B-383 vorgezogen).
+- Akzeptanzkriterien:
+  - Tests für "nichts gewonnen", "Zwischenstand", "alles geschafft", "alles 3 Sterne", Gabelungen; Specials nie Ziel
+  - Alte Spielstände laden; Insel sieht noch aus wie vorher, Leiste funktioniert
+  - Nur Testserver, Mensch entscheidet Live
+- Nacht-geeignet: nein (Risiko-Dateien)
+
+### B-381b: Weltebenen Insel: Optik (Marker, Sprechblase, Schild, Pergamentrahmen)
+- Status: fertig (PR #453, 20.12.)
+- Bearbeiter: claude
+- Freigabe: Mensch 20.12.
+- Aufwand: M
+- Idee: Zweiter Teil von B-381: Design aus `docs/design/elemente/Start-Weltebenen.md` (Insel = Variante 1, abgenommen 20.12.) in `src/render-world.js`, `style.css` und `src/screens.js` einbauen: Ortsmarker/Fähnchen statt Plaketten, Sprechblase "Weiter hier!", Weiterspielen-Knopf (global, 1 Klick), ein Fortschrittsschild, Pergamentrahmen, Gebietsnamen als gemalte Schrift. Baut auf dem Gerüst aus B-381a.
+- Hinweis: Reihenfolge: nach B-381a; parallel zu B-382. B-381b fasst `render-world.js` an, B-382 legt eine neue Datei `src/render-worlds.js` an; gemeinsame Stellen (`screens.js`, `style.css`) klein halten und vor dem Merge von `main` holen.
+- Akzeptanzkriterien:
+  - Alle Ansichten ohne Scrollen bei 1280x800, 1920x1080, 844x390, 667x375; Tippziele mindestens 44 px; Grand Prix bei 844 nicht verdeckt
+  - Nächstes Ziel erkennbar, Weiterspielen: 1 Klick, auch bei allem geschafft ("Sterne sammeln") und bei parallelen Zweigen
+  - Akt II (Fluch) in Nachtfassung; alte Spielstände laden
+  - Nur Testserver, Mensch entscheidet Live
+- Nacht-geeignet: nein (Layout, Mensch-Abnahme)
+
+### B-382: Weltebenen Einbau 2: Welten-Ebene mit Karte der Welten (ab Akt 3)
+- Status: fertig (PR #453, 20.12.)
+- Bearbeiter: codex
+- Freigabe: Mensch 20.12.
+- Aufwand: L
+- Idee: Neue Ansicht "Karte der Welten" (Welt-Szene aus Variante 2, UI aus Variante 1; Dateien in `docs/design/export/weltebenen/`, Bauvorlage `docs/design/elemente/Start-Weltebenen.md`): Insel als Miniatur im Meer, Akt 3 als unbekanntes Land im Nebel (Zustände Nebel und Entdeckt), Specials (Weihnachtsdorf, Grand Prix, Manta Bay) als Inseln im Meer, Siegel je Welt (Sterne x/y). Leistenknopf "Karte der Welten" auf der Insel, "Zur Insel" auf der Welten-Ebene, Überblendung 280 ms (ohne bei `prefers-reduced-motion`). Akt II: Lindenreich-Miniatur und Specials in Nachtfassung. Form der Alten Welt: erst nach Wahl des Menschen (Entwurf 1 rund, Entwurf 2 "unbekanntes Land mit Schiff", siehe Bauvorlage und Fläche). Braucht B-381a und den Beginn von Akt 3 (B-379).
+- Hinweis: Reihenfolge: nach B-381a (gemergt), parallel zu B-381b; neue Ansicht in eigener Datei `src/render-worlds.js`. Form der Alten Welt: Entwurf 1 (rund), gewählt vom Menschen 20.12.
+- Akzeptanzkriterien:
+  - Beide Zustände (Nebel, Entdeckt) bei 1280, 1920, 844, 667 ohne Scrollen, nichts unter der Leiste, Plaketten und Siegel überlappen nicht
+  - Wechsel Insel <-> Welten-Ebene per Knopf; Weiterspielen wirkt über Welten hinweg und führt direkt zum Kartenblatt des Ziels
+  - Startansicht bleibt die Welt des Fortschritts; alte Spielstände laden
+  - Nur Testserver, Mensch entscheidet Live
+- Nacht-geeignet: nein (neue Ansicht, Risiko-Dateien)
+
+### B-383: Weltebenen: Tests und Testseite (Zustände, Weiterspielen, Handy-Maße)
+- Status: fertig (PR #453, 20.12.)
+- Bearbeiter: claude
+- Freigabe: Mensch 20.12.
+- Aufwand: M
+- Idee: Zu B-381b/B-382 (die Zustandstests für Ortszustände und nächstes Ziel liegen jetzt in B-381a): Tippziele und Layoutmaße (Handy-Budget aus dem Brief), `parseFigure`/NaN-Prüfung der Welt-SVGs; Testseite bekommt Knopf, der den Weltzustand setzt (Nichts gewonnen, Zwischenstand, alles geschafft, Akt 3 entdeckt). Vorbild: B-378.
+- Hinweis: Reihenfolge: nach B-381b und B-382.
+- Akzeptanzkriterien:
+  - Tests laufen in `npm test`; Zustandsknöpfe öffnen jede Ansicht auf `/test.html`
+- Nacht-geeignet: nein (Eingabe/Layout, Mensch prüft Tests)
