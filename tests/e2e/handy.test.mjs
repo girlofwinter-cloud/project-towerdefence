@@ -261,7 +261,7 @@ for (const [width, height] of [[844, 390], [932, 430], [740, 360]]) {
           .filter((e) => e.checkVisibility()).map((e) => e.getBoundingClientRect().toJSON()) };
     });
     assert.ok(r.sh <= r.ch, `Startbild scrollt: ${r.sh} > ${r.ch}`);
-    assert.equal(r.n, WORLD_ROUTE.length, 'ein Ort je Karte');
+    assert.equal(r.n, WORLD_ROUTE.filter((e) => e.type === 'route').length, 'ein Ort je Karte');
     for (const b of r.cards) assert.ok(b.left >= -0.5 && b.top >= -0.5 && b.right <= width + 0.5 && b.bottom <= height + 0.5, JSON.stringify(b));
     await ctx.close();
   });

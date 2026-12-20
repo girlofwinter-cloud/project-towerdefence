@@ -12,7 +12,7 @@ import { createGame } from './game.js';
 import { drawTowerFigure, towerFootY } from './render-towers.js';
 import { buildPaintedSvg, rasterizePainted, paletteFor } from './render-painted.js';
 import { rasterizeSceneThumb, sceneGround, sceneFor } from './painted-pirates.js'; // B-289: Karten mit fertiger Szene-SVG
-import { worldView, worldBadges, worldLayout, placeBox, cardPosition, cardView, continueTarget } from './world-view.js'; // B-311c
+import { worldView, worldBadges, worldLayout, placeBox, cardPosition, centeredCard, cardView, continueTarget } from './world-view.js'; // B-311c
 import { drawWorldBase, drawWorldFx, drawWorldFrame } from './render-world.js';
 import { INSEL_SCHILD, INSEL_SCHILD_BOX } from './scenes/insel-art.js';
 import { mountWorldsAtlas } from './render-worlds.js';
@@ -341,6 +341,7 @@ export function mountStartScreen(root, opts) {
   let closable = false;
   let progress = null;
   let world = null;
+  let island = null; // world ohne Bonus-/Event-Orte und freie Plätze
   let builtWorld = null;
   let layout = null;
   let selected = null;
@@ -376,12 +377,14 @@ export function mountStartScreen(root, opts) {
   };
   const atlas = mountWorldsAtlas(worldsEl, {
     onWorld: (seal) => {
+      if (cardOpen) closeCard({ focus: false });
       setWorldView('insel');
       openDestination({ world: seal.id, act: seal.acts.includes(act) ? act : seal.acts[0] });
     },
-    onSite: (map) => {
-      setWorldView('insel');
-      openDestination({ world: WORLD_LEVELS.defaultWorld, act: act === 2 ? act : 1, map });
+    onSite: (map) => { // Bonus- und Event-Karten: Tafel direkt auf der Weltkarte, kein Umweg über die Insel
+      if (cardOpen && selected === map) { closeCard({ focus: false }); return; }
+      opts.onBookOpen?.(act === 2 ? 'nightmare' : 'normal');
+      openCard(map);
     },
   });
   const toggleLevel = () => {
@@ -389,6 +392,9 @@ export function mountStartScreen(root, opts) {
     setWorldView(isAtlas() ? 'insel' : 'welten');
   };
   worldsBtn.addEventListener('click', toggleLevel);
+  worldsEl.addEventListener('click', (ev) => { // Klick neben die Bonus-Karte schließt die Tafel
+    if (cardOpen && !(ev.target instanceof Element && ev.target.closest('.atlas-special'))) closeCard({ focus: false });
+  });
 
   function refreshLevel() {
     const atlasView = isAtlas() ? worldsView(progress, { ...viewOpts, act, preview }) : null;
@@ -404,6 +410,7 @@ export function mountStartScreen(root, opts) {
 
   const syncLevel = () => {
     const on = isAtlas();
+    if (!on && island && !island.places.some((p) => p.id === selected)) { selected = world.next ?? island.places[0].id; mark(); }
     atlas.show(on);
     root.classList.toggle('on-atlas', on);
     const label = on ? 'Zur Insel' : 'Karte der Welten';
@@ -422,6 +429,8 @@ export function mountStartScreen(root, opts) {
     progress = opts.getProgress();
     builtWorld = getActiveWorld();
     world = worldView(progress, { ...viewOpts, act, route: route() });
+    // Bonus- und Event-Karten leben auf der Weltkarte; die Insel zeigt nur den Hauptweg, keine freien Plätze
+    island = { ...world, places: world.places.filter((p) => p.type === 'route'), free: [] };
     const night = act === 2;
     root.classList.toggle('act2', night);
     if (actTabs) actTabs.hidden = !canEnterActTwo(progress, open);
@@ -433,7 +442,8 @@ export function mountStartScreen(root, opts) {
     const set = (sel, text) => { const el = root.querySelector(sel); if (el) el.textContent = text; };
     set('.start-sub', night ? 'Akt II · Der Fluch' : 'Akt I · Die Horde');
     set('.world-banner', night ? WORLD_ACT2_TITLE : WORLD_ACT1_TITLE);
-    if (!world.places.some((p) => p.id === selected)) selected = world.next ?? world.places[0].id;
+    const selectable = isAtlas() && cardOpen ? world.places : island.places; // Bonus-Karten nur mit offener Tafel auf der Weltkarte
+    if (!selectable.some((p) => p.id === selected)) selected = world.next ?? island.places[0].id;
     const now = performance.now() / 1000;
     const locked = new Set(world.places.filter((p) => p.status === 'locked').map((p) => p.id));
     for (const id of lockedSeen ?? []) if (!locked.has(id)) dissolve.set(id, now);
@@ -476,13 +486,13 @@ export function mountStartScreen(root, opts) {
       frame: F.rahmen, leiste: F.leiste, luecke: F.luecke, btn: layout.button })) {
       st.setProperty(`--w-${name}`, name === 'k' ? String(v) : `${v}px`);
     }
-    drawWorldBase(base.getContext('2d'), layout, world, dpr);
+    drawWorldBase(base.getContext('2d'), layout, island, dpr);
     if (frameCv) {
       frameCv.width = Math.round(w * dpr); frameCv.height = Math.round(h * dpr);
       drawWorldFrame(frameCv.getContext('2d'), layout, dpr, act === 2);
     }
     const focused = placesEl.contains(document.activeElement) ? document.activeElement.dataset.map : null;
-    placesEl.innerHTML = world.places.map((p) => worldPlaceHtml(p, placeBox(layout, p), { current: p.id === selected, picked: cardOpen && p.id === selected, night: act === 2 })).join('');
+    placesEl.innerHTML = island.places.map((p) => worldPlaceHtml(p, placeBox(layout, p), { current: p.id === selected, picked: cardOpen && p.id === selected, night: act === 2 })).join('');
     if (focused) placeBtn(focused)?.focus({ preventScroll: true });
     drawCard();
     animate();
@@ -497,7 +507,7 @@ export function mountStartScreen(root, opts) {
     const place = world.places.find((p) => p.id === selected);
     cardEl.style.width = `${layout.card}px`;
     cardEl.style.maxHeight = 'none';
-    const pos = cardPosition(layout, place, layout.card, cardEl.offsetHeight);
+    const pos = isAtlas() ? centeredCard(layout, cardEl.offsetHeight) : cardPosition(layout, place, layout.card, cardEl.offsetHeight);
     cardEl.style.left = `${pos.left}px`;
     cardEl.style.top = `${pos.top}px`;
     cardEl.style.maxHeight = `${pos.maxHeight}px`;
@@ -511,7 +521,7 @@ export function mountStartScreen(root, opts) {
     const frame = (ms) => {
       if (root.hidden || isAtlas()) return;
       const reduced = !!stillQuery?.matches;
-      drawWorldFx(ctx, layout, world, ms / 1000, { dpr, reduced, dissolve, cache, makeCanvas: () => document.createElement('canvas'), daily: opts.getDailyFx?.() });
+      drawWorldFx(ctx, layout, island, ms / 1000, { dpr, reduced, dissolve, cache, makeCanvas: () => document.createElement('canvas'), daily: opts.getDailyFx?.() });
       if (!reduced) raf = requestAnimationFrame(frame);
     };
     raf = requestAnimationFrame(frame);
@@ -575,7 +585,7 @@ export function mountStartScreen(root, opts) {
     cardOpen = false;
     mark();
     drawCard();
-    if (focus) placeBtn(selected)?.focus({ preventScroll: true });
+    if (focus && !isAtlas()) placeBtn(selected)?.focus({ preventScroll: true });
   }
   placesEl.addEventListener('click', (ev) => {
     const b = ev.target instanceof Element ? ev.target.closest('.world-place') : null;
@@ -640,7 +650,7 @@ export function mountStartScreen(root, opts) {
     for (const node of root.children) {
       if (node === storyEl) continue;
       const shared = node === bar || node.id === 'daily-card' || node.classList.contains('world-score');
-      node.inert = on || (!shared && (node === worldsEl ? !isAtlas() : isAtlas()));
+      node.inert = on || (node !== cardEl && !shared && (node === worldsEl ? !isAtlas() : isAtlas()));
     }
   };
   function tell(next, done) {
@@ -751,7 +761,7 @@ export function mountStartScreen(root, opts) {
       return true;
     }
     if (isAtlas()) {
-      if (key === 'Escape') close();
+      if (key === 'Escape') { if (cardOpen) closeCard({ focus: false }); else close(); }
       return true;
     }
     if (key === 'Escape') {
@@ -762,7 +772,7 @@ export function mountStartScreen(root, opts) {
     }
     if (step) {
       ev.preventDefault();
-      const ids = world.places.map((p) => p.id);
+      const ids = island.places.map((p) => p.id);
       const next = ids[(ids.indexOf(selected) + step + ids.length) % ids.length];
       if (cardOpen) openCard(next);
       else { selected = next; mark(); placeBtn(next)?.focus({ preventScroll: true }); }

@@ -1787,6 +1787,7 @@ body.tut-aktiv #message { display: none; }
 
 /* Weltkarte und Insel teilen Knöpfe und Fortschrittsschild. */
 #start-screen.on-atlas :is(#world, .start-head, .world-banner) { visibility: hidden; }
+#start-screen.on-atlas #world-card { z-index: 6; } /* Bonus-Karten: Tafel direkt über der Weltkarte */
 #start-screen:not(.on-atlas) .wb-island, #start-screen.on-atlas .wb-globe { display: none; }
 #start-screen.stacked-bar .world-bar { display: grid; grid-template-columns: auto 1fr; gap: 0; padding-inline: 4px; }
 #start-screen.stacked-bar .wb-tools { grid-column: 1 / -1; justify-self: center; }
