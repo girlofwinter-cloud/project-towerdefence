@@ -61,3 +61,6 @@ Bleiben: `#world`, `.world-place[data-map]`, `#world-card`.
 - Screenshots der fünf Geräte weichen von den Flächen-Schalen nur in Kantenglättung ab.
 - Marker des Ziels liegt auf dem Ort, genau ein Ziel (nie ein Special).
 - Keine Vignette, kein Flächenlicht; `npm test` und `npm run test:e2e` grün.
+
+## Nachtrag Handy Welten-Ebene (844, 667)
+- "Südmeer" entfällt auf Handy. Siegel liegen frei im Meer: Lindenreich (280,330), Alte Welt (2120,520) in Szene-Einheiten; Plaketten der Specials seitlich versetzt (Weihnachtsdorf -24 px, Grand Prix +10 px, Manta Bay +22 px), nichts berührt sich, Tippziele >= 44 px (gemessen bei 844 und 667).
