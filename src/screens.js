@@ -1,7 +1,7 @@
 // Startbildschirm mit Kartenkarten und Spielende-Plakette (Stil 1, C5).
 // Reine Funktionen (mapCards, endView, starSvg) sind in Node testbar; mountStartScreen braucht das DOM
 // und wird nur von main.js aufgerufen. Fortschritt wird hier nur gelesen, nie gespeichert.
-import { WORLD_LEVELS, WORLD_INSEL, WORLDS_ATLAS, SITE_STATES, MAPS, MAX_WAVES, maxWavesFor, ENDLESS, STAR_LIVES_SHARE, START_LIVES, VIEW_WIDTH, VIEW_HEIGHT, FRAME_MARGIN, XMAS_PROMO, BADGE_TIERS, GOLD_CONDITIONS, COSMETICS, TOWER_TYPES, DAILY_REWARDS, DAILY_BADGE_NAMES, PENNANT_COLORS } from './config.js';
+import { OLD_WORLD_ISLAND, WORLD_LEVELS, WORLD_INSEL, WORLDS_ATLAS, SITE_STATES, MAPS, MAX_WAVES, maxWavesFor, ENDLESS, STAR_LIVES_SHARE, START_LIVES, VIEW_WIDTH, VIEW_HEIGHT, FRAME_MARGIN, XMAS_PROMO, BADGE_TIERS, GOLD_CONDITIONS, COSMETICS, TOWER_TYPES, DAILY_REWARDS, DAILY_BADGE_NAMES, PENNANT_COLORS } from './config.js';
 import { skinSet } from './skins.js';
 import { xmasPromoState, xmasDefsHtml, xmasShelfHtml, xmasPillHtml, xmasRibbonHtml, xmasRowLabel, XMAS_MEDAL_SVG } from './xmas-promo.js'; // B-306
 import { NM_WOOD_OF_MAP } from './nm-wood.js';
@@ -16,6 +16,7 @@ import { worldView, worldBadges, worldLayout, placeBox, cardPosition, centeredCa
 import { drawWorldBase, drawWorldFx, drawWorldFrame } from './render-world.js';
 import { INSEL_SCHILD, INSEL_SCHILD_BOX } from './scenes/insel-art.js';
 import { mountWorldsAtlas } from './render-worlds.js';
+import { mountOldWorld } from './render-old-world.js';
 import { campaignStart, campaignTarget, followWorldTarget, worldsView } from './worlds-view.js';
 import { WORLD_ACT1_TITLE, WORLD_ACT2_TITLE, WORLD_STORY_ACT2 } from './world-story.js';
 import { mountTutorialView, preloadFigures } from './tutorial-view.js'; // B-311d: Alvas Sprachbox
@@ -330,6 +331,7 @@ export function mountStartScreen(root, opts) {
   back?.addEventListener('click', () => close());
   const worldsBtn = root.querySelector('.worlds-open');
   const worldsEl = root.querySelector('#worlds-view');
+  const drawOldWorld = mountOldWorld(root.querySelector('.old-world-art'));
   const urlPreview = opts.allOpen && new URLSearchParams(location.search).get('welten') === 'entdeckt';
   let preview = urlPreview;
   const media = (q) => window.matchMedia?.(q);
@@ -355,14 +357,23 @@ export function mountStartScreen(root, opts) {
   const dissolve = new Map();
   const cache = new Map();
   const promo = () => xmasPromoState(progress, 'normal', (opts.now ?? (() => new Date()))());
-  const route = () => WORLDS_ATLAS.worlds.find(({ id }) => id === getActiveWorld())?.route;
+  const activeWorld = () => WORLDS_ATLAS.worlds.find(({ id }) => id === getActiveWorld());
+  const route = () => getActiveWorld() === OLD_WORLD_ISLAND.id ? undefined : activeWorld()?.route;
   const cardOf = (id) => cardView(progress, id, { ...viewOpts, endlessReady, runs: opts.getRuns?.() ?? {}, act, route: route() });
   const placeBtn = (id) => placesEl.querySelector(`.world-place[data-map="${id}"]`);
   if (!root.querySelector('#xmas-defs')) root.insertAdjacentHTML('afterbegin', xmasDefsHtml());
   const isAtlas = () => getWorldView() === 'welten';
+  const isOldIsland = () => !isAtlas() && getActiveWorld() === OLD_WORLD_ISLAND.id;
+  const updateIslandChrome = () => {
+    const old = isOldIsland();
+    root.classList.toggle('on-old-island', old);
+    root.classList.toggle('act2', !old && act === 2);
+    root.querySelector('.start-title').textContent = old ? activeWorld().name : WORLDS_ATLAS.worlds[0].name;
+    root.querySelector('.start-sub').textContent = old ? 'Akt III' : act === 2 ? 'Akt II · Der Fluch' : 'Akt I · Die Horde';
+  };
   const openDestination = ({ world: id, act: nextAct, map }) => {
     const changed = act !== nextAct || builtWorld !== id;
-    act = nextAct;
+    if (id !== OLD_WORLD_ISLAND.id || map) act = nextAct;
     setActiveWorld(id);
     if (changed) {
       cardOpen = false;
@@ -413,12 +424,14 @@ export function mountStartScreen(root, opts) {
     if (!on && island && !island.places.some((p) => p.id === selected)) { selected = world.next ?? island.places[0].id; mark(); }
     atlas.show(on);
     root.classList.toggle('on-atlas', on);
+    updateIslandChrome();
     const label = on ? 'Zur Insel' : 'Karte der Welten';
     worldsBtn.title = label;
     worldsBtn.setAttribute('aria-label', label);
     root.setAttribute('aria-labelledby', on ? 'worlds-title' : 'start-title');
     setInert(!!story);
     if (!root.hidden && layout) {
+      if (isOldIsland()) drawOldWorld(layout);
       refreshLevel();
       animate();
     }
@@ -432,7 +445,7 @@ export function mountStartScreen(root, opts) {
     // Bonus- und Event-Karten leben auf der Weltkarte; die Insel zeigt nur den Hauptweg, keine freien Plätze
     island = { ...world, places: world.places.filter((p) => p.type === 'route'), free: [] };
     const night = act === 2;
-    root.classList.toggle('act2', night);
+    updateIslandChrome();
     if (actTabs) actTabs.hidden = !canEnterActTwo(progress, open);
     for (const b of actBtns) {
       const current = Number(b.dataset.act) === act;
@@ -440,7 +453,6 @@ export function mountStartScreen(root, opts) {
       b.tabIndex = current ? 0 : -1;
     }
     const set = (sel, text) => { const el = root.querySelector(sel); if (el) el.textContent = text; };
-    set('.start-sub', night ? 'Akt II · Der Fluch' : 'Akt I · Die Horde');
     set('.world-banner', night ? WORLD_ACT2_TITLE : WORLD_ACT1_TITLE);
     const selectable = isAtlas() && cardOpen ? world.places : island.places; // Bonus-Karten nur mit offener Tafel auf der Weltkarte
     if (!selectable.some((p) => p.id === selected)) selected = world.next ?? island.places[0].id;
@@ -487,9 +499,10 @@ export function mountStartScreen(root, opts) {
       st.setProperty(`--w-${name}`, name === 'k' ? String(v) : `${v}px`);
     }
     drawWorldBase(base.getContext('2d'), layout, island, dpr);
+    if (isOldIsland()) drawOldWorld(layout);
     if (frameCv) {
       frameCv.width = Math.round(w * dpr); frameCv.height = Math.round(h * dpr);
-      drawWorldFrame(frameCv.getContext('2d'), layout, dpr, act === 2);
+      drawWorldFrame(frameCv.getContext('2d'), layout, dpr, act === 2 && getActiveWorld() !== OLD_WORLD_ISLAND.id);
     }
     const focused = placesEl.contains(document.activeElement) ? document.activeElement.dataset.map : null;
     placesEl.innerHTML = island.places.map((p) => worldPlaceHtml(p, placeBox(layout, p), { current: p.id === selected, picked: cardOpen && p.id === selected, night: act === 2 })).join('');
@@ -519,7 +532,7 @@ export function mountStartScreen(root, opts) {
     const ctx = fx.getContext('2d');
     const dpr = fx.width / layout.w;
     const frame = (ms) => {
-      if (root.hidden || isAtlas()) return;
+      if (root.hidden || isAtlas() || isOldIsland()) return;
       const reduced = !!stillQuery?.matches;
       drawWorldFx(ctx, layout, island, ms / 1000, { dpr, reduced, dissolve, cache, makeCanvas: () => document.createElement('canvas'), daily: opts.getDailyFx?.() });
       if (!reduced) raf = requestAnimationFrame(frame);
@@ -560,6 +573,7 @@ export function mountStartScreen(root, opts) {
     }
   }
   contBtn.addEventListener('click', () => {
+    if (isOldIsland()) return;
     if (isAtlas()) followWorldTarget(worldState, continueTo, openDestination, chooseMap);
     else if (continueTo.map) pick(continueTo.map, act === 2 ? 'nightmare' : 'normal');
     else chooseMap();
@@ -762,6 +776,10 @@ export function mountStartScreen(root, opts) {
     }
     if (isAtlas()) {
       if (key === 'Escape') { if (cardOpen) closeCard({ focus: false }); else close(); }
+      return true;
+    }
+    if (isOldIsland()) {
+      if (key === 'Escape') { toggleLevel(); worldsBtn.focus({ preventScroll: true }); }
       return true;
     }
     if (key === 'Escape') {

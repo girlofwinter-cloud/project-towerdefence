@@ -1,5 +1,5 @@
 // Ansichtsdaten des Atlas und gemeinsames Weiterspielen für Insel und Atlas.
-import { CONTINUE_LABEL, WORLD_LEVELS, WORLDS_ATLAS } from './config.js';
+import { CONTINUE_LABEL, OLD_WORLD_ISLAND, WORLD_LEVELS, WORLDS_ATLAS } from './config.js';
 import { canEnterActTwo, hasNightmareWin, mapProgress, nightmareProgress, nightmareRoute, routeStars } from './progress.js';
 import { continueTarget, siteStates, worldView } from './world-view.js';
 
@@ -38,7 +38,8 @@ export function worldsView(progress, { act = 1, allOpen = false, preview = false
   const [home, oldWorld] = worlds;
   const presented = worldView(progress, { allOpen, act: act === 2 ? act : home.acts[0], route: home.route });
   const states = siteStates(progress, { allOpen, act: presented.act, route: home.route }).states;
-  const discovered = preview || available.includes(oldWorld);
+  const lastNight = nightmareRoute(home.route).at(-1);
+  const discovered = preview || available.includes(oldWorld) || !!lastNight && hasNightmareWin(progress, lastNight.map);
   const target = campaignTarget(progress, { allOpen, worlds });
   const marked = target.world === home.id && target.act === presented.act
     ? presented.places.find(({ id }) => id === target.map) : null;
@@ -48,12 +49,20 @@ export function worldsView(progress, { act = 1, allOpen = false, preview = false
       ...world,
       stars: routeStars(progress, world.route),
       open: available.includes(world),
+      visitable: world === oldWorld ? discovered : available.includes(world),
       fog: world === oldWorld && !discovered,
     })),
     places: presented.places,
     specials: presented.places.filter(({ id }) => Object.hasOwn(WORLDS_ATLAS.specials, id)),
     marker: marked ? { ...marked, state: states[marked.id] } : null,
   };
+}
+
+export function oldWorldSites(places) {
+  return places.map((place) => {
+    const clouded = place.id !== OLD_WORLD_ISLAND.first;
+    return { ...place, status: 'locked', clouded, hint: clouded ? 'Gesperrt' : 'Bald spielbar' };
+  });
 }
 
 // Gleiches Zustandsobjekt wie auf der Insel. Beim Sprung folgt die Insel der Welt des Kartenblatts.

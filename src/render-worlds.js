@@ -126,12 +126,12 @@ function figure(name) {
 function sealNode(seal, onWorld) {
   const name = seal.fog ? seal.unknown : seal.name;
   const { sum, max } = seal.stars;
-  const score = seal.fog ? 'Im Nebel' : `★ ${sum} / ${max}`;
-  const node = element(seal.open ? 'button' : 'div', 'atlas-seal');
-  if (seal.open) {
+  const score = seal.fog ? 'Im Nebel' : seal.open ? `★ ${sum} / ${max}` : 'Entdeckt';
+  const node = element(seal.visitable ? 'button' : 'div', 'atlas-seal');
+  if (seal.visitable) {
     node.type = 'button';
     node.addEventListener('click', () => onWorld(seal));
-    node.setAttribute('aria-label', `${name}, Sterne ${sum} von ${max}, Welt öffnen`);
+    node.setAttribute('aria-label', seal.open ? `${name}, Sterne ${sum} von ${max}, Welt öffnen` : `${name} öffnen`);
   }
   node.append(figure(`siegel-${seal.fog ? 'gesperrt' : seal.seal}`), element('span', 'atlas-score', score));
   return position(node, seal.at, seal.compactAt, seal.portraitAt);

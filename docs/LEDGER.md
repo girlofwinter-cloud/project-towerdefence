@@ -1826,3 +1826,8 @@ npm test: 1187 grün.
 - Rolle designer: vier Fassungen (Claude V1 und V1+, Codex V2 und V3), gewählt Codex V3 nach sieben Runden (Schwächen, Animationen, Wolken des Anfangs).
 - Export `docs/design/export/alte-welt/`, Bauvorlage `elemente/Start-Alte-Welt.md`, Index 2l-3; noch kein Einbau.
 - Lehre: Scratchpad wird beim Neustart geleert; Entwürfe sofort sichern (Codex-Stand per Protokoll wiederhergestellt, Claude-Quellen verloren).
+
+### 2026-12-20 · Alte Welt (Akt III) auf dem Testserver
+- Entdecktes Siegel öffnet die Insel aus Export 2l-3 mit 27 Animationen und Standbild bei reduzierter Bewegung.
+- Sechs gesperrte Orte, Karawanenrast ohne Wolke mit „Bald spielbar“. Götterberg mit versetzter Wolkenbank aus dem Export.
+- Unit-Lauf: 1297 grün, zwei Server-Tests durch Sandbox blockiert. Browserprüfung offen.
