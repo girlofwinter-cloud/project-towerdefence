@@ -1767,3 +1767,6 @@ npm test: 1187 grün.
 
 ## 20.12.2026 – B-381 geteilt
 - B-381 in B-381a (Gerüst, claude, M) und B-381b (Optik, claude, M) geteilt; B-382 (codex) braucht nur B-381a und läuft parallel zu B-381b in eigener Datei. Zustandstests von B-383 nach B-381a vorgezogen. Nur Doku, Aufteilung ungemessen.
+
+## 20.12.2026 – B-381a/b, B-382, B-383 archiviert
+- Nach PR #453 (gemergt) aus `docs/BACKLOG.md` nach `docs/archiv/BACKLOG-fertig.md` verschoben. Nur Doku.
