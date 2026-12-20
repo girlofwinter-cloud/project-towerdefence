@@ -74,7 +74,7 @@ function plaque(site, index, artwork, compact) {
   const font = compact ? P.compactFont : P.font;
   const { fill, stroke } = WORLD_INSEL.names;
   const group = svg('g', { transform: at(x, y), 'data-site': id, 'data-status': site.status,
-    role: 'img', 'aria-label': `${name}, ${hint}` });
+    role: clouded ? 'img' : 'button', 'aria-label': `${name}, ${hint}`, ...(clouded ? {} : { 'data-map': site.map, tabindex: '0', style: 'cursor:pointer' }) });
   group.append(flag(clouded ? artwork.lockedFlag : artwork.firstFlag, -width / 2 - I.flag.gap,
     compact ? I.flag.compactScale : I.flag.scale, index));
   group.append(svg('rect', { x: -width / 2, y: -height / 2, width, height, rx: P.radius,

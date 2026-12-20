@@ -52,6 +52,11 @@ export const WORLD_STORY = {
     after: 'Es wird weitergetanzt, und der größte Kürbis gehört dir! Die anderen sind Richtung Berge gelaufen. Zur Zwergenmine, wenn du mich fragst.',
     voices: { after: { speaker: 'bauer' } },
   },
+  // B-387: Akt III, erster Ort der Alten Welt (Alva hört das Klopfen, Brief akt-3.md)
+  caravan: {
+    before: 'Hinter dem Berg liegt eine Welt voller Wunder! Hier rastet die Karawane im Schatten eines Riesenfingers, doch das Klopfen ist nah und die Plünderer auch. Halte sie auf, bis die Wagen weiterziehen!',
+    after: 'Die Karawane ist sicher, und die Laternen brennen weiter. Die Steinhand hat sich nicht gerührt, aber die Runen darauf glimmen. Das Klopfen kommt von weiter oben, vom Götterberg.',
+  },
   mine: {
     before: 'Willkommen im Berg, hier gibt es Erz und hartes Brot! Die Halunken wollen unser Sprengpulver. Halt mit uns die Tore!',
     after: 'Du hast Könige Leute gehauen. König hat trotzdem Pulverkarren, ätsch. König jetzt nicht mehr nett.',

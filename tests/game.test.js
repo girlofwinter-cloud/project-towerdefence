@@ -903,6 +903,8 @@ test('B-103: jede Karte hat 2 bis 4 Hindernisse, nie auf Weg/Tor/Ziel, canBuild 
     // Eiswelt neu (Brief eiswelt-neu): 38 Kacheln (Berg, Grotte, Hain, Hütte, Robbenfelsen, Schlittenstation, Schiff, Fässer, Eisernte, Bucht, Frostfeuer, Wachhütte)
     // Manta Bay (Mensch 13.12.): 69 Kacheln (Tribünen, Palmen, Felsen, Reifen, Boxengasse, Fahrerlager B-328)
     else if (id === 'manta') assert.equal(m.obstacles.length, 69, `${id}: Kacheln der gemalten Szene`);
+    // Karawanenrast (B-387, Mensch 20.12.): 52 Kacheln der Riesenbauten (Steinhand, Lager, Oase, Bogen, Obelisk, Krug, Krebspanzer, Säule, Zelt, Treppe)
+    else if (id === 'caravan') assert.equal(m.obstacles.length, 52, `${id}: Kacheln der gemalten Szene`);
     else if (m.obstacleGroups) assert.equal(m.obstacles.length, { fork: 56, meadow: 17, ice: 38, volcano: 54 }[id] ?? 34, `${id}: Kacheln der großen Bauten`);
     else assert.ok(m.obstacles.length >= 2 && m.obstacles.length <= 4, `${id}: ${m.obstacles.length} Hindernisse`);
     const s = createGame({ mapId: id });
@@ -917,7 +919,8 @@ test('B-103: jede Karte hat 2 bis 4 Hindernisse, nie auf Weg/Tor/Ziel, canBuild 
       // Vulkan neu: Hort [18..19,4] am Ziel [19,3] und Drachennest [0..1,12] am Eingang [0,11] (Brief vulkan-neu, Mensch-Freigabe)
       const torNah = (id === 'meadow' && c === 19 && (r === 10 || r === 12)) || (id === 'ice' && c === 19 && (r === 3 || r === 5))
         || (id === 'volcano' && ((c >= 18 && r === 4) || (c <= 1 && r === 12)))
-        || (id === 'manta' && r === 9 && c <= 5); // Boxengasse liegt direkt unter dem Eingang
+        || (id === 'manta' && r === 9 && c <= 5) // Boxengasse liegt direkt unter dem Eingang
+        || (id === 'caravan' && c >= 18 && r >= 12); // gestürzte Riesensäule [18..19,12..13] neben dem Ziel [17,13] (Entwurf Karawanenrast, Mensch-Abnahme 20.12.)
       if (!torNah) for (const [ec, er] of ends) assert.ok(Math.max(Math.abs(ec - c), Math.abs(er - r)) > 1, `${id} ${c},${r} an Tor/Ziel ${ec},${er}`);
       const res = canBuild(s, c, r);
       assert.equal(res.ok, false, `${id} ${c},${r} bebaubar`);
@@ -4681,6 +4684,7 @@ const WAVE_FOCUS = {
   Lichterzauber: ['wisp'], Geschenkediebe: ['runner'], Schneetrolle: ['tank'], Sternschnuppen: ['wisp', 'runner'], Lebkuchenheer: ['grunt'], Nussknackergarde: ['shielded'],
   Auferstandene: ['grunt'], Leichenzug: ['healer'], Moorleichen: ['tank'], Geisterstunde: ['wisp'], Totenwache: ['shielded'], Hexensabbat: ['mage'],
   Startfeld: ['runner'], Windschatten: ['runner'], Schwertransport: ['tank'], Schlussspurt: ['runner', 'ember'], Leitplanken: ['shielded'], Abgaswolke: ['bat'],
+  Wüstenreiter: ['runner'], Sandläufer: ['runner'], Riesenträger: ['tank'], Plünderzug: ['runner', 'beetle'], Schildträger: ['shielded'], Geierschwarm: ['bat'],
   Trollstollen: ['tank'], Grubenwache: ['shielded'], 'Stollenkäfer': ['beetle'], Bergrutsch: ['tank'], Grubengeister: ['wisp'], 'Höhlenflatterer': ['bat'],
   Lazarettschiffe: ['healer'], Sturmflut: ['grunt'], Kaperfahrt: ['runner'], Rettungsflotte: ['healer'], 'Rammböcke': ['tank'], Nebelzauberer: ['mage'],
   'Möwenschreck': ['bat'], Brandungstrolle: ['tank'], Rochenflug: ['bat', 'runner'], Flughundwolke: ['bat'], Krabbenmarsch: ['beetle'], Strandpiraten: ['grunt'],
@@ -5371,12 +5375,10 @@ test('B-336: Die geplante Welle zählt erst, wenn ihre Gegner tatsächlich aufta
   assert.equal(encounters[0], first.type);
 });
 
-test('Probestrecke Karawanenrast (B-386): nicht in MAPS, Hindernisse und Laternen nicht auf dem Weg, Weg zusammenhängend', async () => {
-  const { MAPS, DRAFT_MAPS } = await import('../src/config.js');
-  const def = DRAFT_MAPS.caravan;
-  assert.equal(MAPS.caravan, undefined);
-  MAPS.caravan = def;
-  try {
+test('Karawanenrast (B-386, live seit B-387): in MAPS, Hindernisse und Laternen nicht auf dem Weg, Weg zusammenhängend', async () => {
+  const { MAPS } = await import('../src/config.js');
+  const def = MAPS.caravan;
+  {
     const s = createGame({ mapId: 'caravan' });
     assert.equal(s.mapId, 'caravan');
     assert.ok(def.lanterns.length >= 4 && def.lanterns.length <= 6);
@@ -5398,7 +5400,5 @@ test('Probestrecke Karawanenrast (B-386): nicht in MAPS, Hindernisse und Laterne
     let free = 0;
     for (let c = 0; c < 20; c++) for (let r = 0; r < 14; r++) if (canBuild(s, c, r).ok) free++;
     assert.ok(free >= 150, `Bauplätze ${free} (Richtwert ca. 150)`);
-  } finally {
-    delete MAPS.caravan;
   }
 });

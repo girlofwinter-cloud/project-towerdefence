@@ -1,6 +1,6 @@
 // Fortschritt (B-093): Rekorde, Sterne und freigeschaltete Karten.
 // Reine Logik ohne DOM und ohne window: der Speicher wird als Objekt mit getItem/setItem übergeben.
-import { MAPS, ENEMY_TYPES, START_LIVES, PROGRESS_KEY, STAR_LIVES_SHARE, BADGE_TIERS, NIGHTMARE, ENDLESS, ALL_MAPS_OPEN, DAILY_REWARDS, PENNANT_COLORS, MAP_BOOKS, WORLD_ROUTE, maxWavesFor } from './config.js';
+import { MAPS, ENEMY_TYPES, START_LIVES, PROGRESS_KEY, STAR_LIVES_SHARE, BADGE_TIERS, NIGHTMARE, ENDLESS, ALL_MAPS_OPEN, DAILY_REWARDS, PENNANT_COLORS, MAP_BOOKS, WORLD_ROUTE, WORLDS_ATLAS, OLD_WORLD_ISLAND, maxWavesFor } from './config.js';
 
 import { sanitizeDaily, isDateString } from './daily.js';
 
@@ -8,7 +8,7 @@ import { sanitizeDaily, isDateString } from './daily.js';
 export const MAP_ORDER = Object.keys(MAPS);
 // Kapitel-Freischaltung (05.12.): Karten je Kapitel wie in MAP_BOOKS; Karten ohne Kapitel bilden ein Kapitel dahinter.
 const BOOK_MAPS = MAP_BOOKS.map((b) => b.maps.filter((id) => MAPS[id]));
-const LOOSE_MAPS = MAP_ORDER.filter((id) => !BOOK_MAPS.some((m) => m.includes(id)));
+const LOOSE_MAPS = MAP_ORDER.filter((id) => !BOOK_MAPS.some((m) => m.includes(id)) && !MAPS[id].world); // B-387: Karten anderer Welten bilden kein Kapitel
 if (LOOSE_MAPS.length) BOOK_MAPS.push(LOOSE_MAPS);
 // Spiel-Reihenfolge: Kapitel nacheinander, im Kapitel wie in MAP_BOOKS (Startkarte, nächste Karte nach einem Sieg)
 // B-306: Event-Bücher (MAP_BOOKS[i].event) sind immer offen, hängen nicht an der Kapitelkette und stehen nicht in PLAY_ORDER
@@ -352,6 +352,18 @@ export function hasNightmareWin(progress, mapId) {
 export function nightmareRoute(route = WORLD_ROUTE) {
   const rank = (s) => s.night ?? Number.MAX_SAFE_INTEGER;
   return routeSites(route).filter((s) => NIGHTMARE_MAP_ORDER.includes(s.map)).sort((a, b) => rank(a) - rank(b));
+}
+
+// B-387: Alte Welt (Akt III) ist erreicht, wenn der letzte Ort von Akt II im Albtraum gewonnen ist (wie worlds-view: discovered)
+export function oldWorldReached(progress, allOpen = ALL_MAPS_OPEN) {
+  const last = nightmareRoute(WORLD_ROUTE).at(-1);
+  return allOpen || (!!last && hasNightmareWin(progress, last.map));
+}
+// Ob eine Karte spielbar ist: Ort der Lindenreich-Route (isSiteOpen) oder erster Ort der Alten Welt, sobald sie erreicht ist
+export function isMapPlayable(progress, mapId, allOpen = ALL_MAPS_OPEN) {
+  if (isSiteOpen(progress, mapId, WORLD_ROUTE, allOpen)) return true;
+  const old = WORLDS_ATLAS.worlds.find((w) => w.id === OLD_WORLD_ISLAND.id);
+  return !!old && oldWorldReached(progress, allOpen) && isSiteOpen(progress, mapId, old.route, allOpen);
 }
 
 export function isNightmareUnlocked(progress, mapId, route = WORLD_ROUTE, allOpen = ALL_MAPS_OPEN) {
