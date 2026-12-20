@@ -1760,3 +1760,7 @@ npm test: 1187 grün.
 - Gemalte Atlasansicht mit Nebel, Entdeckung, Akt-II-Nachtfassung, Sonderinseln und Sternsiegeln eingebaut.
 - Insel und Atlas verwenden dasselbe Weiterspielen-Ziel. Die Alte Welt ist im Testmodus sichtbar, die Route folgt mit B-379.
 - Fünf neue Tests grün. Zwei bestehende Server-Tests und die Browserprüfung benötigen in dieser Umgebung Zugriff auf lokale Ports.
+
+### 20.12.2026 · B-381a/b, B-382, B-383 · Weltebenen komplett (Branch agent/weltebenen-final)
+- Aufteilung: Claude baute Gerüst (381a), Insel-Optik (381b) und Tests/Testseite (383), Codex die Welten-Ebene (382, eigener Worktree, Commit durch Orchestrator wegen Sandbox). Zusammenführung: ein Weiterspielen-Knopf (Leiste), Insel-Leiste ruht auf der Welten-Ebene, Handy-Plaketten der Specials weiter auseinander.
+- Offen: Maßstab-Formel (Bauvorlage gegen Test screens.test.js:511), Akt-II-Knopf auf der Testseite, "Ziele x/3" im Schild. Nur Testserver, Mensch entscheidet Live.

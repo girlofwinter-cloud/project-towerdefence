@@ -2067,9 +2067,9 @@ export const WORLDS_ATLAS = {
       at: [2000, 700], compactAt: [2080, 520], titleAt: [1670, 210] },
   ],
   specials: {
-    xmas: { at: [573, 770], scale: 0.82, plaqueY: 52, compactX: -24 },
-    race: { at: [860, 805], scale: 0.87, plaqueY: 78, compactX: 10 },
-    manta: { at: [1115, 765], scale: 0.82, plaqueY: 62, compactX: 22 },
+    xmas: { at: [573, 770], scale: 0.82, plaqueY: 52, compactX: -140 },
+    race: { at: [860, 805], scale: 0.87, plaqueY: 78, compactX: 0 },
+    manta: { at: [1115, 765], scale: 0.82, plaqueY: 62, compactX: 120 },
   },
   viewBox: [0, -100, 2400, 1200], safe: [2240, 1030], seaBounds: [-500, -400, 3400, 1900],
   linden: { x: 136, y: 214, scale: 0.54, hit: [440, 240, 1190, 705] },

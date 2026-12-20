@@ -336,10 +336,12 @@ export function mountStartScreen(root, opts) {
   back?.addEventListener('click', () => close());
   const worldsBtn = root.querySelector('.worlds-open');
   const worldsEl = root.querySelector('#worlds-view');
-  const preview = opts.allOpen && new URLSearchParams(location.search).get('welten') === 'entdeckt';
+  const urlPreview = opts.allOpen && new URLSearchParams(location.search).get('welten') === 'entdeckt';
+  let preview = urlPreview;
   const media = (q) => window.matchMedia?.(q);
   const stillQuery = media('(prefers-reduced-motion: reduce)');
-  const open = !!(opts.allOpen || opts.mapsOpen); // Testseite bzw. Code-Schalter
+  const baseOpen = !!(opts.allOpen || opts.mapsOpen); // Testseite bzw. Code-Schalter
+  let open = baseOpen;
   const viewOpts = { allOpen: open };
   const endlessReady = opts.endlessReady ?? true;
   let closable = false;
@@ -654,6 +656,11 @@ export function mountStartScreen(root, opts) {
   // atShelf: aus dem Spiel nur die Karte zeigen (Home-Knopf); sonst liegt vom Spielende her gleich die Tafel des Orts offen
   function show(canClose = false, { atShelf = false } = {}) {
     closable = canClose;
+    // Testseite (B-383): Weltzustand-Knöpfe zeigen den echten Stand statt "alles offen"
+    const demo = opts.worldDemo?.();
+    open = baseOpen && !demo;
+    viewOpts.allOpen = open;
+    preview = !!(urlPreview || demo?.preview);
     setWorldView(WORLD_LEVELS.defaultView);
     if (back) back.hidden = !canClose;
     progress = opts.getProgress();

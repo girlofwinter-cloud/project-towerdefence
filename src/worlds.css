@@ -148,3 +148,5 @@ body.on-start #worlds-view :is(.sound-pop, .help-pop) { top: auto; left: 0; righ
   #worlds-view, #worlds-view[hidden] { transition: none; }
   .atlas-drift { animation: none; }
 }
+/* Zusammenführung B-381b/B-382: Auf der Welten-Ebene hat die Atlas-Leiste Vorrang, die Insel-Leiste und ihr Rahmen ruhen. */
+#start-screen:has(#worlds-view:not([hidden])) :is(.world-bar, .world-frame) { display: none; }

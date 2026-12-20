@@ -2,9 +2,9 @@
 // Wird von main.js nur im Testmodus geladen (test.html bzw. index.html?test).
 import { MAPS, MAX_WAVES, TEST_TOOLS } from './config.js';
 import { setEnemySkin } from './skins.js';
-import { prepareWave, clearEnemies, applyCheats, resetCooldowns, forceEnd, clampWave, waveGold } from './test-tools.js';
+import { prepareWave, clearEnemies, applyCheats, resetCooldowns, forceEnd, clampWave, waveGold, WORLD_PRESETS, worldPreset } from './test-tools.js';
 
-// api: { getState, ui, restartOn(mapId), resume(), refresh }
+// api: { getState, ui, restartOn(mapId), resume(), refresh, showWorld(preset) }
 export function mountTestPanel(api) {
   setEnemySkin(new URLSearchParams(location.search).get('skin')); // B-300: ?skin=<id> zeigt einen Skin-Satz (nur Optik)
   const opts = { infiniteGold: false, invincible: false };
@@ -31,6 +31,9 @@ export function mountTestPanel(api) {
       <button id="tp-cool">Fähigkeiten laden</button>
       <button id="tp-win">Sieg erzwingen</button>
       <button id="tp-lose">Niederlage erzwingen</button>
+    </div>
+    <div class="tp-row" id="tp-world">
+      <span>Welt</span>
     </div>`;
   // Unter dem Spielfeld statt in der Seitenleiste: dort ist Platz, und der Turm-Shop bleibt ohne Scrollen sichtbar.
   document.querySelector('.board').appendChild(panel);
@@ -51,6 +54,15 @@ export function mountTestPanel(api) {
   }
   function markSpeed() {
     for (const b of $('tp-speeds').querySelectorAll('button')) b.classList.toggle('active', Number(b.dataset.speed) === api.ui.speed);
+  }
+
+  for (const { id, label } of WORLD_PRESETS) {
+    const b = document.createElement('button');
+    b.textContent = label;
+    b.dataset.world = id;
+    b.title = 'Setzt den Weltzustand (wird nicht gespeichert) und öffnet die Ansicht';
+    b.addEventListener('click', () => api.showWorld(worldPreset(id)));
+    $('tp-world').appendChild(b);
   }
 
   const wave = () => { const w = clampWave($('tp-wave').value); $('tp-wave').value = w; return w; };
