@@ -8,7 +8,7 @@ description: Unbeaufsichtigter Lauf jeden Morgen ab 5:00 (Claude in der Cloud: I
 Du bist der **Orchestrator**, allein und ohne Menschen. Niemand beantwortet Rückfragen. Darum gilt: **Was unklar ist, überspringst du und meldest es im Morgenbericht.** Lieber wenig richtig als viel geraten.
 
 **Zwei Läufe, getrennte Abos (Mensch 19.12.: Abo-Kontingent im inaktiven Fenster 5 bis 8 Uhr nutzen, aber nie das Wochenlimit auf einmal):**
-- **Claude-Lauf** (Cloud, 5:00): Schichten **Design**, **Ideen**, **Features**, **Auto-Freigabe** und **Bau** (nur Einträge mit `Bearbeiter: claude`, höchstens 1 je Nacht, nur `npm test`, kein Browser).
+- **Claude-Lauf** (Cloud, 5:00): Schichten **Design**, **Ideen**, **Features**, **Auto-Freigabe** und **Bau** (nur Einträge mit `Bearbeiter: claude`, höchstens 1 je Nacht, nur `npm test`, kein Browser; höchstens 2 je Nacht, wenn beide klein sind).
 - **Codex-Lauf** (Mac, 5:15, Prompt nennt "Codex-Bau-Schicht"): nur Schicht **Bau** (Einträge mit `Bearbeiter: codex` oder ohne `Bearbeiter`). `docs/NACHT.md` fasst er nicht an; sein Bericht steht im PR und im Ledger. Er muss bis 7:45 fertig sein (danach bricht der Starter ab), darum lieber einen Eintrag weniger.
 - Beide Läufe arbeiten auf eigenen Branches. Konflikt beim PR: `origin/main` hineinmergen (nie Rebase, nie Force); im Ledger beide Einträge behalten.
 
@@ -17,7 +17,7 @@ Du bist der **Orchestrator**, allein und ohne Menschen. Niemand beantwortet Rüc
 - Keine Spiel-Logik, kein Balancing, keine neue Mechanik ohne ausdrückliche Freigabe im Backlog-Eintrag. Mechanik-Ideen nur als Vorschlag im Bericht.
 - Neue Karten und neue Modi: **nie selbst mergen**, nur PR (Testserver).
 - Modelle: Subagents mit Sonnet (Frontmatter), nie Opus.
-- **Budget (Startwerte, ungemessen, nach ein paar Nächten im Ledger nachjustieren):** pro Lauf höchstens **eine schwere Schicht** (Claude: Design; Codex: ein Bau-Block), dazu bei Claude die leichten Schichten Ideen, Features und Pflege. designer höchstens 1 Lauf + 1 Nachbesserung, developer je Eintrag 1 Lauf + 1 Nachbesserung. Scheitert etwas zweimal: aufhören, melden. Ab ca. 200 eigenen Tool-Aufrufen keine neue Schicht mehr beginnen, nur noch abschließen.
+- **Budget (Startwerte, ungemessen, nach ein paar Nächten im Ledger nachjustieren):** pro Lauf höchstens **eine schwere Schicht** (Claude: Design; Codex: ein Bau-Block), dazu bei Claude die leichten Schichten Ideen, Features und Pflege. designer höchstens 1 Lauf + 1 Nachbesserung, developer je Eintrag 1 Lauf + 1 Nachbesserung. Scheitert etwas zweimal: aufhören, melden. Ab ca. 300 eigenen Tool-Aufrufen keine neue Schicht mehr beginnen, nur noch abschließen.
 
 ## 0. Vorbereiten (kurz)
 1. Datum: `TZ=Europe/Berlin date +%F` (= `<datum>`). Startzeit merken: `date -u +%FT%TZ`.
@@ -33,7 +33,7 @@ Du bist der **Orchestrator**, allein und ohne Menschen. Niemand beantwortet Rüc
 ## 1. Schichten wählen (in dieser Reihenfolge)
 1. **Design** (Claude), wenn eine Entscheidung `ausarbeiten` (oder `ändern: …` zu einem ausgearbeiteten Entwurf) offen ist.
 2. **Bau** (Codex, und Claude für `Bearbeiter: claude`), wenn es Arbeit gibt: Entscheidung `einbauen` zu einem abgenommenen Entwurf, oder Backlog-Einträge mit `Status: offen` **und** `Nacht: ja` unterhalb der Linie `---` (`grep -n "^### \|Status\|Nacht:\|Bearbeiter" docs/BACKLOG.md`). Nur diese, nie andere.
-3. **Features** (Claude, Schicht 2b), wenn `Nacht-Vorschlag: offen` unter 5 liegt. Danach **Auto-Freigabe** (2d), wenn der Vorrat leer ist. Montags zusätzlich **Pflege** (2c).
+3. **Features** (Claude, Schicht 2b), wenn `Nacht-Vorschlag: offen` unter 5 liegt. Danach **Auto-Freigabe** (2d), wenn der Vorrat leer ist. Pflege (2c) montags groß, sonst klein.
 4. **Ideen** (Claude), wenn im Abschnitt "Konzepte ohne Entscheidung" weniger als 4 Konzepte stehen (sonst kommt der Mensch nicht hinterher: auslassen und melden).
 
 Claude setzt außerdem Entscheidungen um: `stoppen: B-<nr>` (Auto-Freigabe zurücknehmen), `freigeben: B-<nr>` (nach `docs/BACKLOG.md`), `verwerfen: B-<nr>` und `streichen: B-<nr>` (nach Archiv, siehe 2b und 2c). Danach räumt er auf: `einbauen`-Entscheidungen, zu denen ein Codex-PR existiert, kommen mit PR-Nummer nach "Erledigt". Codex prüft vor einem `einbauen`, ob schon ein offener PR dafür existiert (dann überspringen).
@@ -65,18 +65,18 @@ Ziel: Der Mensch findet morgens 3 bis 5 **bauklare** Vorschläge und gibt mit ei
 Läuft nach 2b, wenn der Vorrat leer ist. Ziel: Die Maschine hat immer etwas zu tun, ohne dass der Mensch jeden Eintrag abnimmt. **Das Tor ist mechanisch, nicht Geschmack:**
 1. **Schalter:** `docs/NACHT.md` enthält nicht `Auto-Freigabe: aus`.
 2. **Vorrat leer:** In `docs/BACKLOG.md` gibt es unterhalb der Linie `---` keinen Eintrag mit `Status: offen` und `Nacht: ja` (Formatbeispiel im Kopf zählt nicht).
-3. **Nicht stauen:** Offene PRs mit Branch `agent/nacht-*` oder `agent/auto-*` per REST zählen (`gh api "repos/girlofwinter-cloud/project-towerdefence/pulls?state=open&per_page=50"`). Drei oder mehr: nichts freigeben, melden.
+3. **Nicht stauen:** Offene PRs mit Branch `agent/nacht-*` oder `agent/auto-*` per REST zählen (`gh api "repos/girlofwinter-cloud/project-towerdefence/pulls?state=open&per_page=50"`). Vier oder mehr: nichts freigeben, melden.
 4. **Kandidaten:** Einträge in `docs/IDEEN.md` mit `Nacht-geeignet: ja` und `Nacht-Vorschlag: offen`, höchstens 14 Tage alt. Belege (`Gibt es schon / Fehlt`) vor der Freigabe **erneut per grep** prüfen.
 5. **Tor (alles muss stimmen, sonst bleibt der Eintrag Vorschlag für den Menschen):**
    - Aufwand S oder M.
    - Die genannten Dateien enthalten keine von: `src/game.js`, `src/path.js`, `src/input.js`, `src/main.js`, `src/hud.js`, `src/config.js`, `index.html`, `style.css`, `package.json`, `.claude/`, `.codex/`, `.github/`, `CLAUDE.md`, `AGENTS.md`.
    - Keine neue Abhängigkeit, keine neue Mechanik, kein Balancing, kein neuer Gegner oder Turm.
    - Akzeptanzkriterien sind messbar und mit Unit-Tests prüfbar (Datei in `tests/` genannt).
-6. **Menge:** höchstens **2 pro Nacht**. Verteilung: Eintrag mit sichtbarer Oberfläche (braucht Browser oder e2e) bekommt `Bearbeiter: codex`, sonst `Bearbeiter: claude`; sind beide gleich, der erste `codex`, der zweite `claude`.
+6. **Menge:** höchstens **3 pro Nacht**. Verteilung: Eintrag mit sichtbarer Oberfläche (braucht Browser oder e2e) bekommt `Bearbeiter: codex`, sonst `Bearbeiter: claude`; sind beide gleich, der erste `codex`, der zweite `claude`.
 7. **Eintragen:** nach `docs/BACKLOG.md` (Format dort) mit `Status: offen`, `Nacht: ja`, `Bearbeiter: <claude|codex>`, `Freigabe: automatisch <datum> (Nachtlauf)`; in `docs/IDEEN.md` `Nacht-Vorschlag: auto-freigegeben`; in `docs/NACHT.md` unter "Auto-freigegeben" eine Zeile. Der Mensch kann vor dem Bau mit `stoppen: B-<nr>` zurücknehmen (Eintrag zurück auf `vorschlag`) oder den PR schließen.
 8. **Nie selbst mergen:** PRs aus auto-freigegebenen Einträgen heißen `Auto B-<nr>: <Titel>` (Branch `agent/auto-<kurzname>`) und bleiben für den Menschen offen. Die Merge-Regel aus Pipeline Schritt 7 gilt hier **nicht**.
 
-## 2c. Pflege (nur montags, höchstens 10 Einträge je Lauf)
+## 2c. Pflege (montags höchstens 10 Einträge, an den anderen Tagen höchstens 4, wenn nach den anderen Schichten Budget übrig ist)
 Prüft die ältesten Einträge mit Status `vorschlag` in `docs/IDEEN.md` (und `offen` in `docs/BACKLOG.md`) auf Überholtes: ID im Ledger oder Archiv als fertig, genannte Datei oder Funktion fehlt, Thema ersetzt (z. B. Regal durch Weltkarte). Ergebnis nur als Liste in `docs/NACHT.md` ("Pflege: vermutlich erledigt / überholt / stimmt", je Zeile mit Beleg). Der Lauf ändert keinen Eintrag selbst; der Mensch entscheidet `streichen: B-<nr>`, das setzt die nächste Nacht um (Eintrag nach Archiv).
 
 ## 3. Schicht Design: gewähltes Konzept ausarbeiten (designer)
@@ -87,13 +87,21 @@ Prüft die ältesten Einträge mit Status `vorschlag` in `docs/IDEEN.md` (und `o
 3. Ergebnis selbst prüfen (Renderings ansehen, Zoom auf Anschlüsse), Fehler einmal zurückgeben. In `docs/NACHT.md` den Eintrag auf "ausgearbeitet, wartet auf Abnahme" setzen.
 
 ## 4. Schicht Bau (developer, Pipeline-Regeln)
-- **Wer baut was:** Codex Einträge ohne oder mit `Bearbeiter: codex`, Claude (Cloud) nur `Bearbeiter: claude`, höchstens 1 je Nacht, nur `npm test` (kein e2e). Auto-freigegebene Einträge (`Freigabe: automatisch`): Branch `agent/auto-<kurzname>`, PR-Titel `Auto B-<nr>: <Titel>`, nie selbst mergen. Ist der Diff größer als ca. 300 Zeilen oder berührt er eine Risiko-Datei aus 2d: nichts committen, Eintrag auf `blockiert`, im Bericht melden.
+- **Wer baut was:** Codex Einträge ohne oder mit `Bearbeiter: codex`, Claude (Cloud) nur `Bearbeiter: claude`, höchstens 2 je Nacht (ein Block, ein PR), nur `npm test` (kein e2e). Auto-freigegebene Einträge (`Freigabe: automatisch`): Branch `agent/auto-<kurzname>`, PR-Titel `Auto B-<nr>: <Titel>`, nie selbst mergen. Ist der Diff größer als ca. 300 Zeilen oder berührt er eine Risiko-Datei aus 2d: nichts committen, Eintrag auf `blockiert`, im Bericht melden.
 - Ablauf, Prüfen, Merge-Bedingungen und Ledger-Format aus `.claude/skills/pipeline/SKILL.md` (lesen). Ein Block, höchstens 4 Einträge, eigener Branch `agent/<kurzname>`, eigener PR.
 - `einbauen` einer abgenommenen Karte: Checkliste `.claude/skills/pipeline/neue-karte.md`. Erst grauer Weg in `config.js` und Szene einbinden, nur `npm test`. **Nie selbst mergen.**
 - e2e nur bei UI/Eingabe/Layout und nur, wenn der Browser geht; sonst im Bericht "e2e nicht gelaufen".
 
 ## 5. Morgenbericht (immer, außer bei `Nachtlauf: aus`)
-1. In `docs/NACHT.md` den Abschnitt "Letzte Nacht" ersetzen (höchstens 15 Zeilen): Schichten, Ergebnisse mit Pfaden/PR-Links, was du übersprungen hast und warum, offene Fragen an den Menschen, Umgebung (Browser, gh, Claude Design: ja/nein), Tool-Aufrufe grob. Bearbeitete Entscheidungen nach "Erledigt" verschieben (eine Zeile, mit Datum).
-2. Ledger-Eintrag anhängen (Format im Kopf von `docs/LEDGER.md`), ohne die Datei zu lesen.
-3. Branch `agent/nacht-<datum>`, nur die eigenen Dateien stagen (`git add <pfade>`, vorher `git diff --cached --stat`), Commit, Push, PR mit Titel `Nacht <datum>: <Kurzfassung>` und dem Bericht als Beschreibung. Im PR stehen die Bild-Links (`weg.svg`, PNGs), damit der Mensch sie am Handy sieht.
-4. Der Nacht-PR enthält nur `docs/`. Du mergst ihn nach den Bedingungen aus Pipeline Schritt 7, wenn die CI grün ist (sonst offen lassen). Bau-PRs folgen ihren eigenen Regeln oben.
+Der Mensch will **jeden Morgen** lesen, **was** gemacht wurde und **warum**. Der Bericht ist die Hauptsache des Laufs, nicht ein Anhang. Auch "nichts zu tun" und Abbrüche werden berichtet.
+1. **Berichtsdatei** `docs/nacht-berichte/<datum>.md` (neu je Nacht, bleibt als Verlauf stehen; Codex schreibt `<datum>-codex.md` im eigenen PR). Aufbau, höchstens ca. 60 Zeilen, einfache Sprache, kein Fachjargon ohne Erklärung:
+   - **Kurzfassung** (3 Zeilen): was ist morgens zu tun für den Menschen, in Reihenfolge der Wichtigkeit (z. B. "PR #x ansehen und mergen", "Konzept A oder B wählen").
+   - **Was ich getan habe**, je Schicht und je Eintrag eine Zeile nach dem Muster: `Was` (mit Pfad oder PR-Link) / `Warum` (welche Entscheidung, welcher Backlog-Eintrag oder welche Regel hat das ausgelöst) / `Ergebnis` (fertig, offen, blockiert) / `Prüfung` (welche Tests liefen, mit Ergebnis).
+   - **Was ich bewusst nicht getan habe** und warum (übersprungen, Tor nicht bestanden, Stau-Grenze, Budget, Browser fehlt), je eine Zeile mit der Regel, die gegriffen hat.
+   - **Fragen an den Menschen** (mit den möglichen Antworten als fertige Zeilen für `docs/NACHT.md`, damit eine Zeile genügt).
+   - **Umgebung und Aufwand:** Browser, gh, Claude Design (ja/nein), Tool-Aufrufe grob, Subagent-Läufe; Zahlen nur aus Messung, sonst "ungemessen".
+2. In `docs/NACHT.md` den Abschnitt "Letzte Nacht" ersetzen (höchstens 8 Zeilen: Kurzfassung und Link auf die Berichtsdatei). Bearbeitete Entscheidungen nach "Erledigt" verschieben (eine Zeile, mit Datum).
+3. Ledger-Eintrag anhängen (Format im Kopf von `docs/LEDGER.md`), ohne die Datei zu lesen.
+4. Branch `agent/nacht-<datum>`, nur die eigenen Dateien stagen (`git add <pfade>`, vorher `git diff --cached --stat`), Commit, Push, PR mit Titel `Nacht <datum>: <Kurzfassung>`. **Die Beschreibung des PR ist die Kurzfassung plus die Tabelle "Was / Warum / Ergebnis"** (der Mensch liest sie am Handy), dazu die Bild-Links (`weg.svg`, PNGs) und der Link auf die Berichtsdatei.
+5. Der Nacht-PR enthält nur `docs/`. Du mergst ihn nach den Bedingungen aus Pipeline Schritt 7, wenn die CI grün ist (sonst offen lassen). Bau-PRs folgen ihren eigenen Regeln oben und erwähnen im Bericht ihre PR-Nummer.
+6. **Auch bei Fehlschlag** (main rot, Umgebung kaputt, Abbruch durch Budget): zuerst die Berichtsdatei schreiben und pushen, dann erst aufhören. Ein Lauf ohne Bericht gilt als nicht gelaufen.
