@@ -1,7 +1,7 @@
 // B-213: Totengräber gräbt an Grabhügeln Skelette aus (nur Karte graveyard, ab Welle 7)
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { createGame, spawnEnemy, update, enemyPath, canBuild } from '../src/game.js';
+import { createGame, spawnEnemy, update, enemyPath, canBuild, buildTower } from '../src/game.js';
 import { MAPS, ENEMY_TYPES, NEW_ENEMY_WAVES, TILE, MAX_WAVES, waveFor, newEnemyCount } from '../src/config.js';
 import { pathTiles, distanceAt } from '../src/path.js';
 
@@ -25,7 +25,7 @@ const skeletons = (s) => s.enemies.filter((x) => x.type === 'skeleton');
 
 describe('B-213 Totengräber', () => {
   test('Werte grob wie freigegeben', () => {
-    assert.deepEqual([D.hp, D.speed, D.reward, D.leak, D.digTime, D.digCount], [160, 0.9, 10, 2, 2, 3]);
+    assert.deepEqual([D.hp, D.speed, D.reward, D.leak, D.digTime, D.digCount], [200, 0.9, 10, 2, 2, 3]);
   });
 
   test('erscheint nur auf den Karten aus NEW_ENEMY_WAVES.digger.maps und erst ab Welle 7', () => {
@@ -198,5 +198,39 @@ describe('B-367 Totengräber auf mehr Karten', () => {
         }
       }
     }
+  });
+});
+
+describe('Totengräber: Schaufel-Schild', () => {
+  // gleicher Turm, gleicher Gegner an gleicher Stelle: Verlust an HP nach 2 s
+  function lossAfter(setup) {
+    const s = createGame({ mapId: 'graveyard' });
+    s.waveActive = true;
+    s.wave = 7;
+    s.graveyards = [];
+    s.gold = 9999;
+    const e = spawnEnemy(s, 'digger', 7, 0);
+    e.dist = 3 * TILE;
+    setup(s, e);
+    let placed = false;
+    for (let c = 0; c < 20 && !placed; c++) for (let r = 0; r < 14 && !placed; r++) {
+      const x = (c + 0.5) * TILE, y = (r + 0.5) * TILE;
+      if (Math.hypot(x - e.x, y - e.y) < 2 * TILE && canBuild(s, c, r).ok) placed = buildTower(s, 'arrow', c, r).ok;
+    }
+    assert.ok(placed, 'Turm gebaut');
+    const hp0 = e.hp;
+    for (let t = 0; t < 2; t += 0.05) update(s, 0.05);
+    return hp0 - e.hp;
+  }
+
+  test('Werte', () => {
+    assert.equal(D.walkGuard, 0.4);
+  });
+
+  test('auf dem Weg nimmt er weniger Schaden als nach dem Graben', () => {
+    const guarded = lossAfter(() => {});
+    const open = lossAfter((s, e) => { e.dug = true; });
+    assert.ok(open > 0 && guarded > 0, 'beide werden getroffen');
+    assert.ok(guarded < open * 0.75, `mit Schild ${guarded} < ohne ${open}`);
   });
 });

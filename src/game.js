@@ -1688,6 +1688,8 @@ function damage(state, enemy, p, direct = false) {
   const armor = state.time < (enemy.armorBrokenUntil || 0) ? 0 : enemy.armor || 0; // B-258: vom Blitz gebrochen
   let dmg = shelled ? 0 : direct ? p.damage * (p.ignoreArmor ? 1 : 1 - armor) : p.damage;
   if (!p.lava && state.time < (enemy.markedUntil || 0)) dmg *= 1 + enemy.markBonus; // B-176: markiert (Falkenauge)
+  const guard = ENEMY_TYPES[enemy.type]?.walkGuard; // Totengräber: Schaufel-Schild auf dem Weg, beim Graben unten
+  if (guard && !enemy.dug && enemy.digT == null) dmg *= 1 - guard;
   if (p.towerType === 'cannon' && inBoatWater(state, enemy)) dmg *= 1 + BOAT_CANNON_BONUS; // B-298: Kanone auf Boote im Wasser
   // B-126: Der Schild des Magiers schluckt den Schaden (nach der Rüstung) zuerst, der Rest geht auf die HP.
   if (enemy.ward > 0) {

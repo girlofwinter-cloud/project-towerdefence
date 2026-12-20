@@ -1244,8 +1244,9 @@ export const ENEMY_TYPES = {
   //   auf seinem Weg digTime Sekunden (Spielzeit, Einfrieren hält an) und gräbt digCount Gegner vom Typ digType aus,
   //   jeweils digSpacing Kacheln hinter dem Hügel. Stirbt er vorher, bleibt der Hügel zu.
 //   digSpeed (B-247): Tempo der ausgegrabenen Gegner in Kacheln/s (mal enemySpeed-Modifikator).
-  digger: { name: 'Totengräber', hp: 160, speed: 0.9, reward: 10, leak: 2, radius: 13, color: '#7d6c58',
-    digTime: 2, digCount: 3, digType: 'skeleton', digSpacing: 0.3, digSpeed: 0.6 },
+//   walkGuard: Schaufel-Schild; solange er noch nicht gegraben hat und nicht gräbt, nimmt er diesen Anteil weniger Schaden.
+  digger: { name: 'Totengräber', hp: 200, speed: 0.9, reward: 10, leak: 2, radius: 13, color: '#7d6c58',
+    digTime: 2, digCount: 3, digType: 'skeleton', digSpacing: 0.3, digSpeed: 0.6, walkGuard: 0.4 },
 };
 
 // B-127: Boss-Merkmal statt Typname. Nimmt einen Gegner ({ type }) oder einen Typnamen.
