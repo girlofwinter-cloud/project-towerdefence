@@ -30,3 +30,7 @@ Vier neue Gegner mit je einer kleinen Fähigkeit plus Schatten-Fußvolk, je Kart
 
 ## Nächster Schritt
 `/design` Gegner mit diesem Brief, dann Karawanenrast auf dem Testserver (neue Mechaniken, Mensch entscheidet live).
+
+## Nachtrag 20.12. (Mensch)
+- Bekannte Gegner laufen in Akt III in den Wellen gemischt mit (Aussehen unverändert); die neuen bleiben Schwerpunkt je Karte. Welche und wie viele: beim Wellenbau, Spieltest des Menschen.
+- Farben: Mischung hell und dunkel; Steinsoldat und Runengeist hell, Fußvolk, Läufer, Harpyie dunkel (Runde 2).

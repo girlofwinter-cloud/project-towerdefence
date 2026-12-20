@@ -12,7 +12,7 @@ Die fünf Lichtgötter haben Nyktar, den Gott der Nacht, ausgesperrt und vergess
 - **Oger-König**: nur noch Freund, in Akt III kein Boss.
 
 ## Spieler-Erlebnis
-- Ab Karte 1 nur Nyktars Gefolge, keine Plünderer, keine bekannten Gegner.
+- Ab Karte 1 Nyktars Gefolge als Schwerpunkt, dazu bekannte Gegner (unverändertes Aussehen) in den Wellen gemischt (Mensch 20.12.); keine Plünderer.
 - Je Karte ein neuer Gegner mit einer kleinen neuen Fähigkeit (eine neue Entscheidung, nicht mehr).
 
 | Karte | Neu |

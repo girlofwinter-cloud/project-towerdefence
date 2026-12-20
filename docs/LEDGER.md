@@ -1844,3 +1844,6 @@ npm test: 1187 grün.
 
 ## 20.12.2026 · orchestrator · Backlog aufgeräumt
 - B-381a/b, B-382, B-383 nach Archiv (fertig, PR #453); B-372, B-373 Bearbeiter codex.
+
+## 20.12.2026 · orchestrator · Akt III: bekannte Gegner gemischt
+- Briefe akt-3-nyktar.md und gegner-akt-3.md: bekannte Gegner in Wellen gemischt, Farben hell/dunkel.
