@@ -1743,3 +1743,7 @@ npm test: 1187 grün.
 ### 20.12.2026 · designer (Claude, Variante 1) + Codex (Variante 2) · Weltebenen
 - Zwei Entwürfe parallel nach `briefs/weltebenen.md`; Mensch wählte Insel aus V1 und Welten-Ebene aus V2, Kombi als Fläche.
 - Bauvorlage `elemente/Start-Weltebenen.md`, SVGs/Motion unter `export/weltebenen/`, Index 2l-2. Einbau offen (Backlog-Freigabe durch Mensch). Nur Doku.
+
+### 20.12.2026 · designer · Weltebenen Nachträge
+- Leiste: Knopf "Karte der Welten" (Icon aus Codex-Variante) / "Zur Insel" auf der Welten-Ebene, Überblendung 280 ms; Akt II: Lindenreich-Miniatur und Specials in Nachtfassung.
+- Nur Bauvorlage `elemente/Start-Weltebenen.md` aktualisiert, kein Code.

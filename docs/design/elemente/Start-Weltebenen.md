@@ -64,3 +64,9 @@ Bleiben: `#world`, `.world-place[data-map]`, `#world-card`.
 
 ## Nachtrag Handy Welten-Ebene (844, 667)
 - "Südmeer" entfällt auf Handy. Siegel liegen frei im Meer: Lindenreich (280,330), Alte Welt (2120,520) in Szene-Einheiten; Plaketten der Specials seitlich versetzt (Weihnachtsdorf -24 px, Grand Prix +10 px, Manta Bay +22 px), nichts berührt sich, Tippziele >= 44 px (gemessen bei 844 und 667).
+
+## Akt-II-Zustand der Welten-Ebene
+- Lindenreich-Miniatur: im Zustand Akt II ersetzt die Nacht-Fassung die V2-Tagesminiatur. Inhalt wie die Insel-Ansicht Akt II (unverändert wiederverwendet): `weltkarte-scene.svg`, Orts-Miniaturen, `weltkarte-akt2-delta.svg`, `orte/<id>-nacht.svg`, Fluch-Wolkenbänke `fluch-<id>.svg` (driftend, Takt 22 s). Anker: Container left 136, top 260 (Welt-Box inkl. +100), `scale(0,54)`; Beschnitt auf die Küste mit `clip-path: path(...)` (Pfad `chart-linden-clip` aus der V2-Szene, y-Werte um +100 verschoben; Pfad in `Ebenen.dc.html` als `clipD`). Canvas: dieselbe Küste als `Path2D` clippen, vorher `translate(136, 214) scale(0.54)`.
+- Specials im Meer: `orte/xmas-nacht.svg`, `race-nacht.svg`, `manta-nacht.svg` über den Tag-Inseln, an den V2-Ankern und Maßstäben (0,82 / 0,87 / 0,82).
+- Meer und Alte Welt: einheitlicher Abendton `rgba(38,28,92,0.26)` über der V2-Szene, unter Nebel, Miniatur und Plaketten. Keine Vignette, kein Randverlauf.
+- Plaketten, Siegel, Leiste: Nachtfarben wie auf der Insel (`PAL` Akt II). Nicht in der Nacht-Fassung: Fluch-Wolken der freien Inseln und Drache (Insel-Ansicht).
