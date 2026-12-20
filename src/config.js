@@ -2058,6 +2058,30 @@ export const TOWER_HINT = {
 // yOff = Versatz der viewBox (0 -100 2400 1200). sizes je Gerät: k = Schild-Maßstab, card = Breite der Ort-Tafel (px).
 // B-381a: Weltebenen-Gerüst. Ansichten: 'insel' (Karte einer Welt) und 'welten' (Karte der Welten); aktive Welt vorerst nur das Lindenreich.
 export const WORLD_LEVELS = { views: ['insel', 'welten'], defaultView: 'insel', defaultWorld: 'lindenreich' };
+// B-382: Szene-Koordinaten des Atlas und Stern-Routen der Welten. Die Route der Alten Welt kommt mit Akt III.
+export const WORLDS_ATLAS = {
+  worlds: [
+    { id: WORLD_LEVELS.defaultWorld, name: 'Das Lindenreich', seal: 'insel', acts: [1, 2], route: WORLD_ROUTE,
+      at: [400, 700], compactAt: [310, 330], titleAt: [815, 225] },
+    { id: 'alte-welt', name: 'Die Alte Welt', unknown: 'Unbekanntes Land', seal: 'akt3', acts: [3], route: [],
+      at: [2000, 700], compactAt: [2080, 520], titleAt: [1670, 210] },
+  ],
+  specials: {
+    xmas: { at: [573, 770], scale: 0.82, plaqueY: 52, compactX: -24 },
+    race: { at: [860, 805], scale: 0.87, plaqueY: 78, compactX: 10 },
+    manta: { at: [1115, 765], scale: 0.82, plaqueY: 62, compactX: 22 },
+  },
+  viewBox: [0, -100, 2400, 1200], safe: [2240, 1030], seaBounds: [-500, -400, 3400, 1900],
+  linden: { x: 136, y: 214, scale: 0.54, hit: [440, 240, 1190, 705] },
+  labels: { sea: ['Südmeer', 1260, 980], lake: ['Lindensee', 840, 575] },
+  fadeMs: 280, tap: 44, specialHitRise: 35,
+  display: {
+    compact: { frame: 4, bar: 44, gap: 4 }, desktop: { frame: 16, bar: 52, gap: 6 },
+    breit: { frame: 20, bar: 60, gap: 8 }, xl: { frame: 26, bar: 68, gap: 10 },
+  },
+  nightWash: 'rgba(38,28,92,0.26)', sea: '#83afa6', nightSea: '#6b8993',
+  lockedFilter: 'saturate(.3) sepia(.55)', labelGap: 6,
+};
 // Ortszustände auf der Insel und Texte des Weiterspielen-Ziels (UI-Text)
 export const SITE_STATES = { unreached: 'unerreicht', next: 'naechstes-ziel', done: 'geschafft', collect: 'sterne-sammeln' };
 export const CONTINUE_LABEL = { next: 'Weiterspielen', collect: 'Sterne sammeln', pick: 'Karte wählen' };
