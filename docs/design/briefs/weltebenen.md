@@ -23,6 +23,7 @@ Die Insel ist nur ein Teil der Welt; was dahinter liegt, liegt im Nebel und wird
   4. Akt 3 als eigene Welt mit eigener Regionsansicht (Inhalt siehe `akt-3.md`).
 - Nicht dazu: freies Scrollen/Zoomen (jede Ansicht ganz sichtbar), Änderungen an Spielkarten oder Balancing, Meta-Upgrades.
 - Bleibt: Sterne und Medaillen, Kartenblatt mit "Spielen", Code-Schalter und Testseite öffnen alles, Handy quer, keine Vignette, alte Spielstände laden (gewonnene Orte bleiben offen).
+- Beschlossen (Mensch 20.12.): Feste **Leiste unten** wie bei Kingdom Rush mit Specials, Aussehen und Erfolgen (plus Zurück/Menü); Event-Dorf und Grand Prix bleiben zusätzlich als kleine Inseln im Meer der Welten-Ebene. Die Karte selbst bleibt reine Fläche.
 - Ersetzt: Regel "höchstens 2 Klicks" aus `weltkarte-kampagne.md` durch den Weiterspielen-Knopf (1 Klick), Browsen bis 3 Klicks.
 
 ## Details
@@ -36,6 +37,7 @@ Die Insel ist nur ein Teil der Welt; was dahinter liegt, liegt im Nebel und wird
 - Mit allem freigeschaltet erkennt man in unter 3 Sekunden das nächste Ziel.
 - Weiterspielen führt in jeder Welt mit 1 Klick zum nächsten ungespielten Ort.
 - Alte Spielstände laden; Test.
+- Untere Leiste ist in allen Ebenen gleich, Specials/Aussehen/Erfolge liegen nicht mehr im Land.
 - Kleinste Version: laut Mensch alles zusammen (siehe Details).
 
 ## Offene Fragen
