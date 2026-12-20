@@ -20,30 +20,27 @@ export function mountDailyCard(root, opts) {
   chip.type = 'button';
   chip.className = 'world-daily plq';
   chip.addEventListener('click', () => this_.open());
-  const slot = root.querySelector?.('.world-score');
-  if (slot) slot.appendChild(chip);
+  const slot = root.querySelector?.('.wb-go'); // untere Leiste, vor den Sternen
+  if (slot) slot.insertBefore(chip, slot.firstChild);
   // Motivation: offen = "abholen" (Serie in Gefahr), abgeholt = Serie und Ziele, Siegel = Haken
   function refreshChip() {
     const daily = (opts.getProgress().daily ??= emptyDaily());
     const st = dailyStatus(daily, opts.today());
     const days = (n) => `${n} ${n === 1 ? 'Tag' : 'Tage'}`;
-    // days = immer sichtbar (auch am Handy), state = nur wo Platz ist
-    const days_ = st.streak ? `<b class="dc-chip-n">${st.streak}</b> ${st.streak === 1 ? 'Tag' : 'Tage'}` : 'Abholen';
-    let state; let label;
+    // Stand (Siegel, Ziele) steckt im Siegel-Bild und im Tooltip, kein Text
+    const days_ = st.streak ? `<b class="dc-chip-n">${st.streak}</b><span class="dc-chip-u"> ${st.streak === 1 ? 'Tag' : 'Tage'}</span>` : '<span class="dc-chip-u">Abholen</span>';
+    let label;
     if (st.claimable) {
-      state = st.streak ? 'Serie sichern' : 'Belohnung';
       label = st.streak ? `Serie ${days(st.streak)}. Heute abholen, sonst reißt sie` : 'Tagesbelohnung heute abholen';
     } else if (st.sealed) {
-      state = 'Siegel ✔';
       label = `Serie ${days(st.streak)}. Tagessiegel heute erhalten, morgen wiederkommen`;
     } else {
-      state = `Ziele ${st.done}/${st.total}`;
       label = `Serie ${days(st.streak)}. Tagesziele ${st.done}/${st.total}, Tagessiegel nur, wenn alle geschafft sind`;
     }
     chip.classList.toggle('todo', st.claimable);
     chip.setAttribute('aria-label', label);
     chip.title = label;
-    chip.innerHTML = `${sealSvg(26, st.sealed)}<span class="dc-chip-d">${days_}</span><span class="dc-chip-s">· ${state}</span>`;
+    chip.innerHTML = `${sealSvg(26, st.sealed)}<span class="dc-chip-d">${days_}</span>`;
   }
   refreshChip();
 

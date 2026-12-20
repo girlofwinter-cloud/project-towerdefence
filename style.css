@@ -1320,20 +1320,23 @@ body.on-start:has(#start-screen.nightmare:not([hidden])) .top-buttons .rb { back
 #start-screen:is([data-size="quer"], [data-size="klein"]) .start-titles { display: none; }
 #start-screen:is([data-size="quer"], [data-size="klein"]) :is(.cos-open, .worlds-open) { width: var(--w-rb); padding: 0; }
 #start-screen:is([data-size="quer"], [data-size="klein"]) :is(.cos-open, .worlds-open) .wt { display: none; }
-.world-score { position: absolute; right: var(--w-pad); top: var(--w-pad); display: flex; flex-direction: column; align-items: flex-end; gap: 6px; pointer-events: none; }
-#start-screen .world-score :is(.badge-count.badge-count, .world-nm, .world-daily) { display: flex; align-items: center; gap: calc(6px * var(--w-k)); width: auto; height: max(40px, var(--w-bar)); box-sizing: border-box; margin: 0;
-  padding: 0 calc(14px * var(--w-k)); border-radius: 999px; font: var(--w-stars)/1 var(--display); color: var(--cream); white-space: nowrap; }
-#start-screen .world-score .world-nm { height: 34px; font-size: 15px; }
-#start-screen .world-score .world-daily { height: 44px; min-height: 44px; font-size: 15px; }
-#start-screen .world-score .world-daily { background: var(--ink); border: 0; pointer-events: auto; cursor: pointer; }
-#start-screen .world-score .world-daily .dc-chip-n { font-size: 18px; color: var(--gold-btn-a); }
-#start-screen .world-score .world-daily.todo { animation: dc-chip-pulse 1.8s ease-in-out infinite; }
-@keyframes dc-chip-pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(255, 210, 90, 0); } 50% { box-shadow: 0 0 0 5px rgba(255, 210, 90, .55); } }
-@media (prefers-reduced-motion: reduce) { #start-screen .world-score .world-daily.todo { animation: none; box-shadow: 0 0 0 3px rgba(255, 210, 90, .7); } }
-#start-screen .world-score .world-daily svg { width: 24px; height: 24px; }
+/* Anzeigen (Medaillen, Tagesserie) sitzen in der unteren Leiste: flach eingelassen ins Holz, ohne Rahmen und Haken. */
+#start-screen .wb-go :is(.world-nm, .world-daily) { display: flex; align-items: center; gap: 5px; height: calc(var(--w-btn) - 10px); box-sizing: border-box; margin: 0; padding: 0 10px 0 6px;
+  border: 0; border-radius: 999px; background: rgba(60, 30, 10, .28); box-shadow: inset 0 2px 3px rgba(40, 20, 5, .35); font: 700 15px/1 var(--display); color: var(--cream); text-shadow: 0 1px 0 var(--ink); white-space: nowrap; cursor: default; user-select: none; }
+#start-screen .wb-go .world-daily { min-height: 44px; pointer-events: auto; cursor: pointer; font: inherit; font: 700 15px/1 var(--display); }
+#start-screen .wb-go .world-daily .dc-chip-n { font-size: 17px; color: var(--gold-btn-a); }
+#start-screen .wb-go .world-daily.todo { animation: dc-chip-pulse 1.8s ease-in-out infinite; }
+@keyframes dc-chip-pulse { 0%, 100% { box-shadow: inset 0 2px 3px rgba(40, 20, 5, .35), 0 0 0 0 rgba(255, 210, 90, 0); } 50% { box-shadow: inset 0 2px 3px rgba(40, 20, 5, .35), 0 0 0 4px rgba(255, 210, 90, .55); } }
+@media (prefers-reduced-motion: reduce) { #start-screen .wb-go .world-daily.todo { animation: none; box-shadow: 0 0 0 3px rgba(255, 210, 90, .7); } }
+#start-screen .wb-go :is(.world-nm, .world-daily) svg { width: 22px; height: 22px; flex: none; }
+#start-screen .wb-go .world-nm[hidden] { display: none; }
+/* Handy quer (Leiste voll): Anzeigen bleiben oben rechts, flach und halbdurchsichtig, nur Siegel und Zahl */
+#start-screen:is([data-size="quer"], [data-size="klein"]) .wb-go :is(.world-nm, .world-daily) { position: fixed; top: var(--w-pad); height: 34px; padding: 0 8px 0 5px; font-size: 14px; background: rgba(30, 20, 14, .55); box-shadow: none; }
+#start-screen:is([data-size="quer"], [data-size="klein"]) .wb-go .world-daily { right: var(--w-pad); min-height: 44px; height: 44px; }
+#start-screen:is([data-size="quer"], [data-size="klein"]) .wb-go .world-nm { right: calc(var(--w-pad) + 62px); top: calc(var(--w-pad) + 5px); }
+#start-screen.on-atlas:is([data-size="quer"], [data-size="klein"]) .wb-go .world-nm { visibility: hidden; }
+#start-screen:is([data-size="quer"], [data-size="klein"], .stacked-bar) .wb-go .dc-chip-u { display: none; }
 #daily-card .dc-rule { margin: 0 0 6px; font-size: 14px; font-weight: 700; color: var(--quest-progress); }
-#start-screen .world-score .world-nm[hidden] { display: none; }
-#start-screen .world-score svg { flex: none; }
 .world-banner { position: absolute; left: 50%; top: var(--w-pad); transform: translateX(-50%); margin: 0; height: var(--w-ribbon); box-sizing: border-box; display: flex; align-items: center;
   padding: 0 calc(18px * var(--w-k)); border: 3px solid var(--ink); border-radius: 8px; background: linear-gradient(#e0553f, #a82a1e); box-shadow: 0 3px 0 rgba(30,15,5,.45);
   font-size: var(--w-ribbonfont); color: var(--cream); white-space: nowrap; }
@@ -1390,10 +1393,6 @@ body.on-start .help-pop { top: auto; right: auto; left: 0; bottom: 58px; }
   body.on-start .help-pop { left: auto; right: calc(100% + 8px); top: 0; bottom: auto; }
 }
 @media (prefers-reduced-motion: reduce) { .wp-ring.next { animation: none; } .wp-plate { transition: none; } }
-:is(#start-screen[data-size="quer"], #start-screen[data-size="klein"]) .world-score { flex-direction: row; }
-/* Handy quer: nur das Siegel (Stand und Regel im Tooltip und in der Karte), damit der Kopf nicht ins Banner ragt */
-:is(#start-screen[data-size="quer"], #start-screen[data-size="klein"]) .world-score .world-daily { padding: 0 8px 0 5px; }
-:is(#start-screen[data-size="quer"], #start-screen[data-size="klein"]) .world-score .world-daily .dc-chip-s { display: none; }
 #world-card .xmas-ribbon .long { display: none; }
 #world-card .xmas-ribbon .short { display: inline; }
 #world-card .xmas-ribbon .xr-text { font-size: 14px; }
@@ -1407,11 +1406,7 @@ body.on-start .help-pop { top: auto; right: auto; left: 0; bottom: 58px; }
 @media (max-width: 1199.98px) { #start-screen :is(.cos-open, .worlds-open) { width: var(--w-rb); padding: 0; } #start-screen :is(.cos-open, .worlds-open) .wt { display: none; } }
 /* Akt II: Nachtfarben (Bauvorlage: nm-wood, nm-paper, violettes Band) */
 #start-screen.act2 { background: #4b5878; }
-#start-screen.act2 .start-head :is(.start-titles, .cos-open, .worlds-open, .start-back), #start-screen.act2 .world-score .badge-count, .act2 .wp-plate { background: linear-gradient(#5e4e66, #30263a); color: var(--cream); }
-/* Reine Anzeigen (Sterne, Medaillen, Tagessiegel) sehen nicht aus wie Knöpfe: flach, halbdurchsichtig, ohne Holz-Kante und Schlagschatten.
-   Anklickbar bleiben nur die erhabenen Holz-Knöpfe (.wbtn, Aussehen, Gegnerbuch). */
-#start-screen .world-score.world-score :is(.badge-count, .world-nm, .world-daily) {
-  background: rgba(30, 20, 14, .55); border: 2px solid rgba(255, 240, 210, .28); box-shadow: none; cursor: default; user-select: none; }
+#start-screen.act2 .start-head :is(.start-titles, .cos-open, .worlds-open, .start-back), .act2 .wp-plate { background: linear-gradient(#5e4e66, #30263a); color: var(--cream); }
 #start-screen.act2 .start-sub { color: #d8b8ff; }
 .act2 .world-banner { background: linear-gradient(#7a3ab0, #3a1a6a); }
 .act2 .world-place.ev .wp-plate { background: linear-gradient(#5e4e66, #30263a); }
@@ -1791,8 +1786,7 @@ body.tut-aktiv #message { display: none; }
 #start-screen:has(.start-back:not([hidden])) .world-bar .badge-count { display: flex; } /* in der Leiste ist Platz für das Schild, auch mit "Zurück" */
 
 /* Weltkarte und Insel teilen Knöpfe und Fortschrittsschild. */
-#start-screen.on-atlas :is(#world, .start-head, .world-banner, .world-nm) { visibility: hidden; }
-#start-screen.on-atlas .world-score { z-index: 6; }
+#start-screen.on-atlas :is(#world, .start-head, .world-banner) { visibility: hidden; }
 #start-screen:not(.on-atlas) .wb-island, #start-screen.on-atlas .wb-globe { display: none; }
 #start-screen.stacked-bar .world-bar { display: grid; grid-template-columns: auto 1fr; gap: 0; padding-inline: 4px; }
 #start-screen.stacked-bar .wb-tools { grid-column: 1 / -1; justify-self: center; }
@@ -1803,5 +1797,3 @@ body.tut-aktiv #message { display: none; }
 #start-screen.stacked-bar .world-bar .world-acts button { padding-inline: 4px; }
 #start-screen.stacked-bar .world-bar .top-buttons :is(.sound-pop, .help-pop) { position: fixed; left: 8px; bottom: calc(var(--w-bar-reserve) + 10px); max-width: calc(100vw - 16px); box-sizing: border-box; }
 
-#start-screen.on-atlas.stacked-bar .world-score .world-daily { padding-inline: 5px; }
-#start-screen.on-atlas.stacked-bar .world-daily span { display: none; }
