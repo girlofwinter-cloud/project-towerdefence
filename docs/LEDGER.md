@@ -1789,3 +1789,8 @@ npm test: 1187 grün.
 - Fix: `.wp-plate` setzt dunkle Schrift (`--ink`), vorher Creme auf Papier (unlesbar).
 - Dunkle Schilder (Event, gesperrt, Akt II) setzen ihre helle Schrift selbst, unverändert.
 - `npm test` grün; e2e nicht lokal gelaufen, Optik nicht im Browser geprüft.
+
+## 20.12. Anzeigen in die untere Leiste
+- Medaillen-Zähler und Tagesserie wandern aus dem Kopf in die untere Leiste (flach ins Holz eingelassen, ohne Rahmen, ohne "Siegel ✔"); Stand steckt im Siegelbild und Tooltip.
+- Handy quer: Leiste voll, Anzeigen bleiben oben rechts (nur Siegel und Zahl).
+- Tests: npm test und e2e screens/layout/handy grün. Nur Optik, keine Logik.
