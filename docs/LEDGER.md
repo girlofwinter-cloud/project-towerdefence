@@ -1735,3 +1735,7 @@ npm test: 1187 grün.
 ### 2026-12-20 · Brief Weltebenen überarbeitet (orchestrator)
 - Ist-Screenshots (8 Orte, 3 Special-Inseln schon da) und UX/UI-Check des designers (nur Konzept) eingearbeitet. Nur Doku.
 - Entscheidung Mensch: zwei Schritte (Hierarchie jetzt, Welten-Ebene mit Akt 3), Regionen entfallen. Leiste: nur Dauer-Menüs, Specials nur als Inseln.
+
+### 20.12.2026 · design · Weltebenen auf zwei Ebenen
+- Skizze (Artefakt, grob) mit Welten-Ebene + Insel, Handy quer geprüft; Regionsansicht entfällt (Brief hatte das schon).
+- Brief `weltebenen.md`: Abschnitt "Ebenen: genau zwei" mit Skizzenlink ergänzt. Nur Doku.
