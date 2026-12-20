@@ -1739,3 +1739,7 @@ npm test: 1187 grün.
 ### 20.12.2026 · design · Weltebenen auf zwei Ebenen
 - Skizze (Artefakt, grob) mit Welten-Ebene + Insel, Handy quer geprüft; Regionsansicht entfällt (Brief hatte das schon).
 - Brief `weltebenen.md`: Abschnitt "Ebenen: genau zwei" mit Skizzenlink ergänzt. Nur Doku.
+
+### 20.12.2026 · designer (Claude, Variante 1) + Codex (Variante 2) · Weltebenen
+- Zwei Entwürfe parallel nach `briefs/weltebenen.md`; Mensch wählte Insel aus V1 und Welten-Ebene aus V2, Kombi als Fläche.
+- Bauvorlage `elemente/Start-Weltebenen.md`, SVGs/Motion unter `export/weltebenen/`, Index 2l-2. Einbau offen (Backlog-Freigabe durch Mensch). Nur Doku.
