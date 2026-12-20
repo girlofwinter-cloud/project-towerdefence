@@ -1771,7 +1771,7 @@ body.tut-aktiv #message { display: none; }
 #start-screen:is([data-size="quer"], [data-size="klein"]) .world-place:not(.ty-special, .ty-event) .wp-tag { display: none; }
 .world-place.site-geschafft .wp-plate { background: linear-gradient(var(--paper-a), var(--paper-b)); }
 .world-place.ev.site-geschafft .wp-plate { background: linear-gradient(#e8604e, #a82a1e); } /* Event-Schild bleibt rot, sonst steht helle Schrift auf Papier */
-.act2 .world-place.ev.site-geschafft .wp-plate { background: linear-gradient(#5e4e66, #30263a); }
+.act2 .world-place.site-geschafft .wp-plate { background: linear-gradient(#5e4e66, #30263a); }
 @media (prefers-reduced-motion: reduce) { .wp-bubble, .wp-ring.collect { animation: none; } }
 /* B-381b: Die Leiste nimmt unten Platz; Handy-Tafel etwas dichter, damit sie ohne Scrollen über der Leiste passt */
 #start-screen:is([data-size="quer"], [data-size="klein"]) #world-card { padding: 4px 12px; }
