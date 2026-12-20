@@ -6,7 +6,7 @@ import { createRequire } from 'node:module';
 import { createServer } from '../../scripts/serve.mjs';
 import { PROGRESS_KEY, MAX_WAVES } from '../../src/config.js';
 import { MAP_ORDER, NIGHTMARE_MAP_ORDER } from '../../src/progress.js';
-import { selectMap, openSheet } from './tile.mjs';
+import { openIsland, selectMap, openSheet } from './tile.mjs';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
@@ -34,7 +34,7 @@ async function open(viewport) {
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto(url);
-  await page.waitForSelector('#start-screen:not([hidden]) .world-place.current');
+  await openIsland(page);
   await page.click(AKT2); // B-311c: Akt II = Albtraum-Karte
   return { ctx, page, errors };
 }

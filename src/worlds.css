@@ -1,15 +1,12 @@
-/* Atlas: Karte und Leiste haben getrennte Zeilen. Die HTML-Tippziele skalieren unabhängig von der Malerei. */
+/* Der Atlas endet über der gemeinsamen Kartenleiste. */
 #worlds-view {
   --atlas-wood-a: var(--wood-a);
   --atlas-wood-b: var(--wood-b);
   --atlas-wash: var(--atlas-day-sea);
   --atlas-frame-art: url('../docs/design/export/weltebenen/figures/rahmen-insel.svg');
   position: absolute;
-  inset: 0;
+  inset: 0 0 var(--w-bar-reserve);
   z-index: 5;
-  display: grid;
-  grid-template-rows: minmax(0, 1fr) var(--atlas-bar);
-  gap: var(--atlas-gap);
   background: var(--atlas-wood-b);
   color: var(--cream);
   opacity: 1;
@@ -30,7 +27,7 @@
 .worlds-frame {
   position: relative;
   box-sizing: border-box;
-  min-height: 0;
+  height: 100%;
   padding: var(--atlas-frame);
   background: var(--paper-a);
 }
@@ -43,13 +40,15 @@
   pointer-events: none;
 }
 .worlds-map { height: 100%; overflow: hidden; position: relative; background: var(--atlas-wash); }
-.worlds-plane { position: absolute; inset: 50% auto auto 50%; translate: -50% -50%; }
+.worlds-plane { position: absolute; inset: calc((100% - var(--atlas-special-space, 0px)) / 2) auto auto 50%; translate: -50% -50%; }
 .worlds-art, .worlds-places, .worlds-art > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .worlds-art > svg { overflow: visible; }
 .worlds-places { pointer-events: none; }
-.worlds-places button { pointer-events: auto; cursor: pointer; }
+.worlds-specials { display: contents; }
+:is(.worlds-places, .worlds-specials) button { pointer-events: auto; cursor: pointer; }
 .atlas-position { position: absolute; left: var(--atlas-x); top: var(--atlas-y); translate: -50% -50%; }
 #worlds-view[data-compact="true"] .atlas-position { left: var(--atlas-cx); top: var(--atlas-cy); }
+#worlds-view[data-portrait="true"] .atlas-position { left: var(--atlas-px); top: var(--atlas-py); }
 #worlds-title, .atlas-label, .atlas-region {
   color: var(--cream);
   fill: var(--cream);
@@ -107,37 +106,23 @@
 }
 .atlas-special small { color: var(--cream); font: .78em var(--ui-font, system-ui); }
 .atlas-special[data-status="locked"] { filter: saturate(.55); }
-.atlas-target { width: clamp(24px, 3.2vw, 48px); filter: drop-shadow(0 0 6px var(--gold)); }
-.worlds-loading { position: absolute; top: 50%; left: 50%; translate: -50% -50%; margin: 0; padding: .5em 1em; }
-.worlds-toolbar {
-  display: flex;
-  align-items: center;
+#worlds-view[data-portrait="true"] .worlds-specials {
+  position: absolute;
+  inset: calc(100% + var(--atlas-gap)) 0 auto;
+  display: grid;
+  grid-template-columns: repeat(2, max-content);
+  justify-content: center;
   gap: var(--atlas-gap);
-  padding-inline: var(--atlas-frame);
-  background: linear-gradient(var(--atlas-wood-a), var(--atlas-wood-b));
 }
-.worlds-tools { display: flex; align-items: center; gap: var(--atlas-gap); margin-inline-end: auto; }
-#worlds-view .wbtn { min-width: var(--atlas-tap); min-height: var(--atlas-tap); }
-#worlds-view .worlds-tools .wbtn, #start-screen #worlds-view #enemy-book-open {
+#worlds-view[data-portrait="true"] .atlas-special {
   position: static;
   translate: none;
-  width: var(--atlas-tap);
-  height: var(--atlas-tap);
-  padding: 0;
-  border-radius: 50%;
-  justify-content: center;
+  padding-inline: var(--atlas-gap);
 }
-#start-screen #worlds-view #enemy-book-open .wt, #worlds-view .worlds-tools .wt { display: none; }
-#worlds-view .worlds-tools .wbtn[hidden] { display: none; }
-body.on-start #worlds-view .top-buttons { position: relative; inset: auto; flex-direction: row; gap: var(--atlas-gap); }
-body.on-start #worlds-view .top-buttons .rb { width: var(--atlas-tap); height: var(--atlas-tap); }
-body.on-start #worlds-view :is(.sound-pop, .help-pop) { top: auto; left: 0; right: auto; bottom: calc(100% + var(--atlas-gap)); }
-#worlds-view .worlds-tools > .wbtn, #worlds-view[data-night="true"] :is(.worlds-back, .rb) {
-  background: linear-gradient(var(--atlas-wood-a), var(--atlas-wood-b));
-}
-#worlds-view :is(.worlds-back, .worlds-continue) { padding-inline: .75em; font-size: clamp(16px, 1.5vw, 23px); }
-#worlds-view[data-compact="true"] .worlds-toolbar { padding-inline: 0; }
-
+#worlds-view[data-portrait="true"] .atlas-special::before { content: none; }
+#worlds-view[data-portrait="true"] .atlas-special:last-child { grid-column: 1 / -1; justify-self: center; }
+.atlas-target { width: clamp(24px, 3.2vw, 48px); filter: drop-shadow(0 0 6px var(--gold)); }
+.worlds-loading { position: absolute; top: 50%; left: 50%; translate: -50% -50%; margin: 0; padding: .5em 1em; }
 .atlas-drift { animation: atlas-drift var(--atlas-time) var(--atlas-delay) ease-in-out infinite; }
 #worlds-view[hidden] .atlas-drift { animation-play-state: paused; }
 @keyframes atlas-drift {
@@ -148,7 +133,3 @@ body.on-start #worlds-view :is(.sound-pop, .help-pop) { top: auto; left: 0; righ
   #worlds-view, #worlds-view[hidden] { transition: none; }
   .atlas-drift { animation: none; }
 }
-/* Zusammenführung B-381b/B-382: Auf der Welten-Ebene hat die Atlas-Leiste Vorrang, die Insel-Leiste und ihr Rahmen ruhen. */
-#start-screen:has(#worlds-view:not([hidden])) :is(.world-bar, .world-frame) { display: none; }
-/* Verborgene Welten-Ebene (läuft noch aus) zählt nicht als zweiter goldener Knopf */
-#worlds-view[hidden] .worlds-continue { background-image: none; }

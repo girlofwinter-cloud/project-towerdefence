@@ -5,7 +5,7 @@ import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { createServer } from '../../scripts/serve.mjs';
-import { enterGame, build } from './tile.mjs';
+import { openIsland, enterGame, build } from './tile.mjs';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
@@ -32,7 +32,7 @@ async function freshPage() {
 }
 const hint = (page) => page.evaluate(() => window.__ui.towerHint);
 const nextTag = async (page) => {
-  await page.waitForSelector('#start-screen:not([hidden]) .world-place.current');
+  await openIsland(page);
   return page.locator('.world-place.current').getAttribute('aria-label');
 };
 

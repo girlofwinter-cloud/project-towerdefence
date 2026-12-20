@@ -1260,12 +1260,12 @@ window.addEventListener('keydown', (ev) => {
   if (leaveDialog.open || enemyBook.open) return; // B-324: der Dialog bedient Enter, Tab und Escape selbst
   if (startScreen.isOpen() && keyCode.feed(ev.key)) { toggleSecret(); return; }
   if (cosMenu.handleKey(ev)) return; // B-185: Menü „Aussehen“ offen
-  if (startScreen.handleKey(ev)) return; // C5: Startbildschirm offen (hat Vorrang vor dem Ton-Feld)
+  if (ev.key === 'Escape' && !soundPop.hidden) { setSoundPop(false); $('sound').focus(); return; } // B-188
+  if (startScreen.handleKey(ev)) return; // C5: Startbildschirm offen
   // B-236: offene Bonus-Wahl: Taste 1-3 wählt (statt Turmwahl), andere Tasten außer Escape/Pause wirken nicht dahinter
   const bonusKey = bonusKeyStep(state.status === 'playing' ? state.bonusOffer : null, ev.key);
   if (bonusKey?.pick) { ev.preventDefault(); doChooseBonus(bonusKey.pick); return; }
   if (bonusKey?.block) return;
-  if (ev.key === 'Escape' && !soundPop.hidden) { setSoundPop(false); $('sound').focus(); return; } // B-188
   if (ev.key === 'Escape' && talk) { endTalk(); return; } // B-329b
   if (ev.key === 'Escape' && tutorialActive(tutorial)) { finishTutorial(); return; } // B-329a: Überspringen
   if (fieldKey(ev)) return;

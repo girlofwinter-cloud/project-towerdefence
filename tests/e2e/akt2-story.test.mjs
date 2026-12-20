@@ -7,7 +7,7 @@ import { createServer } from '../../scripts/serve.mjs';
 import { PROGRESS_KEY, MAX_WAVES, maxWavesFor, ALVA } from '../../src/config.js';
 import { MAP_ORDER, nightmareRoute, recordResult, sanitizeProgress } from '../../src/progress.js';
 import { WORLD_STORY_ACT2, SPEAKERS } from '../../src/world-story.js';
-import { selectMap } from './tile.mjs';
+import { openIsland, selectMap } from './tile.mjs';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
@@ -40,7 +40,7 @@ async function open(viewport, progress) {
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
   await page.goto(url);
-  await page.waitForSelector('#start-screen:not([hidden]) .world-place.current');
+  await openIsland(page);
   return { ctx, page, errors };
 }
 const stored = (page) => page.evaluate((k) => JSON.parse(localStorage.getItem(k)), PROGRESS_KEY);
@@ -95,7 +95,7 @@ for (const viewport of [{ width: 1280, height: 800 }, { width: 844, height: 390 
 
     // Neu laden: nichts kommt von selbst, „Geschichte lesen“ zeigt Anfang und Ende
     await page.reload();
-    await page.waitForSelector('#start-screen:not([hidden]) .world-place.current');
+    await openIsland(page);
     await page.click('[data-act="2"]');
     assert.equal(await tileOpen(page), false);
     await selectMap(page, first);

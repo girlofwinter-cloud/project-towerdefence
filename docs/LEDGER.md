@@ -1771,3 +1771,8 @@ npm test: 1187 grün.
 ## 20.12.2026 – Insel-Ansicht: Rahmen, Leiste, Event-Schild
 - Rahmenlücken hinter den Ecken behoben (Clip vor Verschiebung in `drawWorldFrame`); Rahmen endet über der Leiste, Leiste läuft über die volle Breite wie auf der Karte der Welten (nur Desktop, Handy unverändert); Event-Schild "Weihnachtsdorf" nach Abschluss wieder lesbar.
 - Kein neuer Test: reine Optik; `npm test` und e2e (insel-optik, screens, seitenebene, handy) grün. Nicht reproduziert: überlagerte Knöpfe unten links aus dem Nutzer-Screenshot.
+
+### 2026-12-20 · Menüstart und Kartenleiste
+- Die Karte der Welten ist beim Laden sichtbar. Welt und Insel nutzen dieselbe Leiste.
+- „Karte wählen“ öffnet eine spielbare Ortstafel. Escape schließt ein offenes Tonmenü zuerst.
+- Browser-Tests decken den Einstieg, Kartenwahl und Leistenwechsel bis 320 px Breite ab.

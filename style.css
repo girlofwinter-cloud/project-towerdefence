@@ -1546,20 +1546,6 @@ body.tut-aktiv #message { display: none; }
 }
 
 /* B-336: Gegnerbuch nach der bestätigten Bauvorlage. */
-#enemy-book-open {
-  position: absolute; left: 76%; bottom: var(--w-pad); translate: -50% 0;
-  width: 44px; height: 44px; padding: 0; border-radius: 50%;
-}
-#enemy-book-open img { width: 1.5em; }
-#enemy-book-open .wt { display: none; }
-/* Desktop: mit Beschriftung in der Knopfreihe unten links (neben Hilfe, Ton, Vollbild), damit das Buch nicht übersehen wird */
-#start-screen:not([data-size="quer"], [data-size="klein"]) #enemy-book-open {
-  left: 200px; bottom: 12px; translate: none; width: auto; height: 48px; padding: 0 18px 0 12px;
-  border-radius: 24px; font-size: 19px; gap: 8px;
-}
-#start-screen.has-card:not([data-size="quer"], [data-size="klein"]) #enemy-book-open { visibility: hidden; } /* Ortskarte liegt unten links und braucht ihren Platz */
-#start-screen:not([data-size="quer"], [data-size="klein"]) #enemy-book-open img { width: 30px; }
-#start-screen:not([data-size="quer"], [data-size="klein"]) #enemy-book-open .wt { display: inline; }
 #enemy-book {
   --enemy-book-shadow: #16090188;
   --enemy-book-check: #a53220;
@@ -1753,7 +1739,7 @@ body.tut-aktiv #message { display: none; }
 #start-screen .world-bar .wb-go { display: flex; align-items: center; gap: 8px; margin-left: auto; }
 #start-screen .world-bar :is(.cos-open, .worlds-open, .start-back, #enemy-book-open, .top-buttons .rb, .help summary) {
   position: static; flex: none; box-sizing: border-box; width: var(--w-btn); height: var(--w-btn); min-height: var(--w-btn); min-width: var(--w-btn); margin: 0; padding: 0; border-radius: 50%;
-  translate: none; font-size: 0; gap: 0; justify-content: center; visibility: visible !important; }
+  translate: none; font-size: 0; gap: 0; justify-content: center; }
 #start-screen .world-bar :is(.cos-open, .worlds-open, .start-back, #enemy-book-open) .wt { display: none; }
 #start-screen .world-bar :is(.cos-open, .worlds-open, .start-back) svg { width: 70%; height: 70%; }
 #start-screen .world-bar #enemy-book-open img { width: 62%; }
@@ -1761,9 +1747,9 @@ body.tut-aktiv #message { display: none; }
 #start-screen .world-bar .start-back[hidden] { display: none; }
 #start-screen .world-bar .top-buttons { position: relative; inset: auto; z-index: auto; display: flex; flex: none; width: auto; gap: inherit; margin: 0; pointer-events: auto; order: 0; flex-direction: row; }
 #start-screen .world-bar .top-buttons :is(#speed, #pause) { display: none; }
-#start-screen .world-bar .top-buttons .help { position: static; }
+#start-screen .world-bar .top-buttons .help { display: block; position: static; }
 #start-screen .world-bar .top-buttons :is(.sound-pop, .help-pop) { top: auto; right: auto; left: 0; bottom: calc(100% + 10px); width: 270px; }
-#start-screen .world-bar .top-buttons .help-pop { width: max-content; max-width: min(380px, 80vw); }
+#start-screen .world-bar .top-buttons .help-pop { position: absolute; width: max-content; max-width: min(380px, 80vw); }
 #start-screen.act2 .world-bar :is(.cos-open, .worlds-open, #enemy-book-open, .top-buttons .rb, .help summary) { background: linear-gradient(#5e4e66, #30263a); }
 #start-screen .world-bar .world-acts { order: 0; margin: 0; padding: 0; gap: 2px; }
 #start-screen .world-bar .world-acts button { min-width: var(--w-btn); height: var(--w-btn); font-size: 15px; }
@@ -1797,3 +1783,19 @@ body.tut-aktiv #message { display: none; }
 #start-screen[data-size="klein"] .world-bar .badge-count { height: 36px; }
 #start-screen[data-size="klein"] .world-bar .world-continue { padding: 0 8px; font-size: 15px; }
 #start-screen:has(.start-back:not([hidden])) .world-bar .badge-count { display: flex; } /* in der Leiste ist Platz für das Schild, auch mit "Zurück" */
+
+/* Weltkarte und Insel teilen Knöpfe und Fortschrittsschild. */
+#start-screen.on-atlas :is(#world, .start-head, .world-banner, .world-nm) { visibility: hidden; }
+#start-screen.on-atlas .world-score { z-index: 6; }
+#start-screen:not(.on-atlas) .wb-island, #start-screen.on-atlas .wb-globe { display: none; }
+#start-screen.stacked-bar .world-bar { display: grid; grid-template-columns: auto 1fr; gap: 0; padding-inline: 4px; }
+#start-screen.stacked-bar .wb-tools { grid-column: 1 / -1; justify-self: center; }
+#start-screen.stacked-bar .world-bar .world-acts { order: 0; }
+#start-screen.stacked-bar .world-bar .wb-go { grid-column: 2; gap: 4px; }
+#start-screen.stacked-bar .world-bar .badge-count { height: 36px; }
+#start-screen.stacked-bar .world-bar .world-continue { padding: 0 8px; font-size: 15px; }
+#start-screen.stacked-bar .world-bar .world-acts button { padding-inline: 4px; }
+#start-screen.stacked-bar .world-bar .top-buttons :is(.sound-pop, .help-pop) { position: fixed; left: 8px; bottom: calc(var(--w-bar-reserve) + 10px); max-width: calc(100vw - 16px); box-sizing: border-box; }
+
+#start-screen.on-atlas.stacked-bar .world-score .world-daily { padding-inline: 5px; }
+#start-screen.on-atlas.stacked-bar .world-daily span { display: none; }
