@@ -368,6 +368,24 @@ const RACE_HORDE = {
   ],
 };
 
+// Karawanenrast (Akt III, B-387): Plünderer der Alten Welt, schnelle Reiter und Riesenträger (Werte ungetestet, Spieltest des Menschen;
+// Gegner der Alten Welt kommen mit B-385, bis dahin die bekannten Typen)
+const CARAVAN_HORDE = {
+  focus: 'skeleton', // Schwerpunkt: Sandskelette (Wächter der Alten Welt); jede Karte hat einen eigenen Schwerpunkt (Test)
+  normal: {
+    factors: { grunt: 0.55, runner: 1.4, tank: 0.85, skeleton: 3 }, atLeast: { skeleton: 6 },
+    fill: ['skeleton', 'runner', 'tank'], trim: ['grunt', 'tank'],
+  },
+  pool: [
+    { home: 7, name: 'Wüstenreiter', icon: 'runner', tip: TIP.runners, factors: { grunt: 0.2, runner: 2, tank: 0.5 }, atLeast: { runner: 34 }, fill: ['runner', 'tank'], trim: ['grunt', 'tank'] },
+    { home: 11, name: 'Sandläufer', icon: 'runner', tip: TIP.runners, factors: { grunt: 0.2, runner: 2.2, tank: 0.6 }, atLeast: { runner: 56 }, fill: ['runner', 'tank'], trim: ['grunt', 'tank'] },
+    { home: 14, name: 'Riesenträger', icon: 'tank', tip: TIP.trolls, factors: { grunt: 0.15, runner: 0.15, tank: 1.6 }, atLeast: { tank: 11 }, fill: ['tank'], trim: ['grunt', 'runner', 'bat'] },
+    { home: 18, name: 'Plünderzug', icon: 'runner', tip: TIP.sprint, factors: { grunt: 0.2, runner: 2, tank: 0.8, beetle: 3 }, atLeast: { runner: 64, beetle: 12 }, fill: ['runner', 'beetle', 'tank'], trim: ['grunt'] },
+    { home: 11, name: 'Schildträger', icon: 'shielded', tip: TIP.shields, factors: { grunt: 0.25, runner: 0.25, tank: 0.6, shielded: 3 }, atLeast: { shielded: 16 }, fill: ['shielded'], trim: ['grunt', 'runner', 'tank'] },
+    { home: 11, name: 'Geierschwarm', icon: 'bat', tip: TIP.flyers, factors: { grunt: 0.25, runner: 0.25, bat: 5 }, atLeast: { bat: 30 }, fill: ['bat', 'tank'], trim: ['grunt', 'runner'] },
+  ],
+};
+
 // Zwergenmine "Trollstollen": Trolle
 const MINE_HORDE = {
   focus: 'tank',
@@ -893,13 +911,6 @@ export const MAPS = {
     gravelBuildable: true, // Kiesbett ist nur Optik, Türme dürfen darauf
     flagTiles: [[0, 9]], // Wellenfahne unter dem Eingang (liegt in der Boxengasse)
   },
-};
-// Probestrecken zum Spielen: nur die Testseite hängt sie an MAPS (kein Menü, keine Weltkarte, kein Fortschritt).
-// B-386 Karawanenrast (Akt III, grauer Weg): Weg aus docs/design/nacht/2026-12-20/karawanenrast/weg.json. Hindernisse: Oase (9..11,11..12),
-// Karawanenlager, Felsbogen, Obelisk und statt des Sphinxkopfes eine Steinhand (Handfläche unten, Finger nach oben, Daumen rechts).
-// lanterns: Laternen-Positionen am Weg (nur Markierung, Radius lanternRadius Kacheln; Schattenläufer B-385 später), nicht bebaubar.
-export const GREY_LANTERN = { color: '#ffe27a', line: '#6b5a48', dash: [6, 5], width: 2, alpha: 0.9 }; // Laternen auf grauen Teststrecken
-export const DRAFT_MAPS = {
   caravan: {
     name: 'Karawanenrast',
     waypoints: [[-1, 12], [3, 12], [3, 2], [7, 2], [7, 9], [12, 9], [12, 4], [17, 4], [17, 14]],
@@ -918,7 +929,10 @@ export const DRAFT_MAPS = {
       [5, 4], [5, 5], // Felsbogen
       [19, 8], [19, 9], // Obelisk
     ],
-    obstacleReason: 'Hier ist kein Platz (Oase, Steinhand, Lager, Ruinen oder Obelisk)',
+    obstacleReason: 'Hier steht ein Fels, ein Zelt oder ein Bau der Riesen (Oase, Steinhand, Obelisk)',
+    world: 'alte-welt', // gehört nicht zum Lindenreich: kein Kapitel, nicht in WORLD_ROUTE (OLD_WORLD_ROUTE)
+    horde: CARAVAN_HORDE, // B-387 (Werte ungetestet)
+    newEnemyScale: { wail: 0.5 }, // höchstens ein Klagegeist je Welle wie auf den anderen neuen Karten
     lanterns: [[4, 10], [6, 4], [8, 7], [11, 8], [13, 3], [18, 10]],
     lanternRadius: 2,
     flagTiles: [[0, 13]], // Wellenfahne unter dem Eingang ragt über die Kachel ins Feld: nicht bebaubar (Test: flagTilesOf)
@@ -930,7 +944,7 @@ export const DRAFT_MAPS = {
         ground: ['#f5b565', '#e8954d', '#c9733a'], mottle: [0.07, 0.04, 0.04], mottleOpacity: 0.6, lit: [1, 0.88, 0.58], litOpacity: 0.16,
         sun: ['#ffe08a', '#ffb070'], grainOpacity: 0.14,
         path: ['#46261a', '#64361f', '#80452a', '#985734', '#b57648'], pathDots: ['#b57648', '#46261a'],
-        dotKind: 'pebble', dots: ['#c9733a', '#f5b565', '#b57648'], dotChance: 0.2,
+        dotKind: 'stone', dots: ['#c9733a', '#f5b565', '#b57648'], dotChance: 0.2,
         pineShare: 0, leafy: 'bare', pine: ['#5d8a3a', '#3f6a30', '#8fb04a', '#5d8a3a'], trunk: ['#80452a', '#46261a'], fruit: null,
         rock: ['#d98a58', '#f2b887'], cliff: ['#d98a58', '#f2b887', '#9c5a62', '#7a4472', '#46261a'],
         stone: ['#f6e8cd', '#c7ad88', '#a78a86'], bridge: ['#c7ad88', '#a78a86', '#7a5f66', '#46261a'],
@@ -939,6 +953,14 @@ export const DRAFT_MAPS = {
     noEndless: true,
     noNightmare: true,
   },
+};
+// Probestrecken zum Spielen: nur die Testseite hängt sie an MAPS (kein Menü, keine Weltkarte, kein Fortschritt). Zurzeit leer:
+// die Karawanenrast ist seit B-387 live (MAPS.caravan, erster Ort der Alten Welt).
+// B-386 Karawanenrast (Akt III, grauer Weg): Weg aus docs/design/nacht/2026-12-20/karawanenrast/weg.json. Hindernisse: Oase (9..11,11..12),
+// Karawanenlager, Felsbogen, Obelisk und statt des Sphinxkopfes eine Steinhand (Handfläche unten, Finger nach oben, Daumen rechts).
+// lanterns: Laternen-Positionen am Weg (nur Markierung, Radius lanternRadius Kacheln; Schattenläufer B-385 später), nicht bebaubar.
+export const GREY_LANTERN = { color: '#ffe27a', line: '#6b5a48', dash: [6, 5], width: 2, alpha: 0.9 }; // Laternen auf grauen Teststrecken
+export const DRAFT_MAPS = {
 };
 // B-282: Tunnel. warnTime = Sekunden vor dem Austritt, ab denen der Ausgang den Gegner ankündigt (tunnelExitWarnings).
 export const TUNNEL = { warnTime: 0.6 };
@@ -1753,7 +1775,7 @@ export const NEW_ENEMY_WAVES = {
   beetle: { from: 11, count: 3, perWave: 0.25, max: 5, gap: 1.0, offset: 0.5 }, // offset: Sekunden nach dem ersten Troll
   wisp: { from: 10, count: 1, perWave: 0.2, max: 3, gap: 1.5 },
   // B-214: Klagegeister nur auf den Karten in maps (Werte grob, Feinabstimmung B-217)
-  wail: { from: 9, count: 1, perWave: 0.4, max: 3, gap: 1.5, maps: ['graveyard', 'ice', 'fork', 'volcano', 'pirates', 'xmas', 'race', 'mine', 'coast', 'manta'] }, // B-217: perWave 0.2 -> 0.4; alle Karten außer Wiese (Mensch 19.12.), außer Friedhof per newEnemyScale gedämpft
+  wail: { from: 9, count: 1, perWave: 0.4, max: 3, gap: 1.5, maps: ['graveyard', 'ice', 'fork', 'volcano', 'pirates', 'xmas', 'race', 'mine', 'coast', 'manta', 'caravan'] }, // B-217: perWave 0.2 -> 0.4; alle Karten außer Wiese (Mensch 19.12.), außer Friedhof per newEnemyScale gedämpft
   digger: { from: 7, count: 1, perWave: 0.2, max: 3, gap: 2.0, maps: ['graveyard', 'mine', 'ice', 'volcano', 'pirates', 'fork'] }, // B-213: nur auf maps; B-367 fünf weitere Karten
 };
 
@@ -2157,6 +2179,7 @@ export const WORLD_LEVELS = { views: ['insel', 'welten'], defaultView: 'insel', 
 export const OLD_WORLD_ISLAND = {
   id: 'alte-welt',
   first: 'karawanenrast',
+  maps: { karawanenrast: 'caravan' }, // Ort auf der Insel -> Karte in MAPS (B-387: erster Ort spielbar)
   plaque: {
     widths: { karawanenrast: 188, riesenstrasse: 221, hallen: 238, runenhain: 148, orakel: 111, goetterberg: 161 },
     compactBelow: 1000, height: 38, compactHeight: 54, compactWidth: 1.39,
@@ -2169,12 +2192,14 @@ export const OLD_WORLD_ISLAND = {
   // wird eine bestehende Wolkenbank über seiner Ortsminiatur platziert.
   mountainCloud: { source: '[data-fx="nebel"][data-i="0"]', offset: [-734, -22] },
 };
+// B-387: Hauptweg der Alten Welt, bisher nur die Karawanenrast (weitere Orte folgen mit Akt III); at/patch ohne Wirkung (Insel hat eigene Orte)
+export const OLD_WORLD_ROUTE = [{ map: 'caravan', type: 'route', at: [0, 0], patch: [118, 56], scale: 1 }];
 // B-382: Szene-Koordinaten des Atlas und Stern-Routen der Welten. Die Route der Alten Welt kommt mit Akt III.
 export const WORLDS_ATLAS = {
   worlds: [
     { id: WORLD_LEVELS.defaultWorld, name: 'Das Lindenreich', seal: 'insel', acts: [1, 2], route: WORLD_ROUTE,
       at: [400, 700], compactAt: [310, 330], portraitAt: [650, 735], titleAt: [815, 225] },
-    { id: OLD_WORLD_ISLAND.id, name: 'Die Alte Welt', unknown: 'Unbekanntes Land', seal: 'akt3', acts: [3], route: [],
+    { id: OLD_WORLD_ISLAND.id, name: 'Die Alte Welt', unknown: 'Unbekanntes Land', seal: 'akt3', acts: [3], route: OLD_WORLD_ROUTE,
       at: [2000, 700], compactAt: [2080, 520], portraitAt: [1750, 735], titleAt: [1670, 210] },
   ],
   specials: {
@@ -3204,6 +3229,7 @@ export const SOUND = {
       manta:   { file: 'music-race', gain: 1.4 }, // vorerst der Grand-Prix-Titel
       race:    { file: 'music-race', gain: 1.4 }, // eigener Titel (Mensch 05.12.), RMS 0,124; +3 dB (Mensch: zu leise)
       xmas:    { file: 'music-xmas', gain: 1.4 }, // B-303b: Wintery Loop (OpenGameArt, CC0, Mensch 08.12.), RMS 0,144 (0,21 / 0,144 = 1,46, abgerundet wie Ring)
+      caravan: { file: 'music-fork', gain: 1.6 }, // B-387: vorerst der Erntefest-Titel, eigener Titel offen (Mensch lädt)
       mine:    { file: 'music-mine', gain: 1 }, // King's Feast (Mensch 05.12.), RMS 0,187; +3,5 dB (Mensch: zu leise)
     },
     // Im Weihnachtsfenster dient der Event-Titel im normalen Menü als Rückfall.

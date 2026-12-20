@@ -44,7 +44,7 @@ test('B-382: Nebel und Entdeckt nutzen das gleiche Sternkonto, der Testblick sch
   assert.equal(discovered.seals[1].fog, false);
   assert.equal(discovered.seals[1].open, false);
   assert.deepEqual(fog.seals.map(({ stars }) => stars), [
-    { sum: 2, max: main.length * maxStars }, { sum: 0, max: 0 },
+    { sum: 2, max: main.length * maxStars }, { sum: 0, max: maxStars }, // Alte Welt: eine Karte (B-387)
   ]);
   assert.deepEqual(discovered.seals.map(({ stars }) => stars), fog.seals.map(({ stars }) => stars));
   assert.deepEqual(discovered.target, fog.target);

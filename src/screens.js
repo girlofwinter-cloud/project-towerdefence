@@ -231,6 +231,7 @@ export const MAP_INFO = {
   graveyard: { desc: 'Ein Schlangenweg zur Burg. Aus zwei Friedhöfen kriechen Skelett-Trupps über Nebenwege dazu.', facts: ['2 Friedhöfe, Skelett-Trupps', 'Gräber nicht bebaubar'] },
   race: { desc: `Ein langer Rundkurs mit Haarnadel und Serpentine. Gegner sind hier schneller (Rennstrecke): ${speedText('race')}.`, facts: ['1 Eingang, sehr langer Weg', `Gegner ${speedText('race')} schneller`] },
   manta: { desc: `Die zweite Rennstrecke, auf einer Insel in der Bucht: enge Haarnadel und zwei Schikanen. Gegner sind hier schneller: ${speedText('manta')}.`, facts: ['1 Eingang, Haarnadel und Schikanen', `Gegner ${speedText('manta')} schneller`] },
+  caravan: { desc: 'Die Karawane rastet im Schatten einer Riesenhand. Sechs Laternen weisen den Weg durch die Dünen, die Oase bleibt frei.', facts: ['1 Eingang, langer Weg', 'Steinhand, Oase und Lager'] },
   mine: { desc: 'Gegner verschwinden in zwei Stollen und tauchen auf der anderen Seite wieder auf. Im Stollen trifft sie nichts, leuchtende Augen am Tor kündigen sie an.', facts: ['2 Stollen, Gegner unsichtbar', 'Berg und Stollen nicht bebaubar'] },
 };
 // Text eines Stern-Ziels aus dem Lebensanteil (0 = nur gewinnen, 1 = ohne Lebensverlust)
@@ -358,12 +359,13 @@ export function mountStartScreen(root, opts) {
   const cache = new Map();
   const promo = () => xmasPromoState(progress, 'normal', (opts.now ?? (() => new Date()))());
   const activeWorld = () => WORLDS_ATLAS.worlds.find(({ id }) => id === getActiveWorld());
-  const route = () => getActiveWorld() === OLD_WORLD_ISLAND.id ? undefined : activeWorld()?.route;
-  const cardOf = (id) => cardView(progress, id, { ...viewOpts, endlessReady, runs: opts.getRuns?.() ?? {}, act, route: route() });
+  const route = () => activeWorld()?.route; // B-387: auch die Alte Welt hat eine Route (Karawanenrast)
+  const cardOf = (id) => cardView(progress, id, { ...viewOpts, endlessReady, runs: opts.getRuns?.() ?? {}, act: effAct(), route: route() });
   const placeBtn = (id) => placesEl.querySelector(`.world-place[data-map="${id}"]`);
   if (!root.querySelector('#xmas-defs')) root.insertAdjacentHTML('afterbegin', xmasDefsHtml());
   const isAtlas = () => getWorldView() === 'welten';
   const isOldIsland = () => !isAtlas() && getActiveWorld() === OLD_WORLD_ISLAND.id;
+  const effAct = () => (getActiveWorld() === OLD_WORLD_ISLAND.id ? 1 : act); // B-387: Alte Welt kennt keinen Albtraum, ihre Karten spielen im Normalmodus
   const updateIslandChrome = () => {
     const old = isOldIsland();
     root.classList.toggle('on-old-island', old);
@@ -382,7 +384,7 @@ export function mountStartScreen(root, opts) {
       build();
     }
     if (map) {
-      opts.onBookOpen?.(act === 2 ? 'nightmare' : 'normal');
+      opts.onBookOpen?.(effAct() === 2 ? 'nightmare' : 'normal');
       openCard(map);
     } else worldsBtn.focus({ preventScroll: true });
   };
@@ -394,7 +396,7 @@ export function mountStartScreen(root, opts) {
     },
     onSite: (map) => { // Bonus- und Event-Karten: Tafel direkt auf der Weltkarte, kein Umweg über die Insel
       if (cardOpen && selected === map) { closeCard({ focus: false }); return; }
-      opts.onBookOpen?.(act === 2 ? 'nightmare' : 'normal');
+      opts.onBookOpen?.(effAct() === 2 ? 'nightmare' : 'normal');
       openCard(map);
     },
   });
@@ -441,7 +443,7 @@ export function mountStartScreen(root, opts) {
   function build() {
     progress = opts.getProgress();
     builtWorld = getActiveWorld();
-    world = worldView(progress, { ...viewOpts, act, route: route() });
+    world = worldView(progress, { ...viewOpts, act: effAct(), route: route() });
     // Bonus- und Event-Karten leben auf der Weltkarte; die Insel zeigt nur den Hauptweg, keine freien Plätze
     island = { ...world, places: world.places.filter((p) => p.type === 'route'), free: [] };
     const night = act === 2;
@@ -520,7 +522,7 @@ export function mountStartScreen(root, opts) {
     const place = world.places.find((p) => p.id === selected);
     cardEl.style.width = `${layout.card}px`;
     cardEl.style.maxHeight = 'none';
-    const pos = isAtlas() ? centeredCard(layout, cardEl.offsetHeight) : cardPosition(layout, place, layout.card, cardEl.offsetHeight);
+    const pos = isAtlas() || isOldIsland() ? centeredCard(layout, cardEl.offsetHeight) : cardPosition(layout, place, layout.card, cardEl.offsetHeight);
     cardEl.style.left = `${pos.left}px`;
     cardEl.style.top = `${pos.top}px`;
     cardEl.style.maxHeight = `${pos.maxHeight}px`;
@@ -568,14 +570,14 @@ export function mountStartScreen(root, opts) {
     if (!place) return;
     if (cardOpen && selected === place.id) cardEl.querySelector('.book-play')?.focus({ preventScroll: true });
     else {
-      opts.onBookOpen?.(act === 2 ? 'nightmare' : 'normal');
+      opts.onBookOpen?.(effAct() === 2 ? 'nightmare' : 'normal');
       openCard(place.id);
     }
   }
   contBtn.addEventListener('click', () => {
     if (isOldIsland()) return;
     if (isAtlas()) followWorldTarget(worldState, continueTo, openDestination, chooseMap);
-    else if (continueTo.map) pick(continueTo.map, act === 2 ? 'nightmare' : 'normal');
+    else if (continueTo.map) pick(continueTo.map, effAct() === 2 ? 'nightmare' : 'normal');
     else chooseMap();
   });
   function mark() {
@@ -605,15 +607,22 @@ export function mountStartScreen(root, opts) {
     const b = ev.target instanceof Element ? ev.target.closest('.world-place') : null;
     if (!b) return;
     if (cardOpen && b.dataset.map === selected) { closeCard(); return; }
-    opts.onBookOpen?.(act === 2 ? 'nightmare' : 'normal');
+    opts.onBookOpen?.(effAct() === 2 ? 'nightmare' : 'normal');
     openCard(b.dataset.map);
+  });
+  // B-387: Alte Welt: das Schild der spielbaren Karte öffnet die Ortstafel (zweiter Klick schließt sie)
+  root.querySelector('.old-world-art').addEventListener('click', (ev) => {
+    const g = ev.target instanceof Element ? ev.target.closest('[data-map]') : null;
+    if (!g || !isOldIsland()) return;
+    if (cardOpen && g.dataset.map === selected) { closeCard({ focus: false }); return; }
+    openCard(g.dataset.map);
   });
   cardEl.addEventListener('click', (ev) => {
     const t = ev.target instanceof Element ? ev.target.closest('button') : null;
     if (!t) return;
     if (t.matches('.wc-close')) closeCard();
-    else if (t.matches('.book-play')) pick(selected, act === 2 ? 'nightmare' : 'normal');
-    else if (t.matches('.wc-story')) tell(readStory(progress, selected, act), () => cardEl.querySelector('.wc-story')?.focus({ preventScroll: true }));
+    else if (t.matches('.book-play')) pick(selected, effAct() === 2 ? 'nightmare' : 'normal');
+    else if (t.matches('.wc-story')) tell(readStory(progress, selected, effAct()), () => cardEl.querySelector('.wc-story')?.focus({ preventScroll: true }));
     else if (t.matches('.book-endless')) pick(selected, 'endless', { resume: !!cardOf(selected)?.endless?.resume });
     else if (t.matches('.book-new')) pick(selected, 'endless', { resume: false });
   });
@@ -779,7 +788,9 @@ export function mountStartScreen(root, opts) {
       return true;
     }
     if (isOldIsland()) {
-      if (key === 'Escape') { toggleLevel(); worldsBtn.focus({ preventScroll: true }); }
+      if (key === 'Escape') { if (cardOpen) closeCard({ focus: false }); else { toggleLevel(); worldsBtn.focus({ preventScroll: true }); } }
+      else if ((key === 'Enter' || key === ' ') && cardOpen) { ev.preventDefault(); pick(selected, 'normal'); }
+      else if ((key === 'Enter' || key === ' ') && ev.target instanceof Element && ev.target.closest('[data-map]')) { ev.preventDefault(); openCard(ev.target.closest('[data-map]').dataset.map); }
       return true;
     }
     if (key === 'Escape') {
@@ -796,14 +807,14 @@ export function mountStartScreen(root, opts) {
       else { selected = next; mark(); placeBtn(next)?.focus({ preventScroll: true }); }
     } else if (key === 'Enter' || key === ' ') {
       ev.preventDefault();
-      if (cardOpen) pick(selected, act === 2 ? 'nightmare' : 'normal');
+      if (cardOpen) pick(selected, effAct() === 2 ? 'nightmare' : 'normal');
       else openCard(selected);
     }
     return true; // alle Spieltasten sind gesperrt (Tab bewegt weiter den Fokus, main.js nutzt Tab nicht)
   }
   function close() { if (closable) hide(); }
   // view(): Ansicht für die Menümusik (Akt II ist Albtraum)
-  return { show, hide, handleKey, isOpen: () => !root.hidden, view: () => (act === 2 ? 'nightmare' : 'normal') };
+  return { show, hide, handleKey, isOpen: () => !root.hidden, view: () => (effAct() === 2 ? 'nightmare' : 'normal') };
 }
 
 // ---------- B-185: Menü „Aussehen“ (Bauvorlage docs/design/elemente/Kosmetik-Aussehen.md) ----------

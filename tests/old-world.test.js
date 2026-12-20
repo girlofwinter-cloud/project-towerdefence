@@ -14,7 +14,7 @@ const oldSeal = (progress, options) => worldsView(progress, options).seals.find(
 test('Die Alte Welt ist im Nebel gesperrt und bei Entdeckung besuchbar', () => {
   const progress = sanitizeProgress({});
   assert.equal(oldSeal(progress).visitable, false);
-  assert.equal(oldSeal(progress, { allOpen: true }).visitable, false);
+  assert.equal(oldSeal(progress, { allOpen: true }).visitable, true); // B-387: der Testmodus öffnet auch die Karawanenrast
   assert.equal(oldSeal(progress, { preview: true }).visitable, true);
   const finale = nightmareRoute().at(-1).map;
   const discovered = sanitizeProgress({ maps: {}, nightmare: { [finale]: { bestWave: 10, won: true } } });
@@ -23,13 +23,13 @@ test('Die Alte Welt ist im Nebel gesperrt und bei Entdeckung besuchbar', () => {
   assert.notEqual(campaignTarget(discovered).world, OLD_WORLD_ISLAND.id);
 });
 
-test('Alle sechs Orte sind gesperrt, nur die Karawanenrast liegt frei', () => {
+test('Fünf Orte sind gesperrt, nur die Karawanenrast liegt frei und ist spielbar (B-387)', () => {
   const sites = oldWorldSites(motion.orte);
   assert.equal(sites.length, 6);
-  assert.ok(sites.every(({ status }) => status === 'locked'));
-  assert.deepEqual(sites.filter(({ clouded }) => !clouded).map(({ id, hint }) => [id, hint]),
-    [['karawanenrast', 'Bald spielbar']]);
-  assert.deepEqual(WORLDS_ATLAS.worlds.find(({ id }) => id === OLD_WORLD_ISLAND.id).route, []);
+  assert.deepEqual(sites.filter(({ status }) => status === 'locked').length, 5);
+  assert.deepEqual(sites.filter(({ clouded }) => !clouded).map(({ id, hint, status, map }) => [id, hint, status, map]),
+    [['karawanenrast', 'Spielbar', 'ready', 'caravan']]);
+  assert.deepEqual(WORLDS_ATLAS.worlds.find(({ id }) => id === OLD_WORLD_ISLAND.id).route.map(({ map }) => map), ['caravan']);
 });
 
 test('Der Insel-Export hat für jeden Ort eine Ebene, eine Plakette und gültige SVG-Kunst', () => {

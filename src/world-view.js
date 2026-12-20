@@ -10,7 +10,7 @@ const MAX_STARS = STAR_LIVES_SHARE.length;
 export const WORLD_SUB = {
   meadow: 'Lindenbach', ice: 'Eishafen Frostmark', volcano: 'Drachenhort von Glutfels', graveyard: 'Im Dunkelwald',
   fork: 'Dorf Goldähr', mine: 'Im Grauen Hochland', coast: 'Burg am Kap', pirates: 'Vor der Westküste',
-  xmas: 'Insel Tannenlicht', race: 'Bonus-Karte im Südmeer', manta: 'Bonus-Karte in der Mantabucht',
+  caravan: 'Die Alte Welt', xmas: 'Insel Tannenlicht', race: 'Bonus-Karte im Südmeer', manta: 'Bonus-Karte in der Mantabucht',
 };
 const firstSentence = (text) => String(text ?? '').match(/^.*?[.!?](?=\s|$)/)?.[0] ?? '';
 // Vorschau der Ort-Tafel: erster Satz mit dem Namen der Stimme davor

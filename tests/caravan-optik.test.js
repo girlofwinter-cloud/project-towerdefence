@@ -1,7 +1,7 @@
 // B-387: Karawanenrast, gemalte Karte (Szene, Lichtkreise, Figuren, Bewegung). Nur Optik: Daten, Lage, Zeichnen auf Mock-Canvas.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { MAPS, DRAFT_MAPS, TILE, FRAME_MARGIN } from '../src/config.js';
+import { MAPS, TILE, FRAME_MARGIN } from '../src/config.js';
 import { createGame } from '../src/game.js';
 import { parseFigure } from '../src/svg-figure.js';
 import { CARAVAN_SCENE, CARAVAN_LIGHT, CARAVAN_FIGURES, CARAVAN_POSITIONS } from '../src/scenes/caravan-scene.js';
@@ -10,10 +10,7 @@ import { sceneElements, sceneFor } from '../src/painted-pirates.js';
 import { buildPaintedScene, flagTilesOf } from '../src/render-painted.js';
 import { mockCtx } from './helpers.js';
 
-const withMap = async (fn) => {
-  MAPS.caravan = DRAFT_MAPS.caravan;
-  try { return await fn(); } finally { delete MAPS.caravan; }
-};
+const withMap = async (fn) => fn(); // Karte ist seit B-387 in MAPS
 
 test('B-387 Szene liest ohne NaN, mindestens 800 Elemente, Boden zuerst, als Szene angemeldet', () => {
   const els = parseFigure(CARAVAN_SCENE).all;
@@ -26,8 +23,8 @@ test('B-387 Szene liest ohne NaN, mindestens 800 Elemente, Boden zuerst, als Sze
 
 test('B-387 sechs Lichtkreise liegen auf den Laternenkacheln, Radius 80 (2 Kacheln)', () => {
   const circles = [...CARAVAN_LIGHT.matchAll(/<circle cx="([\d.]+)" cy="([\d.]+)" r="80"/g)].map((m) => [+m[1], +m[2]]);
-  const want = DRAFT_MAPS.caravan.lanterns.map(([c, r]) => [FRAME_MARGIN + (c + 0.5) * TILE, FRAME_MARGIN + (r + 0.5) * TILE]);
-  assert.equal(DRAFT_MAPS.caravan.lanternRadius * TILE, 80);
+  const want = MAPS.caravan.lanterns.map(([c, r]) => [FRAME_MARGIN + (c + 0.5) * TILE, FRAME_MARGIN + (r + 0.5) * TILE]);
+  assert.equal(MAPS.caravan.lanternRadius * TILE, 80);
   const key = (a) => a.map(String).sort();
   assert.deepEqual(key([...new Set(circles.map(String))].map((s) => s.split(',').map(Number))), key(want));
   assert.ok(parseFigure(CARAVAN_LIGHT).all.length >= 24);

@@ -815,7 +815,7 @@ const openSites = (p, route = WORLD_ROUTE) => route.map((s) => s.map).filter((id
 const win = (p, mapId, status = 'won') => recordResult(p, { mapId, status, wave: MAX_WAVES, lives: START_LIVES });
 
 test('B-311b WORLD_ROUTE: jede Karte aus MAPS genau einmal, Hauptweg in Reihenfolge', () => {
-  assert.deepEqual(WORLD_ROUTE.map((s) => s.map).sort(), Object.keys(MAPS).sort());
+  assert.deepEqual(WORLD_ROUTE.map((s) => s.map).sort(), Object.keys(MAPS).filter((id) => !MAPS[id].world).sort()); // B-387: Karten anderer Welten (Alte Welt) haben eine eigene Route
   assert.deepEqual(WORLD_ROUTE.filter((s) => s.type === 'route').map((s) => s.map), MAIN_ROUTE);
 });
 
@@ -1040,4 +1040,17 @@ test('B-366b: Alvas Tageszeile: nur frei und an, einmal je Tag, Text nach Datum,
   assert.ok(dailyLine(p, '2026-12-20'));
   setDailyReward(p, 'alva', false);
   assert.equal(dailyLine(p, '2026-12-21'), null, 'abgeschaltet');
+});
+
+test('B-387 Karawanenrast: erst nach dem Albtraum-Sieg am letzten Ort von Akt II spielbar, im Testmodus offen, Linden-Orte wie bisher', async () => {
+  const { isMapPlayable, nightmareRoute, oldWorldReached } = await import('../src/progress.js');
+  const fresh = emptyProgress();
+  assert.equal(isMapPlayable(fresh, 'caravan', false), false);
+  assert.equal(isMapPlayable(fresh, 'meadow', false), true);
+  assert.equal(isMapPlayable(fresh, 'caravan', true), true, 'allOpen');
+  const finale = nightmareRoute().at(-1).map;
+  const reached = sanitizeProgress({ maps: {}, nightmare: { [finale]: { bestWave: 10, won: true } } });
+  assert.equal(oldWorldReached(reached, false), true);
+  assert.equal(isMapPlayable(reached, 'caravan', false), true);
+  assert.equal(isMapPlayable(reached, 'gibtsnicht', false), false);
 });

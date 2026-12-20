@@ -1867,3 +1867,8 @@ npm test: 1187 grün.
 ## 2026-12-21 B-387 Karawanenrast Feinschliff nach Spieltest (Mensch)
 - Lichtkreise dezenter (0,28), Sandkörner statt Striche, Sandnebel, Dunstschleier, Sandsturm alle 50 s, Aufklaren danach; alles nur Optik in `painted-caravan.js` und `CARAVAN_MOTION`.
 - Handy und reduced motion: kein Sand, Nebel, Sturm; Schleier bleibt. npm test grün.
+
+## 2026-12-21 B-387 Karawanenrast live (Mensch: "live schalten", Umfang: spielbar auf der Insel)
+- `MAPS.caravan` (aus DRAFT_MAPS), `OLD_WORLD_ROUTE`, Insel-Schild klickbar, frei nach Albtraum-Sieg am letzten Ort von Akt II (`isMapPlayable`); `world: 'alte-welt'` hält sie aus Kapiteln und WORLD_ROUTE.
+- Neu festgelegt (ungetestet, Spieltest des Menschen): Horde `CARAVAN_HORDE` (Schwerpunkt Skelett), Klagegeist ab Welle 9, Story-Tafeln Alva, Musik vorerst Erntefest-Titel.
+- Tests angepasst, nicht abgeschwächt: Hindernisse 52, Tor-Nähe (Säule), Horde-Namen, Alte-Welt-Siegel, Sternkonto, e2e-Fixtur "completed", Sperrzähler im Dropdown; Karawanenrast-Test auf MAPS.

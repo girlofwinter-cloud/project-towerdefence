@@ -82,7 +82,7 @@ test('B-381b alles geschafft: "Sterne sammeln" bei fehlenden Sternen, "Karte wä
 });
 
 const completed = {
-  maps: Object.fromEntries(route.map((id) => [id, { bestWave: MAX_WAVES, stars: 3 }])),
+  maps: Object.fromEntries([...route, 'caravan'].map((id) => [id, { bestWave: MAX_WAVES, stars: 3 }])), // B-387: auch die Karawanenrast ist gewonnen, sonst führt Weiterspielen dorthin
   nightmare: Object.fromEntries(nightmareRoute().map(({ map }) => [map, { bestWave: MAX_WAVES, won: true, badge: BADGE_TIERS.length }])),
   actTwoSeen: true,
   tutorialDone: true,
