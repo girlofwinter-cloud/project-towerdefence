@@ -1754,3 +1754,4 @@ npm test: 1187 grün.
 ## 20.12.2026 – Weltebenen-Einträge freigegeben
 - B-381 (claude), B-382 (codex), B-383 (claude) von `docs/IDEEN.md` nach `docs/BACKLOG.md`, `offen`, ohne `Nacht: ja`. Reihenfolge 381, 382, 383.
 - B-382 wartet auf B-381 und die Wahl der Alten-Welt-Form durch den Menschen. Nur Doku.
+- Mensch 20.12.: Alte Welt = Entwurf 1 (rund) für B-382. Entwurf 2 entfällt.
