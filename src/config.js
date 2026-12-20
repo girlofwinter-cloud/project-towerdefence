@@ -901,7 +901,7 @@ export const MAPS = {
 export const GREY_LANTERN = { color: '#ffe27a', line: '#6b5a48', dash: [6, 5], width: 2, alpha: 0.9 }; // Laternen auf grauen Teststrecken
 export const DRAFT_MAPS = {
   caravan: {
-    name: 'Karawanenrast (grau)',
+    name: 'Karawanenrast',
     waypoints: [[-1, 12], [3, 12], [3, 2], [7, 2], [7, 9], [12, 9], [12, 4], [17, 4], [17, 14]],
     obstacles: [
       [9, 11], [10, 11], [11, 11], [9, 12], [10, 12], // Oase
@@ -921,6 +921,21 @@ export const DRAFT_MAPS = {
     obstacleReason: 'Hier ist kein Platz (Oase, Steinhand, Lager, Ruinen oder Obelisk)',
     lanterns: [[4, 10], [6, 4], [8, 7], [11, 8], [13, 3], [18, 10]],
     lanternRadius: 2,
+    flagTiles: [[0, 13]], // Wellenfahne unter dem Eingang ragt über die Kachel ins Feld: nicht bebaubar (Test: flagTilesOf)
+    // B-387: gemalte Szene src/scenes/caravan-scene.js (Boden, Weg, Bauten, Laternenpfosten), Bewegung src/painted-caravan.js;
+    // die Palette hier ist nur Rückfall
+    theme: {
+      painted: {
+        scene: 'caravan', noCastle: true, flagSide: 'below', // Fahne unter dem Eingang, oben steht die Riesentreppe
+        ground: ['#f5b565', '#e8954d', '#c9733a'], mottle: [0.07, 0.04, 0.04], mottleOpacity: 0.6, lit: [1, 0.88, 0.58], litOpacity: 0.16,
+        sun: ['#ffe08a', '#ffb070'], grainOpacity: 0.14,
+        path: ['#46261a', '#64361f', '#80452a', '#985734', '#b57648'], pathDots: ['#b57648', '#46261a'],
+        dotKind: 'pebble', dots: ['#c9733a', '#f5b565', '#b57648'], dotChance: 0.2,
+        pineShare: 0, leafy: 'bare', pine: ['#5d8a3a', '#3f6a30', '#8fb04a', '#5d8a3a'], trunk: ['#80452a', '#46261a'], fruit: null,
+        rock: ['#d98a58', '#f2b887'], cliff: ['#d98a58', '#f2b887', '#9c5a62', '#7a4472', '#46261a'],
+        stone: ['#f6e8cd', '#c7ad88', '#a78a86'], bridge: ['#c7ad88', '#a78a86', '#7a5f66', '#46261a'],
+      },
+    },
     noEndless: true,
     noNightmare: true,
   },
@@ -982,6 +997,55 @@ export const PIRATE_MOTION = {
     // Zerfetzte Fahne statt der Standard-Fahne: Fuß (Rahmen-px), Tuch cloth weht um pivot (Figur-px), Maßstab x/y pendelt je
     // period s pro Richtung von 1 zu scale; Wellenzahl number [x, Grundlinie y, Schriftgröße] in Figur-px
     flag: { foot: [70, 128], pivot: [2, -32], period: 1.2, scale: [0.9, 1.08], number: [15, -25, 16] },
+  },
+};
+// Karawanenrast (B-387, Bauvorlage Karte-Karawanenrast.md, karawanenrast-motion.json): Bewegung über der gemalten Szene
+// (src/painted-caravan.js), nur Optik. Rahmen-px, Zeiten in s, Winkel in Grad; Pivot = Figur-px (Ursprung = Fuß).
+// wedel: Palmen schwingen +-deg; flackern: Feuer skaliert sx/sy; laterne: Lampen pendeln (Aufhängung = Ursprung);
+// wimpel: Maßstab x und Scherung; kamel: kopf/schwanz (Teile je Figur) drehen um den Pivot, Kopf hebt sich um dy;
+// glanz, funkeln: Deckkraft (funkeln auch Maßstab); dunst: Versatz dx, Deckkraft, Breite. sand: Sandtreiben (Canvas), zwei
+// Tiefen (Körner), Richtung dir Grad (zeigt nach rechts oben).
+// Handy (compact) und reduced motion: kein Sandtreiben; reduced: Figuren in Grundstellung, Sterne und Dunst aus.
+export const CARAVAN_MOTION = {
+  wedel: { deg: 1.6, period: 4.2 },
+  flackern: { sy: 1.14, sx: 0.9, period: 0.5 },
+  laterne: { deg: 3, period: 3.4 },
+  wimpel: { sx: 0.86, skew: 3, period: 1.3, pivot: [0, -22] },
+  kamel: {
+    kopf: { dy: -0.9, deg: [-1, 1.5], period: 1.1, pivot: { 'kamel-ruht': [18, -20], 'kamel-steht': [20, -35] } },
+    schwanz: { deg: [-5, 9], period: 2.4, pivot: { 'kamel-ruht': [-26, -8], 'kamel-steht': [-27, -31] } },
+  },
+  glanz: { alpha: [0.1, 1], period: 3 },
+  funkeln: { alpha: [0.25, 1], scale: [0.7, 1.15], period: 2.4 },
+  dunst: { dx: 14, alpha: [0.2, 0.55], scaleX: 1.5, period: 8 },
+  lightAlpha: 0.28, // Lichtkreise der Laternen sehr dezent (Mensch 21.12.: störten die Sicht)
+  // Sandsturm (Mensch 21.12.): alle period s zieht er ab start s für length s durch (sanft ein und aus, sin²): Nebel haze-fach
+  // dichter, Körner dichter, schneller (drift) und mit Schweif, dazu ein warmer Schleier tint (Deckkraft) über dem Bild
+  storm: {
+    period: 50, start: 10, length: 16, haze: 2.6, grains: 0.55, drift: 2.2, trail: 2.5, tint: 0.24, tintColor: '226, 150, 84',
+    // Feinsand: im Sturm kommen viele winzige Körner dazu (Anzahl wächst mit der Stärke), fast waagerecht und sehr schnell;
+    // Sandschwaden: breite, flache, schnelle Nebelbänder fegen durchs Bild (n, Radius, Tempo px/s, Deckkraft)
+    fine: { n: 900, size: [0.5, 1.1], speed: 340, dir: -14, wobble: 16, alpha: 0.75, color: '#ffdca0' },
+    sheets: { n: 7, radius: [320, 520], flat: 0.22, speed: 220, alpha: 0.34 },
+  },
+  // Aufklaren (Mensch 21.12.): nach dem Sturm (start s, alle period s, length s lang, sanft ein und aus) lichtet sich der Dunst
+  // um amount (Anteil): Schleier und Nebelschwaden werden dünn, die Wüste ist kurz klar zu sehen
+  clear: { period: 50, start: 36, length: 12, amount: 0.85 },
+  // Sandnebel: weiche Schwaden (Radius px, Höhe als Anteil), treiben mit dem Wind und atmen mit den Böen (gust von sand)
+  haze: {
+    n: 20, radius: [150, 300], flat: 0.5, speed: 14, alpha: 0.3, color: '255, 226, 168',
+    // dauerhafter Dunstschleier (Wüstenluft, Mensch 21.12.): oben (Ferne) dichter als unten, auch auf dem Handy und bei reduced motion
+    veil: { top: 0.2, bottom: 0.05, color: '255, 222, 170' },
+  },
+  sand: {
+    // Körner (kleine Punkte, kein Strich) treiben mit dem Wind nach rechts oben, wackeln leicht und werden von Böen
+    // (gust: Periode s, wandert über die Breite) dichter und dünner. size = Radius px, wobble = Querschwingung px
+    dir: -30, gust: 7,
+    layers: [
+      { n: 220, size: [0.45, 0.9], speed: 40, alpha: 0.5, wobble: 5, color: '#ffe3a8' },
+      { n: 110, size: [0.7, 1.3], speed: 75, alpha: 0.6, wobble: 8, color: '#fff0c8' },
+      { n: 40, size: [1.0, 1.8], speed: 120, alpha: 0.5, wobble: 10, color: '#f5b565' },
+    ],
   },
 };
 export const DEFAULT_MAP_ID = 'meadow';

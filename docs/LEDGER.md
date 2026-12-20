@@ -1858,3 +1858,12 @@ npm test: 1187 grün.
 ## 20.12.2026 · designer · Karawanenrast Entwurf (Akt III)
 - 2 Runden, abgenommen; Export docs/design/export/karawanenrast/, Bauvorlage, Index 2l-4; 28 neue Hindernisse in DRAFT_MAPS.caravan (173 Bauplätze ohne Laternen).
 - Testgrenzen der Probestrecke angepasst (Steinhand 12–16, Bauplätze >= 150). Einbau B-387 in neuer Sitzung. Tokens designer ca. 580k (über Richtwert).
+
+## 2026-12-21 B-387 Karawanenrast gemalte Karte
+- claude: Szene, Lichtkreise und 11 Figuren als `src/scenes/caravan-scene.js` (Generator `tools/gen-karawane-scene.mjs`), Bewegung und Sandtreiben `src/painted-caravan.js`, Theme an `DRAFT_MAPS.caravan` (Fahne unten, [0,13]); nur /test.html.
+- Screenshots 1280/1920/2560/844 gleichen dem Entwurf, keine Konsolenfehler; Test `tests/caravan-optik.test.js`; npm test grün, e2e grün (ein Ausreißer wave-warning, allein grün).
+- Krebspanzer und Riesenkrug lesbar genug, keine Nachzeichnung nötig.
+
+## 2026-12-21 B-387 Karawanenrast Feinschliff nach Spieltest (Mensch)
+- Lichtkreise dezenter (0,28), Sandkörner statt Striche, Sandnebel, Dunstschleier, Sandsturm alle 50 s, Aufklaren danach; alles nur Optik in `painted-caravan.js` und `CARAVAN_MOTION`.
+- Handy und reduced motion: kein Sand, Nebel, Sturm; Schleier bleibt. npm test grün.
