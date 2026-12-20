@@ -1755,3 +1755,8 @@ npm test: 1187 grün.
 - B-381 (claude), B-382 (codex), B-383 (claude) von `docs/IDEEN.md` nach `docs/BACKLOG.md`, `offen`, ohne `Nacht: ja`. Reihenfolge 381, 382, 383.
 - B-382 wartet auf B-381 und die Wahl der Alten-Welt-Form durch den Menschen. Nur Doku.
 - Mensch 20.12.: Alte Welt = Entwurf 1 (rund) für B-382. Entwurf 2 entfällt.
+
+### 2026-12-20 · B-382 · Karte der Welten
+- Gemalte Atlasansicht mit Nebel, Entdeckung, Akt-II-Nachtfassung, Sonderinseln und Sternsiegeln eingebaut.
+- Insel und Atlas verwenden dasselbe Weiterspielen-Ziel. Die Alte Welt ist im Testmodus sichtbar, die Route folgt mit B-379.
+- Fünf neue Tests grün. Zwei bestehende Server-Tests und die Browserprüfung benötigen in dieser Umgebung Zugriff auf lokale Ports.

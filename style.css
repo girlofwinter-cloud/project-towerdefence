@@ -1735,9 +1735,6 @@ body.tut-aktiv #message { display: none; }
 .cos-row.daily:has(.cos-pens) .cos-state { display: none; } /* Schalter zeigt den Zustand, Platz für vier Farbknöpfe */
 
 /* B-381a: leere Platzhalteransicht "Karte der Welten" (Inhalt kommt mit B-382); Knopf mindestens 44 px */
-.worlds-view { position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: #2b1a10ee; color: var(--cream); text-align: center; }
-.worlds-view[hidden] { display: none; }
-.worlds-view .worlds-back { min-height: 44px; min-width: 44px; padding: 0 22px; }
 
 /* B-381b: Insel-Optik (Bauvorlage Start-Weltebenen). Rahmen (Canvas, Handy: 4-px-Rand), feste Leiste unten, Marker-Blase, Schild.
    Maße setzt screens.js als --w-frame, --w-leiste, --w-btn (world-view.js worldLayout, Werte in WORLD_INSEL). */

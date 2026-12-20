@@ -15,6 +15,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Das Lindenreich" />
   <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="src/worlds.css" />
 </head>
 <body>
   <!-- Stil 1 Vollbild (C1): ein Bildschirm, kein Scrollen. Lage rechnet style.css (--u). -->
@@ -239,11 +240,23 @@
         <div class="wb-go"><button type="button" class="wbtn wbtn-gold world-continue">Weiterspielen</button></div>
       </div>
       <button type="button" id="enemy-book-open" class="wbtn" aria-haspopup="dialog" aria-controls="enemy-book" aria-label="Gegnerbuch" title="Gegnerbuch"><img src="assets/buch.svg" alt=""><span class="wt">Gegnerbuch</span></button>
-      <div id="worlds-view" class="worlds-view" role="region" aria-labelledby="worlds-title" hidden>
-        <h2 id="worlds-title">Karte der Welten</h2>
-        <p>Hier entstehen bald weitere Welten.</p>
-        <button type="button" class="wbtn wbtn-gold worlds-back">Zur Insel</button>
-      </div>
+      <section id="worlds-view" aria-labelledby="worlds-title" hidden inert>
+        <div class="worlds-frame">
+          <div class="worlds-map">
+            <div class="worlds-plane">
+              <div class="worlds-art"></div>
+              <nav class="worlds-places" aria-label="Welten und Sonderinseln"></nav>
+            </div>
+            <h2 id="worlds-title">Karte der Welten</h2>
+            <p class="worlds-loading plq" role="status" hidden></p>
+          </div>
+        </div>
+        <nav class="worlds-toolbar" aria-label="Kartenleiste">
+          <div class="worlds-tools"></div>
+          <button type="button" class="wbtn worlds-back">Zur Insel</button>
+          <button type="button" class="wbtn wbtn-gold worlds-continue">Weiterspielen</button>
+        </nav>
+      </section>
       <div id="world-card" role="dialog" aria-labelledby="world-card-name" hidden></div>
     </section>
     <dialog id="enemy-book" aria-labelledby="enemy-book-title">
