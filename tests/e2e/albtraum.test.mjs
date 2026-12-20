@@ -54,8 +54,9 @@ test('B-184 1280x800: Umschalter, Abzeichen, Albtraum-Start und Gold-Chip in Sol
   assert.equal(await page.locator(AKT2).getAttribute('aria-checked'), 'true');
   assert.equal(await page.locator('.badge-count').getAttribute('aria-label'), `Abzeichen ${(NIGHTMARE_MAP_ORDER.length - 1) * 3 - 1} / 30`); // B-326: 10 Karten mit Albtraum
   for (const b of await page.locator('.world-acts button').all()) { const r = await b.boundingBox(); assert.ok(r.width >= 44 && r.height >= 44); }
-  assert.equal(await page.locator('.world-place:not(.st-locked)').count(), NIGHTMARE_MAP_ORDER.length, 'jeder Albtraum offen');
-  assert.equal(await page.locator('.world-place:not(.st-locked) .wp-stars svg').count(), NIGHTMARE_MAP_ORDER.length * 3, 'je Ort drei Abzeichen');
+  const onIsland = NIGHTMARE_MAP_ORDER.filter((id) => !['xmas', 'race', 'manta'].includes(id)).length; // Bonuskarten stehen auf der Weltkarte
+  assert.equal(await page.locator('.world-place:not(.st-locked)').count(), onIsland, 'jeder Albtraum offen');
+  assert.equal(await page.locator('.world-place:not(.st-locked) .wp-stars svg').count(), onIsland * 3, 'je Ort drei Abzeichen');
   assert.ok(await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight), 'kein Scrollen');
   // B-253: die Bedingungen der Abzeichen stehen als Ziele in der Ort-Tafel (auch auf Touch lesbar)
   await selectMap(page, M0);
@@ -306,7 +307,7 @@ test('Tester 844x390: Albtraum-Kartenauswahl und Gold-Sieg mit „Aussehen“ oh
 // ---------- B-277: Albtraum auf dem Grand-Prix-Ring ----------
 test('B-277 1280x800: Albtraum auf dem Ring wählbar und startbar, Nachtbild ohne Fehler', async () => {
   const { ctx, page, errors } = await open({ width: 1280, height: 800 });
-  assert.equal(await page.locator('.world-place[data-map="race"]:not(.st-locked)').count(), 1, 'Ring in Akt II offen');
+  assert.equal(await page.locator('.atlas-special[data-map="race"]').count(), 1, 'Ring auf der Weltkarte');
   await startNm(page, 'race');
   await page.waitForSelector('#start-screen', { state: 'hidden' });
   assert.deepEqual(await page.evaluate(() => [window.__game().mapId, window.__game().mode]), ['race', 'nightmare']);

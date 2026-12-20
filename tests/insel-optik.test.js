@@ -81,20 +81,11 @@ test('B-381b Marker sitzen am Ort: genau ein Ziel-Marker wird gezeichnet', () =>
   assert.ok(art.marker.ziel.length > 0);
 });
 
-test('B-381b Gebietsnamen: Lilita One, Cremefüllung mit Tintenrand, Mindestgröße nach Gerät, 7 Namen', () => {
-  const N = WORLD_INSEL.names;
-  assert.equal(N.list.length, 7);
-  assert.equal(N.font, 'Lilita One');
-  const fonts = new Set();
+test('Gebietsnamen: von der Insel entfernt (Mensch 20.12.), es wird keine Schrift gezeichnet', () => {
+  assert.equal(WORLD_INSEL.names.list.length, 0);
   const m = mockCtx();
-  const ctx = new Proxy(m.ctx, { set: (t, k, v) => { if (k === 'font') fonts.add(v); t[k] = v; return true; } });
-  drawWorldBase(ctx, worldLayout(844, 390), worldView({ maps: {} }), 1, null);
-  assert.ok(m.counts.strokeText > 0 && m.counts.fillText === m.counts.strokeText);
-  assert.ok([...fonts].every((f) => f.includes("'Lilita One'")));
-  const sizes = [...fonts].map((f) => parseFloat(f));
-  assert.ok(sizes.every((s) => s * worldLayout(844, 390).s >= N.minPxPhone - 0.01), 'auf dem Schirm mindestens 14 px');
-  assert.equal(m.props.fillStyle, N.fill);
-  assert.equal(m.props.strokeStyle, N.stroke);
+  drawWorldBase(m.ctx, worldLayout(844, 390), worldView({ maps: {} }), 1, null);
+  assert.ok(!m.counts.strokeText && !m.counts.fillText);
 });
 
 test('B-381b Rahmen: Desktop zeichnet Kacheln ausgeglichen, Handy nichts (CSS-Rand), Akt II dunkelt ein', () => {

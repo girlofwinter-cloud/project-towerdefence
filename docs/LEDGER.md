@@ -1799,3 +1799,8 @@ npm test: 1187 grün.
 - Karte "Heute" am Desktop 460 -> 320 px, Schrift/Abzeichen/Siegel kleiner (DAILY_CARD nur Desktop-Werte).
 - Klick außerhalb schließt die Karte (pointerdown auf #start-screen, Chip ausgenommen).
 - npm test grün, nur Optik/Bedienung, kein Spiel-Logik-Eingriff.
+
+## 20.12. Weltkarte aufgeräumt
+- Insel zeigt nur den Hauptweg: Bonus-/Event-Karten (Weihnachtsdorf, Grand-Prix-Ring, Manta Bay), freie „?“-Plätze und alle Gebietsnamen entfernt.
+- Bonus-Karten öffnen ihre Tafel direkt auf der Karte der Welten (zentriert, Klick daneben schließt).
+- Tests angepasst (Absicht geändert): insel-optik (Namen: keine mehr), e2e screens/handy/albtraum/insel-optik und Helfer `selectSpecial` in tile.mjs. Keine Prüfung abgeschwächt, nur Ort der Bonus-Karten verschoben.

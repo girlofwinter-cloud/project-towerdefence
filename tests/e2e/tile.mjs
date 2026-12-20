@@ -32,12 +32,22 @@ export async function openSheet(page, mapId) {
 
 // Ort antippen (startet nicht) und warten, bis die Tafel ihn zeigt.
 export async function selectMap(page, mapId) {
+  if (['xmas', 'race', 'manta'].includes(mapId)) return selectSpecial(page, mapId);
   await openIsland(page);
   const open = await page.isVisible('#world-card');
   if (!open || await page.locator('.world-place.current').getAttribute('data-map') !== mapId) {
     if (open) await page.click('#world-card .wc-close'); // die Tafel kann den Ort verdecken
     await page.click(`.world-place[data-map="${mapId}"]`);
   }
+  await page.waitForSelector('#world-card:not([hidden]) .book-play');
+}
+
+// Bonus- und Event-Karten leben auf der Karte der Welten: Schild antippen, Tafel öffnet dort.
+export async function selectSpecial(page, mapId) {
+  await page.waitForSelector('#start-screen:not([hidden])');
+  if (!await page.locator('#start-screen.on-atlas').count()) await page.getByRole('button', { name: 'Karte der Welten', exact: true }).click();
+  if (await page.isVisible('#world-card')) await page.click('#world-card .wc-close');
+  await page.locator(`.atlas-special[data-map="${mapId}"]`).click({ position: { x: 45, y: 22 } });
   await page.waitForSelector('#world-card:not([hidden]) .book-play');
 }
 

@@ -2097,7 +2097,7 @@ export const WORLD_INSEL = {
   unreachedFilter: 'saturate(0.3) sepia(0.55)',
   ring: { goalDx: 14, goalDy: 12, collectDelay: 2.4 }, // Zielring: Patch + Zusatz; Sammeln-Ring pulsiert in 2,4 s
   bubble: { start: "Hier geht's los!", next: 'Weiter hier!', rise: 125, bob: 1.8 },
-  names: { font: 'Lilita One', fill: '#fff3d2', stroke: '#2b1a10', strokeWidth: 0.2, minPx: 15, minPxPhone: 14, list: [{"id": "eiszinnen", "text": "Eiszinnen", "cx": 668, "cy": 430, "rot": -28, "bend": 14, "size": 34, "art": "Gebirge"}, {"id": "glutkamm", "text": "Glutkamm", "cx": 1590, "cy": 122, "rot": 8, "bend": -16, "size": 32, "art": "Gebirge"}, {"id": "dunkelwald", "text": "Dunkelwald", "cx": 1862, "cy": 535, "rot": 78, "bend": 12, "size": 32, "art": "Wald"}, {"id": "goldfelder", "text": "Goldfelder", "cx": 1585, "cy": 700, "rot": 8, "bend": -8, "size": 28, "art": "Land"}, {"id": "lindental", "text": "Lindental", "cx": 970, "cy": 668, "rot": -6, "bend": 10, "size": 32, "art": "Land"}, {"id": "hochland", "text": "Graues Hochland", "cx": 835, "cy": 950, "rot": 9, "bend": 8, "size": 30, "art": "Land"}, {"id": "piratensee", "text": "Piratensee", "cx": 250, "cy": 380, "rot": -14, "bend": -12, "size": 34, "art": "Meer"}] },
+  names: { font: 'Lilita One', fill: '#fff3d2', stroke: '#2b1a10', strokeWidth: 0.2, minPx: 15, minPxPhone: 14, list: [] },
   popover: ['Sterne', 'Medaillen', 'Ziele'],
   nightTint: 'rgba(36, 24, 56, 0.55)', // Akt II: Rahmen in Nachtfassung
 };

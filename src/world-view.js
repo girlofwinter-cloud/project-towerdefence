@@ -157,6 +157,13 @@ export function cardPosition(L, place, cw, ch) {
   return { left: Math.round(left), top: Math.round(top), maxHeight: Math.max(120, Math.round(L.floor - top - 4)) };
 }
 
+// Ort-Tafel in der Mitte (Weltkarte, ohne Ortsanker)
+export function centeredCard(L, ch) {
+  const min = L.chrome.pad + L.chrome.bar + 8;
+  const top = Math.max(min, Math.min(L.floor - ch - 4, (L.floor - ch) / 2));
+  return { left: Math.round((L.w - L.card) / 2), top: Math.round(top), maxHeight: Math.max(120, Math.round(L.floor - top - 4)) };
+}
+
 // Inhalt der Ort-Tafel. allOpen wie bei worldView; endlessReady: Endlos freigegeben; runs = gespeicherte Endlos-Läufe.
 export function cardView(progress, id, { allOpen = false, endlessReady = false, runs = {}, route = WORLD_ROUTE, act = 1 } = {}) {
   const world = worldView(progress, { allOpen, route, act });

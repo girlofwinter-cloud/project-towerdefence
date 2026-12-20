@@ -153,8 +153,8 @@ test('Sonderinseln auf der Weltkarte bleiben im schmalen Hochformat einzeln anti
   for (const id of ['xmas', 'race', 'manta']) {
     await page.locator(`.atlas-special[data-map="${id}"]`).click({ position: { x: 45, y: 22 } });
     await page.locator('#world-card').waitFor();
-    assert.equal(await page.locator('.world-place.current').getAttribute('data-map'), id);
-    await page.getByRole('button', { name: 'Karte der Welten', exact: true }).click();
+    assert.ok(await page.locator('#world-card .book-play').count(), `Tafel von ${id} direkt auf der Weltkarte`);
+    await page.click('#world-card .wc-close');
   }
   assert.deepEqual(errors, []);
   await ctx.close();

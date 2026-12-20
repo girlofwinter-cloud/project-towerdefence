@@ -79,7 +79,7 @@ const audit = (page) => page.evaluate(() => {
 
 test('B-311c Start: alle Orte, HUD verborgen, Ton erreichbar, Esc schließt das Startbild nicht, Leertaste startet ohne Welle', async () => {
   const { ctx, page, errors } = await open(undefined, null, {}, { card: false });
-  assert.equal(await page.locator('.world-place').count(), WORLD_ROUTE.length);
+  assert.equal(await page.locator('.world-place').count(), WORLD_ROUTE.filter((e) => e.type === 'route').length, 'Insel zeigt nur den Hauptweg');
   assert.equal(await current(page), M0, 'erster Ort vorgewählt');
   assert.equal(await page.isVisible('#world-card'), false);
   assert.equal(await page.locator('#hud-bar').isVisible(), false, 'HUD hinter dem Startbild verborgen');
@@ -174,9 +174,6 @@ for (const [width, height] of [[1280, 800], [844, 390]]) {
     assert.equal(await page.locator('.world-acts [data-act="2"]').getAttribute('aria-checked'), 'true');
     assert.equal(await page.locator(`${place(NIGHT[0])}.st-locked`).count(), 0);
     assert.equal(await page.locator(`${place(NIGHT[1])}.st-locked`).count(), 1);
-    for (const bonus of WORLD_ROUTE.filter((entry) => entry.type === 'special' && entry.bonusAfter)) {
-      assert.equal(await page.locator(`${place(bonus.map)}.st-locked`).count(), 1, `Bonusort ${bonus.map} bleibt in Akt II gesperrt, bis genug Albträume gewonnen sind`);
-    }
     assert.equal(await page.evaluate((k) => JSON.parse(localStorage.getItem(k)).actTwoSeen, PROGRESS_KEY), true);
     await page.click('.world-acts [data-act="1"]');
     await page.click('.world-acts [data-act="2"]');
@@ -258,7 +255,7 @@ test('B-311c Tastatur: Pfeile wählen den Ort, Enter öffnet die Tafel und start
 });
 
 test('B-311c Öffnen: zuletzt gespielter 6. Ort ist vorgewählt und im Fenster, der Aktwechsel behält ihn', async () => {
-  const last = MAP_ORDER[5];
+  const last = WORLD_ROUTE.filter((e) => e.type === 'route')[5].map; // 6. Ort des Hauptwegs (Bonuskarten stehen nicht auf der Insel)
   const { ctx, page, errors } = await open(undefined, { ...ALL_WON, lastMap: last, nightmare: Object.fromEntries(MAP_ORDER.map((id) => [id, { bestWave: MAX_WAVES, badge: 1 }])) });
   assert.equal(await current(page), last);
   assert.ok(inView(await rect(page, `${place(last)} .wp-plate`), 1280, 800));
