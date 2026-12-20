@@ -1724,6 +1724,6 @@ npm test: 1187 grün.
 - Ergebnis: PR Nacht 2026-12-20, nur docs/; `npm test` auf main grün
 - Bericht: docs/nacht-berichte/2026-12-20.md
 
-## 2026-12-20 orchestrator: /grillme Akt III
-- Brief , Ideen-Eintrag B-379 (vorschlag). Nur Doku.
+### 2026-12-20 · /grillme Akt III (orchestrator)
+- Brief `docs/design/briefs/akt-3.md`, Ideen-Eintrag B-379 (vorschlag). Nur Doku.
 - Entscheidungen: Story "Siegel klopft", nur andere Landschaft, 6 bis 8 Karten, kein Albtraum, keine neue Mechanik, danach Pause.
