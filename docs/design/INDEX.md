@@ -120,6 +120,12 @@ Format: `.claude/skills/design/bauvorlage-format.md`. Eine Zeile je Datei (Über
 | Gegner-Glutling | (G7-Erweiterung): Feuergeist `ember`, Radius 10, Frost wirkt nicht (Dampf statt Eis). |
 | Gegner-Irrlicht | (G7-Erweiterung): schwebendes Licht `wisp`, Radius 10, weicht langsamen Geschossen aus („Verfehlt“). |
 | Gegner-Klagegeist | (G7-Erweiterung): schwebender Klagegeist `wail`, Radius 10, lähmt alle 6 s Türme im Radius 1,5 für 1,5 s |
+| Gegner-Schatten-Fussvolk | (B-385): Akt-III-Gegner, Nyktars Gefolge; Entwurf https://claude.ai/artifact/TRvWUUMbdCjA3e6FeQYBc1, SVG in `docs/design/export/gegner-akt3/` |
+| Gegner-Schattenlaeufer | (B-385): Akt-III-Gegner, Nyktars Gefolge; Entwurf https://claude.ai/artifact/TRvWUUMbdCjA3e6FeQYBc1, SVG in `docs/design/export/gegner-akt3/` |
+| Gegner-Steinsoldat | (B-385): Akt-III-Gegner, Nyktars Gefolge; Entwurf https://claude.ai/artifact/TRvWUUMbdCjA3e6FeQYBc1, SVG in `docs/design/export/gegner-akt3/` |
+| Gegner-Runengeist | (B-385): Akt-III-Gegner, Nyktars Gefolge; Entwurf https://claude.ai/artifact/TRvWUUMbdCjA3e6FeQYBc1, SVG in `docs/design/export/gegner-akt3/` |
+| Gegner-Nachtharpyie | (B-385): Akt-III-Gegner, Nyktars Gefolge; Entwurf https://claude.ai/artifact/TRvWUUMbdCjA3e6FeQYBc1, SVG in `docs/design/export/gegner-akt3/` |
+| Gegner-Nyktar | (B-385): Akt-III-Gegner, Nyktars Gefolge; Entwurf https://claude.ai/artifact/TRvWUUMbdCjA3e6FeQYBc1, SVG in `docs/design/export/gegner-akt3/` |
 | Gegner-Nekromantin | (G7-Erweiterung): Nekromantin als echter Endboss: neue große Figur mit Umhang, Leuchtstab, Boden-Aura und Phase 2 |
 | Gegner-Panzerkaefer | (G7-Erweiterung): Käfer `beetle`, Radius 12, Schale mit 5 Schichten, die sichtbar zerbricht. |
 | Gegner-Totengraeber | (G7-Erweiterung): Totengräber `digger`, Radius 13, hält 2 s an einem Grabhügel am Weg und gräbt 3 Skelette aus |
