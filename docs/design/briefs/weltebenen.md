@@ -4,6 +4,11 @@ Stand: 20.12.2026 (überarbeitet nach Ist-Messung und UX/UI-Check) · Status: vo
 ## Kern
 Die Weltkarte bekommt eine klare Hierarchie: ein Ort ist das nächste Ziel, alles andere tritt zurück. Eine Welten-Ebene (gemalte Karte mit mehreren Landmassen) kommt erst mit Akt 3. · Stimmung: wie Weltkarte-Kampagne (gemalt, warm, Pergament) · Warum: Die heutige Karte ist mit allem geschafft gleich laut, ohne Fokus; Akt 3 spielt nicht mehr auf der Insel und die Welt soll wachsen.
 
+## Ebenen: genau zwei (Mensch 20.12.)
+1. **Insel** (Schritt 1): alle Orte einer Welt auf einer Karte, Fokus durch Farbe; keine Regionsansicht, Gebietsnamen nur als Schrift im Land.
+2. **Welten-Ebene** (Schritt 2, ab Akt 3): Landmassen im Meer, Specials als Inseln, Siegel je Welt.
+Grobe Skizze beider Ebenen (Desktop und Handy quer): https://claude.ai/artifact/LuAhxkQgmbb5xjcRS7fTL8 (nur Richtung, Platzhalter für Form und Farbe; zeigt 9 statt 8 Orte).
+
 ## Ist-Stand (Messung 20.12., Screenshots in `weltebenen-ist/`)
 - 8 Hauptorte auf der Insel, dazu 3 Special-Inseln im Meer (Weihnachtsdorf, Manta Bay, Grand Prix) und 3 "?"-Gebiete: **die Zahl der Orte ist nicht das Problem**, Regionen wären eine Ebene zu viel.
 - Alle Plaketten gleich groß und gleich laut (Name, Medaille, 3 goldene Sterne), viel Landschaft dazwischen; mit allem geschafft gibt es kein nächstes Ziel.
