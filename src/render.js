@@ -227,7 +227,7 @@ export function drawSideMotion(ctx, state, ui) {
   if (MAPS[state.mapId]?.theme?.painted?.scene === 'meadow' && painted?.status === 'ready') drawMeadowMotion(ctx, now() / 1000, !!(ui && ui.reducedMotion), look === 'nightmare', !!ui?.compactMotion); // Wiese neu: Mühlrad, Schaukel, Falter, Glitzer im Rand
   if (MAPS[state.mapId]?.theme?.painted?.scene === 'ice' && painted?.status === 'ready') drawIceMotion(ctx, now() / 1000, !!(ui && ui.reducedMotion), look === 'nightmare', !!ui?.compactMotion); // Eiswelt neu: Frostfeuer, Orcas, Glitzer, Schnee im Rand
   if (MAPS[state.mapId]?.theme?.painted?.scene === 'volcano' && painted?.status === 'ready') drawVolcanoMotion(ctx, now() / 1000, !!(ui && ui.reducedMotion), look === 'nightmare', !!ui?.compactMotion); // Vulkan neu: Lava-Fließen, Brücke, Drache, Funken im Rand
-  if (MAPS[state.mapId]?.theme?.painted?.scene === 'caravan' && painted?.status === 'ready') drawCaravanMotion(ctx, now() / 1000, !!(ui && ui.reducedMotion), !!ui?.compactMotion); // Karawanenrast: Lichtkreise, Figuren, Sandtreiben im Rand
+  if (MAPS[state.mapId]?.theme?.painted?.scene === 'caravan' && painted?.status === 'ready') drawCaravanMotion(ctx, now() / 1000, !!(ui && ui.reducedMotion), !!ui?.compactMotion, motionExt); // Karawanenrast: Lichtkreise, Figuren, Sandtreiben im Rand
   if (MAPS[state.mapId]?.theme?.painted?.scene === 'xmas' && painted?.status === 'ready') drawXmasMotion(ctx, now() / 1000, !!(ui && ui.reducedMotion)); // B-303b: Lichter, Nebel und Schnee im Rand
   return true;
 }

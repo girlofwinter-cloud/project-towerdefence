@@ -8,6 +8,10 @@ import { parseFigure, drawElements, boxOf } from './svg-figure.js';
 import { CARAVAN_LIGHT, CARAVAN_FIGURES, CARAVAN_POSITIONS } from './scenes/caravan-scene.js';
 
 const TWO_PI = 2 * Math.PI;
+// Breite Fenster: Sand, Nebel und Schleier füllen auch die Seitenzonen (render.js drawSideMotion, ext = Zonen in Rahmen-px), damit
+// der Rand nicht klarer wirkt als die Karte. Körner leben in einem breiteren Gebiet (EXTRA px je Seite), gezeichnet wird nur das Sichtbare.
+const EXTRA = 700, DW = VIEW_WIDTH + 2 * EXTRA, K = DW / VIEW_WIDTH, BIG = 6000;
+let vis = [0, VIEW_WIDTH]; // sichtbarer x-Bereich in Rahmen-px des laufenden Aufrufs
 const lerp = (a, b, k) => a + (b - a) * k;
 const swing01 = (t, period) => (1 - Math.cos((TWO_PI * t) / period)) / 2; // 0 -> 1 -> 0 je Periode
 const sine = (t, period) => Math.sin((TWO_PI * t) / period); // -1 .. 1
@@ -78,11 +82,13 @@ let sandCache = null;
 function sandGrains() {
   if (!sandCache) {
     const r = rng(387);
-    sandCache = M.sand.layers.map((L) => Array.from({ length: L.n }, () => ({ x: r() * VIEW_WIDTH, y: r() * VIEW_HEIGHT, size: lerp(L.size[0], L.size[1], r()), phase: r() * TWO_PI, thr: r() })));
+    sandCache = M.sand.layers.map((L) => Array.from({ length: Math.round(L.n * K) }, () => ({ x: r() * DW - EXTRA, y: r() * VIEW_HEIGHT, size: lerp(L.size[0], L.size[1], r()), phase: r() * TWO_PI, thr: r() })));
   }
   return sandCache;
 }
 const wrap = (v, n) => ((v % n) + n) % n;
+const wrapX = (v) => wrap(v + EXTRA, DW) - EXTRA;
+const seen = (x) => x >= vis[0] - 4 && x <= vis[1] + 4;
 // Stärke des Sandsturms zur Zeit t (0 = ruhig, 1 = Höhepunkt) und die bis t zusätzlich getriebene Strecke (in s Wind)
 export function stormLevel(t) {
   const S = M.storm, u = (wrap(t - S.start, S.period)) / S.length;
@@ -108,7 +114,8 @@ export function drawSand(ctx, t) {
   S.layers.forEach((L, i) => {
     ctx.fillStyle = L.color;
     for (const g of sandGrains()[i]) {
-      const x = wrap(g.x + dx * L.speed * tt, VIEW_WIDTH), y = wrap(g.y + dy * L.speed * tt + L.wobble * Math.sin(t * 1.3 + g.phase), VIEW_HEIGHT);
+      const x = wrapX(g.x + dx * L.speed * tt), y = wrap(g.y + dy * L.speed * tt + L.wobble * Math.sin(t * 1.3 + g.phase), VIEW_HEIGHT);
+      if (!seen(x)) continue;
       const gust = 0.5 + 0.5 * Math.sin((TWO_PI * (t - x / 400)) / S.gust); // Bö wandert nach rechts über das Bild
       if (g.thr > 0.35 + 0.65 * gust + M.storm.grains * e) continue; // in der Flaute sind weniger Körner da, im Sturm mehr
       ctx.globalAlpha = Math.min(0.85, L.alpha * (0.5 + 0.5 * gust) * (1 + 0.5 * e));
@@ -134,15 +141,15 @@ function drawFineSand(ctx, t, e) {
   const F = M.storm.fine, a = (F.dir * Math.PI) / 180, dx = Math.cos(a), dy = Math.sin(a);
   if (!fineCache) {
     const r = rng(2112);
-    fineCache = Array.from({ length: F.n }, () => ({ x: r() * VIEW_WIDTH, y: r() * VIEW_HEIGHT, size: lerp(F.size[0], F.size[1], r()), phase: r() * TWO_PI, speed: F.speed * (0.7 + 0.6 * r()) }));
+    fineCache = Array.from({ length: Math.round(F.n * K) }, () => ({ x: r() * DW - EXTRA, y: r() * VIEW_HEIGHT, size: lerp(F.size[0], F.size[1], r()), phase: r() * TWO_PI, speed: F.speed * (0.7 + 0.6 * r()) }));
   }
-  const n = Math.round(F.n * e), tt = t + M.storm.drift * stormDrift(t);
+  const n = Math.round(F.n * K * e), tt = t + M.storm.drift * stormDrift(t);
   ctx.fillStyle = F.color;
   ctx.globalAlpha = F.alpha * Math.min(1, 0.4 + e);
   for (let i = 0; i < n; i++) {
     const g = fineCache[i];
-    const x = wrap(g.x + dx * g.speed * tt, VIEW_WIDTH) - FRAME_MARGIN, y = wrap(g.y + dy * g.speed * tt + F.wobble * Math.sin(t * 2.1 + g.phase), VIEW_HEIGHT) - FRAME_MARGIN;
-    ctx.fillRect(x, y, g.size * 2, g.size * 2);
+    const fx = wrapX(g.x + dx * g.speed * tt), x = fx - FRAME_MARGIN, y = wrap(g.y + dy * g.speed * tt + F.wobble * Math.sin(t * 2.1 + g.phase), VIEW_HEIGHT) - FRAME_MARGIN;
+    if (seen(fx)) ctx.fillRect(x, y, g.size * 2, g.size * 2);
   }
 }
 
@@ -151,7 +158,7 @@ let hazeCache = null;
 function hazeBlobs() {
   if (!hazeCache) {
     const r = rng(1221), H = M.haze;
-    hazeCache = Array.from({ length: H.n }, () => ({ x: r() * VIEW_WIDTH, y: r() * VIEW_HEIGHT, rad: lerp(H.radius[0], H.radius[1], r()), phase: r() * TWO_PI }));
+    hazeCache = Array.from({ length: Math.round(H.n * K) }, () => ({ x: r() * DW - EXTRA, y: r() * VIEW_HEIGHT, rad: lerp(H.radius[0], H.radius[1], r()), phase: r() * TWO_PI }));
   }
   return hazeCache;
 }
@@ -161,17 +168,18 @@ export function drawVeil(ctx, t = 0) {
   g.addColorStop(0, `rgba(${V.color}, ${V.top * f})`);
   g.addColorStop(1, `rgba(${V.color}, ${V.bottom * f})`);
   ctx.fillStyle = g;
-  ctx.fillRect(-FRAME_MARGIN, -FRAME_MARGIN, VIEW_WIDTH, VIEW_HEIGHT);
+  ctx.fillRect(-BIG, -BIG, 2 * BIG, 2 * BIG); // Verlauf läuft nach oben und unten aus, Seitenzonen inklusive
 }
 export function drawHaze(ctx, t) {
   const H = M.haze, a = (M.sand.dir * Math.PI) / 180, e = stormLevel(t);
   ctx.save();
-  if (e > 0.01) { ctx.fillStyle = `rgba(${M.storm.tintColor}, ${M.storm.tint * e})`; ctx.fillRect(-FRAME_MARGIN, -FRAME_MARGIN, VIEW_WIDTH, VIEW_HEIGHT); } // warmer Schleier
+  if (e > 0.01) { ctx.fillStyle = `rgba(${M.storm.tintColor}, ${M.storm.tint * e})`; ctx.fillRect(-BIG, -BIG, 2 * BIG, 2 * BIG); } // warmer Schleier
   if (e > 0.02) { // Sandschwaden: breite, flache Bänder fegen im Sturm durchs Bild
     const SH = M.storm.sheets;
     for (let i = 0; i < SH.n; i++) {
-      const r = rng(900 + i), rad = lerp(SH.radius[0], SH.radius[1], r()), y0 = r() * VIEW_HEIGHT, x0 = r() * VIEW_WIDTH;
-      const x = wrap(x0 + SH.speed * (t + M.storm.drift * 3 * stormDrift(t)) + rad, VIEW_WIDTH + 2 * rad) - rad;
+      const r = rng(900 + i), rad = lerp(SH.radius[0], SH.radius[1], r()), y0 = r() * VIEW_HEIGHT, x0 = r() * DW - EXTRA;
+      const x = wrap(x0 + SH.speed * (t + M.storm.drift * 3 * stormDrift(t)) + EXTRA + rad, DW + 2 * rad) - EXTRA - rad;
+      if (x + rad < vis[0] || x - rad > vis[1]) continue;
       const g = ctx.createRadialGradient(0, 0, 0, 0, 0, rad);
       g.addColorStop(0, `rgba(${H.color}, ${SH.alpha * e})`);
       g.addColorStop(1, `rgba(${H.color}, 0)`);
@@ -184,7 +192,8 @@ export function drawHaze(ctx, t) {
     }
   }
   for (const b of hazeBlobs()) {
-    const x = wrap(b.x + Math.cos(a) * H.speed * (t + M.storm.drift * 4 * stormDrift(t)) + b.rad, VIEW_WIDTH + 2 * b.rad) - b.rad, y = wrap(b.y + Math.sin(a) * H.speed * t, VIEW_HEIGHT);
+    const x = wrap(b.x + Math.cos(a) * H.speed * (t + M.storm.drift * 4 * stormDrift(t)) + EXTRA + b.rad, DW + 2 * b.rad) - EXTRA - b.rad, y = wrap(b.y + Math.sin(a) * H.speed * t, VIEW_HEIGHT);
+    if (x + b.rad < vis[0] || x - b.rad > vis[1]) continue;
     const k = 0.55 + 0.45 * Math.sin((TWO_PI * t) / M.sand.gust + b.phase);
     const g = ctx.createRadialGradient(0, 0, 0, 0, 0, b.rad);
     g.addColorStop(0, `rgba(${H.color}, ${Math.min(0.6, H.alpha * k * hazeFactor(t) * (1 + M.storm.haze * stormLevel(t)))})`);
@@ -200,8 +209,9 @@ export function drawHaze(ctx, t) {
 }
 
 // Alles pro Frame; t in s
-export function drawCaravanMotion(ctx, t, reduced = false, compact = false) {
+export function drawCaravanMotion(ctx, t, reduced = false, compact = false, ext = null) {
   const d = data();
+  vis = [-(ext?.l || 0), VIEW_WIDTH + (ext?.r || 0)];
   ctx.save();
   ctx.translate(-FRAME_MARGIN, -FRAME_MARGIN);
   ctx.save();
