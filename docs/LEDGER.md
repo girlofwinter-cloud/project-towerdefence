@@ -1826,3 +1826,6 @@ npm test: 1187 grün.
 - Rolle designer: vier Fassungen (Claude V1 und V1+, Codex V2 und V3), gewählt Codex V3 nach sieben Runden (Schwächen, Animationen, Wolken des Anfangs).
 - Export `docs/design/export/alte-welt/`, Bauvorlage `elemente/Start-Alte-Welt.md`, Index 2l-3; noch kein Einbau.
 - Lehre: Scratchpad wird beim Neustart geleert; Entwürfe sofort sichern (Codex-Stand per Protokoll wiederhergestellt, Claude-Quellen verloren).
+
+### 20.12. Story-Brief Akt III
+- Rolle orchestrator: `briefs/akt-3-story.md` mit Ablauf und 13 Tafeltexten (Alva, Karawanenführerin, Oger-König, Orogas), Status zur Freigabe.
