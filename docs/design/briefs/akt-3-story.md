@@ -1,54 +1,63 @@
 # Brief: Story Akt III "Die Alte Welt"
-Stand: 20.12.2026 · Status: Texte zur Freigabe (Entwurf des Orchestrators)
+Stand: 20.12.2026 · Status: Texte zur Freigabe (Entwurf des Orchestrators, neu nach `akt-3-nyktar.md`)
 
-Ergänzt [akt-3.md](akt-3.md) (Welt, Karten, Insel) und [story-stimmen.md](story-stimmen.md) (Sprecher). Anrede auf den Tafeln wie in Akt II: du.
+Ergänzt [akt-3.md](akt-3.md) (Welt, Karten, Insel), [akt-3-nyktar.md](akt-3-nyktar.md) (Nyktar, Hermion, neue Gegner) und [story-stimmen.md](story-stimmen.md) (Sprecher). Anrede auf den Tafeln wie in Akt II: du.
 
 ## Kern
-**Alva folgt dem Klopfen unter dem Berg in eine Welt der Riesen. Plünderer jagen die Tempelschätze, die Spuren der fünf Götter führen zum Götterberg. Dort klopft der Titan Orogas: Er ist nicht böse, nur einsam.** Schlicht, warm, staunend.
+**Die fünf Lichtgötter haben Nyktar, den Gott der Nacht, ausgesperrt und vergessen. Jetzt weckt er die Wesen der Alten Welt und will das Licht löschen. Der Bote Hermion führt Alva zum Götterberg; am Ende war er Nyktars Bote, und Nyktar bekommt seinen Platz am Tisch zurück.** Schlicht, warm, staunend; vom Glutabend zum Götterlicht, am Ende gehören Abend und Licht zusammen.
 
 ## Sprecher
-- **Alva:** führt, staunt, hört das Klopfen.
-- **Karawanenführerin:** reist wieder mit, kennt die alten Karten.
-- **Oger-König:** Komik, will Schätze und Essen.
-- **Statuen der Götter:** sprechen erst am Götterberg (unterwegs nur Spuren).
-- **Orogas:** spricht nur im Finale.
+- **Alva:** führt, staunt, erklärt jeden neuen Gegner beim ersten Auftritt.
+- **Hermion:** geflügelter Götterbote, erzählt die Spuren der Götter; Wendung am Götterberg.
+- **Nyktar:** spricht nur am Götterberg (vorher nur Schatten).
+- **Orogas:** freundlicher Titan, spricht im Finale.
+- Oger-König und Karawanenführerin: in Akt III nicht auf den Tafeln (Oger-König ist Freund, kein Gegner mehr).
 
 ## Ablauf
-| Ort | Wendepunkt |
-|---|---|
-| Karawanenrast | Durch den Berg in die Alte Welt, die Riesenhand, das Klopfen wird lauter |
-| Straße der Riesen | Der Wächter mit der Lichtschale, die Plünderer folgen |
-| Versunkene Hallen | Das Spiegelbild zeigt den heilen Tempel: Die Götter haben die Welt verlassen |
-| Runenhain | Sechs Zeichen, aber nur fünf Götter, der Name des sechsten fehlt |
-| Orakel | Das Orakel verrät: Das Klopfen ist ein Ruf, keine Drohung |
-| Götterberg | Orogas erwacht, die Götter zeigen sich, der sechste Stuhl wird besetzt |
+| Ort | Wendepunkt | Neuer Gegner |
+|---|---|---|
+| Karawanenrast | Hinter dem Berg wartet Hermion; Schatten kommen aus den Ruinen | Schatten-Fußvolk, Schattenläufer |
+| Straße der Riesen | Die Riesen sind zu Stein erstarrt, und die Statuen bewegen sich | Steinsoldat |
+| Versunkene Hallen | Das Spiegelbild zeigt sechs Throne, nicht fünf | Runengeist |
+| Runenhain | Ein Name ist aus dem Stein gekratzt: Nyktar | Nachtharpyie |
+| Orakel | Das Orakel: Die Götter haben die Nacht ausgesperrt | alle gemischt |
+| Götterberg | Nyktar löscht das Licht; Hermion steht zu ihm; Versöhnung | Endboss Nyktar |
 
 ## Texte
 Je Tafel eine Stimme, höchstens 3 Sätze, höchstens 200 Zeichen je Seite (`ALVA.story.pageMax`).
 
 | Ort | Wann | Sprecher | Text |
 |---|---|---|---|
-| Karawanenrast | vorher | Alva | Hinter dem Berg geht es weiter, sieh nur! Eine Hand aus Stein, größer als unser Dorf. Und das Klopfen ist hier viel lauter. |
-| Karawanenrast | nachher | Karawanenführerin | Die Plünderer sind uns durch den Berg gefolgt. Sie wollen die Schätze der Tempel. Meine alte Karte nennt diese Gegend die Alte Welt. |
-| Straße der Riesen | vorher | Oger-König | König hat Riesen-Schüssel gesehen! Da passt Suppe für alle rein. König will Schüssel haben, aber Riese passt auf. |
-| Straße der Riesen | nachher | Alva | Der Wächter schläft mit offener Hand, als warte er auf jemanden. Wer hat hier gewohnt? Bestimmt keine Menschen. |
-| Versunkene Hallen | vorher | Karawanenführerin | Unter dem Wasser liegen ganze Hallen. Die Plünderer tauchen nach Gold. Bleib auf den Stegen, die Lagune ist tief. |
-| Versunkene Hallen | nachher | Alva | Im Wasser ist der Tempel noch heil, als hätte ihn jemand nur verlassen. Wohin geht ein Gott, wenn er geht? |
-| Runenhain | vorher | Alva | Die Steine hier singen ganz leise. Fünf Zeichen kenne ich von unseren Türmen. Das sechste habe ich noch nie gesehen. |
-| Runenhain | nachher | Oger-König | König hat Steine gezählt. Sechs Steine, aber nur fünf Namen. König findet, das ist unhöflich. |
-| Orakel | vorher | Karawanenführerin | Die steinernen Zuhörer warten seit tausend Jahren auf eine Antwort. Die Plünderer stören ihre Ruhe. |
-| Orakel | nachher | Alva | Die Quelle hat geflüstert: Das Klopfen ist keine Drohung. Es ist jemand, der anklopft, weil er hinein will. |
-| Götterberg | vorher | Alva | Fünf Stühle sind besetzt, nur einer ist leer. Unter uns bebt der Berg. Halte die Treppe, ich gehe hinauf. |
-| Götterberg | nachher | Orogas | Mmh … ich habe so lange geklopft. Darf ich mich jetzt dazusetzen? |
-| Abschluss | | Alva | Die fünf haben ihm den sechsten Stuhl gegeben. Der Riese lacht so laut, dass die Wolken wackeln. Und das Klopfen hört auf. |
+| Karawanenrast | vorher | Hermion | Willkommen in der Alten Welt! Ich bin Hermion, Bote der Götter. Halte die Lichter an, die Schatten werden heute Nacht mutig. |
+| Karawanenrast | nachher | Alva | Die Schatten haben Füße und laufen wie wir. Wer schickt sie? Hermion schaut weg, als wüsste er es. |
+| Straße der Riesen | vorher | Hermion | Hier gingen einst Riesen. Jetzt sind sie Stein, aber der Stein ist wieder wach geworden. |
+| Straße der Riesen | nachher | Alva | Die Soldaten zerfallen zu Kies, ganz leise, fast traurig. Sie wollten nicht kämpfen, glaube ich. Jemand hat sie geweckt. |
+| Versunkene Hallen | vorher | Hermion | Unter dem Wasser liegen die Hallen der Götter. Bleib auf den Stegen, Runen springen gern. |
+| Versunkene Hallen | nachher | Alva | Im Spiegelbild stehen sechs Throne, oben stehen nur fünf. Hermion, wer saß auf dem sechsten? |
+| Runenhain | vorher | Hermion | Die Steine singen hier die Namen der Götter. Fünf Namen. Hör nicht auf das sechste Lied. |
+| Runenhain | nachher | Alva | Ein Name ist aus dem Stein gekratzt, aber ich kann ihn noch fühlen: Nyktar. Er war der Gott der Nacht. |
+| Orakel | vorher | Hermion | Das Orakel sagt immer die Wahrheit. Darum fragt es keiner mehr. |
+| Orakel | nachher | Alva | Die Quelle hat gesprochen: Die fünf wollten nur Licht und haben die Nacht ausgesperrt. Seitdem ist Nyktar allein. |
+| Götterberg | vorher | Nyktar | Tausend Jahre ohne Namen, ohne Stuhl. Wenn ich nicht ans Licht darf, lösche ich es. Alle Lichter, eins nach dem anderen. |
+| Götterberg | nachher | Hermion | Verzeih, Alva. Ich war immer sein Bote, ich wollte, dass jemand ihn findet. Und du hast ihn gefunden. |
+| Abschluss | | Orogas | Mmh … sechs Stühle, sechs Freunde. Der Abend und das Licht an einem Tisch. Jetzt darf die Nacht auch schön sein. |
+
+## Gegner-Erklärungen (Alva, erster Auftritt)
+| Gegner | Text |
+|---|---|
+| Schatten-Fußvolk | Schatten mit Füßen! Sie sind nicht stark, aber es sind viele. |
+| Schattenläufer | Den siehst du nur im Licht deiner Türme. Bau so, dass kein Weg ganz dunkel bleibt. |
+| Steinsoldat | Wird er getroffen, erstarrt er kurz zu Stein und hält viel aus. Triff ihn, wenn er wieder weich ist. |
+| Runengeist | Er springt ein Stück den Weg vor. Stell Türme auch weiter hinten hin. |
+| Nachtharpyie | Sie fliegt und trägt einen Kleinen mit. Fällt sie, läuft der Kleine weiter. |
+| Nyktar | Er löscht das Licht deiner Türme, dann schießen sie kurz nicht. Verteil sie gut. |
 
 ## Nicht dazu
-Neue Gegner und Mechaniken, Endbosskampf, Porträts der Götter (erst bei Freigabe, designer).
+Werte der Gegner (Spieltest des Menschen), Porträts (designer nach Freigabe).
 
 ## Offene Fragen
 - Texte freigeben oder ändern.
-- Neue Porträts für Orogas und für die Götter im Finale (designer).
-- Ob die Götter am Götterberg auch sprechen (eine Tafel) oder nur zu sehen sind.
+- Porträts für Hermion, Nyktar und Orogas (designer).
 
 ## Nächster Schritt
-Nach der Freigabe Einbau zusammen mit der ersten spielbaren Karte (Karawanenrast).
+Nach Freigabe: `/design` für die neuen Gegner und Porträts; Einbau mit der ersten spielbaren Karte (Karawanenrast).
