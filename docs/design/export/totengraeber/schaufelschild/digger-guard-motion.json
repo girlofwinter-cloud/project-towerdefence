@@ -1,0 +1,24 @@
+{
+  "_doc": "Schaufel-Schild des Totengraebers. Zeiten in s, Winkel in Grad, Laengen in Entwurfs-px (Kachel = 57). Figur-Box 52x58, Fuss (26,55). Quelle der Form: digger-guard-parts.svg (Gruppen shovel, guard, Funke aus digger-guard-spark.svg).",
+  "pose": { "shield": "walkGuard aktiv: !e.dug && e.digT == null -> guard sichtbar (Alpha 1), shovel nicht gezeichnet", "dig": "e.digT != null -> nur shovel (wie bisher)", "after": "e.dug -> nur shovel in Laufhaltung (wie bisher), guard nie wieder" },
+  "guard": { "pivot": [26, 55], "walkSwing": 0, "bobShare": 1, "note": "Schild wippt nur mit dem Figur-Bob, keine eigene Schwingung" },
+  "lower": {
+    "time": 0.2,
+    "guard": { "alpha": [1, 0], "alphaUntil": 0.7, "rotate": [0, 40], "dy": [0, 4], "pivot": [26, 55] },
+    "shovel": { "alpha": [0, 1], "alphaFrom": 0.3, "angleFrom": -20, "angleTo": 0, "note": "danach normaler erster Stich (diggerShovelAngle)" },
+    "trigger": "erster Frame mit e.digT != null; Fortschritt t = min(1, e.digT / time)",
+    "reducedMotion": "kein Uebergang: sofort shovel in Grabhaltung (reducedAngle 20), guard weg"
+  },
+  "hit": {
+    "spark": { "anchor": [22, 27], "life": 0.14, "scale": [0.6, 1.15], "alpha": [1, 0], "minPxLong": 7 },
+    "recoil": { "dx": -1.5, "time": 0.08, "note": "Schild ruckt 1,5 Entwurfs-px gegen die Blickrichtung zurueck, dann zurueck" },
+    "cooldown": 0.2,
+    "maxPerEnemy": 1,
+    "trigger": "Treffer, bei dem walkGuard den Schaden senkt (game.js liefert Ereignis/Flag, z. B. e.guardHitAt = time)",
+    "reducedMotion": "Funke ohne Rueckruck, 0,1 s statisch",
+    "noNumbers": true
+  },
+  "frozen": "Eis-Ueberzug wie bei allen; Schild bleibt in seiner Haltung unbewegt (kein Uebergang, kein Funke)",
+  "death": "Standard-Tod, Hut faellt wie in der Bauvorlage; Schild bleibt bis zum Verschwinden sichtbar (guard-Alpha folgt der Figur)",
+  "nightmare": "keine eigene Variante: guard nutzt nur Hex-Werte des Koerpers/der Schaufel, nmColor faerbt automatisch; Funke bleibt gold-light"
+}
