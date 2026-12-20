@@ -15,7 +15,7 @@ Die alte Welt unter und hinter dem Berg: Wüste, versunkene Ruinen/Unterwelt, Te
 
 ## Umfang
 - Dazu: 6 bis 8 Karten wie Akt II; Landschaften Wüste (Konzept `nacht/2026-12-20/karawanenrast`), Ruinen/Unterwelt (noch ohne Konzept), Tempelgarten (`nacht/2026-12-20/tempelteich`); neues Gebiet auf der Weltkarte (freie Gebiete unter Wolkenbändern, Eintrag in `WORLD_ROUTE`); Freischaltung nach dem Sieg am Vulkan, feste Reihenfolge.
-- Nicht dazu: Albtraum-Versionen (später entscheiden), neue Gegner, neue Türme, neue Mechaniken (Sandwehen, Glocke bleiben Ideen, je eigenes `/grillme`).
+- Nicht dazu: neue Gegner, neue Türme, neue Mechaniken (Sandwehen, Glocke bleiben Ideen, je eigenes `/grillme`).
 - Bleibt: Stil "Gemalt und warm", Spielfeld 20x14, freies Raster, Handy quer, keine Vignette.
 
 ## Details
