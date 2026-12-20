@@ -1854,3 +1854,8 @@ npm test: 1187 grün.
 
 ## 2026-12-20 B-386 Karawanenrast grauer Weg
 - developer: DRAFT_MAPS.caravan (nur /test.html), Steinhand 9 Kacheln, 6 Laternen (lanterns, nicht bebaubar, gestrichelter Kreis im grauen Rendering), Test in game.test.js; npm test grün
+
+### 20.12.2026 · orchestrator · Bildreferenzen für Karten und Weltkarte
+- Neuere Szenen visuell verglichen, Insel und Karte der Welten bei 1280 × 800 und 844 × 390 im Spiel angesehen.
+- Aktuelle Referenzen und übertragbare Gestaltungselemente in GESCHMACK festgehalten und in Index sowie Designer-Paket eingebunden.
+- Dokumentation, 1.300 Unit-Tests grün.

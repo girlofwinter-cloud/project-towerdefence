@@ -5,6 +5,7 @@ Stand 06.12.2026. Pflege: wer ein Teil, ein Element oder einen Export anlegt, er
 
 ## 0. Geschmack und Entscheidungsrahmen
 `docs/design/GESCHMACK.md`: wie entschieden wird (Maßstab, harte Regeln, was der designer allein darf). Davor lesen, wenn eine Karte entworfen wird; selbstständiger Ablauf: Skill `/entwurf`.
+Die [aktuellen Bildreferenzen für Karten und Weltkarte](GESCHMACK.md#11-aktuelle-bildreferenzen-für-karten-und-weltkarte-20122026) nennen je Aufgabe die passenden jüngeren Szenen und übertragbaren Gestaltungselemente.
 
 ## 1. Props (Bäume, Fels, Laterne, Eis ...): `src/props.js`
 Tabelle mit Maßen, Fußpunkt, Varianten und Tokens: `docs/design/system/props/README.md` (17 Teile, je eine `.svg` im selben Ordner, Tag-/Nacht-Farbsatz über Token `prop.<teil>.tag|nacht`, Szenen-Export `propsSceneSvg`).

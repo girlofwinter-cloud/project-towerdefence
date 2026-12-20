@@ -65,3 +65,18 @@ Maßstab-Bilder: `karten-referenz/zangenangriff-a.png` (zurückhaltend) und `zan
 - **Auftrag vollständig:** Brief, Weg als Kachelbild (`node tools/raster-weg.mjs <ziel.png> 60 <kartenId>`), Palette, Wiederverwendungsliste, Maßstab-Karten nach Namen (Küstenwache, Weihnachtsdorf), Abnahme bei 1280/1920/2560/844, eine Runde.
 - **Bei Variante 2: zwei designer parallel** (je eine Variante) in einem gemeinsamen Claude-Design-Artefakt: Artefakt vorher vom Orchestrator anlegen, jeder fasst nur seine Dateien an, `canvas.json` vor jeder Änderung neu lesen.
 - **Bekannte Schwächen vorab nennen lassen** (hier: HUD verdeckt bei 1280 Randteile, Spuren sehen nach Händen aus); der Orchestrator sieht die Szene selbst an.
+
+## 11. Aktuelle Bildreferenzen für Karten und Weltkarte (20.12.2026)
+
+Für neue Entwürfe geben die jüngeren Szenen den visuellen Maßstab vor. Die älteren Referenzen in §1 und §7 dokumentieren frühere Entscheidungen.
+
+| Aufgabe | Bildquelle | Was sich übertragen lässt |
+|---|---|---|
+| Bewohntes Land | [Zangenangriff Erntefest B](karten-referenz/zangenangriff-b.png), [Eishafen Frostmark](export/eiswelt/eiswelt-scene.svg) | Bühne, Marktstände und Felder erzählen vom Fest. Beim Eishafen bilden Häuser, Anleger und Eisfelsen eine andere, ebenso erkennbare Ortschaft. Gebäude und Bäume stehen in Gruppen. Zwischen ihnen bleiben ruhige Bauflächen. |
+| Starke Landschaft | [Glutfels](export/vulkan/vulkan-scene.svg) | Ein klarer Schwerpunkt: Drachenmaul und Hort am Berg. Lava und Glut lenken den Blick, gedeckte Brauntöne halten den Baugrund ruhig. |
+| Nacht und Bewegung | [Manta Bay Albtraum](export/manta-albtraum/ansicht-1280x800.png), [Küstenwache Geisterflotte](export/kuestenwacht-geisterflotte/kuestenwacht-geisterflotte-scene.svg) | Manta Bay bezieht Farbe und Bewegung aus Tribünen, Scheinwerfern und Streckenrand. Die Geisterflotte setzt auf dunkles Küstengrün, warme Fenster und einzelne fahle Lichter. Tageszeit und Lichtquellen dürfen den Charakter stark verändern. |
+| Inselansicht und Karte der Welten | [Insel V3b](elemente/Start-Weltkarte.md), [aktuelle Weltebenen](elemente/Start-Weltebenen.md) | Auf der Insel führen heller Sandweg und Brücken zwischen wenigen klaren Ortsminiaturen. Wolkenbank und Schloss kennzeichnen gesperrte Orte, der Goldring zeigt das nächste Ziel. Im Atlas bleibt das Lindenreich als verkleinerte Insel wiedererkennbar. Ruhiges Meer und Nebel geben den Silhouetten Platz. Holzleiste, Pergament, Lilita One und Goldakzente verbinden beide Ansichten. |
+
+- **Zeichenweise:** dunkelbraune `ink`-Konturen, flächige Materialfarben mit klaren Licht- und Schattenseiten und weiche Bodenschatten. Gelände und Ufer in großen, leicht unregelmäßigen Flächen aufbauen. Details um Orte und am Rand bündeln. Farbe, Licht und Bewegung folgen der Geschichte des Ortes.
+- **Beim Herauszoomen:** pro Ort ein erkennbares Motiv übernehmen, etwa Leuchtturm, Vulkan oder Mühle. Küstenform, benachbarte Biome und vertraute Materialien halten Insel und Atlas zusammen. Den tatsächlichen Spielstand auf Desktop und Handy als Referenz für Marker, Schilder und Leiste ansehen.
+- **Im Auftrag und bei der Abnahme:** passende aktuelle Bilder neben den Entwurf legen. Pro Referenz benennen, welche Form, welches Material oder welche Staffelung übernommen wird. Vorhandene Orts-SVGs, Props und UI-Bauteile über den [Design-Index](INDEX.md) finden. Bei einem Stilbruch konkret festhalten, welches Bilddetail abweicht und welche Vorlage die Korrektur vorgibt.
