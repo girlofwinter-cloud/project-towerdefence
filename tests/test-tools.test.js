@@ -175,3 +175,51 @@ test('Testseite: waveGold = eingenommenes Gold bis zum Start von Welle n', () =>
   for (let w = 2; w <= last; w++) assert.ok(waveGold(m, w) > waveGold(m, w - 1), `Wiese Welle ${w}`);
   assert.equal(waveGold(m, last + 5), waveGold(m, last));
 }));
+
+// ---------- B-383: Weltzustände der Testseite ----------
+import { WORLD_PRESETS, worldPreset } from '../src/test-tools.js';
+import { WORLD_ROUTE } from '../src/config.js';
+import { emptyProgress } from '../src/progress.js';
+import { siteStates, continueTarget } from '../src/world-view.js';
+import { worldsView } from '../src/worlds-view.js';
+
+const presetProgress = (id) => ({ ...emptyProgress(), maps: worldPreset(id).maps });
+
+test('B-383: jeder Weltzustand-Knopf hat eine Vorgabe, unbekannte Vorgabe ergibt null', () => {
+  assert.deepEqual(WORLD_PRESETS.map((p) => p.label), ['Nichts gewonnen', 'Zwischenstand', 'Alles geschafft', 'Alles 3 Sterne', 'Akt 3 entdeckt']);
+  for (const { id } of WORLD_PRESETS) assert.ok(worldPreset(id), id);
+  assert.equal(worldPreset('x'), null);
+});
+
+test('B-383: Vorgaben setzen nur Karten der Route, mit gültigen Wellen und Sternen', () => {
+  const ids = new Set(WORLD_ROUTE.map((s) => s.map));
+  for (const { id } of WORLD_PRESETS) {
+    for (const [map, rec] of Object.entries(worldPreset(id).maps)) {
+      assert.ok(ids.has(map), map);
+      assert.equal(rec.bestWave, maxWavesFor(map));
+      assert.ok(rec.stars >= 1 && rec.stars <= 3);
+    }
+  }
+});
+
+test('B-383: Nichts gewonnen = erster Ort, Zwischenstand = teils gewonnen, alles geschafft = kein nächster Ort', () => {
+  assert.deepEqual(worldPreset('leer').maps, {});
+  assert.equal(continueTarget(presetProgress('leer')).mode, 'next');
+  const mid = Object.keys(worldPreset('zwischen').maps).length;
+  const main = WORLD_ROUTE.filter((s) => s.type === 'route').length;
+  assert.ok(mid > 0 && mid < main);
+  assert.equal(continueTarget(presetProgress('zwischen')).mode, 'next');
+  const done = presetProgress('fertig');
+  assert.notEqual(continueTarget(done).mode, 'next');
+  const states = Object.values(siteStates(done).states);
+  assert.ok(states.length > 0 && !states.includes('next'));
+});
+
+test('B-383: nur "Akt 3 entdeckt" öffnet die Welten-Ebene und hebt den Nebel; "Alles 3 Sterne" ist ohne Vorschau neblig', () => {
+  assert.equal(worldPreset('entdeckt').view, 'welten');
+  assert.ok(WORLD_PRESETS.filter((p) => p.id !== 'entdeckt').every((p) => worldPreset(p.id).view === 'insel' && !worldPreset(p.id).preview));
+  const p = presetProgress('entdeckt');
+  assert.equal(worldsView(p, { preview: true }).discovered, true);
+  assert.equal(worldsView(presetProgress('leer'), {}).discovered, false);
+  assert.equal(worldsView(p, { preview: true }).seals.find((s) => s.fog), undefined);
+});

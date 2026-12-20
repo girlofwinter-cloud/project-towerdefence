@@ -15,6 +15,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Das Lindenreich" />
   <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="src/worlds.css" />
 </head>
 <body>
   <!-- Stil 1 Vollbild (C1): ein Bildschirm, kein Scrollen. Lage rechnet style.css (--u). -->
@@ -214,6 +215,7 @@
       <div id="world">
         <canvas class="world-base" role="img" aria-label="Gemalte Landkarte des Lindenreichs"></canvas>
         <canvas class="world-fx" aria-hidden="true"></canvas>
+        <canvas class="world-frame" aria-hidden="true"></canvas>
         <div class="world-places" role="navigation" aria-label="Orte"></div>
       </div>
       <div class="start-head">
@@ -224,6 +226,7 @@
         </div>
         <div class="start-titles plq"><h1 id="start-title" class="start-title">Das Lindenreich</h1><p class="start-sub">Akt I · Die Horde</p></div>
         <button type="button" class="wbtn cos-open" aria-haspopup="dialog" aria-controls="cosmetics" aria-label="Aussehen" title="Aussehen"><svg width="26" height="26" viewBox="0 0 28 28" aria-hidden="true"><path d="M12 17 L23 5" stroke="var(--ink)" stroke-width="6" stroke-linecap="round"/><path d="M12 17 L23 5" stroke="var(--path-mid)" stroke-width="3" stroke-linecap="round"/><path d="M6 22 Q4 16 10 15 L14 19 Q13 25 6 22 Z" fill="var(--flag-red)" stroke="var(--ink)" stroke-width="2.4" stroke-linejoin="round"/></svg><span class="wt">Aussehen</span></button>
+        <button type="button" class="wbtn worlds-open" aria-label="Karte der Welten" title="Karte der Welten"><svg width="26" height="26" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="10" fill="var(--cream)" stroke="var(--ink)" stroke-width="2.4"/><path d="M4 14 H24 M14 4 Q8 14 14 24 M14 4 Q20 14 14 24" fill="none" stroke="var(--ink)" stroke-width="2"/></svg><span class="wt">Karte der Welten</span></button>
       </div>
       <div class="world-score">
         <div class="badge-count plq" role="img"></div>
@@ -231,7 +234,29 @@
       </div>
       <p class="world-banner">AKT I · DIE HORDE FÄLLT EIN</p>
       <p class="world-hint">Ort antippen, dann auf Spielen tippen</p>
+      <!-- B-381b: feste Leiste unten (screens.js setzt Zurück, Aussehen, Gegnerbuch, Hilfe/Ton/Vollbild, Welten, Akt-Schalter, Schild und Weiterspielen hinein) -->
+      <div class="world-bar" role="toolbar" aria-label="Menü">
+        <div class="wb-tools"></div>
+        <div class="wb-go"><button type="button" class="wbtn wbtn-gold world-continue">Weiterspielen</button></div>
+      </div>
       <button type="button" id="enemy-book-open" class="wbtn" aria-haspopup="dialog" aria-controls="enemy-book" aria-label="Gegnerbuch" title="Gegnerbuch"><img src="assets/buch.svg" alt=""><span class="wt">Gegnerbuch</span></button>
+      <section id="worlds-view" aria-labelledby="worlds-title" hidden inert>
+        <div class="worlds-frame">
+          <div class="worlds-map">
+            <div class="worlds-plane">
+              <div class="worlds-art"></div>
+              <nav class="worlds-places" aria-label="Welten und Sonderinseln"></nav>
+            </div>
+            <h2 id="worlds-title">Karte der Welten</h2>
+            <p class="worlds-loading plq" role="status" hidden></p>
+          </div>
+        </div>
+        <nav class="worlds-toolbar" aria-label="Kartenleiste">
+          <div class="worlds-tools"></div>
+          <button type="button" class="wbtn worlds-back">Zur Insel</button>
+          <button type="button" class="wbtn wbtn-gold worlds-continue">Weiterspielen</button>
+        </nav>
+      </section>
       <div id="world-card" role="dialog" aria-labelledby="world-card-name" hidden></div>
     </section>
     <dialog id="enemy-book" aria-labelledby="enemy-book-title">

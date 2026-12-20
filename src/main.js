@@ -18,13 +18,13 @@ import { unlockAudio, setSoundOn, setVolumes, playSound, updateMusic } from './a
 import { createKeyCode, createTapCode, loadSecretOpen, saveSecretOpen } from './secret.js';
 import { setEnemySkin, skinSet } from './skins.js';
 import { inSkinWindow, availableSkins, unlockSkinsForWin, nextSkin, chosenSkin, saveChosenSkin } from './skin-switch.js';
-import { setNightmareOpenAll, loadProgress, saveProgress, recordResult, isSiteOpen, newlyOpenedSites, isNightmareUnlocked, canEnterActTwo, actTwoTurnPending, markActTwoSeen, nightmareResultLines, nightmareProgress, mapProgress, starText, resultLines, siteStartMap, siteAfterResult, starsFor, MAP_ORDER, endlessProgress, endlessUnlocked, recordEndlessBadge, markPlayed, markTowerBuilt, towerHintVisible, markTutorialDone, tutorialPassed, markStorySeen, hasNightmareWin, markStoryDue, markEnemyEncountered } from './progress.js';
+import { setNightmareOpenAll, loadProgress, saveProgress, recordResult, isSiteOpen, newlyOpenedSites, isNightmareUnlocked, canEnterActTwo, actTwoTurnPending, markActTwoSeen, nightmareResultLines, nightmareProgress, mapProgress, starText, resultLines, siteStartMap, siteAfterResult, starsFor, MAP_ORDER, endlessProgress, endlessUnlocked, recordEndlessBadge, markPlayed, markTowerBuilt, towerHintVisible, markTutorialDone, tutorialPassed, markStorySeen, hasNightmareWin, markStoryDue, markEnemyEncountered, emptyProgress } from './progress.js';
 import { mountEnemyBook } from './enemy-book.js';
 import { dueStory } from './story-talk.js'; // B-311d
 import { saveRun, loadRun, clearRun, hasRun, markWaveStarted } from './endless-save.js';
 import { mountDailyCard } from './daily-card.js';
 import { emptyDaily, todayString, recordQuestEvent } from './daily.js';
-import { mountStartScreen, mountCosmeticsMenu, endView, starsHtml, STAR_COUNT, nightmareWinView, nightmareLoseView, loseRingSvg, mapSelectOptions, mapSelectValue, parseMapSelectValue, endlessResultLines, endlessMilestoneText, confirmLeaveText } from './screens.js';
+import { mountStartScreen, mountCosmeticsMenu, setWorldView, endView, starsHtml, STAR_COUNT, nightmareWinView, nightmareLoseView, loseRingSvg, mapSelectOptions, mapSelectValue, parseMapSelectValue, endlessResultLines, endlessMilestoneText, confirmLeaveText } from './screens.js';
 import { activeCosmetics, activeDailyCosmetics } from './cosmetics.js';
 import { badgeSvg, dailyBadgeSvg } from './badge-art.js';
 import { fullscreenControl } from './fullscreen.js';
@@ -872,9 +872,11 @@ const leaveDialog = $('leave-confirm');
 $('leave-cancel').addEventListener('click', () => leaveDialog.close());
 // ---------- C5: Startbildschirm (screens.js) ----------
 // Bei jedem Laden (außer Testseite) und über "Karten" am Spielende. Wahl = Karte merken und neu starten.
+let worldDemo = null;
 const startScreen = mountStartScreen($('start-screen'), {
   getProgress: () => progress,
   allOpen: TEST_MODE,
+  worldDemo: () => worldDemo, // B-383: Testseite zeigt echten Weltzustand
   mapsOpen: MAPS_OPEN,
   endlessReady: ENDLESS_READY,
   storyAllowed, // B-311d
@@ -898,6 +900,7 @@ const startScreen = mountStartScreen($('start-screen'), {
   // B-235: gespeicherte Endlos-Läufe je Karte (Welle, 0 = keiner)
   getRuns: () => Object.fromEntries(MAP_ORDER.map((id) => [id, hasRun(getStorage(), id)])),
   onPick: (id, pickedMode = 'normal', extra = {}) => {
+    worldDemo = null;
     if (pickedMode === 'nightmare' && !TEST_MODE && !isNightmareUnlocked(progress, id, WORLD_ROUTE, MAPS_OPEN)) return;
     mapId = id;
     mode = pickedMode;
@@ -1928,5 +1931,14 @@ if (TEST_MODE) {
     // Weiterspielen nach erzwungenem Spielende: Overlay-Text des alten Ergebnisses verwerfen.
     resume: () => { resultSaved = false; resultText = []; skinReward = ''; winView = null; loseView = null; mapId = state.mapId; },
     refresh: refreshUI,
+    // B-383: Weltzustand setzen (Fortschritt im Speicher, nicht gespeichert) und Ansicht öffnen
+    showWorld: (preset) => {
+      if (!preset) return;
+      for (const key of Object.keys(progress)) delete progress[key];
+      Object.assign(progress, emptyProgress(), { maps: preset.maps });
+      worldDemo = { preview: preset.preview };
+      startScreen.show(true);
+      setWorldView(preset.view);
+    },
   }));
 }

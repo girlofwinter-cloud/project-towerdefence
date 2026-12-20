@@ -86,3 +86,34 @@ test('Testseite Desktop 1280x800: Panel im Spiel-Bereich', async () => {
   await page.waitForSelector('#test-panel');
   assert.equal(await page.locator('.board #test-panel').count(), 1);
 });
+
+// B-383: Weltzustand-Knöpfe öffnen die passende Ansicht (Insel bzw. Welten-Ebene), Tippziele >= 44, kein Scrollen
+for (const [width, height] of [[1280, 800], [1920, 1080], [2560, 1440], [844, 390], [667, 375]]) {
+  test(`Testseite ${width}x${height}: Weltzustand-Knöpfe öffnen ihre Ansicht ohne Scrollen, Tippziele >= 44`, async () => {
+    const errs = [];
+    const ctxPage = await browser.newPage({ viewport: { width, height } });
+    ctxPage.on('pageerror', (e) => errs.push(e.message));
+    await ctxPage.goto(`${url}test.html`);
+    await ctxPage.waitForSelector('#tp-world button');
+    assert.deepEqual(await ctxPage.locator('#tp-world button').allTextContents(), ['Nichts gewonnen', 'Zwischenstand', 'Alles geschafft', 'Alles 3 Sterne', 'Akt 3 entdeckt']);
+    for (const id of ['leer', 'zwischen', 'fertig', 'sterne', 'entdeckt']) {
+      await ctxPage.evaluate(() => document.querySelector('#start-screen:not([hidden]) .start-back')?.click());
+      await ctxPage.click(`#tp-world button[data-world="${id}"]`);
+      await ctxPage.waitForSelector('#start-screen:not([hidden])');
+      const atlas = id === 'entdeckt';
+      await ctxPage.waitForFunction((a) => !document.querySelector('#worlds-view').hidden === a, atlas);
+      const info = await ctxPage.evaluate((a) => {
+        const scope = a ? '#worlds-view' : '#start-screen';
+        const small = [...document.querySelectorAll(`${scope} button, ${scope} [role=button]`)].filter((e) => e.checkVisibility() && !e.closest('[inert]'))
+          .map((e) => [e.className || e.id, e.getBoundingClientRect()]).filter(([, r]) => r.width < 43.5 || r.height < 43.5).map(([c]) => c);
+        return { small, sw: document.documentElement.scrollWidth, sh: document.documentElement.scrollHeight };
+      }, atlas);
+      assert.equal(info.sw, width, id); assert.equal(info.sh, height, id);
+      assert.deepEqual(info.small, [], id);
+      if (atlas) assert.equal(await ctxPage.locator('#worlds-view .worlds-art').count() > 0, true);
+      else assert.equal(await ctxPage.locator('#worlds-view').isHidden(), true, id);
+    }
+    assert.deepEqual(errs, []);
+    await ctxPage.close();
+  });
+}

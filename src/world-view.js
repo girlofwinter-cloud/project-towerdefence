@@ -1,6 +1,6 @@
 // B-311c: Weltkarte, reine Ansichtsdaten (ohne DOM, in Node testbar): Zustand je Ort, Lage auf dem Bildschirm, Ort-Tafel.
 // Maße aus WORLD_VIEW (config.js), Bauvorlage docs/design/elemente/Start-Weltkarte.md.
-import { WORLD_ROUTE, WORLD_FREE, WORLD_VIEW, MAPS, MAX_WAVES, maxWavesFor, STAR_LIVES_SHARE, BADGE_TIERS } from './config.js';
+import { WORLD_ROUTE, WORLD_FREE, WORLD_VIEW, WORLD_INSEL, SITE_STATES, CONTINUE_LABEL, MAPS, MAX_WAVES, maxWavesFor, STAR_LIVES_SHARE, BADGE_TIERS } from './config.js';
 import { mapProgress, isSiteOpen, nextSite, routeStars, canEnterActTwo, isNightmareUnlocked, nightmareRoute, nextNightmareSite, hasNightmareWin, nightmareProgress, endlessUnlocked, badgeCount, BADGE_MAX, NIGHTMARE_MAP_ORDER, ENDLESS_MAP_ORDER, hasPlayed, hasPlayedAny } from './progress.js';
 import { WORLD_STORY } from './world-story.js';
 import { speakerView } from './story-talk.js';
@@ -21,7 +21,16 @@ const teaser = (id) => {
 
 // Alle Orte mit Zustand: status 'done' | 'open' | 'locked' (Hauptweg), 'event', 'bonus' | 'locked' (Special).
 // allOpen: Testseite bzw. Code-Schalter (alles offen).
-export function worldView(progress, { allOpen = false, route = WORLD_ROUTE, act = 1 } = {}) {
+export function worldView(progress, opts = {}) {
+  const { allOpen = false, route = WORLD_ROUTE, act = 1 } = opts;
+  const view = baseView(progress, opts);
+  // B-381a/b: Ortszustand der Insel (unerreicht, naechstes-ziel, geschafft, sterne-sammeln) an jedem Ort
+  const { states, collect, mode } = siteStates(progress, { allOpen, route, act });
+  for (const p of view.places) p.state = states[p.id];
+  return { ...view, collect, mode };
+}
+
+function baseView(progress, { allOpen = false, route = WORLD_ROUTE, act = 1 } = {}) {
   if (act === 2) return nightView(progress, { allOpen, route });
   const next = nextSite(progress, route, allOpen);
   const nextTag = hasPlayedAny(progress) ? 'Weiter hier' : 'Hier starten'; // B-314
@@ -100,18 +109,24 @@ export function worldBadges(progress, { allOpen = false } = {}) {
 // Lage im Fenster: Maßstab auf der sicheren Zone, Szene mittig. Bildschirm-px = x(Szene-x), y(Szene-y).
 export function worldLayout(w, h) {
   const V = WORLD_VIEW;
-  const s = Math.min(w / V.safe[0], h / V.safe[1]);
-  const tx = w / 2 - V.center[0] * s, ty = h / 2 - (V.center[1] + V.yOff) * s;
   const compact = h <= V.phoneMaxH;
   const size = compact ? (w <= V.kleinMaxW ? 'klein' : 'quer') : w >= V.xlMinW && h >= V.xlMinH ? 'xl' : w >= V.breitMinW ? 'breit' : 'desktop';
-  // kleine Desktop-Fenster: Schilder schrumpfen mit (bis 0,7), damit sie sich nicht überlappen
-  const k = size === 'desktop' ? Math.max(0.7, Math.min(1, s / 0.8)) : V.sizes[size].k;
+  // B-381b: Karte liegt im Rahmen und über der Leiste; Maßstab und Mitte nach Bauvorlage Start-Weltebenen
+  const F = WORLD_INSEL.devices[size];
+  const rw = w - 2 * F.rahmen, rh = h - 2 * F.rahmen - F.leiste - F.luecke;
+  // Bauvorlage: s = max(min(Rw/1600, Rh/1000), Rw/2400, Rh/1200); bei 844x390 schnitte das 3 px der sicheren Zone ab (Test verlangt sie ganz), daher nur min()
+  const s = Math.min(rw / V.safe[0], rh / V.safe[1]);
+  const tx = F.rahmen + rw / 2 - V.center[0] * s, ty = F.rahmen + rh / 2 - (V.center[1] + V.yOff) * s;
+  // kleine Desktop-Fenster: Schilder schrumpfen mit (bis 0,7), damit sie sich nicht überlappen (Maßstab des Fensters, nicht der Karte)
+  const k = size === 'desktop' ? Math.max(0.7, Math.min(1, Math.min(w / V.safe[0], h / V.safe[1]) / 0.8)) : V.sizes[size].k;
   const wide = size === 'breit' || size === 'xl' ? 1.3 : 1;
   const chrome = {
-    pad: Math.round(12 * (compact ? 0.7 : 1) * wide), rb: Math.max(44, Math.round(46 * k)), bar: Math.max(40, Math.round(52 * k)),
+    pad: Math.round(12 * (compact ? 0.7 : 1) * wide) + F.rahmen, rb: Math.max(44, Math.round(46 * k)), bar: Math.max(40, Math.round(52 * k)),
     stars: Math.max(15, Math.round(22 * k)), ribbon: Math.max(26, Math.round(36 * k)), ribbonFont: Math.max(12, Math.round(18 * k)),
   };
-  return { w, h, s, tx, ty, size, compact, k, card: V.sizes[size].card, chrome, x: (u) => tx + u * s, y: (v) => ty + (v + V.yOff) * s };
+  // unterer Rand der Karte: darunter liegt die Leiste
+  const floor = h - F.rahmen - F.leiste - F.luecke;
+  return { w, h, s, tx, ty, size, compact, k, card: V.sizes[size].card, chrome, frame: F, floor, x: (u) => tx + u * s, y: (v) => ty + (v + V.yOff) * s };
 }
 
 // Treffer-Kasten eines Orts: Oberkante über der Miniatur, Unterkante = Unterkante der Plakette
@@ -126,7 +141,7 @@ export function placeBox(L, place) {
   const w = Math.max(V.hitMinW, Math.min(V.hitW * L.s, 2 * L.x(x), 2 * (L.w - L.x(x))));
   // nie über den unteren Fensterrand (die Plakette hängt an der Unterkante)
   const h = Math.min(L.h - top, Math.max(V.hitMinH, L.y(y + (special ? (L.compact ? 14 : 38) : 58)) - top + plaque));
-  return { left: L.x(x) - w / 2, top, w, h, anchorY: L.y(y) - top, plateDx: place.keepPlate ? Math.min(0, L.w - (L.compact ? V.sideCol : 8) - V.plateHalf * L.k - L.x(x)) : 0, rx: place.patch[0] * L.s, ry: place.patch[1] * L.s, nameSize, star, plaque };
+  return { scale: L.s, left: L.x(x) - w / 2, top, w, h, anchorY: L.y(y) - top, plateDx: place.keepPlate ? Math.min(0, L.w - (L.compact ? V.sideCol : 8) - V.plateHalf * L.k - L.x(x)) : 0, rx: (place.patch[0] + (place.next ? WORLD_INSEL.ring.goalDx : 0)) * L.s, ry: (place.patch[1] + (place.next ? WORLD_INSEL.ring.goalDy : 0)) * L.s, nameSize, star, plaque };
 }
 
 // Ort-Tafel: rechts bzw. links neben dem Ort, nie über der Oberleiste, ganz im Fenster
@@ -134,9 +149,9 @@ export function cardPosition(L, place, cw, ch) {
   const ax = L.x(place.at[0]), ay = L.y(place.at[1]);
   const min = L.chrome.pad + L.chrome.bar + 8;
   const raw = ax < L.w * 0.52 ? ax + 125 * L.s + 12 : ax - 125 * L.s - 12 - cw;
-  const left = Math.max(8, Math.min(L.w - cw - (L.compact ? WORLD_VIEW.sideCol : 8), raw));
-  const top = Math.max(min, Math.min(L.h - ch - 8, ay - ch * 0.45));
-  return { left: Math.round(left), top: Math.round(top), maxHeight: Math.max(120, Math.round(L.h - top - 8)) };
+  const left = Math.max(8, Math.min(L.w - cw - 8, raw));
+  const top = Math.max(min, Math.min(L.floor - ch - 4, ay - ch * 0.45));
+  return { left: Math.round(left), top: Math.round(top), maxHeight: Math.max(120, Math.round(L.floor - top - 4)) };
 }
 
 // Inhalt der Ort-Tafel. allOpen wie bei worldView; endlessReady: Endlos freigegeben; runs = gespeicherte Endlos-Läufe.
@@ -169,4 +184,41 @@ export function cardView(progress, id, { allOpen = false, endlessReady = false, 
     endless = { resume: Number.isInteger(runs[id]) && runs[id] > 0 ? runs[id] : 0 };
   }
   return { act, id, name, sub: WORLD_SUB[id] ?? '', stars, status, state, line, open, play: open ? 'Spielen' : 'Gesperrt', nightmare: null, endless };
+}
+
+// B-381a: Ortszustände und Weiterspielen-Ziel der Insel (reine Logik, Brief weltebenen.md).
+// Sterne eines Orts im Akt: Akt I Sterne der Karte, Akt II Abzeichenstufe des Albtraums.
+const siteStars = (progress, id, act) => (act === 2 ? (hasNightmareWin(progress, id) ? Math.max(1, nightmareProgress(progress, id).badge) : 0) : mapProgress(progress, id).stars);
+const actMax = (act) => (act === 2 ? BADGE_TIERS.length : MAX_STARS);
+
+// Hauptweg des Akts in Story-Reihenfolge; Specials und Events zählen nie als Ziel.
+const actRoute = (route, act) => (act === 2 ? nightmareRoute(route) : route.filter((s) => s.type === 'route'));
+
+// Liefert { next, collect, states, mode }. states: Karten-Id -> SITE_STATES-Wert für jeden Ort der Route.
+// next = nächstes Ziel (erster offener Ort ohne Sieg in Routenreihenfolge, auch bei Gabelungen); collect = Ort mit den
+// wenigsten Sternen, erst wenn der Hauptweg geschafft ist (Gleichstand: erster der Route); null bei überall voller Sterne.
+export function siteStates(progress, { allOpen = false, route = WORLD_ROUTE, act = 1 } = {}) {
+  const main = actRoute(route, act);
+  const won = (id) => siteStars(progress, id, act) > 0;
+  const next = act === 2 ? nextNightmareSite(progress, route, allOpen) : nextSite(progress, route, allOpen);
+  const allDone = main.length > 0 && main.every((s) => won(s.map));
+  let collect = null;
+  if (allDone) {
+    const open = (s) => (act === 2 ? isNightmareUnlocked(progress, s.map, route, allOpen) : isSiteOpen(progress, s.map, route, allOpen));
+    const low = main.filter(open).reduce((best, s) => (best && siteStars(progress, best.map, act) <= siteStars(progress, s.map, act) ? best : s), null);
+    if (low && siteStars(progress, low.map, act) < actMax(act)) collect = low.map;
+  }
+  const states = {};
+  for (const s of route) {
+    const id = s.map;
+    states[id] = id === next ? SITE_STATES.next : id === collect ? SITE_STATES.collect
+      : won(id) ? SITE_STATES.done : SITE_STATES.unreached;
+  }
+  return { next, collect, states, mode: next ? 'next' : collect ? 'collect' : 'pick' };
+}
+
+// Weiterspielen: ein Klick zum Ziel. map null = nichts zu glühen, Knopf "Karte wählen".
+export function continueTarget(progress, opts = {}) {
+  const { next, collect, mode } = siteStates(progress, opts);
+  return { map: next ?? collect, mode, label: CONTINUE_LABEL[mode] };
 }

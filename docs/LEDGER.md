@@ -1756,5 +1756,14 @@ npm test: 1187 grün.
 - B-382 wartet auf B-381 und die Wahl der Alten-Welt-Form durch den Menschen. Nur Doku.
 - Mensch 20.12.: Alte Welt = Entwurf 1 (rund) für B-382. Entwurf 2 entfällt.
 
+### 2026-12-20 · B-382 · Karte der Welten
+- Gemalte Atlasansicht mit Nebel, Entdeckung, Akt-II-Nachtfassung, Sonderinseln und Sternsiegeln eingebaut.
+- Insel und Atlas verwenden dasselbe Weiterspielen-Ziel. Die Alte Welt ist im Testmodus sichtbar, die Route folgt mit B-379.
+- Fünf neue Tests grün. Zwei bestehende Server-Tests und die Browserprüfung benötigen in dieser Umgebung Zugriff auf lokale Ports.
+
+### 20.12.2026 · B-381a/b, B-382, B-383 · Weltebenen komplett (Branch agent/weltebenen-final)
+- Aufteilung: Claude baute Gerüst (381a), Insel-Optik (381b) und Tests/Testseite (383), Codex die Welten-Ebene (382, eigener Worktree, Commit durch Orchestrator wegen Sandbox). Zusammenführung: ein Weiterspielen-Knopf (Leiste), Insel-Leiste ruht auf der Welten-Ebene, Handy-Plaketten der Specials weiter auseinander.
+- Offen: Maßstab-Formel (Bauvorlage gegen Test screens.test.js:511), Akt-II-Knopf auf der Testseite, "Ziele x/3" im Schild. Nur Testserver, Mensch entscheidet Live.
+
 ## 20.12.2026 – B-381 geteilt
 - B-381 in B-381a (Gerüst, claude, M) und B-381b (Optik, claude, M) geteilt; B-382 (codex) braucht nur B-381a und läuft parallel zu B-381b in eigener Datei. Zustandstests von B-383 nach B-381a vorgezogen. Nur Doku, Aufteilung ungemessen.
