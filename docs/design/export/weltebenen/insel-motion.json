@@ -1,0 +1,398 @@
+{
+ "hinweis": "Insel (Weltebenen Schritt 1). Szene unverändert: weltkarte-scene.svg, orte/*.svg, weltkarte-akt2-delta.svg, weltkarte-motion.json (Wege, Animationen). Neu: Marker, Namen im Land, Zustände, Leiste, Schild, Rahmen.",
+ "viewBox": [
+  0,
+  -100,
+  2400,
+  1200
+ ],
+ "sicher": {
+  "x": [
+   400,
+   2000
+  ],
+  "y": [
+   0,
+   1000
+  ]
+ },
+ "gebietsnamen": {
+  "schrift": "Lilita One",
+  "fuellung": "#fff3d2",
+  "rand": "#2b1a10",
+  "randBreite": 0.2,
+  "hinweis": "rand = 0,2 x Schrifthöhe (paint-order stroke); Mindesthöhe auf dem Schirm 15 px (Handy 14), Schriftgröße in Szene-E = max(size, 15 / s); Text mittig auf Quad-Kurve durch (cx,cy), Drehung rot (Grad), Ausbauchung bend (E, senkrecht zur Grundlinie); Kontrast Creme mit Tintenrand auf Land und Meer >= 3:1",
+  "liste": [
+   {
+    "id": "eiszinnen",
+    "text": "Eiszinnen",
+    "cx": 668,
+    "cy": 430,
+    "rot": -28,
+    "bend": 14,
+    "size": 34,
+    "art": "Gebirge"
+   },
+   {
+    "id": "glutkamm",
+    "text": "Glutkamm",
+    "cx": 1590,
+    "cy": 122,
+    "rot": 8,
+    "bend": -16,
+    "size": 32,
+    "art": "Gebirge"
+   },
+   {
+    "id": "dunkelwald",
+    "text": "Dunkelwald",
+    "cx": 1862,
+    "cy": 535,
+    "rot": 78,
+    "bend": 12,
+    "size": 32,
+    "art": "Wald"
+   },
+   {
+    "id": "goldfelder",
+    "text": "Goldfelder",
+    "cx": 1585,
+    "cy": 700,
+    "rot": 8,
+    "bend": -8,
+    "size": 28,
+    "art": "Land"
+   },
+   {
+    "id": "lindental",
+    "text": "Lindental",
+    "cx": 970,
+    "cy": 668,
+    "rot": -6,
+    "bend": 10,
+    "size": 32,
+    "art": "Land"
+   },
+   {
+    "id": "hochland",
+    "text": "Graues Hochland",
+    "cx": 835,
+    "cy": 950,
+    "rot": 9,
+    "bend": 8,
+    "size": 30,
+    "art": "Land"
+   },
+   {
+    "id": "piratensee",
+    "text": "Piratensee",
+    "cx": 250,
+    "cy": 380,
+    "rot": -14,
+    "bend": -12,
+    "size": 34,
+    "art": "Meer"
+   }
+  ]
+ },
+ "orte": {
+  "meadow": {
+   "x": 1180,
+   "y": 540,
+   "patch": [
+    118,
+    56
+   ],
+   "massstab": 1,
+   "typ": "route",
+   "name": "Wiese",
+   "marker": [
+    -112,
+    10
+   ]
+  },
+  "ice": {
+   "x": 860,
+   "y": 270,
+   "patch": [
+    118,
+    56
+   ],
+   "massstab": 1,
+   "typ": "route",
+   "name": "Eiswelt",
+   "marker": [
+    -112,
+    10
+   ]
+  },
+  "volcano": {
+   "x": 1390,
+   "y": 200,
+   "patch": [
+    118,
+    56
+   ],
+   "massstab": 1,
+   "typ": "route",
+   "name": "Vulkan",
+   "marker": [
+    -112,
+    10
+   ]
+  },
+  "graveyard": {
+   "x": 1790,
+   "y": 340,
+   "patch": [
+    118,
+    56
+   ],
+   "massstab": 1,
+   "typ": "route",
+   "name": "Nachtfriedhof",
+   "marker": [
+    -112,
+    10
+   ]
+  },
+  "fork": {
+   "x": 1760,
+   "y": 650,
+   "patch": [
+    118,
+    56
+   ],
+   "massstab": 1,
+   "typ": "route",
+   "name": "Erntefest",
+   "marker": [
+    -112,
+    10
+   ]
+  },
+  "mine": {
+   "x": 1030,
+   "y": 790,
+   "patch": [
+    118,
+    56
+   ],
+   "massstab": 1,
+   "typ": "route",
+   "name": "Zwergenmine",
+   "marker": [
+    -112,
+    10
+   ]
+  },
+  "coast": {
+   "x": 700,
+   "y": 600,
+   "patch": [
+    118,
+    56
+   ],
+   "massstab": 1,
+   "typ": "route",
+   "name": "Küstenwache",
+   "marker": [
+    -112,
+    10
+   ]
+  },
+  "pirates": {
+   "x": 520,
+   "y": 320,
+   "patch": [
+    96,
+    46
+   ],
+   "massstab": 1,
+   "typ": "route",
+   "name": "Pirateninseln",
+   "marker": [
+    -90,
+    10
+   ]
+  },
+  "race": {
+   "x": 1888,
+   "y": 848,
+   "patch": [
+    92,
+    44
+   ],
+   "massstab": 0.76,
+   "typ": "special",
+   "name": "Grand-Prix-Ring",
+   "marker": [
+    -82,
+    10
+   ],
+   "bonusNachSiegen": 3
+  },
+  "xmas": {
+   "x": 500,
+   "y": 740,
+   "patch": [
+    86,
+    40
+   ],
+   "massstab": 1,
+   "typ": "event",
+   "name": "Weihnachtsdorf",
+   "marker": [
+    -80,
+    10
+   ]
+  },
+  "manta": {
+   "x": 1944,
+   "y": 196,
+   "patch": [
+    44,
+    24
+   ],
+   "massstab": 0.62,
+   "typ": "special",
+   "bonusNachSiegen": 6,
+   "name": "Manta Bay",
+   "marker": [
+    -38,
+    10
+   ],
+   "datei": "orte/manta.svg",
+   "nachtDatei": "orte/manta-nacht.svg"
+  }
+ },
+ "routeAkt1": [
+  "meadow",
+  "ice",
+  "volcano",
+  "graveyard",
+  "fork",
+  "mine",
+  "coast",
+  "pirates"
+ ],
+ "routeAkt2": [
+  "pirates",
+  "coast",
+  "mine",
+  "fork",
+  "graveyard",
+  "meadow",
+  "ice",
+  "volcano"
+ ],
+ "markerDateien": {
+  "unerreicht": "figures/marker-unerreicht.svg",
+  "ziel": "figures/marker-ziel.svg",
+  "geschafft": "figures/siegesfahne.svg (unverändert)",
+  "sammeln": "figures/marker-sammeln.svg",
+  "bonus": "figures/marker-bonus.svg",
+  "event": "figures/marker-event.svg"
+ },
+ "markerMassstab": {
+  "unerreicht": 0.8,
+  "ziel": 1,
+  "geschafft": 0.8,
+  "sammeln": 0.8,
+  "bonus": 0.9,
+  "event": 0.9
+ },
+ "markerFuss": "Anker + marker[ox, oy] (Szene-E, Fuß der Stange); Treffer-Kasten des Orts bleibt Ortknopf (>= 44 x 44 px)",
+ "unerreichtFilter": "Miniatur: saturate 0,3, sepia 0,55 (Canvas: Offscreen, composite \"color\" mit #9c8664 Deckkraft 0,7, dann destination-in mit dem Bild); Wolkenbank bleibt, Deckkraft 0,85",
+ "ziel": {
+  "ring": {
+   "rx": "patch.rx + 14",
+   "ry": "patch.ry + 12",
+   "rand": 3.5,
+   "farbe": "#ffd45a",
+   "fuellung": "rgba(255,226,122,.25)",
+   "puls": 1.8
+  },
+  "wagen": "figures/wagen.svg (unverändert, am Wegbeginn)",
+  "blase": {
+   "text": [
+    "Hier geht's los!",
+    "Weiter hier!"
+   ],
+   "bob": 1.8,
+   "hoehe": "Anker.y - 125"
+  }
+ },
+ "sammeln": {
+  "ring": {
+   "farbe": "#fff3d2",
+   "deckkraft": 0.6,
+   "puls": 2.4
+  },
+  "knopf": "Sterne sammeln",
+  "keinGluehen": "Karte wählen"
+ },
+ "geraete": {
+  "desktop": {
+   "W": 1280,
+   "H": 800,
+   "k": 1,
+   "rahmen": 16,
+   "leiste": 52,
+   "luecke": 6
+  },
+  "breit": {
+   "W": 1920,
+   "H": 1080,
+   "k": 1.2,
+   "rahmen": 20,
+   "leiste": 60,
+   "luecke": 8
+  },
+  "xl": {
+   "W": 2560,
+   "H": 1440,
+   "k": 1.5,
+   "rahmen": 26,
+   "leiste": 68,
+   "luecke": 10
+  },
+  "quer": {
+   "W": 844,
+   "H": 390,
+   "k": 0.8,
+   "rahmen": 4,
+   "leiste": 44,
+   "luecke": 4
+  },
+  "klein": {
+   "W": 667,
+   "H": 375,
+   "k": 0.74,
+   "rahmen": 4,
+   "leiste": 44,
+   "luecke": 4
+  }
+ },
+ "massstabsformel": "s = max(min(Rw/1600, Rh/1000), Rw/2400, Rh/1200); Rw = W - 2 rahmen; Rh = H - 2 rahmen - leiste - luecke; Mitte der sicheren Zone (1200, 500) liegt in der Mitte der Fläche (Rw, Rh)",
+ "leiste": [
+  "Zurück/Menü",
+  "Aussehen",
+  "Gegnerbuch",
+  "Hilfe",
+  "Ton",
+  "Vollbild",
+  "Karte der Welten (ab Schritt 2)",
+  "| Schild",
+  "Weiterspielen"
+ ],
+ "schild": {
+  "datei": "figures/schild-fortschritt.svg",
+  "text": "x / 24",
+  "popover": [
+   "Sterne x / 24",
+   "Medaillen x / 30",
+   "Ziele x / 3"
+  ]
+ }
+}

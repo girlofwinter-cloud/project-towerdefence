@@ -1,0 +1,349 @@
+{
+ "quelle": "Variante 2 (Codex) welten-v2-scene.svg/-motion.json; abgeleitet per src/gen-welt2.mjs",
+ "hinweis": "welt2-nebel.svg = Akt 3 unerreicht (Land 0,62 Deckkraft), welt2-entdeckt.svg = Land voll; welt2-nebelrand.svg = Nebelbänke (fog-0..10, driften, bei Entdeckung ausblenden). Texte, Siegel, Kompass-Beschriftung sind nicht enthalten.",
+ "viewBox": [
+  0,
+  -100,
+  2400,
+  1200
+ ],
+ "safe": [
+  400,
+  0,
+  1600,
+  1000
+ ],
+ "linden": {
+  "transform": [
+   136,
+   214,
+   0.54
+  ],
+  "seal": [
+   825,
+   595
+  ]
+ },
+ "akt3": {
+  "seal": [
+   1656,
+   830
+  ],
+  "camera": [
+   1624,
+   480,
+   1.55
+  ],
+  "labels": [
+   [
+    "Salzdünen",
+    1650,
+    292,
+    5
+   ],
+   [
+    "Versunkene Hallen",
+    1480,
+    695,
+    8
+   ],
+   [
+    "Tempelgarten",
+    1790,
+    651,
+    -8
+   ]
+  ]
+ },
+ "specials": [
+  {
+   "id": "xmas",
+   "x": 573,
+   "y": 770,
+   "scale": 0.82
+  },
+  {
+   "id": "race",
+   "x": 860,
+   "y": 805,
+   "scale": 0.87
+  },
+  {
+   "id": "manta",
+   "x": 1115,
+   "y": 765,
+   "scale": 0.82
+  },
+  {
+   "id": "frei-insel",
+   "x": 1205,
+   "y": 255,
+   "scale": 0.73
+  }
+ ],
+ "fog": [
+  {
+   "id": "fog-0",
+   "x": 16,
+   "y": 2.3,
+   "seconds": 17.5,
+   "delay": 0
+  },
+  {
+   "id": "fog-1",
+   "x": 9.5,
+   "y": 4,
+   "seconds": 14,
+   "delay": -1.38
+  },
+  {
+   "id": "fog-2",
+   "x": 13.2,
+   "y": 4.1,
+   "seconds": 14.7,
+   "delay": -2.76
+  },
+  {
+   "id": "fog-3",
+   "x": 8.3,
+   "y": 2.6,
+   "seconds": 15,
+   "delay": -4.14
+  },
+  {
+   "id": "fog-4",
+   "x": 20.2,
+   "y": 4.2,
+   "seconds": 18.9,
+   "delay": -5.52
+  },
+  {
+   "id": "fog-5",
+   "x": 8.8,
+   "y": 4.5,
+   "seconds": 17.3,
+   "delay": -6.8999999999999995
+  },
+  {
+   "id": "fog-6",
+   "x": 9,
+   "y": 4.5,
+   "seconds": 14.8,
+   "delay": -8.28
+  },
+  {
+   "id": "fog-7",
+   "x": 9.7,
+   "y": 2.4,
+   "seconds": 14.5,
+   "delay": -9.66
+  },
+  {
+   "id": "fog-8",
+   "x": 15.5,
+   "y": 3.4,
+   "seconds": 16.7,
+   "delay": -11.04
+  },
+  {
+   "id": "fog-9",
+   "x": 10.2,
+   "y": 4.5,
+   "seconds": 13.8,
+   "delay": -12.419999999999998
+  },
+  {
+   "id": "fog-10",
+   "x": 20.5,
+   "y": 3.6,
+   "seconds": 14.7,
+   "delay": -13.799999999999999
+  }
+ ],
+ "waves": [
+  {
+   "id": "chart-wave-0",
+   "x": 11,
+   "y": 2,
+   "seconds": 6.4,
+   "delay": 0
+  },
+  {
+   "id": "chart-wave-1",
+   "x": 14,
+   "y": 3,
+   "seconds": 7.5,
+   "delay": -2.35
+  },
+  {
+   "id": "chart-wave-2",
+   "x": 17,
+   "y": 4,
+   "seconds": 8.600000000000001,
+   "delay": -4.7
+  }
+ ],
+ "ships": [
+  {
+   "id": "ship-east",
+   "x": 14,
+   "y": 21,
+   "seconds": 19,
+   "delay": -3
+  },
+  {
+   "id": "ship-south",
+   "x": 21,
+   "y": 10,
+   "seconds": 16,
+   "delay": -8
+  }
+ ],
+ "props": [
+  [
+   "palme",
+   1586,
+   443,
+   0.37
+  ],
+  [
+   "palme",
+   1611,
+   438,
+   0.29
+  ],
+  [
+   "palme",
+   1718,
+   527,
+   0.42
+  ],
+  [
+   "laubbaum",
+   1740,
+   517,
+   0.34
+  ],
+  [
+   "palme",
+   1861,
+   523,
+   0.39
+  ],
+  [
+   "palme",
+   1841,
+   589,
+   0.41
+  ],
+  [
+   "laubbaum",
+   1869,
+   566,
+   0.37
+  ],
+  [
+   "laubbaum",
+   1735,
+   612,
+   0.43
+  ],
+  [
+   "palme",
+   1781,
+   598,
+   0.28
+  ],
+  [
+   "laubbaum",
+   1819,
+   624,
+   0.31
+  ],
+  [
+   "palme",
+   1669,
+   595,
+   0.37
+  ],
+  [
+   "laubbaum",
+   1663,
+   635,
+   0.34
+  ],
+  [
+   "laterne",
+   1756,
+   552,
+   0.25
+  ],
+  [
+   "laterne",
+   1839,
+   552,
+   0.24
+  ],
+  [
+   "fels",
+   1510,
+   477,
+   0.64
+  ],
+  [
+   "fels",
+   1543,
+   500,
+   0.48
+  ],
+  [
+   "fels",
+   1553,
+   504,
+   0.34
+  ],
+  [
+   "fels",
+   1372,
+   438,
+   0.54
+  ],
+  [
+   "fels",
+   1378,
+   430,
+   0.47
+  ],
+  [
+   "fels",
+   1571,
+   633,
+   0.6
+  ],
+  [
+   "fels",
+   1558,
+   639,
+   0.4
+  ],
+  [
+   "fels",
+   1691,
+   702,
+   0.68
+  ],
+  [
+   "fels",
+   1677,
+   701,
+   0.37
+  ],
+  [
+   "fels",
+   1902,
+   485,
+   0.55
+  ]
+ ],
+ "reducedMotion": "Standbilder"
+}
