@@ -218,15 +218,19 @@ test('Quests wechseln mit Datum: Fortschritt von gestern zählt heute nicht', ()
   assert.equal(recordQuestEvent(d, 'kaputt', 'win').changed, false);
 });
 
-test('Uhr weit vorne gespeichert: Abholen bleibt nicht Jahre gesperrt', { todo: 'Bekannt: last in der Zukunft sperrt die Serie bis dahin (Mensch entscheidet; Gegenseite: Uhr zurück zahlt nichts)' }, () => {
+test('Uhr weit vorne gespeichert: Abholen bleibt nicht Jahre gesperrt', () => {
   const d = sanitizeDaily({ last: '2099-01-01', streak: 5 });
   assert.equal(canClaim(d, '2026-12-19'), true);
 });
 
-test('Uhr weit vorne: heute wird nicht abgeholt, Serie bleibt unverändert (aktuelles Verhalten)', () => {
-  const d = sanitizeDaily({ last: '2099-01-01', streak: 5 });
+test('Uhr weit vorne: Abholen startet die Serie bei 1 neu, Bestwert bleibt, am selben Tag nur einmal', () => {
+  const d = sanitizeDaily({ last: '2099-01-01', streak: 5, best: 5 });
+  const r = claimDaily(d, '2026-12-19');
+  assert.equal(r.ok, true);
+  assert.equal(d.streak, 1);
+  assert.equal(d.last, '2026-12-19');
+  assert.equal(d.best, 5);
   assert.equal(claimDaily(d, '2026-12-19').ok, false);
-  assert.equal(d.streak, 5);
 });
 
 // B-366b: Tageskarte mit nachgebautem DOM (nur innerHTML und Klick auf Abholen/Schließen)

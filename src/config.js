@@ -3393,6 +3393,8 @@ export const DAILY_BADGE_STYLE = {
 };
 // Tageszahlen werden in Blöcken dieser Länge gezählt; je Block wird ein verpasster Tag verziehen
 export const DAILY_GRACE_BLOCK_DAYS = 7;
+// Liegt der letzte Abholtag mehr Tage in der Zukunft, gilt er als Uhr-Fehler: Abholen geht wieder, die Serie startet bei 1
+export const DAILY_FUTURE_LAST_DAYS = 7;
 // Je Tag so viele Ziele aus DAILY_QUESTS (Auswahl deterministisch aus dem Datum)
 export const DAILY_QUEST_COUNT = 3;
 // kind: win = Karte gewinnen (nicht Endlos), meteor = Meteor werfen, wave = Welle erreichen (nicht Endlos)
