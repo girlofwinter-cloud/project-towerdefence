@@ -1283,7 +1283,7 @@ body.on-start:has(#start-screen.nightmare:not([hidden])) .top-buttons .rb { back
 .wp-plate { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: max(1px, calc(2px * var(--w-k)));
   box-sizing: border-box; padding: max(2px, calc(4px * var(--w-k))) max(6px, calc(11px * var(--w-k))); border: max(2px, calc(3px * var(--w-k))) solid var(--ink);
   border-radius: calc(11px * var(--w-k) + 2px); background: linear-gradient(var(--paper-a), var(--paper-b)); box-shadow: 0 max(2px, calc(3px * var(--w-k))) 0 rgba(30,15,5,.45);
-  line-height: 1.1; white-space: nowrap; transition: transform .15s; }
+  line-height: 1.1; color: var(--ink); white-space: nowrap; transition: transform .15s; }
 .world-place:hover .wp-plate { transform: translate(-50%, -2px); }
 .world-place.next .wp-plate { border-color: #e08a1c; }
 .world-place.ev .wp-plate { background: linear-gradient(#e8604e, #a82a1e); color: var(--cream); }

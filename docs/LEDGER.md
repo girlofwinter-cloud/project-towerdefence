@@ -1784,3 +1784,8 @@ npm test: 1187 grün.
 - Im Hochformat bleibt das Spiel auch auf breiten Touchgeräten gesperrt. Der Titelbildschirm bittet klar ums Drehen.
 - Tastenkürzel sind gesperrt. Offene Dialoge schließen, damit der Drehhinweis sichtbar bleibt.
 - Browser-Test prüft die Sperre und den Kartenstart nach dem Drehen.
+
+## 20.12. Schild-Schrift Inselansicht
+- Fix: `.wp-plate` setzt dunkle Schrift (`--ink`), vorher Creme auf Papier (unlesbar).
+- Dunkle Schilder (Event, gesperrt, Akt II) setzen ihre helle Schrift selbst, unverändert.
+- `npm test` grün; e2e nicht lokal gelaufen, Optik nicht im Browser geprüft.
