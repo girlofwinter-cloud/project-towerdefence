@@ -2058,12 +2058,28 @@ export const TOWER_HINT = {
 // yOff = Versatz der viewBox (0 -100 2400 1200). sizes je Gerät: k = Schild-Maßstab, card = Breite der Ort-Tafel (px).
 // B-381a: Weltebenen-Gerüst. Ansichten: 'insel' (Karte einer Welt) und 'welten' (Karte der Welten); aktive Welt vorerst nur das Lindenreich.
 export const WORLD_LEVELS = { views: ['insel', 'welten'], defaultView: 'insel', defaultWorld: 'lindenreich' };
+// Bauvorlage 2l-3. Ortsanker, Ebenen und Bewegung kommen direkt aus dem Export.
+export const OLD_WORLD_ISLAND = {
+  id: 'alte-welt',
+  first: 'karawanenrast',
+  plaque: {
+    widths: { karawanenrast: 188, riesenstrasse: 221, hallen: 238, runenhain: 148, orakel: 111, goetterberg: 161 },
+    compactBelow: 1000, height: 38, compactHeight: 54, compactWidth: 1.39,
+    font: 28, compactFont: 36, radius: 9, stroke: 4,
+    locked: '#524658', ready: '#f2c14e',
+    hintOffset: 8,
+  },
+  flag: { gap: 9, y: 5, scale: 0.93, compactScale: 1.09 },
+  // Die Anfangswolken lassen den Berg frei. Für den gesperrten Götterberg
+  // wird eine bestehende Wolkenbank über seiner Ortsminiatur platziert.
+  mountainCloud: { source: '[data-fx="nebel"][data-i="0"]', offset: [-734, -22] },
+};
 // B-382: Szene-Koordinaten des Atlas und Stern-Routen der Welten. Die Route der Alten Welt kommt mit Akt III.
 export const WORLDS_ATLAS = {
   worlds: [
     { id: WORLD_LEVELS.defaultWorld, name: 'Das Lindenreich', seal: 'insel', acts: [1, 2], route: WORLD_ROUTE,
       at: [400, 700], compactAt: [310, 330], portraitAt: [650, 735], titleAt: [815, 225] },
-    { id: 'alte-welt', name: 'Die Alte Welt', unknown: 'Unbekanntes Land', seal: 'akt3', acts: [3], route: [],
+    { id: OLD_WORLD_ISLAND.id, name: 'Die Alte Welt', unknown: 'Unbekanntes Land', seal: 'akt3', acts: [3], route: [],
       at: [2000, 700], compactAt: [2080, 520], portraitAt: [1750, 735], titleAt: [1670, 210] },
   ],
   specials: {

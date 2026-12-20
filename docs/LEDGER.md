@@ -1827,6 +1827,10 @@ npm test: 1187 grün.
 - Export `docs/design/export/alte-welt/`, Bauvorlage `elemente/Start-Alte-Welt.md`, Index 2l-3; noch kein Einbau.
 - Lehre: Scratchpad wird beim Neustart geleert; Entwürfe sofort sichern (Codex-Stand per Protokoll wiederhergestellt, Claude-Quellen verloren).
 
+### 2026-12-20 · Alte Welt (Akt III) auf dem Testserver
+- Entdecktes Siegel öffnet die Insel aus Export 2l-3 mit 27 Animationen und Standbild bei reduzierter Bewegung.
+- Sechs gesperrte Orte, Karawanenrast ohne Wolke mit „Bald spielbar“. Götterberg mit versetzter Wolkenbank aus dem Export.
+- Unit-Lauf: 1297 grün, zwei Server-Tests durch Sandbox blockiert. Browserprüfung offen.
 ### 20.12. Story-Brief Akt III
 - Rolle orchestrator: `briefs/akt-3-story.md` mit Ablauf und 13 Tafeltexten (Alva, Karawanenführerin, Oger-König, Orogas), Status zur Freigabe.
 ### 20.12. Brief Akt III: Nyktar und neue Gegner

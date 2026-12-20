@@ -1798,3 +1798,13 @@ body.tut-aktiv #message { display: none; }
 #start-screen.stacked-bar .world-bar .world-acts button { padding-inline: 4px; }
 #start-screen.stacked-bar .world-bar .top-buttons :is(.sound-pop, .help-pop) { position: fixed; left: 8px; bottom: calc(var(--w-bar-reserve) + 10px); max-width: calc(100vw - 16px); box-sizing: border-box; }
 
+
+/* Akt III · gemalte Insel mit den Ortsplaketten aus Bauvorlage 2l-3 */
+.old-world-art { display: none; }
+#start-screen.on-old-island .old-world-art { display: block; position: absolute; inset: 0 0 auto; overflow: hidden; }
+.old-world-scene { position: absolute; font-family: var(--display); }
+#start-screen.on-old-island :is(.world-base, .world-fx, .world-places, .world-banner, .world-acts, .wb-go) { display: none; }
+#start-screen.on-old-island:is([data-size="quer"], [data-size="klein"]) .world-frame {
+  border: var(--w-frame) solid var(--ink);
+  box-shadow: none;
+}
