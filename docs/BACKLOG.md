@@ -36,7 +36,7 @@ Erledigte Einträge (`fertig`) liegen in `docs/archiv/BACKLOG-fertig.md`.
   - `npm test` grün; nur Testserver, nie selbst mergen.
 
 ### B-387: Karawanenrast: gemalte Karte einbauen (nur Testserver, Mensch 20.12.)
-- Status: offen
+- Status: in Review (PR folgt, 21.12.)
 - Nacht: nein
 - Bearbeiter: claude
 - Idee: Abgenommenen Entwurf (2 Runden, https://claude.ai/artifact/49VaEe5jZ6ovaiLAW22F8b) einbauen: Szene-SVG + motion.json aus `docs/design/export/karawanenrast/`, Bauvorlage `docs/design/elemente/Karte-Karawanenrast.md`, Muster wie andere gemalte Karten (`src/render-painted.js`, `src/painted-<karte>.js`). Lichtkreise der Laternen aus `karawanenrast-lichtkreise.svg`. Hindernisse sind schon in `DRAFT_MAPS.caravan`. Karte bleibt nur über /test.html erreichbar. Beim Einbau Krebspanzer (oben rechts) und Riesenkrug lesbarer nachzeichnen lassen, falls nötig.

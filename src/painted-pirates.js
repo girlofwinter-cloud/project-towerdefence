@@ -23,10 +23,12 @@ import { drawIceMotion } from './painted-ice.js';
 import { VOLCANO_SCENE } from './scenes/volcano-scene.js';
 import { VOLCANO_NM_SCENE } from './scenes/volcano-nightmare-scene.js';
 import { drawVolcanoMotion } from './painted-volcano.js';
+import { CARAVAN_SCENE } from './scenes/caravan-scene.js';
+import { drawCaravanMotion } from './painted-caravan.js';
 import { PIRATES_NM_SCENE, PIRATES_NM_FIGURES, PIRATES_NM_POSITIONS } from './scenes/pirates-nightmare-scene.js';
 
 // Szenen, die als fertige SVG vorliegen (MAPS.<id>.theme.painted.scene); <name>-nm = Albtraum-Fassung (B-291)
-const SCENES = { pirates: PIRATES_SCENE, 'pirates-nm': PIRATES_NM_SCENE, coast: COAST_SCENE, 'coast-nm': COAST_GHOST_SCENE, xmas: XMAS_SCENE, fork: FORK_SCENE, 'fork-nm': FORK_NM_SCENE, meadow: MEADOW_SCENE, 'meadow-nm': MEADOW_NM_SCENE, ice: ICE_SCENE, 'ice-nm': ICE_NM_SCENE, volcano: VOLCANO_SCENE, 'volcano-nm': VOLCANO_NM_SCENE }; // B-299: coast-nm = Geisterflotte; B-298: coast = Küstenwache (Figuren in painted-coast.js)
+const SCENES = { pirates: PIRATES_SCENE, 'pirates-nm': PIRATES_NM_SCENE, coast: COAST_SCENE, 'coast-nm': COAST_GHOST_SCENE, xmas: XMAS_SCENE, fork: FORK_SCENE, 'fork-nm': FORK_NM_SCENE, meadow: MEADOW_SCENE, 'meadow-nm': MEADOW_NM_SCENE, ice: ICE_SCENE, 'ice-nm': ICE_NM_SCENE, volcano: VOLCANO_SCENE, 'volcano-nm': VOLCANO_NM_SCENE, caravan: CARAVAN_SCENE }; // B-299: coast-nm = Geisterflotte; B-298: coast = Küstenwache (Figuren in painted-coast.js)
 // Name der Szene für den Look ('normal' | 'nightmare'); ohne Albtraum-Fassung die normale Szene
 export const sceneFor = (name, look = 'normal') => (look === 'nightmare' && SCENES[`${name}-nm`] ? `${name}-nm` : name);
 const isNm = (look) => look === 'nightmare';
@@ -124,6 +126,7 @@ export function drawSceneThumb(ctx, name) {
   else if (name === 'meadow' || name === 'meadow-nm') drawMeadowMotion(ctx, 0, true, name === 'meadow-nm'); // Wiese neu: Figuren in Anfangslage
   else if (name === 'ice' || name === 'ice-nm') drawIceMotion(ctx, 0, true, name === 'ice-nm'); // Eiswelt neu: Figuren in Anfangslage
   else if (name === 'volcano' || name === 'volcano-nm') drawVolcanoMotion(ctx, 0, true, name === 'volcano-nm'); // Vulkan neu: Figuren in Anfangslage
+  else if (name === 'caravan') drawCaravanMotion(ctx, 0, true); // Karawanenrast: Lichtkreise, Figuren in Grundstellung
   else if (name === 'xmas') drawXmasMotion(ctx, 0, true); // B-303b: Weihnachtsdorf, Lichter und Schnee in Ruhe
   else drawPirateMotion(ctx, 0, true, null, name === 'pirates-nm' ? 'nightmare' : 'normal');
   ctx.restore();
