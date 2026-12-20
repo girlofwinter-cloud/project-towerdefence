@@ -1813,3 +1813,7 @@ npm test: 1187 grün.
 - Rolle orchestrator: /grillme mit dem Menschen, Brief `briefs/akt-3.md` neu gefasst: 6 Karten, Riesenmaß, eigene Architektur, erfundene Götter, freundlicher Titan.
 - Tempelteich aus Akt III herausgenommen und für später aufgehoben (NACHT.md).
 - Nur Doku, kein Code; nächster Schritt: grauer Weg der Karawanenrast.
+
+### 20.12. Karte der Welten: Sackgassen-Wege auch dort entfernt
+- Die Weltebene hat eine eigene Kopie der Szene (`welt2-entdeckt.svg`, `welt2-nebel.svg`): dieselben 3 Sandwege ohne Ziel raus (Nachfolge von #463)
+- Reine Optik, `npm test` grün; Bild der Weltebene selbst angesehen
