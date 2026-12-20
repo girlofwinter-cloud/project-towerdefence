@@ -15,7 +15,7 @@ Hinter dem Berg liegt eine Welt voller Wunder mit vergessenen Göttern und einem
 - Grenze: Die größten Teile stehen vor allem im Außenrand. Im Feld werden verdeckte Kacheln Hindernisse (Richtwert mindestens ca. 150 Bauplätze); Weg, Türme und Gegner bleiben frei sichtbar.
 
 ## Richtung
-Stimmungsbild: gemalt und warm, Wärme wie Wiese/Erntefest; für die Architektur gibt es im Spiel bewusst kein Vorbild · Tageszeit/Licht: je Karte eigenes Licht, siehe Tabelle · Mut: mutig · Weg: je Karte zuerst grauer Weg als Bild; Karawanenrast: `docs/design/nacht/2026-12-20/karawanenrast/weg.svg` · Farben: frei je Landschaft · Versionen: 1
+Stimmungsbild: gemalt und warm, Wärme wie Wiese/Erntefest; für die Architektur gibt es im Spiel bewusst kein Vorbild · Tageszeit/Licht: je Karte eigenes Licht, siehe Tabelle · Mut: mutig · Weg: je Karte zuerst grauer Weg als Bild; Karawanenrast: `docs/design/nacht/2026-12-20/karawanenrast/weg.svg` · Farben: frei je Landschaft · Versionen: Insel 2 (V1 Claude-designer nach Brief, V2 Codex mit gpt-6.3-astra, komplett frei), Karten je 1
 
 ## Theme/Story (bewusst schlicht, Mensch: "story muss nicht komplex sein")
 - Fünf Götter haben sich aus Angst vor dem Titanen Orogas auf ihrem Berg eingeschlossen. Er ist freundlich und klopft nur, weil er einsam ist. Am Ende sitzt er mit an ihrer Tafel.
@@ -45,6 +45,14 @@ Licht von 2 und 5 sowie die Spalte "Riesenmaß" sind Vorschläge.
 | 5 | Orakel | Sternenklare Dämmerung | Steinerne Zuschauer um eine Quelle | Sitzreihen so hoch wie Türme |
 | 6 | Götterberg | Gold über den Wolken | Tafel der Götter und Orogas | Tisch und Stühle groß wie Häuser, Orogas groß wie ein Berg |
 
+## Insel zuerst (Mensch 20.12.)
+Vor der ersten Karte entsteht das Gesamtkonzept der Insel: eine Weltkarte wie das Lindenreich mit allen sechs Orten und dem Weg bis zum Götterberg. Sie legt den Stil für alle sechs Karten fest. Die runde Form vom 20.12. darf sich ändern; das Bild auf der Karte der Welten wird danach angepasst.
+
+## Insel gewählt (Mensch 20.12.)
+- Vier Fassungen verglichen; gewählt die Codex-Fassung (gpt-6.3-astra), die Astras Malweise mit dem hellen, ruhigen Gefühl der Claude-Variante verbindet. Export `docs/design/export/alte-welt/`, Bauvorlage `elemente/Start-Alte-Welt.md`.
+- Anfang: dichte Wolkendecke über den gesperrten Orten; das Gesicht des Wächters bleibt verdeckt, die Statue ist nur angedeutet (Schale, Schulter). Karawanenrast und Götterberg bleiben frei.
+- Animationen gehören zur Insel (Wasser, Licht, Runen, Fahnen, Vögel, Wolken, Orogas atmet); bei reduzierter Bewegung steht alles.
+
 ## Spieler-Erlebnis
 - Staunen über neue Landschaften und Größenverhältnisse, mit bekannten Türmen und Gegnern.
 
@@ -69,4 +77,4 @@ Licht von 2 und 5 sowie die Spalte "Riesenmaß" sind Vorschläge.
 - Lage und Größe der Steinhand auf der Karawanenrast.
 
 ## Nächster Schritt
-Grauer Weg der Karawanenrast mit Steinhand zur Freigabe, danach `/design`.
+Insel-Konzept in zwei Varianten, Wahl durch den Menschen. Danach grauer Weg der Karawanenrast mit Steinhand zur Freigabe, dann `/design` für die Karte.
