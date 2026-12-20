@@ -1829,3 +1829,7 @@ npm test: 1187 grün.
 
 ### 20.12. Story-Brief Akt III
 - Rolle orchestrator: `briefs/akt-3-story.md` mit Ablauf und 13 Tafeltexten (Alva, Karawanenführerin, Oger-König, Orogas), Status zur Freigabe.
+### 20.12. Brief Akt III: Nyktar und neue Gegner
+- Rolle orchestrator: /grillme, Brief `briefs/akt-3-nyktar.md`, Idee B-384.
+- Endboss Nyktar (Gott der Nacht, versöhnt), Bote Hermion, 5 neue Gegner, Plünderer entfallen.
+- Nur Doku, kein Code.
