@@ -1363,7 +1363,7 @@ body.on-start:has(#start-screen.nightmare:not([hidden])) .top-buttons .rb { back
 :is([data-size="quer"], [data-size="klein"]) #world-card .book-name { font-size: 22px; }
 :is([data-size="quer"], [data-size="klein"]) #world-card :is(.wc-sub, .wc-state) { font-size: 12px; }
 :is(#start-screen[data-size="quer"], #start-screen[data-size="klein"]) #world-card :is(.wc-sub, .wc-line) { display: none; }
-:is(#start-screen[data-size="quer"], #start-screen[data-size="klein"]) #world-card .wc-goals { margin-top: 4px; font-size: 11.5px; line-height: 1.25; }
+:is(#start-screen[data-size="quer"], #start-screen[data-size="klein"]) #world-card .wc-goals { margin-top: 2px; font-size: 11.5px; line-height: 1.2; }
 :is([data-size="quer"], [data-size="klein"]) #world-card .wc-state { margin: 4px 0; }
 :is([data-size="quer"], [data-size="klein"]) #world-card .wc-line { font-size: 12.5px; }
 :is([data-size="quer"], [data-size="klein"]) #world-card .wc-facts { font-size: 11.5px; }
@@ -1783,9 +1783,9 @@ body.tut-aktiv #message { display: none; }
 .world-place.site-geschafft .wp-plate { background: linear-gradient(var(--paper-a), var(--paper-b)); }
 @media (prefers-reduced-motion: reduce) { .wp-bubble, .wp-ring.collect { animation: none; } }
 /* B-381b: Die Leiste nimmt unten Platz; Handy-Tafel etwas dichter, damit sie ohne Scrollen über der Leiste passt */
-#start-screen:is([data-size="quer"], [data-size="klein"]) #world-card { padding: 6px 12px; }
-#start-screen:is([data-size="quer"], [data-size="klein"]) #world-card .wc-state { margin: 2px 0; }
-#start-screen:is([data-size="quer"], [data-size="klein"]) #world-card .wc-actions { margin-top: 4px; }
+#start-screen:is([data-size="quer"], [data-size="klein"]) #world-card { padding: 4px 12px; }
+#start-screen:is([data-size="quer"], [data-size="klein"]) #world-card .wc-state { margin: 1px 0; }
+#start-screen:is([data-size="quer"], [data-size="klein"]) #world-card .wc-actions { margin-top: 2px; }
 /* nur ein goldener Knopf: bei offener Tafel ist "Spielen" gold, Weiterspielen tritt in Holz zurück */
 #start-screen.has-card .world-bar .world-continue { background: linear-gradient(#b97a3e, #7a4520); color: var(--cream); text-shadow: 0 2px 0 var(--ink); }
 #start-screen.act2.has-card .world-bar .world-continue { background: linear-gradient(#5e4e66, #30263a); }
