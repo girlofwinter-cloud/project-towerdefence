@@ -105,12 +105,13 @@ function element(tag, className, text) {
   return node;
 }
 
-function position(node, at, compactAt = at) {
+function position(node, at, compactAt = at, portraitAt = at) {
   const [x, y, width, height] = A.viewBox;
   node.classList.add('atlas-position');
   for (const [name, value] of Object.entries({
     x: (at[0] - x) / width, y: (at[1] - y) / height,
     cx: (compactAt[0] - x) / width, cy: (compactAt[1] - y) / height,
+    px: (portraitAt[0] - x) / width, py: (portraitAt[1] - y) / height,
   })) node.style.setProperty(`--atlas-${name}`, `${value * 100}%`);
   return node;
 }
@@ -133,7 +134,7 @@ function sealNode(seal, onWorld) {
     node.setAttribute('aria-label', `${name}, Sterne ${sum} von ${max}, Welt öffnen`);
   }
   node.append(figure(`siegel-${seal.fog ? 'gesperrt' : seal.seal}`), element('span', 'atlas-score', score));
-  return position(node, seal.at, seal.compactAt);
+  return position(node, seal.at, seal.compactAt, seal.portraitAt);
 }
 
 function specialNode(place, onSite) {
@@ -163,20 +164,13 @@ function islandHit(onWorld, home, placeControl) {
   placeControl.append(position(node, [(x + right) / 2, (y + bottom) / 2]));
 }
 
-export function mountWorldsAtlas(root, { tools, onBack, onContinue, onWorld, onSite }) {
+export function mountWorldsAtlas(root, { onWorld, onSite }) {
   const map = root.querySelector('.worlds-map');
   const plane = root.querySelector('.worlds-plane');
   const art = root.querySelector('.worlds-art');
   const controls = root.querySelector('.worlds-places');
-  const toolbar = root.querySelector('.worlds-tools');
-  const back = root.querySelector('.worlds-back');
-  const next = root.querySelector('.worlds-continue');
+  const specials = root.querySelector('.worlds-specials');
   const loading = root.querySelector('.worlds-loading');
-  const portals = tools.filter(Boolean).map((node) => {
-    const anchor = document.createComment('Platz in der Inselansicht');
-    node.before(anchor);
-    return { node, anchor };
-  });
   let renderId = 0;
   let sceneKey = '';
   const vars = {
@@ -185,23 +179,25 @@ export function mountWorldsAtlas(root, { tools, onBack, onContinue, onWorld, onS
   for (const [name, value] of Object.entries(vars)) root.style.setProperty(`--atlas-${name}`, value);
   const fit = () => {
     const compact = window.innerHeight <= WORLD_VIEW.phoneMaxH;
-    const device = A.display[compact ? 'compact' : root.parentElement.dataset.size] ?? A.display.desktop;
+    const portrait = window.innerWidth <= WORLD_VIEW.portraitMaxW && window.innerWidth < window.innerHeight;
+    const device = A.display[compact || portrait ? 'compact' : root.parentElement.dataset.size] ?? A.display.desktop;
     root.dataset.compact = String(compact);
+    root.dataset.portrait = String(portrait);
     for (const [name, value] of Object.entries(device)) root.style.setProperty(`--atlas-${name}`, `${value}px`);
-    const scale = Math.min(map.clientWidth / A.safe[0], map.clientHeight / A.safe[1]);
+    const specialSpace = portrait ? 2 * (A.tap + device.gap) : 0;
+    plane.style.setProperty('--atlas-special-space', `${specialSpace}px`);
+    const heightScale = portrait ? A.viewBox[3] : A.safe[1];
+    const scale = Math.min(map.clientWidth / A.safe[0], Math.max(0, map.clientHeight - specialSpace) / heightScale);
     plane.style.setProperty('--atlas-scale', scale);
     plane.style.width = `${A.viewBox[2] * scale}px`;
     plane.style.height = `${A.viewBox[3] * scale}px`;
   };
   if (typeof ResizeObserver === 'function') new ResizeObserver(fit).observe(map);
   else window.addEventListener('resize', fit); // ältere Browser ohne ResizeObserver
-  back.addEventListener('click', onBack);
-  next.addEventListener('click', onContinue);
 
   async function render(view) {
     root.dataset.night = String(view.night);
     root.dataset.discovered = String(view.discovered);
-    next.textContent = view.target.label;
     const home = view.seals[0];
     controls.replaceChildren();
     islandHit(onWorld, home, controls);
@@ -212,7 +208,7 @@ export function mountWorldsAtlas(root, { tools, onBack, onContinue, onWorld, onS
     for (const [kind, [name, x, y]] of Object.entries(A.labels)) {
       controls.append(position(element('span', `atlas-label atlas-landmark atlas-${kind}`, name), [x, y]));
     }
-    for (const place of view.specials) controls.append(specialNode(place, onSite));
+    specials.replaceChildren(...view.specials.map((place) => specialNode(place, onSite)));
     if (view.marker) {
       const { x, y, scale } = A.linden;
       const marker = figure(view.marker.state === SITE_STATES.collect ? 'marker-sammeln' : 'marker-ziel');
@@ -244,14 +240,7 @@ export function mountWorldsAtlas(root, { tools, onBack, onContinue, onWorld, onS
       if (on === !root.hidden) return;
       root.hidden = !on;
       root.inert = !on;
-      for (const { node, anchor } of portals) {
-        if (on) toolbar.append(node);
-        else anchor.after(node);
-      }
-      if (on) {
-        fit();
-        back.focus({ preventScroll: true });
-      }
+      if (on) fit();
     },
   };
 }

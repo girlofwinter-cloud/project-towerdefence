@@ -1,8 +1,17 @@
 # Kartenkarte
 
-## Kartenblatt (B-253)
+## Karte der Welten und Insel (B-381/B-382)
 
-Aktueller Startbildschirm. Aufbau: Kopf `.start-head` · aufgeschlagenes Buch `.map-book` (links, in `.map-book-wrap`) + Reiterspalte `.map-tabs` (rechts, `role="tablist"`) · Fuß (nur Desktop). Bedienung in zwei Schritten: Reiter `.map-tab` (Klick, Tipp, ↑/↓) wählt eine Karte, auch gesperrte (`.locked`); der gewählte Reiter (`.current`) steckt 24 px im Buchrand. Der Goldknopf `.book-play` im Buch startet bzw. führt zum nächsten Schritt; Doppelklick auf einen offenen Reiter startet direkt.
+Beim Laden öffnet sich die Karte der Welten. Eine gemeinsame Holzleiste unter der Karte enthält Bedienknöpfe, Akt-Schalter, Fortschrittsschild und Hauptaktion. Beim Wechsel der Ebene bleibt dieselbe Leiste stehen. „Karte wählen“ öffnet eine spielbare Ortstafel.
+
+- Knöpfe im kompakten Layout sind mindestens `size-touch-min` (44 px) hoch und breit. Die Leiste erhält bei wenig Breite zwei Zeilen à 44 px. Die Werkzeuge stehen oben, Akt-Schalter, Fortschrittsschild (36 px hoch) und Hauptaktion (15 px Schrift, 8 px seitlicher Innenabstand) unten.
+- Das zweizeilige Layout gilt bei kompaktem Kartenlayout bis 640 px Breite und sonst bis 759 px. Hochformat bis 520 px Breite verwendet ebenfalls das kompakte Kartenlayout. Der Atlas zeigt seine Sonderinseln dann in zwei Zeilen unter der Szene, mit mindestens 44 px hohen Tippzielen und 4 px Abstand. Die Welt-Siegel rücken vom Kartenrand nach innen.
+
+Bauvorlage: `docs/design/elemente/Start-Weltebenen.md`.
+
+## Kartenblatt (B-253, früherer Startbildschirm)
+
+Aufbau: Kopf `.start-head` · aufgeschlagenes Buch `.map-book` (links, in `.map-book-wrap`) + Reiterspalte `.map-tabs` (rechts, `role="tablist"`) · Fuß (nur Desktop). Bedienung in zwei Schritten: Reiter `.map-tab` (Klick, Tipp, ↑/↓) wählt eine Karte, auch gesperrte (`.locked`); der gewählte Reiter (`.current`) steckt 24 px im Buchrand. Der Goldknopf `.book-play` im Buch startet bzw. führt zum nächsten Schritt; Doppelklick auf einen offenen Reiter startet direkt.
 
 **Klassen:** Seiten `.book-pages` (links Vorschau `.book-preview`/`.book-thumb`, `.book-desc`, `.book-facts`, Band `.book-ribbon`; rechts `.book-no`, `.book-name`, `.book-rating`, `.book-status`, Kasten `.book-next`, Ziele `.book-goals` bzw. Endlos-Leiste `.book-track`, `.book-act` mit `.book-play` und `.book-new`), Lesezeichen `.book-mark`.
 

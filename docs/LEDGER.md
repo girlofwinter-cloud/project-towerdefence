@@ -1775,3 +1775,12 @@ npm test: 1187 grün.
 ## 20.12.2026 – Tagessiegel und Serie sichtbar
 - Chip der Tageskarte zeigt dauerhaft Serie ("6 Tage") und Stand ("Serie sichern" / "Ziele 1/3" / "Siegel ✔"), pulsiert, solange heute noch abzuholen ist; Antippen öffnet die Karte jederzeit. Meldung "Tagessiegel erhalten!" im Spiel. Neu: `dailyStatus` in `daily.js` (Serie lebt nur, wenn heute noch zu retten). Ziel: Spieler motivieren, täglich zu kommen.
 - Tests: 2 neue Unit-Tests (`dailyStatus`, Gegenprobe gegen `claimDaily`), DOM-Attrappe in 2 Tageskarten-Tests um `addEventListener`/`classList` ergänzt; `npm test` und e2e (221) grün. Chip jetzt 44 px hoch (Tippziel), auch auf dem kleinsten Handy sichtbar.
+### 2026-12-20 · Menüstart und Kartenleiste
+- Die Karte der Welten ist beim Laden sichtbar. Welt und Insel nutzen dieselbe Leiste.
+- „Karte wählen“ öffnet eine spielbare Ortstafel. Escape schließt ein offenes Tonmenü zuerst.
+- Browser-Tests decken den Einstieg, Kartenwahl und Leistenwechsel bis 320 px Breite ab.
+
+### 2026-12-20 · Drehsperre auf Touchgeräten
+- Im Hochformat bleibt das Spiel auch auf breiten Touchgeräten gesperrt. Der Titelbildschirm bittet klar ums Drehen.
+- Tastenkürzel sind gesperrt. Offene Dialoge schließen, damit der Drehhinweis sichtbar bleibt.
+- Browser-Test prüft die Sperre und den Kartenstart nach dem Drehen.

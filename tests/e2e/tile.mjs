@@ -15,14 +15,24 @@ export async function enterGame(page, mapId) {
   await page.waitForSelector('#start-screen', { state: 'hidden' });
 }
 
+// Aus der Karte der Welten in die Inselansicht wechseln.
+export async function openIsland(page) {
+  await page.waitForSelector('#start-screen:not([hidden])');
+  if (await page.locator('#start-screen.on-atlas').count()) {
+    await page.getByRole('button', { name: 'Zur Insel', exact: true }).click();
+  }
+  await page.waitForSelector('#start-screen:not([hidden]) .world-place.current');
+}
+
 // Weltkarte abwarten und die Ort-Tafel von mapId (ohne: des vorgewählten Orts) öffnen.
 export async function openSheet(page, mapId) {
-  await page.waitForSelector('#start-screen:not([hidden]) .world-place.current');
+  await openIsland(page);
   await selectMap(page, mapId ?? await page.locator('.world-place.current').getAttribute('data-map'));
 }
 
 // Ort antippen (startet nicht) und warten, bis die Tafel ihn zeigt.
 export async function selectMap(page, mapId) {
+  await openIsland(page);
   const open = await page.isVisible('#world-card');
   if (!open || await page.locator('.world-place.current').getAttribute('data-map') !== mapId) {
     if (open) await page.click('#world-card .wc-close'); // die Tafel kann den Ort verdecken
