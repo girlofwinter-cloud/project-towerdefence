@@ -1854,3 +1854,7 @@ npm test: 1187 grün.
 
 ## 2026-12-20 B-386 Karawanenrast grauer Weg
 - developer: DRAFT_MAPS.caravan (nur /test.html), Steinhand 9 Kacheln, 6 Laternen (lanterns, nicht bebaubar, gestrichelter Kreis im grauen Rendering), Test in game.test.js; npm test grün
+
+## 20.12.2026 · designer · Karawanenrast Entwurf (Akt III)
+- 2 Runden, abgenommen; Export docs/design/export/karawanenrast/, Bauvorlage, Index 2l-4; 28 neue Hindernisse in DRAFT_MAPS.caravan (173 Bauplätze ohne Laternen).
+- Testgrenzen der Probestrecke angepasst (Steinhand 12–16, Bauplätze >= 150). Einbau B-387 in neuer Sitzung. Tokens designer ca. 580k (über Richtwert).

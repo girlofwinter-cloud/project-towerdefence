@@ -1,0 +1,17 @@
+{
+ "_info": "Animationswerte Karawanenrast. Zeiten in s, Strecken in Rahmen-px (Kachel 40, Feld ab 50,50), Winkel in Grad. Figuren und Positionen: karawanenrast-positions.json (Klasse = Schluessel hier). Statisch: karawanenrast-scene.svg + karawanenrast-lichtkreise.svg. Bei prefers-reduced-motion steht alles in Grundstellung (Sand/Dunst/Funkeln aus).",
+ "wedel":   { "figuren": ["palme-a", "palme-b", "palme-c"], "winkelDeg": 1.6, "periodeS": 4.2, "pivot": "Fuss (0,0)", "gegenphase": true, "easing": "sinus" },
+ "flackern": { "figuren": ["feuer-flamme"], "scaleY": [1, 1.14], "scaleX": [1, 0.9], "periodeS": 0.5, "pivot": "Fuss Mitte", "glutpfuetzen": { "deckkraft": [1, 0.8], "periodeS": 0.9 } },
+ "laterne": { "figuren": ["laterne-lampe"], "schwingenDeg": 3, "periodeS": 3.4, "pivot": "Aufhaengung oben (0,0)", "phasenVersatzS": 0.37, "flammeDeckkraft": [1, 0.8], "flammePeriodeS": 0.6 },
+ "wimpel":  { "figuren": ["wimpel"], "scaleX": [1, 0.86], "skewDeg": [0, 3], "periodeS": 1.3, "pivot": "Mast links (0,-22)" },
+ "kamel":   { "figuren": ["kamel-ruht", "kamel-steht"], "kopfKauen": { "dyPx": [0, -0.9], "winkelDeg": [-1, 1.5], "periodeS": 1.1, "pivot": "Halsansatz", "teil": "kopf" }, "schwanz": { "winkelDeg": [-5, 9], "periodeS": 2.4, "pivot": "Ansatz am Koerper", "teil": "schwanz" }, "phaseS": [0, 0.8] },
+ "glanz":   { "figuren": ["wasserglanz"], "deckkraft": [0.1, 1], "periodeS": 3, "phasenVersatzS": 0.7 },
+ "funkeln": { "figuren": ["stern"], "deckkraft": [0.25, 1], "scale": [0.7, 1.15], "periodeS": 2.4, "phasenVersatzS": 0.5 },
+ "dunst":   { "figuren": ["dunst-flimmern"], "dxPx": [-14, 14], "deckkraft": [0.2, 0.55], "periodeS": 8, "scaleX": [1, 1.5], "phasenVersatzS": 1.3, "hinweis": "Dunstband nach Muster 2c nebel-band, warm (map-dusk-sun-core)" },
+ "sandtreiben": { "hinweis": "Canvas-Effekt, keine Figur: zwei Tiefen kurzer Streifen, links unten -> rechts oben (Sonnenrichtung).", "tiefen": [
+   { "name": "hinten", "anzahl": 14, "laengePx": [8, 14], "breitePx": 1.4, "tempoPxProS": 14, "richtungDeg": -36, "deckkraft": [0.0, 0.5, 0.0], "farbe": "map-dusk-sun-core #fff0c8" },
+   { "name": "vorn", "anzahl": 8, "laengePx": [14, 26], "breitePx": 1.8, "tempoPxProS": 30, "richtungDeg": -36, "deckkraft": [0.0, 0.6, 0.0], "farbe": "map-dusk-streak #ffe9a8" } ] },
+ "lichtkreise": { "fuellung": ["rgba(255,236,150,.20)", "rgba(255,240,170,.17)"], "innenAnteil": 0.62, "radiusKacheln": 2, "ring": { "strich": [7, 6], "breitePx": 2.2, "farbe": "rgba(255,250,222,.95)" }, "randschatten": { "farbe": "rgba(120,52,70,.35)", "breitePx": 2, "radiusPlusPx": 2 }, "animation": "keine (muss klar lesbar bleiben)" },
+ "sonne": { "mittelPx": [-45, 648], "kernRadiusPx": [38, 54], "haloRadiusPx": [110, 165, 230], "haloDeckkraft": [0.2, 0.14, 0.1], "animation": "atmen: Halo-Deckkraft +-0.03, 6 s (optional)" },
+ "reducedMotion": "alle Figuren in Grundstellung, sandtreiben und dunst aus"
+}

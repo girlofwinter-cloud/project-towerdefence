@@ -5381,7 +5381,7 @@ test('Probestrecke Karawanenrast (B-386): nicht in MAPS, Hindernisse und Laterne
     assert.equal(s.mapId, 'caravan');
     assert.ok(def.lanterns.length >= 4 && def.lanterns.length <= 6);
     const hand = def.obstacles.filter(([c, r]) => c >= 13 && c <= 16 && r >= 6 && r <= 9);
-    assert.ok(hand.length >= 6 && hand.length <= 9, 'Steinhand 6 bis 9 Kacheln');
+    assert.ok(hand.length >= 12 && hand.length <= 16, 'Steinhand mit Unterarm 12 bis 16 Kacheln (Entwurf Runde 2, Mensch 20.12.)');
     // Weg: aufeinanderfolgende Kacheln grenzen aneinander (Wegpunkte achsparallel)
     const wp = def.waypoints;
     assert.ok(wp.every((p, i) => i === 0 || p[0] === wp[i - 1][0] || p[1] === wp[i - 1][1]));
@@ -5397,7 +5397,7 @@ test('Probestrecke Karawanenrast (B-386): nicht in MAPS, Hindernisse und Laterne
     }
     let free = 0;
     for (let c = 0; c < 20; c++) for (let r = 0; r < 14; r++) if (canBuild(s, c, r).ok) free++;
-    assert.ok(free > 180, `Bauplätze ${free}`);
+    assert.ok(free >= 150, `Bauplätze ${free} (Richtwert ca. 150)`);
   } finally {
     delete MAPS.caravan;
   }
