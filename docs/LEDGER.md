@@ -1776,3 +1776,8 @@ npm test: 1187 grün.
 - Die Karte der Welten ist beim Laden sichtbar. Welt und Insel nutzen dieselbe Leiste.
 - „Karte wählen“ öffnet eine spielbare Ortstafel. Escape schließt ein offenes Tonmenü zuerst.
 - Browser-Tests decken den Einstieg, Kartenwahl und Leistenwechsel bis 320 px Breite ab.
+
+### 2026-12-20 · Drehsperre auf Touchgeräten
+- Im Hochformat bleibt das Spiel auch auf breiten Touchgeräten gesperrt. Der Titelbildschirm bittet klar ums Drehen.
+- Tastenkürzel sind gesperrt. Offene Dialoge schließen, damit der Drehhinweis sichtbar bleibt.
+- Browser-Test prüft die Sperre und den Kartenstart nach dem Drehen.

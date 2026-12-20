@@ -53,7 +53,7 @@ const view = { sx: 1, sy: 1 };
 const compactQuery = window.matchMedia('(max-width: 759.98px), (max-height: 519.98px)'); // = Kompakt-Schwelle in style.css
 // B-137: Handy quer (Feld mittig, Landschaft bis an den Rand) und Drehhinweis im Hochformat, gleiche Abfragen wie style.css
 const landscapeQuery = window.matchMedia('(max-height: 519.98px) and (orientation: landscape)');
-const rotateQuery = window.matchMedia('(max-width: 759.98px) and (orientation: portrait) and (pointer: coarse)');
+const rotateQuery = window.matchMedia('(orientation: portrait) and (pointer: coarse)');
 // Gemalte Seitenzonen (scharf, deckungsgleich mit dem Canvas): Vollbild und Handy quer; sonst unscharfes Bild dahinter
 const paintedSides = () => !compactQuery.matches || landscapeQuery.matches;
 function fitCanvas() {
@@ -1012,6 +1012,11 @@ function applyRotateHint() {
   pausedByRotate = s.byHint;
   document.body.classList.toggle('fs-gate', fsGate);
   $('app').inert = hint; // Tastaturfokus nicht unter dem Hinweis
+  if (hint) {
+    // Native Dialoge liegen sonst über dem Drehhinweis.
+    if (enemyBook.open) enemyBook.close();
+    if (leaveDialog.open) leaveDialog.close();
+  }
   refreshUI();
 }
 rotateQuery.addEventListener('change', applyRotateHint);
@@ -1257,6 +1262,7 @@ $('start-screen').addEventListener('click', (ev) => {
   if (ev.target.closest?.('.start-title, .world-banner') && tapCode.tap(performance.now())) toggleSecret();
 });
 window.addEventListener('keydown', (ev) => {
+  if (rotateQuery.matches || fsGate) return; // Auch globale Kürzel bleiben während der Drehsperre aus.
   if (leaveDialog.open || enemyBook.open) return; // B-324: der Dialog bedient Enter, Tab und Escape selbst
   if (startScreen.isOpen() && keyCode.feed(ev.key)) { toggleSecret(); return; }
   if (cosMenu.handleKey(ev)) return; // B-185: Menü „Aussehen“ offen

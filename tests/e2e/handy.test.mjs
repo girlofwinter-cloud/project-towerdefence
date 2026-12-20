@@ -63,6 +63,39 @@ function fieldRect(box) {
 const cut = (a, b) => a.left < b.right - 0.5 && a.right > b.left + 0.5 && a.top < b.bottom - 0.5 && a.bottom > b.top + 0.5;
 const CORNERS = [[0, 0], [COLS - 1, 0], [0, ROWS - 1], [COLS - 1, ROWS - 1]];
 
+test('Breites Touchgerät bleibt im Hochformat bis zum Drehen gesperrt', async () => {
+  const ctx = await browser.newContext({ viewport: { width: 820, height: 1180 }, hasTouch: true, isMobile: true });
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto(url);
+  const hint = page.locator('#rotate-hint');
+  await hint.waitFor();
+  await page.waitForFunction(() => document.getElementById('app').inert && window.__game().paused);
+  await page.keyboard.press('p');
+  await page.keyboard.press('Space');
+  assert.deepEqual(await page.evaluate(() => [window.__game().paused, window.__game().wave]), [true, 0]);
+
+  await page.setViewportSize({ width: 1180, height: 820 });
+  await hint.waitFor({ state: 'hidden' });
+  await page.waitForFunction(() => !document.getElementById('app').inert);
+  await page.locator('#worlds-view:not([hidden])').waitFor();
+  await page.locator('#enemy-book-open').tap();
+  await page.locator('#enemy-book[open]').waitFor();
+  await page.setViewportSize({ width: 820, height: 1180 });
+  await hint.waitFor();
+  await page.locator('#enemy-book[open]').waitFor({ state: 'hidden' });
+  assert.equal(await page.evaluate(() => document.getElementById('app').inert), true);
+
+  await page.setViewportSize({ width: 1180, height: 820 });
+  await hint.waitFor({ state: 'hidden' });
+  await enterGame(page, 'meadow');
+  await page.locator('#start-wave').tap();
+  assert.equal(await page.evaluate(() => window.__game().wave), 1);
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
 for (const [width, height] of [[844, 390], [932, 430], [740, 360]]) {
   test(`B-137 Querformat ${width}x${height}: ganzes Feld in voller Höhe, kein Scrollen, Bedienung in den Ecken neben dem Feld, Tippziele >= 44`, async () => {
     const { ctx, page, errors } = await openPhone({ width, height });
