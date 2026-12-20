@@ -7,11 +7,17 @@ Der Nachtlauf startet jeden Morgen um 5:00 (Cloud, Ablauf `.claude/skills/nachtl
 Zusätzlich baut **Codex** auf dem Mac um 5:15 (launchd `at.towerdefence.nachtlauf-codex`, Starter `scripts/nachtlauf-codex.sh`, Kopie in `~/.local/bin/td-nachtlauf-codex.sh`, Log `~/Library/Logs/td-nachtlauf-codex.log`) freigegebene Backlog-Einträge mit `Nacht: ja`; ohne solchen Eintrag startet Codex gar nicht. Inaktives Fenster des Menschen: 5 bis 8 Uhr.
 Zum Pausieren oben `aus` eintragen.
 
+Dauerfreigabe (Mensch 20.12.): Vorschläge der Schicht Features mit `Nacht-geeignet: ja` (kleine Einträge ohne Risiko-Dateien, ohne Balancing, ohne neue Mechanik) darf der Nachtlauf selbst freigeben und bauen, ohne auf meine Entscheidung zu warten. Das gilt auch, wenn der Vorrat nicht leer ist. Die PRs daraus mergt weiter nur der Mensch; `stoppen: B-<nr>` bleibt möglich.
+
 ## Entscheidungen (schreibt der Mensch)
 Eine Zeile je Entscheidung. Statt hier zu schreiben, geht auch ein Kommentar im letzten Nacht-PR.
 Format: `- <ordner>: ausarbeiten | verwerfen | einbauen | ändern: <was>`
 Vorschläge: `- stoppen: B-<nr>` (Auto-Freigabe zurücknehmen) | `- freigeben: B-<nr>` | `- verwerfen: B-<nr>` | `- streichen: B-<nr>` (Pflege-Liste)
 Beispiel: `- nacht/2026-12-20/kirschbluete: ausarbeiten`
+
+- freigeben: B-376
+- freigeben: B-377
+- freigeben: B-378
 
 ## Konzepte ohne Entscheidung (pflegt der Nachtlauf)
 - nacht/2026-12-20/karawanenrast: Karawanenrast "Die Oase der letzten Kamele", Wüste im Glutabend, 214 Bauplätze, mutige Farbwelt (Empfehlung).
