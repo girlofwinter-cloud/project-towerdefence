@@ -35,6 +35,13 @@ Erledigte Einträge (`fertig`) liegen in `docs/archiv/BACKLOG-fertig.md`.
   - Bauplätze = 280 minus Weg- und Hinderniskacheln, nicht unter ca. 150 (Test).
   - `npm test` grün; nur Testserver, nie selbst mergen.
 
+### B-386: Karawanenrast: grauer Weg mit Steinhand und Laternen-Positionen (Mensch 20.12.)
+- Status: offen
+- Nacht: nein
+- Bearbeiter: claude
+- Idee: Erste Karte Akt III als grauer Weg (Ablauf "Neue Karte"): Weg aus `docs/design/nacht/2026-12-20/karawanenrast/weg.json`, Hindernisse laut Konzept, aber Sphinxkopf (14..15,7..8) durch größere Steinhand ersetzt (Brief `docs/design/briefs/akt-3.md`, Details). Dazu Laternen-Positionen am Weg als Kartendaten (nur Markierung, keine Mechanik; für Schattenläufer B-385). Nur Testserver.
+- Akzeptanz: Karte auf /test.html spielbar, graue Kacheln, Hindernisse und Laternen-Markierungen sichtbar; Test in tests/ für Weg und Kartendaten; npm test grün; kein Balancing.
+
 ### B-365: Spielstände laden immer zuverlässig (Rest der Steam-Vorbereitung, Mensch 19.12.)
 - Status: offen
 - Aufwand: S
