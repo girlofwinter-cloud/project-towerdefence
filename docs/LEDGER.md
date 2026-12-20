@@ -1804,3 +1804,8 @@ npm test: 1187 grün.
 - Insel zeigt nur den Hauptweg: Bonus-/Event-Karten (Weihnachtsdorf, Grand-Prix-Ring, Manta Bay), freie „?“-Plätze und alle Gebietsnamen entfernt.
 - Bonus-Karten öffnen ihre Tafel direkt auf der Karte der Welten (zentriert, Klick daneben schließt).
 - Tests angepasst (Absicht geändert): insel-optik (Namen: keine mehr), e2e screens/handy/albtraum/insel-optik und Helfer `selectSpecial` in tile.mjs. Keine Prüfung abgeschwächt, nur Ort der Bonus-Karten verschoben.
+
+### 20.12. Brief Akt III "Die Alte Welt" (B-379)
+- Rolle orchestrator: /grillme mit dem Menschen, Brief `briefs/akt-3.md` neu gefasst: 6 Karten, Riesenmaß, eigene Architektur, erfundene Götter, freundlicher Titan.
+- Tempelteich aus Akt III herausgenommen und für später aufgehoben (NACHT.md).
+- Nur Doku, kein Code; nächster Schritt: grauer Weg der Karawanenrast.

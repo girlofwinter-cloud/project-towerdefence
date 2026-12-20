@@ -1013,13 +1013,14 @@ Freigegeben am 28.11.2026: als B-249 bis B-252 in `docs/BACKLOG.md` (umnummerier
 - Nacht-geeignet: ja
 - Nacht-Vorschlag: offen
 
-### B-379: Akt III "Das Siegel klopft" (Brief)
+### B-379: Akt III "Die Alte Welt" (Brief)
 - Status: vorschlag
 - Aufwand: L
-- Idee: Neuer Akt mit 6 bis 8 Karten in neuen Landschaften (Wüste, Ruinen/Unterwelt, Tempelgarten), Story: Das Siegel klopft, Alva schließt es neu. Nur Karten und Story, keine neue Mechanik. Brief: `docs/design/briefs/akt-3.md`.
+- Idee: Neuer Akt mit 6 Karten in Etappen (Karawanenrast, Straße der Riesen, Versunkene Hallen, Runenhain, Orakel, Götterberg): antike Welt im Riesenmaß, vergessene Götter und ein freundlicher Titan. Nur Karten und Story, keine neue Mechanik. Brief: `docs/design/briefs/akt-3.md`.
 - Akzeptanzkriterien:
   - Akt III als neues Gebiet auf der Weltkarte, frei nach dem Sieg am Vulkan
   - Erste Karte (Karawanenrast) spielbar, eine Story-Tafel nimmt das Klopfen auf
+  - Architektur klar anders als im Lindenreich; je Karte mindestens ein Riesenelement, neben dem Türme winzig wirken
 - Nacht-geeignet: nein (neue Karten, Design-Brief)
 
 ### B-380: Weltebenen: Hierarchie auf der Weltkarte, Welten-Ebene ab Akt 3 (Brief)
