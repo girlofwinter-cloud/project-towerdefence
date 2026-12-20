@@ -24,6 +24,11 @@ Die Insel ist nur ein Teil der Welt; was dahinter liegt, liegt im Nebel und wird
 - Nicht dazu: freies Scrollen/Zoomen (jede Ansicht ganz sichtbar), Änderungen an Spielkarten oder Balancing, Meta-Upgrades.
 - Bleibt: Sterne und Medaillen, Kartenblatt mit "Spielen", Code-Schalter und Testseite öffnen alles, Handy quer, keine Vignette, alte Spielstände laden (gewonnene Orte bleiben offen).
 - Beschlossen (Mensch 20.12.): Feste **Leiste unten** wie bei Kingdom Rush mit Specials, Aussehen und Erfolgen (plus Zurück/Menü); Event-Dorf und Grand Prix bleiben zusätzlich als kleine Inseln im Meer der Welten-Ebene. Die Karte selbst bleibt reine Fläche.
+- Beschlossen (Mensch 20.12.), Fokus durch Farbe statt durch UI: Jeder Ort hat drei Zustände. **Unerreicht:** sepia/entsättigt im Nebel, kleiner Marker. **Nächstes Ziel:** volle Farbe, Glühen/Pulsieren, einziger großer Hinweis (Sprechblase), zugleich Ziel des Weiterspielen-Knopfs. **Geschafft:** ruhig, kleine Fahne mit Sternen. Gilt auf der Welten-Ebene für Landmassen, auf Insel und Region für Orte.
+- Beschlossen (Mensch 20.12.): Orte sind kleine Marker/Fähnchen statt gleich lauter Plaketten.
+- Beschlossen (Mensch 20.12.): Regionsnamen (Gebirge, Küste, Wald, Meer) als gemalte Schrift direkt im Land, keine Beschriftungskästen; kontrastreicher als im Vorbild (Handy quer lesbar).
+- Beschlossen (Mensch 20.12.): Fortschrittsschild am Rand (Sterne x/y) je Welt; auf der Welten-Ebene ein Siegel je Welt.
+- Beschlossen (Mensch 20.12.): Pergament-Rahmen als Objekt um die Karte, je Welt anders (z. B. Akt 3 anderes Material).
 - Ersetzt: Regel "höchstens 2 Klicks" aus `weltkarte-kampagne.md` durch den Weiterspielen-Knopf (1 Klick), Browsen bis 3 Klicks.
 
 ## Details
@@ -37,6 +42,7 @@ Die Insel ist nur ein Teil der Welt; was dahinter liegt, liegt im Nebel und wird
 - Mit allem freigeschaltet erkennt man in unter 3 Sekunden das nächste Ziel.
 - Weiterspielen führt in jeder Welt mit 1 Klick zum nächsten ungespielten Ort.
 - Alte Spielstände laden; Test.
+- Drei Ortszustände (unerreicht, nächstes Ziel, geschafft) sind auf einen Blick unterscheidbar, auch auf dem Handy.
 - Untere Leiste ist in allen Ebenen gleich, Specials/Aussehen/Erfolge liegen nicht mehr im Land.
 - Kleinste Version: laut Mensch alles zusammen (siehe Details).
 
