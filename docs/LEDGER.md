@@ -1837,3 +1837,7 @@ npm test: 1187 grün.
 - Rolle orchestrator: /grillme, Brief `briefs/akt-3-nyktar.md`, Idee B-384.
 - Endboss Nyktar (Gott der Nacht, versöhnt), Bote Hermion, 5 neue Gegner, Plünderer entfallen.
 - Nur Doku, kein Code.
+
+## 20.12.2026 · orchestrator · /grillme Gegner Akt III
+- Brief gegner-akt-3.md, Idee B-385; Fähigkeiten der 4 Gegner geklärt, Look nachtblau.
+- Nächster Schritt: /design Gegner.
