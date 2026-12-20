@@ -1101,7 +1101,7 @@ export const TOWER_TYPES = {
       overload: 0.002 },
     // B-362 Pfad B "Kettenblitz": längere und breitere Kette (chainCount/chainRange ersetzen den Grundturm), Schaden levelDamage (Pfad A: 2)
     // statt Stufe-3-Faktor; kein Gewitter, keine Überladung.
-    branches: { b: { name: 'Kettenblitz', levelDamage: 2.1, chainCount: 10, chainRange: 2.8, chainFalloff: 0.95, overload: 0.0015 } },
+    branches: { b: { name: 'Kettenblitz', levelDamage: 1.9, chainCount: 8, chainRange: 2.6, chainFalloff: 0.93, overload: 0.0012 } },
   },
 };
 
