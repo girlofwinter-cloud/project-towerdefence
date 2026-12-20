@@ -1772,6 +1772,9 @@ npm test: 1187 grün.
 - Rahmenlücken hinter den Ecken behoben (Clip vor Verschiebung in `drawWorldFrame`); Rahmen endet über der Leiste, Leiste läuft über die volle Breite wie auf der Karte der Welten (nur Desktop, Handy unverändert); Event-Schild "Weihnachtsdorf" nach Abschluss wieder lesbar.
 - Kein neuer Test: reine Optik; `npm test` und e2e (insel-optik, screens, seitenebene, handy) grün. Nicht reproduziert: überlagerte Knöpfe unten links aus dem Nutzer-Screenshot.
 
+## 20.12.2026 – Tagessiegel und Serie sichtbar
+- Chip der Tageskarte zeigt dauerhaft Serie ("6 Tage") und Stand ("Serie sichern" / "Ziele 1/3" / "Siegel ✔"), pulsiert, solange heute noch abzuholen ist; Antippen öffnet die Karte jederzeit. Meldung "Tagessiegel erhalten!" im Spiel. Neu: `dailyStatus` in `daily.js` (Serie lebt nur, wenn heute noch zu retten). Ziel: Spieler motivieren, täglich zu kommen.
+- Tests: 2 neue Unit-Tests (`dailyStatus`, Gegenprobe gegen `claimDaily`), DOM-Attrappe in 2 Tageskarten-Tests um `addEventListener`/`classList` ergänzt; `npm test` und e2e (221) grün. Chip jetzt 44 px hoch (Tippziel), auch auf dem kleinsten Handy sichtbar.
 ### 2026-12-20 · Menüstart und Kartenleiste
 - Die Karte der Welten ist beim Laden sichtbar. Welt und Insel nutzen dieselbe Leiste.
 - „Karte wählen“ öffnet eine spielbare Ortstafel. Escape schließt ein offenes Tonmenü zuerst.

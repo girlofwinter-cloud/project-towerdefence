@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { MILESTONES, DAILY_QUESTS, DAILY_QUEST_COUNT } from '../src/config.js';
-import { emptyDaily, canClaim, claimDaily, questsFor, questProgress, recordQuestEvent, sanitizeDaily, todayString } from '../src/daily.js';
+import { emptyDaily, canClaim, claimDaily, questsFor, questProgress, recordQuestEvent, sanitizeDaily, todayString, dailyStatus } from '../src/daily.js';
 
 test('todayString: UTC-Datum', () => {
   assert.equal(todayString(new Date('2026-12-19T23:59:59Z')), '2026-12-19');
@@ -236,7 +236,7 @@ test('Uhr weit vorne: Abholen startet die Serie bei 1 neu, Bestwert bleibt, am s
 // B-366b: Tageskarte mit nachgebautem DOM (nur innerHTML und Klick auf Abholen/Schließen)
 test('Tageskarte: Abzeichen-Zustände, Hero, Haken, Siegel und Banner', async () => {
   const { mountDailyCard } = await import('../src/daily-card.js');
-  const el = { hidden: true, innerHTML: '', handlers: {}, setAttribute() {} };
+  const el = { hidden: true, innerHTML: '', handlers: {}, setAttribute() {}, addEventListener() {}, classList: { toggle() {} } };
   el.querySelector = (sel) => {
     const key = sel.slice(1);
     if (!el.innerHTML.includes(`class="wbtn ${key === 'dc-claim' ? 'wbtn-gold dc-claim' : key}"`)) return null;
@@ -280,7 +280,7 @@ test('Tageskarte: Abzeichen-Zustände, Hero, Haken, Siegel und Banner', async ()
 // Automatisches Öffnen nur, wenn heute noch etwas abzuholen ist
 test('Tageskarte: showIfClaimable öffnet nur bei offenem Abholen', async () => {
   const { mountDailyCard } = await import('../src/daily-card.js');
-  const el = { hidden: true, innerHTML: '', setAttribute() {}, querySelector: () => ({ addEventListener() {} }) };
+  const el = { hidden: true, innerHTML: '', setAttribute() {}, addEventListener() {}, classList: { toggle() {} }, querySelector: () => ({ addEventListener() {} }) };
   globalThis.document = { createElement: () => el };
   const progress = { daily: emptyDaily() };
   const mk = () => mountDailyCard({ appendChild() {} }, { getProgress: () => progress, save() {}, today: () => '2026-12-01' });
@@ -291,4 +291,39 @@ test('Tageskarte: showIfClaimable öffnet nur bei offenem Abholen', async () => 
   mk().showIfClaimable();
   assert.equal(el.hidden, true, 'schon abgeholt: Karte bleibt zu');
   delete globalThis.document;
+});
+
+test('dailyStatus: Serie lebt, wenn abgeholt, gestern abgeholt oder Verzeihung frei; sonst 0', () => {
+  const d = emptyDaily();
+  assert.equal(dailyStatus(d, '2026-12-01').claimable, true);
+  assert.equal(dailyStatus(d, '2026-12-01').streak, 0);
+  claimDaily(d, '2026-12-01');
+  claimDaily(d, '2026-12-02');
+  assert.equal(dailyStatus(d, '2026-12-02').claimable, false);
+  assert.equal(dailyStatus(d, '2026-12-02').streak, 2, 'heute abgeholt');
+  assert.equal(dailyStatus(d, '2026-12-03').streak, 2, 'gestern abgeholt: heute noch zu sichern');
+  assert.equal(dailyStatus(d, '2026-12-03').claimable, true);
+  assert.equal(dailyStatus(d, '2026-12-04').streak, 2, 'ein Tag verpasst, Verzeihung frei');
+  assert.equal(dailyStatus(d, '2026-12-06').streak, 0, 'zu lange weg: Serie ist weg');
+});
+
+test('dailyStatus: Verzeihung verbraucht = Serie weg; Ziele und Siegel', () => {
+  const d = emptyDaily();
+  claimDaily(d, '2026-12-01');
+  claimDaily(d, '2026-12-03'); // verziehen
+  assert.equal(d.streak, 2);
+  // Gegenprobe über alle Lücken von 1 bis 9 Tagen: Anzeige lebt genau dann, wenn Abholen die Serie fortsetzt
+  for (let gap = 1; gap <= 9; gap += 1) {
+    const day = todayString(new Date(Date.parse('2026-12-03T00:00:00Z') + gap * 86400000));
+    const copy = structuredClone(d);
+    const r = claimDaily(copy, day);
+    assert.equal(dailyStatus(d, day).streak > 0, r.streak === d.streak + 1, `Lücke ${gap}`);
+  }
+  const t = '2026-12-10';
+  const s0 = dailyStatus(d, t);
+  assert.deepEqual([s0.done, s0.total, s0.sealed], [0, DAILY_QUEST_COUNT, false]);
+  for (const q of questsFor(t)) recordQuestEvent(d, t, q.kind, q.goal);
+  const s1 = dailyStatus(d, t);
+  assert.equal(s1.sealed, true);
+  assert.equal(s1.done, DAILY_QUEST_COUNT);
 });
