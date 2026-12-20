@@ -2061,6 +2061,21 @@ export const WORLD_LEVELS = { views: ['insel', 'welten'], defaultView: 'insel', 
 // Ortszustände auf der Insel und Texte des Weiterspielen-Ziels (UI-Text)
 export const SITE_STATES = { unreached: 'unerreicht', next: 'naechstes-ziel', done: 'geschafft', collect: 'sterne-sammeln' };
 export const CONTINUE_LABEL = { next: 'Weiterspielen', collect: 'Sterne sammeln', pick: 'Karte wählen' };
+// B-381b: Insel-Optik (Bauvorlage Start-Weltebenen, Werte aus insel-motion.json). devices: Rahmen, Leiste und Lücke in px je Größe
+// (Maßstab s = max(min(Rw/1600, Rh/1000), Rw/2400, Rh/1200), Rw = W - 2 rahmen, Rh = H - 2 rahmen - leiste - luecke).
+export const WORLD_INSEL = {
+  devices: { desktop: { rahmen: 16, leiste: 52, luecke: 6 }, breit: { rahmen: 20, leiste: 60, luecke: 8 }, xl: { rahmen: 26, leiste: 68, luecke: 10 },
+    quer: { rahmen: 4, leiste: 44, luecke: 4 }, klein: { rahmen: 4, leiste: 44, luecke: 4 } },
+  frameTile: { kante: 26, ecke: 56 }, // Kachelmaße der Rahmen-SVGs (Höhe der Kante, Seite der Ecke)
+  markerScale: { unerreicht: 0.8, ziel: 1, sammeln: 0.8, bonus: 0.9, event: 0.9 },
+  marker: {"meadow": [-112, 10], "ice": [-112, 10], "volcano": [-112, 10], "graveyard": [-112, 10], "fork": [-112, 10], "mine": [-112, 10], "coast": [-112, 10], "pirates": [-90, 10], "race": [-82, 10], "xmas": [-80, 10], "manta": [-38, 10]}, // Fuß der Stange relativ zum Ortsanker (Szene-Einheiten)
+  unreachedFilter: 'saturate(0.3) sepia(0.55)',
+  ring: { goalDx: 14, goalDy: 12, collectDelay: 2.4 }, // Zielring: Patch + Zusatz; Sammeln-Ring pulsiert in 2,4 s
+  bubble: { start: "Hier geht's los!", next: 'Weiter hier!', rise: 125, bob: 1.8 },
+  names: { font: 'Lilita One', fill: '#fff3d2', stroke: '#2b1a10', strokeWidth: 0.2, minPx: 15, minPxPhone: 14, list: [{"id": "eiszinnen", "text": "Eiszinnen", "cx": 668, "cy": 430, "rot": -28, "bend": 14, "size": 34, "art": "Gebirge"}, {"id": "glutkamm", "text": "Glutkamm", "cx": 1590, "cy": 122, "rot": 8, "bend": -16, "size": 32, "art": "Gebirge"}, {"id": "dunkelwald", "text": "Dunkelwald", "cx": 1862, "cy": 535, "rot": 78, "bend": 12, "size": 32, "art": "Wald"}, {"id": "goldfelder", "text": "Goldfelder", "cx": 1585, "cy": 700, "rot": 8, "bend": -8, "size": 28, "art": "Land"}, {"id": "lindental", "text": "Lindental", "cx": 970, "cy": 668, "rot": -6, "bend": 10, "size": 32, "art": "Land"}, {"id": "hochland", "text": "Graues Hochland", "cx": 835, "cy": 950, "rot": 9, "bend": 8, "size": 30, "art": "Land"}, {"id": "piratensee", "text": "Piratensee", "cx": 250, "cy": 380, "rot": -14, "bend": -12, "size": 34, "art": "Meer"}] },
+  popover: ['Sterne', 'Medaillen', 'Ziele'],
+  nightTint: 'rgba(36, 24, 56, 0.55)', // Akt II: Rahmen in Nachtfassung
+};
 export const WORLD_VIEW = {
   safe: [1600, 1000], center: [1200, 500], yOff: 100,
   plateHalf: 76, // halbe Schildbreite bei k = 1, für keepPlate

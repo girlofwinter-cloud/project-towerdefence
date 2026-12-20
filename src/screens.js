@@ -1,7 +1,7 @@
 // Startbildschirm mit Kartenkarten und Spielende-Plakette (Stil 1, C5).
 // Reine Funktionen (mapCards, endView, starSvg) sind in Node testbar; mountStartScreen braucht das DOM
 // und wird nur von main.js aufgerufen. Fortschritt wird hier nur gelesen, nie gespeichert.
-import { WORLD_LEVELS, MAPS, MAX_WAVES, maxWavesFor, ENDLESS, STAR_LIVES_SHARE, START_LIVES, VIEW_WIDTH, VIEW_HEIGHT, FRAME_MARGIN, XMAS_PROMO, BADGE_TIERS, GOLD_CONDITIONS, COSMETICS, TOWER_TYPES, DAILY_REWARDS, DAILY_BADGE_NAMES, PENNANT_COLORS } from './config.js';
+import { WORLD_LEVELS, WORLD_INSEL, SITE_STATES, MAPS, MAX_WAVES, maxWavesFor, ENDLESS, STAR_LIVES_SHARE, START_LIVES, VIEW_WIDTH, VIEW_HEIGHT, FRAME_MARGIN, XMAS_PROMO, BADGE_TIERS, GOLD_CONDITIONS, COSMETICS, TOWER_TYPES, DAILY_REWARDS, DAILY_BADGE_NAMES, PENNANT_COLORS } from './config.js';
 import { skinSet } from './skins.js';
 import { xmasPromoState, xmasDefsHtml, xmasShelfHtml, xmasPillHtml, xmasRibbonHtml, xmasRowLabel, XMAS_MEDAL_SVG } from './xmas-promo.js'; // B-306
 import { NM_WOOD_OF_MAP } from './nm-wood.js';
@@ -12,8 +12,9 @@ import { createGame } from './game.js';
 import { drawTowerFigure, towerFootY } from './render-towers.js';
 import { buildPaintedSvg, rasterizePainted, paletteFor } from './render-painted.js';
 import { rasterizeSceneThumb, sceneGround, sceneFor } from './painted-pirates.js'; // B-289: Karten mit fertiger Szene-SVG
-import { worldView, worldBadges, worldLayout, placeBox, cardPosition, cardView } from './world-view.js'; // B-311c
-import { drawWorldBase, drawWorldFx } from './render-world.js';
+import { worldView, worldBadges, worldLayout, placeBox, cardPosition, cardView, continueTarget } from './world-view.js'; // B-311c
+import { drawWorldBase, drawWorldFx, drawWorldFrame } from './render-world.js';
+import { INSEL_SCHILD, INSEL_SCHILD_BOX } from './scenes/insel-art.js';
 import { WORLD_ACT1_TITLE, WORLD_ACT2_TITLE, WORLD_STORY_ACT2 } from './world-story.js';
 import { mountTutorialView, preloadFigures } from './tutorial-view.js'; // B-311d: Alvas Sprachbox
 import { beforeStory, dueStory, turnStory, readStory, nextStoryPage, storyLine } from './story-talk.js';
@@ -258,14 +259,17 @@ const WORLD_ICONS = {
 // HTML eines Orts: Ring, Plakette (Marke, Name, Sterne) und Schloss
 export function worldPlaceHtml(place, box, { current = false, picked = false, night = false } = {}) {
   const locked = place.status === 'locked';
-  const ring = picked ? 'sel' : place.next ? 'next' : place.status === 'event' || place.status === 'bonus' ? 'special' : '';
+  const ring = picked ? 'sel' : place.next ? 'next' : place.state === SITE_STATES.collect ? 'collect' : place.status === 'event' || place.status === 'bonus' ? 'special' : '';
   const stars = Array.from({ length: STAR_COUNT }, (_, i) => (night ? nmSlotSvg(!locked && i < place.stars ? i + 1 : 0, box.star) : starSvg(!locked && i < place.stars, box.star))).join('');
-  const cls = `world-place map-tab st-${place.status}${place.type === 'event' ? ' ev' : ''}${place.next ? ' next' : ''}${current ? ' current' : ''}`;
+  const cls = `world-place map-tab st-${place.status}${place.type === 'event' ? ' ev' : ''}${place.next ? ' next' : ''}${current ? ' current' : ''}${place.state ? ` site-${place.state}` : ''} ty-${place.type}`;
+  // B-381b: Sprechblase am nächsten Ziel ("Hier geht's los!" vor dem ersten Sieg, danach "Weiter hier!"); Handy blendet sie per CSS aus
+  const B = WORLD_INSEL.bubble;
+  const bubble = place.next ? `<span class="wp-bubble" style="left:${(box.w / 2).toFixed(1)}px;top:${(box.anchorY - B.rise * box.scale).toFixed(1)}px" aria-hidden="true">${place.tag === 'Hier starten' ? B.start : B.next}</span>` : '';
   const style = `left:${box.left.toFixed(1)}px;top:${box.top.toFixed(1)}px;width:${box.w.toFixed(1)}px;height:${box.h.toFixed(1)}px`;
   const ringStyle = `left:${(box.w / 2 - box.rx).toFixed(1)}px;top:${(box.anchorY - box.ry).toFixed(1)}px;width:${(2 * box.rx).toFixed(1)}px;height:${(2 * box.ry).toFixed(1)}px`;
   return `<button type="button" class="${cls}" data-map="${place.id}" style="${style}" aria-label="${place.label}" aria-pressed="${current}">`
-    + `<span class="wp-ring ${ring}" style="${ringStyle}"></span>`
-    + `<span class="wp-plate" style="font-size:${box.nameSize}px${box.plateDx ? `;margin-left:${box.plateDx.toFixed(1)}px` : ''}">${place.tag ? `<span class="wp-tag">${place.tag}</span>` : ''}`
+    + `<span class="wp-ring ${ring}" style="${ringStyle}"></span>${bubble}`
+    + `<span class="wp-plate" style="font-size:${box.nameSize}px${box.plateDx ? `;margin-left:${box.plateDx.toFixed(1)}px` : ''}">${place.tag && !place.next ? `<span class="wp-tag">${place.tag}</span>` : ''}`
     + `<span class="wp-name">${place.name}${place.medal ? MEDAL_SVG : ''}</span><span class="wp-stars">${stars}</span></span>`
     + `${locked ? `<span class="wp-lockbox" style="top:${Math.max(2, box.anchorY - 13).toFixed(1)}px">${WORLD_ICONS.lock}</span>` : ''}</button>`;
 }
@@ -300,6 +304,12 @@ export function worldCardHtml(card, promo = null) {
     + '</div>';
 }
 
+// B-381b: Fortschrittsschild (gemalte Holztafel, Text im dunklen Feld); text z. B. "12 / 24"
+export function schildHtml(text) {
+  const [vx, vy, vw, vh] = INSEL_SCHILD_BOX;
+  return `<svg class="bc-schild" viewBox="${vx} ${vy} ${vw} ${vh}" aria-hidden="true">${INSEL_SCHILD}<text x="100" y="35.5" text-anchor="middle" font-family="Lilita One, Trebuchet MS, sans-serif" font-size="21" fill="#fff3d2">${text}</text></svg>`;
+}
+
 export function mountStartScreen(root, opts) {
   const base = root.querySelector('.world-base');
   const fx = root.querySelector('.world-fx');
@@ -307,6 +317,19 @@ export function mountStartScreen(root, opts) {
   const cardEl = root.querySelector('#world-card');
   const counter = root.querySelector('.badge-count');
   const nmCounter = root.querySelector('.world-nm');
+  // B-381b: feste Leiste unten; Knöpfe und Fortschrittsschild wandern aus dem Kopf in sie, Ton/Hilfe/Vollbild (.top-buttons) nur solange die Karte offen ist
+  const bar = root.querySelector('.world-bar');
+  const tools = bar?.querySelector('.wb-tools');
+  const goEl = bar?.querySelector('.wb-go');
+  const frameCv = root.querySelector('.world-frame');
+  const contBtn = root.querySelector('.world-continue');
+  const topButtons = document.querySelector('.top-buttons');
+  const topHome = document.createComment('top-buttons');
+  topButtons?.before(topHome);
+  if (tools) {
+    for (const sel of ['.start-back', '.cos-open', '#enemy-book-open', '.worlds-open', '.world-acts']) { const el = root.querySelector(sel); if (el) tools.append(el); }
+    if (counter) goEl.prepend(counter);
+  }
   const back = root.querySelector('.start-back'); // nur sichtbar, wenn die Karte aus einem Spiel heraus geöffnet wurde
   back?.addEventListener('click', () => close());
   // B-381a: Leistenknopf "Karte der Welten" und leere Platzhalteransicht; Zustand liegt in worldState
@@ -357,8 +380,20 @@ export function mountStartScreen(root, opts) {
     lockedSeen = locked;
     if (counter) {
       const text = night ? `${badgeCount(progress)} / ${BADGE_MAX}` : `${world.stars.sum} / ${world.stars.max}`;
-      counter.setAttribute('aria-label', `${night ? 'Abzeichen' : 'Sterne'} ${text}`);
-      counter.innerHTML = `${night ? badgeSvg(24, 3) : starSvg(true, 24)}<span class="bc-num" aria-hidden="true">${text}</span>`;
+      const medals = world.places.filter((p) => p.medal).length;
+      const info = night ? `Abzeichen ${text}` : `Sterne ${text} · Medaillen ${medals} / ${world.places.filter((p) => p.type === 'route').length}`;
+      counter.setAttribute('aria-label', info);
+      counter.title = info;
+      counter.innerHTML = schildHtml(text);
+    }
+    if (contBtn) {
+      const go = continueTarget(progress, { ...viewOpts, act });
+      contBtn.dataset.map = go.map ?? '';
+      contBtn.dataset.mode = go.mode;
+      contBtn.textContent = go.label;
+      contBtn.classList.toggle('wbtn-night', night);
+      contBtn.classList.toggle('wbtn-gold', !night);
+      contBtn.setAttribute('aria-label', go.map ? `${go.label}: ${MAPS[go.map].name}` : go.label);
     }
     if (nmCounter) {
       const b = night ? null : worldBadges(progress, viewOpts);
@@ -382,10 +417,16 @@ export function mountStartScreen(root, opts) {
     const st = root.style;
     const C = layout.chrome;
     root.dataset.size = layout.size;
-    for (const [name, v] of Object.entries({ pad: C.pad, rb: C.rb, bar: C.bar, stars: C.stars, ribbon: C.ribbon, ribbonfont: C.ribbonFont, k: layout.k })) {
+    const F = layout.frame;
+    for (const [name, v] of Object.entries({ pad: C.pad, rb: C.rb, bar: C.bar, stars: C.stars, ribbon: C.ribbon, ribbonfont: C.ribbonFont, k: layout.k,
+      frame: F.rahmen, leiste: F.leiste, btn: layout.compact ? F.leiste : F.leiste - 8 })) {
       st.setProperty(`--w-${name}`, name === 'k' ? String(v) : `${v}px`);
     }
     drawWorldBase(base.getContext('2d'), layout, world, dpr);
+    if (frameCv) {
+      frameCv.width = Math.round(w * dpr); frameCv.height = Math.round(h * dpr);
+      drawWorldFrame(frameCv.getContext('2d'), layout, dpr, act === 2);
+    }
     const focused = placesEl.contains(document.activeElement) ? document.activeElement.dataset.map : null;
     placesEl.innerHTML = world.places.map((p) => worldPlaceHtml(p, placeBox(layout, p), { current: p.id === selected, picked: cardOpen && p.id === selected, night: act === 2 })).join('');
     if (focused) placeBtn(focused)?.focus({ preventScroll: true });
@@ -443,6 +484,13 @@ export function mountStartScreen(root, opts) {
     if (due) tell(due, () => placeBtn(selected)?.focus({ preventScroll: true }));
   }
   for (const b of actBtns) b.addEventListener('click', () => setAct(Number(b.dataset.act)));
+  // B-381b: Weiterspielen in einem Klick (nächstes Ziel bzw. Ort zum Sterne-Sammeln); ohne Ziel springt der Fokus auf die Orte
+  contBtn?.addEventListener('click', () => {
+    const id = contBtn.dataset.map;
+    if (!id) { placeBtn(selected)?.focus({ preventScroll: true }); return; }
+    selected = id;
+    pick(id, act === 2 ? 'nightmare' : 'normal');
+  });
   function mark() {
     for (const b of placesEl.querySelectorAll('.world-place')) {
       const on = b.dataset.map === selected;
@@ -566,6 +614,7 @@ export function mountStartScreen(root, opts) {
     lockedSeen = null;
     root.hidden = false; // vor dem Aufbau: die Tafel wird gemessen
     document.body.classList.add('on-start');
+    if (topButtons && tools) tools.insertBefore(topButtons, tools.querySelector('.worlds-open'));
     build();
     root.scrollTop = 0;
     if (cardOpen) openCard(selected);
@@ -591,6 +640,7 @@ export function mountStartScreen(root, opts) {
     cardOpen = false;
     dissolve.clear();
     document.body.classList.remove('on-start');
+    if (topButtons && topHome.parentNode) topHome.after(topButtons);
   }
   function handleKey(ev) {
     if (root.hidden) return false;

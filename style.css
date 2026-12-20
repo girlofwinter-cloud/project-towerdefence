@@ -1738,3 +1738,61 @@ body.tut-aktiv #message { display: none; }
 .worlds-view { position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: #2b1a10ee; color: var(--cream); text-align: center; }
 .worlds-view[hidden] { display: none; }
 .worlds-view .worlds-back { min-height: 44px; min-width: 44px; padding: 0 22px; }
+
+/* B-381b: Insel-Optik (Bauvorlage Start-Weltebenen). Rahmen (Canvas, Handy: 4-px-Rand), feste Leiste unten, Marker-Blase, Schild.
+   Maße setzt screens.js als --w-frame, --w-leiste, --w-btn (world-view.js worldLayout, Werte in WORLD_INSEL). */
+#start-screen .world-frame { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
+#start-screen:is([data-size="quer"], [data-size="klein"]) .world-frame { box-sizing: border-box; border: 4px solid #e7d2a0; box-shadow: inset 0 0 0 1.5px var(--ink); }
+#start-screen.act2:is([data-size="quer"], [data-size="klein"]) .world-frame { border-color: #4a3a5c; }
+#start-screen .world-hint { display: none; }
+#start-screen .world-bar { position: absolute; z-index: 6; left: var(--w-frame); right: var(--w-frame); bottom: var(--w-frame); height: var(--w-leiste); box-sizing: border-box;
+  display: flex; align-items: center; gap: 6px; padding: 0 6px; border: 3px solid var(--ink); border-radius: 14px; background: linear-gradient(var(--wood-a), var(--wood-b));
+  box-shadow: inset 0 2px 0 rgba(255,220,160,.5); }
+#start-screen:is([data-size="quer"], [data-size="klein"]) .world-bar { gap: 2px; padding: 0; border: 0; border-radius: 0; box-shadow: none; }
+#start-screen.act2 .world-bar { background: linear-gradient(#3b2f4a, #241b30); }
+#start-screen .world-bar .wb-tools { display: flex; align-items: center; gap: inherit; min-width: 0; }
+#start-screen .world-bar .wb-go { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+#start-screen .world-bar :is(.cos-open, .worlds-open, .start-back, #enemy-book-open, .top-buttons .rb, .help summary) {
+  position: static; flex: none; box-sizing: border-box; width: var(--w-btn); height: var(--w-btn); min-height: var(--w-btn); min-width: var(--w-btn); margin: 0; padding: 0; border-radius: 50%;
+  translate: none; font-size: 0; gap: 0; justify-content: center; visibility: visible !important; }
+#start-screen .world-bar :is(.cos-open, .worlds-open, .start-back, #enemy-book-open) .wt { display: none; }
+#start-screen .world-bar :is(.cos-open, .worlds-open, .start-back) svg { width: 70%; height: 70%; }
+#start-screen .world-bar #enemy-book-open img { width: 62%; }
+#start-screen .world-bar .start-back { background: linear-gradient(#ffd45a, #e08a1c); }
+#start-screen .world-bar .start-back[hidden] { display: none; }
+#start-screen .world-bar .top-buttons { position: relative; inset: auto; z-index: auto; display: flex; flex: none; width: auto; gap: inherit; margin: 0; pointer-events: auto; order: 0; flex-direction: row; }
+#start-screen .world-bar .top-buttons :is(#speed, #pause) { display: none; }
+#start-screen .world-bar .top-buttons .help { position: static; }
+#start-screen .world-bar .top-buttons :is(.sound-pop, .help-pop) { top: auto; right: auto; left: 0; bottom: calc(100% + 10px); width: 270px; }
+#start-screen .world-bar .top-buttons .help-pop { width: max-content; max-width: min(380px, 80vw); }
+#start-screen.act2 .world-bar :is(.cos-open, .worlds-open, #enemy-book-open, .top-buttons .rb, .help summary) { background: linear-gradient(#5e4e66, #30263a); }
+#start-screen .world-bar .world-acts { order: 0; margin: 0; padding: 0; gap: 2px; }
+#start-screen .world-bar .world-acts button { min-width: var(--w-btn); height: var(--w-btn); font-size: 15px; }
+#start-screen .world-bar .badge-count { display: flex; align-items: center; width: auto; height: var(--w-btn); margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; pointer-events: auto; }
+#start-screen .world-bar .bc-schild { display: block; height: 100%; width: auto; aspect-ratio: 168 / 68; overflow: visible; }
+#start-screen .world-bar .world-continue { height: var(--w-btn); min-height: var(--w-btn); padding: 0 20px; border-radius: calc(var(--w-btn) / 2); font-size: 21px; }
+#start-screen .world-bar .world-continue[data-mode="pick"] { background: linear-gradient(#b97a3e, #7a4520); color: var(--cream); text-shadow: 0 2px 0 var(--ink); }
+#start-screen:is([data-size="quer"], [data-size="klein"]) .world-bar .world-continue { padding: 0 12px; font-size: 16px; }
+#start-screen:is([data-size="quer"], [data-size="klein"]) .world-bar .wb-go { gap: 4px; }
+.wp-bubble { position: absolute; z-index: 1; translate: 0 0; transform: translate(-50%, -100%); padding: 3px calc(12px * var(--w-k)) 4px; border: max(2px, calc(3px * var(--w-k))) solid var(--ink); border-radius: 14px;
+  background: var(--paper-a); color: var(--ink); font: max(14px, calc(18px * var(--w-k)))/1.1 var(--display); white-space: nowrap; pointer-events: none; animation: wp-bob 1.8s ease-in-out infinite; }
+.wp-bubble::after { content: ""; position: absolute; left: 50%; bottom: -9px; width: 12px; height: 12px; box-sizing: border-box; transform: translateX(-50%) rotate(45deg);
+  border: 3px solid var(--ink); border-top: 0; border-left: 0; background: var(--paper-a); }
+@keyframes wp-bob { 0%, 100% { translate: 0 0; } 50% { translate: 0 -4px; } }
+#start-screen:is([data-size="quer"], [data-size="klein"]) .wp-bubble { display: none; }
+.wp-ring.collect { border-width: max(2px, calc(2px * var(--w-k))); border-color: var(--cream); opacity: .6; animation: world-pulse 2.4s ease-in-out infinite; }
+#start-screen:is([data-size="quer"], [data-size="klein"]) .world-place:not(.next, .ty-special, .ty-event) .wp-name { display: none; }
+#start-screen:is([data-size="quer"], [data-size="klein"]) .world-place:not(.ty-special, .ty-event) .wp-tag { display: none; }
+.world-place.site-geschafft .wp-plate { background: linear-gradient(var(--paper-a), var(--paper-b)); }
+@media (prefers-reduced-motion: reduce) { .wp-bubble, .wp-ring.collect { animation: none; } }
+/* B-381b: Die Leiste nimmt unten Platz; Handy-Tafel etwas dichter, damit sie ohne Scrollen über der Leiste passt */
+#start-screen:is([data-size="quer"], [data-size="klein"]) #world-card { padding: 6px 12px; }
+#start-screen:is([data-size="quer"], [data-size="klein"]) #world-card .wc-state { margin: 2px 0; }
+#start-screen:is([data-size="quer"], [data-size="klein"]) #world-card .wc-actions { margin-top: 4px; }
+/* nur ein goldener Knopf: bei offener Tafel ist "Spielen" gold, Weiterspielen tritt in Holz zurück */
+#start-screen.has-card .world-bar .world-continue { background: linear-gradient(#b97a3e, #7a4520); color: var(--cream); text-shadow: 0 2px 0 var(--ink); }
+#start-screen.act2.has-card .world-bar .world-continue { background: linear-gradient(#5e4e66, #30263a); }
+#start-screen .world-bar .badge-count { flex: none; }
+#start-screen[data-size="klein"] .world-bar .badge-count { height: 36px; }
+#start-screen[data-size="klein"] .world-bar .world-continue { padding: 0 8px; font-size: 15px; }
+#start-screen:has(.start-back:not([hidden])) .world-bar .badge-count { display: flex; } /* in der Leiste ist Platz für das Schild, auch mit "Zurück" */

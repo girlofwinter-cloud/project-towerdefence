@@ -214,6 +214,7 @@
       <div id="world">
         <canvas class="world-base" role="img" aria-label="Gemalte Landkarte des Lindenreichs"></canvas>
         <canvas class="world-fx" aria-hidden="true"></canvas>
+        <canvas class="world-frame" aria-hidden="true"></canvas>
         <div class="world-places" role="navigation" aria-label="Orte"></div>
       </div>
       <div class="start-head">
@@ -232,6 +233,11 @@
       </div>
       <p class="world-banner">AKT I · DIE HORDE FÄLLT EIN</p>
       <p class="world-hint">Ort antippen, dann auf Spielen tippen</p>
+      <!-- B-381b: feste Leiste unten (screens.js setzt Zurück, Aussehen, Gegnerbuch, Hilfe/Ton/Vollbild, Welten, Akt-Schalter, Schild und Weiterspielen hinein) -->
+      <div class="world-bar" role="toolbar" aria-label="Menü">
+        <div class="wb-tools"></div>
+        <div class="wb-go"><button type="button" class="wbtn wbtn-gold world-continue">Weiterspielen</button></div>
+      </div>
       <button type="button" id="enemy-book-open" class="wbtn" aria-haspopup="dialog" aria-controls="enemy-book" aria-label="Gegnerbuch" title="Gegnerbuch"><img src="assets/buch.svg" alt=""><span class="wt">Gegnerbuch</span></button>
       <div id="worlds-view" class="worlds-view" role="region" aria-labelledby="worlds-title" hidden>
         <h2 id="worlds-title">Karte der Welten</h2>
