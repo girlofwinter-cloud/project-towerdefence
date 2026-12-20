@@ -104,6 +104,8 @@ Erledigte Einträge (`fertig`) liegen in `docs/archiv/BACKLOG-fertig.md`.
 ### B-372: Giftmeister (Pfeil B) weiter abschwächen oder Pfad A stärken
 - Status: offen
 - Aufwand: S
+- Nacht: ja
+- Freigabe: Mensch 20.12. (ausdrücklich, auch Balancing-Werte in config.js; Messung vorher/nachher im PR, PR mergt nur der Mensch)
 - Idee: Giftmeister allein hebt den schwachen Spieler von 12 auf 24/30 Siege (stärkster B-Pfad); auf coast, pirates und xmas entscheidet er allein über Sieg oder Niederlage, trotz Commit `ac5b80e`. Hebel: Sockel Stufe 3 (4), Deckel je Gegner (3,5 %/s), Prozentschaden gegen Trolle. Alternativ Pfeil A eine eigene Aufgabe geben (z. B. Flitzer-Jagd).
 - Akzeptanzkriterien:
   - Giftmeister liegt nach Messung nicht mehr deutlich über Kanone B und Scharfschütze B (Skript, schwacher Spieler)
@@ -112,6 +114,8 @@ Erledigte Einträge (`fertig`) liegen in `docs/archiv/BACKLOG-fertig.md`.
 ### B-373: Kettenblitz (Blitz B) wieder wählbar machen
 - Status: offen
 - Aufwand: S
+- Nacht: ja
+- Freigabe: Mensch 20.12. (ausdrücklich, auch Balancing-Werte in config.js; Messung vorher/nachher im PR, PR mergt nur der Mensch)
 - Idee: Einziger B-Pfad, der schlechter ist als A (8/30 gegen 12/30 Siege; verliert auf mine, manta, pirates, xmas, coast). Commit `a3f92cf` hat ihn gedrückt, vermutlich zu weit. Teilweise zurücknehmen oder dem Pfad einen Einsatz geben, den A nicht hat (z. B. Bonus gegen Gruppen).
 - Akzeptanzkriterien:
   - Blitz B liegt nach Messung mindestens gleichauf mit Blitz A und unter Giftmeister
@@ -128,6 +132,8 @@ Erledigte Einträge (`fertig`) liegen in `docs/archiv/BACKLOG-fertig.md`.
 ### B-375: Sondergegner-Effekte spürbar machen (Messung 20.12., Entscheidung Mensch offen)
 - Status: offen
 - Aufwand: M
+- Nacht: ja
+- Freigabe: Mensch 20.12. (ausdrücklich, auch Balancing-Werte in config.js; Messung vorher/nachher im PR, PR mergt nur der Mensch)
 - Idee: Messung (Skript, schwacher Spieler, 11 Karten × 3 Seeds, ungemessen als Spieltest): Schaltet man den Effekt ab, ändert sich bei Magier, Irrlicht, Panzerkäfer und Totengräber nichts, bei Glutling, Klagegeist, Nekromantin und Schildträger kaum (2 bis 6 von 364 Verlustpunkten). Nur die Schamanen-Heilung wirkt (ohne sie 17/33 statt 15/33 Siege). Den Lebensverlust verursacht fast nur der Troll (132 von rund 184). Effekte verstärken, nicht neue Gegner bauen. Vorschläge: Magier Schutz 5 % anheben, Irrlicht weicht jedem 2. Geschoss aus (dodgeEvery 3 → 2), Panzerkäfer mehr Schalenschichten, Klagegeist längere Lähmung (1,5 → 2,5 s) bei kürzerem Intervall, Totengräber mehr Skelette und schwerer zu töten, Nekromantin Skelette früher/schneller. Jeder Sondergegner bekommt eine eigene Gegenwehr (Irrlicht: schnelle Geschosse, Klagegeist: Fernwaffe, Käfer: viele schwache Treffer), passend zu B-374. Schamane prüfen: wirkt als Einziger, ist er zu stark?
 - Akzeptanzkriterien:
   - Je Gegner Messung vorher/nachher im PR (Effekt aus gegen an): Effekt ändert Siege oder Verlust spürbar, ohne dass eine Karte unschaffbar wird
