@@ -1731,3 +1731,7 @@ npm test: 1187 grün.
 ### 2026-12-20 · /grillme Weltebenen (orchestrator)
 - Brief `docs/design/briefs/weltebenen.md`, Ideen-Eintrag B-380 (vorschlag). Nur Doku.
 - Entscheidungen: dreistufige Welt (Welten-Ebene, Insel mit Regionen, Fokus-Ansicht), Weiterspielen-Knopf, Specials als Inseln im Meer, Akt 1+2 eine Insel mit Umschalter; kein Scrollen/Zoom; alles zusammen, nur Testserver.
+
+### 2026-12-20 · Brief Weltebenen überarbeitet (orchestrator)
+- Ist-Screenshots (8 Orte, 3 Special-Inseln schon da) und UX/UI-Check des designers (nur Konzept) eingearbeitet. Nur Doku.
+- Entscheidung Mensch: zwei Schritte (Hierarchie jetzt, Welten-Ebene mit Akt 3), Regionen entfallen. Leiste: nur Dauer-Menüs, Specials nur als Inseln.

@@ -1022,12 +1022,12 @@ Freigegeben am 28.11.2026: als B-249 bis B-252 in `docs/BACKLOG.md` (umnummerier
   - Erste Karte (Karawanenrast) spielbar, eine Story-Tafel nimmt das Klopfen auf
 - Nacht-geeignet: nein (neue Karten, Design-Brief)
 
-### B-380: Weltebenen: Welten-Ebene, Insel mit Regionen, Weiterspielen (Brief)
+### B-380: Weltebenen: Hierarchie auf der Weltkarte, Welten-Ebene ab Akt 3 (Brief)
 - Status: vorschlag
 - Aufwand: L
-- Idee: Weltkarte wird dreistufig (gemalte Welten-Ebene mit Landmassen und Specials-Inseln, Insel mit Regionen und Tag/Fluch-Umschalter, Regionsansicht mit Fokus) plus Weiterspielen-Knopf. Löst die Unübersichtlichkeit von Akt 1 und trägt Akt 3 und weitere Welten. Brief: `docs/design/briefs/weltebenen.md`.
+- Idee: Schritt 1: heutige Insel bekommt Hierarchie (kleine Marker, vier Ortszustände, Weiterspielen-Knopf, ein Fortschrittsschild, feste Leiste unten, Gebietsnamen im Land). Schritt 2 mit Akt 3: Welten-Ebene mit mehreren Landmassen. Brief: `docs/design/briefs/weltebenen.md`.
 - Akzeptanzkriterien:
-  - Alle Ebenen ohne Scrollen sichtbar (1280x800, 1920, 844x390, 667x375)
-  - Weiterspielen: 1 Klick zum nächsten Ziel; alte Spielstände laden
-  - Nur Testserver, Mensch entscheidet Live
+  - Alle Ansichten ohne Scrollen (1280x800, 1920x1080, 844x390, 667x375), nichts verdeckt
+  - Nächstes Ziel auf den ersten Blick erkennbar; Weiterspielen: 1 Klick (auch bei allem geschafft)
+  - Alte Spielstände laden; nur Testserver, Mensch entscheidet Live
 - Nacht-geeignet: nein (Design-Brief, neue Ansicht)
