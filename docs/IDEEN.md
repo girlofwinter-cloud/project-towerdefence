@@ -1021,3 +1021,13 @@ Freigegeben am 28.11.2026: als B-249 bis B-252 in `docs/BACKLOG.md` (umnummerier
   - Akt III als neues Gebiet auf der Weltkarte, frei nach dem Sieg am Vulkan
   - Erste Karte (Karawanenrast) spielbar, eine Story-Tafel nimmt das Klopfen auf
 - Nacht-geeignet: nein (neue Karten, Design-Brief)
+
+### B-380: Weltebenen: Welten-Ebene, Insel mit Regionen, Weiterspielen (Brief)
+- Status: vorschlag
+- Aufwand: L
+- Idee: Weltkarte wird dreistufig (gemalte Welten-Ebene mit Landmassen und Specials-Inseln, Insel mit Regionen und Tag/Fluch-Umschalter, Regionsansicht mit Fokus) plus Weiterspielen-Knopf. Löst die Unübersichtlichkeit von Akt 1 und trägt Akt 3 und weitere Welten. Brief: `docs/design/briefs/weltebenen.md`.
+- Akzeptanzkriterien:
+  - Alle Ebenen ohne Scrollen sichtbar (1280x800, 1920, 844x390, 667x375)
+  - Weiterspielen: 1 Klick zum nächsten Ziel; alte Spielstände laden
+  - Nur Testserver, Mensch entscheidet Live
+- Nacht-geeignet: nein (Design-Brief, neue Ansicht)

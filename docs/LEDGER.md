@@ -1727,3 +1727,7 @@ npm test: 1187 grün.
 ### 2026-12-20 · /grillme Akt III (orchestrator)
 - Brief `docs/design/briefs/akt-3.md`, Ideen-Eintrag B-379 (vorschlag). Nur Doku.
 - Entscheidungen: Story "Siegel klopft", nur andere Landschaft, 6 bis 8 Karten, kein Albtraum, keine neue Mechanik, danach Pause.
+
+### 2026-12-20 · /grillme Weltebenen (orchestrator)
+- Brief `docs/design/briefs/weltebenen.md`, Ideen-Eintrag B-380 (vorschlag). Nur Doku.
+- Entscheidungen: dreistufige Welt (Welten-Ebene, Insel mit Regionen, Fokus-Ansicht), Weiterspielen-Knopf, Specials als Inseln im Meer, Akt 1+2 eine Insel mit Umschalter; kein Scrollen/Zoom; alles zusammen, nur Testserver.
