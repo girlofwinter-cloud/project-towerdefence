@@ -1826,3 +1826,8 @@ npm test: 1187 grün.
 - Rolle designer: vier Fassungen (Claude V1 und V1+, Codex V2 und V3), gewählt Codex V3 nach sieben Runden (Schwächen, Animationen, Wolken des Anfangs).
 - Export `docs/design/export/alte-welt/`, Bauvorlage `elemente/Start-Alte-Welt.md`, Index 2l-3; noch kein Einbau.
 - Lehre: Scratchpad wird beim Neustart geleert; Entwürfe sofort sichern (Codex-Stand per Protokoll wiederhergestellt, Claude-Quellen verloren).
+
+### 20.12. Brief Akt III: Nyktar und neue Gegner
+- Rolle orchestrator: /grillme, Brief `briefs/akt-3-nyktar.md`, Idee B-384.
+- Endboss Nyktar (Gott der Nacht, versöhnt), Bote Hermion, 5 neue Gegner, Plünderer entfallen.
+- Nur Doku, kein Code.

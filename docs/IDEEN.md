@@ -1033,3 +1033,13 @@ Freigegeben am 28.11.2026: als B-249 bis B-252 in `docs/BACKLOG.md` (umnummerier
   - Alte Spielstände laden; nur Testserver, Mensch entscheidet Live
 - Nacht-geeignet: nein (Design-Brief, neue Ansicht)
 
+
+### B-384: Akt III: Nyktar und sein Gefolge (5 neue Gegner, Endboss, Story)
+- Status: vorschlag
+- Aufwand: L
+- Idee: Der vergessene Gott der Nacht weckt die Wesen der Alten Welt; je Karte ein neuer Gegner mit kleiner Fähigkeit, Endboss Nyktar, Bote Hermion, versöhnliches Ende. Brief: `docs/design/briefs/akt-3-nyktar.md`.
+- Akzeptanzkriterien:
+  - Alva erklärt jeden neuen Gegner beim ersten Auftritt
+  - Ab Karawanenrast nur Nyktars Gefolge (Schatten-Fußvolk, Schattenläufer)
+  - Nur Testserver, Mensch entscheidet Live und Werte
+- Nacht-geeignet: nein (neue Mechanik)
