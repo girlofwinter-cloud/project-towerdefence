@@ -1755,3 +1755,6 @@ npm test: 1187 grün.
 - B-381 (claude), B-382 (codex), B-383 (claude) von `docs/IDEEN.md` nach `docs/BACKLOG.md`, `offen`, ohne `Nacht: ja`. Reihenfolge 381, 382, 383.
 - B-382 wartet auf B-381 und die Wahl der Alten-Welt-Form durch den Menschen. Nur Doku.
 - Mensch 20.12.: Alte Welt = Entwurf 1 (rund) für B-382. Entwurf 2 entfällt.
+
+## 20.12.2026 – B-381 geteilt
+- B-381 in B-381a (Gerüst, claude, M) und B-381b (Optik, claude, M) geteilt; B-382 (codex) braucht nur B-381a und läuft parallel zu B-381b in eigener Datei. Zustandstests von B-383 nach B-381a vorgezogen. Nur Doku, Aufteilung ungemessen.
