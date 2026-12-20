@@ -1817,3 +1817,7 @@ npm test: 1187 grün.
 ### 20.12. Karte der Welten: Sackgassen-Wege auch dort entfernt
 - Die Weltebene hat eine eigene Kopie der Szene (`welt2-entdeckt.svg`, `welt2-nebel.svg`): dieselben 3 Sandwege ohne Ziel raus (Nachfolge von #463)
 - Reine Optik, `npm test` grün; Bild der Weltebene selbst angesehen
+
+### 20.12. CLAUDE.md: Fixes direkt mergen
+- Neue Zeile in "Arbeitsweise des Orchestrators": Bugfixes und visuelle Fixes mergt der Orchestrator bei grüner CI selbst (Mensch 20.12.)
+- Nur Doku, kein Code
