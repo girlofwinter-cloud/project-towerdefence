@@ -1,6 +1,6 @@
 // B-311c: Weltkarte, reine Ansichtsdaten (ohne DOM, in Node testbar): Zustand je Ort, Lage auf dem Bildschirm, Ort-Tafel.
 // Maße aus WORLD_VIEW (config.js), Bauvorlage docs/design/elemente/Start-Weltkarte.md.
-import { WORLD_ROUTE, WORLD_FREE, WORLD_VIEW, MAPS, MAX_WAVES, maxWavesFor, STAR_LIVES_SHARE, BADGE_TIERS } from './config.js';
+import { WORLD_ROUTE, WORLD_FREE, WORLD_VIEW, SITE_STATES, CONTINUE_LABEL, MAPS, MAX_WAVES, maxWavesFor, STAR_LIVES_SHARE, BADGE_TIERS } from './config.js';
 import { mapProgress, isSiteOpen, nextSite, routeStars, canEnterActTwo, isNightmareUnlocked, nightmareRoute, nextNightmareSite, hasNightmareWin, nightmareProgress, endlessUnlocked, badgeCount, BADGE_MAX, NIGHTMARE_MAP_ORDER, ENDLESS_MAP_ORDER, hasPlayed, hasPlayedAny } from './progress.js';
 import { WORLD_STORY } from './world-story.js';
 import { speakerView } from './story-talk.js';
@@ -169,4 +169,41 @@ export function cardView(progress, id, { allOpen = false, endlessReady = false, 
     endless = { resume: Number.isInteger(runs[id]) && runs[id] > 0 ? runs[id] : 0 };
   }
   return { act, id, name, sub: WORLD_SUB[id] ?? '', stars, status, state, line, open, play: open ? 'Spielen' : 'Gesperrt', nightmare: null, endless };
+}
+
+// B-381a: Ortszustände und Weiterspielen-Ziel der Insel (reine Logik, Brief weltebenen.md).
+// Sterne eines Orts im Akt: Akt I Sterne der Karte, Akt II Abzeichenstufe des Albtraums.
+const siteStars = (progress, id, act) => (act === 2 ? (hasNightmareWin(progress, id) ? Math.max(1, nightmareProgress(progress, id).badge) : 0) : mapProgress(progress, id).stars);
+const actMax = (act) => (act === 2 ? BADGE_TIERS.length : MAX_STARS);
+
+// Hauptweg des Akts in Story-Reihenfolge; Specials und Events zählen nie als Ziel.
+const actRoute = (route, act) => (act === 2 ? nightmareRoute(route) : route.filter((s) => s.type === 'route'));
+
+// Liefert { next, collect, states, mode }. states: Karten-Id -> SITE_STATES-Wert für jeden Ort der Route.
+// next = nächstes Ziel (erster offener Ort ohne Sieg in Routenreihenfolge, auch bei Gabelungen); collect = Ort mit den
+// wenigsten Sternen, erst wenn der Hauptweg geschafft ist (Gleichstand: erster der Route); null bei überall voller Sterne.
+export function siteStates(progress, { allOpen = false, route = WORLD_ROUTE, act = 1 } = {}) {
+  const main = actRoute(route, act);
+  const won = (id) => siteStars(progress, id, act) > 0;
+  const next = act === 2 ? nextNightmareSite(progress, route, allOpen) : nextSite(progress, route, allOpen);
+  const allDone = main.length > 0 && main.every((s) => won(s.map));
+  let collect = null;
+  if (allDone) {
+    const open = (s) => (act === 2 ? isNightmareUnlocked(progress, s.map, route, allOpen) : isSiteOpen(progress, s.map, route, allOpen));
+    const low = main.filter(open).reduce((best, s) => (best && siteStars(progress, best.map, act) <= siteStars(progress, s.map, act) ? best : s), null);
+    if (low && siteStars(progress, low.map, act) < actMax(act)) collect = low.map;
+  }
+  const states = {};
+  for (const s of route) {
+    const id = s.map;
+    states[id] = id === next ? SITE_STATES.next : id === collect ? SITE_STATES.collect
+      : won(id) ? SITE_STATES.done : SITE_STATES.unreached;
+  }
+  return { next, collect, states, mode: next ? 'next' : collect ? 'collect' : 'pick' };
+}
+
+// Weiterspielen: ein Klick zum Ziel. map null = nichts zu glühen, Knopf "Karte wählen".
+export function continueTarget(progress, opts = {}) {
+  const { next, collect, mode } = siteStates(progress, opts);
+  return { map: next ?? collect, mode, label: CONTINUE_LABEL[mode] };
 }

@@ -2056,6 +2056,11 @@ export const TOWER_HINT = {
 };
 // B-311c: Maße der Weltkarte (reine Optik). safe = Szene-Ausschnitt, der immer ganz ins Fenster passt (Mitte = center),
 // yOff = Versatz der viewBox (0 -100 2400 1200). sizes je Gerät: k = Schild-Maßstab, card = Breite der Ort-Tafel (px).
+// B-381a: Weltebenen-Gerüst. Ansichten: 'insel' (Karte einer Welt) und 'welten' (Karte der Welten); aktive Welt vorerst nur das Lindenreich.
+export const WORLD_LEVELS = { views: ['insel', 'welten'], defaultView: 'insel', defaultWorld: 'lindenreich' };
+// Ortszustände auf der Insel und Texte des Weiterspielen-Ziels (UI-Text)
+export const SITE_STATES = { unreached: 'unerreicht', next: 'naechstes-ziel', done: 'geschafft', collect: 'sterne-sammeln' };
+export const CONTINUE_LABEL = { next: 'Weiterspielen', collect: 'Sterne sammeln', pick: 'Karte wählen' };
 export const WORLD_VIEW = {
   safe: [1600, 1000], center: [1200, 500], yOff: 100,
   plateHalf: 76, // halbe Schildbreite bei k = 1, für keepPlate

@@ -631,3 +631,113 @@ test('Akt I: Ort-Tafel hat auch mit allOpen keinen Albtraum-Knopf und keine Abze
   assert.equal(card.nightmare, null);
   assert.doesNotMatch(worldCardHtml(card), /world-nightmare|wc-goals-badges/);
 });
+
+// ---------- B-381a: Ortszustände, nächstes Ziel, Weiterspielen, Weltzustand ----------
+import { siteStates, continueTarget } from '../src/world-view.js';
+import { createWorldState, getWorldView, setWorldView, getActiveWorld, setActiveWorld, worldState } from '../src/screens.js';
+import { SITE_STATES, CONTINUE_LABEL } from '../src/config.js';
+
+const MAIN_IDS = WORLD_ROUTE.filter((s) => s.type === 'route').map((s) => s.map);
+const wonProgress = (stars) => ({ maps: Object.fromEntries(Object.entries(stars).map(([id, n]) => [id, { bestWave: 20, stars: n }])) });
+const allStars = (n) => wonProgress(Object.fromEntries(WORLD_ROUTE.map((s) => [s.map, n])));
+
+test('Ortszustände: nichts gewonnen, erster Ort ist das Ziel', () => {
+  const v = siteStates(emptyProgress());
+  assert.equal(v.next, MAIN_IDS[0]);
+  assert.equal(v.states[MAIN_IDS[0]], SITE_STATES.next);
+  for (const id of MAIN_IDS.slice(1)) assert.equal(v.states[id], SITE_STATES.unreached);
+  assert.equal(v.mode, 'next');
+  assert.equal(continueTarget(emptyProgress()).label, CONTINUE_LABEL.next);
+});
+
+test('Ortszustände: Zwischenstand, Specials und Event nie Ziel', () => {
+  const p = wonProgress({ [MAIN_IDS[0]]: 1, [MAIN_IDS[1]]: 2, [MAIN_IDS[2]]: 3 }); // öffnet das erste Special
+  const v = siteStates(p);
+  assert.equal(v.next, MAIN_IDS[3]);
+  assert.equal(v.states[MAIN_IDS[0]], SITE_STATES.done);
+  assert.equal(v.states[MAIN_IDS[3]], SITE_STATES.next);
+  for (const s of WORLD_ROUTE.filter((x) => x.type !== 'route')) assert.notEqual(v.states[s.map], SITE_STATES.next);
+  assert.equal(Object.values(v.states).filter((x) => x === SITE_STATES.next).length, 1);
+});
+
+test('Ortszustände: ein Special mit Stern bleibt geschafft, wird aber nie Ziel', () => {
+  const special = WORLD_ROUTE.find((s) => s.type === 'special').map;
+  const v = siteStates(wonProgress({ [special]: 3 }));
+  assert.equal(v.states[special], SITE_STATES.done);
+  assert.equal(v.next, MAIN_IDS[0]);
+});
+
+test('Ortszustände: alles geschafft führt zu Sterne sammeln beim Ort mit den wenigsten Sternen', () => {
+  const stars = Object.fromEntries(MAIN_IDS.map((id) => [id, 3]));
+  stars[MAIN_IDS[2]] = 1;
+  stars[MAIN_IDS[4]] = 1; // Gleichstand: erster der Route gewinnt
+  const v = siteStates(wonProgress(stars));
+  assert.equal(v.next, null);
+  assert.equal(v.collect, MAIN_IDS[2]);
+  assert.equal(v.states[MAIN_IDS[2]], SITE_STATES.collect);
+  assert.equal(v.states[MAIN_IDS[4]], SITE_STATES.done);
+  assert.deepEqual(continueTarget(wonProgress(stars)), { map: MAIN_IDS[2], mode: 'collect', label: CONTINUE_LABEL.collect });
+});
+
+test('Ortszustände: überall 3 Sterne, kein Glühen, Knopf Karte wählen', () => {
+  const v = siteStates(allStars(3));
+  assert.equal(v.next, null);
+  assert.equal(v.collect, null);
+  assert.ok(Object.values(v.states).every((x) => x === SITE_STATES.done));
+  assert.deepEqual(continueTarget(allStars(3)), { map: null, mode: 'pick', label: CONTINUE_LABEL.pick });
+});
+
+test('Ortszustände: Gabelungen, Routenreihenfolge ist feste Priorität', () => {
+  const route = [
+    { map: 'meadow', type: 'route' }, { map: 'ice', type: 'route' }, { map: 'volcano', type: 'route' },
+    { map: 'graveyard', type: 'route' }, { map: 'xmas', type: 'event' },
+  ];
+  // Eis und Friedhof tragen schon einen Stern (zweite Spur), Wiese und Vulkan sind offen und ohne Sieg
+  const p = wonProgress({ ice: 1, graveyard: 1 });
+  const v = siteStates(p, { route });
+  assert.equal(v.next, 'meadow');
+  assert.equal(v.states.volcano, SITE_STATES.unreached);
+  assert.equal(v.states.ice, SITE_STATES.done);
+  // Wiese gewonnen: nun ist Vulkan offen und das nächste Ziel (nicht Eis, nicht Friedhof)
+  const v2 = siteStates(wonProgress({ meadow: 1, ice: 1, graveyard: 1 }), { route });
+  assert.equal(v2.next, 'volcano');
+  assert.equal(Object.values(v2.states).filter((x) => x === SITE_STATES.next).length, 1);
+});
+
+test('Ortszustände: allOpen setzt kein Ziel auf Specials', () => {
+  const v = siteStates(emptyProgress(), { allOpen: true });
+  assert.equal(v.next, MAIN_IDS[0]);
+});
+
+test('Ortszustände: alte Spielstände ohne neue Felder laden', () => {
+  const old = { maps: { meadow: { bestWave: 20, stars: 2 } }, lastMap: 'meadow' }; // kein actTwoSeen, keine Abzeichen
+  const v = siteStates(old);
+  assert.equal(v.states.meadow, SITE_STATES.done);
+  assert.equal(v.next, MAIN_IDS[1]);
+  assert.doesNotThrow(() => siteStates(old, { act: 2 }));
+  assert.equal(siteStates(old, { act: 2 }).next, null); // Akt II noch nicht betreten
+  assert.equal(siteStates({ ...old, actTwoSeen: true }, { act: 2 }).next, nightmareRoute(WORLD_ROUTE)[0].map);
+});
+
+test('Weltzustand: Ansicht und aktive Welt', () => {
+  const st = createWorldState();
+  assert.deepEqual(st.get(), { view: 'insel', world: 'lindenreich' });
+  const seen = [];
+  const off = st.onChange((s) => seen.push(s.view));
+  assert.equal(st.setView('welten'), true);
+  assert.equal(st.setView('welten'), false);
+  assert.equal(st.setView('unbekannt'), false);
+  assert.equal(st.getView(), 'welten');
+  assert.equal(st.setWorld('alte-welt'), true);
+  assert.equal(st.getWorld(), 'alte-welt');
+  off();
+  st.setView('insel');
+  assert.deepEqual(seen, ['welten', 'welten']); // Ansichts- und Weltwechsel melden je einmal
+  // gemeinsamer Zustand für die UI
+  setWorldView('welten');
+  assert.equal(getWorldView(), 'welten');
+  setWorldView('insel');
+  assert.equal(getWorldView(), 'insel');
+  assert.equal(getActiveWorld(), worldState.getWorld());
+  assert.equal(setActiveWorld(getActiveWorld()), false);
+});

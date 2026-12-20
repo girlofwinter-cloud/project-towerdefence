@@ -1,7 +1,7 @@
 // Startbildschirm mit Kartenkarten und Spielende-Plakette (Stil 1, C5).
 // Reine Funktionen (mapCards, endView, starSvg) sind in Node testbar; mountStartScreen braucht das DOM
 // und wird nur von main.js aufgerufen. Fortschritt wird hier nur gelesen, nie gespeichert.
-import { MAPS, MAX_WAVES, maxWavesFor, ENDLESS, STAR_LIVES_SHARE, START_LIVES, VIEW_WIDTH, VIEW_HEIGHT, FRAME_MARGIN, XMAS_PROMO, BADGE_TIERS, GOLD_CONDITIONS, COSMETICS, TOWER_TYPES, DAILY_REWARDS, DAILY_BADGE_NAMES, PENNANT_COLORS } from './config.js';
+import { WORLD_LEVELS, MAPS, MAX_WAVES, maxWavesFor, ENDLESS, STAR_LIVES_SHARE, START_LIVES, VIEW_WIDTH, VIEW_HEIGHT, FRAME_MARGIN, XMAS_PROMO, BADGE_TIERS, GOLD_CONDITIONS, COSMETICS, TOWER_TYPES, DAILY_REWARDS, DAILY_BADGE_NAMES, PENNANT_COLORS } from './config.js';
 import { skinSet } from './skins.js';
 import { xmasPromoState, xmasDefsHtml, xmasShelfHtml, xmasPillHtml, xmasRibbonHtml, xmasRowLabel, XMAS_MEDAL_SVG } from './xmas-promo.js'; // B-306
 import { NM_WOOD_OF_MAP } from './nm-wood.js';
@@ -309,6 +309,14 @@ export function mountStartScreen(root, opts) {
   const nmCounter = root.querySelector('.world-nm');
   const back = root.querySelector('.start-back'); // nur sichtbar, wenn die Karte aus einem Spiel heraus geöffnet wurde
   back?.addEventListener('click', () => close());
+  // B-381a: Leistenknopf "Karte der Welten" und leere Platzhalteransicht; Zustand liegt in worldState
+  const worldsBtn = root.querySelector('.worlds-open');
+  const worldsEl = root.querySelector('#worlds-view');
+  const worldsBack = root.querySelector('.worlds-back');
+  const syncLevel = () => { if (worldsEl) worldsEl.hidden = getWorldView() !== 'welten'; };
+  worldsBtn?.addEventListener('click', () => setWorldView('welten'));
+  worldsBack?.addEventListener('click', () => setWorldView('insel'));
+  worldState.onChange(syncLevel);
   const media = (q) => window.matchMedia?.(q);
   const stillQuery = media('(prefers-reduced-motion: reduce)');
   const open = !!(opts.allOpen || opts.mapsOpen); // Testseite bzw. Code-Schalter
@@ -548,6 +556,8 @@ export function mountStartScreen(root, opts) {
   // atShelf: aus dem Spiel nur die Karte zeigen (Home-Knopf); sonst liegt vom Spielende her gleich die Tafel des Orts offen
   function show(canClose = false, { atShelf = false } = {}) {
     closable = canClose;
+    setWorldView(WORLD_LEVELS.defaultView); // Start immer auf der Insel
+    syncLevel();
     if (back) back.hidden = !canClose;
     progress = opts.getProgress();
     act = opts.currentMode?.() === 'nightmare' && canEnterActTwo(progress, open) ? 2 : 1;
@@ -848,3 +858,34 @@ export function mountCosmeticsMenu(root, opts) {
   }
   return { open, close, handleKey, isOpen: () => !root.hidden, refresh: () => { if (!root.hidden) build(); } };
 }
+
+// ---------- B-381a: Weltzustand (aktive Welt, Ansicht Insel/Welten-Ebene) ----------
+// Kleine Schnittstelle für die Optik (B-381b) und die Welten-Ebene (B-382); reiner Zustand ohne DOM.
+export function createWorldState({ view = WORLD_LEVELS.defaultView, world = WORLD_LEVELS.defaultWorld } = {}) {
+  let current = { view: WORLD_LEVELS.views.includes(view) ? view : WORLD_LEVELS.defaultView, world };
+  const listeners = new Set();
+  const emit = () => listeners.forEach((fn) => fn({ ...current }));
+  return {
+    get: () => ({ ...current }),
+    getView: () => current.view,
+    setView(v) {
+      if (!WORLD_LEVELS.views.includes(v) || v === current.view) return false;
+      current = { ...current, view: v };
+      emit();
+      return true;
+    },
+    getWorld: () => current.world,
+    setWorld(id) {
+      if (!id || id === current.world) return false;
+      current = { ...current, world: id };
+      emit();
+      return true;
+    },
+    onChange(fn) { listeners.add(fn); return () => listeners.delete(fn); },
+  };
+}
+export const worldState = createWorldState();
+export const getWorldView = () => worldState.getView();
+export const setWorldView = (v) => worldState.setView(v);
+export const getActiveWorld = () => worldState.getWorld();
+export const setActiveWorld = (id) => worldState.setWorld(id);

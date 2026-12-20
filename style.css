@@ -688,7 +688,7 @@ body.mode-nightmare #menu-maps { background: linear-gradient(var(--night-card-a)
 #start-screen.shelf .badge-count { width: auto; height: 48px; padding: 0 16px 0 10px; font-size: 22px; }
 #start-screen.shelf .badge-count > svg { width: 24px; height: 24px; }
 /* Desktop: „Aussehen“, „Zurück zum Spiel“ und Ton/Hilfe 14 px über dem Rand, unter den Konsolen (Brett höchstens bei h - 160) */
-#start-screen.shelf .start-head :is(.cos-open, .start-back) { bottom: 14px; }
+#start-screen.shelf .start-head :is(.cos-open, .worlds-open, .start-back) { bottom: 14px; }
 
  /* wie im Albtraum */
 .bm-medal { position: absolute; left: -10px; top: -10px; z-index: 1; width: 30px; height: 30px; pointer-events: none; transition: transform .15s; }
@@ -1086,8 +1086,8 @@ body.fs-gate #rotate-hint { display: grid; }
   .badge-count { width: 172px; height: 42px; padding: 0 10px 0 4px; gap: 6px; font-size: 20px; border-radius: 21px; } .badge-count > svg { width: 32px; height: 32px; }
 
   /* „Aussehen“ und „Zurück zum Spiel“ rund 44 im Kopf, nur Zeichen (Name bleibt als Text für Vorleser) */
-  .start-head :is(.cos-open, .start-back) { position: static; flex: none; width: 44px; height: 44px; min-height: 44px; padding: 0; border-radius: 50%; font-size: 0; gap: 0; justify-content: center; }
-  .start-head :is(.cos-open, .start-back) svg { width: 28px; height: 28px; }
+  .start-head :is(.cos-open, .worlds-open, .start-back) { position: static; flex: none; width: 44px; height: 44px; min-height: 44px; padding: 0; border-radius: 50%; font-size: 0; gap: 0; justify-content: center; }
+  .start-head :is(.cos-open, .worlds-open, .start-back) svg { width: 28px; height: 28px; }
   .start-back .back-ico { display: block; }
   
   /* B-192 Handy quer: Medaille 132 links bei (44, 56), darunter der Band-Text; Plakette rechts ab x 224, 600 breit (höchstens 100vw - 244) */
@@ -1201,7 +1201,7 @@ body.fs-gate #rotate-hint { display: grid; }
 @media (orientation: landscape) and (max-height: 369.98px) { #start-screen.shelf .start-titles { padding: 0 12px; } #start-screen.shelf .start-title { font-size: 20px; } }
 /* B-284: Startbildschirm im Albtraum (Regal und Buch offen): alle Knöpfe violett wie „Zurück zum Regal“ (night-card-a -> night-card-b);
    das Register „Normal“ bleibt Holz/Gold, das HUD im Spiel bleibt unverändert */
-#start-screen.nightmare .start-head :is(.cos-open, .start-back),
+#start-screen.nightmare .start-head :is(.cos-open, .worlds-open, .start-back),
 body.on-start:has(#start-screen.nightmare:not([hidden])) .top-buttons .rb { background: linear-gradient(var(--night-card-a), var(--night-card-b)); }
 
 /* ---------- B-306: Weihnachts-Start-Promo, Variante A (Bauvorlagen Start-Weihnachts-Regal / -Kartenhinweis; xmas-promo.js) ----------
@@ -1302,7 +1302,7 @@ body.on-start:has(#start-screen.nightmare:not([hidden])) .top-buttons .rb { back
 #start-screen .start-head .start-titles { flex: none; display: flex; flex-direction: column; justify-content: center; height: var(--w-bar); box-sizing: border-box; padding: 0 calc(14px * var(--w-k)); }
 #start-screen .start-title { font-size: calc(20px * var(--w-k)); line-height: 1.05; text-shadow: none; }
 #start-screen .start-sub { margin: 0; font: max(11px, calc(13px * var(--w-k)))/1.1 var(--display); color: #ffe27a; }
-#start-screen .start-head :is(.cos-open, .start-back) { position: static; flex: none; width: auto; height: var(--w-rb); min-width: var(--w-rb); padding: 0 14px; border-radius: 999px; font-size: 17px; gap: 6px; }
+#start-screen .start-head :is(.cos-open, .worlds-open, .start-back) { position: static; flex: none; width: auto; height: var(--w-rb); min-width: var(--w-rb); padding: 0 14px; border-radius: 999px; font-size: 17px; gap: 6px; }
 #start-screen .start-head .start-back[hidden] { display: none; }
 /* B-325: „Zurück zum Spiel“ war ein leerer Kreis. Jetzt golden mit Pfeil und Text unten in der Mitte
    (oben liegt das Akt-Banner), statt des Hinweises; kleine Ansichten: runder Pfeil oben links. */
@@ -1316,8 +1316,8 @@ body.on-start:has(#start-screen.nightmare:not([hidden])) .top-buttons .rb { back
   #start-screen:has(.start-back:not([hidden])) .world-hint { display: none; }
 }
 #start-screen:is([data-size="quer"], [data-size="klein"]) .start-titles { display: none; }
-#start-screen:is([data-size="quer"], [data-size="klein"]) .cos-open { width: var(--w-rb); padding: 0; }
-#start-screen:is([data-size="quer"], [data-size="klein"]) .cos-open .wt { display: none; }
+#start-screen:is([data-size="quer"], [data-size="klein"]) :is(.cos-open, .worlds-open) { width: var(--w-rb); padding: 0; }
+#start-screen:is([data-size="quer"], [data-size="klein"]) :is(.cos-open, .worlds-open) .wt { display: none; }
 .world-score { position: absolute; right: var(--w-pad); top: var(--w-pad); display: flex; flex-direction: column; align-items: flex-end; gap: 6px; pointer-events: none; }
 #start-screen .world-score :is(.badge-count.badge-count, .world-nm, .world-daily) { display: flex; align-items: center; gap: calc(6px * var(--w-k)); width: auto; height: max(40px, var(--w-bar)); box-sizing: border-box; margin: 0;
   padding: 0 calc(14px * var(--w-k)); border-radius: 999px; font: var(--w-stars)/1 var(--display); color: var(--cream); white-space: nowrap; }
@@ -1398,10 +1398,10 @@ body.on-start .help-pop { top: auto; right: auto; left: 0; bottom: 58px; }
 .world-acts button { min-width: 52px; height: max(44px, calc(var(--w-rb) - 6px)); padding: 0 8px; border: 0; border-radius: 999px; background: transparent; color: var(--cream); font: 15px/1 var(--display); white-space: nowrap; cursor: pointer; }
 .world-acts button[aria-checked="true"] { background: linear-gradient(var(--gold-btn-a), var(--gold-btn-b)); color: var(--ink); }
 .act2 .world-acts button[aria-checked="true"] { background: linear-gradient(var(--nightmare-btn-a), var(--nightmare-btn-b)); color: var(--cream); }
-@media (max-width: 1199.98px) { #start-screen .cos-open { width: var(--w-rb); padding: 0; } #start-screen .cos-open .wt { display: none; } }
+@media (max-width: 1199.98px) { #start-screen :is(.cos-open, .worlds-open) { width: var(--w-rb); padding: 0; } #start-screen :is(.cos-open, .worlds-open) .wt { display: none; } }
 /* Akt II: Nachtfarben (Bauvorlage: nm-wood, nm-paper, violettes Band) */
 #start-screen.act2 { background: #4b5878; }
-#start-screen.act2 .start-head :is(.start-titles, .cos-open, .start-back), #start-screen.act2 .world-score .badge-count, .act2 .wp-plate { background: linear-gradient(#5e4e66, #30263a); color: var(--cream); }
+#start-screen.act2 .start-head :is(.start-titles, .cos-open, .worlds-open, .start-back), #start-screen.act2 .world-score .badge-count, .act2 .wp-plate { background: linear-gradient(#5e4e66, #30263a); color: var(--cream); }
 /* Reine Anzeigen (Sterne, Medaillen, Tagessiegel) sehen nicht aus wie Knöpfe: flach, halbdurchsichtig, ohne Holz-Kante und Schlagschatten.
    Anklickbar bleiben nur die erhabenen Holz-Knöpfe (.wbtn, Aussehen, Gegnerbuch). */
 #start-screen .world-score.world-score :is(.badge-count, .world-nm, .world-daily) {
@@ -1733,3 +1733,8 @@ body.tut-aktiv #message { display: none; }
 
 .cos-row.daily .cos-text { min-width: 0; flex: 1; }
 .cos-row.daily:has(.cos-pens) .cos-state { display: none; } /* Schalter zeigt den Zustand, Platz für vier Farbknöpfe */
+
+/* B-381a: leere Platzhalteransicht "Karte der Welten" (Inhalt kommt mit B-382); Knopf mindestens 44 px */
+.worlds-view { position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: #2b1a10ee; color: var(--cream); text-align: center; }
+.worlds-view[hidden] { display: none; }
+.worlds-view .worlds-back { min-height: 44px; min-width: 44px; padding: 0 22px; }
