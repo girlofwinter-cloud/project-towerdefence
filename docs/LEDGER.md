@@ -1705,3 +1705,6 @@ npm test: 1187 grün.
 - Totengräber auf mine, ice, volcano, pirates, fork (`NEW_ENEMY_WAVES.digger.maps`), je 3 `graveMounds` laut Bauvorlage; Grabstellen aus den zehn SVGs (`src/grave-figures.js`, Zustände closed/digging/open, Normal und Albtraum), Klumpenfarben je Karte (`ENEMY_STYLE.digger.mounds`). Friedhof unverändert.
 - Mine: `lanes: { digger: 0 }`, weil die rechte Grabstelle nur auf dem Hauptweg liegt. Test "Feste Seiten" (fork) zählt Totengräber-Skelette (`summoned`) nicht mehr mit; Test "nur graveyard" kennt die sechs Karten. Beides durch den Einbau bedingt, Mensch bitte prüfen.
 - `npm test` 1225 grün, e2e 208 grün. Balancing ungemessen (Dosierung wie Friedhof), nur Testserver.
+
+## 2026-12-20 · B-362 ins Archiv (orchestrator)
+- B-362 (Stufe 3 mit Pfadwahl, PR #421 gemergt) von `docs/BACKLOG.md` nach `docs/archiv/BACKLOG-fertig.md` verschoben, Status fertig. Nur Doku, keine Tests nötig.
