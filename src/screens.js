@@ -468,7 +468,7 @@ export function mountStartScreen(root, opts) {
     root.dataset.size = layout.size;
     const F = layout.frame;
     for (const [name, v] of Object.entries({ pad: C.pad, rb: C.rb, bar: C.bar, stars: C.stars, ribbon: C.ribbon, ribbonfont: C.ribbonFont, k: layout.k,
-      frame: F.rahmen, leiste: F.leiste, btn: layout.compact ? F.leiste : F.leiste - 8 })) {
+      frame: F.rahmen, leiste: F.leiste, luecke: F.luecke, btn: layout.compact ? F.leiste : F.leiste - 8 })) {
       st.setProperty(`--w-${name}`, name === 'k' ? String(v) : `${v}px`);
     }
     drawWorldBase(base.getContext('2d'), layout, world, dpr);

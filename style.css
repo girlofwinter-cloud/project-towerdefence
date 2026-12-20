@@ -1746,6 +1746,8 @@ body.tut-aktiv #message { display: none; }
   display: flex; align-items: center; gap: 6px; padding: 0 6px; border: 3px solid var(--ink); border-radius: 14px; background: linear-gradient(var(--wood-a), var(--wood-b));
   box-shadow: inset 0 2px 0 rgba(255,220,160,.5); }
 #start-screen:is([data-size="quer"], [data-size="klein"]) .world-bar { gap: 2px; padding: 0; border: 0; border-radius: 0; box-shadow: none; }
+/* Wie die Karte der Welten: Leiste über die ganze Breite am unteren Rand, Rahmen endet darüber (nur Desktop; Handy behält den 4-px-Rand) */
+#start-screen:not([data-size="quer"], [data-size="klein"]) .world-bar { left: 0; right: 0; bottom: 0; height: calc(var(--w-leiste) + var(--w-luecke)); padding: var(--w-luecke) var(--w-frame) 0; border: 0; border-radius: 0; box-shadow: none; }
 #start-screen.act2 .world-bar { background: linear-gradient(#3b2f4a, #241b30); }
 #start-screen .world-bar .wb-tools { display: flex; align-items: center; gap: inherit; min-width: 0; }
 #start-screen .world-bar .wb-go { display: flex; align-items: center; gap: 8px; margin-left: auto; }
@@ -1781,6 +1783,8 @@ body.tut-aktiv #message { display: none; }
 #start-screen:is([data-size="quer"], [data-size="klein"]) .world-place:not(.next, .ty-special, .ty-event) .wp-name { display: none; }
 #start-screen:is([data-size="quer"], [data-size="klein"]) .world-place:not(.ty-special, .ty-event) .wp-tag { display: none; }
 .world-place.site-geschafft .wp-plate { background: linear-gradient(var(--paper-a), var(--paper-b)); }
+.world-place.ev.site-geschafft .wp-plate { background: linear-gradient(#e8604e, #a82a1e); } /* Event-Schild bleibt rot, sonst steht helle Schrift auf Papier */
+.act2 .world-place.ev.site-geschafft .wp-plate { background: linear-gradient(#5e4e66, #30263a); }
 @media (prefers-reduced-motion: reduce) { .wp-bubble, .wp-ring.collect { animation: none; } }
 /* B-381b: Die Leiste nimmt unten Platz; Handy-Tafel etwas dichter, damit sie ohne Scrollen über der Leiste passt */
 #start-screen:is([data-size="quer"], [data-size="klein"]) #world-card { padding: 4px 12px; }

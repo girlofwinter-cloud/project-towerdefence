@@ -177,15 +177,17 @@ export function drawWorldFrame(ctx, L, dpr = 1, night = false) {
     ctx.save();
     ctx.translate(x, y);
     ctx.scale(f, f);
+    ctx.translate(-vb[0], -vb[1]); // erst verschieben, dann klippen: sonst sitzt der Ausschnitt der Kanten-Kacheln um vb[0] daneben (Lücke hinter der Ecke)
     ctx.beginPath();
     ctx.rect(vb[0] - 0.5, vb[1] - 0.5, vb[2] + 1, vb[3] + 1);
     ctx.clip();
-    ctx.translate(-vb[0], -vb[1]);
     drawElements(ctx, a.frame);
     ctx.restore();
   };
   const E = T.ecke * f;
-  const side = [[1, 1, 0, 0], [-1, 1, L.w, 0], [1, -1, 0, L.h], [-1, -1, L.w, L.h]];
+  // wie die Karte der Welten: der Rahmen umschließt nur die Karte, darunter läuft die Leiste über die volle Breite
+  const H = L.h - L.frame.leiste - L.frame.luecke;
+  const side = [[1, 1, 0, 0], [-1, 1, L.w, 0], [1, -1, 0, H], [-1, -1, L.w, H]];
   for (const [sx, sy, ox, oy] of side) {
     ctx.save();
     ctx.setTransform(sx * dpr, 0, 0, sy * dpr, ox * dpr, oy * dpr);
@@ -193,7 +195,7 @@ export function drawWorldFrame(ctx, L, dpr = 1, night = false) {
     const step = (R.kanteH[2]) * f;
     for (let x = E; x < L.w / 2 + step; x += step) tile(R.kanteH, x, 0);
     const stepV = R.kanteV[3] * f;
-    for (let y = E; y < L.h / 2 + stepV; y += stepV) tile(R.kanteV, 0, y);
+    for (let y = E; y < H / 2 + stepV; y += stepV) tile(R.kanteV, 0, y);
     ctx.restore();
   }
   if (night) {
