@@ -95,6 +95,8 @@ Erledigte Einträge (`fertig`) liegen in `docs/archiv/BACKLOG-fertig.md`.
 ### B-371: Pfad A und B bei Stufe 3 angleichen (Messung 20.12., Entscheidung Mensch offen)
 - Status: offen
 - Aufwand: M
+- Nacht: ja
+- Freigabe: Mensch 20.12. (ausdrücklich, auch Balancing-Werte in config.js; Messung vorher/nachher im PR, PR mergt nur der Mensch. B-371 erst nach B-372 bis B-374 bauen; fehlt eines davon noch, nur das Fertige messen und im Bericht melden.)
 - Idee: Schwacher Spieler (ohne Fähigkeiten, 10 Karten × 3 Seeds, Skript, ungemessen als Spieltest): Pfad A überall 12/30 Siege, Pfad B überall 25/30. Wer auf Stufe 3 A wählt, spielt klar schwächer. A anheben oder B zurücknehmen, damit beide eine echte Wahl sind. Zuerst B-372 bis B-374, dann hier den Rest messen.
 - Akzeptanzkriterien:
   - Messung mit dem Skript vorher/nachher im PR (Siege A überall, B überall, je Turm B allein); Ziel: Abstand A zu B klein, kein Turm mit B allein deutlich über den anderen
@@ -124,6 +126,8 @@ Erledigte Einträge (`fertig`) liegen in `docs/archiv/BACKLOG-fertig.md`.
 ### B-374: Scharfschütze bekommt eine eigene Rolle (Mechanik, Mensch entscheidet)
 - Status: offen
 - Aufwand: M
+- Nacht: ja
+- Freigabe: Mensch 20.12. (ausdrücklich, auch Balancing-Werte in config.js; Messung vorher/nachher im PR, PR mergt nur der Mensch. B-374 ist eine neue Mechanik: Nachtlauf setzt ersatzweise `/grillme` durch Entscheidungen aus `GESCHMACK.md` (Brief in `docs/design/briefs/`), Umsetzung nur nach Wahl des Menschen.)
 - Idee: Ohne Scharfschütze gewinnt das Skript öfter (15/30 gegen 12/30 mit) und auf 9 von 11 Karten gleich. Rolle suchen, z. B. mehr Schaden gegen Troll und Boss (Troll verursacht 132 von rund 184 Lebensverlusten), eventuell Boss-Eigenschaft (Schild nur für Scharfschütze durchschlagbar). Vorher `/grillme`, da neue Mechanik.
 - Akzeptanzkriterien:
   - Brief in `docs/design/briefs/` nach `/grillme`

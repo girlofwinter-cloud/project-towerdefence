@@ -1717,4 +1717,4 @@ npm test: 1187 grün.
 - Sim über 11 Karten, schwacher und starker Spieler, 3 Seeds; Pfad B überall 25/30 Siege gegen A 12/30; Troll = 132 von ca. 184 Lebensverlusten
 - Backlog B-371 bis B-374 angelegt (Pfade angleichen, Giftmeister, Kettenblitz, Scharfschütze); Code unverändert
 - Effekt-Messung Sondergegner (Effekt aus gegen an): nur Schamane wirkt; Backlog B-375 angelegt, Code unverändert
-- Nacht: ja für B-372, B-373, B-375 (Mensch 20.12., ausdrückliche Freigabe auch für Balancing-Werte); B-371 hängt von diesen ab, B-374 braucht erst /grillme
+- Nacht: ja für B-372, B-373, B-375 (Mensch 20.12., ausdrückliche Freigabe auch für Balancing-Werte); B-371 und B-374 auf Wunsch ebenfalls (Mensch 20.12.), mit Hinweisen im Eintrag
