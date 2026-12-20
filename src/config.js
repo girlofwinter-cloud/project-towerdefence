@@ -906,6 +906,7 @@ export const DRAFT_MAPS = {
     obstacles: [
       [9, 11], [10, 11], [11, 11], [9, 12], [10, 12], // Oase
       [13, 7], [14, 6], [14, 7], [15, 6], [15, 7], [13, 8], [14, 8], [15, 8], [16, 8], // Steinhand
+      [14, 5], [15, 5], // Fingerspitzen der Steinhand (Mensch 20.12.)
       [0, 5], [1, 5], [0, 6], [1, 6], // Karawanenlager
       [5, 4], [5, 5], // Felsbogen
       [19, 8], [19, 9], // Obelisk
