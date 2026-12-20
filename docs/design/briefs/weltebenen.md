@@ -45,3 +45,11 @@ Die Insel ist nur ein Teil der Welt; was dahinter liegt, liegt im Nebel und wird
 
 ## Nächster Schritt
 Später auf Zuruf: `/design` mit diesem Brief (Zielbild Welten-Ebene, Insel mit Regionen, Regionsansicht; Desktop und Handy), dann Backlog-Freigabe.
+
+## Inspiration (Mensch 20.12.): Kingdom-Rush-Weltkarte
+Nur Niveau- und Prinzip-Referenz, kein Nachbau (Marke, eigene Formen). Was daraus übernommen werden kann:
+- Orte sind kleine Fähnchen/Marker auf ruhiger Landschaft, keine großen Plaketten; nur der nächste Ort trägt einen großen "Hier geht's los"-Hinweis (Sprechblase, Glühen) → passt zu Fokus + Weiterspielen.
+- Regionsnamen als geschwungene Schrift direkt ins Land gemalt (Gebirge, Wald, Meer) → Orientierung ohne Beschriftungskästen; passt zu den Regionen der Insel.
+- Gesamtfortschritt als ein Zähler (Sterne x/y) in einem Schild am Rand.
+- Kartenfläche bleibt ruhig und tonig, Menü-Knöpfe sitzen in einer Leiste am unteren Rand (Specials, Aussehen, Erfolge dort statt im Land).
+- Hinweis zur Lage: Dort liegt alles auf einer Seite; bei uns lösen Welten-Ebene und Regionen, was dort nur Weltgröße begrenzt.
