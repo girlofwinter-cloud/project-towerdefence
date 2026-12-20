@@ -1321,8 +1321,13 @@ body.on-start:has(#start-screen.nightmare:not([hidden])) .top-buttons .rb { back
 .world-score { position: absolute; right: var(--w-pad); top: var(--w-pad); display: flex; flex-direction: column; align-items: flex-end; gap: 6px; pointer-events: none; }
 #start-screen .world-score :is(.badge-count.badge-count, .world-nm, .world-daily) { display: flex; align-items: center; gap: calc(6px * var(--w-k)); width: auto; height: max(40px, var(--w-bar)); box-sizing: border-box; margin: 0;
   padding: 0 calc(14px * var(--w-k)); border-radius: 999px; font: var(--w-stars)/1 var(--display); color: var(--cream); white-space: nowrap; }
-#start-screen .world-score :is(.world-nm, .world-daily) { height: 34px; font-size: 15px; }
-#start-screen .world-score .world-daily { background: var(--ink); }
+#start-screen .world-score .world-nm { height: 34px; font-size: 15px; }
+#start-screen .world-score .world-daily { height: 44px; min-height: 44px; font-size: 15px; }
+#start-screen .world-score .world-daily { background: var(--ink); border: 0; pointer-events: auto; cursor: pointer; }
+#start-screen .world-score .world-daily .dc-chip-n { font-size: 18px; color: var(--gold-btn-a); }
+#start-screen .world-score .world-daily.todo { animation: dc-chip-pulse 1.8s ease-in-out infinite; }
+@keyframes dc-chip-pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(255, 210, 90, 0); } 50% { box-shadow: 0 0 0 5px rgba(255, 210, 90, .55); } }
+@media (prefers-reduced-motion: reduce) { #start-screen .world-score .world-daily.todo { animation: none; box-shadow: 0 0 0 3px rgba(255, 210, 90, .7); } }
 #start-screen .world-score .world-daily svg { width: 24px; height: 24px; }
 #daily-card .dc-rule { margin: 0 0 6px; font-size: 14px; font-weight: 700; color: var(--quest-progress); }
 #start-screen .world-score .world-nm[hidden] { display: none; }
@@ -1385,9 +1390,8 @@ body.on-start .help-pop { top: auto; right: auto; left: 0; bottom: 58px; }
 @media (prefers-reduced-motion: reduce) { .wp-ring.next { animation: none; } .wp-plate { transition: none; } }
 :is(#start-screen[data-size="quer"], #start-screen[data-size="klein"]) .world-score { flex-direction: row; }
 /* Handy quer: nur das Siegel (Stand und Regel im Tooltip und in der Karte), damit der Kopf nicht ins Banner ragt */
-:is(#start-screen[data-size="quer"], #start-screen[data-size="klein"]) .world-score .world-daily { padding: 0 5px; }
-:is(#start-screen[data-size="quer"], #start-screen[data-size="klein"]) .world-score .world-daily span { display: none; }
-#start-screen[data-size="klein"] .world-score .world-daily { display: none; } /* kleinstes Handy: kein Platz im Kopf, Stand steht in der Karte */
+:is(#start-screen[data-size="quer"], #start-screen[data-size="klein"]) .world-score .world-daily { padding: 0 8px 0 5px; }
+:is(#start-screen[data-size="quer"], #start-screen[data-size="klein"]) .world-score .world-daily .dc-chip-s { display: none; }
 #world-card .xmas-ribbon .long { display: none; }
 #world-card .xmas-ribbon .short { display: inline; }
 #world-card .xmas-ribbon .xr-text { font-size: 14px; }

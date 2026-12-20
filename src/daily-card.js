@@ -3,7 +3,7 @@
 // Zeigt nur Anerkennung, keinen Spielvorteil. Logik in daily.js, hier nur DOM.
 import { MILESTONES, DAILY_CARD, DAILY_BADGE_NAMES } from './config.js';
 import { dailyBadgeSvg, sealSvg } from './badge-art.js';
-import { emptyDaily, canClaim, claimDaily, questProgress } from './daily.js';
+import { emptyDaily, canClaim, claimDaily, questProgress, dailyStatus } from './daily.js';
 
 // root = #start-screen; opts: getProgress, save(), today() -> "YYYY-MM-DD".
 // Rückgabe: { show() } – öffnet die Karte höchstens einmal pro Sitzung.
@@ -16,21 +16,34 @@ export function mountDailyCard(root, opts) {
   root.appendChild(el);
   let shown = false;
   // Dauerhafte Anzeige auf der Startseite (kein Knopf): Siegel gefüllt = heute erhalten, sonst Stand der Ziele
-  const chip = document.createElement('div');
+  const chip = document.createElement('button'); // Antippen öffnet die Karte (Serie, Abzeichen, Ziele)
+  chip.type = 'button';
   chip.className = 'world-daily plq';
-  chip.setAttribute('role', 'img');
+  chip.addEventListener('click', () => this_.open());
   const slot = root.querySelector?.('.world-score');
   if (slot) slot.appendChild(chip);
+  // Motivation: offen = "abholen" (Serie in Gefahr), abgeholt = Serie und Ziele, Siegel = Haken
   function refreshChip() {
     const daily = (opts.getProgress().daily ??= emptyDaily());
-    const today = opts.today();
-    const q = questProgress(daily, today);
-    const done = q.filter((x) => x.done).length;
-    const got = daily.quest?.date === today && daily.quest.sealed === true;
-    const label = got ? 'Tagessiegel heute erhalten' : `Tagesziele ${done}/${q.length}. Tagessiegel nur, wenn alle geschafft sind`;
+    const st = dailyStatus(daily, opts.today());
+    const days = (n) => `${n} ${n === 1 ? 'Tag' : 'Tage'}`;
+    // days = immer sichtbar (auch am Handy), state = nur wo Platz ist
+    const days_ = st.streak ? `<b class="dc-chip-n">${st.streak}</b> ${st.streak === 1 ? 'Tag' : 'Tage'}` : 'Abholen';
+    let state; let label;
+    if (st.claimable) {
+      state = st.streak ? 'Serie sichern' : 'Belohnung';
+      label = st.streak ? `Serie ${days(st.streak)}. Heute abholen, sonst reißt sie` : 'Tagesbelohnung heute abholen';
+    } else if (st.sealed) {
+      state = 'Siegel ✔';
+      label = `Serie ${days(st.streak)}. Tagessiegel heute erhalten, morgen wiederkommen`;
+    } else {
+      state = `Ziele ${st.done}/${st.total}`;
+      label = `Serie ${days(st.streak)}. Tagesziele ${st.done}/${st.total}, Tagessiegel nur, wenn alle geschafft sind`;
+    }
+    chip.classList.toggle('todo', st.claimable);
     chip.setAttribute('aria-label', label);
     chip.title = label;
-    chip.innerHTML = `${sealSvg(26, got)}<span>${got ? 'Tagessiegel' : `Ziele ${done}/${q.length}`}</span>`;
+    chip.innerHTML = `${sealSvg(26, st.sealed)}<span class="dc-chip-d">${days_}</span><span class="dc-chip-s">· ${state}</span>`;
   }
   refreshChip();
 
@@ -74,14 +87,16 @@ export function mountDailyCard(root, opts) {
     el.querySelector('.dc-claim')?.addEventListener('click', () => {
       const before = daily.badges.length;
       const ok = claimDaily(daily, today).ok;
-      if (ok) opts.save();
+      if (ok) { opts.save(); refreshChip(); }
       render(ok && daily.badges.length > before ? MILESTONES.indexOf(daily.badges[daily.badges.length - 1]) + 1 : 0);
     });
     el.querySelector('.dc-close').addEventListener('click', () => { el.hidden = true; });
   }
 
-  return {
+  const this_ = {
     refreshChip,
+    // Vom Chip: immer öffnen, auch mehrfach pro Sitzung
+    open() { shown = true; render(); el.hidden = false; },
     show() {
       if (shown) return;
       shown = true;
@@ -95,4 +110,5 @@ export function mountDailyCard(root, opts) {
       if (canClaim(daily, opts.today())) this.show();
     },
   };
+  return this_;
 }

@@ -921,6 +921,7 @@ function dailyEvent(kind, value = 1) { // Tagesquest-Ereignis melden und speiche
   if (TEST_MODE) return;
   const r = recordQuestEvent((progress.daily ??= emptyDaily()), dailyToday(), kind, value);
   if (r.changed) { saveProgress(getStorage(), progress); dailyChipRefresh(); }
+  if (r.sealed) flash('Tagessiegel erhalten! Morgen wieder vorbeischauen', 'info', 6);
 }
 if (!TEST_MODE) {
   const dailyCard = mountDailyCard($('start-screen'), { getProgress: () => progress, save: () => saveProgress(getStorage(), progress), today: dailyToday });

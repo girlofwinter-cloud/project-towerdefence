@@ -44,6 +44,19 @@ export function claimDaily(daily, today) {
   return { ok: true, streak, forgiven, milestones };
 }
 
+// Stand für die Anzeige (Chip auf der Startseite): lebt die Serie noch, wurde heute abgeholt, wie weit sind die Ziele?
+// streak = Serie, die heute noch zählt (abgeholt, oder gestern/vorgestern abgeholt und noch zu retten); sonst 0.
+export function dailyStatus(daily, today) {
+  const claimable = canClaim(daily, today);
+  const gap = daily?.last ? dayNumber(today) - dayNumber(daily.last) : Infinity;
+  let alive = !claimable || gap === 1;
+  if (claimable && gap === 2) alive = daily.graceBlock !== Math.floor((dayNumber(daily.last) + 1) / DAILY_GRACE_BLOCK_DAYS);
+  const quests = questProgress(daily, today);
+  const done = quests.filter((q) => q.done).length;
+  const sealed = daily.quest?.date === today && daily.quest.sealed === true;
+  return { claimable, streak: alive && daily.streak > 0 ? daily.streak : 0, sealed, done, total: quests.length };
+}
+
 // ---------- Tagesquests ----------
 // Auswahl deterministisch aus dem Datum: gleiches Datum gleiche Ziele, ein anderer Tag mischt neu
 export function questsFor(date) {
