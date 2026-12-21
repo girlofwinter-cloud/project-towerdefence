@@ -1872,3 +1872,8 @@ npm test: 1187 grün.
 - `MAPS.caravan` (aus DRAFT_MAPS), `OLD_WORLD_ROUTE`, Insel-Schild klickbar, frei nach Albtraum-Sieg am letzten Ort von Akt II (`isMapPlayable`); `world: 'alte-welt'` hält sie aus Kapiteln und WORLD_ROUTE.
 - Neu festgelegt (ungetestet, Spieltest des Menschen): Horde `CARAVAN_HORDE` (Schwerpunkt Skelett), Klagegeist ab Welle 9, Story-Tafeln Alva, Musik vorerst Erntefest-Titel.
 - Tests angepasst, nicht abgeschwächt: Hindernisse 52, Tor-Nähe (Säule), Horde-Namen, Alte-Welt-Siegel, Sternkonto, e2e-Fixtur "completed", Sperrzähler im Dropdown; Karawanenrast-Test auf MAPS.
+
+## 21.12. Atlas: neue Insel der Alten Welt (B-387)
+- designer lieferte neue Atlas-Miniatur (welt2-entdeckt/nebel/nebelrand, motion.json) mit Karawanenrast-Hand, Orten, weiter weg vom Lindenreich; Anker in WORLDS_ATLAS angepasst.
+- Selbst geprüft bei 1280/1920/2560/844, beide Zustände (entdeckt, Nebel). npm test 1309/1309.
+- Hinweis: welt2-nebel.svg 1,0 MB, welt2-entdeckt.svg 0,8 MB (Wolken doppelt); bei Bedarf schlanker machen.

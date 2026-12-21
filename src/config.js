@@ -2200,7 +2200,7 @@ export const WORLDS_ATLAS = {
     { id: WORLD_LEVELS.defaultWorld, name: 'Das Lindenreich', seal: 'insel', acts: [1, 2], route: WORLD_ROUTE,
       at: [400, 700], compactAt: [310, 330], portraitAt: [650, 735], titleAt: [815, 225] },
     { id: OLD_WORLD_ISLAND.id, name: 'Die Alte Welt', unknown: 'Unbekanntes Land', seal: 'akt3', acts: [3], route: OLD_WORLD_ROUTE,
-      at: [2000, 700], compactAt: [2080, 520], portraitAt: [1750, 735], titleAt: [1670, 210] },
+      at: [2130, 715], compactAt: [2210, 525], portraitAt: [1880, 735], titleAt: [1770, 195] },
   ],
   specials: {
     xmas: { at: [573, 770], scale: 0.82, plaqueY: 52, compactX: -140 },
