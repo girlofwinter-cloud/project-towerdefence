@@ -1882,3 +1882,7 @@ npm test: 1187 grün.
 - Messung je Datei (lokal, ~600 s gesamt): wave-row 55 s, handy 48, wave-warning 42, einstieg 33, ring 30, screens 29. CI-Shards 87–175 s (ungleich), Container-Start 20–29 s je Job.
 - Feste Wartezeiten in wave-row und wave-warning gekürzt (Prüfungen unverändert): 55→36 s, 42→34 s.
 - Offen (nur Mensch, ci.yml): Shards nach Laufzeit statt nach Dateireihenfolge verteilen, z. B. 6 Shards oder Dateien nach Gewicht.
+
+### 2026-12-21 – agent/nacht-2026-12-21
+- Nachtlauf: B-376 bis B-378 ins Backlog (B-378 blockiert, durch B-383 fast vorhanden), Konzepte Honigtal und Regenmühle, Vorschläge B-388 bis B-392.
+- Kein Bau, keine Auto-Freigabe (Vorrat 3 oder mehr). `npm test` grün. Subagents: ideator 1.

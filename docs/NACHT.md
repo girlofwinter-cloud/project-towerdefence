@@ -15,20 +15,21 @@ Format: `- <ordner>: ausarbeiten | verwerfen | einbauen | ändern: <was>`
 Vorschläge: `- stoppen: B-<nr>` (Auto-Freigabe zurücknehmen) | `- freigeben: B-<nr>` | `- verwerfen: B-<nr>` | `- streichen: B-<nr>` (Pflege-Liste)
 Beispiel: `- nacht/2026-12-20/kirschbluete: ausarbeiten`
 
-- freigeben: B-376
-- freigeben: B-377
-- freigeben: B-378
 - nacht/2026-12-20/karawanenrast: ändern: erste Karte von Akt III (Brief `docs/design/briefs/akt-3.md`, B-379), wartet auf grauen Weg mit Steinhand, nicht ausarbeiten
 - nacht/2026-12-20/tempelteich: ändern: für später aufgehoben, gehört nicht zu Akt III (Mensch 20.12.), nicht ausarbeiten
 
 ## Konzepte ohne Entscheidung (pflegt der Nachtlauf)
+- nacht/2026-12-21/honigtal: Honigtal "Das Tal der summenden Krone", heiterer Hochsommer mit Bienen, 223 Bauplätze.
+- nacht/2026-12-21/regenmuehle: Regenmühle "Die Mühle am grauen Bach", Dauerregen mit warmem Fensterlicht, 211 Bauplätze.
 - nacht/2026-12-20/karawanenrast: Karawanenrast "Die Oase der letzten Kamele", Wüste im Glutabend, 214 Bauplätze, mutige Farbwelt (Empfehlung).
 - nacht/2026-12-20/tempelteich: Tempelteich "Der Garten der schlafenden Glocke", Kirschblüten im Morgennebel, 217 Bauplätze.
 
 ## Vorschläge ohne Entscheidung (pflegt der Nachtlauf, Schicht Features)
-- B-376 Tafel hebt nächstes Stern-Ziel hervor (Nacht-geeignet: nein, style.css)
-- B-377 Klickton am Ort / dumpfer Ton gesperrt (Nacht-geeignet: ja)
-- B-378 Testseite: Weltkarte-Zustand per Knopf (Nacht-geeignet: ja)
+- B-388 Tempo-Wahl merken (Nacht-geeignet: nein, main.js)
+- B-389 Alva spricht beim Kartenstart (Nacht-geeignet: nein, main.js)
+- B-390 Spielstand als Text sichern (Nacht-geeignet: nein, überschreibt Fortschritt)
+- B-391 Sterne-Summe je Akt auf der Weltkarte (Nacht-geeignet: ja)
+- B-392 Testseite: Texte und Klänge auflisten (Nacht-geeignet: ja)
 
 ## Auto-freigegeben (pflegt der Nachtlauf, Schicht 2d; Mensch kann mit `stoppen:` zurücknehmen)
 
@@ -36,6 +37,7 @@ Beispiel: `- nacht/2026-12-20/kirschbluete: ausarbeiten`
 20.12. (klein): B-160 stimmt noch (`src/theme.js` fehlt, `scripts/design-tokens.mjs` existiert); B-164 stimmt (keine Styleguide-Seite gefunden); B-161 und B-165 unklar, hängen an B-160, keine Belege für Erledigung. B-031 Wüste (Sandsturm): Mechanik, Thema überschneidet sich mit Konzept Karawanenrast.
 
 ## Erledigt (pflegt der Nachtlauf)
+- 21.12.: freigeben B-376, B-377, B-378 umgesetzt (nach `docs/BACKLOG.md`; B-378 blockiert, weil größtenteils durch B-383 vorhanden).
 
 ## Letzte Nacht (überschreibt der Nachtlauf)
-20.12.: Zwei Karten-Konzepte (Karawanenrast, Tempelteich) zur Wahl, drei Vorschläge B-376 bis B-378. Kein Bau (kein Eintrag für Claude), keine Auto-Freigabe (Vorrat nicht leer). Bericht: `docs/nacht-berichte/2026-12-20.md`.
+21.12.: B-376 bis B-378 ins Backlog (B-378 blockiert: schon durch B-383 da). Zwei neue Konzepte (Honigtal, Regenmühle), fünf Vorschläge B-388 bis B-392. Kein Bau, keine Auto-Freigabe (Vorrat 3 oder mehr). Bericht: `docs/nacht-berichte/2026-12-21.md`.
