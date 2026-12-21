@@ -135,10 +135,10 @@ for (const viewport of [{ width: 1280, height: 720 }, { width: 1920, height: 108
           const { createGame } = await import('/src/game.js');
           Object.assign(window.__game(), createGame({ mapId: id, seed: 1 }), { wave: w });
         }, [mapId, wave]);
-        await page.waitForTimeout(250);
+        await page.waitForTimeout(100);
       }
       await page.locator('#wave-banner').waitFor({ state: 'visible' });
-      await page.waitForTimeout(600);
+      await page.waitForTimeout(450);
       const hits = await page.evaluate(async () => {
         const C = await import('/src/config.js');
         const { canBuild } = await import('/src/game.js');
