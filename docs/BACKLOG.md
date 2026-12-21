@@ -156,3 +156,33 @@ Erledigte Einträge (`fertig`) liegen in `docs/archiv/BACKLOG-fertig.md`.
   - Werte nur in `src/config.js`; Tests nach Regel 2, Spiel-Logik und Balancing entscheidet der Mensch
   - Spieltest des Menschen ist Maßstab; eventuell als Block mit B-374
 
+
+### B-376: Weltkarte: Tafel hebt das nächste Stern-Ziel hervor (Mensch 20.12.)
+- Status: offen
+- Aufwand: S
+- Bearbeiter: codex
+- Freigabe: Mensch 20.12. (berührt `style.css`, darum ohne `Nacht: ja`)
+- Idee: In `worldCardHtml` trägt das erste noch nicht erreichte Stern-Ziel die Klasse `wc-next` (goldener Pfeil), damit man auf dem Handy nicht suchen muss.
+- Akzeptanzkriterien:
+  - Karte mit 1 von 3 Sternen: genau ein Listenpunkt mit `wc-next`, der zweite Stern; bei 3 Sternen keiner (`tests/screens.test.js`)
+  - Darstellung bei Desktop und 667x375 lesbar (Mensch prüft)
+
+### B-377: Weltkarte: Klickton am Ort, dumpfer Ton bei gesperrtem Ort (Mensch 20.12.)
+- Status: offen
+- Aufwand: S
+- Nacht: ja
+- Bearbeiter: codex
+- Freigabe: Mensch 20.12.
+- Idee: Klick auf einen offenen Ort spielt `worldPick`, auf einen gesperrten `worldLocked`; die Tafel nennt weiter `chapterNeed`. Der Klick-Ton wird vermutlich in `src/main.js` verdrahtet (Nachtlauf 21.12.: Hinweis, `main.js` ist Risiko-Datei; Mensch hat trotzdem freigegeben).
+- Akzeptanzkriterien:
+  - Offener Ort löst genau ein Ereignis `worldPick` aus, gesperrter genau `worldLocked` ohne Spielstart (`tests/screens.test.js`)
+  - Ereignisse in `src/sound-events.js` eingetragen, vorhandene Töne aus `assets/` wiederverwendet (kein neuer Ton ohne Lizenzfrage)
+
+### B-378: Testseite: Weltkarte-Zustand per Knopf setzen (Mensch 20.12.)
+- Status: blockiert (Nachtlauf 21.12.: weitgehend schon da)
+- Aufwand: S
+- Bearbeiter: claude
+- Freigabe: Mensch 20.12.
+- Idee: Knöpfe "Alles offen", "Nur Anfang", "Akt II frei" an der Testseite. Prüfung 21.12.: `WORLD_PRESETS` in `src/test-tools.js` (B-383) hat schon "Nichts gewonnen", "Zwischenstand", "Alles geschafft", "Alles 3 Sterne", "Akt 3 entdeckt" samt Tests in `tests/test-tools.test.js`; `allOpen` hängt an `TEST_MODE`. Es fehlt höchstens ein Knopf "Akt II frei". Mensch entscheidet: `streichen: B-378` oder `einbauen`-Rest benennen.
+- Akzeptanzkriterien:
+  - Nur falls Rest gewünscht: Knopf "Akt II frei" in `WORLD_PRESETS` mit Test in `tests/test-tools.test.js`

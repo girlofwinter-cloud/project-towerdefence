@@ -981,7 +981,7 @@ Freigegeben am 28.11.2026: als B-249 bis B-252 in `docs/BACKLOG.md` (umnummerier
   - Totengräber gräbt dort, Skelette steigen aus der Stelle auf (Node-Test); Friedhof unverändert.
 
 ### B-376: Weltkarte: Tafel hebt das nächste Stern-Ziel hervor (Nachtlauf 20.12.)
-- Status: vorschlag
+- Status: freigegeben (Mensch 20.12., nach BACKLOG)
 - Aufwand: S
 - Idee: In `worldCardHtml` trägt das erste noch nicht erreichte Stern-Ziel die Klasse `wc-next` (goldener Pfeil), damit man auf dem Handy nicht suchen muss.
 - Akzeptanzkriterien:
@@ -989,10 +989,10 @@ Freigegeben am 28.11.2026: als B-249 bis B-252 in `docs/BACKLOG.md` (umnummerier
   - Darstellung bei Desktop und 667x375 lesbar (Mensch prüft)
 - Gibt es schon: Stern-Ziele mit Haken `src/screens.js` (`starGoals`, `worldCardHtml`), Sterne am Ort (`wp-stars`) / Fehlt: Markierung `wc-next` (grep in `src/`, `style.css` ohne Treffer)
 - Nacht-geeignet: nein (braucht Änderung an `style.css`)
-- Nacht-Vorschlag: offen
+- Nacht-Vorschlag: entschieden
 
 ### B-377: Weltkarte: Klickton am Ort, dumpfer Ton bei gesperrtem Ort (Nachtlauf 20.12.)
-- Status: vorschlag
+- Status: freigegeben (Mensch 20.12., nach BACKLOG)
 - Aufwand: S
 - Idee: Klick auf einen offenen Ort spielt `worldPick`, auf einen gesperrten `worldLocked`; die Tafel nennt weiter `chapterNeed`.
 - Akzeptanzkriterien:
@@ -1000,10 +1000,10 @@ Freigegeben am 28.11.2026: als B-249 bis B-252 in `docs/BACKLOG.md` (umnummerier
   - Ereignisse in `src/sound-events.js` eingetragen, vorhandene Töne aus `assets/` wiederverwendet (kein neuer Ton ohne Lizenzfrage)
 - Gibt es schon: `chapterNeed` und Ortsklick in `src/screens.js`, Ereignisliste `src/sound-events.js` / Fehlt: `worldPick`, `worldLocked` (grep in `src/` ohne Treffer)
 - Nacht-geeignet: ja (kein Risiko-File; Prüfung beim Freigeben: `src/main.js` nicht nötig)
-- Nacht-Vorschlag: offen
+- Nacht-Vorschlag: entschieden
 
 ### B-378: Testseite: Weltkarte-Zustand per Knopf setzen (Nachtlauf 20.12.)
-- Status: vorschlag
+- Status: freigegeben (Mensch 20.12., nach BACKLOG)
 - Aufwand: S
 - Idee: Knöpfe "Alles offen", "Nur Anfang", "Akt II frei" an der Testseite erzeugen den passenden Fortschritt für die Weltkarte.
 - Akzeptanzkriterien:
@@ -1011,7 +1011,7 @@ Freigegeben am 28.11.2026: als B-249 bis B-252 in `docs/BACKLOG.md` (umnummerier
   - Knöpfe in `src/test-page.js`, Logik als reine Funktion in `src/test-tools.js`
 - Gibt es schon: Schalter "Alles offen" (`allOpen`, `src/test-page.js` Zeile 18, `src/screens.js` `mapCards`) / Fehlt: Stufen "Nur Anfang" und "Akt II frei"
 - Nacht-geeignet: ja
-- Nacht-Vorschlag: offen
+- Nacht-Vorschlag: entschieden
 
 ### B-379: Akt III "Die Alte Welt" (Brief)
 - Status: vorschlag
@@ -1048,3 +1048,53 @@ Freigegeben am 28.11.2026: als B-249 bis B-252 in `docs/BACKLOG.md` (umnummerier
 - Status: vorschlag
 - Idee: Schattenläufer (Licht), Steinsoldat (Stein), Runengeist (Sprung), Nachtharpyie (Last), Schatten-Fußvolk. Brief: `docs/design/briefs/gegner-akt-3.md`
 - Akzeptanz: Fähigkeiten nach Alvas Erklärung erkennbar; kleinste Version Karawanenrast mit Schattenläufer auf Testserver.
+
+### B-388: Tempo-Wahl merken (Nachtlauf 21.12.)
+- Status: vorschlag
+- Aufwand: S
+- Idee: Der Tempo-Knopf startet jede Karte mit x1 (`src/main.js`, `SPEED_STEPS[0]`). Die Wahl wird als Spieler-Option gespeichert (Muster `loadAlvaOn`/`saveAlvaOn` in `src/alva-talk.js`). Standard bleibt x1.
+- Akzeptanzkriterien:
+  - `loadSpeed(storage)` liefert x1 ohne Eintrag, bei kaputtem Wert und bei Wert außerhalb `SPEED_STEPS`; Rundlauf mit `saveSpeed`; werfender Speicher bricht nichts (`tests/progress.test.js`)
+- Gibt es schon: `toggleSpeed`, `SPEED_STEPS`, `#speed` in `src/main.js` / Fehlt: Speichern und Laden der Tempo-Wahl (grep in `src/`, Backlog, Archiv ohne Treffer)
+- Nacht-geeignet: nein (`src/main.js` ist Risiko-Datei)
+- Nacht-Vorschlag: offen
+
+### B-389: Alva spricht beim Kartenstart einen Satz zum Ort (Nachtlauf 21.12.)
+- Status: vorschlag
+- Aufwand: M
+- Idee: Beim Start einer Karte sagt Alva einen kurzen Satz zum Ort, beim zweiten Besuch einen anderen. Texte in `src/texts.js`, Funktion `mapLine(progress, mapId)` in `src/alva-talk.js`.
+- Akzeptanzkriterien:
+  - Jede Karte in `MAP_ORDER` hat einen nicht leeren Satz; erster Besuch Satz A, späterer Satz B; bei `alvaAway` oder ausgeschaltetem Alva `null` (`tests/story-talk.test.js`)
+- Gibt es schon: `endLine`, `dailyLine` in `src/alva-talk.js`, Story-Tafeln in `src/story-talk.js` / Fehlt: Einstiegszeile je Karte außerhalb der Story-Momente (grep `mapLine` ohne Treffer)
+- Nacht-geeignet: nein (Anzeige im Spiel braucht `src/main.js`; Texte nach GESCHMACK prüfen)
+- Nacht-Vorschlag: offen
+
+### B-390: Spielstand als Text sichern und zurückholen (Nachtlauf 21.12.)
+- Status: vorschlag
+- Aufwand: M
+- Idee: Menüknöpfe "Spielstand sichern" (kopiert Text) und "Spielstand einlesen"; Import läuft zwingend durch `sanitizeProgress`.
+- Akzeptanzkriterien:
+  - `exportProgress`/`importProgress` Rundlauf gleich `sanitizeProgress(p)`; leerer, abgeschnittener, fremder oder zu großer Text liefert `null`, alter Stand bleibt (`tests/progress.test.js`)
+- Gibt es schon: `sanitizeProgress`, `loadProgress`, `saveProgress` in `src/progress.js`; B-365 prüft nur das Laden / Fehlt: Export und Import (grep `exportProgress` ohne Treffer)
+- Nacht-geeignet: nein (überschreibt Fortschritt, `src/main.js`, Entscheidung Mensch)
+- Nacht-Vorschlag: offen
+
+### B-391: Sterne-Summe je Akt auf der Weltkarte (Nachtlauf 21.12.)
+- Status: vorschlag
+- Aufwand: S
+- Idee: Reine Funktion `starTotals(progress, act)` liefert `{got, max}`; Anzeige "Sterne x von y" in `src/world-view.js`, Text in `src/texts.js`.
+- Akzeptanzkriterien:
+  - Leerer Stand: `got` 0, `max` = 3 mal Kartenzahl; unbekannte Karte zählt 0 ohne Wurf; 3 Sterne mehr = `got` plus 3; `noNightmare`-Albtraumkarten zählen nicht (`tests/progress.test.js`)
+- Gibt es schon: `mapProgress`, `nightmareProgress` in `src/progress.js`, Weltkarte `src/world-view.js` / Fehlt: Summe je Akt (grep `starTotals` ohne Treffer)
+- Nacht-geeignet: ja (kein Risiko-File; Anzeige wird vom Menschen geprüft)
+- Nacht-Vorschlag: offen
+
+### B-392: Testseite: Alva-Texte und Klang-Ereignisse auflisten (Nachtlauf 21.12.)
+- Status: vorschlag
+- Aufwand: S
+- Idee: Abschnitt auf der Testseite listet alle Texte und Klang-Ereignisse mit Namen, mit Hör-Knopf. Reine Funktionen `listTexts()`, `listSounds()` in `src/test-tools.js`.
+- Akzeptanzkriterien:
+  - Keine ID doppelt; jedes Ereignis aus `src/sound-events.js` steht drin; kein Text leer oder `undefined` (`tests/test-tools.test.js`)
+- Gibt es schon: `src/test-page.js`, `src/test-tools.js`, `src/sound-events.js`, `src/texts.js` / Fehlt: Text- und Tonliste (grep `listTexts` ohne Treffer)
+- Nacht-geeignet: ja
+- Nacht-Vorschlag: offen
