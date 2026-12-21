@@ -50,11 +50,12 @@ Erledigte Einträge (`fertig`) liegen in `docs/archiv/BACKLOG-fertig.md`.
 - Akzeptanz: Karte auf /test.html spielbar, graue Kacheln, Hindernisse und Laternen-Markierungen sichtbar; Test in tests/ für Weg und Kartendaten; npm test grün; kein Balancing.
 
 ### B-365: Spielstände laden immer zuverlässig (Rest der Steam-Vorbereitung, Mensch 19.12.)
-- Status: offen
+- Status: blockiert
 - Aufwand: S
 - Nacht: ja
 - Bearbeiter: codex
 - Freigabe: Mensch 19.12. (Steam entfällt; diese Anforderung bleibt)
+- Prüfung 21.12.: Gültige Daten können beim Laden wegfallen. Reproduktion und Verhalten in `docs/SPIELSTAND.md`. Die Korrektur braucht eine Freigabe für Änderungen am Ladeverhalten.
 - Idee: Laden darf nie scheitern und nie Fortschritt verlieren. Alle Speicherstellen (`td-progress-v1` Fortschritt und Kosmetik, `td-endless-v1`, Ton und Einstellungen) lesen auch beschädigte, abgeschnittene, alte oder zukünftige Daten ohne Absturz und behalten, was gültig ist. Nur Prüfung und Tests, neues Format oder Export nur, wenn eine Lücke es erzwingt (dann melden, nicht still einbauen).
 - Akzeptanzkriterien:
   - Tests für: leerer Speicher, kaputtes JSON, falscher Typ, fehlende Felder (altes Format), unbekannte Felder, Speicher wirft (privater Modus). Gültige Teile bleiben erhalten.

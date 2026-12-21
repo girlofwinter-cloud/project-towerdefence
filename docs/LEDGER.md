@@ -1886,3 +1886,8 @@ npm test: 1187 grün.
 ### 2026-12-21 – agent/nacht-2026-12-21
 - Nachtlauf: B-376 bis B-378 ins Backlog (B-378 blockiert, durch B-383 fast vorhanden), Konzepte Honigtal und Regenmühle, Vorschläge B-388 bis B-392.
 - Kein Bau, keine Auto-Freigabe (Vorrat 3 oder mehr). `npm test` grün. Subagents: ideator 1.
+
+### 2026-12-21 – Codex-Nachtbau B-365: Spielstandprüfung
+- Vier Unit-Tests ergänzt und das Verhalten aller Speicherschlüssel in `docs/SPIELSTAND.md` festgehalten. B-365 ist wegen bestätigter Datenverluste blockiert.
+- `npm test`: 1.313 bestanden. Bestehende Endlos-Speichertests: 10 bestanden.
+- Tool-Aufrufe je Agent: ungemessen (Auditprotokoll fehlt).

@@ -131,6 +131,36 @@ test('Robustheit: kaputte, fremde und falsch typisierte Daten ergeben leeren bzw
   assert.deepEqual(proto, emptyProgress());
 });
 
+test('B-365: abgeschnittenes JSON fällt auf leeren Fortschritt zurück und bleibt im Speicher', () => {
+  const id = MAP_ORDER[0];
+  const text = JSON.stringify({ maps: { [id]: { bestWave: 3, stars: 1 } }, lastMap: id }).slice(0, -2);
+  const storage = fakeStorage({ [PROGRESS_KEY]: text });
+  assert.deepEqual(loadProgress(storage), emptyProgress());
+  assert.equal(storage.getItem(PROGRESS_KEY), text);
+});
+
+test('B-365: zusätzliche Felder und beschädigte Teile lassen gültige Bereiche bestehen', () => {
+  const [id, otherId] = MAP_ORDER;
+  const text = JSON.stringify({
+    maps: { [id]: { bestWave: 3, stars: 1, future: true }, [otherId]: 'kaputt' },
+    lastMap: id,
+    nightmare: { [id]: { bestWave: 2, future: true }, [otherId]: { bestWave: 'kaputt' } },
+    cosmetics: { night: { [id]: true, [otherId]: 'kaputt' }, goldTowers: false, future: true },
+    skins: { unlocked: ['winter', false], future: true },
+    future: { enabled: true },
+  });
+  const storage = fakeStorage({ [PROGRESS_KEY]: text });
+
+  assert.deepEqual(loadProgress(storage), {
+    maps: { [id]: { bestWave: 3, stars: 1 } },
+    lastMap: id,
+    nightmare: { [id]: { bestWave: 2 } },
+    cosmetics: { night: { [id]: true }, goldTowers: false },
+    skins: { unlocked: ['winter'] },
+  });
+  assert.equal(storage.getItem(PROGRESS_KEY), text);
+});
+
 test('Robustheit: werfender oder fehlender Speicher stürzt nicht ab', () => {
   assert.deepEqual(loadProgress(throwingStorage), emptyProgress());
   assert.deepEqual(loadProgress(null), emptyProgress());

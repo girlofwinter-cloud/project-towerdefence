@@ -1525,6 +1525,24 @@ test('B-188: Lautstärke speichern und laden; alte Speicherstände und Müll -> 
   assert.deepEqual(loadVolumes(null), { music: 1, sfx: 1 });
 });
 
+test('B-365: Ton und Lautstärken behalten gültige Werte bei beschädigten Einstellungen', () => {
+  const stored = new Map([[SOUND.storageKey, '0']]);
+  const storage = { getItem: (key) => stored.get(key) ?? null };
+  const fallback = SOUND.defaultVolume;
+  for (const [raw, want] of [
+    ['{"music":0.5', { music: fallback, sfx: fallback }],
+    ['{"music":0,"sfx":false,"future":true}', { music: 0, sfx: fallback }],
+    ['{"sfx":0.5}', { music: fallback, sfx: 0.5 }],
+  ]) {
+    stored.set(SOUND.volumeStorageKey, raw);
+    assert.deepEqual(loadVolumes(storage), want);
+    assert.equal(loadSoundOn(storage), false);
+  }
+  stored.set(SOUND.storageKey, 'false');
+  assert.equal(loadSoundOn(storage), SOUND.defaultOn);
+  assert.deepEqual(loadVolumes(storage), { music: fallback, sfx: 0.5 });
+});
+
 test('B-188: Musik-Schieber wirkt auf musicLevel (fehlt -> 100 %, 0 -> still, Ton-Schalter unabhängig)', () => {
   const M = SOUND.music;
   const base = { soundOn: true, status: 'playing', paused: false };

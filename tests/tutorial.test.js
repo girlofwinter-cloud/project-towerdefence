@@ -5,7 +5,7 @@ import { TUTORIAL, START_LIVES, ALVA, maxWavesFor } from '../src/config.js';
 import { createGame, stepGame, buildTower, upgradeTower, upgradeCost, startWave } from '../src/game.js';
 import { tutorialEligible, tutorialActive, startTutorial, endTutorial, advanceTutorial, tutorialAllows, tutorialLine } from '../src/tutorial.js';
 import { emptyProgress, markTutorialDone, sanitizeProgress } from '../src/progress.js';
-import { openTalk, closeTalk, endLine } from '../src/alva-talk.js';
+import { openTalk, closeTalk, endLine, loadAlvaOn, saveAlvaOn } from '../src/alva-talk.js';
 import { END_TEXTS } from '../src/texts.js';
 
 const [COL, ROW] = TUTORIAL.tile;
@@ -125,4 +125,25 @@ test('B-329: endLine wählt je Spielende einen der 10 Sätze, Endlos keinen', ()
   for (const [state, want] of cases) assert.deepEqual(endLine(state), { mood: want.ausdruck, text: want.text });
   assert.equal(new Set(cases.map(([, want]) => want)).size, 10);
   assert.equal(endLine(won({ mode: 'endless' })), null);
+});
+
+test('B-365: Alvas Schalter liest gültige Werte und fällt bei Speicherfehlern auf den Standard zurück', () => {
+  const stored = new Map();
+  const storage = {
+    getItem: (key) => stored.get(key) ?? null,
+    setItem: (key, value) => stored.set(key, String(value)),
+  };
+  assert.equal(loadAlvaOn(storage), ALVA.defaultOn);
+  saveAlvaOn(storage, false);
+  assert.equal(loadAlvaOn(storage), false);
+  saveAlvaOn(storage, true);
+  assert.equal(loadAlvaOn(storage), true);
+  stored.set(ALVA.storageKey, 'false');
+  assert.equal(loadAlvaOn(storage), ALVA.defaultOn);
+  const blocked = {
+    getItem() { throw new Error('gesperrt'); },
+    setItem() { throw new Error('gesperrt'); },
+  };
+  assert.equal(loadAlvaOn(blocked), ALVA.defaultOn);
+  assert.doesNotThrow(() => saveAlvaOn(blocked, false));
 });
