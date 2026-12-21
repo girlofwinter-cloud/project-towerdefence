@@ -1,5 +1,5 @@
 {
- "quelle": "Variante 2 (Codex) welten-v2-scene.svg/-motion.json; abgeleitet per src/gen-welt2.mjs",
+ "quelle": "Variante 2 (Codex) welten-v2-scene.svg/-motion.json; abgeleitet per src/gen-welt2.mjs; akt3 ersetzt durch Codex-Insel (insel-anfang/-entdeckt, Miniatur Faktor 0,45, 21.12.)",
  "hinweis": "welt2-nebel.svg = Akt 3 unerreicht (Land 0,62 Deckkraft), welt2-entdeckt.svg = Land voll; welt2-nebelrand.svg = Nebelbänke (fog-0..10, driften, bei Entdeckung ausblenden). Texte, Siegel, Kompass-Beschriftung sind nicht enthalten.",
  "viewBox": [
   0,
@@ -26,32 +26,44 @@
  },
  "akt3": {
   "seal": [
-   1656,
-   830
+   2130,
+   715
   ],
   "camera": [
-   1624,
+   1770,
    480,
    1.55
   ],
   "labels": [
    [
-    "Salzdünen",
-    1650,
-    292,
-    5
+    "Karawanenrast",
+    1500,
+    652,
+    0
+   ],
+   [
+    "Götterberg",
+    1620,
+    466,
+    0
+   ],
+   [
+    "Orakel",
+    1975,
+    424,
+    0
+   ],
+   [
+    "Runenhain",
+    2040,
+    596,
+    0
    ],
    [
     "Versunkene Hallen",
-    1480,
-    695,
-    8
-   ],
-   [
-    "Tempelgarten",
-    1790,
-    651,
-    -8
+    1860,
+    668,
+    0
    ]
   ]
  },

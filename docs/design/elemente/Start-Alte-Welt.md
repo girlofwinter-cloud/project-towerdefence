@@ -28,3 +28,13 @@ Export `docs/design/export/alte-welt/` · Vorschau `vorschau.html` · Fläche ht
 - Browserprüfung nachholen. Mit Tab und Enter alle drei Ansichten wählen, Systembewegung deaktivieren, 844×390 und Desktop prüfen.
 ## Messbare Abnahme
 - 6 Ortsanker, 5 durchgängige Verbindungen, Abstände ≥230, keine Überschneidung der Plaketten, 7 Bauformen. In allen vier Auflösungen liegt die Karte über der Leiste. Am Anfang ist das Gesicht des Wächters verdeckt, Schale und Schulterabzeichen deuten ihn an (zwei versetzte Wolken, Mensch 20.12.); Karawanenrast und Götterberg bleiben frei. Wolken des Anfangs: dichte Decke wie Runde 3, nicht die kleinen Lindenreich-Bänke (Mensch 20.12.).
+
+
+## Atlas-Miniatur (21.12., Index neu: `Welt-AlteWelt-Miniatur`)
+Dateien `docs/design/export/weltebenen/`: `welt2-entdeckt.svg`, `welt2-nebel.svg`, `welt2-nebelrand.svg`, `welt2-motion.json` (alte Fassungen als `*.alt.*`). Alles übrige der Szene (Meer, Lindenreich, Specials, Ids, viewBox 0 -100 2400 1200) unverändert.
+- Quelle: Codex-Insel `alte-welt/insel-anfang.svg`/`insel-entdeckt.svg` (Meer, Wellen, Inselchen, Boote, Fahnen und Plaketten entfernt), eingebettet als `akt3-art > akt3-land` mit `translate(1220.1 241.5) scale(0.45)`, Wolken `akt3-wolken` (22 Bänke je 0,74 verkleinert), `akt3-lettering` leer. Strichstärken <= 6 mit 1,7 multipliziert (Anschluss an die Atlas-Inseln). Keine data-fx, statisch.
+- Zustand entdeckt: Insel mit Hand, Götterberg-Tempel frei, Wolken über Orakel/Runenhain/Hallen/Statue (Gesicht verdeckt). Nebel: zusätzlich zweite Wolkendecke (an der Küste beschnitten `akt3-insel`, Ausnahme-Ellipse um Karawanenrast `akt3-frei`), darüber Nebelrand.
+- Lage verschoben: Insel-Mitte (1770,480), Ausdehnung x 1370..2170, y 284..676 (vorher Mitte 1620). Nebelrand-Bänke fog-0..10 um +150 in x, fog-5/6 weg von der Hand gesetzt.
+- Anker WORLDS_ATLAS (Alte Welt): `at [2130,715]` (Siegel), `compactAt [2210,525]`, `portraitAt [1880,735]`, `titleAt [1770,195]`. Vorher 2000/700, 2080/520, 1750/735, 1670/210.
+- `welt2-motion.json` `akt3`: seal [2130,715], camera [1770,480,1.55], labels (UI-Text, Lilita, 41 Einheiten, Winkel 0): Karawanenrast 1500,652; Götterberg 1620,466; Orakel 1975,424; Runenhain 2040,596; Versunkene Hallen 1860,668.
+- Abnahme: parseFigure ok, kein NaN; Screens (Zwischenstand = Nebel, Akt 3 entdeckt) bei 1280/1920/2560/844: Insel ganz im Bild, Siegel und "Entdeckt"/"Im Nebel" rechts frei, Hand im Nebel-Zustand sichtbar. Größe: entdeckt 829 KB, nebel 1010 KB (Wolken doppelt).
