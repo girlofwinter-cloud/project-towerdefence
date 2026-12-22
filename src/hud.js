@@ -1,6 +1,6 @@
 // Reine Darstellungs-Helfer fürs HUD (kein DOM).
 import { START_LIVES, maxWavesFor, ENEMY_TYPES, BOSS_BAR, AUTO_WAVE_SETTING, isBoss, waveSummary, hordeWave, formationNote, hordeSupply, WAVE_BANNER, HORDE, WIDTH, BOSS_ANNOUNCE, TOP_BAR, CURSE_MEDALS, CURSES } from './config.js';
-import { earlyStartPreview, canBuild } from './game.js';
+import { earlyStartPreview, canBuild, nearLava } from './game.js';
 import { COLS, ROWS } from './config.js'; // B-313
 
 // Herzreihe als Liste: true = verbleibendes Leben, false = verlorenes (nie negativ, gekappt).
@@ -36,6 +36,8 @@ export function abilityView(def, uses, left) {
 
 // B-030: Hinweis für überhitzte Türme (neben Lava auf der Karte Vulkan); leer, wenn der Turm normal schießt.
 export const OVERHEAT_NOTE = 'Überhitzt: schießt langsamer';
+// Grund der Überhitzung: Lava der Karte oder (B-394 Gluthitze) ein Nachbarturm
+export const overheatReason = (tower, lava) => (nearLava(lava, tower.col, tower.row) ? 'neben Lava' : 'Nachbarturm');
 export function overheatNote(tower) {
   return tower && tower.overheated ? OVERHEAT_NOTE : '';
 }
@@ -295,17 +297,22 @@ export function goldMissedText(state) {
   return state?.track?.livesLost > 0 ? 'Gold verpasst' : 'Gold verpasst – Silber ist noch möglich';
 }
 
-// B-394: Anzeige im Albtraum mit Fluch: die höchste noch erreichbare Medaille (tier 1..3) und was dafür nötig ist
-export function curseGoalView(tier) {
-  const { name, goal } = CURSE_MEDALS[tier - 1];
-  return { hidden: false, ok: true, text: `${name}: ${goal}`, mark: '✓', title: `${name} noch möglich: ${goal}` };
-}
+// B-394: Meldung im Albtraum, wenn eine Medaille außer Reichweite gerät (tier = höchste noch erreichbare)
 export const curseMissedText = (tier) => `${CURSE_MEDALS[tier].name} verpasst – ${CURSE_MEDALS[tier - 1].name} ist noch möglich`;
 
 // B-394: Schild während des Spiels: was der Fluch bewirkt, mit den Zahlen aus CURSES
-export function curseNoteText(curse) {
-  const { name, towerRange, enemyHp } = CURSES[curse];
-  return { title: `Fluch ${name}:`, text: `Reichweite −${Math.round((1 - towerRange) * 100)} %, Gegner +${Math.round((enemyHp - 1) * 100)} % Leben` };
+// Ein Text je Fluch; towers = Zahl der gebauten Türme (nur Wenige Hände zählt mit)
+const CURSE_NOTES = {
+  fog: (c) => `Reichweite −${Math.round((1 - c.towerRange) * 100)} %`,
+  revive: (c) => `Gegner stehen einmal mit ${Math.round(c.hpShare * 100)} % Leben wieder auf`,
+  frost: (c) => `Alle ${c.interval} s friert ein Turm ${c.duration} s ein`,
+  heat: () => 'Türme nebeneinander schießen langsamer',
+  limit: (c, towers) => `Türme ${towers}/${c.maxTowers}`,
+};
+export function curseNoteText(curse, towers = 0) {
+  const c = CURSES[curse];
+  const hp = Math.round((c.enemyHp - 1) * 100);
+  return { title: `Fluch ${c.name}:`, text: `${CURSE_NOTES[curse](c, towers)}${hp ? `, Gegner +${hp} % Leben` : ''}` };
 }
 
 // B-313: Bauplatz für den Erststart-Hinweis: freie Wiese direkt am Weg, möglichst mittig. null, wenn nichts frei ist.

@@ -7,7 +7,7 @@ import {
 } from './game.js';
 import { renderView, drawTower, paintedStatus, paintedImage, setPaintedExtent, flagBoxes, drawSideMotion, setFlagCompact, loadingFill } from './render.js';
 import { drawEnemyIcon } from './render-enemies.js';
-import { abilityView, overheatNote, startButtonView, waveHudView, waveWarningView, wavePlaqueView, supplyText, topBarLayout, waveBannerStep, bannerSpot, bannerAreas, waveProgress, loadAutoWave, saveAutoWave, goldGoalView, goldMissedText, curseGoalView, curseMissedText, curseNoteText } from './hud.js';
+import { abilityView, overheatNote, overheatReason, startButtonView, waveHudView, waveWarningView, wavePlaqueView, supplyText, topBarLayout, waveBannerStep, bannerSpot, bannerAreas, waveProgress, loadAutoWave, saveAutoWave, goldGoalView, goldMissedText, curseMissedText, curseNoteText } from './hud.js';
 import { drawIcon } from './render-icons.js';
 import { buildTapStep, aimStep, fieldPoint, canvasSize, moveFocusTile, rotatePauseStep, fullscreenGate } from './input.js';
 import { createSoundTracker, collectSounds, loadSoundOn, saveSoundOn, loadVolumes, saveVolumes } from './sound-events.js';
@@ -597,7 +597,7 @@ function buildFromRing(type) {
   const res = buildTower(state, type, ui.ring.col, ui.ring.row);
   if (!res.ok) flash(res.reason);
   else {
-    if (res.tower.overheated) flash(`${overheatNote(res.tower)} (neben Lava)`, 'info'); // B-030
+    if (res.tower.overheated) flash(`${overheatNote(res.tower)} (${overheatReason(res.tower, state.lava)})`, 'info'); // B-030
     rememberTower();
     ui.ring = null;
     ui.ringPreview = null;
@@ -725,7 +725,7 @@ canvas.addEventListener('click', (ev) => {
     } else {
       const res = buildTower(state, ui.buildType, col, row);
       if (!res.ok) flash(res.reason);
-      else if (res.tower.overheated) flash(`${overheatNote(res.tower)} (neben Lava)`, 'info'); // B-030
+      else if (res.tower.overheated) flash(`${overheatNote(res.tower)} (${overheatReason(res.tower, state.lava)})`, 'info'); // B-030
       if (res.ok) rememberTower();
       if (touch) ui.hover = null;
     }
@@ -1287,10 +1287,10 @@ function refreshCurseNote() {
   const hud = $('hud-bar');
   note.hidden = !state.curse || !!ui.bossBarShown; // Boss-Leiste hat Vorrang
   if (note.hidden) return;
-  if (note.dataset.curse !== state.curse) {
-    const { title, text } = curseNoteText(state.curse);
+  const { title, text } = curseNoteText(state.curse, state.towers.length);
+  if (note.dataset.text !== text) {
     note.innerHTML = `<b>${title}</b> ${text}`;
-    note.dataset.curse = state.curse;
+    note.dataset.text = text;
   }
   if (!hud.offsetParent) return;
   const hr = hud.getBoundingClientRect();
@@ -1560,9 +1560,9 @@ function refreshUI(warn = waveWarningView(state)) {
 
   // B-183: Gold-Bedingung im Albtraum (erfüllt oder verletzt)
   // B-394: ruht, bis es den Albtraum als eigene Herausforderung gibt (Akt II hat keine Abzeichen mehr)
-  // B-394: im Albtraum mit Fluch zeigt sie die noch erreichbare Medaille
+  // B-394: im Albtraum mit Fluch entfällt sie, dort steht grün der Fluch (#curse-note); gemeldet wird nur eine verpasste Medaille
   const tier = state.curse ? curseReachable(state) : 0;
-  const gg = tier ? curseGoalView(tier)
+  const gg = state.curse ? { hidden: true }
     : goldGoalView(NIGHTMARE.active ? state.mode : 'normal', checkGoldCondition(state, state.mapId));
   const ggEl = $('gold-goal');
   ggEl.hidden = gg.hidden;

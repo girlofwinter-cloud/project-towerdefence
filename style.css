@@ -247,8 +247,8 @@ canvas#game.over-flag { cursor: pointer; } /* Maus über der Wellenfahne */
 #nm-plaque[hidden] { display: none; }
 /* B-394: Fluch-Schild im Spiel, lässt Klicks aufs Spielfeld durch */
 #curse-note { position: absolute; z-index: 10; pointer-events: none; margin: 0; left: var(--cn-left, 8px); top: var(--cn-top, 72px); white-space: nowrap;
-  padding: 6px 12px; border: 2px solid var(--ink); border-radius: 999px; background: linear-gradient(var(--darkwood-a), var(--darkwood-b));
-  font: 14px/18px var(--font-body); color: var(--cream); opacity: .92; }
+  padding: 6px 12px; border: 2px solid var(--ink); border-radius: 999px; background: #4f8a34; /* B-394: grün wie die Meldungen, der Fluch ist das Schwierige */
+  font: 14px/18px var(--font-body); color: var(--cream); }
 #curse-note b { font-family: var(--display); font-weight: normal; }
 #curse-note[hidden] { display: none; }
 @media (max-height: 519.98px) and (orientation: landscape) {
