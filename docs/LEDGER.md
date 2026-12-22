@@ -2113,3 +2113,6 @@ Brief: Skelette kommen nicht in Akt III (Mensch); Karawanenrast braucht beim Ein
 
 ## 23.12. Akt III: Amazone und zwei Priester (designer)
 Amazone statt Schildträger, Heilpriesterin statt Schamane, Orakel-Priester statt Magier; Fläche XhdcuGgxLajYRR9fKsjGar (14 Figuren). Offen: Freigabe Mensch. Nichts eingebaut.
+
+## 23.12. Akt III: Besetzung Karawanenrast (orchestrator)
+Brief: Besetzung festgelegt, Schwerpunkt Minotaurus. Einbau in neuer Sitzung, nur Testserver. Nur Doku.
