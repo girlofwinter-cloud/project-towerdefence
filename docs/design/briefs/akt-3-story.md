@@ -58,12 +58,12 @@ Für Akt III gewählt am 22.12. Die sechs Halbfiguren liegen mit transparentem H
 
 | Ausdruck | Einsatz auf den Tafeln |
 |---|---|
-| `olivenhain-freundlich` | Ruhiges Grundporträt für Alvas Erklärungen |
-| `olivenhain-staunend` | Die spielbare Karawanenrast vor dem Start. Später auch bei der Entdeckung des sechsten Throns in den Versunkenen Hallen |
-| `olivenhain-besorgt` | Für die spätere Tafel über die Schatten und Hermions Ausweichen an der Karawanenrast |
+| `olivenhain-freundlich` | Standard für Alvas Story-Tafeln in Akt III und für ihre Gegner-Erklärungen. Auf der Karawanenrast auch vor dem Start |
+| `olivenhain-staunend` | Für die Entdeckung des sechsten Throns in den Versunkenen Hallen |
+| `olivenhain-besorgt` | Niederlage auf der Karawanenrast. Später auch für die Tafel über die Schatten und Hermions Ausweichen |
 | `olivenhain-nachdenklich` | Die spielbare Karawanenrast nach dem Sieg. Später auch auf der Straße der Riesen, im Runenhain und am Orakel |
 | `olivenhain-erleichtert` | Für ein ruhiges Aufatmen am Götterberg |
-| `olivenhain-jubelnd` | Für Alvas ausgelassene Freude im Finale, wenn Nyktar seinen Platz am Tisch wiederhat |
+| `olivenhain-jubelnd` | Sieg auf der Karawanenrast. Später auch für Alvas ausgelassene Freude im Finale, wenn Nyktar seinen Platz am Tisch wiederhat |
 
 ## Nicht dazu
 Werte der Gegner (Spieltest des Menschen), weitere Sprecherporträts (designer nach Freigabe).

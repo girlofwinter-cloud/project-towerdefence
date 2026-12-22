@@ -1962,3 +1962,8 @@ npm test: 1187 grün.
 - Auf Wunsch ein sechster Ausdruck mit offenem Lachmund und geschlossenen Lachaugen, mit ImageGen nach der gewählten Vorlage.
 - Als `olivenhain-jubelnd` im Porträtset registriert und im Story-Brief für das Akt-III-Finale vorgesehen.
 - `npm test`: 1319 grün.
+
+## 2026-12-22 · Optik · Olivenhain auf der Karawanenrast
+- Freundliches Porträt als Standard für Akt-III-Tafeln und Gegner-Erklärungen ausgewählt.
+- Karawanenrast zeigt Jubel beim Sieg, Besorgnis bei Niederlage und Nachdenklichkeit bei den leuchtenden Runen auf der Tafel nach dem ersten Sieg.
+- Einstieg, Sieg, Niederlage und Tafel nach dem Sieg in Chromium auf Desktop und Handy quer geprüft. `npm test`: 1320 grün.

@@ -82,7 +82,7 @@ test('Karawanenrast: Alva trägt Olivenhain und wechselt beim Nachlesen den Ausd
   const progress = sanitizeProgress({ maps: { caravan: { bestWave: 20, stars: 1 } } });
   const talk = readStory(progress, 'caravan');
   const firstAfter = storyPages(WORLD_STORY.caravan.before).length;
-  for (const [page, expression] of [[0, 'staunend'], [firstAfter, 'nachdenklich']]) {
+  for (const [page, expression] of [[0, 'freundlich'], [firstAfter, 'nachdenklich']]) {
     const { speaker, mood } = storyLine({ ...talk, page });
     assert.equal(speaker, 'alva');
     assert.deepEqual(speakerView(speaker, mood), { name: 'Alva', src: `assets/alva/alva-olivenhain-${expression}.webp` });
