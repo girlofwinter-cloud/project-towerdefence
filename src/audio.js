@@ -36,7 +36,7 @@ export function unlockAudio() {
       audio.noise = makeNoise(audio.ctx);
       loadSamples(audio.ctx);
     }
-    if (audio.ctx.state === 'suspended') audio.ctx.resume().catch(() => {});
+    if (audio.ctx.state === 'suspended') return audio.ctx.resume().catch(() => {});
   } catch { audio.ctx = null; }
 }
 
@@ -255,12 +255,15 @@ function layersFor(ev) {
   if (ev.kind === 'meteorFlight') return { layers: SOUND.meteor.flight, pitchVar: 0 };
   if (ev.kind === 'meteorImpact') return { layers: SOUND.meteor.impact, pitchVar: 0 };
   if (Object.hasOwn(SOUND.events, ev.kind)) return SOUND.events[ev.kind]; // B-115
-  if (Object.hasOwn(SOUND.menu, ev.kind)) return SOUND.menu[ev.kind]; // Menü: Buch aufschlagen
+  if (Object.hasOwn(SOUND.menu, ev.kind)) return SOUND.menu[ev.kind];
+  if (Object.hasOwn(SOUND.worldPlace, ev.kind)) return SOUND.worldPlace[ev.kind];
   return null;
 }
 
-// Spielt ein Ereignis aus sound-events.js ab (nur wenn Ton an und der Context läuft).
-export function playSound(ev) {
+// Direkte Nutzeraktionen können beim ersten Ton auf das Aufwecken des Contexts warten.
+export function playSound(ev, { unlock = false } = {}) {
+  const ready = unlock && unlockAudio();
+  if (ready) { ready.then(() => playSound(ev)); return; }
   const ctx = audio.ctx;
   if (!audio.on || !ctx || ctx.state !== 'running') return;
   try {

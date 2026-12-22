@@ -896,6 +896,7 @@ const startScreen = mountStartScreen($('start-screen'), {
   },
   // Ort-Tafel aufschlagen bzw. Albtraum starten: eigener Klang
   onBookOpen: (v) => { if (ui.soundOn) playSound({ kind: v === 'nightmare' ? 'bookOpenNm' : 'bookOpen' }); },
+  onPlaceSound: (kind) => { if (ui.soundOn) playSound({ kind }, { unlock: true }); },
   currentMode: () => mode, // B-184: nach einem Albtraum-Spiel öffnet die Kartenauswahl in der Albtraum-Ansicht
   // B-235: gespeicherte Endlos-Läufe je Karte (Welle, 0 = keiner)
   getRuns: () => Object.fromEntries(MAP_ORDER.map((id) => [id, hasRun(getStorage(), id)])),

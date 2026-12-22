@@ -1890,3 +1890,8 @@ npm test: 1187 grün.
 ## 22.12. Endlos-Tests gelöscht (Mensch: Endlos kommt nicht mehr)
 - Gelöscht: tests/endless/, tests/e2e/endlos/, tests/balance/endless*.test.js, Skript test:endless. Endlos-Spielcode bleibt (noch per Testseite und ?endlos erreichbar).
 - Albtraum-Tests bleiben: Akt II läuft im Code als Modus 'nightmare'.
+
+### 2026-12-22 – Codex-Bau-Schicht – B-377 Weltkarten-Klickton
+- Offene Orte spielen „worldPick“, gesperrte „worldLocked“. Der Atlas zeigt auch nach der Rückkehr aus der Alten Welt die richtige Ortstafel.
+- Prüfung: 1.311 Unit-Tests, 35 Browser-Tests und gezielte Chromium-Prüfung der Ortsklicks grün. Den im Review gefundenen Atlas-Randfall nachgebessert und im Browser bestätigt.
+- Tool-Aufrufe je Agent ungemessen (Auditprotokoll fehlt). B-365 läuft bereits in PR #485. B-372, B-373 und B-375 bleiben offen.

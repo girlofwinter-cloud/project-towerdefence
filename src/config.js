@@ -3158,8 +3158,18 @@ export const SOUND = {
       ],
     },
   },
-  // Menü-Töne (nur Synthese, keine Aufnahmen): Buch im Regal aufschlagen.
-  // Ablauf: Deckel schwingt auf (Rauschen gleitet nach oben), landet dumpf, dann flattern die Seiten.
+  // Ortsklicks verwenden die vorhandene Buch-Aufnahme und haben einen kurzen Synthese-Ersatz.
+  worldPlace: {
+    worldPick: {
+      sample: 'bookOpen',
+      layers: [{ type: 'noise', filter: 'bandpass', cutoff: 2100, q: 1.2, duration: 0.06, gain: 0.45 }],
+    },
+    worldLocked: {
+      sample: 'bookOpenNm',
+      layers: [{ type: 'noise', filter: 'lowpass', cutoff: 480, q: 0.8, duration: 0.09, gain: 0.55 }],
+    },
+  },
+  // Synthese-Ersatz fürs Buch: Deckel schwingt auf, landet dumpf, dann flattern die Seiten.
   menu: {
     bookOpen: {
       pitchVar: 0.04,
