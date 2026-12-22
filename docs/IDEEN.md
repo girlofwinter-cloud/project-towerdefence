@@ -693,3 +693,12 @@ Fläche mit vier Stilen für dieselbe Szene (Wiese, Welle 8): https://claude.ai/
 - Gibt es schon: `src/test-page.js`, `src/test-tools.js`, `src/sound-events.js`, `src/texts.js` / Fehlt: Text- und Tonliste (grep `listTexts` ohne Treffer)
 - Nacht-geeignet: ja
 - Nacht-Vorschlag: offen
+
+### B-393: Horden mit Formation und Konter (Pilot Eiswelt und Vulkan)
+- Status: vorschlag
+- Aufwand: L
+- Spaß: hoch
+- Idee: Ab Welle 4 kommen Gegner in Formationen und kontern je Karte den gewohnten Aufbau, auch mit neuen Resistenzen. Brief: `docs/design/briefs/horden-formationen.md`.
+- Akzeptanzkriterien:
+  - Wellen 1 bis 3 unverändert; Formationen ab Welle 4, Werte in `src/config.js`, Unit-Tests für die Spawn-Logik.
+  - Spieltest: Kanonen-Frost-Aufbau verliert auf beiden Karten, angepasster Aufbau gewinnt knapp, die Karten verlangen verschiedene Aufbauten.

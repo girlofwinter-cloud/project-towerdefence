@@ -1911,3 +1911,7 @@ npm test: 1187 grün.
 ## 2026-12-22 · Aufräumen 3/3 · Weltgrafiken nach assets/
 - Ergebnis: Die zur Laufzeit geladenen Grafiken liegen jetzt in `assets/welten/` statt in `docs/design/export/` (Entwurfsquellen der Alten Welt bleiben dort). In drei Tests nur die Pfade angepasst.
 - Folge: `export/alte-welt/vorschau.html` und `quelle/` finden die verschobenen Dateien nicht mehr am alten Ort.
+
+## 2026-12-22 · B-393 · Brief "Horden mit Formation und Konter" (orchestrator)
+- Ergebnis: fertig (nur Doku), Branch agent/brief-formationen.
+- Entscheidungen: Mensch per /grillme: Formationen ab Welle 4, härtere Konter je Karte samt neuer Resistenzen, Frost nicht überall Pflicht, Verlust ohne Anpassung ab Mitte, Pilot Eiswelt und Vulkan.
