@@ -9,7 +9,7 @@ Nach der langen Nacht von Akt II findet Alva im Riss des Siegels eine uralte See
 |---|---|---|
 | 1. Bild: Seekarte im Riss | Siegel im Vulkan, erstes Morgenlicht, Alva zieht die Karte heraus | Da steckt etwas im Riss! Eine Seekarte, uralt, mit einer Insel, die keiner kennt. Und hör mal: Das Klopfen kommt von dort. |
 | 2. Bild: Abschied am Hafen | Schiff im Goldlicht, Freunde am Steg, Glimmer in der Luft, Alva streckt dir die Hand hin | Alle sind gekommen, um uns zu winken. Deine Fahne hängt schon am Mast. Kommst du? Ohne dich fahre ich nicht. |
-| 3. Karte der Welten | Knopf "Segel setzen", das Schiff fährt hinüber, der Nebel öffnet sich | – |
+| 3. Karte der Welten | Knopf "Segel setzen", das Schiff fährt auf einer gepunkteten Route vom Vulkan zur Karawanenrast, der Nebel öffnet sich | – |
 | 4. Bild: Ankunft | Blick vom Bug, die Alte Welt ragt riesig aus dem Nebel | Schau nur, wie groß das alles ist! Wer hat hier gewohnt? Komm, da vorn brennen Laternen. |
 | 5. Insel Alte Welt | Karawanenrast als nächstes Ziel markiert | – |
 
@@ -26,9 +26,14 @@ Nach der langen Nacht von Akt II findet Alva im Riss des Siegels eine uralte See
 - Bleibt: Glimmers Tafel und das Fest am Vulkan gehen der Geschichte voraus.
 
 ## Bilder
-- Codex mit ImageGen, eine Variante (Mensch 22.12.). Auftrag und Abgabe: `docs/design/export/aufbruch/`.
+- Codex mit ImageGen, eine Variante, die drei Bilder sind abgenommen (Mensch 22.12.). Auftrag und Abgabe: `docs/design/export/aufbruch/`.
 - Alva trägt beim Fund das Lindenpfad-Outfit, ab dem Hafen das Olivenhain-Outfit.
 - Desktop (16:9) und Handy quer (844x390) aus demselben Bild; unten Platz für die Sprachbox.
+
+## Schiffsroute (Mensch 22.12.)
+- Vom Vulkan zur Nordküste, nördlich um die "?"-Insel, an der Westküste der Alten Welt bei der Steinhand an Land, von dort zur Karawanenrast. Immer im Wasser.
+- Die ganze Route ist vorab als helle Punktlinie zu sehen, der gefahrene Teil wird golden. Nach der Ankunft geht der Nebel auf, und die Karawanenrast wird markiert.
+- Pfad in Koordinaten von `welt2-entdeckt.svg` (x = 360 + px * 17/18, y = 100 + py * 17/18), px/py: `M625 108 C720 40 1010 20 1052 170 S1035 390 1060 478`; Landstücke `M556 176 Q560 140 598 122` und `M1078 484 Q1130 512 1180 494`. Fahrt etwa 6,5 s, bei reduzierter Bewegung gleich das Ende.
 
 ## Erfolg
 - Nach dem Vulkan landet man ohne Suchen auf der Karawanenrast und versteht, warum man dort ist.
@@ -39,4 +44,4 @@ Nach der langen Nacht von Akt II findet Alva im Riss des Siegels eine uralte See
 - Zeigt die Sprachbox über den Bildern Alvas Porträt, obwohl sie schon im Bild ist?
 
 ## Nächster Schritt
-Bilder abnehmen, dann Einbau auf dem Testserver. Live entscheidet der Mensch.
+Schiffsroute abnehmen, dann Einbau auf dem Testserver. Live entscheidet der Mensch.
