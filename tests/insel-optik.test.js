@@ -10,7 +10,7 @@ import { INSEL_MARKER, INSEL_RAHMEN, INSEL_SCHILD } from '../src/scenes/insel-ar
 import { parseFigure } from '../src/svg-figure.js';
 import { mockCtx } from './helpers.js';
 
-const DIR = new URL('../docs/design/export/weltebenen/figures/', import.meta.url);
+const DIR = new URL('../assets/welten/weltebenen/figures/', import.meta.url);
 const WINDOWS = [[1280, 800], [1920, 1080], [2560, 1440], [844, 390], [667, 375]];
 const won = (...ids) => ({ maps: Object.fromEntries(ids.map((id) => [id, { bestWave: 20, stars: 3 }])) });
 

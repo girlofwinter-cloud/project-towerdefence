@@ -1,5 +1,5 @@
 # Start-Alte-Welt (Akt III) · Der sechste Platz
-Export `docs/design/export/alte-welt/` · Vorschau `vorschau.html` · Fläche https://claude.ai/artifact/VWDCkvH76PQbtCAzLW1bFR · Codex (gpt-6.3-astra) V3 Runde 7, abgenommen 20.12.2026 · Brief `briefs/akt-3.md`
+Export `docs/design/export/alte-welt/` (Spiel-Dateien jetzt `assets/welten/alte-welt/`) · Vorschau `vorschau.html` · Fläche https://claude.ai/artifact/VWDCkvH76PQbtCAzLW1bFR · Codex (gpt-6.3-astra) V3 Runde 7, abgenommen 20.12.2026 · Brief `briefs/akt-3.md`
 ## Maße
 - Weltkoordinaten 0 −100 2400 1200. Safe-Zone 400…2000 × 0…1000. Kein Spielraster.
 - Gerätezeilen in `insel-motion.json` in der Reihenfolge Breite, Höhe, Rahmen r, Leiste b, Lücke g in CSS-px. Bei 1366×768 wie 1280×800. Hochformat liegt außerhalb des Auftrags.
@@ -31,7 +31,7 @@ Export `docs/design/export/alte-welt/` · Vorschau `vorschau.html` · Fläche ht
 
 
 ## Atlas-Miniatur (21.12., Index neu: `Welt-AlteWelt-Miniatur`)
-Dateien `docs/design/export/weltebenen/`: `welt2-entdeckt.svg`, `welt2-nebel.svg`, `welt2-nebelrand.svg`, `welt2-motion.json` (alte Fassungen als `*.alt.*`). Alles übrige der Szene (Meer, Lindenreich, Specials, Ids, viewBox 0 -100 2400 1200) unverändert.
+Dateien `assets/welten/weltebenen/`: `welt2-entdeckt.svg`, `welt2-nebel.svg`, `welt2-nebelrand.svg`, `welt2-motion.json` (alte Fassungen als `*.alt.*`). Alles übrige der Szene (Meer, Lindenreich, Specials, Ids, viewBox 0 -100 2400 1200) unverändert.
 - Quelle: Codex-Insel `alte-welt/insel-anfang.svg`/`insel-entdeckt.svg` (Meer, Wellen, Inselchen, Boote, Fahnen und Plaketten entfernt), eingebettet als `akt3-art > akt3-land` mit `translate(1220.1 241.5) scale(0.45)`, Wolken `akt3-wolken` (22 Bänke je 0,74 verkleinert), `akt3-lettering` leer. Strichstärken <= 6 mit 1,7 multipliziert (Anschluss an die Atlas-Inseln). Keine data-fx, statisch.
 - Zustand entdeckt: Insel mit Hand, Götterberg-Tempel frei, Wolken über Orakel/Runenhain/Hallen/Statue (Gesicht verdeckt). Nebel: zusätzlich zweite Wolkendecke (an der Küste beschnitten `akt3-insel`, Ausnahme-Ellipse um Karawanenrast `akt3-frei`), darüber Nebelrand.
 - Lage verschoben: Insel-Mitte (1770,480), Ausdehnung x 1370..2170, y 284..676 (vorher Mitte 1620). Nebelrand-Bänke fog-0..10 um +150 in x, fog-5/6 weg von der Hand gesetzt.

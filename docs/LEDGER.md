@@ -1900,3 +1900,14 @@ npm test: 1187 grün.
 - Offene Orte spielen „worldPick“, gesperrte „worldLocked“. Der Atlas zeigt auch nach der Rückkehr aus der Alten Welt die richtige Ortstafel.
 - Prüfung: Unit- und Browser-Tests grün. Den im Review gefundenen Atlas-Randfall nachgebessert und im Browser bestätigt.
 - Tool-Aufrufe je Agent ungemessen (Auditprotokoll fehlt). B-365 läuft bereits in PR #485. B-372, B-373 und B-375 bleiben offen.
+## 2026-12-22 · Aufräumen 1/3 · Überholte Ideen ins Archiv
+- Ergebnis: 51 gebaute, verworfene, ersetzte oder überholte Einträge aus `docs/IDEEN.md` nach `docs/archiv/IDEEN-aussortiert.md` verschoben (80 bleiben). Nichts gelöscht; die lokale Rest-Datei `cmp.html` entfernt.
+- Entscheidung: Mensch 22.12. (Pakete 1 bis 3 freigegeben).
+
+## 2026-12-22 · Aufräumen 2/3 · Tote Dateien
+- Ergebnis: `src/nm-maps/flow.js` (nirgends geladen) und 71 Vorschaubilder in `docs/design/` (rund 35 MB, nirgends mit Namen genannt) gelöscht.
+- Entscheidung: Mensch 22.12. (Pakete 1 bis 3 freigegeben).
+
+## 2026-12-22 · Aufräumen 3/3 · Weltgrafiken nach assets/
+- Ergebnis: Die zur Laufzeit geladenen Grafiken liegen jetzt in `assets/welten/` statt in `docs/design/export/` (Entwurfsquellen der Alten Welt bleiben dort). In drei Tests nur die Pfade angepasst.
+- Folge: `export/alte-welt/vorschau.html` und `quelle/` finden die verschobenen Dateien nicht mehr am alten Ort.

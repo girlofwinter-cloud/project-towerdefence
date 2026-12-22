@@ -2,6 +2,7 @@
 
 Zweck: wiederverwenden statt neu zeichnen, ohne Flächen ganz zu lesen. **Erst diese Datei lesen, dann nur die genannten Einzeldateien.** Bericht und Bauvorlage nennen je Teil "ID aus dem Index oder neu". Neues Teil: zuerst hier eintragen (und bei Props in `src/props.js`).
 Stand 06.12.2026. Pflege: wer ein Teil, ein Element oder einen Export anlegt, ergänzt die Zeile im selben PR. Große Dateien nie ganz lesen: `grep`, `head`, einzelne Datei.
+Die Vorschaubilder unter `export/*/vorschau*` wurden am 22.12.2026 entfernt (bei Bedarf aus der Git-Geschichte holen).
 
 ## 0. Geschmack und Entscheidungsrahmen
 `docs/design/GESCHMACK.md`: wie entschieden wird (Maßstab, harte Regeln, was der designer allein darf). Davor lesen, wenn eine Karte entworfen wird; selbstständiger Ablauf: Skill `/entwurf`.
@@ -63,13 +64,13 @@ Szene `vulkan-scene.svg`, `vulkan-motion.json`, `vulkan-figures/` (9 animierte T
 ## 2k. Vulkan Albtraum neu "Der Drache ist erwacht": `docs/design/export/vulkan-albtraum/`
 Delta auf 2j (Verbrannte Erde und Asche, Drache aufgerichtet +35 %, Riesenfeuer): `vulkan-albtraum-scene.svg`, `-bruecke.svg` (eigene Ebene über der Fließanimation), `-motion.json`, `-figures/` (18 Teile), Generator `vulkan-albtraum-quelle/` (`albtraum.mjs` Nachtgrade + Delta-Marken M0/M1/M2, `motion.mjs`), Vorschauen `vulkan-vorschau/`; Bauvorlage `elemente/Karte-Vulkan-Albtraum-Neu.md`; Fläche: Board "Albtraum" in https://claude.ai/artifact/XYfiBhvRN18gHe6QBL1FUo (Schalter Referenz Normal). Hindernisse (54) und Bauplätze (160) wie Normal. Neue Teile: `drache-albtraum-*` (Körper, Kopf, 2 Flügel, Schwanz), `feuer-stoss` (3 Zungen), `feuerball`, `funkenflug`, `glutwolke`, `maul-flamme`, `asche-band`, `augenpaar-glut`, `asche-flocke` (Ascheregen), `flamme-glut` (große Ruinenflammen), Aschehaufen, Stümpfe, Risse (`crack`), Schädel, Knochen, Ritter-Gerippe, Fluchgold-Glut; Nachtgrade `nacht()` (Glutnacht). Einbau offen.
 
-## 2l-3. Insel "Die Alte Welt" (Akt III, abgenommen 20.12., noch nicht eingebaut): `docs/design/export/alte-welt/`
+## 2l-3. Insel "Die Alte Welt" (Akt III, abgenommen 20.12.): Entwurf `docs/design/export/alte-welt/`, Spiel-Dateien (Grund, Nebel, Bewegung, Orte) `assets/welten/alte-welt/`
 
 ## 2l-4. Karte Karawanenrast (Akt III, Karte 1, abgenommen 20.12., Einbau B-387): `docs/design/export/karawanenrast/`
 Glutabend-Wüste mit Steinhand samt Unterarm, Riesenfingern am Lager, Oase, Felsbogen, Riesenkrug, Krebspanzer, Riesensäule, Händlerzelt, Riesentreppe; 6 Laternen mit Lichtkreisen (`karawanenrast-lichtkreise.svg`). Neue Props: dattelpalme, kamel, zelt, riesenkrug, riesensaeule, riesentreppe, steinhand, riesenfinger, felsbogen. Bauvorlage `elemente/Karte-Karawanenrast.md`; Fläche https://claude.ai/artifact/49VaEe5jZ6ovaiLAW22F8b.
 Codex-Fassung "Der sechste Platz": helle Antike im Riesenmaß (Hand mit Sonnenkern, Wächter, Lagune der Hallen, Runenhain, Orakel, Götterberg mit Tafel und leerem sechsten Stuhl, Orogas als schlafendes Profil). `insel-grund.svg` + `orte/<id>.svg` (6) + `insel-nebel.svg`, montiert `insel-scene.svg`, Zustände `insel-anfang.svg`/`insel-entdeckt.svg`, 27 Animationen in `insel-motion.json`, `baukasten.svg` (7 Bauformen, Stil der sechs Karten), Generator `quelle/art.mjs`, Vorschau `vorschau.html`. Bauvorlage `elemente/Start-Alte-Welt.md`; Fläche https://claude.ai/artifact/VWDCkvH76PQbtCAzLW1bFR; Vergleich der Varianten https://claude.ai/artifact/MLEyZTm7DPRdpMDijDCDAM. Brief `briefs/akt-3.md`.
 
-## 2l-2. Weltebenen (Insel + Welten-Ebene, abgenommen 20.12., nur Testserver): `docs/design/export/weltebenen/`
+## 2l-2. Weltebenen (Insel + Welten-Ebene, abgenommen 20.12., nur Testserver): `assets/welten/weltebenen/`
 Insel = Variante 1 (Marker, Schild, Siegel, Rahmen, Leiste neu; Szene aus 2l), Welten-Ebene = Kunst aus Variante 2 (`welt2-nebel.svg`, `welt2-entdeckt.svg`, `welt2-nebelrand.svg`, `welt2-motion.json`, `insel-motion.json`, `figures/`). Bauvorlage `elemente/Start-Weltebenen.md`; Fläche https://claude.ai/artifact/LXQPGT39Yx5STVgCxDYpba (Variante 2 pur: https://claude.ai/artifact/45oc582TPRmbchjicbaCCd). Brief `briefs/weltebenen.md`.
 
 ## 2l. Weltkarte "Das Lindenreich" V3b (B-311, Startbildschirm statt Regal, erweiterbar): `docs/design/export/weltkarte/`

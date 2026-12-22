@@ -24,7 +24,7 @@
 //   svgFrame: (scene, palette, ext) => SVG in Rahmen-px über der Bergwerk-Szene (B-287b), ext = Seitenzonen in Rahmen-px
 //   halo:     { color, r, blur } Randschein um Türme und Gegner im Albtraum-Look (Sprite je Schlüssel, sprites.js)
 // Normal-Look (B-261/B-262), gleiche Datei, nur Optik:
-//   day:         Bewegung im Normal-Look, freundlich (Arten wie motion, ohne blink und Nebel); Strömung über flow.js
+//   day:         Bewegung im Normal-Look, freundlich (Arten wie motion, ohne blink und Nebel)
 //   dayMarks:    (scene) => Marken der normalen Szene für on: in day (z. B. Grabsteine)
 //   daySvgUnder: (scene, palette) => SVG über dem Boden im Normal-Look (z. B. See der Eiswelt)
 //   daySvgDeco:  wie svgDeco, im Normal-Look
