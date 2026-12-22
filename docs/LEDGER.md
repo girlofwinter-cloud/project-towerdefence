@@ -2107,3 +2107,6 @@ Offen: Freigabe Mensch.
 
 ## 23.12. Akt III: Gegner aus Akt I (orchestrator)
 Brief: Panzerkäfer, Fledermaus, Glutling, Irrlicht werden übernommen (Mensch). Skelett und Goblin-Abwandlungen offen. Nur Doku.
+
+## 23.12. Akt III: keine Skelette (orchestrator)
+Brief: Skelette kommen nicht in Akt III (Mensch); Karawanenrast braucht beim Einbau neuen Schwerpunkt. Nur Doku.
