@@ -1,30 +1,26 @@
 // Verbindet Spiel-Logik, Rendering und Bedienung (DOM, Maus, Tastatur).
 import { PATH_SVG } from './path-icons.js';
-import { MILESTONES, DAILY_BADGE_NAMES, BADGE_TIERS, BOSS_BAR, TILE, FRAME_MARGIN, VIEW_WIDTH, VIEW_HEIGHT, PAINTED_STYLE, FIGURE_STYLE, SHOP_CARD, TOWER_TYPES, MAX_WAVES, MAPS, SPEED_STEPS, TARGET_MODES, MAX_SUBSTEP, LOW_LIVES, ABILITIES, ICON, VIEW_FIT, COIN_BURST, HUD_BAR, SOUND, meteorText, ENDLESS_RELEASED, ALL_MAPS_OPEN, TUTORIAL, SKIN_SWITCH, MAP_SKINS, WORLD_ROUTE, TOP_BAR, RING_MENU } from './config.js';
+import { MILESTONES, DAILY_BADGE_NAMES, BADGE_TIERS, BOSS_BAR, TILE, FRAME_MARGIN, VIEW_WIDTH, VIEW_HEIGHT, PAINTED_STYLE, FIGURE_STYLE, SHOP_CARD, TOWER_TYPES, MAX_WAVES, MAPS, SPEED_STEPS, TARGET_MODES, MAX_SUBSTEP, LOW_LIVES, ABILITIES, ICON, VIEW_FIT, COIN_BURST, HUD_BAR, SOUND, meteorText, ALL_MAPS_OPEN, TUTORIAL, SKIN_SWITCH, MAP_SKINS, WORLD_ROUTE, TOP_BAR, RING_MENU } from './config.js';
 import {
   createGame, stepGame, togglePause, buildTower, upgradeTower, sellTower, setTargetMode, startWave, setAutoWave,
   useAbility, abilityCooldownLeft, abilityMaxUses, canBuild, towerAt, towerStats, masterInfo, checkGoldCondition, maxLives,
 } from './game.js';
-import { chooseBonus, abilityCooldown } from './game.js'; // B-236: Bonus-Wahl im Endlos-Modus
 import { renderView, drawTower, paintedStatus, paintedImage, setPaintedExtent, flagBoxes, drawSideMotion, setFlagCompact, loadingFill } from './render.js';
 import { drawEnemyIcon } from './render-enemies.js';
 import { abilityView, overheatNote, startButtonView, waveHudView, waveWarningView, wavePlaqueView, supplyText, topBarLayout, waveBannerStep, bannerSpot, bannerAreas, waveProgress, loadAutoWave, saveAutoWave, goldGoalView, goldMissedText } from './hud.js';
-import { bonusCardsView } from './hud.js'; // B-236
-import { endlessWaveEndText } from './hud.js'; // B-251
 import { drawIcon } from './render-icons.js';
-import { buildTapStep, aimStep, fieldPoint, canvasSize, moveFocusTile, rotatePauseStep, fullscreenGate, bonusKeyStep } from './input.js';
+import { buildTapStep, aimStep, fieldPoint, canvasSize, moveFocusTile, rotatePauseStep, fullscreenGate } from './input.js';
 import { createSoundTracker, collectSounds, loadSoundOn, saveSoundOn, loadVolumes, saveVolumes } from './sound-events.js';
 import { unlockAudio, setSoundOn, setVolumes, playSound, updateMusic } from './audio.js';
 import { createKeyCode, createTapCode, loadSecretOpen, saveSecretOpen } from './secret.js';
 import { setEnemySkin, skinSet } from './skins.js';
 import { inSkinWindow, availableSkins, unlockSkinsForWin, nextSkin, chosenSkin, saveChosenSkin } from './skin-switch.js';
-import { setNightmareOpenAll, loadProgress, saveProgress, recordResult, isSiteOpen, isMapPlayable, newlyOpenedSites, isNightmareUnlocked, canEnterActTwo, actTwoTurnPending, markActTwoSeen, nightmareResultLines, nightmareProgress, mapProgress, starText, resultLines, siteStartMap, siteAfterResult, starsFor, MAP_ORDER, endlessProgress, endlessUnlocked, recordEndlessBadge, markPlayed, markTowerBuilt, towerHintVisible, markTutorialDone, tutorialPassed, markStorySeen, hasNightmareWin, markStoryDue, markEnemyEncountered, emptyProgress } from './progress.js';
+import { setNightmareOpenAll, loadProgress, saveProgress, recordResult, isSiteOpen, isMapPlayable, newlyOpenedSites, isNightmareUnlocked, canEnterActTwo, actTwoTurnPending, markActTwoSeen, nightmareResultLines, nightmareProgress, mapProgress, starText, resultLines, siteStartMap, siteAfterResult, starsFor, MAP_ORDER, markPlayed, markTowerBuilt, towerHintVisible, markTutorialDone, tutorialPassed, markStorySeen, hasNightmareWin, markStoryDue, markEnemyEncountered, emptyProgress } from './progress.js';
 import { mountEnemyBook } from './enemy-book.js';
 import { dueStory } from './story-talk.js'; // B-311d
-import { saveRun, loadRun, clearRun, hasRun, markWaveStarted } from './endless-save.js';
 import { mountDailyCard } from './daily-card.js';
 import { emptyDaily, todayString, recordQuestEvent } from './daily.js';
-import { mountStartScreen, mountCosmeticsMenu, setWorldView, endView, starsHtml, STAR_COUNT, nightmareWinView, nightmareLoseView, loseRingSvg, mapSelectOptions, mapSelectValue, parseMapSelectValue, endlessResultLines, endlessMilestoneText, confirmLeaveText } from './screens.js';
+import { mountStartScreen, mountCosmeticsMenu, setWorldView, endView, starsHtml, STAR_COUNT, nightmareWinView, nightmareLoseView, loseRingSvg, mapSelectOptions, mapSelectValue, parseMapSelectValue, confirmLeaveText } from './screens.js';
 import { activeCosmetics, activeDailyCosmetics } from './cosmetics.js';
 import { badgeSvg, dailyBadgeSvg } from './badge-art.js';
 import { fullscreenControl } from './fullscreen.js';
@@ -182,9 +178,7 @@ landscapeQuery.addEventListener('change', measureExtent);
 const $ = (id) => document.getElementById(id);
 const ui = { hudDim: false, buildType: null, selectedTowerId: null, ring: null, ringPreview: null, upgradeHover: false, upgradePreview: null, hover: null, pending: null, aiming: false, hoverPx: null, speed: SPEED_STEPS[0], message: '', messageKind: 'error', messageTtl: 0, banner: null };
 let mapId;
-let mode = 'normal'; // B-182: Spielmodus ('normal' | 'nightmare' | 'endless'), bleibt beim Neustart erhalten
-// B-235: Endlos-Lauf: Rekord vor dem Lauf, Meldung „Neuer Rekord!“ schon gezeigt, zuletzt gesehene Welle (Speichern)
-const run = { record: 0, recordNoted: false, wave: 0, active: false, badge: 0 }; // B-237: badge = Abzeichen zu Laufbeginn
+let mode = 'normal'; // B-182: Spielmodus ('normal' | 'nightmare'), bleibt beim Neustart erhalten
 let state = createGame();
 
 // prefers-reduced-motion (B-067): schaltet das Wackeln beim Boss-Auftritt aus (render liest ui.reducedMotion)
@@ -196,8 +190,6 @@ if (motionQuery && motionQuery.addEventListener) motionQuery.addEventListener('c
 
 // Testseite (test.html bzw. index.html?test): alle Karten offen, nichts speichern, Werkzeug-Panel.
 const TEST_MODE = new URLSearchParams(location.search).has('test');
-// Endlos noch nicht fertig: für Spieler gesperrt; Testseite und ?endlos öffnen ihn (e2e, Entwicklung)
-const ENDLESS_READY = ENDLESS_RELEASED || TEST_MODE || new URLSearchParams(location.search).has('endlos');
 
 // ---------- Fortschritt (B-093) ----------
 // Schon der Zugriff auf window.localStorage kann werfen (privater Modus): dann ohne Speicher weiter.
@@ -301,7 +293,7 @@ function toggleAlva() {
   if (!ui.alvaOn) endTalk(false);
   refreshUI();
 }
-// B-329: Alva neben der Ergebniskarte; ohne Spielende, mit „Alva aus“ oder im Endlos-Modus nicht im DOM
+// B-329: Alva neben der Ergebniskarte; ohne Spielende oder mit „Alva aus“ nicht im DOM
 function syncEndAlva() {
   const over = $('overlay');
   const show = state.status !== 'playing' && !!endWords && ui.alvaOn && TALK_ALLOWED;
@@ -575,34 +567,6 @@ function doAbility(id) {
   }
   refreshUI();
 }
-
-// B-236: Bonus-Wahl im Endlos-Modus. Die Plakette zeigt das offene Angebot (state.bonusOffer); Klick oder Taste 1-3 wählt.
-// Nach der Wahl wird der Lauf gleich gespeichert, damit Neuladen das Angebot nicht erneut öffnet.
-let bonusKey = '';
-function refreshBonusPick() {
-  const offer = state.status === 'playing' && state.bonusOffer ? state.bonusOffer : null;
-  const key = offer ? `${offer.join()}|${JSON.stringify(state.bonuses)}` : '';
-  if (key === bonusKey) return;
-  const wasOpen = bonusKey !== '';
-  bonusKey = key;
-  $('bonus-pick').hidden = !offer;
-  if (!offer) { if (wasOpen && document.activeElement?.closest?.('#bonus-pick')) canvas.focus(); return; }
-  ui.aiming = false; ui.buildType = null; closeRings();
-  setHtml($('bonus-cards'), bonusCardsView(offer, state.bonuses).map((c) => `<button class="wbtn bonus-card" data-bonus="${c.id}" aria-label="${c.aria}">`
-    + `<kbd class="key">${c.key}</kbd><b class="bc-name">${c.name}</b><span class="bc-text">${c.text}</span><span class="bc-stack">${c.stack}</span></button>`).join(''));
-  $('bonus-cards').querySelector('button')?.focus({ preventScroll: true });
-}
-function doChooseBonus(id) {
-  const res = chooseBonus(state, id);
-  if (!res.ok) { flash(res.reason); return; }
-  flash(`Bonus: ${bonusCardsView([id])[0].name}`, 'info');
-  if (state.mode === 'endless') saveRun(getStorage(), state);
-  refreshUI();
-}
-$('bonus-cards').addEventListener('click', (ev) => {
-  const btn = ev.target.closest?.('[data-bonus]');
-  if (btn) doChooseBonus(btn.dataset.bonus);
-});
 
 function selectBuild(type) {
   if (!allowed('select')) return;
@@ -878,7 +842,6 @@ const startScreen = mountStartScreen($('start-screen'), {
   allOpen: TEST_MODE,
   worldDemo: () => worldDemo, // B-383: Testseite zeigt echten Weltzustand
   mapsOpen: MAPS_OPEN,
-  endlessReady: ENDLESS_READY,
   storyAllowed, // B-311d
   onStorySeen: (told) => { if (markStorySeen(progress, told.id, told.moment, told.act)) saveProgress(getStorage(), progress); },
   onActTwoSeen: () => { if (markActTwoSeen(progress)) saveProgress(getStorage(), progress); },
@@ -897,9 +860,7 @@ const startScreen = mountStartScreen($('start-screen'), {
   // Ort-Tafel aufschlagen bzw. Albtraum starten: eigener Klang
   onBookOpen: (v) => { if (ui.soundOn) playSound({ kind: v === 'nightmare' ? 'bookOpenNm' : 'bookOpen' }); },
   currentMode: () => mode, // B-184: nach einem Albtraum-Spiel öffnet die Kartenauswahl in der Albtraum-Ansicht
-  // B-235: gespeicherte Endlos-Läufe je Karte (Welle, 0 = keiner)
-  getRuns: () => Object.fromEntries(MAP_ORDER.map((id) => [id, hasRun(getStorage(), id)])),
-  onPick: (id, pickedMode = 'normal', extra = {}) => {
+  onPick: (id, pickedMode = 'normal') => {
     worldDemo = null;
     if (pickedMode === 'nightmare' && !TEST_MODE && !isNightmareUnlocked(progress, id, WORLD_ROUTE, MAPS_OPEN)) return;
     mapId = id;
@@ -909,7 +870,7 @@ const startScreen = mountStartScreen($('start-screen'), {
     // Handy: Vollbild schon bei der Kartenwahl, damit Chromes Vollbild-Hinweis vor Welle 1 wieder verschwindet
     // nicht im automatisierten Browser (e2e prüft Drehen und Vollbild-Knopf ohne Vollbild)
     if (window.matchMedia('(pointer: coarse)').matches && !navigator.webdriver) fullscreen.enter(document.documentElement, true);
-    restart({ resume: pickedMode === 'endless' && !!extra.resume });
+    restart();
   },
 });
 $('to-maps').addEventListener('click', () => startScreen.show(true));
@@ -1173,29 +1134,12 @@ function doSell() {
   refreshUI();
   keepFocus();
 }
-// B-235: resume = gespeicherten Endlos-Lauf der Karte fortsetzen (sonst bzw. ohne gültigen Lauf: neuer Lauf)
-function restart({ resume = false } = {}) {
+function restart() {
   // Gesperrte Karte: auf die erste Karte zurückfallen.
   if (mapId !== undefined && !mapOpen(mapId)) mapId = MAP_ORDER[0];
   if (mode === 'nightmare' && !TEST_MODE && !isNightmareUnlocked(progress, mapId, WORLD_ROUTE, MAPS_OPEN)) mode = 'normal';
-  // B-235: Endlos nur auf im Normalmodus gewonnenen Karten (Testseite: immer)
-  if (mode === 'endless' && !TEST_MODE && !endlessUnlocked(progress, mapId ?? state.mapId)) mode = 'normal';
-  if (mode === 'endless' && !ENDLESS_READY) mode = 'normal';
-  if (mode === 'endless') {
-    const id = mapId ?? state.mapId;
-    const loaded = resume ? loadRun(getStorage(), id) : null;
-    if (loaded) {
-      state = loaded.state;
-      setAutoWave(state, ui.autoWave);
-    } else {
-      clearRun(getStorage(), id);
-      state = createGame({ mapId: id, mode, autoWave: ui.autoWave, seed: Math.floor(Math.random() * 2 ** 31) });
-    }
-    Object.assign(run, { record: endlessProgress(progress, id).bestWave, recordNoted: false, wave: state.wave, active: false, badge: endlessProgress(progress, id).badge ?? 0 });
-  } else {
-    state = createGame({ mapId, mode, autoWave: ui.autoWave, seed: Math.floor(Math.random() * 2 ** 31) }); // B-289: Zufall des Hais
-  }
-  if (state.mode !== 'endless') state.onEnemySpawn = trackEncounter;
+  state = createGame({ mapId, mode, autoWave: ui.autoWave, seed: Math.floor(Math.random() * 2 ** 31) }); // B-289: Zufall des Hais
+  state.onEnemySpawn = trackEncounter;
   resultSaved = false;
   resultText = [];
   skinReward = '';
@@ -1269,10 +1213,6 @@ window.addEventListener('keydown', (ev) => {
   if (cosMenu.handleKey(ev)) return; // B-185: Menü „Aussehen“ offen
   if (ev.key === 'Escape' && !soundPop.hidden) { setSoundPop(false); $('sound').focus(); return; } // B-188
   if (startScreen.handleKey(ev)) return; // C5: Startbildschirm offen
-  // B-236: offene Bonus-Wahl: Taste 1-3 wählt (statt Turmwahl), andere Tasten außer Escape/Pause wirken nicht dahinter
-  const bonusKey = bonusKeyStep(state.status === 'playing' ? state.bonusOffer : null, ev.key);
-  if (bonusKey?.pick) { ev.preventDefault(); doChooseBonus(bonusKey.pick); return; }
-  if (bonusKey?.block) return;
   if (ev.key === 'Escape' && talk) { endTalk(); return; } // B-329b
   if (ev.key === 'Escape' && tutorialActive(tutorial)) { finishTutorial(); return; } // B-329a: Überspringen
   if (fieldKey(ev)) return;
@@ -1547,16 +1487,14 @@ function refreshUI(warn = waveWarningView(state)) {
   $('gold').textContent = state.gold.toLocaleString('de-DE');
   $('lives').textContent = state.lives;
   $('lives-box').classList.toggle('low', state.status === 'playing' && state.lives <= LOW_LIVES);
-  const wv = waveHudView(state, run.record); // B-235: im Endlos-Modus „Rekord N“ statt „/ 20“
+  const wv = waveHudView(state);
   setHtml($('wave'), `${wv.wave}<small>${wv.small}</small>`);
-  $('wave-box').classList.toggle('endless', state.mode === 'endless'); // B-252: Handy-Rekord unter der Zahl
   $('speed-label').textContent = `×${ui.speed}`;
   $('speed').setAttribute('aria-label', `Tempo ×${ui.speed}`);
   $('pause').dataset.paused = String(state.paused);
   $('hud-bar').classList.toggle('dim', ui.hudDim);
   // Deutliches Banner über dem Spielfeld (nur Anzeige, Bauen bleibt möglich)
   $('pause-banner').hidden = !state.paused;
-  refreshBonusPick(); // B-236
   $('pause-label').textContent = state.paused ? 'Weiter' : 'Pause';
   $('sound-label').textContent = ui.soundOn ? 'Ton an' : 'Ton aus';
   $('sound').dataset.on = String(ui.soundOn);
@@ -1625,7 +1563,7 @@ function refreshUI(warn = waveWarningView(state)) {
 
   for (const [id, def] of Object.entries(ABILITIES)) {
     const btn = abilityBtns[id];
-    const v = abilityView({ ...def, maxUses: abilityMaxUses(state, id), cooldown: abilityCooldown(state, id) }, state.abilities[id].uses, abilityCooldownLeft(state, id)); // B-182: Albtraum; B-236: Bonus „Schnelle Hände“
+    const v = abilityView({ ...def, maxUses: abilityMaxUses(state, id), cooldown: def.cooldown }, state.abilities[id].uses, abilityCooldownLeft(state, id)); // B-182: Albtraum; B-236: Bonus „Schnelle Hände“
     btn.setAttribute('aria-label', v.aria);
     if (btn.dataset.state === 'charging' && v.state === 'ready') { btn.classList.remove('pop'); void btn.offsetWidth; btn.classList.add('pop'); }
     btn.dataset.state = v.state;
@@ -1704,7 +1642,6 @@ function refreshUI(warn = waveWarningView(state)) {
   if (state.status !== 'playing') {
     const end = endView(state.status, starsFor(state.status, state.lives));
     if (state.mode === 'nightmare') end.showStars = false; // B-182: keine Sterne im Albtraum
-    if (state.mode === 'endless') { end.showStars = false; end.title = 'Lauf beendet'; } // B-235
     $('overlay-title').textContent = end.title;
     $('end-ribbon-band').setAttribute('fill', end.ribbon);
     setHtml($('end-stars'), end.showStars ? starsHtml(end.stars, 52) : '');
@@ -1815,19 +1752,8 @@ function renderResultLines(el, lines) {
 function saveResult() {
   resultSaved = true;
   endWords = endLine(state);
-  if (state.mode !== 'endless') { dailyEvent('wave', state.wave); if (state.status === 'won') dailyEvent('win'); } // B-364
-  if (state.mode === 'endless') { // B-235: Lauf vorbei, Rekord eintragen, gespeicherten Lauf löschen
-    const before = { ...endlessProgress(progress, state.mapId), badge: run.badge }; // B-237: Abzeichen im Lauf schon gespeichert
-    recordResult(progress, { mapId: state.mapId, status: state.status, wave: state.wave, lives: state.lives, mode: 'endless', retried: !!state.retried });
-    clearRun(getStorage(), state.mapId);
-    saveProgress(getStorage(), progress);
-    resultText = endlessResultLines(before, endlessProgress(progress, state.mapId));
-    winView = null;
-    loseView = null;
-    $('restart').textContent = 'Neuer Lauf';
-    $('to-maps').textContent = 'Karten';
-    return;
-  }
+  dailyEvent('wave', state.wave); // B-364
+  if (state.status === 'won') dailyEvent('win');
   const before = { ...mapProgress(progress, state.mapId) };
   const nightmareBefore = { ...nightmareProgress(progress, state.mapId) };
   // B-183: im Albtraum zählt auch das Abzeichen (Gold-Bedingung und kein Leben verloren)
@@ -1866,37 +1792,6 @@ function saveResult() {
   $('restart').textContent = turn ? 'Weiter' : mapId !== state.mapId ? `Weiter: ${MAPS[mapId].name}` : 'Neues Spiel';
 }
 
-// B-235: Endlos-Lauf speichern: Welle beginnt (auch Auto-Start und Frühstart) -> markWaveStarted,
-// Welle zu Ende -> saveRun (B-237: und Meilenstein prüfen); dazu einmal „Neuer Rekord!“, sobald die Welle den alten Rekord übertrifft.
-// Testseite: getStorage() ist null, dort wird nichts gespeichert.
-function trackEndlessRun() {
-  if (state.mode !== 'endless') return;
-  if (state.wave > run.wave) markWaveStarted(getStorage(), state.mapId);
-  // Welle war aktiv oder hat erst in diesem Schritt begonnen und ist schon vorbei
-  // B-251: Meilenstein, Zinsen und Rekord in einer Meldung sammeln, damit keine die andere überschreibt
-  let interest = 0;
-  let milestone = '';
-  if ((run.active || state.wave > run.wave) && !state.waveActive && state.status === 'playing') {
-    saveRun(getStorage(), state);
-    interest = state.lastInterest; // B-238
-    // B-237: Meilenstein geschafft -> Abzeichen sofort eintragen und speichern (Testseite: kein Speicher), einmal melden
-    const tier = recordEndlessBadge(progress, state.mapId, state.wave);
-    if (tier > 0) {
-      saveProgress(getStorage(), progress);
-      milestone = endlessMilestoneText(tier);
-    }
-  }
-  run.wave = state.wave;
-  run.active = state.waveActive;
-  let record = false;
-  if (!run.recordNoted && run.record > 0 && state.wave > run.record && state.status === 'playing') {
-    run.recordNoted = true;
-    record = true;
-  }
-  const note = endlessWaveEndText({ milestone, interest, record });
-  if (note) flash(note.text, 'info', note.ttl);
-}
-
 // ---------- Game Loop ----------
 let last = performance.now();
 let hudTimer = 0;
@@ -1905,7 +1800,6 @@ function frame(now) {
   last = now;
   // Bei hoher Geschwindigkeit in kleinen Teilschritten simulieren.
   stepGame(state, dt, ui.speed);
-  trackEndlessRun();
   // Töne: Ereignisse immer erkennen (sonst käme nach dem Einschalten ein Schwall), nur bei Ton an abspielen
   for (const ev of collectSounds(soundTracker, state, now / 1000)) if (ui.soundOn) playSound(ev);
   // B-116/B-118: Musik der Karte laden/starten und je nach Spielstatus ein- oder ausblenden

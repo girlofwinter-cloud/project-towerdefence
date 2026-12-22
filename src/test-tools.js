@@ -42,7 +42,7 @@ export function waveGold(state, n) {
     for (const e of waveFor(w, scratch.mapId, scratch.modifiers, scratch.hordeSeed)) gold += spawnEnemy(scratch, e.type, w, null, e.elite ?? null).reward;
     scratch.enemies = [];
     gold += waveBonus(w);
-    if (scratch.mode !== 'endless') gold += hordeSupply(w + 1, scratch.mapId); // B-317
+    gold += hordeSupply(w + 1, scratch.mapId); // B-317
   }
   return gold;
 }

@@ -269,13 +269,8 @@ test('B-192 nightmareLoseView: Titel mit Welle, Werte, Tipp aus NM_TIPS, Slots; 
   assert.match(ring, /class="nm-pulse"/);
 });
 
-// ---------- B-235: Endlos-Ansicht der Kartenauswahl ----------
-
-test('confirmLeaveText: Endlos-Lauf bleibt bis zum letzten Wellenende gespeichert', () => {
-  assert.match(confirmLeaveText('endless'), /bis zum Ende der letzten Welle gespeichert/);
-  assert.doesNotMatch(confirmLeaveText('endless'), /verloren/);
-  assert.equal(confirmLeaveText('normal'), 'Das laufende Spiel geht dabei verloren. Neue Karte starten?');
-  assert.equal(confirmLeaveText('nightmare'), confirmLeaveText('normal'));
+test('confirmLeaveText: Rückfrage beim Verlassen eines laufenden Spiels', () => {
+  assert.equal(confirmLeaveText(), 'Das laufende Spiel geht dabei verloren. Neue Karte starten?');
 });
 
 // ---------- B-253a Kartenblatt: bookView, tabView, MAP_INFO ----------
@@ -287,7 +282,7 @@ test('B-253 MAP_INFO: jede Karte aus MAP_ORDER hat Beschreibung und zwei Merkmal
   }
 });
 
-// ---------- B-253b: Bausteine des Buchs (Ziele, Band, Endlos-Leiste) ----------
+// ---------- B-253b: Bausteine des Buchs (Ziele, Band) ----------
 
 // ---------- Tester-Randfälle B-180 Boss-Leiste (src/boss-bar.js) mit Schein-DOM: neues Spiel nach Niederlage mit lebendem Boss. ----------
 function fakeDoc() {
@@ -484,14 +479,12 @@ test('B-311c Ort-Tafel: jeder offene Ort hat „Spielen“ (2 Klicks: Ort, Spiel
   assert.equal(cardView(p, 'graveyard').state, 'Noch im Nebel');
 });
 
-test('B-311e Ort-Tafel: Akt I bietet keinen Einstieg in Akt II, Endlos weiter nur freigegeben und gewonnen', () => {
+test('B-311e Ort-Tafel: Akt I bietet keinen Einstieg in Akt II', () => {
   const p = { maps: { meadow: { bestWave: MAX_WAVES, stars: 3 }, ice: { bestWave: MAX_WAVES, stars: 2 } } };
   assert.equal(cardView(p, 'meadow').nightmare ?? null, null);
   assert.equal(cardView(p, 'ice').nightmare ?? null, null);
   assert.doesNotMatch(worldCardHtml(cardView(withActTwo(p), 'meadow')), /world-nightmare/);
   assert.doesNotMatch(worldCardHtml(cardView(p, 'ice')), /world-nightmare/);
-  assert.equal(cardView(p, 'meadow').endless, null, 'Endlos gesperrt, solange nicht freigegeben');
-  assert.deepEqual(cardView(p, 'meadow', { endlessReady: true, runs: { meadow: 7 } }).endless, { resume: 7 });
   assert.equal(worldBadges(emptyProgress()), null);
   assert.equal(worldBadges(p), null);
   assert.equal(worldBadges(withActTwo(p)).have, 0);
@@ -573,8 +566,8 @@ test('B-314 worldView: „Hier starten“ nur vor dem ersten Spiel, danach „We
 test('B-315 worldView: Schleier nur an nie gespielten Orten (auch Event/Special) außer dem nächsten, nie in Akt II', () => {
   const fresh = worldView(emptyProgress());
   assert.deepEqual(fresh.places.filter((p) => !p.veil).map((p) => p.id), [fresh.next]);
-  const v = worldView({ maps: { meadow: { bestWave: 0, stars: 0 } }, nightmare: { race: { bestWave: 2 } }, endless: { xmas: { bestWave: 2 } } });
-  assert.deepEqual(v.places.filter((p) => !p.veil).map((p) => p.id).sort(), [...new Set(['meadow', 'race', 'xmas', v.next])].sort());
+  const v = worldView({ maps: { meadow: { bestWave: 0, stars: 0 } }, nightmare: { race: { bestWave: 2 } } });
+  assert.deepEqual(v.places.filter((p) => !p.veil).map((p) => p.id).sort(), [...new Set(['meadow', 'race', v.next])].sort());
   const later = worldView(wonMaps(ROUTE[0]));
   assert.equal(later.places.find((p) => p.id === later.next).veil, false, 'nächster Ort ohne Schleier, auch ungespielt');
   assert.ok(worldView(emptyProgress(), { act: 2 }).places.every((p) => !p.veil));

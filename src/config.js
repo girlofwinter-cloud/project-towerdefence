@@ -441,14 +441,13 @@ const MANTA_HORDE = {
 
 // B-292: Karten-Flags (alle optional; Tests laufen über MAPS und lesen sie, eine neue Karte braucht keine Test-Änderung):
 //   noNightmare      kein Albtraum (zählt nicht für Abzeichen, Kosmetik, Albtraum-Tests)
-//   noEndless        nicht im Endlos-Modus
-//   normalWaves      Wellen im Normalmodus, falls weniger als MAX_WAVES (Albtraum und Endlos unberührt)
+//   normalWaves      Wellen im Normalmodus, falls weniger als MAX_WAVES (Albtraum unberührt)
 //   nightmareObstacles  zusätzliche Hindernisse [[spalte, zeile], …] nur im Albtraum-Modus (B-299)
 //   islands          Bauen nur auf Inseln (alles andere Wasser)
 //   tunnels          Stollen im Weg (Gegner im Stollen unsichtbar)
 //   lava, hazards    Lava im Feld bzw. Gefahr (Hai) auf Brückenkacheln
 //   obstacleGroups   benannte Hindernisgruppen (große Bauten der Szene, Weihnachtsdorf), obstacles = Vereinigung plus Einzelne
-//   horde            eigene Horde ab HORDE.from (B-316): focus (Schwerpunkt), newEnemyScale (ersetzt den der Karte, nicht im Endlos-Modus), normal und
+//   horde            eigene Horde ab HORDE.from (B-316): focus (Schwerpunkt), newEnemyScale (ersetzt den der Karte), normal und
 //                    pool (Vorrat an Sonderwellen mit name, home, icon und tip) wie Wellen-Themen (factors, atLeast, fill, trim),
 //                    bosses[n] = Boss-Liste, supply = Gold-Nachschub je Sonderwellen-Platz (B-317)
 //   balanceLike      Karte, deren Skript-Werte in den Balancing-Simulationen mitgelten (z. B. für eine Kopie, tests/balance/sim.js)
@@ -482,7 +481,7 @@ export const MAPS = {
     // Burg und Fahnenmast malt die Szene (noCastle); die Palette ist nur Rückfall
     theme: { painted: { scene: 'meadow', noCastle: true } },
     // Mensch 13.12.: erste Karte für neue Spieler - Gegner-Leben mal normalEnemyHp, nur im Normalmodus
-    // (nicht Albtraum, nicht Endlos). Regler für den Spieltest.
+    // (nicht Albtraum). Regler für den Spieltest.
     normalEnemyHp: 0.75,
     // Mensch 13.12.: erste Karte und Tutorial - im Normalmodus nur 12 Wellen (Sieg nach Welle 12, siehe maxWavesFor)
     normalWaves: 12,
@@ -492,7 +491,7 @@ export const MAPS = {
     name: 'Eiswelt',
     // B-171: Eiswelt-Schwerpunkt Fledermäuse (doppelt), halb so viele Irrlichter, keine Panzerkäfer. Gemessen ohne
     // Fähigkeiten: Pfeil-Mix verliert in Welle 17/18, Kanonen-Mix in Welle 18 (mit allen neuen Gegnern: Pfeil-Mix schon Welle 11).
-    newEnemyScale: { wisp: 0.5, beetle: 0, bat: 2, wail: 0.5 }, // seit B-316 nur noch Maß für Endlos und das HP-Band der Horde
+    newEnemyScale: { wisp: 0.5, beetle: 0, bat: 2, wail: 0.5 }, // seit B-316 nur noch Maß für das HP-Band der Horde
     graveMounds: [[4, 9, 'left'], [9, 4, 'right'], [14, 6, 'left']], // B-367: Grabstellen des Totengräbers (gemalt in src/grave-figures.js)
     // B-316 "Panzerkolonne": Schildträger, Trolle, Panzerkäfer (hier wieder dabei), wenig Goblins/Flitzer, Fledermäuse einfach
     horde: ICE_HORDE,
@@ -640,7 +639,7 @@ export const MAPS = {
   // Pirateninseln (B-289, grauer Weg, nur Testserver; Brief docs/design/briefs/piraten.md): Gebaut wird nur auf drei
   // Inseln, alles andere ist Wasser (nicht bebaubar). Der Weg läuft vom Schiff links über einen Steg auf die Westinsel,
   // über eine Brücke auf die Mittelinsel, über eine zweite Brücke auf die Schatzinsel und rechts hinaus zur Truhe.
-  // Brücken sind Wegkacheln über dem Wasser (wie Wiese/Vulkan). Optik, Albtraum und Endlos folgen später.
+  // Brücken sind Wegkacheln über dem Wasser (wie Wiese/Vulkan). Optik, Albtraum folgt später.
   pirates: {
     name: 'Pirateninseln',
     newEnemyScale: { wail: 0.5 }, // Klagegeist gedämpft (höchstens 1 je Welle), Mensch 19.12.
@@ -663,7 +662,6 @@ export const MAPS = {
     // (dann ist der Gegner weg). Der Strudel bleibt reine Optik.
     hazards: [{ kind: 'shark', tile: [8, 11], bridge: [[7, 10], [8, 10]], minInterval: 12, maxInterval: 28, seed: 289, snapDelay: 0.25 }, { kind: 'whirl', tile: [13, 5] }],
     nightmareObstacles: [[5, 8], [11, 12], [15, 4], [15, 12]], // B-333 Akt II (Mensch 14.12. freigegeben): Geisterwrack, Grabstein, Irrlichtfels, Anker; nur Albtraum
-    noEndless: true,
     // gemalte Optik: fertige Szene-SVG (src/scenes/pirates-scene.js) statt gebauter Szene; Rückfall beim Laden: Wiesen-Palette
     theme: { painted: { scene: 'pirates' } },
   },
@@ -687,7 +685,6 @@ export const MAPS = {
     obstacleReason: 'Hier steht ein Fels oder liegt ein Geschenkestapel',
     flagTiles: [[0, 0], [0, 9]], // Wellenfahnen an beiden Eingängen (Test: flagTilesOf)
     noNightmare: true,
-    noEndless: true,
     // B-303b: gemalte Szene V4 "Tannennacht im Lichterschein" (src/scenes/xmas-scene.js, Bewegung painted-weihnacht.js); ICE_PAINTED nur Rückfall (Weg, Fels)
     theme: { painted: { ...ICE_PAINTED, scene: 'xmas', ground: ['#1f352a', '#17271f', '#101c16'] } }, // Rückfall: Nachtboden (Mondmoos, Nachtboden, Tannenschwarz)
   },
@@ -746,7 +743,6 @@ export const MAPS = {
     gravel: [[4, 1], [5, 1], [16, 1], [17, 1], [6, 2], [18, 2], [6, 3], [18, 3], [18, 4], [18, 9], [11, 10], [18, 10],
       [12, 11], [13, 11], [15, 11], [16, 11], [17, 11]],
     flagTiles: [[0, 0]], // Wellenfahne über dem Eingang (flagAt: oben und unten je 1 Kachel, Gleichstand -> oben; Vorlage nannte [0,3]) (Test: flagTilesOf)
-    noEndless: true, // vorerst nicht im Endlos-Modus (Mensch, 30.11.)
     // Rennstrecke: Gegner rasen. 1.3 kostet goldSearch Leben (4 bzw. 2), 1.25 gewinnt ohne Verlust (Messung 30.11., Mensch)
     modifiers: { enemySpeed: 1.25 },
     // B-281 (Spieltest Mensch 04.12.: Albtraum leicht, nur Welle 20 schwer): im Albtraum Flitzer, Fledermäuse und Irrlichter in Welle 1–18 mal factor
@@ -815,7 +811,6 @@ export const MAPS = {
       [5, 12], [6, 12], [7, 12], [8, 12], [9, 12], [10, 12]],
     obstacleReason: 'Hier steht der Berg',
     flagTiles: [], // Wellenanzeige als Bronzegong im oberen Rand (theme.painted.gong), keine Fahnen-Kachel im Feld
-    noEndless: true,
     modifiers: { enemySpeed: 0.8, enemyHp: 0.8 }, // Spieltest Mensch 04.12.: bei 0.65 sterben Gegner vor den Stollen; 0.8 Leben, 0.8 Tempo
     // B-282: Variante 2 "Canyon" (Bauvorlage Karte-Bergwerk, Tokens map-mine-*, wood-*): Gleisweg, Berg mit Gipfeln,
     // Zwergengesicht-Stollentore, Zwergensiedlung mit zwei Festungen im Rand (gezeichnet in src/painted-mine.js).
@@ -856,7 +851,7 @@ export const MAPS = {
   // in zwei getrennte Landwege zu zwei Stadttoren am rechten Rand über. Im Wasser sind Gegner nur für Türme ab
   // Türme mit hitsWater (nur Kanone) Ziel, Meteor und Kälteschock treffen sie nicht (boatWater, game.js inBoatWater).
   // landings: Schübe kommen paarweise in zufälliger Reihenfolge auf beiden Stegen, plus Zeitversatz bis jitter Sekunden
-  // (aus seed und Welle, planLandings). Optik, Musik, Regal-Eintrag, Albtraum und Endlos folgen (Teil B).
+  // (aus seed und Welle, planLandings). Optik, Musik, Regal-Eintrag, Albtraum folgt (Teil B).
   coast: {
     name: 'Küstenwache',
     newEnemyScale: { wail: 0.5 }, // Klagegeist gedämpft (höchstens 1 je Welle), Mensch 19.12.
@@ -884,7 +879,6 @@ export const MAPS = {
     landings: { seed: 298, jitter: 3 },
     nightmareObstacles: [[9, 5], [5, 9], [13, 10], [9, 12]], // B-299 Geisterflotte (Mensch 06.12. freigegeben): Geisterwrack, Grabstein, Anker, Irrlichtfels; nur Albtraum, nie auf Weg, Wasserweg oder Steg
     nightmareSpeed: 1.27, // B-299 (Mensch 06.12.: Albtraum "etwas schneller", ca. 0,7): Gegner-Tempo mal 1,27 (0,55 -> ca. 0,70); nur Albtraum
-    noEndless: true,
     // Startwert (Messung 06.12., dt 1/30): Fast die Hälfte des Wegs ist Wasser, dort trifft nur die Kanone, deshalb viel langsamer
     // als Zwei Fronten (0,9). Bei 0,6 gewinnt goldSearch (normal) ohne Lebensverlust, das einfache perfectRun verliert 8 Leben;
     // bei 0,5 gewinnt der Aufrüst-Test ohne Fähigkeiten mit vollen Leben (zu leicht); 0,55 erfüllt alle Balancing-Tests.
@@ -905,7 +899,6 @@ export const MAPS = {
     obstacleReason: 'Hier ist kein Platz (Tribüne, Palmen, Felsen, Fahrerlager oder Boxengasse)',
     gravel: [[7, 0], [8, 0], [9, 0], [6, 1], [6, 2], [10, 2], [8, 7], [17, 7], [8, 8], [17, 8], [9, 9], [15, 9], [16, 9]],
     water: [[1, 0], [2, 0], [3, 0], [4, 0], [0, 11], [1, 11], [2, 11], [3, 11], [4, 11], [5, 11], [6, 11], [0, 12], [1, 12], [2, 12], [3, 12], [4, 12], [5, 12], [6, 12], [7, 12], [0, 13], [1, 13], [2, 13], [3, 13], [4, 13], [5, 13], [6, 13], [7, 13]],
-    noEndless: true,
     modifiers: { enemySpeed: 1.25 }, // wie der Grand-Prix-Ring
     greyPath: '#5a5e68', // Weg asphaltgrau, bis das gemalte Bild geladen ist
     gravelBuildable: true, // Kiesbett ist nur Optik, Türme dürfen darauf
@@ -950,7 +943,6 @@ export const MAPS = {
         stone: ['#f6e8cd', '#c7ad88', '#a78a86'], bridge: ['#c7ad88', '#a78a86', '#7a5f66', '#46261a'],
       },
     },
-    noEndless: true,
     noNightmare: true,
   },
 };
@@ -1072,15 +1064,13 @@ export const CARAVAN_MOTION = {
 };
 export const DEFAULT_MAP_ID = 'meadow';
 
-// Letzte Welle eines Spiels: im Normalmodus MAPS.<id>.normalWaves, sonst (auch Albtraum, Endlos) MAX_WAVES.
+// Letzte Welle eines Spiels: im Normalmodus MAPS.<id>.normalWaves, sonst (auch Albtraum) MAX_WAVES.
 export function maxWavesFor(mapId, mode = 'normal') {
   return (mode === 'normal' && MAPS[mapId]?.normalWaves) || MAX_WAVES;
 }
 
 // B-093: Fortschritt im localStorage (Schlüssel mit Version, damit spätere Formate sauber neu beginnen).
 export const PROGRESS_KEY = 'td-progress-v1';
-// B-234: laufender Endlos-Lauf je Karte ({ [mapId]: snapshot }), siehe src/endless-save.js
-export const ENDLESS_SAVE_KEY = 'td-endless-v1';
 // Sterne bei Sieg: Stern i gibt es, wenn der Anteil übriger Leben (an START_LIVES) mindestens STAR_LIVES_SHARE[i] ist.
 // 1 Stern: gewonnen; 2 Sterne: mindestens die Hälfte übrig; 3 Sterne: keine Leben verloren. Niederlage: 0 Sterne.
 export const STAR_LIVES_SHARE = [0, 0.5, 1];
@@ -1519,7 +1509,7 @@ export const LANE_ASYNC = { burst: 5, offset: 6 };
 // B-210: Friedhof-Spawns (Karten mit MAPS.<id>.graveyards). interval: Trupp-Takt in s, size: Skelette je Trupp,
 // spacing: Abstand der Skelette eines Trupps in s, fromWave: erste Welle mit Trupps, type: Gegnertyp der Trupps,
 // speed: Tempo der Trupp-Skelette in Kacheln/s (B-247: langsamer als beschworene Skelette, mal enemySpeed-Modifikator).
-// interval: Sekunden zwischen Trupps (Normal und Endlos); intervalNightmare: im Albtraum (Spieler-Feedback: Normal war zu schwer)
+// interval: Sekunden zwischen Trupps (Normal); intervalNightmare: im Albtraum (Spieler-Feedback: Normal war zu schwer)
 export const GRAVEYARD = { interval: 14, intervalNightmare: 12, size: 4, spacing: 0.6, fromWave: 3, type: 'skeleton', speed: 0.6 };
 
 // B-121: Nach Wellenende startet die nächste Welle nach so vielen Sekunden Spielzeit automatisch (nicht vor Welle 1).
@@ -1555,92 +1545,9 @@ export function waveBonus(wave) {
   return 10 + wave;
 }
 
-// B-230: Endlos-Wellen über MAX_WAVES (für den Endlos-Modus B-233; vorläufige Werte, Feinabstimmung in B-239).
-// Wellen 1 bis MAX_WAVES bleiben unverändert. Die Wand entsteht durch die Masse an Bossen und Eliten, nicht durch
-// mehr normale Gegner (Leistung) und nicht durch steil wachsende Leben.
-// hpGrowth: Leben aller Gegner mal hpGrowth je Welle über MAX_WAVES (statt HP_GROWTH.late).
-// normal: normale Gruppen wie in Welle MAX_WAVES, dazu je `every` Wellen ein Troll mehr, höchstens `max` mehr (Deckel).
-// boss: Bosse je Welle = floor(base + (Welle - MAX_WAVES) * perWave), höchstens max (B-239: Welle bleibt unter 600 s); bis fromWave - 1 nur in jeder 5. Welle,
-// ab everyFrom in jeder Welle. Oger-König und Nekromantin abwechselnd, gap = Sekunden zwischen zwei Bossen.
-// elite: Elite-Gegner wie in Welle MAX_WAVES, dazu je `every` Wellen einer mehr, höchstens max (plus eliteBonus des Modus).
-// B-239 Messung 28.11. (Endlos-Welle beim Verlieren, Seed 1, je meadow/graveyard; Details tests/balance/endless.test.js):
-// MIX_WEAK 59/11/18, Kanonen-Mix 65/12/65, perfektes Spiel 73/91/80.
-// Endlos für Spieler noch nicht fertig: Knopf in der Kartenauswahl ausgegraut („kommt bald“).
-// Testseite (?test) und ?endlos öffnen ihn trotzdem. true = für alle frei.
-export const ENDLESS_RELEASED = false;
 // true = alle normalen Karten von Anfang an spielbar (Albtraum bleibt an alle Sterne gebunden).
 // false (05.12.): Kapitel-Freischaltung, ein Kapitel öffnet, wenn jede Karte im vorigen Kapitel mind. 1 Stern hat.
 export const ALL_MAPS_OPEN = false;
-export const ENDLESS = {
-  hpGrowth: 1.04,
-  normal: { every: 10, max: 3 },
-  boss: { base: 2, perWave: 0.45, everyFrom: 30, gap: 4, max: 100 }, // B-239: perWave 0.13 -> 0.45 (Wand aus Bossmasse, Messung unten)
-  elite: { every: 5, max: 12 },
-  // B-231/B-239: Endlos-Welle n hat Stufe n + stageOffset (gleichmäßig; vorher geraffte Kurve 2n bis Welle 10)
-  stageOffset: 2,
-  // B-231: Startgold im Endlos-Modus (statt START_GOLD; angewendet in B-233)
-  startGold: 999, // B-239: 600 -> 999 (Entscheidung des Menschen)
-  // B-233: Kopfgeld im Endlos-Modus mal growth^(Stufe - from), höchstens maxFactor (gerundet, mindestens 1); mäßig, damit Startgold zählt
-  // B-239: maxFactor deckelt den Faktor (vorher Welle 300: Boss rund 600.000 Gold), erreicht ab Stufe 62 (Endlos-Welle 60)
-  reward: { growth: 1.03, from: 1, maxFactor: 6 },
-  // B-237: Meilensteine (geschaffte Endlos-Welle) für die Abzeichen Bronze, Silber, Gold (Reihenfolge wie BADGE_TIERS)
-  milestones: [25, 50, 75],
-  // B-232: Wellen-Themen. factors: Anzahl je Gegnertyp mal Faktor (gerundet, fehlend = 1); atLeast: Mindestanzahl je
-  // Typ (Kennzeichen des Themas, auch wenn die Stufe den Typ noch nicht hat); extraBosses: zusätzliche
-  // Bosse (Oger-König und Nekromantin abwechselnd); minStage: erst ab dieser Stufe (endlessStage) wählbar.
-  // Danach wird die Gesamt-HP (ENEMY_TYPES[type].hp) in das Band hpBand um die HP der unveränderten Welle gebracht:
-  // darunter mit Gegnern aus fill auffüllen, darüber normale Gegner aus trim streichen (jeweils reihum).
-  themeHpBand: [0.9, 1.15],
-  // Mindestabstand der normalen Gegner in Sekunden, wenn ein Thema die Spawn-Zeiten neu verteilt
-  themeMinGap: 0.25,
-  themes: {
-    mixed: { name: 'Gemischt', factors: {} },
-    swarm: { name: 'Fledermausschwarm', factors: { bat: 3, grunt: 0.4 }, atLeast: { bat: 8 }, fill: ['bat'], trim: ['grunt', 'runner'] },
-    armored: { name: 'Panzerkolonne', factors: { tank: 1.5, beetle: 2, shielded: 2, grunt: 0.4, runner: 0.4 }, atLeast: { shielded: 3 },
-      fill: ['shielded', 'beetle'], trim: ['grunt', 'runner', 'tank'] },
-    ember: { name: 'Glut-Sturm', factors: { ember: 3, runner: 1.5, grunt: 0.4 }, atLeast: { ember: 6 }, fill: ['ember', 'runner'], trim: ['grunt', 'tank'] },
-    ghost: { name: 'Geisterwelle', factors: { wisp: 3, mage: 2, grunt: 0.4 }, atLeast: { wisp: 5 }, fill: ['wisp', 'mage'], trim: ['grunt', 'runner'] },
-    bossParade: { name: 'Bossparade', factors: { grunt: 0.4, runner: 0.4, tank: 0.5 }, extraBosses: 2, minStage: 20, fill: ['tank'],
-      trim: ['grunt', 'runner', 'tank', 'shielded'] },
-  },
-  // B-236: Bonus-Wahl nach jeder `every`. Welle: `choices` verschiedene Boni aus bonusPool (nur unter maxStacks).
-  bonus: { every: 5, choices: 3 },
-  // B-238: Zinsen am Ende jeder Endlos-Welle: floor(Gold vor dem Wellenbonus * rate), höchstens cap
-  interest: { rate: 0.05, cap: 50 },
-  // kind: towerDamage (Schaden eines Turmtyps mal factor), towerRange (Reichweite aller Türme mal factor),
-  // slowStrength (Verlangsamung der Frost-Türme mal factor), lives (Höchstleben und Leben +amount),
-  // reward (Kopfgeld mal factor), abilityCooldown (Abklingzeit der Fähigkeiten mal factor). Stapel wirken multiplikativ.
-  bonusPool: {
-    ...Object.fromEntries(Object.entries(TOWER_TYPES).map(([type, t]) => [`damage-${type}`,
-      { name: `${t.name}: Schaden`, text: `${t.name} macht 20 % mehr Schaden.`, kind: 'towerDamage', tower: type, factor: 1.2, maxStacks: 3 }])),
-    range: { name: 'Weitblick', text: 'Alle Türme 10 % mehr Reichweite.', kind: 'towerRange', factor: 1.1, maxStacks: 3 },
-    frost: { name: 'Eiseskälte', text: 'Frost-Türme verlangsamen 15 % stärker.', kind: 'slowStrength', factor: 1.15, maxStacks: 2 },
-    lives: { name: 'Zähe Mauern', text: '+2 Leben und 2 mehr Höchstleben.', kind: 'lives', amount: 2, maxStacks: 3 },
-    bounty: { name: 'Kopfgeld', text: 'Gegner bringen 15 % mehr Gold.', kind: 'reward', factor: 1.15, maxStacks: 3 },
-    cooldown: { name: 'Schnelle Hände', text: 'Fähigkeiten laden 20 % schneller.', kind: 'abilityCooldown', factor: 0.8, maxStacks: 2 },
-  },
-};
-
-// B-233: Faktor fürs Kopfgeld eines Gegners der Stufe stage im Endlos-Modus (Stufe <= from: 1, B-239: höchstens maxFactor)
-export function endlessRewardFactor(stage) {
-  return Math.min(ENDLESS.reward.maxFactor ?? Infinity, Math.pow(ENDLESS.reward.growth, Math.max(0, stage - ENDLESS.reward.from)));
-}
-
-// B-231: Stufe (Wellennummer der bisherigen Kurve) der Endlos-Welle n; n < 1 zählt als 1.
-export function endlessStage(n) {
-  const w = Math.max(1, n);
-  return w + ENDLESS.stageOffset;
-}
-
-// B-231: Gegnerliste der Endlos-Welle n = Welle der Stufe endlessStage(n).
-// B-232: mit seed (Zahl je Lauf) verändert das Thema endlessTheme(n, seed) die Liste; ohne seed wie bisher.
-export function endlessWaveFor(n, mapId, mods = {}, seed) {
-  const stage = endlessStage(n);
-  const base = baseWaveFor(stage, mapId, mods); // B-316: Endlos ohne Karten-Horde
-  if (seed === undefined) return base;
-  return applyTheme(base, endlessTheme(n, seed), stage, mods);
-}
-
 // B-232: kleiner deterministischer Zufall (mulberry32), liefert Zahlen in [0, 1)
 export function mulberry32(seed) {
   let a = seed >>> 0;
@@ -1651,20 +1558,6 @@ export function mulberry32(seed) {
     t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
-}
-
-// B-232: Thema der Endlos-Welle n bei Lauf-Seed seed. Welle 1 immer 'mixed', nie zweimal dasselbe hintereinander,
-// Themen mit minStage erst ab dieser Stufe. Die Folge wird ab Welle 1 aus einem Zufallsstrom berechnet.
-export function endlessTheme(n, seed) {
-  const rand = mulberry32(Number(seed) || 0);
-  const ids = Object.keys(ENDLESS.themes);
-  let theme = 'mixed';
-  for (let k = 2; k <= n; k++) {
-    const stage = endlessStage(k);
-    const options = ids.filter((id) => id !== theme && (ENDLESS.themes[id].minStage ?? 0) <= stage);
-    theme = options[Math.floor(rand() * options.length)];
-  }
-  return theme;
 }
 
 const listHp = (counts) => Object.entries(counts).reduce((s, [type, c]) => s + ENEMY_TYPES[type].hp * c, 0);
@@ -1700,50 +1593,10 @@ function themeCounts(reference, normals, bosses, theme, band) {
   return { order, counts };
 }
 
-// B-232: wendet ein Thema auf die Spawn-Liste an. Normale Gegner werden je Typ gruppiert (Reihenfolge des ersten
-// Auftretens, neue Typen dahinter) gleichmäßig über die bisherige Dauer verteilt, Bosse danach im Abstand
-// ENDLESS.boss.gap. Eliten werden nach dem Umbau mit markElites neu verteilt (gleiche Anzahl wie vorher).
-export function applyTheme(base, themeId, stage, mods) {
-  const theme = ENDLESS.themes[themeId];
-  if (themeId === 'mixed' || !theme) return base;
-  const normals = base.filter((e) => !isBoss(e));
-  const bosses = base.filter((e) => isBoss(e)).map((e) => e.type);
-  for (let i = 0; i < (theme.extraBosses || 0); i++) bosses.push((stage + bosses.length) % 2 ? 'necro' : 'boss');
-  const { order, counts } = themeCounts(base, normals, bosses, theme, ENDLESS.themeHpBand);
-  const total = order.reduce((s, type) => s + counts[type], 0);
-  // Dauer aus dem spätesten Zeitpunkt (die Liste muss nicht nach at sortiert sein)
-  const duration = Math.max(normals.reduce((m, e) => Math.max(m, e.at), 0), (total - 1) * ENDLESS.themeMinGap);
-  const step = total > 1 ? duration / (total - 1) : 0;
-  const list = [];
-  for (const type of order) for (let i = 0; i < counts[type]; i++) list.push({ type, at: list.length * step });
-  const t = list.length ? list[list.length - 1].at + 1 : 0;
-  bosses.forEach((type, i) => list.push({ type, at: t + i * ENDLESS.boss.gap }));
-  markElites(list, stage, mods);
-  return list;
-}
-
-// B-232: Vorschau der Endlos-Welle n: Thema, deutscher Name und Anzahl je Gegnertyp.
-export function endlessPreview(n, mapId, seed) {
-  const theme = seed === undefined ? 'mixed' : endlessTheme(n, seed);
-  const summary = {};
-  for (const { type } of endlessWaveFor(n, mapId, {}, seed)) summary[type] = (summary[type] || 0) + 1;
-  return { theme, name: ENDLESS.themes[theme].name, summary };
-}
-
-// B-230: Anzahl der Bosse in Endlos-Welle `wave` (0 bis MAX_WAVES und in Wellen ohne Bosse).
-export function endlessBossCount(wave) {
-  if (wave <= MAX_WAVES) return 0;
-  const b = ENDLESS.boss;
-  if (wave < b.everyFrom && wave % 5 !== 0) return 0;
-  return Math.min(b.max ?? Infinity, Math.floor(b.base + (wave - MAX_WAVES) * b.perWave)); // B-239: Deckel max
-}
-
 // HP-Multiplikator pro Welle: Gegner werden mit jeder Welle zäher.
 // Welle 1-5 moderat (+15 %), Welle 5-10 steil (+26 %), danach +11 % (B-125: vorher +7 %, Spätphase war zu leicht).
 // B-182: lateGrowth ersetzt HP_GROWTH.late (Albtraum-Modus: NIGHTMARE.hpGrowthLate).
 export function hpScale(wave, lateGrowth = HP_GROWTH.late) {
-  // B-230: Endlos-Wellen wachsen flacher ab dem Stand der letzten Welle
-  if (wave > MAX_WAVES) return hpScale(MAX_WAVES, lateGrowth) * Math.pow(ENDLESS.hpGrowth, wave - MAX_WAVES);
   const early = Math.min(wave, 5) - 1;
   const mid = Math.max(Math.min(wave, 10) - 5, 0);
   const late = Math.max(wave - 10, 0);
@@ -1893,10 +1746,6 @@ export function eliteCount(wave, mods = {}) {
   const bonus = mods.eliteBonus ?? 0;
   const from = ELITE.from - (mods.eliteEarlier ?? 0);
   if (wave < from) return 0;
-  // B-230: Endlos-Wellen: mehr Eliten ab dem Stand der letzten Welle
-  if (wave > MAX_WAVES) {
-    return Math.min(ENDLESS.elite.max + bonus, eliteCount(MAX_WAVES, mods) + Math.floor((wave - MAX_WAVES) / ENDLESS.elite.every));
-  }
   return Math.min(ELITE.max + bonus, ELITE.count + bonus + Math.floor((wave - from) / ELITE.every));
 }
 
@@ -1908,14 +1757,9 @@ function markElites(list, wave, mods) {
   for (let i = 0; i < k; i++) pool[Math.floor(((i + 0.5) * pool.length) / k)].elite = ELITE.traits[(wave + i) % ELITE.traits.length];
 }
 
-// Spawn-Liste einer Welle ohne Karten-Horde (Grundwelle; auch Grundlage des Endlos-Modus).
+// Spawn-Liste einer Welle ohne Karten-Horde (Grundwelle).
 // scales: Faktoren der neuen Gegner (Standard: MAPS.<id>.newEnemyScale).
-// B-230: Wellen über MAX_WAVES: normale Gruppen wie in Welle MAX_WAVES (gedeckelt), dazu Bosse nach endlessBossCount.
 function baseWaveFor(wave, mapId, mods = {}, scales = MAPS[mapId]?.newEnemyScale, shortFinal = false) {
-  const endless = wave > MAX_WAVES;
-  const endlessWave = wave;
-  if (endless) wave = MAX_WAVES; // normale Gruppen auf dem Stand der letzten Welle
-  const endlessTanks = endless ? Math.min(ENDLESS.normal.max, Math.floor((endlessWave - MAX_WAVES) / ENDLESS.normal.every)) : 0;
   const list = [];
   let t = 0;
   const extras = WAVE_EXTRAS[wave] || {};
@@ -1931,7 +1775,7 @@ function baseWaveFor(wave, mapId, mods = {}, scales = MAPS[mapId]?.newEnemyScale
   const lateTanks = Math.max(wave - LATE_WAVE, 0);
   const lateRunners = 2 * lateTanks;
   // weakCount (Albtraum, Spieltest 30.11.): mehr Goblins und Flitzer, mehr Gold für die starken Gegner
-  const weak = (n) => (endless ? n : Math.round(n * (mods?.weakCount ?? 1))); // nur Wellen 1 bis MAX_WAVES (Albtraum)
+  const weak = (n) => Math.round(n * (mods?.weakCount ?? 1)); // Albtraum
   add('grunt', weak(6 + wave * 3), Math.max(0.3, 0.9 - wave * 0.04));
   if (wave >= 3) add('runner', weak(3 + wave * 2 + lateRunners), 0.35);
   const extra = (type) => {
@@ -1941,7 +1785,7 @@ function baseWaveFor(wave, mapId, mods = {}, scales = MAPS[mapId]?.newEnemyScale
   extra('bat');
   extra('ember');
   const tankStart = t;
-  if (wave >= 5) add('tank', Math.floor(wave / 2) + 1 + lateTanks + (extras.tank || 0) + endlessTanks, 1.0);
+  if (wave >= 5) add('tank', Math.floor(wave / 2) + 1 + lateTanks + (extras.tank || 0), 1.0);
   // B-171: Panzerkäfer laufen zwischen den Trollen mit (verlängern die Welle nicht)
   const beetles = newEnemyCount('beetle', wave, mapId, scales);
   for (let i = 0; i < beetles; i++) list.push({ type: 'beetle', at: tankStart + NEW_ENEMY_WAVES.beetle.offset + i * NEW_ENEMY_WAVES.beetle.gap });
@@ -1961,13 +1805,6 @@ function baseWaveFor(wave, mapId, mods = {}, scales = MAPS[mapId]?.newEnemyScale
   extra('digger'); // B-213: Totengräber (nur Karten aus NEW_ENEMY_WAVES.digger.maps)
   // B-127: Bosse in jeder 5. Welle; in Welle NECRO_WAVE kommt die Nekromantin statt des Oger-Königs
   // Letzte Welle: die Nekromantinnen ersetzen ebenso viele Oger-Könige
-  if (endless) {
-    // B-230: Oger-König und Nekromantin abwechselnd, zeitlich verteilt
-    const bosses = endlessBossCount(endlessWave);
-    for (let i = 0; i < bosses; i++) list.push({ type: (endlessWave + i) % 2 ? 'necro' : 'boss', at: t + i * ENDLESS.boss.gap });
-    markElites(list, endlessWave, mods);
-    return list;
-  }
   const finalNecros = wave === MAX_WAVES || shortFinal ? FINAL_WAVE_NECROS : 0;
   const bosses = wave === NECRO_WAVE ? NECRO_WAVE_COUNT : Math.floor(wave / 10) + 1 - finalNecros;
   if (wave % 5 === 0) add(wave === NECRO_WAVE ? 'necro' : 'boss', bosses, 3);
@@ -2057,8 +1894,8 @@ function applyHorde(reference, source, theme, bossList, wave, mods) {
 // mods (B-182): Elite-Felder und weakCount des Albtraum-Modus. seed (B-318): Ziehung der Sonderwellen.
 export function waveFor(wave, mapId, mods = {}, seed) {
   // Mensch 13.12.: auf Karten mit normalWaves bringt die letzte Welle des Normalmodus die Nekromantin als Endboss
-  // (Albtraum erkennbar an mods.bossBuff, Endlos an mods.endless)
-  const shortFinal = !mods?.bossBuff && !mods?.endless && wave < MAX_WAVES && wave === maxWavesFor(mapId);
+  // (Albtraum erkennbar an mods.bossBuff)
+  const shortFinal = !mods?.bossBuff && wave < MAX_WAVES && wave === maxWavesFor(mapId);
   const base = baseWaveFor(wave, mapId, mods, undefined, shortFinal);
   const horde = MAPS[mapId]?.horde;
   if (!horde || wave < HORDE.from || wave > MAX_WAVES) return base;
@@ -3579,7 +3416,7 @@ export const DAILY_GRACE_BLOCK_DAYS = 7;
 export const DAILY_FUTURE_LAST_DAYS = 7;
 // Je Tag so viele Ziele aus DAILY_QUESTS (Auswahl deterministisch aus dem Datum)
 export const DAILY_QUEST_COUNT = 3;
-// kind: win = Karte gewinnen (nicht Endlos), meteor = Meteor werfen, wave = Welle erreichen (nicht Endlos)
+// kind: win = Karte gewinnen, meteor = Meteor werfen, wave = Welle erreichen
 export const DAILY_QUESTS = [
   { id: 'win', kind: 'win', goal: 1, text: 'Gewinne eine Karte' },
   { id: 'meteor5', kind: 'meteor', goal: 5, text: 'Wirf 5-mal den Meteor' },

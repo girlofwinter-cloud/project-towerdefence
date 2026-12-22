@@ -13,7 +13,6 @@ test('xmasPromoState: nur im Fenster und im Modus Normal; Datum bis aus SKIN_WIN
   assert.equal(xmasPromoState(fresh, 'normal', day(2026, 11, 30)), null, 'vor dem Fenster');
   assert.equal(xmasPromoState(fresh, 'normal', day(2027, 1, 7)), null, 'nach dem Fenster');
   assert.equal(xmasPromoState(fresh, 'nightmare', day(2026, 12, 8)), null, 'Albtraum');
-  assert.equal(xmasPromoState(fresh, 'endless', day(2026, 12, 8)), null, 'Endlos');
   assert.deepEqual(xmasPromoState(fresh, 'normal', day(2026, 12, 1)), { unlocked: false, until: '6. Jan.' });
   assert.equal(xmasPromoState(fresh, 'normal', day(2027, 1, 6)).until, '6. Jan.', 'letzter Tag');
   const [m, d] = SKIN_WINDOWS.weihnacht.to.split('-').map(Number);

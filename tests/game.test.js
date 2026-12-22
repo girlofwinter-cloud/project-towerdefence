@@ -4395,7 +4395,6 @@ test('B-289 Pirateninseln: Weg vom linken Rand über drei Inseln und Brücken re
   assert.ok(s.water.has('13,6') && s.water.has('13,8'), 'Brücke Mitte-Schatzinsel über Wasser');
   // B-291 (Mensch, Brief piraten-albtraum): Albtraum an; Endlos vorerst aus
   assert.ok(!m.noNightmare);
-  assert.equal(m.noEndless, true);
 });
 
 test('B-289 Pirateninseln: Bauen nur auf Inseln, Wasser abgelehnt, Baufläche mindestens 48 % der freien Kacheln', () => {
@@ -4617,7 +4616,6 @@ test('B-292: Karten-Flags: balanceLike nennt eine andere Karte, Flags wie bisher
   // Bauen nur auf Inseln, Stollen, Lava, Endlos: Flags liegen an den Karten, die es heute gibt
   const withFlag = (flag) => LEGACY_MAPS.filter((id) => MAPS[id][flag]); // B-292: neue Karten setzen ihre Flags selbst
   assert.deepEqual([withFlag('islands'), withFlag('tunnels'), withFlag('lava')], [['pirates'], ['mine'], ['volcano']]);
-  assert.deepEqual(withFlag('noEndless'), ['pirates', 'race', 'mine']);
   assert.deepEqual(withFlag('noNightmare'), []);
 });
 
@@ -5293,14 +5291,14 @@ test('Manta Bay: auf dem Kiesbett darf gebaut werden', () => {
   for (const [c, r] of MAPS.manta.gravel) assert.ok(canBuild(s, c, r).ok, `(${c},${r}) Kies`);
 });
 
-test('normalEnemyHp: Wiese im Normalmodus mit weniger Gegner-Leben, Albtraum, Endlos und andere Karten unverändert', () => {
+test('normalEnemyHp: Wiese im Normalmodus mit weniger Gegner-Leben, Albtraum und andere Karten unverändert', () => {
   const f = MAPS.meadow.normalEnemyHp;
   assert.ok(f > 0 && f < 1);
   const s = createGame({ mapId: 'meadow' });
   for (const type of ['grunt', 'boss']) {
     assert.equal(spawnEnemy(s, type, 15).maxHp, Math.round(ENEMY_TYPES[type].hp * hpScale(15) * f), type);
   }
-  for (const mode of ['nightmare', 'endless']) {
+  for (const mode of ['nightmare']) {
     assert.equal(createGame({ mapId: 'meadow', mode }).modifiers.enemyHp ?? 1, 1, mode);
   }
   for (const id of Object.keys(MAPS).filter((m) => m !== 'meadow')) {

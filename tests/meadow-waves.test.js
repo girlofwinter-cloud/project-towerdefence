@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { MAPS, MAX_WAVES, FINAL_NECRO_DELAY, NIGHTMARE, ENEMY_TYPES, maxWavesFor, waveFor, endlessWaveFor, endlessStage } from '../src/config.js';
+import { MAPS, MAX_WAVES, FINAL_NECRO_DELAY, NIGHTMARE, ENEMY_TYPES, maxWavesFor, waveFor } from '../src/config.js';
 import { createGame, startWave, update, spawnEnemy } from '../src/game.js';
 import { waveHudView, startButtonView, wavePreviewText, waveWarningView, wavePlaqueView } from '../src/hud.js';
 import { mapCards } from '../src/screens.js';
@@ -14,7 +14,6 @@ test('Wiese: eigene Wellenzahl nur im Normalmodus', () => {
   assert.equal(maxWavesFor('meadow'), LAST);
   assert.equal(maxWavesFor('meadow', 'normal'), LAST);
   assert.equal(maxWavesFor('meadow', 'nightmare'), MAX_WAVES);
-  assert.equal(maxWavesFor('meadow', 'endless'), MAX_WAVES);
   for (const id of Object.keys(MAPS)) if (id !== 'meadow') assert.equal(maxWavesFor(id), MAX_WAVES, id);
 });
 
@@ -61,8 +60,6 @@ test('Wiese: genau eine Nekromantin als Endboss in Welle 12, nur im Normalmodus'
   assert.deepEqual(bosses(waveFor(LAST, 'meadow', createGame({ mapId: 'meadow' }).modifiers)), ['necro']);
   assert.deepEqual(bosses(waveFor(LAST, 'meadow', createGame({ mapId: 'meadow', mode: 'nightmare' }).modifiers)), []);
   assert.deepEqual(bosses(waveFor(LAST, 'meadow', NIGHTMARE)), []);
-  assert.deepEqual(bosses(waveFor(LAST, 'meadow', { endless: true })), []);
-  assert.deepEqual(bosses(endlessWaveFor(LAST - endlessStage(0), 'meadow')), []); // Endlos-Welle der Stufe 12
   for (const id of Object.keys(MAPS)) if (id !== 'meadow') assert.ok(!bosses(waveFor(LAST, id)).includes('necro'), id);
 });
 
