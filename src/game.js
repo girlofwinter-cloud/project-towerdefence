@@ -1,7 +1,7 @@
 // Spiel-Logik: kompletter Zustand + update(). Kein DOM, kein Canvas -> in Node testbar.
 import {
   TILE, COLS, ROWS, START_GOLD, START_LIVES, maxWavesFor, SELL_RATIO, MAX_LEVEL, MAX_SUBSTEP, TARGET_MODES,
-  MAPS, DEFAULT_MAP_ID, LANE_ASYNC, BOAT_CANNON_BONUS, TOWER_TYPES, ABILITIES, WIDTH, HEIGHT, ENEMY_TYPES, LAVA, FX_STYLE, AUTO_WAVE_DELAY, earlyStartBonus, PLAIN_BOSS_WAVES, TUTORIAL, waveFor, hordeSupply, waveBonus, hpScale, nightmareHpFactor, meteorDamage, isBoss,
+  MAPS, DEFAULT_MAP_ID, LANE_ASYNC, BOAT_CANNON_BONUS, TOWER_TYPES, ABILITIES, WIDTH, HEIGHT, ENEMY_TYPES, LAVA, FX_STYLE, AUTO_WAVE_DELAY, earlyStartBonus, PLAIN_BOSS_WAVES, FORMATION, TUTORIAL, waveFor, hordeSupply, waveBonus, hpScale, nightmareHpFactor, meteorDamage, isBoss,
 } from './config.js';
 import { buildPath, pointAt, pathTiles, distanceAt, visiblePathTiles, tunnelSpans } from './path.js';
 import { TUNNEL } from './config.js'; // B-282: Tunnel (Bergwerk)
@@ -578,6 +578,9 @@ export function spawnEnemy(state, type, wave = state.wave, lane = null, elite = 
   };
   if (def.summonInterval) enemy.summonAt = state.time + def.summonInterval; // B-127: nächste Beschwörung
   if (def.shellHits) enemy.shell = def.shellHits; // B-169: Schichten der Schale (Panzerkäfer)
+  const trait = wave >= FORMATION.from ? MAPS[state.mapId]?.horde?.traits?.[type] : null; // B-393: Resistenzen der Karte
+  if (trait?.frostproof) enemy.frostproof = true;
+  if (trait?.blastResist) enemy.blastResist = trait.blastResist;
   if (def.stunInterval) enemy.wailAt = state.time + def.stunInterval; // B-214: nächster Lähm-Puls des Klagegeists
   if (elite && ELITE[elite]) makeElite(state, enemy, elite);
   // Schlichter Boss in PLAIN_BOSS_WAVES (Oger-König ohne zweite Phase, Heilung und Magier-Schild), alle Modi
@@ -650,7 +653,8 @@ export function useAbility(state, id, x, y) {
       if (e.hidden) continue; // B-282: im Tunnel nicht treffbar
       if (inBoatWater(state, e)) continue; // B-298: Boote im Wasser nicht treffbar
       // B-170: Glutlinge spüren nur den Anteil chillFactor der Verlangsamung
-      const factor = 1 - def.slow * (isSlowImmune(e) ? ENEMY_TYPES[e.type].chillFactor : 1);
+      const factor = 1 - def.slow * (isSlowImmune(e) ? ENEMY_TYPES[e.type].chillFactor ?? 0 : 1);
+      if (factor >= 1) continue; // B-393: kältefest
       const active = state.time < (e.slowUntil || 0);
       e.slowFactor = active ? Math.min(e.slowFactor, factor) : factor;
       e.slowUntil = Math.max(e.slowUntil || 0, state.time + def.duration);
@@ -837,7 +841,7 @@ function moveEnemies(state, dt) {
   for (const e of state.enemies) {
     if (state.time < (e.frozenUntil || 0)) continue; // eingefroren: keine Bewegung
     if (e.digT != null) continue; // B-213: gräbt, steht still
-    if (e.netted && isSlowImmune(e)) continue; // B-257: Glutling im Fangnetz steht still
+    if (e.netted && isEmber(e)) continue; // B-257: Glutling im Fangnetz steht still
     const slowed = state.time < e.slowUntil ? e.slowFactor : 1;
     const from = e.dist;
     e.dist += e.speed * TILE * slowed * dt;
@@ -1217,7 +1221,7 @@ function towersStep(state, dt) {
 // B-257: Ziele fürs Fangnetz: Flieger, Irrlicht, Glutling oder Boss, nicht schon im Netz. Normale Gegner nie.
 function isNetTarget(state, e) {
   if (state.time < (e.netUntil || 0)) return false;
-  return isFlying(e) || isDodger(e) || isSlowImmune(e) || isBoss(e);
+  return isFlying(e) || isDodger(e) || isEmber(e) || isBoss(e);
 }
 
 // B-257 Fangnetz: jede Salve lädt (bis every); ist es geladen und ein Netz-Ziel in Reichweite, fliegt zusätzlich
@@ -1253,7 +1257,7 @@ function netHit(state, e, net) {
     state.effects.push({ kind: 'netTorn', enemyId: e.id, x: e.x, y: e.y, ttl: 0.5, max: 0.5 });
     return;
   }
-  const hold = isFlying(e) ? net.flyerGround : isDodger(e) ? net.wispNoDodge : isSlowImmune(e) ? net.emberHold : 0;
+  const hold = isFlying(e) ? net.flyerGround : isDodger(e) ? net.wispNoDodge : isEmber(e) ? net.emberHold : 0;
   if (!hold) return;
   e.netUntil = t + hold;
   e.netTotal = hold;
@@ -1623,6 +1627,8 @@ function damage(state, enemy, p, direct = false) {
   if (!p.lava && state.time < (enemy.markedUntil || 0)) dmg *= 1 + enemy.markBonus; // B-176: markiert (Falkenauge)
   const guard = ENEMY_TYPES[enemy.type]?.walkGuard; // Totengräber: Schaufel-Schild auf dem Weg, beim Graben unten
   if (guard && !enemy.dug && enemy.digT == null) dmg *= 1 - guard;
+  // B-393: sprengfest; bei Schildträgern steckt das im Schild, ein Schildbruch hebt es mit auf
+  if (p.towerType === 'cannon' && enemy.blastResist && !(enemy.armorBrokenUntil > state.time)) dmg *= 1 - enemy.blastResist;
   if (p.towerType === 'cannon' && inBoatWater(state, enemy)) dmg *= 1 + BOAT_CANNON_BONUS; // B-298: Kanone auf Boote im Wasser
   // B-126: Der Schild des Magiers schluckt den Schaden (nach der Rüstung) zuerst, der Rest geht auf die HP.
   if (enemy.ward > 0) {
@@ -1673,6 +1679,10 @@ function phaseCheck(state, enemy) {
 
 // B-170: immun gegen Frost-Slow und Einfrieren (Merkmal slowImmune des Gegnertyps)
 function isSlowImmune(e) {
+  return isEmber(e) || e.frostproof === true; // B-393: kältefest durch die Karte
+}
+// Von Natur aus frostimmun (Glutling); nur sie hält das Fangnetz fest
+function isEmber(e) {
   return ENEMY_TYPES[e.type]?.slowImmune === true;
 }
 

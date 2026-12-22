@@ -4670,6 +4670,7 @@ test('Manta Bay: bewegliche Teile werden fürs Spiel aus dem Standbild gelöst, 
 // ---------- B-316: eigene Horde je Karte (Pilot Eiswelt und Vulkan) ----------
 import { HORDE, FINAL_NECRO_DELAY, hordeWave } from '../src/config.js';
 import { wavePreviewText } from '../src/hud.js';
+import { FORMATION, formationFor } from '../src/config.js';
 // Karten mit Horde (alle außer der Wiese, Mensch 13.12.)
 const HORDE_IDS = Object.keys(MAPS).filter((id) => MAPS[id].horde);
 // Sonderwelle -> Typen, die unter den normalen Gegnern zusammen die größte Gruppe bilden
@@ -4726,7 +4727,8 @@ describe('B-316 Karten-Horde', () => {
   test('Wellen 1-5 und Karten ohne Horde unverändert', () => onLongMap(() => {
     for (const mods of Object.values(MODES)) {
       for (const id of HORDE_IDS) {
-        for (let w = 1; w < HORDE.from; w++) assert.deepEqual(waveFor(w, id, mods), without(id, () => waveFor(w, id, mods)), `${id} Welle ${w}`);
+        const until = MAPS[id].horde.formation ? FORMATION.from : HORDE.from; // B-393: Formation ab Welle 4
+        for (let w = 1; w < until; w++) assert.deepEqual(waveFor(w, id, mods), without(id, () => waveFor(w, id, mods)), `${id} Welle ${w}`);
       }
       // Wiese hat weder Horde noch Faktoren: wie die Welle ohne Karte
       for (let w = 1; w <= MAX_WAVES; w++) {
@@ -4759,6 +4761,7 @@ describe('B-316 Karten-Horde', () => {
           const n = list.filter((e) => !isBoss(e)).length;
           const limit = Math.max(end(without(id, () => waveFor(w, id, mods))), (n - 1) * HORDE.minGap);
           assert.ok(end(list) <= limit + 1e-9, `${id} Welle ${w}: Dauer`);
+          if (MAPS[id].horde.formation) continue; // B-393: Formationen ersetzen die eine Kolonne
           // ab dem ersten Heiler/Käfer bis zum letzten nur Kolonne, keine eigene Gruppe hinterher
           const column = [...HORDE.heavy, ...HORDE.mixed];
           const idx = list.map((e, i) => (column.includes(e.type) ? i : -1)).filter((i) => i >= 0);
@@ -5152,7 +5155,8 @@ describe('B-319 Horden aller Karten', () => {
   test('Wellen 1-5 unverändert, auch im Albtraum und mit Seed', () => {
     for (const id of ids) {
       for (const mods of [{}, NM]) {
-        for (let w = 1; w < HORDE.from; w++) assert.deepEqual(waveFor(w, id, mods, 7), without(id, () => waveFor(w, id, mods)), `${id} ${w}`);
+        const until = MAPS[id].horde.formation ? FORMATION.from : HORDE.from; // B-393
+        for (let w = 1; w < until; w++) assert.deepEqual(waveFor(w, id, mods, 7), without(id, () => waveFor(w, id, mods)), `${id} ${w}`);
       }
     }
   });
@@ -5399,4 +5403,104 @@ test('Karawanenrast (B-386, live seit B-387): in MAPS, Hindernisse und Laternen 
     for (let c = 0; c < 20; c++) for (let r = 0; r < 14; r++) if (canBuild(s, c, r).ok) free++;
     assert.ok(free >= 150, `Bauplätze ${free} (Richtwert ca. 150)`);
   }
+});
+
+// ---------- B-393: Formationen und Resistenzen ----------
+describe('B-393 Formationen', () => {
+  const PILOT = ['ice', 'volcano'];
+  const tally = (list) => list.reduce((o, e) => ({ ...o, [e.type]: (o[e.type] || 0) + 1 }), {});
+  const plain = (id, fn) => {
+    const formation = MAPS[id].horde.formation;
+    delete MAPS[id].horde.formation;
+    try { return fn(); } finally { MAPS[id].horde.formation = formation; }
+  };
+
+  test('nur Eiswelt und Vulkan, ab Welle 4, im Wechsel', () => {
+    assert.deepEqual(Object.keys(MAPS).filter((id) => MAPS[id].horde?.formation).sort(), PILOT);
+    for (const id of PILOT) {
+      assert.equal(formationFor(3, id), null);
+      assert.deepEqual([4, 5, 6].map((w) => formationFor(w, id)), MAPS[id].horde.formation);
+      assert.equal(formationFor(7, id), formationFor(4, id));
+    }
+  });
+
+  test('gleiche Gegner und Eliten, nicht länger, sortiert, Bosse zuletzt', () => {
+    for (const id of PILOT) {
+      for (let w = FORMATION.from; w <= MAX_WAVES; w++) {
+        const list = waveFor(w, id), base = plain(id, () => waveFor(w, id));
+        assert.deepEqual(tally(list), tally(base), `${id} ${w}`);
+        assert.equal(list.filter((e) => e.elite).length, base.filter((e) => e.elite).length, `${id} ${w}`);
+        assert.ok(list.every((e, i) => i === 0 || list[i - 1].at <= e.at), `${id} ${w}: sortiert`);
+        const end = (l) => Math.max(...l.filter((e) => !isBoss(e)).map((e) => e.at));
+        assert.ok(end(list) <= end(base) + 1e-9, `${id} ${w}: Dauer`);
+        assert.ok(list.filter((e) => isBoss(e)).every((e) => e.at > end(list)), `${id} ${w}: Bosse`);
+      }
+    }
+  });
+
+  test('Stoßtrupps: Schwere vorn, Heiler hinten, Pause zwischen den Trupps', () => {
+    const list = waveFor(10, 'ice').filter((e) => !isBoss(e));
+    assert.equal(formationFor(10, 'ice'), 'squads');
+    const gaps = list.slice(1).map((e, i) => e.at - list[i].at);
+    const pause = Math.max(...gaps);
+    const cut = gaps.findIndex((g) => g > pause - 1e-6) + 1;
+    assert.ok(pause > 3 * Math.min(...gaps), 'deutliche Pause');
+    const rank = list.slice(0, cut).map((e) => FORMATION.rank.indexOf(e.type));
+    assert.deepEqual(rank, [...rank].sort((a, b) => a - b));
+  });
+
+  test('Resistenzen ab Welle 4, Kanone schwächer, Frost wirkt nicht', () => {
+    const s = createGame({ mapId: 'ice' });
+    const early = spawnEnemy(s, 'shielded', 3), late = spawnEnemy(s, 'shielded', 4), troll = spawnEnemy(s, 'tank', 8);
+    assert.ok(!early.frostproof && !early.blastResist);
+    assert.ok(late.frostproof && late.blastResist === 0.5);
+    assert.ok(!troll.frostproof && !troll.blastResist, 'Trolle bleiben, wie sie sind');
+    assert.equal(spawnEnemy(s, 'beetle', 8).frostproof, true);
+    const v = createGame({ mapId: 'volcano' });
+    assert.equal(spawnEnemy(v, 'runner', 6).frostproof, true);
+    assert.equal(spawnEnemy(v, 'ember', 6).blastResist, 0.5);
+    const m = createGame({ mapId: 'meadow' });
+    assert.ok(!spawnEnemy(m, 'tank', 10).frostproof);
+  });
+
+  test('Vorschau nennt Formation und Resistenzen', () => {
+    const s = createGame({ mapId: 'ice' });
+    s.wave = 8;
+    const text = wavePreviewText(s);
+    assert.match(text, /Kältefest: .*Schildträger/);
+    assert.match(text, /Sprengfest: /);
+    s.wave = 2;
+    assert.ok(!wavePreviewText(s).includes('fest'));
+  });
+});
+
+// B-393: Schild-Zeichen und Schildbruch
+import { traitMarks } from '../src/render-enemies.js';
+import { pierceLine } from '../src/game.js';
+describe('B-393 Schild-Zeichen', () => {
+  test('nur mit brechbarem Schutz, weg nach dem Bruch', () => {
+    const s = createGame({ mapId: 'ice' });
+    const bearer = spawnEnemy(s, 'shielded', 8), beetle = spawnEnemy(s, 'beetle', 8), troll = spawnEnemy(s, 'tank', 8);
+    assert.deepEqual(traitMarks(bearer, s.time), ['shield', 'frost']);
+    assert.deepEqual(traitMarks(beetle, s.time), ['shield', 'frost']);
+    assert.deepEqual(traitMarks(troll, s.time), []);
+    bearer.armorBrokenUntil = s.time + 3;
+    beetle.shell = 0;
+    assert.deepEqual([traitMarks(bearer, s.time), traitMarks(beetle, s.time)], [['frost'], ['frost']]);
+    assert.deepEqual(traitMarks(spawnEnemy(createGame({ mapId: 'volcano' }), 'ember', 8), 0), ['blast']);
+  });
+
+  test('Schildbruch hebt die Sprengfestigkeit auf', () => {
+    const s = createGame({ mapId: 'ice' });
+    const lost = (broken) => {
+      const target = spawnEnemy(s, 'tank', 3), e = spawnEnemy(s, 'shielded', 8);
+      s.enemies = [target, e];
+      s.towers = [{ id: 1, x: 0, y: 0 }];
+      Object.assign(target, { x: 100, y: 0 });
+      Object.assign(e, { x: 140, y: 0, armorBrokenUntil: broken ? s.time + 3 : 0 });
+      pierceLine(s, { towerId: 1, damage: 40, towerType: 'cannon', ignoreArmor: true }, target, TOWER_TYPES.sniper.branches.b);
+      return e.maxHp - e.hp;
+    };
+    assert.equal(lost(true), 2 * lost(false));
+  });
 });
