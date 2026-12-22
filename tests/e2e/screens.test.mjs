@@ -349,3 +349,37 @@ test('Story-Tafel: Klick in die Sprachbox lässt sie offen, Klick daneben schlie
   await story.waitFor({ state: 'hidden' });
   await ctx.close();
 });
+
+test('Tageskarte: Serie zählt beim Laden ohne Klick, Karte bleibt zu; Rahmen der Weltkarte in 9 Teilen', async () => {
+  for (const viewport of [{ width: 1280, height: 800 }, { width: 844, height: 390 }]) {
+    const ctx = await browser.newContext({ viewport });
+    await ctx.addInitScript(([k, v]) => localStorage.setItem(k, v), [PROGRESS_KEY, JSON.stringify({ maps: {}, tutorialDone: true })]);
+    const page = await ctx.newPage();
+    await page.goto(`${url}?tageskarte`);
+    await page.waitForFunction((k) => JSON.parse(localStorage.getItem(k)).daily?.streak === 1, PROGRESS_KEY);
+    assert.equal(await page.locator('#daily-card').isVisible(), false);
+    assert.equal(await page.locator('.dc-toast').textContent(), 'Tag 1 gezählt');
+    await page.locator('.world-daily').click();
+    const box = await page.locator('#daily-card .dc-close').boundingBox();
+    assert.deepEqual([box.width, box.height], [44, 44]);
+    if (viewport.height > 500) {
+      assert.equal(await page.locator('.worlds-frame').evaluate((n) => getComputedStyle(n, '::after').borderImageSlice), '56');
+    }
+    await ctx.close();
+  }
+});
+
+test('Tageskarte: im Hochformat geladen zählt erst nach dem Drehen ins Querformat', async () => {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  await ctx.addInitScript(([k, v]) => localStorage.setItem(k, v), [PROGRESS_KEY, JSON.stringify({ maps: {}, tutorialDone: true })]);
+  const page = await ctx.newPage();
+  await page.goto(`${url}?tageskarte`);
+  await page.locator('#rotate-hint').waitFor();
+  await page.waitForTimeout(500);
+  const streak = () => page.evaluate((k) => JSON.parse(localStorage.getItem(k)).daily?.streak ?? 0, PROGRESS_KEY);
+  assert.equal(await streak(), 0, 'Drehhinweis davor: nicht gezählt');
+  await page.setViewportSize({ width: 844, height: 390 });
+  await page.waitForFunction((k) => JSON.parse(localStorage.getItem(k)).daily?.streak === 1, PROGRESS_KEY);
+  assert.equal(await page.locator('.dc-toast').textContent(), 'Tag 1 gezählt');
+  await ctx.close();
+});

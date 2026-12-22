@@ -65,6 +65,7 @@ Licht kommt von oben links. Flächen sind Verläufe von hell oben nach dunkel un
 - Rundungen: Plakette 14, Banner und Kartenkarte 18, große Plakette 22, Schild 9, Abzeichen 11, Vorschaubild 10; Pillen = halbe Höhe.
 - Ringmenü: Knöpfe 60 (Handy 48), Schließen 44, Radius mindestens 68. Kartenkarte 196 × 290, Spielende-Plakette 520 breit.
 - Abstände: 6 (Icon zu Zahl), 8 (Knopfreihe), 12 (HUD), 18 (Fähigkeiten), 22 (Wellenknopf innen).
+- Startseite: Karte "Heute" 300 breit, Serien-Chip mit Abzeichen 24 und Siegel 22 (`size-daily-*`); Rahmen der Karte der Welten als 9 Teile, Ecke 56 (`size-atlas-frame-corner`).
 - Spielfeld: Kachel 40 Spiel-px (`size-tile`), Entwurf 57 (`size-tile-design`), Rand 50 (`size-frame`). Feld 20 × 14 bleibt.
 
 ### Bewegung

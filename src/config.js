@@ -3384,8 +3384,8 @@ export const ENEMY_BOOK = { columns: 3, rows: 3, portraitSize: 300, portraitFill
 export const MILESTONES = [3, 7, 14, 30];
 // B-366b: Aussehen der Serien-Abzeichen (Laterne mit wachsendem Licht) und des Tagessiegels, nur Optik.
 // Namen je Stufe (Index = Stufe - 1, passend zu MILESTONES); Farben = Tokens badge-*, seal-*, siehe Bauvorlage Tageskarte-Abzeichen
-// Tageskarte: Größen (px) je Layout [breit, schmal]; schmal gilt bis narrowMax Breite (Handy, zwei Spalten)
-export const DAILY_CARD = { narrowMax: 700, hero: [72, 84], pill: [40, 44], seal: [30, 40] };
+// Tageskarte: Größen (px) der Abzeichen und Siegel in Karte und Chip, Dauer der Kurzmeldung "Tag gezählt"
+export const DAILY_CARD = { hero: 40, pill: 28, seal: 30, chipBadge: 24, chipSeal: 22, toastMs: 2500 };
 // B-366b Teil 2: Kosmetik-Belohnungen der Tagesserie (nur Aussehen, kein Spielvorteil). at = Serienstufe (MILESTONES),
 // frei, sobald progress.daily.badges sie enthält. Wimpelfarbe: Rot = flag-red, Blau/Gold = pennant-*, Grün = message-info.
 export const DAILY_REWARDS = [

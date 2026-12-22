@@ -648,7 +648,7 @@ export function mountStartScreen(root, opts) {
   const setInert = (on) => {
     for (const node of root.children) {
       if (node === storyEl) continue;
-      const shared = node === bar || node.id === 'daily-card' || node.classList.contains('world-score');
+      const shared = node === bar || node.id === 'daily-card' || node.classList.contains('dc-toast') || node.classList.contains('world-score');
       node.inert = on || (node !== cardEl && !shared && (node === worldsEl ? !isAtlas() : isAtlas()));
     }
   };
