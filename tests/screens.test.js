@@ -5,7 +5,7 @@ SURCHARGE.active = true; // B-394: die Albtraum-Aufschläge sind im Spiel aus; d
 import assert from 'node:assert/strict';
 import { MAPS, MAX_WAVES, maxWavesFor, BADGE_TIERS, GOLD_CONDITIONS, MAP_BOOKS } from '../src/config.js';
 import { emptyProgress, bookIndexOf, MAP_ORDER, NIGHTMARE_MAP_ORDER, nightmareRoute } from '../src/progress.js';
-import { mapCards, endView, starsHtml, STAR_COUNT, mapSelectOptions, mapSelectValue, parseMapSelectValue, cosmeticsView, cosmeticsHtml, toggleCosmetic, COS_LOCKED_NIGHT, COS_LOCKED_GOLD, cosPreviewView, skinRowView, COS_SKIN_NAME, COS_SKIN_HINT, nightmareWinView, nightmareLoseView, NM_TIPS, loseRingSvg, confirmLeaveText, MAP_INFO, chapterNeed } from '../src/screens.js';
+import { mapCards, endView, doneSvg, mapSelectOptions, mapSelectValue, parseMapSelectValue, cosmeticsView, cosmeticsHtml, toggleCosmetic, COS_LOCKED, cosPreviewView, skinRowView, COS_SKIN_NAME, COS_SKIN_HINT, nightmareWinView, nightmareLoseView, NM_TIPS, loseRingSvg, confirmLeaveText, MAP_INFO, chapterNeed } from '../src/screens.js';
 import { activeCosmetics } from '../src/cosmetics.js';
 import { NM_STYLE_NAME } from '../src/nm-wood.js';
 
@@ -18,8 +18,8 @@ test('mapCards: frisch nur Kapitel 1 offen, gesperrte nennen das Kapitel davor',
   assert.deepEqual(cards.map((c) => c.id), MAP_ORDER);
   assert.deepEqual(cards.map((c) => c.open), MAP_ORDER.map((id) => bookIndexOf(id) === 0 || id === 'xmas')); // B-306: Event-Buch immer offen
   assert.equal(cards[0].line, 'Noch nicht gespielt');
-  assert.equal(cards[0].label, `${MAPS[M0].name}, 0 von ${STAR_COUNT} Sternen, noch nicht gespielt`);
-  assert.equal(cards[2].line, 'Hol in Kapitel 1 auf jeder Karte einen Stern');
+  assert.equal(cards[0].label, `${MAPS[M0].name}, noch nicht geschafft, noch nicht gespielt`);
+  assert.equal(cards[2].line, 'Hol in Kapitel 1 auf jeder Karte einen Sieg');
   assert.equal(chapterNeed(1), cards[2].line);
   assert.match(cards[2].label, /gesperrt: Hol in Kapitel 1/);
 });
@@ -29,7 +29,7 @@ test('mapCards: Sterne und beste Welle aus dem Fortschritt, Sieg schaltet die n�
   const [a, b, c] = mapCards(p);
   assert.deepEqual([a.stars, a.bestWave, a.open], [2, maxWavesFor(M0), true]);
   assert.equal(a.line, `Beste Welle ${maxWavesFor(M0)} / ${maxWavesFor(M0)}`);
-  assert.equal(a.label, `${MAPS[M0].name}, 2 von ${STAR_COUNT} Sternen, beste Welle ${maxWavesFor(M0)}`);
+  assert.equal(a.label, `${MAPS[M0].name}, geschafft, beste Welle ${maxWavesFor(M0)}`);
   assert.deepEqual([b.open, b.line], [true, `Beste Welle 14 / ${MAX_WAVES}`]);
   assert.deepEqual([c.id, c.open], [M2, false], 'Kapitel 2 bleibt zu, solange Kapitel 1 nicht überall einen Stern hat');
 });
@@ -38,17 +38,14 @@ test('mapCards: Testseite (allOpen) öffnet alle Karten', () => {
   assert.ok(mapCards(emptyProgress(), { allOpen: true }).every((c) => c.open));
 });
 
-test('endView: Sieg rotes Band mit Sternen (begrenzt), Niederlage graues Band ohne Sterne', () => {
-  assert.deepEqual(endView('won', 2), { title: 'Gewonnen!', ribbon: '#c4452f', stars: 2, showStars: true });
-  assert.equal(endView('won', 9).stars, STAR_COUNT);
-  assert.deepEqual(endView('lost', 3), { title: 'Verloren', ribbon: '#6b5a48', stars: 0, showStars: false });
+test('endView: Sieg rotes Band mit Haken, Niederlage graues Band ohne', () => {
+  assert.deepEqual(endView('won'), { title: 'Gewonnen!', ribbon: '#c4452f', won: true });
+  assert.deepEqual(endView('lost'), { title: 'Verloren', ribbon: '#6b5a48', won: false });
 });
 
-test('starsHtml: immer STAR_COUNT Sterne, davon n voll', () => {
-  const html = starsHtml(2, 24);
-  assert.equal(html.match(/<svg/g).length, STAR_COUNT);
-  assert.equal(html.match(/#f2c14e/g).length, 2);
-  assert.equal(html.match(/#5a3a22/g).length, STAR_COUNT - 2);
+test('B-394 doneSvg: Haken nur, wenn geschafft', () => {
+  assert.match(doneSvg(true, 24), /is-done.*width="24".*<path/);
+  assert.doesNotMatch(doneSvg(false, 24), /is-done|<path/);
 });
 
 // B-180: Boss-Leiste (src/boss-bar.js) mit einem kleinen Schein-DOM: zeigt, füllt, Phase II, blendet nach dem Tod aus
@@ -96,7 +93,7 @@ test('B-180 Boss-Leiste: erscheint mit dem Boss, Phase-Text und Schild, steht na
 });
 
 test('B-311e: mapCards übernimmt die Akt-II-Freischaltung, Testseite kann alle öffnen', () => {
-  const p = { maps: { [M0]: { bestWave: MAX_WAVES, stars: STAR_COUNT }, [M1]: { bestWave: MAX_WAVES, stars: STAR_COUNT - 1 } } };
+  const p = { maps: { [M0]: { bestWave: MAX_WAVES, stars: 3 }, [M1]: { bestWave: MAX_WAVES, stars: 2 } } };
   assert.equal(mapCards(p)[0].nightmare, false);
   const cards = mapCards(withActTwo(p));
   const main = nightmareRoute().map((s) => s.map);
@@ -142,7 +139,7 @@ test('B-184: Siegbildschirm zeigt das höchste neue Abzeichen, Einflug nur bei n
   res = recordResult(p, { mapId: M0, status: 'won', wave: MAX_WAVES, lives: 5, mode: 'nightmare', goldOk: true, maxLives: 5 });
   v = nightmareWinView(p, M0, res);
   assert.deepEqual([v.tier, v.fly], [3, true]);
-  assert.equal(v.reward, `Neue Belohnung freigeschaltet: Albtraum-Look ${MAPS[M0].name}`);
+  assert.equal(v.reward, `Neue Belohnung freigeschaltet: Nacht-Look ${MAPS[M0].name}`);
   assert.equal(v.condition, 'Gold: ohne Fähigkeiten');
   // letztes fehlendes Gold: goldene Türme
   for (const id of NIGHTMARE_MAP_ORDER.slice(1, -1)) p.nightmare[id] = { bestWave: 20, badge: 3 }; // B-266: Karten mit Albtraum
@@ -156,27 +153,25 @@ test('B-184: Siegbildschirm zeigt das höchste neue Abzeichen, Einflug nur bei n
 // ---------- B-185: Menü „Aussehen“ ----------
 const goldOn = (ids) => ({ maps: {}, nightmare: Object.fromEntries(ids.map((id) => [id, { bestWave: MAX_WAVES, badge: BADGE_TIERS.length }])) });
 
-test('B-185 cosmeticsView: je Karte ein Nacht-Look, frisch frei = an, gesperrt mit Grund und Fortschritt', () => {
+test('B-185 cosmeticsView: je Karte ein Nacht-Look, frisch frei = an, gesperrt mit Grund', () => {
   const v = cosmeticsView(goldOn([M1]));
   assert.deepEqual(v.night.map((r) => r.mapId), NIGHTMARE_MAP_ORDER); // B-266: je Karte mit Albtraum
   const r1 = v.night.find((r) => r.mapId === M1);
   assert.deepEqual([r1.unlocked, r1.on, r1.reason], [true, true, '']);
-  assert.equal(r1.label, `Albtraum-Look ${MAPS[M1].name}, an`);
+  assert.equal(r1.label, `Nacht-Look ${MAPS[M1].name}, an`);
   const r0 = v.night.find((r) => r.mapId === M0);
-  assert.deepEqual([r0.unlocked, r0.on, r0.reason], [false, false, COS_LOCKED_NIGHT]);
+  assert.deepEqual([r0.unlocked, r0.on, r0.reason], [false, false, COS_LOCKED]);
   assert.match(r0.label, /, gesperrt$/);
-  assert.deepEqual([v.gold.unlocked, v.gold.on, v.gold.reason, v.gold.progressText], [false, false, COS_LOCKED_GOLD, 'Gold auf 1 / 10 Karten']);
+  assert.deepEqual([v.gold.unlocked, v.gold.on, v.gold.reason], [false, false, COS_LOCKED]);
 });
 
-test('B-185 cosmeticsHtml: gesperrter Schalter disabled mit „gesperrt“ im Label, Fortschritt nur bis 7 / 7', () => {
+test('B-185 cosmeticsHtml: gesperrter Schalter disabled mit „gesperrt“ im Label, frei ohne', () => {
   const html = cosmeticsHtml(cosmeticsView(goldOn([M1])));
   assert.equal((html.match(/role="switch"/g) || []).length, NIGHTMARE_MAP_ORDER.length + 1); // B-266
-  assert.match(html, new RegExp(`data-key="night:${M0}" aria-checked="false" aria-label="Albtraum-Look ${MAPS[M0].name}, gesperrt" disabled`));
-  assert.match(html, new RegExp(`data-key="night:${M1}" aria-checked="true" aria-label="Albtraum-Look ${MAPS[M1].name}, an">`));
-  assert.match(html, /Gold auf 1 \/ 10 Karten/);
-  assert.match(html, /aria-valuenow="1"/);
+  assert.match(html, new RegExp(`data-key="night:${M0}" aria-checked="false" aria-label="Nacht-Look ${MAPS[M0].name}, gesperrt" disabled`));
+  assert.match(html, new RegExp(`data-key="night:${M1}" aria-checked="true" aria-label="Nacht-Look ${MAPS[M1].name}, an">`));
   const all = cosmeticsHtml(cosmeticsView(goldOn(MAP_ORDER)));
-  assert.doesNotMatch(all, /disabled|cos-prog|gesperrt/);
+  assert.doesNotMatch(all, /disabled|gesperrt/);
 });
 
 test('B-185 toggleCosmetic: schaltet um, gesperrt/unbekannt bleibt unverändert', () => {
@@ -210,28 +205,29 @@ const campaignWithStars = () => withActTwo({
   nightmare: { [M0]: { bestWave: MAX_WAVES, badge: 1 } },
 });
 
-test('B-191 cosmeticsHtml: Unterzeile „Frei“ ohne Stilname bzw. eigener Stufe (gesperrt), Zustandswort; Vorschau-Daten je Zeile', () => {
+test('B-191 cosmeticsHtml: Unterzeile „Frei“ ohne Stilname bzw. Grund (gesperrt), Zustandswort; Vorschau-Daten je Zeile', () => {
   const p = goldOn([M1]);
   p.nightmare[M0] = { bestWave: MAX_WAVES, badge: 2 };
   const view = cosmeticsView(p);
   const html = cosmeticsHtml(view);
   assert.match(html, />Frei</);
   assert.doesNotMatch(html, new RegExp(NM_STYLE_NAME[M1]), 'kein Stilname');
-  assert.match(html, new RegExp(`${COS_LOCKED_NIGHT} \\(du: Silber\\)`));
-  assert.match(html, new RegExp(`${COS_LOCKED_NIGHT} \\(du: kein Abzeichen\\)`));
+  assert.match(html, new RegExp(COS_LOCKED));
+  assert.doesNotMatch(html, /Bronze|Silber|Abzeichen|Albtraum/, 'B-394: keine Abzeichen mehr im Menü');
   assert.match(html, /class="cos-state">An</);
   assert.equal((html.match(/class="cos-state">Gesperrt</g) || []).length, NIGHTMARE_MAP_ORDER.length, 'vier Karten und goldene Türme gesperrt'); // B-266
   const r1 = view.night.find((r) => r.mapId === M1);
-  assert.deepEqual([r1.state, r1.tier], ['An', 3]);
-  // Vorschau: Karte bzw. goldene Türme, Freischalt-Kasten mit den Bedingungen und der eigenen Stufe
+  assert.deepEqual([r1.state, r1.sub], ['An', 'Frei']);
+  // Vorschau: Karte bzw. goldene Türme, Freischalt-Kasten
   const v0 = cosPreviewView(view, `night:${M0}`);
   assert.deepEqual([v0.kind, v0.title, v0.state, v0.unlocked], ['night', `Vorschau: ${MAPS[M0].name}`, 'Gesperrt', false]);
-  assert.match(v0.unlockText, /Du hast: Silber\.$/);
-  assert.equal(v0.nightLabel, 'Albtraum-Look');
+  assert.equal(v0.unlockTitle, COS_LOCKED);
+  assert.equal(cosPreviewView(view, `night:${M1}`).unlockTitle, 'Freigeschaltet');
+  assert.equal(v0.nightLabel, 'Nacht-Look');
   assert.doesNotMatch(v0.text, new RegExp(NM_STYLE_NAME[M0]), 'Vorschau-Text ohne Stilname');
   const vg = cosPreviewView(view, 'gold');
   assert.deepEqual([vg.kind, vg.state], ['gold', 'Gesperrt']);
-  assert.match(vg.unlockText, /Gold auf 1 \/ 10 Karten/);
+  assert.equal(vg.unlockTitle, COS_LOCKED);
   assert.equal(cosPreviewView(view, 'quatsch').key, `night:${M0}`, 'unbekannt: erste Zeile');
 });
 
@@ -413,7 +409,7 @@ test('B-305 skinRowView/cosmeticsHtml: Zeile nur mit wählbarem Satz, Zustand un
 });
 
 // ---------- B-311c: Weltkarte als Startbildschirm ----------
-import { worldView, worldBadges, worldLayout, placeBox, cardPosition, cardView, WORLD_SUB } from '../src/world-view.js';
+import { worldView, worldLayout, placeBox, cardPosition, cardView, WORLD_SUB } from '../src/world-view.js';
 import { mountStartScreen, worldPlaceHtml, worldCardHtml } from '../src/screens.js';
 import { siteStartMap, siteAfterResult, resultLines } from '../src/progress.js';
 import { OLD_WORLD_ISLAND, WORLD_ROUTE, WORLD_VIEW } from '../src/config.js';
@@ -425,13 +421,13 @@ const ROUTE = WORLD_ROUTE.filter((s) => s.type === 'route').map((s) => s.map);
 const statusOf = (p, id, opts) => worldView(p, opts).places.find((x) => x.id === id).status;
 const WINDOWS = [[1280, 800], [844, 390], [667, 375], [1920, 1080], [2560, 1440]];
 
-test('B-311c worldView: Route hat 8 Orte, Grand-Prix und Event nicht darin, Zähler x / 24', () => {
+test('B-311c worldView: Route hat 8 Orte, Grand-Prix und Event nicht darin, Zähler x / 8', () => {
   const v = worldView(emptyProgress());
   assert.equal(ROUTE.length, 8);
   assert.ok(!ROUTE.includes('race') && !ROUTE.includes('xmas'));
   assert.equal(v.segments.length, 7);
-  assert.deepEqual(v.stars, { sum: 0, max: 24 });
-  assert.equal(worldView({ maps: { meadow: { bestWave: 20, stars: 3 }, xmas: { bestWave: 20, stars: 3 }, race: { bestWave: 20, stars: 3 } } }).stars.sum, 3);
+  assert.deepEqual(v.wins, { sum: 0, max: 8 });
+  assert.equal(worldView({ maps: { meadow: { bestWave: 20, stars: 3 }, xmas: { bestWave: 20, stars: 3 }, race: { bestWave: 20, stars: 3 } } }).wins.sum, 1);
   for (const s of WORLD_ROUTE) assert.ok(WORLD_SUB[s.map], `Untertitel fehlt: ${s.map}`);
 });
 
@@ -622,16 +618,12 @@ test('B-377: Ortstöne nutzen Buch-Aufnahmen und fallen vor dem Laden auf Synthe
 
 test('B-311e Ort-Tafel: Akt I bietet keinen Einstieg in Akt II', () => {
   const p = { maps: { meadow: { bestWave: MAX_WAVES, stars: 3 }, ice: { bestWave: MAX_WAVES, stars: 2 } } };
-  assert.equal(cardView(p, 'meadow').nightmare ?? null, null);
-  assert.equal(cardView(p, 'ice').nightmare ?? null, null);
+  assert.equal(cardView(p, 'meadow').act, 1);
   assert.doesNotMatch(worldCardHtml(cardView(withActTwo(p), 'meadow')), /world-nightmare/);
   assert.doesNotMatch(worldCardHtml(cardView(p, 'ice')), /world-nightmare/);
-  assert.equal(worldBadges(emptyProgress()), null);
-  assert.equal(worldBadges(p), null);
-  assert.equal(worldBadges(withActTwo(p)).have, 0);
 });
 
-test('B-311c worldPlaceHtml: Knopf mit Name, Sternen und Schloss nur bei gesperrt', () => {
+test('B-311c worldPlaceHtml: Knopf mit Name, Haken und Schloss nur bei gesperrt', () => {
   const v = worldView(wonMaps(ROUTE[0]));
   const L = worldLayout(1280, 800);
   const html = (id) => { const p = v.places.find((x) => x.id === id); return worldPlaceHtml(p, placeBox(L, p)); };
@@ -640,6 +632,25 @@ test('B-311c worldPlaceHtml: Knopf mit Name, Sternen und Schloss nur bei gesperr
   assert.match(html('volcano'), /wp-lockbox/);
   assert.match(html('volcano'), /aria-label="Vulkan, gesperrt, noch im Nebel"/);
   assert.match(html('ice'), /Weiter hier/);
+  assert.match(html('meadow'), /aria-label="Wiese, geschafft".*is-done/);
+  assert.match(html('ice'), /aria-label="Eiswelt, noch nicht geschafft/);
+  assert.doesNotMatch(html('ice'), /is-done/);
+});
+
+test('B-394 Ort-Tafel: beide Akte zeigen denselben Haken, keine Sterne, Abzeichen oder „Albtraum“', () => {
+  const p = withActTwo();
+  p.nightmare = Object.fromEntries(nightmareRoute().map(({ map }) => [map, { bestWave: MAX_WAVES, won: true }]));
+  for (const act of [1, 2]) {
+    for (const id of ROUTE) {
+      const card = cardView(p, id, { act });
+      assert.match(card.state, /^Geschafft · Beste Welle/, `${id}, Akt ${act}`);
+      const html = worldCardHtml(card);
+      assert.match(html, /is-done/);
+      assert.doesNotMatch(html, /Albtraum|Bronze|Silber|Stern|Abzeichen|wc-goals/, `${id}, Akt ${act}`);
+    }
+  }
+  const locked = worldView(withActTwo(), { act: 2 }).places;
+  for (const place of locked) assert.doesNotMatch(`${place.label} ${place.tag} ${place.lock?.line}`, /Albtr|Abzeichen/, place.id);
 });
 
 test('B-311c Lage: sichere Zone ganz im Fenster, Orte mindestens 44 px und im Fenster, Tafel unter der Oberleiste', () => {
@@ -680,7 +691,7 @@ test('B-311e Akt II: der erste Ort ist offen, ein Sieg öffnet den nächsten Ort
   assert.equal(first.places.length, WORLD_ROUTE.length);
   const [start, second, third] = nightmareRoute().map((s) => s.map);
   assert.equal(first.places.find((place) => place.id === start).status, 'open');
-  assert.equal(first.places.find((place) => place.id === 'xmas').tag, 'Kein Albtraum');
+  assert.equal(first.places.find((place) => place.id === 'xmas').tag, 'Nur in Akt I');
   assert.equal(cardView(p, second, { act: 2 }).play, 'Gesperrt');
   p.nightmare = { [start]: { bestWave: MAX_WAVES, badge: 1 } };
   assert.equal(statusOf(p, start, { act: 2 }), 'done');
@@ -689,7 +700,7 @@ test('B-311e Akt II: der erste Ort ist offen, ein Sieg öffnet den nächsten Ort
   const card = cardView(p, start, { act: 2 });
   assert.equal(card.play, 'Spielen');
   assert.match(worldCardHtml(card), /wbtn-night book-play/);
-  assert.doesNotMatch(worldCardHtml(card), /world-nightmare|wc-goals-stars/);
+  assert.doesNotMatch(worldCardHtml(card), /world-nightmare|wc-goals/);
   const all = worldView(emptyProgress(), { act: 2, allOpen: true });
   assert.ok(all.places.filter((x) => x.id !== 'xmas').every((x) => x.status === 'open')); // B-326: Manta Bay hat einen Albtraum
   assert.equal(all.places.find((x) => x.id === 'manta').tag, null);
@@ -762,8 +773,7 @@ test('B-366b: Menü Aussehen: vier Zeilen Tagesserie, gesperrt mit Tagen, Schalt
 
 test('Akt I: Ort-Tafel hat auch mit allOpen keinen Albtraum-Knopf und keine Abzeichen-Ziele', () => {
   const card = cardView(emptyProgress(), 'meadow', { allOpen: true });
-  assert.equal(card.nightmare, null);
-  assert.doesNotMatch(worldCardHtml(card), /world-nightmare|wc-goals-badges/);
+  assert.doesNotMatch(worldCardHtml(card), /world-nightmare|wc-goals/);
 });
 
 // ---------- B-381a: Ortszustände, nächstes Ziel, Weiterspielen, Weltzustand ----------
@@ -801,22 +811,10 @@ test('Ortszustände: ein Special mit Stern bleibt geschafft, wird aber nie Ziel'
   assert.equal(v.next, MAIN_IDS[0]);
 });
 
-test('Ortszustände: alles geschafft führt zu Sterne sammeln beim Ort mit den wenigsten Sternen', () => {
-  const stars = Object.fromEntries(MAIN_IDS.map((id) => [id, 3]));
-  stars[MAIN_IDS[2]] = 1;
-  stars[MAIN_IDS[4]] = 1; // Gleichstand: erster der Route gewinnt
-  const v = siteStates(wonProgress(stars));
-  assert.equal(v.next, null);
-  assert.equal(v.collect, MAIN_IDS[2]);
-  assert.equal(v.states[MAIN_IDS[2]], SITE_STATES.collect);
-  assert.equal(v.states[MAIN_IDS[4]], SITE_STATES.done);
-  assert.deepEqual(continueTarget(wonProgress(stars)), { map: MAIN_IDS[2], mode: 'collect', label: CONTINUE_LABEL.collect });
-});
-
-test('Ortszustände: überall 3 Sterne, kein Glühen, Knopf Karte wählen', () => {
+test('Ortszustände: alles geschafft (auch alte Stände mit 1 bis 3 Sternen), kein Glühen, Knopf Karte wählen', () => {
+  for (const n of [1, 2]) assert.equal(siteStates(allStars(n)).mode, 'pick');
   const v = siteStates(allStars(3));
   assert.equal(v.next, null);
-  assert.equal(v.collect, null);
   assert.ok(Object.values(v.states).every((x) => x === SITE_STATES.done));
   assert.deepEqual(continueTarget(allStars(3)), { map: null, mode: 'pick', label: CONTINUE_LABEL.pick });
 });

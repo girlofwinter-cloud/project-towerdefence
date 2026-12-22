@@ -1,6 +1,6 @@
 // Verbindet Spiel-Logik, Rendering und Bedienung (DOM, Maus, Tastatur).
 import { PATH_SVG } from './path-icons.js';
-import { MILESTONES, DAILY_BADGE_NAMES, BADGE_TIERS, BOSS_BAR, TILE, FRAME_MARGIN, VIEW_WIDTH, VIEW_HEIGHT, PAINTED_STYLE, FIGURE_STYLE, SHOP_CARD, TOWER_TYPES, MAX_WAVES, maxWavesFor, MAPS, SPEED_STEPS, TARGET_MODES, MAX_SUBSTEP, LOW_LIVES, ABILITIES, ICON, VIEW_FIT, COIN_BURST, HUD_BAR, SOUND, meteorText, ALL_MAPS_OPEN, TUTORIAL, SKIN_SWITCH, MAP_SKINS, WORLD_ROUTE, TOP_BAR, RING_MENU } from './config.js';
+import { MILESTONES, DAILY_BADGE_NAMES, BADGE_TIERS, NIGHTMARE, BOSS_BAR, TILE, FRAME_MARGIN, VIEW_WIDTH, VIEW_HEIGHT, PAINTED_STYLE, FIGURE_STYLE, SHOP_CARD, TOWER_TYPES, MAX_WAVES, maxWavesFor, MAPS, SPEED_STEPS, TARGET_MODES, MAX_SUBSTEP, LOW_LIVES, ABILITIES, ICON, VIEW_FIT, COIN_BURST, HUD_BAR, SOUND, meteorText, ALL_MAPS_OPEN, TUTORIAL, SKIN_SWITCH, MAP_SKINS, WORLD_ROUTE, TOP_BAR, RING_MENU } from './config.js';
 import {
   createGame, stepGame, togglePause, buildTower, upgradeTower, sellTower, setTargetMode, startWave, setAutoWave,
   useAbility, abilityCooldownLeft, abilityMaxUses, canBuild, towerAt, towerStats, masterInfo, checkGoldCondition, maxLives,
@@ -15,12 +15,12 @@ import { unlockAudio, setSoundOn, setVolumes, playSound, updateMusic } from './a
 import { createKeyCode, createTapCode, loadSecretOpen, saveSecretOpen } from './secret.js';
 import { setEnemySkin, skinSet } from './skins.js';
 import { inSkinWindow, availableSkins, unlockSkinsForWin, nextSkin, chosenSkin, saveChosenSkin } from './skin-switch.js';
-import { setNightmareOpenAll, loadProgress, saveProgress, reloadDaily, saveDaily, recordResult, isSiteOpen, isMapPlayable, newlyOpenedSites, isNightmareUnlocked, canEnterActTwo, actTwoTurnPending, markActTwoSeen, nightmareResultLines, nightmareProgress, mapProgress, starText, resultLines, siteStartMap, siteAfterResult, starsFor, MAP_ORDER, markPlayed, markTowerBuilt, towerHintVisible, markTutorialDone, tutorialPassed, markStorySeen, hasNightmareWin, markStoryDue, markEnemyEncountered, emptyProgress } from './progress.js';
+import { setNightmareOpenAll, loadProgress, saveProgress, reloadDaily, saveDaily, recordResult, isSiteOpen, isMapPlayable, newlyOpenedSites, isNightmareUnlocked, canEnterActTwo, actTwoTurnPending, markActTwoSeen, nightmareResultLines, nightmareProgress, mapProgress, isMapWon, resultLines, siteStartMap, siteAfterResult, MAP_ORDER, markPlayed, markTowerBuilt, towerHintVisible, markTutorialDone, tutorialPassed, markStorySeen, hasNightmareWin, markStoryDue, markEnemyEncountered, emptyProgress } from './progress.js';
 import { mountEnemyBook } from './enemy-book.js';
 import { dueStory } from './story-talk.js'; // B-311d
 import { mountDailyCard } from './daily-card.js';
 import { emptyDaily, todayString, recordQuestEvent } from './daily.js';
-import { mountStartScreen, mountCosmeticsMenu, setWorldView, endView, starsHtml, STAR_COUNT, nightmareWinView, nightmareLoseView, loseRingSvg, mapSelectOptions, mapSelectValue, parseMapSelectValue, confirmLeaveText } from './screens.js';
+import { mountStartScreen, mountCosmeticsMenu, setWorldView, endView, doneSvg, nightmareWinView, nightmareLoseView, loseRingSvg, mapSelectOptions, mapSelectValue, parseMapSelectValue, confirmLeaveText } from './screens.js';
 import { activeCosmetics, activeDailyCosmetics } from './cosmetics.js';
 import { badgeSvg, dailyBadgeSvg } from './badge-art.js';
 import { fullscreenControl } from './fullscreen.js';
@@ -773,16 +773,16 @@ for (const o of mapSelectOptions({ testMode: TEST_MODE })) {
   opt.value = o.value;
   mapSelect.appendChild(opt);
 }
-// Beschriftung mit Sternen, gesperrte Karten mit Zusatz "(gesperrt)" und nicht wählbar.
+// Beschriftung mit Haken (geschafft), gesperrte Karten mit Zusatz "(gesperrt)" und nicht wählbar.
 // <option> kann kein Bild zeigen, darum Text statt Schloss-Emoji (B-096).
 function refreshMapOptions() {
   for (const opt of mapSelect.options) {
     const { mapId: id, mode: m } = parseMapSelectValue(opt.value);
     const name = MAPS[id].name;
-    if (m === 'nightmare') { opt.textContent = `${name} (Albtraum)`; continue; } // nur Testmodus, immer offen
+    if (m === 'nightmare') { opt.textContent = `${name} (Akt II)`; continue; } // nur Testmodus, immer offen
     const open = mapOpen(id);
     opt.disabled = !open;
-    opt.textContent = open ? `${name} ${starText(mapProgress(progress, id).stars)}` : `${name} (gesperrt)`;
+    opt.textContent = open ? `${name}${isMapWon(progress, id) ? ' ✓' : ''}` : `${name} (gesperrt)`;
   }
 }
 // Außerhalb des Testmodus zeigt die Auswahl wie bisher nur die Karte (Modus bleibt beim Wechsel erhalten).
@@ -1274,7 +1274,7 @@ function applyNmWood(kind) {
   if (kind) app.classList.add(`nm-wood-${kind}`);
   for (const id of NM_DECO_IDS) if ($(id)) buildNmDeco($(id));
 }
-// Albtraum-Plakette: Medaille (beste Stufe der Karte), „Albtraum“, Stilname; nur im Albtraum und wenn neben dem HUD Platz ist
+// Plakette „Akt II“, nur in Akt II und wenn neben dem HUD Platz ist
 function refreshNmPlaque() {
   const plq = $('nm-plaque');
   const hud = $('hud-bar');
@@ -1291,12 +1291,6 @@ function refreshNmPlaque() {
   if (plq.hidden !== (left === null)) plq.hidden = left === null;
   if (left === null) return;
   plq.style.setProperty('--nmp-left', `${Math.round(left)}px`);
-  const tier = nightmareProgress(progress, state.mapId).badge ?? 0;
-  const key = `${state.mapId}|${tier}`;
-  if (plq.dataset.key === key) return;
-  plq.dataset.key = key;
-  plq.setAttribute('aria-label', `Albtraum-Modus, bestes Abzeichen ${tier ? BADGE_TIERS[tier - 1] : 'keins'}`);
-  setHtml(plq.querySelector('.nmp-badge'), badgeSvg(46, tier));
 }
 // B-317: Gegner-Zeichen (CSS-Größe size) auf ein kleines Canvas malen, scharf auch auf HiDPI
 function paintWaveIcon(canvasEl, type, size) {
@@ -1540,7 +1534,8 @@ function refreshUI(warn = waveWarningView(state)) {
   refreshWaveBanner(warn);
 
   // B-183: Gold-Bedingung im Albtraum (erfüllt oder verletzt)
-  const gg = goldGoalView(state.mode, checkGoldCondition(state, state.mapId));
+  // B-394: ruht, bis es den Albtraum als eigene Herausforderung gibt (Akt II hat keine Abzeichen mehr)
+  const gg = goldGoalView(NIGHTMARE.active ? state.mode : 'normal', checkGoldCondition(state, state.mapId));
   const ggEl = $('gold-goal');
   ggEl.hidden = gg.hidden;
   document.body.classList.toggle('mode-nightmare', state.mode === 'nightmare'); // B-184: Kartenwahl-Liste weicht dem Gold-Chip
@@ -1648,14 +1643,13 @@ function refreshUI(warn = waveWarningView(state)) {
 
   const over = $('overlay');
   over.hidden = state.status === 'playing';
-  // C5: Plakette mit Band (Titel) und erreichten Sternen dieses Spiels
+  // C5: Plakette mit Band (Titel), bei Sieg mit Haken (B-394)
   if (state.status !== 'playing') {
-    const end = endView(state.status, starsFor(state.status, state.lives));
-    if (state.mode === 'nightmare') end.showStars = false; // B-182: keine Sterne im Albtraum
+    const end = endView(state.status);
     $('overlay-title').textContent = end.title;
     $('end-ribbon-band').setAttribute('fill', end.ribbon);
-    setHtml($('end-stars'), end.showStars ? starsHtml(end.stars, 52) : '');
-    $('end-stars').setAttribute('aria-label', end.showStars ? `${end.stars} von ${STAR_COUNT} Sternen` : '');
+    setHtml($('end-done'), end.won ? doneSvg(true, 60) : '');
+    $('end-done').setAttribute('aria-label', end.won ? 'Geschafft' : '');
   }
   $('overlay-stats').textContent = `Welle ${state.wave} · ${state.kills} Gegner besiegt`;
   if (state.status !== 'playing' && !resultSaved) saveResult();
@@ -1766,8 +1760,8 @@ function saveResult() {
   if (state.status === 'won') dailyEvent('win');
   const before = { ...mapProgress(progress, state.mapId) };
   const nightmareBefore = { ...nightmareProgress(progress, state.mapId) };
-  // B-183: im Albtraum zählt auch das Abzeichen (Gold-Bedingung und kein Leben verloren)
-  const badgeInfo = state.mode === 'nightmare'
+  // B-183/B-394: Abzeichen nur, wenn der Albtraum als Herausforderung an ist; Akt II zählt nur den Sieg
+  const badgeInfo = NIGHTMARE.active && state.mode === 'nightmare'
     ? { goldOk: checkGoldCondition(state, state.mapId).ok, maxLives: maxLives(state), noLoss: !(state.track?.livesLost > 0) }
     : {};
   const firstNightWin = state.mode === 'nightmare' && state.status === 'won' && !hasNightmareWin(progress, state.mapId);
@@ -1782,9 +1776,9 @@ function saveResult() {
     if (firstNightWin) markStoryDue(progress, state.mapId, 2); // B-332
     saveProgress(getStorage(), progress);
     resultText = nightmareResultLines(progress, state.mapId, res, nightmareBefore);
-    winView = state.status === 'won' ? nightmareWinView(progress, state.mapId, res) : null; // B-184
-    loseView = state.status === 'lost' ? nightmareLoseView(progress, state.mapId, { wave: state.wave, lives: state.lives, maxLives: maxLives(state) }) : null; // B-192
-    $('restart').textContent = loseView ? 'Nochmal versuchen' : nightStoryWaits() ? 'Weiter' : 'Neues Spiel';
+    winView = NIGHTMARE.active && state.status === 'won' ? nightmareWinView(progress, state.mapId, res) : null; // B-184
+    loseView = NIGHTMARE.active && state.status === 'lost' ? nightmareLoseView(progress, state.mapId, { wave: state.wave, lives: state.lives, maxLives: maxLives(state) }) : null; // B-192
+    $('restart').textContent = state.status === 'lost' ? 'Nochmal versuchen' : nightStoryWaits() ? 'Weiter' : 'Neues Spiel';
     $('to-maps').textContent = winView || loseView ? 'Kartenauswahl' : 'Karten';
     return;
   }

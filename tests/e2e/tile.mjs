@@ -85,3 +85,7 @@ export async function openTower(page, col, row, opts) {
   await page.waitForSelector('#tower-info:not([hidden])');
   await ringSettled(page);
 }
+
+// B-394: Gold-Bedingung, Medaille und Albtraum-Spielende ruhen, bis der Albtraum als Herausforderung kommt.
+// Der Schalter aus config.js weckt sie, damit die Tests sie weiter prüfen (vor dem Spielstart aufrufen).
+export const wakeAlbtraum = (page) => page.evaluate(async () => { (await import('/src/config.js')).NIGHTMARE.active = true; });

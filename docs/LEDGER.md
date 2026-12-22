@@ -1987,6 +1987,12 @@ npm test: 1187 grün.
 - Entscheidungen (Mensch): Haken statt Sterne und Bronze/Silber/Gold in Akt I und II; Albtraum nach dem ersten Sieg wählbar, mit Fluch je Karte; Medaille und Goldmedaille. B-376 und B-391 entfallen, weil es keine Sterne mehr gibt.
 - Offen: Freigabe zum Bau, Belohnung für Goldmedaillen, Flüche der übrigen Karten.
 
+## 2026-12-22 · B-394 (Schritt 1) · Haken statt Sterne und Abzeichen
+- Ergebnis: fertig, Branch agent/haken-statt-sterne. Rolle: orchestrator. Akt I und II zeigen "geschafft"; alte Spielstände bleiben erhalten.
+- Tests: npm test 1318 grün, test:e2e 232 grün. Tests zu Sternen und Abzeichen auf den Haken umgestellt oder entfernt (Mensch 22.12. freigegeben).
+- Entscheidungen: Speicherfeld `stars` bleibt (> 0 = gewonnen). Medaillen-Bildschirme und Gold-Anzeige ruhen hinter `NIGHTMARE.active` für den späteren Albtraum.
+- Offen: Merge durch den Menschen; Nacht-Look und goldene Türme sind vorerst nicht neu freischaltbar.
+
 ## 2026-12-22 · Werkzeug · Wochenbericht aus dem Ledger
 - Ergebnis: fertig, Branch agent/wochenbericht. `npm run wochenbericht` (`tools/wochenbericht.mjs`): Überblick, offene Punkte, Entscheidungen des Menschen, Einträge je Tag.
 - Tests: neu `tests/wochenbericht.test.js`, npm test 1326 grün; mit KW 51 und KW 52 des echten Ledgers ausgeführt.

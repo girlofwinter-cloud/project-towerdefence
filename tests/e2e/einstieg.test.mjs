@@ -4,7 +4,7 @@ import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { createServer } from '../../scripts/serve.mjs';
-import { enterGame, clickTile, ringSettled } from './tile.mjs';
+import { enterGame, clickTile, ringSettled, wakeAlbtraum } from './tile.mjs';
 import { TUTORIAL_TEXTS as TEXTS } from '../../src/texts.js';
 
 const require = createRequire(import.meta.url);
@@ -161,6 +161,7 @@ for (const size of ['1280x800', '667x375']) {
   test(`B-329: Alva am Spielende bei ${size} ohne Überschneidung, beim Neustart weg`, async () => {
     const { ctx, page, errors } = await open(size);
     await textIs(page, 'Willkommen'); // Niederlage oder Sieg während der Führung: Führung endet
+    await wakeAlbtraum(page); // B-394
     await page.evaluate(() => { const s = window.__game(); Object.assign(s, { mode: 'nightmare', wave: 20, lives: 5, status: 'won' }); });
     await page.waitForSelector('#overlay.nightmare-win.has-alva .alva-end');
     await page.waitForFunction(() => document.querySelectorAll('.alva').length === 1 && !document.body.classList.contains('tut-aktiv'));

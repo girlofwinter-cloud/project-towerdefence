@@ -103,6 +103,7 @@ test('Albtraum in der engen Leiste: Gold-Bedingung als Startmeldung und Tooltip 
     await enterGame(page);
     await page.evaluate(async () => {
       const { createGame } = await import('/src/game.js');
+      (await import('/src/config.js')).NIGHTMARE.active = true; // B-394: Gold-Bedingung ruht sonst
       Object.assign(window.__game(), createGame({ mapId: 'meadow', mode: 'nightmare', seed: 1 }), { autoWave: false });
     });
     await page.waitForTimeout(150);

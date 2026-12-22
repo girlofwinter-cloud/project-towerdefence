@@ -47,7 +47,7 @@ test('Fortschritt: Sieg öffnet den nächsten Ort mit Meldung, bleibt nach Neula
   await page.evaluate(([lives, wave]) => { const s = window.__game(); s.lives = lives; s.wave = wave; s.status = 'won'; }, [START_LIVES, MAX_WAVES]);
   await page.waitForSelector('#overlay:not([hidden]) .result-highlight');
   const lines = await page.locator('#overlay-progress .result-line').allTextContents();
-  assert.ok(lines.includes('Neue Sterne!'), lines.join(' | '));
+  assert.ok(lines.includes('Ort geschafft!'), lines.join(' | '));
   assert.ok(lines.includes('Neuer Ort freigeschaltet: Eiswelt'), lines.join(' | '));
   assert.ok(!lines.some((l) => l.startsWith('Neues Kapitel')), 'keine Kapitel-Meldung mehr');
   assert.ok(!lines.includes('Neuer Rekord!'), 'Erstes Ergebnis: keine Rekordmeldung');

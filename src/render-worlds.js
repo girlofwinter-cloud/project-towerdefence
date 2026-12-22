@@ -1,5 +1,5 @@
 // B-382: zeichnet die Welten-Ebene aus den gemalten Exporten. Der Spielstand wird in worlds-view.js ausgewertet.
-import { SITE_STATES, WORLDS_ATLAS, WORLD_VIEW } from './config.js';
+import { WORLDS_ATLAS, WORLD_VIEW } from './config.js';
 import { WORLD_NIGHT } from './scenes/world-scene.js';
 
 const A = WORLDS_ATLAS;
@@ -125,13 +125,13 @@ function figure(name) {
 
 function sealNode(seal, onWorld) {
   const name = seal.fog ? seal.unknown : seal.name;
-  const { sum, max } = seal.stars;
-  const score = seal.fog ? 'Im Nebel' : seal.open ? `★ ${sum} / ${max}` : 'Entdeckt';
+  const { sum, max } = seal.wins;
+  const score = seal.fog ? 'Im Nebel' : seal.open ? `✓ ${sum} / ${max}` : 'Entdeckt';
   const node = element(seal.visitable ? 'button' : 'div', 'atlas-seal');
   if (seal.visitable) {
     node.type = 'button';
     node.addEventListener('click', () => onWorld(seal));
-    node.setAttribute('aria-label', seal.open ? `${name}, Sterne ${sum} von ${max}, Welt öffnen` : `${name} öffnen`);
+    node.setAttribute('aria-label', seal.open ? `${name}, ${sum} von ${max} Orten geschafft, Welt öffnen` : `${name} öffnen`);
   }
   node.append(figure(`siegel-${seal.fog ? 'gesperrt' : seal.seal}`), element('span', 'atlas-score', score));
   return position(node, seal.at, seal.compactAt, seal.portraitAt);
@@ -211,7 +211,7 @@ export function mountWorldsAtlas(root, { onWorld, onSite }) {
     specials.replaceChildren(...view.specials.map((place) => specialNode(place, onSite)));
     if (view.marker) {
       const { x, y, scale } = A.linden;
-      const marker = figure(view.marker.state === SITE_STATES.collect ? 'marker-sammeln' : 'marker-ziel');
+      const marker = figure('marker-ziel');
       marker.classList.add('atlas-target');
       controls.append(position(marker, [x + scale * view.marker.at[0], y + scale * view.marker.at[1]]));
     }
