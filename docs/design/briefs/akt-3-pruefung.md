@@ -8,7 +8,7 @@ Die fünf Götter schicken Sagenwesen, um zu prüfen, ob Ihr ihres Berges würdi
 Stil "Gemalt und warm" · Erkennbarkeit zuerst: eigener Umriss je Gegner, auch am Handy (844x390) und in Spielgröße · Versionen: 1
 
 ## Figuren
-Alva erklärt jeden neuen Gegner. Hermion bleibt Götterbote, Orogas bleibt freundlich und sitzt am Ende mit an der Tafel. Nyktar entfällt, ebenso ein eigener Endboss.
+Alva erklärt jeden neuen Gegner. Hermion bleibt Götterbote, Orogas bleibt freundlich und sitzt am Ende mit an der Tafel. Nyktar entfällt. Endbosse: Zerberus und Talos, siehe `akt-3-endbosse.md`.
 
 ## Sagenwesen (neu, mit neuen Fähigkeiten)
 Jedes Wesen kommt auf seiner Karte neu dazu und bleibt danach dabei. Fähigkeiten sind Vorschläge.
@@ -30,14 +30,14 @@ Jedes Wesen kommt auf seiner Karte neu dazu und bleibt danach dabei. Fähigkeite
 | Panzer-Troll | Golem |
 
 ## Nicht dazu
-Neue Türme. Zerberus, Skelettkrieger, Talos und Zentaur als eigene Gegner mit Fähigkeit bleiben Ideen. Laternen auf der Karawanenrast (am 23.12. entfernt).
+Neue Türme. Skelettkrieger und Zentaur als eigene Gegner mit Fähigkeit bleiben Ideen. Laternen auf der Karawanenrast (am 23.12. entfernt).
 
 ## Erfolg
 - Jeder Gegner ist ohne Erklärung als das Wesen erkennbar.
 - Kleinste Version: Karawanenrast mit den drei Grundgegnern, Satyr und Minotaurus auf dem Testserver.
 
 ## Offene Fragen
-- Satyr und der Goblin-Ersatz sind beide Grundgegner ohne Fähigkeit: zusammenlegen oder beide behalten?
+- Geklärt 23.12.: Satyr und Goblin-Ersatz (Hoplit) bleiben beide.
 - Werte: Spieltest des Menschen.
 
 ## Nächster Schritt
