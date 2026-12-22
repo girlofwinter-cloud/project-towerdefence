@@ -1912,6 +1912,10 @@ npm test: 1187 grün.
 - Ergebnis: Die zur Laufzeit geladenen Grafiken liegen jetzt in `assets/welten/` statt in `docs/design/export/` (Entwurfsquellen der Alten Welt bleiben dort). In drei Tests nur die Pfade angepasst.
 - Folge: `export/alte-welt/vorschau.html` und `quelle/` finden die verschobenen Dateien nicht mehr am alten Ort.
 
+## 2026-12-22 – Weltkarte: Steinhand wie auf der Karawanenrast
+- Ort Karawanenrast auf der Insel "Die Alte Welt" zeigt jetzt die Steinhand samt Unterarm aus der Kartenszene; Zelte, Fackeln und Medaillon unverändert.
+- Nur Optik (`assets/welten/alte-welt/orte/karawanenrast.svg`), `npm test` 1302 grün, im Browser angesehen.
+
 ## 2026-12-22 · Fix · Rahmen "Karte der Welten" und kompakte Karte "Heute"
 - Ergebnis: Rahmen als 9-Teile-Grafik ohne Verzerrung; Tagesserie zählt beim ersten sichtbaren Anzeigen der Startseite (Variante A), Karte öffnet nur über den Chip, "Abholen" entfällt, `src/daily.js` unverändert.
 - Entscheidung: Mensch 22.12. (Spiel-Logik und Tests in `tests/daily.test.js` freigegeben); npm test 1305 und e2e 228 grün.
