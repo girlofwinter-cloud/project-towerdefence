@@ -1915,3 +1915,6 @@ npm test: 1187 grün.
 ## 2026-12-22 · Fix · Rahmen "Karte der Welten" und kompakte Karte "Heute"
 - Ergebnis: Rahmen als 9-Teile-Grafik ohne Verzerrung; Tagesserie zählt beim ersten sichtbaren Anzeigen der Startseite (Variante A), Karte öffnet nur über den Chip, "Abholen" entfällt, `src/daily.js` unverändert.
 - Entscheidung: Mensch 22.12. (Spiel-Logik und Tests in `tests/daily.test.js` freigegeben); npm test 1305 und e2e 228 grün.
+## 2026-12-22 · B-393 · Brief "Horden mit Formation und Konter" (orchestrator)
+- Ergebnis: fertig (nur Doku), Branch agent/brief-formationen.
+- Entscheidungen: Mensch per /grillme: Formationen ab Welle 4, härtere Konter je Karte samt neuer Resistenzen, Frost nicht überall Pflicht, Verlust ohne Anpassung ab Mitte, Pilot Eiswelt und Vulkan.
