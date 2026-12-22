@@ -1,11 +1,11 @@
 // Startbildschirm mit Kartenkarten und Spielende-Plakette (Stil 1, C5).
 // Reine Funktionen (mapCards, endView, doneSvg) sind in Node testbar; mountStartScreen braucht das DOM
 // und wird nur von main.js aufgerufen. Fortschritt wird hier nur gelesen, nie gespeichert.
-import { OLD_WORLD_ISLAND, WORLD_LEVELS, WORLD_INSEL, WORLDS_ATLAS, MAPS, MAX_WAVES, maxWavesFor, VIEW_WIDTH, VIEW_HEIGHT, FRAME_MARGIN, XMAS_PROMO, BADGE_TIERS, GOLD_CONDITIONS, COSMETICS, TOWER_TYPES, DAILY_REWARDS, DAILY_BADGE_NAMES, PENNANT_COLORS } from './config.js';
+import { OLD_WORLD_ISLAND, WORLD_LEVELS, WORLD_INSEL, WORLDS_ATLAS, MAPS, MAX_WAVES, maxWavesFor, VIEW_WIDTH, VIEW_HEIGHT, FRAME_MARGIN, XMAS_PROMO, BADGE_TIERS, GOLD_CONDITIONS, COSMETICS, TOWER_TYPES, DAILY_REWARDS, DAILY_BADGE_NAMES, PENNANT_COLORS, CURSES, CURSE_MEDALS } from './config.js';
 import { skinSet } from './skins.js';
 import { xmasPromoState, xmasDefsHtml, xmasShelfHtml, xmasPillHtml, xmasRibbonHtml, xmasRowLabel, XMAS_MEDAL_SVG } from './xmas-promo.js'; // B-306
 import { NM_WOOD_OF_MAP } from './nm-wood.js';
-import { MAP_ORDER, NIGHTMARE_MAP_ORDER, mapProgress, bookIndexOf, isMapOpen, canEnterActTwo, isNightmareUnlocked, nightmareProgress } from './progress.js';
+import { MAP_ORDER, NIGHTMARE_MAP_ORDER, mapProgress, bookIndexOf, isMapOpen, canEnterActTwo, isNightmareUnlocked, nightmareProgress, curseOffered, curseMedal } from './progress.js';
 import { isGoldTowersUnlocked, isNightUnlocked, nightLookChosen, goldTowersChosen, setNightLook, setGoldTowers, isDailyRewardUnlocked, dailyRewardChosen, setDailyReward, pennantColor, setPennantColor } from './cosmetics.js';
 import { badgeSvg, dailyBadgeSvg, HORN_L, HORN_R, FACE, EYE_L, EYE_R } from './badge-art.js';
 import { createGame } from './game.js';
@@ -23,10 +23,10 @@ import { mountTutorialView, preloadFigures } from './tutorial-view.js'; // B-311
 import { beforeStory, dueStory, turnStory, readStory, nextStoryPage, storyLine } from './story-talk.js';
 
 // Wert einer Option der Kartenauswahl im Band: 'meadow' (Normal) bzw. 'meadow:nightmare' (Albtraum).
-export const mapSelectValue = (mapId, mode = 'normal') => (mode === 'nightmare' ? `${mapId}:nightmare` : mapId);
+export const mapSelectValue = (mapId, mode = 'normal', curse = false) => `${mapId}${mode === 'nightmare' ? ':nightmare' : ''}${curse ? ':curse' : ''}`;
 export function parseMapSelectValue(value) {
-  const [mapId, m] = String(value).split(':');
-  return { mapId, mode: m === 'nightmare' ? 'nightmare' : 'normal' };
+  const [mapId, ...flags] = String(value).split(':');
+  return { mapId, mode: flags.includes('nightmare') ? 'nightmare' : 'normal', ...(flags.includes('curse') && { curse: true }) };
 }
 // Optionen der Kartenauswahl im Band. testMode: zusätzlich je Karte eine Albtraum-Variante.
 export function mapSelectOptions({ testMode = false } = {}) {
@@ -34,6 +34,11 @@ export function mapSelectOptions({ testMode = false } = {}) {
   const opts = ids.map((mapId) => ({ value: mapId, mapId, mode: 'normal' }));
   if (testMode) for (const mapId of NIGHTMARE_MAP_ORDER) opts.push({ value: mapSelectValue(mapId, 'nightmare'), mapId, mode: 'nightmare' });
   return opts;
+}
+// B-394: Testseite: zusätzlich Albtraum mit Fluch je Karte mit Fluch, mit dem Aussehen beider Akte
+export function curseSelectOptions() {
+  return Object.keys(MAPS).filter((id) => MAPS[id].curse).flatMap((mapId) =>
+    ['normal', 'nightmare'].map((mode) => ({ value: mapSelectValue(mapId, mode, true), mapId, mode, curse: true })));
 }
 
 export const chapterNeed = (bookIndex) => `Hol in Kapitel ${bookIndex} auf jeder Karte einen Sieg`;
@@ -182,7 +187,7 @@ function paintThumb(cv, mapId, { night = false } = {}) {
 
 // ---------- Startbildschirm (DOM) ----------
 // opts: getProgress(), allOpen, mapsOpen (alle normalen Karten offen), currentMap() (vorgewählte Karte), currentMode() (Ansicht beim Öffnen, B-184),
-// onPick(id, mode) (mode 'normal' | 'nightmare').
+// onPick(id, mode, curse) (mode 'normal' | 'nightmare', curse = Albtraum mit Fluch, B-394).
 // Rückgabe: show(closable, { atShelf }), hide(), isOpen(), handleKey(ev) (true = Taste verbraucht).
 // B-184: kleines Schloss (Albtraum gesperrt) und Hinweistext
 const SMALL_LOCK = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M7 11 V8 a5 5 0 0 1 10 0 V11" fill="none" stroke="var(--lock-shackle)" stroke-width="2.5"/>'
@@ -236,6 +241,17 @@ export function worldPlaceHtml(place, box, { current = false, picked = false } =
 }
 
 // Inhalt der Ort-Tafel; promo = xmasPromoState (nur für das Weihnachtsdorf)
+// B-394: Medaillen-Grafik = Abzeichen Stufe 1 (Medaille) bzw. 3 (Gold)
+export const curseBadgeSvg = (size, medal) => badgeSvg(size, medal === CURSE_MEDALS.length ? BADGE_TIERS.length : 1, CURSE_MEDALS[medal - 1]);
+// Albtraum auf der Ort-Tafel: die Zeile nennt den Fluch vor dem Start (mit Medaille), der Knopf steht neben „Spielen“,
+// damit er auch auf dem Handy quer ohne Scrollen sichtbar ist. curse = { name, line, medal } oder undefined
+function curseLineHtml(curse) {
+  if (!curse) return '';
+  const medal = curse.medal ? ` <span class="wc-medal">${curseBadgeSvg(24, curse.medal)}${CURSE_MEDALS[curse.medal - 1]}</span>` : '';
+  return `<p class="wc-curse"><b>Fluch ${curse.name}:</b> ${curse.line}${medal}</p>`;
+}
+const curseButtonHtml = (curse) => (curse ? `<button type="button" class="wbtn wbtn-night book-curse">${MOON_SVG(18)}Albtraum</button>` : '');
+
 export function worldCardHtml(card, promo = null) {
   const facts = MAP_INFO[card.id]?.facts ?? [];
   const locked = !card.open;
@@ -247,8 +263,9 @@ export function worldCardHtml(card, promo = null) {
     + (card.open && (!night || WORLD_STORY_ACT2[card.id]) ? '<button type="button" class="wc-story">Geschichte lesen</button>' : '')
     + (facts.length ? `<p class="wc-facts">${facts.join(' · ')}</p>` : '')
     + (card.id === XMAS_PROMO.map ? xmasRibbonHtml(promo) : '')
+    + curseLineHtml(card.curse)
     + `<div class="wc-actions"><button type="button" class="wbtn ${night ? 'wbtn-night' : 'wbtn-gold'} book-play"${locked ? ' disabled' : ''}>${locked ? '' : PLAY_SVG}${card.play}</button>`
-    + '</div>';
+    + curseButtonHtml(card.curse) + '</div>';
 }
 
 // B-394: Haken statt des gemalten Sterns (liegt deckungsgleich über der Scheibe im Schild)
@@ -453,7 +470,10 @@ export function mountStartScreen(root, opts) {
     cardEl.hidden = !card;
     root.classList.toggle('has-card', !!card);
     if (!card) return;
-    cardEl.innerHTML = worldCardHtml(card, promo());
+    // B-394: Albtraum-Knopf nach dem ersten Sieg (Testseite immer)
+    const curse = card.open && curseOffered(progress, card.id, !!opts.allOpen && !opts.worldDemo?.())
+      ? { ...CURSES[MAPS[card.id].curse], medal: curseMedal(progress, card.id) } : undefined;
+    cardEl.innerHTML = worldCardHtml({ ...card, curse }, promo());
     cardEl.style.width = `${layout.card}px`;
     cardEl.style.maxHeight = 'none';
     const height = cardEl.offsetHeight;
@@ -560,19 +580,20 @@ export function mountStartScreen(root, opts) {
     if (!t) return;
     if (t.matches('.wc-close')) closeCard();
     else if (t.matches('.book-play')) pick(selected, cardAct(selected) === 2 ? 'nightmare' : 'normal');
+    else if (t.matches('.book-curse')) pick(selected, cardAct(selected) === 2 ? 'nightmare' : 'normal', true);
     else if (t.matches('.wc-story')) tell(readStory(progress, selected, cardAct(selected)), () => cardEl.querySelector('.wc-story')?.focus({ preventScroll: true }));
   });
 
-  function pick(id, mode) {
+  function pick(id, mode, curse = false) {
     const card = cardOf(id);
     if (!card?.open || (mode === 'nightmare' && card.act !== 2)) return;
     const start = () => {
       hide();
-      opts.onPick(id, mode);
+      opts.onPick(id, mode, curse);
     };
     // B-311d: vor dem ersten Start eines Orts die Story-Tafel (B-332: auch vor dem ersten Albtraum)
     const go = () => {
-      const intro = opts.storyAllowed?.() ? beforeStory(progress, id, mode === 'nightmare' ? 2 : 1) : null;
+      const intro = !curse && opts.storyAllowed?.() ? beforeStory(progress, id, mode === 'nightmare' ? 2 : 1) : null;
       if (intro) tell(intro, start);
       else start();
     };

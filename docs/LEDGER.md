@@ -1992,3 +1992,9 @@ npm test: 1187 grün.
 - Tests: npm test 1318 grün, test:e2e 232 grün. Tests zu Sternen und Abzeichen auf den Haken umgestellt oder entfernt (Mensch 22.12. freigegeben).
 - Entscheidungen: Speicherfeld `stars` bleibt (> 0 = gewonnen). Medaillen-Bildschirme und Gold-Anzeige ruhen hinter `NIGHTMARE.active` für den späteren Albtraum.
 - Offen: Merge durch den Menschen; Nacht-Look und goldene Türme sind vorerst nicht neu freischaltbar.
+
+## 2026-12-22 · B-394 (Schritt 2) · Wiese im Albtraum mit Fluch Nebel
+- Ergebnis: fertig zum Spieltest, Branch agent/wiese-nebel, Entwurfs-PR, nicht gemergt. Rolle: orchestrator.
+- Tests: npm test 1329 grün; e2e (9 betroffene Dateien) 104 grün, 1 rot: tests/e2e/albtraum.test.mjs verlangt, dass auf der Wiesen-Tafel kein "Albtraum" steht. Änderung entscheidet der Mensch.
+- Entscheidungen: Schalter `curse` getrennt vom Modus; Medaillen in `progress.cursed`, altes Albtraum-Gold zählt als Goldmedaille.
+- Offen: Spieltest (Werte ungemessen), Entscheidung zum roten Test, Merge durch den Menschen.

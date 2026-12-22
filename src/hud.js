@@ -278,7 +278,7 @@ export function saveAutoWave(storage, on) {
 // B-183: kleine Gold-Anzeige im HUD (nur Albtraum). check = Ergebnis von checkGoldCondition ({ ok, label }).
 // Zeichen statt Emoji: ✓ noch erfüllt, ✗ verletzt. Ohne Albtraum oder ohne Bedingung: hidden.
 export function goldGoalView(mode, check) {
-  if (mode !== 'nightmare' || !check?.label) return { hidden: true, ok: false, text: '', mark: '', title: '' };
+  if ((mode !== 'nightmare' && mode !== 'curse') || !check?.label) return { hidden: true, ok: false, text: '', mark: '', title: '' };
   const ok = check.ok === true;
   return {
     hidden: false,
@@ -292,6 +292,7 @@ export function goldGoalView(mode, check) {
 // B-193: Meldung beim Verpassen der Gold-Bedingung (Bauvorlage Albtraum-Gold-Anzeige). Silber ist noch möglich,
 // solange in diesem Spiel kein Leben verloren ging (state.track.livesLost).
 export function goldMissedText(state) {
+  if (state?.curse) return 'Goldmedaille verpasst – gewinnen zählt noch'; // B-394
   return state?.track?.livesLost > 0 ? 'Gold verpasst' : 'Gold verpasst – Silber ist noch möglich';
 }
 

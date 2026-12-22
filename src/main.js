@@ -1,9 +1,9 @@
 // Verbindet Spiel-Logik, Rendering und Bedienung (DOM, Maus, Tastatur).
 import { PATH_SVG } from './path-icons.js';
-import { MILESTONES, DAILY_BADGE_NAMES, BADGE_TIERS, NIGHTMARE, BOSS_BAR, TILE, FRAME_MARGIN, VIEW_WIDTH, VIEW_HEIGHT, PAINTED_STYLE, FIGURE_STYLE, SHOP_CARD, TOWER_TYPES, MAX_WAVES, maxWavesFor, MAPS, SPEED_STEPS, TARGET_MODES, MAX_SUBSTEP, LOW_LIVES, ABILITIES, ICON, VIEW_FIT, COIN_BURST, HUD_BAR, SOUND, meteorText, ALL_MAPS_OPEN, TUTORIAL, SKIN_SWITCH, MAP_SKINS, WORLD_ROUTE, TOP_BAR, RING_MENU } from './config.js';
+import { MILESTONES, DAILY_BADGE_NAMES, BADGE_TIERS, NIGHTMARE, BOSS_BAR, TILE, FRAME_MARGIN, VIEW_WIDTH, VIEW_HEIGHT, PAINTED_STYLE, FIGURE_STYLE, SHOP_CARD, TOWER_TYPES, MAX_WAVES, maxWavesFor, MAPS, SPEED_STEPS, TARGET_MODES, MAX_SUBSTEP, LOW_LIVES, ABILITIES, ICON, VIEW_FIT, COIN_BURST, HUD_BAR, SOUND, meteorText, ALL_MAPS_OPEN, TUTORIAL, SKIN_SWITCH, MAP_SKINS, WORLD_ROUTE, TOP_BAR, RING_MENU, CURSES, CURSE_MEDALS } from './config.js';
 import {
   createGame, stepGame, togglePause, buildTower, upgradeTower, sellTower, setTargetMode, startWave, setAutoWave,
-  useAbility, abilityCooldownLeft, abilityMaxUses, canBuild, towerAt, towerStats, masterInfo, checkGoldCondition, maxLives,
+  useAbility, abilityCooldownLeft, abilityMaxUses, canBuild, towerAt, towerStats, masterInfo, checkGoldCondition, maxLives, curseGoldOk, curseMedalFor,
 } from './game.js';
 import { renderView, drawTower, paintedStatus, paintedImage, setPaintedExtent, flagBoxes, drawSideMotion, setFlagCompact, loadingFill } from './render.js';
 import { drawEnemyIcon } from './render-enemies.js';
@@ -15,12 +15,12 @@ import { unlockAudio, setSoundOn, setVolumes, playSound, updateMusic } from './a
 import { createKeyCode, createTapCode, loadSecretOpen, saveSecretOpen } from './secret.js';
 import { setEnemySkin, skinSet } from './skins.js';
 import { inSkinWindow, availableSkins, unlockSkinsForWin, nextSkin, chosenSkin, saveChosenSkin } from './skin-switch.js';
-import { setNightmareOpenAll, loadProgress, saveProgress, reloadDaily, saveDaily, recordResult, isSiteOpen, isMapPlayable, newlyOpenedSites, isNightmareUnlocked, canEnterActTwo, actTwoTurnPending, markActTwoSeen, nightmareResultLines, nightmareProgress, mapProgress, isMapWon, resultLines, siteStartMap, siteAfterResult, MAP_ORDER, markPlayed, markTowerBuilt, towerHintVisible, markTutorialDone, tutorialPassed, markStorySeen, hasNightmareWin, markStoryDue, markEnemyEncountered, emptyProgress } from './progress.js';
+import { setNightmareOpenAll, loadProgress, saveProgress, reloadDaily, saveDaily, recordResult, isSiteOpen, isMapPlayable, newlyOpenedSites, isNightmareUnlocked, canEnterActTwo, actTwoTurnPending, markActTwoSeen, nightmareResultLines, nightmareProgress, mapProgress, isMapWon, resultLines, siteStartMap, siteAfterResult, MAP_ORDER, markPlayed, markTowerBuilt, towerHintVisible, markTutorialDone, tutorialPassed, markStorySeen, hasNightmareWin, curseOffered, markStoryDue, markEnemyEncountered, emptyProgress } from './progress.js';
 import { mountEnemyBook } from './enemy-book.js';
 import { dueStory } from './story-talk.js'; // B-311d
 import { mountDailyCard } from './daily-card.js';
 import { emptyDaily, todayString, recordQuestEvent } from './daily.js';
-import { mountStartScreen, mountCosmeticsMenu, setWorldView, endView, doneSvg, nightmareWinView, nightmareLoseView, loseRingSvg, mapSelectOptions, mapSelectValue, parseMapSelectValue, confirmLeaveText } from './screens.js';
+import { mountStartScreen, mountCosmeticsMenu, setWorldView, endView, doneSvg, nightmareWinView, nightmareLoseView, loseRingSvg, mapSelectOptions, curseSelectOptions, mapSelectValue, parseMapSelectValue, confirmLeaveText, curseBadgeSvg } from './screens.js';
 import { activeCosmetics, activeDailyCosmetics } from './cosmetics.js';
 import { badgeSvg, dailyBadgeSvg } from './badge-art.js';
 import { fullscreenControl } from './fullscreen.js';
@@ -179,6 +179,7 @@ const $ = (id) => document.getElementById(id);
 const ui = { hudDim: false, buildType: null, selectedTowerId: null, ring: null, ringPreview: null, upgradeHover: false, upgradePreview: null, hover: null, pending: null, aiming: false, hoverPx: null, speed: SPEED_STEPS[0], message: '', messageKind: 'error', messageTtl: 0, banner: null };
 let mapId;
 let mode = 'normal'; // B-182: Spielmodus ('normal' | 'nightmare'), bleibt beim Neustart erhalten
+let curse = false; // B-394: Albtraum mit Fluch, bleibt beim Neustart erhalten
 let state = createGame();
 
 // prefers-reduced-motion (B-067): schaltet das Wackeln beim Boss-Auftritt aus (render liest ui.reducedMotion)
@@ -768,7 +769,7 @@ $('start-wave').addEventListener('click', doStartWave);
 // Kartenauswahl: nur vor Welle 1 möglich
 const mapSelect = $('map-select');
 // Testmodus: zusätzlich je Karte ein Eintrag "<Karte> (Albtraum)"
-for (const o of mapSelectOptions({ testMode: TEST_MODE })) {
+for (const o of [...mapSelectOptions({ testMode: TEST_MODE }), ...(TEST_MODE ? curseSelectOptions() : [])]) {
   const opt = document.createElement('option');
   opt.value = o.value;
   mapSelect.appendChild(opt);
@@ -777,8 +778,9 @@ for (const o of mapSelectOptions({ testMode: TEST_MODE })) {
 // <option> kann kein Bild zeigen, darum Text statt Schloss-Emoji (B-096).
 function refreshMapOptions() {
   for (const opt of mapSelect.options) {
-    const { mapId: id, mode: m } = parseMapSelectValue(opt.value);
+    const { mapId: id, mode: m, curse: c } = parseMapSelectValue(opt.value);
     const name = MAPS[id].name;
+    if (c) { opt.textContent = `${name} (${m === 'nightmare' ? 'Akt II, ' : ''}Albtraum: ${CURSES[MAPS[id].curse].name})`; continue; } // nur Testmodus
     if (m === 'nightmare') { opt.textContent = `${name} (Akt II)`; continue; } // nur Testmodus, immer offen
     const open = mapOpen(id);
     opt.disabled = !open;
@@ -786,7 +788,7 @@ function refreshMapOptions() {
   }
 }
 // Außerhalb des Testmodus zeigt die Auswahl wie bisher nur die Karte (Modus bleibt beim Wechsel erhalten).
-function mapSelectCurrent() { return TEST_MODE ? mapSelectValue(state.mapId, state.mode) : state.mapId; }
+function mapSelectCurrent() { return TEST_MODE ? mapSelectValue(state.mapId, state.mode, !!state.curse) : state.mapId; }
 refreshMapOptions();
 mapSelect.value = mapSelectCurrent();
 mapSelect.addEventListener('change', () => {
@@ -795,6 +797,7 @@ mapSelect.addEventListener('change', () => {
       || (mode === 'nightmare' && !TEST_MODE && !isNightmareUnlocked(progress, picked.mapId, WORLD_ROUTE, MAPS_OPEN))) { mapSelect.value = mapSelectCurrent(); return; }
   mapId = picked.mapId;
   if (TEST_MODE) mode = picked.mode;
+  curse = TEST_MODE && !!picked.curse; // Kartenwechsel im Band beendet den Albtraum
   // Gewählte Karte merken (B-101); im Testmodus gibt es keinen Speicher.
   progress.lastMap = mapId;
   saveProgress(getStorage(), progress);
@@ -861,11 +864,12 @@ const startScreen = mountStartScreen($('start-screen'), {
   onBookOpen: (v) => { if (ui.soundOn) playSound({ kind: v === 'nightmare' ? 'bookOpenNm' : 'bookOpen' }); },
   onPlaceSound: (kind) => { if (ui.soundOn) playSound({ kind }, { unlock: true }); },
   currentMode: () => mode, // B-184: nach einem Albtraum-Spiel öffnet die Kartenauswahl in der Albtraum-Ansicht
-  onPick: (id, pickedMode = 'normal') => {
+  onPick: (id, pickedMode = 'normal', pickedCurse = false) => {
     worldDemo = null;
     if (pickedMode === 'nightmare' && !TEST_MODE && !isNightmareUnlocked(progress, id, WORLD_ROUTE, MAPS_OPEN)) return;
     mapId = id;
     mode = pickedMode;
+    curse = pickedCurse;
     progress.lastMap = id;
     saveProgress(getStorage(), progress);
     // Handy: Vollbild schon bei der Kartenwahl, damit Chromes Vollbild-Hinweis vor Welle 1 wieder verschwindet
@@ -904,7 +908,7 @@ if (!TEST_MODE) {
 const nightStoryWaits = () => state.mode === 'nightmare' && storyAllowed() && !!dueStory(progress, MAPS_OPEN, 2);
 // B-311d: steht nach dem ersten Sieg eine Story-Tafel aus, führt „Weiter“ über die Weltkarte
 $('restart').addEventListener('click', () => {
-  if (state.status === 'won' && ((state.mode === 'normal'
+  if (state.status === 'won' && !state.curse && ((state.mode === 'normal'
       && ((!canEnterActTwo(progress, MAPS_OPEN) && actTwoTurnPending(progress)) || (storyAllowed() && dueStory(progress))))
       || nightStoryWaits())) startScreen.show(true);
   else restart();
@@ -1148,10 +1152,12 @@ function restart() {
   // Gesperrte Karte: auf die erste Karte zurückfallen.
   if (mapId !== undefined && !mapOpen(mapId)) mapId = MAP_ORDER[0];
   if (mode === 'nightmare' && !TEST_MODE && !isNightmareUnlocked(progress, mapId, WORLD_ROUTE, MAPS_OPEN)) mode = 'normal';
-  state = createGame({ mapId, mode, autoWave: ui.autoWave, seed: Math.floor(Math.random() * 2 ** 31) }); // B-289: Zufall des Hais
+  if (curse && !curseOffered(progress, mapId, TEST_MODE)) curse = false;
+  state = createGame({ mapId, mode, curse, autoWave: ui.autoWave, seed: Math.floor(Math.random() * 2 ** 31) }); // B-289: Zufall des Hais
   state.onEnemySpawn = trackEncounter;
   resultSaved = false;
   resultText = [];
+  $('end-medal').innerHTML = '';
   skinReward = '';
   winView = null;
   loseView = null;
@@ -1535,10 +1541,13 @@ function refreshUI(warn = waveWarningView(state)) {
 
   // B-183: Gold-Bedingung im Albtraum (erfüllt oder verletzt)
   // B-394: ruht, bis es den Albtraum als eigene Herausforderung gibt (Akt II hat keine Abzeichen mehr)
-  const gg = goldGoalView(NIGHTMARE.active ? state.mode : 'normal', checkGoldCondition(state, state.mapId));
+  // B-394: im Albtraum mit Fluch zeigt sie das Ziel der Goldmedaille
+  const gg = state.curse ? goldGoalView('curse', { ok: curseGoldOk(state), label: 'ohne Verlust und Fähigkeiten' })
+    : goldGoalView(NIGHTMARE.active ? state.mode : 'normal', checkGoldCondition(state, state.mapId));
   const ggEl = $('gold-goal');
   ggEl.hidden = gg.hidden;
   document.body.classList.toggle('mode-nightmare', state.mode === 'nightmare'); // B-184: Kartenwahl-Liste weicht dem Gold-Chip
+  document.body.classList.toggle('mode-curse', !!state.curse); // B-394: ebenso im Albtraum mit Fluch
   if (gg.hidden) ggEl.dataset.key = '';
   else if (ggEl.dataset.key !== `${gg.text}|${gg.ok}`) {
     // B-184: Wechsel auf verletzt blitzt einmal auf; Handy quer (nur Zeichen): Meldung beim Start und beim Verletzen
@@ -1752,12 +1761,27 @@ function renderResultLines(el, lines) {
   }));
 }
 
+// B-394: Spielende im Albtraum mit Fluch: nur die Medaille zählt, die Karte bleibt
+function saveCurseResult() {
+  const medal = curseMedalFor(state);
+  recordResult(progress, { mapId: state.mapId, status: state.status, wave: state.wave, mode: state.mode, curse: state.curse, medal });
+  saveProgress(getStorage(), progress);
+  skinReward = '';
+  winView = null;
+  loseView = null;
+  resultText = [`Albtraum: ${CURSES[state.curse].name}`, ...(medal ? [`${CURSE_MEDALS[medal - 1]}!`] : [])];
+  $('end-medal').innerHTML = medal ? curseBadgeSvg(72, medal) : '';
+  $('restart').textContent = state.status === 'lost' ? 'Nochmal versuchen' : 'Neues Spiel';
+  $('to-maps').textContent = 'Karten';
+}
+
 // Genau einmal pro Spielende: Ergebnis eintragen, speichern und Overlay-Text bauen.
 function saveResult() {
   resultSaved = true;
   endWords = endLine(state);
   dailyEvent('wave', state.wave); // B-364
   if (state.status === 'won') dailyEvent('win');
+  if (state.curse) { saveCurseResult(); return; }
   const before = { ...mapProgress(progress, state.mapId) };
   const nightmareBefore = { ...nightmareProgress(progress, state.mapId) };
   // B-183/B-394: Abzeichen nur, wenn der Albtraum als Herausforderung an ist; Akt II zählt nur den Sieg

@@ -1,7 +1,7 @@
 // Spiel-Logik: kompletter Zustand + update(). Kein DOM, kein Canvas -> in Node testbar.
 import {
   TILE, COLS, ROWS, START_GOLD, START_LIVES, maxWavesFor, SELL_RATIO, MAX_LEVEL, MAX_SUBSTEP, TARGET_MODES,
-  MAPS, DEFAULT_MAP_ID, LANE_ASYNC, BOAT_CANNON_BONUS, TOWER_TYPES, ABILITIES, WIDTH, HEIGHT, ENEMY_TYPES, LAVA, FX_STYLE, AUTO_WAVE_DELAY, earlyStartBonus, PLAIN_BOSS_WAVES, FORMATION, TUTORIAL, waveFor, hordeSupply, waveBonus, hpScale, nightmareHpFactor, lightHpFactor, meteorDamage, isBoss,
+  MAPS, DEFAULT_MAP_ID, LANE_ASYNC, BOAT_CANNON_BONUS, TOWER_TYPES, ABILITIES, WIDTH, HEIGHT, ENEMY_TYPES, LAVA, FX_STYLE, AUTO_WAVE_DELAY, earlyStartBonus, PLAIN_BOSS_WAVES, FORMATION, TUTORIAL, waveFor, hordeSupply, waveBonus, hpScale, nightmareHpFactor, lightHpFactor, meteorDamage, isBoss, CURSES,
 } from './config.js';
 import { buildPath, pointAt, pathTiles, distanceAt, visiblePathTiles, tunnelSpans } from './path.js';
 import { TUNNEL } from './config.js'; // B-282: Tunnel (Bergwerk)
@@ -58,18 +58,40 @@ function waveMods(state) {
   return w;
 }
 
-export function createGame({ mapId, mode, seed, ...overrides } = {}) {
+// B-394: Fluch der Karte (Id in CURSES) oder null
+export const curseOf = (mapId) => (Object.hasOwn(MAPS, mapId) ? MAPS[mapId].curse ?? null : null);
+// B-394: Fluch-Werte auf die Modifikatoren legen (Reichweite, Leben der Gegner und der Burg)
+function curseModifiers(curse, mods) {
+  const { towerRange, enemyHp, lives } = CURSES[curse];
+  return { ...mods, towerRange, enemyHp: (mods.enemyHp ?? 1) * enemyHp, maxLives: lives };
+}
+
+// B-394: Medaille eines Spiels im Albtraum mit Fluch: 0 keine (nicht gewonnen), 1 Medaille,
+// 2 Goldmedaille (ohne Lebensverlust und ohne Fähigkeiten; Reparatur heilt den Verlust nicht weg)
+export function curseGoldOk(state) {
+  return !(state.track?.livesLost > 0) && Object.values(state.abilities || {}).every((a) => !a.uses);
+}
+export function curseMedalFor(state) {
+  if (!state.curse || state.status !== 'won') return 0;
+  return curseGoldOk(state) ? 2 : 1;
+}
+
+// curse: true startet den Albtraum mit Fluch (B-394), nur auf Karten mit MAPS[id].curse
+export function createGame({ mapId, mode, seed, curse: cursed, ...overrides } = {}) {
   const id = Object.hasOwn(MAPS, mapId) ? mapId : DEFAULT_MAP_ID;
   const nightmare = mode === 'nightmare';
   const surcharge = nightmare && NIGHTMARE.active; // B-394
+  const curse = cursed ? curseOf(id) : null;
+  const modifiers = { ...mapModifiers(id), ...modeModifiers(mode, id) };
   const waypoints = MAPS[id].waypoints;
   const extraPaths = MAPS[id].extraPaths || [];
   const state = {
     mapId: id,
     mode: nightmare ? 'nightmare' : 'normal', // B-182
-    modifiers: { ...mapModifiers(id), ...modeModifiers(mode, id) },
+    curse, // B-394: null oder Id in CURSES
+    modifiers: curse ? curseModifiers(curse, modifiers) : modifiers,
     gold: surcharge ? Math.round(START_GOLD * NIGHTMARE.goldFactor) : START_GOLD,
-    lives: surcharge ? NIGHTMARE.lives : START_LIVES,
+    lives: curse ? CURSES[curse].lives : surcharge ? NIGHTMARE.lives : START_LIVES,
     wave: 0,
     waveActive: false,
     waveTime: 0,
@@ -259,6 +281,11 @@ export function tunnelExitWarnings(state) {
 
 // ---------- Türme ----------
 
+// Reichweite (Kacheln) eines neu gebauten Turms, für die Bau-Vorschau (B-394: Fluch Nebel)
+export function buildRange(type, modifiers) {
+  return TOWER_TYPES[type].range * (modifiers?.towerRange ?? 1);
+}
+
 export function towerStats(tower, modifiers) {
   const base = TOWER_TYPES[tower.type];
   const lvl = tower.level - 1;
@@ -275,7 +302,7 @@ export function towerStats(tower, modifiers) {
     ...(master?.chainCount ? { chainCount: master.chainCount, chainRange: master.chainRange } : {}), // B-362 Kettenblitz
     ...(master?.splash ? { splash: master.splash } : {}), // B-362 Belagerungskanone
     damage: base.damage * levelFactor * dmgMod * (master?.damageFactor ?? 1),
-    range: base.range * Math.pow(1.1, lvl),
+    range: base.range * Math.pow(1.1, lvl) * (modifiers?.towerRange ?? 1), // B-394: Fluch Nebel
     // B-030: überhitzter Turm (neben Lava) schießt langsamer
     rate: base.rate * Math.pow(0.92, lvl) * (tower.overheated ? LAVA.overheat : 1),
   };

@@ -423,6 +423,11 @@ body:has(#fullscreen:not([hidden])) .map-pick { right: calc(var(--fr) + 5 * 48px
 /* Holzleiste behält ihre Breite, auch wenn sie nach links oder rechts rückt */
 @media (min-width: 760px) and (min-height: 520px), (min-width: 760px) and (orientation: portrait) { #hud-bar { width: max-content; } }
 body.mode-nightmare .map-pick { display: none; } /* B-184: im Albtraum steht dort die Gold-Anzeige; Karte über die Kartenauswahl */
+body.mode-curse .map-pick { display: none; } /* B-394: dort steht die Anzeige zur Goldmedaille */
+@media (min-height: 520px), (orientation: portrait) {
+  body.test-mode.mode-curse .map-pick:has(#map-select) { display: flex; top: auto; bottom: max(2px, calc((var(--fb) - 56px) / 2)); right: 8px; }
+  body.test-mode.mode-curse .map-pick:has(select:disabled) { display: none; }
+}
 /* B-185: Testseite: Kartenwahl auch im Albtraum (zurück auf Normal), dann unten rechts statt neben der Gold-Anzeige. Handy quer bleibt ohne. */
 @media (min-height: 520px), (orientation: portrait) {
   body.test-mode.mode-nightmare .map-pick:has(#map-select) { display: flex; top: auto; bottom: max(2px, calc((var(--fb) - 56px) / 2)); right: 8px; }
@@ -1333,6 +1338,14 @@ body.on-start .help-pop { top: auto; right: auto; left: 0; bottom: 58px; }
 .act2 .world-place.st-locked .wp-done { opacity: .6; }
 .act2 #world-card { background: linear-gradient(#3b2f4a, #33283f); color: var(--cream); }
 .act2 #world-card .book-name { color: var(--cream); }
+/* B-394: Albtraum mit Fluch auf der Ort-Tafel und Medaille am Spielende */
+#world-card .wc-curse { margin-top: 10px; padding-top: 8px; border-top: 2px dashed currentColor; font-size: 13px; line-height: 1.3; color: var(--paper-text); }
+#world-card .wc-medal { display: inline-flex; vertical-align: middle; align-items: center; gap: 3px; font-family: var(--display); }
+#world-card .wc-medal svg, #end-medal svg { display: block; }
+:is([data-size="quer"], [data-size="klein"]) #world-card .wc-curse { margin-top: 4px; padding-top: 4px; font-size: 11.5px; }
+#end-medal { display: flex; justify-content: center; }
+#end-medal:empty { display: none; }
+.act2 #world-card .wc-curse { color: #e6d8f0; }
 .act2 #world-card :is(.wc-line, .wc-facts) { color: #e6d8f0; }
 /* Handy: verdeckte Orte in Akt II ohne leere Abzeichen-Reihe, sonst stoßen die Schilder aneinander */
 :is(#start-screen[data-size="quer"], #start-screen[data-size="klein"]).act2 .world-place.st-locked .wp-done { display: none; }

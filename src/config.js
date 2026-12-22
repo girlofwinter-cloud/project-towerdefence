@@ -15,6 +15,27 @@ export const VIEW_FIT = { maxDpr: 2, maxSide: 4096 }; // maxSide: Obergrenze des
 
 export const START_GOLD = 150;
 export const START_LIVES = 10;
+
+// B-394: Albtraum als freiwillige Kür je Karte mit Fluch (Schalter createGame({ curse: true }), unabhängig vom Modus
+// 'nightmare' = Akt II). Welche Karte welchen Fluch hat, steht in MAPS[id].curse. Startwerte ungemessen.
+export const CURSES = {
+  fog: { name: 'Nebel', line: 'Deine Türme sehen weniger weit, die Gegner sind zäher, und du hast nur 10 Leben.', towerRange: 0.8, enemyHp: 1.2, lives: 10 },
+};
+// Sichtbarer Nebel (Nebelbänder der Albtraum-Wiese, painted-meadow.js drawCurseFog), auch im Tag-Look. Ihre Grundfarbe ist
+// sehr zart, darum wird jedes Band layers-mal übereinander gemalt. bands: [Figur, x, y (Rahmen-px), Klasse, Phase s, Maßstab]
+export const CURSE_FOG = {
+  layers: 5,
+  compactEvery: 2, // Handy: nur jedes zweite Band
+  bands: [
+    ['nebel-band', 180, 110, 'drift', -1, 1.3], ['nebel-band', 640, 190, 'drift2', -4, 1.5],
+    ['nebel-band', 1000, 300, 'drift', -7, 1.2], ['nebel-band', 330, 340, 'drift2', -10, 1.6],
+    ['nebel-band', 760, 440, 'drift', -13, 1.4], ['nebel-band', 140, 540, 'drift2', -16, 1.3],
+    ['nebel-band', 540, 610, 'drift', -19, 1.5], ['nebel-band', 980, 570, 'drift2', -22, 1.2],
+    ['nebel-band-duenn', -90, 320, 'drift', -3, 1.4], ['nebel-band-duenn', 1180, 160, 'drift2', -8, 1.3],
+  ],
+};
+// Medaillen je Karte (progress.cursed): 1 = gewonnen, 2 = zusätzlich ohne Lebensverlust und ohne Fähigkeiten
+export const CURSE_MEDALS = ['Medaille', 'Goldmedaille'];
 // Ab dieser Lebensanzahl (oder weniger) warnt das HUD in Rot.
 export const LOW_LIVES = 3;
 export const MAX_WAVES = 20;
@@ -469,6 +490,7 @@ const MANTA_HORDE = {
 //   balanceLike      Karte, deren Skript-Werte in den Balancing-Simulationen mitgelten (z. B. für eine Kopie, tests/balance/sim.js)
 export const MAPS = {
   meadow: {
+    curse: 'fog', // B-394: Fluch im Albtraum (CURSES)
     name: 'Wiese',
     waypoints: [
       [-1, 2],
