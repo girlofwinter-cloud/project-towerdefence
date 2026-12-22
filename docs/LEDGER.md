@@ -2068,3 +2068,6 @@ Sind Akt I und II echt geschafft, läuft auf dem ganzen Startbildschirm die Akt-
 ### 2026-12-22 – Neues Titelbild Hochformat (designer, orchestrator)
 - Drei Entwürfe, Mensch wählt V1 "Die Wacht am Morgen"; nur Hochformat, Bauvorlage docs/design/elemente/Titelbild-Hochformat.md.
 - Geprüft: 360/375/390/768 in Chromium und WebKit, npm test, Handy-e2e. Offen: Ansicht auf echtem Handy durch den Menschen.
+
+### 2026-12-22 · orchestrator · Tab-Icon lesbarer
+- Turm mit Laterne war bei 16 px ein Fleck; Tab-Icon jetzt nur die Laterne, dunkel auf Gold (Mensch 22.12.). Handy-Icon unverändert.
