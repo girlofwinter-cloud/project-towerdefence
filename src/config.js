@@ -3230,11 +3230,13 @@ export const SOUND = {
       manta:   { file: 'music-race', gain: 1.4 }, // vorerst der Grand-Prix-Titel
       race:    { file: 'music-race', gain: 1.4 }, // eigener Titel (Mensch 05.12.), RMS 0,124; +3 dB (Mensch: zu leise)
       xmas:    { file: 'music-xmas', gain: 1.4 }, // B-303b: Wintery Loop (OpenGameArt, CC0, Mensch 08.12.), RMS 0,144 (0,21 / 0,144 = 1,46, abgerundet wie Ring)
-      caravan: { file: 'music-fork', gain: 1.6 }, // B-387: vorerst der Erntefest-Titel, eigener Titel offen (Mensch lädt)
+      caravan: { file: 'music-akt3', gain: 0.5 }, // Akt III: Ancient greek inspired folk (Mensch 22.12.), RMS 0,192
       mine:    { file: 'music-mine', gain: 1 }, // King's Feast (Mensch 05.12.), RMS 0,187; +3,5 dB (Mensch: zu leise)
     },
     // Im Weihnachtsfenster dient der Event-Titel im normalen Menü als Rückfall.
     eventMap: 'xmas',
+    // Auf der Insel "Die Alte Welt" läuft schon der Titel dieser Karte.
+    oldWorldMap: 'caravan',
     menuTrack: { file: 'music-bards-tale', gain: 2.16 }, // Weltkarten-Menü auf Wunsch 6 dB lauter.
     // B-187: eigener Titel je Karte im Albtraum-Modus (Vorrang vor dem Kartentitel). Format wie byMap;
     // file: null = kein eigener Albtraum-Titel -> Kartentitel, dann Rückfall file. gain wie bei byMap.

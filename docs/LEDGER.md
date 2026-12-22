@@ -2034,3 +2034,6 @@ npm test: 1187 grün.
 ## 2026-12-22 · Optik · Karawanenführerin auch in Akt I neu
 - Frohen Ausdruck mit ImageGen aus derselben Figur wie für Akt II gezeichnet. Beide alten Spielporträts durch das neue Set ersetzt.
 - Akt-I-Tafel nach dem Sieg auf der Wiese und beide Akt-II-Ausdrücke in Chromium auf Desktop und Handy quer geprüft. `npm test`: 1341 grün.
+
+## 22.12. Akt-III-Musik (agent/akt3-musik)
+Karawanenrast und Insel "Die Alte Welt" spielen "Ancient greek inspired folk" (Moonpub, Pixabay-Lizenz, KI-markiert; Mensch geladen). Ungenutzter Vorratstitel "Harvest Season" entfernt (20-MB-Grenze). Unit-Tests 1347 grün; Hörprobe durch den Menschen offen.

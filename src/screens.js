@@ -802,8 +802,9 @@ export function mountStartScreen(root, opts) {
     return true; // alle Spieltasten sind gesperrt (Tab bewegt weiter den Fokus, main.js nutzt Tab nicht)
   }
   function close() { if (closable) hide(); }
-  // view(): Ansicht für die Menümusik (Akt II ist Albtraum)
-  return { show, hide, handleKey, playVoyage, isOpen: () => !root.hidden, view: () => (effAct() === 2 ? 'nightmare' : 'normal') };
+  // view(): Ansicht für die Menümusik (Akt II ist Albtraum, die Alte Welt hat eigene Musik)
+  const view = () => (isOldIsland() ? 'alte-welt' : effAct() === 2 ? 'nightmare' : 'normal');
+  return { show, hide, handleKey, playVoyage, isOpen: () => !root.hidden, view };
 }
 
 // ---------- B-185: Menü „Aussehen“ (Bauvorlage docs/design/elemente/Kosmetik-Aussehen.md) ----------
