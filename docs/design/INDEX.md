@@ -204,7 +204,7 @@ Format: `.claude/skills/design/bauvorlage-format.md`. Eine Zeile je Datei (Über
 - Die neu gezeichnete Karawanenführerin hat drei Ausdrücke in `assets/sprecher/karawanenfuehrerin-*.webp`. Akt I zeigt sie froh. In Akt II zeigt sie Reue nach dem Erntefest und vor der Wiese; auf den übrigen Tafeln ist sie ernst.
 
 ## 2o. App-Icon "Alva's Light" (Wachturm mit Alvas Laterne): `docs/design/export/logo/`
-- `logo-laterne.svg` (180/192/512) und `logo-laterne-klein.svg` (favicon, 32). Fläche https://claude.ai/artifact/3PAXtwmKfzjrUxtQ4nhtzY, Bauvorlage `elemente/UI-App-Icon.md`. Eingebaut (Mensch 22.12.).
+- `logo-laterne.svg` (180/192/512) und `logo-laterne-klein.svg` (favicon, 32: nur Laterne, dunkel auf Gold, Mensch 22.12.). Fläche https://claude.ai/artifact/3PAXtwmKfzjrUxtQ4nhtzY, Bauvorlage `elemente/UI-App-Icon.md`. Eingebaut (Mensch 22.12.).
 - Turm auf Rot, Lindenblatt-Wappen und Wächterlinde sind abgelöst.
 
 ## 2p. Pirateninseln Akt II "Die Nacht der Entführung" (B-333, abgenommen 14.12.): `docs/design/export/piraten-akt2/`
