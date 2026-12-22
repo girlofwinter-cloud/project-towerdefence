@@ -119,11 +119,11 @@ describe('Pfadwahl aller Türme', () => {
       assert.equal(b.state.gold - before, Math.floor(b.tower.invested * SELL_RATIO));
     });
   }
-  test('Giftmeister: bis 8 Dosen, mehr Schaden, kein Mehrfachschuss und kein Netz', () => {
+  test('Giftmeister: bis 6 Dosen, mehr Schaden, kein Mehrfachschuss und kein Netz', () => {
     const { state, tower } = towerAtLevel2('arrow');
     upgradeTower(state, tower.id, 'b');
     const st = towerStats(tower, state.modifiers), sp = st.special.poison;
-    assert.equal(sp.maxStacks, 8);
+    assert.equal(sp.maxStacks, 6);
     assert.ok(sp.pctPerSec[2] > 0 && sp.duration > TOWER_TYPES.arrow.special.poison.duration && !sp.dps);
     const aa = towerAtLevel2('arrow'); upgradeTower(aa.state, aa.tower.id, 'a');
     assert.ok(Math.abs(st.damage / towerStats(aa.tower, aa.state.modifiers).damage - TOWER_TYPES.arrow.branches.b.damageFactor) < 1e-9);
@@ -146,7 +146,7 @@ describe('Pfadwahl aller Türme', () => {
     upgradeTower(b.state, b.tower.id, 'b');
     assert.ok(towerStats(b.tower, b.state.modifiers).chainCount > towerStats(a.tower, a.state.modifiers).chainCount);
     const sa = towerStats(a.tower, a.state.modifiers).damage, sb = towerStats(b.tower, b.state.modifiers).damage;
-    assert.ok(sb / sa > 0.85 && sb / sa < 1.25, 'B-Kette schlägt etwa so stark zu wie A, dafür längere Kette');
+    assert.ok(sb / sa > 0.75 && sb / sa < 1, 'B-Kette schlägt schwächer zu als A, dafür längere Kette');
     assert.ok(masterOf(b.tower).overload > 0 && masterOf(b.tower).overload <= TOWER_TYPES.lightning.master.overload, 'B hat Überladung, nicht stärker als A');
     assert.equal(b.tower.stormAt, undefined);
     assert.ok(a.tower.stormAt > 0);
@@ -165,8 +165,8 @@ describe('Prozent-Gift (Giftmeister)', () => {
     return 1 - e.hp / e.maxHp;
   };
   test('Schaden = Anteil der max. HP je Sekunde und Dosis, endet nach duration', () => {
-    assert.ok(Math.abs(run('grunt', 2, 1) - 2 * P.pctPerSec[2]) < 1e-6);
-    assert.ok(Math.abs(run('grunt', 2, P.duration + 3) - 2 * P.pctPerSec[2] * P.duration) < 1e-6);
+    assert.ok(Math.abs(run('grunt', 1, 1) - P.pctPerSec[2]) < 1e-6);
+    assert.ok(Math.abs(run('grunt', 1, P.duration + 3) - P.pctPerSec[2] * P.duration) < 1e-6);
   });
   test('Bossdeckel und Höchstanteil je Sekunde', () => {
     assert.ok(Math.abs(run('boss', 2, 1) - 2 * P.pctPerSec[2] * P.bossPctFactor) < 1e-6);

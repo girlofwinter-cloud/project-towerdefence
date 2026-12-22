@@ -1109,9 +1109,9 @@ export const TOWER_TYPES = {
       net: { every: 4, flyerGround: 3, wispNoDodge: 3, emberHold: 1, bossSlow: 0.5, bossSlowDuration: 1, projectileSpeed: 16 },
     },
     // B-362 Pfad B "Giftmeister": Einzelziel (kein Mehrfachschuss, kein Netz), special ersetzt das Gift des Grundturms:
-    // Gift ist die Hauptwirkung: je Dosis flatPerSec (fester Sockel, HP/s) plus pctPerSec (Anteil der max. HP je Sekunde, Index = Stufe - 1), duration s Nachticken, bis 8 Dosen, spreadOnDeath = Anteil der Dosen, den ein am Gift Gestorbener an Gegner im Umkreis (splash) weitergibt;
+    // Gift ist die Hauptwirkung: je Dosis flatPerSec (fester Sockel, HP/s) plus pctPerSec (Anteil der max. HP je Sekunde, Index = Stufe - 1), duration s Nachticken, bis maxStacks Dosen, spreadOnDeath = Anteil der Dosen, den ein am Gift Gestorbener an Gegner im Umkreis (splash) weitergibt;
     // Bosse nur bossPctFactor, je Gegner höchstens maxTickShare der max. HP je Sekunde; damageFactor mehr Pfeilschaden.
-    branches: { b: { name: 'Giftmeister', damageFactor: 1.1, special: { poison: { flatPerSec: [2, 3, 4], pctPerSec: [0.006, 0.009, 0.015], spreadOnDeath: 0.35, splash: 1, duration: 6, maxStacks: 8, bossPctFactor: 0.3, maxTickShare: 0.035 } } } },
+    branches: { b: { name: 'Giftmeister', damageFactor: 1.1, special: { poison: { flatPerSec: [2, 3, 4], pctPerSec: [0.006, 0.009, 0.015], spreadOnDeath: 0.35, splash: 1, duration: 6, maxStacks: 6, bossPctFactor: 0.3, maxTickShare: 0.025 } } } },
   },
   cannon: {
     name: 'Kanone',
@@ -1175,7 +1175,7 @@ export const TOWER_TYPES = {
     master: { name: 'Falkenauge', markDuration: 3, markBonus: 0.25 },
     // B-362 Pfad B "Laserlanze": Laser durch das Ziel, trifft alle Gegner in der Linie vor und hinter dem Ziel
     // (ab Turm gemessen bis pierceLength Kacheln, Breite pierceWidth, höchstens pierce Treffer); jeder nimmt pierceShare des Schadens, kein Markieren.
-    branches: { b: { name: 'Laserlanze', pierce: 99, pierceLength: 8, pierceWidth: 0.5, pierceShare: 1 } },
+    branches: { b: { name: 'Laserlanze', damageFactor: 0.8, pierce: 99, pierceLength: 8, pierceWidth: 0.5, pierceShare: 1 } },
   },
   lightning: {
     name: 'Blitzturm',
@@ -1208,7 +1208,7 @@ export const TOWER_TYPES = {
       overload: 0.002 },
     // B-362 Pfad B "Kettenblitz": längere und breitere Kette (chainCount/chainRange ersetzen den Grundturm), Schaden levelDamage (Pfad A: 2)
     // statt Stufe-3-Faktor; kein Gewitter, keine Überladung.
-    branches: { b: { name: 'Kettenblitz', levelDamage: 1.9, chainCount: 8, chainRange: 2.6, chainFalloff: 0.93, overload: 0.0012 } },
+    branches: { b: { name: 'Kettenblitz', levelDamage: 1.6, chainCount: 8, chainRange: 2.4, chainFalloff: 0.9, overload: 0.0012 } },
   },
 };
 
@@ -1249,7 +1249,7 @@ const MASTER_TEXTS = {
 const BRANCH_TEXTS = {
   arrow: (b) => `${b.name}, Einzelziel: nur ein Ziel, dafür ${pct(b.damageFactor - 1)} mehr Pfeilschaden und bis zu ${b.special.poison.maxStacks} Giftdosen (Stufe 3: ${num(b.special.poison.pctPerSec[2] * 100)} % der max. HP je Sekunde und Dosis, ${num(b.special.poison.duration)} s lang; Bosse nur ${pct(b.special.poison.bossPctFactor)}); das Gift (Hauptwirkung) springt auf Gegner im Umkreis von ${num(b.special.poison.splash)} Kacheln um das Ziel und geht beim Tod zu ${pct(b.special.poison.spreadOnDeath)} der Dosen auf Nachbarn über; kein Mehrfachschuss, kein Fangnetz.`,
   cannon: (b) => `${b.name}, Einzelziel: ${pct(b.damageFactor - 1)} mehr Schaden, Rückstoß ${num(b.special.knockback)} Kacheln, dafür kleinerer Splash (${num(b.splash)} Kacheln) und kein Brandboden.`,
-  sniper: (b) => `${b.name}: Ein Laser trifft alle Gegner in der Schusslinie (${pct(b.pierceShare)} Schaden je Gegner, bis ${num(b.pierceLength)} Kacheln), dafür kein Markieren.`,
+  sniper: (b) => `${b.name}: Ein Laser trifft alle Gegner in der Schusslinie, mit ${pct(1 - b.damageFactor)} weniger Schaden (bis ${num(b.pierceLength)} Kacheln), dafür kein Markieren.`,
   lightning: (b) => `${b.name}: Die Kette (${num(b.levelDamage)}-facher Stufe-3-Schaden) springt auf bis zu ${b.chainCount} weitere Gegner im Umkreis von ${num(b.chainRange)} Kacheln, dafür kein Gewitter. Überladung: Das erste Ziel verliert zusätzlich ${num(b.overload * 100)} % seiner aktuellen HP.`,
   frost: (b) => `${b.name}: Jeder ${b.special.freezeEvery}. Treffer friert ${num(b.special.freezeDuration)} s ein, auch Bodengegner im Umkreis von ${num(b.special.freezeRadius)} Kacheln (Boss immun), ${pct(b.damageFactor - 1)} mehr Schaden, dafür kein Eisboden.`,
 };
@@ -2995,8 +2995,18 @@ export const SOUND = {
       ],
     },
   },
-  // Menü-Töne (nur Synthese, keine Aufnahmen): Buch im Regal aufschlagen.
-  // Ablauf: Deckel schwingt auf (Rauschen gleitet nach oben), landet dumpf, dann flattern die Seiten.
+  // Ortsklicks verwenden die vorhandene Buch-Aufnahme und haben einen kurzen Synthese-Ersatz.
+  worldPlace: {
+    worldPick: {
+      sample: 'bookOpen',
+      layers: [{ type: 'noise', filter: 'bandpass', cutoff: 2100, q: 1.2, duration: 0.06, gain: 0.45 }],
+    },
+    worldLocked: {
+      sample: 'bookOpenNm',
+      layers: [{ type: 'noise', filter: 'lowpass', cutoff: 480, q: 0.8, duration: 0.09, gain: 0.55 }],
+    },
+  },
+  // Synthese-Ersatz fürs Buch: Deckel schwingt auf, landet dumpf, dann flattern die Seiten.
   menu: {
     bookOpen: {
       pitchVar: 0.04,
@@ -3374,8 +3384,8 @@ export const ENEMY_BOOK = { columns: 3, rows: 3, portraitSize: 300, portraitFill
 export const MILESTONES = [3, 7, 14, 30];
 // B-366b: Aussehen der Serien-Abzeichen (Laterne mit wachsendem Licht) und des Tagessiegels, nur Optik.
 // Namen je Stufe (Index = Stufe - 1, passend zu MILESTONES); Farben = Tokens badge-*, seal-*, siehe Bauvorlage Tageskarte-Abzeichen
-// Tageskarte: Größen (px) je Layout [breit, schmal]; schmal gilt bis narrowMax Breite (Handy, zwei Spalten)
-export const DAILY_CARD = { narrowMax: 700, hero: [72, 84], pill: [40, 44], seal: [30, 40] };
+// Tageskarte: Größen (px) der Abzeichen und Siegel in Karte und Chip, Dauer der Kurzmeldung "Tag gezählt"
+export const DAILY_CARD = { hero: 40, pill: 28, seal: 30, chipBadge: 24, chipSeal: 22, toastMs: 2500 };
 // B-366b Teil 2: Kosmetik-Belohnungen der Tagesserie (nur Aussehen, kein Spielvorteil). at = Serienstufe (MILESTONES),
 // frei, sobald progress.daily.badges sie enthält. Wimpelfarbe: Rot = flag-red, Blau/Gold = pennant-*, Grün = message-info.
 export const DAILY_REWARDS = [

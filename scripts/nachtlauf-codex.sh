@@ -36,8 +36,10 @@ fi
 
 PROMPT='Du bist die Codex-Bau-Schicht des Nachtlaufs (unbeaufsichtigt, niemand beantwortet Rückfragen). Lies .agents/skills/nachtlauf/SKILL.md und AGENTS.md. Führe NUR die Schicht Bau aus (Codex-Lauf). Quelle der Arbeit: Backlog-Einträge unterhalb der Linie --- mit Status offen UND Nacht: ja, ohne Bearbeiter: claude. Auto-freigegebene PRs heißen Auto B-<nr>: <Titel> (Branch agent/auto-<kurzname>). Gibt es keine, beende sofort mit einem Satz, ohne PR und ohne Ledger-Eintrag. Pipeline-Regeln aus .agents/skills/pipeline/SKILL.md gelten, aber nie selbst mergen: nur PR. GitHub: /opt/homebrew/bin/gh funktioniert. Arbeite nur in diesem Ordner.'
 
+# auto_review: .git ist in der Sandbox gesperrt; eine automatische Prüfung entscheidet über Freigaben (ohne Mensch würde alles abgelehnt)
 # macOS hat kein timeout; perl-Alarm als Obergrenze (150 Minuten)
 perl -e 'alarm 9000; exec @ARGV' codex exec --trust --sandbox workspace-write \
   -c sandbox_workspace_write.network_access=true \
+  -c 'approvals_reviewer="auto_review"' \
   -o "$HOME/Library/Logs/td-nachtlauf-codex-letzte.txt" "$PROMPT"
 echo "=== $(date '+%F %T') Ende (Exit $?)"

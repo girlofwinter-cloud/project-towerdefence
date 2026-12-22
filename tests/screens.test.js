@@ -412,9 +412,11 @@ test('B-305 skinRowView/cosmeticsHtml: Zeile nur mit wählbarem Satz, Zustand un
 
 // ---------- B-311c: Weltkarte als Startbildschirm ----------
 import { worldView, worldBadges, worldLayout, placeBox, cardPosition, cardView, WORLD_SUB } from '../src/world-view.js';
-import { worldPlaceHtml, worldCardHtml } from '../src/screens.js';
+import { mountStartScreen, worldPlaceHtml, worldCardHtml } from '../src/screens.js';
 import { siteStartMap, siteAfterResult, resultLines } from '../src/progress.js';
-import { WORLD_ROUTE, WORLD_VIEW } from '../src/config.js';
+import { OLD_WORLD_ISLAND, WORLD_ROUTE, WORLD_VIEW } from '../src/config.js';
+import { planSound } from '../src/sound-events.js';
+import { mockCtx } from './helpers.js';
 
 const wonMaps = (...ids) => ({ maps: Object.fromEntries(ids.map((id) => [id, { bestWave: MAX_WAVES, stars: 2 }])) });
 const ROUTE = WORLD_ROUTE.filter((s) => s.type === 'route').map((s) => s.map);
@@ -477,6 +479,143 @@ test('B-311c Ort-Tafel: jeder offene Ort hat „Spielen“ (2 Klicks: Ort, Spiel
   assert.match(cardView(p, 'graveyard').line, /Gewinne Vulkan|Gewinne /);
   assert.equal(cardView(p, 'race').state, 'Öffnet nach 3 Siegen');
   assert.equal(cardView(p, 'graveyard').state, 'Noch im Nebel');
+});
+
+test('B-377: Ein Ortsklick meldet den Freigabestatus und öffnet oder schließt die Ortstafel', (t) => {
+  const { ctx } = mockCtx();
+  class TestElement {
+    children = [];
+    dataset = {};
+    events = {};
+    style = { setProperty() {} };
+    classList = { add() {}, remove() {}, toggle() {} };
+    querySelector(selector) {
+      if (!this[selector]) this[selector] = Object.assign(new TestElement(), { parentElement: this });
+      return this[selector];
+    }
+    querySelectorAll() { return []; }
+    setAttribute() {}
+    addEventListener(name, fn) { this.events[name] = fn; }
+    appendChild(node) { this.children.push(node); return node; }
+    append(...nodes) { this.children.push(...nodes); }
+    replaceChildren(...nodes) { this.children = nodes; }
+    contains() { return false; }
+    getContext() { return ctx; }
+    focus() {}
+  }
+  const globals = {
+    Element: TestElement,
+    document: { createElement: () => new TestElement(), createComment() {}, querySelector: () => null, body: new TestElement() },
+    window: { innerWidth: 1280, innerHeight: 800, addEventListener() {} },
+    requestAnimationFrame: () => 1,
+    cancelAnimationFrame() {},
+  };
+  for (const [name, value] of Object.entries(globals)) {
+    const original = Object.getOwnPropertyDescriptor(globalThis, name);
+    Object.defineProperty(globalThis, name, { value, configurable: true });
+    t.after(() => {
+      if (original) Object.defineProperty(globalThis, name, original);
+      else delete globalThis[name];
+    });
+  }
+
+  const root = new TestElement();
+  const progress = emptyProgress();
+  let currentMap = ROUTE[0];
+  const sounds = [];
+  const starts = [];
+  const initialWorld = worldState.get();
+  const onChange = worldState.onChange;
+  t.mock.method(worldState, 'onChange', (fn) => {
+    const unsubscribe = onChange(fn);
+    t.after(unsubscribe);
+    return unsubscribe;
+  });
+  const screen = mountStartScreen(root, {
+    getProgress: () => progress, currentMap: () => currentMap, onPlaceSound: (kind) => sounds.push(kind),
+    onPick: (id, mode) => starts.push([id, mode]),
+  });
+  t.after(() => {
+    setActiveWorld(initialWorld.world);
+    setWorldView(initialWorld.view);
+  });
+  const clickPlace = (id) => {
+    const target = new TestElement();
+    target.dataset.map = id;
+    target.closest = (selector) => selector === '.world-place' ? target : null;
+    root.querySelector('.world-places').events.click({ target });
+  };
+  const card = root.querySelector('#world-card');
+  screen.show(true, { atShelf: true });
+  assert.deepEqual(sounds, []);
+  clickPlace(ROUTE[0]);
+  assert.deepEqual(sounds, ['worldPick']);
+  assert.equal(card.hidden, false);
+  assert.match(card.innerHTML, /book-play">/);
+
+  const locked = ROUTE.find((id) => !cardView(progress, id).open);
+  clickPlace(locked);
+  assert.deepEqual(sounds, ['worldPick', 'worldLocked']);
+  assert.equal(card.hidden, false);
+  assert.match(card.innerHTML, /book-play" disabled/);
+  assert.ok(card.innerHTML.includes(cardView(progress, locked).line));
+  screen.handleKey({ key: 'Enter', preventDefault() {} });
+  assert.deepEqual(starts, []);
+  assert.deepEqual(sounds, ['worldPick', 'worldLocked']);
+
+  clickPlace(locked);
+  assert.equal(card.hidden, true);
+  assert.deepEqual(sounds, ['worldPick', 'worldLocked', 'worldLocked']);
+
+  currentMap = progress.lastMap = OLD_WORLD_ISLAND.maps[OLD_WORLD_ISLAND.first];
+  screen.show(true, { atShelf: true });
+  assert.equal(getActiveWorld(), OLD_WORLD_ISLAND.id);
+  const toggleAtlas = root.querySelector('.worlds-open').events.click;
+  toggleAtlas();
+  assert.equal(getWorldView(), 'welten');
+  const specials = root.querySelector('#worlds-view').querySelector('.worlds-specials');
+  const event = specials.children.find(({ dataset }) => dataset.status === 'event');
+  const bonus = specials.children.find(({ dataset }) => dataset.status === 'locked');
+  const play = () => card.events.click({
+    target: Object.assign(new TestElement(), { closest: () => ({ matches: (selector) => selector === '.book-play' }) }),
+  });
+
+  sounds.length = 0;
+  bonus.events.click();
+  assert.deepEqual(sounds, ['worldLocked']);
+  assert.equal(card.hidden, false);
+  assert.match(card.innerHTML, /book-play" disabled/);
+  play();
+  assert.deepEqual(starts, []);
+
+  event.events.click();
+  assert.deepEqual(sounds, ['worldLocked', 'worldPick']);
+  assert.equal(card.hidden, false);
+  assert.match(card.innerHTML, /book-play">/);
+  assert.equal(getActiveWorld(), OLD_WORLD_ISLAND.id);
+  toggleAtlas();
+  assert.equal(getWorldView(), 'insel');
+  assert.equal(getActiveWorld(), OLD_WORLD_ISLAND.id);
+  assert.equal(card.hidden, true);
+
+  toggleAtlas();
+  specials.children.find(({ dataset }) => dataset.status === 'event').events.click();
+  play();
+  assert.deepEqual(starts, [[event.dataset.map, 'normal']]);
+});
+
+test('B-377: Ortstöne nutzen Buch-Aufnahmen und fallen vor dem Laden auf Synthese zurück', () => {
+  const open = { kind: 'worldPick' };
+  const locked = { kind: 'worldLocked' };
+  const buffer = {};
+  const buffers = new Map([['bookOpen', [buffer]], ['bookOpenNm', [buffer]]]);
+  const pickPlan = planSound(open, buffers, () => 0.5);
+  const lockedPlan = planSound(locked, buffers, () => 0.5);
+  assert.equal(pickPlan.buffer, buffer);
+  assert.equal(lockedPlan.buffer, buffer);
+  assert.ok(lockedPlan.rate < pickPlan.rate);
+  assert.deepEqual(planSound(open, new Map()), { type: 'synth' });
+  assert.deepEqual(planSound(locked, new Map()), { type: 'synth' });
 });
 
 test('B-311e Ort-Tafel: Akt I bietet keinen Einstieg in Akt II', () => {

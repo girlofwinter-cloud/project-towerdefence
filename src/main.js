@@ -15,7 +15,7 @@ import { unlockAudio, setSoundOn, setVolumes, playSound, updateMusic } from './a
 import { createKeyCode, createTapCode, loadSecretOpen, saveSecretOpen } from './secret.js';
 import { setEnemySkin, skinSet } from './skins.js';
 import { inSkinWindow, availableSkins, unlockSkinsForWin, nextSkin, chosenSkin, saveChosenSkin } from './skin-switch.js';
-import { setNightmareOpenAll, loadProgress, saveProgress, recordResult, isSiteOpen, isMapPlayable, newlyOpenedSites, isNightmareUnlocked, canEnterActTwo, actTwoTurnPending, markActTwoSeen, nightmareResultLines, nightmareProgress, mapProgress, starText, resultLines, siteStartMap, siteAfterResult, starsFor, MAP_ORDER, markPlayed, markTowerBuilt, towerHintVisible, markTutorialDone, tutorialPassed, markStorySeen, hasNightmareWin, markStoryDue, markEnemyEncountered, emptyProgress } from './progress.js';
+import { setNightmareOpenAll, loadProgress, saveProgress, reloadDaily, saveDaily, recordResult, isSiteOpen, isMapPlayable, newlyOpenedSites, isNightmareUnlocked, canEnterActTwo, actTwoTurnPending, markActTwoSeen, nightmareResultLines, nightmareProgress, mapProgress, starText, resultLines, siteStartMap, siteAfterResult, starsFor, MAP_ORDER, markPlayed, markTowerBuilt, towerHintVisible, markTutorialDone, tutorialPassed, markStorySeen, hasNightmareWin, markStoryDue, markEnemyEncountered, emptyProgress } from './progress.js';
 import { mountEnemyBook } from './enemy-book.js';
 import { dueStory } from './story-talk.js'; // B-311d
 import { mountDailyCard } from './daily-card.js';
@@ -859,6 +859,7 @@ const startScreen = mountStartScreen($('start-screen'), {
   },
   // Ort-Tafel aufschlagen bzw. Albtraum starten: eigener Klang
   onBookOpen: (v) => { if (ui.soundOn) playSound({ kind: v === 'nightmare' ? 'bookOpenNm' : 'bookOpen' }); },
+  onPlaceSound: (kind) => { if (ui.soundOn) playSound({ kind }, { unlock: true }); },
   currentMode: () => mode, // B-184: nach einem Albtraum-Spiel öffnet die Kartenauswahl in der Albtraum-Ansicht
   onPick: (id, pickedMode = 'normal') => {
     worldDemo = null;
@@ -874,22 +875,30 @@ const startScreen = mountStartScreen($('start-screen'), {
   },
 });
 $('to-maps').addEventListener('click', () => startScreen.show(true));
-// B-363/B-364: Tageskarte (Serie, Tagesquests) einmal pro Sitzung auf der Startseite; Testseite ohne
+// B-363/B-364: Tageskarte (Serie, Tagesquests) auf der Startseite; Testseite ohne.
+// Browser-Tests zählen nicht (Kurzmeldung und Speicherstand würden stören), außer mit ?tageskarte
 const FORCE_DAILY = new URLSearchParams(location.search).has('tageskarte');
 let dailyChipRefresh = () => {};
+let dailyArrive = () => {};
 const dailyToday = () => todayString(new Date());
 function dailyEvent(kind, value = 1) { // Tagesquest-Ereignis melden und speichern
   if (TEST_MODE) return;
   const r = recordQuestEvent((progress.daily ??= emptyDaily()), dailyToday(), kind, value);
   if (r.changed) { saveProgress(getStorage(), progress); dailyChipRefresh(); }
-  if (r.sealed) flash('Tagessiegel erhalten! Morgen wieder vorbeischauen', 'info', 6);
+  if (r.sealed) flash('Tagessiegel erhalten!', 'info', 3);
 }
 if (!TEST_MODE) {
-  const dailyCard = mountDailyCard($('start-screen'), { getProgress: () => progress, save: () => saveProgress(getStorage(), progress), today: dailyToday });
+  const mayCount = () => tutorialPassed(progress) && (!navigator.webdriver || FORCE_DAILY); // neue Spieler erst nach dem Tutorial
+  const dailyCard = mountDailyCard($('start-screen'), { getProgress: () => progress, reload: () => reloadDaily(getStorage(), progress), save: () => saveDaily(getStorage(), progress), today: dailyToday, mayCount });
   dailyChipRefresh = dailyCard.refreshChip;
-  const showDaily = () => { if (!$('start-screen').hidden && tutorialPassed(progress) && (!navigator.webdriver || FORCE_DAILY)) dailyCard.showIfClaimable(); }; // neue Spieler erst nach dem Tutorial; Browser-Tests ohne Karte (sie verdeckt Klicks), außer mit ?tageskarte
-  new MutationObserver(showDaily).observe($('start-screen'), { attributes: true, attributeFilter: ['hidden'] });
-  showDaily();
+  // gezählt wird nur, wenn die Startseite wirklich zu sehen ist: kein Hintergrund-Tab, kein Dreh-/Vollbildhinweis davor
+  dailyArrive = () => {
+    if (!$('start-screen').hidden && document.visibilityState === 'visible' && getComputedStyle($('rotate-hint')).display === 'none') dailyCard.arrive();
+  };
+  new MutationObserver(dailyArrive).observe($('start-screen'), { attributes: true, attributeFilter: ['hidden'] });
+  document.addEventListener('visibilitychange', dailyArrive); // auch nach Tageswechsel bei offenem Tab
+  window.addEventListener('focus', dailyArrive);
+  dailyArrive();
 }
 // B-332: nach einem Albtraum-Sieg steht eine Tafel aus Akt II aus
 const nightStoryWaits = () => state.mode === 'nightmare' && storyAllowed() && !!dueStory(progress, MAPS_OPEN, 2);
@@ -980,6 +989,7 @@ function applyRotateHint() {
     if (leaveDialog.open) leaveDialog.close();
   }
   refreshUI();
+  dailyArrive(); // Hinweis weg (gedreht oder Vollbild-Knopf): Startseite ist jetzt erst zu sehen
 }
 rotateQuery.addEventListener('change', applyRotateHint);
 // B-188: Ton-Knopf öffnet das Feld mit Ton-Schalter und Schiebern (Taste M schaltet weiter direkt stumm)

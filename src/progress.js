@@ -205,6 +205,33 @@ export function saveProgress(storage, progress) {
   }
 }
 
+// Tagesserie beim automatischen Zählen (auch aus einem lange offenen Tab): nur `daily` lesen und schreiben.
+function storedState(storage) {
+  try {
+    const raw = JSON.parse(storage?.getItem(PROGRESS_KEY));
+    return raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : null;
+  } catch {
+    return null;
+  }
+}
+// Gespeicherten daily-Stand übernehmen. Ohne Speicher oder Stand (oder wenn er älter ist, z. B. Schreiben
+// scheiterte) bleibt der Stand im Arbeitsspeicher, damit nicht zweimal gezählt wird.
+export function reloadDaily(storage, progress) {
+  const daily = sanitizeDaily(storedState(storage)?.daily);
+  if (daily && !(progress.daily?.last > (daily.last ?? ''))) progress.daily = daily;
+}
+// Schreibt nur `daily` in den gespeicherten Stand, alle anderen Felder bleiben, wie sie dort liegen.
+export function saveDaily(storage, progress) {
+  const raw = storedState(storage);
+  if (!raw) return saveProgress(storage, progress); // noch nichts gespeichert: nichts zu überschreiben
+  try {
+    storage.setItem(PROGRESS_KEY, JSON.stringify({ ...raw, daily: sanitizeDaily(progress.daily) }));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 // Sterne für ein Spielende: nur bei Sieg, abhängig vom Anteil übriger Leben.
 export function starsFor(status, lives) {
   if (status !== 'won') return 0;

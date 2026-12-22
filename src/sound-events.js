@@ -278,7 +278,8 @@ export function sampleUrls(samples = SAMPLE_GROUPS) {
 // Wahl für ein Ereignis. buffers: Map key -> geladene Varianten. rnd() liefert [0, 1).
 // { type: 'sample', buffer, gain, rate } oder { type: 'synth' } (keine Aufnahme geladen: Synthese als Ersatz)
 export function planSound(ev, buffers, rnd = Math.random, samples = SAMPLE_GROUPS) {
-  const key = soundKey(ev);
+  const sound = soundKey(ev);
+  const key = SOUND.worldPlace[sound]?.sample ?? sound;
   const group = groupsOf(samples).find((g) => Object.hasOwn(g.sounds, key));
   const def = group && group.sounds[key];
   const list = def && buffers && typeof buffers.get === 'function' ? buffers.get(key) : null;

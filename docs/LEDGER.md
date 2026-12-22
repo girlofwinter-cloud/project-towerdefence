@@ -1896,6 +1896,10 @@ npm test: 1187 grün.
 - Unverändert geprüft: alle Wellen, Gegnerwerte und Gold jeder Karte (Normal und Akt II) vorher/nachher identisch. npm test 1302/1302, e2e 227/227.
 - Endlos-Teile aus bestehenden Unit-Tests und tests/balance/sim.js entfernt. Alte Endlos-Einträge in Spielständen werden beim Laden verworfen.
 
+### 2026-12-22 – Codex-Bau-Schicht – B-377 Weltkarten-Klickton
+- Offene Orte spielen „worldPick“, gesperrte „worldLocked“. Der Atlas zeigt auch nach der Rückkehr aus der Alten Welt die richtige Ortstafel.
+- Prüfung: Unit- und Browser-Tests grün. Den im Review gefundenen Atlas-Randfall nachgebessert und im Browser bestätigt.
+- Tool-Aufrufe je Agent ungemessen (Auditprotokoll fehlt). B-365 läuft bereits in PR #485. B-372, B-373 und B-375 bleiben offen.
 ## 2026-12-22 · Aufräumen 1/3 · Überholte Ideen ins Archiv
 - Ergebnis: 51 gebaute, verworfene, ersetzte oder überholte Einträge aus `docs/IDEEN.md` nach `docs/archiv/IDEEN-aussortiert.md` verschoben (80 bleiben). Nichts gelöscht; die lokale Rest-Datei `cmp.html` entfernt.
 - Entscheidung: Mensch 22.12. (Pakete 1 bis 3 freigegeben).
@@ -1911,3 +1915,14 @@ npm test: 1187 grün.
 ## 2026-12-22 – Weltkarte: Steinhand wie auf der Karawanenrast
 - Ort Karawanenrast auf der Insel "Die Alte Welt" zeigt jetzt die Steinhand samt Unterarm aus der Kartenszene; Zelte, Fackeln und Medaillon unverändert.
 - Nur Optik (`assets/welten/alte-welt/orte/karawanenrast.svg`), `npm test` 1302 grün, im Browser angesehen.
+
+## 2026-12-22 · Fix · Rahmen "Karte der Welten" und kompakte Karte "Heute"
+- Ergebnis: Rahmen als 9-Teile-Grafik ohne Verzerrung; Tagesserie zählt beim ersten sichtbaren Anzeigen der Startseite (Variante A), Karte öffnet nur über den Chip, "Abholen" entfällt, `src/daily.js` unverändert.
+- Entscheidung: Mensch 22.12. (Spiel-Logik und Tests in `tests/daily.test.js` freigegeben); npm test 1305 und e2e 228 grün.
+## 2026-12-22 · B-393 · Brief "Horden mit Formation und Konter" (orchestrator)
+- Ergebnis: fertig (nur Doku), Branch agent/brief-formationen.
+- Entscheidungen: Mensch per /grillme: Formationen ab Welle 4, härtere Konter je Karte samt neuer Resistenzen, Frost nicht überall Pflicht, Verlust ohne Anpassung ab Mitte, Pilot Eiswelt und Vulkan.
+
+## 2026-12-22 · B-362 Nachbesserung · Pfad B schwächer (Laser, Kettenblitz, Giftmeister)
+- Ergebnis: fertig, offen bis zum Spieltest (nicht gemergt), Branch agent/b-ausbau-schwaecher.
+- Entscheidungen: Mensch 22.12. „deutlich“: Laser alle in der Linie mit 20 % weniger Schaden, Kette Schaden 1,6 / Reichweite 2,4 / Abfall 0,9, Gift 6 Dosen und Deckel 2,5 %; drei Tests angepasst.

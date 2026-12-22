@@ -167,17 +167,6 @@ Erledigte Einträge (`fertig`) liegen in `docs/archiv/BACKLOG-fertig.md`.
   - Karte mit 1 von 3 Sternen: genau ein Listenpunkt mit `wc-next`, der zweite Stern; bei 3 Sternen keiner (`tests/screens.test.js`)
   - Darstellung bei Desktop und 667x375 lesbar (Mensch prüft)
 
-### B-377: Weltkarte: Klickton am Ort, dumpfer Ton bei gesperrtem Ort (Mensch 20.12.)
-- Status: offen
-- Aufwand: S
-- Nacht: ja
-- Bearbeiter: codex
-- Freigabe: Mensch 20.12.
-- Idee: Klick auf einen offenen Ort spielt `worldPick`, auf einen gesperrten `worldLocked`; die Tafel nennt weiter `chapterNeed`. Der Klick-Ton wird vermutlich in `src/main.js` verdrahtet (Nachtlauf 21.12.: Hinweis, `main.js` ist Risiko-Datei; Mensch hat trotzdem freigegeben).
-- Akzeptanzkriterien:
-  - Offener Ort löst genau ein Ereignis `worldPick` aus, gesperrter genau `worldLocked` ohne Spielstart (`tests/screens.test.js`)
-  - Ereignisse in `src/sound-events.js` eingetragen, vorhandene Töne aus `assets/` wiederverwendet (kein neuer Ton ohne Lizenzfrage)
-
 ### B-378: Testseite: Weltkarte-Zustand per Knopf setzen (Mensch 20.12.)
 - Status: blockiert (Nachtlauf 21.12.: weitgehend schon da)
 - Aufwand: S

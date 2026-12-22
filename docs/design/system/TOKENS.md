@@ -2,7 +2,7 @@
 
 Erzeugt aus `tokens.json` mit `node scripts/design-tokens.mjs`. Nicht von Hand ändern.
 
-## Farben (686)
+## Farben (688)
 
 | Token | Wert | Verwendung |
 |---|---|---|
@@ -681,6 +681,8 @@ Erzeugt aus `tokens.json` mit `node scripts/design-tokens.mjs`. Nicht von Hand �
 | `quest-progress` | `#8a2a1a` | Tageskarte-Abzeichen (B-366), Bauvorlage elemente/Tageskarte-Abzeichen.md: Quest-Fortschritt. |
 | `pennant-blue` | `#3f7fbf` | Tageskarte-Abzeichen (B-366), Bauvorlage elemente/Tageskarte-Abzeichen.md: Zierwimpel blau. |
 | `pennant-gold` | `#e0a31c` | Tageskarte-Abzeichen (B-366), Bauvorlage elemente/Tageskarte-Abzeichen.md: Zierwimpel gold. |
+| `daily-chip-sep` | `rgba(255,243,210,0.45)` | Trennstrich im Serien-Chip zwischen Serie und Siegel (Bauvorlage elemente/Menue-Tageskarte.md). |
+| `daily-card-rule` | `rgba(43,26,16,0.25)` | Trennlinie über dem Serien-Block der Karte "Heute" (Bauvorlage elemente/Menue-Tageskarte.md). |
 
 ## Schrift
 
@@ -831,6 +833,10 @@ Knopf- und Feldgrößen. Tippziel nie unter 44 px.
 | `size-tile` | `40px` | Kachel in Spiel-px (TILE). Feld 20 x 14 Kacheln = 800 x 560. |
 | `size-tile-design` | `57px` | Kachel im Entwurf (FIGURE_STYLE.unit). Formen skalieren mit TILE/57. |
 | `size-frame` | `50px` | Rand um das Feld in Spiel-px (FRAME_MARGIN), Canvas 900 x 660. |
+| `size-daily-card` | `300px` | Karte "Heute" Breite; Desktop unten rechts über der Leiste, Handy quer oben rechts unter dem Chip; Höhe höchstens 280 (Handy 220), Schließen 44 (Bauvorlage elemente/Menue-Tageskarte.md). |
+| `size-daily-badge` | `40px` | Karte "Heute": Abzeichen im Serien-Block; Reihe darunter 28 (nur Desktop), Siegel 30. |
+| `size-daily-chip` | `24px` | Serien-Chip: Abzeichen 24, Siegel 22; Plakette am Handy (.world-nm) steht 128 px vom rechten Rand-Abstand, daneben. |
+| `size-atlas-frame-corner` | `56` | Karte der Welten: 9-Teile-Rahmen (Bauvorlage elemente/Start-Weltkarten-Rahmen.md): Ecke 56, Kachel 40 in Grafik-Einheiten, Bandstärke 22 (Akt III) bzw. 26 (Insel); sichtbar 16/20/26 px, Handy 4 px #e7d2a0 mit 1,5 px ink innen. |
 
 ## Props (Prop-Bibliothek, B-294)
 
