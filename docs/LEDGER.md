@@ -1886,3 +1886,8 @@ npm test: 1187 grün.
 ### 2026-12-21 – agent/nacht-2026-12-21
 - Nachtlauf: B-376 bis B-378 ins Backlog (B-378 blockiert, durch B-383 fast vorhanden), Konzepte Honigtal und Regenmühle, Vorschläge B-388 bis B-392.
 - Kein Bau, keine Auto-Freigabe (Vorrat 3 oder mehr). `npm test` grün. Subagents: ideator 1.
+
+### 2026-12-22 – agent/nacht-2026-12-22
+- Nachtlauf: keine Schicht gelaufen (Vorschläge 5, Konzepte 4, Vorrat 3 oder mehr, keine Entscheidung).
+- `npm test` grün. Subagents: 0.
+- Offen: Mensch entscheidet Konzepte Honigtal/Regenmühle und Vorschläge B-388 bis B-392.
