@@ -32,10 +32,7 @@ export const SPEAKERS = {
   nekromantin: { name: 'Nekromantin', figures: figures('sprecher/nekromantin', ['hoeflich', 'bedrohlich']) },
   karawane: {
     name: 'Karawanenführerin',
-    figures: {
-      ...figures('sprecher/karawanenfuehrerin', ['froh']),
-      ...figures('sprecher/karawanenfuehrerin', ['ernst', 'reumuetig'], 'webp'),
-    },
+    figures: figures('sprecher/karawanenfuehrerin', ['froh', 'ernst', 'reumuetig'], 'webp'),
   },
   glimmer: { name: 'Glimmer', figures: figures('sprecher/glimmer', ['schlaefrig', 'verflucht']) },
   // B-332: Endboss, wahre Gestalt der Nekromantin

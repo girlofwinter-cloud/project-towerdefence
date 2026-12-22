@@ -2027,3 +2027,7 @@ npm test: 1187 grün.
 - Mit ImageGen neu gezeichnet. Gesicht in Dreiviertelansicht und Handhaltung am Gurt überarbeitet, Violett und Gold aus der bisherigen Figur übernommen.
 - Ernst auf den Pirateninseln, in der Zwergenmine und am Glutfels. Reumütig nach dem Erntefest und vor der Wiese.
 - Lindenpfad-Porträts aus main übernommen und im Spiel geprüft. Beide Akt-II-Ausdrücke in Chromium auf Desktop und Handy quer geprüft. `npm test`: 1341 grün.
+
+## 2026-12-22 · Optik · Karawanenführerin auch in Akt I neu
+- Frohen Ausdruck mit ImageGen aus derselben Figur wie für Akt II gezeichnet. Beide alten Spielporträts durch das neue Set ersetzt.
+- Akt-I-Tafel nach dem Sieg auf der Wiese und beide Akt-II-Ausdrücke in Chromium auf Desktop und Handy quer geprüft. `npm test`: 1341 grün.

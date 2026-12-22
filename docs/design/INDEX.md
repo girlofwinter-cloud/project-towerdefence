@@ -200,8 +200,8 @@ Format: `.claude/skills/design/bauvorlage-format.md`. Eine Zeile je Datei (Über
 ## 2n. Sprecher der Story-Tafeln: `docs/design/export/sprecher/`
 - Halbfiguren, Arme unter Rüstung bzw. Umhang, geschlossene ruhige Hände, viewBox wie Alva, je zwei Ausdrücke (`oger-gemuetlich|boese`, `nekromantin-hoeflich|bedrohlich`), Formen 1:1 aus den Gegnerfiguren; Generator `quelle/`.
 - Bauvorlage `elemente/Overlay-Story-Sprecher.md`, Brief `briefs/story-stimmen.md`, Fläche https://claude.ai/artifact/QppomRJs5rwr5tcmgBR2VM. Sprachbox = `UI-Sprachbox` (unverändert). Eingebaut.
-- Dazu von Codex, je ein Ausdruck: `glimmer-schlaefrig`, `karawanenfuehrerin-froh`, `bauer-froh`, `zwergenmeister-herzlich` (ohne Generator, die SVG ist die Quelle).
-- Akt II: Die neu gezeichnete Karawanenführerin hat einen ernsten und einen reumütigen Ausdruck in `assets/sprecher/karawanenfuehrerin-ernst.webp` und `assets/sprecher/karawanenfuehrerin-reumuetig.webp`. Reue zeigt sie nach dem Erntefest und vor der Wiese.
+- Dazu von Codex, je ein Ausdruck: `glimmer-schlaefrig`, `bauer-froh`, `zwergenmeister-herzlich` (ohne Generator, die SVG ist die Quelle).
+- Die neu gezeichnete Karawanenführerin hat drei Ausdrücke in `assets/sprecher/karawanenfuehrerin-*.webp`. Akt I zeigt sie froh. In Akt II zeigt sie Reue nach dem Erntefest und vor der Wiese; auf den übrigen Tafeln ist sie ernst.
 
 ## 2o. App-Icons "Turm" (Tab) und "Lindenblatt-Wappen" (Handy): `docs/design/export/logo/`
 - Tab und Lesezeichen: weißer Turm auf Rot (#d9412f), `favicon.svg` und `icon-32`; bei 16 px lesbar.

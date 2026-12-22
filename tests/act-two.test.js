@@ -245,7 +245,7 @@ test('B-332 bis zur Rettung spricht keine Tafel Alva, sondern ihre Laterne', () 
   assert.deepEqual(speakerView('laterne'), { name: 'Alvas Laterne', src: 'assets/sprecher/alva-laterne.svg' });
 });
 
-test('B-332 Figuren in Akt II: je Ort die vorgesehene Zeichnung, Akt I unverändert', () => {
+test('B-332 Figuren: je Ort die vorgesehene Zeichnung und freundlicher Standard in Akt I', () => {
   const file = (t) => speakerView(t.speaker, t.mood).src.replace('assets/sprecher/', '').replace('.svg', '');
   const of = (id, moment) => WORLD_STORY_ACT2[id][moment].map(file);
   assert.equal(of('volcano', 'before').at(-1), 'nachtkastellanin');
@@ -262,7 +262,7 @@ test('B-332 Figuren in Akt II: je Ort die vorgesehene Zeichnung, Akt I unveränd
     const tile = WORLD_STORY_ACT2[id][moment].find(({ speaker }) => speaker === 'karawane');
     assert.equal(speakerView(tile.speaker, tile.mood).src, `assets/sprecher/karawanenfuehrerin-${mood}.webp`);
   }
-  assert.equal(speakerView('karawane').src, 'assets/sprecher/karawanenfuehrerin-froh.svg');
+  assert.equal(speakerView('karawane').src, 'assets/sprecher/karawanenfuehrerin-froh.webp');
   assert.equal(speakerView('glimmer').src, 'assets/sprecher/glimmer-schlaefrig.svg');
 });
 
