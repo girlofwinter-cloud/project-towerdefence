@@ -7,7 +7,7 @@ import { createWorldState } from '../src/screens.js';
 import { parseFigure } from '../src/svg-figure.js';
 import { campaignStart, campaignTarget, followWorldTarget, worldsView } from '../src/worlds-view.js';
 
-const assets = new URL('../docs/design/export/weltebenen/', import.meta.url);
+const assets = new URL('../assets/welten/weltebenen/', import.meta.url);
 const [home, oldWorld] = WORLDS_ATLAS.worlds;
 const maxStars = STAR_LIVES_SHARE.length;
 const win = (id, stars = maxStars) => ({ bestWave: maxWavesFor(id), stars });

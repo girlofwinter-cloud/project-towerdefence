@@ -1903,3 +1903,7 @@ npm test: 1187 grün.
 ## 2026-12-22 · Aufräumen 2/3 · Tote Dateien
 - Ergebnis: `src/nm-maps/flow.js` (nirgends geladen) und 71 Vorschaubilder in `docs/design/` (rund 35 MB, nirgends mit Namen genannt) gelöscht.
 - Entscheidung: Mensch 22.12. (Pakete 1 bis 3 freigegeben).
+
+## 2026-12-22 · Aufräumen 3/3 · Weltgrafiken nach assets/
+- Ergebnis: Die zur Laufzeit geladenen Grafiken liegen jetzt in `assets/welten/` statt in `docs/design/export/` (Entwurfsquellen der Alten Welt bleiben dort). In drei Tests nur die Pfade angepasst.
+- Folge: `export/alte-welt/vorschau.html` und `quelle/` finden die verschobenen Dateien nicht mehr am alten Ort.
