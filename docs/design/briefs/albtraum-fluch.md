@@ -1,5 +1,5 @@
 # Brief: Albtraum mit Fluch je Karte
-Stand: 22.12.2026 · Status: vorschlag (Inhalt vom Menschen bestätigt, Bau noch nicht freigegeben) · Backlog: B-394
+Stand: 22.12.2026 · Status: Wiese live, übrige Flüche im Test · Backlog: B-394
 
 ## Kern
 Eine schon gewonnene Karte noch einmal spielen, mit stärkeren Gegnern und einem Fluch, also einer Regel, die eine neue Strategie verlangt. · Stimmung: bekannte Karte, plötzlich bedrohlich · Warum: Sterne motivieren nicht (fast jeder Sieg gelingt ohne Lebensverlust), Akt II spricht noch vom "Albtraum", obwohl er seit 22.12. so schwer ist wie Akt I.
@@ -30,8 +30,21 @@ Eine schon gewonnene Karte noch einmal spielen, mit stärkeren Gegnern und einem
 - Der Mensch baut auf der Wiese im Albtraum anders als sonst und will es noch einmal versuchen.
 - Kleinste Version: Wiese mit Nebel auf dem Testserver.
 
+## Flüche (Mensch 22.12., gebaut auf `agent/albtraum-flueche`, Spieltest offen)
+Wenige Flüche, die sich wiederholen. Gewünscht waren 3-4, gewählt wurden alle vier neuen; mit Nebel sind es fünf, jeder auf zwei Karten. Jeder hat 10 Leben. Zahlen ungemessen, sie stehen in `CURSES` (`src/config.js`).
+
+| Fluch | Regel | Strategie | Karten | Gegner-Leben |
+|---|---|---|---|---|
+| Nebel | Reichweite -20 % | Platz am Weg | Wiese, Küstenwache | +20 % |
+| Wiedergänger | Gegner (keine Bosse) stehen einmal mit 25 % Leben wieder auf, Gold erst dann | zweite Linie | Nachtfriedhof, Pirateninseln | +0 % |
+| Frost | alle 8 s friert ein Turm 4 s ein, reihum | Reserve | Eiswelt, Zwergenmine | +20 % |
+| Gluthitze | Türme mit Nachbarturm (8 Felder) schießen langsamer | verteilen | Vulkan, Manta Bay | +20 % |
+| Wenige Hände | höchstens 14 Türme | aufrüsten | Zangenangriff, Grand-Prix-Ring | +10 % |
+
+- Wiedergänger war mit 40 % vorgeschlagen; auf 25 % gesenkt, weil er dem Menschen sehr schwer vorkam.
+- Im Spiel nennt ein grünes Schild den Fluch. Das Ziel "Gold: alle Leben ..." steht im Albtraum nicht mehr im Spielbild (Mensch 22.12.: der Fluch ist das Schwierige); verpasste Medaillen werden weiter gemeldet.
+
 ## Offene Fragen
-- Flüche der anderen neun Karten. Ideen: Nachtfriedhof Wiedergänger (Gegner stehen einmal wieder auf), Eiswelt Frost (Türme frieren reihum kurz ein).
 - Belohnung für Goldmedaillen und Zukunft der goldenen Türme. Bis dahin gibt es keinen neuen Weg, Nacht-Look und goldene Türme freizuschalten.
 - Erklärt Alva den Fluch in Akt I, bevor er in der Geschichte erwacht?
 

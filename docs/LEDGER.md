@@ -2017,3 +2017,8 @@ npm test: 1187 grün.
 ## 22.12.2026 – Ort-Tafel: „Albtraum-Fluch“ (B-394)
 - Die Fluchzeile sagte nur „Fluch Nebel“, ohne Bezug zum Albtraum (Mensch mit Screenshot). Jetzt „Albtraum-Fluch Nebel:“.
 - npm test und e2e albtraum grün, Tafel bei 1280x800, 844x390, 740x360, 667x375 ohne Scrollen.
+
+## 22.12.2026 – Albtraum-Flüche für neun Karten (B-394)
+- Wiedergänger, Frost, Gluthitze, Wenige Hände neu, Nebel auch auf der Küstenwache; Werte in CURSES, ungemessen. Optik in src/render-curse.js.
+- Fluch steht grün im Spiel, Gold-Ziel dort entfällt (curseGoalView samt Testzeile entfernt, Wunsch des Menschen). Tests zu "nur die Wiese hat einen Fluch" auf die neue Verteilung umgestellt.
+- Nicht gemergt, Spieltest offen.
