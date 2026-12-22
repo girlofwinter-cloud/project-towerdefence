@@ -2064,3 +2064,6 @@ Sind Akt I und II echt geschafft, läuft auf dem ganzen Startbildschirm die Akt-
 - Titel in Tab, Manifest, Handy-Name, Drehhinweis und Testseite; "Das Lindenreich" bleibt Name der Insel.
 - Icon Wachturm mit Alvas Laterne (designer, Mensch 22.12.); drei e2e-Prüfungen auf den neuen Titel umgestellt.
 - Offen: Markenprüfung des Namens (nur kurze Websuche).
+
+### 2026-12-22 · orchestrator · Tab-Icon lesbarer
+- Turm mit Laterne war bei 16 px ein Fleck; Tab-Icon jetzt nur die Laterne, dunkel auf Gold (Mensch 22.12.). Handy-Icon unverändert.
