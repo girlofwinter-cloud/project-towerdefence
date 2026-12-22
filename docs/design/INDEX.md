@@ -131,6 +131,7 @@ Format: `.claude/skills/design/bauvorlage-format.md`. Eine Zeile je Datei (Über
 | Gegner-Runengeist | (B-385): Akt-III-Gegner, Nyktars Gefolge; Entwurf https://claude.ai/artifact/TRvWUUMbdCjA3e6FeQYBc1, SVG in `docs/design/export/gegner-akt3/` |
 | Gegner-Nachtharpyie | (B-385): Akt-III-Gegner, Nyktars Gefolge; Entwurf https://claude.ai/artifact/TRvWUUMbdCjA3e6FeQYBc1, SVG in `docs/design/export/gegner-akt3/` |
 | Gegner-Akt-III | (B-396): Hoplit, Satyr, Zentaur, Golem, Minotaurus, Zyklop, Hydra, Harpyie, Medusa. **Entwurf, noch nicht freigegeben**; Fläche https://claude.ai/artifact/XhdcuGgxLajYRR9fKsjGar, SVG `docs/design/export/gegner-akt3-pruefung/`, [Vorlage](elemente/Gegner-Akt-III.md) |
+| Gegner-Akt-III-Bosse | (B-397): Zerberus (3/2/1 Köpfe) und Talos (gepanzert, Ferse offen). **Entwurf, noch nicht freigegeben**; Fläche https://claude.ai/artifact/1uWoqXmwT5DkuWuNVTze4t, SVG `docs/design/export/gegner-akt3-bosse/`, [Vorlage](elemente/Gegner-Akt-III-Bosse.md) |
 | Gegner-Nyktar | (B-385): Akt-III-Gegner, Nyktars Gefolge; Entwurf https://claude.ai/artifact/TRvWUUMbdCjA3e6FeQYBc1, SVG in `docs/design/export/gegner-akt3/` |
 | Gegner-Nekromantin | (G7-Erweiterung): Nekromantin als echter Endboss: neue große Figur mit Umhang, Leuchtstab, Boden-Aura und Phase 2 |
 | Gegner-Panzerkaefer | (G7-Erweiterung): Käfer `beetle`, Radius 12, Schale mit 5 Schichten, die sichtbar zerbricht. |

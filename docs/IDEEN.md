@@ -722,3 +722,12 @@ Fläche mit vier Stilen für dieselbe Szene (Wiese, Welle 8): https://claude.ai/
   - Jeder Gegner ist auch am Handy als das Wesen erkennbar
   - Karawanenrast mit den neuen Gegnern zuerst nur auf dem Testserver
 - Entwurf 23.12.: https://claude.ai/artifact/XhdcuGgxLajYRR9fKsjGar. Mensch 23.12.: Satyr und Hoplit bleiben beide.
+
+### B-397: Akt III Endbosse Zerberus und Talos
+- Status: vorschlag
+- Aufwand: M
+- Spaß: hoch
+- Idee: Zerberus (Zwischenboss, drei Leben) und Talos (Endboss, Ferse) ersetzen in Akt III Oger-König und Nekromantin. Brief: `docs/design/briefs/akt-3-endbosse.md`.
+- Akzeptanzkriterien:
+  - Beide sind auch am Handy erkennbar und von Hydra, Golem und Zyklop unterscheidbar
+  - Karawanenrast mit beiden Bossen zuerst nur auf dem Testserver
