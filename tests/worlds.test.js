@@ -5,7 +5,7 @@ import { MAPS, SITE_STATES, WORLD_ROUTE, WORLDS_ATLAS, maxWavesFor } from '../sr
 import { nightmareRoute, sanitizeProgress } from '../src/progress.js';
 import { createWorldState } from '../src/screens.js';
 import { parseFigure } from '../src/svg-figure.js';
-import { campaignStart, campaignTarget, followWorldTarget, worldsView } from '../src/worlds-view.js';
+import { campaignStart, campaignTarget, followWorldTarget, oldWorldLabels, worldsView } from '../src/worlds-view.js';
 
 const assets = new URL('../assets/welten/weltebenen/', import.meta.url);
 const [home, oldWorld] = WORLDS_ATLAS.worlds;
@@ -104,4 +104,9 @@ test('B-382: Kartenwahl bleibt nach allen Siegen erreichbar', () => {
     () => { choseMap = true; });
   assert.equal(choseMap, true);
   assert.equal(state.getView(), 'insel');
+});
+
+test('Karte der Welten: nur aufgedeckte Orte der Alten Welt tragen ihren Namen', () => {
+  const { akt3 } = JSON.parse(readFileSync(new URL('welt2-motion.json', assets), 'utf8'));
+  assert.deepEqual(oldWorldLabels(akt3.labels).map(([name]) => name), ['Karawanenrast']);
 });

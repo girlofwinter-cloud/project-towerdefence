@@ -66,7 +66,7 @@
 #worlds-title { position: absolute; top: var(--atlas-gap); left: 50%; translate: -50% 0; margin: 0; font-size: clamp(20px, 2.4vw, 36px); pointer-events: none; }
 .atlas-label { font-size: clamp(15px, 1.8vw, 29px); }
 .atlas-landmark { font-size: clamp(13px, 1.4vw, 22px); opacity: .9; }
-.atlas-region { font-size: 41px; stroke: var(--ink); stroke-width: .18em; text-anchor: middle; }
+.atlas-region { font-size: 28px; stroke: var(--ink); stroke-width: .18em; text-anchor: middle; }
 #worlds-view[data-compact="true"] :is(.atlas-region, .atlas-sea) { display: none; }
 .atlas-island-hit {
   min-width: var(--atlas-tap);

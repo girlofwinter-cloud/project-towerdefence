@@ -2071,3 +2071,7 @@ Sind Akt I und II echt geschafft, läuft auf dem ganzen Startbildschirm die Akt-
 
 ### 2026-12-22 · orchestrator · Tab-Icon lesbarer
 - Turm mit Laterne war bei 16 px ein Fleck; Tab-Icon jetzt nur die Laterne, dunkel auf Gold (Mensch 22.12.). Handy-Icon unverändert.
+
+### 2026-12-22 – Karte der Welten: Ortsnamen der Alten Welt
+- Namen nur noch für aufgedeckte Orte (bisher Karawanenrast), Schrift von 41 auf 28 Szene-Einheiten.
+- Branch `agent/welten-ortsnamen`; ein Test in `tests/worlds.test.js`, `npm test` 1349 grün, Screenshot geprüft.
