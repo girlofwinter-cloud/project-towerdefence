@@ -1932,3 +1932,7 @@ npm test: 1187 grün.
 ## 2026-12-22 · B-394 · Akt II so schwer wie Akt I (orchestrator)
 - Ergebnis: fertig, offen bis zum Spieltest (nicht gemergt), Branch agent/horden-formationen.
 - Entscheidungen: `NIGHTMARE.active: false` (Gold, Leben, Gegner, Wellenzahl wie Akt I); Werte bleiben für die spätere Extra-Herausforderung. Bestehende Albtraum-Tests schalten sie ein.
+
+## 2026-12-22 · Fix · e2e "Tageskarte: Serie zählt beim Laden" rot in der CI
+- Ursache: Kurzmeldung (2,5 s) war auf dem langsamen Runner schon gelöscht, bevor der Test las; im Spiel nichts geändert.
+- Fix: Test schreibt die Meldung beim Erscheinen mit und verlangt weiter genau "Tag 1 gezählt" (Mensch 22.12.).
