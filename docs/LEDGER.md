@@ -1981,3 +1981,8 @@ npm test: 1187 grün.
 - Codex-Porträts (freundlich, besorgt, jubelnd, mit Haarspange) als WebP ersetzen die Vektorbilder; Akt III bleibt Olivenhain.
 - Einstieg und Akt-II-e2e grün (8/8), Screenshots 1280 und 844 geprüft.
 - `npm test`: 1 Fehler schon auf main (Karawanenrast-Test erwartet noch "besorgt", #506 machte "freundlich" zum Standard).
+
+## 2026-12-22 · B-394, B-376, B-391 · Brief Albtraum mit Fluch je Karte
+- Ergebnis: fertig (nur Doku), Branch agent/brief-albtraum-fluch. Rolle: orchestrator, per /grillme.
+- Entscheidungen (Mensch): Haken statt Sterne und Bronze/Silber/Gold in Akt I und II; Albtraum nach dem ersten Sieg wählbar, mit Fluch je Karte; Medaille und Goldmedaille. B-376 und B-391 entfallen, weil es keine Sterne mehr gibt.
+- Offen: Freigabe zum Bau, Belohnung für Goldmedaillen, Flüche der übrigen Karten.
