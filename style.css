@@ -241,13 +241,11 @@ canvas#game.over-flag { cursor: pointer; } /* Maus über der Wellenfahne */
 #app[class*="nm-wood-"] .boss-bar.king .bb-crown { display: block; position: absolute; left: 5px; top: 3px; width: 34px; height: 30px; }
 #app[class*="nm-wood-"] .boss-bar.p2 .bb-skull circle { fill: var(--necro-glow-2); }
 @container (max-width: 160px) { #app[class*="nm-wood-"] .bb-pct { display: none; } #app[class*="nm-wood-"] .bb-track { right: 18px; } } /* zu schmal: Balken vor Zahl */
-/* Albtraum-Plakette rechts neben der HUD-Leiste (Lücke 12; main.js setzt left und blendet sie aus, wenn kein Platz ist) */
+/* Akt-II-Plakette rechts neben der HUD-Leiste (Lücke 12; main.js setzt left und blendet sie aus, wenn kein Platz ist) */
 #nm-plaque { position: absolute; z-index: 10; pointer-events: none; top: max(2px, calc((var(--fy) - 56px) / 2)); left: var(--nmp-left, 0px);
   width: 180px; height: 56px; box-sizing: border-box; }
 #nm-plaque[hidden] { display: none; }
-#nm-plaque .nmp-badge { position: absolute; left: 1px; top: -2px; width: 46px; height: 46px; }
-#nm-plaque .nmp-badge .badge { display: block; width: 46px; height: 46px; }
-#nm-plaque .nmp-title { position: absolute; left: 53px; top: 9px; font: 20px/24px var(--display); color: var(--cream);
+#nm-plaque .nmp-title { position: absolute; inset: 9px 0 auto; text-align: center; font: 20px/24px var(--display); color: var(--cream);
   text-shadow: -2px 0 var(--ink), 2px 0 var(--ink), 0 -2px var(--ink), 0 2px var(--ink); }
 /* Kompakt (Handy quer und hoch): nur Schädel und Balken, 32 hoch */
 @media (max-height: 519.98px) and (orientation: landscape), (max-width: 759.98px) {
@@ -666,12 +664,7 @@ body.mode-nightmare #menu-maps { background: linear-gradient(var(--night-card-a)
 #start-screen.shelf .start-head :is(.cos-open, .worlds-open, .start-back) { bottom: 14px; }
 
  /* wie im Albtraum */
-.bm-medal { position: absolute; left: -10px; top: -10px; z-index: 1; width: 30px; height: 30px; pointer-events: none; transition: transform .15s; }
 
-@media (prefers-reduced-motion: reduce) {
-  .bm-medal { transition: none; } 
-  
-}
 
 .badge-shadow { filter: drop-shadow(0 4px 0 rgba(30,15,5,.5)); }
 .badge-glow { filter: drop-shadow(0 4px 0 rgba(30,15,5,.5)) drop-shadow(0 0 24px rgba(255,212,90,.55)); }
@@ -710,12 +703,6 @@ body.mode-nightmare #menu-maps { background: linear-gradient(var(--night-card-a)
 :is(.sw, .sw-daily):disabled .knob { background: var(--stone-line); }
 :is(.sw, .sw-daily) > svg { position: absolute; left: 8px; top: 8px; width: 22px; height: 22px; z-index: 1; }
 :is(.sw, .sw-daily):focus-visible { outline: none; box-shadow: 0 0 0 3px var(--hl); }
-.cos-prog { padding: 10px 0 4px; display: flex; flex-direction: column; gap: 6px; }
-.cos-prog-text { font: 16px/1.2 var(--display); }
-.cos-bar { display: block; height: 18px; box-sizing: border-box; border: 2px solid var(--ink); border-radius: 9px; background: var(--ink); overflow: hidden; }
-.cos-bar > span { display: block; height: 100%; background: linear-gradient(90deg, var(--gold-btn-a), var(--gold-btn-b)); }
-.cos-medals { display: flex; justify-content: space-between; }
-.cos-medals > span { display: flex; flex-direction: column; align-items: center; gap: 2px; font: 11px/1.1 var(--font-body); color: var(--muted); }
 @media (prefers-reduced-motion: reduce) { :is(.sw, .sw-daily), :is(.sw, .sw-daily) .knob { transition: none; } }
 /* Vorschau rechts */
 .cos-preview { width: 612px; height: min(728px, 100%); flex: none; box-sizing: border-box; padding: 20px 24px; display: flex; flex-direction: column; gap: 14px;
@@ -753,15 +740,15 @@ body.mode-nightmare #menu-maps { background: linear-gradient(var(--night-card-a)
 .end-card { position: relative; width: 520px; max-width: calc(100vw - 56px); padding: 64px 24px 22px; border-radius: 22px; text-align: center; }
 .end-ribbon { position: absolute; left: -20px; top: -34px; width: calc(100% + 40px); height: auto; overflow: visible; }
 .end-ribbon text { font: 44px var(--display); }
-.end-stars { display: flex; justify-content: center; gap: 10px; margin: 0 0 8px; }
-.end-stars:empty { display: none; }
-.end-stars svg { animation: star-pop .35s ease-out both; } .end-stars svg:nth-child(2) { animation-delay: .15s; } .end-stars svg:nth-child(3) { animation-delay: .3s; }
-@keyframes star-pop { from { transform: scale(0); } 70% { transform: scale(1.2); } }
+.end-done { display: flex; justify-content: center; gap: 10px; margin: 0 0 8px; }
+.end-done:empty { display: none; }
+.end-done svg { animation: done-pop .35s ease-out both; }
+@keyframes done-pop { from { transform: scale(0); } 70% { transform: scale(1.2); } }
 #overlay-stats { font: 18px 'Trebuchet MS', sans-serif; color: #fff3d2; margin: 0 0 6px; }
 .end-card #overlay-progress { margin: 0; }
 .end-actions { display: flex; justify-content: center; gap: 12px; margin-top: 14px; }
 .end-actions .wbtn { min-height: 46px; font-size: 22px; padding: 0 22px; border-radius: 23px; }
-@media (prefers-reduced-motion: reduce) { .end-stars svg { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .end-done svg { animation: none; } }
 /* B-184/B-192: Albtraum-Sieg und -Niederlage (Bauvorlage Albtraum-Sieg), Lage in Fenster-px wie 1280x800 (--y0 verschiebt bei anderer Höhe):
    Medaille 200 bei (540, 28), Band 620 x 60 mit Zipfeln bei (330, 220), Plakette 560 breit bei (360, 268) im Holz der Karte */
 .end-rays, .end-badge, .end-sparks, .end-band-text, .end-tail, .end-keep { display: none; }
@@ -792,7 +779,7 @@ body.mode-nightmare #menu-maps { background: linear-gradient(var(--night-card-a)
 .end-sparks svg:nth-child(1) { left: 120px; top: -198px; } .end-sparks svg:nth-child(2) { left: 440px; top: -208px; animation-delay: .4s; }
 .end-sparks svg:nth-child(3) { left: 95px; top: -98px; animation-delay: .8s; } .end-sparks svg:nth-child(4) { left: 470px; top: -108px; animation-delay: 1.2s; }
 .end-sparks svg:nth-child(5) { left: 230px; top: -248px; animation-delay: 1.6s; } .end-sparks svg:nth-child(6) { left: 340px; top: -244px; animation-delay: 2s; }
-#overlay:is(.nightmare-win, .nightmare-lose) :is(#overlay-stats, #overlay-progress, .end-stars) { display: none; }
+#overlay:is(.nightmare-win, .nightmare-lose) :is(#overlay-stats, #overlay-progress, .end-done) { display: none; }
 .end-nm { display: flex; flex-direction: column; align-items: center; gap: 0; }
 .end-nm[hidden] { display: none; }
 #end-nm-title { margin: 0; font: 28px/32px var(--display); color: var(--cream); text-shadow: -2px 0 var(--ink), 2px 0 var(--ink), 0 -2px var(--ink), 0 2px var(--ink); }
@@ -841,7 +828,7 @@ body.mode-nightmare #menu-maps { background: linear-gradient(var(--night-card-a)
 @media (max-width: 759.98px), (max-height: 519.98px) {
   #overlay { position: fixed; z-index: 30; }
   .end-card { padding: 48px 16px 18px; } .end-ribbon text { font-size: 50px; }
-  .end-stars svg { width: 44px; height: 44px; }
+  .end-done svg { width: 44px; height: 44px; }
   .end-actions .wbtn { font-size: 19px; padding: 0 16px; }
 }
 
@@ -1140,7 +1127,6 @@ body.fs-gate #rotate-hint { display: grid; }
 
 #start-screen.shelf.nightmare .start-titles { background: linear-gradient(var(--night-card-a), var(--night-card-b)); }
 
- .bm-slot { display: block; }
 
 /* 740x360: Titelschild etwas schmaler, damit es den Umschalter nicht berührt */
 @media (orientation: landscape) and (max-height: 369.98px) { #start-screen.shelf .start-titles { padding: 0 12px; } #start-screen.shelf .start-title { font-size: 20px; } }
@@ -1235,9 +1221,8 @@ body.on-start:has(#start-screen.nightmare:not([hidden])) .top-buttons .rb { back
 .world-place.next .wp-tag { background: #ffd45a; color: var(--ink); }
 .world-place.st-locked .wp-tag { background: var(--paper-a); color: var(--ink); }
 .wp-name { display: flex; align-items: center; gap: 4px; }
-.wp-name .bm-medal { position: static; width: calc(20px * var(--w-k)); height: calc(20px * var(--w-k)); margin: -3px 0; }
-.wp-stars { display: flex; gap: max(1px, calc(2px * var(--w-k))); line-height: 0; }
-.world-place.st-locked .wp-stars { opacity: .45; }
+.wp-done { display: flex; gap: max(1px, calc(2px * var(--w-k))); line-height: 0; }
+.world-place.st-locked .wp-done { opacity: .45; }
 .wp-lockbox { position: absolute; left: 50%; width: max(24px, calc(26px * var(--w-k))); transform: translateX(-50%); pointer-events: none; line-height: 0; }
 .wp-lockbox svg { width: 100%; height: auto; }
 
@@ -1264,21 +1249,18 @@ body.on-start:has(#start-screen.nightmare:not([hidden])) .top-buttons .rb { back
 #start-screen:is([data-size="quer"], [data-size="klein"]) :is(.cos-open, .worlds-open) { width: var(--w-rb); padding: 0; }
 #start-screen:is([data-size="quer"], [data-size="klein"]) :is(.cos-open, .worlds-open) .wt { display: none; }
 /* Anzeigen (Medaillen, Tagesserie) sitzen in der unteren Leiste: flach eingelassen ins Holz, ohne Rahmen und Haken. */
-#start-screen .wb-go :is(.world-nm, .world-daily) { display: flex; align-items: center; gap: 5px; height: calc(var(--w-btn) - 10px); box-sizing: border-box; margin: 0; padding: 0 10px 0 6px;
+#start-screen .wb-go .world-daily { display: flex; align-items: center; gap: 5px; height: calc(var(--w-btn) - 10px); box-sizing: border-box; margin: 0; padding: 0 10px 0 6px;
   border: 0; border-radius: 999px; background: rgba(60, 30, 10, .28); box-shadow: inset 0 2px 3px rgba(40, 20, 5, .35); font: 700 15px/1 var(--display); color: var(--cream); text-shadow: 0 1px 0 var(--ink); white-space: nowrap; cursor: default; user-select: none; }
 #start-screen .wb-go .world-daily { min-height: 44px; min-width: 44px; justify-content: center; pointer-events: auto; cursor: pointer; font: inherit; font: 700 15px/1 var(--display); }
 #start-screen .wb-go .world-daily .dc-chip-n { font-size: 17px; color: var(--gold-btn-a); }
-#start-screen .wb-go :is(.world-nm, .world-daily) svg { width: 22px; height: 22px; flex: none; }
-#start-screen .wb-go .world-nm[hidden] { display: none; }
+#start-screen .wb-go .world-daily svg { width: 22px; height: 22px; flex: none; }
 /* Chip der Tagesserie: Serie und Siegelstand getrennt, leeres Siegel auf Holz sichtbar */
 #start-screen .wb-go .world-daily .badge { width: 24px; height: 24px; }
 #start-screen .wb-go .world-daily .seal.empty path { stroke: var(--cream); }
 #start-screen .wb-go .world-daily .dc-chip-sep { width: 2px; height: 22px; background: rgba(255, 243, 210, .45); }
 /* Handy quer (Leiste voll): Anzeigen bleiben oben rechts, flach und halbdurchsichtig, nur Siegel und Zahl */
-#start-screen:is([data-size="quer"], [data-size="klein"]) .wb-go :is(.world-nm, .world-daily) { position: fixed; top: var(--w-pad); height: 34px; padding: 0 8px 0 5px; font-size: 14px; background: rgba(30, 20, 14, .55); box-shadow: none; }
+#start-screen:is([data-size="quer"], [data-size="klein"]) .wb-go .world-daily { position: fixed; top: var(--w-pad); height: 34px; padding: 0 8px 0 5px; font-size: 14px; background: rgba(30, 20, 14, .55); box-shadow: none; }
 #start-screen:is([data-size="quer"], [data-size="klein"]) .wb-go .world-daily { right: var(--w-pad); min-height: 44px; height: 44px; }
-#start-screen:is([data-size="quer"], [data-size="klein"]) .wb-go .world-nm { right: calc(var(--w-pad) + 128px); top: calc(var(--w-pad) + 5px); } /* links neben dem Serien-Chip */
-#start-screen.on-atlas:is([data-size="quer"], [data-size="klein"]) .wb-go .world-nm { visibility: hidden; }
 #start-screen:is([data-size="quer"], [data-size="klein"], .stacked-bar) .wb-go .dc-chip-u { display: none; }
 .world-banner { position: absolute; left: 50%; top: var(--w-pad); transform: translateX(-50%); margin: 0; height: var(--w-ribbon); box-sizing: border-box; display: flex; align-items: center;
   padding: 0 calc(18px * var(--w-k)); border: 3px solid var(--ink); border-radius: 8px; background: linear-gradient(#e0553f, #a82a1e); box-shadow: 0 3px 0 rgba(30,15,5,.45);
@@ -1299,12 +1281,6 @@ body.on-start:has(#start-screen.nightmare:not([hidden])) .top-buttons .rb { back
 #world-card .book-rating { display: inline-flex; gap: 4px; line-height: 0; }
 #world-card .wc-line { font-size: 15px; line-height: 1.38; color: var(--paper-text); }
 #world-card .wc-facts { margin-top: 4px; font-size: 13px; line-height: 1.3; color: var(--paper-text); opacity: .85; }
-#world-card .wc-goals { list-style: none; margin: 8px 0 0; padding: 0; font: 13px/1.3 var(--font-body); color: var(--paper-text); }
-#world-card .wc-goals + .wc-goals { margin-top: 4px; }
-#world-card .wc-goals li { display: flex; align-items: center; gap: 6px; }
-#world-card .wc-goals .wc-stars { display: inline-flex; flex: none; width: 36px; line-height: 0; }
-#world-card .wc-goals svg { flex: none; }
-#world-card .wc-goals .goal-ok { width: 13px; height: 13px; color: var(--ink); }
 #world-card .xmas-ribbon { position: relative; left: 0; top: 0; transform: none; width: 100%; max-width: 280px; height: 40px; margin: 8px auto 0; }
 #world-card .wc-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 14px; }
 #world-card .wc-actions .wbtn { height: 54px; padding: 0 20px; gap: 8px; border-radius: 999px; font-size: 20px; }
@@ -1316,8 +1292,7 @@ body.on-start:has(#start-screen.nightmare:not([hidden])) .top-buttons .rb { back
 :is([data-size="quer"], [data-size="klein"]) #world-card .book-name { font-size: 22px; }
 :is([data-size="quer"], [data-size="klein"]) #world-card :is(.wc-sub, .wc-state) { font-size: 12px; }
 :is(#start-screen[data-size="quer"], #start-screen[data-size="klein"]) #world-card :is(.wc-sub, .wc-line) { display: none; }
-:is(#start-screen[data-size="quer"], #start-screen[data-size="klein"]) #world-card .wc-goals { margin-top: 2px; font-size: 11.5px; line-height: 1.2; }
-:is([data-size="quer"], [data-size="klein"]) #world-card .wc-state { margin: 4px 0; }
+:is([data-size="quer"], [data-size="klein"]) #world-card .wc-state { margin: 4px 0; padding-right: 44px; } /* Platz neben dem Schließen-Knopf */
 :is([data-size="quer"], [data-size="klein"]) #world-card .wc-line { font-size: 12.5px; }
 :is([data-size="quer"], [data-size="klein"]) #world-card .wc-facts { font-size: 11.5px; }
 :is([data-size="quer"], [data-size="klein"]) #world-card .wc-actions { margin-top: 8px; gap: 6px; }
@@ -1355,13 +1330,12 @@ body.on-start .help-pop { top: auto; right: auto; left: 0; bottom: 58px; }
 .act2 .world-place.ev .wp-plate { background: linear-gradient(#5e4e66, #30263a); }
 .act2 .world-place.st-locked .wp-plate { background: linear-gradient(#2c2640, #1c1830); }
 .act2 .world-place.st-locked .wp-tag { background: #3b2f4a; color: var(--cream); }
-.act2 .world-place.st-locked .wp-stars { opacity: .6; }
+.act2 .world-place.st-locked .wp-done { opacity: .6; }
 .act2 #world-card { background: linear-gradient(#3b2f4a, #33283f); color: var(--cream); }
 .act2 #world-card .book-name { color: var(--cream); }
-.act2 #world-card :is(.wc-line, .wc-facts, .wc-goals) { color: #e6d8f0; }
-.act2 #world-card .wc-goals .goal-ok { color: var(--cream); }
+.act2 #world-card :is(.wc-line, .wc-facts) { color: #e6d8f0; }
 /* Handy: verdeckte Orte in Akt II ohne leere Abzeichen-Reihe, sonst stoßen die Schilder aneinander */
-:is(#start-screen[data-size="quer"], #start-screen[data-size="klein"]).act2 .world-place.st-locked .wp-stars { display: none; }
+:is(#start-screen[data-size="quer"], #start-screen[data-size="klein"]).act2 .world-place.st-locked .wp-done { display: none; }
 
 /* B-311d: Story-Tafel über der Weltkarte (Ebene fängt Klicks ab, kein Abdunkeln) und „Geschichte lesen“ */
 #world-story { position: fixed; inset: 0; z-index: 30; background: rgba(30, 15, 5, .45); animation: alva-fade .22s ease-out both; }
@@ -1695,13 +1669,12 @@ body.tut-aktiv #message { display: none; }
   border: 3px solid var(--ink); border-top: 0; border-left: 0; background: var(--paper-a); }
 @keyframes wp-bob { 0%, 100% { translate: 0 0; } 50% { translate: 0 -4px; } }
 #start-screen:is([data-size="quer"], [data-size="klein"]) .wp-bubble { display: none; }
-.wp-ring.collect { border-width: max(2px, calc(2px * var(--w-k))); border-color: var(--cream); opacity: .6; animation: world-pulse 2.4s ease-in-out infinite; }
 #start-screen:is([data-size="quer"], [data-size="klein"]) .world-place:not(.next, .ty-special, .ty-event) .wp-name { display: none; }
 #start-screen:is([data-size="quer"], [data-size="klein"]) .world-place:not(.ty-special, .ty-event) .wp-tag { display: none; }
 .world-place.site-geschafft .wp-plate { background: linear-gradient(var(--paper-a), var(--paper-b)); }
 .world-place.ev.site-geschafft .wp-plate { background: linear-gradient(#e8604e, #a82a1e); } /* Event-Schild bleibt rot, sonst steht helle Schrift auf Papier */
 .act2 .world-place.site-geschafft .wp-plate { background: linear-gradient(#5e4e66, #30263a); }
-@media (prefers-reduced-motion: reduce) { .wp-bubble, .wp-ring.collect { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .wp-bubble { animation: none; } }
 /* B-381b: Die Leiste nimmt unten Platz; Handy-Tafel etwas dichter, damit sie ohne Scrollen über der Leiste passt */
 #start-screen:is([data-size="quer"], [data-size="klein"]) #world-card { padding: 4px 12px; }
 #start-screen:is([data-size="quer"], [data-size="klein"]) #world-card .wc-state { margin: 1px 0; }

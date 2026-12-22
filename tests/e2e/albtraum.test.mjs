@@ -1,4 +1,4 @@
-// Browser-Test B-184: Albtraum-Optik (Weltkarte Akt II mit Abzeichen, Gold-Anzeige im HUD, Siegbildschirm).
+// Browser-Test B-184: Albtraum-Optik (Weltkarte Akt II, dazu die ruhenden Anzeigen des späteren Albtraums: Gold-Anzeige, Siegbildschirm).
 // Ausführen: npm run test:e2e   (braucht Playwright)
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
@@ -6,7 +6,7 @@ import { createRequire } from 'node:module';
 import { createServer } from '../../scripts/serve.mjs';
 import { PROGRESS_KEY, MAX_WAVES } from '../../src/config.js';
 import { MAP_ORDER, NIGHTMARE_MAP_ORDER } from '../../src/progress.js';
-import { openIsland, selectMap, openSheet } from './tile.mjs';
+import { openIsland, selectMap, openSheet, wakeAlbtraum } from './tile.mjs';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
@@ -19,7 +19,7 @@ before(async () => {
 });
 after(async () => { await browser?.close(); server?.close(); });
 
-// Alle Karten mit drei Sternen, erste Karte Gold, zweite Silber, Rest ohne Abzeichen
+// Alter Spielstand: alle Karten mit drei Sternen, zweite Karte Silber, letzte ohne, sonst Gold
 const [M0, M1] = MAP_ORDER;
 const LAST = NIGHTMARE_MAP_ORDER.at(-1); // B-266: letzte Karte mit Albtraum (seit B-277 der Ring)
 const PROGRESS = {
@@ -27,13 +27,14 @@ const PROGRESS = {
   actTwoSeen: true,
   nightmare: Object.fromEntries(NIGHTMARE_MAP_ORDER.slice(0, -1).map((id, i) => [id, { bestWave: MAX_WAVES, badge: i === 1 ? 2 : 3 }])),
 };
-async function open(viewport) {
+async function open(viewport, wake = true) {
   const ctx = await browser.newContext({ viewport, reducedMotion: 'reduce' });
   await ctx.addInitScript(([k, v]) => { if (!sessionStorage.getItem('seeded')) { localStorage.setItem(k, v); sessionStorage.setItem('seeded', '1'); } }, [PROGRESS_KEY, JSON.stringify(PROGRESS)]);
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto(url);
+  if (wake) await wakeAlbtraum(page);
   await openIsland(page);
   await page.click(AKT2); // B-311c: Akt II = Albtraum-Karte
   return { ctx, page, errors };
@@ -48,20 +49,19 @@ const startNm = async (page, id) => {
 };
 const overlap = (a, b) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
 
-test('B-184 1280x800: Umschalter, Abzeichen, Albtraum-Start und Gold-Chip in Sollgröße, Sieg mit Medaille', async () => {
+test('B-184 1280x800: Umschalter, Haken, Albtraum-Start und Gold-Chip in Sollgröße, Sieg mit Medaille', async () => {
   const { ctx, page, errors } = await open({ width: 1280, height: 800 });
   assert.match(await page.locator('#start-screen').getAttribute('class'), /act2/);
   assert.equal(await page.locator(AKT2).getAttribute('aria-checked'), 'true');
-  assert.equal(await page.locator('.badge-count').getAttribute('aria-label'), `Abzeichen ${(NIGHTMARE_MAP_ORDER.length - 1) * 3 - 1} / 30`); // B-326: 10 Karten mit Albtraum
+  assert.equal(await page.locator('.badge-count').getAttribute('aria-label'), '8 von 8 Orten geschafft');
   for (const b of await page.locator('.world-acts button').all()) { const r = await b.boundingBox(); assert.ok(r.width >= 44 && r.height >= 44); }
   const onIsland = NIGHTMARE_MAP_ORDER.filter((id) => !['xmas', 'race', 'manta'].includes(id)).length; // Bonuskarten stehen auf der Weltkarte
   assert.equal(await page.locator('.world-place:not(.st-locked)').count(), onIsland, 'jeder Albtraum offen');
-  assert.equal(await page.locator('.world-place:not(.st-locked) .wp-stars svg').count(), onIsland * 3, 'je Ort drei Abzeichen');
+  assert.equal(await page.locator('.world-place:not(.st-locked) .wp-done .is-done').count(), onIsland, 'je Ort ein Haken');
   assert.ok(await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight), 'kein Scrollen');
-  // B-253: die Bedingungen der Abzeichen stehen als Ziele in der Ort-Tafel (auch auf Touch lesbar)
   await selectMap(page, M0);
-  assert.equal(await page.locator('.wc-goals-badges li').count(), 3, 'drei Abzeichen-Ziele');
-  assert.match(await page.locator('.wc-goals-badges').innerText(), /ohne Fähigkeiten/);
+  assert.match(await page.locator('#world-card').innerText(), /Geschafft · Beste Welle/);
+  assert.doesNotMatch(await page.locator('#world-card').innerText(), /Albtraum|Bronze|Silber/);
   // Albtraum auf der letzten Karte (ohne Abzeichen): Gold-Chip rechts der Leben, ohne Überlappung
   await startNm(page, LAST);
   await page.waitForSelector('#start-screen', { state: 'hidden' });
@@ -78,7 +78,7 @@ test('B-184 1280x800: Umschalter, Abzeichen, Albtraum-Start und Gold-Chip in Sol
   assert.ok(medal.y >= 0, 'Medaille im Fenster');
   assert.equal(await page.locator('#overlay-title').textContent(), 'Albtraum besiegt!');
   assert.match(await page.locator('#end-nm-title').textContent(), /Gold-Abzeichen$/);
-  assert.match(await page.locator('#end-reward').textContent(), /Neue Belohnung freigeschaltet: Albtraum-Look/);
+  assert.match(await page.locator('#end-reward').textContent(), /Neue Belohnung freigeschaltet: Nacht-Look/);
   for (const id of ['#restart', '#to-maps']) assert.ok((await box(page, id)).height >= 46);
   assert.deepEqual(errors, []);
   await ctx.close();
@@ -133,6 +133,7 @@ async function openTest(viewport) {
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto(`${url}?test`);
+  await wakeAlbtraum(page);
   await page.waitForSelector('body.test-mode');
   return { ctx, page, errors };
 }
@@ -164,14 +165,14 @@ test('B-193 1280x800: Wiese im Albtraum mit Moos-Holz und Deko, Gold verpasst oh
   await ctx.close();
 });
 
-test('B-193 1920x1080: Albtraum-Plakette 180 x 56 neben dem HUD, Boss-Leiste mit Prozentzahl und Krone', async () => {
+test('B-193 1920x1080: Akt-II-Plakette 180 x 56 neben dem HUD, Boss-Leiste mit Prozentzahl und Krone', async () => {
   const { ctx, page, errors } = await openTest({ width: 1920, height: 1080 });
   await page.selectOption('#map-select', 'graveyard:nightmare');
   await page.waitForSelector('#nm-plaque:not([hidden])');
   const plq = await box(page, '#nm-plaque');
   assert.deepEqual([Math.round(plq.width), Math.round(plq.height)], [180, 56]);
   for (const sel of ['#gold-goal', '#hud-bar', '.top-buttons']) assert.equal(overlap(plq, await box(page, sel)), false, `überlappt ${sel} nicht`);
-  assert.match(await page.locator('#nm-plaque').getAttribute('aria-label'), /^Albtraum-Modus, bestes Abzeichen /);
+  assert.equal(await page.locator('#nm-plaque .nmp-title').textContent(), 'Akt II');
   // Eisenbänder (Nachtfriedhof) liegen auf den Trennern
   const straps = await page.evaluate(() => {
     const seps = [...document.querySelectorAll('#hud-bar > .sep')].map((s) => { const r = s.getBoundingClientRect(); return r.left + r.width / 2; });
@@ -331,3 +332,30 @@ test('Home-Knopf im Albtraum-Spiel: öffnet die Weltkarte in Akt II, „Zurück 
   assert.deepEqual(errors, []);
   await ctx.close();
 });
+
+// ---------- B-394: Akt II im echten Spiel: Haken statt Abzeichen ----------
+for (const viewport of [{ width: 1280, height: 800 }, { width: 844, height: 390 }, { width: 667, height: 375 }]) {
+  test(`B-394 ${viewport.width}x${viewport.height}: Akt II ohne Gold-Bedingung, Sieg mit Haken wie in Akt I, Niederlage ohne`, async () => {
+    const { ctx, page, errors } = await open(viewport, false);
+    for (const status of ['won', 'lost']) {
+      await startNm(page, M1);
+      await page.waitForSelector('#start-screen', { state: 'hidden' });
+      assert.equal(await page.evaluate(() => window.__game().mode), 'nightmare');
+      assert.equal(await page.isVisible('#gold-goal'), false, 'keine Gold-Bedingung');
+      await page.evaluate(([w, s]) => { Object.assign(window.__game(), { wave: w, status: s }); }, [MAX_WAVES, status]);
+      await page.waitForSelector('#overlay:not([hidden]) .end-card');
+      assert.equal(await page.locator('#overlay-title').textContent(), status === 'won' ? 'Gewonnen!' : 'Verloren');
+      assert.equal(await page.locator('#end-done .is-done').count(), status === 'won' ? 1 : 0);
+      assert.equal(await page.isVisible('#end-badge'), false, 'keine Medaille');
+      assert.doesNotMatch(await page.locator('#overlay').innerText(), /Albtraum|Abzeichen|Bronze|Silber/);
+      const card = await box(page, '.end-card');
+      assert.ok(card.y >= 0 && card.y + card.height <= viewport.height, 'Plakette im Fenster');
+      await page.click('#to-maps');
+      await page.click(AKT2);
+    }
+    const saved = await page.evaluate((k) => JSON.parse(localStorage.getItem(k)).nightmare, PROGRESS_KEY);
+    assert.equal(saved[M1].badge, 2, 'altes Abzeichen bleibt gespeichert, kein neues');
+    assert.deepEqual(errors, []);
+    await ctx.close();
+  });
+}

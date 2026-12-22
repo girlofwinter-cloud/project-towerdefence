@@ -84,10 +84,10 @@ test('Wiese: Nekromantin beschwört Skelette ohne Grabhügel', () => {
   assert.ok(s.enemies.includes(necro));
 });
 
-test('Wiese: Sterne nach 12 Wellen, Akt II bleibt gesperrt, alte Spielstände laden', () => {
+test('Wiese: geschafft nach 12 Wellen, Akt II bleibt gesperrt, alte Spielstände laden', () => {
   const p = emptyProgress();
   recordResult(p, { mapId: 'meadow', status: 'won', wave: LAST, lives: 10 });
-  assert.equal(mapProgress(p, 'meadow').stars, 3);
+  assert.equal(mapProgress(p, 'meadow').stars, 1);
   assert.equal(isNightmareUnlocked(p, 'meadow'), false);
   assert.match(mapCards(p)[0].line, new RegExp(`Welle ${LAST} / ${LAST}`));
 
@@ -95,5 +95,5 @@ test('Wiese: Sterne nach 12 Wellen, Akt II bleibt gesperrt, alte Spielstände la
   assert.equal(mapProgress(old, 'meadow').bestWave, 17);
   const card = mapCards(old)[0];
   assert.equal(card.line, `Beste Welle ${LAST} / ${LAST}`);
-  assert.match(resultLines(old, 'meadow', {})[0], new RegExp(`Welle ${LAST} `));
+  assert.match(resultLines(old, 'meadow', {})[0], new RegExp(`Welle ${LAST}$`));
 });

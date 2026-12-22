@@ -232,7 +232,7 @@ test('Akt II: alte Abzeichen öffnen die Route und Bonusorte, letzte Welle ohne 
 
 test('B-311c Tastatur: Pfeile wählen den Ort, Enter öffnet die Tafel und startet; Wahl bleibt nach Neuladen', async () => {
   const { ctx, page, errors } = await open(undefined, TWO_STARS, {}, { card: false });
-  assert.match(await page.locator(place(M0)).getAttribute('aria-label'), /2 (von 3 )?Sterne/);
+  assert.match(await page.locator(place(M0)).getAttribute('aria-label'), /, geschafft/);
   assert.equal(await current(page), M1);
   await page.keyboard.press('ArrowUp');
   assert.equal(await current(page), M0);
@@ -279,14 +279,14 @@ test('B-311c reduced motion: Ring am nächsten Ort pulsiert nicht, Effektebene s
   await ctx.close();
 });
 
-test('C5 Spielende: Sieg zeigt Plakette mit Sternen, "Karten" öffnet die Kartenwahl, Esc zurück, Wahl startet neu', async () => {
+test('C5 Spielende: Sieg zeigt Plakette mit Haken, "Karten" öffnet die Kartenwahl, Esc zurück, Wahl startet neu', async () => {
   const { ctx, page, errors } = await open();
   await enterGame(page);
   await page.evaluate(([lives, wave]) => { const s = window.__game(); s.lives = lives; s.wave = wave; s.status = 'won'; }, [START_LIVES, MAX_WAVES]);
   await page.waitForSelector('#overlay:not([hidden]) .end-card');
   assert.equal(await page.locator('#overlay-title').textContent(), 'Gewonnen!');
-  assert.equal(await page.locator('#end-stars svg').count(), 3);
-  assert.equal(await page.locator('#end-stars').getAttribute('aria-label'), '3 von 3 Sternen');
+  assert.equal(await page.locator('#end-done .is-done').count(), 1);
+  assert.equal(await page.locator('#end-done').getAttribute('aria-label'), 'Geschafft');
   assert.equal(await page.locator('#to-maps').isVisible(), true);
   await page.locator('#to-maps').click();
   await page.waitForSelector('#start-screen:not([hidden])');
@@ -306,13 +306,13 @@ test('C5 Spielende: Sieg zeigt Plakette mit Sternen, "Karten" öffnet die Karten
   await ctx.close();
 });
 
-test('C5 Spielende: Niederlage ohne Sterne, Neustart (Enter auf dem Knopf) beginnt neu', async () => {
+test('C5 Spielende: Niederlage ohne Haken, Neustart (Enter auf dem Knopf) beginnt neu', async () => {
   const { ctx, page, errors } = await open({ width: 390, height: 844 });
   await enterGame(page);
   await page.evaluate(() => { window.__game().status = 'lost'; });
   await page.waitForSelector('#overlay:not([hidden]) .end-card');
   assert.equal(await page.locator('#overlay-title').textContent(), 'Verloren');
-  assert.equal(await page.locator('#end-stars svg').count(), 0);
+  assert.equal(await page.locator('#end-done svg').count(), 0);
   const card = await page.locator('.end-card').boundingBox();
   assert.ok(card.x >= 0 && card.x + card.width <= 390, 'Plakette passt aufs Handy');
   await page.locator('#restart').focus();
@@ -332,7 +332,7 @@ test('C5 Testseite (?test): kein Startbild, direkt im Spiel', async () => {
   await ctx.close();
 });
 
-test('Story-Tafel: Klick in die Sprachbox lässt sie offen, Klick daneben schließt; Sterne-Ziel nennt die Welle', async () => {
+test('Story-Tafel: Klick in die Sprachbox lässt sie offen, Klick daneben schließt', async () => {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
   const page = await ctx.newPage();
   await page.goto(`${url}?geschichte`);

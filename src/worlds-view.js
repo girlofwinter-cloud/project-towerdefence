@@ -1,6 +1,6 @@
 // Ansichtsdaten des Atlas und gemeinsames Weiterspielen für Insel und Atlas.
 import { CONTINUE_LABEL, OLD_WORLD_ISLAND, WORLD_LEVELS, WORLDS_ATLAS } from './config.js';
-import { canEnterActTwo, hasNightmareWin, mapProgress, nightmareProgress, nightmareRoute, routeStars } from './progress.js';
+import { canEnterActTwo, hasNightmareWin, isMapWon, nightmareRoute, routeWins } from './progress.js';
 import { continueTarget, siteStates, worldView } from './world-view.js';
 
 const { worlds: atlasWorlds } = WORLDS_ATLAS;
@@ -10,7 +10,7 @@ function availableWorlds(progress, allOpen, worlds) {
   const night = nightmareRoute(home.route);
   const completedNight = night.length > 0 && night.every(({ map }) => hasNightmareWin(progress, map));
   return [home, ...others.filter(({ route }) => route.length > 0
-    && (allOpen || completedNight || route.some(({ map }) => map === progress.lastMap || mapProgress(progress, map).stars > 0)))];
+    && (allOpen || completedNight || route.some(({ map }) => map === progress.lastMap || isMapWon(progress, map))))];
 }
 
 export function campaignStart(progress, { map, act, allOpen = false, worlds = atlasWorlds }) {
@@ -26,10 +26,7 @@ export function campaignTarget(progress, { allOpen = false, worlds = atlasWorlds
   const targets = availableWorlds(progress, allOpen, worlds).flatMap(({ id, acts, route }) =>
     acts.filter((act) => act !== 2 || canEnterActTwo(progress, allOpen)).map((act) =>
       ({ ...continueTarget(progress, { allOpen, act, route }), world: id, act })));
-  const rank = ({ map, act }) => act === 2 ? Math.max(1, nightmareProgress(progress, map).badge) : mapProgress(progress, map).stars;
-  const collect = targets.filter(({ mode }) => mode === 'collect')
-    .reduce((best, target) => !best || rank(target) < rank(best) ? target : best, null);
-  return targets.find(({ mode }) => mode === 'next') ?? collect
+  return targets.find(({ mode }) => mode === 'next')
     ?? { map: null, mode: 'pick', label: CONTINUE_LABEL.pick };
 }
 
@@ -47,7 +44,7 @@ export function worldsView(progress, { act = 1, allOpen = false, preview = false
     night: presented.act === 2, discovered, target,
     seals: worlds.map((world) => ({
       ...world,
-      stars: routeStars(progress, world.route),
+      wins: routeWins(progress, world.route), // Siegel zählen auch in Akt II die Siege aus Akt I
       open: available.includes(world),
       visitable: world === oldWorld ? discovered : available.includes(world),
       fog: world === oldWorld && !discovered,
