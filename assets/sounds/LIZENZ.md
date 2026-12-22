@@ -68,7 +68,6 @@ Laut OpenGameArt-Seite (veröffentlicht am 26.08.2018): „My CC0 track availabl
 | Datei | Einsatz | Titel | Autor | Quelle | Lizenz | Bearbeitung |
 |---|---|---|---|---|---|---|
 | ../music/music-bards-tale.m4a | Weltkarten-Menü (normal) | Medieval: The Bard’s Tale | RandomMind | https://opengameart.org/content/medieval-the-bards-tale | CC0 | Vollversion The_Bards_Tale.mp3 als AAC (.m4a, Stereo, 96 kbit/s) |
-| ../music/music-harvest-season.m4a | Vorrat für später | Medieval: Harvest Season | RandomMind | https://opengameart.org/content/medieval-harvest-season | CC0 | harvestseason.mp3 als AAC (.m4a, Stereo, 80 kbit/s) |
 
 ## Musik je Welt (B-118)
 
@@ -138,3 +137,11 @@ Titel vom Menschen auf OpenGameArt gewählt und geladen; CC0 vom Menschen bestä
 |---|---|---|---|---|---|---|
 | ../music/music-coast.m4a | Küstenwache | Pirate Adventure | Eldritch Grim | https://opengameart.org/content/pirate-adventure | CC0 | pirate_adventure.wav (10,9 MB, 62 s) nach AAC (.m4a, 80 kbit/s); RMS 0,21, Lautstärke `SOUND.music.byMap.coast.gain` (1) |
 | ../music/music-xmas.m4a | Weihnachtsdorf | Wintery Loop | Emma_MA (OpenGameArt) | https://opengameart.org/content/wintery-loop | CC0 / Public Domain (Seite geprüft vom Menschen 08.12.; veröffentlicht 07.01.2017, keine Namensnennung nötig) | wintery loop.wav (7,8 MB, 44 s, 44,1 kHz Stereo) nach AAC (.m4a, 96 kbit/s); RMS 0,144, Lautstärke `SOUND.music.byMap.xmas.gain` (1,4) |
+
+## Akt III: Die Alte Welt
+
+Vom Menschen am 22.12.2026 auf Pixabay gewählt und geladen. Nicht CC0, sondern Pixabay Content License (https://pixabay.com/service/license-summary/): Nutzung im Spiel ohne Namensnennung, keine Weitergabe der Datei für sich allein. Auf Pixabay ist der Titel mit dem Roboter-Symbol (KI-erzeugt) markiert.
+
+| Datei | Einsatz | Titel | Autor | Quelle | Lizenz | Bearbeitung |
+|---|---|---|---|---|---|---|
+| ../music/music-akt3.m4a | Karawanenrast und Insel Die Alte Welt | Ancient greek inspired folk | Moonpub | Pixabay, Nr. 621132 (Download des Menschen) | Pixabay Content License | moonpub-ancient-greek-inspired-folk-621132.mp3 (256 kbit/s, 82 s) nach AAC (.m4a, 96 kbit/s); RMS 0,192, Lautstärke `SOUND.music.byMap.caravan.gain` (0,5) |

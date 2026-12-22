@@ -337,19 +337,20 @@ export function pickMusicUrl(mapId, failed = [], cfg = SOUND.music, mode = 'norm
   const eventUrl = event && cfg.eventMap != null && menu === 'normal' ? musicUrl(cfg, cfg.eventMap) : null;
   const normalMenu = menu === 'normal' ? menuTrackUrl(cfg, cfg.menuTrack ?? null) : null;
   const nmMenu = menu === 'nightmare' ? menuTrackUrl(cfg) : null;
+  const oldMenu = menu === 'alte-welt' && cfg.oldWorldMap != null ? musicUrl(cfg, cfg.oldWorldMap) : null;
   const nm = mode === 'nightmare' ? nightmareMusicUrl(cfg, mapId) : null;
-  for (const url of [normalMenu, nmMenu, eventUrl, nm, musicUrl(cfg, mapId), musicUrl(cfg)]) if (url && !bad.has(url)) return url;
+  for (const url of [normalMenu, nmMenu, oldMenu, eventUrl, nm, musicUrl(cfg, mapId), musicUrl(cfg)]) if (url && !bad.has(url)) return url;
   return null;
 }
 
 // Ziel-Lautstärke der Musik: aus bei Ton aus und nach Sieg/Niederlage, bei Pause leiser.
 // B-118: url = laufender Titel, dessen Faktor (musicGainFactor) auf gain wirkt.
 // B-188: volume = Musik-Schieber (0..1, fehlt -> 100 %), wirkt über volumeGain.
-// B-284: menu 'nightmare' oder 'normal' (Startbildschirm offen) -> volle Lautstärke unabhängig von Spielstatus
+// B-284: menu 'nightmare', 'normal' oder 'alte-welt' (Startbildschirm offen) -> volle Lautstärke unabhängig von Spielstatus
 // und Pause (Ton aus und Schieber wirken weiter).
 export function musicLevel({ soundOn, status, paused, url, volume, menu = null }, cfg = SOUND.music) {
   if (!soundOn) return 0;
-  const inMenu = menu === 'nightmare' || menu === 'normal';
+  const inMenu = menu === 'nightmare' || menu === 'normal' || menu === 'alte-welt';
   if (!inMenu && status !== 'playing') return 0;
   const gain = cfg.gain * musicGainFactor(url, cfg) * volumeGain(volume);
   return paused && !inMenu ? gain * cfg.pausedFactor : gain;

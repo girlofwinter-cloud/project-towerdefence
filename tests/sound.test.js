@@ -1773,3 +1773,10 @@ test('Event-Musik: im Weihnachtsfenster dient der Weihnachtstitel als Rückfall 
   assert.equal(pickMusicUrl('xmas', [], M, 'normal', null, true), xmas);
   assert.equal(pickMusicUrl('ice', [], M, 'normal', 'nightmare', true), `${M.base}music-nightmare-twin.m4a`);
 });
+
+test('Akt III: Insel Die Alte Welt und Karawanenrast spielen denselben Titel, auch nach Sieg im Menü hörbar', () => {
+  const url = musicUrl(SOUND.music, 'caravan');
+  assert.ok(url.endsWith('music-akt3.m4a'));
+  assert.equal(pickMusicUrl('meadow', [], SOUND.music, 'normal', 'alte-welt'), url);
+  assert.ok(musicLevel({ soundOn: true, status: 'won', paused: false, url, menu: 'alte-welt' }) > 0);
+});
