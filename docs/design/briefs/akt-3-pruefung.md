@@ -30,7 +30,7 @@ Jedes Wesen kommt auf seiner Karte neu dazu und bleibt danach dabei. Fähigkeite
 | Panzer-Troll | Golem |
 
 ## Aus Akt I übernommen (Mensch 23.12.)
-Panzerkäfer, Fledermaus, Glutling, Irrlicht, unverändert. Nicht: Skelette (Mensch 23.12.; beim Einbau braucht die Karawanenrast einen anderen Schwerpunkt). Offen: Schildträger, Schamane, Magier, Klagegeist, Totengräber.
+Panzerkäfer, Fledermaus, Glutling, Irrlicht, unverändert. Nicht: Skelette (Mensch 23.12.; beim Einbau braucht die Karawanenrast einen anderen Schwerpunkt). Keine Goblin-Figuren in Akt III: Amazone statt Schildträger, Heilpriesterin statt Schamane, Orakel-Priester statt Magier (gleiche Werte). Offen: Klagegeist, Totengräber.
 
 ## Nicht dazu
 Neue Türme. Skelettkrieger und Zentaur als eigene Gegner mit Fähigkeit bleiben Ideen. Laternen auf der Karawanenrast (am 23.12. entfernt).
