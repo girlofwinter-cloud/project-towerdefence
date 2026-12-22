@@ -14,10 +14,10 @@ Du bist der **Orchestrator**, allein und ohne Menschen. Niemand beantwortet Rüc
 
 ## Feste Grenzen (immer)
 - Regeln aus `CLAUDE.md` gelten vollständig. Nie `.claude/`, `.github/`, `CLAUDE.md`, `package.json` ändern. Nie auf `main` pushen, nie Force-Push, nie `git add -A`.
-- Keine Spiel-Logik, kein Balancing, keine neue Mechanik ohne ausdrückliche Freigabe im Backlog-Eintrag. Mechanik-Ideen nur als Vorschlag im Bericht.
+- Keine Spiel-Logik, kein Balancing, keine neue Mechanik ohne ausdrückliche Freigabe im Backlog-Eintrag. Mechanik-Ideen nur als Vorschlag im Bericht. Einzige Ausnahme: der neue Karten-Eintrag beim grauen Weg (2e).
 - Neue Karten und neue Modi: **nie selbst mergen**, nur PR (Testserver).
 - Modelle: Subagents mit Sonnet (Frontmatter), nie Opus.
-- **Budget (Startwerte, ungemessen, nach ein paar Nächten im Ledger nachjustieren):** pro Lauf höchstens **eine schwere Schicht** (Claude: Design; Codex: ein Bau-Block), dazu bei Claude die leichten Schichten Ideen, Features und Pflege. designer höchstens 1 Lauf + 1 Nachbesserung, developer je Eintrag 1 Lauf + 1 Nachbesserung. Scheitert etwas zweimal: aufhören, melden. Ab ca. 300 eigenen Tool-Aufrufen keine neue Schicht mehr beginnen, nur noch abschließen.
+- **Budget (Startwerte, ungemessen, nach ein paar Nächten im Ledger nachjustieren):** pro Lauf höchstens **eine schwere Schicht** (Claude: Design oder Kreativ; Codex: ein Bau-Block), dazu bei Claude die leichten Schichten Ideen, Features und Pflege. designer höchstens 1 Lauf + 1 Nachbesserung, developer je Eintrag 1 Lauf + 1 Nachbesserung. Scheitert etwas zweimal: aufhören, melden. Ab ca. 300 eigenen Tool-Aufrufen keine neue Schicht mehr beginnen, nur noch abschließen.
 
 ## 0. Vorbereiten (kurz)
 1. Datum: `TZ=Europe/Berlin date +%F` (= `<datum>`). Startzeit merken: `date -u +%FT%TZ`.
@@ -31,13 +31,13 @@ Du bist der **Orchestrator**, allein und ohne Menschen. Niemand beantwortet Rüc
 4. Entscheidungen einsammeln: Abschnitt "Entscheidungen" in `docs/NACHT.md`, und wenn `gh` geht, die Kommentare im letzten PR mit Titel "Nacht …" (`gh api "repos/girlofwinter-cloud/project-towerdefence/pulls?state=all&per_page=10"`, den neuesten mit Titel "Nacht …", dann `.../issues/<nr>/comments`). Ein Kommentar des Repo-Besitzers zählt wie eine Zeile im Abschnitt. Nicht eindeutig: überspringen und nachfragen (im Bericht).
 
 ## 1. Schichten wählen (in dieser Reihenfolge)
-1. **Design** (Claude), wenn eine Entscheidung `ausarbeiten` (oder `ändern: …` zu einem ausgearbeiteten Entwurf) offen ist.
+1. **Design** (Claude), wenn eine Entscheidung `ausarbeiten` (oder `ändern: …` zu einem ausgearbeiteten Entwurf) offen ist. Sonst **Kreativ** (2e), jede Nacht, ohne auf eine Entscheidung zu warten.
 2. **Bau** (Codex, und Claude für `Bearbeiter: claude`), wenn es Arbeit gibt: Entscheidung `einbauen` zu einem abgenommenen Entwurf, oder Backlog-Einträge mit `Status: offen` **und** `Nacht: ja` unterhalb der Linie `---` (`grep -n "^### \|Status\|Nacht:\|Bearbeiter" docs/BACKLOG.md`). Nur diese, nie andere.
 3. **Features** (Claude, Schicht 2b), wenn `Nacht-Vorschlag: offen` unter 5 liegt. Danach **Auto-Freigabe** (2d), jede Nacht (Dauerfreigabe). Pflege (2c) montags groß, sonst klein.
 4. **Ideen** (Claude), wenn im Abschnitt "Konzepte ohne Entscheidung" weniger als 4 Konzepte stehen (sonst kommt der Mensch nicht hinterher: auslassen und melden).
 
 Claude setzt außerdem Entscheidungen um: `stoppen: B-<nr>` (Auto-Freigabe zurücknehmen), `freigeben: B-<nr>` (nach `docs/BACKLOG.md`), `verwerfen: B-<nr>` und `streichen: B-<nr>` (nach Archiv, siehe 2b und 2c). Danach räumt er auf: `einbauen`-Entscheidungen, zu denen ein Codex-PR existiert, kommen mit PR-Nummer nach "Erledigt". Codex prüft vor einem `einbauen`, ob schon ein offener PR dafür existiert (dann überspringen).
-Gibt es für keine Schicht Arbeit: kurzer Bericht ("nichts zu tun"), Ende.
+Die Kreativ-Schicht hat immer Arbeit: "nichts zu tun" gibt es nur, wenn ihre Stau-Grenze greift und sonst nichts ansteht.
 
 ## 2. Schicht Ideen: zwei neue Karten-Konzepte (ohne designer)
 Ziel: Der Mensch sieht morgens **zwei** fertig durchdachte Karten-Ideen und wählt. Kein designer-Lauf, keine Skizze.
@@ -49,6 +49,19 @@ Ziel: Der Mensch sieht morgens **zwei** fertig durchdachte Karten-Ideen und wäh
    - `weg.svg`: `node tools/raster-weg.mjs docs/design/nacht/<datum>/<kurzname>/weg.svg 30 docs/design/nacht/<datum>/<kurzname>/weg.json`. Selbst ansehen geht nicht als Bild: prüfe stattdessen per Skript, dass der Weg zusammenhängt und Start/Ziel am Rand liegen.
    - **Farbstimmung (nur wenn Browser geht):** ein Preset auf der ähnlichsten vorhandenen Szene (`ls docs/design/export/*/*scene*.svg`), `node tools/farbvorschau.mjs <szene.svg> <preset.json> --out docs/design/nacht/<datum>/<kurzname>/`. Im Konzept klar sagen: nur Farbstimmung, kein Entwurf. Bild selbst ansehen (Read), höchstens eins je Konzept.
 4. Beide Konzepte in `docs/NACHT.md` unter "Konzepte ohne Entscheidung" eintragen (eine Zeile je Konzept: Ordner, Name, ein Satz).
+
+## 2e. Schicht Kreativ (Claude, Dauerfreigabe Mensch 22.12.: selbst machen statt nur vorschlagen)
+Jede Nacht **ein** Stück, fertig genug zum Anschauen. Reihum in dieser Folge; das zuletzt Gemachte steht in `docs/NACHT.md` unter "Kreativ zuletzt". Geht eines nicht, das nächste.
+1. **Grauer Weg:** ein Konzept mit `weg.json` als neue Karte in `src/config.js` anlegen, spielbar auf dem Testserver (`developer`). Wellen und Zahlen unverändert von einer vorhandenen Karte übernehmen und im PR als vorläufig nennen. Nur `npm test`.
+2. **Karte ausarbeiten:** ein Konzept nach Abschnitt 3 gestalten (`designer`). Die Wahl triffst du selbst nach `GESCHMACK.md` und nennst den Grund.
+3. **Story:** die Geschichte weiterschreiben, als Brief in `docs/design/briefs/` mit Status "Entwurf (Nachtlauf)". Vorher die vorhandenen Story-Briefs lesen (`akt-*-story.md`, `story-stimmen.md`).
+4. **Neue Figur:** Name, Rolle, Stimme, Aussehen und Platz in der Geschichte als Brief; Zeichnung per `designer`, wenn Budget da ist. Werte und Fähigkeiten nur als Vorschlag.
+
+Regeln:
+- Alles ist ein Angebot. Code und Szenen kommen in einen eigenen PR `Kreativ: <Titel>` (Branch `agent/kreativ-<kurzname>`), **nie selbst mergen**. Reine Texte dürfen in den Nacht-PR.
+- Nichts Vorhandenes umschreiben: keine Texte, Karten oder Figuren im Spiel ändern. Zeilen mit "nicht ausarbeiten" in `docs/NACHT.md` gelten weiter.
+- Würde ein Test nur mit Änderung oder Löschung grün, nichts committen und melden.
+- Stau-Grenze: bei 4 offenen PRs `Kreativ:` nur noch Story und Figuren.
 
 ## 2b. Schicht Features: frische, geprüfte Vorschläge (ideator)
 Ziel: Der Mensch findet morgens 3 bis 5 **bauklare** Vorschläge und gibt mit einer Zeile frei. Backlog und Ideen waren oft veraltet (Mensch 19.12.): **Jede Aussage "gibt es schon / fehlt" wird vor dem Eintragen am Code belegt.**
