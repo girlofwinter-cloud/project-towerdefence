@@ -2037,3 +2037,18 @@ npm test: 1187 grün.
 
 ## 22.12. Akt-III-Musik (agent/akt3-musik)
 Karawanenrast und Insel "Die Alte Welt" spielen "Ancient greek inspired folk" (Moonpub, Pixabay-Lizenz, KI-markiert; Mensch geladen). Ungenutzter Vorratstitel "Harvest Season" entfernt (20-MB-Grenze). Unit-Tests 1347 grün; Hörprobe durch den Menschen offen.
+
+## 2026-12-22 · Design · Alvas Sommerentwürfe
+- Drei neue Halbfiguren mit eigenem Outfit und eigener Frisur: Olivenhain, Küstenwind und Abendsonne.
+- Mit ImageGen nach Alvas Vorlage gezeichnet, Handposen gesichtet, transparente PNGs in `docs/design/export/erzaehlerin/sommerentwuerfe/` abgelegt.
+- Entwürfe zur Auswahl. Spielcode unverändert. `npm test`: 1318 grün.
+
+## 2026-12-22 · Design · Alvas Lindenpfad-Outfit für Akt I
+- ImageGen-Entwurf mit tief gebundenem Pferdeschwanz, beerenrotem Band, grüner Lindenweste und Leinenhemd.
+- Freundlichen Grundausdruck und ruhige Handpose als Vorlage verwendet. Transparenter Entwurf in `docs/design/export/erzaehlerin/akt-1-entwurf/`.
+- Zur Auswahl. `npm test`: 1318 grün.
+
+## 2026-12-22 · Design · Haarspange für Alvas Lindenpfad-Outfit
+- Kleine Messingspange mit zwei Lindenblättern über dem Ohr mit ImageGen ergänzt.
+- Variante als transparentes PNG unter `docs/design/export/erzaehlerin/akt-1-entwurf/alva-lindenpfad-haarspange.png` gespeichert.
+- `npm test`: 1318 grün.
