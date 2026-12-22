@@ -2079,11 +2079,11 @@ export const TUTORIAL = {
   swapMs: 150, leaveMs: 180, nudgeMs: 400, nudgeScale: 1.25,
 };
 // B-329b: Alva erklärt neue Gegner; Ausdruck und Schalter im Menü ('1' an, '0' aus)
-export const ALVA = { mood: 'besorgt', storageKey: 'td-alva', defaultOn: true,
+export const ALVA = { mood: 'freundlich', storageKey: 'td-alva', defaultOn: true,
   // Spielende (Textwahl): Sieg „knapp“ bis closeLives Leben; Niederlage früh bis earlyShare der Wellen, spät über lateShare
   end: { closeLives: 3, earlyShare: 1 / 3, lateShare: 2 / 3 },
   // B-311d Story-Tafeln: höchstens pageMax Zeichen je Seite (Sprachbox), Ausdruck je Anlass
-  story: { pageMax: 200, mood: { before: 'besorgt', after: 'jubelnd', read: 'freundlich', daily: 'freundlich' } },
+  story: { pageMax: 200, mood: { before: 'freundlich', after: 'jubelnd', read: 'freundlich', daily: 'freundlich' } },
   // B-332: Akt II, Alva fehlt von Anfang an bis zum Albtraum-Sieg auf until
   away: { until: 'volcano' } };
 // B-313: Erststart-Hinweis am Bauplatz (reine Optik, Maße in Canvas-px; fontCompact für Touch, dort ist der Canvas verkleinert)

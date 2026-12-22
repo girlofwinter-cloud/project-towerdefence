@@ -1949,6 +1949,10 @@ npm test: 1187 grün.
 - Ursache: Kurzmeldung (2,5 s) war auf dem langsamen Runner schon gelöscht, bevor der Test las; im Spiel nichts geändert.
 - Fix: Test schreibt die Meldung beim Erscheinen mit und verlangt weiter genau "Tag 1 gezählt" (Mensch 22.12.).
 
+## 2026-12-22 · Fix · Alva schaut seltener besorgt (orchestrator)
+- Wunsch des Menschen: Standard vor Karten und bei Gegner-Erklärungen ist jetzt freundlich (vorher besorgt); auch Einstieg schritt2 und Niederlage früh/spät.
+- Besorgt bleibt: Küstenwache vor dem Start, Niederlage mitte/Boss/Albtraum. npm test 1318 grün.
+
 ## 2026-12-22 · Giftmeister gegen Bosse schwächer (agent/giftmeister-boss)
 
 - Mensch: Endbosse zu schwach, weil das %-HP-Gift zu stark ist. `bossPctFactor` 0,3 auf 0,1 (Stufe 3 gegen Bosse höchstens 0,9 % statt 2,5 % max. HP je s).

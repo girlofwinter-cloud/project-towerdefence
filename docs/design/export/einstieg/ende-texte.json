@@ -8,9 +8,9 @@
     "albtraum": { "ausdruck": "jubelnd", "text": "Selbst der Albtraum weicht vor Euch. Ich gestehe: Kurz hatte ich gezweifelt." }
   },
   "niederlage": {
-    "frueh": { "ausdruck": "besorgt", "text": "Kein Grund zu verzagen. Stellt die ersten Türme dorthin, wo der Weg oft an ihnen vorbeiführt." },
+    "frueh": { "ausdruck": "freundlich", "text": "Kein Grund zu verzagen. Stellt die ersten Türme dorthin, wo der Weg oft an ihnen vorbeiführt." },
     "mitte": { "ausdruck": "besorgt", "text": "Sie sind durchgebrochen. Versucht andere Türme, jeder Gegner hat seine Schwäche." },
-    "spaet": { "ausdruck": "besorgt", "text": "So nah am Ziel! Noch einmal, Feldherr, diesmal halten wir stand." },
+    "spaet": { "ausdruck": "freundlich", "text": "So nah am Ziel! Noch einmal, Feldherr, diesmal halten wir stand." },
     "boss": { "ausdruck": "besorgt", "text": "Der große Brocken kam durch. Baut früher aus und haltet einen Scharfschützen bereit." },
     "albtraum": { "ausdruck": "besorgt", "text": "Der Albtraum ist zäh. Atmet durch, und dann zahlen wir es ihm heim." }
   }
