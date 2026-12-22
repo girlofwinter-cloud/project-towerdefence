@@ -702,3 +702,13 @@ Fläche mit vier Stilen für dieselbe Szene (Wiese, Welle 8): https://claude.ai/
 - Akzeptanzkriterien:
   - Akt II behält Optik und Story, rechnet aber mit denselben Werten wie Akt I.
   - Die Extra-Herausforderung ist ein eigener, späterer Schritt: Brief `docs/design/briefs/albtraum-fluch.md` (/grillme 22.12.). Erst Haken statt Sterne und Abzeichen, dann Wiese mit Nebel als Test, nur Testserver.
+
+### B-395: Aufbruch in die Alte Welt (Übergang Akt II zu Akt III)
+- Status: vorschlag
+- Aufwand: L
+- Spaß: hoch
+- Idee: Nach dem Sieg am Vulkan in Akt II findet Alva eine uralte Seekarte und bricht mit dem Spieler per Schiff in die Alte Welt auf: drei gemalte Bilder und eine Schiffsfahrt auf der Karte der Welten. Brief: `docs/design/briefs/aufbruch-alte-welt.md`.
+- Akzeptanzkriterien:
+  - Kommt einmal nach den Vulkan-Tafeln von Akt II, auch nachträglich bei fertigen Spielständen; überspringbar und wieder ansehbar
+  - Endet auf der Insel der Alten Welt mit der Karawanenrast als nächstem Ziel
+  - Lesbar auf Desktop und Handy quer

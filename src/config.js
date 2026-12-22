@@ -2171,6 +2171,19 @@ export const OLD_WORLD_ISLAND = {
 };
 // B-387: Hauptweg der Alten Welt, bisher nur die Karawanenrast (weitere Orte folgen mit Akt III); at/patch ohne Wirkung (Insel hat eigene Orte)
 export const OLD_WORLD_ROUTE = [{ map: 'caravan', type: 'route', at: [0, 0], patch: [118, 56], scale: 1 }];
+// B-395: Aufbruch in die Alte Welt. Koordinaten wie WORLDS_ATLAS.viewBox; view = Ausschnitt, der immer ganz zu sehen ist.
+// route: Weg vom Vulkan zur Küste, Seeweg nördlich um die „?“-Insel, Landweg zur Karawanenrast. keel = Wasserlinie im Schiffsbild (Anteil).
+export const VOYAGE = {
+  view: [360, 50, 1700, 850],
+  route: {
+    start: 'M885 266 Q889 232 925 215',
+    sea: 'M950 202 C1040 138 1314 119 1354 261 S1338 468 1361 551',
+    land: 'M1378 557 Q1427 584 1474 567',
+  },
+  target: { at: [1486, 551], radius: 49, labelY: 82 },
+  ship: { size: 87, keel: 0.85, bob: 2.5, bobTurns: 8 },
+  sailMs: 6500, fogMs: 1800, fadeMs: 500,
+};
 // B-382: Szene-Koordinaten des Atlas und Stern-Routen der Welten. Die Route der Alten Welt kommt mit Akt III.
 export const WORLDS_ATLAS = {
   worlds: [

@@ -34,7 +34,8 @@ export function mountTestPanel(api) {
     </div>
     <div class="tp-row" id="tp-world">
       <span>Welt</span>
-    </div>`;
+    </div>
+    <div class="tp-row" id="tp-voyage"></div>`;
   // Unter dem Spielfeld statt in der Seitenleiste: dort ist Platz, und der Turm-Shop bleibt ohne Scrollen sichtbar.
   document.querySelector('.board').appendChild(panel);
   // Eingaben im Panel dürfen keine Spiel-Tasten auslösen (z. B. „5“ im Wellenfeld = Turm 5).
@@ -65,6 +66,11 @@ export function mountTestPanel(api) {
     b.addEventListener('click', () => api.showWorld(worldPreset(id)));
     $('tp-world').appendChild(b);
   }
+  // B-395: Übergang zu Akt III direkt ansehen
+  const voyage = Object.assign(document.createElement('button'), { textContent: 'Aufbruch (Akt 3)', title: 'Spielt den Übergang von Akt II zu Akt III ab' });
+  voyage.dataset.world = 'aufbruch';
+  voyage.addEventListener('click', () => { api.showWorld(worldPreset('entdeckt')); api.playVoyage(); });
+  $('tp-voyage').appendChild(voyage);
 
   const wave = () => { const w = clampWave($('tp-wave').value); $('tp-wave').value = w; return w; };
   const act = (fn) => () => { fn(api.getState()); api.refresh(); };

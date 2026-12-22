@@ -107,6 +107,7 @@ export function sanitizeProgress(raw) {
   if (isObj && MAP_ORDER.includes(raw.lastMap)) progress.lastMap = raw.lastMap;
   if (isObj && typeof raw.towerBuilt === 'boolean') progress.towerBuilt = raw.towerBuilt; // B-313
   if (isObj && raw.actTwoSeen === true) progress.actTwoSeen = true;
+  if (isObj && raw.voyageSeen === true) progress.voyageSeen = true; // B-395
   const daily = isObj ? sanitizeDaily(raw.daily) : undefined; // B-363/B-364: fehlt = keine Serie
   if (daily) progress.daily = daily;
   if (isObj && isDateString(raw.dailyLineSeen)) progress.dailyLineSeen = raw.dailyLineSeen; // B-366b: Alvas Tageszeile heute gezeigt
@@ -357,6 +358,13 @@ export function nightmareRoute(route = WORLD_ROUTE) {
 export function oldWorldReached(progress, allOpen = ALL_MAPS_OPEN) {
   const last = nightmareRoute(WORLD_ROUTE).at(-1);
   return allOpen || (!!last && hasNightmareWin(progress, last.map));
+}
+// B-395: Aufbruch in die Alte Welt, einmal nach dem Ende von Akt II (auch nachträglich). Zählt nur echte Siege, nicht "alles offen".
+export const voyageDue = (progress) => progress.voyageSeen !== true && oldWorldReached(progress, false);
+export function markVoyageSeen(progress) {
+  if (!voyageDue(progress)) return false;
+  progress.voyageSeen = true;
+  return true;
 }
 // Ob eine Karte spielbar ist: Ort der Lindenreich-Route (isSiteOpen) oder erster Ort der Alten Welt, sobald sie erreicht ist
 export function isMapPlayable(progress, mapId, allOpen = ALL_MAPS_OPEN) {

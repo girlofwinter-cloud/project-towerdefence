@@ -2018,6 +2018,9 @@ npm test: 1187 grün.
 - Die Fluchzeile sagte nur „Fluch Nebel“, ohne Bezug zum Albtraum (Mensch mit Screenshot). Jetzt „Albtraum-Fluch Nebel:“.
 - npm test und e2e albtraum grün, Tafel bei 1280x800, 844x390, 740x360, 667x375 ohne Scrollen.
 
+## 22.12.2026 · orchestrator · B-395 Aufbruch in die Alte Welt (Branch agent/aufbruch-alte-welt)
+- Drei Bilder und Kartenschiff von Codex (ImageGen), Alva in Bild 3 neu gezeichnet (Fassung A); Übergang in `src/voyage.js`, Route vom Vulkan zur Karawanenrast, `voyageSeen` im Spielstand.
+- Tester: 3 Befunde behoben (doppeltes Enter, offene Vulkan-Tafel zuerst, Testseiten-Knopf), Reviewer APPROVE. `npm test` 1346 grün, e2e voyage/testpage/akt2-story/screens 45 grün. Mensch hat live freigegeben (22.12.).
 ## 22.12.2026 – Albtraum-Flüche für neun Karten (B-394)
 - Wiedergänger, Frost, Gluthitze, Wenige Hände neu, Nebel auch auf der Küstenwache; Werte in CURSES, ungemessen. Optik in src/render-curse.js.
 - Fluch steht grün im Spiel, Gold-Ziel dort entfällt (curseGoalView samt Testzeile entfernt, Wunsch des Menschen). Tests zu "nur die Wiese hat einen Fluch" auf die neue Verteilung umgestellt.

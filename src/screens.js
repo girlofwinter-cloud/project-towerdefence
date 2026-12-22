@@ -5,7 +5,7 @@ import { OLD_WORLD_ISLAND, WORLD_LEVELS, WORLD_INSEL, WORLDS_ATLAS, MAPS, MAX_WA
 import { skinSet } from './skins.js';
 import { xmasPromoState, xmasDefsHtml, xmasShelfHtml, xmasPillHtml, xmasRibbonHtml, xmasRowLabel, XMAS_MEDAL_SVG } from './xmas-promo.js'; // B-306
 import { NM_WOOD_OF_MAP } from './nm-wood.js';
-import { MAP_ORDER, NIGHTMARE_MAP_ORDER, mapProgress, bookIndexOf, isMapOpen, canEnterActTwo, isNightmareUnlocked, nightmareProgress, curseOffered, curseMedal } from './progress.js';
+import { MAP_ORDER, NIGHTMARE_MAP_ORDER, mapProgress, bookIndexOf, isMapOpen, canEnterActTwo, isNightmareUnlocked, nightmareProgress, curseOffered, curseMedal, voyageDue } from './progress.js';
 import { isGoldTowersUnlocked, isNightUnlocked, nightLookChosen, goldTowersChosen, setNightLook, setGoldTowers, isDailyRewardUnlocked, dailyRewardChosen, setDailyReward, pennantColor, setPennantColor } from './cosmetics.js';
 import { badgeSvg, dailyBadgeSvg, HORN_L, HORN_R, FACE, EYE_L, EYE_R } from './badge-art.js';
 import { createGame } from './game.js';
@@ -18,7 +18,8 @@ import { INSEL_SCHILD, INSEL_SCHILD_BOX } from './scenes/insel-art.js';
 import { mountWorldsAtlas } from './render-worlds.js';
 import { mountOldWorld } from './render-old-world.js';
 import { campaignStart, campaignTarget, followWorldTarget, worldsView } from './worlds-view.js';
-import { WORLD_ACT1_TITLE, WORLD_ACT2_TITLE, WORLD_STORY_ACT2 } from './world-story.js';
+import { WORLD_ACT1_TITLE, WORLD_ACT2_TITLE, WORLD_STORY_ACT2, VOYAGE_TEXTS } from './world-story.js';
+import { mountVoyage } from './voyage.js'; // B-395
 import { mountTutorialView, preloadFigures } from './tutorial-view.js'; // B-311d: Alvas Sprachbox
 import { beforeStory, dueStory, turnStory, readStory, nextStoryPage, storyLine } from './story-talk.js';
 
@@ -303,6 +304,7 @@ export function mountStartScreen(root, opts) {
   let open = baseOpen;
   const viewOpts = { allOpen: open };
   let closable = false;
+  let fromGame = false; // Karte mitten im Spiel geöffnet: kein Aufbruch (B-395)
   let progress = null;
   let world = null;
   let island = null; // world ohne Bonus-/Event-Orte und freie Plätze
@@ -375,6 +377,7 @@ export function mountStartScreen(root, opts) {
     const atlasView = isAtlas() ? worldsView(progress, { ...viewOpts, act, preview }) : null;
     if (atlasView) atlas.render(atlasView);
     continueTo = atlasView?.target ?? continueTarget(progress, { ...viewOpts, act, route: route() });
+    replayBtn.hidden = !atlasView?.discovered; // B-395
     const { map, label, mode } = continueTo;
     contBtn.dataset.mode = mode;
     contBtn.textContent = label;
@@ -393,7 +396,7 @@ export function mountStartScreen(root, opts) {
     worldsBtn.title = label;
     worldsBtn.setAttribute('aria-label', label);
     root.setAttribute('aria-labelledby', on ? 'worlds-title' : 'start-title');
-    setInert(!!story);
+    setInert(!!story || voyage.active());
     if (!root.hidden && layout) {
       if (isOldIsland()) drawOldWorld(layout);
       refreshLevel();
@@ -518,7 +521,25 @@ export function mountStartScreen(root, opts) {
   // B-332: ausstehende Tafel aus Akt II (nach dem ersten Albtraum-Sieg), danach bleibt die Karte
   function showNightDue() {
     const due = opts.storyAllowed?.() ? dueStory(progress, viewOpts.allOpen, 2) : null;
-    if (due) tell(due, () => placeBtn(selected)?.focus({ preventScroll: true }));
+    if (due) tell(due, () => { if (!depart()) placeBtn(selected)?.focus({ preventScroll: true }); });
+    else depart();
+  }
+  // B-395: Aufbruch in die Alte Welt, einmal nach dem Ende von Akt II; endet an der Karawanenrast
+  function depart() {
+    if (fromGame || !opts.storyAllowed?.() || !voyageDue(progress)) return false;
+    const night = dueStory(progress, viewOpts.allOpen, 2); // die Tafeln am Vulkan gehen voraus
+    if (night) tell(night, playVoyage);
+    else playVoyage();
+    return true;
+  }
+  function playVoyage() {
+    clearStory(); // keine Tafel unter dem Aufbruch (Testseite)
+    voyage.start(() => {
+      opts.onVoyageSeen?.();
+      setWorldView('insel');
+      const old = WORLDS_ATLAS.worlds.find(({ id }) => id === OLD_WORLD_ISLAND.id);
+      openDestination({ world: old.id, act: old.acts[0], map: OLD_WORLD_ISLAND.maps[OLD_WORLD_ISLAND.first] });
+    });
   }
   for (const b of actBtns) b.addEventListener('click', () => setAct(Number(b.dataset.act)));
   function chooseMap() {
@@ -626,9 +647,16 @@ export function mountStartScreen(root, opts) {
   });
   let story = null;
   let storyDone = null;
+  const voyage = mountVoyage(root, { onChange: (on) => setInert(on), reducedMotion: () => !!stillQuery?.matches });
+  const replayBtn = worldsEl.appendChild(Object.assign(document.createElement('button'),
+    { type: 'button', className: 'wbtn voyage-replay', textContent: VOYAGE_TEXTS.replay, hidden: true }));
+  replayBtn.addEventListener('click', () => {
+    if (cardOpen) closeCard({ focus: false });
+    voyage.start(() => replayBtn.focus({ preventScroll: true })); // Wiederholung: danach bleibt die Karte der Welten
+  });
   const setInert = (on) => {
     for (const node of root.children) {
-      if (node === storyEl) continue;
+      if (node === storyEl || node === voyage.el) continue;
       const shared = node === bar || node.id === 'daily-card' || node.classList.contains('dc-toast') || node.classList.contains('world-score');
       node.inert = on || (node !== cardEl && !shared && (node === worldsEl ? !isAtlas() : isAtlas()));
     }
@@ -663,6 +691,7 @@ export function mountStartScreen(root, opts) {
   // atShelf: aus dem Spiel nur die Karte zeigen (Home-Knopf); sonst liegt vom Spielende her gleich die Tafel des Orts offen
   function show(canClose = false, { atShelf = false } = {}) {
     closable = canClose;
+    fromGame = atShelf;
     // Testseite (B-383): Weltzustand-Knöpfe zeigen den echten Stand statt "alles offen"
     const demo = opts.worldDemo?.();
     open = baseOpen && !demo;
@@ -698,10 +727,12 @@ export function mountStartScreen(root, opts) {
       else (cardEl.querySelector('.book-play:not(:disabled)') ?? placeBtn(selected))?.focus({ preventScroll: true });
     });
     else if (turn) showTurn();
+    else if (depart()) return;
     else if (opts.storyAllowed?.()) tell(opts.dailyTalk?.(), () => placeBtn(selected)?.focus({ preventScroll: true })); // B-366b: Alvas Tageszeile
   }
   function hide() {
     clearStory();
+    voyage.stop();
     root.hidden = true;
     setWorldView(WORLD_LEVELS.defaultView);
     cancelAnimationFrame(raf);
@@ -716,6 +747,7 @@ export function mountStartScreen(root, opts) {
     // Ton (M) und Bedienung oben rechts bleiben erreichbar
     const onTopButton = ev.target instanceof Element && ev.target.closest('.top-buttons');
     if (key.toLowerCase() === 'm') return false;
+    if (voyage.active()) { voyage.key(ev); return true; }
     if (story) { // Story-Tafel offen: Knöpfe lösen selbst aus, Esc überspringt, sonst geht nichts dahinter
       if (key === 'Escape') endStory();
       else if ((key === 'Enter' || key === ' ') && !storyEl.contains(ev.target)) { ev.preventDefault(); storyView.nextButton()?.click(); }
@@ -771,7 +803,7 @@ export function mountStartScreen(root, opts) {
   }
   function close() { if (closable) hide(); }
   // view(): Ansicht für die Menümusik (Akt II ist Albtraum)
-  return { show, hide, handleKey, isOpen: () => !root.hidden, view: () => (effAct() === 2 ? 'nightmare' : 'normal') };
+  return { show, hide, handleKey, playVoyage, isOpen: () => !root.hidden, view: () => (effAct() === 2 ? 'nightmare' : 'normal') };
 }
 
 // ---------- B-185: Menü „Aussehen“ (Bauvorlage docs/design/elemente/Kosmetik-Aussehen.md) ----------
