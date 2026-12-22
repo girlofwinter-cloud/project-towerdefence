@@ -1467,6 +1467,9 @@ npm test: 1187 grün.
 ### 13.12. „Geschichte lesen“ endet mit „Spielen“
 - Der letzte Knopf startet die Karte, auch nach dem Sieg; „Überspringen“/Esc/Klick daneben schließen nur.
 
+### 13.12. Schalter „Storymodus an/aus“
+- Im Ton-Menü heißt „Alva an/aus“ jetzt „Storymodus an/aus“, Knopfbuchstabe „S“ (Wunsch Mensch). Wirkung unverändert.
+- npm test und e2e einstieg grün.
 ### 13.12. Neue Icons: Turm im Tab, Wappen am Handy
 - Tab: weißer Turm auf Rot, weil die Wächterlinde bei 16 px verschwamm. Handy-Icon: Lindenblatt-Wappen aus dem alten Entwurf (Wahl Mensch).
 - Offen: Bild- und Markenrecherche (Google Lens, TMview) vor dem Steam-Start.
