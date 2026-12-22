@@ -1175,7 +1175,7 @@ export const TOWER_TYPES = {
     master: { name: 'Falkenauge', markDuration: 3, markBonus: 0.25 },
     // B-362 Pfad B "Laserlanze": Laser durch das Ziel, trifft alle Gegner in der Linie vor und hinter dem Ziel
     // (ab Turm gemessen bis pierceLength Kacheln, Breite pierceWidth, höchstens pierce Treffer); jeder nimmt pierceShare des Schadens, kein Markieren.
-    branches: { b: { name: 'Laserlanze', pierce: 3, pierceLength: 8, pierceWidth: 0.5, pierceShare: 1 } },
+    branches: { b: { name: 'Laserlanze', damageFactor: 0.8, pierce: 99, pierceLength: 8, pierceWidth: 0.5, pierceShare: 1 } },
   },
   lightning: {
     name: 'Blitzturm',
@@ -1249,14 +1249,14 @@ const MASTER_TEXTS = {
 const BRANCH_TEXTS = {
   arrow: (b) => `${b.name}, Einzelziel: nur ein Ziel, dafür ${pct(b.damageFactor - 1)} mehr Pfeilschaden und bis zu ${b.special.poison.maxStacks} Giftdosen (Stufe 3: ${num(b.special.poison.pctPerSec[2] * 100)} % der max. HP je Sekunde und Dosis, ${num(b.special.poison.duration)} s lang; Bosse nur ${pct(b.special.poison.bossPctFactor)}); das Gift (Hauptwirkung) springt auf Gegner im Umkreis von ${num(b.special.poison.splash)} Kacheln um das Ziel und geht beim Tod zu ${pct(b.special.poison.spreadOnDeath)} der Dosen auf Nachbarn über; kein Mehrfachschuss, kein Fangnetz.`,
   cannon: (b) => `${b.name}, Einzelziel: ${pct(b.damageFactor - 1)} mehr Schaden, Rückstoß ${num(b.special.knockback)} Kacheln, dafür kleinerer Splash (${num(b.splash)} Kacheln) und kein Brandboden.`,
-  sniper: (b) => `${b.name}: Ein Laser trifft bis zu ${b.pierce} Gegner in der Schusslinie (${pct(b.pierceShare)} Schaden je Gegner, bis ${num(b.pierceLength)} Kacheln), dafür kein Markieren.`,
+  sniper: (b) => `${b.name}: Ein Laser trifft alle Gegner in der Schusslinie, mit ${pct(1 - b.damageFactor)} weniger Schaden (bis ${num(b.pierceLength)} Kacheln), dafür kein Markieren.`,
   lightning: (b) => `${b.name}: Die Kette (${num(b.levelDamage)}-facher Stufe-3-Schaden) springt auf bis zu ${b.chainCount} weitere Gegner im Umkreis von ${num(b.chainRange)} Kacheln, dafür kein Gewitter. Überladung: Das erste Ziel verliert zusätzlich ${num(b.overload * 100)} % seiner aktuellen HP.`,
   frost: (b) => `${b.name}: Jeder ${b.special.freezeEvery}. Treffer friert ${num(b.special.freezeDuration)} s ein, auch Bodengegner im Umkreis von ${num(b.special.freezeRadius)} Kacheln (Boss immun), ${pct(b.damageFactor - 1)} mehr Schaden, dafür kein Eisboden.`,
 };
 const BRANCH_SHORTS = {
   arrow: (b) => `Prozent-Gift (${num(b.special.poison.duration)} s), springt auf Nachbarn`,
   cannon: (b) => `${pct(b.damageFactor - 1)} mehr Schaden, kleiner Splash`,
-  sniper: (b) => `Laser trifft ${b.pierce} Gegner in der Linie`,
+  sniper: (b) => `Laser trifft alle Gegner in der Linie`,
   lightning: (b) => `Kette auf ${b.chainCount} Gegner`,
   frost: (b) => `Jeder ${b.special.freezeEvery}. Treffer friert ${num(b.special.freezeDuration)} s ein, auch im Umkreis`,
 };

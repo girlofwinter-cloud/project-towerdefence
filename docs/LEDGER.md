@@ -1918,4 +1918,4 @@ npm test: 1187 grün.
 
 ## 2026-12-22 · B-362 Nachbesserung · Pfad B schwächer (Laser, Kettenblitz, Giftmeister)
 - Ergebnis: fertig, offen bis zum Spieltest (nicht gemergt), Branch agent/b-ausbau-schwaecher.
-- Entscheidungen: Mensch 22.12. „deutlich“: Laser 3 Treffer, Kette Schaden 1,6 / Reichweite 2,4 / Abfall 0,9, Gift 6 Dosen und Deckel 2,5 %; vier Tests angepasst.
+- Entscheidungen: Mensch 22.12. „deutlich“: Laser alle in der Linie mit 20 % weniger Schaden, Kette Schaden 1,6 / Reichweite 2,4 / Abfall 0,9, Gift 6 Dosen und Deckel 2,5 %; drei Tests angepasst.
