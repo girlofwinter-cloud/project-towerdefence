@@ -693,3 +693,12 @@ Fläche mit vier Stilen für dieselbe Szene (Wiese, Welle 8): https://claude.ai/
 - Gibt es schon: `src/test-page.js`, `src/test-tools.js`, `src/sound-events.js`, `src/texts.js` / Fehlt: Text- und Tonliste (grep `listTexts` ohne Treffer)
 - Nacht-geeignet: ja
 - Nacht-Vorschlag: offen
+
+### B-394: Akt I und II gleich schwer, Albtraum als Extra-Herausforderung je Karte
+- Status: vorschlag (Richtung vom Menschen 22.12.; Zeitpunkt offen)
+- Aufwand: M
+- Spaß: hoch
+- Idee: Akt I und Akt II sind gleich schwer, beide schwerer als früher. Die Albtraum-Aufschläge (`NIGHTMARE`) gelten nicht mehr für Akt II, sondern später als freiwillige Herausforderung je Karte.
+- Akzeptanzkriterien:
+  - Akt II behält Optik und Story, rechnet aber mit denselben Werten wie Akt I.
+  - Die Extra-Herausforderung ist ein eigener, späterer Schritt (braucht /grillme).
