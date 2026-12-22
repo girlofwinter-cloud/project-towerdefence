@@ -2075,3 +2075,7 @@ Sind Akt I und II echt geschafft, läuft auf dem ganzen Startbildschirm die Akt-
 ### 2026-12-22 – Karte der Welten: Ortsnamen der Alten Welt
 - Namen nur noch für aufgedeckte Orte (bisher Karawanenrast), Schrift von 41 auf 28 Szene-Einheiten.
 - Branch `agent/welten-ortsnamen`; ein Test in `tests/worlds.test.js`, `npm test` 1349 grün, Screenshot geprüft.
+
+### 2026-12-22 – Karte der Welten: Götterberg halb unter Wolken
+- Zwei Kopien der vorhandenen Wolkenbank in `welt2-entdeckt.svg` (Wunsch Mensch); Insel-Ansicht unverändert.
+- Branch `agent/goetterberg-wolke`; Screenshot geprüft, `npm test` ausgeführt.
