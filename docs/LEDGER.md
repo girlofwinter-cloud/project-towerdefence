@@ -2055,3 +2055,7 @@ Karawanenrast und Insel "Die Alte Welt" spielen "Ancient greek inspired folk" (M
 - Kleine Messingspange mit zwei Lindenblättern über dem Ohr mit ImageGen ergänzt.
 - Variante als transparentes PNG unter `docs/design/export/erzaehlerin/akt-1-entwurf/alva-lindenpfad-haarspange.png` gespeichert.
 - `npm test`: 1318 grün.
+
+## 22.12. Alte Welt anklickbar, Akt III, Home-Musik (agent/alte-welt-klick)
+Auf der Karte der Welten ist jetzt die ganze Alte Welt anklickbar (vorher nur das Siegel); der Akt-Schalter hat "Akt III" (auch auf der Insel, zum Zurückwechseln).
+Sind Akt I und II echt geschafft, läuft auf dem ganzen Startbildschirm die Akt-III-Musik (Wunsch Mensch). Tests: je ein Unit- und e2e-Test neu; Hörprobe durch den Menschen offen.

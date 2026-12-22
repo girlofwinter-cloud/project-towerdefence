@@ -1730,7 +1730,7 @@ body.tut-aktiv #message { display: none; }
 .old-world-art { display: none; }
 #start-screen.on-old-island .old-world-art { display: block; position: absolute; inset: 0 0 auto; overflow: hidden; }
 .old-world-scene { position: absolute; font-family: var(--display); }
-#start-screen.on-old-island :is(.world-base, .world-fx, .world-places, .world-banner, .world-acts, .wb-go) { display: none; }
+#start-screen.on-old-island :is(.world-base, .world-fx, .world-places, .world-banner, .wb-go) { display: none; }
 #start-screen.on-old-island:is([data-size="quer"], [data-size="klein"]) .world-frame {
   border: var(--w-frame) solid var(--ink);
   box-shadow: none;

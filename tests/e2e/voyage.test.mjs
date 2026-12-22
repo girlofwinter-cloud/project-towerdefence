@@ -115,3 +115,23 @@ test('B-395: eine noch offene Vulkan-Tafel geht dem Aufbruch voraus (auch nach N
   await page.waitForSelector('#voyage:not([hidden])');
   await ctx.close();
 });
+
+for (const viewport of [{ width: 1280, height: 800 }, { width: 844, height: 390 }]) {
+  test(`Alte Welt ${viewport.width}x${viewport.height}: ganze Insel und Akt III führen hin, Akt I zurück`, async () => {
+    const { ctx, page, errors } = await open(viewport, 'reduce', { ...save(), voyageSeen: true });
+    const island = '.atlas-island-hit[aria-label="Die Alte Welt öffnen"]';
+    if (!await page.isVisible(island)) await page.click('.worlds-open');
+    await page.click(island);
+    await page.waitForSelector('#start-screen.on-old-island');
+    const checked = (n) => page.getAttribute(`.world-acts [data-act="${n}"]`, 'aria-checked');
+    assert.equal(await checked(3), 'true');
+    await page.click('.world-acts [data-act="1"]');
+    await page.waitForSelector('#start-screen:not(.on-old-island) .world-place');
+    assert.equal(await checked(1), 'true');
+    await page.click('.world-acts [data-act="3"]');
+    await page.waitForSelector('#start-screen.on-old-island');
+    for (const b of await page.locator('.world-acts button').all()) assert.ok(await inView(page, '.world-acts') && (await b.boundingBox()).width >= 44);
+    assert.deepEqual(errors, []);
+    await ctx.close();
+  });
+}

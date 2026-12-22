@@ -5,7 +5,7 @@ import { OLD_WORLD_ISLAND, WORLD_LEVELS, WORLD_INSEL, WORLDS_ATLAS, MAPS, MAX_WA
 import { skinSet } from './skins.js';
 import { xmasPromoState, xmasDefsHtml, xmasShelfHtml, xmasPillHtml, xmasRibbonHtml, xmasRowLabel, XMAS_MEDAL_SVG } from './xmas-promo.js'; // B-306
 import { NM_WOOD_OF_MAP } from './nm-wood.js';
-import { MAP_ORDER, NIGHTMARE_MAP_ORDER, mapProgress, bookIndexOf, isMapOpen, canEnterActTwo, isNightmareUnlocked, nightmareProgress, curseOffered, curseMedal, voyageDue } from './progress.js';
+import { oldWorldReached, MAP_ORDER, NIGHTMARE_MAP_ORDER, mapProgress, bookIndexOf, isMapOpen, canEnterActTwo, isNightmareUnlocked, nightmareProgress, curseOffered, curseMedal, voyageDue } from './progress.js';
 import { isGoldTowersUnlocked, isNightUnlocked, nightLookChosen, goldTowersChosen, setNightLook, setGoldTowers, isDailyRewardUnlocked, dailyRewardChosen, setDailyReward, pennantColor, setPennantColor } from './cosmetics.js';
 import { badgeSvg, dailyBadgeSvg, HORN_L, HORN_R, FACE, EYE_L, EYE_R } from './badge-art.js';
 import { createGame } from './game.js';
@@ -241,6 +241,13 @@ export function worldPlaceHtml(place, box, { current = false, picked = false } =
     + `${locked ? `<span class="wp-lockbox" style="top:${Math.max(2, box.anchorY - 13).toFixed(1)}px">${WORLD_ICONS.lock}</span>` : ''}</button>`;
 }
 
+// Menümusik-Ansicht: ist die Alte Welt echt erreicht (Akt I und II geschafft, "alles offen" zählt nicht),
+// läuft auf dem ganzen Startbildschirm ihr Titel
+export function menuView(progress, { old = false, night = false } = {}) {
+  if (old || oldWorldReached(progress, false)) return 'alte-welt';
+  return night ? 'nightmare' : 'normal';
+}
+
 // Inhalt der Ort-Tafel; promo = xmasPromoState (nur für das Weihnachtsdorf)
 // B-394: die drei Medaillen als Plätze: erreichte farbig, offene leer (Grafik der Abzeichen)
 export function curseSlotsHtml(size, medal) {
@@ -340,6 +347,11 @@ export function mountStartScreen(root, opts) {
     root.classList.toggle('act2', !old && act === 2);
     root.querySelector('.start-title').textContent = old ? activeWorld().name : WORLDS_ATLAS.worlds[0].name;
     root.querySelector('.start-sub').textContent = old ? 'Akt III' : act === 2 ? 'Akt II · Der Fluch' : 'Akt I · Die Horde';
+    for (const b of actBtns) { // Akt III ist die Alte Welt, nicht ein weiterer Modus des Lindenreichs
+      const current = Number(b.dataset.act) === (old ? 3 : act);
+      b.setAttribute('aria-checked', String(current));
+      b.tabIndex = current ? 0 : -1;
+    }
   };
   const openDestination = ({ world: id, act: nextAct, map }) => {
     const changed = act !== nextAct || builtWorld !== id;
@@ -413,12 +425,10 @@ export function mountStartScreen(root, opts) {
     island = { ...world, places: world.places.filter((p) => p.type === 'route'), free: [] };
     const night = act === 2;
     updateIslandChrome();
-    if (actTabs) actTabs.hidden = !canEnterActTwo(progress, open);
-    for (const b of actBtns) {
-      const current = Number(b.dataset.act) === act;
-      b.setAttribute('aria-checked', String(current));
-      b.tabIndex = current ? 0 : -1;
-    }
+    const second = canEnterActTwo(progress, open);
+    const third = preview || oldWorldReached(progress, open);
+    if (actTabs) actTabs.hidden = !second && !third;
+    for (const b of actBtns) if (b.dataset.act !== '1') b.hidden = !(b.dataset.act === '2' ? second : third);
     const set = (sel, text) => { const el = root.querySelector(sel); if (el) el.textContent = text; };
     set('.world-banner', night ? WORLD_ACT2_TITLE : WORLD_ACT1_TITLE);
     const selectable = isAtlas() && cardOpen ? world.places : island.places; // Bonus-Karten nur mit offener Tafel auf der Weltkarte
@@ -504,9 +514,18 @@ export function mountStartScreen(root, opts) {
   stillQuery?.addEventListener?.('change', () => { if (!root.hidden && layout) animate(); });
   window.addEventListener?.('resize', () => { if (!root.hidden) draw(); });
 
+  function openOldWorld() {
+    if (isOldIsland()) return;
+    if (cardOpen) closeCard({ focus: false });
+    const old = WORLDS_ATLAS.worlds.find(({ id }) => id === OLD_WORLD_ISLAND.id);
+    setWorldView('insel');
+    openDestination({ world: old.id, act: old.acts[0] });
+    actBtns.find((b) => b.dataset.act === '3')?.focus({ preventScroll: true });
+  }
   // Beim Aktwechsel schließt eine offene Ortstafel.
   function setAct(n) {
-    if (n === act || (n === 2 && !canEnterActTwo(progress, open))) return;
+    if (n === 3) { openOldWorld(); return; }
+    if ((n === act && getActiveWorld() !== OLD_WORLD_ISLAND.id) || (n === 2 && !canEnterActTwo(progress, open))) return;
     act = n;
     setActiveWorld(WORLD_LEVELS.defaultWorld);
     cardOpen = false;
@@ -767,7 +786,8 @@ export function mountStartScreen(root, opts) {
     const step = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }[key];
     if (step && actBtns.includes(ev.target)) {
       ev.preventDefault();
-      const next = actBtns[(actBtns.indexOf(ev.target) + step + actBtns.length) % actBtns.length];
+      const shown = actBtns.filter((b) => !b.hidden);
+      const next = shown[(shown.indexOf(ev.target) + step + shown.length) % shown.length];
       next.focus({ preventScroll: true });
       setAct(Number(next.dataset.act));
       return true;
@@ -803,7 +823,7 @@ export function mountStartScreen(root, opts) {
   }
   function close() { if (closable) hide(); }
   // view(): Ansicht für die Menümusik (Akt II ist Albtraum, die Alte Welt hat eigene Musik)
-  const view = () => (isOldIsland() ? 'alte-welt' : effAct() === 2 ? 'nightmare' : 'normal');
+  const view = () => menuView(opts.getProgress(), { old: isOldIsland(), night: effAct() === 2 });
   return { show, hide, handleKey, playVoyage, isOpen: () => !root.hidden, view };
 }
 
