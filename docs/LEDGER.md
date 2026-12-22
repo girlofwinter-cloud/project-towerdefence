@@ -2090,3 +2090,6 @@ curse.test.js: caravan in die Fluch-Liste ergänzt. Offen: Wolke löst sich auf 
 ## 23.12. Akt III: Gegner neu (Brief), Laternen raus (Orchestrator)
 Brief akt-3-pruefung.md (B-396): Sagenwesen statt Schattengefolge. Karawanenrast ohne Laternen (Wunsch Mensch): 6 Kacheln wieder bebaubar, Laternen-Code weg.
 Tests: Laternen-Prüfungen in game.test.js und caravan-optik.test.js entfernt (Gegenstand entfällt). npm test 1351 grün, e2e 240 grün.
+
+## 23.12. Akt III: Brief Endbosse (orchestrator)
+Brief akt-3-endbosse.md (B-397): Zerberus und Talos statt Oger-König/Nekromantin. Satyr und Hoplit bleiben beide. Nur Doku.
