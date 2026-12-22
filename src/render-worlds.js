@@ -1,6 +1,7 @@
 // B-382: zeichnet die Welten-Ebene aus den gemalten Exporten. Der Spielstand wird in worlds-view.js ausgewertet.
 import { WORLDS_ATLAS, WORLD_VIEW } from './config.js';
 import { WORLD_NIGHT } from './scenes/world-scene.js';
+import { oldWorldLabels } from './worlds-view.js';
 
 const A = WORLDS_ATLAS;
 const files = new URL('../assets/welten/weltebenen/', import.meta.url);
@@ -89,7 +90,7 @@ async function sceneFor(view) {
   if (fog) scene.append(...[...fog.children].map((node) => node.cloneNode(true)));
   animateParts(scene, [...motion.waves, ...motion.ships, ...motion.fog]);
   if (view.discovered) {
-    for (const [name, x, y, angle] of motion.akt3.labels) {
+    for (const [name, x, y, angle] of oldWorldLabels(motion.akt3.labels)) {
       const label = svg('text', { x, y, transform: `rotate(${angle} ${x} ${y})`, class: 'atlas-region' });
       label.textContent = name;
       scene.append(label);

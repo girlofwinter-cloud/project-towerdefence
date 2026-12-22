@@ -1,5 +1,5 @@
 // Ansichtsdaten des Atlas und gemeinsames Weiterspielen für Insel und Atlas.
-import { CONTINUE_LABEL, OLD_WORLD_ISLAND, WORLD_LEVELS, WORLDS_ATLAS } from './config.js';
+import { CONTINUE_LABEL, MAPS, OLD_WORLD_ISLAND, WORLD_LEVELS, WORLDS_ATLAS } from './config.js';
 import { canEnterActTwo, hasNightmareWin, isMapWon, nightmareRoute, routeWins } from './progress.js';
 import { continueTarget, siteStates, worldView } from './world-view.js';
 
@@ -61,6 +61,12 @@ export function oldWorldSites(places) {
     // B-387: der erste Ort ist spielbar (map = Karte in MAPS), die übrigen bleiben hinter den Wolken
     return { ...place, status: clouded ? 'locked' : 'ready', clouded, hint: clouded ? 'Gesperrt' : 'Spielbar', map: OLD_WORLD_ISLAND.maps[place.id] };
   });
+}
+
+// Auf der Karte der Welten tragen nur aufgedeckte Orte der Alten Welt ihren Namen, die übrigen liegen noch unter Wolken.
+export function oldWorldLabels(labels) {
+  const revealed = new Set(Object.values(OLD_WORLD_ISLAND.maps).map((map) => MAPS[map].name));
+  return labels.filter(([name]) => revealed.has(name));
 }
 
 // Gleiches Zustandsobjekt wie auf der Insel. Beim Sprung folgt die Insel der Welt des Kartenblatts.
