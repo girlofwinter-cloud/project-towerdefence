@@ -1343,6 +1343,7 @@ body.on-start .help-pop { top: auto; right: auto; left: 0; bottom: 58px; }
 #world-card .wc-medal { display: inline-flex; vertical-align: middle; align-items: center; gap: 3px; font-family: var(--display); }
 #world-card .wc-medal svg, #end-medal svg { display: block; }
 :is([data-size="quer"], [data-size="klein"]) #world-card .wc-curse { margin-top: 4px; padding-top: 4px; font-size: 11.5px; }
+:is([data-size="quer"], [data-size="klein"]) #world-card:has(.wc-curse) .wc-facts { display: none; } /* Platz: die Tafel passt ohne Scrollen */
 #end-medal { display: flex; justify-content: center; }
 #end-medal:empty { display: none; }
 .act2 #world-card .wc-curse { color: #e6d8f0; }

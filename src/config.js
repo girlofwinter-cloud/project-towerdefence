@@ -19,7 +19,7 @@ export const START_LIVES = 10;
 // B-394: Albtraum als freiwillige Kür je Karte mit Fluch (Schalter createGame({ curse: true }), unabhängig vom Modus
 // 'nightmare' = Akt II). Welche Karte welchen Fluch hat, steht in MAPS[id].curse. Startwerte ungemessen.
 export const CURSES = {
-  fog: { name: 'Nebel', line: 'Deine Türme sehen weniger weit, die Gegner sind zäher, und du hast nur 10 Leben.', towerRange: 0.8, enemyHp: 1.2, lives: 10 },
+  fog: { name: 'Nebel', line: 'Weniger Reichweite, zähere Gegner, nur 10 Leben.', towerRange: 0.8, enemyHp: 1.2, lives: 10 },
 };
 // Sichtbarer Nebel (Nebelbänder der Albtraum-Wiese, painted-meadow.js drawCurseFog), auch im Tag-Look. Ihre Grundfarbe ist
 // sehr zart, darum wird jedes Band layers-mal übereinander gemalt. bands: [Figur, x, y (Rahmen-px), Klasse, Phase s, Maßstab]
