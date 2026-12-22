@@ -2019,5 +2019,5 @@ npm test: 1187 grün.
 - npm test und e2e albtraum grün, Tafel bei 1280x800, 844x390, 740x360, 667x375 ohne Scrollen.
 
 ## 22.12.2026 · orchestrator · B-395 Aufbruch in die Alte Welt (Branch agent/aufbruch-alte-welt)
-- Drei Bilder und Kartenschiff von Codex (ImageGen), Alvas rechter Arm in Bild 3 nachgebessert; Übergang in `src/voyage.js`, Route vom Vulkan zur Karawanenrast, `voyageSeen` im Spielstand.
+- Drei Bilder und Kartenschiff von Codex (ImageGen), zwei Armkorrekturen an Bild 3 verworfen, Original bleibt; Übergang in `src/voyage.js`, Route vom Vulkan zur Karawanenrast, `voyageSeen` im Spielstand.
 - `npm test` 1342 grün, e2e voyage/akt2-story/screens 32 grün. Tester und Reviewer noch nicht gelaufen. Nur Testserver, Live entscheidet der Mensch.
