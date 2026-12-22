@@ -2017,3 +2017,7 @@ npm test: 1187 grün.
 ## 22.12.2026 – Ort-Tafel: „Albtraum-Fluch“ (B-394)
 - Die Fluchzeile sagte nur „Fluch Nebel“, ohne Bezug zum Albtraum (Mensch mit Screenshot). Jetzt „Albtraum-Fluch Nebel:“.
 - npm test und e2e albtraum grün, Tafel bei 1280x800, 844x390, 740x360, 667x375 ohne Scrollen.
+
+## 22.12.2026 · orchestrator · B-395 Aufbruch in die Alte Welt (Branch agent/aufbruch-alte-welt)
+- Drei Bilder und Kartenschiff von Codex (ImageGen), Zeigearm nachgebessert; Übergang in `src/voyage.js`, Route vom Vulkan zur Karawanenrast, `voyageSeen` im Spielstand.
+- `npm test` 1342 grün, e2e voyage/akt2-story/screens 32 grün. Tester und Reviewer noch nicht gelaufen. Nur Testserver, Live entscheidet der Mensch.

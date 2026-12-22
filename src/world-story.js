@@ -39,6 +39,21 @@ export const SPEAKERS = {
   zwergenmeister: { name: 'Zwergenmeister', figures: figures('sprecher/zwergenmeister', ['herzlich']) },
 };
 
+// B-395: Aufbruch in die Alte Welt (voyage.js), nach dem Vulkan in Akt II. map = Schiffsfahrt auf der Karte der Welten.
+export const VOYAGE_TEXTS = {
+  title: 'Aufbruch in die Alte Welt', replay: 'Aufbruch ansehen', skip: 'Überspringen', sail: 'Segel setzen', land: 'An Land gehen',
+  target: 'Karawanenrast', map: 'Karte der Welten: Das Schiff fährt vom Vulkan zur Karawanenrast in der Alten Welt',
+};
+export const VOYAGE_STORY = [
+  { picture: 'seekarte', alt: 'Alva steht vor dem Siegel im Vulkan und zeigt dir eine uralte Seekarte.',
+    text: 'Da steckt etwas im Riss! Eine Seekarte, uralt, mit einer Insel, die keiner kennt. Und hör mal: Das Klopfen kommt von dort.' },
+  { picture: 'hafen', alt: 'Alva steht auf einem Segelschiff und streckt dir die Hand hin, am Steg winken die Freunde.', next: 'An Bord gehen',
+    text: 'Alle sind gekommen, um uns zu winken. Deine Fahne hängt schon am Mast. Kommst du? Ohne dich fahre ich nicht.' },
+  { map: true },
+  { picture: 'ankunft', alt: 'Vom Bug aus ragt die Alte Welt aus dem Nebel, mit Steinhand, Tempel und riesiger Statue.', next: 'Zur Karawanenrast',
+    text: 'Schau nur, wie groß das alles ist! Wer hat hier gewohnt? Komm, da vorn brennen Laternen.' },
+];
+
 export const WORLD_STORY = {
   meadow: {
     before: 'Frühling in Lindenbach, und am Lindentor wartet die erste Karawane des Jahres. Hörst du die Trommeln im Nebelmoor? Kobolde kommen, also halte das Tor, bis die Wagen rollen!',
@@ -67,7 +82,7 @@ export const WORLD_STORY = {
   },
   // B-387: Akt III, erster Ort der Alten Welt (Alva hört das Klopfen, Brief akt-3.md)
   caravan: {
-    before: 'Hinter dem Berg liegt eine Welt voller Wunder! Hier rastet die Karawane im Schatten eines Riesenfingers, doch das Klopfen ist nah und die Plünderer auch. Halte sie auf, bis die Wagen weiterziehen!',
+    before: 'Hinter dem Meer liegt eine Welt voller Wunder! Hier rastet die Karawane im Schatten eines Riesenfingers, doch das Klopfen ist nah, und Schatten kommen aus den Ruinen. Halte sie auf, bis die Wagen weiterziehen!',
     after: 'Die Karawane ist sicher, und die Laternen brennen weiter. Die Steinhand hat sich nicht gerührt, aber die Runen darauf glimmen. Das Klopfen kommt von weiter oben, vom Götterberg.',
     voices: { after: { mood: 'olivenhain-nachdenklich' } },
   },

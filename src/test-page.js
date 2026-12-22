@@ -65,6 +65,11 @@ export function mountTestPanel(api) {
     b.addEventListener('click', () => api.showWorld(worldPreset(id)));
     $('tp-world').appendChild(b);
   }
+  // B-395: Übergang zu Akt III direkt ansehen
+  const voyage = Object.assign(document.createElement('button'), { textContent: 'Aufbruch (Akt 3)', title: 'Spielt den Übergang von Akt II zu Akt III ab' });
+  voyage.dataset.world = 'aufbruch';
+  voyage.addEventListener('click', () => { api.showWorld(worldPreset('entdeckt')); api.playVoyage(); });
+  $('tp-world').appendChild(voyage);
 
   const wave = () => { const w = clampWave($('tp-wave').value); $('tp-wave').value = w; return w; };
   const act = (fn) => () => { fn(api.getState()); api.refresh(); };

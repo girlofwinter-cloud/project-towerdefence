@@ -139,3 +139,39 @@
   #worlds-view, #worlds-view[hidden] { transition: none; }
   .atlas-drift { animation: none; }
 }
+/* B-395: Aufbruch in die Alte Welt (voyage.js) */
+#voyage { position: fixed; inset: 0; z-index: 31; background: var(--atlas-day-sea, #83afa6); }
+#voyage[hidden] { display: none; }
+body:has(#voyage:not([hidden])) .top-buttons { visibility: hidden; }
+.vy-stage, .vy-scene, .vy-picture, .vy-map { position: absolute; inset: 0; width: 100%; height: 100%; }
+.vy-stage { overflow: hidden; }
+.vy-picture { object-fit: cover; object-position: 50% 35%; }
+.vy-picture, .vy-scene { animation: vy-in .5s ease both; }
+.vy-scene { background: #83afa6; }
+.vy-map { overflow: visible; }
+.vy-dots { fill: none; stroke: #fbf1d8; stroke-width: 6; stroke-linecap: round; stroke-dasharray: .1 16; }
+.vy-edge { stroke: var(--ink); stroke-width: 10; }
+.vy-gold { stroke: #ffc83d; stroke-width: 7; }
+.vy-fog { transition: opacity 1.8s ease; }
+.arrived .vy-fog { opacity: 0; }
+.vy-target { opacity: 0; transition: opacity .8s ease .8s; }
+.arrived .vy-target { opacity: 1; }
+.vy-target circle { fill: none; stroke: #ffc83d; stroke-width: 7; }
+.vy-target text { font: 30px var(--display); fill: var(--cream); stroke: var(--ink); stroke-width: 6; paint-order: stroke; text-anchor: middle; }
+#voyage .vy-go, #voyage .vy-skip { position: absolute; min-height: 48px; }
+#voyage .vy-go { left: 50%; bottom: max(4vh, env(safe-area-inset-bottom, 0px)); translate: -50% 0; min-width: 190px; padding: 0 28px; font-size: 22px; }
+#voyage .vy-skip { right: max(16px, env(safe-area-inset-right, 0px)); top: max(12px, env(safe-area-inset-top, 0px)); padding: 0 18px; font-size: 16px; }
+#voyage .vy-go[hidden] { display: none; }
+.voyage-replay { position: absolute; left: calc(var(--atlas-frame) + 12px); top: calc(var(--atlas-frame) + 8px); min-height: 44px; padding: 0 16px; font-size: 16px; }
+.voyage-replay[hidden] { display: none; }
+@keyframes vy-in { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .vy-picture, .vy-scene { animation: none; }
+  .vy-fog, .vy-target { transition: none; }
+}
+/* Handy quer: flache Sprachbox (Text neben Knopf), damit Alvas Hände im Bild frei bleiben */
+@media (max-height: 500px) {
+  #voyage .alva[data-mode="gespraech"] .alva-box { display: flex; align-items: center; gap: 12px; min-height: 0; padding: 14px 12px 8px; }
+  #voyage .alva[data-mode="gespraech"] .alva-text { flex: 1; }
+  #voyage .alva[data-mode="gespraech"] .alva-actions { flex: none; margin: 0; }
+}

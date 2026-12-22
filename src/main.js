@@ -15,7 +15,7 @@ import { unlockAudio, setSoundOn, setVolumes, playSound, updateMusic } from './a
 import { createKeyCode, createTapCode, loadSecretOpen, saveSecretOpen } from './secret.js';
 import { setEnemySkin, skinSet } from './skins.js';
 import { inSkinWindow, availableSkins, unlockSkinsForWin, nextSkin, chosenSkin, saveChosenSkin } from './skin-switch.js';
-import { setNightmareOpenAll, loadProgress, saveProgress, reloadDaily, saveDaily, recordResult, isSiteOpen, isMapPlayable, newlyOpenedSites, isNightmareUnlocked, canEnterActTwo, actTwoTurnPending, markActTwoSeen, nightmareResultLines, nightmareProgress, mapProgress, isMapWon, resultLines, siteStartMap, siteAfterResult, MAP_ORDER, markPlayed, markTowerBuilt, towerHintVisible, markTutorialDone, tutorialPassed, markStorySeen, hasNightmareWin, curseOffered, curseMedal, markStoryDue, markEnemyEncountered, emptyProgress } from './progress.js';
+import { setNightmareOpenAll, loadProgress, saveProgress, reloadDaily, saveDaily, recordResult, isSiteOpen, isMapPlayable, newlyOpenedSites, isNightmareUnlocked, canEnterActTwo, actTwoTurnPending, markActTwoSeen, markVoyageSeen, nightmareResultLines, nightmareProgress, mapProgress, isMapWon, resultLines, siteStartMap, siteAfterResult, MAP_ORDER, markPlayed, markTowerBuilt, towerHintVisible, markTutorialDone, tutorialPassed, markStorySeen, hasNightmareWin, curseOffered, curseMedal, markStoryDue, markEnemyEncountered, emptyProgress } from './progress.js';
 import { mountEnemyBook } from './enemy-book.js';
 import { dueStory } from './story-talk.js'; // B-311d
 import { mountDailyCard } from './daily-card.js';
@@ -848,6 +848,7 @@ const startScreen = mountStartScreen($('start-screen'), {
   storyAllowed, // B-311d
   onStorySeen: (told) => { if (markStorySeen(progress, told.id, told.moment, told.act)) saveProgress(getStorage(), progress); },
   onActTwoSeen: () => { if (markActTwoSeen(progress)) saveProgress(getStorage(), progress); },
+  onVoyageSeen: () => { if (markVoyageSeen(progress)) saveProgress(getStorage(), progress); }, // B-395
   dailyTalk: () => (TEST_MODE ? null : dailyLine(cosProgress, dailyToday())), // B-366b: Alvas Tageszeile (Belohnung 3 Tage)
   onDailyLineSeen: () => { if (markDailyLineSeen(cosProgress, dailyToday())) saveProgress(getStorage(), progress); },
   getDailyFx: () => ({ ...activeDailyCosmetics(cosProgress), compact: ui.compactMotion }), // B-366b: Glühwürmchen, Mondlicht auf der Weltkarte
@@ -1895,5 +1896,6 @@ if (TEST_MODE) {
       startScreen.show(true);
       setWorldView(preset.view);
     },
+    playVoyage: () => startScreen.playVoyage(), // B-395
   }));
 }
