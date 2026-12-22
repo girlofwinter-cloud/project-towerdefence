@@ -211,7 +211,7 @@ test('B-137 Hochformat 390x844: Hinweis "Bitte Handy drehen" schon auf dem Start
   await page.waitForSelector('#start-screen:not([hidden])'); // B-284: Regal steht unter dem Drehhinweis
   const hint = page.locator('#rotate-hint');
   assert.ok(await hint.isVisible(), 'Hinweis sichtbar');
-  assert.equal(await hint.getByRole('heading', { level: 1 }).textContent(), 'Das Lindenreich');
+  assert.equal(await hint.getByRole('heading', { level: 1 }).textContent(), "Alva's Light Tower Defense");
   assert.ok(await hint.locator('#fs-start').isHidden(), 'Drehhinweis ohne zusätzlichen Knopf');
   assert.match(await hint.innerText(), /Bitte Handy drehen/);
   assert.equal(await hint.locator('svg').count(), 1, 'mit Symbol');

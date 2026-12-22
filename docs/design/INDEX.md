@@ -203,10 +203,9 @@ Format: `.claude/skills/design/bauvorlage-format.md`. Eine Zeile je Datei (Über
 - Dazu von Codex, je ein Ausdruck: `glimmer-schlaefrig`, `bauer-froh`, `zwergenmeister-herzlich` (ohne Generator, die SVG ist die Quelle).
 - Die neu gezeichnete Karawanenführerin hat drei Ausdrücke in `assets/sprecher/karawanenfuehrerin-*.webp`. Akt I zeigt sie froh. In Akt II zeigt sie Reue nach dem Erntefest und vor der Wiese; auf den übrigen Tafeln ist sie ernst.
 
-## 2o. App-Icons "Turm" (Tab) und "Lindenblatt-Wappen" (Handy): `docs/design/export/logo/`
-- Tab und Lesezeichen: weißer Turm auf Rot (#d9412f), `favicon.svg` und `icon-32`; bei 16 px lesbar.
-- Handy und später Store: `logo-wappen.svg` als 180/192/512, vollflächig (Wahl Mensch 13.12.). Eingebaut.
-- Frühere "Wächterlinde" (`logo-a-waechterlinde*.svg`) ist abgelöst.
+## 2o. App-Icon "Alva's Light" (Wachturm mit Alvas Laterne): `docs/design/export/logo/`
+- `logo-laterne.svg` (180/192/512) und `logo-laterne-klein.svg` (favicon, 32). Fläche https://claude.ai/artifact/3PAXtwmKfzjrUxtQ4nhtzY, Bauvorlage `elemente/UI-App-Icon.md`. Eingebaut (Mensch 22.12.).
+- Turm auf Rot, Lindenblatt-Wappen und Wächterlinde sind abgelöst.
 
 ## 2p. Pirateninseln Akt II "Die Nacht der Entführung" (B-333, abgenommen 14.12.): `docs/design/export/piraten-akt2/`
 - Wiederverwendbar: nachtfaehre, alva-kaefig, knochenhai, seelenstrudel, leerer Haken, Grabstein, Küsten-/Wegband-/Steg-Generator (`quelle/gen.mjs`).
