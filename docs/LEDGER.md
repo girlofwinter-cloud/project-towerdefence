@@ -1886,3 +1886,7 @@ npm test: 1187 grün.
 ### 2026-12-21 – agent/nacht-2026-12-21
 - Nachtlauf: B-376 bis B-378 ins Backlog (B-378 blockiert, durch B-383 fast vorhanden), Konzepte Honigtal und Regenmühle, Vorschläge B-388 bis B-392.
 - Kein Bau, keine Auto-Freigabe (Vorrat 3 oder mehr). `npm test` grün. Subagents: ideator 1.
+
+## 22.12. Endlos-Tests gelöscht (Mensch: Endlos kommt nicht mehr)
+- Gelöscht: tests/endless/, tests/e2e/endlos/, tests/balance/endless*.test.js, Skript test:endless. Endlos-Spielcode bleibt (noch per Testseite und ?endlos erreichbar).
+- Albtraum-Tests bleiben: Akt II läuft im Code als Modus 'nightmare'.
