@@ -1941,6 +1941,10 @@ npm test: 1187 grün.
 - Ergebnis: fertig, offen bis zum Spieltest (nicht gemergt), Branch agent/horden-formationen.
 - Entscheidungen: `NIGHTMARE.active: false` (Gold, Leben, Gegner, Wellenzahl wie Akt I); Werte bleiben für die spätere Extra-Herausforderung. Bestehende Albtraum-Tests schalten sie ein.
 
+## 2026-12-22 · Totengräber: Hügel am Eingang, mehr Leben (orchestrator)
+- Wunsch des Menschen: HP 200 -> 450; auf allen sechs Karten liegt ein Grabhügel 2 bis 4 Kacheln hinter dem Eingang (fork: je einer an beiden Eingängen), weiter 3 Hügel je Karte.
+- Tests angepasst (HP-Wert, fork-Hügel darf auf dem Zweitweg liegen, Schild-Test ohne Hügel an der Teststelle), neuer Test "Hügel gleich am Anfang". Spieltest offen.
+
 ## 2026-12-22 · Fix · e2e "Tageskarte: Serie zählt beim Laden" rot in der CI
 - Ursache: Kurzmeldung (2,5 s) war auf dem langsamen Runner schon gelöscht, bevor der Test las; im Spiel nichts geändert.
 - Fix: Test schreibt die Meldung beim Erscheinen mit und verlangt weiter genau "Tag 1 gezählt" (Mensch 22.12.).
