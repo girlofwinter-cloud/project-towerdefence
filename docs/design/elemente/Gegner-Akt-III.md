@@ -1,5 +1,5 @@
 # Gegner-Akt-III: elf Figuren, davon zwei Endbosse, für "Die Prüfung der Götter" (B-396, ersetzt die Schattengefolge-Figuren aus B-385)
-Fläche: https://claude.ai/artifact/XhdcuGgxLajYRR9fKsjGar. Brief: docs/design/briefs/akt-3-pruefung.md. Stand: agent/karawanenrast-ohne-laternen@9ffb4b1. Status: Entwurf, noch nicht freigegeben. Export-Ziel: docs/design/export/gegner-akt3-pruefung/.
+Fläche: https://claude.ai/artifact/XhdcuGgxLajYRR9fKsjGar. Brief: docs/design/briefs/akt-3-pruefung.md. Stand: agent/karawanenrast-ohne-laternen@9ffb4b1. Status: Entwurf freigegeben 23.12., noch nicht eingebaut. Export-Ziel: docs/design/export/gegner-akt3-pruefung/.
 
 ## Maße
 Entwurfs-px (Kachel 57, k = TILE/57 wie alle Gegner, ohne bossScale). Fußpunkt = (w/2, h) der logischen Box (`data-w`/`data-h`), liegt FIGURE_STYLE.enemyFoot unter der Wegmitte. Die viewBox hat 16 px Rand links/rechts, 24 oben, 4 unten (nur Anzeige; parseFigure ignoriert sie, die Koordinaten beginnen bei 0,0 der Box).
