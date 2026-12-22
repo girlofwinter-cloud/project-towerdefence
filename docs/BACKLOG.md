@@ -175,3 +175,13 @@ Erledigte Einträge (`fertig`) liegen in `docs/archiv/BACKLOG-fertig.md`.
 - Idee: Knöpfe "Alles offen", "Nur Anfang", "Akt II frei" an der Testseite. Prüfung 21.12.: `WORLD_PRESETS` in `src/test-tools.js` (B-383) hat schon "Nichts gewonnen", "Zwischenstand", "Alles geschafft", "Alles 3 Sterne", "Akt 3 entdeckt" samt Tests in `tests/test-tools.test.js`; `allOpen` hängt an `TEST_MODE`. Es fehlt höchstens ein Knopf "Akt II frei". Mensch entscheidet: `streichen: B-378` oder `einbauen`-Rest benennen.
 - Akzeptanzkriterien:
   - Nur falls Rest gewünscht: Knopf "Akt II frei" in `WORLD_PRESETS` mit Test in `tests/test-tools.test.js`
+
+### B-393: Horden mit Formation und Konter (Pilot Eiswelt und Vulkan)
+- Status: in Arbeit (freigegeben 22.12., nur Testserver, nicht selbst mergen)
+- Aufwand: L
+- Spaß: hoch
+- Idee: Ab Welle 4 kommen Gegner in Formationen und kontern je Karte den gewohnten Aufbau, auch mit neuen Resistenzen. Brief: `docs/design/briefs/horden-formationen.md`.
+- Akzeptanzkriterien:
+  - Wellen 1 bis 3 unverändert; Formationen ab Welle 4, Werte in `src/config.js`, Unit-Tests für die Spawn-Logik.
+  - Spieltest: Kanonen-Frost-Aufbau verliert auf beiden Karten, angepasster Aufbau gewinnt knapp, die Karten verlangen verschiedene Aufbauten.
+  - Trolle werden nicht stärker: keine neuen Resistenzen für sie (Mensch 22.12.).

@@ -350,15 +350,26 @@ test('Story-Tafel: Klick in die Sprachbox lässt sie offen, Klick daneben schlie
   await ctx.close();
 });
 
+// Die Kurzmeldung verschwindet nach DAILY_CARD.toastMs; auf langsamen Runnern ist sie dann schon weg,
+// bevor der Test nachsieht. Darum jeden Text beim Erscheinen mitschreiben.
+const recordToasts = (ctx) => ctx.addInitScript(() => {
+  window.toasts = [];
+  new MutationObserver(() => {
+    const text = document.querySelector('.dc-toast')?.textContent;
+    if (text && window.toasts.at(-1) !== text) window.toasts.push(text);
+  }).observe(document, { subtree: true, childList: true });
+});
+
 test('Tageskarte: Serie zählt beim Laden ohne Klick, Karte bleibt zu; Rahmen der Weltkarte in 9 Teilen', async () => {
   for (const viewport of [{ width: 1280, height: 800 }, { width: 844, height: 390 }]) {
     const ctx = await browser.newContext({ viewport });
     await ctx.addInitScript(([k, v]) => localStorage.setItem(k, v), [PROGRESS_KEY, JSON.stringify({ maps: {}, tutorialDone: true })]);
+    await recordToasts(ctx);
     const page = await ctx.newPage();
     await page.goto(`${url}?tageskarte`);
     await page.waitForFunction((k) => JSON.parse(localStorage.getItem(k)).daily?.streak === 1, PROGRESS_KEY);
     assert.equal(await page.locator('#daily-card').isVisible(), false);
-    assert.equal(await page.locator('.dc-toast').textContent(), 'Tag 1 gezählt');
+    assert.deepEqual(await page.evaluate(() => window.toasts), ['Tag 1 gezählt']);
     await page.locator('.world-daily').click();
     const box = await page.locator('#daily-card .dc-close').boundingBox();
     assert.deepEqual([box.width, box.height], [44, 44]);
@@ -372,6 +383,7 @@ test('Tageskarte: Serie zählt beim Laden ohne Klick, Karte bleibt zu; Rahmen de
 test('Tageskarte: im Hochformat geladen zählt erst nach dem Drehen ins Querformat', async () => {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
   await ctx.addInitScript(([k, v]) => localStorage.setItem(k, v), [PROGRESS_KEY, JSON.stringify({ maps: {}, tutorialDone: true })]);
+  await recordToasts(ctx);
   const page = await ctx.newPage();
   await page.goto(`${url}?tageskarte`);
   await page.locator('#rotate-hint').waitFor();
@@ -380,6 +392,6 @@ test('Tageskarte: im Hochformat geladen zählt erst nach dem Drehen ins Querform
   assert.equal(await streak(), 0, 'Drehhinweis davor: nicht gezählt');
   await page.setViewportSize({ width: 844, height: 390 });
   await page.waitForFunction((k) => JSON.parse(localStorage.getItem(k)).daily?.streak === 1, PROGRESS_KEY);
-  assert.equal(await page.locator('.dc-toast').textContent(), 'Tag 1 gezählt');
+  assert.deepEqual(await page.evaluate(() => window.toasts), ['Tag 1 gezählt']);
   await ctx.close();
 });
