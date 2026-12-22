@@ -271,6 +271,7 @@ export function drawEnemy(ctx, e, time, path, reduced = false, bossBar = false, 
   drawWardBubble(ctx, e, time);
   const rise = Math.max(0, lift) * k + (stretch - 1) * (f.h - f.box[1]) * k + (f.cloak ? necroGlowOverflow(f) * k : 0);
   if (!(bossBar && isBoss(e))) drawHpBar(ctx, e, f, k, rise);
+  drawTraitMarks(ctx, e, hpBarAt(e, f, k, rise), time); // B-393
   if (doses > 0) { // B-257: Tropfen rechts neben dem Lebensbalken, Blasen steigen vom Bauch
     const [bx, by, bw] = hpBarAt(e, f, k, rise);
     drawPoisonDrops(ctx, bx + bw + POISON_FX.dropGap, by + HP.h * U, doses);
@@ -282,6 +283,58 @@ export function drawEnemy(ctx, e, time, path, reduced = false, bossBar = false, 
     if (kind) drawEliteTrait(ctx, e, kind, flip, top, enemyFootY(e), f.w * k, time, still);
     const size = eliteBadgeSize(f.big ? S[f.big] : 1);
     drawEliteBadge(ctx, e.x + 0.28 * f.w * k, top - ENEMY_STYLE.elite.lift * size, size, elite);
+  }
+}
+
+// B-393: Welche Zeichen trägt der Gegner? shield = brechbarer Schutz (Rüstung, Schild, Schale; weg, sobald gebrochen),
+// blast = sprengfest ohne Schild, frost = kältefest.
+export function traitMarks(e, time) {
+  const broken = e.armorBrokenUntil > time;
+  const shield = (e.armor > 0 && !broken) || e.ward > 0 || e.shell > 0;
+  return [shield && 'shield', e.blastResist && !(e.armor > 0) && 'blast', e.frostproof && 'frost'].filter(Boolean);
+}
+
+// Zeichen mittig über dem Lebensbalken
+function drawTraitMarks(ctx, e, [, by], time) {
+  const marks = traitMarks(e, time);
+  if (!marks.length) return;
+  const M = ENEMY_STYLE.traitMark, r = M.r;
+  const step = 2 * r + M.gap;
+  let x = e.x - (step * (marks.length - 1)) / 2;
+  const y = by - r - M.gap;
+  for (const kind of marks) {
+    ctx.fillStyle = M.ink;
+    ctx.beginPath();
+    ctx.arc(x, y, r + 1, 0, TWO_PI);
+    ctx.fill();
+    ctx.strokeStyle = ctx.fillStyle = M[kind];
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    if (kind === 'frost') {
+      for (let i = 0; i < 3; i++) {
+        const a = (Math.PI / 3) * i + Math.PI / 2;
+        ctx.moveTo(x - Math.cos(a) * r, y - Math.sin(a) * r);
+        ctx.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r);
+      }
+      ctx.stroke();
+    } else if (kind === 'shield') {
+      ctx.moveTo(x - r * 0.75, y - r * 0.75);
+      ctx.lineTo(x + r * 0.75, y - r * 0.75);
+      ctx.lineTo(x + r * 0.6, y + r * 0.2);
+      ctx.lineTo(x, y + r * 0.9);
+      ctx.lineTo(x - r * 0.6, y + r * 0.2);
+      ctx.closePath();
+      ctx.fill();
+    } else { // Bombe, durchgestrichen
+      ctx.arc(x - r * 0.1, y + r * 0.15, r * 0.55, 0, TWO_PI);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.strokeStyle = M.strike;
+      ctx.moveTo(x - r * 0.75, y - r * 0.75);
+      ctx.lineTo(x + r * 0.75, y + r * 0.75);
+      ctx.stroke();
+    }
+    x += step;
   }
 }
 

@@ -4,7 +4,7 @@ import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { createServer } from '../../scripts/serve.mjs';
-import { openSheet, enterGame } from './tile.mjs';
+import { openIsland, openSheet, enterGame } from './tile.mjs';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
@@ -26,7 +26,7 @@ async function open(viewport, date) {
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
   await page.clock.setFixedTime(new Date(date));
   await page.goto(url);
-  await page.waitForSelector('.world-place.current');
+  await openIsland(page);
   return { ctx, page, errors };
 }
 for (const [width, height] of [[1280, 800], [844, 390]]) {

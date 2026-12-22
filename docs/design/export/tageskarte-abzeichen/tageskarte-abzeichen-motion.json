@@ -1,0 +1,10 @@
+{
+  "_doc": "B-366 Bewegungswerte, unter prefers-reduced-motion aus (Anfangslage).",
+  "naechstes_ring": { "ziel": ".dl-next (Ring r 41 in der SVG) bzw. Wrapper box-shadow", "periode_s": 2.2, "schein_px": 18, "spreizung_px": 4, "farbe": "gold-btn-a #ffd45a", "alpha_max": 0.75 },
+  "mondlicht_glimmen": { "ziel": "Abzeichen Stufe 4 ab 56 px, drop-shadow", "periode_s": 3.0, "radius_px_min_max": [4, 12], "farbe": "badge-moon-a-nah #cfe6ff", "alpha_min_max": [0.5, 0.95] },
+  "funkeln": { "ziel": ".dl-glim (4 Stk Stufe 4, 2 Stk Stufe 3), ab 56 px", "periode_s": 2.6, "versatz_s": 0.7, "wie": "Albtraum-Gold .badge-spark: Skalierung 0.6 -> 1 -> 0.6, Alpha 0.5 -> 1" },
+  "flamme_flackern": { "ziel": ".dl-flame, optional", "periode_s": 1.4, "skala_y": [0.94, 1.06], "skala_x": [1.03, 0.97] },
+  "abzeichen_pop": { "ziel": "Banner und Hero-Abzeichen beim Erreichen", "dauer_s": 0.5, "keyframes": "0% scale .6 alpha 0 / 60% scale 1.12 / 100% scale 1" },
+  "gluehwuermchen": { "anzahl": { "turm_gesamt": 10, "weltkarte": 8, "handy_faktor": 0.5 }, "radius_px": [2, 3.5], "kern": "#fff6a8", "schein": "#ffd45a alpha 0.55 -> 0, Radius 5x", "schweben_px": [10, 24], "periode_s": [5, 9], "blinken_s": [1.6, 3.2], "deckkraft_max": 0.9, "nicht_ueber": "Knoepfe, HUD, Gegner-Lebensbalken", "reduziert": "stehen still, Deckkraft 0.7" },
+  "wimpel": { "weht_s": 2.4, "winkel_grad": [-5, 5], "reduziert": "steht gerade" }
+}

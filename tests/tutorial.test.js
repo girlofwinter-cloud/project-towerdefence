@@ -5,7 +5,7 @@ import { TUTORIAL, START_LIVES, ALVA, maxWavesFor } from '../src/config.js';
 import { createGame, stepGame, buildTower, upgradeTower, upgradeCost, startWave } from '../src/game.js';
 import { tutorialEligible, tutorialActive, startTutorial, endTutorial, advanceTutorial, tutorialAllows, tutorialLine } from '../src/tutorial.js';
 import { emptyProgress, markTutorialDone, sanitizeProgress } from '../src/progress.js';
-import { openTalk, closeTalk, endLine } from '../src/alva-talk.js';
+import { openTalk, closeTalk, endLine, talkLine } from '../src/alva-talk.js';
 import { END_TEXTS } from '../src/texts.js';
 
 const [COL, ROW] = TUTORIAL.tile;
@@ -103,7 +103,7 @@ test('B-329b: solange Alva spricht, steht der Auto-Start-Countdown', () => {
   assert.equal(state.autoWave, true);
 });
 
-test('B-329: endLine wählt je Spielende einen der 10 Sätze, Endlos keinen', () => {
+test('B-329: endLine wählt je Spielende einen der 10 Sätze', () => {
   const max = maxWavesFor('meadow');
   const end = (status, extra) => ({ mapId: 'meadow', mode: 'normal', status, lives: 0, kills: 0, wave: max, ...extra });
   const won = (extra) => end('won', { lives: 8, track: { livesLost: 2 }, ...extra });
@@ -124,5 +124,17 @@ test('B-329: endLine wählt je Spielende einen der 10 Sätze, Endlos keinen', ()
   ];
   for (const [state, want] of cases) assert.deepEqual(endLine(state), { mood: want.ausdruck, text: want.text });
   assert.equal(new Set(cases.map(([, want]) => want)).size, 10);
-  assert.equal(endLine(won({ mode: 'endless' })), null);
+});
+
+test('Auf der Karawanenrast trägt Alva Olivenhain bei Gegner-Hinweisen und am Spielende', () => {
+  const talk = { pages: ['runner'], page: 0 };
+  assert.equal(talkLine(talk, 'caravan').mood, 'olivenhain-freundlich');
+  assert.equal(talkLine(talk, 'meadow').mood, ALVA.mood);
+  const state = createGame({ mapId: 'caravan', seed: 1 });
+  assert.deepEqual(endLine({ ...state, status: 'won' }), {
+    mood: 'olivenhain-jubelnd', text: END_TEXTS.sieg.makellos.text,
+  });
+  assert.deepEqual(endLine({ ...state, status: 'lost' }), {
+    mood: 'olivenhain-freundlich', text: END_TEXTS.niederlage.frueh.text,
+  });
 });

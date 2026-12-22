@@ -15,19 +15,39 @@ export async function enterGame(page, mapId) {
   await page.waitForSelector('#start-screen', { state: 'hidden' });
 }
 
+// Aus der Karte der Welten in die Inselansicht wechseln.
+export async function openIsland(page) {
+  await page.waitForSelector('#start-screen:not([hidden])');
+  if (await page.locator('#start-screen.on-atlas').count()) {
+    await page.getByRole('button', { name: 'Zur Insel', exact: true }).click();
+  }
+  await page.waitForSelector('#start-screen:not([hidden]) .world-place.current');
+}
+
 // Weltkarte abwarten und die Ort-Tafel von mapId (ohne: des vorgewählten Orts) öffnen.
 export async function openSheet(page, mapId) {
-  await page.waitForSelector('#start-screen:not([hidden]) .world-place.current');
+  await openIsland(page);
   await selectMap(page, mapId ?? await page.locator('.world-place.current').getAttribute('data-map'));
 }
 
 // Ort antippen (startet nicht) und warten, bis die Tafel ihn zeigt.
 export async function selectMap(page, mapId) {
+  if (['xmas', 'race', 'manta'].includes(mapId)) return selectSpecial(page, mapId);
+  await openIsland(page);
   const open = await page.isVisible('#world-card');
   if (!open || await page.locator('.world-place.current').getAttribute('data-map') !== mapId) {
     if (open) await page.click('#world-card .wc-close'); // die Tafel kann den Ort verdecken
     await page.click(`.world-place[data-map="${mapId}"]`);
   }
+  await page.waitForSelector('#world-card:not([hidden]) .book-play');
+}
+
+// Bonus- und Event-Karten leben auf der Karte der Welten: Schild antippen, Tafel öffnet dort.
+export async function selectSpecial(page, mapId) {
+  await page.waitForSelector('#start-screen:not([hidden])');
+  if (!await page.locator('#start-screen.on-atlas').count()) await page.getByRole('button', { name: 'Karte der Welten', exact: true }).click();
+  if (await page.isVisible('#world-card')) await page.click('#world-card .wc-close');
+  await page.locator(`.atlas-special[data-map="${mapId}"]`).click({ position: { x: 45, y: 22 } });
   await page.waitForSelector('#world-card:not([hidden]) .book-play');
 }
 
@@ -65,3 +85,7 @@ export async function openTower(page, col, row, opts) {
   await page.waitForSelector('#tower-info:not([hidden])');
   await ringSettled(page);
 }
+
+// B-394: Gold-Bedingung, Medaille und Albtraum-Spielende ruhen, bis der Albtraum als Herausforderung kommt.
+// Der Schalter aus config.js weckt sie, damit die Tests sie weiter prüfen (vor dem Spielstart aufrufen).
+export const wakeAlbtraum = (page) => page.evaluate(async () => { (await import('/src/config.js')).NIGHTMARE.active = true; });

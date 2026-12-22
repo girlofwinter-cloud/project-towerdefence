@@ -5,10 +5,10 @@ import { createGame, buildTower, towerStats, spawnEnemy } from '../src/game.js';
 
 import { recoilOffset } from '../src/tower-fx.js';
 
-import { TOWER_TYPES, TILE, COLS, ROWS, MAPS } from '../src/config.js';
+import { FIGURE_STYLE, TOWER_TYPES, TILE, COLS, ROWS, MAPS } from '../src/config.js';
 
 import { liveParticles, SHAKE_MAX } from '../src/fx-system.js';
-import { mockCtx, withoutRandom, minBuildMs } from './helpers.js';
+import { mockCtx, freeTileNearPath, withoutRandom, minBuildMs } from './helpers.js';
 
 test('Render: laeuft in Node ohne document/OffscreenCanvas, Zustaende ohne Fehler', async () => {
   assert.equal(typeof document, 'undefined');
@@ -179,7 +179,7 @@ async function outlineExtent(type, level, cooldown, angle) {
         else if (k === 'rotate') { const c = Math.cos(a[0]), sn = Math.sin(a[0]); M = mul(M, [c, sn, -sn, c, 0, 0]); }
         else if (k === 'beginPath') pts = [];
         else if (k === 'arc') { for (let i = 0; i <= 32; i++) { const q = a[3] + (a[4] - a[3]) * i / 32; P(a[0] + a[2] * Math.cos(q), a[1] + a[2] * Math.sin(q)); } }
-        else if (k === 'ellipse') { for (let i = 0; i < 32; i++) { const q = i / 32 * 2 * Math.PI; P(a[0] + a[2] * Math.cos(q), a[1] + a[3] * Math.sin(q)); } }
+        else if (k === 'ellipse') { if (a[2] === FIGURE_STYLE.branch.ring.rx) return; /* B-362: Fußring gehört nicht zur Figur */ for (let i = 0; i < 32; i++) { const q = i / 32 * 2 * Math.PI; P(a[0] + a[2] * Math.cos(q), a[1] + a[3] * Math.sin(q)); } }
         else if (k === 'moveTo' || k === 'lineTo') P(a[0], a[1]);
         else if (k === 'quadraticCurveTo' || k === 'arcTo') { P(a[0], a[1]); P(a[2], a[3]); }
         else if (k === 'stroke' && props.strokeStyle === '#2b1a10') {
@@ -476,6 +476,7 @@ test('Stil 1: Türme Stufe 1-3 unterscheiden sich (Goldband auf Stufe 2, Stufe 3
     const counts = {};
     const m = mockCtx(counts);
     let gold = 0;
+    const boxes = [];
     const ctx = new Proxy(m.ctx, {
       get: (t, k) => (k === 'stroke' ? (...a) => { if (m.props.strokeStyle === FIGURE_STYLE.trim.color) gold++; return t[k](...a); } : t[k]),
       set: (t, k, v) => { t[k] = v; return true; },
@@ -584,13 +585,10 @@ test('B-082: Reichweitenkreis ist Ring mit dezenter Fläche', async () => {
   assert.ok(strokes.some(([c, w]) => c === `rgba(255,255,255,${RANGE_STYLE.ringAlpha})` && w === RANGE_STYLE.ringWidth), 'Ring gezeichnet');
 });
 
-// B-291: auf Schnee (Pirateninseln im Albtraum) Ring und Fläche in ink, Ring gestrichelt; Normal-Look weiß wie bisher
-test('B-291: Reichweite im Albtraum der Pirateninseln dunkel gestrichelt (gewählter Turm und Bauvorschau), im Normal-Look weiß', async () => {
+// B-333: Akt II der Pirateninseln hat keinen Schnee mehr: Reichweite weiß wie auf allen Karten (ersetzt B-291 „dunkel gestrichelt“)
+test('B-333: Reichweite in Akt II der Pirateninseln weiß und durchgezogen (gewählter Turm und Bauvorschau), wie im Normal-Look', async () => {
   const { RANGE_STYLE } = await import('../src/config.js');
-  const { render } = await import('../src/render.js?reichweite-schnee');
-  const S = RANGE_STYLE.snow;
-  assert.deepEqual([S.ring, S.fill, S.dash], ['#2b1a10', '#2b1a10', [6, 5]]); // ink
-  assert.ok(S.fillAlpha <= RANGE_STYLE.maxFillAlpha);
+  const { render } = await import('../src/render.js?reichweite-akt2');
   const ink = `rgba(43,26,16,${RANGE_STYLE.ringAlpha})`;
   const draw = (mode, ui) => {
     const s = createGame({ mapId: 'pirates', mode });
@@ -611,35 +609,24 @@ test('B-291: Reichweite im Albtraum der Pirateninseln dunkel gestrichelt (gewäh
     return { strokes, fills };
   };
   const sel = (tower) => ({ selectedTowerId: tower.id });
-  const nm = draw('nightmare', sel);
-  assert.ok(nm.strokes.some(([c, w, d]) => c === ink && w === RANGE_STYLE.ringWidth && d.join() === '6,5'), 'Ring ink gestrichelt');
-  assert.ok(nm.fills.includes(`rgba(43,26,16,${S.fillAlpha})`), 'Fläche ink');
-  assert.ok(!nm.strokes.some(([c]) => c === `rgba(255,255,255,${RANGE_STYLE.ringAlpha})`), 'kein weißer Ring');
-  const prev = draw('nightmare', { hover: { col: 9, row: 6, ok: true }, buildType: 'arrow' });
-  assert.ok(prev.strokes.some(([c, , d]) => c === ink && d.join() === '6,5'), 'Bauvorschau ink gestrichelt');
-  const normal = draw('normal', sel);
-  assert.ok(normal.strokes.some(([c, w, d]) => c === `rgba(255,255,255,${RANGE_STYLE.ringAlpha})` && w === RANGE_STYLE.ringWidth && !d.length), 'Normal-Look weiß');
-  assert.ok(!normal.strokes.some(([c]) => c === ink));
+  const white = `rgba(255,255,255,${RANGE_STYLE.ringAlpha})`;
+  for (const [name, r] of [['gewählt', draw('nightmare', sel)], ['Bauvorschau', draw('nightmare', { hover: { col: 9, row: 6, ok: true }, buildType: 'arrow' })], ['Akt I', draw('normal', sel)]]) {
+    assert.ok(r.strokes.some(([c, w, d]) => c === white && w === RANGE_STYLE.ringWidth && !d.length), `${name}: Ring weiß`);
+    assert.ok(!r.strokes.some(([c]) => c === ink), `${name}: kein ink-Ring`);
+  }
+  assert.ok(draw('nightmare', sel).fills.includes(`rgba(255,255,255,${RANGE_STYLE.fillAlpha})`), 'Fläche weiß');
 });
 
-// B-291: auf Schnee helles Turmlicht (SNOW_LIGHT), Wellenzahl auf der Nordsee-Fahne; andere Karten unverändert
-test('B-291: Turmlicht auf Schnee hell (SNOW_LIGHT), onSnow nur Pirateninseln im Albtraum/Nacht-Look', async () => {
-  const { SNOW_LIGHT, NM_WARM_LIGHT } = await import('../src/config.js');
-  const { drawWarmLights } = await import('../src/render-nightmare.js');
-  const { onSnow } = await import('../src/render.js?schnee-licht');
-  assert.ok(onSnow(createGame({ mapId: 'pirates', mode: 'nightmare' }), {}));
-  assert.ok(onSnow(createGame({ mapId: 'pirates' }), { night: true }));
-  assert.ok(!onSnow(createGame({ mapId: 'pirates' }), {}));
-  assert.ok(!onSnow(createGame({ mapId: 'ice', mode: 'nightmare' }), {}));
-  assert.notEqual(SNOW_LIGHT.color, NM_WARM_LIGHT.color);
-  // drawWarmLights: Farbe übergeben, sonst wie bisher
-  const fills = (color) => {
-    const m = mockCtx();
-    drawWarmLights(m.ctx, [{ x: 100, y: 100 }], color);
-    return m.props.fillStyle;
-  };
-  assert.equal(fills(), NM_WARM_LIGHT.color);
-  assert.equal(fills(SNOW_LIGHT.color), SNOW_LIGHT.color);
+// B-333: Turmlicht in Akt II der Pirateninseln warm wie auf den anderen Albtraum-Karten (ersetzt B-291 „heller auf Schnee“)
+test('B-333: Turmlicht in Akt II der Pirateninseln NM_WARM_LIGHT', async () => {
+  const { NM_WARM_LIGHT } = await import('../src/config.js');
+  const { render } = await import('../src/render.js?akt2-licht');
+  const s = createGame({ mapId: 'pirates', mode: 'nightmare' });
+  s.gold = 9999;
+  assert.ok(buildTower(s, 'cannon', 3, 9).tower);
+  const m = logCtx();
+  render(m.ctx, s, {});
+  assert.ok(m.calls.some(([k, v]) => k === '=fillStyle' && v === NM_WARM_LIGHT.color));
 });
 
 test('Tester B-082/B-117: Rand-Turm, Hover null/Rand, Meteor-Zielkreis und Kartenwechsel crashen nicht; keine Inseln auf allen Karten', async () => {
@@ -1235,8 +1222,8 @@ test('B-194 Bewegung: Teilchen je Karte höchstens 60 (Handy 28), reduced motion
   const eyes = Array.from({ length: 40 }, (_, i) => ({ x: -20, y: i * 10 }));
   for (const id of Object.keys(MAPS).filter((m) => !MAPS[m].noNightmare)) { // B-266: jede Karte mit Albtraum
     assert.ok(NM_MAPS[id], `${id}: eigene Albtraum-Datei`);
-    // B-291: Pirateninseln bewegen sich in der fertigen Szene (Polarlicht, Schnee, Orca: src/painted-pirates.js), nicht
-    // in dieser Schicht; Ersatz: Test „B-291 Bewegung“ in tests/painted.test.js (reduced motion still, Teilchenzahl)
+    // B-333: Pirateninseln bewegen sich in der fertigen Szene (Nachtfähre, Irrlichter, Hai: src/painted-pirates.js), nicht
+    // in dieser Schicht; Ersatz: Test „B-333 Bewegung“ in tests/painted.test.js (reduced motion still)
     if (MAPS[id].theme?.painted?.scene) { assert.deepEqual(motionParticles(id, false, eyes), [], 'pirates: keine doppelte Bewegung'); continue; }
     // B-326: eigene gemalte Szene (builder, Manta Bay) bewegt sich in painted-manta-motion.js, ebenfalls nicht in dieser
     // Schicht; Ersatz: Test „B-326 Bewegung“ unten (reduced motion still, Figurenzahl)
@@ -1553,7 +1540,7 @@ test('B-190: Render im Albtraum zeichnet alle Typen ohne Fehler', async () => {
 test('B-193 nmWoodDeco: SVG ohne NaN für alle 5 Holzarten, Eisenband je Trenner, Zuordnung Karte -> Holz', async () => {
   const { nmWoodDeco, nmWoodKind, NM_WOOD_OF_MAP, NM_WOOD_KINDS, NM_WOOD_OVERHANG, NM_STYLE_NAME } = await import('../src/nm-wood.js');
   const { MAP_ORDER } = await import('../src/progress.js');
-  assert.deepEqual(NM_WOOD_OF_MAP, { meadow: 'moss', ice: 'ice', fork: 'rust', volcano: 'ember', graveyard: 'iron', race: 'iron', mine: 'iron', pirates: 'ice', coast: 'iron', manta: 'iron' }); // B-287a: Bergwerk, B-291: Pirateninseln, B-326: Manta Bay
+  assert.deepEqual(NM_WOOD_OF_MAP, { meadow: 'moss', ice: 'ice', fork: 'rust', volcano: 'ember', graveyard: 'iron', race: 'iron', mine: 'iron', pirates: 'iron', coast: 'iron', manta: 'iron' }); // B-287a: Bergwerk, B-333: Pirateninseln Akt II ohne Schnee, B-326: Manta Bay
   for (const id of MAP_ORDER.filter((m) => !MAPS[m].noNightmare)) { // B-266: jede Karte mit Albtraum
     assert.ok(NM_WOOD_KINDS.includes(nmWoodKind(id, true)), `Holz für ${id}`);
     assert.ok(NM_STYLE_NAME[id], `Stilname für ${id}`);
@@ -1639,18 +1626,17 @@ test('Tester: reduced motion im ganzen render() steht still (alle Karten, Albtra
 
 test('Tester: Normalmodus ohne Nacht-Look zeichnet keine Albtraum-Lichtinsel und keine Albtraum-Gegner (alle Karten)', async () => {
   const { render } = await import('../src/render.js?tester-normal');
-  const { NM_WARM_LIGHT, SNOW_LIGHT } = await import('../src/config.js');
+  const { NM_WARM_LIGHT } = await import('../src/config.js');
   const { nmEnemyStyle } = await import('../src/render-enemies.js');
   for (const id of Object.keys(MAPS)) {
-    const light = MAPS[id].theme?.painted?.scene === 'pirates' ? SNOW_LIGHT.color : NM_WARM_LIGHT.color; // B-291: auf Schnee heller Schein (B-298: die Küstenwache hat eine Szene, aber keinen Schnee)
     assert.equal(nmEnemyStyle(id, false), null, `${id}: Gegner normal`);
     const s = withEnemies(id);
     const m = logCtx();
     render(m.ctx, s, {});
-    assert.ok(!m.calls.some(([k, v]) => k === '=fillStyle' && (v === NM_WARM_LIGHT.color || v === SNOW_LIGHT.color)), `${id}: keine Lichtinsel im Normalmodus`);
+    assert.ok(!m.calls.some(([k, v]) => k === '=fillStyle' && v === NM_WARM_LIGHT.color), `${id}: keine Lichtinsel im Normalmodus`);
     const n = logCtx();
     render(n.ctx, s, { night: true });
-    assert.ok(n.calls.some(([k, v]) => k === '=fillStyle' && v === light), `${id}: Gegenprobe Nacht-Look`);
+    assert.ok(n.calls.some(([k, v]) => k === '=fillStyle' && v === NM_WARM_LIGHT.color), `${id}: Gegenprobe Nacht-Look`);
   }
 });
 
@@ -1842,6 +1828,49 @@ test('B-213 Grabhügel: liegen auf Wegkacheln, nicht auf Friedhofkacheln; zu, of
   const r = mockCtx();
   drawGraveMounds(r.ctx, s, true, null);
   assert.ok(!r.counts.arc, 'reduced: keine Klumpen');
+});
+
+// ---------- B-367: Grabstellen des Totengräbers auf fünf Karten ----------
+test('B-367 Grabstellen: je Karte und Look drei Zustandsgruppen ohne NaN, Hügel und Klumpen in Kartenfarben, Friedhof unverändert', async () => {
+  const { GRAVE_SVG } = await import('../src/grave-figures.js');
+  const { parseFigure } = await import('../src/svg-figure.js');
+  const { ENEMY_STYLE } = await import('../src/config.js');
+  const watch = (m, fills) => new Proxy(m.ctx, { get: (t, k) => t[k], set: (t, k, v) => { if (k === 'fillStyle') fills.push(v); t[k] = v; return true; } });
+  for (const id of ['mine', 'ice', 'volcano', 'pirates', 'fork']) {
+    const s = createGame({ mapId: id });
+    assert.equal(s.graveMounds.length, 3, id);
+    for (const [look, nm] of [['normal', null], ['nightmare', 'A']]) {
+      const fig = parseFigure(GRAVE_SVG[id][look]);
+      for (const name of ['closed', 'digging', 'open']) {
+        const g = fig.groups.find((x) => x.name === name);
+        assert.ok(g && g.els.length > 3, `${id} ${look} ${name}`);
+        assert.ok(!/NaN|undefined/.test(JSON.stringify(g.els)), `${id} ${look} ${name}: keine NaN`);
+      }
+      for (const state of ['closed', 'digging', 'open', 'stuck']) {
+        const m = mockCtx();
+        drawGraveMound(m.ctx, { ...s.graveMounds[0], state }, nm, id);
+        assert.equal(m.depth, 0, `${id} ${look} ${state}`);
+        assert.ok(m.counts.fill > 3, `${id} ${look} ${state}: zeichnet`);
+      }
+    }
+    // Erdklumpen beim Aufsteigen in Kartenfarben (normal und Albtraum)
+    s.graveMounds[0].state = 'open';
+    s.graveMounds[0].openedAt = 0;
+    s.time = 0.2;
+    for (const [nm, key] of [[null, 'clod'], ['A', 'clodNm']]) {
+      const m = mockCtx();
+      const fills = [];
+      drawGraveMounds(watch(m, fills), s, false, nm);
+      assert.ok(m.counts.arc > 0, `${id} Klumpen`);
+      assert.ok(ENEMY_STYLE.digger.mounds[id][key].some((c) => fills.includes(c)), `${id} Klumpenfarbe ${key}`);
+    }
+  }
+  // Friedhof bleibt bei seinen Pfaden (Erde #5a4630)
+  const y = createGame({ mapId: 'graveyard' });
+  const m = mockCtx();
+  const fills = [];
+  drawGraveMound(watch(m, fills), y.graveMounds[0], null, 'graveyard');
+  assert.ok(fills.includes('#5a4630'));
 });
 
 // ---------- B-257: Königsjäger, Gift und Fangnetz ----------
@@ -2770,4 +2799,308 @@ test('B-326 Bewegung: reduced motion steht still (Blitze aus), höchstens 124 Fi
   const k = N.KEGEL.find((x) => x.sweep);
   assert.equal(kegelWinkel(k, 2, true), 0);
   assert.equal(kegelWinkel(k, 0), -k.sweep);
+});
+
+test('B-334: Bau-Vorschau zeichnet goldene Wegkacheln und Plakette "<n> Wegfelder"', async () => {
+  const { COVERAGE_PREVIEW: C } = await import('../src/config.js');
+  const { coveredPathTiles } = await import('../src/game.js');
+  const { render } = await import('../src/render.js?abdeckung');
+  const s = createGame({ mapId: 'meadow' });
+  const [col, row] = freeTileNearPath(s);
+  const n = coveredPathTiles(s, col, row, TOWER_TYPES.cannon.range).length;
+  assert.ok(n > 1);
+  const draw = (ui) => {
+    const texts = [];
+    let gold = 0;
+    const m = mockCtx();
+    const spy = new Proxy(m.ctx, { get(t, k) {
+      if (k === 'fillText') return (txt) => texts.push(txt);
+      if (k === 'roundRect') return (...a) => { if (m.props.fillStyle === C.tileFill) gold++; };
+      if (k === 'fillText') return (txt) => texts.push(txt);
+      if (k === 'measureText') return (txt) => ({ width: txt.length * 8 });
+      return t[k];
+    }, set(t, k, v) { t[k] = v; return true; } });
+    render(spy, s, ui);
+    return { texts, gold };
+  };
+  const on = draw({ buildType: 'cannon', hover: { col, row, ok: true } });
+  assert.equal(on.gold, n, 'eine Goldkachel je Wegfeld');
+  assert.ok(on.texts.includes(C.textMany(n)), 'Plakette mit Zahl');
+  const off = draw({ hover: { col, row, ok: true } });
+  assert.equal(off.gold, 0);
+  assert.ok(!off.texts.some((t) => String(t).includes('Wegfeld')));
+  assert.ok(!draw({ buildType: 'cannon', hover: { col, row, ok: false } }).texts.some((t) => String(t).includes('Wegfeld')), 'ungültig: keine Plakette');
+  assert.equal(C.textOne, '1 Wegfeld');
+});
+
+test('B-334: Plakette weicht bei Turm in Reihe 0 unter den Reichweitenkreis aus', async () => {
+  const { COVERAGE_PREVIEW: C, TOWER_TYPES: T, TILE: TL } = await import('../src/config.js');
+  const { render } = await import('../src/render.js?abdeckung0');
+  const s = createGame({ mapId: 'meadow' });
+  const boxes = [];
+  const m = mockCtx();
+  const spy = new Proxy(m.ctx, { get(t, k) {
+    if (k === 'roundRect') return (...a) => { if (m.props.fillStyle === C.plaqueFill) boxes.push(a); };
+    if (k === 'measureText') return (txt) => ({ width: txt.length * 8 });
+    return t[k];
+  }, set(t, k, v) { t[k] = v; return true; } });
+  render(spy, s, { buildType: 'cannon', hover: { col: 4, row: 0, ok: true } });
+  assert.equal(boxes.length, 1);
+  assert.ok(boxes[0][1] >= (0.5 * TL) + T.cannon.range * TL, 'Plakette unterhalb des Kreises');
+});
+
+test('B-334: Plakette liegt bei offenem Ringmenü außerhalb des Ringradius', async () => {
+  const { COVERAGE_PREVIEW: C, TILE: TL } = await import('../src/config.js');
+  const { render } = await import('../src/render.js?abdeckung-ring');
+  const s = createGame({ mapId: 'meadow' });
+  const ringArea = { x: 4.5 * TL, y: 0.5 * TL + 60, r: 150 }; // Ring größer als die Kanonen-Reichweite, nach unten geschoben
+  const boxes = [];
+  const m = mockCtx();
+  const spy = new Proxy(m.ctx, { get(t, k) {
+    if (k === 'roundRect') return (...a) => { if (m.props.fillStyle === C.plaqueFill) boxes.push(a); };
+    if (k === 'measureText') return (txt) => ({ width: txt.length * 8 });
+    return t[k];
+  }, set(t, k, v) { t[k] = v; return true; } });
+  render(spy, s, { ring: { col: 4, row: 0 }, ringPreview: 'cannon', ringArea });
+  assert.equal(boxes.length, 1);
+  const [l, t, w, h] = boxes[0];
+  const d = Math.hypot(Math.max(l - ringArea.x, 0, ringArea.x - (l + w)), Math.max(t - ringArea.y, 0, ringArea.y - (t + h)));
+  assert.ok(d >= ringArea.r, 'Plakette außerhalb des Rings');
+});
+
+test('B-334 (tester): veraltetes ringArea ohne offenen Ring wird ignoriert, Plakette bleibt im Feld (alle Ecken)', async () => {
+  const { COVERAGE_PREVIEW: C, WIDTH: W, HEIGHT: H, COLS: CO, ROWS: RO } = await import('../src/config.js');
+  const { render } = await import('../src/render.js?abdeckung-ecken');
+  const s = createGame({ mapId: 'meadow' });
+  for (const [col, row] of [[0, 0], [CO - 1, 0], [0, RO - 1], [CO - 1, RO - 1]]) {
+    const boxes = [];
+    const m = mockCtx();
+    const spy = new Proxy(m.ctx, { get(t, k) {
+      if (k === 'roundRect') return (...a) => { if (m.props.fillStyle === C.plaqueFill) boxes.push(a); };
+      if (k === 'measureText') return (txt) => ({ width: txt.length * 8 });
+      return t[k];
+    }, set(t, k, v) { t[k] = v; return true; } });
+    render(spy, s, { buildType: 'cannon', hover: { col, row, ok: true }, ringArea: { x: 0, y: 0, r: 2000 } });
+    assert.equal(boxes.length, 1, `Ecke ${col},${row}`);
+    const [l, t, w, h] = boxes[0];
+    assert.ok(l >= 0 && t >= 0 && l + w <= W && t + h <= H, `Plakette im Feld bei ${col},${row}`);
+  }
+});
+
+// ---------- B-366b Teil 2: Glühwürmchen, Zierwimpel, Mondlicht ----------
+test('B-366b: Zierwimpel sitzt auf der Turmspitze jedes Turmtyps und folgt der Farbwahl', async () => {
+  const { drawPennant } = await import('../src/render-daily.js');
+  const { towerTop } = await import('../src/render-towers.js');
+  const { PENNANT_COLORS } = await import('../src/config.js');
+  for (const type of Object.keys(TOWER_TYPES)) for (const level of [1, 3]) {
+    const t = { type, x: 200, y: 200 };
+    const [x, y] = towerTop(t, level);
+    assert.equal(x, 200);
+    assert.ok(y < 200 && y > 200 - 3 * TILE, `${type} ${level}: Spitze über der Kachelmitte (${y})`);
+    const { ctx, props } = mockCtx();
+    const fills = [];
+    const c = new Proxy(ctx, { get: (o, k) => (k === 'fill' ? () => fills.push(props.fillStyle) : o[k]), set: (o, k, v) => { o[k] = v; return true; } });
+    drawPennant(c, t, level, 'blau', 1, false);
+    assert.deepEqual(fills, [PENNANT_COLORS.blau.color]);
+  }
+});
+
+test('B-366b: Glühwürmchen: Anzahl, Handy halbiert, reduced = Standbild, nie ohne Turm', async () => {
+  const { drawTowerFireflies, fireflyCount, fireflyPose, drawWorldFireflies, drawMoonlight } = await import('../src/render-daily.js');
+  const { DAILY_FX } = await import('../src/config.js');
+  assert.equal(fireflyCount(10, false), 10);
+  assert.equal(fireflyCount(10, true), 10 * DAILY_FX.fireflies.compactFactor);
+  assert.equal(fireflyCount(0, true), 0);
+  const towers = [{ x: 100, y: 100 }, { x: 300, y: 200 }];
+  const run = (opts, time = 3) => { const m = mockCtx(); drawTowerFireflies(m.ctx, towers, time, opts); return m.counts.arc ?? 0; };
+  assert.equal(run({}), 20, 'je Glühwürmchen Schein und Kern');
+  assert.equal(run({ compact: true }), 10);
+  const none = mockCtx(); drawTowerFireflies(none.ctx, [], 1); assert.equal(none.counts.arc ?? 0, 0);
+  const a = fireflyPose(2, 1, true, {}), b = fireflyPose(2, 9, true, {});
+  assert.deepEqual(a, b, 'reduced: gleiche Lage zu jeder Zeit');
+  assert.equal(a.alpha, DAILY_FX.fireflies.still);
+  const w = mockCtx(); drawWorldFireflies(w.ctx, [[10, 10]], 1, { reduced: true }); assert.equal(w.counts.arc, 16);
+  const m = mockCtx(); drawMoonlight(m.ctx, 800, 600, [[5, 5], [9, 9]], 1); assert.equal(m.counts.fillRect, 1, 'eine Tönung, kein Abdunkeln'); assert.equal(m.counts.arc, 2);
+  assert.ok(DAILY_FX.moon.tintAlpha <= 0.12);
+});
+
+test('B-366b: drawFigures zeichnet Wimpel und Glühwürmchen nur bei aktiver Belohnung', async () => {
+  const { render } = await import('../src/render.js');
+  const s = createGame({ mapId: 'meadow' });
+  const [c, r] = freeTileNearPath(s);
+  buildTower(s, 'arrow', c, r);
+  const count = (ui) => { const m = mockCtx(); render(m.ctx, s, ui); return m.counts.arc ?? 0; };
+  const base = count({});
+  assert.ok(count({ fireflies: true }) >= base + 20);
+  const m1 = mockCtx(); render(m1.ctx, s, {});
+  const m2 = mockCtx(); render(m2.ctx, s, { pennant: 'gold' });
+  assert.ok((m2.counts.quadraticCurveTo ?? 0) > (m1.counts.quadraticCurveTo ?? 0), 'Wimpel nur mit Farbwahl');
+});
+
+// B-362: Pfadmerkmal Stufe 3 (Fußring + Chip A/B), Stufe 1-2 nichts
+test('B-362: Stufe 3 zeichnet Fußring und Chip A/B in Pfadfarbe, Stufe 2 nichts', async () => {
+  const { drawTowerFigure, drawTowerBadge } = await import('../src/render-towers.js');
+  const run = (t, level) => {
+    const m = mockCtx();
+    const rec = { ring: [], text: [] };
+    let ring = false;
+    const ctx = new Proxy(m.ctx, {
+      get: (o, k) => (typeof o[k] === 'function' ? (...a) => {
+        if (k === 'ellipse') ring = a[2] === FIGURE_STYLE.branch.ring.rx;
+        if (k === 'stroke' && ring) rec.ring.push(m.props.strokeStyle);
+        if (k === 'restore') ring = false;
+        if (k === 'fillText') rec.text.push(a[0]);
+        return o[k](...a);
+      } : o[k]),
+      set: (o, k, v) => { o[k] = v; return true; },
+    });
+    ctx.canvas = { width: 100, height: 100 };
+    drawTowerFigure(ctx, t, 0, 0, false, level);
+    drawTowerBadge(ctx, t, level);
+    return rec;
+  };
+  const B = FIGURE_STYLE.branch;
+  for (const type of ['arrow', 'cannon', 'frost', 'sniper', 'lightning']) {
+    const base = { type, x: 100, y: 100, level: 3, cooldown: 0, angle: 0 };
+    const a = run({ ...base, branch: 'a' }, 3), b = run({ ...base, branch: 'b' }, 3), lo = run({ ...base, level: 2 }, 2);
+    assert.deepEqual(a.ring.length, 2, `${type}: Fußring A (Kontur + Farbe)`);
+    assert.equal(a.ring[1], B.colorA);
+    assert.equal(b.ring[1], B.colors[type]);
+    assert.deepEqual(a.text, ['3', 'A']);
+    assert.deepEqual(b.text, ['3', 'B']);
+    assert.deepEqual(lo.ring, []);
+    assert.deepEqual(lo.text, ['2']);
+  }
+});
+
+// B-362 Schritt 3: Pfad B hat je Turm eine eigene Stufe-3-Figur (statt Figur + Aufsatz); Pfad A bleibt die heutige Figur
+test('B-362: Pfad B zeichnet seine eigene Figur nur an Stufe 3 B; A bleibt; reduced motion und gelähmt behalten sie', async () => {
+  const { drawTowerFigure } = await import('../src/render-towers.js');
+  const { towerFigure, towerBranchFig } = await import('../src/figures.js');
+  // Merkmal je Typ: Füllfarbe, die nur in der B-Figur vorkommt
+  const mark = { arrow: '#8bd22f', cannon: '#ff6a4a', frost: '#8fd8f2', sniper: '#6fe6e0', lightning: '#d6dae2' };
+  const fills = (t, level, reduced = false) => {
+    const m = mockCtx();
+    const seen = new Set();
+    const ctx = new Proxy(m.ctx, {
+      get: (o, k) => (typeof o[k] === 'function' ? (...a) => {
+        if (k === 'fill' && typeof m.props.fillStyle === 'string') seen.add(m.props.fillStyle.toLowerCase());
+        return o[k](...a);
+      } : o[k]),
+      set: (o, k, v) => { o[k] = v; return true; },
+    });
+    ctx.canvas = { width: 100, height: 100 };
+    drawTowerFigure(ctx, t, 0, 1.3, reduced, level);
+    assert.equal(m.depth, 0, 'save/restore ausgewogen');
+    return seen;
+  };
+  for (const type of Object.keys(mark)) {
+    const base = { type, x: 100, y: 100, level: 3, cooldown: 0, angle: -0.5 };
+    assert.equal(fills({ ...base, branch: 'b' }, 3).has(mark[type]), true, `${type}: B zeigt die eigene Figur`);
+    assert.equal(fills({ ...base, branch: 'b' }, 3, true).has(mark[type]), true, `${type}: reduced motion: Figur bleibt`);
+    assert.equal(fills({ ...base, branch: 'b', stunned: 2 }, 3).has(mark[type]), true, `${type}: gelähmt: Figur bleibt`);
+    assert.equal(fills({ ...base, branch: 'a' }, 3).has(mark[type]), false, `${type}: A ohne B-Figur`);
+    assert.equal(fills({ ...base, branch: undefined }, 3).has(mark[type]), false, `${type}: ohne Pfad wie A`);
+    assert.equal(fills({ ...base, level: 2, branch: 'b' }, 2).has(mark[type]), false, `${type}: Stufe 2 ohne B-Figur`);
+    // Figur-Schlüssel: A unverändert (TOWER_SVG3), B eigene
+    const fa = towerFigure(type, 3, FIGURE_STYLE.trim), fb = towerFigure(type, 3, FIGURE_STYLE.trim, 'b');
+    assert.notEqual(fa, fb);
+    assert.equal(fa.branch, null);
+    assert.equal(fb.branch, 'b');
+    assert.equal(towerFigure(type, 3, FIGURE_STYLE.trim, 'b'), fb, 'zwischengespeichert');
+    assert.equal(towerFigure(type, 2, FIGURE_STYLE.trim, 'b').branch, null, 'Stufe 2 ignoriert den Pfad');
+    assert.equal(towerBranchFig({ type, branch: 'b' }, 3), 'b');
+    assert.equal(towerBranchFig({ type, branch: 'a' }, 3), null);
+    assert.equal(towerBranchFig({ type, branch: 'b' }, 2), null);
+  }
+  assert.equal(towerBranchFig({ type: 'arrow', branch: 'b' }, 3), 'b');
+});
+
+test('B-362: Pfad B Turmbild bleibt in Größe und Grenzen (Breite höchstens 2,5 Kacheln samt Kontur, Fuß wie Stufe 1 und 2, Maßstab je Pfad)', async () => {
+  const { towerFigure } = await import('../src/figures.js');
+  const { towerScaleOf } = await import('../src/render-towers.js');
+  for (const type of ['arrow', 'cannon', 'frost', 'sniper', 'lightning']) {
+    const f = towerFigure(type, 3, FIGURE_STYLE.trim, 'b');
+    const k = towerScaleOf(type, 3, 'b');
+    assert.ok(Math.abs(towerScaleOf(type, 3) - FIGURE_STYLE.towerScale3[type] * TILE / FIGURE_STYLE.unit) < 1e-9, `${type}: A behält seinen Maßstab`);
+    assert.ok(Math.abs(k - FIGURE_STYLE.towerScale3b[type] * TILE / FIGURE_STYLE.unit) < 1e-9);
+    assert.deepEqual([f.w, f.h], [90, 112], `${type}: Box 90 x 112`);
+    const [x0, y0, x1, y1] = f.box;
+    assert.ok((x1 - x0) * k <= 2.5 * TILE, `${type}: Breite ${(x1 - x0) * k}`);
+    assert.ok(y1 - f.h <= 9, `${type}: Fuß: nur Schatten und Kontur unter dem Fußpunkt (${y1 - f.h})`);
+    assert.ok(y0 >= -6, `${type}: Spitze nicht weit über dem Bild (${y0})`);
+    assert.ok((f.h - y0) * k <= 2.6 * TILE, `${type}: Höhe ${(f.h - y0) * k}`);
+    assert.ok((f.h - y0) * k >= 1.4 * TILE, `${type}: nicht zu klein`);
+  }
+  // Pivot/Mündung der Kanone und der Lanze
+  const c = towerFigure('cannon', 3, FIGURE_STYLE.trim, 'b'), s = towerFigure('sniper', 3, FIGURE_STYLE.trim, 'b');
+  assert.deepEqual([c.pivot, c.muzzle], [[58, 76], [4, 56]]);
+  assert.deepEqual([s.pivot, s.muzzle], [[47, 72], [78, 6]]);
+  assert.ok(c.turn.length > 0 && s.turn.length > 0 && c.follow.includes('glow') && s.follow.includes('tip'));
+  // Ruhewinkel der Lanze = Richtung Drehpunkt -> Mündung
+  assert.ok(Math.abs(Math.atan2(6 - 72, 78 - 47) - FIGURE_STYLE.lanceB.rest) < 1e-3);
+});
+
+test('B-362: Lanze schwenkt nur nach oben, Mündung und Spiegelung folgen; Belagerungskanone blickt zum Ziel', async () => {
+  const { lanceAim, towerMuzzle, figurePoint } = await import('../src/render-towers.js');
+  const L = FIGURE_STYLE.lanceB;
+  for (const a of [0, 0.5, 1.4, 2.6, Math.PI, -0.3, -1.6, -3, 7, NaN]) for (const flip of [1, -1]) {
+    const v = lanceAim(a, flip);
+    assert.ok(v >= L.min - 1e-9 && v <= L.max + 1e-9, `Winkel ${a}/${flip} -> ${v}`);
+  }
+  assert.ok(Math.abs(lanceAim(-0.8, 1) - -0.8) < 1e-9, 'innerhalb: unverändert');
+  assert.equal(lanceAim(0.5, 1), L.max, 'Ziel schräg unten rechts: waagerecht');
+  assert.ok(Math.abs(lanceAim(Math.PI - 0.5, -1) - L.max) < 1e-9, 'gespiegelt gleich');
+  // Mündung: höher als der Drehpunkt, auf der Seite des Ziels
+  const pv = [0, 0];
+  const t = { type: 'sniper', x: 200, y: 200, level: 3, branch: 'b', angle: -0.6 };
+  figurePoint(t, 3, 47, 72, pv);
+  const mR = towerMuzzle(t, 3);
+  assert.ok(mR[0] > pv[0] && mR[1] < pv[1], 'Ziel rechts oben');
+  const mL = towerMuzzle({ ...t, angle: Math.PI + 0.6 }, 3);
+  figurePoint({ ...t, angle: Math.PI + 0.6 }, 3, 47, 72, pv);
+  assert.ok(mL[0] < pv[0] && mL[1] < pv[1], 'Ziel links oben');
+  const mDown = towerMuzzle({ ...t, angle: 1.2 }, 3);
+  figurePoint({ ...t, angle: 1.2 }, 3, 47, 72, pv);
+  assert.ok(mDown[1] <= pv[1], 'Lanze zeigt nie unter den Drehpunkt');
+  // Kanone B: Rohr zeigt im Bild nach links, Figur spiegelt, wenn das Ziel rechts liegt
+  const c = { type: 'cannon', x: 200, y: 200, level: 3, branch: 'b', angle: 0 };
+  const right = towerMuzzle(c, 3), left = towerMuzzle({ ...c, angle: Math.PI }, 3);
+  assert.ok(right[0] > c.x && left[0] < c.x, 'Mündung auf der Seite des Ziels');
+  // Pfad A der Kanone ändert sich nicht
+  assert.equal(towerMuzzle({ ...c, branch: 'a' }, 3)[0], towerMuzzle({ ...c, branch: 'a', angle: Math.PI }, 3)[0]);
+});
+
+test('B-362: Pfad B Rohr und Lanze schlagen beim Schuss zurück, Mündungsfeuer an der Mündung', async () => {
+  const { drawTowerFigure } = await import('../src/render-towers.js');
+  const tr = (t, shot) => {
+    const m = mockCtx();
+    const rec = [];
+    const ctx = new Proxy(m.ctx, {
+      get: (o, k) => (typeof o[k] === 'function' ? (...a) => { if (k === 'translate') rec.push(a.map((v) => +v.toFixed(3)).join(',')); return o[k](...a); } : o[k]),
+      set: (o, k, v) => { o[k] = v; return true; },
+    });
+    ctx.canvas = { width: 100, height: 100 };
+    drawTowerFigure(ctx, t, shot, 0, false, 3);
+    return rec.join('|');
+  };
+  for (const type of ['cannon', 'sniper']) {
+    const t = { type, x: 100, y: 100, level: 3, branch: 'b', angle: -0.6, cooldown: 0 };
+    assert.notEqual(tr(t, 1), tr(t, 0), `${type}: Rückstoß verschiebt das Teil`);
+    assert.equal(tr(t, 1), tr(t, 1));
+    assert.equal(tr({ ...t, stunned: 2 }, 1), tr({ ...t, stunned: 2 }, 0), `${type}: gelähmt ohne Rückstoß`);
+  }
+});
+
+test('B-362: Pfad B Aufsatz entfällt: kein render-branch mehr, Figur braucht keine Teilchen aus dem Budget', async () => {
+  const { drawTowerFigure } = await import('../src/render-towers.js');
+  const { beginMasterFx, masterBudgetLeft } = await import('../src/render-master.js');
+  const { MASTER_FX } = await import('../src/config.js');
+  const m = mockCtx();
+  m.ctx.canvas = { width: 100, height: 100 };
+  beginMasterFx({ towers: [], enemies: [] });
+  for (let i = 0; i < 20; i++) drawTowerFigure(m.ctx, { type: ['arrow', 'cannon', 'frost', 'sniper', 'lightning'][i % 5], x: 100 + i, y: 100, level: 3, branch: 'b', angle: 0.3, cooldown: 0 }, 0.5, 0.7, false, 3);
+  assert.equal(masterBudgetLeft(), MASTER_FX.maxParticles, '20 Türme B verbrauchen kein Teilchen-Budget');
+  assert.equal(m.depth, 0);
+  assert.equal(MASTER_FX.branch.over, undefined);
 });

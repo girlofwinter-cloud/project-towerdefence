@@ -706,3 +706,328 @@ Reihenfolge: B-287a, dann B-287b und B-287c (ein Block möglich). Bauvorlage: `d
 - Akzeptanz: jede Karte klar eigener Charakter; Wellen 1-5 unverändert; Mensch testet.
 - Wiese bleibt klassisch (Mensch 13.12.).
 - Tests: je Karte per Schleife über MAPS.
+
+### B-333: Akt II: Pirateninseln "Die Nacht der Entführung" einbauen
+- Status: fertig (14.12.; Mensch: merge bei grüner CI ohne vorherigen Testserver-Spieltest)
+- Idee: Bauvorlage `docs/design/elemente/Karte-Pirateninseln-Akt2.md`, Export `docs/design/export/piraten-akt2/` ersetzen die "Eisige Nordsee"; neue Hindernisse (5,8), (11,12), (15,4), (15,12) als `nightmareObstacles`.
+- Akzeptanzkriterien: Akt II zeigt die neue Szene mit Bewegung; Akt I unverändert; die Nordsee-Zähltests in `tests/painted.test.js` werden ersetzt (im PR genannt); Desktop und Handy angesehen; Spieltest auf dem Testserver, Mensch entscheidet Live.
+
+### B-334: Abdeckungs-Vorschau beim Platzieren
+- Status: fertig (19.12., Abdeckungs-Vorschau)
+- Aufwand: S
+- Spaß: hoch
+- Idee: Der Geisterturm vor dem Bauen zeigt neben dem Reichweitenring die Wegstücke in Reichweite als goldene Kacheln und eine kleine Plakette "12 Wegfelder". So sieht man auf dem freien Raster sofort den besten Platz, auch ohne Vorwissen. Hilft dem Einstieg ohne Erklären, ändert nichts am Balancing.
+- Gibt es schon: Reichweitenring (`RANGE_STYLE`), Bau-Hinweis (B-313); B-108 (alle Reichweiten per Taste R) ist etwas anderes. Abdeckungszahl/Weg-Hervorhebung nicht gefunden.
+- Akzeptanzkriterien:
+  - Reine Funktion in `game.js` oder `path.js` liefert die Wegkacheln im Radius, ohne DOM testbar (Test mit zwei bekannten Positionen).
+  - `render.js` zeichnet die Kacheln nur im Bau-Modus, Farben und Maße aus Tokens oder `config.js`.
+  - Auf dem Handy ist die Plakette nicht vom Finger verdeckt (e2e 844x390).
+  - Spielstand und Balancing unverändert.
+
+### B-336: Gegnerbuch im Menü
+- Status: fertig (19.12., auf `agent/b336-gegnerbuch`)
+- Brief: `docs/design/briefs/gegnerbuch.md`, Bauvorlage: `docs/design/elemente/Menue-Gegnerbuch.md`.
+- Ein dezentes Buchsymbol öffnet in beiden Akten Alvas Feldbuch mit Porträts, Schattenrissen, Schwächen und Kontertipps.
+- Begegnungen werden beim Auftauchen gespeichert. Bei alten Spielständen übernimmt das Buch Alvas bisherige Erklärungen.
+
+### B-363: Tagesbelohnung mit Serie (Idee aus Realm Rewind, Mensch 19.12.)
+- Status: fertig (19.12., PR folgt)
+- Aufwand: S
+- Bearbeiter: claude
+- Freigabe: Mensch 19.12.
+- Idee: Wer das Spiel an einem neuen Tag öffnet, kann einmal "abholen" und erhöht seine Tagesserie. Pro Kalenderwoche wird ein verpasster Tag verziehen (Schutz), eine längere Lücke setzt auf Tag 1 zurück. Meilensteine bei 3, 7, 14 und 30 Tagen als Abzeichen. Bewusst **ohne Spielvorteil** (kein Gold, keine Sterne): reine Sammel- und Rückkehr-Belohnung, damit nichts am Balancing hängt. Vorlage zum Nachlesen: Repo `towerdefence-two`, `sim/meta/daily_rewards.gd` und `docs/DECISIONS.md` ("Daily return loop").
+- Hinweise für den Bau: reine Logik in neuer Datei `src/daily.js` (kein DOM), Datum als UTC-Tag `YYYY-MM-DD` hineinreichen (testbar), Speicherung als neues Feld in `progress.js`. Anzeige schlicht: kleine Karte beim Start der Startseite, einmal pro Sitzung, in `screens.js`.
+- Akzeptanzkriterien:
+  - Abholen zahlt nur, wenn Heute > letzter Tag (Uhr zurückstellen bringt nichts); Test.
+  - Serie: +1 am Folgetag, ein verpasster Tag je Woche verziehen, längere Lücke setzt zurück; Tests.
+  - Alte Spielstände laden (fehlendes Feld = keine Serie); Test Speichern/Laden.
+  - Karte lesbar bei Desktop und 667x375, ohne Scrollen.
+
+### B-364: Tagesquests (Idee aus Realm Rewind, Mensch 19.12.)
+- Status: fertig (19.12., PR folgt)
+- Aufwand: S
+- Bearbeiter: claude
+- Freigabe: Mensch 19.12. (nach B-363, nutzt dessen Datums-Logik)
+- Idee: Je Tag drei kleine Ziele aus einer festen Liste (z. B. "Gewinne eine Karte", "Wirf 5-mal Meteor", "Erreiche Welle 10"). Auswahl deterministisch aus dem Datum. Fortschritt zählt aus vorhandenen Spielereignissen. Belohnung ohne Spielvorteil: ein Tagessiegel je Tag, an dem alle drei erfüllt sind, mit Zähler. Nur Ziele, die ohne Endlos-Modus (gesperrt) und ohne Spiel-Logik-Änderung erreichbar sind.
+- Hinweise für den Bau: Liste `DAILY_QUESTS` in `src/config.js` (nur dieser Eintrag am Balancing-Ort, keine Spielwerte ändern), Zähl-Logik in `src/daily.js`, Ereignisse nur lesen. Keine Änderung an `game.js`; fehlt ein Ereignis, das Ziel weglassen.
+- Akzeptanzkriterien:
+  - Gleiche Datum gleiche Quests, anderes Datum andere; Test.
+  - Fortschritt je Datum gespeichert, am neuen Tag zurückgesetzt; Test Speichern/Laden.
+  - Anzeige der drei Ziele auf derselben Karte wie B-363; lesbar bei Desktop und 667x375.
+
+## Verworfen: Steam-Vorbereitung B-344 bis B-361 (Mensch 19.12.: kein Steam mehr)
+
+B-346/B-354 (Spielstände) leben als B-365 weiter. Ursprünglicher Text:
+
+## Steam – zuerst eine offline spielbare Windows-Demo
+
+B-344 bis B-351 sind unabhängige Doku-Aufträge für den Nachtlauf. B-352 bis B-361 sind gesperrte Etappen. Vor dem Öffnen Voraussetzungen prüfen und größere Etappen in einzelne Änderungen aufteilen. Optionale Funktionen sind keine Release-Bedingung.
+
+### B-344: Steam – Desktop und Offline-Betrieb prüfen
+- Status: verworfen
+- Aufwand: M
+- Nacht: nein
+- Bearbeiter: codex
+- Idee: In docs/STEAM-AUDIT.md Startpfad, Netzwerkzugriffe, Assets, Vollbild und Testwerkzeuge mit Codefundstellen erfassen.
+- Akzeptanzkriterien:
+  - Je Befund vorhandene Funktion, Lücke und reproduzierbaren Prüfschritt angeben. Ungetestetes kennzeichnen.
+
+### B-345: Steam – Windows-Technik auswählen helfen
+- Status: verworfen
+- Aufwand: M
+- Nacht: nein
+- Bearbeiter: codex
+- Idee: In docs/STEAM.md Electron und mindestens eine Alternative für das bestehende Canvas-Spiel vergleichen.
+- Akzeptanzkriterien:
+  - Offline-Start, Browser-Parität, Build auf Mac/Windows, Updates, Steam-Anbindung und neue Abhängigkeiten mit Quellen dokumentieren. Entscheidungsvorlage ohne Installation.
+
+### B-346: Steam – Spielstände absichern helfen
+- Status: verworfen
+- Aufwand: M
+- Nacht: nein
+- Bearbeiter: codex
+- Idee: In docs/STEAM-SAVES.md Speicherorte, Schlüssel und Fehlerfälle von Fortschritt, Kosmetik und Einstellungen erfassen.
+- Akzeptanzkriterien:
+  - Testfälle für Neustart, Update, beschädigte Daten, Sicherung und Cloud-Konflikt angeben. Keine echten Speicherstände ändern.
+
+### B-347: Steam – Weg zur Demo planen
+- Status: verworfen
+- Aufwand: M
+- Nacht: nein
+- Bearbeiter: codex
+- Idee: In docs/STEAM-ROADMAP.md die folgenden Etappen über B-Nummern verknüpfen, auch wenn sie bereits archiviert sind.
+- Akzeptanzkriterien:
+  - Für Windows-Demo, Steam-Test und Veröffentlichung jeweils Voraussetzungen, Abnahmekriterien und Entscheidungen des Menschen nennen.
+
+### B-348: Steam – Erste Spielrunde prüfen
+- Status: verworfen
+- Aufwand: M
+- Nacht: nein
+- Bearbeiter: codex
+- Idee: In docs/STEAM-PLAYTEST.md den Weg vom frischen Profil über die Wiese bis zur nächsten Karte dokumentieren.
+- Akzeptanzkriterien:
+  - Tutorial, Menüs, Fortschritt, Gegner- und Turmtexte, Lesbarkeit und Barrieren prüfen. Beobachtungen von offenen menschlichen Spieltests trennen.
+
+### B-349: Steam – Englisch vorbereiten
+- Status: verworfen
+- Aufwand: M
+- Nacht: nein
+- Bearbeiter: codex
+- Idee: Für B-338 in docs/STEAM-TEXTE.md sichtbare Texte nach Modul und Bildschirm inventarisieren.
+- Akzeptanzkriterien:
+  - Dynamische Texte, Platzhalter und mögliche Überläufe mit Beispielen und Testgrößen aufführen. Übersetzungsumfang bleibt offen.
+
+### B-350: Steam – Rechtenachweise sammeln
+- Status: verworfen
+- Aufwand: M
+- Nacht: nein
+- Bearbeiter: codex
+- Idee: In docs/STEAM-ASSETS.md Bilder, Musik, Sounds und Schriften mit vorhandenen Herkunftsbelegen erfassen.
+- Akzeptanzkriterien:
+  - Unbekannte Rechte, KI-Anteile sowie offene Bild- und Markenrecherche markieren. Keine Freigaben vermuten oder Dateien hochladen.
+
+### B-351: Steam – Store und Release vorbereiten
+- Status: verworfen
+- Aufwand: M
+- Nacht: nein
+- Bearbeiter: codex
+- Idee: In docs/STEAM-RELEASE.md anhand aktueller Steamworks-Quellen eine Checkliste mit Prüfdatum erstellen.
+- Akzeptanzkriterien:
+  - Konto, Inhaltsfragebogen inklusive KI, Demo, Store-Grafiken, Trailer, Screenshots, Systemanforderungen, Build und beide Reviews abdecken. Keine Einreichung.
+
+### B-352: Steam – Offline-Windows-Build
+- Status: verworfen
+- Aufwand: L
+- Nacht: nein
+- Bearbeiter: codex
+- Idee: Nach menschlicher Technikwahl und Freigabe der Abhängigkeiten aus B-345 ein reproduzierbares Paket bauen.
+- Akzeptanzkriterien:
+  - Start auf sauberem Windows ohne Entwicklungsumgebung und Internet nachweisen. Testseite und interne Werkzeuge ausschließen, Browser-Version prüfen.
+
+### B-353: Steam – Desktop-Bedienung
+- Status: verworfen
+- Aufwand: L
+- Nacht: nein
+- Bearbeiter: codex
+- Idee: Nach B-352 Fenster, Vollbild, Auflösung, Grafikoptionen, Pause, Fortsetzen und Beenden gegen den Bestand prüfen und Lücken einzeln umsetzen.
+- Akzeptanzkriterien:
+  - Wechsel während einer Partie, Fokusverlust und Neustart mit gespeicherten Einstellungen testen.
+
+### B-354: Steam – Lokale Spielstände
+- Status: verworfen
+- Aufwand: L
+- Nacht: nein
+- Bearbeiter: codex
+- Idee: Nach B-346 und B-352 Speicherformat und Migration abstimmen, Sicherung und Wiederherstellung einbauen.
+- Akzeptanzkriterien:
+  - Fortschritt nach Update und Wiederherstellung anhand von Testprofilen belegen.
+
+### B-355: Steam – Demo abnehmen
+- Status: verworfen
+- Aufwand: L
+- Nacht: nein
+- Bearbeiter: codex
+- Idee: Nach B-348 und B-352 bis B-354 Demo-Umfang festlegen und Befunde einzeln abarbeiten. Englisch über B-338 nach /grillme.
+- Akzeptanzkriterien:
+  - Externen Erstspieltest und Leistung bei großen Wellen mit Hardwareangaben dokumentieren. Blockierende Fehler vor Demo-Freigabe beheben.
+
+### B-356: Steam – Steam-Start und Overlay
+- Status: verworfen
+- Aufwand: L
+- Nacht: nein
+- Bearbeiter: codex
+- Idee: Nach Demo-Abnahme, App-ID und Freigabe der Integration einen privaten Testbuild vorbereiten.
+- Akzeptanzkriterien:
+  - Installation, Start, Overlay, Offline-Verhalten und Update über Steam protokollieren.
+
+### B-357: Steam – Steam Cloud
+- Status: verworfen
+- Aufwand: L
+- Nacht: nein
+- Bearbeiter: codex
+- Idee: Nach B-354 und B-356 synchronisierte Dateien und Konfliktverhalten abstimmen.
+- Akzeptanzkriterien:
+  - Zwei Geräte, Offline-Fortschritt und Konflikt mit gesicherten Testprofilen prüfen.
+
+### B-358: Steam – Erfolge und Langzeitziele
+- Status: verworfen
+- Aufwand: L
+- Nacht: nein
+- Bearbeiter: codex
+- Idee: Nach /grillme Herausforderungen, Meisterschaftsziele, Geheimnisse, Belohnungen und besondere Modi priorisieren. B-336, B-342 und B-343 einbeziehen.
+- Akzeptanzkriterien:
+  - Optionale Ideen getrennt festhalten. Für gewählte Steam-Erfolge Auslöser und einmalige Vergabe definieren, Umsetzung separat freigeben.
+
+### B-359: Steam – Controller und Steam Deck
+- Status: verworfen
+- Aufwand: L
+- Nacht: nein
+- Bearbeiter: codex
+- Idee: Nach B-356 Zielgeräte festlegen und Bedienung prüfen.
+- Akzeptanzkriterien:
+  - Menüs, Turmplatzierung, Fähigkeiten, Pause und Lesbarkeit auf Zielgerät dokumentieren. Ranglisten und Workshop separat als spätere Optionen bewerten.
+
+### B-360: Steam – Store-Auftritt
+- Status: verworfen
+- Aufwand: L
+- Nacht: nein
+- Bearbeiter: codex
+- Idee: Nach B-350 und B-351 Name und Positionierung abstimmen, Texte DE/EN, Icon, Kapselgrafiken, Spielszenen und Trailer vorbereiten.
+- Akzeptanzkriterien:
+  - Nur belegte Funktionen zeigen, Material und Rechte vom Menschen abnehmen lassen. Gestaltung nach Brief.
+
+### B-361: Steam – Veröffentlichung
+- Status: verworfen
+- Aufwand: L
+- Nacht: nein
+- Bearbeiter: codex
+- Idee: Nach B-355, B-356 und B-360 die Checkliste B-351 mit dem Menschen durchgehen.
+- Akzeptanzkriterien:
+  - Systemanforderungen durch Messungen belegen, zugesagte Funktionen prüfen, Store- und Build-Freigabe dokumentieren. Preis, Konto und Veröffentlichung entscheidet der Mensch.
+
+
+### B-366: Tageskarte: Abzeichen mit echter Belohnung und Feinschliff (Mensch 19.12.)
+- Status: fertig (PR B-366b, 19.12.)
+- Aufwand: M
+- Nacht: nein
+- Bearbeiter: claude (designer, dann developer)
+- Freigabe: Mensch 19.12. (Abzeichen sollen "cool" sein, auch ohne Spielvorteil); alle vier Belohnungen unten gewählt (Mensch 19.12.)
+- Idee: Die vier Serien-Abzeichen (3, 7, 14, 30 Tage) werden gemalte Sammelstücke mit Kosmetik-Belohnung im "Aussehen"-Menü, nach dem Muster der Albtraum-Abzeichen (B-184/B-185: Medaille in Bronze, Silber, Gold, Belohnung Nacht-Look und goldene Türme). Keinerlei Spielvorteil.
+- Vorschlag Motiv (Lindenreich, schlicht): eine Laterne, die mit jeder Stufe mehr Licht bekommt: 3 Tage Funke (Bronze), 7 Tage Flamme (Silber), 14 Tage Leuchtfeuer (Gold), 30 Tage Mondlicht-Laterne (Mondsilber mit leichtem Glimmen). Medaillenrahmen und Band aus `src/badge-art.js` wiederverwenden (Index-ID statt neu prüfen), nur die Mitte neu.
+- Belohnungen (nur Optik, alle vier vom Menschen gewählt):
+  - 3 Tage: Alva begrüßt dich mit einer Tageszeile (Text, `alva-talk.js`).
+  - 7 Tage: Glühwürmchen schweben um die Türme und über der Weltkarte (vorhandene Partikel-Effekte, abschaltbar, "Weniger Bewegung" beachten).
+  - 14 Tage: Zierwimpel an den Türmen in wählbarer Farbe (Aussehen-Menü).
+  - 30 Tage: Mondlicht-Stimmung auf der Weltkarte (Laternen leuchten) und das Abzeichen glimmt neben dem Titel.
+- Feinschliff der Karte (aus dem Screenshot-Befund): Pillen werden die Abzeichen selbst (gesperrt als Silhouette, nächstes hervorgehoben, Beschriftung "Tage"); Quest-Kreise mit Häkchen beim Erfüllen deutlich; das Tagessiegel als gemaltes Siegel statt Zahl.
+- Hinweise: Optik und Zielbild zuerst über `/design` (Brief nicht nötig, Eckdaten stehen hier); Freischaltung aus `progress.daily.badges` (steht schon), Auswahl im "Aussehen"-Menü wie `cosmetics.js` (fehlender Eintrag = an). Nie Gold, Sterne, Schaden oder Kosten.
+- Akzeptanzkriterien:
+  - Abzeichen offen, gesperrt und je Stufe gezeichnet (Größen wie die Albtraum-Abzeichen), Desktop und 667x375 lesbar.
+  - Jede Belohnung ist im "Aussehen"-Menü an- und abschaltbar, Standard an; Test Freischaltung nach Serie.
+  - Alte Spielstände und `?tageskarte` unverändert; keine Test abgeschwächt, `npm test` und e2e grün.
+
+### B-366b: Tageskarte-Abzeichen einbauen (Design fertig, Mensch 19.12.)
+- Status: fertig (PR B-366b, 19.12.)
+- Aufwand: L
+- Nacht: nein
+- Bearbeiter: claude (developer)
+- Freigabe: Mensch 19.12. (Weitermachen nach Zielbild-Abnahme); Annahmen aus dem Design: Wimpel an allen Turmtypen, Glühwürmchen auf Handy halbiert, Hero zeigt das nächste Abzeichen
+- Idee: B-366 nach Bauvorlage `docs/design/elemente/Tageskarte-Abzeichen.md` umsetzen: Abzeichen-Zeichencode aus `docs/design/export/tageskarte-abzeichen/daily-badge-art.mjs` nach `src/badge-art.js`, neue Tageskarte, Tagessiegel, vier Belohnungen als Kosmetik im "Aussehen"-Menü (`cosmetics.js`). Zielbild: https://claude.ai/artifact/79yuoHi9LTLH85W68RuJLd. In Teilen möglich (Abzeichen und Karte, dann je Belohnung).
+- Akzeptanzkriterien: wie B-366 plus Tests aus der Bauvorlage; Wimpelposition am echten Turm messen; Alva-Tageszeilen sind Vorschläge.
+
+### B-362: Stufe 3 mit Pfadwahl (konkretisiert B-039)
+- Status: fertig (PR #421, 20.12.; Balancing entscheidet der Spieltest des Menschen)
+- Aufwand: L
+- Nacht: ja
+- Bearbeiter: codex
+- Freigabe: Mensch 19.12. (Ausnahme: `Nacht: ja` trotz Spiel-Logik/Mechanik, ohne vorheriges `/design`; der Mensch hat die Regel für diesen Eintrag ausdrücklich aufgehoben)
+- Idee: Beim Aufrüsten auf Stufe 3 wählt der Spieler zwischen heutiger Fähigkeit (Pfad A, `master`) und einem neuen Pfad B, endgültig, für alle fünf Türme. Pfad-Paare, Umfang und Grenzen im Brief `docs/design/briefs/stufe3-verzweigung.md`. Auswahl als zwei Knöpfe im Turm-Menü, Pfad am Turm sichtbar, gleiche Kosten, alle Modi gleich.
+- Hinweise für den Bau: Wegen der Größe in Teilen bauen (zuerst Grundgerüst `branches`, Auswahl-Logik und -UI mit einem Turm, dann die übrigen vier; jeder Teil ein eigener PR). Optik des Pfad-Merkmals schlicht aus vorhandenen Aufstiegs-Effekten ableiten, keine neuen Zeichnungen. Werte von Pfad B vorsichtig unter oder gleich Pfad A, Balancing entscheidet der Spieltest des Menschen. Nie selbst mergen: PR bleibt für den Menschen (Spiel-Logik).
+- Akzeptanzkriterien:
+  - Pfadwahl je Turm in Node getestet (ändert Werte, endgültig, Verkaufswert); alte Spielstände laden.
+  - Zwei Knöpfe im Turm-Menü, Pfad am Turm sichtbar, Desktop und Handy lesbar (Screenshot, e2e nur wenn der Browser geht).
+  - Keine Tests abgeschwächt, `npm test` grün.
+
+### B-381a: Weltebenen Gerüst: Ortszustände, nächstes Ziel, Leiste, Weltzustand
+- Status: fertig (PR #453, 20.12.)
+- Bearbeiter: claude
+- Freigabe: Mensch 20.12.
+- Aufwand: M
+- Idee: Erster, kleiner Teil von B-381 (geteilt 20.12., damit Codex mit B-382 früher beginnen kann). Nur Gerüst, noch keine neue Optik: (1) reine Logik in `src/world-view.js` (kein DOM): vier Ortszustände (unerreicht, nächstes Ziel, geschafft, Sterne sammeln), nächstes Ziel nach `WORLD_ROUTE` (Gabelungen, Specials nie Ziel, alles geschafft), Weiterspielen-Ziel; (2) feste Leiste unten (Zurück, Aussehen, Gegnerbuch, Hilfe, Ton, Vollbild) und Leistenknopf "Karte der Welten" als Einstieg, der noch auf eine leere Ansicht zeigt; (3) Weltzustand (welche Welt ist aktiv, Ansicht Insel/Welten-Ebene) in `src/screens.js`, den B-381b und B-382 nutzen. Bauvorlage `docs/design/elemente/Start-Weltebenen.md`, Brief `docs/design/briefs/weltebenen.md`.
+- Hinweis: Reihenfolge: zuerst, kleiner PR. Danach laufen B-381b (claude) und B-382 (codex) parallel. Schnittstelle (Funktionsnamen, Zustandsform) im PR-Text nennen. Die Unit-Tests für Ortszustände und nächstes Ziel gehören hierher (aus B-383 vorgezogen).
+- Akzeptanzkriterien:
+  - Tests für "nichts gewonnen", "Zwischenstand", "alles geschafft", "alles 3 Sterne", Gabelungen; Specials nie Ziel
+  - Alte Spielstände laden; Insel sieht noch aus wie vorher, Leiste funktioniert
+  - Nur Testserver, Mensch entscheidet Live
+- Nacht-geeignet: nein (Risiko-Dateien)
+
+### B-381b: Weltebenen Insel: Optik (Marker, Sprechblase, Schild, Pergamentrahmen)
+- Status: fertig (PR #453, 20.12.)
+- Bearbeiter: claude
+- Freigabe: Mensch 20.12.
+- Aufwand: M
+- Idee: Zweiter Teil von B-381: Design aus `docs/design/elemente/Start-Weltebenen.md` (Insel = Variante 1, abgenommen 20.12.) in `src/render-world.js`, `style.css` und `src/screens.js` einbauen: Ortsmarker/Fähnchen statt Plaketten, Sprechblase "Weiter hier!", Weiterspielen-Knopf (global, 1 Klick), ein Fortschrittsschild, Pergamentrahmen, Gebietsnamen als gemalte Schrift. Baut auf dem Gerüst aus B-381a.
+- Hinweis: Reihenfolge: nach B-381a; parallel zu B-382. B-381b fasst `render-world.js` an, B-382 legt eine neue Datei `src/render-worlds.js` an; gemeinsame Stellen (`screens.js`, `style.css`) klein halten und vor dem Merge von `main` holen.
+- Akzeptanzkriterien:
+  - Alle Ansichten ohne Scrollen bei 1280x800, 1920x1080, 844x390, 667x375; Tippziele mindestens 44 px; Grand Prix bei 844 nicht verdeckt
+  - Nächstes Ziel erkennbar, Weiterspielen: 1 Klick, auch bei allem geschafft ("Sterne sammeln") und bei parallelen Zweigen
+  - Akt II (Fluch) in Nachtfassung; alte Spielstände laden
+  - Nur Testserver, Mensch entscheidet Live
+- Nacht-geeignet: nein (Layout, Mensch-Abnahme)
+
+### B-382: Weltebenen Einbau 2: Welten-Ebene mit Karte der Welten (ab Akt 3)
+- Status: fertig (PR #453, 20.12.)
+- Bearbeiter: codex
+- Freigabe: Mensch 20.12.
+- Aufwand: L
+- Idee: Neue Ansicht "Karte der Welten" (Welt-Szene aus Variante 2, UI aus Variante 1; Dateien in `docs/design/export/weltebenen/`, Bauvorlage `docs/design/elemente/Start-Weltebenen.md`): Insel als Miniatur im Meer, Akt 3 als unbekanntes Land im Nebel (Zustände Nebel und Entdeckt), Specials (Weihnachtsdorf, Grand Prix, Manta Bay) als Inseln im Meer, Siegel je Welt (Sterne x/y). Leistenknopf "Karte der Welten" auf der Insel, "Zur Insel" auf der Welten-Ebene, Überblendung 280 ms (ohne bei `prefers-reduced-motion`). Akt II: Lindenreich-Miniatur und Specials in Nachtfassung. Form der Alten Welt: erst nach Wahl des Menschen (Entwurf 1 rund, Entwurf 2 "unbekanntes Land mit Schiff", siehe Bauvorlage und Fläche). Braucht B-381a und den Beginn von Akt 3 (B-379).
+- Hinweis: Reihenfolge: nach B-381a (gemergt), parallel zu B-381b; neue Ansicht in eigener Datei `src/render-worlds.js`. Form der Alten Welt: Entwurf 1 (rund), gewählt vom Menschen 20.12.
+- Akzeptanzkriterien:
+  - Beide Zustände (Nebel, Entdeckt) bei 1280, 1920, 844, 667 ohne Scrollen, nichts unter der Leiste, Plaketten und Siegel überlappen nicht
+  - Wechsel Insel <-> Welten-Ebene per Knopf; Weiterspielen wirkt über Welten hinweg und führt direkt zum Kartenblatt des Ziels
+  - Startansicht bleibt die Welt des Fortschritts; alte Spielstände laden
+  - Nur Testserver, Mensch entscheidet Live
+- Nacht-geeignet: nein (neue Ansicht, Risiko-Dateien)
+
+### B-383: Weltebenen: Tests und Testseite (Zustände, Weiterspielen, Handy-Maße)
+- Status: fertig (PR #453, 20.12.)
+- Bearbeiter: claude
+- Freigabe: Mensch 20.12.
+- Aufwand: M
+- Idee: Zu B-381b/B-382 (die Zustandstests für Ortszustände und nächstes Ziel liegen jetzt in B-381a): Tippziele und Layoutmaße (Handy-Budget aus dem Brief), `parseFigure`/NaN-Prüfung der Welt-SVGs; Testseite bekommt Knopf, der den Weltzustand setzt (Nichts gewonnen, Zwischenstand, alles geschafft, Akt 3 entdeckt). Vorbild: B-378.
+- Hinweis: Reihenfolge: nach B-381b und B-382.
+- Akzeptanzkriterien:
+  - Tests laufen in `npm test`; Zustandsknöpfe öffnen jede Ansicht auf `/test.html`
+- Nacht-geeignet: nein (Eingabe/Layout, Mensch prüft Tests)
+
+
+### B-377: Weltkarte: Klickton am Ort, dumpfer Ton bei gesperrtem Ort (Mensch 20.12.)
+- Status: fertig
+- Aufwand: S
+- Nacht: ja
+- Bearbeiter: codex
+- Freigabe: Mensch 20.12.
+- Idee: Klick auf einen offenen Ort spielt `worldPick`, auf einen gesperrten `worldLocked`; die Tafel nennt weiter `chapterNeed`. Der Klick-Ton wird vermutlich in `src/main.js` verdrahtet (Nachtlauf 21.12.: Hinweis, `main.js` ist Risiko-Datei; Mensch hat trotzdem freigegeben).
+- Akzeptanzkriterien:
+  - Offener Ort löst genau ein Ereignis `worldPick` aus, gesperrter genau `worldLocked` ohne Spielstart (`tests/screens.test.js`)
+  - Ereignisse in `src/sound-events.js` eingetragen, vorhandene Töne aus `assets/` wiederverwendet (kein neuer Ton ohne Lizenzfrage)

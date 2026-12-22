@@ -1,9 +1,11 @@
 import test from 'node:test';
+import { NIGHTMARE as SURCHARGE } from '../src/config.js';
+SURCHARGE.active = true; // B-394: die Albtraum-Aufschläge sind im Spiel aus; diese Datei prüft sie weiterhin
 import assert from 'node:assert/strict';
-import { MAPS, MAX_WAVES, FINAL_NECRO_DELAY, NIGHTMARE, ENEMY_TYPES, maxWavesFor, waveFor, endlessWaveFor, endlessStage } from '../src/config.js';
+import { MAPS, MAX_WAVES, FINAL_NECRO_DELAY, NIGHTMARE, ENEMY_TYPES, maxWavesFor, waveFor } from '../src/config.js';
 import { createGame, startWave, update, spawnEnemy } from '../src/game.js';
 import { waveHudView, startButtonView, wavePreviewText, waveWarningView, wavePlaqueView } from '../src/hud.js';
-import { mapCards, bookView } from '../src/screens.js';
+import { mapCards } from '../src/screens.js';
 import { recordResult, emptyProgress, sanitizeProgress, resultLines, isNightmareUnlocked, mapProgress } from '../src/progress.js';
 import { prepareWave, clearEnemies } from '../src/test-tools.js';
 
@@ -14,7 +16,6 @@ test('Wiese: eigene Wellenzahl nur im Normalmodus', () => {
   assert.equal(maxWavesFor('meadow'), LAST);
   assert.equal(maxWavesFor('meadow', 'normal'), LAST);
   assert.equal(maxWavesFor('meadow', 'nightmare'), MAX_WAVES);
-  assert.equal(maxWavesFor('meadow', 'endless'), MAX_WAVES);
   for (const id of Object.keys(MAPS)) if (id !== 'meadow') assert.equal(maxWavesFor(id), MAX_WAVES, id);
 });
 
@@ -61,8 +62,6 @@ test('Wiese: genau eine Nekromantin als Endboss in Welle 12, nur im Normalmodus'
   assert.deepEqual(bosses(waveFor(LAST, 'meadow', createGame({ mapId: 'meadow' }).modifiers)), ['necro']);
   assert.deepEqual(bosses(waveFor(LAST, 'meadow', createGame({ mapId: 'meadow', mode: 'nightmare' }).modifiers)), []);
   assert.deepEqual(bosses(waveFor(LAST, 'meadow', NIGHTMARE)), []);
-  assert.deepEqual(bosses(waveFor(LAST, 'meadow', { endless: true })), []);
-  assert.deepEqual(bosses(endlessWaveFor(LAST - endlessStage(0), 'meadow')), []); // Endlos-Welle der Stufe 12
   for (const id of Object.keys(MAPS)) if (id !== 'meadow') assert.ok(!bosses(waveFor(LAST, id)).includes('necro'), id);
 });
 
@@ -85,19 +84,16 @@ test('Wiese: Nekromantin beschwört Skelette ohne Grabhügel', () => {
   assert.ok(s.enemies.includes(necro));
 });
 
-test('Wiese: Sterne und Albtraum-Freischaltung nach 12 Wellen, alte Spielstände laden', () => {
+test('Wiese: geschafft nach 12 Wellen, Akt II bleibt gesperrt, alte Spielstände laden', () => {
   const p = emptyProgress();
   recordResult(p, { mapId: 'meadow', status: 'won', wave: LAST, lives: 10 });
-  assert.equal(mapProgress(p, 'meadow').stars, 3);
-  assert.equal(isNightmareUnlocked(p, 'meadow'), true);
+  assert.equal(mapProgress(p, 'meadow').stars, 1);
+  assert.equal(isNightmareUnlocked(p, 'meadow'), false);
   assert.match(mapCards(p)[0].line, new RegExp(`Welle ${LAST} / ${LAST}`));
 
   const old = sanitizeProgress({ maps: { meadow: { bestWave: 17, stars: 0 } } });
   assert.equal(mapProgress(old, 'meadow').bestWave, 17);
   const card = mapCards(old)[0];
   assert.equal(card.line, `Beste Welle ${LAST} / ${LAST}`);
-  assert.match(resultLines(old, 'meadow', {})[0], new RegExp(`Welle ${LAST} `));
-  const view = bookView(card, 'normal', old);
-  assert.equal(view.goals[0].text, `Welle ${LAST} schaffen`);
-  assert.ok(view.status.startsWith(`Beste Welle ${LAST} / ${LAST}`));
+  assert.match(resultLines(old, 'meadow', {})[0], new RegExp(`Welle ${LAST}$`));
 });

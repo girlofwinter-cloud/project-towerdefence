@@ -1,5 +1,7 @@
 // B-210: Friedhof-Spawns (Nebenwege mit Start mitten auf der Karte)
 import { test, describe, before, after } from 'node:test';
+import { NIGHTMARE as SURCHARGE } from '../src/config.js';
+SURCHARGE.active = true; // B-394: die Albtraum-Aufschläge sind im Spiel aus; diese Datei prüft sie weiterhin
 import assert from 'node:assert/strict';
 import { createGame, startWave, planLanes, canBuild, update, spawnEnemy } from '../src/game.js';
 import { MAPS, DEFAULT_MAP_ID, GRAVEYARD, TILE, waveFor } from '../src/config.js';
@@ -234,10 +236,9 @@ describe('Nachtfriedhof ohne Glutling und Fledermaus (B-215)', () => {
 
 // Spieler-Feedback: Skelett-Trupps im Normalmodus seltener, Albtraum behält den kurzen Takt
 describe('Friedhof-Takt je Modus', () => {
-  test('Normal und Endlos nutzen interval, Albtraum intervalNightmare; Normal seltener', () => {
+  test('Normal nutzt interval, Albtraum intervalNightmare; Normal seltener', () => {
     assert.ok(GRAVEYARD.interval > GRAVEYARD.intervalNightmare);
     assert.equal(createGame({ mapId: ID }).graveyards[0].timer, GRAVEYARD.interval);
-    assert.equal(createGame({ mapId: ID, mode: 'endless' }).graveyards[0].timer, GRAVEYARD.interval);
     assert.equal(createGame({ mapId: ID, mode: 'nightmare' }).graveyards[0].timer, GRAVEYARD.intervalNightmare);
   });
 

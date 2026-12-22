@@ -1,0 +1,583 @@
+{
+  "viewBox": [
+    0,
+    -100,
+    2400,
+    1200
+  ],
+  "sicher": [
+    400,
+    0,
+    2000,
+    1000
+  ],
+  "geraete": [
+    [
+      1280,
+      800,
+      16,
+      52,
+      6
+    ],
+    [
+      1920,
+      1080,
+      20,
+      60,
+      8
+    ],
+    [
+      2560,
+      1440,
+      26,
+      68,
+      10
+    ],
+    [
+      844,
+      390,
+      4,
+      44,
+      4
+    ],
+    [
+      667,
+      375,
+      4,
+      44,
+      4
+    ]
+  ],
+  "route": "M595 793C611.3 794.7 662.3 792.8 693 803C723.7 813.2 744.3 838.3 779 854C813.7 869.7 857 893 901 897C945 901 1013.8 891 1043 878C1072.2 865 1064.3 829.7 1076 819C1087.7 808.3 1103 803.7 1113 814C1123 824.3 1112.7 866.8 1136 881C1159.3 895.2 1215.7 902.3 1253 899C1290.3 895.7 1327.2 867 1360 861C1392.8 855 1417.3 861.2 1450 863C1482.7 864.8 1521.7 876.8 1556 872C1590.3 867.2 1631.8 849.8 1656 834C1680.2 818.2 1675.3 793 1701 777C1726.7 761 1788.5 756.2 1810 738C1831.5 719.8 1843 682.3 1830 668C1817 653.7 1762 662.8 1732 652C1702 641.2 1663.2 623.3 1650 603C1636.8 582.7 1641.8 553.3 1653 530C1664.2 506.7 1703.2 485 1717 463C1730.8 441 1744.7 415.3 1736 398C1727.3 380.7 1693.8 362.2 1665 359C1636.2 355.8 1593 367 1563 379C1533 391 1521.5 420.2 1485 431C1448.5 441.8 1399.2 447 1344 444C1288.8 441 1212.2 420.2 1154 413C1095.8 405.8 1044.2 399.2 995 401C945.8 402.8 881.7 420.2 859 424",
+  "ebenen": [
+    "goetterberg",
+    "karawanenrast",
+    "riesenstrasse",
+    "hallen",
+    "runenhain",
+    "orakel"
+  ],
+  "orte": [
+    {
+      "id": "karawanenrast",
+      "name": "Karawanenrast",
+      "x": 595,
+      "y": 793,
+      "datei": "orte/karawanenrast.svg"
+    },
+    {
+      "id": "riesenstrasse",
+      "name": "Straße der Riesen",
+      "x": 901,
+      "y": 897,
+      "datei": "orte/riesenstrasse.svg"
+    },
+    {
+      "id": "hallen",
+      "name": "Versunkene Hallen",
+      "x": 1450,
+      "y": 863,
+      "datei": "orte/hallen.svg"
+    },
+    {
+      "id": "runenhain",
+      "name": "Runenhain",
+      "x": 1830,
+      "y": 668,
+      "datei": "orte/runenhain.svg"
+    },
+    {
+      "id": "orakel",
+      "name": "Orakel",
+      "x": 1665,
+      "y": 359,
+      "datei": "orte/orakel.svg"
+    },
+    {
+      "id": "goetterberg",
+      "name": "Götterberg",
+      "x": 859,
+      "y": 424,
+      "datei": "orte/goetterberg.svg"
+    }
+  ],
+  "animationen": [
+    {
+      "id": "brandung",
+      "ms": 5800,
+      "origin": "50% 50%",
+      "easing": "ease-in-out",
+      "delays": [
+        0
+      ],
+      "frames": {
+        "0": "transform:scale(1);opacity:0.32",
+        "50": "transform:scale(1.021);opacity:1",
+        "100": "transform:scale(1);opacity:0.32"
+      }
+    },
+    {
+      "id": "saum",
+      "ms": 5800,
+      "origin": "50% 50%",
+      "easing": "ease-in-out",
+      "delays": [
+        0
+      ],
+      "frames": {
+        "0": "transform:scale(1.009);opacity:0.8",
+        "50": "transform:scale(1.036);opacity:0.1",
+        "100": "transform:scale(1.009);opacity:0.8"
+      }
+    },
+    {
+      "id": "wellen",
+      "ms": 9200,
+      "origin": "50% 50%",
+      "easing": "ease-in-out",
+      "delays": [
+        0,
+        -2300,
+        -4600
+      ],
+      "frames": {
+        "0": "transform:translate(-8px,0px);opacity:0.62",
+        "50": "transform:translate(12px,3px);opacity:1",
+        "100": "transform:translate(-8px,0px);opacity:0.62"
+      }
+    },
+    {
+      "id": "strom",
+      "ms": 1350,
+      "origin": "50% 50%",
+      "easing": "linear",
+      "delays": [
+        0,
+        -446,
+        -892,
+        -1338,
+        -434,
+        -880
+      ],
+      "frames": {
+        "0": "transform:translate(0px,-2px);opacity:0",
+        "17": "transform:translate(0px,12px);opacity:1",
+        "80": "transform:translate(0px,69px);opacity:1",
+        "100": "transform:translate(0px,83px);opacity:0"
+      }
+    },
+    {
+      "id": "gischt",
+      "ms": 1900,
+      "origin": "50% 100%",
+      "easing": "ease-in-out",
+      "delays": [
+        0,
+        -830
+      ],
+      "frames": {
+        "0": "transform:scale(.86,.82);opacity:0.81",
+        "50": "transform:scale(1.18,1.28);opacity:1",
+        "100": "transform:scale(.86,.82);opacity:0.81"
+      }
+    },
+    {
+      "id": "spritzer",
+      "ms": 1650,
+      "origin": "50% 50%",
+      "easing": "ease-in-out",
+      "delays": [
+        0,
+        -392,
+        -784,
+        -1176,
+        -1568,
+        -310,
+        -702,
+        -1094
+      ],
+      "frames": {
+        "0": "transform:translate(0px,6px);opacity:0",
+        "25": "transform:translate(-3px,-8px);opacity:1",
+        "50": "transform:translate(-5px,-13px);opacity:1",
+        "75": "transform:translate(-7px,-5px);opacity:0.92",
+        "100": "transform:translate(-10px,6px);opacity:0"
+      }
+    },
+    {
+      "id": "glitzern",
+      "ms": 4100,
+      "origin": "50% 50%",
+      "easing": "ease-in-out",
+      "delays": [
+        0,
+        -1550,
+        -3100,
+        -550,
+        -2100,
+        -3650,
+        -1100,
+        -2650
+      ],
+      "frames": {
+        "0": "transform:scale(0.36);opacity:0.1",
+        "25": "transform:scale(0.54);opacity:0.42",
+        "50": "transform:scale(1.35);opacity:1",
+        "75": "transform:scale(0.65);opacity:0.62",
+        "100": "transform:scale(0.36);opacity:0.1"
+      }
+    },
+    {
+      "id": "fahrt",
+      "ms": 22100,
+      "origin": "50% 50%",
+      "easing": "ease-in-out",
+      "delays": [
+        0,
+        -10500
+      ],
+      "frames": {
+        "0": "transform:translate(-47px,8px);opacity:1",
+        "50": "transform:translate(38px,-12px);opacity:1",
+        "100": "transform:translate(-47px,8px);opacity:1"
+      }
+    },
+    {
+      "id": "segler",
+      "ms": 14400,
+      "origin": "50% 50%",
+      "easing": "ease-in-out",
+      "delays": [
+        0
+      ],
+      "frames": {
+        "0": "transform:translate(-6px,4px);opacity:1",
+        "50": "transform:translate(36px,-8px);opacity:1",
+        "100": "transform:translate(-6px,4px);opacity:1"
+      }
+    },
+    {
+      "id": "barke",
+      "ms": 9800,
+      "origin": "50% 50%",
+      "easing": "ease-in-out",
+      "delays": [
+        0
+      ],
+      "frames": {
+        "0": "transform:translate(-6px,-3px);opacity:1",
+        "50": "transform:translate(5px,1px);opacity:1",
+        "100": "transform:translate(-6px,-3px);opacity:1"
+      }
+    },
+    {
+      "id": "schaukeln",
+      "ms": 4100,
+      "origin": "50% 84%",
+      "easing": "ease-in-out",
+      "delays": [
+        0,
+        -875,
+        -1750,
+        -2625
+      ],
+      "frames": {
+        "0": "transform:translateY(-3px) rotate(3deg);opacity:1",
+        "50": "transform:translateY(3px) rotate(-3deg);opacity:1",
+        "100": "transform:translateY(-3px) rotate(3deg);opacity:1"
+      }
+    },
+    {
+      "id": "lichtkern",
+      "ms": 5100,
+      "origin": "50% 50%",
+      "easing": "ease-in-out",
+      "delays": [
+        0
+      ],
+      "frames": {
+        "0": "transform:translate(0px,1px);opacity:1",
+        "50": "transform:translate(0px,-15px);opacity:1",
+        "100": "transform:translate(0px,1px);opacity:1"
+      }
+    },
+    {
+      "id": "puls",
+      "ms": 3400,
+      "origin": "50% 50%",
+      "easing": "ease-in-out",
+      "delays": [
+        0
+      ],
+      "frames": {
+        "0": "transform:scale(0.96);opacity:0.9",
+        "50": "transform:scale(1.105);opacity:1",
+        "100": "transform:scale(0.96);opacity:0.9"
+      }
+    },
+    {
+      "id": "strahlen",
+      "ms": 6200,
+      "origin": "50% 50%",
+      "easing": "ease-in-out",
+      "delays": [
+        0
+      ],
+      "frames": {
+        "0": "transform:scale(0.56);opacity:0.26",
+        "50": "transform:scale(1.24);opacity:0.98",
+        "100": "transform:scale(0.56);opacity:0.26"
+      }
+    },
+    {
+      "id": "quelle",
+      "ms": 2900,
+      "origin": "50% 100%",
+      "easing": "ease-in-out",
+      "delays": [
+        0
+      ],
+      "frames": {
+        "0": "transform:scale(.92,.8);opacity:1",
+        "50": "transform:scale(1.08,1.13);opacity:1",
+        "100": "transform:scale(.92,.8);opacity:1"
+      }
+    },
+    {
+      "id": "tropfenLinks",
+      "ms": 2300,
+      "origin": "50% 50%",
+      "easing": "linear",
+      "delays": [
+        0,
+        -765,
+        -1530
+      ],
+      "frames": {
+        "0": "transform:translate(0px,13px);opacity:0",
+        "25": "transform:translate(-9px,-23px);opacity:0.93",
+        "50": "transform:translate(-21px,-29px);opacity:1",
+        "75": "transform:translate(-31px,-14px);opacity:0.95",
+        "100": "transform:translate(-35px,20px);opacity:0"
+      }
+    },
+    {
+      "id": "tropfenRechts",
+      "ms": 2300,
+      "origin": "50% 50%",
+      "easing": "linear",
+      "delays": [
+        0,
+        -765,
+        -1530
+      ],
+      "frames": {
+        "0": "transform:translate(0px,13px);opacity:0",
+        "25": "transform:translate(9px,-23px);opacity:0.93",
+        "50": "transform:translate(21px,-29px);opacity:1",
+        "75": "transform:translate(31px,-14px);opacity:0.95",
+        "100": "transform:translate(35px,20px);opacity:0"
+      }
+    },
+    {
+      "id": "runen",
+      "ms": 9800,
+      "origin": "50% 50%",
+      "easing": "ease-in-out",
+      "delays": [
+        0,
+        -8400,
+        -7000,
+        -5600,
+        -4200,
+        -2800,
+        -1400
+      ],
+      "frames": {
+        "0": "opacity:.04",
+        "10": "opacity:1",
+        "15": "opacity:.94",
+        "26": "opacity:.04",
+        "100": "opacity:.04"
+      }
+    },
+    {
+      "id": "schale",
+      "ms": 3800,
+      "origin": "50% 100%",
+      "easing": "ease-in-out",
+      "delays": [
+        0
+      ],
+      "frames": {
+        "0": "transform:scale(0.68);opacity:0.4",
+        "50": "transform:scale(1.24);opacity:1",
+        "100": "transform:scale(0.68);opacity:0.4"
+      }
+    },
+    {
+      "id": "fahne",
+      "ms": 3200,
+      "origin": "0% 50%",
+      "easing": "ease-in-out",
+      "delays": [
+        0,
+        -541,
+        -1082,
+        -1623,
+        -2164,
+        -2705
+      ],
+      "frames": {
+        "0": "transform:skewY(-5deg) scaleX(.97);opacity:1",
+        "25": "transform:skewY(4deg) scaleX(.91);opacity:1",
+        "50": "transform:skewY(-2deg) scaleX(1.02);opacity:1",
+        "75": "transform:skewY(6deg) scaleX(.94);opacity:1",
+        "100": "transform:skewY(-5deg) scaleX(.97);opacity:1"
+      }
+    },
+    {
+      "id": "flug",
+      "ms": 19200,
+      "origin": "50% 50%",
+      "easing": "ease-in-out",
+      "delays": [
+        0,
+        -4700,
+        -9400,
+        -14100
+      ],
+      "frames": {
+        "0": "transform:translate(-34px,-8px);opacity:1",
+        "25": "transform:translate(-6px,2px);opacity:1",
+        "50": "transform:translate(41px,-16px);opacity:1",
+        "75": "transform:translate(5px,-9px);opacity:1",
+        "100": "transform:translate(-34px,-8px);opacity:1"
+      }
+    },
+    {
+      "id": "fluegel",
+      "ms": 2100,
+      "origin": "50% 100%",
+      "easing": "ease-in-out",
+      "delays": [
+        0,
+        -390,
+        -780
+      ],
+      "frames": {
+        "0": "transform:scale(1,.58);opacity:1",
+        "50": "transform:scale(.9,1.29);opacity:1",
+        "100": "transform:scale(1,.58);opacity:1"
+      }
+    },
+    {
+      "id": "wolkenWest",
+      "ms": 19500,
+      "origin": "50% 50%",
+      "easing": "ease-in-out",
+      "delays": [
+        0
+      ],
+      "frames": {
+        "0": "transform:translate(-9px,2px);opacity:1",
+        "50": "transform:translate(16px,-4px);opacity:1",
+        "100": "transform:translate(-9px,2px);opacity:1"
+      }
+    },
+    {
+      "id": "wolkenOst",
+      "ms": 24700,
+      "origin": "50% 50%",
+      "easing": "ease-in-out",
+      "delays": [
+        0
+      ],
+      "frames": {
+        "0": "transform:translate(23px,1px);opacity:1",
+        "50": "transform:translate(-23px,-4px);opacity:1",
+        "100": "transform:translate(23px,1px);opacity:1"
+      }
+    },
+    {
+      "id": "laterne",
+      "ms": 2200,
+      "origin": "50% 68%",
+      "easing": "ease-in-out",
+      "delays": [
+        0,
+        -619,
+        -1238,
+        -1857,
+        -276,
+        -895,
+        -1514,
+        -2133,
+        -552,
+        -1171,
+        -1790,
+        -209,
+        -828
+      ],
+      "frames": {
+        "0": "transform:scale(0.82);opacity:0.64",
+        "50": "transform:scale(1.38);opacity:1",
+        "100": "transform:scale(0.82);opacity:0.64",
+        "16.67": "transform:scale(1.22);opacity:1",
+        "33.33": "transform:scale(1);opacity:0.76",
+        "66.67": "transform:scale(0.91);opacity:0.7",
+        "83.33": "transform:scale(1.14);opacity:1"
+      }
+    },
+    {
+      "id": "orogas",
+      "ms": 12600,
+      "origin": "50% 100%",
+      "easing": "ease-in-out",
+      "delays": [
+        0
+      ],
+      "frames": {
+        "0": "transform:scale(1,1);opacity:1",
+        "50": "transform:scale(1,1.023);opacity:1",
+        "100": "transform:scale(1,1);opacity:1"
+      }
+    },
+    {
+      "id": "nebel",
+      "ms": 22400,
+      "origin": "50% 50%",
+      "easing": "ease-in-out",
+      "delays": [
+        0,
+        -3821,
+        -7642,
+        -11463,
+        -15284,
+        -19105,
+        -526,
+        -4347,
+        -8168,
+        -11989,
+        -15810,
+        -19631,
+        -1052,
+        -4873,
+        -8694,
+        -12515,
+        -16336,
+        -20157,
+        -1578,
+        -5399,
+        -9220
+      ],
+      "frames": {
+        "0": "transform:translate(-13px,3px);opacity:1",
+        "50": "transform:translate(14px,-4px);opacity:1",
+        "100": "transform:translate(-13px,3px);opacity:1"
+      }
+    }
+  ],
+  "reducedMotion": "Keine Animationen. Sichtbarer SVG-Grundzustand.",
+  "ablauf": "CSS-Keyframes in Prozent, ms pro vollständigem Zyklus, delays in ms nach data-i, data-fx entspricht id. Endlos."
+}

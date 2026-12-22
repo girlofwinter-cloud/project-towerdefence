@@ -1958,7 +1958,7 @@ test('Stufe 3 Effekte: reduced motion ohne Säule, ohne Stern, ohne Funken; Bran
   const rects = (c) => c.filter(([k]) => k === 'fillRect').length;
   assert.ok(rects(full) >= 2, 'Säule und Kern');
   assert.equal(rects(calm), 0, 'reduziert: keine Säule');
-  assert.ok(calm.some(([k, , , t]) => k === 'fillText' && t === MASTER_FX.ascend.text), 'Text bleibt');
+  assert.ok(calm.some(([k, , , t]) => k === 'fillText' && t === MASTER_FX.branch.text(TOWER_TYPES.arrow.master.name)), 'Text bleibt (B-362: Pfadname)');
   const star = (c) => c.filter(([k, fill]) => k === 'fill' && fill === MASTER_FX.multishot.starMain).length; // B-257: Sternfarbe starMain
   assert.ok(star(full) >= 1);
   assert.equal(star(calm), 0);
@@ -2541,4 +2541,188 @@ test('B-289 Hai-Biss: Wasserspritzer (Partikel des Frost-Treffers) am Hai, reduc
   observeEffect(b, { kind: 'sharkBite', x: 330, y: 420, ttl: S.biteLife, max: S.biteLife }, 0, true);
   assert.equal(liveParticles(b), S.splashStill);
   for (let i = 0; i < S.splashStill; i++) assert.equal(b.pvx[i] === 0 && b.pvy[i] === 0, true, 'still');
+});
+
+test('B-362: Aufstieg Pfad B: Pfadname als Text, Säule in Pfadfarbe, Teilchen höchstens maxParticles', async () => {
+  const { MASTER_FX, FIGURE_STYLE } = await import('../src/config.js');
+  for (const type of ['arrow', 'cannon', 'frost', 'sniper', 'lightning']) {
+    const s = masterScene();
+    s.towers = [{ id: 1, type, x: 100, y: 300, level: 3, branch: 'b', cooldown: 0, angle: 0, col: 0, row: 0 }];
+    s.enemies = []; s.grounds = []; s.projectiles = [];
+    s.effects = [{ kind: 'ascend', towerId: 1, branch: 'b', x: 100, y: 300, ttl: 1.4, max: 1.8 }];
+    const calls = await colorCalls(s, false, 'drawMasterOver');
+    const name = TOWER_TYPES[type].branches.b.name;
+    assert.ok(calls.some(([k, , , t]) => k === 'fillText' && t === MASTER_FX.branch.text(name)), `${type}: Pfadname`);
+    assert.ok(calls.some(([k, fill]) => k === 'fill' && fill === FIGURE_STYLE.branch.colors[type]) || calls.some(([k, , st]) => k === 'stroke' && st === FIGURE_STYLE.branch.colors[type]), `${type}: Pfadfarbe`);
+    const calm = await colorCalls(s, true, 'drawMasterOver');
+    assert.equal(calm.filter(([k]) => k === 'fillRect').length, 0, `${type}: reduziert ohne Säule`);
+    assert.ok(calm.some(([k, , , t]) => k === 'fillText' && t === MASTER_FX.branch.text(name)));
+  }
+});
+
+test('Aufstieg Pfad A: je Turm eigene Elemente, Pfadname, Gold bleibt, Teilchen-Obergrenze, reduziert ruhig', async () => {
+  const { MASTER_FX } = await import('../src/config.js');
+  const { masterBudgetLeft } = await import('../src/render-master.js');
+  const sigs = new Set();
+  for (const type of ['arrow', 'cannon', 'frost', 'sniper', 'lightning']) {
+    const s = masterScene();
+    s.towers = [{ id: 1, type, x: 100, y: 300, level: 3, branch: 'a', cooldown: 0, angle: 0, col: 0, row: 0 }];
+    s.enemies = []; s.grounds = []; s.projectiles = [];
+    s.effects = [{ kind: 'ascend', towerId: 1, branch: 'a', x: 100, y: 300, ttl: 1.4, max: 1.8 }];
+    const calls = await colorCalls(s, false, 'drawMasterOver');
+    const name = TOWER_TYPES[type].master.name;
+    assert.ok(calls.some(([k, , , t]) => k === 'fillText' && t === MASTER_FX.branch.text(name)), `${type}: Pfadname`);
+    sigs.add(calls.filter(([k]) => k === 'fill' || k === 'stroke').map(([k, f, st]) => `${f}|${st}`).sort().join(','));
+    const calm = await colorCalls(s, true, 'drawMasterOver');
+    assert.equal(calm.filter(([k]) => k === 'fillRect').length, 0, `${type}: reduziert ohne Säule`);
+    assert.ok(calm.some(([k, , , t]) => k === 'fillText' && t === MASTER_FX.branch.text(name)));
+  }
+  assert.equal(sigs.size, 5, 'jeder Turm hat eigene Farben/Elemente');
+  const s = masterScene();
+  s.towers = []; s.effects = [];
+  for (let i = 0; i < 40; i++) {
+    s.towers.push({ id: 100 + i, type: 'cannon', x: 20 + (i % 20) * 40, y: 100 + Math.floor(i / 20) * 200, level: 3, branch: 'a', cooldown: 0 });
+    s.effects.push({ kind: 'ascend', towerId: 100 + i, branch: 'a', x: 0, y: 0, ttl: 1.4, max: 1.8 });
+  }
+  await colorCalls(s, false, 'drawMasterOver');
+  assert.equal(masterBudgetLeft(), 0, 'Obergrenze ausgeschöpft, nicht überschritten');
+});
+
+// ---------- B-362 Schritt 2: Aufsatz und Schuss/Treffer-Spuren Pfad B ----------
+test('B-362: Treffer-Ereignisse nur bei Pfad B (Giftwolke, Stoßring, Zähl-Rauten, Durchschlag-Strahl, Kettenblitz)', async () => {
+  const G = await import('../src/game.js');
+  const P = await import('../src/path.js');
+  // Wir stellen den Turm direkt an den Weg, damit die Gegner sicher in Reichweite laufen
+  async function near(type, branch, n) {
+    const s = G.createGame({ mapId: 'meadow' });
+    s.gold = 99999;
+    let best = null;
+    const mid = P.pointAt(s.path, 500);
+    for (let c = 0; c < 20; c++) for (let r = 0; r < 14; r++) if (G.canBuild(s, c, r).ok) {
+      const d = Math.hypot((c + 0.5) * 40 - mid.x, (r + 0.5) * 40 - mid.y);
+      if (!best || d < best.d) best = { c, r, d };
+    }
+    const t = G.buildTower(s, type, best.c, best.r).tower;
+    t.level = 3; t.branch = branch;
+    for (let i = 0; i < n; i++) { const e = G.spawnEnemy(s, 'tank'); e.dist = 470 + i * 14; }
+    const kinds = {};
+    for (let i = 0; i < 160; i++) {
+      G.update(s, 0.05);
+      for (const e of s.enemies) { e.hp = e.maxHp; }
+      for (const e of s.effects) kinds[e.kind] ??= e;
+    }
+    return { s, kinds };
+  }
+  const want = { arrow: 'poisonCloud', cannon: 'knockRing', frost: 'iceCount', sniper: 'pierceBeam' };
+  for (const [type, kind] of Object.entries(want)) {
+    const b = await near(type, 'b', 6), a = await near(type, 'a', 6);
+    assert.ok(b.kinds[kind], `${type} B: ${kind}`);
+    assert.ok(!a.kinds[kind], `${type} A: kein ${kind}`);
+  }
+  const lb = await near('lightning', 'b', 12), la = await near('lightning', 'a', 12);
+  assert.equal(lb.kinds.bolt?.branch, 'b');
+  assert.equal(la.kinds.bolt?.branch, 'a');
+});
+
+test('B-362: Eis-Rauten zählen bis freezeEvery (Config); der letzte Treffer friert ein (Käfig), vorher kein Käfig', async () => {
+  const G = await import('../src/game.js');
+  const P = await import('../src/path.js');
+  const s = G.createGame({ mapId: 'meadow' });
+  s.gold = 99999;
+  const mid = P.pointAt(s.path, 500);
+  let best = null;
+  for (let c = 0; c < 20; c++) for (let r = 0; r < 14; r++) if (G.canBuild(s, c, r).ok) { const d = Math.hypot((c + 0.5) * 40 - mid.x, (r + 0.5) * 40 - mid.y); if (!best || d < best.d) best = { c, r, d }; }
+  const t = G.buildTower(s, 'frost', best.c, best.r).tower;
+  t.level = 3; t.branch = 'b';
+  const e = G.spawnEnemy(s, 'grunt'); e.dist = 500; e.hp = e.maxHp = 1e6;
+  const seen = [], N = TOWER_TYPES.frost.branches.b.special.freezeEvery;
+  for (let i = 0; i < 400 && seen.length < N; i++) {
+    G.update(s, 0.05);
+    e.dist = 500; e.x = mid.x; e.y = mid.y; e.hp = e.maxHp;
+    for (const f of s.effects) if (f.kind === 'iceCount' && !seen.includes(f)) seen.push(f);
+  }
+  assert.deepEqual(seen.map((f) => f.n), Array.from({ length: N }, (_, i) => i + 1));
+  assert.deepEqual(seen.map((f) => f.cage), Array.from({ length: N }, (_, i) => i === N - 1));
+  assert.equal(seen[0].of, N);
+});
+
+test('B-362: Kettenblitz Pfad B: weiße Kette mit Stern je Knoten, alter Blitz fällt weg, Teilchen im Budget', async () => {
+  const { MASTER_FX } = await import('../src/config.js');
+  const { drawEffectOver } = await import('../src/render-fx.js');
+  const pts = [{ x: 100, y: 300 }, { x: 150, y: 250 }, { x: 190, y: 270 }, { x: 230, y: 240 }];
+  const run = async (branch) => {
+    const s = masterScene();
+    s.towers = []; s.enemies = []; s.grounds = []; s.projectiles = [];
+    s.effects = [{ kind: 'bolt', points: pts, master: true, branch, ttl: 0.2, max: 0.25 }];
+    return colorCalls(s, false, 'drawMasterOver');
+  };
+  const b = await run('b'), a = await run('a');
+  assert.equal(b.filter(([k, , st]) => k === 'stroke' && st === MASTER_FX.branch.hit.chain.color).length > 0, true, 'weißer Kern');
+  assert.equal(b.filter(([k, fill]) => k === 'fill' && fill === MASTER_FX.branch.hit.chain.node).length, pts.length - 1, 'Stern je Knoten');
+  assert.equal(a.filter(([k, fill]) => k === 'fill' && fill === MASTER_FX.branch.hit.chain.node).length, 0, 'Pfad A unverändert');
+  // render-fx zeichnet den Blitz von Pfad B nicht noch einmal in der alten Form
+  const m = mockCtx();
+  drawEffectOver(m.ctx, { kind: 'bolt', points: pts, master: true, branch: 'b', ttl: 0.2, max: 0.25 }, false);
+  assert.equal(m.counts.stroke ?? 0, 0);
+  const m2 = mockCtx();
+  drawEffectOver(m2.ctx, { kind: 'bolt', points: pts, master: true, branch: 'a', ttl: 0.2, max: 0.25 }, false);
+  assert.ok(m2.counts.stroke > 0);
+});
+
+test('B-362: Treffer-Spuren Pfad B zeichnen in Pfadfarbe, bleiben im Budget und lassen Zustand sauber', async () => {
+  const { MASTER_FX, FIGURE_STYLE } = await import('../src/config.js');
+  const mod = await import('../src/render-master.js');
+  const C = FIGURE_STYLE.branch.colors;
+  const s = masterScene();
+  s.towers = [
+    { id: 1, type: 'arrow', x: 100, y: 300, level: 3, branch: 'b', cooldown: 0, angle: 0, col: 0, row: 0 },
+    { id: 4, type: 'sniper', x: 200, y: 300, level: 3, branch: 'b', cooldown: 0, angle: 0, col: 0, row: 0 },
+  ];
+  s.enemies = [{ id: 21, type: 'grunt', x: 150, y: 200, dist: 0, hp: 5, maxHp: 10, slowUntil: 0, poisonStacks: 4, poisonCap: 5, poisonUntil: s.time + 2 }];
+  s.grounds = []; s.projectiles = [];
+  s.effects = [
+    { kind: 'poisonCloud', x: 150, y: 200, ttl: 1, max: 1.3 },
+    { kind: 'iceCount', x: 200, y: 200, n: 3, of: 3, cage: true, ttl: 0.5, max: 1 },
+    { kind: 'knockRing', x: 250, y: 200, toX: 250, toY: 170, ttl: 1, max: 1.4 },
+    { kind: 'pierceBeam', towerId: 4, x: 150, y: 200, endX: 190, endY: 210, dirX: 1, dirY: 0.2, hits: [{ x: 150, y: 200 }, { x: 170, y: 205 }, { x: 190, y: 210 }], ttl: 0.4, max: 0.6 },
+  ];
+  for (const reduced of [false, true]) {
+    const calls = await colorCalls(s, reduced, 'drawMasterOver');
+    assert.ok(calls.some(([k, fill]) => k === 'fill' && fill === C.arrow), 'Giftwolke/Dosenpunkte in Giftgrün');
+    assert.ok(calls.some(([k, fill]) => k === 'fill' && fill === C.frost), 'Rauten in Frostblau');
+    assert.ok(calls.some(([k, , st]) => k === 'stroke' && st === C.cannon), 'Stoßring in Kanonenrot');
+    assert.ok(calls.some(([k, , st]) => k === 'stroke' && st === C.sniper), 'Strahl/Ringe in Cyan');
+    assert.ok(mod.masterBudgetLeft() >= 0 && mod.masterBudgetLeft() <= MASTER_FX.maxParticles);
+  }
+});
+
+// B-362 Schritt 3: Ruhe-Animation der Pfad-B-Figuren (FIGURE_STYLE.idleB): ruht bei reduced motion, bewegt sich sonst, Versatz je Teil
+test('B-362: idleB: Teile ruhen bei reduced motion, bewegen sich sonst, delay versetzt, blink bleibt im Bereich', async () => {
+  const { idlePose } = await import('../src/tower-fx.js');
+  const { towerFigure } = await import('../src/figures.js');
+  const { FIGURE_STYLE } = await import('../src/config.js');
+  for (const [type, cfgs] of Object.entries(FIGURE_STYLE.idleB)) {
+    const f = towerFigure(type, 3, FIGURE_STYLE.trim, 'b');
+    const names = new Set(f.layers.map((l) => l.name));
+    for (const cfg of cfgs) {
+      assert.ok(names.has(cfg.part), `${type}: Teil ${cfg.part} existiert in der Figur`);
+      const rest = { ...idlePose(cfg, 0.7, true) };
+      assert.equal(rest.alpha, 1, `${type}/${cfg.part}: Endbild voll sichtbar`);
+      assert.deepEqual({ ...idlePose(cfg, NaN, false) }, rest);
+      const moved = [0.2, 0.45, 0.9, 1.3].some((t) => { const p = idlePose(cfg, t, false); return p.dy || p.sx !== 1 || p.skewY || p.alpha !== 1; });
+      assert.ok(moved, `${type}/${cfg.part}: bewegt sich`);
+      if (cfg.blink) {
+        const [a, b] = cfg.blink;
+        for (const t of [0, 0.3, 0.6, 1.1, 2]) { const p = idlePose(cfg, t, false); assert.ok(p.alpha >= Math.min(a, b) - 1e-9 && p.alpha <= Math.max(a, b) + 1e-9, `${type}/${cfg.part}: alpha ${p.alpha}`); }
+      }
+    }
+    // Teile desselben Typs mit delay laufen versetzt
+    const del = cfgs.filter((c) => c.delay);
+    for (const c of del) {
+      const twin = cfgs.find((o) => o.part !== c.part && o.period === c.period && (o.blink || o.rise) && !o.delay);
+      if (twin) assert.notEqual(idlePose(c, 0.1, false).alpha, idlePose(twin, 0.1, false).alpha, `${type}/${c.part}: versetzt`);
+    }
+  }
+  // Pfad A: idle unverändert (Liste nur für B)
+  assert.ok(!Array.isArray(FIGURE_STYLE.idle.arrow));
 });

@@ -1,7 +1,6 @@
 // Reine Darstellungs-Helfer fürs HUD (kein DOM).
-import { START_LIVES, maxWavesFor, ENEMY_TYPES, BOSS_BAR, AUTO_WAVE_SETTING, isBoss, waveSummary, endlessPreview, hordeWave, hordeSupply, WAVE_BANNER, HORDE, WIDTH, BOSS_ANNOUNCE, TOP_BAR } from './config.js';
-import { ENDLESS } from './config.js'; // B-236: Bonus-Wahl
-import { earlyStartPreview, canBuild } from './game.js';
+import { START_LIVES, maxWavesFor, ENEMY_TYPES, BOSS_BAR, AUTO_WAVE_SETTING, isBoss, waveSummary, hordeWave, formationNote, hordeSupply, WAVE_BANNER, HORDE, WIDTH, BOSS_ANNOUNCE, TOP_BAR, CURSE_MEDALS, CURSES } from './config.js';
+import { earlyStartPreview, canBuild, nearLava } from './game.js';
 import { COLS, ROWS } from './config.js'; // B-313
 
 // Herzreihe als Liste: true = verbleibendes Leben, false = verlorenes (nie negativ, gekappt).
@@ -37,6 +36,8 @@ export function abilityView(def, uses, left) {
 
 // B-030: Hinweis für überhitzte Türme (neben Lava auf der Karte Vulkan); leer, wenn der Turm normal schießt.
 export const OVERHEAT_NOTE = 'Überhitzt: schießt langsamer';
+// Grund der Überhitzung: Lava der Karte oder (B-394 Gluthitze) ein Nachbarturm
+export const overheatReason = (tower, lava) => (nearLava(lava, tower.col, tower.row) ? 'neben Lava' : 'Nachbarturm');
 export function overheatNote(tower) {
   return tower && tower.overheated ? OVERHEAT_NOTE : '';
 }
@@ -64,12 +65,11 @@ export function contrastRatio(a, b) {
 // gespawnt sind (bis zur letzten Welle), und zeigt dann den Frühstart-Bonus (B-123: sinkt mit jedem besiegten Gegner).
 export function startButtonView(state) {
   const spawning = state.waveActive && state.spawnQueue.length > 0;
-  const endless = state.mode === 'endless'; // B-235: keine letzte Welle
-  const canStart = state.status === 'playing' && (endless || state.wave < maxWavesFor(state.mapId, state.mode)) && !spawning;
+  const canStart = state.status === 'playing' && state.wave < maxWavesFor(state.mapId, state.mode) && !spawning;
   const next = state.wave + 1;
   let label = `Welle ${next} starten`;
   if (state.waveActive) {
-    if (!endless && state.wave >= maxWavesFor(state.mapId, state.mode)) label = 'Letzte Welle läuft…';
+    if (state.wave >= maxWavesFor(state.mapId, state.mode)) label = 'Letzte Welle läuft…';
     else label = spawning ? 'Welle läuft…' : `Nächste Welle +${earlyStartPreview(state)}`;
   } else if (canStart && state.autoWaveIn != null) {
     // B-121: Countdown bis zum automatischen Start (ganze Sekunden, aufgerundet); Klick startet sofort
@@ -78,24 +78,20 @@ export function startButtonView(state) {
   return { disabled: !canStart, label, showKey: canStart };
 }
 
-// B-235: Wellenanzeige im HUD: Zahl und kleiner Zusatz („ / 20“, im Endlos-Modus „Rekord N“).
-// record = Rekord vor dem Lauf; überholt die aktuelle Welle ihn, zählt sie als Rekord.
-export function waveHudView(state, record = 0) {
-  if (state.mode !== 'endless') return { wave: state.wave, small: ` / ${maxWavesFor(state.mapId, state.mode)}` };
-  return { wave: state.wave, small: ` Rekord ${Math.max(record, state.wave)}` };
+// Wellenanzeige im HUD: Zahl und kleiner Zusatz („ / 20“).
+export function waveHudView(state) {
+  return { wave: state.wave, small: ` / ${maxWavesFor(state.mapId, state.mode)}` };
 }
 
 // B-235: Vorschau der nächsten Welle („Kommt: …“) oder null, solange eine Welle läuft bzw. keine mehr kommt.
-// Endlos-Modus: mit Themenname der Welle (endlessPreview). B-316: Sonderwellen der Karten-Horde mit Namen.
+// B-316: Sonderwellen der Karten-Horde mit Namen.
 export function wavePreviewText(state) {
-  const endless = state.mode === 'endless';
-  if (state.waveActive || state.status !== 'playing' || (!endless && state.wave >= maxWavesFor(state.mapId, state.mode))) return null;
+  if (state.waveActive || state.status !== 'playing' || state.wave >= maxWavesFor(state.mapId, state.mode)) return null;
   const n = state.wave + 1;
-  const p = endless ? endlessPreview(n, state.mapId, state.seed) : null;
-  const special = p ? null : hordeWave(n, state.mapId, state.hordeSeed);
-  const list = enemyList(p ? p.summary : waveSummary(n, state.mapId, state.modifiers, state.hordeSeed), Boolean(special));
-  if (p) return `Kommt: ${p.name} – ${list}`;
-  return `${special ? `Sonderwelle ${special.name}` : 'Kommt'}: ${list}`;
+  const special = hordeWave(n, state.mapId, state.hordeSeed);
+  const list = enemyList(waveSummary(n, state.mapId, state.modifiers, state.hordeSeed), Boolean(special));
+  const note = formationNote(n, state.mapId, Object.keys(waveSummary(n, state.mapId, state.modifiers, state.hordeSeed))); // B-393
+  return `${special ? `Sonderwelle ${special.name}` : 'Kommt'}: ${list}${note ? `. ${note}` : ''}`;
 }
 
 // „3× Goblin, …“; bySize: größte Gruppe zuerst (Sonderwellen: Schwerpunkt vorn)
@@ -109,7 +105,7 @@ function enemyList(summary, bySize) {
 // Spawn-Liste), ab Start der Welle HORDE.warnAhead davor: { wave, ahead, when, name, title, finale, tip, icon,
 // bosses (Liste wie foeList), supply (Gold-Nachschub oder 0), supplyWave (Welle, vor der er kommt) } oder null.
 export function waveWarningView(state) {
-  if (state.mode === 'endless' || state.status !== 'playing') return null;
+  if (state.status !== 'playing') return null;
   const near = [];
   const last = maxWavesFor(state.mapId, state.mode);
   for (let w = state.wave + 1; w <= Math.min(last, state.wave + HORDE.warnAhead); w++) near.push(w);
@@ -157,21 +153,21 @@ const foeText = (foes) => foes.map((f) => `${f.count}× ${f.name}`).join(', ');
 // { heavy, finale, when, name, icon, bosses, supply, supplyText, later, foes, label }. bosses stehen neben der Überschrift,
 // foes sind die übrigen Gegner der nächsten Welle; later = die Ankündigung meint eine spätere. label = Volltext für title/aria-label.
 export function wavePlaqueView(state, warn = waveWarningView(state)) {
-  const endless = state.mode === 'endless';
-  if (!warn && (state.waveActive || state.status !== 'playing' || (!endless && state.wave >= maxWavesFor(state.mapId, state.mode)))) return null;
+  if (!warn && (state.waveActive || state.status !== 'playing' || state.wave >= maxWavesFor(state.mapId, state.mode))) return null;
   const n = state.wave + 1;
-  const p = endless ? endlessPreview(n, state.mapId, state.seed) : null;
-  const all = foeList(p ? p.summary : waveSummary(n, state.mapId, state.modifiers, state.hordeSeed));
+  const all = foeList(waveSummary(n, state.mapId, state.modifiers, state.hordeSeed));
   const when = warn ? warn.when : 'Nächste Welle';
-  const name = warn ? warn.name : p?.name ?? '';
+  const name = warn ? warn.name : '';
   const later = Boolean(warn) && warn.ahead > 1;
   const supply = supplyText(warn);
+  const note = formationNote(n, state.mapId, Object.keys(waveSummary(n, state.mapId, state.modifiers, state.hordeSeed))); // B-393
   const label = [
     name ? `${when}: ${name}` : `${when}: ${foeText(all)}`,
     later ? ` (${foeText(foeList(waveSummary(warn.wave, state.mapId, state.modifiers, state.hordeSeed)))}). Nächste Welle: ${foeText(all)}`
       : name ? `: ${foeText(all)}` : '',
     supply ? `. ${supply}${warn.supplyWave === warn.wave ? ' davor' : ''}` : '',
     warn?.tip ? `. ${warn.tip}` : '',
+    note ? `. ${note}` : '',
   ].join('');
   return {
     heavy: Boolean(warn), finale: Boolean(warn?.finale), when, name, icon: warn?.icon ?? null, bosses: warn?.bosses ?? [],
@@ -301,27 +297,22 @@ export function goldMissedText(state) {
   return state?.track?.livesLost > 0 ? 'Gold verpasst' : 'Gold verpasst – Silber ist noch möglich';
 }
 
-// B-236: Karten der Bonus-Wahl: je angebotenem Bonus Name, Kurztext, Stapelstand (nach der Wahl) und zugänglicher Name.
-// Unbekannte ids fallen weg; Taste = Position 1, 2, 3.
-export function bonusCardsView(offer, bonuses = {}) {
-  return (offer || []).filter((id) => Object.hasOwn(ENDLESS.bonusPool, id)).map((id, i) => {
-    const b = ENDLESS.bonusPool[id];
-    const have = bonuses?.[id] ?? 0;
-    const stack = `Stufe ${have + 1} / ${b.maxStacks}`;
-    return { id, key: String(i + 1), name: b.name, text: b.text, stack, aria: `${b.name}: ${b.text} ${stack}. Taste ${i + 1}` };
-  });
-}
+// B-394: Meldung im Albtraum, wenn eine Medaille außer Reichweite gerät (tier = höchste noch erreichbare)
+export const curseMissedText = (tier) => `${CURSE_MEDALS[tier].name} verpasst – ${CURSE_MEDALS[tier - 1].name} ist noch möglich`;
 
-// B-251: Endlos-Wellenende: Meilenstein, Zinsen und „Neuer Rekord!“ in einer Meldung (sonst überschreibt eine die andere).
-// milestone = fertiger Meilenstein-Text oder leer, interest = Zinsbetrag, record = true bei neuem Rekord.
-// Meilenstein dabei -> längere Anzeige (ttl 3); nichts zu melden -> null.
-export function endlessWaveEndText({ milestone = '', interest = 0, record = false } = {}) {
-  const parts = [];
-  if (milestone) parts.push(milestone);
-  if (record) parts.push('Neuer Rekord!');
-  if (interest > 0) parts.push(`Zinsen +${interest}`);
-  if (!parts.length) return null;
-  return { text: parts.join(' · '), ttl: milestone ? 3 : 2 };
+// B-394: Schild während des Spiels: was der Fluch bewirkt, mit den Zahlen aus CURSES
+// Ein Text je Fluch; towers = Zahl der gebauten Türme (nur Wenige Hände zählt mit)
+const CURSE_NOTES = {
+  fog: (c) => `Reichweite −${Math.round((1 - c.towerRange) * 100)} %`,
+  revive: (c) => `Gegner stehen einmal mit ${Math.round(c.hpShare * 100)} % Leben wieder auf`,
+  frost: (c) => `Alle ${c.interval} s friert ein Turm ${c.duration} s ein`,
+  heat: () => 'Türme nebeneinander schießen langsamer',
+  limit: (c, towers) => `Türme ${towers}/${c.maxTowers}`,
+};
+export function curseNoteText(curse, towers = 0) {
+  const c = CURSES[curse];
+  const hp = Math.round((c.enemyHp - 1) * 100);
+  return { title: `Fluch ${c.name}:`, text: `${CURSE_NOTES[curse](c, towers)}${hp ? `, Gegner +${hp} % Leben` : ''}` };
 }
 
 // B-313: Bauplatz für den Erststart-Hinweis: freie Wiese direkt am Weg, möglichst mittig. null, wenn nichts frei ist.

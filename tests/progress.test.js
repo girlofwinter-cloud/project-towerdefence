@@ -1,12 +1,14 @@
 // Tests für den gespeicherten Fortschritt (B-093): Sterne, Rekorde, Freischalten, Laden/Speichern.
+import { markEnemiesSeen, markEnemyEncountered } from '../src/progress.js';
+import { NIGHTMARE as SURCHARGE } from '../src/config.js';
+SURCHARGE.active = true; // B-394: die Albtraum-Aufschläge sind im Spiel aus; diese Datei prüft sie weiterhin
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { START_LIVES, PROGRESS_KEY, STAR_LIVES_SHARE, MAX_WAVES, ALL_MAPS_OPEN, maxWavesFor } from '../src/config.js';
+import { START_LIVES, PROGRESS_KEY, OLD_STARS_MAX, MAX_WAVES, ALL_MAPS_OPEN, maxWavesFor } from '../src/config.js';
 import {
-  emptyProgress, loadProgress, saveProgress, recordResult, starsFor, isUnlocked, isMapOpen, mapProgress, starText, resultLines, MAP_ORDER, PLAY_ORDER, startMap, isBookUnlocked, bookIndexOf, missingForBook, sanitizeProgress, mapAfterResult,
+  emptyProgress, loadProgress, saveProgress, recordResult, isUnlocked, isMapOpen, mapProgress, isMapWon, resultLines, MAP_ORDER, PLAY_ORDER, startMap, isBookUnlocked, bookIndexOf, missingForBook, sanitizeProgress, mapAfterResult,
 } from '../src/progress.js';
-import { endlessProgress, endlessUnlocked } from '../src/progress.js'; // B-233
-import { isSiteOpen, nextSite, routeStars, newlyOpenedSites } from '../src/progress.js'; // B-311b
+import { isSiteOpen, nextSite, routeWins, newlyOpenedSites } from '../src/progress.js'; // B-311b
 import { WORLD_ROUTE } from '../src/config.js'; // B-311b
 
 // Einfacher Fake-Speicher mit getItem/setItem wie localStorage.
@@ -16,46 +18,56 @@ function fakeStorage(initial = {}) {
 }
 const throwingStorage = { getItem() { throw new Error('verboten'); }, setItem() { throw new Error('voll'); } };
 
-test('Konfiguration: Schlüssel und Sterne-Grenzen', () => {
+test('Konfiguration: Schlüssel und Höchstwert alter Sterne', () => {
   assert.equal(PROGRESS_KEY, 'td-progress-v1');
-  assert.deepEqual(STAR_LIVES_SHARE, [0, 0.5, 1]);
+  assert.equal(OLD_STARS_MAX, 3);
   assert.deepEqual(onlyKnown(MAP_ORDER, KNOWN_MAPS), KNOWN_MAPS); // B-292: neue Karten dürfen dazukommen, die Reihenfolge der alten bleibt;
 });
 
-test('starsFor: Niederlage 0, Sieg 1 bis 3 nach übrigen Leben', () => {
-  assert.equal(starsFor('lost', START_LIVES), 0);
-  assert.equal(starsFor('playing', START_LIVES), 0);
-  assert.equal(starsFor('won', 1), 1);
-  // Grenze für 2 Sterne aus der Konfiguration (gilt auch bei ungeradem START_LIVES)
-  const twoStars = Math.ceil(STAR_LIVES_SHARE[1] * START_LIVES);
-  assert.equal(starsFor('won', twoStars - 1), 1);
-  assert.equal(starsFor('won', twoStars), 2);
-  assert.equal(starsFor('won', START_LIVES - 1), 2);
-  assert.equal(starsFor('won', START_LIVES), 3);
+test('B-394 Haken: jeder Sieg zählt gleich, Niederlage und laufendes Spiel nicht', () => {
+  for (const lives of [-3, 1, START_LIVES, START_LIVES + 5]) {
+    const p = emptyProgress();
+    recordResult(p, { mapId: 'meadow', status: 'won', wave: MAX_WAVES, lives });
+    assert.equal(mapProgress(p, 'meadow').stars, 1, `${lives} Leben`);
+    assert.equal(isMapWon(p, 'meadow'), true);
+    assert.equal(isMapWon(p, 'meadow', 2), false, 'Akt II zählt getrennt');
+  }
+  for (const status of ['lost', 'playing']) {
+    const p = emptyProgress();
+    recordResult(p, { mapId: 'meadow', status, wave: 5, lives: START_LIVES });
+    assert.equal(isMapWon(p, 'meadow'), false, status);
+  }
 });
 
-test('starText: volle und leere Sterne', () => {
-  assert.equal(starText(0), '☆☆☆');
-  assert.equal(starText(2), '★★☆');
-  assert.equal(starText(3), '★★★');
+test('B-394 Haken: alte Spielstände mit 1 bis 3 Sternen, altem Abzeichen oder won gelten als geschafft und bleiben erhalten', () => {
+  const old = { maps: { meadow: { bestWave: 20, stars: 1 }, ice: { bestWave: 20, stars: 3 }, fork: { bestWave: 9, stars: 0 } },
+    nightmare: { meadow: { bestWave: 20, badge: 3 }, ice: { bestWave: 20, won: true }, fork: { bestWave: 9 } } };
+  const p = sanitizeProgress(old);
+  assert.deepEqual({ maps: p.maps, nightmare: p.nightmare }, old);
+  for (const act of [1, 2]) assert.deepEqual(['meadow', 'ice', 'fork'].map((id) => isMapWon(p, id, act)), [true, true, false]);
+  recordResult(p, { mapId: 'ice', status: 'won', wave: MAX_WAVES, lives: 1 });
+  recordResult(p, { mapId: 'meadow', status: 'won', wave: MAX_WAVES, lives: 1, mode: 'nightmare' });
+  assert.equal(p.maps.ice.stars, 3, 'alte Sterne bleiben gespeichert');
+  assert.equal(p.nightmare.meadow.badge, 3, 'altes Gold bleibt gespeichert');
 });
 
-test('recordResult: Rekord und Sterne werden nie schlechter', () => {
+test('recordResult: Rekord und Sieg gehen nie verloren', () => {
   const p = emptyProgress();
   let r = recordResult(p, { mapId: 'meadow', status: 'lost', wave: 7, lives: 0 });
   assert.equal(r.newRecord, true);
-  assert.equal(r.newStars, false);
+  assert.equal(r.newWin, false);
   assert.deepEqual(mapProgress(p, 'meadow'), { bestWave: 7, stars: 0 });
   r = recordResult(p, { mapId: 'meadow', status: 'lost', wave: 4, lives: 0 });
   assert.equal(r.newRecord, false);
   assert.equal(mapProgress(p, 'meadow').bestWave, 7);
   r = recordResult(p, { mapId: 'meadow', status: 'won', wave: MAX_WAVES, lives: START_LIVES });
   assert.equal(r.newRecord, true);
-  assert.equal(r.newStars, true);
+  assert.equal(r.newWin, true);
   r = recordResult(p, { mapId: 'meadow', status: 'won', wave: MAX_WAVES, lives: 1 });
   assert.equal(r.newRecord, false);
-  assert.equal(r.newStars, false);
-  assert.deepEqual(mapProgress(p, 'meadow'), { bestWave: MAX_WAVES, stars: 3 });
+  assert.equal(r.newWin, false);
+  recordResult(p, { mapId: 'meadow', status: 'lost', wave: 2, lives: 0 });
+  assert.deepEqual(mapProgress(p, 'meadow'), { bestWave: MAX_WAVES, stars: 1 });
 });
 
 test('Freischalten nach Kapiteln (05.12.): Kapitel 1 offen, nächstes Kapitel mit 1 Stern auf jeder Karte davor', () => {
@@ -86,7 +98,7 @@ test('Freischalten nach Kapiteln (05.12.): Kapitel 1 offen, nächstes Kapitel mi
   // Letztes Kapitel schaltet nichts mehr frei
   for (const id of ['race', 'mine', 'pirates']) assert.equal(recordResult(p, { mapId: id, status: 'won', wave: MAX_WAVES, lives: 1 }).unlockedMap, null);
   // Unbekannte Karte wird ignoriert, auch der entfernte Wald (B-098)
-  assert.deepEqual(recordResult(p, { mapId: 'mond', status: 'won', wave: 20, lives: 10 }), { newRecord: false, newStars: false, unlockedMap: null });
+  assert.deepEqual(recordResult(p, { mapId: 'mond', status: 'won', wave: 20, lives: 10 }), { newRecord: false, newWin: false, unlockedMap: null });
   assert.equal('mond' in p.maps, false);
   assert.equal(recordResult(p, { mapId: 'forest', status: 'won', wave: 20, lives: 10 }).unlockedMap, null);
   assert.equal('forest' in p.maps, false);
@@ -138,14 +150,6 @@ test('Robustheit: werfender oder fehlender Speicher stürzt nicht ab', () => {
 });
 
 // Tester B-093: gezielte Randfälle
-test('Tester B-093: Leben über START_LIVES geben 3 Sterne, negative Leben bei Sieg 1 Stern', () => {
-  assert.equal(starsFor('won', START_LIVES + 5), STAR_LIVES_SHARE.length);
-  assert.equal(starsFor('won', -3), 1);
-  assert.equal(starsFor('won', START_LIVES - 1), 2);
-  assert.equal(starsFor('lost', START_LIVES), 0);
-  assert.equal(starsFor('playing', START_LIVES), 0);
-});
-
 test('Tester B-093: Welle negativ/NaN/Infinity zählt als 0, Gleichstand ist kein neuer Rekord', () => {
   const p = emptyProgress();
   for (const wave of [-4, NaN, Infinity, undefined, '7']) {
@@ -162,7 +166,7 @@ test('Tester B-093: Welle negativ/NaN/Infinity zählt als 0, Gleichstand ist kei
 test('Tester B-093: unbekannte mapId ändert nichts, Freischalten nur einmal gemeldet', () => {
   const p = emptyProgress();
   const r = recordResult(p, { mapId: 'gibtsnicht', status: 'won', wave: MAX_WAVES, lives: START_LIVES });
-  assert.deepEqual(r, { newRecord: false, newStars: false, unlockedMap: null });
+  assert.deepEqual(r, { newRecord: false, newWin: false, unlockedMap: null });
   assert.deepEqual(p, emptyProgress());
   assert.equal(isUnlocked(p, 'gibtsnicht'), false);
   recordResult(p, { mapId: PLAY_ORDER[1], status: 'won', wave: MAX_WAVES, lives: 1 });
@@ -171,7 +175,7 @@ test('Tester B-093: unbekannte mapId ändert nichts, Freischalten nur einmal gem
   assert.equal(first.unlockedMap, PLAY_ORDER[3]);
   const again = recordResult(p, { mapId: PLAY_ORDER[0], status: 'won', wave: MAX_WAVES, lives: START_LIVES });
   assert.equal(again.unlockedMap, null);
-  assert.equal(again.newStars, true);
+  assert.equal(again.newWin, false, 'zweiter Sieg ist kein neuer Haken');
   // Niederlage auf gesperrter Karte schaltet nichts frei; letzte Karte hat keine Nachfolgerin
   const last = PLAY_ORDER.at(-1);
   assert.equal(recordResult(p, { mapId: last, status: 'won', wave: MAX_WAVES, lives: START_LIVES }).unlockedMap, null);
@@ -187,9 +191,7 @@ test('Tester B-093: Speicherinhalt null/Array/Zahl/String und Eintrag mit Unsinn
   const id = MAP_ORDER[0];
   const weird = JSON.stringify({ maps: { [id]: { bestWave: 3.9, stars: 99 }, [MAP_ORDER[1]]: [1, 2], __proto__x: {} } });
   const p = loadProgress({ getItem: () => weird, setItem() {} });
-  assert.deepEqual(mapProgress(p, id), { bestWave: 3, stars: STAR_LIVES_SHARE.length });
-  assert.equal(starText(99), starText(STAR_LIVES_SHARE.length));
-  assert.equal(starText(-1), starText(0));
+  assert.deepEqual(mapProgress(p, id), { bestWave: 3, stars: OLD_STARS_MAX });
   // saveProgress mit kaputtem Fortschritt wirft nicht
   assert.equal(saveProgress({ setItem() {} }, null), true);
 });
@@ -203,43 +205,40 @@ function play(p, result) {
 
 test('resultLines: erstes Spiel mit früher Niederlage meldet keinen neuen Rekord', () => {
   const p = emptyProgress();
-  assert.deepEqual(play(p, { mapId: 'meadow', status: 'lost', wave: 2, lives: 0 }), ['Rekord: Welle 2 · ☆☆☆']);
+  assert.deepEqual(play(p, { mapId: 'meadow', status: 'lost', wave: 2, lives: 0 }), ['Rekord: Welle 2']);
 });
 
 test('resultLines: späteres besseres Ergebnis meldet „Neuer Rekord!“, gleiches nicht', () => {
   const p = emptyProgress();
   play(p, { mapId: 'meadow', status: 'lost', wave: 4, lives: 0 });
-  assert.deepEqual(play(p, { mapId: 'meadow', status: 'lost', wave: 6, lives: 0 }), ['Rekord: Welle 6 · ☆☆☆', 'Neuer Rekord!']);
-  assert.deepEqual(play(p, { mapId: 'meadow', status: 'lost', wave: 6, lives: 0 }), ['Rekord: Welle 6 · ☆☆☆']);
+  assert.deepEqual(play(p, { mapId: 'meadow', status: 'lost', wave: 6, lives: 0 }), ['Rekord: Welle 6', 'Neuer Rekord!']);
+  assert.deepEqual(play(p, { mapId: 'meadow', status: 'lost', wave: 6, lives: 0 }), ['Rekord: Welle 6']);
 });
 
-test('resultLines: erster Sieg meldet Sterne und Freischaltung, ohne „Neuer Rekord!“', () => {
+test('resultLines: erster Sieg meldet Haken und Freischaltung, ohne „Neuer Rekord!“', () => {
   const p = emptyProgress();
   assert.deepEqual(play(p, { mapId: 'meadow', status: 'won', wave: maxWavesFor('meadow'), lives: 1 }), [
-    `Rekord: Welle ${maxWavesFor('meadow')} · ★☆☆`, 'Neue Sterne!',
+    `Rekord: Welle ${maxWavesFor('meadow')}`, 'Ort geschafft!',
   ]);
   // letzte Karte ohne Stern im Kapitel: Meldung des neuen Kapitels
   play(p, { mapId: 'ice', status: 'won', wave: MAX_WAVES, lives: 1 });
   assert.deepEqual(play(p, { mapId: 'volcano', status: 'won', wave: MAX_WAVES, lives: 1 }), [
-    `Rekord: Welle ${MAX_WAVES} · ★☆☆`, 'Neue Sterne!', 'Neues Kapitel freigeschaltet: Kapitel 2 „Umzingelt“',
+    `Rekord: Welle ${MAX_WAVES}`, 'Ort geschafft!', 'Neues Kapitel freigeschaltet: Kapitel 2 „Umzingelt“',
   ]);
 });
 
-test('resultLines: mehr Sterne bei gleichem Rekord melden nur „Neue Sterne“', () => {
+test('resultLines: weitere Siege bei gleichem Rekord melden nichts Neues', () => {
   const p = emptyProgress();
   play(p, { mapId: 'meadow', status: 'won', wave: maxWavesFor('meadow'), lives: 1 });
-  assert.deepEqual(play(p, { mapId: 'meadow', status: 'won', wave: maxWavesFor('meadow'), lives: START_LIVES }), [
-    `Rekord: Welle ${maxWavesFor('meadow')} · ★★★`, 'Neue Sterne!',
-  ]);
-  // Weniger Sterne als bisher: keine Meldung, Bestwert bleibt
-  assert.deepEqual(play(p, { mapId: 'meadow', status: 'won', wave: maxWavesFor('meadow'), lives: 1 }), [`Rekord: Welle ${maxWavesFor('meadow')} · ★★★`]);
+  assert.deepEqual(play(p, { mapId: 'meadow', status: 'won', wave: maxWavesFor('meadow'), lives: START_LIVES }), [`Rekord: Welle ${maxWavesFor('meadow')}`]);
+  assert.deepEqual(play(p, { mapId: 'meadow', status: 'won', wave: maxWavesFor('meadow'), lives: 1 }), [`Rekord: Welle ${maxWavesFor('meadow')}`]);
 });
 
 test('resultLines: Niederlage nach Rekord aus früherem Spiel meldet Rekord, ohne Vorher-Stand keine Rekordmeldung', () => {
   const p = emptyProgress();
   play(p, { mapId: 'ice', status: 'lost', wave: 3, lives: 0 });
   const res = recordResult(p, { mapId: 'ice', status: 'lost', wave: 9, lives: 0 });
-  assert.deepEqual(resultLines(p, 'ice', res), ['Rekord: Welle 9 · ☆☆☆']);
+  assert.deepEqual(resultLines(p, 'ice', res), ['Rekord: Welle 9']);
 });
 
 // ---------- B-101: Startkarte merken ----------
@@ -360,14 +359,14 @@ test('mapAfterResult: Sieg → nächste Karte, sonst gleiche Karte', () => {
 // ---------- B-182: Albtraum-Modus ----------
 import { isNightmareUnlocked, nightmareProgress, nightmareResultLines } from '../src/progress.js';
 
-test('B-182: Albtraum erst bei allen Sternen im Normalmodus', () => {
+test('B-311e: Siege in Akt I allein öffnen den Albtraum nicht', () => {
   const p = emptyProgress();
   assert.equal(isNightmareUnlocked(p, 'meadow'), false);
   recordResult(p, { mapId: 'meadow', status: 'won', wave: MAX_WAVES, lives: 1 });
-  assert.equal(isNightmareUnlocked(p, 'meadow'), false, 'weniger als alle Sterne');
+  assert.equal(isNightmareUnlocked(p, 'meadow'), false);
   recordResult(p, { mapId: 'meadow', status: 'won', wave: MAX_WAVES, lives: START_LIVES });
-  assert.equal(mapProgress(p, 'meadow').stars, STAR_LIVES_SHARE.length);
-  assert.equal(isNightmareUnlocked(p, 'meadow'), true);
+  assert.equal(isMapWon(p, 'meadow'), true);
+  assert.equal(isNightmareUnlocked(p, 'meadow'), false);
   assert.equal(isNightmareUnlocked(p, 'ice'), false);
   assert.equal(isNightmareUnlocked(p, 'mond'), false);
 });
@@ -378,9 +377,9 @@ test('B-182: Albtraum-Ergebnisse überschreiben keine Normal-Rekorde oder -Stern
   const normal = structuredClone(p.maps);
   const r = recordResult(p, { mapId: 'meadow', status: 'won', wave: MAX_WAVES, lives: 5, mode: 'nightmare' });
   assert.deepEqual(p.maps, normal);
-  assert.deepEqual(r, { newRecord: true, newStars: false, unlockedMap: null });
+  assert.deepEqual(r, { newRecord: true, newWin: true, unlockedMap: null });
   assert.equal(isUnlocked(p, 'graveyard'), false, 'kein Freischalten über den Albtraum');
-  assert.deepEqual(nightmareProgress(p, 'meadow'), { bestWave: MAX_WAVES });
+  assert.deepEqual(nightmareProgress(p, 'meadow'), { bestWave: MAX_WAVES, won: true });
   // Rekord wird nie schlechter
   assert.equal(recordResult(p, { mapId: 'meadow', status: 'lost', wave: 3, lives: 0, mode: 'nightmare' }).newRecord, false);
   assert.equal(nightmareProgress(p, 'meadow').bestWave, MAX_WAVES);
@@ -391,7 +390,7 @@ test('B-182: alte Spielstände ohne Albtraum laden weiter, Albtraum-Bereich übe
   const old = fakeStorage({ [PROGRESS_KEY]: JSON.stringify({ maps: { meadow: { bestWave: 20, stars: 3 } } }) });
   const p = loadProgress(old);
   assert.deepEqual(p, { maps: { meadow: { bestWave: 20, stars: 3 } } });
-  assert.equal(isNightmareUnlocked(p, 'meadow'), true);
+  assert.equal(isNightmareUnlocked(p, 'meadow'), false);
   recordResult(p, { mapId: 'meadow', status: 'lost', wave: 7, lives: 0, mode: 'nightmare' });
   const s = fakeStorage();
   saveProgress(s, p);
@@ -405,14 +404,18 @@ test('B-182: alte Spielstände ohne Albtraum laden weiter, Albtraum-Bereich übe
 test('B-182: Overlay-Texte nach einem Albtraum-Spiel', () => {
   const p = emptyProgress();
   const r1 = recordResult(p, { mapId: 'meadow', status: 'lost', wave: 5, lives: 0, mode: 'nightmare' });
-  assert.deepEqual(nightmareResultLines(p, 'meadow', r1), ['Albtraum-Rekord: Welle 5']);
+  assert.deepEqual(nightmareResultLines(p, 'meadow', r1), ['Rekord: Welle 5']);
   const before = { ...nightmareProgress(p, 'meadow') };
   const r2 = recordResult(p, { mapId: 'meadow', status: 'lost', wave: 8, lives: 0, mode: 'nightmare' });
-  assert.deepEqual(nightmareResultLines(p, 'meadow', r2, before), ['Albtraum-Rekord: Welle 8', 'Neuer Rekord!']);
+  assert.deepEqual(nightmareResultLines(p, 'meadow', r2, before), ['Rekord: Welle 8', 'Neuer Rekord!']);
+  // B-394: erster Sieg meldet den Haken, der zweite nicht
+  const win = () => recordResult(p, { mapId: 'meadow', status: 'won', wave: MAX_WAVES, lives: 3, mode: 'nightmare' });
+  assert.deepEqual(nightmareResultLines(p, 'meadow', win()), [`Rekord: Welle ${MAX_WAVES}`, 'Ort geschafft!']);
+  assert.deepEqual(nightmareResultLines(p, 'meadow', win()), [`Rekord: Welle ${MAX_WAVES}`]);
 });
 
 // ---------- B-183: Albtraum-Abzeichen ----------
-import { nightmareBadgeFor, badgeCount, BADGE_MAX } from '../src/progress.js';
+import { nightmareBadgeFor } from '../src/progress.js';
 import { BADGE_TIERS, NIGHTMARE, MAPS } from '../src/config.js';
 
 test('B-183: nightmareBadgeFor je Stufe erfüllt und verletzt', () => {
@@ -457,7 +460,6 @@ test('B-183: Abzeichen überstehen Speichern, alte Stände ohne badge laden, ung
   const old = fakeStorage({ [PROGRESS_KEY]: JSON.stringify({ maps: { meadow: { bestWave: 20, stars: 3 } }, nightmare: { meadow: { bestWave: 12 } } }) });
   const p = loadProgress(old);
   assert.deepEqual(p.nightmare, { meadow: { bestWave: 12 } });
-  assert.equal(badgeCount(p), 0);
   recordResult(p, { mapId: 'meadow', status: 'won', wave: MAX_WAVES, lives: 5, mode: 'nightmare', goldOk: true, maxLives: 5 });
   const s = fakeStorage();
   saveProgress(s, p);
@@ -468,23 +470,13 @@ test('B-183: Abzeichen überstehen Speichern, alte Stände ohne badge laden, ung
   assert.deepEqual(bad.nightmare, { meadow: { bestWave: 20, badge: 3 }, ice: { bestWave: 20 }, fork: { bestWave: 20 }, volcano: { bestWave: 20, badge: 1 } });
 });
 
-test('B-183: badgeCount zählt jede Stufe, Maximum Kartenzahl × 3', () => {
-  assert.equal(BADGE_MAX, Object.keys(MAPS).filter((id) => !MAPS[id].noNightmare).length * 3); // B-266: Karten mit Albtraum
-  assert.equal(BADGE_MAX, 30); // 10 Karten mit Albtraum (B-326 Manta Bay dazu)
-  assert.equal(badgeCount(emptyProgress()), 0);
-  const p = sanitizeProgress({ maps: {}, nightmare: { meadow: { bestWave: 20, badge: 3 }, ice: { bestWave: 20, badge: 1 }, fork: { bestWave: 9 } } });
-  assert.equal(badgeCount(p), 4);
-  const all = sanitizeProgress({ maps: {}, nightmare: Object.fromEntries(Object.keys(MAPS).map((id) => [id, { bestWave: 20, badge: 3 }])) });
-  assert.equal(badgeCount(all), BADGE_MAX);
-});
-
-test('B-183: Ergebnistext nennt erreichtes und neues Abzeichen', () => {
+test('B-183/B-394: Ergebnistext nennt den ersten Sieg, aber kein Abzeichen', () => {
   const p = emptyProgress();
   const r1 = recordResult(p, { mapId: 'meadow', status: 'won', wave: MAX_WAVES, lives: 5, mode: 'nightmare', goldOk: false, maxLives: 5 });
-  assert.deepEqual(nightmareResultLines(p, 'meadow', r1), [`Albtraum-Rekord: Welle ${MAX_WAVES} · Abzeichen: Silber`, 'Neues Abzeichen: Silber!']);
+  assert.deepEqual(nightmareResultLines(p, 'meadow', r1), [`Rekord: Welle ${MAX_WAVES}`, 'Ort geschafft!']);
   const before = { ...nightmareProgress(p, 'meadow') };
   const r2 = recordResult(p, { mapId: 'meadow', status: 'won', wave: MAX_WAVES, lives: 3, mode: 'nightmare', goldOk: true, maxLives: 5 });
-  assert.deepEqual(nightmareResultLines(p, 'meadow', r2, before), [`Albtraum-Rekord: Welle ${MAX_WAVES} · Abzeichen: Silber`]);
+  assert.deepEqual(nightmareResultLines(p, 'meadow', r2, before), [`Rekord: Welle ${MAX_WAVES}`]);
 });
 
 // ---------- B-185: Kosmetik-Belohnungen ----------
@@ -503,7 +495,7 @@ function withBadges(badges) {
 const allGold = () => withBadges(Object.fromEntries(MAP_ORDER.map((id) => [id, GOLD_BADGE])));
 
 test('B-185: Kosmetik-Definitionen mit deutschen Namen', () => {
-  assert.equal(COSMETICS.night.name, 'Albtraum-Look');
+  assert.equal(COSMETICS.night.name, 'Nacht-Look');
   assert.equal(COSMETICS.goldTowers.name, 'Goldene Türme');
 });
 
@@ -625,104 +617,6 @@ test('B-185: frisch freigeschaltete Belohnung ist sofort an, bewusstes Aus bleib
   assert.deepEqual(activeCosmetics(loadProgress(s), 'meadow'), { night: true, goldTowers: false });
 });
 
-// ---- B-233: Endlos-Rekord ----
-test('B-233: Endlos-Rekord nur bei Verbesserung, keine Sterne und keine Freischaltung', () => {
-  const p = emptyProgress();
-  assert.deepEqual(endlessProgress(p, 'meadow'), { bestWave: 0 });
-  let r = recordResult(p, { mapId: 'meadow', status: 'lost', wave: 25, lives: 0, mode: 'endless' });
-  assert.deepEqual(r, { newRecord: true, newStars: false, unlockedMap: null });
-  assert.deepEqual(endlessProgress(p, 'meadow'), { bestWave: 25 });
-  r = recordResult(p, { mapId: 'meadow', status: 'lost', wave: 25, lives: 0, mode: 'endless', retried: true });
-  assert.equal(r.newRecord, false, 'Gleichstand');
-  assert.deepEqual(endlessProgress(p, 'meadow'), { bestWave: 25 }, 'retried nur mit Rekord');
-  recordResult(p, { mapId: 'meadow', status: 'lost', wave: 12, lives: 0, mode: 'endless' });
-  assert.equal(endlessProgress(p, 'meadow').bestWave, 25, 'nie schlechter');
-  r = recordResult(p, { mapId: 'meadow', status: 'lost', wave: 30, lives: 0, mode: 'endless', retried: true });
-  assert.equal(r.newRecord, true);
-  assert.deepEqual(endlessProgress(p, 'meadow'), { bestWave: 30, retried: true });
-  recordResult(p, { mapId: 'meadow', status: 'lost', wave: 31, lives: 0, mode: 'endless' });
-  assert.deepEqual(endlessProgress(p, 'meadow'), { bestWave: 31 }, 'neuer Rekord ohne Wiederholung');
-  assert.deepEqual(p.maps, {}, 'Normal-Stand unberührt');
-  assert.equal(p.nightmare, undefined);
-  assert.equal(isUnlocked(p, 'graveyard'), false);
-  recordResult(p, { mapId: 'nirgendwo', status: 'lost', wave: 99, lives: 0, mode: 'endless' });
-  assert.equal(p.endless.nirgendwo, undefined);
-});
-
-test('B-233: sanitize verwirft Endlos-Müll, Rundreise behält Rekord', () => {
-  const p = sanitizeProgress({ maps: {}, endless: { meadow: { bestWave: 33.7, retried: true }, ice: { bestWave: -1 },
-    fork: { bestWave: 'x' }, graveyard: { bestWave: 4, retried: 'ja' }, foo: { bestWave: 9 }, volcano: null } });
-  assert.deepEqual(p.endless, { meadow: { bestWave: 33, retried: true }, graveyard: { bestWave: 4 } });
-  assert.equal(sanitizeProgress({ maps: {}, endless: [1, 2] }).endless, undefined);
-  assert.equal(sanitizeProgress({ maps: {}, endless: 'x' }).endless, undefined);
-  const store = fakeStorage();
-  saveProgress(store, p);
-  assert.deepEqual(loadProgress(store).endless, p.endless);
-});
-
-test('B-233: endlessUnlocked erst nach Normal-Sieg der Karte', () => {
-  const p = emptyProgress();
-  assert.equal(endlessUnlocked(p, 'meadow'), false);
-  recordResult(p, { mapId: 'meadow', status: 'lost', wave: 15, lives: 0 });
-  assert.equal(endlessUnlocked(p, 'meadow'), false, 'Niederlage');
-  recordResult(p, { mapId: 'meadow', status: 'won', wave: MAX_WAVES, lives: 1 });
-  assert.equal(endlessUnlocked(p, 'meadow'), true);
-  assert.equal(endlessUnlocked(p, 'ice'), false);
-  assert.equal(endlessUnlocked(p, 'nirgendwo'), false);
-});
-
-// ---- B-237: Endlos-Meilensteine und Abzeichen ----
-import { endlessBadgeFor, recordEndlessBadge, endlessBadgeCount, nextEndlessMilestone } from '../src/progress.js';
-import { ENDLESS } from '../src/config.js';
-test('B-237: endlessBadgeFor zählt geschaffte Meilensteine 25/50/75', () => {
-  assert.deepEqual(ENDLESS.milestones, [25, 50, 75]);
-  assert.deepEqual([0, 24, 25, 49, 50, 74, 75, 200].map(endlessBadgeFor), [0, 0, 1, 1, 2, 2, 3, 3]);
-  assert.equal(endlessBadgeFor(-5), 0);
-  assert.equal(endlessBadgeFor('x'), 0);
-  assert.equal(endlessBadgeFor(NaN), 0);
-});
-
-test('B-237: recordEndlessBadge nur beim Erreichen, nie herabgestuft, Rekord und andere Modi unberührt', () => {
-  const p = emptyProgress();
-  p.maps.meadow = { bestWave: MAX_WAVES, stars: 3 };
-  p.nightmare = { meadow: { bestWave: 7, badge: 1 } };
-  assert.equal(recordEndlessBadge(p, 'meadow', 24), 0);
-  assert.equal(p.endless, undefined, 'unter 25: nichts eingetragen');
-  assert.equal(nextEndlessMilestone(p, 'meadow'), 25);
-  assert.equal(recordEndlessBadge(p, 'meadow', 25), 1);
-  assert.deepEqual(endlessProgress(p, 'meadow'), { bestWave: 0, badge: 1 }, 'bestWave (erreichte Welle) kommt vom Lauf-Ende');
-  assert.equal(recordEndlessBadge(p, 'meadow', 26), 0, 'gleiche Stufe nicht nochmal');
-  assert.equal(recordEndlessBadge(p, 'meadow', 50), 2);
-  assert.equal(nextEndlessMilestone(p, 'meadow'), 75);
-  assert.equal(recordEndlessBadge(p, 'meadow', 30), 0);
-  assert.equal(endlessProgress(p, 'meadow').badge, 2, 'nie herabgestuft');
-  // Rekord am Lauf-Ende behält das Abzeichen, auch mit Wiederholung; schwächerer Lauf ändert nichts
-  recordResult(p, { mapId: 'meadow', status: 'lost', wave: 51, lives: 0, mode: 'endless', retried: true });
-  assert.deepEqual(endlessProgress(p, 'meadow'), { bestWave: 51, retried: true, badge: 2 });
-  recordResult(p, { mapId: 'meadow', status: 'lost', wave: 3, lives: 0, mode: 'endless' });
-  assert.equal(endlessProgress(p, 'meadow').badge, 2);
-  // Lauf mit Wiederholung bekommt das Abzeichen ebenso
-  assert.equal(recordEndlessBadge(p, 'meadow', 80), 3);
-  assert.equal(nextEndlessMilestone(p, 'meadow'), null);
-  assert.equal(endlessBadgeCount(p), 3);
-  assert.equal(badgeCount(p), 1, 'Albtraum-Zähler unberührt');
-  assert.deepEqual(p.nightmare, { meadow: { bestWave: 7, badge: 1 } });
-  assert.deepEqual(p.maps.meadow, { bestWave: MAX_WAVES, stars: 3 });
-  assert.equal(recordEndlessBadge(p, 'nirgendwo', 99), 0);
-  assert.equal(p.endless.nirgendwo, undefined);
-});
-
-test('B-237: sanitize bereinigt Endlos-Abzeichen (Müll fällt weg, zu hoch wird begrenzt), Rundreise behält es', () => {
-  const p = sanitizeProgress({ maps: {}, endless: { meadow: { bestWave: 60, badge: 2.9 }, ice: { bestWave: 5, badge: 9 },
-    fork: { bestWave: 5, badge: -1 }, graveyard: { bestWave: 5, badge: 'Gold' }, volcano: { bestWave: 5, badge: 0 } } });
-  assert.deepEqual(p.endless, { meadow: { bestWave: 60, badge: 2 }, ice: { bestWave: 5, badge: 3 },
-    fork: { bestWave: 5 }, graveyard: { bestWave: 5 }, volcano: { bestWave: 5 } });
-  const store = fakeStorage();
-  saveProgress(store, p);
-  assert.deepEqual(loadProgress(store).endless, p.endless);
-  assert.equal(badgeCount(p), 0, 'Endlos-Abzeichen zählen nicht zum Albtraum');
-});
-
 test('isMapOpen: Kapitel-Freischaltung, mit allOpen (ALL_MAPS_OPEN) alle Karten wählbar', () => {
   const p = emptyProgress();
   assert.equal(ALL_MAPS_OPEN, false);
@@ -736,7 +630,7 @@ test('isMapOpen: Kapitel-Freischaltung, mit allOpen (ALL_MAPS_OPEN) alle Karten 
 test('resultLines mapsOpen: keine Freischalt-Meldung, wenn alle Karten offen sind', () => {
   const p = emptyProgress();
   const res = recordResult(p, { mapId: 'meadow', status: 'won', wave: maxWavesFor('meadow'), lives: 1 });
-  assert.deepEqual(resultLines(p, 'meadow', res, undefined, { mapsOpen: true }), [`Rekord: Welle ${maxWavesFor('meadow')} · ★☆☆`, 'Neue Sterne!']);
+  assert.deepEqual(resultLines(p, 'meadow', res, undefined, { mapsOpen: true }), [`Rekord: Welle ${maxWavesFor('meadow')}`, 'Ort geschafft!']);
 });
 
 // B-292: festgehaltene Reihenfolge der bisherigen Karten (neue Karten werden mit onlyKnown ausgeblendet)
@@ -814,7 +708,7 @@ const openSites = (p, route = WORLD_ROUTE) => route.map((s) => s.map).filter((id
 const win = (p, mapId, status = 'won') => recordResult(p, { mapId, status, wave: MAX_WAVES, lives: START_LIVES });
 
 test('B-311b WORLD_ROUTE: jede Karte aus MAPS genau einmal, Hauptweg in Reihenfolge', () => {
-  assert.deepEqual(WORLD_ROUTE.map((s) => s.map).sort(), Object.keys(MAPS).sort());
+  assert.deepEqual(WORLD_ROUTE.map((s) => s.map).sort(), Object.keys(MAPS).filter((id) => !MAPS[id].world).sort()); // B-387: Karten anderer Welten (Alte Welt) haben eine eigene Route
   assert.deepEqual(WORLD_ROUTE.filter((s) => s.type === 'route').map((s) => s.map), MAIN_ROUTE);
 });
 
@@ -874,9 +768,11 @@ test('B-311b neuer Ort in der Route sperrt keinen gewonnenen Ort', () => {
   }
 });
 
-test('B-311b Sternzähler zählt nur den Hauptweg, allOpen öffnet alle Orte', () => {
-  assert.deepEqual(routeStars(emptyProgress()), { sum: 0, max: 24 });
-  assert.deepEqual(routeStars(wonSites('meadow', 'ice', 'xmas', 'race')), { sum: 2, max: 24 });
+test('B-311b/B-394 Zähler „geschafft“ zählt nur den Hauptweg, je Akt getrennt; allOpen öffnet alle Orte', () => {
+  assert.deepEqual(routeWins(emptyProgress()), { sum: 0, max: 8 });
+  assert.deepEqual(routeWins(wonSites('meadow', 'ice', 'xmas', 'race')), { sum: 2, max: 8 });
+  const night = { ...wonSites('meadow', 'ice'), nightmare: { meadow: { bestWave: 20, badge: 2 }, race: { bestWave: 20, won: true }, ice: { bestWave: 20 } } };
+  assert.deepEqual(routeWins(night, WORLD_ROUTE, 2), { sum: 1, max: 8 });
   assert.deepEqual(openSites(emptyProgress()).length, 2);
   for (const { map } of WORLD_ROUTE) assert.equal(isSiteOpen(emptyProgress(), map, WORLD_ROUTE, true), true, map);
   assert.equal(isSiteOpen(emptyProgress(), 'gibtsnicht', WORLD_ROUTE, true), false);
@@ -886,10 +782,10 @@ test('B-311b Sternzähler zählt nur den Hauptweg, allOpen öffnet alle Orte', (
 // ---------- B-313: Erststart ----------
 import { hasPlayed, hasPlayedAny, markPlayed, markTowerBuilt, needsTowerHint, towerHintVisible, sanitizeProgress as clean } from '../src/progress.js';
 
-test('B-313 gespielt: Eintrag in maps, nightmare oder endless zählt, lastMap nicht', () => {
+test('B-313 gespielt: Eintrag in maps oder nightmare zählt, lastMap nicht', () => {
   assert.equal(hasPlayedAny({ maps: {}, lastMap: 'meadow' }), false);
   assert.equal(hasPlayed({ maps: {}, lastMap: 'meadow' }, 'meadow'), false);
-  for (const p of [{ maps: { ice: {} } }, { maps: {}, nightmare: { ice: {} } }, { maps: {}, endless: { ice: {} } }]) {
+  for (const p of [{ maps: { ice: {} } }, { maps: {}, nightmare: { ice: {} } }]) {
     assert.ok(hasPlayed(p, 'ice') && hasPlayedAny(p) && !hasPlayed(p, 'meadow'));
   }
 });
@@ -925,3 +821,131 @@ test('B-313 Sichtbarkeit: nicht bei offenem Ring, Spielende oder stehendem Turm'
   assert.equal(towerHintVisible({ maps: {}, towerBuilt: true }, state, ui), false);
 });
 
+
+test('B-336: Alte Alva-Erklärungen werden einmalig ins Gegnerbuch übernommen', () => {
+  const storage = fakeStorage({ [PROGRESS_KEY]: JSON.stringify({ maps: {}, seenEnemies: ['runner', 'runner', 'fremd'] }) });
+  const progress = loadProgress(storage);
+  assert.deepEqual(progress.encounteredEnemies, ['runner']);
+  assert.ok(markEnemiesSeen(progress, ['boss']));
+  assert.ok(saveProgress(storage, progress));
+  const loaded = loadProgress(storage);
+  assert.deepEqual(loaded.encounteredEnemies, ['runner']);
+  assert.deepEqual(loaded.seenEnemies, ['runner', 'boss']);
+});
+
+test('B-336: Neue Profile schalten nur tatsächliche Begegnungen frei', () => {
+  const storage = fakeStorage();
+  const progress = loadProgress(storage);
+  assert.ok(markEnemiesSeen(progress, ['runner']));
+  assert.ok(saveProgress(storage, progress));
+  const loaded = loadProgress(storage);
+  assert.deepEqual(loaded.encounteredEnemies, []);
+  assert.ok(markEnemyEncountered(loaded, 'runner'));
+  assert.equal(markEnemyEncountered(loaded, 'runner'), false);
+  assert.equal(markEnemyEncountered(loaded, 'fremd'), false);
+  assert.ok(saveProgress(storage, loaded));
+  assert.deepEqual(loadProgress(storage).encounteredEnemies, ['runner']);
+});
+
+test('B-363/B-364: Tagesserie und Quests speichern, laden und bereinigen', async () => {
+  const { emptyDaily, claimDaily, recordQuestEvent } = await import('../src/daily.js');
+  const p = emptyProgress();
+  p.daily = emptyDaily();
+  claimDaily(p.daily, '2026-12-01');
+  claimDaily(p.daily, '2026-12-02');
+  recordQuestEvent(p.daily, '2026-12-02', 'meteor');
+  const storage = fakeStorage();
+  assert.equal(saveProgress(storage, p), true);
+  const back = loadProgress(storage);
+  assert.equal(back.daily.streak, 2);
+  assert.equal(back.daily.last, '2026-12-02');
+  assert.deepEqual(back.daily.quest, p.daily.quest);
+  // fehlendes Feld = keine Serie; kaputte Werte fallen weg
+  assert.equal(sanitizeProgress({ maps: {} }).daily, undefined);
+  assert.equal(sanitizeProgress({ daily: { last: 'kaputt', streak: 'x', seals: -1 } }).daily, undefined);
+});
+
+// Tageskarte erst nach dem Tutorial (Mensch 19.12.)
+import { tutorialPassed, emptyProgress as emptyProgressT, markTutorialDone as markTutT } from '../src/progress.js';
+test('tutorialPassed: neu nein, nach Tutorial ja, alter Stand mit Sternen ja', () => {
+  const p = emptyProgressT();
+  assert.equal(tutorialPassed(p), false);
+  markTutT(p);
+  assert.equal(tutorialPassed(p), true);
+  const old = emptyProgressT();
+  old.maps[MAP_ORDER[0]] = { bestWave: 5, stars: 1 };
+  assert.equal(tutorialPassed(old), true);
+});
+
+// ---------- B-366b Teil 2: Belohnungen der Tagesserie (nur Optik) ----------
+test('B-366b: Belohnung frei erst mit dem Serien-Abzeichen, fehlender Eintrag = an', async () => {
+  const { isDailyRewardUnlocked, dailyRewardChosen, activeDailyCosmetics } = await import('../src/cosmetics.js');
+  const { DAILY_REWARDS } = await import('../src/config.js');
+  assert.deepEqual(DAILY_REWARDS.map((r) => [r.at, r.key]), [[3, 'alva'], [7, 'fireflies'], [14, 'pennant'], [30, 'moonlight']]);
+  const p = { maps: {}, daily: { streak: 7, badges: [3, 7], seals: 0 } };
+  assert.deepEqual(['alva', 'fireflies', 'pennant', 'moonlight'].map((k) => isDailyRewardUnlocked(p, k)), [true, true, false, false]);
+  assert.equal(dailyRewardChosen(p, 'alva'), true, 'kein Eintrag = an');
+  assert.deepEqual(activeDailyCosmetics(p), { alva: true, fireflies: true, pennant: null, moonlight: false });
+  assert.deepEqual(activeDailyCosmetics({ maps: {} }), { alva: false, fireflies: false, pennant: null, moonlight: false }, 'alter Stand ohne daily');
+});
+
+test('B-366b: Schalter nur wenn frei, Aus bleibt aus, Wimpelfarbe wählbar und geprüft', async () => {
+  const { setDailyReward, setPennantColor, pennantColor, activeDailyCosmetics } = await import('../src/cosmetics.js');
+  const p = { maps: {}, daily: { streak: 14, badges: [3, 7, 14], seals: 0 } };
+  assert.equal(setDailyReward(p, 'moonlight', false), false, 'gesperrt');
+  assert.equal(p.cosmetics, undefined);
+  assert.equal(setDailyReward(p, 'fireflies', false), true);
+  assert.equal(activeDailyCosmetics(p).fireflies, false);
+  assert.equal(pennantColor(p), 'rot');
+  assert.equal(activeDailyCosmetics(p).pennant, 'rot');
+  assert.equal(setPennantColor(p, 'blau'), true);
+  assert.equal(setPennantColor(p, 'lila'), false);
+  assert.equal(activeDailyCosmetics(p).pennant, 'blau');
+  assert.equal(setDailyReward(p, 'pennant', false), true);
+  assert.equal(activeDailyCosmetics(p).pennant, null);
+  assert.equal(setPennantColor({ maps: {}, daily: { streak: 3, badges: [3], seals: 0 } }, 'blau'), false, 'Wimpel noch gesperrt');
+});
+
+test('B-366b: Speichern und Laden behält Belohnungs-Auswahl, Müll fällt weg, alte Stände laden', async () => {
+  const { sanitizeProgress } = await import('../src/progress.js');
+  const ok = sanitizeProgress({ maps: {}, cosmetics: { night: {}, daily: { alva: false, fireflies: 'ja', pennantColor: 'blau', x: true } }, dailyLineSeen: '2026-12-19' });
+  assert.deepEqual(ok.cosmetics.daily, { alva: false, pennantColor: 'blau' });
+  assert.equal(ok.dailyLineSeen, '2026-12-19');
+  const bad = sanitizeProgress({ maps: {}, cosmetics: { night: {}, daily: { pennantColor: 'lila' } }, dailyLineSeen: 'gestern' });
+  assert.equal(bad.cosmetics.daily, undefined);
+  assert.equal(bad.dailyLineSeen, undefined);
+  assert.equal(sanitizeProgress({ maps: {} }).cosmetics, undefined, 'alter Stand ohne Bereich');
+});
+
+test('B-366b: Alvas Tageszeile: nur frei und an, einmal je Tag, Text nach Datum, kein Spielwert', async () => {
+  const { dailyLine, markDailyLineSeen } = await import('../src/alva-talk.js');
+  const { setDailyReward } = await import('../src/cosmetics.js');
+  const { DAILY_ALVA_LINES } = await import('../src/config.js');
+  const p = { maps: {}, daily: { streak: 2, badges: [], seals: 0 } };
+  assert.equal(dailyLine(p, '2026-12-19'), null, 'noch gesperrt');
+  p.daily.badges = [3];
+  const a = dailyLine(p, '2026-12-19');
+  assert.equal(a.moment, 'daily');
+  assert.ok(DAILY_ALVA_LINES.includes(a.pages[0]));
+  assert.notEqual(dailyLine(p, '2026-12-20').pages[0], a.pages[0], 'anderer Tag, andere Zeile');
+  assert.equal(dailyLine(p, 'kaputt'), null);
+  assert.equal(markDailyLineSeen(p, '2026-12-19'), true);
+  assert.equal(markDailyLineSeen(p, '2026-12-19'), false);
+  assert.equal(dailyLine(p, '2026-12-19'), null, 'heute schon gezeigt');
+  assert.ok(dailyLine(p, '2026-12-20'));
+  setDailyReward(p, 'alva', false);
+  assert.equal(dailyLine(p, '2026-12-21'), null, 'abgeschaltet');
+});
+
+test('B-387 Karawanenrast: erst nach dem Albtraum-Sieg am letzten Ort von Akt II spielbar, im Testmodus offen, Linden-Orte wie bisher', async () => {
+  const { isMapPlayable, nightmareRoute, oldWorldReached } = await import('../src/progress.js');
+  const fresh = emptyProgress();
+  assert.equal(isMapPlayable(fresh, 'caravan', false), false);
+  assert.equal(isMapPlayable(fresh, 'meadow', false), true);
+  assert.equal(isMapPlayable(fresh, 'caravan', true), true, 'allOpen');
+  const finale = nightmareRoute().at(-1).map;
+  const reached = sanitizeProgress({ maps: {}, nightmare: { [finale]: { bestWave: 10, won: true } } });
+  assert.equal(oldWorldReached(reached, false), true);
+  assert.equal(isMapPlayable(reached, 'caravan', false), true);
+  assert.equal(isMapPlayable(reached, 'gibtsnicht', false), false);
+});

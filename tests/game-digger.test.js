@@ -1,11 +1,13 @@
 // B-213: Totengräber gräbt an Grabhügeln Skelette aus (nur Karte graveyard, ab Welle 7)
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { createGame, spawnEnemy, update, enemyPath } from '../src/game.js';
-import { MAPS, ENEMY_TYPES, TILE, MAX_WAVES, waveFor, newEnemyCount } from '../src/config.js';
+import { createGame, spawnEnemy, update, enemyPath, canBuild, buildTower } from '../src/game.js';
+import { MAPS, ENEMY_TYPES, NEW_ENEMY_WAVES, TILE, MAX_WAVES, waveFor, newEnemyCount } from '../src/config.js';
 import { pathTiles, distanceAt } from '../src/path.js';
 
 const D = ENEMY_TYPES.digger;
+// B-367: Friedhof plus fünf Karten mit eigenen Grabstellen
+const DIGGER_MAPS = ['graveyard', 'mine', 'ice', 'volcano', 'pirates', 'fork'];
 
 // Spiel auf graveyard ohne Wellengegner und Friedhof-Trupps, ein Totengräber kurz vor dem ersten Hügel
 function withDigger() {
@@ -23,16 +25,16 @@ const skeletons = (s) => s.enemies.filter((x) => x.type === 'skeleton');
 
 describe('B-213 Totengräber', () => {
   test('Werte grob wie freigegeben', () => {
-    assert.deepEqual([D.hp, D.speed, D.reward, D.leak, D.digTime, D.digCount], [160, 0.9, 10, 2, 2, 3]);
+    assert.deepEqual([D.hp, D.speed, D.reward, D.leak, D.digTime, D.digCount], [450, 0.9, 10, 2, 2, 3]);
   });
 
-  test('erscheint nur auf graveyard und erst ab Welle 7', () => {
+  test('erscheint nur auf den Karten aus NEW_ENEMY_WAVES.digger.maps und erst ab Welle 7', () => {
     for (let w = 1; w <= MAX_WAVES; w++) {
       const n = waveFor(w, 'graveyard').filter((x) => x.type === 'digger').length;
       assert.equal(n > 0, w >= 7, `Welle ${w}`);
       assert.equal(n, newEnemyCount('digger', w, 'graveyard'));
       for (const id of Object.keys(MAPS)) {
-        if (id !== 'graveyard') assert.equal(waveFor(w, id).filter((x) => x.type === 'digger').length, 0, `${id} Welle ${w}`);
+        if (!DIGGER_MAPS.includes(id)) assert.equal(waveFor(w, id).filter((x) => x.type === 'digger').length, 0, `${id} Welle ${w}`);
       }
     }
   });
@@ -141,5 +143,113 @@ describe('B-213 Totengräber', () => {
       assert.equal(sk.length, D.digCount);
       for (const x of sk) assert.ok(Math.abs(x.speed - 0.6 * mod) < 1e-9);
     }
+  });
+});
+
+describe('B-367 Totengräber auf mehr Karten', () => {
+  const NEW = ['mine', 'ice', 'volcano', 'pirates', 'fork'];
+
+  test('Karten stehen in NEW_ENEMY_WAVES.digger.maps, ab Welle 7 gibt es dort Totengräber', () => {
+    assert.deepEqual([...NEW_ENEMY_WAVES.digger.maps].sort(), [...NEW, 'graveyard'].sort());
+    for (const id of NEW) {
+      assert.equal(waveFor(6, id).filter((x) => x.type === 'digger').length, 0, `${id} Welle 6`);
+      assert.ok(waveFor(MAX_WAVES, id).some((x) => x.type === 'digger'), `${id} Spätwelle`);
+    }
+  });
+
+  test('je Karte 3 Hügel auf dem Weg, Nachbarkachel frei und bebaubar', () => {
+    const SIDE = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
+    for (const id of NEW) {
+      // Erntefest (fork) hat zwei Eingänge: ein Hügel liegt nur auf dem Zweitweg
+      const way = new Set([MAPS[id].waypoints, ...(id === 'fork' ? MAPS[id].extraPaths : [])].flatMap((p) => [...pathTiles(p)]));
+      const s = createGame({ mapId: id });
+      assert.equal(MAPS[id].graveMounds.length, 3, id);
+      for (const [c, r, side] of MAPS[id].graveMounds) {
+        assert.ok(way.has(`${c},${r}`), `${id} ${c},${r} auf dem Weg`);
+        const [dx, dy] = SIDE[side];
+        const n = [c + dx, r + dy];
+        assert.ok(!s.blocked.has(`${n}`) && !s.obstacles?.has(`${n}`) && !(s.tunnelTiles?.has?.(`${n}`)), `${id} Nachbar ${n} frei`);
+        assert.equal(s.towers.length, 0);
+      }
+      // Hügel kosten keine Bauplätze: Nachbarkachel bleibt baubar
+      for (const [c, r, side] of MAPS[id].graveMounds) {
+        const [dx, dy] = SIDE[side];
+        assert.ok(canBuild(s, c + dx, r + dy).ok, `${id} Nachbar baubar`);
+      }
+    }
+  });
+
+  test('Totengräber hält an jedem Hügel auf seinem Weg, gräbt 3 Skelette aus', () => {
+    for (const id of NEW) {
+      // Mine: Totengräber fest auf dem Hauptweg (MAPS.mine.lanes), Fork: gemeinsamer Wegabschnitt, beide Wege
+      const lanes = id === 'fork' ? 2 : 1;
+      for (let lane = 0; lane < lanes; lane++) {
+        for (let k = 0; k < 3; k++) {
+          const s = createGame({ mapId: id });
+          s.waveActive = true;
+          s.wave = 7;
+          const e = spawnEnemy(s, 'digger', 7, lane);
+          const m = s.graveMounds[k];
+          const d = distanceAt(enemyPath(s, e), m.x, m.y);
+          if (d == null) continue; // Hügel am anderen Eingang (fork)
+          e.dist = d - 0.2 * TILE;
+          run(s, 0.4);
+          assert.equal(m.state, 'digging', `${id} lane ${lane} Hügel ${k}`);
+          run(s, D.digTime + 0.5);
+          assert.equal(m.state, 'open', `${id} lane ${lane} Hügel ${k} offen`);
+          assert.equal(skeletons(s).filter((x) => x.summoned).length, D.digCount, `${id} lane ${lane} Hügel ${k}`);
+        }
+      }
+    }
+  });
+});
+
+describe('Totengräber: Hügel gleich am Anfang', () => {
+  test('auf jeder Totengräber-Karte liegt auf jedem Weg ein Hügel höchstens 4 Kacheln hinter dem Eingang', () => {
+    for (const id of DIGGER_MAPS) {
+      const s = createGame({ mapId: id });
+      const lanes = MAPS[id].lanes?.digger === 0 ? 1 : s.paths.length - (s.graveyards?.length ?? 0);
+      for (let lane = 0; lane < lanes; lane++) {
+        const e = spawnEnemy(s, 'digger', 7, lane);
+        const path = enemyPath(s, e);
+        const first = Math.min(...s.graveMounds.map((m) => distanceAt(path, m.x, m.y) ?? Infinity));
+        assert.ok(first <= 4 * TILE + 1e-9, `${id} Weg ${lane}: ${first / TILE} Kacheln`);
+      }
+    }
+  });
+});
+
+describe('Totengräber: Schaufel-Schild', () => {
+  // gleicher Turm, gleicher Gegner an gleicher Stelle: Verlust an HP nach 2 s
+  function lossAfter(setup) {
+    const s = createGame({ mapId: 'graveyard' });
+    s.waveActive = true;
+    s.wave = 7;
+    s.graveyards = [];
+    s.graveMounds = []; // nur der Schild zählt, kein Halt zum Graben an der Teststelle
+    s.gold = 9999;
+    const e = spawnEnemy(s, 'digger', 7, 0);
+    e.dist = 3 * TILE;
+    setup(s, e);
+    let placed = false;
+    for (let c = 0; c < 20 && !placed; c++) for (let r = 0; r < 14 && !placed; r++) {
+      const x = (c + 0.5) * TILE, y = (r + 0.5) * TILE;
+      if (Math.hypot(x - e.x, y - e.y) < 2 * TILE && canBuild(s, c, r).ok) placed = buildTower(s, 'arrow', c, r).ok;
+    }
+    assert.ok(placed, 'Turm gebaut');
+    const hp0 = e.hp;
+    for (let t = 0; t < 2; t += 0.05) update(s, 0.05);
+    return hp0 - e.hp;
+  }
+
+  test('Werte', () => {
+    assert.equal(D.walkGuard, 0.4);
+  });
+
+  test('auf dem Weg nimmt er weniger Schaden als nach dem Graben', () => {
+    const guarded = lossAfter(() => {});
+    const open = lossAfter((s, e) => { e.dug = true; });
+    assert.ok(open > 0 && guarded > 0, 'beide werden getroffen');
+    assert.ok(guarded < open * 0.75, `mit Schild ${guarded} < ohne ${open}`);
   });
 });

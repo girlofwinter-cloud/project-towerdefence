@@ -6,3 +6,6 @@
 - Einbinden als `<img>` (Verläufe; nicht für `src/svg-figure.js`).
 - `probe-*.jpg`: Probe in der echten Sprachbox.
 - Mit KI erzeugt: bei einer Steam-Veröffentlichung angeben.
+
+## Akt II (B-332, 14.12.)
+`assets/sprecher/nachtkastellanin.svg`, `alva-laterne.svg`, `karawanenfuehrerin-ernst.svg`, `glimmer-verflucht.svg`, `oger-traurig.svg`: von Codex erzeugt, unverändert eingebaut (viewBox 0 0 660 760, ohne Quellskript hier). Mit KI erzeugt: bei einer Steam-Veröffentlichung angeben.

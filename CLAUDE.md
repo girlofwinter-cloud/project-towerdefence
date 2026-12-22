@@ -6,7 +6,6 @@ Zweck des Repos: Lernprojekt für agentische Entwicklung mit Claude Code. Siehe 
 ## Befehle
 - `npm start` – lokaler Server auf http://localhost:8080
 - `npm test` – Unit-Tests (ca. 2 s, immer vor Abschluss ausführen)
-- `npm run test:endless` – alle Endlos-Tests (Unit `tests/endless/`, Messungen `tests/balance/endless*`, e2e `tests/e2e/endlos/`); seit 30.11. abgeschaltet: nicht in `npm test`, `test:e2e` und CI. Endlos ist für Spieler gesperrt (`ENDLESS_RELEASED`), keine neuen Endlos-Tests schreiben, nicht darauf balancieren
 - `npm run test:e2e` – Browser-Test mit Playwright (CI nur bei Änderungen an `src/`, `index.html`, `style.css`, `assets/`, `tests/e2e/`, `package.json` oder `ci.yml`)
 - CI: Unit-Tests immer, e2e als eigener Job nur bei passenden Änderungen; übersprungene Jobs zählen als grün
 - Keine Balancing-Tests (Mensch 12.12.): ob eine Karte schaffbar und schwer genug ist, entscheidet der Spieltest des Menschen
@@ -47,11 +46,13 @@ Rollen liegen in `.claude/agents/`, der Ablauf in `.claude/skills/pipeline/SKILL
 Standard ist der schnelle Ablauf (Details im Skill): Blöcke von 3 bis 4 Einträgen auf einem Branch, nur der `developer` pro Eintrag, Tester und Reviewer nur bei Risiko (Spiel-Logik, Balancing, Eingabe, Layout) und dann einmal über den ganzen Block. Der Orchestrator mergt einen PR selbst, wenn die CI grün ist und die Merge-Bedingungen im Skill erfüllt sind. Der Mensch entscheidet nur noch Wichtiges: Spiel-Logik und Balancing-Änderungen, neue Mechaniken, neue Abhängigkeiten, Änderungen an `.claude/`, `.github/` und Regeln, sowie alles, wo Tests zu Logik, Balancing oder Eingabe geändert werden müssten (Optik-Zähltests siehe Regel 2).
 Freigegebene Einträge: `docs/BACKLOG.md`. Ideen (Status `vorschlag`): `docs/IDEEN.md`. Große Docs nur per `grep "^### "`/`"^## "` überfliegen, nicht ganz lesen.
 Größere Design-Ideen (neue Karte, neuer Modus, neue Mechanik, großer Optik-Umbau) nie direkt umsetzen oder zeichnen lassen: erst `/grillme` (Fragen bis klar ist, was designt wird, Ergebnis als Brief in `docs/design/briefs/`), danach erst `/design` oder Backlog.
+**Nachtlauf** (täglich 5:00, Cloud): Ablauf `.claude/skills/nachtlauf/SKILL.md`, Übergabe `docs/NACHT.md`. Er baut Backlog-Einträge mit `Nacht: ja` und arbeitet kreativ ohne Rückfrage (Mensch 22.12., Skill Abschnitt 2e: graue Wege, Karten ausarbeiten, Story, neue Figuren); er ersetzt dabei `/grillme` durch Entscheidungen aus `GESCHMACK.md`. Code und Szenen daraus mergt nur der Mensch. Bei leerem Vorrat gibt er bis zu 2 Einträge je Nacht selbst frei (Mensch 19.12.), nur durch das mechanische Tor im Skill (Abschnitt 2d: keine Risiko-Dateien, kein Balancing, keine Mechanik); die PRs daraus mergt nur der Mensch.
 Der `designer` prüft auf Anfrage Optik und Bedienung (Desktop und Handy, mit Screenshots) und macht Designvorschläge: `/design`. Er ändert keinen Code.
 
 ## Arbeitsweise des Orchestrators
 - **Erst prüfen, dann vorschlagen:** Vor Vorschlägen zu Prozess, Design oder Werkzeugen per `grep` in `docs/BACKLOG.md`, `docs/archiv/BACKLOG-fertig.md`, `docs/LEDGER.md` und `docs/design/INDEX.md` nach dem Thema suchen. Im Vorschlag stehen "gibt es schon" und "fehlt" getrennt.
 - **Zahlen nur mit Quelle:** Aussagen zu Kosten, Zeit oder Ersparnis stammen aus Messwerten (`.claude/ledger/audit.jsonl`, Ledger) oder sind ausdrücklich als "ungemessen" gekennzeichnet.
 - **Aufträge gegenprüfen:** Wünsche vor der Weitergabe an designer oder developer gegen Normal-Bauvorlage und `config.js` abgleichen (z. B. was Hindernis ist, nicht Deko) und Ergebnisse selbst ansehen, nicht nur den Bericht lesen.
+- **Fixes direkt mergen (Mensch 20.12.):** Bugfixes und visuelle Fixes (Optik, Szenen-SVG, Layout-Kleinkram) führt der Orchestrator allein durch: Branch, PR, CI abwarten, bei grüner CI und sauberem Merge-Status selbst mergen, ohne vorher zu fragen. Bei Konflikt Merge-Commit, nie Force-Push. Gilt nicht für die unten genannten Fälle, die der Mensch entscheidet.
 - **Rückfragen:** Freigegebene Pakete und reine Doku-Änderungen auf einem Branch einfach umsetzen und den PR zeigen. Fragen nur bei Änderungen an `.claude/`, `.github/` und `CLAUDE.md`, Spiel-Logik, Balancing, neuen Mechaniken und neuen Abhängigkeiten.
 - **Design-Einstieg:** Design-Aufträge verweisen auf `docs/design/INDEX.md`; der designer meldet je Teil "Index-ID oder neu".

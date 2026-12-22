@@ -1,11 +1,13 @@
 // Randfälle zum Albtraum-Paket (B-182 bis B-187), ergänzt vom Tester: alte/kaputte Spielstände,
 // Abzeichen nie schlechter, Gold-Bedingungen über Verkauf hinweg, Kosmetik nur wenn frei, Musik-Rückfall.
 import { test } from 'node:test';
+import { NIGHTMARE as SURCHARGE } from '../src/config.js';
+SURCHARGE.active = true; // B-394: die Albtraum-Aufschläge sind im Spiel aus; diese Datei prüft sie weiterhin
 import assert from 'node:assert/strict';
 import { createGame, buildTower, sellTower, useAbility, checkGoldCondition, maxLives } from '../src/game.js';
-import { NIGHTMARE, GOLD_CONDITIONS, PROGRESS_KEY, MAX_WAVES, SOUND } from '../src/config.js';
+import { NIGHTMARE, GOLD_CONDITIONS, PROGRESS_KEY, MAX_WAVES, SOUND, WORLD_ROUTE } from '../src/config.js';
 import {
-  loadProgress, sanitizeProgress, recordResult, isNightmareUnlocked, nightmareProgress, mapProgress, badgeCount, BADGE_MAX, MAP_ORDER,
+  loadProgress, sanitizeProgress, recordResult, isNightmareUnlocked, nightmareRoute, nightmareProgress, mapProgress, MAP_ORDER,
 } from '../src/progress.js';
 import { activeCosmetics, isGoldTowersUnlocked, setNightLook } from '../src/cosmetics.js';
 import { pickMusicUrl, musicUrl, nightmareMusicUrl } from '../src/sound-events.js';
@@ -28,8 +30,8 @@ test('Randfall: alte und kaputte Spielstände laden ohne Fehler', () => {
   for (const raw of raws) {
     const p = loadProgress(storage(raw));
     assert.equal(typeof p, 'object', raw);
-    assert.doesNotThrow(() => { badgeCount(p); for (const id of MAP_ORDER) activeCosmetics(p, id); }, raw);
-    assert.ok(badgeCount(p) >= 0 && badgeCount(p) <= BADGE_MAX, raw);
+    assert.doesNotThrow(() => { for (const id of MAP_ORDER) activeCosmetics(p, id); }, raw);
+    for (const id of MAP_ORDER) assert.ok([undefined, 1, 2, 3].includes(nightmareProgress(p, id).badge), raw);
   }
   const clamped = sanitizeProgress({ maps: {}, nightmare: { meadow: { bestWave: 20, badge: 99 }, ice: { bestWave: 20, badge: -2 }, fork: { badge: 3 } } });
   assert.equal(nightmareProgress(clamped, 'meadow').badge, 3, 'Abzeichen auf Gold begrenzt');
@@ -38,11 +40,15 @@ test('Randfall: alte und kaputte Spielstände laden ohne Fehler', () => {
   assert.equal(Object.prototype.bestWave, undefined, 'kein Prototyp-Verschmutzen');
 });
 
-test('Randfall: Albtraum-Freischaltung genau bei allen Sternen, unbekannte Karte nie', () => {
-  const p = { maps: { meadow: { bestWave: 20, stars: 2 } } };
-  assert.equal(isNightmareUnlocked(p, 'meadow'), false);
-  p.maps.meadow.stars = 3;
-  assert.equal(isNightmareUnlocked(p, 'meadow'), true);
+test('Randfall: selbst nach dem Aktwechsel bleibt eine unbekannte Karte gesperrt', () => {
+  const main = WORLD_ROUTE.filter(({ type }) => type === 'route');
+  const start = nightmareRoute()[0].map;
+  const p = {
+    maps: Object.fromEntries(main.map(({ map }) => [map, { bestWave: MAX_WAVES, stars: 1 }])),
+  };
+  assert.equal(isNightmareUnlocked(p, start), false);
+  p.actTwoSeen = true;
+  assert.equal(isNightmareUnlocked(p, start), true);
   assert.equal(isNightmareUnlocked(p, 'mars'), false);
   assert.equal(isNightmareUnlocked(p, '__proto__'), false);
 });
@@ -65,7 +71,7 @@ test('Randfall: Albtraum-Ergebnis lässt Normal-Stand unberührt, Abzeichen wird
   const q = allStars();
   assert.equal(recordResult(q, { mapId: 'fork', status: 'won', wave: MAX_WAVES, lives: NIGHTMARE.lives, mode: 'nightmare', goldOk: false }).newBadge, 2);
   assert.equal(recordResult(q, { mapId: 'fork', status: 'won', wave: MAX_WAVES, lives: NIGHTMARE.lives, mode: 'nightmare', goldOk: true }).newBadge, 3);
-  assert.equal(badgeCount(q), 3);
+  assert.equal(nightmareProgress(q, 'fork').badge, 3);
 });
 
 test('Randfall: Gold-Bedingung bleibt verletzt, auch wenn der Turm wieder verkauft wird', () => {

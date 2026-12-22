@@ -1,0 +1,136 @@
+{
+ "pfadFarben": {
+  "arrow": "#8bd22f",
+  "cannon": "#ff6a4a",
+  "frost": "#4fb6ff",
+  "sniper": "#38d5d0",
+  "lightning": "#ff5fd0"
+ },
+ "pfadFarbeA": "#f2c14e",
+ "fussring": {
+  "rx": 24.8,
+  "ry": 8.2,
+  "inkW": 6,
+  "colorW": 3,
+  "cy": 107.4,
+  "einheit": "Spiel-px bei Kachel 40, Mitte x = Turmmitte"
+ },
+ "chip": {
+  "r": 7.5,
+  "line": 2.5,
+  "versatzZumStufenKreis": [
+   8,
+   8
+  ],
+  "skaliertMit": "towerScaleOf(type,3)"
+ },
+ "dauer": {
+  "arrow": {
+   "blase": {
+    "dauer": 1.8,
+    "versatz": [
+     0,
+     0.6,
+     1.1
+    ],
+    "steigt": 16
+   },
+   "tropfen": {
+    "dauer": 1.6,
+    "faellt": 14
+   }
+  },
+  "cannon": {
+   "glut": {
+    "dauer": 1.6,
+    "alpha": [
+     0.25,
+     0.9
+    ]
+   },
+   "dampf": {
+    "dauer": 2.4,
+    "versatz": [
+     0,
+     1.2
+    ],
+    "steigt": 46
+   }
+  },
+  "frost": {
+   "herzschlag": {
+    "dauer": 1.3,
+    "scale": 1.2
+   },
+   "splitterKreis": {
+    "dauer": 5,
+    "radius": 20
+   }
+  },
+  "sniper": {
+   "ringe": {
+    "dauer": 1.8,
+    "versatz": [
+     0,
+     0.5,
+     1.0
+    ],
+    "steigt": 16
+   }
+  },
+  "lightning": {
+   "bogen": {
+    "dauer": 0.9,
+    "versatz": [
+     0,
+     0.4
+    ],
+    "alpha": [
+     0.1,
+     1
+    ]
+   }
+  }
+ },
+ "aufstieg": {
+  "saeule": {
+   "breiteKacheln": 1.25,
+   "wachsen": 0.36,
+   "leben": 1.8,
+   "farbe": "Pfadfarbe -> cream -> transparent"
+  },
+  "ring": {
+   "dauer": 0.7
+  },
+  "text": "Pfadname + '!' statt 'Stufe 3!'",
+  "teilchen": {
+   "arrow": "6 Tropfen steigen 46 px, Pfuetze rx 40",
+   "cannon": "6 Eisensplitter 4x6 px fliegen 50-62 px, Staubring rx 52",
+   "frost": "6 Spitzen (Dreiecke 9 x 16-38) wachsen vom Boden in 0.3 s",
+   "sniper": "waagerechter Strahl 5 px ueber 235 px in 0.5 s, 3 Ringe",
+   "lightning": "2 Zickzack-Ketten um den Turm, 3 Sterne"
+  }
+ },
+ "treffer": {
+  "arrow": {
+   "wolke": "4 Kreise r5-8 alpha .65, 1.3 s",
+   "dosenpunkte": "bis 5, r 3.4, Abstand 9 px"
+  },
+  "cannon": {
+   "stossring": "rx 22 ry 6, 1.4 s",
+   "rueckstoss": "Ziel +30 px in 0.35 s, 1.2 s zurueck",
+   "chevrons": "zwei Pfeilspitzen 16 px"
+  },
+  "frost": {
+   "kaefig": "5 Spitzen 7 x 24-36, Rauten 3 Stueck zaehlen Treffer"
+  },
+  "sniper": {
+   "strahl": "5 px Pfadfarbe, 0.25 s sichtbar",
+   "ring": "r 14 je getroffener Gegner, versetzt 0.1 s"
+  },
+  "lightning": {
+   "kette": "Zickzack 3.4 px weiss/rosa, Stern r5 je Knoten, bis 9 Ziele"
+  }
+ },
+ "reducedMotion": "Saeule und Teilchen entfallen; Fussring, Chip, Aufsatz bleiben; Aufstieg zeigt nur Ring und Pfadname"
+}

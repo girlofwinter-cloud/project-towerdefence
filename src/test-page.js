@@ -1,10 +1,10 @@
 // Testseite: Werkzeug-Panel für manuelles Testen (Karte, Welle, Gold, Tempo, Spielende).
 // Wird von main.js nur im Testmodus geladen (test.html bzw. index.html?test).
-import { MAPS, MAX_WAVES, TEST_TOOLS } from './config.js';
+import { MAPS, DRAFT_MAPS, MAX_WAVES, TEST_TOOLS } from './config.js';
 import { setEnemySkin } from './skins.js';
-import { prepareWave, clearEnemies, applyCheats, resetCooldowns, forceEnd, clampWave, waveGold } from './test-tools.js';
+import { prepareWave, clearEnemies, applyCheats, resetCooldowns, forceEnd, clampWave, waveGold, WORLD_PRESETS, worldPreset } from './test-tools.js';
 
-// api: { getState, ui, restartOn(mapId), resume(), refresh }
+// api: { getState, ui, restartOn(mapId), resume(), refresh, showWorld(preset) }
 export function mountTestPanel(api) {
   setEnemySkin(new URLSearchParams(location.search).get('skin')); // B-300: ?skin=<id> zeigt einen Skin-Satz (nur Optik)
   const opts = { infiniteGold: false, invincible: false };
@@ -31,7 +31,11 @@ export function mountTestPanel(api) {
       <button id="tp-cool">Fähigkeiten laden</button>
       <button id="tp-win">Sieg erzwingen</button>
       <button id="tp-lose">Niederlage erzwingen</button>
-    </div>`;
+    </div>
+    <div class="tp-row" id="tp-world">
+      <span>Welt</span>
+    </div>
+    <div class="tp-row" id="tp-voyage"></div>`;
   // Unter dem Spielfeld statt in der Seitenleiste: dort ist Platz, und der Turm-Shop bleibt ohne Scrollen sichtbar.
   document.querySelector('.board').appendChild(panel);
   // Eingaben im Panel dürfen keine Spiel-Tasten auslösen (z. B. „5“ im Wellenfeld = Turm 5).
@@ -39,6 +43,7 @@ export function mountTestPanel(api) {
 
   const $ = (id) => panel.querySelector(`#${id}`);
   const mapSel = $('tp-map');
+  Object.assign(MAPS, DRAFT_MAPS); // graue Probestrecken nur hier
   for (const [id, def] of Object.entries(MAPS)) mapSel.add(new Option(def.name, id));
   mapSel.value = api.getState().mapId;
 
@@ -52,6 +57,20 @@ export function mountTestPanel(api) {
   function markSpeed() {
     for (const b of $('tp-speeds').querySelectorAll('button')) b.classList.toggle('active', Number(b.dataset.speed) === api.ui.speed);
   }
+
+  for (const { id, label } of WORLD_PRESETS) {
+    const b = document.createElement('button');
+    b.textContent = label;
+    b.dataset.world = id;
+    b.title = 'Setzt den Weltzustand (wird nicht gespeichert) und öffnet die Ansicht';
+    b.addEventListener('click', () => api.showWorld(worldPreset(id)));
+    $('tp-world').appendChild(b);
+  }
+  // B-395: Übergang zu Akt III direkt ansehen
+  const voyage = Object.assign(document.createElement('button'), { textContent: 'Aufbruch (Akt 3)', title: 'Spielt den Übergang von Akt II zu Akt III ab' });
+  voyage.dataset.world = 'aufbruch';
+  voyage.addEventListener('click', () => { api.showWorld(worldPreset('entdeckt')); api.playVoyage(); });
+  $('tp-voyage').appendChild(voyage);
 
   const wave = () => { const w = clampWave($('tp-wave').value); $('tp-wave').value = w; return w; };
   const act = (fn) => () => { fn(api.getState()); api.refresh(); };

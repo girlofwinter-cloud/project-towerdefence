@@ -2,10 +2,17 @@
 
 Erzeugt aus `tokens.json` mit `node scripts/design-tokens.mjs`. Nicht von Hand ändern.
 
-## Farben (664)
+## Farben (688)
 
 | Token | Wert | Verwendung |
 |---|---|---|
+| `enemy-book-backdrop` | `#1b1410a6` | Abdunklung hinter dem Gegnerbuch. |
+| `enemy-book-shadow` | `#16090188` | Schatten der Buchkanten. |
+| `enemy-book-check` | `#a53220` | Plakette mit Häkchen auf dem ausgewählten Porträt. |
+| `enemy-book-inset` | `#5a3a2222` | Innenschatten der unbekannten Felder. |
+| `enemy-book-portrait-shadow` | `#5a3a2233` | Schatten hinter dem großen Gegnerporträt. |
+| `enemy-book-foot-shadow` | `#7a452022` | Bodenschatten unter dem großen Gegnerporträt. |
+| `enemy-book-paper-shade` | `color-mix(in srgb, var(--paper-fold) 40%, transparent)` | Lasur der Felder mit Schattenriss und des großen Porträts. |
 | `ink` | `#2b1a10` | Kontur überall: Ränder von Knöpfen, Plaketten, Figuren, Textumriss. Grund der Preisschilder und Tasten-Badges. style.css --ink, FIGURE_STYLE.outline. |
 | `cream` | `#fff3d2` | Helle Schrift und Zahlen auf Holz und auf ink (15:1 auf ink). Icons auf Holzknöpfen. Kern der Falkenauge-Schuss-Spur und Einschlag-Blitz. style.css --cream. |
 | `muted` | `#e8d3a8` | Nebentext auf Holz (Turm-Panel p). style.css --muted. |
@@ -42,7 +49,7 @@ Erzeugt aus `tokens.json` mit `node scripts/design-tokens.mjs`. Nicht von Hand �
 | `flag-red` | `#c4452f` | Wellenfahne, Burgdach, Kanonier-Mütze. |
 | `ribbon-win` | `{flag-red} = #c4452f` | Band der Spielende-Plakette: gewonnen. |
 | `ribbon-loss` | `{stone-line} = #6b5a48` | Band der Spielende-Plakette: verloren. |
-| `star-empty` | `#5a3a22` | Nicht erreichter Stern (Kartenkarte, Spielende). |
+| `star-empty` | `#5a3a22` | Noch nicht geschaffter Ort: leere Scheibe statt Haken (Weltkarte, Ortstafel; B-394). |
 | `map-locked` | `#c9b89a` | Name einer gesperrten Kartenkarte. |
 | `lock-shackle` | `#d9dde2` | Bügel des Schlosses auf gesperrten Karten, Klinge im Reparatur-Icon. |
 | `heart` | `#e0393e` | Herz im HUD (Leben). |
@@ -294,18 +301,6 @@ Erzeugt aus `tokens.json` mit `node scripts/design-tokens.mjs`. Nicht von Hand �
 | `race-night-lamp-hi` | `#ffd0c8` | Karte Grand-Prix-Ring Albtraum (B-279): Glanzpunkt der Ampel-Lampen. |
 | `race-night-haze` | `#d8e0e8` | Karte Grand-Prix-Ring Albtraum (B-280): Dunstbänke im Flutlicht (Bewegung fog, Deckkraft 0,10 bis 0,16). |
 | `race-night-halo` | `rgba(255,243,210,0.55)` | Karte Grand-Prix-Ring Albtraum (B-280): Randschein um Türme und Gegner (cream, Deckkraft 0,55), vorberechnet je Sprite. |
-| `manta-night-ground` | `#0f2140` | Karte Manta Bay Albtraum (B-326): Boden (Wiese darüber #1d4558, #163650, #102842). |
-| `manta-night-water` | `#0b2a4a` | Karte Manta Bay Albtraum (B-326): Wasser (Verlauf #0c3a62, #081d38). |
-| `manta-night-asphalt` | `#2f3557` | Karte Manta Bay Albtraum (B-326): Untergrund der Fahrbahn (im Lichtkorridor zeigt sie die Tagfarbe). |
-| `manta-night-gold` | `#ffbd36` | Karte Manta Bay Albtraum (B-326): Gold der Lichter, Ketten, Feuerwerk. |
-| `manta-night-teal` | `#4de6cb` | Karte Manta Bay Albtraum (B-326): Neon-Kanten und Lichter Türkis (Meeresleuchten #35f0d8). |
-| `manta-night-pink` | `#ff4fa3` | Karte Manta Bay Albtraum (B-326): Neon und Lichter Pink. |
-| `manta-night-light` | `#fff8dc` | Karte Manta Bay Albtraum (B-326): Lampenkern, Blitze, Scheinwerfer. |
-| `manta-night-ink` | `#0a1226` | Karte Manta Bay Albtraum (B-326): Kontur. |
-| `manta-night-shade` | `#02040f` | Karte Manta Bay Albtraum (B-326): Schatten über dem gemalten Bild (0,56; Leute-Zonen zusätzlich 0,18; Loch 0,96). |
-| `manta-night-flood` | `#fff1c4` | Karte Manta Bay Albtraum (B-326): Strahl der Flutlichtmasten und Leute-Kegel. |
-| `manta-night-wash` | `#fff3d2` | Karte Manta Bay Albtraum (B-326): Waschlicht auf Fahrbahn (0,015) und Boxengasse (0,02). |
-| `manta-night-surf` | `#8ff7ea` | Karte Manta Bay Albtraum (B-326): Brandungsstriche (Meeresleuchten, ersetzt #fffef1). |
 | `nm-graveyard-mud-core` | `#1a0e14` | Karte Nachtfriedhof B (B-246): Albtraum: Moorweg Fläche (Entwurf #2a1a20, dunkler gesetzt: Kontrast zu nm-graveyard-2 1,51:1). |
 | `nm-graveyard-mud-wet` | `#0c060a` | Karte Nachtfriedhof B (B-246): Albtraum: nasse Spurrinnen. |
 | `nm-graveyard-mud-clod` | `#5a3a40` | Karte Nachtfriedhof B (B-246): Albtraum: Erdklumpen-Striche. |
@@ -401,17 +396,6 @@ Erzeugt aus `tokens.json` mit `node scripts/design-tokens.mjs`. Nicht von Hand �
 | `sky-a` | `#8fd0e8` | Himmel Kartenvorschau normal oben (Albtraum-Design Runde 2, B-190–B-193). |
 | `sky-b` | `#d8f0e8` | Himmel Kartenvorschau normal unten (Albtraum-Design Runde 2, B-190–B-193). |
 | `night-a-2` | `#3a2a5c` | Zwischenton Nachthimmel Albtraum-Menüs (Albtraum-Design Runde 2, B-190–B-193). |
-| `endless-sky-a` | `#3f2f6b` | Himmel oben (Endlos-Hintergrund Kartenauswahl (Abenddämmerung, V1)). |
-| `endless-sky-b` | `#7e4486` | Himmel 34 % (Endlos-Hintergrund Kartenauswahl (Abenddämmerung, V1)). |
-| `endless-sky-c` | `#d9707e` | Himmel 62 % (Endlos-Hintergrund Kartenauswahl (Abenddämmerung, V1)). |
-| `endless-sky-d` | `#f6a65e` | Himmel 82 %, Lichtkante an Baumkronen (Endlos-Hintergrund Kartenauswahl (Abenddämmerung, V1)). |
-| `endless-hill-haze` | `#e49a80` | Hinterste Hügelkette im Dunst (Endlos-Hintergrund Kartenauswahl, Weg über Hügelketten (Fassung A)). |
-| `endless-hill-far` | `#c9707a` | Hügel fern (Endlos-Hintergrund Kartenauswahl (Abenddämmerung, V1)). |
-| `endless-hill-mid` | `#8a4f6e` | Hügel mitte (Endlos-Hintergrund Kartenauswahl (Abenddämmerung, V1)). |
-| `endless-hill-near` | `#4e3656` | Hügel nah, Grund der Fußzeile (muted 7:1) (Endlos-Hintergrund Kartenauswahl (Abenddämmerung, V1)). |
-| `endless-path-far` | `#f3d6a0` | Fernstes Wegstück an der Horizontkuppe (Endlos-Hintergrund Kartenauswahl, Weg über Hügelketten (Fassung A)). |
-| `endless-leaf-a` | `#7a6a3a` | Baumkrone groß (Endlos-Hintergrund Kartenauswahl (Abenddämmerung, V1)). |
-| `endless-leaf-b` | `#4e4a2c` | Busch (Endlos-Hintergrund Kartenauswahl (Abenddämmerung, V1)). |
 | `flag-red-dark` | `#8f2e20` | Fahne Schatten (Albtraum-Design Runde 2, B-190–B-193). |
 | `bad-soft` | `#ff9a8a` | Weiche Warnung: Gold verpasst auf dunklem Holz (Albtraum-Design Runde 2, B-190–B-193). |
 | `badge-silver-hi` | `#e6ecf2` | Glanzlicht Silber-Medaille (Albtraum-Design Runde 2, B-190–B-193). |
@@ -637,18 +621,18 @@ Erzeugt aus `tokens.json` mit `node scripts/design-tokens.mjs`. Nicht von Hand �
 | `pirate-star` | `#ff9a5a` | Karte Pirateninseln (B-289, Szene src/scenes/pirates-scene.js): Seestern. |
 | `pirate-bottle` | `#9fd8c4` | Karte Pirateninseln (B-289, Szene src/scenes/pirates-scene.js): Flaschenpost. |
 | `pirate-flower` | `#ffd36a` | Karte Pirateninseln (B-289, Szene src/scenes/pirates-scene.js): Blüten auf den Inseln. |
-| `map-pirate-nm-sea-1` | `#4a90b8` | Karte Pirateninseln im Albtraum (B-291, Szene src/scenes/pirates-nightmare-scene.js): Meer oben (Verlauf pirate-sea-nm, src/svg-figure.js). |
-| `map-pirate-nm-sea-2` | `#235a86` | Karte Pirateninseln im Albtraum (B-291, Szene src/scenes/pirates-nightmare-scene.js): Meer unten (Verlauf pirate-sea-nm). |
-| `map-pirate-nm-snow` | `#f5f8fc` | Karte Pirateninseln im Albtraum (B-291, Szene src/scenes/pirates-nightmare-scene.js): Schnee auf den Inseln (statt map-meadow-2), verschneite Palmen und Büsche, Orca-Fleck. |
-| `map-pirate-nm-snow-shadow` | `#d2e2ef` | Karte Pirateninseln im Albtraum (B-291, Szene src/scenes/pirates-nightmare-scene.js): Schneeschatten-Flecken (statt map-meadow-1). |
-| `map-pirate-nm-tuft` | `#7f9bb3` | Karte Pirateninseln im Albtraum (B-291, Szene src/scenes/pirates-nightmare-scene.js): Halme/Palmwedel-Linien (statt map-meadow-3), Kontur der Schneeflocken. |
-| `map-pirate-nm-shore` | `#9fadba` | Karte Pirateninseln im Albtraum (B-291, Szene src/scenes/pirates-nightmare-scene.js): Kiesel-Ufer (statt water-sand): bebaubar = weiß mit grauem Kiesel-Ring. |
-| `map-pirate-nm-shore-light` | `#c4ced8` | Karte Pirateninseln im Albtraum (B-291, Szene src/scenes/pirates-nightmare-scene.js): helle Kiesel (statt map-pirate-sand-light). |
-| `map-pirate-nm-ice` | `#eef8fd` | Karte Pirateninseln im Albtraum (B-291, Szene src/scenes/pirates-nightmare-scene.js): Eis-Oberseite, Eissaum (statt map-pirate-shallow), Eiszapfen. |
-| `map-pirate-nm-ice-edge` | `#8cc0da` | Karte Pirateninseln im Albtraum (B-291, Szene src/scenes/pirates-nightmare-scene.js): Schollenkante/Dicke. |
-| `map-pirate-nm-ice-shade` | `#a9d2e6` | Karte Pirateninseln im Albtraum (B-291, Szene src/scenes/pirates-nightmare-scene.js): Risse, Schattenfacette der Schollen. |
-| `map-pirate-nm-snow-ground-shadow` | `#9ab8d0` | Karte Pirateninseln im Albtraum (B-291, Szene src/scenes/pirates-nightmare-scene.js): Bodenschatten von Schneemann und Iglu. |
-| `map-pirate-nm-whirl` | `#1c4a6e` | Karte Pirateninseln im Albtraum (B-291, Szene src/scenes/pirates-nightmare-scene.js): Eisloch-Strudel, Iglu-Tür, Fahnentuch. |
+| `map-pirate-ghost-sea-1` | `#1b1544` | Karte Pirateninseln Akt II "Die Nacht der Entführung" (B-333, Szene src/scenes/pirates-nightmare-scene.js): Meer oben (Verlauf pirate-ghost-sea, src/svg-figure.js). |
+| `map-pirate-ghost-sea-2` | `#0e1236` | Karte Pirateninseln Akt II "Die Nacht der Entführung" (B-333, Szene src/scenes/pirates-nightmare-scene.js): Meer Mitte. |
+| `map-pirate-ghost-sea-3` | `#060a22` | Karte Pirateninseln Akt II "Die Nacht der Entführung" (B-333, Szene src/scenes/pirates-nightmare-scene.js): Meer unten. |
+| `map-pirate-ghost-foam` | `#cbd2ff` | Karte Pirateninseln Akt II "Die Nacht der Entführung" (B-333, Szene src/scenes/pirates-nightmare-scene.js): Brandung. |
+| `map-pirate-ghost-shallow` | `#2c3270` | Karte Pirateninseln Akt II "Die Nacht der Entführung" (B-333, Szene src/scenes/pirates-nightmare-scene.js): Flachwasser. |
+| `map-pirate-ghost-rim` | `#3a4256` | Karte Pirateninseln Akt II "Die Nacht der Entführung" (B-333, Szene src/scenes/pirates-nightmare-scene.js): Inselrand. |
+| `map-pirate-ghost-land` | `#1e2a34` | Karte Pirateninseln Akt II "Die Nacht der Entführung" (B-333, Szene src/scenes/pirates-nightmare-scene.js): Land. |
+| `map-pirate-ghost-mott` | `#2a3846` | Karte Pirateninseln Akt II "Die Nacht der Entführung" (B-333, Szene src/scenes/pirates-nightmare-scene.js): helle Landflecken. |
+| `map-pirate-ghost-mott-dark` | `#17222c` | Karte Pirateninseln Akt II "Die Nacht der Entführung" (B-333, Szene src/scenes/pirates-nightmare-scene.js): dunkle Landflecken. |
+| `map-pirate-ghost-path` | `#6d6654` | Karte Pirateninseln Akt II "Die Nacht der Entführung" (B-333, Szene src/scenes/pirates-nightmare-scene.js): Wegband. |
+| `map-pirate-ghost-path-light` | `#827c66` | Karte Pirateninseln Akt II "Die Nacht der Entführung" (B-333, Szene src/scenes/pirates-nightmare-scene.js): helle Wegsteine. |
+| `map-pirate-ghost-path-edge` | `#3a3428` | Karte Pirateninseln Akt II "Die Nacht der Entführung" (B-333, Szene src/scenes/pirates-nightmare-scene.js): Wegrand. |
 | `pirate-nm-monster` | `#86bfd0` | Karte Pirateninseln im Albtraum (B-291, Szene src/scenes/pirates-nightmare-scene.js): Seeungeheuer im Eis. |
 | `pirate-orca` | `#1f2630` | Karte Pirateninseln im Albtraum (B-291, Szene src/scenes/pirates-nightmare-scene.js): Orca (statt Hai) und Papageitaucher. |
 | `pirate-walrus` | `#a07a62` | Karte Pirateninseln im Albtraum (B-291, Szene src/scenes/pirates-nightmare-scene.js): Walross. |
@@ -656,10 +640,6 @@ Erzeugt aus `tokens.json` mit `node scripts/design-tokens.mjs`. Nicht von Hand �
 | `pirate-walrus-dark` | `#7a5a46` | Karte Pirateninseln im Albtraum (B-291, Szene src/scenes/pirates-nightmare-scene.js): Walross dunkel. |
 | `pirate-seal` | `#8f9fae` | Karte Pirateninseln im Albtraum (B-291, Szene src/scenes/pirates-nightmare-scene.js): Robbe. |
 | `pirate-seal-dark` | `#7a8a99` | Karte Pirateninseln im Albtraum (B-291, Szene src/scenes/pirates-nightmare-scene.js): Robbe dunkel. |
-| `map-pirate-nm-aurora-1` | `#8effc0` | Karte Pirateninseln im Albtraum (B-291, Szene src/scenes/pirates-nightmare-scene.js): Polarlicht grün (Spiegelung im Wasser, Saum oben; Verlauf pirate-aurora-sky). |
-| `map-pirate-nm-aurora-2` | `#d0a4ff` | Karte Pirateninseln im Albtraum (B-291, Szene src/scenes/pirates-nightmare-scene.js): Polarlicht violett (Verläufe pirate-aurora-sky, pirate-aurora-veil). |
-| `map-pirate-nm-aurora-3` | `#6fe0d0` | Karte Pirateninseln im Albtraum (B-291, Szene src/scenes/pirates-nightmare-scene.js): Polarlicht türkis (Verlauf pirate-aurora-sky). |
-| `range-ring-snow` | `{ink} = #2b1a10` | Reichweitenkreis auf Schnee (B-291, nur Pirateninseln im Albtraum): Ring ink mit Alpha RANGE_STYLE.ringAlpha, gestrichelt [6, 5], Füllung ink 0,06 (RANGE_STYLE.snow, config.js); Weiß wäre auf map-pirate-nm-snow unsichtbar. |
 | `map-dusk-sea-1` | `#f9a64e` | Karte Küstenwacht (B-298, Szene src/scenes/coast-scene.js, Abendrot): Meer oben (Verlauf coast-sea, src/svg-figure.js) |
 | `map-dusk-sea-2` | `#e0683e` | Karte Küstenwacht (B-298, Szene src/scenes/coast-scene.js, Abendrot): Meer Mitte (Verlauf coast-sea, bei 55 %) |
 | `map-dusk-sea-3` | `#b3353c` | Karte Küstenwacht (B-298, Szene src/scenes/coast-scene.js, Abendrot): Meer unten (Verlauf coast-sea) |
@@ -682,6 +662,27 @@ Erzeugt aus `tokens.json` mit `node scripts/design-tokens.mjs`. Nicht von Hand �
 | `coast-terra` | `#b8623a` | Karte Küstenwacht (B-298, Szene src/scenes/coast-scene.js, Abendrot): Terrakotta-Dach |
 | `coast-slate` | `#6a5a78` | Karte Küstenwacht (B-298, Szene src/scenes/coast-scene.js, Abendrot): violettes Dach |
 | `coast-flame` | `#ffb347` | Karte Küstenwacht (B-298, Szene src/scenes/coast-scene.js, Abendrot): Fackel und Feuerschale |
+| `badge-moon-a` | `#f4f8ff` | Tageskarte-Abzeichen (B-366), Bauvorlage elemente/Tageskarte-Abzeichen.md: Mondsilber Licht. |
+| `badge-moon-b` | `#7f93b8` | Tageskarte-Abzeichen (B-366), Bauvorlage elemente/Tageskarte-Abzeichen.md: Mondsilber Schatten. |
+| `badge-moon-night-a` | `#2f3d63` | Tageskarte-Abzeichen (B-366), Bauvorlage elemente/Tageskarte-Abzeichen.md: Innenscheibe Mondlicht hell. |
+| `badge-moon-night-b` | `#141c33` | Tageskarte-Abzeichen (B-366), Bauvorlage elemente/Tageskarte-Abzeichen.md: Innenscheibe Mondlicht dunkel. |
+| `badge-night-a` | `#4a2e1c` | Tageskarte-Abzeichen (B-366), Bauvorlage elemente/Tageskarte-Abzeichen.md: Innenscheibe Nacht. |
+| `badge-flame-1` | `#ffb347` | Tageskarte-Abzeichen (B-366), Bauvorlage elemente/Tageskarte-Abzeichen.md: Flamme Funke. |
+| `badge-flame-2` | `#ff9a2a` | Tageskarte-Abzeichen (B-366), Bauvorlage elemente/Tageskarte-Abzeichen.md: Flamme Flamme. |
+| `badge-flame-3` | `#ffd45a` | Tageskarte-Abzeichen (B-366), Bauvorlage elemente/Tageskarte-Abzeichen.md: Flamme Leuchtfeuer. |
+| `badge-flame-4` | `#cfe6ff` | Tageskarte-Abzeichen (B-366), Bauvorlage elemente/Tageskarte-Abzeichen.md: Flamme Mondlicht (kalt). |
+| `badge-flame-core-1` | `#fff3c0` | Tageskarte-Abzeichen (B-366), Bauvorlage elemente/Tageskarte-Abzeichen.md: Flammenkern Stufe 1. |
+| `badge-flame-core-2` | `#ffe27a` | Tageskarte-Abzeichen (B-366), Bauvorlage elemente/Tageskarte-Abzeichen.md: Flammenkern Stufe 2. |
+| `badge-flame-core-3` | `#fff6a8` | Tageskarte-Abzeichen (B-366), Bauvorlage elemente/Tageskarte-Abzeichen.md: Flammenkern Stufe 3. |
+| `badge-flame-core-4` | `#ffffff` | Tageskarte-Abzeichen (B-366), Bauvorlage elemente/Tageskarte-Abzeichen.md: Flammenkern Stufe 4. |
+| `badge-locked-metal` | `#6f6050` | Tageskarte-Abzeichen (B-366), Bauvorlage elemente/Tageskarte-Abzeichen.md: Gesperrte Silhouette, Metall. |
+| `seal-wax-a` | `#e8644a` | Tageskarte-Abzeichen (B-366), Bauvorlage elemente/Tageskarte-Abzeichen.md: Tagessiegel Wachs hell. |
+| `seal-wax-b` | `#8a2a1a` | Tageskarte-Abzeichen (B-366), Bauvorlage elemente/Tageskarte-Abzeichen.md: Tagessiegel Wachs dunkel. |
+| `quest-progress` | `#8a2a1a` | Tageskarte-Abzeichen (B-366), Bauvorlage elemente/Tageskarte-Abzeichen.md: Quest-Fortschritt. |
+| `pennant-blue` | `#3f7fbf` | Tageskarte-Abzeichen (B-366), Bauvorlage elemente/Tageskarte-Abzeichen.md: Zierwimpel blau. |
+| `pennant-gold` | `#e0a31c` | Tageskarte-Abzeichen (B-366), Bauvorlage elemente/Tageskarte-Abzeichen.md: Zierwimpel gold. |
+| `daily-chip-sep` | `rgba(255,243,210,0.45)` | Trennstrich im Serien-Chip zwischen Serie und Siegel (Bauvorlage elemente/Menue-Tageskarte.md). |
+| `daily-card-rule` | `rgba(43,26,16,0.25)` | Trennlinie über dem Serien-Block der Karte "Heute" (Bauvorlage elemente/Menue-Tageskarte.md). |
 
 ## Schrift
 
@@ -792,6 +793,9 @@ Knopf- und Feldgrößen. Tippziel nie unter 44 px.
 
 | Token | Wert | Verwendung |
 |---|---|---|
+| `enemy-book-width` | `min(97vw, 176vh, 1700px)` | Breite der Buchdoppelseite. |
+| `enemy-book-tip-size` | `max(13px, 1.55cqw)` | Schriftgröße für Alvas Rat. |
+| `enemy-book-tip-line` | `1.22` | Zeilenhöhe für Alvas Rat. |
 | `size-touch-min` | `44px` | Mindestgröße jedes Tippziels (e2e buttons). |
 | `size-wbtn-h` | `40px` | Holz-Textknopf Höhe (min-height). |
 | `size-wave-h` | `46px` | Wellenknopf Höhe. |
@@ -810,6 +814,12 @@ Knopf- und Feldgrößen. Tippziel nie unter 44 px.
 | `size-ring-btn` | `60px` | Knopf im Ringmenü (Turm im Bau-Ring, Aktion im Turm-Ring); Handy 48 (size-round). |
 | `size-ring-close` | `44px` | Schließen-Knopf im Turm-Ring (ink, ×). |
 | `ring-radius` | `68px` | Mindestradius des Ringmenüs (RING_MENU.minRadius; sonst 1,55 Kacheln, kompakt 62). |
+| `branch-arrow` | `#8bd22f` | Pfad B des Pfeilturms (Giftmeister): Chip, Fußring, Aufstiegs-Säule. B-362. |
+| `branch-cannon` | `#ff6a4a` | Pfad B der Kanone (Belagerungskanone). |
+| `branch-frost` | `#4fb6ff` | Pfad B des Frostturms (Gletscherherz). |
+| `branch-sniper` | `#38d5d0` | Pfad B des Scharfschützen (Durchschlag). |
+| `branch-lightning` | `#ff5fd0` | Pfad B des Blitzturms (Kettenblitz). |
+| `ring-line` | `#f0dcb0` | Zeilentext der Pfadwahl-Plakette (13/12 px auf wood-a/b, Kontrast 5,6:1). |
 | `size-map-card` | `208px x 300px` | Kartenkarte der Kartenreihe (B-245) Desktop 208 x 300, Breite min(208, (100vw - 240) / 5), Höhe (Breite - 12) * 240 / 344 + 163; Handy quer 136 x 176 (Breite min(136, (100vw - Safe-Area - 144) / 5, (100vh - 301) * 344 / 240 + 8), Höhe (Breite - 8) * 240 / 344 + 87). |
 | `size-map-thumb` | `196px x 136px` | Vorschaubild der Kartenkarte (Seitenverhältnis 344:240, cover), Desktop 196 x 136, Handy quer 128 x 88. |
 | `size-book` | `820px x 570px` | Kartenblatt (B-253): aufgeschlagenes Buch Desktop 820 x 570; Handy quer 844: 700 x 310, 667: 523 x 295. |
@@ -823,6 +833,10 @@ Knopf- und Feldgrößen. Tippziel nie unter 44 px.
 | `size-tile` | `40px` | Kachel in Spiel-px (TILE). Feld 20 x 14 Kacheln = 800 x 560. |
 | `size-tile-design` | `57px` | Kachel im Entwurf (FIGURE_STYLE.unit). Formen skalieren mit TILE/57. |
 | `size-frame` | `50px` | Rand um das Feld in Spiel-px (FRAME_MARGIN), Canvas 900 x 660. |
+| `size-daily-card` | `300px` | Karte "Heute" Breite; Desktop unten rechts über der Leiste, Handy quer oben rechts unter dem Chip; Höhe höchstens 280 (Handy 220), Schließen 44 (Bauvorlage elemente/Menue-Tageskarte.md). |
+| `size-daily-badge` | `40px` | Karte "Heute": Abzeichen im Serien-Block; Reihe darunter 28 (nur Desktop), Siegel 30. |
+| `size-daily-chip` | `24px` | Serien-Chip: Abzeichen 24, Siegel 22; Plakette am Handy (.world-nm) steht 128 px vom rechten Rand-Abstand, daneben. |
+| `size-atlas-frame-corner` | `56` | Karte der Welten: 9-Teile-Rahmen (Bauvorlage elemente/Start-Weltkarten-Rahmen.md): Ecke 56, Kachel 40 in Grafik-Einheiten, Bandstärke 22 (Akt III) bzw. 26 (Insel); sichtbar 16/20/26 px, Handy 4 px #e7d2a0 mit 1,5 px ink innen. |
 
 ## Props (Prop-Bibliothek, B-294)
 
@@ -862,15 +876,3 @@ Farbsätze der Prop-Bibliothek (src/props.js, PROP_PALETTES in src/config.js). W
 | `prop.eisloch.nacht` | `ice=#8cc0da #eef8fd #a9d2e6 #ffffff; deep=#1c4a6e` | Farbsatz Nacht für eisloch (props/eisloch.svg). |
 | `prop.orca.tag` | `orca=#1f2630 #f5f8fc; ice=#8cc0da #eef8fd #a9d2e6 #ffffff` | Farbsatz Tag für orca (props/orca.svg). |
 | `prop.orca.nacht` | `orca=#1f2630 #f5f8fc; ice=#8cc0da #eef8fd #a9d2e6 #ffffff` | Farbsatz Nacht für orca (props/orca.svg). |
-| `book-ev-a` | `#2f6b45` | Bücher-Regal (B-306): Leder Event-Buch „Weihnachten“ hell. |
-| `book-ev-b` | `#1f4a30` | Bücher-Regal (B-306): Leder Event-Buch dunkel. |
-| `xmas-*` | siehe `docs/design/export/weihnachtsdorf/start-promo-INDEX-VORSCHLAG.md` | Weihnachts-Promo (B-306): xmas-fir-a/b, xmas-snow, xmas-snow-shade, xmas-ok-dark, xmas-bulb-1..4. |
-
-## Weltkarte (B-311)
-
-| Name | Wert | Zweck |
-|---|---|---|
-| `world-sea` / `world-sea-night` | `#a6c9bd` / `#4b5878` | Meer hinter der Szene, Akt I / II |
-| `world-route` / `world-route-nm` | `#d8362b` / `#c080ff` | Reiseweg, Akt I / II |
-
-Weitere Weltkarten-Farben (Dunst, Wolken, Fluch) und Maße: `../elemente/Start-Weltkarte.md`.

@@ -31,12 +31,13 @@ function textLine(text = '') {
   p.setAttribute('aria-live', 'polite');
   return p;
 }
-// B-329: Alva am Spielende (ohne data-mode und Knöpfe), line = { mood, text }
+// B-329: Alva am Spielende (ohne data-mode und Knöpfe), line = { speaker? (Standard Alva), mood, text }
 export function endAlva(line) {
   const box = el('div', 'alva alva-end');
   const panel = el('div', 'alva-box');
-  panel.append(nameTag(), textLine(line.text));
-  box.append(figure(speakerView('alva', line.mood)), panel);
+  const view = speakerView(line.speaker, line.mood);
+  panel.append(nameTag(view.name), textLine(line.text));
+  box.append(figure(view), panel);
   return box;
 }
 
@@ -60,7 +61,9 @@ export function mountTutorialView(root, { onSkip, onNext, reducedMotion }) {
   }
   // Ausdruck- oder Sprecherwechsel: neues Bild deckungsgleich darüber einblenden, danach das alte entfernen
   function setSpeaker(view) {
-    box.querySelector('.alva-name').textContent = view.name;
+    const tag = box.querySelector('.alva-name');
+    tag.textContent = view.name;
+    tag.hidden = !view.name;
     box.classList.toggle('no-fig', !view.src);
     if (!view.src) {
       for (const node of box.querySelectorAll('.alva-fig')) node.remove();

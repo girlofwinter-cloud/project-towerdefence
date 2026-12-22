@@ -41,7 +41,7 @@ for (const [width, height] of SIZES) {
         Object.assign(s, createGame({ mapId: 'ice', seed: 1 }), { wave: w, lives: 999, autoWave: false });
         if (a) Object.assign(s, { waveActive: true, spawnQueue: [], enemies: [], paused: true });
       }, [wave, active]);
-      await page.waitForTimeout(400);
+      await page.waitForTimeout(120);
       if (active) assert.match(await page.locator('#start-label').textContent(), /^Nächste Welle \+\d+/);
       const rects = await page.evaluate((list) => list.map((sel) => {
         const e = document.querySelector(sel);
@@ -72,7 +72,7 @@ for (const [width, height] of SIZES) {
         const { createGame } = await import('/src/game.js');
         Object.assign(window.__game(), createGame({ mapId: m, mode: md, seed: 1 }), { wave: w, gold: g, lives: 999, autoWave: false });
       }, [mapId, mode, wave, gold]);
-      await page.waitForTimeout(500);
+      await page.waitForTimeout(150);
       assert.equal(await page.locator('#lives').textContent(), '999');
       const rects = await page.evaluate((list) => list.map((sel) => {
         const e = document.querySelector(sel);
@@ -103,9 +103,10 @@ test('Albtraum in der engen Leiste: Gold-Bedingung als Startmeldung und Tooltip 
     await enterGame(page);
     await page.evaluate(async () => {
       const { createGame } = await import('/src/game.js');
+      (await import('/src/config.js')).NIGHTMARE.active = true; // B-394: Gold-Bedingung ruht sonst
       Object.assign(window.__game(), createGame({ mapId: 'meadow', mode: 'nightmare', seed: 1 }), { autoWave: false });
     });
-    await page.waitForTimeout(500);
+    await page.waitForTimeout(150);
     const chip = page.locator('#gold-goal');
     assert.equal(await page.locator('#hud-bar').evaluate((e) => e.classList.contains('tight')), tight);
     const condition = await chip.getAttribute('title');

@@ -1,8 +1,11 @@
 // B-329b: Alva erklärt neue Gegner und Bosse (reine Logik, kein DOM). Immer zwischen den Wellen, je Spielstand einmal je Typ;
 // solange das Gespräch offen ist, steht der Auto-Start-Countdown (state.talking, game.js).
-import { ALVA, GRAVEYARD, MAPS, maxWavesFor, waveSummary } from './config.js';
+import { ALVA, GRAVEYARD, MAPS, maxWavesFor, waveSummary, DAILY_ALVA_LINES } from './config.js';
+import { dayNumber, isDateString } from './daily.js';
+import { isDailyRewardUnlocked, dailyRewardChosen } from './cosmetics.js';
 import { ENEMY_TEXTS, END_TEXTS } from './texts.js';
-import { markEnemiesSeen } from './progress.js';
+import { markEnemiesSeen, hasNightmareWin } from './progress.js';
+import { usesOlivenhain } from './world-story.js';
 
 // Noch nie erklärte Typen aus der nächsten Welle, samt früherer Wellen (früh gerufen, es gab keine Lücke).
 // Der Goblin hat keinen Text (er kommt in der Führung vor).
@@ -18,9 +21,9 @@ export function unseenEnemies(state, progress) {
   return out;
 }
 
-// Gespräch mit einer Seite je Typ, oder null (laufende Welle, Spielende, Endlos, nichts Neues)
+// Gespräch mit einer Seite je Typ, oder null (laufende Welle, Spielende, Albtraum = Akt II, nichts Neues)
 export function openTalk(state, progress) {
-  if (state.status !== 'playing' || state.waveActive || state.mode === 'endless') return null;
+  if (state.status !== 'playing' || state.waveActive || state.mode === 'nightmare') return null;
   const pages = unseenEnemies(state, progress);
   if (!pages.length) return null;
   state.talking = true;
@@ -40,7 +43,14 @@ export function closeTalk(talk, state, progress, seen = true) {
   return seen && markEnemiesSeen(progress, talk.pages);
 }
 
-export const talkLine = (talk) => ({ mode: 'gespraech', mood: ALVA.mood, text: ENEMY_TEXTS[talk.pages[talk.page]] });
+// B-332: solange Alva fehlt (away), spricht ihre Laterne ihren Satz am Spielende
+export const alvaVoice = (away) => (away ? 'laterne' : 'alva');
+export const talkLine = (talk, mapId) => ({
+  mode: 'gespraech', mood: usesOlivenhain(mapId) ? 'olivenhain-freundlich' : ALVA.mood, text: ENEMY_TEXTS[talk.pages[talk.page]],
+});
+
+// B-332: In Albtraum-Spielen fehlt Alva bis zu ihrer Rettung (ALVA.away)
+export const alvaAway = (progress, mode) => mode === 'nightmare' && !hasNightmareWin(progress, ALVA.away.until);
 
 // Schalter „Alva“ im Menü (schaltet nur die Erklärungen ab, nicht die Führung)
 export function loadAlvaOn(storage) {
@@ -55,9 +65,8 @@ export function saveAlvaOn(storage, on) {
   try { storage?.setItem(ALVA.storageKey, on ? '1' : '0'); } catch { /* Speicher voll oder gesperrt */ }
 }
 
-// Satz am Spielende: { mood, text }, im Endlos-Modus null. Einmal je Spielende aufrufen.
+// Satz am Spielende: { mood, text }. Einmal je Spielende aufrufen.
 export function endLine(state) {
-  if (state.mode === 'endless') return null;
   const won = state.status === 'won';
   const texts = won ? END_TEXTS.sieg : END_TEXTS.niederlage;
   let key = 'albtraum';
@@ -73,5 +82,21 @@ export function endLine(state) {
       else key = state.wave > max * ALVA.end.lateShare ? 'spaet' : 'mitte';
     }
   }
-  return { mood: texts[key].ausdruck, text: texts[key].text };
+  const { ausdruck, text } = texts[key];
+  const mood = state.mode !== 'nightmare' && usesOlivenhain(state.mapId) ? `olivenhain-${ausdruck}` : ausdruck;
+  return { mood, text };
+}
+
+// B-366b: Alvas Tageszeile (Belohnung der 3-Tage-Serie): eine Zeile je Tag nach Datum, höchstens einmal je Tag.
+// Rückgabe im Format der Story-Tafeln (story-talk.js) oder null (nicht frei, abgeschaltet, heute schon gezeigt).
+export function dailyLine(progress, today) {
+  if (!isDailyRewardUnlocked(progress, 'alva') || !dailyRewardChosen(progress, 'alva') || progress.dailyLineSeen === today || !isDateString(today)) return null;
+  const text = DAILY_ALVA_LINES[dayNumber(today) % DAILY_ALVA_LINES.length];
+  return { id: null, moment: 'daily', act: 1, pages: [text], voices: [{ speaker: 'alva' }], done: 'Weiter', page: 0 };
+}
+// Merkt die gezeigte Tageszeile; true = speichern nötig.
+export function markDailyLineSeen(progress, today) {
+  if (progress.dailyLineSeen === today) return false;
+  progress.dailyLineSeen = today;
+  return true;
 }

@@ -8,9 +8,9 @@
     "start": "node scripts/serve.mjs",
     "testserver": "node scripts/testserver.mjs",
     "test": "node --test tests/*.test.js",
-    "test:endless": "node --test tests/endless/*.test.js tests/balance/endless*.test.js tests/e2e/endlos/*.test.mjs",
     "test:e2e": "node --test tests/e2e/*.test.mjs",
     "kontaktbogen": "node tools/kontaktbogen.mjs",
+    "wochenbericht": "node tools/wochenbericht.mjs",
     "test:all": "npm test && npm run test:e2e"
   },
   "engines": {

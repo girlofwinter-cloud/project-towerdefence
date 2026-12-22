@@ -15,6 +15,52 @@ export const VIEW_FIT = { maxDpr: 2, maxSide: 4096 }; // maxSide: Obergrenze des
 
 export const START_GOLD = 150;
 export const START_LIVES = 10;
+
+// B-394: Albtraum als freiwillige Kür je Karte mit Fluch (Schalter createGame({ curse: true }), unabhängig vom Modus
+// 'nightmare' = Akt II). Welche Karte welchen Fluch hat, steht in MAPS[id].curse. Startwerte ungemessen.
+// Wenige Flüche, die sich über die Karten wiederholen (Mensch 22.12.). Jeder verlangt eine andere Strategie.
+export const CURSES = {
+  fog: { name: 'Nebel', line: 'Weniger Reichweite, zähere Gegner, nur 10 Leben.', towerRange: 0.8, enemyHp: 1.2, lives: 10 },
+  // Jeder Gegner außer Bossen steht delay Sekunden nach dem Tod einmal mit hpShare seines Lebens wieder auf (Gold erst dann endgültig)
+  revive: { name: 'Wiedergänger', line: 'Gegner stehen einmal wieder auf, nur 10 Leben.', enemyHp: 1, lives: 10, hpShare: 0.25, delay: 1.2 },
+  // Während der Welle friert alle interval Sekunden der nächste Turm (Baureihenfolge) duration Sekunden ein
+  frost: { name: 'Frost', line: 'Türme frieren reihum ein, zähere Gegner, nur 10 Leben.', enemyHp: 1.2, lives: 10, interval: 8, duration: 4 },
+  // Türme mit einem Nachbarturm (8 Felder ringsum) überhitzen: Feuerintervall mal overheat
+  heat: { name: 'Gluthitze', line: 'Nachbartürme überhitzen, zähere Gegner, nur 10 Leben.', enemyHp: 1.2, lives: 10, overheat: 1.5 },
+  // Höchstens maxTowers Türme gleichzeitig
+  limit: { name: 'Wenige Hände', line: 'Höchstens 14 Türme, zähere Gegner, nur 10 Leben.', enemyHp: 1.1, lives: 10, maxTowers: 14 },
+};
+// Sichtbarer Nebel (Nebelbänder der Albtraum-Wiese, painted-meadow.js drawCurseFog), auch im Tag-Look. Ihre Grundfarbe ist
+// sehr zart, darum wird jedes Band layers-mal übereinander gemalt. bands: [Figur, x, y (Rahmen-px), Klasse, Phase s, Maßstab]
+export const CURSE_FOG = {
+  layers: 5,
+  compactEvery: 2, // Handy: nur jedes zweite Band
+  bands: [
+    ['nebel-band', 180, 110, 'drift', -1, 1.3], ['nebel-band', 640, 190, 'drift2', -4, 1.5],
+    ['nebel-band', 1000, 300, 'drift', -7, 1.2], ['nebel-band', 330, 340, 'drift2', -10, 1.6],
+    ['nebel-band', 760, 440, 'drift', -13, 1.4], ['nebel-band', 140, 540, 'drift2', -16, 1.3],
+    ['nebel-band', 540, 610, 'drift', -19, 1.5], ['nebel-band', 980, 570, 'drift2', -22, 1.2],
+    ['nebel-band-duenn', -90, 320, 'drift', -3, 1.4], ['nebel-band-duenn', 1180, 160, 'drift2', -8, 1.3],
+  ],
+};
+// Aussehen der übrigen Flüche (render-curse.js): air = Schwebeteilchen (rise px/s, negativ = fällt)
+export const CURSE_FX = {
+  air: {
+    revive: { color: '#9dff9a', count: 36, size: 2.6, rise: 14, sway: 10, alpha: 0.75 },
+    frost: { color: '#7fc8ff', count: 70, size: 2.2, rise: -26, sway: 14, alpha: 0.85 },
+    heat: { color: '#ffb04a', count: 44, size: 2.2, rise: 30, sway: 8, alpha: 0.8 },
+    limit: { color: '#c9a8ff', count: 26, size: 2.8, rise: 8, sway: 18, alpha: 0.7 },
+  },
+  grave: { glow: '#6fe07a', ink: '#2b1a10', bone: '#fff3d2', spark: '#d8ffd0' },
+  ice: { fill: '#bfeaff', edge: '#f4fdff' },
+  heat: { glow: '#ff6a1f', spark: '#ffd23a' },
+};
+// Medaillen je Karte (progress.cursed): 1 Bronze, 2 Silber, 3 Gold; goal = Text der Anzeige und der Ort-Tafel
+export const CURSE_MEDALS = [
+  { name: 'Bronze', goal: 'gewinnen' },
+  { name: 'Silber', goal: 'alle Leben behalten' },
+  { name: 'Gold', goal: 'alle Leben, keine Fähigkeit' },
+];
 // Ab dieser Lebensanzahl (oder weniger) warnt das HUD in Rot.
 export const LOW_LIVES = 3;
 export const MAX_WAVES = 20;
@@ -202,6 +248,18 @@ export const HORDE = {
   warnAhead: 2, // B-317: Ankündigung ab Start der Welle so viele Wellen vor der Sonderwelle
 };
 
+// B-393: Formationen und Resistenzen (Pilot Eiswelt und Vulkan, Werte ungetestet, Spieltest des Menschen).
+// Gilt ab Welle from auf Karten mit horde.formation. squads: gemischte Trupps (rank vorn zuerst), swarm: dichte Schübe
+// je Gegnerart, rearguard: leichte Vorhut, Pause, schwere Nachhut. size = Gegner je Trupp/Schub, gap/pause in Sekunden.
+export const FORMATION = {
+  from: 4,
+  squads: { name: 'Stoßtrupps', size: 9, gap: 0.3, pause: 5 },
+  swarm: { name: 'Schwärme', size: 14, gap: 0.18, pause: 4 },
+  rearguard: { name: 'Vorhut und Nachhut', gap: 0.35, pause: 7 },
+  rank: ['shielded', 'tank', 'beetle', 'grunt', 'skeleton', 'runner', 'ember', 'bat', 'wisp', 'digger', 'wail', 'mage', 'healer'],
+  light: ['grunt', 'runner', 'ember', 'bat'], // Vorhut
+};
+
 // B-317: Tipp je Sonderwelle fürs Banner (tip), sachlich nach den Turmwerten; icon = Gegner-Zeichen der Welle
 const TIP = {
   shields: 'Blitz bricht Schilde, Kanonen schlagen durch.',
@@ -224,15 +282,17 @@ const HEAVY_SUPPLY = [80, 120, 150, 200];
 
 // Eiswelt "Panzerkolonne" (Werte ungetestet, Spieltest des Menschen)
 const ICE_HORDE = {
-  newEnemyScale: { wisp: 0.5 }, // Panzerkäfer wieder dabei, Fledermäuse nicht mehr doppelt
+  newEnemyScale: { wisp: 0.5, wail: 0.5 }, // Panzerkäfer wieder dabei, Fledermäuse nicht mehr doppelt
   normal: {
     factors: { grunt: 0.65, runner: 0.6, shielded: 2.5, tank: 1.05 }, atLeast: { shielded: 4 },
     fill: ['shielded', 'tank'], trim: ['grunt', 'runner'],
   },
   focus: 'shielded',
   supply: HEAVY_SUPPLY, // B-317: Gold-Nachschub vor den Sonderwellen
+  formation: ['squads', 'rearguard', 'swarm'], // B-393: Wechsel je Welle
+  traits: { shielded: { frostproof: true, blastResist: 0.5 }, beetle: { frostproof: true } }, // B-393: blastResist = Anteil weniger Kanonenschaden; Trolle bewusst ohne (schon die stärksten)
   pool: [
-    { home: 7, name: 'Schildwall', icon: 'shielded', tip: TIP.shields, factors: { grunt: 0.25, runner: 0.2, bat: 0.5 }, atLeast: { shielded: 15 }, fill: ['shielded'], trim: ['grunt', 'runner', 'tank'] },
+    { home: 7, name: 'Schildwall', icon: 'shielded', tip: 'Blitz bricht Schilde, dann wirken Kanonen.', factors: { grunt: 0.25, runner: 0.2, bat: 0.5 }, atLeast: { shielded: 15 }, fill: ['shielded'], trim: ['grunt', 'runner', 'tank'] },
     { home: 11, name: 'Käferpanzer', icon: 'beetle', tip: TIP.shells, factors: { grunt: 0.2, runner: 0.2, tank: 0.5 }, atLeast: { beetle: 22 }, fill: ['beetle'], trim: ['grunt', 'runner', 'tank'] },
     {
       home: 14, name: 'Trollmarsch', icon: 'tank', tip: TIP.trolls, factors: { grunt: 0.15, runner: 0.15, tank: 1.6, shielded: 2 },
@@ -257,7 +317,9 @@ const ICE_HORDE = {
 // Vulkan "Glutsturm" (Werte ungetestet, Spieltest des Menschen)
 const VOLCANO_HORDE = {
   focus: 'ember',
-  newEnemyScale: { bat: 0.9 },
+  newEnemyScale: { bat: 0.9, wail: 0.5 },
+  formation: ['swarm', 'squads', 'rearguard'], // B-393
+  traits: { ember: { blastResist: 0.5 }, runner: { frostproof: true } },
   normal: {
     factors: { grunt: 0.65, runner: 1.25, ember: 3, tank: 0.9 }, atLeast: { ember: 5 },
     fill: ['ember', 'runner'], trim: ['grunt', 'tank'],
@@ -268,7 +330,7 @@ const VOLCANO_HORDE = {
     { home: 14, name: 'Lavasturm', icon: 'ember', tip: TIP.embers, factors: { grunt: 0.2, runner: 0.6, tank: 0.8, ember: 6 }, atLeast: { ember: 26 }, fill: ['ember'], trim: ['grunt', 'runner', 'tank'] },
     { home: 18, name: 'Feuerwalze', icon: 'ember', tip: TIP.embers, factors: { grunt: 0.2, runner: 0.45, tank: 0.9, ember: 9 }, atLeast: { ember: 40 }, fill: ['ember'], trim: ['grunt', 'runner', 'tank'] },
     {
-      home: 11, name: 'Eilangriff', icon: 'runner', tip: TIP.runners, factors: { grunt: 0.15, tank: 0.8, ember: 0.5, runner: 1.6 },
+      home: 11, name: 'Eilangriff', icon: 'runner', tip: 'Glutflitzer spüren keinen Frost: Blitz und Pfeile.', factors: { grunt: 0.15, tank: 0.8, ember: 0.5, runner: 1.6 },
       atLeast: { runner: 45 }, fill: ['runner', 'ember', 'tank'], trim: ['grunt', 'tank'],
     },
     {
@@ -368,6 +430,24 @@ const RACE_HORDE = {
   ],
 };
 
+// Karawanenrast (Akt III, B-387): Plünderer der Alten Welt, schnelle Reiter und Riesenträger (Werte ungetestet, Spieltest des Menschen;
+// Gegner der Alten Welt kommen mit B-385, bis dahin die bekannten Typen)
+const CARAVAN_HORDE = {
+  focus: 'skeleton', // Schwerpunkt: Sandskelette (Wächter der Alten Welt); jede Karte hat einen eigenen Schwerpunkt (Test)
+  normal: {
+    factors: { grunt: 0.55, runner: 1.4, tank: 0.85, skeleton: 3 }, atLeast: { skeleton: 6 },
+    fill: ['skeleton', 'runner', 'tank'], trim: ['grunt', 'tank'],
+  },
+  pool: [
+    { home: 7, name: 'Wüstenreiter', icon: 'runner', tip: TIP.runners, factors: { grunt: 0.2, runner: 2, tank: 0.5 }, atLeast: { runner: 34 }, fill: ['runner', 'tank'], trim: ['grunt', 'tank'] },
+    { home: 11, name: 'Sandläufer', icon: 'runner', tip: TIP.runners, factors: { grunt: 0.2, runner: 2.2, tank: 0.6 }, atLeast: { runner: 56 }, fill: ['runner', 'tank'], trim: ['grunt', 'tank'] },
+    { home: 14, name: 'Riesenträger', icon: 'tank', tip: TIP.trolls, factors: { grunt: 0.15, runner: 0.15, tank: 1.6 }, atLeast: { tank: 11 }, fill: ['tank'], trim: ['grunt', 'runner', 'bat'] },
+    { home: 18, name: 'Plünderzug', icon: 'runner', tip: TIP.sprint, factors: { grunt: 0.2, runner: 2, tank: 0.8, beetle: 3 }, atLeast: { runner: 64, beetle: 12 }, fill: ['runner', 'beetle', 'tank'], trim: ['grunt'] },
+    { home: 11, name: 'Schildträger', icon: 'shielded', tip: TIP.shields, factors: { grunt: 0.25, runner: 0.25, tank: 0.6, shielded: 3 }, atLeast: { shielded: 16 }, fill: ['shielded'], trim: ['grunt', 'runner', 'tank'] },
+    { home: 11, name: 'Geierschwarm', icon: 'bat', tip: TIP.flyers, factors: { grunt: 0.25, runner: 0.25, bat: 5 }, atLeast: { bat: 30 }, fill: ['bat', 'tank'], trim: ['grunt', 'runner'] },
+  ],
+};
+
 // Zwergenmine "Trollstollen": Trolle
 const MINE_HORDE = {
   focus: 'tank',
@@ -423,19 +503,19 @@ const MANTA_HORDE = {
 
 // B-292: Karten-Flags (alle optional; Tests laufen über MAPS und lesen sie, eine neue Karte braucht keine Test-Änderung):
 //   noNightmare      kein Albtraum (zählt nicht für Abzeichen, Kosmetik, Albtraum-Tests)
-//   noEndless        nicht im Endlos-Modus
-//   normalWaves      Wellen im Normalmodus, falls weniger als MAX_WAVES (Albtraum und Endlos unberührt)
+//   normalWaves      Wellen im Normalmodus, falls weniger als MAX_WAVES (Albtraum unberührt)
 //   nightmareObstacles  zusätzliche Hindernisse [[spalte, zeile], …] nur im Albtraum-Modus (B-299)
 //   islands          Bauen nur auf Inseln (alles andere Wasser)
 //   tunnels          Stollen im Weg (Gegner im Stollen unsichtbar)
 //   lava, hazards    Lava im Feld bzw. Gefahr (Hai) auf Brückenkacheln
 //   obstacleGroups   benannte Hindernisgruppen (große Bauten der Szene, Weihnachtsdorf), obstacles = Vereinigung plus Einzelne
-//   horde            eigene Horde ab HORDE.from (B-316): focus (Schwerpunkt), newEnemyScale (ersetzt den der Karte, nicht im Endlos-Modus), normal und
+//   horde            eigene Horde ab HORDE.from (B-316): focus (Schwerpunkt), newEnemyScale (ersetzt den der Karte), normal und
 //                    pool (Vorrat an Sonderwellen mit name, home, icon und tip) wie Wellen-Themen (factors, atLeast, fill, trim),
 //                    bosses[n] = Boss-Liste, supply = Gold-Nachschub je Sonderwellen-Platz (B-317)
 //   balanceLike      Karte, deren Skript-Werte in den Balancing-Simulationen mitgelten (z. B. für eine Kopie, tests/balance/sim.js)
 export const MAPS = {
   meadow: {
+    curse: 'fog', // B-394: Fluch im Albtraum (CURSES)
     name: 'Wiese',
     waypoints: [
       [-1, 2],
@@ -464,17 +544,19 @@ export const MAPS = {
     // Burg und Fahnenmast malt die Szene (noCastle); die Palette ist nur Rückfall
     theme: { painted: { scene: 'meadow', noCastle: true } },
     // Mensch 13.12.: erste Karte für neue Spieler - Gegner-Leben mal normalEnemyHp, nur im Normalmodus
-    // (nicht Albtraum, nicht Endlos). Regler für den Spieltest.
+    // (nicht Albtraum). Regler für den Spieltest.
     normalEnemyHp: 0.75,
     // Mensch 13.12.: erste Karte und Tutorial - im Normalmodus nur 12 Wellen (Sieg nach Welle 12, siehe maxWavesFor)
     normalWaves: 12,
   },
   // Eiswelt (B-029, Glatteis): Gegner normal schnell (Mensch 11.12.: kein Tempo-Aufschlag mehr), Kanone und Frost sind schwächer. Modifikatoren (enemySpeed, towerDamage je Typ, slowStrength; enemyHp = Faktor auf Gegner-Leben, B-282) und kühles Farbschema (theme).
   ice: {
+    curse: 'frost',
     name: 'Eiswelt',
     // B-171: Eiswelt-Schwerpunkt Fledermäuse (doppelt), halb so viele Irrlichter, keine Panzerkäfer. Gemessen ohne
     // Fähigkeiten: Pfeil-Mix verliert in Welle 17/18, Kanonen-Mix in Welle 18 (mit allen neuen Gegnern: Pfeil-Mix schon Welle 11).
-    newEnemyScale: { wisp: 0.5, beetle: 0, bat: 2 }, // seit B-316 nur noch Maß für Endlos und das HP-Band der Horde
+    newEnemyScale: { wisp: 0.5, beetle: 0, bat: 2, wail: 0.5 }, // seit B-316 nur noch Maß für das HP-Band der Horde
+    graveMounds: [[2, 12, 'up'], [9, 4, 'right'], [14, 6, 'left']], // B-367: Grabstellen des Totengräbers (gemalt in src/grave-figures.js)
     // B-316 "Panzerkolonne": Schildträger, Trolle, Panzerkäfer (hier wieder dabei), wenig Goblins/Flitzer, Fledermäuse einfach
     horde: ICE_HORDE,
     waypoints: [
@@ -510,6 +592,7 @@ export const MAPS = {
   // wechseln weiter ab. Oben kommt der schnelle Schwarm (Flitzer), unten die schwere Kolonne (Troll, Schildträger,
   // Schamane), damit man auf beiden Seiten unterschiedlich bauen muss.
   fork: {
+    curse: 'limit',
     name: 'Zangenangriff',
     horde: FORK_HORDE, // B-319
     // B-171: Fledermaus und Glutling laufen mit dem schnellen Schwarm oben, Panzerkäfer mit der schweren Kolonne unten.
@@ -530,7 +613,8 @@ export const MAPS = {
     // Pfeil-Mix über beide Wege gewinnt mit 2 bis 8 Leben, nur die obere Seite verteidigt verliert in Welle 13 bis 14.
     // Bei enemySpeed 1,02 verliert auch die Strategie über beide Wege. Nicht ahnungslos ändern.
     modifiers: { towerDamage: { cannon: 0.92 } },
-    newEnemyScale: { ember: 0.6 }, // etwas weniger Glutlinge (Balancing 27.11., Spätphase 16 %)
+    newEnemyScale: { ember: 0.6, wail: 0.5 }, // etwas weniger Glutlinge (Balancing 27.11., Spätphase 16 %)
+    graveMounds: [[2, 2, 'up'], [2, 12, 'up'], [18, 9, 'left']], // B-367: Grabstellen des Totengräbers (gemalt in src/grave-figures.js)
     // Erntefest (Variante B): große Bauten der Szene sperren 56 Kacheln (vorher B-103: Baum, Fels, Baum, Baum) - Ausnahme von
     // "2 bis 4 Hindernisse" (Test B-103: Karten mit obstacleGroups)
     obstacleGroups: FORK_OBSTACLE_GROUPS,
@@ -570,6 +654,7 @@ export const MAPS = {
   // dem Weg. Lava ist nicht bebaubar; Gegner auf Wegkacheln direkt neben Lava nehmen Schaden (LAVA.dps), Türme direkt
   // neben Lava überhitzen und schießen langsamer (LAVA.overheat). Werte per Strategie-Simulation gemessen.
   volcano: {
+    curse: 'heat',
     name: 'Vulkan',
     waypoints: [
       [-1, 11],
@@ -587,7 +672,8 @@ export const MAPS = {
     // Perfektes Spiel (10 von 10 Leben) gelingt mit kühlen Plätzen und dem Scharfschützen als drittem Turm (Test in game.test.js).
     // Nicht ahnungslos ändern.
     modifiers: { enemySpeed: 1.15 },
-    newEnemyScale: { bat: 0.9 }, // etwas weniger Fledermäuse (Balancing 27.11.)
+    newEnemyScale: { bat: 0.9, wail: 0.5 }, // etwas weniger Fledermäuse (Balancing 27.11.)
+    graveMounds: [[2, 11, 'up'], [10, 5, 'left'], [16, 9, 'right']], // B-367: Grabstellen des Totengräbers (gemalt in src/grave-figures.js)
     horde: VOLCANO_HORDE, // B-316 "Glutsturm": viele Glutlinge (frostimmun) und Flitzer, weniger Goblins und Trolle
     lavaRiver: VOLCANO_LAVA_RIVER,
     lavaPools: VOLCANO_LAVA_POOLS,
@@ -619,9 +705,12 @@ export const MAPS = {
   // Pirateninseln (B-289, grauer Weg, nur Testserver; Brief docs/design/briefs/piraten.md): Gebaut wird nur auf drei
   // Inseln, alles andere ist Wasser (nicht bebaubar). Der Weg läuft vom Schiff links über einen Steg auf die Westinsel,
   // über eine Brücke auf die Mittelinsel, über eine zweite Brücke auf die Schatzinsel und rechts hinaus zur Truhe.
-  // Brücken sind Wegkacheln über dem Wasser (wie Wiese/Vulkan). Optik, Albtraum und Endlos folgen später.
+  // Brücken sind Wegkacheln über dem Wasser (wie Wiese/Vulkan). Optik, Albtraum folgt später.
   pirates: {
+    curse: 'revive',
     name: 'Pirateninseln',
+    newEnemyScale: { wail: 0.5 }, // Klagegeist gedämpft (höchstens 1 je Welle), Mensch 19.12.
+    graveMounds: [[2, 3, 'up'], [10, 9, 'left'], [18, 6, 'left']], // B-367: Grabstellen des Totengräbers (gemalt in src/grave-figures.js)
     horde: PIRATE_HORDE, // B-319
     // B-292: Balancing-Ausnahme (B-289, Mensch 05.12.): Balancing am Ende, bis dahin nicht in diesen Strategie-Simulationen
     waypoints: [[-1, 3], [4, 3], [4, 6], [2, 6], [2, 10], [10, 10], [10, 7], [16, 7], [16, 11], [18, 11], [18, 3], [20, 3]],
@@ -639,7 +728,7 @@ export const MAPS = {
     // seed: Start der Zufallsquelle, wenn createGame keinen seed bekommt. snapDelay: s vom Sprung bis zum Zuschnappen
     // (dann ist der Gegner weg). Der Strudel bleibt reine Optik.
     hazards: [{ kind: 'shark', tile: [8, 11], bridge: [[7, 10], [8, 10]], minInterval: 12, maxInterval: 28, seed: 289, snapDelay: 0.25 }, { kind: 'whirl', tile: [13, 5] }],
-    noEndless: true,
+    nightmareObstacles: [[5, 8], [11, 12], [15, 4], [15, 12]], // B-333 Akt II (Mensch 14.12. freigegeben): Geisterwrack, Grabstein, Irrlichtfels, Anker; nur Albtraum
     // gemalte Optik: fertige Szene-SVG (src/scenes/pirates-scene.js) statt gebauter Szene; Rückfall beim Laden: Wiesen-Palette
     theme: { painted: { scene: 'pirates' } },
   },
@@ -649,6 +738,7 @@ export const MAPS = {
   // Schnee-Palette der Eiswelt, Skins und Szene kommen später.
   xmas: {
     name: 'Weihnachtsdorf',
+    newEnemyScale: { wail: 0.5 }, // Klagegeist gedämpft (höchstens 1 je Welle), Mensch 19.12.
     horde: XMAS_HORDE, // B-319
     // Mensch 08.12.: Tempo 0,7 (bei 1,0 bis 0,8 verlieren alle Skripte vor Welle 20; bei 0,7 schafft goldSearch Welle 20 ohne Verlust)
     modifiers: { enemySpeed: 0.7 },
@@ -662,13 +752,13 @@ export const MAPS = {
     obstacleReason: 'Hier steht ein Fels oder liegt ein Geschenkestapel',
     flagTiles: [[0, 0], [0, 9]], // Wellenfahnen an beiden Eingängen (Test: flagTilesOf)
     noNightmare: true,
-    noEndless: true,
     // B-303b: gemalte Szene V4 "Tannennacht im Lichterschein" (src/scenes/xmas-scene.js, Bewegung painted-weihnacht.js); ICE_PAINTED nur Rückfall (Weg, Fels)
     theme: { painted: { ...ICE_PAINTED, scene: 'xmas', ground: ['#1f352a', '#17271f', '#101c16'] } }, // Rückfall: Nachtboden (Mondmoos, Nachtboden, Tannenschwarz)
   },
   // Nachtfriedhof (B-211): Schlangenweg links oben -> rechts unten, zwei Friedhöfe schicken Skelett-Trupps über
   // kurze Nebenwege in den Hauptweg (B-210). Optik: B-246 (Gräberallee, Moorpfad), gezeichnet in src/painted-graveyard.js.
   graveyard: {
+    curse: 'revive',
     name: 'Nachtfriedhof',
     horde: GRAVEYARD_HORDE, // B-319
     waypoints: [[-1, 1], [9, 1], [9, 4], [3, 4], [3, 11], [10, 11], [10, 8], [16, 8], [16, 12], [20, 12]],
@@ -679,7 +769,7 @@ export const MAPS = {
     obstacles: [[6, 7], [13, 11], [18, 4]],
     obstacleReason: 'Hier steht eine Kapelle, ein Baum oder ein Fels', // (18,4) Kapelle, (6,7) kahler Baum, (13,11) Fels
     // B-213: Grabhügel des Totengräbers [Spalte, Zeile, Seite]: liegen auf Wegkacheln, Hügel zur Seite 'up'/'down'/'left'/'right'
-    graveMounds: [[6, 1, 'up'], [3, 7, 'left'], [13, 8, 'up']],
+    graveMounds: [[2, 1, 'up'], [3, 7, 'left'], [13, 8, 'up']],
     excludeEnemies: ['ember', 'bat'], // B-215: keine Glutlinge und Fledermäuse (Plätze entfallen; auch keine Albtraum-Fledermäuse der Nekromantin)
     flagTiles: [[0, 2]], // Wellenfahne unter dem Eingang (wie Zwei Fronten oben; Vorlage nannte [0,0]) (Test: flagTilesOf)
     // B-246: Variante B "Gräberallee, Moorpfad" (Bauvorlage Karte-Nachtfriedhof-B, Tokens map-graveyard-*): nasser Moorweg
@@ -711,7 +801,9 @@ export const MAPS = {
   // (Zeile 2 rein, Zeile 11 raus). Schlichte Optik wie die Wiese ohne Fluss/See; Asphalt, Rand-Deko und Bewegung folgen
   // (B-267 bis B-269). Albtraum seit B-277 mit den normalen NIGHTMARE-Regeln (Nachtfärbung in src/nm-maps/race.js).
   race: {
+    curse: 'limit',
     name: 'Grand-Prix-Ring',
+    newEnemyScale: { wail: 0.5 }, // Klagegeist gedämpft (höchstens 1 je Welle), Mensch 19.12.
     horde: RACE_HORDE, // B-319
     waypoints: [[-1, 2], [5, 2], [5, 5], [11, 5], [11, 2], [17, 2], [17, 10], [12, 10], [12, 8], [6, 8], [6, 11], [-1, 11]],
     obstacles: [[18, 1], [11, 11]], // außen an den Kurven (17,2) und (12,10)
@@ -720,7 +812,6 @@ export const MAPS = {
     gravel: [[4, 1], [5, 1], [16, 1], [17, 1], [6, 2], [18, 2], [6, 3], [18, 3], [18, 4], [18, 9], [11, 10], [18, 10],
       [12, 11], [13, 11], [15, 11], [16, 11], [17, 11]],
     flagTiles: [[0, 0]], // Wellenfahne über dem Eingang (flagAt: oben und unten je 1 Kachel, Gleichstand -> oben; Vorlage nannte [0,3]) (Test: flagTilesOf)
-    noEndless: true, // vorerst nicht im Endlos-Modus (Mensch, 30.11.)
     // Rennstrecke: Gegner rasen. 1.3 kostet goldSearch Leben (4 bzw. 2), 1.25 gewinnt ohne Verlust (Messung 30.11., Mensch)
     modifiers: { enemySpeed: 1.25 },
     // B-281 (Spieltest Mensch 04.12.: Albtraum leicht, nur Welle 20 schwer): im Albtraum Flitzer, Fledermäuse und Irrlichter in Welle 1–18 mal factor
@@ -767,7 +858,11 @@ export const MAPS = {
   // (Ausgang) sind Weg (gesperrt), die Kacheln dazwischen bebaubar, außer ein sichtbares Wegstück liegt darüber.
   // Gegner dort sind unsichtbar und nicht treffbar (game.js inTunnel).
   mine: {
+    curse: 'frost',
     name: 'Zwergenmine',
+    newEnemyScale: { wail: 0.5 }, // Klagegeist gedämpft (höchstens 1 je Welle), Mensch 19.12.
+    graveMounds: [[9, 1, 'left'], [4, 5, 'left'], [16, 9, 'right']], // B-367: Grabstellen des Totengräbers (gemalt in src/grave-figures.js)
+    lanes: { digger: 0 }, // B-367: Totengräber nur auf dem Hauptweg, dort liegen alle drei Grabstellen (rechte Senkrechte fehlt auf dem Zweitweg)
     horde: MINE_HORDE, // B-319
     waypoints: [[9, -1], [9, 3], [4, 3], [4, 7], [9, 7], [16, 7], [16, 11], [20, 11]],
     tunnels: [[4, 5]], // Ast zur Burg rechts: (9,7) -> (16,7)
@@ -786,7 +881,6 @@ export const MAPS = {
       [5, 12], [6, 12], [7, 12], [8, 12], [9, 12], [10, 12]],
     obstacleReason: 'Hier steht der Berg',
     flagTiles: [], // Wellenanzeige als Bronzegong im oberen Rand (theme.painted.gong), keine Fahnen-Kachel im Feld
-    noEndless: true,
     modifiers: { enemySpeed: 0.8, enemyHp: 0.8 }, // Spieltest Mensch 04.12.: bei 0.65 sterben Gegner vor den Stollen; 0.8 Leben, 0.8 Tempo
     // B-282: Variante 2 "Canyon" (Bauvorlage Karte-Bergwerk, Tokens map-mine-*, wood-*): Gleisweg, Berg mit Gipfeln,
     // Zwergengesicht-Stollentore, Zwergensiedlung mit zwei Festungen im Rand (gezeichnet in src/painted-mine.js).
@@ -827,9 +921,11 @@ export const MAPS = {
   // in zwei getrennte Landwege zu zwei Stadttoren am rechten Rand über. Im Wasser sind Gegner nur für Türme ab
   // Türme mit hitsWater (nur Kanone) Ziel, Meteor und Kälteschock treffen sie nicht (boatWater, game.js inBoatWater).
   // landings: Schübe kommen paarweise in zufälliger Reihenfolge auf beiden Stegen, plus Zeitversatz bis jitter Sekunden
-  // (aus seed und Welle, planLandings). Optik, Musik, Regal-Eintrag, Albtraum und Endlos folgen (Teil B).
+  // (aus seed und Welle, planLandings). Optik, Musik, Regal-Eintrag, Albtraum folgt (Teil B).
   coast: {
+    curse: 'fog',
     name: 'Küstenwache',
+    newEnemyScale: { wail: 0.5 }, // Klagegeist gedämpft (höchstens 1 je Welle), Mensch 19.12.
     horde: COAST_HORDE, // B-319
     // Hinweis im Spiel (main.js applyMapHints): steht an der Kanone im Bauring und erscheint beim Kartenstart
     towerHint: { cannon: 'Trifft als einziger Turm Boote im Wasser, mit 20 % mehr Schaden.' },
@@ -854,7 +950,6 @@ export const MAPS = {
     landings: { seed: 298, jitter: 3 },
     nightmareObstacles: [[9, 5], [5, 9], [13, 10], [9, 12]], // B-299 Geisterflotte (Mensch 06.12. freigegeben): Geisterwrack, Grabstein, Anker, Irrlichtfels; nur Albtraum, nie auf Weg, Wasserweg oder Steg
     nightmareSpeed: 1.27, // B-299 (Mensch 06.12.: Albtraum "etwas schneller", ca. 0,7): Gegner-Tempo mal 1,27 (0,55 -> ca. 0,70); nur Albtraum
-    noEndless: true,
     // Startwert (Messung 06.12., dt 1/30): Fast die Hälfte des Wegs ist Wasser, dort trifft nur die Kanone, deshalb viel langsamer
     // als Zwei Fronten (0,9). Bei 0,6 gewinnt goldSearch (normal) ohne Lebensverlust, das einfache perfectRun verliert 8 Leben;
     // bei 0,5 gewinnt der Aufrüst-Test ohne Fähigkeiten mit vollen Leben (zu leicht); 0,55 erfüllt alle Balancing-Tests.
@@ -865,7 +960,9 @@ export const MAPS = {
   // Lange Startgerade mit Boxengasse (darunter Lagune, später mit Manta-Dach), enge Haarnadel, zwei Schikanen;
   // das Kiesbett liegt auf den stärksten Turmplätzen und ist hier bebaubar (gravelBuildable, Mensch 13.12.).
   manta: {
+    curse: 'heat',
     name: 'Manta Bay',
+    newEnemyScale: { wail: 0.5 }, // Klagegeist gedämpft (höchstens 1 je Welle), Mensch 19.12.
     horde: MANTA_HORDE, // B-319
     waypoints: [[-1, 8], [7, 8], [7, 1], [9, 1], [9, 8], [12, 8], [12, 7], [14, 7], [14, 8], [16, 8], [16, 4], [17, 4], [17, -1]],
     pit: MANTA_PIT,
@@ -874,12 +971,60 @@ export const MAPS = {
     obstacleReason: 'Hier ist kein Platz (Tribüne, Palmen, Felsen, Fahrerlager oder Boxengasse)',
     gravel: [[7, 0], [8, 0], [9, 0], [6, 1], [6, 2], [10, 2], [8, 7], [17, 7], [8, 8], [17, 8], [9, 9], [15, 9], [16, 9]],
     water: [[1, 0], [2, 0], [3, 0], [4, 0], [0, 11], [1, 11], [2, 11], [3, 11], [4, 11], [5, 11], [6, 11], [0, 12], [1, 12], [2, 12], [3, 12], [4, 12], [5, 12], [6, 12], [7, 12], [0, 13], [1, 13], [2, 13], [3, 13], [4, 13], [5, 13], [6, 13], [7, 13]],
-    noEndless: true,
     modifiers: { enemySpeed: 1.25 }, // wie der Grand-Prix-Ring
     greyPath: '#5a5e68', // Weg asphaltgrau, bis das gemalte Bild geladen ist
     gravelBuildable: true, // Kiesbett ist nur Optik, Türme dürfen darauf
     flagTiles: [[0, 9]], // Wellenfahne unter dem Eingang (liegt in der Boxengasse)
   },
+  caravan: {
+    name: 'Karawanenrast',
+    waypoints: [[-1, 12], [3, 12], [3, 2], [7, 2], [7, 9], [12, 9], [12, 4], [17, 4], [17, 14]],
+    obstacles: [
+      [9, 11], [10, 11], [11, 11], [9, 12], [10, 12], // Oase
+      [13, 7], [14, 6], [14, 7], [15, 6], [15, 7], [13, 8], [14, 8], [15, 8], [16, 8], // Steinhand
+      [14, 5], [15, 5], // Fingerspitzen der Steinhand (Mensch 20.12.)
+      [13, 6], [16, 6], [16, 7], // Steinhand, größer (Entwurf Runde 2)
+      [14, 9], [15, 9], [14, 10], [15, 10], [15, 11], // Unterarm der Steinhand
+      [5, 7], [6, 7], [5, 8], [6, 8], // Riesenkrug
+      [18, 1], [19, 1], [18, 2], [19, 2], // Krebspanzer
+      [18, 12], [19, 12], [18, 13], [19, 13], // gestürzte Riesensäule
+      [9, 1], [10, 1], [9, 2], [10, 2], // Händlerzelt
+      [0, 9], [1, 9], [0, 10], [1, 10], // Riesentreppe
+      [0, 5], [1, 5], [0, 6], [1, 6], // Karawanenlager
+      [5, 4], [5, 5], // Felsbogen
+      [19, 8], [19, 9], // Obelisk
+    ],
+    obstacleReason: 'Hier steht ein Fels, ein Zelt oder ein Bau der Riesen (Oase, Steinhand, Obelisk)',
+    world: 'alte-welt', // gehört nicht zum Lindenreich: kein Kapitel, nicht in WORLD_ROUTE (OLD_WORLD_ROUTE)
+    horde: CARAVAN_HORDE, // B-387 (Werte ungetestet)
+    newEnemyScale: { wail: 0.5 }, // höchstens ein Klagegeist je Welle wie auf den anderen neuen Karten
+    lanterns: [[4, 10], [6, 4], [8, 7], [11, 8], [13, 3], [18, 10]],
+    lanternRadius: 2,
+    flagTiles: [[0, 13]], // Wellenfahne unter dem Eingang ragt über die Kachel ins Feld: nicht bebaubar (Test: flagTilesOf)
+    // B-387: gemalte Szene src/scenes/caravan-scene.js (Boden, Weg, Bauten, Laternenpfosten), Bewegung src/painted-caravan.js;
+    // die Palette hier ist nur Rückfall
+    theme: {
+      painted: {
+        scene: 'caravan', noCastle: true, flagSide: 'below', // Fahne unter dem Eingang, oben steht die Riesentreppe
+        ground: ['#f5b565', '#e8954d', '#c9733a'], mottle: [0.07, 0.04, 0.04], mottleOpacity: 0.6, lit: [1, 0.88, 0.58], litOpacity: 0.16,
+        sun: ['#ffe08a', '#ffb070'], grainOpacity: 0.14,
+        path: ['#46261a', '#64361f', '#80452a', '#985734', '#b57648'], pathDots: ['#b57648', '#46261a'],
+        dotKind: 'stone', dots: ['#c9733a', '#f5b565', '#b57648'], dotChance: 0.2,
+        pineShare: 0, leafy: 'bare', pine: ['#5d8a3a', '#3f6a30', '#8fb04a', '#5d8a3a'], trunk: ['#80452a', '#46261a'], fruit: null,
+        rock: ['#d98a58', '#f2b887'], cliff: ['#d98a58', '#f2b887', '#9c5a62', '#7a4472', '#46261a'],
+        stone: ['#f6e8cd', '#c7ad88', '#a78a86'], bridge: ['#c7ad88', '#a78a86', '#7a5f66', '#46261a'],
+      },
+    },
+    noNightmare: true,
+  },
+};
+// Probestrecken zum Spielen: nur die Testseite hängt sie an MAPS (kein Menü, keine Weltkarte, kein Fortschritt). Zurzeit leer:
+// die Karawanenrast ist seit B-387 live (MAPS.caravan, erster Ort der Alten Welt).
+// B-386 Karawanenrast (Akt III, grauer Weg): Weg aus docs/design/nacht/2026-12-20/karawanenrast/weg.json. Hindernisse: Oase (9..11,11..12),
+// Karawanenlager, Felsbogen, Obelisk und statt des Sphinxkopfes eine Steinhand (Handfläche unten, Finger nach oben, Daumen rechts).
+// lanterns: Laternen-Positionen am Weg (nur Markierung, Radius lanternRadius Kacheln; Schattenläufer B-385 später), nicht bebaubar.
+export const GREY_LANTERN = { color: '#ffe27a', line: '#6b5a48', dash: [6, 5], width: 2, alpha: 0.9 }; // Laternen auf grauen Teststrecken
+export const DRAFT_MAPS = {
 };
 // B-282: Tunnel. warnTime = Sekunden vor dem Austritt, ab denen der Ausgang den Gegner ankündigt (tunnelExitWarnings).
 export const TUNNEL = { warnTime: 0.6 };
@@ -930,38 +1075,77 @@ export const PIRATE_MOTION = {
     splashSpeed: [60, 140], splashLife: [0.3, 0.5], splashSpread: 24, splashGap: 8 }, // Streuung bzw. Abstand still (px)
   whirl: { anchor: [590, 271.6], eyes: [[-6.8, -4.4], [6.8, -4.4]], spin: 6 },
   curl: { swing: 4, period: 3.2, phases: [0, -1.1, -2.2] },
-  // B-291 Albtraum „Eisige Nordsee“ (Bauvorlage Karte-Pirateninseln-Albtraum.md, figures.json): Orca statt Hai (Anker,
-  // Wippen, Biss wie shark), Fontäne spout alle period s, Schlüssel [Anteil, Deckkraft, Maßstab x, Maßstab y] um origin
-  // (Figur-px), danach unsichtbar. Polarlicht: Spiegelung im Wasser (aurora) und Saum oben (sky) pendeln je period s pro
-  // Richtung (Sinus) zwischen alpha[0] ohne Versatz und alpha[1] mit Versatz shift (Rahmen-px); still: Deckkraft bei
-  // reduced motion; rasterScale: Auflösung des einmal gerasterten Spiegelungsbilds (Geräte-px je Rahmen-px).
-  // Schnee: Ebene i fällt in periods[i] s um drift (Rahmen-px), umlaufend im Rahmen wrap [x0, y0, Breite, Höhe].
+  // B-333 Albtraum „Die Nacht der Entführung“ (Bauvorlage Karte-Pirateninseln-Akt2.md, piraten-akt2-motion.json):
+  // Knochenhai statt Hai (Anker, Wippen, Biss wie shark), Geisterhauch spout alle period s, Schlüssel [Anteil, Deckkraft,
+  // Maßstab x, Maßstab y] um origin (Figur-px), danach unsichtbar. Die übrigen Figuren bewegen sich nach COAST_MOTION.
   nm: {
     spout: { period: 3.4, origin: [6, -8], keys: [[0, 0, 0.3, 0.3], [0.1, 1, 1, 1], [0.35, 0, 1.2, 1.3]] },
-    aurora: { period: 9, alpha: [0.5, 1], shift: [-26, 4], rasterScale: 2 },
-    sky: { period: 7, alpha: [0.55, 1], shift: [30, 0] },
-    stillAlpha: 0.75,
-    edgeFade: 160, // Polarlicht-Ebenen links und rechts über so viele Rahmen-px ausblenden (keine Kante am Szenenrand)
-    // Wellenfahne Nordsee (flag.svg) statt der Standard-Fahne: Fuß (Rahmen-px), Tuch cloth weht um pivot (Figur-px), Maßstab
-    // x/y pendelt je period s pro Richtung von 1 zu scale; Wellenzahl number [x, Grundlinie y, Schriftgröße] in Figur-px
-    flag: { foot: [70, 128], pivot: [2, -32], period: 1.2, scale: [0.9, 1.08], number: [15, -25, 18] },
-    snow: { periods: [14, 20], drift: [30, 680], wrap: [-190, -10, 1280, 680] },
+    // Zerfetzte Fahne statt der Standard-Fahne: Fuß (Rahmen-px), Tuch cloth weht um pivot (Figur-px), Maßstab x/y pendelt je
+    // period s pro Richtung von 1 zu scale; Wellenzahl number [x, Grundlinie y, Schriftgröße] in Figur-px
+    flag: { foot: [70, 128], pivot: [2, -32], period: 1.2, scale: [0.9, 1.08], number: [15, -25, 16] },
+  },
+};
+// Karawanenrast (B-387, Bauvorlage Karte-Karawanenrast.md, karawanenrast-motion.json): Bewegung über der gemalten Szene
+// (src/painted-caravan.js), nur Optik. Rahmen-px, Zeiten in s, Winkel in Grad; Pivot = Figur-px (Ursprung = Fuß).
+// wedel: Palmen schwingen +-deg; flackern: Feuer skaliert sx/sy; laterne: Lampen pendeln (Aufhängung = Ursprung);
+// wimpel: Maßstab x und Scherung; kamel: kopf/schwanz (Teile je Figur) drehen um den Pivot, Kopf hebt sich um dy;
+// glanz, funkeln: Deckkraft (funkeln auch Maßstab); dunst: Versatz dx, Deckkraft, Breite. sand: Sandtreiben (Canvas), zwei
+// Tiefen (Körner), Richtung dir Grad (zeigt nach rechts oben).
+// Handy (compact) und reduced motion: kein Sandtreiben; reduced: Figuren in Grundstellung, Sterne und Dunst aus.
+export const CARAVAN_MOTION = {
+  wedel: { deg: 1.6, period: 4.2 },
+  flackern: { sy: 1.14, sx: 0.9, period: 0.5 },
+  laterne: { deg: 3, period: 3.4 },
+  wimpel: { sx: 0.86, skew: 3, period: 1.3, pivot: [0, -22] },
+  kamel: {
+    kopf: { dy: -0.9, deg: [-1, 1.5], period: 1.1, pivot: { 'kamel-ruht': [18, -20], 'kamel-steht': [20, -35] } },
+    schwanz: { deg: [-5, 9], period: 2.4, pivot: { 'kamel-ruht': [-26, -8], 'kamel-steht': [-27, -31] } },
+  },
+  glanz: { alpha: [0.1, 1], period: 3 },
+  funkeln: { alpha: [0.25, 1], scale: [0.7, 1.15], period: 2.4 },
+  dunst: { dx: 14, alpha: [0.2, 0.55], scaleX: 1.5, period: 8 },
+  lightAlpha: 0.28, // Lichtkreise der Laternen sehr dezent (Mensch 21.12.: störten die Sicht)
+  // Sandsturm (Mensch 21.12.): alle period s zieht er ab start s für length s durch (sanft ein und aus, sin²): Nebel haze-fach
+  // dichter, Körner dichter, schneller (drift) und mit Schweif, dazu ein warmer Schleier tint (Deckkraft) über dem Bild
+  storm: {
+    period: 50, start: 10, length: 16, haze: 2.6, grains: 0.55, drift: 2.2, trail: 2.5, tint: 0.24, tintColor: '226, 150, 84',
+    // Feinsand: im Sturm kommen viele winzige Körner dazu (Anzahl wächst mit der Stärke), fast waagerecht und sehr schnell;
+    // Sandschwaden: breite, flache, schnelle Nebelbänder fegen durchs Bild (n, Radius, Tempo px/s, Deckkraft)
+    fine: { n: 900, size: [0.5, 1.1], speed: 340, dir: -14, wobble: 16, alpha: 0.75, color: '#ffdca0' },
+    sheets: { n: 7, radius: [320, 520], flat: 0.22, speed: 220, alpha: 0.34 },
+  },
+  // Aufklaren (Mensch 21.12.): nach dem Sturm (start s, alle period s, length s lang, sanft ein und aus) lichtet sich der Dunst
+  // um amount (Anteil): Schleier und Nebelschwaden werden dünn, die Wüste ist kurz klar zu sehen
+  clear: { period: 50, start: 36, length: 12, amount: 0.85 },
+  // Sandnebel: weiche Schwaden (Radius px, Höhe als Anteil), treiben mit dem Wind und atmen mit den Böen (gust von sand)
+  haze: {
+    n: 20, radius: [150, 300], flat: 0.5, speed: 14, alpha: 0.3, color: '255, 226, 168',
+    // dauerhafter Dunstschleier (Wüstenluft, Mensch 21.12.): oben (Ferne) dichter als unten, auch auf dem Handy und bei reduced motion
+    veil: { top: 0.2, bottom: 0.05, color: '255, 222, 170' },
+  },
+  sand: {
+    // Körner (kleine Punkte, kein Strich) treiben mit dem Wind nach rechts oben, wackeln leicht und werden von Böen
+    // (gust: Periode s, wandert über die Breite) dichter und dünner. size = Radius px, wobble = Querschwingung px
+    dir: -30, gust: 7,
+    layers: [
+      { n: 220, size: [0.45, 0.9], speed: 40, alpha: 0.5, wobble: 5, color: '#ffe3a8' },
+      { n: 110, size: [0.7, 1.3], speed: 75, alpha: 0.6, wobble: 8, color: '#fff0c8' },
+      { n: 40, size: [1.0, 1.8], speed: 120, alpha: 0.5, wobble: 10, color: '#f5b565' },
+    ],
   },
 };
 export const DEFAULT_MAP_ID = 'meadow';
 
-// Letzte Welle eines Spiels: im Normalmodus MAPS.<id>.normalWaves, sonst (auch Albtraum, Endlos) MAX_WAVES.
+// Letzte Welle eines Spiels: im Normalmodus MAPS.<id>.normalWaves, sonst (auch Albtraum) MAX_WAVES.
 export function maxWavesFor(mapId, mode = 'normal') {
-  return (mode === 'normal' && MAPS[mapId]?.normalWaves) || MAX_WAVES;
+  return ((mode === 'normal' || !NIGHTMARE.active) && MAPS[mapId]?.normalWaves) || MAX_WAVES; // B-394: Akt II wie Akt I
 }
 
 // B-093: Fortschritt im localStorage (Schlüssel mit Version, damit spätere Formate sauber neu beginnen).
 export const PROGRESS_KEY = 'td-progress-v1';
-// B-234: laufender Endlos-Lauf je Karte ({ [mapId]: snapshot }), siehe src/endless-save.js
-export const ENDLESS_SAVE_KEY = 'td-endless-v1';
-// Sterne bei Sieg: Stern i gibt es, wenn der Anteil übriger Leben (an START_LIVES) mindestens STAR_LIVES_SHARE[i] ist.
-// 1 Stern: gewonnen; 2 Sterne: mindestens die Hälfte übrig; 3 Sterne: keine Leben verloren. Niederlage: 0 Sterne.
-export const STAR_LIVES_SHARE = [0, 0.5, 1];
+// B-394: Ein Sieg gibt einen Haken. Gespeichert wird er weiter im Feld stars der Karte (> 0 = gewonnen);
+// alte Spielstände tragen dort noch 1 bis 3 Sterne, dieser Höchstwert begrenzt sie beim Laden.
+export const OLD_STARS_MAX = 3;
 
 // ---------- Testseite (test.html bzw. index.html?test) ----------
 // Nur für manuelles Testen: Gold-Vorrat bei „Unbegrenztes Gold“ und wählbare Spieltempos.
@@ -996,6 +1180,10 @@ export const TOWER_TYPES = {
       name: 'Königsjäger', multiTargets: 3, extraDamage: 0.6,
       net: { every: 4, flyerGround: 3, wispNoDodge: 3, emberHold: 1, bossSlow: 0.5, bossSlowDuration: 1, projectileSpeed: 16 },
     },
+    // B-362 Pfad B "Giftmeister": Einzelziel (kein Mehrfachschuss, kein Netz), special ersetzt das Gift des Grundturms:
+    // Gift ist die Hauptwirkung: je Dosis flatPerSec (fester Sockel, HP/s) plus pctPerSec (Anteil der max. HP je Sekunde, Index = Stufe - 1), duration s Nachticken, bis maxStacks Dosen, spreadOnDeath = Anteil der Dosen, den ein am Gift Gestorbener an Gegner im Umkreis (splash) weitergibt;
+    // Bosse nur bossPctFactor, je Gegner höchstens maxTickShare der max. HP je Sekunde; damageFactor mehr Pfeilschaden.
+    branches: { b: { name: 'Giftmeister', damageFactor: 1.1, special: { poison: { flatPerSec: [2, 3, 4], pctPerSec: [0.006, 0.009, 0.015], spreadOnDeath: 0.35, splash: 1, duration: 6, maxStacks: 6, bossPctFactor: 0.1, maxTickShare: 0.025 } } } },
   },
   cannon: {
     name: 'Kanone',
@@ -1016,6 +1204,8 @@ export const TOWER_TYPES = {
     // B-176 Stufe 3 "Mörserfestung", Brandfläche: die Explosion hinterlässt burnDuration Sekunden brennenden Boden
     // (Radius = Splash), Schaden je Sekunde burnShare (Anteil des Treffers); zählt nicht als Treffer gegen die Schale.
     master: { name: 'Mörserfestung', burnDuration: 2, burnShare: 0.15 },
+    // B-362 Pfad B "Belagerungskanone": damageFactor (mal Stufe-3-Schaden), kleinerer Splash (Kacheln), stärkerer Rückstoß, kein Brandboden.
+    branches: { b: { name: 'Belagerungskanone', damageFactor: 2, splash: 0.9, special: { knockback: 1, bossKnockbackFactor: 0.5, knockbackCooldown: 6 } } },
   },
   frost: {
     name: 'Frostturm',
@@ -1035,6 +1225,10 @@ export const TOWER_TYPES = {
     // B-176 Stufe 3 "Eiszitadelle", Eisboden: am Treffpunkt iceDuration Sekunden eine Eisfläche (Radius iceRadius Kacheln),
     // die Bodengegner darauf wie der Frost verlangsamt; die Wirkung hält iceLinger Sekunden nach (nicht Glutling/Flieger).
     master: { name: 'Eiszitadelle', iceDuration: 3, iceRadius: 0.8, iceLinger: 0.25 },
+    // B-362 Pfad B "Gletscherherz": Einzelziel statt Fläche, kein Eisboden; special ersetzt die Werte des Grundturms
+    // (friert jeden freezeEvery-ten Treffer für freezeDuration Sekunden ein, Boss bleibt immun), damageFactor mehr Schaden;
+    // freezeRadius (Kacheln): beim Einfrieren auch andere Bodengegner im Radius um das Ziel (kein Boss, Flieger, Glutling).
+    branches: { b: { name: 'Gletscherherz', damageFactor: 1.5, special: { freezeEvery: 4, freezeDuration: 1.2, freezeRadius: 0.9 } } },
   },
   sniper: {
     name: 'Scharfschütze',
@@ -1051,6 +1245,9 @@ export const TOWER_TYPES = {
     special: { bonusMinHp: 300, bonusDamage: 1.5, ignoreArmor: true },
     // B-176 Stufe 3 "Falkenauge", Markieren: das getroffene Ziel nimmt markDuration Sekunden lang markBonus (Anteil) mehr Schaden von allen Türmen.
     master: { name: 'Falkenauge', markDuration: 3, markBonus: 0.25 },
+    // B-362 Pfad B "Laserlanze": Laser durch das Ziel, trifft alle Gegner in der Linie vor und hinter dem Ziel
+    // (ab Turm gemessen bis pierceLength Kacheln, Breite pierceWidth, höchstens pierce Treffer); jeder nimmt pierceShare des Schadens, kein Markieren.
+    branches: { b: { name: 'Laserlanze', damageFactor: 0.8, pierce: 99, pierceLength: 8, pierceWidth: 0.5, pierceShare: 1 } },
   },
   lightning: {
     name: 'Blitzturm',
@@ -1081,6 +1278,9 @@ export const TOWER_TYPES = {
     // zermürbt Bosse und Trolle, wird mit sinkenden HP schwächer (kein Bosskiller). Kettensprünge ohne Überladung.
     master: { name: 'Sturmspule', stormEvery: 2.5, stormRadius: 1.2, stormDamage: 2, protectWeight: 3, levelDamage: 2, chainFalloff: 0.93,
       overload: 0.002 },
+    // B-362 Pfad B "Kettenblitz": längere und breitere Kette (chainCount/chainRange ersetzen den Grundturm), Schaden levelDamage (Pfad A: 2)
+    // statt Stufe-3-Faktor; kein Gewitter, keine Überladung.
+    branches: { b: { name: 'Kettenblitz', levelDamage: 1.6, chainCount: 8, chainRange: 2.4, chainFalloff: 0.9, overload: 0.0012 } },
   },
 };
 
@@ -1117,6 +1317,26 @@ const MASTER_TEXTS = {
   sniper: (m) => `${m.name}, Markieren: Das Ziel nimmt ${num(m.markDuration)} s lang ${pct(m.markBonus)} mehr Schaden von allen Türmen.`,
   lightning: (m) => `${m.name}, Gewitter: Alle ${num(m.stormEvery)} s schlägt ein Blitz bevorzugt bei geschützten Gegnern und Zauberern ein und bricht Schutz im Umkreis (${pct(m.stormDamage)} des Turmschadens im Umkreis von ${num(m.stormRadius)} Kacheln, auch Flieger). Die Kette verliert je Sprung nur ${pct(1 - m.chainFalloff)}. Überladung: Das erste Ziel verliert zusätzlich ${num(m.overload * 100)} % seiner aktuellen HP.`,
 };
+// B-362: Pfad B je Turm (branches.b.text/short), ebenfalls aus den Werten gebaut.
+const BRANCH_TEXTS = {
+  arrow: (b) => `${b.name}, Einzelziel: nur ein Ziel, dafür ${pct(b.damageFactor - 1)} mehr Pfeilschaden und bis zu ${b.special.poison.maxStacks} Giftdosen (Stufe 3: ${num(b.special.poison.pctPerSec[2] * 100)} % der max. HP je Sekunde und Dosis, ${num(b.special.poison.duration)} s lang; Bosse nur ${pct(b.special.poison.bossPctFactor)}); das Gift (Hauptwirkung) springt auf Gegner im Umkreis von ${num(b.special.poison.splash)} Kacheln um das Ziel und geht beim Tod zu ${pct(b.special.poison.spreadOnDeath)} der Dosen auf Nachbarn über; kein Mehrfachschuss, kein Fangnetz.`,
+  cannon: (b) => `${b.name}, Einzelziel: ${pct(b.damageFactor - 1)} mehr Schaden, Rückstoß ${num(b.special.knockback)} Kacheln, dafür kleinerer Splash (${num(b.splash)} Kacheln) und kein Brandboden.`,
+  sniper: (b) => `${b.name}: Ein Laser trifft alle Gegner in der Schusslinie, mit ${pct(1 - b.damageFactor)} weniger Schaden (bis ${num(b.pierceLength)} Kacheln), dafür kein Markieren.`,
+  lightning: (b) => `${b.name}: Die Kette (${num(b.levelDamage)}-facher Stufe-3-Schaden) springt auf bis zu ${b.chainCount} weitere Gegner im Umkreis von ${num(b.chainRange)} Kacheln, dafür kein Gewitter. Überladung: Das erste Ziel verliert zusätzlich ${num(b.overload * 100)} % seiner aktuellen HP.`,
+  frost: (b) => `${b.name}: Jeder ${b.special.freezeEvery}. Treffer friert ${num(b.special.freezeDuration)} s ein, auch Bodengegner im Umkreis von ${num(b.special.freezeRadius)} Kacheln (Boss immun), ${pct(b.damageFactor - 1)} mehr Schaden, dafür kein Eisboden.`,
+};
+const BRANCH_SHORTS = {
+  arrow: (b) => `Prozent-Gift (${num(b.special.poison.duration)} s), springt auf Nachbarn`,
+  cannon: (b) => `${pct(b.damageFactor - 1)} mehr Schaden, kleiner Splash`,
+  sniper: (b) => `Laser trifft alle Gegner in der Linie`,
+  lightning: (b) => `Kette auf ${b.chainCount} Gegner`,
+  frost: (b) => `Jeder ${b.special.freezeEvery}. Treffer friert ${num(b.special.freezeDuration)} s ein, auch im Umkreis`,
+};
+for (const [type, build] of Object.entries(BRANCH_TEXTS)) {
+  const b = TOWER_TYPES[type].branches.b;
+  b.text = build(b);
+  b.short = `${b.name}: ${BRANCH_SHORTS[type](b)}.`;
+}
 for (const [type, build] of Object.entries(MASTER_TEXTS)) TOWER_TYPES[type].master.text = build(TOWER_TYPES[type].master);
 for (const [type, build] of Object.entries(MASTER_SHORTS)) TOWER_TYPES[type].master.short = `${TOWER_TYPES[type].master.name}: ${build(TOWER_TYPES[type].master)}.`;
 // B-167: dazu je Turm ein Satz, ob er Flieger trifft (Tooltip und Turm-Info).
@@ -1203,8 +1423,9 @@ export const ENEMY_TYPES = {
   //   auf seinem Weg digTime Sekunden (Spielzeit, Einfrieren hält an) und gräbt digCount Gegner vom Typ digType aus,
   //   jeweils digSpacing Kacheln hinter dem Hügel. Stirbt er vorher, bleibt der Hügel zu.
 //   digSpeed (B-247): Tempo der ausgegrabenen Gegner in Kacheln/s (mal enemySpeed-Modifikator).
-  digger: { name: 'Totengräber', hp: 160, speed: 0.9, reward: 10, leak: 2, radius: 13, color: '#7d6c58',
-    digTime: 2, digCount: 3, digType: 'skeleton', digSpacing: 0.3, digSpeed: 0.6 },
+//   walkGuard: Schaufel-Schild; solange er noch nicht gegraben hat und nicht gräbt, nimmt er diesen Anteil weniger Schaden.
+  digger: { name: 'Totengräber', hp: 450, speed: 0.9, reward: 10, leak: 2, radius: 13, color: '#7d6c58',
+    digTime: 2, digCount: 3, digType: 'skeleton', digSpacing: 0.3, digSpeed: 0.6, walkGuard: 0.4 },
 };
 
 // B-127: Boss-Merkmal statt Typname. Nimmt einen Gegner ({ type }) oder einen Typnamen.
@@ -1255,6 +1476,7 @@ export const COAST_MOTION = {
   gull: { period: 9, path: [[-40, 6], [0, -8], [40, 6]] },
   leap: { period: 6, keys: [[0.55, 14, -30, 0], [0.65, 14, -30, 1], [0.75, -12, 0, 1], [0.88, 8, 35, 1], [0.92, 8, 35, 0]] }, // [Anteil, y, Grad, Deckkraft]
   walk: { period: 12, shift: 46 },
+  licht: { period: 2.4, alpha: [0.62, 1], still: 0.85 }, // B-333 Pirateninseln Akt II: Alvas Lichtschein, reduced: stehend 0,85
 };
 // B-303b: Bewegung des Weihnachtsdorfs (V4 "Tannennacht im Lichterschein"), nur Optik, Zeiten in s (period = voller Zyklus),
 // Maße in Rahmen-px. prefers-reduced-motion: alles in Anfangslage (Schnee steht, Funken und Rauch fehlen). Fenster, Ketten,
@@ -1359,7 +1581,7 @@ export const LANE_ASYNC = { burst: 5, offset: 6 };
 // B-210: Friedhof-Spawns (Karten mit MAPS.<id>.graveyards). interval: Trupp-Takt in s, size: Skelette je Trupp,
 // spacing: Abstand der Skelette eines Trupps in s, fromWave: erste Welle mit Trupps, type: Gegnertyp der Trupps,
 // speed: Tempo der Trupp-Skelette in Kacheln/s (B-247: langsamer als beschworene Skelette, mal enemySpeed-Modifikator).
-// interval: Sekunden zwischen Trupps (Normal und Endlos); intervalNightmare: im Albtraum (Spieler-Feedback: Normal war zu schwer)
+// interval: Sekunden zwischen Trupps (Normal); intervalNightmare: im Albtraum (Spieler-Feedback: Normal war zu schwer)
 export const GRAVEYARD = { interval: 14, intervalNightmare: 12, size: 4, spacing: 0.6, fromWave: 3, type: 'skeleton', speed: 0.6 };
 
 // B-121: Nach Wellenende startet die nächste Welle nach so vielen Sekunden Spielzeit automatisch (nicht vor Welle 1).
@@ -1395,92 +1617,9 @@ export function waveBonus(wave) {
   return 10 + wave;
 }
 
-// B-230: Endlos-Wellen über MAX_WAVES (für den Endlos-Modus B-233; vorläufige Werte, Feinabstimmung in B-239).
-// Wellen 1 bis MAX_WAVES bleiben unverändert. Die Wand entsteht durch die Masse an Bossen und Eliten, nicht durch
-// mehr normale Gegner (Leistung) und nicht durch steil wachsende Leben.
-// hpGrowth: Leben aller Gegner mal hpGrowth je Welle über MAX_WAVES (statt HP_GROWTH.late).
-// normal: normale Gruppen wie in Welle MAX_WAVES, dazu je `every` Wellen ein Troll mehr, höchstens `max` mehr (Deckel).
-// boss: Bosse je Welle = floor(base + (Welle - MAX_WAVES) * perWave), höchstens max (B-239: Welle bleibt unter 600 s); bis fromWave - 1 nur in jeder 5. Welle,
-// ab everyFrom in jeder Welle. Oger-König und Nekromantin abwechselnd, gap = Sekunden zwischen zwei Bossen.
-// elite: Elite-Gegner wie in Welle MAX_WAVES, dazu je `every` Wellen einer mehr, höchstens max (plus eliteBonus des Modus).
-// B-239 Messung 28.11. (Endlos-Welle beim Verlieren, Seed 1, je meadow/graveyard; Details tests/balance/endless.test.js):
-// MIX_WEAK 59/11/18, Kanonen-Mix 65/12/65, perfektes Spiel 73/91/80.
-// Endlos für Spieler noch nicht fertig: Knopf in der Kartenauswahl ausgegraut („kommt bald“).
-// Testseite (?test) und ?endlos öffnen ihn trotzdem. true = für alle frei.
-export const ENDLESS_RELEASED = false;
 // true = alle normalen Karten von Anfang an spielbar (Albtraum bleibt an alle Sterne gebunden).
 // false (05.12.): Kapitel-Freischaltung, ein Kapitel öffnet, wenn jede Karte im vorigen Kapitel mind. 1 Stern hat.
 export const ALL_MAPS_OPEN = false;
-export const ENDLESS = {
-  hpGrowth: 1.04,
-  normal: { every: 10, max: 3 },
-  boss: { base: 2, perWave: 0.45, everyFrom: 30, gap: 4, max: 100 }, // B-239: perWave 0.13 -> 0.45 (Wand aus Bossmasse, Messung unten)
-  elite: { every: 5, max: 12 },
-  // B-231/B-239: Endlos-Welle n hat Stufe n + stageOffset (gleichmäßig; vorher geraffte Kurve 2n bis Welle 10)
-  stageOffset: 2,
-  // B-231: Startgold im Endlos-Modus (statt START_GOLD; angewendet in B-233)
-  startGold: 999, // B-239: 600 -> 999 (Entscheidung des Menschen)
-  // B-233: Kopfgeld im Endlos-Modus mal growth^(Stufe - from), höchstens maxFactor (gerundet, mindestens 1); mäßig, damit Startgold zählt
-  // B-239: maxFactor deckelt den Faktor (vorher Welle 300: Boss rund 600.000 Gold), erreicht ab Stufe 62 (Endlos-Welle 60)
-  reward: { growth: 1.03, from: 1, maxFactor: 6 },
-  // B-237: Meilensteine (geschaffte Endlos-Welle) für die Abzeichen Bronze, Silber, Gold (Reihenfolge wie BADGE_TIERS)
-  milestones: [25, 50, 75],
-  // B-232: Wellen-Themen. factors: Anzahl je Gegnertyp mal Faktor (gerundet, fehlend = 1); atLeast: Mindestanzahl je
-  // Typ (Kennzeichen des Themas, auch wenn die Stufe den Typ noch nicht hat); extraBosses: zusätzliche
-  // Bosse (Oger-König und Nekromantin abwechselnd); minStage: erst ab dieser Stufe (endlessStage) wählbar.
-  // Danach wird die Gesamt-HP (ENEMY_TYPES[type].hp) in das Band hpBand um die HP der unveränderten Welle gebracht:
-  // darunter mit Gegnern aus fill auffüllen, darüber normale Gegner aus trim streichen (jeweils reihum).
-  themeHpBand: [0.9, 1.15],
-  // Mindestabstand der normalen Gegner in Sekunden, wenn ein Thema die Spawn-Zeiten neu verteilt
-  themeMinGap: 0.25,
-  themes: {
-    mixed: { name: 'Gemischt', factors: {} },
-    swarm: { name: 'Fledermausschwarm', factors: { bat: 3, grunt: 0.4 }, atLeast: { bat: 8 }, fill: ['bat'], trim: ['grunt', 'runner'] },
-    armored: { name: 'Panzerkolonne', factors: { tank: 1.5, beetle: 2, shielded: 2, grunt: 0.4, runner: 0.4 }, atLeast: { shielded: 3 },
-      fill: ['shielded', 'beetle'], trim: ['grunt', 'runner', 'tank'] },
-    ember: { name: 'Glut-Sturm', factors: { ember: 3, runner: 1.5, grunt: 0.4 }, atLeast: { ember: 6 }, fill: ['ember', 'runner'], trim: ['grunt', 'tank'] },
-    ghost: { name: 'Geisterwelle', factors: { wisp: 3, mage: 2, grunt: 0.4 }, atLeast: { wisp: 5 }, fill: ['wisp', 'mage'], trim: ['grunt', 'runner'] },
-    bossParade: { name: 'Bossparade', factors: { grunt: 0.4, runner: 0.4, tank: 0.5 }, extraBosses: 2, minStage: 20, fill: ['tank'],
-      trim: ['grunt', 'runner', 'tank', 'shielded'] },
-  },
-  // B-236: Bonus-Wahl nach jeder `every`. Welle: `choices` verschiedene Boni aus bonusPool (nur unter maxStacks).
-  bonus: { every: 5, choices: 3 },
-  // B-238: Zinsen am Ende jeder Endlos-Welle: floor(Gold vor dem Wellenbonus * rate), höchstens cap
-  interest: { rate: 0.05, cap: 50 },
-  // kind: towerDamage (Schaden eines Turmtyps mal factor), towerRange (Reichweite aller Türme mal factor),
-  // slowStrength (Verlangsamung der Frost-Türme mal factor), lives (Höchstleben und Leben +amount),
-  // reward (Kopfgeld mal factor), abilityCooldown (Abklingzeit der Fähigkeiten mal factor). Stapel wirken multiplikativ.
-  bonusPool: {
-    ...Object.fromEntries(Object.entries(TOWER_TYPES).map(([type, t]) => [`damage-${type}`,
-      { name: `${t.name}: Schaden`, text: `${t.name} macht 20 % mehr Schaden.`, kind: 'towerDamage', tower: type, factor: 1.2, maxStacks: 3 }])),
-    range: { name: 'Weitblick', text: 'Alle Türme 10 % mehr Reichweite.', kind: 'towerRange', factor: 1.1, maxStacks: 3 },
-    frost: { name: 'Eiseskälte', text: 'Frost-Türme verlangsamen 15 % stärker.', kind: 'slowStrength', factor: 1.15, maxStacks: 2 },
-    lives: { name: 'Zähe Mauern', text: '+2 Leben und 2 mehr Höchstleben.', kind: 'lives', amount: 2, maxStacks: 3 },
-    bounty: { name: 'Kopfgeld', text: 'Gegner bringen 15 % mehr Gold.', kind: 'reward', factor: 1.15, maxStacks: 3 },
-    cooldown: { name: 'Schnelle Hände', text: 'Fähigkeiten laden 20 % schneller.', kind: 'abilityCooldown', factor: 0.8, maxStacks: 2 },
-  },
-};
-
-// B-233: Faktor fürs Kopfgeld eines Gegners der Stufe stage im Endlos-Modus (Stufe <= from: 1, B-239: höchstens maxFactor)
-export function endlessRewardFactor(stage) {
-  return Math.min(ENDLESS.reward.maxFactor ?? Infinity, Math.pow(ENDLESS.reward.growth, Math.max(0, stage - ENDLESS.reward.from)));
-}
-
-// B-231: Stufe (Wellennummer der bisherigen Kurve) der Endlos-Welle n; n < 1 zählt als 1.
-export function endlessStage(n) {
-  const w = Math.max(1, n);
-  return w + ENDLESS.stageOffset;
-}
-
-// B-231: Gegnerliste der Endlos-Welle n = Welle der Stufe endlessStage(n).
-// B-232: mit seed (Zahl je Lauf) verändert das Thema endlessTheme(n, seed) die Liste; ohne seed wie bisher.
-export function endlessWaveFor(n, mapId, mods = {}, seed) {
-  const stage = endlessStage(n);
-  const base = baseWaveFor(stage, mapId, mods); // B-316: Endlos ohne Karten-Horde
-  if (seed === undefined) return base;
-  return applyTheme(base, endlessTheme(n, seed), stage, mods);
-}
-
 // B-232: kleiner deterministischer Zufall (mulberry32), liefert Zahlen in [0, 1)
 export function mulberry32(seed) {
   let a = seed >>> 0;
@@ -1491,20 +1630,6 @@ export function mulberry32(seed) {
     t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
-}
-
-// B-232: Thema der Endlos-Welle n bei Lauf-Seed seed. Welle 1 immer 'mixed', nie zweimal dasselbe hintereinander,
-// Themen mit minStage erst ab dieser Stufe. Die Folge wird ab Welle 1 aus einem Zufallsstrom berechnet.
-export function endlessTheme(n, seed) {
-  const rand = mulberry32(Number(seed) || 0);
-  const ids = Object.keys(ENDLESS.themes);
-  let theme = 'mixed';
-  for (let k = 2; k <= n; k++) {
-    const stage = endlessStage(k);
-    const options = ids.filter((id) => id !== theme && (ENDLESS.themes[id].minStage ?? 0) <= stage);
-    theme = options[Math.floor(rand() * options.length)];
-  }
-  return theme;
 }
 
 const listHp = (counts) => Object.entries(counts).reduce((s, [type, c]) => s + ENEMY_TYPES[type].hp * c, 0);
@@ -1540,50 +1665,10 @@ function themeCounts(reference, normals, bosses, theme, band) {
   return { order, counts };
 }
 
-// B-232: wendet ein Thema auf die Spawn-Liste an. Normale Gegner werden je Typ gruppiert (Reihenfolge des ersten
-// Auftretens, neue Typen dahinter) gleichmäßig über die bisherige Dauer verteilt, Bosse danach im Abstand
-// ENDLESS.boss.gap. Eliten werden nach dem Umbau mit markElites neu verteilt (gleiche Anzahl wie vorher).
-export function applyTheme(base, themeId, stage, mods) {
-  const theme = ENDLESS.themes[themeId];
-  if (themeId === 'mixed' || !theme) return base;
-  const normals = base.filter((e) => !isBoss(e));
-  const bosses = base.filter((e) => isBoss(e)).map((e) => e.type);
-  for (let i = 0; i < (theme.extraBosses || 0); i++) bosses.push((stage + bosses.length) % 2 ? 'necro' : 'boss');
-  const { order, counts } = themeCounts(base, normals, bosses, theme, ENDLESS.themeHpBand);
-  const total = order.reduce((s, type) => s + counts[type], 0);
-  // Dauer aus dem spätesten Zeitpunkt (die Liste muss nicht nach at sortiert sein)
-  const duration = Math.max(normals.reduce((m, e) => Math.max(m, e.at), 0), (total - 1) * ENDLESS.themeMinGap);
-  const step = total > 1 ? duration / (total - 1) : 0;
-  const list = [];
-  for (const type of order) for (let i = 0; i < counts[type]; i++) list.push({ type, at: list.length * step });
-  const t = list.length ? list[list.length - 1].at + 1 : 0;
-  bosses.forEach((type, i) => list.push({ type, at: t + i * ENDLESS.boss.gap }));
-  markElites(list, stage, mods);
-  return list;
-}
-
-// B-232: Vorschau der Endlos-Welle n: Thema, deutscher Name und Anzahl je Gegnertyp.
-export function endlessPreview(n, mapId, seed) {
-  const theme = seed === undefined ? 'mixed' : endlessTheme(n, seed);
-  const summary = {};
-  for (const { type } of endlessWaveFor(n, mapId, {}, seed)) summary[type] = (summary[type] || 0) + 1;
-  return { theme, name: ENDLESS.themes[theme].name, summary };
-}
-
-// B-230: Anzahl der Bosse in Endlos-Welle `wave` (0 bis MAX_WAVES und in Wellen ohne Bosse).
-export function endlessBossCount(wave) {
-  if (wave <= MAX_WAVES) return 0;
-  const b = ENDLESS.boss;
-  if (wave < b.everyFrom && wave % 5 !== 0) return 0;
-  return Math.min(b.max ?? Infinity, Math.floor(b.base + (wave - MAX_WAVES) * b.perWave)); // B-239: Deckel max
-}
-
 // HP-Multiplikator pro Welle: Gegner werden mit jeder Welle zäher.
 // Welle 1-5 moderat (+15 %), Welle 5-10 steil (+26 %), danach +11 % (B-125: vorher +7 %, Spätphase war zu leicht).
 // B-182: lateGrowth ersetzt HP_GROWTH.late (Albtraum-Modus: NIGHTMARE.hpGrowthLate).
 export function hpScale(wave, lateGrowth = HP_GROWTH.late) {
-  // B-230: Endlos-Wellen wachsen flacher ab dem Stand der letzten Welle
-  if (wave > MAX_WAVES) return hpScale(MAX_WAVES, lateGrowth) * Math.pow(ENDLESS.hpGrowth, wave - MAX_WAVES);
   const early = Math.min(wave, 5) - 1;
   const mid = Math.max(Math.min(wave, 10) - 5, 0);
   const late = Math.max(wave - 10, 0);
@@ -1615,8 +1700,8 @@ export const NEW_ENEMY_WAVES = {
   beetle: { from: 11, count: 3, perWave: 0.25, max: 5, gap: 1.0, offset: 0.5 }, // offset: Sekunden nach dem ersten Troll
   wisp: { from: 10, count: 1, perWave: 0.2, max: 3, gap: 1.5 },
   // B-214: Klagegeister nur auf den Karten in maps (Werte grob, Feinabstimmung B-217)
-  wail: { from: 9, count: 1, perWave: 0.4, max: 3, gap: 1.5, maps: ['graveyard'] }, // B-217: perWave 0.2 -> 0.4 (Ersatz für fehlenden Luftdruck)
-  digger: { from: 7, count: 1, perWave: 0.2, max: 3, gap: 2.0, maps: ['graveyard'] }, // B-213: nur auf maps
+  wail: { from: 9, count: 1, perWave: 0.4, max: 3, gap: 1.5, maps: ['graveyard', 'ice', 'fork', 'volcano', 'pirates', 'xmas', 'race', 'mine', 'coast', 'manta', 'caravan'] }, // B-217: perWave 0.2 -> 0.4; alle Karten außer Wiese (Mensch 19.12.), außer Friedhof per newEnemyScale gedämpft
+  digger: { from: 7, count: 1, perWave: 0.2, max: 3, gap: 2.0, maps: ['graveyard', 'mine', 'ice', 'volcano', 'pirates', 'fork'] }, // B-213: nur auf maps; B-367 fünf weitere Karten
 };
 
 // B-171: Anzahl eines neuen Gegnertyps in Welle `wave` (0 vor seiner ersten Welle). Karten können die Anzahl über
@@ -1674,6 +1759,9 @@ export const PLAIN_BOSS_WAVES = [10];
 // Menschen zu schwer (verloren in Welle 1-5); jetzt Wellen 1-7 und Gold wie bisher, ab Welle 12 +40 %, dazwischen +20 %
 // (rewardFactor 0.9 -> 1).
 export const NIGHTMARE = {
+  // Mensch 22.12. (B-394): Akt I und II sind gleich schwer, die Aufschläge sind abgeschaltet. Die Werte bleiben für die
+  // spätere Extra-Herausforderung je Karte (dann active: true für diesen Modus).
+  active: false,
   goldFactor: 1, rewardFactor: 1, lives: 5, repairUses: 1, hpGrowthLate: 1.16, eliteBonus: 1, eliteEarlier: 2,
   hpSteps: [{ from: 8, factor: 1.2 }, { from: 12, factor: 1.3 }],
   // Spieltest 29.11. (kleine Gegner verpuffen sofort, Bosse sind eine plötzliche Wand): Leben je Gegnertyp mal Faktor
@@ -1712,6 +1800,12 @@ export const NIGHTMARE = {
 // Spieltest 30.11.: Typen, die für NIGHTMARE.normalHp nicht als „normale Gegner“ zählen (neben den Bossen)
 export const HEAVY_TYPES = ['tank'];
 
+// Spieltest 22.12. (Mensch: Flitzer und Co. sterben immer): mehr Leben für die leichten Gegner ab Welle from (Werte ungetestet)
+export const LIGHT_HP = { from: 4, factor: { runner: 1.6, bat: 1.5, grunt: 1.3 } };
+export function lightHpFactor(wave, type) {
+  return wave >= LIGHT_HP.from ? LIGHT_HP.factor[type] ?? 1 : 1;
+}
+
 // B-189: Leben-Faktor der Gegner in Welle `wave`: factor der letzten Stufe aus mods.hpSteps mit from <= wave, sonst 1
 // (Normalmodus ohne hpSteps immer 1). special = Elite: höchstens mods.specialHpCap.
 // type: Gegnertyp, zusätzlich mal mods.typeHp[type] (Spieltest 29.11.: kleine Gegner verpuffen, Bosse als plötzliche Wand).
@@ -1733,10 +1827,6 @@ export function eliteCount(wave, mods = {}) {
   const bonus = mods.eliteBonus ?? 0;
   const from = ELITE.from - (mods.eliteEarlier ?? 0);
   if (wave < from) return 0;
-  // B-230: Endlos-Wellen: mehr Eliten ab dem Stand der letzten Welle
-  if (wave > MAX_WAVES) {
-    return Math.min(ENDLESS.elite.max + bonus, eliteCount(MAX_WAVES, mods) + Math.floor((wave - MAX_WAVES) / ENDLESS.elite.every));
-  }
   return Math.min(ELITE.max + bonus, ELITE.count + bonus + Math.floor((wave - from) / ELITE.every));
 }
 
@@ -1748,14 +1838,9 @@ function markElites(list, wave, mods) {
   for (let i = 0; i < k; i++) pool[Math.floor(((i + 0.5) * pool.length) / k)].elite = ELITE.traits[(wave + i) % ELITE.traits.length];
 }
 
-// Spawn-Liste einer Welle ohne Karten-Horde (Grundwelle; auch Grundlage des Endlos-Modus).
+// Spawn-Liste einer Welle ohne Karten-Horde (Grundwelle).
 // scales: Faktoren der neuen Gegner (Standard: MAPS.<id>.newEnemyScale).
-// B-230: Wellen über MAX_WAVES: normale Gruppen wie in Welle MAX_WAVES (gedeckelt), dazu Bosse nach endlessBossCount.
 function baseWaveFor(wave, mapId, mods = {}, scales = MAPS[mapId]?.newEnemyScale, shortFinal = false) {
-  const endless = wave > MAX_WAVES;
-  const endlessWave = wave;
-  if (endless) wave = MAX_WAVES; // normale Gruppen auf dem Stand der letzten Welle
-  const endlessTanks = endless ? Math.min(ENDLESS.normal.max, Math.floor((endlessWave - MAX_WAVES) / ENDLESS.normal.every)) : 0;
   const list = [];
   let t = 0;
   const extras = WAVE_EXTRAS[wave] || {};
@@ -1771,7 +1856,7 @@ function baseWaveFor(wave, mapId, mods = {}, scales = MAPS[mapId]?.newEnemyScale
   const lateTanks = Math.max(wave - LATE_WAVE, 0);
   const lateRunners = 2 * lateTanks;
   // weakCount (Albtraum, Spieltest 30.11.): mehr Goblins und Flitzer, mehr Gold für die starken Gegner
-  const weak = (n) => (endless ? n : Math.round(n * (mods?.weakCount ?? 1))); // nur Wellen 1 bis MAX_WAVES (Albtraum)
+  const weak = (n) => Math.round(n * (mods?.weakCount ?? 1)); // Albtraum
   add('grunt', weak(6 + wave * 3), Math.max(0.3, 0.9 - wave * 0.04));
   if (wave >= 3) add('runner', weak(3 + wave * 2 + lateRunners), 0.35);
   const extra = (type) => {
@@ -1781,7 +1866,7 @@ function baseWaveFor(wave, mapId, mods = {}, scales = MAPS[mapId]?.newEnemyScale
   extra('bat');
   extra('ember');
   const tankStart = t;
-  if (wave >= 5) add('tank', Math.floor(wave / 2) + 1 + lateTanks + (extras.tank || 0) + endlessTanks, 1.0);
+  if (wave >= 5) add('tank', Math.floor(wave / 2) + 1 + lateTanks + (extras.tank || 0), 1.0);
   // B-171: Panzerkäfer laufen zwischen den Trollen mit (verlängern die Welle nicht)
   const beetles = newEnemyCount('beetle', wave, mapId, scales);
   for (let i = 0; i < beetles; i++) list.push({ type: 'beetle', at: tankStart + NEW_ENEMY_WAVES.beetle.offset + i * NEW_ENEMY_WAVES.beetle.gap });
@@ -1801,13 +1886,6 @@ function baseWaveFor(wave, mapId, mods = {}, scales = MAPS[mapId]?.newEnemyScale
   extra('digger'); // B-213: Totengräber (nur Karten aus NEW_ENEMY_WAVES.digger.maps)
   // B-127: Bosse in jeder 5. Welle; in Welle NECRO_WAVE kommt die Nekromantin statt des Oger-Königs
   // Letzte Welle: die Nekromantinnen ersetzen ebenso viele Oger-Könige
-  if (endless) {
-    // B-230: Oger-König und Nekromantin abwechselnd, zeitlich verteilt
-    const bosses = endlessBossCount(endlessWave);
-    for (let i = 0; i < bosses; i++) list.push({ type: (endlessWave + i) % 2 ? 'necro' : 'boss', at: t + i * ENDLESS.boss.gap });
-    markElites(list, endlessWave, mods);
-    return list;
-  }
   const finalNecros = wave === MAX_WAVES || shortFinal ? FINAL_WAVE_NECROS : 0;
   const bosses = wave === NECRO_WAVE ? NECRO_WAVE_COUNT : Math.floor(wave / 10) + 1 - finalNecros;
   if (wave % 5 === 0) add(wave === NECRO_WAVE ? 'necro' : 'boss', bosses, 3);
@@ -1897,13 +1975,72 @@ function applyHorde(reference, source, theme, bossList, wave, mods) {
 // mods (B-182): Elite-Felder und weakCount des Albtraum-Modus. seed (B-318): Ziehung der Sonderwellen.
 export function waveFor(wave, mapId, mods = {}, seed) {
   // Mensch 13.12.: auf Karten mit normalWaves bringt die letzte Welle des Normalmodus die Nekromantin als Endboss
-  // (Albtraum erkennbar an mods.bossBuff, Endlos an mods.endless)
-  const shortFinal = !mods?.bossBuff && !mods?.endless && wave < MAX_WAVES && wave === maxWavesFor(mapId);
+  // (Albtraum erkennbar an mods.bossBuff)
+  const shortFinal = !mods?.bossBuff && wave < MAX_WAVES && wave === maxWavesFor(mapId);
   const base = baseWaveFor(wave, mapId, mods, undefined, shortFinal);
   const horde = MAPS[mapId]?.horde;
-  if (!horde || wave < HORDE.from || wave > MAX_WAVES) return base;
+  if (!horde || wave > MAX_WAVES) return base;
+  if (wave < HORDE.from) return applyFormation(base, wave, horde);
   const source = baseWaveFor(wave, mapId, mods, horde.newEnemyScale);
-  return applyHorde(base, source, hordeWave(wave, mapId, seed) ?? horde.normal, horde.bosses?.[wave], wave, mods);
+  return applyFormation(applyHorde(base, source, hordeWave(wave, mapId, seed) ?? horde.normal, horde.bosses?.[wave], wave, mods), wave, horde);
+}
+
+// B-393: Formation der Welle ('squads' | 'swarm' | 'rearguard') oder null.
+export function formationFor(wave, mapId) {
+  const cycle = MAPS[mapId]?.horde?.formation;
+  return cycle && wave >= FORMATION.from && wave <= MAX_WAVES ? cycle[(wave - FORMATION.from) % cycle.length] : null;
+}
+
+// B-393: stellt die normalen Gegner neu auf (Anzahl und Eliten bleiben). Die Welle dauert nie länger als vorher,
+// Bosse behalten ihren Abstand zum letzten normalen Gegner.
+function applyFormation(list, wave, horde) {
+  const cycle = horde.formation;
+  if (!cycle || wave < FORMATION.from) return list;
+  const kind = cycle[(wave - FORMATION.from) % cycle.length];
+  const F = FORMATION[kind];
+  const normals = list.filter((e) => !isBoss(e));
+  if (!normals.length) return list;
+  const rank = (e) => { const i = FORMATION.rank.indexOf(e.type); return i < 0 ? FORMATION.rank.length : i; };
+  const byType = [...new Set(normals.map((e) => e.type))].map((type) => normals.filter((e) => e.type === type));
+  let groups;
+  if (kind === 'squads') {
+    const n = Math.max(2, Math.ceil(normals.length / F.size));
+    groups = Array.from({ length: n }, () => []);
+    let k = 0; // fortlaufend über alle Arten, so werden die Trupps gleich groß und gemischt
+    for (const group of byType) for (const e of group) groups[k++ % n].push(e);
+    for (const g of groups) g.sort((a, b) => rank(a) - rank(b));
+  } else if (kind === 'swarm') {
+    const chunks = byType.map((g) => Array.from({ length: Math.ceil(g.length / F.size) }, (_, i) => g.slice(i * F.size, (i + 1) * F.size)));
+    groups = [];
+    for (let i = 0; chunks.some((c) => c[i]); i++) for (const c of chunks) if (c[i]) groups.push(c[i]);
+  } else {
+    const light = normals.filter((e) => FORMATION.light.includes(e.type));
+    const rest = normals.filter((e) => !FORMATION.light.includes(e.type)).sort((a, b) => rank(a) - rank(b));
+    groups = [light, rest].filter((g) => g.length);
+  }
+  let t = 0;
+  const placed = [];
+  groups.forEach((g, i) => {
+    if (i) t += F.pause - F.gap;
+    for (const e of g) { placed.push({ ...e, at: t }); t += F.gap; }
+  });
+  const oldEnd = Math.max(...normals.map((e) => e.at));
+  const rawEnd = placed[placed.length - 1].at;
+  const scale = rawEnd > oldEnd && rawEnd > 0 ? oldEnd / rawEnd : 1;
+  for (const e of placed) e.at *= scale;
+  const end = rawEnd * scale;
+  return [...placed, ...list.filter((e) => isBoss(e)).map((e) => ({ ...e, at: end + e.at - oldEnd }))];
+}
+
+// B-393: Hinweis für die Wellen-Vorschau: Formation und Resistenzen der Gegner, die in der Welle vorkommen.
+export function formationNote(wave, mapId, types) {
+  const kind = formationFor(wave, mapId);
+  if (!kind) return '';
+  const traits = MAPS[mapId].horde.traits || {};
+  const named = (key) => types.filter((t) => traits[t]?.[key]).map((t) => ENEMY_TYPES[t].name).join(', ');
+  const frost = named('frostproof'), blast = named('blastResist');
+  const shield = types.some((t) => traits[t]?.blastResist && ENEMY_TYPES[t].armor); // der Blitz bricht den Schild
+  return [FORMATION[kind].name, frost && `Kältefest: ${frost}`, blast && `Sprengfest: ${blast}${shield ? ' (bis der Blitz den Schild bricht)' : ''}`].filter(Boolean).join('. ');
 }
 
 // Zusammenfassung einer Welle: Anzahl pro Gegnertyp, z. B. { grunt: 8, runner: 3 }
@@ -1953,12 +2090,6 @@ export const ICON = {
 // C2: Holzleiste (HUD) blasst aus, wenn die Maus bis zu dimPad CSS-px um sie herum steht
 export const HUD_BAR = { dimPad: 8 };
 
-// Startbildschirm: Vorschaubild je Kartenkarte (Puffer in px; CSS zeigt es halb so groß, scharf auf HiDPI).
-// Startbildschirm: pageSize Karten je Seite (für die spätere Blätterleiste des Kartenblatts, B-253).
-// B-266: Blätterleiste der Reiter (Bauvorlage Kartenblatt „Mehr als 6 Karten“, Variante 1): bis tabsMax Karten alle Reiter,
-// darüber ein Fenster mit tabsPerPage Reitern (Richtwert; im Browser zählt, was ins Fenster passt).
-export const SCREENS = { thumb: { width: 344, height: 240 }, pageSize: 5, tabsMax: 6, tabsPerPage: { desktop: 5, phone: 4 },
-  bookOpenMs: 380 }; // bookOpenMs: Regal-Buch klappt auf, danach erscheint das offene Buch (passt zu .shelf-book.opening in style.css)
 
 // Kapitel-Bücher im Startmenü (B-284); Reihenfolge der Karten wie hier, nicht MAP_ORDER
 export const MAP_BOOKS = [
@@ -1968,21 +2099,21 @@ export const MAP_BOOKS = [
   // B-306: Event-Buch (Mensch 08.12.): immer offen, nicht in der Kapitelkette und nicht in PLAY_ORDER, bleibt auch nach dem Event im Regal
   { id: 'ev', title: 'Weihnachten', maps: ['xmas'], emblem: 'sparkle', event: true },
 ];
-export const MAP_BOOK_MAX = 5; // ist ein Buch voll, beginnt ein neues
 
 // B-311b: Orte der Weltkarte; Freischaltung Ort für Ort (progress.js: isSiteOpen).
 // type 'route' = Hauptweg in dieser Reihenfolge, 'event' = immer offen, 'special' = offen ab bonusAfter gewonnenen Route-Orten.
 // keepPlate = Schild rückt nach innen, wenn es sonst über den rechten Rand oder die Knopfspalte (sideCol) ragt.
+// night (B-331): Platz des Orts auf dem Hauptweg von Akt II (kleinste Zahl zuerst); Akt I läuft in der Reihenfolge unten.
 // B-311c (Bauvorlage Start-Weltkarte): at = Anker in Szene-Koordinaten, patch = Plattenradius [rx, ry], scale = Maßstab der Miniatur.
 export const WORLD_ROUTE = [
-  { map: 'meadow', type: 'route', at: [1180, 540], patch: [118, 56], scale: 1 },
-  { map: 'ice', type: 'route', at: [860, 270], patch: [118, 56], scale: 1 },
-  { map: 'volcano', type: 'route', at: [1390, 200], patch: [118, 56], scale: 1 },
-  { map: 'graveyard', type: 'route', at: [1790, 340], patch: [118, 56], scale: 1 },
-  { map: 'fork', type: 'route', at: [1760, 650], patch: [118, 56], scale: 1 },
-  { map: 'mine', type: 'route', at: [1030, 790], patch: [118, 56], scale: 1 },
-  { map: 'coast', type: 'route', at: [700, 600], patch: [118, 56], scale: 1 },
-  { map: 'pirates', type: 'route', at: [520, 320], patch: [96, 46], scale: 1 },
+  { map: 'meadow', type: 'route', night: 6, at: [1180, 540], patch: [118, 56], scale: 1 },
+  { map: 'ice', type: 'route', night: 7, at: [860, 270], patch: [118, 56], scale: 1 },
+  { map: 'volcano', type: 'route', night: 8, at: [1390, 200], patch: [118, 56], scale: 1 },
+  { map: 'graveyard', type: 'route', night: 5, at: [1790, 340], patch: [118, 56], scale: 1 },
+  { map: 'fork', type: 'route', night: 4, at: [1760, 650], patch: [118, 56], scale: 1 },
+  { map: 'mine', type: 'route', night: 3, at: [1030, 790], patch: [118, 56], scale: 1 },
+  { map: 'coast', type: 'route', night: 2, at: [700, 600], patch: [118, 56], scale: 1 },
+  { map: 'pirates', type: 'route', night: 1, at: [520, 320], patch: [96, 46], scale: 1 },
   { map: 'xmas', type: 'event', at: [500, 740], patch: [86, 40], scale: 1 },
   { map: 'race', type: 'special', bonusAfter: 3, at: [1888, 848], patch: [92, 44], scale: 0.76 }, // Grand-Prix-Insel
   { map: 'manta', type: 'special', bonusAfter: 6, at: [1944, 196], keepPlate: true, patch: [44, 24], scale: 0.62 }, // Manta-Bucht im Nordosten
@@ -2004,11 +2135,13 @@ export const TUTORIAL = {
   swapMs: 150, leaveMs: 180, nudgeMs: 400, nudgeScale: 1.25,
 };
 // B-329b: Alva erklärt neue Gegner; Ausdruck und Schalter im Menü ('1' an, '0' aus)
-export const ALVA = { mood: 'besorgt', storageKey: 'td-alva', defaultOn: true,
+export const ALVA = { mood: 'freundlich', storageKey: 'td-alva', defaultOn: true,
   // Spielende (Textwahl): Sieg „knapp“ bis closeLives Leben; Niederlage früh bis earlyShare der Wellen, spät über lateShare
   end: { closeLives: 3, earlyShare: 1 / 3, lateShare: 2 / 3 },
   // B-311d Story-Tafeln: höchstens pageMax Zeichen je Seite (Sprachbox), Ausdruck je Anlass
-  story: { pageMax: 200, mood: { before: 'besorgt', after: 'jubelnd', read: 'freundlich' } } };
+  story: { pageMax: 200, mood: { before: 'freundlich', after: 'jubelnd', read: 'freundlich', daily: 'freundlich' } },
+  // B-332: Akt II, Alva fehlt von Anfang an bis zum Albtraum-Sieg auf until
+  away: { until: 'volcano' } };
 // B-313: Erststart-Hinweis am Bauplatz (reine Optik, Maße in Canvas-px; fontCompact für Touch, dort ist der Canvas verkleinert)
 export const TOWER_HINT = {
   font: 20, fontCompact: 28, pad: 12, gap: 14, radius: 12, line: 3, tail: 9,
@@ -2017,10 +2150,87 @@ export const TOWER_HINT = {
 };
 // B-311c: Maße der Weltkarte (reine Optik). safe = Szene-Ausschnitt, der immer ganz ins Fenster passt (Mitte = center),
 // yOff = Versatz der viewBox (0 -100 2400 1200). sizes je Gerät: k = Schild-Maßstab, card = Breite der Ort-Tafel (px).
+// B-381a: Weltebenen-Gerüst. Ansichten: 'insel' (Karte einer Welt) und 'welten' (Karte der Welten); aktive Welt vorerst nur das Lindenreich.
+export const WORLD_LEVELS = { views: ['insel', 'welten'], defaultView: 'insel', defaultWorld: 'lindenreich' };
+// Bauvorlage 2l-3. Ortsanker, Ebenen und Bewegung kommen direkt aus dem Export.
+export const OLD_WORLD_ISLAND = {
+  id: 'alte-welt',
+  first: 'karawanenrast',
+  maps: { karawanenrast: 'caravan' }, // Ort auf der Insel -> Karte in MAPS (B-387: erster Ort spielbar)
+  plaque: {
+    widths: { karawanenrast: 188, riesenstrasse: 221, hallen: 238, runenhain: 148, orakel: 111, goetterberg: 161 },
+    compactBelow: 1000, height: 38, compactHeight: 54, compactWidth: 1.39,
+    font: 28, compactFont: 36, radius: 9, stroke: 4,
+    locked: '#524658', ready: '#f2c14e',
+    hintOffset: 8,
+  },
+  flag: { gap: 9, y: 5, scale: 0.93, compactScale: 1.09 },
+  // Die Anfangswolken lassen den Berg frei. Für den gesperrten Götterberg
+  // wird eine bestehende Wolkenbank über seiner Ortsminiatur platziert.
+  mountainCloud: { source: '[data-fx="nebel"][data-i="0"]', offset: [-734, -22] },
+};
+// B-387: Hauptweg der Alten Welt, bisher nur die Karawanenrast (weitere Orte folgen mit Akt III); at/patch ohne Wirkung (Insel hat eigene Orte)
+export const OLD_WORLD_ROUTE = [{ map: 'caravan', type: 'route', at: [0, 0], patch: [118, 56], scale: 1 }];
+// B-395: Aufbruch in die Alte Welt. Koordinaten wie WORLDS_ATLAS.viewBox; view = Ausschnitt, der immer ganz zu sehen ist.
+// route: Weg vom Vulkan zur Küste, Seeweg nördlich um die „?“-Insel, Landweg zur Karawanenrast. keel = Wasserlinie im Schiffsbild (Anteil).
+export const VOYAGE = {
+  view: [360, 50, 1700, 850],
+  route: {
+    start: 'M885 266 Q889 232 925 215',
+    sea: 'M950 202 C1040 138 1314 119 1354 261 S1338 468 1361 551',
+    land: 'M1378 557 Q1427 584 1474 567',
+  },
+  target: { at: [1486, 551], radius: 49, labelY: 82 },
+  ship: { size: 87, keel: 0.85, bob: 2.5, bobTurns: 8 },
+  sailMs: 6500, fogMs: 1800, fadeMs: 500,
+};
+// B-382: Szene-Koordinaten des Atlas und Stern-Routen der Welten. Die Route der Alten Welt kommt mit Akt III.
+export const WORLDS_ATLAS = {
+  worlds: [
+    { id: WORLD_LEVELS.defaultWorld, name: 'Das Lindenreich', seal: 'insel', acts: [1, 2], route: WORLD_ROUTE,
+      at: [400, 700], compactAt: [310, 330], portraitAt: [650, 735], titleAt: [815, 225] },
+    { id: OLD_WORLD_ISLAND.id, name: 'Die Alte Welt', unknown: 'Unbekanntes Land', seal: 'akt3', acts: [3], route: OLD_WORLD_ROUTE,
+      at: [2130, 715], compactAt: [2210, 525], portraitAt: [1880, 735], titleAt: [1770, 195] },
+  ],
+  specials: {
+    xmas: { at: [573, 770], scale: 0.82, plaqueY: 52, compactX: -140 },
+    race: { at: [860, 805], scale: 0.87, plaqueY: 78, compactX: 0 },
+    manta: { at: [1115, 765], scale: 0.82, plaqueY: 62, compactX: 120 },
+  },
+  viewBox: [0, -100, 2400, 1200], safe: [2240, 1030], seaBounds: [-500, -400, 3400, 1900],
+  linden: { x: 136, y: 214, scale: 0.54, hit: [440, 240, 1190, 705] },
+  labels: { sea: ['Südmeer', 1260, 980], lake: ['Lindensee', 840, 575] },
+  fadeMs: 280, tap: 44, specialHitRise: 35,
+  display: {
+    compact: { frame: 4, gap: 4 }, desktop: { frame: 16, gap: 6 },
+    breit: { frame: 20, gap: 8 }, xl: { frame: 26, gap: 10 },
+  },
+  nightWash: 'rgba(38,28,92,0.26)', sea: '#83afa6', nightSea: '#6b8993',
+  lockedFilter: 'saturate(.3) sepia(.55)', labelGap: 6,
+};
+// Ortszustände auf der Insel und Texte des Weiterspielen-Ziels (UI-Text)
+export const SITE_STATES = { unreached: 'unerreicht', next: 'naechstes-ziel', done: 'geschafft' };
+export const CONTINUE_LABEL = { next: 'Weiterspielen', pick: 'Karte wählen' };
+// B-381b: Insel-Optik (Bauvorlage Start-Weltebenen, Werte aus insel-motion.json). devices: Rahmen, Leiste und Lücke in px je Größe
+// (Maßstab s = max(min(Rw/1600, Rh/1000), Rw/2400, Rh/1200), Rw = W - 2 rahmen, Rh = H - 2 rahmen - leiste - luecke).
+export const WORLD_INSEL = {
+  devices: { desktop: { rahmen: 16, leiste: 52, luecke: 6 }, breit: { rahmen: 20, leiste: 60, luecke: 8 }, xl: { rahmen: 26, leiste: 68, luecke: 10 },
+    quer: { rahmen: 4, leiste: 44, luecke: 4 }, klein: { rahmen: 4, leiste: 44, luecke: 4 } },
+  stackedMaxW: 640, stackedDesktopMaxW: 759,
+  frameTile: { kante: 26, ecke: 56 }, // Kachelmaße der Rahmen-SVGs (Höhe der Kante, Seite der Ecke)
+  markerScale: { unerreicht: 0.8, ziel: 1, bonus: 0.9, event: 0.9 },
+  marker: {"meadow": [-112, 10], "ice": [-112, 10], "volcano": [-112, 10], "graveyard": [-112, 10], "fork": [-112, 10], "mine": [-112, 10], "coast": [-112, 10], "pirates": [-90, 10], "race": [-82, 10], "xmas": [-80, 10], "manta": [-38, 10]}, // Fuß der Stange relativ zum Ortsanker (Szene-Einheiten)
+  unreachedFilter: 'saturate(0.3) sepia(0.55)',
+  ring: { goalDx: 14, goalDy: 12, collectDelay: 2.4 }, // Zielring: Patch + Zusatz; Sammeln-Ring pulsiert in 2,4 s
+  bubble: { start: "Hier geht's los!", next: 'Weiter hier!', rise: 125, bob: 1.8 },
+  names: { font: 'Lilita One', fill: '#fff3d2', stroke: '#2b1a10', strokeWidth: 0.2, minPx: 15, minPxPhone: 14, list: [] },
+  popover: ['Sterne', 'Medaillen', 'Ziele'],
+  nightTint: 'rgba(36, 24, 56, 0.55)', // Akt II: Rahmen in Nachtfassung
+};
 export const WORLD_VIEW = {
   safe: [1600, 1000], center: [1200, 500], yOff: 100,
   plateHalf: 76, // halbe Schildbreite bei k = 1, für keepPlate
-  phoneMaxH: 519.98, kleinMaxW: 739.98, breitMinW: 1600, xlMinW: 2400, xlMinH: 1300,
+  phoneMaxH: 519.98, portraitMaxW: 520, kleinMaxW: 739.98, breitMinW: 1600, xlMinW: 2400, xlMinH: 1300,
   sizes: {
     desktop: { k: 1, card: 320 }, breit: { k: 1.2, card: 380 }, xl: { k: 1.5, card: 420 },
     quer: { k: 0.68, card: 262 }, klein: { k: 0.64, card: 270 }, // 270 statt 244: Spielen und Albtraum in einer Zeile
@@ -2042,22 +2252,6 @@ export const WORLD_VIEW = {
   cloud: { drift: 14, period: 22, stagger: 2.6, dissolve: 1.6, rise: 40 }, // Wolkenbänke (Szene-Einheiten, s)
   march: { period: 1.2, step: 27 }, // laufende Wegstriche
   shadow: { from: 700, to: 2100, y: 330, scale: 0.9, alpha: 0.14, period: 50, fade: 0.08 }, // Drachenschatten (Akt 1)
-};
-
-// B-284: Regal-Maße der Bauvorlage Start-Buecherregal (Stufen D = Desktop, Q = Handy quer, K = Handy klein), Werte in CSS-px.
-// Reine Optik-Maße (keine Balancing-Zahlen); shelfLayout in screens.js rechnet daraus Bücher und Lesezeichen.
-// boardBottom: Abstand der Brett-Oberkante vom unteren Rand (D höchstens bei y boardY).
-export const SHELF = {
-  D: { m: 28, gap: 24, titleY: 20, titleH: 64, boardH: 44, boardY: 640, boardBottom: 160, spine: 26,
-    bm: { w: 150, band: 6, label: 62, gapT: 4, thumbW: 138, thumbH: 93, cardTop: 112, arc: 14, rot: 6, tuck: 22 } },
-  Q: { m: 10, gap: 14, titleY: 10, titleH: 38, boardH: 24, boardBottom: 36, spine: 14,
-    bm: { w: 100, band: 4, label: 50, gapT: 3, thumbW: 92, thumbH: 62, cardTop: 58, arc: 8, rot: 4, tuck: 6 } },
-  K: { m: 8, gap: 12, titleY: 11, titleH: 36, boardH: 24, boardBottom: 31, spine: 12,
-    bm: { w: 84, band: 4, label: 52, gapT: 3, thumbW: 76, thumbH: 51, cardTop: 56, arc: 8, rot: 4, tuck: 5 } },
-  // B-293: edge = Mindestabstand des gedrehten Lesezeichen-Fächers vom Fensterrand; minStrip = kleinste sichtbare Breite eines Lesezeichens im Fächer (Tippziel); fitMin = kleinste Schrift (px) beim Einpassen
-  // langer Kartennamen (D/Q/K); ab mehr Büchern als weights gilt das letzte Gewicht
-  edge: 1, minStrip: 44, fitMin: { D: 12, Q: 9, K: 9 }, fitBookRatio: 0.6,
-  weights: [3, 3, 2.4], weightsEvent: [3, 3, 3, 2.4], bookShare: 0.94, maxW: 1280, padL: 5, padR: 7, phoneMaxH: 519.98, qMaxW: 900, kMaxW: 700,
 };
 
 // Shop-Karten im Flat-Pop-Stil (B-070): flache Flächen statt Verlauf. main.js setzt die Werte als
@@ -2086,6 +2280,13 @@ export const FIGURE_STYLE = {
   towerScale: { arrow: 1.15, cannon: 1.2, frost: 1.15, sniper: 1.08, lightning: 1.15 }, // Scharfschütze 1,2 x 0,9 (Plan)
   // Stufenmarke (.bd1, Z.15): Kreis rechts unten am Turm, Mitte bei (W + dx, H + dy) der Turm-Box
   badge: { colors: ['#d7dde0', '#f2c14e', '#ff8a3d'], r: 11, line: 2.5, dx: -9, dy: -15, ink: '#2b1a10', font: '14px "Lilita One", "Trebuchet MS", sans-serif', textDy: 0.5 },
+  // B-362: Pfadmerkmal der Stufe-3-Türme mit Verzweigung (Tuerme-Pfadmerkmal.md): Fußring (Spiel-px um den Fußpunkt) und Chip A/B an der Stufenmarke
+  branch: {
+    colorA: '#f2c14e', colors: { arrow: '#8bd22f', cannon: '#ff6a4a', frost: '#4fb6ff', sniper: '#38d5d0', lightning: '#ff5fd0' },
+    ring: { rx: 24.8, ry: 8.2, inkW: 6, colorW: 3 },
+    badgeShiftB: 2, // Pfad B: Stufenmarke und Chip um so viele Entwurfs-px nach rechts (die Figur ist breiter, Marke soll nicht auf Rad/Eis liegen)
+    chip: { r: 7.5, line: 2.5, dx: 8, dy: 8, font: 'bold 10.5px "Trebuchet MS", sans-serif', textDy: 0.5, ink: '#2b1a10' },
+  },
   trim: { color: '#f2c14e', ink: '#2b1a10', width: 3, edge: 5 }, // Goldband ab Stufe 2 (Stufe 3: zwei Bänder)
   cannonTilt: 1.25, // größte Neigung des Kanonenrohrs aus der Senkrechten (rad)
   cannonTilt3: 0.5, // Mörser der Mörserfestung (Stufe 3): längeres Rohr, neigt sich weniger, ragt nicht weit zur Seite
@@ -2095,6 +2296,21 @@ export const FIGURE_STYLE = {
   shotGlow: { frost: 'rgba(216,247,255,0.85)', lightning: 'rgba(255,246,168,0.9)', edge: 'rgba(255,255,255,0)', r: 26 }, // Aufleuchten beim Schuss
   // B-173/B-174: Stufe 3 ist ein eigenes Gebäude (Box 80 x 140, docs/design/elemente/Tuerme-*.md)
   towerScale3: { arrow: 1.3, cannon: 1, frost: 1, sniper: 1, lightning: 1 },
+  // B-362 Schritt 3: Pfad B hat je Turm eine eigene Stufe-3-Figur (Box 90 x 112, figures-branch.js), Maßstab je Typ
+  // Breite höchstens Pfad A +5 %, Höhe höchstens Pfad A (B wirkt nie größer; Frost am stärksten verkleinert)
+  towerScale3b: { arrow: 1.22, cannon: 0.874, frost: 0.848, sniper: 0.954, lightning: 0.839 },
+  // Pfad B: Rückstoß des Rohrs der Belagerungskanone (Entwurfs-px, entlang des Rohrs); Lanze: Ruhewinkel im Bild und erlaubter Schwenk (rad, nur nach oben)
+  recoilB: { cannon: 5, sniper: 3 },
+  lanceB: { rest: -1.1317, min: -2.97, max: -0.17 },
+  // Ruhe-Animation Pfad B: je Turm eine Liste benannter Teile (period s, delay s). rise = steigt und verblasst, blink [von, bis] = Deckkraft,
+  // skewY = Fahne wellt (Grad), grow/fade = Herzschlag (Skala 1 + grow)
+  idleB: {
+    arrow: [{ part: 'bub', period: 1.6, rise: 16 }, { part: 'bub2', period: 1.6, rise: 16, delay: 0.8 }, { part: 'eyes', period: 1.8, blink: [0.25, 1] }],
+    cannon: [{ part: 'flag', period: 2, skewY: 6, at: [70, 12] }, { part: 'glow', period: 1.6, blink: [0.25, 1] }],
+    frost: [{ part: 'heart', period: 1.3, grow: 0.07, fade: 0, at: [45, 60] }, { part: 'mist', period: 2.6, blink: [0.25, 1] }],
+    sniper: [{ part: 'eye', period: 1.8, blink: [0.25, 1] }, { part: 'ring1', period: 1.4, blink: [1, 0.45] }, { part: 'ring2', period: 1.4, blink: [1, 0.45], delay: 0.35 }, { part: 'ring3', period: 1.4, blink: [1, 0.45], delay: 0.7 }],
+    lightning: [{ part: 'arc1', period: 0.9, blink: [1, 0.1] }, { part: 'arc2', period: 0.9, blink: [1, 0.1], delay: 0.4 }],
+  },
   // Ruhe-Animation des benannten Teils der Stufe-3-Figur (Entwurfs-px, Sekunden); bei reduced motion aus
   idle: {
     arrow: { part: 'banners', period: 2, skew: 3, top: 39 },              // Banner: skewX 0 <-> 3 Grad um die Aufhängung am Mast (B-257)
@@ -2128,6 +2344,34 @@ export const MASTER_FX = {
     text: 'Stufe 3!', textLife: 1.2, textRise: 16, textLift: 1.2, life: 1.8, fadeFrom: 0.9,
     colors: ['#ffe27a', '#fff3d2', 'rgba(255,243,210,0)'], coreColor: 'rgba(255,255,255,0.55)', ringColor: '#ffe27a', ringW: 4, ringFlat: 0.33,
     font: '30px "Lilita One", "Trebuchet MS", sans-serif', textInk: 6,
+  },
+  // B-362: Aufstieg je Pfad (Tuerme-Pfadmerkmal.md, pfad-motion.json): Säule/Ring in Pfadfarbe, eigene Teilchenform nur für Pfad B (A bleibt Gold mit Funkensternen)
+  branch: {
+    text: (name) => `${name}!`,
+    particles: { arrow: 6, cannon: 6, frost: 6, sniper: 3, lightning: 2 }, // Menge je Pfad B, zählt gegen maxParticles
+    arrow: { rise: 46, r: 5, puddleRx: 40, life: 0.9 },
+    cannon: { w: 4, h: 6, dist: [50, 62], dustRx: 52, life: 0.8 },
+    frost: { w: 9, h: [16, 38], grow: 0.3, life: 1.2 },
+    sniper: { beamW: 5, beamLen: 235, beamLife: 0.5, ringR: 14, ringLife: 0.6 },
+    lightning: { kinks: 5, amp: 9, reach: 36, starR: 5, life: 0.9 },
+    // Pfad A: goldene Säule/Ring bleiben, dazu je Turm eigene Teilchen (Menge zählt gegen maxParticles)
+    a: {
+      particles: { arrow: 6, cannon: 6, frost: 6, sniper: 4, lightning: 3 },
+      gold: '#f0dcb0',
+      arrow: { life: 1.1, netRx: 34, netR: 4, netSpokes: 6, netRings: 2, rope: '#e8c185', feather: '#fff3d2', crown: '#f2c14e', crownAt: 58, rise: 60 },
+      cannon: { life: 1.0, flame: '#ff7a1f', core: '#ffc23a', ember: '#ffe58a', smoke: 'rgba(110,98,88,0.7)', smokeRx: 50, glowRx: 34, flameH: 22, rise: 56 },
+      frost: { life: 1.3, ice: '#8fd8f2', edge: '#3b8fcb', white: '#e8fbff', floorRx: 56, shard: [14, 26], flakeR: 3.5, fall: 50 },
+      sniper: { life: 1.0, ring: '#fff3d2', mark: '#ff4f6e', feather: '#8a5326', reticleR: 20, ringR: 34, tick: 8, drift: 46 },
+      lightning: { life: 1.0, cloud: '#4a4458', bolt: '#fff6a8', spark: '#8fb8ff', cloudLift: 78, boltLen: 80, kinks: 5, amp: 9 },
+    },
+    // Schuss/Treffer-Spuren (pfad-motion.json "treffer"); Zeiten in s, Maße in Spiel-px
+    hit: {
+      poison: { life: 1.3, puffs: [[-6, 2, 5], [5, -1, 6.5], [0, -7, 8], [8, 6, 5.5]], alpha: 0.65, grow: 0.35, dots: 5, dotR: 3.4, dotGap: 9, dotInkW: 1.2, dotAbove: 5, trail: { w: 4, inkW: 6 } },
+      knock: { life: 1.4, rx: 22, ry: 6, ringW: 3, inkW: 5, chevron: 16, chevronW: 3, chevronGap: 10, fade: 0.5 },
+      cage: { spikes: 5, w: 7, h: [24, 36], grow: 0.2, diamondR: 4.5, diamondGap: 11, diamondLift: 14, life: 0.8, inkW: 1.5 },
+      pierce: { life: 0.6, beamLife: 0.25, beamW: 5, inkW: 8, ringR: 14, ringLife: 0.35, ringStagger: 0.1, ringW: 2.5, core: '#e8fffd', coreW: 1.6, ext: 8 },
+      chain: { hold: 0.5, glowAlpha: 0.8, w: 3.4, inkW: 7, color: '#ffffff', glow: '#ff9fe6', starR: 6.5, kinks: 5, amp: 8, flicker: 30, node: '#fff6a8', nodeInkW: 1.5 },
+    },
   },
   // B-257: Giftpfeil-Salve des Königsjägers (Effekte-Mehrfachschuss.md): Spuren in Giftgrün mit ink-Unterlage, Mündung Ballista-Spitze
   multishot: { main: '#a6e22e', glow: 'rgba(200,242,122,0.35)', side: '#c8f27a', ink: 'rgba(43,26,16,0.5)', w: [4, 9, 2.5], trailShare: 0.14, trailMin: 18, star: [11, 8], starMain: '#c8f27a', starSide: '#fff3d2', starLife: 0.25, maxTrails: 24, muzzle: [72, 68] },
@@ -2439,8 +2683,22 @@ export const RANGE_STYLE = {
   ringAlpha: 0.75,
   ringWidth: 2,
   maxFillAlpha: 0.1,      // Obergrenze (Test)
-  // B-291: auf Schnee (Pirateninseln im Albtraum) ist Weiß unsichtbar: Ring und Fläche in ink, Ring gestrichelt
-  snow: { ring: '#2b1a10', fill: '#2b1a10', fillAlpha: 0.06, dash: [6, 5] },
+};
+
+// B-334 Abdeckungs-Vorschau: Wegkacheln in Reichweite beim Bauen golden, kleine Plakette mit der Zahl (reine Optik).
+// Farben aus den Tokens gold (#f2c14e), gold-light (#ffe27a), ink (#2b1a10).
+export const COVERAGE_PREVIEW = {
+  tileFill: 'rgba(242,193,78,0.5)',    // gold
+  tileLine: '#ffe27a',                 // gold-light
+  tileLineWidth: 2,
+  tileRadius: 10,                      // abgerundete Kacheln (gemalter Stil)
+  tileInset: 3,                        // Abstand der Goldkachel zum Kachelrand in px
+  plaqueFill: '#2b1a10',               // ink
+  plaqueText: '#ffe27a',               // gold-light
+  plaqueLine: '#f2c14e',               // gold
+  font: 16, fontCompact: 24, pad: 8, radius: 9, lineWidth: 2, gap: 8,
+  textOne: '1 Wegfeld',
+  textMany: (n) => `${n} Wegfelder`,
 };
 
 // C4 Ringmenü (docs/design/elemente/Menue-Ring-Bauen.md, Menue-Ring-Turm.md). Maße in CSS-px, Winkel in Grad.
@@ -2461,6 +2719,7 @@ export const RING_MENU = {
 
 // Gegner-Zusätze (die Figuren selbst: FIGURE_STYLE und src/figures.js)
 export const ENEMY_STYLE = {
+  traitMark: { r: 4.5, gap: 2, ink: '#3b2f26', shield: '#e6eef8', frost: '#8fdcff', blast: '#e8b45a', strike: '#ff5a48' }, // B-393
   // B-126: Schild-Blase um geschützte Gegner (Stärke ~ ward/Höchstschild)
   mage: {
     wardFill: 'rgba(120,200,255,0.28)', wardRing: 'rgba(190,235,255,0.9)', wardRingWidth: 1.6, wardPad: 4, wardPulse: 0.6, wardSpeed: 3,
@@ -2523,6 +2782,14 @@ export const ENEMY_STYLE = {
     clockRx: 0.45, clockRy: 0.15, clockLine: 2.5, clockInk: 4, clockMinPx: 2, clockAlpha: 0.85,
     moundOut: 0.32, moundW: 40, moundH: 22, moundLine: 2.5, crossInk: 5, crossLine: 2.5, pitLine: 2, pitGlowAlpha: 0.35,
     soil: '#5a4630', soilLight: '#8a7050', earth: '#b0a07e', wood: '#8a5326', pit: '#1a1412', cream: '#fff3d2', ink: '#2b1a10',
+    // B-367: Erdklumpen beim Aufsteigen je Karte [hell, dunkel], normal und Albtraum (Bauvorlage Karte-Totengraeber-Grabstellen)
+    mounds: {
+      mine: { clod: ['#a8583c', '#7a3a26'], clodNm: ['#5a4a6e', '#3a2e4a'] },
+      ice: { clod: ['#ffffff', '#cfe1ee'], clodNm: ['#c8d0ee', '#8a94c4'] },
+      volcano: { clod: ['#5a4a48', '#ffb04a'], clodNm: ['#5e4644', '#ff8a2a'] },
+      pirates: { clod: ['#f6e3a8', '#c9a45e'], clodNm: ['#e4ecf4', '#aeb8c4'] },
+      fork: { clod: ['#8a5a2b', '#6a4426'], clodNm: ['#5a4048', '#3a2a30'] },
+    },
   },
   // B-179 Elite-Abzeichen (Bauvorlage Gegner-Elite): Goldstern mit Zeichen, gestrichelter Fußring. Box 20 x 20 Entwurfs-px.
   elite: {
@@ -2882,8 +3149,18 @@ export const SOUND = {
       ],
     },
   },
-  // Menü-Töne (nur Synthese, keine Aufnahmen): Buch im Regal aufschlagen.
-  // Ablauf: Deckel schwingt auf (Rauschen gleitet nach oben), landet dumpf, dann flattern die Seiten.
+  // Ortsklicks verwenden die vorhandene Buch-Aufnahme und haben einen kurzen Synthese-Ersatz.
+  worldPlace: {
+    worldPick: {
+      sample: 'bookOpen',
+      layers: [{ type: 'noise', filter: 'bandpass', cutoff: 2100, q: 1.2, duration: 0.06, gain: 0.45 }],
+    },
+    worldLocked: {
+      sample: 'bookOpenNm',
+      layers: [{ type: 'noise', filter: 'lowpass', cutoff: 480, q: 0.8, duration: 0.09, gain: 0.55 }],
+    },
+  },
+  // Synthese-Ersatz fürs Buch: Deckel schwingt auf, landet dumpf, dann flattern die Seiten.
   menu: {
     bookOpen: {
       pitchVar: 0.04,
@@ -2953,6 +3230,7 @@ export const SOUND = {
       manta:   { file: 'music-race', gain: 1.4 }, // vorerst der Grand-Prix-Titel
       race:    { file: 'music-race', gain: 1.4 }, // eigener Titel (Mensch 05.12.), RMS 0,124; +3 dB (Mensch: zu leise)
       xmas:    { file: 'music-xmas', gain: 1.4 }, // B-303b: Wintery Loop (OpenGameArt, CC0, Mensch 08.12.), RMS 0,144 (0,21 / 0,144 = 1,46, abgerundet wie Ring)
+      caravan: { file: 'music-fork', gain: 1.6 }, // B-387: vorerst der Erntefest-Titel, eigener Titel offen (Mensch lädt)
       mine:    { file: 'music-mine', gain: 1 }, // King's Feast (Mensch 05.12.), RMS 0,187; +3,5 dB (Mensch: zu leise)
     },
     // Im Weihnachtsfenster dient der Event-Titel im normalen Menü als Rückfall.
@@ -3010,8 +3288,8 @@ export const BADGE_TIERS = ['Bronze', 'Silber', 'Gold'];
 // B-185: Kosmetik-Belohnungen aus dem Albtraum-Modus (nur Aussehen, keine Spielwerte).
 // night: Nacht-Look je Karte, frei mit Gold-Abzeichen auf dieser Karte; goldTowers: goldene Türme, frei mit Gold auf allen Karten.
 export const COSMETICS = {
-  night: { name: 'Albtraum-Look', unlock: 'Gold im Albtraum auf dieser Karte' },
-  goldTowers: { name: 'Goldene Türme', unlock: 'Gold im Albtraum auf allen Karten' },
+  night: { name: 'Nacht-Look' },
+  goldTowers: { name: 'Goldene Türme' },
 };
 
 // B-184: Albtraum-Stimmung (auch Nacht-Look B-185) nur über dem Spielfeld, Bauvorlage Albtraum-Stimmung.
@@ -3087,9 +3365,6 @@ export const NM_FLOW = {
 };
 // B-194: warme Lichtinsel unter jedem Turm im Albtraum (nm-warm-light #ffe2a0, radial α 0,42 -> 0), Halbachsen in Kacheln
 export const NM_WARM_LIGHT = { color: 'rgba(255,226,160,0.42)', rx: 0.9, ry: 0.6, dy: 0.2 };
-// B-291: auf Schnee (Pirateninseln im Albtraum) wirkt warmes Licht und der dunkle Hof des Turm-Rings wie Schmutz: dort
-// heller, cremiger Schein (cream #fff3d2 bzw. nm-warm-light), ringYard ersetzt den ink-Hof hinter dem Bau-/Turm-Ring
-export const SNOW_LIGHT = { color: 'rgba(255,243,210,0.7)', ringYard: 'rgba(255,226,160,0.22)' };
 // Zusätze: Randlicht-Verlauf [Anteil, Deckkraft], Fußaura-Deckkraft, Dornen (bone), Elite-Innenring (Abstand
 // nach innen zum Goldring und Breite in Entwurfs-px), Umfärbung (Entsättigung, Anteil Schattenfarbe)
 export const NM_ENEMY_FX = {
@@ -3254,3 +3529,62 @@ MAPS.manta.theme = {
     obstacleShapes: {},
   },
 };
+
+// B-336: Raster und Zeichenfläche nach der Bauvorlage fürs Gegnerbuch.
+export const ENEMY_BOOK = { columns: 3, rows: 3, portraitSize: 300, portraitFill: 5 / 6 };
+
+// ---------- B-363/B-364: Tagesbelohnung und Tagesquests (nur Anerkennung, kein Spielvorteil) ----------
+// Meilenstein-Abzeichen der Tagesserie (Tage in Folge)
+export const MILESTONES = [3, 7, 14, 30];
+// B-366b: Aussehen der Serien-Abzeichen (Laterne mit wachsendem Licht) und des Tagessiegels, nur Optik.
+// Namen je Stufe (Index = Stufe - 1, passend zu MILESTONES); Farben = Tokens badge-*, seal-*, siehe Bauvorlage Tageskarte-Abzeichen
+// Tageskarte: Größen (px) der Abzeichen und Siegel in Karte und Chip, Dauer der Kurzmeldung "Tag gezählt"
+export const DAILY_CARD = { hero: 40, pill: 28, seal: 30, chipBadge: 24, chipSeal: 22, toastMs: 2500 };
+// B-366b Teil 2: Kosmetik-Belohnungen der Tagesserie (nur Aussehen, kein Spielvorteil). at = Serienstufe (MILESTONES),
+// frei, sobald progress.daily.badges sie enthält. Wimpelfarbe: Rot = flag-red, Blau/Gold = pennant-*, Grün = message-info.
+export const DAILY_REWARDS = [
+  { at: MILESTONES[0], key: 'alva', name: 'Alvas Tageszeile', sub: 'Alva begrüßt dich einmal am Tag' },
+  { at: MILESTONES[1], key: 'fireflies', name: 'Glühwürmchen', sub: 'Leises Leuchten um Türme und Weltkarte' },
+  { at: MILESTONES[2], key: 'pennant', name: 'Zierwimpel', sub: 'Ein Wimpel an jedem Turm, Farbe wählbar' },
+  { at: MILESTONES[3], key: 'moonlight', name: 'Mondlicht', sub: 'Laternen leuchten auf der Weltkarte' },
+];
+export const PENNANT_COLORS = { rot: { name: 'Rot', color: '#c4452f' }, blau: { name: 'Blau', color: '#3f7fbf' }, gruen: { name: 'Grün', color: '#4f8a34' }, gold: { name: 'Gold', color: '#e0a31c' } };
+export const PENNANT_DEFAULT = 'rot';
+// Alvas Tageszeilen (Auswahl nach Datum)
+export const DAILY_ALVA_LINES = [
+  'Guten Morgen, Wächter. Das Lindenreich hat Euch vermisst.',
+  'Die Laternen brennen heller, seit Ihr da seid.',
+  'Heute spüre ich Meteore in der Luft.',
+];
+// Bewegung und Maße der Belohnungen (Werte aus tageskarte-abzeichen-motion.json, Maße in Spiel- bzw. Karten-px). Zeiten in s.
+export const DAILY_FX = {
+  fireflies: { towers: 10, world: 8, compactFactor: 0.5, radius: [2, 3.5], core: '#fff6a8', glow: '255,212,90', glowAlpha: 0.55, glowScale: 5,
+    float: [10, 24], period: [5, 9], blink: [1.6, 3.2], alphaMax: 0.9, still: 0.7, orbit: [18, 46], lift: 22 },
+  pennant: { pole: 24, flagW: 22, flagH: 16, poleWidth: 3, flagWidth: 2.4, sway: 2.4, deg: 5, ink: '#2b1a10' },
+  moon: { tint: '207,230,255', tintAlpha: 0.12, lamp: '255,246,168', lampAlpha: 0.85, lampR: 22, lampDy: -26, pulse: 3.0, pulseDepth: 0.15 },
+};
+export const DAILY_BADGE_NAMES = ['Funke', 'Flamme', 'Leuchtfeuer', 'Mondlicht'];
+export const DAILY_BADGE_STYLE = {
+  ink: '#2b1a10', ribbon: '#c4452f', cream: '#fff3d2', muted: '#e8d3a8', // ink, flag-red, cream, muted
+  rim: [['#f0b47a', '#8a4f24'], ['#ffffff', '#8f9aa6'], ['#ffe27a', '#e08a1c'], ['#f4f8ff', '#7f93b8']], // badge-bronze, badge-silver, gold-light->gold-btn-b, badge-moon
+  night: [['#4a2e1c', '#2b1a10'], ['#4a2e1c', '#2b1a10'], ['#523117', '#2b1a10'], ['#2f3d63', '#141c33']], // badge-night-a, Stufe 4 badge-moon-night
+  flame: ['#ffb347', '#ff9a2a', '#ffd45a', '#cfe6ff'], core: ['#fff3c0', '#ffe27a', '#fff6a8', '#ffffff'], // badge-flame-1..4, badge-flame-core-1..4
+  nextRing: '#ffd45a', lockedMetal: '#6f6050', // gold-btn-a, badge-locked-metal
+  nextDisc: '#6e5a45', nextMetal: '#9a8a76', nextGlass: '#1d120a', // Zustand "nächstes": Scheibe, Metall, Glas
+  moon: '#f4f8ff', star: '#fff6a8', // Mondsichel/Glimmen, Stern (bolt)
+  waxA: '#e8644a', waxB: '#8a2a1a', waxShine: '#ff9a82', sealFlame: '#ffe27a', sealEmpty: '#8a6a4a', // seal-wax-a/-b, Siegel
+};
+// Tageszahlen werden in Blöcken dieser Länge gezählt; je Block wird ein verpasster Tag verziehen
+export const DAILY_GRACE_BLOCK_DAYS = 7;
+// Liegt der letzte Abholtag mehr Tage in der Zukunft, gilt er als Uhr-Fehler: Abholen geht wieder, die Serie startet bei 1
+export const DAILY_FUTURE_LAST_DAYS = 7;
+// Je Tag so viele Ziele aus DAILY_QUESTS (Auswahl deterministisch aus dem Datum)
+export const DAILY_QUEST_COUNT = 3;
+// kind: win = Karte gewinnen, meteor = Meteor werfen, wave = Welle erreichen
+export const DAILY_QUESTS = [
+  { id: 'win', kind: 'win', goal: 1, text: 'Gewinne eine Karte' },
+  { id: 'meteor5', kind: 'meteor', goal: 5, text: 'Wirf 5-mal den Meteor' },
+  { id: 'wave5', kind: 'wave', goal: 5, text: 'Erreiche Welle 5' },
+  { id: 'wave10', kind: 'wave', goal: 10, text: 'Erreiche Welle 10' },
+  { id: 'wave15', kind: 'wave', goal: 15, text: 'Erreiche Welle 15' },
+];

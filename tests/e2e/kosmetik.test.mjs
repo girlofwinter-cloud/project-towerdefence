@@ -6,7 +6,7 @@ import { createRequire } from 'node:module';
 import { createServer } from '../../scripts/serve.mjs';
 import { PROGRESS_KEY, MAX_WAVES, BADGE_TIERS, MAPS } from '../../src/config.js';
 import { MAP_ORDER, NIGHTMARE_MAP_ORDER } from '../../src/progress.js';
-import { enterGame, openSheet } from './tile.mjs';
+import { enterGame, openSheet, wakeAlbtraum } from './tile.mjs';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
@@ -26,6 +26,7 @@ after(async () => {
 
 // Alle Karten mit drei Sternen, Gold im Albtraum auf den Karten goldIds; cosmetics optional
 const seed = (goldIds, cosmetics) => JSON.stringify({
+  actTwoSeen: true,
   maps: Object.fromEntries(MAP_ORDER.map((id) => [id, { bestWave: MAX_WAVES, stars: 3 }])),
   nightmare: Object.fromEntries(goldIds.map((id) => [id, { bestWave: MAX_WAVES, badge: BADGE_TIERS.length }])),
   ...(cosmetics ? { cosmetics } : {}),
@@ -44,7 +45,7 @@ const switches = (page) => page.$$eval('#cosmetics .sw', (bs) => bs.map((b) => {
   return { key: b.dataset.key, on: b.getAttribute('aria-checked') === 'true', disabled: b.disabled, label: b.getAttribute('aria-label'), w: r.width, h: r.height, row: b.parentElement.getBoundingClientRect().height };
 }));
 
-test('Aussehen: frisch freigeschaltet = an, gesperrte Einträge mit Grund und Fortschritt, Maße 1280x800', async () => {
+test('Aussehen: frisch freigeschaltet = an, gesperrte Einträge mit Grund, Maße 1280x800', async () => {
   const [A, B] = MAP_ORDER;
   const page = await openWith(seed([A, B]));
   await page.click('#start-screen .cos-open');
@@ -60,8 +61,7 @@ test('Aussehen: frisch freigeschaltet = an, gesperrte Einträge mit Grund und Fo
     assert.match(byKey[`night:${id}`].label, /, gesperrt$/);
   }
   assert.equal(byKey.gold.disabled, true);
-  assert.match(await page.textContent('#cosmetics .cos-prog'), /Gold auf 2 \/ 10 Karten/); // B-326: Manta Bay; B-299: Küstenwache dazu; B-291: Pirateninseln mit Albtraum
-  assert.match(await page.textContent('#cosmetics'), /Gold im Albtraum nötig/);
+  assert.match(await page.textContent('#cosmetics'), /Zurzeit nicht freischaltbar/);
   assert.deepEqual(errors, []);
 });
 
@@ -130,7 +130,6 @@ test('Aussehen Handy quer 844x390: Tippziele ≥ 44, Seite scrollt nicht, Plaket
   const sw = await switches(page);
   assert.ok(sw.every((s) => s.h >= 44 && s.row >= 44), 'Schalter und Zeilen ≥ 44');
   assert.ok(sw.every((s) => s.on && !s.disabled), 'alles Gold: alles frei und an');
-  assert.equal(await page.locator('#cosmetics .cos-prog').count(), 0, '5 / 5: keine Fortschrittsleiste');
   const m = await page.evaluate(() => ({ sh: document.scrollingElement.scrollHeight, sw: document.scrollingElement.scrollWidth, card: document.querySelector('.cos-card').getBoundingClientRect().toJSON(), close: document.querySelector('.cos-close').getBoundingClientRect().height }));
   assert.ok(m.sh <= 390 && m.sw <= 844, 'Seite scrollt nicht');
   assert.ok(m.card.top >= 0 && m.card.bottom <= 390 && m.card.right <= 844, 'Plakette im Bild');
@@ -147,6 +146,7 @@ test('Testseite: Kartenwahl bleibt im Albtraum sichtbar (zurück auf Normal), Go
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto(`${url}?test`);
   await page.waitForSelector('body.test-mode');
+  await wakeAlbtraum(page); // B-394
   await page.selectOption('#map-select', `${MAP_ORDER[0]}:nightmare`);
   await page.waitForSelector('#gold-goal:not([hidden])');
   assert.equal(await page.isVisible('.map-pick'), true, 'Kartenwahl sichtbar');

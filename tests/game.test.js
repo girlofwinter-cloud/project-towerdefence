@@ -1,5 +1,7 @@
 // Unit-Tests der Spiel-Logik (game.js, path.js, config.js). Ausführen: npm test
 import { test, describe } from 'node:test';
+import { NIGHTMARE as SURCHARGE } from '../src/config.js';
+SURCHARGE.active = true; // B-394: die Albtraum-Aufschläge sind im Spiel aus; diese Datei prüft sie weiterhin
 import assert from 'node:assert/strict';
 import { createGame, mapModifiers, update, buildTower, upgradeTower, sellTower, startWave, planLanes, earlyStartBonus, earlyStartRisk, earlyStartPreview, waveHp, spawnEnemy, canBuild, towerStats, upgradeCost, togglePause, stepGame, setTargetMode, pickTarget, enemyPath, chainTargets, laneFor, nearLava, masterInfo, } from '../src/game.js';
 
@@ -903,6 +905,8 @@ test('B-103: jede Karte hat 2 bis 4 Hindernisse, nie auf Weg/Tor/Ziel, canBuild 
     // Eiswelt neu (Brief eiswelt-neu): 38 Kacheln (Berg, Grotte, Hain, Hütte, Robbenfelsen, Schlittenstation, Schiff, Fässer, Eisernte, Bucht, Frostfeuer, Wachhütte)
     // Manta Bay (Mensch 13.12.): 69 Kacheln (Tribünen, Palmen, Felsen, Reifen, Boxengasse, Fahrerlager B-328)
     else if (id === 'manta') assert.equal(m.obstacles.length, 69, `${id}: Kacheln der gemalten Szene`);
+    // Karawanenrast (B-387, Mensch 20.12.): 52 Kacheln der Riesenbauten (Steinhand, Lager, Oase, Bogen, Obelisk, Krug, Krebspanzer, Säule, Zelt, Treppe)
+    else if (id === 'caravan') assert.equal(m.obstacles.length, 52, `${id}: Kacheln der gemalten Szene`);
     else if (m.obstacleGroups) assert.equal(m.obstacles.length, { fork: 56, meadow: 17, ice: 38, volcano: 54 }[id] ?? 34, `${id}: Kacheln der großen Bauten`);
     else assert.ok(m.obstacles.length >= 2 && m.obstacles.length <= 4, `${id}: ${m.obstacles.length} Hindernisse`);
     const s = createGame({ mapId: id });
@@ -917,7 +921,8 @@ test('B-103: jede Karte hat 2 bis 4 Hindernisse, nie auf Weg/Tor/Ziel, canBuild 
       // Vulkan neu: Hort [18..19,4] am Ziel [19,3] und Drachennest [0..1,12] am Eingang [0,11] (Brief vulkan-neu, Mensch-Freigabe)
       const torNah = (id === 'meadow' && c === 19 && (r === 10 || r === 12)) || (id === 'ice' && c === 19 && (r === 3 || r === 5))
         || (id === 'volcano' && ((c >= 18 && r === 4) || (c <= 1 && r === 12)))
-        || (id === 'manta' && r === 9 && c <= 5); // Boxengasse liegt direkt unter dem Eingang
+        || (id === 'manta' && r === 9 && c <= 5) // Boxengasse liegt direkt unter dem Eingang
+        || (id === 'caravan' && c >= 18 && r >= 12); // gestürzte Riesensäule [18..19,12..13] neben dem Ziel [17,13] (Entwurf Karawanenrast, Mensch-Abnahme 20.12.)
       if (!torNah) for (const [ec, er] of ends) assert.ok(Math.max(Math.abs(ec - c), Math.abs(er - r)) > 1, `${id} ${c},${r} an Tor/Ziel ${ec},${er}`);
       const res = canBuild(s, c, r);
       assert.equal(res.ok, false, `${id} ${c},${r} bebaubar`);
@@ -1216,7 +1221,7 @@ test('Feste Seiten: eine echte Welle verteilt die Typen laut Karte, Anzahl unver
   const total = s.spawnQueue.length;
   const seen = new Map();
   for (let k = 0; k < 60 * 120 && s.waveActive; k++) {
-    for (const e of s.enemies) seen.set(e.id, e);
+    for (const e of s.enemies) if (!e.summoned) seen.set(e.id, e); // B-367: Skelette des Totengräbers zählen nicht zur Welle
     update(s, 1 / 60);
     if (s.lives <= 1) s.lives = 99; // nur Verteilung prüfen, nicht verlieren
   }
@@ -2479,7 +2484,7 @@ test('B-005: Gegner einer früheren Welle behalten ihre HP-Skalierung, auch nach
   run(s, 2);
   const g = s.enemies.find((e) => e.type === 'grunt');
   assert.ok(g);
-  assert.equal(g.maxHp, Math.round(ENEMY_TYPES.grunt.hp * hpScale(5) * MEADOW_HP));
+  assert.equal(g.maxHp, Math.round(ENEMY_TYPES.grunt.hp * hpScale(5) * MEADOW_HP * lightHpFactor(5, 'grunt')));
 });
 
 test("B-005: 'won' erst, wenn alle Wellen gespawnt und alle Gegner besiegt sind; kein Start über MAX_WAVES", () => onLongMap(() => {
@@ -3770,7 +3775,7 @@ describe('B-182: Albtraum-Modus', () => {
       assert.deepEqual(s.modifiers, { ...mapModifiers('meadow'), enemyHp: MEADOW_HP });
       assert.equal(abilityMaxUses(s, 'repair'), ABILITIES.repair.maxUses);
       assert.equal(spawnEnemy(s, 'grunt', 15).reward, ENEMY_TYPES.grunt.reward);
-      assert.equal(spawnEnemy(s, 'grunt', 15).maxHp, Math.round(ENEMY_TYPES.grunt.hp * hpScale(15) * MEADOW_HP));
+      assert.equal(spawnEnemy(s, 'grunt', 15).maxHp, Math.round(ENEMY_TYPES.grunt.hp * hpScale(15) * MEADOW_HP * lightHpFactor(15, 'grunt')));
     }
     assert.deepEqual(modeModifiers('normal'), {});
   });
@@ -3810,8 +3815,8 @@ describe('B-182: Albtraum-Modus', () => {
   test('spätes HP-Wachstum hpGrowthLate', () => {
     const s = createGame({ mode: 'nightmare' });
     // B-189: dazu mal gestuften Leben-Faktor (nightmareHpFactor)
-    assert.equal(spawnEnemy(s, 'grunt', 10).maxHp, Math.round(ENEMY_TYPES.grunt.hp * hpScale(10) * nightmareHpFactor(10, NIGHTMARE, false, 'grunt')), 'bis Welle 10 gleiches Wachstum (mal Grunzer-Faktor)');
-    assert.equal(spawnEnemy(s, 'grunt', 15).maxHp, Math.round(ENEMY_TYPES.grunt.hp * hpScale(15, NIGHTMARE.hpGrowthLate) * nightmareHpFactor(15, NIGHTMARE, false, 'grunt')));
+    assert.equal(spawnEnemy(s, 'grunt', 10).maxHp, Math.round(ENEMY_TYPES.grunt.hp * hpScale(10) * nightmareHpFactor(10, NIGHTMARE, false, 'grunt') * lightHpFactor(10, 'grunt')), 'bis Welle 10 gleiches Wachstum (mal Grunzer-Faktor)');
+    assert.equal(spawnEnemy(s, 'grunt', 15).maxHp, Math.round(ENEMY_TYPES.grunt.hp * hpScale(15, NIGHTMARE.hpGrowthLate) * nightmareHpFactor(15, NIGHTMARE, false, 'grunt') * lightHpFactor(15, 'grunt')));
     assert.ok(NIGHTMARE.hpGrowthLate > HP_GROWTH.late);
     assert.ok(hpScale(15, NIGHTMARE.hpGrowthLate) > hpScale(15));
   });
@@ -3831,8 +3836,8 @@ describe('B-182: Albtraum-Modus', () => {
     for (const [type, wave] of [['grunt', 5], ['grunt', 12], ['boss', 5], ['boss', 15]]) {
       const n = spawnEnemy(normal, type, wave);
       const a = spawnEnemy(nm, type, wave);
-      assert.equal(n.maxHp, Math.round(ENEMY_TYPES[type].hp * hpScale(wave) * MEADOW_HP), `${type} ${wave} normal`);
-      assert.equal(a.maxHp, Math.round(ENEMY_TYPES[type].hp * hpScale(wave, NIGHTMARE.hpGrowthLate) * nightmareHpFactor(wave, mods, false, type)), `${type} ${wave} Albtraum`);
+      assert.equal(n.maxHp, Math.round(ENEMY_TYPES[type].hp * hpScale(wave) * MEADOW_HP * lightHpFactor(wave, type)), `${type} ${wave} normal`);
+      assert.equal(a.maxHp, Math.round(ENEMY_TYPES[type].hp * hpScale(wave, NIGHTMARE.hpGrowthLate) * nightmareHpFactor(wave, mods, false, type) * lightHpFactor(wave, type)), `${type} ${wave} Albtraum`);
       assert.equal(a.hp, a.maxHp);
     }
     // 30.11.: Trolle ohne Typ-Faktor, vor Welle 8 wie normal
@@ -3849,7 +3854,7 @@ describe('B-182: Albtraum-Modus', () => {
     s.spawnQueue = [];
     const alive = s.enemies.reduce((sum, e) => sum + e.hp, 0);
     // Spieltest 29.11.: Leben je Gegner mal Typ-Faktor (typeHp)
-    assert.equal(alive, waveFor(12, 'meadow', s.modifiers).reduce((sum, e) => sum + Math.round(ENEMY_TYPES[e.type].hp * hpScale(12, NIGHTMARE.hpGrowthLate) * nightmareHpFactor(12, s.modifiers, false, e.type)), 0)); // ohne Elite gespawnt
+    assert.equal(alive, waveFor(12, 'meadow', s.modifiers).reduce((sum, e) => sum + Math.round(ENEMY_TYPES[e.type].hp * hpScale(12, NIGHTMARE.hpGrowthLate) * nightmareHpFactor(12, s.modifiers, false, e.type) * lightHpFactor(12, e.type)), 0)); // ohne Elite gespawnt
     assert.equal(earlyStartRisk(s), 1);
   });
 
@@ -4058,13 +4063,13 @@ describe('B-189: gestufte Albtraum-Leben im echten Spawn-Ablauf', () => {
       const a = spawnWave('nightmare', wave);
       const f = wave >= 12 ? 1.3 : wave >= 8 ? 1.2 : 1;
       for (const e of n.enemies) {
-        assert.equal(e.maxHp, Math.round(ENEMY_TYPES[e.type].hp * hpScale(wave) * MEADOW_HP), `normal ${e.type}`);
+        assert.equal(e.maxHp, Math.round(ENEMY_TYPES[e.type].hp * hpScale(wave) * MEADOW_HP * lightHpFactor(wave, e.type)), `normal ${e.type}`);
       }
       for (const e of a.enemies) {
         // Elite gedeckelt, Bosse nicht; 30.11.: Trolle (HEAVY_TYPES) höchstens heavyHpCap; mal Typ-Faktor
         const capped = HEAVY_TYPES.includes(e.type) ? Math.min(f, NIGHTMARE.heavyHpCap) : f;
         const fe = (e.elite ? Math.min(capped, NIGHTMARE.specialHpCap) : capped) * (NIGHTMARE.typeHp[e.type] ?? 1);
-        assert.equal(e.maxHp, Math.round(ENEMY_TYPES[e.type].hp * hpScale(wave, NIGHTMARE.hpGrowthLate) * fe), `Albtraum ${e.type}`);
+        assert.equal(e.maxHp, Math.round(ENEMY_TYPES[e.type].hp * hpScale(wave, NIGHTMARE.hpGrowthLate) * fe * lightHpFactor(wave, e.type)), `Albtraum ${e.type}`);
       }
       if (wave === 5) {
         const nb = n.enemies.find((e) => isBoss(e));
@@ -4392,7 +4397,6 @@ test('B-289 Pirateninseln: Weg vom linken Rand über drei Inseln und Brücken re
   assert.ok(s.water.has('13,6') && s.water.has('13,8'), 'Brücke Mitte-Schatzinsel über Wasser');
   // B-291 (Mensch, Brief piraten-albtraum): Albtraum an; Endlos vorerst aus
   assert.ok(!m.noNightmare);
-  assert.equal(m.noEndless, true);
 });
 
 test('B-289 Pirateninseln: Bauen nur auf Inseln, Wasser abgelehnt, Baufläche mindestens 48 % der freien Kacheln', () => {
@@ -4421,6 +4425,22 @@ test('B-289 Pirateninseln: Bauen nur auf Inseln, Wasser abgelehnt, Baufläche mi
     assert.ok(!s.blocked.has(`${c},${r}`) && !s.flagTiles.has(`${c},${r}`) && !MAPS.pirates.bridges.some(([a, b]) => a === c && b === r), `${c},${r} nicht auf Weg, Brücke, Fahne`);
     assert.match(canBuild(s, c, r).reason, /Palme|Fels/);
   }
+});
+
+test('B-333 Pirateninseln Akt II: vier neue Hindernisse auf Inselkacheln, nicht auf Weg/Brücke/Fahne; nur im Albtraum gesperrt', () => {
+  const M = MAPS.pirates;
+  assert.deepEqual(M.nightmareObstacles, [[5, 8], [11, 12], [15, 4], [15, 12]]);
+  const nm = createGame({ mapId: 'pirates', mode: 'nightmare' });
+  const normal = createGame({ mapId: 'pirates' });
+  normal.gold = nm.gold = 9999;
+  for (const [c, r] of M.nightmareObstacles) {
+    const k = `${c},${r}`;
+    assert.ok(M.islands.some((i) => i.some(([a, b]) => a === c && b === r)), `${k} auf einer Insel`);
+    assert.ok(!normal.blocked.has(k) && !normal.flagTiles.has(k) && !M.bridges.some(([a, b]) => a === c && b === r), `${k} nicht auf Weg, Brücke, Fahne`);
+    assert.ok(canBuild(normal, c, r).ok, `${k} im Normalmodus bebaubar`);
+    assert.equal(canBuild(nm, c, r).ok, false, `${k} im Albtraum gesperrt`);
+  }
+  assert.equal(nm.obstacles.size, normal.obstacles.size + 4);
 });
 
 test('B-289 Pirateninseln: Gegner haben 10 % mehr Leben als auf der Wiese (Spieltest Mensch 05.12.)', () => {
@@ -4598,7 +4618,6 @@ test('B-292: Karten-Flags: balanceLike nennt eine andere Karte, Flags wie bisher
   // Bauen nur auf Inseln, Stollen, Lava, Endlos: Flags liegen an den Karten, die es heute gibt
   const withFlag = (flag) => LEGACY_MAPS.filter((id) => MAPS[id][flag]); // B-292: neue Karten setzen ihre Flags selbst
   assert.deepEqual([withFlag('islands'), withFlag('tunnels'), withFlag('lava')], [['pirates'], ['mine'], ['volcano']]);
-  assert.deepEqual(withFlag('noEndless'), ['pirates', 'race', 'mine']);
   assert.deepEqual(withFlag('noNightmare'), []);
 });
 
@@ -4653,6 +4672,7 @@ test('Manta Bay: bewegliche Teile werden fürs Spiel aus dem Standbild gelöst, 
 // ---------- B-316: eigene Horde je Karte (Pilot Eiswelt und Vulkan) ----------
 import { HORDE, FINAL_NECRO_DELAY, hordeWave } from '../src/config.js';
 import { wavePreviewText } from '../src/hud.js';
+import { FORMATION, formationFor, lightHpFactor } from '../src/config.js';
 // Karten mit Horde (alle außer der Wiese, Mensch 13.12.)
 const HORDE_IDS = Object.keys(MAPS).filter((id) => MAPS[id].horde);
 // Sonderwelle -> Typen, die unter den normalen Gegnern zusammen die größte Gruppe bilden
@@ -4665,6 +4685,7 @@ const WAVE_FOCUS = {
   Lichterzauber: ['wisp'], Geschenkediebe: ['runner'], Schneetrolle: ['tank'], Sternschnuppen: ['wisp', 'runner'], Lebkuchenheer: ['grunt'], Nussknackergarde: ['shielded'],
   Auferstandene: ['grunt'], Leichenzug: ['healer'], Moorleichen: ['tank'], Geisterstunde: ['wisp'], Totenwache: ['shielded'], Hexensabbat: ['mage'],
   Startfeld: ['runner'], Windschatten: ['runner'], Schwertransport: ['tank'], Schlussspurt: ['runner', 'ember'], Leitplanken: ['shielded'], Abgaswolke: ['bat'],
+  Wüstenreiter: ['runner'], Sandläufer: ['runner'], Riesenträger: ['tank'], Plünderzug: ['runner', 'beetle'], Schildträger: ['shielded'], Geierschwarm: ['bat'],
   Trollstollen: ['tank'], Grubenwache: ['shielded'], 'Stollenkäfer': ['beetle'], Bergrutsch: ['tank'], Grubengeister: ['wisp'], 'Höhlenflatterer': ['bat'],
   Lazarettschiffe: ['healer'], Sturmflut: ['grunt'], Kaperfahrt: ['runner'], Rettungsflotte: ['healer'], 'Rammböcke': ['tank'], Nebelzauberer: ['mage'],
   'Möwenschreck': ['bat'], Brandungstrolle: ['tank'], Rochenflug: ['bat', 'runner'], Flughundwolke: ['bat'], Krabbenmarsch: ['beetle'], Strandpiraten: ['grunt'],
@@ -4708,7 +4729,8 @@ describe('B-316 Karten-Horde', () => {
   test('Wellen 1-5 und Karten ohne Horde unverändert', () => onLongMap(() => {
     for (const mods of Object.values(MODES)) {
       for (const id of HORDE_IDS) {
-        for (let w = 1; w < HORDE.from; w++) assert.deepEqual(waveFor(w, id, mods), without(id, () => waveFor(w, id, mods)), `${id} Welle ${w}`);
+        const until = MAPS[id].horde.formation ? FORMATION.from : HORDE.from; // B-393: Formation ab Welle 4
+        for (let w = 1; w < until; w++) assert.deepEqual(waveFor(w, id, mods), without(id, () => waveFor(w, id, mods)), `${id} Welle ${w}`);
       }
       // Wiese hat weder Horde noch Faktoren: wie die Welle ohne Karte
       for (let w = 1; w <= MAX_WAVES; w++) {
@@ -4741,6 +4763,7 @@ describe('B-316 Karten-Horde', () => {
           const n = list.filter((e) => !isBoss(e)).length;
           const limit = Math.max(end(without(id, () => waveFor(w, id, mods))), (n - 1) * HORDE.minGap);
           assert.ok(end(list) <= limit + 1e-9, `${id} Welle ${w}: Dauer`);
+          if (MAPS[id].horde.formation) continue; // B-393: Formationen ersetzen die eine Kolonne
           // ab dem ersten Heiler/Käfer bis zum letzten nur Kolonne, keine eigene Gruppe hinterher
           const column = [...HORDE.heavy, ...HORDE.mixed];
           const idx = list.map((e, i) => (column.includes(e.type) ? i : -1)).filter((i) => i >= 0);
@@ -5134,7 +5157,8 @@ describe('B-319 Horden aller Karten', () => {
   test('Wellen 1-5 unverändert, auch im Albtraum und mit Seed', () => {
     for (const id of ids) {
       for (const mods of [{}, NM]) {
-        for (let w = 1; w < HORDE.from; w++) assert.deepEqual(waveFor(w, id, mods, 7), without(id, () => waveFor(w, id, mods)), `${id} ${w}`);
+        const until = MAPS[id].horde.formation ? FORMATION.from : HORDE.from; // B-393
+        for (let w = 1; w < until; w++) assert.deepEqual(waveFor(w, id, mods, 7), without(id, () => waveFor(w, id, mods)), `${id} ${w}`);
       }
     }
   });
@@ -5273,17 +5297,238 @@ test('Manta Bay: auf dem Kiesbett darf gebaut werden', () => {
   for (const [c, r] of MAPS.manta.gravel) assert.ok(canBuild(s, c, r).ok, `(${c},${r}) Kies`);
 });
 
-test('normalEnemyHp: Wiese im Normalmodus mit weniger Gegner-Leben, Albtraum, Endlos und andere Karten unverändert', () => {
+test('normalEnemyHp: Wiese im Normalmodus mit weniger Gegner-Leben, Albtraum und andere Karten unverändert', () => {
   const f = MAPS.meadow.normalEnemyHp;
   assert.ok(f > 0 && f < 1);
   const s = createGame({ mapId: 'meadow' });
   for (const type of ['grunt', 'boss']) {
-    assert.equal(spawnEnemy(s, type, 15).maxHp, Math.round(ENEMY_TYPES[type].hp * hpScale(15) * f), type);
+    assert.equal(spawnEnemy(s, type, 15).maxHp, Math.round(ENEMY_TYPES[type].hp * hpScale(15) * f * lightHpFactor(15, type)), type);
   }
-  for (const mode of ['nightmare', 'endless']) {
+  for (const mode of ['nightmare']) {
     assert.equal(createGame({ mapId: 'meadow', mode }).modifiers.enemyHp ?? 1, 1, mode);
   }
   for (const id of Object.keys(MAPS).filter((m) => m !== 'meadow')) {
     assert.equal(createGame({ mapId: id }).modifiers.enemyHp, mapModifiers(id).enemyHp, id);
   }
+});
+
+test('B-334: coveredPathTiles zählt Wegkacheln im Radius (Kachelmitten, wie die Zielwahl)', async () => {
+  const { coveredPathTiles } = await import('../src/game.js');
+  const s = createGame({ mapId: 'meadow' });
+  const [c, r] = freeTileNearPath(s);
+  const near = coveredPathTiles(s, c, r, TOWER_TYPES.cannon.range);
+  assert.ok(near.length > 0, 'neben dem Weg mindestens eine Wegkachel');
+  for (const k of near) {
+    const [pc, pr] = k.split(',').map(Number);
+    assert.ok(s.blocked.has(k));
+    assert.ok(Math.hypot((pc - c) * TILE, (pr - r) * TILE) <= TOWER_TYPES.cannon.range * TILE);
+  }
+  assert.ok(coveredPathTiles(s, c, r, 0.5).length <= 1, 'sehr kleiner Radius: nur die Nachbarkachel');
+  assert.equal(coveredPathTiles(s, c, r, 100).length, s.blocked.size, 'riesiger Radius: alle Wegkacheln');
+  assert.equal(coveredPathTiles(s, 1000, 1000, TOWER_TYPES.cannon.range).length, 0, 'weit weg: 0');
+  assert.deepEqual(coveredPathTiles(s, c, r, 3), coveredPathTiles(s, c, r, 3), 'rein');
+});
+
+test('B-334: Friedhoffläche zählt nicht als Wegfeld', async () => {
+  const { coveredPathTiles } = await import('../src/game.js');
+  const id = Object.keys(MAPS).find((k) => (MAPS[k].graveyards || []).some((g) => g.tiles?.length));
+  if (!id) return;
+  const s = createGame({ mapId: id });
+  const g = s.graveyards.find((x) => x.area);
+  const [col, row] = [Math.floor(g.area[0] / TILE), Math.floor(g.area[1] / TILE)];
+  for (const k of coveredPathTiles(s, col, row, 100)) {
+    const [pc, pr] = k.split(',').map(Number);
+    const x = (pc + 0.5) * TILE, y = (pr + 0.5) * TILE;
+    assert.ok(!(x > g.area[0] && x < g.area[2] && y > g.area[1] && y < g.area[3]), 'keine Friedhofkachel');
+  }
+});
+
+test('B-334 (tester): coveredPathTiles auf allen Karten nur aus blocked, mit Albtraum, ohne Mutation', async () => {
+  const { coveredPathTiles } = await import('../src/game.js');
+  for (const id of Object.keys(MAPS)) {
+    const s = createGame({ mapId: id });
+    const before = s.blocked.size;
+    for (const [c, r] of [[0, 0], [19, 13], [10, 7]]) {
+      const keys = coveredPathTiles(s, c, r, TOWER_TYPES.cannon.range);
+      assert.equal(new Set(keys).size, keys.length, `${id}: keine Doppelten`);
+      for (const k of keys) assert.ok(s.blocked.has(k), `${id}: ${k} ist Wegkachel`);
+    }
+    assert.equal(s.blocked.size, before, `${id}: blocked unverändert`);
+  }
+});
+
+test('B-336: Begegnungen werden beim Erzeugen gemeldet, auch bei Beschwörungen im Albtraum', () => {
+  const encounters = [];
+  const state = createGame({ mode: 'nightmare', onEnemySpawn: (type) => encounters.push(type) });
+  assert.deepEqual(encounters, []);
+  const necro = spawnEnemy(state, 'necro');
+  assert.deepEqual(encounters, ['necro']);
+  necro.summonAt = state.time;
+  stepGame(state, MAX_SUBSTEP);
+  assert.equal(encounters.filter((type) => type === ENEMY_TYPES.necro.summonType).length, ENEMY_TYPES.necro.summonCount);
+});
+
+test('B-336: Die geplante Welle zählt erst, wenn ihre Gegner tatsächlich auftauchen', () => {
+  const encounters = [];
+  const state = createGame({ onEnemySpawn: (type) => encounters.push(type) });
+  startWave(state);
+  assert.ok(state.spawnQueue.length > 0);
+  assert.deepEqual(encounters, []);
+  const first = state.spawnQueue[0];
+  stepGame(state, MAX_SUBSTEP);
+  assert.equal(encounters[0], first.type);
+});
+
+test('Karawanenrast (B-386, live seit B-387): in MAPS, Hindernisse und Laternen nicht auf dem Weg, Weg zusammenhängend', async () => {
+  const { MAPS } = await import('../src/config.js');
+  const def = MAPS.caravan;
+  {
+    const s = createGame({ mapId: 'caravan' });
+    assert.equal(s.mapId, 'caravan');
+    assert.ok(def.lanterns.length >= 4 && def.lanterns.length <= 6);
+    const hand = def.obstacles.filter(([c, r]) => c >= 13 && c <= 16 && r >= 6 && r <= 9);
+    assert.ok(hand.length >= 12 && hand.length <= 16, 'Steinhand mit Unterarm 12 bis 16 Kacheln (Entwurf Runde 2, Mensch 20.12.)');
+    // Weg: aufeinanderfolgende Kacheln grenzen aneinander (Wegpunkte achsparallel)
+    const wp = def.waypoints;
+    assert.ok(wp.every((p, i) => i === 0 || p[0] === wp[i - 1][0] || p[1] === wp[i - 1][1]));
+    const all = [...s.obstacles, ...s.lanterns];
+    assert.equal(new Set(all).size, all.length, 'keine Kachel doppelt');
+    for (const k of all) {
+      assert.ok(!s.blocked.has(k), `${k} nicht auf dem Weg`);
+      assert.equal(canBuild(s, ...k.split(',').map(Number)).ok, false, k);
+    }
+    for (const [c, r] of def.lanterns) {
+      const near = [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dc, dr]) => s.blocked.has(`${c + dc},${r + dr}`));
+      assert.ok(near, `Laterne ${c},${r} direkt am Weg`);
+    }
+    let free = 0;
+    for (let c = 0; c < 20; c++) for (let r = 0; r < 14; r++) if (canBuild(s, c, r).ok) free++;
+    assert.ok(free >= 150, `Bauplätze ${free} (Richtwert ca. 150)`);
+  }
+});
+
+// ---------- B-393: Formationen und Resistenzen ----------
+describe('B-393 Formationen', () => {
+  const PILOT = ['ice', 'volcano'];
+  const tally = (list) => list.reduce((o, e) => ({ ...o, [e.type]: (o[e.type] || 0) + 1 }), {});
+  const plain = (id, fn) => {
+    const formation = MAPS[id].horde.formation;
+    delete MAPS[id].horde.formation;
+    try { return fn(); } finally { MAPS[id].horde.formation = formation; }
+  };
+
+  test('nur Eiswelt und Vulkan, ab Welle 4, im Wechsel', () => {
+    assert.deepEqual(Object.keys(MAPS).filter((id) => MAPS[id].horde?.formation).sort(), PILOT);
+    for (const id of PILOT) {
+      assert.equal(formationFor(3, id), null);
+      assert.deepEqual([4, 5, 6].map((w) => formationFor(w, id)), MAPS[id].horde.formation);
+      assert.equal(formationFor(7, id), formationFor(4, id));
+    }
+  });
+
+  test('gleiche Gegner und Eliten, nicht länger, sortiert, Bosse zuletzt', () => {
+    for (const id of PILOT) {
+      for (let w = FORMATION.from; w <= MAX_WAVES; w++) {
+        const list = waveFor(w, id), base = plain(id, () => waveFor(w, id));
+        assert.deepEqual(tally(list), tally(base), `${id} ${w}`);
+        assert.equal(list.filter((e) => e.elite).length, base.filter((e) => e.elite).length, `${id} ${w}`);
+        assert.ok(list.every((e, i) => i === 0 || list[i - 1].at <= e.at), `${id} ${w}: sortiert`);
+        const end = (l) => Math.max(...l.filter((e) => !isBoss(e)).map((e) => e.at));
+        assert.ok(end(list) <= end(base) + 1e-9, `${id} ${w}: Dauer`);
+        assert.ok(list.filter((e) => isBoss(e)).every((e) => e.at > end(list)), `${id} ${w}: Bosse`);
+      }
+    }
+  });
+
+  test('Stoßtrupps: Schwere vorn, Heiler hinten, Pause zwischen den Trupps', () => {
+    const list = waveFor(10, 'ice').filter((e) => !isBoss(e));
+    assert.equal(formationFor(10, 'ice'), 'squads');
+    const gaps = list.slice(1).map((e, i) => e.at - list[i].at);
+    const pause = Math.max(...gaps);
+    const cut = gaps.findIndex((g) => g > pause - 1e-6) + 1;
+    assert.ok(pause > 3 * Math.min(...gaps), 'deutliche Pause');
+    const rank = list.slice(0, cut).map((e) => FORMATION.rank.indexOf(e.type));
+    assert.deepEqual(rank, [...rank].sort((a, b) => a - b));
+  });
+
+  test('Resistenzen ab Welle 4, Kanone schwächer, Frost wirkt nicht', () => {
+    const s = createGame({ mapId: 'ice' });
+    const early = spawnEnemy(s, 'shielded', 3), late = spawnEnemy(s, 'shielded', 4), troll = spawnEnemy(s, 'tank', 8);
+    assert.ok(!early.frostproof && !early.blastResist);
+    assert.ok(late.frostproof && late.blastResist === 0.5);
+    assert.ok(!troll.frostproof && !troll.blastResist, 'Trolle bleiben, wie sie sind');
+    assert.equal(spawnEnemy(s, 'beetle', 8).frostproof, true);
+    const v = createGame({ mapId: 'volcano' });
+    assert.equal(spawnEnemy(v, 'runner', 6).frostproof, true);
+    assert.equal(spawnEnemy(v, 'ember', 6).blastResist, 0.5);
+    const m = createGame({ mapId: 'meadow' });
+    assert.ok(!spawnEnemy(m, 'tank', 10).frostproof);
+  });
+
+  test('Vorschau nennt Formation und Resistenzen', () => {
+    const s = createGame({ mapId: 'ice' });
+    s.wave = 8;
+    const text = wavePreviewText(s);
+    assert.match(text, /Kältefest: .*Schildträger/);
+    assert.match(text, /Sprengfest: /);
+    s.wave = 2;
+    assert.ok(!wavePreviewText(s).includes('fest'));
+  });
+});
+
+// B-393: Schild-Zeichen und Schildbruch
+import { traitMarks } from '../src/render-enemies.js';
+import { pierceLine } from '../src/game.js';
+describe('B-393 Schild-Zeichen', () => {
+  test('nur mit brechbarem Schutz, weg nach dem Bruch', () => {
+    const s = createGame({ mapId: 'ice' });
+    const bearer = spawnEnemy(s, 'shielded', 8), beetle = spawnEnemy(s, 'beetle', 8), troll = spawnEnemy(s, 'tank', 8);
+    assert.deepEqual(traitMarks(bearer, s.time), ['shield', 'frost']);
+    assert.deepEqual(traitMarks(beetle, s.time), ['shield', 'frost']);
+    assert.deepEqual(traitMarks(troll, s.time), []);
+    bearer.armorBrokenUntil = s.time + 3;
+    beetle.shell = 0;
+    assert.deepEqual([traitMarks(bearer, s.time), traitMarks(beetle, s.time)], [['frost'], ['frost']]);
+    assert.deepEqual(traitMarks(spawnEnemy(createGame({ mapId: 'volcano' }), 'ember', 8), 0), ['blast']);
+  });
+
+  test('Schildbruch hebt die Sprengfestigkeit auf', () => {
+    const s = createGame({ mapId: 'ice' });
+    const lost = (broken) => {
+      const target = spawnEnemy(s, 'tank', 3), e = spawnEnemy(s, 'shielded', 8);
+      s.enemies = [target, e];
+      s.towers = [{ id: 1, x: 0, y: 0 }];
+      Object.assign(target, { x: 100, y: 0 });
+      Object.assign(e, { x: 140, y: 0, armorBrokenUntil: broken ? s.time + 3 : 0 });
+      pierceLine(s, { towerId: 1, damage: 40, towerType: 'cannon', ignoreArmor: true }, target, TOWER_TYPES.sniper.branches.b);
+      return e.maxHp - e.hp;
+    };
+    assert.equal(lost(true), 2 * lost(false));
+  });
+});
+
+test('leichte Gegner ab Welle 4 zäher, Wellen 1-3 und Trolle unverändert', () => {
+  for (const [type, factor] of Object.entries({ runner: 1.6, bat: 1.5, grunt: 1.3, tank: 1 })) {
+    assert.equal(lightHpFactor(3, type), 1);
+    assert.equal(lightHpFactor(4, type), factor, type);
+  }
+});
+
+// B-394 (Mensch 22.12.): Akt II ist genauso schwer wie Akt I
+describe('B-394 Akt I und II gleich schwer', () => {
+  const off = (fn) => { SURCHARGE.active = false; try { fn(); } finally { SURCHARGE.active = true; } };
+
+  test('gleiche Werte, Wellen und Gegner auf allen Karten', () => off(() => {
+    for (const id of Object.keys(MAPS)) {
+      const a = createGame({ mapId: id, seed: 3 }), b = createGame({ mapId: id, mode: 'nightmare', seed: 3 });
+      assert.equal(b.mode, 'nightmare', id);
+      assert.deepEqual([b.gold, b.lives, b.modifiers], [a.gold, a.lives, a.modifiers], id);
+      assert.equal(maxWavesFor(id, 'nightmare'), maxWavesFor(id, 'normal'), id);
+      assert.equal(spawnEnemy(b, 'runner', 12).maxHp, spawnEnemy(a, 'runner', 12).maxHp, id);
+      for (let w = 0; w < maxWavesFor(id); w++) {
+        a.wave = b.wave = w;
+        assert.equal(wavePreviewText(b), wavePreviewText(a), `${id} Welle ${w + 1}`);
+      }
+    }
+  }));
 });

@@ -1,7 +1,7 @@
 // Spiel-Logik: kompletter Zustand + update(). Kein DOM, kein Canvas -> in Node testbar.
 import {
   TILE, COLS, ROWS, START_GOLD, START_LIVES, maxWavesFor, SELL_RATIO, MAX_LEVEL, MAX_SUBSTEP, TARGET_MODES,
-  MAPS, DEFAULT_MAP_ID, LANE_ASYNC, BOAT_CANNON_BONUS, TOWER_TYPES, ABILITIES, WIDTH, HEIGHT, ENEMY_TYPES, LAVA, FX_STYLE, AUTO_WAVE_DELAY, earlyStartBonus, PLAIN_BOSS_WAVES, TUTORIAL, waveFor, hordeSupply, waveBonus, hpScale, nightmareHpFactor, meteorDamage, isBoss,
+  MAPS, DEFAULT_MAP_ID, LANE_ASYNC, BOAT_CANNON_BONUS, TOWER_TYPES, ABILITIES, WIDTH, HEIGHT, ENEMY_TYPES, LAVA, FX_STYLE, AUTO_WAVE_DELAY, earlyStartBonus, PLAIN_BOSS_WAVES, FORMATION, TUTORIAL, waveFor, hordeSupply, waveBonus, hpScale, nightmareHpFactor, lightHpFactor, meteorDamage, isBoss, CURSES,
 } from './config.js';
 import { buildPath, pointAt, pathTiles, distanceAt, visiblePathTiles, tunnelSpans } from './path.js';
 import { TUNNEL } from './config.js'; // B-282: Tunnel (Bergwerk)
@@ -11,8 +11,7 @@ import { GOLD_CONDITIONS } from './config.js'; // B-183: Gold-Bedingungen im Alb
 import { NIGHTMARE } from './config.js'; // B-182: Albtraum-Modus
 import { GRAVEYARD } from './config.js'; // B-210: Friedhof-Spawns
 import { ENEMY_STYLE } from './config.js'; // B-214: Lebensdauer der Klagegeist-Effekte (nur Darstellung)
-import { ENDLESS, endlessStage, endlessWaveFor, endlessRewardFactor } from './config.js'; // B-233: Endlos-Modus
-import { mulberry32 } from './config.js'; // B-236: Bonus-Angebot
+import { mulberry32 } from './config.js'; // B-289/B-318: Zufall aus dem Seed
 import { PIRATE_MOTION } from './config.js'; // B-289: Dauer des Hai-Bisses (nur Darstellung)
 import { OBSTACLE_REASON } from './config.js'; // Standard-Meldung für Hindernisse (je Karte obstacleReason)
 
@@ -24,11 +23,9 @@ export function mapModifiers(mapId) {
 
 // B-182: Spielmodi. 'nightmare' ergänzt die Karten-Modifikatoren um die NIGHTMARE-Werte (config.js);
 // im Normalmodus bleiben die Modifikatoren unverändert.
-// B-233: 'endless' (Endlos-Modus) hat keine Albtraum-Werte, nur die Kennung endless.
-export const MODES = ['normal', 'nightmare', 'endless'];
+export const MODES = ['normal', 'nightmare'];
 export function modeModifiers(mode, mapId) {
-  if (mode === 'endless') return { endless: true };
-  if (mode !== 'nightmare') {
+  if (mode !== 'nightmare' || !NIGHTMARE.active) { // B-394: Akt II rechnet wie Akt I
     // Karten-eigener Leben-Faktor nur im Normalmodus (MAPS[id].normalEnemyHp), mal Karten-Faktor
     const hp = mapId && Object.hasOwn(MAPS, mapId) ? MAPS[mapId].normalEnemyHp : null;
     return hp ? { enemyHp: mapModifiers(mapId).enemyHp * hp } : {};
@@ -43,69 +40,12 @@ export function modeModifiers(mode, mapId) {
   if (speed) out.enemySpeed = mapModifiers(mapId).enemySpeed * speed;
   return out;
 }
-// B-236: Modifikatoren aus Karte und Modus neu berechnen und die gewählten Boni (state.bonuses) daraufrechnen.
-// Einzige Stelle, an der Boni wirken; Laden eines Spielstands ruft sie nach dem Setzen von state.bonuses auf.
-export function applyBonuses(state) {
-  const m = { ...mapModifiers(state.mapId), ...modeModifiers(state.mode, state.mapId) };
-  for (const [id, stacks] of Object.entries(state.bonuses || {})) {
-    const b = Object.hasOwn(ENDLESS.bonusPool, id) ? ENDLESS.bonusPool[id] : null;
-    if (!b || !(stacks > 0)) continue;
-    const f = Math.pow(b.factor ?? 1, stacks);
-    if (b.kind === 'towerDamage') m.towerDamage = { ...m.towerDamage, [b.tower]: (m.towerDamage[b.tower] ?? 1) * f };
-    else if (b.kind === 'towerRange') m.towerRange = (m.towerRange ?? 1) * f;
-    else if (b.kind === 'slowStrength') m.slowStrength = (m.slowStrength ?? 1) * f;
-    else if (b.kind === 'reward') m.rewardBonus = (m.rewardBonus ?? 1) * f;
-    else if (b.kind === 'abilityCooldown') m.abilityCooldown = (m.abilityCooldown ?? 1) * f;
-    else if (b.kind === 'lives') m.maxLives = (m.maxLives ?? START_LIVES) + b.amount * stacks;
-  }
-  state.modifiers = m;
-  return m;
-}
-
-// B-236: bis zu ENDLESS.bonus.choices verschiedene Boni unter maxStacks, deterministisch aus seed und Welle; keiner frei: null
-export function bonusOfferFor(seed, wave, bonuses = {}) {
-  const pool = ENDLESS.bonusPool;
-  const ids = Object.keys(pool).filter((id) => (bonuses[id] ?? 0) < pool[id].maxStacks);
-  const rand = mulberry32(((Number(seed) || 0) ^ Math.imul(wave, 0x9e3779b1)) >>> 0);
-  const offer = [];
-  while (offer.length < ENDLESS.bonus.choices && ids.length) offer.push(ids.splice(Math.floor(rand() * ids.length), 1)[0]);
-  return offer.length ? offer : null;
-}
-
-// B-236: Angebot am Wellenende, wenn floor(Welle / every) mehr Runden ergibt als bisher angeboten (gewählte Stapel plus
-// offenes Angebot). So zählt auch eine per Frühstart übersprungene 5er-Welle beim nächsten Wellenende. true = Angebot offen.
-function offerBonus(state) {
-  if (state.mode !== 'endless') return false;
-  const rounds = Object.values(state.bonuses || {}).reduce((s, n) => s + n, 0) + (state.bonusOffer ? 1 : 0);
-  if (Math.floor(state.wave / ENDLESS.bonus.every) > rounds) state.bonusOffer = bonusOfferFor(state.seed, state.wave, state.bonuses);
-  return !!state.bonusOffer;
-}
-
-// B-236: Bonus aus dem offenen Angebot wählen: wirkt genau einmal, schließt das Angebot, startet ggf. den Auto-Countdown.
-export function chooseBonus(state, id) {
-  if (state.status !== 'playing') return { ok: false, reason: 'Spiel ist vorbei' };
-  if (!state.bonusOffer || !state.bonusOffer.includes(id)) return { ok: false, reason: 'Dieser Bonus steht nicht zur Wahl' };
-  const b = ENDLESS.bonusPool[id];
-  state.bonuses = { ...state.bonuses, [id]: (state.bonuses?.[id] ?? 0) + 1 };
-  if (b.kind === 'lives') state.lives += b.amount;
-  state.bonusOffer = null;
-  applyBonuses(state);
-  if (state.autoWave && !state.waveActive) state.autoWaveIn = AUTO_WAVE_DELAY;
-  return { ok: true, id };
-}
-
 // Höchstleben (Start und Grenze der Reparatur)
 export function maxLives(state) {
   return state.modifiers?.maxLives ?? START_LIVES;
 }
-// B-233: Stufe (Wellennummer der bisherigen Kurve), die die Stärke der Welle bestimmt: im Endlos-Modus
-// endlessStage(wave), sonst die Welle selbst. Welle < 1 bleibt unverändert.
-export function stageOf(state, wave = state.wave) {
-  return state.mode === 'endless' && wave >= 1 ? endlessStage(wave) : wave;
-}
-// B-233: Gegnerliste einer Welle (Endlos-Modus mit Thema und Seed)
+// Gegnerliste einer Welle
 function waveList(state, wave) {
-  if (state.mode === 'endless') return endlessWaveFor(wave, state.mapId, waveMods(state), state.seed);
   return waveFor(wave, state.mapId, waveMods(state), state.hordeSeed);
 }
 // Elite-Felder für waveFor (leer im Normalmodus)
@@ -118,20 +58,40 @@ function waveMods(state) {
   return w;
 }
 
-export function createGame({ mapId, mode, seed, ...overrides } = {}) {
+// B-394: Fluch der Karte (Id in CURSES) oder null
+export const curseOf = (mapId) => (Object.hasOwn(MAPS, mapId) ? MAPS[mapId].curse ?? null : null);
+// B-394: Fluch-Werte auf die Modifikatoren legen (Reichweite, Leben der Gegner und der Burg)
+function curseModifiers(curse, mods) {
+  const { towerRange = 1, enemyHp, lives, overheat } = CURSES[curse];
+  return { ...mods, towerRange, enemyHp: (mods.enemyHp ?? 1) * enemyHp, maxLives: lives, ...(overheat && { overheat }) };
+}
+
+// B-394: höchste im Albtraum noch erreichbare Medaille (1 Bronze, 2 Silber, 3 Gold). Ein verlorenes Leben kostet
+// Silber (Reparatur heilt das nicht weg), eine eingesetzte Fähigkeit kostet Gold.
+export function curseReachable(state) {
+  if (state.track?.livesLost > 0) return 1;
+  return Object.values(state.abilities || {}).some((a) => a.uses) ? 2 : 3;
+}
+export function curseMedalFor(state) {
+  return state.curse && state.status === 'won' ? curseReachable(state) : 0;
+}
+
+// curse: true startet den Albtraum mit Fluch (B-394), nur auf Karten mit MAPS[id].curse
+export function createGame({ mapId, mode, seed, curse: cursed, ...overrides } = {}) {
   const id = Object.hasOwn(MAPS, mapId) ? mapId : DEFAULT_MAP_ID;
   const nightmare = mode === 'nightmare';
-  const endless = mode === 'endless'; // B-233
+  const surcharge = nightmare && NIGHTMARE.active; // B-394
+  const curse = cursed ? curseOf(id) : null;
+  const modifiers = { ...mapModifiers(id), ...modeModifiers(mode, id) };
   const waypoints = MAPS[id].waypoints;
   const extraPaths = MAPS[id].extraPaths || [];
   const state = {
     mapId: id,
-    mode: nightmare ? 'nightmare' : endless ? 'endless' : 'normal', // B-182, B-233
-    modifiers: { ...mapModifiers(id), ...modeModifiers(mode, id) },
-    gold: nightmare ? Math.round(START_GOLD * NIGHTMARE.goldFactor) : endless ? ENDLESS.startGold : START_GOLD,
-    // B-233: Seed der Endlos-Themen (Standard 1, main.js setzt einen zufälligen); retried für B-234
-    ...(endless ? { seed: Number.isInteger(seed) ? seed : 1, retried: false, bonuses: {}, bonusOffer: null, lastInterest: 0 } : {}), // B-236: Boni
-    lives: nightmare ? NIGHTMARE.lives : START_LIVES,
+    mode: nightmare ? 'nightmare' : 'normal', // B-182
+    curse, // B-394: null oder Id in CURSES
+    modifiers: curse ? curseModifiers(curse, modifiers) : modifiers,
+    gold: surcharge ? Math.round(START_GOLD * NIGHTMARE.goldFactor) : START_GOLD,
+    lives: curse ? CURSES[curse].lives : surcharge ? NIGHTMARE.lives : START_LIVES,
     wave: 0,
     waveActive: false,
     waveTime: 0,
@@ -161,6 +121,7 @@ export function createGame({ mapId, mode, seed, ...overrides } = {}) {
     water: new Set((MAPS[id].water || []).map(([c, r]) => `${c},${r}`)), // B-104: Fluss und See (nicht bebaubar)
     lava: new Set((MAPS[id].lava || []).map(([c, r]) => `${c},${r}`)), // B-030: Lavafluss und Lavatümpel (nicht bebaubar)
     gravel: new Set(((!MAPS[id].gravelBuildable && MAPS[id].gravel) || []).map(([c, r]) => `${c},${r}`)), // Kiesbett der Rennstrecke (nicht bebaubar, außer gravelBuildable)
+    lanterns: new Set((MAPS[id].lanterns || []).map(([c, r]) => `${c},${r}`)), // B-386: Laternen-Markierungen (nicht bebaubar)
     flagTiles: new Set((MAPS[id].flagTiles || []).map(([c, r]) => `${c},${r}`)), // Wellenfahne ragt ins Feld (nicht bebaubar)
     sea: new Set((MAPS[id].sea || []).map(([c, r]) => `${c},${r}`)), // B-298: Meer der Küstenwache (Boote)
     boatWater: !!MAPS[id].boatWater, // B-298: Gegner im Wasser nur für Türme mit hitsWater
@@ -320,28 +281,46 @@ export function tunnelExitWarnings(state) {
 
 // ---------- Türme ----------
 
+// Reichweite (Kacheln) eines neu gebauten Turms, für die Bau-Vorschau (B-394: Fluch Nebel)
+export function buildRange(type, modifiers) {
+  return TOWER_TYPES[type].range * (modifiers?.towerRange ?? 1);
+}
+
 export function towerStats(tower, modifiers) {
   const base = TOWER_TYPES[tower.type];
   const lvl = tower.level - 1;
   const dmgMod = modifiers?.towerDamage?.[tower.type] ?? 1;
   const slowMod = modifiers?.slowStrength ?? 1;
   // B-258: Höchststufe kann eigenen Schadensfaktor und Kettenabfall haben (Blitzturm)
-  const master = tower.level === MAX_LEVEL ? base.master : null;
+  const master = masterOf(tower);
   const levelFactor = master?.levelDamage ?? LEVEL_DAMAGE[tower.level] ?? Math.pow(1.5, lvl);
   return {
     ...base,
     ...(base.slow ? { slow: base.slow * slowMod } : {}),
+    ...(master?.special ? { special: { ...base.special, ...master.special } } : {}), // B-362: Pfad B ersetzt Werte
     ...(master?.chainFalloff ? { chainFalloff: master.chainFalloff } : {}),
-    damage: base.damage * levelFactor * dmgMod,
-    range: base.range * Math.pow(1.1, lvl) * (modifiers?.towerRange ?? 1), // B-236: Bonus Reichweite
+    ...(master?.chainCount ? { chainCount: master.chainCount, chainRange: master.chainRange } : {}), // B-362 Kettenblitz
+    ...(master?.splash ? { splash: master.splash } : {}), // B-362 Belagerungskanone
+    damage: base.damage * levelFactor * dmgMod * (master?.damageFactor ?? 1),
+    range: base.range * Math.pow(1.1, lvl) * (modifiers?.towerRange ?? 1), // B-394: Fluch Nebel
     // B-030: überhitzter Turm (neben Lava) schießt langsamer
-    rate: base.rate * Math.pow(0.92, lvl) * (tower.overheated ? LAVA.overheat : 1),
+    rate: base.rate * Math.pow(0.92, lvl) * (tower.overheated ? modifiers?.overheat ?? LAVA.overheat : 1),
   };
 }
 
 // B-175/B-176: Stufe-3-Fähigkeit des Turms (TOWER_TYPES[typ].master) oder null, solange er darunter liegt.
+// B-362: Pfad B (tower.branch === 'b') ersetzt die Fähigkeit durch TOWER_TYPES[typ].branches.b; ohne Wahl gilt Pfad A.
 export function masterOf(tower) {
-  return tower.level >= MAX_LEVEL ? TOWER_TYPES[tower.type]?.master || null : null;
+  if (tower.level < MAX_LEVEL) return null;
+  const def = TOWER_TYPES[tower.type];
+  return (tower.branch && def?.branches?.[tower.branch]) || def?.master || null;
+}
+
+// B-362: Auswahl beim Aufrüsten auf Stufe 3: [{ id, name, short, text }] (Pfad A zuerst) oder [] ohne Verzweigung.
+export function branchChoices(tower) {
+  const def = TOWER_TYPES[tower.type];
+  if (!def?.branches || tower.level !== MAX_LEVEL - 1) return [];
+  return [['a', def.master], ...Object.entries(def.branches)].map(([id, m]) => ({ id, name: m.name, short: m.short, text: m.text }));
 }
 
 // B-175: Text der Stufe-3-Fähigkeit für die Turm-Info; auf Stufe 2 als Vorschau, auf Stufe 1 leer.
@@ -373,9 +352,12 @@ export function canBuild(state, col, row) {
   if (state.water && state.water.has(`${col},${row}`)) return { ok: false, reason: 'Hier ist Wasser' };
   if (state.cityTiles && state.cityTiles.has(`${col},${row}`)) return { ok: false, reason: 'Hier ist die Vorstadt' };
   if (state.lava && state.lava.has(`${col},${row}`)) return { ok: false, reason: 'Hier ist Lava' };
+  if (state.lanterns && state.lanterns.has(`${col},${row}`)) return { ok: false, reason: 'Hier steht eine Laterne' };
   if (state.gravel && state.gravel.has(`${col},${row}`)) return { ok: false, reason: 'Im Kiesbett kann nicht gebaut werden' };
   if (state.flagTiles && state.flagTiles.has(`${col},${row}`)) return { ok: false, reason: 'Hier steht die Fahne' };
   if (towerAt(state, col, row)) return { ok: false, reason: 'Hier steht schon ein Turm' };
+  const max = CURSES[state.curse]?.maxTowers; // B-394: Fluch Wenige Hände
+  if (max && state.towers.length >= max) return { ok: false, reason: `${CURSES[state.curse].name}: höchstens ${max} Türme` };
   return { ok: true };
 }
 
@@ -404,25 +386,39 @@ export function buildTower(state, type, col, row) {
     overheated: nearLava(state.lava, col, row), // B-030: neben Lava, Feuerintervall mal LAVA.overheat
   };
   state.towers.push(tower);
+  refreshHeat(state);
   // B-183: gebaute Turmtypen über das ganze Spiel merken (auch später verkaufte)
   state.track ??= { towerTypes: [], sells: 0 };
   if (!state.track.towerTypes.includes(type)) state.track.towerTypes.push(type);
   return { ok: true, tower };
 }
 
-export function upgradeTower(state, id) {
+// B-394 Fluch Gluthitze: Türme mit Nachbarturm (8 Felder ringsum) überhitzen; Lava (B-030) gilt weiter, nichts stapelt
+function refreshHeat(state) {
+  if (!CURSES[state.curse]?.overheat) return;
+  for (const t of state.towers) {
+    t.overheated = nearLava(state.lava, t.col, t.row)
+      || state.towers.some((o) => o !== t && Math.abs(o.col - t.col) <= 1 && Math.abs(o.row - t.row) <= 1);
+  }
+}
+
+// branch (B-362): 'a' oder 'b', nur beim Aufrüsten auf Stufe 3 eines Turms mit Verzweigung; ohne Angabe Pfad A.
+export function upgradeTower(state, id, branch) {
   const tower = state.towers.find((t) => t.id === id);
   if (!tower) return { ok: false, reason: 'Turm nicht gefunden' };
   const cost = upgradeCost(tower);
   if (cost === null) return { ok: false, reason: 'Maximale Stufe erreicht' };
+  const choices = branchChoices(tower);
+  if (choices.length && branch !== undefined && !choices.some((c) => c.id === branch)) return { ok: false, reason: 'Unbekannter Pfad' };
   if (state.gold < cost) return { ok: false, reason: 'Nicht genug Gold' };
   state.gold -= cost;
   tower.level += 1;
+  if (choices.length) tower.branch = branch ?? 'a';
   tower.invested += cost;
   // B-174: Lichtsäule beim Aufstieg auf Stufe 3 (nur Darstellung)
   // Gewitter: erster Einschlag erst nach einem vollen Takt (mit Ankündigung)
   if (tower.level === MAX_LEVEL && masterOf(tower)?.stormEvery) tower.stormAt = state.time + masterOf(tower).stormEvery;
-  if (tower.level === MAX_LEVEL) state.effects.push({ kind: 'ascend', towerId: tower.id, x: tower.x, y: tower.y, ttl: MASTER_FX.ascend.life, max: MASTER_FX.ascend.life });
+  if (tower.level === MAX_LEVEL) state.effects.push({ kind: 'ascend', towerId: tower.id, branch: tower.branch ?? 'a', x: tower.x, y: tower.y, ttl: MASTER_FX.ascend.life, max: MASTER_FX.ascend.life });
   return { ok: true, tower };
 }
 
@@ -438,6 +434,7 @@ export function sellTower(state, id) {
   const idx = state.towers.findIndex((t) => t.id === id);
   if (idx === -1) return { ok: false, reason: 'Turm nicht gefunden' };
   const [tower] = state.towers.splice(idx, 1);
+  refreshHeat(state);
   const value = sellValue(tower);
   state.gold += value;
   // B-183: Verkäufe zählen (Gold-Bedingung "ohne Verkaufen")
@@ -480,17 +477,17 @@ export function earlyStartRisk(state) {
   if (!state.waveActive || state.wave < 1) return 0;
   // Albtraum: Faktor je Gegner (Elite gedeckelt, specialHpCap), wie in spawnEnemy
   const mods = state.modifiers;
-  const stage = stageOf(state); // B-233: im Endlos-Modus die Stufe
-  const list = state.mode === 'endless' ? waveList(state, state.wave) : waveFor(state.wave, state.mapId, mods, state.hordeSeed);
+  const stage = state.wave;
+  const list = waveFor(state.wave, state.mapId, mods, state.hordeSeed);
   const total = list.reduce((sum, e) => sum + Math.round(ENEMY_TYPES[e.type].hp
-    * hpScale(stage, mods?.hpGrowthLate) * nightmareHpFactor(stage, mods, Boolean(e.elite && ELITE[e.elite]), e.type) * (mods?.enemyHp ?? 1)), 0); // B-282
+    * hpScale(stage, mods?.hpGrowthLate) * nightmareHpFactor(stage, mods, Boolean(e.elite && ELITE[e.elite]), e.type) * lightHpFactor(stage, e.type) * (mods?.enemyHp ?? 1)), 0); // B-282
   const alive = state.enemies.reduce((sum, e) => sum + Math.max(0, e.hp), 0);
   return total > 0 ? Math.min(1, alive / total) : 0;
 }
 
 // B-123: Bonus, den ein Frühstart jetzt bringen würde (für den HUD-Knopf).
 export function earlyStartPreview(state) {
-  return earlyStartBonus(stageOf(state, state.wave + 1), earlyStartRisk(state));
+  return earlyStartBonus(state.wave + 1, earlyStartRisk(state));
 }
 
 // Startet die nächste Welle. Läuft schon eine, startet sie vorzeitig (B-005), aber erst wenn alle Gegner der laufenden
@@ -500,14 +497,13 @@ export function earlyStartPreview(state) {
 // die zuletzt gestartete beim Ende aller Wellen (waveEndCheck), jede frühere beim Frühstart ihrer Nachfolgerin.
 export function startWave(state) {
   if (state.status !== 'playing') return { ok: false, reason: 'Spiel ist vorbei' };
-  if (state.wave >= maxWavesFor(state.mapId, state.mode) && state.mode !== 'endless') return { ok: false, reason: 'Alle Wellen geschafft' }; // B-233
-  if (state.bonusOffer) return { ok: false, reason: 'Erst einen Bonus wählen' }; // B-236
+  if (state.wave >= maxWavesFor(state.mapId, state.mode)) return { ok: false, reason: 'Alle Wellen geschafft' };
   const early = state.waveActive;
   if (early && state.spawnQueue.length) return { ok: false, reason: 'Gegner der laufenden Welle kommen noch' };
   // B-123: Risiko vor dem Start messen (danach zählt state.wave schon die neue Welle)
   const risk = early ? earlyStartRisk(state) : 0;
   if (early) {
-    state.gold += waveBonus(stageOf(state));
+    state.gold += waveBonus(state.wave);
     paySupply(state); // B-317: die laufende Welle gilt damit als beendet
   }
   state.autoWaveIn = null; // B-121: ein Start (manuell oder automatisch) beendet den Countdown
@@ -527,7 +523,7 @@ export function startWave(state) {
   const added = planLanes(state, waveList(state, wave), wave).map((e) => ({ ...e, at: e.at + offset, wave }));
   // Stabil nach Zeit sortieren: spawnStep arbeitet die Liste von vorne ab
   state.spawnQueue = [...state.spawnQueue, ...added].sort((a, b) => a.at - b.at);
-  const bonus = earlyStartBonus(stageOf(state, wave), risk);
+  const bonus = earlyStartBonus(wave, risk);
   state.gold += bonus;
   const pos = pointAt(state.path, TILE);
   state.effects.push({ kind: 'coin', x: pos.x, y: pos.y, text: `+${bonus}`, ttl: 0.8, max: 0.8 });
@@ -592,9 +588,9 @@ export function spawnEnemy(state, type, wave = state.wave, lane = null, elite = 
   // B-189: gestufter Leben-Faktor (Albtraum) nur auf die Gegner-Leben, nicht auf Lava- und Meteor-Schaden
   // Elite höchstens mal specialHpCap (Elite wie bei makeElite unten), Bosse voller Faktor
   const special = Boolean(elite && ELITE[elite]);
-  const stage = stageOf(state, wave); // B-233: im Endlos-Modus die Stufe der Welle
+  const stage = wave;
   const hp = Math.round(def.hp * hpScale(Math.max(1, stage), state.modifiers?.hpGrowthLate) * nightmareHpFactor(stage, state.modifiers, special, type)
-    * (state.modifiers?.enemyHp ?? 1) * hpFactor); // B-282: Leben-Faktor der Karte; B-329a: Einstieg-Welle
+    * (state.modifiers?.enemyHp ?? 1) * lightHpFactor(stage, type) * hpFactor); // B-282: Leben-Faktor der Karte; B-329a: Einstieg-Welle
   const paths = state.paths || [state.path];
   // B-124: vorgeplante Seite aus der Spawn-Liste, sonst Wechsel wie bisher
   if (!(Number.isInteger(lane) && lane >= 0 && lane < paths.length)) lane = laneFor(state, type, state.entranceCount ?? paths.length);
@@ -606,8 +602,7 @@ export function spawnEnemy(state, type, wave = state.wave, lane = null, elite = 
     hp,
     maxHp: hp,
     speed: def.speed * (state.modifiers?.enemySpeed ?? 1),
-    reward: state.mode === 'endless' ? Math.max(1, Math.round(def.reward * endlessRewardFactor(stage) * (state.modifiers?.rewardBonus ?? 1))) // B-233, B-236
-      : state.modifiers?.rewardFactor ? Math.max(1, Math.round(def.reward * state.modifiers.rewardFactor)) : def.reward, // B-182
+    reward: state.modifiers?.rewardFactor ? Math.max(1, Math.round(def.reward * state.modifiers.rewardFactor)) : def.reward, // B-182
     leak: def.leak,
     radius: def.radius,
     dist: 0,
@@ -624,11 +619,15 @@ export function spawnEnemy(state, type, wave = state.wave, lane = null, elite = 
   };
   if (def.summonInterval) enemy.summonAt = state.time + def.summonInterval; // B-127: nächste Beschwörung
   if (def.shellHits) enemy.shell = def.shellHits; // B-169: Schichten der Schale (Panzerkäfer)
+  const trait = wave >= FORMATION.from ? MAPS[state.mapId]?.horde?.traits?.[type] : null; // B-393: Resistenzen der Karte
+  if (trait?.frostproof) enemy.frostproof = true;
+  if (trait?.blastResist) enemy.blastResist = trait.blastResist;
   if (def.stunInterval) enemy.wailAt = state.time + def.stunInterval; // B-214: nächster Lähm-Puls des Klagegeists
   if (elite && ELITE[elite]) makeElite(state, enemy, elite);
   // Schlichter Boss in PLAIN_BOSS_WAVES (Oger-König ohne zweite Phase, Heilung und Magier-Schild), alle Modi
   if (type === 'boss' && PLAIN_BOSS_WAVES.includes(wave)) enemy.plain = true;
   state.enemies.push(enemy);
+  state.onEnemySpawn?.(type);
   return enemy;
 }
 
@@ -666,10 +665,6 @@ export function abilityMaxUses(state, id) {
   return id === 'repair' ? (state.modifiers?.repairUses ?? def.maxUses) : def.maxUses;
 }
 
-// B-236: Abklingzeit der Fähigkeit (Bonus „Schnelle Hände“ verkürzt sie)
-export function abilityCooldown(state, id) {
-  return ABILITIES[id].cooldown * (state.modifiers?.abilityCooldown ?? 1);
-}
 
 export function useAbility(state, id, x, y) {
   const def = Object.hasOwn(ABILITIES, id) ? ABILITIES[id] : null;
@@ -689,7 +684,7 @@ export function useAbility(state, id, x, y) {
       if (e.hidden) continue; // B-282: im Tunnel nicht treffbar
       if (inBoatWater(state, e)) continue; // B-298: Boote im Wasser nicht treffbar
       const d = Math.hypot(e.x - x, e.y - y);
-      if (d <= r) damage(state, e, { damage: meteorDamage(stageOf(state, e.wave ?? state.wave), d / r, state.modifiers?.hpGrowthLate) }); // B-120: Welle des Gegners; B-186: Wachstum des Modus
+      if (d <= r) damage(state, e, { damage: meteorDamage((e.wave ?? state.wave), d / r, state.modifiers?.hpGrowthLate) }); // B-120: Welle des Gegners; B-186: Wachstum des Modus
     }
     const life = meteorLife();
     state.effects.push({ kind: 'explosion', meteor: true, x, y, r, ttl: life, max: life });
@@ -699,7 +694,8 @@ export function useAbility(state, id, x, y) {
       if (e.hidden) continue; // B-282: im Tunnel nicht treffbar
       if (inBoatWater(state, e)) continue; // B-298: Boote im Wasser nicht treffbar
       // B-170: Glutlinge spüren nur den Anteil chillFactor der Verlangsamung
-      const factor = 1 - def.slow * (isSlowImmune(e) ? ENEMY_TYPES[e.type].chillFactor : 1);
+      const factor = 1 - def.slow * (isSlowImmune(e) ? ENEMY_TYPES[e.type].chillFactor ?? 0 : 1);
+      if (factor >= 1) continue; // B-393: kältefest
       const active = state.time < (e.slowUntil || 0);
       e.slowFactor = active ? Math.min(e.slowFactor, factor) : factor;
       e.slowUntil = Math.max(e.slowUntil || 0, state.time + def.duration);
@@ -713,7 +709,7 @@ export function useAbility(state, id, x, y) {
     state.lives = Math.min(maxLives(state), state.lives + def.heal);
   }
   a.uses += 1;
-  a.readyAt = state.time + abilityCooldown(state, id);
+  a.readyAt = state.time + ABILITIES[id].cooldown;
   return { ok: true };
 }
 
@@ -752,11 +748,57 @@ export function update(state, dt) {
   wardStep(state);
   summonStep(state);
   wailStep(state);
+  curseStep(state, dt);
   groundsStep(state, dt);
   towersStep(state, dt);
   projectilesStep(state, dt);
   effectsStep(state, dt);
   waveEndCheck(state);
+}
+
+// B-394: Flüche mit eigenem Takt. Frost: reihum friert ein Turm ein (nutzt die Lähmung aus B-214, frosted nur für die
+// Darstellung). Wiedergänger: Gefallene stehen nach delay Sekunden wieder auf.
+function curseStep(state, dt) {
+  const curse = CURSES[state.curse];
+  if (!curse) return;
+  if (curse.interval) {
+    for (const t of state.towers) if (t.frosted && !(t.stunned > 0)) t.frosted = false;
+    if (state.waveActive && state.towers.length) {
+      state.frostIn = (state.frostIn ?? curse.interval) - dt;
+      if (state.frostIn <= 1e-9) {
+        state.frostIn += curse.interval;
+        // Türme stehen in Baureihenfolge (ids steigen): der nächste nach dem zuletzt eingefrorenen, sonst der erste
+        const t = state.towers.find((o) => o.id > (state.frostLast ?? 0)) ?? state.towers[0];
+        state.frostLast = t.id;
+        t.stunned = Math.max(t.stunned || 0, curse.duration);
+        t.stunMax = Math.max(t.stunned, curse.duration);
+        t.frosted = true;
+      }
+    }
+  }
+  if (!state.risers?.length) return;
+  const due = state.risers.filter((r) => r.at <= state.time);
+  if (!due.length) return;
+  state.risers = state.risers.filter((r) => r.at > state.time);
+  for (const r of due) riseAgain(state, r, curse.hpShare);
+}
+
+// Wiederkehr als frischer Gegner (ohne Gift, Frost, Schale, Schild, Elite) an der Todesstelle
+function riseAgain(state, { e }, hpShare) {
+  const s = spawnEnemy(state, e.type, e.wave, e.lane);
+  s.maxHp = e.maxHp;
+  s.hp = Math.max(1, Math.round(e.maxHp * hpShare));
+  s.speed = e.speed;
+  s.dist = e.dist;
+  s.x = e.x;
+  s.y = e.y;
+  if (s.shell) s.shell = 0;
+  s.risen = true;
+  s.summoned = true; // nicht aus der Spawn-Liste
+  if (s.type === 'digger') s.dug = true;
+  s.riseAt = state.time; // steigt aus dem Boden (nur Darstellung)
+  s.riseIdx = 0;
+  updateHidden(state, s);
 }
 
 // Zwischen den Wellen laden Fähigkeiten nicht weiter (sonst Auto-Start aus = Abklingzeit gratis abwarten).
@@ -783,9 +825,9 @@ function spawnStep(state, dt) {
   }
 }
 
-// Takt der Skelett-Trupps: im Albtraum häufiger als in Normal und Endlos
+// Takt der Skelett-Trupps: im Albtraum häufiger als in Normal
 export function graveyardInterval(state) {
-  return state.mode === 'nightmare' ? GRAVEYARD.intervalNightmare : GRAVEYARD.interval;
+  return state.mode === 'nightmare' && NIGHTMARE.active ? GRAVEYARD.intervalNightmare : GRAVEYARD.interval;
 }
 
 // B-210: Friedhöfe schicken während der Welle (ab GRAVEYARD.fromWave, solange Wellengegner ausstehen oder leben) Skelett-Trupps.
@@ -796,7 +838,7 @@ export function graveyardStep(state, dt) {
   const waveEnemiesLeft = state.spawnQueue.length > 0
     || state.enemies.some((e) => (e.lane ?? 0) < state.entranceCount);
   state.graveyards.forEach((g, index) => {
-    if (state.waveActive && stageOf(state) >= GRAVEYARD.fromWave && waveEnemiesLeft) { // Stufe im Endlos-Modus
+    if (state.waveActive && state.wave >= GRAVEYARD.fromWave && waveEnemiesLeft) {
       g.timer -= dt;
       if (g.timer <= 1e-9) {
         for (let i = 0; i < GRAVEYARD.size; i++) g.queue.push(i * GRAVEYARD.spacing);
@@ -886,7 +928,7 @@ function moveEnemies(state, dt) {
   for (const e of state.enemies) {
     if (state.time < (e.frozenUntil || 0)) continue; // eingefroren: keine Bewegung
     if (e.digT != null) continue; // B-213: gräbt, steht still
-    if (e.netted && isSlowImmune(e)) continue; // B-257: Glutling im Fangnetz steht still
+    if (e.netted && isEmber(e)) continue; // B-257: Glutling im Fangnetz steht still
     const slowed = state.time < e.slowUntil ? e.slowFactor : 1;
     const from = e.dist;
     e.dist += e.speed * TILE * slowed * dt;
@@ -923,7 +965,7 @@ function lavaStep(state, dt) {
     const row = Math.floor(e.y / TILE);
     if (!state.hotPath.has(`${col},${row}`)) continue;
     // B-120: skaliert mit der Welle des Gegners (Rückfall: aktuelle Welle)
-    damage(state, e, { damage: LAVA.dps * hpScale(Math.max(1, stageOf(state, e.wave ?? state.wave)), state.modifiers?.hpGrowthLate) * dt, lava: true }); // B-169: kein Treffer auf die Schale; B-186: Wachstum des Modus
+    damage(state, e, { damage: LAVA.dps * hpScale(Math.max(1, (e.wave ?? state.wave)), state.modifiers?.hpGrowthLate) * dt, lava: true }); // B-169: kein Treffer auf die Schale; B-186: Wachstum des Modus
     hit = true;
   }
   if (hit) removeDead(state);
@@ -933,18 +975,38 @@ function lavaStep(state, dt) {
 // Turmreichweite. Gezählt wird nur der Teil des Schritts vor poisonUntil (Summe unabhängig vom Zeitschritt).
 // Wie Brand (dot): knackt keine Schale, ignoriert Rüstung, der Schild schluckt ihn. Danach fallen die Dosen auf 0.
 // Wer am Gift stirbt, bringt die normale Belohnung (wie Lava).
-function poisonStep(state, dt) {
+export function poisonStep(state, dt) {
   let hit = false;
   for (const e of state.enemies) {
     if (!(e.poisonStacks > 0)) continue;
     const span = Math.min(state.time, e.poisonUntil) - (state.time - dt);
     if (span > 0 && e.hp > 0) {
-      damage(state, e, { damage: e.poisonDps * e.poisonStacks * span, dot: true });
+      // B-362 Giftmeister: Prozent-Gift = Anteil der max. HP je Sekunde und Dosis (Boss nur bossPctFactor, je Gegner höchstens maxTickShare je Sekunde)
+      let perSec = (e.poisonDps || 0) * e.poisonStacks;
+      if (e.poisonPct) perSec += Math.min(e.maxHp * e.poisonPct * e.poisonStacks * (isBoss(e) ? e.poisonBossFactor : 1), e.maxHp * e.poisonMaxShare);
+      damage(state, e, { damage: perSec * span, dot: true });
       hit = true;
+      // B-362: Wer am Gift stirbt, gibt einen Teil der Dosen an Gegner im Umkreis weiter (Giftmeister)
+      if (e.hp <= 0 && e.poisonSpread) spreadPoison(state, e);
     }
     if (state.time >= e.poisonUntil) e.poisonStacks = 0;
   }
   if (hit) removeDead(state);
+}
+function spreadPoison(state, from) {
+  const give = Math.ceil(from.poisonStacks * from.poisonSpreadShare);
+  if (give <= 0) return;
+  for (const e of state.enemies) {
+    if (e === from || e.hp <= 0 || e.shell > 0 || e.hidden || isDodger(e)) continue;
+    if (Math.hypot(e.x - from.x, e.y - from.y) > from.poisonSpread) continue;
+    const active = isPoisoned(state, e) && e.poisonStacks > 0;
+    e.poisonStacks = Math.min(from.poisonCap, Math.max(active ? e.poisonStacks : 0, give));
+    e.poisonDps = Math.max(active ? e.poisonDps || 0 : 0, from.poisonDps || 0);
+    e.poisonPct = Math.max(active ? e.poisonPct || 0 : 0, from.poisonPct || 0);
+    e.poisonBossFactor = from.poisonBossFactor; e.poisonMaxShare = from.poisonMaxShare;
+    e.poisonSpread = from.poisonSpread; e.poisonSpreadShare = from.poisonSpreadShare; e.poisonCap = from.poisonCap;
+    e.poisonUntil = Math.max(active ? e.poisonUntil : 0, from.poisonUntil);
+  }
 }
 const isPoisoned = (state, e) => state.time < (e.poisonUntil || 0);
 
@@ -1134,6 +1196,24 @@ export function chainTargets(enemies, first, chainCount, chainRange) {
   return chain;
 }
 
+// B-334: Wegkacheln ("col,row"-Schlüssel) in Reichweite eines Turms auf (col,row). Gleiche Abstandsregel wie die Zielwahl
+// (Kachelmitten, Abstand <= range * TILE). Quelle ist state.blocked ohne die Friedhoffläche (area): der Friedhof ist
+// kein Laufweg und zählt nicht als "Wegfeld". Tunnelkacheln stehen nicht in blocked. Rein, ohne DOM.
+export function coveredPathTiles(state, col, row, rangeTiles) {
+  const out = [];
+  const cx = (col + 0.5) * TILE;
+  const cy = (row + 0.5) * TILE;
+  for (const key of state.blocked) {
+    const [c, r] = key.split(',').map(Number);
+    const x = (c + 0.5) * TILE;
+    const y = (r + 0.5) * TILE;
+    if (Math.hypot(x - cx, y - cy) > rangeTiles * TILE) continue;
+    if ((state.graveyards || []).some((g) => g.area && x > g.area[0] && x < g.area[2] && y > g.area[1] && y < g.area[3])) continue;
+    out.push(key);
+  }
+  return out;
+}
+
 // B-175 Gewitter: Gegner in Reichweite (Pixel) mit den meisten Nachbarn im Umkreis radius (Pixel, sich selbst mitgezählt);
 // seine Position ist das Zentrum des Einschlags. Gleichstand: erster in Listenreihenfolge. Ohne Gegner null. Rein.
 export function densestCluster(enemies, tower, range, radius) {
@@ -1228,7 +1308,7 @@ function towersStep(state, dt) {
 // B-257: Ziele fürs Fangnetz: Flieger, Irrlicht, Glutling oder Boss, nicht schon im Netz. Normale Gegner nie.
 function isNetTarget(state, e) {
   if (state.time < (e.netUntil || 0)) return false;
-  return isFlying(e) || isDodger(e) || isSlowImmune(e) || isBoss(e);
+  return isFlying(e) || isDodger(e) || isEmber(e) || isBoss(e);
 }
 
 // B-257 Fangnetz: jede Salve lädt (bis every); ist es geladen und ein Netz-Ziel in Reichweite, fliegt zusätzlich
@@ -1264,7 +1344,7 @@ function netHit(state, e, net) {
     state.effects.push({ kind: 'netTorn', enemyId: e.id, x: e.x, y: e.y, ttl: 0.5, max: 0.5 });
     return;
   }
-  const hold = isFlying(e) ? net.flyerGround : isDodger(e) ? net.wispNoDodge : isSlowImmune(e) ? net.emberHold : 0;
+  const hold = isFlying(e) ? net.flyerGround : isDodger(e) ? net.wispNoDodge : isEmber(e) ? net.emberHold : 0;
   if (!hold) return;
   e.netUntil = t + hold;
   e.netTotal = hold;
@@ -1276,8 +1356,13 @@ function netHit(state, e, net) {
 function addPoison(state, e, poison) {
   const active = isPoisoned(state, e) && e.poisonStacks > 0;
   e.poisonStacks = Math.min(poison.maxStacks, (active ? e.poisonStacks : 0) + 1);
-  e.poisonDps = active ? Math.max(e.poisonDps || 0, poison.dps) : poison.dps;
+  e.poisonDps = active ? Math.max(e.poisonDps || 0, poison.dps || 0) : (poison.dps || 0);
+  e.poisonPct = active ? Math.max(e.poisonPct || 0, poison.pct || 0) : (poison.pct || 0);
+  e.poisonBossFactor = poison.bossPctFactor ?? 1;
+  e.poisonMaxShare = poison.maxTickShare ?? 1;
   e.poisonUntil = state.time + poison.duration;
+  e.poisonSpread = poison.spreadOnDeath ? poison.splash : 0; e.poisonSpreadShare = poison.spreadOnDeath || 0; // B-362: Weitergabe beim Tod
+  e.poisonCap = poison.maxStacks; // B-362: nur Darstellung (Dosenpunkte bis 5 bei Pfad B)
 }
 
 // Geschoss eines Turms auf target; factor skaliert den Schaden (Nebenziele beim Mehrfachschuss).
@@ -1301,6 +1386,7 @@ function shoot(state, tower, stats, target, factor) {
     knockbackCooldown: sp.knockbackCooldown || 0,
     freezeEvery: sp.freezeEvery || 0,
     freezeDuration: sp.freezeDuration || 0,
+    freezeRadius: sp.freezeRadius ? sp.freezeRadius * TILE : 0, // B-362: Flächen-Einfrieren (Frost Pfad B)
     splash: stats.splash ? stats.splash * TILE : 0,
     slow: stats.slow || 0,
     slowDuration: stats.slowDuration || 0,
@@ -1308,9 +1394,14 @@ function shoot(state, tower, stats, target, factor) {
     side: factor !== 1, // B-173: Nebenziel des Mehrfachschusses (nur Darstellung)
     // B-257: Gift-Dosis je Treffer (feste Werte je Stufe, mit dem Schadens-Modifikator des Turmtyps)
     ...(sp.poison ? { poison: {
-      dps: sp.poison.dps[tower.level - 1] * (state.modifiers?.towerDamage?.[tower.type] ?? 1),
+      dps: (sp.poison.dps ?? sp.poison.flatPerSec) ? (sp.poison.dps ?? sp.poison.flatPerSec)[tower.level - 1] * (state.modifiers?.towerDamage?.[tower.type] ?? 1) : 0, // flatPerSec: Sockel-Tick je Dosis (Giftmeister)
+      pct: sp.poison.pctPerSec ? sp.poison.pctPerSec[tower.level - 1] * (state.modifiers?.towerDamage?.[tower.type] ?? 1) : 0, // B-362 Prozent-Gift
+      bossPctFactor: sp.poison.bossPctFactor,
+      maxTickShare: sp.poison.maxTickShare,
       duration: sp.poison.duration,
       maxStacks: sp.poison.maxStacks,
+      spreadOnDeath: sp.poison.spreadOnDeath || 0,
+      splash: sp.poison.splash ? sp.poison.splash * TILE : 0, // Pfad B: Nebenziele im Radius bekommen die Dosis mit
     } } : {}),
   });
 }
@@ -1367,7 +1458,7 @@ function lightningStrike(state, tower, stats, target) {
     if (extra > 0 && e.hp > 0) damage(state, e, { damage: extra, breaker: true, ignoreArmor: true }, true); // Überladung ohne Rüstung
     breakArmor(state, e);
   });
-  state.effects.push({ kind: 'bolt', points, master: !!masterOf(tower), ttl: stats.boltDuration, max: stats.boltDuration });
+  state.effects.push({ kind: 'bolt', points, master: !!masterOf(tower), branch: tower.level >= MAX_LEVEL && tower.branch === 'b' ? 'b' : 'a', ttl: stats.boltDuration, max: stats.boltDuration }); // B-362: branch nur Darstellung
 }
 
 function projectilesStep(state, dt) {
@@ -1414,6 +1505,38 @@ function dodges(state, target, p) {
 }
 const isDodger = (e) => !!ENEMY_TYPES[e.type]?.dodgeEvery;
 
+// B-362 Laser (Scharfschütze Pfad B): trifft ALLE Gegner in der Schusslinie Turm -> Ziel, vor und hinter dem Ziel
+// (gemessen ab Turm bis pierceLength, Breite pierceWidth in Kacheln, höchstens pierce Treffer inkl. Ziel), jeder mit pierceShare des Schadens
+// (ohne Ausweichen der Irrlichter). Das Ziel selbst trifft der normale Schuss.
+export function pierceLine(state, p, target, m) {
+  const tower = state.towers.find((t) => t.id === p.towerId);
+  if (!tower) return;
+  const dx = target.x - tower.x, dy = target.y - tower.y, len = Math.hypot(dx, dy);
+  if (len < 1) return;
+  const ux = dx / len, uy = dy / len;
+  const found = [];
+  for (const e of state.enemies) {
+    if (e === target || e.hp <= 0 || e.hidden || isDodger(e)) continue;
+    const ex = e.x - tower.x, ey = e.y - tower.y;
+    const along = ex * ux + ey * uy, across = Math.abs(ex * -uy + ey * ux);
+    if (along > 0 && along <= m.pierceLength * TILE && across <= m.pierceWidth * TILE) found.push({ e, along });
+  }
+  found.sort((a, b) => a.along - b.along);
+  const hits = found.slice(0, m.pierce - 1);
+  for (const { e } of hits) damage(state, e, { ...p, damage: p.damage * m.pierceShare }, true);
+  // B-362: Laserlinie vom Turm bis ans Linienende, Ringe je getroffenem Gegner (nur Darstellung)
+  const endX = tower.x + ux * m.pierceLength * TILE, endY = tower.y + uy * m.pierceLength * TILE;
+  const pl = MASTER_FX.branch.hit.pierce.life;
+  state.effects.push({
+    kind: 'pierceBeam', towerId: tower.id,
+    x: target.x, y: target.y,
+    endX, endY,
+    dirX: ux, dirY: uy,
+    hits: [{ x: target.x, y: target.y }, ...hits.map(({ e }) => ({ x: e.x, y: e.y }))],
+    ttl: pl, max: pl,
+  });
+}
+
 function hit(state, p, target) {
   if (p.net) { // B-257: Fangnetz, kein Schaden, kann nicht ausgewichen werden
     const net = TOWER_TYPES[p.towerType]?.master?.net;
@@ -1438,7 +1561,18 @@ function hit(state, p, target) {
   } else if (target && !dodged) {
     const shelled = target.shell > 0; // B-257: die Schale fängt auch das Gift ab
     damage(state, target, p, true);
-    if (p.poison && !shelled) addPoison(state, target, p.poison);
+    if (p.poison && !shelled) {
+      addPoison(state, target, p.poison);
+      if (p.poison.splash) {
+        // Gift-Splash (Pfad B): Gegner im kleinen Radius um das Ziel werden mit vergiftet (kein Schaden, Schale fängt ab, Irrlicht und Tunnel ausgenommen)
+        for (const e of state.enemies) {
+          if (e === target || e.hp <= 0 || e.shell > 0 || e.hidden || isDodger(e)) continue;
+          if (Math.hypot(e.x - target.x, e.y - target.y) <= p.poison.splash) addPoison(state, e, p.poison);
+        }
+      }
+      // B-362: Giftwolke am Ziel (nur Darstellung, Pfad B)
+      if (state.towers.find((t) => t.id === p.towerId)?.branch === 'b') state.effects.push({ kind: 'poisonCloud', x: target.x, y: target.y, ttl: MASTER_FX.branch.hit.poison.life, max: MASTER_FX.branch.hit.poison.life });
+    }
     if (p.master?.multiTargets) {
       // B-173: Treffer-Stern des Mehrfachschusses (nur Darstellung)
       const life = MASTER_FX.multishot.starLife;
@@ -1448,9 +1582,26 @@ function hit(state, p, target) {
     if (tower) {
       tower.hitCount = (tower.hitCount || 0) + 1;
       // B-170: Treffer zählt auch bei Glutlingen, eingefroren werden sie aber nicht
-      if (tower.hitCount % p.freezeEvery === 0 && !isBoss(target) && !isSlowImmune(target)) target.frozenUntil = state.time + p.freezeDuration;
+      const third = tower.hitCount % p.freezeEvery === 0;
+      if (third && !isBoss(target) && !isSlowImmune(target)) target.frozenUntil = state.time + p.freezeDuration;
+      // B-362: Flächen-Einfrieren: auch andere Bodengegner im Radius um das Ziel (kein Boss, Flieger, Glutling)
+      const frozenIn = [];
+      if (third && p.freezeRadius) {
+        for (const e of state.enemies) {
+          if (e === target || e.hp <= 0 || e.hidden || isBoss(e) || isFlying(e) || isSlowImmune(e)) continue;
+          if (Math.hypot(e.x - target.x, e.y - target.y) <= p.freezeRadius) { e.frozenUntil = state.time + p.freezeDuration; frozenIn.push(e); }
+        }
+      }
+      // B-362: Zähl-Rauten und Eiskäfig am Ziel (nur Darstellung)
+      if (tower.branch === 'b') {
+        const cage = third && state.time < (target.frozenUntil || 0);
+        const life = cage ? p.freezeDuration : MASTER_FX.branch.hit.cage.life;
+        state.effects.push({ kind: 'iceCount', x: target.x, y: target.y, n: third ? p.freezeEvery : tower.hitCount % p.freezeEvery, of: p.freezeEvery, cage, ttl: life, max: life });
+        for (const e of frozenIn) state.effects.push({ kind: 'iceCount', x: e.x, y: e.y, n: p.freezeEvery, of: p.freezeEvery, cage: true, ttl: p.freezeDuration, max: p.freezeDuration });
+      }
     }
     const m = p.master;
+    if (m?.pierce) pierceLine(state, p, target, m);
     if (m?.iceDuration) addGround(state, { kind: 'ice', x: p.tx, y: p.ty, r: m.iceRadius * TILE, until: state.time + m.iceDuration, slow: p.slow, linger: m.iceLinger, towerId: p.towerId });
     if (m?.markDuration) {
       if (!(state.time < (target.markedUntil || 0))) target.markedAt = state.time; // B-174: erstes Markieren (Aufploppen), nur Darstellung
@@ -1489,8 +1640,13 @@ function knockBack(state, e, p) {
   if (state.time < (e.knockUntil || 0)) return; // Schutzzeit: kein Dauer-Zurückwerfen
   e.knockUntil = state.time + p.knockbackCooldown;
   const amount = p.knockback * (isBoss(e) ? p.bossKnockbackFactor : 1);
+  const fromX = e.x, fromY = e.y;
   e.dist = Math.max(0, e.dist - amount);
   const pt = pointAt(enemyPath(state, e), e.dist);
+  if (state.towers.find((t) => t.id === p.towerId)?.branch === 'b') { // B-362: Stoßring am Einschlag der Belagerungskanone (nur Darstellung)
+    const kl = MASTER_FX.branch.hit.knock.life;
+    state.effects.push({ kind: 'knockRing', x: fromX, y: fromY, toX: pt.x, toY: pt.y, ttl: kl, max: kl });
+  }
   e.x = pt.x;
   e.y = pt.y;
   updateHidden(state, e); // B-282: zurück in den Tunnel geworfen
@@ -1556,6 +1712,10 @@ function damage(state, enemy, p, direct = false) {
   const armor = state.time < (enemy.armorBrokenUntil || 0) ? 0 : enemy.armor || 0; // B-258: vom Blitz gebrochen
   let dmg = shelled ? 0 : direct ? p.damage * (p.ignoreArmor ? 1 : 1 - armor) : p.damage;
   if (!p.lava && state.time < (enemy.markedUntil || 0)) dmg *= 1 + enemy.markBonus; // B-176: markiert (Falkenauge)
+  const guard = ENEMY_TYPES[enemy.type]?.walkGuard; // Totengräber: Schaufel-Schild auf dem Weg, beim Graben unten
+  if (guard && !enemy.dug && enemy.digT == null) dmg *= 1 - guard;
+  // B-393: sprengfest; bei Schildträgern steckt das im Schild, ein Schildbruch hebt es mit auf
+  if (p.towerType === 'cannon' && enemy.blastResist && !(enemy.armorBrokenUntil > state.time)) dmg *= 1 - enemy.blastResist;
   if (p.towerType === 'cannon' && inBoatWater(state, enemy)) dmg *= 1 + BOAT_CANNON_BONUS; // B-298: Kanone auf Boote im Wasser
   // B-126: Der Schild des Magiers schluckt den Schaden (nach der Rüstung) zuerst, der Rest geht auf die HP.
   if (enemy.ward > 0) {
@@ -1606,6 +1766,10 @@ function phaseCheck(state, enemy) {
 
 // B-170: immun gegen Frost-Slow und Einfrieren (Merkmal slowImmune des Gegnertyps)
 function isSlowImmune(e) {
+  return isEmber(e) || e.frostproof === true; // B-393: kältefest durch die Karte
+}
+// Von Natur aus frostimmun (Glutling); nur sie hält das Fangnetz fest
+function isEmber(e) {
   return ENEMY_TYPES[e.type]?.slowImmune === true;
 }
 
@@ -1627,15 +1791,13 @@ function removeDead(state) {
   for (const e of state.enemies) {
     if (e.hp > 0) {
       alive.push(e);
+    } else if (CURSES[state.curse]?.hpShare && !e.risen && !isBoss(e)) {
+      // B-394 Wiedergänger: erster Tod ohne Gold, der Gegner steht gleich noch einmal auf
+      (state.risers ??= []).push({ e, at: state.time + CURSES[state.curse].delay });
     } else {
       state.gold += e.reward;
       state.kills += 1;
       state.effects.push({ kind: 'coin', x: e.x, y: e.y, text: `+${e.reward}`, ttl: 0.8, max: 0.8 });
-      // B-233: Boss-Sieg im Endlos-Modus gibt ein Leben zurück (bis maxLives)
-      if (state.mode === 'endless' && isBoss(e) && state.lives < maxLives(state)) {
-        state.lives += 1;
-        state.effects.push({ kind: 'coin', x: e.x, y: e.y, text: '+1 ♥', ttl: 0.8, max: 0.8 });
-      }
       // B-179: nur Optik, das Elite-Abzeichen fliegt weg
       // B-214: nur Optik, das Laken des Klagegeists zerfasert
       if (e.type === 'wail') state.effects.push({ kind: 'wailFade', x: e.x, y: e.y, ttl: ENEMY_STYLE.wail.fadeLife, max: ENEMY_STYLE.wail.fadeLife });
@@ -1650,20 +1812,10 @@ function effectsStep(state, dt) {
   state.effects = state.effects.filter((fx) => fx.ttl > 0);
 }
 
-// B-238: Zinsen auf nicht ausgegebenes Gold (Endlos-Modus), Betrag in state.lastInterest für die Anzeige
-function addInterest(state) {
-  const amount = Math.min(ENDLESS.interest.cap, Math.floor(state.gold * ENDLESS.interest.rate));
-  state.lastInterest = amount;
-  if (amount <= 0) return;
-  state.gold += amount;
-  const pos = pointAt(state.path, TILE);
-  state.effects.push({ kind: 'coin', x: pos.x, y: pos.y, text: `+${amount} Zinsen`, ttl: 0.8, max: 0.8 });
-}
-
 // B-317: Gold-Nachschub vor einer Sonderwelle. Wird genau einmal je Welle gerufen, wenn die Welle davor endet
 // (waveEndCheck) oder durch den Frühstart abgelöst wird (startWave).
 function paySupply(state) {
-  const amount = state.mode === 'endless' ? 0 : hordeSupply(state.wave + 1, state.mapId);
+  const amount = hordeSupply(state.wave + 1, state.mapId);
   if (!amount) return;
   state.gold += amount;
   const pos = pointAt(state.path, TILE);
@@ -1671,14 +1823,12 @@ function paySupply(state) {
 }
 
 function waveEndCheck(state) {
-  if (!state.waveActive || state.spawnQueue.length || state.enemies.length) return;
+  if (!state.waveActive || state.spawnQueue.length || state.enemies.length || state.risers?.length) return;
   if (state.graveyards && state.graveyards.some((g) => g.queue.length)) return; // B-210: Trupp noch unterwegs
   state.waveActive = false;
-  if (state.mode === 'endless') addInterest(state); // B-238: vor dem Wellenbonus, nur am echten Wellenende
-  state.gold += waveBonus(stageOf(state));
+  state.gold += waveBonus(state.wave);
   paySupply(state);
-  if (state.wave >= maxWavesFor(state.mapId, state.mode) && state.mode !== 'endless') state.status = 'won'; // B-233: Endlos-Modus nie gewonnen
-  else if (offerBonus(state)) state.autoWaveIn = null; // B-236: Countdown erst nach der Bonus-Wahl
+  if (state.wave >= maxWavesFor(state.mapId, state.mode)) state.status = 'won';
   else if (state.autoWave) state.autoWaveIn = AUTO_WAVE_DELAY; // B-121: nach der letzten Welle kein Countdown
 }
 
@@ -1687,7 +1837,7 @@ function waveEndCheck(state) {
 export function setAutoWave(state, on) {
   state.autoWave = Boolean(on);
   if (!state.autoWave) state.autoWaveIn = null;
-  else if (state.autoWaveIn === null && state.status === 'playing' && state.wave >= 1 && (state.wave < maxWavesFor(state.mapId, state.mode) || state.mode === 'endless') && !state.waveActive && !state.bonusOffer) {
+  else if (state.autoWaveIn === null && state.status === 'playing' && state.wave >= 1 && state.wave < maxWavesFor(state.mapId, state.mode) && !state.waveActive) {
     state.autoWaveIn = AUTO_WAVE_DELAY;
   }
   return state.autoWave;

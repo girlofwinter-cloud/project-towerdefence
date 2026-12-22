@@ -2,6 +2,7 @@
 
 Zweck: wiederverwenden statt neu zeichnen, ohne Flächen ganz zu lesen. **Erst diese Datei lesen, dann nur die genannten Einzeldateien.** Bericht und Bauvorlage nennen je Teil "ID aus dem Index oder neu". Neues Teil: zuerst hier eintragen (und bei Props in `src/props.js`).
 Stand 06.12.2026. Pflege: wer ein Teil, ein Element oder einen Export anlegt, ergänzt die Zeile im selben PR. Große Dateien nie ganz lesen: `grep`, `head`, einzelne Datei.
+Die Vorschaubilder unter `export/*/vorschau*` wurden am 22.12.2026 entfernt (bei Bedarf aus der Git-Geschichte holen).
 
 ## 0. Geschmack und Entscheidungsrahmen
 `docs/design/GESCHMACK.md`: wie entschieden wird (Maßstab, harte Regeln, was der designer allein darf). Davor lesen, wenn eine Karte entworfen wird; selbstständiger Ablauf: Skill `/entwurf`.
@@ -63,11 +64,21 @@ Szene `vulkan-scene.svg`, `vulkan-motion.json`, `vulkan-figures/` (9 animierte T
 ## 2k. Vulkan Albtraum neu "Der Drache ist erwacht": `docs/design/export/vulkan-albtraum/`
 Delta auf 2j (Verbrannte Erde und Asche, Drache aufgerichtet +35 %, Riesenfeuer): `vulkan-albtraum-scene.svg`, `-bruecke.svg` (eigene Ebene über der Fließanimation), `-motion.json`, `-figures/` (18 Teile), Generator `vulkan-albtraum-quelle/` (`albtraum.mjs` Nachtgrade + Delta-Marken M0/M1/M2, `motion.mjs`), Vorschauen `vulkan-vorschau/`; Bauvorlage `elemente/Karte-Vulkan-Albtraum-Neu.md`; Fläche: Board "Albtraum" in https://claude.ai/artifact/XYfiBhvRN18gHe6QBL1FUo (Schalter Referenz Normal). Hindernisse (54) und Bauplätze (160) wie Normal. Neue Teile: `drache-albtraum-*` (Körper, Kopf, 2 Flügel, Schwanz), `feuer-stoss` (3 Zungen), `feuerball`, `funkenflug`, `glutwolke`, `maul-flamme`, `asche-band`, `augenpaar-glut`, `asche-flocke` (Ascheregen), `flamme-glut` (große Ruinenflammen), Aschehaufen, Stümpfe, Risse (`crack`), Schädel, Knochen, Ritter-Gerippe, Fluchgold-Glut; Nachtgrade `nacht()` (Glutnacht). Einbau offen.
 
+## 2l-3. Insel "Die Alte Welt" (Akt III, abgenommen 20.12.): Entwurf `docs/design/export/alte-welt/`, Spiel-Dateien (Grund, Nebel, Bewegung, Orte) `assets/welten/alte-welt/`
+
+## 2l-4. Karte Karawanenrast (Akt III, Karte 1, abgenommen 20.12., Einbau B-387): `docs/design/export/karawanenrast/`
+Glutabend-Wüste mit Steinhand samt Unterarm, Riesenfingern am Lager, Oase, Felsbogen, Riesenkrug, Krebspanzer, Riesensäule, Händlerzelt, Riesentreppe; 6 Laternen mit Lichtkreisen (`karawanenrast-lichtkreise.svg`). Neue Props: dattelpalme, kamel, zelt, riesenkrug, riesensaeule, riesentreppe, steinhand, riesenfinger, felsbogen. Bauvorlage `elemente/Karte-Karawanenrast.md`; Fläche https://claude.ai/artifact/49VaEe5jZ6ovaiLAW22F8b.
+Codex-Fassung "Der sechste Platz": helle Antike im Riesenmaß (Hand mit Sonnenkern, Wächter, Lagune der Hallen, Runenhain, Orakel, Götterberg mit Tafel und leerem sechsten Stuhl, Orogas als schlafendes Profil). `insel-grund.svg` + `orte/<id>.svg` (6) + `insel-nebel.svg`, montiert `insel-scene.svg`, Zustände `insel-anfang.svg`/`insel-entdeckt.svg`, 27 Animationen in `insel-motion.json`, `baukasten.svg` (7 Bauformen, Stil der sechs Karten), Generator `quelle/art.mjs`, Vorschau `vorschau.html`. Bauvorlage `elemente/Start-Alte-Welt.md`; Fläche https://claude.ai/artifact/VWDCkvH76PQbtCAzLW1bFR; Vergleich der Varianten https://claude.ai/artifact/MLEyZTm7DPRdpMDijDCDAM. Brief `briefs/akt-3.md`.
+
+## 2l-2. Weltebenen (Insel + Welten-Ebene, abgenommen 20.12., nur Testserver): `assets/welten/weltebenen/`
+Insel = Variante 1 (Marker, Schild, Siegel, Rahmen, Leiste neu; Szene aus 2l), Welten-Ebene = Kunst aus Variante 2 (`welt2-nebel.svg`, `welt2-entdeckt.svg`, `welt2-nebelrand.svg`, `welt2-motion.json`, `insel-motion.json`, `figures/`). Bauvorlage `elemente/Start-Weltebenen.md`; Fläche https://claude.ai/artifact/LXQPGT39Yx5STVgCxDYpba (Variante 2 pur: https://claude.ai/artifact/45oc582TPRmbchjicbaCCd). Brief `briefs/weltebenen.md`.
+
 ## 2l. Weltkarte "Das Lindenreich" V3b (B-311, Startbildschirm statt Regal, erweiterbar): `docs/design/export/weltkarte/`
 Szene `weltkarte-scene.svg` (ohne Miniaturen; 3 Abzweigungen, 4 Inselplätze), Ortsminiaturen `orte/<id>.svg` + `orte/<id>-nacht.svg` (meadow, ice, volcano, graveyard, fork, mine, coast, pirates, race = Grand-Prix-Insel, xmas, frei-insel), Delta `weltkarte-akt2-delta.svg`, Wolkenbänke `nebel-`/`fluch-<anker>.svg` (bei `frei-ost|sued|west` nur dünner Dunst, dazu "?"-Schild `orte/frei-insel.svg`), Dunst `dunst-insel(-nacht).svg`, `feuer-stoss.svg`, `weltkarte-motion.json`, `data.json`, `figures/` (siegesfahne, wagen, leuchtfeuer, drache, rauch), Generator `weltkarte-quelle/`, Zeichenflächen `flaeche/`; Bauvorlage `elemente/Start-Weltkarte.md`; Fläche https://claude.ai/artifact/BcMUdU6WWFHdhrKGBWgWhN (Reihe V3 abgenommen 12.12., Reihe V3b = Erweiterbarkeit, wartet auf Abnahme). Neuer Ort: Abschnitt "Erweiterbarkeit" der Bauvorlage.
 
 ## 2m. Erzählerin Alva (B-329, Halbfigur für Gespräche): `docs/design/export/erzaehlerin/`
-- Drei Ausdrücke (`alva-freundlich|besorgt|jubelnd.svg`), Proben im Spiel.
+- Akt I und II: Lindenpfad-Outfit mit Haarspange, drei Ausdrücke in `assets/alva/alva-lindenpfad-*.webp` (Quellen: `akt-1-entwurf/`). Die alten Vektorporträts (`alva-freundlich|besorgt|jubelnd.svg`) liegen nur noch als Entwurf im Ordner.
+- Akt III: Olivenhain-Outfit mit sechs Ausdrücken in `assets/alva/alva-olivenhain-*.webp`. Einsatz auf den Tafeln im [Story-Brief](briefs/akt-3-story.md#alvas-porträts-im-olivenhain-outfit).
 - Sprachbox und geführter Einstieg: `docs/design/export/einstieg/`, Bauvorlage `elemente/Overlay-Einstieg-Sprachbox.md`, Fläche https://claude.ai/artifact/6Frkt6HCvBEGFn8wqBEzc4. Teile `UI-Sprachbox` (Box, Namensschild, Überspringen), `UI-Zeigepfeil-Zielring`, `UI-Sperroptik`.
 - Alva auf dem Endbildschirm (Sieg/Niederlage, Normal und Albtraum): `export/einstieg/ende.css`, `ende-texte.json`, Bauvorlage `elemente/Overlay-Ende-Alva.md`, Fläche https://claude.ai/artifact/1GLmUAJ8er4594yiwDiQq9.
 
@@ -83,10 +94,13 @@ Szene `weltkarte-scene.svg` (ohne Miniaturen; 3 Abzweigungen, 4 Inselplätze), O
 Je Karte ein Brief (inkl. Albtraum): bergwerk, bergwerk-albtraum, grandprix-albtraum, kuestenwacht, zangenangriff-erntefest, zangenangriff-erntefest-albtraum, piraten, piraten-albtraum, wiese-neu, wiese-albtraum-neu, eiswelt-neu; `buecher-uebersicht.md`.
 
 ## 6. Bauvorlagen (Elemente): `docs/design/elemente/<ID>.md`
+
+- [Menue-Gegnerbuch](elemente/Menue-Gegnerbuch.md) (B-336): Alvas Pergament-Doppelseite mit Gegnerporträts, Schattenrissen, Seitenwahl und Kontertipps. [Privater Entwurf](https://towerdefence-design-studio.reflectivespark4.chatgpt.site/gegnerbuch/#buch).
 Format: `.claude/skills/design/bauvorlage-format.md`. Eine Zeile je Datei (Überschrift gekürzt); ähnliche Karte = Ausgangspunkt für das Delta.
 
 | ID | Inhalt |
 |---|---|
+| Tageskarte-Abzeichen | (B-366): Laternen-Abzeichen Funke/Flamme/Leuchtfeuer/Mondlicht (erreicht/nächstes/gesperrt, 120/44), Wachssiegel, Tageskarte neu, vier Kosmetik-Belohnungen; export/tageskarte-abzeichen/, Fläche 79yuoHi9LTLH85W68RuJLd |
 | Albtraum-Abzeichen | (Runde 2): Medaille mit Oger-Kopf in Bronze, Silber, Gold, dazu offen und gesperrt, in den Größen 200, 120, 64, 44, 40, 3 |
 | Albtraum-Gold-Anzeige | (Runde 2): HUD-Chip mit der Gold-Bedingung der Karte, erfüllt oder verpasst, mit Aufblitzen, Meldung und Handy-Zeichen |
 | Albtraum-Kartenauswahl | (Runde 2): Startbildschirm mit Umschalter Normal/Albtraum, Kartenkarten mit Vorschau im Kartenstil, Abzeichen-Slots,  |
@@ -111,9 +125,16 @@ Format: `.claude/skills/design/bauvorlage-format.md`. Eine Zeile je Datei (Über
 | Gegner-Glutling | (G7-Erweiterung): Feuergeist `ember`, Radius 10, Frost wirkt nicht (Dampf statt Eis). |
 | Gegner-Irrlicht | (G7-Erweiterung): schwebendes Licht `wisp`, Radius 10, weicht langsamen Geschossen aus („Verfehlt“). |
 | Gegner-Klagegeist | (G7-Erweiterung): schwebender Klagegeist `wail`, Radius 10, lähmt alle 6 s Türme im Radius 1,5 für 1,5 s |
+| Gegner-Schatten-Fussvolk | (B-385): Akt-III-Gegner, Nyktars Gefolge; Entwurf https://claude.ai/artifact/TRvWUUMbdCjA3e6FeQYBc1, SVG in `docs/design/export/gegner-akt3/` |
+| Gegner-Schattenlaeufer | (B-385): Akt-III-Gegner, Nyktars Gefolge; Entwurf https://claude.ai/artifact/TRvWUUMbdCjA3e6FeQYBc1, SVG in `docs/design/export/gegner-akt3/` |
+| Gegner-Steinsoldat | (B-385): Akt-III-Gegner, Nyktars Gefolge; Entwurf https://claude.ai/artifact/TRvWUUMbdCjA3e6FeQYBc1, SVG in `docs/design/export/gegner-akt3/` |
+| Gegner-Runengeist | (B-385): Akt-III-Gegner, Nyktars Gefolge; Entwurf https://claude.ai/artifact/TRvWUUMbdCjA3e6FeQYBc1, SVG in `docs/design/export/gegner-akt3/` |
+| Gegner-Nachtharpyie | (B-385): Akt-III-Gegner, Nyktars Gefolge; Entwurf https://claude.ai/artifact/TRvWUUMbdCjA3e6FeQYBc1, SVG in `docs/design/export/gegner-akt3/` |
+| Gegner-Nyktar | (B-385): Akt-III-Gegner, Nyktars Gefolge; Entwurf https://claude.ai/artifact/TRvWUUMbdCjA3e6FeQYBc1, SVG in `docs/design/export/gegner-akt3/` |
 | Gegner-Nekromantin | (G7-Erweiterung): Nekromantin als echter Endboss: neue große Figur mit Umhang, Leuchtstab, Boden-Aura und Phase 2 |
 | Gegner-Panzerkaefer | (G7-Erweiterung): Käfer `beetle`, Radius 12, Schale mit 5 Schichten, die sichtbar zerbricht. |
 | Gegner-Totengraeber | (G7-Erweiterung): Totengräber `digger`, Radius 13, hält 2 s an einem Grabhügel am Weg und gräbt 3 Skelette aus |
+| Grabstelle-Mine/Eis/Vulkan/Piraten/Erntefest | (B-367, nur Entwurf, noch nicht im Spiel): je Karte gemalte Grabstelle für den Totengräber, Zustände `closed`/`digging`/`open`, Normal und Albtraum; `docs/design/export/totengraeber/`, Bauvorlage `elemente/Karte-Totengraeber-Grabstellen.md` |
 | HUD-Albtraum-Holz | (Runde 2): Holz der HUD-Plaketten je Karte im Albtraum (und Nacht-Look) mit Rand-Deko, dazu Albtraum-Plakette und Boss-Lei |
 | HUD-Bossleiste | (C-Erweiterung): Lebensleiste für Bosse oben im freien Stück der Kopfleiste |
 | HUD-Faehigkeiten | (C3): Meteor, Kälte, Reparatur |
@@ -134,7 +155,7 @@ Format: `.claude/skills/design/bauvorlage-format.md`. Eine Zeile je Datei (Über
 | Karte-Nachtfriedhof-Albtraum | (B-216): Albtraum-Optik für `graveyard`, glühende Gruft-Tore, rote Augen im Wald, Glutrisse, violetter Nebel |
 | Karte-Nachtfriedhof-B | (Variante B "Gräberallee, Moorpfad"): Neugestaltung von `graveyard` normal und Albtraum, nur Zeichnen |
 | Karte-Nachtfriedhof | (B-212): neue Karte `graveyard`, dunkles Moor bei Nacht mit zwei Friedhöfen, aus denen Skelett-Trupps kommen |
-| Karte-Pirateninseln-Albtraum | (B-291): Pirateninseln im Albtraum, Variante B „Eisige Nordsee“, als fertige Szene-SVG plus bewegte Figuren |
+| Karte-Pirateninseln-Albtraum | ABGELÖST durch B-333 (Karte-Pirateninseln-Akt2). (B-291): Pirateninseln im Albtraum, Variante B „Eisige Nordsee“, als fertige Szene-SVG plus bewegte Figuren |
 | Karte-Pirateninseln | (B-289): gemalter Look der Karte Pirateninseln, Stil A "Comic, verspielt", als fertige Szene-SVG |
 | Karte-Rennstrecke-Rennleitung | Karte-Rennstrecke-Rennleitung: Rennleitung im rechten Rand des Grand-Prix-Rings neu gezeichnet; Leitplanken rechts und unten entfallen |
 | Karte-Rennstrecke | Karte-Rennstrecke: neue Karte `race`, Grand-Prix-Ring: Asphaltstrecke mit Curbs, Startaufstellung und Zielbogen auf dem Wiesenboden, Tribüne |
@@ -156,6 +177,7 @@ Format: `.claude/skills/design/bauvorlage-format.md`. Eine Zeile je Datei (Über
 | Layout-Vollbild | (C1) |
 | Menue-Ring-Bauen | (C4): Turm auf freier Kachel bauen |
 | Menue-Ring-Turm | (C4): Verbessern, Verkaufen, Zielwahl |
+| HUD-Pfadwahl | (B-362): Pfadwahl auf Stufe 2: Knöpfe A/B mit Pfadsymbol und Chip, Plakette mit Kurznamen, Handy-Pfadkarten; Symbole `export/pfadwahl/symbol-*.svg` |
 | Overlay-Ende-Alva | (B-329): Alva mit Sprachbox neben der Ergebniskarte bei Sieg und Niederlage, Desktop und Handy quer |
 | Overlay-Spielende | (C5): Gewonnen / Verloren als Plakette, Pause-Banner |
 | README | Bauvorlagen Stil 1 |
@@ -168,6 +190,7 @@ Format: `.claude/skills/design/bauvorlage-format.md`. Eine Zeile je Datei (Über
 | Startbildschirm-Kartenauswahl-6 | Start-Kartenwahl-6 (C5b): Kartentisch mit Kacheln in zwei Reihen und Detailtafel, für 6 bis 8 Karten (Normal und Albtraum) |
 | Startbildschirm-Kartenblatt | (C5d): Kartenwahl als aufgeschlagenes Buch mit Kartenreitern; Reiter wählt, „Spielen“ im Buch startet |
 | Startbildschirm-Kartenreihe | (C5c): eine Reihe mit 5 großen Kartenkarten je Seite, Blätter-Pfeile und Seitenpunkte; ein Klick startet |
+| Tuerme-Pfadmerkmal | (B-362): Stufe 3 je Pfad erkennbar: Fußring und Chip A/B, Aufsatz B je Turm (`export/pfadwahl/aufsatz-*.svg`, `marker-*`), Aufstiegs-Effekt je Pfad (`pfad-motion.json`) |
 | Tuerme-Blitz | (B-172): Stufe 3 „Sturmspule“ als eigene Figur des Turms Blitz |
 | Tuerme-Frost | (B-172): Stufe 3 „Eiszitadelle“ als eigene Figur des Turms Frost |
 | Tuerme-Kanone | (B-172): Stufe 3 „Mörserfestung“ als eigene Figur des Turms Kanone |
@@ -177,7 +200,14 @@ Format: `.claude/skills/design/bauvorlage-format.md`. Eine Zeile je Datei (Über
 ## 2n. Sprecher der Story-Tafeln: `docs/design/export/sprecher/`
 - Halbfiguren, Arme unter Rüstung bzw. Umhang, geschlossene ruhige Hände, viewBox wie Alva, je zwei Ausdrücke (`oger-gemuetlich|boese`, `nekromantin-hoeflich|bedrohlich`), Formen 1:1 aus den Gegnerfiguren; Generator `quelle/`.
 - Bauvorlage `elemente/Overlay-Story-Sprecher.md`, Brief `briefs/story-stimmen.md`, Fläche https://claude.ai/artifact/QppomRJs5rwr5tcmgBR2VM. Sprachbox = `UI-Sprachbox` (unverändert). Eingebaut.
-- Dazu von Codex, je ein Ausdruck: `glimmer-schlaefrig`, `karawanenfuehrerin-froh`, `bauer-froh`, `zwergenmeister-herzlich` (ohne Generator, die SVG ist die Quelle).
+- Dazu von Codex, je ein Ausdruck: `glimmer-schlaefrig`, `bauer-froh`, `zwergenmeister-herzlich` (ohne Generator, die SVG ist die Quelle).
+- Die neu gezeichnete Karawanenführerin hat drei Ausdrücke in `assets/sprecher/karawanenfuehrerin-*.webp`. Akt I zeigt sie froh. In Akt II zeigt sie Reue nach dem Erntefest und vor der Wiese; auf den übrigen Tafeln ist sie ernst.
 
-## 2o. App-Icon "Wächterlinde": `docs/design/export/logo/`
-- Bauvorlage `elemente/UI-App-Icon.md`, Fläche https://claude.ai/artifact/NZQoWdrgLtQAhirkjjDJpU. Groß- und Kleinform als SVG, Teil `UI-App-Icon`. Eingebaut.
+## 2o. App-Icons "Turm" (Tab) und "Lindenblatt-Wappen" (Handy): `docs/design/export/logo/`
+- Tab und Lesezeichen: weißer Turm auf Rot (#d9412f), `favicon.svg` und `icon-32`; bei 16 px lesbar.
+- Handy und später Store: `logo-wappen.svg` als 180/192/512, vollflächig (Wahl Mensch 13.12.). Eingebaut.
+- Frühere "Wächterlinde" (`logo-a-waechterlinde*.svg`) ist abgelöst.
+
+## 2p. Pirateninseln Akt II "Die Nacht der Entführung" (B-333, abgenommen 14.12.): `docs/design/export/piraten-akt2/`
+- Wiederverwendbar: nachtfaehre, alva-kaefig, knochenhai, seelenstrudel, leerer Haken, Grabstein, Küsten-/Wegband-/Steg-Generator (`quelle/gen.mjs`).
+- Bauvorlage `elemente/Karte-Pirateninseln-Akt2.md`; Fläche https://claude.ai/artifact/EYNBSEuCrJ76Evu68u6ZvX

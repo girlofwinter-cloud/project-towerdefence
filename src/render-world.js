@@ -1,7 +1,9 @@
 // B-311c: Weltkarte zeichnen (nur Zeichnen, keine Logik). Ebenen unten nach oben: Meer, Szene, Miniaturen (nach y),
 // darüber je Frame: Bewegung, Reiseweg, Fahnen, Planwagen, Wolkenbänke, Dunst, Drachenschatten. Plaketten sind HTML.
-import { WORLD_VIEW } from './config.js';
+import { WORLD_VIEW, WORLD_INSEL } from './config.js';
+import { drawMoonlight, drawWorldFireflies } from './render-daily.js';
 import { parseFigure, drawElements, boxOf, withAlpha } from './svg-figure.js';
+import { INSEL_MARKER, INSEL_RAHMEN } from './scenes/insel-art.js';
 import { WORLD_SCENE, WORLD_PLACES, WORLD_CLOUDS, WORLD_HAZE, WORLD_MIST_ISLE, WORLD_FIGURES, WORLD_NIGHT, WORLD_WAYS, WORLD_ANIMS } from './scenes/world-scene.js';
 
 export const WORLD_SEA = '#a6c9bd';   // world-sea
@@ -19,6 +21,7 @@ export function worldArt() {
   const shadow = els(WORLD_FIGURES.drache).map((e) => ({ ...e, fill: e.fill || e.grad ? '#000' : null, grad: null, stroke: e.stroke ? '#000' : null }));
   art = {
     scene: els(WORLD_SCENE), places: map(WORLD_PLACES), clouds: map(WORLD_CLOUDS), haze: map(WORLD_HAZE), mist: els(WORLD_MIST_ISLE),
+    marker: map(INSEL_MARKER), frame: els(INSEL_RAHMEN.inhalt),
     flag: els(WORLD_FIGURES.siegesfahne), wagon: els(WORLD_FIGURES.wagen), shadow,
     anims: WORLD_ANIMS.map((a) => ({ ...a, els: els(a.parts.map((p) => `<path d="${p.d}" fill="${p.f}" stroke="${p.s}" stroke-width="${p.w}" opacity="${p.o}" stroke-linejoin="round" stroke-linecap="round"/>`).join('')) })),
     ways: WORLD_WAYS.map((w) => ({ ...w, path: parseFigure(`<path d="${w.d}" fill="none" stroke="#000"/>`).all })),
@@ -90,13 +93,119 @@ export function drawWorldBase(ctx, L, view, dpr = 1, makeCanvas = domCanvas) {
   drawElements(ctx, a.scene);
   drawVeil(ctx, L, view, dpr, makeCanvas); // unter den Miniaturen, Plaketten (HTML) und Wolken bleiben klar
   const minis = [
-    ...view.places.map((p) => ({ els: a.places[p.id], at: p.at, scale: p.scale })),
+    ...view.places.map((p) => ({ els: a.places[p.id], at: p.at, scale: p.scale, tint: !night && p.type === 'route' && p.state === 'unerreicht' })),
     ...view.free.map((f) => ({ els: a.places['frei-insel'], at: f.at, scale: f.scale })),
   ].filter((m) => m.els).sort((p, q) => p.at[1] - q.at[1]);
-  for (const m of minis) stamp(ctx, m.els, m.at[0], m.at[1], m.scale);
-  if (!night) return;
-  drawElements(ctx, a.night.delta);
-  for (const p of [...view.places].sort((q, r) => q.at[1] - r.at[1])) if (a.night.places[p.id]) stamp(ctx, a.night.places[p.id], p.at[0], p.at[1], p.scale);
+  // B-381b: noch nicht erreichte Orte als Sepia-Miniatur (ohne ctx.filter bleibt die Miniatur in Farbe)
+  const canTint = typeof ctx.filter === 'string';
+  for (const m of minis) {
+    if (m.tint && canTint) ctx.filter = WORLD_INSEL.unreachedFilter;
+    stamp(ctx, m.els, m.at[0], m.at[1], m.scale);
+    if (m.tint && canTint) ctx.filter = 'none';
+  }
+  if (night) {
+    drawElements(ctx, a.night.delta);
+    for (const p of [...view.places].sort((q, r) => q.at[1] - r.at[1])) if (a.night.places[p.id]) stamp(ctx, a.night.places[p.id], p.at[0], p.at[1], p.scale);
+  }
+  drawMarkers(ctx, a, view);
+  drawNames(ctx, L);
+}
+
+// B-381b: Marker-Art eines Orts (geschafft: Siegesfahne bzw. Leuchtfeuer in drawWorldFx, kein Marker hier)
+export function markerKind(p) {
+  if (p.type === 'event') return 'event';
+  if (p.type === 'special') return 'bonus';
+  return p.state === 'naechstes-ziel' ? 'ziel' : p.state === 'unerreicht' ? 'unerreicht' : null;
+}
+function drawMarkers(ctx, a, view) {
+  for (const p of view.places) {
+    const kind = markerKind(p);
+    const off = WORLD_INSEL.marker[p.id];
+    if (!kind || !off || !a.marker[kind]) continue;
+    stamp(ctx, a.marker[kind], p.at[0] + off[0], p.at[1] + off[1], WORLD_INSEL.markerScale[kind]);
+  }
+}
+
+// B-381b: Gebietsnamen als gemalte Schrift: Zeichen entlang einer Quad-Kurve durch (cx, cy), Cremefüllung mit Tintenrand
+function drawNames(ctx, L) {
+  const N = WORLD_INSEL.names;
+  const minPx = L.compact ? N.minPxPhone : N.minPx;
+  for (const n of N.list) {
+    const size = Math.max(n.size, minPx / L.s);
+    ctx.save();
+    ctx.translate(n.cx, n.cy);
+    ctx.rotate((n.rot * Math.PI) / 180);
+    ctx.font = `${size}px '${N.font}', 'Trebuchet MS', sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = size * N.strokeWidth;
+    ctx.strokeStyle = N.stroke;
+    ctx.fillStyle = N.fill;
+    const chars = [...n.text];
+    const widths = chars.map((c) => { const w = ctx.measureText?.(c)?.width; return Number.isFinite(w) ? w : size * 0.55; });
+    const total = widths.reduce((x, y) => x + y, 0);
+    let run = 0;
+    chars.forEach((c, i) => {
+      const t = (run + widths[i] / 2) / total;
+      run += widths[i];
+      const x = (t - 0.5) * total;
+      const y = -2 * n.bend * 2 * t * (1 - t); // Quad-Kurve, Mitte um bend angehoben
+      const slope = -2 * n.bend * 2 * (1 - 2 * t) / total;
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(Math.atan(slope));
+      ctx.strokeText(c, 0, 0);
+      ctx.fillText(c, 0, 0);
+      ctx.restore();
+    });
+    ctx.restore();
+  }
+}
+
+// B-381b: Pergamentrahmen aus den gemalten Kachelteilen (Ecke, Kante h/v) rund um das Fenster; Handy zeichnet nichts (4-px-Rand in CSS).
+// night: Akt II dunkelt den Rahmen ein.
+export function drawWorldFrame(ctx, L, dpr = 1, night = false) {
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.clearRect(0, 0, Math.ceil(L.w * dpr), Math.ceil(L.h * dpr));
+  if (L.compact) return;
+  const a = worldArt();
+  const T = WORLD_INSEL.frameTile;
+  const f = L.frame.rahmen / T.kante;
+  const R = INSEL_RAHMEN;
+  const tile = (vb, x, y, fx, fy) => { // eine Kachel (viewBox vb) mit Ursprung (x, y), Maßstab f
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(f, f);
+    ctx.translate(-vb[0], -vb[1]); // erst verschieben, dann klippen: sonst sitzt der Ausschnitt der Kanten-Kacheln um vb[0] daneben (Lücke hinter der Ecke)
+    ctx.beginPath();
+    ctx.rect(vb[0] - 0.5, vb[1] - 0.5, vb[2] + 1, vb[3] + 1);
+    ctx.clip();
+    drawElements(ctx, a.frame);
+    ctx.restore();
+  };
+  const E = T.ecke * f;
+  // wie die Karte der Welten: der Rahmen umschließt nur die Karte, darunter läuft die Leiste über die volle Breite
+  const H = L.h - L.frame.leiste - L.frame.luecke;
+  const side = [[1, 1, 0, 0], [-1, 1, L.w, 0], [1, -1, 0, H], [-1, -1, L.w, H]];
+  for (const [sx, sy, ox, oy] of side) {
+    ctx.save();
+    ctx.setTransform(sx * dpr, 0, 0, sy * dpr, ox * dpr, oy * dpr);
+    tile(R.ecke, 0, 0);
+    const step = (R.kanteH[2]) * f;
+    for (let x = E; x < L.w / 2 + step; x += step) tile(R.kanteH, x, 0);
+    const stepV = R.kanteV[3] * f;
+    for (let y = E; y < H / 2 + stepV; y += stepV) tile(R.kanteV, 0, y);
+    ctx.restore();
+  }
+  if (night) {
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.globalCompositeOperation = 'source-atop';
+    ctx.fillStyle = WORLD_INSEL.nightTint;
+    ctx.fillRect(0, 0, Math.ceil(L.w * dpr), Math.ceil(L.h * dpr));
+    ctx.restore();
+  }
 }
 
 const frac = (v) => v - Math.floor(v);
@@ -132,7 +241,7 @@ function drawAnim(ctx, a, t) {
 }
 
 // Reiseweg über dem Sandweg der Szene: fertig/nächster Abschnitt rot gestrichelt (nächster läuft), gesperrt blass
-function drawRoute(ctx, ways, segments, t, night = false) {
+function drawRoute(ctx, ways, segments, t, night = false, back = false) {
   const M = WORLD_VIEW.march;
   ctx.save();
   ctx.lineCap = 'round';
@@ -152,7 +261,7 @@ function drawRoute(ctx, ways, segments, t, night = false) {
       ctx.stroke();
     };
     if (state === 'locked') { ctx.globalAlpha = 0.5; stroke(night ? '#d8b8ff' : '#fff3d2', 4, [4, 12], 0); ctx.globalAlpha = 1; return; }
-    const move = state === 'open' ? -M.step * frac(t / M.period) : 0;
+    const move = state === 'open' ? (back ? M.step : -M.step) * frac(t / M.period) : 0;
     stroke(night ? '#12081e' : INK, 11, [20, 7], move);
     stroke(night ? WORLD_ROUTE_NM : WORLD_ROUTE_RED, 6, [16, 11], move - 2);
   });
@@ -180,7 +289,7 @@ function drawBank(ctx, els, dx, dy, res, cache, key, makeCanvas, scale = 1) {
 }
 
 // Bewegte Ebene. t in Sekunden; reduced: alles steht, kein Schatten; dissolve: Map Ort -> Startzeit (Wolke löst sich auf).
-export function drawWorldFx(ctx, L, view, t, { dpr = 1, reduced = false, dissolve = null, cache = null, makeCanvas = null } = {}) {
+export function drawWorldFx(ctx, L, view, t, { dpr = 1, reduced = false, dissolve = null, cache = null, makeCanvas = null, daily = null } = {}) {
   const a = worldArt();
   const V = WORLD_VIEW;
   const time = reduced ? 0 : t;
@@ -189,7 +298,7 @@ export function drawWorldFx(ctx, L, view, t, { dpr = 1, reduced = false, dissolv
   place(ctx, L, dpr);
   const night = view.act === 2;
   for (const anim of a.anims) if (!night || anim.kind !== 'cloud') drawAnim(ctx, anim, time);
-  drawRoute(ctx, a.ways, view.segments, time, night);
+  drawRoute(ctx, a.ways, view.segments, time, night, view.back);
   if (night) { drawNightFx(ctx, a, view, t, { dpr, reduced, cache, makeCanvas, L }); return; }
   for (const p of view.places) {
     if (p.type !== 'route' || p.status !== 'done') continue;
@@ -224,6 +333,14 @@ export function drawWorldFx(ctx, L, view, t, { dpr = 1, reduced = false, dissolv
     drawBank(ctx, a.shadow, 0, 0, res * S.scale, cache && makeCanvas ? cache : null, 'shadow', makeCanvas, S.scale);
     ctx.restore();
   }
+  if (daily?.moonlight || daily?.fireflies) drawDailyFx(ctx, L, view, t, dpr, reduced, daily); // B-366b
+}
+
+// B-366b: Belohnungen der Tagesserie auf der Karte von Akt I (nur Optik): Mondlicht-Tönung mit Laternen, Glühwürmchen
+function drawDailyFx(ctx, L, view, t, dpr, reduced, daily) {
+  const spots = view.places.filter((p) => p.status !== 'locked').map((p) => p.at);
+  if (daily.moonlight) drawMoonlight(ctx, ctx.canvas?.width ?? Math.ceil(L.w * dpr), ctx.canvas?.height ?? Math.ceil(L.h * dpr), spots, t, reduced);
+  if (daily.fireflies) drawWorldFireflies(ctx, spots, t, { reduced, compact: !!daily.compact });
 }
 
 // Akt II: Fackelweg, Leuchtfeuer an befreiten Orten, Fluchwolken über verdeckten Orten, Drache mit Feuer

@@ -1470,3 +1470,585 @@ npm test: 1187 grün.
 ### 13.12. Schalter „Storymodus an/aus“
 - Im Ton-Menü heißt „Alva an/aus“ jetzt „Storymodus an/aus“, Knopfbuchstabe „S“ (Wunsch Mensch). Wirkung unverändert.
 - npm test und e2e einstieg grün.
+### 13.12. Neue Icons: Turm im Tab, Wappen am Handy
+- Tab: weißer Turm auf Rot, weil die Wächterlinde bei 16 px verschwamm. Handy-Icon: Lindenblatt-Wappen aus dem alten Entwurf (Wahl Mensch).
+- Offen: Bild- und Markenrecherche (Google Lens, TMview) vor dem Steam-Start.
+
+## 2026-12-13 · orchestrator · Küstenwache: Weg als Trampelpfad (Normal + Albtraum)
+- Straßen-Ebenen beider Szenen ersetzt (unregelmäßiger Rand, Spurrillen, Kiesel, Grasbüschel, keine Mittellinie); Verlauf und Logik unverändert.
+- Optik-Zähltest `tests/painted.test.js`: Szene 1540 -> 2143 Elemente. npm test und e2e grün.
+
+### 2026-12-13 · Brief zum Übergang in Akt II (B-330)
+- Rolle orchestrator. Kriterien für den Abschluss von Akt I, die Wende und die Freischaltung der Albtraum-Karten mit dem Menschen abgestimmt.
+- Brief in `docs/design/briefs/akt-2-freischaltung.md`, Vorschlag in `docs/IDEEN.md`. Umsetzung nach Freigabe von B-311e.
+
+## 2026-12-14 · Brief Story Akt II
+- `docs/design/briefs/akt-2-story.md`: Alva verschwindet, Glimmer verflucht und befreit, Karawanenführerin als Verräterin, Nekromantin frühere Kastellanin, Faden für Akt III.
+- Texte zur Freigabe, noch kein Einbau (B-311e). Nur Doku, keine Tests.
+
+## 2026-12-14 · Brief Akt II: Endboss
+- Nachtkastellanin mit drei Phasen (Tote rufen, Turm löschen, Glimmers Feuer) in `briefs/akt-2-story.md`; noch kein Einbau, nur Doku.
+
+## 2026-12-14 · Brief Akt II: Verschwinden
+- Alva, Bauer und Zwergenmeister werden nach und nach geholt, am Ende Fest mit allen (`briefs/akt-2-story.md`). Nur Doku.
+
+## 2026-12-14 · Brief Akt II: Nachtburg
+- Finale und Endboss in neuer neunter Karte „Nachtburg“ statt Pirateninseln; Texte angepasst (`briefs/akt-2-story.md`). Nur Doku.
+
+## 2026-12-14 · Brief Akt II: Versöhnung
+- Weg der Karawanenführerin mit Begründung je Schritt, zwei neue Tafeln (`briefs/akt-2-story.md`). Nur Doku.
+
+## 2026-12-14 · Brief Akt II: verschlankt, Finale am Vulkan
+- Nur Alva wird geholt (sie trägt das Licht), Nachtburg entfällt, Vulkan ist in Akt II der letzte Ort. Texte neu (`briefs/akt-2-story.md`, Reihenfolge in `akt-2-freischaltung.md`). Nur Doku.
+### 2026-12-14 · B-311e · Akt II nach der Wende
+- Rollen orchestrator, developer, tester, reviewer. Der Hauptweg in Akt I und der einmalige Dialog der Nekromantin öffnen Akt II. Albtraum-Siege öffnen den Folgeort, alte Abzeichen bleiben erhalten.
+- 1.208 Unit-Tests grün. Browser-Tests für den letzten Sieg, alte Spielstände und beide Akte auf Desktop und Handy. Review APPROVE, Spieltest und Freigabe für Live beim Menschen.
+- Tool-Aufrufe bis zum Review-Abschluss: {"main":42,"developer":18,"tester":25,"reviewer":19}.
+
+### 2026-12-14 · B-331/B-332 · Akt II als Rückweg mit Story
+- Rollen orchestrator, developer, tester, reviewer (APPROVE, keine Muss-Punkte). Reihenfolge Pirateninseln bis Vulkan, Story-Tafeln, Alva fehlt nach dem Nachtfriedhof. Grafiken und Endboss folgen.
+- Angepasste Tests nur für die neue Reihenfolge. 1.218 Unit-Tests grün; e2e voll 200/200 vor der Nachbesserung, danach akt2-story und screens grün.
+- Tool-Aufrufe: {"main":2,"developer":31,"reviewer":6,"tester":12} (laut audit.jsonl im Hauptordner, vermutlich unvollständig).
+
+### 2026-12-14 · B-332 · Alva ab Akt-II-Beginn weg
+- Die Nekromantin holt sie auf den Pirateninseln, "Alvas Laterne" spricht (ohne Bild, bis Codex liefert). Bauern und Zwerge kehren erst beim Fest zurück. Nachbesserung nach dem Review; npm test und e2e akt2-story grün.
+
+### 2026-12-14 · B-332 · Figuren für Akt II eingebaut
+- Von Codex (KI): Nachtkastellanin, Alvas Laterne (Tafeln, Ergebniskarte, Gegner-Erklärungen), Karawanenführerin ernst, Glimmer verflucht, Oger traurig. Akt I unverändert.
+- Tests nur auf neue Figuren/Namen angepasst (act-two, e2e akt2-story). npm test 1220, e2e 203 grün; Desktop und Handy angesehen. Offen: Alva-Sätze in Ihr-Anrede passen nicht zur Laterne.
+
+### 2026-12-14 · B-332 · Keine Gegner-Erklärungen in Akt II
+- Mensch: Alles ist schon bekannt. Im Albtraum erklärt niemand mehr Gegner; die Führung lief dort ohnehin nie. Die Nachtkastellanin als neuer Gegner kommt noch.
+- Test zur Laterne in der Erklärung durch "keine Erklärung im Albtraum" ersetzt. npm test 1221, e2e 203 grün.
+
+### 2026-12-14 · B-333 · Brief Pirateninseln Akt II
+- Rolle orchestrator. Nacht, Geister, Geisterschiff mit Alvas Licht statt "Eisige Nordsee"; Weg bleibt, 3 bis 4 Hindernisse nur Akt II. Nur Doku.
+
+### 2026-12-14 · B-333 · Entwurf Pirateninseln Akt II
+- Rollen orchestrator, designer. "Die Nacht der Entführung": Geisterschiff trägt Alva im Käfig vor dem Mond, 4 neue Hindernisse. Verbrauch designer 317.634 Tokens (Richtwert 200.000). Wartet auf Abnahme.
+
+### 2026-12-14 · B-333 · Entwurf abgenommen
+- Rolle orchestrator. Alvas Laterne an den Haken gehängt, Fläche aktualisiert; Einbau als offener Backlog-Eintrag.
+
+### 2026-12-14 · B-333 · Einbau Pirateninseln Akt II
+- Rollen orchestrator, developer, tester, reviewer. "Die Nacht der Entführung" ersetzt die Eisige Nordsee, 4 Hindernisse nur Albtraum; Naht in der Seitenebene (alle Karten) behoben. Tester PASS, Reviewer APPROVE; Merge auf Wunsch des Menschen ohne Testserver-Spieltest.
+- Messung Tool-Aufrufe: {"main":14,"developer":40,"reviewer":9,"tester":18}
+
+### 2026-12-19 · B-334–B-339 · Neue Ideen
+- Rollen orchestrator, ideator. Sechs Vorschläge in IDEEN.md: Abdeckungs-Vorschau, Goldkobold, Gegner-Buch, Schadenszahlen, Englisch, Lehrling-Hilfe. Empfehlung: B-334 zuerst, B-335 nach /grillme, B-338 früh einplanen.
+- Nebenbefund: Backlog-Status teils veraltet (B-285 laut Ledger fertig, B-291 durch B-333 ersetzt).
+
+### 2026-12-19 · B-334 · Abdeckungs-Vorschau beim Platzieren
+- Rollen orchestrator, developer, tester, reviewer. Beim Bauen zeigen goldene, abgerundete Kacheln die Wegfelder in Reichweite, dazu eine Plakette "<n> Wegfelder", die Reichweitenkreis und Ringmenü ausweicht. Zwei Nachbesserungen nach Screenshots des Orchestrators (Plakette über Ringknöpfen, Kacheln zu blass).
+- Tester PASS (1228 Unit, 34 e2e), Reviewer APPROVE. Offen für den Menschen: Anzeige "0 Wegfelder" bei Plätzen ohne Weg in Reichweite (gewollt als Warnung?).
+- Messung Tool-Aufrufe: {"main":22,"developer":22,"reviewer":3,"tester":5}
+
+## 19.12. Ideen B-340 bis B-343 (Orchestrator)
+- Vier Vorschläge in docs/IDEEN.md: Irrlichtmoor, Jahrmarkt, Turm-Skins, Postkarten (alle Status vorschlag, vorher per grep gegen Backlog/Archiv/Ideen geprüft).
+- Nur Doku, keine Tests nötig; Branch/PR noch offen.
+
+## 19.12. Brief Jahrmarkt (orchestrator)
+- /grillme B-341: Brief `docs/design/briefs/jahrmarkt.md` (Falle der Gegner, Abenddämmerung, Schleife um Riesenrad, mutig, nur Optik/Story, V1); B-341 in IDEEN.md verlinkt.
+- Nur Doku. Branch baut auf PR #401 (B-341 steht dort).
+
+## 19.12. Jahrmarkt für die Nacht (orchestrator)
+- B-341 (grauer Weg) mit `Status: offen`, `Nacht: ja` in docs/BACKLOG.md; Brief: docs/design/briefs/jahrmarkt.md. Nur Doku.
+
+## 2026-12-19 · Ablauf · Nachtlauf (Software-Factory, erste Stufe)
+- Ergebnis: fertig, Branch agent/nachtlauf. Neuer Skill `.claude/skills/nachtlauf/SKILL.md` (Schichten Ideen/Design/Bau, Budget, Morgenbericht als PR), Übergabe `docs/NACHT.md`, Backlog-Feld `Nacht: ja`, Zeile in CLAUDE.md. `tools/raster-weg.mjs` ohne feste Pfade, nimmt auch `weg.json` und schreibt SVG ohne Browser.
+- Tests: npm test grün; raster-weg lokal mit Karte (PNG) und JSON (SVG) geprüft.
+- Entscheidungen: Mensch 19.12. "leg alles an": täglich 5:00 Cloud-Lauf, Sonnet, Kosten begrenzt; 2 Karten-Konzepte pro Nacht ohne designer, Ausarbeitung erst nach Wahl. Budget-Werte sind Startwerte (ungemessen).
+- Offen: PR mergen (ändert .claude/, Mensch). Probelauf zeigt, ob Browser, gh und Claude Design in der Cloud gehen.
+
+## 2026-12-19 · Ablauf · Nachtlauf: Codex-Bau-Schicht auf dem Mac
+- Ergebnis: fertig (Branch agent/nachtlauf, PR #398). Aufteilung: Claude (Cloud 5:00) Ideen und Design, Codex (Mac 5:15, launchd) Bau. Eigener Klon `~/td-codex-bau`, Starter `scripts/nachtlauf-codex.sh` mit Vorprüfung ohne KI (kein Codex-Start ohne `Nacht: ja`), Obergrenze 150 Minuten, Sperre gegen Doppelstart.
+- Messung: Probelauf Claude-Cloud 3 Minuten, 18 Schritte, PR #399. Codex-Leerlauf ohne Vorprüfung 28.700 Token, mit Vorprüfung 0.
+- Entscheidungen: Mensch 19.12.: inaktiv 5 bis 8 Uhr, Wochenlimit nicht auf einmal verbrauchen. Mac muss um 5:15 wach sein (`sudo pmset repeat wakeorpoweron MTWRFSU 05:10:00` macht der Mensch).
+- Offen: Kandidaten für `Nacht: ja` freigeben (Mensch); nach einer Woche Verbrauch am Wochenlimit ablesen und Läufe nachstellen.
+
+## 2026-12-19 · Ablauf · Backlog neu angelegt
+- Ergebnis: fertig (Branch agent/nachtlauf, PR #398). Alter Backlog (396 Zeilen, viele veraltete Einträge, z. B. Regal gibt es nicht mehr) unverändert nach `docs/archiv/BACKLOG-alt-2026-12-19.md`; neues `docs/BACKLOG.md` enthält nur Kopf und Format.
+- Entscheidungen: Mensch 19.12. "backlog löschen und ganz neu". Kein Test und kein Werkzeug las den Inhalt; Skills nutzen nur das Format (bleibt erhalten).
+- Offen: neue Einträge füllen (Mensch gibt aus `docs/IDEEN.md` frei); Pflege-Schicht im Nachtlauf noch nicht eingebaut.
+
+## 2026-12-19 · Ablauf · Nachtlauf: Schicht Features (ideator) und Pflege
+- Ergebnis: fertig (Branch agent/nachtlauf, PR #398). Neue Schichten im Skill: 2b Features (ideator, 3 bis 5 Vorschläge, jede "gibt es schon/fehlt"-Aussage vom Orchestrator per grep belegt, Zeilen `Nacht-geeignet` und `Nacht-Vorschlag`, Sperre bei 5 unentschiedenen), 2c Pflege montags (höchstens 10 alte Einträge, nur Liste in docs/NACHT.md). Entscheidungen des Menschen per Zeile `freigeben:`, `verwerfen:`, `streichen:` in docs/NACHT.md.
+- Entscheidungen: Mensch 19.12. "ideator als Nachtschicht". Hintergrund: Backlog und Ideen oft veraltet (Regal ersetzt durch Weltkarte), darum Belegpflicht per grep.
+- Offen: Spiegel `.agents/skills/nachtlauf/` identisch erzeugt; Wirkung erst nach einigen Nächten beurteilbar (Qualität der Vorschläge, Verbrauch).
+
+## 2026-12-19 · Ablauf · Nachtlauf: Auto-Freigabe bei leerem Vorrat
+- Ergebnis: fertig (Branch agent/nacht-autofreigabe). Skill 2d: Bei leerem Backlog gibt der Nachtlauf bis zu 2 Einträge je Nacht aus den geprüften ideator-Vorschlägen selbst frei, nur durch mechanisches Tor (keine Risiko-Dateien game/path/input/main/hud/config/index/style, kein Balancing, keine Mechanik, S oder M, Unit-Test genannt, höchstens 3 offene Nacht-PRs). Verteilung per `Bearbeiter: claude|codex`; Claude baut höchstens 1 je Nacht ohne e2e, Codex den Rest. PRs `Auto B-<nr>` nie selbst gemergt.
+- Entscheidungen: Mensch 19.12. "ideator gibt selbst frei, Claude und Codex arbeiten ab". Merge bleibt beim Menschen (nicht angeordnet, bewusst eng gehalten). Fehler behoben: Starter-Vorprüfung las das Formatbeispiel im Backlog als Eintrag (hätte Codex jede Nacht grundlos gestartet); jetzt nur unterhalb der Linie `---`.
+- Offen: PR mergen (ändert .claude/ und CLAUDE.md, Mensch); `Auto-Freigabe: aus` in docs/NACHT.md pausiert nur dieses Verhalten.
+
+## 19.12. Englisch für die Nacht (orchestrator)
+- B-338a (Text-Schicht, Sprachschalter, Schicht 1) mit `Status: offen`, `Nacht: ja` in docs/BACKLOG.md; Eltern-Eintrag B-338 bleibt in IDEEN. Nur Doku.
+- B-338b bis B-338d (Englisch Teil 2 bis 4) mit `Nacht: ja` angelegt; jeweils erst nach dem Vorgänger auf main. Nur Doku.
+
+## 2026-12-19 · Steam im Backlog (orchestrator)
+- B-344 bis B-351 für die Codex-Nachtschicht offen, B-352 bis B-361 bis zur Klärung der Voraussetzungen blockiert.
+- npm test 1228 grün. Nur Dokumentation.
+- Messung bis zur Testauswertung laut Audit ab 23:54:25 UTC am 18.12. main 7 Tool-Aufrufe.
+
+## 2026-12-19 · B-341 · Jahrmarkt manuell
+- Der Mensch übernimmt die Karte. B-341 für die Pipeline blockiert und aus dem Nachtlauf genommen.
+- Messung laut Audit bis zur Bestandsprüfung ab 23:59 UTC am 18.12. main 2 Tool-Aufrufe.
+
+## 2026-12-19 · PR-Ablauf auf dem Mac
+- Skript für Commit, Push und PR mit optionalem lokalem Doku-Merge nach CI. GitHub-Einstellungen unverändert.
+- Messung laut Audit bis zur Skripterstellung ab 00:01:45 UTC main 4 Tool-Aufrufe. Zeitgewinn ungemessen.
+
+## 2026-12-19 · Brief Stufe-3-Verzweigung (orchestrator)
+- /grillme zu B-039: Brief `docs/design/briefs/stufe3-verzweigung.md`, Eintrag B-362 in IDEEN. Nur Dokumentation.
+- Offen: `/design` für Auswahl-Knöpfe und Pfad-Optik, Werte von Pfad B.
+
+## 2026-12-19 · B-362 für den Nachtlauf freigegeben (orchestrator)
+- Mensch: B-362 mit `Nacht: ja` ins Backlog, obwohl Spiel-Logik und Mechanik (Ausnahme nur für diesen Eintrag). Bau in Teilen durch Codex, PRs merget nur der Mensch.
+
+## 2026-12-19 · B-363, B-364 · Tagesbelohnung und Tagesquests (orchestrator)
+- Serie mit Schutztag, Meilenstein-Abzeichen, drei Tagesquests, Tagessiegel; ohne Spielvorteil. Karte erst nach dem Tutorial; in Browser-Tests aus (`?tageskarte` zeigt sie), weil sie Klicks verdeckte. npm test 1251 grün, e2e 204 grün; reviewer APPROVE.
+- Offen: ein Datum weit in der Zukunft sperrt das Abholen (Test als todo; Fix kollidiert mit "Uhr zurück zahlt nichts"). B-336 Bestiarium baut Codex nachts.
+- Messung laut Audit ab 19:03 UTC: {"developer":9,"main":32,"reviewer":4,"tester":21}. Laufzeit ungemessen.
+
+## 2026-12-19 · Steam-Vorbereitung verworfen (orchestrator)
+- Mensch: kein Steam mehr. B-344 bis B-361 nach Archiv als verworfen; Spielstände-Anforderung bleibt als B-365 (Nacht: ja, codex). B-336 auf PR #411 gesetzt, Nacht: nein. Nur Doku.
+
+## 2026-12-19 · Englisch zurückgestellt (orchestrator)
+- Mensch: Englisch erstmal nicht. B-338a bis B-338d auf `zurückgestellt`, `Nacht: nein`. Nur Doku.
+
+## 2026-12-19 · B-366 Tageskarte-Abzeichen (orchestrator)
+- Backlog-Eintrag B-366: Serien-Abzeichen als gemalte Laterne mit Kosmetik-Belohnungen (Vorschläge, Mensch wählt) und Kartenfeinschliff. `Nacht: nein`, daher nur lokal auf `agent/sammel` (Sammel-PR-Regel). Nur Doku.
+
+## 2026-12-19 · B-366 Designer-Auftrag vorbereitet (orchestrator)
+- Auftrag für den designer liegt in `docs/design/briefs/B-366-auftrag-designer.md` (Ist-Screenshots daneben). designer noch NICHT gestartet (Sitzungswechsel). Weiter mit `/design B-366` und diesem Auftrag.
+- `agent/sammel` ist lokal, noch nicht gepusht (Mensch: warten). Nur Doku.
+### 2026-12-19 – B-336 Gegnerbuch (agent/b336-gegnerbuch)
+- Rollen orchestrator, designer, developer, tester, reviewer. Grillme-Brief bestätigt, klickbarer Entwurf im privaten Design Studio. Im Spiel öffnet ein dezentes Buchsymbol unten rechts Alvas Feldbuch.
+- Tests: npm test 1236/1236, gezielte e2e 7/7. Aktwähler, lange Texte und Speichermigration geprüft. Review-Befunde nachgebessert.
+- Tool-Aufrufe je Rolle ungemessen, da kein Auditprotokoll im Worktree vorliegt.
+
+## 2026-12-19 · B-366 Zielbild fertig (orchestrator, designer)
+- designer lieferte Zielbild (Artefakt 79yuoHi9LTLH85W68RuJLd, Runde 2 mit kräftigerer Gesperrt-Silhouette), Bauvorlage, Export nach `docs/design/export/tageskarte-abzeichen/`. 19 neue Farb-Tokens in `docs/design/system/`, Index-Zeile, Backlog B-366b (Einbau). Nur Doku, lokal auf `agent/sammel`.
+
+## 2026-12-19 · B-366/B-366b Tageskarte-Abzeichen (orchestrator, developer, tester, reviewer)
+- Teil 1: Laternen-Abzeichen, Wachssiegel, neue Tageskarte. Teil 2: vier Belohnungen (Alva-Tageszeile, Glühwürmchen, Zierwimpel, Mondlicht) im Aussehen-Menü, nur Optik. Reviewer APPROVE; tester fand zwei e2e-Specs (kosmetik) zählten die neuen Schalter mit, Fix im Code (`sw-daily`), Specs unverändert.
+- npm test 1267 grün (1 bekannter todo), e2e 208/208. Abweichung Handy: Karte 555 statt 610 px (Knöpfe oben rechts). Flackern/Glimmen des Mondlicht-Abzeichens nicht gebaut (optional). Merge durch Mensch (neue Effekte).
+- Albtraum-Freischaltung Bonus-Orte (race, manta): Albtraum öffnet in Akt II erst nach `bonusAfter` gewonnenen Albträumen des Hauptwegs (oder eigenem Sieg), nicht mehr durch Akt-I-Sterne (`isNightmareUnlocked`, Sperrtext in `world-view.js`).
+- Tests: neuer Test in `act-two.test.js`; zwei Tests (`act-two`, `screens` race) auf die neue Regel umgestellt (Mensch hat die Regel am 19.12. freigegeben). `npm test` 1259 grün.
+- Offen: Albtraum-Reste im Kartenbuch-Code (`screens.js`, Texte "Öffnet den Albtraum") und Knopf auf der Akt-I-Tafel (nur Testcode) bleiben.
+- Nachtrag: e2e `screens.test.mjs` (Bonusort in Akt II nach der Wende) auf "gesperrt" umgestellt, lokal 23/23 grün; CI-Shard 4 war deswegen rot.
+
+- Albtraum-Reste in Akt I entfernt: Akt-I-Ort-Tafel ohne Albtraum-Knopf/Abzeichen-Ziele (`worldCardHtml`, `cardView`), Kartenbuch-Texte ("Öffnet den Albtraum", "Albtraum öffnet mit 3 Sternen", Kopfzeile) neutral. Albtraum-Ansicht des Kartenbuchs (view 'nightmare') bleibt als toter Code, `src/` nutzt `bookView`/`shelf*` nicht mehr.
+- Tests: 6 Texte in `screens.test.js` auf die neuen Zeilen umgestellt (Mensch 19.12.), 1 neuer Test. `npm test` 1260 grün.
+
+- Klagegeist auf alle Karten außer Wiese (Mensch 19.12.): `NEW_ENEMY_WAVES.wail.maps` auf alle Karten außer Wiese erweitert (Mensch 19.12.), dort `newEnemyScale.wail 0.5` (Eis auch im Horde-Maß), also genau 1 je Welle ab Welle 9; Friedhof unverändert (bis 3). Gemessen mit `waveSummary`: je Welle +1 Gegner.
+- Test: `game-wail.test.js` (Karten-Liste statt nur graveyard, Obergrenze 1 auf den neuen Karten); Logik-Test, Mensch hat die Änderung beauftragt. `npm test` 1259 grün. Kein Balancing gemessen, Spieltest des Menschen entscheidet.
+- Offen: Optik je Karte (Frostgeist, Geisterpirat, Nebelschemen) bräuchte eine Bauvorlage vom designer; Skins sind Spieler-Kosmetik, keine Kartenoptik.
+- Kartenbuch-Tests gelöscht (Mensch 19.12.): 39 Tests zu Regal, Kapitel, Reitern, `bookView` u. a. in `screens.test.js` und `xmas-promo.test.js`, drei Zeilen `bookView` in `meadow-waves.test.js`; ungenutzte Imports bereinigt. Das Kartenbuch ist in `src/` nicht mehr eingebunden (Weltkarte), der Code bleibt ungetestet stehen. `npm test` 1221, 0 Fehler.
+
+## 2026-12-19 · B-362 Teil 1: Pfadwahl-Grundgerüst mit Frostturm (developer)
+- `branches` je Turmtyp (config), `branchChoices`/`masterOf`/`upgradeTower(…, branch)` in game.js, zwei Knöpfe im Turm-Menü (#upgrade-b), Pfad B Frostturm "Gletscherherz" (alle drei Treffer 1 s einfrieren, kein Eisboden). Alte Türme ohne `branch` gelten als Pfad A.
+- Tests: `tests/game-branches.test.js`; `npm test` und e2e grün. Offen: Pfad-Merkmal am Turm (Optik), vier weitere Türme (Teile 2–5). Spiel-Logik: PR bleibt für den Menschen.
+
+## 2026-12-19 · B-362 Teile 2–5: Pfad B für Pfeil, Kanone, Scharfschütze, Blitz (developer)
+- Giftmeister (5 Dosen, Einzelziel), Belagerungskanone (+50 % Schaden, Splash 0,7, Rückstoß 1), Durchschlag (`pierceLine`, 3 Gegner, 80 %), Kettenblitz (9 Sprünge, Reichweite 2,8). Werte vorsichtig geschätzt, Spieltest des Menschen entscheidet.
+- Tests in `tests/game-branches.test.js` (alle fünf Türme). Offen: Pfad-Merkmal am Turm und Knopf-Optik, danach `/design`.
+- B-362 Optik Schritt 1: HUD Pfadwahl (Symbole, Chips, Plakette, Handy-Pfadkarten), Stufe 3 Fußring + Chip A/B, Aufstieg je Pfad (Farbe, Teilchen, Pfadname). Fix: A-Knopf wurde bei jedem Refresh doppelt neu gesetzt (Klick ging verloren, ring.test.mjs). Offen: Aufsatz B, Dauer-/Treffer-Effekte (Schritt 2).
+- B-362 Optik Schritt 2: Aufsatz Pfad B je Turm als gemalte Form (`src/render-branch.js`: Giftflasche, Eisenkragen mit Keilen, Kristallherz mit Splittern, drei Ringe, zwei Seitenarme), Dauer-Effekte (Blasen/Tropfen, Glut/Dampf, Herzschlag, wandernde Ringe, Bögen; reduced motion/gelähmt: Endbild, Teilchen im Budget), Schuss/Treffer-Spuren in `render-master.js` (Giftwolke + Dosenpunkte bis 5, Stoßring, Eiskäfig + Rauten, Durchschlag-Strahl, weiße Kettenblitz-Kette mit Sternen). Werte in `MASTER_FX.branch.over/hit`.
+- Neue Effekt-Einträge in `game.js` (nur Darstellung, nur Pfad B): `poisonCloud`, `knockRing`, `iceCount`, `pierceBeam`, `bolt.branch`, Gegnerfeld `poisonCap`. Tests in `tests/fx.test.js` und `tests/render.test.js`. Nicht umgesetzt: dicke Kanonenkugel, Rückflug des Ziels (Logik teleportiert).
+- B-362 Optik Schritt 3 (agent/stufe3-pfadwahl): Pfad B der Stufe 3 hat je Turm eine eigene Figur (src/figures-branch.js, Box 90 x 112, Maßstab towerScale3b); Pfad A unverändert (TOWER_SVG3). Aufsatz render-branch.js samt MASTER_FX.branch.over entfernt, Dauer-Effekte als idleB-Teile in der Figur (Blasen, Fahne, Herzschlag, Spulen, Bögen), Kanone B schlägt entlang des Rohrs zurück und spiegelt zum Ziel, Lanze schwenkt nur nach oben (lanceAim).
+- Tests: tests/render.test.js: die zwei Aufsatz-Zähltests (Aufsatz-Farben, Teilchen-Budget) ersetzt durch Figur-Tests (B-Figur nur Stufe 3 B, Größe/Grenzen, Lanze/Mündung, Rückstoß, kein Budget), da der Aufsatz absichtlich entfällt; tests/fx.test.js: idleB. Chip/Stufenmarke bei B um badgeShiftB nach rechts.
+
+## B-362 Pfad B gleich groß wie A (20.12.)
+- `towerScale3b` je Turm so gesetzt, dass die Höhe (Spitze bis Fußpunkt) gleich Pfad A ist (Pfeil 1,289, Kanone 1,044, Sniper 1,255, Blitz 1,388; Frost 1,321 nur Platzhalter bis zur neuen Figur). Stufenmarke: Lage nach B-Maßstab, Größe wie A.
+- Optik-Zähltest angepasst (render.test.js, B-362 Turmbild): Breitengrenze 2 -> 2,5 Kacheln, weil B-Figuren (Blitz ca. 97 px) jetzt breiter sind; Höhengrenzen unverändert.
+
+### B-362 Frost-B neu (Gletscherherz Stufe 3)
+- Neue Figur des designers in `src/figures-branch.js` (Vollfarben, Quer-Streckung 1,22 in die Pfade eingerechnet, da der Parser nur Uniform-Skalierung kennt); Teile `heart` und neu `mist` (`idleB.frost`), altes `glow` entfällt.
+- `towerScale3b.frost` 1,321 -> 1,286: Höhe wie Frost A (~101 px), Breite 99 Entwurfs-px, Chip/Fußring frei. Eiskäfig/Rauten hängen am Ziel, unverändert. Keine Tests angepasst.
+
+### B-362 Stufe 3 Pfad B kleiner (20.12.)
+- `towerScale3b` verkleinert: Breite höchstens A +5 %, Höhe höchstens A (Frost 0,848, Blitz 0,839, Kanone 0,874, Sniper 0,954, Pfeil 1,226); `badgeShiftB` 6 -> 2.
+- Optik-Zähltest angepasst (render.test.js, Pfad-B-Größe): Mindesthöhe 1,8 -> 1,4 Kacheln, da B nun etwas niedriger als A ist. Sonst keine Prüfung geändert.
+
+## B-362 Spieltest-Nachbesserung Pfad B (20.12.2026, developer)
+- Spiel-Logik auf ausdrücklichen Wunsch des Menschen: Scharfschütze B "Laserlanze" (`pierceLine`: alle Gegner in der Linie vor und hinter dem Ziel, ab Turm bis 8 Kacheln, Breite 0,5, voller Schaden; Strahl bis Linienende). Frost B "Gletscherherz": Schaden x1,5, jeder 2. Treffer, 1,2 s, Flächen-Einfrieren (Radius 0,9, nicht Boss/Flieger/Glutling).
+- Tests angepasst: game-branches (Durchschlag-Tests auf Laser umgeschrieben, Frost B Werte + Flächen-Einfrieren neu), fx.test (Eis-Rauten-Zähltest liest freezeEvery aus config statt fest 3). Werte sind Schätzungen, Balancing macht der Spieltest.
+- Erweiterung (Mensch: "immer Variante A"): Pfad B angehoben. Pfeil B Schaden x1,5, 8 Dosen, Dosis 9/s (A: Netz/Mehrfachschuss, 6/s, 3 Dosen); Kanone B Schaden x2, Splash 0,9 (A: Brandboden 15 %/s je 2 s); Blitz B levelDamage 1,8 (A: 2 plus Gewitter/Überladung), Kette 9 Sprünge. Grobe Rechnung: Pfeil B Gift max. 8x9=72/s statt 3x6=18/s; Kanone B 2x statt Brand +30 % Treffer. Werte Schätzung, Tests game-branches entsprechend umgeschrieben.
+- Giftmeister (Mensch): Prozent-Gift statt festem dps: je Dosis 0,4/0,6/1 % der max. HP je s (Stufe 1-3), 6 s Nachticken, 8 Dosen, Boss x0,3, je Gegner höchstens 6 % max. HP je s. Grundturm und Pfad A unverändert. Test: "Prozent-Gift" in game-branches.
+
+## 2026-12-20 B-362 Pfad B aufgewertet (Pfeil/Blitz) + Alchemistenturm kleiner
+- Giftmeister: damageFactor 3,4, Prozent-Gift 0,1/0,18/0,3 %, neu poison.splash 1 Kachel (Nebenziele bekommen die Dosis, game.js); Kettenblitz: levelDamage 2,1, chainCount 10, chainFalloff 0,95, Überladung 0,0015. Sim (Wellen 1-12): Pfeil B Kills 323 gegen A 331, Blitz B 549 gegen A 538.
+- Alchemistenturm towerScale3b.arrow 1,226 auf 0,92 (Marke folgt dem Maßstab). Tests: Giftmeister/Kettenblitz-Werte in game-branches umgeschrieben (nicht abgeschwächt), neuer Test Gift-Splash in game-master.
+
+## 2026-12-20 B-362 Giftmeister neue Figur und Gift als Hauptwirkung (agent/stufe3-pfadwahl)
+- Pfeil B: neue Figur des designers (Kapuzenmeister), Maßstab 1,22 (ca. 85 % der Höhe von A); idleB `eyes`. Optik-Zähltest render.test.js: Merkmalsfarbe arrow auf #8bd22f.
+- Giftmeister: damageFactor 1,1; Gift 0,6/0,9/1,5 % je Dosis plus Sockel flatPerSec 2/3/5; Weitergabe der halben Dosen beim Tod (spreadOnDeath). Sim Wiese 1-12: Kills A 331 / B 350, Schaden A 66380 / B 118908, Gift ca. 80 % des B-Schadens (Vorher: Kills 323, 77324). Tests in game-branches.test.js.
+
+## 2026-12-20 B-362 Aufstieg Pfad A je Turm (developer)
+- `MASTER_FX.branch.a` (config.js) und `drawBranchBurstA` (render-master.js): Pfad-A-Aufstieg mit eigenen Teilchen je Turm (Fangnetz/Federn, Glut/Rauchring, Eisfläche/Flocken, Fadenkreuz/Falkenfedern, Gewitterwolke/Blitze); Säule und Ring bleiben Gold, Teilchen zählen gegen maxParticles, reduziert nur Text.
+- Neuer Test in tests/fx.test.js (Pfad A je Turm eigen, Obergrenze, reduced motion); kein Zähltest geändert.
+- Kartenbuch-Code gelöscht (Mensch 19.12.): `screens.js` -653 Zeilen (Regal, Kapitel, Reiter, `bookView`, Endlos-Kartenansicht, Zähler, Fokus-Helfer), `SHELF`, `SCREENS`, `MAP_BOOK_MAX` aus `config.js`. `MAP_BOOKS` bleibt (Kapitel-Logik in `progress.js`). Zugehörige Tests (zusätzlich zu PR #419: Endlos-Kartenansicht, Seiten, Zähler, Fokus) gelöscht. `npm test` 1221 grün, e2e lokal grün bis auf zwei Last-Timeouts, einzeln grün.
+- Offen: tote `.shelf-*`/Kartenbuch-Regeln in `style.css` (nicht angefasst).
+
+- Tote Kartenbuch-CSS gelöscht (Mensch 19.12.): `style.css` 2057 auf 1706 Zeilen. Entfernt wurden Regeln, deren Selektor eine Klasse enthält, die in `src/`, HTML und SVG nirgends mehr vorkommt (Regal `.shelf-*`/`.sb-*`/`.bm-*`, Buch `.map-book`/`.ob-*`, `body.on-book`, `.start-mode` u. a., 374 Regeln) und 9 danach unbenutzte `@keyframes`. Einzige Testanpassung: `xmas-promo.test.js` prüft reduced-motion ohne den Regal-Selektor. `npm test` 1221 und e2e 208 grün.
+
+## 19.12. Tageskarte seltener, Tagessiegel sichtbar
+- Karte „Heute“ öffnet sich nur noch, wenn die Serie abholbar ist (`showIfClaimable`); neuer Test in `tests/daily.test.js`.
+- Dauer-Anzeige auf der Startseite (Ziele x/3, gefülltes Siegel nach Tagessiegel) und Regel-Hinweis in der Karte.
+- Nur `npm test` (1221 grün); e2e und Handy-Layout nicht geprüft.
+
+- Rolle orchestrator: /grillme "Totengräber auf mehr Karten" abgeschlossen, Brief `docs/design/briefs/totengraeber-karten.md`, Eintrag B-367 (vorschlag) in `docs/IDEEN.md`. Nur Doku.
+- Nächster Schritt: `/design` mit dem Brief. Klagegeist auf alle Karten außer Wiese separat in PR #424.
+
+- Rolle designer (B-367): Grabstellen für den Totengräber auf Zwergenmine, Eiswelt, Vulkan, Pirateninseln, Erntefest (`fork`), Variante 1, eine Runde. 10 SVGs (je Karte Normal und Albtraum, Gruppen `closed`/`digging`/`open`), Generator `quelle/gen.mjs`, Bauvorlage `Karte-Totengraeber-Grabstellen.md`, Design-Artefakt https://claude.ai/artifact/YWmBg61RYxWQYMTVTqTKAk.
+- Befunde: Auf dem Handy (844x390) messen die Hügel nur ca. 13x7 px, Hinweisteile verschmelzen; Türme auf der Nachbarkachel verdecken die obere Hälfte; Bauplatz-Zahlen nicht gemessen (Einbau-Test zählt vorher/nachher). Kein Code geändert, kein Test gelaufen.
+
+## 2026-12-20 · B-367 Totengräber-Einbau (orchestrator, developer)
+- Totengräber auf mine, ice, volcano, pirates, fork (`NEW_ENEMY_WAVES.digger.maps`), je 3 `graveMounds` laut Bauvorlage; Grabstellen aus den zehn SVGs (`src/grave-figures.js`, Zustände closed/digging/open, Normal und Albtraum), Klumpenfarben je Karte (`ENEMY_STYLE.digger.mounds`). Friedhof unverändert.
+- Mine: `lanes: { digger: 0 }`, weil die rechte Grabstelle nur auf dem Hauptweg liegt. Test "Feste Seiten" (fork) zählt Totengräber-Skelette (`summoned`) nicht mehr mit; Test "nur graveyard" kennt die sechs Karten. Beides durch den Einbau bedingt, Mensch bitte prüfen.
+- `npm test` 1225 grün, e2e 208 grün. Balancing ungemessen (Dosierung wie Friedhof), nur Testserver.
+
+## 2026-12-20 · B-362 ins Archiv (orchestrator)
+- B-362 (Stufe 3 mit Pfadwahl, PR #421 gemergt) von `docs/BACKLOG.md` nach `docs/archiv/BACKLOG-fertig.md` verschoben, Status fertig. Nur Doku, keine Tests nötig.
+
+## Totengräber stärker (20.12.)
+- Branch agent/totengraeber-staerker: HP 200, Schaufel-Schild walkGuard 0,4 (config.js, game.js damage()).
+- Test in tests/game-digger.test.js; npm test grün. Balancing entscheidet der Mensch im Spieltest.
+
+## 20.12. Balancing-Messung (Skript)
+- Sim über 11 Karten, schwacher und starker Spieler, 3 Seeds; Pfad B überall 25/30 Siege gegen A 12/30; Troll = 132 von ca. 184 Lebensverlusten
+- Backlog B-371 bis B-374 angelegt (Pfade angleichen, Giftmeister, Kettenblitz, Scharfschütze); Code unverändert
+- Effekt-Messung Sondergegner (Effekt aus gegen an): nur Schamane wirkt; Backlog B-375 angelegt, Code unverändert
+- Nacht: ja für B-372, B-373, B-375 (Mensch 20.12., ausdrückliche Freigabe auch für Balancing-Werte); B-371 hängt von diesen ab, B-374 braucht erst /grillme
+
+### 2026-12-20 · Nachtlauf (claude, Cloud)
+- Schichten: Ideen (2 Karten-Konzepte), Features (B-376 bis B-378), Pflege klein; kein Bau, keine Auto-Freigabe
+- Ergebnis: PR Nacht 2026-12-20, nur docs/; `npm test` auf main grün
+- Bericht: docs/nacht-berichte/2026-12-20.md
+
+### 2026-12-20 · /grillme Akt III (orchestrator)
+- Brief `docs/design/briefs/akt-3.md`, Ideen-Eintrag B-379 (vorschlag). Nur Doku.
+- Entscheidungen: Story "Siegel klopft", nur andere Landschaft, 6 bis 8 Karten, kein Albtraum, keine neue Mechanik, danach Pause.
+
+### 2026-12-20 · /grillme Weltebenen (orchestrator)
+- Brief `docs/design/briefs/weltebenen.md`, Ideen-Eintrag B-380 (vorschlag). Nur Doku.
+- Entscheidungen: dreistufige Welt (Welten-Ebene, Insel mit Regionen, Fokus-Ansicht), Weiterspielen-Knopf, Specials als Inseln im Meer, Akt 1+2 eine Insel mit Umschalter; kein Scrollen/Zoom; alles zusammen, nur Testserver.
+
+### 2026-12-20 · Brief Weltebenen überarbeitet (orchestrator)
+- Ist-Screenshots (8 Orte, 3 Special-Inseln schon da) und UX/UI-Check des designers (nur Konzept) eingearbeitet. Nur Doku.
+- Entscheidung Mensch: zwei Schritte (Hierarchie jetzt, Welten-Ebene mit Akt 3), Regionen entfallen. Leiste: nur Dauer-Menüs, Specials nur als Inseln.
+
+### 20.12.2026 · design · Weltebenen auf zwei Ebenen
+- Skizze (Artefakt, grob) mit Welten-Ebene + Insel, Handy quer geprüft; Regionsansicht entfällt (Brief hatte das schon).
+- Brief `weltebenen.md`: Abschnitt "Ebenen: genau zwei" mit Skizzenlink ergänzt. Nur Doku.
+
+### 20.12.2026 · designer (Claude, Variante 1) + Codex (Variante 2) · Weltebenen
+- Zwei Entwürfe parallel nach `briefs/weltebenen.md`; Mensch wählte Insel aus V1 und Welten-Ebene aus V2, Kombi als Fläche.
+- Bauvorlage `elemente/Start-Weltebenen.md`, SVGs/Motion unter `export/weltebenen/`, Index 2l-2. Einbau offen (Backlog-Freigabe durch Mensch). Nur Doku.
+
+### 20.12.2026 · designer · Weltebenen Nachträge
+- Leiste: Knopf "Karte der Welten" (Icon aus Codex-Variante) / "Zur Insel" auf der Welten-Ebene, Überblendung 280 ms; Akt II: Lindenreich-Miniatur und Specials in Nachtfassung.
+- Nur Bauvorlage `elemente/Start-Weltebenen.md` aktualisiert, kein Code.
+
+### 20.12.2026 · orchestrator · Weltebenen Einbau als Ideen
+- B-381 (Insel), B-382 (Welten-Ebene), B-383 (Tests) als `vorschlag` in `docs/IDEEN.md`; Freigabe durch den Menschen. Nur Doku.
+
+## 20.12.2026 – Weltebenen-Einträge freigegeben
+- B-381 (claude), B-382 (codex), B-383 (claude) von `docs/IDEEN.md` nach `docs/BACKLOG.md`, `offen`, ohne `Nacht: ja`. Reihenfolge 381, 382, 383.
+- B-382 wartet auf B-381 und die Wahl der Alten-Welt-Form durch den Menschen. Nur Doku.
+- Mensch 20.12.: Alte Welt = Entwurf 1 (rund) für B-382. Entwurf 2 entfällt.
+
+### 2026-12-20 · B-382 · Karte der Welten
+- Gemalte Atlasansicht mit Nebel, Entdeckung, Akt-II-Nachtfassung, Sonderinseln und Sternsiegeln eingebaut.
+- Insel und Atlas verwenden dasselbe Weiterspielen-Ziel. Die Alte Welt ist im Testmodus sichtbar, die Route folgt mit B-379.
+- Fünf neue Tests grün. Zwei bestehende Server-Tests und die Browserprüfung benötigen in dieser Umgebung Zugriff auf lokale Ports.
+
+### 20.12.2026 · B-381a/b, B-382, B-383 · Weltebenen komplett (Branch agent/weltebenen-final)
+- Aufteilung: Claude baute Gerüst (381a), Insel-Optik (381b) und Tests/Testseite (383), Codex die Welten-Ebene (382, eigener Worktree, Commit durch Orchestrator wegen Sandbox). Zusammenführung: ein Weiterspielen-Knopf (Leiste), Insel-Leiste ruht auf der Welten-Ebene, Handy-Plaketten der Specials weiter auseinander.
+- Offen: Maßstab-Formel (Bauvorlage gegen Test screens.test.js:511), Akt-II-Knopf auf der Testseite, "Ziele x/3" im Schild. Nur Testserver, Mensch entscheidet Live.
+
+## 20.12.2026 – B-381 geteilt
+- B-381 in B-381a (Gerüst, claude, M) und B-381b (Optik, claude, M) geteilt; B-382 (codex) braucht nur B-381a und läuft parallel zu B-381b in eigener Datei. Zustandstests von B-383 nach B-381a vorgezogen. Nur Doku, Aufteilung ungemessen.
+
+## 20.12.2026 – Insel-Ansicht: Rahmen, Leiste, Event-Schild
+- Rahmenlücken hinter den Ecken behoben (Clip vor Verschiebung in `drawWorldFrame`); Rahmen endet über der Leiste, Leiste läuft über die volle Breite wie auf der Karte der Welten (nur Desktop, Handy unverändert); Event-Schild "Weihnachtsdorf" nach Abschluss wieder lesbar.
+- Kein neuer Test: reine Optik; `npm test` und e2e (insel-optik, screens, seitenebene, handy) grün. Nicht reproduziert: überlagerte Knöpfe unten links aus dem Nutzer-Screenshot.
+
+## 20.12.2026 – Tagessiegel und Serie sichtbar
+- Chip der Tageskarte zeigt dauerhaft Serie ("6 Tage") und Stand ("Serie sichern" / "Ziele 1/3" / "Siegel ✔"), pulsiert, solange heute noch abzuholen ist; Antippen öffnet die Karte jederzeit. Meldung "Tagessiegel erhalten!" im Spiel. Neu: `dailyStatus` in `daily.js` (Serie lebt nur, wenn heute noch zu retten). Ziel: Spieler motivieren, täglich zu kommen.
+- Tests: 2 neue Unit-Tests (`dailyStatus`, Gegenprobe gegen `claimDaily`), DOM-Attrappe in 2 Tageskarten-Tests um `addEventListener`/`classList` ergänzt; `npm test` und e2e (221) grün. Chip jetzt 44 px hoch (Tippziel), auch auf dem kleinsten Handy sichtbar.
+### 2026-12-20 · Menüstart und Kartenleiste
+- Die Karte der Welten ist beim Laden sichtbar. Welt und Insel nutzen dieselbe Leiste.
+- „Karte wählen“ öffnet eine spielbare Ortstafel. Escape schließt ein offenes Tonmenü zuerst.
+- Browser-Tests decken den Einstieg, Kartenwahl und Leistenwechsel bis 320 px Breite ab.
+
+### 2026-12-20 · Drehsperre auf Touchgeräten
+- Im Hochformat bleibt das Spiel auch auf breiten Touchgeräten gesperrt. Der Titelbildschirm bittet klar ums Drehen.
+- Tastenkürzel sind gesperrt. Offene Dialoge schließen, damit der Drehhinweis sichtbar bleibt.
+- Browser-Test prüft die Sperre und den Kartenstart nach dem Drehen.
+
+## 20.12. Schild-Schrift Inselansicht
+- Fix: `.wp-plate` setzt dunkle Schrift (`--ink`), vorher Creme auf Papier (unlesbar).
+- Dunkle Schilder (Event, gesperrt, Akt II) setzen ihre helle Schrift selbst, unverändert.
+- `npm test` grün; e2e nicht lokal gelaufen, Optik nicht im Browser geprüft.
+
+## 20.12. Anzeigen in die untere Leiste
+- Medaillen-Zähler und Tagesserie wandern aus dem Kopf in die untere Leiste (flach ins Holz eingelassen, ohne Rahmen, ohne "Siegel ✔"); Stand steckt im Siegelbild und Tooltip.
+- Handy quer: Leiste voll, Anzeigen bleiben oben rechts (nur Siegel und Zahl).
+- Tests: npm test und e2e screens/layout/handy grün. Nur Optik, keine Logik.
+
+## Tageskarte kleiner (20.12.)
+- Karte "Heute" am Desktop 460 -> 320 px, Schrift/Abzeichen/Siegel kleiner (DAILY_CARD nur Desktop-Werte).
+- Klick außerhalb schließt die Karte (pointerdown auf #start-screen, Chip ausgenommen).
+- npm test grün, nur Optik/Bedienung, kein Spiel-Logik-Eingriff.
+
+## 20.12. Weltkarte aufgeräumt
+- Insel zeigt nur den Hauptweg: Bonus-/Event-Karten (Weihnachtsdorf, Grand-Prix-Ring, Manta Bay), freie „?“-Plätze und alle Gebietsnamen entfernt.
+- Bonus-Karten öffnen ihre Tafel direkt auf der Karte der Welten (zentriert, Klick daneben schließt).
+- Tests angepasst (Absicht geändert): insel-optik (Namen: keine mehr), e2e screens/handy/albtraum/insel-optik und Helfer `selectSpecial` in tile.mjs. Keine Prüfung abgeschwächt, nur Ort der Bonus-Karten verschoben.
+
+### 20.12. Weltkarte: leere Inseln und Sackgassen-Wege entfernt
+- Szene (Export `weltkarte-scene.svg`, Generator neu gelaufen): 9 Zierinseln ohne Karte raus (Pirateninsel-Sand bleibt), 3 Sandwege ohne Ziel raus
+- Reine Optik, `npm test` grün (1296), kein e2e lokal gelaufen
+
+### 20.12. Brief Akt III "Die Alte Welt" (B-379)
+- Rolle orchestrator: /grillme mit dem Menschen, Brief `briefs/akt-3.md` neu gefasst: 6 Karten, Riesenmaß, eigene Architektur, erfundene Götter, freundlicher Titan.
+- Tempelteich aus Akt III herausgenommen und für später aufgehoben (NACHT.md).
+- Nur Doku, kein Code; nächster Schritt: grauer Weg der Karawanenrast.
+
+### 20.12. Karte der Welten: Sackgassen-Wege auch dort entfernt
+- Die Weltebene hat eine eigene Kopie der Szene (`welt2-entdeckt.svg`, `welt2-nebel.svg`): dieselben 3 Sandwege ohne Ziel raus (Nachfolge von #463)
+- Reine Optik, `npm test` grün; Bild der Weltebene selbst angesehen
+
+### 20.12. CLAUDE.md: Fixes direkt mergen
+- Neue Zeile in "Arbeitsweise des Orchestrators": Bugfixes und visuelle Fixes mergt der Orchestrator bei grüner CI selbst (Mensch 20.12.)
+- Nur Doku, kein Code
+
+### 20.12. Insel "Die Alte Welt" (Akt III) abgenommen
+- Rolle designer: vier Fassungen (Claude V1 und V1+, Codex V2 und V3), gewählt Codex V3 nach sieben Runden (Schwächen, Animationen, Wolken des Anfangs).
+- Export `docs/design/export/alte-welt/`, Bauvorlage `elemente/Start-Alte-Welt.md`, Index 2l-3; noch kein Einbau.
+- Lehre: Scratchpad wird beim Neustart geleert; Entwürfe sofort sichern (Codex-Stand per Protokoll wiederhergestellt, Claude-Quellen verloren).
+
+### 2026-12-20 · Alte Welt (Akt III) auf dem Testserver
+- Entdecktes Siegel öffnet die Insel aus Export 2l-3 mit 27 Animationen und Standbild bei reduzierter Bewegung.
+- Sechs gesperrte Orte, Karawanenrast ohne Wolke mit „Bald spielbar“. Götterberg mit versetzter Wolkenbank aus dem Export.
+- Unit-Lauf: 1297 grün, zwei Server-Tests durch Sandbox blockiert. Browserprüfung offen.
+### 20.12. Story-Brief Akt III
+- Rolle orchestrator: `briefs/akt-3-story.md` mit Ablauf und 13 Tafeltexten (Alva, Karawanenführerin, Oger-König, Orogas), Status zur Freigabe.
+### 20.12. Brief Akt III: Nyktar und neue Gegner
+- Rolle orchestrator: /grillme, Brief `briefs/akt-3-nyktar.md`, Idee B-384.
+- Endboss Nyktar (Gott der Nacht, versöhnt), Bote Hermion, 5 neue Gegner, Plünderer entfallen.
+- Nur Doku, kein Code.
+
+## 20.12.2026 · orchestrator · /grillme Gegner Akt III
+- Brief gegner-akt-3.md, Idee B-385; Fähigkeiten der 4 Gegner geklärt, Look nachtblau.
+- Nächster Schritt: /design Gegner.
+
+## 20.12.2026 · orchestrator · Backlog aufgeräumt
+- B-381a/b, B-382, B-383 nach Archiv (fertig, PR #453); B-372, B-373 Bearbeiter codex.
+
+## 20.12.2026 · orchestrator · Akt III: bekannte Gegner gemischt
+- Briefe akt-3-nyktar.md und gegner-akt-3.md: bekannte Gegner in Wellen gemischt, Farben hell/dunkel.
+
+## 20.12.2026 · designer · Gegner Akt III (B-385)
+- 6 Bauvorlagen Gegner-* und SVGs in docs/design/export/gegner-akt3/, Index ergänzt; 2 Runden (hell/dunkel gemischt).
+- Entwurf abgenommen; nächster Schritt Einbau Karawanenrast (Testserver).
+
+## 2026-12-20 B-386 Karawanenrast grauer Weg
+- developer: DRAFT_MAPS.caravan (nur /test.html), Steinhand 9 Kacheln, 6 Laternen (lanterns, nicht bebaubar, gestrichelter Kreis im grauen Rendering), Test in game.test.js; npm test grün
+
+## 20.12.2026 · designer · Karawanenrast Entwurf (Akt III)
+- 2 Runden, abgenommen; Export docs/design/export/karawanenrast/, Bauvorlage, Index 2l-4; 28 neue Hindernisse in DRAFT_MAPS.caravan (173 Bauplätze ohne Laternen).
+- Testgrenzen der Probestrecke angepasst (Steinhand 12–16, Bauplätze >= 150). Einbau B-387 in neuer Sitzung. Tokens designer ca. 580k (über Richtwert).
+
+## 2026-12-21 B-387 Karawanenrast gemalte Karte
+- claude: Szene, Lichtkreise und 11 Figuren als `src/scenes/caravan-scene.js` (Generator `tools/gen-karawane-scene.mjs`), Bewegung und Sandtreiben `src/painted-caravan.js`, Theme an `DRAFT_MAPS.caravan` (Fahne unten, [0,13]); nur /test.html.
+- Screenshots 1280/1920/2560/844 gleichen dem Entwurf, keine Konsolenfehler; Test `tests/caravan-optik.test.js`; npm test grün, e2e grün (ein Ausreißer wave-warning, allein grün).
+- Krebspanzer und Riesenkrug lesbar genug, keine Nachzeichnung nötig.
+
+## 2026-12-21 B-387 Karawanenrast Feinschliff nach Spieltest (Mensch)
+- Lichtkreise dezenter (0,28), Sandkörner statt Striche, Sandnebel, Dunstschleier, Sandsturm alle 50 s, Aufklaren danach; alles nur Optik in `painted-caravan.js` und `CARAVAN_MOTION`.
+- Handy und reduced motion: kein Sand, Nebel, Sturm; Schleier bleibt. npm test grün.
+
+## 2026-12-21 B-387 Karawanenrast live (Mensch: "live schalten", Umfang: spielbar auf der Insel)
+- `MAPS.caravan` (aus DRAFT_MAPS), `OLD_WORLD_ROUTE`, Insel-Schild klickbar, frei nach Albtraum-Sieg am letzten Ort von Akt II (`isMapPlayable`); `world: 'alte-welt'` hält sie aus Kapiteln und WORLD_ROUTE.
+- Neu festgelegt (ungetestet, Spieltest des Menschen): Horde `CARAVAN_HORDE` (Schwerpunkt Skelett), Klagegeist ab Welle 9, Story-Tafeln Alva, Musik vorerst Erntefest-Titel.
+- Tests angepasst, nicht abgeschwächt: Hindernisse 52, Tor-Nähe (Säule), Horde-Namen, Alte-Welt-Siegel, Sternkonto, e2e-Fixtur "completed", Sperrzähler im Dropdown; Karawanenrast-Test auf MAPS.
+
+## 21.12. Atlas: neue Insel der Alten Welt (B-387)
+- designer lieferte neue Atlas-Miniatur (welt2-entdeckt/nebel/nebelrand, motion.json) mit Karawanenrast-Hand, Orten, weiter weg vom Lindenreich; Anker in WORLDS_ATLAS angepasst.
+- Selbst geprüft bei 1280/1920/2560/844, beide Zustände (entdeckt, Nebel). npm test 1309/1309.
+- Hinweis: welt2-nebel.svg 1,0 MB, welt2-entdeckt.svg 0,8 MB (Wolken doppelt); bei Bedarf schlanker machen.
+
+## 21.12. e2e schneller
+- Messung je Datei (lokal, ~600 s gesamt): wave-row 55 s, handy 48, wave-warning 42, einstieg 33, ring 30, screens 29. CI-Shards 87–175 s (ungleich), Container-Start 20–29 s je Job.
+- Feste Wartezeiten in wave-row und wave-warning gekürzt (Prüfungen unverändert): 55→36 s, 42→34 s.
+- Offen (nur Mensch, ci.yml): Shards nach Laufzeit statt nach Dateireihenfolge verteilen, z. B. 6 Shards oder Dateien nach Gewicht.
+
+### 2026-12-21 – agent/nacht-2026-12-21
+- Nachtlauf: B-376 bis B-378 ins Backlog (B-378 blockiert, durch B-383 fast vorhanden), Konzepte Honigtal und Regenmühle, Vorschläge B-388 bis B-392.
+- Kein Bau, keine Auto-Freigabe (Vorrat 3 oder mehr). `npm test` grün. Subagents: ideator 1.
+
+## 22.12. Endlos-Tests gelöscht (Mensch: Endlos kommt nicht mehr)
+- Gelöscht: tests/endless/, tests/e2e/endlos/, tests/balance/endless*.test.js, Skript test:endless. Endlos-Spielcode bleibt (noch per Testseite und ?endlos erreichbar).
+- Albtraum-Tests bleiben: Akt II läuft im Code als Modus 'nightmare'.
+
+## 22.12. Endlos-Spielcode entfernt (Mensch: Endlos kommt nicht mehr)
+- Modus 'endless', Bonus-Wahl, Zinsen, Lauf-Speichern (endless-save.js), Rekorde/Abzeichen, ?endlos, toter Endlos-CSS und die Zeile in CLAUDE.md/AGENTS.md entfernt.
+- Unverändert geprüft: alle Wellen, Gegnerwerte und Gold jeder Karte (Normal und Akt II) vorher/nachher identisch. npm test 1302/1302, e2e 227/227.
+- Endlos-Teile aus bestehenden Unit-Tests und tests/balance/sim.js entfernt. Alte Endlos-Einträge in Spielständen werden beim Laden verworfen.
+
+### 2026-12-22 – Codex-Bau-Schicht – B-377 Weltkarten-Klickton
+- Offene Orte spielen „worldPick“, gesperrte „worldLocked“. Der Atlas zeigt auch nach der Rückkehr aus der Alten Welt die richtige Ortstafel.
+- Prüfung: Unit- und Browser-Tests grün. Den im Review gefundenen Atlas-Randfall nachgebessert und im Browser bestätigt.
+- Tool-Aufrufe je Agent ungemessen (Auditprotokoll fehlt). B-365 läuft bereits in PR #485. B-372, B-373 und B-375 bleiben offen.
+## 2026-12-22 · Aufräumen 1/3 · Überholte Ideen ins Archiv
+- Ergebnis: 51 gebaute, verworfene, ersetzte oder überholte Einträge aus `docs/IDEEN.md` nach `docs/archiv/IDEEN-aussortiert.md` verschoben (80 bleiben). Nichts gelöscht; die lokale Rest-Datei `cmp.html` entfernt.
+- Entscheidung: Mensch 22.12. (Pakete 1 bis 3 freigegeben).
+
+## 2026-12-22 · Aufräumen 2/3 · Tote Dateien
+- Ergebnis: `src/nm-maps/flow.js` (nirgends geladen) und 71 Vorschaubilder in `docs/design/` (rund 35 MB, nirgends mit Namen genannt) gelöscht.
+- Entscheidung: Mensch 22.12. (Pakete 1 bis 3 freigegeben).
+
+## 2026-12-22 · Aufräumen 3/3 · Weltgrafiken nach assets/
+- Ergebnis: Die zur Laufzeit geladenen Grafiken liegen jetzt in `assets/welten/` statt in `docs/design/export/` (Entwurfsquellen der Alten Welt bleiben dort). In drei Tests nur die Pfade angepasst.
+- Folge: `export/alte-welt/vorschau.html` und `quelle/` finden die verschobenen Dateien nicht mehr am alten Ort.
+
+## 2026-12-22 – Weltkarte: Steinhand wie auf der Karawanenrast
+- Ort Karawanenrast auf der Insel "Die Alte Welt" zeigt jetzt die Steinhand samt Unterarm aus der Kartenszene; Zelte, Fackeln und Medaillon unverändert.
+- Nur Optik (`assets/welten/alte-welt/orte/karawanenrast.svg`), `npm test` 1302 grün, im Browser angesehen.
+
+## 2026-12-22 · Fix · Rahmen "Karte der Welten" und kompakte Karte "Heute"
+- Ergebnis: Rahmen als 9-Teile-Grafik ohne Verzerrung; Tagesserie zählt beim ersten sichtbaren Anzeigen der Startseite (Variante A), Karte öffnet nur über den Chip, "Abholen" entfällt, `src/daily.js` unverändert.
+- Entscheidung: Mensch 22.12. (Spiel-Logik und Tests in `tests/daily.test.js` freigegeben); npm test 1305 und e2e 228 grün.
+## 2026-12-22 · B-393 · Brief "Horden mit Formation und Konter" (orchestrator)
+- Ergebnis: fertig (nur Doku), Branch agent/brief-formationen.
+- Entscheidungen: Mensch per /grillme: Formationen ab Welle 4, härtere Konter je Karte samt neuer Resistenzen, Frost nicht überall Pflicht, Verlust ohne Anpassung ab Mitte, Pilot Eiswelt und Vulkan.
+
+## 2026-12-22 · B-362 Nachbesserung · Pfad B schwächer (Laser, Kettenblitz, Giftmeister)
+- Ergebnis: fertig, offen bis zum Spieltest (nicht gemergt), Branch agent/b-ausbau-schwaecher.
+- Entscheidungen: Mensch 22.12. „deutlich“: Laser alle in der Linie mit 20 % weniger Schaden, Kette Schaden 1,6 / Reichweite 2,4 / Abfall 0,9, Gift 6 Dosen und Deckel 2,5 %; drei Tests angepasst.
+
+## 2026-12-22 · B-362 Nachbesserung · Gletscherherz schwächer
+- Ergebnis: fertig, offen bis zum Spieltest (nicht gemergt), Branch agent/gletscherherz-schwaecher.
+- Entscheidung: Mensch 22.12.: Flächen-Einfrieren zu stark, jeder 4. statt jeder 2. Treffer; zwei Tests auf den neuen Wert angepasst.
+
+## 2026-12-22 · B-393 · Formationen und Resistenzen, Pilot Eiswelt und Vulkan (orchestrator)
+- Ergebnis: fertig, offen bis zum Spieltest (nicht gemergt), Branch agent/horden-formationen.
+- Entscheidungen: Trolle ohne neue Resistenz (Mensch: schon die stärksten). Werte ungetestet. Drei Horden-Prüfungen gelten für Formationskarten nur noch bis Welle 3 bzw. ohne "eine Kolonne".
+- Nachtrag (Mensch 22.12.): Schild-Zeichen auf allen Karten für brechbaren Schutz; Schildbruch hebt bei Schildträgern die Sprengfestigkeit auf.
+- Nachtrag (Mensch 22.12.): leichte Gegner sterben zu leicht. `LIGHT_HP` ab Welle 4 auf allen Karten: Flitzer 1,6, Fledermaus 1,5, Goblin 1,3 (ungetestet); Leben-Erwartungen in den Tests um den Faktor ergänzt.
+
+## 2026-12-22 · B-394 · Akt II so schwer wie Akt I (orchestrator)
+- Ergebnis: fertig, offen bis zum Spieltest (nicht gemergt), Branch agent/horden-formationen.
+- Entscheidungen: `NIGHTMARE.active: false` (Gold, Leben, Gegner, Wellenzahl wie Akt I); Werte bleiben für die spätere Extra-Herausforderung. Bestehende Albtraum-Tests schalten sie ein.
+
+## 2026-12-22 · Totengräber: Hügel am Eingang, mehr Leben (orchestrator)
+- Wunsch des Menschen: HP 200 -> 450; auf allen sechs Karten liegt ein Grabhügel 2 bis 4 Kacheln hinter dem Eingang (fork: je einer an beiden Eingängen), weiter 3 Hügel je Karte.
+- Tests angepasst (HP-Wert, fork-Hügel darf auf dem Zweitweg liegen, Schild-Test ohne Hügel an der Teststelle), neuer Test "Hügel gleich am Anfang". Spieltest offen.
+
+## 2026-12-22 · Fix · e2e "Tageskarte: Serie zählt beim Laden" rot in der CI
+- Ursache: Kurzmeldung (2,5 s) war auf dem langsamen Runner schon gelöscht, bevor der Test las; im Spiel nichts geändert.
+- Fix: Test schreibt die Meldung beim Erscheinen mit und verlangt weiter genau "Tag 1 gezählt" (Mensch 22.12.).
+
+## 2026-12-22 · Fix · Alva schaut seltener besorgt (orchestrator)
+- Wunsch des Menschen: Standard vor Karten und bei Gegner-Erklärungen ist jetzt freundlich (vorher besorgt); auch Einstieg schritt2 und Niederlage früh/spät.
+- Besorgt bleibt: Küstenwache vor dem Start, Niederlage mitte/Boss/Albtraum. npm test 1318 grün.
+
+## 2026-12-22 · Giftmeister gegen Bosse schwächer (agent/giftmeister-boss)
+
+- Mensch: Endbosse zu schwach, weil das %-HP-Gift zu stark ist. `bossPctFactor` 0,3 auf 0,1 (Stufe 3 gegen Bosse höchstens 0,9 % statt 2,5 % max. HP je s).
+- Normale Gegner und Sockelschaden unverändert; Spieltest des Menschen entscheidet.
+
+## 2026-12-22 · Fix · Steinhand auch in der "Karte der Welten"
+- Ursache: #501 hatte nur die Insel-Ansicht geändert; `welt2-entdeckt.svg` und `welt2-nebel.svg` enthielten die alte Hand als eingebettete Kopie.
+- Ergebnis: beide Dateien zeigen die Steinhand der Karte; npm test 1318 grün, gerendert angesehen.
+
+## 2026-12-22 · Design · Alva im Olivenhain für Akt III
+- Der Mensch hat Olivenhain als Akt-III-Outfit gewählt. Vier Gesichtsausdrücke mit ImageGen ergänzt, Outfit und Handpose beibehalten.
+- Karawanenrast zeigt Staunen vor dem Start und Nachdenklichkeit nach dem Sieg. Weitere Einsätze stehen im Story-Brief; die Texte bleiben in Freigabe.
+- Transparente WebP-Dateien, Story-Wechsel auf Desktop und Handy quer geprüft. `npm test`: 1319 grün.
+
+## 2026-12-22 · Design · Alva lacht im Olivenhain-Outfit
+- Auf Wunsch ein sechster Ausdruck mit offenem Lachmund und geschlossenen Lachaugen, mit ImageGen nach der gewählten Vorlage.
+- Als `olivenhain-jubelnd` im Porträtset registriert und im Story-Brief für das Akt-III-Finale vorgesehen.
+- `npm test`: 1319 grün.
+
+## 2026-12-22 · Optik · Olivenhain auf der Karawanenrast
+- Freundliches Porträt als Standard für Akt-III-Tafeln und Gegner-Erklärungen ausgewählt.
+- Karawanenrast zeigt Jubel beim Sieg, Besorgnis bei Niederlage und Nachdenklichkeit bei den leuchtenden Runen auf der Tafel nach dem ersten Sieg.
+- Einstieg, Sieg, Niederlage und Tafel nach dem Sieg in Chromium auf Desktop und Handy quer geprüft. `npm test`: 1320 grün.
+
+## 2026-12-22 · Optik · Alva in Akt I und II im Lindenpfad-Outfit
+- Codex-Porträts (freundlich, besorgt, jubelnd, mit Haarspange) als WebP ersetzen die Vektorbilder; Akt III bleibt Olivenhain.
+- Einstieg und Akt-II-e2e grün (8/8), Screenshots 1280 und 844 geprüft.
+- `npm test`: 1 Fehler schon auf main (Karawanenrast-Test erwartet noch "besorgt", #506 machte "freundlich" zum Standard).
+
+## 2026-12-22 · B-394, B-376, B-391 · Brief Albtraum mit Fluch je Karte
+- Ergebnis: fertig (nur Doku), Branch agent/brief-albtraum-fluch. Rolle: orchestrator, per /grillme.
+- Entscheidungen (Mensch): Haken statt Sterne und Bronze/Silber/Gold in Akt I und II; Albtraum nach dem ersten Sieg wählbar, mit Fluch je Karte; Medaille und Goldmedaille. B-376 und B-391 entfallen, weil es keine Sterne mehr gibt.
+- Offen: Freigabe zum Bau, Belohnung für Goldmedaillen, Flüche der übrigen Karten.
+
+## 2026-12-22 · B-394 (Schritt 1) · Haken statt Sterne und Abzeichen
+- Ergebnis: fertig, Branch agent/haken-statt-sterne. Rolle: orchestrator. Akt I und II zeigen "geschafft"; alte Spielstände bleiben erhalten.
+- Tests: npm test 1318 grün, test:e2e 232 grün. Tests zu Sternen und Abzeichen auf den Haken umgestellt oder entfernt (Mensch 22.12. freigegeben).
+- Entscheidungen: Speicherfeld `stars` bleibt (> 0 = gewonnen). Medaillen-Bildschirme und Gold-Anzeige ruhen hinter `NIGHTMARE.active` für den späteren Albtraum.
+- Offen: Merge durch den Menschen; Nacht-Look und goldene Türme sind vorerst nicht neu freischaltbar.
+
+## 2026-12-22 · B-394 (Schritt 2) · Wiese im Albtraum mit Fluch Nebel
+- Ergebnis: fertig zum Spieltest, Branch agent/wiese-nebel, Entwurfs-PR, nicht gemergt. Rolle: orchestrator.
+- Tests: npm test 1329 grün; e2e (9 betroffene Dateien) 104 grün, 1 rot: tests/e2e/albtraum.test.mjs verlangt, dass auf der Wiesen-Tafel kein "Albtraum" steht. Änderung entscheidet der Mensch.
+- Entscheidungen: Schalter `curse` getrennt vom Modus; Medaillen in `progress.cursed`, altes Albtraum-Gold zählt als Goldmedaille.
+- Offen: Spieltest (Werte ungemessen), Entscheidung zum roten Test, Merge durch den Menschen.
+
+## 2026-12-22 · B-394 (Schritt 2) · Prüfung zum Albtraum-Knopf angepasst
+- Ergebnis: fertig, Branch agent/wiese-nebel, PR #512 (Entwurf, nicht gemergt). Rolle: orchestrator.
+- Tests: npm test 1329 grün; tests/e2e/albtraum.test.mjs 13 grün.
+- Entscheidungen (Mensch): Die Wiesen-Tafel darf "Albtraum" nur in Fluchzeile und Knopf zeigen; für den Rest gilt die alte Prüfung weiter.
+
+## 2026-12-22 · Werkzeug · Wochenbericht aus dem Ledger
+- Ergebnis: fertig, Branch agent/wochenbericht. `npm run wochenbericht` (`tools/wochenbericht.mjs`): Überblick, offene Punkte, Entscheidungen des Menschen, Einträge je Tag.
+- Tests: neu `tests/wochenbericht.test.js`, npm test 1326 grün; mit KW 51 und KW 52 des echten Ledgers ausgeführt.
+- Entscheidungen: ohne Agent SDK und ohne KI, weil neue Abhängigkeiten eine Rückfrage brauchen und der Bericht so immer gleich ausfällt.
+
+## 2026-12-22 · B-394 (Schritt 2) · Bronze, Silber, Gold und Fluch-Schild im Spiel
+- Ergebnis: fertig, Branch agent/wiese-nebel, PR #512 (Entwurf, nicht gemergt). Rolle: orchestrator.
+- Tests: npm test 1337 grün; e2e (8 betroffene Dateien) 101 grün. Die neuen Medaillen-Tests in tests/curse.test.js auf drei Stufen umgestellt.
+- Entscheidungen (Mensch, nach dem ersten Test): Schwierigkeit passt. Drei Stufen statt zwei; Schild im Spiel erklärt den Nebel.
+
+## 22.12.2026 – Ort-Tafel: „Albtraum-Fluch“ (B-394)
+- Die Fluchzeile sagte nur „Fluch Nebel“, ohne Bezug zum Albtraum (Mensch mit Screenshot). Jetzt „Albtraum-Fluch Nebel:“.
+- npm test und e2e albtraum grün, Tafel bei 1280x800, 844x390, 740x360, 667x375 ohne Scrollen.
+
+## 22.12.2026 · orchestrator · B-395 Aufbruch in die Alte Welt (Branch agent/aufbruch-alte-welt)
+- Drei Bilder und Kartenschiff von Codex (ImageGen), Alva in Bild 3 neu gezeichnet (Fassung A); Übergang in `src/voyage.js`, Route vom Vulkan zur Karawanenrast, `voyageSeen` im Spielstand.
+- Tester: 3 Befunde behoben (doppeltes Enter, offene Vulkan-Tafel zuerst, Testseiten-Knopf), Reviewer APPROVE. `npm test` 1346 grün, e2e voyage/testpage/akt2-story/screens 45 grün. Mensch hat live freigegeben (22.12.).
+## 22.12.2026 – Albtraum-Flüche für neun Karten (B-394)
+- Wiedergänger, Frost, Gluthitze, Wenige Hände neu, Nebel auch auf der Küstenwache; Werte in CURSES, ungemessen. Optik in src/render-curse.js.
+- Fluch steht grün im Spiel, Gold-Ziel dort entfällt (curseGoalView samt Testzeile entfernt, Wunsch des Menschen). Tests zu "nur die Wiese hat einen Fluch" auf die neue Verteilung umgestellt.
+- Merge auf Wunsch des Menschen nach grüner CI, Spieltest offen.
+
+## 2026-12-22 · Optik · Karawanenführerin zeigt Reue in Akt II
+- Mit ImageGen neu gezeichnet. Gesicht in Dreiviertelansicht und Handhaltung am Gurt überarbeitet, Violett und Gold aus der bisherigen Figur übernommen.
+- Ernst auf den Pirateninseln, in der Zwergenmine und am Glutfels. Reumütig nach dem Erntefest und vor der Wiese.
+- Lindenpfad-Porträts aus main übernommen und im Spiel geprüft. Beide Akt-II-Ausdrücke in Chromium auf Desktop und Handy quer geprüft. `npm test`: 1341 grün.
+
+## 2026-12-22 · Optik · Karawanenführerin auch in Akt I neu
+- Frohen Ausdruck mit ImageGen aus derselben Figur wie für Akt II gezeichnet. Beide alten Spielporträts durch das neue Set ersetzt.
+- Akt-I-Tafel nach dem Sieg auf der Wiese und beide Akt-II-Ausdrücke in Chromium auf Desktop und Handy quer geprüft. `npm test`: 1341 grün.
+
+## 2026-12-22 · Design · Alvas Sommerentwürfe
+- Drei neue Halbfiguren mit eigenem Outfit und eigener Frisur: Olivenhain, Küstenwind und Abendsonne.
+- Mit ImageGen nach Alvas Vorlage gezeichnet, Handposen gesichtet, transparente PNGs in `docs/design/export/erzaehlerin/sommerentwuerfe/` abgelegt.
+- Entwürfe zur Auswahl. Spielcode unverändert. `npm test`: 1318 grün.
+
+## 2026-12-22 · Design · Alvas Lindenpfad-Outfit für Akt I
+- ImageGen-Entwurf mit tief gebundenem Pferdeschwanz, beerenrotem Band, grüner Lindenweste und Leinenhemd.
+- Freundlichen Grundausdruck und ruhige Handpose als Vorlage verwendet. Transparenter Entwurf in `docs/design/export/erzaehlerin/akt-1-entwurf/`.
+- Zur Auswahl. `npm test`: 1318 grün.
+
+## 2026-12-22 · Design · Haarspange für Alvas Lindenpfad-Outfit
+- Kleine Messingspange mit zwei Lindenblättern über dem Ohr mit ImageGen ergänzt.
+- Variante als transparentes PNG unter `docs/design/export/erzaehlerin/akt-1-entwurf/alva-lindenpfad-haarspange.png` gespeichert.
+- `npm test`: 1318 grün.

@@ -29,7 +29,7 @@ test('Weihnachtsdorf: zwei Eingänge links, zwei Ausgänge rechts, Wege kreuzen 
   assert.ok(a.size >= 25 && b.size >= 25, `Weglängen ${a.size}/${b.size}`);
 });
 
-test('Weihnachtsdorf: Hindernisse nicht auf dem Weg, Flags gesetzt, kein Albtraum/Endlos', () => {
+test('Weihnachtsdorf: Hindernisse nicht auf dem Weg, Flags gesetzt, kein Albtraum', () => {
   const tiles = new Set(ALL.flatMap((w) => [...pathTiles(w)]));
   assert.equal(M.obstacles.length, 34, '4 kleine plus Tannenbaum, Lebkuchenhaus, Karussell, Lagerfeuer (B-303b)');
   for (const [c, r] of M.obstacles) {
@@ -37,7 +37,7 @@ test('Weihnachtsdorf: Hindernisse nicht auf dem Weg, Flags gesetzt, kein Albtrau
     assert.ok(c >= 0 && c < COLS && r >= 0 && r < ROWS);
   }
   assert.equal(M.flagTiles.length, 2, 'Fahne je Eingang');
-  assert.ok(M.noNightmare && M.noEndless);
+  assert.ok(M.noNightmare);
   assert.ok(M.obstacleReason);
 });
 

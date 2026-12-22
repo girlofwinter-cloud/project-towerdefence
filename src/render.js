@@ -1,10 +1,11 @@
 // Zeichnet den Spielzustand auf ein Canvas. Keine Spiel-Logik hier!
-import { COAST_GREY, GREY_GRAVEL, GREY_PIT, COLS, ROWS, TILE, WIDTH, HEIGHT, FRAME_MARGIN, VIEW_WIDTH, VIEW_HEIGHT, TOWER_TYPES, MAPS, maxWavesFor, PAINTED_STYLE, ABILITIES, RANGE_STYLE, SNOW_LIGHT, PIRATE_MOTION, RING_MENU, TUTORIAL, SELECT_RING, WATER_STYLE, LAVA_STYLE, ENEMY_STYLE, NM_ENEMY_STYLE, TUNNEL_STYLE, TOWER_HINT } from './config.js';
+import { COAST_GREY, GREY_GRAVEL, GREY_LANTERN, GREY_PIT, COLS, ROWS, TILE, WIDTH, HEIGHT, FRAME_MARGIN, VIEW_WIDTH, VIEW_HEIGHT, TOWER_TYPES, MAPS, maxWavesFor, PAINTED_STYLE, ABILITIES, RANGE_STYLE, COVERAGE_PREVIEW, PIRATE_MOTION, RING_MENU, TUTORIAL, SELECT_RING, WATER_STYLE, LAVA_STYLE, ENEMY_STYLE, NM_ENEMY_STYLE, TUNNEL_STYLE, TOWER_HINT } from './config.js';
 import { towerHintTile } from './hud.js';
-import { towerStats, enemyPath, tunnelExitWarnings, inBoatWater } from './game.js';
+import { towerStats, coveredPathTiles, enemyPath, tunnelExitWarnings, inBoatWater, buildRange } from './game.js';
 import { shd } from './draw-utils.js';
 import { buildPaintedSvg, buildPaintedScene, rasterizePainted, canRasterize, extentOf, paletteFor } from './render-painted.js';
 import { drawTowerFigure, drawTowerBadge, towerFootY } from './render-towers.js';
+import { drawPennant, drawTowerFireflies } from './render-daily.js';
 import { recoilOffset } from './tower-fx.js';
 import { drawEnemy, drawHealAura, enemyFootY, nmEnemyStyle } from './render-enemies.js';
 import { drawGraveMounds } from './render-digger.js';
@@ -15,16 +16,17 @@ import { beginMasterFx, drawMasterUnder, drawMasterOver, drawMasterTrails, displ
 import { drawNightmareMotion, drawWarmLights } from './render-nightmare.js';
 import { nightmareOf } from './nm-maps/index.js';
 import { setHalo } from './sprites.js';
-import { withAlpha } from './svg-figure.js';
 import { lavaGeometry, lavaGlowSpots, drawLavaGlow } from './render-lava.js';
 import { drawXmasMotion } from './painted-weihnacht.js';
 import { drawForkMotion } from './painted-fork.js';
 import { buildMantaSprites, drawMantaMotion } from './painted-manta-motion.js';
 import { drawMeadowMotion } from './painted-meadow.js';
+import { drawCurseAir, drawCurseUnder, drawCurseOver } from './render-curse.js';
 import { drawIceMotion } from './painted-ice.js';
 import { drawVolcanoMotion } from './painted-volcano.js';
+import { drawCaravanMotion } from './painted-caravan.js';
 import { drawCoastMotion, setCoastGhost, trackBoats, drawLandedBoats, drawBoatUnder, trackSplashes, drawSplashes } from './painted-coast.js';
-import { rasterizeScene, drawPirateMotion, drawShark, sharkLeaps, sceneFor, hasUnderlay, drawUnderlay, drawSeaRaster } from './painted-pirates.js';
+import { rasterizeScene, drawPirateMotion, drawShark, sharkLeaps, sceneFor } from './painted-pirates.js';
 
 // Stil 1: ganzer Canvas (Feld + Rand). Zeichnet den Rand und verschiebt das Feld um FRAME_MARGIN;
 // render() selbst rechnet weiter in Feldkoordinaten (Eingabe: main.js zieht den Rand ab).
@@ -70,8 +72,8 @@ function drawFlagNumbers(ctx, state) {
   const disc = MAPS[state.mapId]?.theme?.painted?.pathKind === 'asphalt';
   for (const fl of flagBoxes(state)) {
     if (fl.kind === 'gong') { drawGong(ctx, n, MAPS[state.mapId].theme.painted, fl.compact); continue; }
-    // B-291: Pirateninseln im Albtraum: Zahl auf dem Tuch der Nordsee-Fahne (PIRATE_MOTION.nm.flag)
-    if (snowRange(state)) {
+    // B-333: Pirateninseln in Akt II: Zahl auf dem Tuch der zerfetzten Fahne (PIRATE_MOTION.nm.flag)
+    if (paintLook === 'nightmare' && MAPS[state.mapId]?.theme?.painted?.scene === 'pirates') {
       const F = PIRATE_MOTION.nm.flag, z = F.number[2] / PAINTED_STYLE.flagNumber;
       ctx.save();
       ctx.translate(F.foot[0] - FRAME_MARGIN + F.number[0], F.foot[1] - FRAME_MARGIN + F.number[1]);
@@ -218,25 +220,16 @@ export function drawSideMotion(ctx, state, ui) {
   const scene = painted?.scene;
   drawNightmareMotion(ctx, state, now() / 1000, !!(ui && ui.reducedMotion), !!ui?.compactMotion, scene?.eyes ?? NO_EYES, scene?.marks ?? NO_MARKS, look, motionExt);
   if (MAPS[state.mapId]?.theme?.painted?.scene === 'pirates') {
-    // B-291: Szene mit eigenem Meer: Polarlicht-Spiegelung über dem Meer des #backdrop, die Szene (Inseln, Rand) darüber
-    // wieder ausgestanzt (gleiches Bild, gleiche Geräte-px wie diese Ebene), damit es nur im Wasser liegt
-    const name = sceneFor('pirates', look);
-    if (hasUnderlay(name) && painted?.status === 'ready' && typeof ctx.setTransform === 'function') {
-      drawUnderlay(ctx, name, now() / 1000, !!(ui && ui.reducedMotion), { sea: false });
-      ctx.save();
-      ctx.setTransform(1, 0, 0, 1, 0, 0);
-      ctx.globalCompositeOperation = 'destination-out';
-      ctx.drawImage(painted.canvas, 0, 0);
-      ctx.restore();
-    }
     drawPirateMotion(ctx, now() / 1000, !!(ui && ui.reducedMotion), sharkBiteOf(state), look); // B-289: Kringel im Rand
   }
   if (painted?.status === 'ready' && painted.sprites) drawMantaMotion(ctx, painted.sprites, now() / 1000, !!(ui && ui.reducedMotion)); // Manta Bay im Rand
   if (MAPS[state.mapId]?.theme?.painted?.scene === 'coast' && painted?.status === 'ready') drawCoastMotion(ctx, now() / 1000, !!(ui && ui.reducedMotion), look === 'nightmare'); // B-298: Boote, Möwen, Rauch im Rand
   if (MAPS[state.mapId]?.theme?.painted?.scene === 'fork' && painted?.status === 'ready') drawForkMotion(ctx, now() / 1000, !!(ui && ui.reducedMotion), look === 'nightmare'); // Erntefest: Mühle, Rauch, Fahnen, Lampions im Rand
   if (MAPS[state.mapId]?.theme?.painted?.scene === 'meadow' && painted?.status === 'ready') drawMeadowMotion(ctx, now() / 1000, !!(ui && ui.reducedMotion), look === 'nightmare', !!ui?.compactMotion); // Wiese neu: Mühlrad, Schaukel, Falter, Glitzer im Rand
+  if (state.curse && painted?.status === 'ready') drawCurseAir(ctx, state.curse, now() / 1000, !!(ui && ui.reducedMotion), !!ui?.compactMotion); // B-394: Fluch auch im Rand
   if (MAPS[state.mapId]?.theme?.painted?.scene === 'ice' && painted?.status === 'ready') drawIceMotion(ctx, now() / 1000, !!(ui && ui.reducedMotion), look === 'nightmare', !!ui?.compactMotion); // Eiswelt neu: Frostfeuer, Orcas, Glitzer, Schnee im Rand
   if (MAPS[state.mapId]?.theme?.painted?.scene === 'volcano' && painted?.status === 'ready') drawVolcanoMotion(ctx, now() / 1000, !!(ui && ui.reducedMotion), look === 'nightmare', !!ui?.compactMotion); // Vulkan neu: Lava-Fließen, Brücke, Drache, Funken im Rand
+  if (MAPS[state.mapId]?.theme?.painted?.scene === 'caravan' && painted?.status === 'ready') drawCaravanMotion(ctx, now() / 1000, !!(ui && ui.reducedMotion), !!ui?.compactMotion, motionExt); // Karawanenrast: Lichtkreise, Figuren, Sandtreiben im Rand
   if (MAPS[state.mapId]?.theme?.painted?.scene === 'xmas' && painted?.status === 'ready') drawXmasMotion(ctx, now() / 1000, !!(ui && ui.reducedMotion)); // B-303b: Lichter, Nebel und Schnee im Rand
   return true;
 }
@@ -244,10 +237,7 @@ export function drawSideMotion(ctx, state, ui) {
 export function paintedImage(mapId) {
   const e = paintedCache.get(mapId);
   if (e?.status !== 'ready') return null;
-  // B-291: Szene mit eigenem Meer (Wasser im Bild durchsichtig): under(b) malt das Meer vorher auf #backdrop
-  const name = sceneFor(MAPS[mapId]?.theme?.painted?.scene, e.look);
-  const under = hasUnderlay(name) ? (b) => drawSeaRaster(b, name, { width: e.canvas.width, height: e.canvas.height }, e.size) : null;
-  return { canvas: e.canvas, key: e.key, look: e.look, ...e.size, under };
+  return { canvas: e.canvas, key: e.key, look: e.look, ...e.size };
 }
 // Größe des Canvas in Geräte-px aus der aktuellen Transformation (1 je Canvas-Einheit ohne getTransform)
 export function deviceSizeOf(ctx) {
@@ -346,7 +336,7 @@ export function render(ctx, state, ui) {
   if (paintLook === 'nightmare' || painted?.status === 'ready') {
     const scene = painted?.scene;
     drawNightmareMotion(ctx, state, now() / 1000, reduced, !!ui?.compactMotion, scene?.eyes ?? NO_EYES, scene?.marks ?? NO_MARKS, paintLook, motionExt);
-    if (paintLook === 'nightmare') drawWarmLights(ctx, state.towers, snowRange(state) ? SNOW_LIGHT.color : undefined); // B-291: auf Schnee heller
+    if (paintLook === 'nightmare') drawWarmLights(ctx, state.towers);
   }
   // B-287b: Albtraum: Grubenlaterne am warnenden Ausgang über dem grünen Laternen-Glow der Bewegung
   if (paintLook === 'nightmare' && MAPS[state.mapId]?.theme?.painted?.tunnelGates) {
@@ -365,6 +355,7 @@ export function render(ctx, state, ui) {
   beginMasterFx(state);
   drawMasterUnder(ctx, state, reduced); // B-173/B-174: Eis- und Brandflächen, Gewitter-Ankündigung, Reif
   for (const fx of state.effects) drawEffectUnder(ctx, fx, reduced, wailGlow);
+  drawCurseUnder(ctx, state, reduced); // B-394
   drawParticles(ctx, true);
   // Stil 1: Türme und Gegner nach Fußpunkt sortiert (weiter unten = davor), Stufenmarken danach
   drawFigures(ctx, state, ui);
@@ -372,6 +363,8 @@ export function render(ctx, state, ui) {
   if (MAPS[state.mapId]?.theme?.painted?.scene === 'pirates' && sharkLeaps(sharkBiteOf(state), reduced)) drawShark(ctx, now() / 1000, reduced, sharkBiteOf(state), paintLook);
   for (const t of state.towers) drawTowerBadge(ctx, t, displayLevel(state, t));
   for (const t of state.towers) if (t.stunned > 0) drawTowerStun(ctx, t, state.time, reduced, displayLevel(state, t), wailGlow); // B-214
+  drawCurseOver(ctx, state, reduced); // B-394
+  if (state.curse && state.curse !== 'fog') drawCurseAir(ctx, state.curse, now() / 1000, reduced, !!ui?.compactMotion);
   drawMasterTrails(ctx, state, reduced);
   for (const p of state.projectiles) drawProjectile(ctx, p);
   drawParticles(ctx);
@@ -401,9 +394,6 @@ export function loadingFill(mapId, status) {
 function drawGround(ctx, state, reduced = false, compact = false) {
   const painted = paintedFor(state, ctx);
   if (painted) {
-    // B-291: Szene mit eigenem Meer: Meer und Polarlicht-Spiegelung pro Frame unter das Bild (Wasser darin durchsichtig)
-    const pirates = MAPS[state.mapId]?.theme?.painted?.scene === 'pirates' ? sceneFor('pirates', paintLook) : null;
-    if (pirates && hasUnderlay(pirates)) drawUnderlay(ctx, pirates, now() / 1000, reduced);
     drawPainted(ctx, painted); // Bild enthält Feld und Rand (HiDPI: in Geräte-px gerastert)
     if (!reduced && state.lava?.size && !MAPS[state.mapId]?.theme?.painted?.scene) drawLavaGlow(ctx, glowSpotsFor(state), (typeof performance !== 'undefined' ? performance.now() : 0) / 1000);
   } else {
@@ -414,10 +404,12 @@ function drawGround(ctx, state, reduced = false, compact = false) {
   if (MAPS[state.mapId]?.theme?.painted?.scene === 'coast') { if (painted) drawCoastMotion(ctx, now() / 1000, reduced); else drawCoastGrey(ctx, state); } // B-298: Szene mit Figuren, solange sie lädt grauer Rückfall
   if (MAPS[state.mapId]?.theme?.painted?.scene === 'fork' && painted) drawForkMotion(ctx, now() / 1000, reduced, paintLook === 'nightmare'); // Erntefest: Figuren über der Szene
   if (MAPS[state.mapId]?.theme?.painted?.scene === 'meadow' && painted) drawMeadowMotion(ctx, now() / 1000, reduced, paintLook === 'nightmare', compact); // Wiese neu: Figuren über der Szene
+  if (state.curse === 'fog' && painted) drawCurseAir(ctx, state.curse, now() / 1000, reduced, compact); // B-394: Nebel unter den späteren Figuren der Szene
   if (MAPS[state.mapId]?.theme?.painted?.scene === 'ice' && painted) drawIceMotion(ctx, now() / 1000, reduced, paintLook === 'nightmare', compact); // Eiswelt neu: Figuren und Schnee über der Szene
   if (MAPS[state.mapId]?.theme?.painted?.scene === 'volcano' && painted) drawVolcanoMotion(ctx, now() / 1000, reduced, paintLook === 'nightmare', compact); // Vulkan neu: Lava-Fließen, Brücke und Figuren über der Szene
+  if (MAPS[state.mapId]?.theme?.painted?.scene === 'caravan' && painted) drawCaravanMotion(ctx, now() / 1000, reduced, compact); // Karawanenrast: Lichtkreise und Figuren über der Szene
   if (MAPS[state.mapId]?.theme?.painted?.scene === 'xmas' && painted) drawXmasMotion(ctx, now() / 1000, reduced); // B-303b: Lichter, Nebel, Schnee über der Szene
-  if (MAPS[state.mapId]?.theme?.painted?.scene === 'pirates') drawPirateMotion(ctx, now() / 1000, reduced, sharkBiteOf(state), paintLook); // B-289: Hai, Strudel, Kringel (B-291: Albtraum mit Polarlicht und Schnee)
+  if (MAPS[state.mapId]?.theme?.painted?.scene === 'pirates') drawPirateMotion(ctx, now() / 1000, reduced, sharkBiteOf(state), paintLook); // B-289: Hai, Strudel, Kringel (B-333: Akt II mit Nachtfähre und Figuren)
 }
 
 // B-298: grauer Weg der Küstenwache: Meer blau (auch links/oberhalb des Felds und die Wasserweg-Kacheln, leicht durchsichtig),
@@ -507,6 +499,33 @@ function drawGroundPlain(ctx, state) {
   tiles(state.obstacles, pal.rock[0]);
   const pit = MAPS[state.mapId]?.pit;
   if (pit) drawPitGrey(ctx, pit);
+  drawLanternsGrey(ctx, MAPS[state.mapId]);
+}
+
+// Graue Laternen: gestrichelter Kreis (Radius lanternRadius Kacheln) mit Punkt auf der Kachel
+function drawLanternsGrey(ctx, map) {
+  if (!map?.lanterns?.length) return;
+  ctx.save();
+  ctx.globalAlpha = GREY_LANTERN.alpha;
+  ctx.strokeStyle = GREY_LANTERN.line;
+  ctx.lineWidth = GREY_LANTERN.width;
+  ctx.setLineDash(GREY_LANTERN.dash);
+  for (const [c, r] of map.lanterns) {
+    const x = (c + 0.5) * TILE, y = (r + 0.5) * TILE;
+    ctx.beginPath();
+    ctx.arc(x, y, (map.lanternRadius ?? 2) * TILE, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+  ctx.setLineDash([]);
+  ctx.fillStyle = GREY_LANTERN.color;
+  ctx.strokeStyle = GREY_LANTERN.line;
+  for (const [c, r] of map.lanterns) {
+    ctx.beginPath();
+    ctx.arc((c + 0.5) * TILE, (r + 0.5) * TILE, TILE * 0.22, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+  }
+  ctx.restore();
 }
 
 // Graue Boxengasse: Gasse parallel zur Geraden darüber mit schräger Ein- und Ausfahrt, darunter eine Box je Kachel
@@ -743,8 +762,7 @@ export function drawTowerHint(ctx, state, ui, time = now() / 1000) {
 
 function drawHover(ctx, state, ui) {
   const selected = state.towers.find((t) => t.id === ui.selectedTowerId);
-  const snow = snowRange(state); // B-291: auf Schnee dunkel gestrichelt
-  if (selected) rangeCircle(ctx, selected.x, selected.y, towerStats(selected, state.modifiers).range * TILE, rangeFill(snow), snow);
+  if (selected) rangeCircle(ctx, selected.x, selected.y, towerStats(selected, state.modifiers).range * TILE, RANGE_FILL);
 
   // C4: Reichweite der nächsten Stufe (Maus/Fokus auf Verbessern im Turm-Ring), gestrichelt
   if (selected && ui.upgradePreview > 0) {
@@ -773,7 +791,8 @@ function drawHover(ctx, state, ui) {
   ctx.fillStyle = ok ? 'rgba(255,255,255,0.25)' : 'rgba(255,60,60,0.35)';
   ctx.fillRect(col * TILE, row * TILE, TILE, TILE);
   if (!ok || !Object.hasOwn(TOWER_TYPES, type)) return;
-  rangeCircle(ctx, x, y, TOWER_TYPES[type].range * TILE, rangeFill(snow), snow);
+  rangeCircle(ctx, x, y, buildRange(type, state.modifiers) * TILE, RANGE_FILL);
+  drawCoverage(ctx, state, col, row, type, x, y, ui);
   if (ringType) {
     ctx.save();
     ctx.globalAlpha *= RING_MENU.ghostAlpha;
@@ -782,33 +801,84 @@ function drawHover(ctx, state, ui) {
   }
 }
 
+// B-334: Wegkacheln in Reichweite golden und Plakette "<n> Wegfelder" am oberen Rand des Reichweitenkreises
+// (geklemmt ins Feld; liegt nie unter dem Finger und nicht bei den Ringmenü-Knöpfen). Cache je Kachel/Typ/Zustand.
+let coverageCache = { state: null, col: -1, row: -1, type: '', keys: [] };
+function drawCoverage(ctx, state, col, row, type, x, y, ui) {
+  const C = COVERAGE_PREVIEW;
+  const c = coverageCache;
+  if (c.state !== state || c.col !== col || c.row !== row || c.type !== type || c.blocked !== state.blocked.size) {
+    coverageCache = { state, col, row, type, blocked: state.blocked.size, keys: coveredPathTiles(state, col, row, buildRange(type, state.modifiers)) };
+  }
+  const keys = coverageCache.keys;
+  ctx.save();
+  ctx.fillStyle = C.tileFill;
+  ctx.strokeStyle = C.tileLine;
+  ctx.lineWidth = C.tileLineWidth;
+  for (const k of keys) {
+    const [kc, kr] = k.split(',').map(Number);
+    ctx.beginPath();
+    ctx.roundRect(kc * TILE + C.tileInset, kr * TILE + C.tileInset, TILE - 2 * C.tileInset, TILE - 2 * C.tileInset, C.tileRadius);
+    ctx.fill();
+    ctx.stroke();
+  }
+  const text = keys.length === 1 ? C.textOne : C.textMany(keys.length);
+  const font = ui.compactMotion ? C.fontCompact : C.font;
+  ctx.font = `${font}px "Lilita One", "Trebuchet MS", sans-serif`;
+  const w = (ctx.measureText(text)?.width ?? text.length * font * 0.5) + 2 * C.pad;
+  const h = font + 2 * C.pad;
+  // Platz außerhalb des Reichweitenkreises und, bei offenem Ringmenü, außerhalb des Rings (ui.ringArea, Feld-px):
+  // erst oben, dann unten, dann rechts, dann links; der erste Platz im Feld ohne Überdeckung gewinnt
+  const R = buildRange(type, state.modifiers) * TILE;
+  const circles = [{ x, y, r: R }];
+  if (ui.ring && ui.ringArea) circles.push(ui.ringArea);
+  const clampX = (v) => Math.max(0, Math.min(WIDTH - w, v));
+  const clampY = (v) => Math.max(0, Math.min(HEIGHT - h, v));
+  const hit = (b, c) => Math.hypot(Math.max(b.left - c.x, 0, c.x - (b.left + w)), Math.max(b.top - c.y, 0, c.y - (b.top + h))) < c.r;
+  const reachX = Math.max(...circles.map((c) => Math.abs(c.x - x) + c.r));
+  const options = [
+    { left: clampX(x - w / 2), top: Math.min(...circles.map((c) => c.y - c.r)) - C.gap - h },
+    { left: clampX(x - w / 2), top: Math.max(...circles.map((c) => c.y + c.r)) + C.gap },
+    { left: x + reachX + C.gap, top: clampY(y - h / 2) },
+    { left: x - reachX - C.gap - w, top: clampY(y - h / 2) },
+  ];
+  const fits = (o) => o.left >= 0 && o.top >= 0 && o.left + w <= WIDTH && o.top + h <= HEIGHT && !circles.some((c) => hit(o, c));
+  const { left, top } = options.find(fits) || { left: clampX(options[1].left), top: clampY(options[1].top) };
+  ctx.fillStyle = C.plaqueFill;
+  ctx.strokeStyle = C.plaqueLine;
+  ctx.lineWidth = C.lineWidth;
+  ctx.beginPath();
+  ctx.roundRect(left, top, w, h, C.radius);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = C.plaqueText;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(text, left + w / 2, top + h / 2);
+  ctx.restore();
+}
+
 // B-329a: Geistturm mit Reichweite auf der Zielkachel des Einstiegs (ohne offenes Ringmenü)
 function drawTutorialGhost(ctx, state, ui) {
   const { col, row, type } = ui.tutorialGhost;
   const x = (col + 0.5) * TILE;
   const y = (row + 0.5) * TILE;
-  const snow = snowRange(state);
-  rangeCircle(ctx, x, y, TOWER_TYPES[type].range * TILE, rangeFill(snow), snow);
+  rangeCircle(ctx, x, y, buildRange(type, state.modifiers) * TILE, RANGE_FILL);
   ctx.save();
   ctx.globalAlpha *= TUTORIAL.ghostAlpha;
   drawTowerFigure(ctx, { type, x, y, level: 1, angle: -Math.PI / 4 }, 0, undefined, false, 1, ui.goldTowers ? GOLD_OPT : null);
   ctx.restore();
 }
 
-// B-291: Reichweite auf Schnee (Pirateninseln im Albtraum): weißer Ring wäre unsichtbar, darum RANGE_STYLE.snow
-const snowRange = (state) => paintLook === 'nightmare' && MAPS[state.mapId]?.theme?.painted?.scene === 'pirates';
-// Liegt die Karte im aktuellen Look auf Schnee (Pirateninseln im Albtraum oder Nacht-Look)? Für main.js (Hof des Rings)
-export const onSnow = (state, ui) => nightOn(state, ui) && MAPS[state.mapId]?.theme?.painted?.scene === 'pirates';
-const rangeFill = (snow) => (snow ? withAlpha(RANGE_STYLE.snow.fill, RANGE_STYLE.snow.fillAlpha) : `rgba(255,255,255,${RANGE_STYLE.fillAlpha})`);
+const RANGE_FILL = `rgba(255,255,255,${RANGE_STYLE.fillAlpha})`;
 
-function rangeCircle(ctx, x, y, r, fill, snow = false) {
+function rangeCircle(ctx, x, y, r, fill) {
   ctx.beginPath();
   ctx.arc(x, y, r, 0, Math.PI * 2);
   ctx.fillStyle = fill;
   ctx.fill();
   ctx.save();
-  if (snow) ctx.setLineDash(RANGE_STYLE.snow.dash);
-  ctx.strokeStyle = snow ? withAlpha(RANGE_STYLE.snow.ring, RANGE_STYLE.ringAlpha) : `rgba(255,255,255,${RANGE_STYLE.ringAlpha})`;
+  ctx.strokeStyle = `rgba(255,255,255,${RANGE_STYLE.ringAlpha})`;
   ctx.lineWidth = RANGE_STYLE.ringWidth;
   ctx.stroke();
   ctx.restore();
@@ -835,11 +905,15 @@ function drawFigures(ctx, state, ui) {
   if (coast) { trackBoats(state, (e) => enemyPath(state, e)); drawLandedBoats(ctx, state, !!ui.reducedMotion); }
   for (const o of figures) {
     if (coast && o.hp !== undefined && !o.hidden && inBoatWater(state, o)) drawBoatUnder(ctx, o, enemyPath(state, o), state.time, !!ui.reducedMotion);
-    if (o.hp === undefined) drawTower(ctx, o, ui.selectedTowerId === o.id, state.time, !!ui.reducedMotion, displayLevel(state, o), ui.goldTowers ? GOLD_OPT : null);
+    if (o.hp === undefined) {
+      drawTower(ctx, o, ui.selectedTowerId === o.id, state.time, !!ui.reducedMotion, displayLevel(state, o), ui.goldTowers ? GOLD_OPT : null);
+      if (ui.pennant) drawPennant(ctx, o, displayLevel(state, o), ui.pennant, state.time, !!ui.reducedMotion); // B-366b: Zierwimpel
+    }
     else drawEnemy(ctx, o, state.time, enemyPath(state, o), !!ui.reducedMotion, !!ui.bossBarShown, nm); // B-180: Leiste im HUD
   }
   setHalo(null);
   figures.length = 0;
+  if (ui.fireflies) drawTowerFireflies(ctx, state.towers, state.time, { reduced: !!ui.reducedMotion, compact: !!ui.compactMotion }); // B-366b
   if (coast) { trackSplashes(state, !!ui.reducedMotion); drawSplashes(ctx, state); } // B-298: Kanonentreffer im Wasser: Fontäne und Ring
 }
 

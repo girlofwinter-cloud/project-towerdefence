@@ -11,16 +11,16 @@ Ziel: geteiltes Verständnis, bevor irgendwer zeichnet oder baut. Kein Code, kei
 - Nennt der Mensch eine Idee dieser Größe ohne `/grillme`, schlage den Skill vor, statt loszubauen.
 
 ## Ablauf
-1. **Kontext kurz holen** (tokenschonend): `grep "^### "` in `docs/BACKLOG.md`, `docs/IDEEN.md`, `docs/archiv/BACKLOG-fertig.md` nach Verwandtem; bei Karten `docs/design/karten-referenz/` und die Karten in `src/config.js` per `grep`. Fragen, die sich so beantworten lassen, nicht stellen.
+1. **Kontext kurz holen** (tokenschonend): `grep "^### "` in `docs/BACKLOG.md`, `docs/IDEEN.md`, `docs/archiv/BACKLOG-fertig.md` nach Verwandtem; bei Karten `docs/design/karten-referenz/` und die Karten in `src/config.js` per `grep`. Fragen, die sich so beantworten lassen, nicht stellen. **Albtraum gibt es nicht mehr als Modus:** Akt II ersetzt ihn (`docs/design/briefs/weltkarte-kampagne.md`, Abschnitt "Entfällt"). Nie nach Albtraum-Versionen einer Karte oder eines Akts fragen; vor den Fragen den Abschnitt "Entfällt" des Kampagnenbriefs lesen.
 2. **Fragen, eine nach der anderen.** Mit `AskUserQuestion`, je Aufruf 1 bis 2 Fragen, mit 2 bis 4 konkreten Optionen und deiner Empfehlung als erste Option ("(Empfohlen)"). Nach jeder Antwort entscheiden, was als Nächstes am unklarsten ist; Folgefragen bauen auf den Antworten auf. Hake nach, wenn eine Antwort vage ist oder einer früheren widerspricht.
 3. **Was geklärt sein muss** (nur das Passende, Reihenfolge nach Unklarheit):
    - **Kern:** Was ist die Idee in einem Satz? Welches Spielgefühl / welche Stimmung soll entstehen? Warum jetzt, was fehlt bisher?
    - **Spieler-Erlebnis:** Was macht der Spieler anders als auf bestehenden Karten/Modi? Was ist die eine neue Entscheidung oder Herausforderung?
    - **Abgrenzung:** Was gehört ausdrücklich NICHT dazu? Was bleibt wie es ist (Spielfeld 20x14, freies Raster, Handy quer, keine Vignette …)?
    - **Karte:** Thema, Weg(e) und Länge, Hindernisse (wenige), besondere Effekte, welche vorhandenen Effekte wiederverwendet werden, Schwierigkeit im Vergleich zu den anderen Karten?
-   - **Modus/Mechanik:** Regeln, Zusammenspiel mit Türmen/Gegnern/Albtraum, Balancing-Ziel, wie wird es gemessen?
+   - **Modus/Mechanik:** Regeln, Zusammenspiel mit Türmen und Gegnern, Balancing-Ziel, wie wird es gemessen?
    - **Richtung (Pflicht bei Karte und Optik, vor allem anderen Optischen; Lehre Weihnachtsdorf 08.12.: 4 Runden, weil die Richtung erst nach den Entwürfen klar wurde):**
-     - **Stimmungsbild aus Vorhandenem:** "Welches vorhandene Bild trifft die Stimmung?" Optionen aus bestehenden Karten, Albtraum-Entwürfen und `docs/design/karten-referenz/` (z. B. "Nacht wie Geisterflotte, Stil wie Pirateninseln"). Kein neues Zeichnen dafür.
+     - **Stimmungsbild aus Vorhandenem:** "Welches vorhandene Bild trifft die Stimmung?" Optionen aus bestehenden Karten (auch den Akt-II-Nachtkarten) und `docs/design/karten-referenz/` (z. B. "Nacht wie Geisterflotte, Stil wie Pirateninseln"). Kein neues Zeichnen dafür.
      - **Eckdaten fest:** Tageszeit und Licht, Mut (Standard mutig: große Elemente und Hindernisse im Feld erlaubt; nur nachfragen, ob der Mensch es ausnahmsweise ruhig will; Richtwert ca. 150 Bauplätze), Wegform (immer als Bild zeigen), Farbrichtung fest oder frei.
      - **Richtung:** So genau wie möglich festhalten; sie gilt für Variante 1. Zum Schluss fragen: "Willst du zusätzlich Variante 2 (zweiter designer, komplett frei und mutig)?" (GESCHMACK §6).
    - **Theme/Story (Pflicht bei Karte):** Welche Welt und welche Geschichte erzählt die Karte (z. B. Fest mitten im Angriff)? Was darf der designer dazudesignen? Maßstab: `docs/design/GESCHMACK.md` §10.

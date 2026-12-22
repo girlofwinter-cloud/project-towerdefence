@@ -15,6 +15,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Das Lindenreich" />
   <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="src/worlds.css" />
 </head>
 <body>
   <!-- Stil 1 Vollbild (C1): ein Bildschirm, kein Scrollen. Lage rechnet style.css (--u). -->
@@ -23,7 +24,7 @@
     <canvas id="backdrop-motion" aria-hidden="true"></canvas>
     <div class="stage">
       <canvas id="game" tabindex="0" aria-label="Spielfeld (Pfeiltasten wählen eine Kachel, Enter öffnet das Ringmenü)"></canvas>
-      <!-- C5: Spielende-Plakette (Band mit Titel, Sterne, Werte, Neustart und Kartenwahl) -->
+      <!-- C5: Spielende-Plakette (Band mit Titel, Haken, Werte, Neustart und Kartenwahl) -->
       <div id="overlay" hidden>
         <div class="end-card plq">
           <svg class="end-ribbon" width="560" height="70" viewBox="0 0 560 70" role="heading" aria-level="2" aria-labelledby="overlay-title">
@@ -51,21 +52,15 @@
             <p id="end-tip" class="end-tip" hidden><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="16" r="11" fill="var(--gold-light)" stroke="var(--ink)" stroke-width="2.5"/><rect x="14" y="26" width="12" height="8" rx="2" fill="var(--stone-b)" stroke="var(--ink)" stroke-width="2.5"/><path d="M16 12 Q18 9 21 9" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg><span><b>Tipp:</b> <span class="tip-text"></span></span></p>
             <p class="end-keep">Deine Abzeichen hier bleiben:</p>
           </div>
-          <div class="end-stars" id="end-stars" role="img"></div>
+          <div class="end-done" id="end-done" role="img"></div>
           <p id="overlay-stats"></p>
+          <div id="end-medal"></div>
           <p id="overlay-progress"></p>
           <div class="end-actions">
             <button id="restart" class="wbtn wbtn-gold">Neues Spiel</button>
             <button id="to-maps" class="wbtn">Karten</button>
             <button id="end-look" class="wbtn wbtn-night" hidden><svg width="22" height="22" viewBox="0 0 28 28" aria-hidden="true"><path d="M12 17 L23 5" stroke="var(--ink)" stroke-width="6" stroke-linecap="round"/><path d="M12 17 L23 5" stroke="var(--path-mid)" stroke-width="3" stroke-linecap="round"/><path d="M6 22 Q4 16 10 15 L14 19 Q13 25 6 22 Z" fill="var(--flag-red)" stroke="var(--ink)" stroke-width="2.4" stroke-linejoin="round"/></svg>Aussehen</button>
           </div>
-        </div>
-      </div>
-      <!-- B-236: Bonus-Wahl im Endlos-Modus nach jeder 5. Welle (main.js baut die Karten) -->
-      <div id="bonus-pick" role="dialog" aria-modal="true" aria-labelledby="bonus-title" hidden>
-        <div class="bonus-panel plq">
-          <h2 id="bonus-title">Wähle einen Bonus</h2>
-          <div class="bonus-cards" id="bonus-cards"></div>
         </div>
       </div>
       <!-- C4 Ringmenü: Bau-Ring auf freier Kachel (Knöpfe baut main.js), Turm-Ring auf einem Turm. Lage setzt main.js (--rx/--ry/--R). -->
@@ -76,11 +71,12 @@
         <span class="ring-yard" aria-hidden="true"></span>
         <div class="ring-acts">
           <button id="upgrade" class="rbtn rbtn-gold" style="--a:-90deg"></button>
+          <button id="upgrade-b" class="rbtn rbtn-gold" style="--a:-55deg" hidden></button>
           <button id="target-mode" class="rbtn" style="--a:0deg"></button>
           <button id="sell" class="rbtn rbtn-red" style="--a:180deg"></button>
         </div>
         <button id="ti-close" class="rbtn rbtn-small" style="--a:90deg" aria-label="Turm-Panel schließen">×</button>
-        <div class="ring-info plq"><h3 id="ti-name"></h3><p id="ti-stats"></p><p id="ti-special"></p></div>
+        <div class="ring-info plq"><h3 id="ti-name"></h3><p id="ti-stats"></p><div id="ti-paths" class="ti-paths"></div><p id="ti-special"></p></div>
       </div>
       <p id="message" role="status"></p>
       <!-- B-324: Rückfrage vor dem Verwerfen eines laufenden Spiels (main.js) -->
@@ -120,8 +116,10 @@
       <!-- B-183/B-184: Gold-Bedingung im Albtraum (src/hud.js goldGoalView), Chip mit Zeichen (main.js) -->
       <span class="gold-goal" id="gold-goal" hidden><span class="gg-text"></span><span class="gg-state" aria-hidden="true">Gold verpasst</span><b class="gg-mark" aria-hidden="true"></b></span>
     </div>
-    <!-- B-193: Albtraum-Plakette (Medaille der Karte, Stilname), nur im Albtraum und nur wenn neben der HUD-Leiste Platz ist (main.js) -->
-    <div id="nm-plaque" class="plq" role="img" hidden><span class="nmp-badge"></span><span class="nmp-title">Albtraum</span></div>
+    <!-- B-193: Plakette „Akt II“, nur in Akt II und nur wenn neben der HUD-Leiste Platz ist (main.js) -->
+    <!-- B-394: erklärt während des Spiels den Fluch (main.js, nicht anklickbar) -->
+    <p id="curse-note" hidden></p>
+    <div id="nm-plaque" class="plq" hidden><span class="nmp-title">Akt II</span></div>
 
     <!-- B-180: Boss-Lebensleiste (nur Anzeige, nicht anklickbar), je Boss eine Leiste, höchstens zwei (src/boss-bar.js) -->
     <div id="boss-bars" hidden aria-live="polite">
@@ -213,29 +211,71 @@
       <div id="world">
         <canvas class="world-base" role="img" aria-label="Gemalte Landkarte des Lindenreichs"></canvas>
         <canvas class="world-fx" aria-hidden="true"></canvas>
+        <div class="old-world-art" role="group" aria-label="Orte der Alten Welt"></div>
+        <canvas class="world-frame" aria-hidden="true"></canvas>
         <div class="world-places" role="navigation" aria-label="Orte"></div>
       </div>
       <div class="start-head">
-        <button type="button" class="wbtn start-back" aria-label="Zurück zum Spiel" title="Zurück zum Spiel" hidden><svg class="back-ico" width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><path d="M11 7 L5 13 L11 19 M5 13 H18 Q24 13 24 19 V21" fill="none" stroke="var(--ink)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M11 7 L5 13 L11 19 M5 13 H18 Q24 13 24 19 V21" fill="none" stroke="var(--cream)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="wt">Zurück zum Spiel</span></button>
-        <div class="world-acts" role="radiogroup" aria-label="Akt">
-          <button type="button" role="radio" data-act="1" aria-checked="true">Akt I</button>
-          <button type="button" role="radio" data-act="2" aria-checked="false">Akt II</button>
-        </div>
         <div class="start-titles plq"><h1 id="start-title" class="start-title">Das Lindenreich</h1><p class="start-sub">Akt I · Die Horde</p></div>
-        <button type="button" class="wbtn cos-open" aria-haspopup="dialog" aria-controls="cosmetics" aria-label="Aussehen" title="Aussehen"><svg width="26" height="26" viewBox="0 0 28 28" aria-hidden="true"><path d="M12 17 L23 5" stroke="var(--ink)" stroke-width="6" stroke-linecap="round"/><path d="M12 17 L23 5" stroke="var(--path-mid)" stroke-width="3" stroke-linecap="round"/><path d="M6 22 Q4 16 10 15 L14 19 Q13 25 6 22 Z" fill="var(--flag-red)" stroke="var(--ink)" stroke-width="2.4" stroke-linejoin="round"/></svg><span class="wt">Aussehen</span></button>
-      </div>
-      <div class="world-score">
-        <div class="badge-count plq" role="img"></div>
-        <div class="world-nm plq" role="img" hidden></div>
       </div>
       <p class="world-banner">AKT I · DIE HORDE FÄLLT EIN</p>
       <p class="world-hint">Ort antippen, dann auf Spielen tippen</p>
+      <nav class="world-bar" aria-label="Kartenmenü">
+        <div class="wb-tools">
+          <button type="button" class="wbtn start-back" aria-label="Zurück zum Spiel" title="Zurück zum Spiel" hidden><svg class="back-ico" width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><path d="M11 7 L5 13 L11 19 M5 13 H18 Q24 13 24 19 V21" fill="none" stroke="var(--ink)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M11 7 L5 13 L11 19 M5 13 H18 Q24 13 24 19 V21" fill="none" stroke="var(--cream)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="wt">Zurück zum Spiel</span></button>
+          <button type="button" class="wbtn cos-open" aria-haspopup="dialog" aria-controls="cosmetics" aria-label="Aussehen" title="Aussehen"><svg width="26" height="26" viewBox="0 0 28 28" aria-hidden="true"><path d="M12 17 L23 5" stroke="var(--ink)" stroke-width="6" stroke-linecap="round"/><path d="M12 17 L23 5" stroke="var(--path-mid)" stroke-width="3" stroke-linecap="round"/><path d="M6 22 Q4 16 10 15 L14 19 Q13 25 6 22 Z" fill="var(--flag-red)" stroke="var(--ink)" stroke-width="2.4" stroke-linejoin="round"/></svg><span class="wt">Aussehen</span></button>
+          <button type="button" id="enemy-book-open" class="wbtn" aria-haspopup="dialog" aria-controls="enemy-book" aria-label="Gegnerbuch" title="Gegnerbuch"><img src="assets/buch.svg" alt=""><span class="wt">Gegnerbuch</span></button>
+          <button type="button" class="wbtn worlds-open" aria-label="Karte der Welten" title="Karte der Welten" aria-controls="world worlds-view"><svg class="wb-globe" width="26" height="26" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="10" fill="var(--cream)" stroke="var(--ink)" stroke-width="2.4"/><path d="M4 14 H24 M14 4 Q8 14 14 24 M14 4 Q20 14 14 24" fill="none" stroke="var(--ink)" stroke-width="2"/></svg><svg class="wb-island" width="26" height="26" viewBox="0 0 28 28" aria-hidden="true"><path d="M4 20 Q6 16 11 16 Q15 13 19 17 Q24 17 24 20 Q14 25 4 20Z" fill="var(--cream)" stroke="var(--ink)" stroke-width="2.4"/><path d="M13 16 V6 L21 8 L13 11" fill="var(--flag-red)" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round"/></svg></button>
+        </div>
+        <div class="world-acts" role="radiogroup" aria-label="Akt" hidden>
+          <button type="button" role="radio" data-act="1" aria-checked="true">Akt I</button>
+          <button type="button" role="radio" data-act="2" aria-checked="false">Akt II</button>
+        </div>
+        <div class="wb-go">
+          <div class="badge-count plq" role="img"></div>
+          <button type="button" class="wbtn wbtn-gold world-continue">Weiterspielen</button>
+        </div>
+      </nav>
+      <section id="worlds-view" aria-labelledby="worlds-title" hidden inert>
+        <div class="worlds-frame">
+          <div class="worlds-map">
+            <div class="worlds-plane">
+              <div class="worlds-art"></div>
+              <nav class="worlds-places" aria-label="Welten"></nav>
+              <nav class="worlds-specials" aria-label="Sonderinseln"></nav>
+            </div>
+            <h2 id="worlds-title">Karte der Welten</h2>
+            <p class="worlds-loading plq" role="status" hidden></p>
+          </div>
+        </div>
+      </section>
       <div id="world-card" role="dialog" aria-labelledby="world-card-name" hidden></div>
     </section>
+    <dialog id="enemy-book" aria-labelledby="enemy-book-title">
+      <div class="eb-spread">
+        <section class="eb-index" aria-labelledby="enemy-book-title">
+          <h2 id="enemy-book-title">Gegnerbuch</h2>
+          <div class="eb-discovered"></div>
+          <div class="eb-tiles"></div>
+          <div class="eb-pages">
+            <button type="button" class="wbtn eb-prev" aria-label="Vorige Seite">‹</button>
+            <span class="eb-counter" role="status"></span>
+            <button type="button" class="wbtn eb-next" aria-label="Nächste Seite">›</button>
+          </div>
+        </section>
+        <article class="eb-entry" aria-live="polite">
+          <div class="eb-portrait"></div>
+          <h3></h3>
+          <div class="eb-weak"></div>
+          <aside class="eb-advice"><img src="assets/alva/alva-lindenpfad-freundlich.webp" alt=""><span></span><p></p></aside>
+        </article>
+        <button type="button" class="wbtn eb-close" aria-label="Schließen">×</button>
+      </div>
+    </dialog>
     <!-- B-185: Menü „Aussehen“ (screens.js baut die Zeilen aus cosmetics.js) -->
     <div id="cosmetics" role="dialog" aria-modal="true" aria-labelledby="cos-title" hidden>
       <div class="cos-card plq">
-        <div class="cos-head"><div><h2 id="cos-title">Aussehen</h2><p class="cos-intro">Belohnungen aus dem Albtraum. Nur Optik, keine Spielwerte.</p></div><button type="button" class="wbtn wbtn-gold cos-close">Fertig</button></div>
+        <div class="cos-head"><div><h2 id="cos-title">Aussehen</h2><p class="cos-intro">Belohnungen. Nur Optik, keine Spielwerte.</p></div><button type="button" class="wbtn wbtn-gold cos-close">Fertig</button></div>
         <div class="cos-body"></div>
       </div>
       <!-- B-191: Vorschau der gewählten Zeile (nur ab 1200 px Breite; screens.js füllt) -->
@@ -252,9 +292,9 @@
   <section id="rotate-hint" aria-labelledby="mobile-title">
     <h1 id="mobile-title"><span>Das</span> Lindenreich</h1>
     <div class="mobile-start-actions">
-      <p class="rotate-copy" role="status">
+      <p class="rotate-copy plq" role="status">
         <svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="20" height="12" rx="2.5"/><path d="M6 7a9 9 0 0 1 13-2m-4 1 4-1-1-4"/></svg>
-        Bitte Handy drehen
+        <span><strong>Bitte Handy drehen</strong><small>Spielen im Querformat</small></span>
       </p>
       <button type="button" id="fs-start" class="wbtn wbtn-gold fs-start">Im Vollbild spielen</button>
     </div>

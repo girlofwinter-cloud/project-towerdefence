@@ -1,0 +1,180 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="660" height="760" viewBox="0 0 660 760" stroke-linecap="round" stroke-linejoin="round">
+<title>Die Nachtkastellanin mit dem letzten Siegelsplitter</title>
+<defs>
+<linearGradient id="hood" x1="0.2" y1="0" x2="0.7" y2="1"><stop offset="0.00" stop-color="#654595"/><stop offset="0.33" stop-color="#4b3472"/><stop offset="0.67" stop-color="#3d2a5c"/><stop offset="1.00" stop-color="#271a40"/></linearGradient>
+<linearGradient id="skin" x1="0.3" y1="0" x2="0.65" y2="1"><stop offset="0.00" stop-color="#e2ead2"/><stop offset="0.50" stop-color="#bdd0b6"/><stop offset="1.00" stop-color="#8fae92"/></linearGradient>
+<linearGradient id="hair" x1="0.2" y1="0" x2="0.8" y2="1"><stop offset="0.00" stop-color="#5a4272"/><stop offset="0.50" stop-color="#2f2146"/><stop offset="1.00" stop-color="#1c1230"/></linearGradient>
+<radialGradient id="cheek"><stop offset="0" stop-color="#774761" stop-opacity="0.62"/><stop offset="1" stop-color="#c4689a" stop-opacity="0"/></radialGradient>
+<linearGradient id="collar" x1="0.3" y1="0" x2="0.6" y2="1"><stop offset="0.00" stop-color="#5a3f85"/><stop offset="0.50" stop-color="#3d2a5c"/><stop offset="1.00" stop-color="#281b42"/></linearGradient>
+<linearGradient id="robe" x1="0.2" y1="0" x2="0.7" y2="1"><stop offset="0.00" stop-color="#7652a8"/><stop offset="0.33" stop-color="#66459a"/><stop offset="0.67" stop-color="#5b3d8a"/><stop offset="1.00" stop-color="#3c2862"/></linearGradient>
+<linearGradient id="cloak" x1="0.2" y1="0" x2="0.7" y2="1"><stop offset="0.00" stop-color="#3f2b60"/><stop offset="0.50" stop-color="#2a1c40"/><stop offset="1.00" stop-color="#180f28"/></linearGradient>
+<linearGradient id="wood" x1="0" y1="0" x2="1" y2="0.3"><stop offset="0.00" stop-color="#b27b47"/><stop offset="0.50" stop-color="#8a5326"/><stop offset="1.00" stop-color="#56311c"/></linearGradient>
+<radialGradient id="void" cx=".5" cy=".45" r=".6"><stop offset="0" stop-color="#0d0716"/><stop offset=".7" stop-color="#1a1226"/><stop offset="1" stop-color="#2b1d42"/></radialGradient>
+<radialGradient id="glow"><stop offset="0" stop-color="#7dff9a" stop-opacity="0.8"/><stop offset="1" stop-color="#7dff9a" stop-opacity="0"/></radialGradient>
+<linearGradient id="drape" x1=".12" x2=".82" y2=".8"><stop stop-color="#70548a"/><stop offset=".55" stop-color="#4d365e"/><stop offset="1" stop-color="#2a203b"/></linearGradient>
+<linearGradient id="panzer" x1=".09" y1=".13" x2=".8" y2=".88"><stop stop-color="#87828f"/><stop offset=".31" stop-color="#5a5366"/><stop offset=".58" stop-color="#3d364c"/><stop offset="1" stop-color="#281e36"/></linearGradient>
+<linearGradient id="schulter" x1=".35" y1=".05" x2=".66" y2="1"><stop stop-color="#a596a2"/><stop offset=".25" stop-color="#756176"/><stop offset=".62" stop-color="#4f3d54"/><stop offset="1" stop-color="#2a2035"/></linearGradient>
+<linearGradient id="bronz" x1=".16" y1=".07" x2=".85" y2=".86"><stop stop-color="#f0c894"/><stop offset=".33" stop-color="#b68767"/><stop offset=".63" stop-color="#826054"/><stop offset="1" stop-color="#503642"/></linearGradient>
+<linearGradient id="siegel" x1=".15" y1=".18" x2=".83" y2=".91"><stop stop-color="#fff5c3"/><stop offset=".54" stop-color="#ffd17c"/><stop offset="1" stop-color="#b86a4a"/></linearGradient>
+<linearGradient id="lichtstaebe" x2=".25" y2="1"><stop stop-color="#f4ffd8"/><stop offset=".34" stop-color="#a7e9ab"/><stop offset=".64" stop-color="#e6ffba"/><stop offset="1" stop-color="#64b999"/></linearGradient>
+<radialGradient id="glorie"><stop stop-color="#ffd484" stop-opacity=".63"/><stop offset="1" stop-color="#ffd484" stop-opacity="0"/></radialGradient>
+<radialGradient id="gefangen"><stop stop-color="#fff3c1" stop-opacity=".96"/><stop offset=".29" stop-color="#ffce78" stop-opacity=".7"/><stop offset=".72" stop-color="#ed9955" stop-opacity=".23"/><stop offset="1" stop-color="#ed9955" stop-opacity="0"/></radialGradient>
+
+<linearGradient id="schwarzmetall" x1=".2" y1=".04" x2=".7" y2=".88"><stop stop-color="#afa1aa"/><stop offset=".23" stop-color="#6c5a70"/><stop offset=".49" stop-color="#43364e"/><stop offset=".77" stop-color="#292034"/><stop offset="1" stop-color="#1b1529"/></linearGradient>
+<linearGradient id="krone" x1=".22" y1=".1" x2=".82" y2=".93"><stop stop-color="#d7ae91"/><stop offset=".24" stop-color="#93706c"/><stop offset=".57" stop-color="#624553"/><stop offset=".77" stop-color="#947068"/><stop offset="1" stop-color="#443045"/></linearGradient>
+
+<linearGradient id="geistknochen" x1=".2" y1=".1" x2=".82" y2=".88"><stop stop-color="#f0f3db"/><stop offset=".46" stop-color="#c1d9a8"/><stop offset="1" stop-color="#6f9c82"/></linearGradient>
+<radialGradient id="geistschein"><stop stop-color="#a8f69a" stop-opacity=".63"/><stop offset=".62" stop-color="#7dff9a" stop-opacity=".18"/><stop offset="1" stop-color="#7dff9a" stop-opacity="0"/></radialGradient>
+<linearGradient id="geistspur" x1=".24" y1=".96" x2=".58" y2=".1"><stop stop-color="#729b88" stop-opacity="0"/><stop offset=".5" stop-color="#8ecfad" stop-opacity=".54"/><stop offset="1" stop-color="#bcfca9" stop-opacity=".84"/></linearGradient>
+<g id="geistkopf">
+  <ellipse cx="0" cy="-2" rx="43" ry="42" fill="url(#geistschein)"/>
+  <path d="M-17 10Q-27 4-25-10Q-23-24-9-28Q5-32 16-23Q27-15 25-2Q24 6 16 11L13 19Q2 24-11 20Q-17 18-17 10Z" fill="url(#geistknochen)" stroke="#354944" stroke-width="2.7"/>
+  <path d="M-20-10Q-17-23-5-25Q5-28 15-21Q0-25-8-17Q-14-12-20-10Z" fill="#eff5dc" opacity=".8"/>
+  <path d="M-15-7Q-12-13-5-10Q1-7-2 0Q-5 5-12 2Q-17 0-15-7Z M6-6Q9-11 15-9Q21-7 18 0Q16 5 10 3Q4 1 6-6Z" fill="#283533"/>
+  <path d="M2 3Q5 6 6 10L0 10Q-1 7 2 3Z" fill="#496358"/>
+  <ellipse cx="-8" cy="-4" rx="2.8" ry="3.3" fill="#c1ff9f"/>
+  <ellipse cx="12" cy="-3" rx="2.5" ry="3.1" fill="#c1ff9f"/>
+  <path d="M-11 13Q0 17 13 13M-7 13v6m6-4v5m6-5v5" fill="none" stroke="#567566" stroke-width="1.6"/>
+  <path d="M11-24l-4 5 3 4m-28 24 4 2" fill="none" stroke="#658c76" stroke-width="1.3"/>
+</g>
+
+<linearGradient id="schwarzesTuch" x1=".09" y1=".13" x2=".89" y2=".84"><stop stop-color="#29223a"/><stop offset=".37" stop-color="#181522"/><stop offset=".71" stop-color="#15121d"/><stop offset="1" stop-color="#0e0c15"/></linearGradient>
+<linearGradient id="umhangLicht" gradientUnits="userSpaceOnUse" x1="120" y1="337" x2="105" y2="741">
+  <stop stop-color="#9affb5" stop-opacity=".91"/><stop offset=".46" stop-color="#4fce9f" stop-opacity=".83"/><stop offset="1" stop-color="#50bf9b" stop-opacity=".12"/>
+</linearGradient>
+<linearGradient id="wachfeuer" gradientUnits="userSpaceOnUse" x1="325" y1="153" x2="356" y2="629">
+  <stop stop-color="#b3ffad" stop-opacity=".89"/><stop offset=".44" stop-color="#63d2aa" stop-opacity=".46"/><stop offset="1" stop-color="#4bbd9e" stop-opacity=".04"/>
+</linearGradient>
+<radialGradient id="kristalllicht"><stop stop-color="#fff5c3" stop-opacity=".94"/><stop offset=".48" stop-color="#ffbf70" stop-opacity=".55"/><stop offset="1" stop-color="#ffd484" stop-opacity="0"/></radialGradient>
+<radialGradient id="stablicht"><stop stop-color="#d8ffac" stop-opacity=".62"/><stop offset=".48" stop-color="#7dffc2" stop-opacity=".35"/><stop offset="1" stop-color="#7dff9a" stop-opacity="0"/></radialGradient>
+</defs>
+<!-- Schwebende Geisterköpfe und ihre auslaufenden Spuren -->
+<path d="M37 326Q11 300 44 257Q67 225 128 206M427 92Q489 64 545 104Q600 126 625 210Q649 276 620 334Q597 395 518 420" fill="none" stroke="url(#wachfeuer)" stroke-width="16" opacity=".27"/>
+<path d="M37 326Q11 300 44 257Q67 225 128 206M427 92Q489 64 545 104Q600 126 625 210Q649 276 620 334Q597 395 518 420" fill="none" stroke="url(#wachfeuer)" stroke-width="4.3"/>
+<path d="M31 305Q23 287 43 267Q76 233 104 223M476 86Q508 83 531 94M615 192Q638 242 626 286M607 357Q585 388 557 400" fill="none" stroke="#adfbc8" stroke-opacity=".72" stroke-width="2.2"/>
+<g fill="none" stroke="url(#geistspur)">
+  <path d="M59 243Q31 228 49 199Q57 187 76 174M99 342Q71 331 75 311Q79 292 88 284M462 193Q483 176 482 154Q480 143 470 132M597 398Q628 375 626 351Q628 338 619 325" stroke-width="4.4"/>
+  <path d="M39 216Q33 238 48 250M80 324q-4 9 2 17M455 176q8-5 12-14M642 348q3 19-4 31" stroke-width="1.85" opacity=".78"/>
+</g>
+<use href="#geistkopf" transform="translate(78 174) rotate(-17) scale(1.29)"/>
+<use href="#geistkopf" transform="translate(88 284) rotate(13) scale(1.03)" opacity=".92"/>
+<use href="#geistkopf" transform="translate(467 131) rotate(16) scale(1.05)"/>
+<use href="#geistkopf" transform="translate(616 325) rotate(-12) scale(1.14)"/>
+<path d="M37 254l3-4m-10 42 2-2m54-55 2-3m18 72 2-3m348-126 2-3m46-90 4-1m83 38 3 2m25 144 3 1m13 91-1 6m-36 20-3 5m-51 18-3 1" fill="none" stroke="#bcf4ad" stroke-width="4.7" opacity=".86"/>
+<!-- Verschlissener Umhang und geschwärzte Halsberge -->
+<path d="M253 310Q217 273 181 222Q179 280 148 311Q93 319 56 376Q24 426 33 513Q29 625 8 755L85 739L110 753L153 734L200 760H491L514 727L540 751L529 691Q511 648 515 598L528 619Q515 530 507 466Q502 385 451 346Q398 312 381 275L375 226Q344 288 320 311Z" fill="url(#schwarzesTuch)" stroke="#171222" stroke-width="5.6"/>
+<path d="M179 251Q176 295 147 321Q91 351 70 401Q47 463 55 525L69 502Q75 583 48 689Q78 666 99 602Q117 535 108 463Q119 412 172 383L230 345Z" fill="#322641" opacity=".9"/>
+<path d="M378 253Q391 307 424 332Q477 372 494 449Q506 509 489 560Q494 628 523 706Q483 666 465 625Q437 584 448 513Q444 446 400 410L341 349Z" fill="#2c233f" opacity=".81"/>
+<path d="M173 278Q174 304 147 333M75 417Q55 476 63 519M108 537Q100 599 78 644M468 538Q460 585 478 623" fill="none" stroke="#996cb3" stroke-width="3.3" opacity=".66"/>
+
+<!-- Licht streicht über die schwarzen Falten. -->
+<path d="M109 381Q66 458 63 526Q54 624 32 713Q72 670 82 604Q94 555 91 504Q98 466 119 423Z M131 440Q117 506 117 583Q117 658 91 739Q124 709 139 635Q141 584 138 526Q142 492 150 465Z M467 395Q495 446 500 510Q491 571 521 655Q485 628 474 587Q464 544 474 510Q471 465 451 428Z" fill="url(#umhangLicht)" opacity=".37"/>
+<path d="M94 438Q70 505 76 547Q73 624 46 685M127 494Q122 548 126 590Q124 649 110 680M476 426Q496 480 488 520M489 553Q484 600 506 628" fill="none" stroke="url(#umhangLicht)" stroke-width="4.7"/>
+<path d="M76 526Q76 562 71 592M125 563q1 23-1 37m366-127q4 23 0 42" fill="none" stroke="#b3f4d0" stroke-width="2.4" opacity=".76"/>
+<path d="M65 560l2 4m28 48-3 8m25 23-2 6m374-73 1 4m11 30 3 6" fill="none" stroke="#9fe8c0" stroke-width="3.2" opacity=".74"/>
+<path d="M152 314Q188 323 225 305Q255 326 290 322Q329 327 357 306Q390 323 407 310Q391 369 362 399Q328 424 290 428Q229 419 198 382Z" fill="url(#schwarzmetall)" stroke="#282030" stroke-width="5"/>
+<path d="M165 325Q205 351 244 350Q266 365 289 368Q314 359 336 351Q371 345 394 321M188 356Q228 380 265 384L289 395L312 383Q350 379 375 357" fill="none" stroke="#a78b98" stroke-width="4" opacity=".7"/>
+<path d="M222 378Q258 391 288 413Q324 389 354 379" fill="none" stroke="#543958" stroke-width="6"/>
+<!-- Brustplatte und Schöße -->
+<path d="M145 380Q192 358 232 387Q256 420 288 426Q319 408 344 382Q382 359 430 383Q439 457 409 530Q391 569 373 593Q373 620 397 657Q422 719 411 760H146Q144 699 175 641Q188 613 185 589Q158 555 147 513Q130 449 145 380Z" fill="url(#panzer)" stroke="#241c2d" stroke-width="5"/>
+<path d="M147 400Q200 393 232 422Q263 456 287 465Q315 446 335 427Q375 395 422 401Q413 456 391 475Q360 508 326 525Q306 540 290 574Q271 546 234 523Q186 497 167 464Q153 431 147 400Z" fill="url(#schwarzmetall)" stroke="#292032" stroke-width="4"/>
+<path d="M161 409Q204 403 229 432Q259 465 286 477Q325 450 344 430Q372 409 409 409Q379 423 361 451Q322 484 290 506Q250 491 218 457Q184 420 161 409Z" fill="#806679" opacity=".65"/>
+<path d="M167 433Q183 467 218 492Q255 515 288 553Q321 520 352 510Q386 487 409 439M174 517Q202 555 250 570Q273 579 290 597Q310 580 339 571Q379 551 399 520" fill="none" stroke="url(#krone)" stroke-width="5"/>
+<path d="M201 574Q247 604 290 620Q332 606 373 577L377 606Q349 631 289 648Q229 631 191 607Z" fill="url(#schwarzmetall)" stroke="#2a2032" stroke-width="4.3"/>
+<path d="M191 611Q233 642 289 655Q341 641 377 610L387 632Q343 667 290 682Q223 667 181 634Z" fill="url(#panzer)" stroke="#282032" stroke-width="4"/>
+<path d="M184 635Q235 672 290 685Q347 668 386 637L395 658Q347 697 291 712Q222 695 173 661Z" fill="url(#schwarzmetall)" stroke="#282032" stroke-width="4"/>
+<path d="M244 460Q269 472 289 491Q309 472 333 458Q317 484 322 505Q311 524 289 541Q265 531 253 506Q260 484 244 460Z" fill="#2c2537" stroke="#a07c76" stroke-width="3.5"/>
+<path d="M269 515L273 494L281 499L286 491L293 499L304 491L306 509L297 519Q297 506 290 506Q284 507 284 520Z" fill="#af8270"/>
+<path d="M247 464l15 19-4 9 10 5m59 15 11-7m-59 30 10 5 10-7m-81-91 8 12-4 5 9 8m133 21-7 11 8 5-10 9m-144 68 13 8m124-27 12-8m19 35 13-7" fill="none" stroke="#ddad8b" stroke-width="2.3" opacity=".78"/>
+
+<path d="M201 485l15 12 4 15 21 9 9 16m62-35 15-10 8-18 17-11m-78 102 13 13 16-9 10 5 15-7" fill="none" stroke="#6de5aa" stroke-width="10" opacity=".18"/>
+<path d="M201 485l15 12 4 15 21 9 9 16m62-35 15-10 8-18 17-11m-78 102 13 13 16-9 10 5 15-7" fill="none" stroke="#a3eec0" stroke-width="3.25" opacity=".86"/>
+<path d="M270 514L273 494L281 499L286 491L293 499L304 491L306 509L297 519Q297 506 290 506Q284 507 284 520Z" fill="url(#lichtstaebe)" opacity=".76"/>
+<!-- Unterschiedlich stark abgenutzte Schulterplatten -->
+<path d="M186 377Q148 350 108 370Q66 394 64 443L49 487Q98 511 161 495Q182 466 202 433Z" fill="url(#schwarzmetall)" stroke="#281e31" stroke-width="5"/>
+<path d="M174 425Q104 423 66 455L57 477Q106 458 166 457M164 471Q99 474 55 491" fill="none" stroke="#392b42" stroke-width="5"/>
+<path d="M185 347Q149 330 116 345Q89 341 53 302Q54 341 68 369Q50 392 52 432L48 455Q96 425 138 425L152 426L171 415L183 421Q179 385 208 356Z" fill="url(#schwarzmetall)" stroke="#251c2c" stroke-width="5.5"/>
+<path d="M59 316Q84 351 113 355Q147 340 187 353Q154 349 128 370Q91 387 59 432Q58 406 79 375Q68 352 59 316Z" fill="#a88e9c" opacity=".53"/>
+<path d="M51 447Q113 408 170 417L181 413M60 470Q115 442 169 449" fill="none" stroke="url(#krone)" stroke-width="6"/>
+<path d="M353 374Q406 343 451 375Q474 400 485 451L502 476Q486 489 454 495Q401 498 380 457Z" fill="url(#panzer)" stroke="#281e31" stroke-width="5"/>
+<path d="M388 428Q442 420 478 448M406 453Q445 454 488 474" fill="none" stroke="#382a42" stroke-width="5"/>
+<path d="M353 351Q385 333 429 343Q456 328 474 288Q474 326 466 355Q484 374 494 410L501 430Q450 411 426 425L414 420L403 431L380 419Q374 373 353 351Z" fill="url(#schwarzmetall)" stroke="#261d2e" stroke-width="5.5"/>
+<path d="M364 353Q395 339 434 354Q456 342 471 309Q465 346 451 363Q475 390 486 407Q454 384 428 380Q399 364 370 366Z" fill="#a58d9b" opacity=".48"/>
+<path d="M381 415Q446 402 495 426M407 450Q449 446 486 467" fill="none" stroke="url(#krone)" stroke-width="6"/>
+<path d="M77 374l16 9 12-9m14 7 11-13 9 3m-23 45 12-10 10 2m279-46 6 13-8 9 11 12m-27-6 10-3m50 6 12 11m-370 40 14-7m281 12 14-4" fill="none" stroke="#d4ab9b" stroke-width="2.55" opacity=".68"/>
+<path d="M84 416l13-8m-9 10 8-4m361-19 10 7" fill="none" stroke="#83cc8e" stroke-width="2.2" opacity=".78"/>
+<path d="M73 431l3-1m31-11 3-1m52-4 3 1m232-4 3-1m26 0 3 1m47 13 3 1" fill="none" stroke="#dfb794" stroke-width="4.8"/>
+<!-- Gesicht und silberne Haarsträhne aus der Sprecher-Vorlage -->
+<g transform="translate(-116 -46) scale(10.45 10.65)">
+<path d="M24 32 Q24 10 38 8 Q52 10 52 32 Q46 36 38 36 Q30 36 24 32 Z" fill="url(#hood)" stroke="#39212a" stroke-width="0.6"/>
+<path d="M37 8.6 Q45 3.2 53.6 7.6 Q46 7.4 43.4 11 Z" fill="url(#hood)" stroke="#39212a" stroke-width="0.52"/>
+<path d="M26 26 Q26.6 13.6 36 10.4 M40.6 8.2 Q45 6.2 49.4 7.1" fill="none" stroke="#9a74cc" stroke-width="0.75"/>
+<path d="M49.6 15 Q51 22 50.4 30 M28.4 33.4 Q33 35 38 35 M41 11.4 Q45 13 47.4 17" fill="none" stroke="#24173c" stroke-width="0.7"/>
+<ellipse cx="38" cy="25.2" rx="10.4" ry="9.4" fill="#24173c" stroke="#39212a" stroke-width="0.42"/>
+<ellipse cx="38" cy="25" rx="9.2" ry="8.3" fill="url(#void)"/>
+<path d="M28.6 24 Q29.6 16.4 38 15.2 Q46.4 16.4 47.4 24" fill="none" stroke="#6e4f9c" stroke-width="0.5"/>
+<path d="M31.2 22.4 Q31.6 17.8 38 17.6 Q44.4 17.8 44.8 22.4 Q45 27.4 41.8 30.8 Q39.8 33 38 33 Q36.2 33 34.2 30.8 Q31 27.4 31.2 22.4 Z" fill="url(#skin)" stroke="#39212a" stroke-width="0.34"/>
+<path d="M31.3 22.4 Q31.6 18 38 17.8 Q44.4 18 44.7 22.4 Q41.6 20.6 38 20.8 Q34.4 20.6 31.3 22.4Z" fill="#2b2448" opacity=".4"/>
+<path d="M31.4 23.6 Q31.6 28 34.2 30.6 Q36 32.8 37.6 32.9 Q35.4 30.8 33.6 28.4 Q31.8 26 31.4 23.6Z" fill="#4f6f70" opacity=".45"/>
+<ellipse cx="34" cy="27.6" rx="2" ry="1.3" fill="url(#cheek)"/>
+<ellipse cx="42" cy="27.6" rx="2" ry="1.3" fill="url(#cheek)"/>
+<ellipse cx="35" cy="24.6" rx="4.4" ry="3.6" fill="url(#glow)"/>
+<path d="M32.1 22.5 Q35.2 23.1 37.2 25.8 Q36.6 26.9 35.4 26.7 Q32.4 26 32.1 22.5Z" fill="#7dff9a" stroke="#39212a" stroke-width="0.32"/>
+<path d="M33 23.8Q35.1 24.2 36.7 26.1Q34.2 26 33 23.8Z" fill="#ffffff"/>
+<path d="M31.8 20.7 Q34.1 20.7 37.5 24.7" fill="none" stroke="#24172c" stroke-width="0.84"/>
+<ellipse cx="41" cy="24.6" rx="4.4" ry="3.6" fill="url(#glow)"/>
+<path d="M43.9 22.5 Q40.8 23.1 38.8 25.8 Q39.4 26.9 40.6 26.7 Q43.6 26 43.9 22.5Z" fill="#7dff9a" stroke="#39212a" stroke-width="0.32"/>
+<path d="M43.1 23.7Q40.9 24.2 39.3 26.1Q41.8 26 43.1 23.7Z" fill="#ffffff"/>
+<path d="M44.3 20.4 Q41.6 20.9 38.5 24.7" fill="none" stroke="#24172c" stroke-width="0.84"/>
+<path d="M34.1 28.8Q36.4 30.3 38 29.7Q40 29.5 42 27.8Q41.2 31.7 38.2 31.8Q35.1 31.9 34.1 28.8Z" fill="#3e273a"/>
+<path d="M34.8 29.4Q38.1 31.1 41.3 28.6Q40.9 30.2 38.3 30.8Q36.3 31.1 34.8 29.4Z" fill="#e1ead6"/>
+<path d="M36.7 31.4Q38 31.8 39.4 31.4" fill="none" stroke="#799386" stroke-width=".26"/>
+<path d="M33.6 24.8l1 2.2-.5 1.4m8.6-2.8-1 1.7.4 1.4" fill="none" stroke="#5c9d79" stroke-width="0.26"/>
+<path d="M38.1 25 Q37.8 27 37.2 27.8 Q37.7 28.3 38.5 28.1" fill="none" stroke="#5f7c70" stroke-width="0.3"/>
+<path d="M38.4 24.8 Q38.4 26.4 38.8 27.4" fill="none" stroke="#f7faea" stroke-width="0.4"/>
+<path d="M38 17.4 Q31 17.8 30.2 23.4 Q29.4 28 30.4 31 Q29.6 33.4 27.8 34.8 Q31.8 35 33.2 31.8 Q30.4 27.8 31.4 23.2 Q33.2 19 38 17.4Z" fill="url(#hair)" stroke="#39212a" stroke-width="0.32"/>
+<path d="M38 17.4 Q45 17.8 45.8 23.4 Q46.6 28 45.6 31 Q46.4 33.4 48.2 34.8 Q44.2 35 42.8 31.8 Q45.6 27.8 44.6 23.2 Q42.8 19 38 17.4Z" fill="url(#hair)" stroke="#39212a" stroke-width="0.32"/>
+<g transform="translate(1.1 0)">
+<path d="M38.6 17.8 Q43 19 44 23 Q44.8 27 43.8 30 Q44.4 32.4 46.4 34 Q43.6 33.6 43 31 Q43.6 27 42.8 23.4 Q41.6 19.8 38.6 17.8Z" fill="#e6e0f4" stroke="#7c6a9e" stroke-width="0.2"/>
+</g>
+<path d="M35.6 18.8 Q32 20.8 31.4 25 M31 28 Q31 30.6 30.2 32.6 M41 18.8 Q44 20.6 44.8 24" fill="none" stroke="#8a6cae" stroke-width="0.28"/>
+<path d="M26.4 31.6 Q31 34 38 34.1 Q45 34 49.6 31.6" fill="none" stroke="#b9a6dc" stroke-width="0.36" stroke-dasharray=".9 1"/>
+<path d="M32.2 26.4q.8 1.3 2 1.6m8-1.6q-1 1.1-1.9 1.5m-3-3.1-.6 1.3m2-1.4.4 1.5" fill="none" stroke="#526963" stroke-width=".27" opacity=".77"/>
+</g>
+<!-- Krone mit beschädigtem Zacken und dem achten Splitter -->
+<path d="M174 151Q172 128 149 108Q119 87 108 54Q106 40 104 31Q126 53 157 60L164 74L174 72Q190 88 203 93Q206 73 184 35Q207 40 229 59Q241 72 254 87Q267 68 269 52Q272 24 288 8Q308 26 311 49Q310 64 326 88Q346 73 353 56Q361 32 389 26Q373 59 382 84Q422 64 456 30Q455 66 431 92Q414 109 407 152Q369 141 337 141L288 163L244 148Q208 136 174 151Z" fill="url(#krone)" stroke="#282033" stroke-width="6"/>
+<path d="M109 41Q125 68 155 79Q168 87 185 102L205 108Q218 86 191 42Q226 61 251 103Q275 78 277 56Q277 36 288 20Q304 40 302 59Q313 90 325 103Q350 81 359 60Q365 42 381 34M389 96Q427 72 447 41M177 139Q220 117 252 137M319 139Q362 116 400 139" fill="none" stroke="#ebbf97" stroke-width="3.9" opacity=".93"/>
+<path d="M119 62Q132 89 165 107L185 130Q180 111 164 93Q148 81 119 62Z M449 54Q430 84 403 99L388 126Q397 110 407 108Q435 86 449 54Z" fill="#d0a489" opacity=".61"/>
+<path d="M128 57l9 15 12 2m30 30-7 12m32-69 7 15-3 7 16 19m74-56 5 15-5 13 10 17m65-38-8 12 2 8-8 13m67 9-15 9-4 13M177 147Q219 128 248 142L288 157L322 142Q364 130 403 146" fill="none" stroke="#493448" stroke-width="3.2"/>
+<path d="M148 91l7 6m52 11 5-9m152-22 5-6m43 23 5-4" fill="none" stroke="#a9ebae" stroke-width="2.7" opacity=".82"/>
+<ellipse cx="288" cy="106" rx="83" ry="78" fill="url(#kristalllicht)"/>
+<path d="M288 58Q306 77 316 98L307 123L287 148L267 127L260 106L272 83Z" fill="url(#siegel)" stroke="#705050" stroke-width="4.4"/>
+<path d="M288 63L291 104L264 107L275 84Z" fill="#fff1ba"/>
+<path d="M291 104L312 97L302 123L287 143Z" fill="#d48351"/>
+<path d="M287 70l-7 20-6 10m16 6-4 25m13-42 6 13-7 12" fill="none" stroke="#fff9d8" stroke-width="2.75"/>
+<path d="M195 133l4-1m28-3h4m114 1h4m31 1 4 1" stroke="#f4c299" stroke-width="4.5"/>
+<!-- Stab, geschlossener Panzerhandschuh und Käfig aus Licht -->
+<path d="M553 268Q562 259 573 268Q565 385 556 478Q554 593 544 761H524Q531 628 534 536Q538 389 553 268Z" fill="url(#wood)" stroke="#352632" stroke-width="5"/>
+<path d="M557 286Q549 397 546 474M539 567Q539 623 533 683" fill="none" stroke="#ce9870" stroke-width="3" opacity=".73"/>
+<path d="M555 349q-3 19-1 35m-8 243q-4 42-3 58" fill="none" stroke="#52323a" stroke-width="3"/>
+<path d="M534 463Q542 453 554 458L568 465Q576 474 570 484Q574 491 569 498Q571 506 564 512Q565 523 550 528L531 525Q506 522 501 504Q497 490 510 476Q519 467 534 463Z" fill="url(#panzer)" stroke="#312432" stroke-width="5"/>
+<path d="M548 467Q556 478 567 478M540 480Q551 491 567 491M539 496Q552 507 564 505M540 510Q548 518 559 517" fill="none" stroke="#3b293b" stroke-width="3.5"/>
+<path d="M513 484Q530 465 546 469Q550 475 545 483Q537 495 528 494L516 496" fill="url(#schulter)" stroke="#3b293b" stroke-width="3"/>
+<path d="M410 479Q448 470 472 481Q488 488 509 475Q520 482 520 507Q520 527 502 544Q476 553 447 542Q426 536 416 524Z" fill="url(#drape)" stroke="#32253b" stroke-width="5"/>
+<path d="M429 492Q473 510 502 490M452 535Q484 542 505 521" fill="none" stroke="#a57bb0" stroke-width="3" opacity=".62"/>
+<path d="M523 251Q537 271 551 276Q563 284 577 272Q593 262 605 242Q595 257 577 256Q557 263 544 256Z" fill="url(#bronz)" stroke="#3d2c37" stroke-width="4"/>
+
+<ellipse cx="562" cy="192" rx="95" ry="100" fill="url(#stablicht)"/>
+<path d="M552 269Q527 251 511 220Q497 190 489 155Q496 162 502 165L499 143Q524 161 530 195Q540 228 560 244Q584 225 598 195Q612 167 628 156Q627 167 623 177L632 173Q619 208 601 231Q580 260 563 270Z" fill="url(#schwarzmetall)" stroke="#2e2634" stroke-width="4.7"/>
+<path d="M497 159Q511 182 520 214Q532 242 552 257M626 165Q612 197 600 220Q585 242 569 255" fill="none" stroke="#93e6af" stroke-width="4.2" opacity=".85"/>
+<ellipse cx="562" cy="197" rx="79" ry="85" fill="url(#gefangen)"/>
+<path d="M563 120Q582 133 599 150Q615 170 611 206Q606 238 593 250Q563 263 532 249Q514 231 513 193Q513 154 540 137Z" fill="#40645b" fill-opacity=".26" stroke="#36544d" stroke-width="5"/>
+<path d="M563 122Q562 148 564 163M563 123Q545 140 538 165Q532 184 536 208Q538 233 548 249M563 123Q580 138 588 162Q595 184 590 212Q587 237 579 252" fill="none" stroke="#547c67" stroke-width="4" opacity=".75"/>
+<ellipse cx="561" cy="198" rx="47" ry="48" fill="url(#gefangen)"/>
+<path d="M564 179Q573 191 572 200Q572 210 562 212Q552 211 551 204Q550 198 558 191Q563 187 564 179Z" fill="#fff1b1"/>
+<path d="M564 194Q569 201 564 207Q559 210 557 204Q557 201 564 194Z" fill="#fff9dc"/>
+<path d="M563 120Q581 133 599 150Q616 170 610 207Q605 239 593 250Q563 263 532 249Q513 231 513 193Q513 154 540 137ZM543 138Q524 178 534 218Q539 238 548 254M584 138Q605 174 594 217Q589 239 578 254" fill="none" stroke="url(#lichtstaebe)" stroke-width="5.4"/>
+<path d="M517 163Q563 177 607 161M522 232Q558 244 603 230" fill="none" stroke="url(#lichtstaebe)" stroke-width="4.2" opacity=".88"/>
+<path d="M563 111q-7 7-2 14q6-1 7-7Z" fill="#eaffc2"/>
+<path d="M533 171l-2 9m65 35-2 6m-66 16 6 8m27 11 7 0" fill="none" stroke="#f4ffdc" stroke-width="2.6"/>
+</svg>

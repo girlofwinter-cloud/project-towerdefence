@@ -2,8 +2,9 @@
 // Türme Z.105–109, Gegner Z.110–113. <g data-part="turn"> markiert drehende Teile (Kanonenrohr, Gewehr).
 // Gegnertypen ohne eigenen Entwurf entstehen aus dem Goblin (Plan G7). Nur Daten, keine Spiel-Logik.
 import { parseFigure, boxOf } from './svg-figure.js';
-import { NM_ENEMY_STYLE, NM_ENEMY_FX } from './config.js';
+import { NM_ENEMY_STYLE, NM_ENEMY_FX, TOWER_TYPES } from './config.js';
 import { skinSvg, skinKey } from './skins.js';
+import { TOWER_SVG3_B } from './figures-branch.js';
 
 const K = '#2b1a10'; // Kontur
 
@@ -73,11 +74,16 @@ function trimSvg(paths, level, color, ink, width, edge) {
 // Gelesene Turmfiguren je Typ und Stufe: { w, h, back, turn, front, box, pivot, muzzle, flash, glow }
 // back/front = feste Teile vor und nach dem drehenden Teil (Sprite), turn = live gezeichnet.
 const towerCache = new Map();
-export function towerFigure(type, level, trim) {
-  const key = `${type}:${level}`;
+// B-362: Pfad B ('b') der Stufe 3 hat je Turm eine eigene Figur (figures-branch.js); sonst (Pfad A, Stufe 1-2) unverändert
+export function towerBranchFig(t, level = t.level) {
+  return level >= 3 && t.branch === 'b' && TOWER_TYPES[t.type]?.branches && Object.hasOwn(TOWER_SVG3_B, t.type) ? 'b' : null;
+}
+export function towerFigure(type, level, trim, branch = null) {
+  const b = branch === 'b' && level >= 3 && Object.hasOwn(TOWER_SVG3_B, type);
+  const key = `${type}:${level}${b ? 'b' : ''}`;
   let f = towerCache.get(key);
   if (f) return f;
-  const T = level >= 3 && Object.hasOwn(TOWER_SVG3, type) ? TOWER_SVG3[type] : Object.hasOwn(TOWER_SVG, type) ? TOWER_SVG[type] : null;
+  const T = b ? TOWER_SVG3_B[type] : level >= 3 && Object.hasOwn(TOWER_SVG3, type) ? TOWER_SVG3[type] : Object.hasOwn(TOWER_SVG, type) ? TOWER_SVG[type] : null;
   if (!T) return null;
   const extra = trimSvg(T.trim, level, trim.color, trim.ink, trim.width, trim.edge) + (level >= 2 && T.l2 ? T.l2 : '');
   // Bänder gehören zum Sockel: vor dem drehenden Teil einfügen (bei festen Türmen ans Ende)
@@ -94,7 +100,7 @@ export function towerFigure(type, level, trim) {
     if (g.name === 'main' && last?.name === 'main') last.els = last.els.concat(g.els);
     else layers.push({ name: g.name, els: g.els });
   }
-  f = { type, level, w: T.w, h: T.h, back, turn, front, layers, box: pad(boxOf(parsed.all), 2), pivot: T.pivot || null, muzzle: T.muzzle || null, flash: T.flash || null, glow: T.glow || null };
+  f = { type, level, id: key, branch: b ? 'b' : null, w: T.w, h: T.h, back, turn, front, layers, box: pad(boxOf(parsed.all), 2), pivot: T.pivot || null, muzzle: T.muzzle || null, flash: T.flash || null, glow: T.glow || null, follow: T.follow || null };
   towerCache.set(key, f);
   return f;
 }

@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="660" height="760" viewBox="0 0 660 760" stroke-linecap="round" stroke-linejoin="round">
+<title>Alvas zurückgelassene Laterne</title>
+<defs>
+<linearGradient id="messing" x1=".13" y1=".04" x2=".82" y2=".84"><stop stop-color="#f8d48d"/><stop offset=".27" stop-color="#c49354"/><stop offset=".53" stop-color="#a96b40"/><stop offset=".79" stop-color="#805039"/><stop offset="1" stop-color="#573537"/></linearGradient>
+<linearGradient id="rand" x1=".06" y1=".4" x2=".95" y2=".56"><stop stop-color="#764939"/><stop offset=".21" stop-color="#e4b575"/><stop offset=".49" stop-color="#b9824b"/><stop offset=".71" stop-color="#67413a"/><stop offset="1" stop-color="#9a6344"/></linearGradient>
+<linearGradient id="glas" x1=".1" y1=".02" x2=".8" y2=".93"><stop stop-color="#779484" stop-opacity=".85"/><stop offset=".48" stop-color="#3e6661" stop-opacity=".82"/><stop offset="1" stop-color="#273f42" stop-opacity=".96"/></linearGradient>
+<linearGradient id="seitenglas" x2=".82" y2=".94"><stop stop-color="#55796c"/><stop offset=".48" stop-color="#315956"/><stop offset="1" stop-color="#20363d"/></linearGradient>
+<radialGradient id="restlicht"><stop stop-color="#ffd395" stop-opacity=".91"/><stop offset=".21" stop-color="#f8b86c" stop-opacity=".68"/><stop offset=".64" stop-color="#ec9855" stop-opacity=".26"/><stop offset="1" stop-color="#e79958" stop-opacity="0"/></radialGradient>
+<radialGradient id="bodenschatten"><stop stop-color="#2f2028" stop-opacity=".45"/><stop offset="1" stop-color="#2f2028" stop-opacity="0"/></radialGradient>
+<linearGradient id="kerze" x2=".68" y2=".9"><stop stop-color="#c6a37a"/><stop offset=".4" stop-color="#927054"/><stop offset="1" stop-color="#62443a"/></linearGradient>
+</defs>
+<!-- Ein verbogener Bügel und eine ruhende Laterne -->
+<ellipse cx="328" cy="594" rx="211" ry="44" fill="url(#bodenschatten)"/>
+<g transform="rotate(-6 320 590)">
+<path d="M225 278Q187 195 210 147Q237 98 296 109Q366 115 396 164Q419 208 400 277" fill="none" stroke="#432e31" stroke-width="16"/>
+<path d="M225 278Q187 195 210 147Q237 98 296 109Q366 115 396 164Q419 208 400 277" fill="none" stroke="url(#messing)" stroke-width="10"/>
+<path d="M213 237Q195 184 216 150Q245 105 297 114Q335 117 360 135M395 169Q407 201 403 229" fill="none" stroke="#f4cf90" stroke-width="2.6" opacity=".8"/>
+<path d="M295 240Q292 200 306 182Q315 173 327 181Q338 194 332 237Z" fill="url(#rand)" stroke="#4e3535" stroke-width="4"/>
+<ellipse cx="317" cy="196" rx="6" ry="8" fill="#62423a" stroke="#d9a871" stroke-width="2"/>
+<path d="M240 312Q221 387 228 481L238 525Q288 551 358 546Q409 539 427 499Q442 400 418 313Z" fill="url(#glas)" stroke="#49373a" stroke-width="5"/>
+<path d="M374 327Q394 329 417 316Q440 415 427 496Q412 522 376 528Q392 449 374 327Z" fill="url(#seitenglas)" stroke="#3b3638" stroke-width="3"/>
+<path d="M246 344Q266 356 282 357Q250 420 252 489Q239 473 239 427Q239 373 246 344Z" fill="#dddeaf" opacity=".23"/>
+<path d="M378 355Q393 404 390 461Q409 425 399 363Z" fill="#bbd8ae" opacity=".19"/>
+<path d="M242 516Q289 501 322 503Q371 502 413 514Q399 533 356 543Q293 553 242 528Z" fill="#473735"/>
+<path d="M302 521Q294 514 298 497L296 471Q298 463 308 467Q318 472 329 465Q339 465 339 472L332 511Q326 522 302 521Z" fill="url(#kerze)" stroke="#624339" stroke-width="3"/>
+<path d="M301 473Q308 469 315 473Q321 474 333 468L330 479Q324 482 323 491Q319 498 317 488L315 480Q302 481 301 473Z" fill="#e1ae74" opacity=".66"/>
+<ellipse cx="316" cy="457" rx="63" ry="64" fill="url(#restlicht)"/>
+<path d="M315 474q2-10 0-13" fill="none" stroke="#56352c" stroke-width="3"/>
+<path d="M315 435Q316 442 323 451Q328 459 321 465Q313 471 307 463Q303 455 310 446Z" fill="#ffcc7c"/>
+<path d="M315 449Q316 454 319 458Q320 465 314 465Q310 463 312 456Z" fill="#fff3c8"/>
+<path d="M221 224Q230 222 236 232Q242 237 239 254L215 266Q207 247 214 235Z" fill="url(#rand)" stroke="#50373a" stroke-width="4"/>
+<path d="M396 232Q407 223 415 231L420 253L403 263Q392 249 396 232Z" fill="url(#messing)" stroke="#50373a" stroke-width="4"/>
+<path d="M192 315Q208 285 232 270Q265 254 276 220Q311 208 344 219Q357 248 396 262Q426 277 447 306Q450 321 426 330Q365 350 289 342Q225 340 192 315Z" fill="url(#messing)" stroke="#51373a" stroke-width="5"/>
+<path d="M204 308Q222 283 258 270Q274 259 287 230Q308 224 327 226Q314 236 307 253Q275 280 248 287Q223 298 218 315Z" fill="#f3c488" opacity=".56"/>
+<path d="M323 227Q334 242 328 250Q337 266 367 278Q391 287 410 306Q423 309 433 306Q411 282 383 270Q355 259 341 225Z" fill="#664539" opacity=".59"/>
+<path d="M190 312Q222 334 292 337Q378 344 444 305Q453 315 448 326Q406 354 328 358Q241 359 195 335Q185 329 190 312Z" fill="url(#rand)" stroke="#51373a" stroke-width="4"/>
+<path d="M198 320Q229 336 273 340M290 343Q357 348 406 331M207 306Q228 282 254 275M267 265Q281 252 287 239" fill="none" stroke="#ffe0a4" stroke-width="2.6" opacity=".78"/>
+<path d="M223 339Q226 391 220 442Q217 477 229 525L249 535Q237 488 239 444Q244 387 244 346Z" fill="url(#rand)" stroke="#553c39" stroke-width="4"/>
+<path d="M365 352Q374 404 371 460Q368 507 359 540L381 534Q397 449 386 348Z" fill="url(#messing)" stroke="#553c39" stroke-width="4"/>
+<path d="M420 335Q429 392 424 451Q421 489 414 511L429 502Q448 428 435 330Z" fill="url(#rand)" stroke="#553c39" stroke-width="4"/>
+<path d="M228 351Q233 393 227 440M228 463Q228 491 237 516M373 362Q383 428 376 469M381 497l-5 24M432 347Q438 389 433 419" fill="none" stroke="#f0c992" stroke-width="2.7" opacity=".65"/>
+<path d="M218 511Q260 535 328 534Q396 535 434 498L447 525Q423 563 349 570Q263 575 208 543Z" fill="url(#messing)" stroke="#52383a" stroke-width="5"/>
+<path d="M208 537Q264 568 345 561Q422 554 446 523L452 543Q447 563 411 576Q367 594 305 589Q239 586 207 562Q202 555 208 537Z" fill="url(#rand)" stroke="#52383a" stroke-width="4"/>
+<path d="M215 544Q266 571 333 568Q398 569 438 545M219 522Q249 537 276 541M298 542Q341 545 379 534" fill="none" stroke="#edba7e" stroke-width="3" opacity=".76"/>
+<path d="M247 324l8-5 6 6 7-1m97-39 9 2 4 7m-144 68-3 16m149 96-3 9 3 6m-120 60 15 6m105-20 8-5 9 2" fill="none" stroke="#795244" stroke-width="2.3" opacity=".85"/>
+<path d="M252 339l3 1m36 7 3 1m93-8 3-1m-147 185 3 1m125 9 3-1m44-20 3-1" fill="none" stroke="#f3d09a" stroke-width="5"/>
+<path d="M248 377l4-11m-2 37 8-21m84 10 5 5m-88 95 5 3m142-75-3 18m-6 34-4 11" fill="none" stroke="#d3ddae" stroke-width="2" opacity=".35"/>
+</g>
+</svg>

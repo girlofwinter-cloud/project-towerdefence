@@ -3,9 +3,9 @@
 // state.effects ('ascend', 'storm', 'stormWarn', 'multiHit', 'shieldBreak'), Geschosse mit p.master, Markierung am Gegner.
 // Alle Teilchen (Funken, Flämmchen, Glanz, Spuren) teilen sich je Bild MASTER_FX.maxParticles.
 // Transparenz nur über globalAlpha innerhalb von save/restore.
-import { MASTER_FX as M, TILE, ENEMY_TYPES, ENEMY_STYLE, FIGURE_STYLE as S, isBoss, POISON_FX } from './config.js';
+import { MASTER_FX as M, TILE, TOWER_TYPES, ENEMY_TYPES, ENEMY_STYLE, FIGURE_STYLE as S, isBoss, POISON_FX } from './config.js';
 import { enemyFigure } from './figures.js';
-import { towerMuzzle, figurePoint, towerFootY, towerScaleOf } from './render-towers.js';
+import { towerMuzzle, figurePoint, towerFootY, towerScaleOf, branchOf } from './render-towers.js';
 import { enemyFootY } from './render-enemies.js';
 import { takeBudget, trailTail, hash01, shownLevel } from './tower-fx.js';
 import { fxBudget as budget, beginPoisonFx, drawHealBlocked, drawNetTorn, netTornAlpha } from './render-poison.js';
@@ -14,7 +14,7 @@ import { drawShieldBreak, shieldBreakAge, drawArmorBroken } from './render-shiel
 
 const TWO_PI = Math.PI * 2;
 const U = TILE / S.unit;
-const A = M.ascend, MS = M.multishot, ST = M.storm, SB = M.shieldBreak, BU = M.burn, IC = M.iceFloor, MK = M.mark, NT = M.net;
+const BF = M.branch, H = M.branch.hit, A = M.ascend, MS = M.multishot, ST = M.storm, SB = M.shieldBreak, BU = M.burn, IC = M.iceFloor, MK = M.mark, NT = M.net;
 const pt = [0, 0];
 const towerById = new Map();
 const enemyById = new Map();
@@ -23,6 +23,7 @@ const clamp01 = (v) => (v > 0 ? (v < 1 ? v : 1) : 0);
 const ageOf = (e) => (Number.isFinite(e.max - e.ttl) ? Math.max(0, e.max - e.ttl) : 0);
 const ok = (...v) => v.every(Number.isFinite);
 const P_BLOCK_ABOVE = POISON_FX.block.above;
+const P_DOSE_RING = POISON_FX.bubbles.r.length; // so viele Dosen zeigt der Bodenring; mehr (Pfad B) zeigen die Dosenpunkte
 // 4-Spitzen-Stern der Bauvorlage: Spitzen r, Innenpunkte 0,25 r auf den Diagonalen
 const star4 = (ctx, x, y, r) => starPath(ctx, x, y, r, r * 0.354, 4, -Math.PI / 2);
 
@@ -65,7 +66,7 @@ function enemyMetrics(e) {
 const inside = (e, g) => Math.hypot(e.x - g.x, e.y - g.y) <= g.r;
 // B-257: ein Flieger im Fangnetz gilt als Bodengegner (wie isFlying in game.js): Brand und Reif sichtbar
 const flying = (e) => ENEMY_TYPES[e.type]?.flying === true && !e.netted;
-const slowImmune = (e) => ENEMY_TYPES[e.type]?.slowImmune === true;
+const slowImmune = (e) => ENEMY_TYPES[e.type]?.slowImmune === true || e.frostproof === true;
 
 // ---------- Unter den Figuren ----------
 // Bodenflächen (Eis, Brand), Gewitter-Ankündigung, Rußfleck/Druckring des Einschlags, Bodenring des Aufstiegs, Reif.
@@ -111,6 +112,11 @@ export function drawMasterOver(ctx, state, reduced = false) {
     else if (e.kind === 'multiHit' && !reduced) drawMultiHit(ctx, e);
     else if (e.kind === 'ascend') drawAscend(ctx, e, reduced);
     else if (e.kind === 'healBlocked' || e.kind === 'netTorn') drawEnemyMark(ctx, e, reduced); // B-257
+    else if (e.kind === 'poisonCloud') drawPoisonCloud(ctx, e, reduced); // B-362 Pfad B
+    else if (e.kind === 'iceCount') { if (e.cage) drawIceCage(ctx, e, reduced); drawIceCount(ctx, e); }
+    else if (e.kind === 'knockRing') drawKnockRing(ctx, e, reduced);
+    else if (e.kind === 'pierceBeam') drawPierceBeam(ctx, e, reduced);
+    else if (e.kind === 'bolt' && e.branch === 'b') drawChainBolt(ctx, e, reduced);
   }
   for (const t of state.towers || []) if (t && t.type === 'arrow' && displayLevel(state, t) >= 3) drawNetCharge(ctx, t, time, reduced);
   drawAimBeams(ctx, state, reduced);
@@ -121,10 +127,12 @@ export function drawMasterOver(ctx, state, reduced = false) {
     if (!flying(e)) for (const g of grounds) if (g && g.kind === 'fire' && inside(e, g)) { burning = true; break; }
     const marked = time < (e.markedUntil || 0);
     const broken = time < (e.armorBrokenUntil || 0); // B-258 Rüstung gebrochen
-    if (!burning && !marked && !broken) continue;
+    const doses = e.poisonCap > P_DOSE_RING && e.poisonStacks > 0 && time < (e.poisonUntil || 0) ? Math.min(e.poisonStacks, H.poison.dots) : 0; // B-362: Pfad B bis 5 Dosen
+    if (!burning && !marked && !broken && !doses) continue;
     const m = enemyMetrics(e);
     if (!m) continue;
     const above = marked ? MK.arrow[1] + MK.arrowGap : 0;
+    if (doses) drawPoisonDots(ctx, e.x, m.bar - H.poison.dotAbove - above, doses);
     if (marked) drawMark(ctx, e, m, time, reduced);
     if (burning && takeBudget(budget, 1)) drawEnemyFlame(ctx, e.x, m.bar - BU.enemyFlame - above, time, reduced, e.id || 0);
     if (broken) drawArmorBroken(ctx, e.x + (burning ? SB.armorMark.size[0] : 0), m.bar - SB.armorMark.lift - above, e.armorBrokenUntil - time, reduced);
@@ -161,6 +169,12 @@ export function drawMasterTrails(ctx, state, reduced = false) {
       line(ctx, tail[0], tail[1], p.x, p.y, MS.ink, w + 1);
       if (!p.side && !reduced) line(ctx, tail[0], tail[1], p.x, p.y, MS.glow, MS.w[1]);
       line(ctx, tail[0], tail[1], p.x, p.y, p.side ? MS.side : MS.main, w);
+    } else if (p.poison && branchOf(t) === 'b') { // B-362: grüne Spur des Giftmeisters von der Ballista-Spitze
+      towerMuzzle(t, 3, pt); // eigene Figur Pfad B: Spitze des Giftturms
+      const tail = trailTail(pt[0], pt[1], p.x, p.y, p.tx, p.ty, MS.trailShare, MS.trailMin);
+      if (!tail) continue;
+      line(ctx, tail[0], tail[1], p.x, p.y, MS.ink, H.poison.trail.inkW);
+      line(ctx, tail[0], tail[1], p.x, p.y, S.branch.colors.arrow, H.poison.trail.w);
     } else if (p.master.markDuration) {
       towerMuzzle(t, 3, pt);
       // B-259: roter Laser (Schein, kräftig rot, heller Kern)
@@ -551,7 +565,7 @@ function drawNetCharge(ctx, t, time, reduced) {
   const raw = Math.floor(t.netCharge);
   const n = raw > 0 ? Math.min(C.dots, raw) : 0;
   const ready = n >= C.dots;
-  const k = towerScaleOf(t.type, 3);
+  const k = towerScaleOf(t.type, 3, branchOf(t, 3) === 'b' ? 'b' : null);
   ctx.save();
   if (ready) {
     figurePoint(t, 3, C.glowAt[0], C.glowAt[1], pt);
@@ -669,6 +683,8 @@ function drawMark(ctx, e, m, time, reduced) {
 }
 
 // ---------- Aufstieg (Lichtsäule) ----------
+// B-362: Pfadfarbe des Aufstiegs (nur Pfad B eines Turms mit Verzweigung); sonst null = heutiges Gold
+const ascendColor = (t, e) => (e.branch === 'b' ? S.branch.colors[t.type] || null : null);
 function drawAscendRing(ctx, e) {
   const t = towerById.get(e.towerId);
   if (!t) return;
@@ -679,7 +695,7 @@ function drawAscendRing(ctx, e) {
   const foot = towerFootY(t);
   ctx.save();
   ctx.globalAlpha = 1 - u;
-  ctx.strokeStyle = A.ringColor;
+  ctx.strokeStyle = ascendColor(t, e) || A.ringColor;
   ctx.lineWidth = A.ringW;
   ctx.beginPath();
   ctx.ellipse(t.x, foot, A.width * TILE * k, A.width * TILE * k * A.ringFlat, 0, 0, TWO_PI);
@@ -699,7 +715,8 @@ function drawAscend(ctx, e, reduced) {
     if (grow > 0 && fade > 0) {
       const w = A.width * TILE;
       const g = ctx.createLinearGradient(0, foot, 0, top);
-      g.addColorStop(0, A.colors[0]);
+      const bc = ascendColor(t, e);
+      g.addColorStop(0, bc || A.colors[0]);
       g.addColorStop(0.5, A.colors[1]);
       g.addColorStop(1, A.colors[2]);
       ctx.globalAlpha = fade * 0.85;
@@ -710,7 +727,37 @@ function drawAscend(ctx, e, reduced) {
       const cw = A.core * TILE;
       ctx.fillRect(t.x - cw / 2, top, cw, foot - top);
     }
-    // Funkensterne steigen versetzt
+    // Funkensterne steigen versetzt (Pfad B: eigene Teilchenform je Turm)
+    if (ascendColor(t, e)) drawBranchBurst(ctx, e, t, age, foot);
+    else if (e.branch === 'a' && TOWER_TYPES[t.type]?.branches) drawBranchBurstA(ctx, t, age, foot);
+    else drawAscendSparks(ctx, t, age, foot);
+  }
+  if (age < A.textLife) {
+    figurePoint(t, 3, 40, 0, pt);
+    const u = age / A.textLife;
+    const y = pt[1] - A.textLift * TILE + (reduced ? 0 : A.textRise * (1 - Math.min(1, u * 3)));
+    ctx.globalAlpha = u < 0.7 ? 1 : 1 - (u - 0.7) / 0.3;
+    ctx.font = A.font;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = A.textInk;
+    ctx.strokeStyle = M.ink;
+    const txt = ascendText(t, e);
+    ctx.strokeText(txt, t.x, Math.max(18, y));
+    ctx.fillStyle = ascendColor(t, e) || A.ringColor;
+    ctx.fillText(txt, t.x, Math.max(18, y));
+  }
+  ctx.restore();
+}
+// Text des Aufstiegs: Pfadname (B-362) statt "Stufe 3!"
+function ascendText(t, e) {
+  const def = TOWER_TYPES[t.type];
+  const m = def?.branches ? (e.branch === 'b' ? def.branches.b : def.master) : null;
+  return m ? BF.text(m.name) : A.text;
+}
+function drawAscendSparks(ctx, t, age, foot) {
+  {
     const n = takeBudget(budget, A.sparks);
     ctx.fillStyle = A.ringColor;
     ctx.strokeStyle = M.ink;
@@ -725,20 +772,390 @@ function drawAscend(ctx, e, reduced) {
       ctx.stroke();
     }
   }
-  if (age < A.textLife) {
-    figurePoint(t, 3, 40, 0, pt);
-    const u = age / A.textLife;
-    const y = pt[1] - A.textLift * TILE + (reduced ? 0 : A.textRise * (1 - Math.min(1, u * 3)));
-    ctx.globalAlpha = u < 0.7 ? 1 : 1 - (u - 0.7) / 0.3;
-    ctx.font = A.font;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
+}
+
+// Pfad A: je Turm eigene Aufstiegs-Teilchen in goldener Linie (Säule und Ring bleiben Gold); Menge zählt gegen maxParticles
+function drawBranchBurstA(ctx, t, age, foot) {
+  const AA = BF.a, ink = M.ink;
+  const n = takeBudget(budget, AA.particles[t.type] || 0);
+  ctx.lineWidth = 2;
+  ctx.lineJoin = 'round';
+  ctx.lineCap = 'round';
+  ctx.strokeStyle = ink;
+  const fade = (u) => (u < 0.6 ? 1 : 1 - (u - 0.6) / 0.4);
+  if (t.type === 'arrow') { // Fangnetz spannt sich am Boden, goldene Pfeile/Federn steigen, Krone funkelt
+    const c = AA.arrow, u = clamp01(age / c.life), k = Math.min(1, u * 3);
+    ctx.globalAlpha = fade(u);
+    ctx.strokeStyle = c.rope;
+    for (let r = 1; r <= c.netRings; r++) { ctx.beginPath(); ctx.ellipse(t.x, foot, c.netRx * k * r / c.netRings, c.netRx * k * r / c.netRings * A.ringFlat, 0, 0, TWO_PI); ctx.stroke(); }
+    for (let i = 0; i < c.netSpokes; i++) { const a = (i / c.netSpokes) * Math.PI; line(ctx, t.x - Math.cos(a) * c.netRx * k, foot - Math.sin(a) * c.netRx * k * A.ringFlat, t.x + Math.cos(a) * c.netRx * k, foot + Math.sin(a) * c.netRx * k * A.ringFlat, c.rope, 1.5); }
+    ctx.strokeStyle = ink;
+    for (let i = 0; i < n; i++) {
+      const v = (age - i * 0.09) / c.life;
+      if (v < 0 || v > 1) continue;
+      const x = t.x + (i - (n - 1) / 2) * 12, y = foot - v * c.rise;
+      ctx.globalAlpha = 1 - v;
+      ctx.fillStyle = i % 2 ? c.feather : c.crown;
+      ctx.beginPath(); ctx.moveTo(x, y - 8); ctx.lineTo(x + 3.5, y); ctx.lineTo(x, y + 8); ctx.lineTo(x - 3.5, y); ctx.closePath(); ctx.fill(); ctx.stroke();
+    }
+    const tw = 0.5 + 0.5 * Math.sin(age * 14);
+    ctx.globalAlpha = fade(u) * tw; ctx.fillStyle = c.crown;
+    ctx.beginPath(); star4(ctx, t.x, foot - c.crownAt, 7); ctx.fill(); ctx.stroke();
+  } else if (t.type === 'cannon') { // brennender Boden, aufsteigende Flammen/Funken, Rauchring
+    const c = AA.cannon, u = clamp01(age / c.life);
+    ctx.globalAlpha = 0.6 * fade(u);
+    ctx.fillStyle = c.flame;
+    ctx.beginPath(); ctx.ellipse(t.x, foot, c.glowRx, c.glowRx * A.ringFlat, 0, 0, TWO_PI); ctx.fill();
+    ctx.globalAlpha = 0.7 * (1 - u); ctx.strokeStyle = c.smoke; ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.ellipse(t.x, foot, c.smokeRx * Math.min(1, u * 1.6), c.smokeRx * Math.min(1, u * 1.6) * A.ringFlat, 0, 0, TWO_PI); ctx.stroke();
+    ctx.strokeStyle = ink; ctx.lineWidth = 1.5;
+    for (let i = 0; i < n; i++) {
+      const v = (age - i * 0.06) / c.life;
+      if (v < 0 || v > 1) continue;
+      const x = t.x + (i - (n - 1) / 2) * 10 + Math.sin(age * 12 + i) * 2, h = c.flameH * (1 - v * 0.5);
+      ctx.globalAlpha = 1 - v;
+      if (i % 2) { ctx.fillStyle = c.ember; ctx.beginPath(); star4(ctx, x, foot - v * c.rise, 3.5); ctx.fill(); ctx.stroke(); } else {
+        ctx.fillStyle = c.flame; ctx.beginPath(); ctx.moveTo(x - 5, foot - 2); ctx.quadraticCurveTo(x - 3, foot - h * 0.6 - v * 20, x, foot - h - v * 20); ctx.quadraticCurveTo(x + 3, foot - h * 0.6, x + 5, foot - 2); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = c.core; ctx.beginPath(); ctx.arc(x, foot - 5 - v * 8, 2.2, 0, TWO_PI); ctx.fill();
+      }
+    }
+  } else if (t.type === 'frost') { // Eisfläche breitet sich aus, Kristalle sprießen, Flocken fallen
+    const c = AA.frost, u = clamp01(age / c.life), k = Math.min(1, age / 0.4);
+    ctx.globalAlpha = 0.75 * fade(u);
+    ctx.fillStyle = c.white; ctx.strokeStyle = c.edge; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.ellipse(t.x, foot, c.floorRx * k, c.floorRx * k * A.ringFlat, 0, 0, TWO_PI); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = ink; ctx.lineWidth = 1.5;
+    const shards = Math.ceil(n / 2);
+    for (let i = 0; i < shards; i++) {
+      const a = -Math.PI * (0.1 + 0.8 * (i / Math.max(1, shards - 1))), h = (c.shard[0] + (c.shard[1] - c.shard[0]) * hash01(i, t.x)) * k;
+      const x = t.x + Math.cos(a) * c.floorRx * 0.6 * k, y = foot + Math.sin(a) * c.floorRx * 0.2;
+      ctx.globalAlpha = fade(u); ctx.fillStyle = c.ice;
+      ctx.beginPath(); ctx.moveTo(x - 4, y); ctx.lineTo(x, y - h); ctx.lineTo(x + 4, y); ctx.closePath(); ctx.fill(); ctx.stroke();
+    }
+    ctx.fillStyle = c.white;
+    for (let i = shards; i < n; i++) {
+      const v = (age - (i - shards) * 0.1) / c.life;
+      if (v < 0 || v > 1) continue;
+      ctx.globalAlpha = 1 - v;
+      ctx.beginPath(); star4(ctx, t.x + (hash01(i, t.y) - 0.5) * 70 + Math.sin(age * 4 + i) * 4, foot - 60 + v * c.fall, c.flakeR); ctx.fill(); ctx.stroke();
+    }
+  } else if (t.type === 'sniper') { // Fadenkreuz-Auge blinkt, Markierungsring, Falkenfedern
+    const c = AA.sniper, u = clamp01(age / c.life), cy = foot - TILE * 1.1;
+    const blink = Math.floor(age * 8) % 2 === 0 ? 1 : 0.45;
+    ctx.globalAlpha = fade(u) * blink; ctx.strokeStyle = c.ring; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.arc(t.x, cy, c.reticleR, 0, TWO_PI); ctx.stroke();
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) line(ctx, t.x + dx * (c.reticleR - c.tick), cy + dy * (c.reticleR - c.tick), t.x + dx * (c.reticleR + c.tick), cy + dy * (c.reticleR + c.tick), c.ring, 2.5);
+    ctx.fillStyle = c.mark; ctx.beginPath(); ctx.arc(t.x, cy, 3, 0, TWO_PI); ctx.fill();
+    ctx.globalAlpha = 1 - u; ctx.strokeStyle = c.mark; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.ellipse(t.x, foot, c.ringR * (0.4 + u), c.ringR * (0.4 + u) * A.ringFlat, 0, 0, TWO_PI); ctx.stroke();
+    ctx.strokeStyle = ink; ctx.lineWidth = 1.5; ctx.fillStyle = c.feather;
+    for (let i = 0; i < n; i++) {
+      const v = (age - i * 0.1) / c.life;
+      if (v < 0 || v > 1) continue;
+      const x = t.x + (i - (n - 1) / 2) * 16 + v * 10 * (i % 2 ? 1 : -1), y = cy - 20 + v * c.drift;
+      ctx.globalAlpha = 1 - v;
+      ctx.beginPath(); ctx.ellipse(x, y, 3, 8, 0.6 * (i % 2 ? 1 : -1) + v * 2, 0, TWO_PI); ctx.fill(); ctx.stroke();
+    }
+  } else if (t.type === 'lightning') { // Gewitterwolke über dem Turm, Blitze schlagen ein, Funken
+    const c = AA.lightning, u = clamp01(age / c.life), cy = foot - c.cloudLift;
+    ctx.globalAlpha = fade(u); ctx.fillStyle = c.cloud; ctx.lineWidth = 2;
+    for (const [dx, dy, r] of [[-18, 0, 13], [0, -6, 17], [18, 0, 12]]) { ctx.beginPath(); ctx.arc(t.x + dx, cy + dy, r, 0, TWO_PI); ctx.fill(); ctx.stroke(); }
+    const seed = Math.floor(age * 20);
+    for (let b = 0; b < Math.min(2, n); b++) {
+      const bx = t.x + (b ? 14 : -14);
+      const path = () => { ctx.beginPath(); ctx.moveTo(bx, cy + 10); for (let k = 1; k <= c.kinks; k++) ctx.lineTo(bx + (k % 2 ? 1 : -1) * c.amp * hash01(k, b + seed), cy + 10 + (c.boltLen * k) / c.kinks); };
+      ctx.globalAlpha = (0.5 + 0.5 * hash01(seed, b)) * (1 - u);
+      ctx.strokeStyle = ink; ctx.lineWidth = 5; path(); ctx.stroke();
+      ctx.strokeStyle = c.bolt; ctx.lineWidth = 2.5; path(); ctx.stroke();
+    }
+    ctx.fillStyle = c.spark; ctx.strokeStyle = ink; ctx.lineWidth = 1.5;
+    for (let i = 0; i < n; i++) {
+      const v = (age - 0.1 - i * 0.12) / c.life;
+      if (v < 0 || v > 1) continue;
+      ctx.globalAlpha = 1 - v;
+      ctx.beginPath(); star4(ctx, t.x + (i - 1) * 18, foot - 10 - v * 40, 4.5); ctx.fill(); ctx.stroke();
+    }
+  }
+  ctx.lineCap = 'butt';
+}
+
+// B-362: Teilchen des Pfad-B-Aufstiegs, je Turm eigene Form (Tuerme-Pfadmerkmal.md); Menge zählt gegen maxParticles
+function drawBranchBurst(ctx, e, t, age, foot) {
+  const col = ascendColor(t, e);
+  const n = takeBudget(budget, BF.particles[t.type] || 0);
+  const ink = M.ink;
+  ctx.lineWidth = 2;
+  ctx.lineJoin = 'round';
+  ctx.strokeStyle = ink;
+  ctx.fillStyle = col;
+  if (t.type === 'arrow') { // Giftdrop steigen, Pfütze am Boden
+    const c = BF.arrow, u0 = clamp01(age / c.life);
+    ctx.globalAlpha = 0.55 * (1 - u0);
+    ctx.beginPath(); ctx.ellipse(t.x, foot, c.puddleRx * Math.min(1, u0 * 3), c.puddleRx * Math.min(1, u0 * 3) * A.ringFlat, 0, 0, TWO_PI); ctx.fill();
+    for (let i = 0; i < n; i++) {
+      const u = (age - i * 0.08) / c.life;
+      if (u < 0 || u > 1) continue;
+      ctx.globalAlpha = 1 - u;
+      ctx.beginPath(); ctx.arc(t.x + (i - (n - 1) / 2) * 9, foot - u * c.rise, c.r * (1 - u * 0.4), 0, TWO_PI); ctx.fill(); ctx.stroke();
+    }
+  } else if (t.type === 'cannon') { // Eisensplitter fliegen, Staubring
+    const c = BF.cannon, u0 = clamp01(age / c.life);
+    ctx.globalAlpha = 0.6 * (1 - u0);
+    ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.ellipse(t.x, foot, c.dustRx * u0, c.dustRx * u0 * A.ringFlat, 0, 0, TWO_PI); ctx.stroke();
+    ctx.lineWidth = 2;
+    for (let i = 0; i < n; i++) {
+      const u = age / c.life;
+      if (u > 1) break;
+      const a = -Math.PI * (0.15 + 0.7 * (i / Math.max(1, n - 1)));
+      const d = (c.dist[0] + (c.dist[1] - c.dist[0]) * hash01(i, t.x)) * Math.min(1, u * 2.2);
+      ctx.globalAlpha = 1 - u;
+      ctx.save(); ctx.translate(t.x + Math.cos(a) * d, foot - 10 + Math.sin(a) * d); ctx.rotate(u * 5 + i);
+      ctx.beginPath(); ctx.rect(-c.w / 2, -c.h / 2, c.w, c.h); ctx.fill(); ctx.stroke(); ctx.restore();
+    }
+  } else if (t.type === 'frost') { // Eisspitzen wachsen aus dem Boden
+    const c = BF.frost;
+    for (let i = 0; i < n; i++) {
+      const u = age / c.life;
+      if (u > 1) break;
+      const h = (c.h[0] + (c.h[1] - c.h[0]) * hash01(i, t.y)) * clamp01((age - i * 0.04) / c.grow);
+      const x = t.x + (i - (n - 1) / 2) * 11, y = foot - 2 + (i % 2) * 4;
+      ctx.globalAlpha = u < 0.6 ? 1 : 1 - (u - 0.6) / 0.4;
+      ctx.beginPath(); ctx.moveTo(x - c.w / 2, y); ctx.lineTo(x, y - h); ctx.lineTo(x + c.w / 2, y); ctx.closePath(); ctx.fill(); ctx.stroke();
+    }
+  } else if (t.type === 'sniper') { // Strahl quer durch das Feld, Ringe
+    const c = BF.sniper, by = foot - TILE * 0.8;
+    const u = clamp01(age / c.beamLife), len = c.beamLen * u;
+    ctx.globalAlpha = 1 - u * u;
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = ink; ctx.lineWidth = c.beamW + 3;
+    ctx.beginPath(); ctx.moveTo(t.x - len / 2, by); ctx.lineTo(t.x + len / 2, by); ctx.stroke();
+    ctx.strokeStyle = col; ctx.lineWidth = c.beamW;
+    ctx.beginPath(); ctx.moveTo(t.x - len / 2, by); ctx.lineTo(t.x + len / 2, by); ctx.stroke();
+    ctx.lineWidth = 2.5;
+    for (let i = 0; i < n; i++) {
+      const v = (age - i * 0.1) / c.ringLife;
+      if (v < 0 || v > 1) continue;
+      ctx.globalAlpha = 1 - v;
+      ctx.beginPath(); ctx.ellipse(t.x, by, c.ringR * (1 + v * 2), c.ringR * (1 + v * 2) * 0.5, 0, 0, TWO_PI); ctx.stroke();
+    }
+  } else if (t.type === 'lightning') { // zwei Zickzack-Ketten um den Turm, Sterne an den Knoten
+    const c = BF.lightning, u = age / c.life;
+    if (u <= 1) {
+      const cy = foot - TILE * 1.1;
+      ctx.globalAlpha = (0.5 + 0.5 * hash01(Math.floor(age * 30), t.x)) * (1 - u);
+      ctx.lineCap = 'round';
+      for (let ch = 0; ch < n; ch++) {
+        const path = () => {
+          ctx.beginPath();
+          for (let k = 0; k <= c.kinks; k++) {
+            const a = (k / c.kinks) * Math.PI * (ch ? 1 : -1) + Math.PI * 0.05;
+            const r = c.reach + (k % 2 ? c.amp : -c.amp) * (0.6 + hash01(k, ch + Math.floor(age * 30)));
+            const px = t.x + Math.cos(a) * r, py = cy + Math.sin(a) * r * 0.9;
+            if (k) ctx.lineTo(px, py); else ctx.moveTo(px, py);
+          }
+        };
+        ctx.strokeStyle = ink; ctx.lineWidth = 5; path(); ctx.stroke();
+        ctx.strokeStyle = col; ctx.lineWidth = 2.5; path(); ctx.stroke();
+      }
+      ctx.fillStyle = '#fff6a8';
+      for (let k = 0; k < 3; k++) { ctx.lineWidth = 1.5; ctx.strokeStyle = ink; ctx.beginPath(); star4(ctx, t.x + (k - 1) * c.reach * 0.9, cy - Math.abs(k - 1) * 12, c.starR); ctx.fill(); ctx.stroke(); }
+    }
+  }
+  ctx.lineCap = 'butt';
+}
+
+// ---------- B-362: Schuss/Treffer-Spuren Pfad B (Tuerme-Pfadmerkmal.md, pfad-motion.json "treffer") ----------
+// Dosenpunkte über dem Lebensbalken: bis 5 Kreise, gefüllt je Dosis
+function drawPoisonDots(ctx, x, y, n) {
+  const c = H.poison;
+  if (!ok(x, y)) return;
+  ctx.save();
+  ctx.strokeStyle = M.ink;
+  ctx.lineWidth = c.dotInkW;
+  for (let i = 0; i < c.dots; i++) {
+    const px = x + (i - (c.dots - 1) / 2) * c.dotGap;
+    ctx.beginPath();
+    ctx.arc(px, y, c.dotR, 0, TWO_PI);
+    ctx.fillStyle = S.branch.colors.arrow;
+    ctx.globalAlpha = i < n ? 1 : 0.25;
+    ctx.fill();
+    ctx.globalAlpha = 1;
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+// Giftwolke: vier Kreise wachsen, steigen leicht und verblassen
+function drawPoisonCloud(ctx, e, reduced) {
+  if (!ok(e.x, e.y)) return;
+  const c = H.poison, u = clamp01(ageOf(e) / c.life);
+  const n = takeBudget(budget, c.puffs.length);
+  ctx.save();
+  ctx.fillStyle = S.branch.colors.arrow;
+  ctx.strokeStyle = M.ink;
+  ctx.lineWidth = 1.5;
+  ctx.globalAlpha = c.alpha * (1 - u);
+  for (let i = 0; i < n; i++) {
+    const [dx, dy, r] = c.puffs[i];
+    const g = reduced ? 1 : 0.5 + 0.5 * clamp01(u / c.grow);
+    ctx.beginPath();
+    ctx.arc(e.x + dx, e.y + dy - (reduced ? 0 : u * 8), r * g, 0, TWO_PI);
+    ctx.fill();
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+// Eiskäfig: fünf Spitzen vor dem Ziel, wachsen in kurzer Zeit, verschwinden mit dem Einfrieren
+function drawIceCage(ctx, e, reduced) {
+  if (!ok(e.x, e.y)) return;
+  const c = H.cage, age = ageOf(e), u = clamp01(age / e.max);
+  const foot = e.y + S.enemyFoot * U;
+  ctx.save();
+  ctx.fillStyle = '#bfeaf8';
+  ctx.strokeStyle = M.ink;
+  ctx.lineWidth = c.inkW;
+  ctx.lineJoin = 'round';
+  ctx.globalAlpha = u < 0.85 ? 1 : 1 - (u - 0.85) / 0.15;
+  for (let i = 0; i < c.spikes; i++) {
+    const h = (c.h[0] + (c.h[1] - c.h[0]) * hash01(i, 7)) * (reduced ? 1 : clamp01((age - i * 0.03) / c.grow));
+    const x = e.x + (i - (c.spikes - 1) / 2) * (c.w + 3), y = foot + (i % 2 ? 3 : -2);
+    ctx.beginPath();
+    ctx.moveTo(x - c.w / 2, y);
+    ctx.lineTo(x + (i - 2) * 1.2, y - h);
+    ctx.lineTo(x + c.w / 2, y);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+// Zähl-Rauten über dem Ziel: gefüllt = Treffer seit dem letzten Einfrieren
+function drawIceCount(ctx, e) {
+  if (!ok(e.x, e.y)) return;
+  const c = H.cage, u = clamp01(ageOf(e) / e.max);
+  ctx.save();
+  ctx.strokeStyle = M.ink;
+  ctx.lineWidth = c.inkW;
+  ctx.lineJoin = 'round';
+  ctx.globalAlpha = u < 0.7 ? 1 : 1 - (u - 0.7) / 0.3;
+  for (let i = 0; i < e.of; i++) {
+    const x = e.x + (i - (e.of - 1) / 2) * c.diamondGap, y = e.y - c.diamondLift, r = c.diamondR;
+    ctx.beginPath();
+    ctx.moveTo(x, y - r); ctx.lineTo(x + r * 0.75, y); ctx.lineTo(x, y + r); ctx.lineTo(x - r * 0.75, y); ctx.closePath();
+    ctx.fillStyle = S.branch.colors.frost;
+    ctx.save();
+    ctx.globalAlpha *= i < e.n ? 1 : 0.3;
+    ctx.fill();
+    ctx.restore();
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+// Stoßring der Belagerungskanone am Einschlag, zwei Pfeilspitzen in Stoßrichtung
+function drawKnockRing(ctx, e, reduced) {
+  if (!ok(e.x, e.y, e.toX, e.toY)) return;
+  const c = H.knock, u = clamp01(ageOf(e) / c.life);
+  const foot = e.y + S.enemyFoot * U;
+  ctx.save();
+  ctx.globalAlpha = 1 - u;
+  const k = reduced ? 1 : 0.4 + 0.6 * clamp01(u / c.fade);
+  ctx.beginPath();
+  ctx.ellipse(e.x, foot, c.rx * k, c.ry * k, 0, 0, TWO_PI);
+  ctx.strokeStyle = M.ink;
+  ctx.lineWidth = c.inkW;
+  ctx.stroke();
+  ctx.strokeStyle = S.branch.colors.cannon;
+  ctx.lineWidth = c.ringW;
+  ctx.stroke();
+  const dx = e.toX - e.x, dy = e.toY - e.y, len = Math.hypot(dx, dy);
+  if (len > 1 && u < c.fade) {
+    const ux = dx / len, uy = dy / len, a = c.chevron / 2;
+    ctx.globalAlpha = 1 - u / c.fade;
+    ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
-    ctx.lineWidth = A.textInk;
+    for (const col of [[M.ink, c.chevronW + 2], [S.branch.colors.cannon, c.chevronW]]) {
+      ctx.strokeStyle = col[0];
+      ctx.lineWidth = col[1];
+      for (let i = 0; i < 2; i++) {
+        const cx = e.x + ux * (c.chevronGap * (i + 1) + (reduced ? 0 : u * 18)), cy = e.y + uy * (c.chevronGap * (i + 1) + (reduced ? 0 : u * 18));
+        ctx.beginPath();
+        ctx.moveTo(cx - ux * a - uy * a, cy - uy * a + ux * a);
+        ctx.lineTo(cx, cy);
+        ctx.lineTo(cx - ux * a + uy * a, cy - uy * a - ux * a);
+        ctx.stroke();
+      }
+    }
+  }
+  ctx.restore();
+}
+// Laser: Strahl vom Turm bis ans Linienende, Ring je Treffer (versetzt)
+function drawPierceBeam(ctx, e, reduced) {
+  const t = towerById.get(e.towerId);
+  if (!t || !ok(e.x, e.y, e.endX, e.endY)) return;
+  const c = H.pierce, age = ageOf(e);
+  const col = S.branch.colors.sniper;
+  ctx.save();
+  if (age < c.beamLife) {
+    towerMuzzle(t, 3, pt);
+    const x1 = e.endX + e.dirX * c.ext, y1 = e.endY + e.dirY * c.ext;
+    ctx.globalAlpha = 1 - (reduced ? 0 : (age / c.beamLife) * 0.6);
+    ctx.lineCap = 'round';
+    for (const [color, w] of [[M.ink, c.inkW], [col, c.beamW], [c.core, c.coreW]]) line(ctx, pt[0], pt[1], x1, y1, color, w);
+  }
+  const n = takeBudget(budget, e.hits.length);
+  for (let i = 0; i < n; i++) {
+    const v = (age - i * c.ringStagger) / c.ringLife;
+    if (v < 0 || v > 1) continue;
+    const r = c.ringR * (reduced ? 1 : 0.5 + v * 0.8);
+    ctx.globalAlpha = 1 - v;
+    ctx.beginPath();
+    ctx.arc(e.hits[i].x, e.hits[i].y, r, 0, TWO_PI);
     ctx.strokeStyle = M.ink;
-    ctx.strokeText(A.text, t.x, Math.max(18, y));
-    ctx.fillStyle = A.ringColor;
-    ctx.fillText(A.text, t.x, Math.max(18, y));
+    ctx.lineWidth = c.ringW + 2.5;
+    ctx.stroke();
+    ctx.strokeStyle = col;
+    ctx.lineWidth = c.ringW;
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+// Kettenblitz: weiße Zickzackkette mit rosa Schein über alle Ziele, Stern je Knoten
+function drawChainBolt(ctx, e, reduced) {
+  const pts = e.points;
+  if (!Array.isArray(pts) || pts.length < 2) return;
+  const c = H.chain, a = clamp01(e.ttl / e.max / c.hold); // bleibt voll sichtbar, blendet erst am Ende aus
+  const step = reduced ? 0 : Math.floor((e.ttl || 0) * c.flicker);
+  ctx.save();
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.globalAlpha = a;
+  const path = () => {
+    ctx.beginPath();
+    for (let i = 1; i < pts.length; i++) {
+      const p = pts[i - 1], q = pts[i];
+      if (!ok(p.x, p.y, q.x, q.y)) continue;
+      const dx = q.x - p.x, dy = q.y - p.y, len = Math.hypot(dx, dy) || 1;
+      ctx.moveTo(p.x, p.y);
+      for (let k = 1; k < c.kinks; k++) {
+        const off = (k % 2 ? 1 : -1) * c.amp * (0.5 + 0.5 * hash01(i * 7 + k, step));
+        ctx.lineTo(p.x + (dx * k) / c.kinks - (dy / len) * off, p.y + (dy * k) / c.kinks + (dx / len) * off);
+      }
+      ctx.lineTo(q.x, q.y);
+    }
+  };
+  path(); ctx.strokeStyle = c.glow; ctx.lineWidth = c.inkW + 4; ctx.globalAlpha = a * c.glowAlpha; ctx.stroke();
+  ctx.globalAlpha = a;
+  path(); ctx.strokeStyle = M.ink; ctx.lineWidth = c.inkW; ctx.stroke();
+  path(); ctx.strokeStyle = c.color; ctx.lineWidth = c.w; ctx.stroke();
+  ctx.fillStyle = c.node;
+  ctx.lineWidth = c.nodeInkW;
+  const n = takeBudget(budget, pts.length - 1);
+  for (let i = 1; i <= n; i++) {
+    if (!ok(pts[i].x, pts[i].y)) continue;
+    ctx.beginPath();
+    star4(ctx, pts[i].x, pts[i].y, c.starR);
+    ctx.fill();
+    ctx.stroke();
   }
   ctx.restore();
 }

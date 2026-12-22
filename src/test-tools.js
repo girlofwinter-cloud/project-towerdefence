@@ -1,6 +1,6 @@
 // Werkzeuge der Testseite: reine Logik ohne DOM, verändern nur den Spielzustand.
 // Nicht für das normale Spiel gedacht; die Testseite (src/test-page.js) ruft sie auf.
-import { MAX_WAVES, maxWavesFor, TEST_TOOLS, waveFor, waveBonus, hordeSupply } from './config.js';
+import { MAX_WAVES, maxWavesFor, TEST_TOOLS, waveFor, waveBonus, hordeSupply, WORLD_ROUTE } from './config.js';
 import { maxLives, createGame, spawnEnemy } from './game.js';
 
 // Gewünschte Welle auf 1..max (letzte Welle des Spiels) begrenzen (ungültige Eingaben ergeben Welle 1).
@@ -36,13 +36,13 @@ export function prepareWave(state, n) {
 // (Nekromantin, Friedhof, Totengräber) und Frühstart-Boni zählen nicht mit, der Wert ist also eher etwas knapp.
 export function waveGold(state, n) {
   const wave = clampWave(n, maxWavesFor(state.mapId, state.mode));
-  const scratch = createGame({ mapId: state.mapId, mode: state.mode, seed: state.seed ?? state.hordeSeed });
+  const scratch = createGame({ mapId: state.mapId, mode: state.mode, curse: !!state.curse, seed: state.seed ?? state.hordeSeed });
   let gold = scratch.gold;
   for (let w = 1; w < wave; w++) {
     for (const e of waveFor(w, scratch.mapId, scratch.modifiers, scratch.hordeSeed)) gold += spawnEnemy(scratch, e.type, w, null, e.elite ?? null).reward;
     scratch.enemies = [];
     gold += waveBonus(w);
-    if (scratch.mode !== 'endless') gold += hordeSupply(w + 1, scratch.mapId); // B-317
+    gold += hordeSupply(w + 1, scratch.mapId); // B-317
   }
   return gold;
 }
@@ -69,4 +69,26 @@ export function forceEnd(state, status) {
   state.autoWaveIn = null; // B-121: kein Countdown nach Spielende
   state.status = status;
   return true;
+}
+
+// B-383: Weltzustände für die Testseite. Liefert die Siege je Karte und die Ansicht, die danach geöffnet wird.
+// preview = Welten-Ebene im Zustand "Akt 3 entdeckt". Die Knöpfe nutzen den echten Stand, nicht "alles offen".
+export const WORLD_PRESETS = [
+  { id: 'leer', label: 'Nichts gewonnen' },
+  { id: 'zwischen', label: 'Zwischenstand' },
+  { id: 'fertig', label: 'Alles geschafft' },
+  { id: 'entdeckt', label: 'Akt 3 entdeckt' },
+];
+
+export function worldPreset(id) {
+  const route = WORLD_ROUTE.filter(({ type }) => type === 'route').map(({ map }) => map);
+  const all = WORLD_ROUTE.map(({ map }) => map);
+  const won = (ids) => Object.fromEntries(ids.map((m) => [m, { bestWave: maxWavesFor(m), stars: 1 }]));
+  switch (id) {
+    case 'leer': return { maps: {}, preview: false, view: 'insel' };
+    case 'zwischen': return { maps: won(route.slice(0, Math.max(1, Math.ceil(route.length / 2)))), preview: false, view: 'insel' };
+    case 'fertig': return { maps: won(route), preview: false, view: 'insel' };
+    case 'entdeckt': return { maps: won(all), preview: true, view: 'welten' };
+    default: return null;
+  }
 }
