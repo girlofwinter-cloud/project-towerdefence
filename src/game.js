@@ -1,7 +1,7 @@
 // Spiel-Logik: kompletter Zustand + update(). Kein DOM, kein Canvas -> in Node testbar.
 import {
   TILE, COLS, ROWS, START_GOLD, START_LIVES, maxWavesFor, SELL_RATIO, MAX_LEVEL, MAX_SUBSTEP, TARGET_MODES,
-  MAPS, DEFAULT_MAP_ID, LANE_ASYNC, BOAT_CANNON_BONUS, TOWER_TYPES, ABILITIES, WIDTH, HEIGHT, ENEMY_TYPES, LAVA, FX_STYLE, AUTO_WAVE_DELAY, earlyStartBonus, PLAIN_BOSS_WAVES, TUTORIAL, waveFor, hordeSupply, waveBonus, hpScale, nightmareHpFactor, meteorDamage, isBoss,
+  MAPS, DEFAULT_MAP_ID, LANE_ASYNC, BOAT_CANNON_BONUS, TOWER_TYPES, ABILITIES, WIDTH, HEIGHT, ENEMY_TYPES, LAVA, FX_STYLE, AUTO_WAVE_DELAY, earlyStartBonus, PLAIN_BOSS_WAVES, FORMATION, TUTORIAL, waveFor, hordeSupply, waveBonus, hpScale, nightmareHpFactor, lightHpFactor, meteorDamage, isBoss,
 } from './config.js';
 import { buildPath, pointAt, pathTiles, distanceAt, visiblePathTiles, tunnelSpans } from './path.js';
 import { TUNNEL } from './config.js'; // B-282: Tunnel (Bergwerk)
@@ -25,7 +25,7 @@ export function mapModifiers(mapId) {
 // im Normalmodus bleiben die Modifikatoren unverändert.
 export const MODES = ['normal', 'nightmare'];
 export function modeModifiers(mode, mapId) {
-  if (mode !== 'nightmare') {
+  if (mode !== 'nightmare' || !NIGHTMARE.active) { // B-394: Akt II rechnet wie Akt I
     // Karten-eigener Leben-Faktor nur im Normalmodus (MAPS[id].normalEnemyHp), mal Karten-Faktor
     const hp = mapId && Object.hasOwn(MAPS, mapId) ? MAPS[mapId].normalEnemyHp : null;
     return hp ? { enemyHp: mapModifiers(mapId).enemyHp * hp } : {};
@@ -61,14 +61,15 @@ function waveMods(state) {
 export function createGame({ mapId, mode, seed, ...overrides } = {}) {
   const id = Object.hasOwn(MAPS, mapId) ? mapId : DEFAULT_MAP_ID;
   const nightmare = mode === 'nightmare';
+  const surcharge = nightmare && NIGHTMARE.active; // B-394
   const waypoints = MAPS[id].waypoints;
   const extraPaths = MAPS[id].extraPaths || [];
   const state = {
     mapId: id,
     mode: nightmare ? 'nightmare' : 'normal', // B-182
     modifiers: { ...mapModifiers(id), ...modeModifiers(mode, id) },
-    gold: nightmare ? Math.round(START_GOLD * NIGHTMARE.goldFactor) : START_GOLD,
-    lives: nightmare ? NIGHTMARE.lives : START_LIVES,
+    gold: surcharge ? Math.round(START_GOLD * NIGHTMARE.goldFactor) : START_GOLD,
+    lives: surcharge ? NIGHTMARE.lives : START_LIVES,
     wave: 0,
     waveActive: false,
     waveTime: 0,
@@ -439,7 +440,7 @@ export function earlyStartRisk(state) {
   const stage = state.wave;
   const list = waveFor(state.wave, state.mapId, mods, state.hordeSeed);
   const total = list.reduce((sum, e) => sum + Math.round(ENEMY_TYPES[e.type].hp
-    * hpScale(stage, mods?.hpGrowthLate) * nightmareHpFactor(stage, mods, Boolean(e.elite && ELITE[e.elite]), e.type) * (mods?.enemyHp ?? 1)), 0); // B-282
+    * hpScale(stage, mods?.hpGrowthLate) * nightmareHpFactor(stage, mods, Boolean(e.elite && ELITE[e.elite]), e.type) * lightHpFactor(stage, e.type) * (mods?.enemyHp ?? 1)), 0); // B-282
   const alive = state.enemies.reduce((sum, e) => sum + Math.max(0, e.hp), 0);
   return total > 0 ? Math.min(1, alive / total) : 0;
 }
@@ -549,7 +550,7 @@ export function spawnEnemy(state, type, wave = state.wave, lane = null, elite = 
   const special = Boolean(elite && ELITE[elite]);
   const stage = wave;
   const hp = Math.round(def.hp * hpScale(Math.max(1, stage), state.modifiers?.hpGrowthLate) * nightmareHpFactor(stage, state.modifiers, special, type)
-    * (state.modifiers?.enemyHp ?? 1) * hpFactor); // B-282: Leben-Faktor der Karte; B-329a: Einstieg-Welle
+    * (state.modifiers?.enemyHp ?? 1) * lightHpFactor(stage, type) * hpFactor); // B-282: Leben-Faktor der Karte; B-329a: Einstieg-Welle
   const paths = state.paths || [state.path];
   // B-124: vorgeplante Seite aus der Spawn-Liste, sonst Wechsel wie bisher
   if (!(Number.isInteger(lane) && lane >= 0 && lane < paths.length)) lane = laneFor(state, type, state.entranceCount ?? paths.length);
@@ -578,6 +579,9 @@ export function spawnEnemy(state, type, wave = state.wave, lane = null, elite = 
   };
   if (def.summonInterval) enemy.summonAt = state.time + def.summonInterval; // B-127: nächste Beschwörung
   if (def.shellHits) enemy.shell = def.shellHits; // B-169: Schichten der Schale (Panzerkäfer)
+  const trait = wave >= FORMATION.from ? MAPS[state.mapId]?.horde?.traits?.[type] : null; // B-393: Resistenzen der Karte
+  if (trait?.frostproof) enemy.frostproof = true;
+  if (trait?.blastResist) enemy.blastResist = trait.blastResist;
   if (def.stunInterval) enemy.wailAt = state.time + def.stunInterval; // B-214: nächster Lähm-Puls des Klagegeists
   if (elite && ELITE[elite]) makeElite(state, enemy, elite);
   // Schlichter Boss in PLAIN_BOSS_WAVES (Oger-König ohne zweite Phase, Heilung und Magier-Schild), alle Modi
@@ -650,7 +654,8 @@ export function useAbility(state, id, x, y) {
       if (e.hidden) continue; // B-282: im Tunnel nicht treffbar
       if (inBoatWater(state, e)) continue; // B-298: Boote im Wasser nicht treffbar
       // B-170: Glutlinge spüren nur den Anteil chillFactor der Verlangsamung
-      const factor = 1 - def.slow * (isSlowImmune(e) ? ENEMY_TYPES[e.type].chillFactor : 1);
+      const factor = 1 - def.slow * (isSlowImmune(e) ? ENEMY_TYPES[e.type].chillFactor ?? 0 : 1);
+      if (factor >= 1) continue; // B-393: kältefest
       const active = state.time < (e.slowUntil || 0);
       e.slowFactor = active ? Math.min(e.slowFactor, factor) : factor;
       e.slowUntil = Math.max(e.slowUntil || 0, state.time + def.duration);
@@ -736,7 +741,7 @@ function spawnStep(state, dt) {
 
 // Takt der Skelett-Trupps: im Albtraum häufiger als in Normal
 export function graveyardInterval(state) {
-  return state.mode === 'nightmare' ? GRAVEYARD.intervalNightmare : GRAVEYARD.interval;
+  return state.mode === 'nightmare' && NIGHTMARE.active ? GRAVEYARD.intervalNightmare : GRAVEYARD.interval;
 }
 
 // B-210: Friedhöfe schicken während der Welle (ab GRAVEYARD.fromWave, solange Wellengegner ausstehen oder leben) Skelett-Trupps.
@@ -837,7 +842,7 @@ function moveEnemies(state, dt) {
   for (const e of state.enemies) {
     if (state.time < (e.frozenUntil || 0)) continue; // eingefroren: keine Bewegung
     if (e.digT != null) continue; // B-213: gräbt, steht still
-    if (e.netted && isSlowImmune(e)) continue; // B-257: Glutling im Fangnetz steht still
+    if (e.netted && isEmber(e)) continue; // B-257: Glutling im Fangnetz steht still
     const slowed = state.time < e.slowUntil ? e.slowFactor : 1;
     const from = e.dist;
     e.dist += e.speed * TILE * slowed * dt;
@@ -1217,7 +1222,7 @@ function towersStep(state, dt) {
 // B-257: Ziele fürs Fangnetz: Flieger, Irrlicht, Glutling oder Boss, nicht schon im Netz. Normale Gegner nie.
 function isNetTarget(state, e) {
   if (state.time < (e.netUntil || 0)) return false;
-  return isFlying(e) || isDodger(e) || isSlowImmune(e) || isBoss(e);
+  return isFlying(e) || isDodger(e) || isEmber(e) || isBoss(e);
 }
 
 // B-257 Fangnetz: jede Salve lädt (bis every); ist es geladen und ein Netz-Ziel in Reichweite, fliegt zusätzlich
@@ -1253,7 +1258,7 @@ function netHit(state, e, net) {
     state.effects.push({ kind: 'netTorn', enemyId: e.id, x: e.x, y: e.y, ttl: 0.5, max: 0.5 });
     return;
   }
-  const hold = isFlying(e) ? net.flyerGround : isDodger(e) ? net.wispNoDodge : isSlowImmune(e) ? net.emberHold : 0;
+  const hold = isFlying(e) ? net.flyerGround : isDodger(e) ? net.wispNoDodge : isEmber(e) ? net.emberHold : 0;
   if (!hold) return;
   e.netUntil = t + hold;
   e.netTotal = hold;
@@ -1623,6 +1628,8 @@ function damage(state, enemy, p, direct = false) {
   if (!p.lava && state.time < (enemy.markedUntil || 0)) dmg *= 1 + enemy.markBonus; // B-176: markiert (Falkenauge)
   const guard = ENEMY_TYPES[enemy.type]?.walkGuard; // Totengräber: Schaufel-Schild auf dem Weg, beim Graben unten
   if (guard && !enemy.dug && enemy.digT == null) dmg *= 1 - guard;
+  // B-393: sprengfest; bei Schildträgern steckt das im Schild, ein Schildbruch hebt es mit auf
+  if (p.towerType === 'cannon' && enemy.blastResist && !(enemy.armorBrokenUntil > state.time)) dmg *= 1 - enemy.blastResist;
   if (p.towerType === 'cannon' && inBoatWater(state, enemy)) dmg *= 1 + BOAT_CANNON_BONUS; // B-298: Kanone auf Boote im Wasser
   // B-126: Der Schild des Magiers schluckt den Schaden (nach der Rüstung) zuerst, der Rest geht auf die HP.
   if (enemy.ward > 0) {
@@ -1673,6 +1680,10 @@ function phaseCheck(state, enemy) {
 
 // B-170: immun gegen Frost-Slow und Einfrieren (Merkmal slowImmune des Gegnertyps)
 function isSlowImmune(e) {
+  return isEmber(e) || e.frostproof === true; // B-393: kältefest durch die Karte
+}
+// Von Natur aus frostimmun (Glutling); nur sie hält das Fangnetz fest
+function isEmber(e) {
   return ENEMY_TYPES[e.type]?.slowImmune === true;
 }
 

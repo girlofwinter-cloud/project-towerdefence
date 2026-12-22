@@ -1,5 +1,7 @@
 // Tests für die Werkzeuge der Testseite (src/test-tools.js).
 import { test } from 'node:test';
+import { NIGHTMARE as SURCHARGE } from '../src/config.js';
+SURCHARGE.active = true; // B-394: die Albtraum-Aufschläge sind im Spiel aus; diese Datei prüft sie weiterhin
 import assert from 'node:assert/strict';
 import { createGame, startWave, stepGame, buildTower } from '../src/game.js';
 import { MAX_WAVES, START_LIVES, TEST_TOOLS, MAPS, waveFor, waveBonus, ENEMY_TYPES, maxWavesFor } from '../src/config.js';
