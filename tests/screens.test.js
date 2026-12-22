@@ -5,7 +5,7 @@ SURCHARGE.active = true; // B-394: die Albtraum-Aufschläge sind im Spiel aus; d
 import assert from 'node:assert/strict';
 import { MAPS, MAX_WAVES, maxWavesFor, BADGE_TIERS, GOLD_CONDITIONS, MAP_BOOKS } from '../src/config.js';
 import { emptyProgress, bookIndexOf, MAP_ORDER, NIGHTMARE_MAP_ORDER, nightmareRoute } from '../src/progress.js';
-import { mapCards, endView, doneSvg, mapSelectOptions, mapSelectValue, parseMapSelectValue, cosmeticsView, cosmeticsHtml, toggleCosmetic, COS_LOCKED, cosPreviewView, skinRowView, COS_SKIN_NAME, COS_SKIN_HINT, nightmareWinView, nightmareLoseView, NM_TIPS, loseRingSvg, confirmLeaveText, MAP_INFO, chapterNeed } from '../src/screens.js';
+import { mapCards, endView, doneSvg, mapSelectOptions, mapSelectValue, parseMapSelectValue, cosmeticsView, cosmeticsHtml, toggleCosmetic, COS_LOCKED, cosPreviewView, skinRowView, COS_SKIN_NAME, COS_SKIN_HINT, menuView, nightmareWinView, nightmareLoseView, NM_TIPS, loseRingSvg, confirmLeaveText, MAP_INFO, chapterNeed } from '../src/screens.js';
 import { activeCosmetics } from '../src/cosmetics.js';
 import { NM_STYLE_NAME } from '../src/nm-wood.js';
 
@@ -872,4 +872,15 @@ test('Weltzustand: Ansicht und aktive Welt', () => {
   assert.equal(getWorldView(), 'insel');
   assert.equal(getActiveWorld(), worldState.getWorld());
   assert.equal(setActiveWorld(getActiveWorld()), false);
+});
+
+test('Menümusik: erst nach Akt I und II läuft auf Home der Titel der Alten Welt', async () => {
+  const { recordResult } = await import('../src/progress.js');
+  const progress = emptyProgress();
+  assert.equal(menuView(progress), 'normal');
+  assert.equal(menuView(progress, { night: true }), 'nightmare');
+  assert.equal(menuView(progress, { old: true }), 'alte-welt');
+  for (const { map } of nightmareRoute()) recordResult(progress, { mapId: map, status: 'won', wave: maxWavesFor(map, 'nightmare'), lives: 5, mode: 'nightmare' });
+  assert.equal(menuView(progress), 'alte-welt');
+  assert.equal(menuView(progress, { night: true }), 'alte-welt');
 });

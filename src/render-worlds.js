@@ -152,15 +152,14 @@ function specialNode(place, onSite) {
   return position(node, [x, y + plaqueY], [x + compactX, y + plaqueY]);
 }
 
-function islandHit(onWorld, home, placeControl) {
-  const [x, y, right, bottom] = A.linden.hit;
+function islandHit(onWorld, world, [x, y, right, bottom], placeControl) {
   const [, , width, height] = A.viewBox;
   const node = element('button', 'atlas-island-hit');
   node.type = 'button';
-  node.setAttribute('aria-label', `${home.name} öffnen`);
+  node.setAttribute('aria-label', `${world.name} öffnen`);
   node.style.width = `${(right - x) / width * 100}%`;
   node.style.height = `${(bottom - y) / height * 100}%`;
-  node.addEventListener('click', () => onWorld(home));
+  node.addEventListener('click', () => onWorld(world));
   placeControl.append(position(node, [(x + right) / 2, (y + bottom) / 2]));
 }
 
@@ -198,9 +197,12 @@ export function mountWorldsAtlas(root, { onWorld, onSite }) {
   async function render(view) {
     root.dataset.night = String(view.night);
     root.dataset.discovered = String(view.discovered);
-    const home = view.seals[0];
     controls.replaceChildren();
-    islandHit(onWorld, home, controls);
+    // jede besuchbare Insel ist als Ganzes anklickbar, nicht nur ihr Siegel
+    for (const seal of view.seals) {
+      const hit = seal.hit ?? A.linden.hit;
+      if (seal.visitable) islandHit(onWorld, seal, hit, controls);
+    }
     for (const seal of view.seals) {
       const title = element('span', 'atlas-label', seal.fog ? seal.unknown : seal.name);
       controls.append(position(title, seal.titleAt), sealNode(seal, onWorld));
