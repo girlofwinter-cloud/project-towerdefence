@@ -32,6 +32,9 @@ Jedes Wesen kommt auf seiner Karte neu dazu und bleibt danach dabei. Fähigkeite
 ## Aus Akt I übernommen (Mensch 23.12.)
 Panzerkäfer, Fledermaus, Glutling, Irrlicht, unverändert. Nicht: Skelette (Mensch 23.12.; beim Einbau braucht die Karawanenrast einen anderen Schwerpunkt). Keine Goblin-Figuren in Akt III: Amazone statt Schildträger, Heilpriesterin statt Schamane, Orakel-Priester statt Magier (gleiche Werte). Offen: Klagegeist, Totengräber.
 
+## Besetzung Karawanenrast (Mensch 23.12.)
+Grundgegner Hoplit, Zentaur, Golem; neu Satyr und Minotaurus (**Schwerpunkt** der Horde, z. B. Sonderwelle "Stierherde"); Amazone; Glutling, Panzerkäfer, Fledermaus; Bosse Zyklop (Mitte) und Medusa (Ende). Nicht: Hydra, Harpyie, Talos, Zerberus (eigene Karten), Heilpriesterin, Orakel-Priester, Irrlicht (ab Versunkene Hallen/Orakel), Skelette, Klagegeist, Totengräber.
+
 ## Nicht dazu
 Neue Türme. Skelettkrieger und Zentaur als eigene Gegner mit Fähigkeit bleiben Ideen. Laternen auf der Karawanenrast (am 23.12. entfernt).
 
