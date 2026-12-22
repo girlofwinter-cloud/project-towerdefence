@@ -119,11 +119,11 @@ describe('Pfadwahl aller Türme', () => {
       assert.equal(b.state.gold - before, Math.floor(b.tower.invested * SELL_RATIO));
     });
   }
-  test('Giftmeister: bis 8 Dosen, mehr Schaden, kein Mehrfachschuss und kein Netz', () => {
+  test('Giftmeister: bis 6 Dosen, mehr Schaden, kein Mehrfachschuss und kein Netz', () => {
     const { state, tower } = towerAtLevel2('arrow');
     upgradeTower(state, tower.id, 'b');
     const st = towerStats(tower, state.modifiers), sp = st.special.poison;
-    assert.equal(sp.maxStacks, 8);
+    assert.equal(sp.maxStacks, 6);
     assert.ok(sp.pctPerSec[2] > 0 && sp.duration > TOWER_TYPES.arrow.special.poison.duration && !sp.dps);
     const aa = towerAtLevel2('arrow'); upgradeTower(aa.state, aa.tower.id, 'a');
     assert.ok(Math.abs(st.damage / towerStats(aa.tower, aa.state.modifiers).damage - TOWER_TYPES.arrow.branches.b.damageFactor) < 1e-9);
@@ -146,7 +146,7 @@ describe('Pfadwahl aller Türme', () => {
     upgradeTower(b.state, b.tower.id, 'b');
     assert.ok(towerStats(b.tower, b.state.modifiers).chainCount > towerStats(a.tower, a.state.modifiers).chainCount);
     const sa = towerStats(a.tower, a.state.modifiers).damage, sb = towerStats(b.tower, b.state.modifiers).damage;
-    assert.ok(sb / sa > 0.85 && sb / sa < 1.25, 'B-Kette schlägt etwa so stark zu wie A, dafür längere Kette');
+    assert.ok(sb / sa > 0.75 && sb / sa < 1, 'B-Kette schlägt schwächer zu als A, dafür längere Kette');
     assert.ok(masterOf(b.tower).overload > 0 && masterOf(b.tower).overload <= TOWER_TYPES.lightning.master.overload, 'B hat Überladung, nicht stärker als A');
     assert.equal(b.tower.stormAt, undefined);
     assert.ok(a.tower.stormAt > 0);
@@ -165,8 +165,8 @@ describe('Prozent-Gift (Giftmeister)', () => {
     return 1 - e.hp / e.maxHp;
   };
   test('Schaden = Anteil der max. HP je Sekunde und Dosis, endet nach duration', () => {
-    assert.ok(Math.abs(run('grunt', 2, 1) - 2 * P.pctPerSec[2]) < 1e-6);
-    assert.ok(Math.abs(run('grunt', 2, P.duration + 3) - 2 * P.pctPerSec[2] * P.duration) < 1e-6);
+    assert.ok(Math.abs(run('grunt', 1, 1) - P.pctPerSec[2]) < 1e-6);
+    assert.ok(Math.abs(run('grunt', 1, P.duration + 3) - P.pctPerSec[2] * P.duration) < 1e-6);
   });
   test('Bossdeckel und Höchstanteil je Sekunde', () => {
     assert.ok(Math.abs(run('boss', 2, 1) - 2 * P.pctPerSec[2] * P.bossPctFactor) < 1e-6);
@@ -206,15 +206,17 @@ describe('Laser (Scharfschütze Pfad B)', () => {
   const world = (...es) => ({ time: 0, towers: [{ id: 1, x: 0, y: 0 }], enemies: es, effects: [], kills: 0, gold: 0 });
   const shot = { towerId: 1, damage: 100, towerType: 'sniper' };
 
-  test('trifft alle Gegner in der Linie, vor und hinter dem Ziel, mit vollem Schaden', () => {
+  test('trifft höchstens pierce Gegner inkl. Ziel, die turmnächsten zuerst, mit vollem Schaden', () => {
     const first = enemy(1, 100, 0), before = enemy(2, 60, 0), a = enemy(3, 140, 0), b = enemy(4, 180, 0), c = enemy(5, 220, 0), d = enemy(6, 260, 0);
     const w = world(first, before, a, b, c, d);
     pierceLine(w, shot, first, m);
     assert.equal(first.hp, 1000, 'Ziel selbst trifft der normale Schuss');
-    for (const e of [before, a, b, c, d]) assert.equal(e.hp, 1000 - 100 * m.pierceShare);
+    assert.equal(m.pierce, 3);
+    for (const e of [before, a]) assert.equal(e.hp, 1000 - 100 * m.pierceShare);
+    for (const e of [b, c, d]) assert.equal(e.hp, 1000);
     assert.equal(m.pierceShare, 1);
     const fx = w.effects[0];
-    assert.equal(fx.hits.length, 6);
+    assert.equal(fx.hits.length, m.pierce);
     assert.ok(Math.abs(Math.hypot(fx.endX, fx.endY) - m.pierceLength * T) < 1e-6, 'Strahl läuft bis ans Linienende');
   });
   test('Gegner daneben oder jenseits der Länge bleiben unberührt', () => {
