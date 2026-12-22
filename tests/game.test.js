@@ -2482,7 +2482,7 @@ test('B-005: Gegner einer früheren Welle behalten ihre HP-Skalierung, auch nach
   run(s, 2);
   const g = s.enemies.find((e) => e.type === 'grunt');
   assert.ok(g);
-  assert.equal(g.maxHp, Math.round(ENEMY_TYPES.grunt.hp * hpScale(5) * MEADOW_HP));
+  assert.equal(g.maxHp, Math.round(ENEMY_TYPES.grunt.hp * hpScale(5) * MEADOW_HP * lightHpFactor(5, 'grunt')));
 });
 
 test("B-005: 'won' erst, wenn alle Wellen gespawnt und alle Gegner besiegt sind; kein Start über MAX_WAVES", () => onLongMap(() => {
@@ -3773,7 +3773,7 @@ describe('B-182: Albtraum-Modus', () => {
       assert.deepEqual(s.modifiers, { ...mapModifiers('meadow'), enemyHp: MEADOW_HP });
       assert.equal(abilityMaxUses(s, 'repair'), ABILITIES.repair.maxUses);
       assert.equal(spawnEnemy(s, 'grunt', 15).reward, ENEMY_TYPES.grunt.reward);
-      assert.equal(spawnEnemy(s, 'grunt', 15).maxHp, Math.round(ENEMY_TYPES.grunt.hp * hpScale(15) * MEADOW_HP));
+      assert.equal(spawnEnemy(s, 'grunt', 15).maxHp, Math.round(ENEMY_TYPES.grunt.hp * hpScale(15) * MEADOW_HP * lightHpFactor(15, 'grunt')));
     }
     assert.deepEqual(modeModifiers('normal'), {});
   });
@@ -3813,8 +3813,8 @@ describe('B-182: Albtraum-Modus', () => {
   test('spätes HP-Wachstum hpGrowthLate', () => {
     const s = createGame({ mode: 'nightmare' });
     // B-189: dazu mal gestuften Leben-Faktor (nightmareHpFactor)
-    assert.equal(spawnEnemy(s, 'grunt', 10).maxHp, Math.round(ENEMY_TYPES.grunt.hp * hpScale(10) * nightmareHpFactor(10, NIGHTMARE, false, 'grunt')), 'bis Welle 10 gleiches Wachstum (mal Grunzer-Faktor)');
-    assert.equal(spawnEnemy(s, 'grunt', 15).maxHp, Math.round(ENEMY_TYPES.grunt.hp * hpScale(15, NIGHTMARE.hpGrowthLate) * nightmareHpFactor(15, NIGHTMARE, false, 'grunt')));
+    assert.equal(spawnEnemy(s, 'grunt', 10).maxHp, Math.round(ENEMY_TYPES.grunt.hp * hpScale(10) * nightmareHpFactor(10, NIGHTMARE, false, 'grunt') * lightHpFactor(10, 'grunt')), 'bis Welle 10 gleiches Wachstum (mal Grunzer-Faktor)');
+    assert.equal(spawnEnemy(s, 'grunt', 15).maxHp, Math.round(ENEMY_TYPES.grunt.hp * hpScale(15, NIGHTMARE.hpGrowthLate) * nightmareHpFactor(15, NIGHTMARE, false, 'grunt') * lightHpFactor(15, 'grunt')));
     assert.ok(NIGHTMARE.hpGrowthLate > HP_GROWTH.late);
     assert.ok(hpScale(15, NIGHTMARE.hpGrowthLate) > hpScale(15));
   });
@@ -3834,8 +3834,8 @@ describe('B-182: Albtraum-Modus', () => {
     for (const [type, wave] of [['grunt', 5], ['grunt', 12], ['boss', 5], ['boss', 15]]) {
       const n = spawnEnemy(normal, type, wave);
       const a = spawnEnemy(nm, type, wave);
-      assert.equal(n.maxHp, Math.round(ENEMY_TYPES[type].hp * hpScale(wave) * MEADOW_HP), `${type} ${wave} normal`);
-      assert.equal(a.maxHp, Math.round(ENEMY_TYPES[type].hp * hpScale(wave, NIGHTMARE.hpGrowthLate) * nightmareHpFactor(wave, mods, false, type)), `${type} ${wave} Albtraum`);
+      assert.equal(n.maxHp, Math.round(ENEMY_TYPES[type].hp * hpScale(wave) * MEADOW_HP * lightHpFactor(wave, type)), `${type} ${wave} normal`);
+      assert.equal(a.maxHp, Math.round(ENEMY_TYPES[type].hp * hpScale(wave, NIGHTMARE.hpGrowthLate) * nightmareHpFactor(wave, mods, false, type) * lightHpFactor(wave, type)), `${type} ${wave} Albtraum`);
       assert.equal(a.hp, a.maxHp);
     }
     // 30.11.: Trolle ohne Typ-Faktor, vor Welle 8 wie normal
@@ -3852,7 +3852,7 @@ describe('B-182: Albtraum-Modus', () => {
     s.spawnQueue = [];
     const alive = s.enemies.reduce((sum, e) => sum + e.hp, 0);
     // Spieltest 29.11.: Leben je Gegner mal Typ-Faktor (typeHp)
-    assert.equal(alive, waveFor(12, 'meadow', s.modifiers).reduce((sum, e) => sum + Math.round(ENEMY_TYPES[e.type].hp * hpScale(12, NIGHTMARE.hpGrowthLate) * nightmareHpFactor(12, s.modifiers, false, e.type)), 0)); // ohne Elite gespawnt
+    assert.equal(alive, waveFor(12, 'meadow', s.modifiers).reduce((sum, e) => sum + Math.round(ENEMY_TYPES[e.type].hp * hpScale(12, NIGHTMARE.hpGrowthLate) * nightmareHpFactor(12, s.modifiers, false, e.type) * lightHpFactor(12, e.type)), 0)); // ohne Elite gespawnt
     assert.equal(earlyStartRisk(s), 1);
   });
 
@@ -4061,13 +4061,13 @@ describe('B-189: gestufte Albtraum-Leben im echten Spawn-Ablauf', () => {
       const a = spawnWave('nightmare', wave);
       const f = wave >= 12 ? 1.3 : wave >= 8 ? 1.2 : 1;
       for (const e of n.enemies) {
-        assert.equal(e.maxHp, Math.round(ENEMY_TYPES[e.type].hp * hpScale(wave) * MEADOW_HP), `normal ${e.type}`);
+        assert.equal(e.maxHp, Math.round(ENEMY_TYPES[e.type].hp * hpScale(wave) * MEADOW_HP * lightHpFactor(wave, e.type)), `normal ${e.type}`);
       }
       for (const e of a.enemies) {
         // Elite gedeckelt, Bosse nicht; 30.11.: Trolle (HEAVY_TYPES) höchstens heavyHpCap; mal Typ-Faktor
         const capped = HEAVY_TYPES.includes(e.type) ? Math.min(f, NIGHTMARE.heavyHpCap) : f;
         const fe = (e.elite ? Math.min(capped, NIGHTMARE.specialHpCap) : capped) * (NIGHTMARE.typeHp[e.type] ?? 1);
-        assert.equal(e.maxHp, Math.round(ENEMY_TYPES[e.type].hp * hpScale(wave, NIGHTMARE.hpGrowthLate) * fe), `Albtraum ${e.type}`);
+        assert.equal(e.maxHp, Math.round(ENEMY_TYPES[e.type].hp * hpScale(wave, NIGHTMARE.hpGrowthLate) * fe * lightHpFactor(wave, e.type)), `Albtraum ${e.type}`);
       }
       if (wave === 5) {
         const nb = n.enemies.find((e) => isBoss(e));
@@ -4670,7 +4670,7 @@ test('Manta Bay: bewegliche Teile werden fürs Spiel aus dem Standbild gelöst, 
 // ---------- B-316: eigene Horde je Karte (Pilot Eiswelt und Vulkan) ----------
 import { HORDE, FINAL_NECRO_DELAY, hordeWave } from '../src/config.js';
 import { wavePreviewText } from '../src/hud.js';
-import { FORMATION, formationFor } from '../src/config.js';
+import { FORMATION, formationFor, lightHpFactor } from '../src/config.js';
 // Karten mit Horde (alle außer der Wiese, Mensch 13.12.)
 const HORDE_IDS = Object.keys(MAPS).filter((id) => MAPS[id].horde);
 // Sonderwelle -> Typen, die unter den normalen Gegnern zusammen die größte Gruppe bilden
@@ -5300,7 +5300,7 @@ test('normalEnemyHp: Wiese im Normalmodus mit weniger Gegner-Leben, Albtraum und
   assert.ok(f > 0 && f < 1);
   const s = createGame({ mapId: 'meadow' });
   for (const type of ['grunt', 'boss']) {
-    assert.equal(spawnEnemy(s, type, 15).maxHp, Math.round(ENEMY_TYPES[type].hp * hpScale(15) * f), type);
+    assert.equal(spawnEnemy(s, type, 15).maxHp, Math.round(ENEMY_TYPES[type].hp * hpScale(15) * f * lightHpFactor(15, type)), type);
   }
   for (const mode of ['nightmare']) {
     assert.equal(createGame({ mapId: 'meadow', mode }).modifiers.enemyHp ?? 1, 1, mode);
@@ -5503,4 +5503,11 @@ describe('B-393 Schild-Zeichen', () => {
     };
     assert.equal(lost(true), 2 * lost(false));
   });
+});
+
+test('leichte Gegner ab Welle 4 zäher, Wellen 1-3 und Trolle unverändert', () => {
+  for (const [type, factor] of Object.entries({ runner: 1.6, bat: 1.5, grunt: 1.3, tank: 1 })) {
+    assert.equal(lightHpFactor(3, type), 1);
+    assert.equal(lightHpFactor(4, type), factor, type);
+  }
 });

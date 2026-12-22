@@ -1741,6 +1741,12 @@ export const NIGHTMARE = {
 // Spieltest 30.11.: Typen, die für NIGHTMARE.normalHp nicht als „normale Gegner“ zählen (neben den Bossen)
 export const HEAVY_TYPES = ['tank'];
 
+// Spieltest 22.12. (Mensch: Flitzer und Co. sterben immer): mehr Leben für die leichten Gegner ab Welle from (Werte ungetestet)
+export const LIGHT_HP = { from: 4, factor: { runner: 1.6, bat: 1.5, grunt: 1.3 } };
+export function lightHpFactor(wave, type) {
+  return wave >= LIGHT_HP.from ? LIGHT_HP.factor[type] ?? 1 : 1;
+}
+
 // B-189: Leben-Faktor der Gegner in Welle `wave`: factor der letzten Stufe aus mods.hpSteps mit from <= wave, sonst 1
 // (Normalmodus ohne hpSteps immer 1). special = Elite: höchstens mods.specialHpCap.
 // type: Gegnertyp, zusätzlich mal mods.typeHp[type] (Spieltest 29.11.: kleine Gegner verpuffen, Bosse als plötzliche Wand).
