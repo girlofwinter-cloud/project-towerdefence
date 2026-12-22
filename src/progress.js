@@ -423,16 +423,19 @@ export function newlyOpenedSites(before, after, route = WORLD_ROUTE, allOpen = A
   return route.map((s) => s.map).filter((id) => isSiteOpen(after, id, route, allOpen) && !isSiteOpen(before, id, route, allOpen));
 }
 
+// Route der Welt, zu der eine Karte gehört (ohne Treffer: Lindenreich)
+export const routeOfMap = (mapId) => WORLDS_ATLAS.worlds.find((w) => w.route.some((s) => s.map === mapId))?.route ?? WORLD_ROUTE;
+
 // B-311c: wie startMap, aber mit der Freischaltung Ort für Ort: zuletzt gewählte Karte, falls ihr Ort offen ist;
 // sonst der nächste Ort des Hauptwegs, sind alle gewonnen der letzte offene.
 export function siteStartMap(progress, allOpen = ALL_MAPS_OPEN, route = WORLD_ROUTE) {
   const p = progress ?? emptyProgress();
-  if (isSiteOpen(p, p.lastMap, route, allOpen)) return p.lastMap;
+  if (isSiteOpen(p, p.lastMap, route, allOpen) || (route === WORLD_ROUTE && isMapPlayable(p, p.lastMap, allOpen))) return p.lastMap;
   return nextSite(p, route, allOpen) ?? routeSites(route).filter((s) => isSiteOpen(p, s.map, route, allOpen)).at(-1).map;
 }
 
 // B-311c: wie mapAfterResult: nach einem Sieg auf dem Hauptweg der folgende Ort, falls offen; sonst bleibt die Karte.
-export function siteAfterResult(progress, mapId, status, allOpen = ALL_MAPS_OPEN, route = WORLD_ROUTE) {
+export function siteAfterResult(progress, mapId, status, allOpen = ALL_MAPS_OPEN, route = routeOfMap(mapId)) {
   const main = routeSites(route);
   const i = main.findIndex((s) => s.map === mapId);
   const next = i >= 0 ? main[i + 1]?.map : null;

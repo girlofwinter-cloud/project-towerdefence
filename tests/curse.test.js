@@ -16,7 +16,7 @@ test('Startwerte Nebel: Reichweite 20 % kleiner, 20 % mehr Leben, 10 Leben', () 
   assert.deepEqual([fog.towerRange, fog.enemyHp, fog.lives], [0.8, 1.2, 10]);
   const byCurse = {};
   for (const [id, m] of Object.entries(MAPS)) if (m.curse) (byCurse[m.curse] ??= []).push(id);
-  assert.deepEqual(byCurse, { fog: ['meadow', 'coast'], frost: ['ice', 'mine'], limit: ['fork', 'race'], heat: ['volcano', 'manta'], revive: ['pirates', 'graveyard'] });
+  assert.deepEqual(byCurse, { fog: ['meadow', 'coast'], frost: ['ice', 'mine'], limit: ['fork', 'race'], heat: ['volcano', 'manta', 'caravan'], revive: ['pirates', 'graveyard'] });
 });
 
 test('Fluch wirkt in beiden Akten und ändert den Modus nicht; ohne Schalter bleibt alles wie bisher', () => {

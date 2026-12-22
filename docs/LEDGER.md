@@ -2082,3 +2082,7 @@ Sind Akt I und II echt geschafft, läuft auf dem ganzen Startbildschirm die Akt-
 
 ## 22.12. Fix: Karawanenrast wie ein Ort in Akt I/II (Orchestrator)
 Orts-Knopf mit Ring um die Steinhand, Fahne, Blase und Schild an der Hand, Tafel daneben statt mittig, Weiter-Knopf und Zähler auch in Akt III.
+
+## 22.12. Akt III auf den Unterbau von Akt I/II, Fluch Karawanenrast (Orchestrator, Mensch: ja)
+Reiseweg, Siegesfahne, Banner, Tasten und Freischaltung je Welt; Karawanenrast mit Fluch Gluthitze (Werte ungetestet).
+curse.test.js: caravan in die Fluch-Liste ergänzt. Offen: Wolke löst sich auf und Wagen ab dem zweiten Ort.
