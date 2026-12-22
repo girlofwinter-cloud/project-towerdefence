@@ -1952,3 +1952,7 @@ npm test: 1187 grün.
 ## 2026-12-22 · Fix · Alva schaut seltener besorgt (orchestrator)
 - Wunsch des Menschen: Standard vor Karten und bei Gegner-Erklärungen ist jetzt freundlich (vorher besorgt); auch Einstieg schritt2 und Niederlage früh/spät.
 - Besorgt bleibt: Küstenwache vor dem Start, Niederlage mitte/Boss/Albtraum. npm test 1318 grün.
+
+## 2026-12-22 · Fix · Steinhand auch in der "Karte der Welten"
+- Ursache: #501 hatte nur die Insel-Ansicht geändert; `welt2-entdeckt.svg` und `welt2-nebel.svg` enthielten die alte Hand als eingebettete Kopie.
+- Ergebnis: beide Dateien zeigen die Steinhand der Karte; npm test 1318 grün, gerendert angesehen.
