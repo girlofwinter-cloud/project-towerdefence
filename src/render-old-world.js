@@ -1,6 +1,8 @@
 // SVG-Landschaft aus Bauvorlage 2l-3. Die Ortszustände kommen aus worlds-view.js.
-import { OLD_WORLD_ISLAND as I, WORLD_INSEL } from './config.js';
-import { oldWorldSites } from './worlds-view.js';
+import { OLD_WORLD_ISLAND as I, WORLD_INSEL, WORLD_VIEW } from './config.js';
+import { oldWorldSites, oldWorldWays } from './worlds-view.js';
+import { WORLD_ROUTE_RED } from './render-world.js';
+import { WORLD_FIGURES } from './scenes/world-scene.js';
 
 const assets = new URL('../assets/welten/alte-welt/', import.meta.url);
 const figures = new URL('../assets/welten/weltebenen/figures/', import.meta.url);
@@ -66,7 +68,30 @@ function flag(source, x, y, scale, index) {
   return node;
 }
 
-function plaque(site, index, artwork, compact) {
+// Reiseweg wie in Akt I: gesperrt blass gepunktet, sonst Rot auf Tinte gestrichelt; zum nächsten Ziel läuft er
+function route(ways) {
+  const { step, period } = WORLD_VIEW.march;
+  const nodes = [svg('style', {}, `@keyframes alte-welt-weg{to{stroke-dashoffset:-${step}px}}`
+    + `@media (prefers-reduced-motion:no-preference){.old-world-scene .way-open{animation:alte-welt-weg ${period}s linear infinite}}`)];
+  const line = (d, attrs) => svg('path', { d, fill: 'none', 'stroke-linecap': 'round', ...attrs });
+  for (const { d, state } of ways) {
+    if (state === 'locked') { nodes.push(line(d, { stroke: '#fff3d2', 'stroke-width': 4, 'stroke-dasharray': '4 12', opacity: 0.5 })); continue; }
+    const move = state === 'open' ? { class: 'way-open' } : {};
+    nodes.push(line(d, { stroke: '#2b1a10', 'stroke-width': 11, 'stroke-dasharray': '20 7', ...move }),
+      line(d, { stroke: WORLD_ROUTE_RED, 'stroke-width': 6, 'stroke-dasharray': '16 11', ...move }));
+  }
+  return nodes;
+}
+
+// blaue Siegesfahne wie in Akt I
+function victoryFlag([x, y]) {
+  const source = new DOMParser().parseFromString(`<svg xmlns="${namespace}">${WORLD_FIGURES.siegesfahne}</svg>`, 'image/svg+xml');
+  const node = svg('g', { transform: at(x, y, WORLD_VIEW.flag.scale), 'data-flag': 'sieg' });
+  node.append(...source.documentElement.children);
+  return node;
+}
+
+function plaque(site, index, artwork, compact, won) {
   const { id, name, x, y, clouded, hint } = site;
   const P = I.plaque;
   const width = P.widths[id] * (compact ? P.compactWidth : 1);
@@ -80,7 +105,7 @@ function plaque(site, index, artwork, compact) {
   if (!clouded) {
     const [fx, fy] = I.playable[id].flag;
     group.setAttribute('aria-hidden', 'true');
-    group.append(flag(artwork.firstFlag, fx, fy, scale, index));
+    group.append(won ? victoryFlag([fx, fy]) : flag(artwork.firstFlag, fx, fy, scale, index));
     return group;
   }
   group.append(flag(artwork.lockedFlag, -width / 2 - I.flag.gap, I.flag.y, scale, index));
@@ -97,6 +122,8 @@ function scene(artwork) {
   const art = svg('g', { 'aria-hidden': 'true' });
   root.append(art);
   art.append(...ground.children);
+  const roads = svg('g', {}); // Reiseweg: über dem Boden, unter Orten und Wolken
+  art.append(roads);
   for (const id of motion.ebenen) {
     const index = sites.findIndex((place) => place.id === id);
     const { x, y } = sites[index];
@@ -107,7 +134,7 @@ function scene(artwork) {
   const bank = svg('g', { transform: at(...I.mountainCloud.offset) });
   bank.append(fog.querySelector(I.mountainCloud.source).cloneNode(true));
   art.append(...fog.children, bank);
-  return root;
+  return { root, roads };
 }
 
 export function mountOldWorld(root) {
@@ -115,6 +142,8 @@ export function mountOldWorld(root) {
   let picture;
   let layout;
   let compact;
+  let state = { places: [], next: null };
+  let drawn; // Zustand, für den Weg und Fahnen gebaut sind
 
   // Lage der Szene im Fenster, damit Orts-Knopf und Tafel an derselben Stelle liegen
   let view;
@@ -141,14 +170,20 @@ export function mountOldWorld(root) {
       width: `${width * scale}px`, height: `${height * scale}px`,
     });
     const phone = w < I.plaque.compactBelow;
-    if (compact !== phone) {
+    const won = new Set(state.places.filter((p) => p.won).map((p) => p.id));
+    const ways = oldWorldWays(picture.motion.route, picture.sites, state.places, state.next);
+    const key = JSON.stringify([phone, [...won], ways.map((way) => way.state)]);
+    if (drawn !== key) {
+      drawn = key;
       compact = phone;
-      picture.labels.replaceChildren(...picture.sites.map((site, index) => plaque(site, index, picture, phone)));
+      picture.roads.replaceChildren(...route(ways));
+      picture.labels.replaceChildren(...picture.sites.map((site, index) => plaque(site, index, picture, compact, won.has(site.map))));
     }
   }
 
-  return async function render(nextLayout) {
+  return async function render(nextLayout, nextState) {
     layout = nextLayout;
+    state = nextState;
     root.style.height = `${layout.h - layout.frame.leiste - layout.frame.luecke}px`;
     if (picture) { fit(); return view; }
     if (pending) { await pending.catch(() => {}); return view; }
@@ -156,10 +191,10 @@ export function mountOldWorld(root) {
     pending = loadIsland();
     try {
       const artwork = await pending;
-      const map = scene(artwork);
+      const { root: map, roads } = scene(artwork);
       const labels = svg('g', {});
       map.append(labels);
-      picture = { ...artwork, root: map, labels };
+      picture = { ...artwork, root: map, roads, labels };
       root.replaceChildren(map);
       fit();
       return view;

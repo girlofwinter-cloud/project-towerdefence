@@ -18,7 +18,7 @@ import { INSEL_SCHILD, INSEL_SCHILD_BOX } from './scenes/insel-art.js';
 import { mountWorldsAtlas } from './render-worlds.js';
 import { mountOldWorld } from './render-old-world.js';
 import { campaignStart, campaignTarget, followWorldTarget, worldsView } from './worlds-view.js';
-import { WORLD_ACT1_TITLE, WORLD_ACT2_TITLE, WORLD_STORY_ACT2, VOYAGE_TEXTS } from './world-story.js';
+import { WORLD_ACT1_TITLE, WORLD_ACT2_TITLE, WORLD_ACT3_TITLE, WORLD_STORY_ACT2, VOYAGE_TEXTS } from './world-story.js';
 import { mountVoyage } from './voyage.js'; // B-395
 import { mountTutorialView, preloadFigures } from './tutorial-view.js'; // B-311d: Alvas Sprachbox
 import { beforeStory, dueStory, turnStory, readStory, nextStoryPage, storyLine } from './story-talk.js';
@@ -431,7 +431,7 @@ export function mountStartScreen(root, opts) {
     if (actTabs) actTabs.hidden = !second && !third;
     for (const b of actBtns) if (b.dataset.act !== '1') b.hidden = !(b.dataset.act === '2' ? second : third);
     const set = (sel, text) => { const el = root.querySelector(sel); if (el) el.textContent = text; };
-    set('.world-banner', night ? WORLD_ACT2_TITLE : WORLD_ACT1_TITLE);
+    set('.world-banner', builtWorld === OLD_WORLD_ISLAND.id ? WORLD_ACT3_TITLE : night ? WORLD_ACT2_TITLE : WORLD_ACT1_TITLE);
     const selectable = isAtlas() && cardOpen ? world.places : island.places; // Bonus-Karten nur mit offener Tafel auf der Weltkarte
     if (!selectable.some((p) => p.id === selected)) selected = world.next ?? island.places[0].id;
     const now = performance.now() / 1000;
@@ -474,7 +474,7 @@ export function mountStartScreen(root, opts) {
     }
     if (builtWorld === OLD_WORLD_ISLAND.id) {
       if (!oldView) placesEl.innerHTML = '';
-      drawOldWorld(layout).then((view) => {
+      drawOldWorld(layout, world).then((view) => {
         if (!view || builtWorld !== OLD_WORLD_ISLAND.id) return;
         oldView = view;
         drawPlaces();
@@ -829,12 +829,6 @@ export function mountStartScreen(root, opts) {
     }
     if (isAtlas()) {
       if (key === 'Escape') { if (cardOpen) closeCard({ focus: false }); else close(); }
-      return true;
-    }
-    if (isOldIsland()) {
-      if (key === 'Escape') { if (cardOpen) closeCard({ focus: false }); else { toggleLevel(); worldsBtn.focus({ preventScroll: true }); } }
-      else if ((key === 'Enter' || key === ' ') && cardOpen) { ev.preventDefault(); pick(selected, 'normal'); }
-      else if ((key === 'Enter' || key === ' ') && ev.target instanceof Element && ev.target.closest('[data-map]')) { ev.preventDefault(); activatePlace(ev.target.closest('[data-map]').dataset.map); }
       return true;
     }
     if (key === 'Escape') {

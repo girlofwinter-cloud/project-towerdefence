@@ -76,3 +76,25 @@ export function followWorldTarget(state, target, openCard, chooseMap) {
   if (target.map) openCard(target);
   else chooseMap();
 }
+
+// Reiseweg der Alten Welt in Wegstücke teilen (Kurven enden genau auf den Ortsankern). Stück i führt vom Ort i zum Ort i + 1,
+// Zustand wie auf der Insel von Akt I: zum nächsten Ziel 'open' (läuft), zu gesperrten Orten 'locked', sonst 'done'.
+export function oldWorldWays(path, sites, places, next) {
+  const [start, ...curves] = path.split('C').map((part) => part.trim());
+  const ways = [];
+  let from = start.replace(/^M/, '').trim();
+  let parts = [];
+  for (const curve of curves) {
+    parts.push(`C${curve}`);
+    const end = curve.split(' ').slice(-2).join(' ');
+    const site = sites[ways.length + 1];
+    if (!site || end !== `${site.x} ${site.y}`) continue;
+    const id = OLD_WORLD_ISLAND.maps[site.id];
+    const place = places.find((p) => p.id === id);
+    const state = id && id === next ? 'open' : !place || place.status === 'locked' ? 'locked' : 'done';
+    ways.push({ d: `M${from} ${parts.join(' ')}`, state });
+    from = end;
+    parts = [];
+  }
+  return ways;
+}

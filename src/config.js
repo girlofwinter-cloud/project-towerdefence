@@ -995,6 +995,7 @@ export const MAPS = {
       [19, 8], [19, 9], // Obelisk
     ],
     obstacleReason: 'Hier steht ein Fels, ein Zelt oder ein Bau der Riesen (Oase, Steinhand, Obelisk)',
+    curse: 'heat', // B-394: Fluch im Albtraum (CURSES), Werte ungetestet (Spieltest des Menschen)
     world: 'alte-welt', // gehört nicht zum Lindenreich: kein Kapitel, nicht in WORLD_ROUTE (OLD_WORLD_ROUTE)
     horde: CARAVAN_HORDE, // B-387 (Werte ungetestet)
     newEnemyScale: { wail: 0.5 }, // höchstens ein Klagegeist je Welle wie auf den anderen neuen Karten

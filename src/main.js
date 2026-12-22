@@ -15,7 +15,7 @@ import { unlockAudio, setSoundOn, setVolumes, playSound, updateMusic } from './a
 import { createKeyCode, createTapCode, loadSecretOpen, saveSecretOpen } from './secret.js';
 import { setEnemySkin, skinSet } from './skins.js';
 import { inSkinWindow, availableSkins, unlockSkinsForWin, nextSkin, chosenSkin, saveChosenSkin } from './skin-switch.js';
-import { setNightmareOpenAll, loadProgress, saveProgress, reloadDaily, saveDaily, recordResult, isSiteOpen, isMapPlayable, newlyOpenedSites, isNightmareUnlocked, canEnterActTwo, actTwoTurnPending, markActTwoSeen, markVoyageSeen, nightmareResultLines, nightmareProgress, mapProgress, isMapWon, resultLines, siteStartMap, siteAfterResult, MAP_ORDER, markPlayed, markTowerBuilt, towerHintVisible, markTutorialDone, tutorialPassed, markStorySeen, hasNightmareWin, curseOffered, curseMedal, markStoryDue, markEnemyEncountered, emptyProgress } from './progress.js';
+import { setNightmareOpenAll, loadProgress, saveProgress, reloadDaily, saveDaily, recordResult, isSiteOpen, isMapPlayable, newlyOpenedSites, isNightmareUnlocked, canEnterActTwo, actTwoTurnPending, markActTwoSeen, markVoyageSeen, nightmareResultLines, nightmareProgress, mapProgress, isMapWon, resultLines, siteStartMap, siteAfterResult, routeOfMap, MAP_ORDER, markPlayed, markTowerBuilt, towerHintVisible, markTutorialDone, tutorialPassed, markStorySeen, hasNightmareWin, curseOffered, curseMedal, markStoryDue, markEnemyEncountered, emptyProgress } from './progress.js';
 import { mountEnemyBook } from './enemy-book.js';
 import { dueStory } from './story-talk.js'; // B-311d
 import { mountDailyCard } from './daily-card.js';
@@ -1842,7 +1842,7 @@ function saveResult() {
   winView = null;
   loseView = null;
   $('to-maps').textContent = 'Karten';
-  resultText = resultLines(progress, state.mapId, res, before, { mapsOpen: MAPS_OPEN, opened: newlyOpenedSites(snapshot, progress, WORLD_ROUTE, MAPS_OPEN) });
+  resultText = resultLines(progress, state.mapId, res, before, { mapsOpen: MAPS_OPEN, opened: newlyOpenedSites(snapshot, progress, routeOfMap(state.mapId), MAPS_OPEN) });
   const turn = state.status === 'won' && !canEnterActTwo(progress, MAPS_OPEN) && actTwoTurnPending(progress);
   $('restart').textContent = turn ? 'Weiter' : mapId !== state.mapId ? `Weiter: ${MAPS[mapId].name}` : 'Neues Spiel';
 }

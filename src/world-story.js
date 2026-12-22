@@ -10,6 +10,7 @@ import { OLD_WORLD_ROUTE } from './config.js';
 
 export const WORLD_ACT1_TITLE = 'AKT I · DIE HORDE FÄLLT EIN';
 export const WORLD_ACT2_TITLE = 'AKT II · DER FLUCH ERWACHT';
+export const WORLD_ACT3_TITLE = 'Akt III · Das Klopfen am Götterberg';
 // B-332: ausdrücklicher Ausdruck „kein Bild“: nur Namensschild und Text
 export const NO_FIGURE = 'ohne-bild';
 
