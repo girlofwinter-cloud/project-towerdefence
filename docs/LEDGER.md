@@ -1948,3 +1948,7 @@ npm test: 1187 grün.
 ## 2026-12-22 · Fix · e2e "Tageskarte: Serie zählt beim Laden" rot in der CI
 - Ursache: Kurzmeldung (2,5 s) war auf dem langsamen Runner schon gelöscht, bevor der Test las; im Spiel nichts geändert.
 - Fix: Test schreibt die Meldung beim Erscheinen mit und verlangt weiter genau "Tag 1 gezählt" (Mensch 22.12.).
+
+## 2026-12-22 · Fix · Steinhand auch in der "Karte der Welten"
+- Ursache: #501 hatte nur die Insel-Ansicht geändert; `welt2-entdeckt.svg` und `welt2-nebel.svg` enthielten die alte Hand als eingebettete Kopie.
+- Ergebnis: beide Dateien zeigen die Steinhand der Karte; npm test 1318 grün, gerendert angesehen.
