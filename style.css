@@ -970,6 +970,39 @@ body.fs-gate #rotate-hint { display: grid; }
   #mobile-title { font-size: clamp(36px, 12vh, 60px); }
 }
 
+/* Titelbild Hochformat "Die Wacht am Morgen" (Bauvorlage docs/design/elemente/Titelbild-Hochformat.md). Die Szene ist breiter als
+   das Handy (600 x 844) und füllt bis Seitenverhältnis 0,71 die volle Höhe. Quer (Vollbild-Tor) bleibt das Bild oben. */
+@media (orientation: portrait) {
+  #rotate-hint {
+    background: #5db8e8 url('assets/alvas-light-titel.webp') center / cover no-repeat;
+    padding-top: max(7.5vh, calc(env(safe-area-inset-top, 0px) + 14px));
+  }
+  /* Schein der Laterne atmet */
+  #rotate-hint::before {
+    content: ''; position: absolute; top: 32%; left: calc(50% + 4.4vh); width: 26vh; height: 26vh; transform: translate(-50%, -50%);
+    border-radius: 50%; pointer-events: none; mix-blend-mode: screen; opacity: .15;
+    background: radial-gradient(circle, rgba(255,244,180,.75), rgba(255,210,80,.3) 40%, rgba(255,210,80,0) 70%);
+    animation: title-glow 3.2s ease-in-out infinite;
+  }
+  #mobile-title { font-size: min(17.4vw, 8vh); color: var(--cream); text-shadow: none; }
+  #mobile-title { -webkit-text-stroke: .18em var(--ink); paint-order: stroke fill; filter: drop-shadow(0 .09em 0 var(--ink)); white-space: nowrap; }
+  #mobile-title span {
+    width: 226px; margin: 8px auto 0; font: 17px/32px var(--display); letter-spacing: .18em; text-indent: .18em; -webkit-text-stroke: 0;
+    color: #ffe27a; text-shadow: 0 2px 0 var(--ink);
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 230 36' preserveAspectRatio='none'%3E%3Cpath d='M2 2H228L216 18L228 34H2L14 18Z' fill='%238f5828' stroke='%232b1a10' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+  }
+  #rotate-hint .rotate-copy {
+    box-sizing: border-box; width: min(322px, 100%); min-height: 70px; justify-content: center; padding: 8px 14px; text-shadow: 0 2px 0 var(--ink);
+    background: linear-gradient(#a4672f, #7a4520); border: 4px solid var(--ink); border-radius: 22px;
+    box-shadow: inset 0 3px 0 #d79a52, 0 6px 0 rgba(43,26,16,.35);
+  }
+  #rotate-hint .rotate-copy svg { box-sizing: content-box; width: 26px; height: 26px; padding: 8px; color: var(--ink); background: var(--gold); border: 3px solid var(--ink); border-radius: 50%; }
+}
+/* Kurze Handys: Plakette tiefer, damit sie die unteren Türme frei lässt */
+@media (orientation: portrait) and (max-height: 700px) { #rotate-hint { padding-bottom: max(14px, calc(env(safe-area-inset-bottom, 0px) + 8px)); } }
+@keyframes title-glow { 50% { opacity: .75; } }
+@media (prefers-reduced-motion: reduce) { #rotate-hint::before { animation: none !important; } }
+
 /* Querformat: Feld (20 x 14) in voller Höhe mittig, Lage wie im Vollbild aus --u. Links und rechts malt #backdrop die Landschaft
    bis an den Rand (main.js, wie die Seitenzonen im Vollbild). Bedienung schwebt in den Ecken, außerhalb der Safe-Area (--safe-*). */
 @media (max-height: 519.98px) and (orientation: landscape) {
