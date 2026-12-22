@@ -2,7 +2,6 @@
  "_info": "Animationswerte Karawanenrast. Zeiten in s, Strecken in Rahmen-px (Kachel 40, Feld ab 50,50), Winkel in Grad. Figuren und Positionen: karawanenrast-positions.json (Klasse = Schluessel hier). Statisch: karawanenrast-scene.svg + karawanenrast-lichtkreise.svg. Bei prefers-reduced-motion steht alles in Grundstellung (Sand/Dunst/Funkeln aus).",
  "wedel":   { "figuren": ["palme-a", "palme-b", "palme-c"], "winkelDeg": 1.6, "periodeS": 4.2, "pivot": "Fuss (0,0)", "gegenphase": true, "easing": "sinus" },
  "flackern": { "figuren": ["feuer-flamme"], "scaleY": [1, 1.14], "scaleX": [1, 0.9], "periodeS": 0.5, "pivot": "Fuss Mitte", "glutpfuetzen": { "deckkraft": [1, 0.8], "periodeS": 0.9 } },
- "laterne": { "figuren": ["laterne-lampe"], "schwingenDeg": 3, "periodeS": 3.4, "pivot": "Aufhaengung oben (0,0)", "phasenVersatzS": 0.37, "flammeDeckkraft": [1, 0.8], "flammePeriodeS": 0.6 },
  "wimpel":  { "figuren": ["wimpel"], "scaleX": [1, 0.86], "skewDeg": [0, 3], "periodeS": 1.3, "pivot": "Mast links (0,-22)" },
  "kamel":   { "figuren": ["kamel-ruht", "kamel-steht"], "kopfKauen": { "dyPx": [0, -0.9], "winkelDeg": [-1, 1.5], "periodeS": 1.1, "pivot": "Halsansatz", "teil": "kopf" }, "schwanz": { "winkelDeg": [-5, 9], "periodeS": 2.4, "pivot": "Ansatz am Koerper", "teil": "schwanz" }, "phaseS": [0, 0.8] },
  "glanz":   { "figuren": ["wasserglanz"], "deckkraft": [0.1, 1], "periodeS": 3, "phasenVersatzS": 0.7 },

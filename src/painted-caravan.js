@@ -1,11 +1,11 @@
-// Karawanenrast (B-387, Bauvorlage docs/design/elemente/Karte-Karawanenrast.md): Lichtkreise der Laternen, bewegte Figuren und
+// Karawanenrast (B-387, Bauvorlage docs/design/elemente/Karte-Karawanenrast.md): bewegte Figuren und
 // Sandkörner über der gemalten Szene (src/scenes/caravan-scene.js, die Szene selbst rastert painted-pirates.js). Nur Zeichnen,
-// keine Spiel-Logik. Ebenen von unten: Szene, Lichtkreise, Figuren (Reihenfolge CARAVAN_POSITIONS), Sandtreiben; danach Türme und Gegner.
+// keine Spiel-Logik. Ebenen von unten: Szene, Figuren (Reihenfolge CARAVAN_POSITIONS), Sandtreiben; danach Türme und Gegner.
 // Koordinaten: Rahmen-px; ctx steht im Feld (0,0 = Feldecke). reduced: Figuren in Grundstellung, Sterne, Dunst und Sandtreiben entfallen.
 // compact (Handy): ohne Sandtreiben.
 import { FRAME_MARGIN, VIEW_WIDTH, VIEW_HEIGHT, CARAVAN_MOTION as M } from './config.js';
 import { parseFigure, drawElements, boxOf } from './svg-figure.js';
-import { CARAVAN_LIGHT, CARAVAN_FIGURES, CARAVAN_POSITIONS } from './scenes/caravan-scene.js';
+import { CARAVAN_FIGURES, CARAVAN_POSITIONS } from './scenes/caravan-scene.js';
 
 const TWO_PI = 2 * Math.PI;
 // Breite Fenster: Sand, Nebel und Schleier füllen auch die Seitenzonen (render.js drawSideMotion, ext = Zonen in Rahmen-px), damit
@@ -24,7 +24,6 @@ export function caravanPose(klass, t, reduced = false) {
   switch (klass) {
     case 'wedel': P.rot = M.wedel.deg * sine(tt, M.wedel.period); break;
     case 'flackern': { const k = swing01(tt, M.flackern.period); P.sx = lerp(1, M.flackern.sx, k); P.sy = lerp(1, M.flackern.sy, k); break; }
-    case 'laterne': P.rot = M.laterne.deg * sine(tt, M.laterne.period); break;
     case 'wimpel': { const k = swing01(tt, M.wimpel.period); P.sx = lerp(1, M.wimpel.sx, k); P.skew = M.wimpel.skew * k; P.pivot = M.wimpel.pivot; break; }
     case 'glanz': P.alpha = lerp(M.glanz.alpha[1], M.glanz.alpha[0], swing01(tt, M.glanz.period)); break; // Grundstellung (t = 0): hell
     case 'funkeln': { const k = swing01(tt, M.funkeln.period); P.alpha = lerp(M.funkeln.alpha[0], M.funkeln.alpha[1], k); P.sx = P.sy = lerp(M.funkeln.scale[0], M.funkeln.scale[1], k); break; }
@@ -43,7 +42,6 @@ function data() {
       const g = parseFigure(svg);
       cache[name] = { all: g.all, groups: g.groups, box: g.all.length ? boxOf(g.all) : [0, 0, 0, 0] };
     }
-    cache.light = parseFigure(CARAVAN_LIGHT).all;
   }
   return cache;
 }
@@ -214,10 +212,6 @@ export function drawCaravanMotion(ctx, t, reduced = false, compact = false, ext 
   vis = [-(ext?.l || 0), VIEW_WIDTH + (ext?.r || 0)];
   ctx.save();
   ctx.translate(-FRAME_MARGIN, -FRAME_MARGIN);
-  ctx.save();
-  ctx.globalAlpha = M.lightAlpha;
-  drawElements(ctx, d.light);
-  ctx.restore(); // Lichtkreise: ruhig, immer sichtbar (Läufer nur dort sichtbar)
   for (const [name, x, y, klass, phase, flip] of CARAVAN_POSITIONS) {
     const fig = d[name];
     if (!fig) continue;

@@ -121,7 +121,6 @@ export function createGame({ mapId, mode, seed, curse: cursed, ...overrides } = 
     water: new Set((MAPS[id].water || []).map(([c, r]) => `${c},${r}`)), // B-104: Fluss und See (nicht bebaubar)
     lava: new Set((MAPS[id].lava || []).map(([c, r]) => `${c},${r}`)), // B-030: Lavafluss und Lavatümpel (nicht bebaubar)
     gravel: new Set(((!MAPS[id].gravelBuildable && MAPS[id].gravel) || []).map(([c, r]) => `${c},${r}`)), // Kiesbett der Rennstrecke (nicht bebaubar, außer gravelBuildable)
-    lanterns: new Set((MAPS[id].lanterns || []).map(([c, r]) => `${c},${r}`)), // B-386: Laternen-Markierungen (nicht bebaubar)
     flagTiles: new Set((MAPS[id].flagTiles || []).map(([c, r]) => `${c},${r}`)), // Wellenfahne ragt ins Feld (nicht bebaubar)
     sea: new Set((MAPS[id].sea || []).map(([c, r]) => `${c},${r}`)), // B-298: Meer der Küstenwache (Boote)
     boatWater: !!MAPS[id].boatWater, // B-298: Gegner im Wasser nur für Türme mit hitsWater
@@ -352,7 +351,6 @@ export function canBuild(state, col, row) {
   if (state.water && state.water.has(`${col},${row}`)) return { ok: false, reason: 'Hier ist Wasser' };
   if (state.cityTiles && state.cityTiles.has(`${col},${row}`)) return { ok: false, reason: 'Hier ist die Vorstadt' };
   if (state.lava && state.lava.has(`${col},${row}`)) return { ok: false, reason: 'Hier ist Lava' };
-  if (state.lanterns && state.lanterns.has(`${col},${row}`)) return { ok: false, reason: 'Hier steht eine Laterne' };
   if (state.gravel && state.gravel.has(`${col},${row}`)) return { ok: false, reason: 'Im Kiesbett kann nicht gebaut werden' };
   if (state.flagTiles && state.flagTiles.has(`${col},${row}`)) return { ok: false, reason: 'Hier steht die Fahne' };
   if (towerAt(state, col, row)) return { ok: false, reason: 'Hier steht schon ein Turm' };

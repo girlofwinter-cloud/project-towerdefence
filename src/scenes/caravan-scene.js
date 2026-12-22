@@ -1,4 +1,4 @@
-// Karawanenrast (Akt III, B-387; Bauvorlage docs/design/elemente/Karte-Karawanenrast.md): gemalte Szene (SVG), Lichtkreise der Laternen
+// Karawanenrast (Akt III, B-387; Bauvorlage docs/design/elemente/Karte-Karawanenrast.md): gemalte Szene (SVG)
 // und bewegte Figuren vom designer. Quelle docs/design/export/karawanenrast/. Reines Datenmodul, keine Logik.
 // Koordinaten: Rahmen-px (Canvas 900x660, Feld ab 50,50, Kachel 40). Gelesen mit parseFigure (src/svg-figure.js). viewBox -340 -10 1580 680.
 // Erzeugt mit tools/gen-karawane-scene.mjs, nicht von Hand ändern.
@@ -883,76 +883,6 @@ export const CARAVAN_SCENE = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-
 <path d="M842 380l-3 8l4 6M841 410l3 7l-2 7" fill="none" stroke="#7a5f66" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round" opacity="0.7"/>
 <path d="M850 452l10 -8l11 4l-2 8l-14 2Z" fill="#e3c9a4" stroke="#2b1a10" stroke-width="2.4" stroke-linejoin="round"/>
 <path d="M800 458Q820 448 840 456Q856 452 872 460L798 462Z" fill="#e8954d"/>
-<ellipse cx="236" cy="483" rx="13" ry="3.6" fill="#7a4472" opacity="0.3"/>
-<path d="M222 483Q221 476 227 476H233Q239 476 238 483Q230 486 222 483Z" fill="#c7ad88" stroke="#2b1a10" stroke-width="2.4" stroke-linejoin="round"/>
-<path d="M227.8 477V436Q227.8 434 230 434Q232.2 434 232.2 436V477Z" fill="#a4672f" stroke="#2b1a10" stroke-width="2.4" stroke-linejoin="round"/>
-<path d="M230 436Q234 428 242 429" fill="none" stroke="#2b1a10" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M230 436Q234 428 242 429" fill="none" stroke="#7a4520" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M222 452L230 458L238 452" fill="none" stroke="#2b1a10" stroke-width="4.4" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M222 452L230 458L238 452" fill="none" stroke="#7a4520" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
-<ellipse cx="316" cy="243" rx="13" ry="3.6" fill="#7a4472" opacity="0.3"/>
-<path d="M302 243Q301 236 307 236H313Q319 236 318 243Q310 246 302 243Z" fill="#c7ad88" stroke="#2b1a10" stroke-width="2.4" stroke-linejoin="round"/>
-<path d="M307.8 237V196Q307.8 194 310 194Q312.2 194 312.2 196V237Z" fill="#a4672f" stroke="#2b1a10" stroke-width="2.4" stroke-linejoin="round"/>
-<path d="M310 196Q314 188 322 189" fill="none" stroke="#2b1a10" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M310 196Q314 188 322 189" fill="none" stroke="#7a4520" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M302 212L310 218L318 212" fill="none" stroke="#2b1a10" stroke-width="4.4" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M302 212L310 218L318 212" fill="none" stroke="#7a4520" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
-<ellipse cx="396" cy="363" rx="13" ry="3.6" fill="#7a4472" opacity="0.3"/>
-<path d="M382 363Q381 356 387 356H393Q399 356 398 363Q390 366 382 363Z" fill="#c7ad88" stroke="#2b1a10" stroke-width="2.4" stroke-linejoin="round"/>
-<path d="M387.8 357V316Q387.8 314 390 314Q392.2 314 392.2 316V357Z" fill="#a4672f" stroke="#2b1a10" stroke-width="2.4" stroke-linejoin="round"/>
-<path d="M390 316Q394 308 402 309" fill="none" stroke="#2b1a10" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M390 316Q394 308 402 309" fill="none" stroke="#7a4520" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M382 332L390 338L398 332" fill="none" stroke="#2b1a10" stroke-width="4.4" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M382 332L390 338L398 332" fill="none" stroke="#7a4520" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
-<ellipse cx="516" cy="403" rx="13" ry="3.6" fill="#7a4472" opacity="0.3"/>
-<path d="M502 403Q501 396 507 396H513Q519 396 518 403Q510 406 502 403Z" fill="#c7ad88" stroke="#2b1a10" stroke-width="2.4" stroke-linejoin="round"/>
-<path d="M507.8 397V356Q507.8 354 510 354Q512.2 354 512.2 356V397Z" fill="#a4672f" stroke="#2b1a10" stroke-width="2.4" stroke-linejoin="round"/>
-<path d="M510 356Q514 348 522 349" fill="none" stroke="#2b1a10" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M510 356Q514 348 522 349" fill="none" stroke="#7a4520" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M502 372L510 378L518 372" fill="none" stroke="#2b1a10" stroke-width="4.4" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M502 372L510 378L518 372" fill="none" stroke="#7a4520" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
-<ellipse cx="596" cy="203" rx="13" ry="3.6" fill="#7a4472" opacity="0.3"/>
-<path d="M582 203Q581 196 587 196H593Q599 196 598 203Q590 206 582 203Z" fill="#c7ad88" stroke="#2b1a10" stroke-width="2.4" stroke-linejoin="round"/>
-<path d="M587.8 197V156Q587.8 154 590 154Q592.2 154 592.2 156V197Z" fill="#a4672f" stroke="#2b1a10" stroke-width="2.4" stroke-linejoin="round"/>
-<path d="M590 156Q594 148 602 149" fill="none" stroke="#2b1a10" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M590 156Q594 148 602 149" fill="none" stroke="#7a4520" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M582 172L590 178L598 172" fill="none" stroke="#2b1a10" stroke-width="4.4" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M582 172L590 178L598 172" fill="none" stroke="#7a4520" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
-<ellipse cx="796" cy="483" rx="13" ry="3.6" fill="#7a4472" opacity="0.3"/>
-<path d="M782 483Q781 476 787 476H793Q799 476 798 483Q790 486 782 483Z" fill="#c7ad88" stroke="#2b1a10" stroke-width="2.4" stroke-linejoin="round"/>
-<path d="M787.8 477V436Q787.8 434 790 434Q792.2 434 792.2 436V477Z" fill="#a4672f" stroke="#2b1a10" stroke-width="2.4" stroke-linejoin="round"/>
-<path d="M790 436Q794 428 802 429" fill="none" stroke="#2b1a10" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M790 436Q794 428 802 429" fill="none" stroke="#7a4520" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M782 452L790 458L798 452" fill="none" stroke="#2b1a10" stroke-width="4.4" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M782 452L790 458L798 452" fill="none" stroke="#7a4520" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
-</svg>`;
-
-// 6 Lichtkreise der Laternen (eigene Ebene über dem Boden, unter den Figuren)
-export const CARAVAN_LIGHT = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-340 -10 1580 680" width="1580" height="680">
-<circle cx="230" cy="470" r="80" fill="rgba(255,236,150,.20)"/>
-<circle cx="230" cy="470" r="49.6" fill="rgba(255,240,170,.17)"/>
-<circle cx="230" cy="470" r="82" fill="none" stroke="rgba(120,52,70,.35)" stroke-width="2" stroke-dasharray="7 6"/>
-<circle cx="230" cy="470" r="80" fill="none" stroke="rgba(255,250,222,.95)" stroke-width="2.2" stroke-dasharray="7 6"/>
-<circle cx="310" cy="230" r="80" fill="rgba(255,236,150,.20)"/>
-<circle cx="310" cy="230" r="49.6" fill="rgba(255,240,170,.17)"/>
-<circle cx="310" cy="230" r="82" fill="none" stroke="rgba(120,52,70,.35)" stroke-width="2" stroke-dasharray="7 6"/>
-<circle cx="310" cy="230" r="80" fill="none" stroke="rgba(255,250,222,.95)" stroke-width="2.2" stroke-dasharray="7 6"/>
-<circle cx="390" cy="350" r="80" fill="rgba(255,236,150,.20)"/>
-<circle cx="390" cy="350" r="49.6" fill="rgba(255,240,170,.17)"/>
-<circle cx="390" cy="350" r="82" fill="none" stroke="rgba(120,52,70,.35)" stroke-width="2" stroke-dasharray="7 6"/>
-<circle cx="390" cy="350" r="80" fill="none" stroke="rgba(255,250,222,.95)" stroke-width="2.2" stroke-dasharray="7 6"/>
-<circle cx="510" cy="390" r="80" fill="rgba(255,236,150,.20)"/>
-<circle cx="510" cy="390" r="49.6" fill="rgba(255,240,170,.17)"/>
-<circle cx="510" cy="390" r="82" fill="none" stroke="rgba(120,52,70,.35)" stroke-width="2" stroke-dasharray="7 6"/>
-<circle cx="510" cy="390" r="80" fill="none" stroke="rgba(255,250,222,.95)" stroke-width="2.2" stroke-dasharray="7 6"/>
-<circle cx="590" cy="190" r="80" fill="rgba(255,236,150,.20)"/>
-<circle cx="590" cy="190" r="49.6" fill="rgba(255,240,170,.17)"/>
-<circle cx="590" cy="190" r="82" fill="none" stroke="rgba(120,52,70,.35)" stroke-width="2" stroke-dasharray="7 6"/>
-<circle cx="590" cy="190" r="80" fill="none" stroke="rgba(255,250,222,.95)" stroke-width="2.2" stroke-dasharray="7 6"/>
-<circle cx="790" cy="470" r="80" fill="rgba(255,236,150,.20)"/>
-<circle cx="790" cy="470" r="49.6" fill="rgba(255,240,170,.17)"/>
-<circle cx="790" cy="470" r="82" fill="none" stroke="rgba(120,52,70,.35)" stroke-width="2" stroke-dasharray="7 6"/>
-<circle cx="790" cy="470" r="80" fill="none" stroke="rgba(255,250,222,.95)" stroke-width="2.2" stroke-dasharray="7 6"/>
 </svg>`;
 
 export const CARAVAN_FIGURES = {
@@ -992,14 +922,6 @@ export const CARAVAN_FIGURES = {
 <circle cx="40" cy="-73.8" r="1.1" fill="#2b1a10"/>
 <path d="M46 -72q1.5 .5 2 -.5" fill="none" stroke="#2b1a10" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M36 -73Q39 -76 44 -75" fill="none" stroke="#e3b87c" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></g>
-</svg>`,
-  'laterne-lampe': `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-14 -4 28 32" width="28" height="32">
-<path d="M0 0V4" fill="none" stroke="#2b1a10" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M-6 4H6L9 8V19Q0 24 -9 19V8Z" fill="#ffe9a0" stroke="#2b1a10" stroke-width="2.6" stroke-linejoin="round"/>
-<path d="M-6 5H0V21Q-6 20 -8 18V9Z" fill="#fff9d2"/>
-<path d="M-7 3Q0 -3 7 3Z" fill="#7a4520" stroke="#2b1a10" stroke-width="2.2" stroke-linejoin="round"/>
-<path d="M-2 17Q-4 13 0 9Q4 13 2 17Q0 19 -2 17Z" fill="#ffb02e"/>
-<path d="M-0.6 16Q-1.6 13.6 0 11.4Q1.6 13.6 0.6 16Z" fill="#fff0a0"/>
 </svg>`,
   'palme-a': `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-44 -100 88 106" width="88" height="106">
 <ellipse cx="2" cy="0" rx="13" ry="3.6" fill="#7a4472" opacity="0.28"/>
@@ -1095,7 +1017,7 @@ export const CARAVAN_FIGURES = {
 </svg>`,
 };
 
-// [Figur, x, y, Klasse, Phase in s, gespiegelt (1 = an Fuß gespiegelt)], Rahmen-px, in Malreihenfolge (Feuer, Wasserglanz, Palmen, Kamele, Laternen, Wimpel, Sterne, Dunst)
+// [Figur, x, y, Klasse, Phase in s, gespiegelt (1 = an Fuß gespiegelt)], Rahmen-px, in Malreihenfolge (Feuer, Wasserglanz, Palmen, Kamele, Wimpel, Sterne, Dunst)
 export const CARAVAN_POSITIONS = [
   ['feuer-flamme', 22, 392, 'flackern', 0, 0],
   ['wasserglanz', 444, 522, 'glanz', 0, 0],
@@ -1108,12 +1030,6 @@ export const CARAVAN_POSITIONS = [
   ['palme-c', 496, 566, 'wedel', 2.3, 0],
   ['kamel-ruht', 46, 372, 'kamel', 0, 1],
   ['kamel-steht', -2, 352, 'kamel', 0, 1],
-  ['laterne-lampe', 242, 434, 'laterne', 0, 0],
-  ['laterne-lampe', 322, 194, 'laterne', 0.37, 0],
-  ['laterne-lampe', 402, 314, 'laterne', 0.74, 0],
-  ['laterne-lampe', 522, 354, 'laterne', 1.11, 0],
-  ['laterne-lampe', 602, 154, 'laterne', 1.48, 0],
-  ['laterne-lampe', 802, 434, 'laterne', 1.85, 0],
   ['wimpel', 90, 258, 'wimpel', 0, 0],
   ['stern', 905, 12, 'funkeln', 0, 0],
   ['stern', 948, 34, 'funkeln', 0.5, 0],
