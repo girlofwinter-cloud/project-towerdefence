@@ -62,8 +62,8 @@ function waveMods(state) {
 export const curseOf = (mapId) => (Object.hasOwn(MAPS, mapId) ? MAPS[mapId].curse ?? null : null);
 // B-394: Fluch-Werte auf die Modifikatoren legen (Reichweite, Leben der Gegner und der Burg)
 function curseModifiers(curse, mods) {
-  const { towerRange, enemyHp, lives } = CURSES[curse];
-  return { ...mods, towerRange, enemyHp: (mods.enemyHp ?? 1) * enemyHp, maxLives: lives };
+  const { towerRange = 1, enemyHp, lives, overheat } = CURSES[curse];
+  return { ...mods, towerRange, enemyHp: (mods.enemyHp ?? 1) * enemyHp, maxLives: lives, ...(overheat && { overheat }) };
 }
 
 // B-394: höchste im Albtraum noch erreichbare Medaille (1 Bronze, 2 Silber, 3 Gold). Ein verlorenes Leben kostet
@@ -304,7 +304,7 @@ export function towerStats(tower, modifiers) {
     damage: base.damage * levelFactor * dmgMod * (master?.damageFactor ?? 1),
     range: base.range * Math.pow(1.1, lvl) * (modifiers?.towerRange ?? 1), // B-394: Fluch Nebel
     // B-030: überhitzter Turm (neben Lava) schießt langsamer
-    rate: base.rate * Math.pow(0.92, lvl) * (tower.overheated ? LAVA.overheat : 1),
+    rate: base.rate * Math.pow(0.92, lvl) * (tower.overheated ? modifiers?.overheat ?? LAVA.overheat : 1),
   };
 }
 
@@ -356,6 +356,8 @@ export function canBuild(state, col, row) {
   if (state.gravel && state.gravel.has(`${col},${row}`)) return { ok: false, reason: 'Im Kiesbett kann nicht gebaut werden' };
   if (state.flagTiles && state.flagTiles.has(`${col},${row}`)) return { ok: false, reason: 'Hier steht die Fahne' };
   if (towerAt(state, col, row)) return { ok: false, reason: 'Hier steht schon ein Turm' };
+  const max = CURSES[state.curse]?.maxTowers; // B-394: Fluch Wenige Hände
+  if (max && state.towers.length >= max) return { ok: false, reason: `${CURSES[state.curse].name}: höchstens ${max} Türme` };
   return { ok: true };
 }
 
@@ -384,10 +386,20 @@ export function buildTower(state, type, col, row) {
     overheated: nearLava(state.lava, col, row), // B-030: neben Lava, Feuerintervall mal LAVA.overheat
   };
   state.towers.push(tower);
+  refreshHeat(state);
   // B-183: gebaute Turmtypen über das ganze Spiel merken (auch später verkaufte)
   state.track ??= { towerTypes: [], sells: 0 };
   if (!state.track.towerTypes.includes(type)) state.track.towerTypes.push(type);
   return { ok: true, tower };
+}
+
+// B-394 Fluch Gluthitze: Türme mit Nachbarturm (8 Felder ringsum) überhitzen; Lava (B-030) gilt weiter, nichts stapelt
+function refreshHeat(state) {
+  if (!CURSES[state.curse]?.overheat) return;
+  for (const t of state.towers) {
+    t.overheated = nearLava(state.lava, t.col, t.row)
+      || state.towers.some((o) => o !== t && Math.abs(o.col - t.col) <= 1 && Math.abs(o.row - t.row) <= 1);
+  }
 }
 
 // branch (B-362): 'a' oder 'b', nur beim Aufrüsten auf Stufe 3 eines Turms mit Verzweigung; ohne Angabe Pfad A.
@@ -422,6 +434,7 @@ export function sellTower(state, id) {
   const idx = state.towers.findIndex((t) => t.id === id);
   if (idx === -1) return { ok: false, reason: 'Turm nicht gefunden' };
   const [tower] = state.towers.splice(idx, 1);
+  refreshHeat(state);
   const value = sellValue(tower);
   state.gold += value;
   // B-183: Verkäufe zählen (Gold-Bedingung "ohne Verkaufen")
@@ -735,11 +748,57 @@ export function update(state, dt) {
   wardStep(state);
   summonStep(state);
   wailStep(state);
+  curseStep(state, dt);
   groundsStep(state, dt);
   towersStep(state, dt);
   projectilesStep(state, dt);
   effectsStep(state, dt);
   waveEndCheck(state);
+}
+
+// B-394: Flüche mit eigenem Takt. Frost: reihum friert ein Turm ein (nutzt die Lähmung aus B-214, frosted nur für die
+// Darstellung). Wiedergänger: Gefallene stehen nach delay Sekunden wieder auf.
+function curseStep(state, dt) {
+  const curse = CURSES[state.curse];
+  if (!curse) return;
+  if (curse.interval) {
+    for (const t of state.towers) if (t.frosted && !(t.stunned > 0)) t.frosted = false;
+    if (state.waveActive && state.towers.length) {
+      state.frostIn = (state.frostIn ?? curse.interval) - dt;
+      if (state.frostIn <= 1e-9) {
+        state.frostIn += curse.interval;
+        // Türme stehen in Baureihenfolge (ids steigen): der nächste nach dem zuletzt eingefrorenen, sonst der erste
+        const t = state.towers.find((o) => o.id > (state.frostLast ?? 0)) ?? state.towers[0];
+        state.frostLast = t.id;
+        t.stunned = Math.max(t.stunned || 0, curse.duration);
+        t.stunMax = Math.max(t.stunned, curse.duration);
+        t.frosted = true;
+      }
+    }
+  }
+  if (!state.risers?.length) return;
+  const due = state.risers.filter((r) => r.at <= state.time);
+  if (!due.length) return;
+  state.risers = state.risers.filter((r) => r.at > state.time);
+  for (const r of due) riseAgain(state, r, curse.hpShare);
+}
+
+// Wiederkehr als frischer Gegner (ohne Gift, Frost, Schale, Schild, Elite) an der Todesstelle
+function riseAgain(state, { e }, hpShare) {
+  const s = spawnEnemy(state, e.type, e.wave, e.lane);
+  s.maxHp = e.maxHp;
+  s.hp = Math.max(1, Math.round(e.maxHp * hpShare));
+  s.speed = e.speed;
+  s.dist = e.dist;
+  s.x = e.x;
+  s.y = e.y;
+  if (s.shell) s.shell = 0;
+  s.risen = true;
+  s.summoned = true; // nicht aus der Spawn-Liste
+  if (s.type === 'digger') s.dug = true;
+  s.riseAt = state.time; // steigt aus dem Boden (nur Darstellung)
+  s.riseIdx = 0;
+  updateHidden(state, s);
 }
 
 // Zwischen den Wellen laden Fähigkeiten nicht weiter (sonst Auto-Start aus = Abklingzeit gratis abwarten).
@@ -1732,6 +1791,9 @@ function removeDead(state) {
   for (const e of state.enemies) {
     if (e.hp > 0) {
       alive.push(e);
+    } else if (CURSES[state.curse]?.hpShare && !e.risen && !isBoss(e)) {
+      // B-394 Wiedergänger: erster Tod ohne Gold, der Gegner steht gleich noch einmal auf
+      (state.risers ??= []).push({ e, at: state.time + CURSES[state.curse].delay });
     } else {
       state.gold += e.reward;
       state.kills += 1;
@@ -1761,7 +1823,7 @@ function paySupply(state) {
 }
 
 function waveEndCheck(state) {
-  if (!state.waveActive || state.spawnQueue.length || state.enemies.length) return;
+  if (!state.waveActive || state.spawnQueue.length || state.enemies.length || state.risers?.length) return;
   if (state.graveyards && state.graveyards.some((g) => g.queue.length)) return; // B-210: Trupp noch unterwegs
   state.waveActive = false;
   state.gold += waveBonus(state.wave);
