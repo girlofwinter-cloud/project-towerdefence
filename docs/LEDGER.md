@@ -1976,3 +1976,8 @@ npm test: 1187 grün.
 - Freundliches Porträt als Standard für Akt-III-Tafeln und Gegner-Erklärungen ausgewählt.
 - Karawanenrast zeigt Jubel beim Sieg, Besorgnis bei Niederlage und Nachdenklichkeit bei den leuchtenden Runen auf der Tafel nach dem ersten Sieg.
 - Einstieg, Sieg, Niederlage und Tafel nach dem Sieg in Chromium auf Desktop und Handy quer geprüft. `npm test`: 1320 grün.
+
+## 2026-12-22 · Optik · Alva in Akt I und II im Lindenpfad-Outfit
+- Codex-Porträts (freundlich, besorgt, jubelnd, mit Haarspange) als WebP ersetzen die Vektorbilder; Akt III bleibt Olivenhain.
+- Einstieg und Akt-II-e2e grün (8/8), Screenshots 1280 und 844 geprüft.
+- `npm test`: 1 Fehler schon auf main (Karawanenrast-Test erwartet noch "besorgt", #506 machte "freundlich" zum Standard).
