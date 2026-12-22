@@ -1,5 +1,5 @@
 # Brief: Albtraum mit Fluch je Karte
-Stand: 22.12.2026 · Status: Wiese live, übrige Flüche im Test · Backlog: B-394
+Stand: 22.12.2026 · Status: alle Flüche live, Spieltest offen · Backlog: B-394
 
 ## Kern
 Eine schon gewonnene Karte noch einmal spielen, mit stärkeren Gegnern und einem Fluch, also einer Regel, die eine neue Strategie verlangt. · Stimmung: bekannte Karte, plötzlich bedrohlich · Warum: Sterne motivieren nicht (fast jeder Sieg gelingt ohne Lebensverlust), Akt II spricht noch vom "Albtraum", obwohl er seit 22.12. so schwer ist wie Akt I.
@@ -30,7 +30,7 @@ Eine schon gewonnene Karte noch einmal spielen, mit stärkeren Gegnern und einem
 - Der Mensch baut auf der Wiese im Albtraum anders als sonst und will es noch einmal versuchen.
 - Kleinste Version: Wiese mit Nebel auf dem Testserver.
 
-## Flüche (Mensch 22.12., gebaut auf `agent/albtraum-flueche`, Spieltest offen)
+## Flüche (Mensch 22.12., gebaut und gemergt, Spieltest offen)
 Wenige Flüche, die sich wiederholen. Gewünscht waren 3-4, gewählt wurden alle vier neuen; mit Nebel sind es fünf, jeder auf zwei Karten. Jeder hat 10 Leben. Zahlen ungemessen, sie stehen in `CURSES` (`src/config.js`).
 
 | Fluch | Regel | Strategie | Karten | Gegner-Leben |

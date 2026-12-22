@@ -2021,4 +2021,4 @@ npm test: 1187 grün.
 ## 22.12.2026 – Albtraum-Flüche für neun Karten (B-394)
 - Wiedergänger, Frost, Gluthitze, Wenige Hände neu, Nebel auch auf der Küstenwache; Werte in CURSES, ungemessen. Optik in src/render-curse.js.
 - Fluch steht grün im Spiel, Gold-Ziel dort entfällt (curseGoalView samt Testzeile entfernt, Wunsch des Menschen). Tests zu "nur die Wiese hat einen Fluch" auf die neue Verteilung umgestellt.
-- Nicht gemergt, Spieltest offen.
+- Merge auf Wunsch des Menschen nach grüner CI, Spieltest offen.
