@@ -1998,3 +1998,8 @@ npm test: 1187 grün.
 - Tests: npm test 1329 grün; e2e (9 betroffene Dateien) 104 grün, 1 rot: tests/e2e/albtraum.test.mjs verlangt, dass auf der Wiesen-Tafel kein "Albtraum" steht. Änderung entscheidet der Mensch.
 - Entscheidungen: Schalter `curse` getrennt vom Modus; Medaillen in `progress.cursed`, altes Albtraum-Gold zählt als Goldmedaille.
 - Offen: Spieltest (Werte ungemessen), Entscheidung zum roten Test, Merge durch den Menschen.
+
+## 2026-12-22 · B-394 (Schritt 2) · Prüfung zum Albtraum-Knopf angepasst
+- Ergebnis: fertig, Branch agent/wiese-nebel, PR #512 (Entwurf, nicht gemergt). Rolle: orchestrator.
+- Tests: npm test 1329 grün; tests/e2e/albtraum.test.mjs 13 grün.
+- Entscheidungen (Mensch): Die Wiesen-Tafel darf "Albtraum" nur in Fluchzeile und Knopf zeigen; für den Rest gilt die alte Prüfung weiter.

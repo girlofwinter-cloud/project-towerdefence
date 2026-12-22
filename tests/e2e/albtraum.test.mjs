@@ -61,7 +61,14 @@ test('B-184 1280x800: Umschalter, Haken, Albtraum-Start und Gold-Chip in Sollgr�
   assert.ok(await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight), 'kein Scrollen');
   await selectMap(page, M0);
   assert.match(await page.locator('#world-card').innerText(), /Geschafft · Beste Welle/);
-  assert.doesNotMatch(await page.locator('#world-card').innerText(), /Albtraum|Bronze|Silber/);
+  // B-394: „Albtraum“ steht nur noch als freiwillige Herausforderung da (Fluchzeile und Knopf), nicht als Name von Akt II
+  assert.equal(await page.locator('#world-card .book-curse').innerText(), 'Albtraum');
+  const rest = await page.locator('#world-card').evaluate((card) => {
+    const copy = card.cloneNode(true);
+    copy.querySelectorAll('.wc-curse, .book-curse').forEach((el) => el.remove());
+    return copy.textContent;
+  });
+  assert.doesNotMatch(rest, /Albtraum|Bronze|Silber/);
   // Albtraum auf der letzten Karte (ohne Abzeichen): Gold-Chip rechts der Leben, ohne Überlappung
   await startNm(page, LAST);
   await page.waitForSelector('#start-screen', { state: 'hidden' });
