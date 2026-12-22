@@ -54,6 +54,7 @@
           </div>
           <div class="end-done" id="end-done" role="img"></div>
           <p id="overlay-stats"></p>
+          <div id="end-medal"></div>
           <p id="overlay-progress"></p>
           <div class="end-actions">
             <button id="restart" class="wbtn wbtn-gold">Neues Spiel</button>
@@ -116,6 +117,8 @@
       <span class="gold-goal" id="gold-goal" hidden><span class="gg-text"></span><span class="gg-state" aria-hidden="true">Gold verpasst</span><b class="gg-mark" aria-hidden="true"></b></span>
     </div>
     <!-- B-193: Plakette „Akt II“, nur in Akt II und nur wenn neben der HUD-Leiste Platz ist (main.js) -->
+    <!-- B-394: erklärt während des Spiels den Fluch (main.js, nicht anklickbar) -->
+    <p id="curse-note" hidden></p>
     <div id="nm-plaque" class="plq" hidden><span class="nmp-title">Akt II</span></div>
 
     <!-- B-180: Boss-Lebensleiste (nur Anzeige, nicht anklickbar), je Boss eine Leiste, höchstens zwei (src/boss-bar.js) -->

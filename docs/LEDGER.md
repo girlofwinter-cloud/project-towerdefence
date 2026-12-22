@@ -1993,7 +1993,23 @@ npm test: 1187 grün.
 - Entscheidungen: Speicherfeld `stars` bleibt (> 0 = gewonnen). Medaillen-Bildschirme und Gold-Anzeige ruhen hinter `NIGHTMARE.active` für den späteren Albtraum.
 - Offen: Merge durch den Menschen; Nacht-Look und goldene Türme sind vorerst nicht neu freischaltbar.
 
+## 2026-12-22 · B-394 (Schritt 2) · Wiese im Albtraum mit Fluch Nebel
+- Ergebnis: fertig zum Spieltest, Branch agent/wiese-nebel, Entwurfs-PR, nicht gemergt. Rolle: orchestrator.
+- Tests: npm test 1329 grün; e2e (9 betroffene Dateien) 104 grün, 1 rot: tests/e2e/albtraum.test.mjs verlangt, dass auf der Wiesen-Tafel kein "Albtraum" steht. Änderung entscheidet der Mensch.
+- Entscheidungen: Schalter `curse` getrennt vom Modus; Medaillen in `progress.cursed`, altes Albtraum-Gold zählt als Goldmedaille.
+- Offen: Spieltest (Werte ungemessen), Entscheidung zum roten Test, Merge durch den Menschen.
+
+## 2026-12-22 · B-394 (Schritt 2) · Prüfung zum Albtraum-Knopf angepasst
+- Ergebnis: fertig, Branch agent/wiese-nebel, PR #512 (Entwurf, nicht gemergt). Rolle: orchestrator.
+- Tests: npm test 1329 grün; tests/e2e/albtraum.test.mjs 13 grün.
+- Entscheidungen (Mensch): Die Wiesen-Tafel darf "Albtraum" nur in Fluchzeile und Knopf zeigen; für den Rest gilt die alte Prüfung weiter.
+
 ## 2026-12-22 · Werkzeug · Wochenbericht aus dem Ledger
 - Ergebnis: fertig, Branch agent/wochenbericht. `npm run wochenbericht` (`tools/wochenbericht.mjs`): Überblick, offene Punkte, Entscheidungen des Menschen, Einträge je Tag.
 - Tests: neu `tests/wochenbericht.test.js`, npm test 1326 grün; mit KW 51 und KW 52 des echten Ledgers ausgeführt.
 - Entscheidungen: ohne Agent SDK und ohne KI, weil neue Abhängigkeiten eine Rückfrage brauchen und der Bericht so immer gleich ausfällt.
+
+## 2026-12-22 · B-394 (Schritt 2) · Bronze, Silber, Gold und Fluch-Schild im Spiel
+- Ergebnis: fertig, Branch agent/wiese-nebel, PR #512 (Entwurf, nicht gemergt). Rolle: orchestrator.
+- Tests: npm test 1337 grün; e2e (8 betroffene Dateien) 101 grün. Die neuen Medaillen-Tests in tests/curse.test.js auf drei Stufen umgestellt.
+- Entscheidungen (Mensch, nach dem ersten Test): Schwierigkeit passt. Drei Stufen statt zwei; Schild im Spiel erklärt den Nebel.

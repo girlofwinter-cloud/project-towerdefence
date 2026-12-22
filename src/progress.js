@@ -1,6 +1,6 @@
 // Fortschritt (B-093): Rekorde, Siege und freigeschaltete Karten.
 // Reine Logik ohne DOM und ohne window: der Speicher wird als Objekt mit getItem/setItem übergeben.
-import { MAPS, ENEMY_TYPES, START_LIVES, PROGRESS_KEY, OLD_STARS_MAX, BADGE_TIERS, NIGHTMARE, ALL_MAPS_OPEN, DAILY_REWARDS, PENNANT_COLORS, MAP_BOOKS, WORLD_ROUTE, WORLDS_ATLAS, OLD_WORLD_ISLAND, maxWavesFor } from './config.js';
+import { MAPS, ENEMY_TYPES, START_LIVES, PROGRESS_KEY, OLD_STARS_MAX, BADGE_TIERS, NIGHTMARE, ALL_MAPS_OPEN, DAILY_REWARDS, PENNANT_COLORS, MAP_BOOKS, WORLD_ROUTE, WORLDS_ATLAS, OLD_WORLD_ISLAND, CURSE_MEDALS, maxWavesFor } from './config.js';
 
 import { sanitizeDaily, isDateString } from './daily.js';
 
@@ -24,6 +24,7 @@ export function emptyProgress() {
 }
 
 const isCount = (v) => Number.isFinite(v) && v >= 0;
+const CURSE_GOLD_BADGE = BADGE_TIERS.length; // B-394: altes Gold-Abzeichen
 
 // ---------- B-313 bis B-315: Erststart ----------
 // „Gespielt“ = es gibt einen Eintrag für den Ort (normal oder Albtraum); bloßes Auswählen (lastMap) zählt nicht.
@@ -136,6 +137,7 @@ export function sanitizeProgress(raw) {
     progress.maps[id] = { bestWave, stars };
   }
   sanitizeNightmare(raw.nightmare, progress);
+  sanitizeCursed(raw.cursed, progress);
   sanitizeCosmetics(raw.cosmetics, progress);
   // B-305: freigeschaltete Skin-Sätze (nur Namen; ob es den Satz gibt, prüft skin-switch.js bei jeder Abfrage)
   const un = raw.skins?.unlocked;
@@ -144,6 +146,17 @@ export function sanitizeProgress(raw) {
     if (ids.length) progress.skins = { unlocked: ids };
   }
   return progress;
+}
+
+// B-394: Medaillen bereinigen: nur Karten mit Fluch, nur 1 bis 3
+function sanitizeCursed(raw, progress) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return;
+  for (const id of MAP_ORDER) {
+    const medal = Object.prototype.hasOwnProperty.call(raw, id) ? raw[id] : null;
+    if (!MAPS[id].curse || !Number.isInteger(medal) || medal < 1 || medal > CURSE_MEDALS.length) continue;
+    progress.cursed ??= {};
+    progress.cursed[id] = medal;
+  }
 }
 
 // B-185: Kosmetik-Auswahl bereinigen: nur Booleans, nur bekannte Karten (alte Spielstände bleiben ohne Bereich).
@@ -308,6 +321,26 @@ export function markActTwoSeen(progress) {
   return true;
 }
 
+// B-394: Albtraum mit Fluch. Eine Medaille je Karte, egal aus welchem Akt, getrennt in progress.cursed[id]
+// (1 Bronze, 2 Silber, 3 Gold). Altes Albtraum-Gold (Abzeichen 3) zählt als Gold.
+export function curseMedal(progress, mapId) {
+  if (!MAPS[mapId]?.curse) return 0;
+  return Math.max(progress.cursed?.[mapId] ?? 0, nightmareProgress(progress, mapId).badge === CURSE_GOLD_BADGE ? CURSE_MEDALS.length : 0);
+}
+// Knopf „Albtraum“: Karte hat einen Fluch und ist in Akt I oder II gewonnen; testMode (Testseite): immer
+export function curseOffered(progress, mapId, testMode = false) {
+  return !!MAPS[mapId]?.curse && (testMode || isMapWon(progress, mapId, 1) || isMapWon(progress, mapId, 2));
+}
+// Spielende im Albtraum mit Fluch: nur die Medaille, sie wird nie schlechter. Akt-Stände bleiben unberührt.
+function recordCurse(progress, mapId, medal) {
+  const old = curseMedal(progress, mapId);
+  if (medal > old) {
+    progress.cursed ??= {};
+    progress.cursed[mapId] = medal;
+  }
+  return { newRecord: false, newWin: old === 0 && medal > 0, unlockedMap: null, newMedal: medal > old ? medal : 0 };
+}
+
 // Alte Abzeichen belegen einen Sieg. Ein Wellenrekord kann auch aus einer Niederlage stammen.
 export function hasNightmareWin(progress, mapId) {
   const { won, badge } = nightmareProgress(progress, mapId);
@@ -432,9 +465,10 @@ export function nightmareBadgeFor(status, lives, maxLives, goldOk, noLoss) {
 // B-183: mit goldOk (true/false, Ergebnis von checkGoldCondition) wird im Albtraum auch das Abzeichen bewertet;
 // maxLives = Höchstleben des Spiels (Standard NIGHTMARE.lives), noLoss = kein Leben im Spiel verloren (optional).
 // Rückgabe dann zusätzlich newBadge (neu erreichte Stufe oder 0).
-export function recordResult(progress, { mapId, status, wave, lives, mode, goldOk, noLoss, maxLives = NIGHTMARE.active ? NIGHTMARE.lives : START_LIVES }) {
+export function recordResult(progress, { mapId, status, wave, lives, mode, curse, medal = 0, goldOk, noLoss, maxLives = NIGHTMARE.active ? NIGHTMARE.lives : START_LIVES }) {
   const none = { newRecord: false, newWin: false, unlockedMap: null };
   if (!MAP_ORDER.includes(mapId)) return none;
+  if (curse) return recordCurse(progress, mapId, medal); // B-394
   if (mode === 'nightmare') {
     const badge = typeof goldOk === 'boolean' ? nightmareBadgeFor(status, lives, maxLives, goldOk, noLoss) : null;
     return recordNightmare(progress, mapId, wave, badge, status === 'won');
