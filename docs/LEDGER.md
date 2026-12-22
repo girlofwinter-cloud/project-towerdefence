@@ -1953,6 +1953,11 @@ npm test: 1187 grün.
 - Wunsch des Menschen: Standard vor Karten und bei Gegner-Erklärungen ist jetzt freundlich (vorher besorgt); auch Einstieg schritt2 und Niederlage früh/spät.
 - Besorgt bleibt: Küstenwache vor dem Start, Niederlage mitte/Boss/Albtraum. npm test 1318 grün.
 
+## 2026-12-22 · Giftmeister gegen Bosse schwächer (agent/giftmeister-boss)
+
+- Mensch: Endbosse zu schwach, weil das %-HP-Gift zu stark ist. `bossPctFactor` 0,3 auf 0,1 (Stufe 3 gegen Bosse höchstens 0,9 % statt 2,5 % max. HP je s).
+- Normale Gegner und Sockelschaden unverändert; Spieltest des Menschen entscheidet.
+
 ## 2026-12-22 · Fix · Steinhand auch in der "Karte der Welten"
 - Ursache: #501 hatte nur die Insel-Ansicht geändert; `welt2-entdeckt.svg` und `welt2-nebel.svg` enthielten die alte Hand als eingebettete Kopie.
 - Ergebnis: beide Dateien zeigen die Steinhand der Karte; npm test 1318 grün, gerendert angesehen.
