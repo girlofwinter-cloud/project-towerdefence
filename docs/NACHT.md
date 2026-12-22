@@ -9,6 +9,9 @@ Zum Pausieren oben `aus` eintragen.
 
 Dauerfreigabe (Mensch 20.12.): Vorschläge der Schicht Features mit `Nacht-geeignet: ja` (kleine Einträge ohne Risiko-Dateien, ohne Balancing, ohne neue Mechanik) darf der Nachtlauf selbst freigeben und bauen, ohne auf meine Entscheidung zu warten. Das gilt auch, wenn der Vorrat nicht leer ist. Die PRs daraus mergt weiter nur der Mensch; `stoppen: B-<nr>` bleibt möglich.
 
+Kreativ-Freigabe (Mensch 22.12.): Claude macht nachts selbst graue Wege, Karten-Entwürfe, Story und neue Figuren (Skill Abschnitt 2e). Ich schaue mir die Ergebnisse an.
+Kreativ zuletzt: noch nichts
+
 ## Entscheidungen (schreibt der Mensch)
 Eine Zeile je Entscheidung. Statt hier zu schreiben, geht auch ein Kommentar im letzten Nacht-PR.
 Format: `- <ordner>: ausarbeiten | verwerfen | einbauen | ändern: <was>`
