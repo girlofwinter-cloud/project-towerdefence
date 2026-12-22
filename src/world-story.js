@@ -21,7 +21,7 @@ export const SPEAKERS = {
   alva: {
     name: 'Alva',
     figures: {
-      ...figures('alva/alva', ['freundlich', 'besorgt', 'jubelnd']),
+      ...Object.fromEntries(['freundlich', 'besorgt', 'jubelnd'].map((mood) => [mood, `assets/alva/alva-lindenpfad-${mood}.webp`])),
       ...figures('alva/alva', [
         'olivenhain-freundlich', 'olivenhain-staunend', 'olivenhain-besorgt',
         'olivenhain-nachdenklich', 'olivenhain-erleichtert', 'olivenhain-jubelnd',
