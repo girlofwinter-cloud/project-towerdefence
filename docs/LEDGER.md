@@ -1936,3 +1936,7 @@ npm test: 1187 grün.
 ## 2026-12-22 · B-394 · Akt II so schwer wie Akt I (orchestrator)
 - Ergebnis: fertig, offen bis zum Spieltest (nicht gemergt), Branch agent/horden-formationen.
 - Entscheidungen: `NIGHTMARE.active: false` (Gold, Leben, Gegner, Wellenzahl wie Akt I); Werte bleiben für die spätere Extra-Herausforderung. Bestehende Albtraum-Tests schalten sie ein.
+
+## 2026-12-22 · Totengräber: Hügel am Eingang, mehr Leben (orchestrator)
+- Wunsch des Menschen: HP 200 -> 450; auf allen sechs Karten liegt ein Grabhügel 2 bis 4 Kacheln hinter dem Eingang (fork: je einer an beiden Eingängen), weiter 3 Hügel je Karte.
+- Tests angepasst (HP-Wert, fork-Hügel darf auf dem Zweitweg liegen, Schild-Test ohne Hügel an der Teststelle), neuer Test "Hügel gleich am Anfang". Spieltest offen.

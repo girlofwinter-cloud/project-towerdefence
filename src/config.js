@@ -508,7 +508,7 @@ export const MAPS = {
     // B-171: Eiswelt-Schwerpunkt Fledermäuse (doppelt), halb so viele Irrlichter, keine Panzerkäfer. Gemessen ohne
     // Fähigkeiten: Pfeil-Mix verliert in Welle 17/18, Kanonen-Mix in Welle 18 (mit allen neuen Gegnern: Pfeil-Mix schon Welle 11).
     newEnemyScale: { wisp: 0.5, beetle: 0, bat: 2, wail: 0.5 }, // seit B-316 nur noch Maß für das HP-Band der Horde
-    graveMounds: [[4, 9, 'left'], [9, 4, 'right'], [14, 6, 'left']], // B-367: Grabstellen des Totengräbers (gemalt in src/grave-figures.js)
+    graveMounds: [[2, 12, 'up'], [9, 4, 'right'], [14, 6, 'left']], // B-367: Grabstellen des Totengräbers (gemalt in src/grave-figures.js)
     // B-316 "Panzerkolonne": Schildträger, Trolle, Panzerkäfer (hier wieder dabei), wenig Goblins/Flitzer, Fledermäuse einfach
     horde: ICE_HORDE,
     waypoints: [
@@ -565,7 +565,7 @@ export const MAPS = {
     // Bei enemySpeed 1,02 verliert auch die Strategie über beide Wege. Nicht ahnungslos ändern.
     modifiers: { towerDamage: { cannon: 0.92 } },
     newEnemyScale: { ember: 0.6, wail: 0.5 }, // etwas weniger Glutlinge (Balancing 27.11., Spätphase 16 %)
-    graveMounds: [[13, 7, 'down'], [15, 4, 'right'], [18, 9, 'left']], // B-367: Grabstellen des Totengräbers (gemalt in src/grave-figures.js)
+    graveMounds: [[2, 2, 'up'], [2, 12, 'up'], [18, 9, 'left']], // B-367: Grabstellen des Totengräbers (gemalt in src/grave-figures.js)
     // Erntefest (Variante B): große Bauten der Szene sperren 56 Kacheln (vorher B-103: Baum, Fels, Baum, Baum) - Ausnahme von
     // "2 bis 4 Hindernisse" (Test B-103: Karten mit obstacleGroups)
     obstacleGroups: FORK_OBSTACLE_GROUPS,
@@ -623,7 +623,7 @@ export const MAPS = {
     // Nicht ahnungslos ändern.
     modifiers: { enemySpeed: 1.15 },
     newEnemyScale: { bat: 0.9, wail: 0.5 }, // etwas weniger Fledermäuse (Balancing 27.11.)
-    graveMounds: [[7, 2, 'down'], [10, 5, 'left'], [16, 9, 'right']], // B-367: Grabstellen des Totengräbers (gemalt in src/grave-figures.js)
+    graveMounds: [[2, 11, 'up'], [10, 5, 'left'], [16, 9, 'right']], // B-367: Grabstellen des Totengräbers (gemalt in src/grave-figures.js)
     horde: VOLCANO_HORDE, // B-316 "Glutsturm": viele Glutlinge (frostimmun) und Flitzer, weniger Goblins und Trolle
     lavaRiver: VOLCANO_LAVA_RIVER,
     lavaPools: VOLCANO_LAVA_POOLS,
@@ -659,7 +659,7 @@ export const MAPS = {
   pirates: {
     name: 'Pirateninseln',
     newEnemyScale: { wail: 0.5 }, // Klagegeist gedämpft (höchstens 1 je Welle), Mensch 19.12.
-    graveMounds: [[2, 7, 'left'], [10, 9, 'left'], [18, 6, 'left']], // B-367: Grabstellen des Totengräbers (gemalt in src/grave-figures.js)
+    graveMounds: [[2, 3, 'up'], [10, 9, 'left'], [18, 6, 'left']], // B-367: Grabstellen des Totengräbers (gemalt in src/grave-figures.js)
     horde: PIRATE_HORDE, // B-319
     // B-292: Balancing-Ausnahme (B-289, Mensch 05.12.): Balancing am Ende, bis dahin nicht in diesen Strategie-Simulationen
     waypoints: [[-1, 3], [4, 3], [4, 6], [2, 6], [2, 10], [10, 10], [10, 7], [16, 7], [16, 11], [18, 11], [18, 3], [20, 3]],
@@ -717,7 +717,7 @@ export const MAPS = {
     obstacles: [[6, 7], [13, 11], [18, 4]],
     obstacleReason: 'Hier steht eine Kapelle, ein Baum oder ein Fels', // (18,4) Kapelle, (6,7) kahler Baum, (13,11) Fels
     // B-213: Grabhügel des Totengräbers [Spalte, Zeile, Seite]: liegen auf Wegkacheln, Hügel zur Seite 'up'/'down'/'left'/'right'
-    graveMounds: [[6, 1, 'up'], [3, 7, 'left'], [13, 8, 'up']],
+    graveMounds: [[2, 1, 'up'], [3, 7, 'left'], [13, 8, 'up']],
     excludeEnemies: ['ember', 'bat'], // B-215: keine Glutlinge und Fledermäuse (Plätze entfallen; auch keine Albtraum-Fledermäuse der Nekromantin)
     flagTiles: [[0, 2]], // Wellenfahne unter dem Eingang (wie Zwei Fronten oben; Vorlage nannte [0,0]) (Test: flagTilesOf)
     // B-246: Variante B "Gräberallee, Moorpfad" (Bauvorlage Karte-Nachtfriedhof-B, Tokens map-graveyard-*): nasser Moorweg
@@ -807,7 +807,7 @@ export const MAPS = {
   mine: {
     name: 'Zwergenmine',
     newEnemyScale: { wail: 0.5 }, // Klagegeist gedämpft (höchstens 1 je Welle), Mensch 19.12.
-    graveMounds: [[7, 3, 'up'], [4, 5, 'left'], [16, 9, 'right']], // B-367: Grabstellen des Totengräbers (gemalt in src/grave-figures.js)
+    graveMounds: [[9, 1, 'left'], [4, 5, 'left'], [16, 9, 'right']], // B-367: Grabstellen des Totengräbers (gemalt in src/grave-figures.js)
     lanes: { digger: 0 }, // B-367: Totengräber nur auf dem Hauptweg, dort liegen alle drei Grabstellen (rechte Senkrechte fehlt auf dem Zweitweg)
     horde: MINE_HORDE, // B-319
     waypoints: [[9, -1], [9, 3], [4, 3], [4, 7], [9, 7], [16, 7], [16, 11], [20, 11]],
@@ -1368,7 +1368,7 @@ export const ENEMY_TYPES = {
   //   jeweils digSpacing Kacheln hinter dem Hügel. Stirbt er vorher, bleibt der Hügel zu.
 //   digSpeed (B-247): Tempo der ausgegrabenen Gegner in Kacheln/s (mal enemySpeed-Modifikator).
 //   walkGuard: Schaufel-Schild; solange er noch nicht gegraben hat und nicht gräbt, nimmt er diesen Anteil weniger Schaden.
-  digger: { name: 'Totengräber', hp: 200, speed: 0.9, reward: 10, leak: 2, radius: 13, color: '#7d6c58',
+  digger: { name: 'Totengräber', hp: 450, speed: 0.9, reward: 10, leak: 2, radius: 13, color: '#7d6c58',
     digTime: 2, digCount: 3, digType: 'skeleton', digSpacing: 0.3, digSpeed: 0.6, walkGuard: 0.4 },
 };
 
