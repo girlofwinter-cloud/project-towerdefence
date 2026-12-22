@@ -26,7 +26,7 @@ Nach der langen Nacht von Akt II findet Alva im Riss des Siegels eine uralte See
 - Bleibt: Glimmers Tafel und das Fest am Vulkan gehen der Geschichte voraus.
 
 ## Bilder
-- Codex mit ImageGen, eine Variante, die drei Bilder sind abgenommen (Mensch 22.12.). Zwei Armkorrekturen an Bild 3 verworfen, es gilt das Original (Mensch 22.12.). Einbau in `src/voyage.js`, Spielbilder in `assets/aufbruch/`. Auftrag und Abgabe: `docs/design/export/aufbruch/`.
+- Codex mit ImageGen, eine Variante, die drei Bilder sind abgenommen (Mensch 22.12.). In Bild 3 gilt die neu gezeichnete Alva, Fassung A mit kräftigerem rechtem Arm (Mensch 22.12.). Einbau in `src/voyage.js`, Spielbilder in `assets/aufbruch/`. Auftrag und Abgabe: `docs/design/export/aufbruch/`.
 - Alva trägt beim Fund das Lindenpfad-Outfit, ab dem Hafen das Olivenhain-Outfit.
 - Desktop (16:9) und Handy quer (844x390) aus demselben Bild; unten Platz für die Sprachbox.
 
