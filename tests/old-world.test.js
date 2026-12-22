@@ -49,3 +49,11 @@ test('Der Insel-Export hat für jeden Ort eine Ebene, eine Plakette und gültige
   assert.equal(motion.animationen.length, 27);
   assert.deepEqual(effects, new Set(motion.animationen.map(({ id }) => id)));
 });
+
+test('Jeder spielbare Ort hat Lage für Schild, Ring und Fahne, der Ring liegt um die Hand (über dem Schild)', () => {
+  assert.deepEqual(Object.keys(OLD_WORLD_ISLAND.playable), Object.keys(OLD_WORLD_ISLAND.maps));
+  for (const { at, ring, flag } of Object.values(OLD_WORLD_ISLAND.playable)) {
+    for (const point of [at, ring, flag]) assert.equal(point.length, 2);
+    assert.ok(ring[1] < at[1]);
+  }
+});

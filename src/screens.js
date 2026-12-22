@@ -303,6 +303,7 @@ export function mountStartScreen(root, opts) {
   const worldsBtn = root.querySelector('.worlds-open');
   const worldsEl = root.querySelector('#worlds-view');
   const drawOldWorld = mountOldWorld(root.querySelector('.old-world-art'));
+  let oldView; // Lage der gemalten Insel, sobald geladen
   const urlPreview = opts.allOpen && new URLSearchParams(location.search).get('welten') === 'entdeckt';
   let preview = urlPreview;
   const media = (q) => window.matchMedia?.(q);
@@ -410,7 +411,7 @@ export function mountStartScreen(root, opts) {
     root.setAttribute('aria-labelledby', on ? 'worlds-title' : 'start-title');
     setInert(!!story || voyage.active());
     if (!root.hidden && layout) {
-      if (isOldIsland()) drawOldWorld(layout);
+      if (isOldIsland()) draw();
       refreshLevel();
       animate();
     }
@@ -467,20 +468,56 @@ export function mountStartScreen(root, opts) {
       st.setProperty(`--w-${name}`, name === 'k' ? String(v) : `${v}px`);
     }
     drawWorldBase(base.getContext('2d'), layout, island, dpr);
-    if (isOldIsland()) drawOldWorld(layout);
     if (frameCv) {
       frameCv.width = Math.round(w * dpr); frameCv.height = Math.round(h * dpr);
       drawWorldFrame(frameCv.getContext('2d'), layout, dpr, act === 2 && getActiveWorld() !== OLD_WORLD_ISLAND.id);
     }
-    const focused = placesEl.contains(document.activeElement) ? document.activeElement.dataset.map : null;
-    placesEl.innerHTML = island.places.map((p) => worldPlaceHtml(p, placeBox(layout, p), { current: p.id === selected, picked: cardOpen && p.id === selected })).join('');
-    if (focused) placeBtn(focused)?.focus({ preventScroll: true });
+    if (builtWorld === OLD_WORLD_ISLAND.id) {
+      if (!oldView) placesEl.innerHTML = '';
+      drawOldWorld(layout).then((view) => {
+        if (!view || builtWorld !== OLD_WORLD_ISLAND.id) return;
+        oldView = view;
+        drawPlaces();
+        const late = cardOpen && cardEl.hidden; // Aufbruch: Tafel war offen, bevor die Insel stand
+        drawCard();
+        if (late) focusCard();
+      });
+      if (oldView) drawPlaces();
+    } else drawPlaces();
     drawCard();
     animate();
   }
 
+  // Alte Welt: Orte liegen auf ihrer gemalten Insel, Anker und Maßstab kommen aus deren Szene
+  function placeView(place) {
+    if (builtWorld !== OLD_WORLD_ISLAND.id) return { view: layout, place, box: () => placeBox(layout, place) };
+    const [key] = Object.entries(OLD_WORLD_ISLAND.maps).find(([, map]) => map === place.id);
+    const site = oldView.sites.find(({ id }) => id === key);
+    const { at, ring } = OLD_WORLD_ISLAND.playable[key];
+    const view = { ...layout, s: oldView.s, x: oldView.x, y: oldView.y };
+    const moved = { ...place, at: [site.x + at[0], site.y + at[1]] }; // Oval (patch) wie in Akt I/II
+    // der Ring liegt höher als das Schild (um die Steinhand), der Klickbereich reicht bis zu seiner Oberkante
+    const box = () => {
+      const b = placeBox(view, moved);
+      const centre = view.y(site.y + ring[1]);
+      const top = Math.min(b.top, centre - b.ry);
+      return { ...b, top, h: b.h + b.top - top, anchorY: centre - top };
+    };
+    // Tafel neben dem Ring
+    return { view, place: { ...moved, at: [site.x + ring[0], site.y + ring[1]] }, box };
+  }
+
+  function drawPlaces() {
+    const focused = placesEl.contains(document.activeElement) ? document.activeElement.dataset.map : null;
+    placesEl.innerHTML = island.places.map((p) => {
+      return worldPlaceHtml(p, placeView(p).box(), { current: p.id === selected, picked: cardOpen && p.id === selected });
+    }).join('');
+    if (focused) placeBtn(focused)?.focus({ preventScroll: true });
+  }
+
   function drawCard() {
-    const card = cardOpen ? cardOf(selected) : null;
+    const waiting = isOldIsland() && !oldView; // Tafel erst, wenn die Insel steht
+    const card = cardOpen && !waiting ? cardOf(selected) : null;
     cardEl.hidden = !card;
     root.classList.toggle('has-card', !!card);
     if (!card) return;
@@ -491,8 +528,9 @@ export function mountStartScreen(root, opts) {
     cardEl.style.width = `${layout.card}px`;
     cardEl.style.maxHeight = 'none';
     const height = cardEl.offsetHeight;
-    const pos = isAtlas() || isOldIsland() ? centeredCard(layout, height)
-      : cardPosition(layout, world.places.find((p) => p.id === selected), layout.card, height);
+    const anchor = isAtlas() ? null : placeView(world.places.find((p) => p.id === selected));
+    const pos = !anchor ? centeredCard(layout, height)
+      : cardPosition(anchor.view, anchor.place, layout.card, height);
     cardEl.style.left = `${pos.left}px`;
     cardEl.style.top = `${pos.top}px`;
     cardEl.style.maxHeight = `${pos.maxHeight}px`;
@@ -572,7 +610,6 @@ export function mountStartScreen(root, opts) {
     }
   }
   contBtn.addEventListener('click', () => {
-    if (isOldIsland()) return;
     if (isAtlas()) followWorldTarget(worldState, continueTo, openDestination, chooseMap);
     else if (continueTo.map) pick(continueTo.map, effAct() === 2 ? 'nightmare' : 'normal');
     else chooseMap();
@@ -592,7 +629,10 @@ export function mountStartScreen(root, opts) {
     cardOpen = true;
     mark();
     drawCard();
-    (cardEl.querySelector('.book-play:not(:disabled)') ?? cardEl.querySelector('.wc-close')).focus({ preventScroll: true });
+    focusCard();
+  }
+  function focusCard() {
+    (cardEl.querySelector('.book-play:not(:disabled)') ?? cardEl.querySelector('.wc-close'))?.focus({ preventScroll: true });
   }
   function closeCard({ focus = true } = {}) {
     cardOpen = false;
@@ -610,11 +650,6 @@ export function mountStartScreen(root, opts) {
   placesEl.addEventListener('click', (ev) => {
     const b = ev.target instanceof Element ? ev.target.closest('.world-place') : null;
     if (b) activatePlace(b.dataset.map);
-  });
-  // B-387: Alte Welt: das Schild der spielbaren Karte öffnet die Ortstafel (zweiter Klick schließt sie)
-  root.querySelector('.old-world-art').addEventListener('click', (ev) => {
-    const g = ev.target instanceof Element ? ev.target.closest('[data-map]') : null;
-    if (g && isOldIsland()) activatePlace(g.dataset.map, { focus: false });
   });
   cardEl.addEventListener('click', (ev) => {
     const t = ev.target instanceof Element ? ev.target.closest('button') : null;

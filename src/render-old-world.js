@@ -54,8 +54,8 @@ function at(x, y, scale = 1) {
   return `translate(${x} ${y}) scale(${scale})`;
 }
 
-function flag(source, x, scale, index) {
-  const node = svg('g', { transform: at(x, I.flag.y, scale), 'aria-hidden': 'true' });
+function flag(source, x, y, scale, index) {
+  const node = svg('g', { transform: at(x, y, scale), 'aria-hidden': 'true' });
   node.append(...Array.from(source.children, (part) => part.cloneNode(true)));
   // Wie im Export bewegt sich das Tuch. Stange und Fuß stehen fest.
   const cloth = svg('g', { 'data-fx': 'fahne', 'data-i': index });
@@ -74,15 +74,19 @@ function plaque(site, index, artwork, compact) {
   const font = compact ? P.compactFont : P.font;
   const { fill, stroke } = WORLD_INSEL.names;
   const group = svg('g', { transform: at(x, y), 'data-site': id, 'data-status': site.status,
-    role: clouded ? 'img' : 'button', 'aria-label': `${name}, ${hint}`, ...(clouded ? {} : { 'data-map': site.map, tabindex: '0', style: 'cursor:pointer' }) });
-  group.append(flag(clouded ? artwork.lockedFlag : artwork.firstFlag, -width / 2 - I.flag.gap,
-    compact ? I.flag.compactScale : I.flag.scale, index));
+    ...(clouded ? { role: 'img', 'aria-label': `${name}, ${hint}` } : {}) });
+  const scale = compact ? I.flag.compactScale : I.flag.scale;
+  // Spielbar: nur die Fahne gehört zum Bild, Schild und Ring kommen vom Orts-Knopf (screens.js)
+  if (!clouded) {
+    const [fx, fy] = I.playable[id].flag;
+    group.setAttribute('aria-hidden', 'true');
+    group.append(flag(artwork.firstFlag, fx, fy, scale, index));
+    return group;
+  }
+  group.append(flag(artwork.lockedFlag, -width / 2 - I.flag.gap, I.flag.y, scale, index));
   group.append(svg('rect', { x: -width / 2, y: -height / 2, width, height, rx: P.radius,
-    fill: clouded ? P.locked : P.ready, stroke, 'stroke-width': P.stroke }));
-  const label = { 'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-size': font };
-  group.append(svg('text', { ...label, fill: clouded ? fill : stroke }, name));
-  if (!clouded) group.append(svg('text', { ...label, y: height + P.hintOffset, fill, stroke,
-    'stroke-width': font * WORLD_INSEL.names.strokeWidth, 'paint-order': 'stroke' }, hint));
+    fill: P.locked, stroke, 'stroke-width': P.stroke }));
+  group.append(svg('text', { 'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-size': font, fill }, name));
   return group;
 }
 
@@ -112,6 +116,9 @@ export function mountOldWorld(root) {
   let layout;
   let compact;
 
+  // Lage der Szene im Fenster, damit Orts-Knopf und Tafel an derselben Stelle liegen
+  let view;
+
   function fit() {
     const { w, h, frame } = layout;
     const mapHeight = h - frame.leiste - frame.luecke;
@@ -120,9 +127,17 @@ export function mountOldWorld(root) {
     const [x, y, width, height] = picture.motion.viewBox;
     const [left, top, right, bottom] = picture.motion.sicher;
     const scale = Math.max(Math.min(rw / (right - left), rh / (bottom - top)), rw / width, rh / height);
+    const originX = w / 2 - ((left + right) / 2 - x) * scale;
+    const originY = mapHeight / 2 - ((top + bottom) / 2 - y) * scale;
+    view = {
+      s: scale,
+      x: (u) => originX + (u - x) * scale,
+      y: (v) => originY + (v - y) * scale,
+      sites: picture.sites,
+    };
     Object.assign(picture.root.style, {
-      left: `${w / 2 - ((left + right) / 2 - x) * scale}px`,
-      top: `${mapHeight / 2 - ((top + bottom) / 2 - y) * scale}px`,
+      left: `${originX}px`,
+      top: `${originY}px`,
       width: `${width * scale}px`, height: `${height * scale}px`,
     });
     const phone = w < I.plaque.compactBelow;
@@ -135,8 +150,8 @@ export function mountOldWorld(root) {
   return async function render(nextLayout) {
     layout = nextLayout;
     root.style.height = `${layout.h - layout.frame.leiste - layout.frame.luecke}px`;
-    if (picture) { fit(); return; }
-    if (pending) return;
+    if (picture) { fit(); return view; }
+    if (pending) { await pending.catch(() => {}); return view; }
     root.textContent = 'Karte wird geladen …';
     pending = loadIsland();
     try {
@@ -147,6 +162,7 @@ export function mountOldWorld(root) {
       picture = { ...artwork, root: map, labels };
       root.replaceChildren(map);
       fit();
+      return view;
     } catch {
       root.textContent = 'Die Karte konnte nicht geladen werden.';
     } finally {
