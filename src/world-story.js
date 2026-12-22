@@ -6,15 +6,28 @@
 // voices: wer eine Tafel spricht, wenn nicht Alva (mood = Ausdruck des Sprechers); Sprecher siehe SPEAKERS.
 // Neue Orte bekommen hier einen eigenen Eintrag (Nebenweg oder Special), Akt 1 und die Wende bleiben unverändert.
 
+import { OLD_WORLD_ROUTE } from './config.js';
+
 export const WORLD_ACT1_TITLE = 'AKT I · DIE HORDE FÄLLT EIN';
 export const WORLD_ACT2_TITLE = 'AKT II · DER FLUCH ERWACHT';
 // B-332: ausdrücklicher Ausdruck „kein Bild“: nur Namensschild und Text
 export const NO_FIGURE = 'ohne-bild';
 
+export const usesOlivenhain = (mapId) => OLD_WORLD_ROUTE.some(({ map }) => map === mapId);
+
 // Sprecher der Story-Tafeln. Ohne figures gäbe es nur Namensschild und Text.
-const figures = (path, moods) => Object.fromEntries(moods.map((mood) => [mood, `assets/${path}-${mood}.svg`]));
+const figures = (path, moods, extension = 'svg') => Object.fromEntries(moods.map((mood) => [mood, `assets/${path}-${mood}.${extension}`]));
 export const SPEAKERS = {
-  alva: { name: 'Alva', figures: figures('alva/alva', ['freundlich', 'besorgt', 'jubelnd']) },
+  alva: {
+    name: 'Alva',
+    figures: {
+      ...figures('alva/alva', ['freundlich', 'besorgt', 'jubelnd']),
+      ...figures('alva/alva', [
+        'olivenhain-freundlich', 'olivenhain-staunend', 'olivenhain-besorgt',
+        'olivenhain-nachdenklich', 'olivenhain-erleichtert', 'olivenhain-jubelnd',
+      ], 'webp'),
+    },
+  },
   oger: { name: 'Oger-König', figures: figures('sprecher/oger', ['gemuetlich', 'boese', 'traurig']) },
   nekromantin: { name: 'Nekromantin', figures: figures('sprecher/nekromantin', ['hoeflich', 'bedrohlich']) },
   karawane: { name: 'Karawanenführerin', figures: figures('sprecher/karawanenfuehrerin', ['froh', 'ernst']) },
@@ -56,6 +69,7 @@ export const WORLD_STORY = {
   caravan: {
     before: 'Hinter dem Berg liegt eine Welt voller Wunder! Hier rastet die Karawane im Schatten eines Riesenfingers, doch das Klopfen ist nah und die Plünderer auch. Halte sie auf, bis die Wagen weiterziehen!',
     after: 'Die Karawane ist sicher, und die Laternen brennen weiter. Die Steinhand hat sich nicht gerührt, aber die Runen darauf glimmen. Das Klopfen kommt von weiter oben, vom Götterberg.',
+    voices: { after: { mood: 'olivenhain-nachdenklich' } },
   },
   mine: {
     before: 'Willkommen im Berg, hier gibt es Erz und hartes Brot! Die Halunken wollen unser Sprengpulver. Halt mit uns die Tore!',

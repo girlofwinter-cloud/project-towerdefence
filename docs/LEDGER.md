@@ -1957,3 +1957,18 @@ npm test: 1187 grün.
 ## 2026-12-22 · Fix · Steinhand auch in der "Karte der Welten"
 - Ursache: #501 hatte nur die Insel-Ansicht geändert; `welt2-entdeckt.svg` und `welt2-nebel.svg` enthielten die alte Hand als eingebettete Kopie.
 - Ergebnis: beide Dateien zeigen die Steinhand der Karte; npm test 1318 grün, gerendert angesehen.
+
+## 2026-12-22 · Design · Alva im Olivenhain für Akt III
+- Der Mensch hat Olivenhain als Akt-III-Outfit gewählt. Vier Gesichtsausdrücke mit ImageGen ergänzt, Outfit und Handpose beibehalten.
+- Karawanenrast zeigt Staunen vor dem Start und Nachdenklichkeit nach dem Sieg. Weitere Einsätze stehen im Story-Brief; die Texte bleiben in Freigabe.
+- Transparente WebP-Dateien, Story-Wechsel auf Desktop und Handy quer geprüft. `npm test`: 1319 grün.
+
+## 2026-12-22 · Design · Alva lacht im Olivenhain-Outfit
+- Auf Wunsch ein sechster Ausdruck mit offenem Lachmund und geschlossenen Lachaugen, mit ImageGen nach der gewählten Vorlage.
+- Als `olivenhain-jubelnd` im Porträtset registriert und im Story-Brief für das Akt-III-Finale vorgesehen.
+- `npm test`: 1319 grün.
+
+## 2026-12-22 · Optik · Olivenhain auf der Karawanenrast
+- Freundliches Porträt als Standard für Akt-III-Tafeln und Gegner-Erklärungen ausgewählt.
+- Karawanenrast zeigt Jubel beim Sieg, Besorgnis bei Niederlage und Nachdenklichkeit bei den leuchtenden Runen auf der Tafel nach dem ersten Sieg.
+- Einstieg, Sieg, Niederlage und Tafel nach dem Sieg in Chromium auf Desktop und Handy quer geprüft. `npm test`: 1320 grün.

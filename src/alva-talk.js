@@ -5,6 +5,7 @@ import { dayNumber, isDateString } from './daily.js';
 import { isDailyRewardUnlocked, dailyRewardChosen } from './cosmetics.js';
 import { ENEMY_TEXTS, END_TEXTS } from './texts.js';
 import { markEnemiesSeen, hasNightmareWin } from './progress.js';
+import { usesOlivenhain } from './world-story.js';
 
 // Noch nie erklärte Typen aus der nächsten Welle, samt früherer Wellen (früh gerufen, es gab keine Lücke).
 // Der Goblin hat keinen Text (er kommt in der Führung vor).
@@ -44,7 +45,9 @@ export function closeTalk(talk, state, progress, seen = true) {
 
 // B-332: solange Alva fehlt (away), spricht ihre Laterne ihren Satz am Spielende
 export const alvaVoice = (away) => (away ? 'laterne' : 'alva');
-export const talkLine = (talk) => ({ mode: 'gespraech', mood: ALVA.mood, text: ENEMY_TEXTS[talk.pages[talk.page]] });
+export const talkLine = (talk, mapId) => ({
+  mode: 'gespraech', mood: usesOlivenhain(mapId) ? 'olivenhain-freundlich' : ALVA.mood, text: ENEMY_TEXTS[talk.pages[talk.page]],
+});
 
 // B-332: In Albtraum-Spielen fehlt Alva bis zu ihrer Rettung (ALVA.away)
 export const alvaAway = (progress, mode) => mode === 'nightmare' && !hasNightmareWin(progress, ALVA.away.until);
@@ -79,7 +82,9 @@ export function endLine(state) {
       else key = state.wave > max * ALVA.end.lateShare ? 'spaet' : 'mitte';
     }
   }
-  return { mood: texts[key].ausdruck, text: texts[key].text };
+  const { ausdruck, text } = texts[key];
+  const mood = state.mode !== 'nightmare' && usesOlivenhain(state.mapId) ? `olivenhain-${ausdruck}` : ausdruck;
+  return { mood, text };
 }
 
 // B-366b: Alvas Tageszeile (Belohnung der 3-Tage-Serie): eine Zeile je Tag nach Datum, höchstens einmal je Tag.

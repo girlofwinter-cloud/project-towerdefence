@@ -78,6 +78,17 @@ test('Story-Stimmen: Ausdruck je Anlass', () => {
   assert.equal(speakerView(WORLD_TURN.speaker, WORLD_TURN.mood).src, 'assets/sprecher/nekromantin-bedrohlich.svg');
 });
 
+test('Karawanenrast: Alva trägt Olivenhain und wechselt beim Nachlesen den Ausdruck', () => {
+  const progress = sanitizeProgress({ maps: { caravan: { bestWave: 20, stars: 1 } } });
+  const talk = readStory(progress, 'caravan');
+  const firstAfter = storyPages(WORLD_STORY.caravan.before).length;
+  for (const [page, expression] of [[0, 'freundlich'], [firstAfter, 'nachdenklich']]) {
+    const { speaker, mood } = storyLine({ ...talk, page });
+    assert.equal(speaker, 'alva');
+    assert.deepEqual(speakerView(speaker, mood), { name: 'Alva', src: `assets/alva/alva-olivenhain-${expression}.webp` });
+  }
+});
+
 test('Story-Stimmen: „Geschichte lesen“ wechselt die Sprecher wie die Tafeln, Alva bleibt freundlich', () => {
   const p = sanitizeProgress({ maps: { ice: { bestWave: 20, stars: 1 } } });
   const talk = readStory(p, 'ice');
