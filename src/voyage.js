@@ -38,6 +38,8 @@ export function mountVoyage(root, { onChange, reducedMotion }) {
   el.setAttribute('role', 'dialog');
   el.setAttribute('aria-modal', 'true');
   el.tabIndex = -1;
+  el.style.setProperty('--vy-fade', `${VOYAGE.fadeMs}ms`);
+  el.style.setProperty('--vy-fog', `${VOYAGE.fogMs}ms`);
   el.setAttribute('aria-label', VOYAGE_TEXTS.title);
   const stage = el.appendChild(Object.assign(document.createElement('div'), { className: 'vy-stage' }));
   let step = -1;

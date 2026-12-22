@@ -111,5 +111,7 @@ test('B-395: eine noch offene Vulkan-Tafel geht dem Aufbruch voraus (auch nach N
   await page.waitForSelector('#start-screen:not([hidden])');
   await page.waitForTimeout(500);
   assert.equal(await page.isVisible('#voyage'), false, 'Aufbruch läuft vor der Tafel am Vulkan');
+  await page.click('#world-story .alva-skip');
+  await page.waitForSelector('#voyage:not([hidden])');
   await ctx.close();
 });
