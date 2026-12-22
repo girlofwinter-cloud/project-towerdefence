@@ -41,6 +41,21 @@
       "bobPx": 1.5,
       "schrittS": 1,
       "swayDeg": 3
+    },
+    "amazone": {
+      "bobPx": 2,
+      "schrittS": 0.8,
+      "swayDeg": 3
+    },
+    "heilpriesterin": {
+      "bobPx": 2.5,
+      "schrittS": 0.8,
+      "swayDeg": 3
+    },
+    "orakelpriester": {
+      "bobPx": 1.5,
+      "schrittS": 0.9,
+      "swayDeg": 2.5
     }
   },
   "harpyie": {
@@ -162,6 +177,18 @@
       84,
       116
     ],
+    "amazone": [
+      60,
+      69
+    ],
+    "heilpriesterin": [
+      58,
+      65
+    ],
+    "orakelpriester": [
+      58,
+      69
+    ],
     "zerberus3": [
       87,
       74
@@ -202,9 +229,17 @@
     "zerberus": 14,
     "talos": 15,
     "zyklop": 20,
-    "medusa": 19
+    "medusa": 19,
+    "amazone": 13,
+    "heilpriesterin": 11,
+    "orakelpriester": 11
   },
   "reducedMotion": "Gang, Flügel, Puls stehen; Zustandsbilder wechseln ohne Übergang",
+  "stuetzer": {
+    "amazone": "Schutz gebrochen: Figur bleibt, Zeichen wie Effekte-Schutzbruch.md (Ring, Schild-Glyphe, kleiner Riss-Schild 3 s)",
+    "heilpriesterin": "Heil-Aura wie drawHealAura",
+    "orakelpriester": "Schutzblase auf anderen wie drawWardBubble"
+  },
   "endbosse": {
     "zyklop": {
       "skala": 1.3,

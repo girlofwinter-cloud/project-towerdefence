@@ -2110,3 +2110,6 @@ Brief: Panzerkäfer, Fledermaus, Glutling, Irrlicht werden übernommen (Mensch).
 
 ## 23.12. Akt III: keine Skelette (orchestrator)
 Brief: Skelette kommen nicht in Akt III (Mensch); Karawanenrast braucht beim Einbau neuen Schwerpunkt. Nur Doku.
+
+## 23.12. Akt III: Amazone und zwei Priester (designer)
+Amazone statt Schildträger, Heilpriesterin statt Schamane, Orakel-Priester statt Magier; Fläche XhdcuGgxLajYRR9fKsjGar (14 Figuren). Offen: Freigabe Mensch. Nichts eingebaut.
