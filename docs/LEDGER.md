@@ -2093,4 +2093,4 @@ Tests: Laternen-Prüfungen in game.test.js und caravan-optik.test.js entfernt (G
 
 ## 23.12. Akt III: Entwurf der neun Gegner (designer)
 Fläche XhdcuGgxLajYRR9fKsjGar, SVG in docs/design/export/gegner-akt3-pruefung/, Vorlage Gegner-Akt-III (B-396). Satyr in Runde 2 neu (am Handy nicht erkennbar).
-Offen: Freigabe Mensch, Satyr/Hoplit zusammenlegen. Nichts eingebaut.
+Offen: Freigabe Mensch. Satyr und Hoplit bleiben beide (Mensch). Nichts eingebaut.

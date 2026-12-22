@@ -721,4 +721,4 @@ Fläche mit vier Stilen für dieselbe Szene (Wiese, Welle 8): https://claude.ai/
 - Akzeptanzkriterien:
   - Jeder Gegner ist auch am Handy als das Wesen erkennbar
   - Karawanenrast mit den neuen Gegnern zuerst nur auf dem Testserver
-- Entwurf 23.12.: https://claude.ai/artifact/XhdcuGgxLajYRR9fKsjGar. Offen: Satyr ersetzt den Goblin, Hoplit entfällt? (designer: ja)
+- Entwurf 23.12.: https://claude.ai/artifact/XhdcuGgxLajYRR9fKsjGar. Mensch 23.12.: Satyr und Hoplit bleiben beide.
