@@ -945,7 +945,7 @@ body.mode-nightmare #menu-maps { background: linear-gradient(var(--night-card-a)
   text-shadow: 0 3px 0 var(--ink), 0 6px 16px var(--ink);
 }
 #mobile-title span {
-  display: block; margin-bottom: 4px; color: var(--gold);
+  display: block; margin-top: 4px; color: var(--gold);
   font: 700 16px/1.2 var(--font-body); text-transform: uppercase; letter-spacing: .18em;
 }
 .mobile-start-actions { grid-row: 3; display: grid; justify-items: center; gap: 12px; }

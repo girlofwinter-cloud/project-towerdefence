@@ -2059,3 +2059,8 @@ Karawanenrast und Insel "Die Alte Welt" spielen "Ancient greek inspired folk" (M
 ## 22.12. Alte Welt anklickbar, Akt III, Home-Musik (agent/alte-welt-klick)
 Auf der Karte der Welten ist jetzt die ganze Alte Welt anklickbar (vorher nur das Siegel); der Akt-Schalter hat "Akt III" (auch auf der Insel, zum Zurückwechseln).
 Sind Akt I und II echt geschafft, läuft auf dem ganzen Startbildschirm die Akt-III-Musik (Wunsch Mensch). Tests: je ein Unit- und e2e-Test neu; Hörprobe durch den Menschen offen.
+
+### 2026-12-22 · orchestrator · Spieltitel "Alva's Light – Tower Defense" und neues Icon
+- Titel in Tab, Manifest, Handy-Name, Drehhinweis und Testseite; "Das Lindenreich" bleibt Name der Insel.
+- Icon Wachturm mit Alvas Laterne (designer, Mensch 22.12.); drei e2e-Prüfungen auf den neuen Titel umgestellt.
+- Offen: Markenprüfung des Namens (nur kurze Websuche).

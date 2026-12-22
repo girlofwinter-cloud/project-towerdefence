@@ -9,7 +9,7 @@ export function mountTestPanel(api) {
   setEnemySkin(new URLSearchParams(location.search).get('skin')); // B-300: ?skin=<id> zeigt einen Skin-Satz (nur Optik)
   const opts = { infiniteGold: false, invincible: false };
   document.body.classList.add('test-mode');
-  document.title = '🧪 Test · Das Lindenreich';
+  document.title = "🧪 Test · Alva's Light";
 
   const panel = document.createElement('section');
   panel.id = 'test-panel';

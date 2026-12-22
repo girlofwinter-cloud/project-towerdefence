@@ -73,9 +73,9 @@ test('B-179 Web-App: Manifest verlinkt, mit richtigem Typ ausgeliefert, Symbole 
   assert.equal(res.status(), 200);
   assert.match(res.headers()['content-type'], /application\/manifest\+json/);
   const m = await res.json();
-  assert.equal(m.name, 'Das Lindenreich');
-  assert.equal(m.short_name, 'Lindenreich');
-  assert.equal(await page.locator('meta[name="apple-mobile-web-app-title"]').getAttribute('content'), 'Das Lindenreich');
+  assert.equal(m.name, "Alva's Light – Tower Defense");
+  assert.equal(m.short_name, "Alva's Light");
+  assert.equal(await page.locator('meta[name="apple-mobile-web-app-title"]').getAttribute('content'), "Alva's Light");
   assert.equal(m.display, 'fullscreen');
   assert.equal(m.orientation, 'landscape');
   const sizes = m.icons.map((i) => i.sizes);
