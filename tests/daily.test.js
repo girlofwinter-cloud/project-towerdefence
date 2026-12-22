@@ -1,7 +1,8 @@
 // Tests für Tagesserie (B-363) und Tagesquests (B-364): reine Logik, Datum als String.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { MILESTONES, DAILY_QUESTS, DAILY_QUEST_COUNT } from '../src/config.js';
+import { MILESTONES, DAILY_QUESTS, DAILY_QUEST_COUNT, DAILY_CARD, MAPS, PROGRESS_KEY } from '../src/config.js';
+import { tutorialPassed, reloadDaily, saveDaily, loadProgress, saveProgress } from '../src/progress.js';
 import { emptyDaily, canClaim, claimDaily, questsFor, questProgress, recordQuestEvent, sanitizeDaily, todayString, dailyStatus } from '../src/daily.js';
 
 test('todayString: UTC-Datum', () => {
@@ -233,63 +234,165 @@ test('Uhr weit vorne: Abholen startet die Serie bei 1 neu, Bestwert bleibt, am s
   assert.equal(claimDaily(d, '2026-12-19').ok, false);
 });
 
-// B-366b: Tageskarte mit nachgebautem DOM (nur innerHTML und Klick auf Abholen/Schließen)
-test('Tageskarte: Abzeichen-Zustände, Hero, Haken, Siegel und Banner', async () => {
+// B-366b: Tageskarte mit nachgebautem DOM (nur innerHTML, Kinder und Klick auf Schließen)
+async function mountCard(progress, day, mayCount, storage) {
   const { mountDailyCard } = await import('../src/daily-card.js');
-  const el = { hidden: true, innerHTML: '', handlers: {}, setAttribute() {}, addEventListener() {}, classList: { toggle() {} } };
-  el.querySelector = (sel) => {
-    const key = sel.slice(1);
-    if (!el.innerHTML.includes(`class="wbtn ${key === 'dc-claim' ? 'wbtn-gold dc-claim' : key}"`)) return null;
-    return { addEventListener: (_, fn) => { el.handlers[key] = fn; } };
+  const made = [];
+  const appended = new Set();
+  const root = { appendChild: (n) => appended.add(n) };
+  globalThis.document = {
+    createElement: () => {
+      const n = { hidden: false, innerHTML: '', textContent: '', attrs: {}, setAttribute(k, v) { this.attrs[k] = v; },
+        addEventListener() {}, querySelector: () => ({ addEventListener() {} }) };
+      made.push(n);
+      return n;
+    },
   };
-  globalThis.document = { createElement: () => el };
+  let saves = 0;
+  const api = mountDailyCard(root, { getProgress: () => progress, today: () => day.d, mayCount,
+    reload: () => reloadDaily(storage, progress), save: () => { saves += 1; saveDaily(storage, progress); } });
+  const [el, chip, status] = made;
+  assert.ok(appended.has(status) && status.attrs.role === 'status' && !status.textContent, 'Meldungsfeld liegt leer bereit');
+  return { api, el, chip, saves: () => saves, toast: () => (appended.has(status) && status.textContent ? status : undefined) };
+}
+
+test('Tageskarte: Abzeichen-Zustände, Hero, Haken, Siegel und Banner', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
   const progress = { daily: emptyDaily() };
   const day = { d: '2026-12-01' };
-  const card = mountDailyCard({ appendChild() {} }, { getProgress: () => progress, save() {}, today: () => day.d });
-  card.show();
+  const card = await mountCard(progress, day, () => false);
+  card.api.open();
+  const { el } = card;
   assert.equal(el.hidden, false);
   assert.equal((el.innerHTML.match(/dc-pill locked/g) || []).length, 3, 'Serie 0: drei gesperrt');
   assert.equal((el.innerHTML.match(/dc-pill next/g) || []).length, 1, 'genau ein nächstes');
-  assert.ok(el.innerHTML.includes('Noch 3 Tage bis zum Abzeichen Funke.'));
-  assert.ok(el.innerHTML.includes('class="seal empty"') && el.innerHTML.includes('×0'));
+  assert.ok(el.innerHTML.includes('Noch 3 bis Funke.'));
+  assert.ok(el.innerHTML.includes('class="seal empty"') && el.innerHTML.includes('Gesammelt: 0'));
+  assert.ok(el.innerHTML.includes('Schaffe 3 Ziele = 1 Tagessiegel') && el.innerHTML.includes('0 von 3 geschafft'));
   assert.ok(!el.innerHTML.includes('Neues Abzeichen'));
-  el.handlers['dc-claim']();
+  assert.ok(!el.innerHTML.includes('dc-claim') && !el.innerHTML.includes('Abholen'));
+  const c2 = await mountCard(progress, day);
+  c2.api.open();
   assert.equal(progress.daily.streak, 1);
-  assert.ok(el.innerHTML.includes('Heute abgeholt'));
-  progress.daily.seals = 2; // Siegel kommen aus Tagesquests
-  const cardS = mountDailyCard({ appendChild() {} }, { getProgress: () => progress, save() {}, today: () => day.d });
-  cardS.show();
-  assert.ok(el.innerHTML.includes('class="seal"') && el.innerHTML.includes('×2'));
-  // Serie 2 -> Abholen am dritten Tag bringt das Abzeichen Funke samt Banner
+  assert.ok(c2.el.innerHTML.includes('Heute gezählt. Noch 2 bis Funke.'));
+  assert.ok(c2.el.innerHTML.includes('Tagesserie: 1 Tag<'));
+  // Siegel kommen aus den Tagesquests; erhalten: keine Zielliste mehr
+  progress.daily.seals = 1;
+  for (const q of questsFor(day.d)) recordQuestEvent(progress.daily, day.d, q.kind, q.goal);
+  c2.api.open();
+  assert.ok(c2.el.innerHTML.includes('class="seal"') && c2.el.innerHTML.includes('Tagessiegel erhalten!'));
+  assert.ok(c2.el.innerHTML.includes('Morgen neue Ziele · Gesammelt: 2'));
+  assert.ok(!c2.el.innerHTML.includes('dc-quests'));
+  // Serie 2 -> Anzeigen am dritten Tag bringt das Abzeichen Funke samt Meldung und Banner
   progress.daily.streak = 2; progress.daily.last = '2026-12-01'; day.d = '2026-12-02';
-  // Karte neu mounten (show() öffnet nur einmal je Karte)
-  const card2 = mountDailyCard({ appendChild() {} }, { getProgress: () => progress, save() {}, today: () => day.d });
-  card2.show();
-  el.handlers['dc-claim']();
-  assert.ok(el.innerHTML.includes('Neues Abzeichen: Funke!'));
-  assert.equal((el.innerHTML.match(/dc-pill reached/g) || []).length, 1);
+  const c3 = await mountCard(progress, day);
+  c3.api.arrive();
+  assert.equal(c3.toast().textContent, 'Tag 3 gezählt · Abzeichen Funke!');
+  assert.deepEqual(progress.daily.badges, [3]);
+  c3.api.open();
+  assert.ok(c3.el.innerHTML.includes('Neues Abzeichen: Funke!'));
+  assert.equal((c3.el.innerHTML.match(/dc-pill reached/g) || []).length, 1);
+  assert.equal(c3.toast(), undefined, 'offene Karte ersetzt die Meldung');
   // alle Abzeichen erreicht: Hero zeigt Mondlicht, kein "nächstes"
   progress.daily.badges = [3, 7, 14, 30]; progress.daily.streak = 31;
-  const card3 = mountDailyCard({ appendChild() {} }, { getProgress: () => progress, save() {}, today: () => '2027-01-01' });
-  card3.show();
-  assert.ok(el.innerHTML.includes('Alle Abzeichen gesammelt. Euer Licht brennt.'));
-  assert.ok(!el.innerHTML.includes('dc-pill next'));
+  const c4 = await mountCard(progress, { d: '2027-01-01' }, () => false);
+  progress.daily.last = '2026-12-31';
+  c4.api.open();
+  assert.ok(c4.el.innerHTML.includes('Alle Abzeichen gesammelt. Euer Licht brennt.'));
+  assert.ok(!c4.el.innerHTML.includes('dc-pill next'));
   delete globalThis.document;
 });
 
-// Automatisches Öffnen nur, wenn heute noch etwas abzuholen ist
-test('Tageskarte: showIfClaimable öffnet nur bei offenem Abholen', async () => {
-  const { mountDailyCard } = await import('../src/daily-card.js');
-  const el = { hidden: true, innerHTML: '', setAttribute() {}, addEventListener() {}, classList: { toggle() {} }, querySelector: () => ({ addEventListener() {} }) };
-  globalThis.document = { createElement: () => el };
+test('Tageskarte: Anzeigen zählt ohne Klick, nur einmal je Tag, Karte bleibt zu', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
   const progress = { daily: emptyDaily() };
-  const mk = () => mountDailyCard({ appendChild() {} }, { getProgress: () => progress, save() {}, today: () => '2026-12-01' });
-  mk().showIfClaimable();
-  assert.equal(el.hidden, false, 'offen: Karte erscheint');
-  el.hidden = true;
-  progress.daily.last = '2026-12-01'; progress.daily.streak = 1;
-  mk().showIfClaimable();
-  assert.equal(el.hidden, true, 'schon abgeholt: Karte bleibt zu');
+  const day = { d: '2026-12-01' };
+  const card = await mountCard(progress, day);
+  assert.equal(card.el.hidden, true, 'nach dem Laden zu');
+  card.api.arrive();
+  assert.equal(card.el.hidden, true);
+  assert.equal(progress.daily.streak, 1);
+  assert.equal(card.saves(), 1);
+  assert.equal(card.toast().textContent, 'Tag 1 gezählt');
+  t.mock.timers.tick(DAILY_CARD.toastMs);
+  assert.equal(card.toast(), undefined, 'Meldung verschwindet');
+  card.api.arrive();
+  card.api.open();
+  assert.equal(progress.daily.streak, 1);
+  assert.equal(card.saves(), 1);
+  assert.equal(card.toast(), undefined, 'keine zweite Meldung');
+  // Tageswechsel bei offenem Tab: das nächste Anzeigen zählt weiter
+  day.d = '2026-12-02';
+  card.el.hidden = true;
+  card.api.arrive();
+  assert.equal(progress.daily.streak, 2);
+  assert.equal(card.el.hidden, true);
+  assert.ok(card.chip.innerHTML.includes('<b class="dc-chip-n">2</b>'));
+  delete globalThis.document;
+});
+
+test('Tageskarte: vor Abschluss des Tutorials wird nichts gezählt und nichts gemeldet', async () => {
+  const progress = { maps: {}, daily: emptyDaily() };
+  const card = await mountCard(progress, { d: '2026-12-01' }, () => tutorialPassed(progress));
+  card.api.arrive();
+  card.api.open();
+  assert.equal(progress.daily.streak, 0);
+  assert.equal(progress.daily.last, undefined);
+  assert.equal(card.saves(), 0);
+  assert.equal(card.toast(), undefined);
+  assert.ok(!card.el.innerHTML.includes('Heute gezählt'));
+  delete globalThis.document;
+});
+
+const memoryStorage = () => {
+  const data = new Map();
+  return { getItem: (k) => data.get(k) ?? null, setItem: (k, v) => data.set(k, v) };
+};
+
+test('Tageskarte: alter Tab überschreibt beim Zählen keinen neueren Fortschritt', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const storage = memoryStorage();
+  const old = { maps: {}, tutorialDone: true, daily: { ...emptyDaily(), streak: 1, last: '2026-12-01' } };
+  saveProgress(storage, old);
+  const card = await mountCard(old, { d: '2026-12-03' }, undefined, storage);
+  // anderer Tab: gestern gezählt, Karte gewonnen, Siegel dazu
+  const map = Object.keys(MAPS)[0];
+  saveProgress(storage, { maps: { [map]: { bestWave: 20, stars: 3 } }, tutorialDone: true,
+    daily: { ...emptyDaily(), streak: 2, last: '2026-12-02', seals: 4 } });
+  const before = JSON.parse(storage.getItem(PROGRESS_KEY));
+  card.api.arrive();
+  const after = JSON.parse(storage.getItem(PROGRESS_KEY));
+  assert.deepEqual({ ...after, daily: 0 }, { ...before, daily: 0 }, 'nur daily geschrieben');
+  assert.deepEqual([after.daily.streak, after.daily.last, after.daily.seals], [3, '2026-12-03', 4]);
+  assert.deepEqual(loadProgress(storage).daily.badges, [3]);
+  delete globalThis.document;
+});
+
+test('Tageskarte: anderer Tab hat heute schon gezählt, keine zweite Zählung', async () => {
+  const storage = memoryStorage();
+  const progress = { maps: {}, daily: { ...emptyDaily(), streak: 2, last: '2026-12-02' } };
+  const card = await mountCard(progress, { d: '2026-12-03' }, undefined, storage);
+  saveProgress(storage, { maps: {}, daily: { ...emptyDaily(), streak: 3, last: '2026-12-03', badges: [3] } });
+  card.api.arrive();
+  assert.equal(card.saves(), 0);
+  assert.equal(card.toast(), undefined);
+  assert.equal(progress.daily.streak, 3);
+  assert.ok(card.chip.innerHTML.includes('<b class="dc-chip-n">3</b>'));
+  delete globalThis.document;
+});
+
+test('Tageskarte: ohne Speicher oder bei scheiterndem Schreiben nur eine Meldung je Tag', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const stale = JSON.stringify({ maps: {}, daily: { streak: 1, last: '2026-12-01' } });
+  for (const storage of [null, { getItem: () => stale, setItem: () => { throw new Error('voll'); } }]) {
+    const progress = { maps: {}, daily: emptyDaily() };
+    const card = await mountCard(progress, { d: '2026-12-02' }, undefined, storage);
+    card.api.arrive();
+    t.mock.timers.tick(DAILY_CARD.toastMs);
+    card.api.arrive();
+    assert.equal(card.saves(), 1);
+    assert.equal(card.toast(), undefined);
+  }
   delete globalThis.document;
 });
 

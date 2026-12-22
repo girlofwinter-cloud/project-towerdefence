@@ -686,6 +686,8 @@
   --quest-progress: #8a2a1a;
   --pennant-blue: #3f7fbf;
   --pennant-gold: #e0a31c;
+  --daily-chip-sep: rgba(255,243,210,0.45);
+  --daily-card-rule: rgba(43,26,16,0.25);
   --font-display: 'Lilita One', 'Trebuchet MS', sans-serif;
   --font-body: 'Trebuchet MS', 'Segoe UI', system-ui, sans-serif;
   --space-hairline: 2px;
@@ -769,4 +771,8 @@
   --size-tile: 40px;
   --size-tile-design: 57px;
   --size-frame: 50px;
+  --size-daily-card: 300px;
+  --size-daily-badge: 40px;
+  --size-daily-chip: 24px;
+  --size-atlas-frame-corner: 56;
 }

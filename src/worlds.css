@@ -3,7 +3,8 @@
   --atlas-wood-a: var(--wood-a);
   --atlas-wood-b: var(--wood-b);
   --atlas-wash: var(--atlas-day-sea);
-  --atlas-frame-art: url('../assets/welten/weltebenen/figures/rahmen-insel.svg');
+  --atlas-frame-art: url('../assets/welten/weltebenen/figures/atlas-rahmen-insel.svg');
+  --atlas-frame-unit: 26; /* Bandstärke der Grafik in ihren Einheiten */
   position: absolute;
   inset: 0 0 var(--w-bar-reserve);
   z-index: 5;
@@ -18,7 +19,7 @@
   pointer-events: none;
   transition: opacity var(--atlas-fade) ease, visibility 0s linear var(--atlas-fade);
 }
-#worlds-view[data-discovered="true"] { --atlas-frame-art: url('../assets/welten/weltebenen/figures/rahmen-akt3.svg'); }
+#worlds-view[data-discovered="true"] { --atlas-frame-art: url('../assets/welten/weltebenen/figures/atlas-rahmen-akt3.svg'); --atlas-frame-unit: 22; }
 #worlds-view[data-night="true"] {
   --atlas-wood-a: var(--nm-wood-moss-a);
   --atlas-wood-b: var(--nm-wood-moss-b);
@@ -35,10 +36,15 @@
   content: '';
   position: absolute;
   inset: 0;
-  border: var(--atlas-frame) solid var(--ink);
-  border-image: var(--atlas-frame-art) 31 stretch;
+  border: var(--atlas-frame) solid transparent;
+  /* 9 Teile: Ecke 56 bleibt unverzerrt, Kanten werden gekachelt */
+  border-image-source: var(--atlas-frame-art);
+  border-image-slice: 56;
+  border-image-width: calc(var(--atlas-frame) * 56 / var(--atlas-frame-unit));
+  border-image-repeat: round;
   pointer-events: none;
 }
+#worlds-view[data-compact="true"] .worlds-frame::after { border: var(--atlas-frame) solid #e7d2a0; border-image: none; box-shadow: inset 0 0 0 1.5px var(--ink); }
 .worlds-map { height: 100%; overflow: hidden; position: relative; background: var(--atlas-wash); }
 .worlds-plane { position: absolute; inset: calc((100% - var(--atlas-special-space, 0px)) / 2) auto auto 50%; translate: -50% -50%; }
 .worlds-art, .worlds-places, .worlds-art > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
