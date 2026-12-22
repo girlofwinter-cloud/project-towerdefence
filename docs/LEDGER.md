@@ -1895,3 +1895,7 @@ npm test: 1187 grün.
 - Modus 'endless', Bonus-Wahl, Zinsen, Lauf-Speichern (endless-save.js), Rekorde/Abzeichen, ?endlos, toter Endlos-CSS und die Zeile in CLAUDE.md/AGENTS.md entfernt.
 - Unverändert geprüft: alle Wellen, Gegnerwerte und Gold jeder Karte (Normal und Akt II) vorher/nachher identisch. npm test 1302/1302, e2e 227/227.
 - Endlos-Teile aus bestehenden Unit-Tests und tests/balance/sim.js entfernt. Alte Endlos-Einträge in Spielständen werden beim Laden verworfen.
+
+## 2026-12-22 · Aufräumen 1/3 · Überholte Ideen ins Archiv
+- Ergebnis: 51 gebaute, verworfene, ersetzte oder überholte Einträge aus `docs/IDEEN.md` nach `docs/archiv/IDEEN-aussortiert.md` verschoben (80 bleiben). Nichts gelöscht; die lokale Rest-Datei `cmp.html` entfernt.
+- Entscheidung: Mensch 22.12. (Pakete 1 bis 3 freigegeben).
