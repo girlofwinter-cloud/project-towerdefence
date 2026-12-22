@@ -29,6 +29,9 @@ Jedes Wesen kommt auf seiner Karte neu dazu und bleibt danach dabei. Fähigkeite
 | Flitzer | Zentaur oder ein anderes schnelles Wesen |
 | Panzer-Troll | Golem |
 
+## Aus Akt I übernommen (Mensch 23.12.)
+Panzerkäfer, Fledermaus, Glutling, Irrlicht, unverändert. Offen: Skelett (heute Schwerpunkt der Karawanenrast), Schildträger, Schamane, Magier, Klagegeist, Totengräber.
+
 ## Nicht dazu
 Neue Türme. Skelettkrieger und Zentaur als eigene Gegner mit Fähigkeit bleiben Ideen. Laternen auf der Karawanenrast (am 23.12. entfernt).
 
