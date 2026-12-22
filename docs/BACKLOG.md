@@ -158,7 +158,7 @@ Erledigte Einträge (`fertig`) liegen in `docs/archiv/BACKLOG-fertig.md`.
 
 
 ### B-376: Weltkarte: Tafel hebt das nächste Stern-Ziel hervor (Mensch 20.12.)
-- Status: offen
+- Status: verworfen (entfällt, Mensch 22.12.: keine Sterne mehr, siehe `docs/design/briefs/albtraum-fluch.md`)
 - Aufwand: S
 - Bearbeiter: codex
 - Freigabe: Mensch 20.12. (berührt `style.css`, darum ohne `Nacht: ja`)

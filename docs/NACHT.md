@@ -31,7 +31,7 @@ Beispiel: `- nacht/2026-12-20/kirschbluete: ausarbeiten`
 - B-388 Tempo-Wahl merken (Nacht-geeignet: nein, main.js)
 - B-389 Alva spricht beim Kartenstart (Nacht-geeignet: nein, main.js)
 - B-390 Spielstand als Text sichern (Nacht-geeignet: nein, überschreibt Fortschritt)
-- B-391 Sterne-Summe je Akt auf der Weltkarte (Nacht-geeignet: ja)
+- B-391 Sterne-Summe je Akt auf der Weltkarte (entfallen, Mensch 22.12.: keine Sterne mehr)
 - B-392 Testseite: Texte und Klänge auflisten (Nacht-geeignet: ja)
 
 ## Auto-freigegeben (pflegt der Nachtlauf, Schicht 2d; Mensch kann mit `stoppen:` zurücknehmen)

@@ -675,14 +675,14 @@ Fläche mit vier Stilen für dieselbe Szene (Wiese, Welle 8): https://claude.ai/
 - Nacht-Vorschlag: offen
 
 ### B-391: Sterne-Summe je Akt auf der Weltkarte (Nachtlauf 21.12.)
-- Status: vorschlag
+- Status: verworfen (entfällt, Mensch 22.12.: keine Sterne mehr, siehe `docs/design/briefs/albtraum-fluch.md`)
 - Aufwand: S
 - Idee: Reine Funktion `starTotals(progress, act)` liefert `{got, max}`; Anzeige "Sterne x von y" in `src/world-view.js`, Text in `src/texts.js`.
 - Akzeptanzkriterien:
   - Leerer Stand: `got` 0, `max` = 3 mal Kartenzahl; unbekannte Karte zählt 0 ohne Wurf; 3 Sterne mehr = `got` plus 3; `noNightmare`-Albtraumkarten zählen nicht (`tests/progress.test.js`)
 - Gibt es schon: `mapProgress`, `nightmareProgress` in `src/progress.js`, Weltkarte `src/world-view.js` / Fehlt: Summe je Akt (grep `starTotals` ohne Treffer)
-- Nacht-geeignet: ja (kein Risiko-File; Anzeige wird vom Menschen geprüft)
-- Nacht-Vorschlag: offen
+- Nacht-geeignet: nein (entfallen)
+- Nacht-Vorschlag: entfallen
 
 ### B-392: Testseite: Alva-Texte und Klang-Ereignisse auflisten (Nachtlauf 21.12.)
 - Status: vorschlag
@@ -701,4 +701,4 @@ Fläche mit vier Stilen für dieselbe Szene (Wiese, Welle 8): https://claude.ai/
 - Idee: Akt I und Akt II sind gleich schwer, beide schwerer als früher. Die Albtraum-Aufschläge (`NIGHTMARE`) gelten nicht mehr für Akt II, sondern später als freiwillige Herausforderung je Karte.
 - Akzeptanzkriterien:
   - Akt II behält Optik und Story, rechnet aber mit denselben Werten wie Akt I.
-  - Die Extra-Herausforderung ist ein eigener, späterer Schritt (braucht /grillme).
+  - Die Extra-Herausforderung ist ein eigener, späterer Schritt: Brief `docs/design/briefs/albtraum-fluch.md` (/grillme 22.12.). Erst Haken statt Sterne und Abzeichen, dann Wiese mit Nebel als Test, nur Testserver.
