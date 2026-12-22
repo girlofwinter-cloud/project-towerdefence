@@ -119,7 +119,7 @@ test('Ort-Tafel nennt den Fluch, zeigt Knopf und Medaille; ohne Angebot nichts d
   const card = { id: 'meadow', act: 1, name: 'Wiese', sub: '', won: true, state: '', line: '', open: true, play: 'Spielen' };
   assert.doesNotMatch(worldCardHtml(card), /book-curse/);
   const html = worldCardHtml({ ...card, curse: { ...fog, medal: 0 } });
-  assert.match(html, /Fluch Nebel/);
+  assert.match(html, /Albtraum-Fluch Nebel/);
   assert.match(html, /book-curse/);
   assert.equal(html.match(/, offen/g).length, 3, 'drei leere Plätze');
   const silver = worldCardHtml({ ...card, curse: { ...fog, medal: 2 } });

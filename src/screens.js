@@ -249,7 +249,7 @@ export function curseSlotsHtml(size, medal) {
 // damit er auch auf dem Handy quer ohne Scrollen sichtbar ist. curse = { name, line, medal } oder undefined
 function curseLineHtml(curse) {
   if (!curse) return '';
-  return `<p class="wc-curse"><b>Fluch ${curse.name}:</b> ${curse.line} ${curseSlotsHtml(22, curse.medal)}</p>`;
+  return `<p class="wc-curse"><b>Albtraum-Fluch ${curse.name}:</b> ${curse.line} ${curseSlotsHtml(22, curse.medal)}</p>`;
 }
 const curseButtonHtml = (curse) => (curse ? `<button type="button" class="wbtn wbtn-night book-curse">${MOON_SVG(18)}Albtraum</button>` : '');
 

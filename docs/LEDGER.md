@@ -2013,3 +2013,7 @@ npm test: 1187 grün.
 - Ergebnis: fertig, Branch agent/wiese-nebel, PR #512 (Entwurf, nicht gemergt). Rolle: orchestrator.
 - Tests: npm test 1337 grün; e2e (8 betroffene Dateien) 101 grün. Die neuen Medaillen-Tests in tests/curse.test.js auf drei Stufen umgestellt.
 - Entscheidungen (Mensch, nach dem ersten Test): Schwierigkeit passt. Drei Stufen statt zwei; Schild im Spiel erklärt den Nebel.
+
+## 22.12.2026 – Ort-Tafel: „Albtraum-Fluch“ (B-394)
+- Die Fluchzeile sagte nur „Fluch Nebel“, ohne Bezug zum Albtraum (Mensch mit Screenshot). Jetzt „Albtraum-Fluch Nebel:“.
+- npm test und e2e albtraum grün, Tafel bei 1280x800, 844x390, 740x360, 667x375 ohne Scrollen.
