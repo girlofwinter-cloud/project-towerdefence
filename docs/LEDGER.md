@@ -1899,3 +1899,7 @@ npm test: 1187 grün.
 ## 2026-12-22 · Aufräumen 1/3 · Überholte Ideen ins Archiv
 - Ergebnis: 51 gebaute, verworfene, ersetzte oder überholte Einträge aus `docs/IDEEN.md` nach `docs/archiv/IDEEN-aussortiert.md` verschoben (80 bleiben). Nichts gelöscht; die lokale Rest-Datei `cmp.html` entfernt.
 - Entscheidung: Mensch 22.12. (Pakete 1 bis 3 freigegeben).
+
+## 2026-12-22 · Aufräumen 2/3 · Tote Dateien
+- Ergebnis: `src/nm-maps/flow.js` (nirgends geladen) und 71 Vorschaubilder in `docs/design/` (rund 35 MB, nirgends mit Namen genannt) gelöscht.
+- Entscheidung: Mensch 22.12. (Pakete 1 bis 3 freigegeben).
