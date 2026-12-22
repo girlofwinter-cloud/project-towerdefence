@@ -1,6 +1,6 @@
 // Verbindet Spiel-Logik, Rendering und Bedienung (DOM, Maus, Tastatur).
 import { PATH_SVG } from './path-icons.js';
-import { MILESTONES, DAILY_BADGE_NAMES, BADGE_TIERS, BOSS_BAR, TILE, FRAME_MARGIN, VIEW_WIDTH, VIEW_HEIGHT, PAINTED_STYLE, FIGURE_STYLE, SHOP_CARD, TOWER_TYPES, MAX_WAVES, maxWavesFor, MAPS, SPEED_STEPS, TARGET_MODES, MAX_SUBSTEP, LOW_LIVES, ABILITIES, ICON, VIEW_FIT, COIN_BURST, HUD_BAR, SOUND, meteorText, ALL_MAPS_OPEN, TUTORIAL, SKIN_SWITCH, MAP_SKINS, WORLD_ROUTE, TOP_BAR, RING_MENU } from './config.js';
+import { MILESTONES, DAILY_BADGE_NAMES, BADGE_TIERS, BOSS_BAR, TILE, FRAME_MARGIN, VIEW_WIDTH, VIEW_HEIGHT, PAINTED_STYLE, FIGURE_STYLE, SHOP_CARD, TOWER_TYPES, MAX_WAVES, maxWavesFor, MAPS, SPEED_STEPS, TARGET_MODES, MAX_SUBSTEP, LOW_LIVES, ABILITIES, ICON, VIEW_FIT, COIN_BURST, HUD_BAR, SOUND, meteorText, ALL_MAPS_OPEN, TUTORIAL, SKIN_SWITCH, MAP_SKINS, WORLD_ROUTE, WORLD_LEVELS, TOP_BAR, RING_MENU } from './config.js';
 import {
   createGame, stepGame, togglePause, buildTower, upgradeTower, sellTower, setTargetMode, startWave, setAutoWave,
   useAbility, abilityCooldownLeft, abilityMaxUses, canBuild, towerAt, towerStats, masterInfo, checkGoldCondition, maxLives,
@@ -17,10 +17,11 @@ import { setEnemySkin, skinSet } from './skins.js';
 import { inSkinWindow, availableSkins, unlockSkinsForWin, nextSkin, chosenSkin, saveChosenSkin } from './skin-switch.js';
 import { setNightmareOpenAll, loadProgress, saveProgress, reloadDaily, saveDaily, recordResult, isSiteOpen, isMapPlayable, newlyOpenedSites, isNightmareUnlocked, canEnterActTwo, actTwoTurnPending, markActTwoSeen, nightmareResultLines, nightmareProgress, mapProgress, starText, resultLines, siteStartMap, siteAfterResult, starsFor, MAP_ORDER, markPlayed, markTowerBuilt, towerHintVisible, markTutorialDone, tutorialPassed, markStorySeen, hasNightmareWin, markStoryDue, markEnemyEncountered, emptyProgress } from './progress.js';
 import { mountEnemyBook } from './enemy-book.js';
-import { dueStory } from './story-talk.js'; // B-311d
+import { dueStory, speakerView } from './story-talk.js'; // B-311d
+import { classicAlvaMood } from './world-story.js';
 import { mountDailyCard } from './daily-card.js';
 import { emptyDaily, todayString, recordQuestEvent } from './daily.js';
-import { mountStartScreen, mountCosmeticsMenu, setWorldView, endView, starsHtml, STAR_COUNT, nightmareWinView, nightmareLoseView, loseRingSvg, mapSelectOptions, mapSelectValue, parseMapSelectValue, confirmLeaveText } from './screens.js';
+import { mountStartScreen, mountCosmeticsMenu, setWorldView, getActiveWorld, endView, starsHtml, STAR_COUNT, nightmareWinView, nightmareLoseView, loseRingSvg, mapSelectOptions, mapSelectValue, parseMapSelectValue, confirmLeaveText } from './screens.js';
 import { activeCosmetics, activeDailyCosmetics } from './cosmetics.js';
 import { badgeSvg, dailyBadgeSvg } from './badge-art.js';
 import { fullscreenControl } from './fullscreen.js';
@@ -300,7 +301,11 @@ function syncEndAlva() {
   over.classList.toggle('has-alva', show);
   const node = over.querySelector(':scope > .alva-end');
   if (!show) node?.remove();
-  else if (!node) over.append(endAlva({ ...endWords, speaker: alvaVoice(alvaAway(progress, state.mode)) })); // B-332
+  else if (!node) {
+    const speaker = alvaVoice(alvaAway(progress, state.mode)); // B-332
+    const mood = state.mode === 'nightmare' && speaker === 'alva' ? classicAlvaMood(endWords.mood) : endWords.mood;
+    over.append(endAlva({ ...endWords, speaker, mood }));
+  }
 }
 // Neues Spiel: Einstieg starten, falls er zu Karte, Modus und Spielstand passt
 function newTutorial() {
@@ -831,7 +836,12 @@ if (typeof ResizeObserver === 'function') {
 }
 const enemyBook = $('enemy-book');
 mountEnemyBook(enemyBook, $('enemy-book-open'), () => progress.encounteredEnemies ?? [],
-  () => { if (ui.soundOn) playSound({ kind: 'bookOpen' }); });
+  () => {
+    const inActOne = startScreen.view() !== 'nightmare' && getActiveWorld() === WORLD_LEVELS.defaultWorld;
+    const mood = inActOne ? 'freundlich' : classicAlvaMood('freundlich');
+    enemyBook.querySelector('.eb-advice img').src = speakerView('alva', mood).src;
+    if (ui.soundOn) playSound({ kind: 'bookOpen' });
+  });
 const leaveDialog = $('leave-confirm');
 $('leave-cancel').addEventListener('click', () => leaveDialog.close());
 // ---------- C5: Startbildschirm (screens.js) ----------

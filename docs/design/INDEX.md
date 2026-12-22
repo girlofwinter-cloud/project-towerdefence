@@ -77,7 +77,8 @@ Insel = Variante 1 (Marker, Schild, Siegel, Rahmen, Leiste neu; Szene aus 2l), W
 Szene `weltkarte-scene.svg` (ohne Miniaturen; 3 Abzweigungen, 4 Inselplätze), Ortsminiaturen `orte/<id>.svg` + `orte/<id>-nacht.svg` (meadow, ice, volcano, graveyard, fork, mine, coast, pirates, race = Grand-Prix-Insel, xmas, frei-insel), Delta `weltkarte-akt2-delta.svg`, Wolkenbänke `nebel-`/`fluch-<anker>.svg` (bei `frei-ost|sued|west` nur dünner Dunst, dazu "?"-Schild `orte/frei-insel.svg`), Dunst `dunst-insel(-nacht).svg`, `feuer-stoss.svg`, `weltkarte-motion.json`, `data.json`, `figures/` (siegesfahne, wagen, leuchtfeuer, drache, rauch), Generator `weltkarte-quelle/`, Zeichenflächen `flaeche/`; Bauvorlage `elemente/Start-Weltkarte.md`; Fläche https://claude.ai/artifact/BcMUdU6WWFHdhrKGBWgWhN (Reihe V3 abgenommen 12.12., Reihe V3b = Erweiterbarkeit, wartet auf Abnahme). Neuer Ort: Abschnitt "Erweiterbarkeit" der Bauvorlage.
 
 ## 2m. Erzählerin Alva (B-329, Halbfigur für Gespräche): `docs/design/export/erzaehlerin/`
-- Drei Ausdrücke (`alva-freundlich|besorgt|jubelnd.svg`), Proben im Spiel.
+- Akt I: Lindenpfad-Outfit mit freundlichem, besorgtem und jubelndem Ausdruck in `assets/alva/alva-lindenpfad-*.webp`.
+- Die ursprünglichen Vektorporträts (`alva-freundlich|besorgt|jubelnd.svg`) werden für Alvas Auftritte in Akt II verwendet.
 - Akt III: Olivenhain-Outfit mit sechs Ausdrücken in `assets/alva/alva-olivenhain-*.webp`. Einsatz auf den Tafeln im [Story-Brief](briefs/akt-3-story.md#alvas-porträts-im-olivenhain-outfit).
 - Sprachbox und geführter Einstieg: `docs/design/export/einstieg/`, Bauvorlage `elemente/Overlay-Einstieg-Sprachbox.md`, Fläche https://claude.ai/artifact/6Frkt6HCvBEGFn8wqBEzc4. Teile `UI-Sprachbox` (Box, Namensschild, Überspringen), `UI-Zeigepfeil-Zielring`, `UI-Sperroptik`.
 - Alva auf dem Endbildschirm (Sieg/Niederlage, Normal und Albtraum): `export/einstieg/ende.css`, `ende-texte.json`, Bauvorlage `elemente/Overlay-Ende-Alva.md`, Fläche https://claude.ai/artifact/1GLmUAJ8er4594yiwDiQq9.
@@ -201,6 +202,7 @@ Format: `.claude/skills/design/bauvorlage-format.md`. Eine Zeile je Datei (Über
 - Halbfiguren, Arme unter Rüstung bzw. Umhang, geschlossene ruhige Hände, viewBox wie Alva, je zwei Ausdrücke (`oger-gemuetlich|boese`, `nekromantin-hoeflich|bedrohlich`), Formen 1:1 aus den Gegnerfiguren; Generator `quelle/`.
 - Bauvorlage `elemente/Overlay-Story-Sprecher.md`, Brief `briefs/story-stimmen.md`, Fläche https://claude.ai/artifact/QppomRJs5rwr5tcmgBR2VM. Sprachbox = `UI-Sprachbox` (unverändert). Eingebaut.
 - Dazu von Codex, je ein Ausdruck: `glimmer-schlaefrig`, `karawanenfuehrerin-froh`, `bauer-froh`, `zwergenmeister-herzlich` (ohne Generator, die SVG ist die Quelle).
+- Akt II: Die neu gezeichnete Karawanenführerin hat einen ernsten und einen reumütigen Ausdruck in `assets/sprecher/karawanenfuehrerin-ernst.webp` und `assets/sprecher/karawanenfuehrerin-reumuetig.webp`. Reue zeigt sie nach dem Erntefest und vor der Wiese.
 
 ## 2o. App-Icons "Turm" (Tab) und "Lindenblatt-Wappen" (Handy): `docs/design/export/logo/`
 - Tab und Lesezeichen: weißer Turm auf Rot (#d9412f), `favicon.svg` und `icon-32`; bei 16 px lesbar.
