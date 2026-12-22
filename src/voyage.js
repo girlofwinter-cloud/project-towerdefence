@@ -37,6 +37,7 @@ export function mountVoyage(root, { onChange, reducedMotion }) {
   const el = root.appendChild(Object.assign(document.createElement('div'), { id: 'voyage', hidden: true }));
   el.setAttribute('role', 'dialog');
   el.setAttribute('aria-modal', 'true');
+  el.tabIndex = -1;
   el.setAttribute('aria-label', VOYAGE_TEXTS.title);
   const stage = el.appendChild(Object.assign(document.createElement('div'), { className: 'vy-stage' }));
   let step = -1;
@@ -94,7 +95,7 @@ export function mountVoyage(root, { onChange, reducedMotion }) {
     };
     const sail = () => {
       go.hidden = true;
-      scene.querySelector('.vy-skip').focus({ preventScroll: true });
+      el.focus({ preventScroll: true }); // nicht auf "Überspringen": ein zweites Enter soll nichts auslösen
       if (reducedMotion()) { arrive(); return; }
       const begin = performance.now();
       const frame = (now) => {
@@ -142,7 +143,8 @@ export function mountVoyage(root, { onChange, reducedMotion }) {
     },
     // Esc überspringt; Enter und Leertaste lösen den Hauptknopf aus, auch wenn der Fokus woanders liegt
     key(ev) {
-      if (ev.key === 'Escape') finish();
+      if (ev.repeat) ev.preventDefault(); // gehaltene Taste blättert nicht durch
+      else if (ev.key === 'Escape') finish();
       else if ((ev.key === 'Enter' || ev.key === ' ') && !(ev.target instanceof Element && ev.target.closest('#voyage button'))) {
         ev.preventDefault();
         (talk.nextButton() ?? el.querySelector('.vy-go:not([hidden])'))?.click();

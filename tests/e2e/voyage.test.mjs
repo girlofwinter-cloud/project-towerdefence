@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { createServer } from '../../scripts/serve.mjs';
 import { PROGRESS_KEY, MAX_WAVES, maxWavesFor } from '../../src/config.js';
-import { MAP_ORDER, nightmareRoute, recordResult, sanitizeProgress } from '../../src/progress.js';
+import { MAP_ORDER, markStoryDue, nightmareRoute, recordResult, sanitizeProgress } from '../../src/progress.js';
 
 const { chromium } = createRequire(import.meta.url)('playwright');
 let server, browser, url;
@@ -21,9 +21,9 @@ function save() {
   for (const { map } of nightmareRoute()) recordResult(progress, { mapId: map, status: 'won', wave: maxWavesFor(map, 'nightmare'), lives: 5, mode: 'nightmare' });
   return progress;
 }
-async function open(viewport, reducedMotion = 'reduce') {
+async function open(viewport, reducedMotion = 'reduce', data = save()) {
   const ctx = await browser.newContext({ viewport, reducedMotion });
-  await ctx.addInitScript(([k, v]) => { if (!sessionStorage.getItem('s')) { localStorage.setItem(k, v); sessionStorage.setItem('s', '1'); } }, [PROGRESS_KEY, JSON.stringify(save())]);
+  await ctx.addInitScript(([k, v]) => { if (!sessionStorage.getItem('s')) { localStorage.setItem(k, v); sessionStorage.setItem('s', '1'); } }, [PROGRESS_KEY, JSON.stringify(data)]);
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
@@ -90,5 +90,26 @@ test('B-395: Überspringen mitten in der Fahrt hinterlässt keine laufende Fahrt
   await page.click('#voyage .vy-skip');
   await atCaravan(page);
   assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test('B-395: zweimal Enter auf "Segel setzen" bricht den Aufbruch nicht ab', async () => {
+  const { ctx, page } = await open({ width: 1280, height: 800 }, 'no-preference');
+  await page.click('#voyage .alva-next');
+  await page.click('#voyage .alva-next');
+  await page.waitForSelector('#voyage .vy-go');
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Enter');
+  assert.equal(await page.isVisible('#voyage'), true, 'Fokus liegt nach dem Start der Fahrt auf "Überspringen"');
+  await ctx.close();
+});
+
+test('B-395: eine noch offene Vulkan-Tafel geht dem Aufbruch voraus (auch nach Neuladen)', async () => {
+  const data = save();
+  markStoryDue(data, nightmareRoute().at(-1).map, 2);
+  const { ctx, page } = await open({ width: 1280, height: 800 }, 'reduce', data);
+  await page.waitForSelector('#start-screen:not([hidden])');
+  await page.waitForTimeout(500);
+  assert.equal(await page.isVisible('#voyage'), false, 'Aufbruch läuft vor der Tafel am Vulkan');
   await ctx.close();
 });

@@ -142,6 +142,7 @@
 /* B-395: Aufbruch in die Alte Welt (voyage.js) */
 #voyage { position: fixed; inset: 0; z-index: 31; background: var(--atlas-day-sea, #83afa6); }
 #voyage[hidden] { display: none; }
+#voyage:focus { outline: none; }
 body:has(#voyage:not([hidden])) .top-buttons { visibility: hidden; }
 .vy-stage, .vy-scene, .vy-picture, .vy-map { position: absolute; inset: 0; width: 100%; height: 100%; }
 .vy-stage { overflow: hidden; }

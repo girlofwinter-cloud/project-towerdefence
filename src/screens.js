@@ -527,7 +527,9 @@ export function mountStartScreen(root, opts) {
   // B-395: Aufbruch in die Alte Welt, einmal nach dem Ende von Akt II; endet an der Karawanenrast
   function depart() {
     if (fromGame || !opts.storyAllowed?.() || !voyageDue(progress)) return false;
-    playVoyage();
+    const night = dueStory(progress, viewOpts.allOpen, 2); // die Tafeln am Vulkan gehen voraus
+    if (night) tell(night, playVoyage);
+    else playVoyage();
     return true;
   }
   function playVoyage() {
