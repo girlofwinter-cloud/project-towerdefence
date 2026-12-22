@@ -2003,3 +2003,8 @@ npm test: 1187 grün.
 - Ergebnis: fertig, Branch agent/wiese-nebel, PR #512 (Entwurf, nicht gemergt). Rolle: orchestrator.
 - Tests: npm test 1329 grün; tests/e2e/albtraum.test.mjs 13 grün.
 - Entscheidungen (Mensch): Die Wiesen-Tafel darf "Albtraum" nur in Fluchzeile und Knopf zeigen; für den Rest gilt die alte Prüfung weiter.
+
+## 2026-12-22 · Werkzeug · Wochenbericht aus dem Ledger
+- Ergebnis: fertig, Branch agent/wochenbericht. `npm run wochenbericht` (`tools/wochenbericht.mjs`): Überblick, offene Punkte, Entscheidungen des Menschen, Einträge je Tag.
+- Tests: neu `tests/wochenbericht.test.js`, npm test 1326 grün; mit KW 51 und KW 52 des echten Ledgers ausgeführt.
+- Entscheidungen: ohne Agent SDK und ohne KI, weil neue Abhängigkeiten eine Rückfrage brauchen und der Bericht so immer gleich ausfällt.
