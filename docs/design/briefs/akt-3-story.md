@@ -54,7 +54,7 @@ Je Tafel eine Stimme, höchstens 3 Sätze, höchstens 200 Zeichen je Seite (`ALV
 
 ## Alvas Porträts im Olivenhain-Outfit
 
-Für Akt III gewählt am 22.12. Alle fünf Halbfiguren liegen mit transparentem Hintergrund in `assets/alva/`. Die Ausdrücke sind unter `SPEAKERS.alva.figures` in `src/world-story.js` verfügbar.
+Für Akt III gewählt am 22.12. Die sechs Halbfiguren liegen mit transparentem Hintergrund in `assets/alva/`. Die Ausdrücke sind unter `SPEAKERS.alva.figures` in `src/world-story.js` verfügbar.
 
 | Ausdruck | Einsatz auf den Tafeln |
 |---|---|
@@ -62,7 +62,8 @@ Für Akt III gewählt am 22.12. Alle fünf Halbfiguren liegen mit transparentem 
 | `olivenhain-staunend` | Die spielbare Karawanenrast vor dem Start. Später auch bei der Entdeckung des sechsten Throns in den Versunkenen Hallen |
 | `olivenhain-besorgt` | Für die spätere Tafel über die Schatten und Hermions Ausweichen an der Karawanenrast |
 | `olivenhain-nachdenklich` | Die spielbare Karawanenrast nach dem Sieg. Später auch auf der Straße der Riesen, im Runenhain und am Orakel |
-| `olivenhain-erleichtert` | Für Alvas Reaktion bei der Versöhnung am Götterberg |
+| `olivenhain-erleichtert` | Für ein ruhiges Aufatmen am Götterberg |
+| `olivenhain-jubelnd` | Für Alvas ausgelassene Freude im Finale, wenn Nyktar seinen Platz am Tisch wiederhat |
 
 ## Nicht dazu
 Werte der Gegner (Spieltest des Menschen), weitere Sprecherporträts (designer nach Freigabe).

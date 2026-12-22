@@ -78,7 +78,7 @@ Szene `weltkarte-scene.svg` (ohne Miniaturen; 3 Abzweigungen, 4 Inselplätze), O
 
 ## 2m. Erzählerin Alva (B-329, Halbfigur für Gespräche): `docs/design/export/erzaehlerin/`
 - Drei Ausdrücke (`alva-freundlich|besorgt|jubelnd.svg`), Proben im Spiel.
-- Akt III: Olivenhain-Outfit mit fünf Ausdrücken in `assets/alva/alva-olivenhain-*.webp`. Einsatz auf den Tafeln im [Story-Brief](briefs/akt-3-story.md#alvas-porträts-im-olivenhain-outfit).
+- Akt III: Olivenhain-Outfit mit sechs Ausdrücken in `assets/alva/alva-olivenhain-*.webp`. Einsatz auf den Tafeln im [Story-Brief](briefs/akt-3-story.md#alvas-porträts-im-olivenhain-outfit).
 - Sprachbox und geführter Einstieg: `docs/design/export/einstieg/`, Bauvorlage `elemente/Overlay-Einstieg-Sprachbox.md`, Fläche https://claude.ai/artifact/6Frkt6HCvBEGFn8wqBEzc4. Teile `UI-Sprachbox` (Box, Namensschild, Überspringen), `UI-Zeigepfeil-Zielring`, `UI-Sperroptik`.
 - Alva auf dem Endbildschirm (Sieg/Niederlage, Normal und Albtraum): `export/einstieg/ende.css`, `ende-texte.json`, Bauvorlage `elemente/Overlay-Ende-Alva.md`, Fläche https://claude.ai/artifact/1GLmUAJ8er4594yiwDiQq9.
 

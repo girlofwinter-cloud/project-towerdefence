@@ -1957,3 +1957,8 @@ npm test: 1187 grün.
 - Der Mensch hat Olivenhain als Akt-III-Outfit gewählt. Vier Gesichtsausdrücke mit ImageGen ergänzt, Outfit und Handpose beibehalten.
 - Karawanenrast zeigt Staunen vor dem Start und Nachdenklichkeit nach dem Sieg. Weitere Einsätze stehen im Story-Brief; die Texte bleiben in Freigabe.
 - Transparente WebP-Dateien, Story-Wechsel auf Desktop und Handy quer geprüft. `npm test`: 1319 grün.
+
+## 2026-12-22 · Design · Alva lacht im Olivenhain-Outfit
+- Auf Wunsch ein sechster Ausdruck mit offenem Lachmund und geschlossenen Lachaugen, mit ImageGen nach der gewählten Vorlage.
+- Als `olivenhain-jubelnd` im Porträtset registriert und im Story-Brief für das Akt-III-Finale vorgesehen.
+- `npm test`: 1319 grün.

@@ -19,7 +19,8 @@ export const SPEAKERS = {
     figures: {
       ...figures('alva/alva', ['freundlich', 'besorgt', 'jubelnd']),
       ...figures('alva/alva', [
-        'olivenhain-freundlich', 'olivenhain-staunend', 'olivenhain-besorgt', 'olivenhain-nachdenklich', 'olivenhain-erleichtert',
+        'olivenhain-freundlich', 'olivenhain-staunend', 'olivenhain-besorgt',
+        'olivenhain-nachdenklich', 'olivenhain-erleichtert', 'olivenhain-jubelnd',
       ], 'webp'),
     },
   },
