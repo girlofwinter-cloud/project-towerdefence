@@ -68,7 +68,7 @@ export function confirmLeaveText() {
 // ---------- B-184: Albtraum-Abzeichen in Kartenauswahl und Siegbildschirm ----------
 // Bedingungen der drei Stufen einer Karte (Bronze, Silber, Gold).
 export function badgeConditions(mapId) {
-  return [`Welle ${MAX_WAVES} im Albtraum`, 'ohne Lebensverlust', GOLD_CONDITIONS[mapId]?.label ?? ''];
+  return [`Welle ${maxWavesFor(mapId, 'nightmare')} im Albtraum`, 'ohne Lebensverlust', GOLD_CONDITIONS[mapId]?.label ?? ''];
 }
 // Drei Slots einer Karte: Stufe, erreicht ja/nein, zugänglicher Name (z. B. „Gold: ohne Fähigkeiten, offen“).
 export function badgeSlots(progress, mapId) {
@@ -101,7 +101,7 @@ export function nightmareWinView(progress, mapId, res = {}) {
     // B-192: Bedingungsliste (erreicht bis zur gezeigten Stufe) und nächstes Ziel (nur unter Gold)
     conds: BADGE_TIERS.map((t, i) => ({ text: cond[i], tier: t, ok: i < tier })),
     next: tier >= BADGE_TIERS.length ? null : { name: BADGE_TIERS[tier],
-      text: tier === 1 ? `Welle ${MAX_WAVES} schaffen, ohne ein Leben zu verlieren.` : `Silber plus: ${cond[2]}.` },
+      text: tier === 1 ? `Welle ${maxWavesFor(mapId, 'nightmare')} schaffen, ohne ein Leben zu verlieren.` : `Silber plus: ${cond[2]}.` },
     wood: NM_WOOD_OF_MAP[mapId] ?? 'moss',
   };
 }
@@ -119,8 +119,8 @@ export function nightmareLoseView(progress, mapId, run = {}) {
   const wave = Math.max(0, Math.floor(run.wave) || 0);
   const best = nightmareProgress(progress, mapId).bestWave ?? 0;
   return {
-    title: `${MAPS[mapId].name} – Welle ${wave} von ${MAX_WAVES}`,
-    values: [['Welle', `${wave} / ${MAX_WAVES}`], ['Leben', `${Math.max(0, run.lives ?? 0)} / ${run.maxLives ?? 0}`], ['Bester Lauf', `Welle ${Math.max(best, wave)}`]],
+    title: `${MAPS[mapId].name} – Welle ${wave} von ${maxWavesFor(mapId, 'nightmare')}`,
+    values: [['Welle', `${wave} / ${maxWavesFor(mapId, 'nightmare')}`], ['Leben', `${Math.max(0, run.lives ?? 0)} / ${run.maxLives ?? 0}`], ['Bester Lauf', `Welle ${Math.max(best, wave)}`]],
     tip: NM_TIPS[wave % NM_TIPS.length],
     slots: badgeSlots(progress, mapId),
   };
@@ -892,7 +892,7 @@ export function cosPreviewView(view, key) {
     return { key: r.key, title: `Vorschau: ${COSMETICS.goldTowers.name}`, state, kind: 'gold', unlocked: r.unlocked,
       text: 'Gleiche Türme, gleiche Werte: Holz und Stein werden zu Gold, dazu ein leises Funkeln.',
       unlockTitle: r.unlocked ? 'Freigeschaltet mit Gold auf allen Karten' : 'Gold-Abzeichen auf allen Karten holen',
-      unlockText: `Welle ${MAX_WAVES} im Albtraum, ohne Lebensverlust und mit der Bedingung jeder Karte. Du hast: Gold auf ${view.gold.done} / ${view.gold.total} Karten.` };
+      unlockText: `Letzte Welle im Albtraum, ohne Lebensverlust und mit der Bedingung jeder Karte. Du hast: Gold auf ${view.gold.done} / ${view.gold.total} Karten.` };
   }
   const name = MAPS[r.mapId].name;
   const cond = badgeConditions(r.mapId);
