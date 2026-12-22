@@ -695,7 +695,7 @@ Fläche mit vier Stilen für dieselbe Szene (Wiese, Welle 8): https://claude.ai/
 - Nacht-Vorschlag: offen
 
 ### B-394: Akt I und II gleich schwer, Albtraum als Extra-Herausforderung je Karte
-- Status: vorschlag (Richtung vom Menschen 22.12.; Zeitpunkt offen)
+- Status: vorschlag (Angleichen 22.12. umgesetzt; offen nur die Extra-Herausforderung)
 - Aufwand: M
 - Spaß: hoch
 - Idee: Akt I und Akt II sind gleich schwer, beide schwerer als früher. Die Albtraum-Aufschläge (`NIGHTMARE`) gelten nicht mehr für Akt II, sondern später als freiwillige Herausforderung je Karte.

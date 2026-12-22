@@ -1,5 +1,7 @@
 // Unit-Tests der Spiel-Logik (game.js, path.js, config.js). Ausführen: npm test
 import { test, describe } from 'node:test';
+import { NIGHTMARE as SURCHARGE } from '../src/config.js';
+SURCHARGE.active = true; // B-394: die Albtraum-Aufschläge sind im Spiel aus; diese Datei prüft sie weiterhin
 import assert from 'node:assert/strict';
 import { createGame, mapModifiers, update, buildTower, upgradeTower, sellTower, startWave, planLanes, earlyStartBonus, earlyStartRisk, earlyStartPreview, waveHp, spawnEnemy, canBuild, towerStats, upgradeCost, togglePause, stepGame, setTargetMode, pickTarget, enemyPath, chainTargets, laneFor, nearLava, masterInfo, } from '../src/game.js';
 
@@ -5510,4 +5512,23 @@ test('leichte Gegner ab Welle 4 zäher, Wellen 1-3 und Trolle unverändert', () 
     assert.equal(lightHpFactor(3, type), 1);
     assert.equal(lightHpFactor(4, type), factor, type);
   }
+});
+
+// B-394 (Mensch 22.12.): Akt II ist genauso schwer wie Akt I
+describe('B-394 Akt I und II gleich schwer', () => {
+  const off = (fn) => { SURCHARGE.active = false; try { fn(); } finally { SURCHARGE.active = true; } };
+
+  test('gleiche Werte, Wellen und Gegner auf allen Karten', () => off(() => {
+    for (const id of Object.keys(MAPS)) {
+      const a = createGame({ mapId: id, seed: 3 }), b = createGame({ mapId: id, mode: 'nightmare', seed: 3 });
+      assert.equal(b.mode, 'nightmare', id);
+      assert.deepEqual([b.gold, b.lives, b.modifiers], [a.gold, a.lives, a.modifiers], id);
+      assert.equal(maxWavesFor(id, 'nightmare'), maxWavesFor(id, 'normal'), id);
+      assert.equal(spawnEnemy(b, 'runner', 12).maxHp, spawnEnemy(a, 'runner', 12).maxHp, id);
+      for (let w = 0; w < maxWavesFor(id); w++) {
+        a.wave = b.wave = w;
+        assert.equal(wavePreviewText(b), wavePreviewText(a), `${id} Welle ${w + 1}`);
+      }
+    }
+  }));
 });

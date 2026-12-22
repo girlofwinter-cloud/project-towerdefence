@@ -1,6 +1,8 @@
 // Randfälle zum Albtraum-Paket (B-182 bis B-187), ergänzt vom Tester: alte/kaputte Spielstände,
 // Abzeichen nie schlechter, Gold-Bedingungen über Verkauf hinweg, Kosmetik nur wenn frei, Musik-Rückfall.
 import { test } from 'node:test';
+import { NIGHTMARE as SURCHARGE } from '../src/config.js';
+SURCHARGE.active = true; // B-394: die Albtraum-Aufschläge sind im Spiel aus; diese Datei prüft sie weiterhin
 import assert from 'node:assert/strict';
 import { createGame, buildTower, sellTower, useAbility, checkGoldCondition, maxLives } from '../src/game.js';
 import { NIGHTMARE, GOLD_CONDITIONS, PROGRESS_KEY, MAX_WAVES, SOUND, WORLD_ROUTE } from '../src/config.js';

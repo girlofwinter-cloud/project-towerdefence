@@ -1082,7 +1082,7 @@ export const DEFAULT_MAP_ID = 'meadow';
 
 // Letzte Welle eines Spiels: im Normalmodus MAPS.<id>.normalWaves, sonst (auch Albtraum) MAX_WAVES.
 export function maxWavesFor(mapId, mode = 'normal') {
-  return (mode === 'normal' && MAPS[mapId]?.normalWaves) || MAX_WAVES;
+  return ((mode === 'normal' || !NIGHTMARE.active) && MAPS[mapId]?.normalWaves) || MAX_WAVES; // B-394: Akt II wie Akt I
 }
 
 // B-093: Fortschritt im localStorage (Schlüssel mit Version, damit spätere Formate sauber neu beginnen).
@@ -1703,6 +1703,9 @@ export const PLAIN_BOSS_WAVES = [10];
 // Menschen zu schwer (verloren in Welle 1-5); jetzt Wellen 1-7 und Gold wie bisher, ab Welle 12 +40 %, dazwischen +20 %
 // (rewardFactor 0.9 -> 1).
 export const NIGHTMARE = {
+  // Mensch 22.12. (B-394): Akt I und II sind gleich schwer, die Aufschläge sind abgeschaltet. Die Werte bleiben für die
+  // spätere Extra-Herausforderung je Karte (dann active: true für diesen Modus).
+  active: false,
   goldFactor: 1, rewardFactor: 1, lives: 5, repairUses: 1, hpGrowthLate: 1.16, eliteBonus: 1, eliteEarlier: 2,
   hpSteps: [{ from: 8, factor: 1.2 }, { from: 12, factor: 1.3 }],
   // Spieltest 29.11. (kleine Gegner verpuffen sofort, Bosse sind eine plötzliche Wand): Leben je Gegnertyp mal Faktor

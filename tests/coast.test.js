@@ -1,5 +1,7 @@
 // B-298: Küstenwache (grauer Weg): Wasserregel, zwei Landungen und Tore, Zufall der Landungen. Ausführen: npm test
 import { test } from 'node:test';
+import { NIGHTMARE as SURCHARGE } from '../src/config.js';
+SURCHARGE.active = true; // B-394: die Albtraum-Aufschläge sind im Spiel aus; diese Datei prüft sie weiterhin
 import assert from 'node:assert/strict';
 import { createGame, spawnEnemy, buildTower, upgradeTower, towerStats, useAbility, stepGame, update, startWave, planLanes, inBoatWater, canBuild } from '../src/game.js';
 import { MAPS, TILE, COLS, ROWS, BOAT_CANNON_BONUS, TOWER_TYPES, LANE_ASYNC, waveFor } from '../src/config.js';

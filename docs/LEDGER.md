@@ -1928,3 +1928,7 @@ npm test: 1187 grün.
 - Entscheidungen: Trolle ohne neue Resistenz (Mensch: schon die stärksten). Werte ungetestet. Drei Horden-Prüfungen gelten für Formationskarten nur noch bis Welle 3 bzw. ohne "eine Kolonne".
 - Nachtrag (Mensch 22.12.): Schild-Zeichen auf allen Karten für brechbaren Schutz; Schildbruch hebt bei Schildträgern die Sprengfestigkeit auf.
 - Nachtrag (Mensch 22.12.): leichte Gegner sterben zu leicht. `LIGHT_HP` ab Welle 4 auf allen Karten: Flitzer 1,6, Fledermaus 1,5, Goblin 1,3 (ungetestet); Leben-Erwartungen in den Tests um den Faktor ergänzt.
+
+## 2026-12-22 · B-394 · Akt II so schwer wie Akt I (orchestrator)
+- Ergebnis: fertig, offen bis zum Spieltest (nicht gemergt), Branch agent/horden-formationen.
+- Entscheidungen: `NIGHTMARE.active: false` (Gold, Leben, Gegner, Wellenzahl wie Akt I); Werte bleiben für die spätere Extra-Herausforderung. Bestehende Albtraum-Tests schalten sie ein.

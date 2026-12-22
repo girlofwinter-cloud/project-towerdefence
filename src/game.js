@@ -25,7 +25,7 @@ export function mapModifiers(mapId) {
 // im Normalmodus bleiben die Modifikatoren unverändert.
 export const MODES = ['normal', 'nightmare'];
 export function modeModifiers(mode, mapId) {
-  if (mode !== 'nightmare') {
+  if (mode !== 'nightmare' || !NIGHTMARE.active) { // B-394: Akt II rechnet wie Akt I
     // Karten-eigener Leben-Faktor nur im Normalmodus (MAPS[id].normalEnemyHp), mal Karten-Faktor
     const hp = mapId && Object.hasOwn(MAPS, mapId) ? MAPS[mapId].normalEnemyHp : null;
     return hp ? { enemyHp: mapModifiers(mapId).enemyHp * hp } : {};
@@ -61,14 +61,15 @@ function waveMods(state) {
 export function createGame({ mapId, mode, seed, ...overrides } = {}) {
   const id = Object.hasOwn(MAPS, mapId) ? mapId : DEFAULT_MAP_ID;
   const nightmare = mode === 'nightmare';
+  const surcharge = nightmare && NIGHTMARE.active; // B-394
   const waypoints = MAPS[id].waypoints;
   const extraPaths = MAPS[id].extraPaths || [];
   const state = {
     mapId: id,
     mode: nightmare ? 'nightmare' : 'normal', // B-182
     modifiers: { ...mapModifiers(id), ...modeModifiers(mode, id) },
-    gold: nightmare ? Math.round(START_GOLD * NIGHTMARE.goldFactor) : START_GOLD,
-    lives: nightmare ? NIGHTMARE.lives : START_LIVES,
+    gold: surcharge ? Math.round(START_GOLD * NIGHTMARE.goldFactor) : START_GOLD,
+    lives: surcharge ? NIGHTMARE.lives : START_LIVES,
     wave: 0,
     waveActive: false,
     waveTime: 0,
@@ -740,7 +741,7 @@ function spawnStep(state, dt) {
 
 // Takt der Skelett-Trupps: im Albtraum häufiger als in Normal
 export function graveyardInterval(state) {
-  return state.mode === 'nightmare' ? GRAVEYARD.intervalNightmare : GRAVEYARD.interval;
+  return state.mode === 'nightmare' && NIGHTMARE.active ? GRAVEYARD.intervalNightmare : GRAVEYARD.interval;
 }
 
 // B-210: Friedhöfe schicken während der Welle (ab GRAVEYARD.fromWave, solange Wellengegner ausstehen oder leben) Skelett-Trupps.
