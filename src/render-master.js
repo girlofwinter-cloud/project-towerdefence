@@ -66,7 +66,7 @@ function enemyMetrics(e) {
 const inside = (e, g) => Math.hypot(e.x - g.x, e.y - g.y) <= g.r;
 // B-257: ein Flieger im Fangnetz gilt als Bodengegner (wie isFlying in game.js): Brand und Reif sichtbar
 const flying = (e) => ENEMY_TYPES[e.type]?.flying === true && !e.netted;
-const slowImmune = (e) => ENEMY_TYPES[e.type]?.slowImmune === true;
+const slowImmune = (e) => ENEMY_TYPES[e.type]?.slowImmune === true || e.frostproof === true;
 
 // ---------- Unter den Figuren ----------
 // Bodenflächen (Eis, Brand), Gewitter-Ankündigung, Rußfleck/Druckring des Einschlags, Bodenring des Aufstiegs, Reif.

@@ -1,5 +1,7 @@
 // B-210: Friedhof-Spawns (Nebenwege mit Start mitten auf der Karte)
 import { test, describe, before, after } from 'node:test';
+import { NIGHTMARE as SURCHARGE } from '../src/config.js';
+SURCHARGE.active = true; // B-394: die Albtraum-Aufschläge sind im Spiel aus; diese Datei prüft sie weiterhin
 import assert from 'node:assert/strict';
 import { createGame, startWave, planLanes, canBuild, update, spawnEnemy } from '../src/game.js';
 import { MAPS, DEFAULT_MAP_ID, GRAVEYARD, TILE, waveFor } from '../src/config.js';

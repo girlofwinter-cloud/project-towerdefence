@@ -441,7 +441,7 @@ export const BADGE_MAX = NIGHTMARE_MAP_ORDER.length * BADGE_TIERS.length;
 // B-183: mit goldOk (true/false, Ergebnis von checkGoldCondition) wird im Albtraum auch das Abzeichen bewertet;
 // maxLives = Höchstleben des Spiels (Standard NIGHTMARE.lives), noLoss = kein Leben im Spiel verloren (optional).
 // Rückgabe dann zusätzlich newBadge (neu erreichte Stufe oder 0).
-export function recordResult(progress, { mapId, status, wave, lives, mode, goldOk, noLoss, maxLives = NIGHTMARE.lives }) {
+export function recordResult(progress, { mapId, status, wave, lives, mode, goldOk, noLoss, maxLives = NIGHTMARE.active ? NIGHTMARE.lives : START_LIVES }) {
   const none = { newRecord: false, newStars: false, unlockedMap: null };
   if (!MAP_ORDER.includes(mapId)) return none;
   if (mode === 'nightmare') {

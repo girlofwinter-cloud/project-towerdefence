@@ -1,5 +1,5 @@
 // Reine Darstellungs-Helfer fürs HUD (kein DOM).
-import { START_LIVES, maxWavesFor, ENEMY_TYPES, BOSS_BAR, AUTO_WAVE_SETTING, isBoss, waveSummary, hordeWave, hordeSupply, WAVE_BANNER, HORDE, WIDTH, BOSS_ANNOUNCE, TOP_BAR } from './config.js';
+import { START_LIVES, maxWavesFor, ENEMY_TYPES, BOSS_BAR, AUTO_WAVE_SETTING, isBoss, waveSummary, hordeWave, formationNote, hordeSupply, WAVE_BANNER, HORDE, WIDTH, BOSS_ANNOUNCE, TOP_BAR } from './config.js';
 import { earlyStartPreview, canBuild } from './game.js';
 import { COLS, ROWS } from './config.js'; // B-313
 
@@ -88,7 +88,8 @@ export function wavePreviewText(state) {
   const n = state.wave + 1;
   const special = hordeWave(n, state.mapId, state.hordeSeed);
   const list = enemyList(waveSummary(n, state.mapId, state.modifiers, state.hordeSeed), Boolean(special));
-  return `${special ? `Sonderwelle ${special.name}` : 'Kommt'}: ${list}`;
+  const note = formationNote(n, state.mapId, Object.keys(waveSummary(n, state.mapId, state.modifiers, state.hordeSeed))); // B-393
+  return `${special ? `Sonderwelle ${special.name}` : 'Kommt'}: ${list}${note ? `. ${note}` : ''}`;
 }
 
 // „3× Goblin, …“; bySize: größte Gruppe zuerst (Sonderwellen: Schwerpunkt vorn)
@@ -157,12 +158,14 @@ export function wavePlaqueView(state, warn = waveWarningView(state)) {
   const name = warn ? warn.name : '';
   const later = Boolean(warn) && warn.ahead > 1;
   const supply = supplyText(warn);
+  const note = formationNote(n, state.mapId, Object.keys(waveSummary(n, state.mapId, state.modifiers, state.hordeSeed))); // B-393
   const label = [
     name ? `${when}: ${name}` : `${when}: ${foeText(all)}`,
     later ? ` (${foeText(foeList(waveSummary(warn.wave, state.mapId, state.modifiers, state.hordeSeed)))}). Nächste Welle: ${foeText(all)}`
       : name ? `: ${foeText(all)}` : '',
     supply ? `. ${supply}${warn.supplyWave === warn.wave ? ' davor' : ''}` : '',
     warn?.tip ? `. ${warn.tip}` : '',
+    note ? `. ${note}` : '',
   ].join('');
   return {
     heavy: Boolean(warn), finale: Boolean(warn?.finale), when, name, icon: warn?.icon ?? null, bosses: warn?.bosses ?? [],

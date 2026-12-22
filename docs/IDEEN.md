@@ -694,11 +694,11 @@ Fläche mit vier Stilen für dieselbe Szene (Wiese, Welle 8): https://claude.ai/
 - Nacht-geeignet: ja
 - Nacht-Vorschlag: offen
 
-### B-393: Horden mit Formation und Konter (Pilot Eiswelt und Vulkan)
-- Status: vorschlag
-- Aufwand: L
+### B-394: Akt I und II gleich schwer, Albtraum als Extra-Herausforderung je Karte
+- Status: vorschlag (Angleichen 22.12. umgesetzt; offen nur die Extra-Herausforderung)
+- Aufwand: M
 - Spaß: hoch
-- Idee: Ab Welle 4 kommen Gegner in Formationen und kontern je Karte den gewohnten Aufbau, auch mit neuen Resistenzen. Brief: `docs/design/briefs/horden-formationen.md`.
+- Idee: Akt I und Akt II sind gleich schwer, beide schwerer als früher. Die Albtraum-Aufschläge (`NIGHTMARE`) gelten nicht mehr für Akt II, sondern später als freiwillige Herausforderung je Karte.
 - Akzeptanzkriterien:
-  - Wellen 1 bis 3 unverändert; Formationen ab Welle 4, Werte in `src/config.js`, Unit-Tests für die Spawn-Logik.
-  - Spieltest: Kanonen-Frost-Aufbau verliert auf beiden Karten, angepasster Aufbau gewinnt knapp, die Karten verlangen verschiedene Aufbauten.
+  - Akt II behält Optik und Story, rechnet aber mit denselben Werten wie Akt I.
+  - Die Extra-Herausforderung ist ein eigener, späterer Schritt (braucht /grillme).

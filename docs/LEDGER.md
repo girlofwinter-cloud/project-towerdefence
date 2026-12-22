@@ -1922,3 +1922,13 @@ npm test: 1187 grün.
 ## 2026-12-22 · B-362 Nachbesserung · Pfad B schwächer (Laser, Kettenblitz, Giftmeister)
 - Ergebnis: fertig, offen bis zum Spieltest (nicht gemergt), Branch agent/b-ausbau-schwaecher.
 - Entscheidungen: Mensch 22.12. „deutlich“: Laser alle in der Linie mit 20 % weniger Schaden, Kette Schaden 1,6 / Reichweite 2,4 / Abfall 0,9, Gift 6 Dosen und Deckel 2,5 %; drei Tests angepasst.
+
+## 2026-12-22 · B-393 · Formationen und Resistenzen, Pilot Eiswelt und Vulkan (orchestrator)
+- Ergebnis: fertig, offen bis zum Spieltest (nicht gemergt), Branch agent/horden-formationen.
+- Entscheidungen: Trolle ohne neue Resistenz (Mensch: schon die stärksten). Werte ungetestet. Drei Horden-Prüfungen gelten für Formationskarten nur noch bis Welle 3 bzw. ohne "eine Kolonne".
+- Nachtrag (Mensch 22.12.): Schild-Zeichen auf allen Karten für brechbaren Schutz; Schildbruch hebt bei Schildträgern die Sprengfestigkeit auf.
+- Nachtrag (Mensch 22.12.): leichte Gegner sterben zu leicht. `LIGHT_HP` ab Welle 4 auf allen Karten: Flitzer 1,6, Fledermaus 1,5, Goblin 1,3 (ungetestet); Leben-Erwartungen in den Tests um den Faktor ergänzt.
+
+## 2026-12-22 · B-394 · Akt II so schwer wie Akt I (orchestrator)
+- Ergebnis: fertig, offen bis zum Spieltest (nicht gemergt), Branch agent/horden-formationen.
+- Entscheidungen: `NIGHTMARE.active: false` (Gold, Leben, Gegner, Wellenzahl wie Akt I); Werte bleiben für die spätere Extra-Herausforderung. Bestehende Albtraum-Tests schalten sie ein.

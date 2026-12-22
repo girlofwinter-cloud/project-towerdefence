@@ -202,6 +202,18 @@ export const HORDE = {
   warnAhead: 2, // B-317: Ankündigung ab Start der Welle so viele Wellen vor der Sonderwelle
 };
 
+// B-393: Formationen und Resistenzen (Pilot Eiswelt und Vulkan, Werte ungetestet, Spieltest des Menschen).
+// Gilt ab Welle from auf Karten mit horde.formation. squads: gemischte Trupps (rank vorn zuerst), swarm: dichte Schübe
+// je Gegnerart, rearguard: leichte Vorhut, Pause, schwere Nachhut. size = Gegner je Trupp/Schub, gap/pause in Sekunden.
+export const FORMATION = {
+  from: 4,
+  squads: { name: 'Stoßtrupps', size: 9, gap: 0.3, pause: 5 },
+  swarm: { name: 'Schwärme', size: 14, gap: 0.18, pause: 4 },
+  rearguard: { name: 'Vorhut und Nachhut', gap: 0.35, pause: 7 },
+  rank: ['shielded', 'tank', 'beetle', 'grunt', 'skeleton', 'runner', 'ember', 'bat', 'wisp', 'digger', 'wail', 'mage', 'healer'],
+  light: ['grunt', 'runner', 'ember', 'bat'], // Vorhut
+};
+
 // B-317: Tipp je Sonderwelle fürs Banner (tip), sachlich nach den Turmwerten; icon = Gegner-Zeichen der Welle
 const TIP = {
   shields: 'Blitz bricht Schilde, Kanonen schlagen durch.',
@@ -231,8 +243,10 @@ const ICE_HORDE = {
   },
   focus: 'shielded',
   supply: HEAVY_SUPPLY, // B-317: Gold-Nachschub vor den Sonderwellen
+  formation: ['squads', 'rearguard', 'swarm'], // B-393: Wechsel je Welle
+  traits: { shielded: { frostproof: true, blastResist: 0.5 }, beetle: { frostproof: true } }, // B-393: blastResist = Anteil weniger Kanonenschaden; Trolle bewusst ohne (schon die stärksten)
   pool: [
-    { home: 7, name: 'Schildwall', icon: 'shielded', tip: TIP.shields, factors: { grunt: 0.25, runner: 0.2, bat: 0.5 }, atLeast: { shielded: 15 }, fill: ['shielded'], trim: ['grunt', 'runner', 'tank'] },
+    { home: 7, name: 'Schildwall', icon: 'shielded', tip: 'Blitz bricht Schilde, dann wirken Kanonen.', factors: { grunt: 0.25, runner: 0.2, bat: 0.5 }, atLeast: { shielded: 15 }, fill: ['shielded'], trim: ['grunt', 'runner', 'tank'] },
     { home: 11, name: 'Käferpanzer', icon: 'beetle', tip: TIP.shells, factors: { grunt: 0.2, runner: 0.2, tank: 0.5 }, atLeast: { beetle: 22 }, fill: ['beetle'], trim: ['grunt', 'runner', 'tank'] },
     {
       home: 14, name: 'Trollmarsch', icon: 'tank', tip: TIP.trolls, factors: { grunt: 0.15, runner: 0.15, tank: 1.6, shielded: 2 },
@@ -258,6 +272,8 @@ const ICE_HORDE = {
 const VOLCANO_HORDE = {
   focus: 'ember',
   newEnemyScale: { bat: 0.9, wail: 0.5 },
+  formation: ['swarm', 'squads', 'rearguard'], // B-393
+  traits: { ember: { blastResist: 0.5 }, runner: { frostproof: true } },
   normal: {
     factors: { grunt: 0.65, runner: 1.25, ember: 3, tank: 0.9 }, atLeast: { ember: 5 },
     fill: ['ember', 'runner'], trim: ['grunt', 'tank'],
@@ -268,7 +284,7 @@ const VOLCANO_HORDE = {
     { home: 14, name: 'Lavasturm', icon: 'ember', tip: TIP.embers, factors: { grunt: 0.2, runner: 0.6, tank: 0.8, ember: 6 }, atLeast: { ember: 26 }, fill: ['ember'], trim: ['grunt', 'runner', 'tank'] },
     { home: 18, name: 'Feuerwalze', icon: 'ember', tip: TIP.embers, factors: { grunt: 0.2, runner: 0.45, tank: 0.9, ember: 9 }, atLeast: { ember: 40 }, fill: ['ember'], trim: ['grunt', 'runner', 'tank'] },
     {
-      home: 11, name: 'Eilangriff', icon: 'runner', tip: TIP.runners, factors: { grunt: 0.15, tank: 0.8, ember: 0.5, runner: 1.6 },
+      home: 11, name: 'Eilangriff', icon: 'runner', tip: 'Glutflitzer spüren keinen Frost: Blitz und Pfeile.', factors: { grunt: 0.15, tank: 0.8, ember: 0.5, runner: 1.6 },
       atLeast: { runner: 45 }, fill: ['runner', 'ember', 'tank'], trim: ['grunt', 'tank'],
     },
     {
@@ -1066,7 +1082,7 @@ export const DEFAULT_MAP_ID = 'meadow';
 
 // Letzte Welle eines Spiels: im Normalmodus MAPS.<id>.normalWaves, sonst (auch Albtraum) MAX_WAVES.
 export function maxWavesFor(mapId, mode = 'normal') {
-  return (mode === 'normal' && MAPS[mapId]?.normalWaves) || MAX_WAVES;
+  return ((mode === 'normal' || !NIGHTMARE.active) && MAPS[mapId]?.normalWaves) || MAX_WAVES; // B-394: Akt II wie Akt I
 }
 
 // B-093: Fortschritt im localStorage (Schlüssel mit Version, damit spätere Formate sauber neu beginnen).
@@ -1687,6 +1703,9 @@ export const PLAIN_BOSS_WAVES = [10];
 // Menschen zu schwer (verloren in Welle 1-5); jetzt Wellen 1-7 und Gold wie bisher, ab Welle 12 +40 %, dazwischen +20 %
 // (rewardFactor 0.9 -> 1).
 export const NIGHTMARE = {
+  // Mensch 22.12. (B-394): Akt I und II sind gleich schwer, die Aufschläge sind abgeschaltet. Die Werte bleiben für die
+  // spätere Extra-Herausforderung je Karte (dann active: true für diesen Modus).
+  active: false,
   goldFactor: 1, rewardFactor: 1, lives: 5, repairUses: 1, hpGrowthLate: 1.16, eliteBonus: 1, eliteEarlier: 2,
   hpSteps: [{ from: 8, factor: 1.2 }, { from: 12, factor: 1.3 }],
   // Spieltest 29.11. (kleine Gegner verpuffen sofort, Bosse sind eine plötzliche Wand): Leben je Gegnertyp mal Faktor
@@ -1724,6 +1743,12 @@ export const NIGHTMARE = {
 
 // Spieltest 30.11.: Typen, die für NIGHTMARE.normalHp nicht als „normale Gegner“ zählen (neben den Bossen)
 export const HEAVY_TYPES = ['tank'];
+
+// Spieltest 22.12. (Mensch: Flitzer und Co. sterben immer): mehr Leben für die leichten Gegner ab Welle from (Werte ungetestet)
+export const LIGHT_HP = { from: 4, factor: { runner: 1.6, bat: 1.5, grunt: 1.3 } };
+export function lightHpFactor(wave, type) {
+  return wave >= LIGHT_HP.from ? LIGHT_HP.factor[type] ?? 1 : 1;
+}
 
 // B-189: Leben-Faktor der Gegner in Welle `wave`: factor der letzten Stufe aus mods.hpSteps mit from <= wave, sonst 1
 // (Normalmodus ohne hpSteps immer 1). special = Elite: höchstens mods.specialHpCap.
@@ -1898,9 +1923,68 @@ export function waveFor(wave, mapId, mods = {}, seed) {
   const shortFinal = !mods?.bossBuff && wave < MAX_WAVES && wave === maxWavesFor(mapId);
   const base = baseWaveFor(wave, mapId, mods, undefined, shortFinal);
   const horde = MAPS[mapId]?.horde;
-  if (!horde || wave < HORDE.from || wave > MAX_WAVES) return base;
+  if (!horde || wave > MAX_WAVES) return base;
+  if (wave < HORDE.from) return applyFormation(base, wave, horde);
   const source = baseWaveFor(wave, mapId, mods, horde.newEnemyScale);
-  return applyHorde(base, source, hordeWave(wave, mapId, seed) ?? horde.normal, horde.bosses?.[wave], wave, mods);
+  return applyFormation(applyHorde(base, source, hordeWave(wave, mapId, seed) ?? horde.normal, horde.bosses?.[wave], wave, mods), wave, horde);
+}
+
+// B-393: Formation der Welle ('squads' | 'swarm' | 'rearguard') oder null.
+export function formationFor(wave, mapId) {
+  const cycle = MAPS[mapId]?.horde?.formation;
+  return cycle && wave >= FORMATION.from && wave <= MAX_WAVES ? cycle[(wave - FORMATION.from) % cycle.length] : null;
+}
+
+// B-393: stellt die normalen Gegner neu auf (Anzahl und Eliten bleiben). Die Welle dauert nie länger als vorher,
+// Bosse behalten ihren Abstand zum letzten normalen Gegner.
+function applyFormation(list, wave, horde) {
+  const cycle = horde.formation;
+  if (!cycle || wave < FORMATION.from) return list;
+  const kind = cycle[(wave - FORMATION.from) % cycle.length];
+  const F = FORMATION[kind];
+  const normals = list.filter((e) => !isBoss(e));
+  if (!normals.length) return list;
+  const rank = (e) => { const i = FORMATION.rank.indexOf(e.type); return i < 0 ? FORMATION.rank.length : i; };
+  const byType = [...new Set(normals.map((e) => e.type))].map((type) => normals.filter((e) => e.type === type));
+  let groups;
+  if (kind === 'squads') {
+    const n = Math.max(2, Math.ceil(normals.length / F.size));
+    groups = Array.from({ length: n }, () => []);
+    let k = 0; // fortlaufend über alle Arten, so werden die Trupps gleich groß und gemischt
+    for (const group of byType) for (const e of group) groups[k++ % n].push(e);
+    for (const g of groups) g.sort((a, b) => rank(a) - rank(b));
+  } else if (kind === 'swarm') {
+    const chunks = byType.map((g) => Array.from({ length: Math.ceil(g.length / F.size) }, (_, i) => g.slice(i * F.size, (i + 1) * F.size)));
+    groups = [];
+    for (let i = 0; chunks.some((c) => c[i]); i++) for (const c of chunks) if (c[i]) groups.push(c[i]);
+  } else {
+    const light = normals.filter((e) => FORMATION.light.includes(e.type));
+    const rest = normals.filter((e) => !FORMATION.light.includes(e.type)).sort((a, b) => rank(a) - rank(b));
+    groups = [light, rest].filter((g) => g.length);
+  }
+  let t = 0;
+  const placed = [];
+  groups.forEach((g, i) => {
+    if (i) t += F.pause - F.gap;
+    for (const e of g) { placed.push({ ...e, at: t }); t += F.gap; }
+  });
+  const oldEnd = Math.max(...normals.map((e) => e.at));
+  const rawEnd = placed[placed.length - 1].at;
+  const scale = rawEnd > oldEnd && rawEnd > 0 ? oldEnd / rawEnd : 1;
+  for (const e of placed) e.at *= scale;
+  const end = rawEnd * scale;
+  return [...placed, ...list.filter((e) => isBoss(e)).map((e) => ({ ...e, at: end + e.at - oldEnd }))];
+}
+
+// B-393: Hinweis für die Wellen-Vorschau: Formation und Resistenzen der Gegner, die in der Welle vorkommen.
+export function formationNote(wave, mapId, types) {
+  const kind = formationFor(wave, mapId);
+  if (!kind) return '';
+  const traits = MAPS[mapId].horde.traits || {};
+  const named = (key) => types.filter((t) => traits[t]?.[key]).map((t) => ENEMY_TYPES[t].name).join(', ');
+  const frost = named('frostproof'), blast = named('blastResist');
+  const shield = types.some((t) => traits[t]?.blastResist && ENEMY_TYPES[t].armor); // der Blitz bricht den Schild
+  return [FORMATION[kind].name, frost && `Kältefest: ${frost}`, blast && `Sprengfest: ${blast}${shield ? ' (bis der Blitz den Schild bricht)' : ''}`].filter(Boolean).join('. ');
 }
 
 // Zusammenfassung einer Welle: Anzahl pro Gegnertyp, z. B. { grunt: 8, runner: 3 }
@@ -2566,6 +2650,7 @@ export const RING_MENU = {
 
 // Gegner-Zusätze (die Figuren selbst: FIGURE_STYLE und src/figures.js)
 export const ENEMY_STYLE = {
+  traitMark: { r: 4.5, gap: 2, ink: '#3b2f26', shield: '#e6eef8', frost: '#8fdcff', blast: '#e8b45a', strike: '#ff5a48' }, // B-393
   // B-126: Schild-Blase um geschützte Gegner (Stärke ~ ward/Höchstschild)
   mage: {
     wardFill: 'rgba(120,200,255,0.28)', wardRing: 'rgba(190,235,255,0.9)', wardRingWidth: 1.6, wardPad: 4, wardPulse: 0.6, wardSpeed: 3,
