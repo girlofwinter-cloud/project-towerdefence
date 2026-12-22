@@ -2064,3 +2064,7 @@ Sind Akt I und II echt geschafft, läuft auf dem ganzen Startbildschirm die Akt-
 - Titel in Tab, Manifest, Handy-Name, Drehhinweis und Testseite; "Das Lindenreich" bleibt Name der Insel.
 - Icon Wachturm mit Alvas Laterne (designer, Mensch 22.12.); drei e2e-Prüfungen auf den neuen Titel umgestellt.
 - Offen: Markenprüfung des Namens (nur kurze Websuche).
+
+### 2026-12-22 – Neues Titelbild Hochformat (designer, orchestrator)
+- Drei Entwürfe, Mensch wählt V1 "Die Wacht am Morgen"; nur Hochformat, Bauvorlage docs/design/elemente/Titelbild-Hochformat.md.
+- Geprüft: 360/375/390/768 in Chromium und WebKit, npm test, Handy-e2e. Offen: Ansicht auf echtem Handy durch den Menschen.

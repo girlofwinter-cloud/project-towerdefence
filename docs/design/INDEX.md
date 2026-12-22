@@ -210,3 +210,6 @@ Format: `.claude/skills/design/bauvorlage-format.md`. Eine Zeile je Datei (Über
 ## 2p. Pirateninseln Akt II "Die Nacht der Entführung" (B-333, abgenommen 14.12.): `docs/design/export/piraten-akt2/`
 - Wiederverwendbar: nachtfaehre, alva-kaefig, knochenhai, seelenstrudel, leerer Haken, Grabstein, Küsten-/Wegband-/Steg-Generator (`quelle/gen.mjs`).
 - Bauvorlage `elemente/Karte-Pirateninseln-Akt2.md`; Fläche https://claude.ai/artifact/EYNBSEuCrJ76Evu68u6ZvX
+
+## 2q. Titelbild Hochformat "Die Wacht am Morgen" (V1, 22.12.): `docs/design/export/titel/`
+- Bauvorlage `elemente/Titelbild-Hochformat.md`, Fläche https://claude.ai/artifact/8aJX6fcJ8VrSssbp3ti2Fq.
