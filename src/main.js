@@ -859,6 +859,7 @@ const startScreen = mountStartScreen($('start-screen'), {
   },
   // Ort-Tafel aufschlagen bzw. Albtraum starten: eigener Klang
   onBookOpen: (v) => { if (ui.soundOn) playSound({ kind: v === 'nightmare' ? 'bookOpenNm' : 'bookOpen' }); },
+  onPlaceSound: (kind) => { if (ui.soundOn) playSound({ kind }, { unlock: true }); },
   currentMode: () => mode, // B-184: nach einem Albtraum-Spiel öffnet die Kartenauswahl in der Albtraum-Ansicht
   onPick: (id, pickedMode = 'normal') => {
     worldDemo = null;

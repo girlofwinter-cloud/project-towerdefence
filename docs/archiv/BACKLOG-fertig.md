@@ -1019,3 +1019,15 @@ B-344 bis B-351 sind unabhängige Doku-Aufträge für den Nachtlauf. B-352 bis B
 - Akzeptanzkriterien:
   - Tests laufen in `npm test`; Zustandsknöpfe öffnen jede Ansicht auf `/test.html`
 - Nacht-geeignet: nein (Eingabe/Layout, Mensch prüft Tests)
+
+
+### B-377: Weltkarte: Klickton am Ort, dumpfer Ton bei gesperrtem Ort (Mensch 20.12.)
+- Status: fertig
+- Aufwand: S
+- Nacht: ja
+- Bearbeiter: codex
+- Freigabe: Mensch 20.12.
+- Idee: Klick auf einen offenen Ort spielt `worldPick`, auf einen gesperrten `worldLocked`; die Tafel nennt weiter `chapterNeed`. Der Klick-Ton wird vermutlich in `src/main.js` verdrahtet (Nachtlauf 21.12.: Hinweis, `main.js` ist Risiko-Datei; Mensch hat trotzdem freigegeben).
+- Akzeptanzkriterien:
+  - Offener Ort löst genau ein Ereignis `worldPick` aus, gesperrter genau `worldLocked` ohne Spielstart (`tests/screens.test.js`)
+  - Ereignisse in `src/sound-events.js` eingetragen, vorhandene Töne aus `assets/` wiederverwendet (kein neuer Ton ohne Lizenzfrage)
