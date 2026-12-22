@@ -30,7 +30,10 @@ export const SPEAKERS = {
   },
   oger: { name: 'Oger-König', figures: figures('sprecher/oger', ['gemuetlich', 'boese', 'traurig']) },
   nekromantin: { name: 'Nekromantin', figures: figures('sprecher/nekromantin', ['hoeflich', 'bedrohlich']) },
-  karawane: { name: 'Karawanenführerin', figures: figures('sprecher/karawanenfuehrerin', ['froh', 'ernst']) },
+  karawane: {
+    name: 'Karawanenführerin',
+    figures: figures('sprecher/karawanenfuehrerin', ['froh', 'ernst', 'reumuetig'], 'webp'),
+  },
   glimmer: { name: 'Glimmer', figures: figures('sprecher/glimmer', ['schlaefrig', 'verflucht']) },
   // B-332: Endboss, wahre Gestalt der Nekromantin
   kastellanin: { name: 'Nachtkastellanin', figures: { bedrohlich: 'assets/sprecher/nachtkastellanin.svg' } },
@@ -134,7 +137,7 @@ export const WORLD_STORY_ACT2 = {
       { speaker: 'laterne', text: 'Sind alle Bauern fort? Dort habe ich immer getanzt. Vergiss nicht, wie es da geklungen hat.' },
     ],
     after: [
-      { speaker: 'karawane', mood: 'ernst', text: 'Er ist zurückgekommen, aber er kennt meinen Namen nicht. Das ist nicht mein Bruder. Was habe ich getan?' },
+      { speaker: 'karawane', mood: 'reumuetig', text: 'Er ist zurückgekommen, aber er kennt meinen Namen nicht. Das ist nicht mein Bruder. Was habe ich getan?' },
     ],
   },
   graveyard: {
@@ -147,7 +150,7 @@ export const WORLD_STORY_ACT2 = {
   },
   meadow: {
     before: [
-      { speaker: 'karawane', mood: 'ernst', text: 'Lindenbach ist leer, am Tor brennt ein grünes Feuer. Ich weiß, du traust mir nicht mehr. Lass mich trotzdem helfen.' },
+      { speaker: 'karawane', mood: 'reumuetig', text: 'Lindenbach ist leer, am Tor brennt ein grünes Feuer. Ich weiß, du traust mir nicht mehr. Lass mich trotzdem helfen.' },
     ],
     after: [
       { speaker: 'oger', mood: 'gemuetlich', text: 'Böse Frau ist am Feuerberg, kleine Freundin auch. Kleine Freundin hat König mal Suppe gegeben. König kommt mit.' },

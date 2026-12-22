@@ -163,7 +163,7 @@ const allTiles = () => Object.values(WORLD_STORY_ACT2).flatMap((e) => [...e.befo
 test('B-332 Daten: jeder Ort von Akt II hat Tafeln vorher und nachher mit passendem Sprecher und Bild', () => {
   for (const id of NIGHT) for (const moment of ['before', 'after']) assert.ok(WORLD_STORY_ACT2[id]?.[moment]?.length, `${id} ${moment}`);
   // Ausdruck je Sprecher in Akt II (Bauvorgabe)
-  const moods = { karawane: ['ernst'], glimmer: ['verflucht', 'schlaefrig'], oger: ['gemuetlich', 'traurig'], nekromantin: ['hoeflich'], kastellanin: ['bedrohlich'] };
+  const moods = { karawane: ['ernst', 'reumuetig'], glimmer: ['verflucht', 'schlaefrig'], oger: ['gemuetlich', 'traurig'], nekromantin: ['hoeflich'], kastellanin: ['bedrohlich'] };
   for (const { speaker, mood, text } of allTiles()) {
     assert.ok(SPEAKERS[speaker], speaker);
     if (moods[speaker]) assert.ok(moods[speaker].includes(mood), `${speaker} ${mood}`);
@@ -245,7 +245,7 @@ test('B-332 bis zur Rettung spricht keine Tafel Alva, sondern ihre Laterne', () 
   assert.deepEqual(speakerView('laterne'), { name: 'Alvas Laterne', src: 'assets/sprecher/alva-laterne.svg' });
 });
 
-test('B-332 Figuren in Akt II: je Ort die vorgesehene Zeichnung, Akt I unverändert', () => {
+test('B-332 Figuren: je Ort die vorgesehene Zeichnung und freundlicher Standard in Akt I', () => {
   const file = (t) => speakerView(t.speaker, t.mood).src.replace('assets/sprecher/', '').replace('.svg', '');
   const of = (id, moment) => WORLD_STORY_ACT2[id][moment].map(file);
   assert.equal(of('volcano', 'before').at(-1), 'nachtkastellanin');
@@ -255,8 +255,14 @@ test('B-332 Figuren in Akt II: je Ort die vorgesehene Zeichnung, Akt I unveränd
   assert.deepEqual(of('meadow', 'after'), ['oger-gemuetlich']);
   assert.deepEqual(of('ice', 'after'), ['glimmer-verflucht']);
   assert.ok(of('volcano', 'after').includes('glimmer-schlaefrig'));
-  for (const t of allTiles()) if (t.speaker === 'karawane') assert.equal(file(t), 'karawanenfuehrerin-ernst');
-  assert.equal(speakerView('karawane').src, 'assets/sprecher/karawanenfuehrerin-froh.svg');
+  for (const [id, moment, mood] of [
+    ['pirates', 'after', 'ernst'], ['mine', 'after', 'ernst'], ['fork', 'after', 'reumuetig'],
+    ['meadow', 'before', 'reumuetig'], ['volcano', 'before', 'ernst'],
+  ]) {
+    const tile = WORLD_STORY_ACT2[id][moment].find(({ speaker }) => speaker === 'karawane');
+    assert.equal(speakerView(tile.speaker, tile.mood).src, `assets/sprecher/karawanenfuehrerin-${mood}.webp`);
+  }
+  assert.equal(speakerView('karawane').src, 'assets/sprecher/karawanenfuehrerin-froh.webp');
   assert.equal(speakerView('glimmer').src, 'assets/sprecher/glimmer-schlaefrig.svg');
 });
 

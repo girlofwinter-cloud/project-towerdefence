@@ -2022,3 +2022,12 @@ npm test: 1187 grün.
 - Wiedergänger, Frost, Gluthitze, Wenige Hände neu, Nebel auch auf der Küstenwache; Werte in CURSES, ungemessen. Optik in src/render-curse.js.
 - Fluch steht grün im Spiel, Gold-Ziel dort entfällt (curseGoalView samt Testzeile entfernt, Wunsch des Menschen). Tests zu "nur die Wiese hat einen Fluch" auf die neue Verteilung umgestellt.
 - Merge auf Wunsch des Menschen nach grüner CI, Spieltest offen.
+
+## 2026-12-22 · Optik · Karawanenführerin zeigt Reue in Akt II
+- Mit ImageGen neu gezeichnet. Gesicht in Dreiviertelansicht und Handhaltung am Gurt überarbeitet, Violett und Gold aus der bisherigen Figur übernommen.
+- Ernst auf den Pirateninseln, in der Zwergenmine und am Glutfels. Reumütig nach dem Erntefest und vor der Wiese.
+- Lindenpfad-Porträts aus main übernommen und im Spiel geprüft. Beide Akt-II-Ausdrücke in Chromium auf Desktop und Handy quer geprüft. `npm test`: 1341 grün.
+
+## 2026-12-22 · Optik · Karawanenführerin auch in Akt I neu
+- Frohen Ausdruck mit ImageGen aus derselben Figur wie für Akt II gezeichnet. Beide alten Spielporträts durch das neue Set ersetzt.
+- Akt-I-Tafel nach dem Sieg auf der Wiese und beide Akt-II-Ausdrücke in Chromium auf Desktop und Handy quer geprüft. `npm test`: 1341 grün.
