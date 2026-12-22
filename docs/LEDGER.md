@@ -2079,3 +2079,6 @@ Sind Akt I und II echt geschafft, läuft auf dem ganzen Startbildschirm die Akt-
 ### 2026-12-22 – Karte der Welten: Götterberg halb unter Wolken
 - Zwei Kopien der vorhandenen Wolkenbank in `welt2-entdeckt.svg` (Wunsch Mensch); Insel-Ansicht unverändert.
 - Branch `agent/goetterberg-wolke`; Screenshot geprüft, `npm test` ausgeführt.
+
+## 22.12. Fix: Karawanenrast wie ein Ort in Akt I/II (Orchestrator)
+Orts-Knopf mit Ring um die Steinhand, Fahne, Blase und Schild an der Hand, Tafel daneben statt mittig, Weiter-Knopf und Zähler auch in Akt III.

@@ -2165,6 +2165,9 @@ export const OLD_WORLD_ISLAND = {
     hintOffset: 8,
   },
   flag: { gap: 9, y: 5, scale: 0.93, compactScale: 1.09 },
+  // Spielbare Orte: Orts-Knopf wie in Akt I/II (Ring, Schild, Blase, Tafel daneben).
+  // at = Lage des Schilds, ring = Ringmitte um die Steinhand, flag = Fahne neben der Hand; Szene-px relativ zum Ortsanker.
+  playable: { karawanenrast: { at: [4, -118], ring: [4, -130], flag: [-88, -112] } },
   // Die Anfangswolken lassen den Berg frei. Für den gesperrten Götterberg
   // wird eine bestehende Wolkenbank über seiner Ortsminiatur platziert.
   mountainCloud: { source: '[data-fx="nebel"][data-i="0"]', offset: [-734, -22] },
