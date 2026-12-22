@@ -1,5 +1,5 @@
 // Reine Darstellungs-Helfer fürs HUD (kein DOM).
-import { START_LIVES, maxWavesFor, ENEMY_TYPES, BOSS_BAR, AUTO_WAVE_SETTING, isBoss, waveSummary, hordeWave, formationNote, hordeSupply, WAVE_BANNER, HORDE, WIDTH, BOSS_ANNOUNCE, TOP_BAR } from './config.js';
+import { START_LIVES, maxWavesFor, ENEMY_TYPES, BOSS_BAR, AUTO_WAVE_SETTING, isBoss, waveSummary, hordeWave, formationNote, hordeSupply, WAVE_BANNER, HORDE, WIDTH, BOSS_ANNOUNCE, TOP_BAR, CURSE_MEDALS, CURSES } from './config.js';
 import { earlyStartPreview, canBuild } from './game.js';
 import { COLS, ROWS } from './config.js'; // B-313
 
@@ -278,7 +278,7 @@ export function saveAutoWave(storage, on) {
 // B-183: kleine Gold-Anzeige im HUD (nur Albtraum). check = Ergebnis von checkGoldCondition ({ ok, label }).
 // Zeichen statt Emoji: ✓ noch erfüllt, ✗ verletzt. Ohne Albtraum oder ohne Bedingung: hidden.
 export function goldGoalView(mode, check) {
-  if ((mode !== 'nightmare' && mode !== 'curse') || !check?.label) return { hidden: true, ok: false, text: '', mark: '', title: '' };
+  if (mode !== 'nightmare' || !check?.label) return { hidden: true, ok: false, text: '', mark: '', title: '' };
   const ok = check.ok === true;
   return {
     hidden: false,
@@ -292,8 +292,20 @@ export function goldGoalView(mode, check) {
 // B-193: Meldung beim Verpassen der Gold-Bedingung (Bauvorlage Albtraum-Gold-Anzeige). Silber ist noch möglich,
 // solange in diesem Spiel kein Leben verloren ging (state.track.livesLost).
 export function goldMissedText(state) {
-  if (state?.curse) return 'Goldmedaille verpasst – gewinnen zählt noch'; // B-394
   return state?.track?.livesLost > 0 ? 'Gold verpasst' : 'Gold verpasst – Silber ist noch möglich';
+}
+
+// B-394: Anzeige im Albtraum mit Fluch: die höchste noch erreichbare Medaille (tier 1..3) und was dafür nötig ist
+export function curseGoalView(tier) {
+  const { name, goal } = CURSE_MEDALS[tier - 1];
+  return { hidden: false, ok: true, text: `${name}: ${goal}`, mark: '✓', title: `${name} noch möglich: ${goal}` };
+}
+export const curseMissedText = (tier) => `${CURSE_MEDALS[tier].name} verpasst – ${CURSE_MEDALS[tier - 1].name} ist noch möglich`;
+
+// B-394: Schild während des Spiels: was der Fluch bewirkt, mit den Zahlen aus CURSES
+export function curseNoteText(curse) {
+  const { name, towerRange, enemyHp } = CURSES[curse];
+  return { title: `Fluch ${name}:`, text: `Reichweite −${Math.round((1 - towerRange) * 100)} %, Gegner +${Math.round((enemyHp - 1) * 100)} % Leben` };
 }
 
 // B-313: Bauplatz für den Erststart-Hinweis: freie Wiese direkt am Weg, möglichst mittig. null, wenn nichts frei ist.

@@ -66,14 +66,14 @@ function curseModifiers(curse, mods) {
   return { ...mods, towerRange, enemyHp: (mods.enemyHp ?? 1) * enemyHp, maxLives: lives };
 }
 
-// B-394: Medaille eines Spiels im Albtraum mit Fluch: 0 keine (nicht gewonnen), 1 Medaille,
-// 2 Goldmedaille (ohne Lebensverlust und ohne Fähigkeiten; Reparatur heilt den Verlust nicht weg)
-export function curseGoldOk(state) {
-  return !(state.track?.livesLost > 0) && Object.values(state.abilities || {}).every((a) => !a.uses);
+// B-394: höchste im Albtraum noch erreichbare Medaille (1 Bronze, 2 Silber, 3 Gold). Ein verlorenes Leben kostet
+// Silber (Reparatur heilt das nicht weg), eine eingesetzte Fähigkeit kostet Gold.
+export function curseReachable(state) {
+  if (state.track?.livesLost > 0) return 1;
+  return Object.values(state.abilities || {}).some((a) => a.uses) ? 2 : 3;
 }
 export function curseMedalFor(state) {
-  if (!state.curse || state.status !== 'won') return 0;
-  return curseGoldOk(state) ? 2 : 1;
+  return state.curse && state.status === 'won' ? curseReachable(state) : 0;
 }
 
 // curse: true startet den Albtraum mit Fluch (B-394), nur auf Karten mit MAPS[id].curse

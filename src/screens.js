@@ -241,14 +241,15 @@ export function worldPlaceHtml(place, box, { current = false, picked = false } =
 }
 
 // Inhalt der Ort-Tafel; promo = xmasPromoState (nur für das Weihnachtsdorf)
-// B-394: Medaillen-Grafik = Abzeichen Stufe 1 (Medaille) bzw. 3 (Gold)
-export const curseBadgeSvg = (size, medal) => badgeSvg(size, medal === CURSE_MEDALS.length ? BADGE_TIERS.length : 1, CURSE_MEDALS[medal - 1]);
-// Albtraum auf der Ort-Tafel: die Zeile nennt den Fluch vor dem Start (mit Medaille), der Knopf steht neben „Spielen“,
+// B-394: die drei Medaillen als Plätze: erreichte farbig, offene leer (Grafik der Abzeichen)
+export function curseSlotsHtml(size, medal) {
+  return `<span class="wc-medal">${CURSE_MEDALS.map(({ name, goal }, i) => badgeSvg(size, i < medal ? i + 1 : 0, `${name}: ${goal}${i < medal ? '' : ', offen'}`)).join('')}</span>`;
+}
+// Albtraum auf der Ort-Tafel: die Zeile nennt den Fluch vor dem Start (mit Medaillen), der Knopf steht neben „Spielen“,
 // damit er auch auf dem Handy quer ohne Scrollen sichtbar ist. curse = { name, line, medal } oder undefined
 function curseLineHtml(curse) {
   if (!curse) return '';
-  const medal = curse.medal ? ` <span class="wc-medal">${curseBadgeSvg(24, curse.medal)}${CURSE_MEDALS[curse.medal - 1]}</span>` : '';
-  return `<p class="wc-curse"><b>Fluch ${curse.name}:</b> ${curse.line}${medal}</p>`;
+  return `<p class="wc-curse"><b>Fluch ${curse.name}:</b> ${curse.line} ${curseSlotsHtml(22, curse.medal)}</p>`;
 }
 const curseButtonHtml = (curse) => (curse ? `<button type="button" class="wbtn wbtn-night book-curse">${MOON_SVG(18)}Albtraum</button>` : '');
 

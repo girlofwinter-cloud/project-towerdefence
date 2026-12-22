@@ -34,8 +34,12 @@ export const CURSE_FOG = {
     ['nebel-band-duenn', -90, 320, 'drift', -3, 1.4], ['nebel-band-duenn', 1180, 160, 'drift2', -8, 1.3],
   ],
 };
-// Medaillen je Karte (progress.cursed): 1 = gewonnen, 2 = zusätzlich ohne Lebensverlust und ohne Fähigkeiten
-export const CURSE_MEDALS = ['Medaille', 'Goldmedaille'];
+// Medaillen je Karte (progress.cursed): 1 Bronze, 2 Silber, 3 Gold; goal = Text der Anzeige und der Ort-Tafel
+export const CURSE_MEDALS = [
+  { name: 'Bronze', goal: 'gewinnen' },
+  { name: 'Silber', goal: 'alle Leben behalten' },
+  { name: 'Gold', goal: 'alle Leben, keine Fähigkeit' },
+];
 // Ab dieser Lebensanzahl (oder weniger) warnt das HUD in Rot.
 export const LOW_LIVES = 3;
 export const MAX_WAVES = 20;

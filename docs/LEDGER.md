@@ -2008,3 +2008,8 @@ npm test: 1187 grün.
 - Ergebnis: fertig, Branch agent/wochenbericht. `npm run wochenbericht` (`tools/wochenbericht.mjs`): Überblick, offene Punkte, Entscheidungen des Menschen, Einträge je Tag.
 - Tests: neu `tests/wochenbericht.test.js`, npm test 1326 grün; mit KW 51 und KW 52 des echten Ledgers ausgeführt.
 - Entscheidungen: ohne Agent SDK und ohne KI, weil neue Abhängigkeiten eine Rückfrage brauchen und der Bericht so immer gleich ausfällt.
+
+## 2026-12-22 · B-394 (Schritt 2) · Bronze, Silber, Gold und Fluch-Schild im Spiel
+- Ergebnis: fertig, Branch agent/wiese-nebel, PR #512 (Entwurf, nicht gemergt). Rolle: orchestrator.
+- Tests: npm test 1337 grün; e2e (8 betroffene Dateien) 101 grün. Die neuen Medaillen-Tests in tests/curse.test.js auf drei Stufen umgestellt.
+- Entscheidungen (Mensch, nach dem ersten Test): Schwierigkeit passt. Drei Stufen statt zwei; Schild im Spiel erklärt den Nebel.

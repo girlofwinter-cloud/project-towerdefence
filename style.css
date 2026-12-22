@@ -245,6 +245,16 @@ canvas#game.over-flag { cursor: pointer; } /* Maus über der Wellenfahne */
 #nm-plaque { position: absolute; z-index: 10; pointer-events: none; top: max(2px, calc((var(--fy) - 56px) / 2)); left: var(--nmp-left, 0px);
   width: 180px; height: 56px; box-sizing: border-box; }
 #nm-plaque[hidden] { display: none; }
+/* B-394: Fluch-Schild im Spiel, lässt Klicks aufs Spielfeld durch */
+#curse-note { position: absolute; z-index: 10; pointer-events: none; margin: 0; left: var(--cn-left, 8px); top: var(--cn-top, 72px); white-space: nowrap;
+  padding: 6px 12px; border: 2px solid var(--ink); border-radius: 999px; background: linear-gradient(var(--darkwood-a), var(--darkwood-b));
+  font: 14px/18px var(--font-body); color: var(--cream); opacity: .92; }
+#curse-note b { font-family: var(--display); font-weight: normal; }
+#curse-note[hidden] { display: none; }
+@media (max-height: 519.98px) and (orientation: landscape) {
+  #curse-note { left: 50%; top: 4px; transform: translateX(-50%); padding: 2px 8px; font-size: 11.5px; line-height: 15px; }
+}
+@media (max-width: 759.98px) and (orientation: portrait) { #curse-note { position: static; order: 1; align-self: center; white-space: normal; text-align: center; font-size: 12px; } }
 #nm-plaque .nmp-title { position: absolute; inset: 9px 0 auto; text-align: center; font: 20px/24px var(--display); color: var(--cream);
   text-shadow: -2px 0 var(--ink), 2px 0 var(--ink), 0 -2px var(--ink), 0 2px var(--ink); }
 /* Kompakt (Handy quer und hoch): nur Schädel und Balken, 32 hoch */
@@ -1340,7 +1350,8 @@ body.on-start .help-pop { top: auto; right: auto; left: 0; bottom: 58px; }
 .act2 #world-card .book-name { color: var(--cream); }
 /* B-394: Albtraum mit Fluch auf der Ort-Tafel und Medaille am Spielende */
 #world-card .wc-curse { margin-top: 10px; padding-top: 8px; border-top: 2px dashed currentColor; font-size: 13px; line-height: 1.3; color: var(--paper-text); }
-#world-card .wc-medal { display: inline-flex; vertical-align: middle; align-items: center; gap: 3px; font-family: var(--display); }
+.wc-medal { display: inline-flex; vertical-align: middle; align-items: center; gap: 4px; }
+#world-card .badge.open [stroke] { stroke: currentColor; } /* leere Plätze auf Papier erkennbar */
 #world-card .wc-medal svg, #end-medal svg { display: block; }
 :is([data-size="quer"], [data-size="klein"]) #world-card .wc-curse { margin-top: 4px; padding-top: 4px; font-size: 11.5px; }
 :is([data-size="quer"], [data-size="klein"]) #world-card:has(.wc-curse) .wc-facts { display: none; } /* Platz: die Tafel passt ohne Scrollen */

@@ -1,10 +1,11 @@
 // B-394: Albtraum mit Fluch (Wiese, Nebel): eigener Schalter, Werte, Medaillen, Knopf auf der Ort-Tafel
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createGame, towerStats, buildRange, buildTower, spawnEnemy, curseMedalFor, maxLives, useAbility, startWave } from '../src/game.js';
+import { createGame, towerStats, buildRange, buildTower, spawnEnemy, curseMedalFor, curseReachable, maxLives, useAbility, startWave } from '../src/game.js';
 import { CURSES, CURSE_MEDALS, MAPS, TOWER_TYPES, START_LIVES, PROGRESS_KEY } from '../src/config.js';
 import { emptyProgress, recordResult, curseMedal, curseOffered, sanitizeProgress, loadProgress, saveProgress, isMapWon } from '../src/progress.js';
 import { worldCardHtml, curseSelectOptions, parseMapSelectValue } from '../src/screens.js';
+import { curseGoalView, curseMissedText, curseNoteText } from '../src/hud.js';
 import { freeTileNearPath } from './helpers.js';
 
 const fog = CURSES.fog;
@@ -46,11 +47,11 @@ test('Karte ohne Fluch ignoriert den Schalter', () => {
   assert.equal(s.lives, START_LIVES);
 });
 
-test('Medaille: gewonnen = 1, ohne Lebensverlust und Fähigkeiten = 2', () => {
+test('Medaille: Bronze gewonnen, Silber ohne Lebensverlust, Gold zusätzlich ohne Fähigkeiten', () => {
   const s = cursed();
   assert.equal(curseMedalFor(s), 0);
   s.status = 'won';
-  assert.equal(curseMedalFor(s), 2);
+  assert.equal(curseMedalFor(s), 3);
   s.track = { ...s.track, livesLost: 1 };
   assert.equal(curseMedalFor(s), 1);
   s.status = 'lost';
@@ -60,13 +61,20 @@ test('Medaille: gewonnen = 1, ohne Lebensverlust und Fähigkeiten = 2', () => {
   assert.equal(curseMedalFor(plain), 0);
 });
 
-test('Medaille: jede eingesetzte Fähigkeit kostet das Gold', () => {
+test('Medaille: eine eingesetzte Fähigkeit kostet Gold, Silber bleibt', () => {
   const s = cursed();
   buildTower(s, 'arrow', ...freeTileNearPath(s));
   startWave(s);
   assert.equal(useAbility(s, 'meteor', 100, 100).ok, true);
+  assert.equal(curseReachable(s), 2);
   s.status = 'won';
-  assert.equal(curseMedalFor(s), 1);
+  assert.equal(curseMedalFor(s), 2);
+});
+
+test('Anzeige nennt die noch erreichbare Medaille und was dafür nötig ist', () => {
+  assert.deepEqual([3, 2, 1].map((t) => curseGoalView(t).text), ['Gold: alle Leben, keine Fähigkeit', 'Silber: alle Leben behalten', 'Bronze: gewinnen']);
+  assert.equal(curseMissedText(2), 'Gold verpasst – Silber ist noch möglich');
+  assert.equal(curseMissedText(1), 'Silber verpasst – Bronze ist noch möglich');
 });
 
 test('Spielende im Fluch: nur die Medaille, sie wird nie schlechter, Akt-Stände bleiben', () => {
@@ -79,6 +87,7 @@ test('Spielende im Fluch: nur die Medaille, sie wird nie schlechter, Akt-Stände
   assert.equal(end('won', 2, 'nightmare').newMedal, 2);
   assert.equal(end('won', 1).newMedal, 0);
   assert.equal(curseMedal(p, 'meadow'), 2);
+  assert.equal(end('won', 3).newMedal, 3);
   assert.deepEqual({ maps: p.maps, nightmare: p.nightmare }, before);
 });
 
@@ -88,7 +97,7 @@ test('Speichern und Laden: Medaille bleibt, Unsinn fällt weg, altes Albtraum-Go
   saveProgress(storage, { maps: {}, cursed: { meadow: 1 } });
   assert.ok(store.get(PROGRESS_KEY).includes('cursed'));
   assert.equal(curseMedal(loadProgress(storage), 'meadow'), 1);
-  for (const bad of [{ meadow: 3 }, { meadow: 'x' }, { ice: 1 }, []]) assert.equal(sanitizeProgress({ maps: {}, cursed: bad }).cursed, undefined);
+  for (const bad of [{ meadow: 4 }, { meadow: 'x' }, { ice: 1 }, []]) assert.equal(sanitizeProgress({ maps: {}, cursed: bad }).cursed, undefined);
   const old = sanitizeProgress({ maps: {}, nightmare: { meadow: { bestWave: 12, badge: 3 } } });
   assert.equal(curseMedal(old, 'meadow'), CURSE_MEDALS.length);
   assert.equal(curseMedal(sanitizeProgress({ maps: {}, nightmare: { meadow: { bestWave: 12, badge: 2 } } }), 'meadow'), 0);
@@ -112,12 +121,18 @@ test('Ort-Tafel nennt den Fluch, zeigt Knopf und Medaille; ohne Angebot nichts d
   const html = worldCardHtml({ ...card, curse: { ...fog, medal: 0 } });
   assert.match(html, /Fluch Nebel/);
   assert.match(html, /book-curse/);
-  assert.doesNotMatch(html, /wc-medal/);
-  assert.match(worldCardHtml({ ...card, curse: { ...fog, medal: 2 } }), /Goldmedaille/);
+  assert.equal(html.match(/, offen/g).length, 3, 'drei leere Plätze');
+  const silver = worldCardHtml({ ...card, curse: { ...fog, medal: 2 } });
+  assert.match(silver, /Silber: alle Leben behalten"/);
+  assert.match(silver, /Gold: alle Leben, keine Fähigkeit, offen/);
 });
 
 test('Testseite: Kartenauswahl bietet den Albtraum mit Fluch in beiden Looks an', () => {
   const opts = curseSelectOptions();
   assert.deepEqual(opts.map((o) => o.value), ['meadow:curse', 'meadow:nightmare:curse']);
   for (const o of opts) assert.deepEqual(parseMapSelectValue(o.value), { mapId: o.mapId, mode: o.mode, curse: true });
+});
+
+test('Schild im Spiel erklärt den Fluch mit den Zahlen aus config.js', () => {
+  assert.deepEqual(curseNoteText('fog'), { title: 'Fluch Nebel:', text: 'Reichweite −20 %, Gegner +20 % Leben' });
 });

@@ -3,11 +3,11 @@ import { PATH_SVG } from './path-icons.js';
 import { MILESTONES, DAILY_BADGE_NAMES, BADGE_TIERS, NIGHTMARE, BOSS_BAR, TILE, FRAME_MARGIN, VIEW_WIDTH, VIEW_HEIGHT, PAINTED_STYLE, FIGURE_STYLE, SHOP_CARD, TOWER_TYPES, MAX_WAVES, maxWavesFor, MAPS, SPEED_STEPS, TARGET_MODES, MAX_SUBSTEP, LOW_LIVES, ABILITIES, ICON, VIEW_FIT, COIN_BURST, HUD_BAR, SOUND, meteorText, ALL_MAPS_OPEN, TUTORIAL, SKIN_SWITCH, MAP_SKINS, WORLD_ROUTE, TOP_BAR, RING_MENU, CURSES, CURSE_MEDALS } from './config.js';
 import {
   createGame, stepGame, togglePause, buildTower, upgradeTower, sellTower, setTargetMode, startWave, setAutoWave,
-  useAbility, abilityCooldownLeft, abilityMaxUses, canBuild, towerAt, towerStats, masterInfo, checkGoldCondition, maxLives, curseGoldOk, curseMedalFor,
+  useAbility, abilityCooldownLeft, abilityMaxUses, canBuild, towerAt, towerStats, masterInfo, checkGoldCondition, maxLives, curseReachable, curseMedalFor,
 } from './game.js';
 import { renderView, drawTower, paintedStatus, paintedImage, setPaintedExtent, flagBoxes, drawSideMotion, setFlagCompact, loadingFill } from './render.js';
 import { drawEnemyIcon } from './render-enemies.js';
-import { abilityView, overheatNote, startButtonView, waveHudView, waveWarningView, wavePlaqueView, supplyText, topBarLayout, waveBannerStep, bannerSpot, bannerAreas, waveProgress, loadAutoWave, saveAutoWave, goldGoalView, goldMissedText } from './hud.js';
+import { abilityView, overheatNote, startButtonView, waveHudView, waveWarningView, wavePlaqueView, supplyText, topBarLayout, waveBannerStep, bannerSpot, bannerAreas, waveProgress, loadAutoWave, saveAutoWave, goldGoalView, goldMissedText, curseGoalView, curseMissedText, curseNoteText } from './hud.js';
 import { drawIcon } from './render-icons.js';
 import { buildTapStep, aimStep, fieldPoint, canvasSize, moveFocusTile, rotatePauseStep, fullscreenGate } from './input.js';
 import { createSoundTracker, collectSounds, loadSoundOn, saveSoundOn, loadVolumes, saveVolumes } from './sound-events.js';
@@ -15,12 +15,12 @@ import { unlockAudio, setSoundOn, setVolumes, playSound, updateMusic } from './a
 import { createKeyCode, createTapCode, loadSecretOpen, saveSecretOpen } from './secret.js';
 import { setEnemySkin, skinSet } from './skins.js';
 import { inSkinWindow, availableSkins, unlockSkinsForWin, nextSkin, chosenSkin, saveChosenSkin } from './skin-switch.js';
-import { setNightmareOpenAll, loadProgress, saveProgress, reloadDaily, saveDaily, recordResult, isSiteOpen, isMapPlayable, newlyOpenedSites, isNightmareUnlocked, canEnterActTwo, actTwoTurnPending, markActTwoSeen, nightmareResultLines, nightmareProgress, mapProgress, isMapWon, resultLines, siteStartMap, siteAfterResult, MAP_ORDER, markPlayed, markTowerBuilt, towerHintVisible, markTutorialDone, tutorialPassed, markStorySeen, hasNightmareWin, curseOffered, markStoryDue, markEnemyEncountered, emptyProgress } from './progress.js';
+import { setNightmareOpenAll, loadProgress, saveProgress, reloadDaily, saveDaily, recordResult, isSiteOpen, isMapPlayable, newlyOpenedSites, isNightmareUnlocked, canEnterActTwo, actTwoTurnPending, markActTwoSeen, nightmareResultLines, nightmareProgress, mapProgress, isMapWon, resultLines, siteStartMap, siteAfterResult, MAP_ORDER, markPlayed, markTowerBuilt, towerHintVisible, markTutorialDone, tutorialPassed, markStorySeen, hasNightmareWin, curseOffered, curseMedal, markStoryDue, markEnemyEncountered, emptyProgress } from './progress.js';
 import { mountEnemyBook } from './enemy-book.js';
 import { dueStory } from './story-talk.js'; // B-311d
 import { mountDailyCard } from './daily-card.js';
 import { emptyDaily, todayString, recordQuestEvent } from './daily.js';
-import { mountStartScreen, mountCosmeticsMenu, setWorldView, endView, doneSvg, nightmareWinView, nightmareLoseView, loseRingSvg, mapSelectOptions, curseSelectOptions, mapSelectValue, parseMapSelectValue, confirmLeaveText, curseBadgeSvg } from './screens.js';
+import { mountStartScreen, mountCosmeticsMenu, setWorldView, endView, doneSvg, nightmareWinView, nightmareLoseView, loseRingSvg, mapSelectOptions, curseSelectOptions, mapSelectValue, parseMapSelectValue, confirmLeaveText, curseSlotsHtml } from './screens.js';
 import { activeCosmetics, activeDailyCosmetics } from './cosmetics.js';
 import { badgeSvg, dailyBadgeSvg } from './badge-art.js';
 import { fullscreenControl } from './fullscreen.js';
@@ -1280,6 +1280,24 @@ function applyNmWood(kind) {
   if (kind) app.classList.add(`nm-wood-${kind}`);
   for (const id of NM_DECO_IDS) if ($(id)) buildNmDeco($(id));
 }
+// B-394: Fluch-Schild unter der HUD-Leiste (Handy quer: oben mittig, per CSS)
+function refreshCurseNote() {
+  const note = $('curse-note');
+  const hud = $('hud-bar');
+  note.hidden = !state.curse || !!ui.bossBarShown; // Boss-Leiste hat Vorrang
+  if (note.hidden) return;
+  if (note.dataset.curse !== state.curse) {
+    const { title, text } = curseNoteText(state.curse);
+    note.innerHTML = `<b>${title}</b> ${text}`;
+    note.dataset.curse = state.curse;
+  }
+  if (!hud.offsetParent) return;
+  const hr = hud.getBoundingClientRect();
+  const pr = note.offsetParent?.getBoundingClientRect();
+  if (!pr) return;
+  note.style.setProperty('--cn-left', `${Math.round(hr.left - pr.left)}px`);
+  note.style.setProperty('--cn-top', `${Math.round(hr.bottom - pr.top + 10)}px`);
+}
 // Plakette „Akt II“, nur in Akt II und wenn neben dem HUD Platz ist
 function refreshNmPlaque() {
   const plq = $('nm-plaque');
@@ -1541,13 +1559,17 @@ function refreshUI(warn = waveWarningView(state)) {
 
   // B-183: Gold-Bedingung im Albtraum (erfüllt oder verletzt)
   // B-394: ruht, bis es den Albtraum als eigene Herausforderung gibt (Akt II hat keine Abzeichen mehr)
-  // B-394: im Albtraum mit Fluch zeigt sie das Ziel der Goldmedaille
-  const gg = state.curse ? goldGoalView('curse', { ok: curseGoldOk(state), label: 'ohne Verlust und Fähigkeiten' })
+  // B-394: im Albtraum mit Fluch zeigt sie die noch erreichbare Medaille
+  const tier = state.curse ? curseReachable(state) : 0;
+  const gg = tier ? curseGoalView(tier)
     : goldGoalView(NIGHTMARE.active ? state.mode : 'normal', checkGoldCondition(state, state.mapId));
   const ggEl = $('gold-goal');
   ggEl.hidden = gg.hidden;
   document.body.classList.toggle('mode-nightmare', state.mode === 'nightmare'); // B-184: Kartenwahl-Liste weicht dem Gold-Chip
   document.body.classList.toggle('mode-curse', !!state.curse); // B-394: ebenso im Albtraum mit Fluch
+  // B-394: Meldung, wenn eine Medaille außer Reichweite gerät
+  if (state.status === 'playing' && tier && tier < Number(ggEl.dataset.tier)) flash(curseMissedText(tier), 'error', 2.5);
+  ggEl.dataset.tier = tier || '';
   if (gg.hidden) ggEl.dataset.key = '';
   else if (ggEl.dataset.key !== `${gg.text}|${gg.ok}`) {
     // B-184: Wechsel auf verletzt blitzt einmal auf; Handy quer (nur Zeichen): Meldung beim Start und beim Verletzen
@@ -1565,6 +1587,7 @@ function refreshUI(warn = waveWarningView(state)) {
     if (first) ggEl.dataset.told = ''; // neue Bedingung: Startmeldung nach fitTopBar
     if (state.status === 'playing' && wasOk && !gg.ok) flash(goldMissedText(state), 'error', 2.5); // B-193: Meldung auf allen Geräten, 2,5 s
   }
+  refreshCurseNote();
   applyNmWood(nmWoodKind(state.mapId, state.mode === 'nightmare' || !!ui.night)); // B-193
   fitTopBar();
   // Ist die Bedingung nur ein Zeichen (Handy quer, enge Holzleiste), kommt ihr Text einmal als Meldung
@@ -1769,8 +1792,11 @@ function saveCurseResult() {
   skinReward = '';
   winView = null;
   loseView = null;
-  resultText = [`Albtraum: ${CURSES[state.curse].name}`, ...(medal ? [`${CURSE_MEDALS[medal - 1]}!`] : [])];
-  $('end-medal').innerHTML = medal ? curseBadgeSvg(72, medal) : '';
+  const best = curseMedal(progress, state.mapId);
+  const next = CURSE_MEDALS[best]; // nächstes Ziel: die erste noch offene Stufe
+  resultText = [`Albtraum: ${CURSES[state.curse].name}`, ...(medal ? [`${CURSE_MEDALS[medal - 1].name} geholt!`] : []),
+    ...(next ? [`Nächstes Ziel: ${next.name} – ${next.goal}`] : [])];
+  $('end-medal').innerHTML = curseSlotsHtml(52, best);
   $('restart').textContent = state.status === 'lost' ? 'Nochmal versuchen' : 'Neues Spiel';
   $('to-maps').textContent = 'Karten';
 }

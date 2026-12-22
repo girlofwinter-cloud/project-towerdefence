@@ -148,7 +148,7 @@ export function sanitizeProgress(raw) {
   return progress;
 }
 
-// B-394: Medaillen bereinigen: nur Karten mit Fluch, nur 1 oder 2
+// B-394: Medaillen bereinigen: nur Karten mit Fluch, nur 1 bis 3
 function sanitizeCursed(raw, progress) {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return;
   for (const id of MAP_ORDER) {
@@ -322,7 +322,7 @@ export function markActTwoSeen(progress) {
 }
 
 // B-394: Albtraum mit Fluch. Eine Medaille je Karte, egal aus welchem Akt, getrennt in progress.cursed[id]
-// (1 Medaille, 2 Goldmedaille). Altes Albtraum-Gold (Abzeichen 3) zählt als Goldmedaille.
+// (1 Bronze, 2 Silber, 3 Gold). Altes Albtraum-Gold (Abzeichen 3) zählt als Gold.
 export function curseMedal(progress, mapId) {
   if (!MAPS[mapId]?.curse) return 0;
   return Math.max(progress.cursed?.[mapId] ?? 0, nightmareProgress(progress, mapId).badge === CURSE_GOLD_BADGE ? CURSE_MEDALS.length : 0);
