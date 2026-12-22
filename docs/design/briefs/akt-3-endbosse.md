@@ -1,29 +1,25 @@
-# Brief: Akt III Endbosse Zerberus und Talos
-Stand: 23.12.2026 · Status: vorschlag (mit dem Menschen per /grillme geklärt) · ergänzt `akt-3-pruefung.md`
+# Brief: Akt III Endbosse Zyklop und Medusa
+Stand: 23.12.2026 · Status: vorschlag · ergänzt `akt-3-pruefung.md`
 
 ## Kern
-Zwei große Sagenwesen sind die Endbosse auf allen Akt-III-Karten und ersetzen dort Oger-König und Nekromantin. · Stimmung: wundersam, nie grausam, nicht auf Witz getrimmt · Warum: Die Prüfung der Götter braucht eigene Bosse.
+Zyklop und Medusa sind die Endbosse auf allen Akt-III-Karten und ersetzen dort Oger-König und Nekromantin. Talos und Zerberus sind normale Gegner. · Stimmung: wundersam, nie grausam, nicht auf Witz getrimmt
 
 ## Richtung
-Stil "Gemalt und warm" wie die neun Akt-III-Gegner · Erkennbarkeit zuerst, auch am Handy (844x390) · Versionen: 1
+Stil "Gemalt und warm" · Erkennbarkeit zuerst, auch am Handy (844x390) · Versionen: 1
+Mensch 23.12.: "der zyklop und medusa können bereits gute endbosse sein, nur etwas größer und vielleicht mit mehr effekte"; Zerberus und Talos gefallen in der ersten, nicht furchteinflößenden Fassung besser und "können normale gegner sein".
 
 ## Spieler-Erlebnis
-| Boss | Auftritt | Fähigkeit |
+| Gegner | Rolle | Fähigkeit |
 |---|---|---|
-| Zerberus | Zwischenboss (statt Oger-König) | drei Köpfe, drei Leben: jeder verlorene Kopf macht ihn schneller |
-| Talos | Endboss der letzten Welle (statt Nekromantin) | gepanzerter Bronzeriese; bei halbem Leben platzt der Stopfen an der Ferse, Rüstung weg, er wird schneller |
-
-## Umfang
-- Dazu: zwei Figuren mit ihren Zuständen, Alva erklärt beide.
-- Nicht dazu: eigene Bosse je Karte, Götter als Gegner, neue Türme.
-- Bleibt: Akt I und II unverändert.
+| Zyklop | Zwischenboss (statt Oger-König) | hält sehr viel aus |
+| Medusa | Endboss der letzten Welle (statt Nekromantin) | versteinert kurz einen Turm |
+| Talos | normaler Gegner, neu auf der Straße der Riesen | Vorschlag: Ferse platzt, Rüstung weg, schneller |
+| Zerberus | normaler Gegner, neu beim Orakel | Vorschlag: drei Köpfe, jeder verlorene macht ihn schneller |
 
 ## Erfolg
-- Beide sind ohne Erklärung erkennbar; Zerberus ist klar von der ebenfalls dreiköpfigen Hydra zu unterscheiden, Talos vom Golem und vom Zyklopen.
-- Kleinste Version: beide Bosse auf der Karawanenrast auf dem Testserver.
+- Beide Bosse wirken am Handy klar größer und wichtiger als die übrigen Gegner.
+- Talos ist vom Golem, Zerberus von der Hydra zu unterscheiden.
+- Kleinste Version: Zyklop und Medusa als Bosse auf der Karawanenrast auf dem Testserver.
 
 ## Offene Fragen
-- Werte: Spieltest des Menschen.
-
-## Nächster Schritt
-`/design` mit diesem Brief (nichts ins Spiel).
+- Werte und ob Talos/Zerberus als normale Gegner ihre Fähigkeit behalten: Mensch.

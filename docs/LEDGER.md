@@ -2091,5 +2091,16 @@ curse.test.js: caravan in die Fluch-Liste ergänzt. Offen: Wolke löst sich auf 
 Brief akt-3-pruefung.md (B-396): Sagenwesen statt Schattengefolge. Karawanenrast ohne Laternen (Wunsch Mensch): 6 Kacheln wieder bebaubar, Laternen-Code weg.
 Tests: Laternen-Prüfungen in game.test.js und caravan-optik.test.js entfernt (Gegenstand entfällt). npm test 1351 grün, e2e 240 grün.
 
+## 23.12. Akt III: Entwurf der neun Gegner (designer)
+Fläche XhdcuGgxLajYRR9fKsjGar, SVG in docs/design/export/gegner-akt3-pruefung/, Vorlage Gegner-Akt-III (B-396). Satyr in Runde 2 neu (am Handy nicht erkennbar).
+Offen: Freigabe Mensch. Satyr und Hoplit bleiben beide (Mensch). Nichts eingebaut.
 ## 23.12. Akt III: Brief Endbosse (orchestrator)
 Brief akt-3-endbosse.md (B-397): Zerberus und Talos statt Oger-König/Nekromantin. Satyr und Hoplit bleiben beide. Nur Doku.
+
+## 23.12. Akt III: Entwurf der Endbosse (designer)
+Fläche 1uWoqXmwT5DkuWuNVTze4t, SVG in docs/design/export/gegner-akt3-bosse/ (B-397). Runde 2: auf Wunsch furchteinflößend, Talos ohne Rüstung bleibt erkennbar.
+Offen: Freigabe Mensch, Größe (ca. 3 Kacheln) am Spiel prüfen. Nichts eingebaut.
+
+## 23.12. Akt III: Rollen neu (designer, Mensch)
+Endbosse Zyklop und Medusa (größer, mit Effekten); Talos und Zerberus (erste Fassung) als normale Gegner; furchteinflößende Fassung verworfen und entfernt. Fläche XhdcuGgxLajYRR9fKsjGar.
+Offen: Freigabe Mensch.
