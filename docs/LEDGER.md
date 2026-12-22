@@ -2100,3 +2100,7 @@ Brief akt-3-endbosse.md (B-397): Zerberus und Talos statt Oger-König/Nekromanti
 ## 23.12. Akt III: Entwurf der Endbosse (designer)
 Fläche 1uWoqXmwT5DkuWuNVTze4t, SVG in docs/design/export/gegner-akt3-bosse/ (B-397). Runde 2: auf Wunsch furchteinflößend, Talos ohne Rüstung bleibt erkennbar.
 Offen: Freigabe Mensch, Größe (ca. 3 Kacheln) am Spiel prüfen. Nichts eingebaut.
+
+## 23.12. Akt III: Rollen neu (designer, Mensch)
+Endbosse Zyklop und Medusa (größer, mit Effekten); Talos und Zerberus (erste Fassung) als normale Gegner; furchteinflößende Fassung verworfen und entfernt. Fläche XhdcuGgxLajYRR9fKsjGar.
+Offen: Freigabe Mensch.

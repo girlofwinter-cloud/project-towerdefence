@@ -119,8 +119,12 @@
       80
     ],
     "zyklop": [
-      106,
-      112
+      138,
+      146
+    ],
+    "zyklopStaub": [
+      138,
+      146
     ],
     "hydra": [
       108,
@@ -143,16 +147,48 @@
       78
     ],
     "medusa": [
-      76,
-      84
+      110,
+      122
     ],
     "medusaWirkt": [
-      76,
-      84
+      110,
+      122
+    ],
+    "strahl": [
+      100,
+      20
     ],
     "versteinert": [
       84,
       116
+    ],
+    "zerberus3": [
+      87,
+      74
+    ],
+    "zerberus2": [
+      87,
+      74
+    ],
+    "zerberus1": [
+      87,
+      74
+    ],
+    "zerberusPuff": [
+      53,
+      53
+    ],
+    "talos": [
+      82,
+      99
+    ],
+    "talosFerse": [
+      82,
+      99
+    ],
+    "talosBruch": [
+      82,
+      99
     ]
   },
   "radius": {
@@ -161,10 +197,332 @@
     "zentaur": 9,
     "golem": 14,
     "minotaurus": 13,
-    "zyklop": 16,
     "hydra": 15,
     "harpyie": 10,
-    "medusa": 11
+    "zerberus": 14,
+    "talos": 15,
+    "zyklop": 20,
+    "medusa": 19
   },
-  "reducedMotion": "Gang, Flügel, Puls stehen; Zustandsbilder wechseln ohne Übergang"
+  "reducedMotion": "Gang, Flügel, Puls stehen; Zustandsbilder wechseln ohne Übergang",
+  "endbosse": {
+    "zyklop": {
+      "skala": 1.3,
+      "risse": {
+        "gruppe": "risse",
+        "bewegt": false,
+        "glutAlpha": [
+          1,
+          0.55
+        ],
+        "pulsS": 1.6
+      },
+      "augeglut": {
+        "gruppe": "augeglut",
+        "drehpunkt": [
+          58.5,
+          31.2
+        ],
+        "scale": [
+          1,
+          1.14
+        ],
+        "alpha": [
+          1,
+          0.7
+        ],
+        "pulsS": 1.1
+      },
+      "staub": {
+        "bild": "zyklopStaub.svg",
+        "takt": "je Schritt (schrittS)",
+        "dauerS": 0.5,
+        "scale": [
+          0.6,
+          1.25
+        ],
+        "alpha": [
+          1,
+          0
+        ],
+        "drehpunkt": [
+          57.2,
+          140.4
+        ]
+      },
+      "stampfRuckPx": 2
+    },
+    "medusa": {
+      "skala": 1.45,
+      "schlangen": {
+        "gruppen": [
+          "schlange1",
+          "schlange2",
+          "schlange3",
+          "schlange4",
+          "schlange5",
+          "schlange6",
+          "schlange7"
+        ],
+        "zungen": "zunge1..7 drehen mit ihrer Schlange",
+        "drehpunkte": [
+          [
+            39.1,
+            37.7
+          ],
+          [
+            36.3,
+            29
+          ],
+          [
+            40.6,
+            21.8
+          ],
+          [
+            52.2,
+            18.8
+          ],
+          [
+            65.3,
+            21.8
+          ],
+          [
+            68.1,
+            29
+          ],
+          [
+            65.3,
+            37.7
+          ]
+        ],
+        "winkelDeg": 8,
+        "dauerS": 1.2,
+        "versatzS": 0.17,
+        "zungeAnS": 0.35,
+        "zungeAusS": 0.45
+      },
+      "aura": {
+        "gruppe": "aura",
+        "strichLauf": "lineDashOffset",
+        "pxJeS": 16
+      },
+      "steine": {
+        "gruppe": "steine",
+        "schwebenPx": 4,
+        "dauerS": 1.8
+      },
+      "augen": [
+        44.2,
+        34.8,
+        60.2,
+        34.8
+      ],
+      "strahl": {
+        "bild": "strahl.svg",
+        "von": "augen (Mitte)",
+        "nach": "Turmmitte, 0,8 Kacheln über dem Turmfuß",
+        "hoehePx": 20,
+        "wachsenS": 0.15,
+        "nurBeim": "Versteinern",
+        "flackern": [
+          1,
+          0.7
+        ],
+        "flackernS": 0.12
+      }
+    }
+  },
+  "zerberus": {
+    "bilder": {
+      "1": "zerberus1.svg",
+      "2": "zerberus2.svg",
+      "3": "zerberus3.svg"
+    },
+    "gang": {
+      "1": {
+        "bobPx": 2.6,
+        "schrittS": 0.36,
+        "swayDeg": 3.5,
+        "neigeDeg": 6
+      },
+      "2": {
+        "bobPx": 2,
+        "schrittS": 0.6,
+        "swayDeg": 3,
+        "neigeDeg": 3
+      },
+      "3": {
+        "bobPx": 1.7,
+        "schrittS": 0.9,
+        "swayDeg": 2.5,
+        "neigeDeg": 0
+      }
+    },
+    "kopfNicken": {
+      "gruppen": [
+        "kopfL",
+        "kopfM",
+        "kopfR"
+      ],
+      "pxY": 1.3,
+      "dauerS": 1.4,
+      "versatzS": 0.35
+    },
+    "schwanz": {
+      "gruppe": "schwanz",
+      "deg": 6,
+      "drehpunkt": [
+        22.4,
+        58.1
+      ],
+      "dauerS": 0.7
+    },
+    "tempoStriche": {
+      "gruppe": "tempo",
+      "dauerS": 0.3,
+      "alpha": [
+        1,
+        0.35
+      ],
+      "versatzPx": -3.3
+    },
+    "verlust": {
+      "bild": "zerberusPuff.svg",
+      "box": [
+        52.8,
+        52.8
+      ],
+      "ursprung": "Mitte (40,40) auf den Kopfmittelpunkt",
+      "kopfMitte": {
+        "3nach2": [
+          12.5,
+          33
+        ],
+        "2nach1": [
+          61.4,
+          25.1
+        ]
+      },
+      "haltenS": 0.25,
+      "dauerS": 0.6,
+      "scale": [
+        0.6,
+        1.35
+      ],
+      "alpha": [
+        1,
+        0
+      ],
+      "aufstiegPx": 9.2,
+      "bildwechselBeiS": 0.15,
+      "figurRuckPx": 2.6
+    },
+    "spiel": {
+      "leben": 3,
+      "tempoFaktor": {
+        "1": 1.8,
+        "2": 1.35,
+        "3": 1
+      },
+      "hinweis": "jeder Kopf = ein eigener Lebensbalken-Drittel"
+    },
+    "rolle": "Normaler Gegner (skaliert 0,66), Lebensanzeige wie normale Gegner"
+  },
+  "talos": {
+    "bilder": {
+      "ruestung": "talos.svg",
+      "ferse": "talosFerse.svg"
+    },
+    "gang": {
+      "ruestung": {
+        "bobPx": 2,
+        "schrittS": 1.4,
+        "swayDeg": 3,
+        "neigeDeg": 0
+      },
+      "ferse": {
+        "bobPx": 2.6,
+        "schrittS": 0.55,
+        "swayDeg": 3,
+        "neigeDeg": 5
+      }
+    },
+    "stopfen": {
+      "gruppe": "stopfen",
+      "pulsScale": [
+        1,
+        1.18
+      ],
+      "drehpunkt": [
+        20.5,
+        91.1
+      ],
+      "dauerS": 1.2
+    },
+    "herz": {
+      "gruppe": "herz",
+      "pulsScale": [
+        1,
+        1.25
+      ],
+      "drehpunkt": [
+        46.2,
+        43.6
+      ],
+      "dauerS": 0.5
+    },
+    "lichtstrom": {
+      "gruppe": "lichtstrom",
+      "alpha": [
+        1,
+        0.55
+      ],
+      "scaleX": [
+        1,
+        1.2
+      ],
+      "drehpunkt": [
+        18.5,
+        92.4
+      ],
+      "dauerS": 0.35
+    },
+    "bruch": {
+      "bild": "talosBruch.svg",
+      "strahl": "Gruppe strahl: scale 0.3 -> 1 um (19.8,89.8) in 0.15 s, Alpha 1 -> 0 ab 0.45 s",
+      "teile": {
+        "teil1": [
+          -26.4,
+          -15.8
+        ],
+        "teil2": [
+          -22.4,
+          -14.5
+        ],
+        "teil3": [
+          22.4,
+          -17.2
+        ],
+        "teil4": [
+          14.5,
+          -22.4
+        ],
+        "teil5": [
+          19.8,
+          9.2
+        ]
+      },
+      "teileDauerS": 0.7,
+      "teileDrehungDeg": 40,
+      "bildwechselBeiS": 0.1,
+      "schuettelnPx": 2,
+      "dauerS": 0.8
+    },
+    "spiel": {
+      "schwelle": "halbes Leben",
+      "ruestungWeg": true,
+      "tempoFaktor": 1.6
+    },
+    "rolle": "Normaler Gegner (skaliert 0,66), Lebensanzeige wie normale Gegner"
+  }
 }

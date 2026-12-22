@@ -723,11 +723,11 @@ Fläche mit vier Stilen für dieselbe Szene (Wiese, Welle 8): https://claude.ai/
   - Karawanenrast mit den neuen Gegnern zuerst nur auf dem Testserver
 - Entwurf 23.12.: https://claude.ai/artifact/XhdcuGgxLajYRR9fKsjGar. Mensch 23.12.: Satyr und Hoplit bleiben beide.
 
-### B-397: Akt III Endbosse Zerberus und Talos
+### B-397: Akt III Endbosse Zyklop und Medusa
 - Status: vorschlag
 - Aufwand: M
 - Spaß: hoch
-- Idee: Zerberus (Zwischenboss, drei Leben) und Talos (Endboss, Ferse) ersetzen in Akt III Oger-König und Nekromantin. Brief: `docs/design/briefs/akt-3-endbosse.md`.
+- Idee: Zyklop (Zwischenboss) und Medusa (Endboss) ersetzen in Akt III Oger-König und Nekromantin; Talos und Zerberus sind normale Gegner. Brief: `docs/design/briefs/akt-3-endbosse.md`.
 - Akzeptanzkriterien:
-  - Beide sind auch am Handy erkennbar und von Hydra, Golem und Zyklop unterscheidbar
+  - Beide Bosse sind am Handy klar größer als die übrigen Gegner
   - Karawanenrast mit beiden Bossen zuerst nur auf dem Testserver

@@ -8,7 +8,7 @@ Die fünf Götter schicken Sagenwesen, um zu prüfen, ob Ihr ihres Berges würdi
 Stil "Gemalt und warm" · Erkennbarkeit zuerst: eigener Umriss je Gegner, auch am Handy (844x390) und in Spielgröße · Versionen: 1
 
 ## Figuren
-Alva erklärt jeden neuen Gegner. Hermion bleibt Götterbote, Orogas bleibt freundlich und sitzt am Ende mit an der Tafel. Nyktar entfällt. Endbosse: Zerberus und Talos, siehe `akt-3-endbosse.md`.
+Alva erklärt jeden neuen Gegner. Hermion bleibt Götterbote, Orogas bleibt freundlich und sitzt am Ende mit an der Tafel. Nyktar entfällt. Endbosse: Zyklop und Medusa; Talos und Zerberus sind normale Gegner, siehe `akt-3-endbosse.md`.
 
 ## Sagenwesen (neu, mit neuen Fähigkeiten)
 Jedes Wesen kommt auf seiner Karte neu dazu und bleibt danach dabei. Fähigkeiten sind Vorschläge.
@@ -16,10 +16,10 @@ Jedes Wesen kommt auf seiner Karte neu dazu und bleibt danach dabei. Fähigkeite
 | Karte | Gott | Neuer Gegner | Fähigkeit |
 |---|---|---|---|
 | Karawanenrast | Pyrrhea | Satyr, Minotaurus | Grundgegner; stürmt nach dem ersten Treffer los |
-| Straße der Riesen | Brontar | Zyklop | hält sehr viel aus |
+| Straße der Riesen | Brontar | Talos | Ferse (Vorschlag) |
 | Versunkene Hallen | Chionea | Hydra | heilt sich |
 | Runenhain | Anemor | Harpyie | fliegt |
-| Orakel | Selandra | Medusa | versteinert kurz einen Turm |
+| Orakel | Selandra | Zerberus | drei Köpfe (Vorschlag) |
 | Götterberg | alle | alle gemischt | Finale |
 
 ## Neue Grundgegner (gleiche Werte und Wirkung, anderes Aussehen, nur Akt III)
