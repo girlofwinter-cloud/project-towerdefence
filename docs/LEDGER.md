@@ -1986,3 +1986,9 @@ npm test: 1187 grün.
 - Ergebnis: fertig (nur Doku), Branch agent/brief-albtraum-fluch. Rolle: orchestrator, per /grillme.
 - Entscheidungen (Mensch): Haken statt Sterne und Bronze/Silber/Gold in Akt I und II; Albtraum nach dem ersten Sieg wählbar, mit Fluch je Karte; Medaille und Goldmedaille. B-376 und B-391 entfallen, weil es keine Sterne mehr gibt.
 - Offen: Freigabe zum Bau, Belohnung für Goldmedaillen, Flüche der übrigen Karten.
+
+## 2026-12-22 · B-394 (Schritt 1) · Haken statt Sterne und Abzeichen
+- Ergebnis: fertig, Branch agent/haken-statt-sterne. Rolle: orchestrator. Akt I und II zeigen "geschafft"; alte Spielstände bleiben erhalten.
+- Tests: npm test 1318 grün, test:e2e 232 grün. Tests zu Sternen und Abzeichen auf den Haken umgestellt oder entfernt (Mensch 22.12. freigegeben).
+- Entscheidungen: Speicherfeld `stars` bleibt (> 0 = gewonnen). Medaillen-Bildschirme und Gold-Anzeige ruhen hinter `NIGHTMARE.active` für den späteren Albtraum.
+- Offen: Merge durch den Menschen; Nacht-Look und goldene Türme sind vorerst nicht neu freischaltbar.

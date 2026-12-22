@@ -1,6 +1,6 @@
-// Fortschritt (B-093): Rekorde, Sterne und freigeschaltete Karten.
+// Fortschritt (B-093): Rekorde, Siege und freigeschaltete Karten.
 // Reine Logik ohne DOM und ohne window: der Speicher wird als Objekt mit getItem/setItem übergeben.
-import { MAPS, ENEMY_TYPES, START_LIVES, PROGRESS_KEY, STAR_LIVES_SHARE, BADGE_TIERS, NIGHTMARE, ALL_MAPS_OPEN, DAILY_REWARDS, PENNANT_COLORS, MAP_BOOKS, WORLD_ROUTE, WORLDS_ATLAS, OLD_WORLD_ISLAND, maxWavesFor } from './config.js';
+import { MAPS, ENEMY_TYPES, START_LIVES, PROGRESS_KEY, OLD_STARS_MAX, BADGE_TIERS, NIGHTMARE, ALL_MAPS_OPEN, DAILY_REWARDS, PENNANT_COLORS, MAP_BOOKS, WORLD_ROUTE, WORLDS_ATLAS, OLD_WORLD_ISLAND, maxWavesFor } from './config.js';
 
 import { sanitizeDaily, isDateString } from './daily.js';
 
@@ -18,7 +18,7 @@ export const PLAY_ORDER = BOOK_MAPS.filter((_, i) => !isEventBook(i)).flat();
 export const NIGHTMARE_MAP_ORDER = MAP_ORDER.filter((id) => !MAPS[id].noNightmare);
 
 // B-182: Albtraum-Ergebnisse liegen getrennt in progress.nightmare[mapId] = { bestWave } (fehlt, solange leer);
-// B-183: dazu badge (1..3, fehlt solange kein Abzeichen). Normal-Rekorde und -Sterne bleiben davon unberührt.
+// B-183: dazu badge (1..3, fehlt solange kein Abzeichen). Seit B-394 kommen im Spiel keine neuen Abzeichen dazu (nur bei NIGHTMARE.active), alte zählen als Sieg. Normal-Rekorde und -Siege bleiben davon unberührt.
 export function emptyProgress() {
   return { maps: {} };
 }
@@ -48,7 +48,7 @@ export function markTowerBuilt(progress) {
   return true;
 }
 // B-329a: geführter Einstieg beendet oder übersprungen. Rückgabe wie markPlayed.
-// Tutorial gilt als vorbei, wenn es abgeschlossen ist oder schon eine Karte Sterne hat (alte Spielstände ohne Merker).
+// Tutorial gilt als vorbei, wenn es abgeschlossen ist oder schon eine Karte gewonnen ist (alte Spielstände ohne Merker).
 export function tutorialPassed(progress) {
   return progress.tutorialDone === true || Object.values(progress.maps ?? {}).some((m) => m.stars > 0);
 }
@@ -132,7 +132,7 @@ export function sanitizeProgress(raw) {
     const entry = Object.prototype.hasOwnProperty.call(maps, id) ? maps[id] : null;
     if (!entry || typeof entry !== 'object') continue;
     const bestWave = isCount(entry.bestWave) ? Math.floor(entry.bestWave) : 0;
-    const stars = isCount(entry.stars) ? Math.min(STAR_LIVES_SHARE.length, Math.floor(entry.stars)) : 0;
+    const stars = isCount(entry.stars) ? Math.min(OLD_STARS_MAX, Math.floor(entry.stars)) : 0;
     progress.maps[id] = { bestWave, stars };
   }
   sanitizeNightmare(raw.nightmare, progress);
@@ -232,15 +232,12 @@ export function saveDaily(storage, progress) {
   }
 }
 
-// Sterne für ein Spielende: nur bei Sieg, abhängig vom Anteil übriger Leben.
-export function starsFor(status, lives) {
-  if (status !== 'won') return 0;
-  const share = Math.max(0, lives) / START_LIVES;
-  return STAR_LIVES_SHARE.filter((min) => share >= min).length;
-}
-
 export function mapProgress(progress, mapId) {
   return progress.maps[mapId] ?? { bestWave: 0, stars: 0 };
+}
+// B-394: Karte im Akt gewonnen (Haken)? Akt I und III: maps[id].stars > 0, Akt II: Sieg im Modus 'nightmare'.
+export function isMapWon(progress, mapId, act = 1) {
+  return act === 2 ? hasNightmareWin(progress, mapId) : mapProgress(progress, mapId).stars > 0;
 }
 
 // B-182: Albtraum-Stand einer Karte
@@ -292,7 +289,7 @@ export function isMapOpen(progress, mapId, allOpen = ALL_MAPS_OPEN) {
 }
 
 // B-311b: Freischaltung Ort für Ort für die Weltkarte (WORLD_ROUTE). Ersetzt die Kapitel-Freischaltung erst mit B-311c.
-// Alles wird aus den Sternen berechnet, alte Spielstände brauchen keine Umstellung.
+// Alles wird aus den Siegen (Feld stars > 0) berechnet, alte Spielstände brauchen keine Umstellung.
 const hasStar = (progress, mapId) => mapProgress(progress, mapId).stars > 0;
 const routeSites = (route) => route.filter((s) => s.type === 'route');
 
@@ -341,7 +338,7 @@ export function isNightmareUnlocked(progress, mapId, route = WORLD_ROUTE, allOpe
   const site = route.find((s) => s.map === mapId);
   if (!site) return false;
   const main = nightmareRoute(route);
-  // Bonus-Orte: Albtraum öffnet in Akt II nach bonusAfter gewonnenen Albträumen des Hauptwegs, nicht durch Sterne aus Akt I
+  // Bonus-Orte: Albtraum öffnet in Akt II nach bonusAfter gewonnenen Albträumen des Hauptwegs, nicht durch Siege aus Akt I
   if (site.type === 'special') return hasNightmareWin(progress, mapId) || main.filter((s) => hasNightmareWin(progress, s.map)).length >= site.bonusAfter;
   if (site.type !== 'route') return false;
   const i = main.indexOf(site);
@@ -373,10 +370,10 @@ export function nextSite(progress, route = WORLD_ROUTE, allOpen = ALL_MAPS_OPEN)
   return routeSites(route).find((s) => !hasStar(progress, s.map) && isSiteOpen(progress, s.map, route, allOpen))?.map ?? null;
 }
 
-// Sternzähler: nur der Hauptweg zählt
-export function routeStars(progress, route = WORLD_ROUTE) {
-  const main = routeSites(route);
-  return { sum: main.reduce((sum, s) => sum + mapProgress(progress, s.map).stars, 0), max: main.length * STAR_LIVES_SHARE.length };
+// Zähler „x / y geschafft“ eines Akts: nur der Hauptweg zählt
+export function routeWins(progress, route = WORLD_ROUTE, act = 1) {
+  const main = act === 2 ? nightmareRoute(route) : routeSites(route);
+  return { sum: main.filter((s) => isMapWon(progress, s.map, act)).length, max: main.length };
 }
 
 // Orte, die zwischen zwei Ständen aufgegangen sind (in Routen-Reihenfolge). before muss eine Kopie sein,
@@ -428,21 +425,15 @@ export function nightmareBadgeFor(status, lives, maxLives, goldOk, noLoss) {
   return goldOk ? 3 : 2;
 }
 
-// B-183: erreichte Abzeichen über alle Karten (jede Stufe zählt, Gold auf einer Karte = 3); Maximum = Kartenzahl × 3
-export function badgeCount(progress) {
-  return NIGHTMARE_MAP_ORDER.reduce((sum, id) => sum + (nightmareProgress(progress, id).badge ?? 0), 0);
-}
-export const BADGE_MAX = NIGHTMARE_MAP_ORDER.length * BADGE_TIERS.length;
-
-// Trägt ein Spielende ein (verändert progress). Rekord und Sterne werden nie schlechter.
-// Rückgabe: newRecord (Wellenrekord verbessert), newStars (Sterne verbessert), unlockedMap (erste Karte eines neu
+// Trägt ein Spielende ein (verändert progress). Rekord und Sieg gehen nie verloren.
+// Rückgabe: newRecord (Wellenrekord verbessert), newWin (erster Sieg auf der Karte), unlockedMap (erste Karte eines neu
 // freigeschalteten Kapitels oder null), unlockedBook (Index dieses Kapitels, nur wenn eins neu offen ist).
 // mode 'nightmare' (B-182): Rekorde und Siege zählen getrennt vom Normalmodus.
 // B-183: mit goldOk (true/false, Ergebnis von checkGoldCondition) wird im Albtraum auch das Abzeichen bewertet;
 // maxLives = Höchstleben des Spiels (Standard NIGHTMARE.lives), noLoss = kein Leben im Spiel verloren (optional).
 // Rückgabe dann zusätzlich newBadge (neu erreichte Stufe oder 0).
 export function recordResult(progress, { mapId, status, wave, lives, mode, goldOk, noLoss, maxLives = NIGHTMARE.active ? NIGHTMARE.lives : START_LIVES }) {
-  const none = { newRecord: false, newStars: false, unlockedMap: null };
+  const none = { newRecord: false, newWin: false, unlockedMap: null };
   if (!MAP_ORDER.includes(mapId)) return none;
   if (mode === 'nightmare') {
     const badge = typeof goldOk === 'boolean' ? nightmareBadgeFor(status, lives, maxLives, goldOk, noLoss) : null;
@@ -451,14 +442,14 @@ export function recordResult(progress, { mapId, status, wave, lives, mode, goldO
   const old = mapProgress(progress, mapId);
   const nextBook = chainNext(bookIndexOf(mapId)) ?? BOOK_MAPS.length; // Event-Karte oder letztes Kapitel: kein nächstes
   const wasUnlocked = isBookUnlocked(progress, nextBook);
-  const stars = starsFor(status, lives);
+  const stars = status === 'won' ? 1 : 0; // B-394: Haken statt Sterne
   const reached = isCount(wave) ? Math.floor(wave) : 0;
   const entry = { bestWave: Math.max(old.bestWave, reached), stars: Math.max(old.stars, stars) };
   progress.maps[mapId] = entry;
   const unlocked = !wasUnlocked && isBookUnlocked(progress, nextBook);
   // Neues Kapitel freigeschaltet (B-101): gemerkte Karte vergessen, damit der nächste Start dort landet.
   if (unlocked) delete progress.lastMap;
-  const res = { newRecord: entry.bestWave > old.bestWave, newStars: entry.stars > old.stars, unlockedMap: unlocked ? BOOK_MAPS[nextBook][0] : null };
+  const res = { newRecord: entry.bestWave > old.bestWave, newWin: stars > 0 && !(old.stars > 0), unlockedMap: unlocked ? BOOK_MAPS[nextBook][0] : null };
   if (unlocked) res.unlockedBook = nextBook;
   return res;
 }
@@ -473,19 +464,19 @@ function recordNightmare(progress, mapId, wave, badge, won) {
   if (won && !entry.badge) entry.won = true;
   progress.nightmare ??= {};
   progress.nightmare[mapId] = entry;
-  const res = { newRecord: entry.bestWave > old.bestWave, newStars: false, unlockedMap: null };
+  const res = { newRecord: entry.bestWave > old.bestWave, newWin: won && !(oldBadge > 0 || old.won), unlockedMap: null };
   if (badge !== null) res.newBadge = badge > oldBadge ? badge : 0;
   return res;
 }
 
-// Texte fürs Overlay am Spielende (B-094): erste Zeile Rekord und Sterne, danach Hervorhebungen.
+// Texte fürs Overlay am Spielende (B-094): erste Zeile Rekord, danach Hervorhebungen.
 // before = Stand der Karte vor recordResult. Beim ersten Ergebnis ist jeder Rekord „neu“: keine Meldung.
 // mapsOpen (ALL_MAPS_OPEN): alle Karten sind ohnehin offen, also keine Freischalt-Meldung.
 export function resultLines(progress, mapId, res, before = { bestWave: 0, stars: 0 }, { mapsOpen = false, opened } = {}) {
   const p = mapProgress(progress, mapId);
-  const lines = [`Rekord: Welle ${Math.min(p.bestWave, maxWavesFor(mapId))} · ${starText(p.stars)}`];
+  const lines = [`Rekord: Welle ${Math.min(p.bestWave, maxWavesFor(mapId))}`];
   if (res.newRecord && before.bestWave > 0) lines.push('Neuer Rekord!');
-  if (res.newStars) lines.push('Neue Sterne!');
+  if (res.newWin) lines.push('Ort geschafft!');
   // B-311c: opened = neu aufgegangene Orte (newlyOpenedSites); dann ersetzt das die Kapitel-Meldung
   if (opened) {
     if (!mapsOpen) for (const id of opened) lines.push(`Neuer Ort freigeschaltet: ${MAPS[id].name}`);
@@ -496,20 +487,12 @@ export function resultLines(progress, mapId, res, before = { bestWave: 0, stars:
   return lines;
 }
 
-// B-182: Overlay-Texte nach einem Albtraum-Spiel
+// B-182: Overlay-Texte nach einem Spiel in Akt II
 // before = Albtraum-Stand vor recordResult (erstes Ergebnis: keine Rekord-Meldung, wie resultLines)
 export function nightmareResultLines(progress, mapId, res, before = { bestWave: 0 }) {
   const p = nightmareProgress(progress, mapId);
-  const badge = p.badge ? ` · Abzeichen: ${BADGE_TIERS[p.badge - 1]}` : '';
-  const lines = [`Albtraum-Rekord: Welle ${p.bestWave}${badge}`];
+  const lines = [`Rekord: Welle ${p.bestWave}`];
   if (res.newRecord && before.bestWave > 0) lines.push('Neuer Rekord!');
-  if (res.newBadge > 0) lines.push(`Neues Abzeichen: ${BADGE_TIERS[res.newBadge - 1]}!`); // B-183
+  if (res.newWin) lines.push('Ort geschafft!');
   return lines;
-}
-
-// Sterne als Text, z. B. "★★☆" (volle und leere Sterne).
-export function starText(stars) {
-  const max = STAR_LIVES_SHARE.length;
-  const n = Math.max(0, Math.min(max, stars));
-  return '★'.repeat(n) + '☆'.repeat(max - n);
 }

@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
-import { MAPS, SITE_STATES, STAR_LIVES_SHARE, WORLD_ROUTE, WORLDS_ATLAS, maxWavesFor } from '../src/config.js';
+import { MAPS, SITE_STATES, WORLD_ROUTE, WORLDS_ATLAS, maxWavesFor } from '../src/config.js';
 import { nightmareRoute, sanitizeProgress } from '../src/progress.js';
 import { createWorldState } from '../src/screens.js';
 import { parseFigure } from '../src/svg-figure.js';
@@ -9,8 +9,7 @@ import { campaignStart, campaignTarget, followWorldTarget, worldsView } from '..
 
 const assets = new URL('../assets/welten/weltebenen/', import.meta.url);
 const [home, oldWorld] = WORLDS_ATLAS.worlds;
-const maxStars = STAR_LIVES_SHARE.length;
-const win = (id, stars = maxStars) => ({ bestWave: maxWavesFor(id), stars });
+const win = (id, stars = 1) => ({ bestWave: maxWavesFor(id), stars });
 const main = WORLD_ROUTE.filter(({ type }) => type === 'route');
 const fullDay = Object.fromEntries(main.map(({ map }) => [map, win(map)]));
 const fullNight = Object.fromEntries(nightmareRoute().map(({ map }) => [map, { won: true }]));
@@ -34,7 +33,7 @@ test('B-382: parseFigure liest Welt-SVGs, Rahmen, Siegel und Marker ohne NaN', (
   }
 });
 
-test('B-382: Nebel und Entdeckt nutzen das gleiche Sternkonto, der Testblick schaltet keine Karte frei', () => {
+test('B-382: Nebel und Entdeckt nutzen den gleichen Zähler, der Testblick schaltet keine Karte frei', () => {
   const progress = sanitizeProgress({ maps: { meadow: win('meadow', 2), xmas: win('xmas') } });
   const fog = worldsView(progress);
   const discovered = worldsView(progress, { preview: true });
@@ -43,10 +42,10 @@ test('B-382: Nebel und Entdeckt nutzen das gleiche Sternkonto, der Testblick sch
   assert.equal(discovered.discovered, true);
   assert.equal(discovered.seals[1].fog, false);
   assert.equal(discovered.seals[1].open, false);
-  assert.deepEqual(fog.seals.map(({ stars }) => stars), [
-    { sum: 2, max: main.length * maxStars }, { sum: 0, max: maxStars }, // Alte Welt: eine Karte (B-387)
+  assert.deepEqual(fog.seals.map(({ wins }) => wins), [
+    { sum: 1, max: main.length }, { sum: 0, max: 1 }, // Alte Welt: eine Karte (B-387)
   ]);
-  assert.deepEqual(discovered.seals.map(({ stars }) => stars), fog.seals.map(({ stars }) => stars));
+  assert.deepEqual(discovered.seals.map(({ wins }) => wins), fog.seals.map(({ wins }) => wins));
   assert.deepEqual(discovered.target, fog.target);
   assert.equal(fog.marker.id, 'ice');
   assert.equal(fog.marker.state, SITE_STATES.next);
@@ -55,7 +54,7 @@ test('B-382: Nebel und Entdeckt nutzen das gleiche Sternkonto, der Testblick sch
   ]);
 });
 
-test('B-382: Akt II hat Nachtplaketten und nutzt für die Siegel weiterhin die Normalsterne', () => {
+test('B-382: Akt II hat Nachtplaketten und nutzt für die Siegel weiterhin die Siege aus Akt I', () => {
   const progress = { maps: fullDay, actTwoSeen: true, nightmare: {} };
   const night = worldsView(progress, { act: 2 });
   const firstNight = nightmareRoute()[0].map;
@@ -63,7 +62,7 @@ test('B-382: Akt II hat Nachtplaketten und nutzt für die Siegel weiterhin die N
   assert.equal(night.target.map, firstNight);
   assert.equal(night.target.act, 2);
   assert.equal(night.marker.id, firstNight);
-  assert.equal(night.seals[0].stars.sum, main.length * maxStars);
+  assert.equal(night.seals[0].wins.sum, main.length);
   assert.equal(night.specials.find(({ id }) => id === 'race').status, 'locked');
 });
 
@@ -75,7 +74,7 @@ test('B-382: Weiterspielen öffnet das Kartenblatt der Zielwelt und alte Stände
   const view = worldsView(progress, { worlds: testWorlds });
   assert.equal(view.seals[1].open, true);
   assert.equal(view.seals[1].fog, false);
-  assert.deepEqual(view.seals[1].stars, { sum: 0, max: maxStars });
+  assert.deepEqual(view.seals[1].wins, { sum: 0, max: 1 });
   assert.deepEqual(view.target, { map: 'manta', label: 'Weiterspielen', mode: 'next', world: oldWorld.id, act: 3 });
 
   const state = createWorldState();
@@ -95,10 +94,9 @@ test('B-382: Weiterspielen öffnet das Kartenblatt der Zielwelt und alte Stände
     { world: oldWorld.id, act: 3, map: 'manta' });
 });
 
-test('B-382: globales Sammelziel und Kartenwahl bleiben erreichbar', () => {
+test('B-382: Kartenwahl bleibt nach allen Siegen erreichbar', () => {
   const progress = { maps: { ...fullDay, meadow: win('meadow', 2) } };
-  assert.equal(campaignTarget(progress).mode, 'collect');
-  assert.equal(campaignTarget(progress).map, 'meadow');
+  assert.equal(campaignTarget(progress).mode, 'pick', 'alte Sterne ändern nichts');
   assert.equal(campaignTarget({ maps: fullDay }).mode, 'pick');
   const state = createWorldState({ view: 'welten' });
   let choseMap = false;

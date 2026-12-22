@@ -21,7 +21,7 @@ export function mountDailyCard(root, opts) {
   chip.type = 'button';
   chip.className = 'world-daily plq';
   chip.addEventListener('click', () => this_.open());
-  const slot = root.querySelector?.('.wb-go'); // untere Leiste, vor den Sternen
+  const slot = root.querySelector?.('.wb-go'); // untere Leiste, vor dem Zähler
   if (slot) slot.insertBefore(chip, slot.firstChild);
   // Kurzmeldung: liegt dauerhaft im Baum (leer = nur visuell versteckt), damit Vorleser den neuen Text ansagen
   const toast = document.createElement('p');

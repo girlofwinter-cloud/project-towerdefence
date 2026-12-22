@@ -1087,9 +1087,9 @@ export function maxWavesFor(mapId, mode = 'normal') {
 
 // B-093: Fortschritt im localStorage (Schlüssel mit Version, damit spätere Formate sauber neu beginnen).
 export const PROGRESS_KEY = 'td-progress-v1';
-// Sterne bei Sieg: Stern i gibt es, wenn der Anteil übriger Leben (an START_LIVES) mindestens STAR_LIVES_SHARE[i] ist.
-// 1 Stern: gewonnen; 2 Sterne: mindestens die Hälfte übrig; 3 Sterne: keine Leben verloren. Niederlage: 0 Sterne.
-export const STAR_LIVES_SHARE = [0, 0.5, 1];
+// B-394: Ein Sieg gibt einen Haken. Gespeichert wird er weiter im Feld stars der Karte (> 0 = gewonnen);
+// alte Spielstände tragen dort noch 1 bis 3 Sterne, dieser Höchstwert begrenzt sie beim Laden.
+export const OLD_STARS_MAX = 3;
 
 // ---------- Testseite (test.html bzw. index.html?test) ----------
 // Nur für manuelles Testen: Gold-Vorrat bei „Unbegrenztes Gold“ und wählbare Spieltempos.
@@ -2140,8 +2140,8 @@ export const WORLDS_ATLAS = {
   lockedFilter: 'saturate(.3) sepia(.55)', labelGap: 6,
 };
 // Ortszustände auf der Insel und Texte des Weiterspielen-Ziels (UI-Text)
-export const SITE_STATES = { unreached: 'unerreicht', next: 'naechstes-ziel', done: 'geschafft', collect: 'sterne-sammeln' };
-export const CONTINUE_LABEL = { next: 'Weiterspielen', collect: 'Sterne sammeln', pick: 'Karte wählen' };
+export const SITE_STATES = { unreached: 'unerreicht', next: 'naechstes-ziel', done: 'geschafft' };
+export const CONTINUE_LABEL = { next: 'Weiterspielen', pick: 'Karte wählen' };
 // B-381b: Insel-Optik (Bauvorlage Start-Weltebenen, Werte aus insel-motion.json). devices: Rahmen, Leiste und Lücke in px je Größe
 // (Maßstab s = max(min(Rw/1600, Rh/1000), Rw/2400, Rh/1200), Rw = W - 2 rahmen, Rh = H - 2 rahmen - leiste - luecke).
 export const WORLD_INSEL = {
@@ -2149,7 +2149,7 @@ export const WORLD_INSEL = {
     quer: { rahmen: 4, leiste: 44, luecke: 4 }, klein: { rahmen: 4, leiste: 44, luecke: 4 } },
   stackedMaxW: 640, stackedDesktopMaxW: 759,
   frameTile: { kante: 26, ecke: 56 }, // Kachelmaße der Rahmen-SVGs (Höhe der Kante, Seite der Ecke)
-  markerScale: { unerreicht: 0.8, ziel: 1, sammeln: 0.8, bonus: 0.9, event: 0.9 },
+  markerScale: { unerreicht: 0.8, ziel: 1, bonus: 0.9, event: 0.9 },
   marker: {"meadow": [-112, 10], "ice": [-112, 10], "volcano": [-112, 10], "graveyard": [-112, 10], "fork": [-112, 10], "mine": [-112, 10], "coast": [-112, 10], "pirates": [-90, 10], "race": [-82, 10], "xmas": [-80, 10], "manta": [-38, 10]}, // Fuß der Stange relativ zum Ortsanker (Szene-Einheiten)
   unreachedFilter: 'saturate(0.3) sepia(0.55)',
   ring: { goalDx: 14, goalDy: 12, collectDelay: 2.4 }, // Zielring: Patch + Zusatz; Sammeln-Ring pulsiert in 2,4 s
@@ -3219,8 +3219,8 @@ export const BADGE_TIERS = ['Bronze', 'Silber', 'Gold'];
 // B-185: Kosmetik-Belohnungen aus dem Albtraum-Modus (nur Aussehen, keine Spielwerte).
 // night: Nacht-Look je Karte, frei mit Gold-Abzeichen auf dieser Karte; goldTowers: goldene Türme, frei mit Gold auf allen Karten.
 export const COSMETICS = {
-  night: { name: 'Albtraum-Look', unlock: 'Gold im Albtraum auf dieser Karte' },
-  goldTowers: { name: 'Goldene Türme', unlock: 'Gold im Albtraum auf allen Karten' },
+  night: { name: 'Nacht-Look' },
+  goldTowers: { name: 'Goldene Türme' },
 };
 
 // B-184: Albtraum-Stimmung (auch Nacht-Look B-185) nur über dem Spielfeld, Bauvorlage Albtraum-Stimmung.

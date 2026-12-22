@@ -49,7 +49,7 @@ test('B-381b worldView: jeder Ort hat einen Ortszustand, genau ein Ziel', () => 
   assert.equal(worldView({ maps: {} }, { act: 2 }).places.filter((p) => p.state === SITE_STATES.next).length <= 1, true);
 });
 
-test('B-381b Markerart: Specials bonus/event nie Ziel, geschafft ohne Marker, Ziel/Sammeln/Unerreicht nach Zustand', () => {
+test('B-381b Markerart: Specials bonus/event nie Ziel, geschafft ohne Marker, Ziel/Unerreicht nach Zustand', () => {
   const v = worldView(won('meadow'));
   const kind = (id) => markerKind(v.places.find((p) => p.id === id));
   assert.equal(kind('meadow'), null);
@@ -59,11 +59,7 @@ test('B-381b Markerart: Specials bonus/event nie Ziel, geschafft ohne Marker, Zi
   assert.equal(kind('xmas'), 'event');
   assert.equal(kind('volcano'), 'unerreicht');
   const all = worldView(won(...v.places.filter((p) => p.type === 'route').map((p) => p.id)));
-  assert.equal(all.places.filter((p) => markerKind(p) === 'sammeln').length, 0, 'alles volle Sterne: nichts zu sammeln');
-  const part = { maps: Object.fromEntries(all.places.filter((p) => p.type === 'route').map((p) => [p.id, { bestWave: 20, stars: p.id === 'ice' ? 1 : 3 }])) };
-  const w = worldView(part);
-  assert.deepEqual(w.places.filter((p) => markerKind(p) === 'sammeln').map((p) => p.id), ['ice']);
-  assert.equal(w.collect, 'ice');
+  assert.ok(all.places.filter((p) => p.type === 'route').every((p) => markerKind(p) === null), 'alles geschafft: kein Marker');
 });
 
 test('B-381b Marker sitzen am Ort: genau ein Ziel-Marker wird gezeichnet', () => {

@@ -95,8 +95,8 @@ for (const [width, height] of [[1280, 800], [1920, 1080], [2560, 1440], [844, 39
     ctxPage.on('pageerror', (e) => errs.push(e.message));
     await ctxPage.goto(`${url}test.html`);
     await ctxPage.waitForSelector('#tp-world button');
-    assert.deepEqual(await ctxPage.locator('#tp-world button').allTextContents(), ['Nichts gewonnen', 'Zwischenstand', 'Alles geschafft', 'Alles 3 Sterne', 'Akt 3 entdeckt']);
-    for (const id of ['leer', 'zwischen', 'fertig', 'sterne', 'entdeckt']) {
+    assert.deepEqual(await ctxPage.locator('#tp-world button').allTextContents(), ['Nichts gewonnen', 'Zwischenstand', 'Alles geschafft', 'Akt 3 entdeckt']);
+    for (const id of ['leer', 'zwischen', 'fertig', 'entdeckt']) {
       await ctxPage.evaluate(() => document.querySelector('#start-screen:not([hidden]) .start-back')?.click());
       await ctxPage.click(`#tp-world button[data-world="${id}"]`);
       await ctxPage.waitForSelector('#start-screen:not([hidden])');
