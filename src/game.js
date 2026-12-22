@@ -11,8 +11,7 @@ import { GOLD_CONDITIONS } from './config.js'; // B-183: Gold-Bedingungen im Alb
 import { NIGHTMARE } from './config.js'; // B-182: Albtraum-Modus
 import { GRAVEYARD } from './config.js'; // B-210: Friedhof-Spawns
 import { ENEMY_STYLE } from './config.js'; // B-214: Lebensdauer der Klagegeist-Effekte (nur Darstellung)
-import { ENDLESS, endlessStage, endlessWaveFor, endlessRewardFactor } from './config.js'; // B-233: Endlos-Modus
-import { mulberry32 } from './config.js'; // B-236: Bonus-Angebot
+import { mulberry32 } from './config.js'; // B-289/B-318: Zufall aus dem Seed
 import { PIRATE_MOTION } from './config.js'; // B-289: Dauer des Hai-Bisses (nur Darstellung)
 import { OBSTACLE_REASON } from './config.js'; // Standard-Meldung für Hindernisse (je Karte obstacleReason)
 
@@ -24,10 +23,8 @@ export function mapModifiers(mapId) {
 
 // B-182: Spielmodi. 'nightmare' ergänzt die Karten-Modifikatoren um die NIGHTMARE-Werte (config.js);
 // im Normalmodus bleiben die Modifikatoren unverändert.
-// B-233: 'endless' (Endlos-Modus) hat keine Albtraum-Werte, nur die Kennung endless.
-export const MODES = ['normal', 'nightmare', 'endless'];
+export const MODES = ['normal', 'nightmare'];
 export function modeModifiers(mode, mapId) {
-  if (mode === 'endless') return { endless: true };
   if (mode !== 'nightmare') {
     // Karten-eigener Leben-Faktor nur im Normalmodus (MAPS[id].normalEnemyHp), mal Karten-Faktor
     const hp = mapId && Object.hasOwn(MAPS, mapId) ? MAPS[mapId].normalEnemyHp : null;
@@ -43,69 +40,12 @@ export function modeModifiers(mode, mapId) {
   if (speed) out.enemySpeed = mapModifiers(mapId).enemySpeed * speed;
   return out;
 }
-// B-236: Modifikatoren aus Karte und Modus neu berechnen und die gewählten Boni (state.bonuses) daraufrechnen.
-// Einzige Stelle, an der Boni wirken; Laden eines Spielstands ruft sie nach dem Setzen von state.bonuses auf.
-export function applyBonuses(state) {
-  const m = { ...mapModifiers(state.mapId), ...modeModifiers(state.mode, state.mapId) };
-  for (const [id, stacks] of Object.entries(state.bonuses || {})) {
-    const b = Object.hasOwn(ENDLESS.bonusPool, id) ? ENDLESS.bonusPool[id] : null;
-    if (!b || !(stacks > 0)) continue;
-    const f = Math.pow(b.factor ?? 1, stacks);
-    if (b.kind === 'towerDamage') m.towerDamage = { ...m.towerDamage, [b.tower]: (m.towerDamage[b.tower] ?? 1) * f };
-    else if (b.kind === 'towerRange') m.towerRange = (m.towerRange ?? 1) * f;
-    else if (b.kind === 'slowStrength') m.slowStrength = (m.slowStrength ?? 1) * f;
-    else if (b.kind === 'reward') m.rewardBonus = (m.rewardBonus ?? 1) * f;
-    else if (b.kind === 'abilityCooldown') m.abilityCooldown = (m.abilityCooldown ?? 1) * f;
-    else if (b.kind === 'lives') m.maxLives = (m.maxLives ?? START_LIVES) + b.amount * stacks;
-  }
-  state.modifiers = m;
-  return m;
-}
-
-// B-236: bis zu ENDLESS.bonus.choices verschiedene Boni unter maxStacks, deterministisch aus seed und Welle; keiner frei: null
-export function bonusOfferFor(seed, wave, bonuses = {}) {
-  const pool = ENDLESS.bonusPool;
-  const ids = Object.keys(pool).filter((id) => (bonuses[id] ?? 0) < pool[id].maxStacks);
-  const rand = mulberry32(((Number(seed) || 0) ^ Math.imul(wave, 0x9e3779b1)) >>> 0);
-  const offer = [];
-  while (offer.length < ENDLESS.bonus.choices && ids.length) offer.push(ids.splice(Math.floor(rand() * ids.length), 1)[0]);
-  return offer.length ? offer : null;
-}
-
-// B-236: Angebot am Wellenende, wenn floor(Welle / every) mehr Runden ergibt als bisher angeboten (gewählte Stapel plus
-// offenes Angebot). So zählt auch eine per Frühstart übersprungene 5er-Welle beim nächsten Wellenende. true = Angebot offen.
-function offerBonus(state) {
-  if (state.mode !== 'endless') return false;
-  const rounds = Object.values(state.bonuses || {}).reduce((s, n) => s + n, 0) + (state.bonusOffer ? 1 : 0);
-  if (Math.floor(state.wave / ENDLESS.bonus.every) > rounds) state.bonusOffer = bonusOfferFor(state.seed, state.wave, state.bonuses);
-  return !!state.bonusOffer;
-}
-
-// B-236: Bonus aus dem offenen Angebot wählen: wirkt genau einmal, schließt das Angebot, startet ggf. den Auto-Countdown.
-export function chooseBonus(state, id) {
-  if (state.status !== 'playing') return { ok: false, reason: 'Spiel ist vorbei' };
-  if (!state.bonusOffer || !state.bonusOffer.includes(id)) return { ok: false, reason: 'Dieser Bonus steht nicht zur Wahl' };
-  const b = ENDLESS.bonusPool[id];
-  state.bonuses = { ...state.bonuses, [id]: (state.bonuses?.[id] ?? 0) + 1 };
-  if (b.kind === 'lives') state.lives += b.amount;
-  state.bonusOffer = null;
-  applyBonuses(state);
-  if (state.autoWave && !state.waveActive) state.autoWaveIn = AUTO_WAVE_DELAY;
-  return { ok: true, id };
-}
-
 // Höchstleben (Start und Grenze der Reparatur)
 export function maxLives(state) {
   return state.modifiers?.maxLives ?? START_LIVES;
 }
-// B-233: Stufe (Wellennummer der bisherigen Kurve), die die Stärke der Welle bestimmt: im Endlos-Modus
-// endlessStage(wave), sonst die Welle selbst. Welle < 1 bleibt unverändert.
-export function stageOf(state, wave = state.wave) {
-  return state.mode === 'endless' && wave >= 1 ? endlessStage(wave) : wave;
-}
-// B-233: Gegnerliste einer Welle (Endlos-Modus mit Thema und Seed)
+// Gegnerliste einer Welle
 function waveList(state, wave) {
-  if (state.mode === 'endless') return endlessWaveFor(wave, state.mapId, waveMods(state), state.seed);
   return waveFor(wave, state.mapId, waveMods(state), state.hordeSeed);
 }
 // Elite-Felder für waveFor (leer im Normalmodus)
@@ -121,16 +61,13 @@ function waveMods(state) {
 export function createGame({ mapId, mode, seed, ...overrides } = {}) {
   const id = Object.hasOwn(MAPS, mapId) ? mapId : DEFAULT_MAP_ID;
   const nightmare = mode === 'nightmare';
-  const endless = mode === 'endless'; // B-233
   const waypoints = MAPS[id].waypoints;
   const extraPaths = MAPS[id].extraPaths || [];
   const state = {
     mapId: id,
-    mode: nightmare ? 'nightmare' : endless ? 'endless' : 'normal', // B-182, B-233
+    mode: nightmare ? 'nightmare' : 'normal', // B-182
     modifiers: { ...mapModifiers(id), ...modeModifiers(mode, id) },
-    gold: nightmare ? Math.round(START_GOLD * NIGHTMARE.goldFactor) : endless ? ENDLESS.startGold : START_GOLD,
-    // B-233: Seed der Endlos-Themen (Standard 1, main.js setzt einen zufälligen); retried für B-234
-    ...(endless ? { seed: Number.isInteger(seed) ? seed : 1, retried: false, bonuses: {}, bonusOffer: null, lastInterest: 0 } : {}), // B-236: Boni
+    gold: nightmare ? Math.round(START_GOLD * NIGHTMARE.goldFactor) : START_GOLD,
     lives: nightmare ? NIGHTMARE.lives : START_LIVES,
     wave: 0,
     waveActive: false,
@@ -337,7 +274,7 @@ export function towerStats(tower, modifiers) {
     ...(master?.chainCount ? { chainCount: master.chainCount, chainRange: master.chainRange } : {}), // B-362 Kettenblitz
     ...(master?.splash ? { splash: master.splash } : {}), // B-362 Belagerungskanone
     damage: base.damage * levelFactor * dmgMod * (master?.damageFactor ?? 1),
-    range: base.range * Math.pow(1.1, lvl) * (modifiers?.towerRange ?? 1), // B-236: Bonus Reichweite
+    range: base.range * Math.pow(1.1, lvl),
     // B-030: überhitzter Turm (neben Lava) schießt langsamer
     rate: base.rate * Math.pow(0.92, lvl) * (tower.overheated ? LAVA.overheat : 1),
   };
@@ -499,8 +436,8 @@ export function earlyStartRisk(state) {
   if (!state.waveActive || state.wave < 1) return 0;
   // Albtraum: Faktor je Gegner (Elite gedeckelt, specialHpCap), wie in spawnEnemy
   const mods = state.modifiers;
-  const stage = stageOf(state); // B-233: im Endlos-Modus die Stufe
-  const list = state.mode === 'endless' ? waveList(state, state.wave) : waveFor(state.wave, state.mapId, mods, state.hordeSeed);
+  const stage = state.wave;
+  const list = waveFor(state.wave, state.mapId, mods, state.hordeSeed);
   const total = list.reduce((sum, e) => sum + Math.round(ENEMY_TYPES[e.type].hp
     * hpScale(stage, mods?.hpGrowthLate) * nightmareHpFactor(stage, mods, Boolean(e.elite && ELITE[e.elite]), e.type) * (mods?.enemyHp ?? 1)), 0); // B-282
   const alive = state.enemies.reduce((sum, e) => sum + Math.max(0, e.hp), 0);
@@ -509,7 +446,7 @@ export function earlyStartRisk(state) {
 
 // B-123: Bonus, den ein Frühstart jetzt bringen würde (für den HUD-Knopf).
 export function earlyStartPreview(state) {
-  return earlyStartBonus(stageOf(state, state.wave + 1), earlyStartRisk(state));
+  return earlyStartBonus(state.wave + 1, earlyStartRisk(state));
 }
 
 // Startet die nächste Welle. Läuft schon eine, startet sie vorzeitig (B-005), aber erst wenn alle Gegner der laufenden
@@ -519,14 +456,13 @@ export function earlyStartPreview(state) {
 // die zuletzt gestartete beim Ende aller Wellen (waveEndCheck), jede frühere beim Frühstart ihrer Nachfolgerin.
 export function startWave(state) {
   if (state.status !== 'playing') return { ok: false, reason: 'Spiel ist vorbei' };
-  if (state.wave >= maxWavesFor(state.mapId, state.mode) && state.mode !== 'endless') return { ok: false, reason: 'Alle Wellen geschafft' }; // B-233
-  if (state.bonusOffer) return { ok: false, reason: 'Erst einen Bonus wählen' }; // B-236
+  if (state.wave >= maxWavesFor(state.mapId, state.mode)) return { ok: false, reason: 'Alle Wellen geschafft' };
   const early = state.waveActive;
   if (early && state.spawnQueue.length) return { ok: false, reason: 'Gegner der laufenden Welle kommen noch' };
   // B-123: Risiko vor dem Start messen (danach zählt state.wave schon die neue Welle)
   const risk = early ? earlyStartRisk(state) : 0;
   if (early) {
-    state.gold += waveBonus(stageOf(state));
+    state.gold += waveBonus(state.wave);
     paySupply(state); // B-317: die laufende Welle gilt damit als beendet
   }
   state.autoWaveIn = null; // B-121: ein Start (manuell oder automatisch) beendet den Countdown
@@ -546,7 +482,7 @@ export function startWave(state) {
   const added = planLanes(state, waveList(state, wave), wave).map((e) => ({ ...e, at: e.at + offset, wave }));
   // Stabil nach Zeit sortieren: spawnStep arbeitet die Liste von vorne ab
   state.spawnQueue = [...state.spawnQueue, ...added].sort((a, b) => a.at - b.at);
-  const bonus = earlyStartBonus(stageOf(state, wave), risk);
+  const bonus = earlyStartBonus(wave, risk);
   state.gold += bonus;
   const pos = pointAt(state.path, TILE);
   state.effects.push({ kind: 'coin', x: pos.x, y: pos.y, text: `+${bonus}`, ttl: 0.8, max: 0.8 });
@@ -611,7 +547,7 @@ export function spawnEnemy(state, type, wave = state.wave, lane = null, elite = 
   // B-189: gestufter Leben-Faktor (Albtraum) nur auf die Gegner-Leben, nicht auf Lava- und Meteor-Schaden
   // Elite höchstens mal specialHpCap (Elite wie bei makeElite unten), Bosse voller Faktor
   const special = Boolean(elite && ELITE[elite]);
-  const stage = stageOf(state, wave); // B-233: im Endlos-Modus die Stufe der Welle
+  const stage = wave;
   const hp = Math.round(def.hp * hpScale(Math.max(1, stage), state.modifiers?.hpGrowthLate) * nightmareHpFactor(stage, state.modifiers, special, type)
     * (state.modifiers?.enemyHp ?? 1) * hpFactor); // B-282: Leben-Faktor der Karte; B-329a: Einstieg-Welle
   const paths = state.paths || [state.path];
@@ -625,8 +561,7 @@ export function spawnEnemy(state, type, wave = state.wave, lane = null, elite = 
     hp,
     maxHp: hp,
     speed: def.speed * (state.modifiers?.enemySpeed ?? 1),
-    reward: state.mode === 'endless' ? Math.max(1, Math.round(def.reward * endlessRewardFactor(stage) * (state.modifiers?.rewardBonus ?? 1))) // B-233, B-236
-      : state.modifiers?.rewardFactor ? Math.max(1, Math.round(def.reward * state.modifiers.rewardFactor)) : def.reward, // B-182
+    reward: state.modifiers?.rewardFactor ? Math.max(1, Math.round(def.reward * state.modifiers.rewardFactor)) : def.reward, // B-182
     leak: def.leak,
     radius: def.radius,
     dist: 0,
@@ -686,10 +621,6 @@ export function abilityMaxUses(state, id) {
   return id === 'repair' ? (state.modifiers?.repairUses ?? def.maxUses) : def.maxUses;
 }
 
-// B-236: Abklingzeit der Fähigkeit (Bonus „Schnelle Hände“ verkürzt sie)
-export function abilityCooldown(state, id) {
-  return ABILITIES[id].cooldown * (state.modifiers?.abilityCooldown ?? 1);
-}
 
 export function useAbility(state, id, x, y) {
   const def = Object.hasOwn(ABILITIES, id) ? ABILITIES[id] : null;
@@ -709,7 +640,7 @@ export function useAbility(state, id, x, y) {
       if (e.hidden) continue; // B-282: im Tunnel nicht treffbar
       if (inBoatWater(state, e)) continue; // B-298: Boote im Wasser nicht treffbar
       const d = Math.hypot(e.x - x, e.y - y);
-      if (d <= r) damage(state, e, { damage: meteorDamage(stageOf(state, e.wave ?? state.wave), d / r, state.modifiers?.hpGrowthLate) }); // B-120: Welle des Gegners; B-186: Wachstum des Modus
+      if (d <= r) damage(state, e, { damage: meteorDamage((e.wave ?? state.wave), d / r, state.modifiers?.hpGrowthLate) }); // B-120: Welle des Gegners; B-186: Wachstum des Modus
     }
     const life = meteorLife();
     state.effects.push({ kind: 'explosion', meteor: true, x, y, r, ttl: life, max: life });
@@ -733,7 +664,7 @@ export function useAbility(state, id, x, y) {
     state.lives = Math.min(maxLives(state), state.lives + def.heal);
   }
   a.uses += 1;
-  a.readyAt = state.time + abilityCooldown(state, id);
+  a.readyAt = state.time + ABILITIES[id].cooldown;
   return { ok: true };
 }
 
@@ -803,7 +734,7 @@ function spawnStep(state, dt) {
   }
 }
 
-// Takt der Skelett-Trupps: im Albtraum häufiger als in Normal und Endlos
+// Takt der Skelett-Trupps: im Albtraum häufiger als in Normal
 export function graveyardInterval(state) {
   return state.mode === 'nightmare' ? GRAVEYARD.intervalNightmare : GRAVEYARD.interval;
 }
@@ -816,7 +747,7 @@ export function graveyardStep(state, dt) {
   const waveEnemiesLeft = state.spawnQueue.length > 0
     || state.enemies.some((e) => (e.lane ?? 0) < state.entranceCount);
   state.graveyards.forEach((g, index) => {
-    if (state.waveActive && stageOf(state) >= GRAVEYARD.fromWave && waveEnemiesLeft) { // Stufe im Endlos-Modus
+    if (state.waveActive && state.wave >= GRAVEYARD.fromWave && waveEnemiesLeft) {
       g.timer -= dt;
       if (g.timer <= 1e-9) {
         for (let i = 0; i < GRAVEYARD.size; i++) g.queue.push(i * GRAVEYARD.spacing);
@@ -943,7 +874,7 @@ function lavaStep(state, dt) {
     const row = Math.floor(e.y / TILE);
     if (!state.hotPath.has(`${col},${row}`)) continue;
     // B-120: skaliert mit der Welle des Gegners (Rückfall: aktuelle Welle)
-    damage(state, e, { damage: LAVA.dps * hpScale(Math.max(1, stageOf(state, e.wave ?? state.wave)), state.modifiers?.hpGrowthLate) * dt, lava: true }); // B-169: kein Treffer auf die Schale; B-186: Wachstum des Modus
+    damage(state, e, { damage: LAVA.dps * hpScale(Math.max(1, (e.wave ?? state.wave)), state.modifiers?.hpGrowthLate) * dt, lava: true }); // B-169: kein Treffer auf die Schale; B-186: Wachstum des Modus
     hit = true;
   }
   if (hit) removeDead(state);
@@ -1767,11 +1698,6 @@ function removeDead(state) {
       state.gold += e.reward;
       state.kills += 1;
       state.effects.push({ kind: 'coin', x: e.x, y: e.y, text: `+${e.reward}`, ttl: 0.8, max: 0.8 });
-      // B-233: Boss-Sieg im Endlos-Modus gibt ein Leben zurück (bis maxLives)
-      if (state.mode === 'endless' && isBoss(e) && state.lives < maxLives(state)) {
-        state.lives += 1;
-        state.effects.push({ kind: 'coin', x: e.x, y: e.y, text: '+1 ♥', ttl: 0.8, max: 0.8 });
-      }
       // B-179: nur Optik, das Elite-Abzeichen fliegt weg
       // B-214: nur Optik, das Laken des Klagegeists zerfasert
       if (e.type === 'wail') state.effects.push({ kind: 'wailFade', x: e.x, y: e.y, ttl: ENEMY_STYLE.wail.fadeLife, max: ENEMY_STYLE.wail.fadeLife });
@@ -1786,20 +1712,10 @@ function effectsStep(state, dt) {
   state.effects = state.effects.filter((fx) => fx.ttl > 0);
 }
 
-// B-238: Zinsen auf nicht ausgegebenes Gold (Endlos-Modus), Betrag in state.lastInterest für die Anzeige
-function addInterest(state) {
-  const amount = Math.min(ENDLESS.interest.cap, Math.floor(state.gold * ENDLESS.interest.rate));
-  state.lastInterest = amount;
-  if (amount <= 0) return;
-  state.gold += amount;
-  const pos = pointAt(state.path, TILE);
-  state.effects.push({ kind: 'coin', x: pos.x, y: pos.y, text: `+${amount} Zinsen`, ttl: 0.8, max: 0.8 });
-}
-
 // B-317: Gold-Nachschub vor einer Sonderwelle. Wird genau einmal je Welle gerufen, wenn die Welle davor endet
 // (waveEndCheck) oder durch den Frühstart abgelöst wird (startWave).
 function paySupply(state) {
-  const amount = state.mode === 'endless' ? 0 : hordeSupply(state.wave + 1, state.mapId);
+  const amount = hordeSupply(state.wave + 1, state.mapId);
   if (!amount) return;
   state.gold += amount;
   const pos = pointAt(state.path, TILE);
@@ -1810,11 +1726,9 @@ function waveEndCheck(state) {
   if (!state.waveActive || state.spawnQueue.length || state.enemies.length) return;
   if (state.graveyards && state.graveyards.some((g) => g.queue.length)) return; // B-210: Trupp noch unterwegs
   state.waveActive = false;
-  if (state.mode === 'endless') addInterest(state); // B-238: vor dem Wellenbonus, nur am echten Wellenende
-  state.gold += waveBonus(stageOf(state));
+  state.gold += waveBonus(state.wave);
   paySupply(state);
-  if (state.wave >= maxWavesFor(state.mapId, state.mode) && state.mode !== 'endless') state.status = 'won'; // B-233: Endlos-Modus nie gewonnen
-  else if (offerBonus(state)) state.autoWaveIn = null; // B-236: Countdown erst nach der Bonus-Wahl
+  if (state.wave >= maxWavesFor(state.mapId, state.mode)) state.status = 'won';
   else if (state.autoWave) state.autoWaveIn = AUTO_WAVE_DELAY; // B-121: nach der letzten Welle kein Countdown
 }
 
@@ -1823,7 +1737,7 @@ function waveEndCheck(state) {
 export function setAutoWave(state, on) {
   state.autoWave = Boolean(on);
   if (!state.autoWave) state.autoWaveIn = null;
-  else if (state.autoWaveIn === null && state.status === 'playing' && state.wave >= 1 && (state.wave < maxWavesFor(state.mapId, state.mode) || state.mode === 'endless') && !state.waveActive && !state.bonusOffer) {
+  else if (state.autoWaveIn === null && state.status === 'playing' && state.wave >= 1 && state.wave < maxWavesFor(state.mapId, state.mode) && !state.waveActive) {
     state.autoWaveIn = AUTO_WAVE_DELAY;
   }
   return state.autoWave;

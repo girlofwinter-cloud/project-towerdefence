@@ -20,9 +20,9 @@ export function unseenEnemies(state, progress) {
   return out;
 }
 
-// Gespräch mit einer Seite je Typ, oder null (laufende Welle, Spielende, Endlos, Albtraum = Akt II, nichts Neues)
+// Gespräch mit einer Seite je Typ, oder null (laufende Welle, Spielende, Albtraum = Akt II, nichts Neues)
 export function openTalk(state, progress) {
-  if (state.status !== 'playing' || state.waveActive || state.mode === 'endless' || state.mode === 'nightmare') return null;
+  if (state.status !== 'playing' || state.waveActive || state.mode === 'nightmare') return null;
   const pages = unseenEnemies(state, progress);
   if (!pages.length) return null;
   state.talking = true;
@@ -62,9 +62,8 @@ export function saveAlvaOn(storage, on) {
   try { storage?.setItem(ALVA.storageKey, on ? '1' : '0'); } catch { /* Speicher voll oder gesperrt */ }
 }
 
-// Satz am Spielende: { mood, text }, im Endlos-Modus null. Einmal je Spielende aufrufen.
+// Satz am Spielende: { mood, text }. Einmal je Spielende aufrufen.
 export function endLine(state) {
-  if (state.mode === 'endless') return null;
   const won = state.status === 'won';
   const texts = won ? END_TEXTS.sieg : END_TEXTS.niederlage;
   let key = 'albtraum';

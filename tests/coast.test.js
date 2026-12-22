@@ -169,9 +169,8 @@ test('Küstenwache: Landungen: beide Stege je Welle, zeitversetzt, mit Zufall au
   assert.ok(base.every((e) => e.at <= maxAt + 1e-9));
 });
 
-test('Küstenwache: Karten-Flags: nur Testserver-Stand (kein Albtraum, kein Endlos)', () => {
+test('Küstenwache: Karten-Flags: nur Testserver-Stand (kein Albtraum)', () => {
   assert.ok(!M.noNightmare, 'Albtraum Geisterflotte (B-299)');
-  assert.equal(M.noEndless, true);
   assert.equal(M.boatWater, true);
 });
 

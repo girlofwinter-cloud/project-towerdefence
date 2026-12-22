@@ -1890,3 +1890,8 @@ npm test: 1187 grün.
 ## 22.12. Endlos-Tests gelöscht (Mensch: Endlos kommt nicht mehr)
 - Gelöscht: tests/endless/, tests/e2e/endlos/, tests/balance/endless*.test.js, Skript test:endless. Endlos-Spielcode bleibt (noch per Testseite und ?endlos erreichbar).
 - Albtraum-Tests bleiben: Akt II läuft im Code als Modus 'nightmare'.
+
+## 22.12. Endlos-Spielcode entfernt (Mensch: Endlos kommt nicht mehr)
+- Modus 'endless', Bonus-Wahl, Zinsen, Lauf-Speichern (endless-save.js), Rekorde/Abzeichen, ?endlos, toter Endlos-CSS und die Zeile in CLAUDE.md/AGENTS.md entfernt.
+- Unverändert geprüft: alle Wellen, Gegnerwerte und Gold jeder Karte (Normal und Akt II) vorher/nachher identisch. npm test 1302/1302, e2e 227/227.
+- Endlos-Teile aus bestehenden Unit-Tests und tests/balance/sim.js entfernt. Alte Endlos-Einträge in Spielständen werden beim Laden verworfen.
