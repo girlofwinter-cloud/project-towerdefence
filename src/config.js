@@ -999,10 +999,8 @@ export const MAPS = {
     world: 'alte-welt', // gehört nicht zum Lindenreich: kein Kapitel, nicht in WORLD_ROUTE (OLD_WORLD_ROUTE)
     horde: CARAVAN_HORDE, // B-387 (Werte ungetestet)
     newEnemyScale: { wail: 0.5 }, // höchstens ein Klagegeist je Welle wie auf den anderen neuen Karten
-    lanterns: [[4, 10], [6, 4], [8, 7], [11, 8], [13, 3], [18, 10]],
-    lanternRadius: 2,
     flagTiles: [[0, 13]], // Wellenfahne unter dem Eingang ragt über die Kachel ins Feld: nicht bebaubar (Test: flagTilesOf)
-    // B-387: gemalte Szene src/scenes/caravan-scene.js (Boden, Weg, Bauten, Laternenpfosten), Bewegung src/painted-caravan.js;
+    // B-387: gemalte Szene src/scenes/caravan-scene.js (Boden, Weg, Bauten), Bewegung src/painted-caravan.js;
     // die Palette hier ist nur Rückfall
     theme: {
       painted: {
@@ -1023,8 +1021,6 @@ export const MAPS = {
 // die Karawanenrast ist seit B-387 live (MAPS.caravan, erster Ort der Alten Welt).
 // B-386 Karawanenrast (Akt III, grauer Weg): Weg aus docs/design/nacht/2026-12-20/karawanenrast/weg.json. Hindernisse: Oase (9..11,11..12),
 // Karawanenlager, Felsbogen, Obelisk und statt des Sphinxkopfes eine Steinhand (Handfläche unten, Finger nach oben, Daumen rechts).
-// lanterns: Laternen-Positionen am Weg (nur Markierung, Radius lanternRadius Kacheln; Schattenläufer B-385 später), nicht bebaubar.
-export const GREY_LANTERN = { color: '#ffe27a', line: '#6b5a48', dash: [6, 5], width: 2, alpha: 0.9 }; // Laternen auf grauen Teststrecken
 export const DRAFT_MAPS = {
 };
 // B-282: Tunnel. warnTime = Sekunden vor dem Austritt, ab denen der Ausgang den Gegner ankündigt (tunnelExitWarnings).
@@ -1088,7 +1084,7 @@ export const PIRATE_MOTION = {
 };
 // Karawanenrast (B-387, Bauvorlage Karte-Karawanenrast.md, karawanenrast-motion.json): Bewegung über der gemalten Szene
 // (src/painted-caravan.js), nur Optik. Rahmen-px, Zeiten in s, Winkel in Grad; Pivot = Figur-px (Ursprung = Fuß).
-// wedel: Palmen schwingen +-deg; flackern: Feuer skaliert sx/sy; laterne: Lampen pendeln (Aufhängung = Ursprung);
+// wedel: Palmen schwingen +-deg; flackern: Feuer skaliert sx/sy;
 // wimpel: Maßstab x und Scherung; kamel: kopf/schwanz (Teile je Figur) drehen um den Pivot, Kopf hebt sich um dy;
 // glanz, funkeln: Deckkraft (funkeln auch Maßstab); dunst: Versatz dx, Deckkraft, Breite. sand: Sandtreiben (Canvas), zwei
 // Tiefen (Körner), Richtung dir Grad (zeigt nach rechts oben).
@@ -1096,7 +1092,6 @@ export const PIRATE_MOTION = {
 export const CARAVAN_MOTION = {
   wedel: { deg: 1.6, period: 4.2 },
   flackern: { sy: 1.14, sx: 0.9, period: 0.5 },
-  laterne: { deg: 3, period: 3.4 },
   wimpel: { sx: 0.86, skew: 3, period: 1.3, pivot: [0, -22] },
   kamel: {
     kopf: { dy: -0.9, deg: [-1, 1.5], period: 1.1, pivot: { 'kamel-ruht': [18, -20], 'kamel-steht': [20, -35] } },
@@ -1105,7 +1100,6 @@ export const CARAVAN_MOTION = {
   glanz: { alpha: [0.1, 1], period: 3 },
   funkeln: { alpha: [0.25, 1], scale: [0.7, 1.15], period: 2.4 },
   dunst: { dx: 14, alpha: [0.2, 0.55], scaleX: 1.5, period: 8 },
-  lightAlpha: 0.28, // Lichtkreise der Laternen sehr dezent (Mensch 21.12.: störten die Sicht)
   // Sandsturm (Mensch 21.12.): alle period s zieht er ab start s für length s durch (sanft ein und aus, sin²): Nebel haze-fach
   // dichter, Körner dichter, schneller (drift) und mit Schweif, dazu ein warmer Schleier tint (Deckkraft) über dem Bild
   storm: {

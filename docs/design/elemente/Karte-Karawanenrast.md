@@ -1,4 +1,6 @@
 # Karte-Karawanenrast (Akt III, Karte 1): Wüste im Glutabend, gemalte Szene-SVG mit Steinhand, Oase, Lager, Felsbogen, Obelisk und sechs Laternen-Lichtkreisen
+
+> **Nachtrag 22.12. (Mensch):** Die Laternen sind wieder raus (Pfosten, Lampen, Lichtkreise, gesperrte Kacheln). Was unten dazu steht, gilt nicht mehr.
 Fläche: https://claude.ai/artifact/49VaEe5jZ6ovaiLAW22F8b (Boards Main, Probe, A1920, A2560, Handy844, Szene). Backlog: B-386 (Karte), Brief `briefs/akt-3.md`. Variante 1, nur normal (`noNightmare`, `noEndless`). Stand: Entwurf Runde 2 (Glutabend, mehr Hindernisse), wartet auf Freigabe des Menschen.
 
 ## Maße

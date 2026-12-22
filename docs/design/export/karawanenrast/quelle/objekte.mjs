@@ -323,25 +323,3 @@ export function rippen(s, x, y) { // Skelett eines Riesenkrebses: Panzerrest mit
   s.path(`M${x + 44} ${y - 4}Q${x + 64} ${y - 14} ${x + 74} ${y - 6}Q${x + 80} ${y - 1} ${x + 70} ${y + 2}Q${x + 62} ${y - 4} ${x + 52} ${y + 4}Z`, C.cream, { sw: 2.8 });
   s.path(`M${x + 70} ${y + 2}Q${x + 82} ${y + 8} ${x + 72} ${y + 12}Q${x + 64} ${y + 10} ${x + 58} ${y + 8}`, C.cream, { sw: 2.6 });
 }
-// ---------- Laterne (Ampel an Stange): Pfosten in der Szene, Lampe als Figur ----------
-export function laternePfosten(s, cx, cy) {
-  const fx = cx, fy = cy + 12;
-  s.ell(fx + 6, fy + 1, 13, 3.6, C.dune, { op: 0.3 });
-  s.path(`M${fx - 8} ${fy + 1}Q${fx - 9} ${fy - 6} ${fx - 3} ${fy - 6}H${fx + 3}Q${fx + 9} ${fy - 6} ${fx + 8} ${fy + 1}Q${fx} ${fy + 4} ${fx - 8} ${fy + 1}Z`, C.stoneM, { sw: 2.4 });
-  s.path(`M${fx - 2.2} ${fy - 5}V${fy - 46}Q${fx - 2.2} ${fy - 48} ${fx} ${fy - 48}Q${fx + 2.2} ${fy - 48} ${fx + 2.2} ${fy - 46}V${fy - 5}Z`, C.wood, { sw: 2.4 });
-  s.path(`M${fx} ${fy - 46}Q${fx + 4} ${fy - 54} ${fx + 12} ${fy - 53}`, null, { stroke: INK, sw: 5, cap: 'round' });
-  s.path(`M${fx} ${fy - 46}Q${fx + 4} ${fy - 54} ${fx + 12} ${fy - 53}`, null, { stroke: C.woodD, sw: 2.4, cap: 'round' });
-  s.path(`M${fx - 8} ${fy - 30}L${fx} ${fy - 24}L${fx + 8} ${fy - 30}`, null, { stroke: INK, sw: 4.4, cap: 'round' });
-  s.path(`M${fx - 8} ${fy - 30}L${fx} ${fy - 24}L${fx + 8} ${fy - 30}`, null, { stroke: C.woodD, sw: 1.8, cap: 'round' });
-}
-export const LAMP = (cx, cy) => [cx + 12, cy + 12 - 53 + 9]; // Lampenmitte (Aufhängepunkt unten)
-export function lampeSvg() { // Ursprung = Aufhängung oben
-  const s = new S();
-  s.line('M0 0V4', INK, 2.4);
-  s.path('M-6 4H6L9 8V19Q0 24 -9 19V8Z', C.lamp, { sw: 2.6 });
-  s.path('M-6 5H0V21Q-6 20 -8 18V9Z', '#fff9d2', { stroke: null, nostroke: true });
-  s.path('M-7 3Q0 -3 7 3Z', C.woodD, { sw: 2.2 });
-  s.path('M-2 17Q-4 13 0 9Q4 13 2 17Q0 19 -2 17Z', C.flameM, { stroke: null, nostroke: true });
-  s.path('M-0.6 16Q-1.6 13.6 0 11.4Q1.6 13.6 0.6 16Z', C.flameC, { stroke: null, nostroke: true });
-  return s.toString();
-}

@@ -1,4 +1,6 @@
 # Brief: Akt III – Nyktar, der Gott der Nacht (Story, Figuren, neue Gegner)
+
+> **Ersetzt (23.12.)** durch [akt-3-pruefung.md](akt-3-pruefung.md).
 Stand: 20.12.2026 · Status: vorschlag · ergänzt `akt-3.md`, ersetzt die Story-Grundlage von `akt-3-story.md` (PR #469)
 
 ## Kern

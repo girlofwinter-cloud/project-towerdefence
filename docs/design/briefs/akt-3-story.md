@@ -1,4 +1,6 @@
 # Brief: Story Akt III "Die Alte Welt"
+
+> **Ersetzt (23.12.)** durch [akt-3-pruefung.md](akt-3-pruefung.md).
 Stand: 20.12.2026 · Status: Texte zur Freigabe (Entwurf des Orchestrators, neu nach `akt-3-nyktar.md`)
 
 Ergänzt [akt-3.md](akt-3.md) (Welt, Karten, Insel), [akt-3-nyktar.md](akt-3-nyktar.md) (Nyktar, Hermion, neue Gegner) und [story-stimmen.md](story-stimmen.md) (Sprecher). Anrede auf den Tafeln wie in Akt II: du.

@@ -1,0 +1,44 @@
+# Brief: Akt III "Die Prüfung der Götter" (Gegner und Story neu)
+Stand: 23.12.2026 · Status: vorschlag (mit dem Menschen per /grillme geklärt) · ersetzt `akt-3-nyktar.md`, `gegner-akt-3.md` und die Story in `akt-3-story.md`; Karten und Insel aus `akt-3.md` bleiben
+
+## Kern
+Die fünf Götter schicken Sagenwesen, um zu prüfen, ob Ihr ihres Berges würdig seid. · Stimmung: wundersam, nie grausam, nicht auf Witz getrimmt · Warum: Das Schattengefolge gefiel nicht; die Gegner sollen klar erkennbar sein (griechische Mythologie).
+
+## Richtung
+Stil "Gemalt und warm" · Erkennbarkeit zuerst: eigener Umriss je Gegner, auch am Handy (844x390) und in Spielgröße · Versionen: 1
+
+## Figuren
+Alva erklärt jeden neuen Gegner. Hermion bleibt Götterbote, Orogas bleibt freundlich und sitzt am Ende mit an der Tafel. Nyktar entfällt, ebenso ein eigener Endboss.
+
+## Sagenwesen (neu, mit neuen Fähigkeiten)
+Jedes Wesen kommt auf seiner Karte neu dazu und bleibt danach dabei. Fähigkeiten sind Vorschläge.
+
+| Karte | Gott | Neuer Gegner | Fähigkeit |
+|---|---|---|---|
+| Karawanenrast | Pyrrhea | Satyr, Minotaurus | Grundgegner; stürmt nach dem ersten Treffer los |
+| Straße der Riesen | Brontar | Zyklop | hält sehr viel aus |
+| Versunkene Hallen | Chionea | Hydra | heilt sich |
+| Runenhain | Anemor | Harpyie | fliegt |
+| Orakel | Selandra | Medusa | versteinert kurz einen Turm |
+| Götterberg | alle | alle gemischt | Finale |
+
+## Neue Grundgegner (gleiche Werte und Wirkung, anderes Aussehen, nur Akt III)
+| Ersetzt | Neu (Vorschlag, der designer darf anderes vorschlagen) |
+|---|---|
+| Goblin | antiker Krieger |
+| Flitzer | Zentaur oder ein anderes schnelles Wesen |
+| Panzer-Troll | Golem |
+
+## Nicht dazu
+Neue Türme. Zerberus, Skelettkrieger, Talos und Zentaur als eigene Gegner mit Fähigkeit bleiben Ideen. Laternen auf der Karawanenrast (am 23.12. entfernt).
+
+## Erfolg
+- Jeder Gegner ist ohne Erklärung als das Wesen erkennbar.
+- Kleinste Version: Karawanenrast mit den drei Grundgegnern, Satyr und Minotaurus auf dem Testserver.
+
+## Offene Fragen
+- Satyr und der Goblin-Ersatz sind beide Grundgegner ohne Fähigkeit: zusammenlegen oder beide behalten?
+- Werte: Spieltest des Menschen.
+
+## Nächster Schritt
+`/design` in neuer Sitzung: die sechs Sagenwesen und die drei Grundgegner.

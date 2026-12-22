@@ -5,7 +5,6 @@ import * as O from './objekte.mjs';
 const OUT = new URL('../export/', import.meta.url).pathname;
 const VB = [-340, -10, 1580, 680];
 const OBST = JSON.parse(fs.readFileSync(new URL('../caravan.json', import.meta.url))).obstacles;
-const LANT = JSON.parse(fs.readFileSync(new URL('../caravan.json', import.meta.url))).lanterns;
 const s = new S(); const R = rng(2026);
 const PD = pathData();
 const onObst = (x, y, m = 6) => OBST.some(([c, r]) => x > OX + c * T - m && x < OX + c * T + T + m && y > OY + r * T - m && y < OY + r * T + T + m);
@@ -107,31 +106,17 @@ for (let i = 0; i < 90; i++) {
   else { s.ell(x, y, rr(R, 2.2, 3.4), rr(R, 1.4, 2.2), C.sandD, { stroke: C.ink, sw: 1.2, op: 0.9 }); }
 }
 O.felsbogen(s); O.riesenkrug(s); O.haendlerzelt(s); O.treppe(s); O.steinhand(s); O.riesenkrebs(s); O.saeule(s); O.obelisk(s);
-// Laternen: Pfosten an den festgelegten Kacheln
-for (const [c, r] of LANT) { const [x, y] = tc(c, r); O.laternePfosten(s, x, y); }
 // Sterne am oberen rechten Rand (statisch klein; Funkeln = Figuren)
 const SCENE = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${VB.join(' ')}" width="${VB[2]}" height="${VB[3]}">\n${s}\n</svg>\n`;
 fs.writeFileSync(OUT + 'karawanenrast-scene.svg', SCENE);
 console.log('scene', SCENE.length);
 
-// ---- Lichtkreise (separate Ebene): zwei flache Stufen, gestrichelter Rand ----
-const lk = new S();
-const LK = { fill: ['rgba(255,236,150,.20)', 'rgba(255,240,170,.17)'], innerRatio: 0.62, ring: { dash: [7, 6], strokePx: 2.2, color: 'rgba(255,250,222,.95)' }, rimShade: 'rgba(120,52,70,.35)' };
-for (const [c, r] of LANT) {
-  const [x, y] = tc(c, r), R2 = 2 * T;
-  lk.add(`<circle cx="${x}" cy="${y}" r="${R2}" fill="${LK.fill[0]}"/>`);
-  lk.add(`<circle cx="${x}" cy="${y}" r="${f1(R2 * LK.innerRatio)}" fill="${LK.fill[1]}"/>`);
-  lk.add(`<circle cx="${x}" cy="${y}" r="${R2 + 2}" fill="none" stroke="${LK.rimShade}" stroke-width="2" stroke-dasharray="7 6"/>`);
-  lk.add(`<circle cx="${x}" cy="${y}" r="${R2}" fill="none" stroke="${LK.ring.color}" stroke-width="${LK.ring.strokePx}" stroke-dasharray="${LK.ring.dash.join(' ')}"/>`);
-}
-fs.writeFileSync(OUT + 'karawanenrast-lichtkreise.svg', `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${VB.join(' ')}" width="${VB[2]}" height="${VB[3]}">\n${lk}\n</svg>\n`);
 // ---- Figuren ----
 const fig = (name, vb, body) => fs.writeFileSync(`${OUT}figures/${name}.svg`, `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" width="${vb.split(' ')[2]}" height="${vb.split(' ')[3]}">\n${body}\n</svg>\n`);
 fig('palme-a', '-44 -100 88 106', O.palmeSvg(3, 76, 1)); fig('palme-b', '-44 -100 88 106', O.palmeSvg(8, 68, -1)); fig('palme-c', '-44 -100 88 106', O.palmeSvg(5, 56, 1));
 const kr = O.kamelSvg('ruht'), ks = O.kamelSvg('steht');
 fig('kamel-ruht', '-40 -64 90 74', `${kr.statik}<g data-part="schwanz">${kr.schwanz}</g><g data-part="kopf">${kr.kopf}</g>`);
 fig('kamel-steht', '-50 -90 110 100', `${ks.statik}<g data-part="schwanz">${ks.schwanz}</g><g data-part="kopf">${ks.kopf}</g>`);
-fig('laterne-lampe', '-14 -4 28 32', O.lampeSvg());
 { const f = new S(); // Flamme Lagerfeuer
   f.path('M-13 -2Q-17 -20 -4 -30Q-6 -18 2 -24Q2 -36 6 -42Q17 -24 14 -2Q0 4 -13 -2Z', C.flame, { sw: 2.6 });
   f.path('M-7 -1Q-9 -14 -1 -20Q1 -28 4 -30Q11 -16 8 -1Q0 2 -7 -1Z', C.flameM, { stroke: null, nostroke: true });
@@ -148,11 +133,9 @@ const positions = {
   palmen: [['palme-a', 424, 524, 'wedel', 0], ['palme-b', 510, 516, 'wedel', 1.1], ['palme-c', 496, 566, 'wedel', 2.3]],
   kamele: KAMEL_AT.map(([n, x, y, fl]) => [n, x, y, 'kamel', 0, fl]),
   feuer: [['feuer-flamme', FX, FY - 6, 'flackern', 0]],
-  laternen: LANT.map(([c, r], i) => { const [x, y] = tc(c, r); return ['laterne-lampe', x + 12, y + 12 - 53 + 5, 'laterne', i * 0.37]; }),
   wimpel: [['wimpel', 90, 322 - 56 - 8, 'wimpel', 0]],
   wasserglanz: [[444, 522], [478, 520], [462, 534], [490, 526], [436, 530]].map(([x, y], i) => ['wasserglanz', x, y, 'glanz', i * 0.7]),
   sterne: [[905, 12], [948, 34], [990, 8], [1030, 44], [1070, 18], [1110, 52], [930, 66]].map(([x, y], i) => ['stern', x, y, 'funkeln', i * 0.5]),
   dunst: [[260, 300], [640, 250], [820, 420], [180, 460]].map(([x, y], i) => ['dunst-flimmern', x, y, 'dunst', i * 1.3]),
 };
 fs.writeFileSync(OUT + 'karawanenrast-positions.json', JSON.stringify(positions, null, 1));
-fs.writeFileSync(OUT + 'lichtkreis-werte.json', JSON.stringify(LK, null, 1));

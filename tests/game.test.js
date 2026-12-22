@@ -5379,27 +5379,22 @@ test('B-336: Die geplante Welle zählt erst, wenn ihre Gegner tatsächlich aufta
   assert.equal(encounters[0], first.type);
 });
 
-test('Karawanenrast (B-386, live seit B-387): in MAPS, Hindernisse und Laternen nicht auf dem Weg, Weg zusammenhängend', async () => {
+test('Karawanenrast (B-386, live seit B-387): in MAPS, Hindernisse nicht auf dem Weg, Weg zusammenhängend', async () => {
   const { MAPS } = await import('../src/config.js');
   const def = MAPS.caravan;
   {
     const s = createGame({ mapId: 'caravan' });
     assert.equal(s.mapId, 'caravan');
-    assert.ok(def.lanterns.length >= 4 && def.lanterns.length <= 6);
     const hand = def.obstacles.filter(([c, r]) => c >= 13 && c <= 16 && r >= 6 && r <= 9);
     assert.ok(hand.length >= 12 && hand.length <= 16, 'Steinhand mit Unterarm 12 bis 16 Kacheln (Entwurf Runde 2, Mensch 20.12.)');
     // Weg: aufeinanderfolgende Kacheln grenzen aneinander (Wegpunkte achsparallel)
     const wp = def.waypoints;
     assert.ok(wp.every((p, i) => i === 0 || p[0] === wp[i - 1][0] || p[1] === wp[i - 1][1]));
-    const all = [...s.obstacles, ...s.lanterns];
+    const all = [...s.obstacles];
     assert.equal(new Set(all).size, all.length, 'keine Kachel doppelt');
     for (const k of all) {
       assert.ok(!s.blocked.has(k), `${k} nicht auf dem Weg`);
       assert.equal(canBuild(s, ...k.split(',').map(Number)).ok, false, k);
-    }
-    for (const [c, r] of def.lanterns) {
-      const near = [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dc, dr]) => s.blocked.has(`${c + dc},${r + dr}`));
-      assert.ok(near, `Laterne ${c},${r} direkt am Weg`);
     }
     let free = 0;
     for (let c = 0; c < 20; c++) for (let r = 0; r < 14; r++) if (canBuild(s, c, r).ok) free++;

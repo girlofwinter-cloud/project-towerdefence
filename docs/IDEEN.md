@@ -712,3 +712,12 @@ Fläche mit vier Stilen für dieselbe Szene (Wiese, Welle 8): https://claude.ai/
   - Kommt einmal nach den Vulkan-Tafeln von Akt II, auch nachträglich bei fertigen Spielständen; überspringbar und wieder ansehbar
   - Endet auf der Insel der Alten Welt mit der Karawanenrast als nächstem Ziel
   - Lesbar auf Desktop und Handy quer
+
+### B-396: Akt III "Die Prüfung der Götter": Sagenwesen und neue Grundgegner
+- Status: vorschlag
+- Aufwand: L
+- Spaß: hoch
+- Idee: Satyr, Minotaurus, Zyklop, Hydra, Harpyie, Medusa mit je eigener Fähigkeit, dazu Ersatz-Aussehen für Goblin, Flitzer und Panzer-Troll in Akt III. Ersetzt B-384/B-385. Brief: `docs/design/briefs/akt-3-pruefung.md`.
+- Akzeptanzkriterien:
+  - Jeder Gegner ist auch am Handy als das Wesen erkennbar
+  - Karawanenrast mit den neuen Gegnern zuerst nur auf dem Testserver

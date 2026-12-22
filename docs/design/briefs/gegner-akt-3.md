@@ -1,4 +1,6 @@
 # Brief: Neue Gegner Akt III (Nyktars Gefolge)
+
+> **Ersetzt (23.12.)** durch [akt-3-pruefung.md](akt-3-pruefung.md).
 Stand: 20.12.2026 · Status: vorschlag · baut auf `akt-3-nyktar.md` (PR #470) auf
 
 ## Kern

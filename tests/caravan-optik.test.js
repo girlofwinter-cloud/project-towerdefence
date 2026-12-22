@@ -1,10 +1,10 @@
-// B-387: Karawanenrast, gemalte Karte (Szene, Lichtkreise, Figuren, Bewegung). Nur Optik: Daten, Lage, Zeichnen auf Mock-Canvas.
+// B-387: Karawanenrast, gemalte Karte (Szene, Figuren, Bewegung). Nur Optik: Daten, Lage, Zeichnen auf Mock-Canvas.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { MAPS, TILE, FRAME_MARGIN } from '../src/config.js';
+import { MAPS } from '../src/config.js';
 import { createGame } from '../src/game.js';
 import { parseFigure } from '../src/svg-figure.js';
-import { CARAVAN_SCENE, CARAVAN_LIGHT, CARAVAN_FIGURES, CARAVAN_POSITIONS } from '../src/scenes/caravan-scene.js';
+import { CARAVAN_SCENE, CARAVAN_FIGURES, CARAVAN_POSITIONS } from '../src/scenes/caravan-scene.js';
 import { caravanPose, drawCaravanMotion } from '../src/painted-caravan.js';
 import { sceneElements, sceneFor } from '../src/painted-pirates.js';
 import { buildPaintedScene, flagTilesOf } from '../src/render-painted.js';
@@ -21,23 +21,13 @@ test('B-387 Szene liest ohne NaN, mindestens 800 Elemente, Boden zuerst, als Sze
   assert.equal(sceneElements('caravan').length, els.length);
 });
 
-test('B-387 sechs Lichtkreise liegen auf den Laternenkacheln, Radius 80 (2 Kacheln)', () => {
-  const circles = [...CARAVAN_LIGHT.matchAll(/<circle cx="([\d.]+)" cy="([\d.]+)" r="80"/g)].map((m) => [+m[1], +m[2]]);
-  const want = MAPS.caravan.lanterns.map(([c, r]) => [FRAME_MARGIN + (c + 0.5) * TILE, FRAME_MARGIN + (r + 0.5) * TILE]);
-  assert.equal(MAPS.caravan.lanternRadius * TILE, 80);
-  const key = (a) => a.map(String).sort();
-  assert.deepEqual(key([...new Set(circles.map(String))].map((s) => s.split(',').map(Number))), key(want));
-  assert.ok(parseFigure(CARAVAN_LIGHT).all.length >= 24);
-});
-
 test('B-387 Figuren: alle Positionen kennen ihre Figur und liegen im Rahmen -340..1240 x -10..670', () => {
-  assert.equal(Object.keys(CARAVAN_FIGURES).length, 11);
+  assert.equal(Object.keys(CARAVAN_FIGURES).length, 10);
   for (const [name, x, y, klass] of CARAVAN_POSITIONS) {
     assert.ok(CARAVAN_FIGURES[name], name);
     assert.ok(x >= -340 && x <= 1240 && y >= -10 && y <= 670, `${name} ${x},${y}`);
     assert.ok(caravanPose(klass, 0.3), klass === 'funkeln' || klass === 'dunst' ? klass : `${name}: Klasse ${klass}`);
   }
-  assert.equal(CARAVAN_POSITIONS.filter((p) => p[3] === 'laterne').length, 6);
   for (const k of ['palme-a', 'kamel-ruht', 'kamel-steht']) assert.ok(parseFigure(CARAVAN_FIGURES[k]).all.length > 0, k);
   assert.deepEqual(parseFigure(CARAVAN_FIGURES['kamel-ruht']).groups.map((g) => g.name).sort(), ['kopf', 'main', 'schwanz']);
 });
@@ -49,7 +39,6 @@ test('B-387 Bewegung: Grundstellung bei reduced motion, Sterne und Dunst aus, Pe
   assert.equal(caravanPose('glanz', 1, true).alpha, 1);
   for (let t = 0; t < 9; t += 0.37) {
     assert.ok(Math.abs(caravanPose('wedel', t).rot) <= 1.6 + 1e-9);
-    assert.ok(Math.abs(caravanPose('laterne', t).rot) <= 3 + 1e-9);
     const f = caravanPose('flackern', t);
     assert.ok(f.sy >= 1 - 1e-9 && f.sy <= 1.14 + 1e-9 && f.sx >= 0.9 - 1e-9);
     const g = caravanPose('glanz', t).alpha;
