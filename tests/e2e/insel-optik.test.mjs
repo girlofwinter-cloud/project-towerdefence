@@ -64,16 +64,10 @@ test('B-381b Weiterspielen: ein Klick startet das nächste Ziel, Ton/Hilfe/Vollb
   await ctx.close();
 });
 
-test('B-381b alles geschafft: "Sterne sammeln" bei fehlenden Sternen, "Karte wählen" bei vollen Sternen, jeweils ohne Fehler', async () => {
+test('B-381b alles geschafft: "Karte wählen", auch bei alten Ständen mit weniger Sternen', async () => {
   const mk = (iceStars) => ({ maps: Object.fromEntries(MAP_ORDER.filter((id) => route.includes(id)).map((id) => [id, { bestWave: MAX_WAVES, stars: id === 'ice' ? iceStars : 3 }])), actTwoSeen: true, tutorialDone: true });
-  let r = await open({ width: 844, height: 390 }, mk(1));
-  assert.equal(await r.page.locator('.world-continue').textContent(), 'Sterne sammeln');
-  assert.equal(await r.page.locator('.wp-ring.collect').count(), 1);
-  assert.deepEqual(r.errors, []);
-  await r.ctx.close();
-  r = await open({ width: 844, height: 390 }, mk(3));
+  const r = await open({ width: 844, height: 390 }, mk(1));
   assert.equal(await r.page.locator('.world-continue').textContent(), 'Karte wählen');
-  assert.equal(await r.page.locator('.wp-ring.collect').count(), 0);
   await r.page.getByRole('button', { name: 'Karte wählen', exact: true }).click();
   await r.page.locator('#world-card .book-play').waitFor();
   assert.equal(await r.page.evaluate(() => document.activeElement?.classList.contains('book-play')), true);

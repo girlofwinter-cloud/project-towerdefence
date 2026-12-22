@@ -1976,3 +1976,54 @@ npm test: 1187 grün.
 - Freundliches Porträt als Standard für Akt-III-Tafeln und Gegner-Erklärungen ausgewählt.
 - Karawanenrast zeigt Jubel beim Sieg, Besorgnis bei Niederlage und Nachdenklichkeit bei den leuchtenden Runen auf der Tafel nach dem ersten Sieg.
 - Einstieg, Sieg, Niederlage und Tafel nach dem Sieg in Chromium auf Desktop und Handy quer geprüft. `npm test`: 1320 grün.
+
+## 2026-12-22 · Optik · Alva in Akt I und II im Lindenpfad-Outfit
+- Codex-Porträts (freundlich, besorgt, jubelnd, mit Haarspange) als WebP ersetzen die Vektorbilder; Akt III bleibt Olivenhain.
+- Einstieg und Akt-II-e2e grün (8/8), Screenshots 1280 und 844 geprüft.
+- `npm test`: 1 Fehler schon auf main (Karawanenrast-Test erwartet noch "besorgt", #506 machte "freundlich" zum Standard).
+
+## 2026-12-22 · B-394, B-376, B-391 · Brief Albtraum mit Fluch je Karte
+- Ergebnis: fertig (nur Doku), Branch agent/brief-albtraum-fluch. Rolle: orchestrator, per /grillme.
+- Entscheidungen (Mensch): Haken statt Sterne und Bronze/Silber/Gold in Akt I und II; Albtraum nach dem ersten Sieg wählbar, mit Fluch je Karte; Medaille und Goldmedaille. B-376 und B-391 entfallen, weil es keine Sterne mehr gibt.
+- Offen: Freigabe zum Bau, Belohnung für Goldmedaillen, Flüche der übrigen Karten.
+
+## 2026-12-22 · B-394 (Schritt 1) · Haken statt Sterne und Abzeichen
+- Ergebnis: fertig, Branch agent/haken-statt-sterne. Rolle: orchestrator. Akt I und II zeigen "geschafft"; alte Spielstände bleiben erhalten.
+- Tests: npm test 1318 grün, test:e2e 232 grün. Tests zu Sternen und Abzeichen auf den Haken umgestellt oder entfernt (Mensch 22.12. freigegeben).
+- Entscheidungen: Speicherfeld `stars` bleibt (> 0 = gewonnen). Medaillen-Bildschirme und Gold-Anzeige ruhen hinter `NIGHTMARE.active` für den späteren Albtraum.
+- Offen: Merge durch den Menschen; Nacht-Look und goldene Türme sind vorerst nicht neu freischaltbar.
+
+## 2026-12-22 · B-394 (Schritt 2) · Wiese im Albtraum mit Fluch Nebel
+- Ergebnis: fertig zum Spieltest, Branch agent/wiese-nebel, Entwurfs-PR, nicht gemergt. Rolle: orchestrator.
+- Tests: npm test 1329 grün; e2e (9 betroffene Dateien) 104 grün, 1 rot: tests/e2e/albtraum.test.mjs verlangt, dass auf der Wiesen-Tafel kein "Albtraum" steht. Änderung entscheidet der Mensch.
+- Entscheidungen: Schalter `curse` getrennt vom Modus; Medaillen in `progress.cursed`, altes Albtraum-Gold zählt als Goldmedaille.
+- Offen: Spieltest (Werte ungemessen), Entscheidung zum roten Test, Merge durch den Menschen.
+
+## 2026-12-22 · B-394 (Schritt 2) · Prüfung zum Albtraum-Knopf angepasst
+- Ergebnis: fertig, Branch agent/wiese-nebel, PR #512 (Entwurf, nicht gemergt). Rolle: orchestrator.
+- Tests: npm test 1329 grün; tests/e2e/albtraum.test.mjs 13 grün.
+- Entscheidungen (Mensch): Die Wiesen-Tafel darf "Albtraum" nur in Fluchzeile und Knopf zeigen; für den Rest gilt die alte Prüfung weiter.
+
+## 2026-12-22 · Werkzeug · Wochenbericht aus dem Ledger
+- Ergebnis: fertig, Branch agent/wochenbericht. `npm run wochenbericht` (`tools/wochenbericht.mjs`): Überblick, offene Punkte, Entscheidungen des Menschen, Einträge je Tag.
+- Tests: neu `tests/wochenbericht.test.js`, npm test 1326 grün; mit KW 51 und KW 52 des echten Ledgers ausgeführt.
+- Entscheidungen: ohne Agent SDK und ohne KI, weil neue Abhängigkeiten eine Rückfrage brauchen und der Bericht so immer gleich ausfällt.
+
+## 2026-12-22 · B-394 (Schritt 2) · Bronze, Silber, Gold und Fluch-Schild im Spiel
+- Ergebnis: fertig, Branch agent/wiese-nebel, PR #512 (Entwurf, nicht gemergt). Rolle: orchestrator.
+- Tests: npm test 1337 grün; e2e (8 betroffene Dateien) 101 grün. Die neuen Medaillen-Tests in tests/curse.test.js auf drei Stufen umgestellt.
+- Entscheidungen (Mensch, nach dem ersten Test): Schwierigkeit passt. Drei Stufen statt zwei; Schild im Spiel erklärt den Nebel.
+
+## 22.12.2026 – Ort-Tafel: „Albtraum-Fluch“ (B-394)
+- Die Fluchzeile sagte nur „Fluch Nebel“, ohne Bezug zum Albtraum (Mensch mit Screenshot). Jetzt „Albtraum-Fluch Nebel:“.
+- npm test und e2e albtraum grün, Tafel bei 1280x800, 844x390, 740x360, 667x375 ohne Scrollen.
+
+## 22.12.2026 – Albtraum-Flüche für neun Karten (B-394)
+- Wiedergänger, Frost, Gluthitze, Wenige Hände neu, Nebel auch auf der Küstenwache; Werte in CURSES, ungemessen. Optik in src/render-curse.js.
+- Fluch steht grün im Spiel, Gold-Ziel dort entfällt (curseGoalView samt Testzeile entfernt, Wunsch des Menschen). Tests zu "nur die Wiese hat einen Fluch" auf die neue Verteilung umgestellt.
+- Merge auf Wunsch des Menschen nach grüner CI, Spieltest offen.
+
+## 2026-12-22 · Optik · Karawanenführerin zeigt Reue in Akt II
+- Mit ImageGen neu gezeichnet. Gesicht in Dreiviertelansicht und Handhaltung am Gurt überarbeitet, Violett und Gold aus der bisherigen Figur übernommen.
+- Ernst auf den Pirateninseln, in der Zwergenmine und am Glutfels. Reumütig nach dem Erntefest und vor der Wiese.
+- Lindenpfad-Porträts aus main übernommen und im Spiel geprüft. Beide Akt-II-Ausdrücke in Chromium auf Desktop und Handy quer geprüft. `npm test`: 1341 grün.

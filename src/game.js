@@ -1,7 +1,7 @@
 // Spiel-Logik: kompletter Zustand + update(). Kein DOM, kein Canvas -> in Node testbar.
 import {
   TILE, COLS, ROWS, START_GOLD, START_LIVES, maxWavesFor, SELL_RATIO, MAX_LEVEL, MAX_SUBSTEP, TARGET_MODES,
-  MAPS, DEFAULT_MAP_ID, LANE_ASYNC, BOAT_CANNON_BONUS, TOWER_TYPES, ABILITIES, WIDTH, HEIGHT, ENEMY_TYPES, LAVA, FX_STYLE, AUTO_WAVE_DELAY, earlyStartBonus, PLAIN_BOSS_WAVES, FORMATION, TUTORIAL, waveFor, hordeSupply, waveBonus, hpScale, nightmareHpFactor, lightHpFactor, meteorDamage, isBoss,
+  MAPS, DEFAULT_MAP_ID, LANE_ASYNC, BOAT_CANNON_BONUS, TOWER_TYPES, ABILITIES, WIDTH, HEIGHT, ENEMY_TYPES, LAVA, FX_STYLE, AUTO_WAVE_DELAY, earlyStartBonus, PLAIN_BOSS_WAVES, FORMATION, TUTORIAL, waveFor, hordeSupply, waveBonus, hpScale, nightmareHpFactor, lightHpFactor, meteorDamage, isBoss, CURSES,
 } from './config.js';
 import { buildPath, pointAt, pathTiles, distanceAt, visiblePathTiles, tunnelSpans } from './path.js';
 import { TUNNEL } from './config.js'; // B-282: Tunnel (Bergwerk)
@@ -58,18 +58,40 @@ function waveMods(state) {
   return w;
 }
 
-export function createGame({ mapId, mode, seed, ...overrides } = {}) {
+// B-394: Fluch der Karte (Id in CURSES) oder null
+export const curseOf = (mapId) => (Object.hasOwn(MAPS, mapId) ? MAPS[mapId].curse ?? null : null);
+// B-394: Fluch-Werte auf die Modifikatoren legen (Reichweite, Leben der Gegner und der Burg)
+function curseModifiers(curse, mods) {
+  const { towerRange = 1, enemyHp, lives, overheat } = CURSES[curse];
+  return { ...mods, towerRange, enemyHp: (mods.enemyHp ?? 1) * enemyHp, maxLives: lives, ...(overheat && { overheat }) };
+}
+
+// B-394: höchste im Albtraum noch erreichbare Medaille (1 Bronze, 2 Silber, 3 Gold). Ein verlorenes Leben kostet
+// Silber (Reparatur heilt das nicht weg), eine eingesetzte Fähigkeit kostet Gold.
+export function curseReachable(state) {
+  if (state.track?.livesLost > 0) return 1;
+  return Object.values(state.abilities || {}).some((a) => a.uses) ? 2 : 3;
+}
+export function curseMedalFor(state) {
+  return state.curse && state.status === 'won' ? curseReachable(state) : 0;
+}
+
+// curse: true startet den Albtraum mit Fluch (B-394), nur auf Karten mit MAPS[id].curse
+export function createGame({ mapId, mode, seed, curse: cursed, ...overrides } = {}) {
   const id = Object.hasOwn(MAPS, mapId) ? mapId : DEFAULT_MAP_ID;
   const nightmare = mode === 'nightmare';
   const surcharge = nightmare && NIGHTMARE.active; // B-394
+  const curse = cursed ? curseOf(id) : null;
+  const modifiers = { ...mapModifiers(id), ...modeModifiers(mode, id) };
   const waypoints = MAPS[id].waypoints;
   const extraPaths = MAPS[id].extraPaths || [];
   const state = {
     mapId: id,
     mode: nightmare ? 'nightmare' : 'normal', // B-182
-    modifiers: { ...mapModifiers(id), ...modeModifiers(mode, id) },
+    curse, // B-394: null oder Id in CURSES
+    modifiers: curse ? curseModifiers(curse, modifiers) : modifiers,
     gold: surcharge ? Math.round(START_GOLD * NIGHTMARE.goldFactor) : START_GOLD,
-    lives: surcharge ? NIGHTMARE.lives : START_LIVES,
+    lives: curse ? CURSES[curse].lives : surcharge ? NIGHTMARE.lives : START_LIVES,
     wave: 0,
     waveActive: false,
     waveTime: 0,
@@ -259,6 +281,11 @@ export function tunnelExitWarnings(state) {
 
 // ---------- Türme ----------
 
+// Reichweite (Kacheln) eines neu gebauten Turms, für die Bau-Vorschau (B-394: Fluch Nebel)
+export function buildRange(type, modifiers) {
+  return TOWER_TYPES[type].range * (modifiers?.towerRange ?? 1);
+}
+
 export function towerStats(tower, modifiers) {
   const base = TOWER_TYPES[tower.type];
   const lvl = tower.level - 1;
@@ -275,9 +302,9 @@ export function towerStats(tower, modifiers) {
     ...(master?.chainCount ? { chainCount: master.chainCount, chainRange: master.chainRange } : {}), // B-362 Kettenblitz
     ...(master?.splash ? { splash: master.splash } : {}), // B-362 Belagerungskanone
     damage: base.damage * levelFactor * dmgMod * (master?.damageFactor ?? 1),
-    range: base.range * Math.pow(1.1, lvl),
+    range: base.range * Math.pow(1.1, lvl) * (modifiers?.towerRange ?? 1), // B-394: Fluch Nebel
     // B-030: überhitzter Turm (neben Lava) schießt langsamer
-    rate: base.rate * Math.pow(0.92, lvl) * (tower.overheated ? LAVA.overheat : 1),
+    rate: base.rate * Math.pow(0.92, lvl) * (tower.overheated ? modifiers?.overheat ?? LAVA.overheat : 1),
   };
 }
 
@@ -329,6 +356,8 @@ export function canBuild(state, col, row) {
   if (state.gravel && state.gravel.has(`${col},${row}`)) return { ok: false, reason: 'Im Kiesbett kann nicht gebaut werden' };
   if (state.flagTiles && state.flagTiles.has(`${col},${row}`)) return { ok: false, reason: 'Hier steht die Fahne' };
   if (towerAt(state, col, row)) return { ok: false, reason: 'Hier steht schon ein Turm' };
+  const max = CURSES[state.curse]?.maxTowers; // B-394: Fluch Wenige Hände
+  if (max && state.towers.length >= max) return { ok: false, reason: `${CURSES[state.curse].name}: höchstens ${max} Türme` };
   return { ok: true };
 }
 
@@ -357,10 +386,20 @@ export function buildTower(state, type, col, row) {
     overheated: nearLava(state.lava, col, row), // B-030: neben Lava, Feuerintervall mal LAVA.overheat
   };
   state.towers.push(tower);
+  refreshHeat(state);
   // B-183: gebaute Turmtypen über das ganze Spiel merken (auch später verkaufte)
   state.track ??= { towerTypes: [], sells: 0 };
   if (!state.track.towerTypes.includes(type)) state.track.towerTypes.push(type);
   return { ok: true, tower };
+}
+
+// B-394 Fluch Gluthitze: Türme mit Nachbarturm (8 Felder ringsum) überhitzen; Lava (B-030) gilt weiter, nichts stapelt
+function refreshHeat(state) {
+  if (!CURSES[state.curse]?.overheat) return;
+  for (const t of state.towers) {
+    t.overheated = nearLava(state.lava, t.col, t.row)
+      || state.towers.some((o) => o !== t && Math.abs(o.col - t.col) <= 1 && Math.abs(o.row - t.row) <= 1);
+  }
 }
 
 // branch (B-362): 'a' oder 'b', nur beim Aufrüsten auf Stufe 3 eines Turms mit Verzweigung; ohne Angabe Pfad A.
@@ -395,6 +434,7 @@ export function sellTower(state, id) {
   const idx = state.towers.findIndex((t) => t.id === id);
   if (idx === -1) return { ok: false, reason: 'Turm nicht gefunden' };
   const [tower] = state.towers.splice(idx, 1);
+  refreshHeat(state);
   const value = sellValue(tower);
   state.gold += value;
   // B-183: Verkäufe zählen (Gold-Bedingung "ohne Verkaufen")
@@ -708,11 +748,57 @@ export function update(state, dt) {
   wardStep(state);
   summonStep(state);
   wailStep(state);
+  curseStep(state, dt);
   groundsStep(state, dt);
   towersStep(state, dt);
   projectilesStep(state, dt);
   effectsStep(state, dt);
   waveEndCheck(state);
+}
+
+// B-394: Flüche mit eigenem Takt. Frost: reihum friert ein Turm ein (nutzt die Lähmung aus B-214, frosted nur für die
+// Darstellung). Wiedergänger: Gefallene stehen nach delay Sekunden wieder auf.
+function curseStep(state, dt) {
+  const curse = CURSES[state.curse];
+  if (!curse) return;
+  if (curse.interval) {
+    for (const t of state.towers) if (t.frosted && !(t.stunned > 0)) t.frosted = false;
+    if (state.waveActive && state.towers.length) {
+      state.frostIn = (state.frostIn ?? curse.interval) - dt;
+      if (state.frostIn <= 1e-9) {
+        state.frostIn += curse.interval;
+        // Türme stehen in Baureihenfolge (ids steigen): der nächste nach dem zuletzt eingefrorenen, sonst der erste
+        const t = state.towers.find((o) => o.id > (state.frostLast ?? 0)) ?? state.towers[0];
+        state.frostLast = t.id;
+        t.stunned = Math.max(t.stunned || 0, curse.duration);
+        t.stunMax = Math.max(t.stunned, curse.duration);
+        t.frosted = true;
+      }
+    }
+  }
+  if (!state.risers?.length) return;
+  const due = state.risers.filter((r) => r.at <= state.time);
+  if (!due.length) return;
+  state.risers = state.risers.filter((r) => r.at > state.time);
+  for (const r of due) riseAgain(state, r, curse.hpShare);
+}
+
+// Wiederkehr als frischer Gegner (ohne Gift, Frost, Schale, Schild, Elite) an der Todesstelle
+function riseAgain(state, { e }, hpShare) {
+  const s = spawnEnemy(state, e.type, e.wave, e.lane);
+  s.maxHp = e.maxHp;
+  s.hp = Math.max(1, Math.round(e.maxHp * hpShare));
+  s.speed = e.speed;
+  s.dist = e.dist;
+  s.x = e.x;
+  s.y = e.y;
+  if (s.shell) s.shell = 0;
+  s.risen = true;
+  s.summoned = true; // nicht aus der Spawn-Liste
+  if (s.type === 'digger') s.dug = true;
+  s.riseAt = state.time; // steigt aus dem Boden (nur Darstellung)
+  s.riseIdx = 0;
+  updateHidden(state, s);
 }
 
 // Zwischen den Wellen laden Fähigkeiten nicht weiter (sonst Auto-Start aus = Abklingzeit gratis abwarten).
@@ -1705,6 +1791,9 @@ function removeDead(state) {
   for (const e of state.enemies) {
     if (e.hp > 0) {
       alive.push(e);
+    } else if (CURSES[state.curse]?.hpShare && !e.risen && !isBoss(e)) {
+      // B-394 Wiedergänger: erster Tod ohne Gold, der Gegner steht gleich noch einmal auf
+      (state.risers ??= []).push({ e, at: state.time + CURSES[state.curse].delay });
     } else {
       state.gold += e.reward;
       state.kills += 1;
@@ -1734,7 +1823,7 @@ function paySupply(state) {
 }
 
 function waveEndCheck(state) {
-  if (!state.waveActive || state.spawnQueue.length || state.enemies.length) return;
+  if (!state.waveActive || state.spawnQueue.length || state.enemies.length || state.risers?.length) return;
   if (state.graveyards && state.graveyards.some((g) => g.queue.length)) return; // B-210: Trupp noch unterwegs
   state.waveActive = false;
   state.gold += waveBonus(state.wave);

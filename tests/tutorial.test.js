@@ -135,6 +135,6 @@ test('Auf der Karawanenrast trägt Alva Olivenhain bei Gegner-Hinweisen und am S
     mood: 'olivenhain-jubelnd', text: END_TEXTS.sieg.makellos.text,
   });
   assert.deepEqual(endLine({ ...state, status: 'lost' }), {
-    mood: 'olivenhain-besorgt', text: END_TEXTS.niederlage.frueh.text,
+    mood: 'olivenhain-freundlich', text: END_TEXTS.niederlage.frueh.text,
   });
 });

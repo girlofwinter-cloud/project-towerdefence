@@ -1,18 +1,18 @@
 // Startbildschirm mit Kartenkarten und Spielende-Plakette (Stil 1, C5).
-// Reine Funktionen (mapCards, endView, starSvg) sind in Node testbar; mountStartScreen braucht das DOM
+// Reine Funktionen (mapCards, endView, doneSvg) sind in Node testbar; mountStartScreen braucht das DOM
 // und wird nur von main.js aufgerufen. Fortschritt wird hier nur gelesen, nie gespeichert.
-import { OLD_WORLD_ISLAND, WORLD_LEVELS, WORLD_INSEL, WORLDS_ATLAS, SITE_STATES, MAPS, MAX_WAVES, maxWavesFor, STAR_LIVES_SHARE, START_LIVES, VIEW_WIDTH, VIEW_HEIGHT, FRAME_MARGIN, XMAS_PROMO, BADGE_TIERS, GOLD_CONDITIONS, COSMETICS, TOWER_TYPES, DAILY_REWARDS, DAILY_BADGE_NAMES, PENNANT_COLORS } from './config.js';
+import { OLD_WORLD_ISLAND, WORLD_LEVELS, WORLD_INSEL, WORLDS_ATLAS, MAPS, MAX_WAVES, maxWavesFor, VIEW_WIDTH, VIEW_HEIGHT, FRAME_MARGIN, XMAS_PROMO, BADGE_TIERS, GOLD_CONDITIONS, COSMETICS, TOWER_TYPES, DAILY_REWARDS, DAILY_BADGE_NAMES, PENNANT_COLORS, CURSES, CURSE_MEDALS } from './config.js';
 import { skinSet } from './skins.js';
 import { xmasPromoState, xmasDefsHtml, xmasShelfHtml, xmasPillHtml, xmasRibbonHtml, xmasRowLabel, XMAS_MEDAL_SVG } from './xmas-promo.js'; // B-306
 import { NM_WOOD_OF_MAP } from './nm-wood.js';
-import { MAP_ORDER, NIGHTMARE_MAP_ORDER, mapProgress, bookIndexOf, isMapOpen, canEnterActTwo, isNightmareUnlocked, nightmareProgress, badgeCount, BADGE_MAX } from './progress.js';
-import { isGoldTowersUnlocked, isNightUnlocked, goldMapsProgress, nightLookChosen, goldTowersChosen, setNightLook, setGoldTowers, isDailyRewardUnlocked, dailyRewardChosen, setDailyReward, pennantColor, setPennantColor } from './cosmetics.js';
+import { MAP_ORDER, NIGHTMARE_MAP_ORDER, mapProgress, bookIndexOf, isMapOpen, canEnterActTwo, isNightmareUnlocked, nightmareProgress, curseOffered, curseMedal } from './progress.js';
+import { isGoldTowersUnlocked, isNightUnlocked, nightLookChosen, goldTowersChosen, setNightLook, setGoldTowers, isDailyRewardUnlocked, dailyRewardChosen, setDailyReward, pennantColor, setPennantColor } from './cosmetics.js';
 import { badgeSvg, dailyBadgeSvg, HORN_L, HORN_R, FACE, EYE_L, EYE_R } from './badge-art.js';
 import { createGame } from './game.js';
 import { drawTowerFigure, towerFootY } from './render-towers.js';
 import { buildPaintedSvg, rasterizePainted, paletteFor } from './render-painted.js';
 import { rasterizeSceneThumb, sceneGround, sceneFor } from './painted-pirates.js'; // B-289: Karten mit fertiger Szene-SVG
-import { worldView, worldBadges, worldLayout, placeBox, cardPosition, centeredCard, cardView, continueTarget } from './world-view.js'; // B-311c
+import { worldView, worldLayout, placeBox, cardPosition, centeredCard, cardView, continueTarget } from './world-view.js'; // B-311c
 import { drawWorldBase, drawWorldFx, drawWorldFrame } from './render-world.js';
 import { INSEL_SCHILD, INSEL_SCHILD_BOX } from './scenes/insel-art.js';
 import { mountWorldsAtlas } from './render-worlds.js';
@@ -22,13 +22,11 @@ import { WORLD_ACT1_TITLE, WORLD_ACT2_TITLE, WORLD_STORY_ACT2 } from './world-st
 import { mountTutorialView, preloadFigures } from './tutorial-view.js'; // B-311d: Alvas Sprachbox
 import { beforeStory, dueStory, turnStory, readStory, nextStoryPage, storyLine } from './story-talk.js';
 
-export const STAR_COUNT = STAR_LIVES_SHARE.length;
-
 // Wert einer Option der Kartenauswahl im Band: 'meadow' (Normal) bzw. 'meadow:nightmare' (Albtraum).
-export const mapSelectValue = (mapId, mode = 'normal') => (mode === 'nightmare' ? `${mapId}:nightmare` : mapId);
+export const mapSelectValue = (mapId, mode = 'normal', curse = false) => `${mapId}${mode === 'nightmare' ? ':nightmare' : ''}${curse ? ':curse' : ''}`;
 export function parseMapSelectValue(value) {
-  const [mapId, m] = String(value).split(':');
-  return { mapId, mode: m === 'nightmare' ? 'nightmare' : 'normal' };
+  const [mapId, ...flags] = String(value).split(':');
+  return { mapId, mode: flags.includes('nightmare') ? 'nightmare' : 'normal', ...(flags.includes('curse') && { curse: true }) };
 }
 // Optionen der Kartenauswahl im Band. testMode: zusätzlich je Karte eine Albtraum-Variante.
 export function mapSelectOptions({ testMode = false } = {}) {
@@ -37,11 +35,16 @@ export function mapSelectOptions({ testMode = false } = {}) {
   if (testMode) for (const mapId of NIGHTMARE_MAP_ORDER) opts.push({ value: mapSelectValue(mapId, 'nightmare'), mapId, mode: 'nightmare' });
   return opts;
 }
+// B-394: Testseite: zusätzlich Albtraum mit Fluch je Karte mit Fluch, mit dem Aussehen beider Akte
+export function curseSelectOptions() {
+  return Object.keys(MAPS).filter((id) => MAPS[id].curse).flatMap((mapId) =>
+    ['normal', 'nightmare'].map((mode) => ({ value: mapSelectValue(mapId, mode, true), mapId, mode, curse: true })));
+}
 
-export const chapterNeed = (bookIndex) => `Hol in Kapitel ${bookIndex} auf jeder Karte einen Stern`;
+export const chapterNeed = (bookIndex) => `Hol in Kapitel ${bookIndex} auf jeder Karte einen Sieg`;
 
 // Daten je Kartenkarte in MAP_ORDER. allOpen: Testseite (alle Karten offen, auch Albtraum).
-// mapsOpen: alle normalen Karten wählbar (ALL_MAPS_OPEN), Albtraum bleibt an die Sterne gebunden.
+// mapsOpen: alle normalen Karten wählbar (ALL_MAPS_OPEN), Akt II bleibt an seine Freischaltung gebunden.
 export function mapCards(progress, { allOpen = false, mapsOpen = false } = {}) {
   return MAP_ORDER.map((id, i) => {
     const name = MAPS[id].name;
@@ -53,7 +56,7 @@ export function mapCards(progress, { allOpen = false, mapsOpen = false } = {}) {
     const best = bestWave > 0 ? `Beste Welle ${shown} / ${last}` : 'Noch nicht gespielt';
     const line = open ? best : lockedBy;
     const label = open
-      ? `${name}, ${stars} von ${STAR_COUNT} Sternen, ${bestWave > 0 ? `beste Welle ${shown}` : 'noch nicht gespielt'}`
+      ? `${name}, ${stars > 0 ? 'geschafft' : 'noch nicht geschafft'}, ${bestWave > 0 ? `beste Welle ${shown}` : 'noch nicht gespielt'}`
       : `${name}, gesperrt: ${lockedBy}`;
     const nightmare = open && NIGHTMARE_MAP_ORDER.includes(id) && (allOpen || isNightmareUnlocked(progress, id)); // B-182: Knopf „Albtraum“ (B-266: nicht auf Karten ohne Albtraum)
     return { id, name, open, stars, bestWave, line, label, nightmare };
@@ -134,18 +137,17 @@ export function loseRingSvg(size) {
     + `<g class="nm-pulse" ${head} fill="var(--nm-eye-moss)"><path d="${EYE_L}"/><path d="${EYE_R}"/></g></svg>`;
 }
 
-// Anzeige der Spielende-Plakette: Bandfarbe, Titel und volle Sterne (nur bei Sieg).
-export function endView(status, stars) {
-  if (status === 'won') return { title: 'Gewonnen!', ribbon: '#c4452f', stars: Math.max(0, Math.min(STAR_COUNT, stars)), showStars: true };
-  return { title: 'Verloren', ribbon: '#6b5a48', stars: 0, showStars: false };
+// Anzeige der Spielende-Plakette: Bandfarbe, Titel und Haken (nur bei Sieg).
+export function endView(status) {
+  return status === 'won' ? { title: 'Gewonnen!', ribbon: '#c4452f', won: true } : { title: 'Verloren', ribbon: '#6b5a48', won: false };
 }
 
-// Stern als SVG (voll Gold, leer Dunkelbraun, Kontur Tinte)
-export function starSvg(full, size) {
-  return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true">`
-    + `<path d="M12 2.2 L14.9 8.6 L21.8 9.3 L16.6 14 L18.1 20.9 L12 17.3 L5.9 20.9 L7.4 14 L2.2 9.3 L9.1 8.6 Z" fill="${full ? '#f2c14e' : '#5a3a22'}" stroke="#2b1a10" stroke-width="2" stroke-linejoin="round"/></svg>`;
+// B-394: Haken eines geschafften Orts (Goldscheibe mit Haken); offen: leere dunkle Scheibe
+export function doneSvg(done, size) {
+  return `<svg class="done-mark${done ? ' is-done' : ''}" width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true">`
+    + `<circle cx="12" cy="12" r="10" fill="${done ? 'var(--gold-light)' : 'var(--star-empty)'}" stroke="var(--ink)" stroke-width="2"/>`
+    + `${done ? '<path d="M7 12.4 L10.6 16 L17.2 8.4" fill="none" stroke="var(--ink)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>' : ''}</svg>`;
 }
-export const starsHtml = (n, size) => Array.from({ length: STAR_COUNT }, (_, i) => starSvg(i < n, size)).join('');
 
 // ---------- Vorschaubilder (nur Browser) ----------
 // Gemaltes SVG der Karte klein rastern (Faktor 0.25), davon nur das Feld zeigen. Gecacht, eines nach dem anderen.
@@ -185,7 +187,7 @@ function paintThumb(cv, mapId, { night = false } = {}) {
 
 // ---------- Startbildschirm (DOM) ----------
 // opts: getProgress(), allOpen, mapsOpen (alle normalen Karten offen), currentMap() (vorgewählte Karte), currentMode() (Ansicht beim Öffnen, B-184),
-// onPick(id, mode) (mode 'normal' | 'nightmare').
+// onPick(id, mode, curse) (mode 'normal' | 'nightmare', curse = Albtraum mit Fluch, B-394).
 // Rückgabe: show(closable, { atShelf }), hide(), isOpen(), handleKey(ev) (true = Taste verbraucht).
 // B-184: kleines Schloss (Albtraum gesperrt) und Hinweistext
 const SMALL_LOCK = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M7 11 V8 a5 5 0 0 1 10 0 V11" fill="none" stroke="var(--lock-shackle)" stroke-width="2.5"/>'
@@ -213,24 +215,6 @@ export const MAP_INFO = {
   caravan: { desc: 'Die Karawane rastet im Schatten einer Riesenhand. Sechs Laternen weisen den Weg durch die Dünen, die Oase bleibt frei.', facts: ['1 Eingang, langer Weg', 'Steinhand, Oase und Lager'] },
   mine: { desc: 'Gegner verschwinden in zwei Stollen und tauchen auf der anderen Seite wieder auf. Im Stollen trifft sie nichts, leuchtende Augen am Tor kündigen sie an.', facts: ['2 Stollen, Gegner unsichtbar', 'Berg und Stollen nicht bebaubar'] },
 };
-// Text eines Stern-Ziels aus dem Lebensanteil (0 = nur gewinnen, 1 = ohne Lebensverlust)
-function starGoalText(share, last) {
-  if (share <= 0) return `Welle ${last} schaffen`;
-  if (share >= 1) return 'ohne ein Leben zu verlieren';
-  return `mit mindestens ${Math.ceil(share * START_LIVES)} von ${START_LIVES} Leben`;
-}
-const MEDAL_SVG = '<svg class="bm-medal" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="11.5" fill="var(--gold-btn-b)" stroke="var(--ink)" stroke-width="2.5"/>'
-  + '<circle cx="14" cy="13" r="8" fill="var(--gold-light)" stroke="var(--ink)" stroke-width="1.5"/>'
-  + '<path d="M14 8.2l1.5 3 3.3.4-2.4 2.3.6 3.3L14 15.6l-3 1.6.6-3.3-2.4-2.3 3.3-.4z" fill="var(--gold-btn-b)" stroke="var(--ink)" stroke-width="1.2" stroke-linejoin="round"/></svg>';
-// ---------- B-284 Teil C: Albtraum-Regal (Bauvorlage „Teil C“): Abzeichen-Plätze, Deckel-Beiwerk, Stimmung ----------
-// Abzeichen-Platz am Lesezeichen (viewBox 24: Kreis r 10, Innenkreis r 6,5); tier 0 = offen
-const NM_SLOT = [['nm-badge-empty-b', 'nm-badge-empty-a'], ['badge-bronze-b', 'badge-bronze-a'], ['badge-silver-b', 'badge-silver-a'], ['gold-btn-b', 'gold-light']];
-export const nmSlotSvg = (tier, size) => {
-  const [o, i] = NM_SLOT[Math.max(0, Math.min(3, tier))];
-  return `<svg class="bm-slot" width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="var(--${o})" stroke="var(--ink)" stroke-width="2"/>`
-    + `<circle cx="12" cy="12" r="6.5" fill="var(--${i})"/></svg>`;
-};
-const CHECK_SVG = '<svg class="goal-ok" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10 L8 15 L17 4" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const PLAY_SVG = '<svg width="24" height="26" viewBox="0 0 20 22" aria-hidden="true"><path d="M3 2 L18 11 L3 20Z" fill="currentColor" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round"/></svg>';
 // ---------- B-311c: Startbildschirm = Weltkarte (Bauvorlage Start-Weltkarte). Orte sind Knöpfe über zwei Canvas-Ebenen
 // (render-world.js); ein Klick öffnet die Ort-Tafel, dort startet „Spielen“ (höchstens 2 Klicks). Zustand aus world-view.js.
@@ -239,11 +223,10 @@ const WORLD_ICONS = {
   close: '<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4L16 16M16 4L4 16" stroke="var(--ink)" stroke-width="6" stroke-linecap="round"/><path d="M4 4L16 16M16 4L4 16" stroke="var(--cream)" stroke-width="2.6" stroke-linecap="round"/></svg>',
 };
 
-// HTML eines Orts: Ring, Plakette (Marke, Name, Sterne) und Schloss
-export function worldPlaceHtml(place, box, { current = false, picked = false, night = false } = {}) {
+// HTML eines Orts: Ring, Plakette (Marke, Name, Haken) und Schloss
+export function worldPlaceHtml(place, box, { current = false, picked = false } = {}) {
   const locked = place.status === 'locked';
-  const ring = picked ? 'sel' : place.next ? 'next' : place.state === SITE_STATES.collect ? 'collect' : place.status === 'event' || place.status === 'bonus' ? 'special' : '';
-  const stars = Array.from({ length: STAR_COUNT }, (_, i) => (night ? nmSlotSvg(!locked && i < place.stars ? i + 1 : 0, box.star) : starSvg(!locked && i < place.stars, box.star))).join('');
+  const ring = picked ? 'sel' : place.next ? 'next' : place.status === 'event' || place.status === 'bonus' ? 'special' : '';
   const cls = `world-place map-tab st-${place.status}${place.type === 'event' ? ' ev' : ''}${place.next ? ' next' : ''}${current ? ' current' : ''}${place.state ? ` site-${place.state}` : ''} ty-${place.type}`;
   // B-381b: Sprechblase am nächsten Ziel ("Hier geht's los!" vor dem ersten Sieg, danach "Weiter hier!"); Handy blendet sie per CSS aus
   const B = WORLD_INSEL.bubble;
@@ -253,41 +236,45 @@ export function worldPlaceHtml(place, box, { current = false, picked = false, ni
   return `<button type="button" class="${cls}" data-map="${place.id}" style="${style}" aria-label="${place.label}" aria-pressed="${current}">`
     + `<span class="wp-ring ${ring}" style="${ringStyle}"></span>${bubble}`
     + `<span class="wp-plate" style="font-size:${box.nameSize}px${box.plateDx ? `;margin-left:${box.plateDx.toFixed(1)}px` : ''}">${place.tag && !place.next ? `<span class="wp-tag">${place.tag}</span>` : ''}`
-    + `<span class="wp-name">${place.name}${place.medal ? MEDAL_SVG : ''}</span><span class="wp-stars">${stars}</span></span>`
+    + `<span class="wp-name">${place.name}</span><span class="wp-done">${doneSvg(!locked && place.won, box.mark)}</span></span>`
     + `${locked ? `<span class="wp-lockbox" style="top:${Math.max(2, box.anchorY - 13).toFixed(1)}px">${WORLD_ICONS.lock}</span>` : ''}</button>`;
 }
 
 // Inhalt der Ort-Tafel; promo = xmasPromoState (nur für das Weihnachtsdorf)
+// B-394: die drei Medaillen als Plätze: erreichte farbig, offene leer (Grafik der Abzeichen)
+export function curseSlotsHtml(size, medal) {
+  return `<span class="wc-medal">${CURSE_MEDALS.map(({ name, goal }, i) => badgeSvg(size, i < medal ? i + 1 : 0, `${name}: ${goal}${i < medal ? '' : ', offen'}`)).join('')}</span>`;
+}
+// Albtraum auf der Ort-Tafel: die Zeile nennt den Fluch vor dem Start (mit Medaillen), der Knopf steht neben „Spielen“,
+// damit er auch auf dem Handy quer ohne Scrollen sichtbar ist. curse = { name, line, medal } oder undefined
+function curseLineHtml(curse) {
+  if (!curse) return '';
+  return `<p class="wc-curse"><b>Albtraum-Fluch ${curse.name}:</b> ${curse.line} ${curseSlotsHtml(22, curse.medal)}</p>`;
+}
+const curseButtonHtml = (curse) => (curse ? `<button type="button" class="wbtn wbtn-night book-curse">${MOON_SVG(18)}Albtraum</button>` : '');
+
 export function worldCardHtml(card, promo = null) {
   const facts = MAP_INFO[card.id]?.facts ?? [];
   const locked = !card.open;
-  const night = card.act === 2; // Akt II: Abzeichen statt Sterne, „Spielen“ startet den Albtraum
-  const stars = Array.from({ length: STAR_COUNT }, (_, i) => (night ? nmSlotSvg(card.stars > i ? i + 1 : 0, 22) : starSvg(!locked && i < card.stars, 22))).join('');
-  const nm = card.nightmare;
-  // Stern-Ziele immer, Abzeichen-Bedingungen (mit Gold-Bedingung) bei offenem Albtraum
-  const goal = (icon, text, done) => `<li${done ? ' class="done"' : ''}>${icon}<span>${text}</span>${done ? CHECK_SVG : ''}</li>`;
-  const starGoals = STAR_LIVES_SHARE.map((share, k) => {
-    const done = !locked && card.stars > k;
-    return goal(`<span class="wc-stars">${Array.from({ length: k + 1 }, () => starSvg(done, 12)).join('')}</span>`, starGoalText(share, maxWavesFor(card.id)), done);
-  }).join('');
-  const badgeGoals = nm ? badgeConditions(card.id).map((cond, k) => goal(nmSlotSvg(nm.badge > k ? k + 1 : 0, 14), `${BADGE_TIERS[k]}: ${cond}`, nm.badge > k)).join('') : '';
+  const night = card.act === 2; // Akt II: „Spielen“ startet die Nachtkarte
   return `<button type="button" class="wc-close rb" aria-label="Tafel schließen">${WORLD_ICONS.close}</button>`
     + `<h2 class="book-name" id="world-card-name">${card.name}</h2><p class="wc-sub">${card.sub}</p>`
-    + `<p class="wc-state"><span class="book-rating">${stars}</span><span class="book-status">${card.state}</span></p>`
+    + `<p class="wc-state"><span class="book-rating">${doneSvg(!locked && card.won, 24)}</span><span class="book-status">${card.state}</span></p>`
     + (card.line ? `<p class="wc-line book-desc">${card.line}</p>` : '')
     + (card.open && (!night || WORLD_STORY_ACT2[card.id]) ? '<button type="button" class="wc-story">Geschichte lesen</button>' : '')
     + (facts.length ? `<p class="wc-facts">${facts.join(' · ')}</p>` : '')
-    + (night ? '' : `<ul class="wc-goals wc-goals-stars" aria-label="Stern-Ziele">${starGoals}</ul>`)
-    + (nm ? `<ul class="wc-goals wc-goals-badges" aria-label="Abzeichen im Albtraum${nm.bestWave > 0 ? `, beste Welle ${nm.bestWave}` : ''}">${badgeGoals}</ul>` : '')
     + (card.id === XMAS_PROMO.map ? xmasRibbonHtml(promo) : '')
+    + curseLineHtml(card.curse)
     + `<div class="wc-actions"><button type="button" class="wbtn ${night ? 'wbtn-night' : 'wbtn-gold'} book-play"${locked ? ' disabled' : ''}>${locked ? '' : PLAY_SVG}${card.play}</button>`
-    + '</div>';
+    + curseButtonHtml(card.curse) + '</div>';
 }
 
+// B-394: Haken statt des gemalten Sterns (liegt deckungsgleich über der Scheibe im Schild)
+const SCHILD_HAKEN = '<circle cx="30" cy="29" r="16" fill="#f2c14e" stroke="#2b1a10" stroke-width="1.6"/><path d="M21 29.5L27 35.5L39.5 22.5" fill="none" stroke="#2b1a10" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>';
 // B-381b: Fortschrittsschild (gemalte Holztafel, Text im dunklen Feld); text z. B. "12 / 24"
 export function schildHtml(text) {
   const [vx, vy, vw, vh] = INSEL_SCHILD_BOX;
-  return `<svg class="bc-schild" viewBox="${vx} ${vy} ${vw} ${vh}" aria-hidden="true">${INSEL_SCHILD}<text x="100" y="35.5" text-anchor="middle" font-family="Lilita One, Trebuchet MS, sans-serif" font-size="21" fill="#fff3d2">${text}</text></svg>`;
+  return `<svg class="bc-schild" viewBox="${vx} ${vy} ${vw} ${vh}" aria-hidden="true">${INSEL_SCHILD}${SCHILD_HAKEN}<text x="100" y="35.5" text-anchor="middle" font-family="Lilita One, Trebuchet MS, sans-serif" font-size="21" fill="#fff3d2">${text}</text></svg>`;
 }
 
 export function mountStartScreen(root, opts) {
@@ -296,7 +283,6 @@ export function mountStartScreen(root, opts) {
   const placesEl = root.querySelector('.world-places');
   const cardEl = root.querySelector('#world-card');
   const counter = root.querySelector('.badge-count');
-  const nmCounter = root.querySelector('.world-nm');
   const bar = root.querySelector('.world-bar');
   const tools = bar.querySelector('.wb-tools');
   const frameCv = root.querySelector('.world-frame');
@@ -439,20 +425,11 @@ export function mountStartScreen(root, opts) {
     for (const id of lockedSeen ?? []) if (!locked.has(id)) dissolve.set(id, now);
     lockedSeen = locked;
     if (counter) {
-      const text = night ? `${badgeCount(progress)} / ${BADGE_MAX}` : `${world.stars.sum} / ${world.stars.max}`;
-      const medals = world.places.filter((p) => p.medal).length;
-      const info = night ? `Abzeichen ${text}` : `Sterne ${text} · Medaillen ${medals} / ${world.places.filter((p) => p.type === 'route').length}`;
+      const text = `${world.wins.sum} / ${world.wins.max}`;
+      const info = `${world.wins.sum} von ${world.wins.max} Orten geschafft`;
       counter.setAttribute('aria-label', info);
       counter.title = info;
       counter.innerHTML = schildHtml(text);
-    }
-    if (nmCounter) {
-      const b = night ? null : worldBadges(progress, viewOpts);
-      nmCounter.hidden = !b;
-      if (b) {
-        nmCounter.setAttribute('aria-label', `Abzeichen ${b.have} / ${b.max}`);
-        nmCounter.innerHTML = `${badgeSvg(24, 3)}<span aria-hidden="true">${b.have} / ${b.max}</span>`;
-      }
     }
     draw();
     refreshLevel();
@@ -472,7 +449,7 @@ export function mountStartScreen(root, opts) {
     root.classList.toggle('stacked-bar', layout.stacked);
     const F = layout.frame;
     st.setProperty('--w-bar-reserve', `${F.leiste + (layout.compact ? F.rahmen : F.luecke)}px`);
-    for (const [name, v] of Object.entries({ pad: C.pad, rb: C.rb, bar: C.bar, stars: C.stars, ribbon: C.ribbon, ribbonfont: C.ribbonFont, k: layout.k,
+    for (const [name, v] of Object.entries({ pad: C.pad, rb: C.rb, bar: C.bar, ribbon: C.ribbon, ribbonfont: C.ribbonFont, k: layout.k,
       frame: F.rahmen, leiste: F.leiste, luecke: F.luecke, btn: layout.button })) {
       st.setProperty(`--w-${name}`, name === 'k' ? String(v) : `${v}px`);
     }
@@ -483,7 +460,7 @@ export function mountStartScreen(root, opts) {
       drawWorldFrame(frameCv.getContext('2d'), layout, dpr, act === 2 && getActiveWorld() !== OLD_WORLD_ISLAND.id);
     }
     const focused = placesEl.contains(document.activeElement) ? document.activeElement.dataset.map : null;
-    placesEl.innerHTML = island.places.map((p) => worldPlaceHtml(p, placeBox(layout, p), { current: p.id === selected, picked: cardOpen && p.id === selected, night: act === 2 })).join('');
+    placesEl.innerHTML = island.places.map((p) => worldPlaceHtml(p, placeBox(layout, p), { current: p.id === selected, picked: cardOpen && p.id === selected })).join('');
     if (focused) placeBtn(focused)?.focus({ preventScroll: true });
     drawCard();
     animate();
@@ -494,7 +471,10 @@ export function mountStartScreen(root, opts) {
     cardEl.hidden = !card;
     root.classList.toggle('has-card', !!card);
     if (!card) return;
-    cardEl.innerHTML = worldCardHtml(card, promo());
+    // B-394: Albtraum-Knopf nach dem ersten Sieg (Testseite immer)
+    const curse = card.open && curseOffered(progress, card.id, !!opts.allOpen && !opts.worldDemo?.())
+      ? { ...CURSES[MAPS[card.id].curse], medal: curseMedal(progress, card.id) } : undefined;
+    cardEl.innerHTML = worldCardHtml({ ...card, curse }, promo());
     cardEl.style.width = `${layout.card}px`;
     cardEl.style.maxHeight = 'none';
     const height = cardEl.offsetHeight;
@@ -601,19 +581,20 @@ export function mountStartScreen(root, opts) {
     if (!t) return;
     if (t.matches('.wc-close')) closeCard();
     else if (t.matches('.book-play')) pick(selected, cardAct(selected) === 2 ? 'nightmare' : 'normal');
+    else if (t.matches('.book-curse')) pick(selected, cardAct(selected) === 2 ? 'nightmare' : 'normal', true);
     else if (t.matches('.wc-story')) tell(readStory(progress, selected, cardAct(selected)), () => cardEl.querySelector('.wc-story')?.focus({ preventScroll: true }));
   });
 
-  function pick(id, mode) {
+  function pick(id, mode, curse = false) {
     const card = cardOf(id);
-    if (!card?.open || (mode === 'nightmare' && !card.nightmare)) return;
+    if (!card?.open || (mode === 'nightmare' && card.act !== 2)) return;
     const start = () => {
       hide();
-      opts.onPick(id, mode);
+      opts.onPick(id, mode, curse);
     };
     // B-311d: vor dem ersten Start eines Orts die Story-Tafel (B-332: auch vor dem ersten Albtraum)
     const go = () => {
-      const intro = opts.storyAllowed?.() ? beforeStory(progress, id, mode === 'nightmare' ? 2 : 1) : null;
+      const intro = !curse && opts.storyAllowed?.() ? beforeStory(progress, id, mode === 'nightmare' ? 2 : 1) : null;
       if (intro) tell(intro, start);
       else start();
     };
@@ -794,12 +775,11 @@ export function mountStartScreen(root, opts) {
 }
 
 // ---------- B-185: Menü „Aussehen“ (Bauvorlage docs/design/elemente/Kosmetik-Aussehen.md) ----------
-export const COS_LOCKED_NIGHT = 'Gold im Albtraum nötig';
-export const COS_LOCKED_GOLD = 'Gold auf allen Karten nötig';
-// Zeilen des Menüs: je Karte (MAP_ORDER) der Nacht-Look, dazu die goldenen Türme mit Fortschritt.
+// B-394: Abzeichen gibt es nicht mehr; wer den Nacht-Look oder die goldenen Türme schon hat, behält sie.
+export const COS_LOCKED = 'Zurzeit nicht freischaltbar';
+// Zeilen des Menüs: je Karte (MAP_ORDER) der Nacht-Look, dazu die goldenen Türme.
 // on = freigeschaltet und nicht abgeschaltet; gesperrt = immer aus.
-// B-191: state (Zustandswort), sub (Unterzeile: frei mit Stilname, gesperrt mit Grund und eigener Stufe), tier (bestes Abzeichen)
-const tierName = (t) => (t > 0 ? BADGE_TIERS[t - 1] : 'kein Abzeichen');
+// B-191: state (Zustandswort), sub (Unterzeile: frei oder gesperrt mit Grund)
 export function cosmeticsView(progress) {
   const row = (key, mapId, title, unlocked, chosen, reason) => {
     const on = unlocked && chosen;
@@ -807,15 +787,12 @@ export function cosmeticsView(progress) {
       state: unlocked ? (on ? 'An' : 'Aus') : 'Gesperrt',
       label: `${title}, ${unlocked ? (on ? 'an' : 'aus') : 'gesperrt'}` };
   };
-  const night = NIGHTMARE_MAP_ORDER.map((id) => { // B-266: nur Karten mit Albtraum
-    const r = row(`night:${id}`, id, `${COSMETICS.night.name} ${MAPS[id].name}`, isNightUnlocked(progress, id), nightLookChosen(progress, id), COS_LOCKED_NIGHT);
-    const tier = nightmareProgress(progress, id).badge ?? 0;
-    return { ...r, tier, sub: r.unlocked ? 'Frei' : `${COS_LOCKED_NIGHT} (du: ${tierName(tier)})` };
+  const night = NIGHTMARE_MAP_ORDER.map((id) => { // B-266: nur Karten mit Nachtfassung
+    const r = row(`night:${id}`, id, `${COSMETICS.night.name} ${MAPS[id].name}`, isNightUnlocked(progress, id), nightLookChosen(progress, id), COS_LOCKED);
+    return { ...r, sub: r.unlocked ? 'Frei' : COS_LOCKED };
   });
-  const prog = goldMapsProgress(progress);
-  const g = row('gold', null, COSMETICS.goldTowers.name, isGoldTowersUnlocked(progress), goldTowersChosen(progress), COS_LOCKED_GOLD);
-  const gold = { ...g, sub: g.unlocked ? 'Frei · alle Türme in Gold' : `${COS_LOCKED_GOLD} (du: ${prog.done} / ${prog.total})`,
-    done: prog.done, total: prog.total, progressText: `Gold auf ${prog.done} / ${prog.total} Karten` };
+  const g = row('gold', null, COSMETICS.goldTowers.name, isGoldTowersUnlocked(progress), goldTowersChosen(progress), COS_LOCKED);
+  const gold = { ...g, sub: g.unlocked ? 'Frei · alle Türme in Gold' : COS_LOCKED };
   return { night, gold };
 }
 // B-366b: Zeilen der Tagesserie (Belohnungen der Serien-Abzeichen, nur Optik). Gesperrt: Silhouette und Hinweis mit Tagen.
@@ -871,19 +848,16 @@ function skinSectionHtml(r) {
     + `<button type="button" class="sw" role="switch" data-key="skin" aria-checked="${r.on}" aria-label="${r.label}"><span class="knob"></span></button></div>`;
 }
 const MOON_SEC = (size) => MOON_SVG(size).replace('class="moon"', 'class="moon cos-moon"');
-// Inhalt der Plakette (rein, testbar). Fortschrittsleiste mit Medaillenreihe nur, solange die goldenen Türme gesperrt sind.
+// Inhalt der Plakette (rein, testbar).
 export function cosmeticsHtml(view) {
   const g = view.gold;
-  const pct = g.total ? Math.round((100 * g.done) / g.total) : 0;
-  const medals = view.night.map((r) => `<span>${badgeSvg(24, r.tier >= BADGE_TIERS.length ? BADGE_TIERS.length : 0)}${MAPS[r.mapId].name}</span>`).join('');
-  const prog = g.unlocked ? '' : `<div class="cos-prog"><span class="cos-prog-text">${g.progressText}</span>`
-    + `<span class="cos-bar" role="progressbar" aria-label="${g.progressText}" aria-valuemin="0" aria-valuemax="${g.total}" aria-valuenow="${g.done}"><span style="width:${pct}%"></span></span>`
-    + `<span class="cos-medals" aria-hidden="true">${medals}</span></div>`;
   return `<h3 class="cos-sec">${MOON_SEC(22)}${COSMETICS.night.name} je Karte</h3>${view.night.map((r) => cosRowHtml(r, MAPS[r.mapId].name)).join('')}`
-    + `<h3 class="cos-sec">${MOON_SEC(22)}${COSMETICS.goldTowers.name}</h3>${cosRowHtml(g, COSMETICS.goldTowers.name)}${prog}`
+    + `<h3 class="cos-sec">${MOON_SEC(22)}${COSMETICS.goldTowers.name}</h3>${cosRowHtml(g, COSMETICS.goldTowers.name)}`
     + (view.daily ? `<h3 class="cos-sec">Tagesserie</h3>${view.daily.map(dailyRowHtml).join('')}` : '')
     + (view.skin ? skinSectionHtml(view.skin) : '');
 }
+const unlockBox = (unlocked) => (unlocked ? { unlockTitle: 'Freigeschaltet', unlockText: 'Diese Belohnung bleibt dir erhalten.' }
+  : { unlockTitle: COS_LOCKED, unlockText: 'Für diese Belohnung gibt es gerade kein Ziel.' });
 // B-191: Vorschau rechts (ab 1200 px Breite) für eine Zeile (rein, testbar): Titel, Zustand, Beschriftungen und Freischalt-Kasten.
 export function cosPreviewView(view, key) {
   const r = view.night.find((x) => x.key === key) ?? (key === 'gold' ? view.gold : view.night[0]);
@@ -891,15 +865,12 @@ export function cosPreviewView(view, key) {
   if (!r.mapId) {
     return { key: r.key, title: `Vorschau: ${COSMETICS.goldTowers.name}`, state, kind: 'gold', unlocked: r.unlocked,
       text: 'Gleiche Türme, gleiche Werte: Holz und Stein werden zu Gold, dazu ein leises Funkeln.',
-      unlockTitle: r.unlocked ? 'Freigeschaltet mit Gold auf allen Karten' : 'Gold-Abzeichen auf allen Karten holen',
-      unlockText: `Letzte Welle im Albtraum, ohne Lebensverlust und mit der Bedingung jeder Karte. Du hast: Gold auf ${view.gold.done} / ${view.gold.total} Karten.` };
+      ...unlockBox(r.unlocked) };
   }
   const name = MAPS[r.mapId].name;
-  const cond = badgeConditions(r.mapId);
   return { key: r.key, title: `Vorschau: ${name}`, state, kind: 'night', mapId: r.mapId, unlocked: r.unlocked, nightLabel: COSMETICS.night.name,
-    text: `Im ${COSMETICS.night.name} spielst du ${name} im Aussehen des Albtraums, auch im Normalmodus. Nur Optik, keine Spielwerte.`,
-    unlockTitle: r.unlocked ? `Freigeschaltet mit Gold auf ${name}` : `Gold-Abzeichen auf ${name} holen`,
-    unlockText: `${cond.join(', ')}. Du hast: ${tierName(r.tier)}.` };
+    text: `Im ${COSMETICS.night.name} spielst du ${name} auch in Akt I im Aussehen von Akt II. Nur Optik, keine Spielwerte.`,
+    ...unlockBox(r.unlocked) };
 }
 // Schalter umlegen (verändert progress); false, wenn gesperrt oder unbekannt.
 export function toggleCosmetic(progress, key) {
@@ -949,7 +920,7 @@ export function mountCosmeticsMenu(root, opts) {
     view.skin = sk ? skinRowView(sk.avail, sk.choice) : null; // B-305
     view.daily = dailyRows(opts.getProgress()); // B-366b
     const intro = root.querySelector('.cos-intro');
-    if (intro) intro.textContent = view.skin ? 'Belohnungen aus dem Albtraum und Gegner-Skins. Nur Optik, keine Spielwerte.' : 'Belohnungen aus dem Albtraum. Nur Optik, keine Spielwerte.';
+    if (intro) intro.textContent = view.skin ? 'Belohnungen und Gegner-Skins. Nur Optik, keine Spielwerte.' : 'Belohnungen. Nur Optik, keine Spielwerte.';
     body.innerHTML = cosmeticsHtml(view);
     for (const cv of body.querySelectorAll('canvas.cos-mini[data-map]')) paintThumb(cv, cv.dataset.map, { night: true });
     const goldCv = body.querySelector('canvas.cos-mini-gold');

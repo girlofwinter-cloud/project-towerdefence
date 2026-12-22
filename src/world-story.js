@@ -17,14 +17,11 @@ export const usesOlivenhain = (mapId) => OLD_WORLD_ROUTE.some(({ map }) => map =
 
 // Sprecher der Story-Tafeln. Ohne figures gäbe es nur Namensschild und Text.
 const figures = (path, moods, extension = 'svg') => Object.fromEntries(moods.map((mood) => [mood, `assets/${path}-${mood}.${extension}`]));
-const alvaMoods = ['freundlich', 'besorgt', 'jubelnd'];
-export const classicAlvaMood = (mood) => `klassisch-${mood}`;
 export const SPEAKERS = {
   alva: {
     name: 'Alva',
     figures: {
-      ...figures('alva/alva-lindenpfad', alvaMoods, 'webp'),
-      ...Object.fromEntries(alvaMoods.map((mood) => [classicAlvaMood(mood), `assets/alva/alva-${mood}.svg`])),
+      ...Object.fromEntries(['freundlich', 'besorgt', 'jubelnd'].map((mood) => [mood, `assets/alva/alva-lindenpfad-${mood}.webp`])),
       ...figures('alva/alva', [
         'olivenhain-freundlich', 'olivenhain-staunend', 'olivenhain-besorgt',
         'olivenhain-nachdenklich', 'olivenhain-erleichtert', 'olivenhain-jubelnd',

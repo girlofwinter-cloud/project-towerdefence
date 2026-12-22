@@ -49,7 +49,7 @@ Erzeugt aus `tokens.json` mit `node scripts/design-tokens.mjs`. Nicht von Hand �
 | `flag-red` | `#c4452f` | Wellenfahne, Burgdach, Kanonier-Mütze. |
 | `ribbon-win` | `{flag-red} = #c4452f` | Band der Spielende-Plakette: gewonnen. |
 | `ribbon-loss` | `{stone-line} = #6b5a48` | Band der Spielende-Plakette: verloren. |
-| `star-empty` | `#5a3a22` | Nicht erreichter Stern (Kartenkarte, Spielende). |
+| `star-empty` | `#5a3a22` | Noch nicht geschaffter Ort: leere Scheibe statt Haken (Weltkarte, Ortstafel; B-394). |
 | `map-locked` | `#c9b89a` | Name einer gesperrten Kartenkarte. |
 | `lock-shackle` | `#d9dde2` | Bügel des Schlosses auf gesperrten Karten, Klinge im Reparatur-Icon. |
 | `heart` | `#e0393e` | Herz im HUD (Leben). |

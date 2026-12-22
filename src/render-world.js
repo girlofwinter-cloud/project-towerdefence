@@ -115,7 +115,7 @@ export function drawWorldBase(ctx, L, view, dpr = 1, makeCanvas = domCanvas) {
 export function markerKind(p) {
   if (p.type === 'event') return 'event';
   if (p.type === 'special') return 'bonus';
-  return p.state === 'naechstes-ziel' ? 'ziel' : p.state === 'sterne-sammeln' ? 'sammeln' : p.state === 'unerreicht' ? 'unerreicht' : null;
+  return p.state === 'naechstes-ziel' ? 'ziel' : p.state === 'unerreicht' ? 'unerreicht' : null;
 }
 function drawMarkers(ctx, a, view) {
   for (const p of view.places) {

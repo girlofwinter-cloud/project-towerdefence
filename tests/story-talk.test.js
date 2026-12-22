@@ -89,18 +89,6 @@ test('Karawanenrast: Alva trägt Olivenhain und wechselt beim Nachlesen den Ausd
   }
 });
 
-test('Alvas Standard-Ausdrücke zeigen Lindenpfad, ihr Auftritt nach der Rettung zeigt das bisherige Outfit', () => {
-  for (const expression of ['freundlich', 'besorgt', 'jubelnd']) {
-    assert.equal(speakerView('alva', expression).src, `assets/alva/alva-lindenpfad-${expression}.webp`);
-  }
-  const progress = sanitizeProgress({ maps: {}, nightmare: { volcano: { bestWave: 20, won: true, badge: 1 } } });
-  const rescue = readStory(progress, 'volcano', 2);
-  const alvaPage = speakersOf(rescue).indexOf('alva');
-  assert.ok(alvaPage >= 0);
-  const { speaker, mood } = storyLine({ ...rescue, page: alvaPage });
-  assert.equal(speakerView(speaker, mood).src, 'assets/alva/alva-freundlich.svg');
-});
-
 test('Story-Stimmen: „Geschichte lesen“ wechselt die Sprecher wie die Tafeln, Alva bleibt freundlich', () => {
   const p = sanitizeProgress({ maps: { ice: { bestWave: 20, stars: 1 } } });
   const talk = readStory(p, 'ice');

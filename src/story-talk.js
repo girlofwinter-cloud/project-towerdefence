@@ -1,7 +1,7 @@
 // B-311d: Story-Tafeln der Weltkarte, erzählt von Alva und anderen Stimmen (reine Logik, kein DOM). Automatisch je Ort einmal vor dem ersten
 // Start und nach dem ersten Sieg; "Geschichte lesen" zeigt beides jederzeit wieder. Texte: world-story.js.
 import { ALVA } from './config.js';
-import { SPEAKERS, WORLD_STORY, WORLD_STORY_ACT2, WORLD_TURN, NO_FIGURE, usesOlivenhain, classicAlvaMood } from './world-story.js';
+import { SPEAKERS, WORLD_STORY, WORLD_STORY_ACT2, WORLD_TURN, NO_FIGURE, usesOlivenhain } from './world-story.js';
 import { mapProgress, nightmareProgress, hasNightmareWin, storySeen, storyDueSite, siteAfterResult, actTwoTurnPending } from './progress.js';
 
 // Satzweise auf Seiten, die in die Sprachbox passen (ein zu langer Satz bekommt seine eigene Seite)
@@ -76,10 +76,8 @@ export function nextStoryPage(talk) {
 export function storyLine(talk) {
   const { speaker, mood } = talk.voices[talk.page];
   const defaultMood = usesOlivenhain(talk.id) ? 'olivenhain-freundlich' : ALVA.story.mood[talk.moment];
-  const expression = mood ?? (speaker === 'alva' ? defaultMood : undefined);
   return {
-    mode: 'gespraech', speaker, text: talk.pages[talk.page],
-    mood: talk.act === 2 && speaker === 'alva' && expression && expression !== NO_FIGURE ? classicAlvaMood(expression) : expression,
+    mode: 'gespraech', speaker, mood: mood ?? (speaker === 'alva' ? defaultMood : undefined), text: talk.pages[talk.page],
     next: talk.page === talk.pages.length - 1 ? talk.done : undefined,
   };
 }

@@ -4,7 +4,7 @@
 // Pilzschein, Geisterblätter, Fledermäuse). Die Klassen wave, spin, rise, drift, drift2, glitzer, gull, bob, ember sind die der
 // Küstenwache (coastPose, Werte COAST_MOTION); neu sind swing, summ, blatt, blink (MEADOW_MOTION). Nur Zeichnen, keine Spiel-Logik.
 // Koordinaten: Rahmen-px; ctx steht im Feld (0,0 = Feldecke). reduced: alles in Anfangslage, hideReduced-Figuren entfallen.
-import { FRAME_MARGIN, COAST_MOTION as C, MEADOW_MOTION as M, MEADOW_NM_MOTION as MN } from './config.js';
+import { FRAME_MARGIN, COAST_MOTION as C, MEADOW_MOTION as M, MEADOW_NM_MOTION as MN, CURSE_FOG } from './config.js';
 import { parseFigure, drawElements, boxOf } from './svg-figure.js';
 import { coastPose } from './painted-coast.js';
 import { MEADOW_FIGURES, MEADOW_POSITIONS } from './scenes/meadow-scene.js';
@@ -102,5 +102,24 @@ export function drawMeadowMotion(ctx, t, reduced = false, night = false, compact
     drawElements(ctx, els);
     ctx.restore();
   }
+  ctx.restore();
+}
+
+// B-394: Fluch Nebel: treibende, atmende Bänder über Boden und Figuren der Szene, unter Türmen und Gegnern
+export function drawCurseFog(ctx, t, reduced = false, compact = false) {
+  const { parsed } = dataFor(true, false);
+  ctx.save();
+  ctx.translate(-FRAME_MARGIN, -FRAME_MARGIN);
+  CURSE_FOG.bands.forEach(([name, x, y, klass, phase, scale], i) => {
+    if (compact && i % CURSE_FOG.compactEvery) return;
+    const P = meadowPose(klass, t - phase, reduced);
+    if (!P) return;
+    ctx.save();
+    ctx.translate(x + P.dx, y + P.dy);
+    ctx.scale(scale, scale);
+    ctx.globalAlpha *= P.alpha * meadowPose('atem', t - phase, reduced).alpha;
+    for (let k = 0; k < CURSE_FOG.layers; k++) drawElements(ctx, parsed.els[name]);
+    ctx.restore();
+  });
   ctx.restore();
 }

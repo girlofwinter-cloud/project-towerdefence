@@ -1,7 +1,7 @@
 // Zeichnet den Spielzustand auf ein Canvas. Keine Spiel-Logik hier!
 import { COAST_GREY, GREY_GRAVEL, GREY_LANTERN, GREY_PIT, COLS, ROWS, TILE, WIDTH, HEIGHT, FRAME_MARGIN, VIEW_WIDTH, VIEW_HEIGHT, TOWER_TYPES, MAPS, maxWavesFor, PAINTED_STYLE, ABILITIES, RANGE_STYLE, COVERAGE_PREVIEW, PIRATE_MOTION, RING_MENU, TUTORIAL, SELECT_RING, WATER_STYLE, LAVA_STYLE, ENEMY_STYLE, NM_ENEMY_STYLE, TUNNEL_STYLE, TOWER_HINT } from './config.js';
 import { towerHintTile } from './hud.js';
-import { towerStats, coveredPathTiles, enemyPath, tunnelExitWarnings, inBoatWater } from './game.js';
+import { towerStats, coveredPathTiles, enemyPath, tunnelExitWarnings, inBoatWater, buildRange } from './game.js';
 import { shd } from './draw-utils.js';
 import { buildPaintedSvg, buildPaintedScene, rasterizePainted, canRasterize, extentOf, paletteFor } from './render-painted.js';
 import { drawTowerFigure, drawTowerBadge, towerFootY } from './render-towers.js';
@@ -21,6 +21,7 @@ import { drawXmasMotion } from './painted-weihnacht.js';
 import { drawForkMotion } from './painted-fork.js';
 import { buildMantaSprites, drawMantaMotion } from './painted-manta-motion.js';
 import { drawMeadowMotion } from './painted-meadow.js';
+import { drawCurseAir, drawCurseUnder, drawCurseOver } from './render-curse.js';
 import { drawIceMotion } from './painted-ice.js';
 import { drawVolcanoMotion } from './painted-volcano.js';
 import { drawCaravanMotion } from './painted-caravan.js';
@@ -225,6 +226,7 @@ export function drawSideMotion(ctx, state, ui) {
   if (MAPS[state.mapId]?.theme?.painted?.scene === 'coast' && painted?.status === 'ready') drawCoastMotion(ctx, now() / 1000, !!(ui && ui.reducedMotion), look === 'nightmare'); // B-298: Boote, Möwen, Rauch im Rand
   if (MAPS[state.mapId]?.theme?.painted?.scene === 'fork' && painted?.status === 'ready') drawForkMotion(ctx, now() / 1000, !!(ui && ui.reducedMotion), look === 'nightmare'); // Erntefest: Mühle, Rauch, Fahnen, Lampions im Rand
   if (MAPS[state.mapId]?.theme?.painted?.scene === 'meadow' && painted?.status === 'ready') drawMeadowMotion(ctx, now() / 1000, !!(ui && ui.reducedMotion), look === 'nightmare', !!ui?.compactMotion); // Wiese neu: Mühlrad, Schaukel, Falter, Glitzer im Rand
+  if (state.curse && painted?.status === 'ready') drawCurseAir(ctx, state.curse, now() / 1000, !!(ui && ui.reducedMotion), !!ui?.compactMotion); // B-394: Fluch auch im Rand
   if (MAPS[state.mapId]?.theme?.painted?.scene === 'ice' && painted?.status === 'ready') drawIceMotion(ctx, now() / 1000, !!(ui && ui.reducedMotion), look === 'nightmare', !!ui?.compactMotion); // Eiswelt neu: Frostfeuer, Orcas, Glitzer, Schnee im Rand
   if (MAPS[state.mapId]?.theme?.painted?.scene === 'volcano' && painted?.status === 'ready') drawVolcanoMotion(ctx, now() / 1000, !!(ui && ui.reducedMotion), look === 'nightmare', !!ui?.compactMotion); // Vulkan neu: Lava-Fließen, Brücke, Drache, Funken im Rand
   if (MAPS[state.mapId]?.theme?.painted?.scene === 'caravan' && painted?.status === 'ready') drawCaravanMotion(ctx, now() / 1000, !!(ui && ui.reducedMotion), !!ui?.compactMotion, motionExt); // Karawanenrast: Lichtkreise, Figuren, Sandtreiben im Rand
@@ -353,6 +355,7 @@ export function render(ctx, state, ui) {
   beginMasterFx(state);
   drawMasterUnder(ctx, state, reduced); // B-173/B-174: Eis- und Brandflächen, Gewitter-Ankündigung, Reif
   for (const fx of state.effects) drawEffectUnder(ctx, fx, reduced, wailGlow);
+  drawCurseUnder(ctx, state, reduced); // B-394
   drawParticles(ctx, true);
   // Stil 1: Türme und Gegner nach Fußpunkt sortiert (weiter unten = davor), Stufenmarken danach
   drawFigures(ctx, state, ui);
@@ -360,6 +363,8 @@ export function render(ctx, state, ui) {
   if (MAPS[state.mapId]?.theme?.painted?.scene === 'pirates' && sharkLeaps(sharkBiteOf(state), reduced)) drawShark(ctx, now() / 1000, reduced, sharkBiteOf(state), paintLook);
   for (const t of state.towers) drawTowerBadge(ctx, t, displayLevel(state, t));
   for (const t of state.towers) if (t.stunned > 0) drawTowerStun(ctx, t, state.time, reduced, displayLevel(state, t), wailGlow); // B-214
+  drawCurseOver(ctx, state, reduced); // B-394
+  if (state.curse && state.curse !== 'fog') drawCurseAir(ctx, state.curse, now() / 1000, reduced, !!ui?.compactMotion);
   drawMasterTrails(ctx, state, reduced);
   for (const p of state.projectiles) drawProjectile(ctx, p);
   drawParticles(ctx);
@@ -399,6 +404,7 @@ function drawGround(ctx, state, reduced = false, compact = false) {
   if (MAPS[state.mapId]?.theme?.painted?.scene === 'coast') { if (painted) drawCoastMotion(ctx, now() / 1000, reduced); else drawCoastGrey(ctx, state); } // B-298: Szene mit Figuren, solange sie lädt grauer Rückfall
   if (MAPS[state.mapId]?.theme?.painted?.scene === 'fork' && painted) drawForkMotion(ctx, now() / 1000, reduced, paintLook === 'nightmare'); // Erntefest: Figuren über der Szene
   if (MAPS[state.mapId]?.theme?.painted?.scene === 'meadow' && painted) drawMeadowMotion(ctx, now() / 1000, reduced, paintLook === 'nightmare', compact); // Wiese neu: Figuren über der Szene
+  if (state.curse === 'fog' && painted) drawCurseAir(ctx, state.curse, now() / 1000, reduced, compact); // B-394: Nebel unter den späteren Figuren der Szene
   if (MAPS[state.mapId]?.theme?.painted?.scene === 'ice' && painted) drawIceMotion(ctx, now() / 1000, reduced, paintLook === 'nightmare', compact); // Eiswelt neu: Figuren und Schnee über der Szene
   if (MAPS[state.mapId]?.theme?.painted?.scene === 'volcano' && painted) drawVolcanoMotion(ctx, now() / 1000, reduced, paintLook === 'nightmare', compact); // Vulkan neu: Lava-Fließen, Brücke und Figuren über der Szene
   if (MAPS[state.mapId]?.theme?.painted?.scene === 'caravan' && painted) drawCaravanMotion(ctx, now() / 1000, reduced, compact); // Karawanenrast: Lichtkreise und Figuren über der Szene
@@ -785,7 +791,7 @@ function drawHover(ctx, state, ui) {
   ctx.fillStyle = ok ? 'rgba(255,255,255,0.25)' : 'rgba(255,60,60,0.35)';
   ctx.fillRect(col * TILE, row * TILE, TILE, TILE);
   if (!ok || !Object.hasOwn(TOWER_TYPES, type)) return;
-  rangeCircle(ctx, x, y, TOWER_TYPES[type].range * TILE, RANGE_FILL);
+  rangeCircle(ctx, x, y, buildRange(type, state.modifiers) * TILE, RANGE_FILL);
   drawCoverage(ctx, state, col, row, type, x, y, ui);
   if (ringType) {
     ctx.save();
@@ -802,7 +808,7 @@ function drawCoverage(ctx, state, col, row, type, x, y, ui) {
   const C = COVERAGE_PREVIEW;
   const c = coverageCache;
   if (c.state !== state || c.col !== col || c.row !== row || c.type !== type || c.blocked !== state.blocked.size) {
-    coverageCache = { state, col, row, type, blocked: state.blocked.size, keys: coveredPathTiles(state, col, row, TOWER_TYPES[type].range) };
+    coverageCache = { state, col, row, type, blocked: state.blocked.size, keys: coveredPathTiles(state, col, row, buildRange(type, state.modifiers)) };
   }
   const keys = coverageCache.keys;
   ctx.save();
@@ -823,7 +829,7 @@ function drawCoverage(ctx, state, col, row, type, x, y, ui) {
   const h = font + 2 * C.pad;
   // Platz außerhalb des Reichweitenkreises und, bei offenem Ringmenü, außerhalb des Rings (ui.ringArea, Feld-px):
   // erst oben, dann unten, dann rechts, dann links; der erste Platz im Feld ohne Überdeckung gewinnt
-  const R = TOWER_TYPES[type].range * TILE;
+  const R = buildRange(type, state.modifiers) * TILE;
   const circles = [{ x, y, r: R }];
   if (ui.ring && ui.ringArea) circles.push(ui.ringArea);
   const clampX = (v) => Math.max(0, Math.min(WIDTH - w, v));
@@ -857,7 +863,7 @@ function drawTutorialGhost(ctx, state, ui) {
   const { col, row, type } = ui.tutorialGhost;
   const x = (col + 0.5) * TILE;
   const y = (row + 0.5) * TILE;
-  rangeCircle(ctx, x, y, TOWER_TYPES[type].range * TILE, RANGE_FILL);
+  rangeCircle(ctx, x, y, buildRange(type, state.modifiers) * TILE, RANGE_FILL);
   ctx.save();
   ctx.globalAlpha *= TUTORIAL.ghostAlpha;
   drawTowerFigure(ctx, { type, x, y, level: 1, angle: -Math.PI / 4 }, 0, undefined, false, 1, ui.goldTowers ? GOLD_OPT : null);

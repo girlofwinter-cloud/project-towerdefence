@@ -15,6 +15,52 @@ export const VIEW_FIT = { maxDpr: 2, maxSide: 4096 }; // maxSide: Obergrenze des
 
 export const START_GOLD = 150;
 export const START_LIVES = 10;
+
+// B-394: Albtraum als freiwillige Kür je Karte mit Fluch (Schalter createGame({ curse: true }), unabhängig vom Modus
+// 'nightmare' = Akt II). Welche Karte welchen Fluch hat, steht in MAPS[id].curse. Startwerte ungemessen.
+// Wenige Flüche, die sich über die Karten wiederholen (Mensch 22.12.). Jeder verlangt eine andere Strategie.
+export const CURSES = {
+  fog: { name: 'Nebel', line: 'Weniger Reichweite, zähere Gegner, nur 10 Leben.', towerRange: 0.8, enemyHp: 1.2, lives: 10 },
+  // Jeder Gegner außer Bossen steht delay Sekunden nach dem Tod einmal mit hpShare seines Lebens wieder auf (Gold erst dann endgültig)
+  revive: { name: 'Wiedergänger', line: 'Gegner stehen einmal wieder auf, nur 10 Leben.', enemyHp: 1, lives: 10, hpShare: 0.25, delay: 1.2 },
+  // Während der Welle friert alle interval Sekunden der nächste Turm (Baureihenfolge) duration Sekunden ein
+  frost: { name: 'Frost', line: 'Türme frieren reihum ein, zähere Gegner, nur 10 Leben.', enemyHp: 1.2, lives: 10, interval: 8, duration: 4 },
+  // Türme mit einem Nachbarturm (8 Felder ringsum) überhitzen: Feuerintervall mal overheat
+  heat: { name: 'Gluthitze', line: 'Nachbartürme überhitzen, zähere Gegner, nur 10 Leben.', enemyHp: 1.2, lives: 10, overheat: 1.5 },
+  // Höchstens maxTowers Türme gleichzeitig
+  limit: { name: 'Wenige Hände', line: 'Höchstens 14 Türme, zähere Gegner, nur 10 Leben.', enemyHp: 1.1, lives: 10, maxTowers: 14 },
+};
+// Sichtbarer Nebel (Nebelbänder der Albtraum-Wiese, painted-meadow.js drawCurseFog), auch im Tag-Look. Ihre Grundfarbe ist
+// sehr zart, darum wird jedes Band layers-mal übereinander gemalt. bands: [Figur, x, y (Rahmen-px), Klasse, Phase s, Maßstab]
+export const CURSE_FOG = {
+  layers: 5,
+  compactEvery: 2, // Handy: nur jedes zweite Band
+  bands: [
+    ['nebel-band', 180, 110, 'drift', -1, 1.3], ['nebel-band', 640, 190, 'drift2', -4, 1.5],
+    ['nebel-band', 1000, 300, 'drift', -7, 1.2], ['nebel-band', 330, 340, 'drift2', -10, 1.6],
+    ['nebel-band', 760, 440, 'drift', -13, 1.4], ['nebel-band', 140, 540, 'drift2', -16, 1.3],
+    ['nebel-band', 540, 610, 'drift', -19, 1.5], ['nebel-band', 980, 570, 'drift2', -22, 1.2],
+    ['nebel-band-duenn', -90, 320, 'drift', -3, 1.4], ['nebel-band-duenn', 1180, 160, 'drift2', -8, 1.3],
+  ],
+};
+// Aussehen der übrigen Flüche (render-curse.js): air = Schwebeteilchen (rise px/s, negativ = fällt)
+export const CURSE_FX = {
+  air: {
+    revive: { color: '#9dff9a', count: 36, size: 2.6, rise: 14, sway: 10, alpha: 0.75 },
+    frost: { color: '#7fc8ff', count: 70, size: 2.2, rise: -26, sway: 14, alpha: 0.85 },
+    heat: { color: '#ffb04a', count: 44, size: 2.2, rise: 30, sway: 8, alpha: 0.8 },
+    limit: { color: '#c9a8ff', count: 26, size: 2.8, rise: 8, sway: 18, alpha: 0.7 },
+  },
+  grave: { glow: '#6fe07a', ink: '#2b1a10', bone: '#fff3d2', spark: '#d8ffd0' },
+  ice: { fill: '#bfeaff', edge: '#f4fdff' },
+  heat: { glow: '#ff6a1f', spark: '#ffd23a' },
+};
+// Medaillen je Karte (progress.cursed): 1 Bronze, 2 Silber, 3 Gold; goal = Text der Anzeige und der Ort-Tafel
+export const CURSE_MEDALS = [
+  { name: 'Bronze', goal: 'gewinnen' },
+  { name: 'Silber', goal: 'alle Leben behalten' },
+  { name: 'Gold', goal: 'alle Leben, keine Fähigkeit' },
+];
 // Ab dieser Lebensanzahl (oder weniger) warnt das HUD in Rot.
 export const LOW_LIVES = 3;
 export const MAX_WAVES = 20;
@@ -469,6 +515,7 @@ const MANTA_HORDE = {
 //   balanceLike      Karte, deren Skript-Werte in den Balancing-Simulationen mitgelten (z. B. für eine Kopie, tests/balance/sim.js)
 export const MAPS = {
   meadow: {
+    curse: 'fog', // B-394: Fluch im Albtraum (CURSES)
     name: 'Wiese',
     waypoints: [
       [-1, 2],
@@ -504,6 +551,7 @@ export const MAPS = {
   },
   // Eiswelt (B-029, Glatteis): Gegner normal schnell (Mensch 11.12.: kein Tempo-Aufschlag mehr), Kanone und Frost sind schwächer. Modifikatoren (enemySpeed, towerDamage je Typ, slowStrength; enemyHp = Faktor auf Gegner-Leben, B-282) und kühles Farbschema (theme).
   ice: {
+    curse: 'frost',
     name: 'Eiswelt',
     // B-171: Eiswelt-Schwerpunkt Fledermäuse (doppelt), halb so viele Irrlichter, keine Panzerkäfer. Gemessen ohne
     // Fähigkeiten: Pfeil-Mix verliert in Welle 17/18, Kanonen-Mix in Welle 18 (mit allen neuen Gegnern: Pfeil-Mix schon Welle 11).
@@ -544,6 +592,7 @@ export const MAPS = {
   // wechseln weiter ab. Oben kommt der schnelle Schwarm (Flitzer), unten die schwere Kolonne (Troll, Schildträger,
   // Schamane), damit man auf beiden Seiten unterschiedlich bauen muss.
   fork: {
+    curse: 'limit',
     name: 'Zangenangriff',
     horde: FORK_HORDE, // B-319
     // B-171: Fledermaus und Glutling laufen mit dem schnellen Schwarm oben, Panzerkäfer mit der schweren Kolonne unten.
@@ -605,6 +654,7 @@ export const MAPS = {
   // dem Weg. Lava ist nicht bebaubar; Gegner auf Wegkacheln direkt neben Lava nehmen Schaden (LAVA.dps), Türme direkt
   // neben Lava überhitzen und schießen langsamer (LAVA.overheat). Werte per Strategie-Simulation gemessen.
   volcano: {
+    curse: 'heat',
     name: 'Vulkan',
     waypoints: [
       [-1, 11],
@@ -657,6 +707,7 @@ export const MAPS = {
   // über eine Brücke auf die Mittelinsel, über eine zweite Brücke auf die Schatzinsel und rechts hinaus zur Truhe.
   // Brücken sind Wegkacheln über dem Wasser (wie Wiese/Vulkan). Optik, Albtraum folgt später.
   pirates: {
+    curse: 'revive',
     name: 'Pirateninseln',
     newEnemyScale: { wail: 0.5 }, // Klagegeist gedämpft (höchstens 1 je Welle), Mensch 19.12.
     graveMounds: [[2, 3, 'up'], [10, 9, 'left'], [18, 6, 'left']], // B-367: Grabstellen des Totengräbers (gemalt in src/grave-figures.js)
@@ -707,6 +758,7 @@ export const MAPS = {
   // Nachtfriedhof (B-211): Schlangenweg links oben -> rechts unten, zwei Friedhöfe schicken Skelett-Trupps über
   // kurze Nebenwege in den Hauptweg (B-210). Optik: B-246 (Gräberallee, Moorpfad), gezeichnet in src/painted-graveyard.js.
   graveyard: {
+    curse: 'revive',
     name: 'Nachtfriedhof',
     horde: GRAVEYARD_HORDE, // B-319
     waypoints: [[-1, 1], [9, 1], [9, 4], [3, 4], [3, 11], [10, 11], [10, 8], [16, 8], [16, 12], [20, 12]],
@@ -749,6 +801,7 @@ export const MAPS = {
   // (Zeile 2 rein, Zeile 11 raus). Schlichte Optik wie die Wiese ohne Fluss/See; Asphalt, Rand-Deko und Bewegung folgen
   // (B-267 bis B-269). Albtraum seit B-277 mit den normalen NIGHTMARE-Regeln (Nachtfärbung in src/nm-maps/race.js).
   race: {
+    curse: 'limit',
     name: 'Grand-Prix-Ring',
     newEnemyScale: { wail: 0.5 }, // Klagegeist gedämpft (höchstens 1 je Welle), Mensch 19.12.
     horde: RACE_HORDE, // B-319
@@ -805,6 +858,7 @@ export const MAPS = {
   // (Ausgang) sind Weg (gesperrt), die Kacheln dazwischen bebaubar, außer ein sichtbares Wegstück liegt darüber.
   // Gegner dort sind unsichtbar und nicht treffbar (game.js inTunnel).
   mine: {
+    curse: 'frost',
     name: 'Zwergenmine',
     newEnemyScale: { wail: 0.5 }, // Klagegeist gedämpft (höchstens 1 je Welle), Mensch 19.12.
     graveMounds: [[9, 1, 'left'], [4, 5, 'left'], [16, 9, 'right']], // B-367: Grabstellen des Totengräbers (gemalt in src/grave-figures.js)
@@ -869,6 +923,7 @@ export const MAPS = {
   // landings: Schübe kommen paarweise in zufälliger Reihenfolge auf beiden Stegen, plus Zeitversatz bis jitter Sekunden
   // (aus seed und Welle, planLandings). Optik, Musik, Regal-Eintrag, Albtraum folgt (Teil B).
   coast: {
+    curse: 'fog',
     name: 'Küstenwache',
     newEnemyScale: { wail: 0.5 }, // Klagegeist gedämpft (höchstens 1 je Welle), Mensch 19.12.
     horde: COAST_HORDE, // B-319
@@ -905,6 +960,7 @@ export const MAPS = {
   // Lange Startgerade mit Boxengasse (darunter Lagune, später mit Manta-Dach), enge Haarnadel, zwei Schikanen;
   // das Kiesbett liegt auf den stärksten Turmplätzen und ist hier bebaubar (gravelBuildable, Mensch 13.12.).
   manta: {
+    curse: 'heat',
     name: 'Manta Bay',
     newEnemyScale: { wail: 0.5 }, // Klagegeist gedämpft (höchstens 1 je Welle), Mensch 19.12.
     horde: MANTA_HORDE, // B-319
@@ -1087,9 +1143,9 @@ export function maxWavesFor(mapId, mode = 'normal') {
 
 // B-093: Fortschritt im localStorage (Schlüssel mit Version, damit spätere Formate sauber neu beginnen).
 export const PROGRESS_KEY = 'td-progress-v1';
-// Sterne bei Sieg: Stern i gibt es, wenn der Anteil übriger Leben (an START_LIVES) mindestens STAR_LIVES_SHARE[i] ist.
-// 1 Stern: gewonnen; 2 Sterne: mindestens die Hälfte übrig; 3 Sterne: keine Leben verloren. Niederlage: 0 Sterne.
-export const STAR_LIVES_SHARE = [0, 0.5, 1];
+// B-394: Ein Sieg gibt einen Haken. Gespeichert wird er weiter im Feld stars der Karte (> 0 = gewonnen);
+// alte Spielstände tragen dort noch 1 bis 3 Sterne, dieser Höchstwert begrenzt sie beim Laden.
+export const OLD_STARS_MAX = 3;
 
 // ---------- Testseite (test.html bzw. index.html?test) ----------
 // Nur für manuelles Testen: Gold-Vorrat bei „Unbegrenztes Gold“ und wählbare Spieltempos.
@@ -2140,8 +2196,8 @@ export const WORLDS_ATLAS = {
   lockedFilter: 'saturate(.3) sepia(.55)', labelGap: 6,
 };
 // Ortszustände auf der Insel und Texte des Weiterspielen-Ziels (UI-Text)
-export const SITE_STATES = { unreached: 'unerreicht', next: 'naechstes-ziel', done: 'geschafft', collect: 'sterne-sammeln' };
-export const CONTINUE_LABEL = { next: 'Weiterspielen', collect: 'Sterne sammeln', pick: 'Karte wählen' };
+export const SITE_STATES = { unreached: 'unerreicht', next: 'naechstes-ziel', done: 'geschafft' };
+export const CONTINUE_LABEL = { next: 'Weiterspielen', pick: 'Karte wählen' };
 // B-381b: Insel-Optik (Bauvorlage Start-Weltebenen, Werte aus insel-motion.json). devices: Rahmen, Leiste und Lücke in px je Größe
 // (Maßstab s = max(min(Rw/1600, Rh/1000), Rw/2400, Rh/1200), Rw = W - 2 rahmen, Rh = H - 2 rahmen - leiste - luecke).
 export const WORLD_INSEL = {
@@ -2149,7 +2205,7 @@ export const WORLD_INSEL = {
     quer: { rahmen: 4, leiste: 44, luecke: 4 }, klein: { rahmen: 4, leiste: 44, luecke: 4 } },
   stackedMaxW: 640, stackedDesktopMaxW: 759,
   frameTile: { kante: 26, ecke: 56 }, // Kachelmaße der Rahmen-SVGs (Höhe der Kante, Seite der Ecke)
-  markerScale: { unerreicht: 0.8, ziel: 1, sammeln: 0.8, bonus: 0.9, event: 0.9 },
+  markerScale: { unerreicht: 0.8, ziel: 1, bonus: 0.9, event: 0.9 },
   marker: {"meadow": [-112, 10], "ice": [-112, 10], "volcano": [-112, 10], "graveyard": [-112, 10], "fork": [-112, 10], "mine": [-112, 10], "coast": [-112, 10], "pirates": [-90, 10], "race": [-82, 10], "xmas": [-80, 10], "manta": [-38, 10]}, // Fuß der Stange relativ zum Ortsanker (Szene-Einheiten)
   unreachedFilter: 'saturate(0.3) sepia(0.55)',
   ring: { goalDx: 14, goalDy: 12, collectDelay: 2.4 }, // Zielring: Patch + Zusatz; Sammeln-Ring pulsiert in 2,4 s
@@ -3219,8 +3275,8 @@ export const BADGE_TIERS = ['Bronze', 'Silber', 'Gold'];
 // B-185: Kosmetik-Belohnungen aus dem Albtraum-Modus (nur Aussehen, keine Spielwerte).
 // night: Nacht-Look je Karte, frei mit Gold-Abzeichen auf dieser Karte; goldTowers: goldene Türme, frei mit Gold auf allen Karten.
 export const COSMETICS = {
-  night: { name: 'Albtraum-Look', unlock: 'Gold im Albtraum auf dieser Karte' },
-  goldTowers: { name: 'Goldene Türme', unlock: 'Gold im Albtraum auf allen Karten' },
+  night: { name: 'Nacht-Look' },
+  goldTowers: { name: 'Goldene Türme' },
 };
 
 // B-184: Albtraum-Stimmung (auch Nacht-Look B-185) nur über dem Spielfeld, Bauvorlage Albtraum-Stimmung.

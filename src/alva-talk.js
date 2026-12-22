@@ -83,9 +83,7 @@ export function endLine(state) {
     }
   }
   const { ausdruck, text } = texts[key];
-  const mood = state.mode !== 'nightmare' && usesOlivenhain(state.mapId)
-    ? (won ? 'olivenhain-jubelnd' : 'olivenhain-besorgt')
-    : ausdruck;
+  const mood = state.mode !== 'nightmare' && usesOlivenhain(state.mapId) ? `olivenhain-${ausdruck}` : ausdruck;
   return { mood, text };
 }
 

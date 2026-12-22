@@ -10,7 +10,7 @@ import { alvaAway, openTalk } from '../src/alva-talk.js';
 import { createGame } from '../src/game.js';
 import { beforeStory, dueStory, nextStoryPage, readStory, speakerView, storyLine, turnStory } from '../src/story-talk.js';
 import { NO_FIGURE, SPEAKERS, WORLD_STORY_ACT2, WORLD_TURN } from '../src/world-story.js';
-import { cardView, worldBadges, worldView } from '../src/world-view.js';
+import { cardView, worldView } from '../src/world-view.js';
 
 const route = WORLD_ROUTE.filter((site) => site.type === 'route');
 const first = route[0].map;
@@ -63,7 +63,7 @@ test('Nur ein Albtraum-Sieg öffnet den folgenden Hauptort', () => {
   assert.equal(world.next, nightSecond);
   assert.equal(world.places.find(({ id }) => id === nightFirst).status, 'done');
   assert.equal(cardView(loaded, nightSecond, { act: 2 }).line, '');
-  assert.equal(cardView(loaded, nightFirst).nightmare, null);
+  assert.equal(cardView(loaded, nightFirst).act, 1);
 });
 
 test('Alte Abzeichen bleiben erhalten und öffnen nach der Wende den gewonnenen Ort und seinen Nachfolger', () => {
@@ -73,7 +73,6 @@ test('Alte Abzeichen bleiben erhalten und öffnen nach der Wende den gewonnenen 
     nightmare: { [target]: { bestWave: maxWavesFor(target), badge: 1 } },
   });
   assert.equal(progress.nightmare[target].badge, 1);
-  assert.equal(worldBadges(progress), null);
   assert.equal(isNightmareUnlocked(progress, target), false);
   assert.equal(isNightmareUnlocked(progress, last), false);
   assert.equal(isNightmareUnlocked(progress, target, WORLD_ROUTE, true), true);
@@ -82,8 +81,8 @@ test('Alte Abzeichen bleiben erhalten und öffnen nach der Wende den gewonnenen 
   assert.equal(isNightmareUnlocked(progress, target), true);
   assert.equal(isNightmareUnlocked(progress, last), true);
   const won = cardView(progress, target, { act: 2 });
-  assert.equal(worldBadges(progress).have, 1);
-  assert.equal(won.nightmare.badge, 1);
+  assert.equal(won.won, true, 'altes Abzeichen zählt als geschafft');
+  assert.equal(worldView(progress, { act: 2 }).wins.sum, 1);
   assert.equal(won.status, 'done');
 
   // Bonus-Orte öffnen erst nach bonusAfter gewonnenen Albträumen (eigener Test unten), nicht durch Akt-I-Sterne
@@ -113,7 +112,7 @@ test('B-331 Akt II: Albträume öffnen in der Folge der Daten, Akt I bleibt', ()
     assert.equal(nextNightmareSite(progress, WORLD_ROUTE, false), id);
     assert.deepEqual(openNight(progress), NIGHT.slice(0, i + 1));
     if (i + 1 < NIGHT.length) {
-      assert.equal(cardView(progress, NIGHT[i + 1], { act: 2 }).state, `Gewinne den Albtraum auf ${MAPS[id].name}.`);
+      assert.equal(cardView(progress, NIGHT[i + 1], { act: 2 }).state, `Gewinne zuerst ${MAPS[id].name} in Akt II.`);
     }
   });
 });
