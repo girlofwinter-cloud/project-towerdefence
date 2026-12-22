@@ -3,7 +3,7 @@ import { SITE_STATES, WORLDS_ATLAS, WORLD_VIEW } from './config.js';
 import { WORLD_NIGHT } from './scenes/world-scene.js';
 
 const A = WORLDS_ATLAS;
-const files = new URL('../docs/design/export/weltebenen/', import.meta.url);
+const files = new URL('../assets/welten/weltebenen/', import.meta.url);
 const artUrl = (file) => new URL(file, files).href;
 const svgNamespace = 'http://www.w3.org/2000/svg';
 const cache = new Map();

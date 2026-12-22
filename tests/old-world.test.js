@@ -6,7 +6,7 @@ import { nightmareRoute, sanitizeProgress } from '../src/progress.js';
 import { parseFigure } from '../src/svg-figure.js';
 import { campaignTarget, oldWorldSites, worldsView } from '../src/worlds-view.js';
 
-const assets = new URL('../docs/design/export/alte-welt/', import.meta.url);
+const assets = new URL('../assets/welten/alte-welt/', import.meta.url);
 const read = (file) => readFileSync(new URL(file, assets), 'utf8');
 const motion = JSON.parse(read('insel-motion.json'));
 const oldSeal = (progress, options) => worldsView(progress, options).seals.find(({ id }) => id === OLD_WORLD_ISLAND.id);

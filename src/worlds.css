@@ -3,7 +3,7 @@
   --atlas-wood-a: var(--wood-a);
   --atlas-wood-b: var(--wood-b);
   --atlas-wash: var(--atlas-day-sea);
-  --atlas-frame-art: url('../docs/design/export/weltebenen/figures/rahmen-insel.svg');
+  --atlas-frame-art: url('../assets/welten/weltebenen/figures/rahmen-insel.svg');
   position: absolute;
   inset: 0 0 var(--w-bar-reserve);
   z-index: 5;
@@ -18,7 +18,7 @@
   pointer-events: none;
   transition: opacity var(--atlas-fade) ease, visibility 0s linear var(--atlas-fade);
 }
-#worlds-view[data-discovered="true"] { --atlas-frame-art: url('../docs/design/export/weltebenen/figures/rahmen-akt3.svg'); }
+#worlds-view[data-discovered="true"] { --atlas-frame-art: url('../assets/welten/weltebenen/figures/rahmen-akt3.svg'); }
 #worlds-view[data-night="true"] {
   --atlas-wood-a: var(--nm-wood-moss-a);
   --atlas-wood-b: var(--nm-wood-moss-b);

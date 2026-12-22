@@ -2,8 +2,8 @@
 import { OLD_WORLD_ISLAND as I, WORLD_INSEL } from './config.js';
 import { oldWorldSites } from './worlds-view.js';
 
-const assets = new URL('../docs/design/export/alte-welt/', import.meta.url);
-const figures = new URL('../docs/design/export/weltebenen/figures/', import.meta.url);
+const assets = new URL('../assets/welten/alte-welt/', import.meta.url);
+const figures = new URL('../assets/welten/weltebenen/figures/', import.meta.url);
 const namespace = 'http://www.w3.org/2000/svg';
 
 function svg(tag, attrs, content) {
