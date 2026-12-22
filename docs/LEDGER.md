@@ -2034,3 +2034,18 @@ npm test: 1187 grün.
 ## 2026-12-22 · Optik · Karawanenführerin auch in Akt I neu
 - Frohen Ausdruck mit ImageGen aus derselben Figur wie für Akt II gezeichnet. Beide alten Spielporträts durch das neue Set ersetzt.
 - Akt-I-Tafel nach dem Sieg auf der Wiese und beide Akt-II-Ausdrücke in Chromium auf Desktop und Handy quer geprüft. `npm test`: 1341 grün.
+
+## 2026-12-22 · Design · Alvas Sommerentwürfe
+- Drei neue Halbfiguren mit eigenem Outfit und eigener Frisur: Olivenhain, Küstenwind und Abendsonne.
+- Mit ImageGen nach Alvas Vorlage gezeichnet, Handposen gesichtet, transparente PNGs in `docs/design/export/erzaehlerin/sommerentwuerfe/` abgelegt.
+- Entwürfe zur Auswahl. Spielcode unverändert. `npm test`: 1318 grün.
+
+## 2026-12-22 · Design · Alvas Lindenpfad-Outfit für Akt I
+- ImageGen-Entwurf mit tief gebundenem Pferdeschwanz, beerenrotem Band, grüner Lindenweste und Leinenhemd.
+- Freundlichen Grundausdruck und ruhige Handpose als Vorlage verwendet. Transparenter Entwurf in `docs/design/export/erzaehlerin/akt-1-entwurf/`.
+- Zur Auswahl. `npm test`: 1318 grün.
+
+## 2026-12-22 · Design · Haarspange für Alvas Lindenpfad-Outfit
+- Kleine Messingspange mit zwei Lindenblättern über dem Ohr mit ImageGen ergänzt.
+- Variante als transparentes PNG unter `docs/design/export/erzaehlerin/akt-1-entwurf/alva-lindenpfad-haarspange.png` gespeichert.
+- `npm test`: 1318 grün.
