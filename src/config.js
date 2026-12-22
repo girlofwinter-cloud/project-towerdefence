@@ -1172,7 +1172,7 @@ export const TOWER_TYPES = {
     // B-362 Pfad B "Gletscherherz": Einzelziel statt Fläche, kein Eisboden; special ersetzt die Werte des Grundturms
     // (friert jeden freezeEvery-ten Treffer für freezeDuration Sekunden ein, Boss bleibt immun), damageFactor mehr Schaden;
     // freezeRadius (Kacheln): beim Einfrieren auch andere Bodengegner im Radius um das Ziel (kein Boss, Flieger, Glutling).
-    branches: { b: { name: 'Gletscherherz', damageFactor: 1.5, special: { freezeEvery: 2, freezeDuration: 1.2, freezeRadius: 0.9 } } },
+    branches: { b: { name: 'Gletscherherz', damageFactor: 1.5, special: { freezeEvery: 4, freezeDuration: 1.2, freezeRadius: 0.9 } } },
   },
   sniper: {
     name: 'Scharfschütze',

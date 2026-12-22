@@ -33,7 +33,7 @@ describe('Pfadwahl Frostturm', () => {
     assert.equal(tower.branch, 'b');
     assert.equal(masterOf(tower).name, 'Gletscherherz');
     const sp = towerStats(tower, state.modifiers).special;
-    assert.equal(sp.freezeEvery, 2);
+    assert.equal(sp.freezeEvery, 4);
     assert.equal(sp.freezeDuration, 1.2);
     const aa = frostAt(2);
     upgradeTower(aa.state, aa.tower.id, 'a');
@@ -241,18 +241,20 @@ describe('Gletscherherz: Flächen-Einfrieren (Frost Pfad B)', () => {
     return { s, tower, mk };
   };
   const fire = (s, tower) => { tower.cooldown = 0; update(s, 0.001); for (let i = 0; i < 300 && s.projectiles.length; i++) update(s, 0.01); };
-  test('jeder 2. Treffer friert Ziel und Bodengegner im Radius, nicht Boss, Flieger, Glutling oder Ferne', () => {
+  test('jeder 4. Treffer friert Ziel und Bodengegner im Radius, nicht Boss, Flieger, Glutling oder Ferne', () => {
     const { s, tower, mk } = setup();
     const sp = towerStats(tower, s.modifiers).special;
-    assert.equal(sp.freezeEvery, 2);
+    assert.equal(sp.freezeEvery, 4);
     const target = mk('grunt', 200), near = mk('grunt', 185), far = mk('grunt', 200 - sp.freezeRadius * TILE - 30);
     const boss = mk('boss', 190), ember = mk('ember', 195), bat = mk('bat', 192);
     tower.x = target.x + 20; tower.y = target.y;
     s.enemies = [target, near, far, boss, ember, bat];
+    for (let hit = 1; hit < sp.freezeEvery; hit++) {
+      fire(s, tower);
+      assert.ok(!(target.frozenUntil > s.time), `Treffer ${hit} friert nicht`);
+    }
     fire(s, tower);
-    assert.ok(!(target.frozenUntil > s.time), 'erster Treffer friert nicht');
-    fire(s, tower);
-    assert.ok(target.frozenUntil > s.time, 'zweiter Treffer friert das Ziel');
+    assert.ok(target.frozenUntil > s.time, 'vierter Treffer friert das Ziel');
     assert.ok(near.frozenUntil > s.time, 'Nachbar im Radius mit eingefroren');
     for (const e of [far, boss, ember, bat]) assert.ok(!(e.frozenUntil > s.time), `${e.type} bleibt frei`);
   });

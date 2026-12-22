@@ -1923,6 +1923,10 @@ npm test: 1187 grün.
 - Ergebnis: fertig, offen bis zum Spieltest (nicht gemergt), Branch agent/b-ausbau-schwaecher.
 - Entscheidungen: Mensch 22.12. „deutlich“: Laser alle in der Linie mit 20 % weniger Schaden, Kette Schaden 1,6 / Reichweite 2,4 / Abfall 0,9, Gift 6 Dosen und Deckel 2,5 %; drei Tests angepasst.
 
+## 2026-12-22 · B-362 Nachbesserung · Gletscherherz schwächer
+- Ergebnis: fertig, offen bis zum Spieltest (nicht gemergt), Branch agent/gletscherherz-schwaecher.
+- Entscheidung: Mensch 22.12.: Flächen-Einfrieren zu stark, jeder 4. statt jeder 2. Treffer; zwei Tests auf den neuen Wert angepasst.
+
 ## 2026-12-22 · B-393 · Formationen und Resistenzen, Pilot Eiswelt und Vulkan (orchestrator)
 - Ergebnis: fertig, offen bis zum Spieltest (nicht gemergt), Branch agent/horden-formationen.
 - Entscheidungen: Trolle ohne neue Resistenz (Mensch: schon die stärksten). Werte ungetestet. Drei Horden-Prüfungen gelten für Formationskarten nur noch bis Welle 3 bzw. ohne "eine Kolonne".
