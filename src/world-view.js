@@ -1,7 +1,7 @@
 // B-311c: Weltkarte, reine Ansichtsdaten (ohne DOM, in Node testbar): Zustand je Ort, Lage auf dem Bildschirm, Ort-Tafel.
 // Maße aus WORLD_VIEW (config.js), Bauvorlage docs/design/elemente/Start-Weltkarte.md.
 import { WORLD_ROUTE, WORLD_FREE, WORLD_VIEW, WORLD_INSEL, SITE_STATES, CONTINUE_LABEL, MAPS, MAX_WAVES, maxWavesFor, STAR_LIVES_SHARE, BADGE_TIERS } from './config.js';
-import { mapProgress, isSiteOpen, nextSite, routeStars, canEnterActTwo, isNightmareUnlocked, nightmareRoute, nextNightmareSite, hasNightmareWin, nightmareProgress, endlessUnlocked, badgeCount, BADGE_MAX, NIGHTMARE_MAP_ORDER, ENDLESS_MAP_ORDER, hasPlayed, hasPlayedAny } from './progress.js';
+import { mapProgress, isSiteOpen, nextSite, routeStars, canEnterActTwo, isNightmareUnlocked, nightmareRoute, nextNightmareSite, hasNightmareWin, nightmareProgress, badgeCount, BADGE_MAX, NIGHTMARE_MAP_ORDER, hasPlayed, hasPlayedAny } from './progress.js';
 import { WORLD_STORY } from './world-story.js';
 import { speakerView } from './story-talk.js';
 
@@ -164,8 +164,8 @@ export function centeredCard(L, ch) {
   return { left: Math.round((L.w - L.card) / 2), top: Math.round(top), maxHeight: Math.max(120, Math.round(L.floor - top - 4)) };
 }
 
-// Inhalt der Ort-Tafel. allOpen wie bei worldView; endlessReady: Endlos freigegeben; runs = gespeicherte Endlos-Läufe.
-export function cardView(progress, id, { allOpen = false, endlessReady = false, runs = {}, route = WORLD_ROUTE, act = 1 } = {}) {
+// Inhalt der Ort-Tafel. allOpen wie bei worldView;
+export function cardView(progress, id, { allOpen = false, route = WORLD_ROUTE, act = 1 } = {}) {
   const world = worldView(progress, { allOpen, route, act });
   const place = world.places.find((p) => p.id === id);
   if (!place) return null;
@@ -176,7 +176,7 @@ export function cardView(progress, id, { allOpen = false, endlessReady = false, 
     const state = !open ? place.lock.line : nm.bestWave > 0 ? `Beste Welle ${nm.bestWave} / ${MAX_WAVES}` : 'Noch nicht gespielt';
     const line = '';
     return { act, id, name, sub: WORLD_SUB[id] ?? '', stars, status, state, line, open, play: open ? 'Spielen' : 'Gesperrt',
-      nightmare: open ? { badge: stars, bestWave: nm.bestWave } : null, endless: null };
+      nightmare: open ? { badge: stars, bestWave: nm.bestWave } : null };
   }
   const { bestWave } = mapProgress(progress, id);
   const last = maxWavesFor(id);
@@ -189,11 +189,7 @@ export function cardView(progress, id, { allOpen = false, endlessReady = false, 
   const main = world.places.filter((p) => p.type === 'route');
   const before = main[main.indexOf(place) - 1];
   const line = !open && before ? `Gewinne ${before.name}, dann lichtet sich der Nebel.` : teaser(id);
-  let endless = null;
-  if (open && endlessReady && ENDLESS_MAP_ORDER.includes(id) && (allOpen || endlessUnlocked(progress, id))) {
-    endless = { resume: Number.isInteger(runs[id]) && runs[id] > 0 ? runs[id] : 0 };
-  }
-  return { act, id, name, sub: WORLD_SUB[id] ?? '', stars, status, state, line, open, play: open ? 'Spielen' : 'Gesperrt', nightmare: null, endless };
+  return { act, id, name, sub: WORLD_SUB[id] ?? '', stars, status, state, line, open, play: open ? 'Spielen' : 'Gesperrt', nightmare: null };
 }
 
 // B-381a: Ortszustände und Weiterspielen-Ziel der Insel (reine Logik, Brief weltebenen.md).

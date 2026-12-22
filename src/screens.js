@@ -1,11 +1,11 @@
 // Startbildschirm mit Kartenkarten und Spielende-Plakette (Stil 1, C5).
 // Reine Funktionen (mapCards, endView, starSvg) sind in Node testbar; mountStartScreen braucht das DOM
 // und wird nur von main.js aufgerufen. Fortschritt wird hier nur gelesen, nie gespeichert.
-import { OLD_WORLD_ISLAND, WORLD_LEVELS, WORLD_INSEL, WORLDS_ATLAS, SITE_STATES, MAPS, MAX_WAVES, maxWavesFor, ENDLESS, STAR_LIVES_SHARE, START_LIVES, VIEW_WIDTH, VIEW_HEIGHT, FRAME_MARGIN, XMAS_PROMO, BADGE_TIERS, GOLD_CONDITIONS, COSMETICS, TOWER_TYPES, DAILY_REWARDS, DAILY_BADGE_NAMES, PENNANT_COLORS } from './config.js';
+import { OLD_WORLD_ISLAND, WORLD_LEVELS, WORLD_INSEL, WORLDS_ATLAS, SITE_STATES, MAPS, MAX_WAVES, maxWavesFor, STAR_LIVES_SHARE, START_LIVES, VIEW_WIDTH, VIEW_HEIGHT, FRAME_MARGIN, XMAS_PROMO, BADGE_TIERS, GOLD_CONDITIONS, COSMETICS, TOWER_TYPES, DAILY_REWARDS, DAILY_BADGE_NAMES, PENNANT_COLORS } from './config.js';
 import { skinSet } from './skins.js';
 import { xmasPromoState, xmasDefsHtml, xmasShelfHtml, xmasPillHtml, xmasRibbonHtml, xmasRowLabel, XMAS_MEDAL_SVG } from './xmas-promo.js'; // B-306
 import { NM_WOOD_OF_MAP } from './nm-wood.js';
-import { MAP_ORDER, NIGHTMARE_MAP_ORDER, mapProgress, bookIndexOf, isMapOpen, canEnterActTwo, isNightmareUnlocked, nightmareProgress, badgeCount, BADGE_MAX, endlessProgress } from './progress.js';
+import { MAP_ORDER, NIGHTMARE_MAP_ORDER, mapProgress, bookIndexOf, isMapOpen, canEnterActTwo, isNightmareUnlocked, nightmareProgress, badgeCount, BADGE_MAX } from './progress.js';
 import { isGoldTowersUnlocked, isNightUnlocked, goldMapsProgress, nightLookChosen, goldTowersChosen, setNightLook, setGoldTowers, isDailyRewardUnlocked, dailyRewardChosen, setDailyReward, pennantColor, setPennantColor } from './cosmetics.js';
 import { badgeSvg, dailyBadgeSvg, HORN_L, HORN_R, FACE, EYE_L, EYE_R } from './badge-art.js';
 import { createGame } from './game.js';
@@ -60,26 +60,9 @@ export function mapCards(progress, { allOpen = false, mapsOpen = false } = {}) {
   });
 }
 
-// Rückfrage beim Verlassen eines laufenden Spiels über die Kartenauswahl; im Endlos-Modus ist der Lauf bis zum
-// letzten Wellenende gespeichert und lässt sich fortsetzen.
-export function confirmLeaveText(mode) {
-  return mode === 'endless'
-    ? 'Dein Endlos-Lauf ist bis zum Ende der letzten Welle gespeichert und lässt sich fortsetzen. Neue Karte starten?'
-    : 'Das laufende Spiel geht dabei verloren. Neue Karte starten?';
-}
-// B-237: Kurzer Moment im Spiel beim Erreichen eines Meilensteins (tier 1..3)
-export function endlessMilestoneText(tier) {
-  return `Meilenstein: Welle ${ENDLESS.milestones[tier - 1]} – ${BADGE_TIERS[tier - 1]}!`;
-}
-// B-235: Zeilen am Ende eines Endlos-Laufs; before = Rekord vor dem Lauf, after = Stand danach (endlessProgress).
-// B-237: before.badge = Abzeichen zu Laufbeginn; jede im Lauf neu erreichte Stufe bekommt eine Zeile.
-export function endlessResultLines(before, after) {
-  const lines = [`Rekord: Welle ${after.bestWave}${after.retried ? ' (mit Wiederholung)' : ''}`];
-  if (after.bestWave > before.bestWave) lines.push('Neuer Rekord!');
-  for (let t = (before.badge ?? 0) + 1; t <= (after.badge ?? 0); t++) {
-    lines.push(`Neues Abzeichen: ${BADGE_TIERS[t - 1]} (Welle ${ENDLESS.milestones[t - 1]})`);
-  }
-  return lines;
+// Rückfrage beim Verlassen eines laufenden Spiels über die Kartenauswahl.
+export function confirmLeaveText() {
+  return 'Das laufende Spiel geht dabei verloren. Neue Karte starten?';
 }
 
 // ---------- B-184: Albtraum-Abzeichen in Kartenauswahl und Siegbildschirm ----------
@@ -209,10 +192,6 @@ const SMALL_LOCK = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden=
   + '<rect x="4" y="10" width="16" height="12" rx="3" fill="#f2c14e" stroke="#2b1a10" stroke-width="2"/></svg>';
 // B-191: Mond (24er Box) und Fahne (Symbol im Kopf, Normal)
 export const MOON_SVG = (size) => `<svg class="moon" width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3 A9 9 0 1 0 21 14 A7 7 0 1 1 14 3 Z" fill="var(--cream)" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round"/></svg>`;
-// B-235: Unendlich-Zeichen (24er Box) für Umschalter, Kopf und Zähler der Endlos-Ansicht
-export const INF_SVG = (size) => `<svg class="inf" width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true">`
-  + '<path d="M12 12 C9.5 7.5 3 7.5 3 12 C3 16.5 9.5 16.5 12 12 C14.5 7.5 21 7.5 21 12 C21 16.5 14.5 16.5 12 12 Z" fill="none" stroke="var(--ink)" stroke-width="5" stroke-linejoin="round"/>'
-  + '<path d="M12 12 C9.5 7.5 3 7.5 3 12 C3 16.5 9.5 16.5 12 12 C14.5 7.5 21 7.5 21 12 C21 16.5 14.5 16.5 12 12 Z" fill="none" stroke="var(--cream)" stroke-width="2.2" stroke-linejoin="round"/></svg>';
 // ---------- B-253 Kartenblatt (Bauvorlage Startbildschirm-Kartenblatt): Buch mit Reitern ----------
 // Beschreibung und zwei Merkmale je Karte (linke Buchseite); UI-Text, kein Balancing.
 // B-266: Tempo-Aufschlag einer Karte aus MAPS.<id>.modifiers.enemySpeed als Text („+25 %“), ohne Aufschlag leer
@@ -285,7 +264,6 @@ export function worldCardHtml(card, promo = null) {
   const night = card.act === 2; // Akt II: Abzeichen statt Sterne, „Spielen“ startet den Albtraum
   const stars = Array.from({ length: STAR_COUNT }, (_, i) => (night ? nmSlotSvg(card.stars > i ? i + 1 : 0, 22) : starSvg(!locked && i < card.stars, 22))).join('');
   const nm = card.nightmare;
-  const en = card.endless;
   // Stern-Ziele immer, Abzeichen-Bedingungen (mit Gold-Bedingung) bei offenem Albtraum
   const goal = (icon, text, done) => `<li${done ? ' class="done"' : ''}>${icon}<span>${text}</span>${done ? CHECK_SVG : ''}</li>`;
   const starGoals = STAR_LIVES_SHARE.map((share, k) => {
@@ -303,8 +281,6 @@ export function worldCardHtml(card, promo = null) {
     + (nm ? `<ul class="wc-goals wc-goals-badges" aria-label="Abzeichen im Albtraum${nm.bestWave > 0 ? `, beste Welle ${nm.bestWave}` : ''}">${badgeGoals}</ul>` : '')
     + (card.id === XMAS_PROMO.map ? xmasRibbonHtml(promo) : '')
     + `<div class="wc-actions"><button type="button" class="wbtn ${night ? 'wbtn-night' : 'wbtn-gold'} book-play"${locked ? ' disabled' : ''}>${locked ? '' : PLAY_SVG}${card.play}</button>`
-    + (en ? `<button type="button" class="wbtn book-endless">${INF_SVG(20)}${en.resume ? `Fortsetzen (Welle ${en.resume})` : 'Endlos'}</button>` : '')
-    + (en?.resume ? '<button type="button" class="wbtn book-new" data-run="new">Neuer Lauf</button>' : '')
     + '</div>';
 }
 
@@ -340,7 +316,6 @@ export function mountStartScreen(root, opts) {
   const baseOpen = !!(opts.allOpen || opts.mapsOpen); // Testseite bzw. Code-Schalter
   let open = baseOpen;
   const viewOpts = { allOpen: open };
-  const endlessReady = opts.endlessReady ?? true;
   let closable = false;
   let progress = null;
   let world = null;
@@ -368,7 +343,7 @@ export function mountStartScreen(root, opts) {
   const isAtlasPlace = (id) => isAtlas() && Object.hasOwn(WORLDS_ATLAS.specials, id);
   const cardAct = (id) => isAtlasPlace(id) ? (act === 2 ? act : WORLDS_ATLAS.worlds[0].acts[0]) : effAct();
   const cardOf = (id) => cardView(progress, id, {
-    ...viewOpts, endlessReady, runs: opts.getRuns?.() ?? {}, act: cardAct(id),
+    ...viewOpts, act: cardAct(id),
     route: isAtlasPlace(id) ? WORLDS_ATLAS.worlds[0].route : route(),
   });
   const updateIslandChrome = () => {
@@ -627,21 +602,18 @@ export function mountStartScreen(root, opts) {
     if (t.matches('.wc-close')) closeCard();
     else if (t.matches('.book-play')) pick(selected, cardAct(selected) === 2 ? 'nightmare' : 'normal');
     else if (t.matches('.wc-story')) tell(readStory(progress, selected, cardAct(selected)), () => cardEl.querySelector('.wc-story')?.focus({ preventScroll: true }));
-    else if (t.matches('.book-endless')) pick(selected, 'endless', { resume: !!cardOf(selected)?.endless?.resume });
-    else if (t.matches('.book-new')) pick(selected, 'endless', { resume: false });
   });
 
-  function pick(id, mode, extra) {
+  function pick(id, mode) {
     const card = cardOf(id);
-    if (!card?.open || (mode === 'nightmare' && !card.nightmare) || (mode === 'endless' && !card.endless)) return;
+    if (!card?.open || (mode === 'nightmare' && !card.nightmare)) return;
     const start = () => {
       hide();
-      if (mode === 'endless') opts.onPick(id, mode, extra);
-      else opts.onPick(id, mode);
+      opts.onPick(id, mode);
     };
     // B-311d: vor dem ersten Start eines Orts die Story-Tafel (B-332: auch vor dem ersten Albtraum)
     const go = () => {
-      const intro = mode !== 'endless' && opts.storyAllowed?.() ? beforeStory(progress, id, mode === 'nightmare' ? 2 : 1) : null;
+      const intro = opts.storyAllowed?.() ? beforeStory(progress, id, mode === 'nightmare' ? 2 : 1) : null;
       if (intro) tell(intro, start);
       else start();
     };

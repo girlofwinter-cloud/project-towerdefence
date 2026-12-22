@@ -103,7 +103,7 @@ test('B-329b: solange Alva spricht, steht der Auto-Start-Countdown', () => {
   assert.equal(state.autoWave, true);
 });
 
-test('B-329: endLine wählt je Spielende einen der 10 Sätze, Endlos keinen', () => {
+test('B-329: endLine wählt je Spielende einen der 10 Sätze', () => {
   const max = maxWavesFor('meadow');
   const end = (status, extra) => ({ mapId: 'meadow', mode: 'normal', status, lives: 0, kills: 0, wave: max, ...extra });
   const won = (extra) => end('won', { lives: 8, track: { livesLost: 2 }, ...extra });
@@ -124,5 +124,4 @@ test('B-329: endLine wählt je Spielende einen der 10 Sätze, Endlos keinen', ()
   ];
   for (const [state, want] of cases) assert.deepEqual(endLine(state), { mood: want.ausdruck, text: want.text });
   assert.equal(new Set(cases.map(([, want]) => want)).size, 10);
-  assert.equal(endLine(won({ mode: 'endless' })), null);
 });

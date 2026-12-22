@@ -46,10 +46,6 @@
   --sky-a: #8fd0e8; --sky-b: #d8f0e8; --map-meadow-2: #6aa83f; --map-meadow-3: #3f7a35; --path-mid: #e8c185;
   --night-a-2: #3a2a5c; --nm-soulflame: #9fe8ff; --flag-red-dark: #8f2e20; --gold-light: #ffe27a; --star-empty: #5a3a22;
   --wood-fig-a: #c88a4c; --wood-fig-b: #8a5326; --badge-bronze-a: #f0b47a; --badge-silver-hi: #e6ecf2; --stone-b: #b9a283; --bolt: #fff6a8;
-  /* B-264: Kartenauswahl im Modus Endlos (Abenddämmerung) */
-  --endless-sky-a: #3f2f6b; --endless-sky-b: #7e4486; --endless-sky-c: #d9707e; --endless-sky-d: #f6a65e;
-  --endless-hill-far: #c9707a; --endless-hill-mid: #8a4f6e; --endless-hill-near: #4e3656; --endless-leaf-a: #7a6a3a; --endless-leaf-b: #4e4a2c;
-  --endless-hill-haze: #e49a80; --endless-path-far: #f3d6a0;
   /* B-284: Regal mit Kapitelbüchern (Leder je Kapitel, Eisenkonsole); Wappen nutzt map-meadow-1 und castle-icon-a */
   --book-1-a: #5f9a3c; --book-1-b: #2f5a26; --book-2-a: #5a4a7a; --book-2-b: #2e2446; --book-3-a: var(--flag-red); --book-3-b: #7a2a1c; --book-ev-a: #2f6b45; --book-ev-b: #1f4a30; /* B-306 Event-Buch Weihnachten: xmas-fir-a/-b */
   --shelf-bracket: var(--stone-line); --map-meadow-1: #9bd25a; --castle-icon-a: #cfc8bb;
@@ -578,25 +574,7 @@ body.on-start .help-pop { top: auto; bottom: 58px; }
     linear-gradient(to top, rgba(255,90,42,.42), rgba(255,90,42,0) 300px),
     radial-gradient(circle at 50% 10%, var(--night-a), var(--night-b)); }
 #start-screen.nightmare::before { opacity: 1; }
-/* B-264/B-265: Endlos: Abenddämmerung zum Horizont (Bauvorlage Start-EndlosHintergrund, Fassung A): Bäume, Streifen, Sterne, Himmel;
-   gebaut wie das Albtraum-::before, Wechsel blendet 0,45 s. Streifen (viewBox 1920 x 380, unverzerrt, unten bündig): Sonne und vier
-   Hügelketten (Dunst, fern, mitte, nah), je Kette ein Wegstück auf die Kette beschnitten, Steine 25/50/75 und Fahne an Kuppe 3 */
-#start-screen { --endless-strip: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1920 380'%3E%3Cdefs%3E%3CclipPath id='k1'%3E%3Cpath d='M-10 156 Q260 126 560 150 Q980 176 1360 148 Q1560 134 1660 154 Q1800 166 1930 146 V390 H-10 Z'/%3E%3C/clipPath%3E%3CclipPath id='k2'%3E%3Cpath d='M-10 190 Q320 152 700 180 Q1100 206 1500 174 Q1720 158 1930 182 V390 H-10 Z'/%3E%3C/clipPath%3E%3CclipPath id='k3'%3E%3Cpath d='M-10 242 Q360 202 760 232 Q1040 252 1300 218 Q1560 186 1930 226 V390 H-10 Z'/%3E%3C/clipPath%3E%3CclipPath id='k4'%3E%3Cpath d='M-10 302 Q260 272 560 290 Q820 304 1060 270 Q1240 246 1500 262 Q1720 276 1930 260 V390 H-10 Z'/%3E%3C/clipPath%3E%3C/defs%3E%3Csvg x='1540' y='12' width='240' height='240' viewBox='0 0 240 240'%3E%3Ccircle cx='120' cy='120' r='118' fill='%23ffe27a' fill-opacity='.35'/%3E%3Ccircle cx='120' cy='120' r='88' fill='%23ffe27a' stroke='%232b1a10' stroke-width='4'/%3E%3Cpath d='M60 140 Q120 150 180 140 M74 166 Q120 174 166 166' fill='none' stroke='%23e08a1c' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E%3Cpath d='M-10 156 Q260 126 560 150 Q980 176 1360 148 Q1560 134 1660 154 Q1800 166 1930 146 V390 H-10 Z' fill='%23e49a80' stroke='%232b1a10' stroke-width='2'/%3E%3Cpath clip-path='url(%23k1)' d='M1530 180 C1570 170 1618 160 1650 146 L1668 146 C1640 162 1594 174 1556 184 Z' fill='%23f3d6a0' stroke='%232b1a10' stroke-width='1.5' stroke-linejoin='round'/%3E%3Cpath d='M-10 156 Q260 126 560 150 Q980 176 1360 148 Q1560 134 1660 154 Q1800 166 1930 146' fill='none' stroke='%232b1a10' stroke-width='2'/%3E%3Cellipse cx='1660' cy='153' rx='44' ry='6' fill='%23fff3d2' fill-opacity='.85'/%3E%3Cpath d='M-10 190 Q320 152 700 180 Q1100 206 1500 174 Q1720 158 1930 182 V390 H-10 Z' fill='%23c9707a' stroke='%232b1a10' stroke-width='2.5'/%3E%3Cg clip-path='url(%23k2)'%3E%3Cpath d='M1350 228 C1392 206 1442 188 1490 166 L1516 164 C1480 186 1432 210 1404 230 Z' fill='%23e8c185' stroke='%232b1a10' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M1377 229 C1418 207 1462 187 1503 165' fill='none' stroke='%23fff3d2' stroke-width='1.6' stroke-dasharray='5 5'/%3E%3C/g%3E%3Cpath d='M-10 190 Q320 152 700 180 Q1100 206 1500 174 Q1720 158 1930 182' fill='none' stroke='%232b1a10' stroke-width='2.5'/%3E%3Csvg x='1470' y='162' width='22' height='34' viewBox='0 0 64 100'%3E%3Cdefs%3E%3CradialGradient id='g75' cx='35%25' cy='30%25' r='70%25'%3E%3Cstop offset='0' stop-color='%23ffe27a'/%3E%3Cstop offset='1' stop-color='%23e08a1c'/%3E%3C/radialGradient%3E%3C/defs%3E%3Cpath d='M8 96 V34 Q8 12 32 12 Q56 12 56 34 V96 Z' fill='%23e3d2b0' stroke='%232b1a10' stroke-width='4'/%3E%3Cpath d='M14 92 V40' stroke='%23b9a283' stroke-width='5' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='30' r='15' fill='url(%23g75)' stroke='%232b1a10' stroke-width='3.5'/%3E%3Ctext x='32' y='72' text-anchor='middle' font-family='Lilita One,Trebuchet MS,sans-serif' font-size='22' fill='%232b1a10'%3E75%3C/text%3E%3C/svg%3E%3Cpath d='M-10 242 Q360 202 760 232 Q1040 252 1300 218 Q1560 186 1930 226 V390 H-10 Z' fill='%238a4f6e' stroke='%232b1a10' stroke-width='3'/%3E%3Cg clip-path='url(%23k3)'%3E%3Cpath d='M1060 278 C1120 256 1196 232 1262 206 L1324 202 C1270 232 1204 260 1162 282 Z' fill='%23d5a566' stroke='%232b1a10' stroke-width='3' stroke-linejoin='round'/%3E%3Cpath d='M1111 280 C1160 258 1230 230 1293 204' fill='none' stroke='%23e8c185' stroke-width='3.5' stroke-dasharray='10 8'/%3E%3C/g%3E%3Cpath d='M-10 242 Q360 202 760 232 Q1040 252 1300 218 Q1560 186 1930 226' fill='none' stroke='%232b1a10' stroke-width='3'/%3E%3Csvg x='1196' y='185' width='30' height='40' viewBox='0 0 60 80'%3E%3Cpath d='M14 78 V6' stroke='%232b1a10' stroke-width='5' stroke-linecap='round'/%3E%3Cpath d='M16 8 H56 L48 22 L56 36 H16 Z' fill='%23ffd45a' stroke='%232b1a10' stroke-width='3.5' stroke-linejoin='round'/%3E%3Cpath d='M27 22 C27 15 35 15 36 22 C37 29 45 29 45 22 C45 15 37 15 36 22 C35 29 27 29 27 22 Z' fill='none' stroke='%232b1a10' stroke-width='3'/%3E%3C/svg%3E%3Csvg x='1262' y='195' width='35' height='55' viewBox='0 0 64 100'%3E%3Cdefs%3E%3CradialGradient id='g50' cx='35%25' cy='30%25' r='70%25'%3E%3Cstop offset='0' stop-color='%23ffffff'/%3E%3Cstop offset='1' stop-color='%238f9aa6'/%3E%3C/radialGradient%3E%3C/defs%3E%3Cpath d='M8 96 V34 Q8 12 32 12 Q56 12 56 34 V96 Z' fill='%23e3d2b0' stroke='%232b1a10' stroke-width='4'/%3E%3Cpath d='M14 92 V40' stroke='%23b9a283' stroke-width='5' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='30' r='15' fill='url(%23g50)' stroke='%232b1a10' stroke-width='3.5'/%3E%3Ctext x='32' y='72' text-anchor='middle' font-family='Lilita One,Trebuchet MS,sans-serif' font-size='22' fill='%232b1a10'%3E50%3C/text%3E%3C/svg%3E%3Cpath d='M-10 302 Q260 272 560 290 Q820 304 1060 270 Q1240 246 1500 262 Q1720 276 1930 260 V390 H-10 Z' fill='%234e3656' stroke='%232b1a10' stroke-width='4'/%3E%3Cg clip-path='url(%23k4)'%3E%3Cg%3E%3Cpath d='M1230 390 C1190 340 1100 300 1040 252 L1180 242 C1260 290 1480 330 1660 390 Z' fill='%23d5a566' stroke='%232b1a10' stroke-width='4' stroke-linejoin='round'/%3E%3Cpath d='M1445 390 C1350 340 1190 292 1110 248' fill='none' stroke='%23e8c185' stroke-width='7' stroke-dasharray='26 18'/%3E%3C/g%3E%3C/g%3E%3Cpath d='M-10 302 Q260 272 560 290 Q820 304 1060 270 Q1240 246 1500 262 Q1720 276 1930 260' fill='none' stroke='%232b1a10' stroke-width='4'/%3E%3Csvg x='1420' y='215' width='64' height='100' viewBox='0 0 64 100'%3E%3Cdefs%3E%3CradialGradient id='g25' cx='35%25' cy='30%25' r='70%25'%3E%3Cstop offset='0' stop-color='%23f0b47a'/%3E%3Cstop offset='1' stop-color='%238a4f24'/%3E%3C/radialGradient%3E%3C/defs%3E%3Cpath d='M8 96 V34 Q8 12 32 12 Q56 12 56 34 V96 Z' fill='%23e3d2b0' stroke='%232b1a10' stroke-width='4'/%3E%3Cpath d='M14 92 V40' stroke='%23b9a283' stroke-width='5' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='30' r='15' fill='url(%23g25)' stroke='%232b1a10' stroke-width='3.5'/%3E%3Ctext x='32' y='72' text-anchor='middle' font-family='Lilita One,Trebuchet MS,sans-serif' font-size='22' fill='%232b1a10'%3E25%3C/text%3E%3C/svg%3E%3C/svg%3E"); }
-/* Schmaler als 1920: nahes Wegstück 400 (Stein 25 50, links neben dem Weg) nach rechts, läuft hinter den runden Knöpfen aus; unter der Tastenzeile
-   liegt so nur endless-hill-near (die Zeile endet bei jeder Breite um x 1055, bei 1600 bis 1919 läge der Weg sonst darunter) */
-@media (max-width: 1919.98px) { #start-screen { --endless-strip: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1920 380'%3E%3Cdefs%3E%3CclipPath id='k1'%3E%3Cpath d='M-10 156 Q260 126 560 150 Q980 176 1360 148 Q1560 134 1660 154 Q1800 166 1930 146 V390 H-10 Z'/%3E%3C/clipPath%3E%3CclipPath id='k2'%3E%3Cpath d='M-10 190 Q320 152 700 180 Q1100 206 1500 174 Q1720 158 1930 182 V390 H-10 Z'/%3E%3C/clipPath%3E%3CclipPath id='k3'%3E%3Cpath d='M-10 242 Q360 202 760 232 Q1040 252 1300 218 Q1560 186 1930 226 V390 H-10 Z'/%3E%3C/clipPath%3E%3CclipPath id='k4'%3E%3Cpath d='M-10 302 Q260 272 560 290 Q820 304 1060 270 Q1240 246 1500 262 Q1720 276 1930 260 V390 H-10 Z'/%3E%3C/clipPath%3E%3C/defs%3E%3Csvg x='1540' y='12' width='240' height='240' viewBox='0 0 240 240'%3E%3Ccircle cx='120' cy='120' r='118' fill='%23ffe27a' fill-opacity='.35'/%3E%3Ccircle cx='120' cy='120' r='88' fill='%23ffe27a' stroke='%232b1a10' stroke-width='4'/%3E%3Cpath d='M60 140 Q120 150 180 140 M74 166 Q120 174 166 166' fill='none' stroke='%23e08a1c' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E%3Cpath d='M-10 156 Q260 126 560 150 Q980 176 1360 148 Q1560 134 1660 154 Q1800 166 1930 146 V390 H-10 Z' fill='%23e49a80' stroke='%232b1a10' stroke-width='2'/%3E%3Cpath clip-path='url(%23k1)' d='M1530 180 C1570 170 1618 160 1650 146 L1668 146 C1640 162 1594 174 1556 184 Z' fill='%23f3d6a0' stroke='%232b1a10' stroke-width='1.5' stroke-linejoin='round'/%3E%3Cpath d='M-10 156 Q260 126 560 150 Q980 176 1360 148 Q1560 134 1660 154 Q1800 166 1930 146' fill='none' stroke='%232b1a10' stroke-width='2'/%3E%3Cellipse cx='1660' cy='153' rx='44' ry='6' fill='%23fff3d2' fill-opacity='.85'/%3E%3Cpath d='M-10 190 Q320 152 700 180 Q1100 206 1500 174 Q1720 158 1930 182 V390 H-10 Z' fill='%23c9707a' stroke='%232b1a10' stroke-width='2.5'/%3E%3Cg clip-path='url(%23k2)'%3E%3Cpath d='M1350 228 C1392 206 1442 188 1490 166 L1516 164 C1480 186 1432 210 1404 230 Z' fill='%23e8c185' stroke='%232b1a10' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M1377 229 C1418 207 1462 187 1503 165' fill='none' stroke='%23fff3d2' stroke-width='1.6' stroke-dasharray='5 5'/%3E%3C/g%3E%3Cpath d='M-10 190 Q320 152 700 180 Q1100 206 1500 174 Q1720 158 1930 182' fill='none' stroke='%232b1a10' stroke-width='2.5'/%3E%3Csvg x='1470' y='162' width='22' height='34' viewBox='0 0 64 100'%3E%3Cdefs%3E%3CradialGradient id='g75' cx='35%25' cy='30%25' r='70%25'%3E%3Cstop offset='0' stop-color='%23ffe27a'/%3E%3Cstop offset='1' stop-color='%23e08a1c'/%3E%3C/radialGradient%3E%3C/defs%3E%3Cpath d='M8 96 V34 Q8 12 32 12 Q56 12 56 34 V96 Z' fill='%23e3d2b0' stroke='%232b1a10' stroke-width='4'/%3E%3Cpath d='M14 92 V40' stroke='%23b9a283' stroke-width='5' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='30' r='15' fill='url(%23g75)' stroke='%232b1a10' stroke-width='3.5'/%3E%3Ctext x='32' y='72' text-anchor='middle' font-family='Lilita One,Trebuchet MS,sans-serif' font-size='22' fill='%232b1a10'%3E75%3C/text%3E%3C/svg%3E%3Cpath d='M-10 242 Q360 202 760 232 Q1040 252 1300 218 Q1560 186 1930 226 V390 H-10 Z' fill='%238a4f6e' stroke='%232b1a10' stroke-width='3'/%3E%3Cg clip-path='url(%23k3)'%3E%3Cpath d='M1060 278 C1120 256 1196 232 1262 206 L1324 202 C1270 232 1204 260 1162 282 Z' fill='%23d5a566' stroke='%232b1a10' stroke-width='3' stroke-linejoin='round'/%3E%3Cpath d='M1111 280 C1160 258 1230 230 1293 204' fill='none' stroke='%23e8c185' stroke-width='3.5' stroke-dasharray='10 8'/%3E%3C/g%3E%3Cpath d='M-10 242 Q360 202 760 232 Q1040 252 1300 218 Q1560 186 1930 226' fill='none' stroke='%232b1a10' stroke-width='3'/%3E%3Csvg x='1196' y='185' width='30' height='40' viewBox='0 0 60 80'%3E%3Cpath d='M14 78 V6' stroke='%232b1a10' stroke-width='5' stroke-linecap='round'/%3E%3Cpath d='M16 8 H56 L48 22 L56 36 H16 Z' fill='%23ffd45a' stroke='%232b1a10' stroke-width='3.5' stroke-linejoin='round'/%3E%3Cpath d='M27 22 C27 15 35 15 36 22 C37 29 45 29 45 22 C45 15 37 15 36 22 C35 29 27 29 27 22 Z' fill='none' stroke='%232b1a10' stroke-width='3'/%3E%3C/svg%3E%3Csvg x='1262' y='195' width='35' height='55' viewBox='0 0 64 100'%3E%3Cdefs%3E%3CradialGradient id='g50' cx='35%25' cy='30%25' r='70%25'%3E%3Cstop offset='0' stop-color='%23ffffff'/%3E%3Cstop offset='1' stop-color='%238f9aa6'/%3E%3C/radialGradient%3E%3C/defs%3E%3Cpath d='M8 96 V34 Q8 12 32 12 Q56 12 56 34 V96 Z' fill='%23e3d2b0' stroke='%232b1a10' stroke-width='4'/%3E%3Cpath d='M14 92 V40' stroke='%23b9a283' stroke-width='5' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='30' r='15' fill='url(%23g50)' stroke='%232b1a10' stroke-width='3.5'/%3E%3Ctext x='32' y='72' text-anchor='middle' font-family='Lilita One,Trebuchet MS,sans-serif' font-size='22' fill='%232b1a10'%3E50%3C/text%3E%3C/svg%3E%3Cpath d='M-10 302 Q260 272 560 290 Q820 304 1060 270 Q1240 246 1500 262 Q1720 276 1930 260 V390 H-10 Z' fill='%234e3656' stroke='%232b1a10' stroke-width='4'/%3E%3Cg clip-path='url(%23k4)'%3E%3Cg transform='translate(400 0)'%3E%3Cpath d='M1230 390 C1190 340 1100 300 1040 252 L1180 242 C1260 290 1480 330 1660 390 Z' fill='%23d5a566' stroke='%232b1a10' stroke-width='4' stroke-linejoin='round'/%3E%3Cpath d='M1445 390 C1350 340 1190 292 1110 248' fill='none' stroke='%23e8c185' stroke-width='7' stroke-dasharray='26 18'/%3E%3C/g%3E%3C/g%3E%3Cpath d='M-10 302 Q260 272 560 290 Q820 304 1060 270 Q1240 246 1500 262 Q1720 276 1930 260' fill='none' stroke='%232b1a10' stroke-width='4'/%3E%3Csvg x='1470' y='215' width='64' height='100' viewBox='0 0 64 100'%3E%3Cdefs%3E%3CradialGradient id='g25' cx='35%25' cy='30%25' r='70%25'%3E%3Cstop offset='0' stop-color='%23f0b47a'/%3E%3Cstop offset='1' stop-color='%238a4f24'/%3E%3C/radialGradient%3E%3C/defs%3E%3Cpath d='M8 96 V34 Q8 12 32 12 Q56 12 56 34 V96 Z' fill='%23e3d2b0' stroke='%232b1a10' stroke-width='4'/%3E%3Cpath d='M14 92 V40' stroke='%23b9a283' stroke-width='5' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='30' r='15' fill='url(%23g25)' stroke='%232b1a10' stroke-width='3.5'/%3E%3Ctext x='32' y='72' text-anchor='middle' font-family='Lilita One,Trebuchet MS,sans-serif' font-size='22' fill='%232b1a10'%3E25%3C/text%3E%3C/svg%3E%3C/svg%3E"); } }
-#start-screen::after { content: ''; position: fixed; inset: 0; z-index: -1; opacity: 0; transition: opacity .45s; pointer-events: none;
-  background-image:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 170 230'%3E%3Crect x='76' y='130' width='18' height='100' rx='4' fill='%238a5326' stroke='%232b1a10' stroke-width='4'/%3E%3Ccircle cx='85' cy='98' r='58' fill='%237a6a3a' stroke='%232b1a10' stroke-width='4'/%3E%3Ccircle cx='36' cy='170' r='32' fill='%234e4a2c' stroke='%232b1a10' stroke-width='4'/%3E%3Cpath d='M58 70 Q70 52 92 50' fill='none' stroke='%23f6a65e' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E"),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 170 230'%3E%3Crect x='76' y='130' width='18' height='100' rx='4' fill='%238a5326' stroke='%232b1a10' stroke-width='4'/%3E%3Ccircle cx='85' cy='98' r='58' fill='%237a6a3a' stroke='%232b1a10' stroke-width='4'/%3E%3Ccircle cx='134' cy='170' r='32' fill='%234e4a2c' stroke='%232b1a10' stroke-width='4'/%3E%3Cpath d='M58 70 Q70 52 92 50' fill='none' stroke='%23f6a65e' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E"),
-    var(--endless-strip),
-    radial-gradient(circle at 6% 8%, var(--bolt) 0 1.5px, transparent 2.5px), radial-gradient(circle at 15% 22%, var(--bolt) 0 1.5px, transparent 2.5px), radial-gradient(circle at 91% 6%, var(--bolt) 0 1.5px, transparent 2.5px), radial-gradient(circle at 96% 24%, var(--bolt) 0 1.5px, transparent 2.5px), radial-gradient(circle at 3% 34%, var(--bolt) 0 1.5px, transparent 2.5px),
-    linear-gradient(var(--endless-sky-a) 0%, var(--endless-sky-b) 34%, var(--endless-sky-c) 62%, var(--endless-sky-d) 82%, var(--gold-btn-a) 100%);
-  background-position: left -40px bottom 90px, right -40px bottom 90px, left bottom, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0;
-  background-size: 170px 230px, 170px 230px, 100% auto, auto, auto, auto, auto, auto, auto;
-  background-repeat: no-repeat; }
-#start-screen.endless::after { opacity: 1; }
-@media (prefers-reduced-motion: reduce) { #start-screen::before, #start-screen::after { transition: none; } }
+@media (prefers-reduced-motion: reduce) { #start-screen::before { transition: none; } }
 /* Kopf-Plakette: Symbol 60, Titel 32 mit Untertitel 13, Umschalter 328 x 56, Zähler 220 x 48 */
 .start-head { position: relative; display: flex; align-items: center; gap: 16px; flex: none; width: 1200px; max-width: calc(100vw - 16px); height: 80px;
   box-sizing: border-box; padding: 0 16px 0 12px; border-width: 4px; border-radius: var(--radius-card); transition: background .45s; }
@@ -625,19 +603,17 @@ body.mode-nightmare #menu-maps { background: linear-gradient(var(--night-card-a)
 .book-name svg { position: static; flex: none; width: 34px; height: 34px; }
 
 /* Goldknopf 260 x 58 (einziger Goldverlauf außerhalb des Umschalters), Bereit-Puls 2,4 s; Zweitknopf „Neuer Lauf“ in Holz */
-.book-play, .book-new { display: flex; align-items: center; justify-content: center; box-sizing: border-box; border: 4px solid var(--ink); font-family: var(--display); white-space: nowrap; cursor: pointer; padding: 0 12px; }
+.book-play { display: flex; align-items: center; justify-content: center; box-sizing: border-box; border: 4px solid var(--ink); font-family: var(--display); white-space: nowrap; cursor: pointer; padding: 0 12px; }
 .book-play { --play-glow: 0 0 0 transparent; width: 100%; height: 58px; gap: 10px; border-radius: 29px; font-size: 26px; color: var(--ink);
   background: linear-gradient(var(--gold-btn-a), var(--gold-btn-b)); box-shadow: inset 0 2px 0 rgba(255,255,255,.6), 0 4px 0 rgba(30,15,5,.5), var(--play-glow);
   animation: book-ready 2.4s ease-in-out infinite; }
 #start-screen.nightmare .book-play { --play-glow: 0 0 26px rgba(255,90,42,.55); }
 @keyframes book-ready { 50% { box-shadow: inset 0 2px 0 rgba(255,255,255,.6), 0 4px 0 rgba(30,15,5,.5), 0 0 0 6px rgba(255,212,90,.45), var(--play-glow); } }
 .book-play svg { flex: none; width: 24px; height: 26px; }
-.book-play > span, .book-new > span { flex: 0 1 auto; min-width: 0; } /* B-293: langer Kartenname im Goldknopf schrumpft mit fitText */
-.book-new { width: 100%; height: 44px; border-radius: 22px; font-size: 18px; color: var(--cream); text-shadow: 0 2px 0 var(--ink);
-  background: linear-gradient(var(--wood-btn), var(--wood-b)); box-shadow: inset 0 2px 0 rgba(255,235,190,.6), 0 3px 0 rgba(30,15,5,.5); }
+.book-play > span { flex: 0 1 auto; min-width: 0; } /* B-293: langer Kartenname im Goldknopf schrumpft mit fitText */
 
-.book-play:hover, .book-new:hover { filter: brightness(1.08); }
-.book-play:focus-visible, .book-new:focus-visible { outline: 3px solid var(--hl); outline-offset: 2px; }
+.book-play:hover { filter: brightness(1.08); }
+.book-play:focus-visible { outline: 3px solid var(--hl); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { .book-play { animation: none; } .map-tab { transition: none; } }
 /* Handy quer (Q, 844x390) */
 @media (orientation: landscape) and (max-height: 519.98px) {
@@ -648,7 +624,6 @@ body.mode-nightmare #menu-maps { background: linear-gradient(var(--night-card-a)
   .book-name svg { width: 20px; height: 20px; }
 
   .book-play { height: 52px; font-size: 20px; border-radius: 26px; }
-  .book-new { height: 44px; font-size: 15px; }
 }
 /* Handy klein (K, bis 700 breit, 667x375) */
 @media (orientation: landscape) and (max-height: 519.98px) and (max-width: 700px) {
@@ -1012,9 +987,6 @@ body.fs-gate #rotate-hint { display: grid; }
   .gold-goal .gg-mark { width: 24px; height: 24px; }
   .hud .num { font-size: 22px; line-height: 24px; white-space: nowrap; } .hud .num small { font-size: 15px; }
   .hud-ico { width: 22px; height: 22px; } #gold, #wave, #lives { min-width: 0; }
-  /* B-252: Endlos-Rekord kleiner unter der Wellenzahl statt daneben (Token badge: display 14/17), sonst läuft er aus der Plakette */
-  #wave-box.endless { align-items: flex-start; }
-  #wave-box.endless .num small { display: block; font-size: 14px; line-height: 17px; margin-left: -28px; } /* bündig unter dem Zeichen (22 + Abstand 6) */
   /* Oben rechts: Tempo und Pause (48), Ton kompakt darunter (44) */
   .top-buttons { right: var(--safe-r); top: var(--safe-t); display: grid; grid-template-columns: 48px 48px; gap: 8px; justify-items: end; }
   /* B-180: Boss-Leiste oben mittig über dem Feld (freigegebene Ausnahme), 240 x 32, nicht anklickbar */
@@ -1074,9 +1046,6 @@ body.fs-gate #rotate-hint { display: grid; }
      „Aussehen“, Ton und Vollbild als runde 44er-Knöpfe rechts im Kopf. Ton/Vollbild liegen fest über dem rechten Kopfende
      (Kopfrand 3 + Innenrand 6), der Kopf hält dafür 44 + 8 + 44 + 8 frei. */
   #start-screen { padding: 8px 8px 0; }
-  /* B-264/B-265: Endlos-Hintergrund: Bäume x0,45 (Bodenabstand x0,4), Streifen unverzerrt (Höhe 100vw * 380 / 1920) */
-  #start-screen::after { background-position: left -18px bottom 36px, right -18px bottom 36px, left bottom, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0;
-    background-size: 76.5px 103.5px, 76.5px 103.5px, 100% calc(100vw * 380 / 1920), auto, auto, auto, auto, auto, auto; }
   body.on-start .top-buttons { position: fixed; top: 14px; bottom: auto; right: calc(50vw - min(414px, 50vw - 8px) + 9px); display: flex; width: auto; gap: 8px; }
   body.on-start .sound-pop { top: calc(100% + 8px); bottom: auto; right: 0; }
   body.on-start #speed, body.on-start #pause { display: none; }
@@ -1140,32 +1109,6 @@ body.fs-gate #rotate-hint { display: grid; }
 #leave-confirm p { margin: 0 0 16px; font: 17px/1.35 var(--font-body); }
 .leave-actions { display: flex; justify-content: center; gap: 12px; }
 .leave-actions .wbtn { min-height: 44px; padding: 0 18px; border-radius: 22px; font-size: 18px; }
-
-/* B-236: Bonus-Wahl im Endlos-Modus: Plakette (Overlay-Variante) mit drei Holz-Textknöpfen als Karten */
-#bonus-pick { position: absolute; inset: 0; z-index: 19; display: flex; align-items: center; justify-content: center; background: rgba(16,28,14,.7); }
-#bonus-pick[hidden] { display: none; }
-/* B-251: Meldungen (Meilenstein, Zinsen) über der offenen Bonus-Wahl; nur kurz sichtbar, klickt nicht mit */
-#bonus-pick:not([hidden]) ~ #message { z-index: 20; }
-.bonus-panel { width: min(640px, calc(100% - 16px)); box-sizing: border-box; padding: 10px 18px 18px; border-radius: 18px; text-align: center;
-  box-shadow: inset 0 2px 0 rgba(255,220,160,.55), 0 6px 0 rgba(30,15,5,.45); }
-.bonus-panel h2 { margin: 0 0 12px; font: 34px/1.1 var(--display); color: var(--gold); text-shadow: 0 3px 0 var(--ink); }
-.bonus-cards { display: flex; justify-content: center; gap: 12px; }
-.wbtn.bonus-card { position: relative; flex: 1 1 0; min-width: 0; max-width: 200px; min-height: 44px; padding: 10px 8px; border-radius: 14px;
-  flex-direction: column; justify-content: flex-start; gap: 6px; white-space: normal; text-align: center; }
-.bonus-card .bc-name { font: 20px/22px var(--display); color: var(--gold); }
-.bonus-card .bc-text { font: 15px/1.35 var(--font-body); color: var(--cream); text-shadow: none; }
-.bonus-card .bc-stack { font: 14px/1.3 var(--font-body); color: var(--muted); text-shadow: none; margin-top: auto; }
-.bonus-card kbd.key { position: absolute; left: -8px; top: -8px; font: 13px/18px var(--display); padding: 0 5px; border-radius: 9px; }
-.bonus-card:focus-visible { outline: 3px solid var(--hl); outline-offset: 3px; }
-@media (max-height: 519.98px) and (orientation: landscape), (max-width: 759.98px) {
-  .bonus-panel { padding: 4px 8px 6px; }
-  .bonus-panel h2 { margin: 0 0 6px; font-size: 20px; line-height: 22px; }
-  .bonus-cards { gap: 8px; }
-  .wbtn.bonus-card { padding: 6px; gap: 2px; }
-  .bonus-card .bc-name { font-size: 15px; line-height: 20px; } /* Token label */
-  .bonus-card .bc-text { font-size: 14px; line-height: 1.3; } /* Token body-small */
-  .bonus-card .bc-stack { font-size: 13px; line-height: 1.3; } /* Token ring-text */
-}
 
 /* B-284 Regal am Handy quer (Q: 844x390, K: bis 700 breit): Kopf nach Grundraster Q/K, Ton und Hilfe rechts oben im Regal */
 @media (max-height: 519.98px) and (orientation: landscape) {
@@ -1500,7 +1443,7 @@ body.tut-aktiv #message { display: none; }
 /* ---------- B-329: Alva am Spielende (docs/design/export/einstieg/ende.css, unverändert) ---------- */
 /* Alva auf dem Endbildschirm (B-329). Gehört nach style.css HINTER einstieg.css und die Regeln für #overlay.
    Aufbau: #overlay.has-alva, darin als letztes Kind .alva.alva-end (ohne data-mode, ohne Knöpfe).
-   Ohne .has-alva (Alva aus, Endlos) greift keine Regel: das Overlay sieht aus wie bisher. */
+   Ohne .has-alva (Alva aus) greift keine Regel: das Overlay sieht aus wie bisher. */
 #overlay.has-alva { --a: clamp(1px, min(.125vh, .078125vw), 1.35px); --end-g: 560px;
   --end-w: min(calc(440 * var(--a)), calc(100vw - var(--end-g) - 160px)); }
 /* Albtraum-Overlay füllt das ganze Fenster, das normale nur die Spielfläche (daher 160 bzw. 56 px Reserve) */

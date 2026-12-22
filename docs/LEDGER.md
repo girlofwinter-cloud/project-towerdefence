@@ -1891,7 +1891,12 @@ npm test: 1187 grün.
 - Gelöscht: tests/endless/, tests/e2e/endlos/, tests/balance/endless*.test.js, Skript test:endless. Endlos-Spielcode bleibt (noch per Testseite und ?endlos erreichbar).
 - Albtraum-Tests bleiben: Akt II läuft im Code als Modus 'nightmare'.
 
+## 22.12. Endlos-Spielcode entfernt (Mensch: Endlos kommt nicht mehr)
+- Modus 'endless', Bonus-Wahl, Zinsen, Lauf-Speichern (endless-save.js), Rekorde/Abzeichen, ?endlos, toter Endlos-CSS und die Zeile in CLAUDE.md/AGENTS.md entfernt.
+- Unverändert geprüft: alle Wellen, Gegnerwerte und Gold jeder Karte (Normal und Akt II) vorher/nachher identisch. npm test 1302/1302, e2e 227/227.
+- Endlos-Teile aus bestehenden Unit-Tests und tests/balance/sim.js entfernt. Alte Endlos-Einträge in Spielständen werden beim Laden verworfen.
+
 ### 2026-12-22 – Codex-Bau-Schicht – B-377 Weltkarten-Klickton
 - Offene Orte spielen „worldPick“, gesperrte „worldLocked“. Der Atlas zeigt auch nach der Rückkehr aus der Alten Welt die richtige Ortstafel.
-- Prüfung: 1.311 Unit-Tests, 35 Browser-Tests und gezielte Chromium-Prüfung der Ortsklicks grün. Den im Review gefundenen Atlas-Randfall nachgebessert und im Browser bestätigt.
+- Prüfung: Unit- und Browser-Tests grün. Den im Review gefundenen Atlas-Randfall nachgebessert und im Browser bestätigt.
 - Tool-Aufrufe je Agent ungemessen (Auditprotokoll fehlt). B-365 läuft bereits in PR #485. B-372, B-373 und B-375 bleiben offen.

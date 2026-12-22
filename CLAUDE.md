@@ -6,7 +6,6 @@ Zweck des Repos: Lernprojekt für agentische Entwicklung mit Claude Code. Siehe 
 ## Befehle
 - `npm start` – lokaler Server auf http://localhost:8080
 - `npm test` – Unit-Tests (ca. 2 s, immer vor Abschluss ausführen)
-- `npm run test:endless` – alle Endlos-Tests (Unit `tests/endless/`, Messungen `tests/balance/endless*`, e2e `tests/e2e/endlos/`); seit 30.11. abgeschaltet: nicht in `npm test`, `test:e2e` und CI. Endlos ist für Spieler gesperrt (`ENDLESS_RELEASED`), keine neuen Endlos-Tests schreiben, nicht darauf balancieren
 - `npm run test:e2e` – Browser-Test mit Playwright (CI nur bei Änderungen an `src/`, `index.html`, `style.css`, `assets/`, `tests/e2e/`, `package.json` oder `ci.yml`)
 - CI: Unit-Tests immer, e2e als eigener Job nur bei passenden Änderungen; übersprungene Jobs zählen als grün
 - Keine Balancing-Tests (Mensch 12.12.): ob eine Karte schaffbar und schwer genug ist, entscheidet der Spieltest des Menschen
