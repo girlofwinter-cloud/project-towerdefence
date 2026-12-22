@@ -1,5 +1,5 @@
 // Reine Darstellungs-Helfer fürs HUD (kein DOM).
-import { START_LIVES, maxWavesFor, ENEMY_TYPES, BOSS_BAR, AUTO_WAVE_SETTING, isBoss, waveSummary, hordeWave, formationNote, hordeSupply, WAVE_BANNER, HORDE, WIDTH, BOSS_ANNOUNCE, TOP_BAR, CURSE_MEDALS, CURSES } from './config.js';
+import { START_LIVES, maxWavesFor, ENEMY_TYPES, BOSS_BAR, AUTO_WAVE_SETTING, isBoss, waveSummary, hordeWave, formationNote, hordeSupply, WAVE_BANNER, HORDE, WIDTH, BOSS_ANNOUNCE, TOP_BAR, CURSE_MEDALS, CURSES, CASTER_BOSSES } from './config.js';
 import { earlyStartPreview, canBuild, nearLava } from './game.js';
 import { COLS, ROWS } from './config.js'; // B-313
 
@@ -116,7 +116,7 @@ export function waveWarningView(state) {
   const special = specialOf(n);
   const bosses = bossesOf(n);
   const finale = n === last;
-  const lead = bosses.find((f) => f.type === 'necro') ?? bosses[0];
+  const lead = bosses.find((f) => CASTER_BOSSES.includes(f.type)) ?? bosses[0];
   // der Nachschub gehört zur Sonderwelle im Vorlauf, auch wenn davor noch eine Boss-Welle angekündigt wird
   const supplyWave = near.find((w) => specialOf(w) && hordeSupply(w, state.mapId) > 0);
   const ahead = n - state.wave;
@@ -129,7 +129,7 @@ export function waveWarningView(state) {
     name,
     title: `${when}: ${name}`,
     finale,
-    tip: special?.tip ?? BOSS_ANNOUNCE.tips[lead?.type === 'necro' ? 'necro' : 'boss'],
+    tip: special?.tip ?? BOSS_ANNOUNCE.tips[lead?.type] ?? BOSS_ANNOUNCE.tips.boss,
     icon: special?.icon ?? lead?.type ?? 'boss',
     bosses,
     supply: supplyWave ? hordeSupply(supplyWave, state.mapId) : 0,
@@ -227,7 +227,7 @@ export function waveProgress(state, peak = 0) {
 export function bossBarViews(state, max = BOSS_BAR.maxBars) {
   const time = Number.isFinite(state?.time) ? state.time : 0;
   const bosses = (state?.enemies || []).filter((e) => e && isBoss(e) && e.hp > 0);
-  bosses.sort((a, b) => (b.type === 'necro') - (a.type === 'necro'));
+  bosses.sort((a, b) => CASTER_BOSSES.includes(b.type) - CASTER_BOSSES.includes(a.type));
   const view = (list) => {
     const hp = list.reduce((s, e) => s + (Number.isFinite(e.hp) ? e.hp : 0), 0);
     const maxHp = list.reduce((s, e) => s + (Number.isFinite(e.maxHp) ? e.maxHp : 0), 0);

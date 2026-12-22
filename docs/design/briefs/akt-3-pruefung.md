@@ -48,3 +48,9 @@ Neue Türme. Skelettkrieger und Zentaur als eigene Gegner mit Fähigkeit bleiben
 
 ## Nächster Schritt
 `/design` in neuer Sitzung: die sechs Sagenwesen und die drei Grundgegner.
+
+## Entscheidungen zum Einbau (Mensch 23.12., Werte ungetestet)
+- Bosse 1:1: Zyklop (Werte wie Oger-König) in Welle 5, 10, 20; Medusa (Leben, Tempo, Gold, Torschaden wie Nekromantin, beschwört nichts) in Welle 15 und 20.
+- Medusa: alle 7 s der nächste Turm in 3 Kacheln für 2,5 s versteinert; ab halbem Leben alle 5 s, dazu einmalig 2 s unverwundbar.
+- Minotaurus: 90 Leben, Tempo 0,9, nach dem ersten Treffer 1,8, 5 Gold, kostet 2 Leben; Schwerpunkt statt Skelett, Sonderwelle "Stierherde" ersetzt "Sandläufer".
+- Satyr: Werte wie Goblin/Hoplit, etwa die Hälfte der Hopliten.

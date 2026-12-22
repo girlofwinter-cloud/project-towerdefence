@@ -1,7 +1,7 @@
 // Spiel-Logik: kompletter Zustand + update(). Kein DOM, kein Canvas -> in Node testbar.
 import {
   TILE, COLS, ROWS, START_GOLD, START_LIVES, maxWavesFor, SELL_RATIO, MAX_LEVEL, MAX_SUBSTEP, TARGET_MODES,
-  MAPS, DEFAULT_MAP_ID, LANE_ASYNC, BOAT_CANNON_BONUS, TOWER_TYPES, ABILITIES, WIDTH, HEIGHT, ENEMY_TYPES, LAVA, FX_STYLE, AUTO_WAVE_DELAY, earlyStartBonus, PLAIN_BOSS_WAVES, FORMATION, TUTORIAL, waveFor, hordeSupply, waveBonus, hpScale, nightmareHpFactor, lightHpFactor, meteorDamage, isBoss, CURSES,
+  MAPS, DEFAULT_MAP_ID, LANE_ASYNC, BOAT_CANNON_BONUS, TOWER_TYPES, ABILITIES, WIDTH, HEIGHT, ENEMY_TYPES, LAVA, FX_STYLE, AUTO_WAVE_DELAY, earlyStartBonus, PLAIN_BOSS_WAVES, FORMATION, TUTORIAL, waveFor, hordeSupply, waveBonus, hpScale, nightmareHpFactor, lightHpFactor, meteorDamage, isBoss, CURSES, CASTER_BOSSES,
 } from './config.js';
 import { buildPath, pointAt, pathTiles, distanceAt, visiblePathTiles, tunnelSpans } from './path.js';
 import { TUNNEL } from './config.js'; // B-282: Tunnel (Bergwerk)
@@ -621,6 +621,7 @@ export function spawnEnemy(state, type, wave = state.wave, lane = null, elite = 
   if (trait?.frostproof) enemy.frostproof = true;
   if (trait?.blastResist) enemy.blastResist = trait.blastResist;
   if (def.stunInterval) enemy.wailAt = state.time + def.stunInterval; // B-214: nächster Lähm-Puls des Klagegeists
+  if (def.petrifyInterval) enemy.petrifyAt = state.time + def.petrifyInterval; // Medusa: nächstes Versteinern
   if (elite && ELITE[elite]) makeElite(state, enemy, elite);
   // Schlichter Boss in PLAIN_BOSS_WAVES (Oger-König ohne zweite Phase, Heilung und Magier-Schild), alle Modi
   if (type === 'boss' && PLAIN_BOSS_WAVES.includes(wave)) enemy.plain = true;
@@ -746,6 +747,7 @@ export function update(state, dt) {
   wardStep(state);
   summonStep(state);
   wailStep(state);
+  petrifyStep(state);
   curseStep(state, dt);
   groundsStep(state, dt);
   towersStep(state, dt);
@@ -786,7 +788,8 @@ function riseAgain(state, { e }, hpShare) {
   const s = spawnEnemy(state, e.type, e.wave, e.lane);
   s.maxHp = e.maxHp;
   s.hp = Math.max(1, Math.round(e.maxHp * hpShare));
-  s.speed = e.speed;
+  s.speed = e.charging ? e.speed / ENEMY_TYPES[e.type].chargeFactor : e.speed; // Minotaurus steht ruhig wieder auf
+  if (e.look) s.look = e.look;
   s.dist = e.dist;
   s.x = e.x;
   s.y = e.y;
@@ -819,7 +822,8 @@ function spawnStep(state, dt) {
   state.waveTime += dt;
   while (state.spawnQueue.length && state.spawnQueue[0].at <= state.waveTime) {
     const next = state.spawnQueue.shift();
-    spawnEnemy(state, next.type, next.wave ?? state.wave, next.lane ?? null, next.elite ?? null, next.hpFactor ?? 1); // HP-Skalierung der eigenen Welle, B-124: geplante Seite, B-179: Elite
+    const enemy = spawnEnemy(state, next.type, next.wave ?? state.wave, next.lane ?? null, next.elite ?? null, next.hpFactor ?? 1); // HP-Skalierung der eigenen Welle, B-124: geplante Seite, B-179: Elite
+    if (next.look) enemy.look = next.look; // Besetzung: nur Anzeige (z. B. Satyr)
   }
 }
 
@@ -1123,6 +1127,30 @@ function wailStep(state) {
   }
 }
 
+// Medusa: alle petrifyInterval Sekunden Spielzeit (Phase 2 schneller) versteinert sie den nächsten noch nicht
+// versteinerten Turm im Umkreis petrifyRadius (Kacheln) für petrifyDuration Sekunden (nutzt die Lähmung aus B-214,
+// petrified nur für die Darstellung). Ohne Turm in Reichweite läuft der Takt weiter.
+function petrifyStep(state) {
+  for (const e of state.enemies) {
+    if (!(e.petrifyAt <= state.time) || e.hp <= 0) continue;
+    const def = ENEMY_TYPES[e.type];
+    const { petrifyInterval } = e.phase === 2 ? bossPhase2(state, e) : def;
+    e.petrifyAt += petrifyInterval;
+    if (e.petrifyAt <= state.time) e.petrifyAt = state.time + petrifyInterval; // nach großem dt nicht aufholen
+    let target = null, best = def.petrifyRadius * TILE;
+    for (const t of state.towers) {
+      const d = Math.hypot(t.x - e.x, t.y - e.y);
+      if (!t.petrified && d <= best) { target = t; best = d; }
+    }
+    if (!target) continue;
+    target.stunned = Math.max(target.stunned || 0, def.petrifyDuration);
+    target.stunMax = target.stunned;
+    target.petrified = true;
+    const life = FX_STYLE.petrify.life;
+    state.effects.push({ kind: 'petrify', towerId: target.id, enemyId: e.id, x: target.x, y: target.y, fromX: e.x, fromY: e.y, ttl: life, max: life });
+  }
+}
+
 // B-126: Schildzauber. Alle wardInterval Sekunden (state.time) schützt jeder lebende Magier alle ANDEREN lebenden
 // Gegner im Umkreis wardRadius (Kacheln): ward = max(ward, wardShare * maxHp des Ziels), also kein Stapeln.
 function wardStep(state) {
@@ -1227,7 +1255,7 @@ export function densestCluster(enemies, tower, range, radius) {
 
 // B-258 Gewitter-Ziel: wie densestCluster, aber jeder geschützte Gegner (Schild ward > 0, Schale shell > 0) oder
 // Zauberer (Magier, Nekromantin) im Umkreis zählt protectWeight zusätzlich. Gleichstand: erster. Ohne Gegner null. Rein.
-const isCaster = (e) => e.type === 'mage' || e.type === 'necro';
+const isCaster = (e) => e.type === 'mage' || CASTER_BOSSES.includes(e.type);
 export function stormCenter(enemies, tower, range, radius, protectWeight = 0) {
   const inRange = enemies.filter((e) => e.hp > 0 && !e.hidden && Math.hypot(e.x - tower.x, e.y - tower.y) <= range); // B-282
   let best = null;
@@ -1266,6 +1294,7 @@ function towersStep(state, dt) {
     // B-214: gelähmt (Klagegeist): kein Schuss, kein Gewitter, kein Drehen; die Abklingzeit läuft bis 0 weiter
     if (tower.stunned > 0) {
       tower.stunned = Math.max(0, tower.stunned - dt);
+      if (!tower.stunned) tower.petrified = false;
       tower.cooldown = Math.max(0, tower.cooldown - dt);
       continue;
     }
@@ -1335,6 +1364,7 @@ function netShot(state, tower, stats, net) {
 // B-257: Netz trifft. Flieger: am Boden; Irrlicht: weicht nicht aus; Glutling: steht still; Boss zerreißt es (gebremst).
 function netHit(state, e, net) {
   const t = state.time;
+  charge(state, e);
   if (isBoss(e)) {
     const f = net.bossSlow;
     e.slowFactor = t < e.slowUntil ? Math.min(e.slowFactor, f) : f;
@@ -1699,11 +1729,21 @@ function breakArmor(state, enemy, opts = {}) {
   if (fresh) pushBreakFx(state, enemy, ['armor'], opts);
 }
 
+// Minotaurus: nach dem ersten Treffer (auch von Schild oder Schale geschluckt, Lava, Gift, Netz) dauerhaft schneller
+function charge(state, enemy) {
+  const factor = ENEMY_TYPES[enemy.type]?.chargeFactor;
+  if (!factor || enemy.charging) return;
+  enemy.charging = true;
+  enemy.chargeAt = state.time; // nur Optik
+  enemy.speed *= factor;
+}
+
 // Rüstung (Schildträger) und Schild (Magier): Rüstung gilt nur für Direkttreffer (direct = true), also Pfeil, Frost
 // und Scharfschütze. Kanonen-Splash trifft immer mit vollem Schaden. Der Frost-Slow
 // wirkt unabhängig von der Rüstung unverändert.
 function damage(state, enemy, p, direct = false) {
   if (enemy.shieldUntil > state.time) return; // B-180: Schild beim Phasenwechsel, unverwundbar
+  charge(state, enemy);
   // B-169: Solange die Schale hält, nimmt jeder Treffer (nicht Lava) eine Schicht und macht 0 Schaden (vor Rüstung und Schild).
   // B-258: Blitz (p.breaker) hat die Schicht schon in breakProtection geknackt, sein Schaden geht durch.
   const shelled = enemy.shell > 0 && !p.lava && !p.dot && !p.breaker && crackShell(state, enemy);
@@ -1758,6 +1798,7 @@ function phaseCheck(state, enemy) {
   enemy.phase = 2;
   enemy.shieldUntil = state.time + p2.shieldDuration;
   if (p2.summonInterval) enemy.summonAt = state.time + p2.summonInterval;
+  if (p2.petrifyInterval) enemy.petrifyAt = state.time + p2.petrifyInterval;
   if (p2.speedFactor) enemy.speed *= p2.speedFactor;
   state.effects.push({ kind: 'phase2', id: enemy.id, x: enemy.x, y: enemy.y, ttl: p2.shieldDuration, max: p2.shieldDuration });
 }

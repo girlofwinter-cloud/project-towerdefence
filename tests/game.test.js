@@ -4685,7 +4685,7 @@ const WAVE_FOCUS = {
   Lichterzauber: ['wisp'], Geschenkediebe: ['runner'], Schneetrolle: ['tank'], Sternschnuppen: ['wisp', 'runner'], Lebkuchenheer: ['grunt'], Nussknackergarde: ['shielded'],
   Auferstandene: ['grunt'], Leichenzug: ['healer'], Moorleichen: ['tank'], Geisterstunde: ['wisp'], Totenwache: ['shielded'], Hexensabbat: ['mage'],
   Startfeld: ['runner'], Windschatten: ['runner'], Schwertransport: ['tank'], Schlussspurt: ['runner', 'ember'], Leitplanken: ['shielded'], Abgaswolke: ['bat'],
-  Wüstenreiter: ['runner'], Sandläufer: ['runner'], Riesenträger: ['tank'], Plünderzug: ['runner', 'beetle'], Schildträger: ['shielded'], Geierschwarm: ['bat'],
+  Wüstenreiter: ['runner'], Stierherde: ['minotaur'], Riesenträger: ['tank'], Plünderzug: ['runner', 'beetle'], Schildträger: ['shielded'], Geierschwarm: ['bat'],
   Trollstollen: ['tank'], Grubenwache: ['shielded'], 'Stollenkäfer': ['beetle'], Bergrutsch: ['tank'], Grubengeister: ['wisp'], 'Höhlenflatterer': ['bat'],
   Lazarettschiffe: ['healer'], Sturmflut: ['grunt'], Kaperfahrt: ['runner'], Rettungsflotte: ['healer'], 'Rammböcke': ['tank'], Nebelzauberer: ['mage'],
   'Möwenschreck': ['bat'], Brandungstrolle: ['tank'], Rochenflug: ['bat', 'runner'], Flughundwolke: ['bat'], Krabbenmarsch: ['beetle'], Strandpiraten: ['grunt'],
@@ -5526,4 +5526,133 @@ describe('B-394 Akt I und II gleich schwer', () => {
       }
     }
   }));
+});
+
+// ---------- Akt III: Besetzung der Karawanenrast ----------
+describe('Karawanenrast: neue Besetzung', () => {
+  const NM = { eliteBonus: NIGHTMARE.eliteBonus, eliteEarlier: NIGHTMARE.eliteEarlier, weakCount: NIGHTMARE.weakCount };
+  const DT = 0.05;
+  const arena = () => {
+    const s = createGame({ mapId: 'caravan' });
+    s.gold = 1e6;
+    return s;
+  };
+  // Turm direkt in die Liste, Abstand in Kacheln zum Gegner
+  const towerAt = (s, e, tiles, id) => {
+    const t = { id, type: 'arrow', level: 1, col: 0, row: 0, x: e.x + tiles * TILE, y: e.y, cooldown: 99, angle: 0, targetMode: 'first' };
+    s.towers.push(t);
+    return t;
+  };
+
+  test('alle 20 Wellen: nur die neue Besetzung, Zyklop in 5/10/20, Medusa in 15/20, jeder zweite Goblin Satyr', () => {
+    const allowed = ['grunt', 'runner', 'tank', 'shielded', 'beetle', 'bat', 'ember', 'minotaur', 'boss', 'medusa'];
+    for (const mods of [{}, NM]) {
+      for (let seed = 0; seed < 30; seed++) {
+        for (let w = 1; w <= MAX_WAVES; w++) {
+          const list = waveFor(w, 'caravan', mods, seed);
+          for (const { type } of list) assert.ok(allowed.includes(type), `Welle ${w}: ${type}`);
+          const bosses = list.filter((e) => isBoss(e)).map((e) => e.type);
+          assert.equal(bosses.includes('boss'), [5, 10, 20].includes(w), `Welle ${w}: Zyklop`);
+          assert.equal(bosses.includes('medusa'), [15, 20].includes(w), `Welle ${w}: Medusa`);
+          const grunts = list.filter((e) => e.type === 'grunt');
+          assert.equal(grunts.filter((e) => e.look === 'satyr').length, Math.floor(grunts.length / 2), `Welle ${w}: Satyrn`);
+          assert.ok(list.every((e) => !e.look || e.type === 'grunt'));
+        }
+      }
+    }
+    for (let w = HORDE.from; w <= MAX_WAVES; w++) if (!HORDE.slots.includes(w)) assert.ok(waveSummary(w, 'caravan').minotaur >= 6, `Welle ${w}`);
+  });
+
+  test('Aussehen kommt beim Spawn am Gegner an', () => {
+    const s = createGame({ mapId: 'caravan' });
+    startWave(s);
+    for (let i = 0; i < 400; i++) update(s, DT);
+    const grunts = s.enemies.filter((e) => e.type === 'grunt');
+    assert.ok(grunts.some((e) => e.look === 'satyr') && grunts.some((e) => !e.look));
+  });
+
+  test('andere Karten: keine neuen Typen, kein Aussehen, Besetzung unberührt', () => {
+    for (const id of Object.keys(MAPS).filter((m) => m !== 'caravan')) {
+      // Wellen ohne Besetzungs-Flags: bitgleich zu vorher
+      assert.equal(MAPS[id].bossSwap ?? MAPS[id].looks, undefined, id);
+      for (let w = 1; w <= MAX_WAVES; w++) {
+        for (const e of waveFor(w, id)) assert.ok(!e.look && e.type !== 'minotaur' && e.type !== 'medusa', `${id} ${w}`);
+      }
+    }
+  });
+
+  test('Minotaurus: stürmt ab dem ersten Treffer dauerhaft doppelt so schnell, Lava/Gift/Schild zählen auch', () => {
+    const s = arena();
+    const calm = spawnEnemy(s, 'minotaur', 6);
+    assert.equal(calm.speed, 0.9);
+    update(s, DT);
+    assert.ok(!calm.charging);
+    for (const prep of [(e) => { e.poisonStacks = 1; e.poisonDps = 1; e.poisonUntil = s.time + 2; }, (e) => { e.ward = 1000; e.poisonStacks = 1; e.poisonDps = 1; e.poisonUntil = s.time + 2; }]) {
+      const e = spawnEnemy(s, 'minotaur', 6);
+      prep(e);
+      update(s, DT);
+      assert.equal(e.charging, true);
+      assert.equal(e.speed, 1.8);
+      update(s, DT);
+      assert.equal(e.speed, 1.8, 'nur einmal verdoppelt');
+      const from = e.dist;
+      e.slowFactor = 0.5; e.slowUntil = s.time + 10;
+      update(s, DT);
+      assert.ok(Math.abs(e.dist - from - 1.8 * TILE * 0.5 * DT) < 1e-9, 'Frost wirkt normal');
+    }
+    assert.equal(calm.speed, 0.9);
+  });
+
+  test('Medusa: versteinert alle 7 s den nächsten freien Turm in 3 Kacheln für 2,5 s', () => {
+    const s = arena();
+    const e = spawnEnemy(s, 'medusa', 15);
+    e.speed = 0;
+    const far = towerAt(s, e, 3.2, 1), near = towerAt(s, e, 1, 2), mid = towerAt(s, e, 2, 3);
+    s.time = 6.9;
+    update(s, DT);
+    assert.ok(!near.petrified);
+    s.time = 7;
+    update(s, DT);
+    assert.ok(near.petrified && !mid.petrified && !far.petrified);
+    assert.ok(near.stunned > 2.4 && near.stunned <= 2.5);
+    assert.equal(s.effects.filter((f) => f.kind === 'petrify' && f.towerId === 2).length, 1);
+    assert.equal(s.enemies.length, 1, 'beschwört nichts');
+    for (let i = 0; i < 60; i++) update(s, DT);
+    assert.ok(!near.petrified && !near.stunned);
+    // schon versteinerte Türme werden übersprungen
+    near.petrified = true; near.stunned = 10;
+    e.petrifyAt = s.time;
+    update(s, DT);
+    assert.ok(mid.petrified);
+  });
+
+  test('Medusa: ohne Turm in Reichweite läuft der Takt weiter', () => {
+    const s = arena();
+    const e = spawnEnemy(s, 'medusa', 15);
+    s.time = 7;
+    update(s, DT);
+    assert.equal(e.petrifyAt, 14);
+  });
+
+  test('Medusa Phase 2: genau einmal ab halbem Leben, 2 s unverwundbar, dann alle 5 s', () => {
+    const s = arena();
+    const e = spawnEnemy(s, 'medusa', 15);
+    e.speed = 0;
+    const t = towerAt(s, e, 1, 1);
+    e.hp = e.maxHp * 0.5 + 0.01;
+    e.poisonStacks = 1; e.poisonDps = 100; e.poisonUntil = 1;
+    update(s, DT);
+    assert.equal(e.phase, 2);
+    assert.ok(Math.abs(e.shieldUntil - s.time - 2) < 1e-9);
+    assert.ok(Math.abs(e.petrifyAt - s.time - 5) < 1e-9);
+    const hp = e.hp;
+    update(s, DT);
+    assert.equal(e.hp, hp, 'unverwundbar');
+    assert.equal(s.effects.filter((f) => f.kind === 'phase2').length, 1);
+    s.time = e.petrifyAt;
+    const at = e.petrifyAt;
+    update(s, DT);
+    assert.ok(t.petrified);
+    assert.ok(Math.abs(e.petrifyAt - at - 5) < 1e-9);
+  });
 });

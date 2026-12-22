@@ -256,7 +256,7 @@ export const FORMATION = {
   squads: { name: 'Stoßtrupps', size: 9, gap: 0.3, pause: 5 },
   swarm: { name: 'Schwärme', size: 14, gap: 0.18, pause: 4 },
   rearguard: { name: 'Vorhut und Nachhut', gap: 0.35, pause: 7 },
-  rank: ['shielded', 'tank', 'beetle', 'grunt', 'skeleton', 'runner', 'ember', 'bat', 'wisp', 'digger', 'wail', 'mage', 'healer'],
+  rank: ['shielded', 'tank', 'beetle', 'grunt', 'skeleton', 'minotaur', 'runner', 'ember', 'bat', 'wisp', 'digger', 'wail', 'mage', 'healer'],
   light: ['grunt', 'runner', 'ember', 'bat'], // Vorhut
 };
 
@@ -433,14 +433,14 @@ const RACE_HORDE = {
 // Karawanenrast (Akt III, B-387): Plünderer der Alten Welt, schnelle Reiter und Riesenträger (Werte ungetestet, Spieltest des Menschen;
 // Gegner der Alten Welt kommen mit B-385, bis dahin die bekannten Typen)
 const CARAVAN_HORDE = {
-  focus: 'skeleton', // Schwerpunkt: Sandskelette (Wächter der Alten Welt); jede Karte hat einen eigenen Schwerpunkt (Test)
+  focus: 'minotaur', // Schwerpunkt: Minotauren; jede Karte hat einen eigenen Schwerpunkt (Test)
   normal: {
-    factors: { grunt: 0.55, runner: 1.4, tank: 0.85, skeleton: 3 }, atLeast: { skeleton: 6 },
-    fill: ['skeleton', 'runner', 'tank'], trim: ['grunt', 'tank'],
+    factors: { grunt: 0.55, runner: 1.4, tank: 0.85 }, atLeast: { minotaur: 6 },
+    fill: ['minotaur', 'runner', 'tank'], trim: ['grunt', 'tank'],
   },
   pool: [
     { home: 7, name: 'Wüstenreiter', icon: 'runner', tip: TIP.runners, factors: { grunt: 0.2, runner: 2, tank: 0.5 }, atLeast: { runner: 34 }, fill: ['runner', 'tank'], trim: ['grunt', 'tank'] },
-    { home: 11, name: 'Sandläufer', icon: 'runner', tip: TIP.runners, factors: { grunt: 0.2, runner: 2.2, tank: 0.6 }, atLeast: { runner: 56 }, fill: ['runner', 'tank'], trim: ['grunt', 'tank'] },
+    { home: 11, name: 'Stierherde', icon: 'minotaur', tip: 'Stiere stürmen nach dem Treffer: Frost bremst.', factors: { grunt: 0.2, runner: 0.2, tank: 0.6 }, atLeast: { minotaur: 24 }, fill: ['minotaur'], trim: ['grunt', 'runner', 'tank'] },
     { home: 14, name: 'Riesenträger', icon: 'tank', tip: TIP.trolls, factors: { grunt: 0.15, runner: 0.15, tank: 1.6 }, atLeast: { tank: 11 }, fill: ['tank'], trim: ['grunt', 'runner', 'bat'] },
     { home: 18, name: 'Plünderzug', icon: 'runner', tip: TIP.sprint, factors: { grunt: 0.2, runner: 2, tank: 0.8, beetle: 3 }, atLeast: { runner: 64, beetle: 12 }, fill: ['runner', 'beetle', 'tank'], trim: ['grunt'] },
     { home: 11, name: 'Schildträger', icon: 'shielded', tip: TIP.shields, factors: { grunt: 0.25, runner: 0.25, tank: 0.6, shielded: 3 }, atLeast: { shielded: 16 }, fill: ['shielded'], trim: ['grunt', 'runner', 'tank'] },
@@ -998,7 +998,11 @@ export const MAPS = {
     curse: 'heat', // B-394: Fluch im Albtraum (CURSES), Werte ungetestet (Spieltest des Menschen)
     world: 'alte-welt', // gehört nicht zum Lindenreich: kein Kapitel, nicht in WORLD_ROUTE (OLD_WORLD_ROUTE)
     horde: CARAVAN_HORDE, // B-387 (Werte ungetestet)
-    newEnemyScale: { wail: 0.5 }, // höchstens ein Klagegeist je Welle wie auf den anderen neuen Karten
+    // Besetzung Akt III: diese Typen kommen hier nicht vor, Medusa ersetzt die Nekromantin, jeder zweite Goblin
+    // (hier Hoplit) sieht als Satyr aus (nur Anzeige, gleiche Werte). Zyklop = 'boss' (nur Anzeige).
+    excludeEnemies: ['healer', 'mage', 'wisp', 'wail', 'skeleton', 'necro', 'digger'],
+    bossSwap: { necro: 'medusa' },
+    looks: { grunt: 'satyr' },
     flagTiles: [[0, 13]], // Wellenfahne unter dem Eingang ragt über die Kachel ins Feld: nicht bebaubar (Test: flagTilesOf)
     // B-387: gemalte Szene src/scenes/caravan-scene.js (Boden, Weg, Bauten), Bewegung src/painted-caravan.js;
     // die Palette hier ist nur Rückfall
@@ -1400,6 +1404,13 @@ export const ENEMY_TYPES = {
   necro: { name: 'Nekromantin', hp: 1000, speed: 0.6, reward: 75, leak: 6, radius: 18, color: '#3d4a5c', boss: true,
     summonInterval: 8, summonCount: 2, summonType: 'skeleton', summonBehind: 0.6, summonSpacing: 0.3,
     phase2: { at: 0.5, summonInterval: 5, summonCount: 3, shieldDuration: 2 } },
+  // Minotaurus (Akt III, Werte ungetestet): nach dem ersten Treffer stürmt er dauerhaft mit Tempo mal chargeFactor.
+  minotaur: { name: 'Minotaurus', hp: 90, speed: 0.9, reward: 5, leak: 2, radius: 13, color: '#9a4326', chargeFactor: 2 },
+  // Medusa (Akt III, Werte ungetestet): alle petrifyInterval s versteinert sie den nächsten freien Turm im Umkreis
+  //   petrifyRadius (Kacheln) für petrifyDuration s; phase2 wie bei der Nekromantin (einmal, unverwundbar shieldDuration s).
+  medusa: { name: 'Medusa', hp: 1000, speed: 0.6, reward: 75, leak: 6, radius: 18, color: '#5fae2f', boss: true,
+    petrifyInterval: 7, petrifyRadius: 3, petrifyDuration: 2.5,
+    phase2: { at: 0.5, petrifyInterval: 5, shieldDuration: 2 } },
   skeleton: { name: 'Skelett', hp: 18, speed: 0.9, reward: 1, leak: 1, radius: 10, color: '#e6e0cf' },
   // Glutling (B-170): slowImmune = immun gegen Frost-Slow und Einfrieren (Frost-Schaden wirkt normal);
   //   chillFactor = Anteil der Kälteschock-Verlangsamung, der trotzdem wirkt (0,5 = halbe Wirkung).
@@ -1422,6 +1433,9 @@ export const ENEMY_TYPES = {
   digger: { name: 'Totengräber', hp: 450, speed: 0.9, reward: 10, leak: 2, radius: 13, color: '#7d6c58',
     digTime: 2, digCount: 3, digType: 'skeleton', digSpacing: 0.3, digSpeed: 0.6, walkGuard: 0.4 },
 };
+
+// Zaubernde Endbosse (Ankündigung, Boss-Leiste zuerst, Gewitter-Ziel, Abstand zum Oger-König)
+export const CASTER_BOSSES = ['necro', 'medusa'];
 
 // B-127: Boss-Merkmal statt Typname. Nimmt einen Gegner ({ type }) oder einen Typnamen.
 export function isBoss(e) {
@@ -1591,7 +1605,7 @@ export const TOP_BAR = { menuRoom: 60, gap: 8, pickGap: 16, edge: 4 };
 // Ankündigung schwerer Boss-Wellen (alle Karten, auch ohne Horde): Namen und sachlicher Tipp; necro, sobald eine Nekromantin dabei ist
 export const BOSS_ANNOUNCE = {
   name: 'Boss-Welle', finale: 'Das große Finale',
-  tips: { boss: 'Bosse lassen sich nicht einfrieren.', necro: 'Die Nekromantin beschwört Skelette.' },
+  tips: { boss: 'Bosse lassen sich nicht einfrieren.', necro: 'Die Nekromantin beschwört Skelette.', medusa: 'Medusa versteinert für kurze Zeit Türme.' },
 };
 // B-317: großes Banner beim ersten Erscheinen der Sonderwellen-Warnung, so viele Sekunden (ohne Pausenzeit)
 // Karte nur im Seitenrand neben dem Feld (min/maxWidth in Fenster-px); towerOverhang: so weit ragen Türme seitlich über ihr
@@ -1695,7 +1709,7 @@ export const NEW_ENEMY_WAVES = {
   beetle: { from: 11, count: 3, perWave: 0.25, max: 5, gap: 1.0, offset: 0.5 }, // offset: Sekunden nach dem ersten Troll
   wisp: { from: 10, count: 1, perWave: 0.2, max: 3, gap: 1.5 },
   // B-214: Klagegeister nur auf den Karten in maps (Werte grob, Feinabstimmung B-217)
-  wail: { from: 9, count: 1, perWave: 0.4, max: 3, gap: 1.5, maps: ['graveyard', 'ice', 'fork', 'volcano', 'pirates', 'xmas', 'race', 'mine', 'coast', 'manta', 'caravan'] }, // B-217: perWave 0.2 -> 0.4; alle Karten außer Wiese (Mensch 19.12.), außer Friedhof per newEnemyScale gedämpft
+  wail: { from: 9, count: 1, perWave: 0.4, max: 3, gap: 1.5, maps: ['graveyard', 'ice', 'fork', 'volcano', 'pirates', 'xmas', 'race', 'mine', 'coast', 'manta'] }, // B-217: perWave 0.2 -> 0.4; alle Karten außer Wiese (Mensch 19.12.), außer Friedhof per newEnemyScale gedämpft
   digger: { from: 7, count: 1, perWave: 0.2, max: 3, gap: 2.0, maps: ['graveyard', 'mine', 'ice', 'volcano', 'pirates', 'fork'] }, // B-213: nur auf maps; B-367 fünf weitere Karten
 };
 
@@ -1938,8 +1952,9 @@ function hordeOrder(order, counts) {
 
 // B-316: baut die Horden-Welle. reference = unveränderte Welle der Karte (HP-Band, Dauer, Boss-Abstände), source = Welle
 // mit den Faktoren der Horde, theme = Sonderwelle oder horde.normal, bossList = eigene Boss-Liste oder undefined.
-function applyHorde(reference, source, theme, bossList, wave, mods) {
-  const normals = (list) => list.filter((e) => !isBoss(e));
+function applyHorde(reference, source, theme, bossList, wave, mods, excluded = []) {
+  // Von der Karte ausgeschlossene Typen fallen weg, fill füllt das HP-Band wieder auf (reference bleibt unverändert)
+  const normals = (list) => list.filter((e) => !isBoss(e) && !excluded.includes(e.type));
   const bosses = bossList ?? source.filter((e) => isBoss(e)).map((e) => e.type);
   const { order, counts } = themeCounts(reference, normals(source), bosses, theme, HORDE.hpBand);
   // kartenexklusive Typen (Klagegeister, Totengräber) behalten exakt ihre Anzahl aus newEnemyCount, auch in Sonderwellen
@@ -1957,7 +1972,7 @@ function applyHorde(reference, source, theme, bossList, wave, mods) {
     const first = reference.find((e) => isBoss(e));
     let t = end + (first ? first.at - lastAt(reference) : HORDE.bossGap);
     bossList.forEach((type, i) => {
-      if (i) t += HORDE.bossGap + (type === 'necro' && bossList[i - 1] !== 'necro' ? FINAL_NECRO_DELAY : 0);
+      if (i) t += HORDE.bossGap + (CASTER_BOSSES.includes(type) && !CASTER_BOSSES.includes(bossList[i - 1]) ? FINAL_NECRO_DELAY : 0);
       list.push({ type, at: t });
     });
   }
@@ -1969,6 +1984,23 @@ function applyHorde(reference, source, theme, bossList, wave, mods) {
 // mapId (B-171): kartenabhängige Anzahl der neuen Gegner und eigene Horde (B-316, Wellen HORDE.from bis MAX_WAVES).
 // mods (B-182): Elite-Felder und weakCount des Albtraum-Modus. seed (B-318): Ziehung der Sonderwellen.
 export function waveFor(wave, mapId, mods = {}, seed) {
+  return castFor(plainWaveFor(wave, mapId, mods, seed), mapId);
+}
+
+// Besetzung der Karte: Boss-Tausch (MAPS.<id>.bossSwap) und abwechselndes Aussehen (MAPS.<id>.looks, look am Eintrag)
+function castFor(list, mapId) {
+  const { bossSwap, looks } = MAPS[mapId] ?? {};
+  if (!bossSwap && !looks) return list;
+  const seen = {};
+  return list.map((e) => {
+    const type = bossSwap?.[e.type] ?? e.type;
+    const look = looks?.[type];
+    if (look) seen[type] = (seen[type] ?? 0) + 1;
+    return look && seen[type] % 2 === 0 ? { ...e, type, look } : { ...e, type };
+  });
+}
+
+function plainWaveFor(wave, mapId, mods, seed) {
   // Mensch 13.12.: auf Karten mit normalWaves bringt die letzte Welle des Normalmodus die Nekromantin als Endboss
   // (Albtraum erkennbar an mods.bossBuff)
   const shortFinal = !mods?.bossBuff && wave < MAX_WAVES && wave === maxWavesFor(mapId);
@@ -1977,7 +2009,7 @@ export function waveFor(wave, mapId, mods = {}, seed) {
   if (!horde || wave > MAX_WAVES) return base;
   if (wave < HORDE.from) return applyFormation(base, wave, horde);
   const source = baseWaveFor(wave, mapId, mods, horde.newEnemyScale);
-  return applyFormation(applyHorde(base, source, hordeWave(wave, mapId, seed) ?? horde.normal, horde.bosses?.[wave], wave, mods), wave, horde);
+  return applyFormation(applyHorde(base, source, hordeWave(wave, mapId, seed) ?? horde.normal, horde.bosses?.[wave], wave, mods, MAPS[mapId].excludeEnemies), wave, horde);
 }
 
 // B-393: Formation der Welle ('squads' | 'swarm' | 'rearguard') oder null.
@@ -2846,6 +2878,7 @@ export const POISON_FX = {
 // Projektile und Effekte im Flat-Pop-Stil (B-068, nur Darstellung). Maße in px bei 1x, Zeiten in Sekunden Spielzeit.
 // Konturen werden aus der Eigenfarbe abgeleitet (outlineOf). Bei prefers-reduced-motion: kein Hopsen, kein Drehen.
 export const FX_STYLE = {
+  petrify: { life: 0.7 }, // Medusa versteinert einen Turm (Ereignis 'petrify', nur Optik)
   // Stil 1 (G8): Formen und Farben aus dem Entwurf (Pfeil Z.123, Scharfschuss Z.125, Kugel Z.130, Explosion Z.131–135,
   // Frost Z.137–141, Blitz Z.143–145). Maße in Entwurfs-px (Kachel 57), gezeichnet mit TILE / 57.
   arrow: { shaft: '#e8c185', head: '#d9dde2', fletch: '#d6483a', ink: '#2b1a10', back: 14, front: 12, tip: 14, headLen: 8, headHalf: 5, fletchLen: 5, shaftWidth: 2.4, inkWidth: 5, fletchWidth: 3, headLine: 2 },
@@ -3053,7 +3086,7 @@ export const SOUND = {
       storm:            { files: ['storm-1', 'storm-2'], gain: 0.8, pitchVar: 0.06 },
       // Tod: kurze Monster-Schreie (OpenGameArt, CC0); enemyRate = Tonhöhe je Gegnertyp (klein/schnell höher)
       death:            { files: ['death-1', 'death-2', 'death-3', 'death-4'], gain: 0.55, pitchVar: 0.08,
-                          enemyRate: { runner: 1.25, grunt: 1.1, healer: 1.05, mage: 1.0, shielded: 0.95, tank: 0.85, skeleton: 1.35, ember: 1.2, wisp: 1.3, bat: 1.4, beetle: 0.9, wail: 1.15, digger: 0.9 } }, // B-214: wail = Klagegeist
+                          enemyRate: { runner: 1.25, grunt: 1.1, minotaur: 0.85, healer: 1.05, mage: 1.0, shielded: 0.95, tank: 0.85, skeleton: 1.35, ember: 1.2, wisp: 1.3, bat: 1.4, beetle: 0.9, wail: 1.15, digger: 0.9 } }, // B-214: wail = Klagegeist
       // Boss-Tod: langer, tiefer Schrei, zusätzlich tiefer abgespielt (rate = Grund-Tonhöhe)
       boss:             { files: ['boss-1', 'boss-2'], gain: 0.9, pitchVar: 0.03, rate: 0.85 },
       lifeLost:         { files: ['life-lost-1', 'life-lost-2'], gain: 0.8, pitchVar: 0 },
