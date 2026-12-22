@@ -1,0 +1,170 @@
+{
+  "_info": "Animationswerte Gegner Akt III. Zeiten in s, Strecken in Entwurfs-px (Kachel 57), Winkel in Grad. Gehen (bob/sway) wie vorhandene Gegner (FIGURE_STYLE). Dauern/Tempo mit \"spiel\" sind Vorschläge für die Logik und entscheidet der Mensch.",
+  "gang": {
+    "hoplit": {
+      "bobPx": 2,
+      "schrittS": 0.6,
+      "swayDeg": 3
+    },
+    "satyr": {
+      "bobPx": 4,
+      "schrittS": 0.55,
+      "swayDeg": 5
+    },
+    "zentaur": {
+      "bobPx": 4,
+      "schrittS": 0.34,
+      "swayDeg": 3
+    },
+    "golem": {
+      "bobPx": 3,
+      "schrittS": 1.1,
+      "swayDeg": 4
+    },
+    "minotaurus": {
+      "bobPx": 2.5,
+      "schrittS": 0.8,
+      "swayDeg": 3
+    },
+    "zyklop": {
+      "bobPx": 3,
+      "schrittS": 1.2,
+      "swayDeg": 4
+    },
+    "hydra": {
+      "bobPx": 0,
+      "atmenS": 1.8,
+      "atmenScaleY": 1.035,
+      "swayDeg": 1.5
+    },
+    "medusa": {
+      "bobPx": 1.5,
+      "schrittS": 1,
+      "swayDeg": 3
+    }
+  },
+  "harpyie": {
+    "flapS": 0.3,
+    "hoverPx": 4,
+    "hoverHz": 1.6,
+    "flugHoehePx": 24,
+    "schattenScaleMin": 0.85,
+    "bilder": [
+      "harpyie.svg",
+      "harpyieHoch.svg"
+    ],
+    "schatten": "harpyieSchatten.svg"
+  },
+  "sturm": {
+    "bild": "minotaurusSturm.svg",
+    "anlaufS": 0.25,
+    "anlaufZurueckPx": 6,
+    "bobPx": 3,
+    "schrittS": 0.3,
+    "staubPuffS": 0.35,
+    "spiel": {
+      "dauerS": 2,
+      "tempoFaktor": 2
+    }
+  },
+  "heilen": {
+    "bild": "hydraHeilt.svg",
+    "pulsS": 0.9,
+    "pulsScale": [
+      1,
+      1.06
+    ],
+    "wechselS": 0.45,
+    "hoeheAufsteigPx": 10
+  },
+  "versteinern": {
+    "bild": "medusaWirkt.svg",
+    "ausholenS": 0.3,
+    "haltenS": 0.4,
+    "strahlAlpha": [
+      0.3,
+      1
+    ],
+    "zeichen": "versteinert.svg",
+    "einblendenS": 0.15,
+    "turmFilter": "grayscale(1) brightness(0.92) contrast(0.85)",
+    "bruchS": 0.3,
+    "spiel": {
+      "dauerS": 1.5
+    }
+  },
+  "box": {
+    "hoplit": [
+      56,
+      61
+    ],
+    "satyr": [
+      60,
+      69
+    ],
+    "zentaur": [
+      76,
+      64
+    ],
+    "golem": [
+      92,
+      89
+    ],
+    "minotaurus": [
+      84,
+      80
+    ],
+    "minotaurusSturm": [
+      108,
+      80
+    ],
+    "zyklop": [
+      106,
+      112
+    ],
+    "hydra": [
+      108,
+      95
+    ],
+    "hydraHeilt": [
+      108,
+      95
+    ],
+    "harpyie": [
+      110,
+      78
+    ],
+    "harpyieHoch": [
+      110,
+      78
+    ],
+    "harpyieSchatten": [
+      110,
+      78
+    ],
+    "medusa": [
+      76,
+      84
+    ],
+    "medusaWirkt": [
+      76,
+      84
+    ],
+    "versteinert": [
+      84,
+      116
+    ]
+  },
+  "radius": {
+    "satyr": 11,
+    "hoplit": 11,
+    "zentaur": 9,
+    "golem": 14,
+    "minotaurus": 13,
+    "zyklop": 16,
+    "hydra": 15,
+    "harpyie": 10,
+    "medusa": 11
+  },
+  "reducedMotion": "Gang, Flügel, Puls stehen; Zustandsbilder wechseln ohne Übergang"
+}
