@@ -248,11 +248,19 @@ export const HORDE = {
   warnAhead: 2, // B-317: Ankündigung ab Start der Welle so viele Wellen vor der Sonderwelle
 };
 
-// B-393: Formationen und Resistenzen (Pilot Eiswelt und Vulkan, Werte ungetestet, Spieltest des Menschen).
+// B-393: Formationen und Resistenzen (Werte ungetestet, Spieltest des Menschen). Gilt für jede Karte außer der Wiese
+// (Mensch 23.12., auch für alle künftigen): horde.formation = eigene Folge aus drei Formationen, horde.traits = eigene
+// Resistenzen je Gegnertyp (frostproof, blastResist); Trolle bekommen keine. ram: Schwere zuerst, Pause, schneller Rest.
+// escort: eine Kolonne, Heiler und Magier in der Mitte. zebra: Gegnerarten strikt im Wechsel.
 // Gilt ab Welle from auf Karten mit horde.formation. squads: gemischte Trupps (rank vorn zuerst), swarm: dichte Schübe
 // je Gegnerart, rearguard: leichte Vorhut, Pause, schwere Nachhut. size = Gegner je Trupp/Schub, gap/pause in Sekunden.
 export const FORMATION = {
   from: 4,
+  ram: { name: 'Sturmbock', gap: 0.25, pause: 4 },
+  escort: { name: 'Geleitzug', gap: 0.3, pause: 0.3 },
+  zebra: { name: 'Wechselschritt', gap: 0.28, pause: 0.28 },
+  heavy: ['shielded', 'tank', 'beetle'], // Spitze beim Sturmbock
+  support: ['healer', 'mage'], // Mitte des Geleitzugs
   squads: { name: 'Stoßtrupps', size: 9, gap: 0.3, pause: 5 },
   swarm: { name: 'Schwärme', size: 14, gap: 0.18, pause: 4 },
   rearguard: { name: 'Vorhut und Nachhut', gap: 0.35, pause: 7 },
@@ -275,6 +283,9 @@ const TIP = {
   priests: 'Blitz löscht Magier-Schilde, Gift stoppt Heilung.',
   mages: 'Blitz löscht Magier-Schilde.',
   masses: 'Flächenschaden hilft gegen die Masse.',
+  coldRunners: 'Flitzer sind kältefest: Blitz und Pfeile.',
+  hardMasses: 'Die Masse ist sprengfest: Pfeile und Blitz.',
+  hardShields: 'Blitz bricht Schilde, dann wirken Kanonen.',
 };
 
 // B-317/B-319: Gold-Nachschub je Sonderwellen-Platz für Karten mit schwerem Schwerpunkt (ungetestet)
@@ -352,12 +363,14 @@ const FORK_HORDE = {
   supply: HEAVY_SUPPLY, // schwerer Schwerpunkt: Nachschub wie in der Eiswelt
   pool: [
     { home: 7, name: 'Käferplage', icon: 'beetle', tip: TIP.shells, factors: { grunt: 0.3, runner: 0.4, tank: 0.5 }, atLeast: { beetle: 16 }, fill: ['beetle'], trim: ['grunt', 'runner', 'tank'] },
-    { home: 11, name: 'Maisdiebe', icon: 'runner', tip: TIP.runners, factors: { grunt: 0.3, runner: 2, tank: 0.5 }, atLeast: { runner: 36 }, fill: ['runner', 'tank'], trim: ['grunt', 'tank'] },
+    { home: 11, name: 'Maisdiebe', icon: 'runner', tip: TIP.coldRunners, factors: { grunt: 0.3, runner: 2, tank: 0.5 }, atLeast: { runner: 36 }, fill: ['runner', 'tank'], trim: ['grunt', 'tank'] },
     { home: 14, name: 'Scheunentrolle', icon: 'tank', tip: TIP.trolls, factors: { grunt: 0.15, runner: 0.15, tank: 1.6 }, atLeast: { tank: 11 }, fill: ['tank'], trim: ['grunt', 'runner', 'bat'] },
     { home: 18, name: 'Kartoffelkäfer', icon: 'beetle', tip: TIP.shells, factors: { grunt: 0.2, runner: 0.2, tank: 0.6, beetle: 3 }, atLeast: { beetle: 36 }, fill: ['beetle'], trim: ['grunt', 'runner', 'tank'] },
     { home: 11, name: 'Strohschilde', icon: 'shielded', tip: TIP.shields, factors: { grunt: 0.25, runner: 0.25, tank: 0.6, shielded: 3 }, atLeast: { shielded: 16 }, fill: ['shielded'], trim: ['grunt', 'runner', 'tank'] },
     { home: 11, name: 'Krähenschwarm', icon: 'bat', tip: TIP.flyers, factors: { grunt: 0.25, runner: 0.25, bat: 5 }, atLeast: { bat: 30 }, fill: ['bat', 'beetle'], trim: ['grunt', 'runner'] },
   ],
+  formation: ['ram', 'zebra', 'swarm'],
+  traits: { runner: { frostproof: true }, beetle: { blastResist: 0.5 } },
 };
 
 // Pirateninseln "Seehexen": Magier schirmen die Mannschaft ab
@@ -370,12 +383,14 @@ const PIRATE_HORDE = {
   bosses: { 15: ['boss', 'necro'] }, // ein Oger-König zur Nekromantin
   pool: [
     { home: 7, name: 'Seehexen', icon: 'mage', tip: TIP.mages, factors: { grunt: 0.3, runner: 0.3, tank: 0.6 }, atLeast: { mage: 14 }, fill: ['mage', 'grunt', 'tank'], trim: ['grunt', 'runner', 'tank'] },
-    { home: 11, name: 'Entermannschaft', icon: 'grunt', tip: TIP.masses, factors: { grunt: 1.6, runner: 0.6, tank: 0.5 }, atLeast: { grunt: 45 }, fill: ['grunt'], trim: ['runner', 'tank'] },
+    { home: 11, name: 'Entermannschaft', icon: 'grunt', tip: TIP.hardMasses, factors: { grunt: 1.6, runner: 0.6, tank: 0.5 }, atLeast: { grunt: 45 }, fill: ['grunt'], trim: ['runner', 'tank'] },
     { home: 14, name: 'Beutezug', icon: 'runner', tip: TIP.runners, factors: { grunt: 0.2, runner: 2.2, tank: 0.5 }, atLeast: { runner: 50 }, fill: ['runner', 'tank'], trim: ['grunt', 'tank'] },
     { home: 18, name: 'Voodoozauber', icon: 'mage', tip: TIP.priests, factors: { grunt: 0.2, runner: 0.2, tank: 0.8, mage: 4, healer: 2 }, atLeast: { mage: 18, healer: 6 }, fill: ['mage', 'healer', 'tank'], trim: ['grunt', 'runner', 'tank'] },
     { home: 11, name: 'Kielholer', icon: 'tank', tip: TIP.trolls, factors: { grunt: 0.15, runner: 0.15, tank: 1.6 }, atLeast: { tank: 11 }, fill: ['tank'], trim: ['grunt', 'runner', 'bat'] },
     { home: 11, name: 'Papageienschwarm', icon: 'bat', tip: TIP.flyers, factors: { grunt: 0.25, runner: 0.25, bat: 5 }, atLeast: { bat: 30 }, fill: ['bat', 'tank'], trim: ['grunt', 'runner'] },
   ],
+  formation: ['escort', 'swarm', 'rearguard'],
+  traits: { mage: { frostproof: true }, grunt: { blastResist: 0.4 } },
 };
 
 // Weihnachtsdorf "Lichterzauber": Irrlichter
@@ -390,9 +405,11 @@ const XMAS_HORDE = {
     { home: 11, name: 'Geschenkediebe', icon: 'runner', tip: TIP.runners, factors: { grunt: 0.2, runner: 2, tank: 0.5 }, atLeast: { runner: 36 }, fill: ['runner', 'tank'], trim: ['grunt', 'tank'] },
     { home: 14, name: 'Schneetrolle', icon: 'tank', tip: TIP.trolls, factors: { grunt: 0.15, runner: 0.15, tank: 1.6 }, atLeast: { tank: 11 }, fill: ['tank'], trim: ['grunt', 'runner', 'bat'] },
     { home: 18, name: 'Sternschnuppen', icon: 'wisp', tip: TIP.wisps, factors: { grunt: 0.2, runner: 1.2, tank: 0.6, wisp: 4 }, atLeast: { wisp: 30, runner: 30 }, fill: ['wisp', 'runner', 'tank'], trim: ['grunt', 'tank'] },
-    { home: 11, name: 'Lebkuchenheer', icon: 'grunt', tip: TIP.masses, factors: { grunt: 1.6, runner: 0.5, tank: 0.5 }, atLeast: { grunt: 45 }, fill: ['grunt'], trim: ['runner', 'tank'] },
+    { home: 11, name: 'Lebkuchenheer', icon: 'grunt', tip: TIP.hardMasses, factors: { grunt: 1.6, runner: 0.5, tank: 0.5 }, atLeast: { grunt: 45 }, fill: ['grunt'], trim: ['runner', 'tank'] },
     { home: 11, name: 'Nussknackergarde', icon: 'shielded', tip: TIP.shields, factors: { grunt: 0.25, runner: 0.25, tank: 0.6, shielded: 3 }, atLeast: { shielded: 16 }, fill: ['shielded'], trim: ['grunt', 'runner', 'tank'] },
   ],
+  formation: ['zebra', 'squads', 'swarm'],
+  traits: { shielded: { frostproof: true }, grunt: { blastResist: 0.4 } },
 };
 
 // Nachtfriedhof "Untote Scharen": viele Goblins; Klagegeister und Totengräber kommen in ihrer üblichen Anzahl (applyHorde)
@@ -404,13 +421,15 @@ const GRAVEYARD_HORDE = {
   },
   bosses: { 10: ['boss', 'necro'] }, // ein Oger-König und eine Nekromantin
   pool: [
-    { home: 7, name: 'Auferstandene', icon: 'grunt', tip: TIP.masses, factors: { grunt: 2, runner: 0.2, tank: 0.5 }, atLeast: { grunt: 40 }, fill: ['grunt'], trim: ['runner', 'tank'] },
+    { home: 7, name: 'Auferstandene', icon: 'grunt', tip: TIP.hardMasses, factors: { grunt: 2, runner: 0.2, tank: 0.5 }, atLeast: { grunt: 40 }, fill: ['grunt'], trim: ['runner', 'tank'] },
     { home: 11, name: 'Leichenzug', icon: 'healer', tip: TIP.healers, factors: { grunt: 0.2, runner: 0.2, tank: 0.7, healer: 3 }, atLeast: { healer: 16 }, fill: ['healer', 'healer', 'tank'], trim: ['grunt', 'runner', 'tank'] },
     { home: 14, name: 'Moorleichen', icon: 'tank', tip: TIP.trolls, factors: { grunt: 0.15, runner: 0.15, tank: 1.6 }, atLeast: { tank: 11 }, fill: ['tank'], trim: ['grunt', 'runner'] },
     { home: 18, name: 'Geisterstunde', icon: 'wisp', tip: TIP.wisps, factors: { grunt: 0.2, runner: 0.2, tank: 0.7, wisp: 5 }, atLeast: { wisp: 30 }, fill: ['wisp', 'tank'], trim: ['grunt', 'runner', 'tank'] },
     { home: 11, name: 'Totenwache', icon: 'shielded', tip: TIP.shields, factors: { grunt: 0.25, runner: 0.25, tank: 0.6, shielded: 3 }, atLeast: { shielded: 16 }, fill: ['shielded'], trim: ['grunt', 'runner', 'tank'] },
     { home: 11, name: 'Hexensabbat', icon: 'mage', tip: TIP.mages, factors: { grunt: 0.25, runner: 0.25, tank: 0.8, mage: 3 }, atLeast: { mage: 14 }, fill: ['mage', 'tank'], trim: ['grunt', 'runner'] },
   ],
+  formation: ['swarm', 'escort', 'ram'],
+  traits: { skeleton: { frostproof: true }, grunt: { blastResist: 0.4 } },
 };
 
 // Grand-Prix-Ring "Vollgas": Flitzer
@@ -428,6 +447,8 @@ const RACE_HORDE = {
     { home: 11, name: 'Leitplanken', icon: 'shielded', tip: TIP.shields, factors: { grunt: 0.25, runner: 0.25, tank: 0.6, shielded: 3 }, atLeast: { shielded: 16 }, fill: ['shielded'], trim: ['grunt', 'runner', 'tank'] },
     { home: 11, name: 'Abgaswolke', icon: 'bat', tip: TIP.flyers, factors: { grunt: 0.25, runner: 0.25, bat: 5 }, atLeast: { bat: 30 }, fill: ['bat', 'tank'], trim: ['grunt', 'runner'] },
   ],
+  formation: ['ram', 'swarm', 'zebra'],
+  traits: { shielded: { frostproof: true }, runner: { blastResist: 0.4 } },
 };
 
 // Karawanenrast (Akt III, B-387): Plünderer der Alten Welt, schnelle Reiter und Riesenträger (Werte ungetestet, Spieltest des Menschen;
@@ -446,7 +467,7 @@ const CARAVAN_HORDE = {
     { home: 11, name: 'Stierherde', icon: 'minotaur', tip: 'Minotauren stürmen getroffen los: Frost bremst.', factors: { grunt: 0.2, runner: 0.2, tank: 0.6 }, atLeast: { minotaur: 24 }, fill: ['minotaur'], trim: ['grunt', 'runner', 'tank'] },
     { home: 14, name: 'Riesenträger', icon: 'tank', tip: 'Scharfschützen treffen Golems härter.', factors: { grunt: 0.15, runner: 0.15, tank: 1.6 }, atLeast: { tank: 11 }, fill: ['tank'], trim: ['grunt', 'runner', 'bat'] },
     { home: 18, name: 'Plünderzug', icon: 'runner', tip: 'Zentauren spüren keinen Frost: Blitz und Pfeile.', factors: { grunt: 0.2, runner: 2, tank: 1.2 }, atLeast: { runner: 64, tank: 14 }, fill: ['runner', 'runner', 'tank'], trim: ['grunt'] },
-    { home: 11, name: 'Amazonen', icon: 'shielded', tip: 'Blitz bricht Schilde, dann wirken Kanonen.', factors: { grunt: 0.25, runner: 0.25, tank: 0.6, shielded: 3 }, atLeast: { shielded: 16 }, fill: ['shielded'], trim: ['grunt', 'runner', 'tank'] },
+    { home: 11, name: 'Amazonen', icon: 'shielded', tip: TIP.hardShields, factors: { grunt: 0.25, runner: 0.25, tank: 0.6, shielded: 3 }, atLeast: { shielded: 16 }, fill: ['shielded'], trim: ['grunt', 'runner', 'tank'] },
     { home: 11, name: 'Geierschwarm', icon: 'bat', tip: TIP.flyers, factors: { grunt: 0.25, runner: 0.25, bat: 5 }, atLeast: { bat: 30 }, fill: ['bat', 'tank'], trim: ['grunt', 'runner'] },
   ],
 };
@@ -462,12 +483,14 @@ const MINE_HORDE = {
   bosses: { 15: ['boss', 'boss'] }, // zwei Oger-Könige statt der Nekromantin
   pool: [
     { home: 7, name: 'Trollstollen', icon: 'tank', tip: TIP.trolls, factors: { grunt: 0.15, runner: 0.15, tank: 1.7 }, atLeast: { tank: 7 }, fill: ['tank'], trim: ['grunt', 'runner', 'bat', 'tank'] },
-    { home: 11, name: 'Grubenwache', icon: 'shielded', tip: TIP.shields, factors: { grunt: 0.25, runner: 0.25, tank: 0.8, shielded: 3 }, atLeast: { shielded: 16 }, fill: ['shielded', 'tank'], trim: ['grunt', 'runner'] },
+    { home: 11, name: 'Grubenwache', icon: 'shielded', tip: TIP.hardShields, factors: { grunt: 0.25, runner: 0.25, tank: 0.8, shielded: 3 }, atLeast: { shielded: 16 }, fill: ['shielded', 'tank'], trim: ['grunt', 'runner'] },
     { home: 14, name: 'Stollenkäfer', icon: 'beetle', tip: TIP.shells, factors: { grunt: 0.25, runner: 0.25, tank: 0.7, beetle: 3 }, atLeast: { beetle: 24 }, fill: ['beetle', 'tank'], trim: ['grunt', 'runner'] },
     { home: 18, name: 'Bergrutsch', icon: 'tank', tip: TIP.trolls, factors: { grunt: 0.15, runner: 0.15, tank: 1.5 }, atLeast: { tank: 18 }, fill: ['tank'], trim: ['grunt', 'runner', 'bat', 'tank'] },
     { home: 11, name: 'Grubengeister', icon: 'wisp', tip: TIP.wisps, factors: { grunt: 0.25, runner: 0.25, tank: 0.7, wisp: 5 }, atLeast: { wisp: 24 }, fill: ['wisp', 'tank'], trim: ['grunt', 'runner'] },
     { home: 11, name: 'Höhlenflatterer', icon: 'bat', tip: TIP.flyers, factors: { grunt: 0.25, runner: 0.25, bat: 5 }, atLeast: { bat: 30 }, fill: ['bat', 'tank'], trim: ['grunt', 'runner'] },
   ],
+  formation: ['escort', 'rearguard', 'ram'],
+  traits: { shielded: { frostproof: true, blastResist: 0.5 }, beetle: { frostproof: true } },
 };
 
 // Küstenwache "Lazarettflotte": Schamanen heilen die Landungstrupps (Landungen bleiben)
@@ -480,11 +503,13 @@ const COAST_HORDE = {
   pool: [
     { home: 7, name: 'Lazarettschiffe', icon: 'healer', tip: TIP.healers, factors: { grunt: 0.4, runner: 0.3, tank: 0.8 }, atLeast: { healer: 14 }, fill: ['healer', 'healer', 'tank'], trim: ['grunt', 'runner', 'tank'] },
     { home: 11, name: 'Sturmflut', icon: 'grunt', tip: TIP.masses, factors: { grunt: 1.6, runner: 0.6, tank: 0.5 }, atLeast: { grunt: 45 }, fill: ['grunt'], trim: ['runner', 'tank'] },
-    { home: 14, name: 'Kaperfahrt', icon: 'runner', tip: TIP.runners, factors: { grunt: 0.2, runner: 2.2, tank: 0.5 }, atLeast: { runner: 50 }, fill: ['runner', 'tank'], trim: ['grunt', 'tank'] },
+    { home: 14, name: 'Kaperfahrt', icon: 'runner', tip: TIP.coldRunners, factors: { grunt: 0.2, runner: 2.2, tank: 0.5 }, atLeast: { runner: 50 }, fill: ['runner', 'tank'], trim: ['grunt', 'tank'] },
     { home: 18, name: 'Rettungsflotte', icon: 'healer', tip: TIP.healers, factors: { grunt: 0.3, runner: 0.2, tank: 0.8, healer: 5 }, atLeast: { healer: 26 }, fill: ['healer', 'healer', 'tank'], trim: ['grunt', 'runner', 'tank'] },
     { home: 11, name: 'Rammböcke', icon: 'tank', tip: TIP.trolls, factors: { grunt: 0.15, runner: 0.15, tank: 1.6 }, atLeast: { tank: 11 }, fill: ['tank'], trim: ['grunt', 'runner', 'bat'] },
     { home: 11, name: 'Nebelzauberer', icon: 'mage', tip: TIP.mages, factors: { grunt: 0.25, runner: 0.25, tank: 0.8, mage: 3 }, atLeast: { mage: 14 }, fill: ['mage', 'tank'], trim: ['grunt', 'runner'] },
   ],
+  formation: ['squads', 'escort', 'zebra'],
+  traits: { healer: { frostproof: true }, runner: { frostproof: true } }, // Boote trifft nur die Kanone: hier nichts sprengfest
 };
 
 // Manta Bay "Schwingen über der Bucht": Fledermäuse
@@ -502,6 +527,8 @@ const MANTA_HORDE = {
     { home: 11, name: 'Krabbenmarsch', icon: 'beetle', tip: TIP.shells, factors: { grunt: 0.25, runner: 0.25, tank: 0.7, beetle: 3 }, atLeast: { beetle: 22 }, fill: ['beetle'], trim: ['grunt', 'runner', 'tank'] },
     { home: 11, name: 'Strandpiraten', icon: 'grunt', tip: TIP.masses, factors: { grunt: 1.6, runner: 0.6, tank: 0.5 }, atLeast: { grunt: 45 }, fill: ['grunt'], trim: ['runner', 'tank'] },
   ],
+  formation: ['swarm', 'zebra', 'rearguard'],
+  traits: { runner: { frostproof: true }, beetle: { blastResist: 0.5 } },
 };
 
 // B-292: Karten-Flags (alle optional; Tests laufen über MAPS und lesen sie, eine neue Karte braucht keine Test-Änderung):
@@ -552,7 +579,7 @@ export const MAPS = {
     // Mensch 13.12.: erste Karte und Tutorial - im Normalmodus nur 12 Wellen (Sieg nach Welle 12, siehe maxWavesFor)
     normalWaves: 12,
   },
-  // Eiswelt (B-029, Glatteis): Gegner normal schnell (Mensch 11.12.: kein Tempo-Aufschlag mehr), Kanone und Frost sind schwächer. Modifikatoren (enemySpeed, towerDamage je Typ, slowStrength; enemyHp = Faktor auf Gegner-Leben, B-282) und kühles Farbschema (theme).
+  // Eiswelt (B-029): kühles Farbschema (theme). Mensch 23.12.: kein Glatteis und keine schwächeren Türme mehr (vorher zu schwer).
   ice: {
     curse: 'frost',
     name: 'Eiswelt',
@@ -574,7 +601,6 @@ export const MAPS = {
       [17, 4],
       [20, 4],
     ],
-    modifiers: { enemySpeed: 1, towerDamage: { cannon: 0.95, frost: 0.7 }, slowStrength: 0.85 },
     // Eiswelt neu: 38 Kacheln große Bauten, Fels, Wald und Hafenbucht (vorher B-103: [2,2], [9,12], [16,12]) - Ausnahme von "2 bis 4 Hindernisse"
     obstacleGroups: ICE_OBSTACLE_GROUPS,
     obstacles: Object.values(ICE_OBSTACLE_GROUPS).flat(),
@@ -2061,7 +2087,7 @@ function plainWaveFor(wave, mapId, mods, seed) {
   return applyFormation(applyHorde(base, source, hordeWave(wave, mapId, seed) ?? horde.normal, horde.bosses?.[wave], wave, mods, [...(MAPS[mapId].excludeEnemies ?? []), ...(MAPS[mapId].refillEnemies ?? [])]), wave, horde);
 }
 
-// B-393: Formation der Welle ('squads' | 'swarm' | 'rearguard') oder null.
+// B-393: Formation der Welle ('squads' | 'swarm' | 'rearguard' | 'ram' | 'escort' | 'zebra') oder null.
 export function formationFor(wave, mapId) {
   const cycle = MAPS[mapId]?.horde?.formation;
   return cycle && wave >= FORMATION.from && wave <= MAX_WAVES ? cycle[(wave - FORMATION.from) % cycle.length] : null;
@@ -2089,6 +2115,19 @@ function applyFormation(list, wave, horde) {
     const chunks = byType.map((g) => Array.from({ length: Math.ceil(g.length / F.size) }, (_, i) => g.slice(i * F.size, (i + 1) * F.size)));
     groups = [];
     for (let i = 0; chunks.some((c) => c[i]); i++) for (const c of chunks) if (c[i]) groups.push(c[i]);
+  } else if (kind === 'zebra') {
+    const mixed = [];
+    for (let i = 0; byType.some((g) => g[i]); i++) for (const g of byType) if (g[i]) mixed.push(g[i]);
+    groups = [mixed];
+  } else if (kind === 'ram') {
+    const sorted = [...normals].sort((a, b) => rank(a) - rank(b));
+    const heavy = (e) => FORMATION.heavy.includes(e.type);
+    groups = [sorted.filter(heavy), sorted.filter((e) => !heavy(e))].filter((g) => g.length);
+  } else if (kind === 'escort') {
+    const support = normals.filter((e) => FORMATION.support.includes(e.type));
+    const guard = normals.filter((e) => !FORMATION.support.includes(e.type)).sort((a, b) => rank(a) - rank(b));
+    // Wachen abwechselnd nach vorn und hinten, so sind beide Hälften gleich stark
+    groups = [guard.filter((_, i) => i % 2 === 0), support, guard.filter((_, i) => i % 2 === 1)].filter((g) => g.length);
   } else {
     const light = normals.filter((e) => FORMATION.light.includes(e.type));
     const rest = normals.filter((e) => !FORMATION.light.includes(e.type)).sort((a, b) => rank(a) - rank(b));

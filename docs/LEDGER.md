@@ -2125,3 +2125,11 @@ Brief: Besetzung festgelegt, Schwerpunkt Minotaurus. Einbau in neuer Sitzung, nu
 ## 2026-12-23 · Karawanenrast: Nachbesserung nach Spieltest (PR #535, nur Testserver)
 - Ohne Satyr und Käfer; Medusa stärker und sichtbar; Amazonen doppelte Leben mit Schild-Kreis; Formationen und Resistenzen wie Eiswelt; Musik lauter. +10 % Leben gewählt und gleich wieder entfernt (Mensch).
 - npm test 1371, e2e 240 grün; Review ohne offene Muss-Punkte. Offen: Spieltest, Schild-Kreis und Schriftzug im Design-System nachtragen.
+
+## 23.12. Eiswelt ohne Glatteis (orchestrator)
+Mensch: Eiswelt in Akt I zu schwer. Karten-Modifikatoren (Kanone 0.95, Frost 0.7, Verlangsamung 0.85) und Karten-Text entfernt; gilt auch für Akt II (B-394).
+Tests: Modifikator-Mechanik läuft jetzt auf einer Testkarte, keine Prüfung gestrichen. Spieltest offen.
+
+## 23.12. Formationen und Resistenzen auf allen Karten (orchestrator)
+Mensch: wie Eiswelt/Vulkan auf alle Karten in Akt I bis III und künftige, je Karte andere Formationen; Wiese bleibt klassisch. Neu: Sturmbock, Geleitzug, Wechselschritt.
+Test verlangt für jede neue Karte eigene Folge und Resistenzen. Werte ungetestet, Spieltest offen; nur Testserver, nicht selbst mergen.

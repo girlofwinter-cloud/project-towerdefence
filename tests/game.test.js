@@ -971,20 +971,30 @@ test('Modifikatoren: Karten ohne modifiers bleiben unverändert', () => {
   assert.equal(f.p.damage, TOWER_TYPES.frost.damage);
 });
 
-test('Modifikatoren: Eiswelt (Glatteis) Gegner normal schnell (Mensch 11.12.), schwächt Kanone und Frost', () => {
-  const m = MAPS.ice.modifiers;
-  assert.deepEqual(mapModifiers('ice'), { enemySpeed: m.enemySpeed, towerDamage: m.towerDamage, slowStrength: m.slowStrength, enemyHp: 1 });
-  const s = createGame({ mapId: 'ice' });
+// Die Mechanik der Karten-Modifikatoren wird an einer Testkarte geprüft (Eiswelt ohne Modifikatoren seit 23.12.)
+import { before as beforeMods, after as afterMods } from 'node:test';
+describe('Karten-Modifikatoren (Testkarte)', () => {
+beforeMods(() => { MAPS.__mods = { ...MAPS.ice, horde: undefined, modifiers: { enemySpeed: 1, towerDamage: { cannon: 0.95, frost: 0.7 }, slowStrength: 0.85 } }; });
+afterMods(() => { delete MAPS.__mods; });
+
+test('Eiswelt: keine Modifikatoren, Türme wirken wie überall (Mensch 23.12.)', () => {
+  assert.deepEqual(mapModifiers('ice'), { enemySpeed: 1, towerDamage: {}, slowStrength: 1, enemyHp: 1 });
+});
+
+test('Modifikatoren: Turmschaden und Verlangsamung einer Karte wirken, Tempo 1 ändert nichts', () => {
+  const m = MAPS.__mods.modifiers;
+  assert.deepEqual(mapModifiers('__mods'), { enemySpeed: m.enemySpeed, towerDamage: m.towerDamage, slowStrength: m.slowStrength, enemyHp: 1 });
+  const s = createGame({ mapId: '__mods' });
   spawnEnemy(s, 'grunt', 1);
   assert.equal(s.enemies[0].speed, ENEMY_TYPES.grunt.speed); // kein Tempo-Aufschlag mehr
   assert.equal(s.enemies[0].speed, ENEMY_TYPES.grunt.speed * m.enemySpeed);
-  const c = shootAt('ice', 'cannon');
+  const c = shootAt('__mods', 'cannon');
   assert.ok(c.p.damage < TOWER_TYPES.cannon.damage);
-  const f = shootAt('ice', 'frost');
+  const f = shootAt('__mods', 'frost');
   assert.ok(f.p.slow < TOWER_TYPES.frost.slow);
   assert.ok(f.p.damage < TOWER_TYPES.frost.damage);
   run(f.s, 1);
-  assert.ok(f.e.slowFactor > 1 - TOWER_TYPES.frost.slow, 'Verlangsamung auf Eis schwächer');
+  assert.ok(f.e.slowFactor > 1 - TOWER_TYPES.frost.slow, 'Verlangsamung schwächer');
   assert.ok(f.e.slowFactor < 1);
 });
 
@@ -994,9 +1004,9 @@ test('towerStats: ohne 2. Parameter unverändert, mit Modifikatoren skaliert', (
   assert.equal(base.damage, TOWER_TYPES.frost.damage * 1.5);
   assert.equal(base.slow, TOWER_TYPES.frost.slow);
   assert.deepEqual(towerStats(t, mapModifiers('meadow')), base);
-  const ice = towerStats(t, mapModifiers('ice'));
+  const ice = towerStats(t, mapModifiers('__mods'));
   assert.ok(ice.damage < base.damage && ice.slow < base.slow);
-  assert.equal(towerStats({ type: 'arrow', level: 1 }, mapModifiers('ice')).damage, TOWER_TYPES.arrow.damage);
+  assert.equal(towerStats({ type: 'arrow', level: 1 }, mapModifiers('__mods')).damage, TOWER_TYPES.arrow.damage);
 });
 
 test('Eiswelt: Goblin erreicht das Ziel', () => {
@@ -1015,23 +1025,23 @@ test('mapModifiers: unbekannte Karte = Standard, Teil-Modifikatoren werden aufge
   try {
     assert.deepEqual(mapModifiers('__partial'), { enemySpeed: 0.5, towerDamage: {}, slowStrength: 1, enemyHp: 1 });
   } finally { delete MAPS.__partial; }
-  const before = MAPS.ice.modifiers.towerDamage.cannon;
-  mapModifiers('ice').towerDamage.cannon = 99; // Kopie, keine Mutation der Config
-  assert.equal(MAPS.ice.modifiers.towerDamage.cannon, before);
+  const before = MAPS.__mods.modifiers.towerDamage.cannon;
+  mapModifiers('__mods').towerDamage.cannon = 99; // Kopie, keine Mutation der Config
+  assert.equal(MAPS.__mods.modifiers.towerDamage.cannon, before);
 });
 
-test('Eiswelt: Slowfaktor in (0,1), Upgrade-Stufen und Kanonen-Splash skalieren mit', () => {
-  const mods = mapModifiers('ice');
+test('Modifikatoren: Slowfaktor in (0,1), Upgrade-Stufen und Kanonen-Splash skalieren mit', () => {
+  const mods = mapModifiers('__mods');
   const f = towerStats({ type: 'frost', level: 1 }, mods);
   assert.ok(1 - f.slow > 0 && 1 - f.slow < 1);
   const c1 = towerStats({ type: 'cannon', level: 1 }, mods);
   const c3 = towerStats({ type: 'cannon', level: 3 }, mods);
   // 27.11. (Entscheidung des Menschen): Stufe 3 = LEVEL_DAMAGE[3] statt 2,25
   assert.ok(LEVEL_DAMAGE[3] > LEVEL_DAMAGE[2] && LEVEL_DAMAGE[3] < 2.25);
-  assert.ok(Math.abs(c3.damage - TOWER_TYPES.cannon.damage * MAPS.ice.modifiers.towerDamage.cannon * LEVEL_DAMAGE[3]) < 1e-9);
+  assert.ok(Math.abs(c3.damage - TOWER_TYPES.cannon.damage * MAPS.__mods.modifiers.towerDamage.cannon * LEVEL_DAMAGE[3]) < 1e-9);
   assert.ok(Math.abs(c3.damage / c1.damage - LEVEL_DAMAGE[3]) < 1e-9);
   // Splash: Nachbar des Ziels verliert den skalierten Schaden
-  const s = createGame({ mapId: 'ice' });
+  const s = createGame({ mapId: '__mods' });
   spawnEnemy(s, 'grunt', 1); spawnEnemy(s, 'grunt', 1);
   const [a, b] = s.enemies;
   a.hp = a.maxHp = b.hp = b.maxHp = 1000;
@@ -1041,7 +1051,9 @@ test('Eiswelt: Slowfaktor in (0,1), Upgrade-Stufen und Kanonen-Splash skalieren 
   s.gold = 1e6;
   run(s, 0.05);
   const lost = [a, b].map((e) => e.maxHp - e.hp).filter((v) => v > 0);
-  for (const v of lost) assert.ok(Math.abs(v - TOWER_TYPES.cannon.damage * MAPS.ice.modifiers.towerDamage.cannon) < 1e-6, 'Splash ' + v);
+  for (const v of lost) assert.ok(Math.abs(v - TOWER_TYPES.cannon.damage * MAPS.__mods.modifiers.towerDamage.cannon) < 1e-6, 'Splash ' + v);
+});
+
 });
 
 // B-046: Karten haben eigene Modifikatoren, die Wiese bleibt ohne. B-099: Zangenangriff seit den festen Seiten
@@ -5406,7 +5418,7 @@ test('Karawanenrast (B-386, live seit B-387): in MAPS, Hindernisse nicht auf dem
 
 // ---------- B-393: Formationen und Resistenzen ----------
 describe('B-393 Formationen', () => {
-  const PILOT = ['caravan', 'ice', 'volcano'];
+  const PILOT = Object.keys(MAPS).filter((id) => id !== 'meadow'); // Mensch 23.12.: alle Karten außer der Wiese
   const tally = (list) => list.reduce((o, e) => ({ ...o, [e.type]: (o[e.type] || 0) + 1 }), {});
   const plain = (id, fn) => {
     const formation = MAPS[id].horde.formation;
@@ -5414,8 +5426,17 @@ describe('B-393 Formationen', () => {
     try { return fn(); } finally { MAPS[id].horde.formation = formation; }
   };
 
-  test('Eiswelt, Vulkan und Karawanenrast, ab Welle 4, im Wechsel', () => {
-    assert.deepEqual(Object.keys(MAPS).filter((id) => MAPS[id].horde?.formation).sort(), PILOT);
+  test('jede Karte außer der Wiese (auch künftige): eigene Folge und Resistenzen, ab Welle 4', () => {
+    assert.ok(!MAPS.meadow.horde);
+    for (const id of PILOT) {
+      const { formation, traits } = MAPS[id].horde ?? {};
+      assert.equal(formation?.length, 3, `${id}: Formationen`);
+      assert.ok(formation.every((kind) => FORMATION[kind]?.name), `${id}: unbekannte Formation`);
+      assert.ok(Object.values(traits ?? {}).some((t) => t.frostproof), `${id}: nichts kältefest`);
+      assert.ok(!traits.tank, `${id}: Trolle bekommen keine Resistenz`);
+      if (MAPS[id].boatWater) assert.ok(Object.values(traits).every((t) => !t.blastResist), `${id}: Boote trifft nur die Kanone`);
+    }
+    assert.equal(new Set(PILOT.map((id) => MAPS[id].horde.formation.join())).size, PILOT.length, 'Folgen doppelt');
     for (const id of PILOT) {
       assert.equal(formationFor(3, id), null);
       assert.deepEqual([4, 5, 6].map((w) => formationFor(w, id)), MAPS[id].horde.formation);
@@ -5446,6 +5467,24 @@ describe('B-393 Formationen', () => {
     assert.ok(pause > 3 * Math.min(...gaps), 'deutliche Pause');
     const rank = list.slice(0, cut).map((e) => FORMATION.rank.indexOf(e.type));
     assert.deepEqual(rank, [...rank].sort((a, b) => a - b));
+  });
+
+  test('Sturmbock, Geleitzug und Wechselschritt stellen die Welle passend auf', () => {
+    const wave = (kind) => {
+      const id = PILOT.find((m) => MAPS[m].horde.formation.includes(kind));
+      const w = FORMATION.from + MAPS[id].horde.formation.indexOf(kind) + 9;
+      assert.equal(formationFor(w, id), kind);
+      return waveFor(w, id).filter((e) => !isBoss(e)).map((e) => e.type);
+    };
+    const ram = wave('ram').map((t) => FORMATION.heavy.includes(t));
+    assert.equal(ram.lastIndexOf(true), ram.filter(Boolean).length - 1, 'Schwere vorn');
+    const escort = wave('escort').map((t) => FORMATION.support.includes(t));
+    const first = escort.indexOf(true), last = escort.lastIndexOf(true);
+    assert.ok(first > 0 && last < escort.length - 1, 'Heiler und Magier in der Mitte');
+    assert.ok(escort.slice(first, last + 1).every(Boolean));
+    const zebra = wave('zebra');
+    const kinds = new Set(zebra).size;
+    assert.equal(new Set(zebra.slice(0, kinds)).size, kinds, 'jede Art einmal, bevor sich eine wiederholt');
   });
 
   test('Resistenzen ab Welle 4, Kanone schwächer, Frost wirkt nicht', () => {
