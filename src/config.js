@@ -1144,7 +1144,7 @@ export const DRAFT_MAPS = {
 // Götterschalen (B-398, ungetestet: Spieltest des Menschen). push = Rückspülweite (Kacheln), bossFactor = Anteil davon bei
 // Bossen, recharge = Ladezeit je Schale (s Spielzeit, nur während einer Welle), duration = Lauf des Schwalls über den Steg (s),
 // carrySpeed = Tempo, mit dem ein erfasster Gegner zurückgetragen wird (Kacheln/s)
-export const BOWL = { push: 4, bossFactor: 0.25, recharge: 35, duration: 1, carrySpeed: 10 };
+export const BOWL = { push: 4, damageShare: 0.05, bossFactor: 0.25, recharge: 35, duration: 1, carrySpeed: 10 };
 // Grauer Bau der Versunkenen Hallen (nur Optik, Platzhalter bis zum Entwurf); tail = Länge des Schwalls in Kacheln
 export const HALLS_GREY = {
   land: '#e6e6e3', path: '#b9a283', obstacle: '#a78a86', stone: '#c7ad88', ink: '#2b1a10', water: '#4f8fc7', empty: '#7a5f66',

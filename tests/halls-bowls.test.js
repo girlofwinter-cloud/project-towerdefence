@@ -56,7 +56,17 @@ test('Guss spült nur den eigenen Steg zurück, tötet nicht', withHalls((s) => 
   run(s, 2);
   assert.ok(Math.abs(before[0] - own.dist - BOWL.push * TILE) < 1e-6);
   assert.deepEqual([other.dist, shared.dist, flyer.dist], before.slice(1));
-  assert.equal(own.hp, hp);
+  assert.ok(Math.abs(hp - own.hp - own.maxHp * BOWL.damageShare) < 1e-6);
+  assert.equal(other.hp, other.maxHp);
+}));
+
+test('Guss: kleiner Schaden, tötet nie', withHalls((s) => {
+  const weak = put(s, 'grunt', 0);
+  weak.hp = 2;
+  pourBowl(s, 0);
+  run(s, 2);
+  assert.equal(weak.hp, 1);
+  assert.ok(s.enemies.includes(weak));
 }));
 
 test('Guss: Boss nur anteilig, nie hinter die Gabelung', withHalls((s) => {

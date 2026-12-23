@@ -20,7 +20,7 @@ Unter dem Wasser liegen die Hallen der Götter (Chionea). Die Lagune spiegelt st
 - Bleibt: Stil "Gemalt und warm", Spielfeld 20x14, freies Raster mit ca. 150 Bauplätzen, Handy quer, keine Vignette.
 
 ## Details
-- Schalen: Antippen; die Figur neigt die Schale, ein Schwall läuft über "ihren" Steg und spült Gegner ein Stück zurück, Bosse nur wenig. Kein Gold.
+- Schalen: Antippen; die Figur neigt die Schale, ein Schwall läuft über "ihren" Steg und spült Gegner ein Stück zurück, Bosse nur wenig. Dazu minimaler Schaden (5 % des vollen Lebens, Bosse anteilig; tötet nie; Mensch 23.12.). Kein Gold.
 - Aufladen: jede Schale einzeln über Zeit (etwa eine Welle), Füllstand sichtbar.
 - Riesenelement: die beiden Steinfiguren mit den Schalen; dazu Säulen und Giebel wie auf der Insel.
 - Spiegelbild: nur Optik; beim Schwall zerbricht es kurz in Wellen und setzt sich wieder zusammen.

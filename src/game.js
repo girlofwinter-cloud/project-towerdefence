@@ -560,6 +560,15 @@ export function pourBowl(state, index) {
 
 // B-398: Der Schwall läuft vom Zusammentreffen zurück zur Gabelung und erfasst jeden Gegner des Stegs einmal
 // (Flieger nicht). Ohne Guss füllt sich die Schale, wie die Fähigkeiten nur während einer Welle.
+// B-398: Der Schwall nimmt einen kleinen Anteil des vollen Lebens (Bosse anteilig), tötet aber nie
+function splash(state, e) {
+  if (e.shieldUntil > state.time) return;
+  const dmg = e.maxHp * BOWL.damageShare * (isBoss(e) ? BOWL.bossFactor : 1);
+  e.hp = Math.max(Math.min(e.hp, 1), e.hp - dmg);
+  e.hurtAt = state.time;
+  phaseCheck(state, e);
+}
+
 function bowlStep(state, dt) {
   for (const bowl of state.bowls || []) {
     const pour = bowl.pour;
@@ -575,6 +584,7 @@ function bowlStep(state, dt) {
       pour.hit.add(e.id);
       e.wash = BOWL.push * TILE * (isBoss(e) ? BOWL.bossFactor : 1);
       e.washFloor = bowl.from;
+      splash(state, e);
     }
     if (pour.t >= BOWL.duration) bowl.pour = null;
   }
