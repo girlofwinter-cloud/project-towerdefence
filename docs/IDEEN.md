@@ -731,3 +731,13 @@ Fläche mit vier Stilen für dieselbe Szene (Wiese, Welle 8): https://claude.ai/
 - Akzeptanzkriterien:
   - Beide Bosse sind am Handy klar größer als die übrigen Gegner
   - Karawanenrast mit beiden Bossen zuerst nur auf dem Testserver
+
+### B-398: Versunkene Hallen: Karte mit kippbaren Götterschalen
+- Status: vorschlag
+- Aufwand: L
+- Spaß: hoch
+- Idee: Akt III, Karte 3: Zwei Stege durch die heilige Lagune; zwei Götterschalen in Steinhänden spülen die Horde auf je einem Steg zurück. Brief: `docs/design/briefs/versunkene-hallen.md`.
+- Akzeptanzkriterien:
+  - Auf dem Handy (844x390) ist klar, welche Schale welchen Steg trifft und wie voll sie ist
+  - Ein gut getimter Guss rettet spürbar eine Welle (Spieltest des Menschen)
+  - Zuerst nur auf dem Testserver
