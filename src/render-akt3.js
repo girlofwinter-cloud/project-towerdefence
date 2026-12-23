@@ -3,7 +3,7 @@
 import { AKT3_STYLE as A, FIGURE_STYLE as S, TILE, ENEMY_STYLE } from './config.js';
 import { AKT3_FX } from './figures-akt3.js';
 import { enemyFigure } from './figures.js';
-import { parseFigure, drawElements, withAlpha } from './svg-figure.js';
+import { parseFigure, drawElements, withAlpha, boxOf } from './svg-figure.js';
 import { dprOf } from './sprites.js';
 
 const U = TILE / S.unit;
@@ -81,10 +81,103 @@ function drawMedusa(ctx, f, time) {
   }
 }
 
-// Endboss mit bewegten Teilen statt Sprite. pose: { bob, sway, seed } der Gang-Bewegung des Aufrufers
+function scaled(ctx, pivot, sx, sy, els) {
+  ctx.save();
+  around(ctx, pivot, () => ctx.scale(sx, sy));
+  drawElements(ctx, els);
+  ctx.restore();
+}
+
+// Talos: Stopfen an der Ferse und Herz pulsen; nach dem Bruch strömt das Licht aus
+function drawTalos(ctx, f, time) {
+  const T = A.talos;
+  for (const g of f.live) {
+    if (g.name === 'stopfen' || g.name === 'herz') {
+      const P = g.name === 'herz' ? T.heart : T.plug, k = 1 + (P.scale - 1) * wave(time, P.period);
+      scaled(ctx, P.pivot, k, k, g.els);
+    } else if (g.name === 'lichtstrom') {
+      const P = T.stream, p = wave(time, P.period);
+      ctx.save();
+      ctx.globalAlpha *= 1 - (1 - P.alpha) * p;
+      around(ctx, P.pivot, () => ctx.scale(1 + (P.scaleX - 1) * p, 1));
+      drawElements(ctx, g.els);
+      ctx.restore();
+    } else drawElements(ctx, g.els);
+  }
+}
+
+// Zerberus: Köpfe nicken versetzt, Schwanz wedelt, Tempo-Striche flimmern
+function drawCerberus(ctx, f, time, seed) {
+  const C = A.cerberus;
+  let head = 0;
+  for (const g of f.live) {
+    ctx.save();
+    if (g.name.startsWith('kopf')) ctx.translate(0, C.nod.y * Math.sin((TWO_PI * (time - head++ * C.nod.offset)) / C.nod.period + seed));
+    else if (g.name === 'schwanz') around(ctx, C.tail.pivot, () => ctx.rotate(Math.sin((TWO_PI * time) / C.tail.period + seed) * (C.tail.angle * Math.PI) / 180));
+    else if (g.name === 'tempo') {
+      const p = wave(time, C.speedLines.period);
+      ctx.globalAlpha *= 1 - (1 - C.speedLines.alpha) * p;
+      ctx.translate(C.speedLines.x * p, 0);
+    }
+    drawElements(ctx, g.els);
+    ctx.restore();
+  }
+}
+
+// Figur mit bewegten Teilen statt Sprite. pose: { bob, sway, seed } der Gang-Bewegung des Aufrufers
 export function drawAkt3Boss(ctx, f, fig, time, pose) {
   if (fig === 'zyklop') drawZyklop(ctx, f, time, pose);
+  else if (fig === 'talos') drawTalos(ctx, f, time);
+  else if (fig === 'cerberus') drawCerberus(ctx, f, time, pose.seed);
   else drawMedusa(ctx, f, time);
+}
+
+let extras = null;
+const extraParts = () => (extras ??= {
+  shadow: parseFigure(AKT3_FX.harpyShadow.svg).all, puff: parseFigure(AKT3_FX.headPuff.svg).all, burst: parseFigure(AKT3_FX.heelBreak.svg).groups,
+});
+
+// Harpyie: Schatten bleibt am Boden und wird beim Steigen kleiner (Aufrufer: Ursprung = linke obere Ecke der Figur am Boden)
+export function drawHarpyShadow(ctx, f, time, still) {
+  const k = still ? 1 : 1 - (1 - A.harpy.shadowMin) * wave(time, 1 / A.harpy.hoverHz);
+  scaled(ctx, [f.w / 2, f.h], k, k, extraParts().shadow);
+}
+
+// Zustandswechsel als Effekt über der Figur (Figur-px): Staubwolke am verlorenen Kopf, Bruch der Ferse
+export function drawAkt3Change(ctx, e, fig, time) {
+  const age = time - (e.stageAt ?? -Infinity);
+  if (!(age >= 0)) return;
+  if (fig === 'cerberus') {
+    const P = A.cerberus.puff, head = P.heads[e.heads];
+    if (!head || age >= P.life) return;
+    const p = age / P.life, k = P.from + (P.to - P.from) * p;
+    ctx.save();
+    ctx.globalAlpha *= age < P.hold ? 1 : 1 - (age - P.hold) / (P.life - P.hold);
+    ctx.translate(head[0], head[1] - P.rise * p);
+    ctx.scale(k, k);
+    ctx.translate(-P.size / 2, -P.size / 2);
+    drawElements(ctx, extraParts().puff);
+    ctx.restore();
+  } else if (fig === 'talos') {
+    const B = A.talos.burst;
+    if (age >= B.life) return;
+    for (const g of extraParts().burst) {
+      const move = B.parts[g.name];
+      ctx.save();
+      if (move) {
+        const p = Math.min(1, age / B.partLife), box = boxOf(g.els);
+        ctx.globalAlpha *= 1 - p;
+        ctx.translate(move[0] * p, move[1] * p);
+        around(ctx, [(box[0] + box[2]) / 2, (box[1] + box[3]) / 2], () => ctx.rotate((Math.sign(move[0]) * B.spin * p * Math.PI) / 180));
+      } else if (g.name === 'strahl') {
+        const k = B.beamFrom + (1 - B.beamFrom) * Math.min(1, age / B.beamGrow);
+        ctx.globalAlpha *= age < B.beamFade ? 1 : 1 - (age - B.beamFade) / (B.life - B.beamFade);
+        around(ctx, B.pivot, () => ctx.scale(k, k));
+      }
+      drawElements(ctx, g.els);
+      ctx.restore();
+    }
+  }
 }
 
 // ---------- versteinerter Turm ----------

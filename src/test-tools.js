@@ -1,6 +1,6 @@
 // Werkzeuge der Testseite: reine Logik ohne DOM, verändern nur den Spielzustand.
 // Nicht für das normale Spiel gedacht; die Testseite (src/test-page.js) ruft sie auf.
-import { MAX_WAVES, maxWavesFor, TEST_TOOLS, waveFor, waveBonus, hordeSupply, WORLD_ROUTE } from './config.js';
+import { MAX_WAVES, maxWavesFor, TEST_TOOLS, waveFor, waveBonus, hordeSupply, WORLD_ROUTE, ENEMY_LOOKS } from './config.js';
 import { maxLives, createGame, spawnEnemy } from './game.js';
 
 // Gewünschte Welle auf 1..max (letzte Welle des Spiels) begrenzen (ungültige Eingaben ergeben Welle 1).
@@ -91,4 +91,13 @@ export function worldPreset(id) {
     case 'entdeckt': return { maps: won(all), preview: true, view: 'welten' };
     default: return null;
   }
+}
+
+// Einen einzelnen Gegner an den Wegstart rufen (Typ oder Aussehen aus ENEMY_LOOKS), unabhängig von der Karte
+export function callEnemy(state, key) {
+  const look = ENEMY_LOOKS[key];
+  const enemy = spawnEnemy(state, look?.type ?? key, Math.max(1, state.wave));
+  if (look) enemy.look = key;
+  else delete enemy.look;
+  return enemy;
 }
