@@ -48,18 +48,19 @@ test('Riesen: Figuren bekannt und im Rahmen, reduced motion ohne Rauch und Funke
   assert.equal(giantsPose('wiegen', 1, true).rot, 0);
 });
 
-test('Riesen: Sand nur am Desktop ohne reduced motion, rechts von x 750 kein Korn', () => {
+test('Riesen: Sand nur am Desktop ohne reduced motion, rechts von x 1000 kein Korn', () => {
   const arcs = (reduced, compact, t = 3) => {
     const m = mockCtx(), xs = [];
+    const ext = { l: 340, r: 340 }; // Seitenzonen, damit rechts von der Grenze gemessen wird
     const arc = m.ctx.arc.bind(m.ctx);
     m.ctx.arc = (x, ...rest) => { xs.push(x + 50); return arc(x, ...rest); }; // Rahmen-px
-    drawGiantsMotion(m.ctx, t, reduced, compact);
+    drawGiantsMotion(m.ctx, t, reduced, compact, ext);
     assert.equal(m.depth, 0);
     return xs;
   };
-  assert.equal(sandDensity(150), 1);
-  assert.equal(sandDensity(450), 0.5);
-  assert.equal(sandDensity(750), 0);
+  assert.equal(sandDensity(300), 1);
+  assert.equal(sandDensity(650), 0.5);
+  assert.equal(sandDensity(1000), 0);
   // Figuren enthalten selbst keine arc-Aufrufe (Pfade): ohne Goldstaub sind alle Kreise Sandkörner
   const dust = GIANTS_MOTION.dust;
   GIANTS_MOTION.dust = { ...dust, n: 0 };
@@ -69,7 +70,7 @@ test('Riesen: Sand nur am Desktop ohne reduced motion, rechts von x 750 kein Kor
       assert.equal(arcs(true, false, t).length, arcs(true, true, t).length); // reduced: kein Sand
       const all = arcs(false, false, t);
       assert.ok(all.length > base + 15, 'Sand am Desktop');
-      assert.equal(all.filter((x) => x >= 750).length, arcs(false, true, t).filter((x) => x >= 750).length, `t=${t}`);
+      assert.equal(all.filter((x) => x >= 1000).length, arcs(false, true, t).filter((x) => x >= 1000).length, `t=${t}`);
     }
   } finally {
     GIANTS_MOTION.dust = dust;

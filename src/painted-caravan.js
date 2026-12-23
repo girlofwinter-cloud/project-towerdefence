@@ -208,13 +208,17 @@ export function drawHaze(ctx, t) {
     const g = ctx.createRadialGradient(0, 0, 0, 0, 0, b.rad);
     g.addColorStop(0, `rgba(${H.color}, ${Math.min(0.6, H.alpha * k * hazeFactor(t) * (1 + M.storm.haze * stormLevel(t)))})`);
     g.addColorStop(1, `rgba(${H.color}, 0)`);
-    ctx.save();
-    ctx.translate(x - FRAME_MARGIN, y - FRAME_MARGIN);
-    ctx.scale(1, H.flat);
-    ctx.fillStyle = g;
-    ctx.fillRect(-b.rad, -b.rad, 2 * b.rad, 2 * b.rad);
-    ctx.restore();
+    drawBlob(ctx, x, y, b.rad, H.flat, g);
   }
+  ctx.restore();
+}
+// Eine Nebelschwade: flach gedrückter Verlauf g um (x, y) in Rahmen-px (Karawanenrast und Straße der Riesen)
+export function drawBlob(ctx, x, y, rad, flat, g) {
+  ctx.save();
+  ctx.translate(x - FRAME_MARGIN, y - FRAME_MARGIN);
+  ctx.scale(1, flat);
+  ctx.fillStyle = g;
+  ctx.fillRect(-rad, -rad, 2 * rad, 2 * rad);
   ctx.restore();
 }
 

@@ -1,11 +1,11 @@
 // Straße der Riesen (Akt III, Karte 2; Bauvorlage docs/design/export/strasse-der-riesen/v1/vorlagen/): bewegte Figuren,
-// Goldstaub und leises Sandtreiben über der gemalten Szene (src/scenes/giants-scene.js, die Szene selbst rastert
+// Goldstaub, leichter Sandnebel und Sandtreiben über der gemalten Szene (src/scenes/giants-scene.js, die Szene selbst rastert
 // painted-pirates.js). Nur Zeichnen, keine Spiel-Logik. Ebenen von unten: Szene, Figuren (Reihenfolge GIANTS_POSITIONS),
-// Goldstaub, Sandtreiben; danach Türme und Gegner. Koordinaten: Rahmen-px; ctx steht im Feld (0,0 = Feldecke).
-// reduced: Figuren in Grundstellung, Rauch, Funken, Goldstaub und Sand entfallen. compact (Handy): ohne Goldstaub und Sand.
-import { FRAME_MARGIN, VIEW_WIDTH, GIANTS_MOTION as M } from './config.js';
+// Goldstaub, Nebel, Sandtreiben; danach Türme und Gegner. Koordinaten: Rahmen-px; ctx steht im Feld (0,0 = Feldecke).
+// reduced: Figuren in Grundstellung, Rauch, Funken, Goldstaub, Nebel und Sand entfallen. compact (Handy): ohne Goldstaub, Nebel und Sand.
+import { FRAME_MARGIN, VIEW_WIDTH, VIEW_HEIGHT, GIANTS_MOTION as M } from './config.js';
 import { parseFigure, drawElements } from './svg-figure.js';
-import { makeGrains, drawGrains, rng } from './painted-caravan.js';
+import { makeGrains, drawGrains, drawBlob, rng } from './painted-caravan.js';
 import { GIANTS_FIGURES, GIANTS_POSITIONS } from './scenes/giants-scene.js';
 
 const TWO_PI = 2 * Math.PI;
@@ -73,6 +73,22 @@ export const sandDensity = (x) => Math.max(0, Math.min(1, (M.sand.fade[1] - x) /
 let sandCache = null;
 const sandGrains = () => (sandCache ??= makeGrains(M.sand.layers, 388, true));
 
+// Sandnebel: wenige weiche Schwaden wie auf der Karawanenrast, schwächer; ziehen nach rechts durch area [x, Breite]
+export function drawMist(ctx, t, vis = [0, VIEW_WIDTH]) {
+  const H = M.mist, [x0, w] = H.area;
+  ctx.save();
+  for (let i = 0; i < H.n; i++) {
+    const r = rng(1300 + i), rad = lerp(H.radius[0], H.radius[1], r()), y = r() * VIEW_HEIGHT, phase = r() * TWO_PI;
+    const x = x0 - rad + wrap(r() * (w + 2 * rad) + H.speed * t, w + 2 * rad);
+    if (x + rad < vis[0] || x - rad > vis[1]) continue;
+    const g = ctx.createRadialGradient(0, 0, 0, 0, 0, rad);
+    g.addColorStop(0, `rgba(${H.color}, ${H.alpha * (0.7 + 0.3 * Math.sin((TWO_PI * t) / H.breathe + phase))})`);
+    g.addColorStop(1, `rgba(${H.color}, 0)`);
+    drawBlob(ctx, x, y, rad, H.flat, g);
+  }
+  ctx.restore();
+}
+
 // Alles pro Frame; t in s; ext = Seitenzonen in Rahmen-px (breite Fenster)
 export function drawGiantsMotion(ctx, t, reduced = false, compact = false, ext = null) {
   const figs = figures();
@@ -96,6 +112,8 @@ export function drawGiantsMotion(ctx, t, reduced = false, compact = false, ext =
   }
   ctx.restore();
   if (reduced || compact) return;
+  const vis = [-(ext?.l || 0), VIEW_WIDTH + (ext?.r || 0)];
   drawDust(ctx, t);
-  drawGrains(ctx, t, M.sand, sandGrains(), { vis: [-(ext?.l || 0), VIEW_WIDTH + (ext?.r || 0)], density: sandDensity });
+  drawMist(ctx, t, vis);
+  drawGrains(ctx, t, M.sand, sandGrains(), { vis, density: sandDensity });
 }
