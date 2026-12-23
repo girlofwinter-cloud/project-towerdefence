@@ -86,9 +86,14 @@ export const WORLD_STORY = {
   },
   // B-387: Akt III, erster Ort der Alten Welt (Alva hört das Klopfen, Brief akt-3.md)
   caravan: {
-    before: 'Hinter dem Meer liegt eine Welt voller Wunder! Hier rastet die Karawane im Schatten eines Riesenfingers, doch das Klopfen ist nah, und Schatten kommen aus den Ruinen. Halte sie auf, bis die Wagen weiterziehen!',
-    after: 'Die Karawane ist sicher, und die Laternen brennen weiter. Die Steinhand hat sich nicht gerührt, aber die Runen darauf glimmen. Das Klopfen kommt von weiter oben, vom Götterberg.',
+    before: 'Hinter dem Meer liegt eine Welt voller Wunder! Hier rastet die Karawane im Schatten eines Riesenfingers. Doch die Götter wollen uns prüfen, also halte stand, bis die Wagen weiterziehen!',
+    after: 'Die Karawane ist sicher, und die Runen auf der Steinhand glimmen. Die erste Prüfung ist bestanden. Das Klopfen kommt von weiter oben, vom Götterberg.',
     voices: { after: { mood: 'olivenhain-nachdenklich' } },
+  },
+  giants: {
+    before: 'Schau nur, die Straße führt zwischen zwei Riesenfüßen hindurch! Hörst du das Donnern? Brontar prüft uns, und er schickt Talos, seinen Riesen aus Erz.',
+    after: 'Talos ruht, und das Donnern klingt fast wie ein Lachen. Ich glaube, Brontar ist zufrieden mit uns. Schau, der Weg führt weiter zum Wasser.',
+    voices: { before: { mood: 'olivenhain-nachdenklich' }, after: { mood: 'olivenhain-jubelnd' } },
   },
   mine: {
     before: 'Willkommen im Berg, hier gibt es Erz und hartes Brot! Die Halunken wollen unser Sprengpulver. Halt mit uns die Tore!',

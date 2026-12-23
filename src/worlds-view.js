@@ -55,11 +55,12 @@ export function worldsView(progress, { act = 1, allOpen = false, preview = false
   };
 }
 
-export function oldWorldSites(places) {
+export function oldWorldSites(places, states = []) {
   return places.map((place) => {
-    const clouded = place.id !== OLD_WORLD_ISLAND.first;
-    // B-387: der erste Ort ist spielbar (map = Karte in MAPS), die übrigen bleiben hinter den Wolken
-    return { ...place, status: clouded ? 'locked' : 'ready', clouded, hint: clouded ? 'Gesperrt' : 'Spielbar', map: OLD_WORLD_ISLAND.maps[place.id] };
+    const map = OLD_WORLD_ISLAND.maps[place.id];
+    // der erste Ort liegt immer frei, weitere mit Karte, sobald die Route sie öffnet (states = worldView().places)
+    const clouded = place.id !== OLD_WORLD_ISLAND.first && !states.some((s) => s.id === map && s.status !== 'locked');
+    return { ...place, status: clouded ? 'locked' : 'ready', clouded, hint: clouded ? 'Gesperrt' : 'Spielbar', map };
   });
 }
 

@@ -2158,3 +2158,6 @@ Dazu rund ein Viertel weniger Amazonen in ihrer Sonderwelle (Welle 14: 40 → 30
 ### 2026-12-23 · Straße der Riesen eingebaut (nur Testseite)
 Gemalte Fassung 1 mit leichtem Sandtreiben, 16 neue Hindernisse (166 Bauplätze), Talos 1,5-fach gezeichnet (nur Optik). Branch `agent/strasse-der-riesen-grau`, kein PR.
 npm test 1387 grün, e2e nicht gelaufen. Offen: Spieltest, Tokens `giants-*` in TOKENS.md, leeres Karten-Feld oben im Testmodus, Fassung 2 für die nächste Karte.
+
+## 23.12. Straße der Riesen live auf der Insel (developer)
+`MAPS.giants`, zweiter Ort der Alten Welt nach Sieg auf der Karawanenrast; Wolken über der Statue weichen; Story-Tafeln, Musik; Karawanenrast-Texte ohne Schatten. Bestehende Tests mit Entwurfs-/Nur-Karawanenrast-Erwartung offen (Mensch entscheidet).

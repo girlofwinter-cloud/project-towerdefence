@@ -214,6 +214,7 @@ export const MAP_INFO = {
   race: { desc: `Ein langer Rundkurs mit Haarnadel und Serpentine. Gegner sind hier schneller (Rennstrecke): ${speedText('race')}.`, facts: ['1 Eingang, sehr langer Weg', `Gegner ${speedText('race')} schneller`] },
   manta: { desc: `Die zweite Rennstrecke, auf einer Insel in der Bucht: enge Haarnadel und zwei Schikanen. Gegner sind hier schneller: ${speedText('manta')}.`, facts: ['1 Eingang, Haarnadel und Schikanen', `Gegner ${speedText('manta')} schneller`] },
   caravan: { desc: 'Die Karawane rastet im Schatten einer Riesenhand. Sechs Laternen weisen den Weg durch die Dünen, die Oase bleibt frei.', facts: ['1 Eingang, langer Weg', 'Steinhand, Oase und Lager'] },
+  giants: { desc: 'Zwei Wege führen zwischen den Füßen eines Riesen hindurch. Danach trennen sie sich über Kreuz, und Talos, der Riese aus Erz, marschiert mit.', facts: ['2 Eingänge, 2 Ausgänge', 'Gemeinsames Stück in der Mitte'] },
   mine: { desc: 'Gegner verschwinden in zwei Stollen und tauchen auf der anderen Seite wieder auf. Im Stollen trifft sie nichts, leuchtende Augen am Tor kündigen sie an.', facts: ['2 Stollen, Gegner unsichtbar', 'Berg und Stollen nicht bebaubar'] },
 };
 const PLAY_SVG = '<svg width="24" height="26" viewBox="0 0 20 22" aria-hidden="true"><path d="M3 2 L18 11 L3 20Z" fill="currentColor" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round"/></svg>';
@@ -424,7 +425,9 @@ export function mountStartScreen(root, opts) {
     builtWorld = getActiveWorld();
     world = worldView(progress, { ...viewOpts, act: effAct(), route: route() });
     // Bonus- und Event-Karten leben auf der Weltkarte; die Insel zeigt nur den Hauptweg, keine freien Plätze
-    island = { ...world, places: world.places.filter((p) => p.type === 'route'), free: [] };
+    // Alte Welt: gesperrte Orte haben keinen Knopf, nur das graue Schild im Bild (render-old-world.js)
+    const onIsland = (p) => p.type === 'route' && (builtWorld !== OLD_WORLD_ISLAND.id || p.status !== 'locked');
+    island = { ...world, places: world.places.filter(onIsland), free: [] };
     const night = act === 2;
     updateIslandChrome();
     const second = canEnterActTwo(progress, open);

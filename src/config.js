@@ -479,7 +479,7 @@ const GIANTS_HORDE = {
   normal: { ...CARAVAN_HORDE.normal, atLeast: { ...CARAVAN_HORDE.normal.atLeast, talos: 2 } },
   pool: [
     ...CARAVAN_HORDE.pool,
-    { home: 14, name: 'Erzwache', icon: 'talos', tip: 'Talos wird mit platzender Ferse schneller: Frost bereithalten.', factors: { grunt: 0.15, runner: 0.25, tank: 0.3 }, atLeast: { talos: 9 }, fill: ['talos'], trim: ['grunt', 'runner', 'tank'] },
+    { home: 14, name: 'Erzwache', icon: 'talos', tip: 'Talos eilt mit geplatzter Ferse: Frost bereit!', factors: { grunt: 0.15, runner: 0.25, tank: 0.3 }, atLeast: { talos: 9 }, fill: ['talos'], trim: ['grunt', 'runner', 'tank'] },
   ],
 };
 
@@ -1064,41 +1064,41 @@ export const MAPS = {
     noNightmare: true,
   },
 };
+// Akt III, Karte 2 (Brief akt-3.md): Kreuzweg. Zwei Eingänge (oben, links), beide Wege laufen zwischen den
+// Füßen einer Riesenstatue gemeinsam (Zeile 6) und trennen sich über Kreuz (Ausgänge unten und rechts).
+MAPS.giants = {
+  name: 'Straße der Riesen',
+  waypoints: [[3, -1], [3, 3], [7, 3], [7, 6], [13, 6], [13, 11], [17, 11], [17, 14]],
+  extraPaths: [[[-1, 11], [3, 11], [3, 9], [7, 9], [7, 6], [13, 6], [13, 2], [17, 2], [17, 5], [20, 5]]],
+  obstacles: [
+    [9, 3], [10, 3], [11, 3], [9, 4], [10, 4], [11, 4], [9, 5], [10, 5], [11, 5], // oberer Statuenfuß
+    [9, 7], [10, 7], [11, 7], [9, 8], [10, 8], [11, 8], [9, 9], [10, 9], [11, 9], // unterer Statuenfuß
+    [0, 6], [1, 6], [2, 6], [0, 7], [1, 7], [2, 7], [0, 8], [1, 8], [2, 8], // gestürzter Steinkopf
+    [8, 0], [9, 0], [10, 0], [11, 0], [8, 1], [9, 1], [10, 1], [11, 1], // umgestürzte Säule
+    [15, 7], [16, 7], [15, 8], [16, 8], // Riesenschild
+    [19, 8], [19, 9], [19, 10], [19, 11], // zerbrochenes Schwert
+    [8, 12], [9, 12], // Lager der Reisenden
+    [0, 1], [1, 1], [0, 2], [1, 2], // Riesenhand mit Donnerkeil
+    [18, 0], [19, 0], [18, 1], [19, 1], // Riesentreppe mit Säulenstümpfen
+    [4, 12], [5, 12], [4, 13], [5, 13], // Riesenkelch mit Wasser
+    [14, 3], [15, 3], [14, 4], [15, 4], // alter Olivenbaum
+  ],
+  obstacleReason: 'Hier liegen die Trümmer der Riesen oder steht ein alter Olivenbaum (Statue, Steinkopf, Hand, Treppe, Säule, Schild, Schwert, Kelch, Lager)',
+  // gemalte Szene src/scenes/giants-scene.js (Boden, Weg, Bauten, Pfosten an Ein- und Ausgängen), Bewegung
+  // src/painted-giants.js; noFlag: keine Wellenfahne (der Entwurf hat eigene Pfosten, Wellenstart über den Knopf)
+  theme: { painted: { scene: 'giants', noCastle: true, noFlag: true } },
+  flagTiles: [], // ohne Fahne ist keine Kachel dafür gesperrt
+  world: 'alte-welt',
+  noNightmare: true,
+  // Besetzung wie auf der Karawanenrast (Akt III), Talos kommt über die Horde dazu
+  ...Object.fromEntries(['typeHp', 'refillEnemies', 'excludeEnemies', 'bossSwap', 'looks', 'words'].map((k) => [k, MAPS.caravan[k]])),
+  horde: GIANTS_HORDE,
+};
 // Probestrecken zum Spielen: nur die Testseite hängt sie an MAPS (kein Menü, keine Weltkarte, kein Fortschritt). Zurzeit leer:
-// die Karawanenrast ist seit B-387 live (MAPS.caravan, erster Ort der Alten Welt).
+// Karawanenrast und Straße der Riesen sind live (MAPS.caravan, MAPS.giants, Orte der Alten Welt).
 // B-386 Karawanenrast (Akt III, grauer Weg): Weg aus docs/design/nacht/2026-12-20/karawanenrast/weg.json. Hindernisse: Oase (9..11,11..12),
 // Karawanenlager, Felsbogen, Obelisk und statt des Sphinxkopfes eine Steinhand (Handfläche unten, Finger nach oben, Daumen rechts).
-export const DRAFT_MAPS = {
-  // Akt III, Karte 2 (Brief akt-3.md): grauer Kreuzweg. Zwei Eingänge (oben, links), beide Wege laufen zwischen den
-  // Füßen einer Riesenstatue gemeinsam (Zeile 6) und trennen sich über Kreuz (Ausgänge unten und rechts).
-  giants: {
-    name: 'Straße der Riesen',
-    waypoints: [[3, -1], [3, 3], [7, 3], [7, 6], [13, 6], [13, 11], [17, 11], [17, 14]],
-    extraPaths: [[[-1, 11], [3, 11], [3, 9], [7, 9], [7, 6], [13, 6], [13, 2], [17, 2], [17, 5], [20, 5]]],
-    obstacles: [
-      [9, 3], [10, 3], [11, 3], [9, 4], [10, 4], [11, 4], [9, 5], [10, 5], [11, 5], // oberer Statuenfuß
-      [9, 7], [10, 7], [11, 7], [9, 8], [10, 8], [11, 8], [9, 9], [10, 9], [11, 9], // unterer Statuenfuß
-      [0, 6], [1, 6], [2, 6], [0, 7], [1, 7], [2, 7], [0, 8], [1, 8], [2, 8], // gestürzter Steinkopf
-      [8, 0], [9, 0], [10, 0], [11, 0], [8, 1], [9, 1], [10, 1], [11, 1], // umgestürzte Säule
-      [15, 7], [16, 7], [15, 8], [16, 8], // Riesenschild
-      [19, 8], [19, 9], [19, 10], [19, 11], // zerbrochenes Schwert
-      [8, 12], [9, 12], // Lager der Reisenden
-      [0, 1], [1, 1], [0, 2], [1, 2], // Riesenhand mit Donnerkeil
-      [18, 0], [19, 0], [18, 1], [19, 1], // Riesentreppe mit Säulenstümpfen
-      [4, 12], [5, 12], [4, 13], [5, 13], // Riesenkelch mit Wasser
-      [14, 3], [15, 3], [14, 4], [15, 4], // alter Olivenbaum
-    ],
-    obstacleReason: 'Hier liegen die Trümmer der Riesen oder steht ein alter Olivenbaum (Statue, Steinkopf, Hand, Treppe, Säule, Schild, Schwert, Kelch, Lager)',
-    // gemalte Szene src/scenes/giants-scene.js (Boden, Weg, Bauten, Pfosten an Ein- und Ausgängen), Bewegung
-    // src/painted-giants.js; noFlag: keine Wellenfahne (der Entwurf hat eigene Pfosten, Wellenstart über den Knopf)
-    theme: { painted: { scene: 'giants', noCastle: true, noFlag: true } },
-    world: 'alte-welt',
-    noNightmare: true,
-    // Besetzung wie auf der Karawanenrast (Akt III), Talos kommt über die Horde dazu
-    ...Object.fromEntries(['typeHp', 'refillEnemies', 'excludeEnemies', 'bossSwap', 'looks', 'words'].map((k) => [k, MAPS.caravan[k]])),
-    horde: GIANTS_HORDE,
-  },
-};
+export const DRAFT_MAPS = {};
 // B-282: Tunnel. warnTime = Sekunden vor dem Austritt, ab denen der Ausgang den Gegner ankündigt (tunnelExitWarnings).
 export const TUNNEL = { warnTime: 0.6 };
 // B-282: grauer Bau der Tunnel (nur Optik): Öffnung (ink) mit Rand inset (Anteil Kachel), Verbindung gestrichelt
@@ -2371,7 +2371,7 @@ export const WORLD_LEVELS = { views: ['insel', 'welten'], defaultView: 'insel', 
 export const OLD_WORLD_ISLAND = {
   id: 'alte-welt',
   first: 'karawanenrast',
-  maps: { karawanenrast: 'caravan' }, // Ort auf der Insel -> Karte in MAPS (B-387: erster Ort spielbar)
+  maps: { karawanenrast: 'caravan', riesenstrasse: 'giants' }, // Ort auf der Insel -> Karte in MAPS, in Reihenfolge der Route
   plaque: {
     widths: { karawanenrast: 188, riesenstrasse: 221, hallen: 238, runenhain: 148, orakel: 111, goetterberg: 161 },
     compactBelow: 1000, height: 38, compactHeight: 54, compactWidth: 1.39,
@@ -2381,14 +2381,21 @@ export const OLD_WORLD_ISLAND = {
   },
   flag: { gap: 9, y: 5, scale: 0.93, compactScale: 1.09 },
   // Spielbare Orte: Orts-Knopf wie in Akt I/II (Ring, Schild, Blase, Tafel daneben).
-  // at = Lage des Schilds, ring = Ringmitte um die Steinhand, flag = Fahne neben der Hand; Szene-px relativ zum Ortsanker.
-  playable: { karawanenrast: { at: [4, -118], ring: [4, -130], flag: [-88, -112] } },
+  // at = Lage des Schilds, ring = Ringmitte um das Wahrzeichen, flag = Fahne daneben; Szene-px relativ zum Ortsanker.
+  playable: {
+    karawanenrast: { at: [4, -118], ring: [4, -130], flag: [-88, -112] }, // Steinhand
+    // clouds = Wolkenbänke aus insel-nebel.svg (Reihenfolge im Bild), die über der Statue liegen und beim Freischalten weichen
+    riesenstrasse: { at: [194, -128], ring: [194, -140], flag: [44, -76], clouds: [11, 12, 14, 15, 16, 17, 18, 19, 20] }, // Straße zwischen den Riesenfüßen
+  },
   // Die Anfangswolken lassen den Berg frei. Für den gesperrten Götterberg
   // wird eine bestehende Wolkenbank über seiner Ortsminiatur platziert.
   mountainCloud: { source: '[data-fx="nebel"][data-i="0"]', offset: [-734, -22] },
 };
-// B-387: Hauptweg der Alten Welt, bisher nur die Karawanenrast (weitere Orte folgen mit Akt III); at/patch ohne Wirkung (Insel hat eigene Orte)
-export const OLD_WORLD_ROUTE = [{ map: 'caravan', type: 'route', at: [0, 0], patch: [118, 56], scale: 1 }];
+// B-387: Hauptweg der Alten Welt (weitere Orte folgen mit Akt III); at/patch ohne Wirkung (Insel hat eigene Orte)
+export const OLD_WORLD_ROUTE = [
+  { map: 'caravan', type: 'route', at: [0, 0], patch: [118, 56], scale: 1 },
+  { map: 'giants', type: 'route', at: [0, 0], patch: [118, 56], scale: 1 },
+];
 // B-395: Aufbruch in die Alte Welt. Koordinaten wie WORLDS_ATLAS.viewBox; view = Ausschnitt, der immer ganz zu sehen ist.
 // route: Weg vom Vulkan zur Küste, Seeweg nördlich um die „?“-Insel, Landweg zur Karawanenrast. keel = Wasserlinie im Schiffsbild (Anteil).
 export const VOYAGE = {
@@ -3453,6 +3460,7 @@ export const SOUND = {
       race:    { file: 'music-race', gain: 1.4 }, // eigener Titel (Mensch 05.12.), RMS 0,124; +3 dB (Mensch: zu leise)
       xmas:    { file: 'music-xmas', gain: 1.4 }, // B-303b: Wintery Loop (OpenGameArt, CC0, Mensch 08.12.), RMS 0,144 (0,21 / 0,144 = 1,46, abgerundet wie Ring)
       caravan: { file: 'music-akt3', gain: 1.1 }, // Akt III: Ancient greek inspired folk (Mensch 22.12.), RMS 0,192; x1,1 wie Küstenwache (Mensch 23.12.: zu leise)
+      giants:  { file: 'music-akt3', gain: 1.1 }, // wie die Karawanenrast
       mine:    { file: 'music-mine', gain: 1 }, // King's Feast (Mensch 05.12.), RMS 0,187; +3,5 dB (Mensch: zu leise)
     },
     // Im Weihnachtsfenster dient der Event-Titel im normalen Menü als Rückfall.
