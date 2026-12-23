@@ -172,7 +172,7 @@ describe('Prozent-Gift (Giftmeister)', () => {
     assert.ok(Math.abs(run('boss', 2, 1) - 2 * P.pctPerSec[2] * P.bossPctFactor) < 1e-6);
     assert.ok(Math.abs(run('grunt', 8, 1) - Math.min(8 * P.pctPerSec[2], P.maxTickShare)) < 1e-6);
     assert.ok(Math.abs(run('boss', 80, 1) - P.bossMaxTickShare) < 1e-6);
-    assert.deepEqual([P.maxTickShare, P.bossMaxTickShare], [0.02, 0.005]);
+    assert.deepEqual([P.maxTickShare, P.bossMaxTickShare], [0.015, 0.005]);
   });
   test('Weitergabe beim Tod nimmt beide Deckel mit', () => {
     const s = createGame({ mapId: 'meadow' });
