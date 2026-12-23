@@ -2120,3 +2120,7 @@ Brief: Besetzung festgelegt, Schwerpunkt Minotaurus. Einbau in neuer Sitzung, nu
 ## 23.12. Eiswelt ohne Glatteis (orchestrator)
 Mensch: Eiswelt in Akt I zu schwer. Karten-Modifikatoren (Kanone 0.95, Frost 0.7, Verlangsamung 0.85) und Karten-Text entfernt; gilt auch für Akt II (B-394).
 Tests: Modifikator-Mechanik läuft jetzt auf einer Testkarte, keine Prüfung gestrichen. Spieltest offen.
+
+## 23.12. Formationen und Resistenzen auf allen Karten (orchestrator)
+Mensch: wie Eiswelt/Vulkan auf alle Karten in Akt I bis III und künftige, je Karte andere Formationen; Wiese bleibt klassisch. Neu: Sturmbock, Geleitzug, Wechselschritt.
+Test verlangt für jede neue Karte eigene Folge und Resistenzen. Werte ungetestet, Spieltest offen; nur Testserver, nicht selbst mergen.

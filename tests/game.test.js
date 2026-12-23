@@ -5416,7 +5416,7 @@ test('Karawanenrast (B-386, live seit B-387): in MAPS, Hindernisse nicht auf dem
 
 // ---------- B-393: Formationen und Resistenzen ----------
 describe('B-393 Formationen', () => {
-  const PILOT = ['ice', 'volcano'];
+  const PILOT = Object.keys(MAPS).filter((id) => id !== 'meadow'); // Mensch 23.12.: alle Karten außer der Wiese
   const tally = (list) => list.reduce((o, e) => ({ ...o, [e.type]: (o[e.type] || 0) + 1 }), {});
   const plain = (id, fn) => {
     const formation = MAPS[id].horde.formation;
@@ -5424,8 +5424,17 @@ describe('B-393 Formationen', () => {
     try { return fn(); } finally { MAPS[id].horde.formation = formation; }
   };
 
-  test('nur Eiswelt und Vulkan, ab Welle 4, im Wechsel', () => {
-    assert.deepEqual(Object.keys(MAPS).filter((id) => MAPS[id].horde?.formation).sort(), PILOT);
+  test('jede Karte außer der Wiese (auch künftige): eigene Folge und Resistenzen, ab Welle 4', () => {
+    assert.ok(!MAPS.meadow.horde);
+    for (const id of PILOT) {
+      const { formation, traits } = MAPS[id].horde ?? {};
+      assert.equal(formation?.length, 3, `${id}: Formationen`);
+      assert.ok(formation.every((kind) => FORMATION[kind]?.name), `${id}: unbekannte Formation`);
+      assert.ok(Object.values(traits ?? {}).some((t) => t.frostproof), `${id}: nichts kältefest`);
+      assert.ok(!traits.tank, `${id}: Trolle bekommen keine Resistenz`);
+      if (MAPS[id].boatWater) assert.ok(Object.values(traits).every((t) => !t.blastResist), `${id}: Boote trifft nur die Kanone`);
+    }
+    assert.equal(new Set(PILOT.map((id) => MAPS[id].horde.formation.join())).size, PILOT.length, 'Folgen doppelt');
     for (const id of PILOT) {
       assert.equal(formationFor(3, id), null);
       assert.deepEqual([4, 5, 6].map((w) => formationFor(w, id)), MAPS[id].horde.formation);
@@ -5456,6 +5465,24 @@ describe('B-393 Formationen', () => {
     assert.ok(pause > 3 * Math.min(...gaps), 'deutliche Pause');
     const rank = list.slice(0, cut).map((e) => FORMATION.rank.indexOf(e.type));
     assert.deepEqual(rank, [...rank].sort((a, b) => a - b));
+  });
+
+  test('Sturmbock, Geleitzug und Wechselschritt stellen die Welle passend auf', () => {
+    const wave = (kind) => {
+      const id = PILOT.find((m) => MAPS[m].horde.formation.includes(kind));
+      const w = FORMATION.from + MAPS[id].horde.formation.indexOf(kind) + 9;
+      assert.equal(formationFor(w, id), kind);
+      return waveFor(w, id).filter((e) => !isBoss(e)).map((e) => e.type);
+    };
+    const ram = wave('ram').map((t) => FORMATION.heavy.includes(t));
+    assert.equal(ram.lastIndexOf(true), ram.filter(Boolean).length - 1, 'Schwere vorn');
+    const escort = wave('escort').map((t) => FORMATION.support.includes(t));
+    const first = escort.indexOf(true), last = escort.lastIndexOf(true);
+    assert.ok(first > 0 && last < escort.length - 1, 'Heiler und Magier in der Mitte');
+    assert.ok(escort.slice(first, last + 1).every(Boolean));
+    const zebra = wave('zebra');
+    const kinds = new Set(zebra).size;
+    assert.equal(new Set(zebra.slice(0, kinds)).size, kinds, 'jede Art einmal, bevor sich eine wiederholt');
   });
 
   test('Resistenzen ab Welle 4, Kanone schwächer, Frost wirkt nicht', () => {
