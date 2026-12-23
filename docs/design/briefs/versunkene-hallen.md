@@ -37,3 +37,6 @@ Unter dem Wasser liegen die Hallen der Götter (Chionea). Die Lagune spiegelt st
 
 ## Nächster Schritt
 Grauer Weg durch den developer, Freigabe durch den Menschen, dann `/design` mit zwei Varianten. Einbau zuerst nur auf dem Testserver.
+
+## Design gewählt (Mensch 23.12.)
+Gilt vor "Richtung" oben: Variante 2 "Die Mondwache" (`docs/design/export/versunkene-hallen/v2/`), Nacht und mystisch statt heller Tag, Wächter halten die Schalen in Steinhänden, Wasser fließt zum Steg und flutet ihn sichtbar, Nebel, Funken und Leuchten. Mensch: "passt so implementieren", Einbau in neuer Sitzung, nur Testserver.

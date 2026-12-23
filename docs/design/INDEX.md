@@ -73,6 +73,9 @@ Codex-Fassung "Der sechste Platz": helle Antike im Riesenmaß (Hand mit Sonnenke
 ## 2l-5. Karte Straße der Riesen (Akt III, Karte 2): `docs/design/export/strasse-der-riesen/v1/`
 Gewählt am 23.12. (Übergang von Wüste zu Grün), live seit 23.12. (PR #545) mit zwei riesigen Füßen (`quelle/koloss.mjs`, `details.mjs`), passend zur Insel-Miniatur. Bauvorlage `export/strasse-der-riesen/v1/vorlagen/Karte-Strasse-der-Riesen-v1.md` ; Fläche https://claude.ai/artifact/Me1wHKh4f9ukvhsto4FwfN.
 
+## 2l-7. Karte Versunkene Hallen (Akt III, Karte 3): `docs/design/export/versunkene-hallen/v2/`
+Gewählt am 23.12. ("Die Mondwache", Nacht statt hellem Tag, Runde 2), Einbau offen (nur Testserver). Bauvorlage `vorlagen/Karte-Versunkene-Hallen-V2.md`, Fläche https://claude.ai/artifact/SycXKpCLUQiycnGTcwB59C. V1 (heller Tag, `../v1/`) nicht gewählt; von dort stammen Hände und Guss.
+
 ## 2l-6. Entwurf "Nach Brontars Gewitter" (aufgehoben für die nächste Karte): `docs/design/export/strasse-der-riesen/v2/`
 Mensch 23.12.: Design für die nächste Akt-III-Karte behalten. Olivenwiese im Abendgold, helles Riesenpflaster, Kopf-Herberge, Statuenfüße, Schild-Becken, Blitz, Helm, Hand; Teile in `v2/quelle/`, Anordnung passt nur zum Weg der Straße der Riesen. Fläche https://claude.ai/artifact/U1gjHPsk6PqwPNpbjgZ2xk.
 

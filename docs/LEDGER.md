@@ -2192,3 +2192,9 @@ npm test 1387 grün, e2e nicht gelaufen. Offen: Spieltest, Tokens `giants-*` in 
 - Tests: npm test 1398 grün (kein E2E, kein Balancing)
 - Entscheidungen/Abweichungen: Schwall spült nur den eigenen Steg bis zur Gabelung, Flieger nicht; Schalen laden nur während einer Welle (35 s); Hydra über horde.atLeast
 - Offen: Spieltest (Rückspülweite, Ladezeit, Boss-Anteil), Freigabe vor /design
+
+## 2026-12-23 · B-398 · Design Versunkene Hallen gewählt (orchestrator)
+- Ergebnis: fertig, Branch agent/hallen-weg (grauer Weg, Schalen-Schaden, Design V1 und V2)
+- Tests: npm test 1399 grün (Stand grauer Weg mit Schaden)
+- Entscheidungen/Abweichungen: Mensch wählt V2 "Mondwache" (Nacht statt hellem Tag), Runde 2 mit Händen und Wasserfluss aus V1 und mehr Mystik
+- Offen: Einbau in neuer Sitzung, Leistung der Nebel und Funken am Handy messen, Werte im Spieltest

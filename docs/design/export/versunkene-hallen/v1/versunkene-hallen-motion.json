@@ -1,0 +1,260 @@
+{
+ "_info": "Animationswerte Versunkene Hallen. Zeiten s, Strecken Rahmen-px (Kachel 40, Feld ab 50,50), Winkel Grad. Statisch: versunkene-hallen-scene.svg. reduced motion: alles in Grundstellung, kringel/fisch/strom/vogel stehen, funkeln aus, Ring und Rippel ohne Pulsen.",
+ "kringel": {
+  "dxPx": [
+   -4,
+   4
+  ],
+  "deckkraft": [
+   0.35,
+   1
+  ],
+  "periodeS": 3.2
+ },
+ "funkeln": {
+  "scale": [
+   0.2,
+   1
+  ],
+  "deckkraft": [
+   0,
+   1,
+   0
+  ],
+  "periodeS": 2.6,
+  "sichtbarAnteil": 0.4
+ },
+ "fisch": {
+  "dxPx": [
+   -22,
+   22
+  ],
+  "periodeS": 7,
+  "spiegelnBeiUmkehr": true
+ },
+ "strom": {
+  "dyPx": [
+   0,
+   62
+  ],
+  "deckkraft": [
+   0,
+   1,
+   0
+  ],
+  "periodeS": 0.9
+ },
+ "flackern": {
+  "scaleY": [
+   1,
+   1.18
+  ],
+  "scaleX": [
+   1,
+   0.9
+  ],
+  "periodeS": 0.5
+ },
+ "wimpel": {
+  "scaleX": [
+   1,
+   0.84
+  ],
+  "periodeS": 1.3
+ },
+ "kreisen": {
+  "radiusXPx": 36,
+  "radiusYPx": 12,
+  "periodeS": 9,
+  "flugelScaleY": [
+   1,
+   0.55
+  ],
+  "flugelPeriodeS": 0.8
+ },
+ "spiegel": {
+  "hinweis": "Figur in senkrechte Streifen schneiden (ctx.clip), jeder Streifen wird versetzt",
+  "viewBox": [
+   -118,
+   -40,
+   236,
+   78
+  ],
+  "streifen": 12,
+  "ruheDyPx": 1.2,
+  "ruheDxPx": 0,
+  "periodeS": 4,
+  "phaseJeStreifenS": 0.33,
+  "schwall": {
+   "dauerS": 1.6,
+   "versatzYPx": 11,
+   "versatzXPx": 7,
+   "deckkraftMin": 0.45,
+   "verlauf": "k = sin(pi * t/dauer); Versatz = ruhe + k * versatz * (Streifen gerade ? 1 : -1); Deckkraft 1 -> deckkraftMin -> 1",
+   "ringe": {
+    "anzahl": 3,
+    "radiusXPx": [
+     10,
+     120
+    ],
+    "radiusYPx": [
+     4,
+     36
+    ],
+    "dauerS": 1.4,
+    "versatzS": 0.25,
+    "farbe": "#eafff2",
+    "breitePx": 3
+   }
+  }
+ },
+ "schalen": {
+  "_info": "Ursprung = Mitte des Schalenrands. Malreihenfolge: figures/schale-X, Wasser (Ellipse, Code), figures/schale-X-vorn, Fuellsteine (Code), Ring (nur voll). Fuellsteine und Ring werden zusaetzlich nach den Tuermen gezeichnet. Beim Kippen: nur figures/schale-X-kipp, darueber figures/guss-X.",
+  "oben": {
+   "x": 470,
+   "y": 78,
+   "figur": "oben",
+   "bahn": "lane 0",
+   "farbe": "#f2c14e",
+   "form": "Raute",
+   "gussEnde": [
+    470,
+    230
+   ]
+  },
+  "unten": {
+   "x": 470,
+   "y": 556,
+   "figur": "unten",
+   "bahn": "lane 1",
+   "farbe": "#d0603c",
+   "form": "Kreis",
+   "gussEnde": [
+    470,
+    430
+   ]
+  },
+  "wasser": {
+   "hinweis": "Ellipse (0, y) mit rx/ry; y und Groesse linear von leer (charge 0) zu voll (charge 1). Fuellung #59cfc6, Kontur ink 1.6, darauf Glanzbogen #eafff2 2.4 px",
+   "leer": {
+    "y": 10,
+    "rx": 20,
+    "ry": 4
+   },
+   "voll": {
+    "y": 1,
+    "rx": 47,
+    "ry": 16.5
+   },
+   "bewegungVollYPx": 1,
+   "periodeS": 1.6
+  },
+  "fuellsteine": {
+   "ebene": "obenauf, NACH den Tuermen (Fuellstand bleibt lesbar)",
+   "anzahl": 6,
+   "orte": [
+    [
+     -37,
+     19.5
+    ],
+    [
+     -23,
+     23.5
+    ],
+    [
+     -8,
+     25.5
+    ],
+    [
+     8,
+     25.5
+    ],
+    [
+     23,
+     23.5
+    ],
+    [
+     37,
+     19.5
+    ]
+   ],
+   "radiusPx": 4.6,
+   "form": "oben Raute, unten Kreis",
+   "an": "Bahnfarbe",
+   "aus": "#8a7a64",
+   "kontur": "ink 1.6",
+   "regel": "an = floor(charge * 6); bei charge 1 alle an",
+   "funkeBeiNeuem": 0.3
+  },
+  "voll": {
+   "ring": {
+    "rxPx": 72,
+    "ryPx": 39,
+    "cyPx": 10,
+    "breitePx": 4,
+    "kontur": "ink 7 px darunter, obenauf 1.4 px #fffbe0",
+    "farbe": "Bahnfarbe",
+    "ebene": "obenauf, ueber Haenden und Armen",
+    "scale": [
+     1,
+     1.07
+    ],
+    "periodeS": 1.2
+   },
+   "tropfen": {
+    "figur": "tropfen",
+    "abYPx": {
+     "oben": 26,
+     "unten": -26
+    },
+    "wegPx": 16,
+    "periodeS": 1.2
+   },
+   "glitzer": {
+    "anzahl": 3,
+    "orte": [
+     [
+      -34,
+      -12
+     ],
+     [
+      10,
+      -20
+     ],
+     [
+      44,
+      -4
+     ]
+    ],
+    "klasse": "funkeln"
+   }
+  },
+  "hoverTipp": {
+   "flaeche": "Kacheln 9..11 x 0..1 bzw. 12..13 (120 x 80 Rahmen-px)",
+   "ringDeckkraft": 1
+  },
+  "kippen": {
+   "hinS": 0.14,
+   "haltenS": 0.7,
+   "zurueckS": 0.35,
+   "gussDauerS": 1,
+   "gussWachsenS": 0.14,
+   "hinweis": "Guss waechst von der Schale zum Ziel (Clip), endet mit dem Schwall; Schale nach haltenS zurueck, Wasser dann leer"
+  }
+ },
+ "schwall": {
+  "hinweis": "Krone an state.bowls[i].pour.front (Wegpunkt), Drehung: -x zeigt in Fahrtrichtung (Richtung abnehmender dist); Spur-Figuren alle 24 px bis 3 Kacheln hinter der Krone (to begrenzt), Deckkraft 1 -> 0 zum Ende. Spritzer 6 Tropfen je 3 px, nur beim Erfassen eines Gegners",
+  "spurAbstandPx": 24,
+  "spurLaengePx": 120,
+  "krone": "schwall-krone",
+  "spur": "schwall-spur",
+  "nasserSteg": {
+   "dauerS": 2.5,
+   "farbe": "#8fe3d6",
+   "deckkraft": [
+    0.45,
+    0
+   ]
+  }
+ }
+}
