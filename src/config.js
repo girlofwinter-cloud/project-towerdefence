@@ -549,7 +549,7 @@ export const MAPS = {
     // Mensch 13.12.: erste Karte und Tutorial - im Normalmodus nur 12 Wellen (Sieg nach Welle 12, siehe maxWavesFor)
     normalWaves: 12,
   },
-  // Eiswelt (B-029, Glatteis): Gegner normal schnell (Mensch 11.12.: kein Tempo-Aufschlag mehr), Kanone und Frost sind schwächer. Modifikatoren (enemySpeed, towerDamage je Typ, slowStrength; enemyHp = Faktor auf Gegner-Leben, B-282) und kühles Farbschema (theme).
+  // Eiswelt (B-029): kühles Farbschema (theme). Mensch 23.12.: kein Glatteis und keine schwächeren Türme mehr (vorher zu schwer).
   ice: {
     curse: 'frost',
     name: 'Eiswelt',
@@ -571,7 +571,6 @@ export const MAPS = {
       [17, 4],
       [20, 4],
     ],
-    modifiers: { enemySpeed: 1, towerDamage: { cannon: 0.95, frost: 0.7 }, slowStrength: 0.85 },
     // Eiswelt neu: 38 Kacheln große Bauten, Fels, Wald und Hafenbucht (vorher B-103: [2,2], [9,12], [16,12]) - Ausnahme von "2 bis 4 Hindernisse"
     obstacleGroups: ICE_OBSTACLE_GROUPS,
     obstacles: Object.values(ICE_OBSTACLE_GROUPS).flat(),

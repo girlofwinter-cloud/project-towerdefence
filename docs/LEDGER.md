@@ -2116,3 +2116,7 @@ Amazone statt Schildträger, Heilpriesterin statt Schamane, Orakel-Priester stat
 
 ## 23.12. Akt III: Besetzung Karawanenrast (orchestrator)
 Brief: Besetzung festgelegt, Schwerpunkt Minotaurus. Einbau in neuer Sitzung, nur Testserver. Nur Doku.
+
+## 23.12. Eiswelt ohne Glatteis (orchestrator)
+Mensch: Eiswelt in Akt I zu schwer. Karten-Modifikatoren (Kanone 0.95, Frost 0.7, Verlangsamung 0.85) und Karten-Text entfernt; gilt auch für Akt II (B-394).
+Tests: Modifikator-Mechanik läuft jetzt auf einer Testkarte, keine Prüfung gestrichen. Spieltest offen.
