@@ -2,7 +2,7 @@
 // Türme Z.105–109, Gegner Z.110–113. <g data-part="turn"> markiert drehende Teile (Kanonenrohr, Gewehr).
 // Gegnertypen ohne eigenen Entwurf entstehen aus dem Goblin (Plan G7). Nur Daten, keine Spiel-Logik.
 import { parseFigure, boxOf } from './svg-figure.js';
-import { NM_ENEMY_STYLE, NM_ENEMY_FX, TOWER_TYPES } from './config.js';
+import { NM_ENEMY_STYLE, NM_ENEMY_FX, TOWER_TYPES, FIGURE_STYLE } from './config.js';
 import { skinSvg, skinKey } from './skins.js';
 import { TOWER_SVG3_B } from './figures-branch.js';
 import { AKT3_SVG, AKT3_FRAMES, AKT3_HEADS } from './figures-akt3.js';
@@ -391,3 +391,5 @@ export function enemyFigure(type, frozen, variant, nm = null) {
   return f;
 }
 export const ENEMY_KINDS = Object.keys(ENEMY_SVG);
+// Zeichenmaßstab einer Figur auf dem Spielfeld: Boss-Maßstab (f.big) mal FIGURE_STYLE.drawScale (Talos als Riese)
+export const drawScaleOf = (fig, f) => (f.big ? FIGURE_STYLE[f.big] : 1) * (FIGURE_STYLE.drawScale[fig] ?? 1);

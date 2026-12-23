@@ -70,6 +70,12 @@ Delta auf 2j (Verbrannte Erde und Asche, Drache aufgerichtet +35 %, Riesenfeuer)
 Glutabend-Wüste mit Steinhand samt Unterarm, Riesenfingern am Lager, Oase, Felsbogen, Riesenkrug, Krebspanzer, Riesensäule, Händlerzelt, Riesentreppe; Laternen am 22.12. wieder entfernt (Mensch).svg`). Neue Props: dattelpalme, kamel, zelt, riesenkrug, riesensaeule, riesentreppe, steinhand, riesenfinger, felsbogen. Bauvorlage `elemente/Karte-Karawanenrast.md`; Fläche https://claude.ai/artifact/49VaEe5jZ6ovaiLAW22F8b.
 Codex-Fassung "Der sechste Platz": helle Antike im Riesenmaß (Hand mit Sonnenkern, Wächter, Lagune der Hallen, Runenhain, Orakel, Götterberg mit Tafel und leerem sechsten Stuhl, Orogas als schlafendes Profil). `insel-grund.svg` + `orte/<id>.svg` (6) + `insel-nebel.svg`, montiert `insel-scene.svg`, Zustände `insel-anfang.svg`/`insel-entdeckt.svg`, 27 Animationen in `insel-motion.json`, `baukasten.svg` (7 Bauformen, Stil der sechs Karten), Generator `quelle/art.mjs`, Vorschau `vorschau.html`. Bauvorlage `elemente/Start-Alte-Welt.md`; Fläche https://claude.ai/artifact/VWDCkvH76PQbtCAzLW1bFR; Vergleich der Varianten https://claude.ai/artifact/MLEyZTm7DPRdpMDijDCDAM. Brief `briefs/akt-3.md`.
 
+## 2l-5. Karte Straße der Riesen (Akt III, Karte 2): `docs/design/export/strasse-der-riesen/v1/`
+Gewählt am 23.12. (Übergang von Wüste zu Grün), Einbau offen. Bauvorlage `export/strasse-der-riesen/v1/vorlagen/Karte-Strasse-der-Riesen-v1.md` (16 neue Hindernis-Kacheln); Fläche https://claude.ai/artifact/Me1wHKh4f9ukvhsto4FwfN.
+
+## 2l-6. Entwurf "Nach Brontars Gewitter" (aufgehoben für die nächste Karte): `docs/design/export/strasse-der-riesen/v2/`
+Mensch 23.12.: Design für die nächste Akt-III-Karte behalten. Olivenwiese im Abendgold, helles Riesenpflaster, Kopf-Herberge, Statuenfüße, Schild-Becken, Blitz, Helm, Hand; Teile in `v2/quelle/`, Anordnung passt nur zum Weg der Straße der Riesen. Fläche https://claude.ai/artifact/U1gjHPsk6PqwPNpbjgZ2xk.
+
 ## 2l-2. Weltebenen (Insel + Welten-Ebene, abgenommen 20.12., nur Testserver): `assets/welten/weltebenen/`
 Insel = Variante 1 (Marker, Schild, Siegel, Rahmen, Leiste neu; Szene aus 2l), Welten-Ebene = Kunst aus Variante 2 (`welt2-nebel.svg`, `welt2-entdeckt.svg`, `welt2-nebelrand.svg`, `welt2-motion.json`, `insel-motion.json`, `figures/`). Bauvorlage `elemente/Start-Weltebenen.md`; Fläche https://claude.ai/artifact/LXQPGT39Yx5STVgCxDYpba (Variante 2 pur: https://claude.ai/artifact/45oc582TPRmbchjicbaCCd). Brief `briefs/weltebenen.md`.
 

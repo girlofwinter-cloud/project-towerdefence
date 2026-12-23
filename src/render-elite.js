@@ -3,7 +3,7 @@
 // (schnell: Tempostriche, Schild: Bogen in Laufrichtung, Selbstheilung: steigende Pluszeichen).
 // Transparenz nur über Farben mit Alpha (kein globalAlpha). Bosse tragen nie ein Abzeichen.
 import { ENEMY_STYLE, FIGURE_STYLE as S, FX_STYLE, TILE, NM_ENEMY_FX } from './config.js';
-import { enemyFigure } from './figures.js';
+import { enemyFigure, drawScaleOf } from './figures.js';
 import { withAlpha } from './svg-figure.js';
 
 const E = ENEMY_STYLE.elite;
@@ -160,7 +160,7 @@ export function drawEliteTrait(ctx, e, kind, dir, top, foot, w, time, still) {
 export function drawEliteGone(ctx, fx, reduced = false) {
   if (!fx || !Number.isFinite(fx.x) || !Number.isFinite(fx.y) || !(fx.max > 0)) return;
   const f = enemyFigure(fx.type, false) || enemyFigure('grunt', false); // fx.type = Aussehen (Akt III)
-  const scale = f.big ? S[f.big] : 1;
+  const scale = drawScaleOf(fx.type, f);
   const k = U * scale;
   const u = Math.max(0, Math.min(1, 1 - fx.ttl / fx.max));
   const size = eliteBadgeSize(scale);

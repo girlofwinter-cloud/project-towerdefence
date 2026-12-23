@@ -67,7 +67,7 @@ function drawCamel(ctx, name, fig, t, reduced) {
 
 // Sandtreiben: kleine Sandkörner treiben mit dem Wind von links unten nach rechts oben über das ganze Bild, wackeln leicht
 // und werden von Böen dichter und dünner. Lage deterministisch (Mulberry32), ohne Zufall pro Frame; Werte CARAVAN_MOTION.sand
-function rng(seed) {
+export function rng(seed) {
   let a = seed >>> 0;
   return () => {
     a = (a + 0x6d2b79f5) | 0;
@@ -76,17 +76,20 @@ function rng(seed) {
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
 }
-let sandCache = null;
-function sandGrains() {
-  if (!sandCache) {
-    const r = rng(387);
-    sandCache = M.sand.layers.map((L) => Array.from({ length: Math.round(L.n * K) }, () => ({ x: r() * DW - EXTRA, y: r() * VIEW_HEIGHT, size: lerp(L.size[0], L.size[1], r()), phase: r() * TWO_PI, thr: r() })));
-  }
-  return sandCache;
+// Körner je Ebene (Anzahl n je 900 px Breite); withKeep: zusätzlicher Zufallswert keep für einen Dichte-Verlauf (Riesen)
+export function makeGrains(layers, seed, withKeep = false) {
+  const r = rng(seed);
+  return layers.map((L) => Array.from({ length: Math.round(L.n * K) }, () => {
+    const g = { x: r() * DW - EXTRA, y: r() * VIEW_HEIGHT, size: lerp(L.size[0], L.size[1], r()), phase: r() * TWO_PI, thr: r() };
+    if (withKeep) g.keep = r();
+    return g;
+  }));
 }
+let sandCache = null;
+const sandGrains = () => (sandCache ??= makeGrains(M.sand.layers, 387));
 const wrap = (v, n) => ((v % n) + n) % n;
 const wrapX = (v) => wrap(v + EXTRA, DW) - EXTRA;
-const seen = (x) => x >= vis[0] - 4 && x <= vis[1] + 4;
+const seen = (x, v = vis) => x >= v[0] - 4 && x <= v[1] + 4;
 // Stärke des Sandsturms zur Zeit t (0 = ruhig, 1 = Höhepunkt) und die bis t zusätzlich getriebene Strecke (in s Wind)
 export function stormLevel(t) {
   const S = M.storm, u = (wrap(t - S.start, S.period)) / S.length;
@@ -104,19 +107,22 @@ function stormDrift(t) {
   const n = Math.floor(k / S.period), rest = Math.min(k - n * S.period, S.length);
   return (n * S.length + rest - (S.length / (2 * Math.PI)) * Math.sin((2 * Math.PI * rest) / S.length)) / 2; // Integral von sin²
 }
-export function drawSand(ctx, t) {
-  const S = M.sand, a = (S.dir * Math.PI) / 180, dx = Math.cos(a), dy = Math.sin(a);
-  const e = stormLevel(t), tt = t + M.storm.drift * stormDrift(t); // im Sturm treiben die Körner schneller
+// Körner zeichnen (Karawanenrast und Straße der Riesen). vis: sichtbarer x-Bereich; e/tt: Sturmstärke und Windzeit;
+// density(x) 0..1: Anteil der Körner an dieser Stelle, Deckkraft mal min(1, 4 * Dichte)
+export function drawGrains(ctx, t, S, grains, { vis: range, e = 0, tt = t, density = null }) {
+  const a = (S.dir * Math.PI) / 180, dx = Math.cos(a), dy = Math.sin(a);
   ctx.save();
   ctx.lineCap = 'round';
   S.layers.forEach((L, i) => {
     ctx.fillStyle = L.color;
-    for (const g of sandGrains()[i]) {
+    for (const g of grains[i]) {
       const x = wrapX(g.x + dx * L.speed * tt), y = wrap(g.y + dy * L.speed * tt + L.wobble * Math.sin(t * 1.3 + g.phase), VIEW_HEIGHT);
-      if (!seen(x)) continue;
+      if (!seen(x, range)) continue;
+      const dens = density ? density(x) : 1;
+      if (density && g.keep >= dens) continue;
       const gust = 0.5 + 0.5 * Math.sin((TWO_PI * (t - x / 400)) / S.gust); // Bö wandert nach rechts über das Bild
-      if (g.thr > 0.35 + 0.65 * gust + M.storm.grains * e) continue; // in der Flaute sind weniger Körner da, im Sturm mehr
-      ctx.globalAlpha = Math.min(0.85, L.alpha * (0.5 + 0.5 * gust) * (1 + 0.5 * e));
+      if (g.thr > 0.35 + 0.65 * gust + (e ? M.storm.grains * e : 0)) continue; // in der Flaute sind weniger Körner da, im Sturm mehr
+      ctx.globalAlpha = Math.min(0.85, L.alpha * (0.5 + 0.5 * gust) * (1 + 0.5 * e)) * Math.min(1, 4 * dens);
       ctx.beginPath();
       ctx.arc(x - FRAME_MARGIN, y - FRAME_MARGIN, g.size, 0, TWO_PI);
       ctx.fill();
@@ -130,6 +136,12 @@ export function drawSand(ctx, t) {
       }
     }
   });
+  ctx.restore();
+}
+export function drawSand(ctx, t) {
+  const e = stormLevel(t), tt = t + M.storm.drift * stormDrift(t); // im Sturm treiben die Körner schneller
+  ctx.save();
+  drawGrains(ctx, t, M.sand, sandGrains(), { vis, e, tt });
   if (e > 0.02) drawFineSand(ctx, t, e);
   ctx.restore();
 }

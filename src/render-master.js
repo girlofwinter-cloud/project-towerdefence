@@ -4,7 +4,7 @@
 // Alle Teilchen (Funken, Flämmchen, Glanz, Spuren) teilen sich je Bild MASTER_FX.maxParticles.
 // Transparenz nur über globalAlpha innerhalb von save/restore.
 import { MASTER_FX as M, TILE, TOWER_TYPES, ENEMY_TYPES, ENEMY_STYLE, FIGURE_STYLE as S, isBoss, POISON_FX } from './config.js';
-import { enemyFigure } from './figures.js';
+import { enemyFigure, drawScaleOf } from './figures.js';
 import { towerMuzzle, figurePoint, towerFootY, towerScaleOf, branchOf } from './render-towers.js';
 import { enemyFootY } from './render-enemies.js';
 import { takeBudget, trailTail, hash01, shownLevel } from './tower-fx.js';
@@ -50,9 +50,10 @@ export function displayLevel(state, t) {
 // Lage eines Gegners für Marken: Kopfmitte, Oberkante Lebensbalken, Breite, Größenfaktor
 const em = { head: 0, bar: 0, w: 0, big: 1, foot: 0, top: 0 };
 function enemyMetrics(e) {
-  const f = enemyFigure(e.look ?? (Object.hasOwn(ENEMY_TYPES, e.type) ? e.type : 'grunt'), false);
+  const fig = e.look ?? (Object.hasOwn(ENEMY_TYPES, e.type) ? e.type : 'grunt');
+  const f = enemyFigure(fig, false);
   if (!f) return null;
-  const big = f.big ? S[f.big] : 1;
+  const big = drawScaleOf(fig, f);
   const k = U * big;
   em.foot = enemyFootY(e);
   const top = em.foot + (f.box[1] - f.h) * k;

@@ -2151,3 +2151,10 @@ Dazu rund ein Viertel weniger Amazonen in ihrer Sonderwelle (Welle 14: 40 → 30
 - Neu: Hydra (heilt sich, Gift stoppt das), Harpyie (fliegt), Talos (Ferse: Rüstung weg, schneller), Zerberus (je verlorenem Kopf schneller); nur Aussehen: Satyr, Heilpriesterin, Orakel-Priester. Alle mit Figur, Alva-Text und Bucheintrag.
 - Werte ungetestet. Noch auf keiner Karte; Testseite hat "Gegner rufen". Neuer Test `tests/game-akt3.test.js`, keine alten Tests geändert.
 - Offen: Spieltest und Merge durch den Menschen; Besetzung, Formations-Rang (`HORDE.rank`) und Karten-Aussehen kommen mit den nächsten Akt-III-Karten.
+
+## 23.12.2026 · B-398 · Straße der Riesen, grauer Weg (orchestrator)
+- `DRAFT_MAPS.giants`, nur /test.html: Kreuzweg (Mensch: neu, mehrere Ein- und Ausgänge): 2 Eingänge, 2 Ausgänge, gemeinsames Stück zwischen den Statuenfüßen. Besetzung Akt III wie Karawanenrast, dazu Talos (Horde ungetestet). Ohne Balancing; npm test grün, kein e2e. Freigabe des Wegs offen.
+
+### 2026-12-23 · Straße der Riesen eingebaut (nur Testseite)
+Gemalte Fassung 1 mit leichtem Sandtreiben, 16 neue Hindernisse (166 Bauplätze), Talos 1,5-fach gezeichnet (nur Optik). Branch `agent/strasse-der-riesen-grau`, kein PR.
+npm test 1387 grün, e2e nicht gelaufen. Offen: Spieltest, Tokens `giants-*` in TOKENS.md, leeres Karten-Feld oben im Testmodus, Fassung 2 für die nächste Karte.

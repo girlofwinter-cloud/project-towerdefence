@@ -1,0 +1,173 @@
+{
+ "_info": "Animationswerte Straße der Riesen (V2). Zeiten s, Strecken Rahmen-px (Kachel 40, Feld ab 50,50). Positionen: strasse-der-riesen-positions.json [Figur,x,y,Klasse,Phase,gespiegelt]. prefers-reduced-motion: Figuren in Grundstellung, funke/ring/rauch/adler/wolken aus, auge 0.6 konstant.",
+ "skalierung": {
+  "flackern": 0.55,
+  "rauch": 0.5,
+  "blitzen": 0.45,
+  "gluehen": 1.5,
+  "kreisen": 0.9
+ },
+ "flackern": {
+  "scaleY": [
+   1,
+   1.14
+  ],
+  "scaleX": [
+   1,
+   0.9
+  ],
+  "periodeS": 0.5
+ },
+ "glanz": {
+  "deckkraft": [
+   0.1,
+   1
+  ],
+  "periodeS": 3
+ },
+ "ring": {
+  "scale": [
+   0.35,
+   1.05
+  ],
+  "deckkraft": [
+   0.8,
+   0
+  ],
+  "periodeS": 3.2,
+  "kurve": "ease-out"
+ },
+ "auge": {
+  "deckkraft": [
+   0.55,
+   1
+  ],
+  "scale": [
+   0.92,
+   1.08
+  ],
+  "periodeS": 2.6,
+  "kurve": "sinus"
+ },
+ "rauch": {
+  "start": [
+   0,
+   0
+  ],
+  "ende": [
+   -14,
+   -46
+  ],
+  "scale": [
+   0.25,
+   0.75
+  ],
+  "deckkraft": [
+   0.85,
+   0
+  ],
+  "periodeS": 3.6
+ },
+ "funke": {
+  "sichtbarAnteil": 0.16,
+  "periodeS": 1.75,
+  "scale": [
+   0.5,
+   1.15
+  ],
+  "dyPx": [
+   0,
+   -6
+  ]
+ },
+ "blitzen": {
+  "sichtbarAnteil": 0.22,
+  "periodeS": 3.4,
+  "scale": [
+   0.2,
+   0.6
+  ]
+ },
+ "pick": {
+  "rotGrad": [
+   0,
+   0,
+   24,
+   0,
+   24,
+   0
+  ],
+  "periodeS": 2.8,
+  "pivot": "Füße (0,0)"
+ },
+ "gluehen": {
+  "deckkraft": [
+   0.1,
+   1
+  ],
+  "dxPx": [
+   -7,
+   7
+  ],
+  "dyPx": [
+   -5,
+   5
+  ],
+  "periodeS": 4,
+  "scale": 1.5
+ },
+ "kreisen": {
+  "mittelpunktPx": [
+   620,
+   110
+  ],
+  "radiusPx": [
+   150,
+   55
+  ],
+  "periodeS": 26,
+  "fluegelScaleX": [
+   1,
+   0.82
+  ],
+  "fluegelPeriodeS": 1.6,
+  "bankGradMax": 8,
+  "schattenOffsetPx": [
+   34,
+   46
+  ],
+  "schattenDeckkraft": 0.18,
+  "scale": 0.9
+ },
+ "wolken": {
+  "hinweis": "Canvas: 3 weiche Wolkenschatten (Ellipsen, 2 Schichten), ziehen langsam nach Nordost ab, über Boden und Weg, UNTER Türmen und Gegnern",
+  "farbe": "#3d3a5c",
+  "deckkraft": 0.09,
+  "ellipsen": [
+   [
+    120,
+    500,
+    170,
+    70
+   ],
+   [
+    640,
+    260,
+    140,
+    60
+   ],
+   [
+    980,
+    90,
+    220,
+    90
+   ]
+  ],
+  "tempoPxProS": [
+   9,
+   -3
+  ],
+  "umlaufPx": 1900
+ },
+ "reducedMotion": "siehe _info"
+}
