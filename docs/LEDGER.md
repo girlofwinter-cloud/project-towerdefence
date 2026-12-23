@@ -2116,3 +2116,8 @@ Amazone statt Schildträger, Heilpriesterin statt Schamane, Orakel-Priester stat
 
 ## 23.12. Akt III: Besetzung Karawanenrast (orchestrator)
 Brief: Besetzung festgelegt, Schwerpunkt Minotaurus. Einbau in neuer Sitzung, nur Testserver. Nur Doku.
+
+## 2026-12-23 · Karawanenrast: neue Besetzung (nur Testserver, PR offen)
+- Hoplit, Satyr, Zentaur, Golem, Amazone, Minotaurus (Sturm), Zyklop, Medusa (versteinert); Alva erklärt die neuen. Werte ungetestet (Spieltest Mensch), Entscheidungen im Brief akt-3-pruefung.md.
+- Tester bestanden, Reviewer 1 Muss (Medusa ohne Schild-Kugel), behoben. game-wail ohne Karawanenrast, Stierherde statt Sandläufer in WAVE_FOCUS.
+- Tool-Aufrufe (auch parallele Sitzungen möglich): {"main":2,"developer":54,"reviewer":12,"tester":23}
