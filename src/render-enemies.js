@@ -2,7 +2,7 @@
 // Stil 1 (G7): Figuren aus dem Entwurf (Goblin Z.110, Flitzer Z.112, Troll Z.113, eingefroren Z.111), übrige
 // Typen auf Goblin-Basis (src/figures.js). Je Typ x Frost x Pixeldichte ein Sprite, pro Frame nur drawImage
 // mit Wippen, Schwanken und Spiegelung. Fußpunkt FIGURE_STYLE.enemyFoot unter der Wegmitte. Lebensbalken nur bei Schaden.
-import { ENEMY_TYPES, ENEMY_STYLE, FIGURE_STYLE as S, TILE, ABILITIES, isBoss, NM_ENEMY_STYLE, NM_STYLE_OF_MAP, MASTER_FX, POISON_FX, AKT3_STYLE } from './config.js';
+import { ENEMY_TYPES, ENEMY_STYLE, FIGURE_STYLE as S, TILE, ABILITIES, isBoss, NM_ENEMY_STYLE, NM_STYLE_OF_MAP, MASTER_FX, POISON_FX, AKT3_STYLE, CASTER_BOSSES } from './config.js';
 import { skinKey } from './skins.js';
 import { enemyFigure, shellStage, NECRO_VARIANT_P2 } from './figures.js';
 import { drawAkt3Boss } from './render-akt3.js';
@@ -279,7 +279,7 @@ export function drawEnemy(ctx, e, time, path, reduced = false, bossBar = false, 
   ctx.restore();
   if (rest > 0) drawNetDome(ctx, e.x, enemyFootY(e), f.w * k, netAlpha(e, time), type === 'ember', time, reduced); // B-257
   if (type === 'necro') drawNecroSkulls(ctx, e, time, reduced, true);
-  if (type === 'necro' || type === 'boss') drawNecroShield(ctx, e, time); // Albtraum: auch Oger-König Phase 2
+  if (CASTER_BOSSES.includes(type) || type === 'boss') drawNecroShield(ctx, e, time); // Albtraum: auch Oger-König Phase 2
 
   if (type === 'ember') {
     if (!reduced) drawEmberSparks(ctx, e, time);

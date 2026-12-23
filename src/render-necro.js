@@ -128,8 +128,9 @@ export function drawNecroSkulls(ctx, e, time, reduced, front) {
 
 // Radius der Schild-Kugel (0,8 x Figurhöhe) und ihre Mitte (Figurmitte) in Spiel-px
 export function necroShieldGeometry(e) {
-  const f = enemyFigure('necro', false);
-  const h = f.h * K;
+  const medusa = e?.type === 'medusa'; // Akt III: eigene Figur, ohne necroScale
+  const f = enemyFigure(medusa ? 'medusa' : 'necro', false);
+  const h = f.h * (medusa ? U : K);
   return { x: e.x, y: e.y + FOOT - h / 2, r: N.shieldR * h };
 }
 

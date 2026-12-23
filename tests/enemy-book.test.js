@@ -46,6 +46,7 @@ test('Akt III: Alva erklärt jede neue Figur mit eigenem Merker, auch wenn Akt I
     const talk = openTalk(state, progress);
     if (!talk) continue;
     seen.push(...talk.pages);
+    assert.ok(talk.pages.every((k) => neu.includes(k)), `Welle ${wave + 1}: ${talk.pages}`);
     closeTalk(talk, state, progress);
   }
   assert.deepEqual(seen.filter((k) => neu.includes(k)).sort(), [...neu].sort(), 'jede Figur genau einmal');
@@ -58,4 +59,11 @@ test('Akt III: Alva erklärt jede neue Figur mit eigenem Merker, auch wenn Akt I
   assert.deepEqual(entries.map((e) => e.type).sort(), [...neu].sort());
   assert.ok(entries.every((e) => e.weakness && e.tip));
   assert.equal(MAPS.meadow.looks, undefined);
+
+  // alter oder leerer Spielstand: Fledermaus, Panzerkäfer und Glutling werden auf der Karawanenrast nie erklärt
+  for (const mode of ['normal', 'nightmare']) {
+    const late = createGame({ mapId: 'caravan', mode, seed: 1 });
+    late.wave = 19;
+    assert.deepEqual(openTalk(late, { maps: {} }).pages.sort(), [...neu].sort(), mode);
+  }
 });

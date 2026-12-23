@@ -3182,3 +3182,19 @@ test('Akt III: bewegte Endbosse, Sturm, versteinerter Turm und Blickstrahl zeich
   assert.equal(painted, 1);
   assert.ok(calls.length > 20);
 });
+
+test('Akt III: Medusa zeigt während der Unverwundbarkeit die Schild-Kugel', async () => {
+  const { createGame, spawnEnemy } = await import('../src/game.js');
+  const { drawEnemy } = await import('../src/render-enemies.js');
+  const { ENEMY_STYLE } = await import('../src/config.js');
+  const s = createGame({ mapId: 'caravan' });
+  const e = spawnEnemy(s, 'medusa', 15);
+  const shielded = () => {
+    const { ctx, calls } = recordingCtx();
+    drawEnemy(ctx, e, 1, s.path, false);
+    return calls.some(([k, p, v]) => k === 'set' && p === 'strokeStyle' && v === ENEMY_STYLE.necro.shieldColor);
+  };
+  assert.equal(shielded(), false);
+  e.shieldUntil = 3;
+  assert.equal(shielded(), true);
+});
