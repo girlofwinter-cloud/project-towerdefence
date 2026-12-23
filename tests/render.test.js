@@ -1,11 +1,14 @@
 // Unit-Tests für Rendering mit Mock-Kontext (Gelände, Türme, Effekte)
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createGame, buildTower, towerStats, spawnEnemy } from '../src/game.js';
+import { createGame, buildTower, towerStats, spawnEnemy, update, pourBowl } from '../src/game.js';
+import { parseFigure } from '../src/svg-figure.js';
+import { drawHallsMotion, drawHallsOver, hallsFigures, hallsBowlLook, wetStretch, pointerAlpha } from '../src/painted-hallen.js';
+import { HALLS_SCENE } from '../src/scenes/hallen-scene.js';
 
 import { recoilOffset } from '../src/tower-fx.js';
 
-import { FIGURE_STYLE, TOWER_TYPES, TILE, COLS, ROWS, MAPS } from '../src/config.js';
+import { FIGURE_STYLE, TOWER_TYPES, TILE, COLS, ROWS, MAPS, DRAFT_MAPS, HALLS_MOTION } from '../src/config.js';
 
 import { liveParticles, SHAKE_MAX } from '../src/fx-system.js';
 import { mockCtx, freeTileNearPath, withoutRandom, minBuildMs } from './helpers.js';
@@ -3233,4 +3236,51 @@ test('Akt III: Schild-Kreis der Amazone nur mit intakter Rüstung; Medusa-Ansage
     assert.ok(calls.some(([k, text]) => k === 'fillText' && text === 'Versteinert!'));
     assert.equal(calls.some(([k, x]) => k === 'scale' && x > 1), !reduced);
   }
+});
+
+test('Versunkene Hallen: Szene und Figuren parsen ohne NaN', () => {
+  const els = [...parseFigure(HALLS_SCENE).all, ...Object.values(hallsFigures()).flatMap((f) => f.els)];
+  assert.ok(els.length > 1500);
+  for (const el of els) assert.ok((el.box || []).every(Number.isFinite), el.d || el.tag);
+});
+
+test('Versunkene Hallen: Augen offen und fünf Perlen nur bei voller Schale, Wasser wächst mit dem Füllstand', () => {
+  assert.deepEqual([hallsBowlLook(0.6).open, hallsBowlLook(0.6).pearls], [false, 3]);
+  assert.deepEqual([hallsBowlLook(1).open, hallsBowlLook(1).pearls], [true, 5]);
+  assert.equal(hallsBowlLook(0).waterScale, 0);
+  assert.ok(hallsBowlLook(0.2).waterScale < hallsBowlLook(0.9).waterScale);
+});
+
+test('Versunkene Hallen: beim Guss ist am Ende der ganze Steg nass, danach trocknet er', () => {
+  const bowl = { from: 100, to: 1000, pour: { t: 1, front: 100 } };
+  const full = wetStretch(bowl, 500, 0.999);
+  assert.deepEqual([full.from, full.to], [100, 1000]);
+  assert.equal(wetStretch(bowl, 500, 0.05).from, null); // erst nur der Film am Treffpunkt
+  assert.ok(wetStretch(bowl, 500, 2).alpha < 1);
+  assert.equal(wetStretch(bowl, 500, 5), null);
+  assert.equal(wetStretch(bowl, 500, 0.6, true), null); // reduced motion: nur kurz
+});
+
+test('Versunkene Hallen: Bewegung zeichnet Guss und Nachlauf ohne Fehler, auch reduced, compact und im Rand', () => {
+  MAPS.hallen = DRAFT_MAPS.hallen;
+  try {
+    const s = createGame({ mapId: 'hallen', seed: 1 });
+    const bad = [];
+    const ctx = new Proxy({}, {
+      get: (t, k) => t[k] ?? ((...a) => { if (a.some((v) => Number.isNaN(v))) bad.push(k); return { addColorStop() {} }; }),
+      set: (t, k, v) => { t[k] = v; return true; },
+    });
+    assert.equal(pourBowl(s, 0).ok, true);
+    for (let i = 0; i < 80; i++) {
+      update(s, 0.05);
+      drawHallsMotion(ctx, s, i * 0.05, i % 2 === 0, i % 3 === 0, i % 5 === 0);
+      drawHallsOver(ctx, s, i * 0.05, i % 2 === 0);
+    }
+    assert.deepEqual(bad, []);
+  } finally { delete MAPS.hallen; }
+});
+
+test('Versunkene Hallen: Zeiger ist über einem Turm durchscheinend', () => {
+  assert.equal(pointerAlpha([], 470, 148), HALLS_MOTION.pointer.alpha);
+  assert.equal(pointerAlpha([{ col: 10, row: 3 }], 470, 148), HALLS_MOTION.pointer.covered);
 });

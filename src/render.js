@@ -1,5 +1,5 @@
 // Zeichnet den Spielzustand auf ein Canvas. Keine Spiel-Logik hier!
-import { COAST_GREY, GREY_GRAVEL, GREY_PIT, COLS, ROWS, TILE, WIDTH, HEIGHT, FRAME_MARGIN, VIEW_WIDTH, VIEW_HEIGHT, TOWER_TYPES, MAPS, maxWavesFor, PAINTED_STYLE, ABILITIES, RANGE_STYLE, COVERAGE_PREVIEW, PIRATE_MOTION, RING_MENU, TUTORIAL, SELECT_RING, WATER_STYLE, LAVA_STYLE, ENEMY_STYLE, NM_ENEMY_STYLE, TUNNEL_STYLE, TOWER_HINT } from './config.js';
+import { HALLS_GREY, COAST_GREY, GREY_GRAVEL, GREY_PIT, COLS, ROWS, TILE, WIDTH, HEIGHT, FRAME_MARGIN, VIEW_WIDTH, VIEW_HEIGHT, TOWER_TYPES, MAPS, maxWavesFor, PAINTED_STYLE, ABILITIES, RANGE_STYLE, COVERAGE_PREVIEW, PIRATE_MOTION, RING_MENU, TUTORIAL, SELECT_RING, WATER_STYLE, LAVA_STYLE, ENEMY_STYLE, NM_ENEMY_STYLE, TUNNEL_STYLE, TOWER_HINT } from './config.js';
 import { towerHintTile } from './hud.js';
 import { towerStats, coveredPathTiles, enemyPath, tunnelExitWarnings, inBoatWater, buildRange } from './game.js';
 import { shd } from './draw-utils.js';
@@ -27,6 +27,7 @@ import { drawIceMotion } from './painted-ice.js';
 import { drawVolcanoMotion } from './painted-volcano.js';
 import { drawCaravanMotion } from './painted-caravan.js';
 import { drawGiantsMotion } from './painted-giants.js';
+import { drawHallsMotion, drawHallsOver, strokeStretch } from './painted-hallen.js';
 import { drawCoastMotion, setCoastGhost, trackBoats, drawLandedBoats, drawBoatUnder, trackSplashes, drawSplashes } from './painted-coast.js';
 import { rasterizeScene, drawPirateMotion, drawShark, sharkLeaps, sceneFor } from './painted-pirates.js';
 
@@ -233,6 +234,7 @@ export function drawSideMotion(ctx, state, ui) {
   if (MAPS[state.mapId]?.theme?.painted?.scene === 'volcano' && painted?.status === 'ready') drawVolcanoMotion(ctx, now() / 1000, !!(ui && ui.reducedMotion), look === 'nightmare', !!ui?.compactMotion); // Vulkan neu: Lava-Fließen, Brücke, Drache, Funken im Rand
   if (MAPS[state.mapId]?.theme?.painted?.scene === 'caravan' && painted?.status === 'ready') drawCaravanMotion(ctx, now() / 1000, !!(ui && ui.reducedMotion), !!ui?.compactMotion, motionExt); // Karawanenrast: Lichtkreise, Figuren, Sandtreiben im Rand
   if (MAPS[state.mapId]?.theme?.painted?.scene === 'giants' && painted?.status === 'ready') drawGiantsMotion(ctx, now() / 1000, !!(ui && ui.reducedMotion), !!ui?.compactMotion, motionExt); // Straße der Riesen: Figuren, Goldstaub, Sandtreiben im Rand
+  if (MAPS[state.mapId]?.theme?.painted?.scene === 'hallen' && painted?.status === 'ready') drawHallsMotion(ctx, state, now() / 1000, !!(ui && ui.reducedMotion), !!ui?.compactMotion, true); // Versunkene Hallen: Nebel, Funken im Rand
   if (MAPS[state.mapId]?.theme?.painted?.scene === 'xmas' && painted?.status === 'ready') drawXmasMotion(ctx, now() / 1000, !!(ui && ui.reducedMotion)); // B-303b: Lichter, Nebel und Schnee im Rand
   return true;
 }
@@ -352,6 +354,7 @@ export function render(ctx, state, ui) {
   const nmStyle = nmEnemyStyle(state.mapId, nightOn(state, ui));
   const wailGlow = nmStyle && Object.hasOwn(NM_ENEMY_STYLE, nmStyle) ? NM_ENEMY_STYLE[nmStyle].eye : ENEMY_STYLE.wail.glow;
   for (const e of state.enemies) if (e.type === 'wail' && !e.hidden) drawWailCharge(ctx, e, state.time, wailGlow);
+  if (!(state.bowls && painted?.status === 'ready')) drawBowls(ctx, state); // B-398: grauer Bau, solange die Szene lädt
   drawGraveMounds(ctx, state, reduced, nmEnemyStyle(state.mapId, nightOn(state, ui))); // B-213: Grabhügel über dem Weg
   drawBossEntry(ctx);
   // Explosionen und Rauch unter den Figuren, damit sie keine Figur verdecken (B-068)
@@ -373,6 +376,7 @@ export function render(ctx, state, ui) {
   drawParticles(ctx);
   for (const fx of state.effects) drawEffectOver(ctx, fx, reduced, wailGlow);
   for (const t of state.towers) if (t.petrified) drawStoneLabel(ctx, t, state.time, reduced); // Akt III, über Figuren und Strahl
+  if (painted?.status === 'ready' && MAPS[state.mapId]?.theme?.painted?.scene === 'hallen') drawHallsOver(ctx, state, now() / 1000, reduced); // Perlen, Bereit-Ring, Zeiger
   drawMasterOver(ctx, state, reduced); // Gewitter, Aufstieg, Treffer-Sterne, Zielstrahl, Marken
   if (ui?.towerHint) drawTowerHint(ctx, state, ui); // B-313: über allem, nur Zeichnung (blockiert nichts)
   if (shaking) ctx.restore();
@@ -402,7 +406,9 @@ function drawGround(ctx, state, reduced = false, compact = false) {
     if (!reduced && state.lava?.size && !MAPS[state.mapId]?.theme?.painted?.scene) drawLavaGlow(ctx, glowSpotsFor(state), (typeof performance !== 'undefined' ? performance.now() : 0) / 1000);
   } else {
     const fill = loadingFill(state.mapId, paintedStatus(state.mapId));
-    if (fill) { ctx.fillStyle = fill; ctx.fillRect(-FRAME_MARGIN, -FRAME_MARGIN, VIEW_WIDTH, VIEW_HEIGHT); } else drawGroundPlain(ctx, state);
+    if (fill) { ctx.fillStyle = fill; ctx.fillRect(-FRAME_MARGIN, -FRAME_MARGIN, VIEW_WIDTH, VIEW_HEIGHT); }
+    else if (MAPS[state.mapId]?.bowls) drawHallsGrey(ctx, state); // B-398
+    else drawGroundPlain(ctx, state);
   }
   if (painted?.sprites) drawMantaMotion(ctx, painted.sprites, now() / 1000, reduced); // Manta Bay: Meer, Palmen, Fahnen
   if (MAPS[state.mapId]?.theme?.painted?.scene === 'coast') { if (painted) drawCoastMotion(ctx, now() / 1000, reduced); else drawCoastGrey(ctx, state); } // B-298: Szene mit Figuren, solange sie lädt grauer Rückfall
@@ -413,6 +419,7 @@ function drawGround(ctx, state, reduced = false, compact = false) {
   if (MAPS[state.mapId]?.theme?.painted?.scene === 'volcano' && painted) drawVolcanoMotion(ctx, now() / 1000, reduced, paintLook === 'nightmare', compact); // Vulkan neu: Lava-Fließen, Brücke und Figuren über der Szene
   if (MAPS[state.mapId]?.theme?.painted?.scene === 'caravan' && painted) drawCaravanMotion(ctx, now() / 1000, reduced, compact); // Karawanenrast: Lichtkreise und Figuren über der Szene
   if (MAPS[state.mapId]?.theme?.painted?.scene === 'giants' && painted) drawGiantsMotion(ctx, now() / 1000, reduced, compact); // Straße der Riesen: Figuren, Goldstaub, Sandtreiben
+  if (MAPS[state.mapId]?.theme?.painted?.scene === 'hallen' && painted) drawHallsMotion(ctx, state, now() / 1000, reduced, compact); // Versunkene Hallen: Wächter, Nebel, Guss
   if (MAPS[state.mapId]?.theme?.painted?.scene === 'xmas' && painted) drawXmasMotion(ctx, now() / 1000, reduced); // B-303b: Lichter, Nebel, Schnee über der Szene
   if (MAPS[state.mapId]?.theme?.painted?.scene === 'pirates') drawPirateMotion(ctx, now() / 1000, reduced, sharkBiteOf(state), paintLook); // B-289: Hai, Strudel, Kringel (B-333: Akt II mit Nachtfähre und Figuren)
 }
@@ -476,6 +483,82 @@ function drawCoastGrey(ctx, state) {
     ctx.fillRect(gc * TILE, gr * TILE, t, TILE);
     label('Tor', (gc + 0.5) * TILE + t / 2, (gr + 0.5) * TILE);
   }
+  ctx.restore();
+}
+
+// B-398: grauer Weg der Versunkenen Hallen: Land, Lagune, Stege, Sperrflächen, je Steg ein Strich in der Farbe seiner Schale
+function drawHallsGrey(ctx, state) {
+  const G = HALLS_GREY;
+  ctx.save();
+  ctx.fillStyle = G.land;
+  ctx.fillRect(0, 0, WIDTH, HEIGHT);
+  for (const [set, color] of [[state.water, G.water], [state.blocked, G.path], [state.obstacles, G.obstacle]]) {
+    ctx.fillStyle = color;
+    for (const k of set) {
+      const [c, r] = k.split(',').map(Number);
+      ctx.fillRect(c * TILE, r * TILE, TILE, TILE);
+    }
+  }
+  ctx.lineWidth = G.stripe * TILE;
+  ctx.globalAlpha = G.stripeAlpha;
+  state.bowls?.forEach((b, i) => {
+    ctx.strokeStyle = MAPS[state.mapId].bowls[i].color;
+    strokeStretch(ctx, state.paths[b.lane], b.from, b.to);
+  });
+  ctx.restore();
+}
+
+// B-398: Figuren mit Schale (grauer Bau, Ladebild): Füllstand, Name, Zeiger auf den eigenen Steg; beim Guss der Schwall
+export function drawBowls(ctx, state) {
+  if (!state.bowls) return;
+  const G = HALLS_GREY;
+  ctx.save();
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  state.bowls.forEach((b, i) => {
+    const def = MAPS[state.mapId].bowls[i];
+    const [c, r] = def.tile, [w, h] = def.size;
+    const x = c * TILE, y = r * TILE, cx = x + (w * TILE) / 2;
+    const below = def.aim[1] > r; // Steg liegt unter der Figur
+    const lip = below ? y + h * TILE : y;
+    const aim = { x: (def.aim[0] + 0.5) * TILE, y: (def.aim[1] + 0.5) * TILE };
+    const ready = b.charge >= 1;
+    // Zeiger von der Schale zum Steg; beim Guss ein breiter Strahl
+    ctx.strokeStyle = b.pour ? G.water : def.color;
+    ctx.lineWidth = (b.pour ? G.waveWidth : G.stripe) * TILE;
+    ctx.beginPath();
+    ctx.moveTo(cx, lip);
+    ctx.lineTo(aim.x, aim.y);
+    if (!b.pour) {
+      const back = below ? -TILE / 3 : TILE / 3;
+      ctx.moveTo(aim.x - TILE / 3, aim.y + back);
+      ctx.lineTo(aim.x, aim.y);
+      ctx.lineTo(aim.x + TILE / 3, aim.y + back);
+    }
+    ctx.stroke();
+    if (b.pour) {
+      ctx.strokeStyle = G.water;
+      ctx.lineWidth = G.waveWidth * TILE;
+      strokeStretch(ctx, state.paths[b.lane], b.pour.front, Math.min(b.to, b.pour.front + G.tail * TILE));
+    }
+    ctx.fillStyle = G.stone;
+    ctx.fillRect(x, y, w * TILE, h * TILE);
+    // Becken: füllt sich von unten
+    const pad = TILE * 0.2, bw = w * TILE - 2 * pad, bh = h * TILE - 2 * pad;
+    ctx.fillStyle = G.empty;
+    ctx.fillRect(x + pad, y + pad, bw, bh);
+    ctx.fillStyle = G.water;
+    ctx.fillRect(x + pad, y + pad + bh * (1 - b.charge), bw, bh * b.charge);
+    ctx.strokeStyle = ready ? def.color : G.ink;
+    ctx.lineWidth = ready ? 5 : 2;
+    ctx.strokeRect(x + 2, y + 2, w * TILE - 4, h * TILE - 4);
+    ctx.font = `${Math.round(G.font * TILE)}px "Lilita One", sans-serif`;
+    ctx.fillStyle = ready ? G.ready : G.land;
+    ctx.fillText(def.name, cx, y + h * TILE * 0.36);
+    ctx.fillText(ready ? 'Antippen!' : `${Math.floor(b.charge * 100)} %`, cx, y + h * TILE * 0.66);
+  });
   ctx.restore();
 }
 

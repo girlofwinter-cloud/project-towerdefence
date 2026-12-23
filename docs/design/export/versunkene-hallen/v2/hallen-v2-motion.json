@@ -1,0 +1,329 @@
+{
+ "_info": "Versunkene Hallen V2 'Die Mondwache', Runde 2. Zeiten s, Strecken Rahmen-px (Kachel 40, Feld ab 50,50; Canvas = minus 50), Winkel Grad. Figuren figures/*.svg, Plaetze hallen-v2-positions.json.",
+ "reducedMotion": "alle Figuren stehen: Nebel, Runen (Deckkraft 0.6), Geist, Augen in Grundstellung; Funken, Glanz, fall, irrfunke, ring aus; Guss = 0.4 s stehendes Stegwasser ohne Kippen und Spiegelbruch",
+ "waechter": {
+  "wippenDyPx": [
+   0,
+   2
+  ],
+  "periodeS": 4.2,
+  "phasenVersatzS": 2.1,
+  "teile": "Kopf, Arme, Schale, Schalenwasser gemeinsam; Perlen stehen",
+  "malreihenfolge": {
+   "oben": [
+    "kopf",
+    "arme",
+    "schale",
+    "schale-wasser",
+    "schale-vorn"
+   ],
+   "unten": [
+    "arme",
+    "kopf",
+    "schale",
+    "schale-wasser",
+    "schale-vorn"
+   ],
+   "beimGuss": [
+    "kopf/arme wie oben",
+    "schale-*-kipp",
+    "guss-*"
+   ]
+  }
+ },
+ "ladung": {
+  "schalenwasser": "Figur schale-wasser bei (470, schalenY + (9-8c)*0.9), scale (0.45+0.55c)*0.9, c = charge; bei c 0 nicht zeichnen",
+  "schalenwasserWellenDyPx": 1,
+  "perlen": "Perle i (0..4) leuchtet ab charge >= (i+1)/5, sonst perle-aus",
+  "perlenEbene": "NACH den Tuermen (wie V1-Fuellsteine), damit der Stand lesbar bleibt",
+  "bereitRing": {
+   "figur": "ring",
+   "um": "Schalenmitte (470,84) und (470,548), Ebene nach den Tuermen",
+   "scale": [
+    1.6,
+    2.4
+   ],
+   "deckkraft": [
+    0.9,
+    0
+   ],
+   "periodeS": 1.4
+  }
+ },
+ "zeiger": {
+  "nur": "charge = 1 und kein Guss",
+  "dyPxRichtungSteg": [
+   0,
+   7
+  ],
+  "periodeS": 0.9,
+  "phasenVersatzS": 0.15,
+  "ebene": "ueber den Tuermen, Deckkraft 0.9"
+ },
+ "guss": {
+  "_info": "t ab Antippen. Logik: pour.front laeuft in BOWL.duration (1 s) linear vom Treffpunkt (to) zur Gabelung (from), rund 24 Kacheln.",
+  "kippen": {
+   "hinS": 0.14,
+   "haltenS": 0.7,
+   "zurueckS": 0.35,
+   "figuren": "schale-*-kipp ersetzt schale, wasser, vorn; dabei Arme dy +3 (oben) / -3 (unten)"
+  },
+  "strahl": {
+   "figuren": [
+    "guss-oben",
+    "guss-unten"
+   ],
+   "ort": {
+    "oben": [
+     470,
+     122
+    ],
+    "unten": [
+     470,
+     523
+    ]
+   },
+   "ziel": {
+    "oben": [
+     470,
+     230
+    ],
+    "unten": [
+     470,
+     430
+    ]
+   },
+   "wachsenS": 0.12,
+   "haltenBisS": 0.75,
+   "abreissenBisS": 1.0,
+   "wachsen": "scaleY 0..1 ab Ursprung",
+   "abreissen": "Ursprung wandert zum Ziel (ctx.clip), Deckkraft 1..0",
+   "fliessen": {
+    "striche": "2 helle Linien im Strahl, dash [14,12]",
+    "tempoPxProS": 260
+   },
+   "aufprall": "Schaumkreise am Ziel pulsen scale 0.85..1.15, Periode 0.18"
+  },
+  "stegwasser": {
+   "wo": "state.paths[lane] von pour.front bis bowl.to (ganzes Stueck hinter der Front, nicht nur ein Schweif)",
+   "schichten": [
+    [
+     "#1b5a6b",
+     29,
+     0.9
+    ],
+    [
+     "#2fc3bb",
+     25,
+     0.93
+    ],
+    [
+     "#8ff0dc",
+     11,
+     0.85
+    ]
+   ],
+   "glanz": {
+    "farbe": "#ffffff",
+    "breite": 2.4,
+    "dash": [
+     14,
+     20
+    ],
+    "tempoPxProS": 120,
+    "richtung": "von der Einschlagstelle weg (Ost: zum Treffpunkt, West: hinter der Front her)"
+   },
+   "aufbau": "0..0.12 s: Strahl trifft die Stegmitte (aim), Wasser schiesst als duenner Film (Breite 11, nur helle Schicht) nach Osten bis zum Treffpunkt; dort beginnt die Spuel-Front (= pour.front, in diesem Moment bei ca. 3 Kacheln vom Treffpunkt) und laeuft nach Westen, durch die Einschlagstelle (t = 0.46 s) bis zur Gabelung (t = 1.0 s). Der Strahl speist bis 0.75 s.",
+   "nachS": 1.8,
+   "nach": "ganzes Stueck Gabelung..Treffpunkt bleibt nass, Deckkraft 1..0, Breite 25..12"
+  },
+  "kamm": {
+   "figur": "schwall",
+   "ort": "pour.front",
+   "drehung": "Tangente, +x = Laufrichtung zur Gabelung",
+   "scaleY": [
+    1,
+    0.85
+   ],
+   "periodeS": 0.18,
+   "spritzer": "je erfasstem Gegner 6 Tropfen 3 px (wie V1)"
+  }
+ },
+ "spiegel": {
+  "figur": "spiegel",
+  "zeichnen": "in 7 waagrechten Streifen (je 12 px, y 286..370), je Streifen dx = A*sin(t*2pi/P + i*0.9)",
+  "ruhe": {
+   "A": 0.8,
+   "P": 3.2
+  },
+  "bruch": {
+   "A": 9,
+   "P": 0.45,
+   "abklingenS": 1.8
+  },
+  "schimmer": {
+   "figur": "schimmer",
+   "dxPx": [
+    -10,
+    10
+   ],
+   "periodeS": 3.5
+  }
+ },
+ "laternen": {
+  "figur": "flamme",
+  "scale": [
+   1,
+   1.15
+  ],
+  "periodeS": 0.6,
+  "phasenVersatzS": 0.17
+ },
+ "feuer": {
+  "scaleY": [
+   1,
+   1.16
+  ],
+  "scaleX": [
+   1,
+   0.92
+  ],
+  "periodeS": 0.5,
+  "pivot": "Fuss"
+ },
+ "irrfunke": {
+  "radiusXPx": 14,
+  "radiusYPx": 8,
+  "periodeS": 7,
+  "deckkraft": [
+   0.3,
+   1,
+   0.3
+  ]
+ },
+ "glanz": {
+  "periodeS": 2.8,
+  "sichtbarAnteil": 0.3,
+  "scale": [
+   0.4,
+   1.1
+  ]
+ },
+ "fall": {
+  "figur": "fall",
+  "dyPx": [
+   0,
+   40
+  ],
+  "periodeS": 0.8,
+  "deckkraft": [
+   0,
+   0.9,
+   0
+  ]
+ },
+ "ring": {
+  "scale": [
+   0.7,
+   1.5
+  ],
+  "deckkraft": [
+   0.7,
+   0
+  ],
+  "periodeS": 3,
+  "phasenVersatzS": 0.5,
+  "hinweis": "Ringe an Waechtern, Wasserfaellen, Schlaefer"
+ },
+ "nebel": {
+  "figuren": [
+   "nebel-a",
+   "nebel-b",
+   "nebel-c"
+  ],
+  "ebene": "ueber Szene und Waechtern, UNTER Stegwasser, Tuermen und Gegnern",
+  "dxPx": [
+   -36,
+   36
+  ],
+  "dyPx": [
+   -3,
+   3
+  ],
+  "periodeS": [
+   16,
+   22,
+   13
+  ],
+  "deckkraft": [
+   0.6,
+   1
+  ],
+  "atemS": 7,
+  "phasenVersatzS": 1.7,
+  "regel": "nur Plaetze aus positions.nebel (Wasser und Rand), nie ueber Weg oder Bauplaetzen",
+  "compact": "nur die ersten 9",
+  "herkunft": "Muster nebel-band (Weihnachtsdorf, XMAS_MOTION; Wiese drawCurseFog: treiben und atmen)"
+ },
+ "funken": {
+  "figuren": [
+   "funke-gold",
+   "funke-tuerkis"
+  ],
+  "quellen": "positions.funken (Lotuslichter, Becken, Schalen, Feuer, Schlaefer)",
+  "jeQuelle": 3,
+  "steigenPx": 58,
+  "wackelnPx": 9,
+  "lebenS": 3.4,
+  "scale": [
+   1.15,
+   0.55
+  ],
+  "deckkraft": [
+   0,
+   1,
+   0
+  ],
+  "compact": "jeQuelle 1",
+  "herkunft": "Muster goldstaub (Strasse der Riesen) und glut-funke (Vulkan neu)"
+ },
+ "runen": {
+  "figuren": [
+   "rune-1..6"
+  ],
+  "deckkraft": [
+   0.15,
+   0.85
+  ],
+  "periodeS": 4.5,
+  "phasenVersatzS": 0.6,
+  "ebene": "Boden (unter Stegwasser, Tuermen, Gegnern)",
+  "beimGuss": "alle 1.2 s lang Deckkraft 1"
+ },
+ "geist": {
+  "figur": "geist-thron",
+  "deckkraft": [
+   0.35,
+   1
+  ],
+  "dyPx": [
+   0,
+   -3
+  ],
+  "periodeS": 3.2
+ },
+ "schlaefer": {
+  "figur": "schlaefer-augen",
+  "periodeS": 14,
+  "sichtbarS": 2.4,
+  "deckkraft": [
+   0,
+   1,
+   0
+  ]
+ },
+ "augen": {
+  "regel": "kopf-*-wach nur bei charge = 1",
+  "aufweckenS": 0.25
+ }
+}

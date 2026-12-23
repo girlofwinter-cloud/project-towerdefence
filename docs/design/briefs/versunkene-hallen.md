@@ -20,7 +20,7 @@ Unter dem Wasser liegen die Hallen der Götter (Chionea). Die Lagune spiegelt st
 - Bleibt: Stil "Gemalt und warm", Spielfeld 20x14, freies Raster mit ca. 150 Bauplätzen, Handy quer, keine Vignette.
 
 ## Details
-- Schalen: Antippen; die Figur neigt die Schale, ein Schwall läuft über "ihren" Steg und spült Gegner ein Stück zurück, Bosse nur wenig. Kein Gold.
+- Schalen: Antippen; die Figur neigt die Schale, ein Schwall läuft über "ihren" Steg und spült Gegner ein Stück zurück, Bosse nur wenig. Dazu minimaler Schaden (5 % des vollen Lebens, Bosse anteilig; tötet nie; Mensch 23.12.). Kein Gold.
 - Aufladen: jede Schale einzeln über Zeit (etwa eine Welle), Füllstand sichtbar.
 - Riesenelement: die beiden Steinfiguren mit den Schalen; dazu Säulen und Giebel wie auf der Insel.
 - Spiegelbild: nur Optik; beim Schwall zerbricht es kurz in Wellen und setzt sich wieder zusammen.
@@ -37,3 +37,6 @@ Unter dem Wasser liegen die Hallen der Götter (Chionea). Die Lagune spiegelt st
 
 ## Nächster Schritt
 Grauer Weg durch den developer, Freigabe durch den Menschen, dann `/design` mit zwei Varianten. Einbau zuerst nur auf dem Testserver.
+
+## Design gewählt (Mensch 23.12.)
+Gilt vor "Richtung" oben: Variante 2 "Die Mondwache" (`docs/design/export/versunkene-hallen/v2/`), Nacht und mystisch statt heller Tag, Wächter halten die Schalen in Steinhänden, Wasser fließt zum Steg und flutet ihn sichtbar, Nebel, Funken und Leuchten. Mensch: "passt so implementieren", Einbau in neuer Sitzung, nur Testserver.

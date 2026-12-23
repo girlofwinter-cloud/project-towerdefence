@@ -1,7 +1,7 @@
 // Spiel-Logik: kompletter Zustand + update(). Kein DOM, kein Canvas -> in Node testbar.
 import {
   TILE, COLS, ROWS, START_GOLD, START_LIVES, maxWavesFor, SELL_RATIO, MAX_LEVEL, MAX_SUBSTEP, TARGET_MODES,
-  MAPS, DEFAULT_MAP_ID, LANE_ASYNC, BOAT_CANNON_BONUS, TOWER_TYPES, ABILITIES, WIDTH, HEIGHT, ENEMY_TYPES, LAVA, FX_STYLE, AUTO_WAVE_DELAY, earlyStartBonus, PLAIN_BOSS_WAVES, FORMATION, TUTORIAL, waveFor, hordeSupply, waveBonus, hpScale, nightmareHpFactor, lightHpFactor, meteorDamage, isBoss, CURSES, CASTER_BOSSES,
+  MAPS, BOWL, DEFAULT_MAP_ID, LANE_ASYNC, BOAT_CANNON_BONUS, TOWER_TYPES, ABILITIES, WIDTH, HEIGHT, ENEMY_TYPES, LAVA, FX_STYLE, AUTO_WAVE_DELAY, earlyStartBonus, PLAIN_BOSS_WAVES, FORMATION, TUTORIAL, waveFor, hordeSupply, waveBonus, hpScale, nightmareHpFactor, lightHpFactor, meteorDamage, isBoss, CURSES, CASTER_BOSSES,
 } from './config.js';
 import { buildPath, pointAt, pathTiles, distanceAt, visiblePathTiles, tunnelSpans } from './path.js';
 import { TUNNEL } from './config.js'; // B-282: Tunnel (Bergwerk)
@@ -136,6 +136,15 @@ export function createGame({ mapId, mode, seed, curse: cursed, ...overrides } = 
   if (!overrides.tunnels) {
     state.tunnels = overrides.path || overrides.paths ? []
       : [tunnelSpans(state.path, MAPS[id].tunnels || []), ...extraPaths.map((_, i) => tunnelSpans(state.paths[i + 1], MAPS[id].extraTunnels?.[i] || []))];
+  }
+  // B-398: Götterschalen: from/to als Wegstrecke (px) des eigenen Stegs, zu Beginn voll
+  if (!overrides.bowls && MAPS[id].bowls) {
+    const mid = (n) => (n + 0.5) * TILE;
+    state.bowls = MAPS[id].bowls.map((b) => ({
+      lane: b.lane, charge: 1, pour: null,
+      from: distanceAt(state.paths[b.lane], mid(b.from[0]), mid(b.from[1])),
+      to: distanceAt(state.paths[b.lane], mid(b.to[0]), mid(b.to[1])),
+    }));
   }
   // B-210: Friedhof-Wege hinter den Eingängen anhängen; nur Eingänge bekommen Wellengegner
   if (state.entranceCount == null) state.entranceCount = state.paths.length;
@@ -531,6 +540,56 @@ export function startWave(state) {
   return { ok: true, wave, bonus };
 }
 
+// B-398: Index der Götterschale auf dieser Kachel, sonst -1
+export function bowlAt(state, col, row) {
+  if (!state.bowls) return -1;
+  return MAPS[state.mapId].bowls.findIndex(({ tile: [c, r], size: [w, h] }) => col >= c && col < c + w && row >= r && row < r + h);
+}
+
+// B-398: volle Schale kippen: der Schwall läuft danach über ihren Steg (bowlStep)
+export function pourBowl(state, index) {
+  const bowl = state.bowls?.[index];
+  if (!bowl) return { ok: false, reason: 'Hier ist keine Schale' };
+  if (state.status !== 'playing') return { ok: false, reason: 'Spiel ist vorbei' };
+  if (state.paused) return { ok: false, reason: 'Spiel ist pausiert' };
+  if (bowl.charge < 1) return { ok: false, reason: 'Die Schale füllt sich noch' };
+  bowl.charge = 0;
+  bowl.pour = { t: 0, front: bowl.to, hit: new Set() };
+  return { ok: true };
+}
+
+// B-398: Der Schwall läuft vom Zusammentreffen zurück zur Gabelung und erfasst jeden Gegner des Stegs einmal
+// (Flieger nicht). Ohne Guss füllt sich die Schale, wie die Fähigkeiten nur während einer Welle.
+// B-398: Der Schwall nimmt einen kleinen Anteil des vollen Lebens (Bosse anteilig), tötet aber nie
+function splash(state, e) {
+  if (e.shieldUntil > state.time) return;
+  const dmg = e.maxHp * BOWL.damageShare * (isBoss(e) ? BOWL.bossFactor : 1);
+  e.hp = Math.max(Math.min(e.hp, 1), e.hp - dmg);
+  e.hurtAt = state.time;
+  phaseCheck(state, e);
+}
+
+function bowlStep(state, dt) {
+  for (const bowl of state.bowls || []) {
+    const pour = bowl.pour;
+    if (!pour) {
+      if (state.waveActive) bowl.charge = Math.min(1, bowl.charge + dt / BOWL.recharge);
+      continue;
+    }
+    pour.t += dt;
+    pour.front = bowl.to - (bowl.to - bowl.from) * Math.min(1, pour.t / BOWL.duration);
+    for (const e of state.enemies) {
+      if ((e.lane || 0) !== bowl.lane || pour.hit.has(e.id) || isFlying(e)) continue;
+      if (e.dist <= bowl.from || e.dist > bowl.to || e.dist < pour.front) continue;
+      pour.hit.add(e.id);
+      e.wash = BOWL.push * TILE * (isBoss(e) ? BOWL.bossFactor : 1);
+      e.washFloor = bowl.from;
+      splash(state, e);
+    }
+    if (pour.t >= BOWL.duration) bowl.pour = null;
+  }
+}
+
 // Weg eines neuen Gegners: feste Seite laut MAPS[mapId].lanes (B-099), sonst abwechselnd über alle Wege.
 // Nur abwechselnde Typen zählen den Wechsel weiter, feste Typen stören die Reihenfolge nicht.
 export function laneFor(state, type, count) {
@@ -743,6 +802,7 @@ export function update(state, dt) {
   spawnStep(state, dt);
   graveyardStep(state, dt);
   digStep(state, dt);
+  bowlStep(state, dt); // B-398
   moveEnemies(state, dt);
   if (state.status !== 'playing') return;
   sharkStep(state, dt); // B-289
@@ -935,6 +995,13 @@ function digArrive(state, e, from) {
 
 function moveEnemies(state, dt) {
   for (const e of state.enemies) {
+    if (e.wash > 0) { // B-398: vom Schwall zurückgetragen (auch eingefroren), nie hinter die Gabelung
+      const step = Math.min(e.wash, BOWL.carrySpeed * TILE * dt);
+      e.wash -= step;
+      e.dist = Math.max(e.washFloor, e.dist - step);
+      Object.assign(e, pointAt(enemyPath(state, e), e.dist));
+      continue;
+    }
     if (state.time < (e.frozenUntil || 0)) continue; // eingefroren: keine Bewegung
     if (e.digT != null) continue; // B-213: gräbt, steht still
     if (e.netted && isEmber(e)) continue; // B-257: Glutling im Fangnetz steht still

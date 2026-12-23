@@ -2186,3 +2186,21 @@ npm test 1387 grün, e2e nicht gelaufen. Offen: Spieltest, Tokens `giants-*` in 
 - Tests: keine (kein Code)
 - Entscheidungen/Abweichungen: per /grillme mit dem Menschen; Götterschalen sind eine neue Mechanik (Abweichung von akt-3.md "keine neuen Mechaniken"), Design in zwei Varianten
 - Offen: grauer Weg, Freigabe, Werte im Spieltest
+
+## 2026-12-23 · B-398 · Versunkene Hallen, grauer Weg
+- Ergebnis: fertig, Branch agent/hallen-weg (nicht gepusht, nur Testseite über DRAFT_MAPS)
+- Tests: npm test 1398 grün (kein E2E, kein Balancing)
+- Entscheidungen/Abweichungen: Schwall spült nur den eigenen Steg bis zur Gabelung, Flieger nicht; Schalen laden nur während einer Welle (35 s); Hydra über horde.atLeast
+- Offen: Spieltest (Rückspülweite, Ladezeit, Boss-Anteil), Freigabe vor /design
+
+## 2026-12-23 · B-398 · Design Versunkene Hallen gewählt (orchestrator)
+- Ergebnis: fertig, Branch agent/hallen-weg (grauer Weg, Schalen-Schaden, Design V1 und V2)
+- Tests: npm test 1399 grün (Stand grauer Weg mit Schaden)
+- Entscheidungen/Abweichungen: Mensch wählt V2 "Mondwache" (Nacht statt hellem Tag), Runde 2 mit Händen und Wasserfluss aus V1 und mehr Mystik
+- Offen: Einbau in neuer Sitzung, Leistung der Nebel und Funken am Handy messen, Werte im Spieltest
+
+## 2026-12-23 · B-398 · Versunkene Hallen, gemalte Optik "Mondwache" eingebaut (orchestrator)
+- Ergebnis: fertig auf Branch agent/hallen-weg, nur Testseite, nicht gemergt; Logik und Werte unverändert
+- Tests: npm test 1404, test:e2e 240 grün; 844x390 bei 4-fach gedrosselter CPU 0 bis 1 % Bilder über 20 ms (vorher 7 %, Riesen 0 %)
+- Entscheidungen/Abweichungen: Figuren vorgerendert; Zeiger über Türmen durchscheinend; grauer Bau bleibt als Ladebild
+- Offen: Spieltest; auf dem Handy sind die Wächtergesichter am Feldrand angeschnitten; Test auf echtem Gerät
