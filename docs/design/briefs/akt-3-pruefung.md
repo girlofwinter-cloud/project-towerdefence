@@ -59,7 +59,7 @@ Neue Türme. Skelettkrieger und Zentaur als eigene Gegner mit Fähigkeit bleiben
 "zu einfach". Nur Karawanenrast; ersetzt oben Satyr, Panzerkäfer und die Medusa-Werte.
 - Kein allgemeiner Leben-Aufschlag: die zuerst beschlossenen +10 % sind wieder raus, weil die Gegner sonst stärker wurden.
 - Kein Satyr, nur Hopliten. Kein Panzerkäfer (andere Gegner füllen das Leben auf); "Plünderzug" mit Zentauren und Golems.
-- Medusa (Welle 15 und 20): 2000 Leben, alle 6 s bis zu zwei Türme in 5 Kacheln für 4 s; Phase 2 wie bisher. Ansage beim Erscheinen und Versteinern, "Versteinert!" über dem Turm, dickerer und längerer Strahl.
-- Amazone: 180 Leben, sichtbarer Schild-Kreis, bis der Blitz den Schild bricht.
+- Medusa (Welle 15 und 20): 2500 Leben, alle 6 s bis zu zwei Türme in 5 Kacheln für 4 s; Phase 2 wie bisher. Ansage beim Erscheinen und Versteinern, "Versteinert!" über dem Turm, dickerer und längerer Strahl.
+- Amazone: 225 Leben, sichtbarer Schild-Kreis, bis der Blitz den Schild bricht.
 - Wie Akt I und II: ab Welle 4 Formationen; Zentauren kältefest, Amazonen kältefest und zu 50 % sprengfest (bis der Blitz den Schild bricht). Golem und Minotaurus ohne Resistenz.
 - Musik lauter.

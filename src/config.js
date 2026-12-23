@@ -1003,7 +1003,7 @@ export const MAPS = {
     horde: CARAVAN_HORDE, // B-387 (Werte ungetestet)
     // Besetzung Akt III: diese Typen kommen hier nicht vor, Medusa ersetzt die Nekromantin;
     // looks = Aussehen und Name je Typ (ENEMY_LOOKS), Werte gleich.
-    typeHp: { shielded: 2 }, // Spieltest Mensch 23.12.: Amazonen doppelte Leben, nur beim Spawn (HP-Band unverändert)
+    typeHp: { shielded: 2.5 }, // Spieltest Mensch 23.12.: Amazonen 2,5-fache Leben (225 Basis), nur beim Spawn (HP-Band unverändert)
     refillEnemies: ['beetle'], // kommen nicht; anders als excludeEnemies bleibt ihr Leben im HP-Band, andere füllen auf
     excludeEnemies: ['healer', 'mage', 'wisp', 'wail', 'skeleton', 'necro', 'digger'],
     bossSwap: { necro: 'medusa' },
@@ -1415,7 +1415,7 @@ export const ENEMY_TYPES = {
   // Medusa (Akt III, Spieltest Mensch 23.12.): alle petrifyInterval s versteinert sie bis zu petrifyCount freie Türme
   //   (die nächsten) im Umkreis petrifyRadius (Kacheln) für petrifyDuration s; phase2 wie bei der Nekromantin
   //   (einmal, unverwundbar shieldDuration s).
-  medusa: { name: 'Medusa', hp: 2000, speed: 0.6, reward: 75, leak: 6, radius: 18, color: '#5fae2f', boss: true,
+  medusa: { name: 'Medusa', hp: 2500, speed: 0.6, reward: 75, leak: 6, radius: 18, color: '#5fae2f', boss: true,
     petrifyInterval: 6, petrifyCount: 2, petrifyRadius: 5, petrifyDuration: 4,
     phase2: { at: 0.5, petrifyInterval: 5, shieldDuration: 2 } },
   skeleton: { name: 'Skelett', hp: 18, speed: 0.9, reward: 1, leak: 1, radius: 10, color: '#e6e0cf' },

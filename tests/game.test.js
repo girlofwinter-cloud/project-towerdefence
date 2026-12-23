@@ -5660,12 +5660,12 @@ describe('Karawanenrast: neue Besetzung', () => {
 });
 
 describe('Karawanenrast nach Spieltest', () => {
-  test('Grundleben ohne Aufschlag, Amazonen doppelt, keine Käfer, andere Karten unverändert', () => {
+  test('Grundleben ohne Aufschlag, Amazonen 2,5-fach, keine Käfer, andere Karten unverändert', () => {
     const car = createGame({ mapId: 'caravan' }), meadow = createGame({ mapId: 'meadow' });
     const ratio = (type, w) => spawnEnemy(car, type, w).maxHp / (ENEMY_TYPES[type].hp * hpScale(w) * lightHpFactor(w, type));
     assert.ok(Math.abs(ratio('tank', 10) - 1) < 0.01);
     assert.ok(Math.abs(ratio('medusa', 15) - 1) < 0.01);
-    assert.ok(Math.abs(ratio('shielded', 10) - 2) < 0.01);
+    assert.ok(Math.abs(ratio('shielded', 10) - 2.5) < 0.01);
     assert.equal(ENEMY_TYPES.shielded.hp, 90);
     assert.equal(spawnEnemy(meadow, 'shielded', 1).maxHp, Math.round(90 * (MAPS.meadow.normalEnemyHp ?? 1)));
     assert.equal(createGame({ mapId: 'ice' }).modifiers.enemyHp, 1);
