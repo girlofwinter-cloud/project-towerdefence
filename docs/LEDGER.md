@@ -2172,3 +2172,11 @@ npm test 1387 grün, e2e nicht gelaufen. Offen: Spieltest, Tokens `giants-*` in 
 
 ### 23.12. Straße der Riesen: mehr Kopfgeld (orchestrator)
 - Spieltest des Menschen: etwas zu schwer. `MAPS.giants` Kopfgeld x1,2 auf x1,4, Startgold und Wellen unverändert. Spieltest offen.
+
+### 23.12. Spieltest-Werte Akt III (PR #549)
+- Straße der Riesen: Kopfgeld x1,4 statt x1,2. Medusa 2200 statt 2500 Leben (überall).
+- Unit-Tests und CI grün, Merge auf Wunsch des Menschen; Spieltest läuft weiter.
+
+### 23.12. Straße der Riesen: mehr Sand, leichter Nebel (orchestrator)
+- Körner 176 auf 244 je 900 px, Verlauf reicht bis x 1000 statt 750; 30 Sandnebel-Schwaden (nur Desktop, ohne reduced motion), schwächer als Karawanenrast.
+- Optik-Test in `tests/giants-optik.test.js` auf die neue Sandgrenze angepasst.

@@ -1223,13 +1223,16 @@ export const GIANTS_MOTION = {
   wiegen: { deg: 1.4, period: 5 }, // Zypressen
   // Goldstaub: speed [x, y] px/s, area [x, y, Breite, Höhe]
   dust: { n: 18, radius: [2, 3], color: '#fff0b0', speed: [-7, 3], life: 9, alpha: 0.75, area: [-340, -10, 1580, 680] },
-  // leises Sandtreiben (Nachtrag Runde 2): wie CARAVAN_MOTION.sand, ohne Sturm; fade [voll bis x, null ab x]
+  // Sandnebel (Mensch 23.12.): wie CARAVAN_MOTION.haze, aber weniger und blasser, ohne Schleier und Sturm;
+  // n Schwaden über area [x, Breite] samt Seitenzonen, breathe = Periode des Auf- und Abblendens in s
+  mist: { n: 30, radius: [140, 260], flat: 0.45, speed: 12, breathe: 9, alpha: 0.27, color: '255, 242, 216', area: [-700, 2300] },
+  // Sandtreiben (Nachtrag Runde 2, Mensch 23.12. etwas mehr): wie CARAVAN_MOTION.sand, ohne Sturm; fade [voll bis x, null ab x]
   sand: {
-    dir: -30, gust: 9, fade: [150, 750],
+    dir: -30, gust: 9, fade: [300, 1000],
     layers: [
-      { n: 100, size: [1.0, 1.6], speed: 22, alpha: 0.48, wobble: 4, color: '#fff0c8' },
-      { n: 56, size: [1.4, 2.2], speed: 40, alpha: 0.55, wobble: 5, color: '#b8692f' },
-      { n: 20, size: [2.0, 2.8], speed: 62, alpha: 0.48, wobble: 7, color: '#e8843d' },
+      { n: 140, size: [1.0, 1.6], speed: 22, alpha: 0.48, wobble: 4, color: '#fff0c8' },
+      { n: 76, size: [1.4, 2.2], speed: 40, alpha: 0.55, wobble: 5, color: '#b8692f' },
+      { n: 28, size: [2.0, 2.8], speed: 62, alpha: 0.48, wobble: 7, color: '#e8843d' },
     ],
   },
 };
