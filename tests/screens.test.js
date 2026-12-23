@@ -881,6 +881,7 @@ test('Menümusik: erst nach Akt I und II läuft auf Home der Titel der Alten Wel
   assert.equal(menuView(progress, { night: true }), 'nightmare');
   assert.equal(menuView(progress, { old: true }), 'alte-welt');
   for (const { map } of nightmareRoute()) recordResult(progress, { mapId: map, status: 'won', wave: maxWavesFor(map, 'nightmare'), lives: 5, mode: 'nightmare' });
-  assert.equal(menuView(progress), 'alte-welt');
-  assert.equal(menuView(progress, { night: true }), 'alte-welt');
+  assert.equal(menuView(progress), 'normal');
+  assert.equal(menuView(progress, { night: true }), 'normal');
+  assert.equal(menuView(progress, { old: true }), 'alte-welt');
 });

@@ -241,10 +241,11 @@ export function worldPlaceHtml(place, box, { current = false, picked = false } =
     + `${locked ? `<span class="wp-lockbox" style="top:${Math.max(2, box.anchorY - 13).toFixed(1)}px">${WORLD_ICONS.lock}</span>` : ''}</button>`;
 }
 
-// Menümusik-Ansicht: ist die Alte Welt echt erreicht (Akt I und II geschafft, "alles offen" zählt nicht),
-// läuft auf dem ganzen Startbildschirm ihr Titel
+// Menümusik-Ansicht: die Insel der Alten Welt hat ihren Titel. Ist sie echt erreicht (Akt I und II geschafft,
+// "alles offen" zählt nicht), läuft sonst überall die normale Menümusik (Mensch 23.12.)
 export function menuView(progress, { old = false, night = false } = {}) {
-  if (old || oldWorldReached(progress, false)) return 'alte-welt';
+  if (old) return 'alte-welt';
+  if (oldWorldReached(progress, false)) return 'normal';
   return night ? 'nightmare' : 'normal';
 }
 

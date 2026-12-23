@@ -3365,7 +3365,12 @@ export const SOUND = {
     eventMap: 'xmas',
     // Auf der Insel "Die Alte Welt" läuft schon der Titel dieser Karte.
     oldWorldMap: 'caravan',
-    menuTrack: { file: 'music-bards-tale', gain: 2.16 }, // Weltkarten-Menü auf Wunsch 6 dB lauter.
+    // Startbildschirm: diese Titel laufen nacheinander (Mensch 23.12., gut 10 Minuten). gain gleicht auf
+    // RMS 0,192 von The Bard's Tale an (dort 6 dB angehoben).
+    menuTrack: { file: 'music-bards-tale', gain: 2.16, then: [
+      { file: 'music-harvest-season', gain: 0.93 }, // RMS 0,208
+      { file: 'music-exploration', gain: 3.3 },     // RMS 0,058 (leise Aufnahme)
+    ] },
     // B-187: eigener Titel je Karte im Albtraum-Modus (Vorrang vor dem Kartentitel). Format wie byMap;
     // file: null = kein eigener Albtraum-Titel -> Kartentitel, dann Rückfall file. gain wie bei byMap.
     nightmare: {
