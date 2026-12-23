@@ -8,7 +8,7 @@ import { HALLS_SCENE } from '../src/scenes/hallen-scene.js';
 
 import { recoilOffset } from '../src/tower-fx.js';
 
-import { FIGURE_STYLE, TOWER_TYPES, TILE, COLS, ROWS, MAPS, DRAFT_MAPS, HALLS_MOTION } from '../src/config.js';
+import { FIGURE_STYLE, TOWER_TYPES, TILE, COLS, ROWS, MAPS, HALLS_MOTION } from '../src/config.js';
 
 import { liveParticles, SHAKE_MAX } from '../src/fx-system.js';
 import { mockCtx, freeTileNearPath, withoutRandom, minBuildMs } from './helpers.js';
@@ -1604,8 +1604,9 @@ function logCtx() {
 const withEnemies = (mapId, mode) => {
   const s = createGame({ mapId, mode });
   s.gold = 99999;
-  buildTower(s, 'arrow', 0, 0);
-  buildTower(s, 'cannon', COLS - 1, ROWS - 1);
+  // Ecken können Wasser sein (Versunkene Hallen): dann ein freier Platz am Weg
+  if (!buildTower(s, 'arrow', 0, 0).ok) buildTower(s, 'arrow', ...freeTileNearPath(s));
+  if (!buildTower(s, 'cannon', COLS - 1, ROWS - 1).ok) buildTower(s, 'cannon', ...freeTileNearPath(s));
   for (const type of ['grunt', 'runner', 'tank', 'grunt', 'runner', 'tank']) spawnEnemy(s, type, 5);
   s.enemies.forEach((e, i) => { e.dist += i * 20; });
   return s;
@@ -3262,9 +3263,8 @@ test('Versunkene Hallen: beim Guss ist am Ende der ganze Steg nass, danach trock
 });
 
 test('Versunkene Hallen: Bewegung zeichnet Guss und Nachlauf ohne Fehler, auch reduced, compact und im Rand', () => {
-  MAPS.hallen = DRAFT_MAPS.hallen;
-  try {
-    const s = createGame({ mapId: 'hallen', seed: 1 });
+  const s = createGame({ mapId: 'hallen', seed: 1 });
+  {
     const bad = [];
     const ctx = new Proxy({}, {
       get: (t, k) => t[k] ?? ((...a) => { if (a.some((v) => Number.isNaN(v))) bad.push(k); return { addColorStop() {} }; }),
@@ -3277,7 +3277,7 @@ test('Versunkene Hallen: Bewegung zeichnet Guss und Nachlauf ohne Fehler, auch r
       drawHallsOver(ctx, s, i * 0.05, i % 2 === 0);
     }
     assert.deepEqual(bad, []);
-  } finally { delete MAPS.hallen; }
+  }
 });
 
 test('Versunkene Hallen: Zeiger ist über einem Turm durchscheinend', () => {

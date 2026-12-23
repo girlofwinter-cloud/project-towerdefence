@@ -1,16 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { MAPS, DRAFT_MAPS, BOWL, COLS, ROWS, TILE, waveFor } from '../src/config.js';
+import { MAPS, BOWL, COLS, ROWS, TILE, waveFor } from '../src/config.js';
 import { createGame, canBuild, spawnEnemy, update, bowlAt, pourBowl } from '../src/game.js';
 import { drawBowls } from '../src/render.js';
 
-// Entwurfskarte nur für die Dauer des Tests anhängen (wie die Testseite)
-function withHalls(fn) {
-  return () => {
-    MAPS.hallen = DRAFT_MAPS.hallen;
-    try { fn(createGame({ mapId: 'hallen', seed: 1 })); } finally { delete MAPS.hallen; }
-  };
-}
+const withHalls = (fn) => () => fn(createGame({ mapId: 'hallen', seed: 1 }));
 // stehender Gegner auf Weg lane an Strecke at (Anteil des Stegs)
 function put(s, type, lane, at = 0.6) {
   const b = s.bowls[lane];
@@ -21,10 +15,8 @@ function put(s, type, lane, at = 0.6) {
 }
 const run = (s, seconds) => { for (let t = 0; t < seconds; t += 0.02) update(s, 0.02); };
 
-test('Versunkene Hallen: nur Entwurf, ein Eingang, ein Ausgang, genug Bauplätze, Hydra dabei', () => {
-  assert.equal(MAPS.hallen, undefined);
-  withHalls((s) => {
-    const def = DRAFT_MAPS.hallen;
+test('Versunkene Hallen: ein Eingang, ein Ausgang, genug Bauplätze, Hydra dabei', withHalls((s) => {
+    const def = MAPS.hallen;
     const ways = [def.waypoints, ...def.extraPaths];
     for (const way of ways) assert.ok(way.every((p, i, a) => i === 0 || p[0] === a[i - 1][0] || p[1] === a[i - 1][1]));
     assert.equal(new Set(ways.map((w) => String(w[0]))).size, 1);
@@ -36,8 +28,7 @@ test('Versunkene Hallen: nur Entwurf, ein Eingang, ein Ausgang, genug Bauplätze
     const seen = new Set();
     for (let wave = 1; wave <= 20; wave++) for (const e of waveFor(wave, 'hallen', {}, 1)) seen.add(e.type);
     assert.ok(seen.has('hydra'));
-  })();
-});
+}));
 
 test('Schalen: Kacheln treffen ihre Schale, zu Beginn voll', withHalls((s) => {
   assert.equal(bowlAt(s, 10, 0), 0);

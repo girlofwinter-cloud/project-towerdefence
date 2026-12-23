@@ -43,7 +43,7 @@ test('B-382: Nebel und Entdeckt nutzen den gleichen Zähler, der Testblick schal
   assert.equal(discovered.seals[1].fog, false);
   assert.equal(discovered.seals[1].open, false);
   assert.deepEqual(fog.seals.map(({ wins }) => wins), [
-    { sum: 1, max: main.length }, { sum: 0, max: 2 }, // Alte Welt: Karawanenrast und Straße der Riesen
+    { sum: 1, max: main.length }, { sum: 0, max: 3 }, // Alte Welt: Karawanenrast, Straße der Riesen, Versunkene Hallen
   ]);
   assert.deepEqual(discovered.seals.map(({ wins }) => wins), fog.seals.map(({ wins }) => wins));
   assert.deepEqual(discovered.target, fog.target);
@@ -115,8 +115,8 @@ test('Karte der Welten: freigeschaltete Orte der Alten Welt verlieren ihre Wolke
   const locked = worldsView(sanitizeProgress({}), { preview: true }).oldWorld;
   assert.deepEqual(locked, { open: ['karawanenrast'], clouds: [] });
   const open = worldsView(sanitizeProgress({}), { allOpen: true }).oldWorld;
-  assert.deepEqual(open.open, ['karawanenrast', 'riesenstrasse']);
-  assert.deepEqual(open.clouds, OLD_WORLD_ISLAND.playable.riesenstrasse.clouds);
+  assert.deepEqual(open.open, ['karawanenrast', 'riesenstrasse', 'hallen']);
+  assert.deepEqual(open.clouds, [...OLD_WORLD_ISLAND.playable.riesenstrasse.clouds, ...OLD_WORLD_ISLAND.playable.hallen.clouds]);
   const names = oldWorldLabels([['Straße der Riesen'], ['Orakel']], open.open).map(([name]) => name);
   assert.deepEqual(names, ['Straße der Riesen']);
 });

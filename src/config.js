@@ -489,10 +489,21 @@ const GIANTS_HORDE = {
   ],
 };
 
-// Versunkene Hallen (B-398, grauer Weg): Wellen der Straße der Riesen, dazu kommt die Hydra
+// Versunkene Hallen (Akt III, B-398): Chioneas Prüfung, die Hydra im Mittelpunkt (Werte ungetestet, Spieltest des Menschen).
+// Aufbau wie die Straße der Riesen; wo dort Talos steht, stehen hier etwa anderthalb- bis zweimal so viele Hydras.
 const HALLS_HORDE = {
-  ...GIANTS_HORDE,
-  normal: { ...GIANTS_HORDE.normal, atLeast: { ...GIANTS_HORDE.normal.atLeast, hydra: 2 } },
+  focus: 'hydra',
+  formation: ['rearguard', 'swarm', 'squads'],
+  traits: CARAVAN_HORDE.traits,
+  normal: { ...CARAVAN_HORDE.normal, atLeast: { ...CARAVAN_HORDE.normal.atLeast, hydra: 4 } },
+  pool: [
+    { home: 7, name: 'Uferläufer', icon: 'runner', tip: 'Zentauren spüren keinen Frost: Blitz und Pfeile.', factors: { grunt: 0.2, runner: 2, tank: 0.5 }, atLeast: { runner: 32, hydra: 4 }, fill: ['runner', 'tank'], trim: ['grunt', 'tank'] },
+    { home: 11, name: 'Stierflut', icon: 'minotaur', tip: 'Minotauren stürmen getroffen los: Frost bremst.', factors: { grunt: 0.2, runner: 0.2, tank: 0.5 }, atLeast: { minotaur: 22, hydra: 5 }, fill: ['minotaur'], trim: ['grunt', 'runner', 'tank'] },
+    { home: 14, name: 'Schlangenbrut', icon: 'hydra', tip: 'Gift stoppt die Heilung der Hydra.', factors: { grunt: 0.1, runner: 0.2, tank: 0.3 }, atLeast: { hydra: 18 }, fill: ['hydra'], trim: ['grunt', 'runner', 'tank'] },
+    { home: 18, name: 'Lagunenmarsch', icon: 'hydra', tip: 'Gift gegen Hydras, Scharfschützen gegen Golems.', factors: { grunt: 0.1, runner: 0.2, tank: 0.8 }, atLeast: { hydra: 11, tank: 6, talos: 2 }, fill: ['hydra', 'tank'], trim: ['grunt', 'runner'] },
+    { home: 11, name: 'Hallenwache', icon: 'shielded', tip: TIP.hardShields, factors: { grunt: 0.2, runner: 0.25, tank: 0.5, shielded: 9.4 }, atLeast: { shielded: 24, hydra: 5 }, fill: ['tank', 'runner', 'grunt'], trim: ['grunt', 'runner', 'tank'] },
+    { home: 11, name: 'Nachtschwingen', icon: 'bat', tip: TIP.flyers, factors: { grunt: 0.2, runner: 0.25, bat: 5 }, atLeast: { bat: 30, hydra: 4 }, fill: ['bat', 'tank'], trim: ['grunt', 'runner'] },
+  ],
 };
 
 // Zwergenmine "Trollstollen": Trolle
@@ -1106,11 +1117,7 @@ MAPS.giants = {
   // Spieltest des Menschen 23.12.: zu wenig Geld und etwas zu schwer, darum zweimal mehr Kopfgeld; Startgold bleibt wie überall
   modifiers: { rewardFactor: 1.4 },
 };
-// Probestrecken zum Spielen: nur die Testseite hängt sie an MAPS (kein Menü, keine Weltkarte, kein Fortschritt). Zurzeit leer:
-// Karawanenrast und Straße der Riesen sind live (MAPS.caravan, MAPS.giants, Orte der Alten Welt).
-// B-398 Versunkene Hallen (Akt III, Karte 3, grauer Weg): Brief docs/design/briefs/versunkene-hallen.md
-// B-386 Karawanenrast (Akt III, grauer Weg): Weg aus docs/design/nacht/2026-12-20/karawanenrast/weg.json. Hindernisse: Oase (9..11,11..12),
-// Karawanenlager, Felsbogen, Obelisk und statt des Sphinxkopfes eine Steinhand (Handfläche unten, Finger nach oben, Daumen rechts).
+// B-398 Akt III, Karte 3 (Brief docs/design/briefs/versunkene-hallen.md): zwei Stege, zwei kippbare Götterschalen.
 const HALLS_LAGOON = [[0, 0], [1, 0], [2, 0], [0, 1], [1, 1], [0, 12], [1, 12], [0, 13], [1, 13], [2, 13],
   ...[17, 18, 19].flatMap((c) => [0, 1, 2, 11, 12, 13].map((r) => [c, r])),
   ...[6, 7, 8, 9, 10, 11].flatMap((c) => [[c, 6], [c, 7]])];
@@ -1120,29 +1127,30 @@ const HALLS_BOWLS = [
   { name: 'Obere Schale', lane: 0, tile: [9, 0], size: [3, 2], from: [3, 6], to: [15, 6], aim: [10, 4], color: '#f2c14e' },
   { name: 'Untere Schale', lane: 1, tile: [9, 12], size: [3, 2], from: [3, 6], to: [15, 6], aim: [10, 9], color: '#c9562f' },
 ];
-export const DRAFT_MAPS = {
-  hallen: {
-    name: 'Versunkene Hallen',
-    waypoints: [[-1, 6], [3, 6], [3, 2], [8, 2], [8, 4], [12, 4], [12, 2], [15, 2], [15, 6], [20, 6]],
-    extraPaths: [[[-1, 6], [3, 6], [3, 11], [8, 11], [8, 9], [12, 9], [12, 11], [15, 11], [15, 6], [20, 6]]],
-    alternateLanes: true, // gemeinsamer Eingang: die Horde teilt sich abwechselnd
-    bowls: HALLS_BOWLS,
-    water: HALLS_LAGOON,
-    obstacles: [
-      ...HALLS_BOWLS.flatMap(({ tile: [c, r], size: [w, h] }) => Array.from({ length: w * h }, (_, i) => [c + (i % w), r + Math.floor(i / w)])),
-      [18, 4], [19, 4], [18, 5], [19, 5], [18, 7], [19, 7], [18, 8], [19, 8], // Tempeltreppe mit Säulen
-    ],
-    obstacleReason: 'Hier stehen die Götterfiguren oder die Tempeltreppe',
-    flagTiles: [],
-    world: 'alte-welt',
-    noNightmare: true,
-    ...Object.fromEntries(['typeHp', 'refillEnemies', 'excludeEnemies', 'bossSwap', 'looks', 'words'].map((k) => [k, MAPS.caravan[k]])),
-    horde: HALLS_HORDE,
-    modifiers: { rewardFactor: 1.4 }, // wie Straße der Riesen
-    // gemalte Szene src/scenes/hallen-scene.js, Wächter, Guss und Mystik src/painted-hallen.js; keine Burg, keine Wellenfahne
-    theme: { painted: { scene: 'hallen', noCastle: true, noFlag: true } },
-  },
+MAPS.hallen = {
+  name: 'Versunkene Hallen',
+  waypoints: [[-1, 6], [3, 6], [3, 2], [8, 2], [8, 4], [12, 4], [12, 2], [15, 2], [15, 6], [20, 6]],
+  extraPaths: [[[-1, 6], [3, 6], [3, 11], [8, 11], [8, 9], [12, 9], [12, 11], [15, 11], [15, 6], [20, 6]]],
+  alternateLanes: true, // gemeinsamer Eingang: die Horde teilt sich abwechselnd
+  bowls: HALLS_BOWLS,
+  water: HALLS_LAGOON,
+  obstacles: [
+    ...HALLS_BOWLS.flatMap(({ tile: [c, r], size: [w, h] }) => Array.from({ length: w * h }, (_, i) => [c + (i % w), r + Math.floor(i / w)])),
+    [18, 4], [19, 4], [18, 5], [19, 5], [18, 7], [19, 7], [18, 8], [19, 8], // Tempeltreppe mit Säulen
+  ],
+  obstacleReason: 'Hier stehen die Götterfiguren oder das Gebäude mit der Tempeltreppe',
+  flagTiles: [],
+  world: 'alte-welt',
+  noNightmare: true,
+  ...Object.fromEntries(['typeHp', 'refillEnemies', 'excludeEnemies', 'bossSwap', 'looks', 'words'].map((k) => [k, MAPS.caravan[k]])),
+  horde: HALLS_HORDE,
+  modifiers: { rewardFactor: 1.4 }, // wie Straße der Riesen
+  // gemalte Szene src/scenes/hallen-scene.js, Wächter, Guss und Mystik src/painted-hallen.js; keine Burg, keine Wellenfahne
+  theme: { painted: { scene: 'hallen', noCastle: true, noFlag: true } },
 };
+// Probestrecken zum Spielen: nur die Testseite hängt sie an MAPS (kein Menü, keine Weltkarte, kein Fortschritt). Zurzeit leer:
+// Karawanenrast, Straße der Riesen und Versunkene Hallen sind live (Orte der Alten Welt).
+export const DRAFT_MAPS = {};
 // Götterschalen (B-398, ungetestet: Spieltest des Menschen). push = Rückspülweite (Kacheln), bossFactor = Anteil davon bei
 // Bossen, recharge = Ladezeit je Schale (s Spielzeit, nur während einer Welle), duration = Lauf des Schwalls über den Steg (s),
 // carrySpeed = Tempo, mit dem ein erfasster Gegner zurückgetragen wird (Kacheln/s)
@@ -2465,7 +2473,7 @@ export const WORLD_LEVELS = { views: ['insel', 'welten'], defaultView: 'insel', 
 export const OLD_WORLD_ISLAND = {
   id: 'alte-welt',
   first: 'karawanenrast',
-  maps: { karawanenrast: 'caravan', riesenstrasse: 'giants' }, // Ort auf der Insel -> Karte in MAPS, in Reihenfolge der Route
+  maps: { karawanenrast: 'caravan', riesenstrasse: 'giants', hallen: 'hallen' }, // Ort auf der Insel -> Karte in MAPS, in Reihenfolge der Route
   plaque: {
     widths: { karawanenrast: 188, riesenstrasse: 221, hallen: 238, runenhain: 148, orakel: 111, goetterberg: 161 },
     compactBelow: 1000, height: 38, compactHeight: 54, compactWidth: 1.39,
@@ -2480,6 +2488,7 @@ export const OLD_WORLD_ISLAND = {
     karawanenrast: { at: [4, -118], ring: [4, -130], flag: [-88, -112] }, // Steinhand
     // clouds = Wolkenbänke aus insel-nebel.svg (Reihenfolge im Bild), die über der Statue liegen und beim Freischalten weichen
     riesenstrasse: { at: [194, -128], ring: [194, -140], flag: [44, -76], clouds: [11, 12, 14, 15, 16, 17, 18, 19, 20] }, // Straße zwischen den Riesenfüßen
+    hallen: { at: [0, -128], ring: [0, -140], flag: [-130, -40], clouds: [10, 13, 21] }, // Tempelgiebel in der Lagune
   },
   // Die Anfangswolken lassen den Berg frei. Für den gesperrten Götterberg
   // wird eine bestehende Wolkenbank über seiner Ortsminiatur platziert.
@@ -2489,6 +2498,7 @@ export const OLD_WORLD_ISLAND = {
 export const OLD_WORLD_ROUTE = [
   { map: 'caravan', type: 'route', at: [0, 0], patch: [118, 56], scale: 1 },
   { map: 'giants', type: 'route', at: [0, 0], patch: [118, 56], scale: 1 },
+  { map: 'hallen', type: 'route', at: [0, 0], patch: [118, 56], scale: 1 },
 ];
 // B-395: Aufbruch in die Alte Welt. Koordinaten wie WORLDS_ATLAS.viewBox; view = Ausschnitt, der immer ganz zu sehen ist.
 // route: Weg vom Vulkan zur Küste, Seeweg nördlich um die „?“-Insel, Landweg zur Karawanenrast. keel = Wasserlinie im Schiffsbild (Anteil).
@@ -3557,6 +3567,7 @@ export const SOUND = {
       xmas:    { file: 'music-xmas', gain: 1.4 }, // B-303b: Wintery Loop (OpenGameArt, CC0, Mensch 08.12.), RMS 0,144 (0,21 / 0,144 = 1,46, abgerundet wie Ring)
       caravan: { file: 'music-akt3', gain: 1.1 }, // Akt III: Ancient greek inspired folk (Mensch 22.12.), RMS 0,192; x1,1 wie Küstenwache (Mensch 23.12.: zu leise)
       giants:  { file: 'music-akt3', gain: 1.1 }, // wie die Karawanenrast
+      hallen:  { file: 'music-akt3', gain: 1.1 },
       mine:    { file: 'music-mine', gain: 1 }, // King's Feast (Mensch 05.12.), RMS 0,187; +3,5 dB (Mensch: zu leise)
     },
     // Im Weihnachtsfenster dient der Event-Titel im normalen Menü als Rückfall.

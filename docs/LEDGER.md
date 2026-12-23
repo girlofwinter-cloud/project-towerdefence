@@ -2204,3 +2204,9 @@ npm test 1387 grün, e2e nicht gelaufen. Offen: Spieltest, Tokens `giants-*` in 
 - Tests: npm test 1404, test:e2e 240 grün; 844x390 bei 4-fach gedrosselter CPU 0 bis 1 % Bilder über 20 ms (vorher 7 %, Riesen 0 %)
 - Entscheidungen/Abweichungen: Figuren vorgerendert; Zeiger über Türmen durchscheinend; grauer Bau bleibt als Ladebild
 - Offen: Spieltest; auf dem Handy sind die Wächtergesichter am Feldrand angeschnitten; Test auf echtem Gerät
+
+## 2026-12-23 · B-398 · Versunkene Hallen live (orchestrator)
+- Ergebnis: PR offen auf agent/hallen-live (Weltkarte, Story, Beschreibung, Musik, eigene Wellen "Hydra")
+- Tests: npm test 1406, test:e2e 240 grün; Leben je Spiel 100,1 % der Straße der Riesen (gerechnet, kein Spieltest)
+- Abweichungen: Testtabellen um hallen erweitert (Hindernisse, Wellen-Schwerpunkte, Orte, Ziel-Ausnahme Tempeltreppe)
+- Offen: Ja des Menschen zu den neuen Wellen, dann Merge; Spieltest
