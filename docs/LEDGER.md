@@ -2151,3 +2151,6 @@ Dazu rund ein Viertel weniger Amazonen in ihrer Sonderwelle (Welle 14: 40 → 30
 - Neu: Hydra (heilt sich, Gift stoppt das), Harpyie (fliegt), Talos (Ferse: Rüstung weg, schneller), Zerberus (je verlorenem Kopf schneller); nur Aussehen: Satyr, Heilpriesterin, Orakel-Priester. Alle mit Figur, Alva-Text und Bucheintrag.
 - Werte ungetestet. Noch auf keiner Karte; Testseite hat "Gegner rufen". Neuer Test `tests/game-akt3.test.js`, keine alten Tests geändert.
 - Offen: Spieltest und Merge durch den Menschen; Besetzung, Formations-Rang (`HORDE.rank`) und Karten-Aussehen kommen mit den nächsten Akt-III-Karten.
+
+## 23.12.2026 · B-398 · Straße der Riesen, grauer Weg (orchestrator)
+- `DRAFT_MAPS.giants`, nur /test.html: Weg zwischen den beiden Statuenfüßen, 191 Bauplätze. Ohne Balancing; npm test grün, kein e2e. Freigabe des Wegs offen.

@@ -1058,6 +1058,23 @@ export const MAPS = {
 // B-386 Karawanenrast (Akt III, grauer Weg): Weg aus docs/design/nacht/2026-12-20/karawanenrast/weg.json. Hindernisse: Oase (9..11,11..12),
 // Karawanenlager, Felsbogen, Obelisk und statt des Sphinxkopfes eine Steinhand (Handfläche unten, Finger nach oben, Daumen rechts).
 export const DRAFT_MAPS = {
+  // Akt III, Karte 2 (Brief akt-3.md): grauer Weg zwischen den Füßen einer Riesenstatue
+  giants: {
+    name: 'Straße der Riesen (grau)',
+    waypoints: [[-1, 3], [4, 3], [4, 11], [9, 11], [9, 6], [15, 6], [15, 2], [18, 2], [18, 11], [20, 11]],
+    obstacles: [
+      [11, 3], [12, 3], [13, 3], [11, 4], [12, 4], [13, 4], [11, 5], [12, 5], [13, 5], // oberer Statuenfuß
+      [11, 7], [12, 7], [13, 7], [11, 8], [12, 8], [13, 8], [11, 9], [12, 9], [13, 9], // unterer Statuenfuß
+      [0, 7], [1, 7], [2, 7], [0, 8], [1, 8], [2, 8], [0, 9], [1, 9], [2, 9], // gestürzter Steinkopf
+      [6, 1], [7, 1], [8, 1], [6, 2], [7, 2], [8, 2], // umgestürzte Säule
+      [6, 7], [7, 7], [6, 8], [7, 8], // Riesenschild
+      [16, 6], [16, 7], [16, 8], [16, 9], // zerbrochenes Schwert
+      [1, 12], [2, 12], // Lager der Reisenden
+    ],
+    obstacleReason: 'Hier liegen die Trümmer der Riesen (Statue, Steinkopf, Säule, Schild, Schwert)',
+    world: 'alte-welt',
+    noNightmare: true,
+  },
 };
 // B-282: Tunnel. warnTime = Sekunden vor dem Austritt, ab denen der Ausgang den Gegner ankündigt (tunnelExitWarnings).
 export const TUNNEL = { warnTime: 0.6 };
