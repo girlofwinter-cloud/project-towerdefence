@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
-import { MAPS, SITE_STATES, WORLD_ROUTE, WORLDS_ATLAS, maxWavesFor } from '../src/config.js';
+import { MAPS, OLD_WORLD_ISLAND, SITE_STATES, WORLD_ROUTE, WORLDS_ATLAS, maxWavesFor } from '../src/config.js';
 import { nightmareRoute, sanitizeProgress } from '../src/progress.js';
 import { createWorldState } from '../src/screens.js';
 import { parseFigure } from '../src/svg-figure.js';
@@ -109,4 +109,14 @@ test('B-382: Kartenwahl bleibt nach allen Siegen erreichbar', () => {
 test('Karte der Welten: nur aufgedeckte Orte der Alten Welt tragen ihren Namen', () => {
   const { akt3 } = JSON.parse(readFileSync(new URL('welt2-motion.json', assets), 'utf8'));
   assert.deepEqual(oldWorldLabels(akt3.labels).map(([name]) => name), ['Karawanenrast']);
+});
+
+test('Karte der Welten: freigeschaltete Orte der Alten Welt verlieren ihre Wolken wie auf der Insel', () => {
+  const locked = worldsView(sanitizeProgress({}), { preview: true }).oldWorld;
+  assert.deepEqual(locked, { open: ['karawanenrast'], clouds: [] });
+  const open = worldsView(sanitizeProgress({}), { allOpen: true }).oldWorld;
+  assert.deepEqual(open.open, ['karawanenrast', 'riesenstrasse']);
+  assert.deepEqual(open.clouds, OLD_WORLD_ISLAND.playable.riesenstrasse.clouds);
+  const names = oldWorldLabels([['Straße der Riesen'], ['Orakel']], open.open).map(([name]) => name);
+  assert.deepEqual(names, ['Straße der Riesen']);
 });

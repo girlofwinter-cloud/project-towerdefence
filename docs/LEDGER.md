@@ -2161,3 +2161,7 @@ npm test 1387 grün, e2e nicht gelaufen. Offen: Spieltest, Tokens `giants-*` in 
 
 ## 23.12. Straße der Riesen live auf der Insel (developer)
 `MAPS.giants`, zweiter Ort der Alten Welt nach Sieg auf der Karawanenrast; Wolken über der Statue weichen; Story-Tafeln, Musik; Karawanenrast-Texte ohne Schatten. Neue Szene (76 Hindernisse), eigene Sonderwellen mit Talos, Hermion spricht die Anfangs-Tafeln; veraltete Tests auf den Stand gebracht (Mensch: ja).
+
+### 23.12. Karte der Welten: Wolken wie auf der Insel
+- Die Weltkarte blendet die Wolken freigeschalteter Orte der Alten Welt aus, zeigt deren Namen und deckt wie die Insel den Götterberg ab.
+- Geprüft: npm test, e2e voyage/screens, Screenshots Insel gegen Weltkarte.

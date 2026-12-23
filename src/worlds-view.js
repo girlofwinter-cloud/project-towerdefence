@@ -40,7 +40,11 @@ export function worldsView(progress, { act = 1, allOpen = false, preview = false
   const target = campaignTarget(progress, { allOpen, worlds });
   const marked = target.world === home.id && target.act === presented.act
     ? presented.places.find(({ id }) => id === target.map) : null;
+  // Alte Welt: gleicher Freischalt-Stand wie auf der Insel, damit dieselben Wolken weichen
+  const openSites = oldWorldSites(Object.keys(OLD_WORLD_ISLAND.maps).map((id) => ({ id })),
+    worldView(progress, { allOpen, route: oldWorld.route }).places).filter((site) => !site.clouded).map(({ id }) => id);
   return {
+    oldWorld: { open: openSites, clouds: openSites.flatMap((id) => OLD_WORLD_ISLAND.playable[id].clouds ?? []) },
     night: presented.act === 2, discovered, target,
     seals: worlds.map((world) => ({
       ...world,
@@ -65,8 +69,8 @@ export function oldWorldSites(places, states = []) {
 }
 
 // Auf der Karte der Welten tragen nur aufgedeckte Orte der Alten Welt ihren Namen, die übrigen liegen noch unter Wolken.
-export function oldWorldLabels(labels) {
-  const revealed = new Set(Object.values(OLD_WORLD_ISLAND.maps).map((map) => MAPS[map].name));
+export function oldWorldLabels(labels, open = [OLD_WORLD_ISLAND.first]) {
+  const revealed = new Set(open.map((id) => MAPS[OLD_WORLD_ISLAND.maps[id]].name));
   return labels.filter(([name]) => revealed.has(name));
 }
 
