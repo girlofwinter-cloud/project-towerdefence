@@ -1445,6 +1445,14 @@ export const ENEMY_TYPES = {
   medusa: { name: 'Medusa', hp: 2500, speed: 0.6, reward: 75, leak: 6, radius: 18, color: '#5fae2f', boss: true,
     petrifyInterval: 6, petrifyCount: 2, petrifyRadius: 5, petrifyDuration: 4,
     phase2: { at: 0.5, petrifyInterval: 5, shieldDuration: 2 } },
+  // Akt III, Sagenwesen der späteren Karten (B-396, Werte ungetestet).
+  // Hydra: heilt sich selbst (selfHealPerSec = Anteil der maxHp je Sekunde), Gift unterbindet das.
+  hydra: { name: 'Hydra', hp: 320, speed: 0.8, reward: 12, leak: 2, radius: 15, color: '#1f9e8e', selfHealPerSec: 0.02 },
+  harpy: { name: 'Harpyie', hp: 45, speed: 1.6, reward: 6, leak: 1, radius: 10, color: '#d9663a', flying: true },
+  // Talos: fällt er auf heel.at der maxHp, platzt die Ferse: Rüstung weg, Tempo mal heel.speedFactor.
+  talos: { name: 'Talos', hp: 600, speed: 0.6, reward: 16, leak: 2, radius: 15, color: '#c98a3a', armor: 0.4, heel: { at: 0.5, speedFactor: 1.6 } },
+  // Zerberus: je Drittel Leben ein Kopf; headSpeed = Tempo-Faktor nach verbliebenen Köpfen.
+  cerberus: { name: 'Zerberus', hp: 240, speed: 1.0, reward: 12, leak: 2, radius: 14, color: '#7a3b34', headSpeed: { 3: 1, 2: 1.35, 1: 1.8 } },
   skeleton: { name: 'Skelett', hp: 18, speed: 0.9, reward: 1, leak: 1, radius: 10, color: '#e6e0cf' },
   // Glutling (B-170): slowImmune = immun gegen Frost-Slow und Einfrieren (Frost-Schaden wirkt normal);
   //   chillFactor = Anteil der Kälteschock-Verlangsamung, der trotzdem wirkt (0,5 = halbe Wirkung).
@@ -1478,6 +1486,10 @@ export const ENEMY_LOOKS = {
   golem: { name: 'Golem', type: 'tank' },
   amazone: { name: 'Amazone', type: 'shielded' },
   zyklop: { name: 'Zyklop', type: 'boss' },
+  // Noch auf keiner Karte besetzt
+  satyr: { name: 'Satyr', type: 'grunt' },
+  heilpriesterin: { name: 'Heilpriesterin', type: 'healer' },
+  orakel: { name: 'Orakel-Priester', type: 'mage' },
 };
 // Alle Gegner, die man kennen kann (Gegnerbuch, Alva): Typen und Aussehen, je eigener Merker
 export const enemyCatalog = () => ({ ...ENEMY_TYPES, ...ENEMY_LOOKS });
@@ -1491,6 +1503,24 @@ export const AKT3_STYLE = {
     hoplit: { bob: 2, step: 0.6, sway: 3 }, zentaur: { bob: 4, step: 0.34, sway: 3 },
     golem: { bob: 3, step: 1.1, sway: 4 }, amazone: { bob: 2, step: 0.8, sway: 3 }, minotaur: { bob: 2.5, step: 0.8, sway: 3 },
     zyklop: { bob: 3, step: 1.2, sway: 4 }, medusa: { bob: 1.5, step: 1, sway: 3 },
+    satyr: { bob: 4, step: 0.55, sway: 5 }, heilpriesterin: { bob: 2.5, step: 0.8, sway: 3 }, orakel: { bob: 1.5, step: 0.9, sway: 2.5 },
+    hydra: { bob: 0, step: 1.8, sway: 1.5 }, harpy: { bob: 0, step: 1, sway: 0 },
+    talos: { bob: 2, step: 1.4, sway: 3 }, cerberus: { bob: 1.7, step: 0.9, sway: 2.5 },
+  },
+  // Gang im veränderten Zustand (lean = Neigung nach vorn in Grad)
+  talosHeel: { bob: 2.6, step: 0.55, sway: 3, lean: 5 },
+  cerberusHeads: { 2: { bob: 2, step: 0.6, sway: 3, lean: 3 }, 1: { bob: 2.6, step: 0.36, sway: 3.5, lean: 6 } },
+  hydra: { breathe: 1.035, breathPeriod: 1.8, swap: 0.45, pulse: 1.06, pulsePeriod: 0.9 },
+  harpy: { flap: 0.15, height: 24, hover: 4, hoverHz: 1.6, shadowMin: 0.85 },
+  talos: {
+    plug: { scale: 1.18, pivot: [20.5, 91.1], period: 1.2 }, heart: { scale: 1.25, pivot: [46.2, 43.6], period: 0.5 },
+    stream: { alpha: 0.55, scaleX: 1.2, pivot: [18.5, 92.4], period: 0.35 },
+    burst: { life: 0.8, swapAt: 0.1, beamGrow: 0.15, beamFrom: 0.3, beamFade: 0.45, pivot: [19.8, 89.8], partLife: 0.7, spin: 40, shake: 2,
+      parts: { teil1: [-26.4, -15.8], teil2: [-22.4, -14.5], teil3: [22.4, -17.2], teil4: [14.5, -22.4], teil5: [19.8, 9.2] } },
+  },
+  cerberus: {
+    nod: { y: 1.3, period: 1.4, offset: 0.35 }, tail: { angle: 6, pivot: [22.4, 58.1], period: 0.7 }, speedLines: { alpha: 0.35, x: -3.3, period: 0.3 },
+    puff: { size: 52.8, hold: 0.25, life: 0.6, from: 0.6, to: 1.35, rise: 9.2, jerk: 2.6, heads: { 2: [12.5, 33], 1: [61.4, 25.1] } },
   },
   charge: { bob: 3, step: 0.3, sway: 3, windup: 0.25, back: 6 },
   cast: 1.5, // Medusa zeigt so lange das Wirk-Bild
@@ -3182,7 +3212,7 @@ export const SOUND = {
       storm:            { files: ['storm-1', 'storm-2'], gain: 0.8, pitchVar: 0.06 },
       // Tod: kurze Monster-Schreie (OpenGameArt, CC0); enemyRate = Tonhöhe je Gegnertyp (klein/schnell höher)
       death:            { files: ['death-1', 'death-2', 'death-3', 'death-4'], gain: 0.55, pitchVar: 0.08,
-                          enemyRate: { runner: 1.25, grunt: 1.1, minotaur: 0.85, healer: 1.05, mage: 1.0, shielded: 0.95, tank: 0.85, skeleton: 1.35, ember: 1.2, wisp: 1.3, bat: 1.4, beetle: 0.9, wail: 1.15, digger: 0.9 } }, // B-214: wail = Klagegeist
+                          enemyRate: { runner: 1.25, grunt: 1.1, minotaur: 0.85, hydra: 0.8, harpy: 1.35, talos: 0.75, cerberus: 0.95, healer: 1.05, mage: 1.0, shielded: 0.95, tank: 0.85, skeleton: 1.35, ember: 1.2, wisp: 1.3, bat: 1.4, beetle: 0.9, wail: 1.15, digger: 0.9 } }, // B-214: wail = Klagegeist
       // Boss-Tod: langer, tiefer Schrei, zusätzlich tiefer abgespielt (rate = Grund-Tonhöhe)
       boss:             { files: ['boss-1', 'boss-2'], gain: 0.9, pitchVar: 0.03, rate: 0.85 },
       lifeLost:         { files: ['life-lost-1', 'life-lost-2'], gain: 0.8, pitchVar: 0 },

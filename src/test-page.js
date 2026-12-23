@@ -1,8 +1,8 @@
 // Testseite: Werkzeug-Panel für manuelles Testen (Karte, Welle, Gold, Tempo, Spielende).
 // Wird von main.js nur im Testmodus geladen (test.html bzw. index.html?test).
-import { MAPS, DRAFT_MAPS, MAX_WAVES, TEST_TOOLS } from './config.js';
+import { MAPS, DRAFT_MAPS, MAX_WAVES, TEST_TOOLS, enemyCatalog } from './config.js';
 import { setEnemySkin } from './skins.js';
-import { prepareWave, clearEnemies, applyCheats, resetCooldowns, forceEnd, clampWave, waveGold, WORLD_PRESETS, worldPreset } from './test-tools.js';
+import { prepareWave, callEnemy, clearEnemies, applyCheats, resetCooldowns, forceEnd, clampWave, waveGold, WORLD_PRESETS, worldPreset } from './test-tools.js';
 
 // api: { getState, ui, restartOn(mapId), resume(), refresh, showWorld(preset) }
 export function mountTestPanel(api) {
@@ -27,6 +27,10 @@ export function mountTestPanel(api) {
       <span class="tp-speeds" id="tp-speeds">Tempo </span>
     </div>
     <div class="tp-row">
+      <label>Gegner <select id="tp-enemy"></select></label>
+      <button id="tp-call" title="Ruft einen einzelnen Gegner an den Wegstart">Rufen</button>
+    </div>
+    <div class="tp-row">
       <button id="tp-clear">Gegner entfernen</button>
       <button id="tp-cool">Fähigkeiten laden</button>
       <button id="tp-win">Sieg erzwingen</button>
@@ -46,6 +50,7 @@ export function mountTestPanel(api) {
   Object.assign(MAPS, DRAFT_MAPS); // graue Probestrecken nur hier
   for (const [id, def] of Object.entries(MAPS)) mapSel.add(new Option(def.name, id));
   mapSel.value = api.getState().mapId;
+  for (const [key, def] of Object.entries(enemyCatalog())) $('tp-enemy').add(new Option(def.name, key));
 
   for (const s of TEST_TOOLS.speeds) {
     const b = document.createElement('button');
@@ -84,6 +89,7 @@ export function mountTestPanel(api) {
     api.refresh();
   });
   $('tp-jump').addEventListener('click', act((s) => { prepareWave(s, wave()); api.resume(); }));
+  $('tp-call').addEventListener('click', act((s) => { callEnemy(s, $('tp-enemy').value); api.resume(); }));
   $('tp-clear').addEventListener('click', act(clearEnemies));
   $('tp-cool').addEventListener('click', act(resetCooldowns));
   $('tp-win').addEventListener('click', act((s) => forceEnd(s, 'won')));

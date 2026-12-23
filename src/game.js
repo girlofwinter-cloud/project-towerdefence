@@ -750,10 +750,12 @@ export function update(state, dt) {
   poisonStep(state, dt);
   healStep(state);
   regenStep(state, dt);
+  hydraStep(state, dt);
   wardStep(state);
   summonStep(state);
   wailStep(state);
   petrifyStep(state);
+  stageStep(state);
   curseStep(state, dt);
   groundsStep(state, dt);
   towersStep(state, dt);
@@ -794,7 +796,8 @@ function riseAgain(state, { e }, hpShare) {
   const s = spawnEnemy(state, e.type, e.wave, e.lane);
   s.maxHp = e.maxHp;
   s.hp = Math.max(1, Math.round(e.maxHp * hpShare));
-  s.speed = e.charging ? e.speed / ENEMY_TYPES[e.type].chargeFactor : e.speed; // Minotaurus steht ruhig wieder auf
+  // Minotaurus steht ruhig wieder auf, Talos und Zerberus mit ganzer Ferse und allen Köpfen
+  s.speed = e.speed / (e.charging ? ENEMY_TYPES[e.type].chargeFactor : e.boost || 1);
   s.dist = e.dist;
   s.x = e.x;
   s.y = e.y;
@@ -1733,6 +1736,46 @@ function breakArmor(state, enemy, opts = {}) {
   const fresh = !(enemy.armorBrokenUntil > state.time);
   enemy.armorBrokenUntil = state.time + TOWER_TYPES.lightning.special.armorBreak;
   if (fresh) pushBreakFx(state, enemy, ['armor'], opts);
+}
+
+// Akt III: Hydra heilt sich selbst (Gift unterbindet es), Talos' Ferse platzt, Zerberus verliert Köpfe (sie wachsen
+// nicht nach). boost = gesamter Tempo-Faktor aus diesen Zuständen, nur für die Wiederkehr (riseAgain).
+function hydraStep(state, dt) {
+  for (const e of state.enemies) {
+    const rate = ENEMY_TYPES[e.type]?.selfHealPerSec;
+    if (!rate) continue;
+    const hurt = e.hp > 0 && e.hp < e.maxHp;
+    e.mending = hurt && !isPoisoned(state, e);
+    if (e.mending) e.hp = Math.min(e.maxHp, e.hp + e.maxHp * rate * dt);
+    else if (hurt && !(state.time - (e.healBlockedAt ?? -Infinity) < 1)) { // höchstens 1x pro Sekunde
+      e.healBlockedAt = state.time;
+      state.effects.push({ kind: 'healBlocked', x: e.x, y: e.y, enemyId: e.id, ttl: 0.6, max: 0.6 });
+    }
+  }
+}
+function boost(enemy, factor) {
+  enemy.speed *= factor;
+  enemy.boost = (enemy.boost || 1) * factor;
+}
+function stageStep(state) {
+  for (const e of state.enemies) {
+    const def = ENEMY_TYPES[e.type];
+    if (!(e.hp > 0) || !def) continue;
+    if (def.heel && !e.heelBroken && e.hp <= def.heel.at * e.maxHp) {
+      e.heelBroken = true;
+      e.armor = 0;
+      e.stageAt = state.time; // nur Optik
+      boost(e, def.heel.speedFactor);
+    }
+    if (def.headSpeed) {
+      const before = e.heads ?? 3;
+      const heads = Math.max(1, Math.ceil((e.hp / e.maxHp) * 3 - 1e-9));
+      if (heads >= before) continue;
+      e.heads = heads;
+      e.stageAt = state.time;
+      boost(e, def.headSpeed[heads] / def.headSpeed[before]);
+    }
+  }
 }
 
 // Minotaurus: nach dem ersten Treffer (auch von Schild oder Schale geschluckt, Lava, Gift, Netz) dauerhaft schneller

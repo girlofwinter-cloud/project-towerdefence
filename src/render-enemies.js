@@ -5,7 +5,7 @@
 import { ENEMY_TYPES, ENEMY_STYLE, FIGURE_STYLE as S, TILE, ABILITIES, isBoss, NM_ENEMY_STYLE, NM_STYLE_OF_MAP, MASTER_FX, POISON_FX, AKT3_STYLE, CASTER_BOSSES } from './config.js';
 import { skinKey } from './skins.js';
 import { enemyFigure, shellStage, NECRO_VARIANT_P2 } from './figures.js';
-import { drawAkt3Boss, drawShieldRing } from './render-akt3.js';
+import { drawAkt3Boss, drawAkt3Change, drawHarpyShadow, drawShieldRing } from './render-akt3.js';
 import { drawNecroBack, drawNecroSkulls, drawNecroShield, necroGlowOverflow } from './render-necro.js';
 import { drawEliteRing, drawEliteBadge, drawEliteTrait, eliteBadgeSize, eliteGlyph } from './render-elite.js';
 import { drawElements } from './svg-figure.js';
@@ -188,6 +188,10 @@ const hash01 = (a, b) => frac(Math.sin(a * 12.9898 + b * 78.233) * 43758.5453);
 function variantOf(e, type, time, still) {
   if (type === 'minotaur') return e.charging ? 1 : 0; // Akt III: Sturm-Bild
   if (type === 'medusa') return time - (e.castAt ?? -Infinity) < AKT3_STYLE.cast ? 1 : 0; // Akt III: wirkt
+  if (type === 'hydra') return e.mending ? (still ? 1 : Math.floor(time / AKT3_STYLE.hydra.swap) % 2) : 0; // Akt III: heilt
+  if (type === 'harpy') return still || !Number.isFinite(time) ? 0 : Math.floor(Math.abs(time) / AKT3_STYLE.harpy.flap) % 2;
+  if (type === 'talos') return e.heelBroken && !(time - e.stageAt < AKT3_STYLE.talos.burst.swapAt) ? 1 : 0;
+  if (type === 'cerberus') return 3 - (e.heads ?? 3); // verlorene Köpfe
   if (type === 'beetle') return shellStage(e.shell);
   if (type === 'bat' && !still && Number.isFinite(time)) return Math.floor(Math.abs(time) * ENEMY_STYLE.bat.flapHz) % 2;
   if (type === 'necro' && e.phase === 2) return NECRO_VARIANT_P2; // B-180: Phase 2 leuchtet magenta
@@ -216,26 +220,35 @@ export function drawEnemy(ctx, e, time, path, reduced = false, bossBar = false, 
   const s = Math.sin(phase);
   const dpr = dprOf(ctx);
   const c = ENEMY_STYLE[type];
-  const floats = type === 'bat' || type === 'wisp' || type === 'ember' || type === 'wail'; // eigenes Wippen/Lodern statt Gehen
+  const floats = type === 'harpy' || type === 'bat' || type === 'wisp' || type === 'ember' || type === 'wail'; // eigenes Wippen/Lodern statt Gehen
   const wave = (hz) => (still || !Number.isFinite(time) ? 0 : Math.sin(TWO_PI * hz * time + (e.id || 0)));
   // B-214: Klagegeist schwebt hover ± hover Entwurfs-px und hebt sich kurz beim Puls
   // B-257: im Fangnetz (nie Boss) am Boden: Fledermaus und Irrlicht schweben nicht
   const rest = isBoss(e) ? 0 : netRest(e, time);
-  const lift = rest > 0 && (type === 'bat' || type === 'wisp') ? 0
+  const H = AKT3_STYLE.harpy;
+  const lift = rest > 0 && (type === 'bat' || type === 'wisp' || type === 'harpy') ? 0
+    : type === 'harpy' ? H.height + H.hover * wave(H.hoverHz)
     : type === 'bat' || type === 'wisp' ? c.hover * wave(c.hoverHz)
     : type === 'wail' ? c.hover + c.hover * wave(c.hoverHz) + wailPulseLift(e, time, reduced) : 0;
-  const stretch = type === 'ember' && !still ? 1 + c.flameStretch * (0.5 + 0.5 * wave(c.flameHz)) : 1;
+  let stretch = type === 'ember' && !still ? 1 + c.flameStretch * (0.5 + 0.5 * wave(c.flameHz)) : 1;
   let sway = slowed || floats ? 0 : s * S.sway;
   let bob = slowed || floats ? 0 : Math.abs(s) * S.bob;
   // Akt III: eigener Gang je Figur; steht bei Frost und reduzierter Bewegung. Sturm: schnellerer Gang mit Anlauf
   const charging = fig === 'minotaur' && e.charging;
-  const gait = charging ? AKT3_STYLE.charge : AKT3_STYLE.gait[fig];
+  const gait = charging ? AKT3_STYLE.charge
+    : fig === 'talos' && e.heelBroken ? AKT3_STYLE.talosHeel
+    : (fig === 'cerberus' && AKT3_STYLE.cerberusHeads[e.heads]) || AKT3_STYLE.gait[fig];
   const seed = (e.id || 0) * 0.37;
   let back = 0;
   if (gait) {
     const p = Math.PI * (time / gait.step + seed);
     sway = still ? 0 : (Math.sin(p) * gait.sway * Math.PI) / 180;
     bob = still ? 0 : Math.abs(Math.sin(p)) * gait.bob;
+    if (gait.lean) sway += (gait.lean * Math.PI) / 180; // nach vorn geneigt
+    if (fig === 'hydra' && !still) { // atmet; heilend pulst sie als Ganzes
+      const Y = AKT3_STYLE.hydra;
+      stretch = 1 + (Y.breathe - 1) * (0.5 - 0.5 * Math.cos((TWO_PI * time) / Y.breathPeriod + seed));
+    }
     const age = time - (e.chargeAt ?? -Infinity);
     if (charging && !still && age < gait.windup) back = Math.sin((Math.PI * age) / gait.windup) * gait.back * U;
   }
@@ -243,6 +256,15 @@ export function drawEnemy(ctx, e, time, path, reduced = false, bossBar = false, 
   const elite = e.elite && !isBoss(e) ? e.elite : null; // B-179: Bosse tragen nie ein Abzeichen
   if (elite) drawEliteRing(ctx, e, enemyFootY(e), f.w * k, time, still, style ? NM_ENEMY_STYLE[style].eye : null);
   if (type === 'bat') drawBatShadow(ctx, e, flip, lift);
+  if (type === 'harpy') {
+    const g = enemyFigure(fig, false);
+    ctx.save();
+    ctx.translate(e.x, enemyFootY(e));
+    ctx.scale(flip * k, k);
+    ctx.translate(-g.w / 2, -g.h);
+    drawHarpyShadow(ctx, g, time, still);
+    ctx.restore();
+  }
   if (type === 'wisp' && !slowed) drawWispGlow(ctx, e, time, reduced, lift, rest > 0 ? MASTER_FX.net.wispDim : 1);
   const big = f.big ? S[f.big] : 1;
   const doses = poisonDoses(e, time);
@@ -261,7 +283,9 @@ export function drawEnemy(ctx, e, time, path, reduced = false, bossBar = false, 
   ctx.translate(e.x - flip * back, enemyFootY(e));
   ctx.scale(flip, 1);
   ctx.rotate(facingTilt(angle) * S.tilt + sway + (f.shovel ? diggerLean(e, slowed, reduced) * Math.PI / 180 : 0));
-  ctx.scale(k, k * stretch);
+  const Y = AKT3_STYLE.hydra;
+  const pulse = fig === 'hydra' && e.mending && !still ? 1 + (Y.pulse - 1) * (0.5 - 0.5 * Math.cos((TWO_PI * time) / Y.pulsePeriod)) : 1;
+  ctx.scale(k * pulse, k * stretch * pulse);
   ctx.translate(-f.w / 2, -f.h - bob - lift);
   const key = `${fig}:${variant}:${slowed ? 1 : 0}:${style || ''}${skinKey(fig, slowed && fig === 'grunt' && !style ? 'gruntIced' : fig, variant)}:${dpr}`; // B-213: Schaufel nie im Sprite (f.still)
   if (f.live && !still) drawAkt3Boss(ctx, f, fig, time, { bob, sway, seed });
@@ -272,6 +296,7 @@ export function drawEnemy(ctx, e, time, path, reduced = false, bossBar = false, 
     if (sp) drawSprite(ctx, sp);
     else paintFigure(ctx, f);
   }
+  if (!still) drawAkt3Change(ctx, e, fig, time); // Akt III: Kopf verloren, Ferse geplatzt
   if (f.shovel) { // B-213: Schaufel live, Erdklumpen beim Wurf
     drawShovel(ctx, f, diggerShovelAngle(e, s, still, reduced));
     if (!still) drawDigClod(ctx, e);
