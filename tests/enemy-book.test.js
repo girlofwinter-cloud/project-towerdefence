@@ -28,7 +28,7 @@ test('Akt III: Alva erklärt jede neue Figur mit eigenem Merker, auch wenn Akt I
   const { markEnemyEncountered, sanitizeProgress } = await import('../src/progress.js');
   const { MAPS, enemyCatalog, enemyName } = await import('../src/config.js');
   const { ENEMY_TEXTS, ENEMY_BOOK_WEAKNESSES } = await import('../src/texts.js');
-  const neu = ['hoplit', 'satyr', 'zentaur', 'golem', 'amazone', 'minotaur', 'zyklop', 'medusa'];
+  const neu = ['hoplit', 'zentaur', 'golem', 'amazone', 'minotaur', 'zyklop', 'medusa'];
   for (const key of neu) assert.ok(ENEMY_TEXTS[key] && ENEMY_BOOK_WEAKNESSES[key] && enemyName(key), key);
 
   // Akt I vollständig bekannt
@@ -37,7 +37,7 @@ test('Akt III: Alva erklärt jede neue Figur mit eigenem Merker, auch wenn Akt I
   for (const mode of ['normal', 'nightmare']) {
     const state = createGame({ mapId: 'caravan', mode, seed: 1 });
     const talk = openTalk(state, mode === 'normal' ? progress : { maps: {} });
-    assert.deepEqual(talk.pages.slice(0, 2), ['hoplit', 'satyr'], mode);
+    assert.deepEqual(talk.pages.slice(0, 1), ['hoplit'], mode);
     assert.equal(talkLine(talk, 'caravan').text, ENEMY_TEXTS.hoplit);
   }
   const state = createGame({ mapId: 'caravan', seed: 1 });

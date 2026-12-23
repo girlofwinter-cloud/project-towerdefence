@@ -1,13 +1,13 @@
 // Verbindet Spiel-Logik, Rendering und Bedienung (DOM, Maus, Tastatur).
 import { PATH_SVG } from './path-icons.js';
-import { MILESTONES, DAILY_BADGE_NAMES, BADGE_TIERS, NIGHTMARE, BOSS_BAR, TILE, mapText, FRAME_MARGIN, VIEW_WIDTH, VIEW_HEIGHT, PAINTED_STYLE, FIGURE_STYLE, SHOP_CARD, TOWER_TYPES, MAX_WAVES, maxWavesFor, MAPS, SPEED_STEPS, TARGET_MODES, MAX_SUBSTEP, LOW_LIVES, ABILITIES, ICON, VIEW_FIT, COIN_BURST, HUD_BAR, SOUND, meteorText, ALL_MAPS_OPEN, TUTORIAL, SKIN_SWITCH, MAP_SKINS, WORLD_ROUTE, TOP_BAR, RING_MENU, CURSES, CURSE_MEDALS } from './config.js';
+import { MILESTONES, DAILY_BADGE_NAMES, BADGE_TIERS, NIGHTMARE, BOSS_BAR, TILE, mapText, AKT3_STYLE, FRAME_MARGIN, VIEW_WIDTH, VIEW_HEIGHT, PAINTED_STYLE, FIGURE_STYLE, SHOP_CARD, TOWER_TYPES, MAX_WAVES, maxWavesFor, MAPS, SPEED_STEPS, TARGET_MODES, MAX_SUBSTEP, LOW_LIVES, ABILITIES, ICON, VIEW_FIT, COIN_BURST, HUD_BAR, SOUND, meteorText, ALL_MAPS_OPEN, TUTORIAL, SKIN_SWITCH, MAP_SKINS, WORLD_ROUTE, TOP_BAR, RING_MENU, CURSES, CURSE_MEDALS } from './config.js';
 import {
   createGame, stepGame, togglePause, buildTower, upgradeTower, sellTower, setTargetMode, startWave, setAutoWave,
   useAbility, abilityCooldownLeft, abilityMaxUses, canBuild, towerAt, towerStats, masterInfo, checkGoldCondition, maxLives, curseReachable, curseMedalFor,
 } from './game.js';
 import { renderView, drawTower, paintedStatus, paintedImage, setPaintedExtent, flagBoxes, drawSideMotion, setFlagCompact, loadingFill } from './render.js';
 import { drawEnemyIcon } from './render-enemies.js';
-import { abilityView, overheatNote, overheatReason, startButtonView, waveHudView, waveWarningView, wavePlaqueView, supplyText, topBarLayout, waveBannerStep, bannerSpot, bannerAreas, waveProgress, loadAutoWave, saveAutoWave, goldGoalView, goldMissedText, curseMissedText, curseNoteText } from './hud.js';
+import { abilityView, overheatNote, overheatReason, startButtonView, waveHudView, waveWarningView, wavePlaqueView, supplyText, topBarLayout, waveBannerStep, bannerSpot, bannerAreas, waveProgress, loadAutoWave, saveAutoWave, goldGoalView, goldMissedText, curseMissedText, curseNoteText, medusaNotice } from './hud.js';
 import { drawIcon } from './render-icons.js';
 import { buildTapStep, aimStep, fieldPoint, canvasSize, moveFocusTile, rotatePauseStep, fullscreenGate } from './input.js';
 import { createSoundTracker, collectSounds, loadSoundOn, saveSoundOn, loadVolumes, saveVolumes } from './sound-events.js';
@@ -640,6 +640,8 @@ function placeRing(el, col, row) {
   el.style.setProperty('--dy', px(p.y - c.y));
   el.classList.toggle('info-left', infoOnLeft(c.x, bounds.left, bounds.right));
 }
+
+const noticeSeen = new WeakSet();
 
 function flash(msg, kind = 'error', ttl = 2) {
   ui.message = msg;
@@ -1673,6 +1675,7 @@ function refreshUI(warn = waveWarningView(state)) {
 
   $('message').textContent = ui.messageTtl > 0 ? ui.message : '';
   $('message').classList.toggle('info', ui.messageKind === 'info');
+  $('message').classList.toggle('boss', ui.messageKind === 'boss');
 
   const over = $('overlay');
   over.hidden = state.status === 'playing';
@@ -1862,6 +1865,8 @@ function frame(now) {
   const menu = startScreen.isOpen() ? startScreen.view() : null;
   updateMusic({ status: state.status, paused: state.paused, mapId: state.mapId, mode: state.mode, menu, event: inSkinWindow('weihnacht') });
   ui.messageTtl -= dt;
+  const notice = medusaNotice(state, noticeSeen); // Akt III
+  if (notice) flash(notice, 'boss', AKT3_STYLE.notice.seconds);
   const warn = waveWarningView(state);
   ui.banner = waveBannerStep(ui.banner, warn, state, dt); // B-317
   ctx.setTransform(view.sx, 0, 0, view.sy, 0, 0); // HiDPI: Canvas-Einheiten (VIEW_WIDTH x VIEW_HEIGHT) -> Geräte-px

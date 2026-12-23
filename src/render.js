@@ -4,7 +4,7 @@ import { towerHintTile } from './hud.js';
 import { towerStats, coveredPathTiles, enemyPath, tunnelExitWarnings, inBoatWater, buildRange } from './game.js';
 import { shd } from './draw-utils.js';
 import { buildPaintedSvg, buildPaintedScene, rasterizePainted, canRasterize, extentOf, paletteFor } from './render-painted.js';
-import { drawPetrifiedTower, drawStoneSign } from './render-akt3.js';
+import { drawPetrifiedTower, drawStoneSign, drawStoneLabel } from './render-akt3.js';
 import { drawTowerFigure, drawTowerBadge, towerFootY } from './render-towers.js';
 import { drawPennant, drawTowerFireflies } from './render-daily.js';
 import { recoilOffset } from './tower-fx.js';
@@ -370,6 +370,7 @@ export function render(ctx, state, ui) {
   for (const p of state.projectiles) drawProjectile(ctx, p);
   drawParticles(ctx);
   for (const fx of state.effects) drawEffectOver(ctx, fx, reduced, wailGlow);
+  for (const t of state.towers) if (t.petrified) drawStoneLabel(ctx, t, state.time, reduced); // Akt III, über Figuren und Strahl
   drawMasterOver(ctx, state, reduced); // Gewitter, Aufstieg, Treffer-Sterne, Zielstrahl, Marken
   if (ui?.towerHint) drawTowerHint(ctx, state, ui); // B-313: über allem, nur Zeichnung (blockiert nichts)
   if (shaking) ctx.restore();

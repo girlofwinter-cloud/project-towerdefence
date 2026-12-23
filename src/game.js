@@ -15,6 +15,9 @@ import { mulberry32 } from './config.js'; // B-289/B-318: Zufall aus dem Seed
 import { PIRATE_MOTION } from './config.js'; // B-289: Dauer des Hai-Bisses (nur Darstellung)
 import { OBSTACLE_REASON } from './config.js'; // Standard-Meldung für Hindernisse (je Karte obstacleReason)
 
+// Leben-Faktor der Karte für einzelne Typen (MAPS.<id>.typeHp)
+const mapTypeHp = (mapId, type) => MAPS[mapId]?.typeHp?.[type] ?? 1;
+
 // Map-Modifikatoren mit Standardwerten (1 = unverändert); unbekannte Karte = Standardkarte.
 export function mapModifiers(mapId) {
   const m = (Object.hasOwn(MAPS, mapId) ? MAPS[mapId] : MAPS[DEFAULT_MAP_ID]).modifiers || {};
@@ -466,7 +469,7 @@ export { earlyStartBonus };
 // B-282: Leben-Faktor der Karte (modifiers.enemyHp) wie in spawnEnemy
 export function waveHp(wave, mapId, lateGrowth, hpFactor = 1, seed) {
   const mapHp = mapModifiers(mapId).enemyHp;
-  return waveFor(wave, mapId, {}, seed).reduce((sum, e) => sum + Math.round(ENEMY_TYPES[e.type].hp * hpScale(Math.max(1, wave), lateGrowth) * hpFactor * mapHp), 0);
+  return waveFor(wave, mapId, {}, seed).reduce((sum, e) => sum + Math.round(ENEMY_TYPES[e.type].hp * hpScale(Math.max(1, wave), lateGrowth) * hpFactor * mapHp * mapTypeHp(mapId, e.type)), 0);
 }
 
 // B-123: Risiko eines Frühstarts = Gegner-HP auf dem Feld (alle Wellen) im Verhältnis zur HP der laufenden Welle,
@@ -478,7 +481,7 @@ export function earlyStartRisk(state) {
   const stage = state.wave;
   const list = waveFor(state.wave, state.mapId, mods, state.hordeSeed);
   const total = list.reduce((sum, e) => sum + Math.round(ENEMY_TYPES[e.type].hp
-    * hpScale(stage, mods?.hpGrowthLate) * nightmareHpFactor(stage, mods, Boolean(e.elite && ELITE[e.elite]), e.type) * lightHpFactor(stage, e.type) * (mods?.enemyHp ?? 1)), 0); // B-282
+    * hpScale(stage, mods?.hpGrowthLate) * nightmareHpFactor(stage, mods, Boolean(e.elite && ELITE[e.elite]), e.type) * lightHpFactor(stage, e.type) * (mods?.enemyHp ?? 1) * mapTypeHp(state.mapId, e.type)), 0); // B-282
   const alive = state.enemies.reduce((sum, e) => sum + Math.max(0, e.hp), 0);
   return total > 0 ? Math.min(1, alive / total) : 0;
 }
@@ -581,14 +584,14 @@ function planLandings(state, list, wave, count) {
   return out.sort((a, b) => a.at - b.at);
 }
 
-export function spawnEnemy(state, type, wave = state.wave, lane = null, elite = null, hpFactor = 1, look = null) {
+export function spawnEnemy(state, type, wave = state.wave, lane = null, elite = null, hpFactor = 1) {
   const def = ENEMY_TYPES[type];
   // B-189: gestufter Leben-Faktor (Albtraum) nur auf die Gegner-Leben, nicht auf Lava- und Meteor-Schaden
   // Elite höchstens mal specialHpCap (Elite wie bei makeElite unten), Bosse voller Faktor
   const special = Boolean(elite && ELITE[elite]);
   const stage = wave;
   const hp = Math.round(def.hp * hpScale(Math.max(1, stage), state.modifiers?.hpGrowthLate) * nightmareHpFactor(stage, state.modifiers, special, type)
-    * (state.modifiers?.enemyHp ?? 1) * lightHpFactor(stage, type) * hpFactor); // B-282: Leben-Faktor der Karte; B-329a: Einstieg-Welle
+    * (state.modifiers?.enemyHp ?? 1) * mapTypeHp(state.mapId, type) * lightHpFactor(stage, type) * hpFactor); // B-282: Leben-Faktor der Karte; B-329a: Einstieg-Welle
   const paths = state.paths || [state.path];
   // B-124: vorgeplante Seite aus der Spawn-Liste, sonst Wechsel wie bisher
   if (!(Number.isInteger(lane) && lane >= 0 && lane < paths.length)) lane = laneFor(state, type, state.entranceCount ?? paths.length);
@@ -626,7 +629,7 @@ export function spawnEnemy(state, type, wave = state.wave, lane = null, elite = 
   // Schlichter Boss in PLAIN_BOSS_WAVES (Oger-König ohne zweite Phase, Heilung und Magier-Schild), alle Modi
   if (type === 'boss' && PLAIN_BOSS_WAVES.includes(wave)) enemy.plain = true;
   // Besetzung der Karte: Aussehen am Gegner (nur Anzeige)
-  const shown = look ?? MAPS[state.mapId]?.looks?.[type]?.[0];
+  const shown = MAPS[state.mapId]?.looks?.[type];
   if (shown) enemy.look = shown;
   state.enemies.push(enemy);
   state.onEnemySpawn?.(shown ?? type);
@@ -788,7 +791,7 @@ function curseStep(state, dt) {
 
 // Wiederkehr als frischer Gegner (ohne Gift, Frost, Schale, Schild, Elite) an der Todesstelle
 function riseAgain(state, { e }, hpShare) {
-  const s = spawnEnemy(state, e.type, e.wave, e.lane, null, 1, e.look);
+  const s = spawnEnemy(state, e.type, e.wave, e.lane);
   s.maxHp = e.maxHp;
   s.hp = Math.max(1, Math.round(e.maxHp * hpShare));
   s.speed = e.charging ? e.speed / ENEMY_TYPES[e.type].chargeFactor : e.speed; // Minotaurus steht ruhig wieder auf
@@ -824,7 +827,7 @@ function spawnStep(state, dt) {
   state.waveTime += dt;
   while (state.spawnQueue.length && state.spawnQueue[0].at <= state.waveTime) {
     const next = state.spawnQueue.shift();
-    spawnEnemy(state, next.type, next.wave ?? state.wave, next.lane ?? null, next.elite ?? null, next.hpFactor ?? 1, next.look); // HP-Skalierung der eigenen Welle, B-124: geplante Seite, B-179: Elite
+    spawnEnemy(state, next.type, next.wave ?? state.wave, next.lane ?? null, next.elite ?? null, next.hpFactor ?? 1); // HP-Skalierung der eigenen Welle, B-124: geplante Seite, B-179: Elite
   }
 }
 
@@ -1128,9 +1131,9 @@ function wailStep(state) {
   }
 }
 
-// Medusa: alle petrifyInterval Sekunden Spielzeit (Phase 2 schneller) versteinert sie den nächsten noch nicht
-// versteinerten Turm im Umkreis petrifyRadius (Kacheln) für petrifyDuration Sekunden (nutzt die Lähmung aus B-214,
-// petrified nur für die Darstellung). Ohne Turm in Reichweite läuft der Takt weiter.
+// Medusa: alle petrifyInterval Sekunden Spielzeit (Phase 2 schneller) versteinert sie die petrifyCount nächsten noch
+// nicht versteinerten Türme im Umkreis petrifyRadius (Kacheln) für petrifyDuration Sekunden (nutzt die Lähmung aus
+// B-214, petrified nur für die Darstellung). Ohne Turm in Reichweite läuft der Takt weiter.
 function petrifyStep(state) {
   for (const e of state.enemies) {
     if (!(e.petrifyAt <= state.time) || e.hp <= 0) continue;
@@ -1138,18 +1141,17 @@ function petrifyStep(state) {
     const { petrifyInterval } = e.phase === 2 ? bossPhase2(state, e) : def;
     e.petrifyAt += petrifyInterval;
     if (e.petrifyAt <= state.time) e.petrifyAt = state.time + petrifyInterval; // nach großem dt nicht aufholen
-    let target = null, best = def.petrifyRadius * TILE;
-    for (const t of state.towers) {
-      const d = Math.hypot(t.x - e.x, t.y - e.y);
-      if (!t.petrified && d <= best) { target = t; best = d; }
-    }
-    if (!target) continue;
-    target.stunned = Math.max(target.stunned || 0, def.petrifyDuration);
-    target.stunMax = target.stunned;
-    target.petrified = true;
-    target.petrifiedAt = e.castAt = state.time; // nur Optik (Einblenden, Wirk-Bild)
+    const dist = (t) => Math.hypot(t.x - e.x, t.y - e.y);
+    const targets = state.towers.filter((t) => !t.petrified && dist(t) <= def.petrifyRadius * TILE)
+      .sort((a, b) => dist(a) - dist(b)).slice(0, def.petrifyCount);
     const life = FX_STYLE.petrify.life;
-    state.effects.push({ kind: 'petrify', towerId: target.id, enemyId: e.id, x: target.x, y: target.y, fromX: e.x, fromY: e.y, ttl: life, max: life });
+    for (const target of targets) {
+      target.stunned = Math.max(target.stunned || 0, def.petrifyDuration);
+      target.stunMax = target.stunned;
+      target.petrified = true;
+      target.petrifiedAt = e.castAt = state.time; // nur Optik (Einblenden, Wirk-Bild)
+      state.effects.push({ kind: 'petrify', towerId: target.id, enemyId: e.id, x: target.x, y: target.y, fromX: e.x, fromY: e.y, ttl: life, max: life });
+    }
   }
 }
 

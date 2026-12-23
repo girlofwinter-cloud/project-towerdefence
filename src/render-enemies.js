@@ -5,7 +5,7 @@
 import { ENEMY_TYPES, ENEMY_STYLE, FIGURE_STYLE as S, TILE, ABILITIES, isBoss, NM_ENEMY_STYLE, NM_STYLE_OF_MAP, MASTER_FX, POISON_FX, AKT3_STYLE, CASTER_BOSSES } from './config.js';
 import { skinKey } from './skins.js';
 import { enemyFigure, shellStage, NECRO_VARIANT_P2 } from './figures.js';
-import { drawAkt3Boss } from './render-akt3.js';
+import { drawAkt3Boss, drawShieldRing } from './render-akt3.js';
 import { drawNecroBack, drawNecroSkulls, drawNecroShield, necroGlowOverflow } from './render-necro.js';
 import { drawEliteRing, drawEliteBadge, drawEliteTrait, eliteBadgeSize, eliteGlyph } from './render-elite.js';
 import { drawElements } from './svg-figure.js';
@@ -285,6 +285,8 @@ export function drawEnemy(ctx, e, time, path, reduced = false, bossBar = false, 
     if (!reduced) drawEmberSparks(ctx, e, time);
     drawEmberSteam(ctx, e, time, reduced);
   }
+  // Akt III: Amazone mit Schild-Kreis, bis der Blitz die Rüstung bricht
+  if (fig === 'amazone' && e.armor > 0 && !(e.armorBrokenUntil > time)) drawShieldRing(ctx, e.x, enemyFootY(e) - (f.h * k) / 2, f.h * k * AKT3_STYLE.shield.radius);
   drawWardBubble(ctx, e, time);
   const rise = Math.max(0, lift) * k + (stretch - 1) * (f.h - f.box[1]) * k + (f.cloak ? necroGlowOverflow(f) * k : 0);
   if (!(bossBar && isBoss(e))) drawHpBar(ctx, e, f, k, rise);

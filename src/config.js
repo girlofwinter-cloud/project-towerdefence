@@ -434,16 +434,19 @@ const RACE_HORDE = {
 // Gegner der Alten Welt kommen mit B-385, bis dahin die bekannten Typen)
 const CARAVAN_HORDE = {
   focus: 'minotaur', // Schwerpunkt: Minotauren; jede Karte hat einen eigenen Schwerpunkt (Test)
+  // B-393 wie Akt I und II (Mensch 23.12.): Golem und Minotaurus ohne Resistenz, Glutling ist schon frostimmun
+  formation: ['squads', 'swarm', 'rearguard'],
+  traits: { runner: { frostproof: true }, shielded: { frostproof: true, blastResist: 0.5 } },
   normal: {
     factors: { grunt: 0.55, runner: 1.4, tank: 0.85 }, atLeast: { minotaur: 6 },
     fill: ['minotaur', 'runner', 'tank'], trim: ['grunt', 'tank'],
   },
   pool: [
-    { home: 7, name: 'Wüstenreiter', icon: 'runner', tip: 'Frost bremst die Zentauren.', factors: { grunt: 0.2, runner: 2, tank: 0.5 }, atLeast: { runner: 34 }, fill: ['runner', 'tank'], trim: ['grunt', 'tank'] },
+    { home: 7, name: 'Wüstenreiter', icon: 'runner', tip: 'Zentauren spüren keinen Frost: Blitz und Pfeile.', factors: { grunt: 0.2, runner: 2, tank: 0.5 }, atLeast: { runner: 34 }, fill: ['runner', 'tank'], trim: ['grunt', 'tank'] },
     { home: 11, name: 'Stierherde', icon: 'minotaur', tip: 'Minotauren stürmen getroffen los: Frost bremst.', factors: { grunt: 0.2, runner: 0.2, tank: 0.6 }, atLeast: { minotaur: 24 }, fill: ['minotaur'], trim: ['grunt', 'runner', 'tank'] },
     { home: 14, name: 'Riesenträger', icon: 'tank', tip: 'Scharfschützen treffen Golems härter.', factors: { grunt: 0.15, runner: 0.15, tank: 1.6 }, atLeast: { tank: 11 }, fill: ['tank'], trim: ['grunt', 'runner', 'bat'] },
-    { home: 18, name: 'Plünderzug', icon: 'runner', tip: 'Frost bremst die Zentauren.', factors: { grunt: 0.2, runner: 2, tank: 0.8, beetle: 3 }, atLeast: { runner: 64, beetle: 12 }, fill: ['runner', 'beetle', 'tank'], trim: ['grunt'] },
-    { home: 11, name: 'Amazonen', icon: 'shielded', tip: TIP.shields, factors: { grunt: 0.25, runner: 0.25, tank: 0.6, shielded: 3 }, atLeast: { shielded: 16 }, fill: ['shielded'], trim: ['grunt', 'runner', 'tank'] },
+    { home: 18, name: 'Plünderzug', icon: 'runner', tip: 'Zentauren spüren keinen Frost: Blitz und Pfeile.', factors: { grunt: 0.2, runner: 2, tank: 1.2 }, atLeast: { runner: 64, tank: 14 }, fill: ['runner', 'runner', 'tank'], trim: ['grunt'] },
+    { home: 11, name: 'Amazonen', icon: 'shielded', tip: 'Blitz bricht Schilde, dann wirken Kanonen.', factors: { grunt: 0.25, runner: 0.25, tank: 0.6, shielded: 3 }, atLeast: { shielded: 16 }, fill: ['shielded'], trim: ['grunt', 'runner', 'tank'] },
     { home: 11, name: 'Geierschwarm', icon: 'bat', tip: TIP.flyers, factors: { grunt: 0.25, runner: 0.25, bat: 5 }, atLeast: { bat: 30 }, fill: ['bat', 'tank'], trim: ['grunt', 'runner'] },
   ],
 };
@@ -998,11 +1001,14 @@ export const MAPS = {
     curse: 'heat', // B-394: Fluch im Albtraum (CURSES), Werte ungetestet (Spieltest des Menschen)
     world: 'alte-welt', // gehört nicht zum Lindenreich: kein Kapitel, nicht in WORLD_ROUTE (OLD_WORLD_ROUTE)
     horde: CARAVAN_HORDE, // B-387 (Werte ungetestet)
-    // Besetzung Akt III: diese Typen kommen hier nicht vor, Medusa ersetzt die Nekromantin, jeder zweite Goblin
-    // ist ein Satyr, die übrigen Hopliten; looks = Aussehen und Name je Typ (ENEMY_LOOKS), Werte gleich.
+    // Besetzung Akt III: diese Typen kommen hier nicht vor, Medusa ersetzt die Nekromantin;
+    // looks = Aussehen und Name je Typ (ENEMY_LOOKS), Werte gleich.
+    modifiers: { enemyHp: 1.1 }, // Spieltest Mensch 23.12.: zu leicht, Leben +10 %
+    typeHp: { shielded: 2 }, // Spieltest Mensch 23.12.: Amazonen doppelte Leben, nur beim Spawn (HP-Band unverändert)
+    refillEnemies: ['beetle'], // kommen nicht; anders als excludeEnemies bleibt ihr Leben im HP-Band, andere füllen auf
     excludeEnemies: ['healer', 'mage', 'wisp', 'wail', 'skeleton', 'necro', 'digger'],
     bossSwap: { necro: 'medusa' },
-    looks: { grunt: ['hoplit', 'satyr'], runner: ['zentaur'], tank: ['golem'], shielded: ['amazone'], boss: ['zyklop'] },
+    looks: { grunt: 'hoplit', runner: 'zentaur', tank: 'golem', shielded: 'amazone', boss: 'zyklop' },
     words: [['Schildträgern', 'Amazonen']], // Turm-Tooltips
     flagTiles: [[0, 13]], // Wellenfahne unter dem Eingang ragt über die Kachel ins Feld: nicht bebaubar (Test: flagTilesOf)
     // B-387: gemalte Szene src/scenes/caravan-scene.js (Boden, Weg, Bauten), Bewegung src/painted-caravan.js;
@@ -1407,10 +1413,11 @@ export const ENEMY_TYPES = {
     phase2: { at: 0.5, summonInterval: 5, summonCount: 3, shieldDuration: 2 } },
   // Minotaurus (Akt III, Werte ungetestet): nach dem ersten Treffer stürmt er dauerhaft mit Tempo mal chargeFactor.
   minotaur: { name: 'Minotaurus', hp: 90, speed: 0.9, reward: 5, leak: 2, radius: 13, color: '#9a4326', chargeFactor: 2 },
-  // Medusa (Akt III, Werte ungetestet): alle petrifyInterval s versteinert sie den nächsten freien Turm im Umkreis
-  //   petrifyRadius (Kacheln) für petrifyDuration s; phase2 wie bei der Nekromantin (einmal, unverwundbar shieldDuration s).
-  medusa: { name: 'Medusa', hp: 1000, speed: 0.6, reward: 75, leak: 6, radius: 18, color: '#5fae2f', boss: true,
-    petrifyInterval: 7, petrifyRadius: 3, petrifyDuration: 2.5,
+  // Medusa (Akt III, Spieltest Mensch 23.12.): alle petrifyInterval s versteinert sie bis zu petrifyCount freie Türme
+  //   (die nächsten) im Umkreis petrifyRadius (Kacheln) für petrifyDuration s; phase2 wie bei der Nekromantin
+  //   (einmal, unverwundbar shieldDuration s).
+  medusa: { name: 'Medusa', hp: 2000, speed: 0.6, reward: 75, leak: 6, radius: 18, color: '#5fae2f', boss: true,
+    petrifyInterval: 6, petrifyCount: 2, petrifyRadius: 5, petrifyDuration: 4,
     phase2: { at: 0.5, petrifyInterval: 5, shieldDuration: 2 } },
   skeleton: { name: 'Skelett', hp: 18, speed: 0.9, reward: 1, leak: 1, radius: 10, color: '#e6e0cf' },
   // Glutling (B-170): slowImmune = immun gegen Frost-Slow und Einfrieren (Frost-Schaden wirkt normal);
@@ -1441,7 +1448,6 @@ export const CASTER_BOSSES = ['necro', 'medusa'];
 // Akt III, Besetzung einer Karte (MAPS.<id>.looks): nur Aussehen und Name, alle Werte kommen vom Typ `type`.
 export const ENEMY_LOOKS = {
   hoplit: { name: 'Hoplit', type: 'grunt' },
-  satyr: { name: 'Satyr', type: 'grunt' },
   zentaur: { name: 'Zentaur', type: 'runner' },
   golem: { name: 'Golem', type: 'tank' },
   amazone: { name: 'Amazone', type: 'shielded' },
@@ -1456,12 +1462,16 @@ export const mapText = (text, mapId) => (MAPS[mapId]?.words ?? []).reduce((t, [f
 // Bewegung der Akt-III-Figuren (gegner-akt3-motion.json; Strecken Entwurfs-px, Zeiten s, Winkel Grad)
 export const AKT3_STYLE = {
   gait: { // bob = Hub, step = ein Schritt, sway = Schwanken
-    hoplit: { bob: 2, step: 0.6, sway: 3 }, satyr: { bob: 4, step: 0.55, sway: 5 }, zentaur: { bob: 4, step: 0.34, sway: 3 },
+    hoplit: { bob: 2, step: 0.6, sway: 3 }, zentaur: { bob: 4, step: 0.34, sway: 3 },
     golem: { bob: 3, step: 1.1, sway: 4 }, amazone: { bob: 2, step: 0.8, sway: 3 }, minotaur: { bob: 2.5, step: 0.8, sway: 3 },
     zyklop: { bob: 3, step: 1.2, sway: 4 }, medusa: { bob: 1.5, step: 1, sway: 3 },
   },
   charge: { bob: 3, step: 0.3, sway: 3, windup: 0.25, back: 6 },
-  cast: 0.7, // Medusa zeigt so lange das Wirk-Bild
+  cast: 1.5, // Medusa zeigt so lange das Wirk-Bild
+  // Ansage (#message) beim Erscheinen und Versteinern, Sekunden Echtzeit (bei jedem Tempo gleich lang lesbar)
+  notice: { appear: 'Medusa ist da! Ihr Blick versteinert Eure Türme.', petrify: 'Medusa versteinert Eure Türme!', seconds: 3 },
+  // Schild-Kreis der Amazone, solange ihre Rüstung hält (Farbe boss-shield, Kontur ink); radius = Anteil der Figurhöhe
+  shield: { radius: 0.62, fill: 0.25, ink: 6, line: 3.5 },
   zyklop: {
     crackGlow: '#ffb02a', crackAlpha: 0.55, crackPulse: 1.6,
     eye: { pivot: [58.5, 31.2], scale: 1.14, alpha: 0.7, pulse: 1.1 },
@@ -1474,7 +1484,9 @@ export const AKT3_STYLE = {
   },
   stone: { // versteinerter Turm: anchor = Turmfuß im Zeichen, aim = Ziel des Strahls in Kacheln über dem Turmfuß
     filter: 'grayscale(1) brightness(0.92) contrast(0.85)', anchor: [42, 110], fade: 0.15, aim: 0.8,
-    grow: 0.15, flicker: 0.7, flickerStep: 0.12,
+    grow: 0.15, flicker: 0.7, flickerStep: 0.12, beamHeight: 2.4, // Strahl so viel dicker als die Zeichnung
+    // Schriftzug über dem versteinerten Turm (Spiel-px; 844x390: 1 px = 0,7 CSS-px)
+    label: { text: 'Versteinert!', font: '22px "Lilita One", "Trebuchet MS", sans-serif', size: 22, line: 5, color: '#fff3d2', ink: '#2b1a10', above: 88, pop: 0.3, popScale: 0.35 },
   },
 };
 
@@ -1646,7 +1658,7 @@ export const TOP_BAR = { menuRoom: 60, gap: 8, pickGap: 16, edge: 4 };
 // Ankündigung schwerer Boss-Wellen (alle Karten, auch ohne Horde): Namen und sachlicher Tipp; necro, sobald eine Nekromantin dabei ist
 export const BOSS_ANNOUNCE = {
   name: 'Boss-Welle', finale: 'Das große Finale',
-  tips: { boss: 'Bosse lassen sich nicht einfrieren.', necro: 'Die Nekromantin beschwört Skelette.', medusa: 'Medusa versteinert für kurze Zeit Türme.' },
+  tips: { boss: 'Bosse lassen sich nicht einfrieren.', necro: 'Die Nekromantin beschwört Skelette.', medusa: 'Medusa versteinert zwei Türme zugleich.' },
 };
 // B-317: großes Banner beim ersten Erscheinen der Sonderwellen-Warnung, so viele Sekunden (ohne Pausenzeit)
 // Karte nur im Seitenrand neben dem Feld (min/maxWidth in Fenster-px); towerOverhang: so weit ragen Türme seitlich über ihr
@@ -2028,17 +2040,13 @@ export function waveFor(wave, mapId, mods = {}, seed) {
   return castFor(plainWaveFor(wave, mapId, mods, seed), mapId);
 }
 
-// Besetzung der Karte: Boss-Tausch (MAPS.<id>.bossSwap) und abwechselndes Aussehen (MAPS.<id>.looks, look am Eintrag)
+// Besetzung der Karte: Boss-Tausch (MAPS.<id>.bossSwap) und Aussehen (MAPS.<id>.looks, look am Eintrag)
 function castFor(list, mapId) {
   const { bossSwap, looks } = MAPS[mapId] ?? {};
   if (!bossSwap && !looks) return list;
-  const seen = {};
   return list.map((e) => {
     const type = bossSwap?.[e.type] ?? e.type;
-    const cycle = looks?.[type];
-    if (!cycle) return { ...e, type };
-    const i = seen[type] = (seen[type] ?? -1) + 1;
-    return { ...e, type, look: cycle[i % cycle.length] };
+    return looks?.[type] ? { ...e, type, look: looks[type] } : { ...e, type };
   });
 }
 
@@ -2051,7 +2059,7 @@ function plainWaveFor(wave, mapId, mods, seed) {
   if (!horde || wave > MAX_WAVES) return base;
   if (wave < HORDE.from) return applyFormation(base, wave, horde);
   const source = baseWaveFor(wave, mapId, mods, horde.newEnemyScale);
-  return applyFormation(applyHorde(base, source, hordeWave(wave, mapId, seed) ?? horde.normal, horde.bosses?.[wave], wave, mods, MAPS[mapId].excludeEnemies), wave, horde);
+  return applyFormation(applyHorde(base, source, hordeWave(wave, mapId, seed) ?? horde.normal, horde.bosses?.[wave], wave, mods, [...(MAPS[mapId].excludeEnemies ?? []), ...(MAPS[mapId].refillEnemies ?? [])]), wave, horde);
 }
 
 // B-393: Formation der Welle ('squads' | 'swarm' | 'rearguard') oder null.
@@ -2106,13 +2114,13 @@ export function formationNote(wave, mapId, types) {
   const kind = formationFor(wave, mapId);
   if (!kind) return '';
   const traits = MAPS[mapId].horde.traits || {};
-  const named = (key) => types.filter((t) => traits[t]?.[key]).map((t) => ENEMY_TYPES[t].name).join(', ');
+  const named = (key) => types.filter((t) => traits[t]?.[key]).map((t) => enemyName(MAPS[mapId].looks?.[t] ?? t)).join(', ');
   const frost = named('frostproof'), blast = named('blastResist');
   const shield = types.some((t) => traits[t]?.blastResist && ENEMY_TYPES[t].armor); // der Blitz bricht den Schild
   return [FORMATION[kind].name, frost && `Kältefest: ${frost}`, blast && `Sprengfest: ${blast}${shield ? ' (bis der Blitz den Schild bricht)' : ''}`].filter(Boolean).join('. ');
 }
 
-// Wie waveSummary, aber nach Aussehen getrennt (Anzeige: Vorschau, Boss-Ankündigung, Alva), z. B. { hoplit: 5, satyr: 4 }
+// Wie waveSummary, aber nach Aussehen getrennt (Anzeige: Vorschau, Boss-Ankündigung, Alva), z. B. { hoplit: 9 }
 export function waveLooks(wave, mapId, mods = {}, seed) {
   const summary = {};
   for (const e of waveFor(wave, mapId, mods, seed)) summary[e.look ?? e.type] = (summary[e.look ?? e.type] || 0) + 1;
@@ -2927,7 +2935,7 @@ export const POISON_FX = {
 // Projektile und Effekte im Flat-Pop-Stil (B-068, nur Darstellung). Maße in px bei 1x, Zeiten in Sekunden Spielzeit.
 // Konturen werden aus der Eigenfarbe abgeleitet (outlineOf). Bei prefers-reduced-motion: kein Hopsen, kein Drehen.
 export const FX_STYLE = {
-  petrify: { life: 0.7 }, // Medusa versteinert einen Turm (Ereignis 'petrify', nur Optik)
+  petrify: { life: 1.5 }, // Medusa versteinert einen Turm (Ereignis 'petrify', nur Optik)
   // Stil 1 (G8): Formen und Farben aus dem Entwurf (Pfeil Z.123, Scharfschuss Z.125, Kugel Z.130, Explosion Z.131–135,
   // Frost Z.137–141, Blitz Z.143–145). Maße in Entwurfs-px (Kachel 57), gezeichnet mit TILE / 57.
   arrow: { shaft: '#e8c185', head: '#d9dde2', fletch: '#d6483a', ink: '#2b1a10', back: 14, front: 12, tip: 14, headLen: 8, headHalf: 5, fletchLen: 5, shaftWidth: 2.4, inkWidth: 5, fletchWidth: 3, headLine: 2 },
@@ -3311,7 +3319,7 @@ export const SOUND = {
       manta:   { file: 'music-race', gain: 1.4 }, // vorerst der Grand-Prix-Titel
       race:    { file: 'music-race', gain: 1.4 }, // eigener Titel (Mensch 05.12.), RMS 0,124; +3 dB (Mensch: zu leise)
       xmas:    { file: 'music-xmas', gain: 1.4 }, // B-303b: Wintery Loop (OpenGameArt, CC0, Mensch 08.12.), RMS 0,144 (0,21 / 0,144 = 1,46, abgerundet wie Ring)
-      caravan: { file: 'music-akt3', gain: 0.5 }, // Akt III: Ancient greek inspired folk (Mensch 22.12.), RMS 0,192
+      caravan: { file: 'music-akt3', gain: 1.1 }, // Akt III: Ancient greek inspired folk (Mensch 22.12.), RMS 0,192; x1,1 wie Küstenwache (Mensch 23.12.: zu leise)
       mine:    { file: 'music-mine', gain: 1 }, // King's Feast (Mensch 05.12.), RMS 0,187; +3,5 dB (Mensch: zu leise)
     },
     // Im Weihnachtsfenster dient der Event-Titel im normalen Menü als Rückfall.

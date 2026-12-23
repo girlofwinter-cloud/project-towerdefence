@@ -8,7 +8,7 @@ import { createGame, mapModifiers, update, buildTower, upgradeTower, sellTower, 
 import { livesText, startButtonView } from '../src/hud.js';
 
 import { buildPath, pointAt, pathTiles } from '../src/path.js';
-import { TOWER_TYPES, MAX_WAVES, START_GOLD, START_LIVES, LOW_LIVES, WAYPOINTS, MAPS, DEFAULT_MAP_ID, TILE, COLS, ROWS, TARGET_MODES, EARLY_START_MAX, LANE_ASYNC, waveFor, waveBonus, waveSummary, hpScale, ENEMY_TYPES, SPEED_STEPS, MAX_SUBSTEP, isBoss, NECRO_WAVE, NECRO_WAVE_COUNT, maxWavesFor } from '../src/config.js';
+import { TOWER_TYPES, MAX_WAVES, START_GOLD, START_LIVES, LOW_LIVES, WAYPOINTS, MAPS, DEFAULT_MAP_ID, TILE, COLS, ROWS, TARGET_MODES, EARLY_START_MAX, LANE_ASYNC, waveFor, waveBonus, waveSummary, formationNote, hpScale, ENEMY_TYPES, SPEED_STEPS, MAX_SUBSTEP, isBoss, NECRO_WAVE, NECRO_WAVE_COUNT, maxWavesFor } from '../src/config.js';
 
 import { run, freeTileNearPath, mockCtx, LEGACY_MAPS, onLongMap, LONG_MAP } from './helpers.js';
 
@@ -3486,7 +3486,7 @@ describe('Tester: Randfälle neue Gegner', () => {
   test('waveHp mit Karte entspricht der Summe aus waveFor(wave, mapId)', () => {
     for (const mapId of Object.keys(MAPS)) {
       for (const w of [1, 8, 15, MAX_WAVES]) {
-        const exp = waveFor(w, mapId).reduce((a, e) => a + Math.round(ENEMY_TYPES[e.type].hp * hpScale(w) * (MAPS[mapId].modifiers?.enemyHp ?? 1)), 0); // B-282: Leben-Faktor der Karte
+        const exp = waveFor(w, mapId).reduce((a, e) => a + Math.round(ENEMY_TYPES[e.type].hp * hpScale(w) * (MAPS[mapId].modifiers?.enemyHp ?? 1) * (MAPS[mapId].typeHp?.[e.type] ?? 1)), 0); // B-282: Leben-Faktor der Karte; typeHp je Typ
         assert.equal(waveHp(w, mapId), exp, `${mapId} Welle ${w}`);
       }
     }
@@ -4685,7 +4685,7 @@ const WAVE_FOCUS = {
   Lichterzauber: ['wisp'], Geschenkediebe: ['runner'], Schneetrolle: ['tank'], Sternschnuppen: ['wisp', 'runner'], Lebkuchenheer: ['grunt'], Nussknackergarde: ['shielded'],
   Auferstandene: ['grunt'], Leichenzug: ['healer'], Moorleichen: ['tank'], Geisterstunde: ['wisp'], Totenwache: ['shielded'], Hexensabbat: ['mage'],
   Startfeld: ['runner'], Windschatten: ['runner'], Schwertransport: ['tank'], Schlussspurt: ['runner', 'ember'], Leitplanken: ['shielded'], Abgaswolke: ['bat'],
-  Wüstenreiter: ['runner'], Stierherde: ['minotaur'], Riesenträger: ['tank'], Plünderzug: ['runner', 'beetle'], Amazonen: ['shielded'], Geierschwarm: ['bat'],
+  Wüstenreiter: ['runner'], Stierherde: ['minotaur'], Riesenträger: ['tank'], Plünderzug: ['runner', 'tank'], Amazonen: ['shielded'], Geierschwarm: ['bat'],
   Trollstollen: ['tank'], Grubenwache: ['shielded'], 'Stollenkäfer': ['beetle'], Bergrutsch: ['tank'], Grubengeister: ['wisp'], 'Höhlenflatterer': ['bat'],
   Lazarettschiffe: ['healer'], Sturmflut: ['grunt'], Kaperfahrt: ['runner'], Rettungsflotte: ['healer'], 'Rammböcke': ['tank'], Nebelzauberer: ['mage'],
   'Möwenschreck': ['bat'], Brandungstrolle: ['tank'], Rochenflug: ['bat', 'runner'], Flughundwolke: ['bat'], Krabbenmarsch: ['beetle'], Strandpiraten: ['grunt'],
@@ -5406,7 +5406,7 @@ test('Karawanenrast (B-386, live seit B-387): in MAPS, Hindernisse nicht auf dem
 
 // ---------- B-393: Formationen und Resistenzen ----------
 describe('B-393 Formationen', () => {
-  const PILOT = ['ice', 'volcano'];
+  const PILOT = ['caravan', 'ice', 'volcano'];
   const tally = (list) => list.reduce((o, e) => ({ ...o, [e.type]: (o[e.type] || 0) + 1 }), {});
   const plain = (id, fn) => {
     const formation = MAPS[id].horde.formation;
@@ -5414,7 +5414,7 @@ describe('B-393 Formationen', () => {
     try { return fn(); } finally { MAPS[id].horde.formation = formation; }
   };
 
-  test('nur Eiswelt und Vulkan, ab Welle 4, im Wechsel', () => {
+  test('Eiswelt, Vulkan und Karawanenrast, ab Welle 4, im Wechsel', () => {
     assert.deepEqual(Object.keys(MAPS).filter((id) => MAPS[id].horde?.formation).sort(), PILOT);
     for (const id of PILOT) {
       assert.equal(formationFor(3, id), null);
@@ -5546,8 +5546,8 @@ describe('Karawanenrast: neue Besetzung', () => {
     return t;
   };
 
-  test('alle 20 Wellen: nur die neue Besetzung, Zyklop in 5/10/20, Medusa in 15/20, jeder zweite Goblin Satyr', () => {
-    const allowed = ['grunt', 'runner', 'tank', 'shielded', 'beetle', 'bat', 'ember', 'minotaur', 'boss', 'medusa'];
+  test('alle 20 Wellen: nur die neue Besetzung, Zyklop in 5/10/20, Medusa in 15/20, Goblins sind Hopliten', () => {
+    const allowed = ['grunt', 'runner', 'tank', 'shielded', 'bat', 'ember', 'minotaur', 'boss', 'medusa'];
     for (const mods of [{}, NM]) {
       for (let seed = 0; seed < 30; seed++) {
         for (let w = 1; w <= MAX_WAVES; w++) {
@@ -5557,8 +5557,7 @@ describe('Karawanenrast: neue Besetzung', () => {
           assert.equal(bosses.includes('boss'), [5, 10, 20].includes(w), `Welle ${w}: Zyklop`);
           assert.equal(bosses.includes('medusa'), [15, 20].includes(w), `Welle ${w}: Medusa`);
           const grunts = list.filter((e) => e.type === 'grunt');
-          assert.equal(grunts.filter((e) => e.look === 'satyr').length, Math.floor(grunts.length / 2), `Welle ${w}: Satyrn`);
-          assert.ok(grunts.every((e) => e.look === 'satyr' || e.look === 'hoplit'));
+          assert.ok(grunts.every((e) => e.look === 'hoplit'), `Welle ${w}: Hopliten`);
         }
       }
     }
@@ -5570,7 +5569,7 @@ describe('Karawanenrast: neue Besetzung', () => {
     startWave(s);
     for (let i = 0; i < 400; i++) update(s, DT);
     const grunts = s.enemies.filter((e) => e.type === 'grunt');
-    assert.ok(grunts.some((e) => e.look === 'satyr') && grunts.some((e) => e.look === 'hoplit'));
+    assert.ok(grunts.length && grunts.every((e) => e.look === 'hoplit'));
   });
 
   test('andere Karten: keine neuen Typen, kein Aussehen, Besetzung unberührt', () => {
@@ -5605,35 +5604,36 @@ describe('Karawanenrast: neue Besetzung', () => {
     assert.equal(calm.speed, 0.9);
   });
 
-  test('Medusa: versteinert alle 7 s den nächsten freien Turm in 3 Kacheln für 2,5 s', () => {
+  test('Medusa: versteinert alle 6 s die zwei nächsten freien Türme in 5 Kacheln für 4 s', () => {
     const s = arena();
     const e = spawnEnemy(s, 'medusa', 15);
     e.speed = 0;
-    const far = towerAt(s, e, 3.2, 1), near = towerAt(s, e, 1, 2), mid = towerAt(s, e, 2, 3);
-    s.time = 6.9;
+    const far = towerAt(s, e, 5.2, 1), near = towerAt(s, e, 1, 2), mid = towerAt(s, e, 2, 3), third = towerAt(s, e, 4.9, 4);
+    s.time = 5.9;
     update(s, DT);
     assert.ok(!near.petrified);
-    s.time = 7;
+    s.time = 6;
     update(s, DT);
-    assert.ok(near.petrified && !mid.petrified && !far.petrified);
-    assert.ok(near.stunned > 2.4 && near.stunned <= 2.5);
-    assert.equal(s.effects.filter((f) => f.kind === 'petrify' && f.towerId === 2).length, 1);
+    assert.ok(near.petrified && mid.petrified && !third.petrified && !far.petrified);
+    assert.ok(near.stunned > 3.9 && near.stunned <= 4);
+    assert.deepEqual(s.effects.filter((f) => f.kind === 'petrify').map((f) => f.towerId), [2, 3]);
+    assert.ok(s.effects.find((f) => f.kind === 'petrify').max >= 1, 'Strahl mindestens 1 s');
     assert.equal(s.enemies.length, 1, 'beschwört nichts');
-    for (let i = 0; i < 60; i++) update(s, DT);
+    for (let i = 0; i < 90; i++) update(s, DT);
     assert.ok(!near.petrified && !near.stunned);
     // schon versteinerte Türme werden übersprungen
     near.petrified = true; near.stunned = 10;
     e.petrifyAt = s.time;
     update(s, DT);
-    assert.ok(mid.petrified);
+    assert.ok(mid.petrified && third.petrified && !far.petrified);
   });
 
   test('Medusa: ohne Turm in Reichweite läuft der Takt weiter', () => {
     const s = arena();
     const e = spawnEnemy(s, 'medusa', 15);
-    s.time = 7;
+    s.time = 6;
     update(s, DT);
-    assert.equal(e.petrifyAt, 14);
+    assert.equal(e.petrifyAt, 12);
   });
 
   test('Medusa Phase 2: genau einmal ab halbem Leben, 2 s unverwundbar, dann alle 5 s', () => {
@@ -5656,5 +5656,57 @@ describe('Karawanenrast: neue Besetzung', () => {
     update(s, DT);
     assert.ok(t.petrified);
     assert.ok(Math.abs(e.petrifyAt - at - 5) < 1e-9);
+  });
+});
+
+describe('Karawanenrast nach Spieltest', () => {
+  test('+10 % Leben, Amazonen doppelt, keine Käfer, andere Karten unverändert', () => {
+    const car = createGame({ mapId: 'caravan' }), meadow = createGame({ mapId: 'meadow' });
+    const ratio = (type, w) => spawnEnemy(car, type, w).maxHp / (ENEMY_TYPES[type].hp * hpScale(w) * lightHpFactor(w, type));
+    assert.ok(Math.abs(ratio('tank', 10) - 1.1) < 0.01);
+    assert.ok(Math.abs(ratio('medusa', 15) - 1.1) < 0.01);
+    assert.ok(Math.abs(ratio('shielded', 10) - 2.2) < 0.01);
+    assert.equal(ENEMY_TYPES.shielded.hp, 90);
+    assert.equal(spawnEnemy(meadow, 'shielded', 1).maxHp, Math.round(90 * (MAPS.meadow.normalEnemyHp ?? 1)));
+    assert.equal(createGame({ mapId: 'ice' }).modifiers.enemyHp, 1);
+    for (let w = 1; w <= MAX_WAVES; w++) assert.ok(!waveSummary(w, 'caravan').beetle, `Welle ${w}: kein Käfer`);
+  });
+
+  test('Resistenzen ab Welle 4: Zentaur und Amazone, Golem und Minotaurus nicht; Vorschau nennt die Figuren', () => {
+    const s = createGame({ mapId: 'caravan' });
+    assert.ok(!spawnEnemy(s, 'runner', 3).frostproof);
+    assert.equal(spawnEnemy(s, 'runner', 4).frostproof, true);
+    const amazon = spawnEnemy(s, 'shielded', 4);
+    assert.ok(amazon.frostproof && amazon.blastResist === 0.5);
+    for (const type of ['tank', 'minotaur']) {
+      const e = spawnEnemy(s, type, 10);
+      assert.ok(!e.frostproof && !e.blastResist, type);
+    }
+    const note = formationNote(10, 'caravan', ['runner', 'shielded']);
+    assert.match(note, /Kältefest: Zentaur, Amazone\. Sprengfest: Amazone \(bis der Blitz den Schild bricht\)/);
+  });
+
+  test('Amazone: Rüstung halbiert Pfeiltreffer, der Blitz bricht sie', () => {
+    const run = (tower, broken) => {
+      const s = createGame({ mapId: 'caravan' });
+      const e = spawnEnemy(s, 'shielded', 10);
+      e.speed = 0;
+      e.dist = 3 * TILE;
+      update(s, 0.05);
+      if (broken) e.armorBrokenUntil = 99;
+      if (tower) s.towers.push({ id: 1, type: tower, level: 1, col: 0, row: 0, x: e.x + TILE, y: e.y, cooldown: 0, angle: 0, targetMode: 'first' });
+      let first = 0; // nur der erste Treffer (danach wirkt ggf. Schaden über Zeit)
+      for (let i = 0; i < 8 && !first; i++) {
+        const hp = e.hp;
+        update(s, 0.05);
+        first = hp - e.hp;
+      }
+      return { e, s, first };
+    };
+    const armored = run('arrow', false).first, open = run('arrow', true).first;
+    assert.ok(armored > 0);
+    assert.ok(Math.abs(armored * 2 - open) < 1e-6, `${armored} / ${open}`);
+    const { e, s } = run('lightning', false);
+    assert.ok(e.armorBrokenUntil > s.time);
   });
 });

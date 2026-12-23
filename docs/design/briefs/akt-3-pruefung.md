@@ -54,3 +54,12 @@ Neue Türme. Skelettkrieger und Zentaur als eigene Gegner mit Fähigkeit bleiben
 - Medusa: alle 7 s der nächste Turm in 3 Kacheln für 2,5 s versteinert; ab halbem Leben alle 5 s, dazu einmalig 2 s unverwundbar.
 - Minotaurus: 90 Leben, Tempo 0,9, nach dem ersten Treffer 1,8, 5 Gold, kostet 2 Leben; Schwerpunkt statt Skelett, Sonderwelle "Stierherde" ersetzt "Sandläufer".
 - Satyr: Werte wie Goblin/Hoplit, etwa die Hälfte der Hopliten.
+
+## Nach Spieltest (Mensch 23.12.)
+"zu einfach". Nur Karawanenrast; ersetzt oben Satyr, Panzerkäfer und die Medusa-Werte.
+- Alle Gegner +10 % Leben.
+- Kein Satyr, nur Hopliten. Kein Panzerkäfer (andere Gegner füllen das Leben auf); "Plünderzug" mit Zentauren und Golems.
+- Medusa (Welle 15 und 20): 2000 Leben, alle 6 s bis zu zwei Türme in 5 Kacheln für 4 s; Phase 2 wie bisher. Ansage beim Erscheinen und Versteinern, "Versteinert!" über dem Turm, dickerer und längerer Strahl.
+- Amazone: 180 Leben, sichtbarer Schild-Kreis, bis der Blitz den Schild bricht.
+- Wie Akt I und II: ab Welle 4 Formationen; Zentauren kältefest, Amazonen kältefest und zu 50 % sprengfest (bis der Blitz den Schild bricht). Golem und Minotaurus ohne Resistenz.
+- Musik lauter.

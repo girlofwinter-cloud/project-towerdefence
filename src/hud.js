@@ -131,7 +131,7 @@ export function waveWarningView(state) {
     finale,
     tip: special?.tip ?? BOSS_ANNOUNCE.tips[lead?.type] ?? BOSS_ANNOUNCE.tips.boss,
     // Zeichen der Sonderwelle in der Besetzung der Karte
-    icon: (special ? MAPS[state.mapId]?.looks?.[special.icon]?.[0] ?? special.icon : null) ?? lead?.type ?? 'boss',
+    icon: (special ? MAPS[state.mapId]?.looks?.[special.icon] ?? special.icon : null) ?? lead?.type ?? 'boss',
     bosses,
     supply: supplyWave ? hordeSupply(supplyWave, state.mapId) : 0,
     supplyWave: supplyWave ?? null,
@@ -221,6 +221,23 @@ export function waveProgress(state, peak = 0) {
   const open = (state.spawnQueue?.length || 0) + (state.enemies?.length || 0);
   const top = Math.max(Number.isFinite(peak) ? peak : 0, open);
   return { peak: top, fill: top > 0 ? Math.min(1, Math.max(0, 1 - open / top)) : 0 };
+}
+
+// Akt III: Ansage zu Medusa (neu erschienen oder Turm versteinert) oder null. seen: WeakSet der schon gemeldeten
+// Gegner und Effekte, je Ereignis eine Meldung.
+export function medusaNotice(state, seen) {
+  let text = null;
+  for (const e of state.enemies) {
+    if (e.type !== 'medusa' || seen.has(e)) continue;
+    seen.add(e);
+    text = AKT3_STYLE.notice.appear;
+  }
+  for (const fx of state.effects) {
+    if (fx.kind !== 'petrify' || seen.has(fx)) continue;
+    seen.add(fx);
+    text = AKT3_STYLE.notice.petrify;
+  }
+  return text;
 }
 
 // B-180: Boss-Leisten (nur Anzeige). Eine Ansicht je lebendem Boss, die Nekromantin zuerst; mehr als max Bosse

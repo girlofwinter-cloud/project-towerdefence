@@ -1,9 +1,9 @@
 // Akt III: bewegte Endbosse (Zyklop, Medusa) und versteinerte Türme (Bauvorlage docs/design/elemente/Gegner-Akt-III.md,
 // Werte AKT3_STYLE). Nur Zeichnen, keine Spiel-Logik. Alle Koordinaten der Endbosse in Figur-px (Box 0,0 bis w,h).
-import { AKT3_STYLE as A, FIGURE_STYLE as S, TILE } from './config.js';
+import { AKT3_STYLE as A, FIGURE_STYLE as S, TILE, ENEMY_STYLE } from './config.js';
 import { AKT3_FX } from './figures-akt3.js';
 import { enemyFigure } from './figures.js';
-import { parseFigure, drawElements } from './svg-figure.js';
+import { parseFigure, drawElements, withAlpha } from './svg-figure.js';
 import { dprOf } from './sprites.js';
 
 const U = TILE / S.unit;
@@ -152,8 +152,45 @@ export function drawPetrifyBeam(ctx, e, reduced = false) {
   if (!reduced && Math.floor(age / A.stone.flickerStep) % 2) ctx.globalAlpha *= A.stone.flicker;
   ctx.translate(x0, y0);
   ctx.rotate(Math.atan2(y1 - y0, x1 - x0));
-  ctx.scale(len / beam.w, U);
+  ctx.scale(len / beam.w, U * A.stone.beamHeight);
   ctx.translate(0, -beam.h / 2);
   drawElements(ctx, fxParts().beam);
+  ctx.restore();
+}
+
+// Schriftzug über dem versteinerten Turm, solange er steht (nie über den oberen Feldrand); springt beim Erscheinen auf
+export function drawStoneLabel(ctx, t, time, reduced = false) {
+  const L = A.stone.label;
+  const age = time - (t.petrifiedAt ?? -Infinity);
+  const k = reduced || !(age < L.pop) ? 1 : 1 + L.popScale * (1 - Math.max(0, age) / L.pop);
+  ctx.save();
+  ctx.translate(t.x, Math.max(L.size, footY(t) - L.above));
+  ctx.scale(k, k);
+  ctx.font = L.font;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.lineJoin = 'round';
+  ctx.lineWidth = L.line;
+  ctx.strokeStyle = L.ink;
+  ctx.strokeText(L.text, 0, 0);
+  ctx.fillStyle = L.color;
+  ctx.fillText(L.text, 0, 0);
+  ctx.restore();
+}
+
+// Schild-Kreis der Amazone um die Figur (x, y = Figurmitte, r in Spiel-px)
+export function drawShieldRing(ctx, x, y, r) {
+  const N = ENEMY_STYLE.necro, C = A.shield;
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, Math.PI * 2);
+  ctx.fillStyle = withAlpha(N.shieldColor, C.fill);
+  ctx.fill();
+  ctx.strokeStyle = N.ink;
+  ctx.lineWidth = C.ink;
+  ctx.stroke();
+  ctx.strokeStyle = N.shieldColor;
+  ctx.lineWidth = C.line;
+  ctx.stroke();
   ctx.restore();
 }
