@@ -7,6 +7,8 @@ Der Nachtlauf startet jeden Morgen um 5:00 (Cloud, Ablauf `.claude/skills/nachtl
 Zusätzlich baut **Codex** auf dem Mac um 5:15 (launchd `at.towerdefence.nachtlauf-codex`, Starter `scripts/nachtlauf-codex.sh`, Kopie in `~/.local/bin/td-nachtlauf-codex.sh`, Log `~/Library/Logs/td-nachtlauf-codex.log`) freigegebene Backlog-Einträge mit `Nacht: ja`; ohne solchen Eintrag startet Codex gar nicht. Inaktives Fenster des Menschen: 5 bis 8 Uhr.
 Zum Pausieren oben `aus` eintragen.
 
+**Codex pausiert (Mensch 23.12., spart Tokens):** Der launchd-Job ist abgeschaltet, bis der Mensch ihn wieder will. Nichts an Codex geben (kein `Bearbeiter: codex` bei neuen Freigaben, kein Codex-Aufruf). Wieder an: `launchctl enable gui/$(id -u)/at.towerdefence.nachtlauf-codex && launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/at.towerdefence.nachtlauf-codex.plist`
+
 Dauerfreigabe (Mensch 20.12.): Vorschläge der Schicht Features mit `Nacht-geeignet: ja` (kleine Einträge ohne Risiko-Dateien, ohne Balancing, ohne neue Mechanik) darf der Nachtlauf selbst freigeben und bauen, ohne auf meine Entscheidung zu warten. Das gilt auch, wenn der Vorrat nicht leer ist. Die PRs daraus mergt weiter nur der Mensch; `stoppen: B-<nr>` bleibt möglich.
 
 Kreativ-Freigabe (Mensch 22.12.): Claude macht nachts selbst graue Wege, Karten-Entwürfe, Story und neue Figuren (Skill Abschnitt 2e). Ich schaue mir die Ergebnisse an.
