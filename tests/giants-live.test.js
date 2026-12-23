@@ -38,8 +38,8 @@ test('Straße der Riesen: Route, Orts-Knopf, Karte, Musik und Story', () => {
   assert.equal(MAP_INFO.giants.facts.length, 2);
   assert.deepEqual(SOUND.music.byMap.giants, SOUND.music.byMap.caravan);
   const talk = beforeStory(reached(), 'giants');
-  assert.equal(talk.voices[0].speaker, 'alva');
-  assert.equal(talk.voices[0].mood, 'olivenhain-nachdenklich');
+  assert.equal(talk.voices[0].speaker, 'hermion');
+  assert.equal(talk.voices[0].mood, 'froh');
 });
 
 test('Alva erklärt Talos beim ersten Auftritt, auch fürs Gegnerbuch', () => {

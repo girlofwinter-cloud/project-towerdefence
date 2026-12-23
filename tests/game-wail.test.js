@@ -89,7 +89,7 @@ test('B-214: toter Klagegeist lähmt nicht', () => {
 
 test('B-214: Klagegeister auf allen Karten außer der Wiese, ab Welle 9', () => {
   // Karawanenrast: Klagegeist gestrichen (neue Besetzung, Mensch 23.12.)
-  const WAIL_MAPS = Object.keys(MAPS).filter((id) => id !== 'meadow' && id !== 'caravan');
+  const WAIL_MAPS = Object.keys(MAPS).filter((id) => id !== 'meadow' && !MAPS[id].world);
   assert.deepEqual([...NEW_ENEMY_WAVES.wail.maps].sort(), [...WAIL_MAPS].sort());
   assert.equal(NEW_ENEMY_WAVES.wail.from, 9);
   const count = (w, id) => waveFor(w, id).filter((x) => x.type === 'wail').length;
@@ -98,7 +98,7 @@ test('B-214: Klagegeister auf allen Karten außer der Wiese, ab Welle 9', () => 
     assert.equal(newEnemyCount('wail', w, 'graveyard') > 0, w >= 9);
     for (const id of Object.keys(MAPS)) if (!WAIL_MAPS.includes(id)) assert.equal(count(w, id), 0, `${id} Welle ${w}`);
   }
-  for (let w = 1; w <= MAX_WAVES; w++) assert.equal(count(w, 'caravan'), 0, `Karawanenrast Welle ${w}`);
+  for (let w = 1; w <= MAX_WAVES; w++) for (const id of ['caravan', 'giants']) assert.equal(count(w, id), 0, `${id} Welle ${w}`);
   assert.equal(count(9, 'graveyard'), 1);
   // auf den neuen Karten gedämpft: höchstens ein Klagegeist je Welle, Friedhof bleibt bei bis zu 3
   for (let w = 9; w <= MAX_WAVES; w++) for (const id of WAIL_MAPS.filter((m) => m !== 'graveyard')) assert.equal(count(w, id), 1, `${id} Welle ${w}`);

@@ -43,7 +43,7 @@ test('B-382: Nebel und Entdeckt nutzen den gleichen Zähler, der Testblick schal
   assert.equal(discovered.seals[1].fog, false);
   assert.equal(discovered.seals[1].open, false);
   assert.deepEqual(fog.seals.map(({ wins }) => wins), [
-    { sum: 1, max: main.length }, { sum: 0, max: 1 }, // Alte Welt: eine Karte (B-387)
+    { sum: 1, max: main.length }, { sum: 0, max: 2 }, // Alte Welt: Karawanenrast und Straße der Riesen
   ]);
   assert.deepEqual(discovered.seals.map(({ wins }) => wins), fog.seals.map(({ wins }) => wins));
   assert.deepEqual(discovered.target, fog.target);

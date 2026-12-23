@@ -3,10 +3,13 @@ import { C, S, smooth, blob, rng, rr, f1, tc, T, OX, OY } from './lib.mjs';
 import { lines, band, distToPath } from './weg.mjs';
 import * as O from './objekte.mjs';
 import * as R0 from './rand.mjs';
+import { koloss, fusslager } from './koloss.mjs';
+import { details, ziege } from './details.mjs';
+import { shift } from './shift.mjs';
 const OUT = new URL('../', import.meta.url).pathname;
 const VB = [-340, -10, 1580, 680];
 const J = JSON.parse(fs.readFileSync(new URL('../giants-v1.json', import.meta.url)));
-const OBST = [...J.bestehend, ...J.neu.flatMap((n) => n.kacheln)];
+const OBST = J.hindernisse.flatMap((n) => n.kacheln);
 const s = new S(); const R = rng(4711);
 const NO = { stroke: null, nostroke: true };
 const { flat } = O;
@@ -45,7 +48,7 @@ function mosaik(cx, cy, w, h, seed) {
   }
   s.path(O.bolt(cx, cy, h / 40), '#f2c14e', { stroke: C.mLine, sw: 1.2, op: 0.6 });
 }
-mosaik(270, 250, 66, 46, 5); mosaik(690, 470, 74, 50, 8); mosaik(112, 212, 56, 40, 13); mosaik(330, 566, 50, 36, 21);
+mosaik(270, 250, 66, 46, 5); mosaik(690, 470, 74, 50, 8); mosaik(470, 396, 92, 60, 27); mosaik(330, 566, 50, 36, 21);
 // Gras, Blumen, Kiesel (Feld + Rand)
 for (let i = 0; i < 520; i++) {
   const x = rr(R, -335, 1235), y = rr(R, -2, 662);
@@ -72,23 +75,33 @@ lines.forEach((cl) => { for (let i = 6; i < cl.length - 6; i += 3) {
 } });
 // Kiesel und Grashalme am Rand, Karrenspuren als kurze Flecken
 lines.forEach((cl) => { for (let i = 3; i < cl.length - 3; i += 4) { const p = cl[i], a = cl[i - 1], b = cl[i + 1]; const L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; const nx = -(b[1] - a[1]) / L, ny = (b[0] - a[0]) / L; const sg = R() < 0.5 ? 1 : -1; const x = p[0] + nx * 21 * sg, y = p[1] + ny * 21 * sg; if (!far(x, y, 19)) continue; if (R() < 0.45) O.tuft(s, x, y + 3, C.meadowD, 0.6); else if (R() < 0.5) s.ell(x, y, rr(R, 2, 3.4), rr(R, 1.4, 2.2), C.mD, { stroke: C.ink, sw: 1 }); } });
-// Fussspuren der Riesen: zwei grosse, flache Abdruecke (bebaubar)
-for (const [x, y] of [[236, 300], [770, 410]]) { flat(s, blob(x, y, 15, 24, 10, 0.08, R), C.groundD, 0.34); for (const [dx, dy, r] of [[-11, -29, 5], [-1, -33, 4.4], [8, -31, 3.8], [15, -26, 3.2]]) s.ell(x + dx, y + dy, r, r, C.groundD, { op: 0.34 }); }
 // ---- 3 Rand: Haine hinten, Rumpf, Arm, Tempel ----
-R0.tempel(s); R0.arm(s); R0.rumpf(s); R0.brunnen(s); R0.bogen(s); R0.hain(s);
+R0.tempel(s); R0.brunnen(s); shift(s, 24, 0, () => R0.bogen(s)); R0.hain(s); // Bogen und Schwert stehen nebeneinander, ohne sich zu schneiden
+// linker Rand: Felsgruppe, Saeulenreste, Oliven und Zypressen statt Rumpf und Arm
+for (const [x, y, k] of [[-292, 196, 0.95], [-258, 214, 0.75], [-318, 420, 1.05]]) O.zypresse(s, x, y, k);
+for (const [x, y, k] of [[-196, 356, 3.4], [-160, 368, 2.1], [-226, 372, 1.5], [8, 432, 1.6]]) O.stein(s, x, y, k);
+O.olive(s, -120, 190, 1.35); O.olive(s, -262, 326, 1.1);
+O.saeuleSteht(s, -132, 448, 92, 24, true); O.saeuleSteht(s, -90, 452, 52, 24, true);
+shift(s, -580, 190, () => O.saeuleLiegt(s));
+for (const [x, y, k] of [[-200, 130, 1.2], [-40, 440, 1.1], [-270, 450, 0.9]]) O.busch(s, x, y, k);
+
 // Wegpfosten: Eingaenge rot, Ausgaenge blau
-for (const x of [[146, 40], [234, 40]]) O.pfosten(s, x[0], x[1] + 4, C.red);
+for (const x of [[234, 40]]) O.pfosten(s, x[0], x[1] + 4, C.red);
 for (const y of [486, 554]) O.pfosten(s, 34, y, C.red);
 for (const y of [246, 320]) O.pfosten(s, 868, y, '#3f78a8');
 for (const x of [726, 814]) O.pfosten(s, x, 646, '#3f78a8');
 // ---- 4 Hindernisse, von hinten nach vorn ----
-O.saeuleLiegt(s); O.treppe(s); O.handKeil(s);
-O.shadowPoly(s, [[480, 264], [516, 278], [452, 290], [422, 274]], 0.2); O.shadowPoly(s, [[490, 434], [524, 440], [452, 468], [420, 456]], 0.2);
-O.fuss(s, 286, 94, 3); O.olive(s, 652, 246, 1.0);
-O.leiter(s, 534, 282, 512, 104); O.reisender(s, 536, 288, '#3f78a8'); O.reisender(s, 520, 150, C.tent); O.reisender(s, 478, 108, '#3f78a8'); O.stein(s, 414, 285, 0.8); O.tuft(s, 424, 289); O.tuft(s, 522, 289);
-O.kopf(s); O.schild(s);
-O.fuss(s, 446, 340, 8); O.leiter(s, 532, 442, 514, 366); O.stein(s, 414, 442, 0.9); O.tuft(s, 420, 448); O.reisender(s, 414, 430, C.tent); O.amphore(s, 524, 448, 0.55);
-O.schwert(s); O.lager(s); O.kelch(s);
+O.treppe(s); O.olive(s, 652, 246, 1.0);
+O.olive(s, 494, 524, 1.0); O.kelch(s);
+shift(s, 40, 480, () => O.saeuleLiegt(s)); // liegende Saeule: Kacheln (9..12, 12..13)
+koloss(s); O.pfosten(s, 158, 44, C.red); fusslager(s); // linker Eingangspfosten steht vor dem Bein
+details(s);
+// Brief-Wunder und Relikte: Steinkopf mit Licht, Donnerschild im Feld, Riesenschwert im rechten Rand
+O.kopf(s); O.schild(s); shift(s, 46, 0, () => O.schwert(s));
+// Lagerleben an der liegenden Saeule, Ziegen im Rand, Blumen (flach, bebaubar)
+O.zelt(s, 566, 606, 30, 22, C.cream, C.red); O.reisender(s, 548, 608, '#3f78a8'); O.amphore(s, 404, 606, 0.5);
+ziege(s, 118, 644); ziege(s, 156, 652, -1); ziege(s, 912, 300, -1); ziege(s, -196, 470);
+for (const [cx, cy] of [[196, 452], [262, 118], [660, 118], [742, 402], [342, 640], [640, 636], [-120, 232]]) for (let j = 0; j < 7; j++) { const x = cx + rr(R, -18, 18), y = cy + rr(R, -9, 9), col = ['#f6f0d2', '#d9624c', '#8f70b0'][j % 3]; for (const [dx, dy] of [[-2, 0], [2, 0], [0, -2], [0, 2]]) s.circ(x + dx, y + dy, 1.9, col, NO); s.circ(x, y, 1.2, C.goldL, NO); }
 const SCENE = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${VB.join(' ')}" width="${VB[2]}" height="${VB[3]}">\n${s}\n</svg>\n`;
 fs.writeFileSync(OUT + 'strasse-der-riesen-scene.svg', SCENE);
 console.log('scene', SCENE.length, 'Elemente', (SCENE.match(/<(path|circle|ellipse|rect)/g) || []).length);
@@ -106,12 +119,11 @@ F('zypresse', '-24 -84 48 90', (f) => O.zypresse(f, 0, 0, 1.15));
 
 const positions = {
   _info: 'Rahmen-px (Kachel 40, Feld ab 50,50). Ursprung der Figur = Fuss/Anker. 5. Wert phase_s versetzt die Animation. Klassen siehe strasse-der-riesen-motion.json.',
-  feuer: [['feuer-flamme', 414, 562, 'flackern', 0, 0.55]],
-  wimpel: [['wimpel', 392, 530, 'wimpel', 0], ['wimpel', 498, 92, 'wimpel', 0.6], ['wimpel', -122, 228, 'wimpel', 0.3]],
+  feuer: [['feuer-flamme', -93, 282, 'flackern', 0, 0.4], ['feuer-flamme', 70, 276, 'flackern', 0.2, 0.22], ['feuer-flamme', 462, 276, 'flackern', 0.35, 0.22]],
+  wimpel: [['wimpel', -68, 264, 'wimpel', 0], ['wimpel', 558, 265, 'wimpel', 0.6], ['wimpel', 556, 96, 'wimpel', 0.3], ['wimpel', 566, 584, 'wimpel', 0.9]],
   kopfglut: (() => { const H = O.H(19, -5), M = O.H(2, 36); return [['kopf-glut', +f1(H[0]), +f1(H[1]), 'glut', 0, 1], ['kopf-glut', +f1(M[0]), +f1(M[1] + 3), 'glut', 0.9, 1.35]]; })(),
   rauch: [0, 1.4, 2.8].map((d) => ['rauch-puff', 64, 310, 'rauch', d]),
-  funken: [['funke', 138, 74, 'funke', 0], ['funke', 52, 196, 'funke', 0.9], ['funke', 122, 108, 'funke', 1.7]],
-  voegel: [['vogel', 492, 74, 'kreisen', 0], ['vogel', 492, 74, 'kreisen', 2.6], ['vogel', 978, 60, 'kreisen', 4.1]],
+  voegel: [['vogel', 636, 58, 'kreisen', 0], ['vogel', 636, 58, 'kreisen', 2.6], ['vogel', 978, 60, 'kreisen', 4.1]],
   zypressen: [[-214, 250, 0], [1106, 262, 1.2], [-44, 662, 2.1], [942, 660, 0.7], [1214, 650, 1.6]].map(([x, y, d]) => ['zypresse', x, y, 'wiegen', d]),
 };
 fs.writeFileSync(OUT + 'strasse-der-riesen-positions.json', JSON.stringify(positions, null, 1));

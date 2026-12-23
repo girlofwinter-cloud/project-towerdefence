@@ -2160,4 +2160,4 @@ Gemalte Fassung 1 mit leichtem Sandtreiben, 16 neue Hindernisse (166 Bauplätze)
 npm test 1387 grün, e2e nicht gelaufen. Offen: Spieltest, Tokens `giants-*` in TOKENS.md, leeres Karten-Feld oben im Testmodus, Fassung 2 für die nächste Karte.
 
 ## 23.12. Straße der Riesen live auf der Insel (developer)
-`MAPS.giants`, zweiter Ort der Alten Welt nach Sieg auf der Karawanenrast; Wolken über der Statue weichen; Story-Tafeln, Musik; Karawanenrast-Texte ohne Schatten. Bestehende Tests mit Entwurfs-/Nur-Karawanenrast-Erwartung offen (Mensch entscheidet).
+`MAPS.giants`, zweiter Ort der Alten Welt nach Sieg auf der Karawanenrast; Wolken über der Statue weichen; Story-Tafeln, Musik; Karawanenrast-Texte ohne Schatten. Neue Szene (76 Hindernisse), eigene Sonderwellen mit Talos, Hermion spricht die Anfangs-Tafeln; veraltete Tests auf den Stand gebracht (Mensch: ja).

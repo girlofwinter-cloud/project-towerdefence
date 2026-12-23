@@ -3,7 +3,7 @@ import fs from 'fs'; import http from 'http'; import path from 'path';
 import { compose, shots, chromium, REPO, D } from './compose.mjs';
 import { lines } from './weg.mjs';
 const J = JSON.parse(fs.readFileSync(D + 'giants-v1.json'));
-const OBST = [...J.bestehend, ...J.neu.flatMap((n) => n.kacheln)];
+const OBST = J.hindernisse.flatMap((n) => n.kacheln);
 const { WPA, WPB } = await import('./weg.mjs');
 const pathT = new Set(); for (const WP of [WPA, WPB]) for (let i = 1; i < WP.length; i++) { let [c, r] = WP[i - 1]; const [c1, r1] = WP[i]; const dc = Math.sign(c1 - c), dr = Math.sign(r1 - r); for (;;) { if (c >= 0 && c < 20 && r >= 0 && r < 14) pathT.add(c + ',' + r); if (c === c1 && r === r1) break; c += dc; r += dr; } }
 const obs = new Set(OBST.map(([c, r]) => c + ',' + r));

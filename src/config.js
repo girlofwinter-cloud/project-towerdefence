@@ -472,14 +472,20 @@ const CARAVAN_HORDE = {
   ],
 };
 
-// Straße der Riesen (Akt III, Entwurf): wie die Karawanenrast, dazu Talos neu (Werte ungetestet, Spieltest des Menschen)
+// Straße der Riesen (Akt III): Brontars Prüfung, Talos im Mittelpunkt (Werte ungetestet, Spieltest des Menschen).
+// Normale Wellen wie auf der Karawanenrast, dazu mindestens 2 Talos; eigene Sonderwellen und Formationsfolge.
 const GIANTS_HORDE = {
-  ...CARAVAN_HORDE,
   focus: 'talos',
+  formation: ['rearguard', 'squads', 'swarm'],
+  traits: CARAVAN_HORDE.traits,
   normal: { ...CARAVAN_HORDE.normal, atLeast: { ...CARAVAN_HORDE.normal.atLeast, talos: 2 } },
   pool: [
-    ...CARAVAN_HORDE.pool,
-    { home: 14, name: 'Erzwache', icon: 'talos', tip: 'Talos eilt mit geplatzter Ferse: Frost bereit!', factors: { grunt: 0.15, runner: 0.25, tank: 0.3 }, atLeast: { talos: 9 }, fill: ['talos'], trim: ['grunt', 'runner', 'tank'] },
+    { home: 7, name: 'Donnerläufer', icon: 'runner', tip: 'Zentauren spüren keinen Frost: Blitz und Pfeile.', factors: { grunt: 0.2, runner: 2, tank: 0.5 }, atLeast: { runner: 32, talos: 2 }, fill: ['runner', 'tank'], trim: ['grunt', 'tank'] },
+    { home: 11, name: 'Hörnersturm', icon: 'minotaur', tip: 'Minotauren stürmen getroffen los: Frost bremst.', factors: { grunt: 0.2, runner: 0.2, tank: 0.5 }, atLeast: { minotaur: 22, talos: 3 }, fill: ['minotaur'], trim: ['grunt', 'runner', 'tank'] },
+    { home: 14, name: 'Erzwache', icon: 'talos', tip: 'Talos eilt mit geplatzter Ferse: Frost bereit!', factors: { grunt: 0.1, runner: 0.2, tank: 0.3 }, atLeast: { talos: 10 }, fill: ['talos'], trim: ['grunt', 'runner', 'tank'] },
+    { home: 18, name: 'Riesenmarsch', icon: 'talos', tip: 'Scharfschützen treffen Talos und Golems hart.', factors: { grunt: 0.1, runner: 0.2, tank: 0.8 }, atLeast: { talos: 8, tank: 6 }, fill: ['talos', 'tank'], trim: ['grunt', 'runner'] },
+    { home: 11, name: 'Tempelwache', icon: 'shielded', tip: TIP.hardShields, factors: { grunt: 0.2, runner: 0.25, tank: 0.5, shielded: 9.4 }, atLeast: { shielded: 24, talos: 3 }, fill: ['tank', 'runner', 'grunt'], trim: ['grunt', 'runner', 'tank'] },
+    { home: 11, name: 'Sturmschwingen', icon: 'bat', tip: TIP.flyers, factors: { grunt: 0.2, runner: 0.25, bat: 5 }, atLeast: { bat: 30, talos: 2 }, fill: ['bat', 'tank'], trim: ['grunt', 'runner'] },
   ],
 };
 
@@ -1071,19 +1077,17 @@ MAPS.giants = {
   waypoints: [[3, -1], [3, 3], [7, 3], [7, 6], [13, 6], [13, 11], [17, 11], [17, 14]],
   extraPaths: [[[-1, 11], [3, 11], [3, 9], [7, 9], [7, 6], [13, 6], [13, 2], [17, 2], [17, 5], [20, 5]]],
   obstacles: [
-    [9, 3], [10, 3], [11, 3], [9, 4], [10, 4], [11, 4], [9, 5], [10, 5], [11, 5], // oberer Statuenfuß
-    [9, 7], [10, 7], [11, 7], [9, 8], [10, 8], [11, 8], [9, 9], [10, 9], [11, 9], // unterer Statuenfuß
-    [0, 6], [1, 6], [2, 6], [0, 7], [1, 7], [2, 7], [0, 8], [1, 8], [2, 8], // gestürzter Steinkopf
-    [8, 0], [9, 0], [10, 0], [11, 0], [8, 1], [9, 1], [10, 1], [11, 1], // umgestürzte Säule
-    [15, 7], [16, 7], [15, 8], [16, 8], // Riesenschild
-    [19, 8], [19, 9], [19, 10], [19, 11], // zerbrochenes Schwert
-    [8, 12], [9, 12], // Lager der Reisenden
-    [0, 1], [1, 1], [0, 2], [1, 2], // Riesenhand mit Donnerkeil
+    [9, 0], [10, 0], [11, 0], [9, 1], [10, 1], [11, 1], [9, 2], [10, 2], [11, 2], [8, 3], [9, 3], [10, 3], [11, 3], [12, 3], [8, 4], [9, 4], [10, 4], [11, 4], [12, 4], [8, 5], [9, 5], [10, 5], [11, 5], [12, 5], // rechter Riesenfuß (Bein läuft aus dem Bild)
+    [0, 0], [1, 0], [0, 1], [1, 1], [0, 2], [1, 2], [0, 3], [1, 3], [2, 3], [0, 4], [1, 4], [2, 4], [0, 5], [1, 5], [2, 5], // linker Riesenfuß (Bein läuft aus dem Bild)
     [18, 0], [19, 0], [18, 1], [19, 1], // Riesentreppe mit Säulenstümpfen
-    [4, 12], [5, 12], [4, 13], [5, 13], // Riesenkelch mit Wasser
+    [4, 12], [5, 12], [4, 13], [5, 13], // Riesenkelch mit ausgelaufenem Wasser
     [14, 3], [15, 3], [14, 4], [15, 4], // alter Olivenbaum
+    [10, 10], [11, 10], [10, 11], [11, 11], // junger Olivenbaum
+    [9, 12], [10, 12], [11, 12], [12, 12], [9, 13], [10, 13], [11, 13], [12, 13], // liegende Säule
+    [0, 6], [1, 6], [2, 6], [0, 7], [1, 7], [2, 7], [0, 8], [1, 8], [2, 8], // gestürzter Steinkopf
+    [15, 7], [16, 7], [15, 8], [16, 8], // Riesenschild
   ],
-  obstacleReason: 'Hier liegen die Trümmer der Riesen oder steht ein alter Olivenbaum (Statue, Steinkopf, Hand, Treppe, Säule, Schild, Schwert, Kelch, Lager)',
+  obstacleReason: 'Hier stehen die Füße des Riesen, liegen Trümmer oder steht ein Olivenbaum',
   // gemalte Szene src/scenes/giants-scene.js (Boden, Weg, Bauten, Pfosten an Ein- und Ausgängen), Bewegung
   // src/painted-giants.js; noFlag: keine Wellenfahne (der Entwurf hat eigene Pfosten, Wellenstart über den Knopf)
   theme: { painted: { scene: 'giants', noCastle: true, noFlag: true } },

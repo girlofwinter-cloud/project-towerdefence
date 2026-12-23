@@ -907,6 +907,8 @@ test('B-103: jede Karte hat 2 bis 4 Hindernisse, nie auf Weg/Tor/Ziel, canBuild 
     else if (id === 'manta') assert.equal(m.obstacles.length, 69, `${id}: Kacheln der gemalten Szene`);
     // Karawanenrast (B-387, Mensch 20.12.): 52 Kacheln der Riesenbauten (Steinhand, Lager, Oase, Bogen, Obelisk, Krug, Krebspanzer, Säule, Zelt, Treppe)
     else if (id === 'caravan') assert.equal(m.obstacles.length, 52, `${id}: Kacheln der gemalten Szene`);
+    // Straße der Riesen (Mensch 23.12.): 76 Kacheln (zwei Riesenfüße, Treppe, Kelch, zwei Oliven, Säule, Steinkopf, Schild)
+    else if (id === 'giants') assert.equal(m.obstacles.length, 76, `${id}: Kacheln der gemalten Szene`);
     else if (m.obstacleGroups) assert.equal(m.obstacles.length, { fork: 56, meadow: 17, ice: 38, volcano: 54 }[id] ?? 34, `${id}: Kacheln der großen Bauten`);
     else assert.ok(m.obstacles.length >= 2 && m.obstacles.length <= 4, `${id}: ${m.obstacles.length} Hindernisse`);
     const s = createGame({ mapId: id });
@@ -926,7 +928,7 @@ test('B-103: jede Karte hat 2 bis 4 Hindernisse, nie auf Weg/Tor/Ziel, canBuild 
       if (!torNah) for (const [ec, er] of ends) assert.ok(Math.max(Math.abs(ec - c), Math.abs(er - r)) > 1, `${id} ${c},${r} an Tor/Ziel ${ec},${er}`);
       const res = canBuild(s, c, r);
       assert.equal(res.ok, false, `${id} ${c},${r} bebaubar`);
-      assert.match(res.reason, /Baum|Fels|Reifenstapel|Berg|Gebäude|Findling/); // race: Reifenstapel (Mensch, 04.12.); mine: Berg (B-282); fork: Gebäude (Erntefest)
+      assert.match(res.reason, /[Bb]aum|Fels|Reifenstapel|Berg|Gebäude|Findling/); // giants: Riesenfüße, Trümmer, Olivenbaum // race: Reifenstapel (Mensch, 04.12.); mine: Berg (B-282); fork: Gebäude (Erntefest)
     }
   }
 });
@@ -3131,7 +3133,8 @@ test('Fahnen-Kacheln: canBuild lehnt ab ("Hier steht die Fahne"), Nachbarkacheln
     const s = createGame({ mapId: id });
     const tiles = MAPS[id].flagTiles;
     // B-282: Bergwerk zeigt die Welle auf einem Gong im oberen Rand (Box im Rand: painted.test.js), keine Fahnen-Kachel
-    if (MAPS[id].theme?.painted?.gong) { assert.deepEqual(tiles, [], `${id}: Gong statt Fahne`); assert.equal(s.flagTiles.size, 0); continue; }
+    // Gong (Bergwerk) oder noFlag (Straße der Riesen, eigene Pfosten): keine Fahnen-Kachel
+    if (MAPS[id].theme?.painted?.gong || MAPS[id].theme?.painted?.noFlag) { assert.deepEqual(tiles, [], `${id}: keine Fahne`); assert.equal(s.flagTiles.size, 0); continue; }
     assert.ok(tiles.length >= 1, `${id}: Fahnen-Kachel vorhanden`);
     assert.equal(s.flagTiles.size, tiles.length);
     for (const [c, r] of tiles) {
@@ -4697,6 +4700,7 @@ const WAVE_FOCUS = {
   Lichterzauber: ['wisp'], Geschenkediebe: ['runner'], Schneetrolle: ['tank'], Sternschnuppen: ['wisp', 'runner'], Lebkuchenheer: ['grunt'], Nussknackergarde: ['shielded'],
   Auferstandene: ['grunt'], Leichenzug: ['healer'], Moorleichen: ['tank'], Geisterstunde: ['wisp'], Totenwache: ['shielded'], Hexensabbat: ['mage'],
   Startfeld: ['runner'], Windschatten: ['runner'], Schwertransport: ['tank'], Schlussspurt: ['runner', 'ember'], Leitplanken: ['shielded'], Abgaswolke: ['bat'],
+  Donnerläufer: ['runner'], 'Hörnersturm': ['minotaur'], Erzwache: ['talos'], Riesenmarsch: ['talos', 'tank'], Tempelwache: ['shielded'], Sturmschwingen: ['bat'],
   Wüstenreiter: ['runner'], Stierherde: ['minotaur'], Riesenträger: ['tank'], Plünderzug: ['runner', 'tank'], Amazonen: ['shielded'], Geierschwarm: ['bat'],
   Trollstollen: ['tank'], Grubenwache: ['shielded'], 'Stollenkäfer': ['beetle'], Bergrutsch: ['tank'], Grubengeister: ['wisp'], 'Höhlenflatterer': ['bat'],
   Lazarettschiffe: ['healer'], Sturmflut: ['grunt'], Kaperfahrt: ['runner'], Rettungsflotte: ['healer'], 'Rammböcke': ['tank'], Nebelzauberer: ['mage'],
@@ -5612,7 +5616,7 @@ describe('Karawanenrast: neue Besetzung', () => {
   });
 
   test('andere Karten: keine neuen Typen, kein Aussehen, Besetzung unberührt', () => {
-    for (const id of Object.keys(MAPS).filter((m) => m !== 'caravan')) {
+    for (const id of Object.keys(MAPS).filter((m) => !MAPS[m].world)) { // Besetzung Akt III gilt nur in der Alten Welt
       // Wellen ohne Besetzungs-Flags: bitgleich zu vorher
       assert.equal(MAPS[id].bossSwap ?? MAPS[id].looks, undefined, id);
       for (let w = 1; w <= MAX_WAVES; w++) {
