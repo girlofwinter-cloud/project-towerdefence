@@ -2137,3 +2137,7 @@ Test verlangt für jede neue Karte eigene Folge und Resistenzen. Werte ungeteste
 ## 2026-12-23 · Karawanenrast + Gift/Laser: Mensch gibt Live-Gang frei (PR #535)
 - Zusätzlich auf allen Karten: Giftmeister-Deckel 1,5 % (Gegner) / 0,5 % (Bosse) je Sekunde; Laserlanze je weiterem Gegner 20 % weniger; Amazone 225, Medusa 2500 Leben. Stand aus #536/#537 eingeholt, Karawanenrast behält die gespielte Formationsfolge.
 - Entscheidung Mensch: ganzen PR bei grüner CI mergen; Werte teils ungespielt. Review APPROVE. Offen: Schild-Kreis und "Versteinert!" im Design-System nachtragen.
+
+## 23.12. Karawanenrast: Amazonen schwächer (orchestrator)
+Mensch: Amazonen zu stark. Leben 2,5-fach → 1,8-fach (225 → 162 Basis), Schild und Resistenzen unverändert.
+Dazu rund ein Viertel weniger Amazonen in ihrer Sonderwelle (Welle 14: 40 → 30), dafür Golems, Zentauren und Hopliten. Testwert entsprechend angepasst (vom Menschen gewählt). Spieltest offen.
