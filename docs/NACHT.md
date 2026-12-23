@@ -18,6 +18,7 @@ Format: `- <ordner>: ausarbeiten | verwerfen | einbauen | ändern: <was>`
 Vorschläge: `- stoppen: B-<nr>` (Auto-Freigabe zurücknehmen) | `- freigeben: B-<nr>` | `- verwerfen: B-<nr>` | `- streichen: B-<nr>` (Pflege-Liste)
 Beispiel: `- nacht/2026-12-20/kirschbluete: ausarbeiten`
 
+- story-akt-3: ändern: Story von Akt III komplett neu schreiben (Mensch 23.12.: "wir haben ja alles verändert"). Heute Nacht ist das das Stück der Kreativ-Schicht (2e Nr. 3), statt der Reihenfolge; Umschreiben von `docs/design/briefs/akt-3-story.md` ist dafür erlaubt. Grundlage: `akt-3-pruefung.md` (fünf Götter schicken Sagenwesen als Prüfung, Nyktar entfällt, Hermion und Orogas bleiben) und `akt-3-endbosse.md` (Zyklop, Medusa); Karten und Insel aus `akt-3.md` (ohne Plünderer), Übergang `aufbruch-alte-welt.md`, Sprecher `story-stimmen.md`. Neu: Ablauf je Ort, Tafel-Texte (vorher/nachher), Alvas Erklärung zu jedem neuen Gegner, Abschluss; die Zuordnung der Alva-Porträts aus dem alten Brief mitnehmen und anpassen. Status "Entwurf (Nachtlauf)", nur Text, kein Code.
 - nacht/2026-12-20/karawanenrast: ändern: erste Karte von Akt III (Brief `docs/design/briefs/akt-3.md`, B-379), wartet auf grauen Weg mit Steinhand, nicht ausarbeiten
 - nacht/2026-12-20/tempelteich: ändern: für später aufgehoben, gehört nicht zu Akt III (Mensch 20.12.), nicht ausarbeiten
 
