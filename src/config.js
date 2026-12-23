@@ -1003,7 +1003,6 @@ export const MAPS = {
     horde: CARAVAN_HORDE, // B-387 (Werte ungetestet)
     // Besetzung Akt III: diese Typen kommen hier nicht vor, Medusa ersetzt die Nekromantin;
     // looks = Aussehen und Name je Typ (ENEMY_LOOKS), Werte gleich.
-    modifiers: { enemyHp: 1.1 }, // Spieltest Mensch 23.12.: zu leicht, Leben +10 %
     typeHp: { shielded: 2 }, // Spieltest Mensch 23.12.: Amazonen doppelte Leben, nur beim Spawn (HP-Band unverändert)
     refillEnemies: ['beetle'], // kommen nicht; anders als excludeEnemies bleibt ihr Leben im HP-Band, andere füllen auf
     excludeEnemies: ['healer', 'mage', 'wisp', 'wail', 'skeleton', 'necro', 'digger'],

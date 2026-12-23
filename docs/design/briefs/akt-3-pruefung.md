@@ -57,7 +57,7 @@ Neue Türme. Skelettkrieger und Zentaur als eigene Gegner mit Fähigkeit bleiben
 
 ## Nach Spieltest (Mensch 23.12.)
 "zu einfach". Nur Karawanenrast; ersetzt oben Satyr, Panzerkäfer und die Medusa-Werte.
-- Alle Gegner +10 % Leben.
+- Kein allgemeiner Leben-Aufschlag: die zuerst beschlossenen +10 % sind wieder raus, weil die Gegner sonst stärker wurden.
 - Kein Satyr, nur Hopliten. Kein Panzerkäfer (andere Gegner füllen das Leben auf); "Plünderzug" mit Zentauren und Golems.
 - Medusa (Welle 15 und 20): 2000 Leben, alle 6 s bis zu zwei Türme in 5 Kacheln für 4 s; Phase 2 wie bisher. Ansage beim Erscheinen und Versteinern, "Versteinert!" über dem Turm, dickerer und längerer Strahl.
 - Amazone: 180 Leben, sichtbarer Schild-Kreis, bis der Blitz den Schild bricht.
