@@ -2165,3 +2165,7 @@ npm test 1387 grün, e2e nicht gelaufen. Offen: Spieltest, Tokens `giants-*` in 
 ### 23.12. Karte der Welten: Wolken wie auf der Insel
 - Die Weltkarte blendet die Wolken freigeschalteter Orte der Alten Welt aus, zeigt deren Namen und deckt wie die Insel den Götterberg ab.
 - Geprüft: npm test, e2e voyage/screens, Screenshots Insel gegen Weltkarte.
+
+### 23.12. Karte der Welten: Schein folgt der Küste
+- Der ovale Hover-Schein ragte über die Inseln hinaus; jetzt leuchtet die Küstenlinie (beide Inseln).
+- Geprüft: npm test, e2e voyage/screens, Screenshots mit Zeiger auf beiden Inseln.

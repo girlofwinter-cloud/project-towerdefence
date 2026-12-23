@@ -88,6 +88,16 @@ async function sceneFor(view) {
     scene.querySelector('#chart-mist-manta')?.remove();
   }
   if (fog) scene.append(...[...fog.children].map((node) => node.cloneNode(true)));
+  // Schein beim Zeigen auf eine Insel: Kopie ihrer Küstenlinie, sichtbar erst per CSS
+  for (const { id, coast } of A.worlds) {
+    const path = scene.querySelector(coast);
+    if (!path) continue;
+    const glow = path.cloneNode(false);
+    for (const name of ['fill', 'stroke', 'stroke-width', 'opacity']) glow.removeAttribute(name);
+    glow.setAttribute('class', 'atlas-glow');
+    glow.setAttribute('data-world', id);
+    path.parentNode.append(glow);
+  }
   animateParts(scene, [...motion.waves, ...motion.ships, ...motion.fog]);
   if (view.discovered) {
     // Wolken der Alten Welt: Reihenfolge wie in insel-nebel.svg, erst sammeln, dann entfernen
@@ -166,6 +176,7 @@ function islandHit(onWorld, world, [x, y, right, bottom], placeControl) {
   const [, , width, height] = A.viewBox;
   const node = element('button', 'atlas-island-hit');
   node.type = 'button';
+  node.dataset.world = world.id;
   node.setAttribute('aria-label', `${world.name} öffnen`);
   node.style.width = `${(right - x) / width * 100}%`;
   node.style.height = `${(bottom - y) / height * 100}%`;
