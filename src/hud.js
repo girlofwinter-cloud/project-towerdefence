@@ -1,5 +1,5 @@
 // Reine Darstellungs-Helfer fürs HUD (kein DOM).
-import { START_LIVES, maxWavesFor, ENEMY_TYPES, BOSS_BAR, AUTO_WAVE_SETTING, isBoss, waveSummary, hordeWave, formationNote, hordeSupply, WAVE_BANNER, HORDE, WIDTH, BOSS_ANNOUNCE, TOP_BAR, CURSE_MEDALS, CURSES, CASTER_BOSSES } from './config.js';
+import { START_LIVES, maxWavesFor, ENEMY_TYPES, BOSS_BAR, AUTO_WAVE_SETTING, isBoss, waveSummary, waveLooks, enemyName, enemyType, hordeWave, formationNote, hordeSupply, WAVE_BANNER, HORDE, WIDTH, BOSS_ANNOUNCE, TOP_BAR, CURSE_MEDALS, CURSES, CASTER_BOSSES, AKT3_STYLE, MAPS } from './config.js';
 import { earlyStartPreview, canBuild, nearLava } from './game.js';
 import { COLS, ROWS } from './config.js'; // B-313
 
@@ -89,7 +89,7 @@ export function wavePreviewText(state) {
   if (state.waveActive || state.status !== 'playing' || state.wave >= maxWavesFor(state.mapId, state.mode)) return null;
   const n = state.wave + 1;
   const special = hordeWave(n, state.mapId, state.hordeSeed);
-  const list = enemyList(waveSummary(n, state.mapId, state.modifiers, state.hordeSeed), Boolean(special));
+  const list = enemyList(waveLooks(n, state.mapId, state.modifiers, state.hordeSeed), Boolean(special));
   const note = formationNote(n, state.mapId, Object.keys(waveSummary(n, state.mapId, state.modifiers, state.hordeSeed))); // B-393
   return `${special ? `Sonderwelle ${special.name}` : 'Kommt'}: ${list}${note ? `. ${note}` : ''}`;
 }
@@ -98,7 +98,7 @@ export function wavePreviewText(state) {
 function enemyList(summary, bySize) {
   const entries = Object.entries(summary);
   if (bySize) entries.sort((a, b) => b[1] - a[1]);
-  return entries.map(([type, k]) => `${k}× ${ENEMY_TYPES[type].name}`).join(', ');
+  return entries.map(([type, k]) => `${k}× ${enemyName(type)}`).join(', ');
 }
 
 // B-317: Ankündigung der nächsten noch nicht gestarteten schweren Welle (Sonderwelle der Karte oder Welle mit Boss laut
@@ -110,7 +110,7 @@ export function waveWarningView(state) {
   const last = maxWavesFor(state.mapId, state.mode);
   for (let w = state.wave + 1; w <= Math.min(last, state.wave + HORDE.warnAhead); w++) near.push(w);
   const specialOf = (w) => (HORDE.slots.includes(w) ? hordeWave(w, state.mapId, state.hordeSeed) : null);
-  const bossesOf = (w) => foeList(waveSummary(w, state.mapId, state.modifiers, state.hordeSeed)).filter((f) => isBoss(f.type));
+  const bossesOf = (w) => foeList(waveLooks(w, state.mapId, state.modifiers, state.hordeSeed)).filter((f) => isBoss(enemyType(f.type)));
   const n = near.find((w) => specialOf(w) || bossesOf(w).length);
   if (n === undefined) return null;
   const special = specialOf(n);
@@ -130,7 +130,8 @@ export function waveWarningView(state) {
     title: `${when}: ${name}`,
     finale,
     tip: special?.tip ?? BOSS_ANNOUNCE.tips[lead?.type] ?? BOSS_ANNOUNCE.tips.boss,
-    icon: special?.icon ?? lead?.type ?? 'boss',
+    // Zeichen der Sonderwelle in der Besetzung der Karte
+    icon: (special ? MAPS[state.mapId]?.looks?.[special.icon]?.[0] ?? special.icon : null) ?? lead?.type ?? 'boss',
     bosses,
     supply: supplyWave ? hordeSupply(supplyWave, state.mapId) : 0,
     supplyWave: supplyWave ?? null,
@@ -145,7 +146,7 @@ export function supplyText(warn) {
 
 // Gegner einer Zusammenfassung als Liste { type, count, name }, größte Gruppe zuerst
 function foeList(summary) {
-  return Object.entries(summary).sort((a, b) => b[1] - a[1]).map(([type, count]) => ({ type, count, name: ENEMY_TYPES[type].name }));
+  return Object.entries(summary).sort((a, b) => b[1] - a[1]).map(([type, count]) => ({ type, count, name: enemyName(type) }));
 }
 const foeText = (foes) => foes.map((f) => `${f.count}× ${f.name}`).join(', ');
 
@@ -155,7 +156,7 @@ const foeText = (foes) => foes.map((f) => `${f.count}× ${f.name}`).join(', ');
 export function wavePlaqueView(state, warn = waveWarningView(state)) {
   if (!warn && (state.waveActive || state.status !== 'playing' || state.wave >= maxWavesFor(state.mapId, state.mode))) return null;
   const n = state.wave + 1;
-  const all = foeList(waveSummary(n, state.mapId, state.modifiers, state.hordeSeed));
+  const all = foeList(waveLooks(n, state.mapId, state.modifiers, state.hordeSeed));
   const when = warn ? warn.when : 'Nächste Welle';
   const name = warn ? warn.name : '';
   const later = Boolean(warn) && warn.ahead > 1;
@@ -163,7 +164,7 @@ export function wavePlaqueView(state, warn = waveWarningView(state)) {
   const note = formationNote(n, state.mapId, Object.keys(waveSummary(n, state.mapId, state.modifiers, state.hordeSeed))); // B-393
   const label = [
     name ? `${when}: ${name}` : `${when}: ${foeText(all)}`,
-    later ? ` (${foeText(foeList(waveSummary(warn.wave, state.mapId, state.modifiers, state.hordeSeed)))}). Nächste Welle: ${foeText(all)}`
+    later ? ` (${foeText(foeList(waveLooks(warn.wave, state.mapId, state.modifiers, state.hordeSeed)))}). Nächste Welle: ${foeText(all)}`
       : name ? `: ${foeText(all)}` : '',
     supply ? `. ${supply}${warn.supplyWave === warn.wave ? ' davor' : ''}` : '',
     warn?.tip ? `. ${warn.tip}` : '',
@@ -233,9 +234,12 @@ export function bossBarViews(state, max = BOSS_BAR.maxBars) {
     const maxHp = list.reduce((s, e) => s + (Number.isFinite(e.maxHp) ? e.maxHp : 0), 0);
     const one = list.length === 1;
     const def = ENEMY_TYPES[list[0].type];
+    const key = list[0].look ?? list[0].type;
     const same = list.every((e) => e.type === list[0].type);
+    const name = enemyName(key);
     return {
-      name: one ? def.name : `${same ? def.name : 'Bosse'} ×${list.length}`,
+      name: one ? name : `${same ? name : 'Bosse'} ×${list.length}`,
+      ...(AKT3_STYLE.gait[key] ? { figure: key } : {}), // Akt III: Porträt in der Leiste
       frac: maxHp > 0 ? Math.max(0, Math.min(1, hp / maxHp)) : 0,
       phase: one && def.phase2 ? (list[0].phase === 2 ? 2 : 1) : 0,
       shielded: list.some((e) => e.shieldUntil > time),

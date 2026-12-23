@@ -4,6 +4,7 @@ import { towerHintTile } from './hud.js';
 import { towerStats, coveredPathTiles, enemyPath, tunnelExitWarnings, inBoatWater, buildRange } from './game.js';
 import { shd } from './draw-utils.js';
 import { buildPaintedSvg, buildPaintedScene, rasterizePainted, canRasterize, extentOf, paletteFor } from './render-painted.js';
+import { drawPetrifiedTower, drawStoneSign } from './render-akt3.js';
 import { drawTowerFigure, drawTowerBadge, towerFootY } from './render-towers.js';
 import { drawPennant, drawTowerFireflies } from './render-daily.js';
 import { recoilOffset } from './tower-fx.js';
@@ -362,7 +363,7 @@ export function render(ctx, state, ui) {
   // B-289: springender Hai über den Gegnern (Zuschnappen sichtbar)
   if (MAPS[state.mapId]?.theme?.painted?.scene === 'pirates' && sharkLeaps(sharkBiteOf(state), reduced)) drawShark(ctx, now() / 1000, reduced, sharkBiteOf(state), paintLook);
   for (const t of state.towers) drawTowerBadge(ctx, t, displayLevel(state, t));
-  for (const t of state.towers) if (t.stunned > 0) drawTowerStun(ctx, t, state.time, reduced, displayLevel(state, t), wailGlow); // B-214
+  for (const t of state.towers) if (t.stunned > 0 && !t.petrified) drawTowerStun(ctx, t, state.time, reduced, displayLevel(state, t), wailGlow); // B-214
   drawCurseOver(ctx, state, reduced); // B-394
   if (state.curse && state.curse !== 'fog') drawCurseAir(ctx, state.curse, now() / 1000, reduced, !!ui?.compactMotion);
   drawMasterTrails(ctx, state, reduced);
@@ -879,7 +880,13 @@ function drawFigures(ctx, state, ui) {
   for (const o of figures) {
     if (coast && o.hp !== undefined && !o.hidden && inBoatWater(state, o)) drawBoatUnder(ctx, o, enemyPath(state, o), state.time, !!ui.reducedMotion);
     if (o.hp === undefined) {
-      drawTower(ctx, o, ui.selectedTowerId === o.id, state.time, !!ui.reducedMotion, displayLevel(state, o), ui.goldTowers ? GOLD_OPT : null);
+      const selected = ui.selectedTowerId === o.id, level = displayLevel(state, o), gold = ui.goldTowers ? GOLD_OPT : null;
+      if (!o.petrified) drawTower(ctx, o, selected, state.time, !!ui.reducedMotion, level, gold);
+      else { // Akt III: Medusa hat den Turm versteinert
+        if (selected) drawSelectRing(ctx, o);
+        drawPetrifiedTower(ctx, o, `${level}${o.branch ?? ''}${gold ? 'g' : ''}`, (c) => drawTower(c, o, false, state.time, true, level, gold));
+        drawStoneSign(ctx, o, state.time, !!ui.reducedMotion);
+      }
       if (ui.pennant) drawPennant(ctx, o, displayLevel(state, o), ui.pennant, state.time, !!ui.reducedMotion); // B-366b: Zierwimpel
     }
     else drawEnemy(ctx, o, state.time, enemyPath(state, o), !!ui.reducedMotion, !!ui.bossBarShown, nm); // B-180: Leiste im HUD

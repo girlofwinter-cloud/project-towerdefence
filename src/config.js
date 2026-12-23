@@ -439,11 +439,11 @@ const CARAVAN_HORDE = {
     fill: ['minotaur', 'runner', 'tank'], trim: ['grunt', 'tank'],
   },
   pool: [
-    { home: 7, name: 'Wüstenreiter', icon: 'runner', tip: TIP.runners, factors: { grunt: 0.2, runner: 2, tank: 0.5 }, atLeast: { runner: 34 }, fill: ['runner', 'tank'], trim: ['grunt', 'tank'] },
-    { home: 11, name: 'Stierherde', icon: 'minotaur', tip: 'Stiere stürmen nach dem Treffer: Frost bremst.', factors: { grunt: 0.2, runner: 0.2, tank: 0.6 }, atLeast: { minotaur: 24 }, fill: ['minotaur'], trim: ['grunt', 'runner', 'tank'] },
-    { home: 14, name: 'Riesenträger', icon: 'tank', tip: TIP.trolls, factors: { grunt: 0.15, runner: 0.15, tank: 1.6 }, atLeast: { tank: 11 }, fill: ['tank'], trim: ['grunt', 'runner', 'bat'] },
-    { home: 18, name: 'Plünderzug', icon: 'runner', tip: TIP.sprint, factors: { grunt: 0.2, runner: 2, tank: 0.8, beetle: 3 }, atLeast: { runner: 64, beetle: 12 }, fill: ['runner', 'beetle', 'tank'], trim: ['grunt'] },
-    { home: 11, name: 'Schildträger', icon: 'shielded', tip: TIP.shields, factors: { grunt: 0.25, runner: 0.25, tank: 0.6, shielded: 3 }, atLeast: { shielded: 16 }, fill: ['shielded'], trim: ['grunt', 'runner', 'tank'] },
+    { home: 7, name: 'Wüstenreiter', icon: 'runner', tip: 'Frost bremst die Zentauren.', factors: { grunt: 0.2, runner: 2, tank: 0.5 }, atLeast: { runner: 34 }, fill: ['runner', 'tank'], trim: ['grunt', 'tank'] },
+    { home: 11, name: 'Stierherde', icon: 'minotaur', tip: 'Minotauren stürmen getroffen los: Frost bremst.', factors: { grunt: 0.2, runner: 0.2, tank: 0.6 }, atLeast: { minotaur: 24 }, fill: ['minotaur'], trim: ['grunt', 'runner', 'tank'] },
+    { home: 14, name: 'Riesenträger', icon: 'tank', tip: 'Scharfschützen treffen Golems härter.', factors: { grunt: 0.15, runner: 0.15, tank: 1.6 }, atLeast: { tank: 11 }, fill: ['tank'], trim: ['grunt', 'runner', 'bat'] },
+    { home: 18, name: 'Plünderzug', icon: 'runner', tip: 'Frost bremst die Zentauren.', factors: { grunt: 0.2, runner: 2, tank: 0.8, beetle: 3 }, atLeast: { runner: 64, beetle: 12 }, fill: ['runner', 'beetle', 'tank'], trim: ['grunt'] },
+    { home: 11, name: 'Amazonen', icon: 'shielded', tip: TIP.shields, factors: { grunt: 0.25, runner: 0.25, tank: 0.6, shielded: 3 }, atLeast: { shielded: 16 }, fill: ['shielded'], trim: ['grunt', 'runner', 'tank'] },
     { home: 11, name: 'Geierschwarm', icon: 'bat', tip: TIP.flyers, factors: { grunt: 0.25, runner: 0.25, bat: 5 }, atLeast: { bat: 30 }, fill: ['bat', 'tank'], trim: ['grunt', 'runner'] },
   ],
 };
@@ -999,10 +999,11 @@ export const MAPS = {
     world: 'alte-welt', // gehört nicht zum Lindenreich: kein Kapitel, nicht in WORLD_ROUTE (OLD_WORLD_ROUTE)
     horde: CARAVAN_HORDE, // B-387 (Werte ungetestet)
     // Besetzung Akt III: diese Typen kommen hier nicht vor, Medusa ersetzt die Nekromantin, jeder zweite Goblin
-    // (hier Hoplit) sieht als Satyr aus (nur Anzeige, gleiche Werte). Zyklop = 'boss' (nur Anzeige).
+    // ist ein Satyr, die übrigen Hopliten; looks = Aussehen und Name je Typ (ENEMY_LOOKS), Werte gleich.
     excludeEnemies: ['healer', 'mage', 'wisp', 'wail', 'skeleton', 'necro', 'digger'],
     bossSwap: { necro: 'medusa' },
-    looks: { grunt: 'satyr' },
+    looks: { grunt: ['hoplit', 'satyr'], runner: ['zentaur'], tank: ['golem'], shielded: ['amazone'], boss: ['zyklop'] },
+    words: [['Schildträgern', 'Amazonen']], // Turm-Tooltips
     flagTiles: [[0, 13]], // Wellenfahne unter dem Eingang ragt über die Kachel ins Feld: nicht bebaubar (Test: flagTilesOf)
     // B-387: gemalte Szene src/scenes/caravan-scene.js (Boden, Weg, Bauten), Bewegung src/painted-caravan.js;
     // die Palette hier ist nur Rückfall
@@ -1436,6 +1437,46 @@ export const ENEMY_TYPES = {
 
 // Zaubernde Endbosse (Ankündigung, Boss-Leiste zuerst, Gewitter-Ziel, Abstand zum Oger-König)
 export const CASTER_BOSSES = ['necro', 'medusa'];
+
+// Akt III, Besetzung einer Karte (MAPS.<id>.looks): nur Aussehen und Name, alle Werte kommen vom Typ `type`.
+export const ENEMY_LOOKS = {
+  hoplit: { name: 'Hoplit', type: 'grunt' },
+  satyr: { name: 'Satyr', type: 'grunt' },
+  zentaur: { name: 'Zentaur', type: 'runner' },
+  golem: { name: 'Golem', type: 'tank' },
+  amazone: { name: 'Amazone', type: 'shielded' },
+  zyklop: { name: 'Zyklop', type: 'boss' },
+};
+// Alle Gegner, die man kennen kann (Gegnerbuch, Alva): Typen und Aussehen, je eigener Merker
+export const enemyCatalog = () => ({ ...ENEMY_TYPES, ...ENEMY_LOOKS });
+export const enemyName = (key) => (ENEMY_LOOKS[key] ?? ENEMY_TYPES[key])?.name ?? key;
+export const enemyType = (key) => ENEMY_LOOKS[key]?.type ?? key;
+// Gegnername in einem Tooltip-Text der Karte ersetzen (MAPS.<id>.words)
+export const mapText = (text, mapId) => (MAPS[mapId]?.words ?? []).reduce((t, [from, to]) => t.replaceAll(from, to), text);
+// Bewegung der Akt-III-Figuren (gegner-akt3-motion.json; Strecken Entwurfs-px, Zeiten s, Winkel Grad)
+export const AKT3_STYLE = {
+  gait: { // bob = Hub, step = ein Schritt, sway = Schwanken
+    hoplit: { bob: 2, step: 0.6, sway: 3 }, satyr: { bob: 4, step: 0.55, sway: 5 }, zentaur: { bob: 4, step: 0.34, sway: 3 },
+    golem: { bob: 3, step: 1.1, sway: 4 }, amazone: { bob: 2, step: 0.8, sway: 3 }, minotaur: { bob: 2.5, step: 0.8, sway: 3 },
+    zyklop: { bob: 3, step: 1.2, sway: 4 }, medusa: { bob: 1.5, step: 1, sway: 3 },
+  },
+  charge: { bob: 3, step: 0.3, sway: 3, windup: 0.25, back: 6 },
+  cast: 0.7, // Medusa zeigt so lange das Wirk-Bild
+  zyklop: {
+    crackGlow: '#ffb02a', crackAlpha: 0.55, crackPulse: 1.6,
+    eye: { pivot: [58.5, 31.2], scale: 1.14, alpha: 0.7, pulse: 1.1 },
+    dust: { life: 0.5, from: 0.6, to: 1.25, pivot: [57.2, 140.4] },
+  },
+  medusa: {
+    snakes: [[39.1, 37.7], [36.3, 29], [40.6, 21.8], [52.2, 18.8], [65.3, 21.8], [68.1, 29], [65.3, 37.7]],
+    angle: 8, period: 1.2, offset: 0.17, tongueOn: 0.35, tongueOff: 0.45, dashSpeed: 16, stoneFloat: 4, stonePeriod: 1.8,
+    eyes: [52.2, 34.8], // Augenmitte in Figur-px
+  },
+  stone: { // versteinerter Turm: anchor = Turmfuß im Zeichen, aim = Ziel des Strahls in Kacheln über dem Turmfuß
+    filter: 'grayscale(1) brightness(0.92) contrast(0.85)', anchor: [42, 110], fade: 0.15, aim: 0.8,
+    grow: 0.15, flicker: 0.7, flickerStep: 0.12,
+  },
+};
 
 // B-127: Boss-Merkmal statt Typname. Nimmt einen Gegner ({ type }) oder einen Typnamen.
 export function isBoss(e) {
@@ -1994,9 +2035,10 @@ function castFor(list, mapId) {
   const seen = {};
   return list.map((e) => {
     const type = bossSwap?.[e.type] ?? e.type;
-    const look = looks?.[type];
-    if (look) seen[type] = (seen[type] ?? 0) + 1;
-    return look && seen[type] % 2 === 0 ? { ...e, type, look } : { ...e, type };
+    const cycle = looks?.[type];
+    if (!cycle) return { ...e, type };
+    const i = seen[type] = (seen[type] ?? -1) + 1;
+    return { ...e, type, look: cycle[i % cycle.length] };
   });
 }
 
@@ -2068,6 +2110,13 @@ export function formationNote(wave, mapId, types) {
   const frost = named('frostproof'), blast = named('blastResist');
   const shield = types.some((t) => traits[t]?.blastResist && ENEMY_TYPES[t].armor); // der Blitz bricht den Schild
   return [FORMATION[kind].name, frost && `Kältefest: ${frost}`, blast && `Sprengfest: ${blast}${shield ? ' (bis der Blitz den Schild bricht)' : ''}`].filter(Boolean).join('. ');
+}
+
+// Wie waveSummary, aber nach Aussehen getrennt (Anzeige: Vorschau, Boss-Ankündigung, Alva), z. B. { hoplit: 5, satyr: 4 }
+export function waveLooks(wave, mapId, mods = {}, seed) {
+  const summary = {};
+  for (const e of waveFor(wave, mapId, mods, seed)) summary[e.look ?? e.type] = (summary[e.look ?? e.type] || 0) + 1;
+  return summary;
 }
 
 // Zusammenfassung einer Welle: Anzahl pro Gegnertyp, z. B. { grunt: 8, runner: 3 }

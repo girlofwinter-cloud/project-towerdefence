@@ -333,7 +333,7 @@ export function drawTowerFigure(ctx, t, shot, time, reduced = false, level = t.l
   }
   if (!glowDone) drawShotGlow(ctx, f, t.type, s);
   if (gold) drawSparkles(ctx, f, k, time, reduced);
-  if (stunned) drawStunTint(ctx, f, k, dpr);
+  if (stunned && !t.petrified) drawStunTint(ctx, f, k, dpr); // versteinert: eigener Look (render-akt3.js)
   ctx.restore();
 }
 

@@ -581,7 +581,7 @@ function planLandings(state, list, wave, count) {
   return out.sort((a, b) => a.at - b.at);
 }
 
-export function spawnEnemy(state, type, wave = state.wave, lane = null, elite = null, hpFactor = 1) {
+export function spawnEnemy(state, type, wave = state.wave, lane = null, elite = null, hpFactor = 1, look = null) {
   const def = ENEMY_TYPES[type];
   // B-189: gestufter Leben-Faktor (Albtraum) nur auf die Gegner-Leben, nicht auf Lava- und Meteor-Schaden
   // Elite höchstens mal specialHpCap (Elite wie bei makeElite unten), Bosse voller Faktor
@@ -625,8 +625,11 @@ export function spawnEnemy(state, type, wave = state.wave, lane = null, elite = 
   if (elite && ELITE[elite]) makeElite(state, enemy, elite);
   // Schlichter Boss in PLAIN_BOSS_WAVES (Oger-König ohne zweite Phase, Heilung und Magier-Schild), alle Modi
   if (type === 'boss' && PLAIN_BOSS_WAVES.includes(wave)) enemy.plain = true;
+  // Besetzung der Karte: Aussehen am Gegner (nur Anzeige)
+  const shown = look ?? MAPS[state.mapId]?.looks?.[type]?.[0];
+  if (shown) enemy.look = shown;
   state.enemies.push(enemy);
-  state.onEnemySpawn?.(type);
+  state.onEnemySpawn?.(shown ?? type);
   return enemy;
 }
 
@@ -785,11 +788,10 @@ function curseStep(state, dt) {
 
 // Wiederkehr als frischer Gegner (ohne Gift, Frost, Schale, Schild, Elite) an der Todesstelle
 function riseAgain(state, { e }, hpShare) {
-  const s = spawnEnemy(state, e.type, e.wave, e.lane);
+  const s = spawnEnemy(state, e.type, e.wave, e.lane, null, 1, e.look);
   s.maxHp = e.maxHp;
   s.hp = Math.max(1, Math.round(e.maxHp * hpShare));
   s.speed = e.charging ? e.speed / ENEMY_TYPES[e.type].chargeFactor : e.speed; // Minotaurus steht ruhig wieder auf
-  if (e.look) s.look = e.look;
   s.dist = e.dist;
   s.x = e.x;
   s.y = e.y;
@@ -822,8 +824,7 @@ function spawnStep(state, dt) {
   state.waveTime += dt;
   while (state.spawnQueue.length && state.spawnQueue[0].at <= state.waveTime) {
     const next = state.spawnQueue.shift();
-    const enemy = spawnEnemy(state, next.type, next.wave ?? state.wave, next.lane ?? null, next.elite ?? null, next.hpFactor ?? 1); // HP-Skalierung der eigenen Welle, B-124: geplante Seite, B-179: Elite
-    if (next.look) enemy.look = next.look; // Besetzung: nur Anzeige (z. B. Satyr)
+    spawnEnemy(state, next.type, next.wave ?? state.wave, next.lane ?? null, next.elite ?? null, next.hpFactor ?? 1, next.look); // HP-Skalierung der eigenen Welle, B-124: geplante Seite, B-179: Elite
   }
 }
 
@@ -1146,6 +1147,7 @@ function petrifyStep(state) {
     target.stunned = Math.max(target.stunned || 0, def.petrifyDuration);
     target.stunMax = target.stunned;
     target.petrified = true;
+    target.petrifiedAt = e.castAt = state.time; // nur Optik (Einblenden, Wirk-Bild)
     const life = FX_STYLE.petrify.life;
     state.effects.push({ kind: 'petrify', towerId: target.id, enemyId: e.id, x: target.x, y: target.y, fromX: e.x, fromY: e.y, ttl: life, max: life });
   }
@@ -1840,7 +1842,7 @@ function removeDead(state) {
       // B-179: nur Optik, das Elite-Abzeichen fliegt weg
       // B-214: nur Optik, das Laken des Klagegeists zerfasert
       if (e.type === 'wail') state.effects.push({ kind: 'wailFade', x: e.x, y: e.y, ttl: ENEMY_STYLE.wail.fadeLife, max: ENEMY_STYLE.wail.fadeLife });
-      if (e.elite) state.effects.push({ kind: 'eliteGone', type: e.type, elite: e.elite, x: e.x, y: e.y, ttl: FX_STYLE.eliteGone.life, max: FX_STYLE.eliteGone.life });
+      if (e.elite) state.effects.push({ kind: 'eliteGone', type: e.look ?? e.type, elite: e.elite, x: e.x, y: e.y, ttl: FX_STYLE.eliteGone.life, max: FX_STYLE.eliteGone.life });
     }
   }
   state.enemies = alive;

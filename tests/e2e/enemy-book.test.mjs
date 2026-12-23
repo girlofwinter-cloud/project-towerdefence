@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { createServer } from '../../scripts/serve.mjs';
-import { ENEMY_TYPES, PROGRESS_KEY } from '../../src/config.js';
+import { ENEMY_TYPES, PROGRESS_KEY, enemyCatalog } from '../../src/config.js';
 import { ENEMY_TEXTS, ENEMY_BOOK_TIPS } from '../../src/texts.js';
 import { enterGame } from './tile.mjs';
 
@@ -14,7 +14,7 @@ for (const viewport of [{ width: 1280, height: 800 }, { width: 667, height: 375 
     const browser = await chromium.launch();
     t.after(() => browser.close());
     const page = await browser.newPage({ viewport });
-    const types = Object.keys(ENEMY_TYPES);
+    const types = Object.keys(enemyCatalog()); // Typen und Aussehen (Akt III)
     await page.addInitScript(([key, enemies]) => localStorage.setItem(key, JSON.stringify({ maps: {}, actTwoSeen: true, encounteredEnemies: enemies })), [PROGRESS_KEY, types]);
     await page.goto(`http://127.0.0.1:${server.address().port}/`);
     await page.waitForSelector('#worlds-view:not([hidden])');
@@ -34,7 +34,7 @@ for (const viewport of [{ width: 1280, height: 800 }, { width: 667, height: 375 
         if (i && i % 9 === 0) await dialog.locator('.eb-next').click();
         await dialog.locator('.eb-tiles button').nth(i % 9).click();
         const type = types[i];
-        assert.equal(await dialog.locator('.eb-entry h3').textContent(), ENEMY_TYPES[type].name);
+        assert.equal(await dialog.locator('.eb-entry h3').textContent(), enemyCatalog()[type].name);
         assert.equal(await dialog.locator('.eb-advice p').textContent(), ENEMY_BOOK_TIPS[type] ?? ENEMY_TEXTS[type] ?? 'Beobachtet, welche Türme ihn treffen. Baut diese an einer Biegung aus.');
         const issues = await dialog.evaluate(el => {
           const box = el.getBoundingClientRect();
@@ -67,7 +67,7 @@ test('Unbekannte Gegner bleiben Schattenrisse ohne Namen oder Schwächen', async
   assert.equal(await dialog.locator('.eb-entry h3').textContent(), 'Unbekannt');
   assert.equal(await dialog.locator('.eb-weak').textContent(), 'Noch nicht begegnet');
   const content = await dialog.innerText();
-  for (const { name } of Object.values(ENEMY_TYPES)) assert.equal(content.includes(name), false, name);
+  for (const { name } of Object.values(enemyCatalog())) assert.equal(content.includes(name), false, name);
 });
 
 test('Erster Gegner ohne Alva bleibt nach dem Laden im Buch', async t => {

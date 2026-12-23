@@ -4672,7 +4672,7 @@ test('Manta Bay: bewegliche Teile werden fürs Spiel aus dem Standbild gelöst, 
 // ---------- B-316: eigene Horde je Karte (Pilot Eiswelt und Vulkan) ----------
 import { HORDE, FINAL_NECRO_DELAY, hordeWave } from '../src/config.js';
 import { wavePreviewText } from '../src/hud.js';
-import { FORMATION, formationFor, lightHpFactor } from '../src/config.js';
+import { FORMATION, formationFor, lightHpFactor, waveLooks, enemyName } from '../src/config.js';
 // Karten mit Horde (alle außer der Wiese, Mensch 13.12.)
 const HORDE_IDS = Object.keys(MAPS).filter((id) => MAPS[id].horde);
 // Sonderwelle -> Typen, die unter den normalen Gegnern zusammen die größte Gruppe bilden
@@ -4685,7 +4685,7 @@ const WAVE_FOCUS = {
   Lichterzauber: ['wisp'], Geschenkediebe: ['runner'], Schneetrolle: ['tank'], Sternschnuppen: ['wisp', 'runner'], Lebkuchenheer: ['grunt'], Nussknackergarde: ['shielded'],
   Auferstandene: ['grunt'], Leichenzug: ['healer'], Moorleichen: ['tank'], Geisterstunde: ['wisp'], Totenwache: ['shielded'], Hexensabbat: ['mage'],
   Startfeld: ['runner'], Windschatten: ['runner'], Schwertransport: ['tank'], Schlussspurt: ['runner', 'ember'], Leitplanken: ['shielded'], Abgaswolke: ['bat'],
-  Wüstenreiter: ['runner'], Stierherde: ['minotaur'], Riesenträger: ['tank'], Plünderzug: ['runner', 'beetle'], Schildträger: ['shielded'], Geierschwarm: ['bat'],
+  Wüstenreiter: ['runner'], Stierherde: ['minotaur'], Riesenträger: ['tank'], Plünderzug: ['runner', 'beetle'], Amazonen: ['shielded'], Geierschwarm: ['bat'],
   Trollstollen: ['tank'], Grubenwache: ['shielded'], 'Stollenkäfer': ['beetle'], Bergrutsch: ['tank'], Grubengeister: ['wisp'], 'Höhlenflatterer': ['bat'],
   Lazarettschiffe: ['healer'], Sturmflut: ['grunt'], Kaperfahrt: ['runner'], Rettungsflotte: ['healer'], 'Rammböcke': ['tank'], Nebelzauberer: ['mage'],
   'Möwenschreck': ['bat'], Brandungstrolle: ['tank'], Rochenflug: ['bat', 'runner'], Flughundwolke: ['bat'], Krabbenmarsch: ['beetle'], Strandpiraten: ['grunt'],
@@ -4785,7 +4785,9 @@ describe('B-316 Karten-Horde', () => {
           startWave(s);
           const spawned = {};
           for (const e of s.spawnQueue) spawned[e.type] = (spawned[e.type] || 0) + 1;
-          for (const [type, k] of Object.entries(spawned)) assert.ok(text.includes(`${k}× ${ENEMY_TYPES[type].name}`), `${id} Welle ${w}: ${type}`);
+          for (const [type, k] of Object.entries(spawned)) assert.ok(text.includes(`${k}× ${ENEMY_TYPES[type].name}`) || MAPS[id].looks?.[type], `${id} Welle ${w}: ${type}`);
+          // Karten mit eigener Besetzung: die Vorschau nennt die Figuren
+          if (MAPS[id].looks) for (const [look, n] of Object.entries(waveLooks(w, id, s.modifiers, s.hordeSeed))) assert.ok(text.includes(`${n}× ${enemyName(look)}`), `${id} Welle ${w}: ${look}`);
         }
       }
     }
@@ -5556,7 +5558,7 @@ describe('Karawanenrast: neue Besetzung', () => {
           assert.equal(bosses.includes('medusa'), [15, 20].includes(w), `Welle ${w}: Medusa`);
           const grunts = list.filter((e) => e.type === 'grunt');
           assert.equal(grunts.filter((e) => e.look === 'satyr').length, Math.floor(grunts.length / 2), `Welle ${w}: Satyrn`);
-          assert.ok(list.every((e) => !e.look || e.type === 'grunt'));
+          assert.ok(grunts.every((e) => e.look === 'satyr' || e.look === 'hoplit'));
         }
       }
     }
@@ -5568,7 +5570,7 @@ describe('Karawanenrast: neue Besetzung', () => {
     startWave(s);
     for (let i = 0; i < 400; i++) update(s, DT);
     const grunts = s.enemies.filter((e) => e.type === 'grunt');
-    assert.ok(grunts.some((e) => e.look === 'satyr') && grunts.some((e) => !e.look));
+    assert.ok(grunts.some((e) => e.look === 'satyr') && grunts.some((e) => e.look === 'hoplit'));
   });
 
   test('andere Karten: keine neuen Typen, kein Aussehen, Besetzung unberührt', () => {

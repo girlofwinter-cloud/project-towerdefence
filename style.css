@@ -199,6 +199,10 @@ canvas#game.over-flag { cursor: pointer; } /* Maus über der Wellenfahne */
 .boss-bar { position: relative; width: 100%; height: 44px; flex: none; animation: bb-in .3s ease-out; container-type: inline-size; }
 @keyframes bb-in { from { transform: translateY(-60px); } }
 .bb-skull { position: absolute; left: 5px; top: 2px; width: 34px; height: 34px; }
+/* Akt III: Porträt der Endboss-Figur an der Stelle des Schädels */
+.bb-portrait { display: none; position: absolute; left: 5px; top: 2px; width: 34px; height: 34px; }
+.boss-bar.portrait .bb-portrait { display: block; }
+.boss-bar.portrait .bb-skull { display: none; }
 .bb-name { position: absolute; left: 46px; top: 1px; font: 15px/20px var(--display); color: var(--cream); white-space: nowrap;
   text-shadow: -2px 0 var(--ink), 2px 0 var(--ink), 0 -2px var(--ink), 0 2px var(--ink); }
 .bb-phase { position: absolute; right: 8px; top: 2px; font: 13px/18px var(--display); color: var(--muted);
