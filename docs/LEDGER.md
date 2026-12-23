@@ -2133,3 +2133,7 @@ Tests: Modifikator-Mechanik läuft jetzt auf einer Testkarte, keine Prüfung ges
 ## 23.12. Formationen und Resistenzen auf allen Karten (orchestrator)
 Mensch: wie Eiswelt/Vulkan auf alle Karten in Akt I bis III und künftige, je Karte andere Formationen; Wiese bleibt klassisch. Neu: Sturmbock, Geleitzug, Wechselschritt.
 Test verlangt für jede neue Karte eigene Folge und Resistenzen. Werte ungetestet, Spieltest offen; nur Testserver, nicht selbst mergen.
+
+## 2026-12-23 · Karawanenrast + Gift/Laser: Mensch gibt Live-Gang frei (PR #535)
+- Zusätzlich auf allen Karten: Giftmeister-Deckel 1,5 % (Gegner) / 0,5 % (Bosse) je Sekunde; Laserlanze je weiterem Gegner 20 % weniger; Amazone 225, Medusa 2500 Leben. Stand aus #536/#537 eingeholt, Karawanenrast behält die gespielte Formationsfolge.
+- Entscheidung Mensch: ganzen PR bei grüner CI mergen; Werte teils ungespielt. Review APPROVE. Offen: Schild-Kreis und "Versteinert!" im Design-System nachtragen.
