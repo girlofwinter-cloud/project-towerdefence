@@ -2121,3 +2121,7 @@ Brief: Besetzung festgelegt, Schwerpunkt Minotaurus. Einbau in neuer Sitzung, nu
 - Hoplit, Satyr, Zentaur, Golem, Amazone, Minotaurus (Sturm), Zyklop, Medusa (versteinert); Alva erklärt die neuen. Werte ungetestet (Spieltest Mensch), Entscheidungen im Brief akt-3-pruefung.md.
 - Tester bestanden, Reviewer 1 Muss (Medusa ohne Schild-Kugel), behoben. game-wail ohne Karawanenrast, Stierherde statt Sandläufer in WAVE_FOCUS.
 - Tool-Aufrufe (auch parallele Sitzungen möglich): {"main":2,"developer":54,"reviewer":12,"tester":23}
+
+## 2026-12-23 · Karawanenrast: Nachbesserung nach Spieltest (PR #535, nur Testserver)
+- Ohne Satyr und Käfer; Medusa stärker und sichtbar; Amazonen doppelte Leben mit Schild-Kreis; Formationen und Resistenzen wie Eiswelt; Musik lauter. +10 % Leben gewählt und gleich wieder entfernt (Mensch).
+- npm test 1371, e2e 240 grün; Review ohne offene Muss-Punkte. Offen: Spieltest, Schild-Kreis und Schriftzug im Design-System nachtragen.
