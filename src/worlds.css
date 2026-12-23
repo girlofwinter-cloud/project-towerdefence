@@ -75,7 +75,11 @@
   border: 0;
   border-radius: 45%;
 }
-.atlas-island-hit:hover { box-shadow: inset 0 0 40px #fff3d25c; }
+.atlas-island-hit:focus-visible { outline: none; }
+/* Der Schein folgt der Küste der Insel, nicht dem Kasten der Klickfläche */
+.atlas-glow { fill: var(--cream); fill-opacity: 0; stroke: var(--cream); stroke-width: 12; stroke-opacity: 0; pointer-events: none; }
+#worlds-view:has(.atlas-island-hit[data-world="lindenreich"]:is(:hover, :focus-visible)) .atlas-glow[data-world="lindenreich"],
+#worlds-view:has(.atlas-island-hit[data-world="alte-welt"]:is(:hover, :focus-visible)) .atlas-glow[data-world="alte-welt"] { fill-opacity: .14; stroke-opacity: .7; }
 .atlas-special, .atlas-seal {
   display: flex;
   box-sizing: border-box;
