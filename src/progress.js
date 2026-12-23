@@ -1,6 +1,6 @@
 // Fortschritt (B-093): Rekorde, Siege und freigeschaltete Karten.
 // Reine Logik ohne DOM und ohne window: der Speicher wird als Objekt mit getItem/setItem übergeben.
-import { MAPS, ENEMY_TYPES, START_LIVES, PROGRESS_KEY, OLD_STARS_MAX, BADGE_TIERS, NIGHTMARE, ALL_MAPS_OPEN, DAILY_REWARDS, PENNANT_COLORS, MAP_BOOKS, WORLD_ROUTE, WORLDS_ATLAS, OLD_WORLD_ISLAND, CURSE_MEDALS, maxWavesFor } from './config.js';
+import { MAPS, enemyCatalog, START_LIVES, PROGRESS_KEY, OLD_STARS_MAX, BADGE_TIERS, NIGHTMARE, ALL_MAPS_OPEN, DAILY_REWARDS, PENNANT_COLORS, MAP_BOOKS, WORLD_ROUTE, WORLDS_ATLAS, OLD_WORLD_ISLAND, CURSE_MEDALS, maxWavesFor } from './config.js';
 
 import { sanitizeDaily, isDateString } from './daily.js';
 
@@ -68,7 +68,7 @@ export function markEnemiesSeen(progress, types) {
 }
 // B-336: Begegnungen fürs Gegnerbuch werden beim Auftauchen erfasst.
 export function markEnemyEncountered(progress, type) {
-  if (!Object.hasOwn(ENEMY_TYPES, type) || progress.encounteredEnemies?.includes(type)) return false;
+  if (!Object.hasOwn(enemyCatalog(), type) || progress.encounteredEnemies?.includes(type)) return false;
   (progress.encounteredEnemies ??= []).push(type);
   return true;
 }
@@ -113,13 +113,13 @@ export function sanitizeProgress(raw) {
   if (isObj && isDateString(raw.dailyLineSeen)) progress.dailyLineSeen = raw.dailyLineSeen; // B-366b: Alvas Tageszeile heute gezeigt
   if (isObj && raw.tutorialDone === true) progress.tutorialDone = true; // B-329a
   if (isObj && Array.isArray(raw.seenEnemies)) { // B-329b
-    const seen = Object.keys(ENEMY_TYPES).filter((type) => raw.seenEnemies.includes(type));
+    const seen = Object.keys(enemyCatalog()).filter((type) => raw.seenEnemies.includes(type));
     if (seen.length) progress.seenEnemies = seen;
   }
   // Nur alte Profile übernehmen Alvas bisherige Erklärungen.
   if (isObj) {
     const encountered = Array.isArray(raw.encounteredEnemies) ? raw.encounteredEnemies : progress.seenEnemies;
-    if (encountered) progress.encounteredEnemies = Object.keys(ENEMY_TYPES).filter((type) => encountered.includes(type));
+    if (encountered) progress.encounteredEnemies = Object.keys(enemyCatalog()).filter((type) => encountered.includes(type));
   }
   for (const { seen: seenKey, due } of Object.values(STORY_KEYS)) { // B-311d, B-332
     if (isObj && Array.isArray(raw[seenKey])) {

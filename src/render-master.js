@@ -50,7 +50,7 @@ export function displayLevel(state, t) {
 // Lage eines Gegners für Marken: Kopfmitte, Oberkante Lebensbalken, Breite, Größenfaktor
 const em = { head: 0, bar: 0, w: 0, big: 1, foot: 0, top: 0 };
 function enemyMetrics(e) {
-  const f = enemyFigure(Object.hasOwn(ENEMY_TYPES, e.type) ? e.type : 'grunt', false);
+  const f = enemyFigure(e.look ?? (Object.hasOwn(ENEMY_TYPES, e.type) ? e.type : 'grunt'), false);
   if (!f) return null;
   const big = f.big ? S[f.big] : 1;
   const k = U * big;

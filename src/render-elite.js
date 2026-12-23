@@ -159,7 +159,7 @@ export function drawEliteTrait(ctx, e, kind, dir, top, foot, w, time, still) {
 // Lage wie in drawEnemy (Figur-Oberkante aus Typ und Maßstab). reduced: steigt nicht, blendet nur aus.
 export function drawEliteGone(ctx, fx, reduced = false) {
   if (!fx || !Number.isFinite(fx.x) || !Number.isFinite(fx.y) || !(fx.max > 0)) return;
-  const f = enemyFigure(fx.type, false) || enemyFigure('grunt', false);
+  const f = enemyFigure(fx.type, false) || enemyFigure('grunt', false); // fx.type = Aussehen (Akt III)
   const scale = f.big ? S[f.big] : 1;
   const k = U * scale;
   const u = Math.max(0, Math.min(1, 1 - fx.ttl / fx.max));

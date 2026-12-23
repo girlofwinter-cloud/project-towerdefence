@@ -14,6 +14,14 @@ export const TUTORIAL_TEXTS = {
 
 // B-329b: Alvas Erklärung je neuem Gegnertyp (abgenommen 13.12.)
 export const ENEMY_TEXTS = {
+  // Akt III, Sagenwesen der Karawanenrast
+  hoplit: 'Hopliten! Ein Gott schickt seine Speerträger, um Euch zu prüfen. Stellt Eure Pfeiltürme an die Biegungen.',
+  zentaur: 'Seht, Zentauren! Sie galoppieren geschwind. Bald spüren sie keinen Frost mehr: Setzt auf Blitz und Pfeile.',
+  golem: 'Ein Golem! Er hält viel aus, aber der Scharfschütze trifft ihn besonders hart.',
+  amazone: 'Amazonen rücken an. Ihr Schild trotzt Kälte und Kanonen, bis der Blitzturm ihn bricht.',
+  minotaur: 'Ein Minotaurus! Trefft Ihr ihn, stürmt er doppelt so schnell los. Der Frostturm bremst ihn.',
+  zyklop: 'Ein Zyklop! Lasst Ihr ihn durch, kostet er Euch sechs Leben. Zielt mit dem Scharfschützen auf ihn.',
+  medusa: 'Medusa! Ihr Blick versteinert bis zu zwei Türme zugleich. Stellt nicht all Eure Stärke an eine Stelle.',
   runner: 'Seht, Flitzer! Sie sind schnell wie der Wind, doch der Frostturm bremst sie.',
   tank: 'Ein Panzer-Troll! Er hält viel aus, aber der Scharfschütze trifft ihn besonders hart.',
   boss: 'Der Oger-König selbst! Lasst Ihr ihn durch, kostet er sechs Leben. Baut Eure Türme aus und zielt mit dem Scharfschützen auf ihn.',
@@ -50,6 +58,13 @@ export const END_TEXTS = {
 
 // B-336: kurze Schwächen für Alvas Feldbuch.
 export const ENEMY_BOOK_WEAKNESSES = {
+  hoplit: 'Wenig Lebenspunkte',
+  zentaur: 'Blitz und Pfeile, bald kältefest',
+  golem: 'Präzisionsschüsse',
+  amazone: 'Blitz bricht den Schild',
+  minotaur: 'Frost bremst den Sturm',
+  zyklop: 'Präzisionsschüsse',
+  medusa: 'Türme außerhalb ihres Blicks',
   grunt: 'Wenig Lebenspunkte',
   runner: 'Anfällig für Frost',
   tank: 'Präzisionsschüsse',

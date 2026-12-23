@@ -1,5 +1,5 @@
-import { ENEMY_BOOK, ENEMY_TYPES } from './config.js';
-import { ENEMY_KINDS } from './figures.js';
+import { ENEMY_BOOK, ENEMY_TYPES, enemyCatalog } from './config.js';
+import { enemyFigure } from './figures.js';
 import { drawEnemyIcon } from './render-enemies.js';
 import { ENEMY_TEXTS, ENEMY_BOOK_WEAKNESSES, ENEMY_BOOK_TIPS } from './texts.js';
 
@@ -23,7 +23,7 @@ export function enemyBookPages(encountered, types = ENEMY_TYPES) {
 function portrait(entry) {
   const canvas = document.createElement('canvas');
   canvas.setAttribute('aria-hidden', 'true');
-  const hasPortrait = ENEMY_KINDS.includes(entry.type);
+  const hasPortrait = Boolean(enemyFigure(entry.type, false));
   canvas.classList.toggle('unknown', !entry.name || !hasPortrait);
   canvas.width = canvas.height = ENEMY_BOOK.portraitSize;
   const context = canvas.getContext('2d');
@@ -82,8 +82,8 @@ export function mountEnemyBook(dialog, trigger, getEncountered, onOpen) {
   next.addEventListener('click', () => showPage(page + 1));
   trigger.addEventListener('click', () => {
     const encountered = getEncountered();
-    pages = enemyBookPages(encountered);
-    find('.eb-discovered').textContent = `${encountered.length} von ${Object.keys(ENEMY_TYPES).length} entdeckt`;
+    pages = enemyBookPages(encountered, enemyCatalog());
+    find('.eb-discovered').textContent = `${encountered.length} von ${Object.keys(enemyCatalog()).length} entdeckt`;
     showPage(page, slot);
     dialog.showModal();
     grid.children[slot].focus();

@@ -2,9 +2,10 @@
 // Stil 1 (G7): Figuren aus dem Entwurf (Goblin Z.110, Flitzer Z.112, Troll Z.113, eingefroren Z.111), übrige
 // Typen auf Goblin-Basis (src/figures.js). Je Typ x Frost x Pixeldichte ein Sprite, pro Frame nur drawImage
 // mit Wippen, Schwanken und Spiegelung. Fußpunkt FIGURE_STYLE.enemyFoot unter der Wegmitte. Lebensbalken nur bei Schaden.
-import { ENEMY_TYPES, ENEMY_STYLE, FIGURE_STYLE as S, TILE, ABILITIES, isBoss, NM_ENEMY_STYLE, NM_STYLE_OF_MAP, MASTER_FX, POISON_FX } from './config.js';
+import { ENEMY_TYPES, ENEMY_STYLE, FIGURE_STYLE as S, TILE, ABILITIES, isBoss, NM_ENEMY_STYLE, NM_STYLE_OF_MAP, MASTER_FX, POISON_FX, AKT3_STYLE, CASTER_BOSSES } from './config.js';
 import { skinKey } from './skins.js';
 import { enemyFigure, shellStage, NECRO_VARIANT_P2 } from './figures.js';
+import { drawAkt3Boss, drawShieldRing } from './render-akt3.js';
 import { drawNecroBack, drawNecroSkulls, drawNecroShield, necroGlowOverflow } from './render-necro.js';
 import { drawEliteRing, drawEliteBadge, drawEliteTrait, eliteBadgeSize, eliteGlyph } from './render-elite.js';
 import { drawElements } from './svg-figure.js';
@@ -185,6 +186,8 @@ const hash01 = (a, b) => frac(Math.sin(a * 12.9898 + b * 78.233) * 43758.5453);
 
 // Zusatzbild: Fledermaus Flügel oben/unten (steht bei Frost und reduzierter Bewegung), Panzerkäfer nach Schichten
 function variantOf(e, type, time, still) {
+  if (type === 'minotaur') return e.charging ? 1 : 0; // Akt III: Sturm-Bild
+  if (type === 'medusa') return time - (e.castAt ?? -Infinity) < AKT3_STYLE.cast ? 1 : 0; // Akt III: wirkt
   if (type === 'beetle') return shellStage(e.shell);
   if (type === 'bat' && !still && Number.isFinite(time)) return Math.floor(Math.abs(time) * ENEMY_STYLE.bat.flapHz) % 2;
   if (type === 'necro' && e.phase === 2) return NECRO_VARIANT_P2; // B-180: Phase 2 leuchtet magenta
@@ -200,9 +203,10 @@ export function drawEnemy(ctx, e, time, path, reduced = false, bossBar = false, 
   const type = known ? e.type : 'grunt'; // unbekannte Typen: Goblin
   const slowed = type !== 'ember' && time < e.slowUntil; // Glutling: nie Eis-Fassung
   const still = slowed || reduced;
-  const variant = variantOf(e, type, time, still);
+  const fig = e.look && enemyFigure(e.look, false) ? e.look : type; // Akt III: Aussehen der Karte
+  const variant = variantOf(e, fig, time, still);
   const style = nm && Object.hasOwn(NM_ENEMY_STYLE, nm) ? nm : null;
-  const f = enemyFigure(type, slowed, variant, style);
+  const f = enemyFigure(fig, slowed, variant, style);
   const k = U * (f.big ? S[f.big] : 1);
   const angle = facingFor(path, e.dist);
   const flip = digFlip(e, facingFlip(angle)); // B-213: Totengräber blickt beim Graben zum Hügel
@@ -221,8 +225,20 @@ export function drawEnemy(ctx, e, time, path, reduced = false, bossBar = false, 
     : type === 'bat' || type === 'wisp' ? c.hover * wave(c.hoverHz)
     : type === 'wail' ? c.hover + c.hover * wave(c.hoverHz) + wailPulseLift(e, time, reduced) : 0;
   const stretch = type === 'ember' && !still ? 1 + c.flameStretch * (0.5 + 0.5 * wave(c.flameHz)) : 1;
-  const sway = slowed || floats ? 0 : s * S.sway;
-  const bob = slowed || floats ? 0 : Math.abs(s) * S.bob;
+  let sway = slowed || floats ? 0 : s * S.sway;
+  let bob = slowed || floats ? 0 : Math.abs(s) * S.bob;
+  // Akt III: eigener Gang je Figur; steht bei Frost und reduzierter Bewegung. Sturm: schnellerer Gang mit Anlauf
+  const charging = fig === 'minotaur' && e.charging;
+  const gait = charging ? AKT3_STYLE.charge : AKT3_STYLE.gait[fig];
+  const seed = (e.id || 0) * 0.37;
+  let back = 0;
+  if (gait) {
+    const p = Math.PI * (time / gait.step + seed);
+    sway = still ? 0 : (Math.sin(p) * gait.sway * Math.PI) / 180;
+    bob = still ? 0 : Math.abs(Math.sin(p)) * gait.bob;
+    const age = time - (e.chargeAt ?? -Infinity);
+    if (charging && !still && age < gait.windup) back = Math.sin((Math.PI * age) / gait.windup) * gait.back * U;
+  }
 
   const elite = e.elite && !isBoss(e) ? e.elite : null; // B-179: Bosse tragen nie ein Abzeichen
   if (elite) drawEliteRing(ctx, e, enemyFootY(e), f.w * k, time, still, style ? NM_ENEMY_STYLE[style].eye : null);
@@ -242,13 +258,14 @@ export function drawEnemy(ctx, e, time, path, reduced = false, bossBar = false, 
     ctx.clip();
     ctx.translate(0, (1 - up) * f.h * k);
   }
-  ctx.translate(e.x, enemyFootY(e));
+  ctx.translate(e.x - flip * back, enemyFootY(e));
   ctx.scale(flip, 1);
   ctx.rotate(facingTilt(angle) * S.tilt + sway + (f.shovel ? diggerLean(e, slowed, reduced) * Math.PI / 180 : 0));
   ctx.scale(k, k * stretch);
   ctx.translate(-f.w / 2, -f.h - bob - lift);
-  const key = `${type}:${variant}:${slowed ? 1 : 0}:${style || ''}${skinKey(type, slowed && type === 'grunt' && !style ? 'gruntIced' : type, variant)}:${dpr}`; // B-213: Schaufel nie im Sprite (f.still)
-  if (!(f.nm && drawNmSplit(ctx, f, key, k * dpr, e, time, still, dpr))) {
+  const key = `${fig}:${variant}:${slowed ? 1 : 0}:${style || ''}${skinKey(fig, slowed && fig === 'grunt' && !style ? 'gruntIced' : fig, variant)}:${dpr}`; // B-213: Schaufel nie im Sprite (f.still)
+  if (f.live && !still) drawAkt3Boss(ctx, f, fig, time, { bob, sway, seed });
+  else if (!(f.nm && drawNmSplit(ctx, f, key, k * dpr, e, time, still, dpr))) {
     if (f.cloak) drawNecroBack(ctx, f, e, time, still); // B-180: Schatten, Kugelschein und Umhang live, Rest als Sprite
     const sp = sprite(`enemy:${key}`, f.box, k * dpr, (cx) => paintFigure(cx, f));
     drawHalo(ctx, sp, `enemy:${key}`, dpr); // B-280: Randschein (nur wenn gesetzt)
@@ -262,12 +279,14 @@ export function drawEnemy(ctx, e, time, path, reduced = false, bossBar = false, 
   ctx.restore();
   if (rest > 0) drawNetDome(ctx, e.x, enemyFootY(e), f.w * k, netAlpha(e, time), type === 'ember', time, reduced); // B-257
   if (type === 'necro') drawNecroSkulls(ctx, e, time, reduced, true);
-  if (type === 'necro' || type === 'boss') drawNecroShield(ctx, e, time); // Albtraum: auch Oger-König Phase 2
+  if (CASTER_BOSSES.includes(type) || type === 'boss') drawNecroShield(ctx, e, time); // Albtraum: auch Oger-König Phase 2
 
   if (type === 'ember') {
     if (!reduced) drawEmberSparks(ctx, e, time);
     drawEmberSteam(ctx, e, time, reduced);
   }
+  // Akt III: Amazone mit Schild-Kreis, bis der Blitz die Rüstung bricht
+  if (fig === 'amazone' && e.armor > 0 && !(e.armorBrokenUntil > time)) drawShieldRing(ctx, e.x, enemyFootY(e) - (f.h * k) / 2, f.h * k * AKT3_STYLE.shield.radius);
   drawWardBubble(ctx, e, time);
   const rise = Math.max(0, lift) * k + (stretch - 1) * (f.h - f.box[1]) * k + (f.cloak ? necroGlowOverflow(f) * k : 0);
   if (!(bossBar && isBoss(e))) drawHpBar(ctx, e, f, k, rise);

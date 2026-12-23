@@ -8,7 +8,7 @@ import { createGame, mapModifiers, update, buildTower, upgradeTower, sellTower, 
 import { livesText, startButtonView } from '../src/hud.js';
 
 import { buildPath, pointAt, pathTiles } from '../src/path.js';
-import { TOWER_TYPES, MAX_WAVES, START_GOLD, START_LIVES, LOW_LIVES, WAYPOINTS, MAPS, DEFAULT_MAP_ID, TILE, COLS, ROWS, TARGET_MODES, EARLY_START_MAX, LANE_ASYNC, waveFor, waveBonus, waveSummary, hpScale, ENEMY_TYPES, SPEED_STEPS, MAX_SUBSTEP, isBoss, NECRO_WAVE, NECRO_WAVE_COUNT, maxWavesFor } from '../src/config.js';
+import { TOWER_TYPES, MAX_WAVES, START_GOLD, START_LIVES, LOW_LIVES, WAYPOINTS, MAPS, DEFAULT_MAP_ID, TILE, COLS, ROWS, TARGET_MODES, EARLY_START_MAX, LANE_ASYNC, waveFor, waveBonus, waveSummary, formationNote, hpScale, ENEMY_TYPES, SPEED_STEPS, MAX_SUBSTEP, isBoss, NECRO_WAVE, NECRO_WAVE_COUNT, maxWavesFor } from '../src/config.js';
 
 import { run, freeTileNearPath, mockCtx, LEGACY_MAPS, onLongMap, LONG_MAP } from './helpers.js';
 
@@ -3498,7 +3498,7 @@ describe('Tester: Randfälle neue Gegner', () => {
   test('waveHp mit Karte entspricht der Summe aus waveFor(wave, mapId)', () => {
     for (const mapId of Object.keys(MAPS)) {
       for (const w of [1, 8, 15, MAX_WAVES]) {
-        const exp = waveFor(w, mapId).reduce((a, e) => a + Math.round(ENEMY_TYPES[e.type].hp * hpScale(w) * (MAPS[mapId].modifiers?.enemyHp ?? 1)), 0); // B-282: Leben-Faktor der Karte
+        const exp = waveFor(w, mapId).reduce((a, e) => a + Math.round(ENEMY_TYPES[e.type].hp * hpScale(w) * (MAPS[mapId].modifiers?.enemyHp ?? 1) * (MAPS[mapId].typeHp?.[e.type] ?? 1)), 0); // B-282: Leben-Faktor der Karte; typeHp je Typ
         assert.equal(waveHp(w, mapId), exp, `${mapId} Welle ${w}`);
       }
     }
@@ -4684,7 +4684,7 @@ test('Manta Bay: bewegliche Teile werden fürs Spiel aus dem Standbild gelöst, 
 // ---------- B-316: eigene Horde je Karte (Pilot Eiswelt und Vulkan) ----------
 import { HORDE, FINAL_NECRO_DELAY, hordeWave } from '../src/config.js';
 import { wavePreviewText } from '../src/hud.js';
-import { FORMATION, formationFor, lightHpFactor } from '../src/config.js';
+import { FORMATION, formationFor, lightHpFactor, waveLooks, enemyName } from '../src/config.js';
 // Karten mit Horde (alle außer der Wiese, Mensch 13.12.)
 const HORDE_IDS = Object.keys(MAPS).filter((id) => MAPS[id].horde);
 // Sonderwelle -> Typen, die unter den normalen Gegnern zusammen die größte Gruppe bilden
@@ -4697,7 +4697,7 @@ const WAVE_FOCUS = {
   Lichterzauber: ['wisp'], Geschenkediebe: ['runner'], Schneetrolle: ['tank'], Sternschnuppen: ['wisp', 'runner'], Lebkuchenheer: ['grunt'], Nussknackergarde: ['shielded'],
   Auferstandene: ['grunt'], Leichenzug: ['healer'], Moorleichen: ['tank'], Geisterstunde: ['wisp'], Totenwache: ['shielded'], Hexensabbat: ['mage'],
   Startfeld: ['runner'], Windschatten: ['runner'], Schwertransport: ['tank'], Schlussspurt: ['runner', 'ember'], Leitplanken: ['shielded'], Abgaswolke: ['bat'],
-  Wüstenreiter: ['runner'], Sandläufer: ['runner'], Riesenträger: ['tank'], Plünderzug: ['runner', 'beetle'], Schildträger: ['shielded'], Geierschwarm: ['bat'],
+  Wüstenreiter: ['runner'], Stierherde: ['minotaur'], Riesenträger: ['tank'], Plünderzug: ['runner', 'tank'], Amazonen: ['shielded'], Geierschwarm: ['bat'],
   Trollstollen: ['tank'], Grubenwache: ['shielded'], 'Stollenkäfer': ['beetle'], Bergrutsch: ['tank'], Grubengeister: ['wisp'], 'Höhlenflatterer': ['bat'],
   Lazarettschiffe: ['healer'], Sturmflut: ['grunt'], Kaperfahrt: ['runner'], Rettungsflotte: ['healer'], 'Rammböcke': ['tank'], Nebelzauberer: ['mage'],
   'Möwenschreck': ['bat'], Brandungstrolle: ['tank'], Rochenflug: ['bat', 'runner'], Flughundwolke: ['bat'], Krabbenmarsch: ['beetle'], Strandpiraten: ['grunt'],
@@ -4797,7 +4797,9 @@ describe('B-316 Karten-Horde', () => {
           startWave(s);
           const spawned = {};
           for (const e of s.spawnQueue) spawned[e.type] = (spawned[e.type] || 0) + 1;
-          for (const [type, k] of Object.entries(spawned)) assert.ok(text.includes(`${k}× ${ENEMY_TYPES[type].name}`), `${id} Welle ${w}: ${type}`);
+          for (const [type, k] of Object.entries(spawned)) assert.ok(text.includes(`${k}× ${ENEMY_TYPES[type].name}`) || MAPS[id].looks?.[type], `${id} Welle ${w}: ${type}`);
+          // Karten mit eigener Besetzung: die Vorschau nennt die Figuren
+          if (MAPS[id].looks) for (const [look, n] of Object.entries(waveLooks(w, id, s.modifiers, s.hordeSeed))) assert.ok(text.includes(`${n}× ${enemyName(look)}`), `${id} Welle ${w}: ${look}`);
         }
       }
     }
@@ -5565,4 +5567,185 @@ describe('B-394 Akt I und II gleich schwer', () => {
       }
     }
   }));
+});
+
+// ---------- Akt III: Besetzung der Karawanenrast ----------
+describe('Karawanenrast: neue Besetzung', () => {
+  const NM = { eliteBonus: NIGHTMARE.eliteBonus, eliteEarlier: NIGHTMARE.eliteEarlier, weakCount: NIGHTMARE.weakCount };
+  const DT = 0.05;
+  const arena = () => {
+    const s = createGame({ mapId: 'caravan' });
+    s.gold = 1e6;
+    return s;
+  };
+  // Turm direkt in die Liste, Abstand in Kacheln zum Gegner
+  const towerAt = (s, e, tiles, id) => {
+    const t = { id, type: 'arrow', level: 1, col: 0, row: 0, x: e.x + tiles * TILE, y: e.y, cooldown: 99, angle: 0, targetMode: 'first' };
+    s.towers.push(t);
+    return t;
+  };
+
+  test('alle 20 Wellen: nur die neue Besetzung, Zyklop in 5/10/20, Medusa in 15/20, Goblins sind Hopliten', () => {
+    const allowed = ['grunt', 'runner', 'tank', 'shielded', 'bat', 'ember', 'minotaur', 'boss', 'medusa'];
+    for (const mods of [{}, NM]) {
+      for (let seed = 0; seed < 30; seed++) {
+        for (let w = 1; w <= MAX_WAVES; w++) {
+          const list = waveFor(w, 'caravan', mods, seed);
+          for (const { type } of list) assert.ok(allowed.includes(type), `Welle ${w}: ${type}`);
+          const bosses = list.filter((e) => isBoss(e)).map((e) => e.type);
+          assert.equal(bosses.includes('boss'), [5, 10, 20].includes(w), `Welle ${w}: Zyklop`);
+          assert.equal(bosses.includes('medusa'), [15, 20].includes(w), `Welle ${w}: Medusa`);
+          const grunts = list.filter((e) => e.type === 'grunt');
+          assert.ok(grunts.every((e) => e.look === 'hoplit'), `Welle ${w}: Hopliten`);
+        }
+      }
+    }
+    for (let w = HORDE.from; w <= MAX_WAVES; w++) if (!HORDE.slots.includes(w)) assert.ok(waveSummary(w, 'caravan').minotaur >= 6, `Welle ${w}`);
+  });
+
+  test('Aussehen kommt beim Spawn am Gegner an', () => {
+    const s = createGame({ mapId: 'caravan' });
+    startWave(s);
+    for (let i = 0; i < 400; i++) update(s, DT);
+    const grunts = s.enemies.filter((e) => e.type === 'grunt');
+    assert.ok(grunts.length && grunts.every((e) => e.look === 'hoplit'));
+  });
+
+  test('andere Karten: keine neuen Typen, kein Aussehen, Besetzung unberührt', () => {
+    for (const id of Object.keys(MAPS).filter((m) => m !== 'caravan')) {
+      // Wellen ohne Besetzungs-Flags: bitgleich zu vorher
+      assert.equal(MAPS[id].bossSwap ?? MAPS[id].looks, undefined, id);
+      for (let w = 1; w <= MAX_WAVES; w++) {
+        for (const e of waveFor(w, id)) assert.ok(!e.look && e.type !== 'minotaur' && e.type !== 'medusa', `${id} ${w}`);
+      }
+    }
+  });
+
+  test('Minotaurus: stürmt ab dem ersten Treffer dauerhaft doppelt so schnell, Lava/Gift/Schild zählen auch', () => {
+    const s = arena();
+    const calm = spawnEnemy(s, 'minotaur', 6);
+    assert.equal(calm.speed, 0.9);
+    update(s, DT);
+    assert.ok(!calm.charging);
+    for (const prep of [(e) => { e.poisonStacks = 1; e.poisonDps = 1; e.poisonUntil = s.time + 2; }, (e) => { e.ward = 1000; e.poisonStacks = 1; e.poisonDps = 1; e.poisonUntil = s.time + 2; }]) {
+      const e = spawnEnemy(s, 'minotaur', 6);
+      prep(e);
+      update(s, DT);
+      assert.equal(e.charging, true);
+      assert.equal(e.speed, 1.8);
+      update(s, DT);
+      assert.equal(e.speed, 1.8, 'nur einmal verdoppelt');
+      const from = e.dist;
+      e.slowFactor = 0.5; e.slowUntil = s.time + 10;
+      update(s, DT);
+      assert.ok(Math.abs(e.dist - from - 1.8 * TILE * 0.5 * DT) < 1e-9, 'Frost wirkt normal');
+    }
+    assert.equal(calm.speed, 0.9);
+  });
+
+  test('Medusa: versteinert alle 6 s die zwei nächsten freien Türme in 5 Kacheln für 4 s', () => {
+    const s = arena();
+    const e = spawnEnemy(s, 'medusa', 15);
+    e.speed = 0;
+    const far = towerAt(s, e, 5.2, 1), near = towerAt(s, e, 1, 2), mid = towerAt(s, e, 2, 3), third = towerAt(s, e, 4.9, 4);
+    s.time = 5.9;
+    update(s, DT);
+    assert.ok(!near.petrified);
+    s.time = 6;
+    update(s, DT);
+    assert.ok(near.petrified && mid.petrified && !third.petrified && !far.petrified);
+    assert.ok(near.stunned > 3.9 && near.stunned <= 4);
+    assert.deepEqual(s.effects.filter((f) => f.kind === 'petrify').map((f) => f.towerId), [2, 3]);
+    assert.ok(s.effects.find((f) => f.kind === 'petrify').max >= 1, 'Strahl mindestens 1 s');
+    assert.equal(s.enemies.length, 1, 'beschwört nichts');
+    for (let i = 0; i < 90; i++) update(s, DT);
+    assert.ok(!near.petrified && !near.stunned);
+    // schon versteinerte Türme werden übersprungen
+    near.petrified = true; near.stunned = 10;
+    e.petrifyAt = s.time;
+    update(s, DT);
+    assert.ok(mid.petrified && third.petrified && !far.petrified);
+  });
+
+  test('Medusa: ohne Turm in Reichweite läuft der Takt weiter', () => {
+    const s = arena();
+    const e = spawnEnemy(s, 'medusa', 15);
+    s.time = 6;
+    update(s, DT);
+    assert.equal(e.petrifyAt, 12);
+  });
+
+  test('Medusa Phase 2: genau einmal ab halbem Leben, 2 s unverwundbar, dann alle 5 s', () => {
+    const s = arena();
+    const e = spawnEnemy(s, 'medusa', 15);
+    e.speed = 0;
+    const t = towerAt(s, e, 1, 1);
+    e.hp = e.maxHp * 0.5 + 0.01;
+    e.poisonStacks = 1; e.poisonDps = 100; e.poisonUntil = 1;
+    update(s, DT);
+    assert.equal(e.phase, 2);
+    assert.ok(Math.abs(e.shieldUntil - s.time - 2) < 1e-9);
+    assert.ok(Math.abs(e.petrifyAt - s.time - 5) < 1e-9);
+    const hp = e.hp;
+    update(s, DT);
+    assert.equal(e.hp, hp, 'unverwundbar');
+    assert.equal(s.effects.filter((f) => f.kind === 'phase2').length, 1);
+    s.time = e.petrifyAt;
+    const at = e.petrifyAt;
+    update(s, DT);
+    assert.ok(t.petrified);
+    assert.ok(Math.abs(e.petrifyAt - at - 5) < 1e-9);
+  });
+});
+
+describe('Karawanenrast nach Spieltest', () => {
+  test('Grundleben ohne Aufschlag, Amazonen 2,5-fach, keine Käfer, andere Karten unverändert', () => {
+    const car = createGame({ mapId: 'caravan' }), meadow = createGame({ mapId: 'meadow' });
+    const ratio = (type, w) => spawnEnemy(car, type, w).maxHp / (ENEMY_TYPES[type].hp * hpScale(w) * lightHpFactor(w, type));
+    assert.ok(Math.abs(ratio('tank', 10) - 1) < 0.01);
+    assert.ok(Math.abs(ratio('medusa', 15) - 1) < 0.01);
+    assert.ok(Math.abs(ratio('shielded', 10) - 2.5) < 0.01);
+    assert.equal(ENEMY_TYPES.shielded.hp, 90);
+    assert.equal(spawnEnemy(meadow, 'shielded', 1).maxHp, Math.round(90 * (MAPS.meadow.normalEnemyHp ?? 1)));
+    assert.equal(createGame({ mapId: 'ice' }).modifiers.enemyHp, 1);
+    for (let w = 1; w <= MAX_WAVES; w++) assert.ok(!waveSummary(w, 'caravan').beetle, `Welle ${w}: kein Käfer`);
+  });
+
+  test('Resistenzen ab Welle 4: Zentaur und Amazone, Golem und Minotaurus nicht; Vorschau nennt die Figuren', () => {
+    const s = createGame({ mapId: 'caravan' });
+    assert.ok(!spawnEnemy(s, 'runner', 3).frostproof);
+    assert.equal(spawnEnemy(s, 'runner', 4).frostproof, true);
+    const amazon = spawnEnemy(s, 'shielded', 4);
+    assert.ok(amazon.frostproof && amazon.blastResist === 0.5);
+    for (const type of ['tank', 'minotaur']) {
+      const e = spawnEnemy(s, type, 10);
+      assert.ok(!e.frostproof && !e.blastResist, type);
+    }
+    const note = formationNote(10, 'caravan', ['runner', 'shielded']);
+    assert.match(note, /Kältefest: Zentaur, Amazone\. Sprengfest: Amazone \(bis der Blitz den Schild bricht\)/);
+  });
+
+  test('Amazone: Rüstung halbiert Pfeiltreffer, der Blitz bricht sie', () => {
+    const run = (tower, broken) => {
+      const s = createGame({ mapId: 'caravan' });
+      const e = spawnEnemy(s, 'shielded', 10);
+      e.speed = 0;
+      e.dist = 3 * TILE;
+      update(s, 0.05);
+      if (broken) e.armorBrokenUntil = 99;
+      if (tower) s.towers.push({ id: 1, type: tower, level: 1, col: 0, row: 0, x: e.x + TILE, y: e.y, cooldown: 0, angle: 0, targetMode: 'first' });
+      let first = 0; // nur der erste Treffer (danach wirkt ggf. Schaden über Zeit)
+      for (let i = 0; i < 8 && !first; i++) {
+        const hp = e.hp;
+        update(s, 0.05);
+        first = hp - e.hp;
+      }
+      return { e, s, first };
+    };
+    const armored = run('arrow', false).first, open = run('arrow', true).first;
+    assert.ok(armored > 0);
+    assert.ok(Math.abs(armored * 2 - open) < 1e-6, `${armored} / ${open}`);
+    const { e, s } = run('lightning', false);
+    assert.ok(e.armorBrokenUntil > s.time);
+  });
 });

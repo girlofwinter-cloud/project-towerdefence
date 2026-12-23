@@ -1,6 +1,6 @@
 // B-329b: Alva erklärt neue Gegner und Bosse (reine Logik, kein DOM). Immer zwischen den Wellen, je Spielstand einmal je Typ;
 // solange das Gespräch offen ist, steht der Auto-Start-Countdown (state.talking, game.js).
-import { ALVA, GRAVEYARD, MAPS, maxWavesFor, waveSummary, DAILY_ALVA_LINES } from './config.js';
+import { ALVA, AKT3_STYLE, GRAVEYARD, MAPS, maxWavesFor, waveLooks, DAILY_ALVA_LINES } from './config.js';
 import { dayNumber, isDateString } from './daily.js';
 import { isDailyRewardUnlocked, dailyRewardChosen } from './cosmetics.js';
 import { ENEMY_TEXTS, END_TEXTS } from './texts.js';
@@ -12,18 +12,21 @@ import { usesOlivenhain } from './world-story.js';
 export function unseenEnemies(state, progress) {
   const seen = new Set(progress.seenEnemies);
   const out = [];
+  // Karten mit eigener Besetzung (Akt III): Alva erklärt nur die neuen Figuren, nichts Übernommenes (Fledermaus usw.)
+  const onlyNew = Boolean(MAPS[state.mapId]?.looks);
   const last = Math.min(maxWavesFor(state.mapId, state.mode), state.wave + 1);
   for (let wave = 1; wave <= last; wave++) {
-    const types = Object.keys(waveSummary(wave, state.mapId, state.modifiers, state.hordeSeed));
+    const types = Object.keys(waveLooks(wave, state.mapId, state.modifiers, state.hordeSeed));
     if (wave >= GRAVEYARD.fromWave && MAPS[state.mapId]?.graveyards?.length) types.push(GRAVEYARD.type); // Friedhof-Trupps
-    for (const type of types) if (ENEMY_TEXTS[type] && !seen.has(type) && !out.includes(type)) out.push(type);
+    for (const type of types) if (ENEMY_TEXTS[type] && (!onlyNew || AKT3_STYLE.gait[type]) && !seen.has(type) && !out.includes(type)) out.push(type);
   }
   return out;
 }
 
 // Gespräch mit einer Seite je Typ, oder null (laufende Welle, Spielende, Albtraum = Akt II, nichts Neues)
 export function openTalk(state, progress) {
-  if (state.status !== 'playing' || state.waveActive || state.mode === 'nightmare') return null;
+  // Karten mit eigener Besetzung (Akt III) erklären ihre Figuren in jedem Modus
+  if (state.status !== 'playing' || state.waveActive || (state.mode === 'nightmare' && !MAPS[state.mapId]?.looks)) return null;
   const pages = unseenEnemies(state, progress);
   if (!pages.length) return null;
   state.talking = true;
@@ -74,7 +77,7 @@ export function endLine(state) {
     if (won) {
       if (!(state.track?.livesLost > 0)) key = 'makellos';
       else if (state.lives <= ALVA.end.closeLives) key = 'knapp';
-      else key = state.kills % 2 ? 'normalB' : 'normalA';
+      else key = state.kills % 2 && !MAPS[state.mapId]?.looks ? 'normalB' : 'normalA'; // normalB nennt Kobolde
     } else {
       const max = maxWavesFor(state.mapId, state.mode);
       if (state.track?.bossLeaked) key = 'boss';

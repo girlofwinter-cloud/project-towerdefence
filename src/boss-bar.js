@@ -4,6 +4,7 @@
 // kleiner Lebensbalken nötig ist.
 import { BOSS_BAR, ENEMY_TYPES } from './config.js';
 import { bossBarViews, bossBarLayout } from './hud.js';
+import { drawEnemyIcon } from './render-enemies.js';
 
 const PHASE_TEXT = ['', 'Phase I', 'Phase II'];
 
@@ -43,6 +44,19 @@ export function createBossBars(doc = document) {
     box.style.setProperty('--bb-top', `${Math.round(p.top)}px`);
   }
 
+  // Akt III: Porträt der Figur statt des Schädels (Maße in style.css, .bb-portrait)
+  function paintPortrait(el, figure) {
+    let canvas = el.querySelector('.bb-portrait');
+    if (!canvas) {
+      canvas = Object.assign(doc.createElement('canvas'), { className: 'bb-portrait', width: 102, height: 102 });
+      canvas.setAttribute('aria-hidden', 'true');
+      el.append(canvas);
+    }
+    const c = canvas.getContext('2d');
+    c.clearRect(0, 0, canvas.width, canvas.height);
+    drawEnemyIcon(c, figure, canvas.width);
+  }
+
   // now: Sekunden (Echtzeit der Oberfläche, nur fürs Ausblenden)
   return function update(state, ui, now) {
     if (state !== lastState) { lastState = state; last = []; goneAt = null; }
@@ -62,13 +76,15 @@ export function createBossBars(doc = document) {
       const v = views[i];
       if (b.el.hidden === !!v) b.el.hidden = !v;
       if (!v) return;
-      const key = `${v.name}|${v.phase}`;
+      const key = `${v.name}|${v.phase}|${v.figure ?? ''}`;
       if (key !== b.key) {
         b.key = key;
         b.name.textContent = v.name;
         b.phase.textContent = PHASE_TEXT[v.phase] || '';
         b.el.classList.toggle('p2', v.phase === 2);
         b.el.classList.toggle('king', bossBarExtras(v).crown);
+        b.el.classList.toggle('portrait', Boolean(v.figure));
+        if (v.figure) paintPortrait(b.el, v.figure);
       }
       b.el.classList.toggle('shielded', v.shielded);
       b.el.style.setProperty('--f', v.frac.toFixed(3));

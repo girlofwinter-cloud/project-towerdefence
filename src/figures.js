@@ -5,6 +5,7 @@ import { parseFigure, boxOf } from './svg-figure.js';
 import { NM_ENEMY_STYLE, NM_ENEMY_FX, TOWER_TYPES } from './config.js';
 import { skinSvg, skinKey } from './skins.js';
 import { TOWER_SVG3_B } from './figures-branch.js';
+import { AKT3_SVG, AKT3_FRAMES } from './figures-akt3.js';
 
 const K = '#2b1a10'; // Kontur
 
@@ -251,6 +252,7 @@ export function shellStage(n) {
   return n >= 4 ? 5 : n >= 2 ? 3 : n >= 1 ? 1 : 0;
 }
 function variantDef(type, variant) {
+  if (variant === 1 && Object.hasOwn(AKT3_FRAMES, type)) return AKT3_FRAMES[type];
   if (type === 'bat' && Object.hasOwn(BAT_FRAMES, variant)) return BAT_FRAMES[variant];
   if (type === 'beetle' && Object.hasOwn(BEETLE_SHELL, variant)) return BEETLE_SHELL[variant];
   if (type === 'necro' && variant === NECRO_VARIANT_P2) return NECRO_PHASE2;
@@ -329,6 +331,7 @@ function withIce(f, shell) {
   if (f.body) out.body = grow(f.body);
   return out;
 }
+const LIVE_PARTS = /^(risse|augeglut|aura|steine|schlange\d|zunge\d)$/;
 // nm (B-190): Albtraum-Stil 'A' | 'B' | 'C'; body = Box ohne Randlicht und Aura (Lage des Lebensbalkens)
 function build(def, extra = '', type = '', nm = null) {
   const parsed = parseFigure((nm ? nmSvg(type, def, nm) : def.svg) + extra);
@@ -341,6 +344,8 @@ function build(def, extra = '', type = '', nm = null) {
     f.cloak = parsed.groups[ci].els;
     f.front = parsed.groups.slice(ci + 1).flatMap((g) => g.els);
   }
+  // Akt III: Endboss mit bewegten Teilen (Zyklop, Medusa): Gruppen für render-akt3.js, still zeichnet er f.els
+  if (parsed.groups.some((g) => LIVE_PARTS.test(g.name))) f.live = parsed.groups;
   // B-213: Schaufel (<g data-part="shovel">) dreht live um die Hand; still = alles andere (Sprite)
   const si = parsed.groups.findIndex((g) => g.name === 'shovel');
   if (si >= 0) {
@@ -362,11 +367,13 @@ function build(def, extra = '', type = '', nm = null) {
 // variant: Zusatzbild (Fledermaus 1 = Flügel oben, Panzerkäfer = Schalen-Stufe), sonst Grundbild
 // nm (B-190): Albtraum-Stil 'A' | 'B' | 'C' (null = heutige Figur)
 export function enemyFigure(type, frozen, variant, nm = null) {
-  const base = Object.hasOwn(ENEMY_SVG, type) ? ENEMY_SVG[type] : null;
+  // Akt III (Anzeige-Schlüssel aus ENEMY_LOOKS, Minotaurus, Medusa): eigene Liste, nie im Albtraum-Look
+  const akt3 = Object.hasOwn(AKT3_SVG, type);
+  const base = akt3 ? AKT3_SVG[type] : Object.hasOwn(ENEMY_SVG, type) ? ENEMY_SVG[type] : null;
   if (!base) return null;
   const alt = variantDef(type, variant);
   const ice = !!frozen && type !== 'ember';
-  const style = nm && Object.hasOwn(NM_ENEMY_STYLE, nm) ? nm : null;
+  const style = !akt3 && nm && Object.hasOwn(NM_ENEMY_STYLE, nm) ? nm : null;
   // B-300: eingefrorener Goblin (eigener Entwurf 54 x 56) hat eigene Anker (gruntIced), alle anderen die des Typs
   const ak = ice && type === 'grunt' && !style ? 'gruntIced' : type;
   // Die Box wächst mit dem Aufsatz: Lebensbalken und Kopfmarken (render-master/-elite/-necro/-digger) rutschen höher, gewollt.

@@ -3104,3 +3104,133 @@ test('B-362: Pfad B Aufsatz entfällt: kein render-branch mehr, Figur braucht ke
   assert.equal(m.depth, 0);
   assert.equal(MASTER_FX.branch.over, undefined);
 });
+
+// ---------- Akt III: Figuren der Karawanenrast ----------
+// Kontext, der jeden Aufruf mit Argumenten mitschreibt
+function recordingCtx() {
+  const calls = [];
+  const ctx = new Proxy({}, {
+    get: (o, k) => (k in o ? o[k] : (...a) => { calls.push([k, ...a]); return k.startsWith('create') ? { addColorStop() {} } : undefined; }),
+    set: (o, k, v) => { calls.push(['set', k, v]); o[k] = v; return true; },
+  });
+  return { ctx, calls };
+}
+test('Akt III: jede neue Figur hat Elemente, auch eingefroren; Zustandsbilder unterscheiden sich', async () => {
+  const { enemyFigure } = await import('../src/figures.js');
+  const keys = ['hoplit', 'zentaur', 'golem', 'amazone', 'minotaur', 'zyklop', 'medusa'];
+  for (const key of keys) for (const frozen of [false, true]) assert.ok(enemyFigure(key, frozen).els.length > 0, `${key} ${frozen}`);
+  assert.ok(enemyFigure('hoplit', true).shell, 'Hoplit: Eis-Überzug, nicht der Goblin-Eisentwurf');
+  for (const key of ['minotaur', 'zyklop', 'medusa']) assert.notEqual(enemyFigure(key, false, 1).els.length + enemyFigure(key, false, 1).w, enemyFigure(key, false).els.length + enemyFigure(key, false).w, key);
+  assert.deepEqual(enemyFigure('medusa', false).live.map((g) => g.name).filter((n) => n.startsWith('schlange')).length, 7);
+});
+
+test('Akt III: Karawanenrast zeichnet ihre Besetzung, andere Karten weiter den Goblin; Namen in Vorschau, Banner und Leiste', async () => {
+  const { createGame, spawnEnemy } = await import('../src/game.js');
+  const { drawEnemy } = await import('../src/render-enemies.js');
+  const { wavePreviewText, waveWarningView, wavePlaqueView, bossBarViews } = await import('../src/hud.js');
+  const { MAPS, MAX_WAVES, waveLooks } = await import('../src/config.js');
+  const drawn = (mapId, type) => {
+    const s = createGame({ mapId });
+    const e = spawnEnemy(s, type, 1);
+    const { ctx, calls } = recordingCtx();
+    drawEnemy(ctx, e, 0.1, s.path, true);
+    return { e, calls: JSON.stringify(calls) };
+  };
+  assert.equal(drawn('caravan', 'grunt').e.look, 'hoplit');
+  assert.equal(drawn('meadow', 'grunt').e.look, undefined);
+  assert.notEqual(drawn('caravan', 'grunt').calls, drawn('meadow', 'grunt').calls);
+
+  const forbidden = /Goblin|Flitzer|Troll|Oger|Schildträger/;
+  for (let w = 1; w <= MAX_WAVES; w++) {
+    for (let seed = 0; seed < 8; seed++) {
+      const s = createGame({ mapId: 'caravan', seed });
+      s.wave = w - 1;
+      const text = `${wavePreviewText(s)} ${JSON.stringify(wavePlaqueView(s))} ${JSON.stringify(waveWarningView(s))}`;
+      assert.doesNotMatch(text, forbidden, `Welle ${w}`);
+      for (const [look, n] of Object.entries(waveLooks(w, 'caravan', s.modifiers, seed))) {
+        if (look === 'hoplit') assert.ok(text.includes(`${n}× Hoplit`), `Welle ${w}: ${look}`);
+      }
+    }
+  }
+  for (const entry of MAPS.caravan.horde.pool) assert.doesNotMatch(`${entry.name} ${entry.tip}`, forbidden);
+  const s = createGame({ mapId: 'caravan' });
+  spawnEnemy(s, 'boss', 5);
+  spawnEnemy(s, 'medusa', 15);
+  assert.deepEqual(bossBarViews(s).map((v) => [v.name, v.figure]), [['Medusa', 'medusa'], ['Zyklop', 'zyklop']]);
+});
+
+test('Akt III: bewegte Endbosse, Sturm, versteinerter Turm und Blickstrahl zeichnen ohne Fehler; reduziert steht alles', async () => {
+  const { createGame, spawnEnemy } = await import('../src/game.js');
+  const { drawEnemy } = await import('../src/render-enemies.js');
+  const { drawStoneSign, drawPetrifyBeam, drawPetrifiedTower } = await import('../src/render-akt3.js');
+  const s = createGame({ mapId: 'caravan' });
+  for (const type of ['boss', 'medusa', 'minotaur']) {
+    const e = spawnEnemy(s, type, 5);
+    Object.assign(e, { charging: true, chargeAt: 1, castAt: 1 });
+    for (const reduced of [false, true]) {
+      const at = (t) => { const { ctx, calls } = recordingCtx(); drawEnemy(ctx, e, t, s.path, reduced); return JSON.stringify(calls); };
+      assert.ok(at(3).length > 100, type);
+      assert.equal(at(3.1) === at(3.4), reduced, `${type} reduced=${reduced}`);
+    }
+  }
+  const tower = { x: 100, y: 100, petrified: true, petrifiedAt: 1 };
+  const { ctx, calls } = recordingCtx();
+  let painted = 0;
+  drawPetrifiedTower(ctx, tower, '1', () => painted++);
+  drawStoneSign(ctx, tower, 1.05);
+  drawPetrifyBeam(ctx, { x: 100, y: 100, fromX: 200, fromY: 120, ttl: 0.4, max: 0.7 });
+  assert.equal(painted, 1);
+  assert.ok(calls.length > 20);
+});
+
+test('Akt III: Medusa zeigt während der Unverwundbarkeit die Schild-Kugel', async () => {
+  const { createGame, spawnEnemy } = await import('../src/game.js');
+  const { drawEnemy } = await import('../src/render-enemies.js');
+  const { ENEMY_STYLE } = await import('../src/config.js');
+  const s = createGame({ mapId: 'caravan' });
+  const e = spawnEnemy(s, 'medusa', 15);
+  const shielded = () => {
+    const { ctx, calls } = recordingCtx();
+    drawEnemy(ctx, e, 1, s.path, false);
+    return calls.some(([k, p, v]) => k === 'set' && p === 'strokeStyle' && v === ENEMY_STYLE.necro.shieldColor);
+  };
+  assert.equal(shielded(), false);
+  e.shieldUntil = 3;
+  assert.equal(shielded(), true);
+});
+
+test('Akt III: Schild-Kreis der Amazone nur mit intakter Rüstung; Medusa-Ansage je Ereignis einmal; Schriftzug', async () => {
+  const { createGame, spawnEnemy } = await import('../src/game.js');
+  const { drawEnemy } = await import('../src/render-enemies.js');
+  const { drawStoneLabel } = await import('../src/render-akt3.js');
+  const { medusaNotice } = await import('../src/hud.js');
+  const { ENEMY_STYLE, AKT3_STYLE } = await import('../src/config.js');
+  const ring = (mapId, broken) => {
+    const s = createGame({ mapId });
+    const e = spawnEnemy(s, 'shielded', 10);
+    if (broken) e.armorBrokenUntil = 9;
+    const { ctx, calls } = recordingCtx();
+    drawEnemy(ctx, e, 1, s.path, false);
+    return calls.some(([k, p, v]) => k === 'set' && p === 'strokeStyle' && v === ENEMY_STYLE.necro.shieldColor);
+  };
+  assert.equal(ring('caravan', false), true);
+  assert.equal(ring('caravan', true), false);
+  assert.equal(ring('meadow', false), false);
+
+  const s = createGame({ mapId: 'caravan' });
+  const seen = new WeakSet();
+  assert.equal(medusaNotice(s, seen), null);
+  s.enemies.push(spawnEnemy(createGame({ mapId: 'caravan' }), 'medusa', 15));
+  assert.equal(medusaNotice(s, seen), AKT3_STYLE.notice.appear);
+  assert.equal(medusaNotice(s, seen), null);
+  s.effects.push({ kind: 'petrify', ttl: 1, max: 1 });
+  assert.equal(medusaNotice(s, seen), AKT3_STYLE.notice.petrify);
+  assert.equal(medusaNotice(s, seen), null);
+
+  for (const reduced of [false, true]) {
+    const { ctx, calls } = recordingCtx();
+    drawStoneLabel(ctx, { x: 100, y: 200, petrifiedAt: 1 }, 1.05, reduced);
+    assert.ok(calls.some(([k, text]) => k === 'fillText' && text === 'Versteinert!'));
+    assert.equal(calls.some(([k, x]) => k === 'scale' && x > 1), !reduced);
+  }
+});

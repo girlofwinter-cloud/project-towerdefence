@@ -1,13 +1,13 @@
 // Verbindet Spiel-Logik, Rendering und Bedienung (DOM, Maus, Tastatur).
 import { PATH_SVG } from './path-icons.js';
-import { MILESTONES, DAILY_BADGE_NAMES, BADGE_TIERS, NIGHTMARE, BOSS_BAR, TILE, FRAME_MARGIN, VIEW_WIDTH, VIEW_HEIGHT, PAINTED_STYLE, FIGURE_STYLE, SHOP_CARD, TOWER_TYPES, MAX_WAVES, maxWavesFor, MAPS, SPEED_STEPS, TARGET_MODES, MAX_SUBSTEP, LOW_LIVES, ABILITIES, ICON, VIEW_FIT, COIN_BURST, HUD_BAR, SOUND, meteorText, ALL_MAPS_OPEN, TUTORIAL, SKIN_SWITCH, MAP_SKINS, WORLD_ROUTE, TOP_BAR, RING_MENU, CURSES, CURSE_MEDALS } from './config.js';
+import { MILESTONES, DAILY_BADGE_NAMES, BADGE_TIERS, NIGHTMARE, BOSS_BAR, TILE, mapText, AKT3_STYLE, FRAME_MARGIN, VIEW_WIDTH, VIEW_HEIGHT, PAINTED_STYLE, FIGURE_STYLE, SHOP_CARD, TOWER_TYPES, MAX_WAVES, maxWavesFor, MAPS, SPEED_STEPS, TARGET_MODES, MAX_SUBSTEP, LOW_LIVES, ABILITIES, ICON, VIEW_FIT, COIN_BURST, HUD_BAR, SOUND, meteorText, ALL_MAPS_OPEN, TUTORIAL, SKIN_SWITCH, MAP_SKINS, WORLD_ROUTE, TOP_BAR, RING_MENU, CURSES, CURSE_MEDALS } from './config.js';
 import {
   createGame, stepGame, togglePause, buildTower, upgradeTower, sellTower, setTargetMode, startWave, setAutoWave,
   useAbility, abilityCooldownLeft, abilityMaxUses, canBuild, towerAt, towerStats, masterInfo, checkGoldCondition, maxLives, curseReachable, curseMedalFor,
 } from './game.js';
 import { renderView, drawTower, paintedStatus, paintedImage, setPaintedExtent, flagBoxes, drawSideMotion, setFlagCompact, loadingFill } from './render.js';
 import { drawEnemyIcon } from './render-enemies.js';
-import { abilityView, overheatNote, overheatReason, startButtonView, waveHudView, waveWarningView, wavePlaqueView, supplyText, topBarLayout, waveBannerStep, bannerSpot, bannerAreas, waveProgress, loadAutoWave, saveAutoWave, goldGoalView, goldMissedText, curseMissedText, curseNoteText } from './hud.js';
+import { abilityView, overheatNote, overheatReason, startButtonView, waveHudView, waveWarningView, wavePlaqueView, supplyText, topBarLayout, waveBannerStep, bannerSpot, bannerAreas, waveProgress, loadAutoWave, saveAutoWave, goldGoalView, goldMissedText, curseMissedText, curseNoteText, medusaNotice } from './hud.js';
 import { drawIcon } from './render-icons.js';
 import { buildTapStep, aimStep, fieldPoint, canvasSize, moveFocusTile, rotatePauseStep, fullscreenGate } from './input.js';
 import { createSoundTracker, collectSounds, loadSoundOn, saveSoundOn, loadVolumes, saveVolumes } from './sound-events.js';
@@ -500,7 +500,7 @@ function applyMapHints(announce = false) {
     const def = TOWER_TYPES[btn.dataset.type];
     const extra = hints[btn.dataset.type];
     btn.querySelector('.t-desc').textContent = extra ? `${def.description} ${extra}` : def.description;
-    btn.title = `${def.name} (${def.cost} Gold): ${def.description}${def.special ? ` ${def.special.text}` : ''}${extra ? ` ${extra}` : ''}`;
+    btn.title = mapText(`${def.name} (${def.cost} Gold): ${def.description}${def.special ? ` ${def.special.text}` : ''}${extra ? ` ${extra}` : ''}`, state.mapId);
   }
   const start = MAPS[state.mapId]?.startHint;
   if (announce && start) flash(start, 'info', 6);
@@ -522,7 +522,7 @@ for (const v of buildRingView(0)) {
     <span class="t-cost">${def.cost} ${COIN()}</span><kbd class="key">${def.key}</kbd>
     <span class="t-desc">${def.description}</span>`;
   // Tooltip mit Name, Preis und Fähigkeit (die runden Knöpfe zeigen nur Bild und Preis)
-  btn.title = `${def.name} (${def.cost} Gold): ${def.description}${def.special ? ` ${def.special.text}` : ''}`;
+  btn.title = mapText(`${def.name} (${def.cost} Gold): ${def.description}${def.special ? ` ${def.special.text}` : ''}`, state.mapId);
   drawTowerIcon(btn.querySelector('.t-icon'), type);
   btn.addEventListener('click', () => buildFromRing(type));
   // Vorschau: Reichweite und Geistturm dieses Typs auf der Ringkachel (render.js liest ui.ringPreview)
@@ -640,6 +640,8 @@ function placeRing(el, col, row) {
   el.style.setProperty('--dy', px(p.y - c.y));
   el.classList.toggle('info-left', infoOnLeft(c.x, bounds.left, bounds.right));
 }
+
+const noticeSeen = new WeakSet();
 
 function flash(msg, kind = 'error', ttl = 2) {
   ui.message = msg;
@@ -1640,7 +1642,7 @@ function refreshUI(warn = waveWarningView(state)) {
     const heat = overheatNote(t); // B-030: steht in der Werte-Zeile, damit es auch auf dem Handy sichtbar bleibt
     $('ti-stats').textContent = `Schaden ${Math.round(s.damage)} · Reichweite ${s.range.toFixed(1)} · ${(1 / s.rate).toFixed(1)} Schuss/s${heat ? ` · ${heat}` : ''}`;
     $('ti-special').textContent = [s.special?.short, v.branches.length ? v.branches.map((c) => `${c.id.toUpperCase()}: ${c.short}`).join(' ') : masterInfo(t, true)].filter(Boolean).join(' '); // B-175: Stufe 3 (Vorschau ab Stufe 2)
-    $('ti-special').title = [s.special?.text, v.branches.length ? v.branches.map((c) => `Pfad ${c.id.toUpperCase()}: ${c.text}`).join(' ') : masterInfo(t)].filter(Boolean).join(' '); // B-323: Langtext beim Drüberfahren
+    $('ti-special').title = mapText([s.special?.text, v.branches.length ? v.branches.map((c) => `Pfad ${c.id.toUpperCase()}: ${c.text}`).join(' ') : masterInfo(t)].filter(Boolean).join(' '), state.mapId); // B-323: Langtext beim Drüberfahren
     // Knöpfe: Symbol und Preis bzw. Regel; der zugängliche Name bleibt vollständig (aria-label mit Kürzel)
     if (!v.branches.length) setHtml($('upgrade'), v.upgrade.max ? `${RING_SVG.max}<span class="cap">Max.</span>` : `${RING_SVG.upgrade}<span class="cap act-cost">${v.upgrade.cost} ${COIN()}</span>`);
     $('upgrade').setAttribute('aria-label', v.upgrade.label);
@@ -1673,6 +1675,7 @@ function refreshUI(warn = waveWarningView(state)) {
 
   $('message').textContent = ui.messageTtl > 0 ? ui.message : '';
   $('message').classList.toggle('info', ui.messageKind === 'info');
+  $('message').classList.toggle('boss', ui.messageKind === 'boss');
 
   const over = $('overlay');
   over.hidden = state.status === 'playing';
@@ -1862,6 +1865,8 @@ function frame(now) {
   const menu = startScreen.isOpen() ? startScreen.view() : null;
   updateMusic({ status: state.status, paused: state.paused, mapId: state.mapId, mode: state.mode, menu, event: inSkinWindow('weihnacht') });
   ui.messageTtl -= dt;
+  const notice = medusaNotice(state, noticeSeen); // Akt III
+  if (notice) flash(notice, 'boss', AKT3_STYLE.notice.seconds);
   const warn = waveWarningView(state);
   ui.banner = waveBannerStep(ui.banner, warn, state, dt); // B-317
   ctx.setTransform(view.sx, 0, 0, view.sy, 0, 0); // HiDPI: Canvas-Einheiten (VIEW_WIDTH x VIEW_HEIGHT) -> Geräte-px

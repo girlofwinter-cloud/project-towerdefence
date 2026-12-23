@@ -2117,6 +2117,15 @@ Amazone statt Schildträger, Heilpriesterin statt Schamane, Orakel-Priester stat
 ## 23.12. Akt III: Besetzung Karawanenrast (orchestrator)
 Brief: Besetzung festgelegt, Schwerpunkt Minotaurus. Einbau in neuer Sitzung, nur Testserver. Nur Doku.
 
+## 2026-12-23 · Karawanenrast: neue Besetzung (nur Testserver, PR offen)
+- Hoplit, Satyr, Zentaur, Golem, Amazone, Minotaurus (Sturm), Zyklop, Medusa (versteinert); Alva erklärt die neuen. Werte ungetestet (Spieltest Mensch), Entscheidungen im Brief akt-3-pruefung.md.
+- Tester bestanden, Reviewer 1 Muss (Medusa ohne Schild-Kugel), behoben. game-wail ohne Karawanenrast, Stierherde statt Sandläufer in WAVE_FOCUS.
+- Tool-Aufrufe (auch parallele Sitzungen möglich): {"main":2,"developer":54,"reviewer":12,"tester":23}
+
+## 2026-12-23 · Karawanenrast: Nachbesserung nach Spieltest (PR #535, nur Testserver)
+- Ohne Satyr und Käfer; Medusa stärker und sichtbar; Amazonen doppelte Leben mit Schild-Kreis; Formationen und Resistenzen wie Eiswelt; Musik lauter. +10 % Leben gewählt und gleich wieder entfernt (Mensch).
+- npm test 1371, e2e 240 grün; Review ohne offene Muss-Punkte. Offen: Spieltest, Schild-Kreis und Schriftzug im Design-System nachtragen.
+
 ## 23.12. Eiswelt ohne Glatteis (orchestrator)
 Mensch: Eiswelt in Akt I zu schwer. Karten-Modifikatoren (Kanone 0.95, Frost 0.7, Verlangsamung 0.85) und Karten-Text entfernt; gilt auch für Akt II (B-394).
 Tests: Modifikator-Mechanik läuft jetzt auf einer Testkarte, keine Prüfung gestrichen. Spieltest offen.
@@ -2124,3 +2133,7 @@ Tests: Modifikator-Mechanik läuft jetzt auf einer Testkarte, keine Prüfung ges
 ## 23.12. Formationen und Resistenzen auf allen Karten (orchestrator)
 Mensch: wie Eiswelt/Vulkan auf alle Karten in Akt I bis III und künftige, je Karte andere Formationen; Wiese bleibt klassisch. Neu: Sturmbock, Geleitzug, Wechselschritt.
 Test verlangt für jede neue Karte eigene Folge und Resistenzen. Werte ungetestet, Spieltest offen; nur Testserver, nicht selbst mergen.
+
+## 2026-12-23 · Karawanenrast + Gift/Laser: Mensch gibt Live-Gang frei (PR #535)
+- Zusätzlich auf allen Karten: Giftmeister-Deckel 1,5 % (Gegner) / 0,5 % (Bosse) je Sekunde; Laserlanze je weiterem Gegner 20 % weniger; Amazone 225, Medusa 2500 Leben. Stand aus #536/#537 eingeholt, Karawanenrast behält die gespielte Formationsfolge.
+- Entscheidung Mensch: ganzen PR bei grüner CI mergen; Werte teils ungespielt. Review APPROVE. Offen: Schild-Kreis und "Versteinert!" im Design-System nachtragen.

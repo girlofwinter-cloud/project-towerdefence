@@ -159,7 +159,7 @@ describe('Prozent-Gift (Giftmeister)', () => {
   const run = (type, stacks, seconds) => {
     const s = createGame({ mapId: 'meadow' });
     const e = mk(type, 100000); s.enemies = [e];
-    e.poisonStacks = stacks; e.poisonPct = P.pctPerSec[2]; e.poisonBossFactor = P.bossPctFactor; e.poisonMaxShare = P.maxTickShare;
+    e.poisonStacks = stacks; e.poisonPct = P.pctPerSec[2]; e.poisonBossFactor = P.bossPctFactor; e.poisonMaxShare = P.maxTickShare; e.poisonBossMaxShare = P.bossMaxTickShare;
     e.poisonUntil = s.time + P.duration;
     for (let i = 0; i < seconds * 10; i++) { s.time += 0.1; stepPoison(s, 0.1); }
     return 1 - e.hp / e.maxHp;
@@ -171,6 +171,19 @@ describe('Prozent-Gift (Giftmeister)', () => {
   test('Bossdeckel und Höchstanteil je Sekunde', () => {
     assert.ok(Math.abs(run('boss', 2, 1) - 2 * P.pctPerSec[2] * P.bossPctFactor) < 1e-6);
     assert.ok(Math.abs(run('grunt', 8, 1) - Math.min(8 * P.pctPerSec[2], P.maxTickShare)) < 1e-6);
+    assert.ok(Math.abs(run('boss', 80, 1) - P.bossMaxTickShare) < 1e-6);
+    assert.deepEqual([P.maxTickShare, P.bossMaxTickShare], [0.015, 0.005]);
+  });
+  test('Weitergabe beim Tod nimmt beide Deckel mit', () => {
+    const s = createGame({ mapId: 'meadow' });
+    const dying = mk('grunt', 100), boss = { ...mk('boss', 100000), id: 2 };
+    s.enemies = [dying, boss];
+    Object.assign(dying, { hp: 0.001, poisonStacks: 6, poisonPct: 0.5, poisonBossFactor: 1, poisonMaxShare: P.maxTickShare, poisonBossMaxShare: P.bossMaxTickShare,
+      poisonUntil: s.time + 6, poisonSpread: 50, poisonSpreadShare: 1, poisonCap: 6 });
+    s.time += 0.1;
+    stepPoison(s, 0.1);
+    assert.equal(boss.poisonBossMaxShare, P.bossMaxTickShare);
+    assert.equal(boss.poisonMaxShare, P.maxTickShare);
   });
 });
 
@@ -206,13 +219,14 @@ describe('Laser (Scharfschütze Pfad B)', () => {
   const world = (...es) => ({ time: 0, towers: [{ id: 1, x: 0, y: 0 }], enemies: es, effects: [], kills: 0, gold: 0 });
   const shot = { towerId: 1, damage: 100, towerType: 'sniper' };
 
-  test('trifft alle Gegner in der Linie, vor und hinter dem Ziel, mit vollem Schaden', () => {
+  test('trifft alle Gegner in der Linie, vor und hinter dem Ziel, jeder weitere 20 % schwächer', () => {
     const first = enemy(1, 100, 0), before = enemy(2, 60, 0), a = enemy(3, 140, 0), b = enemy(4, 180, 0), c = enemy(5, 220, 0), d = enemy(6, 260, 0);
     const w = world(first, before, a, b, c, d);
     pierceLine(w, shot, first, m);
     assert.equal(first.hp, 1000, 'Ziel selbst trifft der normale Schuss');
-    for (const e of [before, a, b, c, d]) assert.equal(e.hp, 1000 - 100 * m.pierceShare);
-    assert.equal(m.pierceShare, 1);
+    // Reihenfolge ab Turm, das Ziel zählt nicht mit: 0,8 / 0,64 / 0,512 ...
+    [before, a, b, c, d].forEach((e, i) => assert.ok(Math.abs(1000 - e.hp - 100 * 0.8 ** (i + 1)) < 1e-6, `${i}`));
+    assert.deepEqual([m.pierceShare, m.pierceFalloff], [1, 0.8]);
     const fx = w.effects[0];
     assert.equal(fx.hits.length, 6);
     assert.ok(Math.abs(Math.hypot(fx.endX, fx.endY) - m.pierceLength * T) < 1e-6, 'Strahl läuft bis ans Linienende');
@@ -222,7 +236,7 @@ describe('Laser (Scharfschütze Pfad B)', () => {
     const side = enemy(2, 120, m.pierceWidth * T + 5), far = enemy(3, m.pierceLength * T + 10, 0), behind = enemy(4, -50, 0), edge = enemy(5, 150, m.pierceWidth * T - 2);
     pierceLine(world(first, side, far, behind, edge), shot, first, m);
     assert.deepEqual([side.hp, far.hp, behind.hp], [1000, 1000, 1000]);
-    assert.equal(edge.hp, 900, 'innerhalb der Breite getroffen');
+    assert.equal(edge.hp, 920, 'innerhalb der Breite getroffen');
   });
 });
 

@@ -13,6 +13,7 @@ import { enemyFigure } from './figures.js';
 import { drawElements } from './svg-figure.js';
 import { drawNecroPhase, drawSummonSpot, drawSummonSkull } from './render-necro.js';
 import { drawEliteGone } from './render-elite.js';
+import { drawPetrifyBeam } from './render-akt3.js';
 import { drawWailPulse, drawWailMouth, drawWailFade } from './render-wail.js';
 
 // Ein gemeinsamer Partikelzustand fuer das Spiel (wird bei Neustart/Zeitsprung von syncFx geleert).
@@ -472,6 +473,7 @@ function drawExplosionStars(ctx, e, a) {
 export function drawEffectOver(ctx, e, reducedMotion = false, wailGlow = ENEMY_STYLE.wail.glow) {
   if (!e) return;
   if (e.kind === 'wailPulse') { drawWailMouth(ctx, e, wailGlow); return; } // B-214: Mundbögen
+  if (e.kind === 'petrify') { drawPetrifyBeam(ctx, e, reducedMotion); return; } // Akt III: Medusas Blickstrahl
   if (e.kind === 'wailFade') { drawWailFade(ctx, e, reducedMotion); return; } // B-214: Laken zerfasert
   const a = e.ttl / e.max;
   if (e.kind === 'chill') {

@@ -1,7 +1,7 @@
 // Spiel-Logik: kompletter Zustand + update(). Kein DOM, kein Canvas -> in Node testbar.
 import {
   TILE, COLS, ROWS, START_GOLD, START_LIVES, maxWavesFor, SELL_RATIO, MAX_LEVEL, MAX_SUBSTEP, TARGET_MODES,
-  MAPS, DEFAULT_MAP_ID, LANE_ASYNC, BOAT_CANNON_BONUS, TOWER_TYPES, ABILITIES, WIDTH, HEIGHT, ENEMY_TYPES, LAVA, FX_STYLE, AUTO_WAVE_DELAY, earlyStartBonus, PLAIN_BOSS_WAVES, FORMATION, TUTORIAL, waveFor, hordeSupply, waveBonus, hpScale, nightmareHpFactor, lightHpFactor, meteorDamage, isBoss, CURSES,
+  MAPS, DEFAULT_MAP_ID, LANE_ASYNC, BOAT_CANNON_BONUS, TOWER_TYPES, ABILITIES, WIDTH, HEIGHT, ENEMY_TYPES, LAVA, FX_STYLE, AUTO_WAVE_DELAY, earlyStartBonus, PLAIN_BOSS_WAVES, FORMATION, TUTORIAL, waveFor, hordeSupply, waveBonus, hpScale, nightmareHpFactor, lightHpFactor, meteorDamage, isBoss, CURSES, CASTER_BOSSES,
 } from './config.js';
 import { buildPath, pointAt, pathTiles, distanceAt, visiblePathTiles, tunnelSpans } from './path.js';
 import { TUNNEL } from './config.js'; // B-282: Tunnel (Bergwerk)
@@ -14,6 +14,9 @@ import { ENEMY_STYLE } from './config.js'; // B-214: Lebensdauer der Klagegeist-
 import { mulberry32 } from './config.js'; // B-289/B-318: Zufall aus dem Seed
 import { PIRATE_MOTION } from './config.js'; // B-289: Dauer des Hai-Bisses (nur Darstellung)
 import { OBSTACLE_REASON } from './config.js'; // Standard-Meldung für Hindernisse (je Karte obstacleReason)
+
+// Leben-Faktor der Karte für einzelne Typen (MAPS.<id>.typeHp)
+const mapTypeHp = (mapId, type) => MAPS[mapId]?.typeHp?.[type] ?? 1;
 
 // Map-Modifikatoren mit Standardwerten (1 = unverändert); unbekannte Karte = Standardkarte.
 export function mapModifiers(mapId) {
@@ -466,7 +469,7 @@ export { earlyStartBonus };
 // B-282: Leben-Faktor der Karte (modifiers.enemyHp) wie in spawnEnemy
 export function waveHp(wave, mapId, lateGrowth, hpFactor = 1, seed) {
   const mapHp = mapModifiers(mapId).enemyHp;
-  return waveFor(wave, mapId, {}, seed).reduce((sum, e) => sum + Math.round(ENEMY_TYPES[e.type].hp * hpScale(Math.max(1, wave), lateGrowth) * hpFactor * mapHp), 0);
+  return waveFor(wave, mapId, {}, seed).reduce((sum, e) => sum + Math.round(ENEMY_TYPES[e.type].hp * hpScale(Math.max(1, wave), lateGrowth) * hpFactor * mapHp * mapTypeHp(mapId, e.type)), 0);
 }
 
 // B-123: Risiko eines Frühstarts = Gegner-HP auf dem Feld (alle Wellen) im Verhältnis zur HP der laufenden Welle,
@@ -478,7 +481,7 @@ export function earlyStartRisk(state) {
   const stage = state.wave;
   const list = waveFor(state.wave, state.mapId, mods, state.hordeSeed);
   const total = list.reduce((sum, e) => sum + Math.round(ENEMY_TYPES[e.type].hp
-    * hpScale(stage, mods?.hpGrowthLate) * nightmareHpFactor(stage, mods, Boolean(e.elite && ELITE[e.elite]), e.type) * lightHpFactor(stage, e.type) * (mods?.enemyHp ?? 1)), 0); // B-282
+    * hpScale(stage, mods?.hpGrowthLate) * nightmareHpFactor(stage, mods, Boolean(e.elite && ELITE[e.elite]), e.type) * lightHpFactor(stage, e.type) * (mods?.enemyHp ?? 1) * mapTypeHp(state.mapId, e.type)), 0); // B-282
   const alive = state.enemies.reduce((sum, e) => sum + Math.max(0, e.hp), 0);
   return total > 0 ? Math.min(1, alive / total) : 0;
 }
@@ -588,7 +591,7 @@ export function spawnEnemy(state, type, wave = state.wave, lane = null, elite = 
   const special = Boolean(elite && ELITE[elite]);
   const stage = wave;
   const hp = Math.round(def.hp * hpScale(Math.max(1, stage), state.modifiers?.hpGrowthLate) * nightmareHpFactor(stage, state.modifiers, special, type)
-    * (state.modifiers?.enemyHp ?? 1) * lightHpFactor(stage, type) * hpFactor); // B-282: Leben-Faktor der Karte; B-329a: Einstieg-Welle
+    * (state.modifiers?.enemyHp ?? 1) * mapTypeHp(state.mapId, type) * lightHpFactor(stage, type) * hpFactor); // B-282: Leben-Faktor der Karte; B-329a: Einstieg-Welle
   const paths = state.paths || [state.path];
   // B-124: vorgeplante Seite aus der Spawn-Liste, sonst Wechsel wie bisher
   if (!(Number.isInteger(lane) && lane >= 0 && lane < paths.length)) lane = laneFor(state, type, state.entranceCount ?? paths.length);
@@ -621,11 +624,15 @@ export function spawnEnemy(state, type, wave = state.wave, lane = null, elite = 
   if (trait?.frostproof) enemy.frostproof = true;
   if (trait?.blastResist) enemy.blastResist = trait.blastResist;
   if (def.stunInterval) enemy.wailAt = state.time + def.stunInterval; // B-214: nächster Lähm-Puls des Klagegeists
+  if (def.petrifyInterval) enemy.petrifyAt = state.time + def.petrifyInterval; // Medusa: nächstes Versteinern
   if (elite && ELITE[elite]) makeElite(state, enemy, elite);
   // Schlichter Boss in PLAIN_BOSS_WAVES (Oger-König ohne zweite Phase, Heilung und Magier-Schild), alle Modi
   if (type === 'boss' && PLAIN_BOSS_WAVES.includes(wave)) enemy.plain = true;
+  // Besetzung der Karte: Aussehen am Gegner (nur Anzeige)
+  const shown = MAPS[state.mapId]?.looks?.[type];
+  if (shown) enemy.look = shown;
   state.enemies.push(enemy);
-  state.onEnemySpawn?.(type);
+  state.onEnemySpawn?.(shown ?? type);
   return enemy;
 }
 
@@ -746,6 +753,7 @@ export function update(state, dt) {
   wardStep(state);
   summonStep(state);
   wailStep(state);
+  petrifyStep(state);
   curseStep(state, dt);
   groundsStep(state, dt);
   towersStep(state, dt);
@@ -786,7 +794,7 @@ function riseAgain(state, { e }, hpShare) {
   const s = spawnEnemy(state, e.type, e.wave, e.lane);
   s.maxHp = e.maxHp;
   s.hp = Math.max(1, Math.round(e.maxHp * hpShare));
-  s.speed = e.speed;
+  s.speed = e.charging ? e.speed / ENEMY_TYPES[e.type].chargeFactor : e.speed; // Minotaurus steht ruhig wieder auf
   s.dist = e.dist;
   s.x = e.x;
   s.y = e.y;
@@ -979,9 +987,9 @@ export function poisonStep(state, dt) {
     if (!(e.poisonStacks > 0)) continue;
     const span = Math.min(state.time, e.poisonUntil) - (state.time - dt);
     if (span > 0 && e.hp > 0) {
-      // B-362 Giftmeister: Prozent-Gift = Anteil der max. HP je Sekunde und Dosis (Boss nur bossPctFactor, je Gegner höchstens maxTickShare je Sekunde)
+      // B-362 Giftmeister: Prozent-Gift = Anteil der max. HP je Sekunde und Dosis (Boss nur bossPctFactor, Deckel je Sekunde maxTickShare, Boss bossMaxTickShare)
       let perSec = (e.poisonDps || 0) * e.poisonStacks;
-      if (e.poisonPct) perSec += Math.min(e.maxHp * e.poisonPct * e.poisonStacks * (isBoss(e) ? e.poisonBossFactor : 1), e.maxHp * e.poisonMaxShare);
+      if (e.poisonPct) perSec += Math.min(e.maxHp * e.poisonPct * e.poisonStacks * (isBoss(e) ? e.poisonBossFactor : 1), e.maxHp * (isBoss(e) ? e.poisonBossMaxShare ?? e.poisonMaxShare : e.poisonMaxShare));
       damage(state, e, { damage: perSec * span, dot: true });
       hit = true;
       // B-362: Wer am Gift stirbt, gibt einen Teil der Dosen an Gegner im Umkreis weiter (Giftmeister)
@@ -1001,7 +1009,7 @@ function spreadPoison(state, from) {
     e.poisonStacks = Math.min(from.poisonCap, Math.max(active ? e.poisonStacks : 0, give));
     e.poisonDps = Math.max(active ? e.poisonDps || 0 : 0, from.poisonDps || 0);
     e.poisonPct = Math.max(active ? e.poisonPct || 0 : 0, from.poisonPct || 0);
-    e.poisonBossFactor = from.poisonBossFactor; e.poisonMaxShare = from.poisonMaxShare;
+    e.poisonBossFactor = from.poisonBossFactor; e.poisonMaxShare = from.poisonMaxShare; e.poisonBossMaxShare = from.poisonBossMaxShare;
     e.poisonSpread = from.poisonSpread; e.poisonSpreadShare = from.poisonSpreadShare; e.poisonCap = from.poisonCap;
     e.poisonUntil = Math.max(active ? e.poisonUntil : 0, from.poisonUntil);
   }
@@ -1123,6 +1131,30 @@ function wailStep(state) {
   }
 }
 
+// Medusa: alle petrifyInterval Sekunden Spielzeit (Phase 2 schneller) versteinert sie die petrifyCount nächsten noch
+// nicht versteinerten Türme im Umkreis petrifyRadius (Kacheln) für petrifyDuration Sekunden (nutzt die Lähmung aus
+// B-214, petrified nur für die Darstellung). Ohne Turm in Reichweite läuft der Takt weiter.
+function petrifyStep(state) {
+  for (const e of state.enemies) {
+    if (!(e.petrifyAt <= state.time) || e.hp <= 0) continue;
+    const def = ENEMY_TYPES[e.type];
+    const { petrifyInterval } = e.phase === 2 ? bossPhase2(state, e) : def;
+    e.petrifyAt += petrifyInterval;
+    if (e.petrifyAt <= state.time) e.petrifyAt = state.time + petrifyInterval; // nach großem dt nicht aufholen
+    const dist = (t) => Math.hypot(t.x - e.x, t.y - e.y);
+    const targets = state.towers.filter((t) => !t.petrified && dist(t) <= def.petrifyRadius * TILE)
+      .sort((a, b) => dist(a) - dist(b)).slice(0, def.petrifyCount);
+    const life = FX_STYLE.petrify.life;
+    for (const target of targets) {
+      target.stunned = Math.max(target.stunned || 0, def.petrifyDuration);
+      target.stunMax = target.stunned;
+      target.petrified = true;
+      target.petrifiedAt = e.castAt = state.time; // nur Optik (Einblenden, Wirk-Bild)
+      state.effects.push({ kind: 'petrify', towerId: target.id, enemyId: e.id, x: target.x, y: target.y, fromX: e.x, fromY: e.y, ttl: life, max: life });
+    }
+  }
+}
+
 // B-126: Schildzauber. Alle wardInterval Sekunden (state.time) schützt jeder lebende Magier alle ANDEREN lebenden
 // Gegner im Umkreis wardRadius (Kacheln): ward = max(ward, wardShare * maxHp des Ziels), also kein Stapeln.
 function wardStep(state) {
@@ -1227,7 +1259,7 @@ export function densestCluster(enemies, tower, range, radius) {
 
 // B-258 Gewitter-Ziel: wie densestCluster, aber jeder geschützte Gegner (Schild ward > 0, Schale shell > 0) oder
 // Zauberer (Magier, Nekromantin) im Umkreis zählt protectWeight zusätzlich. Gleichstand: erster. Ohne Gegner null. Rein.
-const isCaster = (e) => e.type === 'mage' || e.type === 'necro';
+const isCaster = (e) => e.type === 'mage' || CASTER_BOSSES.includes(e.type);
 export function stormCenter(enemies, tower, range, radius, protectWeight = 0) {
   const inRange = enemies.filter((e) => e.hp > 0 && !e.hidden && Math.hypot(e.x - tower.x, e.y - tower.y) <= range); // B-282
   let best = null;
@@ -1266,6 +1298,7 @@ function towersStep(state, dt) {
     // B-214: gelähmt (Klagegeist): kein Schuss, kein Gewitter, kein Drehen; die Abklingzeit läuft bis 0 weiter
     if (tower.stunned > 0) {
       tower.stunned = Math.max(0, tower.stunned - dt);
+      if (!tower.stunned) tower.petrified = false;
       tower.cooldown = Math.max(0, tower.cooldown - dt);
       continue;
     }
@@ -1335,6 +1368,7 @@ function netShot(state, tower, stats, net) {
 // B-257: Netz trifft. Flieger: am Boden; Irrlicht: weicht nicht aus; Glutling: steht still; Boss zerreißt es (gebremst).
 function netHit(state, e, net) {
   const t = state.time;
+  charge(state, e);
   if (isBoss(e)) {
     const f = net.bossSlow;
     e.slowFactor = t < e.slowUntil ? Math.min(e.slowFactor, f) : f;
@@ -1358,6 +1392,7 @@ function addPoison(state, e, poison) {
   e.poisonPct = active ? Math.max(e.poisonPct || 0, poison.pct || 0) : (poison.pct || 0);
   e.poisonBossFactor = poison.bossPctFactor ?? 1;
   e.poisonMaxShare = poison.maxTickShare ?? 1;
+  e.poisonBossMaxShare = poison.bossMaxTickShare ?? e.poisonMaxShare;
   e.poisonUntil = state.time + poison.duration;
   e.poisonSpread = poison.spreadOnDeath ? poison.splash : 0; e.poisonSpreadShare = poison.spreadOnDeath || 0; // B-362: Weitergabe beim Tod
   e.poisonCap = poison.maxStacks; // B-362: nur Darstellung (Dosenpunkte bis 5 bei Pfad B)
@@ -1396,6 +1431,7 @@ function shoot(state, tower, stats, target, factor) {
       pct: sp.poison.pctPerSec ? sp.poison.pctPerSec[tower.level - 1] * (state.modifiers?.towerDamage?.[tower.type] ?? 1) : 0, // B-362 Prozent-Gift
       bossPctFactor: sp.poison.bossPctFactor,
       maxTickShare: sp.poison.maxTickShare,
+      bossMaxTickShare: sp.poison.bossMaxTickShare,
       duration: sp.poison.duration,
       maxStacks: sp.poison.maxStacks,
       spreadOnDeath: sp.poison.spreadOnDeath || 0,
@@ -1504,7 +1540,7 @@ function dodges(state, target, p) {
 const isDodger = (e) => !!ENEMY_TYPES[e.type]?.dodgeEvery;
 
 // B-362 Laser (Scharfschütze Pfad B): trifft ALLE Gegner in der Schusslinie Turm -> Ziel, vor und hinter dem Ziel
-// (gemessen ab Turm bis pierceLength, Breite pierceWidth in Kacheln, höchstens pierce Treffer inkl. Ziel), jeder mit pierceShare des Schadens
+// (gemessen ab Turm bis pierceLength, Breite pierceWidth in Kacheln, höchstens pierce Treffer inkl. Ziel), der i-te weitere (ab Turm) mit pierceShare * pierceFalloff^i des Schadens
 // (ohne Ausweichen der Irrlichter). Das Ziel selbst trifft der normale Schuss.
 export function pierceLine(state, p, target, m) {
   const tower = state.towers.find((t) => t.id === p.towerId);
@@ -1521,7 +1557,7 @@ export function pierceLine(state, p, target, m) {
   }
   found.sort((a, b) => a.along - b.along);
   const hits = found.slice(0, m.pierce - 1);
-  for (const { e } of hits) damage(state, e, { ...p, damage: p.damage * m.pierceShare }, true);
+  hits.forEach(({ e }, i) => damage(state, e, { ...p, damage: p.damage * m.pierceShare * m.pierceFalloff ** (i + 1) }, true));
   // B-362: Laserlinie vom Turm bis ans Linienende, Ringe je getroffenem Gegner (nur Darstellung)
   const endX = tower.x + ux * m.pierceLength * TILE, endY = tower.y + uy * m.pierceLength * TILE;
   const pl = MASTER_FX.branch.hit.pierce.life;
@@ -1699,11 +1735,21 @@ function breakArmor(state, enemy, opts = {}) {
   if (fresh) pushBreakFx(state, enemy, ['armor'], opts);
 }
 
+// Minotaurus: nach dem ersten Treffer (auch von Schild oder Schale geschluckt, Lava, Gift, Netz) dauerhaft schneller
+function charge(state, enemy) {
+  const factor = ENEMY_TYPES[enemy.type]?.chargeFactor;
+  if (!factor || enemy.charging) return;
+  enemy.charging = true;
+  enemy.chargeAt = state.time; // nur Optik
+  enemy.speed *= factor;
+}
+
 // Rüstung (Schildträger) und Schild (Magier): Rüstung gilt nur für Direkttreffer (direct = true), also Pfeil, Frost
 // und Scharfschütze. Kanonen-Splash trifft immer mit vollem Schaden. Der Frost-Slow
 // wirkt unabhängig von der Rüstung unverändert.
 function damage(state, enemy, p, direct = false) {
   if (enemy.shieldUntil > state.time) return; // B-180: Schild beim Phasenwechsel, unverwundbar
+  charge(state, enemy);
   // B-169: Solange die Schale hält, nimmt jeder Treffer (nicht Lava) eine Schicht und macht 0 Schaden (vor Rüstung und Schild).
   // B-258: Blitz (p.breaker) hat die Schicht schon in breakProtection geknackt, sein Schaden geht durch.
   const shelled = enemy.shell > 0 && !p.lava && !p.dot && !p.breaker && crackShell(state, enemy);
@@ -1758,6 +1804,7 @@ function phaseCheck(state, enemy) {
   enemy.phase = 2;
   enemy.shieldUntil = state.time + p2.shieldDuration;
   if (p2.summonInterval) enemy.summonAt = state.time + p2.summonInterval;
+  if (p2.petrifyInterval) enemy.petrifyAt = state.time + p2.petrifyInterval;
   if (p2.speedFactor) enemy.speed *= p2.speedFactor;
   state.effects.push({ kind: 'phase2', id: enemy.id, x: enemy.x, y: enemy.y, ttl: p2.shieldDuration, max: p2.shieldDuration });
 }
@@ -1799,7 +1846,7 @@ function removeDead(state) {
       // B-179: nur Optik, das Elite-Abzeichen fliegt weg
       // B-214: nur Optik, das Laken des Klagegeists zerfasert
       if (e.type === 'wail') state.effects.push({ kind: 'wailFade', x: e.x, y: e.y, ttl: ENEMY_STYLE.wail.fadeLife, max: ENEMY_STYLE.wail.fadeLife });
-      if (e.elite) state.effects.push({ kind: 'eliteGone', type: e.type, elite: e.elite, x: e.x, y: e.y, ttl: FX_STYLE.eliteGone.life, max: FX_STYLE.eliteGone.life });
+      if (e.elite) state.effects.push({ kind: 'eliteGone', type: e.look ?? e.type, elite: e.elite, x: e.x, y: e.y, ttl: FX_STYLE.eliteGone.life, max: FX_STYLE.eliteGone.life });
     }
   }
   state.enemies = alive;
