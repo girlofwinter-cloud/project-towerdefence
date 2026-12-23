@@ -2142,6 +2142,11 @@ Test verlangt für jede neue Karte eigene Folge und Resistenzen. Werte ungeteste
 Mensch: Amazonen zu stark. Leben 2,5-fach → 1,8-fach (225 → 162 Basis), Schild und Resistenzen unverändert.
 Dazu rund ein Viertel weniger Amazonen in ihrer Sonderwelle (Welle 14: 40 → 30), dafür Golems, Zentauren und Hopliten. Testwert entsprechend angepasst (vom Menschen gewählt). Spieltest offen.
 
+## 2026-12-23 Home-Musik als Reihenfolge
+- Home spielt The Bard's Tale, Harvest Season, Exploration nacheinander (auch nach Akt II; die Insel Alte Welt behält Akt-III-Musik).
+- 20-MB-Grenze bleibt (Mensch): die drei Titel sind HE-AAC 40 kbit/s; frei sind noch rund 0,3 MB.
+- tests/screens.test.js: menuView erwartet nach Akt II jetzt die normale Menümusik (gewollte Änderung).
+
 ## 23.12.2026 · B-396 · Restliche Akt-III-Gegner und Gegnerbuch (orchestrator)
 - Neu: Hydra (heilt sich, Gift stoppt das), Harpyie (fliegt), Talos (Ferse: Rüstung weg, schneller), Zerberus (je verlorenem Kopf schneller); nur Aussehen: Satyr, Heilpriesterin, Orakel-Priester. Alle mit Figur, Alva-Text und Bucheintrag.
 - Werte ungetestet. Noch auf keiner Karte; Testseite hat "Gegner rufen". Neuer Test `tests/game-akt3.test.js`, keine alten Tests geändert.

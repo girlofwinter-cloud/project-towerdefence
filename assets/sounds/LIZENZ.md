@@ -67,7 +67,9 @@ Laut OpenGameArt-Seite (veröffentlicht am 26.08.2018): „My CC0 track availabl
 
 | Datei | Einsatz | Titel | Autor | Quelle | Lizenz | Bearbeitung |
 |---|---|---|---|---|---|---|
-| ../music/music-bards-tale.m4a | Weltkarten-Menü (normal) | Medieval: The Bard’s Tale | RandomMind | https://opengameart.org/content/medieval-the-bards-tale | CC0 | Vollversion The_Bards_Tale.mp3 als AAC (.m4a, Stereo, 96 kbit/s) |
+| ../music/music-bards-tale.m4a | Weltkarten-Menü (normal) | Medieval: The Bard’s Tale | RandomMind | https://opengameart.org/content/medieval-the-bards-tale | CC0 | Vollversion The_Bards_Tale.mp3 als HE-AAC (.m4a, Stereo, 40 kbit/s; 20-MB-Grenze, 23.12.) |
+| ../music/music-harvest-season.m4a | Weltkarten-Menü (normal), nach The Bard’s Tale | Medieval: Harvest Season | RandomMind | https://opengameart.org/content/medieval-harvest-season | CC0 | Vollversion harvestseason.mp3 als HE-AAC (.m4a, Stereo, 40 kbit/s; 20-MB-Grenze, 23.12.) |
+| ../music/music-exploration.m4a | Weltkarten-Menü (normal), nach The Bard’s Tale | Medieval: Exploration | RandomMind | https://opengameart.org/content/medieval-exploration | CC0 | Vollversion Exploration.mp3 als HE-AAC (.m4a, Stereo, 40 kbit/s; 20-MB-Grenze, 23.12.) |
 
 ## Musik je Welt (B-118)
 

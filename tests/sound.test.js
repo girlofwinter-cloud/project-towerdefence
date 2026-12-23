@@ -735,7 +735,7 @@ test('B-115: planSound findet Ereignis-Aufnahmen; audio.js spielt sie oder die S
 });
 
 // ---------- B-116: Hintergrundmusik ----------
-import { musicUrl, pickMusicUrl, musicGainFactor, musicLevel, musicRamp, findLoopPoints } from '../src/sound-events.js';
+import { menuPlaylist, musicUrl, pickMusicUrl, musicGainFactor, musicLevel, musicRamp, findLoopPoints } from '../src/sound-events.js';
 
 test('B-116: Musik-Datei, Lizenz, Größe und Zahlen in SOUND.music; leiser als die Effekte', () => {
   const M = SOUND.music;
@@ -1779,4 +1779,13 @@ test('Akt III: Insel Die Alte Welt und Karawanenrast spielen denselben Titel, au
   assert.ok(url.endsWith('music-akt3.m4a'));
   assert.equal(pickMusicUrl('meadow', [], SOUND.music, 'normal', 'alte-welt'), url);
   assert.ok(musicLevel({ soundOn: true, status: 'won', paused: false, url, menu: 'alte-welt' }) > 0);
+});
+
+test('Menümusik läuft als Reihenfolge, ein gescheiterter Titel fällt auf den ersten zurück', () => {
+  const list = menuPlaylist();
+  assert.deepEqual(list.map((u) => u.split('/').pop()), ['music-bards-tale.m4a', 'music-harvest-season.m4a', 'music-exploration.m4a']);
+  const pick = (i, failed = []) => pickMusicUrl('meadow', failed, undefined, 'normal', 'normal', false, i);
+  assert.deepEqual([0, 1, 2, 3].map((i) => pick(i)), [...list, list[0]]);
+  assert.equal(pick(1, [list[1]]), list[0]);
+  for (const t of SOUND.music.menuTrack.then) assert.equal(musicGainFactor(`${SOUND.music.base}${t.file}.m4a`), t.gain);
 });

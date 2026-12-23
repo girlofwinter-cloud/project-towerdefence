@@ -309,7 +309,7 @@ export function musicGainFactor(url, cfg = SOUND.music) {
   for (const [id, entry] of Object.entries(cfg.byMap || {})) {
     if (musicUrl(cfg, id) === url && Number.isFinite(entry.gain) && entry.gain >= 0) return entry.gain;
   }
-  for (const track of [cfg.menuTrack, cfg.nightmare?.menuTrack]) {
+  for (const track of [cfg.menuTrack, ...(cfg.menuTrack?.then ?? []), cfg.nightmare?.menuTrack]) {
     if (track?.file && menuTrackUrl(cfg, track) === url && Number.isFinite(track.gain) && track.gain >= 0) return track.gain;
   }
   return 1;
@@ -328,14 +328,21 @@ export function menuTrackUrl(cfg = SOUND.music, track = cfg.nightmare?.menuTrack
   return name ? `${cfg.base}${name}.m4a` : null;
 }
 
+// URLs der Titel, die im normalen Menü nacheinander laufen
+export function menuPlaylist(cfg = SOUND.music) {
+  return [cfg.menuTrack, ...(cfg.menuTrack?.then ?? [])].map((t) => menuTrackUrl(cfg, t ?? null)).filter(Boolean);
+}
+
 // B-118: welcher Titel laufen soll. failed: URLs, deren Laden gescheitert ist.
 // Kartentitel gescheitert -> Rückfalltitel; auch der gescheitert -> null (keine Musik).
 // B-187: mode 'nightmare' -> zuerst der Albtraum-Titel dieser Karte (falls konfiguriert), dann wie oben.
 // Auf dem Startbildschirm hat der Menütitel der jeweiligen Ansicht Vorrang.
-export function pickMusicUrl(mapId, failed = [], cfg = SOUND.music, mode = 'normal', menu = null, event = false) {
+// menuIndex: welcher Titel der Menü-Reihenfolge dran ist; ist er gescheitert, läuft wieder der erste.
+export function pickMusicUrl(mapId, failed = [], cfg = SOUND.music, mode = 'normal', menu = null, event = false, menuIndex = 0) {
   const bad = new Set(failed);
   const eventUrl = event && cfg.eventMap != null && menu === 'normal' ? musicUrl(cfg, cfg.eventMap) : null;
-  const normalMenu = menu === 'normal' ? menuTrackUrl(cfg, cfg.menuTrack ?? null) : null;
+  const list = menu === 'normal' ? menuPlaylist(cfg) : [];
+  const normalMenu = [list[menuIndex % list.length], list[0]].find((url) => url && !bad.has(url));
   const nmMenu = menu === 'nightmare' ? menuTrackUrl(cfg) : null;
   const oldMenu = menu === 'alte-welt' && cfg.oldWorldMap != null ? musicUrl(cfg, cfg.oldWorldMap) : null;
   const nm = mode === 'nightmare' ? nightmareMusicUrl(cfg, mapId) : null;

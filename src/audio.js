@@ -2,14 +2,14 @@
 // Nutzeraktion), sonst Synthese (Oszillatoren, Rauschen-Buffer, Hüllkurven) als Ersatz.
 // Ohne Web Audio (Node, alte Browser) tun alle Funktionen nichts.
 import { SOUND } from './config.js';
-import { sampleUrls, planSound, pickMusicUrl, musicLevel, musicRamp, findLoopPoints, clampVolume, sfxGain } from './sound-events.js';
+import { sampleUrls, planSound, pickMusicUrl, menuPlaylist, musicLevel, musicRamp, findLoopPoints, clampVolume, sfxGain } from './sound-events.js';
 
 // B-188: volume = Schieber Musik und Effekte (0..1)
 const audio = { ctx: null, master: null, noise: null, on: SOUND.defaultOn, buffers: new Map(), samplesSettled: false,
   volume: { music: SOUND.defaultVolume, sfx: SOUND.defaultVolume } };
 // B-116/B-118: Musik. tracks: Cache je URL { state: 'loading' | 'ready' | 'failed', buffer, loop };
 // url/src/gain/level = laufender Titel (level = zuletzt angesteuerte Lautstärke); broken = Musik ganz aus.
-const music = { tracks: new Map(), url: null, src: null, gain: null, level: 0, broken: false };
+const music = { tracks: new Map(), url: null, src: null, gain: null, level: 0, broken: false, menuIndex: 0 };
 
 function AudioCtor() {
   if (typeof window === 'undefined') return null;
@@ -112,11 +112,27 @@ function startMusic(ctx, url, track) {
   music.gain.connect(ctx.destination);
   const src = ctx.createBufferSource();
   src.buffer = track.buffer;
-  src.loop = true;
+  const list = menuPlaylist();
+  const pos = list.length > 1 ? list.indexOf(url) : -1; // Titel der Menü-Reihenfolge spielen nur einmal
+  src.loop = pos < 0;
   src.loopStart = track.loop.start;
   src.loopEnd = track.loop.end;
   src.connect(music.gain);
-  src.start(ctx.currentTime, track.loop.start);
+  if (pos < 0) src.start(ctx.currentTime, track.loop.start);
+  else {
+    const gain = music.gain;
+    // Titel zu Ende -> nächster im folgenden updateMusic (stopMusic ersetzt diesen Handler)
+    src.onended = () => {
+      try { src.disconnect(); gain.disconnect(); } catch { /* Musik ist Beiwerk */ }
+      music.tracks.delete(url); // dekodiert belegt ein Titel viel Speicher
+      music.menuIndex = (pos + 1) % list.length;
+      music.url = null;
+      music.src = null;
+      music.gain = null;
+      music.level = 0;
+    };
+    src.start(ctx.currentTime, track.loop.start, track.loop.end - track.loop.start);
+  }
   music.url = url;
   music.src = src;
   music.level = 0;
@@ -163,7 +179,7 @@ export function updateMusic({ status, paused, mapId, mode, menu = null, event = 
   const ctx = audio.ctx;
   if (!audio.on || !ctx || ctx.state !== 'running' || music.broken || !audio.samplesSettled) return;
   try {
-    const url = pickMusicUrl(mapId, failedMusicUrls(), undefined, mode, menu, event);
+    const url = pickMusicUrl(mapId, failedMusicUrls(), undefined, mode, menu, event, music.menuIndex);
     const track = url ? music.tracks.get(url) : null;
     if (url && !track) loadMusic(ctx, url);
     // Wechsel erst, wenn der neue Titel bereit ist (bis dahin läuft der alte weiter; scheitert das Laden,
