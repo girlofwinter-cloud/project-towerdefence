@@ -1,5 +1,5 @@
 // B-382: zeichnet die Welten-Ebene aus den gemalten Exporten. Der Spielstand wird in worlds-view.js ausgewertet.
-import { WORLDS_ATLAS, WORLD_VIEW } from './config.js';
+import { OLD_WORLD_ISLAND, WORLDS_ATLAS, WORLD_VIEW } from './config.js';
 import { WORLD_NIGHT } from './scenes/world-scene.js';
 import { oldWorldLabels } from './worlds-view.js';
 
@@ -90,7 +90,16 @@ async function sceneFor(view) {
   if (fog) scene.append(...[...fog.children].map((node) => node.cloneNode(true)));
   animateParts(scene, [...motion.waves, ...motion.ships, ...motion.fog]);
   if (view.discovered) {
-    for (const [name, x, y, angle] of oldWorldLabels(motion.akt3.labels)) {
+    // Wolken der Alten Welt: Reihenfolge wie in insel-nebel.svg, erst sammeln, dann entfernen
+    const layer = scene.querySelector('#akt3-wolken');
+    const clouds = [...layer.children];
+    // wie auf der Insel: eine Wolkenbank zusätzlich über dem gesperrten Götterberg
+    const bank = svg('g', { transform: `translate(${OLD_WORLD_ISLAND.mountainCloud.offset.join(' ')})` });
+    bank.append(clouds[0].cloneNode(true));
+    bank.querySelector('[id]')?.removeAttribute('id');
+    layer.append(bank);
+    for (const index of view.oldWorld.clouds) clouds[index]?.remove();
+    for (const [name, x, y, angle] of oldWorldLabels(motion.akt3.labels, view.oldWorld.open)) {
       const label = svg('text', { x, y, transform: `rotate(${angle} ${x} ${y})`, class: 'atlas-region' });
       label.textContent = name;
       scene.append(label);
@@ -219,7 +228,7 @@ export function mountWorldsAtlas(root, { onWorld, onSite }) {
       controls.append(position(marker, [x + scale * view.marker.at[0], y + scale * view.marker.at[1]]));
     }
 
-    const key = [view.discovered, view.night, ...view.places.map(({ status }) => status)].join('/');
+    const key = [view.discovered, view.night, ...view.oldWorld.open, ...view.places.map(({ status }) => status)].join('/');
     if (sceneKey === key) return;
     sceneKey = key;
     const id = ++renderId;
