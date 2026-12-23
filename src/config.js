@@ -1139,13 +1139,53 @@ export const DRAFT_MAPS = {
     ...Object.fromEntries(['typeHp', 'refillEnemies', 'excludeEnemies', 'bossSwap', 'looks', 'words'].map((k) => [k, MAPS.caravan[k]])),
     horde: HALLS_HORDE,
     modifiers: { rewardFactor: 1.4 }, // wie Straße der Riesen
+    // gemalte Szene src/scenes/hallen-scene.js, Wächter, Guss und Mystik src/painted-hallen.js; keine Burg, keine Wellenfahne
+    theme: { painted: { scene: 'hallen', noCastle: true, noFlag: true } },
   },
 };
 // Götterschalen (B-398, ungetestet: Spieltest des Menschen). push = Rückspülweite (Kacheln), bossFactor = Anteil davon bei
 // Bossen, recharge = Ladezeit je Schale (s Spielzeit, nur während einer Welle), duration = Lauf des Schwalls über den Steg (s),
 // carrySpeed = Tempo, mit dem ein erfasster Gegner zurückgetragen wird (Kacheln/s)
 export const BOWL = { push: 4, damageShare: 0.05, bossFactor: 0.25, recharge: 35, duration: 1, carrySpeed: 10 };
-// Grauer Bau der Versunkenen Hallen (nur Optik, Platzhalter bis zum Entwurf); tail = Länge des Schwalls in Kacheln
+// Versunkene Hallen "Die Mondwache" (nur Optik, aus hallen-v2-motion.json): Bewegung über der gemalten Szene
+// (src/painted-hallen.js). Zeiten s, Strecken Rahmen-px. Paare [a, b] = von/nach bzw. kleinster/größter Wert.
+export const HALLS_MOTION = {
+  waechter: { dy: 2, period: 4.2, offset: 2.1 }, // Kopf, Arme, Schale und Wasser wippen gemeinsam
+  wake: 0.25, // Augen öffnen, wenn die Schale voll wird
+  water: { base: 9, rise: 8, lift: 0.9, scale: [0.45, 1], figureScale: 0.9, ripple: 1 }, // Wasserstand in der Schale
+  pearls: 5,
+  ring: { scale: [1.6, 2.4], alpha: 0.9, period: 1.4 }, // Bereit-Ring um die volle Schale
+  pointer: { dy: 7, period: 0.9, offset: 0.15, alpha: 0.9, covered: 0.3 }, // Zeiger zum eigenen Steg; covered = über einem Turm
+  tip: { grow: 0.14, hold: 0.7, back: 0.35, arms: 3 }, // Kippen der Schale
+  jet: { // Strahl vom Ausguss (origin) zur Stegmitte (target)
+    grow: 0.12, hold: 0.75, end: 1.0, dash: [14, 12], speed: 260, foamPeriod: 0.18, foamScale: [0.85, 1.15], color: '#eafff8',
+    oben: { origin: [470, 122], target: [470, 230] }, unten: { origin: [470, 523], target: [470, 430] },
+  },
+  wet: { // Wasser auf dem Steg: film = Zeit bis der Film am Treffpunkt ist, from = Beginn der Spülfront, after = Nachlauf
+    film: 0.12, from: 0.1, after: 1.8, afterWidth: [25, 12],
+    layers: [['#1b5a6b', 29, 0.9], ['#2fc3bb', 25, 0.93], ['#8ff0dc', 11, 0.85]],
+    glint: { color: '#ffffff', width: 2.4, dash: [14, 20], speed: 120 },
+  },
+  crest: { scaleY: [0.85, 1], period: 0.18, drops: 6, dropRadius: 3, dropColor: '#dcfff4' },
+  mirror: { // Spiegelbild in waagrechten Streifen: Ausschlag a, Periode p; beim Guss zerbricht es (broken)
+    top: 286, strip: 12, strips: 7, x: [280, 260], rest: { a: 0.8, p: 3.2 }, broken: { a: 9, p: 0.45, decay: 1.8 }, phase: 0.9,
+    shimmer: { dx: 10, period: 3.5 },
+  },
+  flame: { scale: [1, 1.15], period: 0.6, offset: 0.17 },
+  fire: { sx: [1, 0.92], sy: [1, 1.16], period: 0.5 },
+  wisp: { rx: 14, ry: 8, period: 7, alpha: [0.3, 1] },
+  glint: { period: 2.8, visible: 0.3, scale: [0.4, 1.1] },
+  fall: { dy: 40, period: 0.8, alpha: 0.9 },
+  ripple: { scale: [0.7, 1.5], alpha: 0.7, period: 3, offset: 0.5 }, // Wasserringe
+  fog: { dx: 36, dy: 3, period: { 'nebel-a': 16, 'nebel-b': 22, 'nebel-c': 13 }, alpha: [0.6, 1], breathe: 7, offset: 1.7, compact: 9 },
+  spark: { count: 3, countCompact: 1, rise: 58, wobble: 9, life: 3.4, scale: [1.15, 0.55] },
+  rune: { alpha: [0.15, 0.85], period: 4.5, offset: 0.6, still: 0.6, pour: 1.2 },
+  ghost: { alpha: [0.35, 1], dy: -3, period: 3.2 },
+  sleeper: { period: 14, visible: 2.4 },
+  stillPour: 0.4, // reduced motion: Guss = so lange stehendes Stegwasser
+  sprite: { step: 0.5, max: 3 }, // vorgerenderte Figuren: Auflösung in Stufen, höchstens max Geräte-px je Canvas-Einheit
+};
+// Grauer Bau der Versunkenen Hallen (Ladebild, solange die gemalte Szene noch nicht steht); tail = Länge des Schwalls in Kacheln
 export const HALLS_GREY = {
   land: '#e6e6e3', path: '#b9a283', obstacle: '#a78a86', stone: '#c7ad88', ink: '#2b1a10', water: '#4f8fc7', empty: '#7a5f66',
   text: '#2b1a10', ready: '#f6e7c3', tail: 3, waveWidth: 0.8, stripe: 0.12, stripeAlpha: 0.8, font: 0.36,
