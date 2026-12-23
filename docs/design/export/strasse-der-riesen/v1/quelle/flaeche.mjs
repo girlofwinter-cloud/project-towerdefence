@@ -1,6 +1,7 @@
 // Flaeche in Claude Design: bindet die Szene-SVG (Asset) ein, spielt die Werte aus motion.json ab.
 import fs from 'fs';
 import { D, inner, P, GRID } from './compose.mjs';
+import { SAND, grains, density } from './sand.mjs';
 const OUT = (process.env.FLAECHE || D + 'flaeche/') + 'project/'; fs.mkdirSync(OUT, { recursive: true });
 const ID = { scene: '/_blob/813f9940971eb972ccafb19f53e98626', tuerme: '/_blob/e9a0e44020ada78c99f3cda5f2a37bf8', gegner: '/_blob/ea88de68adb1e45e509ba76c753a95b4' };
 const M = JSON.parse(fs.readFileSync(D + 'strasse-der-riesen-motion.json'));
@@ -15,6 +16,19 @@ for (const [k, list] of Object.entries(P())) {
 let rs = 7; const rnd = () => { rs = (rs * 1664525 + 1013904223) % 4294967296; return rs / 4294967296; };
 const G = M.goldstaub;
 for (let i = 0; i < G.anzahl; i++) o += `<circle class="staub" style="animation-delay:${-(rnd() * G.lebenS).toFixed(1)}s" cx="${(-300 + rnd() * 1500).toFixed(0)}" cy="${(20 + rnd() * 620).toFixed(0)}" r="${(G.radiusPx[0] + rnd()).toFixed(1)}" fill="${G.farbe}"/>`;
+// Sandtreiben (CSS-Naeherung): jedes Korn treibt ein Stueck mit dem Wind, die Boee pulst als Deckkraft
+const WEG = 240, rad = (SAND.richtungDeg * Math.PI) / 180;
+let sand = '';
+SAND.ebenen.forEach((L, i) => {
+  for (const g of grains()[i]) {
+    const dur = WEG / L.tempoPxProS, al = L.deckkraft;
+    sand += `<g transform="translate(${(g.x - Math.cos(rad) * WEG / 2).toFixed(0)} ${(g.y - Math.sin(rad) * WEG / 2).toFixed(0)})" opacity="${al.toFixed(2)}"><g class="${g.thr > 0.35 ? 'boe2' : 'boe'}" style="animation-delay:${(g.x / 400 % SAND.boeS - SAND.boeS).toFixed(1)}s"><circle class="sand s${i}" style="animation-delay:${-((g.phase / 6.283) * dur).toFixed(1)}s" r="${g.size.toFixed(1)}" fill="${L.farbe}"/></g></g>`;
+  }
+});
+const sandCss = SAND.ebenen.map((L, i) => `.s${i}{animation:sand ${(WEG / L.tempoPxProS).toFixed(1)}s linear infinite}`).join('') + `.boe{animation:boe ${SAND.boeS / 2}s ease-in-out infinite alternate}.boe2{animation:boe2 ${SAND.boeS / 2}s ease-in-out infinite alternate}
+@keyframes sand{0%{transform:translate(0,0);opacity:0}15%{opacity:1}85%{opacity:1}100%{transform:translate(${(Math.cos(rad) * WEG).toFixed(0)}px,${(Math.sin(rad) * WEG).toFixed(0)}px);opacity:0}}
+@keyframes boe{from{opacity:.5}to{opacity:1}}@keyframes boe2{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.sandschicht{display:none}.sand,.boe,.boe2{animation:none}}`;
 const a = (cls, dur, extra = 'ease-in-out infinite alternate') => `.${cls}{animation:${cls} ${dur}s ${extra}}`;
 const css = `
 body{margin:0}
@@ -39,6 +53,7 @@ ${a('wiegen', M.wiegen.periodeS / 2)}
 @keyframes wiegen{from{transform:rotate(-${M.wiegen.winkelDeg}deg)}to{transform:rotate(${M.wiegen.winkelDeg}deg)}}
 @keyframes staub{0%{opacity:0;transform:translate(0,0)}30%{opacity:.75}70%{opacity:.6}100%{opacity:0;transform:translate(-63px,27px)}}
 @media (prefers-reduced-motion:reduce){.flackern,.wimpel,.glut,.rauch,.funke,.kreisen,.fluegel,.wiegen,.staub{animation:none}.rauch,.funke,.staub{display:none}}
+${sandCss}
 `;
 const head = (title, extra = '') => `<!doctype html>
 <html lang="de">
@@ -56,17 +71,18 @@ const full = 'position:absolute;left:0;top:0;width:1580px;height:680px';
 const szene = `${head('Strasse der Riesen Szene', css)}
 <div style="position:relative;width:1580px;height:680px;overflow:hidden;background:#d8b45a">
 <img src="${ID.scene}" alt="Strasse der Riesen: Wiese im spaeten Sonnenlicht mit den Fuessen einer Riesenstatue, Steinkopf mit Licht, gestuerztem Rumpf, Saeulen und Bogen" style="${full}">
-<svg viewBox="-340 -10 1580 680" width="1580" height="680" style="position:absolute;left:0;top:0" aria-hidden="true">${o}</svg>
+<svg viewBox="-340 -10 1580 680" width="1580" height="680" style="position:absolute;left:0;top:0" aria-hidden="true">${o}<sc-if value="{{ showSand }}" hint-placeholder-val="{{ true }}"><g class="sandschicht">${sand}</g></sc-if></svg>
 <sc-if value="{{ showGegner }}" hint-placeholder-val="{{ false }}"><img src="${ID.gegner}" alt="Gegner auf den Wegen" style="${full}"></sc-if>
 <sc-if value="{{ showTuerme }}" hint-placeholder-val="{{ false }}"><img src="${ID.tuerme}" alt="Tuerme auf allen Bauplaetzen rund um die Hindernisse" style="${full}"></sc-if>
 <sc-if value="{{ showRaster }}" hint-placeholder-val="{{ false }}"><svg viewBox="-340 -10 1580 680" width="1580" height="680" style="position:absolute;left:0;top:0" aria-hidden="true"><path d="${GRID}" stroke="#000" stroke-opacity=".35" stroke-width="1" fill="none"/></svg></sc-if>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"ansicht":{"editor":"enum","options":["Szene","Türme","Gegner","Türme und Gegner"],"default":"Szene"},"raster":{"editor":"boolean","default":false},"$preview":{"width":1580,"height":680}}'>
+<script type="text/x-dc" data-dc-script data-props='{"ansicht":{"editor":"enum","options":["Szene","Türme","Gegner","Türme und Gegner"],"default":"Szene"},"raster":{"editor":"boolean","default":false},"sand":{"editor":"boolean","default":true},"$preview":{"width":1580,"height":680}}'>
 class Component extends DCLogic {
   renderVals() {
     const a = this.props.ansicht ?? 'Szene';
     return {
+      showSand: this.props.sand !== false && this.props.sand !== 'false',
       showRaster: this.props.raster === true || this.props.raster === 'true',
       showTuerme: a === 'Türme' || a === 'Türme und Gegner',
       showGegner: a === 'Gegner' || a === 'Türme und Gegner',
@@ -84,7 +100,7 @@ const view = (name, title, W, H, x, y, ansicht, raster) => {
   fs.writeFileSync(OUT + name, `${head(title)}
 <div style="position:relative;width:${W}px;height:${H}px;overflow:hidden;background:#d8b45a">
 <div style="position:absolute;left:${(-(x0 + 340) * k).toFixed(2)}px;top:${(-10 * k).toFixed(2)}px;width:1580px;height:680px;transform-origin:0 0;transform:scale(${k.toFixed(5)})">
-<dc-import name="Szene" ansicht="${ansicht}" raster="{{ ${raster} }}" hint-size="1580px,680px"></dc-import>
+<dc-import name="Szene" ansicht="${ansicht}" raster="{{ ${raster} }}" sand="{{ ${name !== 'Handy844.dc.html'} }}" hint-size="1580px,680px"></dc-import>
 </div>
 </div>
 </x-dc>

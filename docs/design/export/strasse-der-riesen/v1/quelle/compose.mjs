@@ -12,8 +12,8 @@ export function figuren() {
   return o;
 }
 export const GRID = (() => { let d = ''; for (let c = 0; c <= 20; c++) d += `M${50 + c * 40} 50V610`; for (let r = 0; r <= 14; r++) d += `M50 ${50 + r * 40}H850`; return d; })();
-export function compose({ over = '', grid = false } = {}) {
-  let o = inner(D + 'strasse-der-riesen-scene.svg') + figuren() + over;
+export function compose({ over = '', grid = false, sand = '' } = {}) {
+  let o = inner(D + 'strasse-der-riesen-scene.svg') + figuren() + sand + over;
   if (grid) o += `<path d="${GRID}" fill="none" stroke="#000" stroke-opacity=".35" stroke-width="1"/>`;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-340 -10 1580 680" width="1580" height="680">${o}</svg>`;
 }

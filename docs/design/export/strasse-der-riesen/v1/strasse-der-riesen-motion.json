@@ -8,5 +8,9 @@
  "kreisen": { "figuren": ["vogel"], "radiusXPx": 34, "radiusYPx": 12, "periodeS": 9, "flugelScaleY": [1, 0.6], "flugelPeriodeS": 0.8, "hinweis": "Bahn um den Ankerpunkt; Voegel 1+2 um das stehende Bein, Vogel 3 um die Tempelsaeulen" },
  "wiegen": { "figuren": ["zypresse"], "winkelDeg": 1.4, "periodeS": 5, "pivot": "Fuss (0,0)", "easing": "sinus" },
  "goldstaub": { "hinweis": "Canvas-Effekt, keine Figur (Muster Sandtreiben Karawanenrast, hier ruhig und rund).", "anzahl": 18, "radiusPx": [2, 3], "farbe": "#fff0b0", "tempoPxProS": [-7, 3], "lebenS": 9, "deckkraft": [0, 0.75, 0], "bereich": [-340, -10, 1580, 680] },
- "reducedMotion": "alle Figuren in Grundstellung, rauch/funken/goldstaub aus, glut Deckkraft 1"
+ "sandtreiben": { "hinweis": "Canvas-Effekt, keine Figur: drawSand aus src/painted-caravan.js wiederverwenden (ohne Sturm, Feinsand, Schweif, Schwaden, Schleier). Anzahl je 900 px Breite. Ueber Szene und Figuren, unter Tuermen und Gegnern. Handy (compact) und reduced motion: aus.", "richtungDeg": -30, "boeS": 9, "auslauf": { "vollBisX": 150, "bisX": 750, "hinweis": "Rahmen-px; Dichte 1 links von vollBisX, linear auf 0 bei bisX; vor allem die Anzahl nimmt ab, die Deckkraft erst im letzten Viertel (mal min(1, 4*Dichte))" }, "ebenen": [
+   { "anzahl": 100, "radiusPx": [1.0, 1.6], "tempoPxProS": 22, "deckkraft": 0.48, "wackelnPx": 4, "farbe": "#fff0c8" },
+   { "anzahl": 56, "radiusPx": [1.4, 2.2], "tempoPxProS": 40, "deckkraft": 0.55, "wackelnPx": 5, "farbe": "#b8692f" },
+   { "anzahl": 20, "radiusPx": [2.0, 2.8], "tempoPxProS": 62, "deckkraft": 0.48, "wackelnPx": 7, "farbe": "#e8843d" } ] },
+ "reducedMotion": "alle Figuren in Grundstellung, rauch/funken/goldstaub/sandtreiben aus, glut Deckkraft 1"
 }

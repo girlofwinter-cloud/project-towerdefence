@@ -38,7 +38,7 @@ Fläche: https://claude.ai/artifact/Me1wHKh4f9ukvhsto4FwfN (Boards Main, Probe, 
 | `strasse-der-riesen-motion.json` | alle Animationswerte, Goldstaub, reduced motion |
 | `giants-v1.json` | bestehende und neue Hindernis-Kacheln |
 | `quelle/` | `scene.mjs`, `objekte.mjs`, `rand.mjs`, `weg.mjs`, `lib.mjs`, `render.mjs`, `probe.mjs`, `pruef.mjs`, `zoom.mjs`, `flaeche.mjs`, `compose.mjs` |
-- Malreihenfolge: Szene → Figuren → Goldstaub (Canvas) → Gegner und Türme. Figuren nicht in die Szene backen.
+- Malreihenfolge: Szene → Figuren → Goldstaub und Sandtreiben (Canvas, Nachtrag Runde 2) → Gegner und Türme. Figuren nicht in die Szene backen.
 - Wiederverwendet (Index 2l-4 Karawanenrast): `lib.mjs`-Malhelfer, `feuer-flamme`, `wimpel`, Zelt, Amphore, Treppe, Runenzeichen; Sandtreiben als Muster für Goldstaub; Statue nach dem Inselbild (Index 2l-3: Sandalen, Goldband, Donner). Neu: Riesenfuß mit Bein, Steinkopf, Rumpf mit Arm, Donnerkeil-Hand, liegende Säule, Riesenschild, Riesenschwert, Riesenkelch, Olive, Zypresse, Tempelsäulen, Bogen, Brunnen, Mosaik, Wegpfosten.
 
 ## Zustände
@@ -65,3 +65,24 @@ Kartenkennung `giants`, Weg und bestehende Hindernisse bleiben.
 - 166 Bauplätze; 61 Hindernis-Kacheln; Weg identisch zu `DRAFT_MAPS.giants`.
 - Zeile 6 zwischen den Füßen: Wegband y 290–330 frei von Zeichnung (Schattenspitzen ausgenommen).
 - Kein Abdunkeln am Rand; `npm test`, `npm run test:e2e` grün, Konsole ohne Fehler.
+
+## Nachtrag Runde 2 (Wahl Fassung 1, Wunsch Mensch): leises Sandtreiben
+Übergang Wüste → Grün: das Sandtreiben der Karawanenrast wiederverwenden, ohne Sturm. Werte: `strasse-der-riesen-motion.json` `sandtreiben` (einzige Quelle), Standbild `vorschau/szene-1280-sand.png`, Referenz-Rechnung `quelle/sand.mjs`. Alles andere an der Karte bleibt.
+
+| Wert | Karawanenrast (alt, `CARAVAN_MOTION`) | Straße der Riesen (neu) |
+|---|---|---|
+| Körner je 900 px Breite, 3 Ebenen | 220 / 110 / 40 (370) | 100 / 56 / 20 (176), dazu Auslauf |
+| Radius px | 0,45–0,9 / 0,7–1,3 / 1,0–1,8 | 1,0–1,6 / 1,4–2,2 / 2,0–2,8 (größer: heller Boden) |
+| Tempo px/s | 40 / 75 / 120 | 22 / 40 / 62 |
+| Deckkraft | 0,5 / 0,6 / 0,5 | 0,48 / 0,55 / 0,48 |
+| Wackeln px | 5 / 8 / 10 | 4 / 5 / 7 |
+| Farben | #ffe3a8, #fff0c8, #f5b565 | #fff0c8, #b8692f, #e8843d |
+| Richtung / Böe | -30° / 7 s | -30° / 9 s |
+| Sturm, Feinsand, Schweif, Schwaden, Schleier, Dunst | ja | nein (keine Flächentrübung) |
+| Verteilung | gleichmäßig | voll bis x 150 (Rahmen-px), linear auf 0 bis x 750; Deckkraft mal min(1, 4·Dichte) |
+
+- Zustände: Handy (`compact`) und reduced motion ohne Sandtreiben. Der Goldstaub bleibt wie beschrieben.
+- Ebene: über Szene und Figuren, unter Türmen und Gegnern.
+- Betroffene Dateien: `src/painted-giants.js` (Körner-Schleife wie `drawSand` in `src/painted-caravan.js`; besser dort als gemeinsame Funktion mit Parametern herausziehen, Karawanenrast unverändert, `stormLevel` entfällt), `src/config.js` (`GIANTS_MOTION.sand` mit den Werten oben).
+- Test: `tests/render.test.js`: mit `reduced` und mit `compact` kein Sandkorn; rechts von x 750 kein Sandkorn; Karawanenrast-Werte unverändert.
+- Abnahme: Standbild 1280 mit Sand wie `vorschau/szene-1280-sand.png` (Kornlagen dürfen abweichen, Dichte und Verlauf gleich); Gegner und Türme liegen über dem Sand.
