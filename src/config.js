@@ -467,7 +467,7 @@ const CARAVAN_HORDE = {
     { home: 11, name: 'Stierherde', icon: 'minotaur', tip: 'Minotauren stürmen getroffen los: Frost bremst.', factors: { grunt: 0.2, runner: 0.2, tank: 0.6 }, atLeast: { minotaur: 24 }, fill: ['minotaur'], trim: ['grunt', 'runner', 'tank'] },
     { home: 14, name: 'Riesenträger', icon: 'tank', tip: 'Scharfschützen treffen Golems härter.', factors: { grunt: 0.15, runner: 0.15, tank: 1.6 }, atLeast: { tank: 11 }, fill: ['tank'], trim: ['grunt', 'runner', 'bat'] },
     { home: 18, name: 'Plünderzug', icon: 'runner', tip: 'Zentauren spüren keinen Frost: Blitz und Pfeile.', factors: { grunt: 0.2, runner: 2, tank: 1.2 }, atLeast: { runner: 64, tank: 14 }, fill: ['runner', 'runner', 'tank'], trim: ['grunt'] },
-    { home: 11, name: 'Amazonen', icon: 'shielded', tip: TIP.hardShields, factors: { grunt: 0.25, runner: 0.25, tank: 0.6, shielded: 3 }, atLeast: { shielded: 16 }, fill: ['shielded'], trim: ['grunt', 'runner', 'tank'] },
+    { home: 11, name: 'Amazonen', icon: 'shielded', tip: TIP.hardShields, factors: { grunt: 0.25, runner: 0.25, tank: 0.6, shielded: 9.4 }, atLeast: { shielded: 26 }, fill: ['tank', 'runner', 'grunt'], trim: ['grunt', 'runner', 'tank'] }, // Mensch 23.12.: ein Viertel weniger Amazonen
     { home: 11, name: 'Geierschwarm', icon: 'bat', tip: TIP.flyers, factors: { grunt: 0.25, runner: 0.25, bat: 5 }, atLeast: { bat: 30 }, fill: ['bat', 'tank'], trim: ['grunt', 'runner'] },
   ],
 };

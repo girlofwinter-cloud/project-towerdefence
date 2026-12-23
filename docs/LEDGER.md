@@ -2140,4 +2140,4 @@ Test verlangt für jede neue Karte eigene Folge und Resistenzen. Werte ungeteste
 
 ## 23.12. Karawanenrast: Amazonen schwächer (orchestrator)
 Mensch: Amazonen zu stark. Leben 2,5-fach → 1,8-fach (225 → 162 Basis), Schild und Resistenzen unverändert.
-Testwert entsprechend angepasst (vom Menschen gewählt). Spieltest offen.
+Dazu rund ein Viertel weniger Amazonen in ihrer Sonderwelle (Welle 14: 40 → 30), dafür Golems, Zentauren und Hopliten. Testwert entsprechend angepasst (vom Menschen gewählt). Spieltest offen.
