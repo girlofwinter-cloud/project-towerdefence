@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { MAPS, DRAFT_MAPS, COLS, ROWS, CARAVAN_MOTION, GIANTS_MOTION, ENEMY_TYPES, FIGURE_STYLE, TILE } from '../src/config.js';
+import { MAPS, COLS, ROWS, CARAVAN_MOTION, GIANTS_MOTION, ENEMY_TYPES, FIGURE_STYLE, TILE } from '../src/config.js';
 import { enemyFigure, drawScaleOf } from '../src/figures.js';
 import { drawEnemy, drawEnemyIcon } from '../src/render-enemies.js';
 import { createGame, canBuild } from '../src/game.js';
@@ -14,10 +14,7 @@ import { buildPaintedScene } from '../src/render-painted.js';
 import { mockCtx } from './helpers.js';
 
 const design = JSON.parse(fs.readFileSync(new URL('../docs/design/export/strasse-der-riesen/v1/giants-v1.json', import.meta.url)));
-const withDraft = (fn) => {
-  MAPS.giants = DRAFT_MAPS.giants;
-  try { fn(createGame({ mapId: 'giants' })); } finally { delete MAPS.giants; }
-};
+const withMap = (fn) => fn(createGame({ mapId: 'giants' }));
 
 test('Riesen: Szene liest ohne NaN, mindestens 2000 Elemente, als Szene angemeldet, keine Wellenfahne', () => {
   const els = parseFigure(GIANTS_SCENE).all;
@@ -25,16 +22,16 @@ test('Riesen: Szene liest ohne NaN, mindestens 2000 Elemente, als Szene angemeld
   assert.ok(els.every((e) => e.box.every(Number.isFinite)));
   assert.equal(sceneFor('giants', 'normal'), 'giants');
   assert.equal(sceneElements('giants').length, els.length);
-  withDraft((s) => assert.deepEqual(buildPaintedScene(s).flags, []));
+  withMap((s) => assert.deepEqual(buildPaintedScene(s).flags, []));
 });
 
-test('Riesen: Hindernisse wie Entwurf (bestehende und neue Kacheln), 166 Bauplätze', () => {
-  const want = [...design.bestehend, ...design.neu.flatMap((n) => n.kacheln)].map(String).sort();
-  assert.deepEqual(DRAFT_MAPS.giants.obstacles.map(String).sort(), want);
-  withDraft((s) => {
+test('Riesen: Hindernisse wie Entwurf, 151 Bauplätze', () => {
+  const want = design.hindernisse.flatMap((n) => n.kacheln).map(String).sort();
+  assert.deepEqual(MAPS.giants.obstacles.map(String).sort(), want);
+  withMap((s) => {
     let free = 0;
     for (let c = 0; c < COLS; c++) for (let r = 0; r < ROWS; r++) if (canBuild(s, c, r).ok) free++;
-    assert.equal(free, 166);
+    assert.equal(free, 151);
   });
 });
 

@@ -133,8 +133,9 @@ function scene(artwork) {
   }
   const bank = svg('g', { transform: at(...I.mountainCloud.offset) });
   bank.append(fog.querySelector(I.mountainCloud.source).cloneNode(true));
-  art.append(...fog.children, bank);
-  return { root, roads };
+  const clouds = [...fog.children];
+  art.append(...clouds, bank);
+  return { root, roads, clouds };
 }
 
 export function mountOldWorld(root) {
@@ -172,12 +173,16 @@ export function mountOldWorld(root) {
     const phone = w < I.plaque.compactBelow;
     const won = new Set(state.places.filter((p) => p.won).map((p) => p.id));
     const ways = oldWorldWays(picture.motion.route, picture.sites, state.places, state.next);
-    const key = JSON.stringify([phone, [...won], ways.map((way) => way.state)]);
+    const sites = oldWorldSites(picture.motion.orte, state.places);
+    const key = JSON.stringify([phone, [...won], ways.map((way) => way.state), sites.map((site) => site.clouded)]);
     if (drawn !== key) {
       drawn = key;
       compact = phone;
       picture.roads.replaceChildren(...route(ways));
-      picture.labels.replaceChildren(...picture.sites.map((site, index) => plaque(site, index, picture, compact, won.has(site.map))));
+      // Wolken über freigeschalteten Orten weichen
+      const cleared = new Set(sites.filter((site) => !site.clouded).flatMap((site) => I.playable[site.id].clouds ?? []));
+      picture.clouds.forEach((node, index) => { node.style.display = cleared.has(index) ? 'none' : ''; });
+      picture.labels.replaceChildren(...sites.map((site, index) => plaque(site, index, picture, compact, won.has(site.map))));
     }
   }
 
@@ -191,10 +196,10 @@ export function mountOldWorld(root) {
     pending = loadIsland();
     try {
       const artwork = await pending;
-      const { root: map, roads } = scene(artwork);
+      const { root: map, roads, clouds } = scene(artwork);
       const labels = svg('g', {});
       map.append(labels);
-      picture = { ...artwork, root: map, roads, labels };
+      picture = { ...artwork, root: map, roads, labels, clouds };
       root.replaceChildren(map);
       fit();
       return view;

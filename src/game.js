@@ -21,7 +21,7 @@ const mapTypeHp = (mapId, type) => MAPS[mapId]?.typeHp?.[type] ?? 1;
 // Map-Modifikatoren mit Standardwerten (1 = unverändert); unbekannte Karte = Standardkarte.
 export function mapModifiers(mapId) {
   const m = (Object.hasOwn(MAPS, mapId) ? MAPS[mapId] : MAPS[DEFAULT_MAP_ID]).modifiers || {};
-  return { enemySpeed: m.enemySpeed ?? 1, towerDamage: { ...(m.towerDamage || {}) }, slowStrength: m.slowStrength ?? 1, enemyHp: m.enemyHp ?? 1 };
+  return { enemySpeed: m.enemySpeed ?? 1, towerDamage: { ...(m.towerDamage || {}) }, slowStrength: m.slowStrength ?? 1, enemyHp: m.enemyHp ?? 1, ...(m.rewardFactor ? { rewardFactor: m.rewardFactor } : {}) };
 }
 
 // B-182: Spielmodi. 'nightmare' ergänzt die Karten-Modifikatoren um die NIGHTMARE-Werte (config.js);

@@ -24,13 +24,13 @@ test('Die Alte Welt ist im Nebel gesperrt und bei Entdeckung besuchbar', () => {
   assert.notEqual(campaignTarget(discovered).world, OLD_WORLD_ISLAND.id);
 });
 
-test('Fünf Orte sind gesperrt, nur die Karawanenrast liegt frei und ist spielbar (B-387)', () => {
+test('Ohne Sieg sind fünf Orte gesperrt, nur die Karawanenrast liegt frei und ist spielbar (B-387)', () => {
   const sites = oldWorldSites(motion.orte);
   assert.equal(sites.length, 6);
   assert.deepEqual(sites.filter(({ status }) => status === 'locked').length, 5);
   assert.deepEqual(sites.filter(({ clouded }) => !clouded).map(({ id, hint, status, map }) => [id, hint, status, map]),
     [['karawanenrast', 'Spielbar', 'ready', 'caravan']]);
-  assert.deepEqual(WORLDS_ATLAS.worlds.find(({ id }) => id === OLD_WORLD_ISLAND.id).route.map(({ map }) => map), ['caravan']);
+  assert.deepEqual(WORLDS_ATLAS.worlds.find(({ id }) => id === OLD_WORLD_ISLAND.id).route.map(({ map }) => map), ['caravan', 'giants']);
 });
 
 test('Der Insel-Export hat für jeden Ort eine Ebene, eine Plakette und gültige SVG-Kunst', () => {

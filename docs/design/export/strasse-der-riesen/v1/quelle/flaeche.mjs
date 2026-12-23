@@ -3,7 +3,7 @@ import fs from 'fs';
 import { D, inner, P, GRID } from './compose.mjs';
 import { SAND, grains, density } from './sand.mjs';
 const OUT = (process.env.FLAECHE || D + 'flaeche/') + 'project/'; fs.mkdirSync(OUT, { recursive: true });
-const ID = { scene: '/_blob/813f9940971eb972ccafb19f53e98626', tuerme: '/_blob/e9a0e44020ada78c99f3cda5f2a37bf8', gegner: '/_blob/ea88de68adb1e45e509ba76c753a95b4' };
+const ID = { scene: '/_blob/e4784f326c2d03dd987e699fa3fa6c90', tuerme: '/_blob/68857a8706acd61403f7f9dda0fd41aa', gegner: '/_blob/50607d372f09ec2701cf0629c27f9a6c' };
 const M = JSON.parse(fs.readFileSync(D + 'strasse-der-riesen-motion.json'));
 const fig = (n) => inner(D + `figures/${n}.svg`).trim();
 let o = '';
@@ -70,7 +70,7 @@ const head = (title, extra = '') => `<!doctype html>
 const full = 'position:absolute;left:0;top:0;width:1580px;height:680px';
 const szene = `${head('Strasse der Riesen Szene', css)}
 <div style="position:relative;width:1580px;height:680px;overflow:hidden;background:#d8b45a">
-<img src="${ID.scene}" alt="Strasse der Riesen: Wiese im spaeten Sonnenlicht mit den Fuessen einer Riesenstatue, Steinkopf mit Licht, gestuerztem Rumpf, Saeulen und Bogen" style="${full}">
+<img src="${ID.scene}" alt="Strasse der Riesen: Wiese im spaeten Sonnenlicht mit zwei riesigen Fuessen des Heilers nebeneinander am oberen Bildrand, Steinkopf mit Licht, gestuerztem Rumpf, Saeulen und Bogen" style="${full}">
 <svg viewBox="-340 -10 1580 680" width="1580" height="680" style="position:absolute;left:0;top:0" aria-hidden="true">${o}<sc-if value="{{ showSand }}" hint-placeholder-val="{{ true }}"><g class="sandschicht">${sand}</g></sc-if></svg>
 <sc-if value="{{ showGegner }}" hint-placeholder-val="{{ false }}"><img src="${ID.gegner}" alt="Gegner auf den Wegen" style="${full}"></sc-if>
 <sc-if value="{{ showTuerme }}" hint-placeholder-val="{{ false }}"><img src="${ID.tuerme}" alt="Tuerme auf allen Bauplaetzen rund um die Hindernisse" style="${full}"></sc-if>
@@ -124,8 +124,8 @@ view('A2560.dc.html', 'Desktop 2560x1440 (Außenrand)', 2560, 1440, 0, 2220, 'Sz
 const canvas = { v: 3, createdOnFiles: { v: 1, at: new Date().toISOString().replace(/\.\d+Z$/, 'Z') }, title: 'Straße der Riesen – Fassung 1', launch: { view: 'canvas' }, pages: [], boards, order: Object.keys(boards),
   notes: {
     titel: { x: 0, y: -320, text: 'Straße der Riesen: Akt III, Karte 2 (Fassung 1, brieftreu)', kind: 'title1', maxW: 2640 },
-    story: { x: 4080, y: 0, w: 560, text: 'Geschichte: Hier stand Brontars Riese. Heute stehen nur noch seine Füße, und die Straße führt zwischen ihnen hindurch. Sein Kopf liegt im Gras; Reisende wohnen darin, Licht brennt in Mund und Auge, Rauch steigt aus dem Ohr. Der Rumpf ruht am Rand, die Hand hält noch den Donnerkeil.', fill: 'orange' },
-    teile: { x: 4080, y: 330, w: 560, text: '61 Hindernis-Kacheln (45 vorhanden, 16 neu: Riesenhand, Treppe, Kelch, Olivenbaum), 166 Bauplätze. Rote Pfosten: Eingänge. Blaue Pfosten: Ausgänge. Weg unverändert.', fill: 'teal' },
+    story: { x: 4080, y: 0, w: 560, text: 'Geschichte: Der Heiler-Koloss ist so groß, dass nur seine Füße auf die Karte passen. Pilger haben sie sich zu eigen gemacht: Leiter und Gerüst am rechten Knöchel, Treppe auf die linke Sandale, Laternen, Opferschälchen, ein Nest zwischen den Zehen, eine schlafende Katze, Ranken und Moos. Unten liegt der Steinkopf mit Licht.', fill: 'orange' },
+    teile: { x: 4080, y: 330, w: 560, text: '76 Hindernis-Kacheln (Füße 39, dazu wieder Steinkopf und Donnerschild), 151 Bauplätze. Details an den Füßen kosten keine Bauplätze. Weg unverändert.', fill: 'teal' },
   },
   designSystems: [] };
 fs.writeFileSync(OUT + 'canvas.json', JSON.stringify(canvas, null, 1));

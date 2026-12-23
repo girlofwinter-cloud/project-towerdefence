@@ -38,6 +38,7 @@ export const SPEAKERS = {
   glimmer: { name: 'Glimmer', figures: figures('sprecher/glimmer', ['schlaefrig', 'verflucht']) },
   // B-332: Endboss, wahre Gestalt der Nekromantin
   kastellanin: { name: 'Nachtkastellanin', figures: { bedrohlich: 'assets/sprecher/nachtkastellanin.svg' } },
+  hermion: { name: 'Hermion', figures: { froh: 'assets/sprecher/hermion-froh.webp' } }, // Akt III: Bote der Götter
   laterne: { name: 'Alvas Laterne', figures: { verlassen: 'assets/sprecher/alva-laterne.svg' } }, // B-332: spricht in Akt II mit Alvas Stimme
   bauer: { name: 'Bauer', figures: figures('sprecher/bauer', ['froh']) },
   zwergenmeister: { name: 'Zwergenmeister', figures: figures('sprecher/zwergenmeister', ['herzlich']) },
@@ -55,7 +56,7 @@ export const VOYAGE_STORY = [
     text: 'Alle sind gekommen, um uns zu winken. Deine Fahne hängt schon am Mast. Kommst du? Ohne dich fahre ich nicht.' },
   { map: true },
   { picture: 'ankunft', alt: 'Vom Bug aus ragt die Alte Welt aus dem Nebel, mit Steinhand, Tempel und riesiger Statue.', next: 'Zur Karawanenrast',
-    text: 'Schau nur, wie groß das alles ist! Wer hat hier gewohnt? Komm, da vorn brennen Laternen.' },
+    text: 'Schau nur, wie groß das alles ist! Wer hat hier gewohnt? Komm, da vorn rastet eine Karawane.' },
 ];
 
 export const WORLD_STORY = {
@@ -86,9 +87,14 @@ export const WORLD_STORY = {
   },
   // B-387: Akt III, erster Ort der Alten Welt (Alva hört das Klopfen, Brief akt-3.md)
   caravan: {
-    before: 'Hinter dem Meer liegt eine Welt voller Wunder! Hier rastet die Karawane im Schatten eines Riesenfingers, doch das Klopfen ist nah, und Schatten kommen aus den Ruinen. Halte sie auf, bis die Wagen weiterziehen!',
-    after: 'Die Karawane ist sicher, und die Laternen brennen weiter. Die Steinhand hat sich nicht gerührt, aber die Runen darauf glimmen. Das Klopfen kommt von weiter oben, vom Götterberg.',
-    voices: { after: { mood: 'olivenhain-nachdenklich' } },
+    before: 'Willkommen in der Alten Welt, ich bin Hermion, der Bote der Götter. Hier rastet die Karawane im Schatten eines Riesenfingers. Die Götter wollen dich prüfen, also halte stand, bis die Wagen ziehen!',
+    after: 'Die Karawane ist sicher, und die Runen auf der Steinhand glimmen. Die erste Prüfung ist bestanden. Das Klopfen kommt von weiter oben, vom Götterberg.',
+    voices: { before: { speaker: 'hermion', mood: 'froh' }, after: { mood: 'olivenhain-nachdenklich' } },
+  },
+  giants: {
+    before: 'Schau nur, die Straße führt zwischen den Füßen eines Riesen hindurch! Hörst du das Donnern? Brontar prüft dich, und er schickt Talos, seinen Riesen aus Erz.',
+    after: 'Talos ruht, und das Donnern klingt fast wie ein Lachen. Ich glaube, Brontar ist zufrieden mit uns. Schau, der Weg führt weiter zum Wasser.',
+    voices: { before: { speaker: 'hermion', mood: 'froh' }, after: { mood: 'olivenhain-jubelnd' } },
   },
   mine: {
     before: 'Willkommen im Berg, hier gibt es Erz und hartes Brot! Die Halunken wollen unser Sprengpulver. Halt mit uns die Tore!',
