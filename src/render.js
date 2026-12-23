@@ -494,7 +494,7 @@ function drawHallsGrey(ctx, state) {
   ctx.fillRect(0, 0, WIDTH, HEIGHT);
   for (const [set, color] of [[state.water, G.water], [state.blocked, G.path], [state.obstacles, G.obstacle]]) {
     ctx.fillStyle = color;
-    for (const k of set) {
+    for (const k of set || []) {
       const [c, r] = k.split(',').map(Number);
       ctx.fillRect(c * TILE, r * TILE, TILE, TILE);
     }

@@ -96,6 +96,11 @@ export const WORLD_STORY = {
     after: 'Talos ruht, und das Donnern klingt fast wie ein Lachen. Ich glaube, Brontar ist zufrieden mit uns. Schau, der Weg führt weiter zum Wasser.',
     voices: { before: { speaker: 'hermion', mood: 'froh' }, after: { mood: 'olivenhain-jubelnd' } },
   },
+  hallen: {
+    before: 'Unter dem Wasser liegen die Hallen der Götter, und Chionea wacht darüber. Zwei Wächter halten ihre Schalen: Tippe sie an, wenn die Horde auf dem Steg ist. Und hüte dich vor der Hydra!',
+    after: 'Die Lagune ist wieder still, doch schau ins Wasser. Im Spiegelbild stehen sechs Throne, oben stehen nur fünf. Hermion, wer saß auf dem sechsten?',
+    voices: { before: { speaker: 'hermion', mood: 'froh' }, after: { mood: 'olivenhain-nachdenklich' } },
+  },
   mine: {
     before: 'Willkommen im Berg, hier gibt es Erz und hartes Brot! Die Halunken wollen unser Sprengpulver. Halt mit uns die Tore!',
     after: 'Du hast Könige Leute gehauen. König hat trotzdem Pulverkarren, ätsch. König jetzt nicht mehr nett.',
