@@ -264,7 +264,7 @@ export const FORMATION = {
   squads: { name: 'Stoßtrupps', size: 9, gap: 0.3, pause: 5 },
   swarm: { name: 'Schwärme', size: 14, gap: 0.18, pause: 4 },
   rearguard: { name: 'Vorhut und Nachhut', gap: 0.35, pause: 7 },
-  rank: ['shielded', 'tank', 'beetle', 'grunt', 'skeleton', 'minotaur', 'runner', 'ember', 'bat', 'wisp', 'digger', 'wail', 'mage', 'healer'],
+  rank: ['shielded', 'tank', 'talos', 'beetle', 'grunt', 'skeleton', 'minotaur', 'runner', 'ember', 'bat', 'wisp', 'digger', 'wail', 'mage', 'healer'],
   light: ['grunt', 'runner', 'ember', 'bat'], // Vorhut
 };
 
@@ -469,6 +469,17 @@ const CARAVAN_HORDE = {
     { home: 18, name: 'Plünderzug', icon: 'runner', tip: 'Zentauren spüren keinen Frost: Blitz und Pfeile.', factors: { grunt: 0.2, runner: 2, tank: 1.2 }, atLeast: { runner: 64, tank: 14 }, fill: ['runner', 'runner', 'tank'], trim: ['grunt'] },
     { home: 11, name: 'Amazonen', icon: 'shielded', tip: TIP.hardShields, factors: { grunt: 0.25, runner: 0.25, tank: 0.6, shielded: 9.4 }, atLeast: { shielded: 26 }, fill: ['tank', 'runner', 'grunt'], trim: ['grunt', 'runner', 'tank'] }, // Mensch 23.12.: ein Viertel weniger Amazonen
     { home: 11, name: 'Geierschwarm', icon: 'bat', tip: TIP.flyers, factors: { grunt: 0.25, runner: 0.25, bat: 5 }, atLeast: { bat: 30 }, fill: ['bat', 'tank'], trim: ['grunt', 'runner'] },
+  ],
+};
+
+// Straße der Riesen (Akt III, Entwurf): wie die Karawanenrast, dazu Talos neu (Werte ungetestet, Spieltest des Menschen)
+const GIANTS_HORDE = {
+  ...CARAVAN_HORDE,
+  focus: 'talos',
+  normal: { ...CARAVAN_HORDE.normal, atLeast: { ...CARAVAN_HORDE.normal.atLeast, talos: 2 } },
+  pool: [
+    ...CARAVAN_HORDE.pool,
+    { home: 14, name: 'Erzwache', icon: 'talos', tip: 'Talos wird mit platzender Ferse schneller: Frost bereithalten.', factors: { grunt: 0.15, runner: 0.25, tank: 0.3 }, atLeast: { talos: 9 }, fill: ['talos'], trim: ['grunt', 'runner', 'tank'] },
   ],
 };
 
@@ -1076,6 +1087,9 @@ export const DRAFT_MAPS = {
     obstacleReason: 'Hier liegen die Trümmer der Riesen (Statue, Steinkopf, Säule, Schild, Schwert)',
     world: 'alte-welt',
     noNightmare: true,
+    // Besetzung wie auf der Karawanenrast (Akt III), Talos kommt über die Horde dazu
+    ...Object.fromEntries(['typeHp', 'refillEnemies', 'excludeEnemies', 'bossSwap', 'looks', 'words'].map((k) => [k, MAPS.caravan[k]])),
+    horde: GIANTS_HORDE,
   },
 };
 // B-282: Tunnel. warnTime = Sekunden vor dem Austritt, ab denen der Ausgang den Gegner ankündigt (tunnelExitWarnings).

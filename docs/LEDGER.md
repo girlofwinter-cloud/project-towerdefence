@@ -2153,4 +2153,4 @@ Dazu rund ein Viertel weniger Amazonen in ihrer Sonderwelle (Welle 14: 40 → 30
 - Offen: Spieltest und Merge durch den Menschen; Besetzung, Formations-Rang (`HORDE.rank`) und Karten-Aussehen kommen mit den nächsten Akt-III-Karten.
 
 ## 23.12.2026 · B-398 · Straße der Riesen, grauer Weg (orchestrator)
-- `DRAFT_MAPS.giants`, nur /test.html: Kreuzweg (Mensch: neu, mehrere Ein- und Ausgänge): 2 Eingänge, 2 Ausgänge, gemeinsames Stück zwischen den Statuenfüßen. Ohne Balancing; npm test grün, kein e2e. Freigabe des Wegs offen.
+- `DRAFT_MAPS.giants`, nur /test.html: Kreuzweg (Mensch: neu, mehrere Ein- und Ausgänge): 2 Eingänge, 2 Ausgänge, gemeinsames Stück zwischen den Statuenfüßen. Besetzung Akt III wie Karawanenrast, dazu Talos (Horde ungetestet). Ohne Balancing; npm test grün, kein e2e. Freigabe des Wegs offen.
