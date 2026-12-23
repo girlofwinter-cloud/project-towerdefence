@@ -1,0 +1,12 @@
+{
+ "_info": "Animationswerte Strasse der Riesen (Fassung 1). Zeiten in s, Strecken in Rahmen-px (Kachel 40, Feld ab 50,50), Winkel in Grad. Figuren/Positionen: strasse-der-riesen-positions.json (Klasse = Schluessel hier, 6. Wert = Massstab der Figur). Statisch: strasse-der-riesen-scene.svg. prefers-reduced-motion: Figuren in Grundstellung, rauch/funken/staub aus, glut konstant 1.",
+ "flackern": { "figuren": ["feuer-flamme"], "scaleY": [1, 1.14], "scaleX": [1, 0.9], "periodeS": 0.5, "pivot": "Fuss Mitte" },
+ "wimpel": { "figuren": ["wimpel"], "scaleX": [1, 0.86], "skewDeg": [0, 3], "periodeS": 1.3, "pivot": "Mast (0,-22)" },
+ "glut": { "figuren": ["kopf-glut"], "deckkraft": [0.55, 1], "scale": [0.92, 1.08], "periodeS": 2.4, "phasenVersatzS": 0.9, "pivot": "Mitte", "hinweis": "Licht im Steinkopf: Auge und Tuer im Mund" },
+ "rauch": { "figuren": ["rauch-puff"], "dyPx": [0, -44], "dxPx": [0, -14], "scale": [0.5, 1.4], "deckkraft": [0, 0.85, 0], "periodeS": 4.2, "phasenVersatzS": 1.4, "pivot": "Mitte", "hinweis": "Kamin aus dem Ohr des Steinkopfs" },
+ "funke": { "figuren": ["funke"], "periodeS": 2.6, "sichtbarAnteil": 0.18, "scale": [0.7, 1.25], "deckkraft": [0, 1, 0], "phasenVersatzS": [0, 0.9, 1.7], "pivot": "Mitte", "hinweis": "Blitzfunken am Donnerkeil" },
+ "kreisen": { "figuren": ["vogel"], "radiusXPx": 34, "radiusYPx": 12, "periodeS": 9, "flugelScaleY": [1, 0.6], "flugelPeriodeS": 0.8, "hinweis": "Bahn um den Ankerpunkt; Voegel 1+2 um das stehende Bein, Vogel 3 um die Tempelsaeulen" },
+ "wiegen": { "figuren": ["zypresse"], "winkelDeg": 1.4, "periodeS": 5, "pivot": "Fuss (0,0)", "easing": "sinus" },
+ "goldstaub": { "hinweis": "Canvas-Effekt, keine Figur (Muster Sandtreiben Karawanenrast, hier ruhig und rund).", "anzahl": 18, "radiusPx": [2, 3], "farbe": "#fff0b0", "tempoPxProS": [-7, 3], "lebenS": 9, "deckkraft": [0, 0.75, 0], "bereich": [-340, -10, 1580, 680] },
+ "reducedMotion": "alle Figuren in Grundstellung, rauch/funken/goldstaub aus, glut Deckkraft 1"
+}
