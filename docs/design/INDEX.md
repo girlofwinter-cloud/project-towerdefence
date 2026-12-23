@@ -71,7 +71,7 @@ Glutabend-Wüste mit Steinhand samt Unterarm, Riesenfingern am Lager, Oase, Fels
 Codex-Fassung "Der sechste Platz": helle Antike im Riesenmaß (Hand mit Sonnenkern, Wächter, Lagune der Hallen, Runenhain, Orakel, Götterberg mit Tafel und leerem sechsten Stuhl, Orogas als schlafendes Profil). `insel-grund.svg` + `orte/<id>.svg` (6) + `insel-nebel.svg`, montiert `insel-scene.svg`, Zustände `insel-anfang.svg`/`insel-entdeckt.svg`, 27 Animationen in `insel-motion.json`, `baukasten.svg` (7 Bauformen, Stil der sechs Karten), Generator `quelle/art.mjs`, Vorschau `vorschau.html`. Bauvorlage `elemente/Start-Alte-Welt.md`; Fläche https://claude.ai/artifact/VWDCkvH76PQbtCAzLW1bFR; Vergleich der Varianten https://claude.ai/artifact/MLEyZTm7DPRdpMDijDCDAM. Brief `briefs/akt-3.md`.
 
 ## 2l-5. Karte Straße der Riesen (Akt III, Karte 2): `docs/design/export/strasse-der-riesen/v1/`
-Gewählt am 23.12. (Übergang von Wüste zu Grün), Einbau offen. Bauvorlage `export/strasse-der-riesen/v1/vorlagen/Karte-Strasse-der-Riesen-v1.md` (16 neue Hindernis-Kacheln); Fläche https://claude.ai/artifact/Me1wHKh4f9ukvhsto4FwfN.
+Gewählt am 23.12. (Übergang von Wüste zu Grün), live seit 23.12. (PR #545) mit zwei riesigen Füßen (`quelle/koloss.mjs`, `details.mjs`), passend zur Insel-Miniatur. Bauvorlage `export/strasse-der-riesen/v1/vorlagen/Karte-Strasse-der-Riesen-v1.md` ; Fläche https://claude.ai/artifact/Me1wHKh4f9ukvhsto4FwfN.
 
 ## 2l-6. Entwurf "Nach Brontars Gewitter" (aufgehoben für die nächste Karte): `docs/design/export/strasse-der-riesen/v2/`
 Mensch 23.12.: Design für die nächste Akt-III-Karte behalten. Olivenwiese im Abendgold, helles Riesenpflaster, Kopf-Herberge, Statuenfüße, Schild-Becken, Blitz, Helm, Hand; Teile in `v2/quelle/`, Anordnung passt nur zum Weg der Straße der Riesen. Fläche https://claude.ai/artifact/U1gjHPsk6PqwPNpbjgZ2xk.
@@ -220,3 +220,6 @@ Format: `.claude/skills/design/bauvorlage-format.md`. Eine Zeile je Datei (Über
 
 ## 2q. Titelbild Hochformat "Die Wacht am Morgen" (V1, 22.12.): `docs/design/export/titel/`
 - Bauvorlage `elemente/Titelbild-Hochformat.md`, Fläche https://claude.ai/artifact/8aJX6fcJ8VrSssbp3ti2Fq.
+
+## Akt-III-Sprecherporträts (abgenommen 23.12.): `docs/design/export/sprecher/akt-3-entwurf/`
+Hermion (im Spiel, `assets/sprecher/hermion-froh.webp`), Brontar, Pyrrheus, Chionea, Anemor, Selandra, Orogas (noch nicht im Spiel).

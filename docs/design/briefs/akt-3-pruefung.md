@@ -15,7 +15,7 @@ Jedes Wesen kommt auf seiner Karte neu dazu und bleibt danach dabei. Fähigkeite
 
 | Karte | Gott | Neuer Gegner | Fähigkeit |
 |---|---|---|---|
-| Karawanenrast | Pyrrhea | Satyr, Minotaurus | Grundgegner; stürmt nach dem ersten Treffer los |
+| Karawanenrast | Pyrrheus | Satyr, Minotaurus | Grundgegner; stürmt nach dem ersten Treffer los |
 | Straße der Riesen | Brontar | Talos | Ferse (Vorschlag) |
 | Versunkene Hallen | Chionea | Hydra | heilt sich |
 | Runenhain | Anemor | Harpyie | fliegt |

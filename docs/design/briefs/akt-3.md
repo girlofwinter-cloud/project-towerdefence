@@ -28,7 +28,7 @@ Stimmungsbild: gemalt und warm, Wärme wie Wiese/Erntefest; für die Architektur
 | Gott | Bereich | Gabe (Turm, nur Story, keine Wirkung im Spiel) |
 |---|---|---|
 | Anemor | Wind | Pfeilturm |
-| Pyrrhea | Schmiede | Kanone |
+| Pyrrheus | Schmiede | Kanone |
 | Chionea | Winter | Frostturm |
 | Selandra | Mond | Scharfschütze |
 | Brontar | Donner | Blitzturm |
