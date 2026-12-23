@@ -1,78 +1,79 @@
-# Brief: Story Akt III "Die Alte Welt"
+# Brief: Story Akt III "Die Prüfung der Götter"
+Stand: 23.12.2026 · Status: Entwurf (Nachtlauf), nur Text, kein Code · ersetzt die Fassung vom 20.12. (Nyktar)
 
-> **Ersetzt (23.12.)** durch [akt-3-pruefung.md](akt-3-pruefung.md).
-Stand: 20.12.2026 · Status: Texte zur Freigabe (Entwurf des Orchestrators, neu nach `akt-3-nyktar.md`)
-
-Ergänzt [akt-3.md](akt-3.md) (Welt, Karten, Insel), [akt-3-nyktar.md](akt-3-nyktar.md) (Nyktar, Hermion, neue Gegner) und [story-stimmen.md](story-stimmen.md) (Sprecher). Anrede auf den Tafeln wie in Akt II: du.
+Grundlage: [akt-3-pruefung.md](akt-3-pruefung.md) (Sagenwesen, Besetzung), [akt-3-endbosse.md](akt-3-endbosse.md) (Zyklop, Medusa), [akt-3.md](akt-3.md) (Karten, Insel, Götter ohne Plünderer), [aufbruch-alte-welt.md](aufbruch-alte-welt.md) (Übergang), [story-stimmen.md](story-stimmen.md) (Sprecher). Anrede auf den Tafeln wie in Akt II: du.
 
 ## Kern
-**Die fünf Lichtgötter haben Nyktar, den Gott der Nacht, ausgesperrt und vergessen. Jetzt weckt er die Wesen der Alten Welt und will das Licht löschen. Der Bote Hermion führt Alva zum Götterberg; am Ende war er Nyktars Bote, und Nyktar bekommt seinen Platz am Tisch zurück.** Schlicht, warm, staunend; vom Glutabend zum Götterlicht, am Ende gehören Abend und Licht zusammen.
+**Die fünf Götter haben sich in ihrem Berg eingeschlossen, weil draußen jemand klopft. Sie wissen nicht, dass es Orogas ist, ein einsamer Titan. Wer zu ihnen will, muss ihre Prüfung bestehen: Jeder Gott schickt ein Sagenwesen. Hermion, ihr Bote, begleitet Alva und sieht zu. Am Ende öffnet sich der Berg, und Orogas bekommt den sechsten Stuhl.** Wundersam, nie grausam, nicht auf Witz getrimmt (Mensch 23.12.). Nyktar und die Schatten entfallen.
 
 ## Sprecher
-- **Alva:** führt, staunt, erklärt jeden neuen Gegner beim ersten Auftritt.
-- **Hermion:** geflügelter Götterbote, erzählt die Spuren der Götter; Wendung am Götterberg.
-- **Nyktar:** spricht nur am Götterberg (vorher nur Schatten).
+- **Alva:** führt, staunt, erklärt jedes neue Wesen beim ersten Auftritt.
+- **Hermion:** Götterbote, freundlich und ein wenig wichtigtuerisch; er kündigt die Prüfungen an, gibt nie Lösungen preis.
+- **Die Götter** (Pyrrhea, Brontar, Chionea, Anemor, Selandra): sprechen erst am Götterberg, vorher nur Zeichen (Funken, Donner, Reif, Wind, Mondlicht).
 - **Orogas:** freundlicher Titan, spricht im Finale.
-- Oger-König und Karawanenführerin: in Akt III nicht auf den Tafeln (Oger-König ist Freund, kein Gegner mehr).
+- Oger-König, Nekromantin, Karawanenführerin: nicht auf den Tafeln.
 
-## Ablauf
-| Ort | Wendepunkt | Neuer Gegner |
-|---|---|---|
-| Karawanenrast | Hinter dem Berg wartet Hermion; Schatten kommen aus den Ruinen | Schatten-Fußvolk, Schattenläufer |
-| Straße der Riesen | Die Riesen sind zu Stein erstarrt, und die Statuen bewegen sich | Steinsoldat |
-| Versunkene Hallen | Das Spiegelbild zeigt sechs Throne, nicht fünf | Runengeist |
-| Runenhain | Ein Name ist aus dem Stein gekratzt: Nyktar | Nachtharpyie |
-| Orakel | Das Orakel: Die Götter haben die Nacht ausgesperrt | alle gemischt |
-| Götterberg | Nyktar löscht das Licht; Hermion steht zu ihm; Versöhnung | Endboss Nyktar |
+## Ablauf je Ort
+| Ort | Gott | Wendepunkt | Neu dabei (Alva erklärt) |
+|---|---|---|---|
+| Karawanenrast | Pyrrhea | Hermion empfängt Alva; die Schmiedegöttin schickt Stiere und Krieger, die Probe beginnt | Minotaurus, Hoplit, Zentaur, Golem, Amazone; Zyklop (Welle 5, 10, 20), Medusa (15, 20) |
+| Straße der Riesen | Brontar | Ein Donnerschlag, die Statuen stehen auf: Talos wacht über die Straße | Talos |
+| Versunkene Hallen | Chionea | Im Spiegelwasser sieht Alva einen leeren sechsten Thron | Hydra |
+| Runenhain | Anemor | Der Wind trägt eine Stimme: Das Klopfen kommt von draußen, nicht von drinnen | Harpyie |
+| Orakel | Selandra | Das Orakel zeigt den Klopfer: einen Riesen, der draußen sitzt und wartet | Zerberus |
+| Götterberg | alle | Die Götter öffnen den Berg; Orogas tritt ein | alle gemischt |
 
 ## Texte
 Je Tafel eine Stimme, höchstens 3 Sätze, höchstens 200 Zeichen je Seite (`ALVA.story.pageMax`).
 
 | Ort | Wann | Sprecher | Text |
 |---|---|---|---|
-| Karawanenrast | vorher | Hermion | Willkommen in der Alten Welt! Ich bin Hermion, Bote der Götter. Halte die Lichter an, die Schatten werden heute Nacht mutig. |
-| Karawanenrast | nachher | Alva | Die Schatten haben Füße und laufen wie wir. Wer schickt sie? Hermion schaut weg, als wüsste er es. |
-| Straße der Riesen | vorher | Hermion | Hier gingen einst Riesen. Jetzt sind sie Stein, aber der Stein ist wieder wach geworden. |
-| Straße der Riesen | nachher | Alva | Die Soldaten zerfallen zu Kies, ganz leise, fast traurig. Sie wollten nicht kämpfen, glaube ich. Jemand hat sie geweckt. |
-| Versunkene Hallen | vorher | Hermion | Unter dem Wasser liegen die Hallen der Götter. Bleib auf den Stegen, Runen springen gern. |
-| Versunkene Hallen | nachher | Alva | Im Spiegelbild stehen sechs Throne, oben stehen nur fünf. Hermion, wer saß auf dem sechsten? |
-| Runenhain | vorher | Hermion | Die Steine singen hier die Namen der Götter. Fünf Namen. Hör nicht auf das sechste Lied. |
-| Runenhain | nachher | Alva | Ein Name ist aus dem Stein gekratzt, aber ich kann ihn noch fühlen: Nyktar. Er war der Gott der Nacht. |
-| Orakel | vorher | Hermion | Das Orakel sagt immer die Wahrheit. Darum fragt es keiner mehr. |
-| Orakel | nachher | Alva | Die Quelle hat gesprochen: Die fünf wollten nur Licht und haben die Nacht ausgesperrt. Seitdem ist Nyktar allein. |
-| Götterberg | vorher | Nyktar | Tausend Jahre ohne Namen, ohne Stuhl. Wenn ich nicht ans Licht darf, lösche ich es. Alle Lichter, eins nach dem anderen. |
-| Götterberg | nachher | Hermion | Verzeih, Alva. Ich war immer sein Bote, ich wollte, dass jemand ihn findet. Und du hast ihn gefunden. |
-| Abschluss | | Orogas | Mmh … sechs Stühle, sechs Freunde. Der Abend und das Licht an einem Tisch. Jetzt darf die Nacht auch schön sein. |
+| Karawanenrast | vorher | Hermion | Willkommen in der Alten Welt! Ich bin Hermion, Bote der Götter. Wer zum Berg will, muss die Prüfung bestehen, und Pyrrhea beginnt. |
+| Karawanenrast | nachher | Alva | Stiere, Krieger und sogar eine Medusa, und alle zielen nur auf die Probe. Hermion nickt zufrieden. Wir haben die Erste bestanden! |
+| Straße der Riesen | vorher | Hermion | Hier gingen einst Riesen. Brontar lässt seinen Wächter aus Bronze wachen, er prüft jeden, der vorbeikommt. |
+| Straße der Riesen | nachher | Alva | Talos hat sich ans Knie gefasst und ist stehen geblieben, fast wie ein Großvater. Er wollte nur wissen, ob wir wirklich wollen. |
+| Versunkene Hallen | vorher | Hermion | Unter dem Wasser liegen die Hallen der Götter. Chionea schickt die Hydra, bleib auf den Stegen. |
+| Versunkene Hallen | nachher | Alva | Im Spiegelbild stehen sechs Throne, oben stehen nur fünf. Hermion, für wen ist der sechste? Er schaut zur Seite. |
+| Runenhain | vorher | Hermion | Die Steine singen hier die Namen der Götter. Anemor schickt Harpyien, achte auf den Himmel. |
+| Runenhain | nachher | Alva | Der Wind hat mir etwas zugeflüstert: Es klopft nicht im Berg, es klopft am Berg. Jemand wartet davor. |
+| Orakel | vorher | Hermion | Das Orakel zeigt, was ist. Selandra schickt Zerberus, drei Köpfe sehen mehr als zwei. |
+| Orakel | nachher | Alva | In der Quelle sitzt ein Riese, groß wie ein Hügel, und klopft ganz leise. Er sieht traurig aus, nicht böse. |
+| Götterberg | vorher | Hermion | Die Götter wollen dich sehen. Sie wissen nicht, wer klopft, und sie haben Angst. Zeig ihnen, dass man bestehen kann. |
+| Götterberg | nachher | Alva | Der Berg öffnet sich! Die Götter erschrecken, aber der Riese lächelt nur. Hermion lacht zum ersten Mal. |
+| Abschluss | | Orogas | Mmh … ich wollte nur nicht allein vor der Tür sitzen. Ein Stuhl für mich? Der Abend und das Licht an einem Tisch. |
 
 ## Gegner-Erklärungen (Alva, erster Auftritt)
 | Gegner | Text |
 |---|---|
-| Schatten-Fußvolk | Schatten mit Füßen! Sie sind nicht stark, aber es sind viele. |
-| Schattenläufer | Den siehst du nur im Licht deiner Türme. Bau so, dass kein Weg ganz dunkel bleibt. |
-| Steinsoldat | Wird er getroffen, erstarrt er kurz zu Stein und hält viel aus. Triff ihn, wenn er wieder weich ist. |
-| Runengeist | Er springt ein Stück den Weg vor. Stell Türme auch weiter hinten hin. |
-| Nachtharpyie | Sie fliegt und trägt einen Kleinen mit. Fällt sie, läuft der Kleine weiter. |
-| Nyktar | Er löscht das Licht deiner Türme, dann schießen sie kurz nicht. Verteil sie gut. |
+| Hoplit | Ein Krieger mit Schild und Speer. Nicht schnell, aber es sind viele. |
+| Zentaur | Halb Pferd, halb Mensch, und er läuft allen davon. Kälte macht ihm nichts aus. |
+| Golem | Aus Lehm und sehr zäh. Er braucht viele Treffer, aber er hat Zeit. |
+| Minotaurus | Nach dem ersten Treffer stürmt er los. Triff ihn früh oder halte Türme in Reserve. |
+| Amazone | Ihr Schild schluckt Schaden, bis ein Blitz ihn bricht. Kälte und Sprengung wirken kaum. |
+| Zyklop | Ein Riese mit einem Auge, und er hält sehr viel aus. Bau erst die Kraft auf, dann schlag zu. |
+| Medusa | Ihr Blick versteinert nahe Türme für kurze Zeit. Bau so, dass kein Turm allein steht. |
+| Talos | Der Wächter aus Bronze. Seine Ferse ist weich, treffe sie, wenn du kannst. |
+| Hydra | Schlägst du ihr einen Kopf ab, wächst er nach. Sie heilt sich, also schlage schnell. |
+| Harpyie | Sie fliegt über jede Mauer. Türme, die in die Luft schießen, sind jetzt wichtig. |
+| Zerberus | Drei Köpfe, drei Mal so viel Wut. Jeder verlorene Kopf macht ihn schneller. |
 
-## Alvas Porträts im Olivenhain-Outfit
+(Fähigkeiten von Talos, Hydra, Harpyie, Zerberus sind noch Vorschläge aus `akt-3-pruefung.md`; die Texte beim Einbau an die echten Werte anpassen.)
 
-Für Akt III gewählt am 22.12. Die sechs Halbfiguren liegen mit transparentem Hintergrund in `assets/alva/`. Die Ausdrücke sind unter `SPEAKERS.alva.figures` in `src/world-story.js` verfügbar.
-
-| Ausdruck | Einsatz auf den Tafeln |
+## Alvas Porträts (Olivenhain-Outfit, aus dem alten Brief übernommen und angepasst)
+| Ausdruck | Einsatz |
 |---|---|
-| `olivenhain-freundlich` | Standard für Alvas Story-Tafeln in Akt III und für ihre Gegner-Erklärungen. Auf der Karawanenrast auch vor dem Start |
-| `olivenhain-staunend` | Für die Entdeckung des sechsten Throns in den Versunkenen Hallen |
-| `olivenhain-besorgt` | Niederlage auf der Karawanenrast. Später auch für die Tafel über die Schatten und Hermions Ausweichen |
-| `olivenhain-nachdenklich` | Die spielbare Karawanenrast nach dem Sieg. Später auch auf der Straße der Riesen, im Runenhain und am Orakel |
-| `olivenhain-erleichtert` | Für ein ruhiges Aufatmen am Götterberg |
-| `olivenhain-jubelnd` | Sieg auf der Karawanenrast. Später auch für Alvas ausgelassene Freude im Finale, wenn Nyktar seinen Platz am Tisch wiederhat |
+| `olivenhain-freundlich` | Standard für Alvas Tafeln und Gegner-Erklärungen; Karawanenrast vor dem Start |
+| `olivenhain-staunend` | Versunkene Hallen (sechster Thron) und Orakel (der Riese in der Quelle) |
+| `olivenhain-besorgt` | Niederlage; Runenhain (Es klopft am Berg) |
+| `olivenhain-nachdenklich` | Karawanenrast und Straße der Riesen nach dem Sieg |
+| `olivenhain-erleichtert` | Götterberg nach dem Sieg (der Berg öffnet sich) |
+| `olivenhain-jubelnd` | Sieg auf der Karawanenrast; Finale, wenn Orogas seinen Stuhl hat |
 
-## Nicht dazu
-Werte der Gegner (Spieltest des Menschen), weitere Sprecherporträts (designer nach Freigabe).
+## Anpassungen im Spiel (beim Einbau)
+- Karawanenrast: "Hinter dem Berg" wird "Hinter dem Meer" (siehe Aufbruch); die Plünderer entfallen.
+- Nicht dazu: Werte der Gegner (Spieltest des Menschen), Porträts für Hermion, Götter, Orogas (designer).
 
 ## Offene Fragen
 - Texte freigeben oder ändern.
-- Porträts für Hermion, Nyktar und Orogas (designer).
-
-## Nächster Schritt
-Nach Freigabe: `/design` für die neuen Gegner und Porträts; Einbau mit der ersten spielbaren Karte (Karawanenrast).
+- Soll Medusa schon auf der Karawanenrast sprechen (Spott) oder stumm bleiben? Vorschlag: stumm.
+- Sechster Stuhl: bleibt als Rätsel in den Hallen sichtbar, bis zum Finale (Vorschlag).
