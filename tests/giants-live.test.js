@@ -53,8 +53,8 @@ test('Alva erklärt Talos beim ersten Auftritt, auch fürs Gegnerbuch', () => {
   assert.equal(talkLine(talk, 'giants').text, ENEMY_TEXTS.talos);
 });
 
-test('Straße der Riesen: eigenes Startgold und mehr Gold je Gegner', () => {
-  assert.equal(createGame({ mapId: 'giants' }).gold, MAPS.giants.startGold);
+test('Straße der Riesen: mehr Gold je Gegner, Startgold wie überall', () => {
+  assert.equal(createGame({ mapId: 'giants' }).gold, START_GOLD);
   assert.equal(mapModifiers('giants').rewardFactor, MAPS.giants.modifiers.rewardFactor);
   assert.equal(createGame({ mapId: 'caravan' }).gold, START_GOLD);
 });

@@ -93,7 +93,7 @@ export function createGame({ mapId, mode, seed, curse: cursed, ...overrides } = 
     mode: nightmare ? 'nightmare' : 'normal', // B-182
     curse, // B-394: null oder Id in CURSES
     modifiers: curse ? curseModifiers(curse, modifiers) : modifiers,
-    gold: surcharge ? Math.round(START_GOLD * NIGHTMARE.goldFactor) : MAPS[id].startGold ?? START_GOLD,
+    gold: surcharge ? Math.round(START_GOLD * NIGHTMARE.goldFactor) : START_GOLD,
     lives: curse ? CURSES[curse].lives : surcharge ? NIGHTMARE.lives : START_LIVES,
     wave: 0,
     waveActive: false,
