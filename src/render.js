@@ -1,7 +1,8 @@
 // Zeichnet den Spielzustand auf ein Canvas. Keine Spiel-Logik hier!
-import { COAST_GREY, GREY_GRAVEL, GREY_PIT, COLS, ROWS, TILE, WIDTH, HEIGHT, FRAME_MARGIN, VIEW_WIDTH, VIEW_HEIGHT, TOWER_TYPES, MAPS, maxWavesFor, PAINTED_STYLE, ABILITIES, RANGE_STYLE, COVERAGE_PREVIEW, PIRATE_MOTION, RING_MENU, TUTORIAL, SELECT_RING, WATER_STYLE, LAVA_STYLE, ENEMY_STYLE, NM_ENEMY_STYLE, TUNNEL_STYLE, TOWER_HINT } from './config.js';
+import { HALLS_GREY, COAST_GREY, GREY_GRAVEL, GREY_PIT, COLS, ROWS, TILE, WIDTH, HEIGHT, FRAME_MARGIN, VIEW_WIDTH, VIEW_HEIGHT, TOWER_TYPES, MAPS, maxWavesFor, PAINTED_STYLE, ABILITIES, RANGE_STYLE, COVERAGE_PREVIEW, PIRATE_MOTION, RING_MENU, TUTORIAL, SELECT_RING, WATER_STYLE, LAVA_STYLE, ENEMY_STYLE, NM_ENEMY_STYLE, TUNNEL_STYLE, TOWER_HINT } from './config.js';
 import { towerHintTile } from './hud.js';
 import { towerStats, coveredPathTiles, enemyPath, tunnelExitWarnings, inBoatWater, buildRange } from './game.js';
+import { pointAt } from './path.js';
 import { shd } from './draw-utils.js';
 import { buildPaintedSvg, buildPaintedScene, rasterizePainted, canRasterize, extentOf, paletteFor } from './render-painted.js';
 import { drawPetrifiedTower, drawStoneSign, drawStoneLabel } from './render-akt3.js';
@@ -352,6 +353,7 @@ export function render(ctx, state, ui) {
   const nmStyle = nmEnemyStyle(state.mapId, nightOn(state, ui));
   const wailGlow = nmStyle && Object.hasOwn(NM_ENEMY_STYLE, nmStyle) ? NM_ENEMY_STYLE[nmStyle].eye : ENEMY_STYLE.wail.glow;
   for (const e of state.enemies) if (e.type === 'wail' && !e.hidden) drawWailCharge(ctx, e, state.time, wailGlow);
+  drawBowls(ctx, state); // B-398: Götterschalen und Schwall unter den Figuren
   drawGraveMounds(ctx, state, reduced, nmEnemyStyle(state.mapId, nightOn(state, ui))); // B-213: Grabhügel über dem Weg
   drawBossEntry(ctx);
   // Explosionen und Rauch unter den Figuren, damit sie keine Figur verdecken (B-068)
@@ -402,7 +404,9 @@ function drawGround(ctx, state, reduced = false, compact = false) {
     if (!reduced && state.lava?.size && !MAPS[state.mapId]?.theme?.painted?.scene) drawLavaGlow(ctx, glowSpotsFor(state), (typeof performance !== 'undefined' ? performance.now() : 0) / 1000);
   } else {
     const fill = loadingFill(state.mapId, paintedStatus(state.mapId));
-    if (fill) { ctx.fillStyle = fill; ctx.fillRect(-FRAME_MARGIN, -FRAME_MARGIN, VIEW_WIDTH, VIEW_HEIGHT); } else drawGroundPlain(ctx, state);
+    if (fill) { ctx.fillStyle = fill; ctx.fillRect(-FRAME_MARGIN, -FRAME_MARGIN, VIEW_WIDTH, VIEW_HEIGHT); }
+    else if (MAPS[state.mapId]?.bowls) drawHallsGrey(ctx, state); // B-398
+    else drawGroundPlain(ctx, state);
   }
   if (painted?.sprites) drawMantaMotion(ctx, painted.sprites, now() / 1000, reduced); // Manta Bay: Meer, Palmen, Fahnen
   if (MAPS[state.mapId]?.theme?.painted?.scene === 'coast') { if (painted) drawCoastMotion(ctx, now() / 1000, reduced); else drawCoastGrey(ctx, state); } // B-298: Szene mit Figuren, solange sie lädt grauer Rückfall
@@ -476,6 +480,93 @@ function drawCoastGrey(ctx, state) {
     ctx.fillRect(gc * TILE, gr * TILE, t, TILE);
     label('Tor', (gc + 0.5) * TILE + t / 2, (gr + 0.5) * TILE);
   }
+  ctx.restore();
+}
+
+// B-398: grauer Weg der Versunkenen Hallen: Land, Lagune, Stege, Sperrflächen, je Steg ein Strich in der Farbe seiner Schale
+function drawHallsGrey(ctx, state) {
+  const G = HALLS_GREY;
+  ctx.save();
+  ctx.fillStyle = G.land;
+  ctx.fillRect(0, 0, WIDTH, HEIGHT);
+  for (const [set, color] of [[state.water, G.water], [state.blocked, G.path], [state.obstacles, G.obstacle]]) {
+    ctx.fillStyle = color;
+    for (const k of set) {
+      const [c, r] = k.split(',').map(Number);
+      ctx.fillRect(c * TILE, r * TILE, TILE, TILE);
+    }
+  }
+  ctx.lineWidth = G.stripe * TILE;
+  ctx.globalAlpha = G.stripeAlpha;
+  state.bowls?.forEach((b, i) => {
+    ctx.strokeStyle = MAPS[state.mapId].bowls[i].color;
+    strokeStretch(ctx, state.paths[b.lane], b.from, b.to);
+  });
+  ctx.restore();
+}
+
+// Linie entlang des Wegs zwischen zwei Wegstrecken (px)
+function strokeStretch(ctx, path, from, to) {
+  ctx.beginPath();
+  const start = pointAt(path, from);
+  ctx.moveTo(start.x, start.y);
+  for (const s of path.segments) if (s.start > from && s.start < to) ctx.lineTo(s.a.x, s.a.y);
+  const end = pointAt(path, to);
+  ctx.lineTo(end.x, end.y);
+  ctx.stroke();
+}
+
+// B-398: Figuren mit Schale (Platzhalter): Füllstand, Name, Zeiger auf den eigenen Steg; beim Guss der Schwall
+export function drawBowls(ctx, state) {
+  if (!state.bowls) return;
+  const G = HALLS_GREY;
+  ctx.save();
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  state.bowls.forEach((b, i) => {
+    const def = MAPS[state.mapId].bowls[i];
+    const [c, r] = def.tile, [w, h] = def.size;
+    const x = c * TILE, y = r * TILE, cx = x + (w * TILE) / 2;
+    const below = def.aim[1] > r; // Steg liegt unter der Figur
+    const lip = below ? y + h * TILE : y;
+    const aim = { x: (def.aim[0] + 0.5) * TILE, y: (def.aim[1] + 0.5) * TILE };
+    const ready = b.charge >= 1;
+    // Zeiger von der Schale zum Steg; beim Guss ein breiter Strahl
+    ctx.strokeStyle = b.pour ? G.water : def.color;
+    ctx.lineWidth = (b.pour ? G.waveWidth : G.stripe) * TILE;
+    ctx.beginPath();
+    ctx.moveTo(cx, lip);
+    ctx.lineTo(aim.x, aim.y);
+    if (!b.pour) {
+      const back = below ? -TILE / 3 : TILE / 3;
+      ctx.moveTo(aim.x - TILE / 3, aim.y + back);
+      ctx.lineTo(aim.x, aim.y);
+      ctx.lineTo(aim.x + TILE / 3, aim.y + back);
+    }
+    ctx.stroke();
+    if (b.pour) {
+      ctx.strokeStyle = G.water;
+      ctx.lineWidth = G.waveWidth * TILE;
+      strokeStretch(ctx, state.paths[b.lane], b.pour.front, Math.min(b.to, b.pour.front + G.tail * TILE));
+    }
+    ctx.fillStyle = G.stone;
+    ctx.fillRect(x, y, w * TILE, h * TILE);
+    // Becken: füllt sich von unten
+    const pad = TILE * 0.2, bw = w * TILE - 2 * pad, bh = h * TILE - 2 * pad;
+    ctx.fillStyle = G.empty;
+    ctx.fillRect(x + pad, y + pad, bw, bh);
+    ctx.fillStyle = G.water;
+    ctx.fillRect(x + pad, y + pad + bh * (1 - b.charge), bw, bh * b.charge);
+    ctx.strokeStyle = ready ? def.color : G.ink;
+    ctx.lineWidth = ready ? 5 : 2;
+    ctx.strokeRect(x + 2, y + 2, w * TILE - 4, h * TILE - 4);
+    ctx.font = `${Math.round(G.font * TILE)}px "Lilita One", sans-serif`;
+    ctx.fillStyle = ready ? G.ready : G.land;
+    ctx.fillText(def.name, cx, y + h * TILE * 0.36);
+    ctx.fillText(ready ? 'Antippen!' : `${Math.floor(b.charge * 100)} %`, cx, y + h * TILE * 0.66);
+  });
   ctx.restore();
 }
 

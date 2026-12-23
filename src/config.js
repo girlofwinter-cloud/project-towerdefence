@@ -489,6 +489,12 @@ const GIANTS_HORDE = {
   ],
 };
 
+// Versunkene Hallen (B-398, grauer Weg): Wellen der Straße der Riesen, dazu kommt die Hydra
+const HALLS_HORDE = {
+  ...GIANTS_HORDE,
+  normal: { ...GIANTS_HORDE.normal, atLeast: { ...GIANTS_HORDE.normal.atLeast, hydra: 2 } },
+};
+
 // Zwergenmine "Trollstollen": Trolle
 const MINE_HORDE = {
   focus: 'tank',
@@ -1102,9 +1108,48 @@ MAPS.giants = {
 };
 // Probestrecken zum Spielen: nur die Testseite hängt sie an MAPS (kein Menü, keine Weltkarte, kein Fortschritt). Zurzeit leer:
 // Karawanenrast und Straße der Riesen sind live (MAPS.caravan, MAPS.giants, Orte der Alten Welt).
+// B-398 Versunkene Hallen (Akt III, Karte 3, grauer Weg): Brief docs/design/briefs/versunkene-hallen.md
 // B-386 Karawanenrast (Akt III, grauer Weg): Weg aus docs/design/nacht/2026-12-20/karawanenrast/weg.json. Hindernisse: Oase (9..11,11..12),
 // Karawanenlager, Felsbogen, Obelisk und statt des Sphinxkopfes eine Steinhand (Handfläche unten, Finger nach oben, Daumen rechts).
-export const DRAFT_MAPS = {};
+const HALLS_LAGOON = [[0, 0], [1, 0], [2, 0], [0, 1], [1, 1], [0, 12], [1, 12], [0, 13], [1, 13], [2, 13],
+  ...[17, 18, 19].flatMap((c) => [0, 1, 2, 11, 12, 13].map((r) => [c, r])),
+  ...[6, 7, 8, 9, 10, 11].flatMap((c) => [[c, 6], [c, 7]])];
+// Götterschalen (B-398): lane = Weg des Stegs, tile/size = antippbare Fläche der Figur (Kacheln, nicht bebaubar),
+// from/to = Kacheln, zwischen denen der Steg allein läuft (nur dort wird gespült), aim = Stegkachel unter dem Guss
+const HALLS_BOWLS = [
+  { name: 'Obere Schale', lane: 0, tile: [9, 0], size: [3, 2], from: [3, 6], to: [15, 6], aim: [10, 4], color: '#f2c14e' },
+  { name: 'Untere Schale', lane: 1, tile: [9, 12], size: [3, 2], from: [3, 6], to: [15, 6], aim: [10, 9], color: '#c9562f' },
+];
+export const DRAFT_MAPS = {
+  hallen: {
+    name: 'Versunkene Hallen',
+    waypoints: [[-1, 6], [3, 6], [3, 2], [8, 2], [8, 4], [12, 4], [12, 2], [15, 2], [15, 6], [20, 6]],
+    extraPaths: [[[-1, 6], [3, 6], [3, 11], [8, 11], [8, 9], [12, 9], [12, 11], [15, 11], [15, 6], [20, 6]]],
+    alternateLanes: true, // gemeinsamer Eingang: die Horde teilt sich abwechselnd
+    bowls: HALLS_BOWLS,
+    water: HALLS_LAGOON,
+    obstacles: [
+      ...HALLS_BOWLS.flatMap(({ tile: [c, r], size: [w, h] }) => Array.from({ length: w * h }, (_, i) => [c + (i % w), r + Math.floor(i / w)])),
+      [18, 4], [19, 4], [18, 5], [19, 5], [18, 7], [19, 7], [18, 8], [19, 8], // Tempeltreppe mit Säulen
+    ],
+    obstacleReason: 'Hier stehen die Götterfiguren oder die Tempeltreppe',
+    flagTiles: [],
+    world: 'alte-welt',
+    noNightmare: true,
+    ...Object.fromEntries(['typeHp', 'refillEnemies', 'excludeEnemies', 'bossSwap', 'looks', 'words'].map((k) => [k, MAPS.caravan[k]])),
+    horde: HALLS_HORDE,
+    modifiers: { rewardFactor: 1.4 }, // wie Straße der Riesen
+  },
+};
+// Götterschalen (B-398, ungetestet: Spieltest des Menschen). push = Rückspülweite (Kacheln), bossFactor = Anteil davon bei
+// Bossen, recharge = Ladezeit je Schale (s Spielzeit, nur während einer Welle), duration = Lauf des Schwalls über den Steg (s),
+// carrySpeed = Tempo, mit dem ein erfasster Gegner zurückgetragen wird (Kacheln/s)
+export const BOWL = { push: 4, bossFactor: 0.25, recharge: 35, duration: 1, carrySpeed: 10 };
+// Grauer Bau der Versunkenen Hallen (nur Optik, Platzhalter bis zum Entwurf); tail = Länge des Schwalls in Kacheln
+export const HALLS_GREY = {
+  land: '#e6e6e3', path: '#b9a283', obstacle: '#a78a86', stone: '#c7ad88', ink: '#2b1a10', water: '#4f8fc7', empty: '#7a5f66',
+  text: '#2b1a10', ready: '#f6e7c3', tail: 3, waveWidth: 0.8, stripe: 0.12, stripeAlpha: 0.8, font: 0.36,
+};
 // B-282: Tunnel. warnTime = Sekunden vor dem Austritt, ab denen der Ausgang den Gegner ankündigt (tunnelExitWarnings).
 export const TUNNEL = { warnTime: 0.6 };
 // B-282: grauer Bau der Tunnel (nur Optik): Öffnung (ink) mit Rand inset (Anteil Kachel), Verbindung gestrichelt

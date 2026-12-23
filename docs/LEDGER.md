@@ -2186,3 +2186,9 @@ npm test 1387 grün, e2e nicht gelaufen. Offen: Spieltest, Tokens `giants-*` in 
 - Tests: keine (kein Code)
 - Entscheidungen/Abweichungen: per /grillme mit dem Menschen; Götterschalen sind eine neue Mechanik (Abweichung von akt-3.md "keine neuen Mechaniken"), Design in zwei Varianten
 - Offen: grauer Weg, Freigabe, Werte im Spieltest
+
+## 2026-12-23 · B-398 · Versunkene Hallen, grauer Weg
+- Ergebnis: fertig, Branch agent/hallen-weg (nicht gepusht, nur Testseite über DRAFT_MAPS)
+- Tests: npm test 1398 grün (kein E2E, kein Balancing)
+- Entscheidungen/Abweichungen: Schwall spült nur den eigenen Steg bis zur Gabelung, Flieger nicht; Schalen laden nur während einer Welle (35 s); Hydra über horde.atLeast
+- Offen: Spieltest (Rückspülweite, Ladezeit, Boss-Anteil), Freigabe vor /design
