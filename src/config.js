@@ -1097,8 +1097,8 @@ MAPS.giants = {
   // Besetzung wie auf der Karawanenrast (Akt III), Talos kommt über die Horde dazu
   ...Object.fromEntries(['typeHp', 'refillEnemies', 'excludeEnemies', 'bossSwap', 'looks', 'words'].map((k) => [k, MAPS.caravan[k]])),
   horde: GIANTS_HORDE,
-  // Spieltest des Menschen 23.12.: zu wenig Geld, darum mehr Kopfgeld; Startgold bleibt wie überall
-  modifiers: { rewardFactor: 1.2 },
+  // Spieltest des Menschen 23.12.: zu wenig Geld und etwas zu schwer, darum zweimal mehr Kopfgeld; Startgold bleibt wie überall
+  modifiers: { rewardFactor: 1.4 },
 };
 // Probestrecken zum Spielen: nur die Testseite hängt sie an MAPS (kein Menü, keine Weltkarte, kein Fortschritt). Zurzeit leer:
 // Karawanenrast und Straße der Riesen sind live (MAPS.caravan, MAPS.giants, Orte der Alten Welt).
@@ -1510,7 +1510,7 @@ export const ENEMY_TYPES = {
   // Medusa (Akt III, Spieltest Mensch 23.12.): alle petrifyInterval s versteinert sie bis zu petrifyCount freie Türme
   //   (die nächsten) im Umkreis petrifyRadius (Kacheln) für petrifyDuration s; phase2 wie bei der Nekromantin
   //   (einmal, unverwundbar shieldDuration s).
-  medusa: { name: 'Medusa', hp: 2500, speed: 0.6, reward: 75, leak: 6, radius: 18, color: '#5fae2f', boss: true,
+  medusa: { name: 'Medusa', hp: 2200, speed: 0.6, reward: 75, leak: 6, radius: 18, color: '#5fae2f', boss: true,
     petrifyInterval: 6, petrifyCount: 2, petrifyRadius: 5, petrifyDuration: 4,
     phase2: { at: 0.5, petrifyInterval: 5, shieldDuration: 2 } },
   // Akt III, Sagenwesen der späteren Karten (B-396, Werte ungetestet).

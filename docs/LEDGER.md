@@ -2169,3 +2169,6 @@ npm test 1387 grün, e2e nicht gelaufen. Offen: Spieltest, Tokens `giants-*` in 
 ### 23.12. Karte der Welten: Schein folgt der Küste
 - Der ovale Hover-Schein ragte über die Inseln hinaus; jetzt leuchtet die Küstenlinie (beide Inseln).
 - Geprüft: npm test, e2e voyage/screens, Screenshots mit Zeiger auf beiden Inseln.
+
+### 23.12. Straße der Riesen: mehr Kopfgeld (orchestrator)
+- Spieltest des Menschen: etwas zu schwer. `MAPS.giants` Kopfgeld x1,2 auf x1,4, Startgold und Wellen unverändert. Spieltest offen.
