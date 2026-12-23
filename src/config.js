@@ -1072,7 +1072,7 @@ export const DRAFT_MAPS = {
   // Akt III, Karte 2 (Brief akt-3.md): grauer Kreuzweg. Zwei Eingänge (oben, links), beide Wege laufen zwischen den
   // Füßen einer Riesenstatue gemeinsam (Zeile 6) und trennen sich über Kreuz (Ausgänge unten und rechts).
   giants: {
-    name: 'Straße der Riesen (grau)',
+    name: 'Straße der Riesen',
     waypoints: [[3, -1], [3, 3], [7, 3], [7, 6], [13, 6], [13, 11], [17, 11], [17, 14]],
     extraPaths: [[[-1, 11], [3, 11], [3, 9], [7, 9], [7, 6], [13, 6], [13, 2], [17, 2], [17, 5], [20, 5]]],
     obstacles: [
@@ -1083,8 +1083,15 @@ export const DRAFT_MAPS = {
       [15, 7], [16, 7], [15, 8], [16, 8], // Riesenschild
       [19, 8], [19, 9], [19, 10], [19, 11], // zerbrochenes Schwert
       [8, 12], [9, 12], // Lager der Reisenden
+      [0, 1], [1, 1], [0, 2], [1, 2], // Riesenhand mit Donnerkeil
+      [18, 0], [19, 0], [18, 1], [19, 1], // Riesentreppe mit Säulenstümpfen
+      [4, 12], [5, 12], [4, 13], [5, 13], // Riesenkelch mit Wasser
+      [14, 3], [15, 3], [14, 4], [15, 4], // alter Olivenbaum
     ],
-    obstacleReason: 'Hier liegen die Trümmer der Riesen (Statue, Steinkopf, Säule, Schild, Schwert)',
+    obstacleReason: 'Hier liegen die Trümmer der Riesen oder steht ein alter Olivenbaum (Statue, Steinkopf, Hand, Treppe, Säule, Schild, Schwert, Kelch, Lager)',
+    // gemalte Szene src/scenes/giants-scene.js (Boden, Weg, Bauten, Pfosten an Ein- und Ausgängen), Bewegung
+    // src/painted-giants.js; noFlag: keine Wellenfahne (der Entwurf hat eigene Pfosten, Wellenstart über den Knopf)
+    theme: { painted: { scene: 'giants', noCastle: true, noFlag: true } },
     world: 'alte-welt',
     noNightmare: true,
     // Besetzung wie auf der Karawanenrast (Akt III), Talos kommt über die Horde dazu
@@ -1195,6 +1202,28 @@ export const CARAVAN_MOTION = {
       { n: 220, size: [0.45, 0.9], speed: 40, alpha: 0.5, wobble: 5, color: '#ffe3a8' },
       { n: 110, size: [0.7, 1.3], speed: 75, alpha: 0.6, wobble: 8, color: '#fff0c8' },
       { n: 40, size: [1.0, 1.8], speed: 120, alpha: 0.5, wobble: 10, color: '#f5b565' },
+    ],
+  },
+};
+// Straße der Riesen (Fassung 1, strasse-der-riesen-motion.json): Bewegung über der gemalten Szene (src/painted-giants.js),
+// nur Optik. Rahmen-px, Zeiten in s, Winkel in Grad; Pivot = Figur-px (Ursprung = Fuß).
+export const GIANTS_MOTION = {
+  flackern: { sy: 1.14, sx: 0.9, period: 0.5 },
+  wimpel: { sx: 0.86, skew: 3, period: 1.3, pivot: [0, -22] },
+  glut: { alpha: [0.55, 1], scale: [0.92, 1.08], period: 2.4 }, // Licht im Steinkopf
+  rauch: { dx: -14, dy: -44, scale: [0.5, 1.4], alpha: 0.85, period: 4.2 },
+  funke: { visible: 0.18, scale: [0.7, 1.25], period: 2.6 }, // Blitzfunken am Donnerkeil
+  kreisen: { rx: 34, ry: 12, period: 9, wingSy: 0.6, wingPeriod: 0.8 }, // Vögel
+  wiegen: { deg: 1.4, period: 5 }, // Zypressen
+  // Goldstaub: speed [x, y] px/s, area [x, y, Breite, Höhe]
+  dust: { n: 18, radius: [2, 3], color: '#fff0b0', speed: [-7, 3], life: 9, alpha: 0.75, area: [-340, -10, 1580, 680] },
+  // leises Sandtreiben (Nachtrag Runde 2): wie CARAVAN_MOTION.sand, ohne Sturm; fade [voll bis x, null ab x]
+  sand: {
+    dir: -30, gust: 9, fade: [150, 750],
+    layers: [
+      { n: 100, size: [1.0, 1.6], speed: 22, alpha: 0.48, wobble: 4, color: '#fff0c8' },
+      { n: 56, size: [1.4, 2.2], speed: 40, alpha: 0.55, wobble: 5, color: '#b8692f' },
+      { n: 20, size: [2.0, 2.8], speed: 62, alpha: 0.48, wobble: 7, color: '#e8843d' },
     ],
   },
 };
@@ -2518,6 +2547,8 @@ export const FIGURE_STYLE = {
   sway: 0.05,        // Schwanken beim Laufen (rad)
   tilt: 0.35,        // Anteil der Neigung auf senkrechten Wegstücken (aufrechte Figuren kippen nur leicht)
   bossScale: 1.3,    // Oger-König = Troll x 1,3 mit Krone
+  // Riesen ohne Boss-Merkmal: nur Zeichenmaßstab je Figur (Trefferradius, Leben, Tempo bleiben); Symbole (Gegnerbuch) unberührt
+  drawScale: { talos: 1.5 },
   necroScale: 1.56,  // Nekromantin (B-180): sichtbar höchste Figur, auch an den Konturen über dem Oger-König
   // Lebensbalken (Z.113), nur bei Schaden: Breite = share x Figurbreite (mind. minW), über der Figur
   hp: { back: '#2b1a10', good: '#74d048', mid: '#f2c14e', low: '#e5481f', h: 12, inner: 6, pad: 3, gap: 4, minW: 34, share: 0.71, r: 6 },

@@ -267,7 +267,7 @@ export function buildPaintedScene(state, look = 'normal') {
     // B-282: Wege mit gemeinsamem Eingang (Bergwerk): eine Fahne; Burgen je Ausgang wie bisher (gleicher Ausgang: eine)
     const startKey = `${start.side},${start.x},${start.y}`;
     // B-282: Bergwerk: Bronzegong im oberen Rand statt Fahne, Zwergenfestung statt Burg (painted-mine.js)
-    if (!starts.has(startKey)) scene.flags.push(scene.mine ? scene.mine.gong : pal.gong ? gongFlag(pal.gong) : flagAt(start, (c, r) => ![blocked, obstacles, water, lavaTiles].some((set) => set.has(`${c},${r}`)), pal.flagSide));
+    if (!starts.has(startKey) && !pal.noFlag) scene.flags.push(scene.mine ? scene.mine.gong : pal.gong ? gongFlag(pal.gong) : flagAt(start, (c, r) => ![blocked, obstacles, water, lavaTiles].some((set) => set.has(`${c},${r}`)), pal.flagSide));
     starts.add(startKey);
     // Mehrere Wege mit gemeinsamem Ausgang (Zangenangriff, Zwei Fronten): eine Burg
     const castle = scene.mine ? fortressAt(end) : landmark('castle', CASTLE, P.castleScale, end);

@@ -56,6 +56,7 @@ Werte: gegner-akt3-motion.json (gang, harpyie, sturm, heilen, versteinern, endbo
 - Blickstrahl: nur beim Versteinern, strahl.svg von der Augenmitte zum Turm strecken (Höhe 20 px), flackert; liegt über Gegnern und Turm.
 - Eingefroren/reduced motion: Effekte stehen, Staub aus.
 - Zerberus/Talos: Formen aus der ersten Boss-Fassung, mit 0,66 verkleinert (Kontur x0,81), jetzt normale Gegner: normaler Lebensbalken, kein bossScale, kein boss-Merkmal.
+- Talos ist ein Riese (Mensch 23.12.): auf dem Spielfeld 1,5-fach gezeichnet (`FIGURE_STYLE.drawScale.talos`), nur Optik; Trefferradius, Werte und Symbole (Gegnerbuch) unverändert.
 
 ## Betroffene Dateien
 | Datei | Änderung |

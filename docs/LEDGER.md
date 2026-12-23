@@ -2154,3 +2154,7 @@ Dazu rund ein Viertel weniger Amazonen in ihrer Sonderwelle (Welle 14: 40 → 30
 
 ## 23.12.2026 · B-398 · Straße der Riesen, grauer Weg (orchestrator)
 - `DRAFT_MAPS.giants`, nur /test.html: Kreuzweg (Mensch: neu, mehrere Ein- und Ausgänge): 2 Eingänge, 2 Ausgänge, gemeinsames Stück zwischen den Statuenfüßen. Besetzung Akt III wie Karawanenrast, dazu Talos (Horde ungetestet). Ohne Balancing; npm test grün, kein e2e. Freigabe des Wegs offen.
+
+### 2026-12-23 · Straße der Riesen eingebaut (nur Testseite)
+Gemalte Fassung 1 mit leichtem Sandtreiben, 16 neue Hindernisse (166 Bauplätze), Talos 1,5-fach gezeichnet (nur Optik). Branch `agent/strasse-der-riesen-grau`, kein PR.
+npm test 1387 grün, e2e nicht gelaufen. Offen: Spieltest, Tokens `giants-*` in TOKENS.md, leeres Karten-Feld oben im Testmodus, Fassung 2 für die nächste Karte.

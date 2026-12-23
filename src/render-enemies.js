@@ -4,7 +4,7 @@
 // mit Wippen, Schwanken und Spiegelung. Fußpunkt FIGURE_STYLE.enemyFoot unter der Wegmitte. Lebensbalken nur bei Schaden.
 import { ENEMY_TYPES, ENEMY_STYLE, FIGURE_STYLE as S, TILE, ABILITIES, isBoss, NM_ENEMY_STYLE, NM_STYLE_OF_MAP, MASTER_FX, POISON_FX, AKT3_STYLE, CASTER_BOSSES } from './config.js';
 import { skinKey } from './skins.js';
-import { enemyFigure, shellStage, NECRO_VARIANT_P2 } from './figures.js';
+import { enemyFigure, drawScaleOf, shellStage, NECRO_VARIANT_P2 } from './figures.js';
 import { drawAkt3Boss, drawAkt3Change, drawHarpyShadow, drawShieldRing } from './render-akt3.js';
 import { drawNecroBack, drawNecroSkulls, drawNecroShield, necroGlowOverflow } from './render-necro.js';
 import { drawEliteRing, drawEliteBadge, drawEliteTrait, eliteBadgeSize, eliteGlyph } from './render-elite.js';
@@ -211,7 +211,8 @@ export function drawEnemy(ctx, e, time, path, reduced = false, bossBar = false, 
   const variant = variantOf(e, fig, time, still);
   const style = nm && Object.hasOwn(NM_ENEMY_STYLE, nm) ? nm : null;
   const f = enemyFigure(fig, slowed, variant, style);
-  const k = U * (f.big ? S[f.big] : 1);
+  const big = drawScaleOf(fig, f);
+  const k = U * big;
   const angle = facingFor(path, e.dist);
   const flip = digFlip(e, facingFlip(angle)); // B-213: Totengräber blickt beim Graben zum Hügel
   const up = riseProgress(e, time, reduced); // B-213: ausgegrabene Gegner steigen aus der Grube
@@ -266,7 +267,6 @@ export function drawEnemy(ctx, e, time, path, reduced = false, bossBar = false, 
     ctx.restore();
   }
   if (type === 'wisp' && !slowed) drawWispGlow(ctx, e, time, reduced, lift, rest > 0 ? MASTER_FX.net.wispDim : 1);
-  const big = f.big ? S[f.big] : 1;
   const doses = poisonDoses(e, time);
   drawPoisonRing(ctx, e.x, enemyFootY(e), doses, big); // B-257: Giftdosen als Drittel am Boden
   if (rest > 0) drawNetRing(ctx, e.x, enemyFootY(e), rest, big, type === 'ember');
@@ -325,7 +325,7 @@ export function drawEnemy(ctx, e, time, path, reduced = false, bossBar = false, 
     const top = enemyFootY(e) - (f.h + lift) * k;
     const kind = eliteGlyph(elite);
     if (kind) drawEliteTrait(ctx, e, kind, flip, top, enemyFootY(e), f.w * k, time, still);
-    const size = eliteBadgeSize(f.big ? S[f.big] : 1);
+    const size = eliteBadgeSize(big);
     drawEliteBadge(ctx, e.x + 0.28 * f.w * k, top - ENEMY_STYLE.elite.lift * size, size, elite);
   }
 }
