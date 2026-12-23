@@ -2180,3 +2180,9 @@ npm test 1387 grün, e2e nicht gelaufen. Offen: Spieltest, Tokens `giants-*` in 
 ### 23.12. Straße der Riesen: mehr Sand, leichter Nebel (orchestrator)
 - Körner 176 auf 244 je 900 px, Verlauf reicht bis x 1000 statt 750; 30 Sandnebel-Schwaden (nur Desktop, ohne reduced motion), schwächer als Karawanenrast.
 - Optik-Test in `tests/giants-optik.test.js` auf die neue Sandgrenze angepasst.
+
+## 2026-12-23 · B-398 · Brief Versunkene Hallen (orchestrator)
+- Ergebnis: fertig, Branch agent/brief-versunkene-hallen, nur Doku
+- Tests: keine (kein Code)
+- Entscheidungen/Abweichungen: per /grillme mit dem Menschen; Götterschalen sind eine neue Mechanik (Abweichung von akt-3.md "keine neuen Mechaniken"), Design in zwei Varianten
+- Offen: grauer Weg, Freigabe, Werte im Spieltest
