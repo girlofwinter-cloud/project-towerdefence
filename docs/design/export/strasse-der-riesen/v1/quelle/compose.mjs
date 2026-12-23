@@ -1,7 +1,7 @@
 import fs from 'fs';
 import { createRequire } from 'module';
 const rel = new URL('../../../../../../', import.meta.url).pathname; // Repo-Wurzel vom Ablageort docs/design/export/strasse-der-riesen/v1/quelle
-export const REPO = process.env.REPO || (fs.existsSync(rel + 'src/svg-figure.js') ? rel : '/Users/yuki/project-towerdefence/');
+export const REPO = process.env.REPO || (fs.existsSync(rel + 'src/svg-figure.js') ? rel : process.cwd() + '/');
 export const { chromium } = await import('../../../../../../node_modules/playwright/index.mjs');
 export const D = new URL('../', import.meta.url).pathname;
 export const inner = (f) => fs.readFileSync(f, 'utf8').replace(/^<svg[^>]*>\n?/, '').replace(/<\/svg>\s*$/, '');
