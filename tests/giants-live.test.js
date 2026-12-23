@@ -2,12 +2,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { MAPS, MAX_WAVES, OLD_WORLD_ISLAND, OLD_WORLD_ROUTE, SOUND, waveFor } from '../src/config.js';
+import { MAPS, MAX_WAVES, START_GOLD, OLD_WORLD_ISLAND, OLD_WORLD_ROUTE, SOUND, waveFor } from '../src/config.js';
 import { isMapPlayable, sanitizeProgress, routeOfMap, siteAfterResult, nightmareRoute, MAP_ORDER } from '../src/progress.js';
 import { oldWorldSites } from '../src/worlds-view.js';
 import { worldView } from '../src/world-view.js';
 import { MAP_INFO } from '../src/screens.js';
-import { createGame } from '../src/game.js';
+import { createGame, mapModifiers } from '../src/game.js';
 import { openTalk, talkLine } from '../src/alva-talk.js';
 import { beforeStory } from '../src/story-talk.js';
 import { ENEMY_TEXTS } from '../src/texts.js';
@@ -51,4 +51,10 @@ test('Alva erklärt Talos beim ersten Auftritt, auch fürs Gegnerbuch', () => {
   const talk = openTalk(state, progress);
   assert.deepEqual(talk.pages, ['talos']);
   assert.equal(talkLine(talk, 'giants').text, ENEMY_TEXTS.talos);
+});
+
+test('Straße der Riesen: eigenes Startgold und mehr Gold je Gegner', () => {
+  assert.equal(createGame({ mapId: 'giants' }).gold, MAPS.giants.startGold);
+  assert.equal(mapModifiers('giants').rewardFactor, MAPS.giants.modifiers.rewardFactor);
+  assert.equal(createGame({ mapId: 'caravan' }).gold, START_GOLD);
 });

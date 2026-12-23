@@ -21,7 +21,7 @@ const mapTypeHp = (mapId, type) => MAPS[mapId]?.typeHp?.[type] ?? 1;
 // Map-Modifikatoren mit Standardwerten (1 = unverändert); unbekannte Karte = Standardkarte.
 export function mapModifiers(mapId) {
   const m = (Object.hasOwn(MAPS, mapId) ? MAPS[mapId] : MAPS[DEFAULT_MAP_ID]).modifiers || {};
-  return { enemySpeed: m.enemySpeed ?? 1, towerDamage: { ...(m.towerDamage || {}) }, slowStrength: m.slowStrength ?? 1, enemyHp: m.enemyHp ?? 1 };
+  return { enemySpeed: m.enemySpeed ?? 1, towerDamage: { ...(m.towerDamage || {}) }, slowStrength: m.slowStrength ?? 1, enemyHp: m.enemyHp ?? 1, ...(m.rewardFactor ? { rewardFactor: m.rewardFactor } : {}) };
 }
 
 // B-182: Spielmodi. 'nightmare' ergänzt die Karten-Modifikatoren um die NIGHTMARE-Werte (config.js);
@@ -93,7 +93,7 @@ export function createGame({ mapId, mode, seed, curse: cursed, ...overrides } = 
     mode: nightmare ? 'nightmare' : 'normal', // B-182
     curse, // B-394: null oder Id in CURSES
     modifiers: curse ? curseModifiers(curse, modifiers) : modifiers,
-    gold: surcharge ? Math.round(START_GOLD * NIGHTMARE.goldFactor) : START_GOLD,
+    gold: surcharge ? Math.round(START_GOLD * NIGHTMARE.goldFactor) : MAPS[id].startGold ?? START_GOLD,
     lives: curse ? CURSES[curse].lives : surcharge ? NIGHTMARE.lives : START_LIVES,
     wave: 0,
     waveActive: false,

@@ -1097,6 +1097,9 @@ MAPS.giants = {
   // Besetzung wie auf der Karawanenrast (Akt III), Talos kommt über die Horde dazu
   ...Object.fromEntries(['typeHp', 'refillEnemies', 'excludeEnemies', 'bossSwap', 'looks', 'words'].map((k) => [k, MAPS.caravan[k]])),
   horde: GIANTS_HORDE,
+  // Spieltest des Menschen 23.12.: zwei Fronten, 150 Startgold reichten nicht (Werte weiter im Test)
+  startGold: 250,
+  modifiers: { rewardFactor: 1.2 },
 };
 // Probestrecken zum Spielen: nur die Testseite hängt sie an MAPS (kein Menü, keine Weltkarte, kein Fortschritt). Zurzeit leer:
 // Karawanenrast und Straße der Riesen sind live (MAPS.caravan, MAPS.giants, Orte der Alten Welt).
