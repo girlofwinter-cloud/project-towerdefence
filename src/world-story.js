@@ -1,7 +1,7 @@
 // Story-Texte der Weltkarte (B-311a, Mensch-Freigabe 12.12.2026). Nur Daten, keine Logik.
 // Rote Linie Akt 1: Die Horde der Roten Krähen stiehlt am Glutfels das Glutsiegel und trägt es bis zu den
 // Pirateninseln; dort zerbricht die Nekromantin das Siegel, der Fluch erwacht (Wende zu Akt 2).
-// Schlüssel = Karten-IDs aus MAPS. before: vor dem ersten Start, after: nach dem ersten Sieg; je Tafel höchstens 3 Sätze.
+// Schlüssel = Karten-IDs aus MAPS. before/after ist ein Text oder eine Liste von Tafeln (siehe storyTiles). before: vor dem ersten Start, after: nach dem ersten Sieg; je Tafel höchstens 3 Sätze.
 // Specials (Weihnachtsdorf, Grand-Prix-Insel) liegen abseits der Route und haben eine eigene, abgeschlossene Geschichte.
 // voices: wer eine Tafel spricht, wenn nicht Alva (mood = Ausdruck des Sprechers); Sprecher siehe SPEAKERS.
 // Neue Orte bekommen hier einen eigenen Eintrag (Nebenweg oder Special), Akt 1 und die Wende bleiben unverändert.
@@ -39,6 +39,10 @@ export const SPEAKERS = {
   // B-332: Endboss, wahre Gestalt der Nekromantin
   kastellanin: { name: 'Nachtkastellanin', figures: { bedrohlich: 'assets/sprecher/nachtkastellanin.svg' } },
   hermion: { name: 'Hermion', figures: { froh: 'assets/sprecher/hermion-froh.webp' } }, // Akt III: Bote der Götter
+  pyrrheus: { name: 'Pyrrheus', figures: { froh: 'assets/sprecher/pyrrheus-froh.webp' } },
+  brontar: { name: 'Brontar', figures: { ernst: 'assets/sprecher/brontar-ernst.webp' } },
+  chionea: { name: 'Chionea', figures: { ruhig: 'assets/sprecher/chionea-ruhig.webp' } },
+  anemor: { name: 'Anemor', figures: { froh: 'assets/sprecher/anemor-froh.webp' } },
   laterne: { name: 'Alvas Laterne', figures: { verlassen: 'assets/sprecher/alva-laterne.svg' } }, // B-332: spricht in Akt II mit Alvas Stimme
   bauer: { name: 'Bauer', figures: figures('sprecher/bauer', ['froh']) },
   zwergenmeister: { name: 'Zwergenmeister', figures: figures('sprecher/zwergenmeister', ['herzlich']) },
@@ -85,21 +89,38 @@ export const WORLD_STORY = {
     after: 'Es wird weitergetanzt, und der größte Kürbis gehört dir! Die anderen sind Richtung Berge gelaufen. Zur Zwergenmine, wenn du mich fragst.',
     voices: { after: { speaker: 'bauer' } },
   },
-  // B-387: Akt III, erster Ort der Alten Welt (Alva hört das Klopfen, Brief akt-3.md)
+  // Akt III: je Zeitpunkt eine Liste von Tafeln, wörtlich aus docs/design/briefs/akt-3-story.md.
+  // Runenhain, Orakel und Götterberg (samt Götterlicht) kommen mit ihren Karten.
   caravan: {
-    before: 'Willkommen in der Alten Welt, ich bin Hermion, der Bote der Götter. Hier rastet die Karawane im Schatten eines Riesenfingers. Die Götter wollen dich prüfen, also halte stand, bis die Wagen ziehen!',
-    after: 'Die Karawane ist sicher, und die Runen auf der Steinhand glimmen. Die erste Prüfung ist bestanden. Das Klopfen kommt von weiter oben, vom Götterberg.',
-    voices: { before: { speaker: 'hermion', mood: 'froh' }, after: { mood: 'olivenhain-nachdenklich' } },
+    before: [
+      { speaker: 'hermion', mood: 'froh', text: 'Willkommen in der Alten Welt, ich bin Hermion, Bote der Götter. Fünf von ihnen wollen dich prüfen. Warum gerade jetzt, das … darf ich nicht sagen.' },
+      { speaker: 'pyrrheus', mood: 'froh', text: 'Genug geschwatzt! Ich schicke meine Stiere und den Zyklopen. Und falls das nicht reicht, kennt Medusa noch ein paar ganz stille Spiele.' },
+    ],
+    after: [
+      { speaker: 'pyrrheus', mood: 'froh', text: 'Ha! Brontar, hast du das gesehen? Das ist jemand, der ein Tor halten kann!' },
+      { speaker: 'brontar', mood: 'ernst', text: 'Schweig, Schmied. Noch eine Silbe, und du hämmerst ein Jahr lang ohne Feuer.' },
+      { speaker: 'alva', mood: 'olivenhain-nachdenklich', text: 'Ein Tor halten, welches Tor? Und hast du das gehört, tief unter uns: Bumm, bumm.' },
+    ],
   },
   giants: {
-    before: 'Schau nur, die Straße führt zwischen den Füßen eines Riesen hindurch! Hörst du das Donnern? Brontar prüft dich, und er schickt Talos, seinen Riesen aus Erz.',
-    after: 'Talos ruht, und das Donnern klingt fast wie ein Lachen. Ich glaube, Brontar ist zufrieden mit uns. Schau, der Weg führt weiter zum Wasser.',
-    voices: { before: { speaker: 'hermion', mood: 'froh' }, after: { mood: 'olivenhain-jubelnd' } },
+    before: [
+      { speaker: 'brontar', mood: 'ernst', text: 'Du stellst keine Fragen, du bestehst oder du gehst. Talos hat noch jeden heimgeschickt, der zu neugierig war.' },
+      { speaker: 'anemor', mood: 'froh', text: 'Keine Sorge, er knurrt immer so. Meistens, wenn er Angst hat.' },
+    ],
+    after: [
+      { speaker: 'brontar', mood: 'ernst', text: 'Nimm meinen Blitz, du hast ihn verdient. Das Beben? Donner, nur Donner.' },
+      { speaker: 'alva', mood: 'olivenhain-besorgt', text: 'Am Himmel ist keine einzige Wolke. Und der Riesenkopf dort hat eben erst einen Riss bekommen.' },
+    ],
   },
   hallen: {
-    before: 'Unter dem Wasser liegen die Hallen der Götter, und Chionea wacht darüber. Zwei Wächter halten ihre Schalen: Tippe sie an, wenn die Horde auf dem Steg ist. Und hüte dich vor der Hydra!',
-    after: 'Die Lagune ist wieder still, doch schau ins Wasser. Im Spiegelbild stehen sechs Throne, oben stehen nur fünf. Hermion, wer saß auf dem sechsten?',
-    voices: { before: { speaker: 'hermion', mood: 'froh' }, after: { mood: 'olivenhain-nachdenklich' } },
+    before: [
+      { speaker: 'chionea', mood: 'ruhig', text: 'Meine Wächter leihen dir ihre Schalen, tippe sie an, wenn die Horde auf dem Steg ist. Besiege die Hydra und geh. Sieh nicht ins Wasser.' },
+    ],
+    after: [
+      { speaker: 'alva', mood: 'olivenhain-staunend', text: 'Ich habe doch hingesehen! Im Spiegelbild stehen sechs Throne, oben nur fünf. Chionea, wer saß auf dem sechsten?' },
+      { speaker: 'chionea', mood: 'ruhig', text: 'Jemand, vor dem ich eigenhändig den Riegel vorgeschoben habe. Frag nie wieder.' },
+      { speaker: 'hermion', mood: 'froh', text: 'Ich habe geschworen zu schweigen. Aber seine Briefe habe ich alle aufgehoben. Tausend Jahre lang, und keinen hat jemand geöffnet.' },
+    ],
   },
   mine: {
     before: 'Willkommen im Berg, hier gibt es Erz und hartes Brot! Die Halunken wollen unser Sprengpulver. Halt mit uns die Tore!',
@@ -130,6 +151,13 @@ export const WORLD_STORY = {
     after: 'Die Zielflagge fällt, und die Tribünen toben. Dann verschwindet die Insel wieder im Dunst, bis zum nächsten Rennen.',
   },
 };
+
+// Tafeln eines Zeitpunkts in Akt I und III: ein einzelner Text (mit voices) oder schon eine Liste.
+export function storyTiles(id, moment) {
+  const entry = WORLD_STORY[id];
+  const content = entry?.[moment];
+  return Array.isArray(content) ? content : [{ speaker: 'alva', ...entry?.voices?.[moment], text: content }];
+}
 
 // B-332: Akt II (Albtraum), Texte wörtlich aus docs/design/briefs/akt-2-story.md. Je Zeitpunkt eine Liste von Tafeln,
 // nacheinander gezeigt. before: vor dem ersten Albtraum-Start, after: nach dem ersten Albtraum-Sieg.

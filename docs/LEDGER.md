@@ -2210,3 +2210,8 @@ npm test 1387 grün, e2e nicht gelaufen. Offen: Spieltest, Tokens `giants-*` in 
 - Tests: npm test 1406, test:e2e 240 grün; Leben je Spiel 100,1 % der Straße der Riesen (gerechnet, kein Spieltest)
 - Abweichungen: Testtabellen um hallen erweitert (Hindernisse, Wellen-Schwerpunkte, Orte, Ziel-Ausnahme Tempeltreppe)
 - Offen: Ja des Menschen zu den neuen Wellen, dann Merge; Spieltest
+
+## 2026-12-23 · B-398 Götter-Dialoge Akt III
+- Karawanenrast, Straße der Riesen, Versunkene Hallen: neue Tafeln mit Hermion, Pyrrheus, Brontar, Chionea, Anemor (Mensch); vier Porträts als webp.
+- Story je Zeitpunkt jetzt auch als Tafelliste (storyTiles). Tests an die neue Form angepasst; erster Sprecher bei Riesen/Hallen ist nun Brontar/Chionea, keine Prüfung entfernt.
+- Offen: Texte für Runenhain, Orakel, Götterberg samt Götterlicht im Brief akt-3-story.md, Einbau mit den Karten.
