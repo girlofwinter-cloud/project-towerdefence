@@ -1,7 +1,7 @@
 // B-311d: Story-Tafeln der Weltkarte, erzählt von Alva und anderen Stimmen (reine Logik, kein DOM). Automatisch je Ort einmal vor dem ersten
 // Start und nach dem ersten Sieg; "Geschichte lesen" zeigt beides jederzeit wieder. Texte: world-story.js.
 import { ALVA } from './config.js';
-import { SPEAKERS, WORLD_STORY, WORLD_STORY_ACT2, WORLD_TURN, NO_FIGURE, usesOlivenhain } from './world-story.js';
+import { SPEAKERS, storyTiles, WORLD_STORY_ACT2, WORLD_TURN, NO_FIGURE, usesOlivenhain } from './world-story.js';
 import { mapProgress, nightmareProgress, hasNightmareWin, storySeen, storyDueSite, siteAfterResult, actTwoTurnPending } from './progress.js';
 
 // Satzweise auf Seiten, die in die Sprachbox passen (ein zu langer Satz bekommt seine eigene Seite)
@@ -16,11 +16,10 @@ export function storyPages(text, max = ALVA.story.pageMax) {
   return pages;
 }
 
-// Tafeln eines Zeitpunkts: Akt I ein Text je Ort, Akt II (B-332) eine Liste
+// Tafeln eines Zeitpunkts: Akt I und III aus WORLD_STORY, Akt II (B-332) eigene Liste
 function tiles(id, moment, act) {
   if (act === 2) return WORLD_STORY_ACT2[id]?.[moment] ?? [];
-  const entry = WORLD_STORY[id];
-  return [{ speaker: 'alva', ...entry?.voices?.[moment], text: entry?.[moment] }];
+  return storyTiles(id, moment);
 }
 // Seiten samt Sprecher je Seite (Standard Alva)
 function board(id, moment, act) {

@@ -3,13 +3,13 @@ import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import { storyPages, beforeStory, dueStory, readStory, nextStoryPage, storyLine, speakerView } from '../src/story-talk.js';
 import { emptyProgress, sanitizeProgress, markStoryDue, markStorySeen } from '../src/progress.js';
-import { SPEAKERS, WORLD_STORY, WORLD_TURN } from '../src/world-story.js';
+import { SPEAKERS, WORLD_STORY, WORLD_TURN, storyTiles } from '../src/world-story.js';
 import { ALVA } from '../src/config.js';
 import { cardView } from '../src/world-view.js';
 
 test('B-311d: jeder Text passt satzweise auf Seiten, nichts geht verloren', () => {
-  for (const [id, texts] of Object.entries(WORLD_STORY)) {
-    for (const text of [texts.before, texts.after]) {
+  for (const id of Object.keys(WORLD_STORY)) {
+    for (const { text } of ['before', 'after'].flatMap((m) => storyTiles(id, m))) {
       const pages = storyPages(text);
       assert.equal(pages.join(' '), text, id);
       for (const page of pages) assert.ok(page.length <= ALVA.story.pageMax, `${id}: ${page.length}`);
@@ -55,8 +55,9 @@ test('Story-Stimmen: jede Tafel hat genau einen Sprecher, die Verteilung stimmt,
       const p = emptyProgress();
       markStoryDue(p, id);
       const real = moment === 'before' ? beforeStory(emptyProgress(), id) : dueStory(p);
-      assert.deepEqual(real.pages, storyPages(WORLD_STORY[id][moment]));
-      assert.equal(new Set(speakersOf(real)).size, 1, `${id} ${moment}`);
+      const tiles = storyTiles(id, moment);
+      assert.deepEqual(real.pages, tiles.flatMap((t) => storyPages(t.text)));
+      assert.deepEqual(speakersOf(real), tiles.flatMap((t) => storyPages(t.text).map(() => t.speaker)), `${id} ${moment}`);
       const line = storyLine(real);
       const { name, src } = speakerView(line.speaker, line.mood);
       assert.equal(name, SPEAKERS[line.speaker].name);
@@ -81,8 +82,10 @@ test('Story-Stimmen: Ausdruck je Anlass', () => {
 test('Karawanenrast: Alva trägt Olivenhain und wechselt beim Nachlesen den Ausdruck', () => {
   const progress = sanitizeProgress({ maps: { caravan: { bestWave: 20, stars: 1 } } });
   const talk = readStory(progress, 'caravan');
-  const firstAfter = storyPages(WORLD_STORY.caravan.before).length;
-  // Die Anfangs-Tafel spricht seit Akt III Hermion, die Tafel danach Alva
+  // Die erste Tafel spricht Hermion; Alva kommt nach dem Sieg nach den Göttern
+  const pagesOf = (tiles) => tiles.flatMap((t) => storyPages(t.text)).length;
+  const after = storyTiles('caravan', 'after');
+  const firstAfter = pagesOf(storyTiles('caravan', 'before')) + pagesOf(after.slice(0, after.findIndex((t) => t.speaker === 'alva')));
   const hermion = storyLine({ ...talk, page: 0 });
   assert.equal(hermion.speaker, 'hermion');
   assert.deepEqual(speakerView(hermion.speaker, hermion.mood), { name: 'Hermion', src: 'assets/sprecher/hermion-froh.webp' });

@@ -2,7 +2,7 @@
 // Maße aus WORLD_VIEW (config.js), Bauvorlage docs/design/elemente/Start-Weltkarte.md.
 import { WORLD_ROUTE, WORLD_FREE, WORLD_VIEW, WORLD_INSEL, SITE_STATES, CONTINUE_LABEL, MAPS, MAX_WAVES, maxWavesFor } from './config.js';
 import { mapProgress, isSiteOpen, nextSite, routeWins, isMapWon, canEnterActTwo, isNightmareUnlocked, nightmareRoute, nextNightmareSite, hasNightmareWin, nightmareProgress, NIGHTMARE_MAP_ORDER, hasPlayed, hasPlayedAny } from './progress.js';
-import { WORLD_STORY } from './world-story.js';
+import { storyTiles } from './world-story.js';
 import { speakerView } from './story-talk.js';
 
 // Untertitel der Ort-Tafel (UI-Text)
@@ -15,8 +15,9 @@ const wonWord = (won) => (won ? 'geschafft' : 'noch nicht geschafft');
 const firstSentence = (text) => String(text ?? '').match(/^.*?[.!?](?=\s|$)/)?.[0] ?? '';
 // Vorschau der Ort-Tafel: erster Satz mit dem Namen der Stimme davor
 const teaser = (id) => {
-  const sentence = firstSentence(WORLD_STORY[id]?.before);
-  return sentence && `${speakerView(WORLD_STORY[id].voices?.before?.speaker).name}: ${sentence}`;
+  const [first] = storyTiles(id, 'before');
+  const sentence = firstSentence(first.text);
+  return sentence && `${speakerView(first.speaker).name}: ${sentence}`;
 };
 
 // Alle Orte mit Zustand: status 'done' | 'open' | 'locked' (Hauptweg), 'event', 'bonus' | 'locked' (Special).

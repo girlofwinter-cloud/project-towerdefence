@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { MAPS } from '../src/config.js';
-import { WORLD_STORY, WORLD_TURN } from '../src/world-story.js';
+import { WORLD_STORY, WORLD_TURN, storyTiles } from '../src/world-story.js';
 
 const sentences = (s) => s.split(/(?<=[.!?])\s+/).filter(Boolean).length;
 const PLAY_MAPS = Object.keys(MAPS);
@@ -20,6 +20,6 @@ test('Story gibt es nur zu Karten, die es gibt', () => {
 });
 
 test('jede Tafel hat höchstens 3 Sätze', () => {
-  const texts = [WORLD_TURN.text, ...Object.values(WORLD_STORY).flatMap((s) => [s.before, s.after])];
+  const texts = [WORLD_TURN.text, ...Object.keys(WORLD_STORY).flatMap((id) => ['before', 'after'].flatMap((m) => storyTiles(id, m).map((t) => t.text)))];
   for (const t of texts) assert.ok(sentences(t) <= 3, `zu lang: ${t}`);
 });
