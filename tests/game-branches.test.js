@@ -219,13 +219,14 @@ describe('Laser (Scharfschütze Pfad B)', () => {
   const world = (...es) => ({ time: 0, towers: [{ id: 1, x: 0, y: 0 }], enemies: es, effects: [], kills: 0, gold: 0 });
   const shot = { towerId: 1, damage: 100, towerType: 'sniper' };
 
-  test('trifft alle Gegner in der Linie, vor und hinter dem Ziel, mit vollem Schaden', () => {
+  test('trifft alle Gegner in der Linie, vor und hinter dem Ziel, jeder weitere 20 % schwächer', () => {
     const first = enemy(1, 100, 0), before = enemy(2, 60, 0), a = enemy(3, 140, 0), b = enemy(4, 180, 0), c = enemy(5, 220, 0), d = enemy(6, 260, 0);
     const w = world(first, before, a, b, c, d);
     pierceLine(w, shot, first, m);
     assert.equal(first.hp, 1000, 'Ziel selbst trifft der normale Schuss');
-    for (const e of [before, a, b, c, d]) assert.equal(e.hp, 1000 - 100 * m.pierceShare);
-    assert.equal(m.pierceShare, 1);
+    // Reihenfolge ab Turm, das Ziel zählt nicht mit: 0,8 / 0,64 / 0,512 ...
+    [before, a, b, c, d].forEach((e, i) => assert.ok(Math.abs(1000 - e.hp - 100 * 0.8 ** (i + 1)) < 1e-6, `${i}`));
+    assert.deepEqual([m.pierceShare, m.pierceFalloff], [1, 0.8]);
     const fx = w.effects[0];
     assert.equal(fx.hits.length, 6);
     assert.ok(Math.abs(Math.hypot(fx.endX, fx.endY) - m.pierceLength * T) < 1e-6, 'Strahl läuft bis ans Linienende');
@@ -235,7 +236,7 @@ describe('Laser (Scharfschütze Pfad B)', () => {
     const side = enemy(2, 120, m.pierceWidth * T + 5), far = enemy(3, m.pierceLength * T + 10, 0), behind = enemy(4, -50, 0), edge = enemy(5, 150, m.pierceWidth * T - 2);
     pierceLine(world(first, side, far, behind, edge), shot, first, m);
     assert.deepEqual([side.hp, far.hp, behind.hp], [1000, 1000, 1000]);
-    assert.equal(edge.hp, 900, 'innerhalb der Breite getroffen');
+    assert.equal(edge.hp, 920, 'innerhalb der Breite getroffen');
   });
 });
 

@@ -1540,7 +1540,7 @@ function dodges(state, target, p) {
 const isDodger = (e) => !!ENEMY_TYPES[e.type]?.dodgeEvery;
 
 // B-362 Laser (Scharfschütze Pfad B): trifft ALLE Gegner in der Schusslinie Turm -> Ziel, vor und hinter dem Ziel
-// (gemessen ab Turm bis pierceLength, Breite pierceWidth in Kacheln, höchstens pierce Treffer inkl. Ziel), jeder mit pierceShare des Schadens
+// (gemessen ab Turm bis pierceLength, Breite pierceWidth in Kacheln, höchstens pierce Treffer inkl. Ziel), der i-te weitere (ab Turm) mit pierceShare * pierceFalloff^i des Schadens
 // (ohne Ausweichen der Irrlichter). Das Ziel selbst trifft der normale Schuss.
 export function pierceLine(state, p, target, m) {
   const tower = state.towers.find((t) => t.id === p.towerId);
@@ -1557,7 +1557,7 @@ export function pierceLine(state, p, target, m) {
   }
   found.sort((a, b) => a.along - b.along);
   const hits = found.slice(0, m.pierce - 1);
-  for (const { e } of hits) damage(state, e, { ...p, damage: p.damage * m.pierceShare }, true);
+  hits.forEach(({ e }, i) => damage(state, e, { ...p, damage: p.damage * m.pierceShare * m.pierceFalloff ** (i + 1) }, true));
   // B-362: Laserlinie vom Turm bis ans Linienende, Ringe je getroffenem Gegner (nur Darstellung)
   const endX = tower.x + ux * m.pierceLength * TILE, endY = tower.y + uy * m.pierceLength * TILE;
   const pl = MASTER_FX.branch.hit.pierce.life;
