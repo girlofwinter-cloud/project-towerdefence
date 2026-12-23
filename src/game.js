@@ -987,9 +987,9 @@ export function poisonStep(state, dt) {
     if (!(e.poisonStacks > 0)) continue;
     const span = Math.min(state.time, e.poisonUntil) - (state.time - dt);
     if (span > 0 && e.hp > 0) {
-      // B-362 Giftmeister: Prozent-Gift = Anteil der max. HP je Sekunde und Dosis (Boss nur bossPctFactor, je Gegner höchstens maxTickShare je Sekunde)
+      // B-362 Giftmeister: Prozent-Gift = Anteil der max. HP je Sekunde und Dosis (Boss nur bossPctFactor, Deckel je Sekunde maxTickShare, Boss bossMaxTickShare)
       let perSec = (e.poisonDps || 0) * e.poisonStacks;
-      if (e.poisonPct) perSec += Math.min(e.maxHp * e.poisonPct * e.poisonStacks * (isBoss(e) ? e.poisonBossFactor : 1), e.maxHp * e.poisonMaxShare);
+      if (e.poisonPct) perSec += Math.min(e.maxHp * e.poisonPct * e.poisonStacks * (isBoss(e) ? e.poisonBossFactor : 1), e.maxHp * (isBoss(e) ? e.poisonBossMaxShare ?? e.poisonMaxShare : e.poisonMaxShare));
       damage(state, e, { damage: perSec * span, dot: true });
       hit = true;
       // B-362: Wer am Gift stirbt, gibt einen Teil der Dosen an Gegner im Umkreis weiter (Giftmeister)
@@ -1009,7 +1009,7 @@ function spreadPoison(state, from) {
     e.poisonStacks = Math.min(from.poisonCap, Math.max(active ? e.poisonStacks : 0, give));
     e.poisonDps = Math.max(active ? e.poisonDps || 0 : 0, from.poisonDps || 0);
     e.poisonPct = Math.max(active ? e.poisonPct || 0 : 0, from.poisonPct || 0);
-    e.poisonBossFactor = from.poisonBossFactor; e.poisonMaxShare = from.poisonMaxShare;
+    e.poisonBossFactor = from.poisonBossFactor; e.poisonMaxShare = from.poisonMaxShare; e.poisonBossMaxShare = from.poisonBossMaxShare;
     e.poisonSpread = from.poisonSpread; e.poisonSpreadShare = from.poisonSpreadShare; e.poisonCap = from.poisonCap;
     e.poisonUntil = Math.max(active ? e.poisonUntil : 0, from.poisonUntil);
   }
@@ -1392,6 +1392,7 @@ function addPoison(state, e, poison) {
   e.poisonPct = active ? Math.max(e.poisonPct || 0, poison.pct || 0) : (poison.pct || 0);
   e.poisonBossFactor = poison.bossPctFactor ?? 1;
   e.poisonMaxShare = poison.maxTickShare ?? 1;
+  e.poisonBossMaxShare = poison.bossMaxTickShare ?? e.poisonMaxShare;
   e.poisonUntil = state.time + poison.duration;
   e.poisonSpread = poison.spreadOnDeath ? poison.splash : 0; e.poisonSpreadShare = poison.spreadOnDeath || 0; // B-362: Weitergabe beim Tod
   e.poisonCap = poison.maxStacks; // B-362: nur Darstellung (Dosenpunkte bis 5 bei Pfad B)
@@ -1430,6 +1431,7 @@ function shoot(state, tower, stats, target, factor) {
       pct: sp.poison.pctPerSec ? sp.poison.pctPerSec[tower.level - 1] * (state.modifiers?.towerDamage?.[tower.type] ?? 1) : 0, // B-362 Prozent-Gift
       bossPctFactor: sp.poison.bossPctFactor,
       maxTickShare: sp.poison.maxTickShare,
+      bossMaxTickShare: sp.poison.bossMaxTickShare,
       duration: sp.poison.duration,
       maxStacks: sp.poison.maxStacks,
       spreadOnDeath: sp.poison.spreadOnDeath || 0,

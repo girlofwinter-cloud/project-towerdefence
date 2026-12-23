@@ -159,7 +159,7 @@ describe('Prozent-Gift (Giftmeister)', () => {
   const run = (type, stacks, seconds) => {
     const s = createGame({ mapId: 'meadow' });
     const e = mk(type, 100000); s.enemies = [e];
-    e.poisonStacks = stacks; e.poisonPct = P.pctPerSec[2]; e.poisonBossFactor = P.bossPctFactor; e.poisonMaxShare = P.maxTickShare;
+    e.poisonStacks = stacks; e.poisonPct = P.pctPerSec[2]; e.poisonBossFactor = P.bossPctFactor; e.poisonMaxShare = P.maxTickShare; e.poisonBossMaxShare = P.bossMaxTickShare;
     e.poisonUntil = s.time + P.duration;
     for (let i = 0; i < seconds * 10; i++) { s.time += 0.1; stepPoison(s, 0.1); }
     return 1 - e.hp / e.maxHp;
@@ -171,6 +171,19 @@ describe('Prozent-Gift (Giftmeister)', () => {
   test('Bossdeckel und Höchstanteil je Sekunde', () => {
     assert.ok(Math.abs(run('boss', 2, 1) - 2 * P.pctPerSec[2] * P.bossPctFactor) < 1e-6);
     assert.ok(Math.abs(run('grunt', 8, 1) - Math.min(8 * P.pctPerSec[2], P.maxTickShare)) < 1e-6);
+    assert.ok(Math.abs(run('boss', 80, 1) - P.bossMaxTickShare) < 1e-6);
+    assert.deepEqual([P.maxTickShare, P.bossMaxTickShare], [0.02, 0.01]);
+  });
+  test('Weitergabe beim Tod nimmt beide Deckel mit', () => {
+    const s = createGame({ mapId: 'meadow' });
+    const dying = mk('grunt', 100), boss = { ...mk('boss', 100000), id: 2 };
+    s.enemies = [dying, boss];
+    Object.assign(dying, { hp: 0.001, poisonStacks: 6, poisonPct: 0.5, poisonBossFactor: 1, poisonMaxShare: P.maxTickShare, poisonBossMaxShare: P.bossMaxTickShare,
+      poisonUntil: s.time + 6, poisonSpread: 50, poisonSpreadShare: 1, poisonCap: 6 });
+    s.time += 0.1;
+    stepPoison(s, 0.1);
+    assert.equal(boss.poisonBossMaxShare, P.bossMaxTickShare);
+    assert.equal(boss.poisonMaxShare, P.maxTickShare);
   });
 });
 
