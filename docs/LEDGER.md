@@ -2141,3 +2141,8 @@ Test verlangt für jede neue Karte eigene Folge und Resistenzen. Werte ungeteste
 ## 23.12. Karawanenrast: Amazonen schwächer (orchestrator)
 Mensch: Amazonen zu stark. Leben 2,5-fach → 1,8-fach (225 → 162 Basis), Schild und Resistenzen unverändert.
 Dazu rund ein Viertel weniger Amazonen in ihrer Sonderwelle (Welle 14: 40 → 30), dafür Golems, Zentauren und Hopliten. Testwert entsprechend angepasst (vom Menschen gewählt). Spieltest offen.
+
+## 2026-12-23 Home-Musik als Reihenfolge
+- Home spielt The Bard's Tale, Harvest Season, Exploration nacheinander (auch nach Akt II; die Insel Alte Welt behält Akt-III-Musik).
+- 20-MB-Grenze bleibt (Mensch): die drei Titel sind HE-AAC 40 kbit/s; frei sind noch rund 0,3 MB.
+- tests/screens.test.js: menuView erwartet nach Akt II jetzt die normale Menümusik (gewollte Änderung).
