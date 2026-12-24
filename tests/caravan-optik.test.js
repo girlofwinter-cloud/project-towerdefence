@@ -57,7 +57,7 @@ test('B-387 Sandsturm: ruhig vor dem Start, Höhepunkt in der Mitte, kehrt jede 
   assert.ok(Math.abs(stormLevel(S.start + S.length / 2 + S.period) - 1) < 1e-9);
   for (let t = 0; t < 120; t += 0.7) assert.ok(stormLevel(t) >= 0 && stormLevel(t) <= 1);
   const m = mockCtx();
-  drawCaravanMotion(m.ctx, S.start + S.length / 2, false, false);
+  drawCaravanMotion(m.ctx, S.start + S.length / 2, false);
   assert.equal(m.depth, 0);
   assert.ok(m.counts.stroke > 0 && m.counts.fillRect > 0, 'Sturm zeichnet Schweife und Schleier');
 });
@@ -71,18 +71,18 @@ test('B-387 Aufklaren: nach dem Sturm, Dunst dünn auf Höhepunkt, sonst unverä
   for (let t = 0; t < 200; t += 0.5) assert.ok(stormLevel(t) === 0 || clearLevel(t) === 0, `Sturm und Aufklaren nie zugleich (${t})`);
 });
 
-test('B-387 Zeichnen auf Mock-Canvas ohne Fehler (normal, reduced, Handy), save und restore im Gleichgewicht', () => {
-  for (const [reduced, compact] of [[false, false], [true, false], [false, true]]) {
+test('B-387 Zeichnen auf Mock-Canvas ohne Fehler (normal, reduced), save und restore im Gleichgewicht', () => {
+  for (const reduced of [false, true]) {
     const m = mockCtx();
-    drawCaravanMotion(m.ctx, 2.5, reduced, compact);
+    drawCaravanMotion(m.ctx, 2.5, reduced);
     assert.equal(m.depth, 0);
     assert.ok(m.counts.fill > 0 || m.counts.stroke > 0);
   }
   const full = mockCtx(), none = mockCtx();
-  drawCaravanMotion(full.ctx, 2.5, false, false);
-  drawCaravanMotion(none.ctx, 2.5, false, true);
-  assert.ok((full.counts.arc || 0) > (none.counts.arc || 0), 'Sandtreiben nur auf dem Desktop');
-  assert.ok((full.counts.createRadialGradient || 0) >= 10 && !none.counts.createRadialGradient, 'Sandnebel nur auf dem Desktop');
+  drawCaravanMotion(full.ctx, 2.5, false);
+  drawCaravanMotion(none.ctx, 2.5, true);
+  assert.ok((full.counts.arc || 0) > (none.counts.arc || 0), 'kein Sandtreiben bei reduced motion');
+  assert.ok((full.counts.createRadialGradient || 0) >= 10 && !none.counts.createRadialGradient, 'kein Sandnebel bei reduced motion');
 });
 
 test('B-387 Fahnen-Kachel passt zur gemalten Fahne, Fahne nicht auf einem Hindernis', async () => {

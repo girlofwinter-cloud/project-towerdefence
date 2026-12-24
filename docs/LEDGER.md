@@ -2222,3 +2222,7 @@ npm test 1387 grün, e2e nicht gelaufen. Offen: Spieltest, Tokens `giants-*` in 
 - Entscheidungen: Mensch 24.12. "kleiner Buff" für alle Stufe-3-Türme; umgesetzt als rund 5 % mehr Schaden (Faktor 1,9 → 2,0, Sturmspule 2,1, Kettenblitz 1,7).
 - Offen: Spieltest; Merge entscheidet der Mensch.
 - Nachtrag (Mensch 24.12. "vor allem Option A"): Pfad A rund 10 % (Faktor 2,1, Sturmspule 2,2), Pfad B rund 5 % (B-Faktoren gesenkt: Giftmeister 1,05, Gletscherherz 1,43, Laserlanze 0,76, Kettenblitz 1,7). Belagerungskanone bleibt bei 2 und steigt um rund 10 %, weil ein Test "mindestens doppelter Schaden" verlangt.
+
+## 2026-12-24 · Sand in Akt III auf Handy und Tablet (Mensch)
+- Karawanenrast und Straße der Riesen: Sand, Sandnebel, Sturm (dazu Goldstaub) laufen jetzt auch auf Touch-Geräten; vorher laut Bauvorlage abgeschaltet. reduced motion bleibt ohne.
+- Optik-Tests angepasst (caravan-optik, giants-optik): "nur Desktop" heißt jetzt "nicht bei reduced motion". Offen: Ruckeln auf echten Geräten ungemessen.

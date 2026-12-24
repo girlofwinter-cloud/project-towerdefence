@@ -1263,7 +1263,7 @@ export const PIRATE_MOTION = {
 // wimpel: Maßstab x und Scherung; kamel: kopf/schwanz (Teile je Figur) drehen um den Pivot, Kopf hebt sich um dy;
 // glanz, funkeln: Deckkraft (funkeln auch Maßstab); dunst: Versatz dx, Deckkraft, Breite. sand: Sandtreiben (Canvas), zwei
 // Tiefen (Körner), Richtung dir Grad (zeigt nach rechts oben).
-// Handy (compact) und reduced motion: kein Sandtreiben; reduced: Figuren in Grundstellung, Sterne und Dunst aus.
+// Handy und Tablet wie Desktop (Mensch 24.12.); reduced: kein Sandtreiben, Figuren in Grundstellung, Sterne und Dunst aus.
 export const CARAVAN_MOTION = {
   wedel: { deg: 1.6, period: 4.2 },
   flackern: { sy: 1.14, sx: 0.9, period: 0.5 },

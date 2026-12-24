@@ -232,8 +232,8 @@ export function drawSideMotion(ctx, state, ui) {
   if (state.curse && painted?.status === 'ready') drawCurseAir(ctx, state.curse, now() / 1000, !!(ui && ui.reducedMotion), !!ui?.compactMotion); // B-394: Fluch auch im Rand
   if (MAPS[state.mapId]?.theme?.painted?.scene === 'ice' && painted?.status === 'ready') drawIceMotion(ctx, now() / 1000, !!(ui && ui.reducedMotion), look === 'nightmare', !!ui?.compactMotion); // Eiswelt neu: Frostfeuer, Orcas, Glitzer, Schnee im Rand
   if (MAPS[state.mapId]?.theme?.painted?.scene === 'volcano' && painted?.status === 'ready') drawVolcanoMotion(ctx, now() / 1000, !!(ui && ui.reducedMotion), look === 'nightmare', !!ui?.compactMotion); // Vulkan neu: Lava-Fließen, Brücke, Drache, Funken im Rand
-  if (MAPS[state.mapId]?.theme?.painted?.scene === 'caravan' && painted?.status === 'ready') drawCaravanMotion(ctx, now() / 1000, !!(ui && ui.reducedMotion), !!ui?.compactMotion, motionExt); // Karawanenrast: Lichtkreise, Figuren, Sandtreiben im Rand
-  if (MAPS[state.mapId]?.theme?.painted?.scene === 'giants' && painted?.status === 'ready') drawGiantsMotion(ctx, now() / 1000, !!(ui && ui.reducedMotion), !!ui?.compactMotion, motionExt); // Straße der Riesen: Figuren, Goldstaub, Sandtreiben im Rand
+  if (MAPS[state.mapId]?.theme?.painted?.scene === 'caravan' && painted?.status === 'ready') drawCaravanMotion(ctx, now() / 1000, !!(ui && ui.reducedMotion), motionExt); // Karawanenrast: Lichtkreise, Figuren, Sandtreiben im Rand
+  if (MAPS[state.mapId]?.theme?.painted?.scene === 'giants' && painted?.status === 'ready') drawGiantsMotion(ctx, now() / 1000, !!(ui && ui.reducedMotion), motionExt); // Straße der Riesen: Figuren, Goldstaub, Sandtreiben im Rand
   if (MAPS[state.mapId]?.theme?.painted?.scene === 'hallen' && painted?.status === 'ready') drawHallsMotion(ctx, state, now() / 1000, !!(ui && ui.reducedMotion), !!ui?.compactMotion, true); // Versunkene Hallen: Nebel, Funken im Rand
   if (MAPS[state.mapId]?.theme?.painted?.scene === 'xmas' && painted?.status === 'ready') drawXmasMotion(ctx, now() / 1000, !!(ui && ui.reducedMotion)); // B-303b: Lichter, Nebel und Schnee im Rand
   return true;
@@ -417,8 +417,8 @@ function drawGround(ctx, state, reduced = false, compact = false) {
   if (state.curse === 'fog' && painted) drawCurseAir(ctx, state.curse, now() / 1000, reduced, compact); // B-394: Nebel unter den späteren Figuren der Szene
   if (MAPS[state.mapId]?.theme?.painted?.scene === 'ice' && painted) drawIceMotion(ctx, now() / 1000, reduced, paintLook === 'nightmare', compact); // Eiswelt neu: Figuren und Schnee über der Szene
   if (MAPS[state.mapId]?.theme?.painted?.scene === 'volcano' && painted) drawVolcanoMotion(ctx, now() / 1000, reduced, paintLook === 'nightmare', compact); // Vulkan neu: Lava-Fließen, Brücke und Figuren über der Szene
-  if (MAPS[state.mapId]?.theme?.painted?.scene === 'caravan' && painted) drawCaravanMotion(ctx, now() / 1000, reduced, compact); // Karawanenrast: Lichtkreise und Figuren über der Szene
-  if (MAPS[state.mapId]?.theme?.painted?.scene === 'giants' && painted) drawGiantsMotion(ctx, now() / 1000, reduced, compact); // Straße der Riesen: Figuren, Goldstaub, Sandtreiben
+  if (MAPS[state.mapId]?.theme?.painted?.scene === 'caravan' && painted) drawCaravanMotion(ctx, now() / 1000, reduced); // Karawanenrast: Lichtkreise und Figuren über der Szene
+  if (MAPS[state.mapId]?.theme?.painted?.scene === 'giants' && painted) drawGiantsMotion(ctx, now() / 1000, reduced); // Straße der Riesen: Figuren, Goldstaub, Sandtreiben
   if (MAPS[state.mapId]?.theme?.painted?.scene === 'hallen' && painted) drawHallsMotion(ctx, state, now() / 1000, reduced, compact); // Versunkene Hallen: Wächter, Nebel, Guss
   if (MAPS[state.mapId]?.theme?.painted?.scene === 'xmas' && painted) drawXmasMotion(ctx, now() / 1000, reduced); // B-303b: Lichter, Nebel, Schnee über der Szene
   if (MAPS[state.mapId]?.theme?.painted?.scene === 'pirates') drawPirateMotion(ctx, now() / 1000, reduced, sharkBiteOf(state), paintLook); // B-289: Hai, Strudel, Kringel (B-333: Akt II mit Nachtfähre und Figuren)
