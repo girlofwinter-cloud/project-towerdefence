@@ -2726,3 +2726,14 @@ test('B-362: idleB: Teile ruhen bei reduced motion, bewegen sich sonst, delay ve
   // Pfad A: idle unverändert (Liste nur für B)
   assert.ok(!Array.isArray(FIGURE_STYLE.idle.arrow));
 });
+
+test('Gift: ein Tropfen je Dosis, höchstens 6, in Reihen zu 3', async () => {
+  const { drawPoisonDrops } = await import('../src/render-poison.js');
+  for (const [n, want] of [[1, 1], [3, 3], [5, 5], [9, 6]]) {
+    const at = [];
+    const ctx = new Proxy({}, { get: (t, k) => (k === 'translate' ? (x, y) => at.push([x, y]) : () => {}), set: () => true });
+    drawPoisonDrops(ctx, 0, 100, n);
+    assert.equal(at.length, want);
+    assert.equal(new Set(at.map(([, y]) => y)).size, Math.ceil(want / 3));
+  }
+});

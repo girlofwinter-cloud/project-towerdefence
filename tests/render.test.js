@@ -1897,13 +1897,13 @@ const callsOf = (r, name, color, slot = 2) => r.calls.filter((c) => c.startsWith
 // Bodenringe: Ellipsen mit rx 15-25 Spiel-px (die Mock-Farbe bleibt nach restore stehen, daher über die Größe filtern)
 const ringsOf = (r, color) => callsOf(r, 'ellipse', color).filter((c) => { const rx = parseFloat(c.split(':')[1].split(',')[2]); return rx > 15 && rx < 25; });
 
-test('B-257: Giftdosen 1-3 als Tropfen und Ringdrittel, 0 nichts, kaputte Werte auf 0-3 begrenzt', async () => {
+test('B-257: Giftdosen als Tropfen (bis 6) und Ringdrittel (bis 3), 0 und kaputte Werte nichts', async () => {
   const { recordEnemy } = await import('./helpers.js');
   const { POISON_FX } = await import('../src/config.js');
-  for (const [stacks, n] of [[0, 0], [1, 1], [2, 2], [3, 3], [7, 3], [NaN, 0], [-1, 0]]) {
+  for (const [stacks, n, drops = n] of [[0, 0], [1, 1], [2, 2], [3, 3], [5, 3, 5], [7, 3, 6], [NaN, 0], [-1, 0]]) {
     const r = await recordEnemy({ type: 'grunt', hp: 5, poisonStacks: stacks, poisonUntil: 5 }, 1, undefined, true);
     assert.equal(r.depth, 0);
-    assert.equal(callsOf(r, 'fill', POISON_FX.head, 1).length, n, `Tropfen bei ${stacks}`);
+    assert.equal(callsOf(r, 'fill', POISON_FX.head, 1).length, drops, `Tropfen bei ${stacks}`);
     assert.equal(ringsOf(r, POISON_FX.head).length, n, `Ringdrittel bei ${stacks}`);
     assert.equal(ringsOf(r, POISON_FX.ink).length, n ? 3 : 0, 'Unterlage: alle drei Drittel');
     if (n) {
