@@ -71,7 +71,7 @@ export const MAX_LEVEL = 3;
 // Aufrüstkosten: Anteil der Baukosten je aktueller Stufe (Stufe 1→2, 2→3), mal Stufe
 export const UPGRADE_COST_FACTOR = { 1: 0.75, 2: 1.5 }; // 2 -> 3: dreifacher Baupreis (27.11., Wunsch des Menschen: Max muss teuer sein)
 // Schadensfaktor je Stufe (Index = Stufe); Stufe 3 bewusst unter 1,5^2, weil sie zusätzlich eine Fähigkeit hat
-export const LEVEL_DAMAGE = [1, 1, 1.5, 2];
+export const LEVEL_DAMAGE = [1, 1, 1.5, 2.1];
 // Zielregeln der Türme (Reihenfolge = Umschalt-Reihenfolge) mit deutschen Anzeigenamen
 export const TARGET_MODES = ['first', 'last', 'strong', 'close'];
 export const TARGET_MODE_NAMES = { first: 'Erster', last: 'Letzter', strong: 'Stärkster', close: 'Nächster' };
@@ -1378,7 +1378,7 @@ export const TOWER_TYPES = {
     // B-362 Pfad B "Giftmeister": Einzelziel (kein Mehrfachschuss, kein Netz), special ersetzt das Gift des Grundturms:
     // Gift ist die Hauptwirkung: je Dosis flatPerSec (fester Sockel, HP/s) plus pctPerSec (Anteil der max. HP je Sekunde, Index = Stufe - 1), duration s Nachticken, bis maxStacks Dosen, spreadOnDeath = Anteil der Dosen, den ein am Gift Gestorbener an Gegner im Umkreis (splash) weitergibt;
     // Bosse nur bossPctFactor; der Prozent-Anteil je Gegner höchstens maxTickShare der max. HP je Sekunde, bei Bossen bossMaxTickShare (Mensch 23.12.: 1,5 % und 0,5 %); damageFactor mehr Pfeilschaden.
-    branches: { b: { name: 'Giftmeister', damageFactor: 1.1, special: { poison: { flatPerSec: [2, 3, 4], pctPerSec: [0.006, 0.009, 0.015], spreadOnDeath: 0.35, splash: 1, duration: 6, maxStacks: 6, bossPctFactor: 0.1, maxTickShare: 0.015, bossMaxTickShare: 0.005 } } } },
+    branches: { b: { name: 'Giftmeister', damageFactor: 1.05, special: { poison: { flatPerSec: [2, 3, 4], pctPerSec: [0.006, 0.009, 0.015], spreadOnDeath: 0.35, splash: 1, duration: 6, maxStacks: 6, bossPctFactor: 0.1, maxTickShare: 0.015, bossMaxTickShare: 0.005 } } } },
   },
   cannon: {
     name: 'Kanone',
@@ -1423,7 +1423,7 @@ export const TOWER_TYPES = {
     // B-362 Pfad B "Gletscherherz": Einzelziel statt Fläche, kein Eisboden; special ersetzt die Werte des Grundturms
     // (friert jeden freezeEvery-ten Treffer für freezeDuration Sekunden ein, Boss bleibt immun), damageFactor mehr Schaden;
     // freezeRadius (Kacheln): beim Einfrieren auch andere Bodengegner im Radius um das Ziel (kein Boss, Flieger, Glutling).
-    branches: { b: { name: 'Gletscherherz', damageFactor: 1.5, special: { freezeEvery: 4, freezeDuration: 1.2, freezeRadius: 0.9 } } },
+    branches: { b: { name: 'Gletscherherz', damageFactor: 1.43, special: { freezeEvery: 4, freezeDuration: 1.2, freezeRadius: 0.9 } } },
   },
   sniper: {
     name: 'Scharfschütze',
@@ -1443,7 +1443,7 @@ export const TOWER_TYPES = {
     // B-362 Pfad B "Laserlanze": Laser durch das Ziel, trifft alle Gegner in der Linie vor und hinter dem Ziel
     // (ab Turm gemessen bis pierceLength Kacheln, Breite pierceWidth, höchstens pierce Treffer); das Ziel nimmt vollen Schaden, der erste weitere Treffer (ab Turm) pierceShare * pierceFalloff, jeder
     // nächste wieder mal pierceFalloff (Mensch 23.12.: zu stark); kein Markieren.
-    branches: { b: { name: 'Laserlanze', damageFactor: 0.8, pierce: 99, pierceLength: 8, pierceWidth: 0.5, pierceShare: 1, pierceFalloff: 0.8 } },
+    branches: { b: { name: 'Laserlanze', damageFactor: 0.76, pierce: 99, pierceLength: 8, pierceWidth: 0.5, pierceShare: 1, pierceFalloff: 0.8 } },
   },
   lightning: {
     name: 'Blitzturm',
@@ -1472,9 +1472,9 @@ export const TOWER_TYPES = {
     // den Kettenabfall des Grundturms (Kette verliert je Sprung weniger).
     // Überladung (Mensch 30.11.): das Hauptziel der Kette verliert zusätzlich overload (Anteil seiner AKTUELLEN HP);
     // zermürbt Bosse und Trolle, wird mit sinkenden HP schwächer (kein Bosskiller). Kettensprünge ohne Überladung.
-    master: { name: 'Sturmspule', stormEvery: 2.5, stormRadius: 1.2, stormDamage: 2, protectWeight: 3, levelDamage: 2.1, chainFalloff: 0.93,
+    master: { name: 'Sturmspule', stormEvery: 2.5, stormRadius: 1.2, stormDamage: 2, protectWeight: 3, levelDamage: 2.2, chainFalloff: 0.93,
       overload: 0.002 },
-    // B-362 Pfad B "Kettenblitz": längere und breitere Kette (chainCount/chainRange ersetzen den Grundturm), Schaden levelDamage (Pfad A: 2,1)
+    // B-362 Pfad B "Kettenblitz": längere und breitere Kette (chainCount/chainRange ersetzen den Grundturm), Schaden levelDamage (Pfad A: 2,2)
     // statt Stufe-3-Faktor; kein Gewitter, keine Überladung.
     branches: { b: { name: 'Kettenblitz', levelDamage: 1.7, chainCount: 8, chainRange: 2.4, chainFalloff: 0.9, overload: 0.0012 } },
   },
