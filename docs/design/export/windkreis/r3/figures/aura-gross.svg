@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-400 -300 1600 1000" overflow="visible">
+<ellipse cx="-7.6" cy="-131.2" rx="89.1" ry="209.2" fill="#fff6a1" opacity="0.09"/>
+<ellipse cx="-7.6" cy="-131.2" rx="68.3" ry="160.4" fill="#fff6a1" opacity="0.14"/>
+<ellipse cx="-7.6" cy="-131.2" rx="50.5" ry="118.5" fill="#fff6a1" opacity="0.2"/>
+<ellipse cx="-7.6" cy="-131.2" rx="32.6" ry="64.9" fill="#64dcd0" opacity="0.4"/>
+<ellipse cx="-7.6" cy="-131.2" rx="23" ry="45.7" fill="#fff6a1" opacity="0.24"/>
+<path d="M-37.3 -145.6L-7.6 -167.4L17.6 -155L8.4 -117.7L-14.3 -130.1L-32.1 -89.7L12.1 -95.9" fill="none" stroke="#64dcd0" stroke-width="16.497624" stroke-linejoin="round" stroke-linecap="round" opacity="0.7"/>
+<path d="M-37.3 -145.6L-7.6 -167.4L17.6 -155L8.4 -117.7L-14.3 -130.1L-32.1 -89.7L12.1 -95.9" fill="none" stroke="#30434d" stroke-width="11.623325999999999" stroke-linejoin="round" stroke-linecap="round" opacity="0.75"/>
+<path d="M-37.3 -145.6L-7.6 -167.4L17.6 -155L8.4 -117.7L-14.3 -130.1L-32.1 -89.7L12.1 -95.9" fill="none" stroke="#fff6a1" stroke-width="7.498919999999999" stroke-linejoin="round" stroke-linecap="round"/>
+<ellipse cx="-43.1" cy="-123.9" rx="5.8" ry="5.8" fill="#fffaf0"/>
+</svg>
