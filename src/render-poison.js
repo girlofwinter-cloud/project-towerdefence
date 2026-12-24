@@ -74,7 +74,8 @@ export function drawPoisonRing(ctx, x, foot, n, big = 1) {
   ctx.restore();
 }
 
-// Tropfen rechts neben dem Lebensbalken: left = rechte Balkenkante + Abstand, bottom = Unterkante des Balkens
+// Tropfen rechts neben dem Lebensbalken, einer je Dosis (bis dropMax, ab dropRow in einer Reihe darüber):
+// left = rechte Balkenkante + Abstand, bottom = Unterkante des Balkens
 export function drawPoisonDrops(ctx, left, bottom, n) {
   if (!(n > 0) || !fin(left, bottom)) return;
   const [w, h] = P.drop;
@@ -83,9 +84,9 @@ export function drawPoisonDrops(ctx, left, bottom, n) {
   ctx.fillStyle = P.head;
   ctx.strokeStyle = P.ink;
   ctx.lineJoin = 'round';
-  for (let i = 0; i < Math.min(n, MAX_DOSES); i++) {
+  for (let i = 0; i < Math.min(n, P.dropMax); i++) {
     ctx.save();
-    ctx.translate(left + i * (w + P.dropGap), bottom - h);
+    ctx.translate(left + (i % P.dropRow) * (w + P.dropGap), bottom - h - Math.floor(i / P.dropRow) * (h + P.dropGap));
     ctx.scale(sx, sy);
     ctx.beginPath();
     tracePath(ctx, DROP);

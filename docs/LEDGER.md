@@ -2223,3 +2223,5 @@ npm test 1387 grün, e2e nicht gelaufen. Offen: Spieltest, Tokens `giants-*` in 
 ## 2026-12-24 Meteor trifft erst beim Aufschlag
 - Wunsch Mensch: Schaden am Ende des Falls (0,28 s nach dem Klick) statt beim Klick; getroffen wird, wer dann im Umkreis steht.
 - Bestehende Meteor-Tests nutzen `meteorHit` (Aufschlag sofort), Prüfungen unverändert; ein neuer Test für die Verzögerung.
+
+- 24.12.: Giftanzeige vereinheitlicht (Mensch): nur noch Tropfen, je Dosis einer bis 6 (Reihen zu 3); Dosenpunkte des Giftmeisters entfernt. Branch agent/gift-tropfen.
