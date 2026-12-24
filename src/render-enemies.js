@@ -318,7 +318,7 @@ export function drawEnemy(ctx, e, time, path, reduced = false, bossBar = false, 
   drawTraitMarks(ctx, e, hpBarAt(e, f, k, rise), time); // B-393
   if (doses > 0) { // B-257: Tropfen rechts neben dem Lebensbalken, Blasen steigen vom Bauch
     const [bx, by, bw] = hpBarAt(e, f, k, rise);
-    drawPoisonDrops(ctx, bx + bw + POISON_FX.dropGap, by + HP.h * U, doses);
+    drawPoisonDrops(ctx, bx + bw + POISON_FX.dropGap, by + HP.h * U, Math.floor(e.poisonStacks)); // alle Dosen, Ring und Blasen bleiben bei 3
     drawPoisonBubbles(ctx, e.x, enemyFootY(e), f.h * k, doses, time, e.id || 0, reduced);
   }
   if (elite) {
