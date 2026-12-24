@@ -89,6 +89,7 @@ Je Karte Variante 1, Runde 1, in `docs/design/export/<ordner>/` (Szene, motion, 
 | `echo` | Das Echo | Orakel | https://claude.ai/artifact/EWvKUjHWMDd3GV2bMEqaHd | gespiegeltes Theater heil/verfallen, Klangstein, Echo-Turm | 140 |
 | `pruefung-der-fuenf` | Die Prüfung der Fünf | Götterberg | https://claude.ai/artifact/B9pyeZxtLtP72hcBTdkVcz | fünf Götterkolosse in drei Zuständen, Himmelsrisse, Lichtrinnen | 135 |
 | `orogas-klopft` | Orogas klopft | Götterberg | https://claude.ai/artifact/CGccBvbjRhczYJ3k7P5ZsG | Tor mit fünf Riegeln in sechs Zuständen, Pflasterwellen, Riesentee | 130 |
+| `orogas-klopft/r2` | Orogas klopft, Runde 2 | Götterberg | https://claude.ai/artifact/MQ42n6pKzx3k9bUnzSE4NT | nach [Handschrift](AKT-3-HANDSCHRIFT.md): Tor im Berg, Klopfwellen im Gelände, Lichtstreifen, versunkener sechster Stuhl; wartet auf Abnahme | 143 |
 | `sechster-stuhl` | Der sechste Stuhl | Götterberg | https://claude.ai/artifact/CEraA8FTvvJc9mL7fuBmj9 | Göttertafel, sechs Stühle, Kerzenberg, Sternbilder, Feuerschalen | 133 |
 
 ## 2l-6. Entwurf "Nach Brontars Gewitter" (aufgehoben für die nächste Karte): `docs/design/export/strasse-der-riesen/v2/`
