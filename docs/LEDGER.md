@@ -2215,3 +2215,9 @@ npm test 1387 grün, e2e nicht gelaufen. Offen: Spieltest, Tokens `giants-*` in 
 - Karawanenrast, Straße der Riesen, Versunkene Hallen: neue Tafeln mit Hermion, Pyrrheus, Brontar, Chionea, Anemor (Mensch); vier Porträts als webp.
 - Story je Zeitpunkt jetzt auch als Tafelliste (storyTiles). Tests an die neue Form angepasst; erster Sprecher bei Riesen/Hallen ist nun Brontar/Chionea, keine Prüfung entfernt.
 - Offen: Texte für Runenhain, Orakel, Götterberg samt Götterlicht im Brief akt-3-story.md, Einbau mit den Karten.
+
+## 2026-12-24 · Nachtlauf · Kreativ: Figur Sabia
+- Ergebnis: fertig, Branch agent/nacht-2026-12-24, nur Doku (Brief `figur-sabia.md`, Bericht, NACHT.md)
+- Tests: npm test grün (0 Fehler), kein Code geändert
+- Entscheidungen/Abweichungen: Story Akt III nicht neu geschrieben (PR #540 offen); Features und Auto-Freigabe ausgelassen (Vorrat)
+- Offen: Mensch entscheidet `figur-sabia: ausarbeiten | verwerfen`, PR #540
