@@ -105,6 +105,7 @@ export function createGame({ mapId, mode, seed, curse: cursed, ...overrides } = 
     enemies: [],
     projectiles: [],
     effects: [],
+    meteors: [], // Meteore im Anflug: { x, y, r, at }
     grounds: [], // B-176: Bodenflächen der Stufe 3 (Brand und Eis): { kind, x, y, r, until, ... }
     status: 'playing', // 'playing' | 'won' | 'lost'
     paused: false, // Pause: update() ändert nichts, Bauen bleibt erlaubt
@@ -741,18 +742,12 @@ export function useAbility(state, id, x, y) {
   if (state.time < a.readyAt) return { ok: false, reason: `${def.name} lädt noch (${Math.ceil(a.readyAt - state.time)} s)` };
   if (id === 'meteor') {
     if (!Number.isFinite(x) || !Number.isFinite(y) || x < 0 || y < 0 || x > WIDTH || y > HEIGHT) return { ok: false, reason: 'Ziel liegt außerhalb des Spielfelds' };
-    // B-112: Schaden sofort (wie bisher), wächst mit der Welle und fällt zum Rand linear ab; Rüstung zählt nicht.
-    // Der Effekt bleibt eine 'explosion' mit meteor = true und lebt bis zum Ende des Kraters (nur Darstellung).
+    // B-112: Der Effekt bleibt eine 'explosion' mit meteor = true und lebt bis zum Ende des Kraters.
+    // Der Schaden kommt erst beim Aufschlag (meteorImpactStep), nicht schon beim Klick.
     const r = def.radius * TILE;
-    for (const e of state.enemies) {
-      if (e.hidden) continue; // B-282: im Tunnel nicht treffbar
-      if (inBoatWater(state, e)) continue; // B-298: Boote im Wasser nicht treffbar
-      const d = Math.hypot(e.x - x, e.y - y);
-      if (d <= r) damage(state, e, { damage: meteorDamage((e.wave ?? state.wave), d / r, state.modifiers?.hpGrowthLate) }); // B-120: Welle des Gegners; B-186: Wachstum des Modus
-    }
+    (state.meteors ??= []).push({ x, y, r, at: state.time + FX_STYLE.meteor.flight });
     const life = meteorLife();
     state.effects.push({ kind: 'explosion', meteor: true, x, y, r, ttl: life, max: life });
-    removeDead(state);
   } else if (id === 'freeze') {
     for (const e of state.enemies) {
       if (e.hidden) continue; // B-282: im Tunnel nicht treffbar
@@ -775,6 +770,23 @@ export function useAbility(state, id, x, y) {
   a.uses += 1;
   a.readyAt = state.time + ABILITIES[id].cooldown;
   return { ok: true };
+}
+
+// Aufschlag am Ende des Anflugs: Schaden wächst mit der Welle und fällt zum Rand linear ab; Rüstung zählt nicht.
+// Getroffen wird, wer in diesem Moment im Umkreis steht.
+export function meteorImpactStep(state) {
+  const due = state.meteors?.filter((m) => state.time >= m.at - 1e-9);
+  if (!due?.length) return;
+  state.meteors = state.meteors.filter((m) => !due.includes(m));
+  for (const { x, y, r } of due) {
+    for (const e of state.enemies) {
+      if (e.hidden) continue; // B-282: im Tunnel nicht treffbar
+      if (inBoatWater(state, e)) continue; // B-298: Boote im Wasser nicht treffbar
+      const d = Math.hypot(e.x - x, e.y - y);
+      if (d <= r) damage(state, e, { damage: meteorDamage((e.wave ?? state.wave), d / r, state.modifiers?.hpGrowthLate) }); // B-120: Welle des Gegners; B-186: Wachstum des Modus
+    }
+  }
+  removeDead(state);
 }
 
 // Gesamtdauer des Meteor-Effekts in Sekunden Spielzeit: Anflug + Einschlag + Krater (B-112).
@@ -806,6 +818,7 @@ export function update(state, dt) {
   moveEnemies(state, dt);
   if (state.status !== 'playing') return;
   sharkStep(state, dt); // B-289
+  meteorImpactStep(state);
   lavaStep(state, dt);
   poisonStep(state, dt);
   healStep(state);

@@ -2219,3 +2219,7 @@ npm test 1387 grün, e2e nicht gelaufen. Offen: Spieltest, Tokens `giants-*` in 
 ## 2026-12-24 · Sand in Akt III auf Handy und Tablet (Mensch)
 - Karawanenrast und Straße der Riesen: Sand, Sandnebel, Sturm (dazu Goldstaub) laufen jetzt auch auf Touch-Geräten; vorher laut Bauvorlage abgeschaltet. reduced motion bleibt ohne.
 - Optik-Tests angepasst (caravan-optik, giants-optik): "nur Desktop" heißt jetzt "nicht bei reduced motion". Offen: Ruckeln auf echten Geräten ungemessen.
+
+## 2026-12-24 Meteor trifft erst beim Aufschlag
+- Wunsch Mensch: Schaden am Ende des Falls (0,28 s nach dem Klick) statt beim Klick; getroffen wird, wer dann im Umkreis steht.
+- Bestehende Meteor-Tests nutzen `meteorHit` (Aufschlag sofort), Prüfungen unverändert; ein neuer Test für die Verzögerung.

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { createGame, update, buildTower, startWave, spawnEnemy, useAbility, togglePause } from '../src/game.js';
 import { SOUND, TOWER_TYPES, FX_STYLE, WIDTH, HEIGHT } from '../src/config.js';
 import { createSoundTracker, detectSoundEvents, collectSounds, createLimiter, allowSound, allowEvent, soundKey, loadSoundOn, saveSoundOn } from '../src/sound-events.js';
-import { freeTileNearPath } from './helpers.js';
+import { freeTileNearPath, meteorHit } from './helpers.js';
 
 const kinds = (evs) => evs.map((e) => (e.kind === 'shot' ? `shot:${e.tower}` : e.kind));
 
@@ -124,7 +124,7 @@ test('B-113: Meteor: Anflug einmal, Einschlag einmal; verpasster Einschlag wird 
   const state = createGame();
   const tr = createSoundTracker();
   detectSoundEvents(tr, state);
-  assert.ok(useAbility(state, 'meteor', WIDTH / 2, HEIGHT / 2).ok);
+  assert.ok(meteorHit(state, WIDTH / 2, HEIGHT / 2).ok);
   assert.deepEqual(kinds(detectSoundEvents(tr, state)), ['meteorFlight']);
   const seen = [];
   for (let t = 0; t < M.flight + M.blast + 0.5; t += 1 / 60) {
@@ -136,7 +136,7 @@ test('B-113: Meteor: Anflug einmal, Einschlag einmal; verpasster Einschlag wird 
   const s2 = createGame();
   const tr2 = createSoundTracker();
   detectSoundEvents(tr2, s2);
-  useAbility(s2, 'meteor', WIDTH / 2, HEIGHT / 2);
+  meteorHit(s2, WIDTH / 2, HEIGHT / 2);
   s2.time = 100; // vorwärts ok
   detectSoundEvents(tr2, s2);
   s2.time = 50; // rückwärts -> Reset
@@ -148,7 +148,7 @@ test('B-113: Meteor: Anflug einmal, Einschlag einmal; verpasster Einschlag wird 
   const s3 = createGame();
   const tr3 = createSoundTracker();
   detectSoundEvents(tr3, s3);
-  useAbility(s3, 'meteor', WIDTH / 2, HEIGHT / 2);
+  meteorHit(s3, WIDTH / 2, HEIGHT / 2);
   for (let t = 0; t < M.flight + M.blast * 0.8; t += 1 / 60) update(s3, 1 / 60);
   assert.ok(!detectSoundEvents(tr3, s3).some((e) => e.kind === 'meteorImpact'));
 });

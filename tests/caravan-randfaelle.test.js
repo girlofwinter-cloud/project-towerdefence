@@ -1,4 +1,5 @@
 // Randfälle der neuen Besetzung der Karawanenrast (Akt III): ganzer Lauf, Frühstart, Verkauf, Fähigkeiten.
+import { meteorHit } from './helpers.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createGame, update, buildTower, sellTower, startWave, spawnEnemy, togglePause, stepGame, useAbility } from '../src/game.js';
@@ -75,7 +76,7 @@ test('Minotaurus: Meteor löst den Sturm aus, die Kälte allein nicht', () => {
   assert.ok(useAbility(s, 'freeze').ok);
   assert.ok(!e.charging);
   assert.equal(e.speed, 0.9);
-  assert.ok(useAbility(s, 'meteor', e.x, e.y).ok);
+  assert.ok(meteorHit(s, e.x, e.y).ok);
   assert.equal(e.charging, true);
   assert.equal(e.speed, 1.8);
 });

@@ -7,7 +7,7 @@ import { createGame, spawnEnemy, mapModifiers, buildTower, canBuild, update, use
 import { MAPS, TILE, TUNNEL, waveFor } from '../src/config.js';
 import { visiblePathTiles, tunnelSpans, buildPath } from '../src/path.js';
 import { visiblePieces } from '../src/render-painted.js';
-import { LEGACY_MAPS } from './helpers.js';
+import { LEGACY_MAPS, meteorHit } from './helpers.js';
 
 const mine = () => {
   const s = createGame({ mapId: 'mine' });
@@ -123,7 +123,7 @@ test('B-282 Tunnel: Meteor und Kälteschock treffen den Gegner im Stollen nicht'
   const s = mine();
   const visible = place(s, 'grunt', OPEN, 0);
   const hidden = place(s, 'grunt', OPEN + 0.3 * TILE, 1);
-  assert.equal(useAbility(s, 'meteor', hidden.x, hidden.y).ok, true);
+  assert.equal(meteorHit(s, hidden.x, hidden.y).ok, true);
   assert.equal(hidden.hp, hidden.maxHp, 'Meteor verfehlt den Stollen');
   assert.ok(visible.hp < visible.maxHp, 'Meteor trifft den sichtbaren');
   assert.equal(useAbility(s, 'freeze').ok, true);

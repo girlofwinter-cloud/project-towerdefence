@@ -1,6 +1,6 @@
 // Gemeinsame Hilfsfunktionen für die Unit-Tests
 import assert from 'node:assert/strict';
-import { update, canBuild } from '../src/game.js';
+import { update, canBuild, useAbility, meteorImpactStep } from '../src/game.js';
 import { buildPath } from '../src/path.js';
 import { WAYPOINTS, TILE, ENEMY_TYPES, FIGURE_STYLE, MAPS } from '../src/config.js';
 
@@ -130,3 +130,11 @@ export const onlyKnown = (list, known) => list.filter((id) => known.includes(id)
 // B-292: die neun Karten, deren Werte in Tests eingefroren sind (Kartenreihenfolge siehe progress.test.js). Neue Karten
 // stehen nicht hier: Prüfungen mit festen Zahlen je Karte überspringen sie, die allgemeinen Prüfungen über MAPS gelten für sie.
 export const LEGACY_MAPS = ['meadow', 'ice', 'fork', 'volcano', 'pirates', 'graveyard', 'race', 'mine'];
+
+// Meteor werfen und sofort aufschlagen lassen (ohne dass sich sonst etwas bewegt).
+export function meteorHit(state, x, y) {
+  const res = useAbility(state, 'meteor', x, y);
+  for (const m of state.meteors) m.at = state.time;
+  meteorImpactStep(state);
+  return res;
+}

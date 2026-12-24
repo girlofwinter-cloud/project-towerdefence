@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { createGame, spawnEnemy, buildTower, upgradeTower, towerStats, useAbility, stepGame, update, startWave, planLanes, inBoatWater, canBuild } from '../src/game.js';
 import { MAPS, TILE, COLS, ROWS, BOAT_CANNON_BONUS, TOWER_TYPES, LANE_ASYNC, waveFor } from '../src/config.js';
 import { pointAt, pathTiles } from '../src/path.js';
-import { run } from './helpers.js';
+import { run, meteorHit } from './helpers.js';
 
 const M = MAPS.coast;
 const fresh = (extra = {}) => { const s = createGame({ mapId: 'coast', ...extra }); s.gold = 1e6; return s; };
@@ -117,12 +117,12 @@ test('Küstenwache: Meteor und Kälteschock treffen Boote im Wasser nicht, an La
   const boat = placeEnemy(s, 0, 6 * TILE, 'tank');
   const land = placeEnemy(s, 0, dockD(0) + 2 * TILE, 'tank');
   assert.ok(inBoatWater(s, boat) && !inBoatWater(s, land));
-  assert.ok(useAbility(s, 'meteor', boat.x, boat.y).ok);
+  assert.ok(meteorHit(s, boat.x, boat.y).ok);
   assert.equal(boat.hp, boat.maxHp, 'Meteor: Boot unversehrt');
   const s2 = fresh();
   const b2 = placeEnemy(s2, 0, 6 * TILE, 'tank');
   const l2 = placeEnemy(s2, 0, dockD(0) + 2 * TILE, 'tank');
-  assert.ok(useAbility(s2, 'meteor', l2.x, l2.y).ok);
+  assert.ok(meteorHit(s2, l2.x, l2.y).ok);
   assert.ok(l2.hp < l2.maxHp, 'Meteor trifft an Land');
   const s3 = fresh();
   const b3 = placeEnemy(s3, 0, 6 * TILE, 'tank');
