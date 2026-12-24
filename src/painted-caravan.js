@@ -2,7 +2,7 @@
 // Sandkörner über der gemalten Szene (src/scenes/caravan-scene.js, die Szene selbst rastert painted-pirates.js). Nur Zeichnen,
 // keine Spiel-Logik. Ebenen von unten: Szene, Figuren (Reihenfolge CARAVAN_POSITIONS), Sandtreiben; danach Türme und Gegner.
 // Koordinaten: Rahmen-px; ctx steht im Feld (0,0 = Feldecke). reduced: Figuren in Grundstellung, Sterne, Dunst und Sandtreiben entfallen.
-// compact (Handy): ohne Sandtreiben.
+// Handy und Tablet zeigen den Sand wie der Desktop (Mensch 24.12.).
 import { FRAME_MARGIN, VIEW_WIDTH, VIEW_HEIGHT, CARAVAN_MOTION as M } from './config.js';
 import { parseFigure, drawElements, boxOf } from './svg-figure.js';
 import { CARAVAN_FIGURES, CARAVAN_POSITIONS } from './scenes/caravan-scene.js';
@@ -223,7 +223,7 @@ export function drawBlob(ctx, x, y, rad, flat, g) {
 }
 
 // Alles pro Frame; t in s
-export function drawCaravanMotion(ctx, t, reduced = false, compact = false, ext = null) {
+export function drawCaravanMotion(ctx, t, reduced = false, ext = null) {
   const d = data();
   vis = [-(ext?.l || 0), VIEW_WIDTH + (ext?.r || 0)];
   ctx.save();
@@ -248,5 +248,5 @@ export function drawCaravanMotion(ctx, t, reduced = false, compact = false, ext 
   }
   ctx.restore();
   drawVeil(ctx, reduced ? 0 : t); // ctx steht im Feld, nicht im Rahmen
-  if (!reduced && !compact) { drawHaze(ctx, t); drawSand(ctx, t); }
+  if (!reduced) { drawHaze(ctx, t); drawSand(ctx, t); }
 }

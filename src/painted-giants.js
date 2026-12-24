@@ -2,7 +2,8 @@
 // Goldstaub, leichter Sandnebel und Sandtreiben über der gemalten Szene (src/scenes/giants-scene.js, die Szene selbst rastert
 // painted-pirates.js). Nur Zeichnen, keine Spiel-Logik. Ebenen von unten: Szene, Figuren (Reihenfolge GIANTS_POSITIONS),
 // Goldstaub, Nebel, Sandtreiben; danach Türme und Gegner. Koordinaten: Rahmen-px; ctx steht im Feld (0,0 = Feldecke).
-// reduced: Figuren in Grundstellung, Rauch, Funken, Goldstaub, Nebel und Sand entfallen. compact (Handy): ohne Goldstaub, Nebel und Sand.
+// reduced: Figuren in Grundstellung, Rauch, Funken, Goldstaub, Nebel und Sand entfallen.
+// Handy und Tablet zeigen Goldstaub, Nebel und Sand wie der Desktop (Mensch 24.12.).
 import { FRAME_MARGIN, VIEW_WIDTH, VIEW_HEIGHT, GIANTS_MOTION as M } from './config.js';
 import { parseFigure, drawElements } from './svg-figure.js';
 import { makeGrains, drawGrains, drawBlob, rng } from './painted-caravan.js';
@@ -90,7 +91,7 @@ export function drawMist(ctx, t, vis = [0, VIEW_WIDTH]) {
 }
 
 // Alles pro Frame; t in s; ext = Seitenzonen in Rahmen-px (breite Fenster)
-export function drawGiantsMotion(ctx, t, reduced = false, compact = false, ext = null) {
+export function drawGiantsMotion(ctx, t, reduced = false, ext = null) {
   const figs = figures();
   ctx.save();
   ctx.translate(-FRAME_MARGIN, -FRAME_MARGIN);
@@ -111,7 +112,7 @@ export function drawGiantsMotion(ctx, t, reduced = false, compact = false, ext =
     ctx.restore();
   }
   ctx.restore();
-  if (reduced || compact) return;
+  if (reduced) return;
   const vis = [-(ext?.l || 0), VIEW_WIDTH + (ext?.r || 0)];
   drawDust(ctx, t);
   drawMist(ctx, t, vis);
