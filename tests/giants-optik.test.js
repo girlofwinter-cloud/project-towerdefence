@@ -48,13 +48,13 @@ test('Riesen: Figuren bekannt und im Rahmen, reduced motion ohne Rauch und Funke
   assert.equal(giantsPose('wiegen', 1, true).rot, 0);
 });
 
-test('Riesen: Sand nur am Desktop ohne reduced motion, rechts von x 1000 kein Korn', () => {
-  const arcs = (reduced, compact, t = 3) => {
+test('Riesen: Sand nur ohne reduced motion, rechts von x 1000 kein Korn', () => {
+  const arcs = (reduced, t = 3) => {
     const m = mockCtx(), xs = [];
     const ext = { l: 340, r: 340 }; // Seitenzonen, damit rechts von der Grenze gemessen wird
     const arc = m.ctx.arc.bind(m.ctx);
     m.ctx.arc = (x, ...rest) => { xs.push(x + 50); return arc(x, ...rest); }; // Rahmen-px
-    drawGiantsMotion(m.ctx, t, reduced, compact, ext);
+    drawGiantsMotion(m.ctx, t, reduced, ext);
     assert.equal(m.depth, 0);
     return xs;
   };
@@ -66,11 +66,10 @@ test('Riesen: Sand nur am Desktop ohne reduced motion, rechts von x 1000 kein Ko
   GIANTS_MOTION.dust = { ...dust, n: 0 };
   try {
     for (const t of [0, 7, 31]) {
-      const base = arcs(false, true, t).length;
-      assert.equal(arcs(true, false, t).length, arcs(true, true, t).length); // reduced: kein Sand
-      const all = arcs(false, false, t);
-      assert.ok(all.length > base + 15, 'Sand am Desktop');
-      assert.equal(all.filter((x) => x >= 1000).length, arcs(false, true, t).filter((x) => x >= 1000).length, `t=${t}`);
+      const base = arcs(true, t).length;
+      const all = arcs(false, t);
+      assert.ok(all.length > base + 15, 'Sand ohne reduced motion');
+      assert.equal(all.filter((x) => x >= 1000).length, arcs(true, t).filter((x) => x >= 1000).length, `t=${t}`);
     }
   } finally {
     GIANTS_MOTION.dust = dust;

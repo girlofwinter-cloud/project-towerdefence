@@ -2215,3 +2215,7 @@ npm test 1387 grün, e2e nicht gelaufen. Offen: Spieltest, Tokens `giants-*` in 
 - Karawanenrast, Straße der Riesen, Versunkene Hallen: neue Tafeln mit Hermion, Pyrrheus, Brontar, Chionea, Anemor (Mensch); vier Porträts als webp.
 - Story je Zeitpunkt jetzt auch als Tafelliste (storyTiles). Tests an die neue Form angepasst; erster Sprecher bei Riesen/Hallen ist nun Brontar/Chionea, keine Prüfung entfernt.
 - Offen: Texte für Runenhain, Orakel, Götterberg samt Götterlicht im Brief akt-3-story.md, Einbau mit den Karten.
+
+## 2026-12-24 · Sand in Akt III auf Handy und Tablet (Mensch)
+- Karawanenrast und Straße der Riesen: Sand, Sandnebel, Sturm (dazu Goldstaub) laufen jetzt auch auf Touch-Geräten; vorher laut Bauvorlage abgeschaltet. reduced motion bleibt ohne.
+- Optik-Tests angepasst (caravan-optik, giants-optik): "nur Desktop" heißt jetzt "nicht bei reduced motion". Offen: Ruckeln auf echten Geräten ungemessen.
