@@ -499,8 +499,8 @@ const HALLS_HORDE = {
   pool: [
     { home: 7, name: 'Uferläufer', icon: 'runner', tip: 'Zentauren spüren keinen Frost: Blitz und Pfeile.', factors: { grunt: 0.2, runner: 2, tank: 0.5 }, atLeast: { runner: 32, hydra: 4 }, fill: ['runner', 'tank'], trim: ['grunt', 'tank'] },
     { home: 11, name: 'Stierflut', icon: 'minotaur', tip: 'Minotauren stürmen getroffen los: Frost bremst.', factors: { grunt: 0.2, runner: 0.2, tank: 0.5 }, atLeast: { minotaur: 22, hydra: 5 }, fill: ['minotaur'], trim: ['grunt', 'runner', 'tank'] },
-    { home: 14, name: 'Schlangenbrut', icon: 'hydra', tip: 'Gift stoppt die Heilung der Hydra.', factors: { grunt: 0.1, runner: 0.2, tank: 0.3 }, atLeast: { hydra: 18 }, fill: ['hydra'], trim: ['grunt', 'runner', 'tank'] },
-    { home: 18, name: 'Lagunenmarsch', icon: 'hydra', tip: 'Gift gegen Hydras, Scharfschützen gegen Golems.', factors: { grunt: 0.1, runner: 0.2, tank: 0.8 }, atLeast: { hydra: 11, tank: 6, talos: 2 }, fill: ['hydra', 'tank'], trim: ['grunt', 'runner'] },
+    { home: 14, name: 'Schlangenbrut', icon: 'hydra', tip: 'Gift stoppt die Heilung der Hydra.', factors: { grunt: 0.1, runner: 0.2, tank: 0.3 }, atLeast: { hydra: 14 }, fill: ['hydra'], trim: ['grunt', 'runner', 'tank'] },
+    { home: 18, name: 'Lagunenmarsch', icon: 'hydra', tip: 'Gift gegen Hydras, Scharfschützen gegen Golems.', factors: { grunt: 0.1, runner: 0.2, tank: 0.8 }, atLeast: { hydra: 9, tank: 6, talos: 2 }, fill: ['hydra', 'tank'], trim: ['grunt', 'runner'] },
     { home: 11, name: 'Hallenwache', icon: 'shielded', tip: TIP.hardShields, factors: { grunt: 0.2, runner: 0.25, tank: 0.5, shielded: 9.4 }, atLeast: { shielded: 24, hydra: 5 }, fill: ['tank', 'runner', 'grunt'], trim: ['grunt', 'runner', 'tank'] },
     { home: 11, name: 'Nachtschwingen', icon: 'bat', tip: TIP.flyers, factors: { grunt: 0.2, runner: 0.25, bat: 5 }, atLeast: { bat: 30, hydra: 4 }, fill: ['bat', 'tank'], trim: ['grunt', 'runner'] },
   ],
@@ -1611,7 +1611,7 @@ export const ENEMY_TYPES = {
     phase2: { at: 0.5, petrifyInterval: 5, shieldDuration: 2 } },
   // Akt III, Sagenwesen der späteren Karten (B-396, Werte ungetestet).
   // Hydra: heilt sich selbst (selfHealPerSec = Anteil der maxHp je Sekunde), Gift unterbindet das.
-  hydra: { name: 'Hydra', hp: 380, speed: 0.8, reward: 12, leak: 2, radius: 15, color: '#1f9e8e', selfHealPerSec: 0.04 },
+  hydra: { name: 'Hydra', hp: 500, speed: 0.8, reward: 12, leak: 2, radius: 15, color: '#1f9e8e', selfHealPerSec: 0.04 },
   harpy: { name: 'Harpyie', hp: 45, speed: 1.6, reward: 6, leak: 1, radius: 10, color: '#d9663a', flying: true },
   // Talos: fällt er auf heel.at der maxHp, platzt die Ferse: Rüstung weg, Tempo mal heel.speedFactor.
   talos: { name: 'Talos', hp: 600, speed: 0.6, reward: 16, leak: 2, radius: 15, color: '#c98a3a', armor: 0.4, heel: { at: 0.5, speedFactor: 1.6 } },
