@@ -71,7 +71,7 @@ export const MAX_LEVEL = 3;
 // Aufrüstkosten: Anteil der Baukosten je aktueller Stufe (Stufe 1→2, 2→3), mal Stufe
 export const UPGRADE_COST_FACTOR = { 1: 0.75, 2: 1.5 }; // 2 -> 3: dreifacher Baupreis (27.11., Wunsch des Menschen: Max muss teuer sein)
 // Schadensfaktor je Stufe (Index = Stufe); Stufe 3 bewusst unter 1,5^2, weil sie zusätzlich eine Fähigkeit hat
-export const LEVEL_DAMAGE = [1, 1, 1.5, 1.9];
+export const LEVEL_DAMAGE = [1, 1, 1.5, 2];
 // Zielregeln der Türme (Reihenfolge = Umschalt-Reihenfolge) mit deutschen Anzeigenamen
 export const TARGET_MODES = ['first', 'last', 'strong', 'close'];
 export const TARGET_MODE_NAMES = { first: 'Erster', last: 'Letzter', strong: 'Stärkster', close: 'Nächster' };
@@ -1472,11 +1472,11 @@ export const TOWER_TYPES = {
     // den Kettenabfall des Grundturms (Kette verliert je Sprung weniger).
     // Überladung (Mensch 30.11.): das Hauptziel der Kette verliert zusätzlich overload (Anteil seiner AKTUELLEN HP);
     // zermürbt Bosse und Trolle, wird mit sinkenden HP schwächer (kein Bosskiller). Kettensprünge ohne Überladung.
-    master: { name: 'Sturmspule', stormEvery: 2.5, stormRadius: 1.2, stormDamage: 2, protectWeight: 3, levelDamage: 2, chainFalloff: 0.93,
+    master: { name: 'Sturmspule', stormEvery: 2.5, stormRadius: 1.2, stormDamage: 2, protectWeight: 3, levelDamage: 2.1, chainFalloff: 0.93,
       overload: 0.002 },
-    // B-362 Pfad B "Kettenblitz": längere und breitere Kette (chainCount/chainRange ersetzen den Grundturm), Schaden levelDamage (Pfad A: 2)
+    // B-362 Pfad B "Kettenblitz": längere und breitere Kette (chainCount/chainRange ersetzen den Grundturm), Schaden levelDamage (Pfad A: 2,1)
     // statt Stufe-3-Faktor; kein Gewitter, keine Überladung.
-    branches: { b: { name: 'Kettenblitz', levelDamage: 1.6, chainCount: 8, chainRange: 2.4, chainFalloff: 0.9, overload: 0.0012 } },
+    branches: { b: { name: 'Kettenblitz', levelDamage: 1.7, chainCount: 8, chainRange: 2.4, chainFalloff: 0.9, overload: 0.0012 } },
   },
 };
 
