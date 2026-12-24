@@ -28,6 +28,21 @@ Stand: 24.12.2026 · Status: in Erprobung an "Orogas klopft" (Mensch 24.12.: neu
 - **Eine Runenschrift:** die Glyphen aus `karawanenrast/quelle/objekte.mjs`, in Rostrot oder verwittertem Violett. Keine Mäander, Zierleisten oder neuen Zeichen. Zeichen der Götter nur an Mechanik-Bauteilen.
 - Kontur #2b1a10, 3,2 px an großen Bauten, 2 bis 2,6 px an kleinen, im Inneren dünne Linien in #7a5f66. Runde, etwas ungelenke Formen, wenige Schattierungsstufen (Licht, Grund, Schatten).
 
+## 5b. Gemeinsame Bausteine (Mensch 24.12.: Referenzen für Bäume, Mauern und alte Fliesen gibt es schon)
+Diese Teile übernehmen und nur in Größe, Bruch und Licht anpassen, nicht neu erfinden. SdR = `export/strasse-der-riesen`.
+
+| Teil | Quelle |
+|---|---|
+| Olivenbaum, Zypresse, Busch, Stein, Grasbüschel | SdR `v1/quelle/objekte.mjs`: `olive`, `zypresse`, `busch`, `stein`, `tuft` |
+| Alte Fliesen (Mosaikreste, flach, bebaubar) | SdR `v1/quelle/scene.mjs`: `mosaik` |
+| Olivenhain mit Trockenmauer | SdR `v2/quelle/objekte.mjs`: `hain` |
+| Stehende und liegende Säule, Riesentreppe | SdR `v1/quelle/objekte.mjs`: `saeuleSteht`, `saeuleLiegt`, `treppe` |
+| Tempelsockel, Bogen, Brunnen | SdR `v1/quelle/rand.mjs`: `tempel`, `bogen`, `brunnen` |
+| Zelt, Krug, Leiter, Reisende | SdR `v1/quelle/objekte.mjs`: `zelt`, `amphore`, `leiter`, `reisender` |
+| Runen, Dünen, lange Schatten, Steinhand | `export/karawanenrast/quelle/objekte.mjs`, `scene.mjs` |
+
+Mosaikreste und Mauerstücke tauchen auf jeder Karte irgendwo auf, je nach Ort anders erhalten: Sie sind der rote Faden des Akts.
+
 ## 6. Ton
 - Erhaben und ruhig. Höchstens **ein** kleines Versteck je Karte, das zur Welt gehört. Keine Alltagsgags, keine modernen Dinge, keine Gesichter auf Gegenständen, keine Schildchen-Optik.
 
