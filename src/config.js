@@ -2478,6 +2478,8 @@ export const OLD_WORLD_ISLAND = {
   id: 'alte-welt',
   first: 'karawanenrast',
   maps: { karawanenrast: 'caravan', riesenstrasse: 'giants', hallen: 'hallen' }, // Ort auf der Insel -> Karte in MAPS, in Reihenfolge der Route
+  // Canvas der Insel (old-world-canvas.js): Bilder je Sekunde, höchste Pixeldichte, Rand um den Ausschnitt in Szene-px
+  paint: { fps: 30, maxDpr: 1.5, margin: 120 },
   plaque: {
     widths: { karawanenrast: 188, riesenstrasse: 221, hallen: 238, runenhain: 148, orakel: 111, goetterberg: 161 },
     compactBelow: 1000, height: 38, compactHeight: 54, compactWidth: 1.39,

@@ -2241,6 +2241,10 @@ npm test 1387 grün, e2e nicht gelaufen. Offen: Spieltest, Tokens `giants-*` in 
 Grund (Mensch): Bau zu Beginn reichte zum Sieg. Testwerte angepasst, Tor-Ausnahme jetzt Eingang statt Ziel.
 Offen: Spieltest (Start schwer genug? Auffanglinie am Ziel zu stark?).
 
+
+### 2026-12-24 · Akt III auf Canvas (Flackern auf Handy/Tablet)
+- Ursache (vermutet, nicht am Gerät nachgestellt): CSS-Animationen im großen Inline-SVG. Neu `src/old-world-canvas.js`: SVG bleibt unsichtbare Vorlage, Canvas zeichnet, 30 Bilder/s.
+- Bei künftigen Änderungen an Akt-III-Kunst: nur path/ellipse/circle/rect/text und die Transform-Funktionen aus insel-motion.json werden gezeichnet. Spieltest auf Tablet/Handy offen.
 ## 24.12. Hydra sichtbarer (Mensch 24.12.)
 Heilung live angezeigt (Bodenring, aufsteigende Plus), Heilsperre-Zeichen größer und 0,9 s; Figur 1,25-fach; Leben 320 → 500, Heilung 2 % → 4 % je Sekunde; Sonderwellen Schlangenbrut 18 → 14 und Lagunenmarsch 11 → 9 Hydras wegen HP-Band (ungespielt).
 Test B-257 Heilsperre in fx.test.js auf 0,9 s angepasst (Optik-Dauer absichtlich verlängert).
