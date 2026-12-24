@@ -1203,6 +1203,8 @@ const WINDKREIS = {
   ...Object.fromEntries(['typeHp', 'refillEnemies', 'excludeEnemies', 'bossSwap', 'looks', 'words'].map((k) => [k, MAPS.caravan[k]])),
   horde: WIND_HORDE,
   modifiers: { rewardFactor: 1.4 }, // wie Straße der Riesen und Versunkene Hallen
+  // gemalte Szene src/scenes/windkreis-scene.js, Steine, Wind und Mystik src/painted-windkreis.js; keine Burg, keine Fahne
+  theme: { painted: { scene: 'windkreis', noCastle: true, noFlag: true } },
 };
 // Probestrecken zum Spielen: nur die Testseite hängt sie an MAPS (kein Menü, keine Weltkarte, kein Fortschritt).
 export const DRAFT_MAPS = { windkreis: WINDKREIS };
@@ -1210,6 +1212,36 @@ export const DRAFT_MAPS = { windkreis: WINDKREIS };
 // Bossen, recharge = Ladezeit je Schale (s Spielzeit, nur während einer Welle), duration = Lauf des Schwalls über den Steg (s),
 // carrySpeed = Tempo, mit dem ein erfasster Gegner zurückgetragen wird (Kacheln/s)
 export const BOWL = { push: 4, damageShare: 0.05, bossFactor: 0.25, recharge: 35, duration: 1, carrySpeed: 10 };
+// Der Windkreis (nur Optik, aus windkreis-motion.json): Bewegung über der gemalten Szene (src/painted-windkreis.js).
+// Zeiten s, Strecken Rahmen-px, Winkel Grad. Paare [a, b] = von/nach bzw. kleinster/größter Wert. Die Ladezeit steht in WIND.
+export const WIND_MOTION = {
+  stone: { period: 4.6, lift: 4, liftBig: 6 },
+  veil: { speed: 58, len: 140, width: 14, waveSpeed: 2.2, // wellePhaseJeS
+    colors: { // [Farbe, Deckkraft] je Lage: aktiv und Ansage (geist)
+      active: { outer: ['#64dcd0', 0.34], mid: ['#d8fff0', 0.42], core: ['#fff6a1', 0.88], thread: ['#d8fff0', 0.7], dust: ['#fff6a1', 0.95], head: ['#fff6a1', 0.22] },
+      ghost: { outer: ['#64dcd0', 0.26], mid: ['#84ead5', 0.28], core: ['#84ead5', 0.5], thread: ['#84ead5', 0.55], dust: ['#84ead5', 0.9], head: ['#84ead5', 0.2] },
+    } },
+  grass: { period: 1.4, tilt: 9, offset: 0.11 },
+  arrow: { period: 1.6, alpha: [0.75, 1] },
+  ready: { period: 1.6, scale: [0.985, 1.02], alpha: [0.55, 1], star: [0.65, 0.95], starScale: 0.8 },
+  stages: 6,
+  turn: { duration: 1.8, runeStep: 0.16, veil: { len: 180, width: 16, gap: 190, speed: 520 }, star: [0.8, 2.2], fogLift: 26, spiralTurn: 90, spiralScale: [0.35, 1.12] },
+  announce: { fadeIn: 0.5, bob: 6, bobPeriod: 3.6, blink: 1.6, ghostAlpha: [0.25, 0.9], puff: 1, puffShift: [-18, 26] },
+  leaves: { count: 22, lap: [16, 30], center: [450, 376], radiusX: [180, 520], radiusY: [130, 310], flat: [0.6, 0.72] },
+  fog: { shift: 46, period: 17, footPeriod: 5.5, ground: { period: 34, lift: 4 } },
+  glint: { period: 3.4, offset: 0.61, alpha: [0.3, 1], scale: [0.6, 1.35] },
+  light: { period: 7, shift: 7, alpha: [0.35, 1] },
+  swirl: { count: 26, radii: [[76, 24], [62, 19]], lap: [11, 8], tilt: 7, backAlpha: 0.75, colors: ['#f2fffa', '#fff6a1'], dot: [2.3, 1.6] },
+  aura: { period: 6, offset: 0.9, breathe: [0.3, 1], alpha: 0.65, alphaBig: 0.5, still: 0.55, stillBig: 0.4, turning: 0.55 },
+  spark: { period: 5.5, rise: 34 },
+  twinkle: { period: 3.2, scale: [0.3, 1.1] },
+  smoke: { period: 4.2, rise: 18, drift: 6, alpha: 0.8 },
+  fox: { period: 3.8, scale: 1.05 },
+  path: [ // Weg-Schimmer vor dem großen Stein: [x1, x2, y, Farbe, Breite, Deckkraft]
+    [424, 476, 230, '#c9a67c', 34, 0.24], [420, 480, 230, '#e8cfa4', 16, 0.16],
+  ],
+  sprite: { step: 0.5, max: 3 }, // vorgerenderte Figuren: Auflösung in Stufen, höchstens max Geräte-px je Canvas-Einheit
+};
 // Versunkene Hallen "Die Mondwache" (nur Optik, aus hallen-v2-motion.json): Bewegung über der gemalten Szene
 // (src/painted-hallen.js). Zeiten s, Strecken Rahmen-px. Paare [a, b] = von/nach bzw. kleinster/größter Wert.
 export const HALLS_MOTION = {

@@ -29,10 +29,12 @@ import { GIANTS_SCENE } from './scenes/giants-scene.js';
 import { drawGiantsMotion } from './painted-giants.js';
 import { HALLS_SCENE } from './scenes/hallen-scene.js';
 import { drawHallsStill } from './painted-hallen.js';
+import { WIND_SCENE } from './scenes/windkreis-scene.js';
+import { drawWindStill } from './painted-windkreis.js';
 import { PIRATES_NM_SCENE, PIRATES_NM_FIGURES, PIRATES_NM_POSITIONS } from './scenes/pirates-nightmare-scene.js';
 
 // Szenen, die als fertige SVG vorliegen (MAPS.<id>.theme.painted.scene); <name>-nm = Albtraum-Fassung (B-291)
-const SCENES = { pirates: PIRATES_SCENE, 'pirates-nm': PIRATES_NM_SCENE, coast: COAST_SCENE, 'coast-nm': COAST_GHOST_SCENE, xmas: XMAS_SCENE, fork: FORK_SCENE, 'fork-nm': FORK_NM_SCENE, meadow: MEADOW_SCENE, 'meadow-nm': MEADOW_NM_SCENE, ice: ICE_SCENE, 'ice-nm': ICE_NM_SCENE, volcano: VOLCANO_SCENE, 'volcano-nm': VOLCANO_NM_SCENE, caravan: CARAVAN_SCENE, giants: GIANTS_SCENE, hallen: HALLS_SCENE }; // B-299: coast-nm = Geisterflotte; B-298: coast = Küstenwache (Figuren in painted-coast.js)
+const SCENES = { pirates: PIRATES_SCENE, 'pirates-nm': PIRATES_NM_SCENE, coast: COAST_SCENE, 'coast-nm': COAST_GHOST_SCENE, xmas: XMAS_SCENE, fork: FORK_SCENE, 'fork-nm': FORK_NM_SCENE, meadow: MEADOW_SCENE, 'meadow-nm': MEADOW_NM_SCENE, ice: ICE_SCENE, 'ice-nm': ICE_NM_SCENE, volcano: VOLCANO_SCENE, 'volcano-nm': VOLCANO_NM_SCENE, caravan: CARAVAN_SCENE, giants: GIANTS_SCENE, hallen: HALLS_SCENE, windkreis: WIND_SCENE }; // B-299: coast-nm = Geisterflotte; B-298: coast = Küstenwache (Figuren in painted-coast.js)
 // Name der Szene für den Look ('normal' | 'nightmare'); ohne Albtraum-Fassung die normale Szene
 export const sceneFor = (name, look = 'normal') => (look === 'nightmare' && SCENES[`${name}-nm`] ? `${name}-nm` : name);
 const isNm = (look) => look === 'nightmare';
@@ -133,6 +135,7 @@ export function drawSceneThumb(ctx, name) {
   else if (name === 'caravan') drawCaravanMotion(ctx, 0, true); // Karawanenrast: Lichtkreise, Figuren in Grundstellung
   else if (name === 'giants') drawGiantsMotion(ctx, 0, true); // Straße der Riesen: Figuren in Grundstellung
   else if (name === 'hallen') drawHallsStill(ctx); // Versunkene Hallen: Wächter in Ruhe
+  else if (name === 'windkreis') drawWindStill(ctx); // Windkreis: Wind A in Ruhe
   else if (name === 'xmas') drawXmasMotion(ctx, 0, true); // B-303b: Weihnachtsdorf, Lichter und Schnee in Ruhe
   else drawPirateMotion(ctx, 0, true, null, name === 'pirates-nm' ? 'nightmare' : 'normal');
   ctx.restore();
