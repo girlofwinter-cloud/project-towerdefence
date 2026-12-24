@@ -62,3 +62,15 @@ Die Klickfläche bleibt die Kachelfläche aus `HALLS_BOWLS` (tile/size); der obe
 - Mit Türmen auf allen Nachbarkacheln bleiben die Perlen beider Schalen sichtbar.
 - Nebel und Funken liegen nie über Türmen oder Gegnern; kein Nebelplatz auf Weg oder Bauplatz-Mitte.
 - `npm test`, `npm run test:e2e` grün, Konsole ohne Fehler; Zeichenzeit der Karte nicht merklich über Straße der Riesen (messen; Nebel als einmal vorgerenderte Sprites, je Frame nur verschieben).
+
+## Nachtrag 24.12. (Mensch: Start zu leicht): Bauten am Eingang und freier Vorplatz rechts
+Code in `quelle/gen.mjs` (`shrine`, `breach`, `forecourt`, `entrance`; eigener Seed, als letzte Ebene). Statisch, keine Bewegung, keine neuen Figuren. Stand: 30 Hindernisse, 153 Bauplätze (ersetzt die Zahlen oben).
+
+| Teil | Index | Kacheln | Rahmen-px |
+|---|---|---|---|
+| Mondschrein: Podest mit Stufenfront, Säulentor mit Mondzeichen, abgebrochener Giebel, Stümpfe, Säulentrommel | neu (`column` wiederverwendet) | gesperrt [0..2, 4..5] | x 52..168, y 195..289 (Giebel ragt 15 px in Zeile 3) |
+| Einbruch: Wasserloch mit zwei Säulenstümpfen, versunkenem Giebelfeld, Steinfaust mit Dreizack, Seerosen | neu (`sunkColumn`, `column`, `wave` wiederverwendet) | gesperrt [0..2, 7..10] | x 52..168, y 333..488 |
+| Freier Steinboden mit zwei Mosaiken, Moos, Gras (Runenschreine entfallen) | wie Bodenmosaike | frei [18..19, 4..5] und [18..19, 7..8] | x 770..850, y 210..450 |
+
+`src/config.js` `MAPS.hallen.obstacles`: 18 Kacheln links dazu, die 8 Kacheln `[18|19, 4|5|7|8]` weg; `obstacleReason` ohne „Tempeltreppe“; in `tests/game.test.js` 30 statt 38 und die Tor-Ausnahme `c >= 18` entfällt.
+Abnahme: auf allen 18 Kacheln links ist im Screenshot 1280 und 844 ein Bau oder Wasser; rechts stehen Türme auf freiem Boden; Weg nirgends verdeckt.

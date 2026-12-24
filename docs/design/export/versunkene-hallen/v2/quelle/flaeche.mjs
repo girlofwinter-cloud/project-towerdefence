@@ -4,7 +4,7 @@ import { POS, STEG } from './gen.mjs';
 import { GRID } from './render.mjs';
 const D = new URL('../', import.meta.url).pathname;
 const OUT = D + 'flaeche/project/'; fs.mkdirSync(OUT, { recursive: true });
-const ID = { scene: '/_blob/2f1d878a2161ce3a5042d8352b2ab5fd', tuerme: '/_blob/d22279cef87f63a537340f7e7d8d6556', gegner: '/_blob/a312b58908c1a9e62b27cd2e0c854035', insel: '/_blob/9a950eec92c559cd589f7da0ba21e90c' };
+const ID = { scene: '/_blob/c35b9a70a038ab4d808b78c4f4854fd4', tuerme: '/_blob/a164c3ad0e1e4e7b0921003c6b90b8fa', gegner: '/_blob/a312b58908c1a9e62b27cd2e0c854035', insel: '/_blob/9a950eec92c559cd589f7da0ba21e90c' };
 const M = JSON.parse(fs.readFileSync(D + 'hallen-v2-motion.json'));
 const fig = (n) => fs.readFileSync(D + `figures/${n}.svg`, 'utf8').replace(/^<svg[^>]*>\n?/, '').replace(/<\/svg>\s*$/, '').trim();
 const at = (x, y, body) => `<g transform="translate(${x} ${y})">${body}</g>`;
@@ -191,7 +191,7 @@ class Component extends DCLogic {
   boards[name] = { x, y, w: W, h: H, title, ...(inter ? { is_interactive: true } : {}) };
 };
 view('Main.dc.html', 'Desktop 1280x800: Schalen antippen (Play)', 1280, 800, 0, 0, 'Szene', 'false', true);
-view('Probe.dc.html', 'Turm-Probe mit Raster (163 Bauplätze)', 1280, 800, 1360, 0, 'Türme', 'true', true);
+view('Probe.dc.html', 'Turm-Probe mit Raster (153 Bauplätze)', 1280, 800, 1360, 0, 'Türme', 'true', true);
 view('Gegner.dc.html', 'Lesbarkeit: Gegner auf den Stegen', 1280, 800, 2720, 0, 'Gegner', 'false', true);
 view('A1920.dc.html', 'Desktop 1920x1080', 1920, 1080, 0, 920, 'Szene', 'false', true);
 view('Handy844.dc.html', 'Handy quer 844x390', 844, 390, 2000, 920, 'Szene', 'false', true);

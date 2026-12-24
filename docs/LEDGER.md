@@ -2225,3 +2225,8 @@ npm test 1387 grün, e2e nicht gelaufen. Offen: Spieltest, Tokens `giants-*` in 
 - Bestehende Meteor-Tests nutzen `meteorHit` (Aufschlag sofort), Prüfungen unverändert; ein neuer Test für die Verzögerung.
 
 - 24.12.: Giftanzeige vereinheitlicht (Mensch): nur noch Tropfen, je Dosis einer bis 6 (Reihen zu 3); Dosenpunkte des Giftmeisters entfernt. Branch agent/gift-tropfen.
+
+## 24.12. – Versunkene Hallen: Bauten am Eingang
+18 Kacheln links am Eingang gesperrt (Mondschrein, Einbruch), 8 Kacheln Tempeltreppe am Ziel frei (30 Hindernisse, 153 Bauplätze).
+Grund (Mensch): Bau zu Beginn reichte zum Sieg. Testwerte angepasst, Tor-Ausnahme jetzt Eingang statt Ziel.
+Offen: Spieltest (Start schwer genug? Auffanglinie am Ziel zu stark?).

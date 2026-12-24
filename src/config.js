@@ -1136,9 +1136,10 @@ MAPS.hallen = {
   water: HALLS_LAGOON,
   obstacles: [
     ...HALLS_BOWLS.flatMap(({ tile: [c, r], size: [w, h] }) => Array.from({ length: w * h }, (_, i) => [c + (i % w), r + Math.floor(i / w)])),
-    [18, 4], [19, 4], [18, 5], [19, 5], [18, 7], [19, 7], [18, 8], [19, 8], // Tempeltreppe mit Säulen
+    // Mensch 24.12.: links am Eingang gesperrt (Mondschrein, Einbruch), sonst reicht der Bau zu Beginn für den Sieg
+    ...[4, 5, 7, 8, 9, 10].flatMap((r) => [0, 1, 2].map((c) => [c, r])),
   ],
-  obstacleReason: 'Hier stehen die Götterfiguren oder das Gebäude mit der Tempeltreppe',
+  obstacleReason: 'Hier stehen die Götterfiguren oder Trümmer im Gebäude',
   flagTiles: [],
   world: 'alte-welt',
   noNightmare: true,
