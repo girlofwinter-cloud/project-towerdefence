@@ -2226,3 +2226,4 @@ npm test 1387 grün, e2e nicht gelaufen. Offen: Spieltest, Tokens `giants-*` in 
 ## 2026-12-24 · Sand in Akt III auf Handy und Tablet (Mensch)
 - Karawanenrast und Straße der Riesen: Sand, Sandnebel, Sturm (dazu Goldstaub) laufen jetzt auch auf Touch-Geräten; vorher laut Bauvorlage abgeschaltet. reduced motion bleibt ohne.
 - Optik-Tests angepasst (caravan-optik, giants-optik): "nur Desktop" heißt jetzt "nicht bei reduced motion". Offen: Ruckeln auf echten Geräten ungemessen.
+- Endstand (Mensch 24.12. "Pfad A ca. 6 %, Pfad B ca. 3 %"): Faktor 2,02, Sturmspule 2,12, Kettenblitz 1,65, Giftmeister 1,07, Gletscherherz 1,45, Laserlanze 0,78. Belagerungskanone (2) steigt wie Pfad A um rund 6 % (Test "mindestens doppelter Schaden").
