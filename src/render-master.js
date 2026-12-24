@@ -23,7 +23,6 @@ const clamp01 = (v) => (v > 0 ? (v < 1 ? v : 1) : 0);
 const ageOf = (e) => (Number.isFinite(e.max - e.ttl) ? Math.max(0, e.max - e.ttl) : 0);
 const ok = (...v) => v.every(Number.isFinite);
 const P_BLOCK_ABOVE = POISON_FX.block.above;
-const P_DOSE_RING = POISON_FX.bubbles.r.length; // so viele Dosen zeigt der Bodenring; mehr (Pfad B) zeigen die Dosenpunkte
 // 4-Spitzen-Stern der Bauvorlage: Spitzen r, Innenpunkte 0,25 r auf den Diagonalen
 const star4 = (ctx, x, y, r) => starPath(ctx, x, y, r, r * 0.354, 4, -Math.PI / 2);
 
@@ -128,12 +127,10 @@ export function drawMasterOver(ctx, state, reduced = false) {
     if (!flying(e)) for (const g of grounds) if (g && g.kind === 'fire' && inside(e, g)) { burning = true; break; }
     const marked = time < (e.markedUntil || 0);
     const broken = time < (e.armorBrokenUntil || 0); // B-258 Rüstung gebrochen
-    const doses = e.poisonCap > P_DOSE_RING && e.poisonStacks > 0 && time < (e.poisonUntil || 0) ? Math.min(e.poisonStacks, H.poison.dots) : 0; // B-362: Pfad B bis 5 Dosen
-    if (!burning && !marked && !broken && !doses) continue;
+    if (!burning && !marked && !broken) continue;
     const m = enemyMetrics(e);
     if (!m) continue;
     const above = marked ? MK.arrow[1] + MK.arrowGap : 0;
-    if (doses) drawPoisonDots(ctx, e.x, m.bar - H.poison.dotAbove - above, doses);
     if (marked) drawMark(ctx, e, m, time, reduced);
     if (burning && takeBudget(budget, 1)) drawEnemyFlame(ctx, e.x, m.bar - BU.enemyFlame - above, time, reduced, e.id || 0);
     if (broken) drawArmorBroken(ctx, e.x + (burning ? SB.armorMark.size[0] : 0), m.bar - SB.armorMark.lift - above, e.armorBrokenUntil - time, reduced);
@@ -967,25 +964,6 @@ function drawBranchBurst(ctx, e, t, age, foot) {
 }
 
 // ---------- B-362: Schuss/Treffer-Spuren Pfad B (Tuerme-Pfadmerkmal.md, pfad-motion.json "treffer") ----------
-// Dosenpunkte über dem Lebensbalken: bis 5 Kreise, gefüllt je Dosis
-function drawPoisonDots(ctx, x, y, n) {
-  const c = H.poison;
-  if (!ok(x, y)) return;
-  ctx.save();
-  ctx.strokeStyle = M.ink;
-  ctx.lineWidth = c.dotInkW;
-  for (let i = 0; i < c.dots; i++) {
-    const px = x + (i - (c.dots - 1) / 2) * c.dotGap;
-    ctx.beginPath();
-    ctx.arc(px, y, c.dotR, 0, TWO_PI);
-    ctx.fillStyle = S.branch.colors.arrow;
-    ctx.globalAlpha = i < n ? 1 : 0.25;
-    ctx.fill();
-    ctx.globalAlpha = 1;
-    ctx.stroke();
-  }
-  ctx.restore();
-}
 // Giftwolke: vier Kreise wachsen, steigen leicht und verblassen
 function drawPoisonCloud(ctx, e, reduced) {
   if (!ok(e.x, e.y)) return;

@@ -2228,3 +2228,6 @@ npm test 1387 grün, e2e nicht gelaufen. Offen: Spieltest, Tokens `giants-*` in 
 - Optik-Tests angepasst (caravan-optik, giants-optik): "nur Desktop" heißt jetzt "nicht bei reduced motion". Offen: Ruckeln auf echten Geräten ungemessen.
 - Endstand (Mensch 24.12. "Pfad A ca. 6 %, Pfad B ca. 3 %"): Faktor 2,02, Sturmspule 2,12, Kettenblitz 1,65, Giftmeister 1,07, Gletscherherz 1,45, Laserlanze 0,78. Belagerungskanone (2) steigt wie Pfad A um rund 6 % (Test "mindestens doppelter Schaden").
 - Korrektur (Mensch 24.12. "nur Option A besser"): nur Pfad A stärker (Faktor 2,02, Sturmspule 2,12, rund 6 %). Pfad B effektiv wie vorher (Giftmeister 1,035, Gletscherherz 1,41, Laserlanze 0,753, Kettenblitz 1,6; Belagerungskanone 1,91, rund +1,5 % wegen Test "mindestens doppelter Schaden"). Ersetzt die Werte oben. Nur lokal, nicht gepusht.
+
+
+- 24.12.: Giftanzeige vereinheitlicht (Mensch): nur noch Tropfen, je Dosis einer bis 6 (Reihen zu 3); Dosenpunkte des Giftmeisters entfernt. Branch agent/gift-tropfen.

@@ -2700,7 +2700,7 @@ export const MASTER_FX = {
     },
     // Schuss/Treffer-Spuren (pfad-motion.json "treffer"); Zeiten in s, Maße in Spiel-px
     hit: {
-      poison: { life: 1.3, puffs: [[-6, 2, 5], [5, -1, 6.5], [0, -7, 8], [8, 6, 5.5]], alpha: 0.65, grow: 0.35, dots: 5, dotR: 3.4, dotGap: 9, dotInkW: 1.2, dotAbove: 5, trail: { w: 4, inkW: 6 } },
+      poison: { life: 1.3, puffs: [[-6, 2, 5], [5, -1, 6.5], [0, -7, 8], [8, 6, 5.5]], alpha: 0.65, grow: 0.35, trail: { w: 4, inkW: 6 } },
       knock: { life: 1.4, rx: 22, ry: 6, ringW: 3, inkW: 5, chevron: 16, chevronW: 3, chevronGap: 10, fade: 0.5 },
       cage: { spikes: 5, w: 7, h: [24, 36], grow: 0.2, diamondR: 4.5, diamondGap: 11, diamondLift: 14, life: 0.8, inkW: 1.5 },
       pierce: { life: 0.6, beamLife: 0.25, beamW: 5, inkW: 8, ringR: 14, ringLife: 0.35, ringStagger: 0.1, ringW: 2.5, core: '#e8fffd', coreW: 1.6, ext: 8 },
@@ -3171,7 +3171,7 @@ export const BOSS_ENTRY = {
 // Spitze und Spur des Giftpfeils, Tropfen neben dem Lebensbalken, Bodenring in Dritteln, Blasen, Heilsperre-Zeichen.
 export const POISON_FX = {
   head: '#a6e22e', trail: '#a6e22e', trailShare: 0.14, trailMin: 16, trailW: 2, trailDash: [4, 3], trailAlpha: 0.9, trailSteps: 4, trailReduced: 0.7,
-  drop: [7, 10], dropGap: 2, dropInkW: 1.5, gloss: 'rgba(255,243,210,0.8)',
+  drop: [7, 10], dropGap: 2, dropRow: 3, dropMax: 6, dropInkW: 1.5, gloss: 'rgba(255,243,210,0.8)',
   ring: { rx: 0.48, flat: 0.3, w: 2.5, inkW: 4, inkAlpha: 0.55, seg: 0.9 },
   bubbles: { r: [2.2, 1.9, 1.6], rise: 14, life: 1.6, stagger: 0.5, belly: 0.35, inkW: 1 }, // belly: Start über dem Fuß (Anteil der Figurhöhe)
   block: { r: 9, box: 30, above: 10, plus: '#78f0aa', plusW: 3, slash: '#ff6b5a', slashW: 2.2, slashInkW: 4, life: 0.6, pop: [1.3, 0.12] },
