@@ -1149,9 +1149,63 @@ MAPS.hallen = {
   // gemalte Szene src/scenes/hallen-scene.js, Wächter, Guss und Mystik src/painted-hallen.js; keine Burg, keine Wellenfahne
   theme: { painted: { scene: 'hallen', noCastle: true, noFlag: true } },
 };
-// Probestrecken zum Spielen: nur die Testseite hängt sie an MAPS (kein Menü, keine Weltkarte, kein Fortschritt). Zurzeit leer:
-// Karawanenrast, Straße der Riesen und Versunkene Hallen sind live (Orte der Alten Welt).
-export const DRAFT_MAPS = {};
+// B-399 Akt III, Der Windkreis (Runenhain, Anemors Prüfung; bisher nur Testseite). Ein Eingang, ein Ziel, zwei
+// spiegelgleiche Ringhälften: Der Wind gibt an jeder Weggabel die Seite vor (WIND, game.js). Werte ungetestet (Spieltest).
+// Wellen wie auf den anderen Karten der Alten Welt, mit den Harpyien als Anemors Wesen.
+const WIND_HORDE = {
+  focus: 'harpy',
+  formation: ['swarm', 'rearguard', 'squads'],
+  traits: CARAVAN_HORDE.traits,
+  normal: { ...CARAVAN_HORDE.normal, atLeast: { ...CARAVAN_HORDE.normal.atLeast, harpy: 6 } },
+  pool: [
+    { home: 7, name: 'Windläufer', icon: 'runner', tip: 'Zentauren spüren keinen Frost: Blitz und Pfeile.', factors: { grunt: 0.2, runner: 2, tank: 0.5 }, atLeast: { runner: 32, harpy: 6 }, fill: ['runner', 'tank'], trim: ['grunt', 'tank'] },
+    { home: 11, name: 'Wirbelherde', icon: 'minotaur', tip: 'Minotauren stürmen getroffen los: Frost bremst.', factors: { grunt: 0.2, runner: 0.2, tank: 0.5 }, atLeast: { minotaur: 22, harpy: 8 }, fill: ['minotaur'], trim: ['grunt', 'runner', 'tank'] },
+    { home: 14, name: 'Harpyiensturm', icon: 'harpy', tip: 'Harpyien fliegen: Kanonen treffen sie nicht.', factors: { grunt: 0.1, runner: 0.2, tank: 0.3 }, atLeast: { harpy: 40 }, fill: ['harpy'], trim: ['grunt', 'runner', 'tank'] },
+    { home: 18, name: 'Steinmarsch', icon: 'tank', tip: 'Scharfschützen treffen Golems härter.', factors: { grunt: 0.1, runner: 0.2, tank: 1.4 }, atLeast: { tank: 11, harpy: 14 }, fill: ['tank', 'harpy'], trim: ['grunt', 'runner'] },
+    { home: 11, name: 'Kreiswache', icon: 'shielded', tip: TIP.hardShields, factors: { grunt: 0.2, runner: 0.25, tank: 0.5, shielded: 9.4 }, atLeast: { shielded: 24, harpy: 8 }, fill: ['tank', 'runner', 'grunt'], trim: ['grunt', 'runner', 'tank'] },
+    { home: 11, name: 'Nachtschwingen', icon: 'bat', tip: TIP.flyers, factors: { grunt: 0.2, runner: 0.25, bat: 5 }, atLeast: { bat: 30, harpy: 8 }, fill: ['bat', 'tank'], trim: ['grunt', 'runner'] },
+  ],
+};
+// Windwechsel (ungetestet: Spieltest des Menschen). recharge = Ladezeit nach dem Antippen (s Spielzeit, nur während einer
+// Welle), anemorWaves = vor diesen Wellen dreht Anemor selbst (beim Wellenstart, Ansage in der Pause davor)
+export const WIND = { recharge: 12, anemorWaves: [6, 11, 16] };
+const WINDKREIS = {
+  name: 'Der Windkreis',
+  // Weg A (oben herum) und Weg B (unten herum); Wind A = waypoints, Wind B = extraPaths
+  waypoints: [[-1, 7], [3, 7], [3, 1], [16, 1], [16, 7], [13, 7], [13, 10], [6, 10], [6, 7], [8, 7]],
+  extraPaths: [[[-1, 7], [3, 7], [3, 13], [16, 13], [16, 7], [13, 7], [13, 4], [6, 4], [6, 7], [8, 7]]],
+  // forks = Weggabeln (Wegkacheln), split = Ende der ersten Ringhälfte auf beiden Wegen. tap = antippbare Fläche des
+  // großen Steins (Feld-px, windkreis-positions.json "antippen"), stone = seine Standfläche (Kacheln)
+  wind: { forks: [[3, 7], [13, 7]], split: [16, 7], stone: { tile: [9, 5], size: [2, 5] }, tap: { x: 344, y: 130, w: 112, h: 240 } },
+  // Gesperrte Kacheln aus docs/design/export/windkreis/r3/hindernisse.json
+  obstacles: [
+    [9, 5], [10, 5], [9, 6], [10, 6], [9, 7], [10, 7], [9, 8], [10, 8], [9, 9], [10, 9], // Windstein (schwebender Stein)
+    [6, 2], [6, 3], // Kreisstein hinten links
+    [13, 2], [13, 3], // Kreisstein hinten rechts
+    [4, 5], [4, 6], [4, 7], // Kreisstein Mitte links
+    [15, 5], [15, 6], // Kreisstein Mitte rechts
+    [6, 11], [6, 12], // Kreisstein vorn links
+    [13, 11], [13, 12], // Kreisstein vorn rechts
+    [0, 5], [1, 5], [0, 6], [1, 6], // Säulen am Eingang
+    [2, 5], [2, 6], [4, 8], [5, 8], // Buschgruppe am Eingang
+    [0, 8], [1, 8], [2, 8], [0, 9], [1, 9], [2, 9], // Zypressenhain am Eingang
+    [0, 12], [1, 12], [2, 12], [0, 13], [1, 13], [2, 13], // Umgestürzter Steinriese
+    [0, 0], [1, 0], [0, 1], [1, 1], // Haine oben links
+    [17, 0], [18, 0], [19, 0], [18, 1], [19, 1], [18, 2], [19, 2], [19, 3], // Berghang oben rechts
+    [18, 5], [19, 5], [18, 6], [19, 6], // Zypressen rechts Mitte
+    [17, 9], [18, 9], // Reisezelte
+    [18, 11], [19, 11], [17, 12], [18, 12], [19, 12], // Zypressenhain rechts unten
+  ],
+  obstacleReason: 'Hier stehen Runensteine, Bäume oder Trümmer',
+  flagTiles: [],
+  world: 'alte-welt',
+  noNightmare: true,
+  ...Object.fromEntries(['typeHp', 'refillEnemies', 'excludeEnemies', 'bossSwap', 'looks', 'words'].map((k) => [k, MAPS.caravan[k]])),
+  horde: WIND_HORDE,
+  modifiers: { rewardFactor: 1.4 }, // wie Straße der Riesen und Versunkene Hallen
+};
+// Probestrecken zum Spielen: nur die Testseite hängt sie an MAPS (kein Menü, keine Weltkarte, kein Fortschritt).
+export const DRAFT_MAPS = { windkreis: WINDKREIS };
 // Götterschalen (B-398, ungetestet: Spieltest des Menschen). push = Rückspülweite (Kacheln), bossFactor = Anteil davon bei
 // Bossen, recharge = Ladezeit je Schale (s Spielzeit, nur während einer Welle), duration = Lauf des Schwalls über den Steg (s),
 // carrySpeed = Tempo, mit dem ein erfasster Gegner zurückgetragen wird (Kacheln/s)

@@ -1,7 +1,7 @@
 // Spiel-Logik: kompletter Zustand + update(). Kein DOM, kein Canvas -> in Node testbar.
 import {
   TILE, COLS, ROWS, START_GOLD, START_LIVES, maxWavesFor, SELL_RATIO, MAX_LEVEL, MAX_SUBSTEP, TARGET_MODES,
-  MAPS, BOWL, DEFAULT_MAP_ID, LANE_ASYNC, BOAT_CANNON_BONUS, TOWER_TYPES, ABILITIES, WIDTH, HEIGHT, ENEMY_TYPES, LAVA, FX_STYLE, AUTO_WAVE_DELAY, earlyStartBonus, PLAIN_BOSS_WAVES, FORMATION, TUTORIAL, waveFor, hordeSupply, waveBonus, hpScale, nightmareHpFactor, lightHpFactor, meteorDamage, isBoss, CURSES, CASTER_BOSSES,
+  MAPS, BOWL, WIND, DEFAULT_MAP_ID, LANE_ASYNC, BOAT_CANNON_BONUS, TOWER_TYPES, ABILITIES, WIDTH, HEIGHT, ENEMY_TYPES, LAVA, FX_STYLE, AUTO_WAVE_DELAY, earlyStartBonus, PLAIN_BOSS_WAVES, FORMATION, TUTORIAL, waveFor, hordeSupply, waveBonus, hpScale, nightmareHpFactor, lightHpFactor, meteorDamage, isBoss, CURSES, CASTER_BOSSES,
 } from './config.js';
 import { buildPath, pointAt, pathTiles, distanceAt, visiblePathTiles, tunnelSpans } from './path.js';
 import { TUNNEL } from './config.js'; // B-282: Tunnel (Bergwerk)
@@ -138,6 +138,8 @@ export function createGame({ mapId, mode, seed, curse: cursed, ...overrides } = 
     state.tunnels = overrides.path || overrides.paths ? []
       : [tunnelSpans(state.path, MAPS[id].tunnels || []), ...extraPaths.map((_, i) => tunnelSpans(state.paths[i + 1], MAPS[id].extraTunnels?.[i] || []))];
   }
+  // Windkreis: aus zwei Wegen werden vier (je Ringhälfte eine Wahl), Index = erste Hälfte + 2 * zweite Hälfte
+  if (!overrides.wind && MAPS[id].wind) setupWind(state, waypoints, extraPaths[0], MAPS[id].wind);
   // B-398: Götterschalen: from/to als Wegstrecke (px) des eigenen Stegs, zu Beginn voll
   if (!overrides.bowls && MAPS[id].bowls) {
     const mid = (n) => (n + 0.5) * TILE;
@@ -520,6 +522,7 @@ export function startWave(state) {
   state.autoWaveIn = null; // B-121: ein Start (manuell oder automatisch) beendet den Countdown
   state.wave += 1;
   const wave = state.wave;
+  if (state.wind && WIND.anemorWaves.includes(wave)) flipWind(state); // Anemor dreht beim Wellenstart
   if (!early) {
     state.waveActive = true;
     state.waveTime = 0;
@@ -539,6 +542,59 @@ export function startWave(state) {
   const pos = pointAt(state.path, TILE);
   state.effects.push({ kind: 'coin', x: pos.x, y: pos.y, text: `+${bonus}`, ttl: 0.8, max: 0.8 });
   return { ok: true, wave, bonus };
+}
+
+// ---------- Windkreis ----------
+function setupWind(state, a, b, def) {
+  const cut = (w) => w.findIndex(([c, r]) => c === def.split[0] && r === def.split[1]);
+  const join = (first, second) => buildPath([...first.slice(0, cut(first) + 1), ...second.slice(cut(second) + 1)], TILE);
+  state.paths = [state.path, join(b, a), join(a, b), buildPath(b, TILE)];
+  state.entranceCount = 1; // ein Eingang: keine Aufteilung der Spawn-Liste
+  const mid = (n) => (n + 0.5) * TILE;
+  // forks = Wegstrecke (px) der beiden Gabeln, auf allen vier Wegen gleich (spiegelgleich)
+  state.wind = { side: 0, charge: 1, turnedAt: null, forks: def.forks.map(([c, r]) => distanceAt(state.path, mid(c), mid(r))) };
+}
+
+// Weg eines Gegners nach der Gabelregel: vor einer Gabel gilt der Wind, dahinter bleibt die gewählte Hälfte
+function windLane(wind, e) {
+  const [f1, f2] = wind.forks;
+  const first = e.dist <= f1 ? wind.side : e.lane & 1;
+  const second = e.dist <= f2 ? wind.side : e.lane >> 1;
+  return first + 2 * second;
+}
+
+function flipWind(state) {
+  state.wind.side = 1 - state.wind.side;
+  state.wind.turnedAt = state.time;
+}
+
+// Trifft der Punkt (Feld-px) den großen Windstein (Figur oder Standfläche)?
+export function windStoneAt(state, x, y) {
+  if (!state.wind) return false;
+  const { tap, stone: { tile: [c, r], size: [w, h] } } = MAPS[state.mapId].wind;
+  const inside = (rx, ry, rw, rh) => x >= rx && x < rx + rw && y >= ry && y < ry + rh;
+  return inside(tap.x, tap.y, tap.w, tap.h) || inside(c * TILE, r * TILE, w * TILE, h * TILE);
+}
+
+// Windstein antippen: dreht den Wind, danach lädt er neu (nur während einer Welle)
+export function turnWind(state) {
+  const wind = state.wind;
+  if (!wind) return { ok: false, reason: 'Hier weht kein Wind' };
+  if (state.status !== 'playing') return { ok: false, reason: 'Spiel ist vorbei' };
+  if (state.paused) return { ok: false, reason: 'Spiel ist pausiert' };
+  if (wind.charge < 1) return { ok: false, reason: 'Der Wind sammelt sich noch' };
+  wind.charge = 0;
+  flipWind(state);
+  return { ok: true };
+}
+
+// Sagt Anemor an? In der Pause vor einer seiner Wellen.
+export function windAnnounced(state) {
+  return !!state.wind && state.status === 'playing' && !state.waveActive && WIND.anemorWaves.includes(state.wave + 1);
+}
+
+function windStep(state, dt) {
+  if (state.wind && state.waveActive) state.wind.charge = Math.min(1, state.wind.charge + dt / WIND.recharge);
 }
 
 // B-398: Index der Götterschale auf dieser Kachel, sonst -1
@@ -653,8 +709,10 @@ export function spawnEnemy(state, type, wave = state.wave, lane = null, elite = 
   const hp = Math.round(def.hp * hpScale(Math.max(1, stage), state.modifiers?.hpGrowthLate) * nightmareHpFactor(stage, state.modifiers, special, type)
     * (state.modifiers?.enemyHp ?? 1) * mapTypeHp(state.mapId, type) * lightHpFactor(stage, type) * hpFactor); // B-282: Leben-Faktor der Karte; B-329a: Einstieg-Welle
   const paths = state.paths || [state.path];
-  // B-124: vorgeplante Seite aus der Spawn-Liste, sonst Wechsel wie bisher
-  if (!(Number.isInteger(lane) && lane >= 0 && lane < paths.length)) lane = laneFor(state, type, state.entranceCount ?? paths.length);
+  // B-124: vorgeplante Seite aus der Spawn-Liste, sonst Wechsel wie bisher (Windkreis: beide Hälften nach dem Wind)
+  if (!(Number.isInteger(lane) && lane >= 0 && lane < paths.length)) {
+    lane = state.wind ? state.wind.side * 3 : laneFor(state, type, state.entranceCount ?? paths.length);
+  }
   const path = paths[lane];
   const pos = pointAt(path, 0);
   const enemy = {
@@ -815,6 +873,7 @@ export function update(state, dt) {
   graveyardStep(state, dt);
   digStep(state, dt);
   bowlStep(state, dt); // B-398
+  windStep(state, dt);
   moveEnemies(state, dt);
   if (state.status !== 'playing') return;
   sharkStep(state, dt); // B-289
@@ -1008,6 +1067,7 @@ function digArrive(state, e, from) {
 
 function moveEnemies(state, dt) {
   for (const e of state.enemies) {
+    if (state.wind) e.lane = windLane(state.wind, e); // vor dem Schritt: an der Gabel zählt der Wind von jetzt
     if (e.wash > 0) { // B-398: vom Schwall zurückgetragen (auch eingefroren), nie hinter die Gabelung
       const step = Math.min(e.wash, BOWL.carrySpeed * TILE * dt);
       e.wash -= step;

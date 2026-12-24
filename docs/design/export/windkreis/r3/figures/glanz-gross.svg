@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-400 -300 1600 1000" overflow="visible">
+<ellipse cx="0" cy="0" rx="9" ry="9" fill="#84ead5" opacity="0.2"/>
+<ellipse cx="0" cy="0" rx="4.5" ry="4.5" fill="#84ead5" opacity="0.3"/>
+<path d="M0 -9Q1.2 -1.2 9 0Q1.2 1.2 0 9Q-1.2 1.2 -9 0Q-1.2 -1.2 0 -9Z" fill="#ffffff"/>
+</svg>
