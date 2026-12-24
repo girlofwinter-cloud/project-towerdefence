@@ -67,6 +67,8 @@ Welche davon ins Spiel kommen, wählt der Mensch nach den Entwürfen. Graue Wege
 - **Weg:** vom Tempel oben links hinab, Ziel ist das Tor [18..19, 3..9]. Die Horde will die Riegel wieder vorschieben.
 - **Mechanik-Bauteil:** das Tor. Alle vier Wellen fällt ein Riegel (je einer in der Farbe eines Gottes), das Klopfen wird stärker. Antippen: ein großes Klopfen, danach lädt es neu.
 - **Sichtbar:** Tor beult sich, Staub fällt, eine Welle läuft über den Boden, Gegner stolpern. Mit jedem Riegel geht das Tor weiter auf: erst Licht in den Ritzen, dann ein Auge, dann Finger um die Kante, am Ende das freundliche Gesicht (Aussehen nach dem Orogas-Porträt). Nie bedrohlich.
+- **Entschieden (Mensch 25.12.):** Das Klopfen bleibt wie oben beschrieben, "mehr ein Gimmick"; keine Riegelträger, kein Klopfen von selbst. Damit die Karte nicht zu leicht wird (längster Weg des Akts, 54 Kacheln, 13 Kurven), sind die Gegner hier etwas schneller; der Spieler erfährt das vorher und muss das Klopfen ausnutzen. Umsetzung über das vorhandene `modifiers.enemySpeed`, Startwert Vorschlag 1,2 (Spieltest entscheidet), Hinweis in der Kartenbeschreibung.
+- **Startwerte Klopfen (Vorschlag, ungetestet):** Stolpern 1 s, je Riegel länger bis 2 s; Reichweite halbes Feld bis ganze Karte; Ladezeit 30 s; Bosse ein Viertel der Zeit; Flieger unberührt; kein Schaden.
 - **Story:** Das Klopfen aus dem ganzen Akt wird zur Hilfe. Der leere sechste Stuhl steht bereit.
 
 ### Die singenden Steine
