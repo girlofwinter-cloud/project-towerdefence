@@ -1769,7 +1769,8 @@ body.tut-aktiv #message { display: none; }
 /* Akt III · gemalte Insel mit den Ortsplaketten aus Bauvorlage 2l-3 */
 .old-world-art { display: none; }
 #start-screen.on-old-island .old-world-art { display: block; position: absolute; inset: 0 0 auto; overflow: hidden; }
-.old-world-scene { position: absolute; font-family: var(--display); }
+.old-world-scene { position: absolute; font-family: var(--display); opacity: 0; }
+.old-world-canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 #start-screen.on-old-island :is(.world-base, .world-fx) { display: none; }
 #start-screen.on-old-island:is([data-size="quer"], [data-size="klein"]) .world-frame {
   border: var(--w-frame) solid var(--ink);
