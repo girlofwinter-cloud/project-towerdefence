@@ -2253,3 +2253,5 @@ Test B-257 Heilsperre in fx.test.js auf 0,9 s angepasst (Optik-Dauer absichtlich
 - Ergebnis: fertig, Branch agent/windkreis (nicht gepusht, kein PR). Karte in DRAFT_MAPS; Wind an beiden Gabeln, Anemor vor Welle 6/11/16, Ladezeit 12 s (alle Werte ungespielt, WIND in config.js).
 - Tests: npm test 1424 grün, e2e testpage 11 grün. Zwei Zeichenfehler in windkreis-scene.svg behoben (Hügelkante hinter Zypresse, Morgenstreifen weich); quelle/scene.mjs nicht nachgezogen.
 - Offen: Spieltest; 844 mit 4-facher Drosselung ohne GPU nur 20 Bilder/s (mit GPU 60); Design-System um runen-/map-windkreis-Tokens ergänzen.
+
+- **Nachtrag Windkreis (B-399, 25.12.):** Mensch nach dem ersten Spielen: selbst drehen lohnt sich nicht, das Spiel soll drehen, damit man beide Wege ausbaut. Antippen entfernt, Drehplan `WIND.plan` (ab Welle 3 beim Start, ab 9 mitten in der Welle, ab 15 zweimal), Runen zählen herunter, Ansage 3 s vorher. 1425 Tests grün, Werte ungespielt.

@@ -3,9 +3,9 @@
 // rastert painted-pirates.js). Nur Zeichnen, keine Spiel-Logik: der Wind wird aus state.wind nur gelesen.
 // Alles liegt unter Türmen und Gegnern. Koordinaten: Rahmen-px; ctx steht beim Aufruf im Feld (0,0 = Feldecke).
 // t = Uhr in s, das Drehen läuft in Spielzeit (state.time).
-import { FRAME_MARGIN, VIEW_WIDTH, WIND_MOTION as M, mulberry32 } from './config.js';
+import { FRAME_MARGIN, VIEW_WIDTH, WIND, WIND_MOTION as M, mulberry32 } from './config.js';
 import { parseFigure, drawElements, boxOf, withAlpha } from './svg-figure.js';
-import { windAnnounced } from './game.js';
+import { windAnnounced, windLeft } from './game.js';
 import { WIND_FIGURES, WIND_POSITIONS as POS } from './scenes/windkreis-scene.js';
 
 const TWO_PI = 2 * Math.PI;
@@ -139,15 +139,17 @@ function drawVeil(ctx, o) {
 
 // ---------- Zustand ----------
 const memory = new WeakMap(); // state.wind -> Beginn der Ansage (Uhr), nur fürs Einblenden Anemors
-// Was zeigt der Wind gerade? side/next 'a' | 'b', stage 0..6 (Ladestufe), turn 0..1 beim Drehen (sonst null)
+// Was zeigt der Wind gerade? side/next 'a' | 'b', stage 0..6 (leuchtende Runen: füllen sich bis zum Dreh, ohne geplanten Dreh alle an), turn 0..1 beim Drehen (sonst null)
 export function windView(state, reduced = false) {
   const w = state.wind;
   const side = w.side ? 'b' : 'a';
   const age = w.turnedAt === null ? Infinity : state.time - w.turnedAt;
+  const left = windLeft(state);
+  const charge = Number.isFinite(left) ? 1 - clamp01(left / WIND.fill) : 1;
   return {
     side, next: w.side ? 'a' : 'b',
-    ready: w.charge >= 1,
-    stage: Math.floor(clamp01(w.charge) * M.stages + 1e-9),
+    ready: charge >= 1,
+    stage: Math.floor(clamp01(charge) * M.stages + 1e-9),
     turn: !reduced && age >= 0 && age < M.turn.duration ? age / M.turn.duration : null,
     announce: windAnnounced(state),
   };
@@ -166,7 +168,7 @@ export function windParts(view, t, { reduced = false, compact = false, since = I
   const lift = turning ? Math.sin(Math.PI * u) : 0;
   const [dx0, dy0] = POS.scheibe;
 
-  if (ready && !turning) {
+  if (announce && !turning) { // Ring um die Scheibe: gleich dreht der Wind
     const R = M.ready, k = reduced ? 1 : swing01(tt, R.period);
     fig('bereit-ring', dx0, dy0, reduced ? {} : { s: lerp(R.scale[0], R.scale[1], k), alpha: lerp(R.alpha[0], R.alpha[1], k) });
   }
@@ -195,11 +197,12 @@ export function windParts(view, t, { reduced = false, compact = false, since = I
 
   // Anemor: beim Ansagen (bläst) und beim Drehen
   const [ax, ay] = POS.anemor;
-  if (announce || turning) {
+  const stay = announce && !turning && !(since < M.announce.stay) ? 0 : 1; // in der Pause bleibt er nur kurz, der Bauplatz wird frei
+  if ((announce && stay) || turning) {
     const N = M.announce;
     const enter = reduced ? 1 : clamp01((turning && !announce ? u * M.turn.duration : since) / N.fadeIn);
     const bob = reduced ? 0 : N.bob * swing01(tt, N.bobPeriod);
-    fig(turning ? 'anemor' : 'anemor-pustet', ax - 40 * (1 - enter), ay - bob, { s: POS.anemorMass, alpha: enter });
+    fig(turning ? 'anemor' : 'anemor-pustet', ax - 40 * (1 - enter), ay - bob, { s: POS.anemorMass, alpha: enter * (turning || reduced ? 1 : clamp01((N.stay - since) / N.fadeOut)) });
     if (!turning) {
       const p = reduced ? 0.35 : wrap(tt / N.puff, 1);
       const alpha = reduced ? 1 : track(p, [[0, 0], [0.35, 1], [1, 0]]);

@@ -3,7 +3,7 @@ import { PATH_SVG } from './path-icons.js';
 import { MILESTONES, DAILY_BADGE_NAMES, BADGE_TIERS, NIGHTMARE, BOSS_BAR, TILE, mapText, AKT3_STYLE, FRAME_MARGIN, VIEW_WIDTH, VIEW_HEIGHT, PAINTED_STYLE, FIGURE_STYLE, SHOP_CARD, TOWER_TYPES, MAX_WAVES, maxWavesFor, MAPS, SPEED_STEPS, TARGET_MODES, MAX_SUBSTEP, LOW_LIVES, ABILITIES, ICON, VIEW_FIT, COIN_BURST, HUD_BAR, SOUND, meteorText, ALL_MAPS_OPEN, TUTORIAL, SKIN_SWITCH, MAP_SKINS, WORLD_ROUTE, TOP_BAR, RING_MENU, CURSES, CURSE_MEDALS } from './config.js';
 import {
   createGame, stepGame, togglePause, buildTower, upgradeTower, sellTower, setTargetMode, startWave, setAutoWave,
-  useAbility, abilityCooldownLeft, abilityMaxUses, canBuild, towerAt, towerStats, masterInfo, checkGoldCondition, maxLives, curseReachable, curseMedalFor, bowlAt, pourBowl, windStoneAt, turnWind,
+  useAbility, abilityCooldownLeft, abilityMaxUses, canBuild, towerAt, towerStats, masterInfo, checkGoldCondition, maxLives, curseReachable, curseMedalFor, bowlAt, pourBowl,
 } from './game.js';
 import { renderView, drawTower, paintedStatus, paintedImage, setPaintedExtent, flagBoxes, drawSideMotion, setFlagCompact, loadingFill } from './render.js';
 import { drawEnemyIcon } from './render-enemies.js';
@@ -721,10 +721,6 @@ canvas.addEventListener('click', (ev) => {
     closeRings();
     const res = pourBowl(state, bowlAt(state, col, row));
     if (!res.ok) flash(res.reason);
-  } else if (!check.ok && windStoneAt(state, pt.x, pt.y)) { // Windkreis: Stein antippen dreht den Wind (Bauplätze gehen vor)
-    closeRings();
-    const res = turnWind(state);
-    if (!res.ok) flash(res.reason);
   } else if (ui.buildType) {
     const step = buildTapStep(ui.pending, col, row, touch);
     ui.pending = step.pending;
@@ -1210,7 +1206,6 @@ function fieldKey(ev) {
   if (existing) Object.assign(ui, { selectedTowerId: existing.id, buildType: null, pending: null, ring: null, ringPreview: null });
   else if (check.ok) openBuildRing(col, row);
   else if (bowlAt(state, col, row) >= 0) { const res = pourBowl(state, bowlAt(state, col, row)); if (!res.ok) flash(res.reason); } // B-398
-  else if (windStoneAt(state, (col + 0.5) * TILE, (row + 0.5) * TILE)) { const res = turnWind(state); if (!res.ok) flash(res.reason); }
   else flash(check.reason);
   refreshUI();
   // Fokus auf den ersten Ring-Knopf

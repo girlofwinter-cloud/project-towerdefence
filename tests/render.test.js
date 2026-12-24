@@ -10,7 +10,7 @@ import { WIND_SCENE } from '../src/scenes/windkreis-scene.js';
 
 import { recoilOffset } from '../src/tower-fx.js';
 
-import { FIGURE_STYLE, TOWER_TYPES, TILE, COLS, ROWS, MAPS, HALLS_MOTION, DRAFT_MAPS, WIND_MOTION } from '../src/config.js';
+import { FIGURE_STYLE, TOWER_TYPES, TILE, COLS, ROWS, MAPS, HALLS_MOTION, DRAFT_MAPS, WIND_MOTION, WIND } from '../src/config.js';
 
 import { liveParticles, SHAKE_MAX } from '../src/fx-system.js';
 import { mockCtx, freeTileNearPath, withoutRandom, minBuildMs } from './helpers.js';
@@ -3319,14 +3319,15 @@ test('Windkreis: je Wind nur dessen Schleier, die ruhende Hälfte nur ruht-*', (
   }
 });
 
-test('Windkreis: bereit, lädt, dreht und Ansage wählen ihre Figuren', () => {
+test('Windkreis: Ruhe, Countdown, Drehen und Ansage wählen ihre Figuren', () => {
   const s = windGame();
   const runes = (names) => names.filter((n) => n.startsWith('rune-')).length;
   let names = windNames(windParts(windView(s), 1));
-  assert.ok(names.includes('bereit-ring') && names.includes('stern') && names.includes('fuchs'));
+  assert.ok(!names.includes('bereit-ring') && names.includes('stern') && names.includes('fuchs'));
   assert.equal(runes(names), 6);
   assert.ok(!names.some((n) => n.startsWith('anemor')));
-  s.wind.charge = 0.5; // lädt 3 von 6
+  s.waveActive = true;
+  s.wind.queue = [WIND.fill / 2]; // halbe Zeit bis zum Dreh: 3 von 6 Runen
   names = windNames(windParts(windView(s), 1));
   assert.ok(!names.includes('bereit-ring') && !names.includes('stern'));
   assert.equal(runes(names), 3);
@@ -3340,11 +3341,12 @@ test('Windkreis: bereit, lädt, dreht und Ansage wählen ihre Figuren', () => {
   assert.ok(windVeils(parts).every((v) => v.rev === (v.half !== 'a')), 'ruhende Richtung läuft rückwärts');
   assert.equal(windView(s, true).turn, null, 'reduzierte Bewegung: kein Übergang');
   s.wind.turnedAt = null;
-  s.wind.charge = 1;
-  s.wave = 5; // Pause vor Anemors Welle
+  s.waveActive = false;
+  s.wave = WIND.plan[0].from - 1; // Pause vor Anemors Welle
   parts = windParts(windView(s), 1, { since: 1 });
   names = windNames(parts);
-  assert.ok(names.includes('anemor-pustet') && names.includes('fuchs-wach'));
+  assert.ok(names.includes('anemor-pustet') && names.includes('fuchs-wach') && names.includes('bereit-ring'));
+  assert.ok(!windNames(windParts(windView(s), 1, { since: 60 })).includes('anemor-pustet'), 'in langer Pause gibt er den Bauplatz frei');
   assert.ok(windVeils(parts).some((v) => v.ghost && v.half === 'b'));
 });
 

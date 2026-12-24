@@ -522,7 +522,7 @@ export function startWave(state) {
   state.autoWaveIn = null; // B-121: ein Start (manuell oder automatisch) beendet den Countdown
   state.wave += 1;
   const wave = state.wave;
-  if (state.wind && WIND.anemorWaves.includes(wave)) flipWind(state); // Anemor dreht beim Wellenstart
+  if (state.wind) planWind(state, wave, early);
   if (!early) {
     state.waveActive = true;
     state.waveTime = 0;
@@ -551,8 +551,8 @@ function setupWind(state, a, b, def) {
   state.paths = [state.path, join(b, a), join(a, b), buildPath(b, TILE)];
   state.entranceCount = 1; // ein Eingang: keine Aufteilung der Spawn-Liste
   const mid = (n) => (n + 0.5) * TILE;
-  // forks = Wegstrecke (px) der beiden Gabeln, auf allen vier Wegen gleich (spiegelgleich)
-  state.wind = { side: 0, charge: 1, turnedAt: null, forks: def.forks.map(([c, r]) => distanceAt(state.path, mid(c), mid(r))) };
+  // clock = Spielzeit in Wellen (s), queue = geplante Drehungen auf dieser Uhr; forks = Wegstrecke (px) der beiden Gabeln, auf allen vier Wegen gleich (spiegelgleich)
+  state.wind = { side: 0, turnedAt: null, clock: 0, queue: [], forks: def.forks.map(([c, r]) => distanceAt(state.path, mid(c), mid(r))) };
 }
 
 // Weg eines Gegners nach der Gabelregel: vor einer Gabel gilt der Wind, dahinter bleibt die gewählte Hälfte
@@ -563,38 +563,42 @@ function windLane(wind, e) {
   return first + 2 * second;
 }
 
-function flipWind(state) {
+export function flipWind(state) {
   state.wind.side = 1 - state.wind.side;
   state.wind.turnedAt = state.time;
 }
 
-// Trifft der Punkt (Feld-px) den großen Windstein (Figur oder Standfläche)?
-export function windStoneAt(state, x, y) {
-  if (!state.wind) return false;
-  const { tap, stone: { tile: [c, r], size: [w, h] } } = MAPS[state.mapId].wind;
-  const inside = (rx, ry, rw, rh) => x >= rx && x < rx + rw && y >= ry && y < ry + rh;
-  return inside(tap.x, tap.y, tap.w, tap.h) || inside(c * TILE, r * TILE, w * TILE, h * TILE);
-}
+// Drehzeiten einer Welle: letzter Eintrag des Plans, der schon gilt
+const windTimes = (wave) => WIND.plan.filter((p) => wave >= p.from).at(-1)?.at || [];
 
-// Windstein antippen: dreht den Wind, danach lädt er neu (nur während einer Welle)
-export function turnWind(state) {
+// Beim Wellenstart die Drehungen der Welle einplanen; beim Frühstart kommen sie zu den noch offenen dazu
+function planWind(state, wave, early) {
   const wind = state.wind;
-  if (!wind) return { ok: false, reason: 'Hier weht kein Wind' };
-  if (state.status !== 'playing') return { ok: false, reason: 'Spiel ist vorbei' };
-  if (state.paused) return { ok: false, reason: 'Spiel ist pausiert' };
-  if (wind.charge < 1) return { ok: false, reason: 'Der Wind sammelt sich noch' };
-  wind.charge = 0;
-  flipWind(state);
-  return { ok: true };
+  if (!early) wind.queue = [];
+  const times = windTimes(wave);
+  if (times.includes(0)) flipWind(state);
+  wind.queue = [...wind.queue, ...times.filter((t) => t > 0).map((t) => wind.clock + t)].sort((a, b) => a - b);
 }
 
-// Sagt Anemor an? In der Pause vor einer seiner Wellen.
-export function windAnnounced(state) {
-  return !!state.wind && state.status === 'playing' && !state.waveActive && WIND.anemorWaves.includes(state.wave + 1);
+// Sekunden bis zum nächsten Dreh; 0 in der Pause vor einem Dreh beim Wellenstart, Infinity ohne geplanten Dreh
+export function windLeft(state) {
+  const wind = state.wind;
+  if (!wind || state.status !== 'playing') return Infinity;
+  if (!state.waveActive) return windTimes(state.wave + 1).includes(0) ? 0 : Infinity;
+  return wind.queue.length ? wind.queue[0] - wind.clock : Infinity;
 }
+
+// Sagt Anemor den nächsten Dreh an?
+export const windAnnounced = (state) => windLeft(state) <= WIND.warn;
 
 function windStep(state, dt) {
-  if (state.wind && state.waveActive) state.wind.charge = Math.min(1, state.wind.charge + dt / WIND.recharge);
+  const wind = state.wind;
+  if (!wind || !state.waveActive) return;
+  wind.clock += dt;
+  while (wind.queue.length && wind.queue[0] <= wind.clock) {
+    wind.queue.shift();
+    flipWind(state);
+  }
 }
 
 // B-398: Index der Götterschale auf dieser Kachel, sonst -1

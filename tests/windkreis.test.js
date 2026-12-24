@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { MAPS, DRAFT_MAPS, WIND, COLS, ROWS, TILE, START_GOLD, waveFor } from '../src/config.js';
-import { createGame, canBuild, spawnEnemy, startWave, update, turnWind, windStoneAt, windAnnounced, planLanes, enemyPath } from '../src/game.js';
+import { createGame, canBuild, spawnEnemy, startWave, update, flipWind, windLeft, windAnnounced, planLanes, enemyPath } from '../src/game.js';
 import { pointAt, pathTiles, distanceAt } from '../src/path.js';
 
 Object.assign(MAPS, DRAFT_MAPS); // wie die Testseite
@@ -51,7 +51,7 @@ test('Windkreis: kein Hindernis auf beiden Wegen, 131 Bauplätze, Harpyie dabei'
 test('Windkreis: an beiden Gabeln nehmen alle die Seite des Windes', () => {
   for (const [side, row1, col2] of [[0, 1, [13, 10]], [1, 13, [13, 4]]]) {
     const s = game();
-    if (side) turnWind(s);
+    if (side) flipWind(s);
     const list = [{ type: 'grunt', at: 0 }, { type: 'harpy', at: 1 }];
     assert.deepEqual(planLanes(s, list, 1), list, 'kein Wechsel zwischen den Wegen');
     const a = spawnEnemy(s, 'grunt', 1), b = spawnEnemy(s, 'harpy', 1);
@@ -64,7 +64,7 @@ test('Windkreis: wer vor der Gabel oder auf dem gemeinsamen Stück ist, nimmt di
   const [f1, f2] = s.wind.forks;
   const before = put(s, f1 - 5, 1), onRing = put(s, f1 + 80), shared = put(s, f2 - 20), second = put(s, f2 + 40);
   const spot = [onRing, shared, second].map((e) => [e.x, e.y]);
-  turnWind(s);
+  flipWind(s);
   update(s, 0.02);
   assert.ok(has(s, before, 10, 13) && has(s, before, 13, 4), 'vor der ersten Gabel: ganz unten herum');
   assert.ok(has(s, onRing, 10, 1), 'Ringhälfte wird zu Ende gelaufen');
@@ -78,7 +78,7 @@ test('Windkreis: Rückstoß über eine Gabel zurück zählt wieder als davor', (
   const s = game();
   const [f1, f2] = s.wind.forks;
   const e = put(s, f2 + 60);
-  turnWind(s);
+  flipWind(s);
   update(s, 0.02);
   e.dist = f2 - 30; // zurückgeworfen aufs gemeinsame Stück
   update(s, 0.02);
@@ -88,51 +88,70 @@ test('Windkreis: Rückstoß über eine Gabel zurück zählt wieder als davor', (
   assert.ok(has(s, e, 10, 13) && has(s, e, 13, 4));
 });
 
-test('Windkreis: erster Dreh vor Welle 1, Ladezeit läuft nur während einer Welle', () => {
-  const s = game();
-  assert.equal(turnWind(s).ok, true);
-  assert.equal(s.wind.side, 1);
-  assert.equal(turnWind(s).ok, false);
-  run(s, WIND.recharge + 1);
-  assert.equal(s.wind.charge, 0, 'ohne Welle lädt nichts');
+// Startet Welle n; ein ferner Eintrag hält sie offen
+function begin(s, n) {
+  s.wave = n - 1;
   startWave(s);
-  s.spawnQueue = [{ type: 'grunt', at: 1e9, wave: 1 }];
-  run(s, WIND.recharge / 2);
-  assert.equal(turnWind(s).ok, false);
-  run(s, WIND.recharge / 2 + 0.1);
-  assert.equal(turnWind(s).ok, true);
-  assert.equal(s.wind.side, 0);
-});
+  s.spawnQueue = [{ type: 'grunt', at: 1e9, wave: n }];
+}
 
-test('Windkreis: Anemor sagt in der Pause an und dreht beim Wellenstart', () => {
-  for (const n of WIND.anemorWaves) {
-    for (const playerTurns of [false, true]) {
-      const s = game();
-      s.wave = n - 1;
-      assert.equal(windAnnounced(s), true);
-      if (playerTurns) turnWind(s);
-      const side = s.wind.side;
-      startWave(s);
-      assert.equal(s.wind.side, 1 - side);
-      assert.equal(windAnnounced(s), false);
+test('Windkreis: Anemor dreht nach Plan, jede Welle sagt ihren Dreh vorher an', () => {
+  const plan = (n) => WIND.plan.filter((p) => n >= p.from).at(-1)?.at || [];
+  for (let n = 1; n <= 20; n++) {
+    const s = game(), times = plan(n);
+    s.wave = n - 1;
+    assert.equal(windAnnounced(s), times.includes(0), `Pause vor Welle ${n}`);
+    begin(s, n);
+    let turns = times.includes(0) ? 1 : 0;
+    assert.equal(s.wind.side, turns % 2);
+    for (const at of times.filter((x) => x > 0)) {
+      run(s, at - s.wind.clock - WIND.warn - 0.1);
+      assert.equal(windAnnounced(s), false, 'noch keine Ansage');
+      run(s, 0.2);
+      assert.equal(windAnnounced(s), true, 'Ansage');
+      assert.equal(s.wind.side, turns % 2, 'dreht erst nach der Ansage');
+      run(s, WIND.warn);
+      assert.equal(s.wind.side, ++turns % 2, `Welle ${n} dreht nach ${at} s`);
     }
+    run(s, 30);
+    assert.equal(s.wind.side, turns % 2, 'danach Ruhe');
+    assert.equal(windLeft(s), Infinity);
   }
-  const s = game();
-  assert.equal(windAnnounced(s), false);
-  startWave(s);
-  assert.equal(s.wind.side, 0);
 });
 
-test('Windkreis: Stein antippbar, Neustart setzt den Wind zurück, andere Karten ohne Wind', () => {
+test('Windkreis: über das Spiel kommt die Horde auf beiden Seiten an die Reihe', () => {
+  const s = game(), seen = [0, 0];
+  for (let n = 1; n <= 20; n++) {
+    begin(s, n);
+    for (let i = 0; i < 25; i++) { seen[s.wind.side]++; run(s, 1); }
+    s.waveActive = false;
+  }
+  assert.ok(Math.min(...seen) / (seen[0] + seen[1]) > 0.35, `Verteilung ${seen}`);
+});
+
+test('Windkreis: Frühstart verschluckt keinen Dreh, nach Wellenende verfällt der Rest', () => {
+  const late = WIND.plan.find((p) => !p.at.includes(0));
   const s = game();
-  assert.equal(windStoneAt(s, mid(9), mid(7)), true);
-  assert.equal(windStoneAt(s, mid(2), mid(2)), false);
-  turnWind(s);
+  begin(s, late.from);
+  run(s, 1);
+  put(s, 10);
+  s.spawnQueue = []; // alle da: Frühstart erlaubt
+  assert.equal(startWave(s).ok, true);
+  assert.equal(s.wind.queue.length, late.at.length * 2);
+  s.waveActive = false;
+  begin(s, late.from);
+  assert.equal(s.wind.queue.length, late.at.length);
+});
+
+test('Windkreis: Pause hält die Uhr an, Neustart setzt den Wind zurück, andere Karten ohne Wind', () => {
+  const s = game();
+  flipWind(s);
+  run(s, 5);
+  assert.equal(s.wind.clock, 0, 'ohne Welle läuft nichts');
   assert.equal(game().wind.side, 0);
   const other = createGame({ mapId: 'hallen', seed: 1 });
   assert.equal(other.wind, undefined);
   assert.equal(other.entranceCount, 2);
-  assert.equal(windStoneAt(other, mid(9), mid(7)), false);
-  assert.equal(turnWind(other).ok, false);
+  assert.equal(windLeft(other), Infinity);
   assert.equal(windAnnounced(other), false);
 });

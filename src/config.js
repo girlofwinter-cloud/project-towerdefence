@@ -1166,17 +1166,21 @@ const WIND_HORDE = {
     { home: 11, name: 'Nachtschwingen', icon: 'bat', tip: TIP.flyers, factors: { grunt: 0.2, runner: 0.25, bat: 5 }, atLeast: { bat: 30, harpy: 8 }, fill: ['bat', 'tank'], trim: ['grunt', 'runner'] },
   ],
 };
-// Windwechsel (ungetestet: Spieltest des Menschen). recharge = Ladezeit nach dem Antippen (s Spielzeit, nur während einer
-// Welle), anemorWaves = vor diesen Wellen dreht Anemor selbst (beim Wellenstart, Ansage in der Pause davor)
-export const WIND = { recharge: 12, anemorWaves: [6, 11, 16] };
+// Windwechsel (ungetestet: Spieltest des Menschen). Anemor dreht den Wind selbst, der Spieler muss beide Seiten verteidigen
+// (Mensch 25.12.). plan: ab Welle from gelten die Drehzeiten at (s Spielzeit nach Wellenstart, 0 = beim Start der Welle).
+// warn = Ansage so viele Sekunden vor dem Dreh, fill = in dieser Zeit davor leuchten die sechs Runen nacheinander auf
+export const WIND = {
+  plan: [{ from: 3, at: [0] }, { from: 9, at: [12] }, { from: 15, at: [8, 20] }],
+  warn: 3,
+  fill: 12,
+};
 const WINDKREIS = {
   name: 'Der Windkreis',
   // Weg A (oben herum) und Weg B (unten herum); Wind A = waypoints, Wind B = extraPaths
   waypoints: [[-1, 7], [3, 7], [3, 1], [16, 1], [16, 7], [13, 7], [13, 10], [6, 10], [6, 7], [8, 7]],
   extraPaths: [[[-1, 7], [3, 7], [3, 13], [16, 13], [16, 7], [13, 7], [13, 4], [6, 4], [6, 7], [8, 7]]],
-  // forks = Weggabeln (Wegkacheln), split = Ende der ersten Ringhälfte auf beiden Wegen. tap = antippbare Fläche des
-  // großen Steins (Feld-px, windkreis-positions.json "antippen"), stone = seine Standfläche (Kacheln)
-  wind: { forks: [[3, 7], [13, 7]], split: [16, 7], stone: { tile: [9, 5], size: [2, 5] }, tap: { x: 344, y: 130, w: 112, h: 240 } },
+  // forks = Weggabeln (Wegkacheln), split = Ende der ersten Ringhälfte auf beiden Wegen.
+  wind: { forks: [[3, 7], [13, 7]], split: [16, 7] },
   // Gesperrte Kacheln aus docs/design/export/windkreis/r3/hindernisse.json
   obstacles: [
     [9, 5], [10, 5], [9, 6], [10, 6], [9, 7], [10, 7], [9, 8], [10, 8], [9, 9], [10, 9], // Windstein (schwebender Stein)
@@ -1213,7 +1217,7 @@ export const DRAFT_MAPS = { windkreis: WINDKREIS };
 // carrySpeed = Tempo, mit dem ein erfasster Gegner zurückgetragen wird (Kacheln/s)
 export const BOWL = { push: 4, damageShare: 0.05, bossFactor: 0.25, recharge: 35, duration: 1, carrySpeed: 10 };
 // Der Windkreis (nur Optik, aus windkreis-motion.json): Bewegung über der gemalten Szene (src/painted-windkreis.js).
-// Zeiten s, Strecken Rahmen-px, Winkel Grad. Paare [a, b] = von/nach bzw. kleinster/größter Wert. Die Ladezeit steht in WIND.
+// Zeiten s, Strecken Rahmen-px, Winkel Grad. Paare [a, b] = von/nach bzw. kleinster/größter Wert. Die Drehzeiten stehen in WIND.
 export const WIND_MOTION = {
   stone: { period: 4.6, lift: 4, liftBig: 6 },
   veil: { speed: 58, len: 140, width: 14, waveSpeed: 2.2, // wellePhaseJeS
@@ -1226,7 +1230,7 @@ export const WIND_MOTION = {
   ready: { period: 1.6, scale: [0.985, 1.02], alpha: [0.55, 1], star: [0.65, 0.95], starScale: 0.8 },
   stages: 6,
   turn: { duration: 1.8, runeStep: 0.16, veil: { len: 180, width: 16, gap: 190, speed: 520 }, star: [0.8, 2.2], fogLift: 26, spiralTurn: 90, spiralScale: [0.35, 1.12] },
-  announce: { fadeIn: 0.5, bob: 6, bobPeriod: 3.6, blink: 1.6, ghostAlpha: [0.25, 0.9], puff: 1, puffShift: [-18, 26] },
+  announce: { fadeIn: 0.5, stay: 5, fadeOut: 0.8, bob: 6, bobPeriod: 3.6, blink: 1.6, ghostAlpha: [0.25, 0.9], puff: 1, puffShift: [-18, 26] },
   leaves: { count: 22, lap: [16, 30], center: [450, 376], radiusX: [180, 520], radiusY: [130, 310], flat: [0.6, 0.72] },
   fog: { shift: 46, period: 17, footPeriod: 5.5, ground: { period: 34, lift: 4 } },
   glint: { period: 3.4, offset: 0.61, alpha: [0.3, 1], scale: [0.6, 1.35] },
