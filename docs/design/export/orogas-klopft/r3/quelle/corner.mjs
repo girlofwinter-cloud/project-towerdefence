@@ -1,0 +1,4 @@
+import fs from 'fs'; import { compose, shots, chromium, D } from './compose.mjs';
+const b = await chromium.launch(); const c = [['a', [-340, -10, 300, 200]], ['b', [940, -10, 300, 200]], ['c', [-340, 470, 300, 200]], ['d', [800, 470, 300, 200]], ['e', [690, 270, 300, 200]], ['f', [620, -10, 300, 200]]];
+await shots(c.map(([n, clip]) => ({ svg: compose({ n: 4 }), out: D + `shots/c${n}.png`, clip, scale: 2 })), b);
+const p = await b.newPage({ viewport: { width: 1800, height: 800 } }); await p.setContent('<body style="margin:0;display:grid;grid-template-columns:repeat(3,600px)">' + c.map(([n]) => `<img style="border:1px solid #000;width:598px" src="data:image/png;base64,${fs.readFileSync(D + `shots/c${n}.png`).toString('base64')}">`).join('')); await p.screenshot({ path: D + 'shots/corners.png' }); await b.close();

@@ -1,7 +1,7 @@
 // Spiel-Logik: kompletter Zustand + update(). Kein DOM, kein Canvas -> in Node testbar.
 import {
   TILE, COLS, ROWS, START_GOLD, START_LIVES, maxWavesFor, SELL_RATIO, MAX_LEVEL, MAX_SUBSTEP, TARGET_MODES,
-  MAPS, BOWL, WIND, DEFAULT_MAP_ID, LANE_ASYNC, BOAT_CANNON_BONUS, TOWER_TYPES, ABILITIES, WIDTH, HEIGHT, ENEMY_TYPES, LAVA, FX_STYLE, AUTO_WAVE_DELAY, earlyStartBonus, PLAIN_BOSS_WAVES, FORMATION, TUTORIAL, waveFor, hordeSupply, waveBonus, hpScale, nightmareHpFactor, lightHpFactor, meteorDamage, isBoss, CURSES, CASTER_BOSSES,
+  MAPS, BOWL, KNOCK, WIND, DEFAULT_MAP_ID, LANE_ASYNC, BOAT_CANNON_BONUS, TOWER_TYPES, ABILITIES, WIDTH, HEIGHT, ENEMY_TYPES, LAVA, FX_STYLE, AUTO_WAVE_DELAY, earlyStartBonus, PLAIN_BOSS_WAVES, FORMATION, TUTORIAL, waveFor, hordeSupply, waveBonus, hpScale, nightmareHpFactor, lightHpFactor, meteorDamage, isBoss, CURSES, CASTER_BOSSES,
 } from './config.js';
 import { buildPath, pointAt, pathTiles, distanceAt, visiblePathTiles, tunnelSpans } from './path.js';
 import { TUNNEL } from './config.js'; // B-282: Tunnel (Bergwerk)
@@ -149,6 +149,8 @@ export function createGame({ mapId, mode, seed, curse: cursed, ...overrides } = 
       to: distanceAt(state.paths[b.lane], mid(b.to[0]), mid(b.to[1])),
     }));
   }
+  // B-399: Orogas hinter dem Tor, zu Beginn geladen; t = Zeit der laufenden Klopfwelle (sonst null)
+  if (!overrides.knock && MAPS[id].knock) state.knock = { charge: 1, t: null, at: null, reach: 0, stun: 0, hit: new Set() };
   // B-210: Friedhof-Wege hinter den Eingängen anhängen; nur Eingänge bekommen Wellengegner
   if (state.entranceCount == null) state.entranceCount = state.paths.length;
   const graveyards = overrides.graveyards ? [] : MAPS[id].graveyards || [];
@@ -285,7 +287,7 @@ export function tunnelExitWarnings(state) {
     if (e.hp <= 0) continue;
     const t = tunnelOf(state, e);
     if (!t || out.some((w) => w.x === t.exit.x && w.y === t.exit.y)) continue;
-    if (state.time < (e.frozenUntil || 0)) continue;
+    if (isHeld(state, e)) continue;
     const slowed = state.time < e.slowUntil ? e.slowFactor : 1;
     const v = e.speed * TILE * slowed;
     if (v > 0 && (t.to - e.dist) / v <= TUNNEL.warnTime) out.push({ x: t.exit.x, y: t.exit.y });
@@ -651,6 +653,58 @@ function bowlStep(state, dt) {
   }
 }
 
+// B-399: gefallene Riegel, rein aus der Wellenzahl (die laufende Welle zählt noch nicht als geschafft)
+export function riegelFallen(state) {
+  const cleared = state.wave - (state.waveActive ? 1 : 0);
+  return Math.max(0, Math.min(KNOCK.riegel, Math.floor(cleared / KNOCK.riegelEvery)));
+}
+// Reichweite (Kacheln) und Stolperdauer (s) steigen mit jedem gefallenen Riegel gleichmäßig
+const knockScale = ([from, to], fallen) => from + ((to - from) * fallen) / KNOCK.riegel;
+export const knockReach = (fallen) => knockScale(KNOCK.reach, fallen);
+export const knockStun = (fallen) => knockScale(KNOCK.stun, fallen);
+
+// Liegt der Punkt (Spiel-px, auch im Rand) auf dem Tor?
+export function gateAt(state, x, y) {
+  if (!state.knock) return false;
+  const [x0, y0, x1, y1] = MAPS[state.mapId].knock.area;
+  return x >= x0 * TILE && x < x1 * TILE && y >= y0 * TILE && y < y1 * TILE;
+}
+
+// Tor antippen: Orogas klopft, die Welle läuft danach vom Tor nach außen (knockStep)
+export function knockGate(state) {
+  const knock = state.knock;
+  if (!knock) return { ok: false, reason: 'Hier ist kein Tor' };
+  if (state.status !== 'playing') return { ok: false, reason: 'Spiel ist vorbei' };
+  if (state.paused) return { ok: false, reason: 'Spiel ist pausiert' };
+  if (knock.charge < 1) return { ok: false, reason: 'Orogas holt noch aus' };
+  const fallen = riegelFallen(state);
+  Object.assign(knock, { charge: 0, t: 0, at: state.time, reach: knockReach(fallen) * TILE, stun: knockStun(fallen), hit: new Set() });
+  return { ok: true };
+}
+
+// Jeder Bodengegner, den die Welle erreicht, stolpert einmal (steht still, kein Schaden; Bosse kürzer, Flieger nicht)
+function knockStep(state, dt) {
+  const knock = state.knock;
+  if (!knock) return;
+  if (knock.t === null) {
+    if (state.waveActive) knock.charge = Math.min(1, knock.charge + dt / KNOCK.recharge);
+    return;
+  }
+  knock.t += dt;
+  const front = knock.reach * Math.min(1, knock.t / KNOCK.travel);
+  const [gx, gy] = MAPS[state.mapId].knock.at;
+  for (const e of state.enemies) {
+    if (knock.hit.has(e.id) || isFlying(e) || Math.hypot(e.x - gx * TILE, e.y - gy * TILE) > front) continue;
+    knock.hit.add(e.id);
+    e.stumbleAt = state.time;
+    e.stumbleUntil = state.time + knock.stun * (isBoss(e) ? KNOCK.bossFactor : 1);
+  }
+  if (knock.t >= KNOCK.travel) knock.t = null;
+}
+
+// Steht der Gegner still? Eingefroren oder ins Stolpern geraten (B-399)
+const isHeld = (state, e) => state.time < (e.frozenUntil || 0) || state.time < (e.stumbleUntil || 0);
+
 // Weg eines neuen Gegners: feste Seite laut MAPS[mapId].lanes (B-099), sonst abwechselnd über alle Wege.
 // Nur abwechselnde Typen zählen den Wechsel weiter, feste Typen stören die Reihenfolge nicht.
 export function laneFor(state, type, count) {
@@ -877,6 +931,7 @@ export function update(state, dt) {
   graveyardStep(state, dt);
   digStep(state, dt);
   bowlStep(state, dt); // B-398
+  knockStep(state, dt); // B-399
   windStep(state, dt);
   moveEnemies(state, dt);
   if (state.status !== 'playing') return;
@@ -1018,7 +1073,7 @@ export function digStep(state, dt) {
   const n = state.enemies.length; // neu ausgegrabene Gegner nicht im selben Durchlauf
   for (let i = 0; i < n; i++) {
     const e = state.enemies[i];
-    if (e.digT == null || e.hp <= 0 || state.time < (e.frozenUntil || 0)) continue;
+    if (e.digT == null || e.hp <= 0 || isHeld(state, e)) continue;
     const def = ENEMY_TYPES[e.type];
     e.digT += dt;
     if (e.digT < def.digTime - 1e-9) continue;
@@ -1079,7 +1134,7 @@ function moveEnemies(state, dt) {
       Object.assign(e, pointAt(enemyPath(state, e), e.dist));
       continue;
     }
-    if (state.time < (e.frozenUntil || 0)) continue; // eingefroren: keine Bewegung
+    if (isHeld(state, e)) continue; // eingefroren oder stolpernd: keine Bewegung
     if (e.digT != null) continue; // B-213: gräbt, steht still
     if (e.netted && isEmber(e)) continue; // B-257: Glutling im Fangnetz steht still
     const slowed = state.time < e.slowUntil ? e.slowFactor : 1;

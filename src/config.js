@@ -1210,12 +1210,59 @@ const WINDKREIS = {
   // gemalte Szene src/scenes/windkreis-scene.js, Steine, Wind und Mystik src/painted-windkreis.js; keine Burg, keine Fahne
   theme: { painted: { scene: 'windkreis', noCastle: true, noFlag: true } },
 };
+// B-399 Akt III, Finale am Götterberg (bisher nur Testseite): ein langer Weg zum Lichttor, hinter dem Orogas klopft.
+// Wellen aus allen Sagenwesen des Akts, Zerberus als Schwerpunkt (Werte ungetestet, Spieltest des Menschen).
+const OROGAS_HORDE = {
+  focus: 'cerberus',
+  formation: ['squads', 'rearguard', 'swarm'],
+  traits: CARAVAN_HORDE.traits,
+  normal: { ...CARAVAN_HORDE.normal, atLeast: { ...CARAVAN_HORDE.normal.atLeast, cerberus: 3, hydra: 2, talos: 1, harpy: 4 } },
+  pool: [
+    { home: 7, name: 'Götterboten', icon: 'runner', tip: 'Zentauren spüren keinen Frost: Blitz und Pfeile.', factors: { grunt: 0.2, runner: 2, tank: 0.5 }, atLeast: { runner: 30, harpy: 8, cerberus: 3 }, fill: ['runner', 'tank'], trim: ['grunt', 'tank'] },
+    { home: 11, name: 'Höllenrudel', icon: 'cerberus', tip: 'Zerberus wird schneller, wenn Köpfe fallen: Frost!', factors: { grunt: 0.2, runner: 0.2, tank: 0.4 }, atLeast: { cerberus: 18, minotaur: 6 }, fill: ['cerberus'], trim: ['grunt', 'runner', 'tank'] },
+    { home: 14, name: 'Sagenzug', icon: 'hydra', tip: 'Gift stoppt die Heilung der Hydra.', factors: { grunt: 0.1, runner: 0.2, tank: 0.4 }, atLeast: { hydra: 7, talos: 4, cerberus: 6, harpy: 12, minotaur: 8 }, fill: ['hydra', 'harpy'], trim: ['grunt', 'runner', 'tank'] },
+    { home: 18, name: 'Sturm auf das Tor', icon: 'talos', tip: 'Scharfschützen treffen Talos und Golems hart.', factors: { grunt: 0.1, runner: 0.4, tank: 0.8 }, atLeast: { talos: 6, hydra: 5, cerberus: 8, minotaur: 10 }, fill: ['cerberus', 'talos'], trim: ['grunt', 'runner'] },
+    { home: 11, name: 'Torwache', icon: 'shielded', tip: TIP.hardShields, factors: { grunt: 0.2, runner: 0.25, tank: 0.5, shielded: 9.4 }, atLeast: { shielded: 24, cerberus: 4 }, fill: ['tank', 'runner', 'grunt'], trim: ['grunt', 'runner', 'tank'] },
+    { home: 11, name: 'Himmelsschwarm', icon: 'harpy', tip: TIP.flyers, factors: { grunt: 0.2, runner: 0.25, bat: 4 }, atLeast: { bat: 24, harpy: 20 }, fill: ['harpy', 'bat'], trim: ['grunt', 'runner'] },
+  ],
+};
+const OROGAS = {
+  name: 'Orogas klopft',
+  waypoints: [[2, -1], [2, 5], [5, 5], [5, 2], [10, 2], [10, 6], [7, 6], [7, 9], [3, 9], [3, 12], [12, 12], [12, 8], [15, 8], [15, 6], [17, 6]],
+  // Gesperrte Kacheln aus docs/design/export/orogas-klopft/r3/hindernisse.json
+  obstacles: [
+    [18, 0], [19, 0], [18, 1], [19, 1], [18, 2], [19, 2], [18, 3], [19, 3], [18, 4], [19, 4], [18, 5], [19, 5], [18, 6], [19, 6], [18, 7], [19, 7], [18, 8], [19, 8], [18, 9], [19, 9], [17, 0], [17, 1], [17, 2], [17, 3], [17, 4], [17, 5], [17, 7], [17, 8], [17, 9], // Lichttor mit Berg und Treppe
+    [16, 0], [16, 1], [16, 2], // Fuß des Berges links vom Tor
+    [3, 0], [4, 0], [3, 1], [4, 1], [3, 2], [4, 2], [3, 3], [4, 3], // Tempelrest am Eingang
+    [0, 0], [1, 0], [0, 1], [1, 1], [0, 2], [1, 2], // Zypressen und Olivenbaum am Eingang
+    [6, 0], [7, 0], [8, 0], [9, 0], [6, 1], [7, 1], [8, 1], [9, 1], // Liegende Saeule oben
+    [0, 7], [1, 7], [0, 8], [1, 8], [0, 9], [1, 9], // Herabgestuerzter Tempelfluegel
+    [6, 10], [7, 10], [8, 10], [9, 10], [6, 11], [7, 11], [8, 11], [9, 11], // Zerfallene Saeule (Trommeln) unten
+    [14, 10], [15, 10], [16, 10], [14, 11], [15, 11], [16, 11], [14, 12], [15, 12], [16, 12], // Der sechste Stuhl
+    [0, 12], [1, 12], [0, 13], [1, 13], // Reiselager
+  ],
+  obstacleReason: 'Hier stehen das Tor, Felsen oder Trümmer',
+  // Das Lichttor (Kacheln): at = Schwelle, von der die Klopfwelle ausgeht; area = antippbare Fläche [x0, y0, x1, y1]
+  knock: { at: [20.2, 6.15], area: [17, -1.25, 23.15, 6.25] },
+  flagTiles: [],
+  world: 'alte-welt',
+  noNightmare: true,
+  ...Object.fromEntries(['typeHp', 'refillEnemies', 'excludeEnemies', 'bossSwap', 'looks', 'words'].map((k) => [k, MAPS.caravan[k]])),
+  horde: OROGAS_HORDE,
+  // Die Horde rennt hier schneller (MAP_INFO sagt es vorher an), Kopfgeld wie bei den Nachbarn
+  modifiers: { enemySpeed: 1.2, rewardFactor: 1.4 },
+};
 // Probestrecken zum Spielen: nur die Testseite hängt sie an MAPS (kein Menü, keine Weltkarte, kein Fortschritt).
-export const DRAFT_MAPS = { windkreis: WINDKREIS };
+export const DRAFT_MAPS = { windkreis: WINDKREIS, orogas: OROGAS };
 // Götterschalen (B-398, ungetestet: Spieltest des Menschen). push = Rückspülweite (Kacheln), bossFactor = Anteil davon bei
 // Bossen, recharge = Ladezeit je Schale (s Spielzeit, nur während einer Welle), duration = Lauf des Schwalls über den Steg (s),
 // carrySpeed = Tempo, mit dem ein erfasster Gegner zurückgetragen wird (Kacheln/s)
 export const BOWL = { push: 4, damageShare: 0.05, bossFactor: 0.25, recharge: 35, duration: 1, carrySpeed: 10 };
+// Orogas klopft (B-399, ungetestet: Spieltest des Menschen). Nach je riegelEvery geschafften Wellen fällt einer von
+// riegel Riegeln. stun = Stolperdauer (s) bei allen Riegeln bzw. offenem Tor, reach = Reichweite der Welle ab der Schwelle
+// (Kacheln: halbes Feld bis ganze Karte), beide steigen je Riegel gleichmäßig. travel = Lauf der Welle (s), recharge =
+// Ladezeit (s Spielzeit, nur während einer Welle), bossFactor = Anteil der Stolperdauer bei Bossen
+export const KNOCK = { riegel: 5, riegelEvery: 4, stun: [1, 2], reach: [10, 22], travel: 1, recharge: 30, bossFactor: 0.25 };
 // Der Windkreis (nur Optik, aus windkreis-motion.json): Bewegung über der gemalten Szene (src/painted-windkreis.js).
 // Zeiten s, Strecken Rahmen-px, Winkel Grad. Paare [a, b] = von/nach bzw. kleinster/größter Wert. Die Drehzeiten stehen in WIND.
 export const WIND_MOTION = {

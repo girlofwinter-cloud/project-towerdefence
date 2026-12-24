@@ -3,7 +3,7 @@ import { PATH_SVG } from './path-icons.js';
 import { MILESTONES, DAILY_BADGE_NAMES, BADGE_TIERS, NIGHTMARE, BOSS_BAR, TILE, mapText, AKT3_STYLE, FRAME_MARGIN, VIEW_WIDTH, VIEW_HEIGHT, PAINTED_STYLE, FIGURE_STYLE, SHOP_CARD, TOWER_TYPES, MAX_WAVES, maxWavesFor, MAPS, SPEED_STEPS, TARGET_MODES, MAX_SUBSTEP, LOW_LIVES, ABILITIES, ICON, VIEW_FIT, COIN_BURST, HUD_BAR, SOUND, meteorText, ALL_MAPS_OPEN, TUTORIAL, SKIN_SWITCH, MAP_SKINS, WORLD_ROUTE, TOP_BAR, RING_MENU, CURSES, CURSE_MEDALS } from './config.js';
 import {
   createGame, stepGame, togglePause, buildTower, upgradeTower, sellTower, setTargetMode, startWave, setAutoWave,
-  useAbility, abilityCooldownLeft, abilityMaxUses, canBuild, towerAt, towerStats, masterInfo, checkGoldCondition, maxLives, curseReachable, curseMedalFor, bowlAt, pourBowl,
+  useAbility, abilityCooldownLeft, abilityMaxUses, canBuild, towerAt, towerStats, masterInfo, checkGoldCondition, maxLives, curseReachable, curseMedalFor, bowlAt, pourBowl, gateAt, knockGate,
 } from './game.js';
 import { renderView, drawTower, paintedStatus, paintedImage, setPaintedExtent, flagBoxes, drawSideMotion, setFlagCompact, loadingFill } from './render.js';
 import { drawEnemyIcon } from './render-enemies.js';
@@ -651,6 +651,12 @@ function flash(msg, kind = 'error', ttl = 2) {
 
 // ---------- Maus ----------
 // Stil 1: Feldkoordinaten ohne den Rand (fieldPoint in input.js)
+// B-399: Orogas klopft (Tor antippen, Maus, Finger oder Enter)
+function knock() {
+  const res = knockGate(state);
+  if (!res.ok) flash(res.reason);
+}
+
 function tileFromEvent(ev) {
   const p = fieldPoint(ev.clientX, ev.clientY, canvas.getBoundingClientRect());
   return { col: p.col, row: p.row, inField: p.inField };
@@ -703,6 +709,8 @@ canvas.addEventListener('click', (ev) => {
   const { col, row, inField } = tileFromEvent(ev);
   if (!inField) { // Klick in den Rand: nichts bauen, nur Auswahl und Ring schließen
     closeRings();
+    const edge = pointFromEvent(ev);
+    if (gateAt(state, edge.x, edge.y)) knock(); // B-399: das Tor ragt in den Rand
     refreshUI();
     return;
   }
@@ -721,6 +729,9 @@ canvas.addEventListener('click', (ev) => {
     closeRings();
     const res = pourBowl(state, bowlAt(state, col, row));
     if (!res.ok) flash(res.reason);
+  } else if (gateAt(state, pt.x, pt.y)) { // B-399: Tor antippen, Orogas klopft
+    closeRings();
+    knock();
   } else if (ui.buildType) {
     const step = buildTapStep(ui.pending, col, row, touch);
     ui.pending = step.pending;
@@ -1206,6 +1217,7 @@ function fieldKey(ev) {
   if (existing) Object.assign(ui, { selectedTowerId: existing.id, buildType: null, pending: null, ring: null, ringPreview: null });
   else if (check.ok) openBuildRing(col, row);
   else if (bowlAt(state, col, row) >= 0) { const res = pourBowl(state, bowlAt(state, col, row)); if (!res.ok) flash(res.reason); } // B-398
+  else if (gateAt(state, (col + 0.5) * TILE, (row + 0.5) * TILE)) knock(); // B-399
   else flash(check.reason);
   refreshUI();
   // Fokus auf den ersten Ring-Knopf
