@@ -168,7 +168,7 @@ export const WORLD_STORY_ACT2 = {
       { speaker: 'laterne', text: '… hörst du mich? Es ist so dunkel hier. Komm mich holen, bitte.' },
     ],
     after: [
-      { speaker: 'karawane', mood: 'ernst', text: 'Ich habe ein Schiff, ich bringe dich zurück. Hier, das lag am Strand: ein Stück vom Siegel. Such die anderen, bevor es für uns alle zu spät ist.' },
+      { speaker: 'karawane', mood: 'ernst', text: 'Ich bringe dich mit meinem Schiff nach Hause. Schau, ein Splitter vom Glutsiegel! Sammle alle Splitter, nur das ganze Siegel kann den Fluch brechen und Alva retten.' },
     ],
   },
   coast: {
@@ -184,7 +184,7 @@ export const WORLD_STORY_ACT2 = {
       { speaker: 'laterne', text: 'Kein einziger Zwerg mehr, oder? Trau dem tiefen Stollen nicht. Hörst du das Klopfen da unten?' },
     ],
     after: [
-      { speaker: 'karawane', mood: 'ernst', text: 'Es gab nie eine Krähe, die ich nicht selbst gemalt habe. Sie hat mir meinen Bruder versprochen. Hinter dir fällt jetzt das Gitter, es tut mir leid.' },
+      { speaker: 'karawane', mood: 'ernst', text: 'Ich habe dich belogen: Die Krähenfahnen der Horde habe ich selbst gemalt. Die Nekromantin will mir dafür meinen toten Bruder zurückgeben. Darum sperre ich dich jetzt ein, es tut mir leid.' },
     ],
   },
   fork: {
@@ -192,7 +192,7 @@ export const WORLD_STORY_ACT2 = {
       { speaker: 'laterne', text: 'Sind alle Bauern fort? Dort habe ich immer getanzt. Vergiss nicht, wie es da geklungen hat.' },
     ],
     after: [
-      { speaker: 'karawane', mood: 'reumuetig', text: 'Er ist zurückgekommen, aber er kennt meinen Namen nicht. Das ist nicht mein Bruder. Was habe ich getan?' },
+      { speaker: 'karawane', mood: 'reumuetig', text: 'Die Nekromantin hat meinen Bruder geweckt, aber er erkennt mich nicht. Er ist nur noch eine leere Hülle. Dafür habe ich euch alle verraten, was habe ich getan?' },
     ],
   },
   graveyard: {
@@ -205,7 +205,7 @@ export const WORLD_STORY_ACT2 = {
   },
   meadow: {
     before: [
-      { speaker: 'karawane', mood: 'reumuetig', text: 'Lindenbach ist leer, am Tor brennt ein grünes Feuer. Ich weiß, du traust mir nicht mehr. Lass mich trotzdem helfen.' },
+      { speaker: 'karawane', mood: 'reumuetig', text: 'Ich habe dich verraten, und ich weiß, dass du mir nicht mehr traust. Aber ich will es wiedergutmachen. Lass mich dir helfen, Lindenbach und Alva zu retten.' },
     ],
     after: [
       { speaker: 'oger', mood: 'gemuetlich', text: 'Böse Frau ist am Feuerberg, kleine Freundin auch. Kleine Freundin hat König mal Suppe gegeben. König kommt mit.' },
@@ -221,7 +221,7 @@ export const WORLD_STORY_ACT2 = {
   },
   volcano: {
     before: [
-      { speaker: 'karawane', mood: 'ernst', text: 'Sie glaubt noch, ich gehöre zu ihr, darum lässt mich der Berg ein. Wenn das Siegel heil wird, muss mein Bruder wieder gehen. Ich öffne trotzdem.' },
+      { speaker: 'karawane', mood: 'ernst', text: 'Die Nekromantin hält mich noch für ihre Dienerin, deshalb kann ich dir das Tor zum Berg öffnen. Ist das Siegel heil, stirbt mein Bruder ein zweites Mal. Ich öffne es trotzdem.' },
       { speaker: 'kastellanin', mood: 'bedrohlich', text: 'Ich blieb, als alle anderen gingen, und keiner kam zurück. Jetzt bleibt ihr Licht bei mir. Und du nimmst es mir nicht.' },
     ],
     after: [
