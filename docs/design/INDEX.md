@@ -82,7 +82,7 @@ Je Karte Variante 1, Runde 1, in `docs/design/export/<ordner>/` (Szene, motion, 
 | Ordner | Karte | Ort | Fläche | Neue Teile | Bauplätze |
 |---|---|---|---|---|---:|
 | `windkreis` | Der Windkreis | Runenhain | https://claude.ai/artifact/4aCBLXmroE2MHjKspN2C8r | schwebende Wiese über Krater, sechs Windsteine, Windorgel, Anemor als Wolke | 132 |
-| `windkreis/r3` | Der Windkreis, Runde 3 | Runenhain | https://claude.ai/artifact/PXCjdt5Le5Uze91uknPRRk | nach Weltkarte und [Handschrift](AKT-3-HANDSCHRIFT.md), blaue Stunde: schwebende Runensteine, leuchtende Scheibe, Windschleier (`quelle/schleier.mjs`), Nebelschwaden, Glitzergruppen, Anemor als Windgestalt; wartet auf Abnahme (Runde 2 heller: https://claude.ai/artifact/9C1d4LBxdqCmj62c8PwWiX) | 131 |
+| `windkreis/r3` | Der Windkreis, Runde 3 | Runenhain | https://claude.ai/artifact/PXCjdt5Le5Uze91uknPRRk | nach Weltkarte und [Handschrift](AKT-3-HANDSCHRIFT.md), blaue Stunde: schwebende Runensteine, leuchtende Scheibe, Windschleier (`quelle/schleier.mjs`), Nebelschwaden, Glitzergruppen, Anemor als Windgestalt; abgenommen 25.12., Einbau auf Branch agent/windkreis (Runde 2 heller: https://claude.ai/artifact/9C1d4LBxdqCmj62c8PwWiX) | 131 |
 | `runentore` | Die Runentore | Runenhain | https://claude.ai/artifact/VZSrCgLm36oALfybYQPZzb | drei schwebende Terrassen, zerrissener Hainbaum, Runentore, Orogas-Berg | 132 |
 | `singende-steine` | Die singenden Steine | Runenhain | https://claude.ai/artifact/JqA88ZfiYkZKBnkMfGd6Sa | sieben Steingesichter, Riesenleier, Schildkröte mit Hain, Klopfbrunnen | 144 |
 | `mondspiegel` | Der Mondspiegel | Orakel | https://claude.ai/artifact/PhJRHe6WFgxRjwFYifM76U | Mondstrahl, fünf Zuschauer, Theaterkran mit Blechmond, Masken | 134 |
@@ -90,7 +90,7 @@ Je Karte Variante 1, Runde 1, in `docs/design/export/<ordner>/` (Szene, motion, 
 | `echo` | Das Echo | Orakel | https://claude.ai/artifact/EWvKUjHWMDd3GV2bMEqaHd | gespiegeltes Theater heil/verfallen, Klangstein, Echo-Turm | 140 |
 | `pruefung-der-fuenf` | Die Prüfung der Fünf | Götterberg | https://claude.ai/artifact/B9pyeZxtLtP72hcBTdkVcz | fünf Götterkolosse in drei Zuständen, Himmelsrisse, Lichtrinnen | 135 |
 | `orogas-klopft` | Orogas klopft | Götterberg | https://claude.ai/artifact/CGccBvbjRhczYJ3k7P5ZsG | Tor mit fünf Riegeln in sechs Zuständen, Pflasterwellen, Riesentee | 130 |
-| `orogas-klopft/r2` | Orogas klopft, Runde 2 | Götterberg | https://claude.ai/artifact/MQ42n6pKzx3k9bUnzSE4NT | nach [Handschrift](AKT-3-HANDSCHRIFT.md): Tor im Berg, Klopfwellen im Gelände, Lichtstreifen, versunkener sechster Stuhl; wartet auf Abnahme | 143 |
+| `orogas-klopft/r3` | Orogas klopft, Runde 3 | Götterberg | https://claude.ai/artifact/XbPaaYBpTS8d1r8xabmzUE | nach Weltkarte und [Handschrift](AKT-3-HANDSCHRIFT.md): Lichttor mit Petrolkuppel und Goldflügeln, Fliederfels, Wolken mit Goldsaum, Bodenlichtfächer, Geländestufen, Orogas-Torfigur; wartet auf Abnahme | 145 |
 | `sechster-stuhl` | Der sechste Stuhl | Götterberg | https://claude.ai/artifact/CEraA8FTvvJc9mL7fuBmj9 | Göttertafel, sechs Stühle, Kerzenberg, Sternbilder, Feuerschalen | 133 |
 
 ## 2l-6. Entwurf "Nach Brontars Gewitter" (aufgehoben für die nächste Karte): `docs/design/export/strasse-der-riesen/v2/`
