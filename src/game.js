@@ -1457,7 +1457,9 @@ function netHit(state, e, net) {
 // B-257: Gift-Dosis eines Pfeiltreffers. Bis maxStacks Dosen; die Dauer beginnt neu; die stärkste Dosis (Stufe) zählt.
 function addPoison(state, e, poison) {
   const active = isPoisoned(state, e) && e.poisonStacks > 0;
-  e.poisonStacks = Math.min(poison.maxStacks, (active ? e.poisonStacks : 0) + 1);
+  // Ein schwächerer Turm nimmt nichts weg: Dosen, Restdauer und Weitergabe des stärkeren Gifts bleiben
+  const doses = active ? e.poisonStacks : 0;
+  e.poisonStacks = Math.max(doses, Math.min(poison.maxStacks, doses + 1));
   e.poisonDps = active ? Math.max(e.poisonDps || 0, poison.dps || 0) : (poison.dps || 0);
   // Deckel und Boss-Bremse gehören zum stärksten Prozent-Gift; Treffer ohne oder mit schwächerem Anteil ändern sie nicht
   if (!active || (poison.pct || 0) >= (e.poisonPct || 0)) {
@@ -1466,9 +1468,9 @@ function addPoison(state, e, poison) {
     e.poisonMaxShare = poison.maxTickShare ?? 1;
     e.poisonBossMaxShare = poison.bossMaxTickShare ?? e.poisonMaxShare;
   }
-  e.poisonUntil = state.time + poison.duration;
-  e.poisonSpread = poison.spreadOnDeath ? poison.splash : 0; e.poisonSpreadShare = poison.spreadOnDeath || 0; // B-362: Weitergabe beim Tod
-  e.poisonCap = poison.maxStacks; // B-362: nur Darstellung (Dosenpunkte bis 5 bei Pfad B)
+  e.poisonUntil = Math.max(active ? e.poisonUntil : 0, state.time + poison.duration);
+  if (!active || poison.spreadOnDeath) { e.poisonSpread = poison.spreadOnDeath ? poison.splash : 0; e.poisonSpreadShare = poison.spreadOnDeath || 0; } // B-362: Weitergabe beim Tod
+  e.poisonCap = Math.max(active ? e.poisonCap || 0 : 0, poison.maxStacks); // Obergrenze für die Weitergabe
 }
 
 // Geschoss eines Turms auf target; factor skaliert den Schaden (Nebenziele beim Mehrfachschuss).
