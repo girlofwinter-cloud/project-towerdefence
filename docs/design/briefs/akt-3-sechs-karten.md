@@ -32,6 +32,7 @@ Welche davon ins Spiel kommen, wählt der Mensch nach den Entwürfen. Graue Wege
 - **Weg:** zwei Fassungen. Wind A: außen oben, innen unten. Wind B: außen unten, innen oben. Ziel in der Mitte am Stein ([8,7]).
 - **Mechanik-Bauteil:** Windstein [9..10, 6..8], sechs kleinere Steine im Kreis. Antippen dreht den Wind, danach lädt er neu. Manchmal dreht Anemor selbst, mit Ansage vor der Welle.
 - **Sichtbar:** Auf der aktiven Hälfte strömt Wind über den Weg, die ruhende Hälfte bleibt als Weg erkennbar, wirkt aber still. Beim Drehen läuft ein Windstoß um beide Ringe, Runen springen nacheinander an.
+- **Entschieden (Mensch 25.12., nach dem ersten Spielen):** Das Spiel dreht den Wind selbst, der Spieler nicht (sonst baut man nur eine Seite aus). Man muss beide Wege verteidigen. Ersetzt das Antippen oben.
 - **Story:** Anemor ist verspielt, hat gewettet und mogelt gern.
 
 ### Die Runentore
