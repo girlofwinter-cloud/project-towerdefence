@@ -82,6 +82,7 @@ Je Karte Variante 1, Runde 1, in `docs/design/export/<ordner>/` (Szene, motion, 
 | Ordner | Karte | Ort | Fläche | Neue Teile | Bauplätze |
 |---|---|---|---|---|---:|
 | `windkreis` | Der Windkreis | Runenhain | https://claude.ai/artifact/4aCBLXmroE2MHjKspN2C8r | schwebende Wiese über Krater, sechs Windsteine, Windorgel, Anemor als Wolke | 132 |
+| `windkreis/r2` | Der Windkreis, Runde 2 | Runenhain | https://claude.ai/artifact/9C1d4LBxdqCmj62c8PwWiX | nach Weltkarte und [Handschrift](AKT-3-HANDSCHRIFT.md): sieben schwebende Runensteine, leuchtende Scheibe, weiche Nebelschwaden (Lagen), Glitzergruppen, Zypressen Runenhain, Anemor als Windgestalt; wartet auf Abnahme | 131 |
 | `runentore` | Die Runentore | Runenhain | https://claude.ai/artifact/VZSrCgLm36oALfybYQPZzb | drei schwebende Terrassen, zerrissener Hainbaum, Runentore, Orogas-Berg | 132 |
 | `singende-steine` | Die singenden Steine | Runenhain | https://claude.ai/artifact/JqA88ZfiYkZKBnkMfGd6Sa | sieben Steingesichter, Riesenleier, Schildkröte mit Hain, Klopfbrunnen | 144 |
 | `mondspiegel` | Der Mondspiegel | Orakel | https://claude.ai/artifact/PhJRHe6WFgxRjwFYifM76U | Mondstrahl, fünf Zuschauer, Theaterkran mit Blechmond, Masken | 134 |
