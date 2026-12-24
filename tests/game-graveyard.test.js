@@ -142,9 +142,10 @@ describe('Friedhof-Spawns (B-210)', () => {
       if (id === ID || MAPS[id].graveyards) continue; // B-211: Karten mit Friedhöfen (graveyard) prüfen die Tests oben
       const s = createGame({ mapId: id });
       const extra = (MAPS[id].extraPaths || []).length;
-      assert.equal(s.paths.length, 1 + extra);
-      assert.equal(s.entranceCount, s.paths.length);
+      assert.equal(s.paths.length, MAPS[id].wind ? 4 : 1 + extra); // Windkreis: vier Kombinationen der Ringhälften, ein Eingang
+      assert.equal(s.entranceCount, MAPS[id].wind ? 1 : s.paths.length);
       assert.deepEqual(s.graveyards, []);
+      if (MAPS[id].wind) continue; // Wegwahl des Windkreises: tests/windkreis.test.js
       const list = waveFor(5, id);
       const plain = { ...s, entranceCount: undefined };
       assert.deepEqual(planLanes(s, list, 5), planLanes(plain, list, 5));

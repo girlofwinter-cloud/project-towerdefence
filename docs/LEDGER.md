@@ -2255,6 +2255,7 @@ Test B-257 Heilsperre in fx.test.js auf 0,9 s angepasst (Optik-Dauer absichtlich
 - Offen: Spieltest; 844 mit 4-facher Drosselung ohne GPU nur 20 Bilder/s (mit GPU 60); Design-System um runen-/map-windkreis-Tokens ergänzen.
 
 - **Nachtrag Windkreis (B-399, 25.12.):** Mensch nach dem ersten Spielen: selbst drehen lohnt sich nicht, das Spiel soll drehen, damit man beide Wege ausbaut. Antippen entfernt, Drehplan `WIND.plan` (ab Welle 3 beim Start, ab 9 mitten in der Welle, ab 15 zweimal), Runen zählen herunter, Ansage 3 s vorher. 1425 Tests grün, Werte ungespielt.
+- **Windkreis live (B-399, 25.12.):** vierter Ort der Alten Welt (Runenhain) nach den Versunkenen Hallen: Insel, Tafel, Musik, Story mit Anemor. Listen-Tests um die Karte ergänzt; Ziel mitten im Feld und vier Wegkombinationen sind eigene Ausnahmen in den Karten-Tests.
 
 ## 2026-12-25 Orogas klopft (B-399), Branch agent/orogas-klopft
 - Karte als Probestrecke (nur Testseite): 145 Bauplätze, Horde 1,2-mal so schnell, Klopfen am Tor (KNOCK, Werte ungetestet), Riegel aus der Wellenzahl.

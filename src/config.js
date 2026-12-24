@@ -1149,7 +1149,7 @@ MAPS.hallen = {
   // gemalte Szene src/scenes/hallen-scene.js, Wächter, Guss und Mystik src/painted-hallen.js; keine Burg, keine Wellenfahne
   theme: { painted: { scene: 'hallen', noCastle: true, noFlag: true } },
 };
-// B-399 Akt III, Der Windkreis (Runenhain, Anemors Prüfung; bisher nur Testseite). Ein Eingang, ein Ziel, zwei
+// B-399 Akt III, Der Windkreis (Runenhain, Anemors Prüfung). Ein Eingang, ein Ziel, zwei
 // spiegelgleiche Ringhälften: Der Wind gibt an jeder Weggabel die Seite vor (WIND, game.js). Werte ungetestet (Spieltest).
 // Wellen wie auf den anderen Karten der Alten Welt, mit den Harpyien als Anemors Wesen.
 const WIND_HORDE = {
@@ -1161,9 +1161,9 @@ const WIND_HORDE = {
     { home: 7, name: 'Windläufer', icon: 'runner', tip: 'Zentauren spüren keinen Frost: Blitz und Pfeile.', factors: { grunt: 0.2, runner: 2, tank: 0.5 }, atLeast: { runner: 32, harpy: 6 }, fill: ['runner', 'tank'], trim: ['grunt', 'tank'] },
     { home: 11, name: 'Wirbelherde', icon: 'minotaur', tip: 'Minotauren stürmen getroffen los: Frost bremst.', factors: { grunt: 0.2, runner: 0.2, tank: 0.5 }, atLeast: { minotaur: 22, harpy: 8 }, fill: ['minotaur'], trim: ['grunt', 'runner', 'tank'] },
     { home: 14, name: 'Harpyiensturm', icon: 'harpy', tip: 'Harpyien fliegen: Kanonen treffen sie nicht.', factors: { grunt: 0.1, runner: 0.2, tank: 0.3 }, atLeast: { harpy: 40 }, fill: ['harpy'], trim: ['grunt', 'runner', 'tank'] },
-    { home: 18, name: 'Steinmarsch', icon: 'tank', tip: 'Scharfschützen treffen Golems härter.', factors: { grunt: 0.1, runner: 0.2, tank: 1.4 }, atLeast: { tank: 11, harpy: 14 }, fill: ['tank', 'harpy'], trim: ['grunt', 'runner'] },
+    { home: 18, name: 'Steinmarsch', icon: 'tank', tip: 'Scharfschützen treffen Golems härter.', factors: { grunt: 0.1, runner: 0.2, tank: 1.4 }, atLeast: { tank: 11, harpy: 11 }, fill: ['tank', 'harpy'], trim: ['grunt', 'runner'] },
     { home: 11, name: 'Kreiswache', icon: 'shielded', tip: TIP.hardShields, factors: { grunt: 0.2, runner: 0.25, tank: 0.5, shielded: 9.4 }, atLeast: { shielded: 24, harpy: 8 }, fill: ['tank', 'runner', 'grunt'], trim: ['grunt', 'runner', 'tank'] },
-    { home: 11, name: 'Nachtschwingen', icon: 'bat', tip: TIP.flyers, factors: { grunt: 0.2, runner: 0.25, bat: 5 }, atLeast: { bat: 30, harpy: 8 }, fill: ['bat', 'tank'], trim: ['grunt', 'runner'] },
+    { home: 11, name: 'Morgenschwingen', icon: 'bat', tip: TIP.flyers, factors: { grunt: 0.2, runner: 0.25, bat: 5 }, atLeast: { bat: 30, harpy: 8 }, fill: ['bat', 'tank'], trim: ['grunt', 'runner'] },
   ],
 };
 // Windwechsel (ungetestet: Spieltest des Menschen). Anemor dreht den Wind selbst, der Spieler muss beide Seiten verteidigen
@@ -1174,7 +1174,7 @@ export const WIND = {
   warn: 3,
   fill: 12,
 };
-const WINDKREIS = {
+MAPS.windkreis = {
   name: 'Der Windkreis',
   // Weg A (oben herum) und Weg B (unten herum); Wind A = waypoints, Wind B = extraPaths
   waypoints: [[-1, 7], [3, 7], [3, 1], [16, 1], [16, 7], [13, 7], [13, 10], [6, 10], [6, 7], [8, 7]],
@@ -1200,7 +1200,7 @@ const WINDKREIS = {
     [17, 9], [18, 9], // Reisezelte
     [18, 11], [19, 11], [17, 12], [18, 12], [19, 12], // Zypressenhain rechts unten
   ],
-  obstacleReason: 'Hier stehen Runensteine, Bäume oder Trümmer',
+  obstacleReason: 'Hier steht ein Runenstein, ein Baum oder ein Fels',
   flagTiles: [],
   world: 'alte-welt',
   noNightmare: true,
@@ -1208,7 +1208,7 @@ const WINDKREIS = {
   horde: WIND_HORDE,
   modifiers: { rewardFactor: 1.4 }, // wie Straße der Riesen und Versunkene Hallen
   // gemalte Szene src/scenes/windkreis-scene.js, Steine, Wind und Mystik src/painted-windkreis.js; keine Burg, keine Fahne
-  theme: { painted: { scene: 'windkreis', noCastle: true, noFlag: true } },
+  theme: { painted: { scene: 'windkreis', noCastle: true, noFlag: true, loading: '#4a8080', ground: ['#4a8080', '#5b958e', '#32616e'] } }, // loading/ground: Hangfarben, bis das Bild da ist
 };
 // B-399 Akt III, Finale am Götterberg (bisher nur Testseite): ein langer Weg zum Lichttor, hinter dem Orogas klopft.
 // Wellen aus allen Sagenwesen des Akts, Zerberus als Schwerpunkt (Werte ungetestet, Spieltest des Menschen).
@@ -1252,10 +1252,10 @@ const OROGAS = {
   // Die Horde rennt hier schneller (MAP_INFO sagt es vorher an), Kopfgeld wie bei den Nachbarn
   modifiers: { enemySpeed: 1.2, rewardFactor: 1.4 },
   // gemalte Szene src/scenes/orogas-scene.js, Tor, Riegel, Orogas und Klopfwelle src/painted-orogas.js
-  theme: { painted: { scene: 'orogas', noCastle: true, noFlag: true } },
+  theme: { painted: { scene: 'orogas', noCastle: true, noFlag: true, loading: '#c6b7da', ground: ['#c6b7da', '#d8cce8', '#a895c5'] } },
 };
 // Probestrecken zum Spielen: nur die Testseite hängt sie an MAPS (kein Menü, keine Weltkarte, kein Fortschritt).
-export const DRAFT_MAPS = { windkreis: WINDKREIS, orogas: OROGAS };
+export const DRAFT_MAPS = { orogas: OROGAS };
 // Götterschalen (B-398, ungetestet: Spieltest des Menschen). push = Rückspülweite (Kacheln), bossFactor = Anteil davon bei
 // Bossen, recharge = Ladezeit je Schale (s Spielzeit, nur während einer Welle), duration = Lauf des Schwalls über den Steg (s),
 // carrySpeed = Tempo, mit dem ein erfasster Gegner zurückgetragen wird (Kacheln/s)
@@ -2645,7 +2645,7 @@ export const WORLD_LEVELS = { views: ['insel', 'welten'], defaultView: 'insel', 
 export const OLD_WORLD_ISLAND = {
   id: 'alte-welt',
   first: 'karawanenrast',
-  maps: { karawanenrast: 'caravan', riesenstrasse: 'giants', hallen: 'hallen' }, // Ort auf der Insel -> Karte in MAPS, in Reihenfolge der Route
+  maps: { karawanenrast: 'caravan', riesenstrasse: 'giants', hallen: 'hallen', runenhain: 'windkreis' }, // Ort auf der Insel -> Karte in MAPS, in Reihenfolge der Route
   // Canvas der Insel (old-world-canvas.js): Bilder je Sekunde, höchste Pixeldichte, Rand um den Ausschnitt in Szene-px
   paint: { fps: 30, maxDpr: 1.5, margin: 120 },
   plaque: {
@@ -2663,6 +2663,7 @@ export const OLD_WORLD_ISLAND = {
     // clouds = Wolkenbänke aus insel-nebel.svg (Reihenfolge im Bild), die über der Statue liegen und beim Freischalten weichen
     riesenstrasse: { at: [194, -128], ring: [194, -140], flag: [44, -76], clouds: [11, 12, 14, 15, 16, 17, 18, 19, 20] }, // Straße zwischen den Riesenfüßen
     hallen: { at: [0, -128], ring: [0, -140], flag: [-130, -40], clouds: [10, 13, 21] }, // Tempelgiebel in der Lagune
+    runenhain: { at: [0, -138], ring: [0, -150], flag: [-128, -44], clouds: [3, 5, 6, 7, 8, 9] }, // schwebende Runensteine
   },
   // Die Anfangswolken lassen den Berg frei. Für den gesperrten Götterberg
   // wird eine bestehende Wolkenbank über seiner Ortsminiatur platziert.
@@ -2673,6 +2674,7 @@ export const OLD_WORLD_ROUTE = [
   { map: 'caravan', type: 'route', at: [0, 0], patch: [118, 56], scale: 1 },
   { map: 'giants', type: 'route', at: [0, 0], patch: [118, 56], scale: 1 },
   { map: 'hallen', type: 'route', at: [0, 0], patch: [118, 56], scale: 1 },
+  { map: 'windkreis', type: 'route', at: [0, 0], patch: [118, 56], scale: 1 },
 ];
 // B-395: Aufbruch in die Alte Welt. Koordinaten wie WORLDS_ATLAS.viewBox; view = Ausschnitt, der immer ganz zu sehen ist.
 // route: Weg vom Vulkan zur Küste, Seeweg nördlich um die „?“-Insel, Landweg zur Karawanenrast. keel = Wasserlinie im Schiffsbild (Anteil).
@@ -3742,6 +3744,7 @@ export const SOUND = {
       caravan: { file: 'music-akt3', gain: 1.1 }, // Akt III: Ancient greek inspired folk (Mensch 22.12.), RMS 0,192; x1,1 wie Küstenwache (Mensch 23.12.: zu leise)
       giants:  { file: 'music-akt3', gain: 1.1 }, // wie die Karawanenrast
       hallen:  { file: 'music-akt3', gain: 1.1 },
+      windkreis: { file: 'music-akt3', gain: 1.1 },
       mine:    { file: 'music-mine', gain: 1 }, // King's Feast (Mensch 05.12.), RMS 0,187; +3,5 dB (Mensch: zu leise)
     },
     // Im Weihnachtsfenster dient der Event-Titel im normalen Menü als Rückfall.

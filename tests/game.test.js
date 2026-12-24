@@ -809,7 +809,8 @@ test('Jede Karte hat einen gültigen, überschneidungsfreien Weg', () => {
     const w = map.waypoints;
     assert.ok(w.length >= (id === 'xmas' ? 6 : 7), `${id}: mindestens 5 Kurven (xmas: 4, zwei Bögen um den Markt)`);
     const out = ([c, r]) => c < 0 || r < 0 || c >= COLS || r >= ROWS;
-    assert.ok(out(w[0]) && out(w[w.length - 1]), `${id}: Ein-/Ausgang außerhalb`);
+    // Windkreis (Mensch 25.12.): das Ziel liegt mitten im Feld am großen Runenstein
+    assert.ok(out(w[0]) && out(w[w.length - 1]) === !map.wind, `${id}: Ein-/Ausgang außerhalb`);
     let steps = 0;
     for (let i = 0; i < w.length - 1; i++) {
       const dc = w[i + 1][0] - w[i][0];
@@ -911,6 +912,8 @@ test('B-103: jede Karte hat 2 bis 4 Hindernisse, nie auf Weg/Tor/Ziel, canBuild 
     else if (id === 'giants') assert.equal(m.obstacles.length, 76, `${id}: Kacheln der gemalten Szene`);
     // Versunkene Hallen (Mensch 23./24.12.): 30 Kacheln (zwei Götterfiguren mit Schalen, Bauten am Eingang; Vorplatz am Ziel frei)
     else if (id === 'hallen') assert.equal(m.obstacles.length, 30, `${id}: Kacheln der gemalten Szene`);
+    // Der Windkreis (Design-Abnahme Mensch 25.12.): 66 Kacheln (Runensteine, Haine, Säulen, Steinriese, Berghang, Zelte)
+    else if (id === 'windkreis') assert.equal(m.obstacles.length, 66, `${id}: Kacheln der gemalten Szene`);
     else if (m.obstacleGroups) assert.equal(m.obstacles.length, { fork: 56, meadow: 17, ice: 38, volcano: 54 }[id] ?? 34, `${id}: Kacheln der großen Bauten`);
     else assert.ok(m.obstacles.length >= 2 && m.obstacles.length <= 4, `${id}: ${m.obstacles.length} Hindernisse`);
     const s = createGame({ mapId: id });
@@ -927,6 +930,7 @@ test('B-103: jede Karte hat 2 bis 4 Hindernisse, nie auf Weg/Tor/Ziel, canBuild 
         || (id === 'volcano' && ((c >= 18 && r === 4) || (c <= 1 && r === 12)))
         || (id === 'manta' && r === 9 && c <= 5) // Boxengasse liegt direkt unter dem Eingang
         || (id === 'hallen' && c <= 1 && (r === 5 || r === 7)) // Bauten am Eingang [0,6] (Mensch 24.12.)
+        || (id === 'windkreis' && ((c <= 1 && (r === 6 || r === 8)) || (c === 9 && r >= 6 && r <= 8))) // Säulen und Hain am Eingang [0,7], Windstein am Ziel [8,7]
         || (id === 'caravan' && c >= 18 && r >= 12); // gestürzte Riesensäule [18..19,12..13] neben dem Ziel [17,13] (Entwurf Karawanenrast, Mensch-Abnahme 20.12.)
       if (!torNah) for (const [ec, er] of ends) assert.ok(Math.max(Math.abs(ec - c), Math.abs(er - r)) > 1, `${id} ${c},${r} an Tor/Ziel ${ec},${er}`);
       const res = canBuild(s, c, r);
@@ -4695,6 +4699,8 @@ import { FORMATION, formationFor, lightHpFactor, waveLooks, enemyName } from '..
 const HORDE_IDS = Object.keys(MAPS).filter((id) => MAPS[id].horde);
 // Sonderwelle -> Typen, die unter den normalen Gegnern zusammen die größte Gruppe bilden
 const WAVE_FOCUS = {
+  // Der Windkreis
+  Windläufer: ['runner'], Wirbelherde: ['minotaur'], Harpyiensturm: ['harpy'], Steinmarsch: ['tank'], Kreiswache: ['shielded'], Morgenschwingen: ['bat'],
   // Versunkene Hallen
   Uferläufer: ['runner'], Stierflut: ['minotaur'], Schlangenbrut: ['hydra'], Lagunenmarsch: ['hydra', 'tank'], Hallenwache: ['shielded'], Nachtschwingen: ['bat'],
   Schildwall: ['shielded'], 'Käferpanzer': ['beetle'], Trollmarsch: ['tank'], 'Eiserne Kolonne': ['shielded', 'tank', 'beetle'],

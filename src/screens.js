@@ -217,6 +217,7 @@ export const MAP_INFO = {
   giants: { desc: 'Zwei Wege treffen sich zwischen den Füßen eines Riesen und trennen sich über Kreuz wieder. Talos, der Riese aus Erz, marschiert mit.', facts: ['2 Eingänge, 2 Ausgänge', 'Riesenfüße und Trümmer im Feld'] },
   hallen: { desc: 'Zwei Stege führen über die Lagune zur Tempeltreppe. Tippe eine Götterschale an: Ihr Wasser spült die Horde auf ihrem Steg zurück. Die Hydra heilt sich.', facts: ['2 Stege, 1 Ausgang', '2 Götterschalen zum Kippen'] },
   orogas: { desc: 'Hier rennt die Horde schneller. Tippe das Tor an: Orogas klopft und bringt sie ins Stolpern.', facts: ['1 Eingang, schnellere Horde', 'Tor antippen: Orogas klopft'] }, // B-399 (bisher nur Testseite)
+  windkreis: { desc: 'Schwebende Runensteine im Morgennebel. Anemor dreht den Wind, und die Horde läuft andersherum um den großen Stein: Verteidige beide Seiten. Die Runen zählen bis zum Drehen herunter.', facts: ['1 Eingang, der Wind bestimmt den Weg', 'Harpyien fliegen: Kanonen treffen nicht'] },
   mine: { desc: 'Gegner verschwinden in zwei Stollen und tauchen auf der anderen Seite wieder auf. Im Stollen trifft sie nichts, leuchtende Augen am Tor kündigen sie an.', facts: ['2 Stollen, Gegner unsichtbar', 'Berg und Stollen nicht bebaubar'] },
 };
 const PLAY_SVG = '<svg width="24" height="26" viewBox="0 0 20 22" aria-hidden="true"><path d="M3 2 L18 11 L3 20Z" fill="currentColor" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round"/></svg>';
