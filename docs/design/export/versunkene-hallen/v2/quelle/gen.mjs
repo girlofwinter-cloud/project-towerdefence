@@ -248,21 +248,6 @@ function temple() {
   s += P('M858 478Q1000 488 1240 478L1240 508Q1000 518 858 506Z', C.mS, 2.6);
   for (let x = 866; x < 1220; x += 36) s += P(`M${x} 486q12 -2 24 0v18q-12 2 -24 0Z`, '#5d5b7a', 1.6);
   s += L('M862 184Q940 174 1236 182', C.mL, 3);
-  for (const y of [214, 334]) {
-    const cx = 812, cy = y + 56;
-    s += E(cx + 6, cy + 14, 48, 17, '#10293f', 0, { opacity: .36 });
-    for (const [rx, ry, lift, top] of [[42, 20, 0, '#b4b3c4'], [33, 15.5, 8, '#cfcdd6'], [24, 11, 15, C.m]]) {
-      const yy = cy - lift;
-      s += P(`M${cx - rx} ${yy}A${rx} ${ry} 0 0 0 ${cx + rx} ${yy}V${yy + 7}A${rx} ${ry} 0 0 1 ${cx - rx} ${yy + 7}Z`, C.mS, 2.4);
-      s += E(cx, yy, rx, ry, top, 2.4) + L(`M${cx - rx + 5} ${yy - 2}Q${cx - rx * .6} ${yy - ry + 2} ${cx} ${yy - ry + 3}`, C.mL, 2.2);
-    }
-    // Runentor: zwei Saeulen mit rundem Bogen
-    const top = cy - 58;
-    s += P(`M${cx - 27} ${top}C${cx - 27} ${top - 34} ${cx + 27} ${top - 34} ${cx + 27} ${top}L${cx + 15} ${top}C${cx + 14} ${top - 17} ${cx - 14} ${top - 17} ${cx - 15} ${top}Z`, C.mL, 2.6);
-    s += column(cx - 21, cy - 12, 46, 12) + column(cx + 21, cy - 12, 46, 12);
-    s += halo(cx, top - 6, 17, 20, '#7ff5e2', .2) + P(`M${cx - 6} ${top - 31}L${cx + 6} ${top - 31}L${cx + 4} ${top - 19}H${cx - 4}Z`, C.gold, 2);
-    s += L(`M${cx} ${top - 13}v8`, K, 1.4) + P(`M${cx} ${top - 6}l7 9 -7 11 -7 -11Z`, '#8ff0dc', 2) + Ci(cx - 2, top + 1, 1.8, '#ffffff');
-  }
   // Teppich zum Tor (Weg verschwindet im Tempel)
   s += P('M862 292L906 290L906 332L862 328Z', '#4a8a92', 2.2) + P('M862 297L906 296L906 326L862 323Z', '#67aaa8') ;
   // Tor mit Giebel (Weg laeuft hinein)
@@ -312,6 +297,83 @@ function guardBase(y, col) {
 
 // eingeritzte Rune (skaliert eingerechnet, ruht unter dem Leuchten)
 const at2 = (d, x, y, k) => L(d.replace(/(-?[\d.]+) (-?[\d.]+)/g, (m, a, b) => `${f(x + a * k)} ${f(y + b * k)}`), '#2f5864', 3.4 * k + .6, { opacity: .85 });
+// ---------- Bauten am Eingang (Mensch 24.12.): 18 gesperrte Kacheln links, Spalte 0..2 ----------
+// Eigener Zufalls-Seed und als letzte Ebene gemalt, damit sich am Rest der Szene nichts verschiebt.
+// Mondschrein: Kacheln [0..2, 4..5] = x 50..170, y 210..290. Unterkante bleibt über dem Eingangsweg (y < 290).
+function shrine() {
+  let s = P('M55 234L170 230L170 289L56 289Z', '#10293f', 0, { opacity: .4 });
+  // Podest mit Stufenfront, füllt alle sechs Kacheln
+  s += P('M52 224Q108 215 167 221L168 272Q110 276 53 273Z', '#cfcdd6', 2.8) + L('M57 227Q108 219 163 224', C.mL, 2.6);
+  for (const d of ['M54 246L167 243', 'M126 221L127 273', 'M146 243L146 273']) s += L(d, C.mD, 1.6);
+  s += P('M53 272Q110 276 168 271L167 286Q110 290 54 287Z', C.mS, 2.6) + L('M56 278Q110 282 165 277', C.mL, 2) + L('M56 283Q110 287 165 282', '#5d5b7a', 1.6);
+  // Zellawand mit leuchtendem Tor und Mondzeichen
+  s += P('M59 219H123V264H59Z', C.mD, 2.4) + P('M80 264V238Q91 222 102 238V264Z', '#14344c', 2.2) + halo(91, 246, 13, 18, C.glowL, .34) + P('M94 236a10 10 0 1 0 2 17a13 13 0 0 1 -2 -17Z', '#c9fff2', 1.6) + star(86, 256, 3.5, '#eafff8');
+  for (const x of [64, 77, 106, 119]) s += column(x, 270, 41, 11, { noShadow: true });
+  // Gebälk und Giebel, rechts abgebrochen
+  s += P('M54 214L127 214L123 218L129 222L125 224H54Z', C.mL, 2.4) + P('M56 218H122V222H56Z', C.gold, 1.4);
+  s += P('M52 214L91 195L115 207L110 209L117 214Z', C.mL, 2.8) + P('M67 210.5L91 199L107 207L103 210.5Z', C.teal, 1.6) + Ci(90, 206, 3.6, C.gold, 1.4);
+  // rechts: Säulenstümpfe, herabgestürztes Giebelstück und Trommel
+  s += column(157, 243, 24, 13, { broken: true }) + column(138, 262, 30, 14, { broken: true });
+  s += P('M143 268L166 251L167 270Z', C.mL, 2.4) + P('M150 266L163 256L163.5 267Z', C.teal, 1.4);
+  s += P('M112 265h20q5 6 0 13h-20Z', C.m, 2.2) + E(112, 271.5, 4.5, 6.5, C.mL, 2) + L('M121 266v11', C.mD, 2);
+  for (const [x, y, rx, ry] of [[133, 228, 7, 5], [143, 236, 4, 3], [58, 268, 5, 4], [160, 278, 6, 4]]) s += P(blob(x, y, rx, ry, 7, .25), C.m, 1.8);
+  s += L('M129 252l8 4 -2 6', K, 1.4) + star(130, 214, 4, C.foam, .9);
+  return s;
+}
+// Einbruch in die versunkene Halle: Kacheln [0..2, 7..10] = x 50..170, y 330..490. Oberkante unter dem Eingangsweg (y > 330).
+const BREACH = [[55, 339], [80, 334], [108, 339], [138, 333], [164, 339], [167, 366], [162, 398], [167, 436], [164, 476], [142, 486], [112, 481], [82, 487], [56, 479], [53, 450], [58, 418], [52, 384]];
+function breach() {
+  const inner = BREACH.map(([x, y]) => [x + (x < 80 ? 4 : x > 140 ? -4 : 0), y < 345 ? y + 10 : y > 470 ? y - 3 : y]);
+  const d = smooth(BREACH), w = smooth(inner);
+  let s = L(d, C.gL, 6) + P(d, C.cliffD, 2.6);
+  s += P(w, C.deep) + L(w, C.glow, 5, { opacity: .7 }) + L(w, C.glowL, 1.6, { opacity: .9 });
+  // Bruchfugen der Wand und in der Tiefe liegende Säule
+  for (const [x, y] of [[72, 337], [96, 339], [124, 338], [150, 337]]) s += L(`M${x} ${y}l2 8`, '#22384a', 2);
+  s += sunkColumn(62, 462, 34, 14, .7) + sunkColumn(152, 452, 40, 13, -.35);
+  const ring = (x, y, rx) => E(x, y, rx, rx * .32, C.mid, 0, { opacity: .9 }) + E(x, y, rx * .8, rx * .22, C.glow, 0, { opacity: .6 }) + wave(x - rx, y + 3, rx * 2, C.foam, .95, 2.2);
+  // oben: zwei Säulenstümpfe und das hineingestürzte Giebelfeld
+  s += ring(72, 392, 16) + column(72, 390, 42, 17, { broken: true, noShadow: true }) + wave(58, 392, 28, C.foam, .95, 2.4);
+  s += ring(98, 372, 11) + column(98, 370, 18, 12, { broken: true, noShadow: true }) + wave(89, 372, 18, C.foam, .95, 2.2);
+  s += ring(137, 394, 28);
+  s += P('M110 388L130 346L165 394Z', C.mL, 2.8) + P('M120 384L131 361L151 387Z', C.teal, 1.8) + Ci(133, 377, 6, C.gold, 1.8) + L('M113 388L131 351', C.gold, 3) + L('M142 363l-6 9 5 5', K, 1.4);
+  s += P('M106 392Q122 384 138 392T168 392Q154 402 137 400T106 392Z', C.mid, 0, { opacity: .85 }) + wave(108, 393, 26, C.foam, .95, 2.4) + wave(138, 394, 26, C.foam, .95, 2.4);
+  // unten: Steinfaust mit goldenem Dreizack ragt aus der Tiefe
+  s += ring(106, 473, 34);
+  const fork = 'M106 474V412M89 408Q88 431 106 431Q124 431 123 408';
+  s += L(fork, K, 9) + L(fork, C.gold, 4.6) + L('M104.5 470V415', C.goldL, 1.4);
+  for (const [x, y] of [[89, 410], [106, 412], [123, 410]]) s += P(`M${x - 6} ${y}L${x} ${y - 13}L${x + 6} ${y}L${x} ${y - 3}Z`, C.gold, 2);
+  s += P('M91 474Q95 463 92 455L120 452Q121 465 125 474Z', C.m, 2.8) + P('M112 455L120 452Q121 465 125 474L113 474Q117 464 112 455Z', C.mD);
+  s += P('M90 458Q84 448 88 438Q100 433 116 436Q123 446 120 457Q105 464 90 458Z', C.m, 2.8);
+  for (const y of [439, 446, 453]) s += P(`M97 ${y}Q110 ${y - 3} 121 ${y}Q125 ${y + 3} 121 ${y + 6}Q110 ${y + 4} 97 ${y + 7}Q93 ${y + 3} 97 ${y}Z`, C.mL, 2);
+  s += P('M88 440Q96 436 104 442Q108 448 103 450Q96 446 89 450Z', C.m, 2.2) + L('M92 474h30', C.gold, 3.4);
+  s += P('M84 474Q96 468 108 474T132 473Q122 482 108 481T84 474Z', C.mid, 0, { opacity: .85 }) + wave(80, 475, 28, C.foam, .95, 2.4) + wave(108, 476, 28, C.foam, .95, 2.4);
+  // Seerosen, Trümmer, Lichter auf dem Wasser
+  for (const [x, y, k] of [[68, 423, 1], [149, 428, .9], [66, 452, .7], [151, 470, .8]]) s += P(`M${x} ${y}L${x + 12 * k} ${f(y - 4 * k)}A${12 * k} ${f(6.5 * k)} 0 1 1 ${x + 10 * k} ${f(y - 6 * k)}Z`, C.moss, 1.6) + L(`M${x} ${y}l${f(-7 * k)} ${f(-2 * k)}`, C.mossL, 1.2);
+  s += P(blob(143, 447, 10, 6, 8, .25), C.m, 2) + wave(131, 453, 24, C.foam, .9, 2) + P(blob(75, 404, 8, 5, 7, .25), C.mD, 2) + wave(65, 409, 20, C.foam, .9, 2);
+  s += star(148, 414, 4.5) + star(68, 470, 4) + star(130, 350, 3.5, C.foam, .8) + wave(70, 354, 24, C.glowL, .7) + wave(118, 420, 22, C.glowL, .6);
+  // abgebrochene Bodenplatten am Rand
+  for (const q of ['M52 340L74 334L70 347L57 352Z', 'M146 334L168 338L167 355L155 347Z', 'M54 468L68 474L76 488L55 485Z', 'M168 462L153 480L152 488L168 485Z']) s += P(q, C.g2, 2);
+  return s;
+}
+// Freigegebene Bauplätze rechts (Mensch 24.12., Ausgleich): Spalte 18..19, Zeile 4..5 und 7..8. Früher zwei Runenschreine,
+// jetzt flacher Steinboden mit Mosaik, Moos und Gras wie auf den übrigen Bauplätzen.
+function forecourt() {
+  let s = '';
+  for (const [x, y, r] of [[810, 250, 25], [810, 370, 25]]) {
+    s += Ci(x, y, r, '#9db4b6', 2, { stroke: '#56707c', opacity: .75 }) + Ci(x, y, r * .68, 'none', 0, { stroke: '#c9a75e', 'stroke-width': 2.4, opacity: .7 });
+    for (let i = 0; i < 8; i++) { const a = i * .785; s += P(poly([[x + Math.cos(a - .14) * r * .3, y + Math.sin(a - .14) * r * .3], [x + Math.cos(a) * r * .62, y + Math.sin(a) * r * .62], [x + Math.cos(a + .14) * r * .3, y + Math.sin(a + .14) * r * .3]]), i % 2 ? '#4f8791' : '#c9a75e', 0, { opacity: .75 }); }
+    s += Ci(x, y, r * .2, '#4f8791', 0, { opacity: .8 });
+  }
+  for (const [x, y, rx] of [[780, 222, 12], [842, 280, 8], [782, 396, 9], [838, 344, 13]]) s += P(blob(x, y, rx, rx * .45, 7, .35), C.moss, 0, { opacity: .7 }) + E(x - 3, y - 1, 4, 1.8, C.mossL, 0, { opacity: .8 });
+  for (const [x, y] of [[835, 226], [778, 278], [790, 345], [844, 398], [824, 214], [800, 401]]) s += L(`M${x} ${y}q-2 -5 -5 -7M${x} ${y}q1 -6 0 -10M${x} ${y}q3 -4 6 -6`, C.mossL, 1.7);
+  return s;
+}
+function entrance() {
+  const keep = seed; seed = 512;
+  const s = shrine() + breach() + forecourt();
+  seed = keep;
+  return s;
+}
 export function scene() {
   seed = 41;
   let s = water() + ground() + bays();
@@ -322,6 +384,7 @@ export function scene() {
   s += fallBowl(-92, 64, 108, 1.05) + fallBowl(-270, 136, 82, .8) + fallBowl(1104, 40, 120, .9);
   // schwimmende Lotus-Lichter (Sockel; Flamme ist animiert)
   for (const [x, y] of LANTERNS) s += E(x, y + 5, 15, 5, C.glowL, 0, { opacity: .3 }) + [-9, -4, 4, 9].map((d) => P(`M${x} ${y + 5}Q${x + d * 1.5} ${y + 2} ${x + d * 1.2} ${y - 6}Q${x + d * .3} ${y - 2} ${x} ${y + 5}Z`, '#f0b7c6', 1.4)).join('') + E(x, y + 4, 8, 3, C.moss, 1.4);
+  s += entrance();
   return s;
 }
 export const LANTERNS = [[58, 72], [166, 114], [62, 560], [146, 540], [746, 108], [824, 176], [748, 596], [820, 528], [-6, 232], [8, 440], [-196, 420], [370, 644], [560, 10], [344, 12], [930, 540], [-236, 260]];

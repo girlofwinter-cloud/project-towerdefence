@@ -909,8 +909,8 @@ test('B-103: jede Karte hat 2 bis 4 Hindernisse, nie auf Weg/Tor/Ziel, canBuild 
     else if (id === 'caravan') assert.equal(m.obstacles.length, 52, `${id}: Kacheln der gemalten Szene`);
     // Straße der Riesen (Mensch 23.12.): 76 Kacheln (zwei Riesenfüße, Treppe, Kelch, zwei Oliven, Säule, Steinkopf, Schild)
     else if (id === 'giants') assert.equal(m.obstacles.length, 76, `${id}: Kacheln der gemalten Szene`);
-    // Versunkene Hallen (Mensch 23.12.): 20 Kacheln (zwei Götterfiguren mit Schalen, Tempeltreppe)
-    else if (id === 'hallen') assert.equal(m.obstacles.length, 20, `${id}: Kacheln der gemalten Szene`);
+    // Versunkene Hallen (Mensch 23./24.12.): 30 Kacheln (zwei Götterfiguren mit Schalen, Bauten am Eingang; Vorplatz am Ziel frei)
+    else if (id === 'hallen') assert.equal(m.obstacles.length, 30, `${id}: Kacheln der gemalten Szene`);
     else if (m.obstacleGroups) assert.equal(m.obstacles.length, { fork: 56, meadow: 17, ice: 38, volcano: 54 }[id] ?? 34, `${id}: Kacheln der großen Bauten`);
     else assert.ok(m.obstacles.length >= 2 && m.obstacles.length <= 4, `${id}: ${m.obstacles.length} Hindernisse`);
     const s = createGame({ mapId: id });
@@ -926,7 +926,7 @@ test('B-103: jede Karte hat 2 bis 4 Hindernisse, nie auf Weg/Tor/Ziel, canBuild 
       const torNah = (id === 'meadow' && c === 19 && (r === 10 || r === 12)) || (id === 'ice' && c === 19 && (r === 3 || r === 5))
         || (id === 'volcano' && ((c >= 18 && r === 4) || (c <= 1 && r === 12)))
         || (id === 'manta' && r === 9 && c <= 5) // Boxengasse liegt direkt unter dem Eingang
-        || (id === 'hallen' && c >= 18) // Tempeltreppe mit Säulen rahmt das Ziel [19,6] (Entwurf, Mensch-Abnahme 23.12.)
+        || (id === 'hallen' && c <= 1 && (r === 5 || r === 7)) // Bauten am Eingang [0,6] (Mensch 24.12.)
         || (id === 'caravan' && c >= 18 && r >= 12); // gestürzte Riesensäule [18..19,12..13] neben dem Ziel [17,13] (Entwurf Karawanenrast, Mensch-Abnahme 20.12.)
       if (!torNah) for (const [ec, er] of ends) assert.ok(Math.max(Math.abs(ec - c), Math.abs(er - r)) > 1, `${id} ${c},${r} an Tor/Ziel ${ec},${er}`);
       const res = canBuild(s, c, r);
