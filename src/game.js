@@ -1829,7 +1829,7 @@ function hydraStep(state, dt) {
     if (e.mending) e.hp = Math.min(e.maxHp, e.hp + e.maxHp * rate * dt);
     else if (hurt && !(state.time - (e.healBlockedAt ?? -Infinity) < 1)) { // höchstens 1x pro Sekunde
       e.healBlockedAt = state.time;
-      state.effects.push({ kind: 'healBlocked', x: e.x, y: e.y, enemyId: e.id, ttl: 0.6, max: 0.6 });
+      state.effects.push({ kind: 'healBlocked', x: e.x, y: e.y, enemyId: e.id, ttl: 0.9, max: 0.9 });
     }
   }
 }

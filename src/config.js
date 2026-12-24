@@ -71,7 +71,7 @@ export const MAX_LEVEL = 3;
 // Aufrüstkosten: Anteil der Baukosten je aktueller Stufe (Stufe 1→2, 2→3), mal Stufe
 export const UPGRADE_COST_FACTOR = { 1: 0.75, 2: 1.5 }; // 2 -> 3: dreifacher Baupreis (27.11., Wunsch des Menschen: Max muss teuer sein)
 // Schadensfaktor je Stufe (Index = Stufe); Stufe 3 bewusst unter 1,5^2, weil sie zusätzlich eine Fähigkeit hat
-export const LEVEL_DAMAGE = [1, 1, 1.5, 1.9];
+export const LEVEL_DAMAGE = [1, 1, 1.5, 2.02];
 // Zielregeln der Türme (Reihenfolge = Umschalt-Reihenfolge) mit deutschen Anzeigenamen
 export const TARGET_MODES = ['first', 'last', 'strong', 'close'];
 export const TARGET_MODE_NAMES = { first: 'Erster', last: 'Letzter', strong: 'Stärkster', close: 'Nächster' };
@@ -499,8 +499,8 @@ const HALLS_HORDE = {
   pool: [
     { home: 7, name: 'Uferläufer', icon: 'runner', tip: 'Zentauren spüren keinen Frost: Blitz und Pfeile.', factors: { grunt: 0.2, runner: 2, tank: 0.5 }, atLeast: { runner: 32, hydra: 4 }, fill: ['runner', 'tank'], trim: ['grunt', 'tank'] },
     { home: 11, name: 'Stierflut', icon: 'minotaur', tip: 'Minotauren stürmen getroffen los: Frost bremst.', factors: { grunt: 0.2, runner: 0.2, tank: 0.5 }, atLeast: { minotaur: 22, hydra: 5 }, fill: ['minotaur'], trim: ['grunt', 'runner', 'tank'] },
-    { home: 14, name: 'Schlangenbrut', icon: 'hydra', tip: 'Gift stoppt die Heilung der Hydra.', factors: { grunt: 0.1, runner: 0.2, tank: 0.3 }, atLeast: { hydra: 18 }, fill: ['hydra'], trim: ['grunt', 'runner', 'tank'] },
-    { home: 18, name: 'Lagunenmarsch', icon: 'hydra', tip: 'Gift gegen Hydras, Scharfschützen gegen Golems.', factors: { grunt: 0.1, runner: 0.2, tank: 0.8 }, atLeast: { hydra: 11, tank: 6, talos: 2 }, fill: ['hydra', 'tank'], trim: ['grunt', 'runner'] },
+    { home: 14, name: 'Schlangenbrut', icon: 'hydra', tip: 'Gift stoppt die Heilung der Hydra.', factors: { grunt: 0.1, runner: 0.2, tank: 0.3 }, atLeast: { hydra: 14 }, fill: ['hydra'], trim: ['grunt', 'runner', 'tank'] },
+    { home: 18, name: 'Lagunenmarsch', icon: 'hydra', tip: 'Gift gegen Hydras, Scharfschützen gegen Golems.', factors: { grunt: 0.1, runner: 0.2, tank: 0.8 }, atLeast: { hydra: 9, tank: 6, talos: 2 }, fill: ['hydra', 'tank'], trim: ['grunt', 'runner'] },
     { home: 11, name: 'Hallenwache', icon: 'shielded', tip: TIP.hardShields, factors: { grunt: 0.2, runner: 0.25, tank: 0.5, shielded: 9.4 }, atLeast: { shielded: 24, hydra: 5 }, fill: ['tank', 'runner', 'grunt'], trim: ['grunt', 'runner', 'tank'] },
     { home: 11, name: 'Nachtschwingen', icon: 'bat', tip: TIP.flyers, factors: { grunt: 0.2, runner: 0.25, bat: 5 }, atLeast: { bat: 30, hydra: 4 }, fill: ['bat', 'tank'], trim: ['grunt', 'runner'] },
   ],
@@ -1379,7 +1379,7 @@ export const TOWER_TYPES = {
     // B-362 Pfad B "Giftmeister": Einzelziel (kein Mehrfachschuss, kein Netz), special ersetzt das Gift des Grundturms:
     // Gift ist die Hauptwirkung: je Dosis flatPerSec (fester Sockel, HP/s) plus pctPerSec (Anteil der max. HP je Sekunde, Index = Stufe - 1), duration s Nachticken, bis maxStacks Dosen, spreadOnDeath = Anteil der Dosen, den ein am Gift Gestorbener an Gegner im Umkreis (splash) weitergibt;
     // Bosse nur bossPctFactor; der Prozent-Anteil je Gegner höchstens maxTickShare der max. HP je Sekunde, bei Bossen bossMaxTickShare (Mensch 23.12.: 1,5 % und 0,5 %); damageFactor mehr Pfeilschaden.
-    branches: { b: { name: 'Giftmeister', damageFactor: 1.1, special: { poison: { flatPerSec: [2, 3, 4], pctPerSec: [0.006, 0.009, 0.015], spreadOnDeath: 0.35, splash: 1, duration: 6, maxStacks: 6, bossPctFactor: 0.1, maxTickShare: 0.015, bossMaxTickShare: 0.005 } } } },
+    branches: { b: { name: 'Giftmeister', damageFactor: 1.035, special: { poison: { flatPerSec: [2, 3, 4], pctPerSec: [0.006, 0.009, 0.015], spreadOnDeath: 0.35, splash: 1, duration: 6, maxStacks: 6, bossPctFactor: 0.1, maxTickShare: 0.015, bossMaxTickShare: 0.005 } } } },
   },
   cannon: {
     name: 'Kanone',
@@ -1401,7 +1401,7 @@ export const TOWER_TYPES = {
     // (Radius = Splash), Schaden je Sekunde burnShare (Anteil des Treffers); zählt nicht als Treffer gegen die Schale.
     master: { name: 'Mörserfestung', burnDuration: 2, burnShare: 0.15 },
     // B-362 Pfad B "Belagerungskanone": damageFactor (mal Stufe-3-Schaden), kleinerer Splash (Kacheln), stärkerer Rückstoß, kein Brandboden.
-    branches: { b: { name: 'Belagerungskanone', damageFactor: 2, splash: 0.9, special: { knockback: 1, bossKnockbackFactor: 0.5, knockbackCooldown: 6 } } },
+    branches: { b: { name: 'Belagerungskanone', damageFactor: 1.91, splash: 0.9, special: { knockback: 1, bossKnockbackFactor: 0.5, knockbackCooldown: 6 } } },
   },
   frost: {
     name: 'Frostturm',
@@ -1424,7 +1424,7 @@ export const TOWER_TYPES = {
     // B-362 Pfad B "Gletscherherz": Einzelziel statt Fläche, kein Eisboden; special ersetzt die Werte des Grundturms
     // (friert jeden freezeEvery-ten Treffer für freezeDuration Sekunden ein, Boss bleibt immun), damageFactor mehr Schaden;
     // freezeRadius (Kacheln): beim Einfrieren auch andere Bodengegner im Radius um das Ziel (kein Boss, Flieger, Glutling).
-    branches: { b: { name: 'Gletscherherz', damageFactor: 1.5, special: { freezeEvery: 4, freezeDuration: 1.2, freezeRadius: 0.9 } } },
+    branches: { b: { name: 'Gletscherherz', damageFactor: 1.41, special: { freezeEvery: 4, freezeDuration: 1.2, freezeRadius: 0.9 } } },
   },
   sniper: {
     name: 'Scharfschütze',
@@ -1444,7 +1444,7 @@ export const TOWER_TYPES = {
     // B-362 Pfad B "Laserlanze": Laser durch das Ziel, trifft alle Gegner in der Linie vor und hinter dem Ziel
     // (ab Turm gemessen bis pierceLength Kacheln, Breite pierceWidth, höchstens pierce Treffer); das Ziel nimmt vollen Schaden, der erste weitere Treffer (ab Turm) pierceShare * pierceFalloff, jeder
     // nächste wieder mal pierceFalloff (Mensch 23.12.: zu stark); kein Markieren.
-    branches: { b: { name: 'Laserlanze', damageFactor: 0.8, pierce: 99, pierceLength: 8, pierceWidth: 0.5, pierceShare: 1, pierceFalloff: 0.8 } },
+    branches: { b: { name: 'Laserlanze', damageFactor: 0.753, pierce: 99, pierceLength: 8, pierceWidth: 0.5, pierceShare: 1, pierceFalloff: 0.8 } },
   },
   lightning: {
     name: 'Blitzturm',
@@ -1473,9 +1473,9 @@ export const TOWER_TYPES = {
     // den Kettenabfall des Grundturms (Kette verliert je Sprung weniger).
     // Überladung (Mensch 30.11.): das Hauptziel der Kette verliert zusätzlich overload (Anteil seiner AKTUELLEN HP);
     // zermürbt Bosse und Trolle, wird mit sinkenden HP schwächer (kein Bosskiller). Kettensprünge ohne Überladung.
-    master: { name: 'Sturmspule', stormEvery: 2.5, stormRadius: 1.2, stormDamage: 2, protectWeight: 3, levelDamage: 2, chainFalloff: 0.93,
+    master: { name: 'Sturmspule', stormEvery: 2.5, stormRadius: 1.2, stormDamage: 2, protectWeight: 3, levelDamage: 2.12, chainFalloff: 0.93,
       overload: 0.002 },
-    // B-362 Pfad B "Kettenblitz": längere und breitere Kette (chainCount/chainRange ersetzen den Grundturm), Schaden levelDamage (Pfad A: 2)
+    // B-362 Pfad B "Kettenblitz": längere und breitere Kette (chainCount/chainRange ersetzen den Grundturm), Schaden levelDamage (Pfad A: 2,12)
     // statt Stufe-3-Faktor; kein Gewitter, keine Überladung.
     branches: { b: { name: 'Kettenblitz', levelDamage: 1.6, chainCount: 8, chainRange: 2.4, chainFalloff: 0.9, overload: 0.0012 } },
   },
@@ -1612,7 +1612,7 @@ export const ENEMY_TYPES = {
     phase2: { at: 0.5, petrifyInterval: 5, shieldDuration: 2 } },
   // Akt III, Sagenwesen der späteren Karten (B-396, Werte ungetestet).
   // Hydra: heilt sich selbst (selfHealPerSec = Anteil der maxHp je Sekunde), Gift unterbindet das.
-  hydra: { name: 'Hydra', hp: 320, speed: 0.8, reward: 12, leak: 2, radius: 15, color: '#1f9e8e', selfHealPerSec: 0.02 },
+  hydra: { name: 'Hydra', hp: 500, speed: 0.8, reward: 12, leak: 2, radius: 15, color: '#1f9e8e', selfHealPerSec: 0.04 },
   harpy: { name: 'Harpyie', hp: 45, speed: 1.6, reward: 6, leak: 1, radius: 10, color: '#d9663a', flying: true },
   // Talos: fällt er auf heel.at der maxHp, platzt die Ferse: Rüstung weg, Tempo mal heel.speedFactor.
   talos: { name: 'Talos', hp: 600, speed: 0.6, reward: 16, leak: 2, radius: 15, color: '#c98a3a', armor: 0.4, heel: { at: 0.5, speedFactor: 1.6 } },
@@ -1675,7 +1675,10 @@ export const AKT3_STYLE = {
   // Gang im veränderten Zustand (lean = Neigung nach vorn in Grad)
   talosHeel: { bob: 2.6, step: 0.55, sway: 3, lean: 5 },
   cerberusHeads: { 2: { bob: 2, step: 0.6, sway: 3, lean: 3 }, 1: { bob: 2.6, step: 0.36, sway: 3.5, lean: 6 } },
-  hydra: { breathe: 1.035, breathPeriod: 1.8, swap: 0.45, pulse: 1.06, pulsePeriod: 0.9 },
+  hydra: { breathe: 1.035, breathPeriod: 1.8, swap: 0.45, pulse: 1.06, pulsePeriod: 0.9,
+    // Heilanzeige (live über der Figur): Ring am Boden und aufsteigende Plus, Maße in Spiel-px
+    heal: { color: '#8dff6a', ink: '#2b1a10', ringRx: 40, ringFlat: 0.3, ringW: 3, ringInkW: 5.5, ringGrow: 0.18,
+            count: 3, period: 1.2, rise: 30, start: 12, spread: 13, arm: 5.5, w: 3.6, inkW: 6.6 } },
   harpy: { flap: 0.15, height: 24, hover: 4, hoverHz: 1.6, shadowMin: 0.85 },
   talos: {
     plug: { scale: 1.18, pivot: [20.5, 91.1], period: 1.2 }, heart: { scale: 1.25, pivot: [46.2, 43.6], period: 0.5 },
@@ -2662,7 +2665,7 @@ export const FIGURE_STYLE = {
   tilt: 0.35,        // Anteil der Neigung auf senkrechten Wegstücken (aufrechte Figuren kippen nur leicht)
   bossScale: 1.3,    // Oger-König = Troll x 1,3 mit Krone
   // Riesen ohne Boss-Merkmal: nur Zeichenmaßstab je Figur (Trefferradius, Leben, Tempo bleiben); Symbole (Gegnerbuch) unberührt
-  drawScale: { talos: 1.5 },
+  drawScale: { talos: 1.5, hydra: 1.25 },
   necroScale: 1.56,  // Nekromantin (B-180): sichtbar höchste Figur, auch an den Konturen über dem Oger-König
   // Lebensbalken (Z.113), nur bei Schaden: Breite = share x Figurbreite (mind. minW), über der Figur
   hp: { back: '#2b1a10', good: '#74d048', mid: '#f2c14e', low: '#e5481f', h: 12, inner: 6, pad: 3, gap: 4, minW: 34, share: 0.71, r: 6 },
@@ -3175,7 +3178,7 @@ export const POISON_FX = {
   drop: [7, 10], dropGap: 2, dropRow: 3, dropMax: 6, dropInkW: 1.5, gloss: 'rgba(255,243,210,0.8)',
   ring: { rx: 0.48, flat: 0.3, w: 2.5, inkW: 4, inkAlpha: 0.55, seg: 0.9 },
   bubbles: { r: [2.2, 1.9, 1.6], rise: 14, life: 1.6, stagger: 0.5, belly: 0.35, inkW: 1 }, // belly: Start über dem Fuß (Anteil der Figurhöhe)
-  block: { r: 9, box: 30, above: 10, plus: '#78f0aa', plusW: 3, slash: '#ff6b5a', slashW: 2.2, slashInkW: 4, life: 0.6, pop: [1.3, 0.12] },
+  block: { r: 13, box: 30, above: 10, plus: '#78f0aa', plusW: 3, slash: '#ff6b5a', slashW: 2.2, slashInkW: 4, life: 0.9, pop: [1.3, 0.12] },
   ink: '#2b1a10',
 };
 

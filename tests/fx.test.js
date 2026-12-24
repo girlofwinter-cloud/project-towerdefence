@@ -2310,22 +2310,22 @@ test('B-257: Salve mit ink-Unterlage und Farben aus MASTER_FX.multishot, Netz-Sp
   assert.deepEqual(MS.muzzle, [72, 68]);
 });
 
-test('B-257: Heilsperre über dem Gegner (0,6 s, ausgewogen), zerrissenes Netz am Boss, ohne Gegner nichts', async () => {
+test('B-257: Heilsperre über dem Gegner (0,9 s, ausgewogen), zerrissenes Netz am Boss, ohne Gegner nichts', async () => {
   const { POISON_FX, MASTER_FX } = await import('../src/config.js');
   const B = POISON_FX.block;
-  assert.equal(B.life, 0.6);
+  assert.equal(B.life, 0.9);
   const strokes = (calls, c) => calls.filter(([k, , stroke]) => k === 'stroke' && stroke === c).length;
   for (const reduced of [false, true]) {
-    for (const ttl of [0.6, 0.5, 0.05, NaN]) {
+    for (const ttl of [0.9, 0.5, 0.05, NaN]) {
       const s = hunterScene();
-      s.effects = [{ kind: 'healBlocked', enemyId: 21, x: 200, y: 200, ttl, max: 0.6 }];
+      s.effects = [{ kind: 'healBlocked', enemyId: 21, x: 200, y: 200, ttl, max: 0.9 }];
       const calls = await colorCalls(s, reduced, 'drawMasterOver');
       assert.equal(strokes(calls, B.plus), 1, `Plus ttl ${ttl}`);
       assert.equal(strokes(calls, B.slash), 1, 'Strich');
     }
   }
   const gone = hunterScene();
-  gone.effects = [{ kind: 'healBlocked', enemyId: 99, x: 200, y: 200, ttl: 0.5, max: 0.6 }];
+  gone.effects = [{ kind: 'healBlocked', enemyId: 99, x: 200, y: 200, ttl: 0.5, max: 0.9 }];
   assert.equal(strokes(await colorCalls(gone, false, 'drawMasterOver'), B.plus), 0);
   // Boss reißt das Netz: Seilstücke, nach life + fade unsichtbar
   const { netTornAlpha } = await import('../src/render-poison.js');

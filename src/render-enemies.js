@@ -184,6 +184,47 @@ const frac = (v) => v - Math.floor(v);
 // fester Zufallswert in [0, 1) aus zwei Zahlen (Flackern), ohne Math.random
 const hash01 = (a, b) => frac(Math.sin(a * 12.9898 + b * 78.233) * 43758.5453);
 
+// Heilende Hydra: pulsierender Ring am Boden (unter der Figur)
+function drawHealRing(ctx, x, y, time, still) {
+  const C = AKT3_STYLE.hydra.heal;
+  const grow = still ? 1 : 1 + C.ringGrow * (0.5 - 0.5 * Math.cos((TWO_PI * time) / C.period));
+  ctx.save();
+  ctx.beginPath();
+  ctx.ellipse(x, y, C.ringRx * grow, C.ringRx * C.ringFlat * grow, 0, 0, TWO_PI);
+  ctx.strokeStyle = C.ink;
+  ctx.lineWidth = C.ringInkW;
+  ctx.stroke();
+  ctx.strokeStyle = C.color;
+  ctx.lineWidth = C.ringW;
+  ctx.stroke();
+  ctx.restore();
+}
+
+// Aufsteigende Plus über der heilenden Hydra; bei reduzierter Bewegung oder Frost stehen sie
+function drawHealRise(ctx, x, y, time, still, seed) {
+  const C = AKT3_STYLE.hydra.heal;
+  ctx.save();
+  ctx.lineCap = 'round';
+  for (let i = 0; i < C.count; i++) {
+    const u = still ? (i + 0.5) / C.count : frac(time / C.period + i / C.count + seed);
+    const px = x + (i - (C.count - 1) / 2) * C.spread;
+    const py = y - C.start - u * C.rise;
+    ctx.globalAlpha = still ? 1 : Math.min(1, 3 * (1 - u));
+    ctx.beginPath();
+    ctx.moveTo(px - C.arm, py);
+    ctx.lineTo(px + C.arm, py);
+    ctx.moveTo(px, py - C.arm);
+    ctx.lineTo(px, py + C.arm);
+    ctx.strokeStyle = C.ink;
+    ctx.lineWidth = C.inkW;
+    ctx.stroke();
+    ctx.strokeStyle = C.color;
+    ctx.lineWidth = C.w;
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
 // Zusatzbild: Fledermaus Flügel oben/unten (steht bei Frost und reduzierter Bewegung), Panzerkäfer nach Schichten
 function variantOf(e, type, time, still) {
   if (type === 'minotaur') return e.charging ? 1 : 0; // Akt III: Sturm-Bild
@@ -270,6 +311,8 @@ export function drawEnemy(ctx, e, time, path, reduced = false, bossBar = false, 
   const doses = poisonDoses(e, time);
   drawPoisonRing(ctx, e.x, enemyFootY(e), doses, big); // B-257: Giftdosen als Drittel am Boden
   if (rest > 0) drawNetRing(ctx, e.x, enemyFootY(e), rest, big, type === 'ember');
+  const healing = fig === 'hydra' && e.mending;
+  if (healing) drawHealRing(ctx, e.x, enemyFootY(e), time, still);
   if (type === 'necro') drawNecroSkulls(ctx, e, time, reduced, false); // hintere Schädel (Phase 2)
   if (f.shovel) drawDigClock(ctx, e, enemyFootY(e)); // B-213: Grab-Uhr unter der Figur
 
@@ -302,6 +345,7 @@ export function drawEnemy(ctx, e, time, path, reduced = false, bossBar = false, 
     if (!still) drawDigClod(ctx, e);
   }
   ctx.restore();
+  if (healing) drawHealRise(ctx, e.x, enemyFootY(e) - (f.h * k) / 2, time, still, (e.id || 0) * 0.37);
   if (rest > 0) drawNetDome(ctx, e.x, enemyFootY(e), f.w * k, netAlpha(e, time), type === 'ember', time, reduced); // B-257
   if (type === 'necro') drawNecroSkulls(ctx, e, time, reduced, true);
   if (CASTER_BOSSES.includes(type) || type === 'boss') drawNecroShield(ctx, e, time); // Albtraum: auch Oger-König Phase 2
