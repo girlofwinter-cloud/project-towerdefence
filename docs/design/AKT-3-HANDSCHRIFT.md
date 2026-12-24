@@ -1,0 +1,38 @@
+# Handschrift Akt III "Die Alte Welt" (gilt für jede Karte des Akts)
+Stand: 24.12.2026 · Status: in Erprobung an "Orogas klopft" (Mensch 24.12.: neun Entwürfe wirkten "wie Maps von einem anderen Spiel"; Diagnose und Vorschlag bestätigt)
+
+**Maßstab:** Karawanenrast (`export/karawanenrast/`), dazu Straße der Riesen (`export/strasse-der-riesen/v1/`). Eine neue Karte liegt neben beiden und wirkt wie der nächste Ort derselben Reise. Eigen ist sie durch Landschaft, Tageszeit und Mechanik, nicht durch einen anderen Malstil.
+
+**Gefühl:** Hier haben Riesen gewohnt, und wir sind winzig. Uralt, still, geheimnisvoll, warm.
+
+## 1. Aufbau
+- **Ein Riesending** beherrscht das Bild und wird vom Rand angeschnitten oder steckt im Boden. Es ist mindestens doppelt so hoch wie alles andere.
+- Dazu höchstens **fünf bis sieben ruhige Bauten**, deutlich kleiner, in Gruppen und nicht gleichmäßig verteilt. Dazwischen weite, leere Landschaft (mindestens ein zusammenhängendes ruhiges Stück von etwa 5x4 Kacheln).
+- Alles sieht aus, als stünde es seit Jahrhunderten dort: halb versunken, von Sand, Erde oder Gras angeweht, gebrochen. Nichts steht wie hingestellt.
+- **Winzige Menschen als Maßstab:** rot-creme gestreifte Reisezelte, Krüge, kleine Leitern (wie Karawanenrast und Straße der Riesen).
+
+## 2. Licht
+- Eine tiefe, sichtbare oder klar spürbare Lichtquelle mit **einer** Richtung. Alle Bauten werfen lange, flache Schatten in dieselbe Richtung, auch über den Weg (Rezept `shadowPoly` in `karawanenrast/quelle/objekte.mjs`, Farbe #7a4472, Deckkraft 0,14 bis 0,32).
+- Der Boden hat einen großen Farbverlauf aus weichen Flächen: warm zur Lichtquelle, violett auf der Gegenseite. Kein Abdunkeln am Rand.
+
+## 3. Boden
+- Weite Landschaft mit langen, geschwungenen Geländelinien über das ganze Bild (Dünen, Kämme, Terrassen). Keine gleichmäßig gestreuten Büschel und Steinchen, keine einfarbige Fläche.
+- Kräftige Farbe: mittlere Sättigung des Bildes etwa 0,45 bis 0,6 (Karawanenrast 0,60, Straße der Riesen 0,49).
+
+## 4. Weg
+- Dunkler, eingetretener Erdweg in fünf Lagen: #46261a, #64361f, #80452a, #985734, Kiesel #b57648 (`karawanenrast/quelle/weg.mjs`, `scene.mjs`); in grüner Landschaft wie Straße der Riesen mit etwas mehr Steinen. Weiche, wellige Ränder, keine harte schwarze Kontur.
+- Heller Steinweg nur, wenn der Ort daraus besteht (Versunkene Hallen).
+
+## 5. Material und Schrift
+- **Ein Stein:** #f6e8cd, Schatten #c7ad88 und #a78a86, Linien #7a5f66, Licht #fff6e0. Verwittert, mit Rissen. Bauten der Riesen sind immer aus diesem Stein, mit wenig Gold (#f2c14e) und Ton (#c9733a) als Akzent.
+- **Eine Runenschrift:** die Glyphen aus `karawanenrast/quelle/objekte.mjs`, in Rostrot oder verwittertem Violett. Keine Mäander, Zierleisten oder neuen Zeichen. Zeichen der Götter nur an Mechanik-Bauteilen.
+- Kontur #2b1a10, 3,2 px an großen Bauten, 2 bis 2,6 px an kleinen, im Inneren dünne Linien in #7a5f66. Runde, etwas ungelenke Formen, wenige Schattierungsstufen (Licht, Grund, Schatten).
+
+## 6. Ton
+- Erhaben und ruhig. Höchstens **ein** kleines Versteck je Karte, das zur Welt gehört. Keine Alltagsgags, keine modernen Dinge, keine Gesichter auf Gegenständen, keine Schildchen-Optik.
+
+## 7. Effekte
+- Wenige, große, langsame Bewegungen (treibender Sand oder Staub, Licht, Tücher). Die Mechanik ist das Einzige, was laut sein darf.
+
+## Abnahme
+Vergleichsbild: die neue Szene bei 1280x800 direkt neben Karawanenrast und Straße der Riesen, dazu alle drei stark verkleinert (320 px). Frage: Würde jemand die neue Karte als fremd herauspicken? Wenn ja, ist sie nicht fertig.
