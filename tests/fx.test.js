@@ -7,7 +7,7 @@ import { buildPath } from '../src/path.js';
 import { WAYPOINTS, TILE, ENEMY_TYPES, TOWER_TYPES } from '../src/config.js';
 import { walkPhase, animSpeedFactor, facingFor, facingFlip, facingTilt, WALK_RATE, TILT_MAX } from '../src/enemy-fx.js';
 import { createFx, syncTime, spawnParticle, updateParticles, liveParticles, syncFx, shakeAmplitude, shakeOffset, triggerShake, bossEntryShake, bossEntryProgress, MAX_PARTICLES, MAX_STEP, SHAKE_COOLDOWN, SHAKE_MAX, SHAKE_DURATION, K_SPARK, K_SMOKE, K_COIN } from '../src/fx-system.js';
-import { freeTileNearPath, recordEnemy, withoutRandom, enemyExtent, mockCtx } from './helpers.js';
+import { freeTileNearPath, recordEnemy, withoutRandom, enemyExtent, mockCtx, meteorHit } from './helpers.js';
 
 // ---------- Gegner: Zeichnung und Animation (B-011) ----------
 
@@ -2000,7 +2000,7 @@ test('B-179 Elite: Schild bricht mit Splittern, Abzeichen fliegt beim Tod weg (E
   e.dist = plain.dist = 3 * TILE;
   update(s, 1 / 60);
   assert.ok(e.ward > 0);
-  useAbility(s, 'meteor', e.x, e.y);
+  meteorHit(s, e.x, e.y);
   for (let i = 0; i < 180; i++) update(s, 1 / 60);
   assert.ok(e.hp <= 0 && plain.hp <= 0, 'Meteor trifft beide');
   // Effekte laufen nach ttl ab; daher jeden neuen Effekt beim Entstehen zählen
@@ -2012,7 +2012,7 @@ test('B-179 Elite: Schild bricht mit Splittern, Abzeichen fliegt beim Tod weg (E
   const b = spawnEnemy(s2, 'grunt', 10);
   a.dist = b.dist = 3 * TILE;
   update(s2, 1 / 60);
-  useAbility(s2, 'meteor', a.x, a.y);
+  meteorHit(s2, a.x, a.y);
   for (let i = 0; i < 180; i++) {
     update(s2, 1 / 60);
     for (const fx of s2.effects) if (!known.has(fx)) { known.add(fx); if (fx.kind in seen) seen[fx.kind]++; }

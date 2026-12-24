@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { createGame, update, buildTower, spawnEnemy, enemyPath, towerStats, masterOf, masterInfo, densestCluster, stormCenter, upgradeTower, useAbility, pickTarget, sellTower } from '../src/game.js';
 import { buildPath, pointAt } from '../src/path.js';
 import { TOWER_TYPES, ENEMY_TYPES, TILE, MAX_LEVEL, MASTER_FX, ELITE, waveFor, MAX_WAVES, hpScale } from '../src/config.js';
-import { freeTileNearPath } from './helpers.js';
+import { freeTileNearPath, meteorHit } from './helpers.js';
 import { bossBarViews } from '../src/hud.js';
 
 // Gerader Weg in Zeile 5; Turm eine Kachel unter dem Weg bei x = 5 Kacheln vom Weganfang.
@@ -547,7 +547,7 @@ describe('Review: Gewitter, Aufstieg, Elite-Schild', () => {
     function spawnHit(st, en) {
       // Meteor als neutraler Schadensweg über die öffentliche API
       st.abilities.meteor.readyAt = 0;
-      assert.ok(useAbility(st, 'meteor', en.x, en.y).ok, 'Meteor trifft');
+      assert.ok(meteorHit(st, en.x, en.y).ok, 'Meteor trifft');
     }
     hit(5);
     assert.equal(breaks(), 1);
@@ -1119,12 +1119,12 @@ describe('Nekromantin: Meteor und Schild', () => {
     const n = put(s, 'necro', 4.5, 1000 * hpScale(15), 15);
     n.summonAt = 1e9;
     n.hp = n.maxHp * 0.5 + 1;
-    assert.ok(useAbility(s, 'meteor', n.x, n.y).ok);
+    assert.ok(meteorHit(s, n.x, n.y).ok);
     assert.equal(n.phase, 2);
     assert.ok(n.shieldUntil > s.time);
     const hp = n.hp;
     s.abilities.meteor.readyAt = 0;
-    assert.ok(useAbility(s, 'meteor', n.x, n.y).ok);
+    assert.ok(meteorHit(s, n.x, n.y).ok);
     assert.equal(n.hp, hp);
   });
 });

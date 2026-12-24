@@ -6,7 +6,7 @@ import { CURSES, CURSE_MEDALS, MAPS, TOWER_TYPES, START_LIVES, PROGRESS_KEY } fr
 import { emptyProgress, recordResult, curseMedal, curseOffered, sanitizeProgress, loadProgress, saveProgress, isMapWon } from '../src/progress.js';
 import { worldCardHtml, curseSelectOptions, parseMapSelectValue } from '../src/screens.js';
 import { curseMissedText, curseNoteText } from '../src/hud.js';
-import { freeTileNearPath } from './helpers.js';
+import { freeTileNearPath, meteorHit } from './helpers.js';
 
 const fog = CURSES.fog;
 const cursed = (opts = {}) => createGame({ mapId: 'meadow', curse: true, ...opts });
@@ -67,7 +67,7 @@ test('Medaille: eine eingesetzte Fähigkeit kostet Gold, Silber bleibt', () => {
   const s = cursed();
   buildTower(s, 'arrow', ...freeTileNearPath(s));
   startWave(s);
-  assert.equal(useAbility(s, 'meteor', 100, 100).ok, true);
+  assert.equal(meteorHit(s, 100, 100).ok, true);
   assert.equal(curseReachable(s), 2);
   s.status = 'won';
   assert.equal(curseMedalFor(s), 2);

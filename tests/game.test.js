@@ -10,7 +10,7 @@ import { livesText, startButtonView } from '../src/hud.js';
 import { buildPath, pointAt, pathTiles } from '../src/path.js';
 import { TOWER_TYPES, MAX_WAVES, START_GOLD, START_LIVES, LOW_LIVES, WAYPOINTS, MAPS, DEFAULT_MAP_ID, TILE, COLS, ROWS, TARGET_MODES, EARLY_START_MAX, LANE_ASYNC, waveFor, waveBonus, waveSummary, formationNote, hpScale, ENEMY_TYPES, SPEED_STEPS, MAX_SUBSTEP, isBoss, NECRO_WAVE, NECRO_WAVE_COUNT, maxWavesFor } from '../src/config.js';
 
-import { run, freeTileNearPath, mockCtx, LEGACY_MAPS, onLongMap, LONG_MAP } from './helpers.js';
+import { run, freeTileNearPath, mockCtx, LEGACY_MAPS, onLongMap, LONG_MAP, meteorHit } from './helpers.js';
 
 import { useAbility, abilityCooldownLeft } from '../src/game.js';
 import { ABILITIES, WIDTH, HEIGHT, LEVEL_DAMAGE } from '../src/config.js';
@@ -1771,29 +1771,29 @@ test('Meteor: Radius, Kills und Gold, Abklingzeit und Wiederverwendung', () => {
   const far = enemyAt(s, 'runner', 300 + r + 5, 300);
   near.hp = 1;
   const gold = s.gold;
-  assert.ok(useAbility(s, 'meteor', 300, 300).ok);
+  assert.ok(meteorHit(s, 300, 300).ok);
   assert.equal(s.enemies.includes(near), false);
   assert.equal(s.kills, 1);
   assert.equal(s.gold, gold + near.reward);
   assert.equal(far.hp, far.maxHp);
   assert.ok(s.effects.some((f) => f.kind === 'explosion'));
-  assert.equal(useAbility(s, 'meteor', 300, 300).ok, false);
+  assert.equal(meteorHit(s, 300, 300).ok, false);
   assert.equal(abilityCooldownLeft(s, 'meteor'), ABILITIES.meteor.cooldown);
   s.time += ABILITIES.meteor.cooldown;
   assert.equal(abilityCooldownLeft(s, 'meteor'), 0);
-  assert.ok(useAbility(s, 'meteor', 300, 300).ok);
+  assert.ok(meteorHit(s, 300, 300).ok);
 });
 
 test('Meteor: ungültige Koordinaten, Rüstung ignoriert, Fork-Karte', () => {
   const s = createGame({ mapId: 'fork' });
   assert.equal(useAbility(s, 'meteor').ok, false);
-  assert.equal(useAbility(s, 'meteor', -5, 10).ok, false);
-  assert.equal(useAbility(s, 'meteor', NaN, 10).ok, false);
+  assert.equal(meteorHit(s, -5, 10).ok, false);
+  assert.equal(meteorHit(s, NaN, 10).ok, false);
   assert.equal(s.abilities.meteor.uses, 0);
   const e = enemyAt(s, 'shielded', 100, 100);
   e.hp = 1000;
   const hp = e.hp;
-  assert.ok(useAbility(s, 'meteor', 100, 100).ok);
+  assert.ok(meteorHit(s, 100, 100).ok);
   assert.equal(e.hp, hp - ABILITIES.meteor.damage);
 });
 
@@ -1851,7 +1851,7 @@ test('Fähigkeiten: Config-Texte ohne undefined/NaN, Rendern ohne Fehler (Meteor
   const s = createGame();
   s.lives = 5;
   useAbility(s, 'freeze');
-  useAbility(s, 'meteor', 200, 200);
+  meteorHit(s, 200, 200);
   render(mockCtx().ctx, s, { aiming: true, hoverPx: { x: 100, y: 100 }, hover: null });
   render(mockCtx().ctx, s, { aiming: false });
 });
@@ -1860,7 +1860,7 @@ test('Faehigkeiten: Prototyp-Ids, ungueltige Meteor-Ziele, Spielende ohne Wieder
   const s = createGame();
   for (const id of ['__proto__', 'toString', 'constructor', undefined]) assert.equal(useAbility(s, id, 100, 100).ok, false);
   for (const [x, y] of [[undefined, undefined], [Infinity, 5], [WIDTH + 1, 5], [5, HEIGHT + 1], [null, 5]]) {
-    assert.equal(useAbility(s, 'meteor', x, y).ok, false);
+    assert.equal(meteorHit(s, x, y).ok, false);
   }
   assert.equal(abilityCooldownLeft(s, 'meteor'), 0);
   s.lives = 0; s.status = 'lost';
@@ -2288,7 +2288,7 @@ test('B-112 Meteor: Schaden wächst mit hpScale(Welle), Welle 0 zählt als 1, R�
     s.wave = w;
     const e = enemyAt(s, 'shielded', 300, 300);
     e.hp = 1e6;
-    assert.ok(useAbility(s, 'meteor', 300, 300).ok);
+    assert.ok(meteorHit(s, 300, 300).ok);
     const dealt = 1e6 - e.hp;
     assert.ok(Math.abs(dealt - ABILITIES.meteor.damage * hpScale(w)) < 1e-6, `Welle ${w}: ${dealt}`);
     assert.ok(Math.abs(dealt - meteorDamage(w)) < 1e-6);
@@ -2307,7 +2307,7 @@ test('B-112 Meteor: Radius 2,5 Kacheln, Schaden fällt zum Rand linear auf edge 
   const half = mk(r / 2);
   const edge = mk(r - 0.01);
   const out = mk(r + 1);
-  useAbility(s, 'meteor', 400, 300);
+  meteorHit(s, 400, 300);
   const near = (a, b) => Math.abs(a - b) < 0.05;
   assert.ok(near(1e6 - mid.hp, meteorDamage(7)));
   assert.ok(near(1e6 - half.hp, meteorDamage(7) * (1 + ABILITIES.meteor.edge) / 2));
@@ -2325,7 +2325,7 @@ test('B-112 Meteor: tötet in jeder Welle Goblin, Flitzer, Schamane und Schildtr
     const troll = enemyAt(s, 'tank', 400, 300);
     const boss = enemyAt(s, 'boss', 400, 300);
     for (const e of [...weak, troll, boss]) e.hp = e.maxHp = ENEMY_TYPES[e.type].hp * hpScale(w);
-    useAbility(s, 'meteor', 400, 300);
+    meteorHit(s, 400, 300);
     for (const e of weak) assert.ok(!s.enemies.includes(e), `Welle ${w}: ${e.type} überlebt`);
     const tLoss = 1 - troll.hp / troll.maxHp;
     const bLoss = 1 - boss.hp / boss.maxHp;
@@ -2341,7 +2341,7 @@ test('B-112 Meteor: Effekt lebt Anflug + Einschlag + Krater, altert nur mit Spie
   assert.equal(meteorLife(), M.flight + M.blast + M.crater);
   for (const dt of [1 / 30, 1 / 60]) {
     const s = createGame();
-    useAbility(s, 'meteor', 300, 300);
+    meteorHit(s, 300, 300);
     const fx = s.effects.find((f) => f.meteor);
     assert.equal(fx.kind, 'explosion');
     assert.equal(fx.ttl, meteorLife());
@@ -2370,7 +2370,7 @@ test('B-112 Tester: Gegner genau auf dem Rand wird getroffen (edge-Schaden), Kra
   const r = ABILITIES.meteor.radius * TILE;
   const e = enemyAt(s, 'tank', 300 + r, 300);
   e.hp = 1e6;
-  assert.ok(useAbility(s, 'meteor', 300, 300).ok);
+  assert.ok(meteorHit(s, 300, 300).ok);
   assert.ok(Math.abs(1e6 - e.hp - meteorDamage(3) * ABILITIES.meteor.edge) < 1e-6);
   // Welle läuft, Krater liegt noch: ohne Gegner und Warteschlange endet die Welle trotzdem sofort
   s.enemies.length = 0;
@@ -2860,7 +2860,7 @@ test('B-120 Meteor: Gegner der älteren Welle bekommt Meteor-Schaden seiner Well
   const none = enemyAt(s, 'shielded', 300, 300);
   delete none.wave; // Rückfall: state.wave
   for (const e of [old, cur, none]) e.hp = 1e6;
-  assert.ok(useAbility(s, 'meteor', 300, 300).ok);
+  assert.ok(meteorHit(s, 300, 300).ok);
   assert.ok(Math.abs(1e6 - old.hp - meteorDamage(5)) < 1e-6, 'ältere Welle');
   assert.ok(Math.abs(1e6 - cur.hp - meteorDamage(9)) < 1e-6, 'aktuelle Welle wie bisher');
   assert.ok(Math.abs(1e6 - none.hp - meteorDamage(9)) < 1e-6, 'Rückfall state.wave');
@@ -3344,7 +3344,7 @@ describe('B-167 Fledermaus: Flieger, die Kanone und Frost nicht treffen', () => 
     const { s, bat } = batSetup('arrow');
     s.towers = [];
     const hp0 = bat.hp;
-    assert.ok(useAbility(s, 'meteor', bat.x, bat.y).ok);
+    assert.ok(meteorHit(s, bat.x, bat.y).ok);
     assert.ok(bat.hp < hp0, 'Meteor');
     assert.ok(useAbility(s, 'freeze').ok);
     assert.ok(bat.slowUntil > s.time, 'Kälteschock');
@@ -3408,7 +3408,7 @@ describe('B-169 Panzerkäfer: Schale fängt die ersten Treffer ab', () => {
   test('Meteor zählt einmal', () => {
     const { s, e } = specialSetup('arrow', 'beetle');
     s.towers = [];
-    assert.ok(useAbility(s, 'meteor', e.x, e.y).ok);
+    assert.ok(meteorHit(s, e.x, e.y).ok);
     assert.equal(e.shell, SHELL - 1);
     assert.equal(e.hp, e.maxHp);
   });
@@ -3472,7 +3472,7 @@ describe('Tester: Randfälle neue Gegner', () => {
     const s = createGame();
     const e = still(s, 'wisp');
     update(s, 0.001);
-    assert.ok(useAbility(s, 'meteor', e.x, e.y).ok);
+    assert.ok(meteorHit(s, e.x, e.y).ok);
     assert.ok(e.hp < e.maxHp);
   });
 
@@ -3888,7 +3888,7 @@ describe('B-182: Albtraum-Modus', () => {
       s.wave = w;
       const e = enemyAt(s, 'shielded', 300, 300);
       e.hp = 1e6;
-      assert.ok(useAbility(s, 'meteor', 300, 300).ok);
+      assert.ok(meteorHit(s, 300, 300).ok);
       const want = meteorDamage(w, 0, mode === 'nightmare' ? g : undefined);
       assert.ok(Math.abs(1e6 - e.hp - want) < 1e-6, `${mode}: ${1e6 - e.hp}`);
     }
@@ -5757,4 +5757,18 @@ describe('Karawanenrast nach Spieltest', () => {
     const { e, s } = run('lightning', false);
     assert.ok(e.armorBrokenUntil > s.time);
   });
+});
+
+test('Meteor: Schaden erst beim Aufschlag, nicht schon beim Klick', () => {
+  const s = createGame();
+  startWave(s);
+  for (let k = 0; k < 2000 && !(s.enemies[0]?.x > TILE && s.enemies[0].x < WIDTH - TILE); k++) update(s, MAX_SUBSTEP); // ins Feld laufen
+  const e = s.enemies[0];
+  assert.ok(useAbility(s, 'meteor', e.x, e.y).ok);
+  assert.equal(e.hp, e.maxHp, 'beim Klick noch unversehrt');
+  for (let t = 0; t < FX_STYLE.meteor.flight - 2 * MAX_SUBSTEP; t += MAX_SUBSTEP) update(s, MAX_SUBSTEP);
+  assert.equal(e.hp, e.maxHp, 'im Anflug noch unversehrt');
+  for (let i = 0; i < 3; i++) update(s, MAX_SUBSTEP);
+  assert.ok(e.hp < e.maxHp, 'Aufschlag trifft');
+  assert.equal(s.meteors.length, 0);
 });
