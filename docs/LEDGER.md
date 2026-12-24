@@ -2248,3 +2248,9 @@ Offen: Spieltest (Start schwer genug? Auffanglinie am Ziel zu stark?).
 ## 24.12. Hydra sichtbarer (Mensch 24.12.)
 Heilung live angezeigt (Bodenring, aufsteigende Plus), Heilsperre-Zeichen größer und 0,9 s; Figur 1,25-fach; Leben 320 → 500, Heilung 2 % → 4 % je Sekunde; Sonderwellen Schlangenbrut 18 → 14 und Lagunenmarsch 11 → 9 Hydras wegen HP-Band (ungespielt).
 Test B-257 Heilsperre in fx.test.js auf 0,9 s angepasst (Optik-Dauer absichtlich verlängert).
+
+### 2026-12-24 · B-399 Akt III: neun Kartenentwürfe (orchestrator, 9 designer parallel)
+- Ergebnis: neun graue Wege und neun fertige Entwürfe (Runenhain, Orakel, Götterberg, je drei), Brief `akt-3-sechs-karten.md`, Index 2l-8. Kein Spielcode geändert.
+- Geprüft per Skript: kein Hindernis auf dem Weg, 130 bis 144 Bauplätze, Szenen parsen, Echo gespiegelt. Flächen in Claude Design nicht live durchgeklickt.
+- Tokens: 243.375 bis 291.912 je Karte, zusammen 2.417.899 (Zähler der Agenten-Läufe), je eine Runde; Richtwert 200.000 je Karte überschritten.
+- Offen (Mensch): Auswahl und Reihenfolge, Nachbesserungen, Logik und Werte der Mechaniken, Spieltest.

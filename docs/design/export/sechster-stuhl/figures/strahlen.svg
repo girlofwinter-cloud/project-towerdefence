@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-130 -130 260 260" width="260" height="260">
+<path d="M0 0L127.2 -14.1L127.2 14.1Z" fill="#ffe08a" opacity="0.34"/>
+<path d="M0 0L87.3 29.2L82.3 41.1Z" fill="#ffe08a" opacity="0.34"/>
+<path d="M0 0L99.9 80L80 99.9Z" fill="#ffe08a" opacity="0.34"/>
+<path d="M0 0L41.1 82.3L29.2 87.3Z" fill="#ffe08a" opacity="0.34"/>
+<path d="M0 0L14.1 127.2L-14.1 127.2Z" fill="#ffe08a" opacity="0.34"/>
+<path d="M0 0L-29.2 87.3L-41.1 82.3Z" fill="#ffe08a" opacity="0.34"/>
+<path d="M0 0L-80 99.9L-99.9 80Z" fill="#ffe08a" opacity="0.34"/>
+<path d="M0 0L-82.3 41.1L-87.3 29.2Z" fill="#ffe08a" opacity="0.34"/>
+<path d="M0 0L-127.2 14.1L-127.2 -14.1Z" fill="#ffe08a" opacity="0.34"/>
+<path d="M0 0L-87.3 -29.2L-82.3 -41.1Z" fill="#ffe08a" opacity="0.34"/>
+<path d="M0 0L-99.9 -80L-80 -99.9Z" fill="#ffe08a" opacity="0.34"/>
+<path d="M0 0L-41.1 -82.3L-29.2 -87.3Z" fill="#ffe08a" opacity="0.34"/>
+<path d="M0 0L-14.1 -127.2L14.1 -127.2Z" fill="#ffe08a" opacity="0.34"/>
+<path d="M0 0L29.2 -87.3L41.1 -82.3Z" fill="#ffe08a" opacity="0.34"/>
+<path d="M0 0L80 -99.9L99.9 -80Z" fill="#ffe08a" opacity="0.34"/>
+<path d="M0 0L82.3 -41.1L87.3 -29.2Z" fill="#ffe08a" opacity="0.34"/>
+<circle cx="0" cy="0" r="46" fill="#fff0b0" opacity="0.3"/>
+</svg>

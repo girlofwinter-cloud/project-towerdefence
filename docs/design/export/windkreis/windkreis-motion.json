@@ -1,0 +1,170 @@
+{
+ "strom": {
+  "dauerS": [
+   1.6,
+   1.3
+  ],
+  "versatzPx": [
+   96,
+   72
+  ],
+  "richtung": "dashoffset von +Muster nach 0 entspricht Laufrichtung der Pfade",
+  "muster": [
+   "30 66",
+   "18 54"
+  ]
+ },
+ "pfeil": {
+  "periodeS": 1.5,
+  "deckkraft": [
+   0.35,
+   1
+  ],
+  "skala": [
+   0.8,
+   1.12
+  ],
+  "phaseJePfeilS": 0.12
+ },
+ "weiche": {
+  "drehungS": 0.55,
+  "gradA": [
+   0,
+   180
+  ],
+  "gradB": [
+   180,
+   0
+  ],
+  "puls": {
+   "periodeS": 1.2,
+   "skala": [
+    1,
+    1.09
+   ]
+  }
+ },
+ "windrad": {
+  "umdrehungS": 3.2,
+  "beimDrehenS": 0.6,
+  "richtungA": "Uhrzeigersinn",
+  "richtungB": "gegen Uhrzeigersinn"
+ },
+ "wimpel": {
+  "flatternS": 0.7,
+  "skalaY": [
+   0.7,
+   1.15
+  ],
+  "drehwinkel": "Winkel im Kreis +90 (A) bzw. -90 (B)",
+  "wechselS": 0.8
+ },
+ "stoss": {
+  "dauerS": 1.6,
+  "strichPx": "110 90",
+  "breite": 9,
+  "deckkraft": [
+   0,
+   0.95,
+   0
+  ],
+  "runenNacheinanderS": 0.14
+ },
+ "ladung": {
+  "dauerS": 12,
+  "stufen": 5,
+  "platzhalter": true
+ },
+ "bereit": {
+  "periodeS": 1.3,
+  "skala": [
+   0.9,
+   1.12
+  ],
+  "deckkraft": [
+   0.5,
+   1
+  ]
+ },
+ "ansage": {
+  "dauerS": 3,
+  "atemS": 0.9,
+  "geistPfeilBlinkS": 0.6
+ },
+ "blatt": {
+  "anzahl": 34,
+  "umlaufS": [
+   14,
+   26
+  ],
+  "ellipsePx": [
+   [
+    150,
+    110
+   ],
+   [
+    520,
+    310
+   ]
+  ],
+  "mitte": [
+   450,
+   368
+  ],
+  "richtung": "wie Wind"
+ },
+ "schnoerkel": {
+  "anzahl": 12,
+  "umlaufS": [
+   9,
+   15
+  ],
+  "mitte": [
+   450,
+   368
+  ],
+  "deckkraftMax": 0.7
+ },
+ "nebel": {
+  "periodeS": 16,
+  "wegPx": 90
+ },
+ "schwebewiese": {
+  "periodeS": 4.6,
+  "hubPx": 6,
+  "neigungGrad": 2
+ },
+ "brocken": {
+  "periodeS": 3.2,
+  "hubPx": 5
+ },
+ "flugschaf": {
+  "periodeS": 6,
+  "wegPx": [
+   14,
+   9
+  ]
+ },
+ "seilgoblin": {
+  "periodeS": 2.2,
+  "pendelGrad": 14
+ },
+ "pfeifen": {
+  "periodeS": 2.4,
+  "steigPx": 46,
+  "note": {
+   "jede": 2
+  }
+ },
+ "funken": {
+  "periodeS": 2.6
+ },
+ "wellen": {
+  "periodeS": 2.8
+ },
+ "anemor": {
+  "atmenS": 5,
+  "hubPx": 4
+ },
+ "reducedMotion": "alles steht; Strom/Pfeile ohne Animation mit voller Deckkraft (Richtung bleibt durch Pfeile, Weichen, Wimpel, Windrad lesbar); Blätter, Nebel, Schnörkel ausgeblendet"
+}

@@ -76,6 +76,21 @@ Gewählt am 23.12. (Übergang von Wüste zu Grün), live seit 23.12. (PR #545) m
 ## 2l-7. Karte Versunkene Hallen (Akt III, Karte 3): `docs/design/export/versunkene-hallen/v2/`
 Gewählt am 23.12. ("Die Mondwache", Nacht statt hellem Tag, Runde 2), Einbau offen (nur Testserver). Bauvorlage `vorlagen/Karte-Versunkene-Hallen-V2.md`, Fläche https://claude.ai/artifact/SycXKpCLUQiycnGTcwB59C. V1 (heller Tag, `../v1/`) nicht gewählt; von dort stammen Hände und Guss.
 
+## 2l-8. Neun Kartenentwürfe für Runenhain, Orakel, Götterberg (Akt III, B-399, 24.12., Auswahl offen)
+Je Karte Variante 1, Runde 1, in `docs/design/export/<ordner>/` (Szene, motion, positions, figures, quelle, `hindernisse.json`, Bauvorlage in `vorlagen/`, Proben, `mechanik.png`). Übersicht `docs/design/export/akt-3-neun-karten.jpg`, Brief `briefs/akt-3-sechs-karten.md`. Skripte in `quelle/` enthalten absolute Pfade der Entwurfssitzung.
+
+| Ordner | Karte | Ort | Fläche | Neue Teile | Bauplätze |
+|---|---|---|---|---|---:|
+| `windkreis` | Der Windkreis | Runenhain | https://claude.ai/artifact/4aCBLXmroE2MHjKspN2C8r | schwebende Wiese über Krater, sechs Windsteine, Windorgel, Anemor als Wolke | 132 |
+| `runentore` | Die Runentore | Runenhain | https://claude.ai/artifact/VZSrCgLm36oALfybYQPZzb | drei schwebende Terrassen, zerrissener Hainbaum, Runentore, Orogas-Berg | 132 |
+| `singende-steine` | Die singenden Steine | Runenhain | https://claude.ai/artifact/JqA88ZfiYkZKBnkMfGd6Sa | sieben Steingesichter, Riesenleier, Schildkröte mit Hain, Klopfbrunnen | 144 |
+| `mondspiegel` | Der Mondspiegel | Orakel | https://claude.ai/artifact/PhJRHe6WFgxRjwFYifM76U | Mondstrahl, fünf Zuschauer, Theaterkran mit Blechmond, Masken | 134 |
+| `drei-tore` | Drei Tore, eine Prophezeiung | Orakel | https://claude.ai/artifact/RvyNgt6MeoL6uk3RrzGTZZ | Riesen-Zerberus als Tore, Ketten, Rauch-Prophezeiung | 132 |
+| `echo` | Das Echo | Orakel | https://claude.ai/artifact/EWvKUjHWMDd3GV2bMEqaHd | gespiegeltes Theater heil/verfallen, Klangstein, Echo-Turm | 140 |
+| `pruefung-der-fuenf` | Die Prüfung der Fünf | Götterberg | https://claude.ai/artifact/B9pyeZxtLtP72hcBTdkVcz | fünf Götterkolosse in drei Zuständen, Himmelsrisse, Lichtrinnen | 135 |
+| `orogas-klopft` | Orogas klopft | Götterberg | https://claude.ai/artifact/CGccBvbjRhczYJ3k7P5ZsG | Tor mit fünf Riegeln in sechs Zuständen, Pflasterwellen, Riesentee | 130 |
+| `sechster-stuhl` | Der sechste Stuhl | Götterberg | https://claude.ai/artifact/CEraA8FTvvJc9mL7fuBmj9 | Göttertafel, sechs Stühle, Kerzenberg, Sternbilder, Feuerschalen | 133 |
+
 ## 2l-6. Entwurf "Nach Brontars Gewitter" (aufgehoben für die nächste Karte): `docs/design/export/strasse-der-riesen/v2/`
 Mensch 23.12.: Design für die nächste Akt-III-Karte behalten. Olivenwiese im Abendgold, helles Riesenpflaster, Kopf-Herberge, Statuenfüße, Schild-Becken, Blitz, Helm, Hand; Teile in `v2/quelle/`, Anordnung passt nur zum Weg der Straße der Riesen. Fläche https://claude.ai/artifact/U1gjHPsk6PqwPNpbjgZ2xk.
 

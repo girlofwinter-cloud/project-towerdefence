@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-70 -60 140 120" width="140" height="120" overflow="visible">
+<path d="M-16 4C-20-10-8-18 0-17M16 4C20-10 8-18 0-17" fill="none" stroke="#8a6a24" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-17 2q-8-3 -7-10q9 1 7 10Z" fill="#ffd85e" stroke="#2b1a10" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M-13.6 -2.2q-8-3 -7-10q9 1 7 10Z" fill="#ffd85e" stroke="#2b1a10" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M-10.2 -5.8q-8-3 -7-10q9 1 7 10Z" fill="#ffd85e" stroke="#2b1a10" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M-6.8 -8.6q-8-3 -7-10q9 1 7 10Z" fill="#ffd85e" stroke="#2b1a10" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M-3.4 -10.8q-8-3 -7-10q9 1 7 10Z" fill="#ffd85e" stroke="#2b1a10" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M17 2q8-3 7-10q-9 1 -7 10Z" fill="#ffd85e" stroke="#2b1a10" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M13.6 -2.2q8-3 7-10q-9 1 -7 10Z" fill="#ffd85e" stroke="#2b1a10" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M10.2 -5.8q8-3 7-10q-9 1 -7 10Z" fill="#ffd85e" stroke="#2b1a10" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M6.8 -8.6q8-3 7-10q-9 1 -7 10Z" fill="#ffd85e" stroke="#2b1a10" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M3.4 -10.8q8-3 7-10q-9 1 -7 10Z" fill="#ffd85e" stroke="#2b1a10" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M0-12L2.4-7L8-6.6L4-3L5.2 2.4L0-.4L-5.2 2.4L-4-3L-8-6.6L-2.4-7Z" fill="#fff6c4" stroke="#2b1a10" stroke-width="1.4" stroke-linejoin="round"/>
+</svg>

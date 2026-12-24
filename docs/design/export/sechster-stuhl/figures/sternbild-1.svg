@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-12 -12 118.5 129" width="118.5" height="129">
+<path d="M37.8 0L14.7 8.4M14.7 8.4L4.2 29.4M4.2 29.4L12.6 50.4M12.6 50.4L35.7 60.9M35.7 60.9L25.2 42M25.2 42L23.1 23.1M23.1 23.1L37.8 0" fill="none" stroke="#e8ddff" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="37.8" cy="0" r="7" fill="#e8ddff" opacity="0.28"/>
+<path d="M37.8 -6.5Q39.6 -1.8 44.3 0Q39.6 1.8 37.8 6.5Q36 1.8 31.3 0Q36 -1.8 37.8 -6.5Z" fill="#ffffff"/>
+<circle cx="14.7" cy="8.4" r="7" fill="#e8ddff" opacity="0.28"/>
+<path d="M14.7 1.9Q16.5 6.6 21.2 8.4Q16.5 10.2 14.7 14.9Q12.9 10.2 8.2 8.4Q12.9 6.6 14.7 1.9Z" fill="#ffffff"/>
+<circle cx="4.2" cy="29.4" r="7" fill="#e8ddff" opacity="0.28"/>
+<path d="M4.2 22.9Q6 27.6 10.7 29.4Q6 31.2 4.2 35.9Q2.4 31.2 -2.3 29.4Q2.4 27.6 4.2 22.9Z" fill="#ffffff"/>
+<circle cx="12.6" cy="50.4" r="7" fill="#e8ddff" opacity="0.28"/>
+<path d="M12.6 43.9Q14.4 48.6 19.1 50.4Q14.4 52.2 12.6 56.9Q10.8 52.2 6.1 50.4Q10.8 48.6 12.6 43.9Z" fill="#ffffff"/>
+<circle cx="35.7" cy="60.9" r="7" fill="#e8ddff" opacity="0.28"/>
+<path d="M35.7 54.4Q37.5 59.1 42.2 60.9Q37.5 62.7 35.7 67.4Q33.9 62.7 29.2 60.9Q33.9 59.1 35.7 54.4Z" fill="#ffffff"/>
+<circle cx="25.2" cy="42" r="7" fill="#e8ddff" opacity="0.28"/>
+<path d="M25.2 35.5Q27 40.2 31.7 42Q27 43.8 25.2 48.5Q23.4 43.8 18.7 42Q23.4 40.2 25.2 35.5Z" fill="#ffffff"/>
+<circle cx="23.1" cy="23.1" r="7" fill="#e8ddff" opacity="0.28"/>
+<path d="M23.1 16.6Q24.9 21.3 29.6 23.1Q24.9 24.9 23.1 29.6Q21.3 24.9 16.6 23.1Q21.3 21.3 23.1 16.6Z" fill="#ffffff"/>
+</svg>
