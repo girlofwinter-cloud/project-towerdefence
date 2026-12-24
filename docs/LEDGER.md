@@ -2216,9 +2216,19 @@ npm test 1387 grün, e2e nicht gelaufen. Offen: Spieltest, Tokens `giants-*` in 
 - Story je Zeitpunkt jetzt auch als Tafelliste (storyTiles). Tests an die neue Form angepasst; erster Sprecher bei Riesen/Hallen ist nun Brontar/Chionea, keine Prüfung entfernt.
 - Offen: Texte für Runenhain, Orakel, Götterberg samt Götterlicht im Brief akt-3-story.md, Einbau mit den Karten.
 
+## 2026-12-24 · Balancing · Stufe-3-Türme etwas stärker
+- Ergebnis: fertig, nicht gemergt, Branch agent/stufe3-buff, PR #558
+- Tests: npm test 1406 grün, keine Tests geändert
+- Entscheidungen: Mensch 24.12. "kleiner Buff" für alle Stufe-3-Türme; umgesetzt als rund 5 % mehr Schaden (Faktor 1,9 → 2,0, Sturmspule 2,1, Kettenblitz 1,7).
+- Offen: Spieltest; Merge entscheidet der Mensch.
+- Nachtrag (Mensch 24.12. "vor allem Option A"): Pfad A rund 10 % (Faktor 2,1, Sturmspule 2,2), Pfad B rund 5 % (B-Faktoren gesenkt: Giftmeister 1,05, Gletscherherz 1,43, Laserlanze 0,76, Kettenblitz 1,7). Belagerungskanone bleibt bei 2 und steigt um rund 10 %, weil ein Test "mindestens doppelter Schaden" verlangt.
+
 ## 2026-12-24 · Sand in Akt III auf Handy und Tablet (Mensch)
 - Karawanenrast und Straße der Riesen: Sand, Sandnebel, Sturm (dazu Goldstaub) laufen jetzt auch auf Touch-Geräten; vorher laut Bauvorlage abgeschaltet. reduced motion bleibt ohne.
 - Optik-Tests angepasst (caravan-optik, giants-optik): "nur Desktop" heißt jetzt "nicht bei reduced motion". Offen: Ruckeln auf echten Geräten ungemessen.
+- Endstand (Mensch 24.12. "Pfad A ca. 6 %, Pfad B ca. 3 %"): Faktor 2,02, Sturmspule 2,12, Kettenblitz 1,65, Giftmeister 1,07, Gletscherherz 1,45, Laserlanze 0,78. Belagerungskanone (2) steigt wie Pfad A um rund 6 % (Test "mindestens doppelter Schaden").
+- Korrektur (Mensch 24.12. "nur Option A besser"): nur Pfad A stärker (Faktor 2,02, Sturmspule 2,12, rund 6 %). Pfad B effektiv wie vorher (Giftmeister 1,035, Gletscherherz 1,41, Laserlanze 0,753, Kettenblitz 1,6; Belagerungskanone 1,91, rund +1,5 % wegen Test "mindestens doppelter Schaden"). Ersetzt die Werte oben. Nur lokal, nicht gepusht.
+
 
 ## 2026-12-24 Meteor trifft erst beim Aufschlag
 - Wunsch Mensch: Schaden am Ende des Falls (0,28 s nach dem Klick) statt beim Klick; getroffen wird, wer dann im Umkreis steht.
