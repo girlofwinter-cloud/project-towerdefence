@@ -2235,3 +2235,7 @@ npm test 1387 grün, e2e nicht gelaufen. Offen: Spieltest, Tokens `giants-*` in 
 - Bestehende Meteor-Tests nutzen `meteorHit` (Aufschlag sofort), Prüfungen unverändert; ein neuer Test für die Verzögerung.
 
 - 24.12.: Giftanzeige vereinheitlicht (Mensch): nur noch Tropfen, je Dosis einer bis 6 (Reihen zu 3); Dosenpunkte des Giftmeisters entfernt. Branch agent/gift-tropfen.
+
+## 24.12. Hydra sichtbarer (Mensch 24.12.)
+Heilung live angezeigt (Bodenring, aufsteigende Plus), Heilsperre-Zeichen größer und 0,9 s; Figur 1,25-fach; Leben 320 → 500, Heilung 2 % → 4 % je Sekunde; Sonderwellen Schlangenbrut 18 → 14 und Lagunenmarsch 11 → 9 Hydras wegen HP-Band (ungespielt).
+Test B-257 Heilsperre in fx.test.js auf 0,9 s angepasst (Optik-Dauer absichtlich verlängert).
