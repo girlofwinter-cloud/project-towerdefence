@@ -1371,8 +1371,11 @@ export const TOWER_TYPES = {
     // Fangnetz: nach every Salven fliegt zusätzlich ein Netz (projectileSpeed Kacheln/s) auf Flieger, Irrlicht, Glutling oder Boss:
     // Flieger flyerGround s am Boden, Irrlicht wispNoDodge s ohne Ausweichen, Glutling emberHold s Stillstand,
     // Boss reißt es: slowFactor bossSlow für bossSlowDuration s.
+    // Prozent-Gift (Mensch 24.12.): poisonBonus ergänzt das Gift des Grundturms; je Dosis zusätzlich pctPerSec der max. HP je Sekunde,
+    // höchstens maxTickShare je Gegner, Bosse nur bossPctFactor (bewusst schwächer als der Giftmeister).
     master: {
       name: 'Königsjäger', multiTargets: 3, extraDamage: 0.6,
+      poisonBonus: { pctPerSec: [0, 0, 0.005], bossPctFactor: 0.1, maxTickShare: 0.01, bossMaxTickShare: 0.003 },
       net: { every: 4, flyerGround: 3, wispNoDodge: 3, emberHold: 1, bossSlow: 0.5, bossSlowDuration: 1, projectileSpeed: 16 },
     },
     // B-362 Pfad B "Giftmeister": Einzelziel (kein Mehrfachschuss, kein Netz), special ersetzt das Gift des Grundturms:
@@ -1507,7 +1510,7 @@ const MASTER_SHORTS = {
 };
 // B-175: Stufe-3-Fähigkeiten (master.text), ebenfalls aus den Werten gebaut.
 const MASTER_TEXTS = {
-  arrow: (m) => `${m.name}, Mehrfachschuss und Fangnetz: bis zu ${m.multiTargets} Giftpfeile auf verschiedene Ziele (Nebenziele ${pct(m.extraDamage)}); nach ${m.net.every} Salven fliegt ein Netz auf Flieger, Irrlicht, Glutling oder Boss: Flieger ${num(m.net.flyerGround)} s am Boden, Irrlicht ${num(m.net.wispNoDodge)} s ohne Ausweichen, Glutling ${num(m.net.emberHold)} s festgehalten, Boss ${num(m.net.bossSlowDuration)} s um ${pct(1 - m.net.bossSlow)} gebremst.`,
+  arrow: (m) => `${m.name}, Mehrfachschuss und Fangnetz: bis zu ${m.multiTargets} Giftpfeile auf verschiedene Ziele (Nebenziele ${pct(m.extraDamage)}); ihr Gift nimmt je Dosis zusätzlich ${num(m.poisonBonus.pctPerSec[2] * 100)} % der max. HP je Sekunde (Bosse nur ${pct(m.poisonBonus.bossPctFactor)}); nach ${m.net.every} Salven fliegt ein Netz auf Flieger, Irrlicht, Glutling oder Boss: Flieger ${num(m.net.flyerGround)} s am Boden, Irrlicht ${num(m.net.wispNoDodge)} s ohne Ausweichen, Glutling ${num(m.net.emberHold)} s festgehalten, Boss ${num(m.net.bossSlowDuration)} s um ${pct(1 - m.net.bossSlow)} gebremst.`,
   cannon: (m) => `${m.name}, Brandfläche: Die Explosion lässt den Boden ${num(m.burnDuration)} s brennen (${pct(m.burnShare)} des Treffers je Sekunde).`,
   frost: (m) => `${m.name}, Eisboden: Am Treffpunkt bleibt ${num(m.iceDuration)} s eine Eisfläche, die Gegner darauf verlangsamt (nicht Glutlinge und Flieger).`,
   sniper: (m) => `${m.name}, Markieren: Das Ziel nimmt ${num(m.markDuration)} s lang ${pct(m.markBonus)} mehr Schaden von allen Türmen.`,
