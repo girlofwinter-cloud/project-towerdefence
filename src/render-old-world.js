@@ -1,6 +1,8 @@
 // SVG-Landschaft aus Bauvorlage 2l-3. Die Ortszustände kommen aus worlds-view.js.
+// Das SVG ist unsichtbare Vorlage (Lage, Zustände, Vorlesetext); sichtbar ist das Canvas aus old-world-canvas.js.
 import { OLD_WORLD_ISLAND as I, WORLD_INSEL, WORLD_VIEW } from './config.js';
 import { oldWorldSites, oldWorldWays } from './worlds-view.js';
+import { mountPainter } from './old-world-canvas.js';
 import { WORLD_ROUTE_RED } from './render-world.js';
 import { WORLD_FIGURES } from './scenes/world-scene.js';
 
@@ -41,17 +43,6 @@ async function loadIsland() {
   return { motion, ground, fog, lockedFlag, firstFlag, sites, localArt };
 }
 
-function motionCss(animations) {
-  const rules = animations.map(({ id, ms, origin, easing, frames, delays }) => {
-    const name = `alte-welt-${id}`;
-    const selector = `.old-world-scene [data-fx="${id}"]`;
-    const keys = Object.entries(frames).map(([time, css]) => `${time}%{${css}}`).join('');
-    const offsets = delays.map((delay, index) => `${selector}[data-i="${index}"]{animation-delay:${delay}ms}`).join('');
-    return `@keyframes ${name}{${keys}}${selector}{transform-box:fill-box;transform-origin:${origin};animation:${name} ${ms}ms ${easing} infinite}${offsets}`;
-  });
-  return `@media (prefers-reduced-motion:no-preference){${rules.join('')}}`;
-}
-
 function at(x, y, scale = 1) {
   return `translate(${x} ${y}) scale(${scale})`;
 }
@@ -70,9 +61,7 @@ function flag(source, x, y, scale, index) {
 
 // Reiseweg wie in Akt I: gesperrt blass gepunktet, sonst Rot auf Tinte gestrichelt; zum nächsten Ziel läuft er
 function route(ways) {
-  const { step, period } = WORLD_VIEW.march;
-  const nodes = [svg('style', {}, `@keyframes alte-welt-weg{to{stroke-dashoffset:-${step}px}}`
-    + `@media (prefers-reduced-motion:no-preference){.old-world-scene .way-open{animation:alte-welt-weg ${period}s linear infinite}}`)];
+  const nodes = [];
   const line = (d, attrs) => svg('path', { d, fill: 'none', 'stroke-linecap': 'round', ...attrs });
   for (const { d, state } of ways) {
     if (state === 'locked') { nodes.push(line(d, { stroke: '#fff3d2', 'stroke-width': 4, 'stroke-dasharray': '4 12', opacity: 0.5 })); continue; }
@@ -118,7 +107,6 @@ function plaque(site, index, artwork, compact, won) {
 function scene(artwork) {
   const { motion, ground, sites, localArt, fog } = artwork;
   const root = svg('svg', { class: 'old-world-scene', viewBox: motion.viewBox.join(' ') });
-  root.append(svg('style', {}, motionCss(motion.animationen)));
   const art = svg('g', { 'aria-hidden': 'true' });
   root.append(art);
   art.append(...ground.children);
@@ -148,6 +136,7 @@ export function mountOldWorld(root) {
 
   // Lage der Szene im Fenster, damit Orts-Knopf und Tafel an derselben Stelle liegen
   let view;
+  let repaint;
 
   function fit() {
     const { w, h, frame } = layout;
@@ -184,6 +173,7 @@ export function mountOldWorld(root) {
       picture.clouds.forEach((node, index) => { node.style.display = cleared.has(index) ? 'none' : ''; });
       picture.labels.replaceChildren(...sites.map((site, index) => plaque(site, index, picture, compact, won.has(site.map))));
     }
+    repaint({ x: view.x(0), y: view.y(0), scale }, drawn);
   }
 
   return async function render(nextLayout, nextState) {
@@ -201,6 +191,7 @@ export function mountOldWorld(root) {
       map.append(labels);
       picture = { ...artwork, root: map, roads, labels, clouds };
       root.replaceChildren(map);
+      repaint = mountPainter(root, map, artwork.motion.animationen);
       fit();
       return view;
     } catch {

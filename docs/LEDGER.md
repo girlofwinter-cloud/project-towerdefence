@@ -2235,3 +2235,7 @@ npm test 1387 grün, e2e nicht gelaufen. Offen: Spieltest, Tokens `giants-*` in 
 - Bestehende Meteor-Tests nutzen `meteorHit` (Aufschlag sofort), Prüfungen unverändert; ein neuer Test für die Verzögerung.
 
 - 24.12.: Giftanzeige vereinheitlicht (Mensch): nur noch Tropfen, je Dosis einer bis 6 (Reihen zu 3); Dosenpunkte des Giftmeisters entfernt. Branch agent/gift-tropfen.
+
+### 2026-12-24 · Akt III auf Canvas (Flackern auf Handy/Tablet)
+- Ursache (vermutet, nicht am Gerät nachgestellt): CSS-Animationen im großen Inline-SVG. Neu `src/old-world-canvas.js`: SVG bleibt unsichtbare Vorlage, Canvas zeichnet, 30 Bilder/s.
+- Bei künftigen Änderungen an Akt-III-Kunst: nur path/ellipse/circle/rect/text und die Transform-Funktionen aus insel-motion.json werden gezeichnet. Spieltest auf Tablet/Handy offen.
