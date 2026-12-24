@@ -1457,20 +1457,26 @@ function netHit(state, e, net) {
 // B-257: Gift-Dosis eines Pfeiltreffers. Bis maxStacks Dosen; die Dauer beginnt neu; die stärkste Dosis (Stufe) zählt.
 function addPoison(state, e, poison) {
   const active = isPoisoned(state, e) && e.poisonStacks > 0;
-  e.poisonStacks = Math.min(poison.maxStacks, (active ? e.poisonStacks : 0) + 1);
+  // Ein schwächerer Turm nimmt nichts weg: Dosen, Restdauer und Weitergabe des stärkeren Gifts bleiben
+  const doses = active ? e.poisonStacks : 0;
+  e.poisonStacks = Math.max(doses, Math.min(poison.maxStacks, doses + 1));
   e.poisonDps = active ? Math.max(e.poisonDps || 0, poison.dps || 0) : (poison.dps || 0);
-  e.poisonPct = active ? Math.max(e.poisonPct || 0, poison.pct || 0) : (poison.pct || 0);
-  e.poisonBossFactor = poison.bossPctFactor ?? 1;
-  e.poisonMaxShare = poison.maxTickShare ?? 1;
-  e.poisonBossMaxShare = poison.bossMaxTickShare ?? e.poisonMaxShare;
-  e.poisonUntil = state.time + poison.duration;
-  e.poisonSpread = poison.spreadOnDeath ? poison.splash : 0; e.poisonSpreadShare = poison.spreadOnDeath || 0; // B-362: Weitergabe beim Tod
-  e.poisonCap = poison.maxStacks; // B-362: nur Darstellung (Dosenpunkte bis 5 bei Pfad B)
+  // Deckel und Boss-Bremse gehören zum stärksten Prozent-Gift; Treffer ohne oder mit schwächerem Anteil ändern sie nicht
+  if (!active || (poison.pct || 0) >= (e.poisonPct || 0)) {
+    e.poisonPct = poison.pct || 0;
+    e.poisonBossFactor = poison.bossPctFactor ?? 1;
+    e.poisonMaxShare = poison.maxTickShare ?? 1;
+    e.poisonBossMaxShare = poison.bossMaxTickShare ?? e.poisonMaxShare;
+  }
+  e.poisonUntil = Math.max(active ? e.poisonUntil : 0, state.time + poison.duration);
+  if (!active || poison.spreadOnDeath) { e.poisonSpread = poison.spreadOnDeath ? poison.splash : 0; e.poisonSpreadShare = poison.spreadOnDeath || 0; } // B-362: Weitergabe beim Tod
+  e.poisonCap = Math.max(active ? e.poisonCap || 0 : 0, poison.maxStacks); // Obergrenze für die Weitergabe
 }
 
 // Geschoss eines Turms auf target; factor skaliert den Schaden (Nebenziele beim Mehrfachschuss).
 function shoot(state, tower, stats, target, factor) {
   const sp = stats.special || {};
+  const gift = sp.poison && { ...sp.poison, ...masterOf(tower)?.poisonBonus }; // Königsjäger: Zusatz zum Grundgift
   const breaker = sp.bonusMinHp !== undefined && (ENEMY_TYPES[target.type]?.hp ?? 0) >= sp.bonusMinHp;
   state.projectiles.push({
     id: state.nextId++,
@@ -1496,16 +1502,16 @@ function shoot(state, tower, stats, target, factor) {
     master: masterOf(tower), // B-176: Stufe-3-Fähigkeit beim Treffer (Brandfläche, Eisboden, Markieren)
     side: factor !== 1, // B-173: Nebenziel des Mehrfachschusses (nur Darstellung)
     // B-257: Gift-Dosis je Treffer (feste Werte je Stufe, mit dem Schadens-Modifikator des Turmtyps)
-    ...(sp.poison ? { poison: {
-      dps: (sp.poison.dps ?? sp.poison.flatPerSec) ? (sp.poison.dps ?? sp.poison.flatPerSec)[tower.level - 1] * (state.modifiers?.towerDamage?.[tower.type] ?? 1) : 0, // flatPerSec: Sockel-Tick je Dosis (Giftmeister)
-      pct: sp.poison.pctPerSec ? sp.poison.pctPerSec[tower.level - 1] * (state.modifiers?.towerDamage?.[tower.type] ?? 1) : 0, // B-362 Prozent-Gift
-      bossPctFactor: sp.poison.bossPctFactor,
-      maxTickShare: sp.poison.maxTickShare,
-      bossMaxTickShare: sp.poison.bossMaxTickShare,
-      duration: sp.poison.duration,
-      maxStacks: sp.poison.maxStacks,
-      spreadOnDeath: sp.poison.spreadOnDeath || 0,
-      splash: sp.poison.splash ? sp.poison.splash * TILE : 0, // Pfad B: Nebenziele im Radius bekommen die Dosis mit
+    ...(gift ? { poison: {
+      dps: (gift.dps ?? gift.flatPerSec) ? (gift.dps ?? gift.flatPerSec)[tower.level - 1] * (state.modifiers?.towerDamage?.[tower.type] ?? 1) : 0, // flatPerSec: Sockel-Tick je Dosis (Giftmeister)
+      pct: gift.pctPerSec ? gift.pctPerSec[tower.level - 1] * (state.modifiers?.towerDamage?.[tower.type] ?? 1) : 0, // B-362 Prozent-Gift
+      bossPctFactor: gift.bossPctFactor,
+      maxTickShare: gift.maxTickShare,
+      bossMaxTickShare: gift.bossMaxTickShare,
+      duration: gift.duration,
+      maxStacks: gift.maxStacks,
+      spreadOnDeath: gift.spreadOnDeath || 0,
+      splash: gift.splash ? gift.splash * TILE : 0, // Pfad B: Nebenziele im Radius bekommen die Dosis mit
     } } : {}),
   });
 }

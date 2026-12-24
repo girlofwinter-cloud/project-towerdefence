@@ -273,3 +273,33 @@ describe('Gletscherherz: Flächen-Einfrieren (Frost Pfad B)', () => {
     for (const e of [far, boss, ember, bat]) assert.ok(!(e.frozenUntil > s.time), `${e.type} bleibt frei`);
   });
 });
+
+describe('Prozent-Gift (Königsjäger)', () => {
+  const A = TOWER_TYPES.arrow.master.poisonBonus, B = TOWER_TYPES.arrow.branches.b.special.poison;
+  test('hat Prozent-Gift, bleibt unter dem Giftmeister', () => {
+    assert.ok(A.pctPerSec[2] > 0 && A.pctPerSec[2] < B.pctPerSec[2]);
+    assert.ok(A.maxTickShare < B.maxTickShare && A.bossMaxTickShare < B.bossMaxTickShare);
+    const { state, tower } = towerAtLevel2('arrow');
+    upgradeTower(state, tower.id, 'a');
+    const e = spawnEnemy(state, 'grunt', 1);
+    e.speed = 0; e.hp = e.maxHp = 1e9;
+    tower.x = e.x; tower.y = e.y; tower.cooldown = 0;
+    for (let i = 0; i < 100 && !e.poisonStacks; i++) update(state, 0.02);
+    assert.equal(e.poisonPct, A.pctPerSec[2]);
+    assert.equal(e.poisonDps, TOWER_TYPES.arrow.special.poison.dps[2]);
+  });
+  test('normaler Pfeiltreffer danach schwächt das stärkere Gift nicht', () => {
+    const { state, tower } = towerAtLevel2('arrow');
+    const boss = { id: 1, type: 'boss', x: tower.x, y: tower.y, hp: 1e6, maxHp: 1e6, armor: 0, shell: 0, ward: 0, slowUntil: 0, shieldUntil: 0, dist: 0,
+      poisonStacks: 6, poisonCap: 6, poisonSpread: 40, poisonSpreadShare: 0.35, poisonPct: B.pctPerSec[2], poisonBossFactor: B.bossPctFactor, poisonMaxShare: B.maxTickShare, poisonBossMaxShare: B.bossMaxTickShare, poisonUntil: 100 };
+    state.enemies = [boss];
+    state.projectiles.push({ id: 99, towerType: 'arrow', towerId: tower.id, x: boss.x, y: boss.y, tx: boss.x, ty: boss.y, targetId: 1, speed: 500, damage: 1, splash: 0, slow: 0,
+      poison: { dps: 4, pct: 0, duration: 3, maxStacks: 3 } });
+    tower.cooldown = 1e9;
+    for (let i = 0; i < 300 && state.projectiles.length; i++) update(state, 0.01);
+    assert.equal(boss.poisonDps, 4, 'Treffer angekommen');
+    assert.deepEqual([boss.poisonStacks, boss.poisonCap, boss.poisonSpread, boss.poisonSpreadShare], [6, 6, 40, 0.35], 'Dosen und Weitergabe bleiben');
+    assert.ok(boss.poisonUntil >= 100, 'Restdauer wird nicht kürzer');
+    assert.deepEqual([boss.poisonBossFactor, boss.poisonMaxShare, boss.poisonBossMaxShare], [B.bossPctFactor, B.maxTickShare, B.bossMaxTickShare]);
+  });
+});
