@@ -2215,3 +2215,9 @@ npm test 1387 grün, e2e nicht gelaufen. Offen: Spieltest, Tokens `giants-*` in 
 - Karawanenrast, Straße der Riesen, Versunkene Hallen: neue Tafeln mit Hermion, Pyrrheus, Brontar, Chionea, Anemor (Mensch); vier Porträts als webp.
 - Story je Zeitpunkt jetzt auch als Tafelliste (storyTiles). Tests an die neue Form angepasst; erster Sprecher bei Riesen/Hallen ist nun Brontar/Chionea, keine Prüfung entfernt.
 - Offen: Texte für Runenhain, Orakel, Götterberg samt Götterlicht im Brief akt-3-story.md, Einbau mit den Karten.
+
+## 2026-12-24 · Balancing · Stufe-3-Türme etwas stärker
+- Ergebnis: fertig, nicht gemergt, Branch agent/stufe3-buff, PR #558
+- Tests: npm test 1406 grün, keine Tests geändert
+- Entscheidungen: Mensch 24.12. "kleiner Buff" für alle Stufe-3-Türme; umgesetzt als rund 5 % mehr Schaden (Faktor 1,9 → 2,0, Sturmspule 2,1, Kettenblitz 1,7).
+- Offen: Spieltest; Merge entscheidet der Mensch.
