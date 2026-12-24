@@ -7,7 +7,7 @@ Welche davon ins Spiel kommen, wählt der Mensch nach den Entwürfen. Graue Wege
 ## Gilt für alle neun (im Auftrag auch "Gilt für alle sechs")
 - **Richtung:** Stil "Gemalt und warm", antike Welt im Riesenmaß (`akt-3.md`, Leitidee) · Mut: mutig · Versionen: 1 je Karte · Farben: Grundstimmung fest (Tabelle), Ausarbeitung frei.
 - **Fest:** Raster 20x14, Weg aus `docs/design/export/<ordner>/weg.json` (Bild `weg.png`), Ort und Größe des Mechanik-Bauteils, Lesbarkeit von Weg, Türmen und Gegnern.
-- **Frei:** weitere Hindernisse (auch groß), Verschieben oder Weglassen der namenlosen Blöcke aus `weg.json`, Deko, Erzählendes, Rand, Effekte. Danach mindestens 150 freie Bauplätze.
+- **Frei:** weitere Hindernisse (auch groß), Verschieben oder Weglassen der namenlosen Blöcke aus `weg.json`, Deko, Erzählendes, Rand, Effekte. Danach mindestens 140 freie Bauplätze (Mensch 25.12.).
 - **Eingang nicht zu bequem** (Mensch 24.12. zu den Versunkenen Hallen: Bauen am Eingang reichte zum Sieg): auf den ersten etwa 6 Wegkacheln stehen beiderseits große Bauten, dort bleiben nur wenige Bauplätze.
 - **Passt zur Insel:** Miniatur `assets/welten/alte-welt/orte/<ort>.svg` ist Pflichtvorlage für das Wahrzeichen (Form, Zustand, Größe). Die Karten eines Orts zeigen denselben Ort von einer anderen Seite.
 - **Effekte sind Pflicht:** mindestens sechs lebendige Stimmungseffekte, dazu die Mechanik mit allen Zuständen (bereit, lädt, wirkt, Nachklang). Bei reduzierter Bewegung steht alles.
