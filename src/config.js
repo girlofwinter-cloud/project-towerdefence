@@ -1251,6 +1251,8 @@ const OROGAS = {
   horde: OROGAS_HORDE,
   // Die Horde rennt hier schneller (MAP_INFO sagt es vorher an), Kopfgeld wie bei den Nachbarn
   modifiers: { enemySpeed: 1.2, rewardFactor: 1.4 },
+  // gemalte Szene src/scenes/orogas-scene.js, Tor, Riegel, Orogas und Klopfwelle src/painted-orogas.js
+  theme: { painted: { scene: 'orogas', noCastle: true, noFlag: true } },
 };
 // Probestrecken zum Spielen: nur die Testseite hängt sie an MAPS (kein Menü, keine Weltkarte, kein Fortschritt).
 export const DRAFT_MAPS = { windkreis: WINDKREIS, orogas: OROGAS };
@@ -1263,6 +1265,35 @@ export const BOWL = { push: 4, damageShare: 0.05, bossFactor: 0.25, recharge: 35
 // (Kacheln: halbes Feld bis ganze Karte), beide steigen je Riegel gleichmäßig. travel = Lauf der Welle (s), recharge =
 // Ladezeit (s Spielzeit, nur während einer Welle), bossFactor = Anteil der Stolperdauer bei Bossen
 export const KNOCK = { riegel: 5, riegelEvery: 4, stun: [1, 2], reach: [10, 22], travel: 1, recharge: 30, bossFactor: 0.25 };
+// Orogas klopft (nur Optik, aus orogas-klopft-motion.json): Bewegung über der gemalten Szene (src/painted-orogas.js).
+// Zeiten s, Strecken Rahmen-px, Winkel Grad. Paare [a, b] = von/nach bzw. kleinster/größter Wert.
+export const OROGAS_MOTION = {
+  gate: [858, 296], // Fuß des Tors: Drehpunkt der Beule
+  banner: { period: 1.7, squeeze: 0.82, skew: 5 },
+  glint: { period: 4.6 },
+  cloud: { period: 26, way: 56, lift: 3 },
+  float: { period: 4.2, lift: 9, hop: 14 },
+  lamp: { period: 1.4, alpha: [0.55, 1], glows: [[22, '#ffd469', 0.3], [11, '#fff0b0', 0.4]] },
+  rays: { period: 6.5, alpha: [0.78, 1] },
+  cracks: { period: 3.6, alpha: [0.6, 1] },
+  blink: { period: 6.4, duration: 0.3 },
+  // Leises Zittern des Tors (nur Bild): Ausschlag je Zahl der Riegel (0 = offen)
+  tremble: { period: 3.6, shift: [0, 3.2, 2.6, 2, 1.5, 1], dust: [1, 4, 3] },
+  bulge: { duration: 0.7, shift: 6 },
+  debris: { duration: 2.2, stone: 1.2, delay: 0.05 },
+  // Druckwelle: spans = Bogenlängen übereinander (weiche Enden), half = halber Bogen um die Blickrichtung nach Westen,
+  // bands = [Abstand zur Front (negativ = dahinter), Breite, Farbe, Deckkraft]: Bodenschatten, heller Saum, Staubschleier
+  wave: {
+    fade: 0.45, half: 108, spans: [1, 0.9, 0.78],
+    bands: [[13, 14, '#6b578a', 0.09], [-86, 44, '#ffd469', 0.05], [-56, 40, '#ffd98a', 0.09], [-30, 32, '#ffe9a0', 0.14], [-12, 20, '#fff0c0', 0.24], [0, 7, '#fffaf0', 0.4]],
+  },
+  pebbles: { count: 44, hop: 14, duration: 0.55, scale: 1.2 }, // Goldkiesel, die die Welle anhebt
+  ready: { period: 3.2, scale: [0.9, 1.15], alpha: [0.45, 1] },
+  load: { radius: 23, width: 6, back: ['#2b1a10', 0.6], color: '#ffe08a' },
+  motes: { life: 11, drift: [-70, -46], color: '#fff0b0', edge: '#d99a2b', edgeWidth: 0.7 },
+  stumble: { duration: 1.1, tilt: 22, hop: 10, starLift: 9 },
+  sprite: { step: 0.5, max: 3 },
+};
 // Der Windkreis (nur Optik, aus windkreis-motion.json): Bewegung über der gemalten Szene (src/painted-windkreis.js).
 // Zeiten s, Strecken Rahmen-px, Winkel Grad. Paare [a, b] = von/nach bzw. kleinster/größter Wert. Die Drehzeiten stehen in WIND.
 export const WIND_MOTION = {

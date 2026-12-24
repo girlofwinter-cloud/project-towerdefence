@@ -1,3 +1,4 @@
+import { OROGAS_MOTION } from '../../../../../../src/config.js';
 // Zustands- und Effektfiguren. Alles in Rahmen-px (Ursprung 0,0). Schreibt figures/*.svg.
 import fs from 'fs';
 import { C, S, smooth, blob, rng, rr, f1 } from './lib.mjs';
@@ -127,12 +128,14 @@ save('gesicht', (s) => gesicht(s));
 save('lid-0', (s) => { auge(s, 843, 168, 1, true, -1); auge(s, 873, 168, 1, true, 1); });
 // ---------- Klopfen ----------
 const RAD = [170, 292, 432, 580, 742, 930];
-RAD.forEach((rad, i) => save(`welle-${i + 1}`, (s, r) => {
-  const pts = []; for (let a = 96; a <= 224; a += 3) { const [x, y] = ringPunkt(a, rad); if (x > -10 && y > 58 && y < 600) pts.push([x, y]); }
-  if (pts.length < 3) return;
-  s.line(smooth(pts, false), '#ffd469', 16, { op: 0.2 }); s.line(smooth(pts, false), '#ffd469', 7, { op: 0.45 }); s.line(smooth(pts, false), '#fff6c8', 2.6);
-  // Goldstaub springt aus den Rissen
-  pts.forEach(([x, y], j) => { if (j % 2) return; const h = rr(r, 8, 26); s.line(`M${f1(x)} ${f1(y)}q${f1(rr(r, -4, 4))} ${f1(-h * 0.6)} ${f1(rr(r, -7, 3))} ${f1(-h)}`, '#ffd469', 1.6, { op: 0.6 }); for (let k = 0; k < 3; k++) s.circ(x + rr(r, -10, 10), y - rr(r, 4, h + 8), rr(r, 1.2, 3), k ? '#ffe9a0' : '#fffaf0', N); if (j % 8 === 0) funke(s, x - 6, y - h - 8, 0.8, '#fff6a1'); });
+const W = OROGAS_MOTION.wave;
+// Druckwelle wie im Spiel (Korrektur beim Einbau, 25.12.): weiche Bögen ums Tor, heller Saum vorn, Goldschleier dahinter
+RAD.forEach((rad, i) => save(`welle-${i + 1}`, (s) => {
+  for (const span of W.spans) for (const [off, width, color, alpha] of W.bands) {
+    const half = W.half * span, pts = [];
+    for (let a = 180 - half; a <= 180 + half; a += 3) pts.push(`${f1(858 + Math.cos(a * Math.PI / 180) * (rad + off))} ${f1(296 + Math.sin(a * Math.PI / 180) * (rad + off))}`);
+    s.line('M' + pts.join('L'), color, width, { op: alpha });
+  }
 }));
 save('staubwolke', (s, r) => { for (const [x, y, rx] of [[-16, 0, 13], [0, -5, 16], [15, 2, 11], [3, 7, 10]]) s.path(blob(x, y, rx, rx * 0.68, 9, 0.2, r), '#f4dde0', { stroke: '#a78ab0', sw: 1.4, op: 0.8 }); });
 save('kiesel', (s) => { s.path('M-4 1L-2 -4L4 -3L5 3L0 5Z', C.flL, { sw: 1.8 }); s.path('M7 -9l4 1l-1 4l-4 -1z', C.gold, { sw: 1.4 }); });

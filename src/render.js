@@ -29,6 +29,7 @@ import { drawCaravanMotion } from './painted-caravan.js';
 import { drawGiantsMotion } from './painted-giants.js';
 import { drawHallsMotion, drawHallsOver, strokeStretch } from './painted-hallen.js';
 import { drawWindMotion } from './painted-windkreis.js';
+import { drawOrogasMotion, drawOrogasOver } from './painted-orogas.js';
 import { drawCoastMotion, setCoastGhost, trackBoats, drawLandedBoats, drawBoatUnder, trackSplashes, drawSplashes } from './painted-coast.js';
 import { rasterizeScene, drawPirateMotion, drawShark, sharkLeaps, sceneFor } from './painted-pirates.js';
 
@@ -237,6 +238,7 @@ export function drawSideMotion(ctx, state, ui) {
   if (MAPS[state.mapId]?.theme?.painted?.scene === 'giants' && painted?.status === 'ready') drawGiantsMotion(ctx, now() / 1000, !!(ui && ui.reducedMotion), motionExt); // Straße der Riesen: Figuren, Goldstaub, Sandtreiben im Rand
   if (MAPS[state.mapId]?.theme?.painted?.scene === 'hallen' && painted?.status === 'ready') drawHallsMotion(ctx, state, now() / 1000, !!(ui && ui.reducedMotion), !!ui?.compactMotion, true); // Versunkene Hallen: Nebel, Funken im Rand
   if (MAPS[state.mapId]?.theme?.painted?.scene === 'windkreis' && painted?.status === 'ready') drawWindMotion(ctx, state, now() / 1000, !!(ui && ui.reducedMotion), !!ui?.compactMotion, true); // Windkreis: Nebel, Glitzer im Rand
+  if (MAPS[state.mapId]?.theme?.painted?.scene === 'orogas' && painted?.status === 'ready') drawOrogasMotion(ctx, state, now() / 1000, !!(ui && ui.reducedMotion), !!ui?.compactMotion, true); // Orogas: Tor, Wolken, Lichter im Rand
   if (MAPS[state.mapId]?.theme?.painted?.scene === 'xmas' && painted?.status === 'ready') drawXmasMotion(ctx, now() / 1000, !!(ui && ui.reducedMotion)); // B-303b: Lichter, Nebel und Schnee im Rand
   return true;
 }
@@ -379,6 +381,7 @@ export function render(ctx, state, ui) {
   for (const fx of state.effects) drawEffectOver(ctx, fx, reduced, wailGlow);
   for (const t of state.towers) if (t.petrified) drawStoneLabel(ctx, t, state.time, reduced); // Akt III, über Figuren und Strahl
   if (painted?.status === 'ready' && MAPS[state.mapId]?.theme?.painted?.scene === 'hallen') drawHallsOver(ctx, state, now() / 1000, reduced); // Perlen, Bereit-Ring, Zeiger
+  if (painted?.status === 'ready' && MAPS[state.mapId]?.theme?.painted?.scene === 'orogas') drawOrogasOver(ctx, state, now() / 1000, reduced, !!ui?.compactMotion); // Goldstaub, Druckwelle
   drawMasterOver(ctx, state, reduced); // Gewitter, Aufstieg, Treffer-Sterne, Zielstrahl, Marken
   if (ui?.towerHint) drawTowerHint(ctx, state, ui); // B-313: über allem, nur Zeichnung (blockiert nichts)
   if (shaking) ctx.restore();
@@ -423,6 +426,7 @@ function drawGround(ctx, state, reduced = false, compact = false) {
   if (MAPS[state.mapId]?.theme?.painted?.scene === 'giants' && painted) drawGiantsMotion(ctx, now() / 1000, reduced); // Straße der Riesen: Figuren, Goldstaub, Sandtreiben
   if (MAPS[state.mapId]?.theme?.painted?.scene === 'hallen' && painted) drawHallsMotion(ctx, state, now() / 1000, reduced, compact); // Versunkene Hallen: Wächter, Nebel, Guss
   if (MAPS[state.mapId]?.theme?.painted?.scene === 'windkreis' && painted) drawWindMotion(ctx, state, now() / 1000, reduced, compact); // Windkreis: Steine, Wind, Mystik
+  if (MAPS[state.mapId]?.theme?.painted?.scene === 'orogas' && painted) drawOrogasMotion(ctx, state, now() / 1000, reduced, compact); // Orogas klopft: Strahlen, Tor, Riegel, Stimmung
   if (MAPS[state.mapId]?.theme?.painted?.scene === 'xmas' && painted) drawXmasMotion(ctx, now() / 1000, reduced); // B-303b: Lichter, Nebel, Schnee über der Szene
   if (MAPS[state.mapId]?.theme?.painted?.scene === 'pirates') drawPirateMotion(ctx, now() / 1000, reduced, sharkBiteOf(state), paintLook); // B-289: Hai, Strudel, Kringel (B-333: Akt II mit Nachtfähre und Figuren)
 }

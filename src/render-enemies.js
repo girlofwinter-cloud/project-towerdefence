@@ -2,6 +2,7 @@
 // Stil 1 (G7): Figuren aus dem Entwurf (Goblin Z.110, Flitzer Z.112, Troll Z.113, eingefroren Z.111), übrige
 // Typen auf Goblin-Basis (src/figures.js). Je Typ x Frost x Pixeldichte ein Sprite, pro Frame nur drawImage
 // mit Wippen, Schwanken und Spiegelung. Fußpunkt FIGURE_STYLE.enemyFoot unter der Wegmitte. Lebensbalken nur bei Schaden.
+import { stumblePose, drawStumbleStars } from './painted-orogas.js'; // B-399
 import { ENEMY_TYPES, ENEMY_STYLE, FIGURE_STYLE as S, TILE, ABILITIES, isBoss, NM_ENEMY_STYLE, NM_STYLE_OF_MAP, MASTER_FX, POISON_FX, AKT3_STYLE, CASTER_BOSSES } from './config.js';
 import { skinKey } from './skins.js';
 import { enemyFigure, drawScaleOf, shellStage, NECRO_VARIANT_P2 } from './figures.js';
@@ -295,6 +296,10 @@ export function drawEnemy(ctx, e, time, path, reduced = false, bossBar = false, 
     if (charging && !still && age < gait.windup) back = Math.sin((Math.PI * age) / gait.windup) * gait.back * U;
   }
 
+  // B-399: ins Stolpern geraten (Orogas klopft): kurzer Hüpfer und Taumeln statt Gehen
+  const stumbling = time < e.stumbleUntil;
+  if (stumbling) ({ tilt: sway, hop: bob } = stumblePose(e, time, reduced));
+
   const elite = e.elite && !isBoss(e) ? e.elite : null; // B-179: Bosse tragen nie ein Abzeichen
   if (elite) drawEliteRing(ctx, e, enemyFootY(e), f.w * k, time, still, style ? NM_ENEMY_STYLE[style].eye : null);
   if (type === 'bat') drawBatShadow(ctx, e, flip, lift);
@@ -360,6 +365,7 @@ export function drawEnemy(ctx, e, time, path, reduced = false, bossBar = false, 
   const rise = Math.max(0, lift) * k + (stretch - 1) * (f.h - f.box[1]) * k + (f.cloak ? necroGlowOverflow(f) * k : 0);
   if (!(bossBar && isBoss(e))) drawHpBar(ctx, e, f, k, rise);
   drawTraitMarks(ctx, e, hpBarAt(e, f, k, rise), time); // B-393
+  if (stumbling) drawStumbleStars(ctx, e, hpBarAt(e, f, k, rise), time, reduced, traitMarks(e, time).length > 0); // B-399
   if (doses > 0) { // B-257: Tropfen rechts neben dem Lebensbalken, Blasen steigen vom Bauch
     const [bx, by, bw] = hpBarAt(e, f, k, rise);
     drawPoisonDrops(ctx, bx + bw + POISON_FX.dropGap, by + HP.h * U, Math.floor(e.poisonStacks)); // alle Dosen, Ring und Blasen bleiben bei 3

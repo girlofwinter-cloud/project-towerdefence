@@ -3,59 +3,15 @@
 // rastert painted-pirates.js). Nur Zeichnen, keine Spiel-Logik: der Wind wird aus state.wind nur gelesen.
 // Alles liegt unter Türmen und Gegnern. Koordinaten: Rahmen-px; ctx steht beim Aufruf im Feld (0,0 = Feldecke).
 // t = Uhr in s, das Drehen läuft in Spielzeit (state.time).
-import { FRAME_MARGIN, VIEW_WIDTH, WIND, WIND_MOTION as M, mulberry32 } from './config.js';
-import { parseFigure, drawElements, boxOf, withAlpha } from './svg-figure.js';
+import { FRAME_MARGIN, WIND, WIND_MOTION as M, mulberry32 } from './config.js';
+import { withAlpha } from './svg-figure.js';
+import { figureSet, shownIn, TWO_PI, lerp, clamp01, wrap, swing01, track } from './figure-sprites.js';
 import { windAnnounced, windLeft } from './game.js';
 import { WIND_FIGURES, WIND_POSITIONS as POS } from './scenes/windkreis-scene.js';
 
-const TWO_PI = 2 * Math.PI;
-const lerp = (a, b, k) => a + (b - a) * k;
-const clamp01 = (v) => Math.max(0, Math.min(1, v));
-const wrap = (v, n) => ((v % n) + n) % n;
-const swing01 = (t, period) => (1 - Math.cos((TWO_PI * t) / period)) / 2; // 0 -> 1 -> 0 je Periode
-// Stützstellen [[u, Wert], ...] linear verbunden (u 0..1)
-const track = (u, keys) => {
-  let i = 1;
-  while (i < keys.length - 1 && keys[i][0] < u) i++;
-  const [a, va] = keys[i - 1], [b, vb] = keys[i];
-  return lerp(va, vb, clamp01((u - a) / (b - a)));
-};
-
 // ---------- Figuren ----------
-let parsed = null;
-export function windFigures() {
-  return (parsed ??= Object.fromEntries(Object.entries(WIND_FIGURES).map(([name, svg]) => {
-    const els = parseFigure(svg).all;
-    const [x0, y0, x1, y1] = boxOf(els);
-    return [name, { els, box: [Math.floor(x0) - 2, Math.floor(y0) - 2, Math.ceil(x1 - x0) + 4, Math.ceil(y1 - y0) + 4] }];
-  })));
-}
-
-// Jede Figur einmal in Bildschirmauflösung vorrendern und je Frame nur noch als Bild legen. res = Geräte-px je
-// Canvas-Einheit (Stufen), ohne document (Node) wird direkt gezeichnet.
-const sprites = new Map(); // name -> { canvas, res }
-let res = 1;
-function setResolution(ctx) {
-  const m = ctx.getTransform?.();
-  const k = m ? Math.hypot(m.a, m.b) : 1;
-  res = Math.min(M.sprite.max, Math.max(1, Math.ceil(k / M.sprite.step) * M.sprite.step));
-}
-function spriteOf(name) {
-  if (typeof document === 'undefined') return null;
-  let sp = sprites.get(name);
-  if (!sp || sp.res !== res) {
-    const { els, box: [x, y, w, h] } = windFigures()[name];
-    const canvas = document.createElement('canvas');
-    canvas.width = Math.ceil(w * res);
-    canvas.height = Math.ceil(h * res);
-    const c = canvas.getContext('2d');
-    c.scale(res, res);
-    c.translate(-x, -y);
-    drawElements(c, els);
-    sprites.set(name, (sp = { canvas, res }));
-  }
-  return sp;
-}
+const set = figureSet(WIND_FIGURES, M.sprite);
+export const windFigures = set.figures;
 
 // ---------- Windschleier (reine Funktion, aus quelle/schleier.mjs; Punktlisten statt Pfadtext) ----------
 // Fließendes Band entlang der Punkte P (Bogenlängen L): d = Lage des Kopfs, Schweif hinten dünn, vorn dicht.
@@ -353,19 +309,7 @@ function windLeaves() {
 function draw(ctx, part, shown) {
   if (part[0] === 'fig') {
     const [, name, x, y, o] = part;
-    const { s = 1, sx = s, sy = s, rot = 0, alpha = 1 } = o;
-    const figure = windFigures()[name];
-    const reach = Math.max(Math.abs(figure.box[0]), Math.abs(figure.box[0] + figure.box[2])) * Math.abs(sx); // ragt die Figur aus dem Canvas?
-    if (!(alpha > 0) || !shown(x, reach)) return;
-    ctx.save();
-    ctx.translate(x, y);
-    if (rot) ctx.rotate(rot);
-    if (sx !== 1 || sy !== 1) ctx.scale(sx, sy);
-    if (alpha < 1) ctx.globalAlpha *= alpha;
-    const sp = spriteOf(name);
-    if (sp) ctx.drawImage(sp.canvas, figure.box[0], figure.box[1], sp.canvas.width / sp.res, sp.canvas.height / sp.res);
-    else drawElements(ctx, figure.els);
-    ctx.restore();
+    set.draw(ctx, name, x, y, o, shown);
   } else if (part[0] === 'veil') {
     const o = part[1];
     if (!shown(450, o.points ? 450 : 0)) return; // Wind läuft nur im Feld, nur Anemors Atem reicht an den Rand
@@ -394,8 +338,8 @@ function draw(ctx, part, shown) {
 }
 
 function paint(ctx, parts, side = false) {
-  setResolution(ctx);
-  const shown = side ? (x, r) => x - r < 0 || x + r > VIEW_WIDTH : () => true;
+  set.setResolution(ctx);
+  const shown = shownIn(side);
   ctx.save();
   ctx.translate(-FRAME_MARGIN, -FRAME_MARGIN);
   for (const part of parts) draw(ctx, part, shown);

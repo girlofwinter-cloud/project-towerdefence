@@ -12,6 +12,8 @@ import { ringPunkt } from './ring.mjs';
 import { INK, N, LICHT, flat, poly, wurf, wolke, brocken, zypresse, kraut, saeule, fluegel, funke } from './teile.mjs';
 Object.assign(SC, { shade: '#6b578a', m: '#ead3ae', mL: '#f6e8cd', mD: '#c7ad88', mS: '#a78a86', mLine: '#7a5f66', olive: '#8fa67e', oliveD: '#647d68', oliveL: '#bccb9c', cream: '#f3dcc0', door: '#3f4a5c' });
 const OUT = new URL('../', import.meta.url).pathname;
+// Boden heller und zarter, nah am Flieder der Weltkarte (Korrektur beim Einbau, 25.12.)
+Object.assign(C, { fl: '#c6b7da', flL: '#d8cce8', flLL: '#eee8f6', flD: '#a895c5', flDD: '#8d7aae', rose: '#dfaecb', roseL: '#efccde' });
 const s = new S(); const R = rng(2027);
 const PD = pathData();
 const OB = HIN.flatMap((h) => h.kacheln);
@@ -78,7 +80,7 @@ function teil(rad, a0, a1, tief, op) {
   const n = Math.max(8, Math.round((a1 - a0) * rad / 950)), aussen = [], innen = [];
   for (let i = 0; i <= n; i++) { const a = a0 + (a1 - a0) * i / n, k = Math.sin(Math.PI * i / n) ** 0.55; const z = rr(R, -4.5, 4.5) * Math.min(1, k * 1.6); aussen.push(ringPunkt(a, rad + z)); innen.push(ringPunkt(a, rad + z + tief * k * rr(R, 0.6, 1.25))); }
   const d = 'M' + aussen.map((p) => `${f1(p[0])} ${f1(p[1])}`).join('L') + 'L' + innen.slice().reverse().map((p) => `${f1(p[0])} ${f1(p[1])}`).join('L') + 'Z';
-  flat(s, d, '#7d65a0', 0.55 * op);
+  flat(s, d, '#907ab2', 0.55 * op);
   s.line('M' + innen.map((p) => `${f1(p[0])} ${f1(p[1])}`).join('L'), C.flX, 1.4, { op: 0.5 * op });
   s.line('M' + aussen.map((p) => `${f1(p[0])} ${f1(p[1])}`).join('L'), '#f4e8fa', 2.6, { op: 0.85 * op });
   s.line('M' + aussen.slice(1, -1).map((p) => `${f1(p[0] + 2)} ${f1(p[1])}`).join('L'), '#ffd98a', 1.4, { op: 0.9 * op });
@@ -260,7 +262,7 @@ for (const [x, y, k] of [[52, 452, 1.2], [92, 450, 0.9], [134, 450, 1.2]]) kraut
 const TH = new S();
 TH.path('M-38 6V-84Q-36 -118 0 -120Q36 -118 38 -84V6Z', C.cr, { sw: 3.4 });
 TH.path('M-27 4V-80Q-25 -106 0 -107Q25 -106 27 -80V4Z', C.crD, { sw: 2.6 });
-TH.line('M-33 -84Q-30 -112 -2 -115', C.crL, 3.4); TH.circ(0, -82, 12, C.pet, { stroke: INK, sw: 2.4 }); TH.circ(0, -82, 9, null, { stroke: C.gold, sw: 2 }); TH.line('M-4 -76V-88L4 -84L-3 -80M0 -82L4 -76', C.glutL, 2.2);
+TH.line('M-33 -84Q-30 -112 -2 -115', C.crL, 3.4); TH.circ(0, -82, 12, C.pet, { stroke: INK, sw: 2.4 }); TH.circ(0, -82, 9, null, { stroke: C.gold, sw: 2 }); TH.line('M-3.6 -85.6L3.6 -78.4M3.6 -85.6L-3.6 -78.4M0 -88V-76', C.glutL, 2.2); // Sternrune (karawanenrast/quelle/objekte.mjs), kein Buchstabe
 TH.path('M-46 4H46L49 22H-49Z', C.cr, { sw: 3 }); TH.path('M-45 22H45V42H-45Z', C.crD, { sw: 2.8 }); TH.line('M-42 8H42', C.crL, 3);
 for (const k of [-1, 1]) { TH.path(`M${k * 39} -28H${k * 55}L${k * 57} 40H${k * 41}Z`, C.cr, { sw: 3 }); TH.path(`M${k * 34} -38Q${k * 47} -46 ${k * 62} -38L${k * 59} -26H${k * 37}Z`, C.gold, { sw: 2.4 }); TH.line(`M${k * 48} -18V30`, C.crD, 2.6); }
 TH.line('M-10 24l-6 10l5 8M22 -40l8 14l-4 12', C.crS, 1.8);
