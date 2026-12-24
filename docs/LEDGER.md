@@ -2215,3 +2215,8 @@ npm test 1387 grün, e2e nicht gelaufen. Offen: Spieltest, Tokens `giants-*` in 
 - Karawanenrast, Straße der Riesen, Versunkene Hallen: neue Tafeln mit Hermion, Pyrrheus, Brontar, Chionea, Anemor (Mensch); vier Porträts als webp.
 - Story je Zeitpunkt jetzt auch als Tafelliste (storyTiles). Tests an die neue Form angepasst; erster Sprecher bei Riesen/Hallen ist nun Brontar/Chionea, keine Prüfung entfernt.
 - Offen: Texte für Runenhain, Orakel, Götterberg samt Götterlicht im Brief akt-3-story.md, Einbau mit den Karten.
+
+## 2026-12-24 · Story · Akt I und II verständlich neu getextet (orchestrator)
+- Mensch: Story unverständlich. Akt I neu (Nekromantin führt die Horde, sprengt das Siegel mit dem Zwergenpulver), Karawanenführerin und unklare Tafeln in Akt II neu.
+- Unabhängiger Leser (Akt I teilweise bis ja, Akt II teilweise); seine Hauptpunkte eingearbeitet. Nur Texte, keine Logik.
+- npm test 1406 grün, e2e akt2-story/screens/voyage 36 grün. PR mergt der Mensch.
