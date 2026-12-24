@@ -76,7 +76,7 @@ test('B-381b alles geschafft: "Karte wählen", auch bei alten Ständen mit wenig
 });
 
 const completed = {
-  maps: Object.fromEntries([...route, 'caravan', 'giants', 'hallen'].map((id) => [id, { bestWave: MAX_WAVES, stars: 3 }])), // B-387: auch die Orte der Alten Welt sind gewonnen, sonst führt Weiterspielen dorthin
+  maps: Object.fromEntries([...route, 'caravan', 'giants', 'hallen', 'windkreis'].map((id) => [id, { bestWave: MAX_WAVES, stars: 3 }])), // B-387: auch die Orte der Alten Welt sind gewonnen, sonst führt Weiterspielen dorthin
   nightmare: Object.fromEntries(nightmareRoute().map(({ map }) => [map, { bestWave: MAX_WAVES, won: true, badge: BADGE_TIERS.length }])),
   actTwoSeen: true,
   tutorialDone: true,

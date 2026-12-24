@@ -1,10 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { MAPS, DRAFT_MAPS, WIND, COLS, ROWS, TILE, START_GOLD, waveFor } from '../src/config.js';
+import { MAPS, WIND, COLS, ROWS, TILE, START_GOLD, waveFor } from '../src/config.js';
 import { createGame, canBuild, spawnEnemy, startWave, update, flipWind, windLeft, windAnnounced, planLanes, enemyPath } from '../src/game.js';
 import { pointAt, pathTiles, distanceAt } from '../src/path.js';
 
-Object.assign(MAPS, DRAFT_MAPS); // wie die Testseite
 const game = () => createGame({ mapId: 'windkreis', seed: 1 });
 const mid = (n) => (n + 0.5) * TILE;
 const at = (path, c, r) => distanceAt(path, mid(c), mid(r));
@@ -19,7 +18,7 @@ function put(s, dist, speed = 0) {
 }
 const has = (s, e, c, r) => at(enemyPath(s, e), c, r) !== null;
 
-test('Windkreis: nur Testseite, ein Eingang, gleich lange und spiegelgleiche Wege', () => {
+test('Windkreis: ein Eingang, gleich lange und spiegelgleiche Wege', () => {
   const s = game(), def = MAPS.windkreis;
   assert.equal(s.gold, START_GOLD);
   assert.equal(def.world, 'alte-welt');

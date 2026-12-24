@@ -38,7 +38,7 @@ Je Zeile eine Tafel, höchstens 200 Zeichen.
 | Versunkene Hallen | nachher | Alva (staunend) | Ich habe doch hingesehen! Im Spiegelbild stehen sechs Throne, oben nur fünf. Chionea, wer saß auf dem sechsten? |
 | Versunkene Hallen | nachher | Chionea (ruhig) | Jemand, vor dem ich eigenhändig den Riegel vorgeschoben habe. Frag nie wieder. |
 | Versunkene Hallen | nachher | Hermion (froh) | Ich habe geschworen zu schweigen. Aber seine Briefe habe ich alle aufgehoben. Tausend Jahre lang, und keinen hat jemand geöffnet. |
-| Runenhain | vorher | Anemor (froh) | Da bist du ja! Meine Harpyien sind frech und fliegen über alles hinweg. Verlier nicht, ich habe mit Pyrrheus um meine Sandalen gewettet! |
+| Runenhain | vorher | Anemor (froh) | Da bist du ja! Meine Harpyien sind frech, und den Wind drehe ich, wie es mir gefällt. Verlier nicht, ich habe mit Pyrrheus um meine Sandalen gewettet! |
 | Runenhain | nachher | Anemor (froh) | Gewonnen! Orogas wird Augen machen, wenn du am Tor stehst. Oh, das sollte ich nicht sagen. |
 | Runenhain | nachher | Brontar (ernst) | Anemor! |
 | Runenhain | nachher | Alva (besorgt) | Ich am Tor? Gegen Orogas? Sie prüfen uns gar nicht, sie suchen einen Wächter. |
