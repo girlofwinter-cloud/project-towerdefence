@@ -3283,6 +3283,9 @@ export const RANGE_STYLE = {
 
 // B-334 Abdeckungs-Vorschau: Wegkacheln in Reichweite beim Bauen golden, kleine Plakette mit der Zahl (reine Optik).
 // Farben aus den Tokens gold (#f2c14e), gold-light (#ffe27a), ink (#2b1a10).
+// Bauplatz-Marken (nur Karten mit buildMarks): dezente Rahmen auf freien Kacheln, zwischen den Wellen und beim Bauen
+export const BUILD_MARKS = { fill: 'rgba(255,255,255,0.3)', line: 'rgba(43,26,16,0.35)', lineWidth: 1.5, inset: 7, radius: 9 };
+
 export const COVERAGE_PREVIEW = {
   tileFill: 'rgba(242,193,78,0.5)',    // gold
   tileLine: '#ffe27a',                 // gold-light
