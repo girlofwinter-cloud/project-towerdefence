@@ -48,10 +48,6 @@ export function runentoreParts(view, t, { reduced = false, compact = false } = {
   const turned = mode === 'turned' || mode === 'round';
   const M = MOTION;
 
-  POS.schleier.forEach(([x, y, s], i) => {
-    const k = reduced ? 0.5 : swing01(tt + i * 2.3, M.veil.period);
-    fig('schleier', x + M.veil.way * (k - 0.5), y, { s, alpha: reduced ? 1 : lerp(M.veil.alpha[0], M.veil.alpha[1], k) });
-  });
   POS.wolken.forEach(([x, y, s, name], i) => {
     const k = reduced ? 0.5 : swing01(tt + i * 7.7, M.cloud.period);
     fig(name, x + M.cloud.way * (k - 0.5), y, { s });

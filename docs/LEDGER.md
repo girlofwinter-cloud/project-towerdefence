@@ -2308,3 +2308,6 @@ Exporte unter `docs/design/export/`, Akteure über `src/actors.js` (`marked`, 1,
 
 ### 2026-12-25 · akt3-karten-bau: Mondspiegel ohne Nebel (Teststand)
 - Wolken, gemalte und ziehende Nebelschwaden entfernt; schwarzer Schattennebel an verschleierten Gegnern bleibt.
+
+### 2026-12-25 · akt3-karten-bau: Runentore klarer (Teststand)
+- Nebelschleier und Wetterwolken entfernt; Himmelswolken am Rand und Regenschauer bleiben.
