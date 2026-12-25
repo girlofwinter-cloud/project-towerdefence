@@ -1,7 +1,7 @@
 // Spiel-Logik: kompletter Zustand + update(). Kein DOM, kein Canvas -> in Node testbar.
 import {
   TILE, COLS, ROWS, START_GOLD, START_LIVES, maxWavesFor, SELL_RATIO, MAX_LEVEL, MAX_SUBSTEP, TARGET_MODES,
-  MAPS, BOWL, KNOCK, WIND, DEFAULT_MAP_ID, LANE_ASYNC, BOAT_CANNON_BONUS, TOWER_TYPES, ABILITIES, WIDTH, HEIGHT, ENEMY_TYPES, LAVA, FX_STYLE, AUTO_WAVE_DELAY, earlyStartBonus, PLAIN_BOSS_WAVES, FORMATION, TUTORIAL, waveFor, hordeSupply, waveBonus, hpScale, nightmareHpFactor, lightHpFactor, meteorDamage, isBoss, CURSES, CASTER_BOSSES,
+  MAPS, BOWL, KNOCK, WIND, DEFAULT_MAP_ID, LANE_ASYNC, BOAT_CANNON_BONUS, TOWER_TYPES, ABILITIES, WIDTH, HEIGHT, ENEMY_TYPES, POISON_HEAL_FACTOR, LAVA, FX_STYLE, AUTO_WAVE_DELAY, earlyStartBonus, PLAIN_BOSS_WAVES, FORMATION, TUTORIAL, waveFor, hordeSupply, waveBonus, hpScale, nightmareHpFactor, lightHpFactor, meteorDamage, isBoss, CURSES, CASTER_BOSSES,
 } from './config.js';
 import { buildPath, pointAt, pathTiles, distanceAt, visiblePathTiles, tunnelSpans } from './path.js';
 import { moduleOf } from './maps/index.js';
@@ -1247,7 +1247,7 @@ function netStep(state) {
 // Heilimpuls: Nur alle healInterval Sekunden (state.time), nicht jedes Frame.
 // Jeder lebende Healer heilt alle verletzten Gegner im Umkreis healRadius (Kacheln),
 // aber nie sich selbst und nie über maxHp. Pro Impuls und Ziel gibt es höchstens EINE
-// Heilung (healTick-Marke), auch wenn mehrere Healer in Reichweite sind: Heiler stapeln nicht.
+// Heilung (healTick-Marke), auch wenn mehrere Healer in Reichweite sind: jeder Heiler zählt voll (Mensch 25.12.).
 // Die Radiusprüfung ist O(n²) pro Impuls, läuft aber ohne Allokationen.
 function healStep(state) {
   if (state.time < state.healAt) return;
@@ -1261,14 +1261,15 @@ function healStep(state) {
     if (!def || !def.healRadius || h.hp <= 0) continue;
     const reach = def.healRadius * TILE;
     for (const e of list) {
-      if (e === h || e.plain || e.hp <= 0 || e.hp >= e.maxHp || e.healTick === tick) continue;
+      if (e === h || e.plain || e.hp <= 0 || e.hp >= e.maxHp) continue;
       if (Math.hypot(e.x - h.x, e.y - h.y) > reach) continue;
-      e.healTick = tick;
-      if (isPoisoned(state, e)) { // B-257: vergiftet, keine Heilung (Ereignis höchstens einmal je Impuls)
-        state.effects.push({ kind: 'healBlocked', x: e.x, y: e.y, enemyId: e.id, ttl: 0.6, max: 0.6 });
-        continue;
+      let amount = e.maxHp * def.healPerSec * def.healInterval;
+      if (isPoisoned(state, e)) { // Gift bremst die Heilung (Ereignis höchstens einmal je Gegner und Impuls)
+        amount *= POISON_HEAL_FACTOR;
+        if (e.healTick !== tick) state.effects.push({ kind: 'healBlocked', x: e.x, y: e.y, enemyId: e.id, ttl: 0.6, max: 0.6 });
+        e.healTick = tick;
       }
-      e.hp = Math.min(e.maxHp, e.hp + e.maxHp * def.healPerSec * def.healInterval);
+      e.hp = Math.min(e.maxHp, e.hp + amount);
     }
   }
 }
@@ -1390,10 +1391,16 @@ function wardStep(state) {
     const def = ENEMY_TYPES[m.type];
     if (!def || !def.wardRadius || m.hp <= 0) continue;
     const reach = def.wardRadius * TILE;
+    const targets = []; // nur fürs Bild: wer den Zauber bekommt
     for (const e of list) {
       if (e === m || e.plain || e.hp <= 0) continue;
       if (Math.hypot(e.x - m.x, e.y - m.y) > reach) continue;
       e.ward = Math.max(e.ward || 0, def.wardShare * e.maxHp);
+      targets.push({ id: e.id, x: e.x, y: e.y });
+    }
+    if (targets.length) {
+      const { life } = ENEMY_STYLE.mage.cast;
+      state.effects.push({ kind: 'wardCast', enemyId: m.id, x: m.x, y: m.y, r: reach, targets, ttl: life, max: life });
     }
   }
 }

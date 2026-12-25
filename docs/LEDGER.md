@@ -2350,3 +2350,12 @@ Nur Testserver, Hörprobe durch den Menschen offen.
 ### 2026-12-25 · runentore-linke-insel: Westterrasse kleiner, Mitte freier
 - Mensch: nicht alles auf die erste Insel. Designer zeichnet Westterrasse neu (Buchtküste, Quellbecken, Hainbaum), Mitte freier; Bauplätze 28/71/33 (gesamt 132, Ostterrasse wie vorher).
 - npm test grün (1507); Spieltest und Merge durch den Menschen offen.
+
+### 25.12. – Gegner zäher (agent/gegner-zaeher)
+- Leben: Schamane 40 → 70, Magier 55 → 90, Harpyie 45 → 70; Sonderwelle Lazarettschiffe etwas weniger Goblins (Schwerpunkt-Test).
+- Wirkung auf Wellen: Anzahl Schamanen/Magier fast gleich, Harpyien rund 13 % weniger. npm test grün; Spieltest offen.
+- Nachtrag (Mensch 25.12.): Gift halbiert die Heilung der Schamanen statt sie zu stoppen, jeder Schamane in Reichweite zählt voll; Magier nie unter den ersten 4 eines Trupps. Zwei Heil-Tests auf die neue Regel umgestellt, Test für Magier ergänzt. Offen: Spezialeffekt Magier.
+- Nachtrag: Magier-Zauber sichtbar (Runenkreis, Lichtfäden, nur Optik; `src/render-wardcast.js`).
+
+### 25.12. – Magier-Schild stärker (agent/magier-schild)
+- Schild 5 % → 15 % der max. HP, Umkreis 1,5 → 2,5 Kacheln, Blase kräftiger mit dunkler Kante. npm test grün; Spieltest offen.
