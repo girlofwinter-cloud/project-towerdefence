@@ -239,8 +239,7 @@ export const WORLD_STORY_ACT2 = {
       { speaker: 'alva', text: 'Du hast mich gefunden! Mit allen acht Splittern kann mein Licht das Siegel heilen. Schau, die Nacht ist vorbei, und die Sonne geht auf.' },
       { speaker: 'glimmer', mood: 'schlaefrig', text: 'Mmh … danke, mein Freund, das war ein böser Traum. Der Fluch ist weg, nur ein kleiner Riss ist im Siegel geblieben. Hörst du das Klopfen auch, Alva?' },
       { speaker: 'bauer', mood: 'froh', text: 'Alle Gefangenen sind frei! Der Zwerg tanzt, der Oger isst, und Alva lacht. Komm zum Fest, dein Platz ist frei.' },
-      { speaker: 'karawane', mood: 'ernst', text: 'Darf ich auch kommen, nach allem, was ich getan habe? Mein Bruder schläft jetzt in Frieden.' },
-      { speaker: 'alva', text: 'Natürlich darfst du, du hast uns am Ende geholfen. Mal uns eine neue Fahne, diesmal ohne Krähe. Und dann setz dich zu uns!' },
+      { speaker: 'alva', text: 'Schau, wer da ganz allein steht: die Karawanenführerin. Am Ende hat sie uns geholfen. Komm, mal uns eine neue Fahne, diesmal ohne Krähe!' },
     ],
   },
 };

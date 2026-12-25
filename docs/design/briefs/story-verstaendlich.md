@@ -75,8 +75,7 @@ Ersetzt nach der Freigabe die Texte in [story-stimmen.md](story-stimmen.md) und 
 | Vulkan | nachher | Alva | Du hast mich gefunden! Mit allen acht Splittern kann mein Licht das Siegel heilen. Schau, die Nacht ist vorbei, und die Sonne geht auf. |
 | Vulkan | nachher | Glimmer | Mmh … danke, mein Freund, das war ein böser Traum. Der Fluch ist weg, nur ein kleiner Riss ist im Siegel geblieben. Hörst du das Klopfen auch, Alva? |
 | Vulkan | nachher | Bauer | Alle Gefangenen sind frei! Der Zwerg tanzt, der Oger isst, und Alva lacht. Komm zum Fest, dein Platz ist frei. |
-| Vulkan | nachher | Karawanenführerin | Darf ich auch kommen, nach allem, was ich getan habe? Mein Bruder schläft jetzt in Frieden. |
-| Vulkan | nachher | Alva | Natürlich darfst du, du hast uns am Ende geholfen. Mal uns eine neue Fahne, diesmal ohne Krähe. Und dann setz dich zu uns! |
+| Vulkan | nachher | Alva | Schau, wer da ganz allein steht: die Karawanenführerin. Am Ende hat sie uns geholfen. Komm, mal uns eine neue Fahne, diesmal ohne Krähe! |
 
 ## Nicht dazu
 Splitter-Zähler auf der Weltkarte, neue Bilder, Änderungen an Karten oder Kämpfen.
