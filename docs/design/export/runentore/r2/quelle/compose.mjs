@@ -1,6 +1,7 @@
 import { SCENE, TORE, torFuss, SCH } from './scene.mjs';
 import { FIG, STEINE } from './figs.mjs';
 import { distToWeg } from './weg.mjs';
+import { ATEM } from './riese.mjs';
 import { rng, rr, tc, taper } from './lib.mjs';
 export const at = (n, x, y, sc = 1, op = 1, extra = '') => `<g transform="translate(${x} ${y})${sc !== 1 ? ` scale(${sc})` : ''}"${op < 1 ? ` opacity="${op}"` : ''}${extra}>${FIG[n]}</g>`;
 const torPos = Object.fromEntries(TORE.map((t) => { const [x, y] = tc(...t.t); return [t.id, [x, y]]; }));
@@ -19,16 +20,17 @@ export const glitzer = (() => { const q = rng(515), out = [];
   const add = (x, y, n, k, frei = 22) => { if (distToWeg(x, y) < frei) return; out.push([Math.round(x), Math.round(y), n, Math.round(k * 100) / 100]); };
   for (const [a0, a1, n] of [[3.25, 4.0, 7], [5.3, 5.9, 5], [1.0, 1.5, 5], [2.3, 2.75, 4]]) for (let i = 0; i < n; i++) { const a = a0 + (a1 - a0) * (i + q() * .6) / n, k = .35 + .7 * Math.sin(Math.PI * (i + .5) / n); add(SCH.x + Math.cos(a) * SCH.rx * .92 + rr(q, -8, 8), SCH.y + Math.sin(a) * SCH.ry * .92 + rr(q, -8, 8), i % 3 ? 'glanz' : 'glanz-gold', k); }
   for (const s of STEINE) for (const [dx, dy, k] of [[-.65, -.72, .95], [.7, -.3, .6], [-.5, -.08, .5]]) add(s.x + dx * s.w + rr(q, -4, 4), s.y + dy * s.h + rr(q, -5, 5), k > .7 ? 'glanz-gold' : 'tau', k, 0);
-  for (const [cx, cy] of [[46, 80], [30, 320], [724, 400], [876, 190], [870, 540]]) for (let i = 0; i < 4; i++) add(cx + rr(q, -26, 26), cy + rr(q, -30, 30), 'tau', rr(q, .8, 1.3), 0);
+  for (const [cx, cy] of [[46, 80], [30, 320], [724, 400], [884, 356], [870, 540]]) for (let i = 0; i < 4; i++) add(cx + rr(q, -26, 26), cy + rr(q, -30, 30), 'tau', rr(q, .8, 1.3), 0);
   return out; })();
 export const P = {
+  atem: ATEM,
   steine: STEINE.map((s, i) => ({ id: s.id, x: s.x, y: s.y, phase: +(i * .83 % 6).toFixed(2) })),
   tore: TORE.map((t) => ({ id: t.id, x: torPos[t.id][0], y: torPos[t.id][1] })),
   tippTor: 'b-ein', tippflaeche: [torPos['b-ein'][0] - 38, torPos['b-ein'][1] - 58, 76, 112],
   bahnen: BAHNEN,
-  wolken: [[-230, 250, 1, 'wolke'], [-160, 640, 1.2, 'wolke'], [1010, 110, .8, 'wolke'], [1060, 590, 1.1, 'wolke'], [312, 640, .8, 'wolke-klein'], [630, 650, .9, 'wolke-klein']],
-  schleier: [[312, 118, .72], [312, 338, .6], [630, 178, .66], [630, 512, .7], [150, 640, 1.3], [700, 646, 1.2], [-180, 450, 1.1], [960, 240, 1]],
-  voegel: [[-120, 190], [-96, 206], [990, 150]],
+  wolken: [[-230, 250, 1, 'wolke'], [-160, 640, 1.2, 'wolke'], [1150, 70, .7, 'wolke'], [1060, 590, 1.1, 'wolke'], [312, 640, .8, 'wolke-klein'], [630, 650, .9, 'wolke-klein']],
+  schleier: [[312, 118, .72], [312, 338, .6], [630, 178, .66], [630, 512, .7], [150, 640, 1.3], [700, 646, 1.2], [-180, 450, 1.1], [1090, 300, 1]],
+  voegel: [[-120, 190], [-96, 206], [1120, 170]],
   glitzer,
 };
 export function compose({ tor = 'laedt', ladung = 5, enemies = '', towers = '', extra = '' } = {}) {
@@ -47,6 +49,7 @@ export function compose({ tor = 'laedt', ladung = 5, enemies = '', towers = '', 
   // Sprungbahnen: Lichtband mit wandernden Funken
   o += band('a', '#3fe0d0') + punkte('a', 9, 'punkt', true);
   if (!um) o += band('b', '#3fe0d0') + punkte('b', 13, 'punkt', tor === 'geladen'); else o += '<g opacity=".3">' + punkte('b', 9, 'punkt', false) + '</g>' + band('um', '#ffbf4d', tor === 'runde' ? 1.8 : 1.1) + punkte('um', tor === 'runde' ? 22 : 13, 'punkt-gold', true);
+  o += at('atem', ...P.atem, .9);
   for (const [x, y] of P.voegel) o += at('vogel', x, y);
   for (const [x, y, n, k] of P.glitzer) o += at(n, x, y, k);
   o += enemies + towers + extra;

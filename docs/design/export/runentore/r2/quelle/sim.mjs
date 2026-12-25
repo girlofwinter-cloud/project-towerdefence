@@ -10,7 +10,7 @@ const c = new C({});
 const bild = async (p, name) => { const v = c.renderVals(); let h = body; let prev; do { prev = h; h = h.replace(/<sc-if value="\{\{ (\w+) \}\}"[^>]*>((?:(?!<sc-if)[\s\S])*?)<\/sc-if>/g, (m, k, x) => v[k] ? x : ''); } while (h !== prev);
   const miss = []; h = h.replace(/\{\{ (\w+) \}\}/g, (m, k) => { if (!(k in v)) miss.push(k); return typeof v[k] === 'function' ? '' : v[k]; });
   if (miss.length) console.log('fehlt', [...new Set(miss)].join(' '));
-  h = h.replace(/\/_blob\/0b455\w+/g, '../runentore-scene.svg').replace(/\/_blob\/3511d\w+/g, '../quelle/tuerme-ebene.png');
+  h = h.replace(/\/_blob\/6a399\w+/g, '../runentore-scene.svg').replace(/\/_blob\/3511d\w+/g, '../quelle/tuerme-ebene.png');
   fs.writeFileSync(D + 'shots/sim.html', `<!doctype html><meta charset="utf-8"><style>${style}</style>${h}`); await p.goto('file://' + D + 'shots/sim.html'); await p.waitForTimeout(900); await p.screenshot({ path: D + `shots/${name}.png` }); };
 const lauf = (s) => { for (let i = 0; i < s * 20; i++) c.takt(.05); };
 const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1580, height: 760 } }); p.on('pageerror', (e) => console.log('ERR', e.message));

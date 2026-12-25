@@ -53,3 +53,5 @@ FIG.schleier = make((s) => { for (const [x, y, rx, ry] of [[-44, 3, 34, 8], [-12
 FIG.vogel = make((s) => s.l('M-9 1Q-5 -5 0 0Q5 -5 9 1', C.ink, 2.2));
 FIG.blatt = make((s) => { s.p('M-5 0Q0 -4 6 0Q0 4 -5 0Z', '#c3cf7a', 1); });
 FIG.runenschein = make((s) => { for (const [r, o] of [[30, .1], [20, .13], [11, .18]]) s.e(0, 0, r, r * 1.15, '#fff6a1', 0, { op: o }); });
+// Atem des schlafenden Orogas: drei kleine Dunstballen vor Nase und Mund
+FIG.atem = make((s) => { for (const [x, y, r] of [[0, 0, 13], [13, -11, 9], [22, -22, 6]]) for (let i = 0; i < 3; i++) s.e(x, y, r * (1 - i * .24) * 1.25, r * (1 - i * .24), '#fdfaec', 0, { op: .26 }); });

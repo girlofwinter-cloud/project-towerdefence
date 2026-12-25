@@ -76,7 +76,20 @@
   "hubPx": 12
  },
  "riese": {
-  "art": "optional: Bergform hebt sich um 2 px, Periode 7 s; in dieser Flaeche nicht bewegt (Teil der Szene)"
+  "art": "Kopf steht (Teil der Szene); Atem: figures/atem.svg an positions.atem hebt und senkt sich",
+  "periodeS": 6.5,
+  "wegPx": [
+   10,
+   -8
+  ],
+  "skala": [
+   0.55,
+   1.15
+  ],
+  "deckkraft": [
+   0.15,
+   1
+  ]
  },
  "reducedMotion": "alles steht; Torzustand bleibt durch Farbe, Ring, Ladesteinchen und Bahn lesbar"
 }

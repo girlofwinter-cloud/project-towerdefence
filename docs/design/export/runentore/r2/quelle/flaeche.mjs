@@ -5,7 +5,7 @@ import { D, BAHNEN, P } from './compose.mjs';
 import { taper, f, rng, rr } from './lib.mjs';
 const M = JSON.parse(fs.readFileSync(D + 'runentore-motion.json')), Q = JSON.parse(fs.readFileSync(D + 'runentore-positions.json'));
 const OUT = D + 'flaeche/project/'; fs.mkdirSync(OUT, { recursive: true });
-const SZENE = '/_blob/0b455e55b8711ceb15ee2dcf54a86acf', TUERME = '/_blob/3511da10f9033f3b1b047dd15adef4cf';
+const SZENE = '/_blob/6a39936400fbe76e342e494bf0a9d0ad', TUERME = '/_blob/3511da10f9033f3b1b047dd15adef4cf';
 const at = (n, x, y, sc = 1) => `<g transform="translate(${x} ${y})${sc !== 1 ? ` scale(${sc})` : ''}">${FIG[n]}</g>`;
 const iff = (v, body, ph = false) => `<sc-if value="{{ ${v} }}" hint-placeholder-val="{{ ${ph} }}">${body}</sc-if>`;
 const an = (cls, d, body) => `<g class="${cls}" style="animation-delay:-${f(d)}s">${body}</g>`;
@@ -33,6 +33,7 @@ for (const t of [...Q.tore].sort((a, b) => a.y - b.y)) {
   else o += film(t, 'film') + wirbel(t, 'dreh', 'wirbel', 1, .9);
   o += at(`tor-${t.id}-vorn`, t.x, t.y);
 }
+o += `<g transform="translate(${Q.atem})">${an('odem', 0, FIG.atem)}</g>`;
 Q.voegel.forEach(([x, y], i) => o += `<g transform="translate(${x} ${y})">${an('vogel', i * .4, FIG.vogel)}</g>`);
 Q.glitzer.forEach(([x, y, n, k], i) => o += `<g transform="translate(${x} ${y}) scale(${k})">${an('glitz', (i * .61) % M.glitzer.periodeS, FIG[n])}</g>`);
 // Gegner und Sprungfunken
@@ -58,6 +59,7 @@ button{font:600 16px system-ui,sans-serif;min-height:48px;padding:0 20px;border-
 button.still{background:#cfe3da}
 .tor{position:absolute;background:transparent;border:0;padding:0;border-radius:40px}
 .tor:focus-visible,button:focus-visible{outline:4px solid #fff6a1}
+.odem{animation:od ${M.riese.periodeS / 2}s ease-in-out infinite alternate}@keyframes od{from{opacity:${M.riese.deckkraft[0]};transform:scale(${M.riese.skala[0]})}to{opacity:1;transform:translate(${M.riese.wegPx[0]}px,${M.riese.wegPx[1]}px) scale(${M.riese.skala[1]})}}
 @media (prefers-reduced-motion:reduce){*{animation:none !important}}`;
 const img = (src, alt) => `<img src="${src}" alt="${alt}" style="position:absolute;left:0;top:0;width:1580px;height:680px">`;
 const [tx, ty, tw, th] = Q.tippflaeche;

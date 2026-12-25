@@ -14,10 +14,10 @@ export const M = {
   wolken: { periodeS: 46, wegPx: 90 }, schleier: { periodeS: 17, wegPx: 26, deckkraft: [.5, 1] },
   glitzer: { periodeS: 3.4, deckkraft: [.25, 1], skala: [.7, 1.15], versatzS: 'index*0.61 mod 3.4' },
   voegel: { periodeS: 22, wegPx: 160, hubPx: 12 },
-  riese: { art: 'optional: Bergform hebt sich um 2 px, Periode 7 s; in dieser Flaeche nicht bewegt (Teil der Szene)' },
+  riese: { art: 'Kopf steht (Teil der Szene); Atem: figures/atem.svg an positions.atem hebt und senkt sich', periodeS: 6.5, wegPx: [10, -8], skala: [.55, 1.15], deckkraft: [.15, 1] },
   reducedMotion: 'alles steht; Torzustand bleibt durch Farbe, Ring, Ladesteinchen und Bahn lesbar',
 };
 fs.writeFileSync(D + 'runentore-motion.json', JSON.stringify(M, null, 1));
 const thin = (l) => l.filter((_, i) => i % 2 === 0 || i === l.length - 1).map((p) => [Math.round(p[0]), Math.round(p[1])]);
 export const ROUTEN = ROUTES.map(thin);
-fs.writeFileSync(D + 'runentore-positions.json', JSON.stringify({ _info: 'Rahmen-px; Figur = figures/<name>.svg, Ursprung = Anker', steine: P.steine.map((s) => ({ ...s, figur: 'stein-' + s.id })), tore: P.tore.map((t) => ({ ...t, figuren: [`tor-${t.id}-hinten`, 'film', 'wirbel', `tor-${t.id}-vorn`], wirbelDy: -6 })), tippTor: P.tippTor, tippflaeche: P.tippflaeche, bahnen: BAHNEN, wolken: P.wolken, schleier: P.schleier, voegel: P.voegel, glitzer: P.glitzer, wege: ROUTEN }));
+fs.writeFileSync(D + 'runentore-positions.json', JSON.stringify({ _info: 'Rahmen-px; Figur = figures/<name>.svg, Ursprung = Anker', steine: P.steine.map((s) => ({ ...s, figur: 'stein-' + s.id })), tore: P.tore.map((t) => ({ ...t, figuren: [`tor-${t.id}-hinten`, 'film', 'wirbel', `tor-${t.id}-vorn`], wirbelDy: -6 })), tippTor: P.tippTor, tippflaeche: P.tippflaeche, atem: P.atem, bahnen: BAHNEN, wolken: P.wolken, schleier: P.schleier, voegel: P.voegel, glitzer: P.glitzer, wege: ROUTEN }));

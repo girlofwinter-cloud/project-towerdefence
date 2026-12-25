@@ -99,6 +99,7 @@ Je Karte Variante 1, Runde 1, in `docs/design/export/<ordner>/` (Szene, motion, 
 | `orogas-klopft` | Orogas klopft | Götterberg | https://claude.ai/artifact/CGccBvbjRhczYJ3k7P5ZsG | Tor mit fünf Riegeln in sechs Zuständen, Pflasterwellen, Riesentee | 130 |
 | `orogas-klopft/r3` | Orogas klopft, Runde 3 | Götterberg | https://claude.ai/artifact/XbPaaYBpTS8d1r8xabmzUE | nach Weltkarte und [Handschrift](AKT-3-HANDSCHRIFT.md): Lichttor mit Petrolkuppel und Goldflügeln, Fliederfels, Wolken mit Goldsaum, Bodenlichtfächer, Geländestufen, Orogas-Torfigur; wartet auf Abnahme | 145 |
 | `sechster-stuhl` | Der sechste Stuhl | Götterberg | https://claude.ai/artifact/CEraA8FTvvJc9mL7fuBmj9 | Göttertafel, sechs Stühle, Kerzenberg, Sternbilder, Feuerschalen | 133 |
+| `sechster-stuhl/r2` | Der sechste Stuhl, Runde 2 | Götterberg | https://claude.ai/artifact/U33f4LS8zqHqzSFGSZFzHi | nach Weltkarte: Riesentafel auf Sternenspiegel, sechs Götterstühle, Tempel, Feuerschalen, Orogas beim Sieg | 142 |
 
 ## 2l-6. Entwurf "Nach Brontars Gewitter" (aufgehoben für die nächste Karte): `docs/design/export/strasse-der-riesen/v2/`
 Mensch 23.12.: Design für die nächste Akt-III-Karte behalten. Olivenwiese im Abendgold, helles Riesenpflaster, Kopf-Herberge, Statuenfüße, Schild-Becken, Blitz, Helm, Hand; Teile in `v2/quelle/`, Anordnung passt nur zum Weg der Straße der Riesen. Fläche https://claude.ai/artifact/U1gjHPsk6PqwPNpbjgZ2xk.

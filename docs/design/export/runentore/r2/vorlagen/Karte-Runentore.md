@@ -6,6 +6,7 @@ Fläche: https://claude.ai/artifact/Vu6aQWHM5cmp667FHFSTSM. Backlog: neu. Stand:
 - Wege: 3 getrennte Stücke, Eckradius 34, gewellt (positions.json `wege`).
 - Tore (Wegkachel): A hinein [5,2], A heraus [8,3], B hinein [12,11] (antippbar), B heraus [15,2]. Torstein hinten Fuß (+17,-19) zur Kachelmitte, Höhe 82; vorn (-18,+39), Höhe 50; Lichtoval 44x76, Mitte (0,-8).
 - Schwebende Steine (positions.json `steine`): großer Stein Spitze (450,157), Höhe ca. 138; sieben kleinere im Halbkreis, zwei davon über den Rissen.
+- Orogas (`quelle/riese.mjs`, Teil der Szene): ORIGINALPFADE aus `assets/welten/alte-welt/insel-grund.svg` (Elemente 1092 bis 1179), waagrecht gespiegelt, Massstab 0,44 ohne Verzerrung: X = 783 + (820 - u) * 0,44, Y = 20 + (v - 302) * 0,44; Konturstaerke mal 1,85; Flaechen 20 %, Linien 24 % in `#c4dbd2` gemischt. Sichtbar etwa x 783 bis 959, y 20 bis 105 (228 px breit bei 1280). Nichts neu zeichnen. Dunstwolken nur am Huegelfuss (y 108 bis 112). Kachel [19,1] ist Abbruch ohne Boden. Atem: `figures/atem.svg` an positions.atem [850,13], 6,5 s (motion.json `riese`); das Gesicht bewegt sich nicht.
 - Freie Bauplätze 143 (74 direkt am Weg), Wegkacheln 62. Spalten 6 und 14 sind Abgrund.
 
 | Gesperrt (außer Spalten 6, 14) | Kacheln |
@@ -23,7 +24,7 @@ Fläche: https://claude.ai/artifact/Vu6aQWHM5cmp667FHFSTSM. Backlog: neu. Stand:
 | Zerbrochener Scheibenring | [10,8] [9,9] [10,9] [10,10] |
 | Kreisstein Ost | [16,4] [17,4] [16,5] |
 | Olivenbaum der Ostterrasse | [16,7] [16,8] [17,8] |
-| Orogas-Grat | [17,0] [18,0] [19,0] [19,1] |
+| Abbruch vor Orogas | [17,0] [18,0] [19,0] [19,1] |
 | Abbruchkante unten | [7,13] [13,13] |
 
 ## Tokens
@@ -38,10 +39,10 @@ Fläche: https://claude.ai/artifact/Vu6aQWHM5cmp667FHFSTSM. Backlog: neu. Stand:
 | Torlicht / umgestellt | neu `rune-gate` / `rune-gate-turned` | #3fe0d0 / #ffbf4d |
 
 ## Formen/SVG
-- `runentore-scene.svg` (statisch, 3080 Formen, parseFigure verlustfrei, 593 KB): Himmel, Orogas-Berg, ferne Inseln, Terrassen, Scheibe, Weg, Risse, Bauten, Dunst. Als Offscreen-Canvas zwischenspeichern.
+- `runentore-scene.svg` (statisch, 3194 Formen, parseFigure verlustfrei, ca. 585 KB): Himmel, Orogas-Gesicht, ferne Inseln, Terrassen, Scheibe, Weg, Risse, Bauten, Dunst. Als Offscreen-Canvas zwischenspeichern.
 - `figures/*.svg` (Ursprung 0,0 = Anker), Lage `runentore-positions.json`, Zeiten `runentore-motion.json`.
 - Zeichenreihenfolge: Szene, schleier, wolke, Sprungbahnen (Band + Funken), Steine, Tore (hinten, film, wirbel, vorn), voegel, glitzer, Gegner, Türme, UI. Türme und Gegner immer über allen Effekten.
-- Teile aus Windkreis R3 (Zypresse, Busch, Säule, Block, Zelt, Fels, Tuft) und Runenstein aus `assets/welten/alte-welt/orte/runenhain.svg`. Neu: Terrasse mit Felswand, Riss, Nebelinsel, liegender Bergriese, Runentor.
+- Teile aus Windkreis R3 (Zypresse, Busch, Säule, Block, Zelt, Fels, Tuft) und Runenstein aus `assets/welten/alte-welt/orte/runenhain.svg`. Neu: Terrasse mit Felswand, Riss, Nebelinsel, schlafendes Riesengesicht, Runentor.
 
 ## Zustände (Tor [12,11])
 | Zustand | Auslöser | Sichtbar |
