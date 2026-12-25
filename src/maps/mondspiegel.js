@@ -2,7 +2,7 @@
 // Ein Mondstrahl aus der Quelle steht dauerhaft auf einem von fünf steinernen Zuschauern. Antippen schwenkt ihn. Die
 // Gegner sind verschleiert und nehmen nur im Strahl vollen Schaden (dort auch etwas langsamer). Zahlen ungetestet.
 // Koordinaten: Rahmen-px (Feld ab FRAME_MARGIN), Spiel-px = Rahmen-px minus FRAME_MARGIN.
-import { MAPS, TILE, FRAME_MARGIN } from '../config.js';
+import { MAPS, TILE, FRAME_MARGIN, MONDSPIEGEL_HORDE, akt3Cast } from '../config.js';
 
 export const MIRROR = {
   swing: 1.2,     // s, so lange schwenkt der Strahl
@@ -86,7 +86,8 @@ const map = {
   noNightmare: true,
   // Akt-III-Horde wie die Nachbarkarten (Windkreis), Kopfgeld ebenso
   ...Object.fromEntries(['typeHp', 'refillEnemies', 'excludeEnemies', 'bossSwap', 'looks', 'words'].map((k) => [k, MAPS.caravan[k]])),
-  horde: MAPS.windkreis.horde,
+  horde: MONDSPIEGEL_HORDE,
+  ...akt3Cast(['mage', 'wisp']),
   modifiers: { rewardFactor: 1.4 },
   theme: { painted: { scene: 'mondspiegel', noCastle: true, noFlag: true, loading: '#17293f', ground: ['#17293f', '#22405a', '#111f34'] } },
 };

@@ -7,7 +7,7 @@ import { enemyFigure } from '../src/figures.js';
 import { enemyBookPages } from '../src/enemy-book.js';
 import { ENEMY_TEXTS, ENEMY_BOOK_WEAKNESSES } from '../src/texts.js';
 
-const NEU = ['hydra', 'harpy', 'talos', 'cerberus', 'satyr', 'heilpriesterin', 'orakel'];
+const NEU = ['hydra', 'harpy', 'talos', 'cerberus', 'heilpriesterin', 'orakel'];
 const game = () => createGame({ mapId: 'caravan', seed: 1 });
 
 test('Akt III: neue Gegner haben Figur, Gang, Texte und stehen im Buch erst nach der Begegnung mit Namen', () => {
@@ -67,8 +67,6 @@ test('Akt III: Zerberus wird mit jedem verlorenen Kopf schneller, Köpfe wachsen
 test('Akt III: Harpyie fliegt; die Testseite ruft Typen und Aussehen', () => {
   assert.equal(ENEMY_TYPES.harpy.flying, true);
   const s = game();
-  assert.equal(callEnemy(s, 'satyr').look, 'satyr');
-  assert.equal(callEnemy(s, 'satyr').type, 'grunt');
   assert.equal(callEnemy(s, 'orakel').type, 'mage');
   assert.equal(callEnemy(s, 'harpy').look, undefined);
 });

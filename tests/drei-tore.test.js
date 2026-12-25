@@ -108,7 +108,7 @@ test('Antippen: Siegel, Kopf im Rand, Enter-Kachel und Quelle; Bauplätze bleibe
 test('Wellen: Akt-III-Besetzung mit eigener Horde', () => {
   const def = MAPS['drei-tore'];
   assert.equal(def.horde.focus, 'cerberus');
-  assert.deepEqual(def.looks, MAPS.caravan.looks);
+  assert.deepEqual(def.looks, { ...MAPS.caravan.looks, healer: 'heilpriesterin', mage: 'orakel' }); // Mensch 25.12.: neue Gegner
 });
 
 test('Zeichnen: Figuren ohne Verlust, Kiefer mahlen, alle Zustände ohne Fehler', () => {

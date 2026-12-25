@@ -1255,6 +1255,52 @@ const OROGAS = {
   theme: { painted: { scene: 'orogas', noCastle: true, noFlag: true, loading: '#c6b7da', ground: ['#c6b7da', '#d8cce8', '#a895c5'] } },
 };
 // Probestrecken zum Spielen: nur die Testseite hängt sie an MAPS (kein Menü, keine Weltkarte, kein Fortschritt).
+// Eigene Horden je Akt-III-Karte (Mensch 25.12.: neue Gegner und spannende Trupps; Werte ungetestet, Spieltest des Menschen).
+// Die Lebenssumme je Welle hält HORDE.hpBand, es ändert sich die Mischung.
+const P3 = (home, name, icon, tip, factors, atLeast, fill, trim = ['grunt', 'runner', 'tank']) => ({ home, name, icon, tip, factors: { grunt: 0.15, runner: 0.2, tank: 0.5, ...factors }, atLeast, fill, trim });
+const TIP3 = {
+  heal: 'Heilpriesterinnen pflegen die Horde: Gift stoppt die Heilung.',
+  seer: 'Orakel-Priester weben Zauberschilde: Ein Blitz löscht sie.',
+  hound: 'Zerberus wird mit jedem Kopf schneller: Frost bremst ihn.',
+  air: 'Harpyien fliegen: Kanonen treffen sie nicht.',
+  talos: 'Talos eilt mit geplatzter Ferse: Frost bereit!',
+  wisp: TIP.wisps,
+};
+const akt3Horde = (focus, formation, atLeast, pool) => ({
+  focus, formation,
+  traits: { runner: { frostproof: true }, shielded: { frostproof: true, blastResist: 0.5 } },
+  normal: { factors: { grunt: 0.55, runner: 1.4, tank: 0.85 }, atLeast, fill: ['minotaur', 'runner', 'tank'], trim: ['grunt', 'tank'] },
+  pool,
+});
+export const RUNENTORE_HORDE = akt3Horde('harpy', ['squads', 'swarm', 'rearguard'], { minotaur: 4, harpy: 8, healer: 4 }, [
+  P3(7, 'Torspringer', 'runner', 'Zentauren spüren keinen Frost: Blitz und Pfeile.', { runner: 2 }, { runner: 30, harpy: 8 }, ['runner', 'harpy']),
+  P3(11, 'Heilerzug', 'healer', TIP3.heal, { tank: 0.9, healer: 3 }, { healer: 12, tank: 4 }, ['healer', 'tank', 'grunt']),
+  P3(14, 'Harpyiensturm', 'harpy', TIP3.air, {}, { harpy: 40 }, ['harpy']),
+  P3(18, 'Eherner Sprung', 'talos', TIP3.talos, { tank: 0.6 }, { talos: 8, healer: 8 }, ['talos', 'healer']),
+  P3(11, 'Wirbelherde', 'minotaur', 'Minotauren stürmen getroffen los: Frost bremst.', {}, { minotaur: 22, harpy: 8 }, ['minotaur']),
+  P3(11, 'Amazonenflug', 'shielded', 'Blitz bricht Schilde, dann wirken Kanonen.', { shielded: 8 }, { shielded: 20, harpy: 12 }, ['harpy', 'runner']),
+]);
+export const MONDSPIEGEL_HORDE = akt3Horde('cerberus', ['rearguard', 'squads', 'swarm'], { cerberus: 3, harpy: 6, mage: 3 }, [
+  P3(7, 'Nachtläufer', 'runner', 'Zentauren spüren keinen Frost: Blitz und Pfeile.', { runner: 2 }, { runner: 30, cerberus: 3 }, ['runner', 'tank']),
+  P3(11, 'Schleierpriester', 'mage', TIP3.seer, { tank: 0.8, mage: 2.5 }, { mage: 12, tank: 4 }, ['mage', 'tank', 'grunt']),
+  P3(14, 'Höllenhunde', 'cerberus', TIP3.hound, {}, { cerberus: 16 }, ['cerberus']),
+  P3(18, 'Mondschatten', 'cerberus', TIP3.seer, { tank: 0.6 }, { cerberus: 10, mage: 10, harpy: 10 }, ['cerberus', 'harpy']),
+  P3(11, 'Irrlichtreigen', 'wisp', TIP3.wisp, { mage: 2 }, { wisp: 20 }, ['wisp', 'cerberus']),
+  P3(11, 'Nachtschwingen', 'bat', 'Kanone und Frost treffen keine Flieger.', { bat: 4 }, { bat: 24, harpy: 16 }, ['bat', 'harpy']),
+]);
+export const DREI_TORE_HORDE = akt3Horde('cerberus', ['swarm', 'rearguard', 'squads'], { minotaur: 4, cerberus: 4, healer: 3, mage: 3 }, [
+  P3(7, 'Torläufer', 'runner', 'Zentauren spüren keinen Frost: Blitz und Pfeile.', { runner: 2 }, { runner: 30, cerberus: 4 }, ['runner', 'tank']),
+  P3(11, 'Prophetenchor', 'mage', TIP3.seer, { tank: 0.7, mage: 2, healer: 2 }, { mage: 8, healer: 8 }, ['mage', 'healer', 'tank']),
+  P3(14, 'Dreiköpfige Meute', 'cerberus', TIP3.hound, {}, { cerberus: 18 }, ['cerberus']),
+  P3(18, 'Zug der Prophezeiung', 'talos', TIP3.heal, { tank: 0.8 }, { talos: 6, cerberus: 8, healer: 10 }, ['talos', 'cerberus', 'healer']),
+  P3(11, 'Amazonenwall', 'shielded', 'Blitz bricht Schilde, dann wirken Kanonen.', { shielded: 9 }, { shielded: 24, healer: 6 }, ['tank', 'runner', 'grunt']),
+  P3(11, 'Geierschwarm', 'bat', 'Kanone und Frost treffen keine Flieger.', { bat: 5 }, { bat: 30, harpy: 10 }, ['bat', 'harpy']),
+]);
+// Besetzung dieser Karten: die Priester von Akt III kommen dazu
+export const akt3Cast = (extra) => ({
+  excludeEnemies: ['healer', 'mage', 'wisp', 'wail', 'skeleton', 'necro', 'digger'].filter((type) => !extra.includes(type)),
+  looks: { ...MAPS.caravan.looks, healer: 'heilpriesterin', mage: 'orakel' },
+});
 export const DRAFT_MAPS = { orogas: OROGAS }; // src/maps/index.js hängt die Kartenmodule an
 // Deckkraft durchscheinender Schüsse (p.ghost, Echo)
 export const GHOST_SHOT_ALPHA = 0.45;
@@ -1787,7 +1833,7 @@ export const ENEMY_TYPES = {
   // Talos: fällt er auf heel.at der maxHp, platzt die Ferse: Rüstung weg, Tempo mal heel.speedFactor.
   talos: { name: 'Talos', hp: 600, speed: 0.6, reward: 16, leak: 2, radius: 15, color: '#c98a3a', armor: 0.4, heel: { at: 0.5, speedFactor: 1.6 } },
   // Zerberus: je Drittel Leben ein Kopf; headSpeed = Tempo-Faktor nach verbliebenen Köpfen.
-  cerberus: { name: 'Zerberus', hp: 240, speed: 1.0, reward: 12, leak: 2, radius: 14, color: '#7a3b34', headSpeed: { 3: 1, 2: 1.35, 1: 1.8 } },
+  cerberus: { name: 'Zerberus', hp: 420, speed: 1.0, reward: 12, leak: 2, radius: 14, color: '#7a3b34', headSpeed: { 3: 1, 2: 1.35, 1: 1.8 } },
   skeleton: { name: 'Skelett', hp: 18, speed: 0.9, reward: 1, leak: 1, radius: 10, color: '#e6e0cf' },
   // Glutling (B-170): slowImmune = immun gegen Frost-Slow und Einfrieren (Frost-Schaden wirkt normal);
   //   chillFactor = Anteil der Kälteschock-Verlangsamung, der trotzdem wirkt (0,5 = halbe Wirkung).
@@ -1822,7 +1868,6 @@ export const ENEMY_LOOKS = {
   amazone: { name: 'Amazone', type: 'shielded' },
   zyklop: { name: 'Zyklop', type: 'boss' },
   // Noch auf keiner Karte besetzt
-  satyr: { name: 'Satyr', type: 'grunt' },
   heilpriesterin: { name: 'Heilpriesterin', type: 'healer' },
   orakel: { name: 'Orakel-Priester', type: 'mage' },
 };
@@ -1838,7 +1883,7 @@ export const AKT3_STYLE = {
     hoplit: { bob: 2, step: 0.6, sway: 3 }, zentaur: { bob: 4, step: 0.34, sway: 3 },
     golem: { bob: 3, step: 1.1, sway: 4 }, amazone: { bob: 2, step: 0.8, sway: 3 }, minotaur: { bob: 2.5, step: 0.8, sway: 3 },
     zyklop: { bob: 3, step: 1.2, sway: 4 }, medusa: { bob: 1.5, step: 1, sway: 3 },
-    satyr: { bob: 4, step: 0.55, sway: 5 }, heilpriesterin: { bob: 2.5, step: 0.8, sway: 3 }, orakel: { bob: 1.5, step: 0.9, sway: 2.5 },
+    heilpriesterin: { bob: 2.5, step: 0.8, sway: 3 }, orakel: { bob: 1.5, step: 0.9, sway: 2.5 },
     hydra: { bob: 0, step: 1.8, sway: 1.5 }, harpy: { bob: 0, step: 1, sway: 0 },
     talos: { bob: 2, step: 1.4, sway: 3 }, cerberus: { bob: 1.7, step: 0.9, sway: 2.5 },
   },

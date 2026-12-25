@@ -2330,3 +2330,7 @@ Mensch: "Hydras sind zu stark". Leben 500 → 420, Heilung 4 % → 3 % je Sekund
 ## 25.12. Akt-III: zwei neue Titel (agent/akt3-zwei-titel)
 Straße der Riesen spielt "Misty Ridge", Windkreis "Mystical Celtic Instrumental" (Pixabay, Mensch bestätigt); music-fork auf HE-AAC 40 kbit/s wegen der 20-MB-Grenze. Drei Musik-Prüfungen in tests/*-live.test.js auf die neue Zuordnung angepasst.
 Nur Testserver, Hörprobe durch den Menschen offen.
+
+### 2026-12-25 · akt3-karten-bau: eigene Horden für Runentore, Mondspiegel, Drei Tore
+- Heilpriesterin, Orakel-Priester, Irrlicht kommen dazu, Zerberus 420 Leben, Satyr entfernt (Mensch 25.12.); Werte ungespielt.
+- Tests geändert: drei-tore Looks (neue Priester), game-akt3 ohne Satyr.

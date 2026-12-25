@@ -1,7 +1,7 @@
 // Die Runentore (Akt III, Runenhain; Brief docs/design/briefs/akt-3-sechs-karten.md, Bauvorlage
 // docs/design/export/runentore/r2). Drei Terrassen ohne Brücke: Die Horde springt durch Runentore. Das geladene Tor
 // bei [12,11] lässt sich umstellen, dann kommt die nächste Gruppe noch einmal bei [8,3] heraus (Ehrenrunde). Ohne DOM.
-import { MAPS, TILE, FRAME_MARGIN } from '../config.js';
+import { MAPS, TILE, FRAME_MARGIN, RUNENTORE_HORDE, akt3Cast } from '../config.js';
 import { buildPath } from '../path.js';
 
 // Werte ungetestet (Spieltest des Menschen). recharge = Ladezeit (s Spielzeit, nur während einer Welle);
@@ -47,7 +47,9 @@ const map = {
   flagTiles: [],
   world: 'alte-welt',
   noNightmare: true,
-  ...Object.fromEntries(['typeHp', 'refillEnemies', 'excludeEnemies', 'bossSwap', 'looks', 'words', 'horde', 'modifiers'].map((k) => [k, neighbor[k]])),
+  ...Object.fromEntries(['typeHp', 'refillEnemies', 'bossSwap', 'words', 'modifiers'].map((k) => [k, neighbor[k]])),
+  horde: RUNENTORE_HORDE,
+  ...akt3Cast(['healer']),
   theme: { painted: { scene: 'runentore', noCastle: true, noFlag: true, loading: '#c4dbd2', ground: ['#87a893', '#b4c381', '#7e9e92'] } },
 };
 

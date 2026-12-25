@@ -2,7 +2,7 @@
 // Drei Eingänge (lane 0 = links, 1 = oben, 2 = rechts), alle treffen sich bei [10,6] und laufen zur Quelle.
 // Die Prophezeiung zeigt vor der Welle, welche Gegnerarten aus welchem Tor kommen (Flieger nur aus einem); je Welle
 // lässt sich ein Tor schließen, seine Gegner verteilen sich auf die beiden offenen. Alle Zahlen ungetestet.
-import { MAPS, TILE } from '../config.js';
+import { MAPS, TILE, DREI_TORE_HORDE, akt3Cast } from '../config.js';
 
 export const GATE = {
   names: ['linke', 'obere', 'rechte'],
@@ -38,14 +38,6 @@ const OBSTACLES = [
   ...SPRING,
 ];
 
-// Akt-III-Horde wie die Nachbarkarten, Schwerpunkt Zerberus
-const HORDE = {
-  ...MAPS.caravan.horde,
-  focus: 'cerberus',
-  formation: ['swarm', 'squads', 'rearguard'],
-  normal: { ...MAPS.caravan.horde.normal, atLeast: { ...MAPS.caravan.horde.normal.atLeast, cerberus: 3, harpy: 6 } },
-};
-
 const COMMON = [[10, 6], [10, 8], [4, 8], [4, 12], [15, 12], [15, 9], [13, 9]];
 const map = {
   name: 'Drei Tore, eine Prophezeiung',
@@ -60,7 +52,8 @@ const map = {
   world: 'alte-welt',
   noNightmare: true,
   ...Object.fromEntries(['typeHp', 'refillEnemies', 'excludeEnemies', 'bossSwap', 'looks', 'words'].map((k) => [k, MAPS.caravan[k]])),
-  horde: HORDE,
+  horde: DREI_TORE_HORDE,
+  ...akt3Cast(['healer', 'mage']),
   modifiers: { rewardFactor: 1.4 }, // wie die Nachbarkarten des Akts
   theme: { painted: { scene: 'drei-tore', noCastle: true, noFlag: true, loading: '#dcae78', ground: ['#dcae78', '#ecc48a', '#a37a7a'] } },
 };
