@@ -2284,3 +2284,7 @@ Doku: docs/design/briefs/akt-3-kartenmodule.md. Karten selbst folgen; Browser-We
 
 ## 2026-12-25 Akt III: Quellenvolk auf Drei Tore (r4), Mondspiegel (r3), Echo (r3)
 Exporte unter `docs/design/export/`, Akteure über `src/actors.js` (`marked`, 1,2 s Rückzug); Zeichen als eckige Runen. Zeichnen der Akteure unter 0,3 ms je Bild. Offen: Abnahme durch den Menschen.
+
+### 2026-12-25 Akt III: drei Völker auf den Testseiten-Karten (PR #570, nicht mergen)
+- Steinlauscher (Runenhain), Quellenvolk (Orakel), Wolkenhirten (Götterberg) als reine Optik über `src/actors.js`; in der Welle ziehen sich Bewohner zurück.
+- Geprüft: npm test 1497/1497, acht Karten im Browser bei 1280 px ohne Konsolenfehler. Offen: Spieltest, Handy-Ansicht, TOKENS.md, Windkreis ohne Steinlauscher.
