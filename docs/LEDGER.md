@@ -2365,3 +2365,6 @@ Nur Testserver, Hörprobe durch den Menschen offen.
 
 ### 2026-12-25 Fix: schwebende Ziege
 - Prüfung der Fünf: Bergziege unten rechts stand neben der Felskante, jetzt auf dem Plateau (Export + Generator).
+
+### 2026-12-25 Bauplatz-Rahmen wieder entfernt
+- Kachel-Rahmen aus #578 gefielen nicht und sind zurückgenommen; andere Lösung offen.
