@@ -225,10 +225,6 @@ export function mirrorAbove(view, t, { reduced = false, compact = false, veiled 
     const k = reduced ? 1 : swing01(tt + i * 0.63, M.star);
     fig('stern', x, y, { s: 0.7 * lerp(0.7, 1.1, k), alpha: lerp(0.45, 1, k) });
   });
-  POS.nebel.forEach(([x, y, size], i) => {
-    const k = reduced ? 0.5 : swing01(tt + i * 3.1, M.fog.period);
-    fig('nebel', x + M.fog.way * (2 * k - 1), y, { s: size, alpha: lerp(0.6, 1, k) });
-  });
   if (!reduced) {
     POS.funkel.forEach(([x, y], i) => {
       if (compact && i % 2) return;

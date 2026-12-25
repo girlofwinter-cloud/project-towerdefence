@@ -40,12 +40,13 @@ import { PIRATES_NM_SCENE, PIRATES_NM_FIGURES, PIRATES_NM_POSITIONS } from './sc
 // Szenen, die als fertige SVG vorliegen (MAPS.<id>.theme.painted.scene); <name>-nm = Albtraum-Fassung (B-291)
 const SCENES = { pirates: PIRATES_SCENE, 'pirates-nm': PIRATES_NM_SCENE, coast: COAST_SCENE, 'coast-nm': COAST_GHOST_SCENE, xmas: XMAS_SCENE, fork: FORK_SCENE, 'fork-nm': FORK_NM_SCENE, meadow: MEADOW_SCENE, 'meadow-nm': MEADOW_NM_SCENE, ice: ICE_SCENE, 'ice-nm': ICE_NM_SCENE, volcano: VOLCANO_SCENE, 'volcano-nm': VOLCANO_NM_SCENE, caravan: CARAVAN_SCENE, giants: GIANTS_SCENE, hallen: HALLS_SCENE, orogas: OROGAS_SCENE, windkreis: WIND_SCENE }; // B-299: coast-nm = Geisterflotte; B-298: coast = Küstenwache (Figuren in painted-coast.js)
 // Fertige SVG einer Szene: feste Szenen oder Kartenmodul (Szenenname = Karten-Id)
-// Windkreis: die fest gemalten Nebelschwaden (helle, fast durchsichtige Ellipsen) entfallen (Mensch 25.12.: zu viel Nebel)
-const WIND_MIST = /<ellipse [^>]*fill="#(?:98d0c7|8dcbd3|95d1cf|92d0d3|9fd0c4|94ceca)" opacity="0\.[01]\d*"\/>/g;
+// Windkreis und Mondspiegel: die fest gemalten Nebelschwaden (helle, fast durchsichtige Ellipsen) entfallen (Mensch 25.12.: zu viel Nebel)
+const mist = (colors) => new RegExp(`<ellipse [^>]*fill="#(?:${colors})" opacity="0\\.[01]\\d*"\\/>`, 'g');
+const MIST = { windkreis: mist('98d0c7|8dcbd3|95d1cf|92d0d3|9fd0c4|94ceca'), mondspiegel: mist('cfe4e0') };
 const styled = new Map(); // Wege angepasst (path-style.js), je Szene einmal
 const sceneSvg = (name) => {
   const raw = SCENES[name] ?? artOf(name)?.scene ?? null;
-  if (raw && !styled.has(name)) styled.set(name, restylePaths(name, name === 'windkreis' ? raw.replace(WIND_MIST, '') : raw));
+  if (raw && !styled.has(name)) styled.set(name, restylePaths(name, MIST[name] ? raw.replace(MIST[name], '') : raw));
   return raw && styled.get(name);
 };
 // Name der Szene für den Look ('normal' | 'nightmare'); ohne Albtraum-Fassung die normale Szene

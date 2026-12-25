@@ -9,7 +9,7 @@ export const WEATHER = {
   manta: ['wolken', 'dunst'], caravan: ['sandwehen'],
   giants: ['wolkenzug-leicht', 'zugregen', 'olivenlaub'], hallen: ['wolkenzug', 'tropfen'],
   windkreis: ['wolkenzug-leicht', 'olivenlaub'], orogas: ['wolkenzug', 'funkeln'],
-  runentore: ['wolkenzug', 'zugregen', 'olivenlaub'], 'singende-steine': ['wolkenzug', 'bluetenstaub'], mondspiegel: ['wolkenzug-nacht', 'gluehwuermchen'],
+  runentore: ['wolkenzug', 'zugregen', 'olivenlaub'], 'singende-steine': ['wolkenzug', 'bluetenstaub'], mondspiegel: ['gluehwuermchen'],
   'drei-tore': ['wolkenzug', 'schauer'], echo: ['wolkenzug', 'blueten'], 'pruefung-der-fuenf': ['wolkenzug', 'schnee'],
   'sechster-stuhl': ['wolkenzug-nacht', 'zugregen', 'funkeln'],
 };

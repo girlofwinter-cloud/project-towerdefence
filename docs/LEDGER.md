@@ -2305,3 +2305,6 @@ Exporte unter `docs/design/export/`, Akteure über `src/actors.js` (`marked`, 1,
 ### 2026-12-25 · akt3-karten-bau: Wolken statt Nebel, Regenschauer (Teststand)
 - Akt III: einzelne ziehende Wolken statt Flächennebel; gemalte Nebelschwaden im Windkreis entfernt.
 - Regenschauer (zieht auf und ab) auf Herbstland, Straße der Riesen, Runentore, Sechster Stuhl; dazu wie bisher Wiese, Piraten, Küste, Friedhof, Drei Tore.
+
+### 2026-12-25 · akt3-karten-bau: Mondspiegel ohne Nebel (Teststand)
+- Wolken, gemalte und ziehende Nebelschwaden entfernt; schwarzer Schattennebel an verschleierten Gegnern bleibt.
