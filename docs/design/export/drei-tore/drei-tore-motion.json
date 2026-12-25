@@ -1,0 +1,151 @@
+{
+ "_info": "Zeiten in s, Laengen in Rahmen-px. Reduzierte Bewegung: alle Werte im Ruhezustand t=0.",
+ "maul": {
+  "spalt": {
+   "seite": {
+    "ober": 16,
+    "unter": -18
+   },
+   "oben": {
+    "ober": 12,
+    "unter": -13
+   }
+  },
+  "schliessenS": 0.45,
+  "oeffnenS": 0.7,
+  "ease": "ease-in",
+  "staubS": 0.8
+ },
+ "ketteZiehen": {
+  "dauerS": 0.6,
+  "farbe": "#8ff0dc",
+  "breite": 5,
+  "strich": [
+   6,
+   12
+  ],
+  "tempoPxS": 120,
+  "ruheAlpha": 0
+ },
+ "augen": {
+  "periodeS": 2.6,
+  "alphaMin": 0.75
+ },
+ "atmen": {
+  "periodeS": 4.2,
+  "hubPx": 2.2,
+  "schlaefrigPeriodeS": 6,
+  "hinweis": "nur Ober-Teil der Koepfe"
+ },
+ "ruecken": {
+  "periodeS": 6,
+  "skalaY": [
+   1,
+   1.035
+  ],
+  "anker": [
+   0,
+   46
+  ]
+ },
+ "schwanz": {
+  "periodeS": 7,
+  "wedelnS": 1.2,
+  "gradAusschlag": 9,
+  "staubBeiSchliessen": true
+ },
+ "siegel": {
+  "pulsS": 1.6,
+  "skala": [
+   1,
+   1.18
+  ],
+  "ladenS": 1.2
+ },
+ "stillerWeg": {
+  "farbe": "#3b2446",
+  "alpha": 0.5,
+  "breite": 40,
+  "einblendenS": 0.4
+ },
+ "rauch": {
+  "anzahl": 7,
+  "steigPx": 130,
+  "periodeS": 6,
+  "seitePx": 14,
+  "skala": [
+   0.45,
+   1.25
+  ],
+  "alpha": [
+   0.85,
+   0
+  ]
+ },
+ "wasser": {
+  "ringe": 3,
+  "periodeS": 2.4,
+  "skala": [
+   0.35,
+   1.55
+  ],
+  "alpha": [
+   0.9,
+   0
+  ]
+ },
+ "glut": {
+  "jeMaul": 6,
+  "periodeS": 2.4,
+  "steigPx": 34,
+  "streuPx": 22
+ },
+ "flamme": {
+  "periodeS": 0.45,
+  "skalaY": [
+   0.92,
+   1.14
+  ]
+ },
+ "runen": {
+  "periodeS": 3.2,
+  "alpha": [
+   0.15,
+   1
+  ]
+ },
+ "raben": {
+  "periodeS": 17,
+  "flugPx": 620,
+  "hubPx": 26,
+  "fluegelS": 0.5
+ },
+ "blaetter": {
+  "periodeS": 7,
+  "driftPx": [
+   90,
+   70
+  ],
+  "drehGrad": 540
+ },
+ "traum": {
+  "periodeS": 4,
+  "steigPx": 34
+ },
+ "prophezeiung": {
+  "dauerS": 5,
+  "aufS": 0.9,
+  "bildWippeS": 2,
+  "bildHubPx": 4,
+  "faden": {
+   "farbe": "#8ff0dc",
+   "breite": 3.5,
+   "alpha": 0.8,
+   "strich": [
+    10,
+    12
+   ],
+   "tempoPxS": 40
+  }
+ }
+}

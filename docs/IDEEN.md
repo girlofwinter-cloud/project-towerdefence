@@ -741,3 +741,11 @@ Fläche mit vier Stilen für dieselbe Szene (Wiese, Welle 8): https://claude.ai/
   - Auf dem Handy (844x390) ist klar, welche Schale welchen Steg trifft und wie voll sie ist
   - Ein gut getimter Guss rettet spürbar eine Welle (Spieltest des Menschen)
   - Zuerst nur auf dem Testserver
+
+### B-399: Akt III: neun Karten für Runenhain, Orakel und Götterberg
+- Status: vorschlag
+- Risiko: hoch
+- Idee: Neun Entwürfe mit eigener Mechanik, drei je Ort (Windkreis, Runentore, Singende Steine; Mondspiegel, Drei Tore, Echo; Prüfung der Fünf, Orogas klopft, Sechster Stuhl); der Mensch wählt, welche ins Spiel kommen. Brief: `docs/design/briefs/akt-3-sechs-karten.md`.
+- Akzeptanzkriterien:
+  - Jede Karte liegt als fertiger Entwurf mit Mechanik-Zuständen vor, mindestens 150 Bauplätze
+  - Einbau je Karte zuerst nur auf dem Testserver, Werte per Spieltest des Menschen

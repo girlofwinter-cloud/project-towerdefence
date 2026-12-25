@@ -1,0 +1,84 @@
+{
+ "flamme": {
+  "periodeS": 0.9,
+  "skalaX": [
+   1,
+   0.86
+  ],
+  "skalaY": [
+   1,
+   1.18
+  ]
+ },
+ "funke": {
+  "periodeS": 2.6,
+  "hubPx": 46,
+  "driftPx": 7
+ },
+ "stern": {
+  "periodeS": 3.6,
+  "skala": [
+   0.45,
+   1.2
+  ],
+  "deckkraft": [
+   0.25,
+   1
+  ]
+ },
+ "dampf": {
+  "periodeS": 3.4,
+  "hubPx": 18,
+  "deckkraft": 0.8
+ },
+ "nebel": {
+  "periodeS": 26,
+  "hubPx": 36,
+  "deckkraft": [
+   0.55,
+   1
+  ]
+ },
+ "wolke": {
+  "periodeS": 40,
+  "hubPx": 30
+ },
+ "sternschnuppe": {
+  "periodeS": 14,
+  "wegPx": [
+   110,
+   36
+  ],
+  "dauerAnteil": 0.09
+ },
+ "sternenbahn": {
+  "cx": 450,
+  "cy": 350,
+  "rx": 207,
+  "ry": 113,
+  "anzahl": 26,
+  "schweif": 5,
+  "umlaufS": 46,
+  "funkelS": 2.4,
+  "figur": "glitzer"
+ },
+ "stuhl": {
+  "ringPulsS": 1.8,
+  "zeigerHubPx": 6,
+  "zeigerS": 1.4,
+  "wirkungS": 2.2,
+  "bahnPulsS": 2.4,
+  "gottNacheinanderS": 0.35
+ },
+ "finale": {
+  "glanzEinblendenS": 1.2,
+  "orogasEinblendenS": 2,
+  "orogasSkala": 1.3,
+  "sternbildPulsS": 2.6
+ },
+ "gegner": {
+  "tempoPxProS": 46,
+  "abstandS": 1.1
+ },
+ "reducedMotion": "Flammen, Steine, Sterne, Nebel, Wolken, Bahnen stehen; Funken, Dampf, Sternschnuppe aus."
+}

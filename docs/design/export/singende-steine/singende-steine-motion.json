@@ -1,0 +1,133 @@
+{
+ "takt": {
+  "bpm": 72,
+  "schlagS": 0.8333
+ },
+ "blumen": {
+  "periodeSchlaege": 2,
+  "winkelGrad": 9,
+  "drehpunkt": "Figur-Ursprung",
+  "phaseSchlaege": "x/160"
+ },
+ "klangring": {
+  "periodeSchlaege": 3,
+  "ringe": 2,
+  "skalaVon": 0.18,
+  "skalaBis": 1.04,
+  "deckkraftVon": 0.95,
+  "deckkraftBis": 0
+ },
+ "kreis": {
+  "radiusPx": 104,
+  "radiusKacheln": 2.6,
+  "mitte": "positions.steine[i].mitte",
+  "pulsSchlaege": 2,
+  "deckkraftVon": 0.7,
+  "deckkraftBis": 1
+ },
+ "noten": {
+  "jeStein": 3,
+  "periodeS": 2.6,
+  "hubPx": 46,
+  "seitePx": 16,
+  "start": "Steinkopf"
+ },
+ "singt": {
+  "hubPx": 2,
+  "periodeSchlaege": 1
+ },
+ "glimm": {
+  "periodeS": 2.4,
+  "deckkraftVon": 0.15,
+  "deckkraftBis": 0.9
+ },
+ "fest": {
+  "siegelHubPx": 4,
+  "siegelPeriodeS": 1.6,
+  "siegelUeberKopfPx": 18,
+  "bandUnterRunePx": 22
+ },
+ "lied": {
+  "dauerS": 1.4,
+  "funken": 9,
+  "versatzS": 0.07,
+  "bogenHubPx": 70
+ },
+ "turmschein": {
+  "periodeSchlaege": 2,
+  "deckkraftVon": 0.6,
+  "deckkraftBis": 1,
+  "versatzY": 13,
+  "ebene": "unter dem Turm"
+ },
+ "pilze": {
+  "periodeSchlaege": 1,
+  "stauchungY": 0.88,
+  "dehnungX": 1.07,
+  "phaseSchlaege": [
+   0,
+   0.5,
+   0.25
+  ]
+ },
+ "deckel": {
+  "periodeSchlaege": 8,
+  "dauerS": 0.6,
+  "hubPx": 14,
+  "kippGrad": 14
+ },
+ "klopfen": {
+  "periodeSchlaege": 8,
+  "dauerS": 0.7,
+  "hubPx": 7,
+  "orte": "Brunnen (klopf-welle) und alle sieben Steinfuesse (klopf)"
+ },
+ "saiten": {
+  "periodeSchlaege": 7,
+  "dauerS": 0.6,
+  "reihum": true
+ },
+ "voegel": {
+  "huepfPeriodeSchlaege": 8,
+  "hubPx": 12,
+  "hinweis": "fliegen beim Klopfen kurz auf"
+ },
+ "kroete": {
+  "augenPeriodeS": 11,
+  "augenOffenS": 2.2,
+  "seufzerPeriodeS": 7
+ },
+ "fall": {
+  "periodeS": 7,
+  "hubPx": 150,
+  "driftPx": 60,
+  "drehGrad": 360
+ },
+ "falter": {
+  "periodeS": 9,
+  "radiusX": 34,
+  "radiusY": 18,
+  "fluegelS": 0.28,
+  "fluegelSkalaXmin": 0.3
+ },
+ "licht": {
+  "periodeS": 8,
+  "deckkraftVon": 0.15,
+  "deckkraftBis": 1,
+  "driftPx": 14
+ },
+ "klangspiel": {
+  "periodeSchlaege": 4,
+  "winkelGrad": 8
+ },
+ "baender": {
+  "periodeSchlaege": 3,
+  "winkelGrad": 13
+ },
+ "wasser": {
+  "periodeS": 3.2,
+  "skalaVon": 0.3,
+  "skalaBis": 1.8
+ },
+ "reduzierteBewegung": "alles steht; Kreise, Siegel und helle Runen bleiben sichtbar; Ringe, Noten, Fall entfallen"
+}

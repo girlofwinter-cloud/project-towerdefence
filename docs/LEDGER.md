@@ -2261,3 +2261,14 @@ Test B-257 Heilsperre in fx.test.js auf 0,9 s angepasst (Optik-Dauer absichtlich
 - Karte als Probestrecke (nur Testseite): 145 Bauplätze, Horde 1,2-mal so schnell, Klopfen am Tor (KNOCK, Werte ungetestet), Riegel aus der Wellenzahl.
 - Gemalte Szene nach Runde 3 mit drei Korrekturen (Druckwelle statt goldener Linien, Sternrune am sechsten Stuhl, hellerer Boden); neu src/figure-sprites.js, geteilt mit dem Windkreis.
 - npm test 1440 grün, e2e testpage; Zeichenzeit volle Welle Median 3,7 ms (1280), 18,8 ms (844, 4x gedrosselt, headless).
+### 2026-12-24 · B-399 Akt III: neun Kartenentwürfe (orchestrator, 9 designer parallel)
+- Ergebnis: neun graue Wege und neun fertige Entwürfe (Runenhain, Orakel, Götterberg, je drei), Brief `akt-3-sechs-karten.md`, Index 2l-8. Kein Spielcode geändert.
+- Geprüft per Skript: kein Hindernis auf dem Weg, 130 bis 144 Bauplätze, Szenen parsen, Echo gespiegelt. Flächen in Claude Design nicht live durchgeklickt.
+- Tokens: 243.375 bis 291.912 je Karte, zusammen 2.417.918 (Zähler der Agenten-Läufe), je eine Runde; Richtwert 200.000 je Karte überschritten.
+- Offen (Mensch): Auswahl und Reihenfolge, Nachbesserungen, Logik und Werte der Mechaniken, Spieltest.
+
+### 2026-12-25 · B-399 Akt III Runde 2: sieben Karten nach der Weltkarte überarbeitet (orchestrator, designer parallel)
+- Ergebnis: Runentore, Mondspiegel, Drei Tore, Singende Steine, Echo, Sechster Stuhl (r2) und Prüfung der Fünf (r4: alte Karte mit neuem Tempel); Übersicht `design/export/akt-3-runde-2.jpg`, Index 2l-8. Kein Spielcode geändert.
+- Geprüft per Skript: kein Hindernis auf dem Weg, 140 bis 145 Bauplätze, Szenen parsen, Echo gespiegelt. Flächen in Claude Design nicht live durchgeklickt.
+- Ablauf: Rechner-Ruhezustand hielt den Lauf von etwa 05:11 bis 10:40 an. Tokens je Karte ungemessen (Zähler bei fortgesetzten Agenten nicht eindeutig).
+- Offen (Mensch): Durchsicht, Auswahl, Regeln und Werte der Mechaniken, Spieltest.

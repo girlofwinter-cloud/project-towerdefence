@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" overflow="visible">
+<g transform="translate(-868 -318)">
+<path d="M775 226L967 226L967 243L775 243Z" fill="#4a2b52" opacity="0.34"/>
+<path d="M772 222L964 222L964 238L772 238Z" fill="#66c79c" stroke="#2b1a10" stroke-width="2.8" stroke-linejoin="round"/>
+<path d="M774 223.8L962 223.8L962 227L774 227Z" fill="#fff5e0" opacity="0.75"/>
+<path d="M774 233L962 233L962 236.6L774 236.6Z" fill="#4a2b52" opacity="0.35"/>
+<path d="M774 220L786 220L786 240L774 240Z" fill="#6e3d2a" stroke="#2b1a10" stroke-width="2.4" stroke-linejoin="round"/>
+<circle cx="780" cy="224.4" r="2.2" fill="#d8925a"/>
+<circle cx="780" cy="235.6" r="2.2" fill="#d8925a"/>
+<path d="M950 220L962 220L962 240L950 240Z" fill="#6e3d2a" stroke="#2b1a10" stroke-width="2.4" stroke-linejoin="round"/>
+<circle cx="956" cy="224.4" r="2.2" fill="#d8925a"/>
+<circle cx="956" cy="235.6" r="2.2" fill="#d8925a"/>
+<circle cx="814" cy="230" r="10.5" fill="#fff5e0" stroke="#2b1a10" stroke-width="2.4" stroke-linejoin="round"/>
+<path d="M808 228.3H815.7Q819.2 227.4 817.4 224.8Q814.9 224 814.9 226.6M808 231.7H817.4Q820.9 232.6 818.3 235.2Q815.7 236 815.7 233.4" fill="none" stroke="#2b1a10" stroke-width="1.9779999999999998" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="930" cy="230" r="10.5" fill="#fff5e0" stroke="#2b1a10" stroke-width="2.4" stroke-linejoin="round"/>
+<path d="M924 228.3H931.7Q935.2 227.4 933.4 224.8Q930.9 224 930.9 226.6M924 231.7H933.4Q936.9 232.6 934.3 235.2Q931.7 236 931.7 233.4" fill="none" stroke="#2b1a10" stroke-width="1.9779999999999998" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+</svg>

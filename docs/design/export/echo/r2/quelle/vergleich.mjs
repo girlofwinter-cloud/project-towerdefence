@@ -1,0 +1,12 @@
+import fs from 'fs';
+import { D, shots, view } from './render.mjs';
+const { chromium } = await import('/Users/yuki/project-towerdefence/node_modules/playwright/index.mjs');
+const WT = '/private/tmp/claude-501/s/470520097575/scratchpad/wt/docs/design/export/';
+const uri = (p) => 'data:image/' + (p.endsWith('jpg') ? 'jpeg' : 'png') + ';base64,' + fs.readFileSync(p).toString('base64');
+const b = await chromium.launch(); const p = await b.newPage();
+const sheet = async (items, cols, w, h, out) => { await p.setViewportSize({ width: cols * w, height: Math.ceil(items.length / cols) * (h + 26) }); await p.setContent(`<body style="margin:0;background:#2b1a10;display:grid;grid-template-columns:repeat(${cols},${w}px)">${items.map(([s, t]) => `<div><img src="${uri(s)}" style="width:${w}px;height:${h}px;object-fit:cover;display:block"><div style="color:#fff8e8;font:700 15px sans-serif;height:26px;line-height:26px;padding-left:8px">${t}</div></div>`).join('')}</body>`); await p.waitForTimeout(150); await p.screenshot({ path: out }); };
+await sheet([[WT + 'alte-welt/orte-ansicht/orakel.jpg', 'Weltkarte: Orakel'], [D + 'quelle/q.png', 'Das Echo (Runde 2)']], 2, 760, 506, D + 'vergleich-ort.png');
+const J = [['karawanenrast/karawanenrast-scene.svg', 'k'], ['windkreis/r3/windkreis-scene.svg', 'w'], ['orogas-klopft/r3/orogas-klopft-scene.svg', 'o']];
+await shots(J.map(([f, n]) => ({ svg: fs.readFileSync(WT + f, 'utf8'), out: D + `quelle/v-${n}.png`, ...view(1280, 800) })));
+await sheet([[D + 'quelle/v-k.png', 'Karawanenrast'], [D + 'vorschau-1280.png', 'Das Echo'], [WT + 'windkreis/r3/vorschau-1280.png', 'Windkreis'], [D + 'quelle/v-o.png', 'Orogas klopft']], 2, 640, 400, D + 'vergleich.png');
+await b.close();

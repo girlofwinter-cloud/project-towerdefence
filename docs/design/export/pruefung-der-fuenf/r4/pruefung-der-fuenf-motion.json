@@ -1,0 +1,125 @@
+{
+ "_einheit": "Sekunden und Rahmen-px; reduced motion: alles steht, fallende/steigende Teile ausgeblendet",
+ "ziehen": {
+  "periodeS": 24,
+  "dx": 46
+ },
+ "kreisen": {
+  "periodeS": 14,
+  "rx": 40,
+  "ry": 14
+ },
+ "treiben": {
+  "periodeS": 5,
+  "dx": 70,
+  "dy": 18,
+  "drehenDeg": 200
+ },
+ "steigen": {
+  "periodeS": 2.6,
+  "dy": -46
+ },
+ "fallen": {
+  "periodeS": 4.5,
+  "dx": -12,
+  "dy": 52
+ },
+ "funkeln": {
+  "periodeS": 2.4,
+  "skala": [
+   0.4,
+   1.15
+  ]
+ },
+ "flackern": {
+  "periodeS": 0.7,
+  "skalaY": [
+   0.92,
+   1.12
+  ]
+ },
+ "stuerzen": {
+  "periodeS": 1.3,
+  "dy": 62
+ },
+ "wiegen": {
+  "periodeS": 7,
+  "dx": 6
+ },
+ "wehen": {
+  "periodeS": 1.4,
+  "skalaX": 0.84
+ },
+ "nebeln": {
+  "periodeS": 9,
+  "dx": 26,
+  "deckkraft": [
+   0.4,
+   1
+  ]
+ },
+ "wehen2": {
+  "periodeS": 3.2,
+  "dx": 40
+ },
+ "flimmern": {
+  "periodeS": 1.6,
+  "dy": -16
+ },
+ "atmen": {
+  "periodeS": 3.4,
+  "deckkraft": [
+   0.55,
+   1
+  ]
+ },
+ "blitzen": {
+  "periodeS": 3.2,
+  "anteilSichtbar": 0.14
+ },
+ "schieben": {
+  "periodeS": 1.1,
+  "dx": -48
+ },
+ "schlag": {
+  "periodeS": 1.4,
+  "winkelDeg": [
+   -55,
+   25
+  ]
+ },
+ "ring": {
+  "periodeS": 1.4,
+  "skala": [
+   0.3,
+   2.4
+  ]
+ },
+ "spriessen": {
+  "periodeS": 1.8,
+  "skala": [
+   0.1,
+   1.15
+  ]
+ },
+ "aufscheinen": {
+  "periodeS": 1.8
+ },
+ "zucken": {
+  "periodeS": 0.9,
+  "anteilSichtbar": 0.55
+ },
+ "mechanik": {
+  "hilfeWirktS": 3,
+  "ladenS": 20,
+  "stoerWellen": 4,
+  "zonenRadiusPx": {
+   "anemor": 150,
+   "pyrrheus": 130,
+   "chionea": 140,
+   "selandra": 140,
+   "brontar": 150
+  },
+  "hinweis": "Zahlen sind Platzhalter, Balancing entscheidet der Mensch"
+ }
+}

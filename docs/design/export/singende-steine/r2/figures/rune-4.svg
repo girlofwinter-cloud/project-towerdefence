@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-700 -600 1900 1400" overflow="visible">
+<ellipse cx="-3.4" cy="-34.9" rx="14.2" ry="17.3" fill="#64dcd0" opacity="0.32"/>
+<ellipse cx="-3.4" cy="-34.9" rx="10" ry="12.2" fill="#fff6a1" opacity="0.192"/>
+<path d="M-17.5 -40.4L-8.3 -44.6L9.1 -37.9L5.6 -25.5L-3.6 -28.8L-2.5 -35.5L-14 -30.5L-10.6 -23" fill="none" stroke="#64dcd0" stroke-width="10.948080000000001" stroke-linejoin="round" stroke-linecap="round" opacity="0.56"/>
+<path d="M-17.5 -40.4L-8.3 -44.6L9.1 -37.9L5.6 -25.5L-3.6 -28.8L-2.5 -35.5L-14 -30.5L-10.6 -23" fill="none" stroke="#30434d" stroke-width="7.71342" stroke-linejoin="round" stroke-linecap="round" opacity="0.75"/>
+<path d="M-17.5 -40.4L-8.3 -44.6L9.1 -37.9L5.6 -25.5L-3.6 -28.8L-2.5 -35.5L-14 -30.5L-10.6 -23" fill="none" stroke="#fff6a1" stroke-width="4.9764" stroke-linejoin="round" stroke-linecap="round"/>
+<ellipse cx="-17.5" cy="-33" rx="2.1" ry="2.1" fill="#fffaf0"/>
+<path d="M-24.4 -49.1L-16.3 -60.8L7.2 -64" fill="none" stroke="#fff6a1" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" opacity="0.95"/>
+<path d="M7.2 -64L17.2 -55.6L13.6 -9.1" fill="none" stroke="#ffe4a0" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" opacity="0.8"/>
+</svg>

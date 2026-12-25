@@ -1,0 +1,169 @@
+{
+ "strahl": {
+  "farbe": "#dcfff4",
+  "farbeAussen": "#8fe6d6",
+  "start": 10,
+  "ende": 40,
+  "lagen": [
+   [
+    1.45,
+    0.07
+   ],
+   [
+    1.15,
+    0.085
+   ],
+   [
+    0.9,
+    0.095
+   ],
+   [
+    0.66,
+    0.1
+   ],
+   [
+    0.44,
+    0.115
+   ],
+   [
+    0.22,
+    0.15
+   ]
+  ],
+  "endfleck": {
+   "rx": 62,
+   "ry": 50,
+   "alpha": 0.34
+  },
+  "staub": {
+   "anzahl": 40,
+   "tempoPxS": 30,
+   "r": [
+    0.8,
+    2.4
+   ],
+   "alpha": [
+    0.35,
+    0.95
+   ]
+  },
+  "atmenS": 4,
+  "atmen": [
+   0.88,
+   1
+  ]
+ },
+ "schwenk": {
+  "dauerS": 1.2,
+  "ease": "easeInOutCubic",
+  "breite": 0.5,
+  "deckkraft": 0.7,
+  "wirktAb": 0.75
+ },
+ "welle": {
+  "dauerS": 1.5,
+  "versatzS": 0.11,
+  "reihen": 8,
+  "verlauf": "0 -> 1 -> 0",
+  "nurBeimAnkommen": true
+ },
+ "aufgang": {
+  "dauerS": 1.6,
+  "hubPx": 18,
+  "beiStatue": true
+ },
+ "sternFlare": {
+  "dauerS": 1.4,
+  "skala": [
+   0.4,
+   1.25
+  ]
+ },
+ "vision": {
+  "radius": 46,
+  "einS": 0.7,
+  "gesamtS": 4.5,
+  "ausS": 1.2,
+  "atmenSkala": [
+   1,
+   1.04
+  ],
+  "periodeS": 2.6
+ },
+ "laden": {
+  "dauerS": 6,
+  "ringR": 33,
+  "breite": 4.5,
+  "farbe": "#ffe6a6",
+  "spur": "#1c3a52"
+ },
+ "gegnerImStrahl": {
+  "ring": {
+   "rx": 16,
+   "ry": 6,
+   "farbe": "#e6fff6",
+   "breite": 2.2
+  },
+  "aufhellen": 0.3
+ },
+ "stern": {
+  "periodeS": 3.2
+ },
+ "funkel": {
+  "periodeS": 2.6
+ },
+ "mondschein": {
+  "periodeS": 5,
+  "skala": [
+   0.92,
+   1.08
+  ]
+ },
+ "flamme": {
+  "periodeS": 0.7
+ },
+ "dampf": {
+  "periodeS": 4.5,
+  "hubPx": 26
+ },
+ "kringel": {
+  "periodeS": 2.8
+ },
+ "nebel": {
+  "periodeS": 16,
+  "weg": 44
+ },
+ "motte": {
+  "periodeS": 3.4
+ },
+ "rauch": {
+  "periodeS": 4,
+  "hubPx": 54
+ },
+ "schnuppe": {
+  "alleS": 11,
+  "dauerS": 0.9,
+  "weg": [
+   150,
+   58
+  ]
+ },
+ "staubBahn": {
+  "jeBahn": 6,
+  "periodeS": 7
+ },
+ "nabelring": {
+  "periodeS": 3.6,
+  "skala": [
+   0.6,
+   1.25
+  ]
+ },
+ "tippRing": {
+  "periodeS": 2.2,
+  "skala": [
+   0.92,
+   1.06
+  ]
+ }
+}

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" overflow="visible">
+<g transform="translate(-868 -318)">
+<path d="M942 226.3Q954 230 956 262V440H942Z" fill="#8a4f3c" stroke="#2b1a10" stroke-width="3" stroke-linejoin="round"/>
+<path d="M942 226.3l5 3V440h-5z" fill="#a9684a" stroke="#2b1a10" stroke-width="1.8" stroke-linejoin="round"/>
+<path d="M942 246H956v8h-14z" fill="#a9663a" stroke="#2b1a10" stroke-width="1.6" stroke-linejoin="round"/>
+<path d="M942 326H956v8h-14z" fill="#a9663a" stroke="#2b1a10" stroke-width="1.6" stroke-linejoin="round"/>
+<path d="M942 416H956v8h-14z" fill="#a9663a" stroke="#2b1a10" stroke-width="1.6" stroke-linejoin="round"/>
+</g>
+</svg>

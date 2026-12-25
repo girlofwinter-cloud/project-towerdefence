@@ -1,0 +1,31 @@
+// Weg aus weg.json: gerundete Ecken, welliger Rand. Ende am mittleren Riegel.
+import { tc, f1 } from './lib.mjs';
+export const WP = [[2, -1], [2, 5], [5, 5], [5, 2], [10, 2], [10, 6], [7, 6], [7, 9], [3, 9], [3, 12], [12, 12], [12, 8], [15, 8], [15, 6], [17, 6]];
+export function line(R = 26) {
+  const P = WP.map(([c, r]) => tc(c, r)); P[0] = [P[0][0], -24]; P[P.length - 1] = [758, P[P.length - 1][1]];
+  const poly = [P[0]];
+  for (let i = 1; i < P.length - 1; i++) {
+    const a = P[i - 1], b = P[i], c = P[i + 1];
+    const l1 = Math.hypot(b[0] - a[0], b[1] - a[1]), l2 = Math.hypot(c[0] - b[0], c[1] - b[1]);
+    const u1 = [(b[0] - a[0]) / l1, (b[1] - a[1]) / l1], u2 = [(c[0] - b[0]) / l2, (c[1] - b[1]) / l2];
+    const p1 = [b[0] - u1[0] * R, b[1] - u1[1] * R], p2 = [b[0] + u2[0] * R, b[1] + u2[1] * R];
+    for (let t = 0; t <= 1.0001; t += 0.125) poly.push([(1 - t) ** 2 * p1[0] + 2 * (1 - t) * t * b[0] + t * t * p2[0], (1 - t) ** 2 * p1[1] + 2 * (1 - t) * t * b[1] + t * t * p2[1]]);
+  }
+  poly.push(P[P.length - 1]);
+  const res = [poly[0]];
+  for (let i = 1; i < poly.length; i++) { const [x0, y0] = poly[i - 1], [x1, y1] = poly[i]; const L = Math.hypot(x1 - x0, y1 - y0); const n = Math.max(1, Math.round(L / 6)); for (let k = 1; k <= n; k++) res.push([x0 + (x1 - x0) * k / n, y0 + (y1 - y0) * k / n]); }
+  return res;
+}
+export const CL = line();
+const nz = (x, y, s) => Math.sin(x * 0.047 + y * 0.031 + s) * 0.55 + Math.sin(x * 0.11 - y * 0.09 + s * 2.7) * 0.3 + Math.sin(x * 0.23 + y * 0.19 + s * 5) * 0.15;
+export const normals = (cl) => cl.map((p, i) => { const a = cl[Math.max(0, i - 1)], b = cl[Math.min(cl.length - 1, i + 1)]; const dx = b[0] - a[0], dy = b[1] - a[1]; const L = Math.hypot(dx, dy) || 1; return [-dy / L, dx / L]; });
+export function band(half, amp, seed, cl = CL) {
+  const n = normals(cl), L = [], R = [];
+  for (let i = 0; i < cl.length; i++) {
+    const [x, y] = cl[i];
+    for (const [arr, sg] of [[L, 1], [R, -1]]) { const bx = x + n[i][0] * half * sg, by = y + n[i][1] * half * sg; const w = half + amp * nz(bx, by, seed); arr.push([x + n[i][0] * w * sg, y + n[i][1] * w * sg]); }
+  }
+  return 'M' + [...L, ...R.reverse()].map((p) => `${f1(p[0])} ${f1(p[1])}`).join('L') + 'Z';
+}
+export function distToPath(x, y) { let m = 1e9; for (const p of CL) { const d = Math.hypot(p[0] - x, p[1] - y); if (d < m) m = d; } return m; }
+export const pathTiles = () => { const s = new Set(); for (let i = 1; i < WP.length; i++) { let [c, r] = WP[i - 1]; const [c1, r1] = WP[i]; const dc = Math.sign(c1 - c), dr = Math.sign(r1 - r); for (;;) { if (c >= 0 && c < 20 && r >= 0 && r < 14) s.add(c + ',' + r); if (c === c1 && r === r1) break; c += dc; r += dr; } } return s; };

@@ -1,0 +1,10 @@
+import fs from 'fs';
+import { compose, D } from './compose.mjs';
+const { chromium } = await import('/Users/yuki/project-towerdefence/node_modules/playwright/index.mjs');
+const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1400, height: 800 } });
+const towers = 'data:image/png;base64,' + fs.readFileSync(D + 'tmp/tuerme.png').toString('base64');
+const { MIX, ALL } = await import('./compose.mjs');
+const crop = (svg) => svg.replace(/viewBox="[^"]*" width="\d+" height="\d+"/, 'viewBox="320 -4 460 230" width="1400" height="700"');
+await p.setContent('<body style="margin:0">' + crop(compose({ state: ALL('freund') })));
+await p.screenshot({ path: D + 'tmp/zoom-tempel.png' });
+await b.close();

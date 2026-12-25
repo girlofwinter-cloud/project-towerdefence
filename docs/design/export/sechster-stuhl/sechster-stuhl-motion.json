@@ -1,0 +1,115 @@
+{
+ "flamme": {
+  "periodeS": 0.7,
+  "skalaX": [
+   1,
+   0.86
+  ],
+  "skalaY": [
+   1,
+   1.18
+  ]
+ },
+ "funke": {
+  "periodeS": 2.6,
+  "hubPx": 46,
+  "driftPx": 8
+ },
+ "kerze": {
+  "periodeS": 0.55,
+  "skalaY": [
+   0.86,
+   1.14
+  ]
+ },
+ "dampf": {
+  "periodeS": 4.2,
+  "hubPx": 26,
+  "skala": [
+   0.5,
+   1.3
+  ],
+  "deckkraft": 0.85
+ },
+ "wellenring": {
+  "periodeS": 3.2,
+  "skala": [
+   0.2,
+   1.25
+  ]
+ },
+ "tropfen": {
+  "periodeS": 1.5,
+  "fallPx": 16
+ },
+ "note": {
+  "periodeS": 3.6,
+  "hubPx": 34,
+  "driftPx": 14
+ },
+ "banner": {
+  "periodeS": 2.4,
+  "skewDeg": 4
+ },
+ "wolke": {
+  "periodeS": 26,
+  "wegPx": 46
+ },
+ "sternbild": {
+  "periodeS": 9,
+  "wegPx": [
+   8,
+   5
+  ],
+  "deckkraft": [
+   0.45,
+   1
+  ]
+ },
+ "stern": {
+  "periodeS": 3,
+  "deckkraft": [
+   0.15,
+   1
+  ]
+ },
+ "staub": {
+  "periodeS": 5,
+  "hubPx": 40
+ },
+ "motte": {
+  "periodeS": 4,
+  "radiusPx": 14
+ },
+ "sternschnuppe": {
+  "periodeS": 11,
+  "sichtbarAnteil": 0.12,
+  "wegPx": [
+   -230,
+   78
+  ]
+ },
+ "fuchs": {
+  "periodeS": 6.5,
+  "zuAnteil": 0.06
+ },
+ "mechanik": {
+  "ringPulsS": 1.6,
+  "fxDrehungS": {
+   "anemor": 3,
+   "pyrrheus": 0.6,
+   "chionea": 4,
+   "selandra": 3,
+   "brontar": 0.5,
+   "orogas": 6
+  },
+  "endeStrahlenS": 24,
+  "orogasEinblendenS": 1.6,
+  "matt": "statisch",
+  "freiZeigerS": 1.2
+ },
+ "gegner": {
+  "tempoPxProS": 52,
+  "abstandS": 2.1
+ }
+}

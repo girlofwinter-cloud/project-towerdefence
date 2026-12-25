@@ -1,0 +1,92 @@
+{
+ "dreh": {
+  "periodeS": 3.2,
+  "art": "Wirbel drehen in Ellipsenraum: translate(x,y) scale(1,1.8) rotate(2*pi*t/periodeS) scale(1,1/1.8); kein Clip noetig"
+ },
+ "drehUmgestellt": {
+  "periodeS": 2.4,
+  "richtung": -1
+ },
+ "puls": {
+  "periodeS": 2.6,
+  "deckkraft": [
+   0.15,
+   1
+  ]
+ },
+ "schweben": {
+  "periodeS": 6,
+  "hubPx": 7
+ },
+ "zieh": {
+  "periodeS": 44,
+  "wegPx": 180
+ },
+ "wehen": {
+  "periodeS": 9,
+  "dx": -90,
+  "dy": 130,
+  "drehGrad": 540
+ },
+ "fall": {
+  "periodeS": 0.9,
+  "wegPx": 18
+ },
+ "flug": {
+  "periodeS": 18,
+  "wegPx": 140,
+  "hubPx": 14
+ },
+ "atem": {
+  "teil": "riese",
+  "periodeS": 5.2,
+  "skala": [
+   1,
+   1.022
+  ],
+  "drehpunkt": [
+   960,
+   340
+  ],
+  "klopfRuckPx": 3
+ },
+ "zzz": {
+  "periodeS": 5.2,
+  "dx": -34,
+  "dy": -52
+ },
+ "funkenSpur": {
+  "anzahlJePaar": 6,
+  "periodeS": 2.8,
+  "bogenPx": 40,
+  "figuren": {
+   "a": "funke-a",
+   "b": "funke-b",
+   "um": "funke-um"
+  }
+ },
+ "saftfaden": {
+  "figur": "saft",
+  "anzahlJeBogen": 7,
+  "periodeS": 5,
+  "bogenPx": 70,
+  "massstab": 0.75,
+  "ehrenrunde": {
+   "periodeS": 2,
+   "massstab": 1.2
+  }
+ },
+ "tor": {
+  "laedtS": 18,
+  "ehrenrundeKranzPeriodeS": 1.6,
+  "kranzHubPx": 4,
+  "aufloesenS": 0.35,
+  "zusammensetzenS": 0.45,
+  "funkenJeGegner": 6,
+  "geladenPulsS": 1.1,
+  "geladenSkala": [
+   1,
+   1.08
+  ]
+ }
+}

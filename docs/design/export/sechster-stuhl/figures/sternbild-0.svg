@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-12 -12 109.5 119" width="109.5" height="119">
+<path d="M0 38L17.1 24.7M17.1 24.7L32.3 7.6M32.3 7.6L55.1 0M55.1 0L47.5 19M47.5 19L58.9 28.5M58.9 28.5L38 32.3M38 32.3L20.9 41.8M20.9 41.8L0 38M17.1 24.7L38 32.3" fill="none" stroke="#c4f0d2" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="0" cy="38" r="7" fill="#c4f0d2" opacity="0.28"/>
+<path d="M0 31.5Q1.8 36.2 6.5 38Q1.8 39.8 0 44.5Q-1.8 39.8 -6.5 38Q-1.8 36.2 0 31.5Z" fill="#ffffff"/>
+<circle cx="17.1" cy="24.7" r="7" fill="#c4f0d2" opacity="0.28"/>
+<path d="M17.1 18.2Q18.9 22.9 23.6 24.7Q18.9 26.5 17.1 31.2Q15.3 26.5 10.6 24.7Q15.3 22.9 17.1 18.2Z" fill="#ffffff"/>
+<circle cx="32.3" cy="7.6" r="7" fill="#c4f0d2" opacity="0.28"/>
+<path d="M32.3 1.1Q34.1 5.8 38.8 7.6Q34.1 9.4 32.3 14.1Q30.5 9.4 25.8 7.6Q30.5 5.8 32.3 1.1Z" fill="#ffffff"/>
+<circle cx="55.1" cy="0" r="7" fill="#c4f0d2" opacity="0.28"/>
+<path d="M55.1 -6.5Q56.9 -1.8 61.6 0Q56.9 1.8 55.1 6.5Q53.3 1.8 48.6 0Q53.3 -1.8 55.1 -6.5Z" fill="#ffffff"/>
+<circle cx="47.5" cy="19" r="7" fill="#c4f0d2" opacity="0.28"/>
+<path d="M47.5 12.5Q49.3 17.2 54 19Q49.3 20.8 47.5 25.5Q45.7 20.8 41 19Q45.7 17.2 47.5 12.5Z" fill="#ffffff"/>
+<circle cx="58.9" cy="28.5" r="7" fill="#c4f0d2" opacity="0.28"/>
+<path d="M58.9 22Q60.7 26.7 65.4 28.5Q60.7 30.3 58.9 35Q57.1 30.3 52.4 28.5Q57.1 26.7 58.9 22Z" fill="#ffffff"/>
+<circle cx="38" cy="32.3" r="7" fill="#c4f0d2" opacity="0.28"/>
+<path d="M38 25.8Q39.8 30.5 44.5 32.3Q39.8 34.1 38 38.8Q36.2 34.1 31.5 32.3Q36.2 30.5 38 25.8Z" fill="#ffffff"/>
+<circle cx="20.9" cy="41.8" r="7" fill="#c4f0d2" opacity="0.28"/>
+<path d="M20.9 35.3Q22.7 40 27.4 41.8Q22.7 43.6 20.9 48.3Q19.1 43.6 14.4 41.8Q19.1 40 20.9 35.3Z" fill="#ffffff"/>
+</svg>
