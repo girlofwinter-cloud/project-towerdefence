@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-80 -90 160 130">
+<ellipse cx="0" cy="0" rx="46" ry="28" fill="none" stroke="#ff7a1f" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" opacity="0.6"/>
+<ellipse cx="0" cy="0" rx="46" ry="28" fill="none" stroke="#ffe08a" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M52 -5Q52.8 -0.8 57 0Q52.8 0.8 52 5Q51.2 0.8 47 0Q51.2 -0.8 52 -5Z" fill="#ffd23f" stroke="#2b1a10" stroke-width="0.8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M42.1 13.8Q42.9 18 47.1 18.8Q42.9 19.6 42.1 23.8Q41.3 19.6 37.1 18.8Q41.3 18 42.1 13.8Z" fill="#ffd23f" stroke="#2b1a10" stroke-width="0.8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M16.1 25.4Q16.9 29.6 21.1 30.4Q16.9 31.2 16.1 35.4Q15.3 31.2 11.1 30.4Q15.3 29.6 16.1 25.4Z" fill="#ffd23f" stroke="#2b1a10" stroke-width="0.8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-16.1 25.4Q-15.3 29.6 -11.1 30.4Q-15.3 31.2 -16.1 35.4Q-16.9 31.2 -21.1 30.4Q-16.9 29.6 -16.1 25.4Z" fill="#ffd23f" stroke="#2b1a10" stroke-width="0.8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-42.1 13.8Q-41.3 18 -37.1 18.8Q-41.3 19.6 -42.1 23.8Q-42.9 19.6 -47.1 18.8Q-42.9 18 -42.1 13.8Z" fill="#ffd23f" stroke="#2b1a10" stroke-width="0.8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-52 -5Q-51.2 -0.8 -47 0Q-51.2 0.8 -52 5Q-52.8 0.8 -57 0Q-52.8 -0.8 -52 -5Z" fill="#ffd23f" stroke="#2b1a10" stroke-width="0.8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-42.1 -23.8Q-41.3 -19.6 -37.1 -18.8Q-41.3 -18 -42.1 -13.8Q-42.9 -18 -47.1 -18.8Q-42.9 -19.6 -42.1 -23.8Z" fill="#ffd23f" stroke="#2b1a10" stroke-width="0.8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-16.1 -35.4Q-15.3 -31.2 -11.1 -30.4Q-15.3 -29.6 -16.1 -25.4Q-16.9 -29.6 -21.1 -30.4Q-16.9 -31.2 -16.1 -35.4Z" fill="#ffd23f" stroke="#2b1a10" stroke-width="0.8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M16.1 -35.4Q16.9 -31.2 21.1 -30.4Q16.9 -29.6 16.1 -25.4Q15.3 -29.6 11.1 -30.4Q15.3 -31.2 16.1 -35.4Z" fill="#ffd23f" stroke="#2b1a10" stroke-width="0.8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M42.1 -23.8Q42.9 -19.6 47.1 -18.8Q42.9 -18 42.1 -13.8Q41.3 -18 37.1 -18.8Q41.3 -19.6 42.1 -23.8Z" fill="#ffd23f" stroke="#2b1a10" stroke-width="0.8" stroke-linejoin="round" stroke-linecap="round"/>
+</svg>
