@@ -496,7 +496,7 @@ test('B-006 Heilung: nie über maxHp, Healer heilt sich nicht selbst, nur alle h
   assert.ok(g.hp > 10);
 });
 
-test('B-006 Heilung: mehrere Healer stapeln nicht, tote Healer heilen nicht', () => {
+test('B-006 Heilung: jeder Healer zählt voll, tote Healer heilen nicht', () => {
   const one = createGame();
   mkEnemy(one, 'healer', 100);
   const t1 = mkEnemy(one, 'tank', 110, { hp: 100 });
@@ -508,7 +508,7 @@ test('B-006 Heilung: mehrere Healer stapeln nicht, tote Healer heilen nicht', ()
   const t3 = mkEnemy(many, 'tank', 110, { hp: 100 });
   update(many, HEAL.healInterval + 0.01);
   assert.ok(t1.hp > 100);
-  assert.equal(t3.hp, t1.hp, 'drei Healer heilen nicht mehr als einer');
+  assert.ok(near(t3.hp - 100, 3 * (t1.hp - 100)), 'drei Healer heilen dreimal so viel');
   const dead = createGame();
   mkEnemy(dead, 'healer', 100, { hp: 0 });
   const t = mkEnemy(dead, 'tank', 110, { hp: 100 });
@@ -1366,7 +1366,7 @@ test('Spezial Pfeil: Gift tötet mit normaler Belohnung', () => {
   assert.equal(s.gold, gold + e.reward);
 });
 
-test('Spezial Pfeil: vergiftete Gegner heilt der Schamane nicht (Ereignis healBlocked einmal je Impuls)', () => {
+test('Spezial Pfeil: vergiftete Gegner heilt der Schamane nur halb (Ereignis healBlocked einmal je Impuls)', () => {
   const { s, tower, e } = specialSetup('arrow');
   const h = spawnEnemy(s, 'healer', 1);
   Object.assign(h, { dist: e.dist, x: e.x, y: e.y + 5, speed: 0 });
@@ -1378,7 +1378,8 @@ test('Spezial Pfeil: vergiftete Gegner heilt der Schamane nicht (Ereignis healBl
   s.effects = [];
   s.healAt = s.time; // Heilimpuls jetzt
   update(s, 0.001);
-  assert.ok(e.hp < e.maxHp / 2, 'vergiftet: keine Heilung, nur Gift');
+  const full = e.maxHp * ENEMY_TYPES.healer.healPerSec * ENEMY_TYPES.healer.healInterval;
+  assert.ok(near(e.hp - e.maxHp / 2, full / 2, full * 0.1), 'vergiftet: halbe Heilung, abzüglich des Gifts in 1 ms');
   assert.ok(other.hp > other.maxHp / 2, 'unvergiftet: geheilt');
   const blocked = s.effects.filter((f) => f.kind === 'healBlocked');
   assert.equal(blocked.length, 1);
@@ -5793,3 +5794,15 @@ test('Meteor: Schaden erst beim Aufschlag, nicht schon beim Klick', () => {
   assert.ok(e.hp < e.maxHp, 'Aufschlag trifft');
   assert.equal(s.meteors.length, 0);
 });
+
+test('Magier laufen nie an der Spitze (alle Karten und Wellen)', () => {
+  for (const id of Object.keys(MAPS)) for (let seed = 0; seed < 20; seed++) for (let w = 1; w <= MAX_WAVES; w++) {
+    const list = waveFor(w, id, {}, seed).filter((e) => !isBoss(e));
+    const others = list.filter((e) => e.type !== 'mage').length;
+    const front = list.slice(0, Math.min(FORMATION.mageFront, others));
+    assert.ok(front.every((e) => e.type !== 'mage'), `${id} Welle ${w} Seed ${seed}`);
+  }
+});
+
+// Vergleich mit Toleranz (Heil-Tests)
+function near(a, b, eps = 1e-6) { return Math.abs(a - b) <= eps; }
