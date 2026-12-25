@@ -2363,3 +2363,5 @@ Nur Testserver, Hörprobe durch den Menschen offen.
 ## 2026-12-25 Akt III: Volk auf Mondspiegel (r4) und Drei Tore (r5) neu
 - Vom designer neu gezeichnet: ohne Flüsse und grüne Flecken; Wasser auf Drei Tore kommt aus einem Quellfels. Nur Optik, Wunsch und Abnahme des Menschen.
 - Test angepasst (Optik-Zählung): Mondspiegel hat 50 statt 86 Akteure, `> 50` wurde `>= 50`. Töpfer 12 px nach rechts, damit er auf keinem Bauplatz steht.
+### 2026-12-25 Fix: schwebende Ziege
+- Prüfung der Fünf: Bergziege unten rechts stand neben der Felskante, jetzt auf dem Plateau (Export + Generator).
