@@ -2346,3 +2346,7 @@ Nur Testserver, Hörprobe durch den Menschen offen.
 ### 2026-12-25 · akt3-zwei-orte: Runentore und Drei Tore als eigene Inselorte
 - Eigene Wahrzeichen (orte/runentore.svg, dreitore.svg), Weg führt nacheinander hin, Umschalter in der Ort-Tafel entfernt (Mensch 25.12.).
 - Tests auf acht Orte angepasst. Offen: Abnahme durch den Menschen.
+
+### 2026-12-25 · runentore-linke-insel: Westterrasse kleiner, Mitte freier
+- Mensch: nicht alles auf die erste Insel. 14 Plätze links gesperrt (Rand und Abgrundstreifen, Szene beschnitten), 14 in der Mitte frei (Kreisstein, Hain, Säulen weg); gesamt weiter 132.
+- npm test grün (1507); Spieltest und Merge durch den Menschen offen.

@@ -24,18 +24,17 @@ const obstacles = [
   ...[6, 14].flatMap((c) => Array.from({ length: 14 }, (_, r) => [c, r])),
   [0, 9], [1, 9], [2, 9], [3, 9], [0, 11], [1, 11], [2, 11], [3, 11], [5, 10], // Abbruch am Eingangsgrat
   [0, 0], // Zypressen
+  // Westterrasse verkleinert (Mensch 25.12.): linker Rand und Streifen am Abgrund sind weg
+  ...[1, 2, 3, 4, 5, 6, 7, 8].map((r) => [0, r]), ...[4, 5, 6, 7, 8, 9].map((r) => [5, r]),
   [2, 3], [3, 3], [2, 4], [3, 4], // Hainstein
   [2, 8], [3, 8], [3, 7], // gestürzter Runenstein
   [5, 1], [5, 3], [8, 2], [8, 4], [12, 10], [12, 12], [15, 1], [15, 3], // Torsteine
   [9, 2], [10, 2], // großer Stein
-  [10, 4], [10, 5], [10, 6], [11, 5], // Kreisstein Mitte
-  [10, 8], [9, 9], [10, 9], [10, 10], // Scheibenring
   [16, 4], [17, 4], [16, 5], // Kreisstein Ost
   [16, 7], [16, 8], [17, 8], // Olivenbaum
   [17, 0], [18, 0], [19, 0], [19, 1], // Abbruch vor Orogas
-  [7, 13], [13, 13], // Abbruchkante unten
-  // Zypressen, Felsen und Säulenreste (Mensch 25.12.: so wenige Bauplätze wie im ersten Entwurf, 132)
-  [1, 8], [2, 5], [4, 4], [9, 5], [9, 8], [11, 9], [13, 6], [15, 4], [16, 9], [17, 3], [17, 7],
+  // Zypressen, Felsen und Säulenreste (Mensch 25.12.: 132 Bauplätze, die Westterrasse knapp, die Mitte offen)
+  [1, 8], [2, 5], [4, 4], [15, 4], [16, 9], [17, 3], [17, 7],
 ];
 
 // Nachbarkarte im Runenhain: Wellen, Besetzung und Kopfgeld wie beim Windkreis
