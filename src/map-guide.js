@@ -94,6 +94,18 @@ export const GUIDES = {
     ],
   },
 };
+// Hermion erklärt zuerst, was auf der Karte zu tun ist. Zahlen bleiben an die Regeln gebunden.
+const HERMION = {
+  echo: `Wenn du einen Turm baust, erscheint auf der anderen Seite ein Echo. Es schießt mit und macht ${pct(ECHO.damage)} Prozent Schaden. Baust du auf seinen Platz, verschwindet es.`,
+  'drei-tore': 'Die Horde kommt aus drei Toren. Vor jeder Welle zeigt dir der Rauch, wer wo herauskommt. Tippe auf ein Siegel, um ein Tor für diese Welle zu schließen. Seine Gegner nehmen dann die anderen Wege.',
+  runentore: `Die Horde springt durch Runentore. Das untere Tor lädt ${RUNE.recharge} Sekunden. Tippe es dann an: Die nächste Gruppe läuft die mittlere Terrasse noch einmal. Bosse und Gegner, die schon umgeleitet wurden, bleiben auf ihrem Weg.`,
+  mondspiegel: `Im Dunkeln sind die Gegner verhüllt und bekommen nur ${pct(MIRROR.veil)} Prozent Schaden. Im Mondstrahl treffen deine Türme sie voll und sie laufen langsamer. Tippe eine Steinfigur an, um das Licht zu ihr zu lenken. Danach lädt der Spiegel ${MIRROR.charge} Sekunden.`,
+  'singende-steine': `Singende Steine stärken Türme in ihrem Kreis: Sie schießen schneller und machen ${pct(SONG.damage - 1)} Prozent mehr Schaden. Nach jeder Welle wandert das Lied weiter. Tippe einen singenden Stein an, um es festzuhalten; tippe noch einmal, um es zu lösen.`,
+  'pruefung-der-fuenf': `Ein Gott nach dem anderen prüft dich. Je ${TRIAL_WAVES} Wellen schwächt er Türme in seinem Kreis. Danach kannst du ihn während einer Welle antippen und um Hilfe bitten. Pro Welle geht das einmal.`,
+  'sechster-stuhl': `Die sechs Stühle sind Bauplätze. Das Schild sagt dir, welchen Turm der jeweilige Gott mag. Der passende Turm schießt ${pct(SEAT_BONUS.range - 1)} Prozent weiter und trifft ${pct(SEAT_BONUS.damage - 1)} Prozent stärker. Auf dem sechsten Stuhl bekommt jeder Turm den Vorteil.`,
+  orogas: `Tippe während einer Welle auf das Tor: Orogas klopft und hält Gegner in der Nähe kurz auf. Danach braucht er ${KNOCK.recharge} Sekunden Pause. Alle ${KNOCK.riegelEvery} Wellen wird sein Klopfen stärker. Flieger spüren es nicht, Bosse nur wenig.`,
+};
+for (const [id, speech] of Object.entries(HERMION)) GUIDES[id].speech = speech;
 export const guideFor = (mapId) => (Object.hasOwn(GUIDES, mapId) ? GUIDES[mapId] : null);
 
 const tag = (x, y, text, tap = false) => ({ x, y, text, tap });

@@ -2292,3 +2292,7 @@ Exporte unter `docs/design/export/`, Akteure über `src/actors.js` (`marked`, 1,
 ## 2026-12-25 Akt III Feedback: Erklärkarten, Wetter, Wege, Mondschatten (PR #570, nicht mergen)
 - Erklärkarte und Feldschilder für acht Sonderkarten; Wetterschicht auf allen Karten; Wegfarben der Akt-III-Szenen an den Boden angepasst (`src/path-style.js`); schwarzer Nebel um Gegner im Mondschatten.
 - npm test 1504 grün, Browser ohne Konsolenfehler. Offen: Abnahme, Handy, was davon live geht.
+
+- 25.12.2026: Akt III – Hermion als Sprecher der Kartenerklärungen vorbereitet (Arbeitsstand).
+- Kartenfreischaltung und verständlich überarbeitete Texte stehen noch aus; nicht veröffentlicht.
+- Prüfung: npm test bestanden.
