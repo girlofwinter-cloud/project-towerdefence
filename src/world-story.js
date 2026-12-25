@@ -1,6 +1,6 @@
 // Story-Texte der Weltkarte (B-311a, Mensch-Freigabe 12.12.2026). Nur Daten, keine Logik.
-// Rote Linie Akt 1: Die Horde der Roten Krähen stiehlt am Glutfels das Glutsiegel und trägt es bis zu den
-// Pirateninseln; dort zerbricht die Nekromantin das Siegel, der Fluch erwacht (Wende zu Akt 2).
+// Rote Linie Akt 1: Das Glutsiegel hält die ewige Nacht gefangen. Die Horde stiehlt es für die Nekromantin,
+// die es auf den Pirateninseln zerbricht (Wende zu Akt 2: Alva retten, acht Splitter sammeln).
 // Schlüssel = Karten-IDs aus MAPS. before/after ist ein Text oder eine Liste von Tafeln (siehe storyTiles). before: vor dem ersten Start, after: nach dem ersten Sieg; je Tafel höchstens 3 Sätze.
 // Specials (Weihnachtsdorf, Grand-Prix-Insel) liegen abseits der Route und haben eine eigene, abgeschlossene Geschichte.
 // voices: wer eine Tafel spricht, wenn nicht Alva (mood = Ausdruck des Sprechers); Sprecher siehe SPEAKERS.
@@ -65,28 +65,28 @@ export const VOYAGE_STORY = [
 
 export const WORLD_STORY = {
   meadow: {
-    before: 'Frühling in Lindenbach, und am Lindentor wartet die erste Karawane des Jahres. Hörst du die Trommeln im Nebelmoor? Kobolde kommen, also halte das Tor, bis die Wagen rollen!',
-    after: 'Die Wagen rollen, dank dir! Aber die Kerle trugen eine rote Krähe auf schwarzem Tuch, die habe ich noch nie gesehen. Ihre Spur führt hinauf ins Eis.',
+    before: 'Ich bin Alva, und das ist Lindenbach. Kobolde greifen an, und die Karawane ist noch nicht in Sicherheit. Bau Türme und halte sie auf!',
+    after: 'Danke, meine Wagen sind heil! Die Kobolde trugen Fahnen mit einer roten Krähe. Das ist eine ganze Horde, und sie zieht nach Norden ins Eis.',
     voices: { after: { speaker: 'karawane' } },
   },
   ice: {
-    before: 'Hallo, kleiner Mensch! König hat gehört, hier gibt Fisch. König holt nur bisschen, vielleicht alles.',
-    after: 'Frostmark ist gerettet, und die Fischer teilen ihren Fang mit dir! Ein gefangener Kobold hat geplaudert: Die Horde zieht zum Glutfels. Dort schläft der alte Drache Glimmer auf seinem Gold.',
+    before: 'Hallo, kleiner Mensch! Ich bin König von Horde. König holt nur bisschen Fisch, vielleicht alles.',
+    after: 'Die Fischer sind gerettet! Ein Kobold hat geplaudert: Der Oger-König soll für jemanden das Glutsiegel stehlen. Es liegt beim Drachen Glimmer im Vulkan, schnell hin!',
     voices: { before: { speaker: 'oger', mood: 'gemuetlich' } },
   },
   volcano: {
-    before: 'Mmh … wer trappelt da über meinen Ascheweg? Plünderer, und ich bin doch so müde. Halte sie von meinem Gold fern, ja?',
-    after: 'Mmh … mein Gold ist noch da. Aber wo ist der Stein, der darunter lag? Wer das Glutsiegel in den dunklen Wald trägt, weckt, was besser schläft.',
+    before: 'Mmh … ich bin Glimmer, und ich bewache das Glutsiegel. Es hält einen alten Fluch gefangen, aber ich bin so müde. Hilfst du mir?',
+    after: 'Mmh … du hast sie besiegt, aber einer ist mit dem Siegel entwischt. Zerbricht es, kommt die ewige Nacht. Er lief zum Friedhof, hol es zurück!',
     voices: { before: { speaker: 'glimmer' }, after: { speaker: 'glimmer' } },
   },
   graveyard: {
-    before: 'Ein Gast, wie schön. Meine Freunde stehen gerade erst auf, sei also leise. Oder bleib für immer bei ihnen.',
-    after: 'Die Sonne geht auf, und die Skelette zerfallen zu Staub. Du hast die ganze Nacht durchgehalten! Die Horde zieht nach Süden, wo gerade Erntefest gefeiert wird.',
+    before: 'Ein Gast, wie schön, ich bin die Nekromantin, und die Toten sind meine Freunde. Du suchst das Siegel? Ach, die Horde bringt es mir gerade.',
+    after: 'Für sie stiehlt die Horde also! Als ihre Skelette kamen, hat meine Laterne ganz hell geleuchtet, und sie sind zurückgewichen. Komm, die Horde flieht zum Erntefest.',
     voices: { before: { speaker: 'nekromantin', mood: 'hoeflich' } },
   },
   fork: {
-    before: 'Kürbisse, Laternen, Musik: Das Dorf feiert die Ernte. Doch die Horde kommt von zwei Seiten, oben schnell, unten schwer. Rette das Fest!',
-    after: 'Es wird weitergetanzt, und der größte Kürbis gehört dir! Die anderen sind Richtung Berge gelaufen. Zur Zwergenmine, wenn du mich fragst.',
+    before: 'Hier feiert das ganze Dorf, und die Horde will mitten hindurch. Sie kommt von zwei Seiten. Beschütze das Fest!',
+    after: 'Das Fest ist gerettet, der größte Kürbis gehört dir! Die Kerle haben nach Sprengpulver gefragt. Das gibt es nur in der Zwergenmine.',
     voices: { after: { speaker: 'bauer' } },
   },
   // Akt III: je Zeitpunkt eine Liste von Tafeln, wörtlich aus docs/design/briefs/akt-3-story.md.
@@ -133,18 +133,18 @@ export const WORLD_STORY = {
     ],
   },
   mine: {
-    before: 'Willkommen im Berg, hier gibt es Erz und hartes Brot! Die Halunken wollen unser Sprengpulver. Halt mit uns die Tore!',
-    after: 'Du hast Könige Leute gehauen. König hat trotzdem Pulverkarren, ätsch. König jetzt nicht mehr nett.',
+    before: 'Willkommen in der Mine! Die Horde will unser Sprengpulver. Damit kann man sogar ein Glutsiegel zerbrechen, also halt mit uns die Tore!',
+    after: 'Du hast Königs Leute gehauen. König hat trotzdem einen Karren Pulver, ätsch. König bringt jetzt alles zum Schiff.',
     voices: { before: { speaker: 'zwergenmeister' }, after: { speaker: 'oger', mood: 'boese' } },
   },
   coast: {
-    before: 'Die Burg der Küstenwache ist das letzte Bollwerk vor dem Meer. Die Horde will mit Siegel und Pulver auf ihre Schiffe. Halte die Festung!',
-    after: 'Du hast deine Mauern behalten, ich behalte das Siegel. Meine Segel fahren zu den Pirateninseln. Komm nur, ich warte.',
+    before: 'Die Horde hat das Siegel und das Pulver, und am Hafen wartet ihr Schiff. Halte die Burg, sonst fahren sie zur Nekromantin!',
+    after: 'Deine Burg steht noch, aber ein Schiff kam durch. Jetzt habe ich das Siegel und das Pulver. Komm zu den Pirateninseln, wenn du dich traust.',
     voices: { before: { mood: 'besorgt' }, after: { speaker: 'nekromantin', mood: 'hoeflich' } },
   },
   pirates: {
-    before: 'Danke, dass du mir bis hierher gefolgt bist. So viele Siege, so viel Mut. Es wäre schade, wenn er umsonst war.',
-    after: 'Du hast es geschafft, die Horde ist geschlagen! Das Lindenreich ist frei, und ich war noch nie so stolz auf dich.',
+    before: 'Du bist wirklich gekommen. Heute Nacht zerbreche ich das Siegel. Dann schläft keiner meiner Freunde mehr, und keiner lässt mich je wieder allein.',
+    after: 'Die Horde ist geschlagen, und ich bin so stolz auf dich! Aber wo ist die Nekromantin? Und wo ist das Siegel?',
     voices: { before: { speaker: 'nekromantin', mood: 'hoeflich' } },
   },
   // Specials abseits der Route
@@ -169,76 +169,77 @@ export function storyTiles(id, moment) {
   return Array.isArray(content) ? content : [{ speaker: 'alva', ...entry?.voices?.[moment], text: content }];
 }
 
-// B-332: Akt II (Albtraum), Texte wörtlich aus docs/design/briefs/akt-2-story.md. Je Zeitpunkt eine Liste von Tafeln,
+// B-332: Akt II (Albtraum), Texte wörtlich aus docs/design/briefs/story-verstaendlich.md. Je Zeitpunkt eine Liste von Tafeln,
 // nacheinander gezeigt. before: vor dem ersten Albtraum-Start, after: nach dem ersten Albtraum-Sieg.
 export const WORLD_STORY_ACT2 = {
   pirates: {
     before: [
-      { speaker: 'nekromantin', mood: 'hoeflich', text: 'Deine kleine Freundin nehme ich mit, ich brauche ihr Licht. Die Laterne darfst du behalten.' },
-      { speaker: 'laterne', text: '… hörst du mich? Es ist so dunkel hier. Komm mich holen, bitte.' },
+      { speaker: 'nekromantin', mood: 'hoeflich', text: 'Nur Alvas Licht kann das Siegel wieder heilen. Darum nehme ich sie mit. Ihre Laterne darfst du behalten.' },
+      { speaker: 'laterne', text: 'Ich bin es, Alva, und ich spreche durch die Laterne! Das Siegel ist in acht Splitter zerbrochen. Finde sie, dann kann ich es heilen.' },
     ],
     after: [
-      { speaker: 'karawane', mood: 'ernst', text: 'Ich habe ein Schiff, ich bringe dich zurück. Hier, das lag am Strand: ein Stück vom Siegel. Such die anderen, bevor es für uns alle zu spät ist.' },
+      { speaker: 'karawane', mood: 'ernst', text: 'Hier am Strand lag der erste Splitter! Die anderen liegen an den Orten, die du schon kennst. Ich habe ein Schiff und bringe dich zurück.' },
     ],
   },
   coast: {
     before: [
-      { speaker: 'oger', mood: 'traurig', text: 'König hat gerufen, und Leute sind gekommen. Aber Leute hören nicht mehr. Leute haben kalte Augen.' },
+      { speaker: 'oger', mood: 'traurig', text: 'Böse Frau hat König reingelegt. Königs Leute sind verflucht und hören nicht mehr auf König. Haben ganz kalte Augen.' },
     ],
     after: [
-      { speaker: 'laterne', text: 'Zwei Splitter, ich spüre sie. Über dem Glutfels kreist Glimmer. Pass auf dich auf, von hier kann ich dich nicht warnen.' },
+      { speaker: 'laterne', text: 'Das ist der zweite Splitter! Ich sehe Glimmer am Himmel kreisen, der Fluch hat ihn böse gemacht. Such weiter, in der Zwergenmine.' },
     ],
   },
   mine: {
     before: [
-      { speaker: 'laterne', text: 'Kein einziger Zwerg mehr, oder? Trau dem tiefen Stollen nicht. Hörst du das Klopfen da unten?' },
+      { speaker: 'laterne', text: 'Die Zwerge sind weg, die Nekromantin hat sie gefangen. Der dritte Splitter muss hier sein. Hörst du auch das Klopfen, tief unten?' },
     ],
     after: [
-      { speaker: 'karawane', mood: 'ernst', text: 'Es gab nie eine Krähe, die ich nicht selbst gemalt habe. Sie hat mir meinen Bruder versprochen. Hinter dir fällt jetzt das Gitter, es tut mir leid.' },
+      { speaker: 'karawane', mood: 'ernst', text: 'Den dritten Splitter hast du, aber hier endet dein Weg. Ich helfe der Nekromantin, sie gibt mir dafür meinen toten Bruder zurück. Es tut mir leid.' },
+      { speaker: 'laterne', text: 'Sie hat uns verraten! Dann hat sie auch die Krähen-Fahnen für die Horde gemalt. Komm, es gibt noch einen anderen Stollen hinaus.' },
     ],
   },
   fork: {
     before: [
-      { speaker: 'laterne', text: 'Sind alle Bauern fort? Dort habe ich immer getanzt. Vergiss nicht, wie es da geklungen hat.' },
+      { speaker: 'laterne', text: 'Auch die Bauern sind gefangen. Hier habe ich früher getanzt. Hol den vierten Splitter, dann holen wir auch sie zurück.' },
     ],
     after: [
-      { speaker: 'karawane', mood: 'reumuetig', text: 'Er ist zurückgekommen, aber er kennt meinen Namen nicht. Das ist nicht mein Bruder. Was habe ich getan?' },
+      { speaker: 'karawane', mood: 'reumuetig', text: 'Mein Bruder ist wieder da, aber er kennt nicht einmal meinen Namen. Die Nekromantin hat mich belogen. Was habe ich nur getan?' },
     ],
   },
   graveyard: {
     before: [
-      { speaker: 'laterne', text: 'Ich glaube, du bist ganz nah. Sie sagt, ohne mein Licht wird das Siegel nie heil. Bleib nicht stehen.' },
+      { speaker: 'laterne', text: 'Vier Splitter haben wir, der fünfte liegt hier bei den Gräbern. Beeil dich, mein Licht wird schwächer.' },
     ],
     after: [
-      { speaker: 'nekromantin', mood: 'hoeflich', text: 'Du hast ihr Flüstern gehört? Genieße es, ihr Licht wird schwächer. Bald hört sie nur noch mich.' },
+      { speaker: 'nekromantin', mood: 'hoeflich', text: 'Fünf Splitter, wie fleißig. Aber ohne Alvas Licht sind sie nur Scherben. Und bald ist es erloschen.' },
     ],
   },
   meadow: {
     before: [
-      { speaker: 'karawane', mood: 'reumuetig', text: 'Lindenbach ist leer, am Tor brennt ein grünes Feuer. Ich weiß, du traust mir nicht mehr. Lass mich trotzdem helfen.' },
+      { speaker: 'karawane', mood: 'reumuetig', text: 'Ich habe dich verraten, und es tut mir leid. Jetzt ist auch Lindenbach verflucht. Der sechste Splitter ist hier, lass mich dir helfen.' },
     ],
     after: [
-      { speaker: 'oger', mood: 'gemuetlich', text: 'Böse Frau ist am Feuerberg, kleine Freundin auch. Kleine Freundin hat König mal Suppe gegeben. König kommt mit.' },
+      { speaker: 'oger', mood: 'gemuetlich', text: 'König weiß, wo Alva ist! Böse Frau hat sie im Vulkan eingesperrt. Alva hat König mal Suppe gegeben, also hilft König jetzt.' },
     ],
   },
   ice: {
     before: [
-      { speaker: 'oger', mood: 'traurig', text: 'König kennt Eis, König war hier. Fisch ist weg, Fischer sind weg. König friert, aber König geht weiter.' },
+      { speaker: 'oger', mood: 'traurig', text: 'König kennt Eis. Hier ist Splitter Nummer sieben. Danach gehen wir zum Vulkan und holen Alva.' },
     ],
     after: [
-      { speaker: 'glimmer', mood: 'verflucht', text: 'Alles brennt in meinem Kopf, und eine Stimme sagt, du bist der Dieb. Komm nur zu meinem Berg. Dann verbrennst du.' },
+      { speaker: 'glimmer', mood: 'verflucht', text: 'Du hast sieben Splitter, du Dieb! Die Stimme in meinem Kopf sagt, du willst mein Gold. Komm nur zum Vulkan, dann verbrenne ich dich.' },
     ],
   },
   volcano: {
     before: [
-      { speaker: 'karawane', mood: 'ernst', text: 'Sie glaubt noch, ich gehöre zu ihr, darum lässt mich der Berg ein. Wenn das Siegel heil wird, muss mein Bruder wieder gehen. Ich öffne trotzdem.' },
-      { speaker: 'kastellanin', mood: 'bedrohlich', text: 'Ich blieb, als alle anderen gingen, und keiner kam zurück. Jetzt bleibt ihr Licht bei mir. Und du nimmst es mir nicht.' },
+      { speaker: 'karawane', mood: 'ernst', text: 'Die Nekromantin glaubt noch, ich gehöre zu ihr. Darum kann ich dir den Berg öffnen. Den achten Splitter trägt sie in ihrer Krone.' },
+      { speaker: 'kastellanin', mood: 'bedrohlich', text: 'Erkennst du mich nicht? Früher war ich die Hüterin des Siegels, und alle ließen mich hier allein. Alva bleibt bei mir, für immer!' },
     ],
     after: [
-      { speaker: 'alva', text: 'Du bist wirklich gekommen. Sie hat gesagt, du hättest mich vergessen, aber ich habe jede Nacht auf deine Türme gehört. Schau, die Sonne geht auf.' },
-      { speaker: 'glimmer', mood: 'schlaefrig', text: 'Mmh … danke, mein Freund, das war ein böser Traum. Das Siegel ist heil, nur ein kleiner Riss ist geblieben. Hörst du das Klopfen auch, Alva?' },
-      { speaker: 'bauer', mood: 'froh', text: 'Wir waren alle im Berg gefangen, und jetzt fehlt keiner mehr! Der Zwerg tanzt, der Oger frisst, und die Alva lacht. Komm, dein Platz ist frei.' },
-      { speaker: 'alva', text: 'Du stehst ja ganz allein da hinten. Du hast die Krähe gemalt, jetzt mal uns eine Fahne fürs Fest. Und setz dich zu uns.' },
+      { speaker: 'alva', text: 'Du hast mich gefunden! Mit allen acht Splittern kann mein Licht das Siegel heilen. Schau, die Nacht ist vorbei, und die Sonne geht auf.' },
+      { speaker: 'glimmer', mood: 'schlaefrig', text: 'Mmh … danke, mein Freund, das war ein böser Traum. Der Fluch ist weg, nur ein kleiner Riss ist im Siegel geblieben. Hörst du das Klopfen auch, Alva?' },
+      { speaker: 'bauer', mood: 'froh', text: 'Alle Gefangenen sind frei! Der Zwerg tanzt, der Oger isst, und Alva lacht. Komm zum Fest, dein Platz ist frei.' },
+      { speaker: 'alva', text: 'Schau, wer da ganz allein steht: die Karawanenführerin. Am Ende hat sie uns geholfen. Komm, mal uns eine neue Fahne, diesmal ohne Krähe!' },
     ],
   },
 };
@@ -246,7 +247,7 @@ export const WORLD_STORY_ACT2 = {
 // Wende am Ende von Akt 1 (nach dem ersten Sieg auf den Pirateninseln), Bild: Glutfels bei Nacht
 export const WORLD_TURN = {
   title: 'Der Fluch erwacht',
-  text: 'Freut euch ruhig. Das Siegel ist zerbrochen, und Glimmer öffnet die Augen. An jedem Ort, den du befreit hast, beginnt jetzt meine Nacht.',
+  text: 'Zu spät, das Siegel ist zerbrochen! Der Fluch ist frei, und sogar Glimmer gehorcht mir. Alle, die du besiegt hast, stehen jetzt in meiner Nacht wieder auf.',
   speaker: 'nekromantin',
   mood: 'bedrohlich',
 };
