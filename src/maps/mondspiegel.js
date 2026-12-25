@@ -80,7 +80,7 @@ const map = {
     [6, 12], [7, 12], // Opfergaben
     [12, 12], [13, 12], // Zelt der Pilger
   ],
-  obstacleReason: 'Hier stehen die Zuschauer, die Quelle oder alte Steine',
+  obstacleReason: 'Hier stehen die Zuschauer, die Quelle oder ein Fels',
   flagTiles: [],
   world: 'alte-welt',
   noNightmare: true,

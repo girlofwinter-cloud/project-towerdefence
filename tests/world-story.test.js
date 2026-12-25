@@ -1,3 +1,4 @@
+import '../src/maps/index.js';
 // Tests für die Story-Texte der Weltkarte (B-311a): jede Karte hat vorher/nachher, je Tafel höchstens 3 Sätze.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

@@ -29,13 +29,13 @@ const enemy = (s, dist, type = 'grunt') => {
 };
 const run = (s, seconds) => { for (let t = 0; t < seconds; t += 0.05) update(s, 0.05); };
 
-test('Karte: kein Hindernis auf dem Weg, mindestens 140 Bauplätze, Risse und Torsteine gesperrt', () => {
+test('Karte: kein Hindernis auf dem Weg, 132 Bauplätze, Risse und Torsteine gesperrt', () => {
   const s = createGame({ mapId: 'runentore', seed: 1 });
   const tiles = pathTiles(map.waypoints, map.jumps);
   assert.ok(map.obstacles.every(([c, r]) => !tiles.has(`${c},${r}`)));
   let free = 0;
   for (let c = 0; c < COLS; c++) for (let r = 0; r < ROWS; r++) if (canBuild(s, c, r).ok) free++;
-  assert.ok(free >= 140, `nur ${free} Bauplätze`);
+  assert.equal(free, 132); // Mensch 25.12.: so wenige wie im ersten Entwurf
   assert.equal(canBuild(s, 6, 7).ok, false);
   assert.equal(canBuild(s, 12, 9).ok, true);
 });
@@ -109,7 +109,7 @@ test('Runentore: Akteure mit endlicher Lage und vorhandener Figur, am Boden nur 
   const road = pathTiles(def.waypoints, def.jumps);
   const blocked = new Set(def.obstacles.map(String));
   const loose = /falter|rauch|wasser|gischt|seerose|fisch|klang/; // Tiere in der Luft, Wasser, Schall
-  for (const a of RUNENTORE_POSITIONS.leben) {
+  for (const a of RUNENTORE_POSITIONS.leben ?? []) { // Fassung Runde 2 (Mensch 25.12.) hat keine Bewohner
     assert.ok(figures[a.fig], a.fig);
     for (let t = 0; t < 40; t++) {
       const q = pose(a, t);
@@ -120,6 +120,5 @@ test('Runentore: Akteure mit endlicher Lage und vorhandener Figur, am Boden nur 
       assert.ok(!road.has(`${c},${r}`) && blocked.has(`${c},${r}`), `${a.fig} auf ${c},${r}`);
     }
   }
-  assert.ok(RUNENTORE_POSITIONS.leben.some((a) => a.hide));
   for (const f of Object.values(figures)) assert.ok(f.els.length && f.box.every(Number.isFinite));
 });

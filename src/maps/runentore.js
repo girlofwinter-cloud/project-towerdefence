@@ -34,6 +34,8 @@ const obstacles = [
   [16, 7], [16, 8], [17, 8], // Olivenbaum
   [17, 0], [18, 0], [19, 0], [19, 1], // Abbruch vor Orogas
   [7, 13], [13, 13], // Abbruchkante unten
+  // Zypressen, Felsen und Säulenreste (Mensch 25.12.: so wenige Bauplätze wie im ersten Entwurf, 132)
+  [1, 8], [2, 5], [4, 4], [9, 5], [9, 8], [11, 9], [13, 6], [15, 4], [16, 9], [17, 3], [17, 7],
 ];
 
 // Nachbarkarte im Runenhain: Wellen, Besetzung und Kopfgeld wie beim Windkreis
@@ -43,7 +45,7 @@ const map = {
   waypoints,
   jumps,
   obstacles,
-  obstacleReason: 'Hier klafft der Abgrund oder steht ein Stein',
+  obstacleReason: 'Hier klafft der Abgrund oder steht ein Fels',
   flagTiles: [],
   world: 'alte-welt',
   noNightmare: true,

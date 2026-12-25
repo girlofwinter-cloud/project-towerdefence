@@ -28,7 +28,7 @@ export const runentoreFigures = set.figures;
 // Steinlauscher und Tiere: nur wer im Export hide trägt, zieht sich während der Welle zurück
 const lifeSet = figureSet(RUNENTORE_LIFE_FIGURES, MOTION.sprite);
 export const runentoreLife = lifeSet.figures;
-const folk = createActors(lifeSet, POS.leben.map((a) => ({ hide: false, ...a })));
+const folk = createActors(lifeSet, (POS.leben ?? []).map((a) => ({ hide: false, ...a })));
 
 // Torzustand: 'load' | 'ready' | 'turned' | 'round', dazu Ladung 0..1 und Alter der Ehrenrunde (s)
 export function runentoreView(state) {

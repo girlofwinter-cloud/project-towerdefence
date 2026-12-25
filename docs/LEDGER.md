@@ -2337,3 +2337,8 @@ Nur Testserver, Hörprobe durch den Menschen offen.
 
 ### 2026-12-25 · akt3-karten-bau: Zerberus größer, mit Feueratem
 - Zeichen-Maßstab 1,35; Feuer aus jedem verbliebenen Kopf, nur Optik.
+
+### 2026-12-25 · akt3-karten-bau: Runentore, Mondspiegel, Drei Tore spielbar (noch nicht live)
+- Weltkarte (zwei Karten je Ort), Story-Entwürfe, Musik, eigene Horden; Runentore wieder in Fassung Runde 2 mit 132 Bauplätzen (Mensch 25.12.).
+- Erklär-Knopf-Fehler behoben (lag über Bauplätzen). Tests geändert: Schwerpunkt je Welt, Ortslisten, Runentore 132 statt >=140, ohne Bewohner.
+- Offen vor Live: Story-Freigabe, Musik-Lizenz.

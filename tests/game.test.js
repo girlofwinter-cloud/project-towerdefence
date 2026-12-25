@@ -810,15 +810,17 @@ test('Jede Karte hat einen gültigen, überschneidungsfreien Weg', () => {
     assert.ok(w.length >= (id === 'xmas' ? 6 : 7), `${id}: mindestens 5 Kurven (xmas: 4, zwei Bögen um den Markt)`);
     const out = ([c, r]) => c < 0 || r < 0 || c >= COLS || r >= ROWS;
     // Windkreis (Mensch 25.12.): das Ziel liegt mitten im Feld am großen Runenstein
-    assert.ok(out(w[0]) && out(w[w.length - 1]) === !map.wind, `${id}: Ein-/Ausgang außerhalb`);
+    assert.ok(out(w[0]) && out(w[w.length - 1]) === !(map.wind || id === 'mondspiegel' || id === 'drei-tore'), `${id}: Ein-/Ausgang außerhalb`); // dort liegt das Ziel an der Quelle
     let steps = 0;
     for (let i = 0; i < w.length - 1; i++) {
       const dc = w[i + 1][0] - w[i][0];
       const dr = w[i + 1][1] - w[i][1];
+      if (map.jumps?.includes(i)) continue; // Runentore: Sprung durch ein Tor, kein Wegstück
       assert.ok((dc === 0) !== (dr === 0), `${id}: Segment ${i} achsenparallel`);
       steps += Math.abs(dc) + Math.abs(dr);
     }
     for (let i = 1; i < w.length - 1; i++) assert.ok(!out(w[i]), `${id}: innerer Punkt im Feld`);
+    if (map.jumps) continue; // Sprungstrecken prüft tests/runentore.test.js
     const tiles = pathTiles(w);
     assert.equal(tiles.size, steps + 1, `${id}: keine Kachel doppelt`);
   }
@@ -914,6 +916,9 @@ test('B-103: jede Karte hat 2 bis 4 Hindernisse, nie auf Weg/Tor/Ziel, canBuild 
     else if (id === 'hallen') assert.equal(m.obstacles.length, 30, `${id}: Kacheln der gemalten Szene`);
     // Der Windkreis (Design-Abnahme Mensch 25.12.): 66 Kacheln (Runensteine, Haine, Säulen, Steinriese, Berghang, Zelte)
     else if (id === 'windkreis') assert.equal(m.obstacles.length, 66, `${id}: Kacheln der gemalten Szene`);
+    else if (id === 'runentore') assert.equal(m.obstacles.length, 86, `${id}: Kacheln der gemalten Szene`);
+    else if (id === 'mondspiegel') assert.equal(m.obstacles.length, 79, `${id}: Kacheln der gemalten Szene`);
+    else if (id === 'drei-tore') assert.equal(m.obstacles.length, 71, `${id}: Kacheln der gemalten Szene`);
     else if (m.obstacleGroups) assert.equal(m.obstacles.length, { fork: 56, meadow: 17, ice: 38, volcano: 54 }[id] ?? 34, `${id}: Kacheln der großen Bauten`);
     else assert.ok(m.obstacles.length >= 2 && m.obstacles.length <= 4, `${id}: ${m.obstacles.length} Hindernisse`);
     const s = createGame({ mapId: id });
@@ -926,7 +931,10 @@ test('B-103: jede Karte hat 2 bis 4 Hindernisse, nie auf Weg/Tor/Ziel, canBuild 
       // Mensch 11.12.: Wiese neu darf Torturm [19,10] und Wachhaus [19,12] direkt neben dem Ziel [19,11] haben (Brief wiese-neu)
       // Eiswelt neu: Frostfeuer [19,3] und Wachhütte [19,5] stehen neben dem Ausgang [19,4] (Brief eiswelt-neu, Mensch-Freigabe)
       // Vulkan neu: Hort [18..19,4] am Ziel [19,3] und Drachennest [0..1,12] am Eingang [0,11] (Brief vulkan-neu, Mensch-Freigabe)
-      const torNah = (id === 'meadow' && c === 19 && (r === 10 || r === 12)) || (id === 'ice' && c === 19 && (r === 3 || r === 5))
+      // Akt III (abgenommene Bauvorlagen): Bauten direkt an Eingang oder Quelle
+      const nah = { runentore: '0,9 1,9 0,11 1,11', mondspiegel: '9,10 9,11 9,12 0,5 1,5 0,7 1,7 7,10 7,12',
+        'drei-tore': '0,1 1,1 0,3 1,3 9,0 11,0 11,1 18,1 19,1 18,3 19,3 14,10 12,9 12,10' };
+      const torNah = nah[id]?.split(' ').includes(`${c},${r}`) || (id === 'meadow' && c === 19 && (r === 10 || r === 12)) || (id === 'ice' && c === 19 && (r === 3 || r === 5))
         || (id === 'volcano' && ((c >= 18 && r === 4) || (c <= 1 && r === 12)))
         || (id === 'manta' && r === 9 && c <= 5) // Boxengasse liegt direkt unter dem Eingang
         || (id === 'hallen' && c <= 1 && (r === 5 || r === 7)) // Bauten am Eingang [0,6] (Mensch 24.12.)
@@ -4699,6 +4707,9 @@ import { FORMATION, formationFor, lightHpFactor, waveLooks, enemyName } from '..
 const HORDE_IDS = Object.keys(MAPS).filter((id) => MAPS[id].horde);
 // Sonderwelle -> Typen, die unter den normalen Gegnern zusammen die größte Gruppe bilden
 const WAVE_FOCUS = {
+  Torspringer: ['runner'], Heilerzug: ['healer'], Torharpyien: ['harpy'], Sprungherde: ['minotaur'], 'Eherner Sprung': ['talos', 'healer'], Amazonenflug: ['shielded', 'harpy'],
+  'Nachtläufer': ['runner'], Schleierpriester: ['mage'], 'Höllenhunde': ['cerberus'], Mondschatten: ['cerberus', 'harpy', 'mage'], Mondlichter: ['wisp'], Nachtflug: ['bat', 'harpy'],
+  'Torläufer': ['runner'], Prophetenchor: ['mage', 'healer'], 'Dreiköpfige Meute': ['cerberus'], 'Zug der Prophezeiung': ['talos', 'cerberus', 'healer'], Amazonenwall: ['shielded'], 'Orakelvögel': ['bat'],
   // Der Windkreis
   Windläufer: ['runner'], Wirbelherde: ['minotaur'], Harpyiensturm: ['harpy'], Steinmarsch: ['tank'], Kreiswache: ['shielded'], Morgenschwingen: ['bat'],
   // Versunkene Hallen
@@ -5166,7 +5177,11 @@ describe('B-319 Horden aller Karten', () => {
       assert.ok(Object.hasOwn(ENEMY_TYPES, MAPS[id].horde.focus), id);
       assert.ok(MAPS[id].horde.pool.length >= 6, id);
     }
-    assert.equal(new Set(ids.map((id) => MAPS[id].horde.focus)).size, ids.length, 'Schwerpunkte doppelt');
+    // je Welt eindeutig: Akt III (Mensch 25.12., 18 Karten) verwendet Typen aus dem Lindenreich wieder
+    for (const world of [undefined, 'alte-welt']) {
+      const own = ids.filter((id) => MAPS[id].world === world);
+      assert.equal(new Set(own.map((id) => MAPS[id].horde.focus)).size, own.length, 'Schwerpunkte doppelt');
+    }
     const names = ids.flatMap((id) => MAPS[id].horde.pool.map((e) => e.name));
     assert.equal(new Set(names).size, names.length, 'Namen doppelt');
   });

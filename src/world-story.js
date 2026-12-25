@@ -169,19 +169,33 @@ export const WORLD_STORY = {
     before: 'Weit draußen im Meer taucht manchmal eine seltsame Insel auf, mit Tribünen, Lichtern und einer Rennstrecke wie aus einer anderen Welt. Heute ist Rennen, und die Kobolde wollen mitfahren. Halte die Strecke frei!',
     after: 'Die Zielflagge fällt, und die Tribünen toben. Dann verschwindet die Insel wieder im Dunst, bis zum nächsten Rennen.',
   },
-};
-
-// Akt III, Orte, deren Karten erst auf der Testseite liegen (noch nicht in MAPS): erste Karte „before“, letzte „after“
-export const WORLD_STORY_DRAFT = {
-  'drei-tore': {
+  runentore: {
+    before: [
+      { speaker: 'volk', mood: 'froh', text: 'Die Steinlauscher haben ihre alten Tore geweckt. Wer hineingeht, kommt jenseits des Abgrunds wieder heraus.' },
+      { speaker: 'anemor', mood: 'froh', text: 'Auch die Horde! Tippe das geladene Tor an, dann schickst du sie auf eine Ehrenrunde.' },
+    ],
+    after: [
+      { speaker: 'volk', mood: 'froh', text: 'Die Steine sagen danke. Und sie sagen, der Berg hinter den Wolken atmet im Takt des Klopfens.' },
+      { speaker: 'alva', mood: 'olivenhain-staunend', text: 'Berge atmen nicht. Oder?' },
+    ],
+  },
+  mondspiegel: {
     before: [
       { speaker: 'volk', mood: 'froh', text: 'Hier am Orakel wohnt das Quellenvolk. Es macht Krüge und deutet, was die Quelle zeigt. Aber sie ist trüb, seit es klopft.' },
       { speaker: 'volk', mood: 'froh', text: 'Halte die Horde von der Quelle fern, dann kann Selandra wieder hineinsehen.' },
       { speaker: 'selandra', mood: 'ruhig', text: 'Ich bin Selandra, ich sehe, was verborgen ist. Du sollst die Wahrheit erfahren, auch wenn Brontar mir das nie verzeiht.' },
       { speaker: 'selandra', mood: 'ruhig', text: 'Aber die Quelle spricht nur zu Siegern. Und Zerberus, der Hund mit drei Köpfen, bewacht sie gut.' },
     ],
+    after: [
+      { speaker: 'selandra', mood: 'ruhig', text: 'Du hast im Mondlicht nicht weggesehen. Im Spiegel saßen sechs an unserem Tisch.' },
+      { speaker: 'alva', mood: 'olivenhain-staunend', text: 'Wie in Chioneas Wasser! Wer ist der sechste?' },
+      { speaker: 'selandra', mood: 'ruhig', text: 'Geh zu den drei Toren. Die Quelle ist fast wieder klar.' },
+    ],
   },
-  echo: {
+  'drei-tore': {
+    before: [
+      { speaker: 'selandra', mood: 'ruhig', text: 'Zerberus bewacht drei Tore zur Quelle. Sie zeigt dir, wer woher kommt, und eines kannst du verschließen.' },
+    ],
     after: [
       { speaker: 'selandra', mood: 'ruhig', text: 'Orogas war größer als wir alle, und wir bekamen Angst. Er hat uns nie etwas getan. Wir haben ihn trotzdem ausgesperrt.' },
       { speaker: 'selandra', mood: 'ruhig', text: 'Heute Nacht bricht der Riegel am Tor. Brontar will, dass du Orogas zurückschlägst.' },
@@ -189,6 +203,10 @@ export const WORLD_STORY_DRAFT = {
       { speaker: 'selandra', mood: 'ruhig', text: 'Dass du selbst entscheidest.' },
     ],
   },
+};
+
+// Akt III, Orte, deren Karten erst auf der Testseite liegen (noch nicht in MAPS): erste Karte „before“, letzte „after“
+export const WORLD_STORY_DRAFT = {
   'pruefung-der-fuenf': {
     before: [
       { speaker: 'volk', mood: 'froh', text: 'Die Wolkenhirten leben gleich unter dem Tor. Nachts hören sie das Klopfen. Es klingt nicht wütend, es klingt einsam.' },

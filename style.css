@@ -1783,9 +1783,11 @@ body.tut-aktiv #message { display: none; }
 .guide-btn { position: fixed; left: max(10px, env(safe-area-inset-left)); top: 84px; z-index: 12; font-size: 15px; padding: 6px 14px; }
 #guide-talk { position: fixed; inset: 0; z-index: 40; }
 body:has(#guide-talk:not([hidden])) #message { display: none; }
-#guide-talk[hidden] { display: none; }
+#guide-talk[hidden], .guide-btn[hidden] { display: none; }
 @media (max-height: 520px) {
-  .guide-btn { top: 8px; left: 138px; font-size: 13px; padding: 4px 10px; min-height: 32px; }
+  /* Handy: nur das Zeichen, im linken Rand zwischen Anzeige und Fähigkeiten, damit kein Bauplatz verdeckt ist */
+  .guide-btn { top: 134px; left: max(12px, env(safe-area-inset-left)); width: 36px; height: 36px; min-height: 0; padding: 0; font-size: 0; }
+  .guide-btn::before { content: 'ⓘ'; font-size: 20px; }
 }
 
 /* Testseite: Story-Tafeln abgedunkelt über allem (test-page.js) */

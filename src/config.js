@@ -1259,9 +1259,9 @@ const OROGAS = {
 // Die Lebenssumme je Welle hält HORDE.hpBand, es ändert sich die Mischung.
 const P3 = (home, name, icon, tip, factors, atLeast, fill, trim = ['grunt', 'runner', 'tank']) => ({ home, name, icon, tip, factors: { grunt: 0.15, runner: 0.2, tank: 0.5, ...factors }, atLeast, fill, trim });
 const TIP3 = {
-  heal: 'Heilpriesterinnen pflegen die Horde: Gift stoppt die Heilung.',
-  seer: 'Orakel-Priester weben Zauberschilde: Ein Blitz löscht sie.',
-  hound: 'Zerberus wird mit jedem Kopf schneller: Frost bremst ihn.',
+  heal: 'Priesterinnen heilen: Gift stoppt das.',
+  seer: 'Orakel schützt mit Schilden: Blitz hilft.',
+  hound: 'Weniger Köpfe, mehr Tempo: Frost!',
   air: 'Harpyien fliegen: Kanonen treffen sie nicht.',
   talos: 'Talos eilt mit geplatzter Ferse: Frost bereit!',
   wisp: TIP.wisps,
@@ -1272,29 +1272,29 @@ const akt3Horde = (focus, formation, atLeast, pool) => ({
   normal: { factors: { grunt: 0.55, runner: 1.4, tank: 0.85 }, atLeast, fill: ['minotaur', 'runner', 'tank'], trim: ['grunt', 'tank'] },
   pool,
 });
-export const RUNENTORE_HORDE = akt3Horde('harpy', ['squads', 'swarm', 'rearguard'], { minotaur: 4, harpy: 8, healer: 4 }, [
+export const RUNENTORE_HORDE = akt3Horde('healer', ['squads', 'rearguard', 'zebra'], { minotaur: 4, harpy: 8, healer: 6 }, [
   P3(7, 'Torspringer', 'runner', 'Zentauren spüren keinen Frost: Blitz und Pfeile.', { runner: 2 }, { runner: 30, harpy: 8 }, ['runner', 'harpy']),
   P3(11, 'Heilerzug', 'healer', TIP3.heal, { tank: 0.9, healer: 3 }, { healer: 12, tank: 4 }, ['healer', 'tank', 'grunt']),
-  P3(14, 'Harpyiensturm', 'harpy', TIP3.air, {}, { harpy: 40 }, ['harpy']),
+  P3(14, 'Torharpyien', 'harpy', TIP3.air, {}, { harpy: 40 }, ['harpy']),
   P3(18, 'Eherner Sprung', 'talos', TIP3.talos, { tank: 0.6 }, { talos: 8, healer: 8 }, ['talos', 'healer']),
-  P3(11, 'Wirbelherde', 'minotaur', 'Minotauren stürmen getroffen los: Frost bremst.', {}, { minotaur: 22, harpy: 8 }, ['minotaur']),
+  P3(11, 'Sprungherde', 'minotaur', 'Minotauren stürmen getroffen los: Frost bremst.', {}, { minotaur: 22, harpy: 8 }, ['minotaur']),
   P3(11, 'Amazonenflug', 'shielded', 'Blitz bricht Schilde, dann wirken Kanonen.', { shielded: 8 }, { shielded: 20, harpy: 12 }, ['harpy', 'runner']),
 ]);
-export const MONDSPIEGEL_HORDE = akt3Horde('cerberus', ['rearguard', 'squads', 'swarm'], { cerberus: 3, harpy: 6, mage: 3 }, [
+export const MONDSPIEGEL_HORDE = akt3Horde('mage', ['zebra', 'rearguard', 'squads'], { cerberus: 3, harpy: 6, mage: 6 }, [
   P3(7, 'Nachtläufer', 'runner', 'Zentauren spüren keinen Frost: Blitz und Pfeile.', { runner: 2 }, { runner: 30, cerberus: 3 }, ['runner', 'tank']),
   P3(11, 'Schleierpriester', 'mage', TIP3.seer, { tank: 0.8, mage: 2.5 }, { mage: 12, tank: 4 }, ['mage', 'tank', 'grunt']),
-  P3(14, 'Höllenhunde', 'cerberus', TIP3.hound, {}, { cerberus: 16 }, ['cerberus']),
+  P3(14, 'Höllenhunde', 'cerberus', TIP3.hound, {}, { cerberus: 10 }, ['cerberus']),
   P3(18, 'Mondschatten', 'cerberus', TIP3.seer, { tank: 0.6 }, { cerberus: 10, mage: 10, harpy: 10 }, ['cerberus', 'harpy']),
-  P3(11, 'Irrlichtreigen', 'wisp', TIP3.wisp, { mage: 2 }, { wisp: 20 }, ['wisp', 'cerberus']),
-  P3(11, 'Nachtschwingen', 'bat', 'Kanone und Frost treffen keine Flieger.', { bat: 4 }, { bat: 24, harpy: 16 }, ['bat', 'harpy']),
+  P3(11, 'Mondlichter', 'wisp', TIP3.wisp, { mage: 2 }, { wisp: 20 }, ['wisp', 'cerberus']),
+  P3(11, 'Nachtflug', 'bat', 'Kanone und Frost treffen keine Flieger.', { bat: 4 }, { bat: 24, harpy: 16 }, ['bat', 'harpy']),
 ]);
-export const DREI_TORE_HORDE = akt3Horde('cerberus', ['swarm', 'rearguard', 'squads'], { minotaur: 4, cerberus: 4, healer: 3, mage: 3 }, [
+export const DREI_TORE_HORDE = akt3Horde('cerberus', ['swarm', 'zebra', 'squads'], { minotaur: 4, cerberus: 4, healer: 3, mage: 3 }, [
   P3(7, 'Torläufer', 'runner', 'Zentauren spüren keinen Frost: Blitz und Pfeile.', { runner: 2 }, { runner: 30, cerberus: 4 }, ['runner', 'tank']),
   P3(11, 'Prophetenchor', 'mage', TIP3.seer, { tank: 0.7, mage: 2, healer: 2 }, { mage: 8, healer: 8 }, ['mage', 'healer', 'tank']),
-  P3(14, 'Dreiköpfige Meute', 'cerberus', TIP3.hound, {}, { cerberus: 18 }, ['cerberus']),
+  P3(14, 'Dreiköpfige Meute', 'cerberus', TIP3.hound, { grunt: 0.1 }, { cerberus: 11 }, ['cerberus']),
   P3(18, 'Zug der Prophezeiung', 'talos', TIP3.heal, { tank: 0.8 }, { talos: 6, cerberus: 8, healer: 10 }, ['talos', 'cerberus', 'healer']),
   P3(11, 'Amazonenwall', 'shielded', 'Blitz bricht Schilde, dann wirken Kanonen.', { shielded: 9 }, { shielded: 24, healer: 6 }, ['tank', 'runner', 'grunt']),
-  P3(11, 'Geierschwarm', 'bat', 'Kanone und Frost treffen keine Flieger.', { bat: 5 }, { bat: 30, harpy: 10 }, ['bat', 'harpy']),
+  P3(11, 'Orakelvögel', 'bat', 'Kanone und Frost treffen keine Flieger.', { bat: 5 }, { bat: 30, harpy: 10 }, ['bat', 'harpy']),
 ]);
 // Besetzung dieser Karten: die Priester von Akt III kommen dazu
 export const akt3Cast = (extra) => ({
@@ -2696,7 +2696,8 @@ export const WORLD_LEVELS = { views: ['insel', 'welten'], defaultView: 'insel', 
 export const OLD_WORLD_ISLAND = {
   id: 'alte-welt',
   first: 'karawanenrast',
-  maps: { karawanenrast: 'caravan', riesenstrasse: 'giants', hallen: 'hallen', runenhain: 'windkreis' }, // Ort auf der Insel -> Karte in MAPS, in Reihenfolge der Route
+  maps: { karawanenrast: 'caravan', riesenstrasse: 'giants', hallen: 'hallen', runenhain: 'windkreis', orakel: 'mondspiegel' }, // Ort auf der Insel -> erste Karte in MAPS, in Reihenfolge der Route
+  more: { runenhain: ['runentore'], orakel: ['drei-tore'] }, // weitere Karten am selben Ort (in der Ort-Tafel umschaltbar)
   // Canvas der Insel (old-world-canvas.js): Bilder je Sekunde, höchste Pixeldichte, Rand um den Ausschnitt in Szene-px
   paint: { fps: 30, maxDpr: 1.5, margin: 120 },
   plaque: {
@@ -2715,6 +2716,7 @@ export const OLD_WORLD_ISLAND = {
     riesenstrasse: { at: [194, -128], ring: [194, -140], flag: [44, -76], clouds: [11, 12, 14, 15, 16, 17, 18, 19, 20] }, // Straße zwischen den Riesenfüßen
     hallen: { at: [0, -128], ring: [0, -140], flag: [-130, -40], clouds: [10, 13, 21] }, // Tempelgiebel in der Lagune
     runenhain: { at: [0, -138], ring: [0, -150], flag: [-128, -44], clouds: [3, 5, 6, 7, 8, 9] }, // schwebende Runensteine
+    orakel: { at: [0, -128], ring: [0, -140], flag: [-110, -36], clouds: [0, 1, 2] }, // Halbrund der Seherin
   },
   // Die Anfangswolken lassen den Berg frei. Für den gesperrten Götterberg
   // wird eine bestehende Wolkenbank über seiner Ortsminiatur platziert.
@@ -2725,8 +2727,11 @@ export const OLD_WORLD_ROUTE = [
   { map: 'caravan', type: 'route', at: [0, 0], patch: [118, 56], scale: 1 },
   { map: 'giants', type: 'route', at: [0, 0], patch: [118, 56], scale: 1 },
   { map: 'hallen', type: 'route', at: [0, 0], patch: [118, 56], scale: 1 },
-  { map: 'windkreis', type: 'route', at: [0, 0], patch: [118, 56], scale: 1 },
+  ...['windkreis', 'runentore', 'mondspiegel', 'drei-tore'].map((map) => ({ map, type: 'route', at: [0, 0], patch: [118, 56], scale: 1 })),
 ];
+// Alle Karten eines Orts auf der Insel bzw. der Ort einer Karte
+export const oldWorldMapsAt = (place) => [OLD_WORLD_ISLAND.maps[place], ...(OLD_WORLD_ISLAND.more[place] ?? [])].filter(Boolean);
+export const oldWorldPlaceOf = (map) => Object.keys(OLD_WORLD_ISLAND.maps).find((place) => oldWorldMapsAt(place).includes(map));
 // B-395: Aufbruch in die Alte Welt. Koordinaten wie WORLDS_ATLAS.viewBox; view = Ausschnitt, der immer ganz zu sehen ist.
 // route: Weg vom Vulkan zur Küste, Seeweg nördlich um die „?“-Insel, Landweg zur Karawanenrast. keel = Wasserlinie im Schiffsbild (Anteil).
 export const VOYAGE = {
@@ -3795,6 +3800,9 @@ export const SOUND = {
       caravan: { file: 'music-akt3', gain: 1.1 }, // Akt III: Ancient greek inspired folk (Mensch 22.12.), RMS 0,192; x1,1 wie Küstenwache (Mensch 23.12.: zu leise)
       giants:  { file: 'music-giants', gain: 1.8 }, // Misty Ridge (Mensch 25.12.), RMS 0,12
       hallen:  { file: 'music-akt3', gain: 1.1 }, // wie die Karawanenrast
+      runentore: { file: 'music-runenhain', gain: 1.3 }, // My Little Garden of Eden
+      mondspiegel: { file: 'music-orakel', gain: 1.5 }, // Singing Violin
+      'drei-tore': { file: 'music-orakel', gain: 1.5 },
       windkreis: { file: 'music-windkreis', gain: 1.5 }, // Mystical Celtic Instrumental (Mensch 25.12.), RMS 0,142
       mine:    { file: 'music-mine', gain: 1 }, // King's Feast (Mensch 05.12.), RMS 0,187; +3,5 dB (Mensch: zu leise)
     },
