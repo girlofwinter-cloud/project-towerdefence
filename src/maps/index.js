@@ -1,6 +1,6 @@
 // Registrierung der Kartenmodule (Logik, ohne DOM). null = noch nicht gebaut.
 // Module importieren nur config.js und path.js; Spiel-Funktionen bekommen sie als letztes Argument `api`.
-import { DRAFT_MAPS } from '../config.js';
+import { DRAFT_MAPS, MAPS } from '../config.js';
 import runentore from './runentore.js';
 import mondspiegel from './mondspiegel.js';
 import dreiTore from './drei-tore.js';
@@ -21,3 +21,6 @@ export const MODULES = {
 export const moduleOf = (id) => (Object.hasOwn(MODULES, id) ? MODULES[id] : null);
 // Probestrecken (nur Testseite)
 for (const [id, m] of Object.entries(MODULES)) if (m) DRAFT_MAPS[id] = m.map;
+
+// Registrieren, bevor Fortschritt und Kartenauswahl ihre Listen anlegen.
+Object.assign(MAPS, DRAFT_MAPS);

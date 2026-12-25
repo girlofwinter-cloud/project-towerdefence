@@ -1801,3 +1801,5 @@ body.tut-aktiv #message { display: none; }
 .guide-portrait { float: left; width: 90px; height: 90px; object-fit: contain; margin: 0 14px 8px 0; }
 .guide-explanation { clear: both; font-size: 15px; }
 .guide-explanation p { margin: 0 0 9px; }
+
+.wc-variants { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }

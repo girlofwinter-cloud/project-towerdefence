@@ -1,7 +1,7 @@
 // Startbildschirm mit Kartenkarten und Spielende-Plakette (Stil 1, C5).
 // Reine Funktionen (mapCards, endView, doneSvg) sind in Node testbar; mountStartScreen braucht das DOM
 // und wird nur von main.js aufgerufen. Fortschritt wird hier nur gelesen, nie gespeichert.
-import { OLD_WORLD_ISLAND, WORLD_LEVELS, WORLD_INSEL, WORLDS_ATLAS, MAPS, MAX_WAVES, maxWavesFor, VIEW_WIDTH, VIEW_HEIGHT, FRAME_MARGIN, XMAS_PROMO, BADGE_TIERS, GOLD_CONDITIONS, COSMETICS, TOWER_TYPES, DAILY_REWARDS, DAILY_BADGE_NAMES, PENNANT_COLORS, CURSES, CURSE_MEDALS } from './config.js';
+import { OLD_WORLD_ISLAND, OLD_WORLD_VARIANTS, WORLD_LEVELS, WORLD_INSEL, WORLDS_ATLAS, MAPS, MAX_WAVES, maxWavesFor, VIEW_WIDTH, VIEW_HEIGHT, FRAME_MARGIN, XMAS_PROMO, BADGE_TIERS, GOLD_CONDITIONS, COSMETICS, TOWER_TYPES, DAILY_REWARDS, DAILY_BADGE_NAMES, PENNANT_COLORS, CURSES, CURSE_MEDALS } from './config.js';
 import { skinSet } from './skins.js';
 import { xmasPromoState, xmasDefsHtml, xmasShelfHtml, xmasPillHtml, xmasRibbonHtml, xmasRowLabel, XMAS_MEDAL_SVG } from './xmas-promo.js'; // B-306
 import { NM_WOOD_OF_MAP } from './nm-wood.js';
@@ -533,6 +533,16 @@ export function mountStartScreen(root, opts) {
     const curse = card.open && curseOffered(progress, card.id, !!opts.allOpen && !opts.worldDemo?.())
       ? { ...CURSES[MAPS[card.id].curse], medal: curseMedal(progress, card.id) } : undefined;
     cardEl.innerHTML = worldCardHtml({ ...card, curse }, promo());
+    if (card.open && isOldIsland() && OLD_WORLD_VARIANTS[card.id]) {
+      const variants = document.createElement('div');
+      variants.className = 'wc-variants';
+      for (const id of OLD_WORLD_VARIANTS[card.id]) {
+        const button = Object.assign(document.createElement('button'), { type: 'button', className: 'wbtn wbtn-gold', textContent: MAPS[id].name });
+        button.dataset.variant = id;
+        variants.append(button);
+      }
+      cardEl.append(variants);
+    }
     cardEl.style.width = `${layout.card}px`;
     cardEl.style.maxHeight = 'none';
     const height = cardEl.offsetHeight;
@@ -662,7 +672,12 @@ export function mountStartScreen(root, opts) {
   cardEl.addEventListener('click', (ev) => {
     const t = ev.target instanceof Element ? ev.target.closest('button') : null;
     if (!t) return;
-    if (t.matches('.wc-close')) closeCard();
+    if (t.dataset?.variant && OLD_WORLD_VARIANTS[selected]?.includes(t.dataset.variant) && cardOf(selected)?.open) {
+      const id = t.dataset.variant;
+      const start = () => { hide(); opts.onPick(id, 'normal', false); };
+      if (closable && opts.confirmLeave) opts.confirmLeave(start); else start();
+    }
+    else if (t.matches('.wc-close')) closeCard();
     else if (t.matches('.book-play')) pick(selected, cardAct(selected) === 2 ? 'nightmare' : 'normal');
     else if (t.matches('.book-curse')) pick(selected, cardAct(selected) === 2 ? 'nightmare' : 'normal', true);
     else if (t.matches('.wc-story')) tell(readStory(progress, selected, cardAct(selected)), () => cardEl.querySelector('.wc-story')?.focus({ preventScroll: true }));

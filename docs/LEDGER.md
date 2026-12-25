@@ -2310,3 +2310,11 @@ Nur Testserver, Hörprobe durch den Menschen offen.
 - 25.12.2026: Hermion erklärt die acht Karten in kurzen Worten; main integriert.
 - Probe der Freischaltung: bestehende Weg-, Hindernis- und Hordentests schlagen fehl.
 - Freischaltung zurückgenommen; Prüfungen und Spielregeln bleiben unverändert.
+
+- 25.12.2026: Akt III – acht Karten für Auswahl und Fortschritt vorbereitet; Orte gruppiert.
+- Vollständige Tests derzeit rot: bestehende Karten-, Horden-, Musik- und Weltkartenprüfungen müssen angepasst werden.
+- Arbeitsstand nicht veröffentlicht.
+
+- 25.12.2026: Akt III – Veröffentlichung der acht Karten mit Hermions Erklärungen auf ausdrücklichen Wunsch vorbereitet.
+- npm test: 1493 bestanden, 11 fehlgeschlagen (Wege, Hindernisse, Horden, Randzeichnung, Karteninfos und Musik).
+- Mensch prüft die fehlgeschlagenen Tests später; Änderungen an der Freischaltung sind noch nicht vollständig geprüft.

@@ -1,7 +1,8 @@
 // Fortschritt (B-093): Rekorde, Siege und freigeschaltete Karten.
 // Reine Logik ohne DOM und ohne window: der Speicher wird als Objekt mit getItem/setItem übergeben.
-import { MAPS, enemyCatalog, START_LIVES, PROGRESS_KEY, OLD_STARS_MAX, BADGE_TIERS, NIGHTMARE, ALL_MAPS_OPEN, DAILY_REWARDS, PENNANT_COLORS, MAP_BOOKS, WORLD_ROUTE, WORLDS_ATLAS, OLD_WORLD_ISLAND, CURSE_MEDALS, maxWavesFor } from './config.js';
+import { MAPS, enemyCatalog, START_LIVES, PROGRESS_KEY, OLD_STARS_MAX, BADGE_TIERS, NIGHTMARE, ALL_MAPS_OPEN, DAILY_REWARDS, PENNANT_COLORS, MAP_BOOKS, WORLD_ROUTE, WORLDS_ATLAS, OLD_WORLD_ISLAND, OLD_WORLD_VARIANTS, CURSE_MEDALS, maxWavesFor } from './config.js';
 
+import './maps/index.js';
 import { sanitizeDaily, isDateString } from './daily.js';
 
 // Alle Karten in der Reihenfolge von MAPS (Albtraum- und Kosmetik-Listen bauen darauf auf).
@@ -370,7 +371,8 @@ export function markVoyageSeen(progress) {
 export function isMapPlayable(progress, mapId, allOpen = ALL_MAPS_OPEN) {
   if (isSiteOpen(progress, mapId, WORLD_ROUTE, allOpen)) return true;
   const old = WORLDS_ATLAS.worlds.find((w) => w.id === OLD_WORLD_ISLAND.id);
-  return !!old && oldWorldReached(progress, allOpen) && isSiteOpen(progress, mapId, old.route, allOpen);
+  const site = Object.entries(OLD_WORLD_VARIANTS).find(([, ids]) => ids.includes(mapId))?.[0] ?? mapId;
+  return !!old && oldWorldReached(progress, allOpen) && isSiteOpen(progress, site, old.route, allOpen);
 }
 
 export function isNightmareUnlocked(progress, mapId, route = WORLD_ROUTE, allOpen = ALL_MAPS_OPEN) {
@@ -424,7 +426,7 @@ export function newlyOpenedSites(before, after, route = WORLD_ROUTE, allOpen = A
 }
 
 // Route der Welt, zu der eine Karte gehört (ohne Treffer: Lindenreich)
-export const routeOfMap = (mapId) => WORLDS_ATLAS.worlds.find((w) => w.route.some((s) => s.map === mapId))?.route ?? WORLD_ROUTE;
+export const routeOfMap = (mapId) => WORLDS_ATLAS.worlds.find((w) => w.route.some((s) => s.map === mapId || OLD_WORLD_VARIANTS[s.map]?.includes(mapId)))?.route ?? WORLD_ROUTE;
 
 // B-311c: wie startMap, aber mit der Freischaltung Ort für Ort: zuletzt gewählte Karte, falls ihr Ort offen ist;
 // sonst der nächste Ort des Hauptwegs, sind alle gewonnen der letzte offene.

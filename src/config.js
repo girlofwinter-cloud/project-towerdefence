@@ -2647,7 +2647,7 @@ export const WORLD_LEVELS = { views: ['insel', 'welten'], defaultView: 'insel', 
 export const OLD_WORLD_ISLAND = {
   id: 'alte-welt',
   first: 'karawanenrast',
-  maps: { karawanenrast: 'caravan', riesenstrasse: 'giants', hallen: 'hallen', runenhain: 'windkreis' }, // Ort auf der Insel -> Karte in MAPS, in Reihenfolge der Route
+  maps: { karawanenrast: 'caravan', riesenstrasse: 'giants', hallen: 'hallen', runenhain: 'windkreis', orakel: 'mondspiegel', goetterberg: 'pruefung-der-fuenf' }, // Ort auf der Insel -> Karte in MAPS, in Reihenfolge der Route
   // Canvas der Insel (old-world-canvas.js): Bilder je Sekunde, höchste Pixeldichte, Rand um den Ausschnitt in Szene-px
   paint: { fps: 30, maxDpr: 1.5, margin: 120 },
   plaque: {
@@ -2665,7 +2665,9 @@ export const OLD_WORLD_ISLAND = {
     // clouds = Wolkenbänke aus insel-nebel.svg (Reihenfolge im Bild), die über der Statue liegen und beim Freischalten weichen
     riesenstrasse: { at: [194, -128], ring: [194, -140], flag: [44, -76], clouds: [11, 12, 14, 15, 16, 17, 18, 19, 20] }, // Straße zwischen den Riesenfüßen
     hallen: { at: [0, -128], ring: [0, -140], flag: [-130, -40], clouds: [10, 13, 21] }, // Tempelgiebel in der Lagune
-    runenhain: { at: [0, -138], ring: [0, -150], flag: [-128, -44], clouds: [3, 5, 6, 7, 8, 9] }, // schwebende Runensteine
+    runenhain: { at: [0, -138], ring: [0, -150], flag: [-128, -44], clouds: [3, 5, 6, 7, 8, 9] },
+    orakel: { at: [0, -125], ring: [0, -137], flag: [-110, -40], clouds: [0, 1, 2] },
+    goetterberg: { at: [0, -125], ring: [0, -137], flag: [-110, -40], clouds: [] }, // schwebende Runensteine
   },
   // Die Anfangswolken lassen den Berg frei. Für den gesperrten Götterberg
   // wird eine bestehende Wolkenbank über seiner Ortsminiatur platziert.
@@ -2677,7 +2679,11 @@ export const OLD_WORLD_ROUTE = [
   { map: 'giants', type: 'route', at: [0, 0], patch: [118, 56], scale: 1 },
   { map: 'hallen', type: 'route', at: [0, 0], patch: [118, 56], scale: 1 },
   { map: 'windkreis', type: 'route', at: [0, 0], patch: [118, 56], scale: 1 },
+  { map: 'mondspiegel', type: 'route', at: [0, 0], patch: [118, 56], scale: 1 },
+  { map: 'pruefung-der-fuenf', type: 'route', at: [0, 0], patch: [118, 56], scale: 1 },
 ];
+// Weitere Karten desselben Orts, zugänglich sobald der Ort offen ist.
+export const OLD_WORLD_VARIANTS = { windkreis: ['runentore', 'singende-steine'], mondspiegel: ['drei-tore', 'echo'], 'pruefung-der-fuenf': ['sechster-stuhl', 'orogas'] };
 // B-395: Aufbruch in die Alte Welt. Koordinaten wie WORLDS_ATLAS.viewBox; view = Ausschnitt, der immer ganz zu sehen ist.
 // route: Weg vom Vulkan zur Küste, Seeweg nördlich um die „?“-Insel, Landweg zur Karawanenrast. keel = Wasserlinie im Schiffsbild (Anteil).
 export const VOYAGE = {

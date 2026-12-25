@@ -30,7 +30,7 @@ test('Ohne Sieg sind fünf Orte gesperrt, nur die Karawanenrast liegt frei und i
   assert.deepEqual(sites.filter(({ status }) => status === 'locked').length, 5);
   assert.deepEqual(sites.filter(({ clouded }) => !clouded).map(({ id, hint, status, map }) => [id, hint, status, map]),
     [['karawanenrast', 'Spielbar', 'ready', 'caravan']]);
-  assert.deepEqual(WORLDS_ATLAS.worlds.find(({ id }) => id === OLD_WORLD_ISLAND.id).route.map(({ map }) => map), ['caravan', 'giants', 'hallen', 'windkreis']);
+  assert.deepEqual(WORLDS_ATLAS.worlds.find(({ id }) => id === OLD_WORLD_ISLAND.id).route.map(({ map }) => map), ['caravan', 'giants', 'hallen', 'windkreis', 'mondspiegel', 'pruefung-der-fuenf']);
 });
 
 test('Der Insel-Export hat für jeden Ort eine Ebene, eine Plakette und gültige SVG-Kunst', () => {
