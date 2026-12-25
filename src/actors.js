@@ -7,7 +7,8 @@ import { COLS, ROWS, TILE, FRAME_MARGIN } from './config.js';
 // Arten, die auf dem Handy nur zur Hälfte gezeichnet werden (Wasserstriche, Falter, Blüten im Wind)
 const THINNED = ['fliessen', 'flattern', 'wehtfort'];
 // Arten, die nur in Bewegung Sinn haben (fehlen bei reduzierter Bewegung)
-const MOVING_ONLY = ['aufflug-flug', 'schwarm'];
+const MOVING_ONLY = ['aufflug-flug', 'schwarm', 'zug'];
+export const SCHRECK_S = 1.1; // s Schreck nach einem Klopfen (Akteure mit schreck, art 'klopf')
 // Stoff, Rauch, Wasser und Licht bleiben während einer Welle stehen; alles Lebende im Spielfeld zieht sich zurück
 const SCENERY = /^(rauch|wasser|seerosenring|wimpel|tuch|laterne|herdfeuer|flamme|boot|bluetenblatt)/;
 export const FADE = 0.8; // s für Rückzug und Rückkehr
@@ -34,8 +35,9 @@ function along(points, u) {
 // Anteil auf dem Gang: v px/s, ph = Startanteil
 const progress = (a, t) => wrap((t * a.v) / along(a.pts, 0).length + a.ph, 1);
 
-// Lage eines Akteurs zur Zeit t (s): x, y, sx, sy, s, rot (Grad), al
-export function pose(a, t) {
+// Lage eines Akteurs zur Zeit t (s): x, y, sx, sy, s, rot (Grad), al; knockAge = s seit dem letzten Klopfen (mit
+// schreck: fig = Ersatzfigur und Hüpfer; reduced: ohne Hüpfer)
+export function pose(a, t, knockAge = Infinity, reduced = false) {
   const q = { x: a.x, y: a.y, sx: a.sx ?? 1, sy: 1, s: a.s ?? 1, rot: 0, al: 1 };
   const w = a.p ? (TWO_PI * t) / a.p + (a.ph ?? 0) : 0;
   const u = a.p ? wrap(t / a.p + (a.ph ?? 0), 1) : 0;
@@ -43,16 +45,19 @@ export function pose(a, t) {
     case 'atmen': q.sy = 1 + a.amp * Math.sin(w); break;
     case 'huepfen': { const v = Math.max(0, Math.sin(w)); q.y -= a.amp * v * v; q.sy = 1 + 0.04 * Math.sin(w * 2); break; }
     case 'wiegen': q.rot = a.amp * Math.sin(w); break;
-    case 'wehen': q.sx = 1 + 0.16 * Math.sin(w); q.rot = 6 * Math.sin(w * 0.5 + 1); break;
+    case 'wehen': q.sx *= 1 + 0.16 * Math.sin(w); q.rot = 6 * Math.sin(w * 0.5 + 1) + (a.tilt ?? 0); break;
     case 'nicken': q.rot = -a.amp * Math.max(0, Math.sin(w)); break;
     case 'treiben': q.x += a.amp * Math.sin(w); q.rot = 3 * Math.sin(w * 7); break;
     case 'kreisen': q.x += a.rx * Math.cos(w); q.y += a.ry * Math.sin(w); if (a.dreh) q.sx = Math.sin(w) > 0 ? 1 : -1; break;
     case 'steigen':
       q.y -= a.h * u; q.x += a.drift * u + 3 * Math.sin(u * 7); q.s *= 0.35 + 0.75 * u; q.al = a.al * (1 - u) * clamp01(u * 6); break;
     case 'flackern': q.sy = 1 + 0.14 * Math.sin(w) + 0.06 * Math.sin(w * 2.7); break;
-    case 'gehen': {
-      const v = progress(a, t), p = along(a.pts, v);
-      q.x = p.x; q.y = p.y - 1.6 * Math.abs(Math.sin(t * 6 + a.ph * 40)); q.sx = p.dx < -2 ? -1 : 1; q.al = clamp01(Math.min(v, 1 - v) * 16);
+    case 'gehen': { // pendel: hin und zurück, sonst Schleife mit Ein- und Ausblenden
+      let v = progress(a, t), back = false;
+      if (a.pendel) { v = wrap((t * a.v) / along(a.pts, 0).length / 2 + a.ph, 1); back = v > 0.5; v = back ? 2 - 2 * v : 2 * v; }
+      const p = along(a.pts, v);
+      q.x = p.x; q.y = p.y - 1.6 * Math.abs(Math.sin(t * 6 + a.ph * 40)); q.sx = (back ? -p.dx : p.dx) < -2 ? -1 : 1;
+      if (!a.pendel) q.al = clamp01(Math.min(v, 1 - v) * 16);
       break;
     }
     case 'fliessen': {
@@ -84,6 +89,23 @@ export function pose(a, t) {
       }
       break;
     }
+    case 'zug': { // kleiner Vogelzug waagrecht ab (x, y)
+      const v = wrap(t / a.p + (a.ph ?? 0), 1) / 0.34;
+      if (v > 1) q.al = 0;
+      else {
+        q.x += 620 * v - a.i * 19; q.y += (a.i % 3) * 11 - 30 * Math.sin(Math.PI * v);
+        q.sy = 0.35 + 0.65 * Math.abs(Math.sin(t * 11 + a.i)); q.al = clamp01(Math.min(v, 1 - v) * 6); q.s = 0.7;
+      }
+      break;
+    }
+    case 'klopf': // Ausrufezeichen, nur kurz nach einem Klopfen
+      q.al = knockAge < SCHRECK_S ? 1 - (knockAge / SCHRECK_S) ** 2 : 0;
+      if (!reduced) q.y -= 4 * Math.min(1, knockAge / 0.2);
+      break;
+  }
+  if (a.schreck && knockAge < SCHRECK_S) {
+    q.fig = a.schreck;
+    if (!reduced) q.y -= (a.hops ?? 6) * Math.abs(Math.sin((Math.PI * knockAge) / 0.45)) * (1 - knockAge / SCHRECK_S);
   }
   return q;
 }
@@ -99,8 +121,9 @@ export function actorsFor(list, { air = false, reduced = false, compact = false 
   });
 }
 
-// set = figureSet(...) der Karte (Sprites werden mitbenutzt), list = Akteurliste
-export function createActors(set, list) {
+// set = figureSet(...) der Karte (Sprites werden mitbenutzt), list = Akteurliste; delay: s bis zur Rückkehr nach
+// der Welle, back: s fürs Einblenden
+export function createActors(set, list, { delay = 0, back = FADE } = {}) {
   const cache = new Map();
   const pick = (opts) => {
     const key = `${!!opts.air}${!!opts.reduced}${!!opts.compact}`;
@@ -110,21 +133,21 @@ export function createActors(set, list) {
   let busy = false, from = 0, since = 0;
   // Anteil des Rückzugs (0 = da, 1 = weg), weich ab dem Wechsel von busy
   const away = (now, t) => {
-    const at = () => clamp01(from + ((busy ? 1 : -1) * Math.max(0, t - since)) / FADE);
+    const at = () => clamp01(from + (busy ? Math.max(0, t - since) / FADE : -Math.max(0, t - since - delay) / back));
     if (!!now !== busy) { from = at(); since = t; busy = !!now; }
     return at();
   };
   return {
     away,
-    // t in s; opts = { air, reduced, compact, busy (Welle läuft) }, shown = shownIn(...) aus figure-sprites.js
+    // t in s; opts = { air, reduced, compact, busy (Welle läuft), knockAge }, shown = shownIn(...) aus figure-sprites.js
     draw(ctx, t, opts, shown) {
       const gone = opts.reduced ? Number(!!opts.busy) : away(opts.busy, t);
       const posed = pick(opts).map((a) => {
-        const q = pose(a, opts.reduced ? 0 : t);
+        const q = pose(a, opts.reduced ? 0 : t, opts.knockAge, opts.reduced);
         if (gone && hides(a)) q.al *= 1 - gone;
-        return [a.fig, q];
+        return [q.fig ?? a.fig, q, a.z];
       });
-      posed.sort((a, b) => a[1].y - b[1].y); // hintere zuerst
+      posed.sort((a, b) => (a[2] ?? a[1].y) - (b[2] ?? b[1].y)); // hintere zuerst (z geht vor)
       for (const [fig, q] of posed) {
         set.draw(ctx, fig, q.x, q.y, { sx: q.s * q.sx, sy: q.s * q.sy, rot: (q.rot * Math.PI) / 180, alpha: q.al }, shown);
       }
