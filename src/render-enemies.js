@@ -61,11 +61,14 @@ export function drawWardBubble(ctx, e, time) {
   const frac = Math.min(1, e.ward / (ENEMY_TYPES.mage.wardShare * e.maxHp));
   const r = e.radius + c.wardPad + Math.sin(time * c.wardSpeed + e.id) * c.wardPulse;
   ctx.save();
-  ctx.globalAlpha = 0.35 + 0.65 * frac;
+  ctx.globalAlpha = c.wardMinAlpha + (1 - c.wardMinAlpha) * frac;
   ctx.fillStyle = c.wardFill;
   ctx.beginPath();
   ctx.arc(e.x, e.y, r, 0, TWO_PI);
   ctx.fill();
+  ctx.strokeStyle = c.wardInk; // dunkle Kante, damit die Blase auch auf Schnee und Sand steht
+  ctx.lineWidth = c.wardRingWidth + 2;
+  ctx.stroke();
   ctx.strokeStyle = c.wardRing;
   ctx.lineWidth = c.wardRingWidth;
   ctx.stroke();
