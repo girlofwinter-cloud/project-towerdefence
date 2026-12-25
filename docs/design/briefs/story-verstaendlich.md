@@ -1,5 +1,5 @@
 # Brief: Story von Akt I und II verständlich machen
-Stand: 25.12.2026 · Status: Texte zur Freigabe · Anlass: Mehrere Spieler verstehen die Geschichte nicht (Mensch 25.12.)
+Stand: 25.12.2026 · Status: freigegeben und eingebaut (Mensch 25.12.) · Anlass: Mehrere Spieler verstehen die Geschichte nicht (Mensch 25.12.)
 
 Ersetzt nach der Freigabe die Texte in [story-stimmen.md](story-stimmen.md) und [akt-2-story.md](akt-2-story.md). Akt III bleibt unverändert.
 
@@ -36,10 +36,10 @@ Ersetzt nach der Freigabe die Texte in [story-stimmen.md](story-stimmen.md) und 
 | Wiese | vorher | Alva | Ich bin Alva, und das ist Lindenbach. Kobolde greifen an, und die Karawane ist noch nicht in Sicherheit. Bau Türme und halte sie auf! |
 | Wiese | nachher | Karawanenführerin | Danke, meine Wagen sind heil! Die Kobolde trugen Fahnen mit einer roten Krähe. Das ist eine ganze Horde, und sie zieht nach Norden ins Eis. |
 | Eiswelt | vorher | Oger-König | Hallo, kleiner Mensch! Ich bin König von Horde. König holt nur bisschen Fisch, vielleicht alles. |
-| Eiswelt | nachher | Alva | Die Fischer sind gerettet! Ein Kobold hat geplaudert: Der Oger-König soll für jemanden das Glutsiegel stehlen. Es liegt beim Drachen Glimmer im Vulkan. Schnell, hin! |
-| Vulkan | vorher | Glimmer | Mmh … ich bin Glimmer, und ich bewache das Glutsiegel. Es hält einen alten Fluch gefangen. Aber ich bin so müde. Hilfst du mir? |
+| Eiswelt | nachher | Alva | Die Fischer sind gerettet! Ein Kobold hat geplaudert: Der Oger-König soll für jemanden das Glutsiegel stehlen. Es liegt beim Drachen Glimmer im Vulkan, schnell hin! |
+| Vulkan | vorher | Glimmer | Mmh … ich bin Glimmer, und ich bewache das Glutsiegel. Es hält einen alten Fluch gefangen, aber ich bin so müde. Hilfst du mir? |
 | Vulkan | nachher | Glimmer | Mmh … du hast sie besiegt, aber einer ist mit dem Siegel entwischt. Zerbricht es, kommt die ewige Nacht. Er lief zum Friedhof, hol es zurück! |
-| Nachtfriedhof | vorher | Nekromantin | Ein Gast, wie schön. Ich bin die Nekromantin, und die Toten sind meine Freunde. Das Siegel suchst du? Die Horde bringt es mir gerade. |
+| Nachtfriedhof | vorher | Nekromantin | Ein Gast, wie schön, ich bin die Nekromantin, und die Toten sind meine Freunde. Du suchst das Siegel? Ach, die Horde bringt es mir gerade. |
 | Nachtfriedhof | nachher | Alva | Für sie stiehlt die Horde also! Als ihre Skelette kamen, hat meine Laterne ganz hell geleuchtet, und sie sind zurückgewichen. Komm, die Horde flieht zum Erntefest. |
 | Erntefest | vorher | Alva | Hier feiert das ganze Dorf, und die Horde will mitten hindurch. Sie kommt von zwei Seiten. Beschütze das Fest! |
 | Erntefest | nachher | Bauer | Das Fest ist gerettet, der größte Kürbis gehört dir! Die Kerle haben nach Sprengpulver gefragt. Das gibt es nur in der Zwergenmine. |
@@ -55,7 +55,7 @@ Ersetzt nach der Freigabe die Texte in [story-stimmen.md](story-stimmen.md) und 
 | Ort | Wann | Sprecher | Text |
 |---|---|---|---|
 | Pirateninseln | vorher | Nekromantin | Nur Alvas Licht kann das Siegel wieder heilen. Darum nehme ich sie mit. Ihre Laterne darfst du behalten. |
-| Pirateninseln | vorher | Alvas Laterne | Ich bin es, Alva! Durch die Laterne kann ich mit dir sprechen. Das Siegel ist in acht Splitter zerbrochen. Finde sie, dann kann ich es heilen. |
+| Pirateninseln | vorher | Alvas Laterne | Ich bin es, Alva, und ich spreche durch die Laterne! Das Siegel ist in acht Splitter zerbrochen. Finde sie, dann kann ich es heilen. |
 | Pirateninseln | nachher | Karawanenführerin | Hier am Strand lag der erste Splitter! Die anderen liegen an den Orten, die du schon kennst. Ich habe ein Schiff und bringe dich zurück. |
 | Küstenwache | vorher | Oger-König | Böse Frau hat König reingelegt. Königs Leute sind verflucht und hören nicht mehr auf König. Haben ganz kalte Augen. |
 | Küstenwache | nachher | Alvas Laterne | Das ist der zweite Splitter! Ich sehe Glimmer am Himmel kreisen, der Fluch hat ihn böse gemacht. Such weiter, in der Zwergenmine. |

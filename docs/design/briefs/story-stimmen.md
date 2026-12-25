@@ -1,5 +1,5 @@
 # Brief: Story mit mehreren Stimmen
-Stand: 13.12.2026 · Status: Verteilung vom Menschen bestätigt (13.12.), Texte und Zeichnungen offen
+Stand: 13.12.2026 · Status: Verteilung vom Menschen bestätigt (13.12.), Texte und Zeichnungen offen · Texte seit 25.12. ersetzt durch [story-verstaendlich.md](story-verstaendlich.md)
 
 ## Kern
 Nicht nur Alva erzählt die Story-Tafeln: Bewohner der Orte, Oger-König und Nekromantin wechseln sich mit ihr ab. · Warum: Immer nur Alva wird mit der Zeit nervig; die Gegner bauen Bedrohung auf.

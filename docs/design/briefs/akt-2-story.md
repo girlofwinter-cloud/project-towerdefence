@@ -1,5 +1,5 @@
 # Brief: Story Akt II "Der Fluch erwacht"
-Stand: 14.12.2026 · Status: Richtung vom Menschen bestätigt, Texte zur Freigabe
+Stand: 14.12.2026 · Status: Richtung vom Menschen bestätigt, Texte zur Freigabe · Texte seit 25.12. ersetzt durch [story-verstaendlich.md](story-verstaendlich.md)
 
 Ergänzt [akt-2-freischaltung.md](akt-2-freischaltung.md) (Ablauf) und [story-stimmen.md](story-stimmen.md) (Sprecher).
 

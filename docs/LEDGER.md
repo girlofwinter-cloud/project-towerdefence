@@ -2256,3 +2256,7 @@ Test B-257 Heilsperre in fx.test.js auf 0,9 s angepasst (Optik-Dauer absichtlich
 
 - **Nachtrag Windkreis (B-399, 25.12.):** Mensch nach dem ersten Spielen: selbst drehen lohnt sich nicht, das Spiel soll drehen, damit man beide Wege ausbaut. Antippen entfernt, Drehplan `WIND.plan` (ab Welle 3 beim Start, ab 9 mitten in der Welle, ab 15 zweimal), Runen zählen herunter, Ansage 3 s vorher. 1425 Tests grün, Werte ungespielt.
 - **Windkreis live (B-399, 25.12.):** vierter Ort der Alten Welt (Runenhain) nach den Versunkenen Hallen: Insel, Tafel, Musik, Story mit Anemor. Listen-Tests um die Karte ergänzt; Ziel mitten im Feld und vier Wegkombinationen sind eigene Ausnahmen in den Karten-Tests.
+
+### 2026-12-25 · Story Akt I und II verständlich
+Spieler verstanden die Story nicht: Siegel, Nekromantin, Splitter und Verrat werden jetzt beim ersten Auftritt erklärt, „kleines Tor“ entfällt (#568).
+Nur Texte (`src/world-story.js`), Brief `story-verstaendlich.md`, Vorschau als Artefakt vom Menschen freigegeben. Offen: Lesetest mit jemandem, der das Spiel nicht kennt.
