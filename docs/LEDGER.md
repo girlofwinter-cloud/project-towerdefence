@@ -2371,3 +2371,7 @@ Nur Testserver, Hörprobe durch den Menschen offen.
 
 ### 2026-12-25 Bauplatz-Rahmen wieder entfernt
 - Kachel-Rahmen aus #578 gefielen nicht und sind zurückgenommen; andere Lösung offen.
+
+### 2026-12-25 Schneller liefern
+- scripts/shot-welt.mjs: Screenshots der Weltkarte ohne laufenden Server (ca. 7 s gemessen).
+- docs/ci-vorschlag.md: Browser-Tests in 8 Teilen ohne den großen docs-Ordner; trägt ein Mensch ein.
