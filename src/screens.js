@@ -221,6 +221,7 @@ export const MAP_INFO = {
   runentore: { desc: 'Drei Terrassen über dem Nebelmeer, verbunden durch Runentore. Tippt das geladene Tor an: Die nächste Gruppe läuft eine Ehrenrunde.', facts: ['3 Terrassen, 2 Runentore', 'Tor antippen: Ehrenrunde'] },
   'drei-tore': { desc: 'Drei Hundeköpfe sind die Eingänge zum Orakel. Die Quelle zeigt, wer woher kommt, und je Welle könnt Ihr ein Tor verschließen.', facts: ['3 Eingänge, 1 Ausgang', 'Tor antippen: verschließen'] },
   mondspiegel: { desc: 'Nachts im Theater der Seherin sind die Gegner verschleiert: Nur im Mondstrahl treffen Eure Türme voll. Tippt eine Steinfigur an, um den Strahl zu lenken.', facts: ['Im Schatten nur gut halber Schaden', 'Steinfigur antippen: Strahl lenken'] }, // B-399 (bisher nur Testseite)
+  'pruefung-der-fuenf': { desc: 'Fünf Götter prüfen Euch nacheinander und stören die Türme in ihrem Kreis. Wer geprüft hat, wird Freund: Tippt ihn an, er hilft einmal je Welle.', facts: ['5 Prüfungen je 3 Wellen', 'Gott antippen: Hilfe'] },
   mine: { desc: 'Gegner verschwinden in zwei Stollen und tauchen auf der anderen Seite wieder auf. Im Stollen trifft sie nichts, leuchtende Augen am Tor kündigen sie an.', facts: ['2 Stollen, Gegner unsichtbar', 'Berg und Stollen nicht bebaubar'] },
 };
 const PLAY_SVG = '<svg width="24" height="26" viewBox="0 0 20 22" aria-hidden="true"><path d="M3 2 L18 11 L3 20Z" fill="currentColor" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round"/></svg>';
@@ -504,7 +505,7 @@ export function mountStartScreen(root, opts) {
     if (builtWorld !== OLD_WORLD_ISLAND.id) return { view: layout, place, box: () => placeBox(layout, place) };
     const key = Object.keys(OLD_WORLD_ISLAND.maps).find((k) => OLD_WORLD_ISLAND.maps[k] === place.id);
     const site = oldView.sites.find(({ id }) => id === key);
-    const { at, ring } = OLD_WORLD_ISLAND.playable[key];
+    const { at, ring, plate = 0 } = OLD_WORLD_ISLAND.playable[key];
     const view = { ...layout, s: oldView.s, x: oldView.x, y: oldView.y };
     const moved = { ...place, at: [site.x + at[0], site.y + at[1]] }; // Oval (patch) wie in Akt I/II
     // der Ring liegt höher als das Schild (um die Steinhand), der Klickbereich reicht bis zu seiner Oberkante
@@ -512,7 +513,7 @@ export function mountStartScreen(root, opts) {
       const b = placeBox(view, moved);
       const centre = view.y(site.y + ring[1]);
       const top = Math.min(b.top, centre - b.ry);
-      return { ...b, top, h: b.h + b.top - top, anchorY: centre - top };
+      return { ...b, top, h: b.h + b.top - top, anchorY: centre - top, plateDx: b.plateDx + plate * view.s };
     };
     // Tafel neben dem Ring
     return { view, place: { ...moved, at: [site.x + ring[0], site.y + ring[1]] }, box };

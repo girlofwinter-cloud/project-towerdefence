@@ -107,7 +107,7 @@ async function sceneFor(view) {
     const bank = svg('g', { transform: `translate(${OLD_WORLD_ISLAND.mountainCloud.offset.join(' ')})` });
     bank.append(clouds[0].cloneNode(true));
     bank.querySelector('[id]')?.removeAttribute('id');
-    layer.append(bank);
+    if (!view.oldWorld.open.includes('goetterberg')) layer.append(bank);
     for (const index of view.oldWorld.clouds) clouds[index]?.remove();
     for (const [name, x, y, angle] of oldWorldLabels(motion.akt3.labels, view.oldWorld.open)) {
       const label = svg('text', { x, y, transform: `rotate(${angle} ${x} ${y})`, class: 'atlas-region' });

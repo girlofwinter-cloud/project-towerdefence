@@ -203,10 +203,6 @@ export const WORLD_STORY = {
       { speaker: 'selandra', mood: 'ruhig', text: 'Dass du selbst entscheidest.' },
     ],
   },
-};
-
-// Akt III, Orte, deren Karten erst auf der Testseite liegen (noch nicht in MAPS): erste Karte „before“, letzte „after“
-export const WORLD_STORY_DRAFT = {
   'pruefung-der-fuenf': {
     before: [
       { speaker: 'volk', mood: 'froh', text: 'Die Wolkenhirten leben gleich unter dem Tor. Nachts hören sie das Klopfen. Es klingt nicht wütend, es klingt einsam.' },
@@ -216,7 +212,15 @@ export const WORLD_STORY_DRAFT = {
       { speaker: 'chionea', mood: 'ruhig', text: 'Dann seid ihr unsere Gegner. Es tut mir leid, Kind.' },
       { speaker: 'pyrrheus', mood: 'froh', text: 'Na gut, dann wird gekämpft! Besiegt unsere Wesen, dann dürft ihr den Riegel selbst öffnen.' },
     ],
+    after: [
+      { speaker: 'brontar', mood: 'ernst', text: 'Genug. Ihr habt jede Prüfung bestanden.' },
+      { speaker: 'selandra', mood: 'ruhig', text: 'Dann geh zum Tor, Alva. Hör dir an, wer dort klopft.' },
+    ],
   },
+};
+
+// Akt III, Orte, deren Karten erst auf der Testseite liegen (noch nicht in MAPS): erste Karte „before“, letzte „after“
+export const WORLD_STORY_DRAFT = {
   orogas: {
     after: [
       { speaker: 'selandra', mood: 'ruhig', text: 'Es ist entschieden, Brontar. Mach auf. Wir haben lange genug Angst gehabt.' },
