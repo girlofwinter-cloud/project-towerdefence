@@ -2348,5 +2348,5 @@ Nur Testserver, Hörprobe durch den Menschen offen.
 - Tests auf acht Orte angepasst. Offen: Abnahme durch den Menschen.
 
 ### 2026-12-25 · runentore-linke-insel: Westterrasse kleiner, Mitte freier
-- Mensch: nicht alles auf die erste Insel. 14 Plätze links gesperrt (Rand und Abgrundstreifen, Szene beschnitten), 14 in der Mitte frei (Kreisstein, Hain, Säulen weg); gesamt weiter 132.
+- Mensch: nicht alles auf die erste Insel. Designer zeichnet Westterrasse neu (Abbruch, Quellbecken, Hainbaum), Mitte freier; Bauplätze 20/71/41 (gesamt 132, rechts Hindernisse weg).
 - npm test grün (1507); Spieltest und Merge durch den Menschen offen.

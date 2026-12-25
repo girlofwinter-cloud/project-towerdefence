@@ -57,7 +57,7 @@ function rand(pts, seed, j = 3, keep = () => false) {
   return out;
 }
 const grat = (p) => p[0] < 56 && p[1] > 440 && p[1] < 500;
-export const T1 = rand([[84, 72], [98, 52], [128, 62], [206, 50], [262, 58], [286, 74], [289, 150], [280, 196], [257, 218], [253, 290], [257, 360], [253, 420], [258, 446], [256, 486], [282, 508], [288, 590], [262, 612], [214, 604], [170, 622], [104, 614], [52, 620], [6, 592], [-22, 556], [-10, 532], [60, 530], [130, 534], [204, 528], [210, 496], [120, 492], [50, 490], [-20, 496], [-110, 488], [-200, 498], [-340, 492], [-340, 450], [-240, 446], [-130, 452], [-40, 446], [40, 448], [120, 450], [200, 446], [208, 414], [140, 408], [96, 408], [82, 374], [78, 300], [86, 236], [78, 150]], 71, 3.4, grat);
+export const T1 = rand([[84, 72], [98, 52], [128, 62], [206, 50], [262, 58], [286, 74], [289, 150], [280, 196], [257, 218], [253, 290], [257, 360], [253, 420], [258, 446], [256, 486], [250, 500], [238, 522], [252, 548], [242, 574], [252, 600], [214, 610], [170, 622], [112, 614], [86, 596], [94, 570], [80, 552], [92, 532], [130, 534], [204, 528], [210, 496], [120, 492], [50, 490], [-20, 496], [-110, 488], [-200, 498], [-340, 492], [-340, 450], [-240, 446], [-130, 452], [-40, 446], [40, 448], [120, 450], [200, 446], [208, 414], [140, 408], [96, 408], [82, 374], [78, 300], [86, 236], [78, 150]], 71, 3.4, grat);
 export const T2 = rand([[342, 66], [372, 50], [420, 60], [470, 46], [540, 56], [590, 48], [598, 72], [605, 160], [597, 260], [604, 370], [599, 470], [605, 560], [600, 574], [578, 580], [568, 614], [520, 620], [470, 606], [420, 622], [374, 612], [368, 576], [339, 570], [336, 470], [343, 380], [335, 300], [341, 200], [337, 120]], 72, 3.4);
 export const T3 = rand([[658, 62], [700, 52], [724, 70], [734, 98], [770, 106], [806, 108], [808, 130], [866, 134], [890, 152], [910, 230], [894, 300], [908, 380], [892, 440], [914, 512], [892, 572], [852, 592], [822, 602], [818, 700], [764, 700], [760, 604], [712, 612], [676, 598], [656, 606], [654, 500], [661, 400], [655, 300], [662, 200], [654, 120]], 73, 2.6);
 const TS = [T1, T2, T3];
@@ -156,7 +156,48 @@ for (const [x, s0] of [[312, 401], [630, 402]]) { wolken(s, x, 52, 48, 16, s0, .
 for (const [x, y, w, len] of [[450, 164, 82, 110], [170, 248, 58, 70], [731, 252, 48, 60]]) { s.e(x, y + 3, w * .7, w * .18, C.shade, 0, { op: .34 }); O.schatten(s, x, y + 2, w, len, .2); s.e(x, y + 2, w * .52, w * .13, C.mint, 0, { op: .4 }); s.e(x, y + 2, w * .3, w * .08, C.rune, 0, { op: .42 }); }
 // Sockel der schwebenden Steine: flache dunkle Steinscheiben mit Tuerkisrand
 for (const [x, y, rx, ry] of [[450, 160, 44, 17], [170, 240, 36, 15], [731, 244, 30, 13]]) { s.e(x, y + 3, rx + 7, ry + 5, C.mint, 0, { op: .42 }); s.e(x, y + 4, rx, ry, C.petDD, 2.4); s.e(x, y, rx, ry, C.pet, 2.4); s.e(x, y + 1, rx * .72, ry * .7, C.petD); s.l(`M${x - rx * .5} ${y + ry * .42}Q${x} ${y + ry * .72} ${x + rx * .5} ${y + ry * .42}`, C.tuerk, 2.4); }
-for (const [x, y, k] of [[404, 158, 1], [498, 170, .8], [134, 244, .9], [208, 250, .7], [764, 250, .8], [700, 256, .6]]) O.fels(s, x, y, k);
+for (const [x, y, k] of [[404, 158, 1], [498, 170, .8], [134, 244, .9], [208, 250, .7], [764, 250, .8]]) O.fels(s, x, y, k);
+
+// ---------- 7b Abbruchkanten der Westterrasse: Risse im Gras und wegtreibende Schollen ----------
+for (const d of ['M84 130l12 6l-3 9l11 8M80 262l14 4l-2 10l9 5M86 396l12 -5l6 7', 'M252 232l-11 7l4 9l-10 9M252 334l-12 3l1 11l-9 4M248 540l-13 -4l-5 9M250 596l-12 -8']) { s.l(d, C.gDD, 3.6, { op: .8 }); s.l(d, C.ink, 1.4, { op: .8 }); }
+function scholle(x, y, k, seed, gras = true) { const q = rng(seed); hauch(s, x, y + 16 * k, 22 * k, 8 * k, F.wolke, .7, 5);
+  const P = [[-16, -2], [-9, 9], [-3, 22], [4, 13], [11, 8], [16, -3]].map(([a, b]) => [x + a * k * rr(q, .85, 1.15), y + b * k]);
+  s.p(poly(P), F.felsD, 2.2); flat(poly([P[0], P[1], P[2], [x - 2 * k, y + 2 * k]]), F.fels);
+  s.p(blob(x, y - 2 * k, 17 * k, 6.5 * k, 9, .18, q), gras ? '#87a893' : F.felsL, 2); }
+for (const [x, y, k, seed, g] of [[58, 130, .9, 1], [66, 152, .45, 2, false], [52, 290, .75, 3], [68, 318, .4, 4, false], [56, 446 - 68, .5, 5], [272, 268, .6, 6], [268, 372, .45, 7, false], [268, 540, .9, 8], [280, 570, .42, 9, false], [62, 556, .55, 10, false]]) scholle(x, y, k, 600 + seed, g);
+
+// ---------- 7c Westterrasse: Quellbecken im Heiligtum, alter Hainbaum ----------
+function becken(x, y, rx, ry) {
+  s.e(x + 7, y + 6, rx + 8, ry + 4, C.shade, 0, { op: .26 });
+  s.e(x, y + 4, rx + 4, ry + 3, C.crS, 2.8); s.e(x, y, rx + 3, ry + 2, C.cr, 2.6);
+  s.e(x, y + 1, rx - 5, ry - 4, C.petDD, 2.4); s.e(x, y + 2.5, rx - 7.5, ry - 6, '#3fb3ab');
+  s.e(x - 5, y + 1, rx * .5, ry * .34, C.tuerk, 0, { op: .9 }); s.e(x, y + 2, rx * .3, ry * .24, C.mint, 0, { op: .9 });
+  s.l(`M${x - rx * .46} ${y + 4}q${rx * .46} ${ry * .5} ${rx * .92} 0`, '#e2fff4', 1.8, { op: .85 });
+  for (let i = 0; i < 10; i++) { const a = i / 10 * 6.2832 + .2, p = (k) => `${f(x + Math.cos(a) * (rx + k))} ${f(y + Math.sin(a) * (ry + k * .6))}`; s.l(`M${p(2.5)}L${p(-4.5)}`, C.line, 1.5); }
+  s.l(`M${x - rx} ${y - 3}q4 -${ry * .7} ${rx * .7} -${ry - 2}`, C.crL, 2.6);
+  s.l(`M${x - 8} ${y - 1}l6 -3l6 4l-7 4l8 3`, C.rune, 2, { op: .9 });
+  for (const [dx, dy, r] of [[14, -1, 3.4], [-16, 6, 2.4]]) s.p(stern4(x + dx, y + dy, r), C.runeHi);
+}
+function hainbaum(x, y) {
+  s.e(x + 8, y + 1, 34, 9, C.shade, 0, { op: .3 }); O.schatten(s, x, y, 30, 50, .18);
+  // Wurzeln und knorriger Stamm
+  s.p(`M${x - 17} ${y + 5}Q${x - 7} ${y} ${x - 6} ${y - 9}Q${x - 10} ${y - 17} ${x - 12} ${y - 24}L${x - 3} ${y - 19}L${x} ${y - 27}L${x + 4} ${y - 18}L${x + 13} ${y - 24}Q${x + 6} ${y - 15} ${x + 7} ${y - 8}Q${x + 9} ${y} ${x + 19} ${y + 4}L${x + 8} ${y + 3}L${x + 3} ${y + 7}L${x - 2} ${y + 3}Z`, C.trunk, 2.4);
+  s.l(`M${x - 2} ${y - 17}q-3 8 0 18M${x + 3} ${y - 12}q2 6 1 12`, C.p0, 1.8);
+  // Krone aus vier Buescheln, hinten dunkel
+  for (const [dx, dy, k, n] of [[-14, -20, .72, 61], [15, -21, .68, 62], [0, -30, .9, 63], [-6, -14, .55, 64], [11, -13, .5, 65]]) O.busch(s, x + dx, y + dy, k, n);
+  for (const [dx, dy] of [[-18, -34], [2, -50], [18, -36], [-2, -28], [12, -24]]) s.c(x + dx, y + dy, 2.2, C.gold, 1);
+  // Opferbaender mit Runenplaettchen
+  for (const [dx, dy] of [[-18, -22], [19, -23]]) { s.l(`M${x + dx} ${y + dy}v9`, C.cream, 1.4); s.p(`M${x + dx - 3} ${y + dy + 9}h6v7h-6Z`, C.pet, 1.4); s.l(`M${x + dx - 1} ${y + dy + 11}l2 3`, C.rune, 1.2); }
+}
+function bauWest() {
+  // Heiligtum in der oberen Schleife: Saeulenstumpf [4,4], Zypresse [2,5], Quellbecken [3,5]+[4,5]
+  put(246, () => { O.saeule(s, 233, 246, 50, 21, true); O.block(s, 211, 248, 15, 10); });
+  put(268, () => { s.p(blob(196, 260, 50, 22, 14, .1, rng(71)), C.gD, 0, { op: .8 }); becken(211, 270, 37, 16.5); for (const [x, y] of [[176, 284], [247, 284], [186, 254]]) O.tuft(s, x, y, C.cypD, .9); });
+  put(283, () => { O.schatten(s, 150, 282, 20, 36, .18); O.zypresse(s, 149, 280, .6, 72); O.fels(s, 166, 286, .7); O.busch(s, 140, 286, .42, 73); });
+  // unten links: Zypresse [1,8], Hainbaum [2,7] am gestuerzten Runenstein
+  put(366, () => { hainbaum(152, 363); });
+  put(412, () => { O.zypresse(s, 108, 401, .62, 74); O.busch(s, 121, 408, .46, 75); });
+}
 
 // ---------- 8 Bauten auf den gesperrten Kacheln, hinten nach vorn ----------
 const szene = [];
@@ -173,20 +214,14 @@ for (const [i, tor] of TORE.entries()) { const t = torFuss(tor.t);
 put(410, () => { const g = geom(0, .92, .98, 1.02); s.p(smooth([[126, 414], [160, 392], [196, 368], [216, 376], [190, 408], [146, 418]]), C.shade, 0, { op: .26 }); stein(s, g, 136, 402, { runes: 'matt', sw: 2.6, schein: false }); for (const [x, y, k] of [[142, 402, 1], [204, 400, .9], [196, 414, .6]]) O.fels(s, x, y, k); for (const [x, y] of [[134, 408], [160, 410], [184, 396]]) O.tuft(s, x, y, C.cypD, .9); });
 // Kreisstein Ost: Begleiter
 put(268, () => { O.zypresse(s, 772, 250, .62, 3); });
-// Ruine der Riesen auf der Ostterrasse (16,7..8 / 17,8): Sockel, Saeulenstumpf, liegende Trommeln
-put(400, () => { const x = 713, y = 404; O.schatten(s, 746, 402, 66, 56, .2);
-  s.p(`M${x - 15} ${y}H${x + 52}L${x + 52} ${y - 10}H${x - 15}Z`, C.crD, 2.4); s.p(`M${x - 15} ${y - 10}l8 -7H${x + 58}l-6 7Z`, C.crL, 2.2); });
-put(402, () => { O.saeule(s, 718, 392, 58, 19, true); });
-put(404, () => { for (const [x, y, k] of [[748, 390, 1], [764, 412, .85]]) { s.e(x + 4, y + 9 * k, 17 * k, 5 * k, C.shade, 0, { op: .24 }); s.p(`M${x - 12 * k} ${y - 10 * k}H${x + 8 * k}V${y + 9 * k}H${x - 12 * k}Z`, C.crD, 2.2); s.e(x + 8 * k, y - .5, 6.5 * k, 9.5 * k, C.cr, 2.4); s.e(x + 8 * k, y - .5, 2.4 * k, 3.6 * k, C.crS); s.l(`M${x - 11 * k} ${y - 5 * k}H${x + 4 * k}`, C.crL, 2.4); } O.busch(s, 711, 421, .55, 18); O.tuft(s, 746, 418, C.cypD); });
-put(372, () => { O.zypresse(s, 760, 372, .66, 19); });
+bauWest();
 // Kachel 19,1: Abbruch, dort schaut Orogas herein (kein Boden, kein Bauwerk)
 // Baeume und Ruinen an den Raendern (ausserhalb des Feldes)
 put(182, () => { O.zypresse(s, 866, 180, .75, 37); }); put(212, () => { O.zypresse(s, 884, 210, 1.05, 38); }); put(222, () => { O.busch(s, 862, 220, .65, 39); });
 put(360, () => { O.busch(s, 884, 356, .7, 40); });
 put(548, () => { O.zypresse(s, 868, 544, .95, 41); O.busch(s, 892, 550, .7, 42); }); put(566, () => { O.busch(s, 848, 566, .62, 43); });
-put(580, () => { O.zypresse(s, 10, 578, .72, 44); }); put(590, () => { O.busch(s, 34, 592, .6, 45); });
-// Saeulen am Rand (roter Faden des Akts) und Rastplatz der Wanderer
-put(584, () => { O.zelt(s, 70, 582, .95); }); put(590, () => { const x = 102, y = 586; s.e(x + 5, y + 1, 9, 2.5, C.shade, 0, { op: .3 }); s.l(`M${x + 6} ${y}L${x + 7} ${y - 17}`, C.ink, 1.6); s.p(`M${x - 4} ${y}Q${x - 6} ${y - 11} ${x} ${y - 13}Q${x + 5} ${y - 11} ${x + 4} ${y}Z`, C.cream, 1.6); s.c(x, y - 15, 3.4, '#e8b98c', 1.4); });
+// Rastplatz der Wanderer: auf einer abgebrochenen Scholle neben der Westterrasse
+put(584, () => { insel(14, 576, .72, 52, 0); O.zypresse(s, -14, 576, .66, 44); O.zelt(s, 16, 580, .9); }); put(590, () => { const x = 40, y = 582; s.e(x + 5, y + 1, 9, 2.5, C.shade, 0, { op: .3 }); s.l(`M${x + 6} ${y}L${x + 7} ${y - 17}`, C.ink, 1.6); s.p(`M${x - 4} ${y}Q${x - 6} ${y - 11} ${x} ${y - 13}Q${x + 5} ${y - 11} ${x + 4} ${y}Z`, C.cream, 1.6); s.c(x, y - 15, 3.4, '#e8b98c', 1.4); });
 put(120, () => { O.block(s, 396, 74, 22, 14); O.block(s, 422, 76, 14, 9); O.block(s, 546, 80, 18, 12); });
 szene.sort((a, b) => a[0] - b[0]).forEach(([, fn]) => fn());
 // Ziel: am unteren Ende der Ostterrasse steigt der Weg ueber den Grat hinab
