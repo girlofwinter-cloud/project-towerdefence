@@ -810,7 +810,7 @@ test('Jede Karte hat einen gültigen, überschneidungsfreien Weg', () => {
     assert.ok(w.length >= (id === 'xmas' ? 6 : 7), `${id}: mindestens 5 Kurven (xmas: 4, zwei Bögen um den Markt)`);
     const out = ([c, r]) => c < 0 || r < 0 || c >= COLS || r >= ROWS;
     // Windkreis (Mensch 25.12.): das Ziel liegt mitten im Feld am großen Runenstein
-    assert.ok(out(w[0]) && out(w[w.length - 1]) === !(map.wind || id === 'mondspiegel' || id === 'drei-tore'), `${id}: Ein-/Ausgang außerhalb`); // dort liegt das Ziel an der Quelle
+    assert.ok(out(w[0]) && out(w[w.length - 1]) === !(map.wind || id === 'mondspiegel' || id === 'drei-tore' || id === 'pruefung-der-fuenf'), `${id}: Ein-/Ausgang außerhalb`); // dort liegt das Ziel an der Quelle
     let steps = 0;
     for (let i = 0; i < w.length - 1; i++) {
       const dc = w[i + 1][0] - w[i][0];
@@ -918,6 +918,7 @@ test('B-103: jede Karte hat 2 bis 4 Hindernisse, nie auf Weg/Tor/Ziel, canBuild 
     else if (id === 'windkreis') assert.equal(m.obstacles.length, 66, `${id}: Kacheln der gemalten Szene`);
     else if (id === 'runentore') assert.equal(m.obstacles.length, 86, `${id}: Kacheln der gemalten Szene`);
     else if (id === 'mondspiegel') assert.equal(m.obstacles.length, 79, `${id}: Kacheln der gemalten Szene`);
+    else if (id === 'pruefung-der-fuenf') assert.equal(m.obstacles.length, 86, `${id}: Kacheln der gemalten Szene`);
     else if (id === 'drei-tore') assert.equal(m.obstacles.length, 71, `${id}: Kacheln der gemalten Szene`);
     else if (m.obstacleGroups) assert.equal(m.obstacles.length, { fork: 56, meadow: 17, ice: 38, volcano: 54 }[id] ?? 34, `${id}: Kacheln der großen Bauten`);
     else assert.ok(m.obstacles.length >= 2 && m.obstacles.length <= 4, `${id}: ${m.obstacles.length} Hindernisse`);
@@ -933,7 +934,8 @@ test('B-103: jede Karte hat 2 bis 4 Hindernisse, nie auf Weg/Tor/Ziel, canBuild 
       // Vulkan neu: Hort [18..19,4] am Ziel [19,3] und Drachennest [0..1,12] am Eingang [0,11] (Brief vulkan-neu, Mensch-Freigabe)
       // Akt III (abgenommene Bauvorlagen): Bauten direkt an Eingang oder Quelle
       const nah = { runentore: '0,9 1,9 0,11 1,11', mondspiegel: '9,10 9,11 9,12 0,5 1,5 0,7 1,7 7,10 7,12',
-        'drei-tore': '0,1 1,1 0,3 1,3 9,0 11,0 11,1 18,1 19,1 18,3 19,3 14,10 12,9 12,10' };
+        'drei-tore': '0,1 1,1 0,3 1,3 9,0 11,0 11,1 18,1 19,1 18,3 19,3 14,10 12,9 12,10',
+        'pruefung-der-fuenf': '3,12 3,13 10,0 10,1 1,12 8,2' };
       const torNah = nah[id]?.split(' ').includes(`${c},${r}`) || (id === 'meadow' && c === 19 && (r === 10 || r === 12)) || (id === 'ice' && c === 19 && (r === 3 || r === 5))
         || (id === 'volcano' && ((c >= 18 && r === 4) || (c <= 1 && r === 12)))
         || (id === 'manta' && r === 9 && c <= 5) // Boxengasse liegt direkt unter dem Eingang
@@ -943,7 +945,7 @@ test('B-103: jede Karte hat 2 bis 4 Hindernisse, nie auf Weg/Tor/Ziel, canBuild 
       if (!torNah) for (const [ec, er] of ends) assert.ok(Math.max(Math.abs(ec - c), Math.abs(er - r)) > 1, `${id} ${c},${r} an Tor/Ziel ${ec},${er}`);
       const res = canBuild(s, c, r);
       assert.equal(res.ok, false, `${id} ${c},${r} bebaubar`);
-      assert.match(res.reason, /[Bb]aum|Fels|Reifenstapel|Berg|Gebäude|Findling/); // giants: Riesenfüße, Trümmer, Olivenbaum // race: Reifenstapel (Mensch, 04.12.); mine: Berg (B-282); fork: Gebäude (Erntefest)
+      assert.match(res.reason, /[Bb]aum|Fels|Reifenstapel|Berg|Gebäude|Findling|Tempel/); // giants: Riesenfüße, Trümmer, Olivenbaum // race: Reifenstapel (Mensch, 04.12.); mine: Berg (B-282); fork: Gebäude (Erntefest)
     }
   }
 });
@@ -5180,10 +5182,11 @@ describe('B-319 Horden aller Karten', () => {
     }
     // je Welt eindeutig: Akt III (Mensch 25.12., 18 Karten) verwendet Typen aus dem Lindenreich wieder
     for (const world of [undefined, 'alte-welt']) {
-      const own = ids.filter((id) => MAPS[id].world === world);
+      // Prüfung der Fünf nutzt die Wellen des Windkreises (Mensch 25.12.)
+      const own = ids.filter((id) => MAPS[id].world === world && id !== 'pruefung-der-fuenf');
       assert.equal(new Set(own.map((id) => MAPS[id].horde.focus)).size, own.length, 'Schwerpunkte doppelt');
     }
-    const names = ids.flatMap((id) => MAPS[id].horde.pool.map((e) => e.name));
+    const names = ids.filter((id) => id !== 'pruefung-der-fuenf').flatMap((id) => MAPS[id].horde.pool.map((e) => e.name));
     assert.equal(new Set(names).size, names.length, 'Namen doppelt');
   });
 
@@ -5467,7 +5470,8 @@ describe('B-393 Formationen', () => {
       assert.ok(!traits.tank, `${id}: Trolle bekommen keine Resistenz`);
       if (MAPS[id].boatWater) assert.ok(Object.values(traits).every((t) => !t.blastResist), `${id}: Boote trifft nur die Kanone`);
     }
-    assert.equal(new Set(PILOT.map((id) => MAPS[id].horde.formation.join())).size, PILOT.length, 'Folgen doppelt');
+    const own = PILOT.filter((id) => id !== 'pruefung-der-fuenf'); // Wellen wie Windkreis (Mensch 25.12.)
+    assert.equal(new Set(own.map((id) => MAPS[id].horde.formation.join())).size, own.length, 'Folgen doppelt');
     for (const id of PILOT) {
       assert.equal(formationFor(3, id), null);
       assert.deepEqual([4, 5, 6].map((w) => formationFor(w, id)), MAPS[id].horde.formation);

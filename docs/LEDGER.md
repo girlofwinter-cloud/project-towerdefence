@@ -2371,3 +2371,6 @@ Nur Testserver, Hörprobe durch den Menschen offen.
 
 ### 2026-12-25 Bauplatz-Rahmen wieder entfernt
 - Kachel-Rahmen aus #578 gefielen nicht und sind zurückgenommen; andere Lösung offen.
+
+### 2026-12-25 Die Prüfung der Fünf live (Götterberg)
+- Eigener Ort nach den Drei Toren, Siegtafel Brontar/Selandra, Musik wie Karawanenrast. Wellen wie Windkreis (Mensch), dafür Ausnahmen in den Karten-Regeltests; Spielstärke ungetestet.

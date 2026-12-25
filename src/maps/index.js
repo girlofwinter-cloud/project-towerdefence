@@ -20,5 +20,5 @@ export const MODULES = {
 };
 export const moduleOf = (id) => (Object.hasOwn(MODULES, id) ? MODULES[id] : null);
 // Live-Karten stehen in MAPS (Mensch 25.12.), die übrigen sind Probestrecken (nur Testseite)
-export const LIVE_MODULES = ['runentore', 'mondspiegel', 'drei-tore'];
+export const LIVE_MODULES = ['runentore', 'mondspiegel', 'drei-tore', 'pruefung-der-fuenf'];
 for (const [id, m] of Object.entries(MODULES)) if (m) (LIVE_MODULES.includes(id) ? MAPS : DRAFT_MAPS)[id] = m.map;
