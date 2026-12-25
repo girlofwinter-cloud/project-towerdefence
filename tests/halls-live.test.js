@@ -35,7 +35,7 @@ test('Versunkene Hallen: Route, Orts-Knopf, Karte, Musik und Story', () => {
   assert.equal(OLD_WORLD_ISLAND.maps.hallen, 'hallen');
   assert.equal(MAPS.hallen.name, motion.orte.find((o) => o.id === 'hallen').name);
   assert.equal(MAP_INFO.hallen.facts.length, 2);
-  assert.deepEqual(SOUND.music.byMap.hallen, SOUND.music.byMap.giants);
+  assert.deepEqual(SOUND.music.byMap.hallen, SOUND.music.byMap.caravan);
   assert.equal(beforeStory(reached(), 'hallen').voices[0].speaker, 'chionea');
   assert.equal(createGame({ mapId: 'hallen' }).gold, START_GOLD);
   assert.equal(mapModifiers('hallen').rewardFactor, MAPS.hallen.modifiers.rewardFactor);

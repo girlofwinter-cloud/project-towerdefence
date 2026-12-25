@@ -35,7 +35,7 @@ test('Windkreis: Route, Orts-Knopf, Karte, Musik und Story', () => {
   assert.equal(OLD_WORLD_ISLAND.maps.runenhain, 'windkreis');
   assert.equal(MAPS.windkreis.name, 'Der Windkreis');
   assert.equal(MAP_INFO.windkreis.facts.length, 2);
-  assert.deepEqual(SOUND.music.byMap.windkreis, SOUND.music.byMap.giants);
+  assert.equal(SOUND.music.byMap.windkreis.file, 'music-windkreis');
   assert.equal(beforeStory(reached(), 'windkreis').voices[0].speaker, 'anemor');
   assert.equal(createGame({ mapId: 'windkreis' }).gold, START_GOLD);
   assert.equal(mapModifiers('windkreis').rewardFactor, MAPS.windkreis.modifiers.rewardFactor);
