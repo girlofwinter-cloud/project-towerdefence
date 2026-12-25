@@ -2260,3 +2260,6 @@ Test B-257 Heilsperre in fx.test.js auf 0,9 s angepasst (Optik-Dauer absichtlich
 ### 2026-12-25 · Story Akt I und II verständlich
 Spieler verstanden die Story nicht: Siegel, Nekromantin, Splitter und Verrat werden jetzt beim ersten Auftritt erklärt, „kleines Tor“ entfällt (#568).
 Nur Texte (`src/world-story.js`), Brief `story-verstaendlich.md`, Vorschau als Artefakt vom Menschen freigegeben. Offen: Lesetest mit jemandem, der das Spiel nicht kennt.
+
+## 2026-12-25 Hydra schwächer
+Mensch: "Hydras sind zu stark". Leben 500 → 420, Heilung 4 % → 3 % je Sekunde (src/config.js). Nur npm test; Stärke ungespielt.
