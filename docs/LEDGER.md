@@ -2347,6 +2347,10 @@ Nur Testserver, Hörprobe durch den Menschen offen.
 - Eigene Wahrzeichen (orte/runentore.svg, dreitore.svg), Weg führt nacheinander hin, Umschalter in der Ort-Tafel entfernt (Mensch 25.12.).
 - Tests auf acht Orte angepasst. Offen: Abnahme durch den Menschen.
 
+### 2026-12-25 · runentore-linke-insel: Westterrasse kleiner, Mitte freier
+- Mensch: nicht alles auf die erste Insel. Designer zeichnet Westterrasse neu (Buchtküste, Quellbecken, Hainbaum), Mitte freier; Bauplätze 28/71/33 (gesamt 132, Ostterrasse wie vorher).
+- npm test grün (1507); Spieltest und Merge durch den Menschen offen.
+
 ### 25.12. – Gegner zäher (agent/gegner-zaeher)
 - Leben: Schamane 40 → 70, Magier 55 → 90, Harpyie 45 → 70; Sonderwelle Lazarettschiffe etwas weniger Goblins (Schwerpunkt-Test).
 - Wirkung auf Wellen: Anzahl Schamanen/Magier fast gleich, Harpyien rund 13 % weniger. npm test grün; Spieltest offen.

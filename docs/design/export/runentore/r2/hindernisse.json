@@ -1,42 +1,42 @@
 {
- "bauplaetze": 143,
- "freiAmWeg": 74,
+ "bauplaetze": 132,
+ "freiAmWeg": 68,
  "wegkacheln": 62,
  "staerksteFreie": [
   {
    "kachel": [
-    1,
-    8
-   ],
-   "wegkachelnInReichweite3": 9
-  },
-  {
-   "kachel": [
-    2,
+    10,
     5
    ],
-   "wegkachelnInReichweite3": 9
+   "wegkachelnInReichweite3": 13
   },
   {
    "kachel": [
-    2,
-    7
+    10,
+    9
    ],
-   "wegkachelnInReichweite3": 9
+   "wegkachelnInReichweite3": 13
   },
   {
    "kachel": [
-    3,
+    9,
+    9
+   ],
+   "wegkachelnInReichweite3": 11
+  },
+  {
+   "kachel": [
+    11,
     5
    ],
-   "wegkachelnInReichweite3": 9
+   "wegkachelnInReichweite3": 11
   },
   {
    "kachel": [
-    4,
-    4
+    10,
+    6
    ],
-   "wegkachelnInReichweite3": 9
+   "wegkachelnInReichweite3": 10
   }
  ],
  "hindernisse": [
@@ -204,11 +204,60 @@
    ]
   },
   {
-   "name": "Zypressen oben links",
+   "name": "Buchten und Gestruepp im Westen",
    "kacheln": [
     [
      0,
      0
+    ],
+    [
+     0,
+     3
+    ],
+    [
+     0,
+     4
+    ],
+    [
+     0,
+     7
+    ],
+    [
+     0,
+     8
+    ],
+    [
+     0,
+     12
+    ],
+    [
+     0,
+     13
+    ]
+   ]
+  },
+  {
+   "name": "Bewuchs am Riss",
+   "kacheln": [
+    [
+     5,
+     7
+    ],
+    [
+     5,
+     8
+    ],
+    [
+     5,
+     9
+    ],
+    [
+     5,
+     12
+    ],
+    [
+     5,
+     13
     ]
    ]
   },
@@ -234,6 +283,27 @@
    ]
   },
   {
+   "name": "Quellbecken mit Saeule und Zypresse",
+   "kacheln": [
+    [
+     4,
+     4
+    ],
+    [
+     2,
+     5
+    ],
+    [
+     3,
+     5
+    ],
+    [
+     4,
+     5
+    ]
+   ]
+  },
+  {
    "name": "Gestuerzter Runenstein",
    "kacheln": [
     [
@@ -247,6 +317,19 @@
     [
      3,
      7
+    ]
+   ]
+  },
+  {
+   "name": "Alter Hainbaum und Zypresse",
+   "kacheln": [
+    [
+     2,
+     7
+    ],
+    [
+     1,
+     8
     ]
    ]
   },
@@ -316,48 +399,6 @@
    ]
   },
   {
-   "name": "Kreisstein Mitte oben",
-   "kacheln": [
-    [
-     10,
-     4
-    ],
-    [
-     10,
-     5
-    ],
-    [
-     10,
-     6
-    ],
-    [
-     11,
-     5
-    ]
-   ]
-  },
-  {
-   "name": "Zerbrochener Scheibenring",
-   "kacheln": [
-    [
-     10,
-     8
-    ],
-    [
-     9,
-     9
-    ],
-    [
-     10,
-     9
-    ],
-    [
-     10,
-     10
-    ]
-   ]
-  },
-  {
    "name": "Kreisstein Ost",
    "kacheln": [
     [
@@ -392,6 +433,27 @@
    ]
   },
   {
+   "name": "Einzelfelsen Ost",
+   "kacheln": [
+    [
+     15,
+     4
+    ],
+    [
+     16,
+     9
+    ],
+    [
+     17,
+     3
+    ],
+    [
+     17,
+     7
+    ]
+   ]
+  },
+  {
    "name": "Orogas-Grat",
    "kacheln": [
     [
@@ -409,19 +471,6 @@
     [
      19,
      1
-    ]
-   ]
-  },
-  {
-   "name": "Abbruchkante unten",
-   "kacheln": [
-    [
-     7,
-     13
-    ],
-    [
-     13,
-     13
     ]
    ]
   }
