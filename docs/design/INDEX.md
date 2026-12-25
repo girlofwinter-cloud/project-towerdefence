@@ -91,6 +91,7 @@ Je Karte Variante 1, Runde 1, in `docs/design/export/<ordner>/` (Szene, motion, 
 | `mondspiegel/r2` | Der Mondspiegel, Runde 2 | Orakel | https://claude.ai/artifact/C4QeaoHUme32JEGmw2yJJp | nach Weltkarte und [Handschrift](AKT-3-HANDSCHRIFT.md): Sitzreihen-Halbrund, Steinzuschauer, Mondspiegel mit Story-Bildern, Dreifuß, Nabelstein, Felsnadeln | 143 |
 | `drei-tore` | Drei Tore, eine Prophezeiung | Orakel | https://claude.ai/artifact/RvyNgt6MeoL6uk3RrzGTZZ | Riesen-Zerberus als Tore, Ketten, Rauch-Prophezeiung | 132 |
 | `drei-tore/r2` | Drei Tore, Runde 2 | Orakel | https://claude.ai/artifact/6otfoBqBAdkgUBzLMKWxXs | nach Weltkarte und [Handschrift](AKT-3-HANDSCHRIFT.md): Zerberusköpfe im Fels (Maul offen/zu), Steinzuschauer, Dreifuß, Schatzhaus, Rauch-Prophezeiung | 141 |
+| `drei-tore/r3` | Drei Tore, mehr Leben (Muster, Abnahme offen) | Orakel | https://claude.ai/artifact/ARRPxbCMLjBDcXjHENDRGA | Quellenvolk mit Akteur-System (`quelle/leben.mjs`), Meer, Bach, Häuser, Stände, Zuschauergalerie, bewachsene Sitzstufen | 141 |
 | `echo` | Das Echo | Orakel | https://claude.ai/artifact/EWvKUjHWMDd3GV2bMEqaHd | gespiegeltes Theater heil/verfallen, Klangstein, Echo-Turm | 140 |
 | `echo/r2` | Das Echo, Runde 2 | Orakel | https://claude.ai/artifact/EZUYkccwvkhavhgHSTHjFZ | gespiegeltes Halbrund heil/verfallen, Klangstein, Riesenvase, Echo-Turm | 140 |
 | `pruefung-der-fuenf` | Die Prüfung der Fünf | Götterberg | https://claude.ai/artifact/B9pyeZxtLtP72hcBTdkVcz | fünf Götterkolosse in drei Zuständen, Himmelsrisse, Lichtrinnen | 135 |
