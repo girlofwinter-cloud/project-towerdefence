@@ -2263,3 +2263,7 @@ Nur Texte (`src/world-story.js`), Brief `story-verstaendlich.md`, Vorschau als A
 
 ## 2026-12-25 Hydra schwächer
 Mensch: "Hydras sind zu stark". Leben 500 → 420, Heilung 4 % → 3 % je Sekunde (src/config.js). Nur npm test; Stärke ungespielt.
+
+## 25.12. Akt-III: zwei neue Titel (agent/akt3-zwei-titel)
+Straße der Riesen spielt "Misty Ridge", Windkreis "Mystical Celtic Instrumental" (Pixabay, Mensch bestätigt); music-fork auf HE-AAC 40 kbit/s wegen der 20-MB-Grenze. Drei Musik-Prüfungen in tests/*-live.test.js auf die neue Zuordnung angepasst.
+Nur Testserver, Hörprobe durch den Menschen offen.

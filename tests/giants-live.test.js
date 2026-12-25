@@ -36,7 +36,7 @@ test('Straße der Riesen: Route, Orts-Knopf, Karte, Musik und Story', () => {
   assert.equal(OLD_WORLD_ISLAND.maps.riesenstrasse, 'giants');
   assert.equal(MAPS.giants.name, motion.orte.find((o) => o.id === 'riesenstrasse').name);
   assert.equal(MAP_INFO.giants.facts.length, 2);
-  assert.deepEqual(SOUND.music.byMap.giants, SOUND.music.byMap.caravan);
+  assert.equal(SOUND.music.byMap.giants.file, 'music-giants');
   const talk = beforeStory(reached(), 'giants');
   assert.equal(talk.voices[0].speaker, 'brontar');
   assert.equal(talk.voices[0].mood, 'ernst');
