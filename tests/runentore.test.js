@@ -1,12 +1,15 @@
 // Die Runentore: Sprünge durch die Tore, Ehrenrunde am umgestellten Tor, Zeichnen aller Zustände.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { MAPS, TILE, COLS, ROWS } from '../src/config.js';
+import { MAPS, TILE, COLS, ROWS, FRAME_MARGIN } from '../src/config.js';
 import { createGame, canBuild, startWave, update, tapMap, mapNotice, spawnEnemy } from '../src/game.js';
 import { MODULES } from '../src/maps/index.js';
 import { GATE, JUMP_AT } from '../src/maps/runentore.js';
 import { pathTiles } from '../src/path.js';
-import art, { runentoreParts, runentoreView, warpParts, runentoreFigures } from '../src/painted-runentore.js';
+import art, { runentoreParts, runentoreView, warpParts, runentoreFigures, runentoreLife } from '../src/painted-runentore.js';
+
+import { RUNENTORE_POSITIONS } from '../src/scenes/runentore-scene.js';
+import { pose } from '../src/actors.js';
 
 const map = MODULES.runentore.map;
 MAPS.runentore = map;
@@ -99,4 +102,24 @@ test('Zeichnen: alle Zustände ohne NaN und nur vorhandene Figuren', () => {
   const parts = warpParts([{ at: 0, from: [1, 2], to: [3, 4], gold: true }], 0.2);
   assert.ok(parts.length && parts.every(([name]) => figures[name]));
   assert.ok(art.scene.startsWith('<svg'));
+});
+
+test('Runentore: Akteure mit endlicher Lage und vorhandener Figur, am Boden nur auf Gesperrtem oder im Rand', () => {
+  const figures = runentoreLife(), def = map;
+  const road = pathTiles(def.waypoints, def.jumps);
+  const blocked = new Set(def.obstacles.map(String));
+  const loose = /falter|rauch|wasser|gischt|seerose|fisch|klang/; // Tiere in der Luft, Wasser, Schall
+  for (const a of RUNENTORE_POSITIONS.leben) {
+    assert.ok(figures[a.fig], a.fig);
+    for (let t = 0; t < 40; t++) {
+      const q = pose(a, t);
+      assert.ok(Object.values(q).every(Number.isFinite), `${a.fig} ${t}`);
+      if (a.luft || loose.test(a.fig) || q.al <= 0) continue;
+      const c = Math.floor((q.x - FRAME_MARGIN) / TILE), r = Math.floor((q.y - 1 - FRAME_MARGIN) / TILE);
+      if (c < 0 || c >= COLS || r < 0 || r >= ROWS) continue;
+      assert.ok(!road.has(`${c},${r}`) && blocked.has(`${c},${r}`), `${a.fig} auf ${c},${r}`);
+    }
+  }
+  assert.ok(RUNENTORE_POSITIONS.leben.some((a) => a.hide));
+  for (const f of Object.values(figures)) assert.ok(f.els.length && f.box.every(Number.isFinite));
 });

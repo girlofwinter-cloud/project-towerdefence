@@ -1,9 +1,10 @@
-// Die Runentore (Akt III; Bauvorlage docs/design/export/runentore/r2): schwebende Steine, vier Runentore, Sprungbahnen,
+// Die Runentore (Akt III; Bauvorlage docs/design/export/runentore/r3): schwebende Steine, vier Runentore, Sprungbahnen,
 // Wolken, Dunst, Vögel, Glitzer und der Atem des Orogas über der gemalten Szene. Nur Zeichnen, der Torzustand wird
 // aus state.ext gelesen. Koordinaten: Rahmen-px; ctx steht beim Aufruf im Feld (0,0 = Feldecke), t = Uhr in s.
 import { FRAME_MARGIN } from './config.js';
+import { createActors } from './actors.js';
 import { figureSet, shownIn, TWO_PI, lerp, clamp01, wrap, swing01 } from './figure-sprites.js';
-import { RUNENTORE_SCENE, RUNENTORE_FIGURES, RUNENTORE_POSITIONS as POS } from './scenes/runentore-scene.js';
+import { RUNENTORE_SCENE, RUNENTORE_FIGURES, RUNENTORE_POSITIONS as POS, RUNENTORE_LIFE_FIGURES } from './scenes/runentore-scene.js';
 import { GATE } from './maps/runentore.js';
 
 // Zeiten s, Strecken Rahmen-px (aus runentore-motion.json)
@@ -24,6 +25,10 @@ const MOTION = {
 };
 const set = figureSet(RUNENTORE_FIGURES, MOTION.sprite);
 export const runentoreFigures = set.figures;
+// Steinlauscher und Tiere: nur wer im Export hide trägt, zieht sich während der Welle zurück
+const lifeSet = figureSet(RUNENTORE_LIFE_FIGURES, MOTION.sprite);
+export const runentoreLife = lifeSet.figures;
+const folk = createActors(lifeSet, POS.leben.map((a) => ({ hide: false, ...a })));
 
 // Torzustand: 'load' | 'ready' | 'turned' | 'round', dazu Ladung 0..1 und Alter der Ehrenrunde (s)
 export function runentoreView(state) {
@@ -156,18 +161,30 @@ function paint(ctx, parts, side = false) {
   ctx.restore();
 }
 
+function actors(ctx, state, view, air, side = false) {
+  lifeSet.setResolution(ctx);
+  ctx.save();
+  ctx.translate(-FRAME_MARGIN, -FRAME_MARGIN);
+  folk.draw(ctx, view.t ?? 0, { ...view, air, busy: state?.waveActive }, shownIn(side));
+  ctx.restore();
+}
+
 export default {
   scene: RUNENTORE_SCENE,
   still(ctx) {
     paint(ctx, runentoreParts({ mode: 'load', charge: 0.6, age: Infinity }, 0, { reduced: true }));
+    for (const air of [false, true]) actors(ctx, null, { reduced: true }, air);
   },
   below(ctx, state, view) {
     paint(ctx, runentoreParts(runentoreView(state), view.t, view));
+    actors(ctx, state, view, false);
   },
   above(ctx, state, view) {
+    actors(ctx, state, view, true);
     paint(ctx, warpParts(state.ext.warps, state.time, view));
   },
   side(ctx, state, view) {
     paint(ctx, runentoreParts(runentoreView(state), view.t, view), true);
+    for (const air of [false, true]) actors(ctx, state, view, air, true);
   },
 };

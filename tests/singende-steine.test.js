@@ -1,12 +1,14 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { MAPS, DRAFT_MAPS, COLS, ROWS, TILE } from '../src/config.js';
+import { MAPS, DRAFT_MAPS, COLS, ROWS, TILE, FRAME_MARGIN } from '../src/config.js';
 import { createGame, canBuild, buildTower, startWave, update, tapMap, mapHit, towerStats } from '../src/game.js';
 import { SONG, STONE_TILES, singers, nextStones, advance, stoneCenter } from '../src/maps/singende-steine.js';
-import art, { songParts, songOverParts, songView, songFigures } from '../src/painted-singende-steine.js';
+import art, { songParts, songOverParts, songView, songFigures, songLife } from '../src/painted-singende-steine.js';
 import { parseFigure } from '../src/svg-figure.js';
 import { pathTiles } from '../src/path.js';
 import { mockCtx } from './helpers.js';
+import { SONG_POSITIONS } from '../src/scenes/singende-steine-scene.js';
+import { pose } from '../src/actors.js';
 
 Object.assign(MAPS, DRAFT_MAPS);
 const game = () => createGame({ mapId: 'singende-steine', seed: 1 });
@@ -105,4 +107,24 @@ test('Zeichnen: Figuren ohne Verlust, jeder Zustand zeichnet, reduzierte Bewegun
   art.side(ctx, s, { t: 1 });
   assert.equal(mock.depth, 0);
   assert.ok(mock.counts.fill > 0);
+});
+
+test('Singende Steine: Akteure mit endlicher Lage und vorhandener Figur, am Boden nur auf Gesperrtem oder im Rand', () => {
+  const figures = songLife(), def = MAPS['singende-steine'];
+  const road = pathTiles(def.waypoints, def.jumps);
+  const blocked = new Set(def.obstacles.map(String));
+  const loose = /falter|rauch|wasser|gischt|seerose|fisch|klang/; // Tiere in der Luft, Wasser, Schall
+  for (const a of SONG_POSITIONS.leben) {
+    assert.ok(figures[a.fig], a.fig);
+    for (let t = 0; t < 40; t++) {
+      const q = pose(a, t);
+      assert.ok(Object.values(q).every(Number.isFinite), `${a.fig} ${t}`);
+      if (a.luft || loose.test(a.fig) || q.al <= 0) continue;
+      const c = Math.floor((q.x - FRAME_MARGIN) / TILE), r = Math.floor((q.y - 1 - FRAME_MARGIN) / TILE);
+      if (c < 0 || c >= COLS || r < 0 || r >= ROWS) continue;
+      assert.ok(!road.has(`${c},${r}`) && blocked.has(`${c},${r}`), `${a.fig} auf ${c},${r}`);
+    }
+  }
+  assert.ok(SONG_POSITIONS.leben.some((a) => a.hide));
+  for (const f of Object.values(figures)) assert.ok(f.els.length && f.box.every(Number.isFinite));
 });

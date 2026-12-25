@@ -168,3 +168,12 @@ test('Akteure: während der Welle zieht sich das Lebende im Feld weich zurück u
   assert.equal(alpha(6, false), 0);
   assert.equal(alpha(6 + FADE + 0.01, false), 1);
 });
+
+test('Akteure: Schlag holt aus und ruht, al deckelt, Schwarm fliegt ab eigenem Start', () => {
+  const hit = { art: 'schlagen', x: 0, y: 0, p: 1, ph: 0, amp: 55 };
+  assert.ok(pose(hit, 0.71).rot < -54);
+  assert.equal(pose(hit, 0.9).rot, 0);
+  assert.equal(pose({ art: 'still', x: 0, y: 0, al: 0.5 }, 3).al, 0.5);
+  const bird = pose({ art: 'schwarm', x: -80, y: 260, p: 10, i: 0, dx: 700, dy: -230 }, 0);
+  assert.deepEqual([bird.x, bird.y], [-80, 260]);
+});

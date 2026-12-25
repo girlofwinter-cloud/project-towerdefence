@@ -1,10 +1,11 @@
-// Die singenden Steine (Akt III, B-399; Bauvorlage docs/design/export/singende-steine/r2/): schwebende Steine, Klangkreise,
+// Die singenden Steine (Akt III, B-399; Bauvorlage docs/design/export/singende-steine/r3/): schwebende Steine, Klangkreise,
 // Rillen, wanderndes Lied und die klopfende Riesenhand über der gemalten Szene. Nur Zeichnen, der Spielstand wird gelesen.
 // Koordinaten: Rahmen-px; ctx steht beim Aufruf im Feld (0,0 = Feldecke). t = Uhr in s, das Wandern läuft in Spielzeit.
 import { FRAME_MARGIN } from './config.js';
+import { createActors } from './actors.js';
 import { figureSet, shownIn, TWO_PI, lerp, clamp01, wrap, swing01, track } from './figure-sprites.js';
 import { singers, nextStones, inSong, stoneRadius } from './maps/singende-steine.js';
-import { SONG_SCENE, SONG_FIGURES, SONG_POSITIONS as POS } from './scenes/singende-steine-scene.js';
+import { SONG_SCENE, SONG_FIGURES, SONG_POSITIONS as POS, SONG_LIFE_FIGURES } from './scenes/singende-steine-scene.js';
 
 // Bewegung aus singende-steine-motion.json (s, Rahmen-px, Grad)
 const M = {
@@ -29,6 +30,10 @@ const M = {
 const rad = (deg) => (deg * Math.PI) / 180;
 const set = figureSet(SONG_FIGURES, { step: 0.5, max: 3 });
 export const songFigures = set.figures;
+// Steinlauscher und Tiere: nur wer im Export hide trägt, zieht sich während der Welle zurück
+const lifeSet = figureSet(SONG_LIFE_FIGURES, { step: 0.5, max: 3 });
+export const songLife = lifeSet.figures;
+const folk = createActors(lifeSet, POS.leben.map((a) => ({ hide: false, ...a })));
 const pulse = ([a, b], t, period) => lerp(a, b, swing01(t, period));
 
 // Zustand je Stein: 'still' | 'next' | 'singt' | 'fest'; moved: laufende Wanderung (age in s) oder null
@@ -173,19 +178,31 @@ function paint(ctx, parts, side = false) {
   ctx.restore();
 }
 
+function actors(ctx, state, view, air, side = false) {
+  lifeSet.setResolution(ctx);
+  ctx.save();
+  ctx.translate(-FRAME_MARGIN, -FRAME_MARGIN);
+  folk.draw(ctx, view.t ?? 0, { ...view, air, busy: state?.waveActive }, shownIn(side));
+  ctx.restore();
+}
+
 export default {
   scene: SONG_SCENE,
   still(ctx) {
     paint(ctx, [...songParts(RESTING, 0, { reduced: true }), ...songOverParts(RESTING, 0, { reduced: true })]);
+    for (const air of [false, true]) actors(ctx, null, { reduced: true }, air);
   },
   below(ctx, state, view) {
     if (state.ext?.pos !== undefined) paint(ctx, songParts(songView(state), view.t, view));
+    actors(ctx, state, view, false);
   },
   above(ctx, state, view) {
+    actors(ctx, state, view, true);
     if (state.ext?.pos !== undefined) paint(ctx, songOverParts(songView(state), view.t, view));
   },
   // Seitenzonen breiter Fenster: nur die Luft, die aus dem Canvas ragt
   side(ctx, state, view) {
     if (state.ext?.pos !== undefined) paint(ctx, songOverParts(songView(state), view.t, view), true);
+    for (const air of [false, true]) actors(ctx, state, view, air, true);
   },
 };

@@ -43,6 +43,6 @@ export default { scene: ECHO_SCENE, above: (ctx, state, view) => {} };
 - `.draw(ctx, t, { air, reduced, compact }, shown)` zeichnet in Rahmen-px; `air: false` in `below`, `air: true` in `above`, beide in `side` (`shownIn(true)`) und `still`.
 - Akteur: `{ fig, x, y, art, p, ph, amp, rx, ry, pts, v, s, sx, luft, hide }`; `luft: true` = über den Türmen.
 - `busy: state.waveActive` mitgeben: `hide`-Akteure blenden in 0,8 s aus und danach wieder ein. Ohne Angabe: Figuren und Tiere im Spielfeld ja, Rauch, Wasser, Stoff, Licht, Blüten und alles im Rand nein.
-- `art`: still, atmen, huepfen, wiegen, wehen, nicken, gehen, kreisen, treiben, steigen, flackern, fliessen, glitzern, ring, flattern, wehtfort, aufflug(-flug), schwarm.
+- `art`: still, atmen, huepfen, wiegen, wehen, nicken, gehen, kreisen, treiben, steigen, flackern, fliessen, glitzern, ring, schlagen, flattern, wehtfort, aufflug(-flug), schwarm.
 - `pose(a, t)` (rein) liefert x, y, sx, sy, s, rot (Grad), al. `reduced`: Stand t = 0 ohne Flug/Schwarm; `compact`: nur jeder zweite fliessen/flattern/wehtfort.
 - Bodenfiguren nur auf Hindernissen oder im Rand, nie auf Weg- oder freien Bauplatz-Kacheln (Test wie in `tests/drei-tore.test.js`).

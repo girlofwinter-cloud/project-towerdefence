@@ -36,15 +36,16 @@ const progress = (a, t) => wrap((t * a.v) / along(a.pts, 0).length + a.ph, 1);
 
 // Lage eines Akteurs zur Zeit t (s): x, y, sx, sy, s, rot (Grad), al
 export function pose(a, t) {
-  const q = { x: a.x, y: a.y, sx: a.sx ?? 1, sy: 1, s: a.s ?? 1, rot: 0, al: 1 };
+  const q = { x: a.x, y: a.y, sx: a.sx ?? 1, sy: 1, s: a.s ?? 1, rot: 0, al: a.al ?? 1 };
   const w = a.p ? (TWO_PI * t) / a.p + (a.ph ?? 0) : 0;
   const u = a.p ? wrap(t / a.p + (a.ph ?? 0), 1) : 0;
   switch (a.art) {
     case 'atmen': q.sy = 1 + a.amp * Math.sin(w); break;
     case 'huepfen': { const v = Math.max(0, Math.sin(w)); q.y -= a.amp * v * v; q.sy = 1 + 0.04 * Math.sin(w * 2); break; }
     case 'wiegen': q.rot = a.amp * Math.sin(w); break;
-    case 'wehen': q.sx = 1 + 0.16 * Math.sin(w); q.rot = 6 * Math.sin(w * 0.5 + 1); break;
+    case 'wehen': q.sx *= 1 + 0.16 * Math.sin(w); q.rot = 6 * Math.sin(w * 0.5 + 1); break;
     case 'nicken': q.rot = -a.amp * Math.max(0, Math.sin(w)); break;
+    case 'schlagen': q.rot = u < 0.72 ? -a.amp * Math.sin((u / 0.72) * (Math.PI / 2)) : u > 0.82 ? 0 : -a.amp * (1 - (u - 0.72) / 0.1); break; // Ausholen, Schlag, Ruhe
     case 'treiben': q.x += a.amp * Math.sin(w); q.rot = 3 * Math.sin(w * 7); break;
     case 'kreisen': q.x += a.rx * Math.cos(w); q.y += a.ry * Math.sin(w); if (a.dreh) q.sx = Math.sin(w) > 0 ? 1 : -1; break;
     case 'steigen':
@@ -57,11 +58,13 @@ export function pose(a, t) {
     }
     case 'fliessen': {
       const v = progress(a, t), p = along(a.pts, v);
-      q.x = p.x; q.y = p.y; q.rot = (Math.atan2(p.dy, p.dx) * 180) / Math.PI; q.al = clamp01(Math.min(v, 1 - v) * 7);
+      q.x = p.x; q.y = p.y; q.rot = (Math.atan2(p.dy, p.dx) * 180) / Math.PI; q.al *= clamp01(Math.min(v, 1 - v) * 7);
       break;
     }
     case 'glitzern': { const v = Math.max(0, Math.sin(w)); q.al = v * v; q.s *= 0.5 + 0.7 * v; break; }
-    case 'ring': q.s *= 0.5 + 1.2 * u; q.al = 1 - u; break;
+    case 'ring': // mit al: Klangbogen (enger, blendet auch weich ein)
+      if (a.al === undefined) { q.s *= 0.5 + 1.2 * u; q.al = 1 - u; } else { q.s *= 0.5 + 0.9 * u; q.al = a.al * (1 - u) * clamp01(u * 5); }
+      break;
     case 'flattern':
       q.x += a.rx * Math.sin(w) + 6 * Math.sin(w * 3); q.y += a.ry * Math.sin(w * 2) - 3 * Math.abs(Math.sin(t * 9 + a.ph));
       q.sx = 0.25 + 0.75 * Math.abs(Math.sin(t * 13 + a.ph)); break;
@@ -79,7 +82,9 @@ export function pose(a, t) {
       const v = wrap(t / a.p, 1) / 0.34;
       if (v > 1) q.al = 0;
       else {
-        q.x = 250 + 520 * v - a.i * 19 - (a.i % 2) * 8; q.y = 400 - 410 * v + (a.i % 3) * 17 - 60 * Math.sin(Math.PI * v);
+        // mit dx/dy vom eigenen Startpunkt, sonst die Bahn von Drei Tore
+        const [x0, y0, dx, dy] = a.dx === undefined ? [250, 400, 520, -410] : [a.x, a.y, a.dx, a.dy];
+        q.x = x0 + dx * v - a.i * 19 - (a.i % 2) * 8; q.y = y0 + dy * v + (a.i % 3) * 17 - 60 * Math.sin(Math.PI * v);
         q.sy = 0.35 + 0.65 * Math.abs(Math.sin(t * 11 + a.i)); q.al = clamp01(Math.min(v, 1 - v) * 6); q.s = 0.75;
       }
       break;
