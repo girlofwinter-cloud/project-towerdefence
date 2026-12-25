@@ -2728,7 +2728,7 @@ export const WORLD_LEVELS = { views: ['insel', 'welten'], defaultView: 'insel', 
 export const OLD_WORLD_ISLAND = {
   id: 'alte-welt',
   first: 'karawanenrast',
-  maps: { karawanenrast: 'caravan', riesenstrasse: 'giants', hallen: 'hallen', runenhain: 'windkreis', runentore: 'runentore', orakel: 'mondspiegel', dreitore: 'drei-tore' }, // Ort auf der Insel -> Karte in MAPS, in Reihenfolge der Route
+  maps: { karawanenrast: 'caravan', riesenstrasse: 'giants', hallen: 'hallen', runenhain: 'windkreis', runentore: 'runentore', orakel: 'mondspiegel', dreitore: 'drei-tore', goetterberg: 'pruefung-der-fuenf' }, // Ort auf der Insel -> Karte in MAPS, in Reihenfolge der Route
   // Canvas der Insel (old-world-canvas.js): Bilder je Sekunde, höchste Pixeldichte, Rand um den Ausschnitt in Szene-px
   paint: { fps: 30, maxDpr: 1.5, margin: 120 },
   plaque: {
@@ -2750,6 +2750,7 @@ export const OLD_WORLD_ISLAND = {
     runentore: { at: [0, -62], ring: [0, -74], flag: [-124, -20] }, // Sprungtore
     orakel: { at: [0, -128], ring: [0, -140], flag: [-110, -36], clouds: [0, 1, 2] }, // Halbrund der Seherin
     dreitore: { at: [0, -62], ring: [0, -74], flag: [-128, -16], clouds: [4] }, // drei Marmorbögen
+    goetterberg: { at: [204, -162], ring: [204, -174], flag: [-128, -44], plate: -204 }, // Ring am Tempel, Tafel daneben an der Treppe (Riesenkopf frei)
   },
   // Die Anfangswolken lassen den Berg frei. Für den gesperrten Götterberg
   // wird eine bestehende Wolkenbank über seiner Ortsminiatur platziert.
@@ -2760,7 +2761,7 @@ export const OLD_WORLD_ROUTE = [
   { map: 'caravan', type: 'route', at: [0, 0], patch: [118, 56], scale: 1 },
   { map: 'giants', type: 'route', at: [0, 0], patch: [118, 56], scale: 1 },
   { map: 'hallen', type: 'route', at: [0, 0], patch: [118, 56], scale: 1 },
-  ...['windkreis', 'runentore', 'mondspiegel', 'drei-tore'].map((map) => ({ map, type: 'route', at: [0, 0], patch: [118, 56], scale: 1 })),
+  ...['windkreis', 'runentore', 'mondspiegel', 'drei-tore', 'pruefung-der-fuenf'].map((map) => ({ map, type: 'route', at: [0, 0], patch: [118, 56], scale: 1 })),
 ];
 // B-395: Aufbruch in die Alte Welt. Koordinaten wie WORLDS_ATLAS.viewBox; view = Ausschnitt, der immer ganz zu sehen ist.
 // route: Weg vom Vulkan zur Küste, Seeweg nördlich um die „?“-Insel, Landweg zur Karawanenrast. keel = Wasserlinie im Schiffsbild (Anteil).
@@ -3837,6 +3838,7 @@ export const SOUND = {
       runentore: { file: 'music-runenhain', gain: 1.3 }, // My Little Garden of Eden
       mondspiegel: { file: 'music-orakel', gain: 1.5 }, // Singing Violin
       'drei-tore': { file: 'music-orakel', gain: 1.5 },
+      'pruefung-der-fuenf': { file: 'music-akt3', gain: 1.1 }, // wie die Karawanenrast (eigener Titel offen)
       windkreis: { file: 'music-windkreis', gain: 1.5 }, // Mystical Celtic Instrumental (Mensch 25.12.), RMS 0,142
       mine:    { file: 'music-mine', gain: 1 }, // King's Feast (Mensch 05.12.), RMS 0,187; +3,5 dB (Mensch: zu leise)
     },

@@ -123,7 +123,7 @@ function scene(artwork) {
   bank.append(fog.querySelector(I.mountainCloud.source).cloneNode(true));
   const clouds = [...fog.children];
   art.append(...clouds, bank);
-  return { root, roads, clouds };
+  return { root, roads, clouds, bank };
 }
 
 export function mountOldWorld(root) {
@@ -171,6 +171,7 @@ export function mountOldWorld(root) {
       // Wolken über freigeschalteten Orten weichen
       const cleared = new Set(sites.filter((site) => !site.clouded).flatMap((site) => I.playable[site.id].clouds ?? []));
       picture.clouds.forEach((node, index) => { node.style.display = cleared.has(index) ? 'none' : ''; });
+      picture.bank.style.display = sites.some((site) => site.id === 'goetterberg' && !site.clouded) ? 'none' : '';
       picture.labels.replaceChildren(...sites.map((site, index) => plaque(site, index, picture, compact, won.has(site.map))));
     }
     repaint({ x: view.x(0), y: view.y(0), scale }, drawn);
@@ -186,10 +187,10 @@ export function mountOldWorld(root) {
     pending = loadIsland();
     try {
       const artwork = await pending;
-      const { root: map, roads, clouds } = scene(artwork);
+      const { root: map, roads, clouds, bank } = scene(artwork);
       const labels = svg('g', {});
       map.append(labels);
-      picture = { ...artwork, root: map, roads, labels, clouds };
+      picture = { ...artwork, root: map, roads, labels, clouds, bank };
       root.replaceChildren(map);
       repaint = mountPainter(root, map, artwork.motion.animationen);
       fit();

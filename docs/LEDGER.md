@@ -2375,3 +2375,6 @@ Nur Testserver, Hörprobe durch den Menschen offen.
 ### 2026-12-25 Schneller liefern
 - scripts/shot-welt.mjs: Screenshots der Weltkarte ohne laufenden Server (ca. 7 s gemessen).
 - docs/ci-vorschlag.md: Browser-Tests in 8 Teilen ohne den großen docs-Ordner; trägt ein Mensch ein.
+
+### 2026-12-25 Die Prüfung der Fünf live (Götterberg)
+- Eigener Ort nach den Drei Toren, Siegtafel Brontar/Selandra, Musik wie Karawanenrast. Wellen wie Windkreis (Mensch), dafür Ausnahmen in den Karten-Regeltests; Spielstärke ungetestet.
