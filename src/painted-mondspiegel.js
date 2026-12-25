@@ -28,6 +28,8 @@ export const MOTION = {
   // Lichtfleck: Kante, Füllung und beleuchtete Wegstücke; preview = Vorschau unter Maus oder Tastatur
   zone: { fill: '#fff6c8', fillAlpha: 0.16, edge: '#fff3b0', edgeWidth: 3, ink: '#2b1a10', inkWidth: 6, path: 30, pathAlpha: 0.42, dash: [10, 8] },
   // Schleier (Farbe und Deckkraft der Figur), Dunst dahinter, Aufblitzen beim Eintritt ins Licht
+  // fog: schwarze Nebelwolke um verschleierte Gegner (Mensch 25.12.: Schatten sichtbarer); n = Ballen, orbit = Weite
+  smog: { color: '6,4,18', back: { n: 7, r: 20, orbit: 19, alpha: 0.78 }, front: { n: 3, r: 13, orbit: 16, alpha: 0.4 } },
   veil: { tint: '#2a1a5c', mix: 0.82, alpha: 0.78, smoke: '#8f74e6', smokeAlpha: 0.4, rim: '#d9ccff', flash: 0.4, flashColor: '#fffbe0' },
   pill: { w: 84, h: 26, dy: -12, font: 17, text: 'Antippen' },
   sign: { y: 582, w: 640, font: 18, line: 22, back: '#111f34', edge: '#ffe6a6', ink: '#fff6e0' },
@@ -93,11 +95,21 @@ export function litPath(i) {
   return (stretches[i] = out);
 }
 
-// Teile: ['fig', name, x, y, o], ['dot', x, y, r, Farbe, alpha], ['beam', view, alpha], ['oval', x, y, rx, ry, Farbe, alpha, Linie],
+// Teile: ['fig', name, x, y, o], ['dot', x, y, r, Farbe, alpha], ['beam', view, alpha], ['oval', x, y, rx, ry, Farbe, alpha, Linie], ['smog', x, y, r, alpha],
 // ['load', Anteil], ['zone', Zuschauer, alpha, Vorschau], ['pill', x, y, Text, alpha], ['sign', Zeilen], ['folk', t, Optionen]
 function collect() {
   const out = [];
   return { out, fig: (name, x, y, o = {}) => out.push(['fig', name, x, y, o]) };
+}
+
+// Ballen kreisen und atmen um den Gegner
+function fogAround(out, F, e, i, t) {
+  const x = e.x + FRAME_MARGIN, y = e.y + FRAME_MARGIN - 4;
+  for (let j = 0; j < F.n; j++) {
+    const a = (j / F.n) * Math.PI * 2 + t * (j % 2 ? 0.9 : -0.7) + i * 1.7;
+    const r = F.r * (1 + 0.18 * Math.sin(t * 2.3 + j * 2 + i));
+    out.push(['smog', x + Math.cos(a) * F.orbit, y + Math.sin(a) * F.orbit * 0.6, r, F.alpha]);
+  }
 }
 
 // Unter Türmen und Gegnern: Lichtwelle, Zuschauer, Strahl, Sternflamme, Dinge am Boden
@@ -189,21 +201,18 @@ export function mirrorBelow(view, t, { reduced = false, compact = false, veiled 
   }
 
   // Dunst hinter verschleierten Gegnern (veiled = Positionen in Spiel-px)
-  const S = M.veil;
   veiled.forEach((e, i) => {
-    const x = e.x + FRAME_MARGIN, y = e.y + FRAME_MARGIN - 6;
-    const wob = reduced ? 0 : Math.sin(tt * 3 + i);
-    out.push(['oval', x, y, 17 + wob, 21 - wob, S.smoke, S.smokeAlpha]);
-    out.push(['oval', x, y, 17 + wob, 21 - wob, S.rim, 0.55, 1.4]);
+    fogAround(out, M.smog.back, e, i, tt);
   });
   out.push(['sign', rule]);
   return out;
 }
 
 // Über allem: Himmel (Mond, Sterne, Funkeln, Glitzerbahnen, Schnuppe, Nebel), Schein an Gegnern, Bild im Spiegel, Ladering
-export function mirrorAbove(view, t, { reduced = false, compact = false, flashes = [], busy = false } = {}) {
+export function mirrorAbove(view, t, { reduced = false, compact = false, veiled = [], flashes = [], busy = false } = {}) {
   const { out, fig } = collect();
   const tt = reduced ? 0 : t;
+  veiled.forEach((e, i) => fogAround(out, M.smog.front, e, i + 3, tt)); // dünne Schwaden davor
   // Aufblitzen: der Schleier fällt (u = 0..1)
   for (const { x, y, u } of flashes) {
     out.push(['oval', x + FRAME_MARGIN, y + FRAME_MARGIN - 6, 10 + 18 * u, 12 + 20 * u, M.veil.flashColor, 1 - u, 3]);
@@ -290,6 +299,17 @@ function draw(ctx, part, shown) {
     ctx.restore();
   } else if (kind === 'folk') {
     folk.draw(ctx, part[1], part[2], shown);
+  } else if (kind === 'smog') {
+    const [, x, y, r, alpha] = part;
+    ctx.save();
+    ctx.globalAlpha *= alpha;
+    const fill = ctx.createRadialGradient(x, y, 0, x, y, r);
+    fill.addColorStop(0, `rgba(${M.smog.color},1)`);
+    fill.addColorStop(0.55, `rgba(${M.smog.color},0.7)`);
+    fill.addColorStop(1, `rgba(${M.smog.color},0)`);
+    ctx.fillStyle = fill;
+    ctx.fillRect(x - r, y - r, r * 2, r * 2);
+    ctx.restore();
   } else if (kind === 'dot' || kind === 'oval') {
     const [, x, y, rx] = part;
     const [ry, color, alpha, line] = kind === 'dot' ? [rx, part[4], part[5]] : part.slice(4);

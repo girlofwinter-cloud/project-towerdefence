@@ -2288,3 +2288,7 @@ Exporte unter `docs/design/export/`, Akteure über `src/actors.js` (`marked`, 1,
 ### 2026-12-25 Akt III: drei Völker auf den Testseiten-Karten (PR #570, nicht mergen)
 - Steinlauscher (Runenhain), Quellenvolk (Orakel), Wolkenhirten (Götterberg) als reine Optik über `src/actors.js`; in der Welle ziehen sich Bewohner zurück.
 - Geprüft: npm test 1497/1497, acht Karten im Browser bei 1280 px ohne Konsolenfehler. Offen: Spieltest, Handy-Ansicht, TOKENS.md, Windkreis ohne Steinlauscher.
+
+## 2026-12-25 Akt III Feedback: Erklärkarten, Wetter, Wege, Mondschatten (PR #570, nicht mergen)
+- Erklärkarte und Feldschilder für acht Sonderkarten; Wetterschicht auf allen Karten; Wegfarben der Akt-III-Szenen an den Boden angepasst (`src/path-style.js`); schwarzer Nebel um Gegner im Mondschatten.
+- npm test 1504 grün, Browser ohne Konsolenfehler. Offen: Abnahme, Handy, was davon live geht.

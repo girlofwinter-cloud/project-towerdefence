@@ -2,6 +2,7 @@
 // designers (src/scenes/pirates-scene.js). Sie wird einmal mit parseFigure gelesen, je Größe einmal mit drawElements in
 // ein Offscreen-Canvas gezeichnet (statt buildPaintedSvg + Bild); pro Frame kommen nur Hai, Strudel und Kringel dazu.
 // Nur Zeichnen, keine Spiel-Logik (Hai und Strudel haben noch keine Wirkung). Koordinaten: Rahmen-px.
+import { restylePaths } from './path-style.js';
 import { VIEW_WIDTH, VIEW_HEIGHT, FRAME_MARGIN, PIRATE_MOTION, TILE, PAINTED_STYLE } from './config.js';
 import { parseFigure, drawElements, GRADIENTS } from './svg-figure.js';
 import { FLAG } from './render-painted.js';
@@ -39,7 +40,12 @@ import { PIRATES_NM_SCENE, PIRATES_NM_FIGURES, PIRATES_NM_POSITIONS } from './sc
 // Szenen, die als fertige SVG vorliegen (MAPS.<id>.theme.painted.scene); <name>-nm = Albtraum-Fassung (B-291)
 const SCENES = { pirates: PIRATES_SCENE, 'pirates-nm': PIRATES_NM_SCENE, coast: COAST_SCENE, 'coast-nm': COAST_GHOST_SCENE, xmas: XMAS_SCENE, fork: FORK_SCENE, 'fork-nm': FORK_NM_SCENE, meadow: MEADOW_SCENE, 'meadow-nm': MEADOW_NM_SCENE, ice: ICE_SCENE, 'ice-nm': ICE_NM_SCENE, volcano: VOLCANO_SCENE, 'volcano-nm': VOLCANO_NM_SCENE, caravan: CARAVAN_SCENE, giants: GIANTS_SCENE, hallen: HALLS_SCENE, orogas: OROGAS_SCENE, windkreis: WIND_SCENE }; // B-299: coast-nm = Geisterflotte; B-298: coast = Küstenwache (Figuren in painted-coast.js)
 // Fertige SVG einer Szene: feste Szenen oder Kartenmodul (Szenenname = Karten-Id)
-const sceneSvg = (name) => SCENES[name] ?? artOf(name)?.scene ?? null;
+const styled = new Map(); // Wege angepasst (path-style.js), je Szene einmal
+const sceneSvg = (name) => {
+  const raw = SCENES[name] ?? artOf(name)?.scene ?? null;
+  if (raw && !styled.has(name)) styled.set(name, restylePaths(name, raw));
+  return raw && styled.get(name);
+};
 // Name der Szene für den Look ('normal' | 'nightmare'); ohne Albtraum-Fassung die normale Szene
 export const sceneFor = (name, look = 'normal') => (look === 'nightmare' && SCENES[`${name}-nm`] ? `${name}-nm` : name);
 const isNm = (look) => look === 'nightmare';
