@@ -2292,3 +2292,7 @@ Exporte unter `docs/design/export/`, Akteure über `src/actors.js` (`marked`, 1,
 ## 2026-12-25 Akt III Feedback: Erklärkarten, Wetter, Wege, Mondschatten (PR #570, nicht mergen)
 - Erklärkarte und Feldschilder für acht Sonderkarten; Wetterschicht auf allen Karten; Wegfarben der Akt-III-Szenen an den Boden angepasst (`src/path-style.js`); schwarzer Nebel um Gegner im Mondschatten.
 - npm test 1504 grün, Browser ohne Konsolenfehler. Offen: Abnahme, Handy, was davon live geht.
+
+## 2026-12-25 Akt III: Story neu erzählt, auf dem Test-Stand (PR #570, nicht mergen)
+- Abgenommene Texte in `src/world-story.js` (Orakel und Götterberg in `WORLD_STORY_DRAFT`), Sprecher Selandra, Orogas, Ione; Testseite mit Knöpfen „vor der Karte“ / „nach dem Sieg“.
+- Test angepasst: `tests/windkreis-live.test.js`, erster Sprecher im Windkreis ist jetzt Ione statt Anemor (abgenommener Text). npm test 1504 grün.

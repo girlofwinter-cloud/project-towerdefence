@@ -36,7 +36,7 @@ test('Windkreis: Route, Orts-Knopf, Karte, Musik und Story', () => {
   assert.equal(MAPS.windkreis.name, 'Der Windkreis');
   assert.equal(MAP_INFO.windkreis.facts.length, 2);
   assert.deepEqual(SOUND.music.byMap.windkreis, SOUND.music.byMap.giants);
-  assert.equal(beforeStory(reached(), 'windkreis').voices[0].speaker, 'anemor');
+  assert.equal(beforeStory(reached(), 'windkreis').voices[0].speaker, 'volk'); // Mensch 25.12.: Ione stellt zuerst das Volk vor
   assert.equal(createGame({ mapId: 'windkreis' }).gold, START_GOLD);
   assert.equal(mapModifiers('windkreis').rewardFactor, MAPS.windkreis.modifiers.rewardFactor);
 });

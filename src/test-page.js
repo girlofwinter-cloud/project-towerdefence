@@ -1,5 +1,7 @@
 // Testseite: Werkzeug-Panel für manuelles Testen (Karte, Welle, Gold, Tempo, Spielende).
 // Wird von main.js nur im Testmodus geladen (test.html bzw. index.html?test).
+import { previewStory, storyLine, nextStoryPage } from './story-talk.js';
+import { mountTutorialView } from './tutorial-view.js';
 import { MAPS, DRAFT_MAPS, MAX_WAVES, TEST_TOOLS, enemyCatalog } from './config.js';
 import { setEnemySkin } from './skins.js';
 import { prepareWave, callEnemy, clearEnemies, applyCheats, resetCooldowns, forceEnd, clampWave, waveGold, WORLD_PRESETS, worldPreset } from './test-tools.js';
@@ -39,7 +41,8 @@ export function mountTestPanel(api) {
     <div class="tp-row" id="tp-world">
       <span>Welt</span>
     </div>
-    <div class="tp-row" id="tp-voyage"></div>`;
+    <div class="tp-row" id="tp-voyage"></div>
+    <div class="tp-row" id="tp-story"><span>Story</span></div>`;
   // Unter dem Spielfeld statt in der Seitenleiste: dort ist Platz, und der Turm-Shop bleibt ohne Scrollen sichtbar.
   document.querySelector('.board').appendChild(panel);
   // Eingaben im Panel dürfen keine Spiel-Tasten auslösen (z. B. „5“ im Wellenfeld = Turm 5).
@@ -76,6 +79,26 @@ export function mountTestPanel(api) {
   voyage.dataset.world = 'aufbruch';
   voyage.addEventListener('click', () => { api.showWorld(worldPreset('entdeckt')); api.playVoyage(); });
   $('tp-voyage').appendChild(voyage);
+
+  // Story-Tafeln der gewählten Karte ansehen (gespeichert wird nichts)
+  const storyRoot = document.getElementById('app').appendChild(Object.assign(document.createElement('div'), { id: 'tp-story-layer', hidden: true }));
+  const storyView = mountTutorialView(storyRoot, {
+    onSkip: () => closeStory(),
+    onNext: () => { if (nextStoryPage(talk)) storyView.showLine(storyLine(talk)); else closeStory(); },
+    reducedMotion: () => !!api.ui.reducedMotion,
+  });
+  let talk = null;
+  const closeStory = () => { talk = null; storyView.hide(); storyRoot.hidden = true; };
+  for (const [moment, label] of [['before', 'vor der Karte'], ['after', 'nach dem Sieg']]) {
+    const b = Object.assign(document.createElement('button'), { textContent: label });
+    b.addEventListener('click', () => {
+      talk = previewStory(mapSel.value, moment);
+      if (!talk) { b.textContent = 'keine Tafel'; setTimeout(() => { b.textContent = label; }, 1200); return; }
+      storyRoot.hidden = false;
+      storyView.showLine(storyLine(talk));
+    });
+    $('tp-story').appendChild(b);
+  }
 
   const wave = () => { const w = clampWave($('tp-wave').value); $('tp-wave').value = w; return w; };
   const act = (fn) => () => { fn(api.getState()); api.refresh(); };

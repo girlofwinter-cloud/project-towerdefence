@@ -1796,3 +1796,7 @@ body.tut-aktiv #message { display: none; }
   .guide-say p { font-size: 15px; }
   .guide h2 { font-size: 20px; }
 }
+
+/* Testseite: Story-Tafeln abgedunkelt über allem (test-page.js) */
+#tp-story-layer { position: fixed; inset: 0; z-index: 40; background: rgba(20, 12, 6, .45); }
+#tp-story-layer[hidden] { display: none; }

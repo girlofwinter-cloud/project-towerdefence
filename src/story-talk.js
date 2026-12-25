@@ -66,6 +66,8 @@ export function readStory(progress, id, act = 1) {
   const all = { pages: boards.flatMap((b) => b.pages), voices: boards.flatMap((b) => b.voices) };
   return story(id, 'read', all, 'Spielen', act); // der Knopf startet die Karte, auch nach dem Sieg
 }
+// Testseite: die Tafeln eines Zeitpunkts ohne Fortschritt ansehen
+export const previewStory = (id, moment) => story(id, moment, board(id, moment, 1), 'Schließen');
 // Blättert weiter; false = das war die letzte Seite
 export function nextStoryPage(talk) {
   if (talk.page >= talk.pages.length - 1) return false;
