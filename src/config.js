@@ -2696,12 +2696,11 @@ export const WORLD_LEVELS = { views: ['insel', 'welten'], defaultView: 'insel', 
 export const OLD_WORLD_ISLAND = {
   id: 'alte-welt',
   first: 'karawanenrast',
-  maps: { karawanenrast: 'caravan', riesenstrasse: 'giants', hallen: 'hallen', runenhain: 'windkreis', orakel: 'mondspiegel' }, // Ort auf der Insel -> erste Karte in MAPS, in Reihenfolge der Route
-  more: { runenhain: ['runentore'], orakel: ['drei-tore'] }, // weitere Karten am selben Ort (in der Ort-Tafel umschaltbar)
+  maps: { karawanenrast: 'caravan', riesenstrasse: 'giants', hallen: 'hallen', runenhain: 'windkreis', runentore: 'runentore', orakel: 'mondspiegel', dreitore: 'drei-tore' }, // Ort auf der Insel -> Karte in MAPS, in Reihenfolge der Route
   // Canvas der Insel (old-world-canvas.js): Bilder je Sekunde, höchste Pixeldichte, Rand um den Ausschnitt in Szene-px
   paint: { fps: 30, maxDpr: 1.5, margin: 120 },
   plaque: {
-    widths: { karawanenrast: 188, riesenstrasse: 221, hallen: 238, runenhain: 148, orakel: 111, goetterberg: 161 },
+    widths: { karawanenrast: 188, riesenstrasse: 221, hallen: 238, runenhain: 148, runentore: 160, orakel: 111, dreitore: 150, goetterberg: 161 },
     compactBelow: 1000, height: 38, compactHeight: 54, compactWidth: 1.39,
     font: 28, compactFont: 36, radius: 9, stroke: 4,
     locked: '#524658', ready: '#f2c14e',
@@ -2716,7 +2715,9 @@ export const OLD_WORLD_ISLAND = {
     riesenstrasse: { at: [194, -128], ring: [194, -140], flag: [44, -76], clouds: [11, 12, 14, 15, 16, 17, 18, 19, 20] }, // Straße zwischen den Riesenfüßen
     hallen: { at: [0, -128], ring: [0, -140], flag: [-130, -40], clouds: [10, 13, 21] }, // Tempelgiebel in der Lagune
     runenhain: { at: [0, -138], ring: [0, -150], flag: [-128, -44], clouds: [3, 5, 6, 7, 8, 9] }, // schwebende Runensteine
+    runentore: { at: [0, -62], ring: [0, -74], flag: [-124, -20] }, // Sprungtore
     orakel: { at: [0, -128], ring: [0, -140], flag: [-110, -36], clouds: [0, 1, 2] }, // Halbrund der Seherin
+    dreitore: { at: [0, -62], ring: [0, -74], flag: [-128, -16], clouds: [4] }, // drei Marmorbögen
   },
   // Die Anfangswolken lassen den Berg frei. Für den gesperrten Götterberg
   // wird eine bestehende Wolkenbank über seiner Ortsminiatur platziert.
@@ -2729,9 +2730,6 @@ export const OLD_WORLD_ROUTE = [
   { map: 'hallen', type: 'route', at: [0, 0], patch: [118, 56], scale: 1 },
   ...['windkreis', 'runentore', 'mondspiegel', 'drei-tore'].map((map) => ({ map, type: 'route', at: [0, 0], patch: [118, 56], scale: 1 })),
 ];
-// Alle Karten eines Orts auf der Insel bzw. der Ort einer Karte
-export const oldWorldMapsAt = (place) => [OLD_WORLD_ISLAND.maps[place], ...(OLD_WORLD_ISLAND.more[place] ?? [])].filter(Boolean);
-export const oldWorldPlaceOf = (map) => Object.keys(OLD_WORLD_ISLAND.maps).find((place) => oldWorldMapsAt(place).includes(map));
 // B-395: Aufbruch in die Alte Welt. Koordinaten wie WORLDS_ATLAS.viewBox; view = Ausschnitt, der immer ganz zu sehen ist.
 // route: Weg vom Vulkan zur Küste, Seeweg nördlich um die „?“-Insel, Landweg zur Karawanenrast. keel = Wasserlinie im Schiffsbild (Anteil).
 export const VOYAGE = {

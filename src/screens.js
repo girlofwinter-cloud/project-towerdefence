@@ -1,7 +1,7 @@
 // Startbildschirm mit Kartenkarten und Spielende-Plakette (Stil 1, C5).
 // Reine Funktionen (mapCards, endView, doneSvg) sind in Node testbar; mountStartScreen braucht das DOM
 // und wird nur von main.js aufgerufen. Fortschritt wird hier nur gelesen, nie gespeichert.
-import { oldWorldMapsAt, oldWorldPlaceOf, OLD_WORLD_ISLAND, WORLD_LEVELS, WORLD_INSEL, WORLDS_ATLAS, MAPS, MAX_WAVES, maxWavesFor, VIEW_WIDTH, VIEW_HEIGHT, FRAME_MARGIN, XMAS_PROMO, BADGE_TIERS, GOLD_CONDITIONS, COSMETICS, TOWER_TYPES, DAILY_REWARDS, DAILY_BADGE_NAMES, PENNANT_COLORS, CURSES, CURSE_MEDALS } from './config.js';
+import { OLD_WORLD_ISLAND, WORLD_LEVELS, WORLD_INSEL, WORLDS_ATLAS, MAPS, MAX_WAVES, maxWavesFor, VIEW_WIDTH, VIEW_HEIGHT, FRAME_MARGIN, XMAS_PROMO, BADGE_TIERS, GOLD_CONDITIONS, COSMETICS, TOWER_TYPES, DAILY_REWARDS, DAILY_BADGE_NAMES, PENNANT_COLORS, CURSES, CURSE_MEDALS } from './config.js';
 import { skinSet } from './skins.js';
 import { xmasPromoState, xmasDefsHtml, xmasShelfHtml, xmasPillHtml, xmasRibbonHtml, xmasRowLabel, XMAS_MEDAL_SVG } from './xmas-promo.js'; // B-306
 import { NM_WOOD_OF_MAP } from './nm-wood.js';
@@ -275,7 +275,6 @@ export function worldCardHtml(card, promo = null) {
   const night = card.act === 2; // Akt II: „Spielen“ startet die Nachtkarte
   return `<button type="button" class="wc-close rb" aria-label="Tafel schließen">${WORLD_ICONS.close}</button>`
     + `<h2 class="book-name" id="world-card-name">${card.name}</h2><p class="wc-sub">${card.sub}</p>`
-    + (card.siblings?.length ? `<div class="wc-maps" role="group" aria-label="Karten an diesem Ort">${card.siblings.map((m) => `<button type="button" class="wc-map" data-map="${m.id}" aria-pressed="${m.on}"${m.locked ? ' disabled' : ''}>${m.name}</button>`).join('')}</div>` : '')
     + `<p class="wc-state"><span class="book-rating">${doneSvg(!locked && card.won, 24)}</span><span class="book-status">${card.state}</span></p>`
     + (card.line ? `<p class="wc-line book-desc">${card.line}</p>` : '')
     + (card.open && (!night || WORLD_STORY_ACT2[card.id]) ? '<button type="button" class="wc-story">Geschichte lesen</button>' : '')
@@ -445,7 +444,7 @@ export function mountStartScreen(root, opts) {
     const shown = world.places.filter(onIsland);
     const selectable = isAtlas() && cardOpen ? world.places : shown; // Bonus-Karten nur mit offener Tafel auf der Weltkarte
     if (!selectable.some((p) => p.id === selected)) selected = world.next ?? shown[0].id;
-    island = { ...world, places: onePerSite(shown), free: [] };
+    island = { ...world, places: shown, free: [] };
     const now = performance.now() / 1000;
     const locked = new Set(world.places.filter((p) => p.status === 'locked').map((p) => p.id));
     for (const id of lockedSeen ?? []) if (!locked.has(id)) dissolve.set(id, now);
@@ -459,27 +458,6 @@ export function mountStartScreen(root, opts) {
     }
     draw();
     refreshLevel();
-  }
-
-  // Alte Welt: je Ort ein Knopf, auch wenn er mehrere Karten hat (gewählte, sonst die nächste, sonst die erste)
-  function onePerSite(places) {
-    if (builtWorld !== OLD_WORLD_ISLAND.id) return places;
-    const best = (p) => (p.id === selected ? 2 : p.id === world.next ? 1 : 0);
-    const sites = new Map();
-    for (const p of places) {
-      const site = oldWorldPlaceOf(p.id);
-      if (!sites.has(site) || best(p) > best(sites.get(site))) sites.set(site, p);
-    }
-    return [...sites.values()];
-  }
-  // In der Ort-Tafel zu einer anderen Karte desselben Orts wechseln
-  function switchMap(id) {
-    selected = id;
-    island = { ...island, places: onePerSite(world.places.filter((p) => p.type === 'route' && p.status !== 'locked')) };
-    drawPlaces();
-    mark();
-    drawCard();
-    cardEl.querySelector(`.wc-map[data-map="${id}"]`)?.focus({ preventScroll: true });
   }
 
   // Maße, Canvas, Orte und Tafel neu aufbauen
@@ -524,7 +502,7 @@ export function mountStartScreen(root, opts) {
   // Alte Welt: Orte liegen auf ihrer gemalten Insel, Anker und Maßstab kommen aus deren Szene
   function placeView(place) {
     if (builtWorld !== OLD_WORLD_ISLAND.id) return { view: layout, place, box: () => placeBox(layout, place) };
-    const key = oldWorldPlaceOf(place.id);
+    const key = Object.keys(OLD_WORLD_ISLAND.maps).find((k) => OLD_WORLD_ISLAND.maps[k] === place.id);
     const site = oldView.sites.find(({ id }) => id === key);
     const { at, ring } = OLD_WORLD_ISLAND.playable[key];
     const view = { ...layout, s: oldView.s, x: oldView.x, y: oldView.y };
@@ -557,9 +535,7 @@ export function mountStartScreen(root, opts) {
     // B-394: Albtraum-Knopf nach dem ersten Sieg (Testseite immer)
     const curse = card.open && curseOffered(progress, card.id, !!opts.allOpen && !opts.worldDemo?.())
       ? { ...CURSES[MAPS[card.id].curse], medal: curseMedal(progress, card.id) } : undefined;
-    const ids = isOldIsland() ? oldWorldMapsAt(oldWorldPlaceOf(card.id)) : [];
-    const siblings = ids.length > 1 ? ids.map((id) => ({ id, name: MAPS[id].name, on: id === card.id, locked: world.places.find((p) => p.id === id)?.status === 'locked' })) : [];
-    cardEl.innerHTML = worldCardHtml({ ...card, curse, siblings }, promo());
+    cardEl.innerHTML = worldCardHtml({ ...card, curse }, promo());
     cardEl.style.width = `${layout.card}px`;
     cardEl.style.maxHeight = 'none';
     const height = cardEl.offsetHeight;
@@ -690,7 +666,6 @@ export function mountStartScreen(root, opts) {
     const t = ev.target instanceof Element ? ev.target.closest('button') : null;
     if (!t) return;
     if (t.matches('.wc-close')) closeCard();
-    else if (t.matches('.wc-map')) switchMap(t.dataset.map);
     else if (t.matches('.book-play')) pick(selected, cardAct(selected) === 2 ? 'nightmare' : 'normal');
     else if (t.matches('.book-curse')) pick(selected, cardAct(selected) === 2 ? 'nightmare' : 'normal', true);
     else if (t.matches('.wc-story')) tell(readStory(progress, selected, cardAct(selected)), () => cardEl.querySelector('.wc-story')?.focus({ preventScroll: true }));

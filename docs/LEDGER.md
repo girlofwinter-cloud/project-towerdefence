@@ -2342,3 +2342,7 @@ Nur Testserver, Hörprobe durch den Menschen offen.
 - Weltkarte (zwei Karten je Ort), Story-Entwürfe, Musik, eigene Horden; Runentore wieder in Fassung Runde 2 mit 132 Bauplätzen (Mensch 25.12.).
 - Erklär-Knopf-Fehler behoben (lag über Bauplätzen). Tests geändert: Schwerpunkt je Welt, Ortslisten, Runentore 132 statt >=140, ohne Bewohner.
 - Offen vor Live: Story-Freigabe, Musik-Lizenz.
+
+### 2026-12-25 · akt3-zwei-orte: Runentore und Drei Tore als eigene Inselorte
+- Eigene Wahrzeichen (orte/runentore.svg, dreitore.svg), Weg führt nacheinander hin, Umschalter in der Ort-Tafel entfernt (Mensch 25.12.).
+- Tests auf acht Orte angepasst. Offen: Abnahme durch den Menschen.
