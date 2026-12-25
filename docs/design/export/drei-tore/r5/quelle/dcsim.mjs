@@ -1,0 +1,17 @@
+import fs from 'fs';
+import { chromium, D } from './compose.mjs';
+const src = fs.readFileSync(D + 'flaeche/project/Main.dc.html', 'utf8');
+const css = src.match(/<style>([\s\S]*?)<\/style>/)[1];
+let body = src.split('</helmet>')[1].split('</x-dc>')[0];
+const code = src.match(/data-dc-script[^>]*>([\s\S]*?)<\/script>/)[1];
+const C = new Function('DCLogic', code + ';return Component')(class { constructor(p) { this.props = p; } });
+const v = new C({}).renderVals();
+for (let i = 0; i < 6; i++) body = body.replace(/<sc-if value="\{\{ (\w+) \}\}"[^>]*>((?:(?!<sc-if)[\s\S])*?)<\/sc-if>/g, (m, k, inner) => (v[k] ? inner : ''));
+body = body.replace(/\{\{ (\w+) \}\}/g, (m, k) => (typeof v[k] === 'function' ? '' : v[k]));
+body = body.replace('/_blob/6f6918ef21f7196ecc6181a25b6645b1', 'data:image/svg+xml;base64,' + fs.readFileSync(D + 'drei-tore-scene.svg').toString('base64'));
+const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1280, height: 880 } });
+await p.setContent(`<!doctype html><style>${css}</style>${body}`);
+await p.waitForTimeout(3000); await p.screenshot({ path: D + 'tmp/dc-a.png' });
+await p.waitForTimeout(2500); await p.screenshot({ path: D + 'tmp/dc-b.png' });
+console.log('Rest sc-if', (body.match(/sc-if/g) || []).length, 'Animationen', await p.evaluate(() => document.getAnimations().length));
+await b.close();
