@@ -12,7 +12,7 @@ Zum Pausieren oben `aus` eintragen.
 Dauerfreigabe (Mensch 20.12.): Vorschläge der Schicht Features mit `Nacht-geeignet: ja` (kleine Einträge ohne Risiko-Dateien, ohne Balancing, ohne neue Mechanik) darf der Nachtlauf selbst freigeben und bauen, ohne auf meine Entscheidung zu warten. Das gilt auch, wenn der Vorrat nicht leer ist. Die PRs daraus mergt weiter nur der Mensch; `stoppen: B-<nr>` bleibt möglich.
 
 Kreativ-Freigabe (Mensch 22.12.): Claude macht nachts selbst graue Wege, Karten-Entwürfe, Story und neue Figuren (Skill Abschnitt 2e). Ich schaue mir die Ergebnisse an.
-Kreativ zuletzt: noch nichts
+Kreativ zuletzt: Story Akt III (25.12.)
 
 ## Entscheidungen (schreibt der Mensch)
 Eine Zeile je Entscheidung. Statt hier zu schreiben, geht auch ein Kommentar im letzten Nacht-PR.
@@ -43,7 +43,8 @@ Beispiel: `- nacht/2026-12-20/kirschbluete: ausarbeiten`
 20.12. (klein): B-160 stimmt noch (`src/theme.js` fehlt, `scripts/design-tokens.mjs` existiert); B-164 stimmt (keine Styleguide-Seite gefunden); B-161 und B-165 unklar, hängen an B-160, keine Belege für Erledigung. B-031 Wüste (Sandsturm): Mechanik, Thema überschneidet sich mit Konzept Karawanenrast.
 
 ## Erledigt (pflegt der Nachtlauf)
+- 25.12.: story-akt-3: ändern umgesetzt (Entwurf im Brief, wartet auf Abnahme).
 - 21.12.: freigeben B-376, B-377, B-378 umgesetzt (nach `docs/BACKLOG.md`; B-378 blockiert, weil größtenteils durch B-383 vorhanden).
 
 ## Letzte Nacht (überschreibt der Nachtlauf)
-21.12.: B-376 bis B-378 ins Backlog (B-378 blockiert: schon durch B-383 da). Zwei neue Konzepte (Honigtal, Regenmühle), fünf Vorschläge B-388 bis B-392. Kein Bau, keine Auto-Freigabe (Vorrat 3 oder mehr). Bericht: `docs/nacht-berichte/2026-12-21.md`.
+25.12.: Story Akt III neu geschrieben (Entwurf, nur Text, `docs/design/briefs/akt-3-story.md`). PR #540 (gleiche Story vom 23.12.) ist noch offen: einen schließen. Kein Bau, keine Auto-Freigabe (Vorrat 3 oder mehr). Bericht: `docs/nacht-berichte/2026-12-25.md`.
