@@ -2352,3 +2352,6 @@ Nur Testserver, Hörprobe durch den Menschen offen.
 - Wirkung auf Wellen: Anzahl Schamanen/Magier fast gleich, Harpyien rund 13 % weniger. npm test grün; Spieltest offen.
 - Nachtrag (Mensch 25.12.): Gift halbiert die Heilung der Schamanen statt sie zu stoppen, jeder Schamane in Reichweite zählt voll; Magier nie unter den ersten 4 eines Trupps. Zwei Heil-Tests auf die neue Regel umgestellt, Test für Magier ergänzt. Offen: Spezialeffekt Magier.
 - Nachtrag: Magier-Zauber sichtbar (Runenkreis, Lichtfäden, nur Optik; `src/render-wardcast.js`).
+
+### 25.12. – Magier-Schild stärker (agent/magier-schild)
+- Schild 5 % → 15 % der max. HP, Umkreis 1,5 → 2,5 Kacheln, Blase kräftiger mit dunkler Kante. npm test grün; Spieltest offen.

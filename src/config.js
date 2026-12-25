@@ -1817,7 +1817,7 @@ export const ENEMY_TYPES = {
   boss: { name: 'Oger-König', hp: 1100, speed: 0.57, reward: 65, leak: 6, radius: 18, color: '#7a2e8e', boss: true },
   healer: { name: 'Schamane', hp: 70, speed: 1.1, reward: 9, leak: 1, radius: 11, color: '#3fbf8f', healRadius: 1.5, healPerSec: 0.02, healInterval: 1 },
   shielded: { name: 'Schildträger', hp: 90, speed: 1.0, reward: 12, leak: 2, radius: 13, color: '#6f86a8', armor: 0.5 },
-  mage: { name: 'Magier', hp: 90, speed: 1.1, reward: 6, leak: 1, radius: 11, color: '#d9c3a0', wardRadius: 1.5, wardInterval: 5, wardShare: 0.05 },
+  mage: { name: 'Magier', hp: 90, speed: 1.1, reward: 6, leak: 1, radius: 11, color: '#d9c3a0', wardRadius: 2.5, wardInterval: 5, wardShare: 0.15 },
   necro: { name: 'Nekromantin', hp: 1000, speed: 0.6, reward: 75, leak: 6, radius: 18, color: '#3d4a5c', boss: true,
     summonInterval: 8, summonCount: 2, summonType: 'skeleton', summonBehind: 0.6, summonSpacing: 0.3,
     phase2: { at: 0.5, summonInterval: 5, summonCount: 3, shieldDuration: 2 } },
@@ -3318,7 +3318,8 @@ export const ENEMY_STYLE = {
   traitMark: { r: 4.5, gap: 2, ink: '#3b2f26', shield: '#e6eef8', frost: '#8fdcff', blast: '#e8b45a', strike: '#ff5a48' }, // B-393
   // B-126: Schild-Blase um geschützte Gegner (Stärke ~ ward/Höchstschild)
   mage: {
-    wardFill: 'rgba(120,200,255,0.28)', wardRing: 'rgba(190,235,255,0.9)', wardRingWidth: 1.6, wardPad: 4, wardPulse: 0.6, wardSpeed: 3,
+    wardFill: 'rgba(90,175,255,0.42)', wardRing: 'rgba(215,244,255,1)', wardRingWidth: 2.6, wardPad: 6,
+    wardInk: 'rgba(30,50,110,0.75)', wardMinAlpha: 0.7, wardPulse: 0.6, wardSpeed: 3,
     // Zauber beim Wirken: Runenkreis am Boden und Lichtfäden zu den Geschützten (nur Optik), Spiel-px und Sekunden
     cast: { life: 0.9, radius: 30, flat: 0.5, foot: 10, runes: 6, rune: 4, spin: 1.6, line: 2, glow: 5, sag: 18, grow: 0.35, fade: 0.35,
       color: '#bfe9ff', halo: 'rgba(90,160,255,0.45)', ink: 'rgba(30,40,80,0.6)', dot: 3 },
