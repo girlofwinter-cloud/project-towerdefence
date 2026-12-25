@@ -2359,3 +2359,7 @@ Nur Testserver, Hörprobe durch den Menschen offen.
 
 ### 25.12. – Magier-Schild stärker (agent/magier-schild)
 - Schild 5 % → 15 % der max. HP, Umkreis 1,5 → 2,5 Kacheln, Blase kräftiger mit dunkler Kante. npm test grün; Spieltest offen.
+
+## 2026-12-25 Akt III: Volk auf Mondspiegel (r4) und Drei Tore (r5) neu
+- Vom designer neu gezeichnet: ohne Flüsse und grüne Flecken; Wasser auf Drei Tore kommt aus einem Quellfels. Nur Optik, Wunsch und Abnahme des Menschen.
+- Test angepasst (Optik-Zählung): Mondspiegel hat 50 statt 86 Akteure, `> 50` wurde `>= 50`. Töpfer 12 px nach rechts, damit er auf keinem Bauplatz steht.

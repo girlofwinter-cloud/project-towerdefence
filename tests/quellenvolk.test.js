@@ -23,7 +23,7 @@ for (const [id, positions, figures] of CASES) {
     const def = MAPS[id], list = positions.leben;
     const road = new Set([def.waypoints, ...(def.extraPaths ?? [])].flatMap((w) => [...pathTiles(w)]));
     const blocked = new Set(def.obstacles.map(([c, r]) => `${c},${r}`));
-    assert.ok(list.length > 50);
+    assert.ok(list.length >= 50);
     for (const name of new Set(list.map((a) => a.fig))) assert.ok(parseFigure(figures[name]).all.length > 0, name);
     for (const a of list) {
       for (let t = 0; t < 90; t += 0.5) {

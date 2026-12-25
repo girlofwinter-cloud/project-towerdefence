@@ -106,6 +106,8 @@ Je Karte Variante 1, Runde 1, in `docs/design/export/<ordner>/` (Szene, motion, 
 | `sechster-stuhl/r2` | Der sechste Stuhl, Runde 2 | Götterberg | https://claude.ai/artifact/U33f4LS8zqHqzSFGSZFzHi | nach Weltkarte: Riesentafel auf Sternenspiegel, sechs Götterstühle, Tempel, Feuerschalen, Orogas beim Sieg | 142 |
 | `drei-tore/r4` | Drei Tore, Runde 4 (ruhiger, Quellenvolk; eingebaut) | Orakel | https://claude.ai/artifact/ARRPxbCMLjBDcXjHENDRGA | dunstiger Horizont, Akteure mit Rückzug, `export/quellenvolk` (Baukasten) | 141 |
 | `mondspiegel/r3` | Der Mondspiegel, Runde 3 (Quellenvolk bei Fackeln; eingebaut) | Orakel | https://claude.ai/artifact/9Ds1usgHRjg7T6CQxS1PLw | 86 Akteure, Häuser am Rand, Nachtfarben | 143 |
+| `mondspiegel/r4` | Der Mondspiegel, Runde 4 (Volk als Publikum, ohne Flüsse; eingebaut) | Orakel | https://claude.ai/artifact/9Ds1usgHRjg7T6CQxS1PLw | Sitzreihen-Publikum, Theatersegel, Steinterrassen, Maskenstand; `quelle/kit.mjs` | 143 |
+| `drei-tore/r5` | Drei Tore, Runde 5 (Leben aus dem Gelände; eingebaut) | Orakel | https://claude.ai/artifact/ARRPxbCMLjBDcXjHENDRGA | Quellfels mit Steinrinne, Quaderhäuser auf Terrassen, Opfermarkt; `quelle/kit.mjs` | 141 |
 | `echo/r3` | Das Echo, Runde 3 (Quellenvolk; eingebaut) | Orakel | https://claude.ai/artifact/4kiQWh5iJKB9a7Xi7FNt63 | 63 Akteure, Häuser, Ziegen, Wasser | 140 |
 - Wolkenhirten (Volk des Götterbergs, 25.12.): Prüfung der Fünf `export/pruefung-der-fuenf/r5/` (Farben und Aufbau wie r4, nur Bewohner), Fläche https://claude.ai/artifact/DH3Vu7Kp3bMT5pPSYCKEjy
 - Wolkenhirten: Der sechste Stuhl `export/sechster-stuhl/r3/` (Horizont ruhiger), Fläche https://claude.ai/artifact/YbEWC7JDgUFbDzNGNUKwTe
