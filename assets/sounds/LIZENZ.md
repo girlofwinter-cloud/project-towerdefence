@@ -78,7 +78,7 @@ Die Lizenz CC0 hat der Mensch am 26.11.2026 auf den jeweiligen OpenGameArt-Seite
 | Datei | Karte | Titel | Autor | Quelle | Lizenz | Bearbeitung |
 |---|---|---|---|---|---|---|
 | ../music/music-ice.m4a | Eiswelt | Beyond the Frozen Veil (Loop) | Synth-thetic | https://opengameart.org/content/beyond-the-frozen-veil | CC0 | Loop-Fassung aus synth-thetic_-_beyond_the_frozen_veil_-_cc0.7z (FLAC, 48 kHz) umgewandelt |
-| ../music/music-fork.m4a | Zangenangriff | Medieval: Exploration | RandomMind | https://opengameart.org/content/medieval-exploration | CC0 | Exploration.mp3 (320 kbit/s) umgewandelt |
+| ../music/music-fork.m4a | Zangenangriff | Medieval: Exploration | RandomMind | https://opengameart.org/content/medieval-exploration | CC0 | Exploration.mp3 (320 kbit/s) umgewandelt; am 25.12.2026 nach HE-AAC 40 kbit/s (Platz in der 20-MB-Grenze) |
 | ../music/music-volcano.m4a | Vulkan | Medieval: Battle | RandomMind | https://opengameart.org/content/medieval-battle | CC0 | battle.mp3 (320 kbit/s) umgewandelt |
 
 Albtraum-Modus (B-187): Lizenz CC0 hat der Mensch am 28.11.2026 auf der OpenGameArt-Seite geprüft (Screenshot).
@@ -147,3 +147,5 @@ Vom Menschen am 22.12.2026 auf Pixabay gewählt und geladen. Nicht CC0, sondern 
 | Datei | Einsatz | Titel | Autor | Quelle | Lizenz | Bearbeitung |
 |---|---|---|---|---|---|---|
 | ../music/music-akt3.m4a | Karawanenrast und Insel Die Alte Welt | Ancient greek inspired folk | Moonpub | Pixabay, Nr. 621132 (Download des Menschen) | Pixabay Content License | moonpub-ancient-greek-inspired-folk-621132.mp3 (256 kbit/s, 82 s) nach AAC (.m4a, 96 kbit/s); RMS 0,192, Lautstärke `SOUND.music.byMap.caravan.gain` (0,5) |
+| ../music/music-giants.m4a | Straße der Riesen | Misty Ridge | geoffharvey | Pixabay, Nr. 427307 (Download des Menschen, bestätigt 25.12.2026) | Pixabay Content License | geoffharvey-misty-ridge-427307.mp3 nach HE-AAC (.m4a, 40 kbit/s); RMS 0,12, Lautstärke `SOUND.music.byMap.giants.gain` (1,8) |
+| ../music/music-windkreis.m4a | Der Windkreis | Mystical Celtic Instrumental | echogatestudios | Pixabay, Nr. 415791 (Download des Menschen, bestätigt 25.12.2026) | Pixabay Content License | echogatestudios-mystical-celtic-instrumental-415791.mp3 nach HE-AAC (.m4a, 40 kbit/s); RMS 0,142, Lautstärke `SOUND.music.byMap.windkreis.gain` (1,5) |

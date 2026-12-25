@@ -107,7 +107,7 @@ test('Story-Stimmen: „Geschichte lesen“ wechselt die Sprecher wie die Tafeln
 
 test('Story-Stimmen: die Vorschau der Ort-Tafel nennt die Stimme', () => {
   const line = (id) => cardView(emptyProgress(), id, { allOpen: true }).line;
-  assert.equal(line('ice'), 'Oger-König: Hallo, kleines Tor!');
+  assert.equal(line('ice'), 'Oger-König: Hallo, kleiner Mensch!');
   assert.ok(line('meadow').startsWith('Alva: '));
 });
 
