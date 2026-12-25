@@ -1,39 +1,36 @@
-// Erklärkarte der Sonderregeln (map-guide.js): öffnet vor Welle 1, der Knopf zeigt sie jederzeit wieder. Nur DOM.
-import { speakerView } from './story-talk.js';
+// Sonderregeln (map-guide.js): Hermion erklärt sie in der normalen Sprechbox, vor Welle 1 und jederzeit über den Knopf. Nur DOM.
+import { mountTutorialView } from './tutorial-view.js';
 import { GUIDE_SPEAKER } from './map-guide.js';
 
-export function mountGuide(root, { onOpen, onClose }) {
+export function mountGuide(root, { onOpen, onClose, reducedMotion }) {
   const button = Object.assign(document.createElement('button'), { type: 'button', className: 'guide-btn wbtn', hidden: true });
-  const dialog = Object.assign(document.createElement('dialog'), { className: 'guide plq' });
-  dialog.setAttribute('aria-labelledby', 'guide-title');
-  root.append(button, dialog);
+  const layer = Object.assign(document.createElement('div'), { id: 'guide-talk', hidden: true }); // fängt Klicks ab
+  root.append(button, layer);
   let guide = null;
-  const el = (tag, text, className) => Object.assign(document.createElement(tag), { textContent: text, className: className ?? '' });
+  const view = mountTutorialView(layer, { onSkip: () => close(), onNext: () => close(), reducedMotion });
   function open() {
-    if (!guide || dialog.open) return;
-    const ok = el('button', 'Verstanden', 'wbtn wbtn-gold');
-    ok.type = 'button';
-    ok.autofocus = true;
-    ok.addEventListener('click', () => dialog.close());
-    const who = speakerView(GUIDE_SPEAKER, 'froh');
-    const face = Object.assign(el('img', '', 'guide-face'), { src: who.src, alt: '' });
-    const title = el('h2', guide.name);
-    title.id = 'guide-title';
-    const say = el('div', '', 'guide-say');
-    say.append(el('p', who.name, 'guide-who'), title, ...guide.lines.map((line) => el('p', line)), ok);
-    dialog.replaceChildren(face, say);
+    if (!guide || !layer.hidden) return;
     onOpen();
-    dialog.showModal();
+    layer.hidden = false;
+    view.showLine({ mode: 'gespraech', speaker: GUIDE_SPEAKER, mood: 'froh', text: guide.lines.join(' '), next: 'Verstanden' });
+    view.nextButton()?.focus({ preventScroll: true });
+  }
+  function close() {
+    if (layer.hidden) return;
+    view.hide();
+    layer.hidden = true;
+    onClose();
   }
   button.addEventListener('click', open);
-  dialog.addEventListener('close', onClose);
+  layer.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') close(); });
   return {
     open,
-    isOpen: () => dialog.open,
+    close,
+    isOpen: () => !layer.hidden,
     set(next) {
       if (next === guide) return;
       guide = next;
-      if (!next && dialog.open) dialog.close();
+      if (!next) close();
       button.hidden = !next;
       button.textContent = next ? `ⓘ ${next.name}` : '';
     },

@@ -252,8 +252,9 @@ const syncWeather = mountWeather(document.querySelector('.stage'));
 let guidePaused = false;
 let guideShownFor = null; // Spielstand, dem die Karte schon gezeigt wurde
 const guideView = mountGuide(document.getElementById('app'), {
+  reducedMotion: () => !!ui.reducedMotion,
   onOpen: () => {
-    guidePaused = state.status === 'playing' && !state.paused;
+    guidePaused = state.status === 'playing' && !state.paused && state.waveActive; // zwischen den Wellen läuft nichts
     if (guidePaused) togglePause(state);
   },
   onClose: () => {

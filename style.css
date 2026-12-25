@@ -1781,20 +1781,11 @@ body.tut-aktiv #message { display: none; }
 
 /* Erklärkarte der Sonderregeln (map-guide-view.js) */
 .guide-btn { position: fixed; left: max(10px, env(safe-area-inset-left)); top: 84px; z-index: 12; font-size: 15px; padding: 6px 14px; }
-.guide { width: min(560px, 94vw); max-height: 92dvh; overflow: auto; box-sizing: border-box; padding: 14px 20px 14px 10px; text-align: left; }
-.guide[open] { display: flex; align-items: flex-end; gap: 14px; }
-.guide::backdrop { background: rgba(20, 12, 6, .45); }
-.guide-face { width: 150px; max-width: 30%; height: auto; flex: none; }
-.guide-say { flex: 1; min-width: 0; }
-.guide-say p { margin: 0 0 6px; font-size: 18px; line-height: 1.35; }
-.guide-say .guide-who { font-size: 14px; opacity: .8; margin: 0; }
-.guide h2 { margin: 0 0 8px; font-size: 24px; }
-.guide button { margin-top: 8px; }
+#guide-talk { position: fixed; inset: 0; z-index: 40; }
+body:has(#guide-talk:not([hidden])) #message { display: none; }
+#guide-talk[hidden] { display: none; }
 @media (max-height: 520px) {
   .guide-btn { top: 8px; left: 138px; font-size: 13px; padding: 4px 10px; min-height: 32px; }
-  .guide-face { width: 110px; }
-  .guide-say p { font-size: 15px; }
-  .guide h2 { font-size: 20px; }
 }
 
 /* Testseite: Story-Tafeln abgedunkelt über allem (test-page.js) */
