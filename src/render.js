@@ -324,6 +324,29 @@ function drawPainted(ctx, e) {
 // Angaben fürs Zeichnen der Kartenmodule: t = Uhr in s
 const artView = (ui) => ({ t: now() / 1000, reduced: !!ui?.reducedMotion, compact: !!ui?.compactMotion, ui });
 
+// Schilder der Sonderregeln (map-guide.js): dunkles Schild, antippbare mit goldenem Rand
+function drawTags(ctx, tags) {
+  if (!tags?.length) return;
+  ctx.save();
+  ctx.font = '14px "Lilita One", "Trebuchet MS", sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  for (const { x, y, text, tap } of tags) {
+    const w = ctx.measureText(text).width + 16;
+    const left = Math.max(2 - FRAME_MARGIN, Math.min(WIDTH + FRAME_MARGIN - w - 2, x - w / 2));
+    ctx.beginPath();
+    ctx.roundRect(left, y - 10, w, 20, 10);
+    ctx.fillStyle = 'rgba(43,26,16,0.88)';
+    ctx.fill();
+    ctx.lineWidth = tap ? 2.5 : 1.5;
+    ctx.strokeStyle = tap ? '#ffd469' : '#c9a574';
+    ctx.stroke();
+    ctx.fillStyle = tap ? '#ffe7a8' : '#fff4dc';
+    ctx.fillText(text, left + w / 2, y + 1);
+  }
+  ctx.restore();
+}
+
 export function render(ctx, state, ui) {
   const reduced = !!(ui && ui.reducedMotion);
   paintLook = nightOn(state, ui) ? 'nightmare' : 'normal';
@@ -392,6 +415,7 @@ export function render(ctx, state, ui) {
   if (painted?.status === 'ready' && MAPS[state.mapId]?.theme?.painted?.scene === 'hallen') drawHallsOver(ctx, state, now() / 1000, reduced); // Perlen, Bereit-Ring, Zeiger
   if (painted?.status === 'ready' && MAPS[state.mapId]?.theme?.painted?.scene === 'orogas') drawOrogasOver(ctx, state, now() / 1000, reduced, !!ui?.compactMotion); // Goldstaub, Druckwelle
   if (painted?.status === 'ready') artOf(state.mapId)?.above?.(ctx, state, artView(ui));
+  drawTags(ctx, ui.mapTags);
   drawMasterOver(ctx, state, reduced); // Gewitter, Aufstieg, Treffer-Sterne, Zielstrahl, Marken
   if (ui?.towerHint) drawTowerHint(ctx, state, ui); // B-313: über allem, nur Zeichnung (blockiert nichts)
   if (shaking) ctx.restore();

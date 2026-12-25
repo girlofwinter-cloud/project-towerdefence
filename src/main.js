@@ -18,6 +18,8 @@ import { inSkinWindow, availableSkins, unlockSkinsForWin, nextSkin, chosenSkin, 
 import { setNightmareOpenAll, loadProgress, saveProgress, reloadDaily, saveDaily, recordResult, isSiteOpen, isMapPlayable, newlyOpenedSites, isNightmareUnlocked, canEnterActTwo, actTwoTurnPending, markActTwoSeen, markVoyageSeen, nightmareResultLines, nightmareProgress, mapProgress, isMapWon, resultLines, siteStartMap, siteAfterResult, routeOfMap, MAP_ORDER, markPlayed, markTowerBuilt, towerHintVisible, markTutorialDone, tutorialPassed, markStorySeen, hasNightmareWin, curseOffered, curseMedal, markStoryDue, markEnemyEncountered, emptyProgress } from './progress.js';
 import { mountEnemyBook } from './enemy-book.js';
 import { dueStory } from './story-talk.js'; // B-311d
+import { guideFor, guideTags } from './map-guide.js';
+import { mountGuide } from './map-guide-view.js';
 import { mountDailyCard } from './daily-card.js';
 import { emptyDaily, todayString, recordQuestEvent } from './daily.js';
 import { mountStartScreen, mountCosmeticsMenu, setWorldView, endView, doneSvg, nightmareWinView, nightmareLoseView, loseRingSvg, mapSelectOptions, curseSelectOptions, mapSelectValue, parseMapSelectValue, confirmLeaveText, curseSlotsHtml } from './screens.js';
@@ -242,6 +244,30 @@ const GG_MARK = {
   ok: '<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13" fill="var(--message-info)" stroke="var(--ink)" stroke-width="3"/><path d="M9 16.5 L14 21 L23 11" fill="none" stroke="var(--cream)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   broken: '<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13" fill="var(--message-bad)" stroke="var(--ink)" stroke-width="3"/><path d="M11 11 L21 21 M21 11 L11 21" fill="none" stroke="var(--cream)" stroke-width="3.5" stroke-linecap="round"/></svg>',
 };
+
+// ---------- Erklärkarte der Sonderregeln (map-guide.js) ----------
+let guidePaused = false;
+let guideShownFor = null; // Spielstand, dem die Karte schon gezeigt wurde
+const guideView = mountGuide(document.getElementById('app'), {
+  onOpen: () => {
+    guidePaused = state.status === 'playing' && !state.paused;
+    if (guidePaused) togglePause(state);
+  },
+  onClose: () => {
+    if (guidePaused && state.paused) togglePause(state);
+    guidePaused = false;
+    canvas.focus({ preventScroll: true });
+  },
+});
+// Von selbst nur vor Welle 1 eines neuen Spiels; automatisierte Browser nur mit ?fuehrung
+function syncGuide() {
+  const covered = !$('start-screen').hidden || !$('overlay').hidden;
+  guideView.set(covered ? null : guideFor(state.mapId));
+  ui.mapTags = guideTags(state, ui);
+  if (covered || guideShownFor === state || state.wave || (navigator.webdriver && !FORCE_TUTORIAL)) return;
+  guideShownFor = state;
+  guideView.open();
+}
 
 // ---------- B-329a: geführter Einstieg (Logik tutorial.js, DOM tutorial-view.js) ----------
 // Im automatisierten Browser und auf der Testseite nur mit ?fuehrung
@@ -1255,7 +1281,7 @@ $('start-screen').addEventListener('click', (ev) => {
 });
 window.addEventListener('keydown', (ev) => {
   if (rotateQuery.matches || fsGate) return; // Auch globale Kürzel bleiben während der Drehsperre aus.
-  if (leaveDialog.open || enemyBook.open) return; // B-324: der Dialog bedient Enter, Tab und Escape selbst
+  if (leaveDialog.open || enemyBook.open || guideView.isOpen()) return; // B-324: der Dialog bedient Enter, Tab und Escape selbst
   if (startScreen.isOpen() && keyCode.feed(ev.key)) { toggleSecret(); return; }
   if (cosMenu.handleKey(ev)) return; // B-185: Menü „Aussehen“ offen
   if (ev.key === 'Escape' && !soundPop.hidden) { setSoundPop(false); $('sound').focus(); return; } // B-188
@@ -1913,6 +1939,7 @@ function frame(now) {
   ui.banner = waveBannerStep(ui.banner, warn, state, dt); // B-317
   ctx.setTransform(view.sx, 0, 0, view.sy, 0, 0); // HiDPI: Canvas-Einheiten (VIEW_WIDTH x VIEW_HEIGHT) -> Geräte-px
   syncTutorial(dt); // B-329a
+  syncGuide();
   ui.towerHint = !TEST_MODE && !tutorialActive(tutorial) && towerHintVisible(progress, state, ui); // B-313; Testseite hat immer leeren Spielstand
   renderView(ctx, state, ui);
   drawBackdrop();

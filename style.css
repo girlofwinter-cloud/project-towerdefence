@@ -1776,3 +1776,22 @@ body.tut-aktiv #message { display: none; }
   border: var(--w-frame) solid var(--ink);
   box-shadow: none;
 }
+
+/* Erklärkarte der Sonderregeln (map-guide-view.js) */
+.guide-btn { position: fixed; left: max(10px, env(safe-area-inset-left)); top: 84px; z-index: 12; font-size: 15px; padding: 6px 14px; }
+.guide { width: min(520px, 92vw); max-height: 92dvh; overflow: auto; box-sizing: border-box; padding: 18px 22px; text-align: left; }
+.guide::backdrop { background: rgba(20, 12, 6, .45); }
+.guide h2 { margin: 0 0 6px; font-size: 26px; }
+.guide-kicker { margin: 0; font-size: 13px; opacity: .8; }
+.guide-idea { margin: 0 0 12px; font-size: 17px; }
+.guide dl { display: grid; grid-template-columns: max-content 1fr; gap: 8px 14px; margin: 0 0 14px; font-size: 15px; }
+.guide dt { font-weight: bold; }
+.guide dd { margin: 0; }
+.guide button { display: block; margin: 0 auto; }
+@media (max-height: 520px) {
+  .guide-btn { top: 8px; left: 138px; font-size: 13px; padding: 4px 10px; min-height: 32px; }
+  .guide { padding: 10px 16px; width: min(640px, 94vw); }
+  .guide h2 { font-size: 20px; }
+  .guide-idea { font-size: 14px; margin-bottom: 6px; }
+  .guide dl { font-size: 13px; gap: 4px 10px; margin-bottom: 8px; }
+}
