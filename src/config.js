@@ -261,6 +261,7 @@ export const FORMATION = {
   zebra: { name: 'Wechselschritt', gap: 0.28, pause: 0.28 },
   heavy: ['shielded', 'tank', 'beetle'], // Spitze beim Sturmbock
   support: ['healer', 'mage'], // Mitte des Geleitzugs
+  mageFront: 4, // Magier laufen nie unter den ersten so vielen Gegnern eines Trupps (Mensch 25.12.)
   squads: { name: 'Stoßtrupps', size: 9, gap: 0.3, pause: 5 },
   swarm: { name: 'Schwärme', size: 14, gap: 0.18, pause: 4 },
   rearguard: { name: 'Vorhut und Nachhut', gap: 0.35, pause: 7 },
@@ -274,13 +275,13 @@ const TIP = {
   shells: 'Blitz knackt die Käferschalen.',
   armor: 'Blitz bricht Schilde und Schalen.',
   trolls: 'Scharfschützen treffen Trolle härter.',
-  healers: 'Giftpfeile stoppen die Heilung.',
+  healers: 'Giftpfeile bremsen die Heilung.',
   wisps: 'Irrlichter weichen Kanone und Frost meist aus.',
   embers: 'Glutlinge sind gegen Frost immun.',
   flyers: 'Kanone und Frost treffen keine Flieger.',
   runners: 'Frost bremst die Flitzer.',
   sprint: 'Frost bremst Flitzer, aber keine Glutlinge.',
-  priests: 'Blitz löscht Magier-Schilde, Gift stoppt Heilung.',
+  priests: 'Blitz löscht Magier-Schilde, Gift bremst Heilung.',
   mages: 'Blitz löscht Magier-Schilde.',
   masses: 'Flächenschaden hilft gegen die Masse.',
   coldRunners: 'Flitzer sind kältefest: Blitz und Pfeile.',
@@ -535,7 +536,7 @@ const COAST_HORDE = {
     fill: ['grunt', 'healer'], trim: ['grunt', 'runner'],
   },
   pool: [
-    { home: 7, name: 'Lazarettschiffe', icon: 'healer', tip: TIP.healers, factors: { grunt: 0.4, runner: 0.3, tank: 0.8 }, atLeast: { healer: 14 }, fill: ['healer', 'healer', 'tank'], trim: ['grunt', 'runner', 'tank'] },
+    { home: 7, name: 'Lazarettschiffe', icon: 'healer', tip: TIP.healers, factors: { grunt: 0.35, runner: 0.3, tank: 0.8 }, atLeast: { healer: 14 }, fill: ['healer', 'healer', 'tank'], trim: ['grunt', 'runner', 'tank'] },
     { home: 11, name: 'Sturmflut', icon: 'grunt', tip: TIP.masses, factors: { grunt: 1.6, runner: 0.6, tank: 0.5 }, atLeast: { grunt: 45 }, fill: ['grunt'], trim: ['runner', 'tank'] },
     { home: 14, name: 'Kaperfahrt', icon: 'runner', tip: TIP.coldRunners, factors: { grunt: 0.2, runner: 2.2, tank: 0.5 }, atLeast: { runner: 50 }, fill: ['runner', 'tank'], trim: ['grunt', 'tank'] },
     { home: 18, name: 'Rettungsflotte', icon: 'healer', tip: TIP.healers, factors: { grunt: 0.3, runner: 0.2, tank: 0.8, healer: 5 }, atLeast: { healer: 26 }, fill: ['healer', 'healer', 'tank'], trim: ['grunt', 'runner', 'tank'] },
@@ -1259,7 +1260,7 @@ const OROGAS = {
 // Die Lebenssumme je Welle hält HORDE.hpBand, es ändert sich die Mischung.
 const P3 = (home, name, icon, tip, factors, atLeast, fill, trim = ['grunt', 'runner', 'tank']) => ({ home, name, icon, tip, factors: { grunt: 0.15, runner: 0.2, tank: 0.5, ...factors }, atLeast, fill, trim });
 const TIP3 = {
-  heal: 'Priesterinnen heilen: Gift stoppt das.',
+  heal: 'Priesterinnen heilen: Gift bremst das.',
   seer: 'Orakel schützt mit Schilden: Blitz hilft.',
   hound: 'Weniger Köpfe, mehr Tempo: Frost!',
   air: 'Harpyien fliegen: Kanonen treffen sie nicht.',
@@ -1579,7 +1580,7 @@ export const TOWER_TYPES = {
     rate: 0.6,
     projectileSpeed: 12,
     color: '#c8a165',
-    description: 'Giftpfeile: Schaden über Zeit, stoppt Heilung.',
+    description: 'Giftpfeile: Schaden über Zeit, bremst Heilung.',
     hitsAir: true, // B-167: trifft Flieger
     // B-257 Giftpfeile: jeder Treffer gibt eine Dosis (dps Schaden/s je Dosis, Index = Stufe - 1; höchste Stufe zählt),
     // bis maxStacks Dosen; jeder Treffer erneuert die Dauer (duration s). Vergiftete Gegner werden nicht geheilt.
@@ -1701,7 +1702,7 @@ export const TOWER_TYPES = {
 const pct = (x) => `${Math.round(x * 100)} %`;
 const num = (x) => String(x).replace('.', ',');
 const SPECIAL_TEXTS = {
-  arrow: (s) => `Giftpfeile: Jeder Treffer vergiftet (bis ${s.poison.maxStacks} Dosen, je Dosis ${s.poison.dps.join('/')} Schaden/s nach Stufe, ${num(s.poison.duration)} s), auch außerhalb der Reichweite. Vergiftete Gegner heilen nicht.`,
+  arrow: (s) => `Giftpfeile: Jeder Treffer vergiftet (bis ${s.poison.maxStacks} Dosen, je Dosis ${s.poison.dps.join('/')} Schaden/s nach Stufe, ${num(s.poison.duration)} s), auch außerhalb der Reichweite. Vergiftete Gegner werden nur halb so stark geheilt.`,
   cannon: (s) => `Rückstoß: Treffer wirft das Ziel ${num(s.knockback)} Kacheln auf dem Weg zurück (Bosse nur ${pct(s.bossKnockbackFactor)}).`,
   frost: (s) => `Einfrieren: Jeder ${s.freezeEvery}. Treffer stoppt das Ziel für ${num(s.freezeDuration)} s (Bosse sind immun). Glutlinge sind immun gegen Verlangsamung und Einfrieren.`,
   lightning: (s, d) => `Schutzbrecher: Jeder Kettentreffer löscht Magier-Schilde, knackt eine Käferschale, bricht Elite-Schilde und nimmt Schildträgern ${num(s.armorBreak)} s lang die Rüstung (dann treffen alle Türme voll). Springt auf bis zu ${d.chainCount} weitere Gegner im Umkreis von ${num(d.chainRange)} Kacheln, jeder Sprung mit ${pct(d.chainFalloff)} des vorigen Schadens.`,
@@ -1709,7 +1710,7 @@ const SPECIAL_TEXTS = {
 };
 // B-323: Kurzfassungen für die Turm-Info neben dem Turm (verdeckt sonst Bauplätze). Langtext bleibt im Tooltip.
 const SPECIAL_SHORTS = {
-  arrow: () => 'Giftpfeile: Gift über Zeit, stoppt Heilung.',
+  arrow: () => 'Giftpfeile: Gift über Zeit, bremst Heilung.',
   cannon: () => 'Rückstoß: wirft Gegner zurück.',
   frost: (s) => `Jeder ${s.freezeEvery}. Treffer friert ein.`,
   lightning: (s, d) => `Bricht Schilde und Rüstung, springt auf ${d.chainCount} Gegner.`,
@@ -1794,6 +1795,8 @@ ABILITIES.repair.text = `+${ABILITIES.repair.heal} Leben, höchstens ${ABILITIES
 export const LAVA = { dps: 7.5, overheat: 1.5 };
 
 // speed in Kacheln/Sekunde, reward = Gold pro Kill, leak = verlorene Leben am Ziel
+// Vergiftete Gegner werden nur mit diesem Anteil geheilt; mehrere Heiler zählen alle (Mensch 25.12.).
+export const POISON_HEAL_FACTOR = 0.5;
 // Healer: healRadius in Kacheln, healPerSec = Anteil der maxHp des Ziels pro Sekunde,
 //   healInterval = Sekunden (Spielzeit) zwischen zwei Heilimpulsen.
 // Schildträger: armor = Anteil des Schadens, den Treffer ohne Splash blockiert (0,5 = 50 %).
@@ -1812,9 +1815,9 @@ export const ENEMY_TYPES = {
   // Gemessen mit allen Normal-Wächtern: 0.78/480 und 0.75/525 (Oger 0.55) zu leicht beim Aufrüsten, 0.7 hielt mit keinem Leben-Wert.
   tank: { name: 'Panzer-Troll', hp: 500, speed: 0.78, reward: 12, leak: 2, radius: 14, color: '#b5523b' },
   boss: { name: 'Oger-König', hp: 1100, speed: 0.57, reward: 65, leak: 6, radius: 18, color: '#7a2e8e', boss: true },
-  healer: { name: 'Schamane', hp: 40, speed: 1.1, reward: 9, leak: 1, radius: 11, color: '#3fbf8f', healRadius: 1.5, healPerSec: 0.02, healInterval: 1 },
+  healer: { name: 'Schamane', hp: 70, speed: 1.1, reward: 9, leak: 1, radius: 11, color: '#3fbf8f', healRadius: 1.5, healPerSec: 0.02, healInterval: 1 },
   shielded: { name: 'Schildträger', hp: 90, speed: 1.0, reward: 12, leak: 2, radius: 13, color: '#6f86a8', armor: 0.5 },
-  mage: { name: 'Magier', hp: 55, speed: 1.1, reward: 6, leak: 1, radius: 11, color: '#d9c3a0', wardRadius: 1.5, wardInterval: 5, wardShare: 0.05 },
+  mage: { name: 'Magier', hp: 90, speed: 1.1, reward: 6, leak: 1, radius: 11, color: '#d9c3a0', wardRadius: 1.5, wardInterval: 5, wardShare: 0.05 },
   necro: { name: 'Nekromantin', hp: 1000, speed: 0.6, reward: 75, leak: 6, radius: 18, color: '#3d4a5c', boss: true,
     summonInterval: 8, summonCount: 2, summonType: 'skeleton', summonBehind: 0.6, summonSpacing: 0.3,
     phase2: { at: 0.5, summonInterval: 5, summonCount: 3, shieldDuration: 2 } },
@@ -1829,7 +1832,7 @@ export const ENEMY_TYPES = {
   // Akt III, Sagenwesen der späteren Karten (B-396, Werte ungetestet).
   // Hydra: heilt sich selbst (selfHealPerSec = Anteil der maxHp je Sekunde), Gift unterbindet das.
   hydra: { name: 'Hydra', hp: 420, speed: 0.8, reward: 12, leak: 2, radius: 15, color: '#1f9e8e', selfHealPerSec: 0.03 },
-  harpy: { name: 'Harpyie', hp: 45, speed: 1.6, reward: 6, leak: 1, radius: 10, color: '#d9663a', flying: true },
+  harpy: { name: 'Harpyie', hp: 70, speed: 1.6, reward: 6, leak: 1, radius: 10, color: '#d9663a', flying: true },
   // Talos: fällt er auf heel.at der maxHp, platzt die Ferse: Rüstung weg, Tempo mal heel.speedFactor.
   talos: { name: 'Talos', hp: 600, speed: 0.6, reward: 16, leak: 2, radius: 15, color: '#c98a3a', armor: 0.4, heel: { at: 0.5, speedFactor: 1.6 } },
   // Zerberus: je Drittel Leben ein Kopf; headSpeed = Tempo-Faktor nach verbliebenen Köpfen.
@@ -2499,7 +2502,7 @@ function plainWaveFor(wave, mapId, mods, seed) {
   const shortFinal = !mods?.bossBuff && wave < MAX_WAVES && wave === maxWavesFor(mapId);
   const base = baseWaveFor(wave, mapId, mods, undefined, shortFinal);
   const horde = MAPS[mapId]?.horde;
-  if (!horde || wave > MAX_WAVES) return base;
+  if (!horde || wave > MAX_WAVES) return magesBehind(base);
   if (wave < HORDE.from) return applyFormation(base, wave, horde);
   const source = baseWaveFor(wave, mapId, mods, horde.newEnemyScale);
   return applyFormation(applyHorde(base, source, hordeWave(wave, mapId, seed) ?? horde.normal, horde.bosses?.[wave], wave, mods, [...(MAPS[mapId].excludeEnemies ?? []), ...(MAPS[mapId].refillEnemies ?? [])]), wave, horde);
@@ -2511,11 +2514,38 @@ export function formationFor(wave, mapId) {
   return cycle && wave >= FORMATION.from && wave <= MAX_WAVES ? cycle[(wave - FORMATION.from) % cycle.length] : null;
 }
 
+// Magier weg von der Spitze: ein Trupp mit zu wenig anderen Gegnern schließt sich dem vorigen (sonst dem nächsten) an.
+function holdBackMages(groups) {
+  const merged = [];
+  let carry = [];
+  for (const g of groups) {
+    const troop = [...carry, ...g];
+    carry = [];
+    if (troop.filter((e) => e.type !== 'mage').length >= FORMATION.mageFront) merged.push(troop);
+    else if (merged.length) merged[merged.length - 1].push(...troop);
+    else carry = troop;
+  }
+  if (carry.length) merged.push(carry);
+  return merged.map((troop) => {
+    const others = troop.filter((e) => e.type !== 'mage');
+    const front = others.slice(0, FORMATION.mageFront);
+    const rest = troop.filter((e) => !front.includes(e));
+    return [...front, ...rest];
+  });
+}
+
+// Wellen ohne Formation: gleiche Zeiten, nur die Reihenfolge ändert sich
+function magesBehind(list) {
+  const normals = list.filter((e) => !isBoss(e));
+  const [order = []] = holdBackMages([normals]);
+  return [...order.map((e, i) => ({ ...e, at: normals[i].at })), ...list.filter((e) => isBoss(e))];
+}
+
 // B-393: stellt die normalen Gegner neu auf (Anzahl und Eliten bleiben). Die Welle dauert nie länger als vorher,
 // Bosse behalten ihren Abstand zum letzten normalen Gegner.
 function applyFormation(list, wave, horde) {
   const cycle = horde.formation;
-  if (!cycle || wave < FORMATION.from) return list;
+  if (!cycle || wave < FORMATION.from) return magesBehind(list);
   const kind = cycle[(wave - FORMATION.from) % cycle.length];
   const F = FORMATION[kind];
   const normals = list.filter((e) => !isBoss(e));
@@ -2551,6 +2581,8 @@ function applyFormation(list, wave, horde) {
     const rest = normals.filter((e) => !FORMATION.light.includes(e.type)).sort((a, b) => rank(a) - rank(b));
     groups = [light, rest].filter((g) => g.length);
   }
+  // Trupps mit echter Pause dazwischen gelten einzeln, sonst ist die ganze Welle ein Zug
+  groups = holdBackMages(F.pause > 1 ? groups : [groups.flat()]);
   let t = 0;
   const placed = [];
   groups.forEach((g, i) => {
@@ -3287,6 +3319,9 @@ export const ENEMY_STYLE = {
   // B-126: Schild-Blase um geschützte Gegner (Stärke ~ ward/Höchstschild)
   mage: {
     wardFill: 'rgba(120,200,255,0.28)', wardRing: 'rgba(190,235,255,0.9)', wardRingWidth: 1.6, wardPad: 4, wardPulse: 0.6, wardSpeed: 3,
+    // Zauber beim Wirken: Runenkreis am Boden und Lichtfäden zu den Geschützten (nur Optik), Spiel-px und Sekunden
+    cast: { life: 0.9, radius: 30, flat: 0.5, foot: 10, runes: 6, rune: 4, spin: 1.6, line: 2, glow: 5, sag: 18, grow: 0.35, fade: 0.35,
+      color: '#bfe9ff', halo: 'rgba(90,160,255,0.45)', ink: 'rgba(30,40,80,0.6)', dot: 3 },
   },
   // B-169: Schicht-Anzeige als Segmente (Platzhalter, nicht mehr gezeichnet: die Figur zeigt die Schalen-Stufe), Spiel-px
   beetle: { segW: 4, segH: 3, segGap: 1.5, lift: 3, fill: '#9aa6b2', ink: '#2b1a10', line: 1 },
