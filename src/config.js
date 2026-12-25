@@ -1703,7 +1703,7 @@ export const ENEMY_TYPES = {
     phase2: { at: 0.5, petrifyInterval: 5, shieldDuration: 2 } },
   // Akt III, Sagenwesen der späteren Karten (B-396, Werte ungetestet).
   // Hydra: heilt sich selbst (selfHealPerSec = Anteil der maxHp je Sekunde), Gift unterbindet das.
-  hydra: { name: 'Hydra', hp: 500, speed: 0.8, reward: 12, leak: 2, radius: 15, color: '#1f9e8e', selfHealPerSec: 0.04 },
+  hydra: { name: 'Hydra', hp: 420, speed: 0.8, reward: 12, leak: 2, radius: 15, color: '#1f9e8e', selfHealPerSec: 0.03 },
   harpy: { name: 'Harpyie', hp: 45, speed: 1.6, reward: 6, leak: 1, radius: 10, color: '#d9663a', flying: true },
   // Talos: fällt er auf heel.at der maxHp, platzt die Ferse: Rüstung weg, Tempo mal heel.speedFactor.
   talos: { name: 'Talos', hp: 600, speed: 0.6, reward: 16, leak: 2, radius: 15, color: '#c98a3a', armor: 0.4, heel: { at: 0.5, speedFactor: 1.6 } },
