@@ -4,8 +4,10 @@
 import { FRAME_MARGIN } from './config.js';
 import { figureSet, shownIn, lerp, wrap, swing01, TWO_PI } from './figure-sprites.js';
 import { GODS, HELP_SECONDS, ZONE_FLAT, godState, helpReady, testingGod } from './maps/pruefung-der-fuenf.js';
+import { wolkenFolk } from './wolkenhirten.js';
 import { FUENF_SCENE, FUENF_FIGURES, FUENF_POSITIONS as POS } from './scenes/pruefung-der-fuenf-scene.js';
 
+const folk = wolkenFolk('pruefung-der-fuenf');
 const set = figureSet(FUENF_FIGURES, { step: 0.5, max: 3 });
 export const fuenfFigures = set.figures;
 
@@ -53,7 +55,7 @@ function paint(ctx, side, draw) {
   const fig = (name, x, y, o = {}) => set.draw(ctx, name, x, y, o, shown);
   ctx.save();
   ctx.translate(-FRAME_MARGIN, -FRAME_MARGIN);
-  draw(fig);
+  draw(fig, shown);
   ctx.restore();
 }
 
@@ -82,14 +84,18 @@ function figures(fig, moods, ready, t, reduced) {
 const moodsOf = (state) => GODS.map((_, i) => godState(state, i));
 
 export function drawFuenfBelow(ctx, state, view) {
-  paint(ctx, false, (fig) => figures(fig, moodsOf(state), helpReady(state), view.t, view.reduced));
+  paint(ctx, false, (fig, shown) => {
+    figures(fig, moodsOf(state), helpReady(state), view.t, view.reduced);
+    folk.draw(ctx, view.t, { ...view, air: false, busy: state.waveActive }, shown);
+  });
 }
 
 // Über Türmen und Gegnern: Stimmung, Störung, Freund-Funken, Hilfe und die Zeichen an gelähmten Türmen
 export function drawFuenfAbove(ctx, state, view) {
   const { t, reduced, compact } = view;
   const moods = moodsOf(state);
-  paint(ctx, false, (fig) => {
+  paint(ctx, false, (fig, shown) => {
+    folk.draw(ctx, t, { ...view, air: true, busy: state.waveActive }, shown);
     play(fig, POS.stimmung, t, reduced, compact);
     GODS.forEach((g, i) => {
       if (moods[i] === 'prueft') {
@@ -129,7 +135,8 @@ export function drawFuenfAbove(ctx, state, view) {
 // Seitenzonen breiter Fenster: Wolken, Adler, Wasserfälle und was vom Wetter der Prüfung hinausragt
 export function drawFuenfSide(ctx, state, view) {
   const god = testingGod(state);
-  paint(ctx, true, (fig) => {
+  paint(ctx, true, (fig, shown) => {
+    for (const air of [false, true]) folk.draw(ctx, view.t, { ...view, air, busy: state.waveActive }, shown);
     play(fig, POS.stimmung, view.t, view.reduced, view.compact);
     if (god) play(fig, POS.stoerung[god.id], view.t, view.reduced, view.compact);
   });
@@ -138,8 +145,9 @@ export function drawFuenfSide(ctx, state, view) {
 // Vorschaubild: Anemor ist Freund, Pyrrheus prüft, die anderen warten
 export function drawFuenfStill(ctx) {
   const moods = ['freund', 'prueft', 'stein', 'stein', 'stein'];
-  paint(ctx, false, (fig) => {
+  paint(ctx, false, (fig, shown) => {
     figures(fig, moods, false, 0, true);
+    for (const air of [false, true]) folk.draw(ctx, 0, { air, reduced: true }, shown);
     play(fig, POS.stimmung, 0, true);
   });
 }

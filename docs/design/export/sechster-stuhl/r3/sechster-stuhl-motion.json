@@ -1,0 +1,12 @@
+{
+ "hinweis": "Bewegung = pose(a, t, knockAge) aus quelle/akteure.mjs (für alle drei Karten gleich). rot in Grad.",
+ "akteure": 85,
+ "rueckzug": {
+  "beginn": "Welle startet",
+  "ausS": 0.8,
+  "zurueck": "1 s nach Wellenende",
+  "einS": 1.2,
+  "betrifft": "Akteure mit hide: true"
+ },
+ "reduzierteBewegung": "pose(a, 0); Rückzug ohne Blende, kein Hüpfen beim Klopfen"
+}

@@ -8,7 +8,9 @@ import { withAlpha } from './svg-figure.js';
 import { riegelFallen } from './game.js';
 import { figureSet, shownIn, TWO_PI, lerp, clamp01, wrap, swing01, track } from './figure-sprites.js';
 import { OROGAS_FIGURES, OROGAS_POSITIONS as POS } from './scenes/orogas-scene.js';
+import { wolkenFolk } from './wolkenhirten.js';
 
+const folk = wolkenFolk('orogas');
 const set = figureSet(OROGAS_FIGURES, M.sprite);
 export const orogasFigures = set.figures;
 const rad = (deg) => (deg * Math.PI) / 180;
@@ -209,29 +211,36 @@ function draw(ctx, part, shown) {
   }
 }
 
-function paint(ctx, parts, side = false) {
+// actors: { t, airs, reduced, compact, busy, knockAge } = Wolkenhirten über den Teilen
+function paint(ctx, parts, side = false, actors = null) {
   set.setResolution(ctx);
   const shown = shownIn(side);
   ctx.save();
   ctx.translate(-FRAME_MARGIN, -FRAME_MARGIN);
   for (const part of parts) draw(ctx, part, shown);
+  for (const air of actors?.airs ?? []) folk.draw(ctx, actors.t, { ...actors, air }, shown);
   ctx.restore();
 }
 
 // side: nur die Seitenzonen breiter Fenster
 export function drawOrogasMotion(ctx, state, t, reduced = false, compact = false, side = false) {
   if (!state.knock) return;
-  paint(ctx, orogasParts(orogasView(state), t, { reduced, compact }), side);
+  const view = orogasView(state);
+  paint(ctx, orogasParts(view, t, { reduced, compact }), side,
+    { t, airs: side ? [false, true] : [false], reduced, compact, busy: state.waveActive, knockAge: view.age });
 }
 
 export function drawOrogasOver(ctx, state, t, reduced = false, compact = false) {
   if (!state.knock) return;
-  paint(ctx, orogasOverParts(orogasView(state), t, { reduced, compact }));
+  const view = orogasView(state);
+  paint(ctx, orogasOverParts(view, t, { reduced, compact }), false,
+    { t, airs: [true], reduced, compact, busy: state.waveActive, knockAge: view.age });
 }
 
 // Vorschaubild: verriegeltes Tor in Ruhe
 export function drawOrogasStill(ctx) {
-  paint(ctx, orogasParts({ riegel: KNOCK.riegel, charge: 1, age: Infinity, reach: 0 }, 0, { reduced: true }));
+  paint(ctx, orogasParts({ riegel: KNOCK.riegel, charge: 1, age: Infinity, reach: 0 }, 0, { reduced: true }), false,
+    { t: 0, airs: [false, true], reduced: true });
 }
 
 // ---------- Stolpernde Gegner ----------

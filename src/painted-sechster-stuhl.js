@@ -7,7 +7,9 @@ import { SEATS, seatState } from './maps/sechster-stuhl.js';
 import {
   SECHSTER_STUHL_SCENE, SECHSTER_STUHL_FIGURES, SECHSTER_STUHL_POSITIONS as POS, SECHSTER_STUHL_MOTION as M,
 } from './scenes/sechster-stuhl-scene.js';
+import { wolkenFolk } from './wolkenhirten.js';
 
+const folk = wolkenFolk('sechster-stuhl');
 const set = figureSet(SECHSTER_STUHL_FIGURES, { step: 0.5, max: 3 });
 export const stuhlFigures = set.figures;
 const center = (seat) => [FRAME_MARGIN + (seat.col + 0.5) * TILE, FRAME_MARGIN + (seat.row + 0.5) * TILE];
@@ -125,12 +127,14 @@ export function stuhlAboveParts(state, t, { reduced = false, age = null } = {}) 
   return out;
 }
 
-function paint(ctx, parts, side = false) {
+// actors: { t, airs, reduced, compact, busy } = Wolkenhirten über den Teilen
+function paint(ctx, parts, side = false, actors = null) {
   set.setResolution(ctx);
   const shown = shownIn(side);
   ctx.save();
   ctx.translate(-FRAME_MARGIN, -FRAME_MARGIN);
   for (const [name, x, y, o] of parts) set.draw(ctx, name, x, y, o, shown);
+  for (const air of actors?.airs ?? []) folk.draw(ctx, actors.t, { ...actors, air }, shown);
   ctx.restore();
 }
 
@@ -140,18 +144,20 @@ export default {
   still(ctx) {
     const state = { towers: [], status: 'playing' };
     paint(ctx, stuhlBelowParts(state, 0, { reduced: true }));
-    paint(ctx, stuhlAboveParts(state, 0, { reduced: true }));
+    paint(ctx, stuhlAboveParts(state, 0, { reduced: true }), false, { t: 0, airs: [false, true], reduced: true });
   },
   below(ctx, state, { t, reduced, compact }) {
-    paint(ctx, stuhlBelowParts(state, t, { reduced, compact, age: finaleAge(state, t, reduced) }));
+    paint(ctx, stuhlBelowParts(state, t, { reduced, compact, age: finaleAge(state, t, reduced) }), false,
+      { t, airs: [false], reduced, compact, busy: state.waveActive });
   },
-  above(ctx, state, { t, reduced }) {
-    paint(ctx, stuhlAboveParts(state, t, { reduced, age: finaleAge(state, t, reduced) }));
+  above(ctx, state, { t, reduced, compact }) {
+    paint(ctx, stuhlAboveParts(state, t, { reduced, age: finaleAge(state, t, reduced) }), false,
+      { t, airs: [true], reduced, compact, busy: state.waveActive });
   },
   // Seitenzonen breiter Fenster: nur die Stimmung
   side(ctx, state, { t, reduced, compact }) {
     const { out, fig } = collect();
     ambient(fig, t, !!reduced, !!compact);
-    paint(ctx, out, true);
+    paint(ctx, out, true, { t, airs: [false, true], reduced, compact, busy: state.waveActive });
   },
 };
