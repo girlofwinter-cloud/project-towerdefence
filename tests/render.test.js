@@ -5,10 +5,12 @@ import { createGame, buildTower, towerStats, spawnEnemy, update, pourBowl } from
 import { parseFigure } from '../src/svg-figure.js';
 import { drawHallsMotion, drawHallsOver, hallsFigures, hallsBowlLook, wetStretch, pointerAlpha } from '../src/painted-hallen.js';
 import { HALLS_SCENE } from '../src/scenes/hallen-scene.js';
+import { drawWindMotion, windFigures, windParts, windView, windHalves, veil } from '../src/painted-windkreis.js';
+import { WIND_SCENE } from '../src/scenes/windkreis-scene.js';
 
 import { recoilOffset } from '../src/tower-fx.js';
 
-import { FIGURE_STYLE, TOWER_TYPES, TILE, COLS, ROWS, MAPS, HALLS_MOTION } from '../src/config.js';
+import { FIGURE_STYLE, TOWER_TYPES, TILE, COLS, ROWS, MAPS, HALLS_MOTION, DRAFT_MAPS, WIND_MOTION, WIND } from '../src/config.js';
 
 import { liveParticles, SHAKE_MAX } from '../src/fx-system.js';
 import { mockCtx, freeTileNearPath, withoutRandom, minBuildMs } from './helpers.js';
@@ -3283,4 +3285,81 @@ test('Versunkene Hallen: Bewegung zeichnet Guss und Nachlauf ohne Fehler, auch r
 test('Versunkene Hallen: Zeiger ist über einem Turm durchscheinend', () => {
   assert.equal(pointerAlpha([], 470, 148), HALLS_MOTION.pointer.alpha);
   assert.equal(pointerAlpha([{ col: 10, row: 3 }], 470, 148), HALLS_MOTION.pointer.covered);
+});
+
+// ---------- Windkreis (B-399) ----------
+const windGame = () => { Object.assign(MAPS, DRAFT_MAPS); return createGame({ mapId: 'windkreis', seed: 1 }); };
+const windNames = (parts) => parts.filter((p) => p[0] === 'fig').map((p) => p[1]);
+const windVeils = (parts) => parts.filter((p) => p[0] === 'veil').map((p) => p[1]);
+
+test('Windkreis: Szene und Figuren parsen vollständig ohne NaN', () => {
+  const els = parseFigure(WIND_SCENE).all;
+  assert.equal(els.length, (WIND_SCENE.match(/<(path|circle|ellipse|rect|line)\b/g) || []).length);
+  for (const el of [...els, ...Object.values(windFigures()).flatMap((f) => f.els)]) assert.ok(el.box.every(Number.isFinite), el.d || el.tag);
+});
+
+test('Windkreis: Windschleier liefert Punkte ohne NaN, auch am Anfang und Ende', () => {
+  for (const half of Object.values(windHalves()).flat()) {
+    for (const d of [0, 60, 400, half.L.at(-1) + 50]) {
+      const v = veil(half.P, half.L, d, WIND_MOTION.veil.len, WIND_MOTION.veil.width, 1);
+      for (const list of [v.outer, v.mid, v.core, v.f1, v.f2, v.dust, [v.head]]) assert.ok(list.flat().every(Number.isFinite));
+    }
+  }
+});
+
+test('Windkreis: je Wind nur dessen Schleier, die ruhende Hälfte nur ruht-*', () => {
+  const s = windGame();
+  for (const [side, other] of [['a', 'b'], ['b', 'a']]) {
+    s.wind.side = side === 'a' ? 0 : 1;
+    const parts = windParts(windView(s), 3);
+    assert.deepEqual(new Set(windVeils(parts).map((v) => v.half)), new Set([side]));
+    const names = windNames(parts);
+    assert.ok(names.includes(`glanz-${side}`) && names.includes(`ruht-${other}`));
+    assert.ok(!names.includes(`glanz-${other}`) && !names.includes(`ruht-${side}`));
+  }
+});
+
+test('Windkreis: Ruhe, Countdown, Drehen und Ansage wählen ihre Figuren', () => {
+  const s = windGame();
+  const runes = (names) => names.filter((n) => n.startsWith('rune-')).length;
+  let names = windNames(windParts(windView(s), 1));
+  assert.ok(!names.includes('bereit-ring') && names.includes('stern') && names.includes('fuchs'));
+  assert.equal(runes(names), 6);
+  assert.ok(!names.some((n) => n.startsWith('anemor')));
+  s.waveActive = true;
+  s.wind.queue = [WIND.fill / 2]; // halbe Zeit bis zum Dreh: 3 von 6 Runen
+  names = windNames(windParts(windView(s), 1));
+  assert.ok(!names.includes('bereit-ring') && !names.includes('stern'));
+  assert.equal(runes(names), 3);
+  assert.deepEqual(names.filter((n) => n.startsWith('aura-')), ['aura-gross']);
+  s.wind.turnedAt = s.time;
+  s.time += 0.9;
+  let parts = windParts(windView(s), 1);
+  names = windNames(parts);
+  assert.ok(['runenbild', 'spirale', 'anemor', 'fuchs-wach'].every((n) => names.includes(n)));
+  assert.deepEqual(new Set(windVeils(parts).map((v) => v.half)), new Set(['a', 'b']));
+  assert.ok(windVeils(parts).every((v) => v.rev === (v.half !== 'a')), 'ruhende Richtung läuft rückwärts');
+  assert.equal(windView(s, true).turn, null, 'reduzierte Bewegung: kein Übergang');
+  s.wind.turnedAt = null;
+  s.waveActive = false;
+  s.wave = WIND.plan[0].from - 1; // Pause vor Anemors Welle
+  parts = windParts(windView(s), 1, { since: 1 });
+  names = windNames(parts);
+  assert.ok(names.includes('anemor-pustet') && names.includes('fuchs-wach') && names.includes('bereit-ring'));
+  assert.ok(!windNames(windParts(windView(s), 1, { since: 60 })).includes('anemor-pustet'), 'in langer Pause gibt er den Bauplatz frei');
+  assert.ok(windVeils(parts).some((v) => v.ghost && v.half === 'b'));
+});
+
+test('Windkreis: reduzierte Bewegung steht still; Zeichnen läuft in Canvas und Rand', () => {
+  const s = windGame();
+  const view = windView(s, true);
+  assert.deepEqual(windParts(view, 1, { reduced: true }), windParts(view, 7, { reduced: true }));
+  assert.ok(!windNames(windParts(view, 1, { reduced: true })).some((n) => ['funkel', 'rauch', 'lichtstaub'].includes(n)));
+  for (const [side, wave] of [[false, 0], [true, 0], [false, 5]]) { // wave 5: Ansage mit Anemors Atem
+    s.wave = wave;
+    const { ctx, calls } = recordingCtx();
+    drawWindMotion(ctx, s, 2, false, false, side);
+    assert.ok(calls.length > 0);
+    assert.equal(calls.filter(([k]) => k === 'save').length, calls.filter(([k]) => k === 'restore').length);
+  }
 });

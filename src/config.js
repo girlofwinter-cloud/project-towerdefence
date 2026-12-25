@@ -1149,13 +1149,104 @@ MAPS.hallen = {
   // gemalte Szene src/scenes/hallen-scene.js, Wächter, Guss und Mystik src/painted-hallen.js; keine Burg, keine Wellenfahne
   theme: { painted: { scene: 'hallen', noCastle: true, noFlag: true } },
 };
-// Probestrecken zum Spielen: nur die Testseite hängt sie an MAPS (kein Menü, keine Weltkarte, kein Fortschritt). Zurzeit leer:
-// Karawanenrast, Straße der Riesen und Versunkene Hallen sind live (Orte der Alten Welt).
+// B-399 Akt III, Der Windkreis (Runenhain, Anemors Prüfung). Ein Eingang, ein Ziel, zwei
+// spiegelgleiche Ringhälften: Der Wind gibt an jeder Weggabel die Seite vor (WIND, game.js). Werte ungetestet (Spieltest).
+// Wellen wie auf den anderen Karten der Alten Welt, mit den Harpyien als Anemors Wesen.
+const WIND_HORDE = {
+  focus: 'harpy',
+  formation: ['swarm', 'rearguard', 'squads'],
+  traits: CARAVAN_HORDE.traits,
+  normal: { ...CARAVAN_HORDE.normal, atLeast: { ...CARAVAN_HORDE.normal.atLeast, harpy: 6 } },
+  pool: [
+    { home: 7, name: 'Windläufer', icon: 'runner', tip: 'Zentauren spüren keinen Frost: Blitz und Pfeile.', factors: { grunt: 0.2, runner: 2, tank: 0.5 }, atLeast: { runner: 32, harpy: 6 }, fill: ['runner', 'tank'], trim: ['grunt', 'tank'] },
+    { home: 11, name: 'Wirbelherde', icon: 'minotaur', tip: 'Minotauren stürmen getroffen los: Frost bremst.', factors: { grunt: 0.2, runner: 0.2, tank: 0.5 }, atLeast: { minotaur: 22, harpy: 8 }, fill: ['minotaur'], trim: ['grunt', 'runner', 'tank'] },
+    { home: 14, name: 'Harpyiensturm', icon: 'harpy', tip: 'Harpyien fliegen: Kanonen treffen sie nicht.', factors: { grunt: 0.1, runner: 0.2, tank: 0.3 }, atLeast: { harpy: 40 }, fill: ['harpy'], trim: ['grunt', 'runner', 'tank'] },
+    { home: 18, name: 'Steinmarsch', icon: 'tank', tip: 'Scharfschützen treffen Golems härter.', factors: { grunt: 0.1, runner: 0.2, tank: 1.4 }, atLeast: { tank: 11, harpy: 11 }, fill: ['tank', 'harpy'], trim: ['grunt', 'runner'] },
+    { home: 11, name: 'Kreiswache', icon: 'shielded', tip: TIP.hardShields, factors: { grunt: 0.2, runner: 0.25, tank: 0.5, shielded: 9.4 }, atLeast: { shielded: 24, harpy: 8 }, fill: ['tank', 'runner', 'grunt'], trim: ['grunt', 'runner', 'tank'] },
+    { home: 11, name: 'Morgenschwingen', icon: 'bat', tip: TIP.flyers, factors: { grunt: 0.2, runner: 0.25, bat: 5 }, atLeast: { bat: 30, harpy: 8 }, fill: ['bat', 'tank'], trim: ['grunt', 'runner'] },
+  ],
+};
+// Windwechsel (ungetestet: Spieltest des Menschen). Anemor dreht den Wind selbst, der Spieler muss beide Seiten verteidigen
+// (Mensch 25.12.). plan: ab Welle from gelten die Drehzeiten at (s Spielzeit nach Wellenstart, 0 = beim Start der Welle).
+// warn = Ansage so viele Sekunden vor dem Dreh, fill = in dieser Zeit davor leuchten die sechs Runen nacheinander auf
+export const WIND = {
+  plan: [{ from: 3, at: [0] }, { from: 9, at: [12] }, { from: 15, at: [8, 20] }],
+  warn: 3,
+  fill: 12,
+};
+MAPS.windkreis = {
+  name: 'Der Windkreis',
+  // Weg A (oben herum) und Weg B (unten herum); Wind A = waypoints, Wind B = extraPaths
+  waypoints: [[-1, 7], [3, 7], [3, 1], [16, 1], [16, 7], [13, 7], [13, 10], [6, 10], [6, 7], [8, 7]],
+  extraPaths: [[[-1, 7], [3, 7], [3, 13], [16, 13], [16, 7], [13, 7], [13, 4], [6, 4], [6, 7], [8, 7]]],
+  // forks = Weggabeln (Wegkacheln), split = Ende der ersten Ringhälfte auf beiden Wegen.
+  wind: { forks: [[3, 7], [13, 7]], split: [16, 7] },
+  // Gesperrte Kacheln aus docs/design/export/windkreis/r3/hindernisse.json
+  obstacles: [
+    [9, 5], [10, 5], [9, 6], [10, 6], [9, 7], [10, 7], [9, 8], [10, 8], [9, 9], [10, 9], // Windstein (schwebender Stein)
+    [6, 2], [6, 3], // Kreisstein hinten links
+    [13, 2], [13, 3], // Kreisstein hinten rechts
+    [4, 5], [4, 6], [4, 7], // Kreisstein Mitte links
+    [15, 5], [15, 6], // Kreisstein Mitte rechts
+    [6, 11], [6, 12], // Kreisstein vorn links
+    [13, 11], [13, 12], // Kreisstein vorn rechts
+    [0, 5], [1, 5], [0, 6], [1, 6], // Säulen am Eingang
+    [2, 5], [2, 6], [4, 8], [5, 8], // Buschgruppe am Eingang
+    [0, 8], [1, 8], [2, 8], [0, 9], [1, 9], [2, 9], // Zypressenhain am Eingang
+    [0, 12], [1, 12], [2, 12], [0, 13], [1, 13], [2, 13], // Umgestürzter Steinriese
+    [0, 0], [1, 0], [0, 1], [1, 1], // Haine oben links
+    [17, 0], [18, 0], [19, 0], [18, 1], [19, 1], [18, 2], [19, 2], [19, 3], // Berghang oben rechts
+    [18, 5], [19, 5], [18, 6], [19, 6], // Zypressen rechts Mitte
+    [17, 9], [18, 9], // Reisezelte
+    [18, 11], [19, 11], [17, 12], [18, 12], [19, 12], // Zypressenhain rechts unten
+  ],
+  obstacleReason: 'Hier steht ein Runenstein, ein Baum oder ein Fels',
+  flagTiles: [],
+  world: 'alte-welt',
+  noNightmare: true,
+  ...Object.fromEntries(['typeHp', 'refillEnemies', 'excludeEnemies', 'bossSwap', 'looks', 'words'].map((k) => [k, MAPS.caravan[k]])),
+  horde: WIND_HORDE,
+  modifiers: { rewardFactor: 1.4 }, // wie Straße der Riesen und Versunkene Hallen
+  // gemalte Szene src/scenes/windkreis-scene.js, Steine, Wind und Mystik src/painted-windkreis.js; keine Burg, keine Fahne
+  theme: { painted: { scene: 'windkreis', noCastle: true, noFlag: true, loading: '#4a8080', ground: ['#4a8080', '#5b958e', '#32616e'] } }, // loading/ground: Hangfarben, bis das Bild da ist
+};
+// Probestrecken zum Spielen: nur die Testseite hängt sie an MAPS (kein Menü, keine Weltkarte, kein Fortschritt).
+// Zurzeit leer: die Karten der Alten Welt bis zum Windkreis sind live.
 export const DRAFT_MAPS = {};
 // Götterschalen (B-398, ungetestet: Spieltest des Menschen). push = Rückspülweite (Kacheln), bossFactor = Anteil davon bei
 // Bossen, recharge = Ladezeit je Schale (s Spielzeit, nur während einer Welle), duration = Lauf des Schwalls über den Steg (s),
 // carrySpeed = Tempo, mit dem ein erfasster Gegner zurückgetragen wird (Kacheln/s)
 export const BOWL = { push: 4, damageShare: 0.05, bossFactor: 0.25, recharge: 35, duration: 1, carrySpeed: 10 };
+// Der Windkreis (nur Optik, aus windkreis-motion.json): Bewegung über der gemalten Szene (src/painted-windkreis.js).
+// Zeiten s, Strecken Rahmen-px, Winkel Grad. Paare [a, b] = von/nach bzw. kleinster/größter Wert. Die Drehzeiten stehen in WIND.
+export const WIND_MOTION = {
+  stone: { period: 4.6, lift: 4, liftBig: 6 },
+  veil: { speed: 58, len: 140, width: 14, waveSpeed: 2.2, // wellePhaseJeS
+    colors: { // [Farbe, Deckkraft] je Lage: aktiv und Ansage (geist)
+      active: { outer: ['#64dcd0', 0.34], mid: ['#d8fff0', 0.42], core: ['#fff6a1', 0.88], thread: ['#d8fff0', 0.7], dust: ['#fff6a1', 0.95], head: ['#fff6a1', 0.22] },
+      ghost: { outer: ['#64dcd0', 0.26], mid: ['#84ead5', 0.28], core: ['#84ead5', 0.5], thread: ['#84ead5', 0.55], dust: ['#84ead5', 0.9], head: ['#84ead5', 0.2] },
+    } },
+  grass: { period: 1.4, tilt: 9, offset: 0.11 },
+  arrow: { period: 1.6, alpha: [0.75, 1] },
+  ready: { period: 1.6, scale: [0.985, 1.02], alpha: [0.55, 1], star: [0.65, 0.95], starScale: 0.8 },
+  stages: 6,
+  turn: { duration: 1.8, runeStep: 0.16, veil: { len: 180, width: 16, gap: 190, speed: 520 }, star: [0.8, 2.2], fogLift: 26, spiralTurn: 90, spiralScale: [0.35, 1.12] },
+  announce: { fadeIn: 0.5, stay: 5, fadeOut: 0.8, bob: 6, bobPeriod: 3.6, blink: 1.6, ghostAlpha: [0.25, 0.9], puff: 1, puffShift: [-18, 26] },
+  leaves: { count: 22, lap: [16, 30], center: [450, 376], radiusX: [180, 520], radiusY: [130, 310], flat: [0.6, 0.72] },
+  fog: { shift: 46, period: 17, footPeriod: 5.5, ground: { period: 34, lift: 4 } },
+  glint: { period: 3.4, offset: 0.61, alpha: [0.3, 1], scale: [0.6, 1.35] },
+  light: { period: 7, shift: 7, alpha: [0.35, 1] },
+  swirl: { count: 26, radii: [[76, 24], [62, 19]], lap: [11, 8], tilt: 7, backAlpha: 0.75, colors: ['#f2fffa', '#fff6a1'], dot: [2.3, 1.6] },
+  aura: { period: 6, offset: 0.9, breathe: [0.3, 1], alpha: 0.65, alphaBig: 0.5, still: 0.55, stillBig: 0.4, turning: 0.55 },
+  spark: { period: 5.5, rise: 34 },
+  twinkle: { period: 3.2, scale: [0.3, 1.1] },
+  smoke: { period: 4.2, rise: 18, drift: 6, alpha: 0.8 },
+  fox: { period: 3.8, scale: 1.05 },
+  path: [ // Weg-Schimmer vor dem großen Stein: [x1, x2, y, Farbe, Breite, Deckkraft]
+    [424, 476, 230, '#c9a67c', 34, 0.24], [420, 480, 230, '#e8cfa4', 16, 0.16],
+  ],
+  sprite: { step: 0.5, max: 3 }, // vorgerenderte Figuren: Auflösung in Stufen, höchstens max Geräte-px je Canvas-Einheit
+};
 // Versunkene Hallen "Die Mondwache" (nur Optik, aus hallen-v2-motion.json): Bewegung über der gemalten Szene
 // (src/painted-hallen.js). Zeiten s, Strecken Rahmen-px. Paare [a, b] = von/nach bzw. kleinster/größter Wert.
 export const HALLS_MOTION = {
@@ -2477,7 +2568,7 @@ export const WORLD_LEVELS = { views: ['insel', 'welten'], defaultView: 'insel', 
 export const OLD_WORLD_ISLAND = {
   id: 'alte-welt',
   first: 'karawanenrast',
-  maps: { karawanenrast: 'caravan', riesenstrasse: 'giants', hallen: 'hallen' }, // Ort auf der Insel -> Karte in MAPS, in Reihenfolge der Route
+  maps: { karawanenrast: 'caravan', riesenstrasse: 'giants', hallen: 'hallen', runenhain: 'windkreis' }, // Ort auf der Insel -> Karte in MAPS, in Reihenfolge der Route
   // Canvas der Insel (old-world-canvas.js): Bilder je Sekunde, höchste Pixeldichte, Rand um den Ausschnitt in Szene-px
   paint: { fps: 30, maxDpr: 1.5, margin: 120 },
   plaque: {
@@ -2495,6 +2586,7 @@ export const OLD_WORLD_ISLAND = {
     // clouds = Wolkenbänke aus insel-nebel.svg (Reihenfolge im Bild), die über der Statue liegen und beim Freischalten weichen
     riesenstrasse: { at: [194, -128], ring: [194, -140], flag: [44, -76], clouds: [11, 12, 14, 15, 16, 17, 18, 19, 20] }, // Straße zwischen den Riesenfüßen
     hallen: { at: [0, -128], ring: [0, -140], flag: [-130, -40], clouds: [10, 13, 21] }, // Tempelgiebel in der Lagune
+    runenhain: { at: [0, -138], ring: [0, -150], flag: [-128, -44], clouds: [3, 5, 6, 7, 8, 9] }, // schwebende Runensteine
   },
   // Die Anfangswolken lassen den Berg frei. Für den gesperrten Götterberg
   // wird eine bestehende Wolkenbank über seiner Ortsminiatur platziert.
@@ -2505,6 +2597,7 @@ export const OLD_WORLD_ROUTE = [
   { map: 'caravan', type: 'route', at: [0, 0], patch: [118, 56], scale: 1 },
   { map: 'giants', type: 'route', at: [0, 0], patch: [118, 56], scale: 1 },
   { map: 'hallen', type: 'route', at: [0, 0], patch: [118, 56], scale: 1 },
+  { map: 'windkreis', type: 'route', at: [0, 0], patch: [118, 56], scale: 1 },
 ];
 // B-395: Aufbruch in die Alte Welt. Koordinaten wie WORLDS_ATLAS.viewBox; view = Ausschnitt, der immer ganz zu sehen ist.
 // route: Weg vom Vulkan zur Küste, Seeweg nördlich um die „?“-Insel, Landweg zur Karawanenrast. keel = Wasserlinie im Schiffsbild (Anteil).
@@ -3574,6 +3667,7 @@ export const SOUND = {
       caravan: { file: 'music-akt3', gain: 1.1 }, // Akt III: Ancient greek inspired folk (Mensch 22.12.), RMS 0,192; x1,1 wie Küstenwache (Mensch 23.12.: zu leise)
       giants:  { file: 'music-akt3', gain: 1.1 }, // wie die Karawanenrast
       hallen:  { file: 'music-akt3', gain: 1.1 },
+      windkreis: { file: 'music-akt3', gain: 1.1 },
       mine:    { file: 'music-mine', gain: 1 }, // King's Feast (Mensch 05.12.), RMS 0,187; +3,5 dB (Mensch: zu leise)
     },
     // Im Weihnachtsfenster dient der Event-Titel im normalen Menü als Rückfall.

@@ -90,7 +90,7 @@ export const WORLD_STORY = {
     voices: { after: { speaker: 'bauer' } },
   },
   // Akt III: je Zeitpunkt eine Liste von Tafeln, wörtlich aus docs/design/briefs/akt-3-story.md.
-  // Runenhain, Orakel und Götterberg (samt Götterlicht) kommen mit ihren Karten.
+  // Orakel und Götterberg (samt Götterlicht) kommen mit ihren Karten.
   caravan: {
     before: [
       { speaker: 'hermion', mood: 'froh', text: 'Willkommen in der Alten Welt, ich bin Hermion, Bote der Götter. Fünf von ihnen wollen dich prüfen. Warum gerade jetzt, das … darf ich nicht sagen.' },
@@ -120,6 +120,16 @@ export const WORLD_STORY = {
       { speaker: 'alva', mood: 'olivenhain-staunend', text: 'Ich habe doch hingesehen! Im Spiegelbild stehen sechs Throne, oben nur fünf. Chionea, wer saß auf dem sechsten?' },
       { speaker: 'chionea', mood: 'ruhig', text: 'Jemand, vor dem ich eigenhändig den Riegel vorgeschoben habe. Frag nie wieder.' },
       { speaker: 'hermion', mood: 'froh', text: 'Ich habe geschworen zu schweigen. Aber seine Briefe habe ich alle aufgehoben. Tausend Jahre lang, und keinen hat jemand geöffnet.' },
+    ],
+  },
+  windkreis: {
+    before: [
+      { speaker: 'anemor', mood: 'froh', text: 'Da bist du ja! Meine Harpyien sind frech, und den Wind drehe ich, wie es mir gefällt. Verlier nicht, ich habe mit Pyrrheus um meine Sandalen gewettet!' },
+    ],
+    after: [
+      { speaker: 'anemor', mood: 'froh', text: 'Gewonnen! Orogas wird Augen machen, wenn du am Tor stehst. Oh, das sollte ich nicht sagen.' },
+      { speaker: 'brontar', mood: 'ernst', text: 'Anemor!' },
+      { speaker: 'alva', mood: 'olivenhain-besorgt', text: 'Ich am Tor? Gegen Orogas? Sie prüfen uns gar nicht, sie suchen einen Wächter.' },
     ],
   },
   mine: {
