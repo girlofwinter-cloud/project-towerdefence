@@ -2311,3 +2311,6 @@ Exporte unter `docs/design/export/`, Akteure über `src/actors.js` (`marked`, 1,
 
 ### 2026-12-25 · akt3-karten-bau: Runentore klarer (Teststand)
 - Nebelschleier und Wetterwolken entfernt; Himmelswolken am Rand und Regenschauer bleiben.
+
+### 2026-12-25 · akt3-karten-bau: Orogas klopft ohne Schleier (Teststand)
+- Ziehende Wetterwolken entfernt, Funkeln bleibt.

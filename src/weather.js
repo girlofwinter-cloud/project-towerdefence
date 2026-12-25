@@ -8,7 +8,7 @@ export const WEATHER = {
   graveyard: ['nebel', 'niesel'], race: ['wolken'], mine: ['staub', 'tropfen'], coast: ['nebel', 'niesel'],
   manta: ['wolken', 'dunst'], caravan: ['sandwehen'],
   giants: ['wolkenzug-leicht', 'zugregen', 'olivenlaub'], hallen: ['wolkenzug', 'tropfen'],
-  windkreis: ['wolkenzug-leicht', 'olivenlaub'], orogas: ['wolkenzug', 'funkeln'],
+  windkreis: ['wolkenzug-leicht', 'olivenlaub'], orogas: ['funkeln'],
   runentore: ['zugregen', 'olivenlaub'], 'singende-steine': ['wolkenzug', 'bluetenstaub'], mondspiegel: ['gluehwuermchen'],
   'drei-tore': ['wolkenzug', 'schauer'], echo: ['wolkenzug', 'blueten'], 'pruefung-der-fuenf': ['wolkenzug', 'schnee'],
   'sechster-stuhl': ['wolkenzug-nacht', 'zugregen', 'funkeln'],
