@@ -222,6 +222,13 @@ export function drawBlob(ctx, x, y, rad, flat, g) {
   ctx.restore();
 }
 
+// Nur Sandschwaden und Sandsturm wie in der Karawanenrast, ohne Figuren und Dunstschleier (Orogas klopft, Mensch 25.12.)
+export function drawSandWind(ctx, t, ext = null) {
+  vis = [-(ext?.l || 0), VIEW_WIDTH + (ext?.r || 0)];
+  drawHaze(ctx, t);
+  drawSand(ctx, t);
+}
+
 // Alles pro Frame; t in s
 export function drawCaravanMotion(ctx, t, reduced = false, ext = null) {
   const d = data();

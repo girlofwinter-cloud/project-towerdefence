@@ -2317,3 +2317,6 @@ Exporte unter `docs/design/export/`, Akteure über `src/actors.js` (`marked`, 1,
 
 ### 2026-12-25 · akt3-karten-bau: Sandsturm bei Orogas klopft (Teststand)
 - Gipfelsand und Körner ständig, Sandsturm in Böen (18 s von 36 s).
+
+### 2026-12-25 · akt3-karten-bau: Orogas mit Karawanen-Sandsturm (Teststand)
+- Eigene Sand-Striche verworfen; drawSandWind nutzt Schwaden, Körner und Sturmphase der Karawanenrast (ohne Dunstschleier).

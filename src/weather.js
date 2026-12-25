@@ -8,7 +8,7 @@ export const WEATHER = {
   graveyard: ['nebel', 'niesel'], race: ['wolken'], mine: ['staub', 'tropfen'], coast: ['nebel', 'niesel'],
   manta: ['wolken', 'dunst'], caravan: ['sandwehen'],
   giants: ['wolkenzug-leicht', 'zugregen', 'olivenlaub'], hallen: ['wolkenzug', 'tropfen'],
-  windkreis: ['wolkenzug-leicht', 'olivenlaub'], orogas: ['gipfelsand', 'sandkoerner', 'sandsturm', 'funkeln'],
+  windkreis: ['wolkenzug-leicht', 'olivenlaub'], orogas: ['funkeln'],
   runentore: ['zugregen', 'olivenlaub'], 'singende-steine': ['wolkenzug', 'bluetenstaub'], mondspiegel: ['gluehwuermchen'],
   'drei-tore': ['wolkenzug', 'schauer'], echo: ['wolkenzug', 'blueten'], 'pruefung-der-fuenf': ['wolkenzug', 'schnee'],
   'sechster-stuhl': ['wolkenzug-nacht', 'zugregen', 'funkeln'],
@@ -35,10 +35,6 @@ const KINDS = {
   sandwehen: { draw: 'sand', n: 209, v: 8, wind: 340, size: [12.0, 40.8], color: '240,210,150', alpha: 0.52, gusty: true },
   // Schauer, der aufzieht und wieder abzieht (period/on in s)
   zugregen: { draw: 'rain', n: 340, v: 660, wind: 140, size: [10.8, 24.0], color: '225,240,255', alpha: 0.55, gusty: true, period: 60, on: 28 },
-  // Sandsturm in Böen: zieht auf, fegt durch, legt sich (Mensch 25.12.: Orogas klopft)
-  sandsturm: { draw: 'sand', n: 750, v: 20, wind: 520, size: [24, 72], width: 4, color: '184,118,62', alpha: 0.85, gusty: true, period: 36, on: 18 },
-  gipfelsand: { draw: 'sand', n: 260, v: 10, wind: 300, size: [14, 44], width: 3, color: '176,120,74', alpha: 0.7, gusty: true },
-  sandkoerner: { draw: 'flake', n: 320, v: 34, wind: 330, size: [1.2, 3.2], color: '168,112,68', alpha: 0.85, sway: 16, gusty: true },
   tropfen: { draw: 'drip', n: 34, v: 520, wind: 0, size: [6.0, 10.8], color: '170,215,235', alpha: 0.95 },
 };
 const HAZE = {
@@ -160,7 +156,7 @@ function particles(ctx, kind, t, w, h, density) {
       ctx.stroke();
     } else if (K.draw === 'sand') {
       ctx.strokeStyle = `rgb(${K.color})`;
-      ctx.lineWidth = (K.width ?? 2.2) * p.depth;
+      ctx.lineWidth = 2.2 * p.depth;
       ctx.beginPath();
       ctx.moveTo(p.x, p.y);
       ctx.quadraticCurveTo(p.x - p.size * 0.5, p.y - 3 * Math.sin(t * 2 + i), p.x - p.size, p.y);
