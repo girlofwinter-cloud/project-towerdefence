@@ -8,6 +8,12 @@ import { withAlpha } from './svg-figure.js';
 import { figureSet, shownIn, TWO_PI, lerp, clamp01, wrap, swing01, track } from './figure-sprites.js';
 import { windAnnounced, windLeft } from './game.js';
 import { WIND_FIGURES, WIND_POSITIONS as POS } from './scenes/windkreis-scene.js';
+import { RUNENTORE_LIFE_FIGURES } from './scenes/runentore-scene.js';
+import { createActors } from './actors.js';
+import { WIND_FOLK } from './windkreis-folk.js';
+
+const folkSet = figureSet(RUNENTORE_LIFE_FIGURES, M.sprite);
+const folk = createActors(folkSet, WIND_FOLK);
 
 // ---------- Figuren ----------
 const set = figureSet(WIND_FIGURES, M.sprite);
@@ -354,6 +360,11 @@ export function drawWindMotion(ctx, state, t, reduced = false, compact = false, 
   if (!view.announce) memory.delete(state.wind);
   else if (since === undefined) memory.set(state.wind, (since = t));
   paint(ctx, windParts(view, t, { reduced, compact, since: view.announce ? t - (since ?? t) : Infinity }), side);
+  folkSet.setResolution(ctx);
+  ctx.save();
+  ctx.translate(-FRAME_MARGIN, -FRAME_MARGIN);
+  for (const air of [false, true]) folk.draw(ctx, t, { air, reduced, compact, busy: state.waveActive }, shownIn(side));
+  ctx.restore();
 }
 
 // Vorschaubild (Testseite): Wind A bereit, in Ruhe

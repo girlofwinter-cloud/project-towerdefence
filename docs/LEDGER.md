@@ -2296,3 +2296,8 @@ Exporte unter `docs/design/export/`, Akteure über `src/actors.js` (`marked`, 1,
 ## 2026-12-25 Akt III: Story neu erzählt, auf dem Test-Stand (PR #570, nicht mergen)
 - Abgenommene Texte in `src/world-story.js` (Orakel und Götterberg in `WORLD_STORY_DRAFT`), Sprecher Selandra, Orogas, Ione; Testseite mit Knöpfen „vor der Karte“ / „nach dem Sieg“.
 - Test angepasst: `tests/windkreis-live.test.js`, erster Sprecher im Windkreis ist jetzt Ione statt Anemor (abgenommener Text). npm test 1504 grün.
+
+### 2026-12-25 · akt3-karten-bau: Wetter kräftiger, Windkreis belebt (Teststand)
+- Wetter stärker, mehr Nebel in Akt III, dichter ab Versunkene Hallen; Windkreis und Karawanenrast ohne Zusatznebel.
+- Windkreis: Steinlauscher und Tiere der Runentore neu verteilt (src/windkreis-folk.js, Test: nie auf Weg/Bauplatz), ziehen sich bei Wellen zurück.
+- Draft-PR #570, nichts live.

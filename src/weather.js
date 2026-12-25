@@ -6,41 +6,43 @@ export const WEATHER = {
   meadow: ['wolken', 'schauer'], ice: ['wolken', 'schneeboeen'], fork: ['wolken', 'herbstlaub'],
   volcano: ['dunst-rauch', 'asche', 'glut'], pirates: ['wolken', 'tropenregen'], xmas: ['dunst', 'schnee'],
   graveyard: ['nebel', 'niesel'], race: ['wolken'], mine: ['staub', 'tropfen'], coast: ['nebel', 'niesel'],
-  manta: ['wolken', 'dunst'], caravan: ['sandwehen'], giants: ['wolken', 'olivenlaub'], hallen: ['nebel', 'tropfen'],
-  windkreis: ['wolken', 'olivenlaub'], orogas: ['wolkenfetzen', 'funkeln'],
-  runentore: ['nebel', 'olivenlaub'], 'singende-steine': ['wolken', 'bluetenstaub'], mondspiegel: ['nachtdunst', 'gluehwuermchen'],
-  'drei-tore': ['dunst', 'schauer'], echo: ['wolken', 'blueten'], 'pruefung-der-fuenf': ['wolkenfetzen', 'schnee'],
-  'sechster-stuhl': ['nachtdunst', 'funkeln'],
+  manta: ['wolken', 'dunst'], caravan: ['sandwehen'], giants: ['altnebel', 'wolken', 'olivenlaub'], hallen: ['dichtnebel', 'tropfen'],
+  windkreis: ['wolken', 'olivenlaub'], orogas: ['dichtnebel', 'wolkenfetzen', 'funkeln'],
+  runentore: ['dichtnebel', 'olivenlaub'], 'singende-steine': ['dichtnebel', 'wolken', 'bluetenstaub'], mondspiegel: ['dichtnebel', 'nachtdunst', 'gluehwuermchen'],
+  'drei-tore': ['dichtnebel', 'schauer'], echo: ['dichtnebel', 'wolken', 'blueten'], 'pruefung-der-fuenf': ['dichtnebel', 'wolkenfetzen', 'schnee'],
+  'sechster-stuhl': ['dichtnebel', 'nachtdunst', 'funkeln'],
 };
 // Akt II (mode 'nightmare') hat eigene Stimmung mit Sturm, Nebel usw.: kein zweites Wetter darüber
 export const weatherFor = (mapId, mode) => (mode !== 'nightmare' && Object.hasOwn(WEATHER, mapId) ? WEATHER[mapId] : []);
 
 // n = Teilchen auf 1280x800, v = Fall/Flug (px/s), wind = seitlich, size = [min, max], color = 'r,g,b'
 const KINDS = {
-  schauer: { draw: 'rain', n: 190, v: 640, wind: 120, size: [9, 20], color: '225,240,255', alpha: 0.42, gusty: true },
-  tropenregen: { draw: 'rain', n: 300, v: 780, wind: 210, size: [12, 26], color: '220,240,250', alpha: 0.45, gusty: true },
-  niesel: { draw: 'rain', n: 160, v: 330, wind: 50, size: [4, 8], color: '205,220,235', alpha: 0.4 },
-  schnee: { draw: 'flake', n: 120, v: 42, wind: 14, size: [1.4, 3.6], color: '255,255,255', alpha: 0.85, sway: 26 },
-  schneeboeen: { draw: 'flake', n: 140, v: 30, wind: 190, size: [1.2, 3], color: '255,255,255', alpha: 0.8, sway: 18, gusty: true },
-  asche: { draw: 'flake', n: 90, v: 26, wind: 22, size: [1.2, 3.2], color: '82,70,66', alpha: 0.7, sway: 30 },
-  glut: { draw: 'glow', n: 34, v: -38, wind: 16, size: [1.3, 2.6], color: '255,150,60', alpha: 0.95, sway: 22 },
-  funkeln: { draw: 'glow', n: 40, v: -10, wind: 6, size: [1, 2.4], color: '255,235,170', alpha: 0.9, sway: 14 },
-  gluehwuermchen: { draw: 'glow', n: 28, v: -4, wind: 5, size: [1.6, 3], color: '200,255,160', alpha: 0.9, sway: 40 },
-  bluetenstaub: { draw: 'glow', n: 46, v: 6, wind: 18, size: [1, 2.2], color: '255,245,190', alpha: 0.75, sway: 30 },
-  staub: { draw: 'glow', n: 60, v: 5, wind: 8, size: [0.8, 1.8], color: '230,200,150', alpha: 0.6, sway: 24 },
-  herbstlaub: { draw: 'leaf', n: 30, v: 52, wind: 60, size: [5, 9], colors: ['#d9822b', '#c4532a', '#e3b23c'], alpha: 0.95, sway: 46, gusty: true },
-  olivenlaub: { draw: 'leaf', n: 20, v: 40, wind: 95, size: [4, 7], colors: ['#7f9a52', '#a9b86a', '#c8b45a'], alpha: 0.9, sway: 40, gusty: true },
-  blueten: { draw: 'leaf', n: 30, v: 34, wind: 55, size: [3, 5.5], colors: ['#ffd9e2', '#fff3ee', '#f5b8c8'], alpha: 0.95, sway: 44 },
-  sandwehen: { draw: 'sand', n: 110, v: 8, wind: 340, size: [10, 34], color: '240,210,150', alpha: 0.4, gusty: true },
-  tropfen: { draw: 'drip', n: 18, v: 520, wind: 0, size: [5, 9], color: '170,215,235', alpha: 0.75 },
+  schauer: { draw: 'rain', n: 361, v: 640, wind: 120, size: [10.8, 24.0], color: '225,240,255', alpha: 0.55, gusty: true },
+  tropenregen: { draw: 'rain', n: 570, v: 780, wind: 210, size: [14.4, 31.2], color: '220,240,250', alpha: 0.59, gusty: true },
+  niesel: { draw: 'rain', n: 304, v: 330, wind: 50, size: [4.8, 9.6], color: '205,220,235', alpha: 0.52 },
+  schnee: { draw: 'flake', n: 228, v: 42, wind: 14, size: [1.7, 4.3], color: '255,255,255', alpha: 0.95, sway: 26 },
+  schneeboeen: { draw: 'flake', n: 266, v: 30, wind: 190, size: [1.4, 3.6], color: '255,255,255', alpha: 0.95, sway: 18, gusty: true },
+  asche: { draw: 'flake', n: 171, v: 26, wind: 22, size: [1.4, 3.8], color: '82,70,66', alpha: 0.91, sway: 30 },
+  glut: { draw: 'glow', n: 65, v: -38, wind: 16, size: [1.6, 3.1], color: '255,150,60', alpha: 0.95, sway: 22 },
+  funkeln: { draw: 'glow', n: 76, v: -10, wind: 6, size: [1.2, 2.9], color: '255,235,170', alpha: 0.95, sway: 14 },
+  gluehwuermchen: { draw: 'glow', n: 53, v: -4, wind: 5, size: [1.9, 3.6], color: '200,255,160', alpha: 0.95, sway: 40 },
+  bluetenstaub: { draw: 'glow', n: 87, v: 6, wind: 18, size: [1.2, 2.6], color: '255,245,190', alpha: 0.95, sway: 30 },
+  staub: { draw: 'glow', n: 114, v: 5, wind: 8, size: [1.0, 2.2], color: '230,200,150', alpha: 0.78, sway: 24 },
+  herbstlaub: { draw: 'leaf', n: 57, v: 52, wind: 60, size: [6.0, 10.8], colors: ['#d9822b', '#c4532a', '#e3b23c'], alpha: 0.95, sway: 46, gusty: true },
+  olivenlaub: { draw: 'leaf', n: 38, v: 40, wind: 95, size: [4.8, 8.4], colors: ['#7f9a52', '#a9b86a', '#c8b45a'], alpha: 0.95, sway: 40, gusty: true },
+  blueten: { draw: 'leaf', n: 57, v: 34, wind: 55, size: [3.6, 6.6], colors: ['#ffd9e2', '#fff3ee', '#f5b8c8'], alpha: 0.95, sway: 44 },
+  sandwehen: { draw: 'sand', n: 209, v: 8, wind: 340, size: [12.0, 40.8], color: '240,210,150', alpha: 0.52, gusty: true },
+  tropfen: { draw: 'drip', n: 34, v: 520, wind: 0, size: [6.0, 10.8], color: '170,215,235', alpha: 0.95 },
 };
 const HAZE = {
-  nebel: { color: '232,238,240', alpha: 0.26, n: 9, r: 300, v: 11 },
-  dunst: { color: '235,240,245', alpha: 0.15, n: 7, r: 340, v: 8 },
-  'dunst-rauch': { color: '90,72,68', alpha: 0.17, n: 8, r: 280, v: 10 },
-  nachtdunst: { color: '150,170,225', alpha: 0.18, n: 8, r: 300, v: 9 },
-  wolkenfetzen: { color: '255,255,255', alpha: 0.24, n: 7, r: 250, v: 20 },
-  wolken: { color: '20,30,55', alpha: 0.17, n: 5, r: 330, v: 16 }, // Schatten
+  nebel: { color: '232,238,240', alpha: 0.35, n: 9, r: 300, v: 11 },
+  dunst: { color: '235,240,245', alpha: 0.2, n: 7, r: 340, v: 8 },
+  'dunst-rauch': { color: '90,72,68', alpha: 0.23, n: 8, r: 280, v: 10 },
+  nachtdunst: { color: '150,170,225', alpha: 0.24, n: 8, r: 300, v: 9 },
+  wolkenfetzen: { color: '255,255,255', alpha: 0.32, n: 7, r: 250, v: 20 },
+  dichtnebel: { color: '232,237,244', alpha: 0.46, n: 22, r: 280, v: 15 }, // ab den Versunkenen Hallen
+  altnebel: { color: '236,240,246', alpha: 0.34, n: 14, r: 270, v: 13 }, // Akt III (Mensch 25.12.: mehr Nebel)
+  wolken: { color: '20,30,55', alpha: 0.23, n: 5, r: 330, v: 16 }, // Schatten
 };
 
 // Fester Zufall je Teilchen (steht in jedem Lauf gleich)
