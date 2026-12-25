@@ -2276,3 +2276,8 @@ Test B-257 Heilsperre in fx.test.js auf 0,9 s angepasst (Optik-Dauer absichtlich
 ## 25.12. Akt III: Gerüst der Kartenmodule
 Schnittstelle für sieben Probestrecken (src/maps/, src/painted-maps.js, Haken in game/render/main, Sprungwege, tower.buff).
 Doku: docs/design/briefs/akt-3-kartenmodule.md. Karten selbst folgen; Browser-Weg (Antippen, Zeichnen) noch ungespielt.
+
+### 2026-12-25 · B-399 Akt III: sieben Karten als Probestrecken (orchestrator, 8 developer)
+- Ergebnis: Gerüst `src/maps/`, `src/painted-maps.js` (Brief `briefs/akt-3-kartenmodule.md`) und Runentore, Singende Steine, Mondspiegel, Drei Tore, Echo, Prüfung der Fünf, Sechster Stuhl spielbar auf der Testseite. Nichts live.
+- Geprüft: npm test 1484 grün, e2e testpage, jede Karte eine Welle im Browser ohne Konsolenfehler.
+- Offen (Mensch): Regeln und alle Zahlen ungetestet; Farben aus den Bauvorlagen fehlen in TOKENS.md.
