@@ -2346,3 +2346,7 @@ Nur Testserver, Hörprobe durch den Menschen offen.
 ### 2026-12-25 · akt3-zwei-orte: Runentore und Drei Tore als eigene Inselorte
 - Eigene Wahrzeichen (orte/runentore.svg, dreitore.svg), Weg führt nacheinander hin, Umschalter in der Ort-Tafel entfernt (Mensch 25.12.).
 - Tests auf acht Orte angepasst. Offen: Abnahme durch den Menschen.
+
+### 25.12. – Gegner zäher (agent/gegner-zaeher)
+- Leben: Schamane 40 → 70, Magier 55 → 90, Harpyie 45 → 70; Sonderwelle Lazarettschiffe etwas weniger Goblins (Schwerpunkt-Test).
+- Wirkung auf Wellen: Anzahl Schamanen/Magier fast gleich, Harpyien rund 13 % weniger. npm test grün; Spieltest offen.
