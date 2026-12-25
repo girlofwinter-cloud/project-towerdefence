@@ -1,13 +1,14 @@
 // Geometrie des Gegner-Pfades (reine Funktionen, ohne DOM -> gut testbar).
 
-export function buildPath(waypoints, tile) {
+// jumps: Indizes i, deren Abschnitt i..i+1 ein Sprung ist (Länge 0, keine Wegkacheln, auch schräg erlaubt)
+export function buildPath(waypoints, tile, jumps = []) {
   const points = waypoints.map(([c, r]) => ({ x: (c + 0.5) * tile, y: (r + 0.5) * tile }));
   const segments = [];
   let length = 0;
   for (let i = 0; i < points.length - 1; i++) {
     const a = points[i];
     const b = points[i + 1];
-    const len = Math.hypot(b.x - a.x, b.y - a.y);
+    const len = jumps.includes(i) ? 0 : Math.hypot(b.x - a.x, b.y - a.y);
     segments.push({ a, b, len, start: length });
     length += len;
   }
@@ -18,7 +19,7 @@ export function buildPath(waypoints, tile) {
 export function pointAt(path, d) {
   if (d <= 0) return { ...path.points[0] };
   for (const s of path.segments) {
-    if (d <= s.start + s.len) {
+    if (s.len > 0 && d <= s.start + s.len) {
       const t = (d - s.start) / s.len;
       return { x: s.a.x + (s.b.x - s.a.x) * t, y: s.a.y + (s.b.y - s.a.y) * t };
     }
@@ -28,12 +29,12 @@ export function pointAt(path, d) {
 
 // B-282: sichtbare Wegkacheln bei Tunneln ([[i, j], ...] Wegpunkt-Indizes, Strecke i..j unter der Erde):
 // alle Abschnitte außerhalb der Tunnel plus Ein- und Ausgangskachel jedes Tunnels. Ohne Tunnel = pathTiles.
-export function visiblePathTiles(waypoints, tunnels = []) {
-  if (!tunnels.length) return pathTiles(waypoints);
+export function visiblePathTiles(waypoints, tunnels = [], jumps = []) {
+  if (!tunnels.length) return pathTiles(waypoints, jumps);
   const tiles = new Set();
   const under = (i) => tunnels.some(([a, b]) => i >= a && i < b); // Abschnitt i..i+1 liegt im Tunnel
   for (let i = 0; i < waypoints.length - 1; i++) {
-    if (!under(i)) for (const k of pathTiles([waypoints[i], waypoints[i + 1]])) tiles.add(k);
+    if (!under(i) && !jumps.includes(i)) for (const k of pathTiles([waypoints[i], waypoints[i + 1]])) tiles.add(k);
   }
   for (const [a, b] of tunnels) for (const [c, r] of [waypoints[a], waypoints[b]]) tiles.add(`${c},${r}`);
   return tiles;
@@ -53,9 +54,11 @@ export function tunnelSpans(path, tunnels = []) {
 
 // Alle Kacheln, über die der Pfad läuft, als Set von "spalte,zeile".
 // Erwartet achsenparallele Segmente.
-export function pathTiles(waypoints) {
+export function pathTiles(waypoints, jumps) {
+  const skip = Array.isArray(jumps) ? jumps : []; // auch als .map(pathTiles) nutzbar
   const tiles = new Set();
   for (let i = 0; i < waypoints.length - 1; i++) {
+    if (skip.includes(i)) continue;
     const [c1, r1] = waypoints[i];
     const [c2, r2] = waypoints[i + 1];
     const dc = Math.sign(c2 - c1);

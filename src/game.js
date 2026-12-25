@@ -4,6 +4,7 @@ import {
   MAPS, BOWL, KNOCK, WIND, DEFAULT_MAP_ID, LANE_ASYNC, BOAT_CANNON_BONUS, TOWER_TYPES, ABILITIES, WIDTH, HEIGHT, ENEMY_TYPES, LAVA, FX_STYLE, AUTO_WAVE_DELAY, earlyStartBonus, PLAIN_BOSS_WAVES, FORMATION, TUTORIAL, waveFor, hordeSupply, waveBonus, hpScale, nightmareHpFactor, lightHpFactor, meteorDamage, isBoss, CURSES, CASTER_BOSSES,
 } from './config.js';
 import { buildPath, pointAt, pathTiles, distanceAt, visiblePathTiles, tunnelSpans } from './path.js';
+import { moduleOf } from './maps/index.js';
 import { TUNNEL } from './config.js'; // B-282: Tunnel (Bergwerk)
 import { ELITE, UPGRADE_COST_FACTOR, LEVEL_DAMAGE } from './config.js'; // B-179: Elite-Gegner, Aufrüstkosten
 import { MASTER_FX } from './config.js'; // B-173/B-174: Lebensdauer reiner Darstellungs-Ereignisse
@@ -117,9 +118,9 @@ export function createGame({ mapId, mode, seed, curse: cursed, ...overrides } = 
     healAt: ENEMY_TYPES.healer.healInterval, // Zeitpunkt (state.time) des nächsten Heilimpulses
     healTick: 0, // Zähler der Heilimpulse (verhindert doppelte Heilung pro Impuls)
     wardAt: ENEMY_TYPES.mage.wardInterval, // B-126: Zeitpunkt (state.time) des nächsten Schildzaubers der Magier
-    path: buildPath(waypoints, TILE),
+    path: buildPath(waypoints, TILE, MAPS[id].jumps),
     // alle Wege; B-282: Tunnelkacheln des Hauptwegs (zwischen Ein- und Ausgang) bleiben bebaubar
-    blocked: new Set([...visiblePathTiles(waypoints, MAPS[id].tunnels), ...extraPaths.flatMap((w, i) => [...visiblePathTiles(w, MAPS[id].extraTunnels?.[i])])]),
+    blocked: new Set([...visiblePathTiles(waypoints, MAPS[id].tunnels, MAPS[id].jumps), ...extraPaths.flatMap((w, i) => [...visiblePathTiles(w, MAPS[id].extraTunnels?.[i], MAPS[id].extraJumps?.[i])])]),
     nextLane: 0, // Zähler für die abwechselnde Wegwahl neuer Gegner
     obstacles: new Set([...(MAPS[id].obstacles || []), ...(nightmare ? MAPS[id].nightmareObstacles || [] : [])].map(([c, r]) => `${c},${r}`)), // B-299: nightmareObstacles nur im Albtraum; Bäume/Felsen (kein Weg)
     water: new Set((MAPS[id].water || []).map(([c, r]) => `${c},${r}`)), // B-104: Fluss und See (nicht bebaubar)
@@ -132,7 +133,7 @@ export function createGame({ mapId, mode, seed, curse: cursed, ...overrides } = 
     ...overrides,
   };
   // Alle Wege: Hauptweg (state.path, auch per override) plus extraPaths; ohne extraPaths genau ein Weg.
-  if (!overrides.paths) state.paths = [state.path, ...(overrides.path ? [] : extraPaths.map((w) => buildPath(w, TILE)))];
+  if (!overrides.paths) state.paths = [state.path, ...(overrides.path ? [] : extraPaths.map((w, i) => buildPath(w, TILE, MAPS[id].extraJumps?.[i])))];
   // B-282: Tunnelstrecken je Weg (Index = lane): Hauptweg tunnels, extraPaths extraTunnels
   if (!overrides.tunnels) {
     state.tunnels = overrides.path || overrides.paths ? []
@@ -176,6 +177,8 @@ export function createGame({ mapId, mode, seed, curse: cursed, ...overrides } = 
     if (!Number.isInteger(overrides.rngSeed)) state.rngSeed = (Number.isInteger(seed) ? seed : shark.seed) >>> 0;
     if (!overrides.shark) state.shark = { timer: sharkInterval(state) };
   }
+  const mod = moduleOf(state.mapId);
+  if (mod && !overrides.ext) state.ext = mod.create?.(state, MAP_API) ?? {};
   return state;
 }
 
@@ -317,10 +320,11 @@ export function towerStats(tower, modifiers) {
     ...(master?.chainFalloff ? { chainFalloff: master.chainFalloff } : {}),
     ...(master?.chainCount ? { chainCount: master.chainCount, chainRange: master.chainRange } : {}), // B-362 Kettenblitz
     ...(master?.splash ? { splash: master.splash } : {}), // B-362 Belagerungskanone
-    damage: base.damage * levelFactor * dmgMod * (master?.damageFactor ?? 1),
-    range: base.range * Math.pow(1.1, lvl) * (modifiers?.towerRange ?? 1), // B-394: Fluch Nebel
+    // tower.buff: Faktoren eines Kartenmoduls (damage, range, rate = Feuerintervall)
+    damage: base.damage * levelFactor * dmgMod * (master?.damageFactor ?? 1) * (tower.buff?.damage ?? 1),
+    range: base.range * Math.pow(1.1, lvl) * (modifiers?.towerRange ?? 1) * (tower.buff?.range ?? 1), // B-394: Fluch Nebel
     // B-030: überhitzter Turm (neben Lava) schießt langsamer
-    rate: base.rate * Math.pow(0.92, lvl) * (tower.overheated ? modifiers?.overheat ?? LAVA.overheat : 1),
+    rate: base.rate * Math.pow(0.92, lvl) * (tower.overheated ? modifiers?.overheat ?? LAVA.overheat : 1) * (tower.buff?.rate ?? 1),
   };
 }
 
@@ -371,6 +375,8 @@ export function canBuild(state, col, row) {
   if (state.gravel && state.gravel.has(`${col},${row}`)) return { ok: false, reason: 'Im Kiesbett kann nicht gebaut werden' };
   if (state.flagTiles && state.flagTiles.has(`${col},${row}`)) return { ok: false, reason: 'Hier steht die Fahne' };
   if (towerAt(state, col, row)) return { ok: false, reason: 'Hier steht schon ein Turm' };
+  const blockedBy = moduleOf(state.mapId)?.canBuild?.(state, col, row);
+  if (blockedBy) return { ok: false, reason: blockedBy };
   const max = CURSES[state.curse]?.maxTowers; // B-394: Fluch Wenige Hände
   if (max && state.towers.length >= max) return { ok: false, reason: `${CURSES[state.curse].name}: höchstens ${max} Türme` };
   return { ok: true };
@@ -402,6 +408,7 @@ export function buildTower(state, type, col, row) {
   };
   state.towers.push(tower);
   refreshHeat(state);
+  moduleOf(state.mapId)?.towersChanged?.(state, MAP_API);
   // B-183: gebaute Turmtypen über das ganze Spiel merken (auch später verkaufte)
   state.track ??= { towerTypes: [], sells: 0 };
   if (!state.track.towerTypes.includes(type)) state.track.towerTypes.push(type);
@@ -434,6 +441,7 @@ export function upgradeTower(state, id, branch) {
   // Gewitter: erster Einschlag erst nach einem vollen Takt (mit Ankündigung)
   if (tower.level === MAX_LEVEL && masterOf(tower)?.stormEvery) tower.stormAt = state.time + masterOf(tower).stormEvery;
   if (tower.level === MAX_LEVEL) state.effects.push({ kind: 'ascend', towerId: tower.id, branch: tower.branch ?? 'a', x: tower.x, y: tower.y, ttl: MASTER_FX.ascend.life, max: MASTER_FX.ascend.life });
+  moduleOf(state.mapId)?.towersChanged?.(state, MAP_API);
   return { ok: true, tower };
 }
 
@@ -450,6 +458,7 @@ export function sellTower(state, id) {
   if (idx === -1) return { ok: false, reason: 'Turm nicht gefunden' };
   const [tower] = state.towers.splice(idx, 1);
   refreshHeat(state);
+  moduleOf(state.mapId)?.towersChanged?.(state, MAP_API);
   const value = sellValue(tower);
   state.gold += value;
   // B-183: Verkäufe zählen (Gold-Bedingung "ohne Verkaufen")
@@ -520,6 +529,7 @@ export function startWave(state) {
   if (early) {
     state.gold += waveBonus(state.wave);
     paySupply(state); // B-317: die laufende Welle gilt damit als beendet
+    moduleOf(state.mapId)?.waveEnd?.(state, state.wave, MAP_API);
   }
   state.autoWaveIn = null; // B-121: ein Start (manuell oder automatisch) beendet den Countdown
   state.wave += 1;
@@ -532,11 +542,12 @@ export function startWave(state) {
     for (const m of state.graveMounds || []) Object.assign(m, { state: 'closed', by: null, openedAt: null }); // B-213: Hügel wieder zu
     // B-329a: nur Welle 1 im Einstieg ist leichter; der Faktor hängt an den Einträgen (Überspringen ändert die Welle nicht mehr)
     const easy = state.tutorial && wave === 1 ? { hpFactor: TUTORIAL.wave1Hp } : null;
-    state.spawnQueue = planLanes(state, waveList(state, wave), wave).map((e) => ({ ...e, wave, ...easy }));
+    state.spawnQueue = startEntries(state, planLanes(state, waveList(state, wave), wave).map((e) => ({ ...e, wave, ...easy })), wave);
     return { ok: true, wave, bonus: 0 };
   }
   const offset = state.waveTime;
-  const added = planLanes(state, waveList(state, wave), wave).map((e) => ({ ...e, at: e.at + offset, wave }));
+  const planned = planLanes(state, waveList(state, wave), wave).map((e) => ({ ...e, at: e.at + offset, wave }));
+  const added = startEntries(state, planned, wave);
   // Stabil nach Zeit sortieren: spawnStep arbeitet die Liste von vorne ab
   state.spawnQueue = [...state.spawnQueue, ...added].sort((a, b) => a.at - b.at);
   const bonus = earlyStartBonus(wave, risk);
@@ -544,6 +555,12 @@ export function startWave(state) {
   const pos = pointAt(state.path, TILE);
   state.effects.push({ kind: 'coin', x: pos.x, y: pos.y, text: `+${bonus}`, ttl: 0.8, max: 0.8 });
   return { ok: true, wave, bonus };
+}
+
+// Kartenmodul beim Wellenstart: darf die Spawn-Einträge ({ type, at, lane, wave, elite }) ändern
+function startEntries(state, entries, wave) {
+  const out = moduleOf(state.mapId)?.waveStart?.(state, wave, entries, MAP_API);
+  return out ? [...out].sort((a, b) => a.at - b.at) : entries;
 }
 
 // ---------- Windkreis ----------
@@ -808,6 +825,7 @@ export function spawnEnemy(state, type, wave = state.wave, lane = null, elite = 
   const shown = MAPS[state.mapId]?.looks?.[type];
   if (shown) enemy.look = shown;
   state.enemies.push(enemy);
+  moduleOf(state.mapId)?.spawn?.(state, enemy, MAP_API);
   state.onEnemySpawn?.(shown ?? type);
   return enemy;
 }
@@ -933,6 +951,7 @@ export function update(state, dt) {
   bowlStep(state, dt); // B-398
   knockStep(state, dt); // B-399
   windStep(state, dt);
+  moduleOf(state.mapId)?.update?.(state, dt, MAP_API);
   moveEnemies(state, dt);
   if (state.status !== 'playing') return;
   sharkStep(state, dt); // B-289
@@ -1125,6 +1144,7 @@ function digArrive(state, e, from) {
 }
 
 function moveEnemies(state, dt) {
+  const mod = moduleOf(state.mapId);
   for (const e of state.enemies) {
     if (state.wind) e.lane = windLane(state.wind, e); // vor dem Schritt: an der Gabel zählt der Wind von jetzt
     if (e.wash > 0) { // B-398: vom Schwall zurückgetragen (auch eingefroren), nie hinter die Gabelung
@@ -1139,12 +1159,13 @@ function moveEnemies(state, dt) {
     if (e.netted && isEmber(e)) continue; // B-257: Glutling im Fangnetz steht still
     const slowed = state.time < e.slowUntil ? e.slowFactor : 1;
     const from = e.dist;
-    e.dist += e.speed * TILE * slowed * dt;
+    e.dist += e.speed * TILE * slowed * (mod?.speed?.(state, e, MAP_API) ?? 1) * dt;
     const p = pointAt(enemyPath(state, e), e.dist);
     e.x = p.x;
     e.y = p.y;
     updateHidden(state, e);
     digArrive(state, e, from);
+    mod?.moved?.(state, e, from, MAP_API);
   }
   const done = (e) => e.dist >= enemyPath(state, e).length;
   const leaked = state.enemies.filter(done);
@@ -1521,6 +1542,7 @@ function towersStep(state, dt) {
     tower.cooldown = (wasCooling ? Math.max(tower.cooldown, -dt) : 0) + stats.rate;
     if (stats.chainCount) {
       lightningStrike(state, tower, stats, target);
+      moduleOf(state.mapId)?.fired?.(state, tower, stats, target, MAP_API);
       continue;
     }
     shoot(state, tower, stats, target, 1);
@@ -1535,6 +1557,7 @@ function towersStep(state, dt) {
       }
     }
     if (master?.net) netShot(state, tower, stats, master.net);
+    moduleOf(state.mapId)?.fired?.(state, tower, stats, target, MAP_API);
   }
 }
 
@@ -1997,6 +2020,7 @@ function damage(state, enemy, p, direct = false) {
   const shelled = enemy.shell > 0 && !p.lava && !p.dot && !p.breaker && crackShell(state, enemy);
   const armor = state.time < (enemy.armorBrokenUntil || 0) ? 0 : enemy.armor || 0; // B-258: vom Blitz gebrochen
   let dmg = shelled ? 0 : direct ? p.damage * (p.ignoreArmor ? 1 : 1 - armor) : p.damage;
+  dmg *= moduleOf(state.mapId)?.damageFactor?.(state, enemy, p) ?? 1;
   if (!p.lava && state.time < (enemy.markedUntil || 0)) dmg *= 1 + enemy.markBonus; // B-176: markiert (Falkenauge)
   const guard = ENEMY_TYPES[enemy.type]?.walkGuard; // Totengräber: Schaufel-Schild auf dem Weg, beim Graben unten
   if (guard && !enemy.dug && enemy.digT == null) dmg *= 1 - guard;
@@ -2115,8 +2139,12 @@ function waveEndCheck(state) {
   state.waveActive = false;
   state.gold += waveBonus(state.wave);
   paySupply(state);
-  if (state.wave >= maxWavesFor(state.mapId, state.mode)) state.status = 'won';
-  else if (state.autoWave) state.autoWaveIn = AUTO_WAVE_DELAY; // B-121: nach der letzten Welle kein Countdown
+  const mod = moduleOf(state.mapId);
+  mod?.waveEnd?.(state, state.wave, MAP_API);
+  if (state.wave >= maxWavesFor(state.mapId, state.mode)) {
+    state.status = 'won';
+    mod?.won?.(state, MAP_API);
+  } else if (state.autoWave) state.autoWaveIn = AUTO_WAVE_DELAY; // B-121: nach der letzten Welle kein Countdown
 }
 
 // Schalter Auto-Start: aus beendet einen laufenden Countdown; an startet ihn neu, wenn gerade zwischen zwei Wellen
@@ -2129,3 +2157,39 @@ export function setAutoWave(state, on) {
   }
   return state.autoWave;
 }
+
+// ---------- Kartenmodule (src/maps/) ----------
+// Trifft der Punkt (Spiel-px, auch im Rand) etwas Antippbares der Karte?
+const tapPoint = (x, y) => ({ x, y, col: Math.floor(x / TILE), row: Math.floor(y / TILE) });
+export function mapHit(state, x, y) {
+  return !!moduleOf(state.mapId)?.hit?.(state, tapPoint(x, y));
+}
+// Antippen (Maus, Finger, Enter): null = hier ist nichts, sonst { ok, reason }
+export function tapMap(state, x, y) {
+  if (!mapHit(state, x, y)) return null;
+  if (state.status !== 'playing') return { ok: false, reason: 'Spiel ist vorbei' };
+  if (state.paused) return { ok: false, reason: 'Spiel ist pausiert' };
+  return moduleOf(state.mapId).tap?.(state, tapPoint(x, y), MAP_API) ?? { ok: true };
+}
+// Hinweistext der Karte (HUD zeigt ihn bei jeder Änderung)
+export function mapNotice(state) {
+  return moduleOf(state.mapId)?.notice?.(state) ?? null;
+}
+
+// Schuss eines Turms oder Scheinturms ({ id, type, x, y, level, ... }); ghost = durchscheinend gezeichnet
+function fire(state, tower, stats, target, factor = 1, ghost = false) {
+  const from = state.projectiles.length;
+  if (stats.chainCount) lightningStrike(state, tower, { ...stats, damage: stats.damage * factor }, target);
+  else shoot(state, tower, stats, target, factor);
+  if (ghost) for (const p of state.projectiles.slice(from)) p.ghost = true;
+}
+// Schaden ohne Geschoss; direct = Rüstung zählt
+function mapDamage(state, enemy, amount, direct = false) {
+  damage(state, enemy, { damage: amount }, direct);
+}
+// Gegner nach geändertem dist/lane neu setzen
+function place(state, enemy) {
+  enemy.len = enemyPath(state, enemy).length;
+  Object.assign(enemy, pointAt(enemyPath(state, enemy), enemy.dist));
+}
+const MAP_API = { spawnEnemy, enemyPath, place, isFlying, isBoss, damage: mapDamage, fire, pickTarget, towerStats, towerAt, waveList };

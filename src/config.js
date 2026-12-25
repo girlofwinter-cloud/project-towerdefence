@@ -1255,7 +1255,9 @@ const OROGAS = {
   theme: { painted: { scene: 'orogas', noCastle: true, noFlag: true, loading: '#c6b7da', ground: ['#c6b7da', '#d8cce8', '#a895c5'] } },
 };
 // Probestrecken zum Spielen: nur die Testseite hängt sie an MAPS (kein Menü, keine Weltkarte, kein Fortschritt).
-export const DRAFT_MAPS = { orogas: OROGAS };
+export const DRAFT_MAPS = { orogas: OROGAS }; // src/maps/index.js hängt die Kartenmodule an
+// Deckkraft durchscheinender Schüsse (p.ghost, Echo)
+export const GHOST_SHOT_ALPHA = 0.45;
 // Götterschalen (B-398, ungetestet: Spieltest des Menschen). push = Rückspülweite (Kacheln), bossFactor = Anteil davon bei
 // Bossen, recharge = Ladezeit je Schale (s Spielzeit, nur während einer Welle), duration = Lauf des Schwalls über den Steg (s),
 // carrySpeed = Tempo, mit dem ein erfasster Gegner zurückgetragen wird (Kacheln/s)

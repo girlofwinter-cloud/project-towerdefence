@@ -2272,3 +2272,7 @@ Test B-257 Heilsperre in fx.test.js auf 0,9 s angepasst (Optik-Dauer absichtlich
 - Geprüft per Skript: kein Hindernis auf dem Weg, 140 bis 145 Bauplätze, Szenen parsen, Echo gespiegelt. Flächen in Claude Design nicht live durchgeklickt.
 - Ablauf: Rechner-Ruhezustand hielt den Lauf von etwa 05:11 bis 10:40 an. Tokens je Karte ungemessen (Zähler bei fortgesetzten Agenten nicht eindeutig).
 - Offen (Mensch): Durchsicht, Auswahl, Regeln und Werte der Mechaniken, Spieltest.
+
+## 25.12. Akt III: Gerüst der Kartenmodule
+Schnittstelle für sieben Probestrecken (src/maps/, src/painted-maps.js, Haken in game/render/main, Sprungwege, tower.buff).
+Doku: docs/design/briefs/akt-3-kartenmodule.md. Karten selbst folgen; Browser-Weg (Antippen, Zeichnen) noch ungespielt.

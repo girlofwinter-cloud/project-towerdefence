@@ -1,7 +1,7 @@
 // Verbindet Spiel-Logik, Rendering und Bedienung (DOM, Maus, Tastatur).
 import { PATH_SVG } from './path-icons.js';
 import { MILESTONES, DAILY_BADGE_NAMES, BADGE_TIERS, NIGHTMARE, BOSS_BAR, TILE, mapText, AKT3_STYLE, FRAME_MARGIN, VIEW_WIDTH, VIEW_HEIGHT, PAINTED_STYLE, FIGURE_STYLE, SHOP_CARD, TOWER_TYPES, MAX_WAVES, maxWavesFor, MAPS, SPEED_STEPS, TARGET_MODES, MAX_SUBSTEP, LOW_LIVES, ABILITIES, ICON, VIEW_FIT, COIN_BURST, HUD_BAR, SOUND, meteorText, ALL_MAPS_OPEN, TUTORIAL, SKIN_SWITCH, MAP_SKINS, WORLD_ROUTE, TOP_BAR, RING_MENU, CURSES, CURSE_MEDALS } from './config.js';
-import {
+import { tapMap, mapHit, mapNotice,
   createGame, stepGame, togglePause, buildTower, upgradeTower, sellTower, setTargetMode, startWave, setAutoWave,
   useAbility, abilityCooldownLeft, abilityMaxUses, canBuild, towerAt, towerStats, masterInfo, checkGoldCondition, maxLives, curseReachable, curseMedalFor, bowlAt, pourBowl, gateAt, knockGate,
 } from './game.js';
@@ -657,6 +657,13 @@ function knock() {
   if (!res.ok) flash(res.reason);
 }
 
+// Antippbares eines Kartenmoduls (Maus, Finger oder Enter); false = dort ist nichts
+function tapModule(x, y) {
+  const res = tapMap(state, x, y);
+  if (res && !res.ok) flash(res.reason);
+  return !!res;
+}
+
 function tileFromEvent(ev) {
   const p = fieldPoint(ev.clientX, ev.clientY, canvas.getBoundingClientRect());
   return { col: p.col, row: p.row, inField: p.inField };
@@ -677,8 +684,8 @@ canvas.addEventListener('pointermove', (ev) => {
   const pad = HUD_BAR.dimPad;
   ui.hudDim = ev.clientX >= hr.left - pad && ev.clientX <= hr.right + pad && ev.clientY >= hr.top - pad && ev.clientY <= hr.bottom + pad;
   const flag = overFlag(ev);
-  canvas.classList.toggle('over-flag', flag);
   ui.hoverPx = pointFromEvent(ev);
+  canvas.classList.toggle('over-flag', flag || mapHit(state, ui.hoverPx.x, ui.hoverPx.y));
   ui.hover = inField && !flag ? { col, row, ok: canBuild(state, col, row).ok } : null; // über der Fahne kein Bau-Rahmen
 });
 // Bei Touch feuert pointerleave direkt nach dem Loslassen: dort die Vorschau behalten.
@@ -711,6 +718,7 @@ canvas.addEventListener('click', (ev) => {
     closeRings();
     const edge = pointFromEvent(ev);
     if (gateAt(state, edge.x, edge.y)) knock(); // B-399: das Tor ragt in den Rand
+    else tapModule(edge.x, edge.y);
     refreshUI();
     return;
   }
@@ -732,6 +740,9 @@ canvas.addEventListener('click', (ev) => {
   } else if (gateAt(state, pt.x, pt.y)) { // B-399: Tor antippen, Orogas klopft
     closeRings();
     knock();
+  } else if (mapHit(state, pt.x, pt.y)) {
+    closeRings();
+    tapModule(pt.x, pt.y);
   } else if (ui.buildType) {
     const step = buildTapStep(ui.pending, col, row, touch);
     ui.pending = step.pending;
@@ -1218,7 +1229,7 @@ function fieldKey(ev) {
   else if (check.ok) openBuildRing(col, row);
   else if (bowlAt(state, col, row) >= 0) { const res = pourBowl(state, bowlAt(state, col, row)); if (!res.ok) flash(res.reason); } // B-398
   else if (gateAt(state, (col + 0.5) * TILE, (row + 0.5) * TILE)) knock(); // B-399
-  else flash(check.reason);
+  else if (!tapModule((col + 0.5) * TILE, (row + 0.5) * TILE)) flash(check.reason);
   refreshUI();
   // Fokus auf den ersten Ring-Knopf
   const first = existing ? [...document.querySelectorAll('#tower-info .ring-acts .rbtn, #ti-close')].find((b) => !b.disabled) : shop.querySelector('.tower-btn');
@@ -1884,6 +1895,11 @@ function frame(now) {
   ui.messageTtl -= dt;
   const notice = medusaNotice(state, noticeSeen); // Akt III
   if (notice) flash(notice, 'boss', AKT3_STYLE.notice.seconds);
+  const mapNote = mapNotice(state);
+  if (mapNote !== (state.shownNote ?? null)) {
+    state.shownNote = mapNote;
+    if (mapNote) flash(mapNote, 'info', AKT3_STYLE.notice.seconds);
+  }
   const warn = waveWarningView(state);
   ui.banner = waveBannerStep(ui.banner, warn, state, dt); // B-317
   ctx.setTransform(view.sx, 0, 0, view.sy, 0, 0); // HiDPI: Canvas-Einheiten (VIEW_WIDTH x VIEW_HEIGHT) -> Geräte-px
