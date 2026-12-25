@@ -1782,7 +1782,7 @@ export const ENEMY_TYPES = {
     phase2: { at: 0.5, petrifyInterval: 5, shieldDuration: 2 } },
   // Akt III, Sagenwesen der späteren Karten (B-396, Werte ungetestet).
   // Hydra: heilt sich selbst (selfHealPerSec = Anteil der maxHp je Sekunde), Gift unterbindet das.
-  hydra: { name: 'Hydra', hp: 500, speed: 0.8, reward: 12, leak: 2, radius: 15, color: '#1f9e8e', selfHealPerSec: 0.04 },
+  hydra: { name: 'Hydra', hp: 420, speed: 0.8, reward: 12, leak: 2, radius: 15, color: '#1f9e8e', selfHealPerSec: 0.03 },
   harpy: { name: 'Harpyie', hp: 45, speed: 1.6, reward: 6, leak: 1, radius: 10, color: '#d9663a', flying: true },
   // Talos: fällt er auf heel.at der maxHp, platzt die Ferse: Rüstung weg, Tempo mal heel.speedFactor.
   talos: { name: 'Talos', hp: 600, speed: 0.6, reward: 16, leak: 2, radius: 15, color: '#c98a3a', armor: 0.4, heel: { at: 0.5, speedFactor: 1.6 } },
@@ -3744,9 +3744,9 @@ export const SOUND = {
       race:    { file: 'music-race', gain: 1.4 }, // eigener Titel (Mensch 05.12.), RMS 0,124; +3 dB (Mensch: zu leise)
       xmas:    { file: 'music-xmas', gain: 1.4 }, // B-303b: Wintery Loop (OpenGameArt, CC0, Mensch 08.12.), RMS 0,144 (0,21 / 0,144 = 1,46, abgerundet wie Ring)
       caravan: { file: 'music-akt3', gain: 1.1 }, // Akt III: Ancient greek inspired folk (Mensch 22.12.), RMS 0,192; x1,1 wie Küstenwache (Mensch 23.12.: zu leise)
-      giants:  { file: 'music-akt3', gain: 1.1 }, // wie die Karawanenrast
-      hallen:  { file: 'music-akt3', gain: 1.1 },
-      windkreis: { file: 'music-akt3', gain: 1.1 },
+      giants:  { file: 'music-giants', gain: 1.8 }, // Misty Ridge (Mensch 25.12.), RMS 0,12
+      hallen:  { file: 'music-akt3', gain: 1.1 }, // wie die Karawanenrast
+      windkreis: { file: 'music-windkreis', gain: 1.5 }, // Mystical Celtic Instrumental (Mensch 25.12.), RMS 0,142
       mine:    { file: 'music-mine', gain: 1 }, // King's Feast (Mensch 05.12.), RMS 0,187; +3,5 dB (Mensch: zu leise)
     },
     // Im Weihnachtsfenster dient der Event-Titel im normalen Menü als Rückfall.
