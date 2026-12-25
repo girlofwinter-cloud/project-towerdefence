@@ -1,7 +1,7 @@
 // Drei Tore, eine Prophezeiung: Karte, Torplan, Schließen und Zeichnen (ohne DOM)
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { MAPS, DRAFT_MAPS, COLS, ROWS, TILE, ENEMY_TYPES } from '../src/config.js';
+import { MAPS, DRAFT_MAPS, COLS, ROWS, TILE, ENEMY_TYPES, FRAME_MARGIN } from '../src/config.js';
 import { createGame, canBuild, startWave, update, tapMap, mapHit, mapNotice } from '../src/game.js';
 import '../src/maps/index.js';
 import { pathTiles } from '../src/path.js';
@@ -10,6 +10,8 @@ import { GATE, SIEGEL, planGates, shownGates } from '../src/maps/drei-tore.js';
 import art, { jawState, sealState, dreiToreFigures, cloudRows, insideMouth } from '../src/painted-drei-tore.js';
 import { DREI_TORE_SCENE } from '../src/scenes/drei-tore-scene.js';
 import { parseFigure } from '../src/svg-figure.js';
+import { pose, actorsFor, hides, createActors, FADE } from '../src/actors.js';
+import { DREI_TORE_POSITIONS } from '../src/scenes/drei-tore-scene.js';
 
 Object.assign(MAPS, DRAFT_MAPS); // wie die Testseite
 const game = () => createGame({ mapId: 'drei-tore', seed: 1 });
@@ -127,4 +129,42 @@ test('Zeichnen: Figuren ohne Verlust, Kiefer mahlen, alle Zustände ohne Fehler'
   tapGate(s, 1);
   run(s, 0.3);
   all();
+});
+
+test('Akteure: endliche Lage, Figuren vorhanden, am Boden nie auf Weg oder Bauplatz; still und Handy', () => {
+  const list = DREI_TORE_POSITIONS.leben, figures = dreiToreFigures(), def = MAPS['drei-tore'];
+  const road = new Set([def.waypoints, ...def.extraPaths].flatMap((w) => [...pathTiles(w)]));
+  const blocked = new Set(def.obstacles.map(([c, r]) => `${c},${r}`));
+  const free = ['flattern', 'wehtfort', 'steigen']; // Falter, Blüten und Rauch ziehen übers Feld
+  for (const a of list) {
+    assert.ok(figures[a.fig], a.fig);
+    for (let t = 0; t < 90; t++) {
+      const q = pose(a, t);
+      assert.ok(Object.values(q).every(Number.isFinite), `${a.fig} ${t}`);
+      if (a.luft || free.includes(a.art) || q.al < 0.05) continue;
+      const c = Math.floor((q.x - FRAME_MARGIN) / TILE), r = Math.floor((q.y - 1 - FRAME_MARGIN) / TILE);
+      if (c < 0 || c >= COLS || r < 0 || r >= ROWS) continue;
+      assert.ok(!road.has(`${c},${r}`) && blocked.has(`${c},${r}`), `${a.fig} auf ${c},${r}`);
+    }
+  }
+  const count = (opts, art) => actorsFor(list, opts).filter((a) => a.art === art).length;
+  assert.equal(count({ compact: true }, 'fliessen'), Math.ceil(count({}, 'fliessen') / 2));
+  assert.equal(count({ compact: true }, 'atmen'), count({}, 'atmen'));
+  assert.equal(count({ air: true, reduced: true }, 'schwarm'), 0);
+  assert.ok(count({ air: true }, 'schwarm') > 0);
+});
+
+test('Akteure: während der Welle zieht sich das Lebende im Feld weich zurück und kommt wieder', () => {
+  assert.ok(hides({ fig: 'pilger', x: 200, y: 200 }) && !hides({ fig: 'pilger', x: -60, y: 200 }));
+  assert.ok(!hides({ fig: 'rauch-warm', x: 200, y: 200 }) && !hides({ fig: 'wimpel-wein', x: 200, y: 200 }));
+  assert.ok(hides({ fig: 'rauch-warm', x: 200, y: 200, hide: true }) && !hides({ fig: 'ziege', x: 200, y: 200, hide: false }));
+  const seen = [];
+  const folk = createActors({ draw: (ctx, name, x, y, o) => seen.push(o.alpha) }, [{ fig: 'katze', x: 200, y: 200 }]);
+  const alpha = (t, busy) => { folk.draw(null, t, { busy }, null); return seen.pop(); };
+  assert.equal(alpha(0, false), 1);
+  assert.equal(alpha(1, true), 1);
+  assert.ok(Math.abs(alpha(1 + FADE / 2, true) - 0.5) < 1e-9);
+  assert.equal(alpha(5, true), 0);
+  assert.equal(alpha(6, false), 0);
+  assert.equal(alpha(6 + FADE + 0.01, false), 1);
 });

@@ -62,7 +62,7 @@ const map = {
   ...Object.fromEntries(['typeHp', 'refillEnemies', 'excludeEnemies', 'bossSwap', 'looks', 'words'].map((k) => [k, MAPS.caravan[k]])),
   horde: HORDE,
   modifiers: { rewardFactor: 1.4 }, // wie die Nachbarkarten des Akts
-  theme: { painted: { scene: 'drei-tore', noCastle: true, noFlag: true, loading: '#c9af9d', ground: ['#c9af9d', '#d9c1a9', '#a18c8c'] } },
+  theme: { painted: { scene: 'drei-tore', noCastle: true, noFlag: true, loading: '#dcae78', ground: ['#dcae78', '#ecc48a', '#a37a7a'] } },
 };
 
 // Welches Tor bringt welche Art? Reproduzierbar aus Welle und Seed: alle Flieger aus einem (wandernden) Tor, die übrigen
