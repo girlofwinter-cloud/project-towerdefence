@@ -57,7 +57,7 @@ function rand(pts, seed, j = 3, keep = () => false) {
   return out;
 }
 const grat = (p) => p[0] < 56 && p[1] > 440 && p[1] < 500;
-export const T1 = rand([[84, 72], [98, 52], [128, 62], [206, 50], [262, 58], [286, 74], [289, 150], [280, 196], [257, 218], [253, 290], [257, 360], [253, 420], [258, 446], [256, 486], [250, 500], [238, 522], [252, 548], [242, 574], [252, 600], [214, 610], [170, 622], [112, 614], [86, 596], [94, 570], [80, 552], [92, 532], [130, 534], [204, 528], [210, 496], [120, 492], [50, 490], [-20, 496], [-110, 488], [-200, 498], [-340, 492], [-340, 450], [-240, 446], [-130, 452], [-40, 446], [40, 448], [120, 450], [200, 446], [208, 414], [140, 408], [96, 408], [82, 374], [78, 300], [86, 236], [78, 150]], 71, 3.4, grat);
+export const T1 = rand([[82, 76], [100, 54], [128, 62], [206, 50], [262, 58], [286, 74], [289, 150], [283, 196], [289, 246], [286, 302], [279, 336], [263, 356], [261, 384], [271, 408], [260, 446], [256, 486], [283, 502], [291, 524], [272, 546], [256, 566], [260, 592], [240, 614], [214, 606], [170, 622], [126, 616], [98, 602], [86, 578], [94, 556], [82, 536], [100, 528], [130, 534], [204, 528], [210, 496], [120, 492], [50, 490], [-20, 496], [-110, 488], [-200, 498], [-340, 492], [-340, 450], [-240, 446], [-130, 452], [-40, 446], [40, 448], [120, 450], [200, 446], [208, 414], [140, 408], [96, 414], [74, 400], [80, 364], [68, 338], [44, 322], [30, 292], [36, 262], [54, 246], [80, 232], [95, 208], [88, 184], [62, 170], [40, 150], [33, 120], [44, 94], [66, 88]], 71, 3.4, grat);
 export const T2 = rand([[342, 66], [372, 50], [420, 60], [470, 46], [540, 56], [590, 48], [598, 72], [605, 160], [597, 260], [604, 370], [599, 470], [605, 560], [600, 574], [578, 580], [568, 614], [520, 620], [470, 606], [420, 622], [374, 612], [368, 576], [339, 570], [336, 470], [343, 380], [335, 300], [341, 200], [337, 120]], 72, 3.4);
 export const T3 = rand([[658, 62], [700, 52], [724, 70], [734, 98], [770, 106], [806, 108], [808, 130], [866, 134], [890, 152], [910, 230], [894, 300], [908, 380], [892, 440], [914, 512], [892, 572], [852, 592], [822, 602], [818, 700], [764, 700], [760, 604], [712, 612], [676, 598], [656, 606], [654, 500], [661, 400], [655, 300], [662, 200], [654, 120]], 73, 2.6);
 const TS = [T1, T2, T3];
@@ -89,7 +89,7 @@ weich(70, 150, 170, 150, C.meadow, .2, 101, 5); weich(110, 250, 150, 190, C.mead
 weich(90, 130, 190, 90, C.warm, .11, 105, 5);
 weich(200, 560, 80, 40, C.meadow, .2, 106, 3);
 weich(830, 470, 56, 120, C.gDD, .11, 107, 4); weich(540, 540, 60, 56, C.gDD, .1, 108, 3); weich(770, 300, 84, 200, C.kuehl, .045, 109, 4);
-const STRIPS = [[84, 256], [350, 590], [668, 884]];
+const STRIPS = [[80, 268], [350, 590], [668, 884]];
 const inStrip = (x) => STRIPS.some(([a, b]) => x > a && x < b);
 const kamm = (pts, tief, op = .3) => { for (const [a, b] of STRIPS) { const l = []; for (let i = 0; i < pts.length - 1; i++) for (let k = 0; k < 10; k++) { const t = k / 10, x = pts[i][0] + (pts[i + 1][0] - pts[i][0]) * t, y = pts[i][1] + (pts[i + 1][1] - pts[i][1]) * t; if (x > a && x < b) l.push([x, y]); } if (l.length < 6) continue; const m = l.filter((_, i) => i % 4 === 0 || i === l.length - 1); flat(taper(m, 0, tief, .7), C.gDD, op * .6); flat(taper(m, 0, tief * .4, .7), C.gDD, op); flat(taper(m.map(([x, y]) => [x, y - 1]), 5, 1, .7), C.gLL, .6); } };
 kamm([[-40, 190], [70, 130], [180, 118], [320, 176], [450, 150], [560, 190], [700, 250], [800, 222], [900, 250]], 26);
@@ -156,16 +156,17 @@ for (const [x, s0] of [[312, 401], [630, 402]]) { wolken(s, x, 52, 48, 16, s0, .
 for (const [x, y, w, len] of [[450, 164, 82, 110], [170, 248, 58, 70], [731, 252, 48, 60]]) { s.e(x, y + 3, w * .7, w * .18, C.shade, 0, { op: .34 }); O.schatten(s, x, y + 2, w, len, .2); s.e(x, y + 2, w * .52, w * .13, C.mint, 0, { op: .4 }); s.e(x, y + 2, w * .3, w * .08, C.rune, 0, { op: .42 }); }
 // Sockel der schwebenden Steine: flache dunkle Steinscheiben mit Tuerkisrand
 for (const [x, y, rx, ry] of [[450, 160, 44, 17], [170, 240, 36, 15], [731, 244, 30, 13]]) { s.e(x, y + 3, rx + 7, ry + 5, C.mint, 0, { op: .42 }); s.e(x, y + 4, rx, ry, C.petDD, 2.4); s.e(x, y, rx, ry, C.pet, 2.4); s.e(x, y + 1, rx * .72, ry * .7, C.petD); s.l(`M${x - rx * .5} ${y + ry * .42}Q${x} ${y + ry * .72} ${x + rx * .5} ${y + ry * .42}`, C.tuerk, 2.4); }
-for (const [x, y, k] of [[404, 158, 1], [498, 170, .8], [134, 244, .9], [208, 250, .7], [764, 250, .8]]) O.fels(s, x, y, k);
+for (const [x, y, k] of [[404, 158, 1], [498, 170, .8], [134, 244, .9], [208, 250, .7], [764, 250, .8], [700, 256, .6]]) O.fels(s, x, y, k);
 
 // ---------- 7b Abbruchkanten der Westterrasse: Risse im Gras und wegtreibende Schollen ----------
-for (const d of ['M84 130l12 6l-3 9l11 8M80 262l14 4l-2 10l9 5M86 396l12 -5l6 7', 'M252 232l-11 7l4 9l-10 9M252 334l-12 3l1 11l-9 4M248 540l-13 -4l-5 9M250 596l-12 -8']) { s.l(d, C.gDD, 3.6, { op: .8 }); s.l(d, C.ink, 1.4, { op: .8 }); }
 function scholle(x, y, k, seed, gras = true) { const q = rng(seed); hauch(s, x, y + 16 * k, 22 * k, 8 * k, F.wolke, .7, 5);
   const P = [[-16, -2], [-9, 9], [-3, 22], [4, 13], [11, 8], [16, -3]].map(([a, b]) => [x + a * k * rr(q, .85, 1.15), y + b * k]);
   s.p(poly(P), F.felsD, 2.2); flat(poly([P[0], P[1], P[2], [x - 2 * k, y + 2 * k]]), F.fels);
   s.p(blob(x, y - 2 * k, 17 * k, 6.5 * k, 9, .18, q), gras ? '#87a893' : F.felsL, 2); }
-for (const [x, y, k, seed, g] of [[58, 130, .9, 1], [66, 152, .45, 2, false], [52, 290, .75, 3], [68, 318, .4, 4, false], [56, 446 - 68, .5, 5], [272, 268, .6, 6], [268, 372, .45, 7, false], [268, 540, .9, 8], [280, 570, .42, 9, false], [62, 556, .55, 10, false]]) scholle(x, y, k, 600 + seed, g);
+for (const [x, y, k, seed, g] of [[50, 200, .75, 1], [66, 224, .35, 2, false]]) scholle(x, y, k, 600 + seed, g);
 
+// Bewuchs auf den freien Buchtvorspruengen (flach, bebaubar)
+for (const [x, y, k] of [[60, 112, 1], [74, 146, .8], [56, 158, .7], [58, 284, .9], [70, 318, .8], [52, 302, .7]]) O.tuft(s, x, y, C.gDD, k);
 // ---------- 7c Westterrasse: Quellbecken im Heiligtum, alter Hainbaum ----------
 function becken(x, y, rx, ry) {
   s.e(x + 7, y + 6, rx + 8, ry + 4, C.shade, 0, { op: .26 });
@@ -196,6 +197,13 @@ function bauWest() {
   put(283, () => { O.schatten(s, 150, 282, 20, 36, .18); O.zypresse(s, 149, 280, .6, 72); O.fels(s, 166, 286, .7); O.busch(s, 140, 286, .42, 73); });
   // unten links: Zypresse [1,8], Hainbaum [2,7] am gestuerzten Runenstein
   put(366, () => { hainbaum(152, 363); });
+  // am Riss: windschiefe Zypressen und Felsen [5,7] [5,8] [5,9]
+  put(362, () => { O.schatten(s, 266, 362, 16, 30, .18); O.zypresse(s, 264, 362, .6, 81); });
+  put(398, () => { O.zypresse(s, 273, 394, .5, 82); O.busch(s, 262, 400, .62, 83); });
+  put(436, () => { O.fels(s, 262, 434, 1); O.fels(s, 276, 428, .6); O.tuft(s, 252, 436, C.cypD, .9); });
+  // untere Ecke [5,12] [5,13] und Westbuchten [0,7] [0,8]
+  put(560, () => { O.busch(s, 262, 556, .55, 84); O.fels(s, 268, 570, .8); });
+  put(372, () => { O.busch(s, 74, 368, .55, 85); O.fels(s, 80, 388, .8); O.tuft(s, 82, 398, C.cypD, .9); });
   put(412, () => { O.zypresse(s, 108, 401, .62, 74); O.busch(s, 121, 408, .46, 75); });
 }
 
@@ -214,6 +222,12 @@ for (const [i, tor] of TORE.entries()) { const t = torFuss(tor.t);
 put(410, () => { const g = geom(0, .92, .98, 1.02); s.p(smooth([[126, 414], [160, 392], [196, 368], [216, 376], [190, 408], [146, 418]]), C.shade, 0, { op: .26 }); stein(s, g, 136, 402, { runes: 'matt', sw: 2.6, schein: false }); for (const [x, y, k] of [[142, 402, 1], [204, 400, .9], [196, 414, .6]]) O.fels(s, x, y, k); for (const [x, y] of [[134, 408], [160, 410], [184, 396]]) O.tuft(s, x, y, C.cypD, .9); });
 // Kreisstein Ost: Begleiter
 put(268, () => { O.zypresse(s, 772, 250, .62, 3); });
+// Ruine der Riesen auf der Ostterrasse (16,7..8 / 17,8): Sockel, Saeulenstumpf, liegende Trommeln
+put(400, () => { const x = 713, y = 404; O.schatten(s, 746, 402, 66, 56, .2);
+  s.p(`M${x - 15} ${y}H${x + 52}L${x + 52} ${y - 10}H${x - 15}Z`, C.crD, 2.4); s.p(`M${x - 15} ${y - 10}l8 -7H${x + 58}l-6 7Z`, C.crL, 2.2); });
+put(402, () => { O.saeule(s, 718, 392, 58, 19, true); });
+put(404, () => { for (const [x, y, k] of [[748, 390, 1], [764, 412, .85]]) { s.e(x + 4, y + 9 * k, 17 * k, 5 * k, C.shade, 0, { op: .24 }); s.p(`M${x - 12 * k} ${y - 10 * k}H${x + 8 * k}V${y + 9 * k}H${x - 12 * k}Z`, C.crD, 2.2); s.e(x + 8 * k, y - .5, 6.5 * k, 9.5 * k, C.cr, 2.4); s.e(x + 8 * k, y - .5, 2.4 * k, 3.6 * k, C.crS); s.l(`M${x - 11 * k} ${y - 5 * k}H${x + 4 * k}`, C.crL, 2.4); } O.busch(s, 711, 421, .55, 18); O.tuft(s, 746, 418, C.cypD); });
+put(372, () => { O.zypresse(s, 760, 372, .66, 19); });
 bauWest();
 // Kachel 19,1: Abbruch, dort schaut Orogas herein (kein Boden, kein Bauwerk)
 // Baeume und Ruinen an den Raendern (ausserhalb des Feldes)
@@ -243,6 +257,8 @@ schwade(s, [[-200, 180], [-80, 200], [20, 186]], 30, F.wolke, .35, 219);
 // warmes Licht aus Nordwest
 for (const [x, y, rx, ry, op] of [[-80, 40, 280, 180, .2], [60, 90, 160, 100, .14], [660, 26, 120, 50, .16]]) hauch(s, x, y, rx, ry, F.morgen, op, 8);
 
+// Einzelhindernisse der Ostterrasse (Stand vor dem Umbau der Westterrasse, unveraendert)
+for (const l of fs.readFileSync(new URL('./einzel-ost.svg', import.meta.url), 'utf8').split('\n')) if (l.startsWith('<')) s.add(l);
 export const SCENE = s.toString();
 export const ANZAHL = s.o.length;
 export { F };

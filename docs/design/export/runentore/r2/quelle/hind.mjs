@@ -9,15 +9,18 @@ export const GRUPPEN = {
   'Abgrund Spalte 6': col(6), 'Abgrund Spalte 14': col(14),
   'Abbruch am Eingangsgrat': [[0, 9], [1, 9], [2, 9], [3, 9], [0, 11], [1, 11], [2, 11], [3, 11], [5, 10]],
   // Westterrasse verkleinert (Mensch 25.12.)
-  'Abbruch Westkante': [[0, 0], [0, 1], [0, 2], [0, 3], [0, 4], [0, 5], [0, 6], [0, 7], [0, 8], [0, 12], [0, 13]],
-  'Abbruch am Riss': [[5, 4], [5, 5], [5, 6], [5, 7], [5, 8], [5, 9], [5, 11], [5, 12], [5, 13]],
+  // Westterrasse (Mensch 25.12.): gewachsene Kueste mit Buchten
+  'Buchten und Gestruepp im Westen': [[0, 0], [0, 3], [0, 4], [0, 7], [0, 8], [0, 12], [0, 13]],
+  'Bewuchs am Riss': [[5, 7], [5, 8], [5, 9], [5, 12], [5, 13]],
   'Hainstein (Kreisstein West)': [[2, 3], [3, 3], [2, 4], [3, 4]],
   'Quellbecken mit Saeule und Zypresse': [[4, 4], [2, 5], [3, 5], [4, 5]],
   'Gestuerzter Runenstein': [[2, 8], [3, 8], [3, 7]],
   'Alter Hainbaum und Zypresse': [[2, 7], [1, 8]],
   'Tor A hinein': [[5, 1], [5, 3]], 'Tor A heraus': [[8, 2], [8, 4]], 'Tor B hinein': [[12, 10], [12, 12]], 'Tor B heraus': [[15, 1], [15, 3]],
   'Grosser Stein (Sockel)': [[9, 2], [10, 2]],
-  'Kreisstein Ost': [[16, 4], [17, 4]],
+  'Kreisstein Ost': [[16, 4], [17, 4], [16, 5]],
+  'Olivenbaum der Ostterrasse': [[16, 7], [16, 8], [17, 8]],
+  'Einzelfelsen Ost': [[15, 4], [16, 9], [17, 3], [17, 7]],
   'Orogas-Grat': [[17, 0], [18, 0], [19, 0], [19, 1]],
 };
 export const BLOCK = new Set(Object.values(GRUPPEN).flat().map((t) => t.join(',')));
