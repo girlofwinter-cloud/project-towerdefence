@@ -89,6 +89,8 @@ body {
 /* C-Abnahme 1: Seitenzonen = scharfe gemalte Fortsetzung des Canvas (main.js setzt Bild und Lage, Canvas-Ausschnitt deckungsgleich) */
 #backdrop { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
 /* Bewegung in den Seitenzonen (Fahnen, Publikum, Rotor …): durchsichtig, deckungsgleich über #backdrop, unter dem Canvas */
+/* Wetter (weather-view.js): über Feld und Rand, unter der Bedienung */
+#weather { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
 #backdrop-motion { position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; }
 .stage { position: absolute; left: var(--cx); top: var(--cy); width: var(--cw); height: var(--ch); }
 canvas#game {

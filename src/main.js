@@ -20,6 +20,7 @@ import { mountEnemyBook } from './enemy-book.js';
 import { dueStory } from './story-talk.js'; // B-311d
 import { guideFor, guideTags } from './map-guide.js';
 import { mountGuide } from './map-guide-view.js';
+import { mountWeather } from './weather-view.js';
 import { mountDailyCard } from './daily-card.js';
 import { emptyDaily, todayString, recordQuestEvent } from './daily.js';
 import { mountStartScreen, mountCosmeticsMenu, setWorldView, endView, doneSvg, nightmareWinView, nightmareLoseView, loseRingSvg, mapSelectOptions, curseSelectOptions, mapSelectValue, parseMapSelectValue, confirmLeaveText, curseSlotsHtml } from './screens.js';
@@ -244,6 +245,8 @@ const GG_MARK = {
   ok: '<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13" fill="var(--message-info)" stroke="var(--ink)" stroke-width="3"/><path d="M9 16.5 L14 21 L23 11" fill="none" stroke="var(--cream)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   broken: '<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13" fill="var(--message-bad)" stroke="var(--ink)" stroke-width="3"/><path d="M11 11 L21 21 M21 11 L11 21" fill="none" stroke="var(--cream)" stroke-width="3.5" stroke-linecap="round"/></svg>',
 };
+
+const syncWeather = mountWeather(document.querySelector('.stage'));
 
 // ---------- Erklärkarte der Sonderregeln (map-guide.js) ----------
 let guidePaused = false;
@@ -1940,6 +1943,7 @@ function frame(now) {
   ctx.setTransform(view.sx, 0, 0, view.sy, 0, 0); // HiDPI: Canvas-Einheiten (VIEW_WIDTH x VIEW_HEIGHT) -> Geräte-px
   syncTutorial(dt); // B-329a
   syncGuide();
+  syncWeather(state, { hidden: !$('start-screen').hidden, reduced: ui.reducedMotion, compact: compactQuery.matches, t: now / 1000 });
   ui.towerHint = !TEST_MODE && !tutorialActive(tutorial) && towerHintVisible(progress, state, ui); // B-313; Testseite hat immer leeren Spielstand
   renderView(ctx, state, ui);
   drawBackdrop();
