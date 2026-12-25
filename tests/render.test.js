@@ -3435,3 +3435,21 @@ test('Orogas: stolpernde Gegner taumeln und tragen Sternchen', async () => {
   };
   assert.ok(count(0.9) > count(1.1), 'danach ohne Zeichen');
 });
+
+test('Bauplatz-Marken: nur auf Karten mit buildMarks, während der Welle nur beim Bauen', async () => {
+  const { render } = await import('../src/render.js');
+  const { MAPS } = await import('../src/config.js');
+  await import('../src/maps/index.js');
+  const tiles = (mapId, waveActive, ui = {}) => {
+    const s = createGame({ mapId });
+    s.waveActive = waveActive;
+    const m = mockCtx();
+    render(m.ctx, s, ui);
+    return m.counts.roundRect || 0;
+  };
+  const id = 'pruefung-der-fuenf';
+  const calm = tiles(id, false);
+  const wave = tiles(id, true);
+  assert.ok(MAPS[id].buildMarks && calm - wave > 100, 'zwischen den Wellen sind die freien Kacheln markiert');
+  assert.equal(tiles(id, true, { buildType: 'arrow' }), calm, 'beim Bauen auch während der Welle');
+});
