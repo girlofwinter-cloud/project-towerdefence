@@ -70,3 +70,9 @@ test('Akt III: Harpyie fliegt; die Testseite ruft Typen und Aussehen', () => {
   assert.equal(callEnemy(s, 'orakel').type, 'mage');
   assert.equal(callEnemy(s, 'harpy').look, undefined);
 });
+
+test('Zerberus speit in Abständen Feuer', async () => {
+  const { cerberusBreath } = await import('../src/render-akt3.js');
+  assert.ok(cerberusBreath({ id: 0 }, 0.45) > 0.9);
+  assert.equal(cerberusBreath({ id: 0 }, 1.5), 0);
+});

@@ -2334,3 +2334,6 @@ Nur Testserver, Hörprobe durch den Menschen offen.
 ### 2026-12-25 · akt3-karten-bau: eigene Horden für Runentore, Mondspiegel, Drei Tore
 - Heilpriesterin, Orakel-Priester, Irrlicht kommen dazu, Zerberus 420 Leben, Satyr entfernt (Mensch 25.12.); Werte ungespielt.
 - Tests geändert: drei-tore Looks (neue Priester), game-akt3 ohne Satyr.
+
+### 2026-12-25 · akt3-karten-bau: Zerberus größer, mit Feueratem
+- Zeichen-Maßstab 1,35; Feuer aus jedem verbliebenen Kopf, nur Optik.

@@ -143,6 +143,29 @@ export function drawHarpyShadow(ctx, f, time, still) {
   scaled(ctx, [f.w / 2, f.h], k, k, extraParts().shadow);
 }
 
+// Feueratem: Flammenzungen wandern vom Maul nach unten außen, werden größer und verblassen (Ursprung wie oben, Figur-px)
+export function cerberusBreath(e, time) {
+  const F = A.cerberus.fire, u = (((time + (e.id || 0) * 0.83) % F.period) + F.period) % F.period;
+  return u < F.length ? Math.sin((Math.PI * u) / F.length) : 0;
+}
+export function drawCerberusFire(ctx, e, time) {
+  const power = cerberusBreath(e, time);
+  if (!power) return;
+  const F = A.cerberus.fire;
+  ctx.save();
+  for (const [x, y, dir] of F.mouths[e.heads ?? 3] ?? []) {
+    for (let i = F.flames - 1; i >= 0; i--) {
+      const p = (time * 2.6 + i / F.flames) % 1, d = F.reach * power * p;
+      ctx.globalAlpha = power * (1 - p * 0.7);
+      ctx.fillStyle = F.colors[i % F.colors.length];
+      ctx.beginPath();
+      ctx.arc(x + Math.sin(dir) * d + Math.sin(time * 23 + i * 2.1) * 2 * p, y + Math.cos(dir) * d, F.radius * (0.35 + 0.65 * p), 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+  ctx.restore();
+}
+
 // Zustandswechsel als Effekt über der Figur (Figur-px): Staubwolke am verlorenen Kopf, Bruch der Ferse
 export function drawAkt3Change(ctx, e, fig, time) {
   const age = time - (e.stageAt ?? -Infinity);

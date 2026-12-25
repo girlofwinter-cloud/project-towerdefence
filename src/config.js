@@ -1879,6 +1879,7 @@ export const enemyType = (key) => ENEMY_LOOKS[key]?.type ?? key;
 export const mapText = (text, mapId) => (MAPS[mapId]?.words ?? []).reduce((t, [from, to]) => t.replaceAll(from, to), text);
 // Bewegung der Akt-III-Figuren (gegner-akt3-motion.json; Strecken Entwurfs-px, Zeiten s, Winkel Grad)
 export const AKT3_STYLE = {
+  size: { cerberus: 1.35 }, // Zeichen-Maßstab je Figur (nur Optik); Zerberus so groß wie Talos und Hydra
   gait: { // bob = Hub, step = ein Schritt, sway = Schwanken
     hoplit: { bob: 2, step: 0.6, sway: 3 }, zentaur: { bob: 4, step: 0.34, sway: 3 },
     golem: { bob: 3, step: 1.1, sway: 4 }, amazone: { bob: 2, step: 0.8, sway: 3 }, minotaur: { bob: 2.5, step: 0.8, sway: 3 },
@@ -1903,6 +1904,9 @@ export const AKT3_STYLE = {
   },
   cerberus: {
     nod: { y: 1.3, period: 1.4, offset: 0.35 }, tail: { angle: 6, pivot: [22.4, 58.1], period: 0.7 }, speedLines: { alpha: 0.35, x: -3.3, period: 0.3 },
+    // Feueratem (nur Optik, Mensch 25.12.): alle period s für length s aus jedem verbliebenen Kopf; mouths = [x, y, Richtung] in Figur-px
+    fire: { period: 2.8, length: 0.9, reach: 34, flames: 7, radius: 8, colors: ['#ff6a1f', '#ffa62b', '#ffe16a'],
+      mouths: { 3: [[43.5, 32, 0], [18, 46, -0.55], [69, 46, 0.55]], 2: [[43.5, 32, 0], [69, 46, 0.55]], 1: [[43.5, 32, 0]] } },
     puff: { size: 52.8, hold: 0.25, life: 0.6, from: 0.6, to: 1.35, rise: 9.2, jerk: 2.6, heads: { 2: [12.5, 33], 1: [61.4, 25.1] } },
   },
   charge: { bob: 3, step: 0.3, sway: 3, windup: 0.25, back: 6 },

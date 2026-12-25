@@ -6,7 +6,7 @@ import { stumblePose, drawStumbleStars } from './painted-orogas.js'; // B-399
 import { ENEMY_TYPES, ENEMY_STYLE, FIGURE_STYLE as S, TILE, ABILITIES, isBoss, NM_ENEMY_STYLE, NM_STYLE_OF_MAP, MASTER_FX, POISON_FX, AKT3_STYLE, CASTER_BOSSES } from './config.js';
 import { skinKey } from './skins.js';
 import { enemyFigure, drawScaleOf, shellStage, NECRO_VARIANT_P2 } from './figures.js';
-import { drawAkt3Boss, drawAkt3Change, drawHarpyShadow, drawShieldRing } from './render-akt3.js';
+import { drawAkt3Boss, drawAkt3Change, drawHarpyShadow, drawShieldRing, drawCerberusFire } from './render-akt3.js';
 import { drawNecroBack, drawNecroSkulls, drawNecroShield, necroGlowOverflow } from './render-necro.js';
 import { drawEliteRing, drawEliteBadge, drawEliteTrait, eliteBadgeSize, eliteGlyph } from './render-elite.js';
 import { drawElements } from './svg-figure.js';
@@ -271,7 +271,7 @@ export function drawEnemy(ctx, e, time, path, reduced = false, bossBar = false, 
   const style = nm && Object.hasOwn(NM_ENEMY_STYLE, nm) ? nm : null;
   const f = enemyFigure(fig, slowed, variant, style);
   const big = drawScaleOf(fig, f);
-  const k = U * big;
+  const k = U * big * (AKT3_STYLE.size[fig] ?? 1);
   const angle = facingFor(path, e.dist);
   const flip = digFlip(e, facingFlip(angle)); // B-213: Totengräber blickt beim Graben zum Hügel
   const up = riseProgress(e, time, reduced); // B-213: ausgegrabene Gegner steigen aus der Grube
@@ -363,6 +363,7 @@ export function drawEnemy(ctx, e, time, path, reduced = false, bossBar = false, 
     else paintFigure(ctx, f);
   }
   if (!still) drawAkt3Change(ctx, e, fig, time); // Akt III: Kopf verloren, Ferse geplatzt
+  if (!still && fig === 'cerberus') drawCerberusFire(ctx, e, time);
   if (f.shovel) { // B-213: Schaufel live, Erdklumpen beim Wurf
     drawShovel(ctx, f, diggerShovelAngle(e, s, still, reduced));
     if (!still) drawDigClod(ctx, e);
