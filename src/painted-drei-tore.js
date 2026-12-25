@@ -1,11 +1,11 @@
-// Drei Tore, eine Prophezeiung (Akt III; Bauvorlage docs/design/export/drei-tore/r2/ und r3/): Hundeköpfe mit mahlenden Kiefern,
+// Drei Tore, eine Prophezeiung (Akt III; Bauvorlage docs/design/export/drei-tore/r2/ und r4/): Hundeköpfe mit mahlenden Kiefern,
 // stiller Weg im Nebel, Rauch-Prophezeiung aus der Quelle und die Siegel über der gemalten Szene
 // (src/scenes/drei-tore-scene.js), dazu das Quellenvolk (Akteure, src/actors.js). Nur Zeichnen. Koordinaten intern in Rahmen-px; ctx steht beim Aufruf im Feld.
 import { FRAME_MARGIN } from './config.js';
 import { withAlpha } from './svg-figure.js';
 import { figureSet, shownIn, TWO_PI, lerp, clamp01, wrap, swing01 } from './figure-sprites.js';
 import { drawEnemyIcon } from './render-enemies.js';
-import { createActors } from './actors.js';
+import { createActors, marked, MARKED_FADE } from './actors.js';
 import dreiTore, { GATE, shownGates } from './maps/drei-tore.js';
 import { DREI_TORE_SCENE, DREI_TORE_FIGURES, DREI_TORE_POSITIONS as POS } from './scenes/drei-tore-scene.js';
 
@@ -31,7 +31,7 @@ export const MOTION = {
 const KEYS = ['links', 'oben', 'rechts'];
 const set = figureSet(DREI_TORE_FIGURES, MOTION.sprite);
 export const dreiToreFigures = set.figures;
-const folk = createActors(set, POS.leben);
+const folk = createActors(set, marked(POS.leben), { fade: MARKED_FADE });
 
 // Wie weit ist das Maul von Tor g zu (0..1)?
 export function jawState(ext, g, time, reduced = false) {

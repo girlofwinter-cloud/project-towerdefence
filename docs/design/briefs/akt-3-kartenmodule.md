@@ -45,4 +45,5 @@ export default { scene: ECHO_SCENE, above: (ctx, state, view) => {} };
 - `busy: state.waveActive` mitgeben: `hide`-Akteure blenden in 0,8 s aus und danach wieder ein. Ohne Angabe: Figuren und Tiere im Spielfeld ja, Rauch, Wasser, Stoff, Licht, Blüten und alles im Rand nein.
 - `art`: still, atmen, huepfen, wiegen, wehen, nicken, gehen, kreisen, treiben, steigen, flackern, fliessen, glitzern, ring, schlagen, flattern, wehtfort, aufflug(-flug), schwarm.
 - `pose(a, t)` (rein) liefert x, y, sx, sy, s, rot (Grad), al. `reduced`: Stand t = 0 ohne Flug/Schwarm; `compact`: nur jeder zweite fliessen/flattern/wehtfort.
+- `marked(list)` + `createActors(set, ..., { fade: MARKED_FADE })`: nur `hide: true` zieht sich zurück (1,2 s, Quellenvolk).
 - Bodenfiguren nur auf Hindernissen oder im Rand, nie auf Weg- oder freien Bauplatz-Kacheln (Test wie in `tests/drei-tore.test.js`).

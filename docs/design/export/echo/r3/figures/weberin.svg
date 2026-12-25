@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-160 -100 320 200" overflow="visible">
+<ellipse cx="2" cy="0" rx="16" ry="5.8" fill="#46346e" opacity="0.32"/>
+<path d="M3 1V-27M22 1V-27M1 -26H24M1 -2H24" fill="none" stroke="#2b1a10" stroke-width="4.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M3 1V-27M22 1V-27M1 -26H24M1 -2H24" fill="none" stroke="#a4672f" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M5 -24H20V-4H5Z" fill="#f6e8cd"/>
+<path d="M5 -13H20V-10H5Z" fill="#9c2c4c"/>
+<path d="M5 -9.5H20V-6.5H5Z" fill="#64dcd0"/>
+<path d="M5 -6H20V-3H5Z" fill="#cc5c32"/>
+<path d="M7 -24V-13" fill="none" stroke="#917868" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M10 -24V-13" fill="none" stroke="#917868" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M13 -24V-13" fill="none" stroke="#917868" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M16 -24V-13" fill="none" stroke="#917868" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M19 -24V-13" fill="none" stroke="#917868" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-5.699999999999999 0.525C-5.13 -7.549999999999999 -4.18 -11.35 0 -11.35C4.18 -11.35 5.13 -7.549999999999999 5.699999999999999 0.525Q0 2.425 -5.699999999999999 0.525Z" fill="#23899a" stroke="#2b1a10" stroke-width="1.8" stroke-linejoin="round"/>
+<path d="M1.3299999999999998 -10.399999999999999C4.18 -8.5 4.75 -3.75 4.9399999999999995 -0.04499999999999993L1.9 0.525Z" fill="#46346e" opacity="0.28"/>
+<path d="M-3.9899999999999998 -9.83L4.18 -4.699999999999999" fill="none" stroke="#9c2c4c" stroke-width="2.28" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M1.9 -7.549999999999999L8.549999999999999 -6.6" fill="none" stroke="#2b1a10" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M1.9 -7.549999999999999L8.17 -6.6" fill="none" stroke="#e8b084" stroke-width="1.71" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="0" cy="-13.6" r="3.8" fill="#e8b084" stroke="#2b1a10" stroke-width="1.6" stroke-linejoin="round"/>
+<path d="M-3.8 -14.629999999999999Q0 -18.38 3.8 -14.629999999999999Q0 -16.099999999999998 -3.8 -14.629999999999999Z" fill="#4a2a20"/>
+<ellipse cx="0" cy="-15.9" rx="8.2" ry="2.9" fill="#e8844a" stroke="#2b1a10" stroke-width="1.6" stroke-linejoin="round"/>
+<path d="M-3.9899999999999998 -16.51C-3.8 -22.56 3.8 -22.56 3.9899999999999998 -16.51Z" fill="#cc5c32" stroke="#2b1a10" stroke-width="1.6" stroke-linejoin="round"/>
+<path d="M-3.7049999999999996 -17.43Q0 -15.71 3.7049999999999996 -17.43" fill="none" stroke="#64dcd0" stroke-width="1.615" stroke-linejoin="round" stroke-linecap="round"/>
+</svg>

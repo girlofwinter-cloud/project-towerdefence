@@ -1,10 +1,11 @@
-// Der Mondspiegel (Akt III, B-399; Bauvorlage docs/design/export/mondspiegel/r2/): Zuschauer, Mondstrahl, Lichtwelle über
+// Der Mondspiegel (Akt III, B-399; Bauvorlage docs/design/export/mondspiegel/r2/ und r3/): Zuschauer, Mondstrahl, Lichtwelle über
 // die Ränge, Story-Bilder im Spiegel und Stimmung über der gemalten Szene. Nur Zeichnen, der Spielstand wird nur gelesen.
 // Koordinaten: Rahmen-px; ctx steht beim Aufruf im Feld (0,0 = Feldecke). Zeiten und Deckkraft aus motion.json.
 import { FRAME_MARGIN, TILE } from './config.js';
 import { buildPath, pointAt } from './path.js';
 import { withAlpha, drawElements } from './svg-figure.js';
 import { figureSet, shownIn, TWO_PI, lerp, clamp01, wrap, swing01, track } from './figure-sprites.js';
+import { createActors, marked, MARKED_FADE } from './actors.js';
 import mirrorMap, { MIRROR, WATCHERS, beamPolar, beamAge, inCone, inBeam, watcherAt } from './maps/mondspiegel.js';
 import { MONDSPIEGEL_SCENE, MONDSPIEGEL_FIGURES, MONDSPIEGEL_POSITIONS as POS } from './scenes/mondspiegel-scene.js';
 
@@ -44,6 +45,7 @@ export const HINT = ['Nur im Mondlicht treffen Eure Türme voll. Steinfigur anti
 
 const set = figureSet(MONDSPIEGEL_FIGURES, M.sprite);
 export const mondspiegelFigures = set.figures;
+const folk = createActors(set, marked(POS.leben), { fade: MARKED_FADE }); // das Quellenvolk bei Fackeln
 const ease = (p) => (p < 0.5 ? 4 * p * p * p : 1 - (-2 * p + 2) ** 3 / 2);
 
 // Wo steht der Strahl? age = s seit dem Schwenk (Infinity ohne), arrived = s seit der Ankunft (negativ: schwenkt noch)
@@ -92,14 +94,14 @@ export function litPath(i) {
 }
 
 // Teile: ['fig', name, x, y, o], ['dot', x, y, r, Farbe, alpha], ['beam', view, alpha], ['oval', x, y, rx, ry, Farbe, alpha, Linie],
-// ['load', Anteil], ['zone', Zuschauer, alpha, Vorschau], ['pill', x, y, Text, alpha], ['sign', Zeilen]
+// ['load', Anteil], ['zone', Zuschauer, alpha, Vorschau], ['pill', x, y, Text, alpha], ['sign', Zeilen], ['folk', t, Optionen]
 function collect() {
   const out = [];
   return { out, fig: (name, x, y, o = {}) => out.push(['fig', name, x, y, o]) };
 }
 
 // Unter Türmen und Gegnern: Lichtwelle, Zuschauer, Strahl, Sternflamme, Dinge am Boden
-export function mirrorBelow(view, t, { reduced = false, compact = false, veiled = [], aim = -1, rule = HINT } = {}) {
+export function mirrorBelow(view, t, { reduced = false, compact = false, veiled = [], aim = -1, rule = HINT, busy = false } = {}) {
   const { out, fig } = collect();
   const tt = reduced ? 0 : t;
   const { ziel, arrived, swinging, charge } = view;
@@ -147,6 +149,8 @@ export function mirrorBelow(view, t, { reduced = false, compact = false, veiled 
     const a = (TWO_PI * (tt + i * 0.9)) / M.moth;
     fig('motte', x + (reduced ? 0 : 18 * Math.cos(a)), y + (reduced ? 0 : 9 * Math.sin(a)));
   });
+
+  out.push(['folk', t, { air: false, reduced, compact, busy }]); // unter Strahl, Lichtfleck und Schildern
 
   // Strahl: weich, keine Randlinien
   const alpha = (swinging ? M.swing.alpha : 1) * (0.94 + 0.06 * Math.sin((tt * TWO_PI) / M.beam.breathe));
@@ -197,7 +201,7 @@ export function mirrorBelow(view, t, { reduced = false, compact = false, veiled 
 }
 
 // Über allem: Himmel (Mond, Sterne, Funkeln, Glitzerbahnen, Schnuppe, Nebel), Schein an Gegnern, Bild im Spiegel, Ladering
-export function mirrorAbove(view, t, { reduced = false, compact = false, flashes = [] } = {}) {
+export function mirrorAbove(view, t, { reduced = false, compact = false, flashes = [], busy = false } = {}) {
   const { out, fig } = collect();
   const tt = reduced ? 0 : t;
   // Aufblitzen: der Schleier fällt (u = 0..1)
@@ -236,6 +240,8 @@ export function mirrorAbove(view, t, { reduced = false, compact = false, flashes
       if (u < 1) fig('schnuppe', x + C.way[0] * u, y + C.way[1] * u, { alpha: track(u, [[0, 0], [0.2, 1], [1, 0]]) });
     });
   }
+
+  out.push(['folk', t, { air: true, reduced, compact, busy }]); // Glühwürmchen, Himmelslampen, Vögel
 
   const V = M.vision, seen = view.arrived;
   if (seen >= 0 && seen < V.total) {
@@ -282,6 +288,8 @@ function draw(ctx, part, shown) {
     ctx.globalAlpha *= o.alpha;
     drawElements(ctx, set.figures()[name].els);
     ctx.restore();
+  } else if (kind === 'folk') {
+    folk.draw(ctx, part[1], part[2], shown);
   } else if (kind === 'dot' || kind === 'oval') {
     const [, x, y, rx] = part;
     const [ry, color, alpha, line] = kind === 'dot' ? [rx, part[4], part[5]] : part.slice(4);
@@ -401,6 +409,7 @@ export function sceneState(state, ui) {
     flashes,
     aim: ui?.hover ? watcherAt(ui.hover.col, ui.hover.row) : -1,
     rule: state.wave === 0 ? RULE : HINT,
+    busy: !!state.waveActive,
   };
 }
 const parts = (build, state, view) => build(mirrorView(state, view.reduced), view.t, { ...view, ...sceneState(state, view.ui) });
@@ -411,7 +420,10 @@ export default {
   // Aussehen verschleierter Gegner (render-enemies.js), im Licht null
   veil: (state, e) => (state.ext && !inBeam(state, e) ? VEIL_LOOK : null),
   // Vorschaubild: Strahl in Ruhe
-  still: (ctx) => paint(ctx, mirrorBelow(mirrorView({ time: 0, ext: { ziel: MIRROR.first, von: MIRROR.first, at: null } }, true), 0, { reduced: true })),
+  still: (ctx) => paint(ctx, [
+    ...mirrorBelow(mirrorView({ time: 0, ext: { ziel: MIRROR.first, von: MIRROR.first, at: null } }, true), 0, { reduced: true }),
+    ['folk', 0, { air: true, reduced: true }],
+  ]),
   below: (ctx, state, view) => state.ext && paint(ctx, parts(mirrorBelow, state, view)),
   above: (ctx, state, view) => state.ext && paint(ctx, parts(mirrorAbove, state, view)),
   // Rand breiter Fenster: Lichtwelle, Nebel, Funkeln
