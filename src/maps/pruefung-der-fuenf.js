@@ -146,6 +146,7 @@ const map = {
   flagTiles: [],
   world: 'alte-welt',
   noNightmare: true,
+  buildMarks: true, // Götterkreise sehen wie gesperrte Fläche aus: freie Kacheln markieren
   // Horde, Gegnerbild und Kopfgeld wie bei den Nachbarkarten des Akts
   ...Object.fromEntries(['typeHp', 'refillEnemies', 'excludeEnemies', 'bossSwap', 'looks', 'words'].map((k) => [k, MAPS.caravan[k]])),
   horde: MAPS.windkreis.horde,
