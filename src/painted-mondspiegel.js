@@ -1,10 +1,11 @@
 // Der Mondspiegel (Akt III, B-399; Bauvorlage docs/design/export/mondspiegel/r2/): Zuschauer, Mondstrahl, Lichtwelle über
 // die Ränge, Story-Bilder im Spiegel und Stimmung über der gemalten Szene. Nur Zeichnen, der Spielstand wird nur gelesen.
 // Koordinaten: Rahmen-px; ctx steht beim Aufruf im Feld (0,0 = Feldecke). Zeiten und Deckkraft aus motion.json.
-import { FRAME_MARGIN } from './config.js';
+import { FRAME_MARGIN, TILE } from './config.js';
+import { buildPath, pointAt } from './path.js';
 import { withAlpha, drawElements } from './svg-figure.js';
 import { figureSet, shownIn, TWO_PI, lerp, clamp01, wrap, swing01, track } from './figure-sprites.js';
-import { MIRROR, WATCHERS, beamPolar, beamAge, inBeam } from './maps/mondspiegel.js';
+import mirrorMap, { MIRROR, WATCHERS, beamPolar, beamAge, inCone, inBeam, watcherAt } from './maps/mondspiegel.js';
 import { MONDSPIEGEL_SCENE, MONDSPIEGEL_FIGURES, MONDSPIEGEL_POSITIONS as POS } from './scenes/mondspiegel-scene.js';
 
 export const MOTION = {
@@ -23,7 +24,12 @@ export const MOTION = {
   flare: { duration: 1.4 },
   vision: { in: 0.7, total: 4.5, out: 1.2, period: 2.6 },
   load: { radius: 33, width: 4.5, color: '#ffe6a6', track: '#1c3a52', trackWidth: 6 },
-  hit: { rx: 16, ry: 6, foot: 12, color: '#e6fff6', width: 2.2, glow: 0.18 },
+  // Lichtfleck: Kante, Füllung und beleuchtete Wegstücke; preview = Vorschau unter Maus oder Tastatur
+  zone: { fill: '#fff6c8', fillAlpha: 0.16, edge: '#fff3b0', edgeWidth: 3, ink: '#2b1a10', inkWidth: 6, path: 30, pathAlpha: 0.42, dash: [10, 8] },
+  // Schleier (Farbe und Deckkraft der Figur), Dunst dahinter, Aufblitzen beim Eintritt ins Licht
+  veil: { tint: '#2a1a5c', mix: 0.82, alpha: 0.78, smoke: '#8f74e6', smokeAlpha: 0.4, rim: '#d9ccff', flash: 0.4, flashColor: '#fffbe0' },
+  pill: { w: 84, h: 26, dy: -12, font: 17, text: 'Antippen' },
+  sign: { y: 582, w: 640, font: 18, line: 22, back: '#111f34', edge: '#ffe6a6', ink: '#fff6e0' },
   ring: { period: 2.2, scale: [0.92, 1.06] },
   star: 3.2, glint: 2.6, moon: 5, flame: 0.7, steam: { period: 4.5, lift: 26 }, ripple: 2.8, fog: { period: 16, way: 44 },
   moth: 3.4, smoke: { period: 4, lift: 54 }, comet: { every: 11, duration: 0.9, way: [150, 58] }, navel: 3.6,
@@ -32,6 +38,9 @@ export const MOTION = {
 const M = MOTION;
 // Glitzerbahnen vom Sternbild zu den Zuschauern [Stern, Stützpunkt, Ende]
 const TRAILS = [[[118, 62], [66, 200], [78, 370]], [[232, 24], [206, 48], [176, 66]], [[392, 38], [428, 80], [448, 122]], [[604, 20], [690, 36], [726, 62]], [[748, 46], [872, 180], [818, 372]]];
+
+export const RULE = ['Gegner im Schatten sind verschleiert: Nur im Mondlicht treffen Eure Türme voll.', 'Tippt eine Steinfigur an, um den Strahl zu lenken.'];
+export const HINT = ['Nur im Mondlicht treffen Eure Türme voll. Steinfigur antippen lenkt den Strahl.'];
 
 const set = figureSet(MONDSPIEGEL_FIGURES, M.sprite);
 export const mondspiegelFigures = set.figures;
@@ -55,15 +64,42 @@ export function mirrorView(state, reduced = false) {
   };
 }
 
+// Beleuchtete Fläche auf Zuschauer i (Rahmen-px), genau wie inCone: [x, y] ringsum
+export function zoneOf(i) {
+  const { angle, length } = beamPolar(i);
+  const [ox, oy] = MIRROR.origin;
+  const ux = Math.cos(angle), uy = Math.sin(angle);
+  const far = length + MIRROR.past;
+  const half = (d) => MIRROR.start + ((WATCHERS[i].end - MIRROR.start) * d) / length + MIRROR.margin;
+  const pt = (d, w) => [ox + ux * d - uy * w, oy + uy * d + ux * w];
+  return [pt(MIRROR.near, half(MIRROR.near)), pt(far, half(far)), pt(far, -half(far)), pt(MIRROR.near, -half(MIRROR.near))];
+}
+
+// Wegstücke im Licht von Zuschauer i (Rahmen-px), einmal berechnet
+const stretches = [];
+export function litPath(i) {
+  if (stretches[i]) return stretches[i];
+  const path = buildPath(mirrorMap.map.waypoints, TILE);
+  const out = [];
+  let run = null;
+  for (let d = 0; d <= path.length; d += 4) {
+    const p = pointAt(path, d);
+    if (!inCone(i, p.x, p.y)) { run = null; continue; }
+    if (!run) out.push((run = []));
+    run.push([p.x + FRAME_MARGIN, p.y + FRAME_MARGIN]);
+  }
+  return (stretches[i] = out);
+}
+
 // Teile: ['fig', name, x, y, o], ['dot', x, y, r, Farbe, alpha], ['beam', view, alpha], ['oval', x, y, rx, ry, Farbe, alpha, Linie],
-// ['load', Anteil]
+// ['load', Anteil], ['zone', Zuschauer, alpha, Vorschau], ['pill', x, y, Text, alpha], ['sign', Zeilen]
 function collect() {
   const out = [];
   return { out, fig: (name, x, y, o = {}) => out.push(['fig', name, x, y, o]) };
 }
 
 // Unter Türmen und Gegnern: Lichtwelle, Zuschauer, Strahl, Sternflamme, Dinge am Boden
-export function mirrorBelow(view, t, { reduced = false, compact = false, enemies = [] } = {}) {
+export function mirrorBelow(view, t, { reduced = false, compact = false, veiled = [], aim = -1, rule = HINT } = {}) {
   const { out, fig } = collect();
   const tt = reduced ? 0 : t;
   const { ziel, arrived, swinging, charge } = view;
@@ -131,6 +167,10 @@ export function mirrorBelow(view, t, { reduced = false, compact = false, enemies
     out.push(['dot', ox + ux * along - uy * side, oy + uy * along + ux * side, lerp(P.r[0], P.r[1], (i * 0.271) % 1), M.beam.dust, shine]);
   }
 
+  // Lichtfleck mit Kante (ab Wirkung), dazu die Vorschau des angezielten Zuschauers
+  if (!swinging || arrived >= -MIRROR.swing * (1 - MIRROR.actsFrom)) out.push(['zone', ziel, 1, false]);
+  if (aim >= 0 && aim !== ziel) out.push(['zone', aim, 0.85, true]);
+
   // Stern über dem Zuschauer flammt auf, Licht steigt an ihm hoch
   if (arrived >= 0) {
     const fl = arrived / M.flare.duration;
@@ -144,18 +184,27 @@ export function mirrorBelow(view, t, { reduced = false, compact = false, enemies
     }
   }
 
-  // Ring unter Gegnern im Strahl (enemies = Positionen in Spiel-px)
-  const H = M.hit;
-  for (const e of enemies) out.push(['oval', e.x + FRAME_MARGIN, e.y + FRAME_MARGIN + H.foot, H.rx, H.ry, H.color, 1, H.width]);
+  // Dunst hinter verschleierten Gegnern (veiled = Positionen in Spiel-px)
+  const S = M.veil;
+  veiled.forEach((e, i) => {
+    const x = e.x + FRAME_MARGIN, y = e.y + FRAME_MARGIN - 6;
+    const wob = reduced ? 0 : Math.sin(tt * 3 + i);
+    out.push(['oval', x, y, 17 + wob, 21 - wob, S.smoke, S.smokeAlpha]);
+    out.push(['oval', x, y, 17 + wob, 21 - wob, S.rim, 0.55, 1.4]);
+  });
+  out.push(['sign', rule]);
   return out;
 }
 
 // Über allem: Himmel (Mond, Sterne, Funkeln, Glitzerbahnen, Schnuppe, Nebel), Schein an Gegnern, Bild im Spiegel, Ladering
-export function mirrorAbove(view, t, { reduced = false, compact = false, enemies = [] } = {}) {
+export function mirrorAbove(view, t, { reduced = false, compact = false, flashes = [] } = {}) {
   const { out, fig } = collect();
   const tt = reduced ? 0 : t;
-  const H = M.hit;
-  for (const e of enemies) out.push(['oval', e.x + FRAME_MARGIN, e.y + FRAME_MARGIN - 4, 11, 16, H.color, H.glow]);
+  // Aufblitzen: der Schleier fällt (u = 0..1)
+  for (const { x, y, u } of flashes) {
+    out.push(['oval', x + FRAME_MARGIN, y + FRAME_MARGIN - 6, 10 + 18 * u, 12 + 20 * u, M.veil.flashColor, 1 - u, 3]);
+    if (u < 0.5) out.push(['oval', x + FRAME_MARGIN, y + FRAME_MARGIN - 6, 12, 16, M.veil.flashColor, 0.7 * (1 - 2 * u)]);
+  }
 
   const moon = reduced ? 1 : swing01(tt, M.moon);
   fig('mondschein', POS.mond[0], POS.mond[1], { s: lerp(0.92, 1.08, moon), alpha: lerp(0.7, 1, moon) });
@@ -194,6 +243,13 @@ export function mirrorAbove(view, t, { reduced = false, compact = false, enemies
     fig(`bild-${view.ziel + 1}`, POS.vision[0], POS.vision[1], { s, alpha: clamp01(Math.min(reduced ? 1 : seen / V.in, (V.total - seen) / V.out)) });
   }
   if (!view.swinging && view.charge < 1) out.push(['load', view.charge]);
+  // Aufforderung an den antippbaren Zuschauern, solange der Spiegel geladen ist
+  if (view.charge >= 1) {
+    const k = reduced ? 1 : swing01(tt, M.ring.period);
+    WATCHERS.forEach(({ foot: [x, y] }, i) => {
+      if (i !== view.ziel) out.push(['pill', x, y + M.pill.dy - 4 * k, M.pill.text, 1]);
+    });
+  }
   return out;
 }
 
@@ -242,6 +298,19 @@ function draw(ctx, part, shown) {
     }
   } else if (kind === 'beam') {
     if (shown === ALL) drawBeam(ctx, part[1], part[2]); // der Strahl bleibt im Feld
+  } else if (kind === 'zone') {
+    if (shown === ALL) drawZone(ctx, part[1], part[2], part[3]);
+  } else if (kind === 'pill') {
+    const [, x, y, text] = part, P = M.pill;
+    if (!shown(x, P.w / 2)) return;
+    plate(ctx, x, y, P.w, P.h);
+    label(ctx, text, x, y, P.font);
+  } else if (kind === 'sign') {
+    const lines = part[1], S = M.sign, h = lines.length * S.line + 10;
+    if (shown !== ALL) return;
+    const y = S.y + (S.line * 2 + 10 - h) / 2;
+    plate(ctx, 450, y, S.w, h);
+    lines.forEach((text, i) => label(ctx, text, 450, y + (i - (lines.length - 1) / 2) * S.line, S.font));
   } else {
     const L = M.load, [x, y] = POS.spiegel;
     if (!shown(x, L.radius + L.width)) return;
@@ -255,6 +324,62 @@ function draw(ctx, part, shown) {
   }
 }
 
+function trace(ctx, points, close) {
+  ctx.beginPath();
+  points.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+  if (close) ctx.closePath();
+}
+function drawZone(ctx, i, alpha, preview) {
+  const Z = M.zone;
+  ctx.save();
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  if (preview) ctx.setLineDash(Z.dash);
+  const area = zoneOf(i);
+  trace(ctx, area, true);
+  if (!preview) {
+    ctx.fillStyle = withAlpha(Z.fill, Z.fillAlpha * alpha);
+    ctx.fill();
+  }
+  for (const stretch of litPath(i)) {
+    trace(ctx, stretch);
+    ctx.strokeStyle = withAlpha(Z.fill, Z.pathAlpha * alpha * (preview ? 0.7 : 1));
+    ctx.lineWidth = Z.path;
+    ctx.stroke();
+  }
+  trace(ctx, area, true);
+  ctx.strokeStyle = withAlpha(Z.ink, 0.55 * alpha);
+  ctx.lineWidth = Z.inkWidth;
+  ctx.stroke();
+  ctx.strokeStyle = withAlpha(Z.edge, alpha);
+  ctx.lineWidth = Z.edgeWidth;
+  ctx.stroke();
+  ctx.restore();
+}
+// dunkles Schild mit hellem Rand und Schrift
+function plate(ctx, x, y, w, h) {
+  const S = M.sign, r = h / 2;
+  ctx.beginPath();
+  ctx.moveTo(x - w / 2 + r, y - r);
+  ctx.lineTo(x + w / 2 - r, y - r);
+  ctx.arc(x + w / 2 - r, y, r, -Math.PI / 2, Math.PI / 2);
+  ctx.lineTo(x - w / 2 + r, y + r);
+  ctx.arc(x - w / 2 + r, y, r, Math.PI / 2, 1.5 * Math.PI);
+  ctx.closePath();
+  ctx.fillStyle = withAlpha(S.back, 0.92);
+  ctx.fill();
+  ctx.strokeStyle = S.edge;
+  ctx.lineWidth = 2;
+  ctx.stroke();
+}
+function label(ctx, text, x, y, size) {
+  ctx.font = `${size}px "Lilita One", "Trebuchet MS", sans-serif`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = M.sign.ink;
+  ctx.fillText(text, x, y + 1);
+}
+
 const ALL = shownIn(false);
 function paint(ctx, parts, side = false) {
   set.setResolution(ctx);
@@ -265,11 +390,26 @@ function paint(ctx, parts, side = false) {
   ctx.restore();
 }
 
-const lit = (state) => (state.enemies ?? []).filter((e) => inBeam(state, e));
-const parts = (build, state, view) => build(mirrorView(state, view.reduced), view.t, { ...view, enemies: lit(state) });
+// Was der Spielstand fürs Zeichnen hergibt: verschleierte Gegner, frisch enthüllte, angezielter Zuschauer, Text
+export function sceneState(state, ui) {
+  const enemies = (state.enemies ?? []).filter((e) => !e.hidden);
+  const flashes = enemies
+    .filter((e) => e.unveiledAt !== undefined && state.time - e.unveiledAt < M.veil.flash && inBeam(state, e))
+    .map((e) => ({ x: e.x, y: e.y, u: (state.time - e.unveiledAt) / M.veil.flash }));
+  return {
+    veiled: enemies.filter((e) => !inBeam(state, e)),
+    flashes,
+    aim: ui?.hover ? watcherAt(ui.hover.col, ui.hover.row) : -1,
+    rule: state.wave === 0 ? RULE : HINT,
+  };
+}
+const parts = (build, state, view) => build(mirrorView(state, view.reduced), view.t, { ...view, ...sceneState(state, view.ui) });
+const VEIL_LOOK = { tint: M.veil.tint, mix: M.veil.mix, alpha: M.veil.alpha };
 
 export default {
   scene: MONDSPIEGEL_SCENE,
+  // Aussehen verschleierter Gegner (render-enemies.js), im Licht null
+  veil: (state, e) => (state.ext && !inBeam(state, e) ? VEIL_LOOK : null),
   // Vorschaubild: Strahl in Ruhe
   still: (ctx) => paint(ctx, mirrorBelow(mirrorView({ time: 0, ext: { ziel: MIRROR.first, von: MIRROR.first, at: null } }, true), 0, { reduced: true })),
   below: (ctx, state, view) => state.ext && paint(ctx, parts(mirrorBelow, state, view)),

@@ -994,7 +994,7 @@ function drawFigures(ctx, state, ui) {
       }
       if (ui.pennant) drawPennant(ctx, o, displayLevel(state, o), ui.pennant, state.time, !!ui.reducedMotion); // B-366b: Zierwimpel
     }
-    else drawEnemy(ctx, o, state.time, enemyPath(state, o), !!ui.reducedMotion, !!ui.bossBarShown, nm); // B-180: Leiste im HUD
+    else drawEnemy(ctx, o, state.time, enemyPath(state, o), !!ui.reducedMotion, !!ui.bossBarShown, nm, artOf(state.mapId)?.veil?.(state, o)); // B-180: Leiste im HUD
   }
   setHalo(null);
   figures.length = 0;

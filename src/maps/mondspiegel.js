@@ -1,6 +1,6 @@
 // Der Mondspiegel (Akt III, B-399; Bauvorlage docs/design/export/mondspiegel/r2/): Logik, Daten und Zahlen. Ohne DOM.
-// Ein Mondstrahl aus der Quelle steht dauerhaft auf einem von fünf steinernen Zuschauern. Antippen schwenkt ihn; wer
-// im Strahl läuft, ist langsamer und verletzlicher. Alle Zahlen ungetestet (Spieltest des Menschen).
+// Ein Mondstrahl aus der Quelle steht dauerhaft auf einem von fünf steinernen Zuschauern. Antippen schwenkt ihn. Die
+// Gegner sind verschleiert und nehmen nur im Strahl vollen Schaden (dort auch etwas langsamer). Zahlen ungetestet.
 // Koordinaten: Rahmen-px (Feld ab FRAME_MARGIN), Spiel-px = Rahmen-px minus FRAME_MARGIN.
 import { MAPS, TILE, FRAME_MARGIN } from '../config.js';
 
@@ -14,12 +14,13 @@ export const MIRROR = {
   past: 20,       // so weit reicht der Strahl über sein Ziel hinaus
   first: 1,       // Zuschauer, auf dem der Strahl zu Beginn steht (Index)
   origin: [450, 462],
+  veil: 0.55,     // Schaden-Faktor außerhalb des Strahls (Schleier); im Strahl 1
+  slow: 0.85,     // Tempo-Faktor im Strahl
 };
 // Zuschauer von links nach rechts: foot = Fußpunkt, tiles = gesperrte Kacheln [col, row, cols, rows] (zugleich Tippfläche),
-// end = halbe Breite am Ziel, slow = Tempo-Faktor, damage = Schaden-Faktor, name = Bild im Spiegel.
-// Der 1. und 3. Strahl kreuzen den Weg nur kurz: dafür breiter und stärker.
-const PLAIN = { end: 40, slow: 0.7, damage: 1.3 };
-const BRIGHT = { end: 70, slow: 0.5, damage: 1.6 };
+// end = halbe Breite am Ziel, name = Bild im Spiegel. Der 1. und 3. Strahl kreuzen den Weg nur kurz: dafür breiter.
+const PLAIN = { end: 40 };
+const BRIGHT = { end: 70 };
 export const WATCHERS = [
   { foot: [90, 490], tiles: [0, 8, 2, 3], name: 'Sechs am Tisch', ...BRIGHT },
   { foot: [170, 170], tiles: [2, 0, 2, 3], name: 'Das Tor, das zugeht', ...PLAIN },
@@ -93,6 +94,14 @@ const map = {
 export default {
   map,
   create: () => ({ ziel: MIRROR.first, von: MIRROR.first, at: null }), // at = Spielzeit des letzten Schwenks
+  // merkt je Gegner, wann der Schleier fiel (e.unveiledAt, nur fürs Aufblitzen)
+  update(state) {
+    for (const e of state.enemies) {
+      const lit = inBeam(state, e);
+      if (lit && !e.lit) e.unveiledAt = state.time;
+      e.lit = lit;
+    }
+  },
   hit: (state, p) => watcherAt(p.col, p.row) >= 0,
   tap(state, p) {
     const i = watcherAt(p.col, p.row);
@@ -102,10 +111,10 @@ export default {
     Object.assign(state.ext, { von: state.ext.ziel, ziel: i, at: state.time });
     return { ok: true };
   },
-  speed: (state, e) => (inBeam(state, e) ? WATCHERS[state.ext.ziel].slow : 1),
-  damageFactor: (state, e) => (inBeam(state, e) ? WATCHERS[state.ext.ziel].damage : 1),
+  speed: (state, e) => (inBeam(state, e) ? MIRROR.slow : 1),
+  damageFactor: (state, e) => (inBeam(state, e) ? 1 : MIRROR.veil),
   notice(state) {
-    if (state.ext.at === null) return 'Tippt einen steinernen Zuschauer an: Der Mondstrahl schwenkt';
+    if (state.ext.at === null) return 'Nur im Mondlicht treffen Eure Türme voll. Tippt eine Steinfigur an!';
     return beamAge(state) < MIRROR.swing ? 'Der Mondstrahl schwenkt ...' : `Selandra zeigt: ${WATCHERS[state.ext.ziel].name}`;
   },
 };
