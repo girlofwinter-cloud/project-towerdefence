@@ -1837,7 +1837,7 @@ export const OROGAS_SCENE = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-3
 <path d="M649.8 479.2Q650.3 452.5 676.6 447.3" fill="none" stroke="#fffaf0" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M669.9 479.4C669.3 473.1 673.9 467.6 680.2 467C686.5 466.5 692 471.1 692.6 477.4C693.1 483.7 688.5 489.2 682.2 489.8C675.9 490.3 670.4 485.7 669.9 479.4Z" fill="#50777a" stroke="#2b1a10" stroke-width="2.3" stroke-linejoin="round"/>
 <path d="M672.7 479.1C672.3 474.4 675.8 470.3 680.5 469.9C685.2 469.5 689.3 472.9 689.7 477.7C690.1 482.4 686.7 486.5 682 486.9C677.3 487.3 673.1 483.8 672.7 479.1Z" fill="none" stroke="#f2c14e" stroke-width="1.9" stroke-linejoin="round"/>
-<path d="M677.5 475.3L684.9 481.5M684.3 474.7L678.1 482.1M680.7 472.7L681.7 484.1" fill="none" stroke="#fff6a1" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M681.2 470.6L683.3 475.8L689 478.4L683.3 481L681.2 486.2L679.1 481L673.4 478.4L679.1 475.8Z" fill="#fff0b0" stroke="#b98526" stroke-width="1" stroke-linejoin="round"/>
 <path d="M644.8 563.6L731.9 556L736.2 572.8L643.4 580.9Z" fill="#f6e8cd" stroke="#2b1a10" stroke-width="2.8" stroke-linejoin="round"/>
 <path d="M647.2 580.5L732.4 573.1L734.1 592L648.9 599.5Z" fill="#c7ad88" stroke="#2b1a10" stroke-width="2.7" stroke-linejoin="round"/>
 <path d="M648.9 567L728.4 560.1" fill="none" stroke="#fffaf0" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/>
