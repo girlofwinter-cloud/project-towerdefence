@@ -43,6 +43,9 @@ export const SPEAKERS = {
   brontar: { name: 'Brontar', figures: { ernst: 'assets/sprecher/brontar-ernst.webp' } },
   chionea: { name: 'Chionea', figures: { ruhig: 'assets/sprecher/chionea-ruhig.webp' } },
   anemor: { name: 'Anemor', figures: { froh: 'assets/sprecher/anemor-froh.webp' } },
+  selandra: { name: 'Selandra', figures: { ruhig: 'assets/sprecher/selandra-ruhig.webp' } },
+  orogas: { name: 'Orogas', figures: { gemuetlich: 'assets/sprecher/orogas-gemuetlich.webp' } },
+  volk: { name: 'Ione', figures: { froh: 'assets/sprecher/volk-froh.svg' } }, // spricht für die drei Völker
   laterne: { name: 'Alvas Laterne', figures: { verlassen: 'assets/sprecher/alva-laterne.svg' } }, // B-332: spricht in Akt II mit Alvas Stimme
   bauer: { name: 'Bauer', figures: figures('sprecher/bauer', ['froh']) },
   zwergenmeister: { name: 'Zwergenmeister', figures: figures('sprecher/zwergenmeister', ['herzlich']) },
@@ -90,46 +93,52 @@ export const WORLD_STORY = {
     voices: { after: { speaker: 'bauer' } },
   },
   // Akt III: je Zeitpunkt eine Liste von Tafeln, wörtlich aus docs/design/briefs/akt-3-story.md.
-  // Orakel und Götterberg (samt Götterlicht) kommen mit ihren Karten.
   caravan: {
     before: [
-      { speaker: 'hermion', mood: 'froh', text: 'Willkommen in der Alten Welt, ich bin Hermion, Bote der Götter. Fünf von ihnen wollen dich prüfen. Warum gerade jetzt, das … darf ich nicht sagen.' },
-      { speaker: 'pyrrheus', mood: 'froh', text: 'Genug geschwatzt! Ich schicke meine Stiere und den Zyklopen. Und falls das nicht reicht, kennt Medusa noch ein paar ganz stille Spiele.' },
+      { speaker: 'hermion', mood: 'froh', text: 'Willkommen in der Alten Welt! Ich bin Hermion, der Bote der Götter. Sie wollen prüfen, wie gut du dich verteidigst.' },
+      { speaker: 'alva', mood: 'olivenhain-freundlich', text: 'Wir sollen geprüft werden? Wozu denn?' },
+      { speaker: 'hermion', mood: 'froh', text: 'Das … darf ich nicht sagen. Ich habe es versprochen.' },
+      { speaker: 'pyrrheus', mood: 'froh', text: 'Ich bin Pyrrheus, der Schmied! Meine Stiere und mein Zyklop kommen zuerst. Und hütet euch vor Medusa, ihr Blick macht Türme zu Stein.' },
     ],
     after: [
-      { speaker: 'pyrrheus', mood: 'froh', text: 'Ha! Brontar, hast du das gesehen? Das ist jemand, der ein Tor halten kann!' },
-      { speaker: 'brontar', mood: 'ernst', text: 'Schweig, Schmied. Noch eine Silbe, und du hämmerst ein Jahr lang ohne Feuer.' },
-      { speaker: 'alva', mood: 'olivenhain-nachdenklich', text: 'Ein Tor halten, welches Tor? Und hast du das gehört, tief unter uns: Bumm, bumm.' },
+      { speaker: 'pyrrheus', mood: 'froh', text: 'Ha! Brontar, hast du das gesehen? So jemand kann ein Tor halten!' },
+      { speaker: 'brontar', mood: 'ernst', text: 'Schweig, Schmied! Du redest zu viel.' },
+      { speaker: 'alva', mood: 'olivenhain-nachdenklich', text: 'Ein Tor halten? Welches Tor? Und hör mal, tief unter uns: Bumm, bumm.' },
     ],
   },
   giants: {
     before: [
-      { speaker: 'brontar', mood: 'ernst', text: 'Du stellst keine Fragen, du bestehst oder du gehst. Talos hat noch jeden heimgeschickt, der zu neugierig war.' },
-      { speaker: 'anemor', mood: 'froh', text: 'Keine Sorge, er knurrt immer so. Meistens, wenn er Angst hat.' },
+      { speaker: 'brontar', mood: 'ernst', text: 'Ich bin Brontar, der Anführer der Götter. Stell keine Fragen. Besiege Talos, meinen Riesen aus Erz, oder geh nach Hause.' },
+      { speaker: 'anemor', mood: 'froh', text: 'Keine Sorge, er knurrt immer so. Vor allem, wenn er Angst hat.' },
     ],
     after: [
-      { speaker: 'brontar', mood: 'ernst', text: 'Nimm meinen Blitz, du hast ihn verdient. Das Beben? Donner, nur Donner.' },
-      { speaker: 'alva', mood: 'olivenhain-besorgt', text: 'Am Himmel ist keine einzige Wolke. Und der Riesenkopf dort hat eben erst einen Riss bekommen.' },
+      { speaker: 'brontar', mood: 'ernst', text: 'Du hast bestanden, nimm meinen Blitz als Geschenk. Und das Beben eben? Das war nur Donner.' },
+      { speaker: 'alva', mood: 'olivenhain-besorgt', text: 'Am Himmel ist keine einzige Wolke. Das war kein Donner, da klopft jemand.' },
     ],
   },
   hallen: {
     before: [
-      { speaker: 'chionea', mood: 'ruhig', text: 'Meine Wächter leihen dir ihre Schalen, tippe sie an, wenn die Horde auf dem Steg ist. Besiege die Hydra und geh. Sieh nicht ins Wasser.' },
+      { speaker: 'chionea', mood: 'ruhig', text: 'Ich bin Chionea, die Hüterin der Hallen. Besiege die Hydra, meine Schlange mit vielen Köpfen. Und sieh nicht ins Wasser.' },
+      { speaker: 'chionea', mood: 'ruhig', text: 'Meine Wächter leihen dir ihre Schalen. Tippe sie an, wenn Gegner auf dem Steg sind, dann spült das Wasser sie zurück.' },
     ],
     after: [
-      { speaker: 'alva', mood: 'olivenhain-staunend', text: 'Ich habe doch hingesehen! Im Spiegelbild stehen sechs Throne, oben nur fünf. Chionea, wer saß auf dem sechsten?' },
-      { speaker: 'chionea', mood: 'ruhig', text: 'Jemand, vor dem ich eigenhändig den Riegel vorgeschoben habe. Frag nie wieder.' },
-      { speaker: 'hermion', mood: 'froh', text: 'Ich habe geschworen zu schweigen. Aber seine Briefe habe ich alle aufgehoben. Tausend Jahre lang, und keinen hat jemand geöffnet.' },
+      { speaker: 'alva', mood: 'olivenhain-staunend', text: 'Ich habe doch hingesehen! Oben stehen fünf Throne, aber im Spiegelbild sind es sechs. Wer saß auf dem sechsten?' },
+      { speaker: 'chionea', mood: 'ruhig', text: 'Jemand, den ich selbst ausgesperrt habe. Frag nie wieder.' },
+      { speaker: 'hermion', mood: 'froh', text: 'Er hat tausend Jahre lang Briefe geschrieben. Ich habe alle aufgehoben. Geöffnet hat keiner einen.' },
     ],
   },
   windkreis: {
     before: [
-      { speaker: 'anemor', mood: 'froh', text: 'Da bist du ja! Meine Harpyien sind frech, und den Wind drehe ich, wie es mir gefällt. Verlier nicht, ich habe mit Pyrrheus um meine Sandalen gewettet!' },
+      { speaker: 'volk', mood: 'froh', text: 'Ich bin Ione, ich spreche für die Völker hier. Im Runenhain leben die Steinlauscher. Seit Tagen erzählen ihre Steine nur noch von einem Klopfen.' },
+      { speaker: 'volk', mood: 'froh', text: 'Die Götter sagen, wir sollen nicht hinhören. Bitte beschütze unsere Steine, sie vergessen nichts.' },
+      { speaker: 'anemor', mood: 'froh', text: 'Da bist du ja! Ich bin Anemor, der Wind gehört mir. Meine Harpyien können fliegen, also halt Türme bereit, die hoch treffen.' },
+      { speaker: 'anemor', mood: 'froh', text: 'Und verlier bloß nicht! Ich habe mit Pyrrheus um meine Sandalen gewettet.' },
     ],
     after: [
       { speaker: 'anemor', mood: 'froh', text: 'Gewonnen! Orogas wird Augen machen, wenn du am Tor stehst. Oh, das sollte ich nicht sagen.' },
       { speaker: 'brontar', mood: 'ernst', text: 'Anemor!' },
-      { speaker: 'alva', mood: 'olivenhain-besorgt', text: 'Ich am Tor? Gegen Orogas? Sie prüfen uns gar nicht, sie suchen einen Wächter.' },
+      { speaker: 'volk', mood: 'froh', text: 'Orogas. So nennen auch die Steine den, der klopft. Er war einmal einer von den Göttern.' },
+      { speaker: 'alva', mood: 'olivenhain-besorgt', text: 'Jetzt verstehe ich. Sie prüfen uns gar nicht, sie suchen jemanden, der ihr Tor bewacht.' },
     ],
   },
   mine: {
@@ -160,11 +169,75 @@ export const WORLD_STORY = {
     before: 'Weit draußen im Meer taucht manchmal eine seltsame Insel auf, mit Tribünen, Lichtern und einer Rennstrecke wie aus einer anderen Welt. Heute ist Rennen, und die Kobolde wollen mitfahren. Halte die Strecke frei!',
     after: 'Die Zielflagge fällt, und die Tribünen toben. Dann verschwindet die Insel wieder im Dunst, bis zum nächsten Rennen.',
   },
+  runentore: {
+    before: [
+      { speaker: 'volk', mood: 'froh', text: 'Die Steinlauscher haben ihre alten Tore geweckt. Wer hineingeht, kommt jenseits des Abgrunds wieder heraus.' },
+      { speaker: 'anemor', mood: 'froh', text: 'Auch die Horde! Tippe das geladene Tor an, dann schickst du sie auf eine Ehrenrunde.' },
+    ],
+    after: [
+      { speaker: 'volk', mood: 'froh', text: 'Die Steine sagen danke. Und sie sagen, der Berg hinter den Wolken atmet im Takt des Klopfens.' },
+      { speaker: 'alva', mood: 'olivenhain-staunend', text: 'Berge atmen nicht. Oder?' },
+    ],
+  },
+  mondspiegel: {
+    before: [
+      { speaker: 'volk', mood: 'froh', text: 'Hier am Orakel wohnt das Quellenvolk. Es macht Krüge und deutet, was die Quelle zeigt. Aber sie ist trüb, seit es klopft.' },
+      { speaker: 'volk', mood: 'froh', text: 'Halte die Horde von der Quelle fern, dann kann Selandra wieder hineinsehen.' },
+      { speaker: 'selandra', mood: 'ruhig', text: 'Ich bin Selandra, ich sehe, was verborgen ist. Du sollst die Wahrheit erfahren, auch wenn Brontar mir das nie verzeiht.' },
+      { speaker: 'selandra', mood: 'ruhig', text: 'Aber die Quelle spricht nur zu Siegern. Und Zerberus, der Hund mit drei Köpfen, bewacht sie gut.' },
+    ],
+    after: [
+      { speaker: 'selandra', mood: 'ruhig', text: 'Du hast im Mondlicht nicht weggesehen. Im Spiegel saßen sechs an unserem Tisch.' },
+      { speaker: 'alva', mood: 'olivenhain-staunend', text: 'Wie in Chioneas Wasser! Wer ist der sechste?' },
+      { speaker: 'selandra', mood: 'ruhig', text: 'Geh zu den drei Toren. Die Quelle ist fast wieder klar.' },
+    ],
+  },
+  'drei-tore': {
+    before: [
+      { speaker: 'selandra', mood: 'ruhig', text: 'Zerberus bewacht drei Tore zur Quelle. Sie zeigt dir, wer woher kommt, und eines kannst du verschließen.' },
+    ],
+    after: [
+      { speaker: 'selandra', mood: 'ruhig', text: 'Orogas war größer als wir alle, und wir bekamen Angst. Er hat uns nie etwas getan. Wir haben ihn trotzdem ausgesperrt.' },
+      { speaker: 'selandra', mood: 'ruhig', text: 'Heute Nacht bricht der Riegel am Tor. Brontar will, dass du Orogas zurückschlägst.' },
+      { speaker: 'alva', mood: 'olivenhain-nachdenklich', text: 'Und was willst du, Selandra?' },
+      { speaker: 'selandra', mood: 'ruhig', text: 'Dass du selbst entscheidest.' },
+    ],
+  },
+};
+
+// Akt III, Orte, deren Karten erst auf der Testseite liegen (noch nicht in MAPS): erste Karte „before“, letzte „after“
+export const WORLD_STORY_DRAFT = {
+  'pruefung-der-fuenf': {
+    before: [
+      { speaker: 'volk', mood: 'froh', text: 'Die Wolkenhirten leben gleich unter dem Tor. Nachts hören sie das Klopfen. Es klingt nicht wütend, es klingt einsam.' },
+      { speaker: 'volk', mood: 'froh', text: 'Ihre Kinder klopfen manchmal zurück. Verrate das bitte nicht Brontar.' },
+      { speaker: 'brontar', mood: 'ernst', text: 'Du hast unsere Geschenke genommen. Jetzt halte das Tor, für immer.' },
+      { speaker: 'alva', mood: 'olivenhain-besorgt', text: 'Nein. Er will doch nur nach Hause. Gegen ihn bauen wir keinen einzigen Turm.' },
+      { speaker: 'chionea', mood: 'ruhig', text: 'Dann seid ihr unsere Gegner. Es tut mir leid, Kind.' },
+      { speaker: 'pyrrheus', mood: 'froh', text: 'Na gut, dann wird gekämpft! Besiegt unsere Wesen, dann dürft ihr den Riegel selbst öffnen.' },
+    ],
+  },
+  orogas: {
+    after: [
+      { speaker: 'selandra', mood: 'ruhig', text: 'Es ist entschieden, Brontar. Mach auf. Wir haben lange genug Angst gehabt.' },
+      { speaker: 'orogas', mood: 'gemuetlich', text: 'Oh. Ihr habt aufgemacht. Ich hatte mir so viele böse Sätze überlegt, und jetzt fällt mir keiner mehr ein.' },
+      { speaker: 'brontar', mood: 'ernst', text: '… Dein Stuhl steht noch. Ich habe es nie geschafft, ihn wegzuräumen.' },
+      { speaker: 'anemor', mood: 'froh', text: 'Er weint! Brontar weint! Schnell, Hermion, schreib das auf!' },
+      { speaker: 'hermion', mood: 'froh', text: 'Endlich eine Nachricht, die ich gern überbringe: Sechs Götter sitzen wieder an einem Tisch.' },
+      { speaker: 'volk', mood: 'froh', text: 'Die Steine sind still, die Quelle ist klar, und heute wird gefeiert!' },
+      { speaker: 'volk', mood: 'froh', text: 'Und die Kinder haben einen neuen Nachbarn. Er ist sehr groß und sehr schüchtern.' },
+      { speaker: 'alva', mood: 'olivenhain-jubelnd', text: 'Deine Türme haben das Tor nicht bewacht, du hast es geöffnet. Ich bin so stolz auf dich.' },
+      { speaker: 'brontar', mood: 'ernst', text: 'Wir haben dich benutzt, und du hast uns trotzdem geholfen. Dafür bekommst du, was noch kein Mensch bekam.' },
+      { speaker: 'selandra', mood: 'ruhig', text: 'Alva, halte deine Laterne hoch. Jeder von uns gibt einen Funken hinein. Dieses Götterlicht zeigt Wege, die sonst niemand findet.' },
+      { speaker: 'orogas', mood: 'gemuetlich', text: 'Von mir auch einen. Als ich draußen stand, hat manchmal jemand zurückgeklopft. Von weit hinter dem Meer.' },
+      { speaker: 'alva', mood: 'olivenhain-staunend', text: 'Schau, die Flamme neigt sich nach Westen, ganz ohne Wind. Ich glaube, da wartet jemand auf uns.' },
+    ],
+  },
 };
 
 // Tafeln eines Zeitpunkts in Akt I und III: ein einzelner Text (mit voices) oder schon eine Liste.
 export function storyTiles(id, moment) {
-  const entry = WORLD_STORY[id];
+  const entry = WORLD_STORY[id] ?? WORLD_STORY_DRAFT[id];
   const content = entry?.[moment];
   return Array.isArray(content) ? content : [{ speaker: 'alva', ...entry?.voices?.[moment], text: content }];
 }

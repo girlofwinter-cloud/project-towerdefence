@@ -2257,6 +2257,69 @@ Test B-257 Heilsperre in fx.test.js auf 0,9 s angepasst (Optik-Dauer absichtlich
 - **Nachtrag Windkreis (B-399, 25.12.):** Mensch nach dem ersten Spielen: selbst drehen lohnt sich nicht, das Spiel soll drehen, damit man beide Wege ausbaut. Antippen entfernt, Drehplan `WIND.plan` (ab Welle 3 beim Start, ab 9 mitten in der Welle, ab 15 zweimal), Runen zählen herunter, Ansage 3 s vorher. 1425 Tests grün, Werte ungespielt.
 - **Windkreis live (B-399, 25.12.):** vierter Ort der Alten Welt (Runenhain) nach den Versunkenen Hallen: Insel, Tafel, Musik, Story mit Anemor. Listen-Tests um die Karte ergänzt; Ziel mitten im Feld und vier Wegkombinationen sind eigene Ausnahmen in den Karten-Tests.
 
+## 2026-12-25 Orogas klopft (B-399), Branch agent/orogas-klopft
+- Karte als Probestrecke (nur Testseite): 145 Bauplätze, Horde 1,2-mal so schnell, Klopfen am Tor (KNOCK, Werte ungetestet), Riegel aus der Wellenzahl.
+- Gemalte Szene nach Runde 3 mit drei Korrekturen (Druckwelle statt goldener Linien, Sternrune am sechsten Stuhl, hellerer Boden); neu src/figure-sprites.js, geteilt mit dem Windkreis.
+- npm test 1440 grün, e2e testpage; Zeichenzeit volle Welle Median 3,7 ms (1280), 18,8 ms (844, 4x gedrosselt, headless).
+### 2026-12-24 · B-399 Akt III: neun Kartenentwürfe (orchestrator, 9 designer parallel)
+- Ergebnis: neun graue Wege und neun fertige Entwürfe (Runenhain, Orakel, Götterberg, je drei), Brief `akt-3-sechs-karten.md`, Index 2l-8. Kein Spielcode geändert.
+- Geprüft per Skript: kein Hindernis auf dem Weg, 130 bis 144 Bauplätze, Szenen parsen, Echo gespiegelt. Flächen in Claude Design nicht live durchgeklickt.
+- Tokens: 243.375 bis 291.912 je Karte, zusammen 2.417.918 (Zähler der Agenten-Läufe), je eine Runde; Richtwert 200.000 je Karte überschritten.
+- Offen (Mensch): Auswahl und Reihenfolge, Nachbesserungen, Logik und Werte der Mechaniken, Spieltest.
+
+### 2026-12-25 · B-399 Akt III Runde 2: sieben Karten nach der Weltkarte überarbeitet (orchestrator, designer parallel)
+- Ergebnis: Runentore, Mondspiegel, Drei Tore, Singende Steine, Echo, Sechster Stuhl (r2) und Prüfung der Fünf (r4: alte Karte mit neuem Tempel); Übersicht `design/export/akt-3-runde-2.jpg`, Index 2l-8. Kein Spielcode geändert.
+- Geprüft per Skript: kein Hindernis auf dem Weg, 140 bis 145 Bauplätze, Szenen parsen, Echo gespiegelt. Flächen in Claude Design nicht live durchgeklickt.
+- Ablauf: Rechner-Ruhezustand hielt den Lauf von etwa 05:11 bis 10:40 an. Tokens je Karte ungemessen (Zähler bei fortgesetzten Agenten nicht eindeutig).
+- Offen (Mensch): Durchsicht, Auswahl, Regeln und Werte der Mechaniken, Spieltest.
+
+## 25.12. Akt III: Gerüst der Kartenmodule
+Schnittstelle für sieben Probestrecken (src/maps/, src/painted-maps.js, Haken in game/render/main, Sprungwege, tower.buff).
+Doku: docs/design/briefs/akt-3-kartenmodule.md. Karten selbst folgen; Browser-Weg (Antippen, Zeichnen) noch ungespielt.
+
+### 2026-12-25 · B-399 Akt III: sieben Karten als Probestrecken (orchestrator, 8 developer)
+- Ergebnis: Gerüst `src/maps/`, `src/painted-maps.js` (Brief `briefs/akt-3-kartenmodule.md`) und Runentore, Singende Steine, Mondspiegel, Drei Tore, Echo, Prüfung der Fünf, Sechster Stuhl spielbar auf der Testseite. Nichts live.
+- Geprüft: npm test 1484 grün, e2e testpage, jede Karte eine Welle im Browser ohne Konsolenfehler.
+- Offen (Mensch): Regeln und alle Zahlen ungetestet; Farben aus den Bauvorlagen fehlen in TOKENS.md.
+
+## 2026-12-25 Akt III: Quellenvolk auf Drei Tore (r4), Mondspiegel (r3), Echo (r3)
+Exporte unter `docs/design/export/`, Akteure über `src/actors.js` (`marked`, 1,2 s Rückzug); Zeichen als eckige Runen. Zeichnen der Akteure unter 0,3 ms je Bild. Offen: Abnahme durch den Menschen.
+
+### 2026-12-25 Akt III: drei Völker auf den Testseiten-Karten (PR #570, nicht mergen)
+- Steinlauscher (Runenhain), Quellenvolk (Orakel), Wolkenhirten (Götterberg) als reine Optik über `src/actors.js`; in der Welle ziehen sich Bewohner zurück.
+- Geprüft: npm test 1497/1497, acht Karten im Browser bei 1280 px ohne Konsolenfehler. Offen: Spieltest, Handy-Ansicht, TOKENS.md, Windkreis ohne Steinlauscher.
+
+## 2026-12-25 Akt III Feedback: Erklärkarten, Wetter, Wege, Mondschatten (PR #570, nicht mergen)
+- Erklärkarte und Feldschilder für acht Sonderkarten; Wetterschicht auf allen Karten; Wegfarben der Akt-III-Szenen an den Boden angepasst (`src/path-style.js`); schwarzer Nebel um Gegner im Mondschatten.
+- npm test 1504 grün, Browser ohne Konsolenfehler. Offen: Abnahme, Handy, was davon live geht.
+
+## 2026-12-25 Akt III: Story neu erzählt, auf dem Test-Stand (PR #570, nicht mergen)
+- Abgenommene Texte in `src/world-story.js` (Orakel und Götterberg in `WORLD_STORY_DRAFT`), Sprecher Selandra, Orogas, Ione; Testseite mit Knöpfen „vor der Karte“ / „nach dem Sieg“.
+- Test angepasst: `tests/windkreis-live.test.js`, erster Sprecher im Windkreis ist jetzt Ione statt Anemor (abgenommener Text). npm test 1504 grün.
+
+### 2026-12-25 · akt3-karten-bau: Wetter kräftiger, Windkreis belebt (Teststand)
+- Wetter stärker, mehr Nebel in Akt III, dichter ab Versunkene Hallen; Windkreis und Karawanenrast ohne Zusatznebel.
+- Windkreis: Steinlauscher und Tiere der Runentore neu verteilt (src/windkreis-folk.js, Test: nie auf Weg/Bauplatz), ziehen sich bei Wellen zurück.
+- Draft-PR #570, nichts live.
+
+### 2026-12-25 · akt3-karten-bau: Wolken statt Nebel, Regenschauer (Teststand)
+- Akt III: einzelne ziehende Wolken statt Flächennebel; gemalte Nebelschwaden im Windkreis entfernt.
+- Regenschauer (zieht auf und ab) auf Herbstland, Straße der Riesen, Runentore, Sechster Stuhl; dazu wie bisher Wiese, Piraten, Küste, Friedhof, Drei Tore.
+
+### 2026-12-25 · akt3-karten-bau: Mondspiegel ohne Nebel (Teststand)
+- Wolken, gemalte und ziehende Nebelschwaden entfernt; schwarzer Schattennebel an verschleierten Gegnern bleibt.
+
+### 2026-12-25 · akt3-karten-bau: Runentore klarer (Teststand)
+- Nebelschleier und Wetterwolken entfernt; Himmelswolken am Rand und Regenschauer bleiben.
+
+### 2026-12-25 · akt3-karten-bau: Orogas klopft ohne Schleier (Teststand)
+- Ziehende Wetterwolken entfernt, Funkeln bleibt.
+
+### 2026-12-25 · akt3-karten-bau: Sandsturm bei Orogas klopft (Teststand)
+- Gipfelsand und Körner ständig, Sandsturm in Böen (18 s von 36 s).
+
+### 2026-12-25 · akt3-karten-bau: Orogas mit Karawanen-Sandsturm (Teststand)
+- Eigene Sand-Striche verworfen; drawSandWind nutzt Schwaden, Körner und Sturmphase der Karawanenrast (ohne Dunstschleier).
 ### 2026-12-25 · Story Akt I und II verständlich
 Spieler verstanden die Story nicht: Siegel, Nekromantin, Splitter und Verrat werden jetzt beim ersten Auftritt erklärt, „kleines Tor“ entfällt (#568).
 Nur Texte (`src/world-story.js`), Brief `story-verstaendlich.md`, Vorschau als Artefakt vom Menschen freigegeben. Offen: Lesetest mit jemandem, der das Spiel nicht kennt.
@@ -2267,3 +2330,15 @@ Mensch: "Hydras sind zu stark". Leben 500 → 420, Heilung 4 % → 3 % je Sekund
 ## 25.12. Akt-III: zwei neue Titel (agent/akt3-zwei-titel)
 Straße der Riesen spielt "Misty Ridge", Windkreis "Mystical Celtic Instrumental" (Pixabay, Mensch bestätigt); music-fork auf HE-AAC 40 kbit/s wegen der 20-MB-Grenze. Drei Musik-Prüfungen in tests/*-live.test.js auf die neue Zuordnung angepasst.
 Nur Testserver, Hörprobe durch den Menschen offen.
+
+### 2026-12-25 · akt3-karten-bau: eigene Horden für Runentore, Mondspiegel, Drei Tore
+- Heilpriesterin, Orakel-Priester, Irrlicht kommen dazu, Zerberus 420 Leben, Satyr entfernt (Mensch 25.12.); Werte ungespielt.
+- Tests geändert: drei-tore Looks (neue Priester), game-akt3 ohne Satyr.
+
+### 2026-12-25 · akt3-karten-bau: Zerberus größer, mit Feueratem
+- Zeichen-Maßstab 1,35; Feuer aus jedem verbliebenen Kopf, nur Optik.
+
+### 2026-12-25 · akt3-karten-bau: Runentore, Mondspiegel, Drei Tore spielbar (noch nicht live)
+- Weltkarte (zwei Karten je Ort), Story-Entwürfe, Musik, eigene Horden; Runentore wieder in Fassung Runde 2 mit 132 Bauplätzen (Mensch 25.12.).
+- Erklär-Knopf-Fehler behoben (lag über Bauplätzen). Tests geändert: Schwerpunkt je Welt, Ortslisten, Runentore 132 statt >=140, ohne Bewohner.
+- Offen vor Live: Story-Freigabe, Musik-Lizenz.

@@ -1,0 +1,254 @@
+{
+ "hinweis": "Zeiten in s, Laengen in Rahmen-px. Regelwerte der Mechanik entscheidet der Mensch.",
+ "schweben": {
+  "periodeS": 3.6,
+  "hubPx": 3,
+  "versatzJeSteinS": 0.5
+ },
+ "singt": {
+  "anhebenPx": 8,
+  "anhebenS": 0.4,
+  "runePuls": {
+   "periodeS": 1.7,
+   "deckkraft": [
+    0.7,
+    1
+   ]
+  },
+  "auraPuls": {
+   "periodeS": 1.7,
+   "deckkraft": [
+    0.55,
+    1
+   ]
+  }
+ },
+ "kreis": {
+  "radiusPx": 104,
+  "mitte": "positions.steine[].mitte",
+  "einblendenS": 0.4,
+  "puls": {
+   "periodeS": 1.7,
+   "deckkraft": [
+    0.75,
+    1
+   ]
+  }
+ },
+ "klangring": {
+  "periodeS": 2.4,
+  "ringe": 2,
+  "skala": [
+   0.2,
+   1.02
+  ],
+  "deckkraft": [
+   0.95,
+   0
+  ],
+  "versatzUnterKreisPx": 3
+ },
+ "splitter": {
+  "jeStein": 3,
+  "periodeS": 2.4,
+  "steigPx": 30,
+  "versatzS": 0.8,
+  "deckkraft": [
+   0,
+   1,
+   0
+  ]
+ },
+ "glimm": {
+  "auraDeckkraft": [
+   0.15,
+   0.55
+  ],
+  "periodeS": 2.2,
+  "funkeSkala": [
+   0.6,
+   1.2
+  ]
+ },
+ "fest": {
+  "reif": "halte-reif am Sockel",
+  "siegelHubPx": 4,
+  "siegelPeriodeS": 1.6,
+  "siegelUeberSteinPx": 18,
+  "kreis": "kreis-fest statt kreis"
+ },
+ "liedWandert": {
+  "dauerS": 1.6,
+  "funken": 11,
+  "versatzS": 0.05,
+  "bogenHubPx": 150,
+  "rillen": {
+   "nacheinanderS": 0.14,
+   "dauerS": 0.8,
+   "richtung": "von innen nach aussen"
+  },
+  "mutterWelle": {
+   "dauerS": 1.4,
+   "skala": [
+    1,
+    3.2
+   ],
+   "deckkraft": [
+    0.9,
+    0
+   ]
+  }
+ },
+ "klopfen": {
+  "periodeS": 6.7,
+  "dauerS": 0.8,
+  "fingerHebtGrad": 17,
+  "mutterWelleSkala": [
+   0.9,
+   1.6
+  ],
+  "staub": "klopf an jedem Steinfuss"
+ },
+ "turmSchein": {
+  "periodeS": 1.7,
+  "deckkraft": [
+   0.6,
+   1
+  ],
+  "versatzY": 13,
+  "ebene": "unter dem Turm"
+ },
+ "pollen": {
+  "periodeS": 7,
+  "wegPx": [
+   8,
+   -14
+  ],
+  "deckkraft": [
+   0.3,
+   1
+  ]
+ },
+ "glanz": {
+  "periodeS": 3.4,
+  "deckkraft": [
+   0.2,
+   1
+  ],
+  "skala": [
+   0.6,
+   1.25
+  ]
+ },
+ "falter": {
+  "periodeS": 9,
+  "radius": [
+   30,
+   16
+  ],
+  "fluegelS": 0.3
+ },
+ "blatt": {
+  "periodeS": 9,
+  "fallPx": 120,
+  "driftPx": 50,
+  "drehGrad": 300
+ },
+ "dunst": {
+  "periodeS": 18,
+  "wegPx": 40
+ },
+ "rillen": [
+  [
+   150,
+   104
+  ],
+  [
+   252,
+   178
+  ],
+  [
+   366,
+   260
+  ],
+  [
+   492,
+   352
+  ],
+  [
+   630,
+   452
+  ],
+  [
+   790,
+   566
+  ]
+ ],
+ "rillenBoegen": [
+  [
+   0,
+   -0.25,
+   3.4
+  ],
+  [
+   1,
+   -0.15,
+   1.25
+  ],
+  [
+   1,
+   1.75,
+   3.3
+  ],
+  [
+   2,
+   0.1,
+   1
+  ],
+  [
+   2,
+   1.5,
+   3.15
+  ],
+  [
+   3,
+   -0.12,
+   0.95
+  ],
+  [
+   3,
+   1.3,
+   2.3
+  ],
+  [
+   3,
+   2.55,
+   3.25
+  ],
+  [
+   4,
+   0.25,
+   1.25
+  ],
+  [
+   4,
+   1.6,
+   2.95
+  ],
+  [
+   5,
+   0.45,
+   1.05
+  ],
+  [
+   5,
+   1.85,
+   2.7
+  ]
+ ],
+ "rillenMitte": [
+  530,
+  170
+ ],
+ "reduzierteBewegung": "alles steht; Kreise, Siegel, helle Runen und Anheben bleiben; Lied springt ohne Funken"
+}

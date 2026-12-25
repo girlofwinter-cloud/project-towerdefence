@@ -1,9 +1,9 @@
 // Verbindet Spiel-Logik, Rendering und Bedienung (DOM, Maus, Tastatur).
 import { PATH_SVG } from './path-icons.js';
 import { MILESTONES, DAILY_BADGE_NAMES, BADGE_TIERS, NIGHTMARE, BOSS_BAR, TILE, mapText, AKT3_STYLE, FRAME_MARGIN, VIEW_WIDTH, VIEW_HEIGHT, PAINTED_STYLE, FIGURE_STYLE, SHOP_CARD, TOWER_TYPES, MAX_WAVES, maxWavesFor, MAPS, SPEED_STEPS, TARGET_MODES, MAX_SUBSTEP, LOW_LIVES, ABILITIES, ICON, VIEW_FIT, COIN_BURST, HUD_BAR, SOUND, meteorText, ALL_MAPS_OPEN, TUTORIAL, SKIN_SWITCH, MAP_SKINS, WORLD_ROUTE, TOP_BAR, RING_MENU, CURSES, CURSE_MEDALS } from './config.js';
-import {
+import { tapMap, mapHit, mapNotice,
   createGame, stepGame, togglePause, buildTower, upgradeTower, sellTower, setTargetMode, startWave, setAutoWave,
-  useAbility, abilityCooldownLeft, abilityMaxUses, canBuild, towerAt, towerStats, masterInfo, checkGoldCondition, maxLives, curseReachable, curseMedalFor, bowlAt, pourBowl,
+  useAbility, abilityCooldownLeft, abilityMaxUses, canBuild, towerAt, towerStats, masterInfo, checkGoldCondition, maxLives, curseReachable, curseMedalFor, bowlAt, pourBowl, gateAt, knockGate,
 } from './game.js';
 import { renderView, drawTower, paintedStatus, paintedImage, setPaintedExtent, flagBoxes, drawSideMotion, setFlagCompact, loadingFill } from './render.js';
 import { drawEnemyIcon } from './render-enemies.js';
@@ -18,6 +18,9 @@ import { inSkinWindow, availableSkins, unlockSkinsForWin, nextSkin, chosenSkin, 
 import { setNightmareOpenAll, loadProgress, saveProgress, reloadDaily, saveDaily, recordResult, isSiteOpen, isMapPlayable, newlyOpenedSites, isNightmareUnlocked, canEnterActTwo, actTwoTurnPending, markActTwoSeen, markVoyageSeen, nightmareResultLines, nightmareProgress, mapProgress, isMapWon, resultLines, siteStartMap, siteAfterResult, routeOfMap, MAP_ORDER, markPlayed, markTowerBuilt, towerHintVisible, markTutorialDone, tutorialPassed, markStorySeen, hasNightmareWin, curseOffered, curseMedal, markStoryDue, markEnemyEncountered, emptyProgress } from './progress.js';
 import { mountEnemyBook } from './enemy-book.js';
 import { dueStory } from './story-talk.js'; // B-311d
+import { guideFor, guideTags } from './map-guide.js';
+import { mountGuide } from './map-guide-view.js';
+import { mountWeather } from './weather-view.js';
 import { mountDailyCard } from './daily-card.js';
 import { emptyDaily, todayString, recordQuestEvent } from './daily.js';
 import { mountStartScreen, mountCosmeticsMenu, setWorldView, endView, doneSvg, nightmareWinView, nightmareLoseView, loseRingSvg, mapSelectOptions, curseSelectOptions, mapSelectValue, parseMapSelectValue, confirmLeaveText, curseSlotsHtml } from './screens.js';
@@ -242,6 +245,33 @@ const GG_MARK = {
   ok: '<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13" fill="var(--message-info)" stroke="var(--ink)" stroke-width="3"/><path d="M9 16.5 L14 21 L23 11" fill="none" stroke="var(--cream)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   broken: '<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13" fill="var(--message-bad)" stroke="var(--ink)" stroke-width="3"/><path d="M11 11 L21 21 M21 11 L11 21" fill="none" stroke="var(--cream)" stroke-width="3.5" stroke-linecap="round"/></svg>',
 };
+
+const syncWeather = mountWeather(document.querySelector('.stage'));
+
+// ---------- Erklärkarte der Sonderregeln (map-guide.js) ----------
+let guidePaused = false;
+let guideShownFor = null; // Spielstand, dem die Karte schon gezeigt wurde
+const guideView = mountGuide(document.getElementById('app'), {
+  reducedMotion: () => !!ui.reducedMotion,
+  onOpen: () => {
+    guidePaused = state.status === 'playing' && !state.paused && state.waveActive; // zwischen den Wellen läuft nichts
+    if (guidePaused) togglePause(state);
+  },
+  onClose: () => {
+    if (guidePaused && state.paused) togglePause(state);
+    guidePaused = false;
+    canvas.focus({ preventScroll: true });
+  },
+});
+// Von selbst nur vor Welle 1 eines neuen Spiels; automatisierte Browser nur mit ?fuehrung
+function syncGuide() {
+  const covered = !$('start-screen').hidden || !$('overlay').hidden;
+  guideView.set(covered ? null : guideFor(state.mapId));
+  ui.mapTags = guideTags(state, ui);
+  if (covered || guideShownFor === state || state.wave || (navigator.webdriver && !FORCE_TUTORIAL)) return;
+  guideShownFor = state;
+  guideView.open();
+}
 
 // ---------- B-329a: geführter Einstieg (Logik tutorial.js, DOM tutorial-view.js) ----------
 // Im automatisierten Browser und auf der Testseite nur mit ?fuehrung
@@ -651,6 +681,19 @@ function flash(msg, kind = 'error', ttl = 2) {
 
 // ---------- Maus ----------
 // Stil 1: Feldkoordinaten ohne den Rand (fieldPoint in input.js)
+// B-399: Orogas klopft (Tor antippen, Maus, Finger oder Enter)
+function knock() {
+  const res = knockGate(state);
+  if (!res.ok) flash(res.reason);
+}
+
+// Antippbares eines Kartenmoduls (Maus, Finger oder Enter); false = dort ist nichts
+function tapModule(x, y) {
+  const res = tapMap(state, x, y);
+  if (res && !res.ok) flash(res.reason);
+  return !!res;
+}
+
 function tileFromEvent(ev) {
   const p = fieldPoint(ev.clientX, ev.clientY, canvas.getBoundingClientRect());
   return { col: p.col, row: p.row, inField: p.inField };
@@ -671,8 +714,8 @@ canvas.addEventListener('pointermove', (ev) => {
   const pad = HUD_BAR.dimPad;
   ui.hudDim = ev.clientX >= hr.left - pad && ev.clientX <= hr.right + pad && ev.clientY >= hr.top - pad && ev.clientY <= hr.bottom + pad;
   const flag = overFlag(ev);
-  canvas.classList.toggle('over-flag', flag);
   ui.hoverPx = pointFromEvent(ev);
+  canvas.classList.toggle('over-flag', flag || mapHit(state, ui.hoverPx.x, ui.hoverPx.y));
   ui.hover = inField && !flag ? { col, row, ok: canBuild(state, col, row).ok } : null; // über der Fahne kein Bau-Rahmen
 });
 // Bei Touch feuert pointerleave direkt nach dem Loslassen: dort die Vorschau behalten.
@@ -703,6 +746,9 @@ canvas.addEventListener('click', (ev) => {
   const { col, row, inField } = tileFromEvent(ev);
   if (!inField) { // Klick in den Rand: nichts bauen, nur Auswahl und Ring schließen
     closeRings();
+    const edge = pointFromEvent(ev);
+    if (gateAt(state, edge.x, edge.y)) knock(); // B-399: das Tor ragt in den Rand
+    else tapModule(edge.x, edge.y);
     refreshUI();
     return;
   }
@@ -721,6 +767,12 @@ canvas.addEventListener('click', (ev) => {
     closeRings();
     const res = pourBowl(state, bowlAt(state, col, row));
     if (!res.ok) flash(res.reason);
+  } else if (gateAt(state, pt.x, pt.y)) { // B-399: Tor antippen, Orogas klopft
+    closeRings();
+    knock();
+  } else if (mapHit(state, pt.x, pt.y)) {
+    closeRings();
+    tapModule(pt.x, pt.y);
   } else if (ui.buildType) {
     const step = buildTapStep(ui.pending, col, row, touch);
     ui.pending = step.pending;
@@ -1206,7 +1258,8 @@ function fieldKey(ev) {
   if (existing) Object.assign(ui, { selectedTowerId: existing.id, buildType: null, pending: null, ring: null, ringPreview: null });
   else if (check.ok) openBuildRing(col, row);
   else if (bowlAt(state, col, row) >= 0) { const res = pourBowl(state, bowlAt(state, col, row)); if (!res.ok) flash(res.reason); } // B-398
-  else flash(check.reason);
+  else if (gateAt(state, (col + 0.5) * TILE, (row + 0.5) * TILE)) knock(); // B-399
+  else if (!tapModule((col + 0.5) * TILE, (row + 0.5) * TILE)) flash(check.reason);
   refreshUI();
   // Fokus auf den ersten Ring-Knopf
   const first = existing ? [...document.querySelectorAll('#tower-info .ring-acts .rbtn, #ti-close')].find((b) => !b.disabled) : shop.querySelector('.tower-btn');
@@ -1232,7 +1285,7 @@ $('start-screen').addEventListener('click', (ev) => {
 });
 window.addEventListener('keydown', (ev) => {
   if (rotateQuery.matches || fsGate) return; // Auch globale Kürzel bleiben während der Drehsperre aus.
-  if (leaveDialog.open || enemyBook.open) return; // B-324: der Dialog bedient Enter, Tab und Escape selbst
+  if (leaveDialog.open || enemyBook.open || guideView.isOpen()) return; // B-324: der Dialog bedient Enter, Tab und Escape selbst
   if (startScreen.isOpen() && keyCode.feed(ev.key)) { toggleSecret(); return; }
   if (cosMenu.handleKey(ev)) return; // B-185: Menü „Aussehen“ offen
   if (ev.key === 'Escape' && !soundPop.hidden) { setSoundPop(false); $('sound').focus(); return; } // B-188
@@ -1683,7 +1736,7 @@ function refreshUI(warn = waveWarningView(state)) {
   $('message').classList.toggle('boss', ui.messageKind === 'boss');
 
   const over = $('overlay');
-  over.hidden = state.status === 'playing';
+  over.hidden = state.status === 'playing' || holdWin();
   // C5: Plakette mit Band (Titel), bei Sieg mit Haken (B-394)
   if (state.status !== 'playing') {
     const end = endView(state.status);
@@ -1698,6 +1751,15 @@ function refreshUI(warn = waveWarningView(state)) {
   applyTutorialLocks();
   renderNightmareEnd(state.status !== 'playing' ? winView : null, state.status !== 'playing' ? loseView : null);
   syncEndAlva();
+}
+
+// Karten mit winPause (s): erst das Schlussbild im Feld, dann die Siegtafel
+const wonSince = new WeakMap();
+function holdWin() {
+  const pause = MAPS[state.mapId]?.winPause;
+  if (!pause || state.status !== 'won') return false;
+  if (!wonSince.has(state)) wonSince.set(state, performance.now());
+  return performance.now() - wonSince.get(state) < pause * 1000;
 }
 
 // B-184/B-192: Sieg- und Niederlagebildschirm im Albtraum (Bauvorlage Albtraum-Sieg). v = nightmareWinView, lose = nightmareLoseView, sonst null.
@@ -1872,10 +1934,17 @@ function frame(now) {
   ui.messageTtl -= dt;
   const notice = medusaNotice(state, noticeSeen); // Akt III
   if (notice) flash(notice, 'boss', AKT3_STYLE.notice.seconds);
+  const mapNote = mapNotice(state);
+  if (mapNote !== (state.shownNote ?? null)) {
+    state.shownNote = mapNote;
+    if (mapNote) flash(mapNote, 'info', AKT3_STYLE.notice.seconds);
+  }
   const warn = waveWarningView(state);
   ui.banner = waveBannerStep(ui.banner, warn, state, dt); // B-317
   ctx.setTransform(view.sx, 0, 0, view.sy, 0, 0); // HiDPI: Canvas-Einheiten (VIEW_WIDTH x VIEW_HEIGHT) -> Geräte-px
   syncTutorial(dt); // B-329a
+  syncGuide();
+  syncWeather(state, { hidden: !$('start-screen').hidden, reduced: ui.reducedMotion, compact: compactQuery.matches, t: now / 1000 });
   ui.towerHint = !TEST_MODE && !tutorialActive(tutorial) && towerHintVisible(progress, state, ui); // B-313; Testseite hat immer leeren Spielstand
   renderView(ctx, state, ui);
   drawBackdrop();

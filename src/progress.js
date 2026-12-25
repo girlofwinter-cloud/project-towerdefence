@@ -1,5 +1,6 @@
 // Fortschritt (B-093): Rekorde, Siege und freigeschaltete Karten.
 // Reine Logik ohne DOM und ohne window: der Speicher wird als Objekt mit getItem/setItem übergeben.
+import './maps/index.js'; // zuerst: die Live-Kartenmodule stehen dann in MAPS
 import { MAPS, enemyCatalog, START_LIVES, PROGRESS_KEY, OLD_STARS_MAX, BADGE_TIERS, NIGHTMARE, ALL_MAPS_OPEN, DAILY_REWARDS, PENNANT_COLORS, MAP_BOOKS, WORLD_ROUTE, WORLDS_ATLAS, OLD_WORLD_ISLAND, CURSE_MEDALS, maxWavesFor } from './config.js';
 
 import { sanitizeDaily, isDateString } from './daily.js';

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-340 -10 1580 680">
+<ellipse cx="0" cy="-26" rx="24" ry="46" fill="#ffffff" opacity="0.1"/>
+<ellipse cx="0" cy="-26" rx="20" ry="38.3" fill="#ffffff" opacity="0.1"/>
+<ellipse cx="0" cy="-26" rx="16" ry="30.7" fill="#ffffff" opacity="0.1"/>
+<ellipse cx="0" cy="-26" rx="12" ry="23" fill="#ffffff" opacity="0.1"/>
+<ellipse cx="0" cy="-26" rx="8" ry="15.3" fill="#ffffff" opacity="0.1"/>
+<ellipse cx="0" cy="4" rx="34" ry="14" fill="#e6dcff" opacity="0.2"/>
+<ellipse cx="0" cy="4" rx="28.3" ry="11.7" fill="#e6dcff" opacity="0.2"/>
+<ellipse cx="0" cy="4" rx="22.7" ry="9.3" fill="#e6dcff" opacity="0.2"/>
+<ellipse cx="0" cy="4" rx="17" ry="7" fill="#e6dcff" opacity="0.2"/>
+<ellipse cx="0" cy="4" rx="11.3" ry="4.7" fill="#e6dcff" opacity="0.2"/>
+<ellipse cx="0" cy="4" rx="24" ry="9" fill="none" stroke="#8a72c0" stroke-width="2" stroke-linejoin="round"/>
+<path d="M3 -10C-11 -8 -11 10 4 10C-3 5 -3 -5 3 -10Z" fill="#ffffff"/>
+</svg>

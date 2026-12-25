@@ -2,6 +2,7 @@
 // designers (src/scenes/pirates-scene.js). Sie wird einmal mit parseFigure gelesen, je Größe einmal mit drawElements in
 // ein Offscreen-Canvas gezeichnet (statt buildPaintedSvg + Bild); pro Frame kommen nur Hai, Strudel und Kringel dazu.
 // Nur Zeichnen, keine Spiel-Logik (Hai und Strudel haben noch keine Wirkung). Koordinaten: Rahmen-px.
+import { restylePaths } from './path-style.js';
 import { VIEW_WIDTH, VIEW_HEIGHT, FRAME_MARGIN, PIRATE_MOTION, TILE, PAINTED_STYLE } from './config.js';
 import { parseFigure, drawElements, GRADIENTS } from './svg-figure.js';
 import { FLAG } from './render-painted.js';
@@ -31,10 +32,23 @@ import { HALLS_SCENE } from './scenes/hallen-scene.js';
 import { drawHallsStill } from './painted-hallen.js';
 import { WIND_SCENE } from './scenes/windkreis-scene.js';
 import { drawWindStill } from './painted-windkreis.js';
+import { OROGAS_SCENE } from './scenes/orogas-scene.js';
+import { drawOrogasStill } from './painted-orogas.js';
+import { artOf } from './painted-maps.js';
 import { PIRATES_NM_SCENE, PIRATES_NM_FIGURES, PIRATES_NM_POSITIONS } from './scenes/pirates-nightmare-scene.js';
 
 // Szenen, die als fertige SVG vorliegen (MAPS.<id>.theme.painted.scene); <name>-nm = Albtraum-Fassung (B-291)
-const SCENES = { pirates: PIRATES_SCENE, 'pirates-nm': PIRATES_NM_SCENE, coast: COAST_SCENE, 'coast-nm': COAST_GHOST_SCENE, xmas: XMAS_SCENE, fork: FORK_SCENE, 'fork-nm': FORK_NM_SCENE, meadow: MEADOW_SCENE, 'meadow-nm': MEADOW_NM_SCENE, ice: ICE_SCENE, 'ice-nm': ICE_NM_SCENE, volcano: VOLCANO_SCENE, 'volcano-nm': VOLCANO_NM_SCENE, caravan: CARAVAN_SCENE, giants: GIANTS_SCENE, hallen: HALLS_SCENE, windkreis: WIND_SCENE }; // B-299: coast-nm = Geisterflotte; B-298: coast = Küstenwache (Figuren in painted-coast.js)
+const SCENES = { pirates: PIRATES_SCENE, 'pirates-nm': PIRATES_NM_SCENE, coast: COAST_SCENE, 'coast-nm': COAST_GHOST_SCENE, xmas: XMAS_SCENE, fork: FORK_SCENE, 'fork-nm': FORK_NM_SCENE, meadow: MEADOW_SCENE, 'meadow-nm': MEADOW_NM_SCENE, ice: ICE_SCENE, 'ice-nm': ICE_NM_SCENE, volcano: VOLCANO_SCENE, 'volcano-nm': VOLCANO_NM_SCENE, caravan: CARAVAN_SCENE, giants: GIANTS_SCENE, hallen: HALLS_SCENE, orogas: OROGAS_SCENE, windkreis: WIND_SCENE }; // B-299: coast-nm = Geisterflotte; B-298: coast = Küstenwache (Figuren in painted-coast.js)
+// Fertige SVG einer Szene: feste Szenen oder Kartenmodul (Szenenname = Karten-Id)
+// Windkreis und Mondspiegel: die fest gemalten Nebelschwaden (helle, fast durchsichtige Ellipsen) entfallen (Mensch 25.12.: zu viel Nebel)
+const mist = (colors) => new RegExp(`<ellipse [^>]*fill="#(?:${colors})" opacity="0\\.[01]\\d*"\\/>`, 'g');
+const MIST = { windkreis: mist('98d0c7|8dcbd3|95d1cf|92d0d3|9fd0c4|94ceca'), mondspiegel: mist('cfe4e0') };
+const styled = new Map(); // Wege angepasst (path-style.js), je Szene einmal
+const sceneSvg = (name) => {
+  const raw = SCENES[name] ?? artOf(name)?.scene ?? null;
+  if (raw && !styled.has(name)) styled.set(name, restylePaths(name, MIST[name] ? raw.replace(MIST[name], '') : raw));
+  return raw && styled.get(name);
+};
 // Name der Szene für den Look ('normal' | 'nightmare'); ohne Albtraum-Fassung die normale Szene
 export const sceneFor = (name, look = 'normal') => (look === 'nightmare' && SCENES[`${name}-nm`] ? `${name}-nm` : name);
 const isNm = (look) => look === 'nightmare';
@@ -73,8 +87,8 @@ function figures() {
 }
 export function sceneElements(name) {
   const f = figures();
-  if (!SCENES[name]) return null;
-  return (f.scenes[name] ??= parseFigure(SCENES[name]).all);
+  if (!sceneSvg(name)) return null;
+  return (f.scenes[name] ??= parseFigure(sceneSvg(name)).all);
 }
 // Meer-Verlauf über die Fläche box [x0, y0, x1, y1] (Rahmen-px), außerhalb des Verlaufs geklemmt
 function fillSea(ctx, sea, box) {
@@ -111,7 +125,7 @@ export function drawSceneOn(ctx, name, box, flags = []) {
 
 // Rasterung (nur Browser): Canvas width x height Geräte-px; der Spiel-Canvas (w x h Geräte-px) liegt darin ab (l, t).
 export async function rasterizeScene(name, { width, height }, { w, h, l, t }, flags = []) {
-  if (typeof document === 'undefined' || !SCENES[name]) return null;
+  if (typeof document === 'undefined' || !sceneSvg(name)) return null;
   const cv = document.createElement('canvas');
   cv.width = Math.max(1, Math.round(width));
   cv.height = Math.max(1, Math.round(height));
@@ -136,6 +150,8 @@ export function drawSceneThumb(ctx, name) {
   else if (name === 'giants') drawGiantsMotion(ctx, 0, true); // Straße der Riesen: Figuren in Grundstellung
   else if (name === 'hallen') drawHallsStill(ctx); // Versunkene Hallen: Wächter in Ruhe
   else if (name === 'windkreis') drawWindStill(ctx); // Windkreis: Wind A in Ruhe
+  else if (name === 'orogas') drawOrogasStill(ctx); // Orogas klopft: verriegeltes Tor
+  else if (artOf(name)) artOf(name).still?.(ctx);
   else if (name === 'xmas') drawXmasMotion(ctx, 0, true); // B-303b: Weihnachtsdorf, Lichter und Schnee in Ruhe
   else drawPirateMotion(ctx, 0, true, null, name === 'pirates-nm' ? 'nightmare' : 'normal');
   ctx.restore();
@@ -143,7 +159,7 @@ export function drawSceneThumb(ctx, name) {
 }
 // Vorschaubild rastern (nur Browser): ganzer Canvas VIEW_WIDTH x VIEW_HEIGHT mal scale, wie rasterizePainted
 export async function rasterizeSceneThumb(name, scale) {
-  if (typeof document === 'undefined' || !SCENES[name]) return null;
+  if (typeof document === 'undefined' || !sceneSvg(name)) return null;
   const cv = document.createElement('canvas');
   cv.width = Math.max(1, Math.round(VIEW_WIDTH * scale));
   cv.height = Math.max(1, Math.round(VIEW_HEIGHT * scale));

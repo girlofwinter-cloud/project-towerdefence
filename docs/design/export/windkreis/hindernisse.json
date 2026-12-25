@@ -1,0 +1,333 @@
+{
+ "gruppen": [
+  {
+   "name": "Windstein (Wahrzeichen)",
+   "kacheln": [
+    [
+     9,
+     6
+    ],
+    [
+     9,
+     7
+    ],
+    [
+     9,
+     8
+    ],
+    [
+     10,
+     6
+    ],
+    [
+     10,
+     7
+    ],
+    [
+     10,
+     8
+    ]
+   ]
+  },
+  {
+   "name": "Freiraum hinter dem Windstein (bemooste Platten)",
+   "kacheln": [
+    [
+     9,
+     5
+    ],
+    [
+     10,
+     5
+    ]
+   ]
+  },
+  {
+   "name": "Opfertreppe vor dem Windstein",
+   "kacheln": [
+    [
+     9,
+     9
+    ],
+    [
+     10,
+     9
+    ]
+   ]
+  },
+  {
+   "name": "Lochstein (Windstein-Kreis NW)",
+   "kacheln": [
+    [
+     4,
+     2
+    ],
+    [
+     4,
+     3
+    ],
+    [
+     5,
+     2
+    ],
+    [
+     5,
+     3
+    ]
+   ]
+  },
+  {
+   "name": "Windbogen (Kreis N)",
+   "kacheln": [
+    [
+     9,
+     2
+    ],
+    [
+     9,
+     3
+    ],
+    [
+     10,
+     2
+    ],
+    [
+     10,
+     3
+    ]
+   ]
+  },
+  {
+   "name": "Wirbelstein (Kreis NO)",
+   "kacheln": [
+    [
+     14,
+     2
+    ],
+    [
+     14,
+     3
+    ],
+    [
+     15,
+     2
+    ],
+    [
+     15,
+     3
+    ]
+   ]
+  },
+  {
+   "name": "Pilzfels (Kreis SO)",
+   "kacheln": [
+    [
+     14,
+     11
+    ],
+    [
+     14,
+     12
+    ],
+    [
+     15,
+     11
+    ],
+    [
+     15,
+     12
+    ]
+   ]
+  },
+  {
+   "name": "Schwebesteine (Kreis S)",
+   "kacheln": [
+    [
+     9,
+     11
+    ],
+    [
+     9,
+     12
+    ],
+    [
+     10,
+     11
+    ],
+    [
+     10,
+     12
+    ]
+   ]
+  },
+  {
+   "name": "Flossenstein (Kreis SW)",
+   "kacheln": [
+    [
+     4,
+     11
+    ],
+    [
+     4,
+     12
+    ],
+    [
+     5,
+     11
+    ],
+    [
+     5,
+     12
+    ]
+   ]
+  },
+  {
+   "name": "Windeiche am Eingang",
+   "kacheln": [
+    [
+     0,
+     5
+    ],
+    [
+     0,
+     6
+    ],
+    [
+     1,
+     5
+    ],
+    [
+     1,
+     6
+    ],
+    [
+     2,
+     5
+    ],
+    [
+     2,
+     6
+    ]
+   ]
+  },
+  {
+   "name": "Krater der schwebenden Wiese",
+   "kacheln": [
+    [
+     0,
+     8
+    ],
+    [
+     0,
+     9
+    ],
+    [
+     0,
+     10
+    ],
+    [
+     0,
+     11
+    ],
+    [
+     1,
+     8
+    ],
+    [
+     1,
+     9
+    ],
+    [
+     1,
+     10
+    ],
+    [
+     1,
+     11
+    ],
+    [
+     2,
+     8
+    ],
+    [
+     2,
+     9
+    ],
+    [
+     2,
+     10
+    ],
+    [
+     2,
+     11
+    ]
+   ]
+  },
+  {
+   "name": "Wolkenschaf-Pferch",
+   "kacheln": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     1
+    ]
+   ]
+  },
+  {
+   "name": "Windorgel",
+   "kacheln": [
+    [
+     17,
+     8
+    ],
+    [
+     17,
+     9
+    ],
+    [
+     17,
+     10
+    ],
+    [
+     18,
+     8
+    ],
+    [
+     18,
+     9
+    ],
+    [
+     18,
+     10
+    ],
+    [
+     19,
+     8
+    ],
+    [
+     19,
+     9
+    ],
+    [
+     19,
+     10
+    ]
+   ]
+  }
+ ],
+ "gesperrt": 65,
+ "wegkacheln": 83,
+ "freieBauplaetze": 132,
+ "weggelasseneBloeckeAusWegJson": "die sechs namenlosen Blöcke sind durch die sechs Windsteine (2x2) ersetzt"
+}

@@ -1,0 +1,132 @@
+{
+ "tuch": {
+  "periodeS": 2.6,
+  "skewDeg": 7,
+  "scaleX": [
+   1,
+   0.86
+  ],
+  "ursprung": "oben Mitte"
+ },
+ "taubePick": {
+  "periodeS": 3.2,
+  "nickenDeg": 22
+ },
+ "taubeFlug": {
+  "fluegelschlagS": 0.36,
+  "quelle": "positions.flug"
+ },
+ "rufRing": {
+  "periodeS": 3.6,
+  "echoVerzugS": 0.6,
+  "ringe": 3,
+  "abstandS": 0.22,
+  "weg": 60,
+  "scale": [
+   0.5,
+   1.8
+  ],
+  "deckkraft": [
+   1,
+   0
+  ]
+ },
+ "blatt": {
+  "periodeS": 9,
+  "drift": [
+   90,
+   60
+  ],
+  "drehungDeg": 540
+ },
+ "glanz": {
+  "periodeS": 3,
+  "scale": [
+   0.3,
+   1.1
+  ],
+  "deckkraft": [
+   0,
+   1
+  ]
+ },
+ "flirren": {
+  "periodeS": 2.4,
+  "dy": -10,
+  "deckkraft": [
+   0,
+   0.8
+  ]
+ },
+ "quelleKreis": {
+  "periodeS": 2.8,
+  "scale": [
+   0.25,
+   1
+  ],
+  "deckkraft": [
+   0.9,
+   0
+  ],
+  "anzahl": 2
+ },
+ "falter": {
+  "periodeS": 7,
+  "radius": [
+   26,
+   14
+  ],
+  "fluegelS": 0.25
+ },
+ "eule": {
+  "periodeS": 6,
+  "offen": [
+   0.55,
+   0.92
+  ]
+ },
+ "mechanik": {
+  "zyklusS": 2.4,
+  "schuss": {
+   "von": 0,
+   "bis": 0.4
+  },
+  "schallZurBuehne": {
+   "von": 0.1,
+   "bis": 0.85,
+   "ringe": 3,
+   "abstandS": 0.12,
+   "deckkraft": 0.95
+  },
+  "klangstein": {
+   "blitz": 0.9,
+   "ringScale": [
+    0.5,
+    1.9
+   ],
+   "dauer": 0.6
+  },
+  "schallZumEcho": {
+   "von": 0.95,
+   "bis": 1.65
+  },
+  "echoSchuss": {
+   "von": 1.65,
+   "bis": 2.1
+  },
+  "echoTurm": {
+   "erscheinenS": 0.5,
+   "deckkraft": [
+    0.66,
+    0.86
+   ],
+   "periodeS": 2.4,
+   "ton": "#8fdcf2",
+   "tonAnteil": 0.74,
+   "streifenAbstand": 5,
+   "streifenLuecke": 1.4,
+   "saum": "#1f6f9a"
+  }
+ },
+ "reducedMotion": "alle Schleifen stehen; Echo-Turm und Sockelring bleiben sichtbar, Schallweg als stehende gestrichelte Linie"
+}

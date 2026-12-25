@@ -1,0 +1,30 @@
+// Vorschauen, Mechanik-Kontaktbogen und Vergleichsbilder.
+import fs from 'fs';
+import { compose, shots, view, D, at, fig, P, chromium } from './compose.mjs';
+const b = await chromium.launch();
+await shots(Object.entries({ 1280: [1280, 800], 1920: [1920, 1080], 2560: [2560, 1440], 844: [844, 390] }).map(([n, [w, h]]) => ({ svg: compose({ n: 4 }), out: D + `vorschau-${n}.png`, ...view(w, h) })), b);
+const [sx, sy] = P.schlussstein, clip = [670, -10, 340, 520];
+const jobs = [5, 4, 3, 2, 1, 0].map((n) => ({ svg: compose({ n }), out: D + `shots/z${n}.png`, clip, scale: 1.25 }));
+jobs.push({ svg: compose({ n: 3, over: at('bereit-ring', sx, sy, 1) + at('klopfstern', sx, sy, 0.9) }), out: D + 'shots/bereit.png', clip, scale: 1.25 });
+jobs.push({ svg: compose({ n: 3, over: `<circle cx="${sx}" cy="${sy}" r="22" fill="#2b1a10" opacity="0.62"/><path d="M${sx} ${sy - 22}A22 22 0 1 1 ${sx - 22} ${sy}" fill="none" stroke="#ffe08a" stroke-width="6"/>` }), out: D + 'shots/laedt.png', clip, scale: 1.25 });
+const staub = P.staubfall.map(([x, y]) => at('staubwolke', x, y + 14, 1.3) + at('kiesel', x - 6, y + 40, 1.4)).join('');
+jobs.push({ svg: compose({ n: 3, over: [1, 2, 3, 4, 5].map((i) => fig(`welle-${i}`)).join('') + staub + [[150, 110], [340, 90], [370, 326], [260, 530], [600, 530]].map(([x, y]) => at('taumel', x, y - 30, 1.4)).join('') }), out: D + 'shots/klopfen.png', clip: [-20, -10, 1020, 660], scale: 1 });
+await shots(jobs, b);
+const img = (f) => 'data:image/png;base64,' + fs.readFileSync(D + f).toString('base64');
+const cells = [['5 Riegel: Licht in den Ritzen', 'z5'], ['4: das Tor gibt nach', 'z4'], ['3: ein Auge', 'z3'], ['2: Finger um die Kante', 'z2'], ['1: fast offen', 'z1'], ['offen: Orogas', 'z0'], ['bereit (antippen)', 'bereit'], ['lädt neu', 'laedt']];
+let h = '<body style="margin:0;background:#2b1a10;font:700 17px system-ui;color:#fff5e0;width:1760px"><div style="display:grid;grid-template-columns:repeat(4,425px);gap:12px;padding:12px">';
+for (const [t, f] of cells) h += `<figure style="margin:0"><img src="${img(`shots/${f}.png`)}" width="425"><figcaption>${t}</figcaption></figure>`;
+h += `</div><div style="padding:0 12px 12px">wirkt: großes Klopfen, Goldstaub springt aus den Geländestufen, Staub fällt, Gegner stolpern<br><img src="${img('shots/klopfen.png')}" width="1020"></div></body>`;
+let p = await b.newPage({ viewport: { width: 1760, height: 800 } }); await p.setContent(h); await p.screenshot({ path: D + 'mechanik.png', fullPage: true }); await p.close();
+// Vergleiche
+await shots([{ svg: compose({ n: 4 }), out: D + 'shots/neu-1280.png', ...view(1280, 800) }], b);
+const src = (f) => 'data:image/png;base64,' + fs.readFileSync(f).toString('base64');
+const fig2 = (t, f, w, ex = '') => `<figure style="margin:0"><img src="${src(f)}" width="${w}" style="display:block;${ex}"><figcaption>${t}</figcaption></figure>`;
+p = await b.newPage({ viewport: { width: 2564, height: 850 } });
+const body = 'margin:12px;background:#f4ead8;font:700 18px system-ui;';
+await p.setContent(`<body style="${body}display:flex;gap:12px;align-items:flex-start">${fig2('Weltkarte: Götterberg', D + 'ort-goetterberg.png', 1200)}${fig2('Spielkarte: Orogas klopft (Runde 3)', D + 'shots/neu-1280.png', 1280)}</body>`); await p.screenshot({ path: D + 'vergleich-ort.png' });
+await p.setViewportSize({ width: 2596, height: 850 }); await p.setContent(`<body style="${body}display:flex;gap:12px">${fig2('Runde 2', D + '../orogas-klopft-r2/vorschau-1280.png', 1280)}${fig2('Runde 3', D + 'shots/neu-1280.png', 1280)}</body>`); await p.screenshot({ path: D + 'vergleich-runden.png' });
+const imgs = [['Karawanenrast', D + 'v-karawanenrast.png'], ['Orogas klopft (Runde 3)', D + 'shots/neu-1280.png'], ['Der Windkreis (Runde 3)', D + '../windkreis-r3/vorschau-1280.png'], ['Straße der Riesen', D + 'v-riesen.png']];
+const row = (w) => `<div style="display:flex;gap:12px;margin-bottom:12px">${imgs.map(([t, f]) => fig2(t, f, w)).join('')}</div>`;
+await p.setViewportSize({ width: 2620, height: 900 }); await p.setContent(`<body style="${body}">${row(640)}${row(320)}</body>`); await p.screenshot({ path: D + 'vergleich.png', fullPage: true });
+await b.close();

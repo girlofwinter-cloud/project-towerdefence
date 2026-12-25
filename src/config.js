@@ -1210,13 +1210,138 @@ MAPS.windkreis = {
   // gemalte Szene src/scenes/windkreis-scene.js, Steine, Wind und Mystik src/painted-windkreis.js; keine Burg, keine Fahne
   theme: { painted: { scene: 'windkreis', noCastle: true, noFlag: true, loading: '#4a8080', ground: ['#4a8080', '#5b958e', '#32616e'] } }, // loading/ground: Hangfarben, bis das Bild da ist
 };
+// B-399 Akt III, Finale am Götterberg (bisher nur Testseite): ein langer Weg zum Lichttor, hinter dem Orogas klopft.
+// Wellen aus allen Sagenwesen des Akts, Zerberus als Schwerpunkt (Werte ungetestet, Spieltest des Menschen).
+const OROGAS_HORDE = {
+  focus: 'cerberus',
+  formation: ['squads', 'rearguard', 'swarm'],
+  traits: CARAVAN_HORDE.traits,
+  normal: { ...CARAVAN_HORDE.normal, atLeast: { ...CARAVAN_HORDE.normal.atLeast, cerberus: 3, hydra: 2, talos: 1, harpy: 4 } },
+  pool: [
+    { home: 7, name: 'Götterboten', icon: 'runner', tip: 'Zentauren spüren keinen Frost: Blitz und Pfeile.', factors: { grunt: 0.2, runner: 2, tank: 0.5 }, atLeast: { runner: 30, harpy: 8, cerberus: 3 }, fill: ['runner', 'tank'], trim: ['grunt', 'tank'] },
+    { home: 11, name: 'Höllenrudel', icon: 'cerberus', tip: 'Zerberus wird schneller, wenn Köpfe fallen: Frost!', factors: { grunt: 0.2, runner: 0.2, tank: 0.4 }, atLeast: { cerberus: 18, minotaur: 6 }, fill: ['cerberus'], trim: ['grunt', 'runner', 'tank'] },
+    { home: 14, name: 'Sagenzug', icon: 'hydra', tip: 'Gift stoppt die Heilung der Hydra.', factors: { grunt: 0.1, runner: 0.2, tank: 0.4 }, atLeast: { hydra: 7, talos: 4, cerberus: 6, harpy: 12, minotaur: 8 }, fill: ['hydra', 'harpy'], trim: ['grunt', 'runner', 'tank'] },
+    { home: 18, name: 'Sturm auf das Tor', icon: 'talos', tip: 'Scharfschützen treffen Talos und Golems hart.', factors: { grunt: 0.1, runner: 0.4, tank: 0.8 }, atLeast: { talos: 6, hydra: 5, cerberus: 8, minotaur: 10 }, fill: ['cerberus', 'talos'], trim: ['grunt', 'runner'] },
+    { home: 11, name: 'Torwache', icon: 'shielded', tip: TIP.hardShields, factors: { grunt: 0.2, runner: 0.25, tank: 0.5, shielded: 9.4 }, atLeast: { shielded: 24, cerberus: 4 }, fill: ['tank', 'runner', 'grunt'], trim: ['grunt', 'runner', 'tank'] },
+    { home: 11, name: 'Himmelsschwarm', icon: 'harpy', tip: TIP.flyers, factors: { grunt: 0.2, runner: 0.25, bat: 4 }, atLeast: { bat: 24, harpy: 20 }, fill: ['harpy', 'bat'], trim: ['grunt', 'runner'] },
+  ],
+};
+const OROGAS = {
+  name: 'Orogas klopft',
+  waypoints: [[2, -1], [2, 5], [5, 5], [5, 2], [10, 2], [10, 6], [7, 6], [7, 9], [3, 9], [3, 12], [12, 12], [12, 8], [15, 8], [15, 6], [17, 6]],
+  // Gesperrte Kacheln aus docs/design/export/orogas-klopft/r3/hindernisse.json
+  obstacles: [
+    [18, 0], [19, 0], [18, 1], [19, 1], [18, 2], [19, 2], [18, 3], [19, 3], [18, 4], [19, 4], [18, 5], [19, 5], [18, 6], [19, 6], [18, 7], [19, 7], [18, 8], [19, 8], [18, 9], [19, 9], [17, 0], [17, 1], [17, 2], [17, 3], [17, 4], [17, 5], [17, 7], [17, 8], [17, 9], // Lichttor mit Berg und Treppe
+    [16, 0], [16, 1], [16, 2], // Fuß des Berges links vom Tor
+    [3, 0], [4, 0], [3, 1], [4, 1], [3, 2], [4, 2], [3, 3], [4, 3], // Tempelrest am Eingang
+    [0, 0], [1, 0], [0, 1], [1, 1], [0, 2], [1, 2], // Zypressen und Olivenbaum am Eingang
+    [6, 0], [7, 0], [8, 0], [9, 0], [6, 1], [7, 1], [8, 1], [9, 1], // Liegende Saeule oben
+    [0, 7], [1, 7], [0, 8], [1, 8], [0, 9], [1, 9], // Herabgestuerzter Tempelfluegel
+    [6, 10], [7, 10], [8, 10], [9, 10], [6, 11], [7, 11], [8, 11], [9, 11], // Zerfallene Saeule (Trommeln) unten
+    [14, 10], [15, 10], [16, 10], [14, 11], [15, 11], [16, 11], [14, 12], [15, 12], [16, 12], // Der sechste Stuhl
+    [0, 12], [1, 12], [0, 13], [1, 13], // Reiselager
+  ],
+  obstacleReason: 'Hier stehen das Tor, Felsen oder Trümmer',
+  // Das Lichttor (Kacheln): at = Schwelle, von der die Klopfwelle ausgeht; area = antippbare Fläche [x0, y0, x1, y1]
+  knock: { at: [20.2, 6.15], area: [17, -1.25, 23.15, 6.25] },
+  flagTiles: [],
+  world: 'alte-welt',
+  noNightmare: true,
+  ...Object.fromEntries(['typeHp', 'refillEnemies', 'excludeEnemies', 'bossSwap', 'looks', 'words'].map((k) => [k, MAPS.caravan[k]])),
+  horde: OROGAS_HORDE,
+  // Die Horde rennt hier schneller (MAP_INFO sagt es vorher an), Kopfgeld wie bei den Nachbarn
+  modifiers: { enemySpeed: 1.2, rewardFactor: 1.4 },
+  // gemalte Szene src/scenes/orogas-scene.js, Tor, Riegel, Orogas und Klopfwelle src/painted-orogas.js
+  theme: { painted: { scene: 'orogas', noCastle: true, noFlag: true, loading: '#c6b7da', ground: ['#c6b7da', '#d8cce8', '#a895c5'] } },
+};
 // Probestrecken zum Spielen: nur die Testseite hängt sie an MAPS (kein Menü, keine Weltkarte, kein Fortschritt).
-// Zurzeit leer: die Karten der Alten Welt bis zum Windkreis sind live.
-export const DRAFT_MAPS = {};
+// Eigene Horden je Akt-III-Karte (Mensch 25.12.: neue Gegner und spannende Trupps; Werte ungetestet, Spieltest des Menschen).
+// Die Lebenssumme je Welle hält HORDE.hpBand, es ändert sich die Mischung.
+const P3 = (home, name, icon, tip, factors, atLeast, fill, trim = ['grunt', 'runner', 'tank']) => ({ home, name, icon, tip, factors: { grunt: 0.15, runner: 0.2, tank: 0.5, ...factors }, atLeast, fill, trim });
+const TIP3 = {
+  heal: 'Priesterinnen heilen: Gift stoppt das.',
+  seer: 'Orakel schützt mit Schilden: Blitz hilft.',
+  hound: 'Weniger Köpfe, mehr Tempo: Frost!',
+  air: 'Harpyien fliegen: Kanonen treffen sie nicht.',
+  talos: 'Talos eilt mit geplatzter Ferse: Frost bereit!',
+  wisp: TIP.wisps,
+};
+const akt3Horde = (focus, formation, atLeast, pool) => ({
+  focus, formation,
+  traits: { runner: { frostproof: true }, shielded: { frostproof: true, blastResist: 0.5 } },
+  normal: { factors: { grunt: 0.55, runner: 1.4, tank: 0.85 }, atLeast, fill: ['minotaur', 'runner', 'tank'], trim: ['grunt', 'tank'] },
+  pool,
+});
+export const RUNENTORE_HORDE = akt3Horde('healer', ['squads', 'rearguard', 'zebra'], { minotaur: 4, harpy: 8, healer: 6 }, [
+  P3(7, 'Torspringer', 'runner', 'Zentauren spüren keinen Frost: Blitz und Pfeile.', { runner: 2 }, { runner: 30, harpy: 8 }, ['runner', 'harpy']),
+  P3(11, 'Heilerzug', 'healer', TIP3.heal, { tank: 0.9, healer: 3 }, { healer: 12, tank: 4 }, ['healer', 'tank', 'grunt']),
+  P3(14, 'Torharpyien', 'harpy', TIP3.air, {}, { harpy: 40 }, ['harpy']),
+  P3(18, 'Eherner Sprung', 'talos', TIP3.talos, { tank: 0.6 }, { talos: 8, healer: 8 }, ['talos', 'healer']),
+  P3(11, 'Sprungherde', 'minotaur', 'Minotauren stürmen getroffen los: Frost bremst.', {}, { minotaur: 22, harpy: 8 }, ['minotaur']),
+  P3(11, 'Amazonenflug', 'shielded', 'Blitz bricht Schilde, dann wirken Kanonen.', { shielded: 8 }, { shielded: 20, harpy: 12 }, ['harpy', 'runner']),
+]);
+export const MONDSPIEGEL_HORDE = akt3Horde('mage', ['zebra', 'rearguard', 'squads'], { cerberus: 3, harpy: 6, mage: 6 }, [
+  P3(7, 'Nachtläufer', 'runner', 'Zentauren spüren keinen Frost: Blitz und Pfeile.', { runner: 2 }, { runner: 30, cerberus: 3 }, ['runner', 'tank']),
+  P3(11, 'Schleierpriester', 'mage', TIP3.seer, { tank: 0.8, mage: 2.5 }, { mage: 12, tank: 4 }, ['mage', 'tank', 'grunt']),
+  P3(14, 'Höllenhunde', 'cerberus', TIP3.hound, {}, { cerberus: 10 }, ['cerberus']),
+  P3(18, 'Mondschatten', 'cerberus', TIP3.seer, { tank: 0.6 }, { cerberus: 10, mage: 10, harpy: 10 }, ['cerberus', 'harpy']),
+  P3(11, 'Mondlichter', 'wisp', TIP3.wisp, { mage: 2 }, { wisp: 20 }, ['wisp', 'cerberus']),
+  P3(11, 'Nachtflug', 'bat', 'Kanone und Frost treffen keine Flieger.', { bat: 4 }, { bat: 24, harpy: 16 }, ['bat', 'harpy']),
+]);
+export const DREI_TORE_HORDE = akt3Horde('cerberus', ['swarm', 'zebra', 'squads'], { minotaur: 4, cerberus: 4, healer: 3, mage: 3 }, [
+  P3(7, 'Torläufer', 'runner', 'Zentauren spüren keinen Frost: Blitz und Pfeile.', { runner: 2 }, { runner: 30, cerberus: 4 }, ['runner', 'tank']),
+  P3(11, 'Prophetenchor', 'mage', TIP3.seer, { tank: 0.7, mage: 2, healer: 2 }, { mage: 8, healer: 8 }, ['mage', 'healer', 'tank']),
+  P3(14, 'Dreiköpfige Meute', 'cerberus', TIP3.hound, { grunt: 0.1 }, { cerberus: 11 }, ['cerberus']),
+  P3(18, 'Zug der Prophezeiung', 'talos', TIP3.heal, { tank: 0.8 }, { talos: 6, cerberus: 8, healer: 10 }, ['talos', 'cerberus', 'healer']),
+  P3(11, 'Amazonenwall', 'shielded', 'Blitz bricht Schilde, dann wirken Kanonen.', { shielded: 9 }, { shielded: 24, healer: 6 }, ['tank', 'runner', 'grunt']),
+  P3(11, 'Orakelvögel', 'bat', 'Kanone und Frost treffen keine Flieger.', { bat: 5 }, { bat: 30, harpy: 10 }, ['bat', 'harpy']),
+]);
+// Besetzung dieser Karten: die Priester von Akt III kommen dazu
+export const akt3Cast = (extra) => ({
+  excludeEnemies: ['healer', 'mage', 'wisp', 'wail', 'skeleton', 'necro', 'digger'].filter((type) => !extra.includes(type)),
+  looks: { ...MAPS.caravan.looks, healer: 'heilpriesterin', mage: 'orakel' },
+});
+export const DRAFT_MAPS = { orogas: OROGAS }; // src/maps/index.js hängt die Kartenmodule an
+// Deckkraft durchscheinender Schüsse (p.ghost, Echo)
+export const GHOST_SHOT_ALPHA = 0.45;
 // Götterschalen (B-398, ungetestet: Spieltest des Menschen). push = Rückspülweite (Kacheln), bossFactor = Anteil davon bei
 // Bossen, recharge = Ladezeit je Schale (s Spielzeit, nur während einer Welle), duration = Lauf des Schwalls über den Steg (s),
 // carrySpeed = Tempo, mit dem ein erfasster Gegner zurückgetragen wird (Kacheln/s)
 export const BOWL = { push: 4, damageShare: 0.05, bossFactor: 0.25, recharge: 35, duration: 1, carrySpeed: 10 };
+// Orogas klopft (B-399, ungetestet: Spieltest des Menschen). Nach je riegelEvery geschafften Wellen fällt einer von
+// riegel Riegeln. stun = Stolperdauer (s) bei allen Riegeln bzw. offenem Tor, reach = Reichweite der Welle ab der Schwelle
+// (Kacheln: halbes Feld bis ganze Karte), beide steigen je Riegel gleichmäßig. travel = Lauf der Welle (s), recharge =
+// Ladezeit (s Spielzeit, nur während einer Welle), bossFactor = Anteil der Stolperdauer bei Bossen
+export const KNOCK = { riegel: 5, riegelEvery: 4, stun: [1, 2], reach: [10, 22], travel: 1, recharge: 30, bossFactor: 0.25 };
+// Orogas klopft (nur Optik, aus orogas-klopft-motion.json): Bewegung über der gemalten Szene (src/painted-orogas.js).
+// Zeiten s, Strecken Rahmen-px, Winkel Grad. Paare [a, b] = von/nach bzw. kleinster/größter Wert.
+export const OROGAS_MOTION = {
+  gate: [858, 296], // Fuß des Tors: Drehpunkt der Beule
+  banner: { period: 1.7, squeeze: 0.82, skew: 5 },
+  glint: { period: 4.6 },
+  cloud: { period: 26, way: 56, lift: 3 },
+  float: { period: 4.2, lift: 9, hop: 14 },
+  lamp: { period: 1.4, alpha: [0.55, 1], glows: [[22, '#ffd469', 0.3], [11, '#fff0b0', 0.4]] },
+  rays: { period: 6.5, alpha: [0.78, 1] },
+  cracks: { period: 3.6, alpha: [0.6, 1] },
+  blink: { period: 6.4, duration: 0.3 },
+  // Leises Zittern des Tors (nur Bild): Ausschlag je Zahl der Riegel (0 = offen)
+  tremble: { period: 3.6, shift: [0, 3.2, 2.6, 2, 1.5, 1], dust: [1, 4, 3] },
+  bulge: { duration: 0.7, shift: 6 },
+  debris: { duration: 2.2, stone: 1.2, delay: 0.05 },
+  // Druckwelle: spans = Bogenlängen übereinander (weiche Enden), half = halber Bogen um die Blickrichtung nach Westen,
+  // bands = [Abstand zur Front (negativ = dahinter), Breite, Farbe, Deckkraft]: Bodenschatten, heller Saum, Staubschleier
+  wave: {
+    fade: 0.45, half: 108, spans: [1, 0.9, 0.78],
+    bands: [[13, 14, '#6b578a', 0.09], [-86, 44, '#ffd469', 0.05], [-56, 40, '#ffd98a', 0.09], [-30, 32, '#ffe9a0', 0.14], [-12, 20, '#fff0c0', 0.24], [0, 7, '#fffaf0', 0.4]],
+  },
+  pebbles: { count: 44, hop: 14, duration: 0.55, scale: 1.2 }, // Goldkiesel, die die Welle anhebt
+  ready: { period: 3.2, scale: [0.9, 1.15], alpha: [0.45, 1] },
+  load: { radius: 23, width: 6, back: ['#2b1a10', 0.6], color: '#ffe08a' },
+  motes: { life: 11, drift: [-70, -46], color: '#fff0b0', edge: '#d99a2b', edgeWidth: 0.7 },
+  stumble: { duration: 1.1, tilt: 22, hop: 10, starLift: 9 },
+  sprite: { step: 0.5, max: 3 },
+};
 // Der Windkreis (nur Optik, aus windkreis-motion.json): Bewegung über der gemalten Szene (src/painted-windkreis.js).
 // Zeiten s, Strecken Rahmen-px, Winkel Grad. Paare [a, b] = von/nach bzw. kleinster/größter Wert. Die Drehzeiten stehen in WIND.
 export const WIND_MOTION = {
@@ -1708,7 +1833,7 @@ export const ENEMY_TYPES = {
   // Talos: fällt er auf heel.at der maxHp, platzt die Ferse: Rüstung weg, Tempo mal heel.speedFactor.
   talos: { name: 'Talos', hp: 600, speed: 0.6, reward: 16, leak: 2, radius: 15, color: '#c98a3a', armor: 0.4, heel: { at: 0.5, speedFactor: 1.6 } },
   // Zerberus: je Drittel Leben ein Kopf; headSpeed = Tempo-Faktor nach verbliebenen Köpfen.
-  cerberus: { name: 'Zerberus', hp: 240, speed: 1.0, reward: 12, leak: 2, radius: 14, color: '#7a3b34', headSpeed: { 3: 1, 2: 1.35, 1: 1.8 } },
+  cerberus: { name: 'Zerberus', hp: 420, speed: 1.0, reward: 12, leak: 2, radius: 14, color: '#7a3b34', headSpeed: { 3: 1, 2: 1.35, 1: 1.8 } },
   skeleton: { name: 'Skelett', hp: 18, speed: 0.9, reward: 1, leak: 1, radius: 10, color: '#e6e0cf' },
   // Glutling (B-170): slowImmune = immun gegen Frost-Slow und Einfrieren (Frost-Schaden wirkt normal);
   //   chillFactor = Anteil der Kälteschock-Verlangsamung, der trotzdem wirkt (0,5 = halbe Wirkung).
@@ -1743,7 +1868,6 @@ export const ENEMY_LOOKS = {
   amazone: { name: 'Amazone', type: 'shielded' },
   zyklop: { name: 'Zyklop', type: 'boss' },
   // Noch auf keiner Karte besetzt
-  satyr: { name: 'Satyr', type: 'grunt' },
   heilpriesterin: { name: 'Heilpriesterin', type: 'healer' },
   orakel: { name: 'Orakel-Priester', type: 'mage' },
 };
@@ -1755,11 +1879,12 @@ export const enemyType = (key) => ENEMY_LOOKS[key]?.type ?? key;
 export const mapText = (text, mapId) => (MAPS[mapId]?.words ?? []).reduce((t, [from, to]) => t.replaceAll(from, to), text);
 // Bewegung der Akt-III-Figuren (gegner-akt3-motion.json; Strecken Entwurfs-px, Zeiten s, Winkel Grad)
 export const AKT3_STYLE = {
+  size: { cerberus: 1.35 }, // Zeichen-Maßstab je Figur (nur Optik); Zerberus so groß wie Talos und Hydra
   gait: { // bob = Hub, step = ein Schritt, sway = Schwanken
     hoplit: { bob: 2, step: 0.6, sway: 3 }, zentaur: { bob: 4, step: 0.34, sway: 3 },
     golem: { bob: 3, step: 1.1, sway: 4 }, amazone: { bob: 2, step: 0.8, sway: 3 }, minotaur: { bob: 2.5, step: 0.8, sway: 3 },
     zyklop: { bob: 3, step: 1.2, sway: 4 }, medusa: { bob: 1.5, step: 1, sway: 3 },
-    satyr: { bob: 4, step: 0.55, sway: 5 }, heilpriesterin: { bob: 2.5, step: 0.8, sway: 3 }, orakel: { bob: 1.5, step: 0.9, sway: 2.5 },
+    heilpriesterin: { bob: 2.5, step: 0.8, sway: 3 }, orakel: { bob: 1.5, step: 0.9, sway: 2.5 },
     hydra: { bob: 0, step: 1.8, sway: 1.5 }, harpy: { bob: 0, step: 1, sway: 0 },
     talos: { bob: 2, step: 1.4, sway: 3 }, cerberus: { bob: 1.7, step: 0.9, sway: 2.5 },
   },
@@ -1779,6 +1904,9 @@ export const AKT3_STYLE = {
   },
   cerberus: {
     nod: { y: 1.3, period: 1.4, offset: 0.35 }, tail: { angle: 6, pivot: [22.4, 58.1], period: 0.7 }, speedLines: { alpha: 0.35, x: -3.3, period: 0.3 },
+    // Feueratem (nur Optik, Mensch 25.12.): alle period s für length s aus jedem verbliebenen Kopf; mouths = [x, y, Richtung] in Figur-px
+    fire: { period: 2.8, length: 0.9, reach: 34, flames: 7, radius: 8, colors: ['#ff6a1f', '#ffa62b', '#ffe16a'],
+      mouths: { 3: [[43.5, 32, 0], [18, 46, -0.55], [69, 46, 0.55]], 2: [[43.5, 32, 0], [69, 46, 0.55]], 1: [[43.5, 32, 0]] } },
     puff: { size: 52.8, hold: 0.25, life: 0.6, from: 0.6, to: 1.35, rise: 9.2, jerk: 2.6, heads: { 2: [12.5, 33], 1: [61.4, 25.1] } },
   },
   charge: { bob: 3, step: 0.3, sway: 3, windup: 0.25, back: 6 },
@@ -2568,7 +2696,8 @@ export const WORLD_LEVELS = { views: ['insel', 'welten'], defaultView: 'insel', 
 export const OLD_WORLD_ISLAND = {
   id: 'alte-welt',
   first: 'karawanenrast',
-  maps: { karawanenrast: 'caravan', riesenstrasse: 'giants', hallen: 'hallen', runenhain: 'windkreis' }, // Ort auf der Insel -> Karte in MAPS, in Reihenfolge der Route
+  maps: { karawanenrast: 'caravan', riesenstrasse: 'giants', hallen: 'hallen', runenhain: 'windkreis', orakel: 'mondspiegel' }, // Ort auf der Insel -> erste Karte in MAPS, in Reihenfolge der Route
+  more: { runenhain: ['runentore'], orakel: ['drei-tore'] }, // weitere Karten am selben Ort (in der Ort-Tafel umschaltbar)
   // Canvas der Insel (old-world-canvas.js): Bilder je Sekunde, höchste Pixeldichte, Rand um den Ausschnitt in Szene-px
   paint: { fps: 30, maxDpr: 1.5, margin: 120 },
   plaque: {
@@ -2587,6 +2716,7 @@ export const OLD_WORLD_ISLAND = {
     riesenstrasse: { at: [194, -128], ring: [194, -140], flag: [44, -76], clouds: [11, 12, 14, 15, 16, 17, 18, 19, 20] }, // Straße zwischen den Riesenfüßen
     hallen: { at: [0, -128], ring: [0, -140], flag: [-130, -40], clouds: [10, 13, 21] }, // Tempelgiebel in der Lagune
     runenhain: { at: [0, -138], ring: [0, -150], flag: [-128, -44], clouds: [3, 5, 6, 7, 8, 9] }, // schwebende Runensteine
+    orakel: { at: [0, -128], ring: [0, -140], flag: [-110, -36], clouds: [0, 1, 2] }, // Halbrund der Seherin
   },
   // Die Anfangswolken lassen den Berg frei. Für den gesperrten Götterberg
   // wird eine bestehende Wolkenbank über seiner Ortsminiatur platziert.
@@ -2597,8 +2727,11 @@ export const OLD_WORLD_ROUTE = [
   { map: 'caravan', type: 'route', at: [0, 0], patch: [118, 56], scale: 1 },
   { map: 'giants', type: 'route', at: [0, 0], patch: [118, 56], scale: 1 },
   { map: 'hallen', type: 'route', at: [0, 0], patch: [118, 56], scale: 1 },
-  { map: 'windkreis', type: 'route', at: [0, 0], patch: [118, 56], scale: 1 },
+  ...['windkreis', 'runentore', 'mondspiegel', 'drei-tore'].map((map) => ({ map, type: 'route', at: [0, 0], patch: [118, 56], scale: 1 })),
 ];
+// Alle Karten eines Orts auf der Insel bzw. der Ort einer Karte
+export const oldWorldMapsAt = (place) => [OLD_WORLD_ISLAND.maps[place], ...(OLD_WORLD_ISLAND.more[place] ?? [])].filter(Boolean);
+export const oldWorldPlaceOf = (map) => Object.keys(OLD_WORLD_ISLAND.maps).find((place) => oldWorldMapsAt(place).includes(map));
 // B-395: Aufbruch in die Alte Welt. Koordinaten wie WORLDS_ATLAS.viewBox; view = Ausschnitt, der immer ganz zu sehen ist.
 // route: Weg vom Vulkan zur Küste, Seeweg nördlich um die „?“-Insel, Landweg zur Karawanenrast. keel = Wasserlinie im Schiffsbild (Anteil).
 export const VOYAGE = {
@@ -3667,6 +3800,9 @@ export const SOUND = {
       caravan: { file: 'music-akt3', gain: 1.1 }, // Akt III: Ancient greek inspired folk (Mensch 22.12.), RMS 0,192; x1,1 wie Küstenwache (Mensch 23.12.: zu leise)
       giants:  { file: 'music-giants', gain: 1.8 }, // Misty Ridge (Mensch 25.12.), RMS 0,12
       hallen:  { file: 'music-akt3', gain: 1.1 }, // wie die Karawanenrast
+      runentore: { file: 'music-runenhain', gain: 1.3 }, // My Little Garden of Eden
+      mondspiegel: { file: 'music-orakel', gain: 1.5 }, // Singing Violin
+      'drei-tore': { file: 'music-orakel', gain: 1.5 },
       windkreis: { file: 'music-windkreis', gain: 1.5 }, // Mystical Celtic Instrumental (Mensch 25.12.), RMS 0,142
       mine:    { file: 'music-mine', gain: 1 }, // King's Feast (Mensch 05.12.), RMS 0,187; +3,5 dB (Mensch: zu leise)
     },

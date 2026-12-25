@@ -1,16 +1,18 @@
 // Unit-Tests für Rendering mit Mock-Kontext (Gelände, Türme, Effekte)
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createGame, buildTower, towerStats, spawnEnemy, update, pourBowl } from '../src/game.js';
+import { createGame, buildTower, towerStats, spawnEnemy, update, pourBowl, knockGate } from '../src/game.js';
 import { parseFigure } from '../src/svg-figure.js';
 import { drawHallsMotion, drawHallsOver, hallsFigures, hallsBowlLook, wetStretch, pointerAlpha } from '../src/painted-hallen.js';
 import { HALLS_SCENE } from '../src/scenes/hallen-scene.js';
+import { drawOrogasMotion, drawOrogasOver, orogasView, orogasParts, orogasOverParts, orogasFigures, stumblePose } from '../src/painted-orogas.js';
+import { OROGAS_SCENE, OROGAS_POSITIONS } from '../src/scenes/orogas-scene.js';
 import { drawWindMotion, windFigures, windParts, windView, windHalves, veil } from '../src/painted-windkreis.js';
 import { WIND_SCENE } from '../src/scenes/windkreis-scene.js';
 
 import { recoilOffset } from '../src/tower-fx.js';
 
-import { FIGURE_STYLE, TOWER_TYPES, TILE, COLS, ROWS, MAPS, HALLS_MOTION, DRAFT_MAPS, WIND_MOTION, WIND } from '../src/config.js';
+import { FIGURE_STYLE, TOWER_TYPES, TILE, COLS, ROWS, MAPS, HALLS_MOTION, DRAFT_MAPS, WIND_MOTION, WIND, KNOCK } from '../src/config.js';
 
 import { liveParticles, SHAKE_MAX } from '../src/fx-system.js';
 import { mockCtx, freeTileNearPath, withoutRandom, minBuildMs } from './helpers.js';
@@ -3362,4 +3364,74 @@ test('Windkreis: reduzierte Bewegung steht still; Zeichnen läuft in Canvas und 
     assert.ok(calls.length > 0);
     assert.equal(calls.filter(([k]) => k === 'save').length, calls.filter(([k]) => k === 'restore').length);
   }
+});
+
+// ---------- Orogas klopft (B-399) ----------
+const orogasGame = () => { Object.assign(MAPS, DRAFT_MAPS); return createGame({ mapId: 'orogas', seed: 1 }); };
+
+test('Orogas: Szene und Figuren parsen vollständig ohne NaN, Plätze kennen nur vorhandene Figuren', () => {
+  const els = parseFigure(OROGAS_SCENE).all;
+  assert.equal(els.length, (OROGAS_SCENE.match(/<(path|circle|ellipse|rect|line)\b/g) || []).length);
+  for (const el of [...els, ...Object.values(orogasFigures()).flatMap((f) => f.els)]) assert.ok(el.box.every(Number.isFinite), el.d || el.tag);
+  for (const name of Object.values(OROGAS_POSITIONS.reihenfolge).flat()) assert.ok(orogasFigures()[name], name);
+});
+
+test('Orogas: je Riegelzahl die passenden Riegel am Tor, offen zeigt Orogas', () => {
+  const s = orogasGame();
+  for (const [wave, riegel] of [[0, 5], [4, 4], [8, 3], [12, 2], [16, 1], [20, 0]]) {
+    s.wave = wave;
+    const names = windNames(orogasParts(orogasView(s), 1));
+    assert.equal(orogasView(s).riegel, riegel);
+    assert.equal(names.filter((n) => n.startsWith('riegel-')).length, riegel);
+    assert.equal(names.filter((n) => n.startsWith('liegt-')).length, 5 - riegel);
+    assert.ok(names.includes(`tor-${riegel}`) && names.includes(`strahlen-${riegel}`));
+    assert.equal(names.includes('gesicht'), riegel === 0);
+  }
+});
+
+test('Orogas: bereit, klopfen und laden wählen ihre Teile; die Welle folgt der Spiel-Logik', () => {
+  const s = orogasGame();
+  const wave = () => orogasOverParts(orogasView(s), 1).find((p) => p[0] === 'wave');
+  assert.ok(windNames(orogasParts(orogasView(s), 1)).includes('klopfstern'));
+  assert.equal(wave(), undefined);
+  knockGate(s);
+  s.time += 0.5;
+  assert.equal(wave()[1], (s.knock.reach * 0.5) / KNOCK.travel);
+  const parts = orogasParts(orogasView(s), 1);
+  assert.ok(windNames(parts).includes('staubwolke') && !windNames(parts).includes('klopfstern'));
+  assert.ok(parts.some((p) => p[0] === 'load'));
+  assert.ok(windNames(orogasOverParts(orogasView(s), 1)).includes('kiesel'), 'Kiesel hüpfen mit der Welle');
+  s.time += 5;
+  assert.equal(wave(), undefined);
+});
+
+test('Orogas: reduzierte Bewegung steht still ohne Welle und Staub; Zeichnen läuft in Canvas und Rand', () => {
+  const s = orogasGame();
+  knockGate(s);
+  s.time += 0.4;
+  const view = orogasView(s);
+  assert.deepEqual(orogasParts(view, 1, { reduced: true }), orogasParts(view, 7, { reduced: true }));
+  assert.ok(!windNames(orogasParts(view, 1, { reduced: true })).some((n) => ['staubwolke', 'kiesel', 'funkel'].includes(n)));
+  assert.deepEqual(orogasOverParts(view, 1, { reduced: true }), []);
+  for (const drawIt of [(ctx) => drawOrogasMotion(ctx, s, 2), (ctx) => drawOrogasMotion(ctx, s, 2, false, false, true), (ctx) => drawOrogasOver(ctx, s, 2)]) {
+    const { ctx, calls } = recordingCtx();
+    drawIt(ctx);
+    assert.ok(calls.length > 0);
+    assert.equal(calls.filter(([k]) => k === 'save').length, calls.filter(([k]) => k === 'restore').length);
+  }
+});
+
+test('Orogas: stolpernde Gegner taumeln und tragen Sternchen', async () => {
+  const { drawEnemy } = await import('../src/render-enemies.js');
+  const s = orogasGame();
+  const e = spawnEnemy(s, 'grunt', 1);
+  Object.assign(e, { stumbleAt: 0, stumbleUntil: 1 });
+  assert.notEqual(stumblePose(e, 0.2).tilt, 0);
+  assert.deepEqual(stumblePose(e, 0.2, true), { tilt: 0, hop: 0 });
+  const count = (time) => {
+    const { ctx, calls } = recordingCtx();
+    drawEnemy(ctx, e, time, s.path);
+    return calls.length;
+  };
+  assert.ok(count(0.9) > count(1.1), 'danach ohne Zeichen');
 });

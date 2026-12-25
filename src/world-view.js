@@ -9,7 +9,7 @@ import { speakerView } from './story-talk.js';
 export const WORLD_SUB = {
   meadow: 'Lindenbach', ice: 'Eishafen Frostmark', volcano: 'Drachenhort von Glutfels', graveyard: 'Im Dunkelwald',
   fork: 'Dorf Goldähr', mine: 'Im Grauen Hochland', coast: 'Burg am Kap', pirates: 'Vor der Westküste',
-  caravan: 'Die Alte Welt', giants: 'Die Alte Welt', hallen: 'Die Alte Welt', windkreis: 'Im Runenhain', xmas: 'Insel Tannenlicht', race: 'Bonus-Karte im Südmeer', manta: 'Bonus-Karte in der Mantabucht',
+  caravan: 'Die Alte Welt', giants: 'Die Alte Welt', hallen: 'Die Alte Welt', windkreis: 'Im Runenhain', runentore: 'Im Runenhain', mondspiegel: 'Am Orakel', 'drei-tore': 'Am Orakel', xmas: 'Insel Tannenlicht', race: 'Bonus-Karte im Südmeer', manta: 'Bonus-Karte in der Mantabucht',
 };
 const wonWord = (won) => (won ? 'geschafft' : 'noch nicht geschafft');
 const firstSentence = (text) => String(text ?? '').match(/^.*?[.!?](?=\s|$)/)?.[0] ?? '';

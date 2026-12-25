@@ -1,0 +1,429 @@
+{
+ "bauplaetze": 143,
+ "freiAmWeg": 74,
+ "wegkacheln": 62,
+ "staerksteFreie": [
+  {
+   "kachel": [
+    1,
+    8
+   ],
+   "wegkachelnInReichweite3": 9
+  },
+  {
+   "kachel": [
+    2,
+    5
+   ],
+   "wegkachelnInReichweite3": 9
+  },
+  {
+   "kachel": [
+    2,
+    7
+   ],
+   "wegkachelnInReichweite3": 9
+  },
+  {
+   "kachel": [
+    3,
+    5
+   ],
+   "wegkachelnInReichweite3": 9
+  },
+  {
+   "kachel": [
+    4,
+    4
+   ],
+   "wegkachelnInReichweite3": 9
+  }
+ ],
+ "hindernisse": [
+  {
+   "name": "Abgrund Spalte 6",
+   "kacheln": [
+    [
+     6,
+     0
+    ],
+    [
+     6,
+     1
+    ],
+    [
+     6,
+     2
+    ],
+    [
+     6,
+     3
+    ],
+    [
+     6,
+     4
+    ],
+    [
+     6,
+     5
+    ],
+    [
+     6,
+     6
+    ],
+    [
+     6,
+     7
+    ],
+    [
+     6,
+     8
+    ],
+    [
+     6,
+     9
+    ],
+    [
+     6,
+     10
+    ],
+    [
+     6,
+     11
+    ],
+    [
+     6,
+     12
+    ],
+    [
+     6,
+     13
+    ]
+   ]
+  },
+  {
+   "name": "Abgrund Spalte 14",
+   "kacheln": [
+    [
+     14,
+     0
+    ],
+    [
+     14,
+     1
+    ],
+    [
+     14,
+     2
+    ],
+    [
+     14,
+     3
+    ],
+    [
+     14,
+     4
+    ],
+    [
+     14,
+     5
+    ],
+    [
+     14,
+     6
+    ],
+    [
+     14,
+     7
+    ],
+    [
+     14,
+     8
+    ],
+    [
+     14,
+     9
+    ],
+    [
+     14,
+     10
+    ],
+    [
+     14,
+     11
+    ],
+    [
+     14,
+     12
+    ],
+    [
+     14,
+     13
+    ]
+   ]
+  },
+  {
+   "name": "Abbruch am Eingangsgrat",
+   "kacheln": [
+    [
+     0,
+     9
+    ],
+    [
+     1,
+     9
+    ],
+    [
+     2,
+     9
+    ],
+    [
+     3,
+     9
+    ],
+    [
+     0,
+     11
+    ],
+    [
+     1,
+     11
+    ],
+    [
+     2,
+     11
+    ],
+    [
+     3,
+     11
+    ],
+    [
+     5,
+     10
+    ]
+   ]
+  },
+  {
+   "name": "Zypressen oben links",
+   "kacheln": [
+    [
+     0,
+     0
+    ]
+   ]
+  },
+  {
+   "name": "Hainstein (Kreisstein West)",
+   "kacheln": [
+    [
+     2,
+     3
+    ],
+    [
+     3,
+     3
+    ],
+    [
+     2,
+     4
+    ],
+    [
+     3,
+     4
+    ]
+   ]
+  },
+  {
+   "name": "Gestuerzter Runenstein",
+   "kacheln": [
+    [
+     2,
+     8
+    ],
+    [
+     3,
+     8
+    ],
+    [
+     3,
+     7
+    ]
+   ]
+  },
+  {
+   "name": "Tor A hinein",
+   "kacheln": [
+    [
+     5,
+     1
+    ],
+    [
+     5,
+     3
+    ]
+   ]
+  },
+  {
+   "name": "Tor A heraus",
+   "kacheln": [
+    [
+     8,
+     2
+    ],
+    [
+     8,
+     4
+    ]
+   ]
+  },
+  {
+   "name": "Tor B hinein",
+   "kacheln": [
+    [
+     12,
+     10
+    ],
+    [
+     12,
+     12
+    ]
+   ]
+  },
+  {
+   "name": "Tor B heraus",
+   "kacheln": [
+    [
+     15,
+     1
+    ],
+    [
+     15,
+     3
+    ]
+   ]
+  },
+  {
+   "name": "Grosser Stein (Sockel)",
+   "kacheln": [
+    [
+     9,
+     2
+    ],
+    [
+     10,
+     2
+    ]
+   ]
+  },
+  {
+   "name": "Kreisstein Mitte oben",
+   "kacheln": [
+    [
+     10,
+     4
+    ],
+    [
+     10,
+     5
+    ],
+    [
+     10,
+     6
+    ],
+    [
+     11,
+     5
+    ]
+   ]
+  },
+  {
+   "name": "Zerbrochener Scheibenring",
+   "kacheln": [
+    [
+     10,
+     8
+    ],
+    [
+     9,
+     9
+    ],
+    [
+     10,
+     9
+    ],
+    [
+     10,
+     10
+    ]
+   ]
+  },
+  {
+   "name": "Kreisstein Ost",
+   "kacheln": [
+    [
+     16,
+     4
+    ],
+    [
+     17,
+     4
+    ],
+    [
+     16,
+     5
+    ]
+   ]
+  },
+  {
+   "name": "Olivenbaum der Ostterrasse",
+   "kacheln": [
+    [
+     16,
+     7
+    ],
+    [
+     16,
+     8
+    ],
+    [
+     17,
+     8
+    ]
+   ]
+  },
+  {
+   "name": "Orogas-Grat",
+   "kacheln": [
+    [
+     17,
+     0
+    ],
+    [
+     18,
+     0
+    ],
+    [
+     19,
+     0
+    ],
+    [
+     19,
+     1
+    ]
+   ]
+  },
+  {
+   "name": "Abbruchkante unten",
+   "kacheln": [
+    [
+     7,
+     13
+    ],
+    [
+     13,
+     13
+    ]
+   ]
+  }
+ ]
+}

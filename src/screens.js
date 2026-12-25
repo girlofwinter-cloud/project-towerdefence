@@ -1,7 +1,7 @@
 // Startbildschirm mit Kartenkarten und Spielende-Plakette (Stil 1, C5).
 // Reine Funktionen (mapCards, endView, doneSvg) sind in Node testbar; mountStartScreen braucht das DOM
 // und wird nur von main.js aufgerufen. Fortschritt wird hier nur gelesen, nie gespeichert.
-import { OLD_WORLD_ISLAND, WORLD_LEVELS, WORLD_INSEL, WORLDS_ATLAS, MAPS, MAX_WAVES, maxWavesFor, VIEW_WIDTH, VIEW_HEIGHT, FRAME_MARGIN, XMAS_PROMO, BADGE_TIERS, GOLD_CONDITIONS, COSMETICS, TOWER_TYPES, DAILY_REWARDS, DAILY_BADGE_NAMES, PENNANT_COLORS, CURSES, CURSE_MEDALS } from './config.js';
+import { oldWorldMapsAt, oldWorldPlaceOf, OLD_WORLD_ISLAND, WORLD_LEVELS, WORLD_INSEL, WORLDS_ATLAS, MAPS, MAX_WAVES, maxWavesFor, VIEW_WIDTH, VIEW_HEIGHT, FRAME_MARGIN, XMAS_PROMO, BADGE_TIERS, GOLD_CONDITIONS, COSMETICS, TOWER_TYPES, DAILY_REWARDS, DAILY_BADGE_NAMES, PENNANT_COLORS, CURSES, CURSE_MEDALS } from './config.js';
 import { skinSet } from './skins.js';
 import { xmasPromoState, xmasDefsHtml, xmasShelfHtml, xmasPillHtml, xmasRibbonHtml, xmasRowLabel, XMAS_MEDAL_SVG } from './xmas-promo.js'; // B-306
 import { NM_WOOD_OF_MAP } from './nm-wood.js';
@@ -216,7 +216,11 @@ export const MAP_INFO = {
   caravan: { desc: 'Die Karawane rastet im Schatten einer Riesenhand. Ein langer Weg führt durch die Dünen, an Oase und Lager vorbei.', facts: ['1 Eingang, langer Weg', 'Steinhand, Oase und Lager'] },
   giants: { desc: 'Zwei Wege treffen sich zwischen den Füßen eines Riesen und trennen sich über Kreuz wieder. Talos, der Riese aus Erz, marschiert mit.', facts: ['2 Eingänge, 2 Ausgänge', 'Riesenfüße und Trümmer im Feld'] },
   hallen: { desc: 'Zwei Stege führen über die Lagune zur Tempeltreppe. Tippe eine Götterschale an: Ihr Wasser spült die Horde auf ihrem Steg zurück. Die Hydra heilt sich.', facts: ['2 Stege, 1 Ausgang', '2 Götterschalen zum Kippen'] },
+  orogas: { desc: 'Hier rennt die Horde schneller. Tippe das Tor an: Orogas klopft und bringt sie ins Stolpern.', facts: ['1 Eingang, schnellere Horde', 'Tor antippen: Orogas klopft'] }, // B-399 (bisher nur Testseite)
   windkreis: { desc: 'Schwebende Runensteine im Morgennebel. Anemor dreht den Wind, und die Horde läuft andersherum um den großen Stein: Verteidige beide Seiten. Die Runen zählen bis zum Drehen herunter.', facts: ['1 Eingang, der Wind bestimmt den Weg', 'Harpyien fliegen: Kanonen treffen nicht'] },
+  runentore: { desc: 'Drei Terrassen über dem Nebelmeer, verbunden durch Runentore. Tippt das geladene Tor an: Die nächste Gruppe läuft eine Ehrenrunde.', facts: ['3 Terrassen, 2 Runentore', 'Tor antippen: Ehrenrunde'] },
+  'drei-tore': { desc: 'Drei Hundeköpfe sind die Eingänge zum Orakel. Die Quelle zeigt, wer woher kommt, und je Welle könnt Ihr ein Tor verschließen.', facts: ['3 Eingänge, 1 Ausgang', 'Tor antippen: verschließen'] },
+  mondspiegel: { desc: 'Nachts im Theater der Seherin sind die Gegner verschleiert: Nur im Mondstrahl treffen Eure Türme voll. Tippt eine Steinfigur an, um den Strahl zu lenken.', facts: ['Im Schatten nur gut halber Schaden', 'Steinfigur antippen: Strahl lenken'] }, // B-399 (bisher nur Testseite)
   mine: { desc: 'Gegner verschwinden in zwei Stollen und tauchen auf der anderen Seite wieder auf. Im Stollen trifft sie nichts, leuchtende Augen am Tor kündigen sie an.', facts: ['2 Stollen, Gegner unsichtbar', 'Berg und Stollen nicht bebaubar'] },
 };
 const PLAY_SVG = '<svg width="24" height="26" viewBox="0 0 20 22" aria-hidden="true"><path d="M3 2 L18 11 L3 20Z" fill="currentColor" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round"/></svg>';
@@ -271,6 +275,7 @@ export function worldCardHtml(card, promo = null) {
   const night = card.act === 2; // Akt II: „Spielen“ startet die Nachtkarte
   return `<button type="button" class="wc-close rb" aria-label="Tafel schließen">${WORLD_ICONS.close}</button>`
     + `<h2 class="book-name" id="world-card-name">${card.name}</h2><p class="wc-sub">${card.sub}</p>`
+    + (card.siblings?.length ? `<div class="wc-maps" role="group" aria-label="Karten an diesem Ort">${card.siblings.map((m) => `<button type="button" class="wc-map" data-map="${m.id}" aria-pressed="${m.on}"${m.locked ? ' disabled' : ''}>${m.name}</button>`).join('')}</div>` : '')
     + `<p class="wc-state"><span class="book-rating">${doneSvg(!locked && card.won, 24)}</span><span class="book-status">${card.state}</span></p>`
     + (card.line ? `<p class="wc-line book-desc">${card.line}</p>` : '')
     + (card.open && (!night || WORLD_STORY_ACT2[card.id]) ? '<button type="button" class="wc-story">Geschichte lesen</button>' : '')
@@ -429,7 +434,6 @@ export function mountStartScreen(root, opts) {
     // Bonus- und Event-Karten leben auf der Weltkarte; die Insel zeigt nur den Hauptweg, keine freien Plätze
     // Alte Welt: gesperrte Orte haben keinen Knopf, nur das graue Schild im Bild (render-old-world.js)
     const onIsland = (p) => p.type === 'route' && (builtWorld !== OLD_WORLD_ISLAND.id || p.status !== 'locked');
-    island = { ...world, places: world.places.filter(onIsland), free: [] };
     const night = act === 2;
     updateIslandChrome();
     const second = canEnterActTwo(progress, open);
@@ -438,8 +442,10 @@ export function mountStartScreen(root, opts) {
     for (const b of actBtns) if (b.dataset.act !== '1') b.hidden = !(b.dataset.act === '2' ? second : third);
     const set = (sel, text) => { const el = root.querySelector(sel); if (el) el.textContent = text; };
     set('.world-banner', builtWorld === OLD_WORLD_ISLAND.id ? WORLD_ACT3_TITLE : night ? WORLD_ACT2_TITLE : WORLD_ACT1_TITLE);
-    const selectable = isAtlas() && cardOpen ? world.places : island.places; // Bonus-Karten nur mit offener Tafel auf der Weltkarte
-    if (!selectable.some((p) => p.id === selected)) selected = world.next ?? island.places[0].id;
+    const shown = world.places.filter(onIsland);
+    const selectable = isAtlas() && cardOpen ? world.places : shown; // Bonus-Karten nur mit offener Tafel auf der Weltkarte
+    if (!selectable.some((p) => p.id === selected)) selected = world.next ?? shown[0].id;
+    island = { ...world, places: onePerSite(shown), free: [] };
     const now = performance.now() / 1000;
     const locked = new Set(world.places.filter((p) => p.status === 'locked').map((p) => p.id));
     for (const id of lockedSeen ?? []) if (!locked.has(id)) dissolve.set(id, now);
@@ -453,6 +459,27 @@ export function mountStartScreen(root, opts) {
     }
     draw();
     refreshLevel();
+  }
+
+  // Alte Welt: je Ort ein Knopf, auch wenn er mehrere Karten hat (gewählte, sonst die nächste, sonst die erste)
+  function onePerSite(places) {
+    if (builtWorld !== OLD_WORLD_ISLAND.id) return places;
+    const best = (p) => (p.id === selected ? 2 : p.id === world.next ? 1 : 0);
+    const sites = new Map();
+    for (const p of places) {
+      const site = oldWorldPlaceOf(p.id);
+      if (!sites.has(site) || best(p) > best(sites.get(site))) sites.set(site, p);
+    }
+    return [...sites.values()];
+  }
+  // In der Ort-Tafel zu einer anderen Karte desselben Orts wechseln
+  function switchMap(id) {
+    selected = id;
+    island = { ...island, places: onePerSite(world.places.filter((p) => p.type === 'route' && p.status !== 'locked')) };
+    drawPlaces();
+    mark();
+    drawCard();
+    cardEl.querySelector(`.wc-map[data-map="${id}"]`)?.focus({ preventScroll: true });
   }
 
   // Maße, Canvas, Orte und Tafel neu aufbauen
@@ -497,7 +524,7 @@ export function mountStartScreen(root, opts) {
   // Alte Welt: Orte liegen auf ihrer gemalten Insel, Anker und Maßstab kommen aus deren Szene
   function placeView(place) {
     if (builtWorld !== OLD_WORLD_ISLAND.id) return { view: layout, place, box: () => placeBox(layout, place) };
-    const [key] = Object.entries(OLD_WORLD_ISLAND.maps).find(([, map]) => map === place.id);
+    const key = oldWorldPlaceOf(place.id);
     const site = oldView.sites.find(({ id }) => id === key);
     const { at, ring } = OLD_WORLD_ISLAND.playable[key];
     const view = { ...layout, s: oldView.s, x: oldView.x, y: oldView.y };
@@ -530,7 +557,9 @@ export function mountStartScreen(root, opts) {
     // B-394: Albtraum-Knopf nach dem ersten Sieg (Testseite immer)
     const curse = card.open && curseOffered(progress, card.id, !!opts.allOpen && !opts.worldDemo?.())
       ? { ...CURSES[MAPS[card.id].curse], medal: curseMedal(progress, card.id) } : undefined;
-    cardEl.innerHTML = worldCardHtml({ ...card, curse }, promo());
+    const ids = isOldIsland() ? oldWorldMapsAt(oldWorldPlaceOf(card.id)) : [];
+    const siblings = ids.length > 1 ? ids.map((id) => ({ id, name: MAPS[id].name, on: id === card.id, locked: world.places.find((p) => p.id === id)?.status === 'locked' })) : [];
+    cardEl.innerHTML = worldCardHtml({ ...card, curse, siblings }, promo());
     cardEl.style.width = `${layout.card}px`;
     cardEl.style.maxHeight = 'none';
     const height = cardEl.offsetHeight;
@@ -661,6 +690,7 @@ export function mountStartScreen(root, opts) {
     const t = ev.target instanceof Element ? ev.target.closest('button') : null;
     if (!t) return;
     if (t.matches('.wc-close')) closeCard();
+    else if (t.matches('.wc-map')) switchMap(t.dataset.map);
     else if (t.matches('.book-play')) pick(selected, cardAct(selected) === 2 ? 'nightmare' : 'normal');
     else if (t.matches('.book-curse')) pick(selected, cardAct(selected) === 2 ? 'nightmare' : 'normal', true);
     else if (t.matches('.wc-story')) tell(readStory(progress, selected, cardAct(selected)), () => cardEl.querySelector('.wc-story')?.focus({ preventScroll: true }));

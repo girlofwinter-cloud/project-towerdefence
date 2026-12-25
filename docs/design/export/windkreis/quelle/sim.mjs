@@ -1,0 +1,20 @@
+// Fläche lokal nachstellen (kein Claude Design): Vorlage mit renderVals füllen und als Bild prüfen; Logik mitlaufen lassen
+import fs from 'fs'; import { shots } from './render.mjs';
+const D = new URL('../', import.meta.url).pathname;
+const h = fs.readFileSync(D + 'flaeche/project/Main.dc.html', 'utf8');
+const code = h.split(/<script type="text\/x-dc"[^>]*>/)[1].split('</script>')[0];
+const Component = new Function('window', 'DCLogic', 'setInterval', 'clearInterval', code + '; return Component;')({}, class { constructor(p) { this.props = p; } setState(s) { Object.assign(this.state, s); } }, () => 0, () => {});
+const c = new Component({});
+const style = h.match(/<style>([\s\S]*?)<\/style>/)[1];
+let tpl = h.split('</helmet>')[1].split('</x-dc>')[0].replace(/\/_blob\/0b2395e2aa62af1f646e513463a30eda/g, 'file://' + D + 'windkreis-scene.svg').replace(/\/_blob\/f36af578688440b7e43b4158e7baf0c4/g, 'file://' + D + 'quelle/tuerme-ebene.png');
+const fill = () => { const v = c.renderVals(); let t = tpl; const re = /<sc-if value="\{\{ (\w+) \}\}"[^>]*>((?:(?!<sc-if)[\s\S])*?)<\/sc-if>/; while (re.test(t)) t = t.replace(re, (_, k, body) => { if (v[k] === undefined) throw new Error('Loch ' + k); return v[k] ? body : ''; }); return t.replace(/\{\{ (\w+) \}\}/g, (_, k) => { if (v[k] === undefined) throw new Error('Loch ' + k); return typeof v[k] === 'function' ? '' : v[k]; }); };
+const { chromium } = await import('/Users/yuki/project-towerdefence/node_modules/playwright/index.mjs');
+const b = await chromium.launch(); const pg = await b.newPage({ viewport: { width: 1580, height: 760 } });
+const snap = async (name) => { const f = D + 'quelle/sim.html'; fs.writeFileSync(f, `<!doctype html><meta charset="utf-8"><style>${style}</style>${fill()}`); await pg.goto('file://' + f); await pg.waitForTimeout(700); await pg.screenshot({ path: D + `quelle/${name}.png` }); };
+const lauf = (s) => { for (let i = 0; i < s * 20; i++) c.takt(0.05); };
+lauf(3); await snap('sim-a');
+c.renderVals().drehen(); lauf(0.6); await snap('sim-dreht');
+lauf(16); await snap('sim-b');
+c.renderVals().sagAn(); lauf(1); await snap('sim-ansage');
+console.log(c.state.wind, c.state.phase, c.state.gegner.map((e) => e.r || '-').join(''));
+await b.close();

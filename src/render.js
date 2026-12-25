@@ -1,5 +1,5 @@
 // Zeichnet den Spielzustand auf ein Canvas. Keine Spiel-Logik hier!
-import { HALLS_GREY, COAST_GREY, GREY_GRAVEL, GREY_PIT, COLS, ROWS, TILE, WIDTH, HEIGHT, FRAME_MARGIN, VIEW_WIDTH, VIEW_HEIGHT, TOWER_TYPES, MAPS, maxWavesFor, PAINTED_STYLE, ABILITIES, RANGE_STYLE, COVERAGE_PREVIEW, PIRATE_MOTION, RING_MENU, TUTORIAL, SELECT_RING, WATER_STYLE, LAVA_STYLE, ENEMY_STYLE, NM_ENEMY_STYLE, TUNNEL_STYLE, TOWER_HINT } from './config.js';
+import { GHOST_SHOT_ALPHA, HALLS_GREY, COAST_GREY, GREY_GRAVEL, GREY_PIT, COLS, ROWS, TILE, WIDTH, HEIGHT, FRAME_MARGIN, VIEW_WIDTH, VIEW_HEIGHT, TOWER_TYPES, MAPS, maxWavesFor, PAINTED_STYLE, ABILITIES, RANGE_STYLE, COVERAGE_PREVIEW, PIRATE_MOTION, RING_MENU, TUTORIAL, SELECT_RING, WATER_STYLE, LAVA_STYLE, ENEMY_STYLE, NM_ENEMY_STYLE, TUNNEL_STYLE, TOWER_HINT } from './config.js';
 import { towerHintTile } from './hud.js';
 import { towerStats, coveredPathTiles, enemyPath, tunnelExitWarnings, inBoatWater, buildRange } from './game.js';
 import { shd } from './draw-utils.js';
@@ -25,10 +25,12 @@ import { drawMeadowMotion } from './painted-meadow.js';
 import { drawCurseAir, drawCurseUnder, drawCurseOver } from './render-curse.js';
 import { drawIceMotion } from './painted-ice.js';
 import { drawVolcanoMotion } from './painted-volcano.js';
-import { drawCaravanMotion } from './painted-caravan.js';
+import { drawCaravanMotion, drawSandWind } from './painted-caravan.js';
 import { drawGiantsMotion } from './painted-giants.js';
 import { drawHallsMotion, drawHallsOver, strokeStretch } from './painted-hallen.js';
 import { drawWindMotion } from './painted-windkreis.js';
+import { drawOrogasMotion, drawOrogasOver } from './painted-orogas.js';
+import { artOf } from './painted-maps.js';
 import { drawCoastMotion, setCoastGhost, trackBoats, drawLandedBoats, drawBoatUnder, trackSplashes, drawSplashes } from './painted-coast.js';
 import { rasterizeScene, drawPirateMotion, drawShark, sharkLeaps, sceneFor } from './painted-pirates.js';
 
@@ -237,6 +239,9 @@ export function drawSideMotion(ctx, state, ui) {
   if (MAPS[state.mapId]?.theme?.painted?.scene === 'giants' && painted?.status === 'ready') drawGiantsMotion(ctx, now() / 1000, !!(ui && ui.reducedMotion), motionExt); // Straße der Riesen: Figuren, Goldstaub, Sandtreiben im Rand
   if (MAPS[state.mapId]?.theme?.painted?.scene === 'hallen' && painted?.status === 'ready') drawHallsMotion(ctx, state, now() / 1000, !!(ui && ui.reducedMotion), !!ui?.compactMotion, true); // Versunkene Hallen: Nebel, Funken im Rand
   if (MAPS[state.mapId]?.theme?.painted?.scene === 'windkreis' && painted?.status === 'ready') drawWindMotion(ctx, state, now() / 1000, !!(ui && ui.reducedMotion), !!ui?.compactMotion, true); // Windkreis: Nebel, Glitzer im Rand
+  if (MAPS[state.mapId]?.theme?.painted?.scene === 'orogas' && painted?.status === 'ready') drawOrogasMotion(ctx, state, now() / 1000, !!(ui && ui.reducedMotion), !!ui?.compactMotion, true); // Orogas: Tor, Wolken, Lichter im Rand
+  if (MAPS[state.mapId]?.theme?.painted?.scene === 'orogas' && painted?.status === 'ready' && !(ui && ui.reducedMotion)) drawSandWind(ctx, now() / 1000, motionExt); // Sand wie in der Karawanenrast
+  if (painted?.status === 'ready') artOf(state.mapId)?.side?.(ctx, state, artView(ui));
   if (MAPS[state.mapId]?.theme?.painted?.scene === 'xmas' && painted?.status === 'ready') drawXmasMotion(ctx, now() / 1000, !!(ui && ui.reducedMotion)); // B-303b: Lichter, Nebel und Schnee im Rand
   return true;
 }
@@ -317,6 +322,32 @@ function drawPainted(ctx, e) {
   } else ctx.drawImage(e.canvas, l, t, w, h, -FRAME_MARGIN, -FRAME_MARGIN, VIEW_WIDTH, VIEW_HEIGHT);
 }
 
+// Angaben fürs Zeichnen der Kartenmodule: t = Uhr in s
+const artView = (ui) => ({ t: now() / 1000, reduced: !!ui?.reducedMotion, compact: !!ui?.compactMotion, ui });
+
+// Schilder der Sonderregeln (map-guide.js): dunkles Schild, antippbare mit goldenem Rand
+function drawTags(ctx, tags) {
+  if (!tags?.length) return;
+  ctx.save();
+  ctx.font = '14px "Lilita One", "Trebuchet MS", sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  for (const { x, y, text, tap } of tags) {
+    const w = ctx.measureText(text).width + 16;
+    const left = Math.max(2 - FRAME_MARGIN, Math.min(WIDTH + FRAME_MARGIN - w - 2, x - w / 2));
+    ctx.beginPath();
+    ctx.roundRect(left, y - 10, w, 20, 10);
+    ctx.fillStyle = 'rgba(43,26,16,0.88)';
+    ctx.fill();
+    ctx.lineWidth = tap ? 2.5 : 1.5;
+    ctx.strokeStyle = tap ? '#ffd469' : '#c9a574';
+    ctx.stroke();
+    ctx.fillStyle = tap ? '#ffe7a8' : '#fff4dc';
+    ctx.fillText(text, left + w / 2, y + 1);
+  }
+  ctx.restore();
+}
+
 export function render(ctx, state, ui) {
   const reduced = !!(ui && ui.reducedMotion);
   paintLook = nightOn(state, ui) ? 'nightmare' : 'normal';
@@ -326,14 +357,14 @@ export function render(ctx, state, ui) {
   const sx = shakeX();
   const sy = shakeY();
   const shaking = sx !== 0 || sy !== 0;
-  drawGround(ctx, state, reduced, !!ui?.compactMotion); // unverschoben, damit am Rand nichts durchscheint
+  drawGround(ctx, state, reduced, !!ui?.compactMotion, ui); // unverschoben, damit am Rand nichts durchscheint
   if (shaking) {
     ctx.save();
     // Screen-Shake: verschiebt nur die Zeichnung der Welt (Hover-Rahmen und Reichweite werden
     // mitverschoben, bleiben relativ zu den Tuermen also korrekt). Mausziel/Eingabe in main.js
     // rechnet mit Canvas-Koordinaten und ist davon unabhaengig.
     ctx.translate(sx, sy);
-    drawGround(ctx, state, reduced, !!ui?.compactMotion);
+    drawGround(ctx, state, reduced, !!ui?.compactMotion, ui);
   }
   drawTunnels(ctx, state, reduced); // B-282: Stollen-Öffnungen und Verbindung (grauer Bau), Hinweis am Ausgang
   // B-194: Albtraum-Bewegung statt Tönung und Vignette, über dem Boden, unter allen Figuren.
@@ -374,11 +405,18 @@ export function render(ctx, state, ui) {
   drawCurseOver(ctx, state, reduced); // B-394
   if (state.curse && state.curse !== 'fog') drawCurseAir(ctx, state.curse, now() / 1000, reduced, !!ui?.compactMotion);
   drawMasterTrails(ctx, state, reduced);
-  for (const p of state.projectiles) drawProjectile(ctx, p);
+  for (const p of state.projectiles) {
+    if (p.ghost) { ctx.save(); ctx.globalAlpha = GHOST_SHOT_ALPHA; }
+    drawProjectile(ctx, p);
+    if (p.ghost) ctx.restore();
+  }
   drawParticles(ctx);
   for (const fx of state.effects) drawEffectOver(ctx, fx, reduced, wailGlow);
   for (const t of state.towers) if (t.petrified) drawStoneLabel(ctx, t, state.time, reduced); // Akt III, über Figuren und Strahl
   if (painted?.status === 'ready' && MAPS[state.mapId]?.theme?.painted?.scene === 'hallen') drawHallsOver(ctx, state, now() / 1000, reduced); // Perlen, Bereit-Ring, Zeiger
+  if (painted?.status === 'ready' && MAPS[state.mapId]?.theme?.painted?.scene === 'orogas') drawOrogasOver(ctx, state, now() / 1000, reduced, !!ui?.compactMotion); // Goldstaub, Druckwelle
+  if (painted?.status === 'ready') artOf(state.mapId)?.above?.(ctx, state, artView(ui));
+  drawTags(ctx, ui.mapTags);
   drawMasterOver(ctx, state, reduced); // Gewitter, Aufstieg, Treffer-Sterne, Zielstrahl, Marken
   if (ui?.towerHint) drawTowerHint(ctx, state, ui); // B-313: über allem, nur Zeichnung (blockiert nichts)
   if (shaking) ctx.restore();
@@ -401,7 +439,7 @@ export function loadingFill(mapId, status) {
   return status === 'loading' ? MAPS[mapId]?.theme?.painted?.loading ?? null : null;
 }
 
-function drawGround(ctx, state, reduced = false, compact = false) {
+function drawGround(ctx, state, reduced = false, compact = false, ui = null) {
   const painted = paintedFor(state, ctx);
   if (painted) {
     drawPainted(ctx, painted); // Bild enthält Feld und Rand (HiDPI: in Geräte-px gerastert)
@@ -423,6 +461,9 @@ function drawGround(ctx, state, reduced = false, compact = false) {
   if (MAPS[state.mapId]?.theme?.painted?.scene === 'giants' && painted) drawGiantsMotion(ctx, now() / 1000, reduced); // Straße der Riesen: Figuren, Goldstaub, Sandtreiben
   if (MAPS[state.mapId]?.theme?.painted?.scene === 'hallen' && painted) drawHallsMotion(ctx, state, now() / 1000, reduced, compact); // Versunkene Hallen: Wächter, Nebel, Guss
   if (MAPS[state.mapId]?.theme?.painted?.scene === 'windkreis' && painted) drawWindMotion(ctx, state, now() / 1000, reduced, compact); // Windkreis: Steine, Wind, Mystik
+  if (MAPS[state.mapId]?.theme?.painted?.scene === 'orogas' && painted) drawOrogasMotion(ctx, state, now() / 1000, reduced, compact); // Orogas klopft: Strahlen, Tor, Riegel, Stimmung
+  if (MAPS[state.mapId]?.theme?.painted?.scene === 'orogas' && painted && !reduced) drawSandWind(ctx, now() / 1000); // Sand wie in der Karawanenrast
+  if (painted) artOf(state.mapId)?.below?.(ctx, state, { ...artView(ui), reduced, compact });
   if (MAPS[state.mapId]?.theme?.painted?.scene === 'xmas' && painted) drawXmasMotion(ctx, now() / 1000, reduced); // B-303b: Lichter, Nebel, Schnee über der Szene
   if (MAPS[state.mapId]?.theme?.painted?.scene === 'pirates') drawPirateMotion(ctx, now() / 1000, reduced, sharkBiteOf(state), paintLook); // B-289: Hai, Strudel, Kringel (B-333: Akt II mit Nachtfähre und Figuren)
 }
@@ -979,7 +1020,7 @@ function drawFigures(ctx, state, ui) {
       }
       if (ui.pennant) drawPennant(ctx, o, displayLevel(state, o), ui.pennant, state.time, !!ui.reducedMotion); // B-366b: Zierwimpel
     }
-    else drawEnemy(ctx, o, state.time, enemyPath(state, o), !!ui.reducedMotion, !!ui.bossBarShown, nm); // B-180: Leiste im HUD
+    else drawEnemy(ctx, o, state.time, enemyPath(state, o), !!ui.reducedMotion, !!ui.bossBarShown, nm, artOf(state.mapId)?.veil?.(state, o)); // B-180: Leiste im HUD
   }
   setHalo(null);
   figures.length = 0;

@@ -1,0 +1,1911 @@
+{
+ "_info": "Rahmen-px; Ursprung der Figur, sc = Massstab, delay in s",
+ "goetter": {
+  "anemor": [
+   228,
+   607,
+   1.1
+  ],
+  "pyrrheus": [
+   430,
+   527,
+   1.02
+  ],
+  "chionea": [
+   670,
+   568,
+   1.06
+  ],
+  "selandra": [
+   630,
+   368,
+   0.93
+  ],
+  "brontar": [
+   150,
+   328,
+   1.16
+  ]
+ },
+ "stimmung": [
+  {
+   "fig": "wolke",
+   "x": -200,
+   "y": 330,
+   "anim": "ziehen",
+   "delay": 0,
+   "sc": 1
+  },
+  {
+   "fig": "wolke",
+   "x": 1090,
+   "y": 330,
+   "anim": "ziehen",
+   "delay": 9,
+   "sc": 1
+  },
+  {
+   "fig": "wolke",
+   "x": -140,
+   "y": 610,
+   "anim": "ziehen",
+   "delay": 15,
+   "sc": 1.2
+  },
+  {
+   "fig": "wolke",
+   "x": 1140,
+   "y": 600,
+   "anim": "ziehen",
+   "delay": 4,
+   "sc": 1.1
+  },
+  {
+   "fig": "wolke",
+   "x": 560,
+   "y": 668,
+   "anim": "ziehen",
+   "delay": 7,
+   "sc": 0.9
+  },
+  {
+   "fig": "adler",
+   "x": -110,
+   "y": 230,
+   "anim": "kreisen",
+   "delay": 0,
+   "sc": 1
+  },
+  {
+   "fig": "adler",
+   "x": 1010,
+   "y": 120,
+   "anim": "kreisen",
+   "delay": 6,
+   "sc": 0.8
+  },
+  {
+   "fig": "bluete",
+   "x": 165,
+   "y": 539,
+   "anim": "treiben",
+   "delay": 0,
+   "sc": 1
+  },
+  {
+   "fig": "blatt",
+   "x": 235,
+   "y": 526,
+   "anim": "treiben",
+   "delay": 0.7,
+   "sc": 1
+  },
+  {
+   "fig": "blatt",
+   "x": 100,
+   "y": 540,
+   "anim": "treiben",
+   "delay": 1.4,
+   "sc": 1
+  },
+  {
+   "fig": "bluete",
+   "x": 103,
+   "y": 462,
+   "anim": "treiben",
+   "delay": 2.1,
+   "sc": 1
+  },
+  {
+   "fig": "blatt",
+   "x": 199,
+   "y": 524,
+   "anim": "treiben",
+   "delay": 2.8,
+   "sc": 1
+  },
+  {
+   "fig": "blatt",
+   "x": 192,
+   "y": 457,
+   "anim": "treiben",
+   "delay": 3.5,
+   "sc": 1
+  },
+  {
+   "fig": "bluete",
+   "x": 185,
+   "y": 530,
+   "anim": "treiben",
+   "delay": 4.2,
+   "sc": 1
+  },
+  {
+   "fig": "blatt",
+   "x": 163,
+   "y": 471,
+   "anim": "treiben",
+   "delay": 4.9,
+   "sc": 1
+  },
+  {
+   "fig": "blatt",
+   "x": 215,
+   "y": 534,
+   "anim": "treiben",
+   "delay": 5.6,
+   "sc": 1
+  },
+  {
+   "fig": "funke",
+   "x": 431,
+   "y": 497,
+   "anim": "steigen",
+   "delay": 0,
+   "sc": 1
+  },
+  {
+   "fig": "funke",
+   "x": 442,
+   "y": 546,
+   "anim": "steigen",
+   "delay": 0.45,
+   "sc": 1
+  },
+  {
+   "fig": "funke",
+   "x": 413,
+   "y": 547,
+   "anim": "steigen",
+   "delay": 0.9,
+   "sc": 1
+  },
+  {
+   "fig": "funke",
+   "x": 510,
+   "y": 522,
+   "anim": "steigen",
+   "delay": 1.35,
+   "sc": 1
+  },
+  {
+   "fig": "funke",
+   "x": 393,
+   "y": 566,
+   "anim": "steigen",
+   "delay": 1.8,
+   "sc": 1
+  },
+  {
+   "fig": "funke",
+   "x": 385,
+   "y": 516,
+   "anim": "steigen",
+   "delay": 2.25,
+   "sc": 1
+  },
+  {
+   "fig": "funke",
+   "x": 464,
+   "y": 509,
+   "anim": "steigen",
+   "delay": 2.7,
+   "sc": 1
+  },
+  {
+   "fig": "flocke",
+   "x": 677,
+   "y": 461,
+   "anim": "fallen",
+   "delay": 0,
+   "sc": 1
+  },
+  {
+   "fig": "flocke",
+   "x": 772,
+   "y": 481,
+   "anim": "fallen",
+   "delay": 0.5,
+   "sc": 1
+  },
+  {
+   "fig": "flocke",
+   "x": 823,
+   "y": 455,
+   "anim": "fallen",
+   "delay": 1,
+   "sc": 1
+  },
+  {
+   "fig": "flocke",
+   "x": 802,
+   "y": 493,
+   "anim": "fallen",
+   "delay": 1.5,
+   "sc": 1
+  },
+  {
+   "fig": "flocke",
+   "x": 751,
+   "y": 521,
+   "anim": "fallen",
+   "delay": 2,
+   "sc": 1
+  },
+  {
+   "fig": "flocke",
+   "x": 788,
+   "y": 466,
+   "anim": "fallen",
+   "delay": 2.5,
+   "sc": 1
+  },
+  {
+   "fig": "flocke",
+   "x": 748,
+   "y": 530,
+   "anim": "fallen",
+   "delay": 3,
+   "sc": 1
+  },
+  {
+   "fig": "flocke",
+   "x": 715,
+   "y": 451,
+   "anim": "fallen",
+   "delay": 3.5,
+   "sc": 1
+  },
+  {
+   "fig": "flocke",
+   "x": 611,
+   "y": 514,
+   "anim": "fallen",
+   "delay": 4,
+   "sc": 1
+  },
+  {
+   "fig": "flocke",
+   "x": 844,
+   "y": 501,
+   "anim": "fallen",
+   "delay": 4.5,
+   "sc": 1
+  },
+  {
+   "fig": "flocke",
+   "x": 677,
+   "y": 524,
+   "anim": "fallen",
+   "delay": 5,
+   "sc": 1
+  },
+  {
+   "fig": "flocke",
+   "x": 803,
+   "y": 495,
+   "anim": "fallen",
+   "delay": 5.5,
+   "sc": 1
+  },
+  {
+   "fig": "silber",
+   "x": 675,
+   "y": 288,
+   "anim": "funkeln",
+   "delay": 0,
+   "sc": 0.6
+  },
+  {
+   "fig": "silber",
+   "x": 686,
+   "y": 320,
+   "anim": "funkeln",
+   "delay": 0.6,
+   "sc": 0.6
+  },
+  {
+   "fig": "silber",
+   "x": 692,
+   "y": 278,
+   "anim": "funkeln",
+   "delay": 1.2,
+   "sc": 0.6
+  },
+  {
+   "fig": "silber",
+   "x": 685,
+   "y": 273,
+   "anim": "funkeln",
+   "delay": 1.8,
+   "sc": 0.6
+  },
+  {
+   "fig": "silber",
+   "x": 569,
+   "y": 322,
+   "anim": "funkeln",
+   "delay": 2.4,
+   "sc": 0.6
+  },
+  {
+   "fig": "silber",
+   "x": 594,
+   "y": 295,
+   "anim": "funkeln",
+   "delay": 3,
+   "sc": 0.6
+  },
+  {
+   "fig": "glanz",
+   "x": 550,
+   "y": 17,
+   "anim": "funkeln",
+   "delay": 0,
+   "sc": 2
+  },
+  {
+   "fig": "glanz",
+   "x": 550,
+   "y": 114,
+   "anim": "funkeln",
+   "delay": 0.9,
+   "sc": 1.6
+  },
+  {
+   "fig": "glanz",
+   "x": 470,
+   "y": 108,
+   "anim": "funkeln",
+   "delay": 1.8,
+   "sc": 1.2
+  },
+  {
+   "fig": "glanz",
+   "x": 92,
+   "y": 470,
+   "anim": "funkeln",
+   "delay": 1.4,
+   "sc": 1.2
+  },
+  {
+   "fig": "wasser",
+   "x": 898,
+   "y": 356,
+   "anim": "stuerzen",
+   "delay": 0,
+   "sc": 1
+  },
+  {
+   "fig": "wasser",
+   "x": 904,
+   "y": 386,
+   "anim": "stuerzen",
+   "delay": 0.35,
+   "sc": 1
+  },
+  {
+   "fig": "wasser",
+   "x": 910,
+   "y": 416,
+   "anim": "stuerzen",
+   "delay": 0.7,
+   "sc": 1
+  },
+  {
+   "fig": "wasser",
+   "x": -42,
+   "y": 384,
+   "anim": "stuerzen",
+   "delay": 0.1,
+   "sc": 1
+  },
+  {
+   "fig": "wasser",
+   "x": -36,
+   "y": 412,
+   "anim": "stuerzen",
+   "delay": 0.4,
+   "sc": 1
+  },
+  {
+   "fig": "wasser",
+   "x": -30,
+   "y": 440,
+   "anim": "stuerzen",
+   "delay": 0.7,
+   "sc": 1
+  },
+  {
+   "fig": "wimpel",
+   "x": 52,
+   "y": 428,
+   "anim": "wehen",
+   "delay": 0,
+   "sc": 1
+  },
+  {
+   "fig": "wimpel",
+   "x": 132,
+   "y": 424,
+   "anim": "wehen",
+   "delay": 0.6,
+   "sc": 1
+  }
+ ],
+ "stoerung": {
+  "anemor": [
+   {
+    "fig": "nebel",
+    "x": 331,
+    "y": 570,
+    "anim": "nebeln",
+    "delay": 0,
+    "sc": 1
+   },
+   {
+    "fig": "nebel",
+    "x": 241,
+    "y": 621,
+    "anim": "nebeln",
+    "delay": 0.37,
+    "sc": 1
+   },
+   {
+    "fig": "nebel",
+    "x": 118,
+    "y": 590,
+    "anim": "nebeln",
+    "delay": 0.74,
+    "sc": 1
+   },
+   {
+    "fig": "nebel",
+    "x": 134,
+    "y": 550,
+    "anim": "nebeln",
+    "delay": 1.11,
+    "sc": 1
+   },
+   {
+    "fig": "nebel",
+    "x": 145,
+    "y": 493,
+    "anim": "nebeln",
+    "delay": 1.48,
+    "sc": 1
+   },
+   {
+    "fig": "nebel",
+    "x": 270,
+    "y": 476,
+    "anim": "nebeln",
+    "delay": 1.85,
+    "sc": 1
+   },
+   {
+    "fig": "nebel",
+    "x": 306,
+    "y": 518,
+    "anim": "nebeln",
+    "delay": 2.22,
+    "sc": 1
+   },
+   {
+    "fig": "boee",
+    "x": 325,
+    "y": 568,
+    "anim": "wehen2",
+    "delay": 0,
+    "sc": 0.8
+   },
+   {
+    "fig": "boee",
+    "x": 161,
+    "y": 605,
+    "anim": "wehen2",
+    "delay": 0.37,
+    "sc": 0.8
+   },
+   {
+    "fig": "boee",
+    "x": 130,
+    "y": 488,
+    "anim": "wehen2",
+    "delay": 0.74,
+    "sc": 0.8
+   },
+   {
+    "fig": "boee",
+    "x": 253,
+    "y": 486,
+    "anim": "wehen2",
+    "delay": 1.11,
+    "sc": 0.8
+   }
+  ],
+  "pyrrheus": [
+   {
+    "fig": "hitze",
+    "x": 493,
+    "y": 530,
+    "anim": "flimmern",
+    "delay": 0,
+    "sc": 1
+   },
+   {
+    "fig": "hitze",
+    "x": 432,
+    "y": 525,
+    "anim": "flimmern",
+    "delay": 0.37,
+    "sc": 1
+   },
+   {
+    "fig": "hitze",
+    "x": 411,
+    "y": 532,
+    "anim": "flimmern",
+    "delay": 0.74,
+    "sc": 1
+   },
+   {
+    "fig": "hitze",
+    "x": 348,
+    "y": 512,
+    "anim": "flimmern",
+    "delay": 1.11,
+    "sc": 1
+   },
+   {
+    "fig": "hitze",
+    "x": 356,
+    "y": 484,
+    "anim": "flimmern",
+    "delay": 1.48,
+    "sc": 1
+   },
+   {
+    "fig": "hitze",
+    "x": 342,
+    "y": 456,
+    "anim": "flimmern",
+    "delay": 1.85,
+    "sc": 1
+   },
+   {
+    "fig": "hitze",
+    "x": 449,
+    "y": 450,
+    "anim": "flimmern",
+    "delay": 2.22,
+    "sc": 1
+   },
+   {
+    "fig": "hitze",
+    "x": 478,
+    "y": 454,
+    "anim": "flimmern",
+    "delay": 2.59,
+    "sc": 1
+   },
+   {
+    "fig": "hitze",
+    "x": 523,
+    "y": 471,
+    "anim": "flimmern",
+    "delay": 2.96,
+    "sc": 1
+   },
+   {
+    "fig": "funke",
+    "x": 483,
+    "y": 524,
+    "anim": "steigen",
+    "delay": 0,
+    "sc": 1.2
+   },
+   {
+    "fig": "funke",
+    "x": 435,
+    "y": 520,
+    "anim": "steigen",
+    "delay": 0.37,
+    "sc": 1.2
+   },
+   {
+    "fig": "funke",
+    "x": 422,
+    "y": 527,
+    "anim": "steigen",
+    "delay": 0.74,
+    "sc": 1.2
+   },
+   {
+    "fig": "funke",
+    "x": 369,
+    "y": 517,
+    "anim": "steigen",
+    "delay": 1.11,
+    "sc": 1.2
+   },
+   {
+    "fig": "funke",
+    "x": 367,
+    "y": 496,
+    "anim": "steigen",
+    "delay": 1.48,
+    "sc": 1.2
+   },
+   {
+    "fig": "funke",
+    "x": 344,
+    "y": 479,
+    "anim": "steigen",
+    "delay": 1.85,
+    "sc": 1.2
+   },
+   {
+    "fig": "funke",
+    "x": 422,
+    "y": 455,
+    "anim": "steigen",
+    "delay": 2.22,
+    "sc": 1.2
+   },
+   {
+    "fig": "funke",
+    "x": 443,
+    "y": 452,
+    "anim": "steigen",
+    "delay": 2.59,
+    "sc": 1.2
+   },
+   {
+    "fig": "funke",
+    "x": 483,
+    "y": 451,
+    "anim": "steigen",
+    "delay": 2.96,
+    "sc": 1.2
+   },
+   {
+    "fig": "funke",
+    "x": 502,
+    "y": 500,
+    "anim": "steigen",
+    "delay": 3.33,
+    "sc": 1.2
+   }
+  ],
+  "chionea": [
+   {
+    "fig": "reif",
+    "x": 775,
+    "y": 549,
+    "anim": "funkeln",
+    "delay": 0,
+    "sc": 1
+   },
+   {
+    "fig": "reif",
+    "x": 719,
+    "y": 554,
+    "anim": "funkeln",
+    "delay": 0.37,
+    "sc": 1
+   },
+   {
+    "fig": "reif",
+    "x": 689,
+    "y": 557,
+    "anim": "funkeln",
+    "delay": 0.74,
+    "sc": 1
+   },
+   {
+    "fig": "reif",
+    "x": 620,
+    "y": 523,
+    "anim": "funkeln",
+    "delay": 1.11,
+    "sc": 1
+   },
+   {
+    "fig": "reif",
+    "x": 602,
+    "y": 506,
+    "anim": "funkeln",
+    "delay": 1.48,
+    "sc": 1
+   },
+   {
+    "fig": "reif",
+    "x": 608,
+    "y": 448,
+    "anim": "funkeln",
+    "delay": 1.85,
+    "sc": 1
+   },
+   {
+    "fig": "reif",
+    "x": 748,
+    "y": 486,
+    "anim": "funkeln",
+    "delay": 2.22,
+    "sc": 1
+   },
+   {
+    "fig": "reif",
+    "x": 778,
+    "y": 507,
+    "anim": "funkeln",
+    "delay": 2.59,
+    "sc": 1
+   },
+   {
+    "fig": "flocke",
+    "x": 779,
+    "y": 551,
+    "anim": "fallen",
+    "delay": 0,
+    "sc": 1.3
+   },
+   {
+    "fig": "flocke",
+    "x": 749,
+    "y": 543,
+    "anim": "fallen",
+    "delay": 0.37,
+    "sc": 1.3
+   },
+   {
+    "fig": "flocke",
+    "x": 751,
+    "y": 542,
+    "anim": "fallen",
+    "delay": 0.74,
+    "sc": 1.3
+   },
+   {
+    "fig": "flocke",
+    "x": 692,
+    "y": 558,
+    "anim": "fallen",
+    "delay": 1.11,
+    "sc": 1.3
+   },
+   {
+    "fig": "flocke",
+    "x": 699,
+    "y": 567,
+    "anim": "fallen",
+    "delay": 1.48,
+    "sc": 1.3
+   },
+   {
+    "fig": "flocke",
+    "x": 654,
+    "y": 591,
+    "anim": "fallen",
+    "delay": 1.85,
+    "sc": 1.3
+   },
+   {
+    "fig": "flocke",
+    "x": 617,
+    "y": 513,
+    "anim": "fallen",
+    "delay": 2.22,
+    "sc": 1.3
+   },
+   {
+    "fig": "flocke",
+    "x": 597,
+    "y": 508,
+    "anim": "fallen",
+    "delay": 2.59,
+    "sc": 1.3
+   },
+   {
+    "fig": "flocke",
+    "x": 632,
+    "y": 488,
+    "anim": "fallen",
+    "delay": 2.96,
+    "sc": 1.3
+   },
+   {
+    "fig": "flocke",
+    "x": 562,
+    "y": 497,
+    "anim": "fallen",
+    "delay": 3.33,
+    "sc": 1.3
+   },
+   {
+    "fig": "flocke",
+    "x": 615,
+    "y": 476,
+    "anim": "fallen",
+    "delay": 3.7,
+    "sc": 1.3
+   },
+   {
+    "fig": "flocke",
+    "x": 623,
+    "y": 447,
+    "anim": "fallen",
+    "delay": 4.07,
+    "sc": 1.3
+   },
+   {
+    "fig": "flocke",
+    "x": 671,
+    "y": 432,
+    "anim": "fallen",
+    "delay": 4.44,
+    "sc": 1.3
+   },
+   {
+    "fig": "flocke",
+    "x": 680,
+    "y": 449,
+    "anim": "fallen",
+    "delay": 4.81,
+    "sc": 1.3
+   },
+   {
+    "fig": "flocke",
+    "x": 782,
+    "y": 449,
+    "anim": "fallen",
+    "delay": 5.18,
+    "sc": 1.3
+   },
+   {
+    "fig": "flocke",
+    "x": 750,
+    "y": 456,
+    "anim": "fallen",
+    "delay": 5.55,
+    "sc": 1.3
+   },
+   {
+    "fig": "flocke",
+    "x": 792,
+    "y": 524,
+    "anim": "fallen",
+    "delay": 5.92,
+    "sc": 1.3
+   },
+   {
+    "fig": "flocke",
+    "x": 804,
+    "y": 485,
+    "anim": "fallen",
+    "delay": 6.29,
+    "sc": 1.3
+   }
+  ],
+  "selandra": [
+   {
+    "fig": "strahl",
+    "x": 540,
+    "y": 292,
+    "anim": "atmen",
+    "delay": 0,
+    "sc": 1
+   },
+   {
+    "fig": "strahl",
+    "x": 724,
+    "y": 292,
+    "anim": "atmen",
+    "delay": 1.1,
+    "sc": 1
+   },
+   {
+    "fig": "strahl",
+    "x": 500,
+    "y": 366,
+    "anim": "atmen",
+    "delay": 2,
+    "sc": 0.8
+   },
+   {
+    "fig": "strahl",
+    "x": 742,
+    "y": 372,
+    "anim": "atmen",
+    "delay": 0.5,
+    "sc": 0.8
+   },
+   {
+    "fig": "silber",
+    "x": 742,
+    "y": 318,
+    "anim": "funkeln",
+    "delay": 0,
+    "sc": 1
+   },
+   {
+    "fig": "silber",
+    "x": 611,
+    "y": 365,
+    "anim": "funkeln",
+    "delay": 0.37,
+    "sc": 1
+   },
+   {
+    "fig": "silber",
+    "x": 580,
+    "y": 349,
+    "anim": "funkeln",
+    "delay": 0.74,
+    "sc": 1
+   },
+   {
+    "fig": "silber",
+    "x": 543,
+    "y": 301,
+    "anim": "funkeln",
+    "delay": 1.11,
+    "sc": 1
+   },
+   {
+    "fig": "silber",
+    "x": 516,
+    "y": 298,
+    "anim": "funkeln",
+    "delay": 1.48,
+    "sc": 1
+   },
+   {
+    "fig": "silber",
+    "x": 636,
+    "y": 225,
+    "anim": "funkeln",
+    "delay": 1.85,
+    "sc": 1
+   },
+   {
+    "fig": "silber",
+    "x": 667,
+    "y": 255,
+    "anim": "funkeln",
+    "delay": 2.22,
+    "sc": 1
+   },
+   {
+    "fig": "silber",
+    "x": 715,
+    "y": 294,
+    "anim": "funkeln",
+    "delay": 2.59,
+    "sc": 1
+   }
+  ],
+  "brontar": [
+   {
+    "fig": "gewitterwolke",
+    "x": 76,
+    "y": 92,
+    "anim": "wiegen",
+    "delay": 0,
+    "sc": 1
+   },
+   {
+    "fig": "gewitterwolke",
+    "x": -30,
+    "y": 190,
+    "anim": "wiegen",
+    "delay": 1.5,
+    "sc": 0.85
+   },
+   {
+    "fig": "blitz",
+    "x": 70,
+    "y": 236,
+    "anim": "blitzen",
+    "delay": 0,
+    "sc": 1
+   },
+   {
+    "fig": "blitz",
+    "x": 236,
+    "y": 196,
+    "anim": "blitzen",
+    "delay": 1.3,
+    "sc": 1
+   },
+   {
+    "fig": "blitz",
+    "x": 226,
+    "y": 334,
+    "anim": "blitzen",
+    "delay": 2.2,
+    "sc": 0.8
+   },
+   {
+    "fig": "glanz",
+    "x": 223,
+    "y": 270,
+    "anim": "funkeln",
+    "delay": 0,
+    "sc": 1
+   },
+   {
+    "fig": "glanz",
+    "x": 142,
+    "y": 298,
+    "anim": "funkeln",
+    "delay": 0.37,
+    "sc": 1
+   },
+   {
+    "fig": "glanz",
+    "x": 92,
+    "y": 242,
+    "anim": "funkeln",
+    "delay": 0.74,
+    "sc": 1
+   },
+   {
+    "fig": "glanz",
+    "x": 152,
+    "y": 202,
+    "anim": "funkeln",
+    "delay": 1.11,
+    "sc": 1
+   },
+   {
+    "fig": "glanz",
+    "x": 224,
+    "y": 181,
+    "anim": "funkeln",
+    "delay": 1.48,
+    "sc": 1
+   }
+  ]
+ },
+ "hilfe": {
+  "anemor": [
+   {
+    "fig": "stoss",
+    "x": 140,
+    "y": 430,
+    "anim": "schieben",
+    "delay": 0,
+    "sc": 1
+   },
+   {
+    "fig": "stoss",
+    "x": 196,
+    "y": 430,
+    "anim": "schieben",
+    "delay": 0.18,
+    "sc": 1
+   },
+   {
+    "fig": "stoss",
+    "x": 252,
+    "y": 430,
+    "anim": "schieben",
+    "delay": 0.36,
+    "sc": 1
+   },
+   {
+    "fig": "stoss",
+    "x": 308,
+    "y": 430,
+    "anim": "schieben",
+    "delay": 0.54,
+    "sc": 1
+   },
+   {
+    "fig": "boee",
+    "x": 250,
+    "y": 400,
+    "anim": "schieben",
+    "delay": 0.3,
+    "sc": 1
+   }
+  ],
+  "pyrrheus": [
+   {
+    "fig": "hammer",
+    "x": 508,
+    "y": 486,
+    "anim": "schlag",
+    "delay": 0,
+    "sc": 1.3
+   },
+   {
+    "fig": "ambossring",
+    "x": 430,
+    "y": 505,
+    "anim": "ring",
+    "delay": 0.35,
+    "sc": 1
+   },
+   {
+    "fig": "ambossring",
+    "x": 430,
+    "y": 505,
+    "anim": "ring",
+    "delay": 0.75,
+    "sc": 1
+   },
+   {
+    "fig": "funke",
+    "x": 390,
+    "y": 470,
+    "anim": "steigen",
+    "delay": 0,
+    "sc": 1.5
+   },
+   {
+    "fig": "funke",
+    "x": 399,
+    "y": 488,
+    "anim": "steigen",
+    "delay": 0.1,
+    "sc": 1.5
+   },
+   {
+    "fig": "funke",
+    "x": 408,
+    "y": 506,
+    "anim": "steigen",
+    "delay": 0.2,
+    "sc": 1.5
+   },
+   {
+    "fig": "funke",
+    "x": 417,
+    "y": 470,
+    "anim": "steigen",
+    "delay": 0.3,
+    "sc": 1.5
+   },
+   {
+    "fig": "funke",
+    "x": 426,
+    "y": 488,
+    "anim": "steigen",
+    "delay": 0.4,
+    "sc": 1.5
+   },
+   {
+    "fig": "funke",
+    "x": 435,
+    "y": 506,
+    "anim": "steigen",
+    "delay": 0.5,
+    "sc": 1.5
+   },
+   {
+    "fig": "funke",
+    "x": 444,
+    "y": 470,
+    "anim": "steigen",
+    "delay": 0.6,
+    "sc": 1.5
+   },
+   {
+    "fig": "funke",
+    "x": 453,
+    "y": 488,
+    "anim": "steigen",
+    "delay": 0.7,
+    "sc": 1.5
+   },
+   {
+    "fig": "funke",
+    "x": 462,
+    "y": 506,
+    "anim": "steigen",
+    "delay": 0.8,
+    "sc": 1.5
+   },
+   {
+    "fig": "funke",
+    "x": 471,
+    "y": 470,
+    "anim": "steigen",
+    "delay": 0.9,
+    "sc": 1.5
+   }
+  ],
+  "chionea": [
+   {
+    "fig": "eisbluete",
+    "x": 541,
+    "y": 548,
+    "anim": "spriessen",
+    "delay": 0,
+    "sc": 1.4
+   },
+   {
+    "fig": "eisbluete",
+    "x": 559,
+    "y": 512,
+    "anim": "spriessen",
+    "delay": 0.14,
+    "sc": 1.4
+   },
+   {
+    "fig": "eisbluete",
+    "x": 541,
+    "y": 476,
+    "anim": "spriessen",
+    "delay": 0.28,
+    "sc": 1.4
+   },
+   {
+    "fig": "eisbluete",
+    "x": 559,
+    "y": 440,
+    "anim": "spriessen",
+    "delay": 0.42,
+    "sc": 1.4
+   },
+   {
+    "fig": "eisbluete",
+    "x": 541,
+    "y": 404,
+    "anim": "spriessen",
+    "delay": 0.56,
+    "sc": 1.4
+   },
+   {
+    "fig": "eisbluete",
+    "x": 590,
+    "y": 382,
+    "anim": "spriessen",
+    "delay": 0.7,
+    "sc": 1.4
+   },
+   {
+    "fig": "eisbluete",
+    "x": 624,
+    "y": 400,
+    "anim": "spriessen",
+    "delay": 0.84,
+    "sc": 1.4
+   },
+   {
+    "fig": "eisbluete",
+    "x": 658,
+    "y": 382,
+    "anim": "spriessen",
+    "delay": 0.98,
+    "sc": 1.4
+   },
+   {
+    "fig": "eisbluete",
+    "x": 692,
+    "y": 400,
+    "anim": "spriessen",
+    "delay": 1.12,
+    "sc": 1.4
+   },
+   {
+    "fig": "eisbluete",
+    "x": 726,
+    "y": 382,
+    "anim": "spriessen",
+    "delay": 1.26,
+    "sc": 1.4
+   }
+  ],
+  "selandra": [
+   {
+    "fig": "strahl",
+    "x": 520,
+    "y": 236,
+    "anim": "aufscheinen",
+    "delay": 0,
+    "sc": 0.9
+   },
+   {
+    "fig": "strahl",
+    "x": 572,
+    "y": 236,
+    "anim": "aufscheinen",
+    "delay": 0.16,
+    "sc": 0.9
+   },
+   {
+    "fig": "strahl",
+    "x": 624,
+    "y": 236,
+    "anim": "aufscheinen",
+    "delay": 0.32,
+    "sc": 0.9
+   },
+   {
+    "fig": "strahl",
+    "x": 676,
+    "y": 236,
+    "anim": "aufscheinen",
+    "delay": 0.48,
+    "sc": 0.9
+   },
+   {
+    "fig": "strahl",
+    "x": 728,
+    "y": 236,
+    "anim": "aufscheinen",
+    "delay": 0.64,
+    "sc": 0.9
+   },
+   {
+    "fig": "silber",
+    "x": 500,
+    "y": 214,
+    "anim": "funkeln",
+    "delay": 0,
+    "sc": 1
+   },
+   {
+    "fig": "silber",
+    "x": 533,
+    "y": 230,
+    "anim": "funkeln",
+    "delay": 0.2,
+    "sc": 1
+   },
+   {
+    "fig": "silber",
+    "x": 566,
+    "y": 246,
+    "anim": "funkeln",
+    "delay": 0.4,
+    "sc": 1
+   },
+   {
+    "fig": "silber",
+    "x": 599,
+    "y": 214,
+    "anim": "funkeln",
+    "delay": 0.6,
+    "sc": 1
+   },
+   {
+    "fig": "silber",
+    "x": 632,
+    "y": 230,
+    "anim": "funkeln",
+    "delay": 0.8,
+    "sc": 1
+   },
+   {
+    "fig": "silber",
+    "x": 665,
+    "y": 246,
+    "anim": "funkeln",
+    "delay": 1,
+    "sc": 1
+   },
+   {
+    "fig": "silber",
+    "x": 698,
+    "y": 214,
+    "anim": "funkeln",
+    "delay": 1.2,
+    "sc": 1
+   },
+   {
+    "fig": "silber",
+    "x": 731,
+    "y": 230,
+    "anim": "funkeln",
+    "delay": 1.4,
+    "sc": 1
+   }
+  ],
+  "brontar": [
+   {
+    "fig": "kette",
+    "x": 270,
+    "y": 108,
+    "anim": "zucken",
+    "delay": 0,
+    "sc": 1
+   },
+   {
+    "fig": "kette",
+    "x": 270,
+    "y": 144,
+    "anim": "zucken",
+    "delay": 0.14,
+    "sc": 1
+   },
+   {
+    "fig": "kette",
+    "x": 270,
+    "y": 180,
+    "anim": "zucken",
+    "delay": 0.28,
+    "sc": 1
+   },
+   {
+    "fig": "kette",
+    "x": 270,
+    "y": 216,
+    "anim": "zucken",
+    "delay": 0.42,
+    "sc": 1
+   },
+   {
+    "fig": "kette",
+    "x": 294,
+    "y": 230,
+    "anim": "zucken",
+    "delay": 0.56,
+    "sc": 1
+   },
+   {
+    "fig": "kette",
+    "x": 332,
+    "y": 230,
+    "anim": "zucken",
+    "delay": 0.7,
+    "sc": 1
+   },
+   {
+    "fig": "kette",
+    "x": 370,
+    "y": 230,
+    "anim": "zucken",
+    "delay": 0.84,
+    "sc": 1
+   },
+   {
+    "fig": "kette",
+    "x": 408,
+    "y": 230,
+    "anim": "zucken",
+    "delay": 0.98,
+    "sc": 1
+   },
+   {
+    "fig": "blitz",
+    "x": 270,
+    "y": 90,
+    "anim": "blitzen",
+    "delay": 0,
+    "sc": 1
+   },
+   {
+    "fig": "blitz",
+    "x": 420,
+    "y": 232,
+    "anim": "blitzen",
+    "delay": 0.7,
+    "sc": 1
+   }
+  ]
+ },
+ "freund": {
+  "anemor": [
+   {
+    "fig": "freundring",
+    "x": 228,
+    "y": 603,
+    "anim": "atmen",
+    "delay": 0,
+    "sc": 1.1
+   },
+   {
+    "fig": "goldfunke",
+    "x": 160,
+    "y": 583,
+    "anim": "steigen",
+    "delay": 0,
+    "sc": 1
+   },
+   {
+    "fig": "goldfunke",
+    "x": 183,
+    "y": 546,
+    "anim": "steigen",
+    "delay": 0.33,
+    "sc": 1
+   },
+   {
+    "fig": "goldfunke",
+    "x": 206,
+    "y": 579,
+    "anim": "steigen",
+    "delay": 0.66,
+    "sc": 1
+   },
+   {
+    "fig": "goldfunke",
+    "x": 229,
+    "y": 542,
+    "anim": "steigen",
+    "delay": 0.99,
+    "sc": 1
+   },
+   {
+    "fig": "goldfunke",
+    "x": 252,
+    "y": 575,
+    "anim": "steigen",
+    "delay": 1.32,
+    "sc": 1
+   },
+   {
+    "fig": "goldfunke",
+    "x": 275,
+    "y": 538,
+    "anim": "steigen",
+    "delay": 1.65,
+    "sc": 1
+   },
+   {
+    "fig": "goldfunke",
+    "x": 298,
+    "y": 571,
+    "anim": "steigen",
+    "delay": 1.98,
+    "sc": 1
+   },
+   {
+    "fig": "flamme-anemor",
+    "x": 786,
+    "y": 169,
+    "anim": "flackern",
+    "delay": 0,
+    "sc": 1
+   }
+  ],
+  "pyrrheus": [
+   {
+    "fig": "freundring",
+    "x": 430,
+    "y": 523,
+    "anim": "atmen",
+    "delay": 0,
+    "sc": 1.02
+   },
+   {
+    "fig": "goldfunke",
+    "x": 367,
+    "y": 503,
+    "anim": "steigen",
+    "delay": 0,
+    "sc": 1
+   },
+   {
+    "fig": "goldfunke",
+    "x": 388,
+    "y": 466,
+    "anim": "steigen",
+    "delay": 0.33,
+    "sc": 1
+   },
+   {
+    "fig": "goldfunke",
+    "x": 410,
+    "y": 499,
+    "anim": "steigen",
+    "delay": 0.66,
+    "sc": 1
+   },
+   {
+    "fig": "goldfunke",
+    "x": 431,
+    "y": 462,
+    "anim": "steigen",
+    "delay": 0.99,
+    "sc": 1
+   },
+   {
+    "fig": "goldfunke",
+    "x": 452,
+    "y": 495,
+    "anim": "steigen",
+    "delay": 1.32,
+    "sc": 1
+   },
+   {
+    "fig": "goldfunke",
+    "x": 474,
+    "y": 458,
+    "anim": "steigen",
+    "delay": 1.65,
+    "sc": 1
+   },
+   {
+    "fig": "goldfunke",
+    "x": 495,
+    "y": 491,
+    "anim": "steigen",
+    "delay": 1.98,
+    "sc": 1
+   },
+   {
+    "fig": "flamme-pyrrheus",
+    "x": 834,
+    "y": 151,
+    "anim": "flackern",
+    "delay": 0.1,
+    "sc": 1
+   }
+  ],
+  "chionea": [
+   {
+    "fig": "freundring",
+    "x": 670,
+    "y": 564,
+    "anim": "atmen",
+    "delay": 0,
+    "sc": 1.06
+   },
+   {
+    "fig": "goldfunke",
+    "x": 604,
+    "y": 544,
+    "anim": "steigen",
+    "delay": 0,
+    "sc": 1
+   },
+   {
+    "fig": "goldfunke",
+    "x": 627,
+    "y": 507,
+    "anim": "steigen",
+    "delay": 0.33,
+    "sc": 1
+   },
+   {
+    "fig": "goldfunke",
+    "x": 649,
+    "y": 540,
+    "anim": "steigen",
+    "delay": 0.66,
+    "sc": 1
+   },
+   {
+    "fig": "goldfunke",
+    "x": 671,
+    "y": 503,
+    "anim": "steigen",
+    "delay": 0.99,
+    "sc": 1
+   },
+   {
+    "fig": "goldfunke",
+    "x": 693,
+    "y": 536,
+    "anim": "steigen",
+    "delay": 1.32,
+    "sc": 1
+   },
+   {
+    "fig": "goldfunke",
+    "x": 716,
+    "y": 499,
+    "anim": "steigen",
+    "delay": 1.65,
+    "sc": 1
+   },
+   {
+    "fig": "goldfunke",
+    "x": 738,
+    "y": 532,
+    "anim": "steigen",
+    "delay": 1.98,
+    "sc": 1
+   },
+   {
+    "fig": "flamme-chionea",
+    "x": 786,
+    "y": 133,
+    "anim": "flackern",
+    "delay": 0.2,
+    "sc": 1
+   }
+  ],
+  "selandra": [
+   {
+    "fig": "freundring",
+    "x": 630,
+    "y": 364,
+    "anim": "atmen",
+    "delay": 0,
+    "sc": 0.93
+   },
+   {
+    "fig": "goldfunke",
+    "x": 572,
+    "y": 344,
+    "anim": "steigen",
+    "delay": 0,
+    "sc": 1
+   },
+   {
+    "fig": "goldfunke",
+    "x": 592,
+    "y": 307,
+    "anim": "steigen",
+    "delay": 0.33,
+    "sc": 1
+   },
+   {
+    "fig": "goldfunke",
+    "x": 611,
+    "y": 340,
+    "anim": "steigen",
+    "delay": 0.66,
+    "sc": 1
+   },
+   {
+    "fig": "goldfunke",
+    "x": 631,
+    "y": 303,
+    "anim": "steigen",
+    "delay": 0.99,
+    "sc": 1
+   },
+   {
+    "fig": "goldfunke",
+    "x": 650,
+    "y": 336,
+    "anim": "steigen",
+    "delay": 1.32,
+    "sc": 1
+   },
+   {
+    "fig": "goldfunke",
+    "x": 670,
+    "y": 299,
+    "anim": "steigen",
+    "delay": 1.65,
+    "sc": 1
+   },
+   {
+    "fig": "goldfunke",
+    "x": 690,
+    "y": 332,
+    "anim": "steigen",
+    "delay": 1.98,
+    "sc": 1
+   },
+   {
+    "fig": "flamme-selandra",
+    "x": 834,
+    "y": 115,
+    "anim": "flackern",
+    "delay": 0.3,
+    "sc": 1
+   }
+  ],
+  "brontar": [
+   {
+    "fig": "freundring",
+    "x": 150,
+    "y": 324,
+    "anim": "atmen",
+    "delay": 0,
+    "sc": 1.16
+   },
+   {
+    "fig": "goldfunke",
+    "x": 78,
+    "y": 304,
+    "anim": "steigen",
+    "delay": 0,
+    "sc": 1
+   },
+   {
+    "fig": "goldfunke",
+    "x": 102,
+    "y": 267,
+    "anim": "steigen",
+    "delay": 0.33,
+    "sc": 1
+   },
+   {
+    "fig": "goldfunke",
+    "x": 127,
+    "y": 300,
+    "anim": "steigen",
+    "delay": 0.66,
+    "sc": 1
+   },
+   {
+    "fig": "goldfunke",
+    "x": 151,
+    "y": 263,
+    "anim": "steigen",
+    "delay": 0.99,
+    "sc": 1
+   },
+   {
+    "fig": "goldfunke",
+    "x": 176,
+    "y": 296,
+    "anim": "steigen",
+    "delay": 1.32,
+    "sc": 1
+   },
+   {
+    "fig": "goldfunke",
+    "x": 200,
+    "y": 259,
+    "anim": "steigen",
+    "delay": 1.65,
+    "sc": 1
+   },
+   {
+    "fig": "goldfunke",
+    "x": 224,
+    "y": 292,
+    "anim": "steigen",
+    "delay": 1.98,
+    "sc": 1
+   },
+   {
+    "fig": "flamme-brontar",
+    "x": 810,
+    "y": 95,
+    "anim": "flackern",
+    "delay": 0.4,
+    "sc": 1
+   }
+  ]
+ },
+ "siegel": [
+  {
+   "n": "anemor",
+   "x": 490,
+   "y": 79
+  },
+  {
+   "n": "pyrrheus",
+   "x": 520,
+   "y": 79
+  },
+  {
+   "n": "chionea",
+   "x": 550,
+   "y": 79
+  },
+  {
+   "n": "selandra",
+   "x": 580,
+   "y": 79
+  },
+  {
+   "n": "brontar",
+   "x": 610,
+   "y": 79
+  }
+ ]
+}

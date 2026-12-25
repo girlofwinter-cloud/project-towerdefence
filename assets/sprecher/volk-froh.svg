@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="660" height="760" viewBox="0 0 660 760" stroke-linecap="round" stroke-linejoin="round">
+<title>Ione, Stimme der Völker der Alten Welt</title>
+<defs>
+<linearGradient id="haut" x1=".11" x2=".82" y2="1"><stop stop-color="#f6cfa4"/><stop offset=".5" stop-color="#dea178"/><stop offset="1" stop-color="#b06c50"/></linearGradient>
+<linearGradient id="gesicht" x1=".16" x2=".84" y2=".87"><stop stop-color="#bf7c5a"/><stop offset=".34" stop-color="#ecb78c"/><stop offset=".66" stop-color="#f8cea4"/><stop offset="1" stop-color="#c4866a"/></linearGradient>
+<linearGradient id="haar" x2=".9" y2=".9"><stop stop-color="#f3eee2"/><stop offset=".5" stop-color="#cfc6bb"/><stop offset="1" stop-color="#8f847f"/></linearGradient>
+<linearGradient id="stroh" x2=".7" y2="1"><stop stop-color="#ffe3a1"/><stop offset=".5" stop-color="#d7a665"/><stop offset="1" stop-color="#936440"/></linearGradient>
+<linearGradient id="kleid" x2=".9" y2=".9"><stop stop-color="#b9606a"/><stop offset=".45" stop-color="#8e3b49"/><stop offset="1" stop-color="#57232f"/></linearGradient>
+<linearGradient id="schal" x2=".95" y2=".9"><stop stop-color="#d8c8ee"/><stop offset=".5" stop-color="#a890c6"/><stop offset="1" stop-color="#6e588e"/></linearGradient>
+<linearGradient id="petrol" x2=".9" y2="1"><stop stop-color="#6fb8a8"/><stop offset=".55" stop-color="#2f7f7a"/><stop offset="1" stop-color="#1d4c52"/></linearGradient>
+<linearGradient id="ton" x1=".1" x2=".85" y2="1"><stop stop-color="#f0b078"/><stop offset=".45" stop-color="#cd7748"/><stop offset="1" stop-color="#8a462f"/></linearGradient>
+<linearGradient id="holz" x2="1"><stop stop-color="#a9703d"/><stop offset=".5" stop-color="#7c4c2b"/><stop offset="1" stop-color="#4f2f20"/></linearGradient>
+<radialGradient id="rot"><stop stop-color="#d77354" stop-opacity=".6"/><stop offset="1" stop-color="#d77354" stop-opacity="0"/></radialGradient>
+</defs>
+<g stroke="#4a3038" stroke-width="5">
+<!-- Hirtenstab -->
+<path d="M548 770 C540 560 552 380 540 236 C534 170 560 128 596 132 C632 138 636 190 604 196" fill="none" stroke="#4a3038" stroke-width="30"/>
+<path d="M548 770 C540 560 552 380 540 236 C534 170 560 128 596 132 C632 138 636 190 604 196" fill="none" stroke="url(#holz)" stroke-width="19"/>
+<path d="M532 262h22M531 280h23" stroke="#2f7f7a" stroke-width="10"/>
+<!-- Haar hinten -->
+<path d="M222 190 C170 250 176 350 214 420 L440 420 C486 346 488 250 436 190 Z" fill="url(#haar)"/>
+<!-- Kleid -->
+<path d="M150 770 C152 640 168 520 232 458 C264 434 396 434 428 458 C496 514 516 640 518 770 Z" fill="url(#kleid)"/>
+<path d="M262 620 C254 670 250 720 248 770M410 616 C420 670 424 720 424 770" fill="none" stroke="#57232f" stroke-width="6" opacity=".7"/>
+<!-- Gürtel -->
+<path d="M178 664 C270 688 390 688 492 660 L498 708 C396 736 268 736 172 712 Z" fill="url(#petrol)"/>
+<path d="M192 690 C280 712 390 712 482 686" fill="none" stroke="#ffd469" stroke-width="4" stroke-dasharray="4 14"/>
+<!-- Hals -->
+<path d="M292 386 V452 Q328 482 366 452 V386 Z" fill="url(#haut)"/>
+<!-- Schal -->
+<path d="M214 470 C240 436 282 430 296 436 Q328 492 364 436 C384 430 430 440 450 474 C430 540 380 590 330 612 C280 590 232 540 214 470 Z" fill="url(#schal)"/>
+<path d="M232 486 C258 540 296 574 330 590 C366 574 408 536 430 488" fill="none" stroke="#f8e6b0" stroke-width="5" stroke-dasharray="3 13"/>
+<circle cx="330" cy="486" r="17" fill="#ffd469"/><path d="M321 486 a9 9 0 1 1 9 9" fill="none" stroke="#2f7f7a" stroke-width="5"/>
+<!-- Ohren und Ohrringe -->
+<path d="M228 270 C200 262 198 310 232 322ZM430 270 C458 262 460 310 426 322Z" fill="url(#haut)"/>
+<circle cx="219" cy="336" r="10" fill="#4fb3a8"/><circle cx="440" cy="336" r="10" fill="#4fb3a8"/>
+<!-- Gesicht -->
+<path d="M230 240 C226 178 432 178 430 240 C434 336 402 408 330 416 C258 408 226 336 230 240 Z" fill="url(#gesicht)"/>
+<!-- Haar vorn -->
+<path d="M232 270 C222 196 278 176 330 190 C382 176 440 196 428 270 C414 232 376 214 332 206 C288 214 248 232 232 270 Z" fill="url(#haar)"/>
+</g>
+<!-- Wangen, Augen, Mund -->
+<ellipse cx="268" cy="330" rx="36" ry="24" fill="url(#rot)"/><ellipse cx="392" cy="330" rx="36" ry="24" fill="url(#rot)"/>
+<g fill="none" stroke="#4a3038" stroke-width="6">
+<path d="M262 268 Q282 254 306 264M354 264 Q378 254 398 268" stroke="#8f847f" stroke-width="9"/>
+<path d="M266 296 Q286 280 306 294M354 294 Q374 280 394 296"/>
+<path d="M251 298l-13 -5M253 308l-12 4M409 298l13 -5M407 308l12 4" stroke="#a86a4e" stroke-width="3"/>
+<path d="M328 300 Q318 336 312 342 Q328 354 346 342" stroke="#a86a4e" stroke-width="5"/>
+<path d="M286 368 Q330 374 374 364 Q362 400 328 400 Q298 398 286 368 Z" fill="#7a3b3b" stroke-width="5"/>
+<path d="M294 372 Q330 380 366 369" stroke="#fff4e4" stroke-width="8"/>
+<path d="M272 356 Q266 372 278 386M388 352 Q396 368 384 384" stroke="#a86a4e" stroke-width="3"/>
+</g>
+<g stroke="#4a3038" stroke-width="5">
+<!-- Zopf -->
+<g transform="translate(-16 6)">
+<path d="M222 340 C192 372 226 398 206 428 C184 458 222 476 208 506 C202 526 222 540 236 526 C262 500 232 478 252 450 C274 420 238 396 262 368 Z" fill="url(#haar)"/>
+<path d="M212 412 Q232 424 250 410M206 462 Q226 474 244 460" fill="none" stroke-width="3"/>
+<path d="M206 514 L238 522" stroke="#8e3b49" stroke-width="12"/>
+</g>
+<!-- Strohhut -->
+<path d="M140 214 C190 176 470 174 522 212 C500 244 420 224 330 224 C240 224 162 246 140 214 Z" fill="url(#stroh)"/>
+<path d="M258 204 C250 90 408 90 402 204 Q330 222 258 204 Z" fill="url(#stroh)"/>
+<path d="M258 172 Q330 190 401 172 L402 202 Q330 220 258 202 Z" fill="url(#petrol)"/>
+<path d="M186 210 Q216 202 244 202M416 200 Q452 198 480 208M288 130 Q330 114 372 130M274 154 Q330 138 388 154" fill="none" stroke="#936440" stroke-width="3"/>
+<!-- Feldblume am Band -->
+<g fill="#fff4e4" stroke-width="3"><circle cx="384" cy="176" r="10"/><circle cx="398" cy="188" r="10"/><circle cx="380" cy="194" r="10"/><circle cx="388" cy="186" r="7" fill="#ffd469"/></g>
+<!-- Arme und Krug -->
+<path d="M230 478 C176 500 150 578 168 646 C200 690 262 668 300 640 L280 586 C250 600 224 610 214 602 C208 566 230 528 258 512 Z" fill="url(#kleid)"/>
+<path d="M430 478 C490 500 520 566 512 626 C496 668 460 650 420 640 L428 590 C450 594 468 596 470 586 C466 552 448 524 404 512 Z" fill="url(#kleid)"/>
+<path d="M300 548 h60 l-6 30 c44 18 54 46 48 72 c-8 46 -46 60 -72 60 s-64 -14 -72 -60 c-6 -26 4 -54 48 -72 Z" fill="url(#ton)"/>
+<ellipse cx="330" cy="546" rx="38" ry="11" fill="#cd7748"/>
+<path d="M300 556 C256 556 252 612 276 616M360 556 C404 556 408 612 384 616" fill="none" stroke-width="15"/>
+<path d="M300 556 C256 556 252 612 276 616M360 556 C404 556 408 612 384 616" fill="none" stroke="#cd7748" stroke-width="6"/>
+<path d="M266 636 Q330 660 394 636" fill="none" stroke="#2f7f7a" stroke-width="12"/>
+<path d="M286 662l12 12 12 -12 12 12 12 -12 12 12 12 -12 12 12" fill="none" stroke="#f8e6b0" stroke-width="4"/>
+<!-- Hände -->
+<path d="M274 612 C298 600 330 612 332 630 C330 642 318 640 306 636 C316 650 300 656 290 648 C292 662 274 664 262 650 C252 640 260 620 274 612 Z" fill="url(#haut)"/>
+<path d="M436 604 C412 594 384 604 380 620 C382 634 394 632 404 628 C394 642 408 650 420 642 C418 656 436 660 448 646 C460 632 454 612 436 604 Z" fill="url(#haut)"/>
+</g>
+</svg>

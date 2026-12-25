@@ -1,0 +1,145 @@
+{
+ "ambientRing": {
+  "periodeS": 8,
+  "echoVerzugS": 0.6,
+  "scale": [
+   0.9,
+   5
+  ],
+  "deckkraft": [
+   0.8,
+   0
+  ],
+  "dauerS": 3.4,
+  "hinweis": "weicher Ring vom Klangstein, rechts ein zweiter, blasser, spaeter"
+ },
+ "klangglimmen": {
+  "periodeS": 3.2,
+  "deckkraft": [
+   0.3,
+   1
+  ]
+ },
+ "stern": {
+  "periodeS": 3
+ },
+ "glanz": {
+  "periodeS": 3,
+  "scale": [
+   0.3,
+   1.15
+  ]
+ },
+ "pollen": {
+  "periodeS": 7,
+  "hubPx": 34
+ },
+ "flirren": {
+  "periodeS": 2.6,
+  "dy": -10,
+  "deckkraft": [
+   0,
+   0.8
+  ]
+ },
+ "quelleKreis": {
+  "periodeS": 2.8,
+  "scale": [
+   0.3,
+   1.3
+  ],
+  "deckkraft": [
+   0.9,
+   0
+  ],
+  "anzahl": 2
+ },
+ "wolke": {
+  "periodeS": 40,
+  "weg": 40
+ },
+ "falter": {
+  "periodeS": 7,
+  "radius": [
+   26,
+   14
+  ],
+  "fluegelS": 0.25
+ },
+ "taubePick": {
+  "periodeS": 3.2,
+  "nickenDeg": 22
+ },
+ "echoTaube": {
+  "verzugS": 0.8,
+  "deckkraft": 0.4,
+  "hinweis": "rechts jede Taube als blasses, verspaetetes Spiegelbild"
+ },
+ "taubeFlug": {
+  "fluegelschlagS": 0.36
+ },
+ "tuch": {
+  "periodeS": 2.6,
+  "skewDeg": 7,
+  "scaleX": [
+   1,
+   0.86
+  ],
+  "ursprung": "oben Mitte"
+ },
+ "blatt": {
+  "periodeS": 9,
+  "drift": [
+   90,
+   60
+  ],
+  "drehungDeg": 540
+ },
+ "mechanik": {
+  "zyklusS": 2.6,
+  "schuss": {
+   "von": 0,
+   "bis": 0.4
+  },
+  "schallZurBuehne": {
+   "von": 0.1,
+   "bis": 0.85,
+   "ringe": 3,
+   "abstandS": 0.12
+  },
+  "klangstein": {
+   "glimmen": 1,
+   "ringScale": [
+    0.9,
+    5
+   ],
+   "dauerS": 0.9,
+   "ringe": 2,
+   "abstandS": 0.18,
+   "siegelNacheinanderS": 0.09,
+   "hinweis": "grosser Moment: zwei Ringe nach beiden Seiten, die fuenf Siegel leuchten von der Mitte nach aussen"
+  },
+  "schallZumEcho": {
+   "von": 0.95,
+   "bis": 1.65
+  },
+  "echoSchuss": {
+   "von": 1.65,
+   "bis": 2.1
+  },
+  "echoTurm": {
+   "erscheinenS": 0.5,
+   "deckkraft": [
+    0.82,
+    0.97
+   ],
+   "periodeS": 2.4,
+   "ton": "#4fb8e0",
+   "tonAnteil": 0.72,
+   "streifenAbstand": 5,
+   "streifenLuecke": 1.4,
+   "saum": "#1f6f9a"
+  }
+ },
+ "reducedMotion": "alle Schleifen stehen; Echo-Turm und Sockelring bleiben, Schallweg als stehende gestrichelte Linie"
+}

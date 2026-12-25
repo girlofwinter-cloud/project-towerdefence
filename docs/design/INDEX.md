@@ -76,6 +76,41 @@ Gewählt am 23.12. (Übergang von Wüste zu Grün), live seit 23.12. (PR #545) m
 ## 2l-7. Karte Versunkene Hallen (Akt III, Karte 3): `docs/design/export/versunkene-hallen/v2/`
 Gewählt am 23.12. ("Die Mondwache", Nacht statt hellem Tag, Runde 2), Einbau offen (nur Testserver). Bauvorlage `vorlagen/Karte-Versunkene-Hallen-V2.md`, Fläche https://claude.ai/artifact/SycXKpCLUQiycnGTcwB59C. V1 (heller Tag, `../v1/`) nicht gewählt; von dort stammen Hände und Guss.
 
+## 2l-8. Neun Kartenentwürfe für Runenhain, Orakel, Götterberg (Akt III, B-399, 24.12., Auswahl offen)
+Je Karte Variante 1, Runde 1, in `docs/design/export/<ordner>/` (Szene, motion, positions, figures, quelle, `hindernisse.json`, Bauvorlage in `vorlagen/`, Proben, `mechanik.png`). Übersicht `docs/design/export/akt-3-neun-karten.jpg`, Brief `briefs/akt-3-sechs-karten.md`. Skripte in `quelle/` enthalten absolute Pfade der Entwurfssitzung.
+
+| Ordner | Karte | Ort | Fläche | Neue Teile | Bauplätze |
+|---|---|---|---|---|---:|
+| `windkreis` | Der Windkreis | Runenhain | https://claude.ai/artifact/4aCBLXmroE2MHjKspN2C8r | schwebende Wiese über Krater, sechs Windsteine, Windorgel, Anemor als Wolke | 132 |
+| `windkreis/r3` | Der Windkreis, Runde 3 | Runenhain | https://claude.ai/artifact/PXCjdt5Le5Uze91uknPRRk | nach Weltkarte und [Handschrift](AKT-3-HANDSCHRIFT.md), blaue Stunde: schwebende Runensteine, leuchtende Scheibe, Windschleier (`quelle/schleier.mjs`), Nebelschwaden, Glitzergruppen, Anemor als Windgestalt; abgenommen 25.12., Einbau auf Branch agent/windkreis (Runde 2 heller: https://claude.ai/artifact/9C1d4LBxdqCmj62c8PwWiX) | 131 |
+| `runentore` | Die Runentore | Runenhain | https://claude.ai/artifact/VZSrCgLm36oALfybYQPZzb | drei schwebende Terrassen, zerrissener Hainbaum, Runentore, Orogas-Berg | 132 |
+| `runentore/r2` | Die Runentore, Runde 2 | Runenhain | https://claude.ai/artifact/Vu6aQWHM5cmp667FHFSTSM | nach Weltkarte und [Handschrift](AKT-3-HANDSCHRIFT.md): Terrasse mit Felswand, Abgrundriss mit Nebel, Runentor-Paar, Bergriese | 143 |
+| `runentore/r3` | Die Runentore, mehr Leben (Steinlauscher) | Runenhain | https://claude.ai/artifact/Rss5zfJZSSXXKmB6rw5siv | Steinlauscher-Volk mit Akteuren (gemeinsames Modul `steinlauscher/`), Wasserfälle in den Rissen, Hütten an Rändern und Inseln; eingebaut, Abnahme offen | 143 |
+| `singende-steine` | Die singenden Steine | Runenhain | https://claude.ai/artifact/JqA88ZfiYkZKBnkMfGd6Sa | sieben Steingesichter, Riesenleier, Schildkröte mit Hain, Klopfbrunnen | 144 |
+| `singende-steine/r2` | Die singenden Steine, Runde 2 | Runenhain | https://claude.ai/artifact/6pVk5qpmVvez7nZV9Cw79u | Mutterstein auf Klangscheibe, sieben Schwebesteine, Klangrillen, Riesenhand | 142 |
+| `singende-steine/r3` | Die singenden Steine, mehr Leben (Steinlauscher) | Runenhain | https://claude.ai/artifact/SYhTiRK6ZgmadC6p5ncmns | Steinlauscher-Volk mit Akteuren (gemeinsames Modul `steinlauscher/`), Goldener Abend, Bäche, Dorf und Pferch; eingebaut, Abnahme offen | 142 |
+| `mondspiegel` | Der Mondspiegel | Orakel | https://claude.ai/artifact/PhJRHe6WFgxRjwFYifM76U | Mondstrahl, fünf Zuschauer, Theaterkran mit Blechmond, Masken | 134 |
+| `mondspiegel/r2` | Der Mondspiegel, Runde 2 | Orakel | https://claude.ai/artifact/C4QeaoHUme32JEGmw2yJJp | nach Weltkarte und [Handschrift](AKT-3-HANDSCHRIFT.md): Sitzreihen-Halbrund, Steinzuschauer, Mondspiegel mit Story-Bildern, Dreifuß, Nabelstein, Felsnadeln | 143 |
+| `drei-tore` | Drei Tore, eine Prophezeiung | Orakel | https://claude.ai/artifact/RvyNgt6MeoL6uk3RrzGTZZ | Riesen-Zerberus als Tore, Ketten, Rauch-Prophezeiung | 132 |
+| `drei-tore/r2` | Drei Tore, Runde 2 | Orakel | https://claude.ai/artifact/6otfoBqBAdkgUBzLMKWxXs | nach Weltkarte und [Handschrift](AKT-3-HANDSCHRIFT.md): Zerberusköpfe im Fels (Maul offen/zu), Steinzuschauer, Dreifuß, Schatzhaus, Rauch-Prophezeiung | 141 |
+| `drei-tore/r3` | Drei Tore, mehr Leben (Muster, Abnahme offen) | Orakel | https://claude.ai/artifact/ARRPxbCMLjBDcXjHENDRGA | Quellenvolk mit Akteur-System (`quelle/leben.mjs`), Meer, Bach, Häuser, Stände, Zuschauergalerie, bewachsene Sitzstufen | 141 |
+| `echo` | Das Echo | Orakel | https://claude.ai/artifact/EWvKUjHWMDd3GV2bMEqaHd | gespiegeltes Theater heil/verfallen, Klangstein, Echo-Turm | 140 |
+| `echo/r2` | Das Echo, Runde 2 | Orakel | https://claude.ai/artifact/EZUYkccwvkhavhgHSTHjFZ | gespiegeltes Halbrund heil/verfallen, Klangstein, Riesenvase, Echo-Turm | 140 |
+| `pruefung-der-fuenf` | Die Prüfung der Fünf | Götterberg | https://claude.ai/artifact/B9pyeZxtLtP72hcBTdkVcz | fünf Götterkolosse in drei Zuständen, Himmelsrisse, Lichtrinnen | 135 |
+| `pruefung-der-fuenf/r2` | Die Prüfung der Fünf, Runde 2 | Götterberg | https://claude.ai/artifact/EsJSsXzcbPGhUUWMq2PhAe | nach Weltkarte und [Handschrift](AKT-3-HANDSCHRIFT.md): fünf Götterstatuen in drei Zuständen, Riesentafel, Lichtbahn, Tempel von vorn | 145 |
+| `pruefung-der-fuenf/r3` | Die Prüfung der Fünf, Runde 3 | Götterberg | https://claude.ai/artifact/8Qa3q6Jhan1ujGRySya3QV | Farben aus Runde 1: Cremeboden, fünf farbige Götterreiche (Mensch: Runde 1 "fast besser", Entscheidung offen) | 145 |
+| `pruefung-der-fuenf/r4` | Die Prüfung der Fünf, Runde 4 | Götterberg | https://claude.ai/artifact/JD4uBuRnvf5ExrH3RBKhhR | alte Karte (Runde 1) mit neuem Tempel und fünf Siegeln, ohne Himmelslöcher und Bodenlinien (Wunsch Mensch 25.12.) | 144 |
+| `orogas-klopft` | Orogas klopft | Götterberg | https://claude.ai/artifact/CGccBvbjRhczYJ3k7P5ZsG | Tor mit fünf Riegeln in sechs Zuständen, Pflasterwellen, Riesentee | 130 |
+| `orogas-klopft/r3` | Orogas klopft, Runde 3 | Götterberg | https://claude.ai/artifact/XbPaaYBpTS8d1r8xabmzUE | nach Weltkarte und [Handschrift](AKT-3-HANDSCHRIFT.md): Lichttor mit Petrolkuppel und Goldflügeln, Fliederfels, Wolken mit Goldsaum, Bodenlichtfächer, Geländestufen, Orogas-Torfigur; wartet auf Abnahme | 145 |
+| `sechster-stuhl` | Der sechste Stuhl | Götterberg | https://claude.ai/artifact/CEraA8FTvvJc9mL7fuBmj9 | Göttertafel, sechs Stühle, Kerzenberg, Sternbilder, Feuerschalen | 133 |
+| `sechster-stuhl/r2` | Der sechste Stuhl, Runde 2 | Götterberg | https://claude.ai/artifact/U33f4LS8zqHqzSFGSZFzHi | nach Weltkarte: Riesentafel auf Sternenspiegel, sechs Götterstühle, Tempel, Feuerschalen, Orogas beim Sieg | 142 |
+| `drei-tore/r4` | Drei Tore, Runde 4 (ruhiger, Quellenvolk; eingebaut) | Orakel | https://claude.ai/artifact/ARRPxbCMLjBDcXjHENDRGA | dunstiger Horizont, Akteure mit Rückzug, `export/quellenvolk` (Baukasten) | 141 |
+| `mondspiegel/r3` | Der Mondspiegel, Runde 3 (Quellenvolk bei Fackeln; eingebaut) | Orakel | https://claude.ai/artifact/9Ds1usgHRjg7T6CQxS1PLw | 86 Akteure, Häuser am Rand, Nachtfarben | 143 |
+| `echo/r3` | Das Echo, Runde 3 (Quellenvolk; eingebaut) | Orakel | https://claude.ai/artifact/4kiQWh5iJKB9a7Xi7FNt63 | 63 Akteure, Häuser, Ziegen, Wasser | 140 |
+- Wolkenhirten (Volk des Götterbergs, 25.12.): Prüfung der Fünf `export/pruefung-der-fuenf/r5/` (Farben und Aufbau wie r4, nur Bewohner), Fläche https://claude.ai/artifact/DH3Vu7Kp3bMT5pPSYCKEjy
+- Wolkenhirten: Der sechste Stuhl `export/sechster-stuhl/r3/` (Horizont ruhiger), Fläche https://claude.ai/artifact/YbEWC7JDgUFbDzNGNUKwTe
+- Wolkenhirten: Orogas klopft `export/orogas-klopft/r4/` (Horizont ruhiger, Wache erschrickt beim Klopfen), Fläche https://claude.ai/artifact/3Mwkbt1PbdE796irSe41CU. Figuren und Werkzeug: `export/wolkenhirten/`, Code `src/wolkenhirten.js`
+
 ## 2l-6. Entwurf "Nach Brontars Gewitter" (aufgehoben für die nächste Karte): `docs/design/export/strasse-der-riesen/v2/`
 Mensch 23.12.: Design für die nächste Akt-III-Karte behalten. Olivenwiese im Abendgold, helles Riesenpflaster, Kopf-Herberge, Statuenfüße, Schild-Becken, Blitz, Helm, Hand; Teile in `v2/quelle/`, Anordnung passt nur zum Weg der Straße der Riesen. Fläche https://claude.ai/artifact/U1gjHPsk6PqwPNpbjgZ2xk.
 

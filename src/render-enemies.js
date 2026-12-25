@@ -2,10 +2,11 @@
 // Stil 1 (G7): Figuren aus dem Entwurf (Goblin Z.110, Flitzer Z.112, Troll Z.113, eingefroren Z.111), übrige
 // Typen auf Goblin-Basis (src/figures.js). Je Typ x Frost x Pixeldichte ein Sprite, pro Frame nur drawImage
 // mit Wippen, Schwanken und Spiegelung. Fußpunkt FIGURE_STYLE.enemyFoot unter der Wegmitte. Lebensbalken nur bei Schaden.
+import { stumblePose, drawStumbleStars } from './painted-orogas.js'; // B-399
 import { ENEMY_TYPES, ENEMY_STYLE, FIGURE_STYLE as S, TILE, ABILITIES, isBoss, NM_ENEMY_STYLE, NM_STYLE_OF_MAP, MASTER_FX, POISON_FX, AKT3_STYLE, CASTER_BOSSES } from './config.js';
 import { skinKey } from './skins.js';
 import { enemyFigure, drawScaleOf, shellStage, NECRO_VARIANT_P2 } from './figures.js';
-import { drawAkt3Boss, drawAkt3Change, drawHarpyShadow, drawShieldRing } from './render-akt3.js';
+import { drawAkt3Boss, drawAkt3Change, drawHarpyShadow, drawShieldRing, drawCerberusFire } from './render-akt3.js';
 import { drawNecroBack, drawNecroSkulls, drawNecroShield, necroGlowOverflow } from './render-necro.js';
 import { drawEliteRing, drawEliteBadge, drawEliteTrait, eliteBadgeSize, eliteGlyph } from './render-elite.js';
 import { drawElements } from './svg-figure.js';
@@ -180,6 +181,22 @@ function drawHpBar(ctx, e, f, k, rise = 0) {
   ctx.fill();
 }
 
+// eingefärbtes, durchscheinendes Bild der ruhenden Figur
+function drawVeiled(ctx, f, key, res, dpr, { tint, mix, alpha }) {
+  ctx.save();
+  ctx.globalAlpha *= alpha;
+  const sp = sprite(`veil:${tint}:${key}`, f.box, res, (cx) => {
+    paintFigure(cx, f);
+    cx.globalCompositeOperation = 'source-atop';
+    cx.globalAlpha = mix;
+    cx.fillStyle = tint;
+    cx.fillRect(f.box[0], f.box[1], f.box[2] - f.box[0], f.box[3] - f.box[1]);
+  });
+  if (sp) drawSprite(ctx, sp);
+  else paintFigure(ctx, f);
+  ctx.restore();
+}
+
 const frac = (v) => v - Math.floor(v);
 // fester Zufallswert in [0, 1) aus zwei Zahlen (Flackern), ohne Math.random
 const hash01 = (a, b) => frac(Math.sin(a * 12.9898 + b * 78.233) * 43758.5453);
@@ -243,7 +260,8 @@ function variantOf(e, type, time, still) {
 // (Fledermaus/Irrlicht wippen nicht, Glutling lodert nicht und sprüht keine Funken, Flügelschlag steht).
 // bossBar (B-180): die Boss-Leiste im HUD ist sichtbar, dann kein kleiner Lebensbalken über Bossen.
 // nm (B-190): Albtraum-Stil der Karte (nmEnemyStyle), null = heutige Figuren
-export function drawEnemy(ctx, e, time, path, reduced = false, bossBar = false, nm = null) {
+// veil (Kartenmodule, z. B. Mondspiegel): { tint, mix, alpha } = Figur als Schattenbild, Balken und Zeichen bleiben klar
+export function drawEnemy(ctx, e, time, path, reduced = false, bossBar = false, nm = null, veil = null) {
   const known = Object.hasOwn(ENEMY_TYPES, e.type) && enemyFigure(e.type, false);
   const type = known ? e.type : 'grunt'; // unbekannte Typen: Goblin
   const slowed = type !== 'ember' && time < e.slowUntil; // Glutling: nie Eis-Fassung
@@ -253,7 +271,7 @@ export function drawEnemy(ctx, e, time, path, reduced = false, bossBar = false, 
   const style = nm && Object.hasOwn(NM_ENEMY_STYLE, nm) ? nm : null;
   const f = enemyFigure(fig, slowed, variant, style);
   const big = drawScaleOf(fig, f);
-  const k = U * big;
+  const k = U * big * (AKT3_STYLE.size[fig] ?? 1);
   const angle = facingFor(path, e.dist);
   const flip = digFlip(e, facingFlip(angle)); // B-213: Totengräber blickt beim Graben zum Hügel
   const up = riseProgress(e, time, reduced); // B-213: ausgegrabene Gegner steigen aus der Grube
@@ -295,6 +313,10 @@ export function drawEnemy(ctx, e, time, path, reduced = false, bossBar = false, 
     if (charging && !still && age < gait.windup) back = Math.sin((Math.PI * age) / gait.windup) * gait.back * U;
   }
 
+  // B-399: ins Stolpern geraten (Orogas klopft): kurzer Hüpfer und Taumeln statt Gehen
+  const stumbling = time < e.stumbleUntil;
+  if (stumbling) ({ tilt: sway, hop: bob } = stumblePose(e, time, reduced));
+
   const elite = e.elite && !isBoss(e) ? e.elite : null; // B-179: Bosse tragen nie ein Abzeichen
   if (elite) drawEliteRing(ctx, e, enemyFootY(e), f.w * k, time, still, style ? NM_ENEMY_STYLE[style].eye : null);
   if (type === 'bat') drawBatShadow(ctx, e, flip, lift);
@@ -331,7 +353,8 @@ export function drawEnemy(ctx, e, time, path, reduced = false, bossBar = false, 
   ctx.scale(k * pulse, k * stretch * pulse);
   ctx.translate(-f.w / 2, -f.h - bob - lift);
   const key = `${fig}:${variant}:${slowed ? 1 : 0}:${style || ''}${skinKey(fig, slowed && fig === 'grunt' && !style ? 'gruntIced' : fig, variant)}:${dpr}`; // B-213: Schaufel nie im Sprite (f.still)
-  if (f.live && !still) drawAkt3Boss(ctx, f, fig, time, { bob, sway, seed });
+  if (veil) drawVeiled(ctx, f, key, k * dpr, dpr, veil);
+  else if (f.live && !still) drawAkt3Boss(ctx, f, fig, time, { bob, sway, seed });
   else if (!(f.nm && drawNmSplit(ctx, f, key, k * dpr, e, time, still, dpr))) {
     if (f.cloak) drawNecroBack(ctx, f, e, time, still); // B-180: Schatten, Kugelschein und Umhang live, Rest als Sprite
     const sp = sprite(`enemy:${key}`, f.box, k * dpr, (cx) => paintFigure(cx, f));
@@ -340,6 +363,7 @@ export function drawEnemy(ctx, e, time, path, reduced = false, bossBar = false, 
     else paintFigure(ctx, f);
   }
   if (!still) drawAkt3Change(ctx, e, fig, time); // Akt III: Kopf verloren, Ferse geplatzt
+  if (!still && fig === 'cerberus') drawCerberusFire(ctx, e, time);
   if (f.shovel) { // B-213: Schaufel live, Erdklumpen beim Wurf
     drawShovel(ctx, f, diggerShovelAngle(e, s, still, reduced));
     if (!still) drawDigClod(ctx, e);
@@ -360,6 +384,7 @@ export function drawEnemy(ctx, e, time, path, reduced = false, bossBar = false, 
   const rise = Math.max(0, lift) * k + (stretch - 1) * (f.h - f.box[1]) * k + (f.cloak ? necroGlowOverflow(f) * k : 0);
   if (!(bossBar && isBoss(e))) drawHpBar(ctx, e, f, k, rise);
   drawTraitMarks(ctx, e, hpBarAt(e, f, k, rise), time); // B-393
+  if (stumbling) drawStumbleStars(ctx, e, hpBarAt(e, f, k, rise), time, reduced, traitMarks(e, time).length > 0); // B-399
   if (doses > 0) { // B-257: Tropfen rechts neben dem Lebensbalken, Blasen steigen vom Bauch
     const [bx, by, bw] = hpBarAt(e, f, k, rise);
     drawPoisonDrops(ctx, bx + bw + POISON_FX.dropGap, by + HP.h * U, Math.floor(e.poisonStacks)); // alle Dosen, Ring und Blasen bleiben bei 3
