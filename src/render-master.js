@@ -10,6 +10,7 @@ import { enemyFootY } from './render-enemies.js';
 import { takeBudget, trailTail, hash01, shownLevel } from './tower-fx.js';
 import { fxBudget as budget, beginPoisonFx, drawHealBlocked, drawNetTorn, netTornAlpha } from './render-poison.js';
 import { starPath } from './draw-utils.js';
+import { drawWardCast } from './render-wardcast.js';
 import { drawShieldBreak, shieldBreakAge, drawArmorBroken } from './render-shieldbreak.js';
 
 const TWO_PI = Math.PI * 2;
@@ -111,6 +112,7 @@ export function drawMasterOver(ctx, state, reduced = false) {
     else if (e.kind === 'storm' && strikes < ST.maxStrikes) { strikes++; drawStormSky(ctx, e, reduced); }
     else if (e.kind === 'multiHit' && !reduced) drawMultiHit(ctx, e);
     else if (e.kind === 'ascend') drawAscend(ctx, e, reduced);
+    else if (e.kind === 'wardCast') drawWardCast(ctx, e, reduced, enemyById);
     else if (e.kind === 'healBlocked' || e.kind === 'netTorn') drawEnemyMark(ctx, e, reduced); // B-257
     else if (e.kind === 'poisonCloud') drawPoisonCloud(ctx, e, reduced); // B-362 Pfad B
     else if (e.kind === 'iceCount') { if (e.cage) drawIceCage(ctx, e, reduced); drawIceCount(ctx, e); }

@@ -1391,10 +1391,16 @@ function wardStep(state) {
     const def = ENEMY_TYPES[m.type];
     if (!def || !def.wardRadius || m.hp <= 0) continue;
     const reach = def.wardRadius * TILE;
+    const targets = []; // nur fürs Bild: wer den Zauber bekommt
     for (const e of list) {
       if (e === m || e.plain || e.hp <= 0) continue;
       if (Math.hypot(e.x - m.x, e.y - m.y) > reach) continue;
       e.ward = Math.max(e.ward || 0, def.wardShare * e.maxHp);
+      targets.push({ id: e.id, x: e.x, y: e.y });
+    }
+    if (targets.length) {
+      const { life } = ENEMY_STYLE.mage.cast;
+      state.effects.push({ kind: 'wardCast', enemyId: m.id, x: m.x, y: m.y, r: reach, targets, ttl: life, max: life });
     }
   }
 }

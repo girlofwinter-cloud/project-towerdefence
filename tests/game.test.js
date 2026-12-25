@@ -5806,3 +5806,19 @@ test('Magier laufen nie an der Spitze (alle Karten und Wellen)', () => {
 
 // Vergleich mit Toleranz (Heil-Tests)
 function near(a, b, eps = 1e-6) { return Math.abs(a - b) <= eps; }
+
+test('Magier: Zauber meldet die geschützten Gegner (wardCast), ohne Ziele kein Ereignis', () => {
+  const s = createGame();
+  const m = mkEnemy(s, 'mage', 100);
+  const near1 = mkEnemy(s, 'tank', 110);
+  s.wardAt = s.time;
+  update(s, 0.001);
+  const [cast] = s.effects.filter((f) => f.kind === 'wardCast');
+  assert.equal(cast.enemyId, m.id);
+  assert.deepEqual(cast.targets.map((t) => t.id), [near1.id]);
+  const alone = createGame();
+  mkEnemy(alone, 'mage', 100);
+  alone.wardAt = alone.time;
+  update(alone, 0.001);
+  assert.equal(alone.effects.filter((f) => f.kind === 'wardCast').length, 0);
+});

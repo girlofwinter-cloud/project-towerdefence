@@ -3319,6 +3319,9 @@ export const ENEMY_STYLE = {
   // B-126: Schild-Blase um geschützte Gegner (Stärke ~ ward/Höchstschild)
   mage: {
     wardFill: 'rgba(120,200,255,0.28)', wardRing: 'rgba(190,235,255,0.9)', wardRingWidth: 1.6, wardPad: 4, wardPulse: 0.6, wardSpeed: 3,
+    // Zauber beim Wirken: Runenkreis am Boden und Lichtfäden zu den Geschützten (nur Optik), Spiel-px und Sekunden
+    cast: { life: 0.9, radius: 30, flat: 0.5, foot: 10, runes: 6, rune: 4, spin: 1.6, line: 2, glow: 5, sag: 18, grow: 0.35, fade: 0.35,
+      color: '#bfe9ff', halo: 'rgba(90,160,255,0.45)', ink: 'rgba(30,40,80,0.6)', dot: 3 },
   },
   // B-169: Schicht-Anzeige als Segmente (Platzhalter, nicht mehr gezeichnet: die Figur zeigt die Schalen-Stufe), Spiel-px
   beetle: { segW: 4, segH: 3, segGap: 1.5, lift: 3, fill: '#9aa6b2', ink: '#2b1a10', line: 1 },
