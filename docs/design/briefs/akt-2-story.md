@@ -53,7 +53,7 @@ Je Tafel eine Stimme, höchstens 3 Sätze.
 | Vulkan | am Tor | Karawanenführerin | Sie glaubt noch, ich gehöre zu ihr, darum lässt mich der Berg ein. Wenn das Siegel heil wird, muss mein Bruder wieder gehen. Ich öffne trotzdem. |
 | Vulkan | vorher | Nachtkastellanin | Ich blieb, als alle anderen gingen, und keiner kam zurück. Jetzt bleibt ihr Licht bei mir. Und du nimmst es mir nicht. |
 | Vulkan | nachher | Alva | Du bist wirklich gekommen. Sie hat gesagt, du hättest mich vergessen, aber ich habe jede Nacht auf deine Türme gehört. Schau, die Sonne geht auf. |
-| Abschluss | | Glimmer | Mmh … danke, kleines Tor, das war ein böser Traum. Das Siegel ist heil, nur ein kleiner Riss ist geblieben. Hörst du das Klopfen auch, Alva? |
+| Abschluss | | Glimmer | Mmh … danke, mein Freund, das war ein böser Traum. Das Siegel ist heil, nur ein kleiner Riss ist geblieben. Hörst du das Klopfen auch, Alva? |
 | Fest | | Bauer | Wir waren alle im Berg gefangen, und jetzt fehlt keiner mehr! Der Zwerg tanzt, der Oger frisst, und die Alva lacht. Komm, dein Platz ist frei. |
 | Fest | danach | Alva | Du stehst ja ganz allein da hinten. Du hast die Krähe gemalt, jetzt mal uns eine Fahne fürs Fest. Und setz dich zu uns. |
 
