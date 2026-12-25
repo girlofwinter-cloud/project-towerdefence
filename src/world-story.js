@@ -70,7 +70,7 @@ export const WORLD_STORY = {
     voices: { after: { speaker: 'karawane' } },
   },
   ice: {
-    before: 'Hallo, kleines Tor! König hat gehört, hier gibt Fisch. König holt nur bisschen, vielleicht alles.',
+    before: 'Hallo, kleiner Mensch! König hat gehört, hier gibt Fisch. König holt nur bisschen, vielleicht alles.',
     after: 'Frostmark ist gerettet, und die Fischer teilen ihren Fang mit dir! Ein gefangener Kobold hat geplaudert: Die Horde zieht zum Glutfels. Dort schläft der alte Drache Glimmer auf seinem Gold.',
     voices: { before: { speaker: 'oger', mood: 'gemuetlich' } },
   },
@@ -236,7 +236,7 @@ export const WORLD_STORY_ACT2 = {
     ],
     after: [
       { speaker: 'alva', text: 'Du bist wirklich gekommen. Sie hat gesagt, du hättest mich vergessen, aber ich habe jede Nacht auf deine Türme gehört. Schau, die Sonne geht auf.' },
-      { speaker: 'glimmer', mood: 'schlaefrig', text: 'Mmh … danke, kleines Tor, das war ein böser Traum. Das Siegel ist heil, nur ein kleiner Riss ist geblieben. Hörst du das Klopfen auch, Alva?' },
+      { speaker: 'glimmer', mood: 'schlaefrig', text: 'Mmh … danke, mein Freund, das war ein böser Traum. Das Siegel ist heil, nur ein kleiner Riss ist geblieben. Hörst du das Klopfen auch, Alva?' },
       { speaker: 'bauer', mood: 'froh', text: 'Wir waren alle im Berg gefangen, und jetzt fehlt keiner mehr! Der Zwerg tanzt, der Oger frisst, und die Alva lacht. Komm, dein Platz ist frei.' },
       { speaker: 'alva', text: 'Du stehst ja ganz allein da hinten. Du hast die Krähe gemalt, jetzt mal uns eine Fahne fürs Fest. Und setz dich zu uns.' },
     ],

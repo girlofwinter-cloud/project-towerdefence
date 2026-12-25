@@ -46,7 +46,7 @@ Ersetzen beim Einbau die Texte in `src/world-story.js`. Die Nekromantin zerbrich
 |---|---|---|---|
 | Wiese | vorher | Alva | Frühling in Lindenbach, und am Lindentor wartet die erste Karawane des Jahres. Hörst du die Trommeln im Nebelmoor? Kobolde kommen, also halte das Tor, bis die Wagen rollen! |
 | Wiese | nachher | Karawanenführerin | Die Wagen rollen, dank dir! Aber die Kerle trugen eine rote Krähe auf schwarzem Tuch, die habe ich noch nie gesehen. Ihre Spur führt hinauf ins Eis. |
-| Eiswelt | vorher | Oger-König | Hallo, kleines Tor! König hat gehört, hier gibt Fisch. König holt nur bisschen, vielleicht alles. |
+| Eiswelt | vorher | Oger-König | Hallo, kleiner Mensch! König hat gehört, hier gibt Fisch. König holt nur bisschen, vielleicht alles. |
 | Eiswelt | nachher | Alva | Frostmark ist gerettet, und die Fischer teilen ihren Fang mit dir! Ein gefangener Kobold hat geplaudert: Die Horde zieht zum Glutfels. Dort schläft der alte Drache Glimmer auf seinem Gold. |
 | Vulkan | vorher | Glimmer | Mmh … wer trappelt da über meinen Ascheweg? Plünderer, und ich bin doch so müde. Halte sie von meinem Gold fern, ja? |
 | Vulkan | nachher | Glimmer | Mmh … mein Gold ist noch da. Aber wo ist der Stein, der darunter lag? Wer das Glutsiegel in den dunklen Wald trägt, weckt, was besser schläft. |
