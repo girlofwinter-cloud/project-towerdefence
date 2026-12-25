@@ -2314,3 +2314,6 @@ Exporte unter `docs/design/export/`, Akteure über `src/actors.js` (`marked`, 1,
 
 ### 2026-12-25 · akt3-karten-bau: Orogas klopft ohne Schleier (Teststand)
 - Ziehende Wetterwolken entfernt, Funkeln bleibt.
+
+### 2026-12-25 · akt3-karten-bau: Sandsturm bei Orogas klopft (Teststand)
+- Gipfelsand und Körner ständig, Sandsturm in Böen (18 s von 36 s).
