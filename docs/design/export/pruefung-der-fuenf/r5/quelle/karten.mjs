@@ -35,7 +35,7 @@ export function pruefung() {
   l.M('hirte', 66, 569, { schal: true }); l.M('kind', 118, 569, { huepf: true });
   l.ziege('bergziege', 98, 570, { sx: -1 }); l.ziege('bergziege-grast', -2, 548);
   zelt(s, 912, 566, 38, { col: g, streif: v });
-  l.M('kiepe-weiss', 880, 590, { sx: -1 }); l.ziege('bergziege', 944, 596);
+  l.M('kiepe-weiss', 880, 590, { sx: -1 }); l.ziege('bergziege', 894, 522);
   // Pilger bringen den Göttern Gaben (je zwei am Fuß des Kolosses)
   for (const [x, y, x2, c] of [[182, 608, 280, 'gold'], [382, 529, 482, 'weiss'], [622, 569, 720, 'flieder'], [580, 369, 682, 'gold'], [102, 329, 202, 'weiss']]) {
     l.M('kniet-' + c, x, y); l.M('kniet-' + (c === 'gold' ? 'flieder' : 'gold'), x2, y, { sx: -1 });

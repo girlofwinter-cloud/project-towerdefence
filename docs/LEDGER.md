@@ -2362,3 +2362,6 @@ Nur Testserver, Hörprobe durch den Menschen offen.
 
 ### 2026-12-25 Bauplätze sichtbar (Prüfung der Fünf)
 - Freie Kacheln dezent markiert (buildMarks, BUILD_MARKS), zwischen den Wellen und beim Bauen; Wunsch aus dem Spieltest.
+
+### 2026-12-25 Fix: schwebende Ziege
+- Prüfung der Fünf: Bergziege unten rechts stand neben der Felskante, jetzt auf dem Plateau (Export + Generator).
