@@ -1,16 +1,17 @@
 // Wetter über dem ganzen Bildschirm (reine Optik, kein Spielstand). Jede Lage ist aus der Zeit berechnet, ohne eigenen
 // Zustand. Die Stärke schwillt langsam an und ab, damit es nicht wie ein Muster wirkt.
 
-// Karte -> Schichten. wolken = ziehende Wolkenschatten, nebel = weiche Schwaden, sonst Teilchen (KINDS).
+// Karte -> Schichten. wolken = ziehende Wolkenschatten, nebel = weiche Schwaden, wolkenzug = einzelne ziehende Wolken, sonst Teilchen (KINDS).
 export const WEATHER = {
-  meadow: ['wolken', 'schauer'], ice: ['wolken', 'schneeboeen'], fork: ['wolken', 'herbstlaub'],
+  meadow: ['wolken', 'schauer'], ice: ['wolken', 'schneeboeen'], fork: ['wolken', 'zugregen', 'herbstlaub'],
   volcano: ['dunst-rauch', 'asche', 'glut'], pirates: ['wolken', 'tropenregen'], xmas: ['dunst', 'schnee'],
   graveyard: ['nebel', 'niesel'], race: ['wolken'], mine: ['staub', 'tropfen'], coast: ['nebel', 'niesel'],
-  manta: ['wolken', 'dunst'], caravan: ['sandwehen'], giants: ['altnebel', 'wolken', 'olivenlaub'], hallen: ['dichtnebel', 'tropfen'],
-  windkreis: ['wolken', 'olivenlaub'], orogas: ['dichtnebel', 'wolkenfetzen', 'funkeln'],
-  runentore: ['dichtnebel', 'olivenlaub'], 'singende-steine': ['dichtnebel', 'wolken', 'bluetenstaub'], mondspiegel: ['dichtnebel', 'nachtdunst', 'gluehwuermchen'],
-  'drei-tore': ['dichtnebel', 'schauer'], echo: ['dichtnebel', 'wolken', 'blueten'], 'pruefung-der-fuenf': ['dichtnebel', 'wolkenfetzen', 'schnee'],
-  'sechster-stuhl': ['dichtnebel', 'nachtdunst', 'funkeln'],
+  manta: ['wolken', 'dunst'], caravan: ['sandwehen'],
+  giants: ['wolkenzug-leicht', 'zugregen', 'olivenlaub'], hallen: ['wolkenzug', 'tropfen'],
+  windkreis: ['wolkenzug-leicht', 'olivenlaub'], orogas: ['wolkenzug', 'funkeln'],
+  runentore: ['wolkenzug', 'zugregen', 'olivenlaub'], 'singende-steine': ['wolkenzug', 'bluetenstaub'], mondspiegel: ['wolkenzug-nacht', 'gluehwuermchen'],
+  'drei-tore': ['wolkenzug', 'schauer'], echo: ['wolkenzug', 'blueten'], 'pruefung-der-fuenf': ['wolkenzug', 'schnee'],
+  'sechster-stuhl': ['wolkenzug-nacht', 'zugregen', 'funkeln'],
 };
 // Akt II (mode 'nightmare') hat eigene Stimmung mit Sturm, Nebel usw.: kein zweites Wetter darüber
 export const weatherFor = (mapId, mode) => (mode !== 'nightmare' && Object.hasOwn(WEATHER, mapId) ? WEATHER[mapId] : []);
@@ -32,6 +33,8 @@ const KINDS = {
   olivenlaub: { draw: 'leaf', n: 38, v: 40, wind: 95, size: [4.8, 8.4], colors: ['#7f9a52', '#a9b86a', '#c8b45a'], alpha: 0.95, sway: 40, gusty: true },
   blueten: { draw: 'leaf', n: 57, v: 34, wind: 55, size: [3.6, 6.6], colors: ['#ffd9e2', '#fff3ee', '#f5b8c8'], alpha: 0.95, sway: 44 },
   sandwehen: { draw: 'sand', n: 209, v: 8, wind: 340, size: [12.0, 40.8], color: '240,210,150', alpha: 0.52, gusty: true },
+  // Schauer, der aufzieht und wieder abzieht (period/on in s)
+  zugregen: { draw: 'rain', n: 340, v: 660, wind: 140, size: [10.8, 24.0], color: '225,240,255', alpha: 0.55, gusty: true, period: 60, on: 28 },
   tropfen: { draw: 'drip', n: 34, v: 520, wind: 0, size: [6.0, 10.8], color: '170,215,235', alpha: 0.95 },
 };
 const HAZE = {
@@ -39,11 +42,17 @@ const HAZE = {
   dunst: { color: '235,240,245', alpha: 0.2, n: 7, r: 340, v: 8 },
   'dunst-rauch': { color: '90,72,68', alpha: 0.23, n: 8, r: 280, v: 10 },
   nachtdunst: { color: '150,170,225', alpha: 0.24, n: 8, r: 300, v: 9 },
-  wolkenfetzen: { color: '255,255,255', alpha: 0.32, n: 7, r: 250, v: 20 },
-  dichtnebel: { color: '232,237,244', alpha: 0.46, n: 22, r: 280, v: 15 }, // ab den Versunkenen Hallen
-  altnebel: { color: '236,240,246', alpha: 0.34, n: 14, r: 270, v: 13 }, // Akt III (Mensch 25.12.: mehr Nebel)
   wolken: { color: '20,30,55', alpha: 0.23, n: 5, r: 330, v: 16 }, // Schatten
 };
+
+// Akt III (Mensch 25.12.: kein Flächennebel, sondern Wolken, die vorüberziehen): n Wolken auf 1280 px Breite
+const CLOUDS = {
+  wolkenzug: { color: '244,247,252', alpha: 0.5, n: 4, r: 120, v: 34 },
+  'wolkenzug-leicht': { color: '244,247,252', alpha: 0.42, n: 3, r: 105, v: 30 },
+  'wolkenzug-nacht': { color: '170,186,232', alpha: 0.4, n: 3, r: 120, v: 28 },
+};
+// Bauschen einer Wolke: [x, y, Radius] in Wolkenradien, flache Unterseite
+const PUFFS = [[-0.95, 0.12, 0.42], [-0.5, -0.1, 0.58], [0.05, -0.28, 0.72], [0.62, -0.06, 0.54], [1.05, 0.14, 0.36], [-0.2, 0.16, 0.56], [0.42, 0.18, 0.52]];
 
 // Fester Zufall je Teilchen (steht in jedem Lauf gleich)
 export const rand = (i, k) => { const s = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return s - Math.floor(s); };
@@ -51,6 +60,14 @@ const wrap = (v, size) => ((v % size) + size) % size;
 
 // Stärke 0.35..1: zwei langsame Wellen übereinander
 export const strength = (t, seed = 0) => 0.675 + 0.22 * Math.sin((t * Math.PI * 2) / 47 + seed) + 0.105 * Math.sin((t * Math.PI * 2) / 17 + seed * 3);
+
+// Anteil eines Schauers 0..1: 4 s aufziehen, voll, 4 s abziehen, dann trocken
+export function shower(kind, t) {
+  const { period, on } = KINDS[kind];
+  if (!period) return 1;
+  const u = wrap(t, period);
+  return Math.max(0, Math.min(1, u / 4, (on - u) / 4));
+}
 
 // Lage von Teilchen i einer Art zur Zeit t (s) in einer Fläche w x h; depth 0.55..1 (fern..nah)
 export function particle(kind, i, t, w, h) {
@@ -98,9 +115,33 @@ function haze(ctx, name, t, w, h) {
   ctx.globalAlpha = 1;
 }
 
+// Lage von Wolke i: gleichmäßig über den Weg verteilt, damit dazwischen immer freie Sicht bleibt
+export function cloud(name, i, t, w, h) {
+  const C = CLOUDS[name], count = Math.max(2, Math.round(C.n * (w / 1280)));
+  const r = C.r * (0.75 + 0.5 * rand(i, 30)), span = w + C.r * 6;
+  const x = wrap(((i + 0.5 * rand(i, 31)) / count) * span + C.v * t, span) - C.r * 3;
+  const y = h * wrap(0.12 + i * 0.37 + 0.1 * rand(i, 32), 0.9) + 8 * Math.sin(t * 0.12 + i);
+  return { x, y, r, count };
+}
+
+function clouds(ctx, name, t, w, h) {
+  const C = CLOUDS[name], sprite = blob(C.color);
+  for (let i = 0; i < cloud(name, 0, t, w, h).count; i++) {
+    const c = cloud(name, i, t, w, h);
+    ctx.globalAlpha = C.alpha * (0.85 + 0.15 * rand(i, 33));
+    for (const [px, py, pr] of PUFFS) {
+      const rx = c.r * pr * 1.25, ry = c.r * pr;
+      ctx.drawImage(sprite, c.x + px * c.r - rx, c.y + py * c.r - ry, rx * 2, ry * 2);
+    }
+  }
+  ctx.globalAlpha = 1;
+}
+
 function particles(ctx, kind, t, w, h, density) {
   const K = KINDS[kind], power = strength(t, kind.length);
-  const n = Math.round(K.n * density * ((w * h) / (1280 * 800)) * (K.draw === 'rain' || K.draw === 'sand' ? power : 1));
+  const wet = shower(kind, t);
+  if (!wet) return;
+  const n = Math.round(K.n * density * ((w * h) / (1280 * 800)) * (K.draw === 'rain' || K.draw === 'sand' ? power : 1) * wet);
   const slant = (K.wind * (K.gusty ? 1 + 0.84 * Math.sin(t * 0.55) : 1)) / Math.abs(K.v || 1);
   ctx.lineCap = 'round';
   for (let i = 0; i < n; i++) {
@@ -175,7 +216,8 @@ export function drawWeather(ctx, layers, t, w, h, { reduced = false, compact = f
   ctx.clearRect(0, 0, w, h);
   for (const name of layers) {
     if (Object.hasOwn(HAZE, name)) haze(ctx, name, reduced ? 0 : t, w, h);
+    else if (Object.hasOwn(CLOUDS, name)) clouds(ctx, name, reduced ? 0 : t, w, h);
     else if (!reduced) particles(ctx, name, t, w, h, compact ? 0.6 : 1);
   }
 }
-export const WEATHER_LAYERS = [...Object.keys(HAZE), ...Object.keys(KINDS)];
+export const WEATHER_LAYERS = [...Object.keys(HAZE), ...Object.keys(CLOUDS), ...Object.keys(KINDS)];

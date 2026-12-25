@@ -2301,3 +2301,7 @@ Exporte unter `docs/design/export/`, Akteure über `src/actors.js` (`marked`, 1,
 - Wetter stärker, mehr Nebel in Akt III, dichter ab Versunkene Hallen; Windkreis und Karawanenrast ohne Zusatznebel.
 - Windkreis: Steinlauscher und Tiere der Runentore neu verteilt (src/windkreis-folk.js, Test: nie auf Weg/Bauplatz), ziehen sich bei Wellen zurück.
 - Draft-PR #570, nichts live.
+
+### 2026-12-25 · akt3-karten-bau: Wolken statt Nebel, Regenschauer (Teststand)
+- Akt III: einzelne ziehende Wolken statt Flächennebel; gemalte Nebelschwaden im Windkreis entfernt.
+- Regenschauer (zieht auf und ab) auf Herbstland, Straße der Riesen, Runentore, Sechster Stuhl; dazu wie bisher Wiese, Piraten, Küste, Friedhof, Drei Tore.

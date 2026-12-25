@@ -295,10 +295,6 @@ export function windParts(view, t, { reduced = false, compact = false, since = I
       fig(leaf.name, x, y, { rot: Math.atan2(Math.cos(a) * leaf.ry * dir, -Math.sin(a) * leaf.rx * dir) });
     }
   }
-  POS.nebel.slice(0, compact ? 4 : undefined).forEach(([x, y, k], i) => {
-    const F = M.fog, dx = reduced ? 0 : lerp(-F.shift / 2, F.shift / 2, swing01(tt + i * 3.1, F.period));
-    fig('nebelbank', x + dx, y, { s: k });
-  });
   return out;
 }
 
