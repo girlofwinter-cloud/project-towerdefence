@@ -1,4 +1,7 @@
 // Erklärkarte der Sonderregeln (map-guide.js): öffnet vor Welle 1, der Knopf zeigt sie jederzeit wieder. Nur DOM.
+import { speakerView } from './story-talk.js';
+import { GUIDE_SPEAKER } from './map-guide.js';
+
 export function mountGuide(root, { onOpen, onClose }) {
   const button = Object.assign(document.createElement('button'), { type: 'button', className: 'guide-btn wbtn', hidden: true });
   const dialog = Object.assign(document.createElement('dialog'), { className: 'guide plq' });
@@ -8,15 +11,17 @@ export function mountGuide(root, { onOpen, onClose }) {
   const el = (tag, text, className) => Object.assign(document.createElement(tag), { textContent: text, className: className ?? '' });
   function open() {
     if (!guide || dialog.open) return;
-    const list = document.createElement('dl');
-    for (const [title, text] of guide.rows) list.append(el('dt', title), el('dd', text));
     const ok = el('button', 'Verstanden', 'wbtn wbtn-gold');
     ok.type = 'button';
     ok.autofocus = true;
     ok.addEventListener('click', () => dialog.close());
+    const who = speakerView(GUIDE_SPEAKER, 'froh');
+    const face = Object.assign(el('img', '', 'guide-face'), { src: who.src, alt: '' });
     const title = el('h2', guide.name);
     title.id = 'guide-title';
-    dialog.replaceChildren(el('p', 'Besonderheit dieser Karte', 'guide-kicker'), title, el('p', guide.idea, 'guide-idea'), list, ok);
+    const say = el('div', '', 'guide-say');
+    say.append(el('p', who.name, 'guide-who'), title, ...guide.lines.map((line) => el('p', line)), ok);
+    dialog.replaceChildren(face, say);
     onOpen();
     dialog.showModal();
   }

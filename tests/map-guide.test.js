@@ -11,8 +11,8 @@ test('jede Testkarte mit Sonderregel hat eine kurze Erklärung', () => {
   for (const id of Object.keys(DRAFT_MAPS)) {
     const guide = guideFor(id);
     assert.ok(guide, id);
-    assert.ok(guide.rows.length >= 3 && guide.rows.length <= 4, id);
-    for (const [title, text] of guide.rows) assert.ok(title.length <= 20 && text.length <= 140, `${id}: ${title}`);
+    assert.equal(guide.lines.length, 2, id);
+    for (const line of guide.lines) assert.ok(line.length <= 70, `${id}: ${line}`);
   }
   assert.equal(guideFor('meadow'), null);
 });

@@ -1,98 +1,42 @@
 // Erklärungen der Sonderregeln (Akt III): Karte vor Welle 1 und kurze Schilder im Feld. Reine Daten und Lesen des
 // Spielstands, kein DOM. Zahlen kommen aus den Kartenmodulen, damit Text und Regel nicht auseinanderlaufen.
-import { DRAFT_MAPS, TILE, TOWER_TYPES, KNOCK } from './config.js';
+import { DRAFT_MAPS, TILE, TOWER_TYPES } from './config.js';
 import { ECHO, echoOf } from './maps/echo.js';
 import { SIEGEL, GATE as TORE } from './maps/drei-tore.js';
 import { GATE as RUNE } from './maps/runentore.js';
-import { MIRROR } from './maps/mondspiegel.js';
-import { singers, stoneCenter, SONG } from './maps/singende-steine.js';
-import { GODS, TRIAL_WAVES, godState, helpReady } from './maps/pruefung-der-fuenf.js';
-import { SEATS, SEAT_BONUS } from './maps/sechster-stuhl.js';
+import { singers, stoneCenter } from './maps/singende-steine.js';
+import { GODS, godState, helpReady } from './maps/pruefung-der-fuenf.js';
+import { SEATS } from './maps/sechster-stuhl.js';
 
 const pct = (f) => Math.round(f * 100);
 
-// Je Karte: name = Name der Besonderheit, idea = ein Satz, rows = [Überschrift, Text] in der Reihenfolge des Spielens
+// Je Karte: name = Name der Besonderheit, lines = zwei kurze Sätze, die Hermion spricht (Mensch 25.12.: weniger Text)
+export const GUIDE_SPEAKER = 'hermion';
 export const GUIDES = {
-  echo: {
-    name: 'Das Echo',
-    idea: 'Jeder Turm wirkt doppelt: Er erscheint als blasser Geisterturm auf der gegenüberliegenden Seite.',
-    rows: [
-      ['So geht es', 'Baut Ihr links, schießt rechts an derselben Stelle ein Echo mit. Und umgekehrt.'],
-      ['Stärke', `Das Echo schießt kurz danach und macht ${pct(ECHO.damage)} % vom Schaden.`],
-      ['Achtung', 'Baut Ihr selbst auf die Stelle des Echos, ersetzt Euer Turm das Echo.'],
-      ['Tipp', 'Beide Wege bringen verschiedene Gegner. Sucht Plätze, die auf beiden Seiten nützen.'],
-    ],
-  },
-  'drei-tore': {
-    name: 'Die Prophezeiung',
-    idea: 'Die Gegner kommen aus drei Toren, und Ihr seht vorher, wer woher kommt.',
-    rows: [
-      ['Vor der Welle', 'Das Rauchbild zeigt die Gegner je Tor. Die Quelle unten antippen zeigt es erneut.'],
-      ['Ein Tor schließen', 'Tippt das Siegel an einem Tor an. Seine Gegner gehen auf die beiden anderen Wege.'],
-      ['Grenze', 'Je Welle nur ein Tor. Nach der Welle öffnet es sich wieder.'],
-      ['Tipp', 'Schließt das Tor, gegen dessen Gegner Ihr am schlechtesten gerüstet seid.'],
-    ],
-  },
-  runentore: {
-    name: 'Die Runentore',
-    idea: 'Die Gegner springen durch Tore von Terrasse zu Terrasse. Eines davon könnt Ihr umlenken.',
-    rows: [
-      ['Aufladen', `Das Tor unten in der Mitte lädt während der Wellen ${RUNE.recharge} Sekunden.`],
-      ['Antippen', 'Ist es geladen, tippt es an. Die nächste Gruppe läuft die mittlere Terrasse noch einmal.'],
-      ['Grenze', 'Bosse sind zu groß, und niemand läuft die Runde zweimal.'],
-      ['Tipp', 'Baut die stärksten Türme auf der mittleren Terrasse.'],
-    ],
-  },
-  mondspiegel: {
-    name: 'Das Mondlicht',
-    idea: 'Die Gegner sind verschleiert. Voll treffen Eure Türme sie nur im Mondstrahl.',
-    rows: [
-      ['Ohne Licht', `Verschleierte Gegner nehmen nur ${pct(MIRROR.veil)} % Schaden.`],
-      ['Im Strahl', 'Voller Schaden, und die Gegner laufen etwas langsamer.'],
-      ['Antippen', `Tippt eine Steinfigur an, dann schwenkt der Strahl dorthin. Danach lädt der Spiegel ${MIRROR.charge} Sekunden.`],
-      ['Tipp', 'Baut dort, wo der Strahl den Weg lange trifft, und lenkt ihn auf die Horde.'],
-    ],
-  },
-  'singende-steine': {
-    name: 'Das Lied der Steine',
-    idea: 'Drei Steine singen. Türme in ihrem Klangkreis sind stärker.',
-    rows: [
-      ['Wirkung', `${pct(SONG.damage - 1)} % mehr Schaden und schnellere Schüsse.`],
-      ['Wandern', 'Nach jeder Welle zieht das Lied einen Stein weiter.'],
-      ['Festhalten', 'Tippt einen singenden Stein an, dann bleibt das Lied dort. Nochmal antippen löst es.'],
-      ['Tipp', 'Haltet den Stein fest, bei dem Eure meisten Türme stehen.'],
-    ],
-  },
-  'pruefung-der-fuenf': {
-    name: 'Fünf Prüfungen',
-    idea: 'Ein Gott nach dem anderen stört Eure Türme. Hat er Euch geprüft, hilft er Euch.',
-    rows: [
-      ['Prüfung', `Je ${TRIAL_WAVES} Wellen: Türme im Kreis des Gottes werden geschwächt. Sein Schild sagt, womit.`],
-      ['Freund', 'Danach könnt Ihr ihn während einer Welle um Hilfe bitten: Gott antippen.'],
-      ['Grenze', 'Je Welle nur eine Hilfe.'],
-      ['Tipp', 'Baut die ersten Türme außerhalb des Kreises, der gerade prüft.'],
-    ],
-  },
-  'sechster-stuhl': {
-    name: 'Die Stühle der Götter',
-    idea: 'An der Tafel stehen sechs Stühle. Sie sind besondere Bauplätze.',
-    rows: [
-      ['Passender Turm', 'Das Schild am Stuhl nennt den Turm, den sein Gott mag.'],
-      ['Belohnung', `Er reicht ${pct(SEAT_BONUS.range - 1)} % weiter und trifft ${pct(SEAT_BONUS.damage - 1)} % härter.`],
-      ['Sechster Stuhl', 'Dort wirkt der Vorteil mit jedem Turm.'],
-      ['Tipp', 'Besetzt die Stühle früh, die viel Weg erreichen.'],
-    ],
-  },
-  orogas: {
-    name: 'Orogas klopft',
-    idea: 'Hinter dem Lichttor steht Orogas. Klopft er, geraten die Gegner ins Stolpern.',
-    rows: [
-      ['Antippen', `Tippt das Tor an. Die Gegner nahe am Tor bleiben kurz stehen. Danach holt Orogas ${KNOCK.recharge} Sekunden aus.`],
-      ['Stärker werden', `Alle ${KNOCK.riegelEvery} Wellen fällt ein Riegel: Das Klopfen reicht weiter und wirkt länger.`],
-      ['Grenze', 'Flieger spüren nichts, Bosse kaum. Die Gegner sind hier außerdem schneller.'],
-      ['Tipp', 'Klopft, wenn viele Gegner bei Euren stärksten Türmen sind.'],
-    ],
-  },
+  echo: { name: 'Das Echo', lines: [
+    'Jeder Turm bekommt gegenüber ein Echo, das mitschießt.',
+    `Es macht aber nur ${pct(ECHO.damage)} % Schaden.`] },
+  'drei-tore': { name: 'Die Prophezeiung', lines: [
+    'Die Quelle zeigt dir, wer aus welchem Tor kommt.',
+    'Tippe ein Siegel an, um je Welle ein Tor zu schließen.'] },
+  runentore: { name: 'Die Runentore', lines: [
+    'Ist das untere Tor geladen, tippe es an.',
+    'Dann läuft die nächste Gruppe noch eine Ehrenrunde.'] },
+  mondspiegel: { name: 'Das Mondlicht', lines: [
+    'Im schwarzen Nebel treffen deine Türme schwach.',
+    'Tippe eine Steinfigur an, dann wandert das Mondlicht dorthin.'] },
+  'singende-steine': { name: 'Das Lied der Steine', lines: [
+    'Türme nahe den singenden Steinen sind stärker.',
+    'Das Lied wandert. Tippe einen Stein an, um es festzuhalten.'] },
+  'pruefung-der-fuenf': { name: 'Fünf Prüfungen', lines: [
+    'Die Götter stören deine Türme, einer nach dem anderen.',
+    'Danach helfen sie dir: Tippe in einer Welle einen an.'] },
+  'sechster-stuhl': { name: 'Die Stühle der Götter', lines: [
+    'Setz den Turm, der am Stuhl steht, genau darauf.',
+    'Dann trifft er weiter und härter.'] },
+  orogas: { name: 'Orogas klopft', lines: [
+    'Tippe das Tor an, dann klopft Orogas.',
+    'Die Gegner in der Nähe stolpern kurz.'] },
 };
 export const guideFor = (mapId) => (Object.hasOwn(GUIDES, mapId) ? GUIDES[mapId] : null);
 
