@@ -1706,7 +1706,7 @@ function refreshUI(warn = waveWarningView(state)) {
   $('message').classList.toggle('boss', ui.messageKind === 'boss');
 
   const over = $('overlay');
-  over.hidden = state.status === 'playing';
+  over.hidden = state.status === 'playing' || holdWin();
   // C5: Plakette mit Band (Titel), bei Sieg mit Haken (B-394)
   if (state.status !== 'playing') {
     const end = endView(state.status);
@@ -1721,6 +1721,15 @@ function refreshUI(warn = waveWarningView(state)) {
   applyTutorialLocks();
   renderNightmareEnd(state.status !== 'playing' ? winView : null, state.status !== 'playing' ? loseView : null);
   syncEndAlva();
+}
+
+// Karten mit winPause (s): erst das Schlussbild im Feld, dann die Siegtafel
+const wonSince = new WeakMap();
+function holdWin() {
+  const pause = MAPS[state.mapId]?.winPause;
+  if (!pause || state.status !== 'won') return false;
+  if (!wonSince.has(state)) wonSince.set(state, performance.now());
+  return performance.now() - wonSince.get(state) < pause * 1000;
 }
 
 // B-184/B-192: Sieg- und Niederlagebildschirm im Albtraum (Bauvorlage Albtraum-Sieg). v = nightmareWinView, lose = nightmareLoseView, sonst null.
