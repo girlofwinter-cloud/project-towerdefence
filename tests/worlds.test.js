@@ -115,8 +115,8 @@ test('Karte der Welten: freigeschaltete Orte der Alten Welt verlieren ihre Wolke
   const locked = worldsView(sanitizeProgress({}), { preview: true }).oldWorld;
   assert.deepEqual(locked, { open: ['karawanenrast'], clouds: [] });
   const open = worldsView(sanitizeProgress({}), { allOpen: true }).oldWorld;
-  assert.deepEqual(open.open, ['karawanenrast', 'riesenstrasse', 'hallen', 'runenhain', 'orakel']);
-  assert.deepEqual(open.clouds, [...OLD_WORLD_ISLAND.playable.riesenstrasse.clouds, ...OLD_WORLD_ISLAND.playable.hallen.clouds, ...OLD_WORLD_ISLAND.playable.runenhain.clouds, ...OLD_WORLD_ISLAND.playable.orakel.clouds]);
+  assert.deepEqual(open.open, ['karawanenrast', 'riesenstrasse', 'hallen', 'runenhain', 'runentore', 'orakel', 'dreitore']);
+  assert.deepEqual(open.clouds, [...OLD_WORLD_ISLAND.playable.riesenstrasse.clouds, ...OLD_WORLD_ISLAND.playable.hallen.clouds, ...OLD_WORLD_ISLAND.playable.runenhain.clouds, ...OLD_WORLD_ISLAND.playable.orakel.clouds, ...OLD_WORLD_ISLAND.playable.dreitore.clouds]);
   const names = oldWorldLabels([['Straße der Riesen'], ['Orakel']], open.open).map(([name]) => name);
   assert.deepEqual(names, ['Straße der Riesen']);
 });

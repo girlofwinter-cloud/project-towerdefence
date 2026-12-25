@@ -181,9 +181,4 @@ body:has(#voyage:not([hidden])) .top-buttons { visibility: hidden; }
   #voyage .alva[data-mode="gespraech"] .alva-actions { flex: none; margin: 0; }
 }
 
-/* Karten am selben Ort (Alte Welt): Umschalter in der Ort-Tafel */
-.wc-maps { display: flex; gap: 6px; margin: 4px 0 6px; }
-.wc-map { flex: 1; min-height: 36px; padding: 4px 8px; border: 2px solid var(--ink); border-radius: 10px; background: #e9d8b0; color: var(--ink); font: inherit; font-size: 14px; cursor: pointer; }
-.wc-map[aria-pressed="true"] { background: #f2c14e; font-weight: bold; }
-.wc-map:disabled { opacity: .5; cursor: default; }
 #world-card .book-name { padding-right: 36px; white-space: normal; line-height: 1.1; }
