@@ -2281,3 +2281,6 @@ Doku: docs/design/briefs/akt-3-kartenmodule.md. Karten selbst folgen; Browser-We
 - Ergebnis: Gerüst `src/maps/`, `src/painted-maps.js` (Brief `briefs/akt-3-kartenmodule.md`) und Runentore, Singende Steine, Mondspiegel, Drei Tore, Echo, Prüfung der Fünf, Sechster Stuhl spielbar auf der Testseite. Nichts live.
 - Geprüft: npm test 1484 grün, e2e testpage, jede Karte eine Welle im Browser ohne Konsolenfehler.
 - Offen (Mensch): Regeln und alle Zahlen ungetestet; Farben aus den Bauvorlagen fehlen in TOKENS.md.
+
+## 2026-12-25 Akt III: Quellenvolk auf Drei Tore (r4), Mondspiegel (r3), Echo (r3)
+Exporte unter `docs/design/export/`, Akteure über `src/actors.js` (`marked`, 1,2 s Rückzug); Zeichen als eckige Runen. Zeichnen der Akteure unter 0,3 ms je Bild. Offen: Abnahme durch den Menschen.

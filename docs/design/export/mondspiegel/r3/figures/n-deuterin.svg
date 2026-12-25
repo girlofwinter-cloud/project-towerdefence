@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-160 -100 320 200" overflow="visible">
+<ellipse cx="2" cy="0" rx="9" ry="3.2" fill="#3a307f" opacity="0.32"/>
+<path d="M-4.48 -11.200000000000001L-9.408000000000001 -19.040000000000003" fill="none" stroke="#2b1a10" stroke-width="4.48" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-4.48 -11.200000000000001L-9.184 -18.592000000000002" fill="none" stroke="#b28c93" stroke-width="2.0160000000000005" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M4.48 -11.200000000000001L9.408000000000001 -19.040000000000003" fill="none" stroke="#2b1a10" stroke-width="4.48" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M4.48 -11.200000000000001L9.184 -18.592000000000002" fill="none" stroke="#b28c93" stroke-width="2.0160000000000005" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-6.720000000000001 -0.56C-6.048000000000001 -10.080000000000002 -4.928000000000001 -14.560000000000002 0 -14.560000000000002C4.928000000000001 -14.560000000000002 6.048000000000001 -10.080000000000002 6.720000000000001 -0.56Q0 1.6800000000000002 -6.720000000000001 -0.56Z" fill="#792b60" stroke="#2b1a10" stroke-width="1.8" stroke-linejoin="round"/>
+<path d="M1.568 -13.440000000000001C4.928000000000001 -11.200000000000001 5.6000000000000005 -5.6000000000000005 5.824000000000001 -1.2320000000000002L2.24 -0.56Z" fill="#3a307f" opacity="0.28"/>
+<path d="M-4.704000000000001 -12.768000000000002L4.928000000000001 -6.720000000000001" fill="none" stroke="#b99962" stroke-width="2.688" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="0" cy="-17.2" r="4.5" fill="#b28c93" stroke="#2b1a10" stroke-width="1.6" stroke-linejoin="round"/>
+<path d="M-4.48 -18.248Q0 -22.848000000000003 4.48 -18.248Q0 -20.16 -4.48 -18.248Z" fill="#3d2937"/>
+<path d="M-7 -15C-7 -27 7 -27 7 -15C4 -20 -4 -20 -7 -15Z" fill="#50add9" stroke="#2b1a10" stroke-width="1.8" stroke-linejoin="round"/>
+<path d="M-6 -15L-8 -6M6 -15L8 -6" fill="none" stroke="#83bcec" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="0" cy="-22.4" r="1.6" fill="#b99962"/>
+</svg>

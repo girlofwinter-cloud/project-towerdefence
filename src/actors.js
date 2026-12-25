@@ -99,8 +99,12 @@ export function actorsFor(list, { air = false, reduced = false, compact = false 
   });
 }
 
-// set = figureSet(...) der Karte (Sprites werden mitbenutzt), list = Akteurliste
-export function createActors(set, list) {
+// Listen, die ihre Rückzügler selbst markieren (Quellenvolk ab Runde 4): ohne `hide` bleibt der Akteur
+export const marked = (list) => list.map((a) => ({ ...a, hide: !!a.hide }));
+export const MARKED_FADE = 1.2;
+
+// set = figureSet(...) der Karte (Sprites werden mitbenutzt), list = Akteurliste, fade = s für Rückzug und Rückkehr
+export function createActors(set, list, { fade = FADE } = {}) {
   const cache = new Map();
   const pick = (opts) => {
     const key = `${!!opts.air}${!!opts.reduced}${!!opts.compact}`;
@@ -110,7 +114,7 @@ export function createActors(set, list) {
   let busy = false, from = 0, since = 0;
   // Anteil des Rückzugs (0 = da, 1 = weg), weich ab dem Wechsel von busy
   const away = (now, t) => {
-    const at = () => clamp01(from + ((busy ? 1 : -1) * Math.max(0, t - since)) / FADE);
+    const at = () => clamp01(from + ((busy ? 1 : -1) * Math.max(0, t - since)) / fade);
     if (!!now !== busy) { from = at(); since = t; busy = !!now; }
     return at();
   };

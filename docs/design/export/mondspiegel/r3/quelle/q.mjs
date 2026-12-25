@@ -1,0 +1,3 @@
+import fs from 'fs';
+const { chromium } = await import('/Users/yuki/project-towerdefence/node_modules/playwright/index.mjs');
+export async function png(svg, out, clip = [-340, -10, 1580, 680], sc = 1) { const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: Math.round(clip[2] * sc), height: Math.round(clip[3] * sc) } }); await p.setContent(`<body style="margin:0">${svg.replace(/viewBox="[^"]*" width="\d+" height="\d+"/, `viewBox="${clip.join(' ')}" width="${Math.round(clip[2] * sc)}" height="${Math.round(clip[3] * sc)}"`)}</body>`); await p.screenshot({ path: out }); await b.close(); }

@@ -1,15 +1,17 @@
 // Das Echo: Stimmung über der gemalten Szene, Echo-Türme auf den Spiegelkacheln und der Schallweg über den Klangstein
-// (Bauvorlage docs/design/export/echo/r2/, Zeiten aus echo-motion.json). Nur Zeichnen: der Spielstand wird nur gelesen.
+// (Bauvorlage docs/design/export/echo/r2/ und r3/, Zeiten aus echo-motion.json). Nur Zeichnen: der Spielstand wird nur gelesen.
 // Koordinaten: Rahmen-px; ctx steht beim Aufruf im Feld (0,0 = Feldecke). view.t = Uhr in s.
 import { FRAME_MARGIN, TILE, TOWER_TYPES } from './config.js';
 import { ECHO, echoOf, mirrorCol } from './maps/echo.js';
 import { towerStats } from './game.js';
 import { drawTowerFigure } from './render-towers.js';
+import { createActors, marked, MARKED_FADE } from './actors.js';
 import { figureSet, shownIn, TWO_PI, lerp, clamp01, wrap, swing01, track } from './figure-sprites.js';
 import { ECHO_SCENE, ECHO_FIGURES, ECHO_POSITIONS as POS } from './scenes/echo-scene.js';
 
 const set = figureSet(ECHO_FIGURES, { step: 0.5, max: 3 });
 export const echoFigures = set.figures;
+const folk = createActors(set, marked(POS.leben), { fade: MARKED_FADE }); // das Quellenvolk
 
 // Echo-Turm: kräftiger als im Entwurf (dunkler Saum plus heller Außenrand, fast deckend), damit man ihn auf dem Sand sieht
 const LOOK = {
@@ -214,10 +216,14 @@ export default {
   still(ctx) {
     set.setResolution(ctx);
     mood(ctx, 0, true, false, shownIn(false));
+    for (const air of [false, true]) folk.draw(ctx, 0, { air, reduced: true }, shownIn(false));
   },
   below(ctx, state, { t, reduced, compact }) {
     if (!state.ext?.pending) return;
-    inFrame(ctx, () => mood(ctx, t, reduced, compact, shownIn(false)));
+    inFrame(ctx, () => {
+      mood(ctx, t, reduced, compact, shownIn(false));
+      folk.draw(ctx, t, { air: false, reduced, compact, busy: state.waveActive }, shownIn(false)); // unter den Echo-Türmen
+    });
     set.setResolution(ctx);
     const list = echoes(state);
     const m = trackEchoes(state, list, t);
@@ -233,7 +239,7 @@ export default {
   },
   above(ctx, state, { t, reduced, compact, ui }) {
     if (!state.ext?.pending) return;
-    set.setResolution(ctx);
+    inFrame(ctx, () => folk.draw(ctx, t, { air: true, reduced, compact, busy: state.waveActive }, shownIn(false)));
     const list = echoes(state);
     if (reduced) for (const { tower, echo } of list) soundLine(ctx, tower, echo, 0.45);
     else {
@@ -277,6 +283,7 @@ export default {
   side(ctx, state, { t, reduced, compact }) {
     inFrame(ctx, () => {
       mood(ctx, t, reduced, compact, shownIn(true));
+      for (const air of [false, true]) folk.draw(ctx, t, { air, reduced, compact, busy: state.waveActive }, shownIn(true));
       if (!reduced) airborne(ctx, t, compact, shownIn(true));
     });
   },

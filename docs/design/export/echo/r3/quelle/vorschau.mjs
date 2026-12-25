@@ -1,0 +1,12 @@
+import fs from 'fs';
+import { wrap } from './lib.mjs';
+import { szene } from './scene.mjs';
+import { figs, POS, M, D } from './figs.mjs';
+import { shots, view } from './render.mjs';
+import { leben } from './volk/gemein.mjs';
+import { A, FIG } from './dorf.mjs';
+const put = (n, x, y, tf = '', op = 1) => `<g transform="translate(${x} ${y})${tf}"${op < 1 ? ` opacity="${op}"` : ''}>${figs[n]}</g>`;
+const still = POS.tuch.concat(POS.tuchRechts).map(([n, x, y]) => put(n, x, y)).join('') + POS.taube.map(([n, x, y]) => put(n, x, y) + put(n, 900 - x, y, ' scale(-1 1)', M.echoTaube.deckkraft)).join('');
+const SC = szene(); fs.writeFileSync(D + 'echo-scene.svg', wrap(SC));
+const svg = wrap(SC + still + leben(A, 2.2, false, FIG) + leben(A, 2.2, true, FIG));
+await shots([{ svg, out: D + 'vorschau-1280.png', ...view(1280, 800) }, { svg, out: D + 'vorschau-844.png', ...view(844, 390) }]);
