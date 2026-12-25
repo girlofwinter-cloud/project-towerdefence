@@ -1,7 +1,7 @@
 // Zeichnet den Spielzustand auf ein Canvas. Keine Spiel-Logik hier!
-import { GHOST_SHOT_ALPHA, HALLS_GREY, COAST_GREY, GREY_GRAVEL, GREY_PIT, COLS, ROWS, TILE, WIDTH, HEIGHT, FRAME_MARGIN, VIEW_WIDTH, VIEW_HEIGHT, TOWER_TYPES, MAPS, maxWavesFor, PAINTED_STYLE, ABILITIES, RANGE_STYLE, COVERAGE_PREVIEW, PIRATE_MOTION, RING_MENU, TUTORIAL, SELECT_RING, WATER_STYLE, LAVA_STYLE, ENEMY_STYLE, NM_ENEMY_STYLE, TUNNEL_STYLE, TOWER_HINT, BUILD_MARKS } from './config.js';
+import { GHOST_SHOT_ALPHA, HALLS_GREY, COAST_GREY, GREY_GRAVEL, GREY_PIT, COLS, ROWS, TILE, WIDTH, HEIGHT, FRAME_MARGIN, VIEW_WIDTH, VIEW_HEIGHT, TOWER_TYPES, MAPS, maxWavesFor, PAINTED_STYLE, ABILITIES, RANGE_STYLE, COVERAGE_PREVIEW, PIRATE_MOTION, RING_MENU, TUTORIAL, SELECT_RING, WATER_STYLE, LAVA_STYLE, ENEMY_STYLE, NM_ENEMY_STYLE, TUNNEL_STYLE, TOWER_HINT } from './config.js';
 import { towerHintTile } from './hud.js';
-import { towerStats, coveredPathTiles, enemyPath, tunnelExitWarnings, inBoatWater, buildRange, canBuild } from './game.js';
+import { towerStats, coveredPathTiles, enemyPath, tunnelExitWarnings, inBoatWater, buildRange } from './game.js';
 import { shd } from './draw-utils.js';
 import { buildPaintedSvg, buildPaintedScene, rasterizePainted, canRasterize, extentOf, paletteFor } from './render-painted.js';
 import { drawPetrifiedTower, drawStoneSign, drawStoneLabel } from './render-akt3.js';
@@ -380,7 +380,6 @@ export function render(ctx, state, ui) {
   if (paintLook === 'nightmare' && MAPS[state.mapId]?.theme?.painted?.tunnelGates) {
     drawGateLanterns(ctx, tunnelExitWarnings(state), reduced, nightmareOf(state.mapId).gateLamps || []);
   }
-  drawBuildMarks(ctx, state, ui);
   drawHover(ctx, state, ui);
   for (const e of state.enemies) if (!e.hidden) drawHealAura(ctx, e, state.time);
   for (const e of state.enemies) if (!e.hidden) drawNecroAura(ctx, e, state.time, reduced); // B-180: Boden-Aura unter allen Figuren
@@ -863,27 +862,6 @@ export function drawTowerHint(ctx, state, ui, time = now() / 1000) {
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillText(TOWER_HINT_TEXT, left + w / 2, top + h / 2);
-  ctx.restore();
-}
-
-// Freie Bauplätze zeigen, damit man sie nicht durch Klicken suchen muss. Während einer Welle nur beim Bauen.
-function drawBuildMarks(ctx, state, ui) {
-  if (!MAPS[state.mapId]?.buildMarks || state.status !== 'playing') return;
-  if (state.waveActive && !ui?.buildType && !ui?.ring) return;
-  const M = BUILD_MARKS;
-  ctx.save();
-  ctx.fillStyle = M.fill;
-  ctx.strokeStyle = M.line;
-  ctx.lineWidth = M.lineWidth;
-  for (let row = 0; row < ROWS; row++) {
-    for (let col = 0; col < COLS; col++) {
-      if (!canBuild(state, col, row).ok) continue;
-      ctx.beginPath();
-      ctx.roundRect(col * TILE + M.inset, row * TILE + M.inset, TILE - 2 * M.inset, TILE - 2 * M.inset, M.radius);
-      ctx.fill();
-      ctx.stroke();
-    }
-  }
   ctx.restore();
 }
 
