@@ -32,3 +32,5 @@ Bestehende Tests zur Alten Welt (Anzahl Orte/Route) prüfen; neu: tests/render.t
 - Beide Orte bei 1280x800 und 844x390 sichtbar, Konsole ohne Fehler.
 - Plakette überdeckt weder Götterberg-Flügel (x <= 1258) noch Orakel (x >= 1515).
 - npm test grün.
+
+> Überholt (26.12.): Lage der drei Götterberg-Orte, Weg und Wolken stehen aktuell in `insel-motion.json` und `OLD_WORLD_ISLAND`.

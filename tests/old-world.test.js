@@ -59,12 +59,12 @@ test('Jeder spielbare Ort hat Lage für Schild, Ring und Fahne, der Ring liegt u
   }
 });
 
-test('Reiseweg: sieben Stücke zwischen acht Orten, offen nur zum nächsten Ziel, gesperrt zu verdeckten Orten', () => {
+test('Reiseweg: neun Stücke zwischen zehn Orten, offen nur zum nächsten Ziel, gesperrt zu verdeckten Orten', () => {
   const places = [{ id: 'caravan', status: 'open' }];
   const ways = oldWorldWays(motion.route, motion.orte, places, 'caravan');
-  assert.equal(ways.length, 7); // zu Orogas und zum sechsten Stuhl führt kein eigenes Wegstück
-  assert.deepEqual(ways.map((way) => way.state), Array(7).fill('locked'));
-  motion.orte.slice(1, 8).forEach((site, i) => assert.ok(ways[i].d.endsWith(`${site.x} ${site.y}`)));
+  assert.equal(ways.length, motion.orte.length - 1);
+  assert.deepEqual(ways.map((way) => way.state), Array(9).fill('locked'));
+  motion.orte.slice(1).forEach((site, i) => assert.ok(ways[i].d.endsWith(`${site.x} ${site.y}`)));
 });
 
 test('Die Alte Welt hat eigene Route und den Fluch Gluthitze', () => {

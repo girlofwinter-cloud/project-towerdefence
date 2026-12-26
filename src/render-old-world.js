@@ -80,6 +80,26 @@ function victoryFlag([x, y]) {
   return node;
 }
 
+// Planwagen wie in Akt I: auf dem Wegstück zum nächsten Ziel, wippt mit demselben Takt
+const wagonMotion = () => {
+  const { lift, period } = WORLD_VIEW.wagon;
+  const still = 'transform:translateY(0px)';
+  return { id: 'wagen', ms: period * 1000, easing: 'ease-in-out', delays: [0], origin: '50% 50%',
+    frames: { 0: still, 50: `transform:translateY(-${lift}px)`, 100: still } };
+};
+function wagon(ways) {
+  const way = ways.find(({ state }) => state === 'open');
+  if (!way) return [];
+  const line = svg('path', { d: way.d });
+  const { x, y } = line.getPointAtLength(line.getTotalLength() * WORLD_VIEW.islandWagonAt);
+  const source = new DOMParser().parseFromString(`<svg xmlns="${namespace}">${WORLD_FIGURES.wagen}</svg>`, 'image/svg+xml');
+  const figure = svg('g', { 'data-fx': 'wagen', 'data-i': 0 });
+  figure.append(...source.documentElement.children);
+  const place = svg('g', { transform: at(x, y, WORLD_VIEW.wagon.scale), 'aria-hidden': 'true' });
+  place.append(figure);
+  return [place];
+}
+
 function plaque(site, index, artwork, compact, won) {
   const { id, name, x, y, clouded, hint } = site;
   const P = I.plaque;
@@ -119,11 +139,10 @@ function scene(artwork) {
     group.append(...localArt[index].children);
     art.append(group);
   }
-  const bank = svg('g', { transform: at(...I.mountainCloud.offset) });
-  bank.append(fog.querySelector(I.mountainCloud.source).cloneNode(true));
   const clouds = [...fog.children];
-  art.append(...clouds, bank);
-  return { root, roads, clouds, bank };
+  const travel = svg('g', {}); // Planwagen über Orten und Wolken
+  art.append(...clouds, travel);
+  return { root, roads, clouds, travel };
 }
 
 export function mountOldWorld(root) {
@@ -168,10 +187,10 @@ export function mountOldWorld(root) {
       drawn = key;
       compact = phone;
       picture.roads.replaceChildren(...route(ways));
+      picture.travel.replaceChildren(...wagon(ways));
       // Wolken über freigeschalteten Orten weichen
       const cleared = new Set(sites.filter((site) => !site.clouded).flatMap((site) => I.playable[site.id].clouds ?? []));
       picture.clouds.forEach((node, index) => { node.style.display = cleared.has(index) ? 'none' : ''; });
-      picture.bank.style.display = sites.some((site) => site.id === 'goetterberg' && !site.clouded) ? 'none' : '';
       picture.labels.replaceChildren(...sites.map((site, index) => plaque(site, index, picture, compact, won.has(site.map))));
     }
     repaint({ x: view.x(0), y: view.y(0), scale }, drawn);
@@ -187,12 +206,12 @@ export function mountOldWorld(root) {
     pending = loadIsland();
     try {
       const artwork = await pending;
-      const { root: map, roads, clouds, bank } = scene(artwork);
+      const { root: map, roads, clouds, travel } = scene(artwork);
       const labels = svg('g', {});
       map.append(labels);
-      picture = { ...artwork, root: map, roads, labels, clouds, bank };
+      picture = { ...artwork, root: map, roads, labels, clouds, travel };
       root.replaceChildren(map);
-      repaint = mountPainter(root, map, artwork.motion.animationen);
+      repaint = mountPainter(root, map, [...artwork.motion.animationen, wagonMotion()]);
       fit();
       return view;
     } catch {

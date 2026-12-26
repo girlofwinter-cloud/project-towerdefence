@@ -103,11 +103,6 @@ async function sceneFor(view) {
     // Wolken der Alten Welt: Reihenfolge wie in insel-nebel.svg, erst sammeln, dann entfernen
     const layer = scene.querySelector('#akt3-wolken');
     const clouds = [...layer.children];
-    // wie auf der Insel: eine Wolkenbank zusätzlich über dem gesperrten Götterberg
-    const bank = svg('g', { transform: `translate(${OLD_WORLD_ISLAND.mountainCloud.offset.join(' ')})` });
-    bank.append(clouds[0].cloneNode(true));
-    bank.querySelector('[id]')?.removeAttribute('id');
-    if (!view.oldWorld.open.includes('goetterberg')) layer.append(bank);
     for (const index of view.oldWorld.clouds) clouds[index]?.remove();
     for (const [name, x, y, angle] of oldWorldLabels(motion.akt3.labels, view.oldWorld.open)) {
       const label = svg('text', { x, y, transform: `rotate(${angle} ${x} ${y})`, class: 'atlas-region' });
