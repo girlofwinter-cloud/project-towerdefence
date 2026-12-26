@@ -2378,3 +2378,9 @@ Nur Testserver, Hörprobe durch den Menschen offen.
 
 ### 2026-12-25 Die Prüfung der Fünf live (Götterberg)
 - Eigener Ort nach den Drei Toren, Siegtafel Brontar/Selandra, Musik wie Karawanenrast. Wellen wie Windkreis (Mensch), dafür Ausnahmen in den Karten-Regeltests; Spielstärke ungetestet.
+
+## 2026-12-26 · Nachtlauf · Kreativ: Figur Pip
+- Ergebnis: fertig, Branch agent/nacht-2026-12-26, nur Doku (Brief `figur-pip.md`, Bericht, NACHT.md)
+- Tests: npm test grün (0 Fehler), kein Code geändert
+- Entscheidungen/Abweichungen: Story-Entscheidung war schon durch Stand 25.12. erledigt; Karte wegen Stau-Grenze (6 offene PRs) ausgelassen
+- Offen: Mensch entscheidet `figur-pip: ausarbeiten | verwerfen`; alte Nacht-PRs #540, #555, #567
