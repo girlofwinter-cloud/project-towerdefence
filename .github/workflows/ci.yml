@@ -47,7 +47,7 @@ jobs:
         with: { node-version: 22 }
       - run: node --test --test-shard=${{ matrix.shard }}/2 tests/balance/balance-*.test.js tests/balance/albtraum.test.js
 
-  # Browser-Tests in 5 Teilen parallel (3 Teile waren ungleich verteilt: 28 s bis 60 s), im fertigen Playwright-Image (Chromium und Systempakete schon drin).
+    # Browser-Tests in 8 Teilen parallel, im fertigen Playwright-Image (Chromium und Systempakete schon drin).
   # Image-Version und npm-Version von playwright müssen gleich sein.
   e2e:
     needs: changes
@@ -56,8 +56,18 @@ jobs:
     container: mcr.microsoft.com/playwright:v1.65.1-noble
     strategy:
       fail-fast: false
-      matrix: { shard: [1, 2, 3, 4, 5] }
+      matrix: { shard: [1, 2, 3, 4, 5, 6, 7, 8] }
     steps:
+      # docs/ ist über 300 MB groß: nur laden, was die Browser-Tests lesen
       - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            src
+            tests
+            assets
+            scripts
+            docs/design/prototypen
+            docs/design/export/wiese
+            docs/design/export/eiswelt
       - run: npm install --no-save playwright@1.65.1
-      - run: node --test --test-shard=${{ matrix.shard }}/5 tests/e2e/*.test.mjs
+      - run: node --test --test-shard=${{ matrix.shard }}/8 tests/e2e/*.test.mjs
