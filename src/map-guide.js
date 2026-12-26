@@ -1,6 +1,6 @@
 // Erklärungen der Sonderregeln (Akt III): Karte vor Welle 1 und kurze Schilder im Feld. Reine Daten und Lesen des
 // Spielstands, kein DOM. Zahlen kommen aus den Kartenmodulen, damit Text und Regel nicht auseinanderlaufen.
-import { DRAFT_MAPS, TILE, TOWER_TYPES } from './config.js';
+import { MAPS, TILE, TOWER_TYPES } from './config.js';
 import { ECHO, echoOf } from './maps/echo.js';
 import { SIEGEL, GATE as TORE } from './maps/drei-tore.js';
 import { GATE as RUNE } from './maps/runentore.js';
@@ -81,7 +81,7 @@ const TAGS = {
   }),
   orogas: (s) => {
     if (!s.knock || !s.waveActive || s.knock.charge < 1) return [];
-    const [x0, , , y1] = DRAFT_MAPS.orogas.knock.area;
+    const [x0, , , y1] = MAPS.orogas.knock.area;
     return [tag((x0 + 1.5) * TILE, y1 * TILE, 'Klopfen', true)];
   },
 };

@@ -263,3 +263,5 @@ Format: `.claude/skills/design/bauvorlage-format.md`. Eine Zeile je Datei (Über
 
 ## Akt-III-Sprecherporträts (abgenommen 23.12.): `docs/design/export/sprecher/akt-3-entwurf/`
 Hermion (im Spiel, `assets/sprecher/hermion-froh.webp`), Brontar, Pyrrheus, Chionea, Anemor, Selandra, Orogas (noch nicht im Spiel).
+
+- `2l-3 orte/orogas`, `2l-3 orte/sechsterstuhl`: Finale-Orte auf der Insel (Lichttor mit Riegeln, Göttertafel), Bauvorlage docs/design/export/alte-welt/finale-orte/.

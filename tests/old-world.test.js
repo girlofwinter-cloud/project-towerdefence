@@ -26,11 +26,11 @@ test('Die Alte Welt ist im Nebel gesperrt und bei Entdeckung besuchbar', () => {
 
 test('Ohne Sieg sind sieben Orte gesperrt, nur die Karawanenrast liegt frei und ist spielbar (B-387)', () => {
   const sites = oldWorldSites(motion.orte);
-  assert.equal(sites.length, 8);
-  assert.deepEqual(sites.filter(({ status }) => status === 'locked').length, 7);
+  assert.equal(sites.length, 10);
+  assert.deepEqual(sites.filter(({ status }) => status === 'locked').length, 9);
   assert.deepEqual(sites.filter(({ clouded }) => !clouded).map(({ id, hint, status, map }) => [id, hint, status, map]),
     [['karawanenrast', 'Spielbar', 'ready', 'caravan']]);
-  assert.deepEqual(WORLDS_ATLAS.worlds.find(({ id }) => id === OLD_WORLD_ISLAND.id).route.map(({ map }) => map), ['caravan', 'giants', 'hallen', 'windkreis', 'runentore', 'mondspiegel', 'drei-tore', 'pruefung-der-fuenf']);
+  assert.deepEqual(WORLDS_ATLAS.worlds.find(({ id }) => id === OLD_WORLD_ISLAND.id).route.map(({ map }) => map), ['caravan', 'giants', 'hallen', 'windkreis', 'runentore', 'mondspiegel', 'drei-tore', 'pruefung-der-fuenf', 'orogas', 'sechster-stuhl']);
 });
 
 test('Der Insel-Export hat für jeden Ort eine Ebene, eine Plakette und gültige SVG-Kunst', () => {
@@ -62,9 +62,9 @@ test('Jeder spielbare Ort hat Lage für Schild, Ring und Fahne, der Ring liegt u
 test('Reiseweg: sieben Stücke zwischen acht Orten, offen nur zum nächsten Ziel, gesperrt zu verdeckten Orten', () => {
   const places = [{ id: 'caravan', status: 'open' }];
   const ways = oldWorldWays(motion.route, motion.orte, places, 'caravan');
-  assert.equal(ways.length, motion.orte.length - 1);
+  assert.equal(ways.length, 7); // zu Orogas und zum sechsten Stuhl führt kein eigenes Wegstück
   assert.deepEqual(ways.map((way) => way.state), Array(7).fill('locked'));
-  motion.orte.slice(1).forEach((site, i) => assert.ok(ways[i].d.endsWith(`${site.x} ${site.y}`)));
+  motion.orte.slice(1, 8).forEach((site, i) => assert.ok(ways[i].d.endsWith(`${site.x} ${site.y}`)));
 });
 
 test('Die Alte Welt hat eigene Route und den Fluch Gluthitze', () => {

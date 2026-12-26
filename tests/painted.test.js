@@ -396,7 +396,7 @@ test('C-Abnahme 1: buildPaintedSvg mit ext malt die Seitenzonen weiter (Wald, We
     const xs = [...path.matchAll(/(-?[\d.]+) (-?[\d.]+)/g)].map((m) => Number(m[1]));
     // Prüfung der Fünf: Eingang unten, Ziel im Feld, also zählt dort die Höhe
     const ys = [...path.matchAll(/(-?[\d.]+) (-?[\d.]+)/g)].map((m) => Number(m[2]));
-    assert.ok(id === 'pruefung-der-fuenf' ? Math.max(...ys) > ROWS * PAINTED_STYLE.unit + MU + 20 / k : Math.min(...xs) < -MU - 130 / k || Math.max(...xs) > COLS * PAINTED_STYLE.unit + MU + 130 / k, `${id}: Weg reicht über die Zone hinaus`);
+    assert.ok(id === 'orogas' ? Math.min(...ys) < -MU - 20 / k : id === 'pruefung-der-fuenf' ? Math.max(...ys) > ROWS * PAINTED_STYLE.unit + MU + 20 / k : Math.min(...xs) < -MU - 130 / k || Math.max(...xs) > COLS * PAINTED_STYLE.unit + MU + 130 / k, `${id}: Weg reicht über die Zone hinaus`);
     // Verläufe im Nutzerraum auf dem Canvas-Rechteck: das Bild im Canvas bleibt gleich
     assert.match(a, /<radialGradient id="p-sun" gradientUnits="userSpaceOnUse"/);
     checkNoVignette(a, id);

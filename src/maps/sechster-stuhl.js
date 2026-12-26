@@ -2,7 +2,7 @@
 // Stuhl. Sechs Stühle sind Bauplätze; der Turm des Gottes auf seinem Stuhl (sechster Stuhl: jeder) reicht weiter und
 // trifft härter. Nach dem Sieg wird der sechste Stuhl frei und Orogas setzt sich (Optik: painted-sechster-stuhl.js).
 // Werte ungetestet (Spieltest des Menschen). Ohne DOM.
-import { MAPS, DRAFT_MAPS } from '../config.js';
+import { MAPS } from '../config.js';
 
 // Stuhlbonus: Faktoren auf den passenden Turm (tower.buff)
 export const SEAT_BONUS = { range: 1.4, damage: 1.35 };
@@ -77,7 +77,7 @@ export default {
     noNightmare: true,
     // Gegner und Wellen wie beim Nachbarn am Götterberg (Orogas klopft)
     ...Object.fromEntries(['typeHp', 'refillEnemies', 'excludeEnemies', 'bossSwap', 'looks', 'words'].map((k) => [k, MAPS.caravan[k]])),
-    horde: DRAFT_MAPS.orogas.horde,
+    horde: MAPS.orogas.horde,
     modifiers: { rewardFactor: 1.4 },
     winPause: 3.4, // s, bis die Siegtafel erscheint: erst setzt sich Orogas (main.js)
     theme: { painted: { scene: 'sechster-stuhl', noCastle: true, noFlag: true, loading: '#977fb6', ground: ['#977fb6', '#a991c6', '#62528e'] } },

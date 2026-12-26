@@ -105,6 +105,6 @@ test('B-096 Desktop 1280x800: Turmkarten-Kürzel und "P drücken" sichtbar, kein
     + [...document.querySelectorAll('#map-select option')].map((o) => o.textContent).join(' '));
   assert.doesNotMatch(ui, /\p{Extended_Pictographic}/u);
   const locked = await page.$$eval('#map-select option', (os) => os.filter((o) => /\(gesperrt\)/.test(o.textContent)).length);
-  assert.equal(locked, 17); // 19 Karten (acht Karten der Alten Welt), offen: Wiese (Start) und Weihnachtsdorf (Event)
+  assert.equal(locked, 19); // 21 Karten (zehn Karten der Alten Welt), offen: Wiese (Start) und Weihnachtsdorf (Event)
   await ctx.close();
 });

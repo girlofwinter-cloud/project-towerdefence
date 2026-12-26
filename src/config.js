@@ -1302,7 +1302,8 @@ export const akt3Cast = (extra) => ({
   excludeEnemies: ['healer', 'mage', 'wisp', 'wail', 'skeleton', 'necro', 'digger'].filter((type) => !extra.includes(type)),
   looks: { ...MAPS.caravan.looks, healer: 'heilpriesterin', mage: 'orakel' },
 });
-export const DRAFT_MAPS = { orogas: OROGAS }; // src/maps/index.js hängt die Kartenmodule an
+MAPS.orogas = OROGAS; // live (Mensch 25.12.)
+export const DRAFT_MAPS = {}; // src/maps/index.js hängt unfertige Kartenmodule an
 // Deckkraft durchscheinender Schüsse (p.ghost, Echo)
 export const GHOST_SHOT_ALPHA = 0.45;
 // Götterschalen (B-398, ungetestet: Spieltest des Menschen). push = Rückspülweite (Kacheln), bossFactor = Anteil davon bei
@@ -2728,11 +2729,11 @@ export const WORLD_LEVELS = { views: ['insel', 'welten'], defaultView: 'insel', 
 export const OLD_WORLD_ISLAND = {
   id: 'alte-welt',
   first: 'karawanenrast',
-  maps: { karawanenrast: 'caravan', riesenstrasse: 'giants', hallen: 'hallen', runenhain: 'windkreis', runentore: 'runentore', orakel: 'mondspiegel', dreitore: 'drei-tore', goetterberg: 'pruefung-der-fuenf' }, // Ort auf der Insel -> Karte in MAPS, in Reihenfolge der Route
+  maps: { karawanenrast: 'caravan', riesenstrasse: 'giants', hallen: 'hallen', runenhain: 'windkreis', runentore: 'runentore', orakel: 'mondspiegel', dreitore: 'drei-tore', goetterberg: 'pruefung-der-fuenf', orogas: 'orogas', sechsterstuhl: 'sechster-stuhl' }, // Ort auf der Insel -> Karte in MAPS, in Reihenfolge der Route
   // Canvas der Insel (old-world-canvas.js): Bilder je Sekunde, höchste Pixeldichte, Rand um den Ausschnitt in Szene-px
   paint: { fps: 30, maxDpr: 1.5, margin: 120 },
   plaque: {
-    widths: { karawanenrast: 188, riesenstrasse: 221, hallen: 238, runenhain: 148, runentore: 160, orakel: 111, dreitore: 150, goetterberg: 161 },
+    widths: { karawanenrast: 188, riesenstrasse: 221, hallen: 238, runenhain: 148, runentore: 160, orakel: 111, dreitore: 150, goetterberg: 161, orogas: 196, sechsterstuhl: 232 },
     compactBelow: 1000, height: 38, compactHeight: 54, compactWidth: 1.39,
     font: 28, compactFont: 36, radius: 9, stroke: 4,
     locked: '#524658', ready: '#f2c14e',
@@ -2751,6 +2752,8 @@ export const OLD_WORLD_ISLAND = {
     orakel: { at: [0, -128], ring: [0, -140], flag: [-110, -36], clouds: [0, 1, 2] }, // Halbrund der Seherin
     dreitore: { at: [0, -62], ring: [0, -74], flag: [-128, -16], clouds: [4] }, // drei Marmorbögen
     goetterberg: { at: [204, -162], ring: [204, -174], flag: [-128, -44], plate: -204 }, // Ring am Tempel, Tafel daneben an der Treppe (Riesenkopf frei)
+    orogas: { at: [0, -80], ring: [0, -92], flag: [-134, -16] }, // Lichttor
+    sechsterstuhl: { at: [0, -78], ring: [0, -90], flag: [-152, -6], plate: -84 }, // Sternenspiegel mit den Stühlen, Tafel links neben der Prüfung
   },
   // Die Anfangswolken lassen den Berg frei. Für den gesperrten Götterberg
   // wird eine bestehende Wolkenbank über seiner Ortsminiatur platziert.
@@ -2761,7 +2764,7 @@ export const OLD_WORLD_ROUTE = [
   { map: 'caravan', type: 'route', at: [0, 0], patch: [118, 56], scale: 1 },
   { map: 'giants', type: 'route', at: [0, 0], patch: [118, 56], scale: 1 },
   { map: 'hallen', type: 'route', at: [0, 0], patch: [118, 56], scale: 1 },
-  ...['windkreis', 'runentore', 'mondspiegel', 'drei-tore', 'pruefung-der-fuenf'].map((map) => ({ map, type: 'route', at: [0, 0], patch: [118, 56], scale: 1 })),
+  ...['windkreis', 'runentore', 'mondspiegel', 'drei-tore', 'pruefung-der-fuenf', 'orogas', 'sechster-stuhl'].map((map) => ({ map, type: 'route', at: [0, 0], patch: [118, 56], scale: 1 })),
 ];
 // B-395: Aufbruch in die Alte Welt. Koordinaten wie WORLDS_ATLAS.viewBox; view = Ausschnitt, der immer ganz zu sehen ist.
 // route: Weg vom Vulkan zur Küste, Seeweg nördlich um die „?“-Insel, Landweg zur Karawanenrast. keel = Wasserlinie im Schiffsbild (Anteil).
@@ -3839,6 +3842,8 @@ export const SOUND = {
       mondspiegel: { file: 'music-orakel', gain: 1.5 }, // Singing Violin
       'drei-tore': { file: 'music-orakel', gain: 1.5 },
       'pruefung-der-fuenf': { file: 'music-akt3', gain: 1.1 }, // wie die Karawanenrast (eigener Titel offen)
+      orogas: { file: 'music-akt3', gain: 1.1 },
+      'sechster-stuhl': { file: 'music-akt3', gain: 1.1 },
       windkreis: { file: 'music-windkreis', gain: 1.5 }, // Mystical Celtic Instrumental (Mensch 25.12.), RMS 0,142
       mine:    { file: 'music-mine', gain: 1 }, // King's Feast (Mensch 05.12.), RMS 0,187; +3,5 dB (Mensch: zu leise)
     },

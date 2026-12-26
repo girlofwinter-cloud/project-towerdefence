@@ -14,8 +14,8 @@ const game = () => { const s = createGame({ mapId: 'sechster-stuhl', seed: 1 });
 const range = (s, t) => towerStats(t, s.modifiers).range;
 const names = (parts) => parts.map((p) => p[0]);
 
-test('Karte: auf der Testseite, 142 Bauplätze, sechs bebaubare Stühle, Weg frei von Hindernissen', () => {
-  assert.equal(DRAFT_MAPS['sechster-stuhl'], mod.map);
+test('Karte: live, 142 Bauplätze, sechs bebaubare Stühle, Weg frei von Hindernissen', () => {
+  assert.equal(MAPS['sechster-stuhl'], mod.map);
   const path = pathTiles(mod.map.waypoints);
   assert.ok(!mod.map.obstacles.some(([c, r]) => path.has(`${c},${r}`)));
   const s = game();

@@ -807,10 +807,10 @@ test('livesText: gefüllte und leere Herzen, nie negativ, gekappt', () => {
 test('Jede Karte hat einen gültigen, überschneidungsfreien Weg', () => {
   for (const [id, map] of Object.entries(MAPS)) {
     const w = map.waypoints;
-    assert.ok(w.length >= (id === 'xmas' ? 6 : 7), `${id}: mindestens 5 Kurven (xmas: 4, zwei Bögen um den Markt)`);
+    assert.ok(w.length >= (id === 'xmas' || id === 'sechster-stuhl' ? 6 : 7), `${id}: mindestens 5 Kurven (xmas: 4, zwei Bögen um den Markt)`);
     const out = ([c, r]) => c < 0 || r < 0 || c >= COLS || r >= ROWS;
     // Windkreis (Mensch 25.12.): das Ziel liegt mitten im Feld am großen Runenstein
-    assert.ok(out(w[0]) && out(w[w.length - 1]) === !(map.wind || id === 'mondspiegel' || id === 'drei-tore' || id === 'pruefung-der-fuenf'), `${id}: Ein-/Ausgang außerhalb`); // dort liegt das Ziel an der Quelle
+    assert.ok(out(w[0]) && out(w[w.length - 1]) === !(map.wind || id === 'mondspiegel' || id === 'drei-tore' || id === 'pruefung-der-fuenf' || HARD_FINALE.includes(id)), `${id}: Ein-/Ausgang außerhalb`); // dort liegt das Ziel an der Quelle
     let steps = 0;
     for (let i = 0; i < w.length - 1; i++) {
       const dc = w[i + 1][0] - w[i][0];
@@ -918,6 +918,8 @@ test('B-103: jede Karte hat 2 bis 4 Hindernisse, nie auf Weg/Tor/Ziel, canBuild 
     else if (id === 'windkreis') assert.equal(m.obstacles.length, 66, `${id}: Kacheln der gemalten Szene`);
     else if (id === 'runentore') assert.equal(m.obstacles.length, 86, `${id}: Kacheln der gemalten Szene`);
     else if (id === 'mondspiegel') assert.equal(m.obstacles.length, 79, `${id}: Kacheln der gemalten Szene`);
+    else if (id === 'orogas') assert.equal(m.obstacles.length, 81, `${id}: Kacheln der gemalten Szene`);
+    else if (id === 'sechster-stuhl') assert.equal(m.obstacles.length, 94, `${id}: Kacheln der gemalten Szene`);
     else if (id === 'pruefung-der-fuenf') assert.equal(m.obstacles.length, 86, `${id}: Kacheln der gemalten Szene`);
     else if (id === 'drei-tore') assert.equal(m.obstacles.length, 71, `${id}: Kacheln der gemalten Szene`);
     else if (m.obstacleGroups) assert.equal(m.obstacles.length, { fork: 56, meadow: 17, ice: 38, volcano: 54 }[id] ?? 34, `${id}: Kacheln der großen Bauten`);
@@ -935,6 +937,8 @@ test('B-103: jede Karte hat 2 bis 4 Hindernisse, nie auf Weg/Tor/Ziel, canBuild 
       // Akt III (abgenommene Bauvorlagen): Bauten direkt an Eingang oder Quelle
       const nah = { runentore: '0,9 1,9 0,11 1,11', mondspiegel: '9,10 9,11 9,12 0,5 1,5 0,7 1,7 7,10 7,12',
         'drei-tore': '0,1 1,1 0,3 1,3 9,0 11,0 11,1 18,1 19,1 18,3 19,3 14,10 12,9 12,10',
+        'orogas': '18,5 18,6 18,7 17,5 17,7 3,0 3,1 1,0 1,1',
+        'sechster-stuhl': '6,6 6,7 6,8 0,2 1,2 0,4 1,4 5,6 5,8',
         'pruefung-der-fuenf': '3,12 3,13 10,0 10,1 1,12 8,2' };
       const torNah = nah[id]?.split(' ').includes(`${c},${r}`) || (id === 'meadow' && c === 19 && (r === 10 || r === 12)) || (id === 'ice' && c === 19 && (r === 3 || r === 5))
         || (id === 'volcano' && ((c >= 18 && r === 4) || (c <= 1 && r === 12)))
@@ -4708,6 +4712,8 @@ import { wavePreviewText } from '../src/hud.js';
 import { FORMATION, formationFor, lightHpFactor, waveLooks, enemyName } from '../src/config.js';
 // Karten mit Horde (alle außer der Wiese, Mensch 13.12.)
 const HORDE_IDS = Object.keys(MAPS).filter((id) => MAPS[id].horde);
+// Finale Akt III: Wellen bewusst härter als die Regeln (Mensch 26.12., „so schwer lassen“); Stuhl teilt sie mit Orogas
+const HARD_FINALE = ['orogas', 'sechster-stuhl'];
 // Sonderwelle -> Typen, die unter den normalen Gegnern zusammen die größte Gruppe bilden
 const WAVE_FOCUS = {
   Torspringer: ['runner'], Heilerzug: ['healer'], Torharpyien: ['harpy'], Sprungherde: ['minotaur'], 'Eherner Sprung': ['talos', 'healer'], Amazonenflug: ['shielded', 'harpy'],
@@ -4736,7 +4742,7 @@ describe('B-316 Karten-Horde', () => {
   const NM = { eliteBonus: NIGHTMARE.eliteBonus, eliteEarlier: NIGHTMARE.eliteEarlier, weakCount: NIGHTMARE.weakCount };
   const MODES = { normal: {}, nightmare: NM };
   // Standardfolge (ohne Seed) je Karte: Welle -> [Name, Schwerpunkt-Typen]
-  const SPECIAL = Object.fromEntries(HORDE_IDS.map((id) => [id, Object.fromEntries(
+  const SPECIAL = Object.fromEntries(HORDE_IDS.filter((id) => !HARD_FINALE.includes(id)).map((id) => [id, Object.fromEntries(
     hordeDraw(id).map((e, slot) => [HORDE.slots[slot], [e.name, WAVE_FOCUS[e.name]]]))]));
   // Welle derselben Karte ohne Horde
   const without = (id, fn) => {
@@ -4849,7 +4855,7 @@ describe('B-316 Karten-Horde: Randfälle', () => {
           delete MAPS[id].horde;
           let base;
           try { base = waveFor(w, id, mods); } finally { MAPS[id].horde = horde; }
-          assert.equal(list.filter((e) => e.elite).length, base.filter((e) => e.elite).length, `${id} ${w}: Eliten`);
+          if (!HARD_FINALE.includes(id)) assert.equal(list.filter((e) => e.elite).length, base.filter((e) => e.elite).length, `${id} ${w}: Eliten`);
           const lastNormal = Math.max(...list.filter((e) => !isBoss(e)).map((e) => e.at));
           assert.ok(list.filter((e) => isBoss(e)).every((e) => e.at > lastNormal), `${id} ${w}: Bosse`);
         }
@@ -5094,7 +5100,7 @@ describe('B-318 Sonderwellen-Vorrat', () => {
 
   test('jede Sonderwelle: Schwerpunkt ist auf jedem Platz die größte Gruppe', () => {
     const NM = { eliteBonus: NIGHTMARE.eliteBonus, eliteEarlier: NIGHTMARE.eliteEarlier, weakCount: NIGHTMARE.weakCount };
-    for (const id of HORDE_MAPS) {
+    for (const id of HORDE_MAPS.filter((m) => !HARD_FINALE.includes(m))) {
       const found = new Set();
       for (let seed = 0; seed < 200; seed++) {
         for (const [slot, entry] of hordeDraw(id, seed).entries()) {
@@ -5183,10 +5189,10 @@ describe('B-319 Horden aller Karten', () => {
     // je Welt eindeutig: Akt III (Mensch 25.12., 18 Karten) verwendet Typen aus dem Lindenreich wieder
     for (const world of [undefined, 'alte-welt']) {
       // Prüfung der Fünf nutzt die Wellen des Windkreises (Mensch 25.12.)
-      const own = ids.filter((id) => MAPS[id].world === world && id !== 'pruefung-der-fuenf');
+      const own = ids.filter((id) => MAPS[id].world === world && id !== 'pruefung-der-fuenf' && !HARD_FINALE.includes(id));
       assert.equal(new Set(own.map((id) => MAPS[id].horde.focus)).size, own.length, 'Schwerpunkte doppelt');
     }
-    const names = ids.filter((id) => id !== 'pruefung-der-fuenf').flatMap((id) => MAPS[id].horde.pool.map((e) => e.name));
+    const names = ids.filter((id) => id !== 'pruefung-der-fuenf' && !HARD_FINALE.includes(id)).flatMap((id) => MAPS[id].horde.pool.map((e) => e.name));
     assert.equal(new Set(names).size, names.length, 'Namen doppelt');
   });
 
@@ -5282,7 +5288,7 @@ describe('B-317/B-319 Randfälle (Tester)', () => {
   test('jede Sonderwelle auf jedem Platz hält das HP-Band, Normal und Albtraum', () => {
     const hp = (list) => list.reduce((sum, e) => sum + ENEMY_TYPES[e.type].hp, 0);
     const [low, high] = HORDE.hpBand;
-    for (const id of HORDE_IDS) {
+    for (const id of HORDE_IDS.filter((m) => !HARD_FINALE.includes(m))) {
       for (let seed = 0; seed < 60; seed++) {
         for (const w of HORDE.slots) {
           for (const mods of [{}, NM]) {
@@ -5470,7 +5476,7 @@ describe('B-393 Formationen', () => {
       assert.ok(!traits.tank, `${id}: Trolle bekommen keine Resistenz`);
       if (MAPS[id].boatWater) assert.ok(Object.values(traits).every((t) => !t.blastResist), `${id}: Boote trifft nur die Kanone`);
     }
-    const own = PILOT.filter((id) => id !== 'pruefung-der-fuenf'); // Wellen wie Windkreis (Mensch 25.12.)
+    const own = PILOT.filter((id) => id !== 'pruefung-der-fuenf' && !HARD_FINALE.includes(id)); // Wellen wie Windkreis (Mensch 25.12.)
     assert.equal(new Set(own.map((id) => MAPS[id].horde.formation.join())).size, own.length, 'Folgen doppelt');
     for (const id of PILOT) {
       assert.equal(formationFor(3, id), null);

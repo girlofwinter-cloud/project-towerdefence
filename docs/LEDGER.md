@@ -2378,3 +2378,7 @@ Nur Testserver, Hörprobe durch den Menschen offen.
 
 ### 2026-12-25 Die Prüfung der Fünf live (Götterberg)
 - Eigener Ort nach den Drei Toren, Siegtafel Brontar/Selandra, Musik wie Karawanenrast. Wellen wie Windkreis (Mensch), dafür Ausnahmen in den Karten-Regeltests; Spielstärke ungetestet.
+
+### 2026-12-26 Finale Akt III live: Orogas klopft, Der sechste Stuhl
+- Eigene Orte (designer), Tafeln aus dem abgenommenen Schluss aufgeteilt plus zwei neue Vorher-Tafeln, Musik wie Karawanenrast.
+- Wellen bewusst härter als die Regeln (Mensch), Ausnahmen in den Regel-Tests; Spieltest offen.
