@@ -217,15 +217,21 @@ export const WORLD_STORY = {
       { speaker: 'selandra', mood: 'ruhig', text: 'Dann geh zum Tor, Alva. Hör dir an, wer dort klopft.' },
     ],
   },
-};
-
-// Akt III, Orte, deren Karten erst auf der Testseite liegen (noch nicht in MAPS): erste Karte „before“, letzte „after“
-export const WORLD_STORY_DRAFT = {
   orogas: {
+    before: [
+      { speaker: 'brontar', mood: 'ernst', text: 'Die Riegel brechen, und die Horde will sie wieder vorschieben. Lasst das nicht zu.' },
+    ],
     after: [
       { speaker: 'selandra', mood: 'ruhig', text: 'Es ist entschieden, Brontar. Mach auf. Wir haben lange genug Angst gehabt.' },
       { speaker: 'orogas', mood: 'gemuetlich', text: 'Oh. Ihr habt aufgemacht. Ich hatte mir so viele böse Sätze überlegt, und jetzt fällt mir keiner mehr ein.' },
       { speaker: 'brontar', mood: 'ernst', text: '… Dein Stuhl steht noch. Ich habe es nie geschafft, ihn wegzuräumen.' },
+    ],
+  },
+  'sechster-stuhl': {
+    before: [
+      { speaker: 'alva', mood: 'olivenhain-besorgt', text: 'Die Horde will auf seinen Stuhl. Setz dich mit deinen Türmen an die Tafel und halte den Platz frei.' },
+    ],
+    after: [
       { speaker: 'anemor', mood: 'froh', text: 'Er weint! Brontar weint! Schnell, Hermion, schreib das auf!' },
       { speaker: 'hermion', mood: 'froh', text: 'Endlich eine Nachricht, die ich gern überbringe: Sechs Götter sitzen wieder an einem Tisch.' },
       { speaker: 'volk', mood: 'froh', text: 'Die Steine sind still, die Quelle ist klar, und heute wird gefeiert!' },
@@ -241,7 +247,7 @@ export const WORLD_STORY_DRAFT = {
 
 // Tafeln eines Zeitpunkts in Akt I und III: ein einzelner Text (mit voices) oder schon eine Liste.
 export function storyTiles(id, moment) {
-  const entry = WORLD_STORY[id] ?? WORLD_STORY_DRAFT[id];
+  const entry = WORLD_STORY[id];
   const content = entry?.[moment];
   return Array.isArray(content) ? content : [{ speaker: 'alva', ...entry?.voices?.[moment], text: content }];
 }

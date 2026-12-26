@@ -10,7 +10,7 @@ import { beforeStory, previewStory } from '../src/story-talk.js';
 const ID = 'pruefung-der-fuenf';
 const reached = (maps = {}) => sanitizeProgress({ maps, nightmare: { [nightmareRoute().at(-1).map]: { bestWave: 10, won: true } } });
 const won = { bestWave: 20, stars: 1 };
-const before = OLD_WORLD_ROUTE.slice(0, -1).map((r) => r.map);
+const before = OLD_WORLD_ROUTE.slice(0, OLD_WORLD_ROUTE.findIndex((r) => r.map === ID)).map((r) => r.map);
 
 test('Prüfung der Fünf: öffnet erst nach den Drei Toren', () => {
   const all = Object.fromEntries(before.map((m) => [m, won]));

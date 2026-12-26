@@ -1302,7 +1302,8 @@ export const akt3Cast = (extra) => ({
   excludeEnemies: ['healer', 'mage', 'wisp', 'wail', 'skeleton', 'necro', 'digger'].filter((type) => !extra.includes(type)),
   looks: { ...MAPS.caravan.looks, healer: 'heilpriesterin', mage: 'orakel' },
 });
-export const DRAFT_MAPS = { orogas: OROGAS }; // src/maps/index.js hängt die Kartenmodule an
+MAPS.orogas = OROGAS; // live (Mensch 25.12.)
+export const DRAFT_MAPS = {}; // src/maps/index.js hängt unfertige Kartenmodule an
 // Deckkraft durchscheinender Schüsse (p.ghost, Echo)
 export const GHOST_SHOT_ALPHA = 0.45;
 // Götterschalen (B-398, ungetestet: Spieltest des Menschen). push = Rückspülweite (Kacheln), bossFactor = Anteil davon bei
@@ -2728,11 +2729,11 @@ export const WORLD_LEVELS = { views: ['insel', 'welten'], defaultView: 'insel', 
 export const OLD_WORLD_ISLAND = {
   id: 'alte-welt',
   first: 'karawanenrast',
-  maps: { karawanenrast: 'caravan', riesenstrasse: 'giants', hallen: 'hallen', runenhain: 'windkreis', runentore: 'runentore', orakel: 'mondspiegel', dreitore: 'drei-tore', goetterberg: 'pruefung-der-fuenf' }, // Ort auf der Insel -> Karte in MAPS, in Reihenfolge der Route
+  maps: { karawanenrast: 'caravan', riesenstrasse: 'giants', hallen: 'hallen', runenhain: 'windkreis', runentore: 'runentore', orakel: 'mondspiegel', dreitore: 'drei-tore', goetterberg: 'pruefung-der-fuenf', orogas: 'orogas', sechsterstuhl: 'sechster-stuhl' }, // Ort auf der Insel -> Karte in MAPS, in Reihenfolge der Route
   // Canvas der Insel (old-world-canvas.js): Bilder je Sekunde, höchste Pixeldichte, Rand um den Ausschnitt in Szene-px
   paint: { fps: 30, maxDpr: 1.5, margin: 120 },
   plaque: {
-    widths: { karawanenrast: 188, riesenstrasse: 221, hallen: 238, runenhain: 148, runentore: 160, orakel: 111, dreitore: 150, goetterberg: 161 },
+    widths: { karawanenrast: 188, riesenstrasse: 221, hallen: 238, runenhain: 148, runentore: 160, orakel: 111, dreitore: 150, goetterberg: 161, orogas: 196, sechsterstuhl: 232 },
     compactBelow: 1000, height: 38, compactHeight: 54, compactWidth: 1.39,
     font: 28, compactFont: 36, radius: 9, stroke: 4,
     locked: '#524658', ready: '#f2c14e',
@@ -2744,24 +2745,23 @@ export const OLD_WORLD_ISLAND = {
   playable: {
     karawanenrast: { at: [4, -118], ring: [4, -130], flag: [-88, -112] }, // Steinhand
     // clouds = Wolkenbänke aus insel-nebel.svg (Reihenfolge im Bild), die über der Statue liegen und beim Freischalten weichen
-    riesenstrasse: { at: [194, -128], ring: [194, -140], flag: [44, -76], clouds: [11, 12, 14, 15, 16, 17, 18, 19, 20] }, // Straße zwischen den Riesenfüßen
-    hallen: { at: [0, -128], ring: [0, -140], flag: [-130, -40], clouds: [10, 13, 21] }, // Tempelgiebel in der Lagune
-    runenhain: { at: [0, -138], ring: [0, -150], flag: [-128, -44], clouds: [3, 5, 6, 7, 8, 9] }, // schwebende Runensteine
-    runentore: { at: [0, -62], ring: [0, -74], flag: [-124, -20] }, // Sprungtore
-    orakel: { at: [0, -128], ring: [0, -140], flag: [-110, -36], clouds: [0, 1, 2] }, // Halbrund der Seherin
-    dreitore: { at: [0, -62], ring: [0, -74], flag: [-128, -16], clouds: [4] }, // drei Marmorbögen
-    goetterberg: { at: [204, -162], ring: [204, -174], flag: [-128, -44], plate: -204 }, // Ring am Tempel, Tafel daneben an der Treppe (Riesenkopf frei)
+    riesenstrasse: { at: [194, -128], ring: [194, -140], flag: [44, -76], clouds: [11, 12, 14, 15, 16, 17, 18, 19, 20, 26] }, // Straße zwischen den Riesenfüßen
+    hallen: { at: [0, -128], ring: [0, -140], flag: [-130, -40], clouds: [10, 13, 21, 27] }, // Tempelgiebel in der Lagune
+    runenhain: { at: [0, -138], ring: [0, -150], flag: [-128, -44], clouds: [3, 5, 6, 7, 8, 9, 28] }, // schwebende Runensteine
+    runentore: { at: [0, -62], ring: [0, -74], flag: [-124, -20], clouds: [29] }, // Sprungtore
+    orakel: { at: [0, -128], ring: [0, -140], flag: [-110, -36], clouds: [0, 1, 2, 30] }, // Halbrund der Seherin
+    dreitore: { at: [0, -62], ring: [0, -74], flag: [-128, -16], clouds: [4, 25] }, // drei Marmorbögen
+    goetterberg: { at: [0, -70], ring: [0, -100], flag: [-132, -8], clouds: [22] }, // Tempel mit der Tafel der Fünf, erste Felsstufe
+    orogas: { at: [0, -20], ring: [0, -22], flag: [118, -6], clouds: [23] }, // Lichttor, zweite Felsstufe
+    sechsterstuhl: { at: [0, -20], ring: [0, -22], flag: [-120, -8], plate: 40, clouds: [24] }, // Sternenspiegel mit den Stühlen auf dem Gipfel
   },
-  // Die Anfangswolken lassen den Berg frei. Für den gesperrten Götterberg
-  // wird eine bestehende Wolkenbank über seiner Ortsminiatur platziert.
-  mountainCloud: { source: '[data-fx="nebel"][data-i="0"]', offset: [-734, -22] },
 };
 // B-387: Hauptweg der Alten Welt (weitere Orte folgen mit Akt III); at/patch ohne Wirkung (Insel hat eigene Orte)
 export const OLD_WORLD_ROUTE = [
   { map: 'caravan', type: 'route', at: [0, 0], patch: [118, 56], scale: 1 },
   { map: 'giants', type: 'route', at: [0, 0], patch: [118, 56], scale: 1 },
   { map: 'hallen', type: 'route', at: [0, 0], patch: [118, 56], scale: 1 },
-  ...['windkreis', 'runentore', 'mondspiegel', 'drei-tore', 'pruefung-der-fuenf'].map((map) => ({ map, type: 'route', at: [0, 0], patch: [118, 56], scale: 1 })),
+  ...['windkreis', 'runentore', 'mondspiegel', 'drei-tore', 'pruefung-der-fuenf', 'orogas', 'sechster-stuhl'].map((map) => ({ map, type: 'route', at: [0, 0], patch: [118, 56], scale: 1 })),
 ];
 // B-395: Aufbruch in die Alte Welt. Koordinaten wie WORLDS_ATLAS.viewBox; view = Ausschnitt, der immer ganz zu sehen ist.
 // route: Weg vom Vulkan zur Küste, Seeweg nördlich um die „?“-Insel, Landweg zur Karawanenrast. keel = Wasserlinie im Schiffsbild (Anteil).
@@ -2834,6 +2834,7 @@ export const WORLD_VIEW = {
   hitW: 240, hitMinW: 50, hitMinH: 60, // Treffer eines Orts: Breite in Szene-Einheiten, Mindestmaße in px
   flag: { dx: -112, dy: 10, scale: 0.8, deg: 4, period: 1.8 }, // Siegesfahne an geschafften Orten
   wagon: { scale: 0.85, lift: 3, period: 0.6 }, // Planwagen vor dem offenen Ort
+  islandWagonAt: 0.7, // Alte Welt: Anteil des offenen Wegstücks, an dem der Wagen steht (0.5 läge auf dem Riesenkopf)
   // B-315: Pergament-Dunst über noch nie gespielten Orten (Akt I). alpha = Deckkraft der ganzen Ebene; rx/ry/dy = Ellipse
   // um den Ort (Szene-Einheiten, mal Maßstab des Orts); core = voll deckender Anteil des Radius; clear = Anteil, den
   // ein gespielter Ort aus den Nachbar-Schleiern freiräumt.
@@ -3839,6 +3840,8 @@ export const SOUND = {
       mondspiegel: { file: 'music-orakel', gain: 1.5 }, // Singing Violin
       'drei-tore': { file: 'music-orakel', gain: 1.5 },
       'pruefung-der-fuenf': { file: 'music-akt3', gain: 1.1 }, // wie die Karawanenrast (eigener Titel offen)
+      orogas: { file: 'music-akt3', gain: 1.1 },
+      'sechster-stuhl': { file: 'music-akt3', gain: 1.1 },
       windkreis: { file: 'music-windkreis', gain: 1.5 }, // Mystical Celtic Instrumental (Mensch 25.12.), RMS 0,142
       mine:    { file: 'music-mine', gain: 1 }, // King's Feast (Mensch 05.12.), RMS 0,187; +3,5 dB (Mensch: zu leise)
     },
