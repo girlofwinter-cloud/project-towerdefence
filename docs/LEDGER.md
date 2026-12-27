@@ -2384,3 +2384,7 @@ Nur Testserver, Hörprobe durch den Menschen offen.
 - Tests: npm test grün (0 Fehler), kein Code geändert
 - Entscheidungen/Abweichungen: Story-Entscheidung war schon durch Stand 25.12. erledigt; Karte wegen Stau-Grenze (6 offene PRs) ausgelassen
 - Offen: Mensch entscheidet `figur-pip: ausarbeiten | verwerfen`; alte Nacht-PRs #540, #555, #567
+
+## 2026-12-27 Nachtlauf (Claude)
+- Stau-Grenze (8 offene PRs): nur Bericht, keine Schicht. main grün.
+- Bericht: `docs/nacht-berichte/2026-12-27.md`.

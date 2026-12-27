@@ -47,4 +47,4 @@ Beispiel: `- nacht/2026-12-20/kirschbluete: ausarbeiten`
 - 21.12.: freigeben B-376, B-377, B-378 umgesetzt (nach `docs/BACKLOG.md`; B-378 blockiert, weil größtenteils durch B-383 vorhanden).
 
 ## Letzte Nacht (überschreibt der Nachtlauf)
-26.12.: Neue Figur Pip (Brief, nur Text). Story-Entscheidung als erledigt verbucht. Keine Karte (Stau-Grenze: 6 offene PRs), keine Auto-Freigabe, kein Bau. Bericht: `docs/nacht-berichte/2026-12-26.md`.
+27.12.: Nichts Neues gebaut: Stau-Grenze (8 offene PRs). Bitte #540, #555, #567, #583 ansehen und Pip/Sabia entscheiden. Bericht: `docs/nacht-berichte/2026-12-27.md`.
