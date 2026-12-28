@@ -2378,3 +2378,7 @@ Nur Testserver, Hörprobe durch den Menschen offen.
 
 ### 2026-12-25 Die Prüfung der Fünf live (Götterberg)
 - Eigener Ort nach den Drei Toren, Siegtafel Brontar/Selandra, Musik wie Karawanenrast. Wellen wie Windkreis (Mensch), dafür Ausnahmen in den Karten-Regeltests; Spielstärke ungetestet.
+
+## Nacht 2026-12-28
+- Nur Bericht: Stau-Grenze (9 offene PRs), keine Schicht gelaufen.
+- `npm test` grün auf main. Bericht: `docs/nacht-berichte/2026-12-28.md`.
