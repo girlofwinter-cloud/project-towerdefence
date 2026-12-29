@@ -2382,3 +2382,7 @@ Nur Testserver, Hörprobe durch den Menschen offen.
 ## Nacht 2026-12-28
 - Nur Bericht: Stau-Grenze (9 offene PRs), keine Schicht gelaufen.
 - `npm test` grün auf main. Bericht: `docs/nacht-berichte/2026-12-28.md`.
+
+## 2026-12-29 Nachtlauf (Claude)
+- Nur Bericht: Stau-Grenze (9 offene PRs), keine neuen Entscheidungen. `npm test` grün.
+- Bericht: docs/nacht-berichte/2026-12-29.md
