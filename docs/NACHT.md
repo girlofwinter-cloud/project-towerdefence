@@ -1,11 +1,11 @@
 # Nachtlauf: Übergabe zwischen Mensch und Nachtschicht
 
-Nachtlauf: an
+Nachtlauf: aus
 Auto-Freigabe: an
 
 Der Nachtlauf startet jeden Morgen um 5:00 (Cloud, Ablauf `.claude/skills/nachtlauf/SKILL.md`) und legt einen PR "Nacht <datum>" mit Bericht an.
 Zusätzlich baut **Codex** auf dem Mac um 5:15 (launchd `at.towerdefence.nachtlauf-codex`, Starter `scripts/nachtlauf-codex.sh`, Kopie in `~/.local/bin/td-nachtlauf-codex.sh`, Log `~/Library/Logs/td-nachtlauf-codex.log`) freigegebene Backlog-Einträge mit `Nacht: ja`; ohne solchen Eintrag startet Codex gar nicht. Inaktives Fenster des Menschen: 5 bis 8 Uhr.
-Zum Pausieren oben `aus` eintragen.
+Zum Pausieren oben `aus` eintragen. (Mensch 2.1.2027: Nachtlauf gestoppt; wieder an: `Nachtlauf: an`.)
 
 **Codex pausiert (Mensch 23.12., spart Tokens):** Der launchd-Job ist abgeschaltet, bis der Mensch ihn wieder will. Nichts an Codex geben (kein `Bearbeiter: codex` bei neuen Freigaben, kein Codex-Aufruf). Wieder an: `launchctl enable gui/$(id -u)/at.towerdefence.nachtlauf-codex && launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/at.towerdefence.nachtlauf-codex.plist`
 
