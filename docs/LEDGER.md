@@ -2393,3 +2393,7 @@ Nur Testserver, Hörprobe durch den Menschen offen.
 ## 2026-12-31 Nachtlauf (Claude, Cloud)
 - Nur Bericht: Stau-Grenze (9 offene PRs), keine Entscheidungen, main grün.
 - Bericht: docs/nacht-berichte/2026-12-31.md
+
+## 2027-01-02 Nachtlauf (Claude, Cloud)
+- Nur Bericht: Stau-Grenze (10 offene PRs), keine Schicht gebaut. `npm test` grün.
+- Bericht: `docs/nacht-berichte/2027-01-02.md`.

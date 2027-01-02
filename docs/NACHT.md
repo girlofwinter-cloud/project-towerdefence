@@ -46,4 +46,4 @@ Beispiel: `- nacht/2026-12-20/kirschbluete: ausarbeiten`
 - 21.12.: freigeben B-376, B-377, B-378 umgesetzt (nach `docs/BACKLOG.md`; B-378 blockiert, weil größtenteils durch B-383 vorhanden).
 
 ## Letzte Nacht (überschreibt der Nachtlauf)
-31.12.: nur Bericht, Stau-Grenze (9 offene PRs), keine neuen Entscheidungen. Bitte PRs aufräumen. Bericht: `docs/nacht-berichte/2026-12-31.md`.
+2.1.: nur Bericht, Stau-Grenze (10 offene PRs), keine neuen Entscheidungen. Bitte PRs aufräumen. Bericht: `docs/nacht-berichte/2027-01-02.md`.
